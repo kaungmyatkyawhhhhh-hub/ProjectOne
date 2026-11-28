@@ -23,5 +23,12 @@ Owner asks: "plates too, theyre ugly rn", "the ones harder to get / the higher t
 - Test path (Play): `PlayerAction:FireServer("EquipAlter", n)` from the Client; `PlayerData` can't be reached from MCP (separate module cache). **Put the test account back on alter 25 afterwards.**
 - Not done yet: a full 1-25 side-by-side review (only 1, 10, 23, 25 were checked).
 
+## Loading screen (owner: "especially loading screen")
+- **Bug:** `ReplicatedFirst.LoadingScreen` preloaded its picture with `PreloadAsync({ "rbxassetid://…" })`. A bare string returns Failure at once without fetching, so players saw a black screen with a red glow blob and no logo until the images happened to arrive. It now preloads ImageLabel instances (art, logo, glow), and the slides do the same. Verified in Play: logo and art show from the start.
+- First picture is now the snowy Christmas yard: a real in-game shot with the HUD hidden (`xmas_art/loading_xmas_yard_v1.png`, 102073350641629), then the town and the Hall of Fame (`Config.UI.LoadingArt`, `LOOK.Art`).
+- Until the picture arrives, the screen is a winter-night gradient (#0B1022 → #151B36 → #2A1020), not flat black. The logo's red glow fades in only once the logo has loaded; before that it was a lone red blob.
+- The Christmas yard upload was still processing at 04:55, so the town / Hall of Fame slides show until it's ready. **Check that it shows** before the ads.
+- Saved v2165 and v2166. Lesson added to the roblox-ui-pro skill.
+
 ## Still to do (plan)
 Alter 1-25 full review; loading screen + HUD redo (roblox-ui-pro); textures + layered VFX for all 14 held items; ChatGPT + Gemini review to 10/10; competitor/top-game study (play-roblox).
