@@ -1,3 +1,4 @@
+import sys
 # GYM ARC plates v5 (owner 29 Nov: "plates too, theyre ugly rn"; rule: the rarer / pricier, the better it looks).
 # v4 was a 12-sided disc with a flat 512px paint job (jagged edge, blurry, every tier the same shape).
 # v5 makes, into this folder:
@@ -132,7 +133,7 @@ LOOKS = {
     "gold":    dict(face="#F1C232", rim="#E0A91C", hub="#FFF1B0", fr=0.16, fm=1, rr_=0.12, rm=1, pat="gold"),
     "platinum": dict(face="#A9BEDD", rim="#7E93B8", hub="#E8F0FF", fr=0.13, fm=1, rr_=0.10, rm=1, pat="platinum", inlay="#5FE3FF"),
     "ruby":    dict(face="#D0122E", rim="#2B2E35", hub="#E7B84A", fr=0.06, fm=0, rr_=0.18, rm=1, pat="ruby"),
-    "diamond": dict(face="#BDEBFF", rim="#F4F7FB", hub="#FFFFFF", fr=0.04, fm=0, rr_=0.08, rm=1, pat="diamond"),
+    "diamond": dict(face="#4FBDF2", rim="#2E3A52", hub="#E8F6FF", fr=0.04, fm=0, rr_=0.08, rm=1, pat="diamond"),
 }
 
 
@@ -177,7 +178,7 @@ def make(look, L):
             h -= inl * 0.2
     else:  # crystal faces
         fh, fs, edge = facets(30 if pat == "diamond" else 24, 5 if pat == "diamond" else 3)
-        lift = 0.75 + 0.45 * fs + 0.25 * (1 - rr)                # each facet its own brightness, brighter middle
+        lift = (0.55 + 0.85 * fs if pat == "diamond" else 0.75 + 0.45 * fs) + 0.25 * (1 - rr)   # each facet its own brightness; diamond = high contrast so it reads as a gem, not milk
         fcol *= lift[..., None]
         edgeLine = 1 - smooth(0.0, 0.012, edge)                  # thin light facet edges
         fcol = fcol * (1 - 0.55 * edgeLine[..., None]) + 255 * 0.55 * edgeLine[..., None]
@@ -235,6 +236,7 @@ def make(look, L):
 
 
 for look, L in LOOKS.items():
+    if len(sys.argv) > 1 and look not in sys.argv[1:]: continue
     make(look, L)
     print("maps", look)
 
