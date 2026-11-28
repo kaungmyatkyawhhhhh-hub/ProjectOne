@@ -1,0 +1,91 @@
+# Christmas skins v2 (29 Nov): colour / normal / roughness maps for Alter_FrostTitan and Alter_Gingerbread made from their own
+# Gemini art, so the bumps match the pattern (v1 reused the Frost / Clay normal maps). Seamless, then L = 2x2, T = 4x4 in 1024.
+# Run: python skin_maps.py  -> maps/<skin>_<L|T>_<color|normal|rough>.png
+import os
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "maps")
+os.makedirs(OUT, exist_ok=True)
+
+
+def load(name):
+    return np.asarray(Image.open(os.path.join(HERE, name)).convert("RGB").resize((512, 512), Image.LANCZOS), np.float32) / 255
+
+
+def seamless(a):
+    # cross-fade with the half-shifted copy: the shifted copy has no seam at the border, the original none in the middle
+    n = a.shape[0]
+    r = np.abs(np.linspace(-1, 1, n))
+    w = np.clip((1 - np.maximum.outer(r, r)) * 3, 0, 1)
+    w = w[..., None] if a.ndim == 3 else w
+    return a * w + np.roll(a, (n // 2, n // 2), (0, 1)) * (1 - w)
+
+
+def blur(a, s):
+    return gaussian_filter(a, s, mode="wrap")
+
+
+def norm01(a):
+    lo, hi = np.percentile(a, 1), np.percentile(a, 99)
+    return np.clip((a - lo) / (hi - lo), 0, 1)
+
+
+def lerp(c1, c2, t):
+    c1, c2 = np.array(c1, np.float32) / 255, np.array(c2, np.float32) / 255
+    return c1 + (c2 - c1) * t[..., None]
+
+
+def normal_map(h, strength):
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5
+    n = np.dstack([-dx * strength, dy * strength, np.ones_like(h)])  # OpenGL style (+Y up), what Roblox reads
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+def frost(a):
+    L = a @ np.array([0.3, 0.59, 0.11], np.float32)
+    cracks = norm01(np.clip(L - blur(L, 5), 0, None)) ** 1.6
+    t = norm01(blur(L, 2.5))
+    col = lerp((14, 46, 112), (64, 142, 212), t ** 1.3)
+    col += (lerp((0, 0, 0), (120, 90, 40), t ** 5))  # pale frosted tops
+    col = col * (1 - cracks[..., None] * 0.85) + lerp((0, 0, 0), (150, 245, 255), cracks) * 0.85
+    h = blur(t, 1.5) - cracks * 0.35
+    rough = 0.16 + 0.28 * (1 - t) - 0.08 * cracks
+    return np.clip(col, 0, 1), normal_map(h, 9), np.clip(rough, 0, 1)
+
+
+def ginger(a):
+    L = a @ np.array([0.3, 0.59, 0.11], np.float32)
+    speck = np.clip((L - 0.8) * 6, 0, 1)  # the sugar specks in the art
+    base = norm01(blur(L, 1.2) * (1 - speck) + blur(L, 6) * speck)
+    mott = norm01(blur(L, 14))
+    t = np.clip(base * 0.8 + mott * 0.2, 0, 1)  # (v2a: 0.45 mottling read as dirt patches)
+    col = lerp((146, 74, 30), (212, 132, 64), t ** 0.9)
+    crumb = norm01(blur(L, 0.8) - blur(L, 3.5))
+    col *= (0.86 + 0.14 * crumb)[..., None]
+    col = col * (1 - speck[..., None]) + lerp((0, 0, 0), (250, 236, 214), speck)
+    h = crumb * 0.6 + blur(t, 8) * 0.8 + speck * 0.5
+    rough = 0.82 - 0.12 * crumb - 0.3 * speck
+    return np.clip(col, 0, 1), normal_map(h, 7), np.clip(rough, 0, 1)
+
+
+def save(a, name, repeat):
+    img = np.tile(a, (repeat, repeat, 1) if a.ndim == 3 else (repeat, repeat))
+    img = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS)
+    img.save(os.path.join(OUT, name))
+
+
+for skin, src, fn in (("frosttitan", "frost_titan_ice_gemini.png", frost), ("gingerbread", "gingerbread_skin_gemini.png", ginger)):
+    a = seamless(load(src))
+    col, nrm, rough = fn(a)
+    for part, rep in (("L", 2), ("T", 4)):
+        save(col, f"{skin}_{part}_color.png", rep)
+        save(nrm, f"{skin}_{part}_normal.png", rep)
+        save(rough, f"{skin}_{part}_rough.png", rep)
+    # self-check: the tile wraps (edge columns / rows close in value)
+    assert np.abs(col[:, 0] - col[:, -1]).mean() < 0.08 and np.abs(col[0] - col[-1]).mean() < 0.08, skin
+print("ok")
