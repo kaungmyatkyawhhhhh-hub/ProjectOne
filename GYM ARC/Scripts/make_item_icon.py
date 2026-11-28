@@ -14,7 +14,7 @@ S = int(sys.argv[4]) if len(sys.argv) > 4 else 512
 im = np.asarray(Image.open(src).convert("RGB").crop(box) if box else Image.open(src).convert("RGB")).astype(float)
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
 # same key as make_shop_card.py: magenta incl. dark shadowed magenta and light pink gaps
-key = np.clip(((np.minimum(r, b) - g) - 25) / 45, 0, 1) * (g < 0.4 * np.minimum(r, b))
+key = np.clip(((np.minimum(r, b) - g) - 25) / 45, 0, 1) * (g < 0.25 * np.minimum(r, b))
 key = np.maximum(key, ((r - g > 50) & (b - g > 50) & (np.abs(r - b) < 70) & (np.minimum(r, b) > 200)).astype(float))
 im[..., 0] = np.where(key > 0.05, np.minimum(r, g + (r - g) * (1 - key)), r)
 im[..., 2] = np.where(key > 0.05, np.minimum(b, g + (b - g) * (1 - key)), b)

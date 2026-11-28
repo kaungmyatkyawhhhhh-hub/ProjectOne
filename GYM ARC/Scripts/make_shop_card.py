@@ -16,7 +16,7 @@ im = np.asarray(src_im.crop(box) if box else src_im).astype(float)
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
 # 1 = magenta background. (29 Nov, Titan card: shadowed magenta under the feet is dark, min(r,b)-g ~50, and slipped through
 # the old "-60 / 80" key as a purple blob; a hue test keeps dark magenta keyed while gold/navy have g >= min(r,b))
-key = np.clip(((np.minimum(r, b) - g) - 25) / 45, 0, 1) * (g < 0.4 * np.minimum(r, b))
+key = np.clip(((np.minimum(r, b) - g) - 25) / 45, 0, 1) * (g < 0.25 * np.minimum(r, b))
 key = np.maximum(key, ((r - g > 50) & (b - g > 50) & (np.abs(r - b) < 70) & (np.minimum(r, b) > 200)).astype(float))  # light pink gaps between limbs
 alpha = 1 - key
 # despill: pull magenta fringe toward the pixel's own green level
