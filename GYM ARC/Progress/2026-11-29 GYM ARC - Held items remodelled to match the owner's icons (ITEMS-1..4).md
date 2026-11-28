@@ -32,7 +32,9 @@ Gemini scored ITEMS-1 at 7.1 / 6.3; its ITEMS-2+ score is still owed (limit). Co
 - A concave n-gon emblem made Open Cloud fail with "Unknown Error"; use convex pieces and one glb per item.
 - A Blender front view from +Y shows +X on the viewer's left; mirror the details to match the picture.
 
+## Later (owner: "okay change it")
+- Starter Boost (the 2x EXP Boost item: double gains for 30 min, from the Starter packs) now carries a raised gold "2X" on a dark plate under its bolt, like its icon (convex pieces, `badge2x` in the build script). Checked in Studio; not checked in hand (Play starts on fresh data with no items).
+
 ## Still open
 - Gemini's score for the held items (after 5:28 AM).
-- Starter Boost's "2X" stays on the icon only (ChatGPT accepted).
 - Phase 7, phone HUD sizes, the mine at night, retaking the Frost/Gingerbread card pictures.
