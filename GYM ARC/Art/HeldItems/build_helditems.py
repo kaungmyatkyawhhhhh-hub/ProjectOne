@@ -114,7 +114,8 @@ def band(it, c, r, z0, z1, loc, trim=None):
 
 # --- kit shapes (v2, 29 Nov: owner "these look very bad"; reviewers: "inventory art and 3D items don't match".
 # Every item now copies the owner's own icon picture: same lid / neck ring / label band / bottom ring colours and emblem.)
-EMB["arrow"] = [[(-0.25, -1), (0.25, -1), (0.25, 0.15), (0.62, 0.15), (0, 1), (-0.62, 0.15), (-0.25, 0.15)]]
+# (29 Nov: one concave 7-gon made Roblox's mesh import fail with "Unknown Error"; two convex pieces upload fine)
+EMB["arrow"] = [[(-0.25, -1), (0.25, -1), (0.25, 0.2), (-0.25, 0.2)], [(-0.62, 0.15), (0.62, 0.15), (0, 1)]]
 EMB["shield"] = [[(-0.95, 0.75), (0, 1), (0.95, 0.75), (0.85, -0.25), (0, -1), (-0.85, -0.25)]]
 EMB["T"] = [[(-0.6, 0.6), (0.6, 0.6), (0.6, 0.3), (0.18, 0.3), (0.18, -0.6), (-0.18, -0.6), (-0.18, 0.3), (-0.6, 0.3)]]
 EMB["hex"] = [[(math.cos(math.pi / 6 + math.pi * k / 3), math.sin(math.pi / 6 + math.pi * k / 3)) for k in range(6)]]
