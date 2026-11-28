@@ -102,6 +102,13 @@ Reference generators to copy from: `MEGA BITE\Art\GreatWhite\greatwhite_v2.py` (
 - Triangles under 20K per mesh (Roblox limit); **aim 5-15K for the whole creature** (owner, 18 Nov). One material: bake the colours into one 512 px texture. Up to 4 bone influences per vertex; the root bone at the origin. FBX with Add Leaf Bones off and embedded textures; import with the 3D Importer.
 - Rig: 8 spine bones plus a Jaw bone, weights by position along the body, a Swim action (carangiform; thunniform for big sharks).
 
+## 5a. Props that already have the owner's picture (GYM ARC held items, 29 Nov 2026)
+- **Before remodelling, check whether the item's icon / card picture is the owner's own art** (look for "owner's art" comments in the config, e.g. `Boosts.Art`). If it is, the picture is the contract: copy its lid, rings, bands, colours and emblem into the 3D model. Never replace the owner's picture with a render of your model (done once and reverted). Reviewers' top blocker was "the inventory art and the 3D item don't match"; matching the owner's icons took the score from 7.6 to 9.3.
+- Build the icon sheet first (`_owner_art.png`: all icons side by side, same order as the 3D lineup) and review the two rows together.
+- Check left/right: a Blender front view from +Y shows +X on the viewer's LEFT. Mirror loops, spouts, gauges and straws so they sit on the same side as in the picture.
+- **Open Cloud "Unknown Error" on a .glb upload:** a single concave n-gon face (an up-arrow emblem as one 7-gon) made every file containing it fail, while the service itself was fine (an old glb uploaded OK). Build emblems from convex pieces only. To isolate a bad mesh, export one glb per item and upload them in parallel; a rare one-off "Unknown Error" can also be flaky, so retry once before bisecting.
+- Held items (welded to a Tool): never `Glass` material (it hides see-through things behind it). Use SmoothPlastic with Transparency ~0.6 and a PointLight in the liquid. Wide items (spiked bases) need a per-template grip tweak (`HeldYaw`, `HeldPush` attributes in GYM ARC's `ItemService.buildHeld`) so the fist does not clip them.
+
 ## 5b. Owner's device
 - `device_commit_files` can report success but NOT overwrite an existing file. Write each version to a NEW file name (reef_shark_v6.py) and check the size in Blender before running it.
 
