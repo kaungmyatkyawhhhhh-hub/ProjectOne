@@ -50,9 +50,9 @@ def normal_map(h, strength):
 def frost(a):
     L = a @ np.array([0.3, 0.59, 0.11], np.float32)
     # (review W5: "lighten the base 15-20%", "thinner, sharper cracks: some areas look like flowing water")
-    cracks = norm01(np.clip(L - blur(L, 3), 0, None)) ** 2.4
+    cracks = norm01(np.clip(L - blur(L, 5), 0, None)) ** 1.8
     t = norm01(blur(L, 2.5))
-    col = lerp((26, 70, 140), (92, 168, 228), t ** 1.3)
+    col = lerp((18, 54, 122), (74, 152, 220), t ** 1.3)
     col += (lerp((0, 0, 0), (120, 90, 40), t ** 5))  # pale frosted tops
     col = col * (1 - cracks[..., None] * 0.85) + lerp((0, 0, 0), (150, 245, 255), cracks) * 0.85
     h = blur(t, 1.5) - cracks * 0.35
