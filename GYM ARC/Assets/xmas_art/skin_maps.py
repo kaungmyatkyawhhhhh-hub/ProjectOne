@@ -9,6 +9,7 @@ from scipy.ndimage import gaussian_filter
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "maps")
 os.makedirs(OUT, exist_ok=True)
+ICING = 0
 
 
 def load(name):
@@ -64,17 +65,19 @@ def ginger(a):
     base = norm01(blur(L, 1.2) * (1 - speck) + blur(L, 6) * speck)
     mott = norm01(blur(L, 14))
     t = np.clip(base * 0.8 + mott * 0.2, 0, 1)  # (v2a: 0.45 mottling read as dirt patches)
-    col = lerp((122, 62, 28), (188, 112, 58), t ** 0.9)  # (v2b: deeper baked brown; v2a read as orange clay in game)
+    # (v2c: game lighting pushes saturation up: v2a/v2b still read as orange clay on a body)
+    col = lerp((104, 58, 32), (170, 108, 62), t ** 0.9)
     crumb = norm01(blur(L, 0.8) - blur(L, 3.5))
     col *= (0.86 + 0.14 * crumb)[..., None]
     col = col * (1 - speck[..., None]) + lerp((0, 0, 0), (250, 236, 214), speck)
-    # icing: one wavy piped line per tile (6 waves, so it wraps) = a ring round each forearm / shin like the shop card
+    # icing: one wavy piped line per tile (6 waves, so it wraps). OFF: the body UVs aren't rings round the limbs, so in game
+    # it broke into random white smears (29 Nov). Kept for a later mesh-side icing ring.
     n = L.shape[0]
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
     wave = n / 2 + n * 0.035 * np.sin(xx / n * 2 * np.pi * 6)
     d = np.abs(yy - wave)
-    icing = np.clip((n * 0.016 - d) / 2.0, 0, 1)
-    tube = np.sqrt(np.clip(1 - (d / (n * 0.018)) ** 2, 0, 1))  # rounded piping profile
+    icing = np.clip((n * 0.016 - d) / 2.0, 0, 1) * ICING
+    tube = np.sqrt(np.clip(1 - (d / (n * 0.018)) ** 2, 0, 1)) * ICING  # rounded piping profile
     col = col * (1 - icing[..., None]) + lerp((0, 0, 0), (250, 244, 232), icing) * (0.85 + 0.15 * tube)[..., None]
     h = crumb * 0.6 + blur(t, 8) * 0.8 + speck * 0.5 + tube * 1.6
     rough = 0.82 - 0.12 * crumb - 0.3 * speck - 0.4 * icing
