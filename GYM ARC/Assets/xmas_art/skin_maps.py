@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "maps")
 os.makedirs(OUT, exist_ok=True)
 ICING = 0
+V3 = 1  # gingerbread v3: smooth bake + icing pieces
 
 
 def load(name):
@@ -83,7 +84,47 @@ def ginger(a):
     col = col * (1 - icing[..., None]) + lerp((0, 0, 0), (250, 244, 232), icing) * (0.85 + 0.15 * tube)[..., None]
     h = crumb * 0.35 + blur(t, 8) * 0.3 + speck * 0.5 + tube * 1.6
     rough = 0.88 - 0.05 * crumb - 0.3 * speck - 0.4 * icing
-    return np.clip(col, 0, 1), normal_map(h, 3.5), np.clip(rough, 0, 1)
+    if not V3:
+        return np.clip(col, 0, 1), normal_map(h, 3.5), np.clip(rough, 0, 1)
+    # v3 (owner, 29 Nov: "looks more like a dirt alter than a gingerbread ... should have the gingerbread patterns"):
+    # a smooth, even ginger bake (no crumb: it read as dirt / fried batter) + raised white royal icing in SHORT pieces
+    # (zigzags, swirls, dots) that keep their shape on the body UVs, unlike one long line round the tile.
+    soft = norm01(blur(L, 10))
+    col = lerp((150, 84, 40), (182, 108, 54), 0.4 + 0.2 * soft)
+    col = col * (1 - speck[..., None] * 0.6) + lerp((0, 0, 0), (236, 214, 180), speck * 0.6)
+    ice = np.zeros_like(L)
+    rng = np.random.default_rng(7)
+
+    def stroke(pts, w):  # paint a piped line through pts (wrapping), w = half-width in px
+        for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+            for s in np.linspace(0, 1, int(np.hypot(x1 - x0, y1 - y0)) + 2):
+                cx, cy = x0 + (x1 - x0) * s, y0 + (y1 - y0) * s
+                dx = (xx - cx + n / 2) % n - n / 2
+                dy = (yy - cy + n / 2) % n - n / 2
+                np.maximum(ice, np.clip(1 - (dx * dx + dy * dy) / (w * w), 0, 1), out=ice)
+
+    cells = [(i, j) for i in range(3) for j in range(3)]
+    for k, (i, j) in enumerate(cells):  # one icing piece per 3x3 cell, jittered: even spread, no clumps
+        cx, cy = (i + 0.5 + rng.uniform(-0.2, 0.2)) * n / 3, (j + 0.5 + rng.uniform(-0.2, 0.2)) * n / 3
+        kind = (i + j) % 3
+        if kind == 0:  # zigzag, like the cuffs on a gingerbread man
+            ang = rng.uniform(0, np.pi)
+            pts = [(cx + np.cos(ang) * u - np.sin(ang) * (9 if q % 2 else -9), cy + np.sin(ang) * u + np.cos(ang) * (9 if q % 2 else -9))
+                   for q, u in enumerate(np.linspace(-48, 48, 7))]
+            stroke(pts, 5.5)
+        elif kind == 1:  # three buttons in a row
+            ang = rng.uniform(0, np.pi)
+            for u in (-22, 0, 22):
+                stroke([(cx + np.cos(ang) * u, cy + np.sin(ang) * u)] * 2, 8)
+        else:  # a small swirl
+            th = np.linspace(0, 3.4 * np.pi, 40)
+            stroke([(cx + np.cos(a) * (6 + 3.2 * a), cy + np.sin(a) * (6 + 3.2 * a)) for a in th], 5)
+    tube = np.sqrt(ice)
+    icing = np.clip(ice * 3, 0, 1)
+    col = col * (1 - icing[..., None]) + lerp((0, 0, 0), (252, 248, 240), icing) * (0.88 + 0.12 * tube)[..., None]
+    h = blur(soft, 4) * 0.25 + tube * 1.4
+    rough = 0.72 - 0.35 * icing
+    return np.clip(col, 0, 1), normal_map(h, 5), np.clip(rough, 0, 1)
 
 
 def save(a, name, repeat):
