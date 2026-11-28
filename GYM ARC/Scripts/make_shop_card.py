@@ -14,14 +14,23 @@ hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 src_im = Image.open(src).convert("RGB")
 im = np.asarray(src_im.crop(box) if box else src_im).astype(float)
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
-key = np.clip(((np.minimum(r, b) - g) - 60) / 80, 0, 1)  # 1 = magenta background
+# 1 = magenta background. (29 Nov, Titan card: shadowed magenta under the feet is dark, min(r,b)-g ~50, and slipped through
+# the old "-60 / 80" key as a purple blob; a hue test keeps dark magenta keyed while gold/navy have g >= min(r,b))
+key = np.clip(((np.minimum(r, b) - g) - 25) / 45, 0, 1) * (g < 0.4 * np.minimum(r, b))
+key = np.maximum(key, ((r - g > 50) & (b - g > 50) & (np.abs(r - b) < 70)).astype(float))  # light pink gaps between limbs
 alpha = 1 - key
 # despill: pull magenta fringe toward the pixel's own green level
 im[..., 0] = np.where(key > 0.05, np.minimum(r, g + (r - g) * (1 - key)), r)
 im[..., 2] = np.where(key > 0.05, np.minimum(b, g + (b - g) * (1 - key)), b)
 # shrink the mask 2 px so the magenta fringe hides under the outline
 a8 = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
-a8 = a8.point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.7))
+a8 = a8.point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MinFilter(5))
+from scipy.ndimage import label  # keep only the item: stray specks (shadow bits, HUD edges) are dropped
+lab, n = label(np.asarray(a8) > 0)
+if n > 1:
+    keep = np.argmax(np.bincount(lab.ravel())[1:]) + 1
+    a8 = Image.fromarray(((lab == keep) * 255).astype(np.uint8))
+a8 = a8.filter(ImageFilter.GaussianBlur(0.7))
 fig = Image.fromarray(im.astype(np.uint8)).convert("RGBA")
 fig.putalpha(a8)
 fig = fig.crop(a8.point(lambda v: 255 if v > 40 else 0).getbbox())
