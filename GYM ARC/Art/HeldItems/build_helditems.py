@@ -158,8 +158,8 @@ def shaker(it, loc):
     lathe(it, "Collar", "4A4D55", [(0.255, 0.86), (0.275, 0.87), (0.275, 0.95), (0.255, 0.96)], loc, n=20, phase=0)
     lathe(it, "Cap", "2B2B31", [(0, 0.94), (0.27, 0.94), (0.275, 0.97), (0.275, 1.05), (0.25, 1.08), (0.15, 1.1), (0, 1.1)], loc,
           n=20, ridge=(2, 3), ridge_amt=0.04, phase=0)
-    lathe(it, "Spout", "9AA0A8", [(0, 1.08), (0.07, 1.08), (0.065, 1.17), (0.045, 1.2), (0, 1.2)], Vector(loc) + Vector((0.1, 0.03, 0)), n=8)
-    pts = [Vector(loc) + Vector((-0.1 + 0.11 * math.cos(t), 0, 1.12 + 0.11 * math.sin(t))) for t in [math.pi * k / 7 for k in range(8)]]
+    lathe(it, "Spout", "9AA0A8", [(0, 1.08), (0.07, 1.08), (0.065, 1.17), (0.045, 1.2), (0, 1.2)], Vector(loc) + Vector((-0.1, 0.03, 0)), n=8)
+    pts = [Vector(loc) + Vector((0.1 + 0.11 * math.cos(t), 0, 1.12 + 0.11 * math.sin(t))) for t in [math.pi * k / 7 for k in range(8)]]
     for p, q in zip(pts[:-1], pts[1:]):
         cyl(it, "Loop", "2B2B31", p, q, 0.025)
 
@@ -168,8 +168,8 @@ def coconut(it, loc):
     prof = [(0, 0), (0.22, 0.02), (0.36, 0.13), (0.41, 0.3), (0.38, 0.47), (0.3, 0.58), (0, 0.58)]
     lathe(it, "Shell", "7A4A2A", prof, loc, n=9, phase=0.3)
     lathe(it, "Flesh", "FAF8F2", [(0, 0.575), (0.31, 0.575), (0.29, 0.605), (0, 0.605)], loc, n=9, phase=0.3)
-    cyl(it, "Straw", "6CC8F5", Vector(loc) + Vector((0.05, 0, 0.4)), Vector(loc) + Vector((0.24, 0, 1.06)), 0.032, 6)
-    prism(it, "Leaf", "6CCB4A", [(-0.3, 0.6), (-0.12, 0.66), (-0.02, 0.7), (-0.14, 0.73), (-0.3, 0.68)], 0.04, Vector(loc) + Vector((0, -0.05, 0.005)))
+    cyl(it, "Straw", "6CC8F5", Vector(loc) + Vector((-0.05, 0, 0.4)), Vector(loc) + Vector((-0.24, 0, 1.06)), 0.032, 6)
+    prism(it, "Leaf", "6CCB4A", [(0.3, 0.6), (0.12, 0.66), (0.02, 0.7), (0.14, 0.73), (0.3, 0.68)], 0.04, Vector(loc) + Vector((0, -0.05, 0.005)))
 
 
 def titan(it, loc):
@@ -184,8 +184,8 @@ def titan(it, loc):
     lathe(it, "Cap", DARK, [(0, 0.7), (0.12, 0.7), (0.125, 0.8), (0.1, 0.83), (0, 0.83)], loc, n=12, ridge=(1, 2), ridge_amt=0.06, phase=P)
     lathe(it, "Gold", "E8B840", [(0, 0.83), (0.06, 0.83), (0.05, 0.88), (0, 0.9)], loc, n=6, phase=0)
     # pressure gauge on the upper right, facing front-right
-    g0 = Vector(loc) + Vector((0.24, 0.16, 0.5))
-    d = Vector((0.6, 0.8, 0)).normalized()
+    g0 = Vector(loc) + Vector((-0.24, 0.16, 0.5))  # (x < 0 = viewer's right, as in the owner's icon)
+    d = Vector((-0.6, 0.8, 0)).normalized()
     cyl(it, "Metal", DARK, g0, g0 + d * 0.12, 0.022)
     cyl(it, "Gauge", "E8B840", g0 + d * 0.1, g0 + d * 0.15, 0.085, 10)
     cyl(it, "Dial", "F4F0E6", g0 + d * 0.15, g0 + d * 0.158, 0.065, 10)
