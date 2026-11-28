@@ -49,9 +49,10 @@ def normal_map(h, strength):
 
 def frost(a):
     L = a @ np.array([0.3, 0.59, 0.11], np.float32)
-    cracks = norm01(np.clip(L - blur(L, 5), 0, None)) ** 1.6
+    # (review W5: "lighten the base 15-20%", "thinner, sharper cracks: some areas look like flowing water")
+    cracks = norm01(np.clip(L - blur(L, 3), 0, None)) ** 2.4
     t = norm01(blur(L, 2.5))
-    col = lerp((14, 46, 112), (64, 142, 212), t ** 1.3)
+    col = lerp((26, 70, 140), (92, 168, 228), t ** 1.3)
     col += (lerp((0, 0, 0), (120, 90, 40), t ** 5))  # pale frosted tops
     col = col * (1 - cracks[..., None] * 0.85) + lerp((0, 0, 0), (150, 245, 255), cracks) * 0.85
     h = blur(t, 1.5) - cracks * 0.35
@@ -65,10 +66,11 @@ def ginger(a):
     base = norm01(blur(L, 1.2) * (1 - speck) + blur(L, 6) * speck)
     mott = norm01(blur(L, 14))
     t = np.clip(base * 0.8 + mott * 0.2, 0, 1)  # (v2a: 0.45 mottling read as dirt patches)
-    # (v2c: game lighting pushes saturation up: v2a/v2b still read as orange clay on a body)
-    col = lerp((104, 58, 32), (170, 108, 62), t ** 0.9)
-    crumb = norm01(blur(L, 0.8) - blur(L, 3.5))
-    col *= (0.86 + 0.14 * crumb)[..., None]
+    # (v2d, review W5: v2c "fried chicken" / "wet soil": finer, even golden bake, dark patches -40%, matte)
+    t = 0.55 + (blur(t, 2) - 0.5) * 0.45
+    col = lerp((150, 88, 42), (206, 138, 72), np.clip(t, 0, 1))
+    crumb = norm01(blur(L, 0.6) - blur(L, 2.0))
+    col *= (0.93 + 0.07 * crumb)[..., None]
     col = col * (1 - speck[..., None]) + lerp((0, 0, 0), (250, 236, 214), speck)
     # icing: one wavy piped line per tile (6 waves, so it wraps). OFF: the body UVs aren't rings round the limbs, so in game
     # it broke into random white smears (29 Nov). Kept for a later mesh-side icing ring.
@@ -79,9 +81,9 @@ def ginger(a):
     icing = np.clip((n * 0.016 - d) / 2.0, 0, 1) * ICING
     tube = np.sqrt(np.clip(1 - (d / (n * 0.018)) ** 2, 0, 1)) * ICING  # rounded piping profile
     col = col * (1 - icing[..., None]) + lerp((0, 0, 0), (250, 244, 232), icing) * (0.85 + 0.15 * tube)[..., None]
-    h = crumb * 0.6 + blur(t, 8) * 0.8 + speck * 0.5 + tube * 1.6
-    rough = 0.82 - 0.12 * crumb - 0.3 * speck - 0.4 * icing
-    return np.clip(col, 0, 1), normal_map(h, 7), np.clip(rough, 0, 1)
+    h = crumb * 0.35 + blur(t, 8) * 0.3 + speck * 0.5 + tube * 1.6
+    rough = 0.88 - 0.05 * crumb - 0.3 * speck - 0.4 * icing
+    return np.clip(col, 0, 1), normal_map(h, 3.5), np.clip(rough, 0, 1)
 
 
 def save(a, name, repeat):
