@@ -64,12 +64,20 @@ def ginger(a):
     base = norm01(blur(L, 1.2) * (1 - speck) + blur(L, 6) * speck)
     mott = norm01(blur(L, 14))
     t = np.clip(base * 0.8 + mott * 0.2, 0, 1)  # (v2a: 0.45 mottling read as dirt patches)
-    col = lerp((146, 74, 30), (212, 132, 64), t ** 0.9)
+    col = lerp((122, 62, 28), (188, 112, 58), t ** 0.9)  # (v2b: deeper baked brown; v2a read as orange clay in game)
     crumb = norm01(blur(L, 0.8) - blur(L, 3.5))
     col *= (0.86 + 0.14 * crumb)[..., None]
     col = col * (1 - speck[..., None]) + lerp((0, 0, 0), (250, 236, 214), speck)
-    h = crumb * 0.6 + blur(t, 8) * 0.8 + speck * 0.5
-    rough = 0.82 - 0.12 * crumb - 0.3 * speck
+    # icing: one wavy piped line per tile (6 waves, so it wraps) = a ring round each forearm / shin like the shop card
+    n = L.shape[0]
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    wave = n / 2 + n * 0.035 * np.sin(xx / n * 2 * np.pi * 6)
+    d = np.abs(yy - wave)
+    icing = np.clip((n * 0.016 - d) / 2.0, 0, 1)
+    tube = np.sqrt(np.clip(1 - (d / (n * 0.018)) ** 2, 0, 1))  # rounded piping profile
+    col = col * (1 - icing[..., None]) + lerp((0, 0, 0), (250, 244, 232), icing) * (0.85 + 0.15 * tube)[..., None]
+    h = crumb * 0.6 + blur(t, 8) * 0.8 + speck * 0.5 + tube * 1.6
+    rough = 0.82 - 0.12 * crumb - 0.3 * speck - 0.4 * icing
     return np.clip(col, 0, 1), normal_map(h, 7), np.clip(rough, 0, 1)
 
 
