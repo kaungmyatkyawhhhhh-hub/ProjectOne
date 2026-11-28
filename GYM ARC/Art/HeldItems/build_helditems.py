@@ -246,6 +246,23 @@ def beast(it, loc):
     emblem(it, "FF3A3A", "diamond", 0.3 + 0.09, 0.2, 0.06, loc, depth=0.04, n=12)
 
 
+def badge2x(it, loc, r=0.38, zc=0.19):
+    # (owner 29 Nov, "okay change it": the Starter Boost icon's 2X badge, now on the model too) a dark plate with raised
+    # gold "2X", all convex pieces (a concave n-gon breaks Open Cloud uploads). u = viewer's right = Blender -X, so x = -u.
+    a = r * math.cos(math.pi / N)
+    def put(c, polys, u0, size, depth):
+        for poly in polys:
+            pts = [(-(u * size + u0), z * size + zc) for u, z in poly]
+            prism(it, "Badge", c, pts, depth, Vector(loc) + Vector((0, a + depth / 2 - 0.015, 0)))
+    put(DARK, [[(-1, -0.55), (1, -0.55), (1, 0.55), (-1, 0.55)]], 0, 0.125, 0.03)
+    two = [[(-0.7, 0.7), (0.7, 0.7), (0.7, 1), (-0.7, 1)], [(0.4, 0), (0.7, 0), (0.7, 0.85), (0.4, 0.85)],
+           [(-0.7, -0.15), (0.7, -0.15), (0.7, 0.15), (-0.7, 0.15)], [(-0.7, -0.85), (-0.4, -0.85), (-0.4, 0), (-0.7, 0)],
+           [(-0.7, -1), (0.7, -1), (0.7, -0.7), (-0.7, -0.7)]]
+    ex = [[(-0.8, 1), (-0.42, 1), (0.8, -1), (0.42, -1)], [(0.42, 1), (0.8, 1), (-0.42, -1), (-0.8, -1)]]
+    put("F5C542", two, -0.052, 0.05, 0.055)
+    put("F5C542", ex, 0.055, 0.05, 0.055)
+
+
 ITEMS = [
     ("Creatine", lambda o: tub("Creatine", o, "F2F2F2", "4A4A52", "F6F6F6", band=(0.17, 0.55, "E8343C"), emb="bolt", embc="F5C542")),
     ("ProteinPowder", lambda o: tub("ProteinPowder", o, "F2F2F2", "4A4A52", "F6F6F6", band=(0.17, 0.55, "2E8FE8"), emb="star", embc="F8F8F8")),
@@ -260,7 +277,7 @@ ITEMS = [
     ("TitanSerum", lambda o: titan("TitanSerum", o)),
     ("BeastFormula", lambda o: beast("BeastFormula", o)),
     ("MonsterMix", lambda o: monster("MonsterMix", o)),
-    ("StarterBoost", lambda o: tub("StarterBoost", o, "F07A10", "F5D22A", "FFEE9A", emb="bolt", embc="F5C542", neck=DARK, bottom=DARK, embz=0.34)),
+    ("StarterBoost", lambda o: (tub("StarterBoost", o, "F07A10", "F5D22A", "FFEE9A", emb="bolt", embc="F5C542", neck=DARK, bottom=DARK, embz=0.42), badge2x("StarterBoost", o))),
 ]
 
 for i, (name, fn) in enumerate(ITEMS):
