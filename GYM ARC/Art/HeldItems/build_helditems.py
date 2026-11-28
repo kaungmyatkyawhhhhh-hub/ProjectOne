@@ -189,6 +189,12 @@ def titan(it, loc):
     cyl(it, "Metal", DARK, g0, g0 + d * 0.12, 0.022)
     cyl(it, "Gauge", "E8B840", g0 + d * 0.1, g0 + d * 0.15, 0.085, 10)
     cyl(it, "Dial", "F4F0E6", g0 + d * 0.15, g0 + d * 0.158, 0.065, 10)
+    # (review ITEMS-2: "metallic gold trim, gauge needle") thin gold rims on each dark band, a red needle on the dial
+    for z in (0.115, 0.228):
+        lathe(it, "Trim", "F2C04A", [(0.41, z), (0.41, z + 0.012)], loc, n=12, phase=P)
+    lathe(it, "Trim", "F2C04A", [(0.182, 0.695), (0.182, 0.71)], loc, n=12, phase=P)
+    nb = g0 + d * 0.162
+    cyl(it, "Needle", "E8343C", nb, nb + Vector((0.035, 0.0, 0.045)), 0.008, 4)
     emblem(it, "2A2A33", "shield", 0.405, 0.3, 0.15, loc, depth=0.07, n=12)
     emblem(it, "F5C542", "T", 0.405 + 0.05, 0.31, 0.12, loc, depth=0.04, n=12)
 
@@ -204,10 +210,16 @@ def monster(it, loc):
     for k in range(3):  # three vent posts on the lid, glowing tips
         x = (k - 1) * 0.2
         lathe(it, "Metal", DARK, [(0, 0.77), (0.06, 0.77), (0.06, 0.88), (0, 0.88)], Vector(loc) + Vector((x, 0, 0)), n=6, phase=0)
-        lathe(it, "Tip", "B45CFF", [(0, 0.88), (0.045, 0.88), (0, 0.94)], Vector(loc) + Vector((x, 0, 0)), n=6, phase=0)
+        lathe(it, "Tip", "D88CFF", [(0, 0.88), (0.045, 0.88), (0, 0.94)], Vector(loc) + Vector((x, 0, 0)), n=6, phase=0)
     for a in (math.pi / 2 - 0.9, math.pi / 2 + 0.9):  # vertical straps either side of the plate
         p0 = Vector(loc) + Vector((0.395 * math.cos(a), 0.395 * math.sin(a), 0.08))
         cyl(it, "Metal", DARK, p0, p0 + Vector((0, 0, 0.55)), 0.035, 4)
+    # (review ITEMS-2: "gold rivets, cyan liquid accents")
+    lathe(it, "Accent", "3FE8F0", [(0.358, 0.31), (0.358, 0.35)], loc, n=12, phase=P)
+    for a in (math.pi / 2 - 0.9, math.pi / 2 + 0.9):
+        for z in (0.15, 0.5):
+            q = Vector(loc) + Vector((0.43 * math.cos(a), 0.43 * math.sin(a), z))
+            cyl(it, "Rivet", "F2C04A", q - Vector((0.025 * math.cos(a), 0.025 * math.sin(a), 0)), q + Vector((0.01 * math.cos(a), 0.01 * math.sin(a), 0)), 0.022, 6)
     emblem(it, "2A2A33", "hex", 0.395, 0.34, 0.17, loc, depth=0.07, n=12)
     emblem(it, "C45CFF", "claw", 0.395 + 0.05, 0.34, 0.09, loc, depth=0.04, n=12)
 
@@ -220,13 +232,16 @@ def beast(it, loc):
     for k in range(10):  # spiked base
         a = 2 * math.pi * k / 10 + math.pi / 2
         b0 = Vector(loc) + Vector((0.39 * math.cos(a), 0.39 * math.sin(a), 0.04))
-        cone(it, "Spike", "50505A", b0, b0 + Vector((0.13 * math.cos(a), 0.13 * math.sin(a), -0.02)), 0.04)
+        cone(it, "Spike", "C8CCD4", b0, b0 + Vector((0.13 * math.cos(a), 0.13 * math.sin(a), -0.02)), 0.04)
     lathe(it, "Metal", DARK, [(0, 0.56), (0.15, 0.56), (0.17, 0.6), (0.17, 0.7), (0.14, 0.73), (0, 0.73)], loc, n=12, phase=P)
     for s in (-1, 1):  # horns curling up and out from the collar
         h0 = Vector(loc) + Vector((s * 0.14, 0, 0.66))
         h1 = h0 + Vector((s * 0.12, 0, 0.06))
         cone(it, "Horn", "B81E26", h0, h1 + Vector((s * 0.02, 0, 0.01)), 0.06, 6)
         cone(it, "Horn", "B81E26", h1, h1 + Vector((s * 0.05, 0, 0.2)), 0.045, 6)
+    # (review ITEMS-2: "silver spike tips, angular metallic trim")
+    lathe(it, "Trim", "C8CCD4", [(0.414, 0.06), (0.414, 0.08)], loc, n=12, phase=P)
+    lathe(it, "Trim", "C8CCD4", [(0.174, 0.675), (0.174, 0.69)], loc, n=12, phase=P)
     emblem(it, "2A2A33", "diamond", 0.3, 0.2, 0.12, loc, depth=0.12, n=12)
     emblem(it, "FF3A3A", "diamond", 0.3 + 0.09, 0.2, 0.06, loc, depth=0.04, n=12)
 
