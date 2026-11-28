@@ -90,7 +90,7 @@ def ginger(a):
     # a smooth, even ginger bake (no crumb: it read as dirt / fried batter) + raised white royal icing in SHORT pieces
     # (zigzags, swirls, dots) that keep their shape on the body UVs, unlike one long line round the tile.
     soft = norm01(blur(L, 10))
-    col = lerp((150, 84, 40), (182, 108, 54), 0.4 + 0.2 * soft)
+    col = lerp((178, 104, 50), (206, 128, 64), 0.4 + 0.2 * soft)  # (in game the grade darkens it: lifted)
     col = col * (1 - speck[..., None] * 0.6) + lerp((0, 0, 0), (236, 214, 180), speck * 0.6)
     ice = np.zeros_like(L)
     rng = np.random.default_rng(7)
@@ -103,9 +103,9 @@ def ginger(a):
                 dy = (yy - cy + n / 2) % n - n / 2
                 np.maximum(ice, np.clip(1 - (dx * dx + dy * dy) / (w * w), 0, 1), out=ice)
 
-    cells = [(i, j) for i in range(3) for j in range(3)]
+    cells = [(i, j) for i in range(4) for j in range(4)]
     for k, (i, j) in enumerate(cells):  # one icing piece per 3x3 cell, jittered: even spread, no clumps
-        cx, cy = (i + 0.5 + rng.uniform(-0.2, 0.2)) * n / 3, (j + 0.5 + rng.uniform(-0.2, 0.2)) * n / 3
+        cx, cy = (i + 0.5 + rng.uniform(-0.15, 0.15)) * n / 4, (j + 0.5 + rng.uniform(-0.15, 0.15)) * n / 4
         kind = (i + j) % 3
         if kind == 0:  # zigzag, like the cuffs on a gingerbread man
             ang = rng.uniform(0, np.pi)
