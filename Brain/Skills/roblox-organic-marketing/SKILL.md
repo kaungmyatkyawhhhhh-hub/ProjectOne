@@ -53,6 +53,13 @@ Make them with skill **roblox-game-video-pipeline** (record in Studio, cut on th
 2. **Claim + proof:** a talking head or game footage with one caption and 2 proof overlays (CCU, likes, a clip), about 14 s. This is the robuncolous format (47.6K views, a 44% save-to-like ratio).
 3. **Work-in-progress / dev log:** an unfinished VFX or feature with an honest caption ("not proud of the end yet"). These get thousands of likes and comments.
 4. **Before → after:** an old vs new UI, map or VFX, for update clips.
+5. **"How I made it with AI" slide-deck dev log** (@oddblockstudios, 29 Nov 2026: 20.4K views, 8.6% likes, 195 reposts, 53 s):
+   - **Hook:** face cam, the tool logos (Gemini, Claude, Blender) at the top with a one-line method ("google draws it, claude builds it"), and the finished render popped in as a card in second 1.
+   - **Body:** a phone over the shoulder, a finger pointing at a numbered slide deck on the laptop ("6/10 the prompt it wrote", "8/10 compare and fix"). Only 6 hard cuts, but constant hand and camera motion.
+   - **Captions:** ONE big white word at a time.
+   - **Payoff and close:** run 1 vs run 3 side by side, then the in-game VFX. Ends with "let me know in the comments what you want to see next".
+
+   Research note: `Roblox Playbook/Research notes/2026-11-29 Watch study - oddblockstudios Gemini + Claude 3D models.md`.
 
 **Rules:**
 - Hook in second 1.

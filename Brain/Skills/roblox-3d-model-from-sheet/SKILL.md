@@ -25,7 +25,7 @@ Toolkit: roble3/cc-blender-skill (MIT) is unpacked in the vault at `Tools\cc-ble
 - Optional: the official Blender Lab MCP (searches the Blender API docs). The community "MCP for Blender" has Hyper3D/Hunyuan/Tripo generators: NEVER use them.
 
 ## 1. Design first (never invent shapes in code)
-- In ChatGPT (owner's Chrome), make ONE one-try prompt for a **full turnaround sheet**: 1536x1024, flat MAGENTA #FF00FF background, orthographic; TOP ROW the side view (nose right); BOTTOM LEFT the top view, same length and directly under it; BOTTOM RIGHT the front view. Include the style (e.g. Fisch-like low-poly, flat shading, 2-4 flat colours) and every feature with its colour.
+- In Gemini (preferred since 29 Nov, see 1d; ChatGPT as the fallback) in the owner's Chrome, make ONE one-try prompt for a **full turnaround sheet**: 1536x1024, flat MAGENTA #FF00FF background, orthographic; TOP ROW the side view (nose right); BOTTOM LEFT the top view, same length and directly under it; BOTTOM RIGHT the front view. Include the style (e.g. Fisch-like low-poly, flat shading, 2-4 flat colours) and every feature with its colour.
 - Then a second **head close-up sheet**: side and front of the head only, big, the same style, so the face can be measured accurately. The head is where players judge quality.
 - Download it via fetch(blob) and an `<a download>` link into the owner's Downloads. Copy it into the vault with the Blender Python (Downloads is not a connected folder), then stage it.
 
@@ -54,6 +54,20 @@ Why: the exploded view fixed the PARTS, but the eye area and the front-view mout
 - The exploded sheet (1a) must also list **TONGUE** and **UPPER/LOWER GUMS** for any creature with an open mouth. The tongue is its own part and rides on the Jaw bone.
 - **Measure:** scale every panel by the head height shared with the turnaround. Eye sections give the socket depth, brow overhang and lens dome height (no guessed push distances). The side cutaway gives the tongue loft, the palate, the throat depth (the mouth interior must reach that deep: NO see-through gape from the front) and how far the tooth roots sink into the gums. Tooth COUNT: the turnaround wins if the sheets disagree; tooth SHAPE and the U-row layout come from the jaw panels.
 - **Gates (add to step 4):** render the model in the same panels at the sheet's framing (section renders: bisect a copy of the head and fill the cut white). Colour-region IoU at least 0.85 per region (lens, socket, teeth, tongue, mouth interior), and crop each panel side by side with the sheet and look. Front view: no magenta shows through the gape.
+
+## 1d. GEMINI draws + writes the BUILD SPEC, Claude builds (@oddblockstudios full method, 29 Nov 2026 watch study)
+Source: `Roblox Playbook\Research notes\2026-11-29 Watch study - oddblockstudios Gemini + Claude 3D models.md` (20.4K views, 8.6% likes). The owner calls him "a master at using claude for roblox development". His line: "google decides what it looks like, claude makes it real".
+- **Make the sheets in GEMINI first, not ChatGPT** (owner's Chrome, gemini.google.com). It is also the owner's rule for art that must not look AI-made. Gemini takes **up to 14 reference pictures**: attach the game's earlier sheets, icons and renders of the same set, so every view and every new model keeps one style. ChatGPT stays the fallback.
+- **Ask Gemini to write a numeric "3D Build Specification"** from its own images before any modelling. Gemini reads images better than Claude, so it is a contract Claude checks against, not guesses at. It contains:
+  - overall Length / Height / Width in Roblox studs (e.g. 5.59 / 2.26 / 0.6);
+  - every labelled part as a % of the length (Stock 20.7%, Spear head 9.1%, Laser bands 26.3%), plus its colour;
+  - a triangle budget (e.g. 5,000 max);
+  - the object count and build order ("28 mesh objects, back to front").
+
+  Save it as `build_spec.json` next to the landmarks JSON. The build script reads it, and step 4 checks every part's measured share of the length against it (±3%).
+- **Part cutouts from Gemini.** Ask Gemini to box (and cut out) each labelled part on the exploded sheet: it returns boxes + cutouts, where Claude only gives rough coordinates. Use those crops as the per-part silhouettes in step 2 instead of guessing where a label's part starts.
+- **Compare-and-fix loop, about 3 runs.** Put the Gemini image and the render side by side ("GEMINI IMAGE | FINAL 3D RENDER"), list what is off, fix, re-render. Keep run 1 and the final run: the before/after pair is also our TikTok clip (see the research note's video format).
+- **Weapon/prop VFX can be made in Blender too** (render muzzle flash / impact frames to a flipbook sheet for a Roblox ParticleEmitter), not only stock Roblox emitters.
 
 ## 1b. Check the sheet is consistent BEFORE modelling
 - Scale the side and front views to the same head height and draw horizontal guide lines (eye centre, top of mouth, lower jaw top, chin). If the front puts features at different heights than the side, NO 3D model can match both 1:1. Show the owner the guide-line image and ask which view wins (default: split the difference).
