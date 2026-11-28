@@ -30,5 +30,16 @@ Owner asks: "plates too, theyre ugly rn", "the ones harder to get / the higher t
 - The Christmas yard upload was still processing at 04:55, so the town / Hall of Fame slides show until it's ready. **Check that it shows** before the ads.
 - Saved v2165 and v2166. Lesson added to the roblox-ui-pro skill.
 
+## Held items: layered VFX ladder (all 16 models in `ServerStorage.HeldItems.Models`)
+Before this they had no particles at all (only 3 lights). Backup: `ServerStorage.HeldItemsModels_BeforeVFX29Nov`. Tiers come from Config.Boosts (worth):
+
+| Tier | Items | Layers |
+|---|---|---|
+| 1 basic | Coconut Water, Pre-Workout, Creatine, Protein Powder, Supplements, Shake | `Glint`: the filled 4-point sparkle pops on the surface, 0.5/s |
+| 2 special | BCAA, Mass Gainer, Whey, Elite Pre-Workout, 2x Boost, Gains, Stamina | + `Motes` in the item colour, + a soft PointLight (light pool on the floor); Elite Pre-Workout adds violet sparks |
+| 3 Robux serums | Monster Mix (green wisps), Beast Formula (embers), Titan Serum (gold dust) | + themed layer + a breathing `Aura` glow, faster glints, brighter light |
+
+Checked in Play at close range (screenshot: Titan gold sparkles, Beast embers, Monster wisps, Elite violet glow). No texture maps yet (models are flat-colour low-poly); that is the next item step.
+
 ## Still to do (plan)
 Alter 1-25 full review; loading screen + HUD redo (roblox-ui-pro); textures + layered VFX for all 14 held items; ChatGPT + Gemini review to 10/10; competitor/top-game study (play-roblox).
