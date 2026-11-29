@@ -9,6 +9,7 @@ from mathutils import Vector
 OUT = r"C:\ObsidianOne\Claude+Obsidian\GYM ARC\Assets\vfx\toon"
 os.makedirs(OUT, exist_ok=True)
 CELL, FR = 256, 16
+EDGE = 0.62  # Layer Weight facing above this = a dark inner rim (the outer ink line is drawn in make_sheets.py)
 
 scn = bpy.data.scenes.get("ToonVFX") or bpy.data.scenes.new("ToonVFX")
 bpy.context.window.scene = scn
@@ -46,9 +47,14 @@ def toon_mat(name):
     rim = nt.nodes.new("ShaderNodeMath"); rim.operation = "MULTIPLY_ADD"; rim.inputs[1].default_value = 0.5; rim.inputs[2].default_value = 0.5
     ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation = "CONSTANT"
     e = ramp.color_ramp.elements
-    e[0].position = 0.0; e[0].color = (0.62, 0.66, 0.74, 1)   # shadow band
-    e[1].position = 0.42; e[1].color = (0.86, 0.88, 0.92, 1)  # mid band
-    e.new(0.72).color = (1, 1, 1, 1)                           # lit band
+    # (review r2, ChatGPT + Gemini: "soft cloudy gradient", "add an ink outline") two hard bands, no mid tone
+    e[0].position = 0.0; e[0].color = (0.66, 0.66, 0.70, 1)   # shadow band (tints to the item's mid colour)
+    e[1].position = 0.5; e[1].color = (1, 1, 1, 1)            # lit band
+    # ink edge: where the surface turns away from the camera (Layer Weight facing), a dark band that tints to a deep
+    # shade of the item colour in Roblox
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    edge = nt.nodes.new("ShaderNodeMath"); edge.operation = "GREATER_THAN"; edge.inputs[1].default_value = EDGE
+    ink = nt.nodes.new("ShaderNodeMix"); ink.data_type = "RGBA"; ink.inputs["B"].default_value = (0.12, 0.11, 0.14, 1)
     # dissolve: noise vs threshold drives alpha (keyed per frame through the Value node)
     tex = nt.nodes.new("ShaderNodeTexNoise"); tex.inputs["Scale"].default_value = 3.2
     thr = nt.nodes.new("ShaderNodeValue"); thr.name = "Dissolve"; thr.outputs[0].default_value = 0.0
@@ -58,7 +64,8 @@ def toon_mat(name):
     mix = nt.nodes.new("ShaderNodeMixShader")
     L = nt.links
     L.new(geo.outputs["Normal"], dot.inputs[0]); L.new(dot.outputs["Value"], rim.inputs[0]); L.new(rim.outputs[0], ramp.inputs[0])
-    L.new(ramp.outputs[0], emi.inputs[0])
+    L.new(lw.outputs["Facing"], edge.inputs[0]); L.new(edge.outputs[0], ink.inputs["Factor"])
+    L.new(ramp.outputs[0], ink.inputs["A"]); L.new(ink.outputs["Result"], emi.inputs[0])
     L.new(tex.outputs[0], cmp.inputs[0]); L.new(thr.outputs[0], cmp.inputs[1])
     L.new(cmp.outputs[0], mix.inputs[0]); L.new(emi.outputs[0], mix.inputs[1]); L.new(tr.outputs[0], mix.inputs[2])
     L.new(mix.outputs[0], out.inputs["Surface"])
@@ -117,7 +124,7 @@ clear()
 cam.location = (0, 0, 10); cam.rotation_euler = (0, 0, 0)  # top-down: in Roblox it lies flat (Orientation VelocityPerpendicular)
 mat = toon_mat("ToonRing")
 thr = mat.node_tree.nodes["Dissolve"]; thr.outputs[0].default_value = 1.0
-bpy.ops.mesh.primitive_torus_add(major_segments=20, minor_segments=4, major_radius=1, minor_radius=0.16)
+bpy.ops.mesh.primitive_torus_add(major_segments=20, minor_segments=4, major_radius=1, minor_radius=0.10)
 ring = bpy.context.active_object
 ring.data.materials.append(mat)
 
