@@ -46,9 +46,12 @@ sets = {
     "gold":    (0.06, True, 0.22, 0.10, 1.0, 2.0),
     "plastic": (0.04, False, 0.42, 0.10, 0.0, 1.2),
 }
+# v2 (29 Nov, Play check): coarse noise read as blocky blotches on ~1 stud items, so only fine detail is kept;
+# the colour is flat and roughness varies by a few percent. The look comes from the PBR response, not a pattern.
 for name, (cv, br, rb, rv, met, ns) in sets.items():
-    grain = tile_noise(16)
-    h = brushed(1.0) if br else tile_noise(64, 3)
+    grain = tile_noise(128, 2)
+    h = brushed(1.0) if br else tile_noise(128, 2)
+    cv, rv, ns = cv * 0.15, rv * 0.25, ns * 0.35
     col = 0.92 + (h - 0.5) * cv + (grain - 0.5) * cv * 0.5
     save(f"held_{name}_color.png", np.dstack([gray(col)] * 3))
     save(f"held_{name}_rough.png", gray(rb + (grain - 0.5) * rv + (h - 0.5) * rv * 0.5))
