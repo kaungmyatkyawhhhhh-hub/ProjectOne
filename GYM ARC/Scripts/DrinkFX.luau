@@ -48,7 +48,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 	if not root or not hum then return end
 	tier = math.clamp(tier or 1, 1, 3)
 	local reduced = GuiService.ReducedMotionEnabled
-	local s = math.max(0.6, (hum.HipHeight + root.Size.Y / 2) / 3) -- bigger bodies get bigger puffs
+	local s = math.max(0.85, (hum.HipHeight + root.Size.Y / 2) / 3) -- bigger bodies get bigger puffs
 	local light = color:Lerp(Color3.new(1, 1, 1), 0.45)
 
 	local anchor = Instance.new("Part")
@@ -63,7 +63,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 	local puff = emitter(chest, {
 		Texture = PUFF, FlipbookLayout = GRID, FlipbookMode = ONESHOT,
 		Color = ColorSequence.new(light), LightEmission = 0.15, LightInfluence = 0.6,
-		Size = NumberSequence.new((tier == 3 and 3.6 or 2.8) * s), Lifetime = NumberRange.new(0.55, 0.7),
+		Size = NumberSequence.new((tier == 3 and 4.4 or 3.4) * s), Lifetime = NumberRange.new(0.55, 0.7),
 		Speed = NumberRange.new(4 * s, 7 * s), SpreadAngle = Vector2.new(180, 40), Drag = 6,
 		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0),
 		Shape = Enum.ParticleEmitterShape.Sphere, ZOffset = 0.5,
