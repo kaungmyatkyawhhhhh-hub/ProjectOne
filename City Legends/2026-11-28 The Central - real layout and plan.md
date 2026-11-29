@@ -6,7 +6,36 @@ created: 2026-11-28
 
 Owner (28 Nov, paused list): "The Central is wrong in its entirety." Rule: current dated photos only.
 
-**State: research only. Nothing was changed in the game.** On this PC the 1:1 map's buildings are only drawn when the game runs, and Play runs out of memory here (16 GB), so I could not see what is there now or check a rebuild. This note is the plan for the PC that can.
+**State: REBUILT on its real layout, 29 Nov (in Studio, saved v2482, not published).** `Landmarks.TheCentral` (1,409 parts), built by `tools/yangon/TheCentral.luau` (`ClaudeTools.TheCentral`: `build()`, `undo()`; outlines in `TheCentralData`). The 28 Nov text below is the research it was built from.
+
+## 29 Nov: the rebuild
+Owner (29 Nov): "now do the same for sedona and the central".
+
+- **Taken out (kept in `ServerStorage.TheCentral_old`, `undo()` puts it all back):** the guessed round pavilion, forecourt and car park of 21 Nov, the old flat letters, the building-kit shells of the low buildings, 3 bank trees and the earth mound that hid the corner.
+- **Built from dated photos (30 saved, 2023-05 to 2026-10: Irrawaddy, Eleven, drone and walk videos, the Sep 2025 tenant plan):**
+
+| Piece | What |
+|---|---|
+| Corner sign | the copper THE CENTRAL letters with the giant ring C and its disc, on a lawn with a clipped hedge and bollards |
+| Round corner building | glass drum with the violet LED band round the top |
+| The Central Boulevard | 24 two-storey shop units on their real outlines: stone, dark-framed glass shopfronts, steel canopies, a sign each; checker stone paving; bronze pylon lights; 12 parked cars |
+| Canopy | the tall steel-and-glass canopy between the two blocks, columns with light strips |
+| Towers | the map's own tower shells kept as the body, a balcony and window tile on every wall, a dark glass crown under a white frame. The 39-floor shell is cut to 2 floors over the rest: every photo shows towers of nearly one height |
+| Gallery showroom | glass box with a green roof on its real outline |
+
+- **Made for this:** 4 texture tiles (`tools/yangon/city/landmark_textures_central.py`, files in `imports/textures/central/`), 1 paving material (`CentralPaving`). Nothing from the Toolbox.
+- **Still different from the real one:**
+  1. The real shop street is glass and dark metal with curved glass ends and coloured shop signs (CB Bank and others); ours is plainer stone boxes with made-up shop names.
+  2. The real towers stand on a 2-3 storey podium with a lobby; ours stand on grass.
+  3. The real towers are mid-grey with white bands; ours read pale.
+  4. East of the towers (car park, building site, crane) is empty grass.
+  5. The fountain at the corner and the Thinker statue are not built.
+- **Not verified:** how many towers are finished (photos show one joined cluster; OSM has five outlines, all are kept), the showroom's outside look, where the car park ramp is.
+- **Not checked:** not seen in Play. The building kit is kept off the site by 5 `central_look_*` KeepOut boxes; that only shows when the game runs.
+
+![[2026-11-29 The Central - corner after (Studio).jpg]]
+![[2026-11-29 The Central - shop row after (Studio).jpg]]
+![[2026-11-29 The Central - from above after (Studio).jpg]]
 
 ## What the real place is (satellite + OpenStreetMap, north up)
 ![[2026-11-28 The Central - satellite with OSM outlines.jpg]]

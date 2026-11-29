@@ -16,6 +16,33 @@ Owner (28 Nov, paused list): "Myanmar Plaza, Melia and Sedona interiors are inac
 ![[2026-11-28 Sedona - road sign with the current logo (Studio).jpg]]
 ![[2026-11-28 Sedona - front before (old blue sign, Studio).jpg]]
 
+## 29 Nov: the look pass (in Studio, saved v2482, not published)
+Owner (29 Nov, after the Novotel): "now do the same for sedona and the central".
+
+The model was one-colour meshes: a white grid with blue squares, dark navy roofs, a bare grey pool deck. Done on top of it (`tools/yangon/SedonaLook.luau`, everything new is in `Landmarks.SedonaLook`, 696 parts; `undo()` puts the old look back):
+
+| Area | Before | Now |
+|---|---|---|
+| Garden Wing walls | white grid, blue square holes | a window tile on every wall (cream render, a wide green-tinted window per bay, sills), fitted to the model's own walls and floors; green glass base |
+| Roofs | dark navy | tile red (Mar 2025 drone photo); five stepped end towers with their own two-tier tiled roofs |
+| Inya Wing | plain | glass-wall and checker tiles on the two outer slabs |
+| Pool deck | bare grey, 3 brown boxes | salmon pavers (Jun 2026 photo), a pool bar in the water, 33 pairs of teak loungers, 16 red parasols, 11 toddy palms with shrubs, a dark-roofed pavilion. **The deck had no floor to stand on: one is added** |
+| Front car park | empty bays | 10 parked cars, palms along the wing |
+
+- **Made for this:** 3 texture tiles (`tools/yangon/city/landmark_textures.py`, files in `imports/textures/sedona/`), 4 mesh props in `ServerStorage.SedonaKit` (pool bar, pavilion, red parasol, teak lounger). Nothing from the Toolbox.
+- **Photos used:** 19 new dated outside photos (2023-07 to 2026-10: drone videos, guest photos), on this PC only (`build/landmarks/sedona/refs/ext_*`, `SOURCE.txt`).
+- **Still different from the real one:**
+  1. The real pool bar has a dark shingle roof; ours is thatched.
+  2. The real walls are a pale warm off-white with a white ledge at every floor; ours read whiter and flatter.
+  3. The real roofs step down toward the wing ends and the spire has three tiled tiers; ours keep the old single long roofs and the old spire.
+  4. The Inya Wing's middle slab and crown are untouched.
+  5. The porte-cochere, the sign wall at the gate, the flagpoles and the chequered water wall are not redone.
+- **Interiors: not done.** The three lobbies (Garden Wing, Inya Wing, linkway) still need building from the photos listed above.
+- **Not checked:** not walked in Play (this PC runs out of memory).
+
+![[2026-11-29 Sedona - before and after.jpg]]
+![[2026-11-29 Sedona - car park after (Studio).jpg]]
+
 ## Dated sources found (the hotel's own, newest first)
 | What | File on sedonamyanmar.com | Date |
 |---|---|---|
