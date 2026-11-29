@@ -84,7 +84,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		end
 		ring(5, 0)
 		if tier >= 2 then ring(7, 0.12) end
-		if tier == 3 then ring(9, 0.26, Color3.new(1, 1, 1):Lerp(color, 0.25)) end -- (review r2: a delayed white-pink ring, top tier only)
+		if tier == 3 then ring(8, 0.26, Color3.new(1, 1, 1):Lerp(color, 0.45)) end -- (review r2: a delayed white-pink ring, top tier only)
 
 		-- SPARKLES (tier 2+): a few glints popping round the shoulders
 		if tier >= 2 then
@@ -93,8 +93,8 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 			emitter(chest, {
 				Texture = SPARKLE, Color = ColorSequence.new(Color3.new(1, 1, 1), light), LightEmission = 1, ZOffset = 2,
 				Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 1.5 * s), NumberSequenceKeypoint.new(1, 0) }),
-				Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(1.5 * s, 3.5 * s), Drag = 4,
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 1.1 * s), NumberSequenceKeypoint.new(1, 0) }),
+				Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(5 * s, 8 * s), Drag = 3, -- (r3: slower ones bunched into a white star at the chest)
 				SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120),
 			}):Emit(tier == 3 and 16 or 9)
 		end

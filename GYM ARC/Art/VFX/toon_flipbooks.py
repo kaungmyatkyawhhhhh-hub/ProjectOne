@@ -100,9 +100,9 @@ for i in range(7):
     b = bpy.context.active_object
     b.data.materials.append(mat)
     ang = i / 7 * math.tau + random.uniform(-0.3, 0.3)
-    d = 0 if i == 0 else random.uniform(0.35, 0.55)
+    d = 0 if i == 0 else random.uniform(0.30, 0.65)
     b["dir"] = (math.cos(ang) * d, 0, math.sin(ang) * d * 0.8)
-    b["r"] = 0.42 if i == 0 else random.uniform(0.26, 0.36)
+    b["r"] = 0.42 if i == 0 else random.uniform(0.22, 0.40)  # (review r3: "too even, stamped": lobes vary more)
     balls.append(b)
 thr = mat.node_tree.nodes["Dissolve"]
 
