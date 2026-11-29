@@ -10,8 +10,8 @@ local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
 
-local PUFF = "rbxassetid://96155523427562" -- (review r2: two hard bands + a 3 px ink outline; was 132700133873791)
-local RING = "rbxassetid://87571332692541" -- (review r2: thinner, inked; was 71788574644249)
+local PUFF = "rbxassetid://103857845686175" -- (review r2-r3: two hard bands, a 4 px ink outline, uneven lobes)
+local RING = "rbxassetid://126172575414182" -- (review r2-r3: thinner, a 2 px ink outline)
 local SPARKLE = "rbxassetid://122841645096125"
 local GRID = Enum.ParticleFlipbookLayout.Grid4x4
 local ONESHOT = Enum.ParticleFlipbookMode.OneShot
@@ -91,10 +91,10 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 			-- (review r2: "only one sparkle visible") drawn in front of the puff, bigger, and slow enough to stay round the
 			-- upper body (a shell round the chest instead of the centre)
 			emitter(chest, {
-				Texture = SPARKLE, Color = ColorSequence.new(Color3.new(1, 1, 1), light), LightEmission = 1, ZOffset = 2,
+				Texture = SPARKLE, Color = ColorSequence.new(Color3.new(1, 1, 1), light), LightEmission = 0.6, ZOffset = 2,
 				Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 1.1 * s), NumberSequenceKeypoint.new(1, 0) }),
-				Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(5 * s, 8 * s), Drag = 3, -- (r3: slower ones bunched into a white star at the chest)
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.85 * s), NumberSequenceKeypoint.new(1, 0) }),
+				Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(7 * s, 11 * s), Drag = 3, -- (r3-r4: slower/bigger ones bunched into a white patch on the chest)
 				SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120),
 			}):Emit(tier == 3 and 16 or 9)
 		end
