@@ -10,11 +10,13 @@ SE = 3.2                                  # superellipse: square-ish so the shel
 # shell rings (z, half X, half Y), from the sheet's front and side rows
 SHELL = [(0.14, 0.58, 0.64), (0.30, 0.585, 0.645), (0.44, 0.57, 0.62), (0.57, 0.52, 0.58),
          (0.70, 0.45, 0.50), (0.79, 0.35, 0.39), (0.86, 0.20, 0.24)]
-TOP_Z = 0.885
+TOP_Z = 0.87
 COL = {"HatShell": "#FF6A00", "HatBlack": "#16161A", "HatLens": "#FFE08A", "HatSticker": "#F4F4F4"}
 
 def hexcol(h):
-    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)
+    # sRGB hex -> linear (Blender colour inputs are linear)
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c) + (1,)
 def se(phi, ax, ay, e=SE):
     c, s = math.cos(phi), math.sin(phi)
     return Vector((ax * math.copysign(abs(c) ** (2 / e), c), ay * math.copysign(abs(s) ** (2 / e), s), 0))
@@ -115,8 +117,8 @@ new_obj("HatShell", bm)
 # ---------------- HatBlack: centre ridge over the top, the lamp strap, the lamp housing
 bm = bmesh.new()
 # centre ridge: strip following the YZ outline from the front (z 0.60) over the top to the back (z 0.30)
-prof = []
-for z, hx, hy in SHELL[2:]:
+prof = [Vector((0, -shell_half(0.635)[1], 0.635))]          # the sheet's ridge stops above the sticker
+for z, hx, hy in SHELL[4:]:
     prof.append(Vector((0, -hy, z)))
 prof.append(Vector((0, 0, TOP_Z)))
 for z, hx, hy in reversed(SHELL[1:]):
@@ -152,14 +154,14 @@ for k in range(SEG):
 # lamp housing: chunky octagon pointing forward, sitting on the strap
 LZ = 0.33; hx, hy = shell_half(LZ)
 lamp0 = Vector((0, -(hy + SO) + 0.02, LZ))
-prism(bm, lamp0, Vector((0, -1, 0)), 0.165, 0.20, 8, 0.19)                 # body flaring to the bezel
-prism(bm, lamp0 + Vector((0, -0.20, 0)), Vector((0, -1, 0)), 0.19, 0.05, 8, 0.19)  # bezel
+prism(bm, lamp0, Vector((0, -1, 0)), 0.18, 0.20, 8, 0.21)                 # body flaring to the bezel
+prism(bm, lamp0 + Vector((0, -0.20, 0)), Vector((0, -1, 0)), 0.21, 0.05, 8, 0.21)  # bezel
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("HatBlack", bm)
 
 # ---------------- HatLens: glowing octagon set into the bezel
 bm = bmesh.new()
-prism(bm, lamp0 + Vector((0, -0.235, 0)), Vector((0, -1, 0)), 0.13, 0.03, 8, 0.11)
+prism(bm, lamp0 + Vector((0, -0.235, 0)), Vector((0, -1, 0)), 0.155, 0.03, 8, 0.135)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("HatLens", bm, emit=3.0)
 

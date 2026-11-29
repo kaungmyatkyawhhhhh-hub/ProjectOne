@@ -18,7 +18,9 @@ COL = {"Belt_Leather": "#1A1A1D", "Belt_Tail": "#1A1A1D", "Belt_Keeper": "#12121
        "Belt_Stitch": "#E5C158", "Belt_Buckle": "#D4AF37", "Belt_Prong": "#D4AF37", "Belt_Rivet": "#D4AF37"}
 
 def hexcol(h):
-    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)
+    # sRGB hex -> linear (Blender colour inputs are linear)
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c) + (1,)
 
 def ring_pt(phi, grow=0.0):
     c, s = math.cos(phi), math.sin(phi)
