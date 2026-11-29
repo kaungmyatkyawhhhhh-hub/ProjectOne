@@ -98,3 +98,17 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **Index:** "47/605", a search box, variant tabs down the left (Normal, Gold, Diamond, Rainbow, "Hacker 40d 20h" as a timed one, Eclipse), a grid where unfound ones are black silhouettes, and a bar at the bottom that pays for collecting: "Collect 75% Normal Brainrots for +0.5x Base Multi - 47/454". ![[09 Steal a Brainrot/index.png]]
 - **Alerts:** white outlined text across the lower middle with the item's name in red: "Someone is stealing your Bombombini Gusini".
 - Played about 2 minutes (returning account).
+
+## 10. Blox Fruits (92% likes, 204K playing - the biggest game in this study)
+- **Loading:** 27 s (the longest here), and the plainest: a flat sky-blue screen with a faint line-art pattern of the game's fruits, a dark band along the bottom, the logo in the bottom-right corner and one small line of status text bottom left ("Loading Blox Fruits." then "Loading The Third Sea."). No bar, no percent, no tips, no skip. ![[10 Blox Fruits/loading_timeline.jpg]]
+- **The "menu" is a real choice:** "Pick A Side!" over a slow flyover of the world: a red PIRATES card and a blue MARINES card with a character portrait each, "VS" between them, a live number under each name (Bounty, Honor) and three short lines saying what the side gives you. Bottom left: a "Fast Mode" button for weak devices. Click a card and you spawn. ![[10 Blox Fruits/pick_a_side.png]]
+- **HUD:** almost nothing. Bottom left: one yellow "Menu" button, the money in green, "Lv. 2720", an XP bar, a green Health bar and a blue Energy bar. A compass above them. A 5-slot tool bar and four skill keys bottom centre. Centre top: the area name as you enter ("<Mansion>") and "Joined <Pirates> team."; "Safe Zone - PvP disabled" with shields. ![[10 Blox Fruits/hud.png]]
+- Played about 1 minute (returning account, level 2720).
+
+## 11. Brookhaven RP (85% likes, 376K playing - the most played game in this study)
+![[11 Brookhaven/menu.png]]
+- **Loading: none of its own.** Roblox's default card for 6 s, then the live town.
+- **The menu is the live world with YOU in it:** the camera circles your own avatar standing in the town square while other players walk past. On top: "WELCOME TO" and the red BROOKHAVEN banner. On the right: one translucent white "UPDATES" column, five items, each one line of text and a small picture. At the bottom: a white spinner arc for about 9 s that turns into a big red **PLAY** button. Nothing else. ![[11 Brookhaven/loading_timeline.jpg]]
+- **After PLAY:** the camera drops behind you and, for the first seconds, every HUD button gets a white name tag with a teal arrow pointing at it ("Avatar Editor ->", "Tools ->", "Animations ->", "Vehicle ->", "House ->", "<- Quick Chat"). ![[11 Brookhaven/hud_labels.png]]
+- **HUD:** five square picture buttons down the right edge, a "FREE" tab and the shop basket on the left edge, the clock ("9:48 AM Monday"), "Home Cams" and "Family" at the top, a settings gear bottom left. No currency, no bars.
+- Played about 1 minute.
