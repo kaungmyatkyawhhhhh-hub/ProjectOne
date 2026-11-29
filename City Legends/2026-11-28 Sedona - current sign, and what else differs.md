@@ -43,6 +43,16 @@ The model was one-colour meshes: a white grid with blue squares, dark navy roofs
 ![[2026-11-29 Sedona - before and after.jpg]]
 ![[2026-11-29 Sedona - car park after (Studio).jpg]]
 
+## 29 Nov, later: the two lobbies (in Studio, saved, not published). NOT FINISHED CHECKING
+Owner: "Yes, do lobbies". Built by `tools/yangon/SedonaLobby.luau` (`ClaudeTools.SedonaLobby`: `build()`, `undo()`) into `Landmarks.SedonaLobbies` (207 parts). A door is cut into the shell for each (the shell had no floor, no rooms and no way in).
+- **Garden Wing lobby** (photo Sep 2025): marble hall with dark diamond insets, dark marble steps up to the Lobby Lounge, a gold elephant on each side, two big teak columns, relief walls, gold band, lattice ceiling, crystal chandeliers, club chairs, pastry case, piano, reception desks. Door on the Kabar Aye side under the canopy, at about (34872, 26890).
+- **Inya Wing lobby** (photo Dec 2023): beige stone walls and piers, cream marble, a timber staircase that flares at the foot up to a gallery, lit ceiling cove, bronze wall lamps, wing chairs, reception. Door on the south-east face, at about (35195, 27044).
+- Made for this: 6 mesh props in `ServerStorage.SedonaKit` (Elephant, CrystalChandelier, PastryCase, ClubChair, WingChair; Staircase is not used), 4 materials (SedonaRelief, SedonaCarpet, SedonaStone, SedonaEmperador). Nothing from the Toolbox.
+- **Stopped here (usage limit):** the pictures below are of the FIRST build. After them I fixed: too bright, elephants turned sideways, columns too red, flat stone walls, stained-looking ceilings, the blank Lobby Lounge sign. That second build is in the place but **I have not looked at it**. Not done: the linkway, real / ours sheets, a Play walk-through (can a player get in through both doors).
+
+![[2026-11-29 Sedona - Garden Wing lobby, first build (Studio).jpg]]
+![[2026-11-29 Sedona - Inya Wing lobby, first build (Studio).jpg]]
+
 ## Dated sources found (the hotel's own, newest first)
 | What | File on sedonamyanmar.com | Date |
 |---|---|---|
