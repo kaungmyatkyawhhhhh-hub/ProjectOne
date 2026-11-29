@@ -12,3 +12,17 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **Goal always visible:** Body Stats says "Train 4 muscles to 100%, then buy Rock", "Next Alter: Rock 69%", a bar per muscle. ![[01 Gym League/stats.png]]
 - **Aura roll:** full screen, the character posed in the middle, owned and unowned grids left, the odds listed by rarity right, Reroll / Auto / Spins at the bottom. The reveal cycles names with a rarity-coloured tint for about 6 s and has a Skip button. ![[01 Gym League/roll_reveal.jpg]]
 - **Events:** a pop-up "Arm Wrestle starts in 15 sec: No / Attend" with "Auto Join: OFF".
+
+## 2. +1 Venom Evolution (Bottled Potential, 96% likes, 10K playing)
+![[02 Venom Evolution/loading_and_intro_timeline.jpg]]
+- **Loading:** about 7 s. A flat grey screen, a tiny running character and a thin bar with "Loading world...". No logo, no art, no tips.
+- **Then a 17 s story cutscene with a SKIP button** (bottom right, letterboxed): a meteor falls on a street, black goo crawls out, slides into a bedroom and takes over the sleeping player. Cut to black, then you are in the game. No menu, no PLAY button.
+- **First screen:** one goal line across the top in big white outlined text: "Train to Level 5 to grow your Venom head! (1/5)". A dotted red arrow line on the ground runs from the player to the first training pad. ![[02 Venom Evolution/guide_arrows.png]]
+- **First reward in 35 s:** stand on the pad and it trains by itself; "+1" numbers pop, "LEVEL UP!" every ~4 s, then "NEW SHOULDER HEAD!" at level 5, and the goal line switches at once to "Clear Stage 1 for a Win!". ![[02 Venom Evolution/level5_reward.jpg]]
+- **HUD:** left: a 2x3 grid of square picture buttons with labels (Worlds, Evolve, Abilities, gift with a countdown that turns into "CLAIM!" with a red "!", Backpack, Quests), a trophy count above. Bottom: a level bar ("Level 1 ... 0/20") with "Total Venom" over it and four Robux boost buttons under it. Right: Starter Pack and two Robux offers ("ONLY 5"). Top right: "Raid Boss in 3:55" in red, later a "Boss Raid: Join" strip. ![[02 Venom Evolution/hud.png]]
+- **Windows:** one frame style everywhere: a dark studded panel with black goo dripping off the corners, a big white outlined title with an icon, a big red X. The HUD hides while a window is open.
+  - Evolve: Current card -> arrow -> Next card ("2x Venom, 2x Strength"), two requirement bars (Level 1/30, Wins 0/40), a green "Need Level 30" and a rainbow Robux "Skip Evolve". ![[02 Venom Evolution/g02_evolve.png]]
+  - Worlds: full-width banner rows, each a picture of the world, "Stages 1-15", "YOU ARE HERE" or "BEAT WORLD 1 FIRST". ![[02 Venom Evolution/g02_worlds.png]]
+  - Quests: Daily / Weekly / Story tabs, a reset timer in the title bar, a row per quest with a bar, the reward icon and "Not Ready". ![[02 Venom Evolution/g02_quests.png]]
+  - Playtime Rewards: 10 cards, each with its own countdown; the ready ones have a green "Claim!". ![[02 Venom Evolution/g02_gift.png]]
+- Played about 5 minutes (walking to the pad cost 2 of them). An older full study is in `Roblox Playbook/Research notes/2026-11-11 Reference study - +1 Venom Evolution`.
