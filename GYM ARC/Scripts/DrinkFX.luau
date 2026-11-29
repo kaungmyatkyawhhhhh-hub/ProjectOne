@@ -65,7 +65,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		Color = ColorSequence.new(light, color), LightEmission = 0, LightInfluence = 0.35,
 		Size = NumberSequence.new((tier == 3 and 4.4 or 3.4) * s), Lifetime = NumberRange.new(0.55, 0.7),
 		Speed = NumberRange.new(4 * s, 7 * s), SpreadAngle = Vector2.new(180, 40), Drag = 6,
-		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0.3), -- (review r1: the body stays visible through it)
+		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0.38), -- (review r1/r4: the body stays visible through it)
 		Shape = Enum.ParticleEmitterShape.Sphere, ZOffset = 0.5,
 	})
 	puff:Emit(({ 4, 6, 8 })[tier])
@@ -84,7 +84,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		end
 		ring(5, 0)
 		if tier >= 2 then ring(7, 0.12) end
-		if tier == 3 then ring(8, 0.26, Color3.new(1, 1, 1):Lerp(color, 0.45)) end -- (review r2: a delayed white-pink ring, top tier only)
+		if tier == 3 then ring(7, 0.26, Color3.new(1, 1, 1):Lerp(color, 0.6)) end -- (review r2/r4: a delayed blush ring, top tier only; near-white was the brightest thing on screen)
 
 		-- SPARKLES (tier 2+): a few glints popping round the shoulders
 		if tier >= 2 then
