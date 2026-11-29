@@ -182,6 +182,13 @@ Do not save or publish the place without the owner's OK. Play sessions are fine.
   - Apply the changes, re-shoot, and repeat until both rate every tab 9 or higher. Say what was kept on purpose (the house kit, kids' rules, no false stat tags) so they stop asking for it.
   - Show the owned and claimed states too, through the real remotes on FreshPlayer data. Reviewers mark down what they can't see.
   - The GYM ARC Christmas panel took 5 rounds (6.5 → 9.0 Rewards, 5.5 → 9.2 Calendar).
+  - **Loading screen + main menu (GYM ARC, 29 Nov, 6 rounds to 10/10 from both; ChatGPT 7.6/8.1 → 10/10, Gemini 6.0/6.5 → 10/10).** Target is 10/10 now. What moved the scores most:
+    - **Sell the game, not the season.** Both said "advertises Christmas better than the game". The fix was a hero of what you become (the giant Frost Titan alter) as the FIRST loading slide and FIRST menu shot, at ~45-50% of screen height, right of the button column. Shoot it as a real Play frame with every ScreenGui disabled and the camera held by a `BindToRenderStep` at Camera+5.
+    - **Cinematography is graded like UI:** no sun disc or bloom blob in frame (pitch down, menu bloom ≤0.3, rays ≤0.05), no half-cropped props at frame edges, no plaque or prop under the progress bar, and a front fill light (SpotLight) so a backlit hero's face reads. A turntable statue must be captured facing camera (poll its root LookVector).
+    - **The bar is a gauge:** ticks inside the bar, a cream top highlight + darker bottom lip + thin inner edge, a moving sheen, and a `CanvasGroup` fill so they all clip to the rounded ends (a Frame's ClipsDescendants clips square). Milestone labels turn gold when passed; the end bubble's point sits on the real end of the fill.
+    - Secondary buttons tinted to the screen's mood (winter navy, slate edge, white icons, 1 px top highlight); tips 4-7 words; text outlines ~1.1 px, not 1.6.
+    - Check the flyover's own extra shots: MenuFlyover inserted a summer statue orbit every 3rd shot (now `MenuCameraPath.StatueOrbit = false` turns it off). Studio's Reduced Motion holds each shot on its Start.
+    - Say what is kept on purpose (EXP instead of levels, brand red PLAY, the logo) or they keep asking for it.
 - `Kit.Modal.open()` waits while the player is on a machine (the "never opens by itself while training" rule). To screenshot a window, press the machine's STOP first (`MachineHud.Root.Group.Exit` via `user_mouse_input` with `instance_path`).
 - `Kit.Text` adds a `TextStroke` UIStroke. Remove it for dark text on a gold pill, or the text turns to mush.
 

@@ -33,6 +33,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-11-29 roblox-ui-pro: loading + menu review loop to 10/10 (6 rounds): sell what you become (hero alter as first slide/shot), cinematography graded like UI (no sun disc, no cropped props, fill light), the gauge bar with a CanvasGroup fill, mood-tinted secondary buttons.
 - 2026-11-29 roblox-3d-model-from-sheet: section 1d from the @oddblockstudios full method (Gemini + Claude + Blender): sheets in Gemini with up to 14 reference pictures, a Gemini-written numeric build_spec.json (studs, part % of length, triangle budget, object order) checked in step 4, Gemini part cutouts, a ~3-run compare-and-fix loop, Blender-made VFX. Plugin skill: vault copy edited, re-upload needed.
 - 2026-11-29 roblox-organic-marketing: clip format 5, the "how I made it with AI" slide-deck dev log (@oddblockstudios, 20.4K views, 8.6% likes).
 - 2026-11-29 roblox-ui-pro: preload image INSTANCES, never bare id strings (PreloadAsync on a string returns Failure without fetching; GYM ARC's loading screen showed black with no art/logo); test ids with ImageLabel.IsLoaded; capture loading screens in the first second of Play.
