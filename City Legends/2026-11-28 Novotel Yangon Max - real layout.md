@@ -6,7 +6,35 @@ created: 2026-11-28
 
 Owner (28 Nov): "Novotel Yangon Max is in the wrong position; the real one has an underground car park, a lobby and stuff". Then: "you dont need to build the rooms. just build the swimming pool area and car parking and hotel lobby", "also build the basketball court", "do it on the studio place i opened", "I give u access to do everything", "i will leave my pc overnight do what u have to do".
 
-**State: LIVE in the place, saved v2468 (last save of the night; Edit lighting put back), not published.** `Workspace.Yangon1to1.Landmarks.NovotelYangonMax` (about 1,150 parts), built by `Games/CityLegends/tools/yangon/Novotel.luau` (`ServerStorage.ClaudeTools.Novotel`). The old Monaco-style hotel is no longer built on the lot.
+**State: LIVE in the place, saved v2473 (29 Nov, look pass), not published.** `Workspace.Yangon1to1.Landmarks.NovotelYangonMax` (about 2,000 parts, half of them mesh parts; 850 of those are the 24 parked cars), built by `Games/CityLegends/tools/yangon/Novotel.luau` (`ServerStorage.ClaudeTools.Novotel`). The old Monaco-style hotel is no longer built on the lot.
+
+## 29 Nov: the look pass
+Owner (29 Nov): "they dont look good, make them look a million times better with textures and stuffs and for some stuffs u can insert the stufffs from toolbox but only some".
+
+The first build was boxes with flat colours. Redone the same day:
+
+| Area | Before | Now |
+|---|---|---|
+| Towers, middle block | white boxes with dark strips | window tile (bays, sills, curtains), taupe bays standing proud, roof plant |
+| Front block, podium | flat stone, flat glass | stone-panel tile, glass-wall tile with bronze fins, shopfront tile on the street face |
+| Forecourt | empty grey court | granite paving, 5 toddy palms and a shrub bed in front of the glass (as on the 2026 photos), fan palm by the door, 2 guest cars, oak soffit with spots under the canopy |
+| Lobby | box desks, box chairs, navy ring | mesh desk pods, blue tub chairs, marble table with an orchid, globe pendants, walnut columns and panels, oak ring with a warm cove, patterned carpet, turquoise chairs and sofas in the lounge |
+| Pool deck | box loungers and umbrellas | rattan loungers with blue cushions, side tables with towel and coconut, blue parasols, 2 white cabanas, fan palms, shrub planters, lane lines, pool lights, bar stools and bottles |
+| Court | flat colours, see-through plate for a fence | concrete-grain paint, real mesh fence (texture) on posts, mesh hoops, floodlight masts, benches |
+| Car park | empty, dark | white paint, epoxy floor, 22 parked cars, wheel stops, arrows, walkway to the lift, sprinkler mains, ducts, gate island with raised barriers, columns moved onto the bay lines |
+
+- **Made for this:** 6 texture tiles (drawn by `tools/yangon/city/novotel_textures.py`, files in `imports/textures/novotel/`), 13 mesh props from Studio's mesh generator (kept in `ServerStorage.NovotelKit`), 4 materials (`NovoGranite`, `NovoEpoxy`, `NovoCarpet`; `NovoCourt` came out scratched and is not used).
+- **Toolbox:** nothing new was taken from the Toolbox. The generated props and the map's own kits (traffic cars, toddy palm, fan palm, shrubs) covered it.
+- **Still different from the real one:** the real cabanas are blue-and-white striped with blue roofs (ours are white); the real parasols are square (ours are round); the lobby chairs are a stronger blue than the real blue-grey; the car park is dim in Edit pictures (not judged in Play).
+- **Not checked:** nobody has walked or driven it in Play (this PC runs out of memory in Play). Frame rate with the 24 parked cars is not measured.
+
+![[2026-11-29 Novotel - before and after.jpg]]
+![[2026-11-29 Novotel - front from Pyay Road (Studio).jpg]]
+![[2026-11-29 Novotel - lobby (Studio).jpg]]
+![[2026-11-29 Novotel - lobby lounge (Studio).jpg]]
+![[2026-11-29 Novotel - pool deck (Studio).jpg]]
+![[2026-11-29 Novotel - court (Studio).jpg]]
+![[2026-11-29 Novotel - car park (Studio).jpg]]
 
 ## What was wrong
 - The lot was already on the real spot (OSM way 471327865, 459 Pyay Road). The **building** was wrong: the old Monaco hotel on a 200 lot, facing the side lane.
@@ -28,7 +56,7 @@ Owner (28 Nov): "Novotel Yangon Max is in the wrong position; the real one has a
 
 ![[2026-11-28 Novotel - satellite with the OSM outline.jpg]]
 
-## What is built
+## What is built (28 Nov layout; the look is in the 29 Nov table above)
 Frame: `a` runs toward Pyay Road, `b` to the right of it, from the outline's south-west corner (27215.6, 30211.9). Levels: car park 54.5, lobby 63.5, pool deck and court 117.5 (18 m above the lobby: the 6th floor), towers to 190.
 
 | Part | What |
@@ -51,7 +79,7 @@ Surfaces use six materials made with Studio's material generator (in MaterialSer
 ![[2026-11-28 Novotel - car park (Studio).jpg]]
 ![[2026-11-28 Novotel - preview aerial from the south-east (staging).jpg]]
 
-(Studio Edit pictures with the Play light. The last one is my own rough render of the part list: it shows the whole layout.)
+(28 Nov pictures, kept for the record. Studio Edit pictures with the Play light. The last one is my own rough render of the part list: it shows the whole layout.)
 
 ## The game side (`src/server/Hotel.lua`, `src/shared/Config.lua`)
 - With the real building in the place, `Hotel.buildWorld` makes no building. `buildReal` puts the venue's working pieces at the model's `Markers`: the valet bay under the canopy, the VALET stand by the doors ("Get my car"), the 4 suite plinths and the residents' board on the lobby's north wall, the SUITES lift door ("Up to my suite"), 3 receptionists in purple jackets.
@@ -73,4 +101,4 @@ Surfaces use six materials made with Studio's material generator (in MaterialSer
 7. AYA Bank's roof sign (seen on the pool photo) is left off.
 
 ## Rebuild
-`python tools/yangon/pack_tools.py imports/sync/novotel_tool.rbxmx tools/yangon/Novotel.luau`, PATCH asset 133014134133489, `insert_asset`, move `Novotel` into `ServerStorage.ClaudeTools`, then `require(ClaudeTools.Novotel:Clone()).build()` (`.build(game.ServerStorage)` for a staging copy, `.undo()` to remove: with the model gone the old hotel is built again).
+`python tools/yangon/pack_tools.py imports/sync/novotel_tool.rbxmx tools/yangon/Novotel.luau`, PATCH asset 133014134133489, `insert_asset`, move `Novotel` into `ServerStorage.ClaudeTools`, then (the place must hold `ServerStorage.NovotelKit` and the Novo materials, or it falls back to boxes) `require(ClaudeTools.Novotel:Clone()).build()` (`.build(game.ServerStorage)` for a staging copy, `.undo()` to remove: with the model gone the old hotel is built again).

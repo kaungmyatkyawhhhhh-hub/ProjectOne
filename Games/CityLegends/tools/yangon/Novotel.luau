@@ -67,6 +67,36 @@ local function variant(name: string): string
 end
 local OAK, MARBLE_V, DECK_V, PAVER_V, POOL_V, STONE_V = variant("NovoOakLight"), variant("NovoMarble"), variant("NovoDeck"), variant("NovoPaver"), variant("NovoPoolTile"), variant("NovoStone")
 
+local GRANITE_V, EPOXY_V, COURT_V, CARPET_V = variant("NovoGranite"), variant("NovoEpoxy"), variant("NovoCourt"), variant("NovoCarpet")
+
+-- facade tiles drawn by tools/yangon/city/novotel_textures.py and uploaded to the group (29 Nov 2026). The owner on
+-- the first build: "they dont look good, make them look a million times better with textures": plain parts with
+-- colour strips read as boxes, so every wall carries a real tile and every prop is a mesh.
+local TEX = {
+	towerWhite = "rbxassetid://71582834479580", -- 2 bays x 2 floors
+	towerTaupe = "rbxassetid://124788211599817",
+	stone = "rbxassetid://78002373311346", -- 4 x 6 stone panels
+	curtain = "rbxassetid://102172112345399", -- glass wall, 2 bays x 2 floors
+	podium = "rbxassetid://73240503192793", -- stone with a shopfront window per bay
+	mesh = "rbxassetid://70401561738649", -- white diamond mesh on clear (tinted per use)
+}
+local SIDES = { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }
+-- tile a texture over a part's side faces in whole tiles (so no window is cut at a corner)
+local function tex(p: BasePart, id: string, su: number, sv: number, faces: { Enum.NormalId }?, color: Color3?, exact: boolean?)
+	for _, face in faces or SIDES do
+		local w = if face == Enum.NormalId.Left or face == Enum.NormalId.Right then p.Size.Z else p.Size.X
+		local t = Instance.new("Texture")
+		t.Texture = id
+		t.Face = face
+		t.StudsPerTileU = if exact then su else w / math.max(1, math.round(w / su))
+		t.StudsPerTileV = if exact then sv else p.Size.Y / math.max(1, math.round(p.Size.Y / sv))
+		if color then
+			t.Color3 = color
+		end
+		t.Parent = p
+	end
+end
+
 local count = 0
 local function raw(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material?, props: { [string]: any }?): Part
 	local p = Instance.new("Part")
@@ -134,34 +164,130 @@ local function folder(parent: Instance, name: string): Model
 	return m
 end
 
----------------------------------------------------------------- massing (no rooms)
-local function windows(parent: Instance, a0: number, a1: number, b0: number, b1: number, y0: number, y1: number, step: number)
-	-- vertical dark window strips on the four faces of a block, 0.15 proud of the wall
-	local function strip(aa0, aa1, bb0, bb1)
-		box(parent, "Windows", aa0, aa1, y0, y1, bb0, bb1, DARKGLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.12 }))
+---------------------------------------------------------------- props: generated meshes, the map's own kits, parked cars
+local SSv = game:GetService("ServerStorage")
+local RSv = game:GetService("ReplicatedStorage")
+-- which way each generated piece faces inside its own box ("x": +X is the front, "z": +Z, "-z": -Z)
+local FRONT = { Chair = "x", ChairTeal = "x", Sofa = "z", Desk = "z", Lounger = "z", Hoop = "-z" }
+local function finish(m: Model, collide: boolean, shadow: boolean)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = collide
+			d.CanTouch = false
+			d.CastShadow = shadow
+			count += 1
+		elseif d:IsA("LuaSourceContainer") or d:IsA("ObjectValue") then
+			d:Destroy()
+		end
 	end
-	local a = a0 + step / 2
-	while a + 3 < a1 do
-		strip(a, a + 4, b0 - 0.15, b0 + 0.05)
-		strip(a, a + 4, b1 - 0.05, b1 + 0.15)
-		a += step
+	for _, d in m:GetDescendants() do
+		for _, tag in CollectionService:GetTags(d) do
+			CollectionService:RemoveTag(d, tag)
+		end
 	end
-	local b = b0 + step / 2
-	while b + 3 < b1 do
-		strip(a0 - 0.15, a0 + 0.05, b, b + 4)
-		strip(a1 - 0.05, a1 + 0.15, b, b + 4)
-		b += step
+	for _, tag in CollectionService:GetTags(m) do
+		CollectionService:RemoveTag(m, tag)
 	end
 end
+-- stand a model's box on (a, y, b), turned by `yaw` degrees in the hotel's frame; `hang` hangs it from y instead
+local function place(m: Model, a: number, y: number, b: number, yaw: number, hang: boolean?)
+	local cf, size = m:GetBoundingBox()
+	local yc = if hang then y - size.Y / 2 else y + size.Y / 2
+	m:PivotTo(F * CFrame.new(a, yc, b) * CFrame.Angles(0, math.rad(yaw), 0) * cf:ToObjectSpace(m:GetPivot()))
+end
+-- a generated mesh from ServerStorage.NovotelKit (Studio's mesh generator, 29 Nov 2026), its front toward (da, db)
+local function prop(parent: Instance, name: string, a: number, y: number, b: number, da: number, db: number, scale: number?, opts: { [string]: any }?): Model?
+	local nk = SSv:FindFirstChild("NovotelKit")
+	local src = nk and nk:FindFirstChild(name)
+	if not (src and src:IsA("Model")) then
+		return nil
+	end
+	local o = opts or {}
+	local m = src:Clone()
+	if scale and scale ~= 1 then
+		m:ScaleTo(scale)
+	end
+	local f = FRONT[name] or "z"
+	local yaw = if f == "x" then math.atan2(-db, da) elseif f == "-z" then math.atan2(-da, -db) else math.atan2(da, db)
+	place(m, a, y, b, math.deg(yaw), o.hang)
+	finish(m, o.collide ~= false, o.shadow == true)
+	m.Parent = parent
+	return m
+end
+-- a piece of the map's own planting kits (toddy palm, fan palm, shrubs)
+local function green(parent: Instance, kit: Instance?, name: string, a: number, y: number, b: number, yaw: number, scale: number?): Model?
+	local src = kit and kit:FindFirstChild(name)
+	if not (src and src:IsA("Model")) then
+		return nil
+	end
+	local m = src:Clone()
+	if scale and scale ~= 1 then
+		m:ScaleTo(scale)
+	end
+	place(m, a, y, b, yaw)
+	finish(m, false, name == "ToddyPalm" or name == "FANPALM")
+	m.Parent = parent
+	return m
+end
+local function shrubRow(parent: Instance, a0: number, a1: number, b0: number, b1: number, y: number, step: number)
+	local kit = RSv:FindFirstChild("MedianKit")
+	local n = math.max(1, math.floor(math.max(a1 - a0, b1 - b0) / step))
+	for i = 0, n - 1 do
+		local t = (i + 0.5) / n
+		green(parent, kit, if i % 4 == 3 then "Low" else "Shrub", a0 + (a1 - a0) * t, y, b0 + (b1 - b0) * t, i * 67, 1.15)
+	end
+end
+-- a parked car: one of the map's own traffic models, still, nose toward `yaw` (0 = toward +b)
+local function car(parent: Instance, name: string, a: number, y: number, b: number, yaw: number)
+	local tm = RSv:FindFirstChild("TrafficModels")
+	local src = tm and tm:FindFirstChild(name)
+	if not (src and src:IsA("Model")) then
+		return
+	end
+	local m = src:Clone()
+	local _, s0 = m:GetBoundingBox()
+	if s0.Z < 10 then
+		m:ScaleTo(3.75) -- (some templates are kept at 1 stud = 1 m)
+	end
+	place(m, a, y, b, yaw)
+	finish(m, true, false)
+	m.Name = "ParkedCar"
+	m.Parent = parent
+end
+local EVERYDAY = { "Traffic_A_suzaki_swift", "Traffic_E_toyoka_belta", "Traffic_A_probox", "Traffic_E_toyoka_camri", "Traffic_F_toyoka_lc200", "Traffic_E_byt_seal", "Traffic_B_toyoka_alfard", "Traffic_E_toyoka_crown", "Traffic_F_toyoka_lc300", "Traffic_C_hiace" }
+
+---------------------------------------------------------------- massing (no rooms)
+-- a tower: white render with window bays (the tile), taupe bays standing proud on every other tile, a roof with plant
 local function tower(parent: Instance, name: string, a0: number, a1: number, b0: number, b1: number, y0: number, y1: number, bandColor: Color3)
 	local t = folder(parent, name)
-	box(t, "Tower", a0, a1, y0, y1, b0, b1, WHITE, Enum.Material.Concrete)
-	windows(t, a0, a1, b0, b1, y0 + 12, y1 - 8, 11)
-	-- taupe floor bands every other floor and a taupe cap
-	for y = y0 + 30, y1 - 20, 30 do
-		box(t, "Band", a0 - 0.2, a1 + 0.2, y, y + 1.2, b0 - 0.2, b1 + 0.2, bandColor, Enum.Material.Concrete, deco())
+	local body = box(t, "Tower", a0, a1, y0, y1, b0, b1, WHITE, Enum.Material.SmoothPlastic)
+	tex(body, TEX.towerWhite, 24, 20)
+	local sv = (y1 - y0) / math.max(1, math.round((y1 - y0) / 20))
+	local na, nb = math.max(1, math.round((a1 - a0) / 24)), math.max(1, math.round((b1 - b0) / 24))
+	local ta, tb = (a1 - a0) / na, (b1 - b0) / nb
+	for i = 1, na - 1, 2 do
+		for _, s in { { b0 - 0.5, b0, Enum.NormalId.Front }, { b1, b1 + 0.5, Enum.NormalId.Back } } do
+			local p = box(t, "TaupeBay", a0 + i * ta, a0 + (i + 1) * ta, y0, y1, s[1], s[2], bandColor, Enum.Material.SmoothPlastic, deco())
+			tex(p, TEX.towerTaupe, ta, sv, { s[3] }, nil, true)
+		end
 	end
-	box(t, "Cap", a0 - 0.4, a1 + 0.4, y1, y1 + 2.5, b0 - 0.4, b1 + 0.4, bandColor, Enum.Material.Concrete, deco())
+	for i = 1, nb - 1, 2 do
+		for _, s in { { a0 - 0.5, a0, Enum.NormalId.Left }, { a1, a1 + 0.5, Enum.NormalId.Right } } do
+			local p = box(t, "TaupeBay", s[1], s[2], y0, y1, b0 + i * tb, b0 + (i + 1) * tb, bandColor, Enum.Material.SmoothPlastic, deco())
+			tex(p, TEX.towerTaupe, tb, sv, { s[3] }, nil, true)
+		end
+	end
+	-- roof: a taupe cornice, a parapet, the stair head and plant
+	box(t, "Cap", a0 - 0.6, a1 + 0.6, y1, y1 + 1.6, b0 - 0.6, b1 + 0.6, bandColor, Enum.Material.Concrete, deco())
+	box(t, "RoofDeck", a0 + 1, a1 - 1, y1 + 1.6, y1 + 1.7, b0 + 1, b1 - 1, CONC_D, Enum.Material.Concrete, deco())
+	local am, bm = (a0 + a1) / 2, (b0 + b1) / 2
+	local head = box(t, "StairHead", am - 9, am + 9, y1 + 1.6, y1 + 11, bm - 7, bm + 7, WHITE, Enum.Material.Concrete, deco())
+	tex(head, TEX.stone, 16, 12)
+	for k = 0, 2 do
+		box(t, "Chiller", a0 + 6 + k * 7, a0 + 11 + k * 7, y1 + 1.7, y1 + 5, b0 + 4, b0 + 9, Color3.fromRGB(176, 180, 184), Enum.Material.Metal, deco())
+	end
+	cyl(t, "Tank", a1 - 8, b1 - 8, y1 + 1.7, y1 + 8, 7, Color3.fromRGB(196, 198, 200), Enum.Material.Metal, deco())
 end
 
 local function massing(root: Instance)
@@ -169,44 +295,57 @@ local function massing(root: Instance)
 	-- towers (12 levels over the lobby level); the western two stand on the low ground
 	tower(m, "TowerW1", 6, 62, -222, -150, 48, YT, TAUPE)
 	tower(m, "TowerW2", 6, 62, -140, -76, 48, YT, TAUPE)
-	box(m, "TowerLink", 20, 50, 48, 160, -150, -140, TAUPE, Enum.Material.Concrete)
+	tex(box(m, "TowerLink", 20, 50, 48, 160, -150, -140, TAUPE, Enum.Material.SmoothPlastic), TEX.towerTaupe, 24, 20, { Enum.NormalId.Left, Enum.NormalId.Right })
 	tower(m, "TowerN", 70, 212, -222, -176, YL, YT, TAUPE)
 	-- the middle block (its roof carries the small pool), the ballroom block (white roof), the court block
-	box(m, "MidBlock", 75, 215, YL, Y6, -168, -72, WHITE, Enum.Material.Concrete)
-	windows(m, 75, 215, -168, -72, YL + 8, Y6 - 6, 12)
-	box(m, "LinkBlock", 215, 232, YL, Y6, -112, -72, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
-	box(m, "SmallPoolDeck", 146, 182, Y6, Y6 + 0.3, -156, -120, DECK, Enum.Material.WoodPlanks, deco())
+	tex(box(m, "MidBlock", 75, 215, YL, Y6, -168, -72, WHITE, Enum.Material.SmoothPlastic), TEX.towerWhite, 24, 20)
+	local function stone(p: BasePart): BasePart
+		tex(p, TEX.stone, 16, 12)
+		return p
+	end
+	stone(box(m, "LinkBlock", 215, 232, YL, Y6, -112, -72, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
+	box(m, "MidRoof", 76, 214, Y6, Y6 + 0.12, -167, -73, Color3.fromRGB(150, 150, 148), Enum.Material.Concrete, deco({ MaterialVariant = EPOXY_V }))
+	box(m, "MidParapet", 75, 215, Y6, Y6 + 2.4, -168, -167.2, WHITE, Enum.Material.Concrete, deco())
+	box(m, "MidParapet", 75, 75.8, Y6, Y6 + 2.4, -167.2, -72, WHITE, Enum.Material.Concrete, deco())
+	for k = 0, 3 do
+		box(m, "Chiller", 84 + k * 9, 90 + k * 9, Y6 + 0.12, Y6 + 4, -164, -158, Color3.fromRGB(176, 180, 184), Enum.Material.Metal, deco())
+	end
+	box(m, "BallroomRoof", 65, 127, 101.4, 101.5, -71, -18, Color3.fromRGB(150, 150, 148), Enum.Material.Concrete, deco({ MaterialVariant = EPOXY_V }))
+	box(m, "SmallPoolDeck", 146, 182, Y6 + 0.12, Y6 + 0.3, -156, -120, DECK, Enum.Material.WoodPlanks, deco({ MaterialVariant = DECK_V }))
 	box(m, "SmallPool", 150, 178, Y6 + 0.3, Y6 + 0.5, -152, -124, WATER, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.2 }))
-	box(m, "Ballroom", 64, 128, YL, 100, -72, -17, WHITE, Enum.Material.Concrete)
-	box(m, "CourtBlock", 128, 232, YL, Y6 - 0.3, -72, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
+	stone(box(m, "Ballroom", 64, 128, YL, 100, -72, -17, WHITE, Enum.Material.Concrete))
+	box(m, "BallroomCornice", 63.4, 128, 100, 101.4, -72.6, -16.4, TAUPE, Enum.Material.Concrete, deco())
+	stone(box(m, "CourtBlock", 128, 232, YL, Y6 - 0.3, -72, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
 	-- the pool podium (south-east); its east end stands on the ground by the drive
-	box(m, "PoolPodium", 232, 265, YL, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
-	box(m, "PoolPodiumEast", 265, 348, 54, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
-	box(m, "PodiumGlass", 348, 348.3, YL + 2, YL + 16, -104, -24, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.25 }))
-	for y = YL + 26, Y6 - 12, 12 do
-		box(m, "PodiumWindows", 348, 348.2, y, y + 5, -104, -24, DARKGLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.15 }))
+	stone(box(m, "PoolPodium", 232, 265, YL, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
+	local east = box(m, "PoolPodiumEast", 265, 348, 54, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
+	tex(east, TEX.stone, 16, 12, { Enum.NormalId.Front, Enum.NormalId.Back })
+	-- its street face: the shopfront tile between stone pilasters (5 tiles of 2 bays, 3 of 2 floors)
+	local face = box(m, "PodiumFace", 348, 348.2, YL - 2.5, Y6 - 4.2, -112, -17, STONE_T, Enum.Material.SmoothPlastic, deco())
+	tex(face, TEX.podium, 19, 18.3, { Enum.NormalId.Right })
+	for i = 0, 10 do
+		local b = -112 + i * 9.5
+		box(m, "Pilaster", 348.2, 349, YL - 2.5, Y6 - 3, b - 0.9, b + 0.9, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
 	end
-	for b = -104, -24, 10 do
-		box(m, "Pilaster", 348, 348.7, YL, Y6 - 3, b - 1.3, b + 1.3, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
-	end
-	box(m, "PodiumLedge", 348, 349, YL + 17, YL + 18.2, -112, -17, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
-	box(m, "PodiumCornice", 348, 348.8, Y6 - 4.2, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
+	box(m, "PodiumLedge", 348, 349.3, YL + 15.6, YL + 16.6, -112, -17, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
+	box(m, "PodiumCornice", 348, 349.4, Y6 - 4.2, Y6 - 3, -112, -17, STONE_T, Enum.Material.Limestone, deco({ MaterialVariant = STONE_V }))
 	-- the south strip past the lot plate stands on the ground (retaining side of the car park)
-	box(m, "SouthSkirt", 62, 348, 53, Y6 - 3, -17, -6, STONE_D, Enum.Material.Concrete)
+	tex(box(m, "SouthSkirt", 62, 348, 53, Y6 - 3, -17, -6, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }), TEX.podium, 24, 20, { Enum.NormalId.Back })
 	-- front block above the lobby, notched round the lift shaft (217.4..225, -125.6..-118)
-	box(m, "FrontBlock", 227, 300, YC, Y6, -222, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
-	box(m, "FrontBlockW", 215, 227, YC, Y6, -222, -125.6, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
-	box(m, "FrontBlockS", 215, 227, YC, Y6, -118, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
+	stone(box(m, "FrontBlock", 227, 300, YC, Y6, -222, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
+	stone(box(m, "FrontBlockW", 215, 227, YC, Y6, -222, -125.6, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
+	stone(box(m, "FrontBlockS", 215, 227, YC, Y6, -118, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
 	box(m, "FrontBlockLift", 225, 227, YC, Y6, -125.6, -118, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
 	box(m, "FrontRoofFill", 215, 217.4, YC, Y6, -125.6, -118, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
+	box(m, "FrontRoof", 215.5, 300, Y6, Y6 + 0.1, -221.5, -126, Color3.fromRGB(150, 150, 148), Enum.Material.Concrete, deco({ MaterialVariant = EPOXY_V }))
 	-- its glass wall to Pyay Road (three floors of glass with bronze fins), the parapet with the name
-	box(m, "FrontGlass", 300, 300.3, YC + 3, Y6 - 6.5, -216, -128, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.3 }))
-	for b = -216, -128, 8 do
-		box(m, "Fin", 300.3, 301.1, YC + 3, Y6 - 6.5, b - 0.3, b + 0.3, BRONZE, Enum.Material.Metal, deco())
+	local fg = box(m, "FrontGlass", 300, 300.3, YC + 3, Y6 - 6.5, -216, -128, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.1 }))
+	tex(fg, TEX.curtain, 14.667, 22.5, { Enum.NormalId.Right }, nil, true)
+	for i = 0, 12 do -- a bronze fin on every mullion of the tile
+		local b = -216 + i * 7.3333
+		box(m, "Fin", 300.3, 301.3, YC + 2.4, Y6 - 6, b - 0.25, b + 0.25, BRONZE, Enum.Material.Metal, deco())
 	end
-	for y = YC + 13, Y6 - 12, 10 do
-		box(m, "Spandrel", 300.3, 300.5, y, y + 0.8, -216, -128, CHAR, Enum.Material.Metal, deco())
-	end
+	box(m, "GlassSill", 300, 301.5, YC + 2.2, YC + 3, -217, -127, STONE, Enum.Material.Concrete, deco())
 	local name = box(m, "NameBand", 300.5, 300.8, Y6 - 6, Y6 + 3.4, -216, -128, STONE, Enum.Material.Concrete, deco())
 	text(name, Enum.NormalId.Right, "NOVOTEL", WHITE, 12, Enum.Font.GothamMedium, 0.1)
 	box(m, "Parapet", 214.5, 300.5, Y6, Y6 + 3.4, -222.5, -222, STONE, Enum.Material.Concrete)
@@ -222,9 +361,10 @@ local SA0, SA1, SB0, SB1 = 217.4, 225, -125.6, -118 -- the lift shaft's outer re
 
 local function carPark(root: Instance)
 	local c = folder(root, "CarPark")
+	local PAINT = Color3.fromRGB(226, 226, 222) -- white paint on walls, columns and the soffit
 	-- ceiling slab = the lobby level's floor, in four pieces round the lift shaft
 	local function slab(a0, a1, b0, b1)
-		box(c, "Slab", a0, a1, YL - 1, YL, b0, b1, CONC, Enum.Material.Concrete)
+		box(c, "Slab", a0, a1, YL - 1, YL, b0, b1, PAINT, Enum.Material.Concrete)
 	end
 	slab(64, SA0, -222, -17)
 	slab(SA1, 265, -222, -17)
@@ -232,21 +372,27 @@ local function carPark(root: Instance)
 	slab(SA0, SA1, SB1, -17)
 	box(c, "SlabEast", 265, 300, YL - 1, YL, -222, -112, CONC, Enum.Material.Concrete)
 	-- walls; the gate (a 150..190) is in the north wall, on the north lane
-	box(c, "WallN", 64, 150, YP, YL - 1, -222, -221, CONC, Enum.Material.Concrete)
-	box(c, "WallN", 190, 265, YP, YL - 1, -222, -221, CONC, Enum.Material.Concrete)
-	box(c, "WallW", 64, 65, YP, YL - 1, -221, -18, CONC, Enum.Material.Concrete)
-	box(c, "WallE", 264, 265, YP, YL - 1, -221, -18, CONC, Enum.Material.Concrete)
-	box(c, "WallS", 64, 265, YP, YL - 1, -18, -17, CONC, Enum.Material.Concrete)
+	box(c, "WallN", 64, 150, YP, YL - 1, -222, -221, PAINT, Enum.Material.Concrete)
+	box(c, "WallN", 190, 265, YP, YL - 1, -222, -221, PAINT, Enum.Material.Concrete)
+	box(c, "WallW", 64, 65, YP, YL - 1, -221, -18, PAINT, Enum.Material.Concrete)
+	box(c, "WallE", 264, 265, YP, YL - 1, -221, -18, PAINT, Enum.Material.Concrete)
+	box(c, "WallS", 64, 265, YP, YL - 1, -18, -17, PAINT, Enum.Material.Concrete)
 	local head = box(c, "GateHead", 150, 190, YL - 3, YL - 1, -222, -221, CHAR, Enum.Material.Metal)
 	text(head, Enum.NormalId.Front, "P   CAR PARK", WHITE, 16, Enum.Font.GothamBold, 0.2)
 	box(c, "HeightBar", 152, 188, YL - 3.6, YL - 3.2, -222.6, -222.2, LINE_Y, Enum.Material.Metal, deco())
 	-- apron from the lane up to the plate (the lane is about 1 lower)
 	box(c, "Apron", 148, 192, YP - 4.6, YP - 0.02, -225.9, -223.6, CONC_D, Enum.Material.Asphalt)
-	-- columns on a 40 grid
-	for a = 90, 250, 40 do
+	-- epoxy floor finish on the plate, a green walkway to the lift
+	box(c, "Floor", 65, 264, YP - 0.2, YP + 0.03, -221, -18, Color3.fromRGB(236, 236, 232), Enum.Material.Concrete, { MaterialVariant = EPOXY_V })
+	box(c, "Walkway", 190, SA0 - 0.2, YP + 0.03, YP + 0.05, -124.5, -119, Color3.fromRGB(46, 128, 84), Enum.Material.SmoothPlastic, deco())
+	for a = 192, 214, 4 do
+		box(c, "WalkwayBar", a, a + 2, YP + 0.05, YP + 0.07, -124.5, -119, LINE_W, Enum.Material.SmoothPlastic, deco())
+	end
+	-- columns stand on the bay lines (never inside a bay)
+	for _, a in { 88, 133, 207, 252 } do
 		for b = -200, -40, 40 do
 			if not (a > 150 and a < 190) and not (a > 210 and a < 232 and b > -130 and b < -110) then
-				box(c, "Column", a - 0.9, a + 0.9, YP, YL - 1, b - 0.9, b + 0.9, CONC, Enum.Material.Concrete)
+				box(c, "Column", a - 0.9, a + 0.9, YP, YL - 1, b - 0.9, b + 0.9, PAINT, Enum.Material.Concrete)
 				box(c, "ColumnBand", a - 0.95, a + 0.95, YP, YP + 3, b - 0.95, b + 0.95, LINE_Y, Enum.Material.SmoothPlastic, deco())
 			end
 		end
@@ -257,16 +403,53 @@ local function carPark(root: Instance)
 		for _, span in { { 70, 151 }, { 189, 261 } } do
 			local a = span[1]
 			while a <= span[2] do
-				box(lines, "BayLine", a - 0.2, a + 0.2, YP, YP + 0.06, row[1], row[2], LINE_W, Enum.Material.SmoothPlastic, deco())
+				box(lines, "BayLine", a - 0.2, a + 0.2, YP + 0.03, YP + 0.07, row[1], row[2], LINE_W, Enum.Material.SmoothPlastic, deco())
 				a += 9
 			end
 		end
 	end
-	for _, b in { -180, -64 } do
+	for k, b in { -180, -64 } do
+		local dir = if k == 1 then 1 else -1 -- one way round: east on the north aisle, west on the south
 		for a = 80, 250, 34 do
 			if not (a > 150 and a < 190) then
-				box(lines, "Arrow", a - 3, a + 3, YP, YP + 0.06, b - 0.3, b + 0.3, LINE_W, Enum.Material.SmoothPlastic, deco())
+				box(lines, "Arrow", a - 3, a + 3, YP + 0.03, YP + 0.07, b - 0.3, b + 0.3, LINE_W, Enum.Material.SmoothPlastic, deco())
+				for _, sgn in { -1, 1 } do
+					raw(lines, "ArrowHead", Vector3.new(2.6, 0.04, 0.6), F * CFrame.new(a + dir * 2.2, YP + 0.05, b + sgn * 0.75) * CFrame.Angles(0, math.rad(sgn * dir * 38), 0), LINE_W, Enum.Material.SmoothPlastic, deco())
+				end
 			end
+		end
+	end
+	-- wheel stops, and parked cars in about one bay in three (the map's own traffic models, standing still)
+	local rows = { { -210, -192, 1 }, { -168, -150, -1 }, { -94, -76, 1 }, { -52, -34, -1 } } -- (b0, b1, the side the aisle is on)
+	local n = 0
+	for r, row in rows do
+		for _, span in { { 70, 151 }, { 189, 261 } } do
+			local a = span[1]
+			while a + 9 <= span[2] + 0.5 do
+				local stopB = if row[3] > 0 then row[1] + 2.2 else row[2] - 2.2
+				box(c, "WheelStop", a + 1.6, a + 7.4, YP + 0.03, YP + 0.5, stopB - 0.3, stopB + 0.3, Color3.fromRGB(228, 196, 40), Enum.Material.Concrete, deco())
+				n += 1
+				if (n * 7 + r * 3) % 3 == 0 then
+					car(c, EVERYDAY[(n * 5 + r) % #EVERYDAY + 1], a + 4.5, YP + 0.03, (row[1] + row[2]) / 2 + row[3] * 0.6, if row[3] > 0 then 0 else 180)
+				end
+				a += 9
+			end
+		end
+	end
+	-- services under the slab: a red sprinkler main along each aisle, a duct across
+	for _, b in { -176, -122, -60 } do
+		raw(c, "SprinklerMain", Vector3.new(196, 0.32, 0.32), F * CFrame.new(165, YL - 1.6, b), Color3.fromRGB(168, 44, 40), Enum.Material.Metal, deco({ Shape = Enum.PartType.Cylinder }))
+	end
+	for _, a in { 112, 236 } do
+		box(c, "Duct", a - 1.6, a + 1.6, YL - 2.5, YL - 1.3, -218, -22, Color3.fromRGB(170, 174, 178), Enum.Material.Metal, deco())
+	end
+	-- the gate: a ticket post and a raised arm on each side of an island
+	box(c, "GateIsland", 168.6, 171.4, YP, YP + 0.5, -221, -211, LINE_Y, Enum.Material.Concrete)
+	for _, sgn in { -1, 1 } do
+		box(c, "BarrierCabinet", 169.2, 170.8, YP + 0.5, YP + 4, -217 + sgn * 3 - 0.7, -217 + sgn * 3 + 0.7, Color3.fromRGB(236, 190, 30), Enum.Material.Metal)
+		local arm = raw(c, "BarrierArm", Vector3.new(6.5, 0.35, 0.3), F * CFrame.new(170 + sgn * 1, YP + 3.4, -217 + sgn * 3) * CFrame.Angles(0, 0, math.rad(if sgn > 0 then 78 else 102)) * CFrame.new(3.25, 0, 0), WHITE, Enum.Material.Metal, deco())
+		for k = -2, 2 do
+			raw(c, "BarrierStripe", Vector3.new(0.7, 0.37, 0.32), arm.CFrame * CFrame.new(k * 1.25, 0, 0), Color3.fromRGB(206, 44, 40), Enum.Material.Metal, deco())
 		end
 	end
 	-- strip lights
@@ -279,7 +462,10 @@ local function carPark(root: Instance)
 	-- extra strips without their own light, a blue and yellow band round the walls, EXIT over the gate inside
 	for _, b in { -208, -151, -93, -35 } do
 		for a = 100, 240, 70 do
-			box(c, "LightStrip", a - 6, a + 6, YL - 1.25, YL - 1.05, b - 0.4, b + 0.4, Color3.fromRGB(240, 246, 255), Enum.Material.Neon, deco())
+			local ls = box(c, "LightStrip", a - 6, a + 6, YL - 1.25, YL - 1.05, b - 0.4, b + 0.4, Color3.fromRGB(240, 246, 255), Enum.Material.Neon, deco())
+			local sl = Instance.new("SpotLight") -- (shines down only: a small point light would leak through the slab)
+			sl.Face, sl.Angle, sl.Range, sl.Brightness, sl.Color = Enum.NormalId.Bottom, 170, 40, 3, Color3.fromRGB(236, 242, 255)
+			sl.Parent = ls
 		end
 	end
 	local BAND = Color3.fromRGB(28, 78, 160)
@@ -343,6 +529,7 @@ local function lobby(root: Instance)
 	local CEIL = Color3.fromRGB(255, 232, 186)
 	local FLOOR = Color3.fromRGB(255, 238, 208) -- (tints NovoMarble)
 	local DARK = Color3.fromRGB(64, 46, 38) -- (warm dark brown: neutral darks turn navy under the cool ambient light)
+	local WALNUT = Color3.fromRGB(112, 80, 60) -- (tints the oak variant: dark walnut for the ring, panels and columns)
 	-- floor finish (cream marble) on the slab, timber in the lounge half; both leave the lift shaft free
 	box(l, "Marble", 216, 299, YL, YL + 0.12, -221, -160, FLOOR, Enum.Material.CeramicTiles, deco({ CanCollide = true, CanQuery = true, MaterialVariant = MARBLE_V }))
 	box(l, "LoungeFloor", 227, 299, YL, YL + 0.12, -160, -113, TIMBER_D, Enum.Material.WoodPlanks, deco({ CanCollide = true, CanQuery = true }))
@@ -380,15 +567,16 @@ local function lobby(root: Instance)
 	-- timber ceiling with the dark ring over the reception, lit from inside the ring
 	box(l, "Ceiling", 227, 299.4, YC - 0.5, YC, -221, -113, CEIL, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
 	box(l, "Ceiling", 216, 227, YC - 0.5, YC, -221, -127, CEIL, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
-	cyl(l, "CeilingRing", 240, -192, YC - 1.6, YC - 0.5, 46, DARK, Enum.Material.SmoothPlastic, deco())
-	cyl(l, "CeilingDisc", 240, -192, YC - 1.75, YC - 1.6, 41, CEIL, Enum.Material.SmoothPlastic, deco())
-	local ringGlow = cyl(l, "RingGlow", 240, -192, YC - 1.8, YC - 1.75, 36, Color3.fromRGB(255, 232, 196), Enum.Material.SmoothPlastic, deco())
-	lamp(ringGlow, 60, 1.6)
+	cyl(l, "CeilingRing", 240, -192, YC - 1.6, YC - 0.5, 46, WALNUT, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
+	cyl(l, "RingCove", 240, -192, YC - 1.64, YC - 1.6, 43.4, WARM, Enum.Material.Neon, deco())
+	cyl(l, "CeilingDisc", 240, -192, YC - 1.8, YC - 1.64, 41, CEIL, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
+	local ringGlow = cyl(l, "RingGlow", 240, -192, YC - 1.84, YC - 1.8, 7, Color3.fromRGB(255, 240, 214), Enum.Material.Neon, deco())
+	lamp(ringGlow, 60, 0.5)
 	-- the reception wall: timber with tall dark panels (sparkle lights), two free dark columns in front
 	for i = 0, 6 do
 		local b0 = -219 + i * 8.2
 		if i % 2 == 1 then
-			local p = box(l, "DarkPanel", 216, 216.5, YL, YC - 1.8, b0, b0 + 8, DARK, Enum.Material.SmoothPlastic, deco())
+			local p = box(l, "DarkPanel", 216, 216.5, YL, YC - 1.8, b0, b0 + 8, WALNUT, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
 			for k = 1, 8 do
 				local yy = YL + 1.6 + k * 2.2
 				local bb = b0 + 1 + ((k * 37) % 60) / 10
@@ -397,43 +585,38 @@ local function lobby(root: Instance)
 		end
 	end
 	for _, b in { -214, -170 } do
-		local col = box(l, "DarkColumn", 232, 234.4, YL + 0.12, YC - 0.5, b - 1.2, b + 1.2, DARK, Enum.Material.SmoothPlastic)
+		local col = box(l, "DarkColumn", 232, 234.4, YL + 0.12, YC - 0.5, b - 1.2, b + 1.2, WALNUT, Enum.Material.Wood, { MaterialVariant = OAK })
 		for k = 1, 8 do
 			local yy = YL + 1.6 + k * 2.2
 			box(col, "Sparkle", 234.4, 234.46, yy, yy + 0.2, b - 0.8 + ((k * 23) % 14) / 10, b - 0.6 + ((k * 23) % 14) / 10, Color3.fromRGB(255, 250, 235), Enum.Material.Neon, deco())
 		end
 	end
-	-- three desk pods: white tops, timber fronts, a warm strip at the foot, a screen each
+	-- three desk pods (generated mesh: white top, oak front, light at the foot); plain boxes if the kit is missing
 	for _, b in { -205, -192, -179 } do
-		box(l, "Desk", 224, 228, YL + 0.12, YL + 3.6, b - 4.4, b + 4.4, WHITE, Enum.Material.SmoothPlastic)
-		for _, s in { -1, 1 } do
-			cyl(l, "DeskEnd", 226, b + s * 4.4, YL + 0.12, YL + 3.6, 4, WHITE, Enum.Material.SmoothPlastic)
+		if not prop(l, "Desk", 226, YL + 0.12, b, 1, 0, 1.2) then
+			box(l, "Desk", 224, 228, YL + 0.12, YL + 3.6, b - 4.4, b + 4.4, WHITE, Enum.Material.SmoothPlastic)
 		end
-		box(l, "DeskFront", 228, 228.25, YL + 0.5, YL + 2.8, b - 4.2, b + 4.2, WALL, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
-		box(l, "DeskGlow", 228, 228.2, YL + 0.14, YL + 0.4, b - 4.2, b + 4.2, WARM, Enum.Material.Neon, deco())
-		box(l, "DeskTop", 223.7, 228.5, YL + 3.6, YL + 3.8, b - 5, b + 5, WHITE, Enum.Material.SmoothPlastic, deco())
-		box(l, "Screen", 225.2, 225.4, YL + 3.8, YL + 5, b - 0.9, b + 0.9, DARK, Enum.Material.SmoothPlastic, deco())
+		box(l, "DeskGlow", 228.3, 228.4, YL + 0.14, YL + 0.3, b - 3.4, b + 3.4, WARM, Enum.Material.Neon, deco())
 	end
 	local sign = box(l, "DeskSign", 216.6, 216.7, YL + 13.5, YL + 16.5, -198, -186, WHITE, Enum.Material.SmoothPlastic, deco())
 	text(sign, Enum.NormalId.Right, "NOVOTEL", Color3.fromRGB(20, 40, 110), 30, Enum.Font.GothamMedium, 0.2)
-	-- branch pendants (warm globes) over the desks
-	for i, b in { -210, -200, -192, -184, -174 } do
-		local drop = 9 + (i % 3) * 1.6
-		raw(l, "Pendant", Vector3.new(0.9, 0.9, 0.9), F * CFrame.new(231, YC - 1.8 - drop, b), WARM, Enum.Material.Neon, deco({ Shape = Enum.PartType.Ball }))
-		box(l, "PendantRod", 230.96, 231.04, YC - 1.8 - drop + 0.4, YC - 1.75, b - 0.04, b + 0.04, DARK, Enum.Material.Metal, deco())
+	-- globe pendants over the desks
+	for i, b in { -205, -192, -179 } do
+		local ch = prop(l, "Chandelier", 232, YC - 1.75, b, 0, 1, 1.25 + (i % 2) * 0.2, { hang = true, collide = false })
+		if ch then
+			local src = box(l, "PendantLight", 231.8, 232.2, YC - 9, YC - 8.6, b - 0.2, b + 0.2, WARM, Enum.Material.Neon, deco({ Transparency = 1 }))
+			lamp(src, 26, 0.45)
+		end
 	end
 	-- the lounge in front of the desks: round dark rug, round black table with an orchid, four blue tub chairs
-	cyl(l, "Rug", 258, -192, YL + 0.12, YL + 0.2, 24, Color3.fromRGB(70, 66, 64), Enum.Material.Fabric, deco())
-	cyl(l, "Table", 258, -192, YL + 0.2, YL + 1.5, 7, Color3.fromRGB(40, 32, 30), Enum.Material.SmoothPlastic)
-	cyl(l, "OrchidPot", 258, -192, YL + 1.5, YL + 2.1, 1, Color3.fromRGB(150, 130, 96), Enum.Material.Metal, deco())
-	box(l, "OrchidStem", 257.96, 258.04, YL + 2.1, YL + 3.7, -192.04, -191.96, Color3.fromRGB(70, 110, 50), Enum.Material.SmoothPlastic, deco())
-	raw(l, "Orchid", Vector3.new(0.9, 0.7, 0.9), F * CFrame.new(258, YL + 3.9, -192), Color3.fromRGB(214, 80, 150), Enum.Material.SmoothPlastic, deco({ Shape = Enum.PartType.Ball }))
+	cyl(l, "Rug", 258, -192, YL + 0.12, YL + 0.2, 26, Color3.fromRGB(122, 122, 130), Enum.Material.Carpet, deco({ MaterialVariant = CARPET_V }))
+	if not prop(l, "Table", 258, YL + 0.2, -192, 0, 1, 2) then
+		cyl(l, "Table", 258, -192, YL + 0.2, YL + 1.5, 7, Color3.fromRGB(40, 32, 30), Enum.Material.SmoothPlastic)
+	end
 	for i = 0, 3 do
 		local ang = math.rad(45 + i * 90)
-		local a, b = 258 + math.cos(ang) * 8.5, -192 + math.sin(ang) * 8.5
-		-- kit chairs face -Z: turn them to look at the table
-		local yaw = math.deg(math.atan2(math.cos(ang), math.sin(ang)))
-		if not kitPiece(l, "SuiteChair", a, YL + 0.2, b, yaw, 1.15, chairPaint(Color3.fromRGB(150, 180, 216))) then
+		local a, b = 258 + math.cos(ang) * 8.8, -192 + math.sin(ang) * 8.8
+		if not prop(l, "Chair", a, YL + 0.2, b, -math.cos(ang), -math.sin(ang), 1.35) then
 			cyl(l, "Chair", a, b, YL + 0.2, YL + 1.5, 3.6, Color3.fromRGB(150, 180, 216), Enum.Material.Fabric)
 		end
 	end
@@ -441,9 +624,11 @@ local function lobby(root: Instance)
 	-- the deli counter on the south wall
 	for i, pos in { { 248, -146 }, { 272, -146 }, { 248, -127 }, { 272, -127 } } do
 		box(l, "PurpleRug", pos[1] - 8, pos[1] + 8, YL + 0.12, YL + 0.18, pos[2] - 6, pos[2] + 6, Color3.fromRGB(96, 60, 150), Enum.Material.Fabric, deco())
-		cyl(l, "LowTable", pos[1], pos[2], YL + 0.18, YL + 1.5, 3.4, Color3.fromRGB(110, 40, 36), Enum.Material.Wood)
+		if not prop(l, "Table", pos[1], YL + 0.18, pos[2], 0, 1, 1.15) then
+			cyl(l, "LowTable", pos[1], pos[2], YL + 0.18, YL + 1.5, 3.4, Color3.fromRGB(110, 40, 36), Enum.Material.Wood)
+		end
 		for _, s in { -1, 1 } do
-			if not kitPiece(l, "SuiteChair", pos[1] + s * 5, YL + 0.18, pos[2], if s < 0 then -90 else 90, 1.1, chairPaint(Color3.fromRGB(70, 196, 206))) then
+			if not prop(l, "ChairTeal", pos[1] + s * 5.4, YL + 0.18, pos[2], -s, 0, 1.3) then
 				box(l, "Cushion", pos[1] + s * 5 - 1.2, pos[1] + s * 5 + 1.2, YL + 0.18, YL + 1.8, pos[2] - 1.3, pos[2] + 1.3, Color3.fromRGB(70, 196, 206), Enum.Material.Fabric)
 			end
 		end
@@ -470,18 +655,24 @@ local function lobby(root: Instance)
 	end
 	for _, p in { { 250, -206 }, { 284, -206 }, { 268, -178 }, { 240, -146 }, { 268, -134 }, { 290, -150 } } do
 		local src = box(l, "LightSource", p[1] - 0.2, p[1] + 0.2, YL + 11.8, YL + 12.2, p[2] - 0.2, p[2] + 0.2, WARM, Enum.Material.Neon, deco({ Transparency = 1 }))
-		lamp(src, 60, 3.6)
+		lamp(src, 60, 0.55, Color3.fromRGB(255, 238, 210))
 	end
 	-- a timber slat screen between the reception hall and the lounge, a sofa group by the glass
 	for a = 236, 260, 2 do
 		box(l, "Slat", a, a + 0.9, YL + 0.12, YL + 15, -160.4, -159.6, WALL, Enum.Material.Wood, { MaterialVariant = OAK })
 	end
 	box(l, "SlatHead", 235.6, 261.3, YL + 15, YL + 15.6, -160.6, -159.4, TIMBER_D, Enum.Material.WoodPlanks, deco())
-	kitPiece(l, "SuiteSofa", 284, YL + 0.12, -170, 180, 0.85, function(p: BasePart)
-		p.Color = Color3.fromRGB(196, 204, 216)
-		p.Material = Enum.Material.Fabric
-	end)
-	kitPiece(l, "SuiteFig", 270, YL + 0.12, -164, 0, 1.3)
+	prop(l, "Sofa", 284, YL + 0.12, -166, 0, -1, 1.5)
+	prop(l, "Sofa", 292.5, YL + 0.12, -169.5, -1, 0, 1.5)
+	prop(l, "Table", 283, YL + 0.12, -172, 0, 1, 1.2)
+	box(l, "SofaRug", 274, 296, YL + 0.12, YL + 0.18, -180, -162, Color3.fromRGB(128, 128, 136), Enum.Material.Carpet, deco({ MaterialVariant = CARPET_V }))
+	prop(l, "Areca", 270, YL + 0.12, -164, 0, 1, 1.5, { collide = false })
+	prop(l, "Areca", 220, YL + 0.12, -165, 0, 1, 1.6, { collide = false })
+	-- a dark stone border round the reception hall's marble
+	local BORDER = Color3.fromRGB(74, 58, 50)
+	box(l, "FloorBorder", 229.5, 298, YL + 0.12, YL + 0.135, -220.4, -219.4, BORDER, Enum.Material.SmoothPlastic, deco())
+	box(l, "FloorBorder", 229.5, 298, YL + 0.12, YL + 0.135, -162, -161, BORDER, Enum.Material.SmoothPlastic, deco())
+	box(l, "FloorBorder", 229.5, 230.5, YL + 0.12, YL + 0.135, -219.4, -162, BORDER, Enum.Material.SmoothPlastic, deco())
 end
 
 ---------------------------------------------------------------- forecourt and porte-cochere
@@ -490,7 +681,7 @@ local function forecourt(root: Instance)
 	-- paved court from the doors down to the lane. The lane climbs south (about 60.3 at b -176, 61.8 at b -108), so
 	-- the main court is one plane falling east (P) and rising south (Q); the door piece only falls east.
 	local P, Q = -0.076, 0.025
-	local PAVE = Color3.fromRGB(150, 150, 146)
+	local PAVE = Color3.fromRGB(226, 222, 214)
 	local function plane(name: string, a0: number, a1: number, b0: number, b1: number, q: number, bRef: number)
 		local ac, bc = (a0 + a1) / 2, (b0 + b1) / 2
 		local top = YL + 0.1 + P * (ac - 300) + q * (bc - bRef)
@@ -498,7 +689,7 @@ local function forecourt(root: Instance)
 		local zv = F:VectorToWorldSpace(Vector3.new(0, q, 1).Unit)
 		local yv = zv:Cross(xv).Unit
 		local pos = F * Vector3.new(ac, top, bc) - yv * 0.5
-		raw(f, name, Vector3.new(a1 - a0 + 0.1, 1, b1 - b0), CFrame.fromMatrix(pos, xv, yv), PAVE, Enum.Material.Cobblestone)
+		raw(f, name, Vector3.new(a1 - a0 + 0.1, 1, b1 - b0), CFrame.fromMatrix(pos, xv, yv), PAVE, Enum.Material.Pavement, { MaterialVariant = GRANITE_V })
 	end
 	plane("Paving", 300, 349, -180, -108, Q, -180)
 	plane("PavingN", 300, 331, -214, -180, 0, -180)
@@ -512,11 +703,32 @@ local function forecourt(root: Instance)
 	box(f, "KerbN2", 300, 321.4, 60.8, YL + 0.7, -222, -221.4, STONE, Enum.Material.Concrete)
 	-- hedge planter along the lounge's glass (the court rises there)
 	box(f, "Planter", 300.9, 305, YL - 1, YL + 2.6, -176, -112, STONE, Enum.Material.Concrete)
-	box(f, "Hedge", 301.2, 304.7, YL + 2.6, YL + 4.2, -175.6, -112.4, Color3.fromRGB(58, 112, 50), Enum.Material.Grass, deco())
+	box(f, "Soil", 301.2, 304.7, YL + 2.3, YL + 2.62, -175.6, -112.4, Color3.fromRGB(70, 52, 40), Enum.Material.Ground, deco())
+	shrubRow(f, 302.6, 302.6, -174.5, -113.5, YL + 2.5, 4.4)
+	-- the toddy palms that stand in front of the glass on the 2026 photos, fan palms by the doors
+	for _, b in { -170, -156, -142, -128, -116 } do
+		green(f, RSv:FindFirstChild("RoadsideKit"), "ToddyPalm", 303.6, YL + 2.4, b, b * 37, 0.72)
+	end
+	local gk = SSv:FindFirstChild("GreenEdgeKit")
+	for _, pb in { -212 } do
+		box(f, "DoorPlanter", 301, 305, YL - 0.9, YL + 1.4, pb - 2, pb + 2, CHAR, Enum.Material.Slate)
+		green(f, gk, "FANPALM", 303, YL + 1.3, pb, pb * 11, 0.7)
+	end
+	-- guests' cars waiting on the court, clear of the valet's way
+	local function paveY(a: number, b: number): number
+		return YL + 0.1 + P * (a - 300) + Q * (b + 180)
+	end
+	car(f, "Traffic_F_lexis_lx700", 330.5, paveY(330.5, -168), -168, 0)
+	car(f, "Traffic_B_toyoka_alfard", 330.5, paveY(330.5, -146), -146, 0)
 	-- the canopy: a white soffit with a round front on tall bronze columns, the name over the doors
 	box(f, "Canopy", 300, 312, YL + 13, YL + 14.2, -212, -172, WHITE, Enum.Material.SmoothPlastic)
 	cyl(f, "CanopyRound", 312, -192, YL + 13, YL + 14.2, 40, WHITE, Enum.Material.SmoothPlastic)
-	cyl(f, "CanopyGlow", 312, -192, YL + 12.9, YL + 13, 30, WARM, Enum.Material.Neon, deco({ Transparency = 0.3 }))
+	cyl(f, "CanopyRim", 312, -192, YL + 14.2, YL + 14.6, 40.6, BRONZE, Enum.Material.Metal, deco())
+	cyl(f, "CanopySoffit", 312, -192, YL + 12.86, YL + 13, 36, Color3.fromRGB(250, 236, 208), Enum.Material.Wood, deco({ MaterialVariant = OAK }))
+	for k = 0, 9 do
+		local t0 = math.rad(k * 36)
+		cyl(f, "CanopySpot", 312 + math.cos(t0) * 13, -192 + math.sin(t0) * 13, YL + 12.8, YL + 12.86, 1.2, WARM, Enum.Material.Neon, deco())
+	end
 	local glow = box(f, "CanopyLight", 311, 313, YL + 12.5, YL + 12.9, -193, -191, WARM, Enum.Material.Neon, deco())
 	lamp(glow, 50, 1.2)
 	for _, p in { { 311, -210.5 }, { 327, -203 }, { 327, -181 }, { 311, -173.5 } } do
@@ -563,53 +775,70 @@ local function poolDeck(root: Instance)
 	box(d, "Rail", 300.5, 347.7, y1, y1 + 3.8, -112, -111.7, GLASS, Enum.Material.SmoothPlastic, rail)
 	for a = 306, 340, 17 do
 		box(d, "Planter", a, a + 12, y1, y1 + 1.6, -110.5, -107.5, Color3.fromRGB(96, 100, 104), Enum.Material.Concrete)
-		box(d, "Hedge", a + 0.3, a + 11.7, y1 + 1.6, y1 + 3.4, -110.2, -107.8, Color3.fromRGB(58, 112, 50), Enum.Material.Grass, deco())
+		box(d, "Soil", a + 0.3, a + 11.7, y1 + 1.3, y1 + 1.62, -110.2, -107.8, Color3.fromRGB(70, 52, 40), Enum.Material.Ground, deco())
+		shrubRow(d, a + 0.6, a + 11.4, -109, -109, y1 + 1.5, 3.6)
 	end
 	-- loungers (blue pads on dark frames) along both long sides, square blue umbrellas, palms in planters
 	local function lounger(a: number, b0: number, dir: number)
 		-- dir +1: head toward -b (north side, feet to the pool); -1: the other way
-		local b1 = b0 + 7
-		box(d, "Lounger", a, a + 2.6, y1 + 0.5, y1 + 0.9, b0, b1, CHAR, Enum.Material.Fabric)
-		box(d, "LoungerPad", a + 0.15, a + 2.45, y1 + 0.9, y1 + 1.2, b0 + 0.2, b1 - 0.2, BLUE, Enum.Material.Fabric, deco())
-		local head = if dir > 0 then b0 - 0.4 else b1 + 0.4
-		raw(d, "LoungerBack", Vector3.new(2.3, 0.3, 2.8), F * CFrame.new(a + 1.3, y1 + 1.9, head) * CFrame.Angles(math.rad(-48 * dir), 0, 0), BLUE, Enum.Material.Fabric, deco())
-		for _, la in { a + 0.2, a + 2.2 } do
-			box(d, "LoungerLeg", la, la + 0.2, y1, y1 + 0.5, b0 + 0.6, b0 + 0.8, CHAR, Enum.Material.Metal, deco())
-			box(d, "LoungerLeg", la, la + 0.2, y1, y1 + 0.5, b1 - 0.8, b1 - 0.6, CHAR, Enum.Material.Metal, deco())
+		if not prop(d, "Lounger", a + 1.3, y1, b0 + 3.5, 0, -dir, 1.5) then
+			box(d, "Lounger", a, a + 2.6, y1 + 0.5, y1 + 0.9, b0, b0 + 7, BLUE, Enum.Material.Fabric)
 		end
 	end
 	local function umbrella(a: number, b: number)
-		cyl(d, "UmbrellaPole", a, b, y1, y1 + 8.6, 0.3, Color3.fromRGB(200, 200, 204), Enum.Material.Metal, deco({ CanCollide = true }))
-		box(d, "Umbrella", a - 5, a + 5, y1 + 7.6, y1 + 7.9, b - 5, b + 5, BLUE, Enum.Material.Fabric, deco())
-		box(d, "UmbrellaMid", a - 3.2, a + 3.2, y1 + 7.9, y1 + 8.5, b - 3.2, b + 3.2, BLUE, Enum.Material.Fabric, deco())
-		box(d, "UmbrellaTop", a - 1.2, a + 1.2, y1 + 8.5, y1 + 9, b - 1.2, b + 1.2, BLUE, Enum.Material.Fabric, deco())
-		box(d, "UmbrellaTrim", a - 5.05, a + 5.05, y1 + 7.5, y1 + 7.6, b - 5.05, b + 5.05, WHITE, Enum.Material.Fabric, deco())
+		if not prop(d, "Parasol", a, y1, b, 0, 1, 1.15, { shadow = true }) then
+			cyl(d, "UmbrellaPole", a, b, y1, y1 + 8.6, 0.3, Color3.fromRGB(200, 200, 204), Enum.Material.Metal, deco({ CanCollide = true }))
+			box(d, "Umbrella", a - 5, a + 5, y1 + 7.6, y1 + 7.9, b - 5, b + 5, BLUE, Enum.Material.Fabric, deco())
+		end
 	end
 	for a = 250, 334, 12 do
 		lounger(a, -90, 1)
-		lounger(a + 4, -90, 1)
+		lounger(a + 5.4, -90, 1)
+		prop(d, "SideTable", a + 4, y1, -89, 0, 1, 1.3)
 	end
 	for a = 296, 332, 12 do
 		lounger(a, -48, -1)
+		lounger(a + 5.4, -48, -1)
+		prop(d, "SideTable", a + 4, y1, -42, 0, 1, 1.3)
 	end
 	for a = 259, 331, 24 do
 		umbrella(a + 3.3, -94)
 	end
 	for _, pos in { { 247, -100 }, { 294, -104 }, { 342, -100 }, { 342, -40 } } do
 		box(d, "PalmPlanter", pos[1] - 2.2, pos[1] + 2.2, y1, y1 + 2.2, pos[2] - 2.2, pos[2] + 2.2, Color3.fromRGB(96, 100, 104), Enum.Material.Concrete)
-		kitPiece(d, "PottedPalm", pos[1], y1 + 2.2, pos[2], 0, 2.2)
+		if not green(d, SSv:FindFirstChild("GreenEdgeKit"), "FANPALM", pos[1], y1 + 2.1, pos[2], pos[1] * 13, 0.85) then
+			kitPiece(d, "PottedPalm", pos[1], y1 + 2.2, pos[2], 0, 2.2)
+		end
 	end
-	-- two striped cabanas on the terracotta side
+	-- two white cabanas with blue daybeds on the terracotta side
 	for _, a in { 300, 322 } do
-		for _, p in { { 0, 0 }, { 10, 0 }, { 0, 8 }, { 10, 8 } } do
-			box(d, "CabanaPost", a + p[1] - 0.2, a + p[1] + 0.2, y1, y1 + 8, -30 + p[2] - 0.2, -30 + p[2] + 0.2, CHAR, Enum.Material.Metal)
+		if not prop(d, "Cabana", a + 5, y1, -26, 0, -1, 1.25, { shadow = true }) then
+			box(d, "CabanaBed", a + 1, a + 9, y1, y1 + 1.4, -29, -23, BLUE, Enum.Material.Fabric)
 		end
-		box(d, "CabanaTop", a - 0.6, a + 10.6, y1 + 8, y1 + 8.4, -30.6, -21.4, BLUE, Enum.Material.Fabric, deco())
-		for k = 0, 3 do
-			box(d, "CabanaStripe", a + 0.4 + k * 2.8, a + 1.8 + k * 2.8, y1 + 8.4, y1 + 8.46, -30.6, -21.4, WHITE, Enum.Material.Fabric, deco())
-		end
-		box(d, "CabanaBed", a + 1, a + 9, y1, y1 + 1.4, -29, -23, BLUE, Enum.Material.Fabric)
 	end
+	-- pool details: dark lane lines on the floor, lights under the water, a chrome ladder
+	for b = -73, -57, 8 do
+		box(d, "LaneLine", 250, 334, y0 + 0.2, y0 + 0.24, b - 0.4, b + 0.4, Color3.fromRGB(20, 70, 150), Enum.Material.SmoothPlastic, deco())
+	end
+	for a = 256, 328, 24 do
+		local pl = box(d, "PoolLight", a - 0.6, a + 0.6, y0 + 0.9, y0 + 1.7, -77.98, -77.9, Color3.fromRGB(210, 250, 255), Enum.Material.Neon, deco())
+		lamp(pl, 22, 1.1, Color3.fromRGB(150, 235, 255))
+	end
+	for _, la in { 337.2, 338.8 } do
+		cyl(d, "Ladder", la, -51.4, y1 - 2, y1 + 2.6, 0.22, Color3.fromRGB(214, 216, 220), Enum.Material.Metal, deco({ Reflectance = 0.2 }))
+	end
+	-- stools at the bar, bottles on the back shelf
+	for b = -67, -47, 5 do
+		prop(d, "Stool", 242.4, y1, b, -1, 0, 1.15, { collide = false })
+	end
+	box(d, "BarShelf", 233.2, 234.4, y1 + 4.6, y1 + 4.8, -66, -48, TIMBER_D, Enum.Material.Wood, deco())
+	box(d, "BarShelf", 233.2, 234.4, y1 + 6.4, y1 + 6.6, -66, -48, TIMBER_D, Enum.Material.Wood, deco())
+	for k = 0, 17 do
+		local hue = ({ Color3.fromRGB(40, 110, 60), Color3.fromRGB(150, 90, 30), Color3.fromRGB(210, 210, 220), Color3.fromRGB(120, 30, 40), Color3.fromRGB(40, 70, 130) })[k % 5 + 1]
+		local yy = y1 + (if k % 2 == 0 then 4.8 else 6.6)
+		cyl(d, "Bottle", 233.8, -65.4 + k * 1, yy, yy + 1 + (k % 3) * 0.15, 0.36, hue, Enum.Material.Glass, deco({ Transparency = 0.15 }))
+	end
+	box(d, "BarCounterTop", 238.6, 241.6, y1 + 3.6, y1 + 3.8, -70.4, -43.6, TIMBER, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
 	-- the pool bar pavilion at the west end (white, gold lattice screen)
 	box(d, "BarBack", 232, 233, y1, y1 + 9, -74, -40, WHITE, Enum.Material.SmoothPlastic)
 	box(d, "BarRoof", 232, 243, y1 + 9, y1 + 9.6, -75, -39, WHITE, Enum.Material.SmoothPlastic)
@@ -628,12 +857,14 @@ end
 local function court(root: Instance)
 	local c = folder(root, "Court")
 	local y = Y6
-	box(c, "Surround", 128, 232, y - 0.3, y, -72, -17, COURT_R, Enum.Material.SmoothPlastic)
-	box(c, "CourtDeckS", 128, 232, y - 3, y, -17, -6, COURT_R, Enum.Material.SmoothPlastic)
+	local ACR = Enum.Material.Concrete
+	local RED_T, GREEN_T = Color3.fromRGB(186, 72, 56), Color3.fromRGB(44, 128, 72)
+	box(c, "Surround", 128, 232, y - 0.3, y, -72, -17, RED_T, ACR)
+	box(c, "CourtDeckS", 128, 232, y - 3, y, -17, -6, RED_T, ACR)
 	-- tennis court 71.3 x 32.9 (doubles), centred a 180, b -40
 	local ca, cb = 180, -40
 	local L, W, S = 35.65, 16.45, 12.35 -- half length, half width (doubles), singles half width
-	box(c, "Green", ca - L - 9, ca + L + 9, y, y + 0.04, cb - W - 5, cb + W + 5, COURT_G, Enum.Material.SmoothPlastic, deco())
+	box(c, "Green", ca - L - 9, ca + L + 9, y, y + 0.04, cb - W - 5, cb + W + 5, GREEN_T, ACR, deco())
 	local function line(a0, a1, b0, b1, color)
 		box(c, "Line", a0, a1, y + 0.04, y + 0.08, b0, b1, color or LINE_W, Enum.Material.SmoothPlastic, deco())
 	end
@@ -647,7 +878,8 @@ local function court(root: Instance)
 	for _, b in { cb - W - 2.7, cb + W + 2.7 } do
 		cyl(c, "NetPost", ca, b, y, y + 3.4, 0.4, CHAR, Enum.Material.Metal)
 	end
-	box(c, "Net", ca - 0.05, ca + 0.05, y + 0.5, y + 3.1, cb - W - 2.7, cb + W + 2.7, Color3.fromRGB(30, 30, 32), Enum.Material.DiamondPlate, { Transparency = 0.45 })
+	local net = box(c, "Net", ca - 0.05, ca + 0.05, y + 0.3, y + 3.1, cb - W - 2.7, cb + W + 2.7, Color3.fromRGB(30, 30, 32), Enum.Material.SmoothPlastic, { Transparency = 1 })
+	tex(net, TEX.mesh, 1.6, 1.6, { Enum.NormalId.Left, Enum.NormalId.Right }, Color3.fromRGB(24, 24, 26), true)
 	box(c, "NetTape", ca - 0.1, ca + 0.1, y + 3.1, y + 3.3, cb - W - 2.7, cb + W + 2.7, WHITE, Enum.Material.Fabric, deco())
 	-- basketball lines in yellow (boundary and a three-point arc at each end) and a hoop at each end
 	local BL, BW = 42, 21.5
@@ -664,29 +896,51 @@ local function court(root: Instance)
 			local dir = F:VectorToWorldSpace(Vector3.new(a1 - a0, 0, b1 - b0))
 			raw(c, "Arc", Vector3.new(0.5, 0.04, dir.Magnitude + 0.1), CFrame.lookAt(mid.Position, mid.Position + dir), LINE_Y, Enum.Material.SmoothPlastic, deco())
 		end
-		local poleA = ca + s * (BL + 3)
-		cyl(c, "HoopPole", poleA, cb, y, y + 10.5, 0.7, CHAR, Enum.Material.Metal)
-		box(c, "HoopArm", math.min(poleA, poleA - s * 5), math.max(poleA, poleA - s * 5), y + 10.2, y + 10.7, cb - 0.25, cb + 0.25, CHAR, Enum.Material.Metal)
-		local bbA = poleA - s * 5
-		box(c, "Backboard", bbA - 0.12, bbA + 0.12, y + 8.6, y + 12.2, cb - 2.8, cb + 2.8, WHITE, Enum.Material.SmoothPlastic)
-		box(c, "BackboardSquare", bbA - s * 0.14 - 0.02, bbA - s * 0.14 + 0.02, y + 9.2, y + 10.6, cb - 0.9, cb + 0.9, Color3.fromRGB(200, 50, 40), Enum.Material.SmoothPlastic, deco())
-		for k = 0, 9 do
-			local t0 = math.rad(k * 36)
-			local ra, rb = bbA - s * 1.6 + math.cos(t0) * 0.75, cb + math.sin(t0) * 0.75
-			raw(c, "Rim", Vector3.new(0.12, 0.12, 0.5), F * CFrame.new(ra, y + 9.15, rb) * CFrame.Angles(0, -t0, 0), Color3.fromRGB(230, 110, 40), Enum.Material.Metal, deco())
+		-- the hoop (generated mesh: post, arm, glass board, rim and net); its rim over the court, 4.7 in from the line
+		if not prop(c, "Hoop", ca + s * (BL + 1.4), y, cb, -s, 0, 1.5) then
+			cyl(c, "HoopPole", ca + s * (BL + 3), cb, y, y + 10.5, 0.7, CHAR, Enum.Material.Metal)
+		end
+	end
+	-- floodlights on four masts, two benches by the fence
+	for _, pp in { { 134, -68 }, { 226, -68 }, { 134, -10 }, { 226, -10 } } do
+		cyl(c, "Mast", pp[1], pp[2], y, y + 26, 0.7, Color3.fromRGB(196, 198, 202), Enum.Material.Metal, deco({ CanCollide = true }))
+		local headCF = CFrame.lookAt((F * CFrame.new(pp[1], y + 26, pp[2])).Position, (F * CFrame.new(ca, y, cb)).Position)
+		local hd = raw(c, "Floodlight", Vector3.new(3.4, 1.8, 0.7), headCF, Color3.fromRGB(60, 62, 66), Enum.Material.Metal, deco())
+		raw(c, "FloodLens", Vector3.new(3, 1.4, 0.1), headCF * CFrame.new(0, 0, -0.4), Color3.fromRGB(255, 250, 235), Enum.Material.Neon, deco())
+		local sl = Instance.new("SpotLight")
+		sl.Face, sl.Angle, sl.Range, sl.Brightness, sl.Color = Enum.NormalId.Front, 80, 60, 1.2, Color3.fromRGB(255, 248, 230)
+		sl.Parent = hd
+	end
+	for _, ba in { 160, 200 } do
+		box(c, "BenchSeat", ba - 5, ba + 5, y + 1.5, y + 1.75, -69.6, -68, TIMBER, Enum.Material.WoodPlanks, deco({ CanCollide = true }))
+		box(c, "BenchBack", ba - 5, ba + 5, y + 2.4, y + 3.4, -70.1, -69.9, TIMBER, Enum.Material.WoodPlanks, deco())
+		for _, la in { ba - 4.4, ba + 4.2 } do
+			box(c, "BenchLeg", la, la + 0.2, y, y + 3.4, -70.1, -69.9, CHAR, Enum.Material.Metal, deco())
+			box(c, "BenchLeg", la, la + 0.2, y, y + 1.5, -68.4, -68.2, CHAR, Enum.Material.Metal, deco())
+			box(c, "BenchLeg", la, la + 0.2, y + 1.3, y + 1.5, -69.9, -68.4, CHAR, Enum.Material.Metal, deco())
 		end
 	end
 	-- white kerb and the tall dark-green mesh fence
 	local fenceC = Color3.fromRGB(34, 60, 44)
 	for _, e in { { 128, 232, -72, -71.6 }, { 128, 232, -6.4, -6 }, { 128, 128.4, -71.6, -6.4 }, { 231.6, 232, -71.6, -42 }, { 231.6, 232, -30, -6.4 } } do
 		box(c, "Kerb", e[1], e[2], y, y + 0.6, e[3], e[4], WHITE, Enum.Material.Concrete)
-		local mesh = { Transparency = 0.5, CastShadow = false }
+		local mesh = { Transparency = 1, CastShadow = false }
 		if e[2] - e[1] > e[4] - e[3] then
 			local bm = (e[3] + e[4]) / 2
-			box(c, "Fence", e[1], e[2], y + 0.6, y + 12, bm - 0.05, bm + 0.05, fenceC, Enum.Material.DiamondPlate, mesh)
+			local fp = box(c, "Fence", e[1], e[2], y + 0.6, y + 12, bm - 0.05, bm + 0.05, fenceC, Enum.Material.SmoothPlastic, mesh)
+			tex(fp, TEX.mesh, 3, 3, { Enum.NormalId.Front, Enum.NormalId.Back }, fenceC, true)
+			box(c, "FenceRail", e[1], e[2], y + 11.9, y + 12.2, bm - 0.15, bm + 0.15, fenceC, Enum.Material.Metal, deco())
+			for a = e[1], e[2], 13 do
+				cyl(c, "FencePost", a, bm, y, y + 12.2, 0.4, fenceC, Enum.Material.Metal, deco())
+			end
 		else
 			local am = (e[1] + e[2]) / 2
-			box(c, "Fence", am - 0.05, am + 0.05, y + 0.6, y + 12, e[3], e[4], fenceC, Enum.Material.DiamondPlate, mesh)
+			local fp = box(c, "Fence", am - 0.05, am + 0.05, y + 0.6, y + 12, e[3], e[4], fenceC, Enum.Material.SmoothPlastic, mesh)
+			tex(fp, TEX.mesh, 3, 3, { Enum.NormalId.Left, Enum.NormalId.Right }, fenceC, true)
+			box(c, "FenceRail", am - 0.15, am + 0.15, y + 11.9, y + 12.2, e[3], e[4], fenceC, Enum.Material.Metal, deco())
+			for b = e[3], e[4], 13 do
+				cyl(c, "FencePost", am, b, y, y + 12.2, 0.4, fenceC, Enum.Material.Metal, deco())
+			end
 		end
 	end
 end
@@ -793,7 +1047,7 @@ function M.build(parent: Instance?): string
 	count = 0
 	local root = Instance.new("Model")
 	root.Name = NAME
-	root:SetAttribute("Built", "2026-11-28")
+	root:SetAttribute("Built", "2026-11-29")
 	root:SetAttribute("Source", "tools/yangon/Novotel.luau")
 	massing(root)
 	task.wait()
