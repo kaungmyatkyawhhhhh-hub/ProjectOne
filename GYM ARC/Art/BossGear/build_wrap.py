@@ -76,7 +76,7 @@ for zc in (H - TR_IN - TR_H / 2, -H + TR_IN + TR_H / 2):
     quad_strip(bm, rows + rows_in + [rows[0]])
 # diagonal step lines: each climbs from the bottom trim to the top trim over 1.5 facets (the sheet's slanted edges)
 LW = 0.05
-for k0 in (1, 4):
+for k0 in (3, 6):          # (facets 0-2 are under the tab)
     pts = []
     steps = 6
     for i in range(steps + 1):
@@ -132,7 +132,7 @@ new_obj("Wrap_Tab", bm)
 # ---------------- Wrap_Patch: gold hook-and-loop patch on the tab, centred on the +Y facet, bevelled
 bm = bmesh.new()
 n1, t1 = facet_frame(1); c = on_band(1, 0.5, 0, TB_O)
-PW, PH, PD, BV = 0.30, 0.30, 0.035, 0.03
+PW, PH, PD, BV = 0.40, 0.24, 0.035, 0.03   # wide round the wrist, short along the arm (sheet)
 def rect(w, h, d):
     return [bm.verts.new(c + n1 * d + t1 * x + Vector((0, 0, z))) for x, z in ((-w, -h), (w, -h), (w, h), (-w, h))]
 base = rect(PW, PH, 0.0); top = rect(PW - BV, PH - BV, PD)
