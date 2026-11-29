@@ -33,6 +33,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-11-29 roblox-ui-pro: full-screen tile traps (0.99 transparency so tiles load, fade only when all IsLoaded, 1 px overlap after the fade, timer from visible, fresh assets process for minutes), framing (16:9 stitch wider than the preview, bottom 30% clear, hide NPCs, FocusY for wide phones, warm grade), never a mid-line `--` comment in Luau edits.
 - 2026-11-29 roblox-ui-pro: review loop target fixed to 10/10 from BOTH (the section still said 9/10, so a session stopped at 9.6; owner: "its still doing 9+ and not 10/10"); GYM ARC benchmarks named.
 - 2026-11-29 roblox-vfx-reveal: section 4d, toon flipbook burst (GYM ARC DrinkFX, 10/10 from both in 5 rounds): white cel sheets tinted per item, PIL ink outline, uneven puff lobes, keep the item hue, fast sparkles on a sphere shell, TimeScale test copy, never a comment before `end`/`},`.
 - 2026-11-29 roblox-ui-pro: loading + menu review loop to 10/10 (6 rounds): sell what you become (hero alter as first slide/shot), cinematography graded like UI (no sun disc, no cropped props, fill light), the gauge bar with a CanvasGroup fill, mood-tinted secondary buttons.

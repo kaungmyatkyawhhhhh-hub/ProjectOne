@@ -120,6 +120,19 @@ Details: `references/roblox-ui-api.md`.
   - Draw them side by side inside ONE holder Frame. The holder covers the screen at the picture's aspect, and its `UIScale` does the zoom, so the tiles move as one picture. Every tile except the last reaches 1 px under its neighbour, so no hairline seam shows mid-zoom. Crossfade the tiles together.
   - Config entry: `{ W = 1920, H = 1080, { Id = ..., X = 0, Width = 960 }, ... }`. Keep plain ids working. Preload all of the first picture's tiles.
   - Check by zooming into a PC 1920x1080 screenshot: edges sharp, no seam during the zoom.
+  - **Tile traps (29 Nov, GYM ARC round 2-5):**
+    - A tile at `ImageTransparency = 1` is never fetched (IsLoaded stays false and the slide shows blank for seconds). Start new tiles at 0.99.
+    - Fade the tiles in only once EVERY tile `IsLoaded` (with a ~6 s cap), or half a picture shows.
+    - Add the 1 px overlap only AFTER the fade-in: overlapping tiles fading together draw the shared column twice (a faint line).
+    - Start the slide timer once the picture is actually visible, not when it was asked for (or a slow-loading hero shows for 1 s).
+    - A fresh upload can stay `AssetFetchStatus.Loading`/`Failure` for minutes while Roblox processes it. Re-check before judging a blank slide. Uploading identical bytes returns the same id.
+  - **Framing (reviewers flagged every one of these):**
+    - The stitched 16:9 frame is WIDER than Studio's ~1.67 viewport, so props just outside the preview appear at the edges. Look at the stitched edges before cropping.
+    - Keep the bottom ~30% free of key subjects and text (the bar, labels and tips sit there), and keep the logo's corner clear of busy props.
+    - Hide NPCs and players for the shot. Crop out half-cut props at the edges.
+    - A per-picture `FocusY` (0 = top) keeps the subject's top visible on wide phones (844x390 crops top and bottom).
+    - A light warm grade (+10% saturation, warm highlights, soft vignette) took "cold and matte" midday captures to 9.5+. Tint blown-out white lamp glass cream with a soft glow.
+  - **Luau source edits:** never insert a `--` comment mid-line. It silently swallows the rest of the line (three loading-screen properties were lost this way). Put notes on their own line.
 - **The server decides** purchases, rewards and equips. Paid random items show exact odds and pass a PolicyService check. No fake timers and no "was" prices.
 
 ## 4. Make it look like the house style
