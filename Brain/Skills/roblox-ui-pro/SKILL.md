@@ -114,6 +114,12 @@ Details: `references/roblox-ui-api.md`.
   - Cancel the opposite tween before starting one.
   - One window open at a time, with a dim backdrop that closes it.
   - Close windows on `GuiService.MenuOpened`.
+- **Full-screen pictures (loading screen, menu art) must be TILES (owner, 29 Nov 2026, GYM ARC: "why do the loading screen pictures always look blurry").** Roblox stores every uploaded image at most 1024 px per side, so one 1920x1080 picture becomes about 1024x576 and a full-screen `Crop` + slow zoom stretches it ~2x on PC. So:
+  - Capture each picture at full HD or more, lossless or near-lossless. Studio's viewport is only ~1220x730, so stitch rotation-only tiles: set a narrower FOV, grab overlapping views from the same camera position, and merge them exactly with the homography `K_tile S R_tileᵀ R_target S K_target⁻¹` (`S = diag(1,-1,-1)`). Freeze particles first (`ParticleEmitter.TimeScale = 0`) so the tiles agree. Render bigger than the target (~1.1-1.5x), then downscale with Lanczos plus a light unsharp mask.
+  - Cut it into tiles of at most 1024 px (two 960x1080 halves) and upload each.
+  - Draw them side by side inside ONE holder Frame. The holder covers the screen at the picture's aspect, and its `UIScale` does the zoom, so the tiles move as one picture. Every tile except the last reaches 1 px under its neighbour, so no hairline seam shows mid-zoom. Crossfade the tiles together.
+  - Config entry: `{ W = 1920, H = 1080, { Id = ..., X = 0, Width = 960 }, ... }`. Keep plain ids working. Preload all of the first picture's tiles.
+  - Check by zooming into a PC 1920x1080 screenshot: edges sharp, no seam during the zoom.
 - **The server decides** purchases, rewards and equips. Paid random items show exact odds and pass a PolicyService check. No fake timers and no "was" prices.
 
 ## 4. Make it look like the house style
