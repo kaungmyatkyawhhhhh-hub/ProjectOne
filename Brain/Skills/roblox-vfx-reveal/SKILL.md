@@ -133,6 +133,31 @@ Module: GYM ARC `ReplicatedStorage.Shared.VFX.XmasFX`, with Burst, Fly, Bump, Tw
 - **Don't invent reward art** for an item that has no in-game look yet. Both reviewers accepted an honest placeholder icon once told why.
 - **Capture timing:** the reward pops after the flash, so screenshot about 0.4 s after the pop, or it looks missing. Before calling something missing, check the live gui tree (`GetChildren`, sizes, UIScale).
 
+## 4d. Toon flipbook burst lessons (GYM ARC DrinkFX, 29 Nov: ChatGPT + Gemini 10/10 in 5 rounds)
+Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/Art/VFX/toon_flipbooks.py` and `make_sheets.py`.
+
+**Flipbook art**
+- **Render white cel sheets in Blender and tint them per item in Roblox.** Use two hard bands (a constant ramp on N·L from the Geometry normal; no lights needed) and a Layer Weight inner rim.
+- **Add the outer ink line in PIL**, not in Blender: dilate the alpha (MaxFilter), fill it with a dark ink colour, then paste the frame on top. Use 4 px for puffs and 2 px for thin rings. Reviewers called the un-inked version "soft cloudy gradient".
+- **Make puff lobes uneven** (radius 0.22–0.40, distance 0.30–0.65), or the puff reads as "stamped".
+
+**Colour**
+- Keep the item's hue: `light = color:Lerp(white, 0.2)`. At 0.45 every item read as plain white.
+- The brightest thing on screen must be the puff, never a white ring.
+- Puff transparency about 0.38, so the body stays readable.
+
+**Sparkles**
+- Spawn them on a Sphere **Surface** shell round the chest, at a speed of about 7–11 × the body scale with Drag 3.
+- If they are slow or big, they bunch into a white star on the chest, which breaks the no-flash rule.
+
+**Testing**
+- Screenshot a copy of the module with `TimeScale` about 0.05 and a long Debris life. The real effect is gone in 0.6 s.
+- `Debris` removes the slowed effect early, so the copy needs its own Debris life.
+
+**Code safety**
+- **Never insert a `--` comment mid-line before `end` or `},`.** It comments out the closer, and the module fails with "Requested module experienced an error while loading".
+- After every source edit, run `pcall(require, module)`.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.
