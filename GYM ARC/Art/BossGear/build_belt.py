@@ -13,7 +13,7 @@ SE = 2.6                  # superellipse exponent (rounded-rectangle waist)
 T = 0.10                  # leather thickness (radial)
 RIM_H, RIM_OUT = 0.07, 0.035
 FRONT_TOP, FRONT_BOT = 0.31, -0.31
-BACK_TOP, BACK_BOT = 0.55, -0.46
+BACK_TOP, BACK_BOT = 0.50, -0.44   # split between the sheet side view (1.0) and front view (0.89), step 1b
 COL = {"Belt_Leather": "#1A1A1D", "Belt_Tail": "#1A1A1D", "Belt_Keeper": "#121215",
        "Belt_Stitch": "#E5C158", "Belt_Buckle": "#D4AF37", "Belt_Prong": "#D4AF37", "Belt_Rivet": "#D4AF37"}
 
@@ -168,7 +168,7 @@ def stud(bm, p, nrm, r, h):
 bm = bmesh.new()
 for x in (0.30, 0.42, 0.54):
     p, tan, nrm = surf(u_at_x(x)); stud(bm, p + nrm * (0.004 + TAIL_T), nrm, 0.032, 0.014)
-KEEP_X, KEEP_W, KEEP_H, KEEP_T = 0.70, 0.13, 0.50, 0.045
+KEEP_X, KEEP_W, KEEP_H, KEEP_T = 0.70, 0.16, 0.52, 0.07
 for dz in (KEEP_H / 2 - 0.07, -KEEP_H / 2 + 0.07):
     p, tan, nrm = surf(u_at_x(KEEP_X)); stud(bm, p + nrm * (0.004 + TAIL_T + KEEP_T) + Vector((0, 0, dz)), nrm, 0.026, 0.012)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -186,7 +186,7 @@ bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("Belt_Keeper", bm)
 
 # ---------------- Belt_Buckle: chunky chamfered frame (octagon outline) standing proud of the band
-FW, FH, FB, FD = 0.48, 0.60, 0.085, 0.08
+FW, FH, FB, FD = 0.50, 0.62, 0.10, 0.10
 bm = bmesh.new()
 p, tan, nrm = surf(0.0)                     # front centre
 base = p + nrm * (0.004 + TAIL_T * 0.6)
@@ -203,14 +203,12 @@ for k in range(8):
     bm.faces.new((ob_[k2], ob_[k], ib[k], ib[k2]))     # back
     bm.faces.new((ob_[k], ob_[k2], of[k2], of[k]))     # outer wall
     bm.faces.new((inf[k], inf[k2], ib[k2], ib[k]))     # inner wall
-# hinge bar on the left inside edge (roller)
-box(bm, P((-(FW / 2 - FB) + 0.03, 0), FD * 0.5), tan, nrm, up, 0.035, FD * 0.55, (FH - 2 * FB) / 2 + 0.01)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("Belt_Buckle", bm)
 
 # ---------------- Belt_Prong: fat prong from the hinge bar across to the first tail hole
 bm = bmesh.new()
-px0 = -(FW / 2 - FB) + 0.03; px1 = 0.30 - p.x + 0.02
+px0 = -(FW / 2 - FB) - 0.02; px1 = 0.30 - p.x + 0.02
 box(bm, P(((px0 + px1) / 2, 0), FD * 0.75), tan, nrm, up, (px1 - px0) / 2, 0.028, 0.03)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("Belt_Prong", bm)
