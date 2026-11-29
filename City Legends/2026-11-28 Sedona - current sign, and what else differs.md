@@ -37,21 +37,36 @@ The model was one-colour meshes: a white grid with blue squares, dark navy roofs
   3. The real roofs step down toward the wing ends and the spire has three tiled tiers; ours keep the old single long roofs and the old spire.
   4. The Inya Wing's middle slab and crown are untouched.
   5. The porte-cochere, the sign wall at the gate, the flagpoles and the chequered water wall are not redone.
-- **Interiors: not done.** The three lobbies (Garden Wing, Inya Wing, linkway) still need building from the photos listed above.
+- Interiors: done the same day, see the next section.
 - **Not checked:** not walked in Play (this PC runs out of memory).
 
 ![[2026-11-29 Sedona - before and after.jpg]]
 ![[2026-11-29 Sedona - car park after (Studio).jpg]]
 
-## 29 Nov, later: the two lobbies (in Studio, saved, not published). NOT FINISHED CHECKING
-Owner: "Yes, do lobbies". Built by `tools/yangon/SedonaLobby.luau` (`ClaudeTools.SedonaLobby`: `build()`, `undo()`) into `Landmarks.SedonaLobbies` (207 parts). A door is cut into the shell for each (the shell had no floor, no rooms and no way in).
-- **Garden Wing lobby** (photo Sep 2025): marble hall with dark diamond insets, dark marble steps up to the Lobby Lounge, a gold elephant on each side, two big teak columns, relief walls, gold band, lattice ceiling, crystal chandeliers, club chairs, pastry case, piano, reception desks. Door on the Kabar Aye side under the canopy, at about (34872, 26890).
-- **Inya Wing lobby** (photo Dec 2023): beige stone walls and piers, cream marble, a timber staircase that flares at the foot up to a gallery, lit ceiling cove, bronze wall lamps, wing chairs, reception. Door on the south-east face, at about (35195, 27044).
-- Made for this: 6 mesh props in `ServerStorage.SedonaKit` (Elephant, CrystalChandelier, PastryCase, ClubChair, WingChair; Staircase is not used), 4 materials (SedonaRelief, SedonaCarpet, SedonaStone, SedonaEmperador). Nothing from the Toolbox.
-- **Stopped here (usage limit):** the pictures below are of the FIRST build. After them I fixed: too bright, elephants turned sideways, columns too red, flat stone walls, stained-looking ceilings, the blank Lobby Lounge sign. That second build is in the place but **I have not looked at it**. Not done: the linkway, real / ours sheets, a Play walk-through (can a player get in through both doors).
+## 29 Nov, later: the lobbies and the linkway (in Studio, saved v2487, not published)
+Owner: "Yes, do lobbies". Built by `tools/yangon/SedonaLobby.luau` (`ClaudeTools.SedonaLobby`: `build()`, `undo()`) into `Landmarks.SedonaLobbies` (247 parts). The hotel was a hollow shell with no floor, no rooms and no way in, so a door is cut for each lobby.
 
-![[2026-11-29 Sedona - Garden Wing lobby, first build (Studio).jpg]]
-![[2026-11-29 Sedona - Inya Wing lobby, first build (Studio).jpg]]
+| Room | From | What |
+|---|---|---|
+| Garden Wing lobby | photo Sep 2025 | marble hall with dark diamond insets, dark marble steps up to the Lobby Lounge, a gold elephant on each side, two big teak columns, carved relief walls, a lit gold band, reception desks |
+| Lobby Lounge | same photo | patterned red-brown carpet, club chairs round marble tables, gold lattice ceiling with crystal chandeliers, the pastry case, the Lobby Lounge sign, a piano, garden windows with blinds |
+| Linkway | photo Jan 2024 | off the lobby's right side: timber panels with brass joints, glass screens between timber piers, sculpted layered timber benches, pale wood pebble seats and one orange, lit panels at the end |
+| Inya Wing lobby | photo Dec 2023 | beige stone walls and big piers, cream marble, a timber staircase that flares at the foot up to a gallery, wall lamps, wing chairs, reception |
+
+- Doors: Garden Wing on the Kabar Aye side under the canopy, about (34872, 26890); Inya Wing on the south-east face, about (35195, 27044).
+- Made for this: 8 mesh props in `ServerStorage.SedonaKit` (Elephant, CrystalChandelier, PastryCase, ClubChair, WingChair, LinkBench, PebbleSeat; Staircase unused), 4 materials (SedonaRelief, SedonaCarpet, SedonaStone, SedonaEmperador). Nothing from the Toolbox.
+- **Still different from the real ones:**
+  1. The real linkway joins the two wings; ours is a 40-stud hall off the Garden Wing lobby (the old model's glass partitions cross any hall through the tower).
+  2. The linkway's glass is plain green, not fluted; the Inya lobby has no glass art poles; the Garden lobby's relief is a leaf pattern, not the real lotus carving.
+  3. The steps and elephants are close; the elephants are a brighter yellow gold than the real dark gilt.
+- **Not checked:** not walked in Play (can a player get in through both doors, up the stairs, into the linkway). After a Studio restart the tinted props (elephants, benches) and the red roofs showed without colour for a minute until their textures loaded: watch for this in a live server.
+- A rebuild of `SedonaLook` needs `SedonaLobby.build()` again (the lobby splits one of its wall panels for the door).
+- Real / ours sheet: `Games/CityLegends/build/landmarks/sedona/compare/lobbies - real and ours.jpg` (this PC only).
+
+![[2026-11-29 Sedona - Garden Wing lobby (Studio).jpg]]
+![[2026-11-29 Sedona - Lobby Lounge (Studio).jpg]]
+![[2026-11-29 Sedona - linkway (Studio).jpg]]
+![[2026-11-29 Sedona - Inya Wing lobby (Studio).jpg]]
 
 ## Dated sources found (the hotel's own, newest first)
 | What | File on sedonamyanmar.com | Date |

@@ -239,8 +239,17 @@ function M.build(): string
 		rb(m, "Floor", 3, D, -2.8, 0, -W, W, def.floorColor, Enum.Material.CeramicTiles, { MaterialVariant = MARBLE })
 		rb(m, "Threshold", -1.5, 3, -0.8, 0.02, -h2, h2, Color3.fromRGB(150, 110, 90), Enum.Material.CeramicTiles, { MaterialVariant = EMP })
 		rb(m, "WallBack", D, D + 1, 0, H, -W - 1, W + 1, def.wallColor, def.wallMat, wall)
-		rb(m, "WallSide", 2, D, 0, H, -W - 1, -W, def.wallColor, def.wallMat, wall)
-		rb(m, "WallSide", 2, D, 0, H, W, W + 1, def.wallColor, def.wallMat, wall)
+		local so = def.sideOpen -- { u0, u1, h, side }: an opening in one side wall (side -1 or 1)
+		for _, sd in { -1, 1 } do
+			local v0, v1 = math.min(sd * W, sd * (W + 1)), math.max(sd * W, sd * (W + 1))
+			if so and so.side == sd then
+				rb(m, "WallSide", 2, so.u0, 0, H, v0, v1, def.wallColor, def.wallMat, wall)
+				rb(m, "WallSide", so.u1, D, 0, H, v0, v1, def.wallColor, def.wallMat, wall)
+				rb(m, "WallSide", so.u0, so.u1, so.h, H, v0, v1, def.wallColor, def.wallMat, wall)
+			else
+				rb(m, "WallSide", 2, D, 0, H, v0, v1, def.wallColor, def.wallMat, wall)
+			end
+		end
 		rb(m, "WallFront", 2, 3, 0, H, -W, -h2, def.wallColor, def.wallMat, wall)
 		rb(m, "WallFront", 2, 3, 0, H, h2, W, def.wallColor, def.wallMat, wall)
 		rb(m, "WallFrontHead", 2, 3, DOORH, H, -h2, h2, def.wallColor, def.wallMat, wall)
@@ -259,7 +268,7 @@ function M.build(): string
 
 	---------------------------------------------------------------- the Garden Wing lobby
 	do
-		local c = room({ name = "GardenLobby", O = Vector2.new(34872.6, 26888.0), U = Vector2.new(0.9956, 0.094), floor = 46.53, D = 60, W = 29, H = 24, doorW = 22, split = true, sign = "SEDONA",
+		local c = room({ name = "GardenLobby", O = Vector2.new(34872.6, 26888.0), U = Vector2.new(0.9956, 0.094), floor = 46.53, D = 60, W = 29, H = 24, doorW = 22, split = true, sign = "SEDONA", sideOpen = { u0 = 9, u1 = 21, h = 11, side = 1 },
 			floorColor = Color3.fromRGB(255, 238, 208), wallColor = Color3.fromRGB(250, 246, 236), wallMat = Enum.Material.Plaster, wallVariant = RELIEF })
 		local m, rb, rcyl, put, light, W, H = c.m, c.rb, c.rcyl, c.put, c.light, c.W, c.H
 		local DARKM = Color3.fromRGB(112, 86, 74) -- (tints the emperador marble)
@@ -341,13 +350,75 @@ function M.build(): string
 		L.text(plate, Enum.NormalId.Back, "RECEPTION", GOLD, 30, Enum.Font.Garamond, 0.2)
 		for _, u in { 12, 22 } do
 			put("Desk", u, 0, -W + 5, 0, 1, { kit = "NovotelKit", scale = 1.25, tint = Color3.fromRGB(214, 170, 130) })
-			put("Sofa", u, 0.06, W - 3.4, 0, -1, { kit = "NovotelKit", scale = 1.45, tint = Color3.fromRGB(214, 150, 110) })
 		end
-		put("Table", 17, 0.06, W - 8.5, 0, 1, { kit = "NovotelKit", scale = 1.1 })
-		rb(m, "Rug", 7, 27, 0, 0.06, W - 12, W - 0.6, Color3.fromRGB(196, 150, 128), Enum.Material.Carpet, L.deco({ MaterialVariant = CARPET }))
-		for _, p in { { 5.5, -W + 3 }, { 5.5, W - 3 }, { 27.5, W - 3 } } do
+		for _, p in { { 5.5, -W + 3 }, { 5.5, W - 3 }, { 25.5, W - 3 } } do
 			put("Areca", p[1], 0, p[2], 0, 1, { kit = "NovotelKit", scale = 1.7, collide = false })
 		end
+		---------------------------------------------------------------- the linkway (photo Jan 2024)
+		-- A hall off the lobby's right wall, running south toward the Inya Wing inside the Garden Wing's ground floor:
+		-- cream marble, tall green fluted glass between timber piers on the street side, dark timber panels on the
+		-- other, a white ceiling with downlights, sculpted timber benches and pale wood pebble seats, a lit panel wall
+		-- at the end. (Not through the tower: the old model's ground-floor glass rings cross every hall there.)
+		local k = L.folder(m, "Linkway")
+		local LU0, LU1, LV0, LV1, LH = 5, 31, W + 1, 72, 14
+		local op2 = OverlapParams.new()
+		op2.FilterType = Enum.RaycastFilterType.Include
+		op2.FilterDescendantsInstances = { sed.Collide }
+		local off = 0
+		for _, b in workspace:GetPartBoundsInBox(c.R * CFrame.new((LU0 + LU1) / 2, LH / 2, (LV0 + LV1) / 2), Vector3.new(LU1 - LU0 - 2, LH - 2, LV1 - LV0 - 2), op2) do
+			if b.Size.Y > 8 and b.CanCollide then
+				b.CanCollide = false
+				b:SetAttribute("LobbyOff", true)
+				off += 1
+			end
+		end
+		local out = 0
+		for _, q in { { LU0, LV1 }, { LU1, LV1 }, { LU1, LV0 } } do
+			local w = c.R * Vector3.new(q[1], 0, q[2])
+			if not L.inside(GARDEN, w.X, w.Z) then
+				out += 1
+			end
+		end
+		table.insert(notes, string.format("linkway: %d shell partitions off, %d corners outside", off, out))
+		local WHITE = Color3.fromRGB(248, 244, 234)
+		rb(k, "Floor", LU0, LU1, -2.8, 0, LV0, LV1, Color3.fromRGB(255, 236, 206), Enum.Material.CeramicTiles, { MaterialVariant = MARBLE })
+		rb(k, "Ceiling", LU0 - 1, LU1 + 1, LH, LH + 1, LV0, LV1 + 1, WHITE, Enum.Material.SmoothPlastic)
+		rb(k, "EndWall", LU0 - 1, LU1 + 1, 0, LH, LV1, LV1 + 1, WALNUT, Enum.Material.Wood, { MaterialVariant = OAK })
+		-- the timber side: tall walnut panels with thin brass joints
+		rb(k, "TimberSide", LU1, LU1 + 1, 0, LH, LV0, LV1, WALNUT, Enum.Material.Wood, { MaterialVariant = OAK })
+		for v = LV0 + 7, LV1 - 3, 7 do
+			rb(k, "BrassJoint", LU1 - 0.06, LU1, 0.4, LH - 0.4, v - 0.08, v + 0.08, Color3.fromRGB(196, 150, 96), Enum.Material.SmoothPlastic, L.deco())
+		end
+		-- the glass side: green fluted glass screens between walnut piers
+		rb(k, "GlassSideBack", LU0 - 1, LU0, 0, LH, LV0, LV1, Color3.fromRGB(60, 84, 78), Enum.Material.SmoothPlastic)
+		local bay = (LV1 - LV0) / 3
+		for i = 0, 2 do
+			local v0 = LV0 + i * bay
+			rb(k, "Pier", LU0, LU0 + 1.4, 0, LH, v0, v0 + 3, WALNUT, Enum.Material.Wood, { MaterialVariant = OAK })
+			local g = rb(k, "FlutedGlass", LU0, LU0 + 0.3, 0.3, LH - 1.6, v0 + 3, v0 + bay, Color3.fromRGB(150, 200, 184), Enum.Material.SmoothPlastic, L.deco())
+			L.tex(g, TEX_CURTAIN, 5, LH - 1.9, { Enum.NormalId.Right }, Color3.fromRGB(190, 255, 226), false)
+			rb(k, "GlassHead", LU0, LU0 + 0.5, LH - 1.6, LH, v0 + 3, v0 + bay, WALNUT, Enum.Material.Wood, L.deco({ MaterialVariant = OAK }))
+		end
+		-- sculpted timber benches along the glass, pale wood pebble seats, one orange
+		for i, v in { 42, 60 } do
+			put("LinkBench", LU0 + 5, 0, v, 0, 1, { scale = 1, tint = Color3.fromRGB(190, 132, 92) })
+			put("PebbleSeat", LU0 + 12, 0, v - 3, 1, 0.3 * i, { scale = 1.6 })
+			put("PebbleSeat", LU0 + 14.5, 0, v + 3, 1, -0.4, { scale = 1.35, tint = if i == 2 then Color3.fromRGB(255, 150, 90) else nil })
+		end
+		-- the lit panel wall at the end, downlights, soft light
+		for a = 0, 2 do
+			for b2 = 0, 2 do
+				rb(k, "LitPanel", 10.5 + a * 5, 14.5 + a * 5, 2 + b2 * 3.6, 5 + b2 * 3.6, LV1 - 0.25, LV1, Color3.fromRGB(255, 232, 196), Enum.Material.SmoothPlastic, L.deco())
+			end
+		end
+		light(18, 7, LV1 - 6, 20, 0.4, Color3.fromRGB(255, 214, 160))
+		for v = LV0 + 7, LV1 - 5, 10 do
+			for _, u in { LU0 + 7, LU1 - 7 } do
+				rcyl(k, "Downlight", u, v, LH - 0.06, LH, 1.1, WARM, Enum.Material.Neon, L.deco())
+			end
+		end
+		light(18, 8, 44, 44, 0.3, Color3.fromRGB(255, 236, 204))
+		light(18, 8, 62, 30, 0.3, Color3.fromRGB(255, 236, 204))
 		for _, p in { { 13, 10, -13 }, { 13, 10, 13 }, { 25, 13, 0 }, { 46, 11, -17 }, { 46, 11, 17 }, { 55, 11, 0 } } do
 			light(p[1], p[2], p[3], 44, 0.28, Color3.fromRGB(255, 232, 196))
 		end
@@ -365,13 +436,26 @@ function M.build(): string
 		local JOINT = Color3.fromRGB(255, 234, 200)
 		for _, p in m:GetChildren() do
 			if p:IsA("BasePart") and (p.Name == "WallBack" or p.Name == "WallSide" or p.Name == "WallFront" or p.Name == "WallFrontHead") then
-				L.tex(p, TEX_STONE, 16, 13.5, { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }, JOINT, false)
+				L.tex(p, TEX_STONE, 34, 27, { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }, JOINT, false)
 			end
+		end
+		local function faint(part)
+			for _, t in part:GetChildren() do
+				if t:IsA("Texture") then
+					t.Transparency = 0.6
+				end
+			end
+			return part
+		end
+		for _, p in m:GetChildren() do
+			faint(p)
 		end
 		-- the big square piers with their bronze wall lamps
 		for _, s in { -1, 1 } do
-			L.tex(rb(m, "Pier", 24, 31, 0, H, s * 17 - 3.5, s * 17 + 3.5, STONEC, Enum.Material.Limestone, stone), TEX_STONE, 7, 13.5, nil, JOINT, false)
-			local lampP = rcyl(m, "WallLamp", 23.3, s * 17, 9, 18, 1.2, Color3.fromRGB(206, 124, 72), Enum.Material.Neon, L.deco())
+			local pier = rb(m, "Pier", 24, 31, 0, H, s * 17 - 3.5, s * 17 + 3.5, STONEC, Enum.Material.Limestone, stone)
+			L.tex(pier, TEX_STONE, 28, 27, nil, JOINT, false)
+			faint(pier)
+			local lampP = rcyl(m, "WallLamp", 23.3, s * 17, 9, 18, 1.2, Color3.fromRGB(236, 176, 124), Enum.Material.SmoothPlastic, L.deco())
 			L.lamp(lampP, 18, 0.5, Color3.fromRGB(255, 190, 130))
 			rcyl(m, "WallLampCap", 23.3, s * 17, 8.6, 9, 1.5, BRONZE, Enum.Material.SmoothPlastic, L.deco())
 			rcyl(m, "WallLampCap", 23.3, s * 17, 18, 18.4, 1.5, BRONZE, Enum.Material.SmoothPlastic, L.deco())
