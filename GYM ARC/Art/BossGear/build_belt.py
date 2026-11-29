@@ -210,7 +210,7 @@ new_obj("Belt_Buckle", bm)
 
 # ---------------- Belt_Prong: fat prong from the hinge bar across to the first tail hole
 bm = bmesh.new()
-px0 = -(FW / 2 - FB) - 0.02; px1 = 0.30 - p.x + 0.02
+px0 = -(FW / 2 - FB) - 0.02; px1 = 0.06   # (in-game r1: across the whole frame it read as a "θ"; the sheet's prong stops just past the centre)
 box(bm, P(((px0 + px1) / 2, 0), FD * 0.75), tan, nrm, up, (px1 - px0) / 2, 0.028, 0.03)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 new_obj("Belt_Prong", bm)
