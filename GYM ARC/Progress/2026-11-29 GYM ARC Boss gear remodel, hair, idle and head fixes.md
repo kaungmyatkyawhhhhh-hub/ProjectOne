@@ -1,6 +1,6 @@
 # 2026-11-29 GYM ARC: boss gear remodel, hair, idle and head fixes
 
-Saved in Studio (not published).
+Saved as place v2218 (not published).
 
 What the owner said:
 - "i think its the belt, they need remodeling and u see how the belt looks bad compared to their body"
@@ -63,7 +63,7 @@ The hat sits at `head * (0, 0.595, 0.135)`, tipped back 18°. Roblox classic fac
   - a breath with an overshoot and a settle (2.9 s);
   - lats flare, with arm swing of 12.5° and 10.5° (the two sides differ);
   - a weight shift (5.5 s): the hips travel 0.17 studs, and the legs lean under them by `atan(travel / leg)` so the feet stay planted. Measured foot drift is ≤ 0.06 studs (it was 0.20);
-  - the head looks around (8 s) and follows the body 0.15 s late, with a 3° tilt.
+  - the head looks around (8 s) and follows the body 0.15 s late, with a 4.5° tilt.
 - **Winding fix:** with no animation track playing, nothing resets Transform. The script now keeps each joint's base pose and compares it fuzzily, because AnimationConstraint returns float noise.
 
 ## Review (ChatGPT / Gemini)
@@ -71,5 +71,5 @@ The hat sits at `head * (0, 0.595, 0.135)`, tipped back 18°. Roblox classic fac
 | Image | Rounds | Final |
 |---|---|---|
 | Gear (`Review/2026-11-29 gear/gear_r1-5.jpg`) | r1 9.3/7.5 → r5 | **10 / 10** |
-| Heads (`Review/2026-11-29 bosses/heads_r10-11.jpg`) | r10 ChatGPT 10, Gemini 9.5 (Dante +3–4%) → r11 Dante +10% | ChatGPT **10**, Gemini r11: see below |
-| Idle (`idle_r10-11.jpg`) | r10 9.7 / 9 → r11 | ChatGPT **10**, Gemini r11: see below |
+| Heads (`Review/2026-11-29 bosses/heads_r10-11.jpg`) | r10 10 / 9.5 (Dante +3–4%) → r11 Dante +10% | **10 / 10** |
+| Idle (`idle_r10-12.jpg`) | r10 9.7 / 9 → r11 feet planted, hips 0.17: 10 / 9.5 → r12 head tilt 4.5° | **10 / 10** |
