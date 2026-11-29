@@ -125,6 +125,29 @@ Reference generators to copy from: `MEGA BITE\Art\GreatWhite\greatwhite_v2.py` (
 - **Open Cloud "Unknown Error" on a .glb upload:** a single concave n-gon face (an up-arrow emblem as one 7-gon) made every file containing it fail, while the service itself was fine (an old glb uploaded OK). Build emblems from convex pieces only. To isolate a bad mesh, export one glb per item and upload them in parallel; a rare one-off "Unknown Error" can also be flaky, so retry once before bisecting.
 - Held items (welded to a Tool): never `Glass` material (it hides see-through things behind it). Use SmoothPlastic with Transparency ~0.6 and a PointLight in the liquid. Wide items (spiked bases) need a per-template grip tweak (`HeldYaw`, `HeldPush` attributes in GYM ARC's `ItemService.buildHeld`) so the fist does not clip them.
 
+## 5a2. Worn gear on avatars (GYM ARC boss belts, wraps, hard hat, 29 Nov 2026; reviewed to 10/10 in 5 rounds)
+
+**Export and import**
+- Export .glb from a TEMP scene holding only the wanted collection, with `use_selection=True` and `use_active_scene=True`. Otherwise the export can pick up other scenes' objects.
+- Blender Z is Roblox Y. Note in the build script which way each piece faces after import, plus any flip the fitting code applies (e.g. wraps turned 180° about X).
+
+**When the spec and the sheet disagree**
+- Gemini's written spec sometimes disagrees with its own sheet (sizes, which side a tab sits on). **The sheet wins.**
+- Reviewers sometimes ask for opposite changes (buckle bigger vs smaller). Keep the sheet's value and tell both reviewers why.
+
+**Fitting it to the avatar**
+- A belt in the wearer's own top colour vanishes. Darken it (×0.6 V).
+- A thin waistband fitted to the chest depth reads as a floating hoop. Fit it to the hips (≈1.02 × 1.06 of the hip box).
+- Hats on Roblox classic faces: the eyes sit high on the head, so a level brim hides them. Tip the hat back ~18° and seat it deep (head * (0, 0.6, 0.13)).
+
+**Attaching it**
+- An accessory with no matching attachment gets a legacy HeadWeld, or none at all on cloned rigs. Use a Model of parts joined by WeldConstraint to the body part, or weld by hand at the template's offset (`partCF = newHead.CFrame * templateHead.CFrame:ToObjectSpace(templateHandle.CFrame)`).
+- **In Edit, setting CFrame on a welded part drags the whole assembly**, anchored body included. Disable the WeldConstraint, move the part, then re-enable it.
+
+**Review shots**
+- Lineup clones only get the game's client-built muscles if they are parented where the muscle script looks (GYM ARC: `workspace.NPCs`, within 180 studs of the character).
+- Strip the clones' tags so the NPC scripts leave them alone.
+
 ## 5b. Owner's device
 - `device_commit_files` can report success but NOT overwrite an existing file. Write each version to a NEW file name (reef_shark_v6.py) and check the size in Blender before running it.
 

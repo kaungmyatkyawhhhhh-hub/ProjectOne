@@ -12,7 +12,7 @@ Owner: "remember width and depth changes when u get bigger too, so aesthetic bui
 ## Fix
 - `BodyService.goalOf(data)`: when `data.lookGoal` is a number (giant NPC data only, like `heightInches`), return it. The player path is unchanged.
 - `GymGoerService.giantData` sets `lookGoal = goal`.
-- `Config/Body.Widths.MassMonster.shoulders` goes from 1.05 to 1.15, from the review: the monster's front must read clearly wider. **This also widens players' mass-monster shoulders.**
+- `Config/Body.Widths.MassMonster.shoulders` was briefly raised to 1.15 from the review, then **set back to 1.05** (owner, 29 Nov: keep the settings from the start). Hip and lower-torso widths are also back to the owner's 19 Oct values.
 
 ## Result (same height 1.80x: Magnus aesthetic vs Sal mass monster)
 | | Magnus (aesthetic) | Sal (mass monster) |
