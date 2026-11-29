@@ -176,10 +176,10 @@ Do not save or publish the place without the owner's OK. Play sessions are fine.
 - For screens players judge by eye, also run `quality-nerd-kid-sim`.
 - Where popups stack, run `overstimulated-kid-sim`.
 - For first-minute flows, run `impatient-kid-sim`.
-- **Review loop to 9/10** (owner, 27 Nov: "keep looping like asking gemini and chatgpt until they say its perfect, above 9/10 rating"):
+- **Review loop to 10/10** (owner, 27 Nov: "above 9/10"; raised 29 Nov: "actually not 9+, do max like 10/10"; reminded again 29 Nov when a session stopped at 9.6: "its still doing 9+ and not 10/10"):
   - Put both tabs side by side in one live Play screenshot and upload it to ChatGPT and Gemini in the owner's Chrome (`file_upload` on the hidden file input; on Gemini, open "Upload & tools" first).
-  - Ask each for a strict score per tab against named top games (Pet Sim 99, Bee Swarm), plus only the concrete changes still needed.
-  - Apply the changes, re-shoot, and repeat until both rate every tab 9 or higher. Say what was kept on purpose (the house kit, kids' rules, no false stat tags) so they stop asking for it.
+  - Ask each for a strict score per tab against named top games (GYM ARC: Pet Sim 99, +1 Venom Evolution, current gym games like Silver's Gym), plus only the concrete changes still needed.
+  - Apply the changes, re-shoot, and repeat until BOTH rate every tab exactly 10/10. A 9.x is NOT done: ask what stops it being a 10 and fix that. Say what was kept on purpose (the house kit, kids' rules, no false stat tags) so they stop asking for it.
   - Show the owned and claimed states too, through the real remotes on FreshPlayer data. Reviewers mark down what they can't see.
   - The GYM ARC Christmas panel took 5 rounds (6.5 → 9.0 Rewards, 5.5 → 9.2 Calendar).
   - **Loading screen + main menu (GYM ARC, 29 Nov, 6 rounds to 10/10 from both; ChatGPT 7.6/8.1 → 10/10, Gemini 6.0/6.5 → 10/10).** Target is 10/10 now. What moved the scores most:
