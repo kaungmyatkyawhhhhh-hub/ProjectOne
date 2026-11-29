@@ -26,3 +26,17 @@ Owner: "study everything too, not just the loading screen. play each game for 10
   - Quests: Daily / Weekly / Story tabs, a reset timer in the title bar, a row per quest with a bar, the reward icon and "Not Ready". ![[02 Venom Evolution/g02_quests.png]]
   - Playtime Rewards: 10 cards, each with its own countdown; the ready ones have a green "Claim!". ![[02 Venom Evolution/g02_gift.png]]
 - Played about 5 minutes (walking to the pad cost 2 of them). An older full study is in `Roblox Playbook/Research notes/2026-11-11 Reference study - +1 Venom Evolution`.
+
+## 3. Pet Simulator 99 (BIG Games, 94% likes, 110K playing)
+![[03 Pet Simulator 99/loading_timeline.jpg]]
+- **Loading:** 13 s. A pure white screen, the studio logo in the middle, 5 small dots that fill orange, and an orange "Skip" pill under them after about 7 s. No game logo, no art, no tips, no bar, no menu. Then you are standing in the world.
+- **First screens (returning player):** two popups, one after the other, each with ONE big green button:
+  1. "Login Bonus! Get a BIG boost!" with a flame streak ("1 Day"), a rainbow reward card and "Claim!". ![[03 Pet Simulator 99/login.png]]
+  2. "What's New!": the update's art and date on the left, a 6-line feature list with icons on the right, "Ok!". ![[03 Pet Simulator 99/d.png]]
+- **HUD:** very bare. Left: small picture buttons with no boxes round them (gift "Ready!" with a red count, a few tools, the shop basket with a "NEW" tag, "FREE HUGE!"), then the currencies as icon + number with no panel. Right: the rank ("Rank 7 - Elite") and 4 goal lines with counts and star rewards, and one green "Rewards" button. Bottom centre: ONE button (pets) with a red count. ![[03 Pet Simulator 99/hud.png]]
+- **The dock:** opening any window turns the one bottom button into a row of 7 big icons (pets, shop, achievements, trade, clan, season, settings) with the name floating over the hovered one. ![[03 Pet Simulator 99/pets.png]]
+- **Windows:** a white rounded card with a thick dark outline, the title as big white outlined text sitting half outside the top-left corner with a picture icon, a pink-red square X half outside the top-right corner. The world behind is blurred. Tabs are a vertical strip of picture icons on the left edge.
+- **Shop:** opens on "New items added in shop!" with a row of the new items and "Got it!" before the shop itself. ![[03 Pet Simulator 99/shop.png]]
+- **Rank Rewards:** left: your rank, a bar, "5 Rewards Left" and how to earn stars. Right: a numbered grid of green reward cards with "Claimed!". One gold Robux strip on top. ![[03 Pet Simulator 99/rank.png]]
+- **Core loop feel:** coins burst and fly to you, a number pops on each hit ("10.5k"), the pets swarm the target, a ring counts a combo, white speed streaks cross the screen. ![[03 Pet Simulator 99/f.png]]
+- Played about 4 minutes (returning account, Rebirth 4).
