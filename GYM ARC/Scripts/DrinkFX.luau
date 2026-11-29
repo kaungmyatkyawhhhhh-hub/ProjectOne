@@ -49,7 +49,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 	tier = math.clamp(tier or 1, 1, 3)
 	local reduced = GuiService.ReducedMotionEnabled
 	local s = math.max(0.85, (hum.HipHeight + root.Size.Y / 2) / 3) -- bigger bodies get bigger puffs
-	local light = color:Lerp(Color3.new(1, 1, 1), 0.45)
+	local light = color:Lerp(Color3.new(1, 1, 1), 0.2) -- (review r1) keep the item's hue; 0.45 read as plain white
 
 	local anchor = Instance.new("Part")
 	anchor.Name = "DrinkFX"; anchor.Anchored = true; anchor.CanCollide = false; anchor.CanQuery = false; anchor.CanTouch = false
@@ -62,7 +62,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 	-- PUFF: cel-shaded cloud bursting out round the body
 	local puff = emitter(chest, {
 		Texture = PUFF, FlipbookLayout = GRID, FlipbookMode = ONESHOT,
-		Color = ColorSequence.new(light), LightEmission = 0.15, LightInfluence = 0.6,
+		Color = ColorSequence.new(light, color), LightEmission = 0, LightInfluence = 0.35,
 		Size = NumberSequence.new((tier == 3 and 4.4 or 3.4) * s), Lifetime = NumberRange.new(0.55, 0.7),
 		Speed = NumberRange.new(4 * s, 7 * s), SpreadAngle = Vector2.new(180, 40), Drag = 6,
 		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0),
@@ -75,15 +75,15 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		local function ring(size, delay)
 			local r = emitter(feet, {
 				Texture = RING, FlipbookLayout = GRID, FlipbookMode = ONESHOT,
-				Color = ColorSequence.new(light), LightEmission = 0.4, LightInfluence = 0.3,
+				Color = ColorSequence.new(color), LightEmission = 0.1, LightInfluence = 0.3,
 				Size = NumberSequence.new(size * s), Lifetime = NumberRange.new(0.45),
 				Speed = NumberRange.new(0.01), EmissionDirection = Enum.NormalId.Top,
 				Orientation = Enum.ParticleOrientation.VelocityPerpendicular, Transparency = NumberSequence.new(0),
 			})
 			task.delay(delay, function() if r.Parent then r:Emit(1) end end)
 		end
-		ring(9, 0)
-		if tier >= 2 then ring(13, 0.12) end
+		ring(6, 0)
+		if tier >= 2 then ring(8.5, 0.12) end
 
 		-- SPARKLES (tier 2+): a few glints popping round the shoulders
 		if tier >= 2 then
