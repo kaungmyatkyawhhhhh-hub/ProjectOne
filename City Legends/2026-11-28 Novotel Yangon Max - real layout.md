@@ -6,7 +6,33 @@ created: 2026-11-28
 
 Owner (28 Nov): "Novotel Yangon Max is in the wrong position; the real one has an underground car park, a lobby and stuff". Then: "you dont need to build the rooms. just build the swimming pool area and car parking and hotel lobby", "also build the basketball court", "do it on the studio place i opened", "I give u access to do everything", "i will leave my pc overnight do what u have to do".
 
-**State: LIVE in the place, saved v2473 (29 Nov, look pass), not published.** `Workspace.Yangon1to1.Landmarks.NovotelYangonMax` (about 2,000 parts, half of them mesh parts; 850 of those are the 24 parked cars), built by `Games/CityLegends/tools/yangon/Novotel.luau` (`ServerStorage.ClaudeTools.Novotel`). The old Monaco-style hotel is no longer built on the lot.
+**State: LIVE in the place, saved v2493 (29 Nov, entrance redone), not published.** `Workspace.Yangon1to1.Landmarks.NovotelYangonMax` (about 2,000 parts, half of them mesh parts; 850 of those are the 24 parked cars), built by `Games/CityLegends/tools/yangon/Novotel.luau` (`ServerStorage.ClaudeTools.Novotel`). The old Monaco-style hotel is no longer built on the lot.
+
+## 29 Nov, later: the entrance redone from the owner's photo
+Owner: "it looks good but it doesnt look like the actual real life Novotel Yangon Max"; "use a reference of this photos but also find more photos ... Main point is make every venues look like real life 1:1". Reference: the owner's dusk photo of the front, plus the hotel's day photo `Novotel-1.jpg` (on this PC: `build/landmarks/novotel/refs/`).
+
+| Part | Was (my guess) | Now (from the photos) |
+|---|---|---|
+| Entrance | a round white canopy on four bronze columns | the upper floors come forward as a glass box in a dark frame over the drop-off, on two tall sculpted bronze columns |
+| Name | on a band over the doors | big white NOVOTEL on the box's dark head; a small lit NOVOTEL on the dark wall by the doors |
+| Box sides | none | close vertical fins, washed gold from the foot at night |
+| Court | pale paving, one long basin, 6 poles | dark granite, three square basins in a row with dancing lit jets, a row of 10 flags by the road, toddy palms |
+| Night | flat blue glass | lit rooms behind the glass, lit mullions, gold fins (all night-only) |
+| Wall beside it | flat glass wall with fins | stone with one tall glass slot |
+
+- Made for this: the column mesh (`NovotelKit.EntranceColumn`), the lit-rooms picture (Image 128824866822872, `build/landmarks/novotel/night_tile.py`). The rain tree that stood in front of the entrance is in `ServerStorage.NovotelOld` (KeepOut `novotel_front_tree`).
+- **Still different from the real one:**
+  1. The real box is stone-clad with glass only in the middle; ours is glass across the whole face.
+  2. The real block left of the box is taller and darker, with a full glass corner; ours is the old lower stone block.
+  3. The towers behind still show bright blue windows at night.
+  4. The basins' real shape (stepped dark stone) and the first basin's red light are simplified.
+  5. The ramp down on the photo's left (to the car park) is not built: ours enters from the north lane.
+- **More photos:** a search for dated entrance photos was still running when this was written; its findings go here.
+- **Not checked:** not seen in Play. The valet's route and bay are unchanged and clear of the columns and basins by measurement only.
+
+![[2026-11-29 Novotel - entrance redone, night (Studio).jpg]]
+![[2026-11-29 Novotel - entrance redone, day (Studio).jpg]]
+![[2026-11-29 Novotel - entrance redone, drop-off at night (Studio).jpg]]
 
 ## 29 Nov: the look pass
 Owner (29 Nov): "they dont look good, make them look a million times better with textures and stuffs and for some stuffs u can insert the stufffs from toolbox but only some".

@@ -43,7 +43,7 @@ The model was one-colour meshes: a white grid with blue squares, dark navy roofs
 ![[2026-11-29 Sedona - before and after.jpg]]
 ![[2026-11-29 Sedona - car park after (Studio).jpg]]
 
-## 29 Nov, later: the lobbies and the linkway (in Studio, saved v2487, not published)
+## 29 Nov, later: the lobbies and the linkway (in Studio, saved v2490, not published)
 Owner: "Yes, do lobbies". Built by `tools/yangon/SedonaLobby.luau` (`ClaudeTools.SedonaLobby`: `build()`, `undo()`) into `Landmarks.SedonaLobbies` (247 parts). The hotel was a hollow shell with no floor, no rooms and no way in, so a door is cut for each lobby.
 
 | Room | From | What |
