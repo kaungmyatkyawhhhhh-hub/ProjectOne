@@ -90,3 +90,11 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **First screen (returning player):** white text across the top, "Your garden grew while you were gone!" then "When you left it looked like this...", and a "What's New?" window: on the left a list of the last updates, each a thumbnail strip with its name and "6 days ago"; on the right the chosen update's picture, a row of its new items, and three bullet lines. One red X. The window is built from the game's own brick texture (green studded top bar, brown studded body). ![[08 Grow a Garden/whats_new.png]]
 - The HUD itself is in `GYM ARC/Research/Pro UI study 2026-11-26/Pro games - play study.md`.
 - Played about 1 minute this time.
+
+## 9. Steal a Brainrot (85% likes, 44K playing)
+- **Loading: none of its own.** Roblox's default join card, and 4.5 s after pressing Play you are standing in the world. The HUD arrives over the next 5 s. No logo, no menu, no popup at all. ![[09 Steal a Brainrot/loading_timeline.jpg]]
+- **HUD:** six small square buttons on the left in a 2x3 grid (Shop, Rebirth with a red "!", Index, Duels, Trade, Codes), each a white icon on a flat colour with the word under it. Cash is big green text bottom left with "Friend Boost: +0%" under it. A 7-slot tool bar. Nothing on the right. ![[09 Steal a Brainrot/hud.png]]
+- **World:** every base has the owner's name on a board; bases are dressed for Christmas (candy canes, a tree); the things worth money walk past on a red carpet with their name, rarity and "$/s" over the head.
+- **Index:** "47/605", a search box, variant tabs down the left (Normal, Gold, Diamond, Rainbow, "Hacker 40d 20h" as a timed one, Eclipse), a grid where unfound ones are black silhouettes, and a bar at the bottom that pays for collecting: "Collect 75% Normal Brainrots for +0.5x Base Multi - 47/454". ![[09 Steal a Brainrot/index.png]]
+- **Alerts:** white outlined text across the lower middle with the item's name in red: "Someone is stealing your Bombombini Gusini".
+- Played about 2 minutes (returning account).
