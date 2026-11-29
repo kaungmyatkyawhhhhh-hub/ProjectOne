@@ -10,8 +10,8 @@ local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
 
-local PUFF = "rbxassetid://132700133873791"
-local RING = "rbxassetid://71788574644249"
+local PUFF = "rbxassetid://96155523427562" -- (review r2: two hard bands + a 3 px ink outline; was 132700133873791)
+local RING = "rbxassetid://87571332692541" -- (review r2: thinner, inked; was 71788574644249)
 local SPARKLE = "rbxassetid://122841645096125"
 local GRID = Enum.ParticleFlipbookLayout.Grid4x4
 local ONESHOT = Enum.ParticleFlipbookMode.OneShot
@@ -72,10 +72,10 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 
 	if not reduced then
 		-- RING: flat on the floor, widening
-		local function ring(size, delay)
+		local function ring(size, delay, tint)
 			local r = emitter(feet, {
 				Texture = RING, FlipbookLayout = GRID, FlipbookMode = ONESHOT,
-				Color = ColorSequence.new(color), LightEmission = 0.1, LightInfluence = 0.3,
+				Color = ColorSequence.new(tint or color), LightEmission = 0.1, LightInfluence = 0.3,
 				Size = NumberSequence.new(size * s), Lifetime = NumberRange.new(0.45),
 				Speed = NumberRange.new(0.01), EmissionDirection = Enum.NormalId.Top,
 				Orientation = Enum.ParticleOrientation.VelocityPerpendicular, Transparency = NumberSequence.new(0),
@@ -84,15 +84,19 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		end
 		ring(5, 0)
 		if tier >= 2 then ring(7, 0.12) end
+		if tier == 3 then ring(9, 0.26, Color3.new(1, 1, 1):Lerp(color, 0.25)) end -- (review r2: a delayed white-pink ring, top tier only)
 
 		-- SPARKLES (tier 2+): a few glints popping round the shoulders
 		if tier >= 2 then
+			-- (review r2: "only one sparkle visible") drawn in front of the puff, bigger, and slow enough to stay round the
+			-- upper body (a shell round the chest instead of the centre)
 			emitter(chest, {
-				Texture = SPARKLE, Color = ColorSequence.new(Color3.new(1, 1, 1), light), LightEmission = 1,
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 1.1 * s), NumberSequenceKeypoint.new(1, 0) }),
-				Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(3 * s, 6 * s), Drag = 5,
+				Texture = SPARKLE, Color = ColorSequence.new(Color3.new(1, 1, 1), light), LightEmission = 1, ZOffset = 2,
+				Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 1.5 * s), NumberSequenceKeypoint.new(1, 0) }),
+				Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(1.5 * s, 3.5 * s), Drag = 4,
 				SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120),
-			}):Emit(tier == 3 and 14 or 8)
+			}):Emit(tier == 3 and 16 or 9)
 		end
 
 		-- MOTES + LIGHT (tier 3): rising specks in the item's colour and one short glow
