@@ -1,24 +1,26 @@
 -- RoadGhostScan (29 Nov 2026): find the "invisible roads": road / pavement / deck collision boxes
 -- (Roads.Collide + CollideFix_* RCol, RoadBox R, P, D, M) with no visible surface over them, and
 -- give them a top. The reverse of RoadHoleScan (mesh without collision).
--- Edit mode. Paste with execute_luau as `_G.Ghost = (function() <file> end)()`, or require a clone.
---   T.run(cells, workers)   -- every cell (or { "Cell_23x28" }), 6 workers; spawned: poll T.state.done / .cell
---   T.report(n)             -- text: counts per kind and class, the n biggest groups (64-stud buckets)
---   T.fill()                -- tops in Roads.VisibleFix_Auto for class "none" (attribute GhostFill = "29Nov")
---   T.undo()                -- removes every GhostFill top
+-- Edit mode, ServerStorage.ClaudeTools: `_G.Ghost = require(tools.RoadGhostScan:Clone())`.
+--   T.run(cells, workers, origin) -- every cell, nearest to the spawn first; spawned: poll T.state.cell / .done
+--   T.state.stop = true           -- ends the run after the cells in hand
+--   T.collect()                   -- classes the bare boxes of the cells whose neighbours are done too
+--   T.report(n)                   -- text: counts per kind and class, the n biggest groups (64-stud buckets)
+--   T.fill()                      -- tops in Roads.VisibleFix_Auto for class "none" (attribute GhostFill = "29Nov")
+--   T.undo()                      -- removes every GhostFill top
 -- Method: per cell, the up-facing triangles of its surface meshes (R, RC, RA, RU, P, B, MG) go in
 -- 32-stud bins; every box inside the cell's mesh bounds gets 5 points of its top tested (centre and
 -- +-0.3 of its length and width): covered = a triangle over the point within 2.5 studs of the top.
--- A box can be covered by the next cell's mesh, so the masks live over the whole run. Cells that
--- still have a bare centre get a second pass with their kerb meshes (KR, KW). What is left is then
+-- A box can be covered by the next cell's mesh, so the masks live over the whole run. What is left is
 -- classed by a ray: "part" (a visible part is there: a deck, a venue's paving, an older RoadFill),
 -- "terrain" (terrain stands at the top or above: it reads as ground, not as a hole), "none".
--- Trap (29 Nov): ContentProvider:PreloadAsync reports Failure for most road meshes on a weak line
--- although they are drawn. It is NOT a test for "this mesh is invisible".
+-- Traps (29 Nov): (1) ContentProvider:PreloadAsync reports Failure for most road meshes on a weak line
+-- although they are drawn: it is NOT a test for "this mesh is invisible" (colour the mesh Neon magenta
+-- and look). (2) EditableMesh work on the whole map needs memory: with 0.5 GB free and 6 workers Studio
+-- swapped itself to a stop and had to be restarted. 2 workers, nothing else running, poll rarely.
 local AS = game:GetService("AssetService")
 local T = { state = { done = true } }
 local SURF = { RMeshR = true, RMeshRC = true, RMeshRA = true, RMeshRU = true, RMeshP = true, RMeshB = true, RMeshMG = true }
-local KERB = { RMeshKR = true, RMeshKW = true }
 local WANT = { R = true, P = true, D = true, M = true }
 local OFF = { { 0, 0 }, { 0.3, 0 }, { -0.3, 0 }, { 0, 0.3 }, { 0, -0.3 } }
 local BIN = 32
@@ -185,7 +187,7 @@ local function pool(S, n, items, fn)
 			while true do
 				nextI += 1
 				local i = nextI
-				if i > #items then
+				if i > #items or S.stop then
 					break
 				end
 				local ok, e = pcall(fn, items[i])
@@ -206,85 +208,114 @@ local function cellOf(pos)
 	return "Cell_" .. math.floor(pos.X / 1536) .. "x" .. math.floor(pos.Z / 1536)
 end
 
-function T.run(cells, workers)
-	local S = { done = false, cell = 0, cells = 0, meshes = 0, loadFail = 0, mask = {}, dy = {}, log = {}, ghosts = {}, failCells = {}, stage = "surfaces" }
+-- cells = nil for all; workers 2 (6 made a 16 GB PC swap itself to a stop on 29 Nov); origin = { cx, cz }:
+-- the cells nearest to it go first (default the Myanmar Plaza spawn), so a stopped run has the busy middle done.
+-- T.state.stop = true ends it after the cells in hand. T.collect() can be called at any time.
+function T.run(cells, workers, origin)
+	local S = { done = false, cell = 0, cells = 0, meshes = 0, loadFail = 0, mask = {}, dy = {}, log = {}, ghosts = {}, failCells = {},
+		doneCells = {}, boxesOf = {}, collected = {}, seenGhost = {}, stage = "surfaces", stop = false }
 	T.state = S
 	task.spawn(function()
 		local ok, err = pcall(function()
 			local op = OverlapParams.new()
 			op.FilterType = Enum.RaycastFilterType.Include
 			op.FilterDescendantsInstances = boxFolders()
+			local ox, oz = origin and origin[1] or 22, origin and origin[2] or 18
 			local list = {}
 			for _, c in roads().Meshes:GetChildren() do
 				if not cells or table.find(cells, c.Name) then
 					table.insert(list, c)
 				end
 			end
+			local function d2(c)
+				local x, z = string.match(c.Name, "^Cell_(%-?%d+)x(%-?%d+)$")
+				return ((tonumber(x) or 0) - ox) ^ 2 + ((tonumber(z) or 0) - oz) ^ 2
+			end
+			table.sort(list, function(p, q)
+				return d2(p) < d2(q)
+			end)
 			S.cells = #list
-			local seenBoxes, bare = {}, {}
-			pool(S, workers or 6, list, function(cell)
-				local boxes = cellBoxes(cell, op)
-				for _, p in boxes do
-					seenBoxes[p] = true
+			pool(S, workers or 2, list, function(cell)
+				if S.stop then
+					return
 				end
+				local boxes = cellBoxes(cell, op)
 				for _, mp in cell:GetChildren() do
-					if mp:IsA("MeshPart") and SURF[mp.Name] then
+					if mp:IsA("MeshPart") and SURF[mp.Name] and not S.stop then
 						local tris, bins = loadMesh(S, mp)
 						if tris then
 							cover(S, boxes, tris, bins)
 						end
 					end
 				end
-				bare[cell] = boxes
-			end)
-			S.stage = "kerbs"
-			S.cell = 0
-			pool(S, workers or 6, list, function(cell)
-				local left = {}
-				for _, p in bare[cell] do
-					if bit32.band(S.mask[p] or 0, 1) == 0 then
-						left[#left + 1] = p
-					end
-				end
-				if #left > 0 then
-					for _, mp in cell:GetChildren() do
-						if mp:IsA("MeshPart") and KERB[mp.Name] then
-							local tris, bins = loadMesh(S, mp)
-							if tris then
-								cover(S, left, tris, bins)
-							end
-						end
-					end
+				if not S.stop then
+					S.boxesOf[cell.Name] = boxes
+					S.doneCells[cell.Name] = true
 				end
 			end)
-			S.stage = "classify"
-			local n, t0 = 0, os.clock()
-			for p in seenBoxes do
-				if bit32.band(S.mask[p] or 0, 1) == 0 and p.Parent then
-					local rp = RaycastParams.new()
-					rp.FilterType = Enum.RaycastFilterType.Exclude
-					rp.FilterDescendantsInstances = boxFolders()
-					local class = classify(S, p, rp)
-					if class == "none" and S.failCells[cellOf(p.Position)] then
-						class = "unknown" -- (a mesh of its cell did not load: not proven bare)
-					end
-					table.insert(S.ghosts, { part = p, kind = p:GetAttribute("RoadBox"), class = class })
-				end
-				n += 1
-				if n % 500 == 0 and os.clock() - t0 > 0.03 then
-					task.wait()
-					t0 = os.clock()
-				end
-			end
-			S.boxes = n
 		end)
 		if not ok then
 			table.insert(S.log, "ERR " .. tostring(err))
 		end
-		S.stage = ok and "done" or "error"
+		S.stage = ok and (S.stop and "stopped" or "done") or "error"
 		S.done = true
 	end)
 	return S
+end
+
+-- classes the bare boxes of every finished cell whose 8 neighbours are finished too (a box at a cell's edge can
+-- be covered by the next cell's mesh). Kerb meshes are not loaded (they are the heaviest): a pavement box only
+-- counts when all 5 points are bare and it is at least 6 studs each way (a kerb band is about 1 stud). Returns
+-- how many ghosts were added to T.state.ghosts.
+function T.collect()
+	local S = T.state
+	local have = {}
+	for _, c in roads().Meshes:GetChildren() do
+		have[c.Name] = true
+	end
+	local added, t0 = 0, os.clock()
+	for name, boxes in S.boxesOf do
+		if not S.collected[name] then
+			local x, z = string.match(name, "^Cell_(%-?%d+)x(%-?%d+)$")
+			local ready = true
+			for dx = -1, 1 do
+				for dz = -1, 1 do
+					local nb = "Cell_" .. (tonumber(x) + dx) .. "x" .. (tonumber(z) + dz)
+					if have[nb] and not S.doneCells[nb] then
+						ready = false
+					end
+				end
+			end
+			if ready then
+				S.collected[name] = true
+				for _, p in boxes do
+					local m = S.mask[p] or 0
+					local kind = p:GetAttribute("RoadBox")
+					local bare = bit32.band(m, 1) == 0
+					if bare and (kind == "P" or kind == "M") then
+						bare = m == 0 and p.Size.X >= 6 and p.Size.Z >= 6
+					end
+					if bare and p.Parent and not S.seenGhost[p] and cellOf(p.Position) == name then
+						S.seenGhost[p] = true
+						local rp = RaycastParams.new()
+						rp.FilterType = Enum.RaycastFilterType.Exclude
+						rp.FilterDescendantsInstances = boxFolders()
+						local class = classify(S, p, rp)
+						if class == "none" and S.failCells[name] then
+							class = "unknown" -- (a mesh of its cell did not load: not proven bare)
+						end
+						table.insert(S.ghosts, { part = p, kind = kind, class = class })
+						added += 1
+					end
+					if os.clock() - t0 > 0.03 then
+						task.wait()
+						t0 = os.clock()
+					end
+				end
+			end
+		end
+	end
+	return added
 end
 
 function T.report(top)
@@ -335,8 +366,12 @@ function T.report(top)
 			steps += 1
 		end
 	end
-	return string.format("stage %s cell %d/%d meshes %d loadFail %d boxes %s ghosts %d (%s) groups %d centreOff>0.6: %d\n%s\nLOG %s",
-		tostring(S.stage), S.cell, S.cells, S.meshes, S.loadFail, tostring(S.boxes), #S.ghosts, table.concat(ct, " "), #bl, steps,
+	local nc = 0
+	for _ in S.collected do
+		nc += 1
+	end
+	return string.format("stage %s cell %d/%d collected %d meshes %d loadFail %d ghosts %d (%s) groups %d centreOff>0.6: %d\n%s\nLOG %s",
+		tostring(S.stage), S.cell, S.cells, nc, S.meshes, S.loadFail, #S.ghosts, table.concat(ct, " "), #bl, steps,
 		table.concat(rows, "\n"), table.concat(S.log, " | ", 1, math.min(#S.log, 8)))
 end
 
