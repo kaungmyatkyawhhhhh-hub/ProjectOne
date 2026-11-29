@@ -65,7 +65,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 		Color = ColorSequence.new(light, color), LightEmission = 0, LightInfluence = 0.35,
 		Size = NumberSequence.new((tier == 3 and 4.4 or 3.4) * s), Lifetime = NumberRange.new(0.55, 0.7),
 		Speed = NumberRange.new(4 * s, 7 * s), SpreadAngle = Vector2.new(180, 40), Drag = 6,
-		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0),
+		Rotation = NumberRange.new(0, 360), Transparency = NumberSequence.new(0.3), -- (review r1: the body stays visible through it)
 		Shape = Enum.ParticleEmitterShape.Sphere, ZOffset = 0.5,
 	})
 	puff:Emit(({ 4, 6, 8 })[tier])
@@ -82,8 +82,8 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 			})
 			task.delay(delay, function() if r.Parent then r:Emit(1) end end)
 		end
-		ring(6, 0)
-		if tier >= 2 then ring(8.5, 0.12) end
+		ring(5, 0)
+		if tier >= 2 then ring(7, 0.12) end
 
 		-- SPARKLES (tier 2+): a few glints popping round the shoulders
 		if tier >= 2 then
@@ -92,7 +92,7 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 1.1 * s), NumberSequenceKeypoint.new(1, 0) }),
 				Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(3 * s, 6 * s), Drag = 5,
 				SpreadAngle = Vector2.new(180, 180), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120),
-			}):Emit(tier == 3 and 10 or 6)
+			}):Emit(tier == 3 and 14 or 8)
 		end
 
 		-- MOTES + LIGHT (tier 3): rising specks in the item's colour and one short glow
@@ -103,6 +103,16 @@ function DrinkFX.Play(character: Model, color: Color3, tier: number)
 				Lifetime = NumberRange.new(0.9, 1.3), Speed = NumberRange.new(5 * s, 9 * s), Acceleration = Vector3.new(0, 4, 0),
 				SpreadAngle = Vector2.new(25, 25), Shape = Enum.ParticleEmitterShape.Cylinder, Drag = 1.5,
 			}):Emit(16)
+			-- a short FOV kick on the drinker's own screen (review r1, Gemini: +4-6 deg for 0.08 s)
+			local cam = Workspace.CurrentCamera
+			if cam and game:GetService("Players").LocalPlayer.Character == character then
+				local fov = cam.FieldOfView
+				local kick = game:GetService("TweenService"):Create(cam, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = fov + 5 })
+				kick:Play()
+				kick.Completed:Once(function()
+					game:GetService("TweenService"):Create(cam, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { FieldOfView = fov }):Play()
+				end)
+			end
 			local pl = Instance.new("PointLight"); pl.Color = color; pl.Range = 12 * s; pl.Brightness = 0; pl.Parent = chest
 			game:GetService("TweenService"):Create(pl, TweenInfo.new(0.12), { Brightness = 3 }):Play()
 			task.delay(0.15, function()
