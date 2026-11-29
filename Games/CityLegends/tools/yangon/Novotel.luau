@@ -38,6 +38,7 @@ local YT = 190 -- towers' roof
 local STONE = Color3.fromRGB(150, 146, 140)
 local STONE_D = Color3.fromRGB(118, 114, 108)
 local STONE_T = Color3.fromRGB(244, 232, 214) -- (tints NovoStone; warm: the map's daylight is cool)
+local CHAMP = Color3.fromRGB(192, 168, 130) -- champagne-beige metal panels of the entrance front (Novotel-3.jpg)
 local WHITE = Color3.fromRGB(236, 236, 230)
 local TAUPE = Color3.fromRGB(146, 124, 108)
 local GLASS = Color3.fromRGB(96, 124, 140)
@@ -76,7 +77,7 @@ local TEX = {
 	towerWhite = "rbxassetid://71582834479580", -- 2 bays x 2 floors
 	towerTaupe = "rbxassetid://124788211599817",
 	stone = "rbxassetid://78002373311346", -- 4 x 6 stone panels
-	curtain = "rbxassetid://102172112345399", -- glass wall, 2 bays x 2 floors
+	curtain = "rbxassetid://96608371119569", -- glass wall, 2 bays x 2 floors
 	podium = "rbxassetid://73240503192793", -- stone with a shopfront window per bay
 	mesh = "rbxassetid://70401561738649", -- white diamond mesh on clear (tinted per use)
 }
@@ -388,58 +389,79 @@ local function massing(root: Instance)
 	-- the south strip past the lot plate stands on the ground (retaining side of the car park)
 	tex(box(m, "SouthSkirt", 62, 348, 53, Y6 - 3, -17, -6, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }), TEX.podium, 24, 20, { Enum.NormalId.Back })
 	-- front block above the lobby, notched round the lift shaft (217.4..225, -125.6..-118)
-	stone(box(m, "FrontBlock", 227, 300, YC, Y6, -222, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
-	stone(box(m, "FrontBlockW", 215, 227, YC, Y6, -222, -125.6, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
-	stone(box(m, "FrontBlockS", 215, 227, YC, Y6, -118, -112, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V }))
-	box(m, "FrontBlockLift", 225, 227, YC, Y6, -125.6, -118, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
+	box(m, "FrontBlock", 227, 300, YC, Y6, -222, -112, CHAMP, Enum.Material.SmoothPlastic)
+	box(m, "FrontBlockW", 215, 227, YC, Y6, -222, -125.6, CHAMP, Enum.Material.SmoothPlastic)
+	box(m, "FrontBlockS", 215, 227, YC, Y6, -118, -112, CHAMP, Enum.Material.SmoothPlastic)
+	box(m, "FrontBlockLift", 225, 227, YC, Y6, -125.6, -118, CHAMP, Enum.Material.SmoothPlastic)
 	box(m, "FrontRoofFill", 215, 217.4, YC, Y6, -125.6, -118, STONE_T, Enum.Material.Limestone, { MaterialVariant = STONE_V })
 	box(m, "FrontRoof", 215.5, 300, Y6, Y6 + 0.1, -221.5, -126, Color3.fromRGB(150, 150, 148), Enum.Material.Concrete, deco({ MaterialVariant = EPOXY_V }))
 	-- its glass wall to Pyay Road (three floors of glass with bronze fins), the parapet with the name
-	-- The entrance box (owner's photo, 29 Nov): the three upper floors come forward over the drop-off as a glass box in
-	-- a dark frame, on two tall sculpted bronze columns. East face (to Pyay Road): two tall bands of glass with lit
-	-- vertical mullions, the NOVOTEL letters on the dark head. South and north faces: close vertical fins, lit from
-	-- the foot. Its underside is the porte-cochere's ceiling: cream, with a big round lit ring.
-	local BX0, BX1, BB0, BB1 = 300, 328, -222, -160 -- how far it comes forward, its width
-	local BY0, BY1 = YC, Y6 + 13 -- (photo: the box is about twice as tall as the drop-off under it, and tops the block beside it)
-	local DARK = Color3.fromRGB(58, 60, 64)
+	-- The entrance box (owner's dusk photo + the hotel's day photo Novotel-3.jpg): the three upper floors come forward
+	-- over the drop-off as a box in a thick champagne-beige frame. Its face: deep vertical fins over the left (south)
+	-- third, blue-tinted glass in nine bays over the rest, the NOVOTEL letters on the beige head. Its underside is the
+	-- porte-cochere's ceiling.
+	local BX0, BX1, BB0, BB1 = 300, 328, -202, -152 -- how far it comes forward, its width
+	local BY0, BY1 = YC, Y6 + 13
+	local FINB = BB1 - 17 -- the fins cover b FINB..BB1, the glass BB0..FINB
 	box(m, "EntranceBox", BX0, BX1 - 0.4, BY0 + 1, BY1 - 0.6, BB0 + 0.4, BB1 - 0.4, Color3.fromRGB(70, 78, 86), Enum.Material.SmoothPlastic, { CastShadow = true })
-	box(m, "BoxFloor", BX0, BX1, BY0, BY0 + 1.2, BB0, BB1, DARK, Enum.Material.SmoothPlastic)
-	box(m, "BoxHead", BX0, BX1, BY1 - 7.4, BY1, BB0, BB1, DARK, Enum.Material.SmoothPlastic, deco())
-	local nameP = box(m, "NameBand", BX1, BX1 + 0.3, BY1 - 7.1, BY1 - 0.5, BB0 + 12, BB1 - 12, DARK, Enum.Material.SmoothPlastic, deco())
-	text(nameP, Enum.NormalId.Right, "NOVOTEL", Color3.fromRGB(255, 255, 255), 12, Enum.Font.GothamMedium, 0)
-	-- east face: the frame, two bands of glass (warm inside), a dark spandrel between, thin lit mullions
-	for _, e in { { BB0, BB0 + 1.6 }, { BB1 - 1.6, BB1 } } do
-		box(m, "BoxFrame", BX1 - 0.3, BX1 + 0.5, BY0, BY1, e[1], e[2], DARK, Enum.Material.SmoothPlastic, deco())
+	box(m, "BoxFloor", BX0, BX1 + 0.4, BY0, BY0 + 2.6, BB0, BB1, CHAMP, Enum.Material.SmoothPlastic)
+	box(m, "BoxHead", BX0, BX1 + 0.4, BY1 - 8, BY1, BB0, BB1, CHAMP, Enum.Material.SmoothPlastic, deco())
+	for _, e in { { BB0, BB0 + 2 }, { BB1 - 2, BB1 } } do
+		box(m, "BoxFrame", BX1 - 0.3, BX1 + 0.4, BY0, BY1, e[1], e[2], CHAMP, Enum.Material.SmoothPlastic, deco())
 	end
-	local gh = (BY1 - 7.4 - BY0 - 1.2 - 2.2) / 2
-	for k = 0, 1 do
-		local y0 = BY0 + 1.2 + k * (gh + 2.2)
-		local g = box(m, "BoxGlass", BX1 - 0.4, BX1, y0, y0 + gh, BB0 + 1.6, BB1 - 1.6, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.08 }))
-		tex(g, TEX.curtain, (BB1 - BB0 - 3.2) / 6, gh, { Enum.NormalId.Right }, nil, true)
-		box(m, "BoxSpandrel", BX1 - 0.4, BX1 + 0.1, y0 + gh, y0 + gh + 2.2, BB0 + 1.6, BB1 - 1.6, DARK, Enum.Material.SmoothPlastic, deco())
-		nightGlass(g, Enum.NormalId.Right, (BB1 - BB0 - 3.2) / 3, gh) -- at night the rooms behind glow warm (owner's photo)
+	for b = BB0 + 6, BB1 - 2, 6 do -- panel joints on the head
+		box(m, "BoxJoint", BX1 + 0.4, BX1 + 0.46, BY1 - 8, BY1, b - 0.06, b + 0.06, Color3.fromRGB(150, 140, 122), Enum.Material.SmoothPlastic, deco())
 	end
-	for i = 0, 12 do
-		local b = BB0 + 1.6 + i * (BB1 - BB0 - 3.2) / 12
-		night(box(m, "BoxMullion", BX1, BX1 + 0.5, BY0 + 1.2, BY1 - 7.4, b - 0.14, b + 0.14, Color3.fromRGB(255, 222, 160), Enum.Material.SmoothPlastic, deco()))
-	end
-	-- side faces: close fins standing proud of a dark wall, a warm wash from their foot
-	for _, sd in { { BB1, 1 }, { BB0, -1 } } do
-		local b0, sgn = sd[1], sd[2]
-		box(m, "BoxSideWall", BX0, BX1, BY0 + 1.2, BY1 - 7.4, math.min(b0, b0 - sgn * 0.3), math.max(b0, b0 - sgn * 0.3), Color3.fromRGB(44, 46, 50), Enum.Material.SmoothPlastic, deco())
-		for a = BX0 + 1.5, BX1 - 1, 2.6 do
-			local fin = box(m, "BoxFin", a - 0.35, a + 0.35, BY0 + 1.2, BY1 - 7.4, math.min(b0, b0 + sgn * 1.4), math.max(b0, b0 + sgn * 1.4), Color3.fromRGB(176, 170, 160), Enum.Material.SmoothPlastic, deco())
-			nightWash(fin, if sgn > 0 then Enum.NormalId.Back else Enum.NormalId.Front, Color3.fromRGB(255, 196, 110))
-			nightWash(fin, Enum.NormalId.Right, Color3.fromRGB(240, 176, 96))
+	local nameP = box(m, "NameBand", BX1 + 0.46, BX1 + 0.6, BY1 - 7.4, BY1 - 0.8, BB0 + 5, FINB - 1, CHAMP, Enum.Material.SmoothPlastic, deco())
+	text(nameP, Enum.NormalId.Right, "NOVOTEL", Color3.fromRGB(246, 248, 255), 12, Enum.Font.GothamMedium, 0)
+	do
+		local lbl = nameP:FindFirstChildWhichIsA("TextLabel", true)
+		if lbl then
+			lbl.TextStrokeTransparency = 0
+			lbl.TextStrokeColor3 = Color3.fromRGB(44, 62, 110) -- (navy edge: the letters read blue-silver by day)
 		end
-		night(box(m, "BoxFinGlow", BX0 + 1, BX1 - 1, BY0 + 1.2, BY0 + 1.5, math.min(b0 + sgn * 0.2, b0 + sgn * 1.2), math.max(b0 + sgn * 0.2, b0 + sgn * 1.2), Color3.fromRGB(255, 214, 150), Enum.Material.SmoothPlastic, deco()))
-		local wash = box(m, "BoxFinLight", (BX0 + BX1) / 2 - 0.2, (BX0 + BX1) / 2 + 0.2, BY0 + 3, BY0 + 3.4, b0 + sgn * 2.4 - 0.2, b0 + sgn * 2.4 + 0.2, WARM, Enum.Material.SmoothPlastic, deco({ Transparency = 1 }))
-		nightLamp(wash, 30, 0.8, Color3.fromRGB(255, 206, 140))
 	end
-	-- the rest of the old front face above the lobby: stone, with a tall glass slot (photo: the block left of the box)
-	local slot = box(m, "FrontSlot", 300, 300.3, YC + 2, Y6 - 2, -150, -140, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.08 }))
-	tex(slot, TEX.curtain, 10, 16.5, { Enum.NormalId.Right }, nil, false)
-	nightGlass(slot, Enum.NormalId.Right, 20, 16.5)
+	-- the glass: nine bays, three storeys; lit rooms at night
+	local g = box(m, "BoxGlass", BX1 - 0.4, BX1, BY0 + 2.6, BY1 - 8, BB0 + 2, FINB, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.08 }))
+	local bay = (FINB - BB0 - 2) / 9
+	tex(g, TEX.curtain, bay * 2, (BY1 - 8 - BY0 - 2.6) / 1.5, { Enum.NormalId.Right }, nil, true)
+	nightGlass(g, Enum.NormalId.Right, bay * 4, (BY1 - 8 - BY0 - 2.6) / 1.5)
+	for i = 0, 9 do
+		box(m, "BoxMullion", BX1, BX1 + 0.35, BY0 + 2.6, BY1 - 8, BB0 + 2 + i * bay - 0.1, BB0 + 2 + i * bay + 0.1, Color3.fromRGB(196, 198, 200), Enum.Material.Metal, deco())
+	end
+	-- the fins: deep beige blades from the foot band to the head, a dark wall between, washed warm from the foot at night
+	box(m, "FinWall", BX1 - 0.4, BX1, BY0 + 2.6, BY1 - 8, FINB, BB1 - 2, Color3.fromRGB(96, 90, 80), Enum.Material.SmoothPlastic, deco())
+	for b = FINB + 1.2, BB1 - 2.4, 2.9 do
+		local fin = box(m, "BoxFin", BX1, BX1 + 1.6, BY0 + 2.6, BY1 - 8, b - 0.3, b + 0.3, CHAMP, Enum.Material.SmoothPlastic, deco())
+		nightWash(fin, Enum.NormalId.Right, Color3.fromRGB(255, 206, 130))
+		nightWash(fin, Enum.NormalId.Back, Color3.fromRGB(246, 190, 112))
+	end
+	local wash = box(m, "BoxFinLight", BX1 + 2.6, BX1 + 3, BY0 + 4, BY0 + 4.4, (FINB + BB1) / 2 - 0.2, (FINB + BB1) / 2 + 0.2, WARM, Enum.Material.SmoothPlastic, deco({ Transparency = 1 }))
+	nightLamp(wash, 30, 0.8, Color3.fromRGB(255, 206, 140))
+	-- the box's south side also carries fins (day photo), the north side plain panels
+	box(m, "BoxSideS", BX0, BX1, BY0 + 2.6, BY1 - 8, BB1, BB1 + 0.3, Color3.fromRGB(96, 90, 80), Enum.Material.SmoothPlastic, deco())
+	for a = BX0 + 1.5, BX1 - 1, 2.9 do
+		local fin = box(m, "BoxFin", a - 0.3, a + 0.3, BY0 + 2.6, BY1 - 8, BB1 + 0.3, BB1 + 1.9, CHAMP, Enum.Material.SmoothPlastic, deco())
+		nightWash(fin, Enum.NormalId.Back, Color3.fromRGB(255, 206, 130))
+	end
+	-- the block left (south) of the box: nearly as tall, champagne panels, one tall glass slot with thin fins
+	local leftB = box(m, "LeftBlock", 262, 300, Y6, Y6 + 8, BB1, -112, CHAMP, Enum.Material.SmoothPlastic, { CastShadow = true })
+	local _ = leftB
+	local slot = box(m, "FrontSlot", 300, 300.3, YC + 1, Y6 + 3, -140, -126, GLASS, Enum.Material.SmoothPlastic, deco({ Reflectance = 0.08 }))
+	tex(slot, TEX.curtain, 14, (Y6 + 2 - YC) / 2, { Enum.NormalId.Right }, nil, true)
+	nightGlass(slot, Enum.NormalId.Right, 28, (Y6 + 2 - YC) / 2)
+	for b = -140, -126, 2 do
+		box(m, "SlotFin", 300.3, 300.9, YC + 1, Y6 + 3, b - 0.1, b + 0.1, Color3.fromRGB(196, 198, 200), Enum.Material.Metal, deco())
+	end
+	-- panel joints on the front walls (a 2 x 1 m grid on the photo)
+	for b = -222, -112, 6 do
+		if b < BB0 or b > BB1 then
+			box(m, "PanelJoint", 300, 300.06, YC, Y6 + (if b > BB1 then 8 else 0), b - 0.06, b + 0.06, Color3.fromRGB(150, 140, 122), Enum.Material.SmoothPlastic, deco())
+		end
+	end
+	for y = YC + 6, Y6 + 6, 6 do
+		box(m, "PanelJoint", 300, 300.06, y - 0.06, y + 0.06, BB1 + 0.3, -112, Color3.fromRGB(150, 140, 122), Enum.Material.SmoothPlastic, deco())
+	end
 	box(m, "Parapet", 214.5, 300.5, Y6, Y6 + 3.4, -222.5, -222, STONE, Enum.Material.Concrete)
 	box(m, "ParapetW", 214.5, 215, Y6, Y6 + 3.4, -222, -112, STONE, Enum.Material.Concrete)
 	box(m, "ParapetE", 300, 300.5, Y6, Y6 + 3.4, -222, -112, STONE, Enum.Material.Concrete)
@@ -793,77 +815,258 @@ local function forecourt(root: Instance)
 	box(f, "KerbN3", 322, 330.4, 60.1, YL - 1.3, -214, -213.4, STONE, Enum.Material.Concrete)
 	box(f, "KerbN4", 321.4, 322, 60.8, YL - 1.0, -222, -214, STONE, Enum.Material.Concrete)
 	box(f, "KerbN2", 300, 321.4, 60.8, YL + 0.7, -222, -221.4, STONE, Enum.Material.Concrete)
-	-- hedge planter along the lounge's glass (the court rises there)
-	box(f, "Planter", 300.9, 305, YL - 1, YL + 2.6, -176, -112, STONE, Enum.Material.Concrete)
-	box(f, "Soil", 301.2, 304.7, YL + 2.3, YL + 2.62, -175.6, -112.4, Color3.fromRGB(70, 52, 40), Enum.Material.Ground, deco())
-	shrubRow(f, 302.6, 302.6, -174.5, -113.5, YL + 2.5, 4.4)
-	-- the toddy palms that stand in front of the glass on the 2026 photos, fan palms by the doors
-	for _, b in { -170, -156, -142, -128, -116 } do
-		green(f, RSv:FindFirstChild("RoadsideKit"), "ToddyPalm", 303.6, YL + 2.4, b, b * 37, 0.72)
-	end
-	local gk = SSv:FindFirstChild("GreenEdgeKit")
-	for _, pb in { -212 } do
-		box(f, "DoorPlanter", 301, 305, YL - 0.9, YL + 1.4, pb - 2, pb + 2, CHAR, Enum.Material.Slate)
-		green(f, gk, "FANPALM", 303, YL + 1.3, pb, pb * 11, 0.7)
-	end
-	-- guests' cars waiting on the court, clear of the valet's way
+	-- (nothing is planted against the facade; a black polished strip runs along its foot)
+	box(f, "BlackStrip", 300, 303, YL + 0.1, YL + 0.16, -221, -112, Color3.fromRGB(26, 26, 30), Enum.Material.SmoothPlastic, deco({ Reflectance = 0.2 }))
 	local function paveY(a: number, b: number): number
 		return YL + 0.1 + P * (a - 300) + Q * (b + 180)
 	end
-	car(f, "Traffic_F_lexis_lx700", 326.5, YL + 0.1 + P * 26.5, -208.5, 90)
-	-- the porte-cochere under the entrance box: two sculpted bronze columns at its outer corners, a cream ceiling
-	-- with a big round lit ring, downlights
-	local BX1, BB0, BB1 = 328, -222, -160
-	for _, b in { BB0 + 4, BB1 - 4 } do
+	local function groundY(a: number, b: number): number -- the map's ground under a point of the court
+		local rp = RaycastParams.new()
+		rp.FilterType = Enum.RaycastFilterType.Exclude
+		rp.FilterDescendantsInstances = { root, workspace.Yangon1to1.Landmarks, workspace.Yangon1to1.Green }
+		local o = F * Vector3.new(a, 100, b)
+		local r = workspace:Raycast(o, Vector3.new(0, -70, 0), rp)
+		return if r then r.Position.Y else YL - 3
+	end
+	-- The court to the road is one flat paved surface (Novotel-3.jpg: no lawn). The map's grass between the hotel's
+	-- lane and Pyay Road becomes paving; the old terrain is kept in ServerStorage.NovotelOld (TerrainBefore).
+	do
+		local store = SSv:FindFirstChild("NovotelOld") or Instance.new("Folder")
+		store.Name = "NovotelOld"
+		store.Parent = SSv
+		local c0, c1 = F * Vector3.new(346, 50, -250), F * Vector3.new(409, 70, -95)
+		local lo = Vector3.new(math.min(c0.X, c1.X) - 60, 48, math.min(c0.Z, c1.Z) - 30)
+		local hi = Vector3.new(math.max(c0.X, c1.X) + 60, 72, math.max(c0.Z, c1.Z) + 30)
+		if not store:FindFirstChild("TerrainBefore") then
+			local r0 = Vector3int16.new(math.floor(lo.X / 4), math.floor(lo.Y / 4), math.floor(lo.Z / 4))
+			local r1 = Vector3int16.new(math.ceil(hi.X / 4), math.ceil(hi.Y / 4), math.ceil(hi.Z / 4))
+			local saved = workspace.Terrain:CopyRegion(Region3int16.new(r0, r1))
+			saved.Name = "TerrainBefore"
+			saved:SetAttribute("Corner", Vector3.new(r0.X, r0.Y, r0.Z))
+			saved.Parent = store
+		end
+		for a = 346, 408, 4 do
+			for b = -250, -96, 4 do
+				local c = F * Vector3.new(a, 60, b)
+				local x0, z0 = math.floor(c.X / 4) * 4, math.floor(c.Z / 4) * 4
+				workspace.Terrain:ReplaceMaterial(Region3.new(Vector3.new(x0 - 4, 48, z0 - 4), Vector3.new(x0 + 8, 72, z0 + 8)), 4, Enum.Material.Grass, Enum.Material.Pavement)
+			end
+			task.wait()
+		end
+		local rp = RaycastParams.new()
+		rp.FilterType = Enum.RaycastFilterType.Exclude
+		rp.FilterDescendantsInstances = { root, workspace.Yangon1to1.Landmarks, workspace.Yangon1to1.Green }
+		local function top(a: number, b: number): (number?, boolean)
+			local r = workspace:Raycast(F * Vector3.new(a, 100, b), Vector3.new(0, -70, 0), rp)
+			if not r then
+				return nil, false
+			end
+			return r.Position.Y, r.Instance:IsA("Terrain")
+		end
+		for b = -248, -98, 4 do
+			for a = 348, 408, 4 do
+				local y, isTerrain = top(a, b)
+				if y and isTerrain then
+					-- the built surfaces to the west and east of this cell along the row
+					local hw, dw, he, de
+					for k = 1, 16 do
+						local yy, t = top(a - k * 4, b)
+						if yy and not t then
+							hw, dw = yy, k
+							break
+						end
+					end
+					for k = 1, 16 do
+						local yy, t = top(a + k * 4, b)
+						if yy and not t then
+							he, de = yy, k
+							break
+						end
+					end
+					local target = if hw and he then hw + (he - hw) * dw / (dw + de) elseif hw then hw else he
+					local near = math.min(dw or 99, de or 99)
+					if target and near >= 2 and target - 0.35 > y then
+						local c = F * Vector3.new(a, 0, b)
+						local t1 = target - 0.35
+						workspace.Terrain:FillBlock(CFrame.new(c.X, (y - 3 + t1) / 2, c.Z) * F.Rotation, Vector3.new(4.4, t1 - (y - 3), 4.4), Enum.Material.Pavement)
+					end
+				end
+			end
+			task.wait()
+		end
+	end
+	-- three smooth mirror-bronze round columns on dark granite drums along the box's front edge
+	local BX1, BB0, BB1 = 328, -202, -152
+	for _, b in { BB0 + 3, (BB0 + BB1) / 2, BB1 - 3 } do
 		local a = BX1 - 4
 		local py = paveY(a, math.max(b, -180))
-		if not prop(f, "EntranceColumn", a, py - 0.3, b, 0, 1, (YC - py + 0.3) / 14.4, { shadow = true }) then
-			cyl(f, "Column", a, b, py - 0.3, YC, 3, BRONZE, Enum.Material.Metal, { Reflectance = 0.15 })
+		cyl(f, "ColumnDrum", a, b, py - 0.4, py + 3.2, 4.6, Color3.fromRGB(44, 44, 48), Enum.Material.Granite, { CanTouch = false })
+		cyl(f, "Column", a, b, py + 3.2, YC, 3.8, Color3.fromRGB(176, 132, 84), Enum.Material.Metal, { Reflectance = 0.45, CanTouch = false, CastShadow = true })
+		for _, yy in { py + 9, py + 15 } do
+			cyl(f, "ColumnRing", a, b, yy, yy + 0.12, 3.86, Color3.fromRGB(120, 88, 56), Enum.Material.Metal, deco())
 		end
-		local up = night(box(f, "ColumnUplight", a - 0.3, a + 0.3, py + 0.1, py + 0.3, b - 2.6, b - 2.2, WARM, Enum.Material.SmoothPlastic, deco()))
+		local up = night(box(f, "ColumnUplight", a + 2.9, a + 3.5, py + 0.1, py + 0.3, b - 0.3, b + 0.3, WARM, Enum.Material.SmoothPlastic, deco()))
 		nightLamp(up, 16, 0.9, Color3.fromRGB(255, 196, 120))
 	end
-	box(f, "Soffit", 300, BX1, YC - 0.5, YC, BB0, BB1, Color3.fromRGB(244, 238, 226), Enum.Material.SmoothPlastic, deco())
-	local rc = { 313.5, (BB0 + BB1) / 2 }
-	cyl(f, "SoffitRing", rc[1], rc[2], YC - 1.3, YC - 0.5, 34, Color3.fromRGB(236, 228, 214), Enum.Material.SmoothPlastic, deco())
-	night(cyl(f, "SoffitRingGlow", rc[1], rc[2], YC - 1.36, YC - 1.3, 31, Color3.fromRGB(255, 226, 170), Enum.Material.SmoothPlastic, deco()))
-	cyl(f, "SoffitDisc", rc[1], rc[2], YC - 1.5, YC - 1.36, 27, Color3.fromRGB(244, 238, 226), Enum.Material.SmoothPlastic, deco())
-	local glow = box(f, "CanopyLight", rc[1] - 1, rc[1] + 1, YC - 4, YC - 3.6, rc[2] - 1, rc[2] + 1, WARM, Enum.Material.SmoothPlastic, deco({ Transparency = 1 }))
+	-- the ceiling: flat white with downlights; a stepped round recess with two lit rings, a black lattice ring, a
+	-- white disc and one long gold pendant
+	box(f, "Soffit", 300, BX1, YC - 0.5, YC, BB0, BB1, Color3.fromRGB(246, 244, 238), Enum.Material.SmoothPlastic, deco())
+	local rc = { 314, (BB0 + BB1) / 2 }
+	cyl(f, "SoffitRing", rc[1], rc[2], YC - 0.9, YC - 0.5, 25, Color3.fromRGB(246, 244, 238), Enum.Material.SmoothPlastic, deco())
+	night(cyl(f, "SoffitRingGlow", rc[1], rc[2], YC - 0.96, YC - 0.9, 23.4, Color3.fromRGB(255, 232, 190), Enum.Material.SmoothPlastic, deco()))
+	cyl(f, "SoffitLattice", rc[1], rc[2], YC - 1.2, YC - 0.96, 21, Color3.fromRGB(30, 28, 28), Enum.Material.DiamondPlate, deco())
+	night(cyl(f, "SoffitRingGlow", rc[1], rc[2], YC - 1.26, YC - 1.2, 13.4, Color3.fromRGB(255, 232, 190), Enum.Material.SmoothPlastic, deco()))
+	cyl(f, "SoffitDisc", rc[1], rc[2], YC - 1.4, YC - 1.26, 12, Color3.fromRGB(246, 244, 238), Enum.Material.SmoothPlastic, deco())
+	prop(f, "Chandelier", rc[1], YC - 1.4, rc[2], 0, 1, 1.5, { hang = true, collide = false })
+	for _, a in { 305, 323 } do
+		for b = BB0 + 6, BB1 - 6, 9.5 do
+			night(cyl(f, "Downlight", a, b, YC - 0.56, YC - 0.5, 1, Color3.fromRGB(255, 244, 220), Enum.Material.SmoothPlastic, deco()))
+		end
+	end
+	local glow = box(f, "CanopyLight", rc[1] - 1, rc[1] + 1, YC - 6, YC - 5.6, rc[2] - 1, rc[2] + 1, WARM, Enum.Material.SmoothPlastic, deco({ Transparency = 1 }))
 	lamp(glow, 44, 0.5)
-	-- the small lit NOVOTEL on the dark wall right of the doors (north of them), as on the photo
-	local wall = box(f, "SignWall", 300, 300.6, YL, YL + 13, -221, -205, Color3.fromRGB(52, 54, 58), Enum.Material.SmoothPlastic, deco())
-	tex(wall, TEX.stone, 16, 13, { Enum.NormalId.Right }, Color3.fromRGB(120, 122, 128), false)
-	local sg = box(f, "EntranceSign", 300.6, 300.7, YL + 7.2, YL + 9.4, -219, -207, Color3.fromRGB(52, 54, 58), Enum.Material.SmoothPlastic, deco())
+	-- the scanner arch and its table at the main doors (guest photos)
+	box(f, "ScannerArch", 303.4, 304.2, YL + 0.1, YL + 7.2, -183.6, -183, Color3.fromRGB(236, 236, 232), Enum.Material.SmoothPlastic, deco({ CanCollide = true }))
+	box(f, "ScannerArch", 303.4, 304.2, YL + 0.1, YL + 7.2, -180.4, -179.8, Color3.fromRGB(236, 236, 232), Enum.Material.SmoothPlastic, deco({ CanCollide = true }))
+	box(f, "ScannerArch", 303.4, 304.2, YL + 6.6, YL + 7.2, -183.6, -179.8, Color3.fromRGB(236, 236, 232), Enum.Material.SmoothPlastic, deco())
+	-- the second door, right (north) of the box: beige wall, bronze-framed glass doors, a thin flat canopy with small
+	-- lit NOVOTEL letters on a dark band, a disc-top lamp on each side
+	box(f, "SideDoorWall", 300, 300.5, YL, YC, -221, BB0, CHAMP, Enum.Material.SmoothPlastic, deco())
+	box(f, "SideDoorGlass", 300.5, 300.7, YL + 0.1, YL + 8.6, -216, -208, Color3.fromRGB(70, 96, 104), Enum.Material.SmoothPlastic, deco({ Reflectance = 0.1 }))
+	for _, b in { -216, -212, -208 } do
+		box(f, "SideDoorFrame", 300.5, 300.9, YL + 0.1, YL + 8.8, b - 0.15, b + 0.15, BRONZE, Enum.Material.Metal, deco())
+	end
+	box(f, "SideCanopy", 300.5, 306.5, YL + 8.8, YL + 9.3, -219.5, -204.5, CHAMP, Enum.Material.SmoothPlastic, deco({ CastShadow = true }))
+	local sg = box(f, "EntranceSign", 306.5, 306.7, YL + 9.3, YL + 11.6, -218.5, -205.5, Color3.fromRGB(70, 72, 78), Enum.Material.SmoothPlastic, deco())
 	text(sg, Enum.NormalId.Right, "NOVOTEL", Color3.fromRGB(255, 255, 255), 30, Enum.Font.GothamMedium, 0)
-	-- three fountain basins in a row between the drop-off and the road: low dark stone rims, lit dancing jets
-	local JET = { Color3.fromRGB(255, 80, 70), Color3.fromRGB(240, 246, 255), Color3.fromRGB(240, 246, 255) }
-	for i = 0, 2 do
-		local a0, b0 = 334 + i * 1.5, -164 - i * 21
-		local y = paveY(a0 + 5, b0 - 7)
-		box(f, "Basin", a0, a0 + 10, y - 2.4, y + 1.0, b0 - 14, b0, CHAR, Enum.Material.Slate)
-		box(f, "BasinWater", a0 + 0.7, a0 + 9.3, y + 0.7, y + 0.8, b0 - 13.3, b0 - 0.7, Color3.fromRGB(40, 60, 70), Enum.Material.SmoothPlastic, deco({ Reflectance = 0.3 }))
-		for ja = 0, 2 do
-			for jb = 0, 3 do
-				local h = 2.6 + ((ja * 3 + jb * 5 + i) % 4) * 0.9
-				local j = night(cyl(f, "Jet", a0 + 2.4 + ja * 2.6, b0 - 2.2 - jb * 3.2, y + 0.8, y + 0.8 + h, 0.35, Color3.fromRGB(232, 244, 255), Enum.Material.SmoothPlastic, deco({ Transparency = 0.4 })))
-				if ja == 1 and jb == 1 then
-					nightLamp(j, 16, 1.1, JET[i + 1])
+	local function discLamp(a: number, b: number)
+		local y = groundY(a, b)
+		cyl(f, "LampPole", a, b, y, y + 11, 0.35, Color3.fromRGB(60, 62, 66), Enum.Material.Metal, deco({ CanCollide = true }))
+		local d = night(cyl(f, "LampDisc", a, b, y + 11, y + 11.35, 3.2, Color3.fromRGB(250, 250, 246), Enum.Material.SmoothPlastic, deco()))
+		nightLamp(d, 22, 0.8, Color3.fromRGB(255, 248, 232))
+	end
+	discLamp(309, -220.5)
+	discLamp(309, -203.5)
+	car(f, "Traffic_F_lexis_lx700", 316, paveY(316, -170), -170, 0)
+
+	-- three black granite basins with rounded corners in a row parallel to the front, each in line with a column;
+	-- a grid of small jets, lit red / green / white at night (official photos; the owner's dusk photo)
+	local JET = { Color3.fromRGB(255, 90, 80), Color3.fromRGB(120, 255, 150), Color3.fromRGB(240, 246, 255) }
+	for i, bc in { BB1 - 3, (BB0 + BB1) / 2, BB0 + 3 } do
+		local a0, a1, b0, b1 = 334, 347, bc - 7.5, bc + 7.5
+		local y = paveY(340, math.max(bc, -180)) - 0.2
+		box(f, "BasinStep", a0 - 0.8, a1 + 0.8, y - 2.4, y + 0.5, b0 - 0.8, b1 + 0.8, Color3.fromRGB(34, 34, 38), Enum.Material.Granite, { CanTouch = false })
+		box(f, "Basin", a0, a1, y + 0.5, y + 1.4, b0, b1, Color3.fromRGB(22, 22, 26), Enum.Material.SmoothPlastic, { CanTouch = false, Reflectance = 0.15 })
+		box(f, "BasinWater", a0 + 0.8, a1 - 0.8, y + 1.4, y + 1.48, b0 + 0.8, b1 - 0.8, Color3.fromRGB(34, 50, 58), Enum.Material.SmoothPlastic, deco({ Reflectance = 0.3 }))
+		for ja = 0, 4 do
+			for jb = 0, 5 do
+				local h = 1.6 + ((ja * 3 + jb * 5 + i) % 4) * 0.8
+				local j = night(cyl(f, "Jet", a0 + 1.9 + ja * 2.3, b0 + 1.6 + jb * 2.36, y + 1.48, y + 1.48 + h, 0.3, Color3.fromRGB(232, 244, 255), Enum.Material.SmoothPlastic, deco({ Transparency = 0.4 })))
+				if ja == 2 and jb == 2 then
+					nightLamp(j, 16, 1.1, JET[i])
 				end
 			end
 		end
 	end
-	for _, b in { -226, -150, -134, -118 } do
-		green(f, RSv:FindFirstChild("RoadsideKit"), "ToddyPalm", 351, paveY(349, math.max(b, -180)) - 0.6, b, b * 29, 0.8)
-	end
-	-- the flag row by the road (photo: about ten poles), flags in plain colour bands
-	local FLAGS = { { Color3.fromRGB(200, 40, 50), Color3.fromRGB(245, 245, 240) }, { Color3.fromRGB(30, 70, 150), Color3.fromRGB(245, 200, 50) }, { Color3.fromRGB(40, 130, 80), Color3.fromRGB(245, 245, 240) }, { Color3.fromRGB(250, 205, 60), Color3.fromRGB(40, 130, 80) }, { Color3.fromRGB(245, 245, 240), Color3.fromRGB(30, 70, 150) } }
-	for i = 0, 9 do
-		local a, b = 347, -213 + i * 5.6
-		local y = paveY(a, math.max(b, -180))
-		cyl(f, "Flagpole", a, b, y - 0.5, y + 26, 0.4, Color3.fromRGB(206, 208, 212), Enum.Material.Metal, deco({ CanCollide = true }))
+
+	-- the road edge (day photos): a low clipped hedge, shrub balls, fat fan palms and one row of steel flagpoles with
+	-- gold ball tops, parallel to Pyay Road; twelve cars' worth of parking by the palms north of the way in
+	local FLAGS = { { Color3.fromRGB(245, 245, 240), Color3.fromRGB(245, 245, 240) }, { Color3.fromRGB(250, 205, 60), Color3.fromRGB(40, 130, 80) }, { Color3.fromRGB(30, 70, 150), Color3.fromRGB(30, 70, 150) }, { Color3.fromRGB(200, 40, 50), Color3.fromRGB(245, 245, 240) }, { Color3.fromRGB(40, 130, 80), Color3.fromRGB(245, 245, 240) } }
+	for i = 0, 13 do
+		local a, b = 396, -172 + i * 5.4
+		local y = groundY(a, b)
+		cyl(f, "Flagpole", a, b, y - 0.3, y + 28, 0.45, Color3.fromRGB(214, 216, 220), Enum.Material.Metal, deco({ CanCollide = true, Reflectance = 0.2 }))
+		raw(f, "FlagBall", Vector3.new(0.9, 0.9, 0.9), F * CFrame.new(a, y + 28.4, b), Color3.fromRGB(220, 180, 80), Enum.Material.Metal, deco({ Shape = Enum.PartType.Ball }))
 		local c = FLAGS[i % #FLAGS + 1]
-		box(f, "Flag", a - 0.05, a + 0.05, y + 22.2, y + 24, b + 0.2, b + 4.4, c[1], Enum.Material.Fabric, deco())
-		box(f, "Flag", a - 0.05, a + 0.05, y + 20.4, y + 22.2, b + 0.2, b + 4.4, c[2], Enum.Material.Fabric, deco())
+		box(f, "Flag", a - 0.05, a + 0.05, y + 24.4, y + 27.2, b + 0.3, b + 4.6, c[1], Enum.Material.Fabric, deco())
+		box(f, "Flag", a - 0.05, a + 0.05, y + 21.6, y + 24.4, b + 0.3, b + 4.6, c[2], Enum.Material.Fabric, deco())
+	end
+	local gk2 = SSv:FindFirstChild("GreenEdgeKit")
+	for _, seg in { { -174, -98 }, { -250, -204 } } do
+		local n = 0
+		for b = seg[1], seg[2], 5 do
+			n += 1
+			local y = groundY(404, b)
+			box(f, "Hedge", 406, 408.4, y - 0.3, y + 1.9, b - 2.5, b + 2.5, Color3.fromRGB(52, 104, 48), Enum.Material.Grass, deco())
+			if n % 2 == 0 then
+				green(f, gk2, "BUSH", 402.5, y - 0.2, b, b * 17, 0.8)
+			end
+			if n % 4 == 1 then
+				green(f, RSv:FindFirstChild("RoadsideKit"), "ToddyPalm", 403, y - 0.4, b + 2.5, b * 29, 0.62)
+			end
+		end
+	end
+	for i = 0, 5 do
+		local b = -246 + i * 7.4
+		car(f, EVERYDAY[(i * 3 + 2) % #EVERYDAY + 1], 392, groundY(392, b), b, 90)
+	end
+
+	-- THE GATE on Pyay Road (video frame, Sept 2026): an open drive with two navy totems (white top band NOVOTEL, then
+	-- YANGON MAX and Welcome), a red and white boom pole standing raised, cones; beside it the low block with a grid of
+	-- small sign boxes. (The real second totem stands on an island in the middle of the drive; here it stands on the
+	-- north corner so the map's lane stays clear.)
+	local gate = folder(f, "Gate")
+	local function totem(a: number, b: number)
+		local y = groundY(a, b)
+		box(gate, "TotemPlinth", a - 1.1, a + 1.1, y - 0.3, y + 2, b - 2.4, b + 2.4, Color3.fromRGB(40, 40, 44), Enum.Material.Granite, { CanTouch = false })
+		local body = box(gate, "Totem", a - 0.5, a + 0.5, y + 2, y + 11.4, b - 1.8, b + 1.8, Color3.fromRGB(34, 48, 96), Enum.Material.SmoothPlastic, { CanTouch = false })
+		local top = box(gate, "TotemTop", a - 0.52, a + 0.52, y + 11.4, y + 13.4, b - 1.82, b + 1.82, Color3.fromRGB(246, 246, 244), Enum.Material.SmoothPlastic, deco())
+		for _, face in { Enum.NormalId.Right, Enum.NormalId.Left } do
+			text(top, face, "NOVOTEL", Color3.fromRGB(34, 48, 96), 40, Enum.Font.GothamMedium, 0.6)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = face
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 40
+			gui.LightInfluence = 0.6
+			gui.Parent = body
+			for k, row in { { "YANGON", 0.08, 0.11 }, { "MAX", 0.2, 0.11 }, { "Welcome", 0.5, 0.07 } } do
+				local t = Instance.new("TextLabel")
+				t.Size = UDim2.fromScale(0.8, row[3])
+				t.Position = UDim2.fromScale(0.1, row[2])
+				t.BackgroundTransparency = 1
+				t.Text = row[1]
+				t.TextColor3 = Color3.fromRGB(246, 246, 244)
+				t.Font = if k == 3 then Enum.Font.Gotham else Enum.Font.GothamMedium
+				t.TextScaled = true
+				t.Parent = gui
+			end
+		end
+		if b > -190 then -- the yellow arrow strip low on the pavement-side totem
+			box(gate, "TotemArrow", a + 0.5, a + 0.56, y + 3, y + 3.6, b - 1.2, b + 1.2, Color3.fromRGB(240, 200, 50), Enum.Material.SmoothPlastic, deco())
+		end
+	end
+	totem(404, -179)
+	totem(404, -202)
+	do -- the boom: a yellow-topped post and the red and white pole standing raised
+		local a, b = 398, -201
+		local y = groundY(a, b)
+		box(gate, "BoomPost", a - 0.6, a + 0.6, y, y + 3.4, b - 0.6, b + 0.6, Color3.fromRGB(236, 236, 232), Enum.Material.Metal, { CanTouch = false })
+		box(gate, "BoomPostTop", a - 0.62, a + 0.62, y + 3.4, y + 3.9, b - 0.62, b + 0.62, Color3.fromRGB(240, 200, 50), Enum.Material.SmoothPlastic, deco())
+		local arm = raw(gate, "BoomArm", Vector3.new(0.3, 12, 0.3), F * CFrame.new(a, y + 3.2, b + 0.5) * CFrame.Angles(math.rad(12), 0, 0) * CFrame.new(0, 6, 0), Color3.fromRGB(246, 246, 244), Enum.Material.Metal, deco())
+		for k = -2, 2 do
+			raw(gate, "BoomStripe", Vector3.new(0.32, 1.2, 0.32), arm.CFrame * CFrame.new(0, k * 2.4, 0), Color3.fromRGB(206, 44, 40), Enum.Material.Metal, deco())
+		end
+		for k = 0, 2 do
+			local ca, cb = 384 - k * 4, -199.5
+			local cy = groundY(ca, cb)
+			raw(gate, "Cone", Vector3.new(1, 2, 1), F * CFrame.new(ca, cy + 1, cb), Color3.fromRGB(236, 110, 40), Enum.Material.SmoothPlastic, deco())
+		end
+	end
+	do -- the low sign block north of the way in: beige panels below, a grid of small lit sign boxes above
+		local a0, a1, b0, b1 = 372, 396, -216, -206
+		local y = groundY(384, -211)
+		box(gate, "SignBlock", a0, a1, y - 0.3, y + 9, b0, b1, CHAMP, Enum.Material.SmoothPlastic, { CanTouch = false, CastShadow = true })
+		local NAMES = { "CITY POST", "SPA", "PAY", "TRAVEL", "CAFE", "GOLD", "MOBILE", "CLINIC", "TOURS", "BAKERY", "EXPRESS", "STUDIO" }
+		for r = 0, 2 do
+			for c = 0, 3 do
+				local sa = a0 + 1 + c * 5.7
+				local sy = y + 4.4 + r * 1.5
+				local bx = box(gate, "SignBox", sa, sa + 5, sy, sy + 1.3, b1, b1 + 0.2, Color3.fromRGB(240, 240, 236), Enum.Material.SmoothPlastic, deco())
+				text(bx, Enum.NormalId.Back, NAMES[r * 4 + c + 1], Color3.fromRGB(40, 60, 120), 40, Enum.Font.GothamBold, 0.3)
+			end
+		end
+		local hy = groundY(368, -211)
+		cyl(gate, "Hydrant", 368, -208, hy, hy + 2.4, 1, Color3.fromRGB(196, 40, 36), Enum.Material.Metal, deco({ CanCollide = true }))
 	end
 
 end

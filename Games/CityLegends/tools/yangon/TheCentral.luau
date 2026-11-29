@@ -26,6 +26,7 @@
 ]]
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 
 local M = {}
 local NAME = "TheCentral"
@@ -33,10 +34,10 @@ local OLD = "TheCentral_old"
 
 local TEX = {
 	grey = "rbxassetid://119279946372388", -- tower, 2 bays x 2 floors, 24 x 19.8 (the first upload 136459581960009 never loaded)
-	shop = "rbxassetid://96371968476617", -- one shop unit, 26 x 26
+	shop = "rbxassetid://75906236450941", -- one shop unit, 26 x 26: dark metal panels over shop glass (photos 2025-2026)
 	led = "rbxassetid://93604062203356",
 	stone = "rbxassetid://78002373311346", -- (Novotel tiles) stone panels 16 x 12
-	curtain = "rbxassetid://102172112345399", -- glass wall, 2 bays x 2 floors, 16 x 20
+	curtain = "rbxassetid://96608371119569", -- glass wall, 2 bays x 2 floors, 16 x 20
 	podium = "rbxassetid://73240503192793", -- stone with a shopfront window per bay, 24 x 20
 }
 local G = 45.3 -- the paved level (the ground is 44 to 45.5 across the site)
@@ -48,7 +49,7 @@ local COPPER = Color3.fromRGB(156, 94, 70)
 -- Heights: OSM gives one outline 39 levels, but every 2025-2026 photo shows one joined cluster of slabs of nearly the
 -- same height (Wikipedia: 27 floors, 97 m), so the tall shells are cut down to two floors over the others.
 local TOP, TOP_TALL = 309, 329
-local SHOPS = { "CAFE", "BOUTIQUE", "BAKERY", "GALLERY", "TEA HOUSE", "SALON", "BOOKS", "OPTICS", "FLORIST", "NOODLES", "WATCHES", "GELATO" }
+local SHOPS = { "origin cafe", "MODA", "CRUMB", "ATELIER", "TEA HOUSE", "SALON", "PAGES", "OPTICA", "BLOOM", "NOODLE BAR", "TEMPO", "GELATO", "KIDS CLUB", "SOUND LAB" } -- made-up names, the real ones' style
 
 local function restore(inst: Instance)
 	local path = inst:GetAttribute("OrigParent")
@@ -299,30 +300,138 @@ function M.build(): string
 	end
 	local PAVE = { MaterialVariant = if L.variant("CentralPaving") ~= "" then "CentralPaving" else L.variant("NovoGranite"), CanTouch = false }
 	L.fill(ground, "Paving", D.boulevard, flat(), 1.2, Color3.fromRGB(236, 232, 224), Enum.Material.Pavement, PAVE)
-	-- the tall steel and glass canopy over the gap between the two blocks (Eleven, Oct 2026): slim grey columns with
-	-- white light strips, a glazed roof four storeys up
+	-- The entrance (Eleven, Oct 2026): each block ends in a curved glass front toward the gap; over the gap stands a tall
+	-- canopy of flat glazed steel roofs at two levels on four slim square columns with white perforated light strips.
 	local can = L.folder(root, "Canopy")
-	local cc = Vector3.new(34999, G, 25283)
-	local cax = Vector3.new(0.19, 0, -0.982)
-	local CF = CFrame.lookAt(cc, cc + cax)
-	local CH = 50
-	for _, sx in { -30, 30 } do
-		for _, sz in { -32, 0, 32 } do
-			local base = CF * Vector3.new(sx, 0, sz)
-			L.cyl(can, "Column", base.X, base.Z, G, G + CH, 1.3, Color3.fromRGB(150, 154, 160), Enum.Material.Metal, L.deco({ CanCollide = true }))
-			local strip = L.part(can, "LightStrip", Vector3.new(0.5, CH - 8, 0.3), CF * CFrame.new(sx, CH / 2, sz - 0.8), Color3.fromRGB(250, 248, 240), Enum.Material.Neon, L.deco())
-			if sz == 0 then
-				L.lamp(strip, 30, 0.7, Color3.fromRGB(255, 244, 224))
+	local endN, endS = Vector3.new(35009, G, 25233.6), Vector3.new(35000, G, 25329) -- the two blocks' ends
+	local cc = (endN + endS) / 2
+	local cax = (endN - endS).Unit -- toward the north block
+	local CF = CFrame.lookAt(cc, cc + cax) -- (local -Z = north along the row, X = across: east is +X)
+	local CH = 44
+	local STEEL = Color3.fromRGB(128, 132, 138)
+	for _, sx in { -20, 20 } do
+		for _, sz in { -17, 17 } do
+			L.part(can, "Column", Vector3.new(2.2, CH + 5, 2.2), CF * CFrame.new(sx, (CH + 5) / 2, sz), STEEL, Enum.Material.Metal, { CanTouch = false, CastShadow = true })
+			for _, f in { -1, 1 } do
+				local strip = L.part(can, "LightStrip", Vector3.new(0.9, CH - 6, 0.12), CF * CFrame.new(sx, CH / 2 + 1, sz + f * 1.17), Color3.fromRGB(250, 248, 240), Enum.Material.SmoothPlastic, L.deco())
+				CollectionService:AddTag(strip, "LampGlow")
 			end
 		end
 	end
-	L.part(can, "GlassRoof", Vector3.new(72, 0.4, 78), CF * CFrame.new(0, CH + 1.6, 0), Color3.fromRGB(170, 200, 210), Enum.Material.Glass, L.deco({ Transparency = 0.55 }))
-	for k = -3, 3 do
-		L.part(can, "Beam", Vector3.new(72, 1.6, 0.8), CF * CFrame.new(0, CH + 0.6, k * 12.6), Color3.fromRGB(120, 124, 130), Enum.Material.Metal, L.deco())
+	local function roof(name: string, sz0: number, sz1: number, sx0: number, sx1: number, y: number)
+		local w, d = sx1 - sx0, sz1 - sz0
+		local mx, mz = (sx0 + sx1) / 2, (sz0 + sz1) / 2
+		L.part(can, name, Vector3.new(w, 0.4, d), CF * CFrame.new(mx, y + 1.9, mz), Color3.fromRGB(176, 204, 212), Enum.Material.Glass, L.deco({ Transparency = 0.5 }))
+		for _, e in { { sx0, sz0, sx1, sz0 }, { sx0, sz1, sx1, sz1 } } do
+			L.part(can, "Fascia", Vector3.new(w + 1.6, 2.2, 0.8), CF * CFrame.new(mx, y + 1, e[2]), STEEL, Enum.Material.Metal, L.deco())
+		end
+		for _, x in { sx0, sx1 } do
+			L.part(can, "Fascia", Vector3.new(0.8, 2.2, d + 1.6), CF * CFrame.new(x, y + 1, mz), STEEL, Enum.Material.Metal, L.deco())
+		end
+		for x = sx0 + 9, sx1 - 4, 9 do
+			L.part(can, "Beam", Vector3.new(0.7, 1.4, d), CF * CFrame.new(x, y + 0.9, mz), STEEL, Enum.Material.Metal, L.deco())
+		end
 	end
-	for _, sx in { -35.6, 0, 35.6 } do
-		L.part(can, "Beam", Vector3.new(0.8, 1.8, 78), CF * CFrame.new(sx, CH + 0.5, 0), Color3.fromRGB(120, 124, 130), Enum.Material.Metal, L.deco())
+	roof("RoofSide", -56, -14, -34, 30, CH) -- over the north block's curved end
+	roof("RoofSide", 14, 56, -34, 30, CH) -- over the south block's
+	roof("RoofMid", -20, 20, -40, 36, CH + 5) -- the higher middle roof over the way in
+	for _, sz in { -17, 17 } do
+		L.part(can, "Girder", Vector3.new(44, 2.4, 1.6), CF * CFrame.new(0, CH - 0.2, sz), STEEL, Enum.Material.Metal, L.deco())
 	end
+	local cl = L.part(can, "CanopyLight", Vector3.new(0.4, 0.4, 0.4), CF * CFrame.new(0, CH - 6, 0), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, L.deco({ Transparency = 1 }))
+	L.lamp(cl, 50, 0.6, Color3.fromRGB(255, 244, 224))
+	CollectionService:AddTag(cl:FindFirstChildOfClass("PointLight") :: Instance, "DayOff")
+	-- the curved glass ends: shop glass and a black sign band below, two rows of curved glazing with bronze bars, a
+	-- frosted white band on top
+	local BRONZE = Color3.fromRGB(132, 100, 66)
+	for k, ctr in { endN, endS } do
+		local out = if k == 1 then -cax else cax -- toward the gap
+		local R, NSEG = 24, 12
+		local a0 = math.atan2(out.Z, out.X)
+		L.cyl(can, "DrumCore", ctr.X, ctr.Z, G - 2, G + 32, (R - 0.8) * 2, Color3.fromRGB(58, 64, 70), Enum.Material.SmoothPlastic, { CastShadow = true })
+		for i = 0, NSEG - 1 do
+			local t0 = a0 - math.pi / 2 + i / NSEG * math.pi
+			local t1 = a0 - math.pi / 2 + (i + 1) / NSEG * math.pi
+			local p0 = Vector2.new(ctr.X + math.cos(t0) * R, ctr.Z + math.sin(t0) * R)
+			local p1 = Vector2.new(ctr.X + math.cos(t1) * R, ctr.Z + math.sin(t1) * R)
+			local o = { left = false, extend = 0.05, color = Color3.fromRGB(96, 124, 140), props = L.deco({ Reflectance = 0.08 }) }
+			local shopG = L.skin(can, "DrumShopGlass", p0, p1, G, G + 10.6, 0, nil, 6, 10.6, o)
+			L.tex(shopG, TEX.curtain, shopG.Size.X * 2, 21.2, { Enum.NormalId.Front }, nil, true)
+			L.skin(can, "DrumFascia", p0, p1, G + 10.6, G + 13.6, 0.25, nil, 6, 3, { left = false, extend = 0.1, color = Color3.fromRGB(16, 16, 18) })
+			local up = L.skin(can, "DrumGlass", p0, p1, G + 13.6, G + 26, 0, nil, 6, 12.4, o)
+			L.tex(up, TEX.curtain, up.Size.X * 2, 12.4, { Enum.NormalId.Front }, Color3.fromRGB(235, 225, 205), true)
+			L.skin(can, "DrumFrost", p0, p1, G + 26, G + 32, 0.1, nil, 6, 6, { left = false, extend = 0.08, color = Color3.fromRGB(232, 234, 232) })
+			-- bronze bars at the joints
+			local bar = L.part(can, "DrumBar", Vector3.new(0.5, 18.4, 0.5), CFrame.new(p0.X, G + 22.8, p0.Y), BRONZE, Enum.Material.Metal, L.deco())
+			bar.CFrame = CFrame.new(p0.X + math.cos(t0) * 0.3, G + 22.8, p0.Y + math.sin(t0) * 0.3)
+		end
+		L.cyl(can, "DrumCap", ctr.X, ctr.Z, G + 32, G + 32.6, (R + 0.6) * 2, BRONZE, Enum.Material.Metal, L.deco())
+		-- the shop name on the black band, white letters (the real ones: a clothes shop and a sound shop)
+		local tip = ctr + out * (R + 0.45)
+		local nm = L.part(can, "DrumName", Vector3.new(15, 2.2, 0.15), CFrame.lookAt(tip + Vector3.new(0, 12.1, 0), tip + Vector3.new(0, 12.1, 0) + out), Color3.fromRGB(16, 16, 18), Enum.Material.SmoothPlastic, L.deco())
+		L.text(nm, Enum.NormalId.Front, if k == 1 then "kids club" else "SOUND LAB", Color3.fromRGB(250, 250, 250), 30, Enum.Font.GothamBold, 0.5)
+	end
+
+	-- The base under the towers (the plan's back row; walk video Mar 2025): three storeys of dark metal and glass with
+	-- flat roofs, behind the pedestrian street; at its south end a big LED screen in a gold frame and THE CENTRAL in
+	-- metal letters on grey stone.
+	local pod = L.folder(root, "Podium")
+	local PH = 33
+	local west = { { 35080, 25060 }, { 35059, 25237 }, { 35045, 25300 }, { 35038, 25338 } }
+	local poly = { west[1], west[2], west[3], west[4], { 35093, 25338 }, { 35093, 25195 }, { 35106, 25195 }, { 35106, 25060 } }
+	L.fill(pod, "PodiumRoof", poly, function()
+		return G + PH
+	end, 1.2, CHAR, Enum.Material.Concrete, { CanTouch = false })
+	L.fill(pod, "PodiumBody", poly, function()
+		return G + PH - 1.2
+	end, PH + 2, Color3.fromRGB(58, 60, 66), Enum.Material.SmoothPlastic, { CanTouch = false, CastShadow = true })
+	for i = 1, #west - 1 do
+		local a, b = Vector2.new(west[i][1], west[i][2]), Vector2.new(west[i + 1][1], west[i + 1][2])
+		local sk = L.skin(pod, "PodiumFront", a, b, G - 1, G + PH, 0.1, nil, 26, 26, { left = true, extend = 0.1, color = Color3.fromRGB(62, 64, 70) })
+		local tx = Instance.new("Texture")
+		tx.Texture = TEX.shop
+		tx.Face = Enum.NormalId.Front
+		tx.StudsPerTileU = sk.Size.X / math.max(1, math.round(sk.Size.X / 26))
+		tx.StudsPerTileV = 26
+		tx.OffsetStudsV = 26 - ((PH + 1) % 26) -- (the shop glass on the ground, a second storey of panels above)
+		tx.Parent = sk
+	end
+	local endA, endB = Vector2.new(35038, 25338), Vector2.new(35093, 25338)
+	local se = L.skin(pod, "PodiumEnd", endA, endB, G - 1, G + PH, 0.1, nil, 16, 12, { left = true, extend = 0.1, color = Color3.fromRGB(150, 150, 146) })
+	L.tex(se, TEX.stone, 18, 11.3, { Enum.NormalId.Front }, nil, false)
+	for k = 0, 6 do
+		L.part(pod, "RoofUnit", Vector3.new(6, 3.4, 5), CFrame.new(35088 - (k % 2) * 9, G + PH + 1.7, 25090 + k * 34), Color3.fromRGB(178, 182, 186), Enum.Material.Metal, L.deco())
+	end
+	-- the LED screen (two storeys, gold frame) on the south end, the letters beside it
+	local scr = L.part(pod, "LEDScreen", Vector3.new(30, 17, 0.6), CFrame.lookAt(Vector3.new(35074, G + 21.5, 25338.7), Vector3.new(35074, G + 21.5, 25400)), Color3.fromRGB(20, 20, 24), Enum.Material.SmoothPlastic, L.deco())
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.LightInfluence = 0
+	gui.Brightness = 1.3
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 16
+	gui.MaxDistance = 1500
+	gui.Parent = scr
+	local im = Instance.new("ImageLabel")
+	im.Size = UDim2.fromScale(1, 1)
+	im.BackgroundTransparency = 1
+	im.Image = TEX.led
+	im.Parent = gui
+	local msg = Instance.new("TextLabel")
+	msg.Size = UDim2.fromScale(0.8, 0.3)
+	msg.Position = UDim2.fromScale(0.1, 0.35)
+	msg.BackgroundTransparency = 1
+	msg.Text = "THE CENTRAL BOULEVARD"
+	msg.TextColor3 = Color3.new(1, 1, 1)
+	msg.Font = Enum.Font.GothamBold
+	msg.TextScaled = true
+	msg.Parent = gui
+	for _, e in { { 0, 9.1, 31.6, 1.2 }, { 0, -9.1, 31.6, 1.2 }, { -15.4, 0, 1.2, 19.4 }, { 15.4, 0, 1.2, 19.4 } } do
+		L.part(pod, "LEDFrame", Vector3.new(e[3], e[4], 1), scr.CFrame * CFrame.new(e[1], e[2], -0.1), Color3.fromRGB(190, 150, 86), Enum.Material.Metal, L.deco())
+	end
+	local wl = L.part(pod, "WallLetters", Vector3.new(15, 2.6, 0.15), CFrame.lookAt(Vector3.new(35048, G + 15, 25338.5), Vector3.new(35048, G + 15, 25400)), Color3.fromRGB(150, 150, 146), Enum.Material.SmoothPlastic, L.deco())
+	L.text(wl, Enum.NormalId.Front, "THE CENTRAL", Color3.fromRGB(70, 60, 52), 30, Enum.Font.GothamBold, 0.6)
+	task.wait()
 
 	---------------------------------------------------------------- 5. The Central Boulevard: the shop units
 	local shops = L.folder(root, "Boulevard")
@@ -331,21 +440,21 @@ function M.build(): string
 		local front = Vector3.new(u.fx, 0, u.fz)
 		local pos = Vector3.new(u.x, G + H / 2 - 2.5, u.z)
 		local cf = CFrame.lookAt(pos, pos + front)
-		local body = L.part(shops, "Unit", Vector3.new(u.w - 0.15, H + 5, u.d), cf, STONE, Enum.Material.SmoothPlastic, { CastShadow = true })
+		local body = L.part(shops, "Unit", Vector3.new(u.w - 0.15, H + 5, u.d), cf, Color3.fromRGB(62, 64, 70), Enum.Material.SmoothPlastic, { CastShadow = true })
 		local tx = Instance.new("Texture")
 		tx.Texture = TEX.shop
 		tx.Face = Enum.NormalId.Front
 		tx.StudsPerTileU = u.w - 0.15
 		tx.StudsPerTileV = H
 		tx.Parent = body
-		L.tex(body, TEX.stone, 16, 12, { Enum.NormalId.Left, Enum.NormalId.Right }, nil, false)
+		L.tex(body, TEX.stone, 16, 12, { Enum.NormalId.Left, Enum.NormalId.Right }, Color3.fromRGB(110, 112, 118), false)
 		-- flat dark roof inside a parapet, a roof unit
 		L.part(shops, "Roof", Vector3.new(u.w - 1.6, 0.4, u.d - 1.6), cf * CFrame.new(0, H / 2 + 2.6, 0), CHAR, Enum.Material.Concrete, L.deco())
 		L.part(shops, "RoofUnit", Vector3.new(5, 3, 4), cf * CFrame.new((i % 3 - 1) * 5, H / 2 + 4.3, 3), Color3.fromRGB(178, 182, 186), Enum.Material.Metal, L.deco())
 		-- the steel canopy over the shopfront (a real slab), the sign panel with a plain name
 		L.part(shops, "Canopy", Vector3.new(u.w - 1, 0.5, 5.5), cf * CFrame.new(0, -H / 2 + 2.5 + 12.9, -u.d / 2 - 2.6), Color3.fromRGB(36, 38, 42), Enum.Material.Metal, L.deco({ CastShadow = true }))
-		local sign = L.part(shops, "Sign", Vector3.new(u.w * 0.5, 1.3, 0.15), cf * CFrame.new(0, -H / 2 + 2.5 + 10.3, -u.d / 2 - 0.12), Color3.fromRGB(232, 230, 222), Enum.Material.SmoothPlastic, L.deco())
-		L.text(sign, Enum.NormalId.Front, SHOPS[(i * 5) % #SHOPS + 1], Color3.fromRGB(40, 42, 46), 30, Enum.Font.GothamMedium, 0.6)
+		local sign = L.part(shops, "Sign", Vector3.new(u.w * 0.6, 1.5, 0.15), cf * CFrame.new(0, -H / 2 + 2.5 + 10.75, -u.d / 2 - 0.12), Color3.fromRGB(14, 14, 16), Enum.Material.SmoothPlastic, L.deco())
+		L.text(sign, Enum.NormalId.Front, SHOPS[(i * 5) % #SHOPS + 1], Color3.fromRGB(250, 250, 250), 30, Enum.Font.GothamBold, 0.5)
 	end
 	task.wait()
 	-- cars parked along the shop fronts (Oct 2026 photo), fan palms between them

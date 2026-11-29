@@ -107,3 +107,36 @@ def central():
     shop(out)
     led(out)
     LT.sheet(out, ["central_tower_grey", "central_tower_beige", "central_shop", "central_led"])
+
+
+def shop2(out):
+    """One shop unit as on the 2025-2026 photos: dark grey metal panels above with a big window and a brick-red reveal,
+    a dark canopy line, a black sign fascia, full-height shop glass in slim grey frames below (26 x 26 studs)."""
+    random.seed(13)
+    METAL, FRAME = (62, 64, 70), (150, 154, 160)
+    img = LT.weather(Image.new("RGB", (S, S), METAL), 14, 18)
+    d = ImageDraw.Draw(img)
+    for xx in range(0, S + 1, 256):          # panel joints
+        d.rectangle([xx - 3, 70, xx + 3, 1010], fill=(40, 42, 46))
+    for yy in (360, 700):
+        d.rectangle([0, yy - 3, S, yy + 3], fill=(40, 42, 46))
+    d.rectangle([0, 0, S, 70], fill=(36, 38, 42))                 # parapet
+    d.rectangle([0, 70, S, 86], fill=(96, 98, 104))
+    d.rectangle([1500, 150, 1700, 960], fill=(150, 64, 48))       # a brick-red reveal
+    LT.glass(img, 300, 250, 1400, 900, (130, 160, 172), (58, 78, 90), FRAME, panes=4, fw=16, transom=0.3)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 1010, S, 1060], fill=(30, 32, 36))            # canopy line
+    d.rectangle([0, 1060, S, 1120], fill=(16, 18, 20))
+    d.rectangle([0, 1120, S, 1290], fill=(14, 14, 16))            # black fascia (the name goes on it in the game)
+    LT.glass(img, 40, 1290, S - 40, S - 50, (160, 184, 190), (64, 84, 92), FRAME, panes=5, fw=12, transom=0.2, reveal=False)
+    glow = Image.new("RGB", (S - 200, 340), (255, 220, 160))
+    img.paste(glow, (100, S - 420), Image.new("L", glow.size, 60).filter(ImageFilter.GaussianBlur(30)))
+    d = ImageDraw.Draw(img)
+    for xx in (0, S - 40):
+        d.rectangle([xx, 1120, xx + 40, S], fill=(52, 54, 60))
+    d.rectangle([0, S - 50, S, S], fill=(96, 96, 100))
+    LT.save(LT.grain(img, 8), out, "central_shop2")
+
+
+if __name__ == "__main__":
+    shop2(os.path.join(LT.HERE, "..", "..", "..", "imports", "textures", "central"))

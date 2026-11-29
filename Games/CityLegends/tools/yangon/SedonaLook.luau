@@ -31,7 +31,7 @@ local TEX = {
 	garden = "rbxassetid://86954390712518", -- 2 bays x 2 floors, 22 x 19.8
 	podium = "rbxassetid://81163795933714", -- 2 bays x 1 storey, 22 x 13.5
 	inya = "rbxassetid://101325482031661", -- 2 bays x 2 floors, 24 x 19.8
-	curtain = "rbxassetid://102172112345399", -- (the Novotel glass-wall tile) 2 bays x 2 floors
+	curtain = "rbxassetid://96608371119569", -- (the Novotel glass-wall tile) 2 bays x 2 floors
 }
 local GROUND, FLOOR = 13.5, 9.9
 local CREAM = Color3.fromRGB(242, 238, 226)
