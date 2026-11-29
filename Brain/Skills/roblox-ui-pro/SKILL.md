@@ -169,6 +169,22 @@ Everything is in `references/develuper-style.md`. The short version:
   - The item stands on a dark per-item stage, with a **soft** glow in the item's colour behind it (a soft blur only, never rays). This is the one allowed exception to "no radial glows". Add a rarity chip in the corner, and give the top item a wider card, a faint shimmer (about 14%) and a few drifting motes.
   - Calendar or collection grids: give rarer slots their own art (for example a purple epic present and a deluxe final one), a faint rarity fill, a gold fill plus an "OPEN!" pill on ready slots, a dimmed slot with a green check once claimed, and a "x/24 OPENED" line.
   - The pill at the top right shows what matters on that tab: the currency on the shop tab, "N READY!" or a countdown on the calendar tab. Add a small "ENDS IN N DAYS" when the event is timed.
+- **In-world signs (SurfaceGui) are UI too: one sign system, restyled in place** (GYM ARC, 29 Nov: owner "all the signs are trash rn"; 10/10 from ChatGPT in 7 rounds). The builder is `GYM ARC/Art/Signs/SignKit.luau` in the vault.
+  - **Rules:**
+    - Path patterns map each sign to a theme (panel colour, rim, title gradient, sub colour).
+    - Each sign gets a rounded panel Frame (rim 4.5% of the short side, lighter top, thin shine line).
+    - Titles: Montserrat Heavy Italic with the theme gradient and an ink #080D17 stroke at about 6% of the text height.
+    - Subtitles: Montserrat Bold.
+    - Street and direction signs stay upright and plain.
+  - **Keep every label NAME.** Client scripts find `Title`, `Rule`, `Small`, `Plate`, `Price` and `TextLabel` by name; grep them first.
+  - **Keep realistic signs realistic:** shop fronts, posters, plates, treadmill screens and leaderboard rows.
+  - **Prices:** the currency icon goes LEFT of the number, in a pill or a centred row, never the word "COINS". The icon hides when the item is OWNED (green). Say where to buy, e.g. "BUY AT THE CANDY CANE SHOP".
+  - **Lock wording:** every lock uses one voice: "LOCKED / REACH ALTER 15" or "REACH GROWTH SPURT 2", with the requirement in gold. Change the live script's text too, not just the Edit text.
+  - **`TextWrapped = false` turns `TextScaled` off,** and labels fall back to TextSize 8. Re-enable TextScaled afterwards.
+  - **To review all signs:** clone each SurfaceGui's children into a ScreenGui contact sheet in StarterGui, scaled with UIScale. The sheet needs `ZIndexBehavior = Sibling`, or the panels vanish. Wide (10:1) signs look tiny on a sheet; check them in the world.
+  - **Never put a glow behind the game logo** on the loading screen or menu (owner: "makes it look worse"). On a Christmas update, hue-shift the logo to Christmas red.
+- **A fresh upload can fail to load for good.** One tile in four kept returning `Failure` for minutes. Re-upload a renamed copy instead of waiting, and check every new id loads (ImageLabel + `PreloadAsync` retry) before swapping it in.
+- **`screen_capture` lags behind Luau state.** Capture right after the state check, with no long waits, or you get the previous slide.
 
 ## 5. Verify in Studio (the loop)
 
