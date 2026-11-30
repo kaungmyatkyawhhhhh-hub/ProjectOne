@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2305 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2307 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -91,12 +91,25 @@ Both rate our store above TDS's. Neither gave 10. After r5 I fixed the one visib
 - The Starter Pack's final, shorter wording was not captured: the policy check hid the pack in the last runs. The layout it uses was checked at phone size with the round 4 wording.
 - The plain close button is now in every window; I only looked at it in the Store. No errors in the console at startup.
 
+## Boss shot and story lines (saved v2307)
+Two items the revamp session passed on, both in `StarterPlayerScripts.StoryClient`. Images: `benny_shot_wide_after.jpg`, `benny_shot_close_after.jpg`, `story_line_one_at_a_time.jpg`.
+- **Benny's intro shot (every boss shot):** in some runs the player's back filled the frame and hid the boss. The wide frame now sits on the side away from where the player stands, and if the player is still within 3.5 studs of the line from the camera to the boss, their own body is hidden for the shot and comes back after. Checked with the player placed where the camera used to be: the wide frame and the close-up are both clear.
+- **Story line under the roll card's quote:** a story line now waits while the trainer reveal card is up.
+- **Story line over the daily streak card:** a story line holds the top of the screen while it shows (`UIBus.TopClaim("StoryLine", 3, true)`), so the streak card, invites and toasts step aside and come back after.
+- **The same words twice:** a spoken line showed in the top caption and again in a bubble over the speaker, where it covered name tags. The caption names the speaker, so the bubble is gone.
+- **Studio-only test hook:** `StoryClient.TestStoryShot:Fire(who, text)` plays a boss shot, to check its camera. It exists only in Studio.
+
+Not checked: the other eight bosses' shots (same code), and the shot on a phone-size screen.
+
+Seen in these runs, not fixed:
+- The trainer reveal card shows an empty picture for a moment while the trainer's image loads.
+- Another gym-goer can stand at the edge of the wide frame.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
 - Onyx's headgear reads as a black bar across his face with a neon arrow on top (seen in his portrait).
 - The trainer follower overlaps the player (see-through at some camera angles).
-- Benny's intro shot crops the CHRISTMAS STRONGMAN banner, and his name tag floats over it.
 - The settings gear leaves the screen when the POSING SHOW pill is up.
 - The spawn point is a dark alcove behind a doorway: the first view of the game should be the gym.
 - The new scripts (`GrowthBarClient`, the objective card in `NextGoalClient`) live only in the place; copy them to `GYM ARC/Scripts` when they settle.
