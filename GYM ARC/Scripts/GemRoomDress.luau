@@ -14,18 +14,18 @@ local T = workspace.Terrain
 local TAG = "GemRoom30Nov"
 local STEP = 24
 local PROPS = { "Frame", "Lantern", "SeamA", "SeamB", "SeamC", "Stalac", "Geode", "LedgeA", "LedgeB", "Buttress", "Pillar", "ClusterL", "ClusterS", "StalagA", "StalagB", "Crate", "CrateOre", "OrePile", "Barrel", "PlanksA", "PlanksB", "RubbleA", "RubbleB", "Pool", "Rib", "Ballast", "SlabA", "SlabB" }
-local TRIS = { Frame = 264, Lantern = 96, SeamA = 156, SeamB = 104, SeamC = 208, Stalac = 82, Geode = 917, LedgeA = 52, LedgeB = 60, Buttress = 90, Pillar = 144, ClusterL = 110, ClusterS = 54, StalagA = 58, StalagB = 50, Crate = 164, CrateOre = 334, OrePile = 100, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 150, RubbleB = 60, Pool = 260, Rib = 198, Ballast = 25, SlabA = 22, SlabB = 19 }
+local TRIS = { Frame = 264, Lantern = 96, SeamA = 156, SeamB = 104, SeamC = 208, Stalac = 82, Geode = 1013, LedgeA = 58, LedgeB = 54, Buttress = 92, Pillar = 182, ClusterL = 110, ClusterS = 54, StalagA = 50, StalagB = 54, Crate = 164, CrateOre = 334, OrePile = 92, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 144, RubbleB = 60, Pool = 266, Rib = 126, Ballast = 25, SlabA = 22, SlabB = 19 }
 local PAL = { -- round 2 (both reviewers: "purple soup"): grey-violet slate rock, darker oak, toned crystals
 	RockL = "#55526C", RockM = "#3C3A52", RockD = "#292738", GRockM = "#33314A", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
-	Timber = "#6E4630", TimberL = "#8A5A3A", TimberD = "#47291C", Iron = "#3B3945", Bolt = "#777181",
-	Cyan = "#38CDE8", CyanD = "#16769E", CyanL = "#AEF5FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
+	Timber = "#644334", TimberL = "#7A5338", TimberD = "#44291E", Iron = "#3B3945", Bolt = "#777181",
+	Cyan = "#42C6E8", CyanD = "#226B9E", CyanL = "#B6F4FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
 	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB",
 	Tip = "#C53DFF", Gold = "#EFC34D", GoldL = "#FFE498", Basin = "#10344D", Water = "#168EAF", WaterL = "#6ADBE9",
 	Gravel = "#33323F", GravelL = "#403F4E", SlabL = "#474759", SlabM = "#3F3F51", SlabD = "#2F2F3E" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
 local NEON = { Glow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true } -- lantern cores and crystal tips only
 local GEM = {
-	mag = { CryL = "#EBA3F5", Cry = "#C447E8", CryD = "#7736AB", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB", Tip = "#C53DFF", Gold = "#C447E8", GoldL = "#EBA3F5" },
+	mag = { CryL = "#EBA3F5", Cry = "#C447E8", CryD = "#7736AB", SeamGlow = "#A93ECB", SeamGlowL = "#D98AE8", SeamD = "#6A3099", Tip = "#C53DFF", Gold = "#C447E8", GoldL = "#EBA3F5" },
 	cyan = { CryL = "#AEF5FF", Cry = "#38CDE8", CryD = "#16769E", SeamGlow = "#38CDE8", SeamGlowL = "#AEF5FF", SeamD = "#16769E", Tip = "#38DEFF", Gold = "#38CDE8", GoldL = "#AEF5FF" },
 }
 
@@ -130,10 +130,10 @@ local FLOOR = { -- prop, x, z, yaw, options
 }
 local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Round 2: the machines get neutral light, colour stays at the crystals.
 	{ "GeodeCore", Vector3.new(209, -15.5, 138), "#52E5FF", 2.0, 30 }, { "GeodeRim", Vector3.new(210.2, -7.5, 138), "#CD75F5", 0.7, 18 },
-	{ "WestViolet", Vector3.new(88, -13.5, 131), "#A58ACF", 0.3, 16 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
+	{ "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
 	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
-	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.55, 18 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.55, 18 },
-	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.55, 18 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.55, 18 },
+	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.4, 26 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.4, 26 },
+	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.4, 26 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.4, 26 },
 }
 local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } } -- the rail loop's centre line (x, z)
 
@@ -209,8 +209,9 @@ function M.Build()
 		end
 	end
 	for _, h in HANG do
-		put(F.Rocks, "Buttress", CFrame.new(h[1], ceilY(h[1], h[2]) + 4.6, h[2]) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.Angles(math.pi, 0, 0), { scale = 0.8, floating = true }):SetAttribute("AllowTilt", true)
+		put(F.Rocks, "Buttress", CFrame.new(h[1], ceilY(h[1], h[2]) + 5.6, h[2]) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.Angles(math.pi, 0, 0), { scale = 1.05, floating = true }):SetAttribute("AllowTilt", true)
 	end
+	if backup then for _, k in gym.CeilPanels:GetChildren() do k.Parent = backup end end
 
 	-- two blocked-off tunnel mouths in the north wall: the mine goes on beyond this room
 	if not T:GetAttribute("GemRoom_Recesses") then
@@ -405,7 +406,7 @@ local OLD = { -- folder / model, part name, new hex
 	{ "Rubble", "Rock", "#3C3A52" }, { "Descent", "UnderStairs", "#3C3A52" }, { "FlintStage", "RimRock", "#3C3A52" }, { "FlintStage", "Step", "#454360" },
 }
 local RUBBLE = { ["2f2c36"] = "#292738", ["3b3742"] = "#33314A", ["4a4553"] = "#3C3A52", ["55505c"] = "#55526C" }
-local LAMPS = { { 85, "#DFE3FF", 1.15, 40 }, { 150, "#DFE3FF", 1.15, 40 }, { 196, "#DFE3FF", 1.15, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
+local LAMPS = { { 85, "#DFE3FF", 0.95, 46 }, { 150, "#DFE3FF", 0.95, 46 }, { 196, "#DFE3FF", 0.95, 46 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)
 	local gym = workspace.Town.GemMineGym

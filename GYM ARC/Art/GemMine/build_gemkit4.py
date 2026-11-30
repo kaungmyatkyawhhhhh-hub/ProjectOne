@@ -15,7 +15,7 @@ R = random.Random(4)
 PAL = {
     "RockL": "#55526C", "RockM": "#3C3A52", "RockD": "#292738", "GRockM": "#33314A",
     "Inner": "#18283E", "Inner2": "#1F2547", "Crevice": "#171326",
-    "Timber": "#6E4630", "TimberL": "#8A5A3A", "TimberD": "#47291C", "Iron": "#3B3945", "Bolt": "#777181",
+    "Timber": "#644334", "TimberL": "#7A5338", "TimberD": "#44291E", "Iron": "#3B3945", "Bolt": "#777181",
     "Cyan": "#38CDE8", "CyanD": "#16769E", "CyanL": "#AEF5FF", "Mag": "#C447E8", "MagD": "#7736AB", "MagL": "#EBA3F5",
     "Cry": "#38CDE8", "CryD": "#16769E", "CryL": "#AEF5FF",          # clusters: recoloured cyan or magenta in Studio
     "Glow": "#FFD166", "LBody": "#30232B", "SeamGlow": "#C447E8", "SeamGlowL": "#EBA3F5", "SeamD": "#7736AB", "Tip": "#C53DFF",
@@ -44,7 +44,7 @@ def hull(p, tones, pts, gem=False):
     bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         n = f.normal; s = n.dot(LIGHT)
-        if gem: k = 0 if n.z > 0.45 else (2 if s < -0.25 else 1)      # tip facets light, body = the saturated main tone, far side dark
+        if gem: k = 0 if n.z > 0.45 else (2 if s < 0.08 else 1)       # tip facets light; the body splits main / dark by which way a facet faces
         elif n.z > 0.7: k = 0
         elif n.z < -0.45: k = 2
         else: k = 0 if s > 0.42 else (2 if s < -0.3 else 1)
@@ -173,7 +173,8 @@ ring = [o + Vector((math.cos(a) * 6.2, -0.35, cz + math.sin(a) * 6.0)) for a in 
 ring = [o + Vector((5.2, -0.35, 0))] + ring + [o + Vector((-5.2, -0.35, 0))]
 cen = o + Vector((0.3, 0.25, cz - 0.6))                          # the dark inner recess: a faceted fan, centre pushed back
 for k in range(len(ring) - 1): add("Geode", "Inner" if k % 3 else "Inner2", [cen, ring[k], ring[k + 1]], [(0, 2, 1)])
-crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.75, 11.6, 6, 0.28)                 # the giant one
+crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.75, 12.4, 6, 0.28)
+crystal("Geode", CYAN, o + Vector((-2.2, -1.3, 1.4)), (-0.22, -0.04, 1), 1.2, 9.4, 6, 0.3); crystal("Geode", CYAN, o + Vector((2.5, -1.3, 1.4)), (0.26, -0.04, 1), 1.15, 8.6, 6, 0.3)   # the crown                 # the giant one
 for (x, z, dx, dz, ln, r) in ((-2.3, 1.2, -0.25, 1, 4.6, 0.8), (2.4, 1.0, 0.3, 1, 4.0, 0.75), (-1.0, 0.9, -0.1, 1, 3.2, 0.6), (1.2, 0.8, 0.12, 1, 3.4, 0.62)):
     crystal("Geode", CYAN, o + Vector((x, -1.9, z)), (dx, -0.12, dz), r, ln, 6, 0.32)                    # medium cyan, lower interior
 a_deg = 4.0                                                                                               # magenta lines the rim: uneven sizes and gaps (an even ring read as a candy cane)
@@ -206,10 +207,10 @@ rock("Buttress", ROCK, o + Vector((0.2, 0.2, 6.2)), (3.2, 2.4, 2.8), n=10)
 
 o = prop("Pillar")                                               # floor-to-ceiling column, flared base and cap (origin = floor centre)
 def ringpts(z, r, n=8, jit=0.14): return [o + Vector((math.cos(2 * math.pi * (k + 0.5 * (int(z) % 2)) / n) * r * (1 + R.uniform(-jit, jit)), math.sin(2 * math.pi * (k + 0.5 * (int(z) % 2)) / n) * r * (1 + R.uniform(-jit, jit)), z)) for k in range(n)]
-hull("Pillar", ROCK, ringpts(0, 4.4) + ringpts(2.2, 3.3) + ringpts(5, 2.7))
-hull("Pillar", ROCK, ringpts(4.6, 2.75) + ringpts(9, 2.5) + ringpts(12.4, 2.9))
+hull("Pillar", ROCK, ringpts(0, 4.6) + ringpts(2.2, 3.8) + ringpts(5, 3.3))
+hull("Pillar", ROCK, ringpts(4.6, 3.3) + ringpts(9, 3.2) + ringpts(12.4, 3.4))
 hull("Pillar", ROCK, ringpts(12, 2.9) + ringpts(15, 4.0) + ringpts(18.5, 5.4))
-rock("Pillar", ROCK, o + Vector((3.4, -1.6, 0)), (3.0, 2.6, 1.8), n=10); rock("Pillar", ROCK, o + Vector((-3.0, 2.2, 0)), (2.4, 2.8, 1.3), n=9)
+rock("Pillar", ROCK, o + Vector((3.6, -1.8, 0)), (3.4, 3.0, 2.2), n=10); rock("Pillar", ROCK, o + Vector((-3.4, 2.4, 0)), (3.0, 3.2, 1.6), n=9); rock("Pillar", ROCK, o + Vector((-1.2, -3.8, 0)), (3.2, 2.4, 1.2), n=9)
 
 # ---------------------------------------------------------------- crystal clusters, stalagmites
 o = prop("ClusterL")
@@ -287,14 +288,13 @@ for k, (x, y) in enumerate(shape):
 for (x, y, ln) in ((-2.9, 1.3, 1.1), (2.9, -1.4, 0.9), (0.4, 2.2, 0.8)): crystal("Pool", CYAN, o + Vector((x, y, 0.2)), (R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), 1), 0.25, ln, 5, 0.35)
 
 # ---------------------------------------------------------------- round 2: wall rib, track ballast, floor slabs
-o = prop("Rib")                                                  # a tall rock rib up the wall (floor to ceiling), 4.6 x 16.5 x 2.8
-rock("Rib", ROCK, o + Vector((0, -0.8, 0)), (5.0, 4.6, 5.4), n=12, jit=0.28)
-rock("Rib", ROCK, o + Vector((0.3, -0.5, 4.6)), (3.9, 3.6, 5.0), n=12, jit=0.28)
-rock("Rib", ROCK, o + Vector((-0.3, -0.4, 8.8)), (3.5, 3.0, 4.6), n=11, jit=0.28)
-rock("Rib", ROCK, o + Vector((0.2, -0.7, 12.4)), (4.6, 4.2, 4.4), n=12, jit=0.28)
-rock("Rib", ROCK, o + Vector((1.9, -1.9, 0)), (2.6, 2.4, 1.6), n=9)
-rock("Rib", ROCK, o + Vector((-2.4, -1.2, 0)), (3.4, 3.0, 2.6), n=10); rock("Rib", ROCK, o + Vector((0.4, -2.6, 0)), (3.0, 2.2, 1.2), n=9)        # roots
-rock("Rib", ROCK, o + Vector((-1.8, -1.0, 15.2)), (4.2, 3.4, 3.2), n=10, flat=False); rock("Rib", ROCK, o + Vector((2.2, -0.8, 15.6)), (3.6, 3.0, 2.6), n=10, flat=False)
+o = prop("Rib")                                                  # a rock rib up the wall, floor to ceiling: 5 wide at the roots, 3.4 at the waist
+def halfring(z, r, d, n=6, jit=0.14):                            # points round the room-side half of a ring at height z (the wall is y 0)
+    return [o + Vector((math.cos(math.pi * k / (n - 1)) * r * (1 + R.uniform(-jit, jit)), -math.sin(math.pi * k / (n - 1)) * d * (1 + R.uniform(-jit, jit)), z)) for k in range(n)] + [o + Vector((-r, 0.5, z)), o + Vector((r, 0.5, z))]
+hull("Rib", ROCK, halfring(0, 3.0, 3.2) + halfring(2.4, 2.3, 2.5) + halfring(5.2, 1.9, 2.0))
+hull("Rib", ROCK, halfring(4.8, 1.95, 2.05) + halfring(8.6, 1.7, 1.7) + halfring(11.6, 2.0, 2.1))
+hull("Rib", ROCK, halfring(11.2, 2.0, 2.1) + halfring(14.0, 2.6, 2.7) + halfring(17.0, 3.4, 3.4))
+rock("Rib", ROCK, o + Vector((2.6, -1.9, 0)), (2.8, 2.6, 1.7), n=9); rock("Rib", ROCK, o + Vector((-2.7, -1.4, 0)), (3.2, 2.8, 2.3), n=10)
 
 def flat_slab(name, tones, shape, h, inset):
     o = prop(name); top = [o + Vector((x * (1 - inset), y * (1 - inset), h)) for x, y in shape]; base = [o + Vector((x, y, 0.02)) for x, y in shape]
