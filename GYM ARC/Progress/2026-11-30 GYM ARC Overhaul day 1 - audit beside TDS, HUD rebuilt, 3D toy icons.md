@@ -13,9 +13,20 @@ Our HUD and store beside real TDS frames, blunt critique with no scores, from Ch
 |---|---|---|---|
 | r1 | This morning's HUD | 5.8 | no score asked |
 | r2 | New tiles, navy, 3D icons | 7.6 | 5.5 |
-| r3 | Quieter tiles, one card, height bar | pending | pending |
+| r3 | Quieter tiles, one card, height bar | 8.6 | 6.5 |
+| r4 | Objective card, height bar v2, 2 x 2 drawer, invite card | pending | pending |
 
 ChatGPT rates TDS's own HUD 9.0, so that is the practical ceiling to beat.
+
+ChatGPT's verdict at r3: core direction, navy panels, Blender icon style, five-button navigation and HUD positions are all "PASS, FREEZE". What is left is six unfinished components:
+1. The boss objective card.
+2. A more distinctive height bar.
+3. A 2 x 2 menu drawer.
+4. The invite card's styling.
+5. The boost chip and small icon polish.
+6. Phone readability and animation.
+
+Gemini's r3 list matched and added two things: close the drawer when an invite shows, and restyle the x2.0 BOOST chip.
 
 ## What changed
 ### One thing at a time
