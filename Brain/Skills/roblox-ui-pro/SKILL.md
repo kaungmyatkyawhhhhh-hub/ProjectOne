@@ -216,7 +216,7 @@ Do not save or publish the place without the owner's OK. Play sessions are fine.
 - For screens players judge by eye, also run `quality-nerd-kid-sim`.
 - Where popups stack, run `overstimulated-kid-sim`.
 - For first-minute flows, run `impatient-kid-sim`.
-- **Review loop to 10/10** (owner, 27 Nov: "above 9/10"; raised 29 Nov: "actually not 9+, do max like 10/10"; reminded again 29 Nov when a session stopped at 9.6: "its still doing 9+ and not 10/10"):
+- **Review loop to 10/10** (owner, 27 Nov: "above 9/10"; raised 29 Nov: "actually not 9+, do max like 10/10"; reminded again 29 Nov when a session stopped at 9.6: "its still doing 9+ and not 10/10"; 30 Nov: "ALWAYS USE IT ON EVERYTHING ... it needs 10/10 and not 9/10", meaning every text, sign and small fix too, not only big screens):
   - Put both tabs side by side in one live Play screenshot and upload it to ChatGPT and Gemini in the owner's Chrome (`file_upload` on the hidden file input; on Gemini, open "Upload & tools" first).
   - Ask each for a strict score per tab against named top games (GYM ARC: Pet Sim 99, +1 Venom Evolution, current gym games like Silver's Gym), plus only the concrete changes still needed.
   - Apply the changes, re-shoot, and repeat until BOTH rate every tab exactly 10/10. A 9.x is NOT done: ask what stops it being a 10 and fix that. Say what was kept on purpose (the house kit, kids' rules, no false stat tags) so they stop asking for it.
