@@ -266,6 +266,15 @@ Not done: the tile ICONS are still the 30 Nov matte set; he wants them to look l
 
 **Other sessions:** the Gem Mine room is saved (v2358, its own note); trainer voices are in with a free local voice model (v2345, nobody has listened yet).
 
+## Evolution cards in the TDS card style, blocky side icons (saved v2364, then v2365)
+- **Evolution cards (owner picked reference E):** ChatGPT painted the five stages in that style (`GYM ARC/Review/2026-11-30 evolution card references/chatgpt_evolution_cards_E_style_1.png`, chat https://chatgpt.com/c/6b0d6b3e-367c-83ec-8f62-98e601f2d264 ). Built in `Shared.UI.TrainerTile` for a trainer's own stages (the Agency's rarity tiles keep their look): a clean gradient in the stage's colour (Base blue, Iron-Born orange, Beast-Mode green, Colossus cyan, Limitless purple to pink to gold), a thin lighter border (thicker from Colossus up), the notch, the trainer filling the card, a row of five stage pips, the stage word in its colour, his name, LV as a small chip. The hex mesh, the stage art pictures and the dark inner ring are off. In game: `ours_five_stages_in_game.jpg` (five stages at 170 px and 96 px, three minis). Backup: `ServerStorage.TrainerTile_BeforeCleanCard30Nov`.
+  - Not built from the picture: the stage emblems (anvil, claw marks, lightning veins, infinity sign) and the corner accents on Colossus and Limitless. The old moving stage effects still play on the picked card.
+  - The last spacing change (more air between the three lines) was compiled, not looked at in Play. The evolutions chart and the evolve moment were not opened.
+- **Side tile icons:** a new set drawn by ChatGPT in TDS's own icon style (objects built from blocky parts, matte, no outline): basket, whistle, backpack, chart, arm, menu cubes. Gemini refused twice. Sheet and cutter: `GYM ARC/Art/HudIcons/drawn/tds_blocky/`, `cut_blocky.py`. Wired into the six visible tiles and the matching kit icons. Seen on a check sheet only, not in Play. The drawer tiles (genetics, poses, crew, pump shop, wardrobe) and the top-right tiles still use the earlier set.
+- A save by another session (v2363) had my `TestSpurts = 3` in it; v2364 clears it.
+
+**Silver's Gym, the owner's notes (30 Nov):** glossy plates read premium; any weight can be typed, no cap; a rank beside every name in the player list and a ladder of drawn rank logos with a buff each; big players really look big; small props with real reflections; no frame-rate lag. And about us: "it feels boring during the end game ... it gets repetitive, no competition". Two sessions started for this: the late game and competition, and the frame rate.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
