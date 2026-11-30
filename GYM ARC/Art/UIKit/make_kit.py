@@ -3,9 +3,10 @@
 # a real gloss, a rim light, a bottom shade, a corner shine.
 #   python make_kit.py   ->  out/gloss.png, out/glassrim.png, out/glassrim_white.png, out/check.png
 # Every image is a 9-slice OVERLAY (white / black with alpha) laid over a frame that keeps its own colour:
-#   corner radius 32 px; left and top slices are 64 px (they hold the corner shine), right and bottom 32 px.
-#   SliceCenter = (64, 64, 128, 128) on 160 x 160. In Roblox: SliceScale = the frame's corner radius / 32.
-# Nothing in a stretching strip may change along the stretch direction (asserted below).
+#   144 x 128 px, corner radius 32 px; the left slice is 48 px (it holds the corner shine), the others 32 px.
+#   SliceCenter = (48, 32, 112, 96). In Roblox: SliceScale = min(corner radius / 32, width / 80, height / 64).
+# Rules that keep it seamless on any size, a full pill included (where the centre has no height at all):
+#   nothing changes along x between x = 48 and 112, and nothing changes along y between y = 32 and 96 (asserted).
 import os
 import numpy as np
 from PIL import Image
@@ -13,18 +14,17 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
-S, R, SS = 160, 32, 4  # size, corner radius, supersampling
-L = 64  # left / top slice
+W, H, R, SS = 144, 128, 32, 4  # size, corner radius, supersampling
+SL, ST, SR, SB = 48, 32, 32, 32  # slices: left, top, right, bottom
 
 
 def grid():
-    n = S * SS
-    c = (np.arange(n) + 0.5) / SS
-    return np.meshgrid(c, c)
+    cx, cy = (np.arange(W * SS) + 0.5) / SS, (np.arange(H * SS) + 0.5) / SS
+    return np.meshgrid(cx, cy)
 
 
 def sdf(x, y):
-    px, py = np.abs(x - S / 2) - (S / 2 - R), np.abs(y - S / 2) - (S / 2 - R)
+    px, py = np.abs(x - W / 2) - (W / 2 - R), np.abs(y - H / 2) - (H / 2 - R)
     return np.hypot(np.maximum(px, 0), np.maximum(py, 0)) + np.minimum(np.maximum(px, py), 0) - R
 
 
@@ -39,16 +39,11 @@ def band(d, lo, hi, soft=1.0):
 
 class Canvas:
     def __init__(self):
-        n = S * SS
-        self.rgb = np.zeros((n, n, 3))
-        self.a = np.zeros((n, n))
+        self.rgb = np.zeros((H * SS, W * SS, 3))
+        self.a = np.zeros((H * SS, W * SS))
 
     def over(self, color, alpha):
-        alpha = np.clip(alpha, 0, 1)
-        out = alpha + self.a * (1 - alpha)
-        c = np.array(color, dtype=float) / 255
-        self.rgb = np.where(out[..., None] > 1e-6, (c * alpha[..., None] + self.rgb * (self.a * (1 - alpha))[..., None]) / np.maximum(out, 1e-6)[..., None], self.rgb)
-        self.a = out
+        self.over_rgb(np.array(color, dtype=float) / 255 * np.ones(self.rgb.shape), alpha)
 
     def over_rgb(self, rgb, alpha):
         alpha = np.clip(alpha, 0, 1)
@@ -57,9 +52,7 @@ class Canvas:
         self.a = out
 
     def image(self):
-        arr = np.dstack([self.rgb, self.a])
-        n = S
-        arr = arr.reshape(n, SS, n, SS, 4)
+        arr = np.dstack([self.rgb, self.a]).reshape(H, SS, W, SS, 4)
         a = arr[..., 3:4]
         rgb = (arr[..., :3] * a).sum(axis=(1, 3)) / np.maximum(a.sum(axis=(1, 3)), 1e-6)  # alpha-weighted downsample
         a = a.mean(axis=(1, 3))
@@ -69,36 +62,32 @@ class Canvas:
 def check_slices(im, name):
     a = np.asarray(im).astype(float)
     a = np.dstack([a[..., :3] * a[..., 3:4] / 255, a[..., 3]])  # premultiplied: what the eye gets
-    top, bottom = a[:L, L:S - R], a[S - R:, L:S - R]
-    left, right = a[L:S - R, :L], a[L:S - R, S - R:]
-    mid = a[L:S - R, L:S - R]
-    assert np.abs(top - top[:, :1]).max() <= 2 and np.abs(bottom - bottom[:, :1]).max() <= 2, name + ": top/bottom strip varies along x"
-    assert np.abs(mid - mid[:, :1]).max() <= 2, name + ": centre varies along x"
-    # the side strips and the centre may change down the image only as a ramp (they stretch); nothing to assert there
-    return left, right
+    cols, rows = a[:, SL:W - SR], a[ST:H - SB, :]
+    assert np.abs(cols - cols[:, :1]).max() <= 2.5, name + ": changes along x inside the stretching columns"
+    assert np.abs(rows - rows[:1, :]).max() <= 2.5, name + ": changes along y inside the stretching rows"
 
 
 x, y = grid()
 d = sdf(x, y)
 inside = sstep(0.5, -0.5, d)
+YB = H - SB  # where the bottom slice starts
 
 # ---------- gloss.png: the jelly button's light (over any colour) ----------
 c = Canvas()
-# bottom shade: the lower half sinks into shadow
-c.over((0, 0, 0), 0.34 * sstep(S * 0.5, S, y) * inside)
+# bottom shade: the lower part sinks into shadow
+c.over((0, 0, 0), 0.34 * sstep(YB, H, y) * inside)
 # the light that comes up through the jelly at the bottom
-c.over((255, 255, 255), 0.26 * band(d, -17, -5, 3.0) * sstep(S - 46, S - 22, y))
-# the gloss: a soft lit dome over the top half, 6 px in from the edge
-g = np.interp(y, [6, 34, 74, 80], [0.46, 0.33, 0.17, 0.0])
-c.over((255, 255, 255), g * sstep(-5.0, -7.0, d))
+c.over((255, 255, 255), 0.3 * band(d, -15, -5, 3.0) * sstep(YB + 2, YB + 16, y))
+# the gloss: a soft lit dome over the top, 5 px in from the edge, gone by the end of the top slice
+c.over((255, 255, 255), np.interp(y, [5, 14, ST - 1], [0.4, 0.3, 0.0]) * sstep(-4.0, -6.0, d))
 # the rim light: bright on top, thin down the sides, back a little at the bottom
-rim = np.interp(y, [0, 26, 84, S], [0.95, 0.85, 0.22, 0.5])
-c.over((255, 255, 255), rim * band(d, -4.6, -0.6, 0.8))
-# the specular: a short bright stroke and a dot on the top-left shoulder (inside the 64 px left slice)
-ang = np.deg2rad(-16)
-ex, ey = (x - 34) * np.cos(ang) - (y - 16.5) * np.sin(ang), (x - 34) * np.sin(ang) + (y - 16.5) * np.cos(ang)
-c.over((255, 255, 255), 0.92 * sstep(1.15, 0.75, np.hypot(ex / 15.0, ey / 4.3)))
-c.over((255, 255, 255), 0.9 * sstep(3.3, 2.1, np.hypot(x - 56.5, y - 12.5)))
+rim = np.interp(y, [0, 14, ST, YB, H], [0.92, 0.8, 0.26, 0.26, 0.48])
+c.over((255, 255, 255), rim * band(d, -3.4, -0.5, 0.7))
+# the specular: a short bright stroke and a dot on the top-left shoulder (inside the 48 px left slice)
+ang = np.deg2rad(-14)
+ex, ey = (x - 29) * np.cos(ang) - (y - 14.5) * np.sin(ang), (x - 29) * np.sin(ang) + (y - 14.5) * np.cos(ang)
+c.over((255, 255, 255), 0.85 * sstep(1.15, 0.7, np.hypot(ex / 10.5, ey / 3.3)))
+c.over((255, 255, 255), 0.8 * sstep(2.8, 1.7, np.hypot(x - 43.5, y - 10.5)))
 gloss = c.image()
 check_slices(gloss, "gloss")
 gloss.save(os.path.join(OUT, "gloss.png"))
@@ -107,22 +96,21 @@ gloss.save(os.path.join(OUT, "gloss.png"))
 # ---------- glassrim.png: the glass card's edge (over black see-through glass) ----------
 def glassrim(tinted):
     c = Canvas()
-    # a faint sheen down from the top, and a soft glow hugging the whole edge
-    c.over((255, 255, 255), np.interp(y, [0, 70, S], [0.085, 0.0, 0.0]) * inside)
-    c.over((255, 255, 255), 0.16 * np.exp(np.minimum(d, 0) / 7.0) * inside)
-    # a darker floor: glass is thicker at the bottom
-    c.over((0, 0, 0), 0.22 * sstep(S - 70, S, y) * inside)
-    # the corner shine: a white wedge in the top-left corner (TDS's corner notch), and a faint one bottom-right
-    c.over((255, 255, 255), 0.62 * sstep(50, 30, x + y) * sstep(-2.5, -4.5, d))
-    c.over((255, 255, 255), 0.2 * sstep(2 * S - 26, 2 * S - 15, x + y) * sstep(-2.5, -4.5, d))
+    # a faint sheen at the top, a soft glow hugging the whole edge, a darker floor (glass is thicker at the bottom)
+    c.over((255, 255, 255), np.interp(y, [0, ST - 1], [0.11, 0.0]) * inside)
+    c.over((255, 255, 255), 0.18 * np.exp(np.minimum(d, 0) / 6.0) * inside)
+    c.over((0, 0, 0), 0.22 * sstep(YB, H, y) * inside)
+    # the corner shine: a slanted white wedge in the top-left corner (TDS's corner notch), a faint one bottom-right
+    c.over((255, 255, 255), 0.72 * sstep(1.0, 0.72, x / 46.0 + y / 31.0) * sstep(-2.5, -4.5, d))
+    c.over((255, 255, 255), 0.22 * sstep(1.0, 0.72, (W - x) / 30.0 + (H - y) / 30.0) * sstep(-2.5, -4.5, d))
     # the rim light
-    a = np.interp(y, [0, 30, 80, S - 26, S], [1.0, 0.92, 0.42, 0.42, 0.7]) * band(d, -3.4, -0.4, 0.7)
+    a = np.interp(y, [0, 14, ST, YB, H], [1.0, 0.95, 0.5, 0.5, 0.8]) * band(d, -3.6, -0.4, 0.7)
     rgb = np.ones(x.shape + (3,))
     if tinted:
         gold, cyan = np.array([1.0, 0.74, 0.32]), np.array([0.42, 0.84, 1.0])
-        wg = sstep(31, 12, np.hypot(x, y - S))[..., None]           # bottom-left corner: warm
-        wc = sstep(31, 12, np.hypot(x - S, y))[..., None]           # top-right corner: cool
-        wb = (0.7 * sstep(31, 12, np.hypot(x - S, y - S)))[..., None]  # bottom-right: a little cool
+        wg = sstep(31, 12, np.hypot(x, y - H))[..., None]              # bottom-left corner: warm
+        wc = sstep(31, 12, np.hypot(x - W, y))[..., None]              # top-right corner: cool
+        wb = (0.7 * sstep(31, 12, np.hypot(x - W, y - H)))[..., None]  # bottom-right: a little cool
         rgb = rgb * (1 - wg) + gold * wg
         rgb = rgb * (1 - wc) + cyan * wc
         rgb = rgb * (1 - wb) + cyan * wb
@@ -142,10 +130,10 @@ for name, tinted in (("glassrim", True), ("glassrim_white", False)):
 
 # ---------- check sheet: the overlays 9-sliced over real colours, the way Roblox will draw them ----------
 def nine(im, w, h, corner):
-    scale = corner / R
-    l, t, r, b = [int(round(v * scale)) for v in (L, L, R, R)]
+    scale = min(corner / R, w / (SL + SR), h / (ST + SB))
+    l, t, r, b = [int(round(v * scale)) for v in (SL, ST, SR, SB)]
     out = Image.new("RGBA", (w, h))
-    xs, ys = [0, L, S - R, S], [0, L, S - R, S]
+    xs, ys = [0, SL, W - SR, W], [0, ST, H - SB, H]
     xd, yd = [0, l, w - r, w], [0, t, h - b, h]
     for i in range(3):
         for j in range(3):
