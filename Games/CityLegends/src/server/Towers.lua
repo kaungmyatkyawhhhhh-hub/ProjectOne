@@ -356,8 +356,28 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 	-- (in Monaco when the Riviera is in the place: Config.RivieraVenues.Sites.tower_<id>, square to the
 	-- world axes like the city's blocks)
 	local riv = if suite then nil else WestLayout.rivieraSite("tower_" .. t.id)
+	-- (owner, 30 Nov 2026: venues 1:1 from Google Maps) in Yangon a tower can be a real building
+	-- (tools/yangon/RealTowers.luau: Lotte Hotel Yangon, Kantharyar Centre): the lobby stands at that building's
+	-- entrance (site `lobby`, else the site itself), the penthouse inside its top floor (site `top`, `h` = the
+	-- building's height), the roof terrace only where the real one has a rooftop (`roof`); the plaza, canopy and
+	-- tower body are the building's own
+	local real: { [string]: any }? = nil
+	if not suite then
+		local sd = WestLayout.siteData("tower_" .. t.id)
+		local root = sd and sd.inside and Config.mapRoot()
+		if root and root:FindFirstChild("Landmarks") and root.Landmarks:FindFirstChild(sd.inside) then
+			real = sd
+		end
+	end
+	local function siteCF(s: { [string]: any }): CFrame
+		local p = Vector3.new(s.x, s.y, s.z)
+		return CFrame.lookAt(p, p + Vector3.new(s.fx, 0, s.fz).Unit)
+	end
 	if suite then
 		frame = suite.frame
+		cx, cz = frame.Position.X, frame.Position.Z
+	elseif real then
+		frame = siteCF(real.lobby or real)
 		cx, cz = frame.Position.X, frame.Position.Z
 	elseif riv then
 		frame = riv
@@ -374,10 +394,10 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 	local base = frame.Position
 	local groundY = base.Y -- (CURB for the towers)
 	local accent = t.accent
-	local yP = if suite then suite.yP else t.height - PH - 4 -- penthouse floor (local)
+	local yP = if suite then suite.yP elseif real then (real.h or t.height) - PH - 4 else t.height - PH - 4 -- penthouse floor (local)
 	local yR = yP + PH + 1.5 -- roof top
 	local withStreet = suite == nil
-	local withRoof = suite == nil or suite.roof
+	local withRoof = if real then real.roof == true else (suite == nil or suite.roof)
 	local tier = if suite and suite.tier then suite.tier else 4
 	local kitFurniture = suite ~= nil and suite.kitFurniture == true
 
@@ -522,7 +542,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 		kit.surfaceText(ind, Enum.NormalId.Front, if level == "lobby" then "L" elseif level == "penthouse" then "PH" else "R", accent, nil, nil, Enum.Font.GothamBold, Vector2.new(200, 60))
 		local panel = dbox(par, 1, 2.4, 0.3, x + 5, y + 5, z - 0.45, GOLD, Enum.Material.Metal, { reflectance = 0.3 })
 		dbox(par, 0.5, 0.5, 0.1, x + 5, y + 5.5, z - 0.62, accent, Enum.Material.Neon)
-		local options = if level == "lobby" then { "penthouse", "roof" } elseif level == "penthouse" then (if withRoof then { "lobby", "roof" } else { "lobby" }) else { "penthouse", "lobby" }
+		local options = if level == "lobby" then (if withRoof then { "penthouse", "roof" } else { "penthouse" }) elseif level == "penthouse" then (if withRoof then { "lobby", "roof" } else { "lobby" }) else { "penthouse", "lobby" }
 		local labels = { lobby = "Lobby", penthouse = t.levelName or "Penthouse", roof = "Roof: sky pool & helipad" }
 		for k, dest in options do
 			local p = prompt(panel, labels[dest], "Elevator", if k == 1 then Enum.KeyCode.E else Enum.KeyCode.R, 0, 10)
@@ -544,6 +564,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 
 	if withStreet then
 		---------------------------------------------------------------- street level
+		if not real then
 		local plaza = kit.lodGroup(model, "Plaza", base + Vector3.new(0, 20, 0), 520)
 		deco(plaza, Vector3.new(lot, 0.12, lot), CFrame.new(cx, groundY + 0.06, cz), Color3.fromRGB(56, 56, 62), Enum.Material.Granite)
 		-- glowing paving lines leading to the door
@@ -602,6 +623,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 				kit.tree(plaza, (frame * CFrame.new(sx * (lot / 2 - 18), 0, sz * (lot / 2 - 18))).Position)
 			end
 		end
+		end -- (not real: the real building has its own forecourt)
 
 		---------------------------------------------------------------- lobby
 		local lobby = kit.lodGroup(model, "Lobby", base + Vector3.new(0, LH / 2, 0), 360)
@@ -661,6 +683,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 		end
 
 		---------------------------------------------------------------- the tower body
+		if not real then
 		local fine = kit.lodGroup(model, "Facade", base + Vector3.new(0, t.height / 2, 0), 700 + t.height * 0.6)
 		local pal = kit.randomPalette("glass")
 		pal.body = Color3.fromRGB(16, 22, 32)
@@ -681,7 +704,16 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 			grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, GOLD), ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, accent) })
 			grad.Parent = label
 		end
+		end -- (not real)
 	end -- withStreet
+
+	-- (a real building: the penthouse is in its own top floor, a frame of its own)
+	if real then
+		frame = siteCF(real.top or real.lobby or real)
+		base = frame.Position
+		groundY = base.Y
+		cx, cz = base.X, base.Z
+	end
 
 	---------------------------------------------------------------- penthouse
 	local ph = kit.lodGroup(model, "Penthouse", base + Vector3.new(0, yP + PH / 2, 0), 380)
@@ -1041,11 +1073,14 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 		elevator(roof, kx, yR + 0.3, kz + 6.3, "roof")
 		-- spire on the kiosk corner of the roof
 		local spirePos = frame * CFrame.new(HF - 6, 0, HF - 6)
-		kit.spire(model, spirePos.Position.X, spirePos.Position.Z, groundY + yR + 0.3, 0.9)
+		if not real then -- (a real building has no spire)
+			kit.spire(model, spirePos.Position.X, spirePos.Position.Z, groundY + yR + 0.3, 0.9)
+		end
 	end -- withRoof
 
-	-- (2026-11-04 remodel) each tower its own landmark outside, and no neon anywhere
-	if withStreet then
+	-- (2026-11-04 remodel) each tower its own landmark outside, and no neon anywhere (not on a real building: its
+	-- outside is the real one)
+	if withStreet and not real then
 		Towers.dress(kit, model, t, at, { yP = yP, yR = yR })
 	end
 	Towers.noNeon(model)

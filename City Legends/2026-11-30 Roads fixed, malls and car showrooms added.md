@@ -130,3 +130,32 @@ Owner, 30 Nov: "check google 3d on roads how the enviroments and positions of th
   - The fast-travel spot is on the compound drive in front of the porch (`kerbDepth`, `kerbY`, which also work for any other venue).
 - **The old gems lot (35023, 18623)** is back to its 9 real buildings: pad and keep-out boxes in `ServerStorage.GemsMove_backup`, ground filled back up. One corner on the lot's edge still has a gap.
 - **Not checked in Play:** walking in, smashing a case, the shop and the alarm. The Edit build of the hall ran with no errors.
+
+## Lotte Hotel Yangon and Kantharyar Centre built as the real towers; the penthouses moved into them (owner: "Yes, do the towers"; saved v2558)
+- **Tool:** `tools/yangon/RealTowers.luau` (`ClaudeTools.RealTowers`: `build("lotte" | "kty")`, `undo`).
+  - Outlines and heights are from `build/landmarks/venues2_research.md` (OSM), checked on Google Maps satellite.
+  - New glass tiles from `tools/yangon/city/landmark_textures_towers.py`: tower_lotte 98952184591987, tower_kty_a 129205817500967, tower_kty_b 78472826564730.
+- **Lotte** (`Landmarks.LotteHotelYangon`):
+  - **Serviced-apartment tower (west), 312 studs (104 m):** light blue-grey glass with fine silver stripes.
+    - Open ground floor on dark grey round columns, paved, with a walkway to Pyay Rd.
+    - The OSM outline grew 5% so the game's 84-stud penthouse fits inside the wedge.
+  - **Hotel tower (east):** a long slab with a rounded lake end, on a curved 3-storey podium (glass under a grey stone band, silver fins on the drive side, grass roof).
+  - **Porte-cochère:** a dark flat canopy on round silver columns, LOTTE HOTEL YANGON in white on its fascia, red-and-cream checker pavers, and a round planted island.
+  - **Lakeside deck:** grey stone, a turquoise infinity pool with a black rim, 7 palms, black chairs.
+  - The old lot's pad is gone; it and the keep-out box are in `ServerStorage.RealTowers_old`.
+- **Kantharyar** (`Landmarks.KantharyarCentre`):
+  - **Podium:** 66 studs tall over the whole OSM block, with the mall door on Kan Yeiktha Rd.
+    - The door has a big flat dark-grey canopy on slim dark columns, KANTHARYAR SHOPPING CENTRE on its top edge, KANTHARYAR on the wall above, and black planters.
+  - **NE tower:** blue-grey glass with dark stripes and a dark crown band. The real crown carries a hotel brand, left off.
+  - **NW tower:** pale blue glass with stacked corner balconies on its lake face. Photo 01 is taken from the lake looking south, so its left is east.
+  - **SW tower:** the residence, with a white balcony grid.
+  - **SE tower:** the office.
+- **The penthouse towers (`Towers.lua`, sites `tower_aurum` / `tower_crown`) now use the real buildings** (`inside`, `lobby` / `top`, `h`, `roof`):
+  - **Lotte:** the glass lobby with lifts and the sales desk stands in the serviced-apartment tower's open ground floor, facing Pyay Rd. The penthouse is in its top floor, where the outer glass is see-through.
+    - No roof terrace, because no rooftop shows in any photo; the lift offers Penthouse only.
+  - **Kantharyar:** the lobby is just inside the mall door. The penthouse is in the residence tower's top floor, with the roof terrace (pool, telescope, helipad): the real building has a rooftop pool.
+  - The game's own tower bodies, plazas, stone piers, gold crown and spire are left off; the real building is the outside.
+  - The fast-travel spots are on Pyay Rd and Kan Yeiktha Rd.
+- **Not checked in Play:** riding the lifts, buying a penthouse, the party mode and the roof.
+  - The Edit build of both runs with no errors.
+  - Lobby floors are at 65.0 / 34.6; penthouse floors at 342.9 / 253.5.
