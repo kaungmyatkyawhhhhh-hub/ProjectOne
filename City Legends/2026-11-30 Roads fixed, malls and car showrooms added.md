@@ -80,7 +80,7 @@ Research: `build/landmarks/venues2_research.md` (dated YouTube frames 2024-2026)
 - **Myanmar Gems Museum:** no photo of the building exists online (only satellite: terracotta hip roofs). Not changed; a photo from the owner is needed. The venue site is also ~330 studs from the real spot (35224, 18355).
 
 ## The bank moved into the UFC (owner, 30 Nov: "Yes, move it"; saved v2548)
-Research: `build/landmarks/ufc_bank_research.md` (Google photo Mar 2026, ATM lobby Jan 2023, UFC lobby 2019 / Jan 2024).
+Research: [[2026-11-30 Research - CB Bank UFC inside and surroundings]] (copy of `build/landmarks/ufc_bank_research.md`) (Google photo Mar 2026, ATM lobby Jan 2023, UFC lobby 2019 / Jan 2024).
 - **The game's CB Bank is now the real CB Bank in the UFC's east wing.** `Config.YangonVenues.Sites.bank` = the hall frame inside `Landmarks.CBBankHeadOffice` (`inside = "CBBankHeadOffice"`, 70 x 100, 22 high), and `Bank.buildInside` builds only the inside. The fast travel spot is in Maha Bandula Road's near lane (`kerbDepth`).
 - **Inside, from the photos:**
   - A cream stone floor, white ceiling with downlights, a curved bulkhead with a warm cove and a blue LED strip.
