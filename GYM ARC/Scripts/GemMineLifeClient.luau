@@ -53,37 +53,47 @@ end
 local function start(gym: Instance)
 	local dress = gym:FindFirstChild("RoomDress")
 	if not dress then return end
-	-- sounds
 	loops = {}
 	local shots = { Drip = {}, Clink = {} }
-	for _, d in dress:GetDescendants() do
-		if d:IsA("Sound") then
-			if d.Looped then table.insert(loops, d) elseif shots[d:GetAttribute("Kind")] then table.insert(shots[d:GetAttribute("Kind")], d) end
+	local carts, cartSounds, lanterns, core = {}, {}, {}, nil
+	local seen = {}
+	-- (the room streams in piece by piece: the far end can arrive seconds after you walk in, so this runs again every 3 s)
+	local function collect()
+		for _, d in dress:GetDescendants() do
+			if seen[d] then continue end
+			if d:IsA("Sound") then
+				seen[d] = true
+				if d.Looped then
+					table.insert(loops, d) d.Volume = 0 d:Play() fade(d, d:GetAttribute("Vol") or 0.2)
+				elseif shots[d:GetAttribute("Kind")] then
+					table.insert(shots[d:GetAttribute("Kind")], d)
+				end
+			elseif d:IsA("PointLight") and d:GetAttribute("Base") then
+				seen[d] = true
+				if d.Parent and d.Parent.Name == "GeodeCore" then core = d elseif d.Name == "LanternLight" then table.insert(lanterns, d) end
+			end
+		end
+		local track = gym:FindFirstChild("Track")
+		for _, c in (if track then track:GetChildren() else {}) do
+			if not seen[c] and c:IsA("Model") and c:GetAttribute("LoopS") and c.PrimaryPart then
+				seen[c] = true
+				table.insert(carts, { root = c.PrimaryPart, s = c:GetAttribute("LoopS"), off = c:GetAttribute("LoopOff"), y = c:GetAttribute("LoopY") })
+				local snd = c.PrimaryPart:FindFirstChild("Wheels")
+				if snd and snd:IsA("Sound") then
+					table.insert(loops, snd) table.insert(cartSounds, snd)
+					snd.Volume = 0 snd:Play() fade(snd, snd:GetAttribute("Vol") or 0.2)
+				end
+			end
 		end
 	end
-	local carts, cartSounds = {}, {}
-	local track = gym:FindFirstChild("Track")
-	for _, c in (if track then track:GetChildren() else {}) do
-		if c:IsA("Model") and c:GetAttribute("LoopS") and c.PrimaryPart then
-			table.insert(carts, { root = c.PrimaryPart, s = c:GetAttribute("LoopS"), off = c:GetAttribute("LoopOff"), y = c:GetAttribute("LoopY") })
-			local snd = c.PrimaryPart:FindFirstChild("Wheels")
-			if snd and snd:IsA("Sound") then table.insert(loops, snd) table.insert(cartSounds, snd) end
-		end
-	end
-	for _, s in loops do s.Volume = 0 s:Play() fade(s, s:GetAttribute("Vol") or 0.2) end
-	-- lights
-	local lanterns, core = {}, nil
-	for _, d in dress:GetDescendants() do
-		if d:IsA("PointLight") and d:GetAttribute("Base") then
-			if d.Parent and d.Parent.Name == "GeodeCore" then core = d elseif d.Name == "LanternLight" then table.insert(lanterns, d) end
-		end
-	end
+	collect()
 
 	local travelled, speed, t = 0, 1, 0
-	local nextDrip, nextClink = 2, 9
+	local nextDrip, nextClink, nextScan = 2, 9, 3
 	local rng = Random.new()
 	conn = RunService.Heartbeat:Connect(function(dt)
 		t += dt
+		if t > nextScan then nextScan = t + 3 collect() end
 		-- carts: all wait while you are close to one
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		local near = false

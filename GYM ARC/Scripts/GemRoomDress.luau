@@ -132,8 +132,8 @@ local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Roun
 	{ "GeodeCore", Vector3.new(209, -15.5, 138), "#52E5FF", 2.0, 30 }, { "GeodeRim", Vector3.new(210.2, -7.5, 138), "#CD75F5", 0.7, 18 },
 	{ "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
 	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
-	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.4, 26 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.4, 26 },
-	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.4, 26 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.4, 26 },
+	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.4, 22 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.4, 22 },
+	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.4, 22 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.4, 22 },
 }
 local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } } -- the rail loop's centre line (x, z)
 
@@ -406,7 +406,7 @@ local OLD = { -- folder / model, part name, new hex
 	{ "Rubble", "Rock", "#3C3A52" }, { "Descent", "UnderStairs", "#3C3A52" }, { "FlintStage", "RimRock", "#3C3A52" }, { "FlintStage", "Step", "#454360" },
 }
 local RUBBLE = { ["2f2c36"] = "#292738", ["3b3742"] = "#33314A", ["4a4553"] = "#3C3A52", ["55505c"] = "#55526C" }
-local LAMPS = { { 85, "#DFE3FF", 0.95, 46 }, { 150, "#DFE3FF", 0.95, 46 }, { 196, "#DFE3FF", 0.95, 46 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
+local LAMPS = { { 85, "#DFE3FF", 0.95, 40 }, { 150, "#DFE3FF", 0.95, 40 }, { 196, "#DFE3FF", 0.95, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)
 	local gym = workspace.Town.GemMineGym
