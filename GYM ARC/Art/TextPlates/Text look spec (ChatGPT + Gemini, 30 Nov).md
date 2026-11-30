@@ -48,6 +48,13 @@ FROST TITAN centre 20%, 88% wide. LEGENDARY SKIN on a gold ribbon, centre 41%, 5
 - Window title: 0.04 s after the panel, 0.18 s (Y +8 to 0, fade in, scale 0.96 to 1, Quart Out); out 0.10 s.
 - No idle shimmer on normal titles.
 
+## Review rounds
+| Round | ChatGPT (Titan sign / world signs / HUD / store) | Gemini (same order) | What they asked for |
+|---|---|---|---|
+| 1 | 9.6 / 9.2 / 9.0 / 8.8 | 7.5 / 7.0 / 6.0 / 6.5 | Small text bigger everywhere (tile words +20%, numbers +15%, prices +25%, descriptions +15%, sign sub-lines); Gemini: outlines 9-10% and depth 8.5% (ChatGPT: keep about 5%); the HUD pills, window and buttons still had the old flat plates; a lamp hangs in front of the CHRISTMAS STRONGMAN banner. |
+
+Round 2 answer: outlines 7% (signs 6.5%), depth 8% (signs 8.5%), every role size 1 to 4 px up, tile words 12 px, top bar numbers 18 px, pill plate (lit top band, body, dark lip, lit rim), toast headline 18 px with an outline and a small pop, nameplate outline 2.8 px.
+
 ## Uploaded art ids
 - plate face (grey, tinted in code): 109634047000681
 - plate rim (grey, tinted): 116202457466589
