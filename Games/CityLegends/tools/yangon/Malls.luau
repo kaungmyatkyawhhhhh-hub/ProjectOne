@@ -97,6 +97,13 @@ function M.undo(name: string): string
 	local sub = store and store:FindFirstChild(nm)
 	local n = 0
 	if sub then
+		local tb = sub:FindFirstChild("TerrainBefore")
+		if tb and tb:IsA("TerrainRegion") then
+			local c = tb:GetAttribute("Corner")
+			if typeof(c) == "Vector3" then
+				workspace.Terrain:PasteRegion(tb, Vector3int16.new(c.X, c.Y, c.Z), true)
+			end
+		end
 		for _, d in sub:GetDescendants() do
 			if d:GetAttribute("OrigParent") then
 				restore(d)
@@ -267,6 +274,34 @@ function M.build(name: string): string
 		return r ~= nil and r.Instance:GetAttribute("RoadBox") == "R"
 	end
 	local skipped = 0
+
+	-- the lot's terrain over the paving is cut away (above y0 inside the polygon); the old terrain is kept as a
+	-- TerrainRegion in storage (M.undo pastes it back)
+	local function clearTerrain(poly: { any }, y0: number)
+		local T = workspace.Terrain
+		local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+		for _, p in poly do
+			x0, x1, z0, z1 = math.min(x0, p[1]), math.max(x1, p[1]), math.min(z0, p[2]), math.max(z1, p[2])
+		end
+		-- (CopyRegion works in 4-stud voxels)
+		local vmin = Vector3int16.new(math.floor(x0 / 4), math.floor((y0 - 8) / 4), math.floor(z0 / 4))
+		local vmax = Vector3int16.new(math.ceil(x1 / 4), math.ceil((y0 + 24) / 4), math.ceil(z1 / 4))
+		local copy = T:CopyRegion(Region3int16.new(vmin, vmax))
+		copy.Name = "TerrainBefore"
+		copy:SetAttribute("Corner", Vector3.new(vmin.X, vmin.Y, vmin.Z)) -- (in voxels)
+		copy.Parent = sub
+		local n = 0
+		for x = x0 + 2, x1, 4 do
+			for z = z0 + 2, z1, 4 do
+				if L.inside(poly, x, z) then
+					T:FillBlock(CFrame.new(x, y0 + 12.1, z), Vector3.new(4, 24, 4), Enum.Material.Air)
+					n += 1
+				end
+			end
+			task.wait()
+		end
+		table.insert(notes, n .. " terrain columns cleared")
+	end
 
 	local G: number
 	if name == "junction" then
@@ -564,6 +599,15 @@ function M.build(name: string): string
 		block(root, "SkyBridge", data.bridge, G + 60, G + 75, { { 0, 15, TEX.tband, 30, 30, WHITE } }, Color3.fromRGB(200, 200, 200), { parapet = 1 })
 		-- the plaza: grey striped paving between the blocks, palms in square planters
 		local plaza = L.folder(root, "Plaza")
+		clearTerrain(data.site, G + 0.1)
+		local clock = ServerStorage:FindFirstChild("MallsKit") and ServerStorage.MallsKit:FindFirstChild("MeltingClock")
+		if clock then
+			-- the giant white spiral "melting clock" on the plaza (Dec 2025 frames; a generated mesh)
+			local c = clock:Clone()
+			local cf, size = c:GetBoundingBox()
+			c:PivotTo(CFrame.new(26380, G + 0.2 + size.Y / 2, 31230) * cf:ToObjectSpace(c:GetPivot()))
+			c.Parent = plaza
+		end
 		L.fill(plaza, "Paving", data.site, function()
 			return G + 0.2
 		end, 0.5, Color3.fromRGB(176, 176, 172), Enum.Material.Pavement, L.deco({ CanCollide = true, CanQuery = true, MaterialVariant = L.variant("CentralPaving") }))
