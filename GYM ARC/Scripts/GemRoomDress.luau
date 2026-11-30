@@ -16,12 +16,12 @@ local STEP = 24
 local PROPS = { "Frame", "Lantern", "SeamA", "SeamB", "SeamC", "Stalac", "Geode", "LedgeA", "LedgeB", "Buttress", "Pillar", "ClusterL", "ClusterS", "StalagA", "StalagB", "Crate", "CrateOre", "OrePile", "Barrel", "PlanksA", "PlanksB", "RubbleA", "RubbleB", "Pool", "Rib", "Ballast", "SlabA", "SlabB" }
 local TRIS = { Frame = 264, Lantern = 96, SeamA = 156, SeamB = 104, SeamC = 208, Stalac = 82, Geode = 1013, LedgeA = 58, LedgeB = 54, Buttress = 92, Pillar = 182, ClusterL = 110, ClusterS = 54, StalagA = 50, StalagB = 54, Crate = 164, CrateOre = 334, OrePile = 92, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 144, RubbleB = 60, Pool = 266, Rib = 126, Ballast = 25, SlabA = 22, SlabB = 19 }
 local PAL = { -- round 2 (both reviewers: "purple soup"): grey-violet slate rock, darker oak, toned crystals
-	RockL = "#55526C", RockM = "#3C3A52", RockD = "#292738", GRockM = "#33314A", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
+	RockL = "#5A5862", RockM = "#45434D", RockD = "#2F2E37", GRockM = "#3A3842", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
 	Timber = "#644334", TimberL = "#7A5338", TimberD = "#44291E", Iron = "#3B3945", Bolt = "#777181",
 	Cyan = "#42C6E8", CyanD = "#226B9E", CyanL = "#B6F4FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
 	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB",
 	Tip = "#C53DFF", Gold = "#EFC34D", GoldL = "#FFE498", Basin = "#10344D", Water = "#168EAF", WaterL = "#6ADBE9",
-	Gravel = "#33323F", GravelL = "#403F4E", SlabL = "#474759", SlabM = "#3F3F51", SlabD = "#2F2F3E" }
+	Gravel = "#35343B", GravelL = "#414047", SlabL = "#4A4952", SlabM = "#424149", SlabD = "#34333A" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
 local NEON = { Glow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true } -- lantern cores and crystal tips only
 local GEM = {
@@ -390,9 +390,9 @@ function M.Rock()
 		if T:GetAttribute(key) == nil then T:SetAttribute(key, T:GetMaterialColor(base)) end
 		T:SetMaterialColor(base, Color3.new(1, 1, 1))
 	end
-	variant("GemMine_FacetRock", Enum.Material.Cobblestone, "106991427124273")
-	variant("GemMine_FacetFloor", Enum.Material.Sandstone, "109504607119794")
-	variant("GemMine_FacetCeil", Enum.Material.Salt, "86673863626582")
+	variant("GemMine_FacetRock", Enum.Material.Cobblestone, "83496215806653")
+	variant("GemMine_FacetFloor", Enum.Material.Sandstone, "76993229028738")
+	variant("GemMine_FacetCeil", Enum.Material.Salt, "139499670869116")
 	local function swap(lo, hi, from, to) T:ReplaceMaterial(Region3.new(lo, hi):ExpandToGrid(4), 4, from, to) end
 	for _, m in { Enum.Material.Slate, Enum.Material.Rock, Enum.Material.Basalt } do swap(Vector3.new(60, -36, 86), Vector3.new(222, -4, 176), m, Enum.Material.Cobblestone) end
 	swap(Vector3.new(60, -4, 86), Vector3.new(222, 16, 176), Enum.Material.Slate, Enum.Material.Cobblestone) -- the dome over the stage (Rock up there is the hill outside)
@@ -402,10 +402,10 @@ end
 
 -- Old grey rock pieces and the three white chandelier lamps join the palette and the three zones. Old values in attributes.
 local OLD = { -- folder / model, part name, new hex
-	{ "CeilPanels", "Rock", "#3A3850" }, { "CeilPanels", "RockDark", "#2C2B3E" }, { "CeilingRock", "Rock", "#3C3A52" }, { "CeilingRock", "RockDark", "#292738" },
-	{ "Rubble", "Rock", "#3C3A52" }, { "Descent", "UnderStairs", "#3C3A52" }, { "FlintStage", "RimRock", "#3C3A52" }, { "FlintStage", "Step", "#454360" },
+	{ "CeilPanels", "Rock", "#38363E" }, { "CeilPanels", "RockDark", "#302E35" }, { "CeilingRock", "Rock", "#45434D" }, { "CeilingRock", "RockDark", "#2F2E37" },
+	{ "Rubble", "Rock", "#45434D" }, { "Descent", "UnderStairs", "#45434D" }, { "FlintStage", "RimRock", "#45434D" }, { "FlintStage", "Step", "#4D4B56" },
 }
-local RUBBLE = { ["2f2c36"] = "#292738", ["3b3742"] = "#33314A", ["4a4553"] = "#3C3A52", ["55505c"] = "#55526C" }
+local RUBBLE = { ["2f2c36"] = "#2F2E37", ["3b3742"] = "#3A3842", ["4a4553"] = "#45434D", ["55505c"] = "#5A5862" }
 local LAMPS = { { 85, "#DFE3FF", 0.95, 40 }, { 150, "#DFE3FF", 0.95, 40 }, { 196, "#DFE3FF", 0.95, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)

@@ -13,14 +13,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP = 24
 R = random.Random(4)
 PAL = {
-    "RockL": "#55526C", "RockM": "#3C3A52", "RockD": "#292738", "GRockM": "#33314A",
+    "RockL": "#5A5862", "RockM": "#45434D", "RockD": "#2F2E37", "GRockM": "#3A3842",
     "Inner": "#18283E", "Inner2": "#1F2547", "Crevice": "#171326",
     "Timber": "#644334", "TimberL": "#7A5338", "TimberD": "#44291E", "Iron": "#3B3945", "Bolt": "#777181",
     "Cyan": "#38CDE8", "CyanD": "#16769E", "CyanL": "#AEF5FF", "Mag": "#C447E8", "MagD": "#7736AB", "MagL": "#EBA3F5",
     "Cry": "#38CDE8", "CryD": "#16769E", "CryL": "#AEF5FF",          # clusters: recoloured cyan or magenta in Studio
     "Glow": "#FFD166", "LBody": "#30232B", "SeamGlow": "#C447E8", "SeamGlowL": "#EBA3F5", "SeamD": "#7736AB", "Tip": "#C53DFF",
     "Gold": "#EFC34D", "GoldL": "#FFE498", "Basin": "#10344D", "Water": "#168EAF", "WaterL": "#6ADBE9", "Ref": "#FF00FF",
-    "Gravel": "#33323F", "GravelL": "#403F4E", "SlabL": "#474759", "SlabM": "#3F3F51", "SlabD": "#2F2F3E",
+    "Gravel": "#35343B", "GravelL": "#414047", "SlabL": "#4A4952", "SlabM": "#424149", "SlabD": "#34333A",
 }
 ROCK = ("RockL", "RockM", "RockD"); GROCK = ("RockL", "GRockM", "RockD"); WOOD = ("TimberL", "Timber", "TimberD")
 CYAN = ("CyanL", "Cyan", "CyanD"); MAG = ("MagL", "Mag", "MagD"); CRY = ("CryL", "Cry", "CryD"); GOLD = ("GoldL", "Gold", "Gold")
