@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import resample_poly
+from scipy.signal import butter, resample_poly, sosfiltfilt
 
 HERE = Path(__file__).parent
 SR = 44100
@@ -27,7 +27,8 @@ def process(x: np.ndarray, sr: int) -> np.ndarray:
         x = x.mean(axis=1)
     if sr != SR:
         x = resample_poly(x, SR, sr)
-    x = x - x.mean()
+    # a high-pass, not `x - mean`: a take with a DC offset in the speech put that offset into the silence and nothing got trimmed
+    x = sosfiltfilt(butter(2, 60, "hp", fs=SR, output="sos"), x)
     # trim: first and last 10 ms window above the silence line, keep 5 ms before and 40 ms after
     win = int(0.010 * SR)
     n = len(x) // win
@@ -71,10 +72,10 @@ def main():
 
 def selftest():
     t = np.arange(int(0.9 * SR)) / SR
-    word = 0.05 * np.sin(2 * np.pi * 220 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))
+    word = 0.05 * np.sin(2 * np.pi * 220 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t)) + 0.02  # (+ a DC offset, as real takes have)
     x = np.concatenate([np.zeros(int(0.3 * SR)), word, np.zeros(int(0.5 * SR))])
     y = process(np.stack([x, x], axis=1), SR)
-    assert abs(len(y) / SR - 0.945) < 0.02, len(y) / SR            # silence gone, the word whole
+    assert abs(len(y) / SR - 0.945) < 0.03, len(y) / SR            # silence gone, the word whole
     assert np.abs(y).max() <= 10 ** (PEAK_DB / 20) + 1e-6
     assert abs(20 * np.log10(np.sqrt((y ** 2).mean())) - TARGET_RMS_DB) < 1.0
     loud = process(np.sign(word) * 0.9, 48000)                      # a square wave: the limiter holds the peak

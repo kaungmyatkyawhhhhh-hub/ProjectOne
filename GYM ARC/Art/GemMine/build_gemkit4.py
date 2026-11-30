@@ -43,7 +43,7 @@ def hull(p, tones, pts, gem=False):
     bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         n = f.normal; s = n.dot(LIGHT)
-        if gem: k = 0 if s > 0.38 else (2 if s < -0.25 else 1)
+        if gem: k = 0 if n.z > 0.45 else (2 if s < -0.25 else 1)      # tip facets light, body = the saturated main tone, far side dark
         elif n.z > 0.7: k = 0
         elif n.z < -0.45: k = 2
         else: k = 0 if s > 0.42 else (2 if s < -0.3 else 1)
@@ -173,10 +173,13 @@ for k in range(len(ring) - 1): add("Geode", "Inner" if k % 3 else "Inner2", [cen
 crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.6, 9.0, 6, 0.3)                 # the giant one
 for (x, z, dx, dz, ln, r) in ((-2.3, 1.2, -0.25, 1, 4.6, 0.8), (2.4, 1.0, 0.3, 1, 4.0, 0.75), (-1.0, 0.9, -0.1, 1, 3.2, 0.6), (1.2, 0.8, 0.12, 1, 3.4, 0.62)):
     crystal("Geode", CYAN, o + Vector((x, -1.9, z)), (dx, -0.12, dz), r, ln, 6, 0.32)                    # medium cyan, lower interior
-for k in range(12):                                                                                       # magenta lines the rim, pointing in and out of the wall
-    a = math.radians(6 + k * 15.5); rim = o + Vector((math.cos(a) * 5.7, -1.1, cz + math.sin(a) * 5.5))
-    d = Vector((-math.cos(a) * 0.75 + R.uniform(-0.25, 0.25), -0.6, -math.sin(a) * 0.75 + 0.2)).normalized()
-    crystal("Geode", MAG, rim, d, 0.55 + R.uniform(0, 0.2), 2.0 + R.uniform(0, 1.3), 6, 0.34)
+a_deg = 4.0                                                                                               # magenta lines the rim: uneven sizes and gaps (an even ring read as a candy cane)
+while a_deg < 178:
+    a = math.radians(a_deg); big = R.random() < 0.4
+    rim = o + Vector((math.cos(a) * (5.8 + R.uniform(-0.3, 0.2)), -1.1, cz + math.sin(a) * (5.6 + R.uniform(-0.3, 0.2))))
+    d = Vector((-math.cos(a) * 0.8 + R.uniform(-0.35, 0.35), -0.45 - R.uniform(0, 0.4), -math.sin(a) * 0.8 + R.uniform(0, 0.4))).normalized()
+    crystal("Geode", MAG, rim, d, (0.8 if big else 0.42) + R.uniform(0, 0.15), (3.4 if big else 1.5) + R.uniform(0, 0.9), 6, 0.36)
+    a_deg += (19 if big else 11) + R.uniform(0, 6)
 for (x, t) in ((-6.3, MAG), (-4.4, CYAN), (4.6, MAG), (6.4, CYAN)):                                      # small clusters, lower outer edges
     for j in range(3): crystal("Geode", t, o + Vector((x + (j - 1) * 0.45, -3.2, 0.2)), ((j - 1) * 0.35, -0.1, 1), 0.34, 1.5 + R.uniform(0, 1.0), 5, 0.35)
 for x in (-7.4, -3.4, 0.2, 3.6, 7.3): rock("Geode", ROCK, o + Vector((x, -3.0 + R.uniform(-0.3, 0.3), 0)), (3.2, 2.2, 1.3), n=10)

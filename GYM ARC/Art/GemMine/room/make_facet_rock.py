@@ -28,3 +28,5 @@ def build(tones, weights, name):
 
 build(["#382E53", "#51466F", "#211A38", "#453A63"], [0.45, 0.22, 0.13, 0.20], "facet_rock.png")
 build(["#29213F", "#45345F", "#171326", "#332A4E"], [0.50, 0.18, 0.12, 0.20], "facet_rock_dark.png")
+# the floor: calmer (the wall map's darkest facets read as holes underfoot), light patches on the floor's dark
+build(["#3A304E", "#453A5E", "#59496F", "#342B48"], [0.50, 0.25, 0.15, 0.10], "facet_floor.png")

@@ -1,118 +1,118 @@
 | Trainer | Slot | Take | Length s | Fits |
 |---|---|---|---|---|
-| AtlasCoach | a | 1 | 1.78 | RETAKE (too long) |
-| AtlasCoach | a | 2 | 1.61 | RETAKE (too long) |
-| AtlasCoach | a | 3 | 1.38 | RETAKE (too long) |
-| AtlasCoach | b | 1 | 1.24 | RETAKE (too long) |
-| AtlasCoach | b | 2 | 1.12 | RETAKE (too long) |
-| AtlasCoach | b | 3 | 1.01 | RETAKE (too long) |
-| BlazeCoach | a | 1 | 1.05 | ok |
-| BlazeCoach | a | 2 | 0.94 | ok |
-| BlazeCoach | a | 3 | 0.85 | ok |
-| BlazeCoach | b | 1 | 0.65 | ok |
-| BlazeCoach | b | 2 | 0.61 | ok |
-| BlazeCoach | b | 3 | 0.61 | ok |
-| GEApollo | a | 1 | 1.59 | RETAKE (too long) |
-| GEApollo | a | 2 | 1.47 | RETAKE (too long) |
-| GEApollo | a | 3 | 1.38 | RETAKE (too long) |
-| GEApollo | b | 1 | 1.21 | RETAKE (too long) |
-| GEApollo | b | 2 | 1.16 | RETAKE (too long) |
-| GEApollo | b | 3 | 0.96 | ok |
-| GEFrankie | a | 1 | 1.35 | RETAKE (too long) |
-| GEFrankie | a | 2 | 1.25 | RETAKE (too long) |
-| GEFrankie | a | 3 | 1.15 | ok |
-| GEFrankie | b | 1 | 0.92 | ok |
-| GEFrankie | b | 2 | 0.86 | ok |
-| GEFrankie | b | 3 | 0.77 | ok |
-| GEGino | a | 1 | 1.20 | RETAKE (too long) |
-| GEGino | a | 2 | 1.06 | ok |
-| GEGino | a | 3 | 0.99 | ok |
-| GEGino | b | 1 | 0.71 | ok |
-| GEGino | b | 2 | 0.66 | ok |
-| GEGino | b | 3 | 0.62 | ok |
-| GEMax | a | 1 | 1.47 | RETAKE (too long) |
-| GEMax | a | 2 | 1.36 | RETAKE (too long) |
-| GEMax | a | 3 | 1.21 | RETAKE (too long) |
-| GEMax | b | 1 | 0.93 | ok |
-| GEMax | b | 2 | 0.84 | ok |
-| GEMax | b | 3 | 0.82 | ok |
-| GESunny | a | 1 | 1.76 | RETAKE (too long) |
-| GESunny | a | 2 | 1.62 | RETAKE (too long) |
-| GESunny | a | 3 | 1.54 | RETAKE (too long) |
-| GESunny | b | 1 | 1.09 | RETAKE (too long) |
-| GESunny | b | 2 | 1.02 | RETAKE (too long) |
-| GESunny | b | 3 | 0.98 | ok |
-| HFHeracles | a | 1 | 1.38 | RETAKE (too long) |
-| HFHeracles | a | 2 | 1.20 | ok |
-| HFHeracles | a | 3 | 1.11 | ok |
-| HFHeracles | b | 1 | 1.18 | RETAKE (too long) |
-| HFHeracles | b | 2 | 1.08 | RETAKE (too long) |
-| HFHeracles | b | 3 | 1.04 | RETAKE (too long) |
-| HFMarcus | a | 1 | 1.48 | RETAKE (too long) |
-| HFMarcus | a | 2 | 1.40 | RETAKE (too long) |
-| HFMarcus | a | 3 | 1.19 | ok |
-| HFMarcus | b | 1 | 1.08 | RETAKE (too long) |
-| HFMarcus | b | 2 | 1.01 | RETAKE (too long) |
-| HFMarcus | b | 3 | 0.95 | ok |
-| HFReyes | a | 1 | 1.30 | RETAKE (too long) |
-| HFReyes | a | 2 | 1.19 | ok |
-| HFReyes | a | 3 | 0.98 | ok |
-| HFReyes | b | 1 | 0.89 | ok |
-| HFReyes | b | 2 | 0.85 | ok |
-| HFReyes | b | 3 | 0.76 | ok |
-| HFTitan | a | 1 | 1.46 | RETAKE (too long) |
-| HFTitan | a | 2 | 1.33 | RETAKE (too long) |
-| HFTitan | a | 3 | 1.21 | RETAKE (too long) |
-| HFTitan | b | 1 | 0.98 | ok |
-| HFTitan | b | 2 | 0.88 | ok |
-| HFTitan | b | 3 | 0.82 | ok |
-| MoneyCoach | a | 1 | 1.68 | RETAKE (too long) |
-| MoneyCoach | a | 2 | 1.51 | RETAKE (too long) |
-| MoneyCoach | a | 3 | 1.35 | RETAKE (too long) |
-| MoneyCoach | b | 1 | 1.14 | RETAKE (too long) |
-| MoneyCoach | b | 2 | 1.05 | RETAKE (too long) |
-| MoneyCoach | b | 3 | 0.94 | ok |
-| PLBull | a | 1 | 1.41 | RETAKE (too long) |
-| PLBull | a | 2 | 1.32 | RETAKE (too long) |
-| PLBull | a | 3 | 1.19 | ok |
-| PLBull | b | 1 | 0.91 | ok |
-| PLBull | b | 2 | 0.91 | ok |
-| PLBull | b | 3 | 0.86 | ok |
-| PLCarla | a | 1 | 1.52 | RETAKE (too long) |
-| PLCarla | a | 2 | 1.36 | RETAKE (too long) |
-| PLCarla | a | 3 | 1.27 | RETAKE (too long) |
-| PLCarla | b | 1 | 0.85 | ok |
-| PLCarla | b | 2 | 0.75 | ok |
-| PLCarla | b | 3 | 0.69 | ok |
-| PLGoliath | a | 1 | 1.66 | RETAKE (too long) |
-| PLGoliath | a | 2 | 1.48 | RETAKE (too long) |
-| PLGoliath | a | 3 | 1.34 | RETAKE (too long) |
-| PLGoliath | b | 1 | 1.27 | RETAKE (too long) |
-| PLGoliath | b | 2 | 1.12 | RETAKE (too long) |
-| PLGoliath | b | 3 | 1.04 | RETAKE (too long) |
-| PLGus | a | 1 | 1.79 | RETAKE (too long) |
-| PLGus | a | 2 | 1.65 | RETAKE (too long) |
-| PLGus | a | 3 | 1.43 | RETAKE (too long) |
-| PLGus | b | 1 | 0.97 | ok |
-| PLGus | b | 2 | 0.90 | ok |
-| PLGus | b | 3 | 0.83 | ok |
-| PLViktor | a | 1 | 1.84 | RETAKE (too long) |
-| PLViktor | a | 2 | 1.68 | RETAKE (too long) |
-| PLViktor | a | 3 | 1.46 | RETAKE (too long) |
-| PLViktor | b | 1 | 1.15 | RETAKE (too long) |
-| PLViktor | b | 2 | 1.08 | RETAKE (too long) |
-| PLViktor | b | 3 | 1.00 | RETAKE (too long) |
-| PumpCoach | a | 1 | 1.13 | ok |
-| PumpCoach | a | 2 | 1.06 | ok |
-| PumpCoach | a | 3 | 0.98 | ok |
-| PumpCoach | b | 1 | 0.80 | ok |
-| PumpCoach | b | 2 | 0.70 | ok |
-| PumpCoach | b | 3 | 0.68 | ok |
-| ShadeCoach | a | 1 | 1.57 | RETAKE (too long) |
-| ShadeCoach | a | 2 | 1.41 | RETAKE (too long) |
-| ShadeCoach | a | 3 | 1.24 | RETAKE (too long) |
-| ShadeCoach | b | 1 | 1.07 | RETAKE (too long) |
-| ShadeCoach | b | 2 | 0.92 | ok |
-| ShadeCoach | b | 3 | 0.86 | ok |
+| AtlasCoach | a | 1 | 1.45 | RETAKE (too long) |
+| AtlasCoach | a | 2 | 1.32 | RETAKE (too long) |
+| AtlasCoach | a | 3 | 1.08 | ok |
+| AtlasCoach | b | 1 | 0.94 | ok |
+| AtlasCoach | b | 2 | 0.82 | ok |
+| AtlasCoach | b | 3 | 0.72 | ok |
+| BlazeCoach | a | 1 | 0.80 | ok |
+| BlazeCoach | a | 2 | 0.69 | ok |
+| BlazeCoach | a | 3 | 0.59 | ok |
+| BlazeCoach | b | 1 | 0.38 | ok |
+| BlazeCoach | b | 2 | 0.34 | ok |
+| BlazeCoach | b | 3 | 0.31 | ok |
+| GEApollo | a | 1 | 1.01 | ok |
+| GEApollo | a | 2 | 0.90 | ok |
+| GEApollo | a | 3 | 0.82 | ok |
+| GEApollo | b | 1 | 0.60 | ok |
+| GEApollo | b | 2 | 0.61 | ok |
+| GEApollo | b | 3 | 0.47 | ok |
+| GEFrankie | a | 1 | 1.11 | ok |
+| GEFrankie | a | 2 | 0.99 | ok |
+| GEFrankie | a | 3 | 0.90 | ok |
+| GEFrankie | b | 1 | 0.62 | ok |
+| GEFrankie | b | 2 | 0.58 | ok |
+| GEFrankie | b | 3 | 0.48 | ok |
+| GEGino | a | 1 | 0.75 | ok |
+| GEGino | a | 2 | 0.68 | ok |
+| GEGino | a | 3 | 0.62 | ok |
+| GEGino | b | 1 | 0.34 | ok |
+| GEGino | b | 2 | 0.32 | ok |
+| GEGino | b | 3 | 0.30 | ok |
+| GEMax | a | 1 | 1.13 | ok |
+| GEMax | a | 2 | 0.99 | ok |
+| GEMax | a | 3 | 0.83 | ok |
+| GEMax | b | 1 | 0.60 | ok |
+| GEMax | b | 2 | 0.51 | ok |
+| GEMax | b | 3 | 0.54 | ok |
+| GESunny | a | 1 | 1.41 | RETAKE (too long) |
+| GESunny | a | 2 | 1.26 | RETAKE (too long) |
+| GESunny | a | 3 | 1.11 | ok |
+| GESunny | b | 1 | 0.80 | ok |
+| GESunny | b | 2 | 0.76 | ok |
+| GESunny | b | 3 | 0.69 | ok |
+| HFHeracles | a | 1 | 0.86 | ok |
+| HFHeracles | a | 2 | 0.74 | ok |
+| HFHeracles | a | 3 | 0.72 | ok |
+| HFHeracles | b | 1 | 0.79 | ok |
+| HFHeracles | b | 2 | 0.70 | ok |
+| HFHeracles | b | 3 | 0.63 | ok |
+| HFMarcus | a | 1 | 1.19 | ok |
+| HFMarcus | a | 2 | 1.09 | ok |
+| HFMarcus | a | 3 | 0.86 | ok |
+| HFMarcus | b | 1 | 0.78 | ok |
+| HFMarcus | b | 2 | 0.68 | ok |
+| HFMarcus | b | 3 | 0.65 | ok |
+| HFReyes | a | 1 | 0.95 | ok |
+| HFReyes | a | 2 | 0.85 | ok |
+| HFReyes | a | 3 | 0.66 | ok |
+| HFReyes | b | 1 | 0.58 | ok |
+| HFReyes | b | 2 | 0.54 | ok |
+| HFReyes | b | 3 | 0.44 | ok |
+| HFTitan | a | 1 | 1.20 | RETAKE (too long) |
+| HFTitan | a | 2 | 1.07 | ok |
+| HFTitan | a | 3 | 0.94 | ok |
+| HFTitan | b | 1 | 0.72 | ok |
+| HFTitan | b | 2 | 0.61 | ok |
+| HFTitan | b | 3 | 0.56 | ok |
+| MoneyCoach | a | 1 | 1.28 | RETAKE (too long) |
+| MoneyCoach | a | 2 | 1.16 | ok |
+| MoneyCoach | a | 3 | 1.06 | ok |
+| MoneyCoach | b | 1 | 0.80 | ok |
+| MoneyCoach | b | 2 | 0.72 | ok |
+| MoneyCoach | b | 3 | 0.63 | ok |
+| PLBull | a | 1 | 1.09 | ok |
+| PLBull | a | 2 | 1.02 | ok |
+| PLBull | a | 3 | 0.87 | ok |
+| PLBull | b | 1 | 0.62 | ok |
+| PLBull | b | 2 | 0.66 | ok |
+| PLBull | b | 3 | 0.62 | ok |
+| PLCarla | a | 1 | 1.22 | RETAKE (too long) |
+| PLCarla | a | 2 | 1.04 | ok |
+| PLCarla | a | 3 | 0.97 | ok |
+| PLCarla | b | 1 | 0.52 | ok |
+| PLCarla | b | 2 | 0.43 | ok |
+| PLCarla | b | 3 | 0.40 | ok |
+| PLGoliath | a | 1 | 1.36 | RETAKE (too long) |
+| PLGoliath | a | 2 | 1.16 | ok |
+| PLGoliath | a | 3 | 1.05 | ok |
+| PLGoliath | b | 1 | 0.98 | ok |
+| PLGoliath | b | 2 | 0.80 | ok |
+| PLGoliath | b | 3 | 0.76 | ok |
+| PLGus | a | 1 | 1.49 | RETAKE (too long) |
+| PLGus | a | 2 | 1.36 | RETAKE (too long) |
+| PLGus | a | 3 | 1.17 | ok |
+| PLGus | b | 1 | 0.62 | ok |
+| PLGus | b | 2 | 0.56 | ok |
+| PLGus | b | 3 | 0.53 | ok |
+| PLViktor | a | 1 | 1.50 | RETAKE (too long) |
+| PLViktor | a | 2 | 1.35 | RETAKE (too long) |
+| PLViktor | a | 3 | 1.16 | ok |
+| PLViktor | b | 1 | 0.86 | ok |
+| PLViktor | b | 2 | 0.75 | ok |
+| PLViktor | b | 3 | 0.70 | ok |
+| PumpCoach | a | 1 | 0.80 | ok |
+| PumpCoach | a | 2 | 0.73 | ok |
+| PumpCoach | a | 3 | 0.67 | ok |
+| PumpCoach | b | 1 | 0.49 | ok |
+| PumpCoach | b | 2 | 0.43 | ok |
+| PumpCoach | b | 3 | 0.40 | ok |
+| ShadeCoach | a | 1 | 1.18 | ok |
+| ShadeCoach | a | 2 | 1.07 | ok |
+| ShadeCoach | a | 3 | 0.92 | ok |
+| ShadeCoach | b | 1 | 0.63 | ok |
+| ShadeCoach | b | 2 | 0.58 | ok |
+| ShadeCoach | b | 3 | 0.55 | ok |
 
-Kept: BlazeCoach_a (take 1, 1.05 s), BlazeCoach_b (take 1, 0.65 s), GEApollo_b (take 3, 0.96 s), GEFrankie_a (take 3, 1.15 s), GEFrankie_b (take 1, 0.92 s), GEGino_a (take 2, 1.06 s), GEGino_b (take 1, 0.71 s), GEMax_b (take 1, 0.93 s), GESunny_b (take 3, 0.98 s), HFHeracles_a (take 2, 1.20 s), HFMarcus_a (take 3, 1.19 s), HFMarcus_b (take 3, 0.95 s), HFReyes_a (take 2, 1.19 s), HFReyes_b (take 1, 0.89 s), HFTitan_b (take 1, 0.98 s), MoneyCoach_b (take 3, 0.94 s), PLBull_a (take 3, 1.19 s), PLBull_b (take 2, 0.91 s), PLCarla_b (take 1, 0.85 s), PLGus_b (take 1, 0.97 s), PumpCoach_a (take 1, 1.13 s), PumpCoach_b (take 1, 0.80 s), ShadeCoach_b (take 2, 0.92 s)
+Kept: AtlasCoach_a (take 3, 1.08 s), AtlasCoach_b (take 1, 0.94 s), BlazeCoach_a (take 1, 0.80 s), BlazeCoach_b (take 1, 0.38 s), GEApollo_a (take 1, 1.01 s), GEApollo_b (take 2, 0.61 s), GEFrankie_a (take 1, 1.11 s), GEFrankie_b (take 1, 0.62 s), GEGino_a (take 1, 0.75 s), GEGino_b (take 1, 0.34 s), GEMax_a (take 1, 1.13 s), GEMax_b (take 1, 0.60 s), GESunny_a (take 3, 1.11 s), GESunny_b (take 1, 0.80 s), HFHeracles_a (take 1, 0.86 s), HFHeracles_b (take 1, 0.79 s), HFMarcus_a (take 1, 1.19 s), HFMarcus_b (take 1, 0.78 s), HFReyes_a (take 1, 0.95 s), HFReyes_b (take 1, 0.58 s), HFTitan_a (take 2, 1.07 s), HFTitan_b (take 1, 0.72 s), MoneyCoach_a (take 2, 1.16 s), MoneyCoach_b (take 1, 0.80 s), PLBull_a (take 1, 1.09 s), PLBull_b (take 2, 0.66 s), PLCarla_a (take 2, 1.04 s), PLCarla_b (take 1, 0.52 s), PLGoliath_a (take 2, 1.16 s), PLGoliath_b (take 1, 0.98 s), PLGus_a (take 3, 1.17 s), PLGus_b (take 1, 0.62 s), PLViktor_a (take 3, 1.16 s), PLViktor_b (take 1, 0.86 s), PumpCoach_a (take 1, 0.80 s), PumpCoach_b (take 1, 0.49 s), ShadeCoach_a (take 1, 1.18 s), ShadeCoach_b (take 1, 0.63 s)

@@ -9,6 +9,7 @@
 --   Carts()         the four carts on the loop become one welded assembly each (GemMineLifeClient drives them)
 -- Machines, mats, forge, stage, throne, stairs, track and the Christmas set are never moved.
 local M = {}
+M.FloorMap = "80972046319345" -- the uploaded facet_floor.png
 local RM = game:GetService("ServerStorage").RemodelMeshes
 local T = workspace.Terrain
 local TAG = "GemRoom30Nov"
@@ -24,7 +25,7 @@ local PAL = { RockL = "#51466F", RockM = "#382E53", RockD = "#211A38", GRockM = 
 	Cry = "#27DFFF", CryD = "#168BBE", CryL = "#B0F9FF", Glow = "#FFD475", LBody = "#30232B", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF",
 	Tip = "#C53DFF", Gold = "#FFCC42", GoldL = "#FFE783", Basin = "#10344D", Water = "#159ABD", WaterL = "#75F4FF" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
-local NEON = { Glow = true, SeamGlow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true }
+local NEON = { Glow = true, SeamGlow = true, SeamGlowL = true, Tip = true, Cyan = true, Mag = true, Cry = true, WaterL = true }
 local GEM = {
 	mag = { CryL = "#F49DFF", Cry = "#D83BFF", CryD = "#8225BA", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF", Tip = "#C53DFF", Gold = "#D83BFF", GoldL = "#F49DFF" },
 	cyan = { CryL = "#B0F9FF", Cry = "#27DFFF", CryD = "#168BBE", SeamGlow = "#20CFFF", SeamGlowL = "#8CF5FF", Tip = "#38DEFF", Gold = "#27DFFF", GoldL = "#B0F9FF" },
@@ -130,7 +131,7 @@ local FLOOR = { -- prop, x, z, yaw, options
 	{ "ClusterL", 131.5, 110.8, 30, { gem = "mag", scale = 1.3 } },
 }
 local LIGHTS = { -- name, position, colour, brightness, range (ChatGPT's hierarchy; no shadows)
-	{ "GeodeCore", Vector3.new(210.2, -19.5, 138), "#27DFFF", 2.0, 22 }, { "GeodeRim", Vector3.new(210.6, -13.5, 138), "#D83BFF", 0.9, 15 },
+	{ "GeodeCore", Vector3.new(209.6, -18, 138), "#27DFFF", 2.0, 26 }, { "GeodeRim", Vector3.new(210.4, -11.5, 138), "#D83BFF", 0.9, 17 },
 	{ "WestViolet", Vector3.new(88, -13.5, 131), "#AD70F5", 0.55, 20 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#D83BFF", 0.5, 11 },
 	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#37DFFF", 0.55, 11 },
 }
@@ -141,7 +142,7 @@ local function tint(m: Model, key: string?)
 	for _, p in m:GetChildren() do
 		if p:IsA("BasePart") and set[p.Name] then
 			p.Color = Color3.fromHex(set[p.Name])
-			if p.Name == "GoldL" then p.Material = Enum.Material.Neon end
+			if p.Name == "Gold" then p.Material = Enum.Material.Neon end
 		end
 	end
 end
@@ -186,12 +187,12 @@ function M.Build()
 
 	-- the geode in its alcove (east wall, behind the tree). The alcove is cut once; the cut is recorded on the Terrain.
 	if not T:GetAttribute("GemRoom_GeodeAlcove") then
-		T:FillBlock(CFrame.new(214, -19.3, 138), Vector3.new(4, 14, 16), Enum.Material.Air)
-		T:SetAttribute("GemRoom_GeodeAlcove", "FillBlock Air at (214,-19.3,138) size (4,14,16); refill with Cobblestone to undo")
+		T:FillBlock(CFrame.new(214, -17, 138), Vector3.new(4, 18, 20), Enum.Material.Air)
+		T:SetAttribute("GemRoom_GeodeAlcove", "FillBlock Air at (214,-17,138) size (4,18,20); refill with Cobblestone to undo")
 	end
-	local gp = Vector3.new(215, floorY(208, 138), 138)
-	put(F.Geode, "Geode", CFrame.lookAt(gp, gp + Vector3.xAxis))
-	solid(CFrame.new(212.4, gp.Y + 7, 138), Vector3.new(1.2, 14, 15), "GeodeBlock")
+	local gp = Vector3.new(215.8, floorY(208, 138), 138)
+	put(F.Geode, "Geode", CFrame.lookAt(gp, gp + Vector3.xAxis), { scale = 1.3 })
+	solid(CFrame.new(212.2, gp.Y + 9, 138), Vector3.new(1.2, 18, 19), "GeodeBlock")
 
 	-- frames + lanterns
 	for _, f in FRAMES do
@@ -223,7 +224,7 @@ function M.Build()
 	-- ledges and what stands on them
 	for i, l in LEDGES do
 		local cf = wallCF(l[2], l[3], l[4])
-		put(F.Ledges, l[1], cf, { floating = true })
+		put(F.Ledges, l[1], cf, { floating = true }).RockD.Color = Color3.fromHex(PAL.RockM)
 		put(F.Ledges, l[5], cf * CFrame.new(if l[5] == "OrePile" then -1 else 0, 0, 1.25) * CFrame.Angles(0, math.rad((i * 75) % 360), 0), { gem = l[6], floating = true })
 		if l[5] == "OrePile" then put(F.Ledges, "ClusterS", cf * CFrame.new(1.6, 0, 1.1), { gem = l[6], floating = true }) end
 		local w = if l[1] == "LedgeA" then 6 else 3.8
@@ -325,6 +326,52 @@ function M.Rock()
 	-- Cobblestone is used nowhere else in the place (checked 30 Nov), so only the cave changes. Undo: Cobblestone -> Slate here.
 	local reg = Region3.new(Vector3.new(60, -36, 86), Vector3.new(222, -4, 176)):ExpandToGrid(4)
 	for _, m in { Enum.Material.Slate, Enum.Material.Rock, Enum.Material.Basalt } do T:ReplaceMaterial(reg, 4, m, Enum.Material.Cobblestone) end
+	-- the dome over the stage is Slate above y -4 (Rock up there is the hill outside, so only Slate)
+	T:ReplaceMaterial(Region3.new(Vector3.new(60, -4, 86), Vector3.new(222, 16, 176)):ExpandToGrid(4), 4, Enum.Material.Slate, Enum.Material.Cobblestone)
+	-- the floor: Sandstone (also unused elsewhere) with the calmer map; the strips against the walls keep the wall map
+	local f = MS:FindFirstChild("GemMine_FacetFloor") or Instance.new("MaterialVariant")
+	f.Name = "GemMine_FacetFloor" f.BaseMaterial = Enum.Material.Sandstone f.ColorMap = "rbxassetid://" .. M.FloorMap f.StudsPerTile = 28 f.Parent = MS
+	MS:SetBaseMaterialOverride(Enum.Material.Sandstone, "GemMine_FacetFloor")
+	if T:GetAttribute("GemRoom_SandstoneColor") == nil then T:SetAttribute("GemRoom_SandstoneColor", T:GetMaterialColor(Enum.Material.Sandstone)) end
+	T:SetMaterialColor(Enum.Material.Sandstone, Color3.new(1, 1, 1))
+	T:ReplaceMaterial(Region3.new(Vector3.new(72, -36, 96), Vector3.new(208, -24, 164)):ExpandToGrid(4), 4, Enum.Material.Cobblestone, Enum.Material.Sandstone)
+end
+
+-- Old grey rock pieces and the three white chandelier lamps join the palette and the three zones. Old values in attributes.
+local OLD = { -- folder / model, part name, old hex -> new hex
+	{ "CeilPanels", "Rock", "#45345F" }, { "CeilPanels", "RockDark", "#29213F" }, { "CeilingRock", "Rock", "#382E53" }, { "CeilingRock", "RockDark", "#211A38" },
+	{ "Rubble", "Rock", "#382E53" }, { "Descent", "UnderStairs", "#382E53" }, { "FlintStage", "RimRock", "#382E53" }, { "FlintStage", "Step", "#453A63" },
+}
+local RUBBLE = { ["2f2c36"] = "#211A38", ["3b3742"] = "#2D243F", ["4a4553"] = "#382E53", ["55505c"] = "#51466F" }
+local LAMPS = { { 85, "#C9B0FF", 1.5, 44 }, { 150, "#FFE2BE", 1.6, 44 }, { 196, "#BFEFFF", 1.6, 44 } } -- x of the lamp, colour, brightness, range
+function M.Recolour()
+	assert(game.PlaceId == 80031260599632)
+	local gym = workspace.Town.GemMineGym
+	local n = 0
+	local function set(p: BasePart, hex: string)
+		if p:GetAttribute("GemRoom_OldColor") == nil then p:SetAttribute("GemRoom_OldColor", p.Color) p:SetAttribute("GemRoom_OldMat", p.Material.Name) end
+		p.Color = Color3.fromHex(hex) p.Material = Enum.Material.SmoothPlastic n += 1
+	end
+	for _, o in OLD do
+		for _, d in gym[o[1]]:GetDescendants() do if d:IsA("BasePart") and d.Name == o[2] then set(d, o[3]) end end
+	end
+	for _, d in gym.Rubble:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "Rubble" then
+			local old = d:GetAttribute("GemRoom_OldColor") or d.Color
+			local to = RUBBLE[old:ToHex()] if to then set(d, to) end
+		end
+	end
+	for _, d in gym.Chandeliers:GetDescendants() do
+		if d:IsA("PointLight") then
+			for _, l in LAMPS do
+				if math.abs(d.Parent.Position.X - l[1]) < 3 then
+					if d:GetAttribute("GemRoom_Old") == nil then d:SetAttribute("GemRoom_Old", ("#%s b%.2f r%d"):format(d.Color:ToHex(), d.Brightness, d.Range)) end
+					d.Color = Color3.fromHex(l[2]) d.Brightness = l[3] d.Range = l[4]
+				end
+			end
+		end
+	end
+	return n .. " old rock parts re-tinted"
 end
 
 -- The four carts on the loop: one welded assembly each (root = CartFloor, anchored), plus where each starts on the loop.
