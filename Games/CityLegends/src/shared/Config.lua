@@ -252,9 +252,13 @@ Config.YangonVenues = {
 		rewards = { x = 35461.7, z = 22353.3, fx = -0.991, fz = -0.135, y = 39.02, w = 304 }, -- its car courts make it 304 wide (24 Nov: moved off a road; was 35389.0, 22838.7)
 		-- square to the world axes (their towers and facade tiers are)
 		hotel = { x = 27438.4, z = 29991.1, fx = 0.9604, fz = -0.2785, y = 61.6, size = 100 }, -- the real Novotel Yangon Max (OSM way 471327865), facing Pyay Road. 28 Nov: the building is Landmarks.NovotelYangonMax (tools/yangon/Novotel.luau); this frame only puts the fast-travel spot on the lane in front (kerbFor); the lot plate stays at 27334.4, 30052.6
-		tower_aurum = { x = 29226.0, z = 21923.0, fx = -1, fz = 0, y = 67.78 }, -- Lotte Hotel (16.84432, 96.13728)
+		-- (30 Nov, owner: "Yes, do the towers") the real buildings (tools/yangon/RealTowers.luau): the lobby in the Lotte
+		-- serviced-apartment tower's open ground floor facing Pyay Rd, the penthouse in its top floor (h = 312, 104 m), no
+		-- rooftop terrace (none in any photo); Kantharyar: the lobby inside the mall door on Kan Yeiktha Rd, the penthouse
+		-- on top of the residence tower (h = 253), its rooftop pool is real (roof). Old lots: 29226, 21923 / 39387, 39273
+		tower_aurum = { x = 28842, z = 21748, fx = -0.9877, fz = -0.1562, y = 64.77, inside = "LotteHotelYangon", h = 312, kerbDepth = 212, kerbY = 63.0 },
 		tower_skyline = { x = 36686.0, z = 24776.8, fx = 0, fz = 1, y = 34.0 },
-		tower_crown = { x = 39387.0, z = 39273.0, fx = 0, fz = -1, y = 35.86 }, -- Kan Thar Yar Centre (16.79233, 96.16963)
+		tower_crown = { x = 39507.65, z = 39175.5, fx = -0.0036, fz = -1, y = 34.31, inside = "KantharyarCentre", top = { x = 39492, z = 39431, y = 34.31, fx = 0, fz = -1 }, h = 253, roof = true, kerbDepth = 56, kerbY = 37.36 },
 		realty = { x = 35426.2, z = 22115.1, fx = -0.991, fz = -0.136, y = 40.35, size = 80 },
 	},
 }

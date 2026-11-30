@@ -196,7 +196,12 @@ function WestLayout.places(): { Place }
 	for _, t in Config.Towers.List do
 		local tx = (CityLayout.roadCoord(t.block[1]) + CityLayout.roadCoord(t.block[1] + 1)) / 2
 		local riv = WestLayout.rivieraSite("tower_" .. t.id)
-		add("tower_" .. t.id, t.name, if riv then WestLayout.kerbFor(riv, LOT) else onLane(tx, CityLayout.roadCoord(t.block[2]), Vector3.new(1, 0, 0)))
+		local tsd = WestLayout.siteData("tower_" .. t.id)
+		local tk = if riv then WestLayout.kerbFor(riv, (tsd and tsd.kerbDepth) or LOT) else onLane(tx, CityLayout.roadCoord(t.block[2]), Vector3.new(1, 0, 0))
+		if riv and tsd and tsd.kerbY then
+			tk = tk + Vector3.new(0, tsd.kerbY - tk.Position.Y, 0)
+		end
+		add("tower_" .. t.id, t.name, tk)
 	end
 	-- the dealership
 	local dealerFrame, dealerLot = WestLayout.dealership()
