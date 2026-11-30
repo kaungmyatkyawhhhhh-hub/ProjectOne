@@ -79,9 +79,9 @@ local function floorCF(x, z, yawDeg) return CFrame.new(x, floorY(x, z), z) * CFr
 local function zone(x) return if x < 118 then "mag" elseif x > 168 then "cyan" else nil end
 
 -- LAYOUT (side, along, ...). Bays follow the machines: one thing per 15-stud bay, never the same pair twice in a row.
-local FRAMES = { -- side, along, lantern light brightness: warm pools alternate with the cool crystals (1.4 by the forge, 1.1 at the ends)
-	{ "S", 92, 1.1 }, { "S", 124, 1.4 }, { "S", 154, 1.4 }, { "S", 184, 1.1 }, { "N", 92, 1.1 }, { "N", 177, 1.1 }, { "N", 206, 1.1 },
-	{ "W", 115, 1.1 }, { "W", 160, 1.1 },
+local FRAMES = { -- side, along, lantern light brightness: warm pools alternate with the cool crystals (1.75 by the forge, 1.4 at the ends; tested in Play with the mine's darker fill)
+	{ "S", 92, 1.4 }, { "S", 124, 1.75 }, { "S", 154, 1.75 }, { "S", 184, 1.4 }, { "N", 92, 1.4 }, { "N", 177, 1.4 }, { "N", 206, 1.4 },
+	{ "W", 115, 1.4 }, { "W", 160, 1.4 },
 }
 local SEAMS = { -- prop, side, along, height, roll, colour (round 2: fewer, in groups: magenta west, cyan round the geode)
 	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamC", "W", 137.5, 11, 0, "mag" },
@@ -131,8 +131,8 @@ local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Roun
 	{ "GeodeCore", Vector3.new(209.6, -18, 138), "#52E5FF", 1.8, 24 }, { "GeodeRim", Vector3.new(210.4, -11.5, 138), "#CD75F5", 0.6, 14 },
 	{ "WestViolet", Vector3.new(88, -13.5, 131), "#A58ACF", 0.3, 16 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
 	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
-	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.65, 18 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.65, 18 },
-	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.65, 18 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.65, 18 },
+	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.55, 18 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.55, 18 },
+	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.55, 18 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.55, 18 },
 }
 local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } } -- the rail loop's centre line (x, z)
 
@@ -198,7 +198,7 @@ function M.Build()
 		local cf = wallCF(f[1], f[2], 0)
 		put(F.Frames, "Frame", cf)
 		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 14.15, 1.0), { floating = true })
-		light(lan.Glow, "#FFB347", f[3], 20, "LanternLight")
+		light(lan.Glow, "#FFB347", f[3], 22, "LanternLight")
 		for _, sx in { -5, 5 } do solid(cf * CFrame.new(sx, 7.2, 1.0), Vector3.new(1.5, 14.4, 1.5), "PostBlock") end
 	end
 
@@ -359,7 +359,7 @@ local OLD = { -- folder / model, part name, new hex
 	{ "Rubble", "Rock", "#3C3A52" }, { "Descent", "UnderStairs", "#3C3A52" }, { "FlintStage", "RimRock", "#3C3A52" }, { "FlintStage", "Step", "#454360" },
 }
 local RUBBLE = { ["2f2c36"] = "#292738", ["3b3742"] = "#33314A", ["4a4553"] = "#3C3A52", ["55505c"] = "#55526C" }
-local LAMPS = { { 85, "#DFE3FF", 1.3, 40 }, { 150, "#DFE3FF", 1.3, 40 }, { 196, "#DFE3FF", 1.3, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
+local LAMPS = { { 85, "#DFE3FF", 1.15, 40 }, { 150, "#DFE3FF", 1.15, 40 }, { 196, "#DFE3FF", 1.15, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)
 	local gym = workspace.Town.GemMineGym
