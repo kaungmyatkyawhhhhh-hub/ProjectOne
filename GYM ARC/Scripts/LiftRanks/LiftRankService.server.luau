@@ -67,8 +67,19 @@ local function publish(player: Player, announce: boolean)
 end
 
 local function load(player: Player, data)
-	bests[player] = (LiftRanks.Bests(data, Machines.List))
+	local saved = LiftRanks.Bests(data, Machines.List)
+	local mine = bests[player]
+	if mine then -- (never lower than what this session already lifted)
+		for lift, weight in pairs(saved) do saved[lift] = math.max(weight, mine[lift] or 0) end
+	end
+	bests[player] = saved
 	publish(player, true)
+end
+
+-- read the save again (AdminService after it edits machines; tests)
+function LiftRankService.Refresh(player: Player)
+	local data = PlayerData.Get(player)
+	if data then load(player, data) end
 end
 
 function LiftRankService.TotalOf(player: Player): number
