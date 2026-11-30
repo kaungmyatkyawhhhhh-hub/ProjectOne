@@ -62,6 +62,12 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - Buttons stay chunky kit buttons (gradient, lip, gloss), including the close X (red) and footer links.
   - Test before calling UI done: with the icons removed, would this pass as a grey-box wireframe? If yes, it is not finished.
   - A reviewer score is not the owner's eye. When a round's advice is all subtraction, stop and look at the screen beside the benchmark games yourself.
+- **Buttons, from Roblox UI designers' videos (owner, 30 Nov 2026, after the finish pass: "it still looks placeholder GUI, especially the buttons. why dont u take a look at the reference from Roblox UI Designers in youtube?").** Research note: vault `Roblox Playbook/Research notes/2026-11-30 Roblox UI designers on YouTube - what finished buttons look like/`. Study designers' tutorials before designing, not reviewer scores after.
+  - A button is: a gradient face (bright top, darker bottom) with a hard lighter band across its top half, a solid darker lip under it, one thick dark outline (3 to 4 px) round face and lip together, a lighter inner stroke, a shine stripe, and white words with a dark stroke.
+  - Every button in a game is that one button in another colour (green go / buy, red close / decline, blue quiet, grey filter). A secondary button is still a button: never a dark plate with a hairline.
+  - Prices on cards are small green tags built the same way.
+  - What a designer marks down: pure black frames, a pattern at full strength, a giant scrollbar, no backdrop behind the UI, weak text.
+  - In GYM ARC this lives in `Theme` (`gradientFor`, `SetButtonStyle`) so one edit changed every button.
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

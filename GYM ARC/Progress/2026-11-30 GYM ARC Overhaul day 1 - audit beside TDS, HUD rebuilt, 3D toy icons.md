@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2310 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2311 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -125,6 +125,17 @@ Not re-scored by the reviewers, on purpose: the owner's eye is the test for this
 
 ## Snow inside the gyms (saved v2308)
 Owner, 30 Nov, with a screenshot: "snow terrain is in the building". The Winter Yard's snow terrain reached 4 studs past the gyms' yard-side walls. Removed 489 snow voxels: everything from 2 studs outside the wall inward, for the Starter and Pro gyms (wall at z -90) and the Powerlifting gym (wall at z -97). Other terrain under the buildings was left alone. Checked: no terrain above the floor inside any of the three gyms, the corner in his screenshot is clear, and from the yard the snow still meets the wall. Image: `snow_removed_starter_gym_corner.jpg`.
+
+## Button recipe from UI designers' videos (saved v2311)
+Owner, 30 Nov, after the finish pass: "it still looks placeholder GUI, especially the buttons. why dont u take a look at the reference from Roblox UI Designers in youtube?" I watched his video and four more; the research note is `Roblox Playbook/Research notes/2026-11-30 Roblox UI designers on YouTube - what finished buttons look like/`. Image: `before_after_button_recipe.jpg`.
+- **Every kit button:** a hard lighter band across the top of the face, then the face, then the lip (`Theme` `gradientFor`).
+- **Green go / buy buttons:** a 3 px dark outline (they had a thin grey one).
+- **Quiet buttons (NOT NOW, CLOSE, footer links):** a clear blue button with a 2.5 px dark outline; no hairline frame, no thin gold line.
+- **Inactive tabs:** a dark outline.
+- **Button words:** a thicker dark stroke on white words.
+- **Store prices:** green tags with a lighter band and a dark outline.
+- Checked on PC in the Store, the trainer reveal bar, the runway invite and the objective card. Not checked at phone size (no layout changed), nor in the other windows.
+- Old Theme: `ServerStorage.Theme_BeforeButtons30Nov`.
 
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
