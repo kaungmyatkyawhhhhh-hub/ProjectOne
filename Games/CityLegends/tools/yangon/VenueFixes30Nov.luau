@@ -231,6 +231,48 @@ function M.central(): string
 	return "central: " .. table.concat(notes, ", ")
 end
 
+-- Novotel towers at night (the owner's dusk photo: a dark tower with scattered lit rooms; ours stayed day-bright):
+-- every tower wall face with the white or taupe window tile gets a SurfaceGui tagged LampHalo (WorldFx shows it at
+-- night only) holding the night picture tiled on the same grid (it covers 2 x 2 day tiles: 4 bays x 4 floors).
+-- Picture: tools/yangon/city/novotel_tower_night.py -> imports/textures/novotel/tower_night.png.
+local NOVO_TILES = { ["rbxassetid://71582834479580"] = true, ["rbxassetid://124788211599817"] = true }
+local NOVO_NIGHT = "rbxassetid://119253815445326"
+function M.novotelNight(): string
+	local N = workspace.Yangon1to1.Landmarks.NovotelYangonMax
+	local CS = game:GetService("CollectionService")
+	local n = 0
+	for _, t in N:GetDescendants() do
+		if t:IsA("Texture") and NOVO_TILES[t.Texture] then
+			local p = t.Parent :: BasePart
+			local nm = "TowerNight_" .. t.Face.Name
+			if not p:FindFirstChild(nm) then
+				local w = if t.Face == Enum.NormalId.Left or t.Face == Enum.NormalId.Right then p.Size.Z else p.Size.X
+				local h = if t.Face == Enum.NormalId.Top or t.Face == Enum.NormalId.Bottom then p.Size.Z else p.Size.Y
+				local pps = math.clamp(700 / math.max(w, h), 2, 10)
+				local g = Instance.new("SurfaceGui")
+				g.Name = nm
+				g.Face = t.Face
+				g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				g.PixelsPerStud = pps
+				g.LightInfluence = 0.2
+				g.MaxDistance = 2500
+				g.Enabled = false
+				local img = Instance.new("ImageLabel")
+				img.Size = UDim2.fromScale(1, 1)
+				img.BackgroundTransparency = 1
+				img.Image = NOVO_NIGHT
+				img.ScaleType = Enum.ScaleType.Tile
+				img.TileSize = UDim2.fromOffset(t.StudsPerTileU * 2 * pps, t.StudsPerTileV * 2 * pps)
+				img.Parent = g
+				g.Parent = p
+				CS:AddTag(g, "LampHalo")
+				n += 1
+			end
+		end
+	end
+	return "novotel night faces " .. n
+end
+
 function M.centralUndo(): string
 	local R = root()
 	local cs = R.CornerSign
