@@ -1,0 +1,48 @@
+---
+tags: [city-legends, yangon, roads, bugs, landmark, malls, dealers]
+created: 2026-11-30
+---
+# Roads fixed, malls and car showrooms added (30 Nov 2026)
+
+Owner (29 Nov, night): "ok now fix the broken invisible roads and also other bugs and optimize the game". Then (30 Nov, morning): "take as long as u need to and make the venues like 1:1 real life", "use google maps and make every venues 1:1 replica in the game, Not only the location also the buildings too. Add green auto sales, SOUEAST Arr Mahn Thit (3) and city malls too like hledan, times city, junction square and also find the dealerships or show rooms or workshop and add them too".
+
+**State: all in the place, saved v2528, not published. Nothing was seen in Play (this PC cannot run Play with the place open: Studio alone holds about 19 GB).**
+
+## Roads
+- **Whole-map scan** (`tools/yangon/RoadGhostScan.luau`, all 415 road cells, 1,953 meshes, none failed): it finds every road / pavement / deck collision box with no drawn surface over it.
+  - Only **43** such boxes in the whole map, one or two at a time. There is no big stretch of invisible road.
+  - 42 of them are the only collision under part of a road (removing them would leave a hole), so they were left. Spots (x, y, z): 37932,44,24577; 35327,41,28561; 35773,91,33792; 34329,61,18868; 44543,13,30612; 27616,63,30097; 29075,38,35077; 45504,16,20117; 40178,56,36482; 26115,26,26779; 30720,64,38955; 25811,49,34412; 30676,70,36879; 34171,80,37274; 34548,55,36865; 34512,56,37047; 34452,77,37785; a row at x 35315-35339, z 37823-38199 (7 boxes laid across the road and out over the grass); 32989,82,38980; 33057,99,38574; 26781,54,30721; 36066,22,44264; 43938,17,36017; 45898,35,24575; 42782,12,15408; 35289,86,39780; 35570,57,41463; 33792,29,44244; 29188,67,20372; 33785,102,36371; 37708,51,36227; 22711,16,23920; 27649,65,30411; 46070,33,24584; 27059,50,34059; 33889,110,36862.
+- **What was broken:** **717 road and pavement boxes** stood 0.6 to 1.5 studs off the drawn road (wheels sinking into the road, or a step you can't see). All were moved so their top sits 0.1 under the drawn surface, like the rest. Their old positions are kept (attribute `AlignOrigCF`, `T.unalign()` puts them back).
+  - Not touched: 1,432 deck boxes over the old ground road under flyovers (meant to be higher), 455 median boxes, and 34 road boxes more than 1.5 off (too big a jump to move blind).
+- **Terrain over roads:** 27 of 119,306 carriageway boxes have terrain 0.3 to 1.8 studs over them. Small; not changed.
+- **False lead (lesson):** a first test said 2,603 of 4,329 road meshes "failed to download". They are drawn: the test (`ContentProvider:PreloadAsync`) fails on a slow line.
+
+## Malls (`tools/yangon/Malls.luau`, research `build/landmarks/malls_research.md`)
+| Mall | Built | From |
+|---|---|---|
+| Junction Square | 4-storey white block with teal strip windows on its OSM outline; the 90-stud drum at the corner with billboards (made-up adverts), white roof ring, JUNCTION in blue letters on it and the pinwheel on a mast; portal entrance with a white canopy on square columns; the 7-deck car park; plaza with paving, shade trees, water barriers, a van | YouTube walk videos Dec 2025 |
+| Hledan Centre | 8 floors: teal glass band over the ground floor, silver panels with small slots above, curved corner; grey slatted canopy on round columns along Pyay Road; blue CB BANK sign on the corner band; raised forecourt with rail, food carts and umbrellas | frames Sep 2026, Dec 2025; CB Bank Feb 2021 |
+| M-Tower | 334 studs, blue glass under a white diamond lattice, BLOOM at the base | 2025 photos |
+| Times City | residence slab (27 floors, white balcony edges over dark blue glass, blue-lit roof wing), office tower (25 floors) with its whole south-west face an LED screen, tower 3, two low rounded mall blocks with a white roof grid, sky bridge, plaza with palms; TIMES MALL (gold) and JEWELLERY MALL (white on black, LED screen above) | official photos 2023, frames Dec 2025 |
+
+- 8 facade tiles drawn for them (`tools/yangon/city/landmark_textures_malls.py`).
+- Hledan Centre's two north corners were pulled 10-12 studs back: OSM put them over a Hledan Road lane.
+- Still different: no "Hledan Centre" sign (none seen in any photo); Times City's uab logo, the shop brands and the melting-clock sculpture are left off; Crystal Tower beside Junction Square is not rebuilt; which Times block holds which mall is a guess.
+
+## Car showrooms and workshops (`tools/yangon/Dealers.luau`, research `build/landmarks/dealers_research.md`, 55 photos)
+14 built where they really are: Green Auto Car Sale Center (University Avenue), Arr Mahn Thit (3) (473 Pyay Road, near Novotel), Prestige Automobiles, the Kamayut Nissan dealer, TTAS (Kabar Aye), Toyota Mingalar, Super Seven Stars, Prime @ 7 Mile, MMCM, Myo Motor, the Saya San Road MG dealer, JPM Car Sales Center, JY's Auto Repair, Apex Auto Service. Each: a glass showroom, an open car shed or a workshop with roll-up bays, the real fascia colours, the name, display cars, and flags / pylon / guard hut where the photo shows one.
+- **Names:** the dealer's name as plain text. Car makers' names are NOT on the signs: the game's cars carry made-up makers, so a maker's showroom shows that name (Apex = Toyota, Horizon = Nissan, Orient = Kia, Bavarica Werkz = BMW, Dream-Build = BYD, Sompact = Suzuki). Makers with no made-up name got the dealer's name or a made-up one (Silverline Motors for MG). Arr Mahn Thit (3) shows its dealer name; the real big "SOUEAST" letters are left off (only CB Bank, Melia and Sedona may show real brands). **Owner's call:** say if SOUEAST should go on it.
+- **Fitted to the map:** the map's roads are drawn wider than the real streets, so most lots are shallow. Each building was moved back / sideways and shrunk (to 55% at the least) until nothing stands on a lane (the `Fit` attribute on each model says how much).
+- **Not built:** the Hyundai showroom and Capital Automotive (Insein Road): the built map has no ground there yet; the South Okkalapa Soueast dealer: its spot is only known to about 30 m and every fit stood on a lane.
+- Arr Mahn Thit (3) may have closed or changed (newest front photo Jul 2022; Google lists a clothes shop there now). Built as photographed.
+
+## Venue fixes (`tools/yangon/VenueFixes30Nov.luau`)
+- **The Central:** towers now a bare grey-beige concrete frame with deep balconies (new tile, Image 70897962339117; also on the map's old tower shells, which stood outside the new walls and showed their window pattern); round building and shop glass toned from blue to clear; clipped hedge with steel posts and chains round the letters' lawn; the plan's ground-jet fountain beside the round building. Not built: the bronze Thinker (the mesh maker refuses human figures; the only "thinker" models in the Creator Store are Roblox avatars).
+- **Novotel pool:** striped blue-and-white cabanas and square blue parasols (as on the photos); the old white ones are in `ServerStorage.NovotelOld`.
+- Checked, left as is: Melia's towers and podium really are cream and blue banded; Sedona's new entrance hides the old columns well enough.
+
+## Lag
+Nothing cut. Checked in Edit: all 30 shadow-casting lights are already switched by distance (WorldFx), new lights get the same; the 761 invisible no-collision parts are plant models' root parts (no gain). A real lag pass needs Play profiling on a PC with more free memory (close every other Roblox window first).
+
+## Not tested
+Play: nothing (memory). Driving over the 717 moved boxes, walking into the new buildings, the malls' and dealers' look on a phone, night.
