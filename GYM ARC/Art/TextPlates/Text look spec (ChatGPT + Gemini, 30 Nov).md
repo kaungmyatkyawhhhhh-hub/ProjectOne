@@ -52,6 +52,7 @@ FROST TITAN centre 20%, 88% wide. LEGENDARY SKIN on a gold ribbon, centre 41%, 5
 | Round | ChatGPT (Titan sign / world signs / HUD / store) | Gemini (same order) | What they asked for |
 |---|---|---|---|
 | 1 | 9.6 / 9.2 / 9.0 / 8.8 | 7.5 / 7.0 / 6.0 / 6.5 | Small text bigger everywhere (tile words +20%, numbers +15%, prices +25%, descriptions +15%, sign sub-lines); Gemini: outlines 9-10% and depth 8.5% (ChatGPT: keep about 5%); the HUD pills, window and buttons still had the old flat plates; a lamp hangs in front of the CHRISTMAS STRONGMAN banner. |
+| 2 (+ phone as a 5th score) | 9.9 / 9.8 / 9.5 / 9.3 / 9.1 | 8.5 / 8.2 / 7.5 / 7.8 / 7.0 | They disagree on outlines: ChatGPT wants 5 to 5.5% ("the black edge overpowers the gradient"), Gemini 8.5%. We hold 7%. Both: store wider with bigger names and prices, sign sub-lines bigger, toast line cut by "...", quest card text. ChatGPT: pill rim 20% darker, tabs upright. |
 
 Round 2 answer: outlines 7% (signs 6.5%), depth 8% (signs 8.5%), every role size 1 to 4 px up, tile words 12 px, top bar numbers 18 px, pill plate (lit top band, body, dark lip, lit rim), toast headline 18 px with an outline and a small pop, nameplate outline 2.8 px.
 
