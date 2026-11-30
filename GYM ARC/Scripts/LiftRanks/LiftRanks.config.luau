@@ -27,7 +27,7 @@ LiftRanks.Ranks = {
 	{ id = "HeavyHitter", name = "HEAVY HITTER", total = 750, gains = 0.08, coins = 0.05, color = "#FF9A3D", image = "", shout = true },
 	{ id = "Powerhouse", name = "POWERHOUSE", total = 1200, gains = 0.10, coins = 0.08, color = "#FFD23F", image = "", shout = true },
 	{ id = "Juggernaut", name = "JUGGERNAUT", total = 1750, gains = 0.15, coins = 0.10, color = "#FF5A4F", image = "", shout = true },
-	{ id = "BarBender", name = "BAR BENDER", total = 2300, gains = 0.20, coins = 0.15, color = "#C77DFF", image = "", shout = true },
+	{ id = "MassMonster", name = "MASS MONSTER", total = 2300, gains = 0.20, coins = 0.15, color = "#C77DFF", image = "", shout = true },
 	{ id = "Goliath", name = "GOLIATH", total = 2900, gains = 0.25, coins = 0.20, color = "#FF4FA3", image = "", shout = true },
 	{ id = "WorldBreaker", name = "WORLD BREAKER", total = 3450, gains = 0.35, coins = 0.25, color = "#7FDBFF", image = "", shout = true },
 	{ id = "GymGod", name = "GYM GOD", total = 4300, gains = 0.50, coins = 0.40, color = "#FFF1A8", image = "", shout = true },
