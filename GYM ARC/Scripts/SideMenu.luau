@@ -41,7 +41,7 @@ SideMenu.MaxColumn = 5  -- tiles in the column, the MENU tile included
 SideMenu.DrawerColumns = 3
 SideMenu.DrawerPad = 10
 SideMenu.Arrow = Vector2.new(0, 0) -- (the fold tab is gone; kept for scripts that read it)
-SideMenu.Shape = { Gap = 7 / 58, Corner = 12 / 58, Icon = 0.62, IconTop = 0.04, Label = 0.2, LabelBottom = 0.06 }
+SideMenu.Shape = { Gap = 7 / 58, Corner = 12 / 58, Icon = 0.7, IconTop = -0.03, Label = 0.2, LabelBottom = 0.06 }
 
 -- the overhaul bible's colours
 local NAVY = Color3.fromHex("#142239")
@@ -297,8 +297,9 @@ local function makeTile(id, labelText, iconFactory, cfg, parent)
 		badge.Visible = not entry.locked and not entry.isNew and (entry.count > 0 or entry.dot) and not calm
 		entry.paint()
 	end
+	-- the "!" breathes gently (a drawer tile is re-parented, never destroyed, so the loop runs for the session)
 	task.spawn(function()
-		while button.Parent or entry.keep do
+		while true do
 			if badge.Visible then badgeScale.Scale = 1 + 0.08 * math.sin(os.clock() * 4) end
 			task.wait(0.05)
 		end
@@ -317,7 +318,6 @@ local function makeTile(id, labelText, iconFactory, cfg, parent)
 	end)
 	button.MouseEnter:Connect(function() entry.hover = true; entry.paint() end)
 	button.MouseLeave:Connect(function() entry.hover = false; entry.paint() end)
-	entry.keep = true -- (a drawer tile is re-parented, never destroyed)
 	entry.paint()
 	return entry
 end

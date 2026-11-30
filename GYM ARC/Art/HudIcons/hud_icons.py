@@ -247,8 +247,64 @@ def quests():
     box((0.2, 0.14, 0.5), (0.34, -0.26, 0.42), GOLD, 0.03, rot=(0, math.radians(-40), 0))
     box((0.2, 0.14, 0.95), (0.72, -0.26, 0.64), GOLD, 0.03, rot=(0, math.radians(32), 0))
 
+def coin():
+    cyl(0.95, 0.3, (0, 0, 1.0), GOLD, 12, rot=(R90, 0, 0))                  # the disc, facing the camera
+    cyl(0.74, 0.34, (0, 0, 1.0), GOLD_D, 12, rot=(R90, 0, 0))               # the sunk face
+    star(0.5, 0.22, 0.12, (0, -0.2, 1.0), YELLOW)
+
+def gift():
+    box((1.5, 1.5, 1.1), (0, 0, 0.55), RED, 0.08)
+    box((1.64, 1.64, 0.36), (0, 0, 1.28), RED_D, 0.07)                       # lid
+    box((0.3, 1.68, 1.5), (0, 0, 0.74), YELLOW, 0.03)                        # ribbon
+    box((1.68, 0.3, 1.5), (0, 0, 0.74), YELLOW, 0.03)
+    for sx in (-1, 1):                                                       # the bow
+        b = torus(0.26, 0.11, (sx * 0.3, 0, 1.68), YELLOW, (R90, 0, 0), major=8)
+        b.rotation_euler = (R90, 0, sx * 0.5)
+    ball(0.16, (0, 0, 1.56), GOLD_D, 1)
+
+def calendar():
+    box((1.6, 0.3, 1.5), (0, 0, 0.78), WHITE, 0.1, seg=2)
+    box((1.64, 0.34, 0.46), (0, 0, 1.36), RED, 0.1, seg=2)                   # the header
+    for x in (-0.45, 0.45):
+        cyl(0.08, 0.34, (x, -0.12, 1.62), GREY, 8)                           # rings
+    for r in range(2):
+        for c in range(3):
+            col = GREEN if (r == 0 and c == 1) else GREY
+            box((0.32, 0.06, 0.3), (-0.45 + c * 0.45, -0.17, 0.82 - r * 0.42), col, 0.05)
+
+def gear():
+    cyl(0.62, 0.34, (0, 0, 1.0), GREY, 12, rot=(R90, 0, 0))
+    for i in range(8):
+        a = i * math.pi / 4
+        t = box((0.3, 0.34, 0.36), (0.72 * math.cos(a), 0, 1.0 + 0.72 * math.sin(a)), GREY, 0.04)
+        t.rotation_euler = (0, -a + R90, 0)
+    cyl(0.26, 0.4, (0, 0, 1.0), NAVY, 10, rot=(R90, 0, 0))
+
+def trophy():
+    box((1.0, 0.8, 0.22), (0, 0, 0.11), NAVY, 0.05)
+    cyl(0.3, 0.2, (0, 0, 0.32), GOLD_D, 8, r2=0.16)
+    cyl(0.12, 0.4, (0, 0, 0.6), GOLD, 8)
+    cyl(0.3, 1.0, (0, 0, 1.3), GOLD, 8, r2=0.66)
+    cyl(0.68, 0.12, (0, 0, 1.84), GOLD_D, 8)
+    for sx in (-1, 1):
+        t = torus(0.3, 0.07, (sx * 0.62, 0, 1.38), GOLD_D, (R90, 0, 0), arc=180)
+        t.rotation_euler = (R90, 0, -R90 * sx)
+    star(0.3, 0.13, 0.12, (0, -0.5, 1.36), WHITE)
+
+def bell():
+    cyl(0.78, 0.2, (0, 0, 0.5), GOLD_D, 10)                                  # the lip
+    cyl(0.7, 0.9, (0, 0, 1.0), GOLD, 10, r2=0.42)                            # the body
+    ball(0.42, (0, 0, 1.45), GOLD, 2, (1, 1, 0.8))
+    ball(0.14, (0, 0, 1.86), GOLD_D, 1)
+    ball(0.2, (0, 0, 0.36), RED, 1)                                          # the clapper
+
+def bossstar():
+    star(0.95, 0.42, 0.34, (0, 0, 1.0), YELLOW)
+    star(0.6, 0.27, 0.42, (0, 0, 1.0), GOLD_D)
+
 ICONS = { "shop": shop, "stats": stats, "muscles": muscles, "inventory": inventory, "genetics": genetics, "poses": poses,
-          "crew": crew, "trainers": trainers, "pumpshop": pumpshop, "wardrobe": wardrobe, "menu": menu, "quests": quests }
+          "crew": crew, "trainers": trainers, "pumpshop": pumpshop, "wardrobe": wardrobe, "menu": menu, "quests": quests,
+          "coin": coin, "gift": gift, "calendar": calendar, "gear": gear, "trophy": trophy, "bell": bell, "bossstar": bossstar }
 
 # ---------------------------------------------------------------- the rig: one camera, one light set
 def look_at(obj, target):
