@@ -192,3 +192,12 @@ Still not 1:1:
 - The hotel tower's exact floor count and height are estimated (16 floors, about 74 m).
 - Night lighting (the LED crown edge in the photo) is not built.
 - The drive's oval island is not checked against a photo.
+
+## Myanmar Plaza area checked against Google Maps (owner: "Myanmar Plaza area"; saved v2563)
+- **Already matching** (satellite 2026): Myanmar Plaza's outline with the round roof drum, the half-round front court, Sedona, Melia, the road layout and the green median. Inya Lake's edge is OSM's: the lawn strip west of Kabar Aye Pagoda Rd is ~44 m wide in the game, which is plausible.
+- **Changed: the lakeside strip west of Kabar Aye Pagoda Rd, z 26900 - 27700** (`tools/yangon/KabarAyeLakeside.luau`, `Yangon1to1.Parks.KabarAyeLakeside`):
+  - Reference: `Ref - Kabar Aye Pagoda Rd lakeside strip, fan palms (Google Maps 360 at Lan Ni Lay bus stop).jpg`. The strip is a mown lawn with short fan palms (about 5 m) in rows about 10 m apart, pink-flowering shrubs and white planters, with no round shade trees.
+  - 54 fan palms (`StreetPropKit.FanPalm`, cleaned Creator Store model, 15 - 20 studs) and 27 groups of shrubs.
+  - Keep-out boxes `kabaraye_lake_<z>` keep the client kit's trees off the lawn only. The pavement, its lamps and the bus stop stay.
+- **Next reference:** `Ref - Sedona from Kabar Aye Pagoda Rd at night (Google Maps photo, May 2026).png` (the white tiered-roof building and the dark glass tower with a lit vertical strip and its name on top).
+- **Studio trap (30 Nov evening):** after 13 hours open, Studio held 20 GB but only 3 GB in RAM. It stopped drawing terrain and meshes, and calls timed out. A restart is the fix: save, then kill it and start it again with `-task EditPlace`.
