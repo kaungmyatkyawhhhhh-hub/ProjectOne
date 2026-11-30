@@ -213,6 +213,23 @@ Not done:
 - Boost icons and the small stat icons are still the old set.
 - ChatGPT's five motion and sound touches (button rebound, DEAL arrival pop, progress sheen, card arrival) are noted in its chat, not added.
 
+## Trainers screen toward the TDS Shop / Inventory layout, steps 1 and 2 (saved v2332)
+Owner, 30 Nov, with the Short https://www.youtube.com/shorts/ftUSs9Gb61M : "look these, check every detail possible". The study, with frames and a build list: `Roblox Playbook/Research notes/2026-11-30 TDS new Shop and Inventory UI - every detail (Short ftUSs9Gb61M)/`.
+Images: `trainers_tds_layout_step1_pc.jpg`, `trainers_tds_layout_step1_phone.jpg`.
+
+Done (PC and phone 844 x 390 checked):
+- **No window on MY TRAINERS:** the plate, its rim, its header band and its shadow step away (`TrainerClient` `frameless`); the Agency keeps its window. The title, the two counts, EVOLUTIONS and the X float on the blurred gym.
+- **The list sits on one smoked panel** (black at 55%, no border) (`TrainersPanel` `ListPlate`).
+- **The detail has no box.** The picked trainer stands big and unframed (his full-body picture), a soft glow in his stage's colour behind him, his NAME and "STAGE · LV · EQUIPPED" at the top left, his own line ("Form first, then weight.") in a dark band at his feet. He fades in when you pick him. The old big tile is hidden, not removed: it still drives the evolve moment.
+
+Not done from the study's build list:
+- sections by rarity with a rule line and a scrolling list (still one paged grid);
+- the slim TDS card (thin border, name at the bottom, status badge on the corner): the tiles keep their thick frames;
+- one action button in the band (EQUIP, FEED, the next stage, BEST EQUIP and EVOLVE ALL are all still there);
+- the top bar with icon tabs and the X inside it;
+- the trainer as a real 3D model in front of the camera;
+- the Store in the same shell; the confirm box; the pause and confetti after a buy.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
