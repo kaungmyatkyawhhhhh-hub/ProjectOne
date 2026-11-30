@@ -41,9 +41,13 @@ def key(im):
     band = ndimage.binary_dilation(bg, iterations=3) & ~bg
     soft = np.clip((d - 45) / 90, 0, 1)
     alpha[band] = soft[band]
+    # a soft global pass for small enclosed pockets (the gaps between the menu squares, between DNA rungs): anything
+    # still close to the key colour fades out (purple art is further than 120 from the key and is left alone)
+    pocket = (d < 120) & ~bg
+    alpha[pocket] = np.minimum(alpha[pocket], np.clip((d[pocket] - 40) / 80, 0, 1))
     a = np.clip(alpha, 0.02, 1)[..., None]
     un = (rgb - (1 - a) * KEY) / a
-    rgb = np.where(band[..., None], np.clip(un, 0, 255), rgb)
+    rgb = np.where((band | pocket)[..., None], np.clip(un, 0, 255), rgb)
     return np.dstack([rgb, alpha * 255]).astype(np.uint8)
 
 
