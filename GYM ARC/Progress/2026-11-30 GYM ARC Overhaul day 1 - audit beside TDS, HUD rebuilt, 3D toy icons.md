@@ -213,7 +213,7 @@ Not done:
 - Boost icons and the small stat icons are still the old set.
 - ChatGPT's five motion and sound touches (button rebound, DEAL arrival pop, progress sheen, card arrival) are noted in its chat, not added.
 
-## Trainers screen toward the TDS Shop / Inventory layout, steps 1 and 2 (saved v2332)
+## Trainers screen toward the TDS Shop / Inventory layout, steps 1 to 3 (saved v2332, then v2334)
 Owner, 30 Nov, with the Short https://www.youtube.com/shorts/ftUSs9Gb61M : "look these, check every detail possible". The study, with frames and a build list: `Roblox Playbook/Research notes/2026-11-30 TDS new Shop and Inventory UI - every detail (Short ftUSs9Gb61M)/`.
 Images: `trainers_tds_layout_step1_pc.jpg`, `trainers_tds_layout_step1_phone.jpg`.
 
@@ -222,9 +222,11 @@ Done (PC and phone 844 x 390 checked):
 - **The list sits on one smoked panel** (black at 55%, no border) (`TrainersPanel` `ListPlate`).
 - **The detail has no box.** The picked trainer stands big and unframed (his full-body picture), a soft glow in his stage's colour behind him, his NAME and "STAGE · LV · EQUIPPED" at the top left, his own line ("Form first, then weight.") in a dark band at his feet. He fades in when you pick him. The old big tile is hidden, not removed: it still drives the evolve moment.
 
+- **Step 3, the slim card (saved v2334, `trainers_tds_layout_step3_slim_cards_pc.jpg`, PC only):** a thin border in the stage colour, no ring outside it, the PICKED card gets a thick yellow border, EQUIPPED is a green tick badge on the top-right corner (`TrainerTile`; backup `ServerStorage.TrainerTile_BeforeTDS30Nov`). The same tile is used by the Agency and the evolutions chart, which were not opened after this change.
+
 Not done from the study's build list:
 - sections by rarity with a rule line and a scrolling list (still one paged grid);
-- the slim TDS card (thin border, name at the bottom, status badge on the corner): the tiles keep their thick frames;
+- the name at the bottom of the card and a red lock badge (the card keeps its name on top and the stage words inside);
 - one action button in the band (EQUIP, FEED, the next stage, BEST EQUIP and EVOLVE ALL are all still there);
 - the top bar with icon tabs and the X inside it;
 - the trainer as a real 3D model in front of the camera;
