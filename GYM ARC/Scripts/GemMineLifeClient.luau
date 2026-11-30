@@ -3,7 +3,7 @@
 -- The Gem Mine room's life on this screen, and only while you stand in the mine (GemMineGym.Zone): nothing runs outside it.
 --   * the four mine carts roll round the rail loop (welded by the builder, so one CFrame a cart); they wait for you
 --     when you stand close, so a cart never drives through a player
---   * lantern lights breathe (5%), the geode's core pulses (5% over 7 s)
+--   * lantern lights breathe (5%), the geode's core pulses (11% over 5 s)
 --   * the sound bed: a quiet cave tone, the geode's hum, the pool's trickle, the forge fire, the cart wheels (3D loops
 --     that sit in GemMineGym.RoomDress.Sounds / the carts), plus a water drop every few seconds and a far pickaxe now and then
 -- Everything it drives is placed by ServerStorage._Builders.GemRoomDress (vault GYM ARC/Scripts/GemRoomDress.luau).
@@ -103,7 +103,7 @@ local function start(gym: Instance)
 		for _, s in cartSounds do s.PlaybackSpeed = 0.6 + 0.4 * speed end
 		-- lights
 		for i, l in lanterns do l.Brightness = l:GetAttribute("Base") * (1 + 0.05 * math.sin(t * 1.6 + i * 2.1) + 0.02 * math.sin(t * 5.3 + i)) end
-		if core then core.Brightness = core:GetAttribute("Base") * (1 + 0.05 * math.sin(t * 2 * math.pi / 7)) end
+		if core then core.Brightness = core:GetAttribute("Base") * (1 + 0.11 * math.sin(t * 2 * math.pi / 5)) end
 		-- one-shots
 		if t > nextDrip and #shots.Drip > 0 then
 			nextDrip = t + rng:NextNumber(3, 8)

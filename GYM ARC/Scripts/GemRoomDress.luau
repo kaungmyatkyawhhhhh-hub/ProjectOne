@@ -14,19 +14,19 @@ local T = workspace.Terrain
 local TAG = "GemRoom30Nov"
 local STEP = 24
 local PROPS = { "Frame", "Lantern", "SeamA", "SeamB", "SeamC", "Stalac", "Geode", "LedgeA", "LedgeB", "Buttress", "Pillar", "ClusterL", "ClusterS", "StalagA", "StalagB", "Crate", "CrateOre", "OrePile", "Barrel", "PlanksA", "PlanksB", "RubbleA", "RubbleB", "Pool", "Rib", "Ballast", "SlabA", "SlabB" }
-local TRIS = { Frame = 264, Lantern = 96, SeamA = 72, SeamB = 48, SeamC = 96, Stalac = 80, Geode = 941, LedgeA = 28, LedgeB = 32, Buttress = 88, Pillar = 148, ClusterL = 110, ClusterS = 54, StalagA = 52, StalagB = 46, Crate = 164, CrateOre = 334, OrePile = 92, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 144, RubbleB = 58, Pool = 260, Rib = 122, Ballast = 25, SlabA = 22, SlabB = 19 }
+local TRIS = { Frame = 264, Lantern = 96, SeamA = 156, SeamB = 104, SeamC = 208, Stalac = 82, Geode = 917, LedgeA = 52, LedgeB = 60, Buttress = 90, Pillar = 144, ClusterL = 110, ClusterS = 54, StalagA = 58, StalagB = 50, Crate = 164, CrateOre = 334, OrePile = 100, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 150, RubbleB = 60, Pool = 260, Rib = 198, Ballast = 25, SlabA = 22, SlabB = 19 }
 local PAL = { -- round 2 (both reviewers: "purple soup"): grey-violet slate rock, darker oak, toned crystals
 	RockL = "#55526C", RockM = "#3C3A52", RockD = "#292738", GRockM = "#33314A", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
 	Timber = "#6E4630", TimberL = "#8A5A3A", TimberD = "#47291C", Iron = "#3B3945", Bolt = "#777181",
 	Cyan = "#38CDE8", CyanD = "#16769E", CyanL = "#AEF5FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
-	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF",
+	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB",
 	Tip = "#C53DFF", Gold = "#EFC34D", GoldL = "#FFE498", Basin = "#10344D", Water = "#168EAF", WaterL = "#6ADBE9",
 	Gravel = "#33323F", GravelL = "#403F4E", SlabL = "#474759", SlabM = "#3F3F51", SlabD = "#2F2F3E" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
-local NEON = { Glow = true, SeamGlow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true } -- crystal tips only: 10-20% of a crystal
+local NEON = { Glow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true } -- lantern cores and crystal tips only
 local GEM = {
-	mag = { CryL = "#EBA3F5", Cry = "#C447E8", CryD = "#7736AB", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF", Tip = "#C53DFF", Gold = "#C447E8", GoldL = "#EBA3F5" },
-	cyan = { CryL = "#AEF5FF", Cry = "#38CDE8", CryD = "#16769E", SeamGlow = "#20CFFF", SeamGlowL = "#8CF5FF", Tip = "#38DEFF", Gold = "#38CDE8", GoldL = "#AEF5FF" },
+	mag = { CryL = "#EBA3F5", Cry = "#C447E8", CryD = "#7736AB", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB", Tip = "#C53DFF", Gold = "#C447E8", GoldL = "#EBA3F5" },
+	cyan = { CryL = "#AEF5FF", Cry = "#38CDE8", CryD = "#16769E", SeamGlow = "#38CDE8", SeamGlowL = "#AEF5FF", SeamD = "#16769E", Tip = "#38DEFF", Gold = "#38CDE8", GoldL = "#AEF5FF" },
 }
 
 function M.ImportKit(raw: Instance)
@@ -79,29 +79,30 @@ local function floorCF(x, z, yawDeg) return CFrame.new(x, floorY(x, z), z) * CFr
 local function zone(x) return if x < 118 then "mag" elseif x > 168 then "cyan" else nil end
 
 -- LAYOUT (side, along, ...). Bays follow the machines: one thing per 15-stud bay, never the same pair twice in a row.
-local FRAMES = { -- side, along, lantern light brightness: warm pools alternate with the cool crystals (1.75 by the forge, 1.4 at the ends; tested in Play with the mine's darker fill)
-	{ "S", 92, 1.4 }, { "S", 124, 1.75 }, { "S", 154, 1.75 }, { "S", 184, 1.4 }, { "N", 92, 1.4 }, { "N", 177, 1.4 }, { "N", 206, 1.4 },
-	{ "W", 115, 1.4 }, { "W", 160, 1.4 },
+local FRAMES = { -- side, along, lantern light brightness (round 3: softer and tighter pools, 1.4 by the forge, 1.2 elsewhere, range 15)
+	{ "S", 92, 1.2 }, { "S", 124, 1.4 }, { "S", 154, 1.4 }, { "S", 184, 1.2 }, { "N", 92, 1.2 }, { "N", 177, 1.2 }, { "N", 206, 1.2 },
+	{ "W", 115, 1.2 }, { "W", 160, 1.2 },
 }
-local SEAMS = { -- prop, side, along, height, roll, colour (round 2: fewer, in groups: magenta west, cyan round the geode)
+local SEAMS = { -- prop, side, along, height, roll, colour (round 3: none within reach of the geode, it owns the east wall)
 	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamC", "W", 137.5, 11, 0, "mag" },
-	{ "SeamC", "E", 124.5, 8.5, 0, "cyan" }, { "SeamC", "E", 151.5, 8.5, 180, "cyan" }, { "SeamA", "S", 199, 12.5, 8, "cyan" },
+	{ "SeamA", "S", 199, 12.5, 8, "cyan" },
 }
-local CEIL_SEAMS = { -- prop, x, z, yaw, colour (skipped where an old ceiling panel hangs in front)
-	{ "SeamA", 88, 122, 30, "mag" }, { "SeamA", 101, 146, -45, "mag" }, { "SeamA", 112, 156, -15, "mag" }, { "SeamA", 192, 150, -30, "cyan" }, { "SeamA", 190, 128, 75, "cyan" },
-}
-local LEDGES = { -- prop, side, along, height of the top, what stands on it, its colour
-	{ "LedgeA", "S", 107, 7, "ClusterL", "mag" }, { "LedgeA", "S", 139, 8, "OrePile", "mag" }, { "LedgeB", "S", 169, 10.5, "ClusterL", "cyan" },
-	{ "LedgeA", "S", 199, 7, "ClusterL", "cyan" }, { "LedgeA", "N", 163, 7, "ClusterL", "mag" }, { "LedgeB", "N", 188, 10.5, "ClusterS", "cyan" },
-	{ "LedgeB", "W", 107.5, 7, "ClusterS", "mag" }, { "LedgeA", "W", 122.5, 10.5, "ClusterL", "mag" }, { "LedgeB", "W", 145, 10, "ClusterS", "mag" },
+local CEIL_SEAMS = { { "SeamA", 128, 150, 60, "mag" }, { "SeamA", 190, 150, -30, "cyan" } } -- prop, x, z, yaw, colour
+local LEDGES = { -- prop, side, along, height of the top, what stands on it, its colour (round 3: 8, with bare stone between the deposits)
+	{ "LedgeA", "S", 107, 7, "ClusterL", "mag" }, { "LedgeA", "S", 139, 8, "OrePile", "mag" }, { "LedgeB", "S", 169, 10.5, "ClusterS", "cyan" },
+	{ "LedgeA", "S", 199, 7, "ClusterL", "cyan" }, { "LedgeB", "W", 107.5, 7, "ClusterS", "mag" }, { "LedgeA", "W", 122.5, 10.5, "ClusterL", "mag" },
 	{ "LedgeB", "E", 117, 10.5, "ClusterS", "cyan" }, { "LedgeA", "E", 158, 9, "ClusterL", "cyan" },
 }
+-- round 3 (ChatGPT: "the ceiling is still a continuous lid"; "the mine should continue beyond the room")
+local POCKETS = { { 84, 131, 7.5 }, { 100, 150, 7 }, { 116, 125, 6.5 }, { 92, 108, 6.5 }, { 190, 116, 7 } } -- x, z, radius: domes cut up into the ceiling rock (4+ studs stay under the street)
+local HANG = { { 96, 119, 30 }, { 108, 139, 120 }, { 88, 147, 75 }, { 126, 157, 200 }, { 196, 127, 300 } } -- x, z, yaw: big rock masses hanging between the pockets
+local RECESS = { { 163, "lantern" }, { 187, "crystal" } } -- N wall, along: a blocked-off tunnel mouth, 6.4 wide, 6 deep, 8.5 high, with a small timber frame
 local BUTTRESS = { { "S", 116.8, 1 }, { "S", 192, 0.9 }, { "N", 101, 1 }, { "W", 137.5, 0.9 } } -- side, along, scale
 local RIBS = { { "S", 100.5 }, { "S", 176.5 }, { "N", 168.8 }, { "N", 196 }, { "W", 130 }, { "E", 109.5 } } -- tall rock ribs between bays: the walls are no longer flat planes
 local STALAG = { -- prop, x, z, yaw
-	{ "StalagA", 86.8, 97.5, 90 }, { "StalagA", 71.4, 104.8, 45 }, { "StalagA", 210.4, 154.6, 180 },
+	{ "StalagA", 86.8, 97.5, 90 }, { "StalagA", 71.4, 104.8, 45 }, { "StalagA", 210.4, 154.6, 180 }, { "StalagA", 160.4, 97.7, 30 }, { "StalagA", 210.6, 104.5, 135 },
 	{ "StalagB", 120.9, 164.9, 30 }, { "StalagB", 104.8, 97.3, 0 }, { "StalagB", 210.5, 126, 90 }, { "StalagB", 196.3, 165, -45 }, { "StalagB", 71.2, 149.5, 120 },
-	{ "StalagB", 158, 97.4, 60 },
+	{ "StalagB", 190.2, 97.5, 90 }, { "StalagB", 87.4, 164.9, 0 }, { "StalagB", 152.6, 97.3, 45 },
 }
 local STALAC = { { 95, 138, "mag" }, { 110, 125, "mag" }, { 120, 158, "mag" }, { 190, 152, "cyan" }, { 200, 118, "cyan" } } -- x, z, tip colour
 local SLABS = { -- prop, x, z, yaw, scale: low stone plates (0.3 high, walked over, no collision) so the floor is not one plane
@@ -125,10 +126,10 @@ local FLOOR = { -- prop, x, z, yaw, options
 	{ "RubbleA", 121.2, 163.6, 30 }, { "RubbleA", 196.2, 163.8, -60 }, { "RubbleA", 105.6, 98.2, 120 }, { "RubbleA", 179.6, 164.6, 75 }, { "RubbleA", 198, 121.6, 0 },
 	{ "RubbleB", 97.4, 165.2, 0 }, { "RubbleB", 72.6, 133.4, 90 }, { "RubbleB", 210.6, 113.6, 45 }, { "RubbleB", 171.8, 97.4, 30 }, { "RubbleB", 193.2, 97.3, -30 },
 	-- the big cluster under the stairs
-	{ "ClusterL", 131.5, 110.8, 30, { gem = "mag", scale = 1.3 } },
+	{ "RubbleA", 131.5, 110.8, 0 }, { "ClusterL", 131.5, 110.8, 30, { gem = "mag", scale = 1.3, lift = -0.5 } },
 }
 local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Round 2: the machines get neutral light, colour stays at the crystals.
-	{ "GeodeCore", Vector3.new(209.6, -18, 138), "#52E5FF", 1.8, 24 }, { "GeodeRim", Vector3.new(210.4, -11.5, 138), "#CD75F5", 0.6, 14 },
+	{ "GeodeCore", Vector3.new(209, -15.5, 138), "#52E5FF", 2.0, 30 }, { "GeodeRim", Vector3.new(210.2, -7.5, 138), "#CD75F5", 0.7, 18 },
 	{ "WestViolet", Vector3.new(88, -13.5, 131), "#A58ACF", 0.3, 16 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
 	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
 	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.55, 18 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.55, 18 },
@@ -185,20 +186,63 @@ function M.Build()
 	end
 
 	-- the geode in its alcove (east wall, behind the tree). The alcove is cut once; the cut is recorded on the Terrain.
-	if not T:GetAttribute("GemRoom_GeodeAlcove") then
-		T:FillBlock(CFrame.new(214, -17, 138), Vector3.new(4, 18, 20), Enum.Material.Air)
-		T:SetAttribute("GemRoom_GeodeAlcove", "FillBlock Air at (214,-17,138) size (4,18,20); refill with Cobblestone to undo")
+	if not T:GetAttribute("GemRoom_GeodeAlcove2") then
+		T:FillBlock(CFrame.new(214.5, -15, 138), Vector3.new(5, 23, 28), Enum.Material.Air) -- the alcove
+		for _, b in { { 204, 131 }, { 204, 145 }, { 199.5, 138 } } do T:FillBall(Vector3.new(b[1], -11.5, b[2]), 8, Enum.Material.Air) end -- the ceiling rises in front of it
+		T:SetAttribute("GemRoom_GeodeAlcove2", "FillBlock Air (214.5,-15,138) size (5,23,28) + FillBall r8 at (204,-11.5,131) (204,-11.5,145) (199.5,-11.5,138); refill with Salt / Cobblestone to undo")
 	end
-	local gp = Vector3.new(215.8, floorY(208, 138), 138)
-	put(F.Geode, "Geode", CFrame.lookAt(gp, gp + Vector3.xAxis), { scale = 1.3 })
-	solid(CFrame.new(212.2, gp.Y + 9, 138), Vector3.new(1.2, 18, 19), "GeodeBlock")
+	local gp = Vector3.new(216.2, floorY(208, 138), 138)
+	put(F.Geode, "Geode", CFrame.lookAt(gp, gp + Vector3.xAxis), { scale = 1.6 })
+	solid(CFrame.new(212.2, gp.Y + 11, 138), Vector3.new(1.2, 22, 26), "GeodeBlock")
+
+	-- ceiling pockets (cut once) and the rock masses that hang between them
+	if not T:GetAttribute("GemRoom_CeilPockets") then
+		for _, p in POCKETS do T:FillBall(Vector3.new(p[1], -11.5, p[2]), p[3], Enum.Material.Air) end
+		T:SetAttribute("GemRoom_CeilPockets", "FillBall Air at y -11.5: (84,131) r7.5, (100,150) r7, (116,125) r6.5, (92,108) r6.5, (190,116) r7; refill with Salt to undo")
+	end
+	local backup = game:GetService("ServerStorage").RemodelBackup:FindFirstChild("GemRoom_CeilPanels")
+	if backup then -- old ceiling panels that now hang in a pocket's air
+		for _, k in gym.CeilPanels:GetChildren() do
+			local kp = k:GetPivot().Position
+			for _, p in POCKETS do if (Vector2.new(kp.X, kp.Z) - Vector2.new(p[1], p[2])).Magnitude < p[3] + 3 then k.Parent = backup break end end
+			if math.abs(kp.Z - 138) < 15 and kp.X > 194 then k.Parent = backup end
+		end
+	end
+	for _, h in HANG do
+		put(F.Rocks, "Buttress", CFrame.new(h[1], ceilY(h[1], h[2]) + 4.6, h[2]) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.Angles(math.pi, 0, 0), { scale = 0.8, floating = true }):SetAttribute("AllowTilt", true)
+	end
+
+	-- two blocked-off tunnel mouths in the north wall: the mine goes on beyond this room
+	if not T:GetAttribute("GemRoom_Recesses") then
+		for _, r in RECESS do
+			local f = floorY(r[1], 100)
+			T:FillBlock(CFrame.new(r[1], f + 4.25, 93), Vector3.new(6.4, 8.5, 6), Enum.Material.Air)
+			T:ReplaceMaterial(Region3.new(Vector3.new(r[1] - 6, f - 2, 86), Vector3.new(r[1] + 6, f + 12, 96)):ExpandToGrid(4), 4, Enum.Material.Cobblestone, Enum.Material.Salt) -- darker rock inside
+		end
+		T:SetAttribute("GemRoom_Recesses", "FillBlock Air size (6.4,8.5,6) at (163, floor+4.25, 93) and (187, floor+4.25, 93); refill with Cobblestone to undo")
+	end
+	for _, r in RECESS do
+		local cf = wallCF("N", r[1], 0)
+		put(F.Frames, "Frame", cf, { scale = 0.55 })
+		local back = Vector3.new(r[1], cf.Position.Y, 92.4)
+		if r[2] == "lantern" then
+			local lan = put(F.Frames, "Lantern", CFrame.new(back + Vector3.new(0.6, 7.6, 0)), { scale = 0.8, floating = true })
+			light(lan.Glow, "#FFD29A", 0.5, 9, "RecessLight")
+			put(F.Floor, "Crate", CFrame.new(back + Vector3.new(-1.2, 0, -0.6)) * CFrame.Angles(0, math.rad(15), 0))
+			put(F.Floor, "RubbleB", CFrame.new(back + Vector3.new(1.4, 0, 0.8)))
+		else
+			local cl = put(F.Rocks, "ClusterL", CFrame.new(back + Vector3.new(0.4, -0.4, -0.2)) * CFrame.Angles(0, math.rad(45), 0), { gem = "cyan", scale = 0.9 })
+			light(cl.Cry, "#58DFFF", 0.35, 7, "RecessLight")
+			put(F.Floor, "RubbleA", CFrame.new(back + Vector3.new(-0.6, 0, 0.9)))
+		end
+	end
 
 	-- frames + lanterns
 	for _, f in FRAMES do
 		local cf = wallCF(f[1], f[2], 0)
 		put(F.Frames, "Frame", cf)
 		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 14.15, 1.0), { floating = true })
-		light(lan.Glow, "#FFB347", f[3], 22, "LanternLight")
+		light(lan.Glow, "#FFD29A", f[3], 15, "LanternLight")
 		for _, sx in { -5, 5 } do solid(cf * CFrame.new(sx, 7.2, 1.0), Vector3.new(1.5, 14.4, 1.5), "PostBlock") end
 	end
 
@@ -223,8 +267,9 @@ function M.Build()
 	for i, l in LEDGES do
 		local cf = wallCF(l[2], l[3], l[4])
 		put(F.Ledges, l[1], cf, { floating = true }).RockD.Color = Color3.fromHex(PAL.RockM)
-		put(F.Ledges, l[5], cf * CFrame.new(if l[5] == "OrePile" then -1 else 0, 0, 1.25) * CFrame.Angles(0, math.rad((i * 75) % 360), 0), { gem = l[6], floating = true })
-		if l[5] == "OrePile" then put(F.Ledges, "ClusterS", cf * CFrame.new(1.6, 0, 1.1), { gem = l[6], floating = true }) end
+		local sink = if l[5] == "ClusterL" then -0.6 elseif l[5] == "ClusterS" then -0.3 else -0.1 -- 15-25% of the crystal sits in the rock
+		put(F.Ledges, l[5], cf * CFrame.new(if l[5] == "OrePile" then -1 else 0, sink, 1.25) * CFrame.Angles(0, math.rad((i * 75) % 360), 0), { gem = l[6], floating = true })
+		if l[5] == "OrePile" then put(F.Ledges, "ClusterS", cf * CFrame.new(1.6, -0.3, 1.1), { gem = l[6], floating = true }) end
 		local w = if l[1] == "LedgeA" then 6 else 3.8
 		solid(cf * CFrame.new(0, -0.6, 1.1), Vector3.new(w, 1.2, 2.2), "LedgeBlock") -- a ledge you can jump onto
 	end
@@ -243,7 +288,8 @@ function M.Build()
 	local pcf = floorCF(193.5, 118, 30)
 	put(F.Rocks, "Pillar", pcf, { scale = 0.8 })
 	local pb = solid(pcf * CFrame.new(0, 7.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(15, 4.8, 4.8), "PillarBlock") pb.Shape = Enum.PartType.Cylinder
-	put(F.Rocks, "ClusterL", floorCF(196.6, 116.4, 60), { gem = "cyan" })
+	put(F.Rocks, "RubbleA", floorCF(196.6, 116.4, 0))
+	put(F.Rocks, "ClusterL", floorCF(196.6, 116.4, 60) * CFrame.new(0, -0.5, 0), { gem = "cyan" })
 	put(F.Rocks, "ClusterS", pcf * CFrame.new(0, 8.4, 2.05) * CFrame.Angles(math.rad(70), 0, 0), { gem = "cyan", floating = true }):SetAttribute("AllowTilt", true)
 	for _, s in STALAG do put(F.Rocks, s[1], floorCF(s[2], s[3], s[4])) end
 	for i, s in STALAC do
@@ -315,8 +361,8 @@ function M.Build()
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.1), NumberSequenceKeypoint.new(1, 1) })
 		e.Rotation = NumberRange.new(0, 360) e.RotSpeed = NumberRange.new(-40, 40) e.Parent = p
 	end
-	glint("GeodeSparkle", Vector3.new(211.6, -18.5, 138), Vector3.new(1, 9, 6), "#B0F9FF", 2, 0.5)
-	glint("GeodeGlintMag", Vector3.new(211.8, -15.5, 138), Vector3.new(1, 11, 12), "#F49DFF", 0.8, 0.4)
+	glint("GeodeSparkle", Vector3.new(211.4, -15.5, 138), Vector3.new(1, 14, 9), "#B0F9FF", 2, 0.6)
+	glint("GeodeGlintMag", Vector3.new(211.6, -13, 138), Vector3.new(1, 18, 22), "#F49DFF", 0.8, 0.45)
 	glint("ShelfEast", wallCF("S", 199, 8.5).Position + Vector3.new(0, 0, -1.3), Vector3.new(3, 3, 1), "#83F7FF", 0.5, 0.35)
 	glint("ShelfWest", wallCF("W", 122.5, 12).Position + Vector3.new(1.3, 0, 0), Vector3.new(1, 3, 3), "#F49DFF", 0.5, 0.35)
 	glint("GoldSparkle", Vector3.new(168.2, floorY(168.2, 109.4) + 2.3, 109.4), Vector3.new(1.4, 0.6, 1.4), "#FFE783", 0.5, 0.35)
@@ -337,7 +383,7 @@ function M.Rock()
 	-- the cave changes. Maps: vault GYM ARC/Art/GemMine/room/make_facet_rock.py. Undo: all three -> Slate in this box.
 	local function variant(name, base, id)
 		local v = MS:FindFirstChild(name) or Instance.new("MaterialVariant")
-		v.Name = name v.BaseMaterial = base v.ColorMap = "rbxassetid://" .. id v.StudsPerTile = 32 v.Parent = MS
+		v.Name = name v.BaseMaterial = base v.ColorMap = "rbxassetid://" .. id v.RoughnessMap = "rbxassetid://127437539431558" v.StudsPerTile = 32 v.Parent = MS -- (a white roughness map: matte rock)
 		MS:SetBaseMaterialOverride(base, name)
 		local key = "GemRoom_" .. base.Name .. "Color"
 		if T:GetAttribute(key) == nil then T:SetAttribute(key, T:GetMaterialColor(base)) end
@@ -398,7 +444,8 @@ function M.Recolour()
 	for _, d in gym.Mats:GetChildren() do
 		if d:IsA("BasePart") and d.Name:find("Trim") then
 			if d:GetAttribute("GemRoom_OldColor") == nil then d:SetAttribute("GemRoom_OldColor", d.Color) end
-			d.Color = Color3.fromHex("#4F3D94") trims += 1
+			if d:GetAttribute("GemRoom_OldMat") == nil then d:SetAttribute("GemRoom_OldMat", d.Material.Name) end
+			d.Color = Color3.fromHex("#4A3F78") d.Material = Enum.Material.SmoothPlastic trims += 1 -- (round 3: both reviewers, "glowing runway strips")
 		end
 	end
 	-- the old crystals' white glow strips ("futuristic batteries"): hidden, the faceted body stays
