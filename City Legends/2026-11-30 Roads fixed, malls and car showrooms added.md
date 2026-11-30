@@ -46,3 +46,12 @@ Nothing cut. Checked in Edit: all 30 shadow-casting lights are already switched 
 
 ## Not tested
 Play: nothing (memory). Driving over the 717 moved boxes, walking into the new buildings, the malls' and dealers' look on a phone, night.
+
+## Later the same morning (saved v2536)
+- **Night looks** (all shown only at night by WorldFx's LampHalo switch, nothing changes by day):
+  - Novotel towers: dark walls with scattered warm rooms instead of day-bright blue windows (34 faces; picture `tools/yangon/city/novotel_tower_night.py`).
+  - The three malls: lit strip windows, slots and glass (187 faces; `landmark_textures_malls_night.py`); the Times office LED face glows.
+  - The Central towers: balconies lit in a 4 x 4 pattern (158 faces). It still repeats a little at a distance.
+- **Times City plaza:** the lot's grass covered the paving; the terrain above the paving inside the site was cut away (old terrain kept, `M.undo("times")` pastes it back). The white spiral "melting clock" sculpture now stands on the plaza (a generated mesh, kept in `ServerStorage.MallsKit`).
+- **Dealers:** floors and forecourts sit on the highest ground under them, so the lot's grass no longer shows through.
+- Second research passes are running for more malls (Junction City, Taw Win, Dagon Centre, Sule Square, City Mall St John, Ocean) and more showrooms; built next if they come back with places and photos.
