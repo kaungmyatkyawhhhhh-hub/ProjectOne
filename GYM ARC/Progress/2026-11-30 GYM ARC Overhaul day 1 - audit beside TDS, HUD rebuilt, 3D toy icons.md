@@ -222,7 +222,7 @@ Done (PC and phone 844 x 390 checked):
 - **The list sits on one smoked panel** (black at 55%, no border) (`TrainersPanel` `ListPlate`).
 - **The detail has no box.** The picked trainer stands big and unframed (his full-body picture), a soft glow in his stage's colour behind him, his NAME and "STAGE · LV · EQUIPPED" at the top left, his own line ("Form first, then weight.") in a dark band at his feet. He fades in when you pick him. The old big tile is hidden, not removed: it still drives the evolve moment.
 
-- **Step 3, the slim card (saved v2334, `trainers_tds_layout_step3_slim_cards_pc.jpg`, PC only):** a thin border in the stage colour, no ring outside it, the PICKED card gets a thick yellow border, EQUIPPED is a green tick badge on the top-right corner (`TrainerTile`; backup `ServerStorage.TrainerTile_BeforeTDS30Nov`). The same tile is used by the Agency and the evolutions chart, which were not opened after this change.
+- **Step 3, the slim card (saved v2334, `trainers_tds_layout_step3_slim_cards_pc.jpg`, PC only):** a thin border in the stage colour, no ring outside it, the PICKED card gets a thick yellow border, EQUIPPED is a green tick badge on the top-right corner (`TrainerTile`; backup `ServerStorage.TrainerTile_BeforeTDS30Nov`). The same tile is used by the Agency and the evolutions chart, which were not opened after this change (the Coach Dex tutorial blocked the chart in the test). Last save v2335: disabled buttons are graphite, not the old navy (not looked at in Play).
 
 Not done from the study's build list:
 - sections by rarity with a rule line and a scrolling list (still one paged grid);
