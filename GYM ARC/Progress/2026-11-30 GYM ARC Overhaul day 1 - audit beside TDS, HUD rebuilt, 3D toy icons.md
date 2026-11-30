@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2262 (not published). Earlier saves today: v2246, v2252, v2259. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2270 (not published). Earlier saves today: v2246, v2252, v2259, v2262, v2267. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -15,7 +15,19 @@ Our HUD and store beside real TDS frames, blunt critique with no scores, from Ch
 | r2 | New tiles, navy, 3D icons | 7.6 | 5.5 |
 | r3 | Quieter tiles, one card, height bar | 8.6 | 6.5 |
 | r4 | Objective card, height bar v2, 2 x 2 drawer, invite card | 9.1 | 7 |
-| r5 | Boost tiles, bigger green button, HEIGHT / NEXT labels | pending | pending |
+| r5 | Boost tiles, bigger green button, HEIGHT / NEXT labels | 9.3 | 7.5 |
+
+Not 10/10 yet. At r5 ChatGPT says "Pass. Freeze the HUD layout and system now" and lists four things for 10/10:
+1. A real Benny portrait on the objective card (the arm icon reads as a template).
+2. One more polish pass on the boost row: tiles 6 to 8 px taller, icon 10% bigger, and a +N tile when many boosts run.
+3. A tiny finish pass on the height bar: values 2 px bigger, a brighter fill, more contrast on the bottom line.
+4. Phone and animation checks.
+
+Gemini at r5 ("nothing got worse") asks for:
+- a wider progress track with the percent readable on it;
+- one badge rule for the left rail: 18 px circles at the top-right, and a compact DEAL pill;
+- crisper tile labels;
+- 16 px margins on the boost chip.
 
 Round 4 and 5 changes (saved as v2267 and v2270):
 - **Objective card** (`NextGoalClient`): a 3D icon, a small label, the objective in big upright words, one line under it and one green button ("GO TO BENNY"). It replaces the "NEXT BOSS / TAP: GO TO BENNY" tracker.
@@ -84,13 +96,18 @@ Gemini's r3 list matched and added two things: close the drawer when an invite s
 - Roblox needs a moment to load a fresh upload; a blank icon in the first second is not a wrong id.
 
 ## Open (HUD and first 30 seconds)
-- Round 3 answers, then fix to 10/10 from both.
-- The ghost trainer overlaps the player.
+- **Boss portraits:** capture each story boss in Play on a magenta wall, key it out, add the navy outline, upload, and show it on the objective card. Add a `portrait` field in `Config/Story`.
+- Boost row and height bar finish passes (lists above), then round 6 with both reviewers.
+- Phone-size pass (844 x 390 and 667 x 375) of the whole HUD: tap targets, the drawer, the objective card, the height bar over the hotbar.
+- Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
+- The trainer follower overlaps the player (see-through at some camera angles).
 - Benny's intro shot crops the CHRISTMAS STRONGMAN banner, and his name tag floats over it.
-- The x2.0 BOOST chip at the bottom left is detached.
-- The runway invite card is large.
 - A toast's second line is cut with "...".
 - The settings gear leaves the screen when the POSING SHOW pill is up.
-- Phone-size pass of everything above.
+- The spawn point is a dark alcove behind a doorway: the first view of the game should be the gym.
+- The new scripts (`GrowthBarClient`, the objective card in `NextGoalClient`) live only in the place; copy them to `GYM ARC/Scripts` when they settle.
+
+## Open (rest of the overhaul, by the bible's order)
 - Store rebuild: product renders fill the cards, no duplicate AUTO REP.
+- Lighting pass, rooms, world texts and the fun loop are with the revamp session.
 - Still open from the Christmas list: phone FPS and the 2-player MEGA GIFT LIFT.
