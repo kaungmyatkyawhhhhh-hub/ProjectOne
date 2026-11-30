@@ -94,7 +94,9 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
    - Put the overlay in a Folder when the frame has a UIListLayout, so the layout never sees it.
 3. **A portrait needs lighting or it reads as placeholder** (owner: "those icons like benny dont have good lighting"). Warm key from the upper left, cool rim on the far side, a lit backdrop with a vignette, a soft glow behind the head.
 4. **TDS's top-right row:** settings, daily and event buttons as small glass tiles with an icon and a word, drawn by us. A custom player list instead of Roblox's.
-5. After making buttons pills, look at everything that sits round a button: a rounded-rectangle glow drew a box round a pill.
+5. **Not bubbly (owner, the same day, on the first overlay set: "these buttons are so ugly, this is not a sea life game, this is GYM ARC ... rounded bubbly looking buttons are ugly", "that bubbly style dont even look like tds's style").** I had read ChatGPT's mockup as full pills with a dome of gloss and a shine blob. That is a candy or sea-game look. What stayed: a SOLID PLATE: 8 px corners, a crisp light line on the top edge, a thin rim down the sides, a hard darker lip along the bottom, no dome, no blob. Match the game's theme (a gym is hard and heavy) and the reference the owner named (TDS buttons are small-cornered rectangles), not the prettiest reading of a mockup. Check a mockup's button shape against the owner's reference before building it.
+6. Dialogue boxes and bottom bars are frames too: see-through like the rest, never a solid slab.
+7. After patching a module by string replace, compile it (`loadstring(scr.Source)` in Edit) before Play. A comment dropped into the middle of a one-line table broke `Theme` and left the game on the main menu.
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

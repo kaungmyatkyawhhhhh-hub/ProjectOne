@@ -232,6 +232,24 @@ Not done from the study's build list:
 - the trainer as a real 3D model in front of the camera;
 - the Store in the same shell; the confirm box; the pause and confetti after a buy.
 
+## Bubbly buttons out, solid plates in; dialogue and roll bar see-through (saved v2340)
+Owner, 30 Nov: "these buttons are so ugly, this is not a sea life game, this is GYM ARC. and the other buttons like these too, rounded bubbly looking buttons are ugly. also these dialogues should have some transparency", "that bubbly style dont even look like tds's style", "this background frame should have transparency too, like all the other frames", "this play button too".
+Images: `solid_plate_buttons_roll_card.jpg`, `solid_plate_buttons_trainers_glass_dialog.jpg`.
+- **Every button is a solid plate:** 8 px corners (it was a full pill), a crisp light line on the top edge, a thin rim down the sides, a hard darker lip along the bottom. No dome of gloss, no shine blob. The art is `plate.png` from `GYM ARC/Art/UIKit/make_kit.py` (id 93601710095862); `Theme.Overlays.gloss` points at it, the bubbly one is kept as `jelly`. `Theme.Corner.Button = UDim.new(0, 8)`.
+- **RARE tag:** 6 px corners.
+- **Menu PLAY button:** corners 18 -> 8 (`Theme.HeroCorner`). Not looked at in Play after the change.
+- **Coach dialogue box:** see-through glass (face at 34% clear, the solid slab under it gone).
+- **Roll card's bottom bar:** black glass with the painted rim (it was solid with a gold line).
+- **GlassClient:** a frame built while its screen was off had no size and was skipped for good; it now waits for its first size. More frames in the game turn to glass because of this; not every window was opened to look.
+
+What went wrong on the way:
+- I put a comment in the middle of a one-line table in `Theme`. The module stopped compiling and the game sat on the main menu. Fixed in the same sitting. Every patch is now compiled with `loadstring` in Edit before Play.
+- Roblox Studio crashed at 14:29 when I started Play: the PC had about 0.7 GB of free memory (Studio, the Roblox player, Chrome and three Claude sessions at once). Another session's save had kept the edits. Studio was reopened; its MCP id changed.
+
+Passed on, not done here:
+- "the frost titan in the loading screen does not have muscles": sent to the Christmas build session (the message was not confirmed as read).
+- Trainer voices: Fish Audio is on the Free Tier, which forbids commercial use. The voice session wrote three ways forward in its own note; the paid one needs the owner.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
