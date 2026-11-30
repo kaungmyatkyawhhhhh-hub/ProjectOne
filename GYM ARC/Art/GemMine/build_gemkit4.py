@@ -96,18 +96,18 @@ def poly(p, tone, pts, z=None):
     add(p, tone, pts, [(0, k, k + 1) for k in range(1, len(pts) - 1)])
 
 # ---------------------------------------------------------------- timber shoring frame + lantern
-o = prop("Frame")
-beam("Frame", WOOD, o + Vector((0, -1.6, 0)), o + Vector((0, -1.6, 14.6)), 0.95, 0.95)                 # upright
-beam("Frame", WOOD, o + Vector((0, 0.5, 15.05)), o + Vector((0, -5.3, 15.05)), 0.9, 0.9)               # top beam, out over the aisle
-beam("Frame", WOOD, o + Vector((0, -1.75, 11.3)), o + Vector((0, -4.5, 14.7)), 0.55, 0.55, 0.06)       # long brace
-beam("Frame", WOOD, o + Vector((0, -1.45, 13.0)), o + Vector((0, -0.1, 14.7)), 0.55, 0.55, 0.06)       # short brace, wall side
-for (y, z, sy, sz) in ((-1.6, 14.35, 1.25, 0.5), (-1.6, 11.3, 1.2, 0.5), (-4.4, 15.05, 0.5, 1.1)):      # iron plates on both faces
-    for sx in (-1, 1):
-        box("Frame", ("Iron", "Iron", "Iron"), o + Vector((sx * 0.5, y, z)), (0.12, sy, sz))
-        for k in (-1, 1):
-            b = o + Vector((sx * 0.58, y + (k * sy * 0.3 if sy > sz else 0), z + (k * sz * 0.3 if sz >= sy else 0)))
-            spike("Frame", ("Bolt", "Bolt", "Bolt"), b - Vector((sx * 0.02, 0, 0.09)), 0.09, 0.18, 4)
-box("Frame", ("Iron", "Iron", "Iron"), o + Vector((0, -3.9, 14.5)), (0.16, 0.16, 0.3))                  # hook: the lantern hangs at (0,-3.9,14.35)
+o = prop("Frame")                                                     # 10.4 wide x 13.5 high, 0.8 off the wall
+IRON = ("Iron", "Iron", "Iron")
+def bolt(c): hull("Frame", ("Bolt", "Bolt", "Bolt"), [c + Vector((sx * 0.1, 0, sz * 0.1)) for sx in (-1, 1) for sz in (-1, 1)] + [c + Vector((0, -0.12, 0))])
+for sx in (-1, 1):
+    beam("Frame", WOOD, o + Vector((sx * 4.2, -0.8, 0)), o + Vector((sx * 4.2, -0.8, 12.6)), 1.0, 1.0)                    # posts
+    beam("Frame", WOOD, o + Vector((sx * 4.05, -0.8, 8.9)), o + Vector((sx * 1.7, -0.8, 12.75)), 0.6, 0.6, 0.06)           # braces
+    box("Frame", IRON, o + Vector((sx * 4.2, -1.36, 13.05)), (1.25, 0.12, 1.15))                                           # corner plate
+    bolt(o + Vector((sx * 4.2, -1.42, 13.05)))
+    box("Frame", IRON, o + Vector((sx * 4.2, -1.36, 8.9)), (1.15, 0.12, 0.5)); bolt(o + Vector((sx * 4.2, -1.42, 8.9)))    # brace foot strap
+beam("Frame", WOOD, o + Vector((-5.2, -0.8, 13.05)), o + Vector((5.2, -0.8, 13.05)), 0.95, 0.95)                           # top beam
+box("Frame", IRON, o + Vector((0, -1.3, 13.05)), (0.5, 0.12, 0.7)); bolt(o + Vector((0, -1.36, 13.05)))
+box("Frame", IRON, o + Vector((0, -0.8, 12.45)), (0.16, 0.16, 0.3))                                                        # hook: the lantern hangs at (0, -0.8, 12.3)
 
 o = prop("Lantern")                                                                                    # origin = hang point, hangs down
 LB = ("LBody", "LBody", "LBody")
@@ -123,16 +123,23 @@ hull("Lantern", LB, [o + Vector((sx * 0.22, sy * 0.22, -2.46)) for sx in (-1, 1)
 def seam(name, pts, widths, branch=None):
     o = prop(name)
     def strip(line, ws):
-        for i in range(len(line) - 1):
-            a, b = Vector((line[i][0], 0, line[i][1])), Vector((line[i + 1][0], 0, line[i + 1][1]))
-            d = (b - a).normalized(); nrm = Vector((-d.z, 0, d.x)); wa, wb = ws[i], ws[i + 1]
-            A1, A2, B1, B2 = a + nrm * wa, a - nrm * wa, b + nrm * wb, b - nrm * wb
-            ra, rb = a + Vector((0, -0.14, 0)), b + Vector((0, -0.14, 0))                      # the ridge, 0.14 proud
-            y = Vector((0, -0.03, 0))
-            add(name, "SeamGlowL", [o + A1 + y, o + B1 + y, o + rb, o + ra], [(0, 2, 1), (0, 3, 2)])   # upper face, lighter
-            add(name, "SeamGlow", [o + A2 + y, o + B2 + y, o + rb, o + ra], [(0, 1, 2), (0, 2, 3)])
-            k = 1.45; y0 = Vector((0, -0.01, 0))                                               # the dark recess, wider
-            add(name, "Crevice", [o + a + nrm * wa * k + y0, o + b + nrm * wb * k + y0, o + b - nrm * wb * k + y0, o + a - nrm * wa * k + y0], [(0, 2, 1), (0, 3, 2)])
+        P = [Vector((q[0], 0, q[1])) for q in line]
+        seg = [Vector((-(P[i + 1] - P[i]).normalized().z, 0, (P[i + 1] - P[i]).normalized().x)) for i in range(len(P) - 1)]
+        N = [(seg[max(i - 1, 0)] + seg[min(i, len(seg) - 1)]).normalized() for i in range(len(P))]   # mitred, so the lips join
+        for i in range(len(P) - 1):
+            a, b, na, nb, wa, wb = P[i], P[i + 1], N[i], N[i + 1], ws[i], ws[i + 1]
+            ra, rb = a + Vector((0, -0.2, 0)), b + Vector((0, -0.2, 0))                        # the crystal ridge
+            y = Vector((0, -0.05, 0)); t1, t2 = ("SeamGlowL", "SeamGlow") if i % 2 == 0 else ("SeamGlow", "SeamGlowL")
+            add(name, t1, [o + a + na * wa + y, o + b + nb * wb + y, o + rb, o + ra], [(0, 2, 1), (0, 3, 2)])
+            add(name, t2, [o + a - na * wa + y, o + b - nb * wb + y, o + rb, o + ra], [(0, 1, 2), (0, 2, 3)])
+            for sg in (1, -1):                                                                 # lip: wall -> crest -> down into the recess
+                crest = Vector((0, -0.26, 0)); la, lb = wa * 1.25 + 0.16, wb * 1.25 + 0.16; oa, ob = wa * 1.5 + 0.42, wb * 1.5 + 0.42
+                O1, O2 = a + na * sg * oa, b + nb * sg * ob
+                C1, C2 = a + na * sg * la + crest, b + nb * sg * lb + crest
+                I1, I2 = a + na * sg * wa + y, b + nb * sg * wb + y
+                w1 = [(0, 2, 1), (0, 3, 2)] if sg > 0 else [(0, 1, 2), (0, 2, 3)]
+                add(name, ("RockM", "RockL")[i % 2] if sg > 0 else "RockD", [o + O1, o + O2, o + C2, o + C1], w1)
+                add(name, "Crevice", [o + C1, o + C2, o + I2, o + I1], w1)
     strip(pts, widths)
     if branch: strip(*branch)
 
@@ -143,12 +150,13 @@ seam("SeamC", [(-1.6, -2.5), (-0.9, -1.2), (-1.3, -0.1), (-0.2, 0.9), (-0.6, 1.9
 
 # ---------------------------------------------------------------- stalactite with a crystal tip (origin = ceiling, hangs down)
 o = prop("Stalac")
-tw = 0.3; top, mid = [], []
+rock("Stalac", ROCK, o + Vector((0, 0, 0.5)), (3.0, 2.4, 1.6), n=12, flat=False, jit=0.25)
+top, mid = [], []
 for k in range(6):
-    a = 2 * math.pi * (k + tw) / 6; e = Vector((math.cos(a), math.sin(a), 0)); top.append(o + e * 0.62 + Vector((0, 0, 0.3))); mid.append(o + e * 0.3 + Vector((0.05, 0, -2.0)))
+    a = 2 * math.pi * (k + 0.3) / 6; e = Vector((math.cos(a), math.sin(a), 0)); top.append(o + e * 0.6 + Vector((0, 0, 0.2))); mid.append(o + e * 0.34 + Vector((0.05, 0, -1.5)))
 hull("Stalac", ("RockM", "RockM", "RockD"), top + mid)
-hull("Stalac", ("Tip", "Tip", "Tip"), mid + [o + Vector((0.08, 0, -2.85))], gem=True)
-spike("Stalac", ROCK, o + Vector((0.75, 0.3, 0.2)), 0.4, 1.3, 5, down=True)
+hull("Stalac", ("Tip", "Tip", "Tip"), mid + [o + Vector((0.08, 0, -2.7))], gem=True)
+spike("Stalac", ROCK, o + Vector((0.95, 0.25, 0.1)), 0.42, 1.5, 5, down=True); spike("Stalac", ROCK, o + Vector((-0.9, -0.2, 0.1)), 0.38, 1.1, 5, down=True)
 
 # ---------------------------------------------------------------- the giant geode (16 x 15 x 3.5), wall landmark
 o = prop("Geode"); cz = 7.0
@@ -165,22 +173,22 @@ for k in range(len(ring) - 1): add("Geode", "Inner" if k % 3 else "Inner2", [cen
 crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.6, 9.0, 6, 0.3)                 # the giant one
 for (x, z, dx, dz, ln, r) in ((-2.3, 1.2, -0.25, 1, 4.6, 0.8), (2.4, 1.0, 0.3, 1, 4.0, 0.75), (-1.0, 0.9, -0.1, 1, 3.2, 0.6), (1.2, 0.8, 0.12, 1, 3.4, 0.62)):
     crystal("Geode", CYAN, o + Vector((x, -1.9, z)), (dx, -0.12, dz), r, ln, 6, 0.32)                    # medium cyan, lower interior
-for a_deg, ln in ((14, 3.0), (46, 3.6), (76, 2.6), (106, 3.4), (136, 2.8), (168, 3.4)):                  # magenta, round the rim, pointing in and out of the wall
-    a = math.radians(a_deg); rim = o + Vector((math.cos(a) * 5.6, -1.2, cz + math.sin(a) * 5.4))
-    d = Vector((-math.cos(a) * 0.8 + R.uniform(-0.2, 0.2), -0.55, -math.sin(a) * 0.8 + 0.25)).normalized()
-    crystal("Geode", MAG, rim, d, 0.72, ln, 6, 0.32)
+for k in range(12):                                                                                       # magenta lines the rim, pointing in and out of the wall
+    a = math.radians(6 + k * 15.5); rim = o + Vector((math.cos(a) * 5.7, -1.1, cz + math.sin(a) * 5.5))
+    d = Vector((-math.cos(a) * 0.75 + R.uniform(-0.25, 0.25), -0.6, -math.sin(a) * 0.75 + 0.2)).normalized()
+    crystal("Geode", MAG, rim, d, 0.55 + R.uniform(0, 0.2), 2.0 + R.uniform(0, 1.3), 6, 0.34)
 for (x, t) in ((-6.3, MAG), (-4.4, CYAN), (4.6, MAG), (6.4, CYAN)):                                      # small clusters, lower outer edges
     for j in range(3): crystal("Geode", t, o + Vector((x + (j - 1) * 0.45, -3.2, 0.2)), ((j - 1) * 0.35, -0.1, 1), 0.34, 1.5 + R.uniform(0, 1.0), 5, 0.35)
 for x in (-7.4, -3.4, 0.2, 3.6, 7.3): rock("Geode", ROCK, o + Vector((x, -3.0 + R.uniform(-0.3, 0.3), 0)), (3.2, 2.2, 1.3), n=10)
 
 # ---------------------------------------------------------------- wall ledges, buttress, pillar
 def ledge(name, w, h, d):
-    o = prop(name); pts = []                                    # origin = top centre at the wall; the top is flat (things stand on it)
+    o = prop(name); pts = [o + Vector((R.uniform(-0.5, 0.5), -d * 0.3, -h)), o + Vector((R.uniform(-0.4, 0.4), 0.4, -h * 0.9))]   # origin = top centre at the wall; flat top
     for k in range(7):
-        t = k / 6; x = (t - 0.5) * w; dep = d * (0.55 + 0.45 * math.sin(math.pi * t)) * (1 + R.uniform(-0.12, 0.12))
-        pts += [o + Vector((x, 0.4, 0)), o + Vector((x, -dep, 0)), o + Vector((x * 0.8, -dep * 0.75, -h * 0.45)), o + Vector((x * 0.55, 0.4, -h * (0.7 + R.uniform(0, 0.3))))]
+        t = k / 6; x = (t - 0.5) * w; dep = d * (0.5 + 0.5 * math.sin(math.pi * t)) * (1 + R.uniform(-0.12, 0.12))
+        pts += [o + Vector((x, 0.4, 0)), o + Vector((x, -dep, 0)), o + Vector((x * 0.82, -dep * 0.8, -h * 0.3)), o + Vector((x * 0.6, 0.4, -h * (0.45 + R.uniform(0, 0.2))))]
     hull(name, ROCK, pts)
-ledge("LedgeA", 6.6, 2.1, 2.7); ledge("LedgeB", 4.3, 1.6, 2.0)
+ledge("LedgeA", 6.6, 3.0, 2.8); ledge("LedgeB", 4.3, 2.3, 2.1)
 
 o = prop("Buttress")                                             # stepped rock mass at the wall base, 7 x 9 x 3
 rock("Buttress", ROCK, o + Vector((0, -0.9, 0)), (7.2, 5.0, 4.6), n=13, jit=0.28)

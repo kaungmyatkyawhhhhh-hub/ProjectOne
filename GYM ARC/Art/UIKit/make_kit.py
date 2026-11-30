@@ -93,6 +93,23 @@ check_slices(gloss, "gloss")
 gloss.save(os.path.join(OUT, "gloss.png"))
 
 
+# ---------- plate.png: the solid gym button's light (30 Nov, owner: "rounded bubbly looking buttons are ugly ... this is
+# not a sea life game, this is GYM ARC") ----------
+# A hard plate, not a jelly: square-ish corners (the art corner is 32 px; a button's 8 pt corner draws it at a quarter),
+# a crisp light line along the top edge, a thin rim down the sides, a short sheen under the top edge, and a HARD darker
+# lip along the bottom. No dome, no shine blob.
+c = Canvas()
+LIP = 20
+c.over((0, 0, 0), np.interp(y, [YB, H - LIP], [0.0, 0.10]) * (y < H - LIP) * inside)          # the face darkens a little toward the lip
+c.over((0, 0, 0), 0.34 * sstep(H - LIP - 0.6, H - LIP + 0.6, y) * inside)                       # the lip: one hard step
+c.over((255, 255, 255), np.interp(y, [0, ST - 1], [0.20, 0.0]) * sstep(-3.0, -5.0, d))          # a short sheen under the top edge
+rim = np.interp(y, [0, 12, ST, YB, H - LIP, H - LIP + 1], [0.8, 0.62, 0.14, 0.14, 0.14, 0.0])
+c.over((255, 255, 255), rim * band(d, -6.0, -1.2, 0.8))                                         # the top line and the side rims
+plate_art = c.image()
+check_slices(plate_art, "plate")
+plate_art.save(os.path.join(OUT, "plate.png"))
+
+
 # ---------- glassrim.png: the glass card's edge (over black see-through glass) ----------
 def glassrim(tinted):
     c = Canvas()
@@ -170,12 +187,12 @@ def put(w, h, corner, top, bottom, overlay, pos, alpha=255, edge=None, k=2):
 
 rimw = Image.open(os.path.join(OUT, "glassrim_white.png"))
 rimt = Image.open(os.path.join(OUT, "glassrim.png"))
-put(110, 38, 19, (108, 240, 74), (12, 142, 40), gloss, (30, 30), edge=(6, 60, 20))
-put(110, 38, 19, (92, 214, 255), (10, 104, 214), gloss, (290, 30), edge=(6, 44, 96))
-put(110, 38, 19, (255, 106, 106), (196, 22, 36), gloss, (550, 30), edge=(84, 8, 14))
-put(80, 30, 15, (255, 226, 120), (214, 140, 14), gloss, (30, 130), edge=(92, 56, 4))
-put(40, 16, 8, (255, 96, 96), (200, 24, 38), gloss, (230, 140), edge=(84, 8, 14))
-put(34, 34, 17, (255, 106, 106), (196, 22, 36), gloss, (350, 126), edge=(84, 8, 14))
+put(110, 38, 8, (108, 240, 74), (12, 142, 40), plate_art, (30, 30), edge=(6, 60, 20))
+put(110, 38, 8, (92, 214, 255), (10, 104, 214), plate_art, (290, 30), edge=(6, 44, 96))
+put(110, 38, 8, (255, 106, 106), (196, 22, 36), plate_art, (550, 30), edge=(84, 8, 14))
+put(80, 30, 7, (255, 226, 120), (214, 140, 14), plate_art, (30, 130), edge=(92, 56, 4))
+put(40, 16, 4, (255, 96, 96), (200, 24, 38), plate_art, (230, 140), edge=(84, 8, 14))
+put(34, 34, 8, (255, 106, 106), (196, 22, 36), plate_art, (350, 126), edge=(84, 8, 14))
 put(190, 62, 14, (30, 32, 38), (6, 7, 9), rimt, (30, 230), alpha=178)
 put(52, 52, 9, (60, 20, 28), (14, 6, 8), rimw, (450, 240), alpha=200)
 put(120, 26, 13, (28, 30, 36), (8, 9, 11), rimt, (600, 250), alpha=178)
