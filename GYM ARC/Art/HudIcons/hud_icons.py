@@ -1,0 +1,316 @@
+# GYM ARC HUD icons (30 Nov 2026, overhaul: "Toy Sports Arcade"). Chunky low-poly toy objects, one camera, one light
+# rig, flat facets, rendered with a transparent background. Run headless:
+#   blender --background --python hud_icons.py -- <out_dir> [icon ...]
+# post.py then adds the navy outline and scales to 256 px.
+import bpy, bmesh, math, sys
+from mathutils import Vector, Matrix
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = argv[0] if argv else "//out"
+ONLY = set(argv[1:])
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+# ---------------------------------------------------------------- materials
+MATS = {}
+def mat(hexcol, rough=0.5):
+    key = (hexcol, rough)
+    if key in MATS: return MATS[key]
+    h = hexcol.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    m = bpy.data.materials.new(hexcol)
+    m.use_nodes = True
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*lin, 1)
+    bsdf.inputs["Roughness"].default_value = rough
+    MATS[key] = m
+    return m
+
+# ---------------------------------------------------------------- primitives (all flat shaded)
+CUR = None  # the collection being built
+def finish(obj, color, bevel=0.0, seg=1):
+    obj.data.materials.append(mat(color))
+    if bevel > 0:
+        b = obj.modifiers.new("Bevel", "BEVEL")
+        b.width, b.segments, b.limit_method = bevel, seg, "ANGLE"
+        b.angle_limit = math.radians(40)
+    for p in obj.data.polygons: p.use_smooth = False
+    for c in obj.users_collection: c.objects.unlink(obj)
+    CUR.objects.link(obj)
+    return obj
+
+def from_bm(bm, name):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+def box(size, loc=(0, 0, 0), color="#FFFFFF", bevel=0.06, rot=(0, 0, 0), taper=1.0, seg=1):
+    """taper: the top face scaled in x/y (1 = straight)"""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts:
+        v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
+        if v.co.z > 0: v.co.x *= taper; v.co.y *= taper
+    obj = from_bm(bm, "box")
+    obj.location, obj.rotation_euler = loc, rot
+    return finish(obj, color, bevel, seg)
+
+def cyl(r, h, loc=(0, 0, 0), color="#FFFFFF", sides=8, rot=(0, 0, 0), r2=None, bevel=0.04):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    obj = from_bm(bm, "cyl")
+    obj.location, obj.rotation_euler = loc, rot
+    return finish(obj, color, bevel)
+
+def ball(r, loc=(0, 0, 0), color="#FFFFFF", sub=2, scale=(1, 1, 1)):
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    obj = from_bm(bm, "ball")
+    obj.location, obj.scale = loc, scale
+    return finish(obj, color)
+
+def torus(R, r, loc=(0, 0, 0), color="#FFFFFF", rot=(0, 0, 0), arc=360, major=12, minor=6):
+    """an arc of a torus round local Z, starting at +X"""
+    bm = bmesh.new()
+    n = max(2, int(major * arc / 360))
+    rings = []
+    for i in range(n + 1):
+        a = math.radians(arc) * i / n
+        ring = []
+        for j in range(minor):
+            b = 2 * math.pi * j / minor
+            x = (R + r * math.cos(b)) * math.cos(a)
+            y = (R + r * math.cos(b)) * math.sin(a)
+            ring.append(bm.verts.new((x, y, r * math.sin(b))))
+        rings.append(ring)
+    closed = arc >= 360
+    for i in range(n):
+        a, b = rings[i], rings[(i + 1) % (n + 1) if not closed else (i + 1) % n if i + 1 < n else 0]
+        if closed and i == n - 1: b = rings[0]
+        for j in range(minor):
+            bm.faces.new((a[j], a[(j + 1) % minor], b[(j + 1) % minor], b[j]))
+    if not closed:
+        bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[n])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = from_bm(bm, "torus")
+    obj.location, obj.rotation_euler = loc, rot
+    return finish(obj, color)
+
+def prism(points, depth, loc=(0, 0, 0), color="#FFFFFF", rot=(0, 0, 0), bevel=0.03):
+    """a 2D outline (x, z) extruded along y by depth, centred"""
+    bm = bmesh.new()
+    front = [bm.verts.new((x, -depth / 2, z)) for x, z in points]
+    back = [bm.verts.new((x, depth / 2, z)) for x, z in points]
+    n = len(points)
+    bm.faces.new(front); bm.faces.new(list(reversed(back)))
+    for i in range(n):
+        bm.faces.new((front[i], back[i], back[(i + 1) % n], front[(i + 1) % n]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    obj = from_bm(bm, "prism")
+    obj.location, obj.rotation_euler = loc, rot
+    return finish(obj, color, bevel)
+
+def star(R, r, depth, loc, color, rot=(0, 0, 0)):
+    pts = []
+    for i in range(10):
+        a = math.pi / 2 + i * math.pi / 5
+        rad = R if i % 2 == 0 else r
+        pts.append((rad * math.cos(a), rad * math.sin(a)))
+    return prism(pts, depth, loc, color, rot, bevel=0.02)
+
+# ---------------------------------------------------------------- palette (the overhaul bible)
+NAVY, RED, BLUE, YELLOW, GREEN, WHITE = "#142239", "#F04444", "#3885F6", "#FFCA42", "#36C875", "#F5F7FC"
+RED_D, BLUE_D, BLUE_L, YELLOW_D, GREEN_D = "#C22F38", "#2460C9", "#6FA9FF", "#E2A21E", "#229A57"
+ORANGE, ORANGE_D, TEAL, TEAL_D, PINK, PURPLE, PURPLE_D = "#FF8A3D", "#D9661F", "#22C7B8", "#15968C", "#FF5FA2", "#9B6BDF", "#7446BD"
+SKIN, SKIN_D, GOLD, GOLD_D, GREY = "#F2B98C", "#D99666", "#FFC233", "#E09A12", "#C9D2E3"
+R90 = math.pi / 2
+
+# ---------------------------------------------------------------- the icons
+def shop():
+    box((1.5, 0.8, 1.45), (0, 0, 0.72), RED, 0.09, taper=1.1)
+    box((1.68, 0.9, 0.22), (0, 0, 1.42), RED_D, 0.05)
+    for y in (-0.3, 0.3):
+        torus(0.36, 0.07, (0, y, 1.5), WHITE, (R90, 0, 0), arc=180)
+    star(0.38, 0.17, 0.12, (0, -0.44, 0.74), YELLOW)
+
+def stats():
+    box((2.0, 0.8, 0.16), (0, 0, 0.08), NAVY, 0.04)
+    for x, h, c in ((-0.62, 0.6, BLUE_L), (0, 1.0, BLUE), (0.62, 1.45, BLUE_D)):
+        box((0.5, 0.56, h), (x, 0, 0.16 + h / 2), c, 0.06)
+    # the gold arrow rising over the bars
+    a = math.radians(-33)
+    box((1.25, 0.2, 0.17), (-0.2, -0.36, 1.5), YELLOW, 0.03, rot=(0, a, 0))
+    prism([(0, 0.34), (-0.36, -0.2), (0.36, -0.2)], 0.2, (0.5, -0.36, 1.95), YELLOW, rot=(0, a - R90, 0), bevel=0.02)
+
+def muscles():
+    # a flexed arm: shoulder left, elbow bottom right, fist up
+    cyl(0.4, 1.15, (-0.35, 0, 0.55), SKIN, 8, rot=(0, R90, 0))          # upper arm
+    ball(0.5, (-0.3, 0, 0.92), SKIN, 2, (1.15, 0.82, 0.8))                # the bicep
+    ball(0.42, (-0.95, 0, 0.6), SKIN_D, 1, (0.8, 0.95, 1.0))              # the shoulder cap
+    cyl(0.34, 1.05, (0.42, 0, 1.08), SKIN, 8, r2=0.27)                    # forearm
+    ball(0.4, (0.42, 0, 0.55), SKIN_D, 1)                                 # elbow
+    cyl(0.33, 0.24, (0.42, 0, 1.5), ORANGE, 8)                            # wristband
+    box((0.62, 0.58, 0.5), (0.4, 0, 1.92), SKIN, 0.12, seg=2)             # fist
+    for i in range(3):                                                    # knuckle lines
+        box((0.03, 0.6, 0.2), (0.25 + i * 0.15, 0, 2.02), SKIN_D, 0)
+
+def inventory():
+    box((1.4, 0.8, 1.55), (0, 0, 0.82), YELLOW, 0.2, seg=2, taper=0.9)
+    box((1.0, 0.3, 0.7), (0, -0.42, 0.55), YELLOW_D, 0.1, seg=2)          # front pocket
+    box((1.1, 0.12, 0.1), (0, -0.56, 0.78), NAVY, 0.02)                    # pocket zip
+    box((1.46, 0.84, 0.14), (0, 0, 1.12), NAVY, 0.03)                      # the band
+    torus(0.24, 0.07, (0, 0, 1.6), NAVY, (R90, 0, 0), arc=180)            # top handle
+    for x in (-0.78, 0.78):
+        box((0.16, 0.5, 1.0), (x, 0.12, 0.75), YELLOW_D, 0.05)            # side straps
+
+def genetics():
+    n, H, R = 9, 2.1, 0.52
+    for i in range(n):
+        t = i / (n - 1)
+        a = t * math.pi * 1.6 + 0.4
+        z = 0.12 + t * H
+        p1 = Vector((R * math.cos(a), R * math.sin(a), z))
+        p2 = Vector((-R * math.cos(a), -R * math.sin(a), z))
+        ball(0.2, p1, TEAL, 1)
+        ball(0.2, p2, BLUE, 1)
+        rung = cyl(0.07, 2 * R, ((p1 + p2) / 2), WHITE, 6, bevel=0)
+        d = (p1 - p2).normalized()
+        rung.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+
+def poses():
+    box((1.0, 0.8, 0.22), (0, 0, 0.11), NAVY, 0.05)
+    cyl(0.3, 0.2, (0, 0, 0.32), GOLD_D, 8, r2=0.16)
+    cyl(0.12, 0.4, (0, 0, 0.6), GOLD, 8)
+    cyl(0.3, 1.0, (0, 0, 1.3), GOLD, 8, r2=0.66)                           # the cup
+    cyl(0.68, 0.12, (0, 0, 1.84), GOLD_D, 8)                               # rim
+    for sx in (-1, 1):
+        t = torus(0.3, 0.07, (sx * 0.62, 0, 1.38), GOLD_D, (R90, 0, 0), arc=180)
+        t.rotation_euler = (R90, 0, -R90 * sx)
+    star(0.3, 0.13, 0.12, (0, -0.5, 1.36), PINK)
+
+def crew():
+    def bust(x, y, s, c, cd):
+        cyl(0.48 * s, 0.5 * s, (x, y, 0.25 * s), cd, 8, r2=0.36 * s)       # shoulders
+        box((0.56 * s, 0.56 * s, 0.56 * s), (x, y, 0.8 * s), c, 0.1, seg=2)  # head
+    bust(-0.6, 0.3, 1.0, BLUE_D, "#1B4AA0")
+    bust(0.6, 0.3, 1.0, BLUE_D, "#1B4AA0")
+    bust(0, -0.2, 1.3, BLUE_L, BLUE)
+
+def trainers():
+    cyl(0.52, 0.62, (0.12, 0, 0.7), ORANGE, 10, rot=(R90, 0, 0))           # the chamber
+    box((1.15, 0.5, 0.36), (-0.6, 0, 0.98), ORANGE, 0.06)                   # mouthpiece
+    box((0.3, 0.52, 0.12), (-0.3, 0, 1.18), NAVY, 0.02)                     # the air slot
+    cyl(0.2, 0.66, (0.12, 0, 0.7), ORANGE_D, 8, rot=(R90, 0, 0))           # the side cap
+    torus(0.16, 0.05, (0.62, 0, 0.98), GREY, (R90, 0, 0))                   # ring
+    torus(0.62, 0.06, (1.05, 0, 0.5), WHITE, (R90, 0, 0), arc=250)          # lanyard
+    lan = bpy.context.scene.collection  # (kept simple: one loop)
+
+def pumpshop():
+    cyl(0.5, 1.4, (0, 0, 0.72), BLUE, 8, r2=0.6)                            # bottle
+    cyl(0.56, 0.2, (0, 0, 0.6), WHITE, 8, r2=0.58)                          # label band
+    cyl(0.64, 0.3, (0, 0, 1.56), RED, 8)                                    # lid
+    cyl(0.24, 0.26, (0.18, 0, 1.82), RED_D, 8)                              # spout cap
+    torus(0.2, 0.05, (-0.46, 0, 1.76), RED_D, (R90, 0, 0), arc=180)         # carry loop
+
+def wardrobe():
+    top = [(-0.75, 0.0), (0.75, 0.0), (0.8, 1.0), (0.55, 1.5), (0.38, 1.5), (0.25, 1.1), (-0.25, 1.1), (-0.38, 1.5), (-0.55, 1.5), (-0.8, 1.0)]
+    prism(top, 0.36, (0, 0, 0.1), PURPLE, bevel=0.05)
+    box((1.5, 0.4, 0.18), (0, 0, 0.2), PURPLE_D, 0.04)                       # hem
+    # the hanger: a bar through the straps and a hook
+    box((1.25, 0.1, 0.08), (0, 0, 1.62), GREY, 0.02)
+    cyl(0.04, 0.3, (0, 0, 1.78), GREY, 6, bevel=0)
+    torus(0.14, 0.04, (0, 0, 2.02), GREY, (R90, 0, 0), arc=250)
+
+def menu():
+    s, g = 0.74, 0.46
+    for x, z, c in ((-g, 1.4, RED), (g, 1.4, BLUE), (-g, 0.48, YELLOW), (g, 0.48, GREEN)):
+        box((s, s, s), (x, 0, z), c, 0.14, seg=2)
+
+def quests():
+    box((1.4, 0.16, 1.9), (0, 0, 0.95), GREEN, 0.08)                         # board
+    box((1.12, 0.06, 1.5), (0, -0.1, 0.86), WHITE, 0.03)                     # paper
+    box((0.6, 0.2, 0.26), (0, -0.08, 1.82), GOLD, 0.05)                      # clip
+    for i, z in enumerate((1.3, 0.92, 0.54)):
+        box((0.5, 0.04, 0.1), (0.2, -0.14, z), GREY, 0.01)                   # lines
+        box((0.2, 0.05, 0.2), (-0.32, -0.14, z), GREEN if i < 2 else GREY, 0.03)  # tick boxes
+    # the big gold tick over the corner
+    box((0.2, 0.14, 0.5), (0.34, -0.26, 0.42), GOLD, 0.03, rot=(0, math.radians(-40), 0))
+    box((0.2, 0.14, 0.95), (0.72, -0.26, 0.64), GOLD, 0.03, rot=(0, math.radians(32), 0))
+
+ICONS = { "shop": shop, "stats": stats, "muscles": muscles, "inventory": inventory, "genetics": genetics, "poses": poses,
+          "crew": crew, "trainers": trainers, "pumpshop": pumpshop, "wardrobe": wardrobe, "menu": menu, "quests": quests }
+
+# ---------------------------------------------------------------- the rig: one camera, one light set
+def look_at(obj, target):
+    d = Vector(target) - obj.location
+    obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+cam_data = bpy.data.cameras.new("Cam")
+cam_data.type = "ORTHO"
+cam = bpy.data.objects.new("Cam", cam_data)
+scene.collection.objects.link(cam)
+scene.camera = cam
+
+def add_light(kind, loc, energy, color=(1, 1, 1), size=3):
+    d = bpy.data.lights.new(kind, kind)
+    d.energy, d.color = energy, color
+    if kind == "AREA": d.size = size
+    o = bpy.data.objects.new(kind, d)
+    o.location = loc
+    scene.collection.objects.link(o)
+    look_at(o, (0, 0, 1))
+    return o
+add_light("SUN", (-4, -5, 7), 3.2, (1.0, 0.96, 0.9))        # key: top-left, warm
+add_light("AREA", (5, -3, 2), 180, (0.75, 0.85, 1.0), 6)    # fill: right, cool
+add_light("AREA", (1, 5, 4), 160, (1, 1, 1), 5)             # rim: behind
+
+world = bpy.data.worlds.new("W")
+world.use_nodes = True
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.6, 0.7, 1)
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+scene.world = world
+
+try:
+    scene.render.engine = "BLENDER_EEVEE"
+except TypeError:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.render.film_transparent = True
+scene.render.resolution_x = scene.render.resolution_y = 640
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGBA"
+try: scene.view_settings.view_transform = "Standard"
+except TypeError: pass
+try: scene.view_settings.look = "None"
+except TypeError: pass
+
+DIR = Vector((0.45, -1.0, 0.5)).normalized()  # the eye: front, a little right and above
+for name, build in ICONS.items():
+    if ONLY and name not in ONLY: continue
+    CUR = bpy.data.collections.new(name)
+    scene.collection.children.link(CUR)
+    build()
+    bpy.context.view_layer.update()
+    # frame it: the bounding sphere of every corner
+    pts = [o.matrix_world @ Vector(c) for o in CUR.objects for c in o.bound_box]
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    mid = (lo + hi) / 2
+    cam.location = mid + DIR * 12
+    look_at(cam, mid)
+    bpy.context.view_layer.update()
+    inv = cam.matrix_world.inverted()
+    xs = [(inv @ p).x for p in pts]; ys = [(inv @ p).y for p in pts]
+    cam_data.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.12
+    # centre on the projected box
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    cam.location += cam.matrix_world.to_3x3() @ Vector((cx, cy, 0))
+    scene.render.filepath = f"{OUT}/{name}_raw.png"
+    bpy.ops.render.render(write_still=True)
+    for o in list(CUR.objects): bpy.data.objects.remove(o, do_unlink=True)
+    scene.collection.children.unlink(CUR)
+print("DONE")
