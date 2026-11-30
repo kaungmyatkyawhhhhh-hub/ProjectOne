@@ -6,7 +6,7 @@ import glob, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 here = os.path.dirname(os.path.abspath(__file__))
-CROP = (330, 85, 890, 645)          # the head-and-shoulders square, clear of the HUD
+CROP = (360, 92, 860, 592)          # the head-and-shoulders square, clear of the HUD (review r6: 10% tighter)
 SIZE = 256
 done = []
 for path in sorted(glob.glob(os.path.join(here, "raw", "*.jpg"))):
