@@ -1,6 +1,6 @@
 # GYM ARC overhaul: world signs v3 and one lighting (30 Nov 2026)
 
-Follows `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. My part of the split: world texts and signs, lighting, rooms, the fun loop. Saved as place version **2288** (not published; signs and lighting were 2282, the spawn move 2288).
+Follows `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. My part of the split: world texts and signs, lighting, rooms, the fun loop. Saved as place version **2290** (not published; signs and lighting were 2282, the spawn move 2288, the banner move 2290).
 
 ## Why the earlier sign pass was wrong
 The morning's text pass got 10/10 from ChatGPT and Gemini, and the owner still called it ugly. The reviewers had seen our captures alone. With ours beside real frames (Gym Monster, Rivals, Pet Simulator 99, 99 Nights in the Forest; sheet `GYM ARC/Review/2026-11-30 overhaul audit/world_ours_vs_refs.jpg`) both said the opposite of what they had asked for before:
@@ -35,6 +35,10 @@ The morning's text pass got 10/10 from ChatGPT and Gemini, and the owner still c
 ### Spawn (rooms, first item)
 - The spawn pad was at the origin, outside the Starter Gym's front wall under the covered entrance, so the first view was a brick corner in a dark alcove. It is now at (0, 0, -18), 14 studs inside the gym, same facing. The first view is the gym floor with the room ahead (`Review/2026-11-30 overhaul audit/spawn_first_view_after.jpg`). The old place is in the pad's `PosBefore30Nov` attribute.
 - Checked as an existing player (first view, console clean) and as a new player (intro runs, then the player is put on the flat bench as before).
+
+- CHRISTMAS STRONGMAN banner moved from mid-gym (z -33.55) to the far end (z -76), over the way to the Winter Yard door: the first clear spot there (nearer the wall the bulb strings and wall lamps hang in front of it). Old place in the model's `ZBefore30Nov` attribute. The ceiling lamp I had moved out of its way in the morning is back in its grid place.
+- Returning-player flow from the new spawn (roll reveal, then Benny's shot): no wall in either, and the banner is no longer behind the name tags. HUD at spawn (objective card, five tiles, height bar) is clear of the player.
+- Seen in that flow, HUD session's area: in one run Benny's first shot had the player's back filling the frame with Benny hidden behind (`benny_shot_player_blocks_boss.jpg`); the roll card's quote pill sits on top of a story line.
 
 ## Second side-by-side (no scores yet; `world_ours_vs_refs_r2.jpg`)
 Both: signs and lighting moved the right way. Still wrong, in their order:
