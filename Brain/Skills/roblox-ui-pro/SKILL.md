@@ -55,6 +55,13 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - size the window from the phone: the smallest height keeps a margin under the top bar, and `maxHeight` lets it grow on a big screen. Re-measure when the window opens, not only at startup.
   - traps: `Kit.Fit` measures at the default line height, so a taller `LineHeight` overflows and cuts the last line; `AutomaticSize.X` with `TextTruncate.AtEnd` gave a toast's second line only the first line's width (measure it and set the width); a long `execute_luau` wait during a cutscene leaves the camera Scriptable.
   - when the two reviewers disagree (one wanted SELECTED on the picked card, the other the price), pick what helps the player compare and decide, and tell the other why.
+- **Flat is not finished (owner, 30 Nov 2026, the same day): "if u take a look at our new UI, it looks more like a placeholder GUI."** The flat navy version above had just scored ChatGPT 9.8 and Gemini 9.0. Every round the reviewers asked for less ("one border", "remove gloss", "every card the same navy"), and five rounds of that produced a wireframe.
+  - Keep the system (colour by job, one prompt at a time, layout, hierarchy). Take away clutter (rings, double frames), never depth.
+  - Every surface needs finish: a top-lit gradient face, a clear outline (the item's own colour, or dark), an inner highlight ring, a gloss band across the top, a real bottom lip in the dark shade of its colour, a dark pill behind a price.
+  - Colour identity comes back: a card or HUD tile wears its item's colour (face tint, edge, lip). The owner's 13 Oct rule was "keep the coloured tiles"; the overhaul had quietly dropped it.
+  - Buttons stay chunky kit buttons (gradient, lip, gloss), including the close X (red) and footer links.
+  - Test before calling UI done: with the icons removed, would this pass as a grey-box wireframe? If yes, it is not finished.
+  - A reviewer score is not the owner's eye. When a round's advice is all subtraction, stop and look at the screen beside the benchmark games yourself.
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2307 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2310 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -104,6 +104,27 @@ Not checked: the other eight bosses' shots (same code), and the shot on a phone-
 Seen in these runs, not fixed:
 - The trainer reveal card shows an empty picture for a moment while the trainer's image loads.
 - Another gym-goer can stand at the edge of the wide frame.
+
+## Finish pass after "it looks like a placeholder GUI" (saved v2310)
+Owner, 30 Nov, on the rebuilt UI: "if u take a look at our new UI, it looks more like a placeholder GUI." He was right: the reviewers' advice was all subtraction and the result was flat navy boxes with hairline borders. The scores above (9.8 / 9.0) are for that flat version and do not count as approval. Image: `before_after_finish_pass.jpg`.
+
+What changed, on PC and phone size:
+- **Store cards:** a top-lit face in the product's colour falling to deep navy, an edge in that colour (2 px), a gloss band, an inner highlight ring, a lip in the colour's dark shade, a stronger glow behind the picture.
+- **Prices:** in a dark pill with an edge in the product's colour.
+- **Picked card:** a 3.5 px yellow edge and a brighter face.
+- **Detail panel:** the product's colour again as a dark gradient with a coloured edge.
+- **4th Trainer:** orange like Extra Trainer (it had no colour and came out grey).
+- **Close button (every window):** the kit's chunky red button with a white X.
+- **Footer links:** the kit's chunky quiet buttons, with the toy icons and a chevron.
+- **HUD tiles:** each tile wears its own colour again (face tint, edge, lip), as the owner asked on 13 Oct.
+- **Height bar:** a clear blue edge.
+
+Kept from the rebuild: the layout, one buy button, price rows, centred rows, slot badges, pack lines, and the rule that toasts and the HUD step aside under a window.
+
+Not re-scored by the reviewers, on purpose: the owner's eye is the test for this. Not touched yet: the inactive tabs (flat slate, the owner's 14 Oct rule), the objective card, the top bar pills, toasts, and every other window's cards (Inventory, Trainers, Stats, Daily, Pump Shop).
+
+## Snow inside the gyms (saved v2308)
+Owner, 30 Nov, with a screenshot: "snow terrain is in the building". The Winter Yard's snow terrain reached 4 studs past the gyms' yard-side walls. Removed 489 snow voxels: everything from 2 studs outside the wall inward, for the Starter and Pro gyms (wall at z -90) and the Powerlifting gym (wall at z -97). Other terrain under the buildings was left alone. Checked: no terrain above the floor inside any of the three gyms, the corner in his screenshot is clear, and from the yard the snow still meets the wall. Image: `snow_removed_starter_gym_corner.jpg`.
 
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
