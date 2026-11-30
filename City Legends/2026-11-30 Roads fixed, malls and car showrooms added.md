@@ -75,6 +75,31 @@ Play: nothing (memory). Driving over the 717 moved boxes, walking into the new b
 ## The game's own named venues (saved v2543)
 Research: `build/landmarks/venues2_research.md` (dated YouTube frames 2024-2026).
 - **CB Bank head office = the UFC (Union Financial Centre), 46 Maha Bandula Rd x Thein Phyu Rd.** Built at its real spot (`Malls.luau` key `ufc`, `Landmarks.CBBankHeadOffice`): green glass 10-floor tower on a 3-storey wing, blue street band, twin crowns (white UFC on the west half, the real CB Bank rainbow logo on the east half), a second logo at the 3rd floor, the blue entrance fascia with the white logo, sloping glass canopy, steps. The logo is CB Bank's own (Commons vector file, Images 85091990379542 / white 89340051339055).
-  - **The game's bank venue (`Config` site `bank`, 38525, 45372) still stands about 400 studs south-west of the real UFC.** Moving it needs a Play test (lot, drive, robbery route). Owner's call.
+  - **The game's bank venue was moved into this building on 30 Nov (owner: "Yes, move it"):** see "The bank moved into the UFC" below.
 - **Lotte Hotel and Kan Thar Yar Centre:** the game's venues (`tower_aurum`, `tower_crown`) already stand on the real sites, but they are built by game code when the game runs, so their look can only be changed and checked in Play. Real looks are in the research note (Lotte: two light blue-grey glass towers with silver mullions on a curved stone podium, red-and-cream checker forecourt; Kan Thar Yar is by Kandawgyi Lake, not Inya Lake: four blue-grey glass towers on a podium). Not changed.
 - **Myanmar Gems Museum:** no photo of the building exists online (only satellite: terracotta hip roofs). Not changed; a photo from the owner is needed. The venue site is also ~330 studs from the real spot (35224, 18355).
+
+## The bank moved into the UFC (owner, 30 Nov: "Yes, move it"; saved v2548)
+Research: `build/landmarks/ufc_bank_research.md` (Google photo Mar 2026, ATM lobby Jan 2023, UFC lobby 2019 / Jan 2024).
+- **The game's CB Bank is now the real CB Bank in the UFC's east wing.** `Config.YangonVenues.Sites.bank` = the hall frame inside `Landmarks.CBBankHeadOffice` (`inside = "CBBankHeadOffice"`, 70 x 100, 22 high), and `Bank.buildInside` builds only the inside. The fast travel spot is in Maha Bandula Road's near lane (`kerbDepth`).
+- **Inside, from the photos:**
+  - A cream stone floor, white ceiling with downlights, a curved bulkhead with a warm cove and a blue LED strip.
+  - 6 curved low white service desks with glass dividers and orange customer chairs, and 3 TV screens with the CB Bank logo.
+  - A lift on the west wall, and the ATM lobby (6 blue ATMs in white bays, dark grey floor, orange chevron tape) behind an ATM LOBBY sign.
+  - Waiting seats, queue ropes, plants and staff desks: cleaned Creator Store pieces in `ServerStorage.VenueKit`.
+  - The vault at the back is the game's robbery vault. No photo exists of it. The robbery parts are the same as before (`Bank.vaultParts`).
+- **Outside (Studio, `CBBankHeadOffice...CBFront`):**
+  - CB's glass shop front in the east half of the ground band, with steel mullions, a blue fascia band, the CURRENCY EXCHANGE | ATM LOBBY | CB BANK UFC sign and an open sliding-glass door.
+  - The middle shows the UFC's own closed glass doors.
+  - A paved forecourt level with the pavement replaces the sunken lawn, with two steps and 4 planter boxes.
+  - The tower's walls now start inside the podium, over the hall's ceiling. The originals are in `ServerStorage.BankMove_backup`.
+  - **A `Malls.build("ufc")` rebuild would lose all of this.** Do not re-run it without carrying these over.
+- **The old bank lot (38525, 45372) is back to real buildings.** Its pad and keep-out boxes went to `BankMove_backup`, and the 5 buildings it had removed are back as shells. The client kit builds their detail again.
+- **Not checked in Play** (this PC can't run Play with the place open): getting in on foot, cracking the vault, the door swing, the alarm and the drive to the drop-off. The Edit build of the hall ran with no errors.
+
+## Street furniture on the malls (owner, 30 Nov: "insert basic items from tool box", "for example benches", "not just for the banks")
+- `tools/yangon/VenueDress.luau` (`ClaudeTools.VenueDress`: `kit`, `run`, `undo`) puts benches, bins and planters along each mall's street faces, one piece every 16 studs.
+  - The pieces are cleaned Creator Store models in `ServerStorage.StreetPropKit`.
+  - They stand 1.5 studs clear of the wall, never on a carriageway or another part, and leave the middle 22 studs of each face free for the entrance.
+  - 160 pieces in all, in a `StreetProps` folder per mall.
+- The car showrooms got none: most have no `Main` / `Forecourt` pair, and the three that do had no free spot.

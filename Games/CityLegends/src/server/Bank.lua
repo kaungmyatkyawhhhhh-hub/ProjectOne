@@ -346,6 +346,15 @@ function Bank.block(kit: any, parent: Instance, bi: number, bj: number, cx: numb
 	local base = CFrame.lookAt(Vector3.new(cx, ground, cz), Vector3.new(cx, ground, cz) + front)
 	-- (in Monaco when the Riviera is in the place: Config.RivieraVenues.Sites.bank)
 	base = WestLayout.rivieraSite("bank") or base
+	-- (owner, 30 Nov 2026: "Yes, move it") in Yangon the bank is the real CB Bank head office: its banking hall and vault
+	-- go inside the UFC landmark's podium (Config.YangonVenues.Sites.bank.inside), no building of its own
+	local sd = WestLayout.siteData("bank")
+	local root = sd and sd.inside and Config.mapRoot()
+	local host = root and root:FindFirstChild("Landmarks") and root.Landmarks:FindFirstChild(sd.inside)
+	if host then
+		Bank.buildInside(kit, model, base, sd)
+		return true
+	end
 	local function at(x: number, y: number, z: number): CFrame
 		return base * CFrame.new(x, y, z) -- -z is the front
 	end
@@ -464,6 +473,222 @@ function Bank.block(kit: any, parent: Instance, bi: number, bj: number, cx: numb
 	local vaultLamp = deco(model, Vector3.new(2, 0.4, 2), at(0, FLOOR + 20, zBack - 10), Color3.fromRGB(255, 240, 210), Enum.Material.Glass)
 	kit.addLight("PointLight", vaultLamp, Color3.fromRGB(255, 230, 190), 30, 1.2)
 
+	Bank.vaultParts(kit, model, at, { FLOOR = FLOOR, vz = vz, zBack = zBack, beacons = { at(-W / 2 + 6, FLOOR + H - 8, zFront + 14), at(W / 2 - 6, FLOOR + H - 8, zFront + 14) }, alarmAt = at(0, FLOOR + 30, 0) })
+
+	Bank.dress(kit, model, at, { W = W, D = D, H = H, FLOOR = FLOOR, zFront = zFront, zBack = zBack, zf = zf, colZ = colZ, doorW = doorW, doorH = doorH, vz = vz, cz2 = cz2 })
+	return true
+end
+
+---------------------------------------------------------------------
+-- Yangon: CB Bank's banking hall in the UFC (46 Maha Bandula Rd; owner, 30 Nov 2026: "Yes, move it").
+-- The landmark (tools/yangon/Malls.luau "ufc" + its CBFront folder) is the outside: the podium walls, CB's
+-- glass shop front in the east wing with the blue fascia band and its door, the forecourt, steps and planters.
+-- This builds the inside only, from the photos in build/landmarks/ufc_bank_research.md (Google photo Mar 2026,
+-- ATM lobby Jan 2023): polished cream stone floor, white ceiling with downlights, a big curved bulkhead with a
+-- warm cove and a blue LED strip over curved low white service desks with glass dividers and orange swivel
+-- chairs, TV screens over them, a dark-framed lift, and the ATM lobby (6 blue ATMs in white bays, dark grey
+-- floor, orange chevron tape) behind the CURRENCY EXCHANGE / ATM LOBBY fascia. The strongroom at the back has no
+-- photo: it is the game's robbery vault. Furniture from ServerStorage.VenueKit (cleaned Creator Store pieces).
+-- Frame: `base` at the floor's bottom middle, -z = out of the door; the hall's front (z = -D/2) is the glass.
+---------------------------------------------------------------------
+function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: any })
+	local mk, deco = kit.mk, kit.deco
+	local function at(x: number, y: number, z: number): CFrame
+		return base * CFrame.new(x, y, z)
+	end
+	local W, D, H = sd.hw or 70, sd.hd or 100, sd.hh or 22 -- hall width, depth, clear height
+	local FLOOR = 0.8
+	local zFront, zBack = -D / 2, D / 2
+	local CREAM = Color3.fromRGB(232, 226, 212)
+	local WALLC = Color3.fromRGB(236, 234, 228)
+	local CEIL = Color3.fromRGB(246, 246, 244)
+	local BLUE = Color3.fromRGB(35, 78, 162)
+	local ORANGE = Color3.fromRGB(232, 120, 36)
+	local GLASSC = Color3.fromRGB(205, 225, 230)
+	local STEELC = Color3.fromRGB(70, 72, 76)
+	local function piece(name: string, cf: CFrame, scale: number?): Model?
+		return kitPiece(name, cf, scale, model)
+	end
+
+	-- floor (polished cream stone), ceiling, the hall's own side and back walls inside the podium
+	local fl = mk(model, Vector3.new(W, FLOOR, D), at(0, FLOOR / 2, 0), CREAM, Enum.Material.SmoothPlastic, { name = "HallFloor" })
+	fl.Reflectance = 0.12
+	deco(model, Vector3.new(W, 0.6, D), at(0, FLOOR + H + 0.3, 0), CEIL, Enum.Material.SmoothPlastic)
+	mk(model, Vector3.new(W, H, 1), at(0, FLOOR + H / 2, zBack - 0.5), WALLC, Enum.Material.SmoothPlastic)
+	for _, sx in { -1, 1 } do
+		mk(model, Vector3.new(1, H, D), at(sx * (W / 2 - 0.5), FLOOR + H / 2, 0), WALLC, Enum.Material.SmoothPlastic)
+		-- a pale stone skirting
+		deco(model, Vector3.new(0.2, 0.8, D - 2), at(sx * (W / 2 - 1.1), FLOOR + 0.4, 0), Color3.fromRGB(200, 194, 182), Enum.Material.SmoothPlastic)
+	end
+	-- a mat inside the door
+	deco(model, Vector3.new(14, 0.06, 6), at(0, FLOOR + 0.03, zFront + 4), Color3.fromRGB(52, 54, 58), Enum.Material.Fabric)
+
+	-- downlights: small warm discs in a grid, a few real lights (WorldFx manages their range)
+	for x = -W / 2 + 6, W / 2 - 6, 8 do
+		for z = zFront + 5, zBack - 26, 8 do
+			deco(model, Vector3.new(0.12, 1.2, 1.2), at(x, FLOOR + H - 0.06, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 246, 228), Enum.Material.Neon, { shape = Enum.PartType.Cylinder })
+		end
+	end
+	for _, x in { -W / 4, W / 4 } do
+		for _, z in { zFront + 12, -8, 14 } do
+			local hub = deco(model, Vector3.new(1, 0.2, 1), at(x, FLOOR + H - 0.4, z), CEIL, Enum.Material.SmoothPlastic, { transparency = 1 })
+			kit.addLight("PointLight", hub, Color3.fromRGB(255, 244, 226), 36, 0.7)
+		end
+	end
+
+	-- the service desks: curved low white desks on an arc facing the doors, glass dividers between them,
+	-- an orange swivel chair in front of each (customer), a dark chair behind (staff)
+	local cz, R = 22, 17 -- the arc's middle and radius
+	local n = 6
+	for k = 0, n - 1 do
+		local t = math.rad(-62 + 124 * (k + 0.5) / n)
+		local p = Vector3.new(math.sin(t) * R, 0, cz - math.cos(t) * R)
+		local face = at(p.X, FLOOR, p.Z) * CFrame.Angles(0, -t, 0) -- -z of this frame = towards the customers
+		mk(model, Vector3.new(6.4, 2.6, 2.8), face * CFrame.new(0, 1.3, 0), Color3.fromRGB(244, 244, 242), Enum.Material.SmoothPlastic, { name = "ServiceDesk" })
+		deco(model, Vector3.new(6.6, 0.2, 3.1), face * CFrame.new(0, 2.7, 0), Color3.fromRGB(250, 250, 250), Enum.Material.SmoothPlastic)
+		-- the glass divider on its left edge and a monitor turned to the staff side
+		deco(model, Vector3.new(0.12, 2.4, 3), face * CFrame.new(-3.3, 4, 0), GLASSC, Enum.Material.Glass, { transparency = 0.6 })
+		deco(model, Vector3.new(2, 1.3, 0.15), face * CFrame.new(1, 3.6, 0.6) * CFrame.Angles(math.rad(8), math.pi, 0), Color3.fromRGB(26, 28, 32), Enum.Material.SmoothPlastic)
+		-- chairs: orange in front, charcoal behind
+		for _, c in { { -2.6, ORANGE, 0 }, { 2.9, Color3.fromRGB(44, 46, 52), math.pi } } do
+			local cf = face * CFrame.new(0, 0, c[1]) * CFrame.Angles(0, c[3], 0)
+			deco(model, Vector3.new(0.4, 1.4, 0.4), cf * CFrame.new(0, 0.7, 0), STEELC, Enum.Material.Metal)
+			mk(model, Vector3.new(2, 0.5, 2), cf * CFrame.new(0, 1.65, 0), c[2], Enum.Material.Fabric, { name = "Chair" })
+			deco(model, Vector3.new(2, 2.2, 0.4), cf * CFrame.new(0, 3, 0.9), c[2], Enum.Material.Fabric)
+		end
+	end
+	deco(model, Vector3.new(0.12, 2.4, 3), at(math.sin(math.rad(62)) * R, FLOOR + 4, cz - math.cos(math.rad(62)) * R) * CFrame.Angles(0, -math.rad(62), 0) * CFrame.new(0, 0, 0), GLASSC, Enum.Material.Glass, { transparency = 0.6 })
+
+	-- the curved bulkhead over the desks: a white band with a warm cove under it and a blue LED strip
+	local segs = 16
+	for k = 0, segs - 1 do
+		local t0 = math.rad(-75 + 150 * k / segs)
+		local t1 = math.rad(-75 + 150 * (k + 1) / segs)
+		local tm = (t0 + t1) / 2
+		local r = R + 1
+		local len = 2 * r * math.sin((t1 - t0) / 2) + 0.1
+		local cf = at(math.sin(tm) * r, FLOOR + H - 2, cz - math.cos(tm) * r) * CFrame.Angles(0, -tm, 0)
+		deco(model, Vector3.new(len, 4, 1.2), cf, CEIL, Enum.Material.SmoothPlastic)
+		deco(model, Vector3.new(len, 0.3, 0.3), cf * CFrame.new(0, -2.15, -0.45), Color3.fromRGB(255, 214, 150), Enum.Material.Neon)
+		deco(model, Vector3.new(len, 0.25, 0.12), cf * CFrame.new(0, -1.2, -0.66), Color3.fromRGB(40, 110, 255), Enum.Material.Neon)
+	end
+	-- TV screens over the desks (hung from the bulkhead), the real CB Bank logo on the middle one
+	for _, t in { -38, 0, 38 } do
+		local tr = math.rad(t)
+		local cf = at(math.sin(tr) * (R + 0.4), FLOOR + H - 6.2, cz - math.cos(tr) * (R + 0.4)) * CFrame.Angles(0, -tr, 0)
+		deco(model, Vector3.new(7, 4, 0.3), cf, Color3.fromRGB(18, 20, 24), Enum.Material.SmoothPlastic)
+		local scr = deco(model, Vector3.new(6.6, 3.6, 0.05), cf * CFrame.new(0, 0, -0.18), Color3.fromRGB(20, 60, 140), Enum.Material.SmoothPlastic)
+		local g = Instance.new("SurfaceGui")
+		g.Face = Enum.NormalId.Front
+		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g.PixelsPerStud = 40
+		g.LightInfluence = 0
+		g.Parent = scr
+		local il = Instance.new("ImageLabel")
+		il.Size = UDim2.fromScale(0.8, 0.8)
+		il.Position = UDim2.fromScale(0.1, 0.1)
+		il.BackgroundTransparency = 1
+		il.Image = if t == 0 then "rbxassetid://89340051339055" else "rbxassetid://85091990379542"
+		il.ScaleType = Enum.ScaleType.Fit
+		il.Parent = g
+	end
+
+	-- waiting seats facing the desks (owner, 30 Nov: "insert basic items from tool box ... for example benches")
+	for _, row in { -14, -21 } do
+		for _, x in { -10, 10 } do
+			if not piece("WaitingSeats", at(x, FLOOR, row) * CFrame.Angles(0, math.pi, 0)) then
+				mk(model, Vector3.new(12, 0.5, 2), at(x, FLOOR + 1.6, row), Color3.fromRGB(60, 90, 160), Enum.Material.Fabric)
+			end
+		end
+	end
+	-- a queue line by the door, plants in the corners
+	for _, x in { -6, 6 } do
+		piece("Stanchion", at(x, FLOOR, zFront + 11))
+	end
+	for _, p in { { W / 2 - 3, zFront + 3 }, { W / 2 - 3, -2 }, { -8, zFront + 3 }, { -8, -2 } } do
+		piece("Planter", at(p[1], FLOOR, p[2]))
+	end
+
+	-- the lift on the west wall: dark frame, brushed steel doors
+	local lx = W / 2 - 1.1
+	deco(model, Vector3.new(0.4, 9.4, 7.4), at(lx, FLOOR + 4.7, -2 + 14), Color3.fromRGB(30, 30, 32), Enum.Material.SmoothPlastic)
+	for _, s in { -1, 1 } do
+		deco(model, Vector3.new(0.2, 8.4, 2.9), at(lx - 0.25, FLOOR + 4.2, 12 + s * 1.5), Color3.fromRGB(170, 172, 176), Enum.Material.Metal)
+	end
+	deco(model, Vector3.new(0.2, 0.6, 0.6), at(lx - 0.3, FLOOR + 4.5, 12 - 4.6), Color3.fromRGB(200, 200, 204), Enum.Material.Metal)
+
+	-- the ATM lobby (front east corner, behind the CURRENCY EXCHANGE / ATM LOBBY fascia): 6 blue ATMs in white bays
+	local ax0, ax1, az1 = -W / 2 + 1, -11, zFront + 22
+	deco(model, Vector3.new(ax1 - ax0, 0.05, az1 - zFront - 0.6), at((ax0 + ax1) / 2, FLOOR + 0.025, (zFront + 0.6 + az1) / 2), Color3.fromRGB(70, 72, 76), Enum.Material.SmoothPlastic)
+	mk(model, Vector3.new(ax1 - ax0, H, 0.8), at((ax0 + ax1) / 2, FLOOR + H / 2, az1), WALLC, Enum.Material.SmoothPlastic)
+	-- its open side to the hall, with the fascia over the opening
+	mk(model, Vector3.new(0.8, H, 8), at(ax1, FLOOR + H / 2, az1 - 4), WALLC, Enum.Material.SmoothPlastic)
+	mk(model, Vector3.new(0.8, H - 9, az1 - zFront - 8), at(ax1, FLOOR + 9 + (H - 9) / 2, (zFront + az1 - 8) / 2), WALLC, Enum.Material.SmoothPlastic)
+	local fas = deco(model, Vector3.new(0.3, 2.4, 13), at(ax1 + 0.55, FLOOR + 10.4, (zFront + az1 - 8) / 2) * CFrame.Angles(0, math.rad(-90), 0), BLUE, Enum.Material.SmoothPlastic)
+	kit.surfaceText(fas, Enum.NormalId.Front, "ATM LOBBY", Color3.new(1, 1, 1), nil, 1, Enum.Font.GothamBold, Vector2.new(520, 96))
+	local bayW = (ax1 - ax0 - 1) / 6
+	for k = 0, 5 do
+		local x = ax0 + 0.5 + bayW * (k + 0.5)
+		deco(model, Vector3.new(bayW - 0.1, 8.5, 1.6), at(x, FLOOR + 4.25, az1 - 1.2), Color3.fromRGB(244, 244, 242), Enum.Material.SmoothPlastic)
+		local atm = piece("ATM", at(x, FLOOR, az1 - 2.6), 0.75)
+		if atm then
+			for _, p in atm:GetDescendants() do
+				if p:IsA("BasePart") and p.Material ~= Enum.Material.Neon then
+					p.Color = BLUE
+				end
+			end
+		end
+		-- orange chevron queue tape on the floor in front of each
+		for j = -1, 1 do
+			deco(model, Vector3.new(0.6, 0.04, 1.2), at(x + j * 0.9, FLOOR + 0.07, az1 - 7) * CFrame.Angles(0, math.rad(if j == 0 then 0 else j * 35), 0), ORANGE, Enum.Material.SmoothPlastic)
+		end
+	end
+
+	-- the strongroom at the back (no photo: the game's robbery vault): a steel wall with the round door
+	local vz = zBack - 22
+	local STEELWALL = Color3.fromRGB(120, 124, 130)
+	for _, r in { { -W / 2 + 1, -12 }, { 12, W / 2 - 1 } } do
+		mk(model, Vector3.new(r[2] - r[1], H, 3), at((r[1] + r[2]) / 2, FLOOR + H / 2, vz), STEELWALL, Enum.Material.Concrete)
+	end
+	mk(model, Vector3.new(24, H - 21, 3), at(0, FLOOR + 21 + (H - 21) / 2, vz), STEELWALL, Enum.Material.Concrete)
+	mk(model, Vector3.new(W - 2, 0.2, 20), at(0, FLOOR + 0.1, vz + 11.5), Color3.fromRGB(60, 62, 66), Enum.Material.DiamondPlate)
+	for _, x in { -22, 22 } do
+		deco(model, Vector3.new(12, 0.6, 5), at(x, FLOOR + 3, zBack - 4), Color3.fromRGB(150, 156, 164), Enum.Material.Metal)
+		deco(model, Vector3.new(12, 0.6, 5), at(x, FLOOR + 7, zBack - 4), Color3.fromRGB(150, 156, 164), Enum.Material.Metal)
+		for k = -2, 2 do
+			deco(model, Vector3.new(1.8, 1.2, 1.2), at(x + k * 2, FLOOR + 7.9, zBack - 4), Color3.fromRGB(70, 140, 80), Enum.Material.SmoothPlastic)
+		end
+	end
+	local vaultLamp = deco(model, Vector3.new(2, 0.4, 2), at(0, FLOOR + H - 1, zBack - 10), Color3.fromRGB(255, 240, 210), Enum.Material.Glass)
+	kit.addLight("PointLight", vaultLamp, Color3.fromRGB(255, 240, 220), 30, 1.2)
+	for k = -6, 6 do
+		deco(model, Vector3.new(2, 0.06, 3), at(k * 2, FLOOR + 0.03, vz - 6), if k % 2 == 0 then Color3.fromRGB(230, 180, 30) else Color3.fromRGB(26, 26, 28), Enum.Material.SmoothPlastic)
+	end
+	-- staff desks behind the service desks (Creator Store desk), CCTV in the corners
+	for _, x in { -24, 24 } do
+		piece("OfficeDesk", at(x, FLOOR, vz - 8))
+	end
+	for _, c in { { -W / 2 + 3, zFront + 3 }, { W / 2 - 3, zFront + 3 }, { -W / 2 + 3, vz - 4 }, { W / 2 - 3, vz - 4 } } do
+		local y = FLOOR + H - 2
+		local cam = deco(model, Vector3.new(1.2, 1, 2.2), CFrame.lookAt(at(c[1], y, c[2]).Position, at(0, FLOOR + 4, (zFront + vz) / 2).Position), Color3.fromRGB(230, 230, 232), Enum.Material.SmoothPlastic)
+		deco(model, Vector3.new(0.5, 0.5, 0.2), cam.CFrame * CFrame.new(0, 0, -1.15), Color3.fromRGB(14, 14, 16), Enum.Material.Glass)
+	end
+
+	Bank.vaultParts(kit, model, at, {
+		FLOOR = FLOOR,
+		vz = vz,
+		zBack = zBack,
+		beacons = { at(-W / 2 + 4, FLOOR + H - 3, zFront + 14), at(W / 2 - 4, FLOOR + H - 3, zFront + 14), at(0, FLOOR + H - 3, vz - 3) },
+		alarmAt = at(0, FLOOR + H - 4, 0),
+	})
+end
+
+-- the robbery's working parts (both banks): the round vault door hinged on its left edge, its prompt,
+-- the cash carts behind it and the alarm (bell + red beacons). `at` is the bank's frame (-z = front),
+-- vz the vault wall's z, zBack the vault room's back wall.
+function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) -> CFrame, o: { [string]: any })
+	local mk, deco = kit.mk, kit.deco
+	local FLOOR, vz, zBack = o.FLOOR, o.vz, o.zBack
 	-- the vault door: a thick steel disc hinged on its left edge
 	local door = Instance.new("Model")
 	door.Name = "VaultDoor"
@@ -518,10 +743,8 @@ function Bank.block(kit: any, parent: Instance, bi: number, bj: number, cx: numb
 		table.insert(vault.carts, cp)
 	end
 
-	Bank.dress(kit, model, at, { W = W, D = D, H = H, FLOOR = FLOOR, zFront = zFront, zBack = zBack, zf = zf, colZ = colZ, doorW = doorW, doorH = doorH, vz = vz, cz2 = cz2 })
-
 	-- alarm: a bell and red lights
-	local alarmPart = deco(model, Vector3.new(1, 1, 1), at(0, FLOOR + 30, 0), Color3.fromRGB(150, 0, 0), Enum.Material.SmoothPlastic, { transparency = 1 })
+	local alarmPart = deco(model, Vector3.new(1, 1, 1), o.alarmAt, Color3.fromRGB(150, 0, 0), Enum.Material.SmoothPlastic, { transparency = 1 })
 	local alarm = Instance.new("Sound")
 	alarm.Name = "Alarm"
 	alarm.SoundId = Config.Sounds.Alarm
@@ -530,8 +753,8 @@ function Bank.block(kit: any, parent: Instance, bi: number, bj: number, cx: numb
 	alarm.RollOffMaxDistance = 600
 	alarm.Parent = alarmPart
 	vault.alarm = alarm
-	for _, x in { -W / 2 + 6, W / 2 - 6 } do
-		local beacon = deco(model, Vector3.new(1.2, 1.2, 1.2), at(x, FLOOR + H - 8, zFront + 14), Color3.fromRGB(120, 0, 0), Enum.Material.Glass)
+	for _, bcf in o.beacons do
+		local beacon = deco(model, Vector3.new(1.2, 1.2, 1.2), bcf, Color3.fromRGB(120, 0, 0), Enum.Material.Glass)
 		local l = Instance.new("PointLight")
 		l.Color = Color3.fromRGB(255, 20, 20)
 		l.Range = 40
@@ -539,7 +762,6 @@ function Bank.block(kit: any, parent: Instance, bi: number, bj: number, cx: numb
 		l.Parent = beacon
 		table.insert(vault.alarmLights, l)
 	end
-	return true
 end
 
 ---------------------------------------------------------------------

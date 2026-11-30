@@ -239,7 +239,11 @@ Config.YangonVenues = {
 		-- square) is the nearest free one beside the real pin, its front on a road. Old spots in the vault note.
 		dealership = { x = 31689.0, z = 31574.0, fx = -1, fz = 0, y = 73.5, size = 110, w = 80 }, -- RIDER AUTO Premium Exclusive (16.81529, 96.14526): compact, beside Optima, both face the road
 		customs = { x = 31699.0, z = 31455.0, fx = -1, fz = 0, y = 75.5, size = 130, w = 88 }, -- Optima Werkz (16.81564, 96.14513): compact, 4 bays
-		bank = { x = 38525.0, z = 45372.0, fx = 1, fz = 0, y = 21.29 }, -- CB Bank head office (16.77423, 96.16742)
+		-- CB Bank head office = the UFC, 46 Maha Bandula Rd (owner, 30 Nov: moved onto the real building; was a lot of
+		-- its own at 38525, 45372): the hall goes inside Landmarks.CBBankHeadOffice (Bank.buildInside), in CB's east wing behind
+		-- its glass front; frame = the hall floor's bottom middle (hw x hd), its front on the podium's south wall; kerbDepth puts
+		-- the travel spot in Maha Bandula Rd's near lane
+		bank = { x = 38843.75, z = 45133.71, fx = -0.0468, fz = 0.9989, y = 18.9, inside = "CBBankHeadOffice", hw = 70, hd = 100, hh = 22, kerbDepth = 114 },
 		dropoff = { x = 35660.1, z = 27508.2, fx = -0.758, fz = -0.652, y = 36.84 }, -- by Myanmar Plaza (24 Nov: moved off a road that ran through it; was 35416.6, 27780.7)
 		gems = { x = 35023.0, z = 18623.0, fx = 0.866, fz = -0.5, y = 63.70 }, -- Gems Museum (16.85471, 96.15632)
 		rewards = { x = 35461.7, z = 22353.3, fx = -0.991, fz = -0.135, y = 39.02, w = 304 }, -- its car courts make it 304 wide (24 Nov: moved off a road; was 35389.0, 22838.7)

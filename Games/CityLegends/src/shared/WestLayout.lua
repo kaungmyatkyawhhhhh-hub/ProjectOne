@@ -191,7 +191,8 @@ function WestLayout.places(): { Place }
 	local bank = Config.Bank.Block
 	local bx = (CityLayout.roadCoord(bank[1]) + CityLayout.roadCoord(bank[1] + 1)) / 2
 	local bankRiv = WestLayout.rivieraSite("bank")
-	add("bank", "CB Bank", if bankRiv then WestLayout.kerbFor(bankRiv, LOT) else onLane(bx, CityLayout.roadCoord(bank[2]), Vector3.new(1, 0, 0)))
+	local bankSd = WestLayout.siteData("bank")
+	add("bank", "CB Bank", if bankRiv then WestLayout.kerbFor(bankRiv, (bankSd and bankSd.kerbDepth) or LOT) else onLane(bx, CityLayout.roadCoord(bank[2]), Vector3.new(1, 0, 0)))
 	for _, t in Config.Towers.List do
 		local tx = (CityLayout.roadCoord(t.block[1]) + CityLayout.roadCoord(t.block[1] + 1)) / 2
 		local riv = WestLayout.rivieraSite("tower_" .. t.id)
