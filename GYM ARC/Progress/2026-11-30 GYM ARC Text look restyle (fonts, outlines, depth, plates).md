@@ -2,7 +2,7 @@
 
 Owner: "in the revamping texts, it just revamped the text, not the fonts or anything or details" and "every texts in the game, theyre so ugly ... the big games never do ugly things" (the Frost Titan sign was his example).
 
-Saved as place version **2277** (not published). Spec, art and review sheets: `GYM ARC/Art/TextPlates/` (`Text look spec (ChatGPT + Gemini, 30 Nov).md`, `after_round1..5_30nov.jpg`).
+Saved as place version **2279** (not published; the reviewed build was 2277, then the tag outlines). Spec, art and review sheets: `GYM ARC/Art/TextPlates/` (`Text look spec (ChatGPT + Gemini, 30 Nov).md`, `after_round1..5_30nov.jpg`).
 
 ## Review scores (real uploads, 8-9 in-game captures per round, PC + phone 844x390)
 | Round | ChatGPT (Titan / world signs / HUD / store / phone) | Gemini |
@@ -44,9 +44,13 @@ The two reviewers disagree on outlines (ChatGPT 5 to 5.5%, Gemini 8.5 to 9.5%). 
 - CHRISTMAS STRONGMAN banner: a ceiling lamp poked through the cloth; moved 3 studs behind it.
 - Lock signs: both lines 18% bigger, upright top word; the Gem Mine lock plate is 16% bigger as a whole with more line spacing.
 
+### Tags over heads and machines (after the review rounds, version 2279)
+- Title tag over a player (`TitleService`), NPC nameplates (`NpcService`) and the words over machines (`MachineSignsClient`): a dark outline 2 to 2.6 px, nearly solid, round joins (were 1 px at 45% see-through). Checked in Play; not sent to the reviewers.
+
 ## Checks
 - Play test, PC and phone size (TestPhoneSize 844x390): HUD, toast, store, reward card, Trainers window, Titan sign near and far, Gem Mine sign, banner. Console clean.
-- Not checked: every other window at phone size (only Store and Trainers were opened); the remaining billboards (machine signs, quest and rival tags, title tags) still have their old outline numbers.
+- Not checked: every other window at phone size (only Store and Trainers were opened). Not restyled: the Hall of Fame boards, story and tutorial billboards, quest and crew tags (they build their own labels).
+- **Frost Titan loading picture: NOT reshot.** It still shows the old sign. I started the 3x3 capture (`lp/` scripts, same camera as `titan9/spec.json`) and stopped: Studio's Edit viewport is only 976 x 303 right now (it was 976 x 584 when the picture was made), so the tiles would come out half as sharp. It needs the viewport back to full height (a docked panel is taking the lower half), then: setup block, 9 x `_G.cap.tile("titan", i)` + `screen_capture`, `stitch.py`, `grade.py`, `tiles.py`, upload the two halves, swap the ids in `LoadingScreen` LOOK.Art and `Config/UI.LoadingArt`. Capture state was restored (clock, particles, camera).
 
 ## Found on the way (not mine to fix here, passed on)
 - Phone: the MEGA GIFT LIFT "STARTS IN" card sits on top of the NEXT BOSS card (`MegaLiftClient`).
