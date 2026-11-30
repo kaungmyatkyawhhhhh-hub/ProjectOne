@@ -302,9 +302,72 @@ def bossstar():
     star(0.95, 0.42, 0.34, (0, 0, 1.0), YELLOW)
     star(0.6, 0.27, 0.42, (0, 0, 1.0), GOLD_D)
 
+def dumbbell():
+    cyl(0.13, 1.5, (0, 0, 1.0), GREY, 8, rot=(0, R90, 0))                    # the bar
+    for sx in (-1, 1):
+        cyl(0.62, 0.3, (sx * 0.62, 0, 1.0), RED, 8, rot=(0, R90, 0))         # big plates
+        cyl(0.46, 0.24, (sx * 0.9, 0, 1.0), BLUE, 8, rot=(0, R90, 0))        # small plates
+        cyl(0.18, 0.16, (sx * 1.08, 0, 1.0), NAVY, 8, rot=(0, R90, 0))       # collars
+
+def spark4(R, r, depth, loc, color):
+    pts = []
+    for i in range(8):
+        a = math.pi / 2 + i * math.pi / 4
+        rad = R if i % 2 == 0 else r
+        pts.append((rad * math.cos(a), rad * math.sin(a)))
+    return prism(pts, depth, loc, color, bevel=0.03)
+
+def sparkles():
+    spark4(0.9, 0.26, 0.3, (-0.2, 0, 0.95), YELLOW)
+    spark4(0.5, 0.15, 0.24, (0.72, 0, 1.75), WHITE)
+    spark4(0.36, 0.11, 0.2, (0.8, 0, 0.4), GOLD_D)
+
+def zap():
+    bolt = [(0.25, 1.0), (-0.55, -0.1), (-0.08, -0.1), (-0.3, -1.0), (0.55, 0.22), (0.08, 0.22), (0.5, 1.0)]
+    prism(bolt, 0.34, (0, 0, 1.05), YELLOW, bevel=0.04)
+
+def arrowup():
+    arrow = [(0, 1.0), (-0.85, 0.1), (-0.36, 0.1), (-0.36, -0.9), (0.36, -0.9), (0.36, 0.1), (0.85, 0.1)]
+    prism(arrow, 0.4, (0, 0, 1.0), GREEN, bevel=0.06)
+
+def flame():
+    outer = [(0.05, 1.15), (0.28, 0.62), (0.62, 0.25), (0.72, -0.25), (0.5, -0.72), (0, -0.92), (-0.5, -0.72), (-0.72, -0.25),
+             (-0.56, 0.2), (-0.3, 0.42), (-0.22, 0.82)]
+    prism(outer, 0.5, (0, 0, 1.0), ORANGE, bevel=0.08)
+    prism([(x * 0.55, z * 0.55 - 0.32) for x, z in outer], 0.3, (0, -0.2, 1.0), YELLOW, bevel=0.05)
+
+def heart():
+    pts = []
+    for i in range(24):
+        t = 2 * math.pi * i / 24
+        x = 16 * math.sin(t) ** 3
+        z = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((x * 0.058, z * 0.058))
+    prism(pts, 0.5, (0, 0, 1.05), RED, bevel=0.1)
+    # the pulse line across it
+    for (x, z, w, a) in ((-0.55, 1.05, 0.4, 0), (-0.22, 1.2, 0.42, 55), (0.05, 1.05, 0.6, -62), (0.3, 1.0, 0.3, 50), (0.56, 1.08, 0.36, 0)):
+        box((w, 0.1, 0.1), (x, -0.3, z), WHITE, 0.02, rot=(0, math.radians(-a), 0))
+
+def medal():
+    prism([(-0.5, 1.0), (-0.12, 1.0), (0.2, 0.1), (-0.18, 0.1)], 0.16, (-0.1, 0.05, 1.25), BLUE, bevel=0.02)
+    prism([(0.5, 1.0), (0.12, 1.0), (-0.2, 0.1), (0.18, 0.1)], 0.16, (0.1, 0, 1.25), RED, bevel=0.02)
+    cyl(0.7, 0.26, (0, 0, 0.75), GOLD, 10, rot=(R90, 0, 0))
+    cyl(0.52, 0.3, (0, 0, 0.75), GOLD_D, 10, rot=(R90, 0, 0))
+    star(0.34, 0.15, 0.1, (0, -0.18, 0.75), YELLOW)
+
+def timer():
+    cyl(0.86, 0.34, (0, 0, 0.95), NAVY, 12, rot=(R90, 0, 0))                # the case
+    cyl(0.7, 0.38, (0, 0, 0.95), WHITE, 12, rot=(R90, 0, 0))                # the face
+    cyl(0.16, 0.3, (0, 0, 1.9), RED, 8)                                      # the button
+    box((0.3, 0.2, 0.14), (0, 0, 1.76), NAVY, 0.03)
+    box((0.1, 0.08, 0.52), (0, -0.22, 1.18), NAVY, 0.02)                     # hands
+    box((0.36, 0.08, 0.1), (0.16, -0.22, 0.95), RED, 0.02)
+    ball(0.09, (0, -0.22, 0.95), NAVY, 1)
+
 ICONS = { "shop": shop, "stats": stats, "muscles": muscles, "inventory": inventory, "genetics": genetics, "poses": poses,
           "crew": crew, "trainers": trainers, "pumpshop": pumpshop, "wardrobe": wardrobe, "menu": menu, "quests": quests,
-          "coin": coin, "gift": gift, "calendar": calendar, "gear": gear, "trophy": trophy, "bell": bell, "bossstar": bossstar }
+          "coin": coin, "gift": gift, "calendar": calendar, "gear": gear, "trophy": trophy, "bell": bell, "bossstar": bossstar,
+          "dumbbell": dumbbell, "sparkles": sparkles, "zap": zap, "arrowup": arrowup, "flame": flame, "heart": heart, "medal": medal, "timer": timer }
 
 # ---------------------------------------------------------------- the rig: one camera, one light set
 def look_at(obj, target):
