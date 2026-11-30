@@ -103,3 +103,30 @@ Research: [[2026-11-30 Research - CB Bank UFC inside and surroundings]] (copy of
   - They stand 1.5 studs clear of the wall, never on a carriageway or another part, and leave the middle 22 studs of each face free for the entrance.
   - 160 pieces in all, in a `StreetProps` folder per mall.
 - **Car showrooms (owner: "Yes, do showrooms"; saved v2550):** `VenueDress.showrooms()` puts the pieces on each showroom's own `Forecourt` slab, against the glass. Each side of the door gets a planter at the end of the front, then a bench with a bin beside it, all facing the road; the middle third stays free for cars. 75 pieces on 22 showrooms. Arr Mahn Thit (3) and United Diamond (University Ave) got none (no free spot). Ground was poking through the Nissan Kamayut and Dream-Build forecourts: cleared.
+
+## Venues checked against Google Maps; the Gems Museum built and the gem venue moved into it (saved v2554)
+Owner, 30 Nov: "check google 3d on roads how the enviroments and positions of the locations venues and other stuffs look for a more realisitc yangon map".
+- **Google Maps in the built-in browser:**
+  - Satellite works at street zoom. Yangon has no real 3D buildings (the tilt view is flat imagery).
+  - Each place's photo gallery is usable, and that is where the first photos of the Gems Museum building were found.
+  - Compare the game from above with Studio's own camera moved there (`CurrentCamera.CFrame`, wait 4 s). A `screen_capture` with its own camera position shows grass over the roads.
+  - Turn off the Atmosphere density for the top-down shot.
+- **Positions: game venue vs Google pin.**
+  - Dealership (Rider Auto) about 15 studs off, Optima Werkz about 60, Lotte about 95, Kan Thar Yar about 130, CB Bank now inside the UFC: all fine.
+  - **The Gems Museum was about 335 studs off.**
+- **The Myanma Gems Museum and Gems Mart, built 1:1** (`tools/yangon/GemsMuseum.luau`, `Landmarks.GemsMuseum`, on the map's shell of it; reference `Ref - Gems Museum exterior (Google Maps photo, Jul 2024).png`):
+  - A cream block of 5 floors.
+  - South face: deep balconies with cream slabs in front of a maroon-brown back wall.
+  - East face: tall window bays with maroon bands.
+  - The round stair tower at the south-east corner, taller than the roof.
+  - The arched porch with MYANMA GEMS MUSEUM AND GEMS MART on blue, and steps.
+  - A red tiled roof sloping round a flat middle.
+  - Flower beds with red-and-yellow kerbs, a pine, and the Myanmar flag on a pole.
+- **The game's gem venue is now its ground floor (the real Gems Mart).**
+  - `Config.YangonVenues.Sites.gems.inside = "GemsMuseum"`; `GemShowcase` builds only the inside.
+  - Wooden counters with glass cases, a light polished floor, cream walls and a white ceiling, from the Google photos (Jul 2024).
+  - The real floor-plan board stands inside the door.
+  - The cases, the Legends Heart, the shop desk and the alarm work as before.
+  - The fast-travel spot is on the compound drive in front of the porch (`kerbDepth`, `kerbY`, which also work for any other venue).
+- **The old gems lot (35023, 18623)** is back to its 9 real buildings: pad and keep-out boxes in `ServerStorage.GemsMove_backup`, ground filled back up. One corner on the lot's edge still has a gap.
+- **Not checked in Play:** walking in, smashing a case, the shop and the alarm. The Edit build of the hall ran with no errors.

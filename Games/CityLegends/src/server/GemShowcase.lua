@@ -41,6 +41,7 @@ local BLACK = Color3.fromRGB(16, 14, 18)
 local GOLD = Color3.fromRGB(176, 132, 72) -- bronze
 local VELVET = Color3.fromRGB(14, 12, 20)
 local WARM = Color3.fromRGB(255, 226, 186)
+local PLINTH_MAT = Enum.Material.Marble -- (Wood in the real Gems Mart: its glass counters stand on wooden cabinets)
 
 local FLOOR = 1.2
 local H = 30
@@ -141,7 +142,7 @@ local function glassCase(kit: any, parent: Instance, cf: CFrame, w: number, d: n
 	model.Name = name
 	model.Parent = parent
 	local plinthH = 3.4
-	mk(model, Vector3.new(w, plinthH, d), cf * CFrame.new(0, plinthH / 2, 0), BLACK, Enum.Material.Marble, { name = "Plinth" })
+	mk(model, Vector3.new(w, plinthH, d), cf * CFrame.new(0, plinthH / 2, 0), BLACK, PLINTH_MAT, { name = "Plinth" })
 	deco(model, Vector3.new(w + 0.2, 0.25, d + 0.2), cf * CFrame.new(0, plinthH, 0), GOLD, Enum.Material.Metal)
 	deco(model, Vector3.new(w - 0.6, 0.08, d - 0.6), cf * CFrame.new(0, plinthH + 0.16, 0), Color3.fromRGB(26, 20, 36), Enum.Material.Fabric)
 	local glassH = 4.6
@@ -208,8 +209,25 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	end
 	local half = lot / 2
 	local inside = kit.lodGroup(model, "ShowcaseInterior", base.Position, 600)
+	-- (30 Nov 2026, owner: venues 1:1 from Google Maps) in Yangon the venue is the real Myanma Gems Museum and Gems
+	-- Mart: its ground floor (the Gems Mart, jewellery shops with glass counters: Google Maps photos Jul 2024) inside
+	-- the landmark Landmarks.GemsMuseum (tools/yangon/GemsMuseum.luau). No building of its own; lighter colours.
+	local sd = WestLayout.siteData("gems")
+	local root = sd and sd.inside and Config.mapRoot()
+	local museum = root and root:FindFirstChild("Landmarks") and root.Landmarks:FindFirstChild(sd.inside) ~= nil
+	if museum then
+		HX, H = (sd.hw or 84) / 2, sd.hh or 20
+		Z_FRONT, Z_BACK = -40, (sd.hd or 110) - 40
+		STONE = Color3.fromRGB(222, 210, 182) -- cream walls
+		STONE_DARK = Color3.fromRGB(196, 188, 176) -- light granite floor
+		MARBLE = Color3.fromRGB(204, 196, 184)
+		BLACK = Color3.fromRGB(104, 66, 40) -- wooden counters
+		GOLD = Color3.fromRGB(196, 198, 204) -- aluminium trims
+		PLINTH_MAT = Enum.Material.Wood
+	end
 
 	-- plaza, palms, the giant turning gem over a reflecting pool
+	if not museum then
 	mk(model, Vector3.new(lot, 0.3, lot), at(0, 0.15, 0), Color3.fromRGB(214, 208, 198), Enum.Material.Marble, { name = "Plaza" })
 	local poolCF = at(0, 0.3, -half + 34)
 	mk(model, Vector3.new(1.4, 34, 34), poolCF * CFrame.new(0, 0.7, 0) * CFrame.Angles(0, 0, math.rad(90)), STONE, Enum.Material.Marble, { shape = Enum.PartType.Cylinder, name = "Pool" })
@@ -234,27 +252,44 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	for x = -10, 10, 4 do
 		mk(model, Vector3.new(2.4, 1.3, 1.3), at(x, 1.5, Z_FRONT - 7) * CFrame.Angles(0, 0, math.rad(90)), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder, name = "Bollard" })
 	end
+	end -- (not museum)
 
 	-- floor, walls, roof
-	mk(model, Vector3.new(HX * 2, FLOOR, Z_BACK - Z_FRONT), at(0, FLOOR / 2, (Z_FRONT + Z_BACK) / 2), STONE_DARK, Enum.Material.Marble, { name = "Floor" })
-	deco(inside, Vector3.new(HX * 2 - 4, 0.06, Z_BACK - Z_FRONT - 4), at(0, FLOOR + 0.03, (Z_FRONT + Z_BACK) / 2), MARBLE, Enum.Material.Marble)
-	-- black marble border lines
-	for _, s in { -1, 1 } do
-		deco(inside, Vector3.new(1, 0.07, Z_BACK - Z_FRONT - 10), at(s * 26, FLOOR + 0.05, (Z_FRONT + Z_BACK) / 2), BLACK, Enum.Material.Marble)
+	local floorMat = if museum then Enum.Material.SmoothPlastic else Enum.Material.Marble -- (Marble renders near-black in Yangon)
+	local fl = mk(model, Vector3.new(HX * 2, FLOOR, Z_BACK - Z_FRONT), at(0, FLOOR / 2, (Z_FRONT + Z_BACK) / 2), STONE_DARK, floorMat, { name = "Floor" })
+	if museum then
+		fl.Reflectance = 0.1 -- (polished granite)
+	else
+		deco(inside, Vector3.new(HX * 2 - 4, 0.06, Z_BACK - Z_FRONT - 4), at(0, FLOOR + 0.03, (Z_FRONT + Z_BACK) / 2), MARBLE, Enum.Material.Marble)
+		-- black marble border lines
+		for _, s in { -1, 1 } do
+			deco(inside, Vector3.new(1, 0.07, Z_BACK - Z_FRONT - 10), at(s * 26, FLOOR + 0.05, (Z_FRONT + Z_BACK) / 2), BLACK, Enum.Material.Marble)
+		end
+		deco(inside, Vector3.new(53, 0.07, 1), at(0, FLOOR + 0.05, Z_FRONT + 6), BLACK, Enum.Material.Marble)
 	end
-	deco(inside, Vector3.new(53, 0.07, 1), at(0, FLOOR + 0.05, Z_FRONT + 6), BLACK, Enum.Material.Marble)
 	for _, s in { -1, 1 } do
-		mk(model, Vector3.new(3, H, Z_BACK - Z_FRONT), at(s * (HX - 1.5), FLOOR + H / 2, (Z_FRONT + Z_BACK) / 2), STONE, Enum.Material.Marble, { name = "Wall" })
+		mk(model, Vector3.new(3, H, Z_BACK - Z_FRONT), at(s * (HX - 1.5), FLOOR + H / 2, (Z_FRONT + Z_BACK) / 2), STONE, if museum then Enum.Material.SmoothPlastic else Enum.Material.Marble, { name = "Wall" })
 		-- slender lit windows down the sides
-		for z = Z_FRONT + 12, Z_BACK - 10, 14 do
+		for z = Z_FRONT + 12, if museum then Z_FRONT else Z_BACK - 10, 14 do
 			deco(model, Vector3.new(0.3, 16, 3), at(s * (HX + 0.05), FLOOR + 12, z), Color3.fromRGB(255, 220, 170), Enum.Material.Glass, { transparency = 0.2 })
 			deco(model, Vector3.new(0.5, 17, 0.6), at(s * (HX + 0.2), FLOOR + 12, z - 1.8), GOLD, Enum.Material.Metal)
 			deco(model, Vector3.new(0.5, 17, 0.6), at(s * (HX + 0.2), FLOOR + 12, z + 1.8), GOLD, Enum.Material.Metal)
 		end
 	end
-	mk(model, Vector3.new(HX * 2, H, 3), at(0, FLOOR + H / 2, Z_BACK - 1.5), STONE, Enum.Material.Marble, { name = "Wall" })
+	mk(model, Vector3.new(HX * 2, H, 3), at(0, FLOOR + H / 2, Z_BACK - 1.5), STONE, if museum then Enum.Material.SmoothPlastic else Enum.Material.Marble, { name = "Wall" })
+	if museum then
+		-- the floor plan board inside the door (Google Maps photo, Jul 2024: a wooden board on two posts)
+		local bp = at(sd.doorX or 24, FLOOR, Z_FRONT + 10) * CFrame.Angles(0, math.rad(25), 0)
+		for _, s in { -1, 1 } do
+			deco(model, Vector3.new(0.6, 8.6, 0.6), bp * CFrame.new(s * 3.4, 4.3, 0), Color3.fromRGB(96, 44, 26), Enum.Material.Wood)
+		end
+		deco(model, Vector3.new(7.4, 4.6, 0.4), bp * CFrame.new(0, 6, 0), Color3.fromRGB(96, 44, 26), Enum.Material.Wood)
+		local board = deco(model, Vector3.new(6.8, 4, 0.1), bp * CFrame.new(0, 6, -0.25), Color3.fromRGB(30, 24, 20), Enum.Material.SmoothPlastic)
+		kit.surfaceText(board, Enum.NormalId.Front, "MYANMA GEMS MUSEUM\nFLOOR PLAN\nGROUND FLOOR - Gems & Jewellery Shops\nFIRST FLOOR - Gems & Jewellery Shops\nSECOND FLOOR - Gems & Jewellery Shops\nTOP FLOOR - Gems Museum", Color3.fromRGB(230, 196, 120), nil, nil, Enum.Font.Garamond, Vector2.new(420, 250))
+	end
 	-- the glass front in a gold frame, the doors in the middle
 	local doorHalf, doorH = 10, 16
+	if not museum then
 	local glassTop = 22
 	for _, s in { -1, 1 } do
 		mk(model, Vector3.new(HX - doorHalf, glassTop, 1.2), at(s * (HX + doorHalf) / 2, FLOOR + glassTop / 2, Z_FRONT), Color3.fromRGB(200, 214, 226), Enum.Material.Glass, { transparency = 0.45, reflectance = 0.2, name = "Facade" })
@@ -289,9 +324,10 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	-- (the bronze diamond is floodlit warm from the roof at night)
 	local roofLamp = deco(model, Vector3.new(1, 0.5, 1), at(0, FLOOR + H + 2.2, Z_FRONT + 10), BLACK, Enum.Material.Metal)
 	CollectionService:AddTag(kit.addLight("SpotLight", roofLamp, WARM, 30, 2, Enum.NormalId.Top, 50), "DayOff")
+	end -- (not museum)
 
-	-- inside: a white coffered ceiling with chandeliers
-	deco(inside, Vector3.new(HX * 2 - 4, 0.5, Z_BACK - Z_FRONT - 4), at(0, FLOOR + H - 1, (Z_FRONT + Z_BACK) / 2), Color3.fromRGB(28, 22, 30), Enum.Material.Fabric)
+	-- inside: a coffered ceiling with chandeliers (the Gems Mart: a white ceiling)
+	deco(inside, Vector3.new(HX * 2 - 4, 0.5, Z_BACK - Z_FRONT - 4), at(0, FLOOR + H - 1, (Z_FRONT + Z_BACK) / 2), if museum then Color3.fromRGB(240, 238, 232) else Color3.fromRGB(28, 22, 30), if museum then Enum.Material.SmoothPlastic else Enum.Material.Fabric)
 	for x = -HX + 12, HX - 12, 16 do
 		deco(inside, Vector3.new(0.6, 1, Z_BACK - Z_FRONT - 8), at(x, FLOOR + H - 1.6, (Z_FRONT + Z_BACK) / 2), GOLD, Enum.Material.Metal)
 	end
@@ -339,7 +375,7 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	local spModel = Instance.new("Model")
 	spModel.Name = "Showpiece"
 	spModel.Parent = inside
-	mk(spModel, Vector3.new(4, 9, 9), sp * CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, math.rad(90)), BLACK, Enum.Material.Marble, { shape = Enum.PartType.Cylinder, name = "Plinth" })
+	mk(spModel, Vector3.new(4, 9, 9), sp * CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, math.rad(90)), BLACK, PLINTH_MAT, { shape = Enum.PartType.Cylinder, name = "Plinth" })
 	deco(spModel, Vector3.new(0.4, 9.4, 9.4), sp * CFrame.new(0, 4, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
 	local dome = mk(spModel, Vector3.new(8, 8, 8), sp * CFrame.new(0, 4.2, 0), Color3.fromRGB(230, 244, 255), Enum.Material.Glass, { shape = Enum.PartType.Ball, transparency = 0.8, reflectance = 0.2, name = "Glass" })
 	local heartContents = Instance.new("Model")
@@ -375,9 +411,10 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	take.Enabled = false
 	table.insert(cases, { model = spModel, glass = dome, contents = heartContents, smash = cut, grab = take, shards = shards, state = "whole", smashedAt = 0, showpiece = true })
 
-	-- the concierge desk (the shop) with armchairs
-	local desk = at(38, FLOOR, -24)
-	mk(inside, Vector3.new(14, 3.8, 4), desk * CFrame.new(0, 1.9, 0), BLACK, Enum.Material.Marble, { name = "Concierge" })
+	-- the concierge desk (the shop) with armchairs (in the museum: front middle, clear of the wall cases)
+	local dx0 = if museum then 0 else 38
+	local desk = at(dx0, FLOOR, -24)
+	mk(inside, Vector3.new(14, 3.8, 4), desk * CFrame.new(0, 1.9, 0), BLACK, PLINTH_MAT, { name = "Concierge" })
 	deco(inside, Vector3.new(14.4, 0.3, 4.4), desk * CFrame.new(0, 3.95, 0), GOLD, Enum.Material.Metal)
 	local ds = deco(inside, Vector3.new(16, 3, 0.4), desk * CFrame.new(0, 10, 2.6), STONE, Enum.Material.Marble)
 	kit.surfaceText(ds, Enum.NormalId.Front, "CONCIERGE  ·  THE COLLECTION", GOLD, nil, nil, Enum.Font.Garamond, Vector2.new(700, 100))
@@ -390,13 +427,13 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	vp.GamepadKeyCode = Enum.KeyCode.ButtonY
 	vipPrompt = vp
 	for _, dx in { -5, 5 } do
-		local chair = at(38 + dx, FLOOR, -12)
+		local chair = at(dx0 + dx, FLOOR, -12)
 		deco(inside, Vector3.new(3.4, 1.6, 3.4), chair * CFrame.new(0, 1, 0), Color3.fromRGB(110, 14, 40), Enum.Material.Fabric)
 		deco(inside, Vector3.new(3.4, 3, 0.8), chair * CFrame.new(0, 2.4, 1.4), Color3.fromRGB(110, 14, 40), Enum.Material.Fabric)
 	end
-	deco(inside, Vector3.new(2.4, 1.4, 2.4), at(38, FLOOR + 0.7, -12), GOLD, Enum.Material.Metal)
+	deco(inside, Vector3.new(2.4, 1.4, 2.4), at(dx0, FLOOR + 0.7, -12), GOLD, Enum.Material.Metal)
 
-	GemShowcase.dress(kit, model, inside, at)
+	GemShowcase.dress(kit, model, inside, at, museum)
 
 	-- the alarm
 	local alarmPart = deco(model, Vector3.new(1, 1, 1), at(0, FLOOR + 16, 10), Color3.new(), Enum.Material.SmoothPlastic, { transparency = 1 })
@@ -424,9 +461,22 @@ end
 -- windows, each with a lit display; velvet walls inside; a spotlight over every case; security
 -- glass doors. Looks only (the cases, prompts and alarm are built as before).
 ---------------------------------------------------------------------
-function GemShowcase.dress(kit: any, model: Model, inside: Instance, at: (number, number, number) -> CFrame)
+function GemShowcase.dress(kit: any, model: Model, inside: Instance, at: (number, number, number) -> CFrame, museum: boolean?)
 	local deco = kit.deco
 	local glassTop, doorHalf = 22, 10
+	if museum then
+		-- (in the real building: cream walls with an aluminium rail, a spot over every case; no front of its own)
+		for _, sx in { -1, 1 } do
+			deco(inside, Vector3.new(0.5, 0.3, Z_BACK - Z_FRONT - 6), at(sx * (HX - 3.4), FLOOR + 4, (Z_FRONT + Z_BACK) / 2), GOLD, Enum.Material.Metal)
+		end
+		local floorY = at(0, FLOOR, 0).Position.Y
+		for _, c in cases do
+			local g = c.glass.CFrame.Position
+			local lamp = deco(inside, Vector3.new(0.8, 0.6, 0.8), CFrame.new(g.X, floorY + H - 3, g.Z), Color3.fromRGB(240, 240, 240), Enum.Material.Metal)
+			kit.addLight("SpotLight", lamp, Color3.fromRGB(255, 246, 236), H, 1.6, Enum.NormalId.Bottom, 34)
+		end
+		return
+	end
 	-- piers in front of the glass: windows 6 wide between 5-wide piers
 	for x = -HX + 2.5, HX - 2.5, 11 do
 		if math.abs(x) > doorHalf + 2 then
