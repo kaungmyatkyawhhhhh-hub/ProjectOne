@@ -1,5 +1,7 @@
-# GYM ARC HUD icons (30 Nov 2026, overhaul: "Toy Sports Arcade"). Chunky low-poly toy objects, one camera, one light
-# rig, flat facets, rendered with a transparent background. Run headless:
+# GYM ARC HUD icons, v2 (30 Nov 2026, after ChatGPT and Gemini studied top games' HUD icons beside ours: 7.2 and 5.0 out
+# of 10). "Illustrated 3D": bevelled smooth cartoon forms (no visible facets), saturated satin plastic, three clear values,
+# big simple shapes that survive 48 px. One orthographic camera (25 degrees round, 15 degrees down), one light rig,
+# transparent background. v1 (flat-faceted low-poly) is hud_icons_v1.py. Run headless:
 #   blender --background --python hud_icons.py -- <out_dir> [icon ...]
 # post.py then adds the navy outline and scales to 256 px.
 import bpy, bmesh, math, sys
@@ -14,11 +16,14 @@ scene = bpy.context.scene
 
 # ---------------------------------------------------------------- materials
 MATS = {}
-def mat(hexcol, rough=0.5):
+def mat(hexcol, rough=0.4):
     key = (hexcol, rough)
     if key in MATS: return MATS[key]
     h = hexcol.lstrip("#")
     rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    import colorsys
+    hh, ss, vv = colorsys.rgb_to_hsv(*rgb)
+    rgb = list(colorsys.hsv_to_rgb(hh, min(1.0, ss * 1.14), min(1.0, vv * 1.03)))  # (v2: stronger midtone colour)
     lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
     m = bpy.data.materials.new(hexcol)
     m.use_nodes = True
@@ -34,9 +39,11 @@ def finish(obj, color, bevel=0.0, seg=1):
     obj.data.materials.append(mat(color))
     if bevel > 0:
         b = obj.modifiers.new("Bevel", "BEVEL")
-        b.width, b.segments, b.limit_method = bevel, seg, "ANGLE"
+        b.width, b.segments, b.limit_method = bevel, max(seg, 3), "ANGLE"
         b.angle_limit = math.radians(40)
-    for p in obj.data.polygons: p.use_smooth = False
+    for p in obj.data.polygons: p.use_smooth = True  # (v2: no facets)
+    es = obj.modifiers.new("Split", "EDGE_SPLIT")
+    es.split_angle = math.radians(50)
     for c in obj.users_collection: c.objects.unlink(obj)
     CUR.objects.link(obj)
     return obj
@@ -61,19 +68,19 @@ def box(size, loc=(0, 0, 0), color="#FFFFFF", bevel=0.06, rot=(0, 0, 0), taper=1
 
 def cyl(r, h, loc=(0, 0, 0), color="#FFFFFF", sides=8, rot=(0, 0, 0), r2=None, bevel=0.04):
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=max(sides, 28), radius1=r, radius2=r if r2 is None else r2, depth=h)
     obj = from_bm(bm, "cyl")
     obj.location, obj.rotation_euler = loc, rot
     return finish(obj, color, bevel)
 
 def ball(r, loc=(0, 0, 0), color="#FFFFFF", sub=2, scale=(1, 1, 1)):
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    bmesh.ops.create_icosphere(bm, subdivisions=max(sub, 3), radius=r)
     obj = from_bm(bm, "ball")
     obj.location, obj.scale = loc, scale
     return finish(obj, color)
 
-def torus(R, r, loc=(0, 0, 0), color="#FFFFFF", rot=(0, 0, 0), arc=360, major=12, minor=6):
+def torus(R, r, loc=(0, 0, 0), color="#FFFFFF", rot=(0, 0, 0), arc=360, major=28, minor=10):
     """an arc of a torus round local Z, starting at +X"""
     bm = bmesh.new()
     n = max(2, int(major * arc / 360))
@@ -135,21 +142,21 @@ def shop():
     box((1.5, 0.8, 1.45), (0, 0, 0.72), RED, 0.09, taper=1.1)
     box((1.68, 0.9, 0.22), (0, 0, 1.42), RED_D, 0.05)
     for y in (-0.3, 0.3):
-        torus(0.36, 0.07, (0, y, 1.5), WHITE, (R90, 0, 0), arc=180)
+        torus(0.36, 0.11, (0, y, 1.5), WHITE, (R90, 0, 0), arc=180)
     star(0.38, 0.17, 0.12, (0, -0.44, 0.74), YELLOW)
 
 def stats():
     box((2.2, 0.9, 0.18), (0, 0, 0.09), NAVY, 0.04)
-    for x, h, c in ((-0.7, 0.7, BLUE_L), (0, 1.15, BLUE), (0.7, 1.6, BLUE_D)):
+    for x, h, c in ((-0.7, 0.7, "#DCEBFF"), (0, 1.15, "#B5D4FF"), (0.7, 1.6, "#8FBEFF")):  # (v2: icy bars that stand off a blue tile)
         box((0.6, 0.62, h), (x, 0, 0.18 + h / 2), c, 0.07)
     # the gold arrow rising over the bars (shaft + head on one line, 34 degrees up)
     th = math.radians(34)
     d = Vector((math.cos(th), 0, math.sin(th)))
     mid = Vector((-0.35, -0.42, 1.7))
     L = 1.35
-    box((L, 0.26, 0.28), mid, YELLOW, 0.04, rot=(0, -th, 0))
+    box((L, 0.3, 0.36), mid, YELLOW, 0.05, rot=(0, -th, 0))
     tip = mid + d * (L / 2 + 0.2)
-    prism([(0, 0.46), (-0.5, -0.3), (0.5, -0.3)], 0.28, tip, YELLOW, rot=(0, R90 - th, 0), bevel=0.03)
+    prism([(0, 0.54), (-0.6, -0.34), (0.6, -0.34)], 0.3, tip, YELLOW, rot=(0, R90 - th, 0), bevel=0.03)
 
 def muscles():
     # the classic flexed arm: shoulder at the right, upper arm to the left, forearm up, fist on top
@@ -172,50 +179,54 @@ def inventory():
         box((0.16, 0.5, 1.0), (x, 0.12, 0.75), YELLOW_D, 0.05)            # side straps
 
 def genetics():
-    n, H, R = 9, 2.1, 0.52
+    n, H, R = 6, 2.1, 0.56  # (v2: six big rungs, not nine thin ones)
     for i in range(n):
         t = i / (n - 1)
         a = t * math.pi * 1.6 + 0.4
         z = 0.12 + t * H
         p1 = Vector((R * math.cos(a), R * math.sin(a), z))
         p2 = Vector((-R * math.cos(a), -R * math.sin(a), z))
-        ball(0.2, p1, TEAL, 1)
-        ball(0.2, p2, BLUE, 1)
-        rung = cyl(0.07, 2 * R, ((p1 + p2) / 2), WHITE, 6, bevel=0)
+        ball(0.27, p1, "#3FF0DC", 1)
+        ball(0.27, p2, PINK, 1)
+        rung = cyl(0.1, 2 * R, ((p1 + p2) / 2), WHITE, 6, bevel=0)
         d = (p1 - p2).normalized()
         rung.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
 
 def poses():
-    box((1.0, 0.8, 0.22), (0, 0, 0.11), NAVY, 0.05)
-    cyl(0.3, 0.2, (0, 0, 0.32), GOLD_D, 8, r2=0.16)
-    cyl(0.12, 0.4, (0, 0, 0.6), GOLD, 8)
-    cyl(0.3, 1.0, (0, 0, 1.3), GOLD, 8, r2=0.66)                           # the cup
-    cyl(0.68, 0.12, (0, 0, 1.84), GOLD_D, 8)                               # rim
+    # (v2, ChatGPT: a trophy says "achievements", not "poses") a gold figure hitting a double-biceps pose
+    box((1.0, 0.62, 1.0), (0, 0, 1.0), GOLD, 0.16, seg=3, taper=1.35)       # torso: wide shoulders, narrow waist
+    box((0.74, 0.58, 0.34), (0, 0, 0.36), PINK, 0.08, seg=3)                # shorts
     for sx in (-1, 1):
-        t = torus(0.3, 0.07, (sx * 0.62, 0, 1.38), GOLD_D, (R90, 0, 0), arc=180)
-        t.rotation_euler = (R90, 0, -R90 * sx)
-    star(0.3, 0.13, 0.12, (0, -0.5, 1.36), PINK)
+        box((0.3, 0.5, 0.36), (sx * 0.2, 0, 0.1), GOLD_D, 0.08, seg=3)      # legs
+        box((0.62, 0.42, 0.4), (sx * 0.9, 0, 1.36), GOLD, 0.14, seg=3)      # upper arm, straight out
+        ball(0.3, (sx * 1.0, 0, 1.62), GOLD, 3, (1.0, 0.8, 0.8))            # the bicep
+        box((0.4, 0.42, 0.62), (sx * 1.22, 0, 1.78), GOLD, 0.13, seg=3)     # forearm, up
+        box((0.46, 0.46, 0.36), (sx * 1.22, 0, 2.2), GOLD_D, 0.12, seg=3)   # fist
+    box((0.62, 0.6, 0.6), (0, 0, 1.92), GOLD, 0.16, seg=3)                  # head
+    star(0.2, 0.09, 0.1, (0, -0.36, 1.12), PINK)                            # chest star
 
 def crew():
-    def bust(x, y, s, c, cd):
-        cyl(0.48 * s, 0.5 * s, (x, y, 0.25 * s), cd, 8, r2=0.36 * s)       # shoulders
-        box((0.56 * s, 0.56 * s, 0.56 * s), (x, y, 0.8 * s), c, 0.1, seg=2)  # head
-    bust(-0.6, 0.3, 1.0, BLUE_D, "#1B4AA0")
-    bust(0.6, 0.3, 1.0, BLUE_D, "#1B4AA0")
-    bust(0, -0.2, 1.3, BLUE_L, BLUE)
+    # (v2: blue figures on a blue tile merged) round heads; the two behind are light blue, the one in front is white
+    def bust(x, y, s, head, body):
+        cyl(0.5 * s, 0.55 * s, (x, y, 0.28 * s), body, 8, r2=0.34 * s)     # shoulders
+        ball(0.36 * s, (x, y, 0.93 * s), head, 3)                          # head
+    bust(-0.68, 0.35, 1.0, "#A9CEFF", "#6FA9FF")
+    bust(0.68, 0.35, 1.0, "#A9CEFF", "#6FA9FF")
+    bust(0, -0.25, 1.36, "#FFFFFF", "#DCE6F5")
 
 def trainers():
+    # (v2, ChatGPT: "an orange mechanical component") a coach's whistle seen from its side: a long mouthpiece, a small
+    # round chamber, a clear dark air opening, a ring on top
     parts = [
-        cyl(0.7, 0.8, (0.3, 0, 0.72), ORANGE, 10, rot=(R90, 0, 0)),             # the chamber
-        cyl(0.36, 0.84, (0.3, 0, 0.72), ORANGE_D, 10, rot=(R90, 0, 0)),         # the side cap
-        box((1.3, 0.64, 0.5), (-0.55, 0, 1.12), ORANGE, 0.08),                  # mouthpiece
-        box((0.22, 0.68, 0.52), (-1.14, 0, 1.12), WHITE, 0.05),                 # the tip
-        box((0.36, 0.66, 0.16), (-0.12, 0, 1.38), NAVY, 0.02),                  # the air slot
-        cyl(0.12, 0.26, (0.3, 0, 1.5), GREY, 8),                                # the loop post
-        torus(0.28, 0.1, (0.3, 0, 1.84), GREY, (R90, 0, 0)),                    # the ring
+        cyl(0.52, 0.7, (0.45, 0, 0.7), ORANGE, 10, rot=(R90, 0, 0)),            # the chamber
+        cyl(0.2, 0.74, (0.45, 0, 0.7), ORANGE_D, 10, rot=(R90, 0, 0)),          # the side cap
+        box((1.75, 0.6, 0.46), (-0.5, 0, 0.99), ORANGE, 0.1, seg=3),            # the long mouthpiece
+        box((0.3, 0.64, 0.5), (-1.3, 0, 0.99), WHITE, 0.08, seg=3),             # the tip
+        box((0.5, 0.62, 0.14), (-0.05, 0, 1.24), NAVY, 0.02),                   # the air opening
+        cyl(0.11, 0.2, (0.45, 0, 1.28), GREY, 8),                               # the loop post
+        torus(0.22, 0.1, (0.45, 0, 1.55), GREY, (R90, 0, 0)),                   # the ring
     ]
-    # tipped up so the silhouette is as tall as it is wide (review r2: it read smaller than the other icons)
-    tilt = Matrix.Rotation(math.radians(-28), 4, "Y")
+    tilt = Matrix.Rotation(math.radians(-20), 4, "Y")
     bpy.context.view_layer.update()
     for o in parts: o.matrix_world = tilt @ o.matrix_world
 
@@ -234,23 +245,14 @@ def wardrobe():
     star(0.26, 0.11, 0.1, (0, -0.2, 0.75), YELLOW)                           # the chest star
     # the hanger: a bar through the straps and a hook
     box((1.3, 0.1, 0.09), (0, 0, 1.66), GREY, 0.02)
-    cyl(0.045, 0.3, (0, 0, 1.84), GREY, 6, bevel=0)
-    torus(0.15, 0.045, (0, 0, 2.1), GREY, (R90, 0, 0), arc=250)
+    cyl(0.07, 0.3, (0, 0, 1.84), GREY, 6, bevel=0)
+    torus(0.17, 0.07, (0, 0, 2.12), GREY, (R90, 0, 0), arc=250)
 
 def menu():
-    # MENU = your gym locker (review r2: four cubes read as a generic app launcher; r3: wider, a lighter door, a bigger
-    # handle and vents so it reads at tile size)
-    FRONT = "#5999DD"
-    box((1.5, 0.95, 1.9), (0, 0, 1.03), BLUE, 0.07)                             # the body
-    box((1.6, 1.03, 0.18), (0, 0, 2.02), BLUE_D, 0.04)                          # top cap
-    box((1.6, 1.03, 0.14), (0, 0, 0.07), NAVY, 0.03)                            # the plinth
-    box((1.24, 0.1, 1.6), (0, -0.47, 1.03), FRONT, 0.06)                        # the door
-    for i in range(3):
-        box((0.8, 0.08, 0.12), (0, -0.52, 1.62 - i * 0.22), BLUE_D, 0.02)       # vents
-    box((0.2, 0.14, 0.5), (0.4, -0.55, 0.78), YELLOW, 0.04)                     # handle
-    box((0.42, 0.08, 0.26), (-0.2, -0.53, 0.8), WHITE, 0.03)                    # the number plate
-    box((0.1, 0.12, 0.2), (-0.6, -0.49, 1.55), GREY, 0.01)                      # hinges
-    box((0.1, 0.12, 0.2), (-0.6, -0.49, 0.5), GREY, 0.01)
+    # (v2, ChatGPT: a blue locker on a blue tile was "an indistinct rectangle") MENU = four chunky squares, three white
+    # and one gold: the symbol players already know, and it stands off any tile colour
+    for x, z, c in ((-0.56, 1.62, WHITE), (0.56, 1.62, WHITE), (-0.56, 0.5, WHITE), (0.56, 0.5, GOLD)):
+        box((0.96, 0.55, 0.96), (x, 0, z), c, 0.2, seg=4)
 
 def quests():
     box((1.4, 0.16, 1.9), (0, 0, 0.95), GREEN, 0.08)                         # board
@@ -405,14 +407,14 @@ def add_light(kind, loc, energy, color=(1, 1, 1), size=3):
     scene.collection.objects.link(o)
     look_at(o, (0, 0, 1))
     return o
-add_light("SUN", (-4, -5, 7), 3.2, (1.0, 0.96, 0.9))        # key: top-left, warm
+add_light("SUN", (-4, -5, 7), 4.2, (1.0, 0.97, 0.92))        # key: top-left, warm
 add_light("AREA", (5, -3, 2), 180, (0.75, 0.85, 1.0), 6)    # fill: right, cool
 add_light("AREA", (1, 5, 4), 160, (1, 1, 1), 5)             # rim: behind
 
 world = bpy.data.worlds.new("W")
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.6, 0.7, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.42
 scene.world = world
 
 try:
@@ -428,7 +430,7 @@ except TypeError: pass
 try: scene.view_settings.look = "None"
 except TypeError: pass
 
-DIR = Vector((0.45, -1.0, 0.5)).normalized()  # the eye: front, a little right and above
+DIR = Vector((0.42, -0.9, 0.3)).normalized()  # the eye: 25 degrees round to the right, a little above
 for name, build in ICONS.items():
     if ONLY and name not in ONLY: continue
     CUR = bpy.data.collections.new(name)

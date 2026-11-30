@@ -5,8 +5,8 @@ import sys, glob, os
 from PIL import Image, ImageFilter, ImageDraw
 
 out = sys.argv[1] if len(sys.argv) > 1 else "out"
-NAVY = (20, 34, 57)
-OUTLINE = 9   # px at the 640 px render
+NAVY = (16, 28, 45)   # (v2: #101C2D, the reviewers' outline colour)
+OUTLINE = 22  # px at the 640 px render (v2: about 2 px at a 48 px tile; 9 px vanished at that size)
 SIZE = 256
 
 done = []
