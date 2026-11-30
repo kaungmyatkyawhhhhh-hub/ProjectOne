@@ -33,6 +33,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-11-30 roblox-ui-pro: painted 9-slice overlays (gloss, glass rim) instead of code gradients; let ChatGPT paint the target mockup, not only rate; portraits need lighting; TDS top-right tiles and own leaderboard.
 - 2026-11-30 roblox-ui-pro: icons are drawn art of the real object (Gemini + the owner's icons as style reference), never code-built primitives; liquid glass recipe for Roblox; UI must move and sound; reviewers study before building.
 - 2026-11-30 roblox-ui-pro: frames get the button's care (thick solid dark outline, lighter inner rim, lit top, a header plate under window titles; second-path buttons must share the face).
 - 2026-11-30 roblox-ui-pro: the button recipe from Roblox UI designers' videos (gradient face with a hard top band, lip, one thick dark outline, stroked words; every button is that one button in another colour).

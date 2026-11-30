@@ -118,3 +118,9 @@ Gold is a reward colour, never a default border.
 - Clear every `Test*` attribute you set before leaving Edit mode idle; another session may save.
 - Never publish. Save after each finished part, with the pre-save steps.
 - No placeholders in a saved version.
+
+## Direction update, 30 Nov night: painted glass
+- The target is ChatGPT's paintover of our HUD: `GYM ARC/Art/UIKit/chatgpt_mock_hud_1.png`. Jelly pill buttons, black glass with a lit rim and a corner shine, matte TDS-style icons, lit portraits.
+- Finish comes from painted 9-slice overlays (`Art/UIKit/make_kit.py`, `Theme.Overlay`), never from more strokes and gradient bands.
+- Top right: our own glass tiles (TOP, XMAS, DAILY, SETTINGS). Our own leaderboard.
+- Cutscenes follow the TDS trailer study: feet first, face last, few cuts, a drifting camera, a crash zoom into a white flash.

@@ -84,6 +84,18 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - A fresh image upload that stays blank while its neighbours load is held in moderation: upload a slightly resized copy for a new asset id.
   - TopbarPlus pills overlap when their words are too long for the screen: shorten the widest pill on narrow screens. `string.gsub` returns two values, so never nest two gsubs, and "·" is two bytes, so it cannot take a `?`.
 
+**Painted overlays lesson (30 Nov 2026, GYM ARC).** Three passes of code-drawn buttons (flat, then a two-tone band with a lip, then TDS colours with a thin edge) all got "these buttons look placeholder". What passed was a different method, in this order:
+1. **Let ChatGPT make the target, not a score** (owner: "dont just let chatgpt rate it, let it make the work better and not just judge"). Upload our own screenshot plus the owner's references. Ask for ONE paintover image of the same screen (same layout, same words), finished the way a top Roblox UI artist would ship it. Then ask for its build recipe (hex stops, rim colours, where the gloss sits) and its motion and sound touches. Build to that picture.
+2. **Gradients and strokes cannot draw a gloss, a rim light or an inner shade. Paint them.** Render 9-slice OVERLAYS (white and black with alpha) in Python and lay them over a frame that keeps its own colour gradient. One overlay then serves every colour. GYM ARC: vault `GYM ARC/Art/UIKit/make_kit.py`, `Theme.Overlay`.
+   - A jelly button = a smooth body gradient + a dark edge in its own colour + the gloss overlay (a soft lit dome on top, a rim light, a bottom shade, light coming up through the bottom, a short bright stroke and a dot on the top-left shoulder). Full pill.
+   - Glass = a see-through dark body + the rim overlay (bright on the top edge, a warm glint in one corner and a cool one in another, a soft glow hugging the edge, a white shine wedge in the top-left corner like TDS's notch, a darker floor).
+   - The 9-slice rule: nothing may change along x between the side slices or along y between the top and bottom slices. Put every highlight in a corner or an edge slice. Make the left slice wider when the corner shine needs room. Assert it in the script. A full pill has no centre at all, so the top and bottom slices must meet without a jump.
+   - `SliceScale = min(corner radius / art corner, width / (left + right), height / (top + bottom))`, worked out in the frame's own units (divide AbsoluteSize by every UIScale above it).
+   - Put the overlay in a Folder when the frame has a UIListLayout, so the layout never sees it.
+3. **A portrait needs lighting or it reads as placeholder** (owner: "those icons like benny dont have good lighting"). Warm key from the upper left, cool rim on the far side, a lit backdrop with a vignette, a soft glow behind the head.
+4. **TDS's top-right row:** settings, daily and event buttons as small glass tiles with an icon and a word, drawn by us. A custom player list instead of Roblox's.
+5. After making buttons pills, look at everything that sits round a button: a rounded-rectangle glow drew a box round a pill.
+
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 
 ## Files

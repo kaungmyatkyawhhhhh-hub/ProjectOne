@@ -170,6 +170,49 @@ The icons had never been reviewed by themselves, only as part of the HUD. Both r
 - The Store and the other windows were not re-checked after the glass change; phone size was not re-checked.
 - Seen twice in these runs: after the Benny scene the camera sat inside a brick pillar by the spawn, so half the screen was wall (`hud_liquid_glass_pc_camera_in_wall.jpg`). That is a spawn / camera problem in the world.
 
+## Painted liquid glass, TDS tiles, own leaderboard, new trainer cutscene (saved v2325, then v2330)
+Owner, 30 Nov, a run of messages while he watched the Studio: "where is liquid glass here? ... the background gets blurred in tds ... those gradients ... the buttons are good too", "these buttons look placeholder", "the RARE and CLOSE button looks placeholder", "FREE 1000 coins and DEAL looks placeholder. the icons look to realistic. GO TO BENNY and I'M IN and NOT NOW looks placeholder. the last pic have no liquid glass", "dont just let chatgpt rate it, let it make the work better and not just judge", "those icons like benny dont have good lighting", "in tds, they put the settings and stuff with an icon on the top right, i like that. and also the leaderstats in tds is a custom made one", "trainers menu should look like that and shop too", and the cutscene video with "our cutscenes rn are bad ... for voice, we can use fish audio".
+
+Images (Review folder): `hud_liquid_glass_v2325_pc.jpg`, `store_liquid_glass_pc.jpg`, `trainers_liquid_glass_phone.jpg`, `roll_card_jelly_buttons.jpg`, `cutscene_1_floor_hold.jpg`, `cutscene_2_landing.jpg`, `cutscene_4_eyes.jpg`.
+
+**ChatGPT made the target, not a score.** I gave ChatGPT our HUD and the owner's TDS references and asked for a paintover, then its build recipe. Files: `GYM ARC/Art/UIKit/chatgpt_mock_hud_1.png`. Chat: https://chatgpt.com/c/6b0d1cda-9b4c-83ec-801c-9c0fe7a6f436 . What it drew: jelly pill buttons with a real gloss, black glass with light caught on the rim (white on top, a warm corner, a cool corner), a shine wedge in a corner, a lit boss portrait.
+
+**Why every earlier button read as placeholder:** they were code gradients and strokes. Those cannot draw a gloss, a rim light or an inner shade. Fix: painted 9-slice overlays laid over a frame that keeps its own colour.
+- `GYM ARC/Art/UIKit/make_kit.py` renders three images (144 x 128, corner 32 px, SliceCenter 48,32,112,96): `gloss` (buttons, tags), `glassrim` (glass with the warm and cool corners), `glassrim_white` (tiles, cards; can be tinted). Ids: gloss 113931377743124, glassrim 130715012877925, glassrim_white 108106125048354.
+- The rule that keeps one image right on any size, a full pill included: nothing changes along x between the side slices, and nothing changes along y between the top and bottom slices. The script asserts it. In Roblox `SliceScale = min(corner / 32, width / 80, height / 64)`.
+- `Theme.Overlay(gui, kind, parent, z)` adds it. Every button gets `gloss` (`Theme.SetButtonStyle`), every glass surface gets the rim (`Theme.SetPiece`), `GlassClient` uses it on every other dark frame.
+- Buttons: one smooth body gradient, a dark edge in the button's own colour, a full pill (`Theme.Corner.Button = UDim.new(0.5, 0)`). Green `#6CF04A -> #0C8E28`, cyan `#5CD6FF -> #0A68D6`.
+
+Each fixed detail:
+- **Icons:** the matte, chunky TDS-style set is wired (11 tiles, coin, gift, calendar, gear, trophy, backpack, arm, shaker, cart, crew, quests). The realistic set is in `Art/HudIcons/drawn/realism_v1`.
+- **Boss portraits:** the nine drawn busts, relit: warm key from the upper left, cool rim on the right, a lit teal backdrop with a vignette, a soft glow behind the head (`Art/BossPortraits/drawn_portraits.py`, out `drawn_lit/`).
+- **Top-right tiles (TDS):** TOP, XMAS, DAILY, SETTINGS are small glass tiles (icon + word), the same tile as the left menu (`SideMenu.MakeTile`, `TopBar.AddPill`). They are ours, not TopbarPlus. The POSING SHOW timer pill moved to the left pills.
+- **Own leaderboard:** Roblox's player list is off. The TOP tile (or Tab) opens a glass panel: rank, head, name, Strength, strongest first, your row in gold (`LeaderboardClient`).
+- **Height card:** black glass with the painted rim; its track is a dark groove with a lit rim.
+- **RARE pill:** a jelly tag in the rarity colour with a white word. The trainer card itself stays solid (a card is not a pane).
+- **Store:** cards keep the TDS gradient and notch; price tags are jelly green.
+- **Trainers window:** the header fits (the X sat on EVOLUTIONS; the "+1 AT SPURT 4" note is gone from the pill), EVOLUTIONS is cyan, the detail panel is glass, every trainer tile has the white corner notch.
+- **MENU drawer:** black glass with the painted rim.
+- **ROLL AGAIN glow:** a soft pill ring (it was a red box round a pill).
+- **Camera after a story shot:** the spawn is 14 studs inside the door, so at the default zoom the camera stood outside the doorway looking at the front wall. The zoom is pulled in to 8 studs when a shot ends (`StoryClient`).
+
+**Trainer cutscene (RollCinematic), rebuilt from a study of the TDS "Mecha Base" trailer** (note: `Roblox Playbook/Research notes/2026-11-30 Cutscene study - how good Roblox cutscenes are made/`). 4.3 s:
+- 0.00 the empty floor, low, the far wall out of focus. 0.35 he lands hard (dust rolling out, chips, a shockwave ring, a scuff, a shake, a bass hit). 0.53 the camera cranes up as he stands. 1.50 a cut to the hero shot from below, tilted and drifting: he hits the front double biceps, an aura burst in the rarity colour, his name on the lower third. 3.00 a cut to his eyes. 3.85 a crash zoom. 4.15 a white flash, and the card comes out of it.
+- It now also plays the first time you get a Rare or better (never on Auto Roll), so a new player's first trainer drops in on the first roll. First view locked 1.5 s, then a tap skips. Reduced Motion: no shake, no drift, no zoom blur.
+- He wears his own muscles and clothes (the bare template is a plain beige rig).
+- Voice: `Config/RollReveal.Cinematic.Voice[trainer id] = { a, b }` plays on the hero shot and on the close-up. The table is empty.
+- Studio only: workspace attribute `TestCineHoldAt = "1,3"` freezes 5 s at the landing (1), crane (2), hero (3), eyes (4).
+
+Checked: PC HUD, MENU drawer, leaderboard, Store, Trainers (PC and phone 844 x 390), the roll card, the cutscene's floor, landing and eyes shots.
+Not checked: the hero shot after the pose change (the capture missed it), Daily / Stats / Settings / Crew / Pump Shop / Christmas / Inventory windows with the new art, a real phone, the cutscene for Legendary and above.
+
+Not done:
+- **Gem Mine** ("this part of the gem mine feels plain and boring"): nothing built yet.
+- **Voice lines** with Fish Audio: written in the cutscene note (6 per trainer), not generated.
+- The Trainers window keeps its layout; it has the new look only. A TDS layout (sections, a detail column without a box) is a rebuild of `TrainersPanel`.
+- Boost icons and the small stat icons are still the old set.
+- ChatGPT's five motion and sound touches (button rebound, DEAL arrival pop, progress sheen, card arrival) are noted in its chat, not added.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
