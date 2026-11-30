@@ -9,26 +9,24 @@
 --   Carts()         the four carts on the loop become one welded assembly each (GemMineLifeClient drives them)
 -- Machines, mats, forge, stage, throne, stairs, track and the Christmas set are never moved.
 local M = {}
-M.FloorMap = "80972046319345" -- the uploaded facet_floor.png
 local RM = game:GetService("ServerStorage").RemodelMeshes
 local T = workspace.Terrain
 local TAG = "GemRoom30Nov"
 local STEP = 24
-local PROPS = { "Frame", "Lantern", "SeamA", "SeamB", "SeamC", "Stalac", "Geode", "LedgeA", "LedgeB", "Buttress", "Pillar", "ClusterL",
-	"ClusterS", "StalagA", "StalagB", "Crate", "CrateOre", "OrePile", "Barrel", "PlanksA", "PlanksB", "RubbleA", "RubbleB", "Pool" }
-local TRIS = { Frame = 242, Lantern = 96, SeamA = 72, SeamB = 48, SeamC = 96, Stalac = 84, Geode = 993, LedgeA = 28, LedgeB = 36, Buttress = 94,
-	Pillar = 140, ClusterL = 110, ClusterS = 54, StalagA = 56, StalagB = 52, Crate = 164, CrateOre = 334, OrePile = 96, Barrel = 132,
-	PlanksA = 56, PlanksB = 70, RubbleA = 144, RubbleB = 56, Pool = 270 }
-local PAL = { RockL = "#51466F", RockM = "#382E53", RockD = "#211A38", GRockM = "#493260", Inner = "#163A54", Inner2 = "#1F2547", Crevice = "#171326",
-	Timber = "#96512C", TimberL = "#B86A37", TimberD = "#542B23", Iron = "#343044", Bolt = "#777181",
-	Cyan = "#27DFFF", CyanD = "#168BBE", CyanL = "#B0F9FF", Mag = "#D83BFF", MagD = "#8225BA", MagL = "#F49DFF",
-	Cry = "#27DFFF", CryD = "#168BBE", CryL = "#B0F9FF", Glow = "#FFD475", LBody = "#30232B", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF",
-	Tip = "#C53DFF", Gold = "#FFCC42", GoldL = "#FFE783", Basin = "#10344D", Water = "#159ABD", WaterL = "#75F4FF" }
+local PROPS = { "Frame", "Lantern", "SeamA", "SeamB", "SeamC", "Stalac", "Geode", "LedgeA", "LedgeB", "Buttress", "Pillar", "ClusterL", "ClusterS", "StalagA", "StalagB", "Crate", "CrateOre", "OrePile", "Barrel", "PlanksA", "PlanksB", "RubbleA", "RubbleB", "Pool", "Rib", "Ballast", "SlabA", "SlabB" }
+local TRIS = { Frame = 264, Lantern = 96, SeamA = 72, SeamB = 48, SeamC = 96, Stalac = 80, Geode = 941, LedgeA = 28, LedgeB = 32, Buttress = 88, Pillar = 148, ClusterL = 110, ClusterS = 54, StalagA = 52, StalagB = 46, Crate = 164, CrateOre = 334, OrePile = 92, Barrel = 132, PlanksA = 56, PlanksB = 70, RubbleA = 144, RubbleB = 58, Pool = 260, Rib = 122, Ballast = 25, SlabA = 22, SlabB = 19 }
+local PAL = { -- round 2 (both reviewers: "purple soup"): grey-violet slate rock, darker oak, toned crystals
+	RockL = "#55526C", RockM = "#3C3A52", RockD = "#292738", GRockM = "#33314A", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
+	Timber = "#6E4630", TimberL = "#8A5A3A", TimberD = "#47291C", Iron = "#3B3945", Bolt = "#777181",
+	Cyan = "#38CDE8", CyanD = "#16769E", CyanL = "#AEF5FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
+	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF",
+	Tip = "#C53DFF", Gold = "#EFC34D", GoldL = "#FFE498", Basin = "#10344D", Water = "#168EAF", WaterL = "#6ADBE9",
+	Gravel = "#33323F", GravelL = "#403F4E", SlabL = "#474759", SlabM = "#3F3F51", SlabD = "#2F2F3E" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
-local NEON = { Glow = true, SeamGlow = true, SeamGlowL = true, Tip = true, Cyan = true, Mag = true, Cry = true, WaterL = true }
+local NEON = { Glow = true, SeamGlow = true, SeamGlowL = true, Tip = true, CyanL = true, MagL = true, CryL = true, WaterL = true } -- crystal tips only: 10-20% of a crystal
 local GEM = {
-	mag = { CryL = "#F49DFF", Cry = "#D83BFF", CryD = "#8225BA", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF", Tip = "#C53DFF", Gold = "#D83BFF", GoldL = "#F49DFF" },
-	cyan = { CryL = "#B0F9FF", Cry = "#27DFFF", CryD = "#168BBE", SeamGlow = "#20CFFF", SeamGlowL = "#8CF5FF", Tip = "#38DEFF", Gold = "#27DFFF", GoldL = "#B0F9FF" },
+	mag = { CryL = "#EBA3F5", Cry = "#C447E8", CryD = "#7736AB", SeamGlow = "#B52DF2", SeamGlowL = "#F18AFF", Tip = "#C53DFF", Gold = "#C447E8", GoldL = "#EBA3F5" },
+	cyan = { CryL = "#AEF5FF", Cry = "#38CDE8", CryD = "#16769E", SeamGlow = "#20CFFF", SeamGlowL = "#8CF5FF", Tip = "#38DEFF", Gold = "#38CDE8", GoldL = "#AEF5FF" },
 }
 
 function M.ImportKit(raw: Instance)
@@ -81,20 +79,16 @@ local function floorCF(x, z, yawDeg) return CFrame.new(x, floorY(x, z), z) * CFr
 local function zone(x) return if x < 118 then "mag" elseif x > 168 then "cyan" else nil end
 
 -- LAYOUT (side, along, ...). Bays follow the machines: one thing per 15-stud bay, never the same pair twice in a row.
-local FRAMES = { -- side, along, lantern light brightness (nil = the lantern glows but has no light: 6 lantern lights in all)
-	{ "S", 92, 0.85 }, { "S", 124, 1.2 }, { "S", 154, 1.2 }, { "S", 184, 0.65 }, { "N", 92 }, { "N", 177, 0.65 }, { "N", 206 },
-	{ "W", 115, 0.85 }, { "W", 160 },
+local FRAMES = { -- side, along, lantern light brightness: warm pools alternate with the cool crystals (1.4 by the forge, 1.1 at the ends)
+	{ "S", 92, 1.1 }, { "S", 124, 1.4 }, { "S", 154, 1.4 }, { "S", 184, 1.1 }, { "N", 92, 1.1 }, { "N", 177, 1.1 }, { "N", 206, 1.1 },
+	{ "W", 115, 1.1 }, { "W", 160, 1.1 },
 }
-local SEAMS = { -- prop, side, along, height, roll, colour
-	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamB", "S", 169, 6.2, -10, "cyan" }, { "SeamA", "S", 199, 12.5, 8, "cyan" },
-	{ "SeamB", "N", 75, 12, -10, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamA", "N", 196, 8, -6, "cyan" },
-	{ "SeamB", "W", 100, 11.5, -15, "mag" }, { "SeamA", "W", 130, 12, 10, "mag" }, { "SeamC", "W", 137.5, 9.5, 0, "mag" },
-	{ "SeamB", "E", 104, 11, 15, "cyan" }, { "SeamC", "E", 124.5, 8.5, 0, "cyan" }, { "SeamC", "E", 151.5, 8.5, 180, "cyan" },
+local SEAMS = { -- prop, side, along, height, roll, colour (round 2: fewer, in groups: magenta west, cyan round the geode)
+	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamC", "W", 137.5, 11, 0, "mag" },
+	{ "SeamC", "E", 124.5, 8.5, 0, "cyan" }, { "SeamC", "E", 151.5, 8.5, 180, "cyan" }, { "SeamA", "S", 199, 12.5, 8, "cyan" },
 }
 local CEIL_SEAMS = { -- prop, x, z, yaw, colour (skipped where an old ceiling panel hangs in front)
-	{ "SeamA", 88, 122, 30, "mag" }, { "SeamA", 101, 146, -45, "mag" }, { "SeamB", 84, 150, 75, "mag" }, { "SeamB", 118, 128, 15, "mag" },
-	{ "SeamA", 112, 156, -15, "mag" }, { "SeamB", 128, 152, 60, "mag" }, { "SeamA", 192, 150, -30, "cyan" }, { "SeamB", 196, 112, 45, "cyan" },
-	{ "SeamA", 190, 128, 75, "cyan" }, { "SeamB", 100, 108, 0, "mag" },
+	{ "SeamA", 88, 122, 30, "mag" }, { "SeamA", 101, 146, -45, "mag" }, { "SeamA", 112, 156, -15, "mag" }, { "SeamA", 192, 150, -30, "cyan" }, { "SeamA", 190, 128, 75, "cyan" },
 }
 local LEDGES = { -- prop, side, along, height of the top, what stands on it, its colour
 	{ "LedgeA", "S", 107, 7, "ClusterL", "mag" }, { "LedgeA", "S", 139, 8, "OrePile", "mag" }, { "LedgeB", "S", 169, 10.5, "ClusterL", "cyan" },
@@ -102,39 +96,45 @@ local LEDGES = { -- prop, side, along, height of the top, what stands on it, its
 	{ "LedgeB", "W", 107.5, 7, "ClusterS", "mag" }, { "LedgeA", "W", 122.5, 10.5, "ClusterL", "mag" }, { "LedgeB", "W", 145, 10, "ClusterS", "mag" },
 	{ "LedgeB", "E", 117, 10.5, "ClusterS", "cyan" }, { "LedgeA", "E", 158, 9, "ClusterL", "cyan" },
 }
-local BUTTRESS = { { "S", 116.8, 1 }, { "S", 192, 0.9 }, { "N", 101, 1 } } -- side, along, scale
+local BUTTRESS = { { "S", 116.8, 1 }, { "S", 192, 0.9 }, { "N", 101, 1 }, { "W", 137.5, 0.9 } } -- side, along, scale
+local RIBS = { { "S", 100.5 }, { "S", 176.5 }, { "N", 168.8 }, { "N", 196 }, { "W", 130 }, { "E", 109.5 } } -- tall rock ribs between bays: the walls are no longer flat planes
 local STALAG = { -- prop, x, z, yaw
-	{ "StalagA", 176.5, 164.6, 0 }, { "StalagA", 86.8, 97.5, 90 }, { "StalagA", 71.4, 104.8, 45 }, { "StalagA", 210.4, 154.6, 180 },
+	{ "StalagA", 86.8, 97.5, 90 }, { "StalagA", 71.4, 104.8, 45 }, { "StalagA", 210.4, 154.6, 180 },
 	{ "StalagB", 120.9, 164.9, 30 }, { "StalagB", 104.8, 97.3, 0 }, { "StalagB", 210.5, 126, 90 }, { "StalagB", 196.3, 165, -45 }, { "StalagB", 71.2, 149.5, 120 },
 	{ "StalagB", 158, 97.4, 60 },
 }
-local STALAC = { -- x, z, tip colour
-	{ 95, 138, "mag" }, { 110, 125, "mag" }, { 88, 108, "mag" }, { 120, 158, "mag" }, { 104, 160, "mag" },
-	{ 190, 152, "cyan" }, { 200, 118, "cyan" }, { 186, 108, "cyan" }, { 176, 158, "cyan" },
+local STALAC = { { 95, 138, "mag" }, { 110, 125, "mag" }, { 120, 158, "mag" }, { 190, 152, "cyan" }, { 200, 118, "cyan" } } -- x, z, tip colour
+local SLABS = { -- prop, x, z, yaw, scale: low stone plates (0.3 high, walked over, no collision) so the floor is not one plane
+	{ "SlabA", 173.5, 124, 90 }, { "SlabB", 174, 137.5, 30 }, { "SlabA", 193.5, 118, 0, 0.9 }, { "SlabA", 195, 140, 90 }, { "SlabA", 161, 107, 0 },
+	{ "SlabB", 118, 150.8, 0 }, { "SlabB", 165, 150.8, 180 }, { "SlabB", 186, 150.8, 60 }, { "SlabB", 84, 123, 90 }, { "SlabB", 100, 140, 90 },
+	{ "SlabB", 100, 110, -90 }, { "SlabB", 116, 135, 90, 0.9 }, { "SlabB", 131.5, 159.2, 0, 0.8 },
 }
 local FLOOR = { -- prop, x, z, yaw, options
 	-- plank crossings where the walkways cross the rails (two side by side = 5 studs wide)
 	{ "PlanksA", 146.0, 145, 0 }, { "PlanksA", 148.6, 145, 0 }, { "PlanksA", 122, 129.0, 90 }, { "PlanksA", 122, 131.6, 90 },
 	{ "PlanksA", 160.0, 114.5, 0 }, { "PlanksA", 162.6, 114.5, 0 }, { "PlanksA", 184, 133.0, 90 }, { "PlanksA", 184, 135.6, 90 },
-	{ "PlanksB", 111, 113, 15 }, { "PlanksB", 166.8, 107.4, 30 }, { "PlanksB", 189.6, 125, -15 },
-	-- mining props, in four small groups (never in an aisle)
+	-- three small mining scenes (stairs, forge, pool) + the pillar's ore, never in an aisle
+	{ "PlanksB", 111, 113, 15 },
 	{ "Crate", 106, 110.2, 15, { solid = Vector3.new(1.8, 1.8, 1.8) } }, { "Crate", 106.2, 110.3, 45, { lift = 1.8, scale = 0.85 } }, { "Barrel", 108.6, 108.4, 0, { solid = Vector3.new(1.3, 2, 1.3) } },
-	{ "Crate", 165.6, 108.6, 30, { solid = Vector3.new(1.8, 1.8, 1.8) } }, { "CrateOre", 168.2, 109.4, -15, { solid = Vector3.new(1.9, 1.9, 1.9) } }, { "OrePile", 167.2, 111.4, 60 },
-	{ "CrateOre", 189.2, 123, 15, { ore = "cyan", solid = Vector3.new(1.9, 1.9, 1.9) } }, { "Barrel", 191.2, 124.6, 30, { solid = Vector3.new(1.3, 2, 1.3) } },
+	{ "OrePile", 107.8, 112.3, 30, { ore = "mag" } }, { "RubbleB", 104.2, 112.8, 60 },
+	{ "CrateOre", 127.0, 119.7, -15, { solid = Vector3.new(1.9, 1.9, 1.9) } }, { "Crate", 127.2, 122.0, 15, { solid = Vector3.new(1.8, 1.8, 1.8) } }, { "Barrel", 126.9, 117.6, 0, { solid = Vector3.new(1.3, 2, 1.3) } },
+	{ "PlanksB", 131.5, 159.6, 90 }, { "RubbleB", 127.4, 164.8, 0 }, { "RubbleB", 135.3, 165.3, 150 },
+	{ "CrateOre", 189.2, 123, 15, { ore = "cyan", solid = Vector3.new(1.9, 1.9, 1.9) } }, { "Barrel", 191.2, 124.6, 30, { solid = Vector3.new(1.3, 2, 1.3) } }, { "PlanksB", 189.6, 125, -15 },
 	{ "CrateOre", 82, 97.6, -15, { ore = "mag", solid = Vector3.new(1.9, 1.9, 1.9) } }, { "Crate", 84.3, 97.8, 15, { solid = Vector3.new(1.8, 1.8, 1.8) } },
-	{ "Barrel", 113, 164.8, 0, { solid = Vector3.new(1.3, 2, 1.3) } },
 	-- rubble under the rock it fell from
-	{ "RubbleA", 121.2, 163.6, 30 }, { "RubbleA", 196.2, 163.8, -60 }, { "RubbleA", 105.6, 98.2, 120 }, { "RubbleA", 178.6, 164.4, 75 }, { "RubbleA", 198, 121.6, 0 },
-	{ "RubbleB", 99.4, 165.2, 0 }, { "RubbleB", 71.4, 137.6, 90 }, { "RubbleB", 210.6, 121, 45 }, { "RubbleB", 155.6, 97.4, 30 }, { "RubbleB", 71.3, 124.8, -30 },
-	{ "RubbleB", 87.6, 165.3, 150 },
+	{ "RubbleA", 121.2, 163.6, 30 }, { "RubbleA", 196.2, 163.8, -60 }, { "RubbleA", 105.6, 98.2, 120 }, { "RubbleA", 179.6, 164.6, 75 }, { "RubbleA", 198, 121.6, 0 },
+	{ "RubbleB", 97.4, 165.2, 0 }, { "RubbleB", 72.6, 133.4, 90 }, { "RubbleB", 210.6, 113.6, 45 }, { "RubbleB", 171.8, 97.4, 30 }, { "RubbleB", 193.2, 97.3, -30 },
 	-- the big cluster under the stairs
 	{ "ClusterL", 131.5, 110.8, 30, { gem = "mag", scale = 1.3 } },
 }
-local LIGHTS = { -- name, position, colour, brightness, range (ChatGPT's hierarchy; no shadows)
-	{ "GeodeCore", Vector3.new(209.6, -18, 138), "#27DFFF", 2.0, 26 }, { "GeodeRim", Vector3.new(210.4, -11.5, 138), "#D83BFF", 0.9, 17 },
-	{ "WestViolet", Vector3.new(88, -13.5, 131), "#AD70F5", 0.55, 20 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#D83BFF", 0.5, 11 },
-	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#37DFFF", 0.55, 11 },
+local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Round 2: the machines get neutral light, colour stays at the crystals.
+	{ "GeodeCore", Vector3.new(209.6, -18, 138), "#52E5FF", 1.8, 24 }, { "GeodeRim", Vector3.new(210.4, -11.5, 138), "#CD75F5", 0.6, 14 },
+	{ "WestViolet", Vector3.new(88, -13.5, 131), "#A58ACF", 0.3, 16 }, { "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
+	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
+	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.65, 18 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.65, 18 },
+	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.65, 18 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.65, 18 },
 }
+local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } } -- the rail loop's centre line (x, z)
 
 local function tint(m: Model, key: string?)
 	local set = key and GEM[key]
@@ -142,7 +142,6 @@ local function tint(m: Model, key: string?)
 	for _, p in m:GetChildren() do
 		if p:IsA("BasePart") and set[p.Name] then
 			p.Color = Color3.fromHex(set[p.Name])
-			if p.Name == "Gold" then p.Material = Enum.Material.Neon end
 		end
 	end
 end
@@ -198,10 +197,9 @@ function M.Build()
 	for _, f in FRAMES do
 		local cf = wallCF(f[1], f[2], 0)
 		put(F.Frames, "Frame", cf)
-		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 12.3, 0.8), { floating = true })
-		lan:SetAttribute("Lit", f[3] ~= nil)
-		if f[3] then light(lan.Glow, "#FFBC58", f[3], 14, "LanternLight") end
-		for _, sx in { -4.2, 4.2 } do solid(cf * CFrame.new(sx, 6.3, 0.8), Vector3.new(1, 12.6, 1), "PostBlock") end
+		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 14.15, 1.0), { floating = true })
+		light(lan.Glow, "#FFB347", f[3], 20, "LanternLight")
+		for _, sx in { -5, 5 } do solid(cf * CFrame.new(sx, 7.2, 1.0), Vector3.new(1.5, 14.4, 1.5), "PostBlock") end
 	end
 
 	-- seams: walls, then ceiling
@@ -237,6 +235,11 @@ function M.Build()
 		put(F.Rocks, "Buttress", cf, { scale = b[3] })
 		solid(cf * CFrame.new(0, 3, 1.6), Vector3.new(6 * b[3], 6, 3.4), "ButtressBlock")
 	end
+	for i, r in RIBS do
+		local cf = wallCF(r[1], r[2], 0)
+		put(F.Rocks, "Rib", cf * CFrame.Angles(0, 0, 0), { scale = if i % 2 == 0 then 1.08 else 1 })
+		solid(cf * CFrame.new(0, 4, 1.4), Vector3.new(4, 8, 2.8), "RibBlock")
+	end
 	local pcf = floorCF(193.5, 118, 30)
 	put(F.Rocks, "Pillar", pcf, { scale = 0.8 })
 	local pb = solid(pcf * CFrame.new(0, 7.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(15, 4.8, 4.8), "PillarBlock") pb.Shape = Enum.PartType.Cylinder
@@ -255,6 +258,18 @@ function M.Build()
 		put(F.Floor, p[1], cf, o)
 		if o.solid then solid(cf * CFrame.new(0, o.solid.Y / 2, 0), o.solid, p[1] .. "Block") end
 	end
+	for _, sl in SLABS do put(F.Floor, sl[1], floorCF(sl[2], sl[3], sl[4]), { scale = sl[5] }) end
+	-- ballast: a gravel bed under the rails all round the loop, a piece every 9.6 studs or so (the rails are not moved)
+	for i, a in LOOP do
+		local b = LOOP[i % #LOOP + 1]
+		local A, B = Vector3.new(a[1], 0, a[2]), Vector3.new(b[1], 0, b[2])
+		local n = math.max(1, math.floor((B - A).Magnitude / 9.6 + 0.5))
+		for k = 1, n do
+			local p = A:Lerp(B, (k - 0.5) / n)
+			local base = Vector3.new(p.X, floorY(p.X, p.Z), p.Z)
+			put(F.Floor, "Ballast", CFrame.lookAt(base, base + (B - A).Unit))
+		end
+	end
 	local poolCF = floorCF(131.5, 163.5, 0)
 	put(F.Floor, "Pool", poolCF, { scale = 0.85 })
 
@@ -264,7 +279,7 @@ function M.Build()
 		light(p, l[3], l[4], l[5], "Light")
 	end
 	local pl = spot("Pool", poolCF.Position + Vector3.new(0, 0.5, 0)) pl.Parent = F.Lights
-	light(pl, "#27DFFF", 0.35, 7, "Light")
+	light(pl, "#42CFE5", 0.25, 7, "Light")
 
 	-- sounds (GemMineLifeClient plays them, only while you are in the mine). Our own synthesis: vault GYM ARC/Sounds/GemMine.
 	local group = game:GetService("SoundService"):FindFirstChild("Gameplay")
@@ -318,32 +333,33 @@ end
 function M.Rock()
 	assert(game.PlaceId == 80031260599632)
 	local MS = game:GetService("MaterialService")
-	local v = MS:FindFirstChild("GemMine_FacetRock") or Instance.new("MaterialVariant")
-	v.Name = "GemMine_FacetRock" v.BaseMaterial = Enum.Material.Cobblestone v.ColorMap = "rbxassetid://111082794233708" v.StudsPerTile = 28 v.Parent = MS
-	MS:SetBaseMaterialOverride(Enum.Material.Cobblestone, "GemMine_FacetRock")
-	if T:GetAttribute("GemRoom_CobbleColor") == nil then T:SetAttribute("GemRoom_CobbleColor", T:GetMaterialColor(Enum.Material.Cobblestone)) end
-	T:SetMaterialColor(Enum.Material.Cobblestone, Color3.new(1, 1, 1))
-	-- Cobblestone is used nowhere else in the place (checked 30 Nov), so only the cave changes. Undo: Cobblestone -> Slate here.
-	local reg = Region3.new(Vector3.new(60, -36, 86), Vector3.new(222, -4, 176)):ExpandToGrid(4)
-	for _, m in { Enum.Material.Slate, Enum.Material.Rock, Enum.Material.Basalt } do T:ReplaceMaterial(reg, 4, m, Enum.Material.Cobblestone) end
-	-- the dome over the stage is Slate above y -4 (Rock up there is the hill outside, so only Slate)
-	T:ReplaceMaterial(Region3.new(Vector3.new(60, -4, 86), Vector3.new(222, 16, 176)):ExpandToGrid(4), 4, Enum.Material.Slate, Enum.Material.Cobblestone)
-	-- the floor: Sandstone (also unused elsewhere) with the calmer map; the strips against the walls keep the wall map
-	local f = MS:FindFirstChild("GemMine_FacetFloor") or Instance.new("MaterialVariant")
-	f.Name = "GemMine_FacetFloor" f.BaseMaterial = Enum.Material.Sandstone f.ColorMap = "rbxassetid://" .. M.FloorMap f.StudsPerTile = 28 f.Parent = MS
-	MS:SetBaseMaterialOverride(Enum.Material.Sandstone, "GemMine_FacetFloor")
-	if T:GetAttribute("GemRoom_SandstoneColor") == nil then T:SetAttribute("GemRoom_SandstoneColor", T:GetMaterialColor(Enum.Material.Sandstone)) end
-	T:SetMaterialColor(Enum.Material.Sandstone, Color3.new(1, 1, 1))
-	T:ReplaceMaterial(Region3.new(Vector3.new(72, -36, 96), Vector3.new(208, -24, 164)):ExpandToGrid(4), 4, Enum.Material.Cobblestone, Enum.Material.Sandstone)
+	-- Cobblestone (walls), Sandstone (floor) and Salt (ceiling) are used nowhere else in the place (checked 30 Nov), so only
+	-- the cave changes. Maps: vault GYM ARC/Art/GemMine/room/make_facet_rock.py. Undo: all three -> Slate in this box.
+	local function variant(name, base, id)
+		local v = MS:FindFirstChild(name) or Instance.new("MaterialVariant")
+		v.Name = name v.BaseMaterial = base v.ColorMap = "rbxassetid://" .. id v.StudsPerTile = 32 v.Parent = MS
+		MS:SetBaseMaterialOverride(base, name)
+		local key = "GemRoom_" .. base.Name .. "Color"
+		if T:GetAttribute(key) == nil then T:SetAttribute(key, T:GetMaterialColor(base)) end
+		T:SetMaterialColor(base, Color3.new(1, 1, 1))
+	end
+	variant("GemMine_FacetRock", Enum.Material.Cobblestone, "106991427124273")
+	variant("GemMine_FacetFloor", Enum.Material.Sandstone, "109504607119794")
+	variant("GemMine_FacetCeil", Enum.Material.Salt, "86673863626582")
+	local function swap(lo, hi, from, to) T:ReplaceMaterial(Region3.new(lo, hi):ExpandToGrid(4), 4, from, to) end
+	for _, m in { Enum.Material.Slate, Enum.Material.Rock, Enum.Material.Basalt } do swap(Vector3.new(60, -36, 86), Vector3.new(222, -4, 176), m, Enum.Material.Cobblestone) end
+	swap(Vector3.new(60, -4, 86), Vector3.new(222, 16, 176), Enum.Material.Slate, Enum.Material.Cobblestone) -- the dome over the stage (Rock up there is the hill outside)
+	swap(Vector3.new(72, -36, 96), Vector3.new(208, -24, 164), Enum.Material.Cobblestone, Enum.Material.Sandstone) -- the floor (the strips against the walls keep the wall map)
+	swap(Vector3.new(60, -12, 86), Vector3.new(222, 16, 176), Enum.Material.Cobblestone, Enum.Material.Salt) -- the ceiling and the dome
 end
 
 -- Old grey rock pieces and the three white chandelier lamps join the palette and the three zones. Old values in attributes.
-local OLD = { -- folder / model, part name, old hex -> new hex
-	{ "CeilPanels", "Rock", "#45345F" }, { "CeilPanels", "RockDark", "#29213F" }, { "CeilingRock", "Rock", "#382E53" }, { "CeilingRock", "RockDark", "#211A38" },
-	{ "Rubble", "Rock", "#382E53" }, { "Descent", "UnderStairs", "#382E53" }, { "FlintStage", "RimRock", "#382E53" }, { "FlintStage", "Step", "#453A63" },
+local OLD = { -- folder / model, part name, new hex
+	{ "CeilPanels", "Rock", "#3A3850" }, { "CeilPanels", "RockDark", "#2C2B3E" }, { "CeilingRock", "Rock", "#3C3A52" }, { "CeilingRock", "RockDark", "#292738" },
+	{ "Rubble", "Rock", "#3C3A52" }, { "Descent", "UnderStairs", "#3C3A52" }, { "FlintStage", "RimRock", "#3C3A52" }, { "FlintStage", "Step", "#454360" },
 }
-local RUBBLE = { ["2f2c36"] = "#211A38", ["3b3742"] = "#2D243F", ["4a4553"] = "#382E53", ["55505c"] = "#51466F" }
-local LAMPS = { { 85, "#C9B0FF", 1.5, 44 }, { 150, "#FFE2BE", 1.6, 44 }, { 196, "#BFEFFF", 1.6, 44 } } -- x of the lamp, colour, brightness, range
+local RUBBLE = { ["2f2c36"] = "#292738", ["3b3742"] = "#33314A", ["4a4553"] = "#3C3A52", ["55505c"] = "#55526C" }
+local LAMPS = { { 85, "#DFE3FF", 1.3, 40 }, { 150, "#DFE3FF", 1.3, 40 }, { 196, "#DFE3FF", 1.3, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)
 	local gym = workspace.Town.GemMineGym
@@ -371,12 +387,39 @@ function M.Recolour()
 			end
 		end
 	end
-	return n .. " old rock parts re-tinted"
+	-- machines read against the rock (both reviewers): frames a step lighter, the pads' purple rim dimmer
+	local frames, trims, cores = 0, 0, 0
+	for _, d in gym.Machines:GetDescendants() do
+		if d:IsA("BasePart") and (d:GetAttribute("GemRoom_OldColor") or d.Color):ToHex() == "30313e" then
+			if d:GetAttribute("GemRoom_OldColor") == nil then d:SetAttribute("GemRoom_OldColor", d.Color) end
+			d.Color = Color3.fromHex("#454A5E") frames += 1
+		end
+	end
+	for _, d in gym.Mats:GetChildren() do
+		if d:IsA("BasePart") and d.Name:find("Trim") then
+			if d:GetAttribute("GemRoom_OldColor") == nil then d:SetAttribute("GemRoom_OldColor", d.Color) end
+			d.Color = Color3.fromHex("#4F3D94") trims += 1
+		end
+	end
+	-- the old crystals' white glow strips ("futuristic batteries"): hidden, the faceted body stays
+	for _, f in { gym.CrystalsInside, gym.CrystalMachines, gym.Rubble } do
+		for _, d in f:GetDescendants() do
+			if d:IsA("MeshPart") and d.Name == "Core" and d.Transparency < 1 then d:SetAttribute("GemRoom_OldTransparency", d.Transparency) d.Transparency = 1 cores += 1 end
+		end
+	end
+	-- the ceiling: every second old panel parked (the rock itself is faceted now; the panels on top of it were noise)
+	local backup = game:GetService("ServerStorage").RemodelBackup
+	if not backup:FindFirstChild("GemRoom_CeilPanels") then
+		local park = Instance.new("Folder") park.Name = "GemRoom_CeilPanels" park.Parent = backup
+		local kids = gym.CeilPanels:GetChildren()
+		table.sort(kids, function(a, b) local pa, pb = a:GetPivot().Position, b:GetPivot().Position return pa.X * 1000 + pa.Z < pb.X * 1000 + pb.Z end)
+		for i, k in kids do if i % 2 == 0 then k.Parent = park end end
+	end
+	return ("%d old rock parts re-tinted, %d machine frame parts lighter, %d pad rims dimmer, %d glow strips hidden"):format(n, frames, trims, cores)
 end
 
 -- The four carts on the loop: one welded assembly each (root = CartFloor, anchored), plus where each starts on the loop.
 -- GemMineLifeClient moves the root; nothing else changes. Old state: every part was anchored (attribute GemRoom_WasAnchored).
-local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } }
 function M.Carts()
 	assert(game.PlaceId == 80031260599632)
 	local segs, LEN = {}, 0
