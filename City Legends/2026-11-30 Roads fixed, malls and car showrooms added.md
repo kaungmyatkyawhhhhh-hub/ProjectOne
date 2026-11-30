@@ -201,3 +201,9 @@ Still not 1:1:
   - Keep-out boxes `kabaraye_lake_<z>` keep the client kit's trees off the lawn only. The pavement, its lamps and the bus stop stay.
 - **Next reference:** `Ref - Sedona from Kabar Aye Pagoda Rd at night (Google Maps photo, May 2026).png` (the white tiered-roof building and the dark glass tower with a lit vertical strip and its name on top).
 - **Studio trap (30 Nov evening):** after 13 hours open, Studio held 20 GB but only 3 GB in RAM. It stopped drawing terrain and meshes, and calls timed out. A restart is the fix: save, then kill it and start it again with `-task EditPlace`.
+
+## Studio would not reopen the place (30 Nov, 21:28 - 23:03)
+- After the memory restart, 4 attempts to open the place failed the same way. Studio joins the Team Create server, waits about 20 minutes (memory stays near 1.7 GB, nothing downloads), then the log reads "Client has been disconnected with reason: Error while sending data, please reconnect" and `OpenPlaceFailure`.
+- Roblox's own services were returning 500 / 503 errors all evening (develop.roblox.com, apis.roblox.com), so this is on Roblox's side, not the place. The place is safe: last saved v2563, everything pushed.
+- **Waiting for Studio:** `tools/yangon/MPJunctionIsland.luau` (the corner island's toddy palms and rain trees), and pictures of the lakeside fan palms against the 360 photo.
+- **To open it again:** start `RobloxStudioBeta.exe -task EditPlace -placeId 121430381830562 -universeId 10769952933`, or open City Legends from Studio's start page. It needs ~30 min and ~20 GB.
