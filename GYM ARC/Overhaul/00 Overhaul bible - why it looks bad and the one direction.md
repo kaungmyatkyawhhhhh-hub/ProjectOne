@@ -58,9 +58,11 @@ Both reviewers landed on the same idea (ChatGPT: "Saturday Morning Sports Arcade
 Gold is a reward colour, never a default border.
 
 ### Type
-- Montserrat family only.
+- Two families, one job each (settled 30 Nov, `Shared.UI.UIFonts`):
+  - **Montserrat for display:** `Display` (Heavy Italic), `Section` (upright ExtraBold, a card's or window's big words) and `Number` (upright ExtraBold).
+  - **Builder Sans for small words and sentences:** `Label` / `Chunky` (ExtraBold) and `Text` (Bold). It is narrower than Montserrat, so pills and tabs don't overflow, and it stays sharp at phone size.
 - Heavy italic is reserved for the logo, the main action, boss intros and achievement titles.
-- Everything else is upright: section titles Bold, buttons Bold, body Medium.
+- Everything else is upright.
 - Three sizes per screen, and no label under 13 px on a phone.
 - Text never touches or leaves its frame.
 
