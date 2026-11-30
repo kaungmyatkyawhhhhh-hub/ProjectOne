@@ -65,7 +65,7 @@ local windowOpen = false -- a window (Kit.Modal) is open
 local drawerOpen = false
 local gridTop = SideMenu.Top
 local navScaler: UIScale? = nil
-local drawerScaler: UIScale? = nil
+local popUntil = 0
 
 local function screenScale(): number
 	local phone = if game:GetService("RunService"):IsStudio() then workspace:GetAttribute("TestPhoneSize") else nil
@@ -123,12 +123,11 @@ local function setDrawer(open: boolean)
 end
 
 local function layout(animate: boolean?)
-	if not bar then return end
+	if not bar or not menuEntry then return end
 	local column, rest = split()
 	local size, gap = SideMenu.TileSize, SideMenu.Gap
 	local s = navScale()
 	if navScaler then Layout.Set(navScaler, "Scale", s) end
-	if drawerScaler then Layout.Set(drawerScaler, "Scale", s) end
 	local needMenu = #rest > 0 or anyFooter()
 	for _, entry in ipairs(entries) do
 		entry.inDrawer = false
@@ -185,14 +184,18 @@ local function layout(animate: boolean?)
 	-- beside the column, its bottom level with the column's (never off the top of the screen)
 	local drawerX = SideMenu.Left + size * s + 10
 	Layout.Set(drawer, "Position", UDim2.new(0, drawerX, 0.5, barH * s / 2))
+	-- (the drawer's one UIScale is the nav's share; opening pops it up from a little smaller)
 	local show = drawerOpen and not hiddenAll
+	local pop = drawer:FindFirstChild("Pop") :: UIScale
 	if show and not drawer.Visible then
 		drawer.Visible = true
-		local pop = drawer:FindFirstChild("Pop") :: UIScale
-		pop.Scale = 0.92
-		Theme.Tween(pop, { Scale = 1 }, 0.16, Enum.EasingStyle.Back)
+		pop.Scale = 0.9 * s
+		popUntil = os.clock() + 0.2
+		Theme.Tween(pop, { Scale = s }, 0.16, Enum.EasingStyle.Back)
 	elseif not show then
 		drawer.Visible = false
+	elseif os.clock() > popUntil then
+		Layout.Set(pop, "Scale", s)
 	end
 	shield.Visible = show
 	-- MENU: the "!" when a tile inside has one, lit while the drawer or one of its panels is open
@@ -344,7 +347,6 @@ local function ensure()
 	-- (a panel swallows taps, so one between the tiles doesn't reach the shield and close the drawer)
 	New("TextButton", { Name = "Swallow", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = scaleHolder })
 	drawerBody = New("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(SideMenu.DrawerPad, SideMenu.DrawerPad), ZIndex = 4, Parent = scaleHolder })
-	drawerScaler = drawer:FindFirstChild("Pop") and New("UIScale", { Name = "NavScale", Scale = SideMenu.NavScale, Parent = drawerBody }) or nil
 	-- MENU: opens the drawer
 	menuEntry = makeTile("Menu", "Menu", nil, HudIcons.Menu or { label = "Menu", accent = Color3.fromHex("#5C7399") }, bar)
 	menuEntry.button.Visible = false
