@@ -65,7 +65,7 @@ end)
 ------------------------------------------------------------------------
 -- over the head
 ------------------------------------------------------------------------
-local TAG = { Height = 1.05, Width = 5.4, MaxDistance = 70, OwnScale = 0.75, OwnFade = 0.4 }
+local TAG = { Height = 1.05, Letter = 0.5, Gap = 0.08, MaxDistance = 70, OwnScale = 0.75, OwnFade = 0.4 }
 
 local function buildTag(other: Player)
 	local character = other.Character
@@ -73,24 +73,26 @@ local function buildTag(other: Player)
 	if not head or not head:IsA("BasePart") then return end
 	local rank = LiftRanks.Get(rankOf(other))
 	local mine = other == player
+	local scale = if mine then TAG.OwnScale else 1
 	local tag = head:FindFirstChild("LiftRankTag")
 	if not tag then
-		local scale = if mine then TAG.OwnScale else 1
 		local fade = if mine then TAG.OwnFade else 0
-		tag = new("BillboardGui", { Name = "LiftRankTag", Size = UDim2.fromScale(TAG.Width * scale, TAG.Height * scale), StudsOffset = Vector3.new(0, 2.6, 0),
-			MaxDistance = TAG.MaxDistance, LightInfluence = 0, Enabled = not (mine and UIBus.MenuOpen), Parent = head }, {
-			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }),
-		})
-		new("ImageLabel", { Name = "Emblem", LayoutOrder = 1, BackgroundTransparency = 1, Size = UDim2.fromScale(TAG.Height / TAG.Width, 1), ScaleType = Enum.ScaleType.Fit,
-			ImageTransparency = fade, Parent = tag })
-		local word = label({ Name = "Word", LayoutOrder = 2, Size = UDim2.fromScale(0, 0.74), AutomaticSize = Enum.AutomaticSize.X, TextScaled = true,
+		tag = new("BillboardGui", { Name = "LiftRankTag", Size = UDim2.fromScale(4, TAG.Height * scale), StudsOffset = Vector3.new(0, 2.6, 0),
+			MaxDistance = TAG.MaxDistance, LightInfluence = 0, Enabled = not (mine and UIBus.MenuOpen), Parent = head })
+		new("ImageLabel", { Name = "Emblem", BackgroundTransparency = 1, Size = UDim2.fromScale(0.2, 1), ScaleType = Enum.ScaleType.Fit, ImageTransparency = fade, Parent = tag })
+		local word = label({ Name = "Word", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromScale(0.8, 0.72), TextScaled = true,
 			FontFace = UIFonts.Display, Text = "", TextTransparency = fade, Parent = tag })
 		new("UIStroke", { Color = INK, Thickness = 2.5, Transparency = fade * 0.9, Parent = word })
 	end
+	-- widths in emblem heights: the emblem (1), a gap, the word (its letters)
+	local wordWidth = #rank.name * TAG.Letter
+	local width = 1 + TAG.Gap + wordWidth
+	tag.Emblem.Size = UDim2.fromScale(1 / width, 1)
 	tag.Emblem.Image = rank.image
+	tag.Word.Size = UDim2.fromScale(wordWidth / width, 0.72)
 	tag.Word.Text = rank.name
 	tag.Word.TextColor3 = LiftRanks.Color(rank.index)
+	tag.Size = UDim2.fromScale(width * TAG.Height * scale, TAG.Height * scale)
 end
 
 local function watch(other: Player)
@@ -128,40 +130,46 @@ local function glass(props, children)
 	return frame
 end
 
--- left: YOUR RANK
+-- the rule, once, in the window's header (beside the title)
+label({ Name = "Rule", Position = UDim2.fromOffset(150, 8), Size = UDim2.new(1, -150 - 70, 0, Kit.TitleHeight - 14), ZIndex = 4, TextWrapped = true,
+	Text = "Your TOTAL is your best squat + bench + deadlift. It never drops, and your rank's buff is always on.", FontFace = UIFonts.Text, TextSize = 13,
+	TextColor3 = Color3.fromHex("#D0D5DF"), Parent = modal.panel })
+
+-- left: YOUR RANK (fits the window's smallest height, 272)
 local mine = glass({ Name = "Mine", Size = UDim2.new(0, LEFT, 1, 0), Parent = modal.body })
 Theme.Overlay(mine, "glassWhite")
 label({ Name = "Head", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -28, 0, 16), Text = "YOUR RANK", FontFace = UIFonts.Label, TextSize = 13,
 	TextColor3 = Color3.fromHex("#C9CFDB"), Parent = mine })
-local mineGlow = new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 74),
-	Size = UDim2.fromOffset(170, 170), Image = UIConfig.SoftGlow, ImageTransparency = 0.45, Parent = mine })
-local mineEmblem = new("ImageLabel", { Name = "Emblem", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 74),
-	Size = UDim2.fromOffset(96, 96), ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = mine })
-local mineName = label({ Name = "Rank", Position = UDim2.fromOffset(8, 124), Size = UDim2.new(1, -16, 0, 26), Text = "", FontFace = UIFonts.Display, TextSize = 24,
-	TextXAlignment = Enum.TextXAlignment.Center, Parent = mine }, nil)
+local mineGlow = new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(52, 68),
+	Size = UDim2.fromOffset(132, 132), Image = UIConfig.SoftGlow, ImageTransparency = 0.5, Parent = mine })
+local mineEmblem = new("ImageLabel", { Name = "Emblem", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(52, 68),
+	Size = UDim2.fromOffset(80, 80), ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = mine })
+local mineName = label({ Name = "Rank", Position = UDim2.fromOffset(98, 40), Size = UDim2.new(1, -106, 0, 26), Text = "", FontFace = UIFonts.Display, TextScaled = true,
+	ZIndex = 2, Parent = mine })
+new("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 13, Parent = mineName })
 new("UIStroke", { Color = INK, Thickness = 2, Parent = mineName })
-local mineTotal = label({ Name = "Total", Position = UDim2.fromOffset(8, 150), Size = UDim2.new(1, -16, 0, 22), Text = "", FontFace = UIFonts.Number, TextSize = 19,
-	TextXAlignment = Enum.TextXAlignment.Center, Parent = mine })
-local mineBuff = label({ Name = "Buff", Position = UDim2.fromOffset(8, 172), Size = UDim2.new(1, -16, 0, 16), Text = "", FontFace = UIFonts.Label, TextSize = 13,
+local mineTotal = label({ Name = "Total", Position = UDim2.fromOffset(98, 68), Size = UDim2.new(1, -106, 0, 20), Text = "", FontFace = UIFonts.Number, TextSize = 16,
+	ZIndex = 2, Parent = mine })
+label({ Name = "TotalWord", Position = UDim2.fromOffset(98, 87), Size = UDim2.new(1, -106, 0, 15), Text = "TOTAL", FontFace = UIFonts.Label, TextSize = 13,
+	TextColor3 = Color3.fromHex("#C9CFDB"), ZIndex = 2, Parent = mine })
+local mineBuff = label({ Name = "Buff", Position = UDim2.fromOffset(8, 112), Size = UDim2.new(1, -16, 0, 16), Text = "", FontFace = UIFonts.Label, TextSize = 13,
 	TextColor3 = Color3.fromHex("#FFCA42"), TextXAlignment = Enum.TextXAlignment.Center, Parent = mine })
 -- the three lifts
 local liftRows = {}
 for index, lift in ipairs(LiftRanks.Lifts) do
 	local row = new("Frame", { Name = lift, BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0,
-		Position = UDim2.fromOffset(12, 192 + (index - 1) * 22), Size = UDim2.new(1, -24, 0, 20), Parent = mine }, { new("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+		Position = UDim2.fromOffset(12, 134 + (index - 1) * 22), Size = UDim2.new(1, -24, 0, 20), Parent = mine }, { new("UICorner", { CornerRadius = UDim.new(0, 6) }) })
 	row:SetAttribute("Glass", false)
 	label({ Name = "Name", Position = UDim2.fromOffset(8, 0), Size = UDim2.new(0.5, 0, 1, 0), Text = LiftRanks.LiftNames[lift], FontFace = UIFonts.Label, TextSize = 13,
 		TextColor3 = Color3.fromHex("#D0D5DF"), Parent = row })
-	liftRows[lift] = label({ Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0.5, 0, 1, 0), Text = "", FontFace = UIFonts.Number,
+	liftRows[lift] = label({ Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0.6, 0, 1, 0), Text = "", FontFace = UIFonts.Number,
 		TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Parent = row })
 end
 -- next rank
-local nextHead = label({ Name = "NextHead", Position = UDim2.fromOffset(14, 262), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Label, TextSize = 13, Parent = mine })
-local nextBar, setNext = Kit.Bar(Color3.fromHex("#36C875"), { Name = "NextBar", Position = UDim2.fromOffset(14, 281), Size = UDim2.new(1, -28, 0, 14), Parent = mine })
-local nextGo = label({ Name = "ToGo", Position = UDim2.fromOffset(14, 298), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Number, TextSize = 13,
+local nextHead = label({ Name = "NextHead", Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Label, TextSize = 13, Parent = mine })
+local nextBar, setNext = Kit.Bar(Color3.fromHex("#36C875"), { Name = "NextBar", Position = UDim2.fromOffset(14, 223), Size = UDim2.new(1, -28, 0, 14), Parent = mine })
+local nextGo = label({ Name = "ToGo", Position = UDim2.fromOffset(14, 241), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Number, TextSize = 13,
 	TextColor3 = Color3.fromHex("#D0D5DF"), Parent = mine })
-local rule = label({ Name = "Rule", Position = UDim2.new(0, 14, 1, -46), Size = UDim2.new(1, -28, 0, 40), Text = "Your TOTAL is your best squat + bench + deadlift. It never drops, and your rank's buff is always on.",
-	FontFace = UIFonts.Text, TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = Color3.fromHex("#C9CFDB"), Parent = mine })
 
 -- right: the ladder, the highest rank on top
 local ladder = new("ScrollingFrame", { Name = "Ladder", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(LEFT + 10, 0),
@@ -200,7 +208,7 @@ local function refresh()
 	mineEmblem.Image = rank.image
 	mineGlow.ImageColor3 = color
 	mineName.Text, mineName.TextColor3 = rank.name, color
-	mineTotal.Text = LiftRanks.Commas(total) .. " LB TOTAL"
+	mineTotal.Text = LiftRanks.Commas(total) .. " LB"
 	mineBuff.Text = LiftRanks.BuffText(rank)
 	for _, lift in ipairs(LiftRanks.Lifts) do
 		local weight = tonumber(player:GetAttribute("Lift" .. lift)) or 0
@@ -218,7 +226,6 @@ local function refresh()
 		setNext(1)
 		nextGo.Text = "Nobody is above you."
 	end
-	nextBar.Visible = true
 	for i, row in ipairs(rows) do
 		local r = LiftRanks.Ranks[i]
 		local reached, current = i <= index, i == index
