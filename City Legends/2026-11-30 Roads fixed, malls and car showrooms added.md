@@ -102,4 +102,4 @@ Research: [[2026-11-30 Research - CB Bank UFC inside and surroundings]] (copy of
   - The pieces are cleaned Creator Store models in `ServerStorage.StreetPropKit`.
   - They stand 1.5 studs clear of the wall, never on a carriageway or another part, and leave the middle 22 studs of each face free for the entrance.
   - 160 pieces in all, in a `StreetProps` folder per mall.
-- The car showrooms got none: most have no `Main` / `Forecourt` pair, and the three that do had no free spot.
+- **Car showrooms (owner: "Yes, do showrooms"; saved v2550):** `VenueDress.showrooms()` puts the pieces on each showroom's own `Forecourt` slab, against the glass. Each side of the door gets a planter at the end of the front, then a bench with a bin beside it, all facing the road; the middle third stays free for cars. 75 pieces on 22 showrooms. Arr Mahn Thit (3) and United Diamond (University Ave) got none (no free spot). Ground was poking through the Nissan Kamayut and Dream-Build forecourts: cleared.

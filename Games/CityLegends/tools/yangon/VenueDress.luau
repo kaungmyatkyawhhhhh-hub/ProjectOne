@@ -12,6 +12,7 @@
 	local D = require(ServerStorage.ClaudeTools.VenueDress:Clone())
 	D.kit()          -- normalise the pieces' pivots (once)
 	D.run()          -> report
+	D.showrooms()    -> report (the car showrooms, on their forecourts)
 	D.undo()
 ]]
 
@@ -113,18 +114,76 @@ local function targets(): { { root: Instance, faces: { BasePart } } }
 			table.insert(list, { root = m, faces = faces })
 		end
 	end
-	local dealers = L:FindFirstChild("Dealers")
-	for _, m in (if dealers then dealers:GetChildren() else {}) do
-		local g = m:FindFirstChild("GlassFront", true) or m:FindFirstChild("Glass", true)
-		local main = m:FindFirstChild("Main", true)
-		local fc = m:FindFirstChild("Forecourt", true)
-		if g and g:IsA("BasePart") and main and fc then
-			-- (a showroom faces from its building to its forecourt)
-			local out = Vector3.new(fc.Position.X - main.Position.X, 0, fc.Position.Z - main.Position.Z).Unit
-			table.insert(list, { root = m, faces = { g }, out = out })
-		end
-	end
+	-- (showrooms: D.showrooms, on their own forecourts)
 	return list
+end
+
+-- the car showrooms (tools/yangon/Dealers.luau): every one has a Forecourt slab in front of its glass, in the
+-- showroom's frame (LookVector = towards the road, size X = the front's width, Z = the forecourt's depth). Pieces
+-- go on it against the building, beside the door: a planter at each end of the front, then a bench with a bin
+-- beside it on each side, all facing the road; the middle third stays free for the cars driving in.
+function D.showrooms(): string
+	local kit = kitFolder()
+	local dealers = workspace.Yangon1to1.Landmarks:FindFirstChild("Dealers")
+	local report, total = {}, 0
+	for _, m in (if dealers then dealers:GetChildren() else {}) do
+		local fc = m:FindFirstChild("Forecourt", true)
+		local old = m:FindFirstChild("StreetProps")
+		if old then
+			old:Destroy()
+		end
+		if not (fc and fc:IsA("BasePart")) then
+			table.insert(report, m.Name .. " -")
+			continue
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "StreetProps"
+		local W, FC = fc.Size.X, fc.Size.Z
+		local top = fc.Position.Y + fc.Size.Y / 2
+		local frame = CFrame.new(fc.Position.X, top, fc.Position.Z) * fc.CFrame.Rotation -- -z = the road side
+		local placed = 0
+		local function put(name: string, x: number): boolean
+			local src = kit:FindFirstChild(name) :: Model?
+			if not src then
+				return false
+			end
+			local dp, sw, sh, zm = src:GetAttribute("Dp") or 4, src:GetAttribute("W") or 4, src:GetAttribute("H") or 4, src:GetAttribute("Zmid") or 0
+			if math.abs(x) + sw / 2 > W / 2 - 0.5 or dp + 2 > FC then
+				return false
+			end
+			-- against the building: its back edge 1 stud in front of the forecourt's back edge (the glass)
+			local zc = FC / 2 - 1 - dp / 2
+			local centre = frame * CFrame.new(x, sh / 2 + 0.4, zc)
+			local op = OverlapParams.new()
+			op.FilterType = Enum.RaycastFilterType.Exclude
+			op.FilterDescendantsInstances = { folder, fc }
+			for _, h in workspace:GetPartBoundsInBox(centre, Vector3.new(sw + 0.6, sh - 0.4, dp + 0.6), op) do
+				if h.Transparency < 1 and (h.CanCollide or h.Size.Magnitude > 3) then
+					return false
+				end
+			end
+			local c = src:Clone()
+			local at = (frame * CFrame.new(x, 0, zc - zm)).Position
+			c:PivotTo(CFrame.lookAt(at, at + frame.LookVector))
+			c.Parent = folder
+			placed += 1
+			return true
+		end
+		for _, sx in { -1, 1 } do
+			-- a planter at the end of the front, then a bench and its bin towards the door
+			put("Planter", sx * (W / 2 - 3))
+			local bx = sx * (W / 2 - 11)
+			if math.abs(bx) > W / 6 + 4 and put("Bench", bx) then
+				put("Bin", bx - sx * 6)
+			end
+		end
+		if placed > 0 then
+			folder.Parent = m
+		end
+		total += placed
+		table.insert(report, m.Name .. " " .. placed)
+	end
+	return total .. " showroom props: " .. table.concat(report, ", ")
 end
 
 function D.run(): string
