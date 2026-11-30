@@ -43,6 +43,7 @@ local NAMES = {
 	sule = "SuleSquare",
 	stjohn = "CityMallStJohn",
 	tamwe = "CityMallTamwe",
+	ufc = "CBBankHeadOffice",
 }
 -- (second pass, 30 Nov: build/landmarks/malls2_research.md, malls2_outlines.json; all photos are dated YouTube frames)
 local NOVO_WHITE = "rbxassetid://71582834479580" -- white render with a window per bay (the Novotel tower tile)
@@ -86,6 +87,11 @@ local D = {
 	},
 	stjohn = {
 		main = { { 31284.4, 42447.8 }, { 31190.8, 42252.2 }, { 31205.8, 42245.1 }, { 31203.9, 42219.1 }, { 31168.9, 42158.4 }, { 31207.3, 42136.5 }, { 31221.7, 42161.4 }, { 31456.7, 42204.2 }, { 31483.9, 42173.2 }, { 31575.6, 42252.6 }, { 31568.2, 42457.9 } },
+	},
+	ufc = {
+		-- OSM ways 595859135 (the whole building, 3 levels / 25 m) and 1582410782 (the 10-level tower part)
+		wing = { { 38738.1, 44954.5 }, { 38727.3, 45178.2 }, { 38878.6, 45185.5 }, { 38889.5, 44961.7 } },
+		tower = { { 38792.2, 45049.1 }, { 38875.6, 45051.8 }, { 38872.2, 45155.4 }, { 38788.8, 45152.6 } },
 	},
 	tamwe = {
 		main = { { 39546.2, 32827.2 }, { 39543.8, 32870.4 }, { 39540.7, 32934.4 }, { 39540.2, 32942.1 }, { 39909.5, 32961.8 }, { 39908.7, 32919.5 }, { 39902.8, 32904.7 }, { 39878.3, 32880.3 }, { 39858.9, 32864.0 }, { 39839.2, 32848.6 }, { 39820.0, 32838.8 }, { 39800.9, 32837.4 } },
@@ -920,6 +926,71 @@ function M.build(name: string): string
 		local p, q, n = streetEdge(data.main)
 		local mid = (p + q) / 2 + n * 1.4
 		sign(m, "Name", Vector3.new(mid.X, G + 50, mid.Y), Vector3.new(n.X, 0, n.Y), 54, 5, "CITY MALL TAMWE", Color3.fromRGB(30, 80, 170), nil, Enum.Font.GothamBlack)
+	elseif name == "ufc" then
+		------------------------------------------------------------------ UFC, CB Bank head office (CB Bank videos Jul-Aug 2026)
+		-- Union Financial Centre, No. 46 Maha Bandula Rd x Thein Phyu Rd. CB Bank's real logo is allowed (owner, 21 Nov).
+		clear({ data.wing, data.tower })
+		G = ground(data.wing)
+		local GREEN = Color3.fromRGB(70, 130, 120)
+		local wing = block(root, "Wing", data.wing, G, G + 45, { { 0, 12, nil, 1, 1, Color3.fromRGB(35, 78, 162) }, { 12, 45, TEX.hteal, 30, 26, GREEN, Color3.fromRGB(150, 210, 190) } }, Color3.fromRGB(120, 124, 126))
+		local tw = block(root, "Tower", data.tower, G, G + 132, { { 0, 132, TEX.hteal, 30, 26, GREEN, Color3.fromRGB(150, 210, 190) } }, Color3.fromRGB(130, 134, 136))
+		-- the south face (Maha Bandula Rd): the twin crowns, white UFC on the west half, the gold CB BANK logo on the east
+		local sp = Vector2.new(data.tower[4][1], data.tower[4][2])
+		local sq = Vector2.new(data.tower[3][1], data.tower[3][2])
+		local su = (sq - sp).Unit
+		local sn = if outward(data.tower, sp, sq) then Vector2.new(-su.Y, su.X) else Vector2.new(su.Y, -su.X)
+		local slen = (sq - sp).Magnitude
+		local function onFace(t: number, y: number, out: number): (Vector3, Vector3)
+			local v = sp + (sq - sp) * t + sn * out
+			return Vector3.new(v.X, y, v.Y), Vector3.new(sn.X, 0, sn.Y)
+		end
+		local cpos, cdir = onFace(0.25, G + 140, 1.2)
+		local crownW = L.part(tw, "CrownWest", Vector3.new(slen * 0.46, 16, 1.2), CFrame.lookAt(cpos, cpos + cdir), Color3.fromRGB(40, 70, 70), Enum.Material.Glass, L.deco())
+		sign(tw, "UFC", cpos + cdir * 0.8, cdir, slen * 0.3, 11, "UFC", Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+		local epos, edir = onFace(0.74, G + 140, 1.2)
+		local crownE = L.part(tw, "CrownEast", Vector3.new(slen * 0.46, 16, 1.2), CFrame.lookAt(epos, epos + edir), Color3.fromRGB(40, 70, 70), Enum.Material.Glass, L.deco())
+		local function logo(parent: Instance, pos: Vector3, dir: Vector3, w: number, img: string)
+			local p = L.part(parent, "CBBankLogo", Vector3.new(w, w * 775 / 1795, 0.2), CFrame.lookAt(pos, pos + dir), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, L.deco({ Transparency = 1 }))
+			local g = Instance.new("SurfaceGui")
+			g.Face = Enum.NormalId.Front
+			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			g.PixelsPerStud = math.min(20, 700 / w)
+			g.LightInfluence = 0.2
+			g.MaxDistance = 2500
+			g.Parent = p
+			local il = Instance.new("ImageLabel")
+			il.Size = UDim2.fromScale(1, 1)
+			il.BackgroundTransparency = 1
+			il.Image = img
+			il.ScaleType = Enum.ScaleType.Fit
+			il.Parent = g
+		end
+		logo(tw, epos + edir * 0.8, edir, slen * 0.4, "rbxassetid://85091990379542")
+		-- the second CB BANK sign at about the 3rd floor, and the blue entrance with the white logo, a sloping glass canopy
+		local p3, d3 = onFace(0.74, G + 40, 1.4)
+		logo(tw, p3, d3, 24, "rbxassetid://85091990379542")
+		local wp = Vector2.new(data.wing[2][1], data.wing[2][2])
+		local wq = Vector2.new(data.wing[3][1], data.wing[3][2])
+		local wu = (wq - wp).Unit
+		local wn = if outward(data.wing, wp, wq) then Vector2.new(-wu.Y, wu.X) else Vector2.new(wu.Y, -wu.X)
+		local em = (wp + wq) / 2 + wn * 1.6
+		local ed = Vector3.new(wn.X, 0, wn.Y)
+		local fascia = L.part(wing, "EntranceFascia", Vector3.new(34, 6, 1), CFrame.lookAt(Vector3.new(em.X, G + 15, em.Y), Vector3.new(em.X, G + 15, em.Y) + ed), Color3.fromRGB(35, 78, 162), Enum.Material.SmoothPlastic, L.deco())
+		logo(wing, fascia.Position + ed * 0.7, ed, 11, "rbxassetid://89340051339055")
+		local cm = (wp + wq) / 2 + wn * 8
+		local cpart = L.part(wing, "GlassCanopy", Vector3.new(30, 0.5, 14), CFrame.lookAt(Vector3.new(cm.X, G + 11, cm.Y), Vector3.new(cm.X, G + 11, cm.Y) + ed) * CFrame.Angles(math.rad(-8), 0, 0), Color3.fromRGB(170, 200, 210), Enum.Material.Glass, L.deco({ Transparency = 0.4 }))
+		for _, k in { -12, 0, 12 } do
+			local bp = cm + wu * k
+			L.part(wing, "CanopyBeam", Vector3.new(0.6, 0.8, 14), CFrame.lookAt(Vector3.new(bp.X, G + 10.5, bp.Y), Vector3.new(bp.X, G + 10.5, bp.Y) + ed) * CFrame.Angles(math.rad(-8), 0, 0), Color3.fromRGB(80, 84, 90), Enum.Material.Metal, L.deco())
+		end
+		for s = 0, 5 do
+			local st = (wp + wq) / 2 + wn * (2.5 + s * 1.6)
+			if not onRoad(st.X, st.Y) then
+				L.part(wing, "Step", Vector3.new(26, 0.6 * (6 - s), 1.6), CFrame.lookAt(Vector3.new(st.X, G + 0.3 * (6 - s), st.Y), Vector3.new(st.X, G + 0.3 * (6 - s), st.Y) + ed), Color3.fromRGB(150, 150, 152), Enum.Material.Granite, { CanCollide = true, CanQuery = true, CanTouch = false })
+			end
+		end
+		crownW:SetAttribute("Note", "UFC half")
+		crownE:SetAttribute("Note", "CB BANK half")
 	end
 	root.Parent = Y.Landmarks
 	table.insert(notes, M.night(name))
