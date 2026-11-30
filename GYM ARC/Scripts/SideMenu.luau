@@ -29,23 +29,27 @@ local New, Colors = Theme.New, Theme.Colors
 local SideMenu = {}
 
 SideMenu.HideLocked = true
-SideMenu.TileSize = 58
-SideMenu.Gap = 7
+SideMenu.TileSize = 52
+SideMenu.Gap = 5
 SideMenu.Left = 12
 SideMenu.Top = 52       -- never higher than this: under Roblox's top bar (set from Kit.UnderTopbar)
 SideMenu.BottomRoom = 12
-SideMenu.Lip = 5
+SideMenu.Lip = 4
 SideMenu.NavScale = 0.9 -- the whole nav is drawn at this share, but a tile is never under MinTapPx screen px
 SideMenu.MinTapPx = 44
 SideMenu.MaxColumn = 5  -- tiles in the column, the MENU tile included
-SideMenu.DrawerColumns = 3
+SideMenu.DrawerColumns = 2 -- (review r3: a deliberate 2 x 2, not 3 + 1)
+SideMenu.DrawerHead = 20  -- the drawer's title row
 SideMenu.DrawerPad = 10
 SideMenu.Arrow = Vector2.new(0, 0) -- (the fold tab is gone; kept for scripts that read it)
-SideMenu.Shape = { Gap = 7 / 58, Corner = 12 / 58, Icon = 0.7, IconTop = -0.03, Label = 0.2, LabelBottom = 0.06 }
+SideMenu.Shape = { Gap = 5 / 52, Corner = 9 / 52, Icon = 0.74, IconTop = -0.05, Label = 0.2, LabelBottom = 0.05 }
 
 -- the overhaul bible's colours
 local NAVY = Color3.fromHex("#142239")
-local NAVY_TOP = Color3.fromHex("#25406A")
+local NAVY_TOP = Color3.fromHex("#2A4163")
+local FACE = Color3.fromHex("#223653")
+local EDGE = Color3.fromHex("#3C5474")
+local DEPTH = Color3.fromHex("#0C1424")
 local INK = Color3.fromHex("#0A1322")
 local WHITE = Color3.fromHex("#F5F7FC")
 local RED = Color3.fromHex("#F04444")
@@ -160,7 +164,7 @@ local function layout(animate: boolean?)
 		Layout.Set(bar, "Position", barPos)
 	end
 	-- the drawer: the other tiles in a grid, the footer rows under them
-	local cols = if anyFooter() then SideMenu.DrawerColumns else math.clamp(#rest, 1, SideMenu.DrawerColumns)
+	local cols = SideMenu.DrawerColumns
 	local gridW = cols * size + (cols - 1) * gap
 	for index, entry in ipairs(rest) do
 		entry.inDrawer = true
@@ -180,7 +184,7 @@ local function layout(animate: boolean?)
 	end
 	local pad = SideMenu.DrawerPad
 	Layout.Set(drawerBody, "Size", UDim2.fromOffset(gridW, bodyH))
-	Layout.Set(drawer, "Size", UDim2.fromOffset(gridW + 2 * pad, bodyH + 2 * pad + SideMenu.Lip))
+	Layout.Set(drawer, "Size", UDim2.fromOffset(gridW + 2 * pad, bodyH + 2 * pad + SideMenu.DrawerHead + SideMenu.Lip))
 	-- beside the column, its bottom level with the column's (never off the top of the screen)
 	local drawerX = SideMenu.Left + size * s + 10
 	Layout.Set(drawer, "Position", UDim2.new(0, drawerX, 0.5, barH * s / 2))
@@ -204,6 +208,10 @@ local function layout(animate: boolean?)
 		if entry.count > 0 or entry.dot or entry.isNew then inside = true end
 		if entry.active then activeInside = true end
 	end
+	-- (review r3) a footer row that is a reward waiting (ROLL READY: its MenuAlert attribute) lights MENU's dot too
+	for _, f in ipairs(footers) do
+		if f.frame.Visible and f.frame:GetAttribute("MenuAlert") then inside = true end
+	end
 	menuEntry.dot = inside
 	menuEntry.active = drawerOpen or activeInside
 	menuEntry.paintBadge()
@@ -221,15 +229,15 @@ local function makeTile(id, labelText, iconFactory, cfg, parent)
 	local radius = math.floor(size * shape.Corner + 0.5)
 	local button = New("TextButton", { Name = id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(size, size), Parent = parent })
-	New("Frame", { Name = "Lip", Size = UDim2.fromScale(1, 1), BackgroundColor3 = accent:Lerp(INK, 0.3), Parent = button }, {
+	New("Frame", { Name = "Lip", Size = UDim2.fromScale(1, 1), BackgroundColor3 = DEPTH, Parent = button }, { -- (review r2: no coloured strips; the icons carry the colour)
 		New("UICorner", { CornerRadius = UDim.new(0, radius) }),
 		New("UIStroke", { Color = INK, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
 	})
-	local border = New("UIStroke", { Name = "Outline", Color = INK, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	local border = New("UIStroke", { Name = "Outline", Color = EDGE, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 	local face = New("Frame", { Name = "Face", Size = UDim2.new(1, 0, 1, -SideMenu.Lip), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 2, Parent = button }, {
 		New("UICorner", { CornerRadius = UDim.new(0, radius) }),
 		border,
-		New("UIGradient", { Name = "Fill", Rotation = 90, Color = ColorSequence.new(NAVY_TOP, NAVY) }),
+		New("UIGradient", { Name = "Fill", Rotation = 90, Color = ColorSequence.new(NAVY_TOP, FACE) }),
 	})
 	local shade = New("Frame", { Name = "LockShade", BackgroundColor3 = INK, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
 		ZIndex = 3, Parent = face }, { New("UICorner", { CornerRadius = UDim.new(0, radius) }) })
@@ -280,7 +288,7 @@ local function makeTile(id, labelText, iconFactory, cfg, parent)
 	function entry.paint()
 		local lit = not entry.locked and entry.active
 		Theme.Tween(face, { BackgroundColor3 = (lit or entry.hover) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(226, 232, 244) }, 0.15)
-		Theme.Tween(border, { Color = if lit then accent:Lerp(Color3.new(1, 1, 1), 0.25) else INK, Thickness = if lit then 2.5 else 1.5 }, 0.15)
+		Theme.Tween(border, { Color = if lit then accent:Lerp(Color3.new(1, 1, 1), 0.25) else EDGE, Thickness = if lit then 2.5 else 1.5 }, 0.15)
 		Theme.Tween(grow, { Scale = entry.hover and 1.07 or 1 }, 0.22, Theme.Motion.Bounce)
 	end
 	function entry.paintLock()
@@ -346,7 +354,12 @@ local function ensure()
 	})
 	-- (a panel swallows taps, so one between the tiles doesn't reach the shield and close the drawer)
 	New("TextButton", { Name = "Swallow", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = scaleHolder })
-	drawerBody = New("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(SideMenu.DrawerPad, SideMenu.DrawerPad), ZIndex = 4, Parent = scaleHolder })
+	New("TextLabel", { Name = "Title", BackgroundTransparency = 1, Text = "GYM MENU", FontFace = UIFonts.Section or LABEL_FONT, TextSize = 13, TextColor3 = WHITE,
+		TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(SideMenu.DrawerPad + 1, SideMenu.DrawerPad - 3), Size = UDim2.new(1, -2 * SideMenu.DrawerPad, 0, 16),
+		ZIndex = 4, Parent = scaleHolder })
+	drawerBody = New("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(SideMenu.DrawerPad, SideMenu.DrawerPad + SideMenu.DrawerHead), ZIndex = 4, Parent = scaleHolder })
+	-- an invite or a reward card taking the top of the screen closes the drawer (one cluster at a time)
+	UIBus.TopCardShown.Event:Connect(function() setDrawer(false) end)
 	-- MENU: opens the drawer
 	menuEntry = makeTile("Menu", "Menu", nil, HudIcons.Menu or { label = "Menu", accent = Color3.fromHex("#5C7399") }, bar)
 	menuEntry.button.Visible = false

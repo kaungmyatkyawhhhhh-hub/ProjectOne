@@ -30,7 +30,22 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
 - the art fills the card and may break out of the top. **No ViewportFrames anywhere** (owner: "laggy and theres no good lighting"); art is a plain image, and the owner makes the pictures himself unless he asks.
 - Never put a heavy ornamental frame around a modern popup.
 
-**The look is settled.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
+**Overhaul lesson (30 Nov 2026, GYM ARC).** After weeks of piece-by-piece polish, each piece reviewed to "10/10", the owner said the whole game still looked bad and couldn't say why: "u see how tds changed so much after the quality of life update, i just want my game to be like that too". What we found, and what moved the HUD from 5.8 to 8.6 against TDS's 9.0 in one day (vault: `GYM ARC/Overhaul/00 Overhaul bible`):
+- **The cause was no single art direction.** Each part was detailed but designed alone: an outline-icon HUD, casino gold panels, a sports logo and a low-poly world. More polish on single parts cannot fix that. Write the art bible first (one colour system by job, one type scale, one icon style, one panel style), then rebuild against it.
+- **Review side by side or not at all.** A reviewer shown our work alone grades it against itself. A sign set had 10/10 and the owner called it ugly. Put ours beside a real frame from a top game, ask "what makes ours look amateur next to it, most damaging first", fix that, and only then ask for a score. Ask the reviewer to score the reference too (TDS got 9.0), so the ceiling is known.
+- **Object icons are our own 3D renders, never outline icons.** Thin white line icons in dark squares read as "an administrative dashboard". Model chunky low-poly objects by script, render them headless in Blender with one camera and one light rig, add the outline in post (GYM ARC: `Art/HudIcons/hud_icons.py` + `post.py`, 27 icons in about 15 s). Control glyphs (check, x, chevron, lock, plus) stay line icons.
+- **Find the one lever.** The kit's colour table and the one icon function each restyled the whole game in a single edit. Look for these before patching forty scripts.
+- **HUD rules that came out of it:**
+  - at most five permanent buttons, the rest in one MENU drawer (a deliberate 2 x 2 grid with a title);
+  - one prompt on screen at a time: a shared "moment" gate and a "top card" lane that every toast, invite and event chip asks;
+  - no permanent offer card: show it briefly, then leave a small tag on SHOP;
+  - no floating fold arrows or pagers;
+  - one HUD piece that is only this game's (GYM ARC: the height bar at the bottom centre);
+  - quiet containers: one border, one depth lip, no coloured strips. The icons carry the colour.
+- **Colour by job:** navy panels; red for the one main action; blue for progress; yellow for rewards only; green for go, done and owned. "No thanks" is a quiet button, never red.
+- **Type:** one family. Heavy italic only for the logo, the main action, boss intros and achievement titles; everything else upright.
+
+**The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 
 ## Files
 
