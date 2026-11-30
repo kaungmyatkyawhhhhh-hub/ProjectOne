@@ -79,9 +79,9 @@ local function floorCF(x, z, yawDeg) return CFrame.new(x, floorY(x, z), z) * CFr
 local function zone(x) return if x < 118 then "mag" elseif x > 168 then "cyan" else nil end
 
 -- LAYOUT (side, along, ...). Bays follow the machines: one thing per 15-stud bay, never the same pair twice in a row.
-local FRAMES = { -- side, along, lantern light brightness (round 3: softer and tighter pools, 1.4 by the forge, 1.2 elsewhere, range 15)
-	{ "S", 92, 1.2 }, { "S", 124, 1.4 }, { "S", 154, 1.4 }, { "S", 184, 1.2 }, { "N", 92, 1.2 }, { "N", 177, 1.2 }, { "N", 206, 1.2 },
-	{ "W", 115, 1.2 }, { "W", 160, 1.2 },
+local FRAMES = { -- side, along, lantern light brightness (round 3, tuned live in Play: 1.6 by the forge, 1.35 elsewhere, range 18, #FFC074)
+	{ "S", 92, 1.35 }, { "S", 124, 1.6 }, { "S", 154, 1.6 }, { "S", 184, 1.35 }, { "N", 92, 1.35 }, { "N", 177, 1.35 }, { "N", 206, 1.35 },
+	{ "W", 115, 1.35 }, { "W", 160, 1.35 },
 }
 local SEAMS = { -- prop, side, along, height, roll, colour (round 3: none within reach of the geode, it owns the east wall)
 	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamC", "W", 137.5, 11, 0, "mag" },
@@ -242,7 +242,7 @@ function M.Build()
 		local cf = wallCF(f[1], f[2], 0)
 		put(F.Frames, "Frame", cf)
 		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 14.15, 1.0), { floating = true })
-		light(lan.Glow, "#FFD29A", f[3], 15, "LanternLight")
+		light(lan.Glow, "#FFC074", f[3], 18, "LanternLight")
 		for _, sx in { -5, 5 } do solid(cf * CFrame.new(sx, 7.2, 1.0), Vector3.new(1.5, 14.4, 1.5), "PostBlock") end
 	end
 
