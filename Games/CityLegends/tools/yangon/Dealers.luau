@@ -83,6 +83,21 @@ local PLACES = {
 		fascia = Color3.fromRGB(240, 200, 40), text = Color3.fromRGB(20, 20, 22), sub = "Car Services & Body Paint Works", src = "jy_auto_1-2.jpg Oct 2025 / Jan 2023 (oil brands left off)" },
 	{ id = "apexauto", name = "APEX AUTO SERVICE", x = 47838, z = 25071, bearing = 270, w = 44, d = 35, h = 24, fc = 6, style = "workshop",
 		fascia = Color3.fromRGB(150, 210, 180), text = Color3.fromRGB(200, 30, 40), src = "apex_auto_1.jpg Oct 2017" },
+	-- second pass (30 Nov, dealers_research.md nos. 18-30); LAKESIDE MOTORS is a made-up name (no dealer name found
+	-- for the Chery showroom in the old Audi building); CDS EV SHOWROOM comes from the Google listing (no sign photographed)
+	{ id = "tawwin", skip = "Z 10342 is north of the built map (the ground found there is at y 4, not the city)", name = "APEX TAW WIN", x = 27143, z = 10342, bearing = 347, w = 28, d = 23, h = 30, fc = 8, style = "glass", fascia = Color3.fromRGB(60, 60, 72), text = Color3.fromRGB(245, 245, 245), cars = { "Traffic_E_toyoka_camri", "Traffic_F_toyoka_lc200", "Traffic_E_toyoka_crown" }, src = "toyota_tawwin_1.jpg Nov 2020, toyota_tawwin_2.jpg Jan 2026" },
+	{ id = "prime9", name = "PRIME AUTOMOTIVE", x = 29347, z = 10466, bearing = 258, w = 40, d = 20, h = 26, fc = 6, style = "glass", fascia = Color3.fromRGB(190, 194, 197), text = Color3.fromRGB(255, 255, 255), cars = { "Traffic_E_byt_seal", "Traffic_A_suzaki_swift" }, src = "wuling_prime9_1.jpg Jan 2025" },
+	{ id = "lakeside", name = "LAKESIDE MOTORS", x = 28145, z = 23855, bearing = 100, w = 26, d = 40, h = 27, fc = 13, style = "glass", fascia = Color3.fromRGB(50, 52, 58), text = Color3.fromRGB(205, 35, 45), cars = { "Traffic_E_byt_seal", "Traffic_E_byt_seal" }, src = "chery_myanmar_1.jpg Dec 2025" },
+	{ id = "essential", name = "DREAM-BUILD  ESSENTIAL MOTORS", x = 30436, z = 17254, bearing = 100, w = 19, d = 22, h = 30, fc = 11, style = "glass", fascia = Color3.fromRGB(56, 64, 76), text = Color3.fromRGB(210, 214, 220), cars = { "Traffic_E_byt_seal", "Traffic_E_byt_seal" }, src = "byd_essential_1.jpg May 2024" },
+	{ id = "udm_parami", name = "UNITED DIAMOND MOTOR", x = 38544, z = 19217, bearing = 70, w = 17, d = 23, h = 30, fc = 8, style = "glass", fascia = Color3.fromRGB(238, 238, 236), text = Color3.fromRGB(105, 105, 110), logo = { "HORIZON", Color3.fromRGB(200, 30, 40) }, cars = { "Traffic_E_toyoka_belta", "Traffic_A_probox" }, src = "udm_parami_1.jpg May 2020" },
+	{ id = "udm_univ", name = "UNITED DIAMOND MOTOR", x = 33678, z = 28667, bearing = 37, w = 14, d = 16, h = 17, fc = 10, style = "glass", fascia = Color3.fromRGB(226, 228, 230), text = Color3.fromRGB(105, 105, 110), logo = { "HORIZON", Color3.fromRGB(200, 30, 40) }, cars = { "Traffic_E_toyoka_belta" }, src = "udm_univ_1.jpg Dec 2021 (site not certain)" },
+	{ id = "icon", name = "ICON AUTOCAR", x = 40432, z = 29691, bearing = 265, w = 18, d = 38, h = 18, fc = 15, style = "workshop", fascia = Color3.fromRGB(40, 95, 200), text = Color3.fromRGB(255, 255, 255), cars = { "Traffic_A_probox", "Traffic_E_toyoka_belta" }, src = "icon_autocar_1.jpg Nov 2018 (oil brand left off)" },
+	{ id = "inspire", name = "INSPIRE AUTO", x = 35204, z = 33450, bearing = 280, w = 19, d = 20, h = 24, fc = 8, style = "glass", fascia = Color3.fromRGB(70, 52, 40), text = Color3.fromRGB(245, 245, 245), cars = { "Traffic_E_toyoka_belta" }, src = "geely_inspire_1.jpg Dec 2025" },
+	{ id = "im_s7s", name = "SUPER SEVEN STARS", x = 32709, z = 13924, bearing = 10, w = 33, d = 40, h = 39, fc = 7, style = "tower", floors = 3, fascia = Color3.fromRGB(30, 45, 70), text = Color3.fromRGB(240, 242, 245), cars = { "Traffic_E_byt_seal", "Traffic_E_toyoka_camri" }, src = "im_s7s_1.jpg Nov 2025" },
+	{ id = "union", name = "UNION GROUP", x = 42271, z = 25849, bearing = 70, w = 25, d = 25, h = 20, fc = 3, style = "glass", fascia = Color3.fromRGB(22, 30, 42), text = Color3.fromRGB(245, 245, 245), cars = { "Traffic_E_byt_seal", "Traffic_E_toyoka_belta" }, src = "chery_union_1.jpg Aug 2025" },
+	{ id = "cds", name = "CDS EV SHOWROOM", x = 24020, z = 25781, bearing = 250, w = 24, d = 26, h = 26, fc = 10, style = "glass", fascia = Color3.fromRGB(40, 55, 85), text = Color3.fromRGB(245, 245, 245), cars = { "Traffic_E_byt_seal", "Traffic_E_byt_seal" }, src = "cds_maxus_1.jpg Jan 2023 (no sign photographed)" },
+	{ id = "innogen", name = "INNOGEN", x = 38068, z = 26328, bearing = 170, w = 33, d = 30, h = 30, fc = 10, style = "glass", fascia = Color3.fromRGB(52, 54, 58), text = Color3.fromRGB(250, 250, 250), service = true, cars = { "Traffic_A_suzaki_swift", "Traffic_E_byt_seal" }, src = "innogen_wuling_1.jpg Aug 2024" },
+	{ id = "s1717", name = "1717 CAR SALES CENTRE", x = 47345, z = 26148, bearing = 314, w = 25, d = 30, h = 24, fc = 12, style = "glass", fascia = Color3.fromRGB(215, 30, 45), text = Color3.fromRGB(255, 255, 255), cars = { "Traffic_E_toyoka_crown", "Traffic_F_toyoka_lc200", "Traffic_B_toyoka_alfard" }, src = "s1717_1.jpg Aug 2021" },
 }
 
 local SOLID = { CanCollide = true, CanQuery = true, CanTouch = false, CastShadow = true }
@@ -229,6 +244,12 @@ function M.build(ids: { string }?): string
 			local ignore = { Y.Buildings, Y.Landmarks }
 			local g1 = L.groundY(c.X + f.X * (Dp / 2 + FC + 4), c.Z + f.Z * (Dp / 2 + FC + 4), 300, ignore)
 			local g2 = L.groundY(c.X, c.Z, 300, ignore)
+			if not g1 and not g2 then
+				-- no ground at all: the built map does not reach this spot yet
+				m:Destroy()
+				table.insert(notes, P.id .. ": skipped (no ground here: outside the built map)")
+				continue
+			end
 			local G = g2 or g1 or 50
 			if g1 and g2 and math.abs(g1 - g2) < 4 then
 				G = g1

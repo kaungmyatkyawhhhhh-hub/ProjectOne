@@ -33,7 +33,19 @@ local TEX = {
 	led = "rbxassetid://105009174446169", -- LED strips
 }
 
-local NAMES = { junction = "JunctionSquare", hledan = "HledanCentre", times = "TimesCity" }
+local NAMES = {
+	junction = "JunctionSquare",
+	hledan = "HledanCentre",
+	times = "TimesCity",
+	jcity = "JunctionCity",
+	tawwin = "TawWinCentre",
+	dagon = "DagonCentre",
+	sule = "SuleSquare",
+	stjohn = "CityMallStJohn",
+	tamwe = "CityMallTamwe",
+}
+-- (second pass, 30 Nov: build/landmarks/malls2_research.md, malls2_outlines.json; all photos are dated YouTube frames)
+local NOVO_WHITE = "rbxassetid://71582834479580" -- white render with a window per bay (the Novotel tower tile)
 
 -- outlines (game x, z) from OSM, see malls_outlines.json
 local D = {
@@ -55,6 +67,28 @@ local D = {
 		lowA = { { 26392.9, 31349.2 }, { 26283.4, 31267.9 }, { 26216.4, 31289.3 }, { 26211.2, 31291.6 }, { 26208.1, 31294.9 }, { 26206.2, 31299.5 }, { 26205.9, 31301.6 }, { 26206.1, 31303.8 }, { 26206.7, 31306.5 }, { 26207.9, 31309.0 }, { 26212.1, 31312.8 }, { 26339.7, 31407.5 }, { 26398.6, 31450.7 }, { 26400.7, 31451.4 }, { 26402.9, 31451.9 }, { 26406.9, 31451.9 }, { 26410.9, 31450.9 }, { 26414.4, 31449.1 }, { 26417.3, 31446.6 }, { 26419.7, 31443.3 }, { 26421.0, 31440.2 }, { 26421.4, 31438.5 }, { 26421.7, 31436.8 } },
 		lowB = { { 26453.2, 31383.7 }, { 26398.9, 31233.0 }, { 26455.8, 31215.0 }, { 26507.0, 31364.7 }, { 26520.1, 31360.4 }, { 26546.7, 31469.4 }, { 26565.6, 31551.1 }, { 26558.8, 31553.5 }, { 26545.3, 31555.0 }, { 26531.3, 31553.1 }, { 26519.2, 31548.4 }, { 26503.9, 31536.3 }, { 26494.4, 31521.5 }, { 26488.1, 31496.2 }, { 26485.0, 31483.7 }, { 26470.5, 31432.8 } },
 		bridge = { { 26488.1, 31120.5 }, { 26511.4, 31196.3 }, { 26485.5, 31205.0 }, { 26460.7, 31129.4 } },
+	},
+	jcity = {
+		block = { { 34325.4, 43497.4 }, { 34330.2, 43489.1 }, { 34337.8, 43484.0 }, { 34407.4, 43485.7 }, { 34450.3, 43486.7 }, { 34450.6, 43479.8 }, { 34715.0, 43486.6 }, { 34764.5, 43487.9 }, { 34769.1, 43488.1 }, { 34768.7, 43500.5 }, { 34818.4, 43501.7 }, { 34813.9, 43686.9 }, { 34540.1, 43680.7 }, { 34538.9, 43753.4 }, { 34322.7, 43748.9 }, { 34319.4, 43748.8 }, { 34319.9, 43727.8 }, { 34315.2, 43712.2 }, { 34302.7, 43670.7 }, { 34321.6, 43658.9 } },
+		-- the two towers' roofs on the Esri satellite (dark gridded roofs at the block's west and east ends)
+		west = { { 34323, 43493 }, { 34407, 43493 }, { 34407, 43656 }, { 34323, 43656 } },
+		east = { { 34701, 43490 }, { 34812, 43490 }, { 34812, 43677 }, { 34701, 43677 } },
+	},
+	tawwin = {
+		main = { { 30886.3, 41697.4 }, { 30853.7, 41733.2 }, { 30581.8, 41657.6 }, { 30561.3, 41664.0 }, { 30401.9, 41624.4 }, { 30384.2, 41562.2 }, { 30808.7, 41435.6 } },
+	},
+	dagon = {
+		one = { { 29217.7, 35248.2 }, { 29222.6, 35293.3 }, { 29359.8, 35337.6 }, { 29491.0, 35326.5 }, { 29484.1, 35206.5 }, { 29467.2, 35206.5 }, { 29462.9, 35193.7 }, { 29292.2, 35206.5 }, { 29223.6, 35232.0 } },
+		two = { { 29267.7, 35089.0 }, { 29162.8, 35104.0 }, { 29121.1, 35145.6 }, { 29168.3, 35207.9 }, { 29190.4, 35209.1 }, { 29217.8, 35190.6 }, { 29238.1, 35182.4 }, { 29310.1, 35174.2 }, { 29293.3, 35133.8 } },
+	},
+	sule = {
+		tower = { { 35850.9, 43894.0 }, { 35937.2, 43897.4 }, { 35922.6, 44269.5 }, { 35836.3, 44266.2 } },
+	},
+	stjohn = {
+		main = { { 31284.4, 42447.8 }, { 31190.8, 42252.2 }, { 31205.8, 42245.1 }, { 31203.9, 42219.1 }, { 31168.9, 42158.4 }, { 31207.3, 42136.5 }, { 31221.7, 42161.4 }, { 31456.7, 42204.2 }, { 31483.9, 42173.2 }, { 31575.6, 42252.6 }, { 31568.2, 42457.9 } },
+	},
+	tamwe = {
+		main = { { 39546.2, 32827.2 }, { 39543.8, 32870.4 }, { 39540.7, 32934.4 }, { 39540.2, 32942.1 }, { 39909.5, 32961.8 }, { 39908.7, 32919.5 }, { 39902.8, 32904.7 }, { 39878.3, 32880.3 }, { 39858.9, 32864.0 }, { 39839.2, 32848.6 }, { 39820.0, 32838.8 }, { 39800.9, 32837.4 } },
 	},
 }
 
@@ -322,6 +356,34 @@ function M.build(name: string): string
 		return r ~= nil and r.Instance:GetAttribute("RoadBox") == "R"
 	end
 	local skipped = 0
+	-- the street front: the longest edge with a carriageway lane within 30 studs in front of it
+	local function streetEdge(poly: { any }): (Vector2, Vector2, Vector2)
+		local best, bp, bq, bn = -1, Vector2.zero, Vector2.zero, Vector2.zero
+		for i = 1, #poly do
+			local p = Vector2.new(poly[i][1], poly[i][2])
+			local q = Vector2.new(poly[i % #poly + 1][1], poly[i % #poly + 1][2])
+			local len = (q - p).Magnitude
+			if len > 8 then
+				local u = (q - p).Unit
+				local n = if outward(poly, p, q) then Vector2.new(-u.Y, u.X) else Vector2.new(u.Y, -u.X)
+				local hits = 0
+				for _, t in { 0.2, 0.5, 0.8 } do
+					for _, d in { 12, 22, 32 } do
+						local v = p + (q - p) * t + n * d
+						if onRoad(v.X, v.Y) then
+							hits += 1
+							break
+						end
+					end
+				end
+				local score = hits * len
+				if score > best then
+					best, bp, bq, bn = score, p, q, n
+				end
+			end
+		end
+		return bp, bq, bn
+	end
 
 	-- the lot's terrain over the paving is cut away (above y0 inside the polygon); the old terrain is kept as a
 	-- TerrainRegion in storage (M.undo pastes it back)
@@ -349,6 +411,68 @@ function M.build(name: string): string
 			task.wait()
 		end
 		table.insert(notes, n .. " terrain columns cleared")
+	end
+
+	-- fit: OSM building outlines can reach over the map's lane boxes (the roads are drawn wider than the real
+	-- streets). Any corner or edge over a carriageway box moves both its ends 2 studs toward the middle, until clear.
+	local function laneNear(x: number, z: number): boolean
+		return onRoad(x, z) or onRoad(x + 2, z) or onRoad(x - 2, z) or onRoad(x, z + 2) or onRoad(x, z - 2)
+	end
+	local function fitPoly(poly: { any }): ({ any }, number)
+		local out = {}
+		local cx, cz = 0, 0
+		for _, pt in poly do
+			table.insert(out, { pt[1], pt[2] })
+			cx += pt[1]
+			cz += pt[2]
+		end
+		cx /= #poly
+		cz /= #poly
+		local moves = 0
+		for _ = 1, 25 do
+			local moved = false
+			for i = 1, #out do
+				local a, b = out[i], out[i % #out + 1]
+				local bad = onRoad(a[1], a[2])
+				for _, t in { 0.25, 0.5, 0.75 } do
+					if not bad and onRoad(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t) then
+						bad = true
+					end
+				end
+				if bad then
+					for _, v in { a, b } do
+						local dx, dz = cx - v[1], cz - v[2]
+						local d = math.sqrt(dx * dx + dz * dz)
+						if d > 6 then
+							v[1] += dx / d * 2
+							v[2] += dz / d * 2
+						end
+					end
+					moved = true
+					moves += 1
+				end
+			end
+			if not moved then
+				break
+			end
+		end
+		return out, moves
+	end
+	do
+		local fitted, total = {}, 0
+		for k, v in data do
+			if typeof(v) == "table" and typeof(v[1]) == "table" then
+				local f, n = fitPoly(v)
+				fitted[k] = f
+				total += n
+			else
+				fitted[k] = v
+			end
+		end
+		data = fitted
+		if total > 0 then
+			table.insert(notes, total .. " outline steps moved off lanes")
+		end
 	end
 
 	local G: number
@@ -667,6 +791,135 @@ function M.build(name: string): string
 				L.palm(plaza, Vector3.new(pt[1], G + 2.4, pt[2]), i * 61, 0.8)
 			end
 		end
+	elseif name == "jcity" then
+		------------------------------------------------------------------ Junction City (Oct 2026 frames, Dec 2025 night)
+		clear({ data.block })
+		G = ground(data.block)
+		local GREY = Color3.fromRGB(206, 208, 210)
+		local BLUE = Color3.fromRGB(70, 96, 150)
+		local pod = block(root, "Podium", data.block, G, G + 96, { { 0, 96, TEX.hpanel, 30, 26, GREY } }, Color3.fromRGB(110, 112, 114))
+		-- the two dark blue glass towers (hotel west, office east by the satellite); the east one has a white stripe
+		block(root, "WestTower", data.west, G, G + 285, { { 0, 285, TEX.hteal, 30, 26, BLUE, Color3.fromRGB(110, 130, 190) } }, Color3.fromRGB(120, 122, 126))
+		local et = block(root, "EastTower", data.east, G, G + 290, { { 0, 290, TEX.hteal, 30, 26, BLUE, Color3.fromRGB(110, 130, 190) } }, Color3.fromRGB(120, 122, 126))
+		do
+			local p, q, n = streetEdge(data.east)
+			local m = (p + q) / 2 + n * 1.4
+			L.part(et, "WhiteStripe", Vector3.new(10, 290 - 96, 1), CFrame.lookAt(Vector3.new(m.X, G + 96 + (290 - 96) / 2, m.Y), Vector3.new(m.X + n.X, G + 96 + (290 - 96) / 2, m.Y + n.Y)), Color3.fromRGB(242, 242, 240), Enum.Material.SmoothPlastic, L.deco())
+			sign(et, "TopName", Vector3.new(m.X, G + 280, m.Y) + Vector3.new(n.X, 0, n.Y) * 0.3, Vector3.new(n.X, 0, n.Y), 60, 7, "JUNCTION CITY", Color3.new(1, 1, 1), nil, Enum.Font.GothamBold)
+		end
+		-- the street front: a screen of white vertical fins on the podium, the covered walkway on granite columns,
+		-- "JUNCTION CITY TOWER" in grey letters on a stone wall
+		do
+			local p, q, n = streetEdge(data.block)
+			local u = (q - p).Unit
+			local len = (q - p).Magnitude
+			for k = 6, len - 6, 7 do
+				local v = p + u * k + n * 1.6
+				L.part(pod, "Fin", Vector3.new(0.8, 60, 2.4), CFrame.lookAt(Vector3.new(v.X, G + 62, v.Y), Vector3.new(v.X + n.X, G + 62, v.Y + n.Y)), Color3.fromRGB(246, 246, 244), Enum.Material.SmoothPlastic, L.deco())
+			end
+			local mid = (p + q) / 2 + n * 9
+			L.part(pod, "WalkwayRoof", Vector3.new(len * 0.7, 1.4, 18), CFrame.lookAt(Vector3.new(mid.X, G + 22, mid.Y), Vector3.new(mid.X + n.X, G + 22, mid.Y + n.Y)), Color3.fromRGB(236, 236, 234), Enum.Material.SmoothPlastic, L.deco({ CastShadow = true }))
+			for k = -len * 0.33, len * 0.33, 16 do
+				local v = (p + q) / 2 + u * k + n * 16
+				if laneNear(v.X, v.Y) then
+					skipped += 1
+				else
+					L.box(pod, "Column", v.X - 1.4, v.X + 1.4, G, G + 21.3, v.Y - 1.4, v.Y + 1.4, Color3.fromRGB(46, 46, 50), Enum.Material.Granite, { CanCollide = true, CanQuery = true, CanTouch = false })
+				end
+			end
+			local wl = (p + q) / 2 + u * (len * 0.28) + n * 1.5
+			local wall = L.part(pod, "StoneWall", Vector3.new(30, 9, 1.2), CFrame.lookAt(Vector3.new(wl.X, G + 6, wl.Y), Vector3.new(wl.X + n.X, G + 6, wl.Y + n.Y)), Color3.fromRGB(150, 150, 148), Enum.Material.Slate, L.deco())
+			sign(pod, "TowerName", wall.Position + Vector3.new(n.X, 0, n.Y) * 0.7, Vector3.new(n.X, 0, n.Y), 26, 3, "JUNCTION CITY TOWER", Color3.fromRGB(200, 200, 204), nil, Enum.Font.GothamBold)
+		end
+	elseif name == "tawwin" then
+		------------------------------------------------------------------ Taw Win Centre (Aug-Nov 2025/2026 frames)
+		clear({ data.main })
+		G = ground(data.main)
+		local m = block(root, "Centre", data.main, G, G + 120, { { 0, 22, nil, 1, 1, Color3.fromRGB(40, 40, 44) }, { 22, 27, nil, 1, 1, Color3.fromRGB(196, 40, 110) }, { 27, 120, TEX.tband, 30, 26, Color3.fromRGB(150, 130, 200), Color3.fromRGB(200, 180, 240) } }, Color3.fromRGB(150, 196, 160))
+		-- the deep arcade on dark granite columns along the street, the name over it
+		local p, q, n = streetEdge(data.main)
+		local u = (q - p).Unit
+		local len = (q - p).Magnitude
+		for k = 8, len - 8, 18 do
+			local v = p + u * k + n * 2
+			L.box(m, "ArcadeColumn", v.X - 1.6, v.X + 1.6, G, G + 22, v.Y - 1.6, v.Y + 1.6, Color3.fromRGB(44, 42, 46), Enum.Material.Granite, { CanCollide = true, CanQuery = true, CanTouch = false })
+		end
+		local mid = (p + q) / 2 + n * 4.4 -- (in front of the arcade columns)
+		sign(m, "Name", Vector3.new(mid.X, G + 19.5, mid.Y), Vector3.new(n.X, 0, n.Y), 60, 4.4, "TAW WIN CENTRE", Color3.fromRGB(236, 236, 240), nil, Enum.Font.GothamBold)
+	elseif name == "dagon" then
+		------------------------------------------------------------------ Dagon Centre I and II (Feb-Nov 2026 frames)
+		clear({ data.one, data.two })
+		G = ground(data.one)
+		local CREAM = Color3.fromRGB(236, 228, 206)
+		local one = block(root, "DagonOne", data.one, G, G + 118, { { 0, 118, TEX.junction, 30, 26, CREAM, Color3.fromRGB(240, 232, 205) } }, Color3.fromRGB(150, 150, 152))
+		block(root, "DagonTwo", data.two, G, G + 172, { { 0, 172, TEX.junction, 30, 26, CREAM, Color3.fromRGB(240, 232, 205) } }, Color3.fromRGB(150, 150, 152))
+		local p, q, n = streetEdge(data.one)
+		local u = (q - p).Unit
+		local mid = (p + q) / 2
+		-- the red band, the white cantilevered entrance canopy, the gold letters on a grey ribbed stone wall
+		L.skin(one, "RedBand", p, q, G + 30, G + 33, 0.4, nil, 1, 1, { left = outward(data.one, p, q), thick = 0.5, color = Color3.fromRGB(190, 40, 40), props = L.deco() })
+		local cm = mid + n * 8
+		L.part(one, "Canopy", Vector3.new(36, 1.2, 16), CFrame.lookAt(Vector3.new(cm.X, G + 16, cm.Y), Vector3.new(cm.X + n.X, G + 16, cm.Y + n.Y)), Color3.fromRGB(246, 246, 244), Enum.Material.SmoothPlastic, L.deco({ CastShadow = true }))
+		local wm = mid + u * 40 + n * 1.5
+		local wall = L.part(one, "StoneWall", Vector3.new(34, 10, 1.2), CFrame.lookAt(Vector3.new(wm.X, G + 24, wm.Y), Vector3.new(wm.X + n.X, G + 24, wm.Y + n.Y)), Color3.fromRGB(128, 128, 130), Enum.Material.Slate, L.deco())
+		sign(one, "Name", wall.Position + Vector3.new(n.X, 0, n.Y) * 0.7, Vector3.new(n.X, 0, n.Y), 30, 5, "DAGON CENTER", Color3.fromRGB(214, 176, 90), nil, Enum.Font.GothamBlack)
+	elseif name == "sule" then
+		------------------------------------------------------------------ Sule Square (Apr-Aug 2024, Aug 2026 frames)
+		clear({ data.tower })
+		G = ground(data.tower)
+		-- a dark podium with louvre bands (3 retail floors), then the cream tower with a grid of punched windows
+		local t = block(root, "Tower", data.tower, G, G + 262, { { 0, 45, TEX.hpanel, 30, 26, Color3.fromRGB(70, 72, 76), Color3.fromRGB(96, 98, 104) }, { 45, 262, NOVO_WHITE, 24, 20.3, Color3.fromRGB(234, 226, 206), Color3.fromRGB(240, 230, 208) } }, Color3.fromRGB(150, 150, 152))
+		local p, q, n = streetEdge(data.tower)
+		local u = (q - p).Unit
+		-- the tall white sign panel at the corner with a small emblem (no readable name in any frame: left blank)
+		local c = p + u * 6 + n * 1.6
+		L.part(t, "SignPanel", Vector3.new(8, 40, 1), CFrame.lookAt(Vector3.new(c.X, G + 24, c.Y), Vector3.new(c.X + n.X, G + 24, c.Y + n.Y)), Color3.fromRGB(244, 244, 242), Enum.Material.SmoothPlastic, L.deco())
+		L.cyl(t, "Emblem", c.X + n.X * 0.6, c.Y + n.Y * 0.6, G + 38, G + 38.2, 4, Color3.fromRGB(180, 150, 90), Enum.Material.SmoothPlastic, L.deco())
+	elseif name == "stjohn" then
+		------------------------------------------------------------------ City Mall St. John (Jul 2024, Mar 2026 frames)
+		clear({ data.main })
+		G = ground(data.main)
+		local m = block(root, "Mall", data.main, G, G + 70, { { 0, 70, TEX.hpanel, 30, 26, Color3.fromRGB(226, 228, 230) } }, Color3.fromRGB(120, 122, 124))
+		local p, q, n = streetEdge(data.main)
+		local u = (q - p).Unit
+		local len = (q - p).Magnitude
+		-- the dark canopy band over the shopfronts, the big LED screens at both ends (the operator's logo left off)
+		L.skin(m, "CanopyBand", p, q, G + 16, G + 19, 3, nil, 1, 1, { left = outward(data.main, p, q), thick = 6, color = Color3.fromRGB(40, 42, 46), props = L.deco({ CastShadow = true }) })
+		for _, k in { 0.12, 0.88 } do
+			local v = p + u * (len * k) + n * 1.8
+			local scr = L.part(m, "LEDScreen", Vector3.new(34, 26, 0.6), CFrame.lookAt(Vector3.new(v.X, G + 42, v.Y), Vector3.new(v.X + n.X, G + 42, v.Y + n.Y)), Color3.fromRGB(14, 16, 20), Enum.Material.SmoothPlastic, L.deco())
+			L.tex(scr, TEX.led, 34, 26, { Enum.NormalId.Front }, nil, true)
+			CollectionService:AddTag(scr, "LampGlow")
+		end
+		-- the "CTM / ST. JOHN" block-letter monument in a planter at the junction end
+		local mv = p + u * 4 + n * 14
+		if not onRoad(mv.X, mv.Y) then
+			L.box(m, "Planter", mv.X - 7, mv.X + 7, G, G + 2, mv.Y - 3, mv.Y + 3, Color3.fromRGB(120, 118, 114), Enum.Material.Concrete, { CanCollide = true, CanQuery = true, CanTouch = false })
+			sign(m, "Monument", Vector3.new(mv.X, G + 6.5, mv.Y), Vector3.new(n.X, 0, n.Y), 12, 7, "CTM\nST. JOHN", Color3.fromRGB(240, 240, 240), Color3.fromRGB(30, 60, 140), Enum.Font.GothamBlack)
+		else
+			skipped += 1
+		end
+	elseif name == "tamwe" then
+		------------------------------------------------------------------ City Mall Tamwe (signed so in Jul 2026; OSM: Ocean Supercenter)
+		clear({ data.main })
+		G = ground(data.main)
+		local m = block(root, "Mall", data.main, G, G + 58, { { 0, 58, TEX.hpanel, 30, 26, Color3.fromRGB(240, 240, 238) } }, Color3.fromRGB(120, 122, 124))
+		-- the rounded dark-glass east corner by the flyover, a pink LED screen on it
+		for i = 5, 12 do
+			local a, b = data.main[i], data.main[i % #data.main + 1]
+			local pa, pb = Vector2.new(a[1], a[2]), Vector2.new(b[1], b[2])
+			L.skin(m, "CornerGlass", pa, pb, G, G + 58, 0.25, TEX.hteal, 30, 26, { left = outward(data.main, pa, pb), thick = 0.4, extend = 0.4, color = Color3.fromRGB(30, 40, 50), tint = Color3.fromRGB(70, 90, 110), props = L.deco() })
+		end
+		local c1 = data.main[8]
+		local c2 = data.main[9]
+		local pa, pb = Vector2.new(c1[1], c1[2]), Vector2.new(c2[1], c2[2])
+		local nn = if outward(data.main, pa, pb) then Vector2.new(-(pb - pa).Unit.Y, (pb - pa).Unit.X) else Vector2.new((pb - pa).Unit.Y, -(pb - pa).Unit.X)
+		local cm = (pa + pb) / 2 + nn * 1.2
+		local scr = L.part(m, "PinkLED", Vector3.new(22, 16, 0.5), CFrame.lookAt(Vector3.new(cm.X, G + 40, cm.Y), Vector3.new(cm.X + nn.X, G + 40, cm.Y + nn.Y)), Color3.fromRGB(240, 80, 170), Enum.Material.SmoothPlastic, L.deco())
+		CollectionService:AddTag(scr, "LampGlow")
+		local p, q, n = streetEdge(data.main)
+		local mid = (p + q) / 2 + n * 1.4
+		sign(m, "Name", Vector3.new(mid.X, G + 50, mid.Y), Vector3.new(n.X, 0, n.Y), 54, 5, "CITY MALL TAMWE", Color3.fromRGB(30, 80, 170), nil, Enum.Font.GothamBlack)
 	end
 	root.Parent = Y.Landmarks
 	table.insert(notes, M.night(name))

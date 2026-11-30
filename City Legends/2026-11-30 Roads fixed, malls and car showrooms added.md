@@ -55,3 +55,19 @@ Play: nothing (memory). Driving over the 717 moved boxes, walking into the new b
 - **Times City plaza:** the lot's grass covered the paving; the terrain above the paving inside the site was cut away (old terrain kept, `M.undo("times")` pastes it back). The white spiral "melting clock" sculpture now stands on the plaza (a generated mesh, kept in `ServerStorage.MallsKit`).
 - **Dealers:** floors and forecourts sit on the highest ground under them, so the lot's grass no longer shows through.
 - Second research passes are running for more malls (Junction City, Taw Win, Dagon Centre, Sule Square, City Mall St John, Ocean) and more showrooms; built next if they come back with places and photos.
+
+## Second pass (saved v2539)
+**Six more malls** (`Malls.luau` keys `jcity`, `tawwin`, `dagon`, `sule`, `stjohn`, `tamwe`; research `build/landmarks/malls2_research.md`; all photos are dated YouTube frames, none from Google Maps):
+| Mall | Built |
+|---|---|
+| Junction City | grey panel podium with a screen of white fins; two dark blue glass towers (hotel west, office east, by the satellite), a white stripe and JUNCTION CITY on the east one; covered walkway on dark granite columns; JUNCTION CITY TOWER letters on a stone wall |
+| Taw Win Centre | blue-purple ribbon glass with white bands, a magenta band, a dark arcade on granite columns with TAW WIN CENTRE over it, pale green roof |
+| Dagon Center I and II | cream walls with green strip glass, a red band, a white entrance canopy, DAGON CENTER in gold on grey stone (OSM outlines sit 15-20 m off the satellite: not moved) |
+| Sule Square | dark podium with louvre bands, cream tower with punched windows, a blank white sign panel with a small emblem (no readable name in any photo) |
+| City Mall St. John | white and grey panels, a dark canopy band, LED screens at both ends (logo left off), the CTM / ST. JOHN monument |
+| City Mall Tamwe | signed so in Jul 2026 (OSM still says Ocean Supercenter): white panel face, rounded dark-glass corner by the flyover with a pink LED screen |
+
+- Not built: Ocean East Point (no photo; the outline covers several houses), Yankin Centre (no exterior photo; maybe under scaffolding).
+- The mall tool now pulls any outline corner off the map's lane boxes by itself (City Mall St. John 15 steps, Tamwe 19); one Tamwe corner still touches a lane edge.
+
+**13 more dealers** (`Dealers.luau`, research second pass nos. 18-30): built 10 - Lakeside Motors (made-up name: the Chery showroom in the old Audi building on Pyay Road), Dream-Build Essential Motors, United Diamond Motor (two branches, HORIZON block), Icon Autocar (car wash), Inspire Auto (Geely, on a hill), Union Group (Chery), CDS EV Showroom (name from the Google listing), Innogen (Wuling, with service), 1717 Car Sales Centre. Skipped by the tool: Toyota Taw Win, Prime @ 9 Mile and the IM / Super Seven Stars showroom (north of the built map).
