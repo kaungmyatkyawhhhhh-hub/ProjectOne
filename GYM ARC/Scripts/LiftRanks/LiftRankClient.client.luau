@@ -9,7 +9,7 @@
 --     a glow in the rank's colour, the new buff under it, a sound; reps go on under it (it takes no taps). first = a
 --     player from before the update seeing their rank for the first time. It waits for the menu, a cutscene, an open
 --     window and the tutorial.
---   * someone else ranks up ("LiftRankShout"): one toast, "KAI IS NOW A JUGGERNAUT".
+--   * someone else ranks up ("LiftRankShout"): one toast, "KAI RANKED UP / JUGGERNAUT".
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -167,7 +167,7 @@ for index, lift in ipairs(LiftRanks.Lifts) do
 end
 -- next rank
 local nextHead = label({ Name = "NextHead", Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Label, TextSize = 13, Parent = mine })
-local nextBar, setNext = Kit.Bar(Color3.fromHex("#36C875"), { Name = "NextBar", Position = UDim2.fromOffset(14, 223), Size = UDim2.new(1, -28, 0, 14), Parent = mine })
+local _nextBar, setNext = Kit.Bar(Color3.fromHex("#36C875"), { Name = "NextBar", Position = UDim2.fromOffset(14, 223), Size = UDim2.new(1, -28, 0, 14), Parent = mine })
 local nextGo = label({ Name = "ToGo", Position = UDim2.fromOffset(14, 241), Size = UDim2.new(1, -28, 0, 16), Text = "", FontFace = UIFonts.Number, TextSize = 13,
 	TextColor3 = Color3.fromHex("#D0D5DF"), Parent = mine })
 
@@ -183,7 +183,7 @@ local rows = {}
 for index, rank in ipairs(LiftRanks.Ranks) do
 	local color = LiftRanks.Color(index)
 	local row = glass({ Name = rank.id, LayoutOrder = #LiftRanks.Ranks - index, Size = UDim2.new(1, 0, 0, ROW_H), Parent = ladder })
-	local tint = new("UIGradient", { Color = ColorSequence.new(color, WHITE), Transparency = NumberSequence.new(0, 0.2), Parent = row })
+	new("UIGradient", { Color = ColorSequence.new(color, WHITE), Transparency = NumberSequence.new(0, 0.2), Parent = row })
 	local bar = new("Frame", { Name = "Edge", BackgroundColor3 = color, BorderSizePixel = 0, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(0, 4, 1, -16), Parent = row },
 		{ new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
 	bar:SetAttribute("Glass", false)
@@ -198,7 +198,7 @@ for index, rank in ipairs(LiftRanks.Ranks) do
 		FontFace = UIFonts.Label, TextSize = 14, TextColor3 = Color3.fromHex("#FFCA42"), TextXAlignment = Enum.TextXAlignment.Right, Parent = row })
 	local state = label({ Name = "State", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 33), Size = UDim2.new(0.5, -12, 0, 18), Text = "", FontFace = UIFonts.Label,
 		TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Parent = row })
-	rows[index] = { frame = row, tint = tint, emblem = emblem, need = need, state = state, buff = buff, stroke = row:FindFirstChildOfClass("UIStroke") }
+	rows[index] = { frame = row, emblem = emblem, need = need, state = state, buff = buff, stroke = row:FindFirstChildOfClass("UIStroke") }
 end
 
 local function refresh()
@@ -236,7 +236,6 @@ local function refresh()
 		row.stroke.Color = if current then LiftRanks.Color(i) else WHITE
 		row.stroke.Thickness = if current then 2.5 else 1.2
 		row.stroke.Transparency = if current then 0 else 0.84
-		row.emblem.ImageTransparency = 0
 		row.buff.TextTransparency = if reached then 0 else 0.25
 	end
 	return index
@@ -333,9 +332,8 @@ local function showRankUp()
 			TweenService:Create(text:FindFirstChildOfClass("UIStroke"), TweenInfo.new(0.25), { Transparency = 0 }):Play()
 		end
 		if not calm then
-			upScale.Scale = 1
-			task.delay(0.36, function()
-				TweenService:Create(upScale, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true), { Scale = 1.06 }):Play()
+			task.delay(0.4, function()
+				TweenService:Create(upScale, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 1, true), { Scale = 1.06 }):Play()
 			end)
 		end
 		task.wait(if info.first then 3.6 else 3)
