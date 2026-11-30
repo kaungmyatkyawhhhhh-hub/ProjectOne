@@ -7,7 +7,8 @@ date: 2026-11-30
 
 Owner: "also in gem mine, this part of the gem mine feels plain and boring and the player will feel too grindy cuz the gem mine map is boring". Follows the overhaul bible (rooms: a focal landmark and designed sight lines, not even rows).
 
-- **Saved as place version 2358** (Team Create save, never published). Earlier saves this session: 2342, 2346, 2348, 2350, 2352, 2354, 2357.
+- **Saved as place version 2363** (Team Create save, never published). Earlier saves this session: 2342, 2346, 2348, 2350, 2352, 2354, 2357, 2358.
+- **The lighting described under "Motion, light, sound" was replaced the same evening: see "Second owner correction: energy lighting" at the end.**
 - No machine, mat, forge, stage, throne, stair, rail or Christmas piece was moved.
 - Before and after, same four camera spots: `GYM ARC/Review/2026-11-30 gem mine room/` (`before_A..D`, `final/after_A..D`, `final/before_after_AB.jpg`, `final/before_after_CD.jpg`, `final/after_at_a_machine_phone_hud.jpg`).
 
@@ -97,3 +98,23 @@ Kept clear: every aisle, 4 studs in front of every machine, the plaza inside the
 - Parked pieces: `ServerStorage.RemodelBackup.GemRoom_WallRocks`, `GemRoom_CeilPanels`.
 - Old colours / materials: attributes `GemRoom_OldColor`, `GemRoom_OldMat`, `GemRoom_OldTransparency`, `GemRoom_Old` (lamps); carts: `GemRoom_WasAnchored` + `LoopWeld`.
 - Terrain: Cobblestone / Sandstone / Salt -> Slate in the cave box; the cuts (geode alcove, ceiling domes, tunnel mouths) are listed in Terrain attributes `GemRoom_*`.
+
+## Second owner correction: energy lighting (30 Nov evening, version 2363)
+Owner, after the warm lantern version: **"the lighting in the gem mine has to not be cozy or chill because thats what makes players feel sleepy or bored"**.
+
+Built to a new ChatGPT paintover of our own shot, lighting only ("Crystal Power Gym: a high-energy underground sports arena powered by gemstones"): `Art/GemMine/room/chatgpt_paintover_energy_lighting.png`. Before / after of this change: `Review/2026-11-30 gem mine room/energy lighting/cozy_vs_energy_AC.jpg`.
+
+| Light | Was (cozy) | Now (energy) |
+|---|---|---|
+| Room fill (mine only, `GymMoodClient`) | #6C6F86, exposure -0.02, saturation 0, contrast 0.05 | **#8995C2, exposure +0.14, saturation 0.18, contrast 0.12**, no haze |
+| Light on the machines | 4 dim neutral fills (0.4) + 3 lamps at 0.95 | **9 white key spotlights** (#F2F7FF, 2.4, range 26) over the aisles in front of the machines + the 3 lamps at 1.6 |
+| 9 hanging lanterns | amber #FFC074, they flickered | **ice-white #D5EDFF, 1.5, steady**; the glass is white too |
+| Crystal colour | 2 small shelf lights | **12 accent lights** beside crystal groups: 5 cyan #24DFFF (1.8), 4 magenta #EB38FF (1.4), 3 violet #8054FF (1.2); the 6 old wide pale crystal lights retuned to the same colours |
+| Geode | cyan core 2.0 + magenta rim | **core #35E5FF 3.2**, magenta left, blue right, pale top fill |
+| Machine pads | dim amethyst, not glowing | **glowing again**, violet #6A2FE0 (the first try, #7A3DF0, bloomed pink) |
+| Movement | lantern flicker, slow geode pulse | crystal lights and geode **breathe 12% in a wave that runs down the room every 2.4 s**; no strobe; off with Reduced Motion |
+
+- 63 lights in the mine now, none casts shadows. Measured in Play: the frame rate was the same with all my lights on, the key spots off, and all my lights off (34 to 35 fps on a loaded PC at full quality), so the lights are not the cost.
+- Checked in Play: no client errors, 7 sound loops, pulse runs, no light with range 0.
+- Not checked: this lighting was not shown to ChatGPT or Gemini for a rating; no phone; night time; whether the pulse is too much or too little for the owner's eye.
+- `Config.GymLighting` gem look: tint white, saturation 0.06.

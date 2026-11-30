@@ -97,3 +97,14 @@ Do not save the place, publish, or spend Robux without the owner's OK. Play sess
 - `apply_preset` stylized_day: applied with a backup of 18 properties + 6 objects. Restore put every value back on the same objects and removed an added extra effect.
 - `random_textures`: 528 parts / 3,168 textures, the video's 4 IDs load, and UNDO restored all 528 colours.
 - `retro_highlight`: an Occluded outline on the player's fish, visible in the screenshot.
+
+
+## Owner lesson (30 Nov 2026, GYM ARC Gem Mine): energy, not cozy, where players grind
+Owner: "the lighting in the gem mine has to not be cozy or chill because thats what makes players feel sleepy or bored".
+- A training / grinding room is lit like a sports arena, not a lounge: bright neutral-white key light on the machines and the players (white SpotLights over the aisle in front of the stations, so faces and plates are lit), cool-white fixtures, saturated accent colour from the theme (crystals), glowing interactables, a strong coloured landmark.
+- What made it sleepy: a darker fill, warm amber pools, slow flicker, dim pads, low saturation. Two AI reviewers rated that version higher; the owner's rule wins.
+- Numbers that worked (inside one gym only, through the per-gym mood script): Ambient #8995C2, exposure +0.16 over the cozy version, contrast 0.12, saturation 0.18; key spots #F2F7FF 2.4 range 26 angle 110; lanterns #D5EDFF 1.5; accents cyan #24DFFF 1.8 / magenta #EB38FF 1.4 / violet #8054FF 1.2, range 11 to 14, beside a cluster, about 12 in a 140-stud room; landmark core 3.2.
+- Movement gives energy: accent lights breathe 12% in a wave along the room every 2.4 s. Never a strobe; off with `GuiService.ReducedMotionEnabled`.
+- Neon violet with a lot of red blooms pink (#7A3DF0): use a bluer violet (#6A2FE0).
+- To see whether lights cost frames, measure fps with them on and off in the same Play run; here it made no difference.
+- Get the target first: ask ChatGPT for a lighting-only paintover of our own screenshot, then its recipe in numbers.

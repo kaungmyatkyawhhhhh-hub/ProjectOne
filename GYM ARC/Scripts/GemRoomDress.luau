@@ -461,7 +461,7 @@ function M.Recolour()
 		if d:IsA("BasePart") and d.Name:find("Trim") then
 			if d:GetAttribute("GemRoom_OldColor") == nil then d:SetAttribute("GemRoom_OldColor", d.Color) end
 			if d:GetAttribute("GemRoom_OldMat") == nil then d:SetAttribute("GemRoom_OldMat", d.Material.Name) end
-			d.Color = Color3.fromHex("#7A3DF0") d.Material = Enum.Material.Neon trims += 1 -- (owner, 30 Nov: energy, not cozy: the pads glow again, a step more vivid than the old #5A27B5)
+			d.Color = Color3.fromHex("#6A2FE0") d.Material = Enum.Material.Neon trims += 1 -- (owner, 30 Nov: energy, not cozy: the pads glow again, a step more vivid than the old #5A27B5; #7A3DF0 bloomed pink)
 		end
 	end
 	-- the old crystals' white glow strips ("futuristic batteries"): hidden, the faceted body stays

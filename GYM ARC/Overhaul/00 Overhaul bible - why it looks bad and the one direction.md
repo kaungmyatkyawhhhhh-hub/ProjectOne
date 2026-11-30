@@ -90,6 +90,7 @@ Gold is a reward colour, never a default border.
 - Offers live in the Store, not on the HUD.
 
 ### World and lighting
+- **Owner, 30 Nov evening (Gem Mine):** "the lighting in the gem mine has to not be cozy or chill because thats what makes players feel sleepy or bored". Rooms where players train are lit to feel awake: bright white on the machines and the players, saturated accent colour, light that moves. Not warm-dim. (That it applies to every gym, not only the mine, is Claude's reading.) Where this and the "warm key light" line below disagree inside a gym, this wins.
 - One lighting personality: a warm key light, cool fill, soft shadows and the same exposure indoors and out.
 - Each room gets a focal landmark and designed sight lines, not even rows.
 
