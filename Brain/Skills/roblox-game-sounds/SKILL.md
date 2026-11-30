@@ -17,6 +17,13 @@ For every animation, ability, pickup, UI action and zone, write a row: event | f
    - One-try prompts: material + action + size + space + length + "single isolated sound, no music, no voice, clean start and end". E.g. "cartoon shark jaw snapping shut, big chunky chomp with a teeth click, underwater, 0.5 s, single hit, no music, no voice".
    - 3-4 takes per sound. Download into the owner's Downloads, copy into the vault with Blender Python (Downloads is not a connected folder), then stage into the workspace.
    - Short kid-voice callouts ("BREACH!") can use Fish Audio text-to-speech.
+   - **Check the plan first (30 Nov, GYM ARC):** open fish.audio/plan before generating. The owner's account was on the **Free Tier**, and Free is non-commercial only ("Commercial use" crossed out, same in the terms). On Free, generate nothing that will ship. On a paid plan the FAQ covers "verified voices (that you own)", so make our own voices with Voice Design.
+   - **Free voice lines (owner, 30 Nov: "just use free"): Kokoro-82M on this PC** (Apache 2.0, commercial use OK).
+     - Installed at `C:\Users\kaung\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\kokoro-tts` (`venv` with `kokoro-onnx`, `models` with `kokoro-v1.0.onnx` and `voices-v1.0.bin`).
+     - Template: `GYM ARC/Assets/TrainerVoices/make_voices.py` (one voice per character, pitch shift with pedalboard, 3 takes each a bit faster) and `process_voices.py` (trim, same RMS for every line, keeps the slowest take that fits the slot, never cuts a word).
+     - Kokoro speaks about 3 to 4 syllables a second: 1.2 s is 4 to 5 syllables.
+     - Check the words with faster-whisper (pass a 16 kHz array, not a file path). Laughs and one-word shouts ("Ha ha ha", "Woo!", "Charge!") get misread: write plain words instead.
+     - It reads calmly. Tell the owner shouted lines may sound flat, and give a `listen.html`.
 2. **Our own synthesis** in Python (numpy/scipy, sfxr-style) for UI blips, pops, bubbles and whooshes; CC0 recordings (Kenney, Freesound CC0) only with the licence line saved.
    - **Proven template: `scripts/make_ui_sounds.py`** (MM Outfit Catalog, 16 Nov; all 12 sounds Approved).
      - Building blocks: `bell`, `click`, `whoosh` (band sweep), `pop`, `mix`, `finish` (trim, fades, LUFS target, peak guard -1 dBFS).
@@ -28,6 +35,9 @@ For every animation, ability, pickup, UI action and zone, write a row: event | f
 
 ## 2b. Process (Python: numpy, scipy, soundfile, pyloudnorm, ffmpeg)
 - Trim the start silence (< 5 ms), 5-10 ms fade-in, fade the tail; mono for 3D sounds; 44.1/48 kHz OGG or MP3 (Roblox: under 20 MB, 7 min, 48 kHz).
+- Remove DC with a 60 Hz high-pass before trimming, never `x - mean`: a voice take with an offset put that offset into the silence and nothing was trimmed (30 Nov).
+- Voice lines: -18 dB RMS, peak -1 dB, Sound.Volume 1.2 at most (above that the peaks clip). `PlaybackLoudness` does not include Volume: compare sounds as loudness x Volume x group volume.
+- Moderation check without the page: in-page `fetch` of `/assets/user-auth/v1/assets/<id>?readMask=moderationResult` gives `moderationResult.moderationState`.
 - Layer by code when one take isn't enough (transient + body + tail, below).
 - Measure loudness with pyloudnorm; peak under -1 dBTP.
 - Let the owner hear it: render the animation with its sounds into an MP4 (or a listening page with every take) before uploading.

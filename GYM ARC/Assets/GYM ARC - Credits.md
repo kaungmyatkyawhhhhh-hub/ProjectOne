@@ -17,3 +17,9 @@ Code and tools made by other people that the game uses.
 - Where it lives: `ReplicatedStorage.Packages.Icon` (not edited, so it can be updated later). Backup in GitHub under `src/ReplicatedStorage/Packages/Icon`.
 - Links: DevForum thread "TopbarPlus" (devforum.roblox.com/t/topbarplus/1017485), docs at 1foreverhd.github.io/TopbarPlus.
 - Used in: [[GYM ARC - UI System]].
+
+## Kokoro-82M (by hexgrad) - trainer cutscene voices
+- What: an open text-to-speech model. It made the 38 trainer voice lines for the roll cutscene (30 Nov 2026), on our own PC.
+- Licence: Apache 2.0 (model and voices). Free for commercial use; no credit line is required in the game.
+- Where it came from: huggingface.co/hexgrad/Kokoro-82M, run with the `kokoro-onnx` Python package (github.com/thewh1teagle/kokoro-onnx, model files v1.0).
+- Where it lives: not in the game. Only the finished audio is uploaded (group audio). Table: [[GYM ARC - Trainer cutscene voices]].
