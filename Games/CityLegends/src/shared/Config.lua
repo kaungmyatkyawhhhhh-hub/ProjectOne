@@ -256,7 +256,7 @@ Config.YangonVenues = {
 		-- serviced-apartment tower's open ground floor facing Pyay Rd, the penthouse in its top floor (h = 312, 104 m), no
 		-- rooftop terrace (none in any photo); Kantharyar: the lobby inside the mall door on Kan Yeiktha Rd, the penthouse
 		-- on top of the residence tower (h = 253), its rooftop pool is real (roof). Old lots: 29226, 21923 / 39387, 39273
-		tower_aurum = { x = 28842, z = 21748, fx = -0.9877, fz = -0.1562, y = 64.77, inside = "LotteHotelYangon", h = 312, kerbDepth = 212, kerbY = 63.0 },
+		tower_aurum = { x = 28842, z = 21748, fx = -0.9877, fz = -0.1562, y = 63.5, inside = "LotteHotelYangon", h = 312, kerbDepth = 212, kerbY = 63.0 },
 		tower_skyline = { x = 36686.0, z = 24776.8, fx = 0, fz = 1, y = 34.0 },
 		tower_crown = { x = 39507.65, z = 39175.5, fx = -0.0036, fz = -1, y = 34.31, inside = "KantharyarCentre", top = { x = 39492, z = 39431, y = 34.31, fx = 0, fz = -1 }, h = 253, roof = true, kerbDepth = 56, kerbY = 37.36 },
 		realty = { x = 35426.2, z = 22115.1, fx = -0.991, fz = -0.136, y = 40.35, size = 80 },

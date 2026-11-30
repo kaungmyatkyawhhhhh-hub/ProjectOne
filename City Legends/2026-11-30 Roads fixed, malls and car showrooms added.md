@@ -158,4 +158,37 @@ Owner, 30 Nov: "check google 3d on roads how the enviroments and positions of th
   - The fast-travel spots are on Pyay Rd and Kan Yeiktha Rd.
 - **Not checked in Play:** riding the lifts, buying a penthouse, the party mode and the roof.
   - The Edit build of both runs with no errors.
-  - Lobby floors are at 65.0 / 34.6; penthouse floors at 342.9 / 253.5.
+  - Lobby floors are at 65.0 / 34.6; penthouse floors at 342.9 / 253.5 (Lotte: 1.27 lower since the second pass below, its ground is 63.5).
+
+## Lotte made closer to the real one (owner: "make the lotte hotel 1:1 as real life"; saved v2560)
+New references, both in the vault:
+- `Ref - Lotte Hotel lakeside pool and hotel tower (Google Maps, owner photo Jun 2022).png`.
+- `Ref - Lotte residences tower from Pyay Rd (Google Street View, Jun 2018).jpg`.
+- Google satellite at street zoom.
+Google Maps shows only a few photos without signing in; Street View works on Pyay Rd.
+
+Changes (`tools/yangon/RealTowers.luau`):
+- **Serviced-apartment tower:**
+  - The face to Pyay Rd stays flat; the long south-east side is now a smooth curve (bowed outline).
+  - The curved part rises 8 studs (about 2 floors) over the flat part, with a dark vertical recess where they meet, as in Street View.
+  - The glass is tinted darker blue-grey to match.
+- **Hotel tower:** its long south face bows out, with the rounded lake end.
+- **Podium:**
+  - Drive (north) side: grey stone band with silver fins.
+  - Lake sides: glass up to a thin white roof that overhangs, like the pavilion in the photo.
+- **Lakeside, moved to the south-east lobe at the water's edge** (the lake is at y 40, the terrace at 52 on a stone base):
+  - The 2-storey glass pavilion with mullions, a mid floor, a thin white overhanging roof and warm lights.
+  - The long infinity pool with a black rim on the lake edge.
+  - White loungers and umbrellas between them.
+  - The wooden deck with red bean bags at the east end, and royal palms.
+  - The old pool by the hotel's south side is gone; that spot is lawn again.
+- **Pyay Rd:**
+  - A tan stone boundary wall inside the pavement, with a gap for the walkway and a LOTTE HOTEL YANGON name plate.
+  - A row of shade trees on the pavement.
+- **Top floor:** the glass round the penthouse is tinted like the rest (30% clear) so it no longer shows as a pale band.
+- **Config:** the penthouse site's ground is now 63.5 (the curved outline changed the ground reading).
+
+Still not 1:1:
+- The hotel tower's exact floor count and height are estimated (16 floors, about 74 m).
+- Night lighting (the LED crown edge in the photo) is not built.
+- The drive's oval island is not checked against a photo.
