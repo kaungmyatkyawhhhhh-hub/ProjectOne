@@ -86,7 +86,8 @@ def spike(p, tones, base, r, h, n=5, lean=(0, 0), down=False):
     base = Vector(base); sgn = -1 if down else 1; tw = R.uniform(0, 1); pts = [base + Vector((lean[0], lean[1], sgn * h))]
     for k in range(n):
         a = 2 * math.pi * (k + tw) / n; e = Vector((math.cos(a), math.sin(a), 0))
-        pts += [base + e * r, base + e * r * 0.62 + Vector((lean[0] * 0.4, lean[1] * 0.4, sgn * h * 0.42))]
+        j1, j2 = 1 + R.uniform(-0.18, 0.18), 0.7 + R.uniform(-0.12, 0.12)        # chunky tooth, not a clean cone
+        pts += [base + e * r * j1, base + e * r * j2 + Vector((lean[0] * 0.4, lean[1] * 0.4, sgn * h * (0.36 + R.uniform(0, 0.1))))]
     hull(p, tones, pts)
 
 def poly(p, tone, pts, z=None):
@@ -151,10 +152,12 @@ spike("Stalac", ROCK, o + Vector((0.75, 0.3, 0.2)), 0.4, 1.3, 5, down=True)
 
 # ---------------------------------------------------------------- the giant geode (16 x 15 x 3.5), wall landmark
 o = prop("Geode"); cz = 7.0
-for k in range(11):                                              # rock shell: chunks round an arch, open at the floor
-    a = math.radians(-22 + k * 22.4); rx, rz = 6.9 + R.uniform(-0.4, 0.4), 6.6 + R.uniform(-0.3, 0.5)
+for k in range(14):                                              # rock shell: overlapping chunks round an arch, open at the floor
+    a = math.radians(-26 + k * 17.9); rx, rz = 6.8 + R.uniform(-0.3, 0.4), 6.5 + R.uniform(-0.3, 0.5)
     c = o + Vector((math.cos(a) * rx, -1.3, cz + math.sin(a) * rz))
-    rock("Geode", GROCK, c - Vector((0, 0, 1.4)), (3.6 + R.uniform(-0.5, 0.9), 4.2, 2.6 + R.uniform(-0.3, 0.6)), n=12, flat=False, jit=0.3)
+    rock("Geode", GROCK, c, (4.4 + R.uniform(-0.4, 0.9), 4.2, 3.6 + R.uniform(-0.3, 0.7)), n=12, flat=False, jit=0.3)
+back = [o + Vector((math.cos(math.radians(t)) * 7.3, -0.15, cz + math.sin(math.radians(t)) * 7.0)) for t in range(-30, 211, 24)]
+poly("Geode", "RockD", [o + Vector((6.4, -0.15, 0))] + back + [o + Vector((-6.4, -0.15, 0))])            # dark plate behind the gaps
 ring = [o + Vector((math.cos(a) * 6.2, -0.35, cz + math.sin(a) * 6.0)) for a in [math.radians(t) for t in range(-40, 221, 26)]]
 ring = [o + Vector((5.2, -0.35, 0))] + ring + [o + Vector((-5.2, -0.35, 0))]
 cen = o + Vector((0.3, 0.25, cz - 0.6))                          # the dark inner recess: a faceted fan, centre pushed back
@@ -162,10 +165,10 @@ for k in range(len(ring) - 1): add("Geode", "Inner" if k % 3 else "Inner2", [cen
 crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.6, 9.0, 6, 0.3)                 # the giant one
 for (x, z, dx, dz, ln, r) in ((-2.3, 1.2, -0.25, 1, 4.6, 0.8), (2.4, 1.0, 0.3, 1, 4.0, 0.75), (-1.0, 0.9, -0.1, 1, 3.2, 0.6), (1.2, 0.8, 0.12, 1, 3.4, 0.62)):
     crystal("Geode", CYAN, o + Vector((x, -1.9, z)), (dx, -0.12, dz), r, ln, 6, 0.32)                    # medium cyan, lower interior
-for a_deg, ln in ((18, 4.6), (52, 5.4), (88, 4.2), (124, 5.2), (158, 4.8), (196, 3.6)):                  # magenta, round the rim, pointing in
-    a = math.radians(a_deg); rim = o + Vector((math.cos(a) * 5.9, -1.5, cz + math.sin(a) * 5.7))
-    d = (o + Vector((R.uniform(-1.2, 1.2), -2.6, cz + R.uniform(0.5, 2.0))) - rim).normalized()
-    crystal("Geode", MAG, rim, d, 1.0, ln, 6, 0.3)
+for a_deg, ln in ((14, 3.0), (46, 3.6), (76, 2.6), (106, 3.4), (136, 2.8), (168, 3.4)):                  # magenta, round the rim, pointing in and out of the wall
+    a = math.radians(a_deg); rim = o + Vector((math.cos(a) * 5.6, -1.2, cz + math.sin(a) * 5.4))
+    d = Vector((-math.cos(a) * 0.8 + R.uniform(-0.2, 0.2), -0.55, -math.sin(a) * 0.8 + 0.25)).normalized()
+    crystal("Geode", MAG, rim, d, 0.72, ln, 6, 0.32)
 for (x, t) in ((-6.3, MAG), (-4.4, CYAN), (4.6, MAG), (6.4, CYAN)):                                      # small clusters, lower outer edges
     for j in range(3): crystal("Geode", t, o + Vector((x + (j - 1) * 0.45, -3.2, 0.2)), ((j - 1) * 0.35, -0.1, 1), 0.34, 1.5 + R.uniform(0, 1.0), 5, 0.35)
 for x in (-7.4, -3.4, 0.2, 3.6, 7.3): rock("Geode", ROCK, o + Vector((x, -3.0 + R.uniform(-0.3, 0.3), 0)), (3.2, 2.2, 1.3), n=10)
@@ -200,9 +203,9 @@ o = prop("ClusterS")
 for (x, dx, r, ln) in ((0, 0.05, 0.36, 1.7), (-0.45, -0.55, 0.28, 1.2), (0.45, 0.6, 0.26, 1.05)):
     crystal("ClusterS", CRY, o + Vector((x, 0, -0.05)), (dx, R.uniform(-0.2, 0.2), 1), r, ln, 5, 0.34)
 o = prop("StalagA")
-spike("StalagA", ROCK, o, 0.75, 4.2, 6, (0.15, 0.05)); spike("StalagA", ROCK, o + Vector((1.1, -0.4, 0)), 0.55, 2.5, 5, (0.1, -0.1)); spike("StalagA", ROCK, o + Vector((-0.8, -0.7, 0)), 0.36, 1.25, 5)
+spike("StalagA", ROCK, o, 0.95, 4.0, 6, (0.3, 0.1)); spike("StalagA", ROCK, o + Vector((1.25, -0.4, 0)), 0.7, 2.4, 5, (0.2, -0.15)); spike("StalagA", ROCK, o + Vector((-0.9, -0.7, 0)), 0.5, 1.25, 5)
 o = prop("StalagB")
-spike("StalagB", ROCK, o, 0.55, 2.6, 5, (-0.1, 0.05)); spike("StalagB", ROCK, o + Vector((0.8, 0.3, 0)), 0.34, 1.3, 5); spike("StalagB", ROCK, o + Vector((-0.6, -0.5, 0)), 0.3, 1.0, 5)
+spike("StalagB", ROCK, o, 0.75, 2.5, 5, (-0.2, 0.1)); spike("StalagB", ROCK, o + Vector((0.95, 0.3, 0)), 0.5, 1.3, 5, (0.1, 0)); spike("StalagB", ROCK, o + Vector((-0.7, -0.5, 0)), 0.42, 1.0, 5)
 
 # ---------------------------------------------------------------- crates, barrel, ore
 def crate(name, s, lid=True):
@@ -296,18 +299,13 @@ cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.ob
 sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "FLAT"; sh.color_type = "MATERIAL"
 sc.world = sc.world or bpy.data.worlds.new("W"); sc.display.shading.background_type = "VIEWPORT"; sc.display.shading.background_color = (1, 0, 1)
 sc.render.film_transparent = False; sc.view_settings.view_transform = "Standard"
-cam.data.type = "ORTHO"
-def shot(name, i0, i1, zc, scale, top=False, res=(1800, 520)):
-    cx = (i0 + i1) / 2 * STEP; cam.data.ortho_scale = scale; sc.render.resolution_x, sc.render.resolution_y = res
-    if top: cam.location = Vector((cx, -6, 60)); cam.rotation_euler = (math.radians(12), 0, 0)
-    else: cam.location = Vector((cx, -80, zc)); cam.rotation_euler = (math.radians(90), 0, 0)
-    sc.render.filepath = os.path.join(HERE, "gate", name); bpy.ops.render.render(write_still=True)
-idx = {p: i for i, p in enumerate(PROPS)}
-shot("k4_row1.png", idx["Frame"], idx["Stalac"], 7, (idx["Stalac"] - idx["Frame"] + 1) * STEP)
-shot("k4_geode.png", idx["Geode"], idx["Geode"], 7.5, 22, res=(1000, 900))
-shot("k4_row2.png", idx["LedgeA"], idx["StalagB"], 6, (idx["StalagB"] - idx["LedgeA"] + 1) * STEP)
-shot("k4_row3.png", idx["Crate"], idx["Pool"], 1.5, (idx["Pool"] - idx["Crate"] + 1) * STEP, res=(1800, 300))
-shot("k4_row3_top.png", idx["Crate"], idx["Pool"], 0, (idx["Pool"] - idx["Crate"] + 1) * STEP, top=True, res=(1800, 400))
+cam.data.type = "ORTHO"; sc.render.resolution_x = sc.render.resolution_y = 420
+for i, p in enumerate(PROPS):
+    vs = [Vector(v) for (q, t), (V, F) in G.items() if q == p for v in V]
+    lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs))); hi = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+    c = (lo + hi) / 2; d = Vector((0.55, -1, 0.45)).normalized()
+    cam.location = c + d * 80; cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); cam.data.ortho_scale = (hi - lo).length * 1.05
+    sc.render.filepath = os.path.join(HERE, "gate", f"k4_{i:02d}_{p}.png"); bpy.ops.render.render(write_still=True)
 bpy.data.objects.remove(cam, do_unlink=True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "GemKit4.glb"), export_format="GLB", export_yup=True, export_apply=True)
 print("glb", os.path.getsize(os.path.join(HERE, "GemKit4.glb")))
