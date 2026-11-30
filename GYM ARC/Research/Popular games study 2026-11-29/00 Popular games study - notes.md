@@ -112,3 +112,9 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **After PLAY:** the camera drops behind you and, for the first seconds, every HUD button gets a white name tag with a teal arrow pointing at it ("Avatar Editor ->", "Tools ->", "Animations ->", "Vehicle ->", "House ->", "<- Quick Chat"). ![[11 Brookhaven/hud_labels.png]]
 - **HUD:** five square picture buttons down the right edge, a "FREE" tab and the shop basket on the left edge, the clock ("9:48 AM Monday"), "Home Cams" and "Family" at the top, a settings gear bottom left. No currency, no bars.
 - Played about 1 minute.
+
+## 12. Adopt Me! (86% likes, 502K playing, running its Christmas event)
+![[12 Adopt Me/loading.png]]
+- **Loading:** 7 s. A bright blue background with a faint pattern of the game's icons, ONE picture in the middle framed like a tilted polaroid (this update's key art, with the logo stuck over its top edge like a sticker), a small spinning ring and one status line under it ("LOADING CONTENT..." then "LOADING SAVE..."), the studio mark top right. No bar, no percent, no tips. The picture is the same art as the game's thumbnail, so the page and the loading screen match. ![[12 Adopt Me/loading_timeline.jpg]]
+- **Then a white flash** and a small card in the middle of the blurred, snowy live world (the camera drifting over the Christmas map): the logo, the update art again, "Welcome to Adopt Me!", two lines of terms, one big green **"Play!"** and a small orange news button with a red sparkle badge. Under the card: a "Home" marker already visible in the world. ![[12 Adopt Me/welcome_card.png]]
+- Not played further: their Play button also accepts their Terms of Service, which is the owner's call, so it was not pressed.
