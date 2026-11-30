@@ -238,17 +238,19 @@ def wardrobe():
     torus(0.15, 0.045, (0, 0, 2.1), GREY, (R90, 0, 0), arc=250)
 
 def menu():
-    # MENU = your gym locker (review r2: four cubes read as a generic app launcher)
-    box((1.25, 0.9, 2.0), (0, 0, 1.08), BLUE, 0.07)                             # the body
-    box((1.33, 0.98, 0.16), (0, 0, 2.1), BLUE_D, 0.04)                          # top cap
-    box((1.33, 0.98, 0.14), (0, 0, 0.07), NAVY, 0.03)                           # the plinth
-    box((1.02, 0.08, 1.7), (0, -0.44, 1.08), BLUE_L, 0.05)                      # the door
+    # MENU = your gym locker (review r2: four cubes read as a generic app launcher; r3: wider, a lighter door, a bigger
+    # handle and vents so it reads at tile size)
+    FRONT = "#5999DD"
+    box((1.5, 0.95, 1.9), (0, 0, 1.03), BLUE, 0.07)                             # the body
+    box((1.6, 1.03, 0.18), (0, 0, 2.02), BLUE_D, 0.04)                          # top cap
+    box((1.6, 1.03, 0.14), (0, 0, 0.07), NAVY, 0.03)                            # the plinth
+    box((1.24, 0.1, 1.6), (0, -0.47, 1.03), FRONT, 0.06)                        # the door
     for i in range(3):
-        box((0.6, 0.06, 0.08), (0, -0.48, 1.72 - i * 0.16), BLUE_D, 0.01)       # vents
-    box((0.14, 0.1, 0.36), (0.34, -0.5, 1.0), YELLOW, 0.03)                     # handle
-    box((0.34, 0.06, 0.2), (-0.14, -0.49, 1.02), WHITE, 0.02)                   # the number plate
-    box((0.08, 0.1, 0.16), (-0.5, -0.46, 1.6), GREY, 0.01)                      # hinges
-    box((0.08, 0.1, 0.16), (-0.5, -0.46, 0.5), GREY, 0.01)
+        box((0.8, 0.08, 0.12), (0, -0.52, 1.62 - i * 0.22), BLUE_D, 0.02)       # vents
+    box((0.2, 0.14, 0.5), (0.4, -0.55, 0.78), YELLOW, 0.04)                     # handle
+    box((0.42, 0.08, 0.26), (-0.2, -0.53, 0.8), WHITE, 0.03)                    # the number plate
+    box((0.1, 0.12, 0.2), (-0.6, -0.49, 1.55), GREY, 0.01)                      # hinges
+    box((0.1, 0.12, 0.2), (-0.6, -0.49, 0.5), GREY, 0.01)
 
 def quests():
     box((1.4, 0.16, 1.9), (0, 0, 0.95), GREEN, 0.08)                         # board
