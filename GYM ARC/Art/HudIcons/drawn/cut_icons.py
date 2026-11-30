@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 SHEETS = [
-    ("sheet1_raw.jpg", ["shop", "trainers", "inventory", "stats", "menu", "muscles"]),
+    ("sheet1_raw.jpg", ["shop", "trainers", "inventory", "stats", "menu", "muscles_alt", "muscles"]),  # (Gemini drew the arm twice)
     ("sheet2_raw.jpg", ["genetics", "poses", "crew", "pumpshop", "wardrobe", "quests"]),
 ]
 KEY = np.array([255, 0, 255], dtype=np.float32)
@@ -51,12 +51,12 @@ def key(im):
     return np.dstack([rgb, alpha * 255]).astype(np.uint8)
 
 
-def pieces(rgba):
+def pieces(rgba, count):
     solid = rgba[..., 3] > 40
     solid = ndimage.binary_closing(solid, iterations=4)
     lab, n = ndimage.label(solid)
     sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-    keep = sorted(range(1, n + 1), key=lambda i: -sizes[i - 1])[:6]
+    keep = sorted(range(1, n + 1), key=lambda i: -sizes[i - 1])[:count]
     boxes = []
     for i in keep:
         ys, xs = np.where(lab == i)
@@ -89,7 +89,7 @@ for sheet, names in SHEETS:
         print("missing", sheet)
         continue
     rgba = key(Image.open(path))
-    boxes, lab = pieces(rgba)
+    boxes, lab = pieces(rgba, len(names))
     assert len(boxes) == len(names), (sheet, len(boxes))
     for (x0, y0, x1, y1, i), name in zip(boxes, names):
         cut = rgba[y0:y1, x0:x1].copy()
