@@ -183,6 +183,11 @@ Everything is in `references/develuper-style.md`. The short version:
   - **`TextWrapped = false` turns `TextScaled` off,** and labels fall back to TextSize 8. Re-enable TextScaled afterwards.
   - **To review all signs:** clone each SurfaceGui's children into a ScreenGui contact sheet in StarterGui, scaled with UIScale. The sheet needs `ZIndexBehavior = Sibling`, or the panels vanish. Wide (10:1) signs look tiny on a sheet; check them in the world.
   - **Never put a glow behind the game logo** on the loading screen or menu (owner: "makes it look worse"). On a Christmas update, hue-shift the logo to Christmas red.
+- **Loading screens: what 15 popular games do (30 Nov 2026 study, `GYM ARC/Research/Popular games study 2026-11-29`).** The owner called our slideshow loader + separate menu "bad", and the study agrees:
+  - Nobody uses a picture slideshow. It is one still image (Gym Monster, Adopt Me) or the blurred live world (Grow a Garden, Brookhaven), or nothing.
+  - Nobody has a loading screen AND a separate menu. One screen, and if it has a button it is ONE button (PLAY, or "Click Anywhere to Play") sitting on the live world.
+  - Spend the effort on the first 10 seconds after it: one free reward with one Claim, or a short skippable story, or one goal sentence with an arrow.
+  - One tip line with one coloured key word; Skip once the wait passes a few seconds.
 - **A fresh upload can fail to load for good.** One tile in four kept returning `Failure` for minutes. Re-upload a renamed copy instead of waiting, and check every new id loads (ImageLabel + `PreloadAsync` retry) before swapping it in.
 - **`screen_capture` lags behind Luau state.** Capture right after the state check, with no long waits, or you get the previous slide.
 

@@ -42,5 +42,14 @@ Example (PowerShell): `& "C:\Users\kaung\.claude\skills\play-roblox\rbx.exe" "ke
 7. Log the real clock (`Get-Date`), not your own sense of time: it drifts badly.
 8. A UI window: close with its X (top right). Scroll lists with the wheel over them.
 
+## Studying many games in a row (30 Nov 2026, 15-game study)
+- **`click X Y` uses the scale of the LAST `shot`.** After a 640-wide shot, coordinates read off an earlier 1280 image land in the wrong place. Take a 1280 shot right before clicking, and keep helper scripts to one width.
+- **Joining a game:** `roblox://` links are not registered on this PC. Use the app: click the search box (665,24 on a 1280 shot), `type` the name, `key enter`, wait 6 s, shot, then click the big blue Play (326,458).
+- **Leaving:** `key esc; wait 1000; key l; wait 800; key enter; wait 7500`. Some games swallow the first Esc (Dress To Impress): shot and check the Leave menu is up before pressing L. After leaving you may land on the game's page: close it with the X (90,33).
+- **Timing a loading screen:** click Play, then loop `shot f<NN>_<seconds>.png 640` every ~0.45 s for 45 frames and paste them into one contact sheet (5 per row, the name over each). One Read shows the whole timeline.
+- **"Join Error ... HTTP 529"** is Roblox, not the game. Retry once, then pick another game.
+- **Stop at any Play button that also accepts Terms of Service** (Adopt Me): that is the owner's call.
+- Be honest about minutes: log `Get-Date` at each join and leave, and report the real time per game.
+
 ## Game notes
 Per-game controls live in the vault, e.g. `Celestial Incremental/Research/2026-11-01 Regrowth Incremental - play log and how to play.md` (HOW TO PLAY section). Read it before playing that game, and add what you learn.
