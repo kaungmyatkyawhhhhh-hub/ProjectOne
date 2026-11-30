@@ -123,6 +123,54 @@ function M.undo(name: string): string
 	return string.format("%s undone, %d shells back", nm, n)
 end
 
+-- night: every wall face with a day tile gets its night picture (same grid, tools/yangon/city/
+-- landmark_textures_malls_night.py) on a SurfaceGui tagged LampHalo, which WorldFx shows at night only
+local NIGHT = {
+	[TEX.junction] = "rbxassetid://132975769623105",
+	[TEX.tband] = "rbxassetid://92671029542411",
+	[TEX.hteal] = "rbxassetid://87767001765128",
+	[TEX.hpanel] = "rbxassetid://125067296605810",
+	[TEX.mtower] = "rbxassetid://95164764742107",
+	[TEX.tres] = "rbxassetid://71193463115439",
+}
+function M.night(name: string): string
+	local root = workspace.Yangon1to1.Landmarks:FindFirstChild(NAMES[name])
+	if not root then
+		return "no " .. tostring(NAMES[name])
+	end
+	local n = 0
+	for _, t in root:GetDescendants() do
+		if t:IsA("Texture") and NIGHT[t.Texture] then
+			local p = t.Parent :: BasePart
+			local nm = "Night_" .. t.Face.Name
+			if not p:FindFirstChild(nm) then
+				local w = if t.Face == Enum.NormalId.Left or t.Face == Enum.NormalId.Right then p.Size.Z else p.Size.X
+				local h = if t.Face == Enum.NormalId.Top or t.Face == Enum.NormalId.Bottom then p.Size.Z else p.Size.Y
+				local pps = math.clamp(700 / math.max(w, h), 1, 10)
+				local g = Instance.new("SurfaceGui")
+				g.Name = nm
+				g.Face = t.Face
+				g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				g.PixelsPerStud = pps
+				g.LightInfluence = 0.2
+				g.MaxDistance = 2500
+				g.Enabled = false
+				local img = Instance.new("ImageLabel")
+				img.Size = UDim2.fromScale(1, 1)
+				img.BackgroundTransparency = 1
+				img.Image = NIGHT[t.Texture]
+				img.ScaleType = Enum.ScaleType.Tile
+				img.TileSize = UDim2.fromOffset(t.StudsPerTileU * pps, t.StudsPerTileV * pps)
+				img.Parent = g
+				g.Parent = p
+				CollectionService:AddTag(g, "LampHalo")
+				n += 1
+			end
+		end
+	end
+	return n .. " night faces"
+end
+
 function M.build(name: string): string
 	M.undo(name)
 	local L = require(ServerStorage.ClaudeTools.LandmarkLook:Clone()) :: any
@@ -544,8 +592,10 @@ function M.build(name: string): string
 			local p = Vector2.new(data.office[bi][1], data.office[bi][2])
 			local q = Vector2.new(data.office[bi % #data.office + 1][1], data.office[bi % #data.office + 1][2])
 			local left = outward(data.office, p, q)
-			local scr = L.skin(off, "LEDScreen", p, q, G + 40, G + 300, 1.3, TEX.led, (q - p).Magnitude / 1, 260, { left = left, thick = 0.4, color = Color3.fromRGB(14, 16, 20), exact = true })
+			-- (3.3 out: at 1.3 the wall's night picture showed through it from a distance)
+			local scr = L.skin(off, "LEDScreen", p, q, G + 40, G + 300, 3.3, TEX.led, (q - p).Magnitude / 1, 260, { left = left, thick = 0.4, color = Color3.fromRGB(14, 16, 20), exact = true })
 			scr.Material = Enum.Material.SmoothPlastic
+			CollectionService:AddTag(scr, "LampGlow") -- (glows at night)
 		end
 		block(root, "Tower3", data.tower3, G, G + 260, { { 0, 30, TEX.tband, 30, 30, WHITE }, { 30, 260, TEX.tband, 30, 25, WHITE } }, Color3.fromRGB(150, 150, 152))
 		-- the low mall blocks: 7 storeys, glass with a white band at every floor, rounded ends, a colonnade
@@ -619,6 +669,7 @@ function M.build(name: string): string
 		end
 	end
 	root.Parent = Y.Landmarks
+	table.insert(notes, M.night(name))
 	table.insert(notes, string.format("ground %.1f, %d props skipped (on a lane)", G, skipped))
 	return string.format("%s built: %d parts; %s", NAMES[name], L.count(), table.concat(notes, "; "))
 end
