@@ -188,6 +188,7 @@ Everything is in `references/develuper-style.md`. The short version:
   - Nobody has a loading screen AND a separate menu. One screen, and if it has a button it is ONE button (PLAY, or "Click Anywhere to Play") sitting on the live world.
   - Spend the effort on the first 10 seconds after it: one free reward with one Claim, or a short skippable story, or one goal sentence with an arrow.
   - One tip line with one coloured key word; Skip once the wait passes a few seconds.
+  - **How GYM ARC did it (30 Nov, 10/10 from both in 3 rounds):** the loading ScreenGui keeps one picture until the menu's flyover is ready, then tweens its background and picture to transparent over the live map; at 100% the bar is swapped for PLAY. PLAY only sets a LocalPlayer attribute; the old menu script keeps its `play()` and is never shown. Traps: a HUD guard that waited to "see" the menu screen held the HUD for 20 s (give it the played attribute); an NPC statue streamed in late and popped in on the flyover's first shot (open on scenery that is always there); `start_stop_play` stop takes several seconds, so check `get_studio_state` says Edit before editing.
 - **A fresh upload can fail to load for good.** One tile in four kept returning `Failure` for minutes. Re-upload a renamed copy instead of waiting, and check every new id loads (ImageLabel + `PreloadAsync` retry) before swapping it in.
 - **`screen_capture` lags behind Luau state.** Capture right after the state check, with no long waits, or you get the previous slide.
 
