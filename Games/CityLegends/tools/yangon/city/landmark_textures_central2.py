@@ -91,3 +91,41 @@ if __name__ == "__main__":
     out = os.path.join(LT.HERE, "..", "..", "..", "imports", "textures", "central")
     tower_frame(out)
     print("ok")
+
+
+def tower_frame_night(out):
+    """the same frame at night (30 Nov): dark concrete, about 40 % of the balcony rooms lit warm behind their doors.
+    It covers 2 x 2 day tiles (4 bays x 4 floors) so the lit rooms do not repeat as a checkerboard."""
+    random.seed(13)
+    CON = (58, 56, 54)
+    img = Image.new("RGB", (S, S), CON)
+    d = ImageDraw.Draw(img)
+    n = 4
+    bw, fh = S // n, S // n
+    col, slab, up = 105 // 2, 150 // 2, 120 // 2
+    for f in range(n):
+        y = f * fh
+        for b in range(n):
+            x0, x1 = b * bw + col, (b + 1) * bw - col
+            top, bot = y + slab, y + fh - up
+            r = random.random()
+            if r < 0.32:
+                c0, c1 = (255, 210, 150), (210, 150, 90)
+            elif r < 0.42:
+                c0, c1 = (226, 230, 236), (180, 188, 198)
+            else:
+                c0, c1 = (24, 22, 24), (16, 14, 16)
+            img.paste(LT.vgrad(x1 - x0, bot - top, c0, c1), (x0, top))
+            d = ImageDraw.Draw(img)
+            if r < 0.42:
+                for k in range(1, 4):
+                    xx = x0 + (x1 - x0) * k // 4
+                    d.rectangle([xx - 3, top, xx + 3, bot], fill=LT.mul(c1, 0.45))
+            d.rectangle([x0, y + fh - up, x1, y + fh], fill=LT.mul(CON, 0.9))
+            d.rectangle([x0, bot - 75, x1, bot - 69], fill=(70, 68, 66))
+        d.rectangle([0, y, S, y + slab], fill=LT.mul(CON, 1.05))
+    LT.save(img, out, "central_tower_frame_night")
+
+
+if __name__ == "__main__" and "night" in __import__("sys").argv:
+    tower_frame_night(os.path.join(LT.HERE, "..", "..", "..", "imports", "textures", "central"))

@@ -273,6 +273,44 @@ function M.novotelNight(): string
 	return "novotel night faces " .. n
 end
 
+-- The Central's towers at night: the concrete frame tile's night picture (same grid, 1 : 1), about half the balcony
+-- rooms lit (tools/yangon/city/landmark_textures_central2.py night); the picture covers 2 x 2 day tiles.
+function M.centralNight(): string
+	local R = workspace.Yangon1to1.Landmarks.TheCentral
+	local CS = game:GetService("CollectionService")
+	local n = 0
+	for _, t in R:GetDescendants() do
+		if t:IsA("Texture") and t.Texture == TOWER_NEW then
+			local p = t.Parent :: BasePart
+			local nm = "TowerNight_" .. t.Face.Name
+			if not p:FindFirstChild(nm) then
+				local w = if t.Face == Enum.NormalId.Left or t.Face == Enum.NormalId.Right then p.Size.Z else p.Size.X
+				local h = p.Size.Y
+				local pps = math.clamp(700 / math.max(w, h), 1, 10)
+				local g = Instance.new("SurfaceGui")
+				g.Name = nm
+				g.Face = t.Face
+				g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				g.PixelsPerStud = pps
+				g.LightInfluence = 0.2
+				g.MaxDistance = 2500
+				g.Enabled = false
+				local img = Instance.new("ImageLabel")
+				img.Size = UDim2.fromScale(1, 1)
+				img.BackgroundTransparency = 1
+				img.Image = "rbxassetid://136973388111863" -- (4 bays x 4 floors: covers 2 x 2 day tiles)
+				img.ScaleType = Enum.ScaleType.Tile
+				img.TileSize = UDim2.fromOffset(t.StudsPerTileU * 2 * pps, t.StudsPerTileV * 2 * pps)
+				img.Parent = g
+				g.Parent = p
+				CS:AddTag(g, "LampHalo")
+				n += 1
+			end
+		end
+	end
+	return "central night faces " .. n
+end
+
 function M.centralUndo(): string
 	local R = root()
 	local cs = R.CornerSign
