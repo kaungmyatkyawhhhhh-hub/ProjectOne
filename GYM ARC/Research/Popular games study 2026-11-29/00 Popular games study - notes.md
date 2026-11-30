@@ -118,3 +118,16 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **Loading:** 7 s. A bright blue background with a faint pattern of the game's icons, ONE picture in the middle framed like a tilted polaroid (this update's key art, with the logo stuck over its top edge like a sticker), a small spinning ring and one status line under it ("LOADING CONTENT..." then "LOADING SAVE..."), the studio mark top right. No bar, no percent, no tips. The picture is the same art as the game's thumbnail, so the page and the loading screen match. ![[12 Adopt Me/loading_timeline.jpg]]
 - **Then a white flash** and a small card in the middle of the blurred, snowy live world (the camera drifting over the Christmas map): the logo, the update art again, "Welcome to Adopt Me!", two lines of terms, one big green **"Play!"** and a small orange news button with a red sparkle badge. Under the card: a "Home" marker already visible in the world. ![[12 Adopt Me/welcome_card.png]]
 - Not played further: their Play button also accepts their Terms of Service, which is the owner's call, so it was not pressed.
+
+## 13. 99 Nights in the Forest (90% likes, 150K playing)
+![[13 99 Nights in the Forest/story_comic.png]]
+- **Loading: none of its own.** 3 s after pressing Play you are in the lobby.
+- **The first screen tells the story as a 4-panel comic.** A dark panel over the live lobby; a red line on top ("THIS GAME IS BASED ON A TRUE STORY. SOME DETAILS HAVE BEEN CHANGED"); four black-and-white drawings, each with two or three lines under it and the key words in bold ("a **DEER** standing on two legs", "**4 CHILDREN** went missing", the locked gate, "You have **99 NIGHTS** to unravel the mysteries"); one green PLAY. It takes 10 seconds to read and you know the goal and the game's name makes sense.
+- **Lobby:** every player carries their record over the head: a calendar icon with the most days survived ("509", "70", "29") and their class badge. The HUD is two buttons (classes, a medal) and a gem count with a green "+". Party pads show "0/5" and "Creating...". ![[13 99 Nights in the Forest/lobby.png]]
+- Played about 1 minute (lobby only; a run needs a party).
+
+## 14. Dress To Impress (90% likes, 63K playing)
+- **Loading: none of its own.** A second of blue sky, a hop to a round server, and at 7 s you are standing in the lobby of a live round. One small friendly line sits at the bottom for 5 s more ("Loading... shouldn't take too long!") while everything is already usable. ![[14 Dress to Impress/loading_timeline.jpg]]
+- **First screen:** the round state in big pink outlined letters ("Intermission") with its timer and a "Pick Theme" pill; eight sale sets floating in the room with the old price crossed out and "HURRY! SALE ENDS IN: 15h 57m 58s"; your rank title over your head ("Rising Star"). ![[14 Dress to Impress/first_screen.png]]
+- **HUD:** four pink pills bottom left (Open Menu with a red "!", Teleport, Speed, Sale with its countdown above it), three counters top right. One colour, one pill shape, one font for the whole game.
+- Played about 1 minute.
