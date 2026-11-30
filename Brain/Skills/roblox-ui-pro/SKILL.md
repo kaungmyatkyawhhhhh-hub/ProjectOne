@@ -75,6 +75,14 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - buttons drawn by a second code path (GYM ARC's "chrome" buttons) must use the same face as the rest, or they stay behind as the old look;
   - in GYM ARC the lever is `Theme.Surfaces` (panel, hud_box, card, well, chip, pill) plus `Kit.Modal`'s `HeaderPlate`;
   - after changing a lever, open every window once: the wider close button and thicker pills can make a tight header row overlap (Trainers).
+- **Icons and art style, same day (owner: "they look fake", then "black + transparent + some vfx art + animations + motion vfx + sfx would go better than just this blue accent", then "glass like iphone's liquid glass & tds liquid glass design are good").**
+  - Never build a UI icon from primitives in code (a "bicep" made of a ball on a tube is not an arm). Icons are drawn art of the real object: generate a sheet in Gemini with the owner's own approved icons attached as the style reference, flat magenta background, six per sheet, "each object must look like the real thing"; cut with `GYM ARC/Art/HudIcons/drawn/cut_icons.py` (border flood key, a soft global pass for enclosed pockets, 2 px defringe, a dark outline).
+  - Let ChatGPT and Gemini STUDY top games' icons before building (rules first, then judge ours icon by icon), not only score after. Their study of the block icons: 7.2 and 5.0; the drawn set: 8 to 9 per icon from Gemini.
+  - An icon on a tile of its own hue merges into one mass (blue chart on a blue tile). The tile is neutral glass; the icon carries the colour.
+  - Liquid glass in Roblox (no real backdrop blur): a black face at 0.3 to 0.45 transparency, a soft dark edge at about 0.4 transparency instead of a thick outline, and a white rim stroke with a vertical UIGradient on the stroke (opaque at the top, gone by three quarters down) so light seems caught on the top edge.
+  - UI must move and sound: icons float and tilt a little, a light band sweeps across glass now and then, hover pops with a tick. Honour reduced motion.
+  - A fresh image upload that stays blank while its neighbours load is held in moderation: upload a slightly resized copy for a new asset id.
+  - TopbarPlus pills overlap when their words are too long for the screen: shorten the widest pill on narrow screens. `string.gsub` returns two values, so never nest two gsubs, and "·" is two bytes, so it cannot take a `?`.
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

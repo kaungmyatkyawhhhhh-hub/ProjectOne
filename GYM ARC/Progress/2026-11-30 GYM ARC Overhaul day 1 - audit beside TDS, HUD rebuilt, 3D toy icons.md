@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2313 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2317 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -148,6 +148,27 @@ Found in this pass, not fixed:
 - **Trainers window:** the close button sits on top of the EVOLUTIONS button at the right end of the header row (`trainers_window_close_overlaps_evolutions.jpg`). The row is too tight for its pills.
 - The MENU drawer, the boost tiles at the bottom left and the height bar's track are still plain.
 - The Daily, Stats, Settings, Crew, Pump Shop and Christmas windows were not opened in this pass; they take the same kit frames and buttons.
+
+## Drawn icons and liquid glass (saved v2317)
+Owner, 30 Nov, in order: the HUD icons "look fake" (a bicep built from a ball and a tube is not an arm); he doubted the icons were ever rated 10/10 and asked whether the reviewers had studied what icons should look like; "the blue accent looks weird"; "black + transparent + some vfx art + animations + motion vfx + sfx would go better"; "glass like iphone's liquid glass & tds liquid glass design are good". Images: `icons_study_r1.jpg`, `icons_study_r2.jpg`, `hud_icons_drawn_sheet.jpg`, `before_after_black_glass.jpg`.
+
+### The icon study
+The icons had never been reviewed by themselves, only as part of the HUD. Both reviewers studied three reference HUDs first, then judged ours: ChatGPT 7.2/10 for the set (reference B 9.0), Gemini 5.0/10. Both: blue icons on blue tiles merge into one mass; facets read as noise at 48 px; the art looks like props, not interface icons.
+
+### What changed
+- **HUD icons:** twelve drawn icons of the real objects (shop bag, whistle, backpack, chart, menu squares, flexed arm, DNA, bodybuilder statue, three people, shaker, tank top, clipboard), generated in Gemini with the owner's own shop icons as the style reference, cut out with a dark outline. Files and scripts: `GYM ARC/Art/HudIcons/drawn/`. Gemini's re-score: 8.0 to 9.0 per icon. ChatGPT's re-score was not read before the direction changed.
+- **Whole kit to liquid glass:** every surface is black and see-through with a soft dark edge and light on its top rim (`Theme.Colors`, `Theme.Alpha`, the three sheens, `Theme.Surfaces`); 175 hard-coded navy colours in 39 UI scripts went to black; quiet buttons are graphite; the window header plate is dark glass.
+- **HUD tiles:** black glass with a light top rim. The reviewers' per-tile colour table is kept in `Config/HudIcons.TileColorsStudy` for reference but not used.
+- **Motion and sound on the tiles:** each icon floats and tilts a little, a light band sweeps across the tile every 6 to 11 s, hover pops the icon with a tick. Still under reduced motion.
+- **Top bar (his third screenshot):** the pills ran into each other and the SHOW pill's left end was cut flat, because the words were too long for the screen. On a narrow screen the show pill is now the trophy and the time alone; the pills are separate again.
+- **Boss portraits:** recomposited on a black glass tile (`BossPortraits/portraits.py`; the navy version is `portraits_navy.py`).
+- Old copies: `ServerStorage.Theme_BeforeBlack30Nov`, `HudIcons_BeforeDrawn30Nov`, `SideMenu_BeforeDrawn30Nov`.
+
+### Not done
+- The top bar icons (coin, candy cane, trophy, gift, calendar, gear), the boost icons and every other small icon are still the old block models. They need the same drawn treatment.
+- Motion and sound are only on the HUD tiles so far. Windows, cards, the objective card and the top bar are still static.
+- The Store and the other windows were not re-checked after the glass change; phone size was not re-checked.
+- Seen twice in these runs: after the Benny scene the camera sat inside a brick pillar by the spawn, so half the screen was wall (`hud_liquid_glass_pc_camera_in_wall.jpg`). That is a spawn / camera problem in the world.
 
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.

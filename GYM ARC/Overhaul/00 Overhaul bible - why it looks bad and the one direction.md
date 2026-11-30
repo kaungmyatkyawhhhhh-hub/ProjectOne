@@ -41,6 +41,13 @@ The sign revamp scored 10/10 from ChatGPT and the owner still called the signs u
 - First ask "what makes ours look amateur next to it?", fix that, and only then ask for the score.
 - 10/10 from both still required, but a score without the side-by-side doesn't count.
 
+## Direction update, 30 Nov evening: liquid glass
+The owner rejected the navy "Toy Sports Arcade" surfaces and the block-model icons below, and chose: black, see-through liquid glass (like iPhone's and TDS's), drawn icons of real objects, and UI that moves and sounds. Where this section and the older text disagree, this section wins.
+- Surfaces: black glass over the world, a soft dark edge, light on the top rim. No navy, no blue accent on panels, tiles or pills.
+- Icons: drawn art of the real object in the style of the owner's shop icons. Never built from primitives in code.
+- Colour by job still holds for buttons and rewards (green go / buy, red close, yellow rewards).
+- Motion and sound are part of "finished": idle motion, light sweeps, hover pops, ticks.
+
 ## The one direction: Toy Sports Arcade
 Both reviewers landed on the same idea (ChatGPT: "Saturday Morning Sports Arcade"; Gemini: "Stylized Toybox Gym"). A premium sports toy line turned into a Roblox world: chunky, athletic, colourful, tactile. Not casino, not realistic, not black-and-gold luxury.
 
