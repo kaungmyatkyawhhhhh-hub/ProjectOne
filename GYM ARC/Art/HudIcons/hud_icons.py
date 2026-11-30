@@ -139,17 +139,17 @@ def shop():
     star(0.38, 0.17, 0.12, (0, -0.44, 0.74), YELLOW)
 
 def stats():
-    box((2.0, 0.8, 0.16), (0, 0, 0.08), NAVY, 0.04)
-    for x, h, c in ((-0.62, 0.6, BLUE_L), (0, 1.0, BLUE), (0.62, 1.45, BLUE_D)):
-        box((0.5, 0.56, h), (x, 0, 0.16 + h / 2), c, 0.06)
+    box((2.2, 0.9, 0.18), (0, 0, 0.09), NAVY, 0.04)
+    for x, h, c in ((-0.7, 0.7, BLUE_L), (0, 1.15, BLUE), (0.7, 1.6, BLUE_D)):
+        box((0.6, 0.62, h), (x, 0, 0.18 + h / 2), c, 0.07)
     # the gold arrow rising over the bars (shaft + head on one line, 34 degrees up)
     th = math.radians(34)
     d = Vector((math.cos(th), 0, math.sin(th)))
-    mid = Vector((-0.25, -0.38, 1.55))
-    L = 1.3
-    box((L, 0.2, 0.2), mid, YELLOW, 0.03, rot=(0, -th, 0))
-    tip = mid + d * (L / 2 + 0.16)
-    prism([(0, 0.36), (-0.4, -0.24), (0.4, -0.24)], 0.22, tip, YELLOW, rot=(0, R90 - th, 0), bevel=0.02)
+    mid = Vector((-0.35, -0.42, 1.7))
+    L = 1.35
+    box((L, 0.26, 0.28), mid, YELLOW, 0.04, rot=(0, -th, 0))
+    tip = mid + d * (L / 2 + 0.2)
+    prism([(0, 0.46), (-0.5, -0.3), (0.5, -0.3)], 0.28, tip, YELLOW, rot=(0, R90 - th, 0), bevel=0.03)
 
 def muscles():
     # the classic flexed arm: shoulder at the right, upper arm to the left, forearm up, fist on top
@@ -205,13 +205,19 @@ def crew():
     bust(0, -0.2, 1.3, BLUE_L, BLUE)
 
 def trainers():
-    cyl(0.62, 0.7, (0.3, 0, 0.72), ORANGE, 10, rot=(R90, 0, 0))             # the chamber
-    cyl(0.3, 0.74, (0.3, 0, 0.72), ORANGE_D, 10, rot=(R90, 0, 0))           # the side cap
-    box((1.3, 0.56, 0.42), (-0.5, 0, 1.08), ORANGE, 0.07)                   # mouthpiece
-    box((0.2, 0.6, 0.44), (-1.08, 0, 1.08), WHITE, 0.05)                    # the tip
-    box((0.34, 0.58, 0.14), (-0.1, 0, 1.3), NAVY, 0.02)                     # the air slot
-    cyl(0.1, 0.24, (0.3, 0, 1.42), GREY, 8)                                 # the loop post
-    torus(0.24, 0.08, (0.3, 0, 1.72), GREY, (R90, 0, 0))                    # the ring
+    parts = [
+        cyl(0.7, 0.8, (0.3, 0, 0.72), ORANGE, 10, rot=(R90, 0, 0)),             # the chamber
+        cyl(0.36, 0.84, (0.3, 0, 0.72), ORANGE_D, 10, rot=(R90, 0, 0)),         # the side cap
+        box((1.3, 0.64, 0.5), (-0.55, 0, 1.12), ORANGE, 0.08),                  # mouthpiece
+        box((0.22, 0.68, 0.52), (-1.14, 0, 1.12), WHITE, 0.05),                 # the tip
+        box((0.36, 0.66, 0.16), (-0.12, 0, 1.38), NAVY, 0.02),                  # the air slot
+        cyl(0.12, 0.26, (0.3, 0, 1.5), GREY, 8),                                # the loop post
+        torus(0.28, 0.1, (0.3, 0, 1.84), GREY, (R90, 0, 0)),                    # the ring
+    ]
+    # tipped up so the silhouette is as tall as it is wide (review r2: it read smaller than the other icons)
+    tilt = Matrix.Rotation(math.radians(-28), 4, "Y")
+    bpy.context.view_layer.update()
+    for o in parts: o.matrix_world = tilt @ o.matrix_world
 
 def pumpshop():
     cyl(0.5, 1.4, (0, 0, 0.72), BLUE, 8, r2=0.6)                            # bottle
@@ -232,9 +238,17 @@ def wardrobe():
     torus(0.15, 0.045, (0, 0, 2.1), GREY, (R90, 0, 0), arc=250)
 
 def menu():
-    s, g = 0.74, 0.46
-    for x, z, c in ((-g, 1.4, RED), (g, 1.4, BLUE), (-g, 0.48, YELLOW), (g, 0.48, GREEN)):
-        box((s, s, s), (x, 0, z), c, 0.14, seg=2)
+    # MENU = your gym locker (review r2: four cubes read as a generic app launcher)
+    box((1.25, 0.9, 2.0), (0, 0, 1.08), BLUE, 0.07)                             # the body
+    box((1.33, 0.98, 0.16), (0, 0, 2.1), BLUE_D, 0.04)                          # top cap
+    box((1.33, 0.98, 0.14), (0, 0, 0.07), NAVY, 0.03)                           # the plinth
+    box((1.02, 0.08, 1.7), (0, -0.44, 1.08), BLUE_L, 0.05)                      # the door
+    for i in range(3):
+        box((0.6, 0.06, 0.08), (0, -0.48, 1.72 - i * 0.16), BLUE_D, 0.01)       # vents
+    box((0.14, 0.1, 0.36), (0.34, -0.5, 1.0), YELLOW, 0.03)                     # handle
+    box((0.34, 0.06, 0.2), (-0.14, -0.49, 1.02), WHITE, 0.02)                   # the number plate
+    box((0.08, 0.1, 0.16), (-0.5, -0.46, 1.6), GREY, 0.01)                      # hinges
+    box((0.08, 0.1, 0.16), (-0.5, -0.46, 0.5), GREY, 0.01)
 
 def quests():
     box((1.4, 0.16, 1.9), (0, 0, 0.95), GREEN, 0.08)                         # board
