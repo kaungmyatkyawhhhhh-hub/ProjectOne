@@ -3,7 +3,8 @@
 -- The Gem Mine room's life on this screen, and only while you stand in the mine (GemMineGym.Zone): nothing runs outside it.
 --   * the four mine carts roll round the rail loop (welded by the builder, so one CFrame a cart); they wait for you
 --     when you stand close, so a cart never drives through a player
---   * lantern lights breathe (5%), the geode's core pulses (11% over 5 s)
+--   * (owner, 30 Nov: "not cozy or chill") the crystal lights and the geode breathe 12% in a wave that runs down the room
+--     every 2.4 s (energy, never a strobe; off with Reduced Motion). The white lanterns and key lights hold steady
 --   * the sound bed: a quiet cave tone, the geode's hum, the pool's trickle, the forge fire, the cart wheels (3D loops
 --     that sit in GemMineGym.RoomDress.Sounds / the carts), plus a water drop every few seconds and a far pickaxe now and then
 -- Everything it drives is placed by ServerStorage._Builders.GemRoomDress (vault GYM ARC/Scripts/GemRoomDress.luau).
@@ -55,7 +56,7 @@ local function start(gym: Instance)
 	if not dress then return end
 	loops = {}
 	local shots = { Drip = {}, Clink = {} }
-	local carts, cartSounds, lanterns, core = {}, {}, {}, nil
+	local carts, cartSounds, pulses = {}, {}, {}
 	local seen = {}
 	-- (the room streams in piece by piece: the far end can arrive seconds after you walk in, so this runs again every 3 s)
 	local function collect()
@@ -68,10 +69,14 @@ local function start(gym: Instance)
 				elseif shots[d:GetAttribute("Kind")] then
 					table.insert(shots[d:GetAttribute("Kind")], d)
 				end
-			elseif d:IsA("PointLight") and d:GetAttribute("Base") then
+			elseif d:IsA("PointLight") and d:GetAttribute("Pulse") and d:GetAttribute("Base") then
 				seen[d] = true
-				if d.Parent and d.Parent.Name == "GeodeCore" then core = d elseif d.Name == "LanternLight" then table.insert(lanterns, d) end
+				table.insert(pulses, d)
 			end
+		end
+		local old = gym:FindFirstChild("CrystalsInside")
+		for _, d in (if old then old:GetDescendants() else {}) do
+			if not seen[d] and d:IsA("PointLight") and d:GetAttribute("Pulse") and d:GetAttribute("Base") then seen[d] = true table.insert(pulses, d) end
 		end
 		local track = gym:FindFirstChild("Track")
 		for _, c in (if track then track:GetChildren() else {}) do
@@ -91,6 +96,7 @@ local function start(gym: Instance)
 	local travelled, speed, t = 0, 1, 0
 	local nextDrip, nextClink, nextScan = 2, 9, 3
 	local rng = Random.new()
+	local calm = game:GetService("GuiService").ReducedMotionEnabled
 	conn = RunService.Heartbeat:Connect(function(dt)
 		t += dt
 		if t > nextScan then nextScan = t + 3 collect() end
@@ -112,8 +118,9 @@ local function start(gym: Instance)
 		end
 		for _, s in cartSounds do s.PlaybackSpeed = 0.6 + 0.4 * speed end
 		-- lights
-		for i, l in lanterns do l.Brightness = l:GetAttribute("Base") * (1 + 0.05 * math.sin(t * 1.6 + i * 2.1) + 0.02 * math.sin(t * 5.3 + i)) end
-		if core then core.Brightness = core:GetAttribute("Base") * (1 + 0.11 * math.sin(t * 2 * math.pi / 5)) end
+		if not calm then
+			for _, l in pulses do l.Brightness = l:GetAttribute("Base") * (1 + 0.12 * math.sin(2 * math.pi * (t / 2.4 - l:GetAttribute("Pulse")))) end
+		end
 		-- one-shots
 		if t > nextDrip and #shots.Drip > 0 then
 			nextDrip = t + rng:NextNumber(3, 8)

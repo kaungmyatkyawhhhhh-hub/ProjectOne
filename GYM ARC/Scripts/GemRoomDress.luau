@@ -19,7 +19,7 @@ local PAL = { -- round 2 (both reviewers: "purple soup"): grey-violet slate rock
 	RockL = "#5A5862", RockM = "#45434D", RockD = "#2F2E37", GRockM = "#3A3842", Inner = "#18283E", Inner2 = "#1F2547", Crevice = "#171326",
 	Timber = "#644334", TimberL = "#7A5338", TimberD = "#44291E", Iron = "#3B3945", Bolt = "#777181",
 	Cyan = "#42C6E8", CyanD = "#226B9E", CyanL = "#B6F4FF", Mag = "#C447E8", MagD = "#7736AB", MagL = "#EBA3F5",
-	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#FFD166", LBody = "#30232B", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB",
+	Cry = "#38CDE8", CryD = "#16769E", CryL = "#AEF5FF", Glow = "#E9F6FF", LBody = "#30232B", SeamGlow = "#C447E8", SeamGlowL = "#EBA3F5", SeamD = "#7736AB",
 	Tip = "#C53DFF", Gold = "#EFC34D", GoldL = "#FFE498", Basin = "#10344D", Water = "#168EAF", WaterL = "#6ADBE9",
 	Gravel = "#35343B", GravelL = "#414047", SlabL = "#4A4952", SlabM = "#424149", SlabD = "#34333A" }
 -- (ChatGPT: "keep at least 85% of the environment non-emissive") only the lightest crystal facets, seam cores and lantern cores glow
@@ -79,9 +79,9 @@ local function floorCF(x, z, yawDeg) return CFrame.new(x, floorY(x, z), z) * CFr
 local function zone(x) return if x < 118 then "mag" elseif x > 168 then "cyan" else nil end
 
 -- LAYOUT (side, along, ...). Bays follow the machines: one thing per 15-stud bay, never the same pair twice in a row.
-local FRAMES = { -- side, along, lantern light brightness (round 3, tuned live in Play: 1.6 by the forge, 1.35 elsewhere, range 18, #FFC074)
-	{ "S", 92, 1.35 }, { "S", 124, 1.6 }, { "S", 154, 1.6 }, { "S", 184, 1.35 }, { "N", 92, 1.35 }, { "N", 177, 1.35 }, { "N", 206, 1.35 },
-	{ "W", 115, 1.35 }, { "W", 160, 1.35 },
+local FRAMES = { -- side, along, lantern light brightness. (owner, 30 Nov: "not cozy or chill": the amber is gone, lanterns are crisp ice-white)
+	{ "S", 92, 1.5 }, { "S", 124, 1.5 }, { "S", 154, 1.5 }, { "S", 184, 1.5 }, { "N", 92, 1.5 }, { "N", 177, 1.5 }, { "N", 206, 1.5 },
+	{ "W", 115, 1.5 }, { "W", 160, 1.5 },
 }
 local SEAMS = { -- prop, side, along, height, roll, colour (round 3: none within reach of the geode, it owns the east wall)
 	{ "SeamB", "S", 75, 9, 12, "mag" }, { "SeamA", "S", 131.5, 11.5, 6, "mag" }, { "SeamA", "N", 108, 11, 6, "mag" }, { "SeamC", "W", 137.5, 11, 0, "mag" },
@@ -128,13 +128,22 @@ local FLOOR = { -- prop, x, z, yaw, options
 	-- the big cluster under the stairs
 	{ "RubbleA", 131.5, 110.8, 0 }, { "ClusterL", 131.5, 110.8, 30, { gem = "mag", scale = 1.3, lift = -0.5 } },
 }
-local LIGHTS = { -- name, position, colour, brightness, range (no shadows). Round 2: the machines get neutral light, colour stays at the crystals.
-	{ "GeodeCore", Vector3.new(209, -15.5, 138), "#52E5FF", 2.0, 30 }, { "GeodeRim", Vector3.new(210.2, -7.5, 138), "#CD75F5", 0.7, 18 },
-	{ "WestShelf", Vector3.new(72.6, -14.2, 122.5), "#CD75F5", 0.4, 9 },
-	{ "EastShelf", Vector3.new(199, -17.6, 163.6), "#58DFFF", 0.45, 9 },
-	{ "FillW1", Vector3.new(84, -12.5, 112), "#DFE3FF", 0.4, 22 }, { "FillW2", Vector3.new(100, -12.5, 148), "#DFE3FF", 0.4, 22 },
-	{ "FillS", Vector3.new(169, -12.5, 156), "#DFE3FF", 0.4, 22 }, { "FillE", Vector3.new(203, -12.5, 112), "#DFE3FF", 0.4, 22 },
+-- ENERGY LIGHTING (owner, 30 Nov: "the lighting in the gem mine has to not be cozy or chill because thats what makes players
+-- feel sleepy or bored"). A crystal-powered sports arena: neutral white on the machines and the players, saturated cyan /
+-- magenta / violet from the crystals, the geode the strongest colour in the room. No amber, no dim pools.
+local LIGHTS = { -- name, position, colour, brightness, range, pulse (true = breathes in a wave that runs down the room)
+	{ "GeodeCore", Vector3.new(209, -15.5, 138), "#35E5FF", 3.2, 30, true }, { "GeodeLeft", Vector3.new(210.5, -17, 129.5), "#CF42FF", 1.8, 16, true },
+	{ "GeodeRight", Vector3.new(210.5, -17, 146.5), "#6178FF", 1.8, 16, true }, { "GeodeTop", Vector3.new(209.5, -7, 138), "#A6DFFF", 1.2, 16 },
+	-- crystal accents: beside a cluster, so the colour spills on the rock, never on every gem
+	{ "CrystalC1", Vector3.new(199, -17.6, 163.6), "#24DFFF", 1.8, 14, true }, { "CrystalC2", Vector3.new(209.6, -14.5, 117), "#24DFFF", 1.8, 14, true },
+	{ "CrystalC3", Vector3.new(209.6, -16, 158), "#24DFFF", 1.8, 14, true }, { "CrystalC4", Vector3.new(169, -14.5, 163.8), "#24DFFF", 1.8, 14, true },
+	{ "CrystalC5", Vector3.new(197.4, -22.5, 114.8), "#24DFFF", 1.8, 14, true },
+	{ "CrystalM1", Vector3.new(72.4, -14.2, 122.5), "#EB38FF", 1.4, 11, true }, { "CrystalM2", Vector3.new(107, -18, 163.8), "#EB38FF", 1.4, 11, true },
+	{ "CrystalM3", Vector3.new(72.4, -18, 107.5), "#EB38FF", 1.4, 11, true }, { "CrystalM4", Vector3.new(131.5, -22, 112.6), "#EB38FF", 1.4, 11, true },
+	{ "CrystalV1", Vector3.new(139, -17, 163.8), "#8054FF", 1.2, 12, true }, { "CrystalV2", Vector3.new(75, -16.5, 163.8), "#8054FF", 1.2, 12, true },
+	{ "CrystalV3", Vector3.new(108, -14.5, 98.2), "#8054FF", 1.2, 12, true },
 }
+local KEYS = { { 83.5, 107 }, { 83.5, 137 }, { 100, 115 }, { 100, 145 }, { 131, 154 }, { 161, 154 }, { 191, 154 }, { 199, 112 }, { 199, 140 } } -- x, z: white key lights over the aisles in front of the machines (faces and plates lit, not only heads)
 local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } } -- the rail loop's centre line (x, z)
 
 local function tint(m: Model, key: string?)
@@ -228,7 +237,7 @@ function M.Build()
 		local back = Vector3.new(r[1], cf.Position.Y, 92.4)
 		if r[2] == "lantern" then
 			local lan = put(F.Frames, "Lantern", CFrame.new(back + Vector3.new(0.6, 7.6, 0)), { scale = 0.8, floating = true })
-			light(lan.Glow, "#FFD29A", 0.5, 9, "RecessLight")
+			light(lan.Glow, "#D5EDFF", 0.6, 9, "RecessLight")
 			put(F.Floor, "Crate", CFrame.new(back + Vector3.new(-1.2, 0, -0.6)) * CFrame.Angles(0, math.rad(15), 0))
 			put(F.Floor, "RubbleB", CFrame.new(back + Vector3.new(1.4, 0, 0.8)))
 		else
@@ -243,7 +252,7 @@ function M.Build()
 		local cf = wallCF(f[1], f[2], 0)
 		put(F.Frames, "Frame", cf)
 		local lan = put(F.Frames, "Lantern", cf * CFrame.new(0, 14.15, 1.0), { floating = true })
-		light(lan.Glow, "#FFC074", f[3], 18, "LanternLight")
+		light(lan.Glow, "#D5EDFF", f[3], 16, "LanternLight")
 		for _, sx in { -5, 5 } do solid(cf * CFrame.new(sx, 7.2, 1.0), Vector3.new(1.5, 14.4, 1.5), "PostBlock") end
 	end
 
@@ -323,10 +332,16 @@ function M.Build()
 	-- lights (GymLightsClient switches every Light in the gym off while you are in another gym)
 	for _, l in LIGHTS do
 		local p = spot(l[1], l[2]) p.Parent = F.Lights
-		light(p, l[3], l[4], l[5], "Light")
+		local li = light(p, l[3], l[4], l[5], "Light")
+		if l[6] then li:SetAttribute("Pulse", (l[2].X - 70) / 142) end -- 0 at the west wall, 1 at the east: the wave's phase
+	end
+	for i, k in KEYS do
+		local p = spot("Key" .. i, Vector3.new(k[1], floorY(k[1], k[2]) + 13, k[2])) p.CFrame = CFrame.new(p.Position) * CFrame.Angles(math.rad(-90), 0, 0) p.Parent = F.Lights
+		local sl = Instance.new("SpotLight") sl.Name = "Light" sl.Face = Enum.NormalId.Front sl.Angle = 110 sl.Color = Color3.fromHex("#F2F7FF") sl.Brightness = 2.4 sl.Range = 26 sl.Shadows = false
+		sl:SetAttribute("Base", 2.4) sl.Parent = p
 	end
 	local pl = spot("Pool", poolCF.Position + Vector3.new(0, 0.5, 0)) pl.Parent = F.Lights
-	light(pl, "#42CFE5", 0.25, 7, "Light")
+	light(pl, "#24DFFF", 0.8, 9, "Light"):SetAttribute("Pulse", 0.43)
 
 	-- sounds (GemMineLifeClient plays them, only while you are in the mine). Our own synthesis: vault GYM ARC/Sounds/GemMine.
 	local group = game:GetService("SoundService"):FindFirstChild("Gameplay")
@@ -406,7 +421,7 @@ local OLD = { -- folder / model, part name, new hex
 	{ "Rubble", "Rock", "#45434D" }, { "Descent", "UnderStairs", "#45434D" }, { "FlintStage", "RimRock", "#45434D" }, { "FlintStage", "Step", "#4D4B56" },
 }
 local RUBBLE = { ["2f2c36"] = "#2F2E37", ["3b3742"] = "#3A3842", ["4a4553"] = "#45434D", ["55505c"] = "#5A5862" }
-local LAMPS = { { 85, "#DFE3FF", 0.95, 40 }, { 150, "#DFE3FF", 0.95, 40 }, { 196, "#DFE3FF", 0.95, 40 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
+local LAMPS = { { 85, "#F2F7FF", 1.6, 46 }, { 150, "#F2F7FF", 1.6, 46 }, { 196, "#F2F7FF", 1.6, 46 } } -- x of the lamp, colour, brightness, range: neutral light on the machines
 function M.Recolour()
 	assert(game.PlaceId == 80031260599632)
 	local gym = workspace.Town.GemMineGym
@@ -446,13 +461,23 @@ function M.Recolour()
 		if d:IsA("BasePart") and d.Name:find("Trim") then
 			if d:GetAttribute("GemRoom_OldColor") == nil then d:SetAttribute("GemRoom_OldColor", d.Color) end
 			if d:GetAttribute("GemRoom_OldMat") == nil then d:SetAttribute("GemRoom_OldMat", d.Material.Name) end
-			d.Color = Color3.fromHex("#4A3F78") d.Material = Enum.Material.SmoothPlastic trims += 1 -- (round 3: both reviewers, "glowing runway strips")
+			d.Color = Color3.fromHex("#7A3DF0") d.Material = Enum.Material.Neon trims += 1 -- (owner, 30 Nov: energy, not cozy: the pads glow again, a step more vivid than the old #5A27B5)
 		end
 	end
 	-- the old crystals' white glow strips ("futuristic batteries"): hidden, the faceted body stays
 	for _, f in { gym.CrystalsInside, gym.CrystalMachines, gym.Rubble } do
 		for _, d in f:GetDescendants() do
 			if d:IsA("MeshPart") and d.Name == "Core" and d.Transparency < 1 then d:SetAttribute("GemRoom_OldTransparency", d.Transparency) d.Transparency = 1 cores += 1 end
+		end
+	end
+	-- the old crystal lights (6, wide and pale) join the energy palette and the client's wave
+	for _, d in gym.CrystalsInside:GetDescendants() do
+		if d:IsA("PointLight") then
+			if d:GetAttribute("GemRoom_Old") == nil then d:SetAttribute("GemRoom_Old", ("#%s b%.2f r%d"):format(d.Color:ToHex(), d.Brightness, d.Range)) end
+			local old = d:GetAttribute("GemRoom_Old")
+			local cyan = old:sub(2, 3) < "70" -- the two cyan ones had little red
+			d.Color = Color3.fromHex(if cyan then "#24DFFF" else "#8054FF") d.Brightness = if cyan then 1.8 else 1.4 d.Range = 18
+			d:SetAttribute("Base", d.Brightness) d:SetAttribute("Pulse", (d.Parent.Position.X - 70) / 142)
 		end
 	end
 	-- the ceiling: every second old panel parked (the rock itself is faceted now; the panels on top of it were noise)
