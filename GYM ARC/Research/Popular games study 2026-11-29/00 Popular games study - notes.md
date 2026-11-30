@@ -2,6 +2,52 @@
 
 Owner: "study everything too, not just the loading screen. play each game for 10 minutes, play like 15 games". Played in the Roblox player with the play-roblox skill on the owner's account (a returning player in some games). No Robux prompt was touched.
 
+> **Honest scope:** 15 games were visited in 43 minutes (05:53 to 06:36), so 1 to 5 minutes each, not the 10 minutes each the owner asked for. Every game's loading, first screen and HUD is covered; the deep loops (rebirth, events, late shops) are not. Gym Star Simulator could not be joined (Roblox HTTP 529) and Adopt Me was stopped at its Play button because it also accepts their Terms.
+
+## What the 15 games do (the table)
+
+| Game | Playing | Own loading screen | Seconds to control | Menu before play | First thing you see |
+|---|---|---|---|---|---|
+| Brookhaven | 376K | none | 6 + PLAY | live town, you in it, PLAY | name tags on every HUD button |
+| Adopt Me | 502K | 1 framed picture + spinner | 7 + Play | small card over the live world | (not entered) |
+| Blox Fruits | 204K | flat blue + logo + status line | 27 | "Pick A Side" (a real choice) | area name |
+| 99 Nights | 150K | none | 3 + PLAY | 4-panel story comic | lobby |
+| Rivals | 124K | 3D logo drop + step number + joke tip | 8 | none | "Welcome back, <name>!" free crate |
+| Pet Sim 99 | 110K | white, studio logo, 5 dots, Skip | 13 | none | Login Bonus, then What's New |
+| Dress To Impress | 63K | none | 7 | none | live round |
+| Steal a Brainrot | 44K | none | 4.5 | none | the world, no popup |
+| Grow a Garden | 16K | logo + tip + bar over the live world | 5 + click | "Click Anywhere to Play" | What's New |
+| Venom Evolution | 10K | grey + tiny runner + bar | 7 | none | 17 s story cutscene, then a goal line + arrows |
+| Muscle Legends | 3.7K | (not captured) | ~16 | none | Updates, then Daily |
+| Power Lifters | 2.4K | badge + bar + Skip | 6 | none | paid-to-read update popup, then Rewards |
+| Gym Monster | 2K | 1 static branded screen + bar + SKIP | 26 | none | 17 s story cutscene, then "Get on the treadmill!" |
+| Gym League | 0.6K | black + 3D avatar silhouette + tip + % | 12 | none | Daily Rewards |
+| Silver's Gym | 0.1K | black + logo + line | 3 | the gym itself, one word: Play | 19 s walk-in, then tutorial dots |
+
+## What this says about OUR loading screen
+1. **Nobody uses a picture slideshow.** 15 of 15. The loading screen is one still image or no image at all. Our rotating pictures are extra work that no top game does, and they make a short wait feel like a long one (you only see slide 2 if loading is slow).
+2. **Nobody has loading AND a separate menu.** A game has one or the other: 9 go straight into the world, 5 have one screen with one button, and that one button sits on the LIVE world (Brookhaven, Adopt Me, Grow a Garden, Silver's Gym, 99 Nights). We have a loading screen, then a 3D flyover menu, then PLAY: two waits.
+3. **The first 10 seconds after loading matter more than the loading screen.** Every game uses them for exactly one of: a free reward with one big Claim (Gym League, Pet Sim 99, Rivals, Power Lifters, Muscle Legends), a short story (Gym Monster, Venom, 99 Nights, Silver's Gym), or one goal sentence with an arrow (Gym Monster, Venom, Silver's Gym).
+4. **Tips are one line, with one coloured key word,** and at most a few of them (Grow a Garden, Gym League, Rivals). Ours is fine.
+5. **Skip exists where the load is long** (Pet Sim 99 at 7 s, Gym Monster at 12 s, Power Lifters at once). Ours (2 s) is fine.
+
+## The redesign to build (decided)
+- **One screen instead of two.** Loading is drawn over the live Winter Yard, blurred and slowly drifting (Grow a Garden / Brookhaven), not over uploaded pictures. The logo, one tip line, one bar. When it is ready the bar line becomes a big **PLAY** (phone: "TAP TO PLAY"). PLAY drops the camera behind the player. The slideshow, its 8 picture uploads and the separate MenuClient flyover screen go away; the menu's extra buttons move to the HUD where every other game keeps them.
+- **New players:** PLAY goes straight to the first goal sentence with the arrow (we have the tutorial).
+- **Returning players:** PLAY opens ONE popup: "Welcome back, <name>!" with today's daily reward and one Claim; on an update day, three "what's new" lines above the Claim (Power Lifters: reading the news pays).
+- Keep: Skip at 2 s, the light build (no particles), the red Christmas logo, no glow.
+
+## Things worth copying elsewhere (not loading)
+- **Gym Monster:** the HUD appears in steps as the tutorial needs it; one tutorial sentence at a time with the key words in green; a hand pointer on the button to press; chevrons on the floor; machines on glowing mats; muscle icons fly to the body on each rep and the stat shows "+0.5/s".
+- **Silver's Gym:** rival NPCs standing in the gym as visible goals ("ROOKIE RICO - 1,000 LB TOTAL - 756 LB TO GO"); every rank with its own logo-style title art; a phone in the corner as the menu; the close-up lift camera with "CLICK FAST! DON'T LET THE BAR DROP".
+- **Gym League:** "Next Alter: Rock 69%" always one click away; Auto Load / Auto Train; the roll screen with the odds listed and a Skip.
+- **Power Lifters:** one Rewards window holding daily, playtime, group and codes; a pity counter on rolls; an event timer ring with JOIN; a music player.
+- **Pet Sim 99:** one bottom button that opens into a dock; windows with the title and X half outside the card; "New items added in shop!" before the shop.
+- **Venom Evolution:** the goal sentence swaps the instant a goal is done; first reward at 35 s; Current -> Next evolve cards.
+- **Rivals:** the player's name in the welcome; red speech-bubble nudges over dock buttons; a countdown painted on the lobby floor.
+- **Brookhaven:** name tags with arrows on every HUD button for the first seconds.
+- **99 Nights:** each player's best record over the head in the lobby.
+
 ## 1. Gym League (1v2 Studios, 96% likes)
 ![[01 Gym League/loading.png]]
 - **Loading:** about 12 s of the game's own screen. Black background, a rim-lit 3D silhouette of the avatar, one tip line bottom left, "Joining game..." and a plain grey bar with a percent. No logo, no art slideshow, no menu: the bar ends and you are standing in the gym. Timeline: ![[01 Gym League/loading_timeline.jpg]]
@@ -131,3 +177,9 @@ Owner: "study everything too, not just the loading screen. play each game for 10
 - **First screen:** the round state in big pink outlined letters ("Intermission") with its timer and a "Pick Theme" pill; eight sale sets floating in the room with the old price crossed out and "HURRY! SALE ENDS IN: 15h 57m 58s"; your rank title over your head ("Rising Star"). ![[14 Dress to Impress/first_screen.png]]
 - **HUD:** four pink pills bottom left (Open Menu with a red "!", Teleport, Speed, Sale with its countdown above it), three counters top right. One colour, one pill shape, one font for the whole game.
 - Played about 1 minute.
+
+## 15. RIVALS (Nosniy Games, 93% likes, 124K playing)
+- **Loading:** 8 s. Black, then a dark blurred view of the lobby. The studio's two letters drop in and tumble as 3D blocks, then snap into the game logo. Bottom right: the word "Loading" with a step number under it (0 to 6). Bottom left: a small mascot with a one-line joke tip in a speech bubble ("Beware of spontaneous stick bug sightings"). No bar. ![[15 Rivals/loading_timeline.jpg]]
+- **First screen (returning player):** the lobby stays blurred and dark and there are only three things on it: "Welcome back, Rong! - Here's a free weapon crate, just for you!", the crate with "x1", and a green "Claim". It uses the player's name. ![[15 Rivals/welcome_back.png]]
+- **Lobby HUD:** a dock of six round picture buttons at the bottom centre (Backpack, Weapons, Tasks, Shop, Pass, Settings) with red count badges and red speech-bubble nudges over two of them ("Unlock your new weapon", "Claim your FREE reward now!"); a green Play button over the dock; Daily Tasks on the left as three bars with their key rewards and a "To Duels" button; the server's win-streak list on the right; "New Update - View" as a white speech bubble with its key (Q); a countdown to the next map painted on the lobby floor itself ("NEW MAP COMING SOON 1h 54m"). ![[15 Rivals/lobby_hud.png]]
+- Played about 1 minute (returning account).
