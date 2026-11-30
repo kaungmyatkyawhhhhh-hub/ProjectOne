@@ -158,7 +158,7 @@ Owner, 30 Nov: "check google 3d on roads how the enviroments and positions of th
   - The fast-travel spots are on Pyay Rd and Kan Yeiktha Rd.
 - **Not checked in Play:** riding the lifts, buying a penthouse, the party mode and the roof.
   - The Edit build of both runs with no errors.
-  - Lobby floors are at 65.0 / 34.6; penthouse floors at 342.9 / 253.5.
+  - Lobby floors are at 65.0 / 34.6; penthouse floors at 342.9 / 253.5 (Lotte: 1.27 lower since the second pass below, its ground is 63.5).
 
 ## Lotte made closer to the real one (owner: "make the lotte hotel 1:1 as real life"; saved v2560)
 New references, both in the vault:
