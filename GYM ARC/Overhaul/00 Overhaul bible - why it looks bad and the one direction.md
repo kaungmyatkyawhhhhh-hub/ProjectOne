@@ -52,7 +52,7 @@ Both reviewers landed on the same idea (ChatGPT: "Saturday Morning Sports Arcade
 | Championship red | `#F04444` | PLAY, REP, the one main action |
 | Electric blue | `#3885F6` | strength, training, progress |
 | Energy yellow | `#FFCA42` | coins and rewards only |
-| Victory green | `#36C875` | success, owned, done |
+| Victory green | `#36C875` | go, buy, success, owned, done |
 | Warm white | `#F5F7FC` | text |
 
 Gold is a reward colour, never a default border.
@@ -74,7 +74,7 @@ Gold is a reward colour, never a default border.
 ### Panels and cards
 - Navy fill, 12 to 16 px corners, one bottom lip for depth, at most one border.
 - No rings, double outlines or metallic frames.
-- In a shop card the product render fills the card. One price button per card. No duplicates.
+- In a shop the product picture fills its card. Cards show a plain price row; the one buy button is in the detail panel. The product's colour is a soft glow behind the picture, never the whole card. (Store rebuilt 30 Nov: ChatGPT 9.8, Gemini 9.0, TDS 9.0 / 7.5.)
 
 ### HUD
 - At most five permanent buttons; the rest go in one MENU drawer.

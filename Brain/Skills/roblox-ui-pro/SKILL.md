@@ -44,6 +44,17 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - quiet containers: one border, one depth lip, no coloured strips. The icons carry the colour.
 - **Colour by job:** navy panels; red for the one main action; blue for progress; yellow for rewards only; green for go, done and owned. "No thanks" is a quiet button, never red.
 - **Type:** one family. Heavy italic only for the logo, the main action, boss intros and achievement titles; everything else upright.
+- **Store rules that came out of it (30 Nov, GYM ARC Store: ChatGPT 5.8 -> 9.8, Gemini 5.5 -> 9.0, against TDS's store at 9.0 / 7.5, five rounds):**
+  - every product card is the same navy card (one border, one dark lip); the product's colour is only a soft glow behind its picture, about 85% of the card's width. Full coloured cards "all shout"; fully uniform cards "lose personality".
+  - one buy button for the whole window, green, in the detail panel. Grid cards show a plain price row (icon + number), never a second button. The picked card keeps its price: a lighter face, a yellow edge and a 1 px inner top highlight mark it.
+  - the detail panel is plain navy, not a coloured advert. A pack's contents are one short line each, left-aligned, the first line yellow; never a centred paragraph.
+  - a short last row sits in the middle (lay the cards out by hand; `UIGridLayout` cannot centre a partial row). One row only = cards 75% of the height, centred, never stretched.
+  - two products that share a picture get a small badge that says what each is (`+1 SLOT`, `4TH SLOT`).
+  - links to other shops are a quiet footer row with a label, each link with its own icon and a chevron; never styled like purchases.
+  - with a window open: the HUD (boost row, tags, top cards) hides, the scrim is darker, and a toast shows only if it answers the player's own tap (pushed within ~2.5 s of an input, or key `purchase`); the rest wait until the window closes.
+  - size the window from the phone: the smallest height keeps a margin under the top bar, and `maxHeight` lets it grow on a big screen. Re-measure when the window opens, not only at startup.
+  - traps: `Kit.Fit` measures at the default line height, so a taller `LineHeight` overflows and cuts the last line; `AutomaticSize.X` with `TextTruncate.AtEnd` gave a toast's second line only the first line's width (measure it and set the width); a long `execute_luau` wait during a cutscene leaves the camera Scriptable.
+  - when the two reviewers disagree (one wanted SELECTED on the picked card, the other the price), pick what helps the player compare and decide, and tell the other why.
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

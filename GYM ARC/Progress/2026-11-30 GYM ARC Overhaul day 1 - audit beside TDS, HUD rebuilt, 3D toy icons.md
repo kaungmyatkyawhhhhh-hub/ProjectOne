@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2287 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2305 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -40,18 +40,68 @@ Not 10/10 from both yet. At r6 ChatGPT says "Freeze the HUD. Do not spend anothe
 5. A matte key wall 16 studs behind, one soft point light in front, FOV 24, camera far enough that the game doesn't fade him.
 6. `screen_capture` with `camera_position` and `look_at_position`, then `portraits.py`.
 
+## Store rebuild (bible step 5, saved v2292 to v2305)
+The product pictures are the owner's own icons, so they stayed. Everything around them was rebuilt in `StarterPlayerScripts.StoreClient`. Images: `compare_store_r1..r5.jpg`, `before_after_store.jpg`, `store_r5_pc.jpg`, `store_r4_phone.jpg`, `store_final_phone_two_products.jpg`.
+
+### Store scores (ours against TDS's store)
+| Round | What | ChatGPT (TDS 9.0) | Gemini (TDS 7.5) |
+|---|---|---|---|
+| start | This morning's store | 5.8 | not asked |
+| r1 | Rings off, bigger pictures, white selected edge | 7.2 | 5.5 |
+| r2 | Navy cards, one green buy button, price rows, footer links | 8.6 | 7.0 |
+| r3 | Centred short row, colour glow, slot badges, pack lines, equal tabs, HUD and toasts step aside | 9.4 | 8.0 |
+| r4 | Left-aligned pack lines, picture sizes matched, calmer detail picture | 9.7 | 8.5 |
+| r5 | Price back on the picked card, plain close button, full-height single row | 9.8 | 9.0 |
+
+Both rate our store above TDS's. Neither gave 10. After r5 I fixed the one visible item both named (a two-product row looked stretched: now 75% height, centred); that fix is verified in Studio but not re-scored. ChatGPT's last 0.1 is validation it cannot see in a screenshot: a real phone, the purchase flow, owned states. Gemini still calls the picked product "shown twice" (it is the detail of the picked card; ChatGPT froze that design).
+
+### Every detail changed
+- **Cards:** one navy card for every product (`#223653`, edge `#3C5474`, a `#0C1424` lip). The product's colour is a soft glow behind its picture, 85% of the card's width. No rings, no coloured card faces, no shade strip.
+- **Picked card:** lighter face `#304867`, yellow edge 2.5 px, a 1 px inner top highlight. It keeps its price.
+- **Price rows:** Robux icon + number in the Number font. No button on a card. OWNED is green.
+- **Picture sizes:** VIP +10%, Aura Pack +9%, 2X Coins +8%, the trainer passes +6%, grown from the top edge so the tops line up.
+- **Badges:** `+1 SLOT` on Extra Trainer and `4TH SLOT` on 4th Trainer (they share a picture).
+- **Layout:** up to eight cards are placed by hand in two rows, a short row centred (4 + 3 on PASSES, 3 + 2 on BOOSTS). Seven or eight go four across with no scrolling. One row only = cards 75% of the height. More than eight fall back to the scrolling grid with the next row peeking in.
+- **Detail panel:** plain navy `#1C2D47`, 226 wide. Picture smaller with air above it; BEST SELLER is a flat yellow pill right above the name. It lays itself out from the window's real height and from the text: a pack gets a smaller picture and more lines.
+- **Pack text:** a yellow first line (`FIRST DAY ONLY`, `BACK FOR N DAYS`, `BEST BOOSTS IN THE GAME`) and four short left-aligned lines of what is inside. No countdown and no made-up "was" price, as before.
+- **Buy button:** green (`Go` style) with the Robux icon and price. One per window.
+- **Footer:** `OTHER SHOPS` label, then COACH DEX (whistle icon) and PUMP SHOP (shaker icon) as flat links with a chevron.
+- **Window:** 760 wide; 342 high at its smallest so a phone keeps a margin, growing to 404 where the screen has room (`maxHeight`).
+
+### Kit and system changes that reach every window
+- `Kit.Modal`: the title is upright Montserrat ExtraBold with no outline; the window re-measures the screen each time it opens (it had stayed at its smallest height when the first measure ran before layout).
+- `Kit.Tabs`: every tab at least 66 wide; inactive tabs are slate `#263C57` with `#C3D3E8` words (`Theme.Gradients.Flat`, `Theme.ButtonText.Flat`).
+- `Kit.CloseButton`: one navy face, one border, a white X, 42 units (44 px on a phone).
+- `Theme.Alpha.Backdrop` 0.82 -> 0.62: a darker scrim behind every window.
+- `UIBus.TopClaim(name, priority, quiet)` and `UIBus.TopBusy(except)`: a toast now holds the top of the screen while it shows, so a card waits for it (quiet = the MENU drawer stays open).
+- `Notify`:
+  - with a window open, only a toast that answers the player's own tap shows (pushed within 2.5 s of an input, or key `purchase`); the rest wait in order until the window closes;
+  - a toast leaves when a window opens over it;
+  - a second line gets its own measured width, and wraps onto two lines in a taller card when it is too long. "Beat Benny at arm wrestling to open..." is no longer cut.
+- `DailyClient`: the streak card hides under a window or a moment.
+- `StarterPackClient`: the DEAL tag hides while a window is open (it poked in from the screen edge).
+- `ActiveBoostsClient`: the boost row hides while a window is open.
+- `SideMenu`: the toy icons start loading when the module is required (the tiles were blank for the first seconds).
+- `StoryClient`: the chapter card waits until no window is open.
+
+### Found while testing, not fixed yet
+- The trainer follower still overlaps the player as a see-through yellow figure (seen again at phone size).
+- The owner's AUTO REP and VIP pictures are cropped at the bottom to hide their baked words, so the ring looks cut.
+- Where the policy check gives no answer in 8 s, the paid random items and the COINS tab are hidden. That is the existing rule, not a bug; the two-product layout covers it.
+- The Starter Pack's final, shorter wording was not captured: the policy check hid the pack in the last runs. The layout it uses was checked at phone size with the round 4 wording.
+- The plain close button is now in every window; I only looked at it in the Store. No errors in the console at startup.
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
 - Onyx's headgear reads as a black bar across his face with a neon arrow on top (seen in his portrait).
 - The trainer follower overlaps the player (see-through at some camera angles).
 - Benny's intro shot crops the CHRISTMAS STRONGMAN banner, and his name tag floats over it.
-- A toast's second line is cut with "...".
 - The settings gear leaves the screen when the POSING SHOW pill is up.
 - The spawn point is a dark alcove behind a doorway: the first view of the game should be the gym.
 - The new scripts (`GrowthBarClient`, the objective card in `NextGoalClient`) live only in the place; copy them to `GYM ARC/Scripts` when they settle.
 
 ## Open (rest of the overhaul, by the bible's order)
-- Store rebuild: product renders fill the cards, no duplicate AUTO REP.
+- Store: a real phone, the purchase flow and the owned states are not checked yet. The other shops (Pump Shop, Coach Dex, Christmas shop, the Auras tab) still have the old card look.
 - Lighting pass, rooms, world texts and the fun loop are with the revamp session.
 - Still open from the Christmas list: phone FPS and the 2-player MEGA GIFT LIFT.
