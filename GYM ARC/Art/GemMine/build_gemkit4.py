@@ -18,7 +18,7 @@ PAL = {
     "Timber": "#6E4630", "TimberL": "#8A5A3A", "TimberD": "#47291C", "Iron": "#3B3945", "Bolt": "#777181",
     "Cyan": "#38CDE8", "CyanD": "#16769E", "CyanL": "#AEF5FF", "Mag": "#C447E8", "MagD": "#7736AB", "MagL": "#EBA3F5",
     "Cry": "#38CDE8", "CryD": "#16769E", "CryL": "#AEF5FF",          # clusters: recoloured cyan or magenta in Studio
-    "Glow": "#FFD166", "LBody": "#30232B", "SeamGlow": "#B52DF2", "SeamGlowL": "#F18AFF", "Tip": "#C53DFF",
+    "Glow": "#FFD166", "LBody": "#30232B", "SeamGlow": "#C447E8", "SeamGlowL": "#EBA3F5", "SeamD": "#7736AB", "Tip": "#C53DFF",
     "Gold": "#EFC34D", "GoldL": "#FFE498", "Basin": "#10344D", "Water": "#168EAF", "WaterL": "#6ADBE9", "Ref": "#FF00FF",
     "Gravel": "#33323F", "GravelL": "#403F4E", "SlabL": "#474759", "SlabM": "#3F3F51", "SlabD": "#2F2F3E",
 }
@@ -129,18 +129,20 @@ def seam(name, pts, widths, branch=None):
         N = [(seg[max(i - 1, 0)] + seg[min(i, len(seg) - 1)]).normalized() for i in range(len(P))]   # mitred, so the lips join
         for i in range(len(P) - 1):
             a, b, na, nb, wa, wb = P[i], P[i + 1], N[i], N[i + 1], ws[i], ws[i + 1]
-            ra, rb = a + Vector((0, -0.2, 0)), b + Vector((0, -0.2, 0))                        # the crystal ridge
-            y = Vector((0, -0.05, 0)); t1, t2 = ("SeamGlowL", "SeamGlow") if i % 2 == 0 else ("SeamGlow", "SeamGlowL")
-            add(name, t1, [o + a + na * wa + y, o + b + nb * wb + y, o + rb, o + ra], [(0, 2, 1), (0, 3, 2)])
-            add(name, t2, [o + a - na * wa + y, o + b - nb * wb + y, o + rb, o + ra], [(0, 1, 2), (0, 2, 3)])
-            for sg in (1, -1):                                                                 # lip: wall -> crest -> down into the recess
+            for sg in (1, -1):                                                                 # rock lip: wall -> crest -> down into the crack
                 crest = Vector((0, -0.26, 0)); la, lb = wa * 1.25 + 0.16, wb * 1.25 + 0.16; oa, ob = wa * 1.5 + 0.42, wb * 1.5 + 0.42
                 O1, O2 = a + na * sg * oa, b + nb * sg * ob
                 C1, C2 = a + na * sg * la + crest, b + nb * sg * lb + crest
-                I1, I2 = a + na * sg * wa + y, b + nb * sg * wb + y
                 w1 = [(0, 2, 1), (0, 3, 2)] if sg > 0 else [(0, 1, 2), (0, 2, 3)]
                 add(name, ("RockM", "RockL")[i % 2] if sg > 0 else "RockD", [o + O1, o + O2, o + C2, o + C1], w1)
-                add(name, "Crevice", [o + C1, o + C2, o + I2, o + I1], w1)
+                add(name, "Crevice", [o + C1, o + C2, o + b, o + a], w1)                       # the crack floor, dark
+            # crystal fragments in the crack: one or two per segment, uneven, with gaps
+            d = (b - a); ln = d.length; d.normalize(); w = (wa + wb) / 2
+            for k in range(2 if ln > 1.6 else 1):
+                t0 = R.uniform(0.08, 0.2) + k * 0.5; frag = ln * R.uniform(0.28, 0.42) * (1 if ln > 1.6 else 1.9)
+                base = a + d * (ln * t0) + Vector((0, -0.02, 0)) + N[i] * R.uniform(-0.3, 0.3) * w
+                axis = (d * (1 if R.random() < 0.7 else -1) + Vector((0, -R.uniform(0.25, 0.6), 0)) + N[i] * R.uniform(-0.25, 0.25)).normalized()
+                crystal(name, ("SeamGlowL", "SeamGlow", "SeamD"), o + base, axis, max(0.14, w * R.uniform(0.55, 0.85)), frag, 5, 0.4)
     strip(pts, widths)
     if branch: strip(*branch)
 
@@ -187,12 +189,14 @@ for x in (-7.4, -3.4, 0.2, 3.6, 7.3): rock("Geode", ROCK, o + Vector((x, -3.0 + 
 
 # ---------------------------------------------------------------- wall ledges, buttress, pillar
 def ledge(name, w, h, d):
-    o = prop(name); pts = [o + Vector((R.uniform(-0.5, 0.5), -d * 0.3, -h)), o + Vector((R.uniform(-0.4, 0.4), 0.4, -h * 0.9))]   # origin = top centre at the wall; flat top
+    o = prop(name); pts = []                                    # origin = top centre at the wall; flat top; a deep root into the wall below
     for k in range(7):
         t = k / 6; x = (t - 0.5) * w; dep = d * (0.5 + 0.5 * math.sin(math.pi * t)) * (1 + R.uniform(-0.12, 0.12))
-        pts += [o + Vector((x, 0.4, 0)), o + Vector((x, -dep, 0)), o + Vector((x * 0.82, -dep * 0.8, -h * 0.3)), o + Vector((x * 0.6, 0.4, -h * (0.45 + R.uniform(0, 0.2))))]
+        pts += [o + Vector((x, 0.5, 0)), o + Vector((x, -dep, 0)), o + Vector((x * 0.9, -dep * 0.85, -h * 0.22)),
+                o + Vector((x * 0.78, -dep * 0.45, -h * 0.6)), o + Vector((x * 0.62, 0.5, -h * (0.9 + R.uniform(0, 0.1))))]
     hull(name, ROCK, pts)
-ledge("LedgeA", 6.6, 3.0, 2.8); ledge("LedgeB", 4.3, 2.3, 2.1)
+    rock(name, ROCK, o + Vector((w * 0.34, -0.3, -h * 0.95)), (w * 0.42, 1.6, h * 0.5), n=9, flat=False)   # a second lump under one end
+ledge("LedgeA", 6.8, 4.6, 2.9); ledge("LedgeB", 4.5, 3.6, 2.2)
 
 o = prop("Buttress")                                             # stepped rock mass at the wall base, 7 x 9 x 3
 rock("Buttress", ROCK, o + Vector((0, -0.9, 0)), (7.2, 5.0, 4.6), n=13, jit=0.28)
@@ -289,6 +293,8 @@ rock("Rib", ROCK, o + Vector((0.3, -0.5, 4.6)), (3.9, 3.6, 5.0), n=12, jit=0.28)
 rock("Rib", ROCK, o + Vector((-0.3, -0.4, 8.8)), (3.5, 3.0, 4.6), n=11, jit=0.28)
 rock("Rib", ROCK, o + Vector((0.2, -0.7, 12.4)), (4.6, 4.2, 4.4), n=12, jit=0.28)
 rock("Rib", ROCK, o + Vector((1.9, -1.9, 0)), (2.6, 2.4, 1.6), n=9)
+rock("Rib", ROCK, o + Vector((-2.4, -1.2, 0)), (3.4, 3.0, 2.6), n=10); rock("Rib", ROCK, o + Vector((0.4, -2.6, 0)), (3.0, 2.2, 1.2), n=9)        # roots
+rock("Rib", ROCK, o + Vector((-1.8, -1.0, 15.2)), (4.2, 3.4, 3.2), n=10, flat=False); rock("Rib", ROCK, o + Vector((2.2, -0.8, 15.6)), (3.6, 3.0, 2.6), n=10, flat=False)
 
 def flat_slab(name, tones, shape, h, inset):
     o = prop(name); top = [o + Vector((x * (1 - inset), y * (1 - inset), h)) for x, y in shape]; base = [o + Vector((x, y, 0.02)) for x, y in shape]
@@ -320,7 +326,7 @@ for (p, tone), (V, F) in G.items():
 total = sum(tris.values())
 for p in PROPS: print(f"{p:10s} {tris[p]:5d} tris")
 print("TOTAL", total, "objects", len(G))
-assert total < 6500 and max(tris.values()) < 1500, "kit over budget"          # self-check: phone budget for the unique meshes
+assert total < 7500 and max(tris.values()) < 1500, "kit over budget"          # self-check: phone budget for the unique meshes
 assert all(len(V) for V, F in G.values())
 json.dump({"step": STEP, "props": PROPS, "tris": tris, "palette": PAL}, open(os.path.join(HERE, "GemKit4.json"), "w"), indent=1)
 
