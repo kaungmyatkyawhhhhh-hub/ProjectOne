@@ -72,7 +72,7 @@ Play: nothing (memory). Driving over the 717 moved boxes, walking into the new b
 
 **13 more dealers** (`Dealers.luau`, research second pass nos. 18-30): built 10 - Lakeside Motors (made-up name: the Chery showroom in the old Audi building on Pyay Road), Dream-Build Essential Motors, United Diamond Motor (two branches, HORIZON block), Icon Autocar (car wash), Inspire Auto (Geely, on a hill), Union Group (Chery), CDS EV Showroom (name from the Google listing), Innogen (Wuling, with service), 1717 Car Sales Centre. Skipped by the tool: Toyota Taw Win, Prime @ 9 Mile and the IM / Super Seven Stars showroom (north of the built map).
 
-## The game's own named venues (saved v2541)
+## The game's own named venues (saved v2543)
 Research: `build/landmarks/venues2_research.md` (dated YouTube frames 2024-2026).
 - **CB Bank head office = the UFC (Union Financial Centre), 46 Maha Bandula Rd x Thein Phyu Rd.** Built at its real spot (`Malls.luau` key `ufc`, `Landmarks.CBBankHeadOffice`): green glass 10-floor tower on a 3-storey wing, blue street band, twin crowns (white UFC on the west half, the real CB Bank rainbow logo on the east half), a second logo at the 3rd floor, the blue entrance fascia with the white logo, sloping glass canopy, steps. The logo is CB Bank's own (Commons vector file, Images 85091990379542 / white 89340051339055).
   - **The game's bank venue (`Config` site `bank`, 38525, 45372) still stands about 400 studs south-west of the real UFC.** Moving it needs a Play test (lot, drive, robbery route). Owner's call.
