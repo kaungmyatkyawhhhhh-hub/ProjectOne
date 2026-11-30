@@ -245,7 +245,10 @@ Config.YangonVenues = {
 		-- the travel spot in Maha Bandula Rd's near lane
 		bank = { x = 38843.75, z = 45133.71, fx = -0.0468, fz = 0.9989, y = 18.9, inside = "CBBankHeadOffice", hw = 70, hd = 100, hh = 22, kerbDepth = 114 },
 		dropoff = { x = 35660.1, z = 27508.2, fx = -0.758, fz = -0.652, y = 36.84 }, -- by Myanmar Plaza (24 Nov: moved off a road that ran through it; was 35416.6, 27780.7)
-		gems = { x = 35023.0, z = 18623.0, fx = 0.866, fz = -0.5, y = 63.70 }, -- Gems Museum (16.85471, 96.15632)
+		-- the real Myanma Gems Museum and Gems Mart (Google pin 16.85516, 96.15634; owner, 30 Nov: venues 1:1 from Google Maps;
+		-- was a lot of its own at 35023, 18623): the hall is its ground floor inside Landmarks.GemsMuseum, front = the east
+		-- face with the arched porch (doorX = the door along the front); the travel spot is on the compound drive
+		gems = { x = 35247.03, z = 18346.35, fx = 0.9772, fz = -0.2125, y = 68.92, inside = "GemsMuseum", hw = 84, hd = 110, hh = 20, doorX = 24, kerbDepth = 144, kerbY = 64.0 },
 		rewards = { x = 35461.7, z = 22353.3, fx = -0.991, fz = -0.135, y = 39.02, w = 304 }, -- its car courts make it 304 wide (24 Nov: moved off a road; was 35389.0, 22838.7)
 		-- square to the world axes (their towers and facade tiers are)
 		hotel = { x = 27438.4, z = 29991.1, fx = 0.9604, fz = -0.2785, y = 61.6, size = 100 }, -- the real Novotel Yangon Max (OSM way 471327865), facing Pyay Road. 28 Nov: the building is Landmarks.NovotelYangonMax (tools/yangon/Novotel.luau); this frame only puts the fast-travel spot on the lane in front (kerbFor); the lot plate stays at 27334.4, 30052.6

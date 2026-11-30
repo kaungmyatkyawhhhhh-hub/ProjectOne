@@ -207,7 +207,13 @@ function WestLayout.places(): { Place }
 	for _, name in { "hotel", "rewards", "gems" } do
 		local frame, lot = WestLayout.site(name)
 		local label = if name == "hotel" then "Novotel Yangon Max" elseif name == "rewards" then "Legends Rewards" else "Gems Museum"
-		add(name, label, WestLayout.kerbFor(frame, lot))
+		-- (a venue inside a real building gives its own distance to the road and the road's height)
+		local sd = WestLayout.siteData(name)
+		local kerb = WestLayout.kerbFor(frame, (sd and sd.kerbDepth) or lot)
+		if sd and sd.kerbY then
+			kerb = kerb + Vector3.new(0, sd.kerbY - kerb.Position.Y, 0)
+		end
+		add(name, label, kerb)
 	end
 	add("downtown", "Downtown", onLane(W.DowntownX + C.BlockSize / 2, 0, Vector3.new(-1, 0, 0)))
 	add("beach", "Ocean Drive Beach", onLane(CityLayout.roadCoord(BASE), C.BlockSize * 1.5, Vector3.new(0, 0, -1)))
