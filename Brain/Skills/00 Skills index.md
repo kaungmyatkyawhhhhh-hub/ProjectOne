@@ -33,6 +33,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-11-30 roblox-ui-pro: a text restyle is the LOOK (font by role, outline as % of height, sibling depth copy that copies padding, size where used, plates, toast pop, put it in the kit, name-collision trap, two-reviewer method, things in front of signs).
 - 2026-11-30 roblox-ui-pro: how the one-screen loading was built in GYM ARC (attribute hand-off to the old menu script, HUD guard trap, late-streaming NPC on the first flyover shot, wait for Edit mode after stopping Play).
 - 2026-11-30 play-roblox: many-games study lessons (click uses the last shot scale, search-and-join flow, leave check, loading timeline contact sheet, HTTP 529, stop at Terms buttons, log real minutes).
 - 2026-11-30 roblox-ui-pro: loading screens from the 15-game study (no slideshow, no separate menu, one button on the live world, effort goes to the first 10 s after).
