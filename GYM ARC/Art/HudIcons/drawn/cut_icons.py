@@ -13,6 +13,7 @@ os.makedirs(OUT, exist_ok=True)
 SHEETS = [
     ("sheet1_raw.jpg", ["shop", "trainers", "inventory", "stats", "menu", "muscles_alt", "muscles"]),  # (Gemini drew the arm twice)
     ("sheet2_raw.jpg", ["genetics", "poses", "crew", "pumpshop", "wardrobe", "quests"]),
+    ("sheet3_raw.jpg", ["coin", "candycane", "trophy", "gift", "calendar", "gear"]),
 ]
 KEY = np.array([255, 0, 255], dtype=np.float32)
 NAVY = (16, 28, 45)
