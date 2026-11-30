@@ -1,5 +1,6 @@
 """Cut the ChatGPT rank emblem sheets into square transparent PNGs (roblox-chatgpt-art-pipeline, section 4).
-raw/sheet1_magenta.png = ranks 1-5 on #FF00FF, raw/sheet2_green.png = ranks 6-10 on #00FF00 (3 on the top row, 2 below).
+raw/sheet1_magenta.png = ranks 1-5 on #FF00FF, raw/sheet2_green.png = ranks 6-10 on #00FF00 (3 on the top row, 2 below),
+raw/sheet3_gymgod_green.png = GYM GOD redrawn alone.
 Key = the colour-distance region that touches the image border (flood fill), a soft 3 px edge with the key colour un-mixed.
 Out: out/<n>_<id>.png (512 x 512, the emblem centred with 6% air) and out/preview_dark.png / preview_light.png.
 Run: python cut_emblems.py
@@ -11,7 +12,10 @@ from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = [("raw/sheet1_magenta.png", (255, 0, 255), ["Tiny", "Rookie", "GymRat", "HeavyHitter", "Powerhouse"]),
-          ("raw/sheet2_green.png", (0, 255, 0), ["Juggernaut", "MassMonster", "Goliath", "WorldBreaker", "GymGod"])]
+          ("raw/sheet2_green.png", (0, 255, 0), ["Juggernaut", "MassMonster", "Goliath", "WorldBreaker", "GymGodFirstTry"]),
+          # (the first GYM GOD was wide and read smaller than GOLIATH: redrawn alone, tall, with horns)
+          ("raw/sheet3_gymgod_green.png", (0, 255, 0), ["GymGod"])]
+ORDER = ["Tiny", "Rookie", "GymRat", "HeavyHitter", "Powerhouse", "Juggernaut", "MassMonster", "Goliath", "WorldBreaker", "GymGod"]
 SIZE, AIR = 512, 0.06
 
 def key(img, colour):
@@ -30,6 +34,8 @@ def key(img, colour):
     alpha[band] = np.minimum(alpha[band], soft[band])
     a = alpha[..., None]
     un = np.where((a > 0.02) & (a < 1), (rgb - (1 - a) * k) / np.maximum(a, 0.02), rgb)
+    if colour == (0, 255, 0):  # green spill in glows and halos: green never above the brighter of red and blue
+        un = un.copy(); un[..., 1] = np.minimum(un[..., 1], np.maximum(un[..., 0], un[..., 2]))
     out = np.dstack([np.clip(un, 0, 255), alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
@@ -59,16 +65,17 @@ def square(piece):
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
-    done, n = [], 0
+    done = {}
     for path, colour, ids in SHEETS:
         full = os.path.join(HERE, path)
-        if not os.path.exists(full): print("missing", path); n += len(ids); continue
+        if not os.path.exists(full): print("missing", path); continue
         cut = pieces(key(Image.open(full), colour))
         assert len(cut) == len(ids), f"{path}: found {len(cut)} pieces, wanted {len(ids)}"
         for piece, rid in zip(cut, ids):
-            n += 1
-            im = square(piece); name = f"{n:02d}_{rid}.png"
-            im.save(os.path.join(HERE, "out", name)); done.append(im); print("saved", name)
+            if rid not in ORDER: continue
+            im = square(piece); name = f"{ORDER.index(rid) + 1:02d}_{rid}.png"
+            im.save(os.path.join(HERE, "out", name)); done[rid] = im; print("saved", name)
+    done = [done[r] for r in ORDER if r in done]
     for bg, name in (((14, 15, 19), "preview_dark.png"), ((235, 238, 244), "preview_light.png")):
         sheet = Image.new("RGB", (len(done) * 220 + 20, 330), bg)
         for i, im in enumerate(done):
