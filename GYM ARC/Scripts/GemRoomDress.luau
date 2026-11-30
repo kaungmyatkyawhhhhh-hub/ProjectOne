@@ -265,6 +265,47 @@ function M.Build()
 	local pl = spot("Pool", poolCF.Position + Vector3.new(0, 0.5, 0)) pl.Parent = F.Lights
 	light(pl, "#27DFFF", 0.35, 7, "Light")
 
+	-- sounds (GemMineLifeClient plays them, only while you are in the mine). Our own synthesis: vault GYM ARC/Sounds/GemMine.
+	local group = game:GetService("SoundService"):FindFirstChild("Gameplay")
+	local function sound(parent, name, id, vol, maxDist, looped, kind)
+		local s = Instance.new("Sound") s.Name = name s.SoundId = "rbxassetid://" .. id s.Volume = vol s.Looped = looped s.Playing = false
+		s.RollOffMode = Enum.RollOffMode.InverseTapered s.RollOffMinDistance = 8 s.RollOffMaxDistance = maxDist or 60 s.SoundGroup = group
+		s:SetAttribute("Vol", vol) if kind then s:SetAttribute("Kind", kind) end
+		s.Parent = parent
+		return s
+	end
+	sound(F.Sounds, "Bed", 140114823578125, 0.16, nil, true) -- not on a part: the room tone, the same everywhere
+	local function at(name, pos) local p = spot(name, pos) p.Parent = F.Sounds return p end
+	sound(at("Hum", Vector3.new(211, -19, 138)), "Hum", 97301997504364, 0.22, 55, true)
+	sound(at("Water", poolCF.Position + Vector3.new(0, 1, 0)), "Water", 111764548849942, 0.3, 32, true)
+	sound(at("Fire", Vector3.new(138, -24, 129)), "Fire", 78012027088438, 0.35, 36, true)
+	local drips = { 103690617245061, 98490766757133, 79253307756127 }
+	for i, pos in { poolCF.Position + Vector3.new(0, 1, 0), Vector3.new(95, -13, 138), Vector3.new(190, -13, 152) } do
+		sound(at("Drip" .. i, pos), "Drip", drips[i], 0.4, 45, false, "Drip")
+	end
+	sound(at("Clink1", Vector3.new(72, -20, 98)), "Clink", 104298530537899, 0.22, 140, false, "Clink")
+	sound(at("Clink2", Vector3.new(210, -20, 164)), "Clink", 106862889646591, 0.22, 140, false, "Clink")
+
+	-- glints (few and slow: under 25 particles on screen in all; no dust across the room, no rays)
+	local glintTex = "rbxasset://textures/particles/sparkles_main.dds"
+	local xg = gym:FindFirstChild("Xmas") and gym.Xmas:FindFirstChild("Tree") and gym.Xmas.Tree:FindFirstChild("Glint")
+	local xe = xg and xg:FindFirstChildOfClass("ParticleEmitter")
+	if xe then glintTex = xe.Texture end
+	local function glint(name, pos, size, color, rate, big)
+		local p = spot(name, pos) p.Size = size p.Parent = F.FX
+		local e = Instance.new("ParticleEmitter") e.Name = "Glint" e.Texture = glintTex e.Color = ColorSequence.new(Color3.fromHex(color))
+		e.LightEmission = 0.8 e.Rate = rate e.Lifetime = NumberRange.new(0.9, 1.4) e.Speed = NumberRange.new(0.15, 0.5) e.SpreadAngle = Vector2.new(180, 180)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, big), NumberSequenceKeypoint.new(1, 0) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		e.Rotation = NumberRange.new(0, 360) e.RotSpeed = NumberRange.new(-40, 40) e.Parent = p
+	end
+	glint("GeodeSparkle", Vector3.new(211.6, -18.5, 138), Vector3.new(1, 9, 6), "#B0F9FF", 2, 0.5)
+	glint("GeodeGlintMag", Vector3.new(211.8, -15.5, 138), Vector3.new(1, 11, 12), "#F49DFF", 0.8, 0.4)
+	glint("ShelfEast", wallCF("S", 199, 8.5).Position + Vector3.new(0, 0, -1.3), Vector3.new(3, 3, 1), "#83F7FF", 0.5, 0.35)
+	glint("ShelfWest", wallCF("W", 122.5, 12).Position + Vector3.new(1.3, 0, 0), Vector3.new(1, 3, 3), "#F49DFF", 0.5, 0.35)
+	glint("GoldSparkle", Vector3.new(168.2, floorY(168.2, 109.4) + 2.3, 109.4), Vector3.new(1.4, 0.6, 1.4), "#FFE783", 0.5, 0.35)
+	glint("PoolGlint", poolCF.Position + Vector3.new(0, 0.4, 0), Vector3.new(5, 0.2, 2.6), "#B0F9FF", 0.6, 0.3)
+
 	root.Parent = gym
 	local parts, lights = 0, 0
 	for _, d in root:GetDescendants() do if d:IsA("BasePart") then parts += 1 elseif d:IsA("Light") then lights += 1 end end
@@ -284,6 +325,47 @@ function M.Rock()
 	-- Cobblestone is used nowhere else in the place (checked 30 Nov), so only the cave changes. Undo: Cobblestone -> Slate here.
 	local reg = Region3.new(Vector3.new(60, -36, 86), Vector3.new(222, -4, 176)):ExpandToGrid(4)
 	for _, m in { Enum.Material.Slate, Enum.Material.Rock, Enum.Material.Basalt } do T:ReplaceMaterial(reg, 4, m, Enum.Material.Cobblestone) end
+end
+
+-- The four carts on the loop: one welded assembly each (root = CartFloor, anchored), plus where each starts on the loop.
+-- GemMineLifeClient moves the root; nothing else changes. Old state: every part was anchored (attribute GemRoom_WasAnchored).
+local LOOP = { { 126.75, 114.5 }, { 179.25, 114.5 }, { 184, 119.3 }, { 184, 140.3 }, { 179.25, 145 }, { 126.75, 145 }, { 122, 140.3 }, { 122, 119.3 } }
+function M.Carts()
+	assert(game.PlaceId == 80031260599632)
+	local segs, LEN = {}, 0
+	for i, a in LOOP do
+		local b = LOOP[i % #LOOP + 1]
+		local A, B = Vector3.new(a[1], 0, a[2]), Vector3.new(b[1], 0, b[2])
+		table.insert(segs, { a = A, b = B, s0 = LEN, len = (B - A).Magnitude }) LEN += (B - A).Magnitude
+	end
+	local function at(s) s %= LEN for _, g in segs do if s <= g.s0 + g.len then return g.a:Lerp(g.b, (s - g.s0) / g.len) end end return segs[1].a end
+	local group = game:GetService("SoundService"):FindFirstChild("Gameplay")
+	local n = 0
+	for _, c in workspace.Town.GemMineGym.Track:GetChildren() do
+		if c:IsA("Model") and c.Name == "Cart" then
+			local root = c:FindFirstChild("CartFloor")
+			assert(root and root:IsA("BasePart"), "cart without CartFloor")
+			c.PrimaryPart = root root.Anchored = true
+			for _, d in c:GetDescendants() do
+				if d:IsA("BasePart") and d ~= root and not d:FindFirstChild("LoopWeld") then
+					d:SetAttribute("GemRoom_WasAnchored", d.Anchored)
+					local w = Instance.new("WeldConstraint") w.Name = "LoopWeld" w.Part0 = root w.Part1 = d w.Parent = d
+					d.Anchored = false
+				end
+			end
+			local best, bs = math.huge, 0
+			for s = 0, LEN, 0.25 do local p = at(s) local dd = (Vector3.new(p.X, root.Position.Y, p.Z) - root.Position).Magnitude if dd < best then best, bs = dd, s end end
+			local a, b = at(bs - 1.3), at(bs + 1.3)
+			local p = Vector3.new((a.X + b.X) / 2, root.Position.Y, (a.Z + b.Z) / 2)
+			c:SetAttribute("LoopS", bs) c:SetAttribute("LoopY", root.Position.Y) c:SetAttribute("LoopOff", CFrame.lookAt(p, p + (b - a)):ToObjectSpace(root.CFrame))
+			n += 1
+			if n % 2 == 1 and not root:FindFirstChild("Wheels") then
+				local s = Instance.new("Sound") s.Name = "Wheels" s.SoundId = "rbxassetid://101123804122798" s.Volume = 0.22 s.Looped = true s.Playing = false
+				s.RollOffMode = Enum.RollOffMode.InverseTapered s.RollOffMinDistance = 6 s.RollOffMaxDistance = 38 s.SoundGroup = group s:SetAttribute("Vol", 0.22) s.Parent = root
+			end
+		end
+	end
+	return n .. " carts on a " .. math.floor(LEN) .. " stud loop"
 end
 
 return M
