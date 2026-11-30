@@ -142,22 +142,25 @@ def stats():
     box((2.0, 0.8, 0.16), (0, 0, 0.08), NAVY, 0.04)
     for x, h, c in ((-0.62, 0.6, BLUE_L), (0, 1.0, BLUE), (0.62, 1.45, BLUE_D)):
         box((0.5, 0.56, h), (x, 0, 0.16 + h / 2), c, 0.06)
-    # the gold arrow rising over the bars
-    a = math.radians(-33)
-    box((1.25, 0.2, 0.17), (-0.2, -0.36, 1.5), YELLOW, 0.03, rot=(0, a, 0))
-    prism([(0, 0.34), (-0.36, -0.2), (0.36, -0.2)], 0.2, (0.5, -0.36, 1.95), YELLOW, rot=(0, a - R90, 0), bevel=0.02)
+    # the gold arrow rising over the bars (shaft + head on one line, 34 degrees up)
+    th = math.radians(34)
+    d = Vector((math.cos(th), 0, math.sin(th)))
+    mid = Vector((-0.25, -0.38, 1.55))
+    L = 1.3
+    box((L, 0.2, 0.2), mid, YELLOW, 0.03, rot=(0, -th, 0))
+    tip = mid + d * (L / 2 + 0.16)
+    prism([(0, 0.36), (-0.4, -0.24), (0.4, -0.24)], 0.22, tip, YELLOW, rot=(0, R90 - th, 0), bevel=0.02)
 
 def muscles():
-    # a flexed arm: shoulder left, elbow bottom right, fist up
-    cyl(0.4, 1.15, (-0.35, 0, 0.55), SKIN, 8, rot=(0, R90, 0))          # upper arm
-    ball(0.5, (-0.3, 0, 0.92), SKIN, 2, (1.15, 0.82, 0.8))                # the bicep
-    ball(0.42, (-0.95, 0, 0.6), SKIN_D, 1, (0.8, 0.95, 1.0))              # the shoulder cap
-    cyl(0.34, 1.05, (0.42, 0, 1.08), SKIN, 8, r2=0.27)                    # forearm
-    ball(0.4, (0.42, 0, 0.55), SKIN_D, 1)                                 # elbow
-    cyl(0.33, 0.24, (0.42, 0, 1.5), ORANGE, 8)                            # wristband
-    box((0.62, 0.58, 0.5), (0.4, 0, 1.92), SKIN, 0.12, seg=2)             # fist
-    for i in range(3):                                                    # knuckle lines
-        box((0.03, 0.6, 0.2), (0.25 + i * 0.15, 0, 2.02), SKIN_D, 0)
+    # the classic flexed arm: shoulder at the right, upper arm to the left, forearm up, fist on top
+    cyl(0.44, 1.2, (0.25, 0, 0.5), SKIN, 8, rot=(0, R90, 0), r2=0.38)       # upper arm
+    ball(0.56, (0.2, 0, 0.98), SKIN, 2, (1.12, 0.8, 0.82))                  # the bicep
+    ball(0.5, (0.95, 0, 0.55), SKIN_D, 2, (0.75, 0.95, 1.05))               # the shoulder
+    cyl(0.36, 1.0, (-0.5, 0, 1.0), SKIN, 8, r2=0.3)                         # forearm
+    cyl(0.42, 0.5, (-0.5, 0, 0.5), SKIN, 8, r2=0.36)                        # elbow block
+    cyl(0.34, 0.24, (-0.5, 0, 1.52), ORANGE, 8)                             # wristband
+    box((0.66, 0.6, 0.52), (-0.5, 0, 1.95), SKIN, 0.13, seg=2)              # fist
+    box((0.2, 0.62, 0.24), (-0.14, 0, 1.86), SKIN_D, 0.06)                  # thumb
 
 def inventory():
     box((1.4, 0.8, 1.55), (0, 0, 0.82), YELLOW, 0.2, seg=2, taper=0.9)
@@ -202,13 +205,13 @@ def crew():
     bust(0, -0.2, 1.3, BLUE_L, BLUE)
 
 def trainers():
-    cyl(0.52, 0.62, (0.12, 0, 0.7), ORANGE, 10, rot=(R90, 0, 0))           # the chamber
-    box((1.15, 0.5, 0.36), (-0.6, 0, 0.98), ORANGE, 0.06)                   # mouthpiece
-    box((0.3, 0.52, 0.12), (-0.3, 0, 1.18), NAVY, 0.02)                     # the air slot
-    cyl(0.2, 0.66, (0.12, 0, 0.7), ORANGE_D, 8, rot=(R90, 0, 0))           # the side cap
-    torus(0.16, 0.05, (0.62, 0, 0.98), GREY, (R90, 0, 0))                   # ring
-    torus(0.62, 0.06, (1.05, 0, 0.5), WHITE, (R90, 0, 0), arc=250)          # lanyard
-    lan = bpy.context.scene.collection  # (kept simple: one loop)
+    cyl(0.62, 0.7, (0.3, 0, 0.72), ORANGE, 10, rot=(R90, 0, 0))             # the chamber
+    cyl(0.3, 0.74, (0.3, 0, 0.72), ORANGE_D, 10, rot=(R90, 0, 0))           # the side cap
+    box((1.3, 0.56, 0.42), (-0.5, 0, 1.08), ORANGE, 0.07)                   # mouthpiece
+    box((0.2, 0.6, 0.44), (-1.08, 0, 1.08), WHITE, 0.05)                    # the tip
+    box((0.34, 0.58, 0.14), (-0.1, 0, 1.3), NAVY, 0.02)                     # the air slot
+    cyl(0.1, 0.24, (0.3, 0, 1.42), GREY, 8)                                 # the loop post
+    torus(0.24, 0.08, (0.3, 0, 1.72), GREY, (R90, 0, 0))                    # the ring
 
 def pumpshop():
     cyl(0.5, 1.4, (0, 0, 0.72), BLUE, 8, r2=0.6)                            # bottle
@@ -218,13 +221,15 @@ def pumpshop():
     torus(0.2, 0.05, (-0.46, 0, 1.76), RED_D, (R90, 0, 0), arc=180)         # carry loop
 
 def wardrobe():
-    top = [(-0.75, 0.0), (0.75, 0.0), (0.8, 1.0), (0.55, 1.5), (0.38, 1.5), (0.25, 1.1), (-0.25, 1.1), (-0.38, 1.5), (-0.55, 1.5), (-0.8, 1.0)]
-    prism(top, 0.36, (0, 0, 0.1), PURPLE, bevel=0.05)
-    box((1.5, 0.4, 0.18), (0, 0, 0.2), PURPLE_D, 0.04)                       # hem
+    top = [(-0.72, 0.0), (0.72, 0.0), (0.76, 0.85), (0.5, 1.08), (0.52, 1.62), (0.3, 1.62), (0.24, 1.28), (0, 1.08),
+           (-0.24, 1.28), (-0.3, 1.62), (-0.52, 1.62), (-0.5, 1.08), (-0.76, 0.85)]
+    prism(top, 0.36, (0, 0, 0.1), PURPLE, bevel=0.04)
+    box((1.46, 0.4, 0.2), (0, 0, 0.22), PURPLE_D, 0.04)                      # hem
+    star(0.26, 0.11, 0.1, (0, -0.2, 0.75), YELLOW)                           # the chest star
     # the hanger: a bar through the straps and a hook
-    box((1.25, 0.1, 0.08), (0, 0, 1.62), GREY, 0.02)
-    cyl(0.04, 0.3, (0, 0, 1.78), GREY, 6, bevel=0)
-    torus(0.14, 0.04, (0, 0, 2.02), GREY, (R90, 0, 0), arc=250)
+    box((1.3, 0.1, 0.09), (0, 0, 1.66), GREY, 0.02)
+    cyl(0.045, 0.3, (0, 0, 1.84), GREY, 6, bevel=0)
+    torus(0.15, 0.045, (0, 0, 2.1), GREY, (R90, 0, 0), arc=250)
 
 def menu():
     s, g = 0.74, 0.46
