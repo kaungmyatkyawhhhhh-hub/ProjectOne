@@ -250,6 +250,22 @@ Passed on, not done here:
 - "the frost titan in the loading screen does not have muscles": sent to the Christmas build session (the message was not confirmed as read).
 - Trainer voices: Fish Audio is on the Free Tier, which forbids commercial use. The voice session wrote three ways forward in its own note; the paid one needs the owner.
 
+## Side tiles as TDS's, see-through top pills, height card clear of GO TRAIN (saved v2361)
+Owner, 30 Nov, three pictures: "in pic 1, they are overlapping. in 2nd pic, they should look exactly like TDS Side buttons, i feel like our one should be more vibrant with the background looking more like TDS's and the icons should look like TDS's too. and the 3rd one, it should have some transparency."
+Image: `hud_vivid_tds_tiles_height_card_above_go_train.jpg`.
+- **Overlap:** the gold GO TRAIN button (and the tutorial's and guides' GO TO button) sits at the bottom centre, the same spot as the height card. The old solid card hid it; the glass card showed it through. The height card now stands above any such button (`GrowthBarClient`).
+- **Side tiles (and the top-right tiles):** each tile's own strong colour at the top falling to dark and see-through at the bottom, a bright edge in the same colour all the way round (it faded out before), no white notch, the icon bigger and breaking out of the top, the word bigger across the bottom edge. New palette in `Config/HudIcons.TileColors` (Shop red, Trainers orange, Items teal, Stats blue, Menu grey, Muscles orange-red, Genetics green-teal, Poses pink, Crew green, Pump Shop blue, Wardrobe purple) and in `TopBar` (Top gold, Xmas red, Daily blue, Settings grey). Backup: `ServerStorage.SideMenu_BeforeVivid30Nov`.
+- **Top bar pills:** 48% see-through (they read as solid black).
+- Checked on PC in Play, as a new player and as a returning one. Not checked at phone size.
+
+Not done: the tile ICONS are still the 30 Nov matte set; he wants them to look like TDS's own (blocky Roblox renders, no dark outline).
+
+**Evolution cards:** he picked reference E, the TDS skin card ("i choose E in the reference, but our one has evolutions too sooo.."). So: the clean TDS card, with our five stages shown inside that style. Board: `GYM ARC/Review/2026-11-30 evolution card references/`. Not built yet.
+
+**Powerlifters (a rival he played):** "it was so bad". Three screenshots: fat candy-coloured side bars, flat grey inventory cards with words only, clutter in every corner. The look to stay away from.
+
+**Other sessions:** the Gem Mine room is saved (v2358, its own note); trainer voices are in with a free local voice model (v2345, nobody has listened yet).
+
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
 - Motion: the drawer pop, the card take-turns timing, the height bar's fill on a rep.
