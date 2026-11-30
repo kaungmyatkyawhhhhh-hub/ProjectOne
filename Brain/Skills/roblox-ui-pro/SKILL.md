@@ -68,6 +68,13 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
   - Prices on cards are small green tags built the same way.
   - What a designer marks down: pure black frames, a pattern at full strength, a giant scrollbar, no backdrop behind the UI, weak text.
   - In GYM ARC this lives in `Theme` (`gradientFor`, `SetButtonStyle`) so one edit changed every button.
+- **Frames, same day (owner: "this is better but theres still placeholder looking buttons & frames").** A frame gets the same care as a button:
+  - one thick dark outline (3 to 3.5 px, solid, not a 35% see-through hairline), a lighter inner rim a few pixels inside it, and a lit top;
+  - a window's title sits on its own header plate (a lit band with a dark edge), never straight on the body;
+  - pills and chips too: dark outline plus inner rim;
+  - buttons drawn by a second code path (GYM ARC's "chrome" buttons) must use the same face as the rest, or they stay behind as the old look;
+  - in GYM ARC the lever is `Theme.Surfaces` (panel, hud_box, card, well, chip, pill) plus `Kit.Modal`'s `HeaderPlate`;
+  - after changing a lever, open every window once: the wider close button and thicker pills can make a tight header row overlap (Trainers).
 
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 

@@ -1,6 +1,6 @@
 # 2026-11-30 GYM ARC overhaul, day 1: audit beside TDS, HUD rebuilt, 3D toy icons
 
-Saved as place v2311 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
+Saved as place v2313 (not published). Earlier saves: v2246, v2252, v2259, v2262, v2267, v2270, v2285, v2287, v2292, v2297, v2299, v2301, v2304, v2305. Plan and rules: `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. Reviewer answers: `GYM ARC/Overhaul/01 Reviewer critiques 30 Nov ...md`. Images: `GYM ARC/Review/2026-11-30 overhaul audit/`.
 
 ## Why
 Owner, 30 Nov: the whole game looks bad and is boring, and piece-by-piece polish hasn't changed that. He wants a TDS-style overhaul: "u can change any thing in the game, it just needs to be perfect", "never have placeholders too", cover what he doesn't mention, and 10/10 from both reviewers on everything.
@@ -136,6 +136,18 @@ Owner, 30 Nov, after the finish pass: "it still looks placeholder GUI, especiall
 - **Store prices:** green tags with a lighter band and a dark outline.
 - Checked on PC in the Store, the trainer reveal bar, the runway invite and the objective card. Not checked at phone size (no layout changed), nor in the other windows.
 - Old Theme: `ServerStorage.Theme_BeforeButtons30Nov`.
+
+## Frames, and the buttons the kit missed (saved v2313)
+Owner, 30 Nov, on the button pass: "this is better but theres still placeholder looking buttons & frames". Image: `before_after_frames_recipe.jpg`, `store_frames_recipe_phone.jpg`.
+- **Every kit frame (`Theme.Surfaces`):** windows, HUD cards, cards, wells, pills and chips now have a solid dark outline (2.5 to 3.5 px; it was a thin, partly see-through line) and a lighter inner rim; window and card faces are brighter at the top.
+- **Window header:** every window's title and tabs sit on a lit header plate with a dark edge (`Kit.Modal`, `HeaderPlate`).
+- **"Chrome" buttons:** the kit's second button path (the starter pack's price button and the dark HUD chrome buttons) now uses the same banded face and a 3 px outline.
+- Checked on PC: HUD, MENU drawer, Store, Inventory, Trainers, the trainer reveal, the runway invite. Checked at phone size: Store (the Starter Pack's final wording fits).
+
+Found in this pass, not fixed:
+- **Trainers window:** the close button sits on top of the EVOLUTIONS button at the right end of the header row (`trainers_window_close_overlaps_evolutions.jpg`). The row is too tight for its pills.
+- The MENU drawer, the boost tiles at the bottom left and the height bar's track are still plain.
+- The Daily, Stats, Settings, Crew, Pump Shop and Christmas windows were not opened in this pass; they take the same kit frames and buttons.
 
 ## Open (HUD and first 30 seconds)
 - A real phone, 667 x 375, and the row with eight boosts running.
