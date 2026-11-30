@@ -56,8 +56,9 @@ FROST TITAN centre 20%, 88% wide. LEGENDARY SKIN on a gold ribbon, centre 41%, 5
 | 3 | 10 / 10 / 9.8 / 9.8 / 9.6 | 9.0 / 8.6 / 8.2 / 8.5 / 7.8 | Store taller, quest card and toast second line bigger, sub-lines bigger again. |
 | 4 | 10 / 10 / 10 / 10 / 10 | 9.2 / 8.8 / 8.5 / 8.8 / 8.2 | ChatGPT: freeze the typography. Gemini: price pill, lock plate, tile names, top bar labels a little bigger. |
 | 5 | 10 / 10 / 10 / 10 / 10 (final pass) | 9.4 / 9.0 / 8.8 / 9.1 / 8.5 | Gemini: purchase line +5%, lock plate second line +8%, toast second line 15 px, grid prices 18 px, phone store text +6%. |
+| 6 | 10 / 10 / 10 / 10 / 10 | 10 / 10 / 10 / 10 / 10 | Both pass (`after_round6_30nov.jpg`, place version 2277). |
 
-Settled values after round 5: outline 7% (signs 6.5%, sub-lines 5.5%), depth 8% (signs 8.5%), the role table above for fonts, and the sizes listed in `GYM ARC/Progress/2026-11-30 GYM ARC Text look restyle (fonts, outlines, depth, plates).md`. The live sign builders are `ServerStorage._Builders.SignKit` and `TitanSignFace` in the place; `SignKit_apply_v2.luau` and `TextDepthClient.luau` here are the first 30 Nov versions.
+Settled values after round 6: outline 7% (signs 6.5%, sub-lines 5.5%), depth 8% (signs 8.5%), the role table above for fonts, and the sizes listed in `GYM ARC/Progress/2026-11-30 GYM ARC Text look restyle (fonts, outlines, depth, plates).md`. The live sign builders are `ServerStorage._Builders.SignKit` and `TitanSignFace` in the place; `SignKit_apply_v2.luau` and `TextDepthClient.luau` here are the first 30 Nov versions.
 
 Round 2 answer: outlines 7% (signs 6.5%), depth 8% (signs 8.5%), every role size 1 to 4 px up, tile words 12 px, top bar numbers 18 px, pill plate (lit top band, body, dark lip, lit rim), toast headline 18 px with an outline and a small pop, nameplate outline 2.8 px.
 
