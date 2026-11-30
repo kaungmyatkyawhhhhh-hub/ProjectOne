@@ -1,6 +1,6 @@
 # GYM ARC overhaul: world signs v3 and one lighting (30 Nov 2026)
 
-Follows `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. My part of the split: world texts and signs, lighting, rooms, the fun loop. Saved as place version **2282** (not published).
+Follows `GYM ARC/Overhaul/00 Overhaul bible - why it looks bad and the one direction.md`. My part of the split: world texts and signs, lighting, rooms, the fun loop. Saved as place version **2288** (not published; signs and lighting were 2282, the spawn move 2288).
 
 ## Why the earlier sign pass was wrong
 The morning's text pass got 10/10 from ChatGPT and Gemini, and the owner still called it ugly. The reviewers had seen our captures alone. With ours beside real frames (Gym Monster, Rivals, Pet Simulator 99, 99 Nights in the Forest; sheet `GYM ARC/Review/2026-11-30 overhaul audit/world_ours_vs_refs.jpg`) both said the opposite of what they had asked for before:
@@ -32,6 +32,10 @@ The morning's text pass got 10/10 from ChatGPT and Gemini, and the owner still c
 
 `GymMoodClient`: each gym's exposure +0.10 so interiors keep their level under the lower base (Starter 0.55, Pro 0.65, Powerlifting 0.10, Gem Mine -0.02).
 
+### Spawn (rooms, first item)
+- The spawn pad was at the origin, outside the Starter Gym's front wall under the covered entrance, so the first view was a brick corner in a dark alcove. It is now at (0, 0, -18), 14 studs inside the gym, same facing. The first view is the gym floor with the room ahead (`Review/2026-11-30 overhaul audit/spawn_first_view_after.jpg`). The old place is in the pad's `PosBefore30Nov` attribute.
+- Checked as an existing player (first view, console clean) and as a new player (intro runs, then the player is put on the flat bench as before).
+
 ## Second side-by-side (no scores yet; `world_ours_vs_refs_r2.jpg`)
 Both: signs and lighting moved the right way. Still wrong, in their order:
 1. Noisy brick, rock and mixed prop materials (rooms pass).
@@ -47,6 +51,7 @@ No 10/10 has been asked for on this direction yet: the rule is fix the "amateur"
 ## Not done (my part of the split)
 - Rooms: materials, ceiling, station layout, focal landmarks, gym by gym.
 - Mesh changes to the Titan sign and the Gem Mine entrance.
+- Boss gear: Onyx's headgear reads as a black bar across his face with a neon arrow on top (seen by the HUD session in the boss portraits).
 - The fun loop for the whole game (kid sims, new goals and moments).
 - The Frost Titan loading picture reshoot (now the sign changed twice; the Edit viewport must be full height first).
 - Other gyms' lighting were not captured after the change (Pro, Powerlifting, Gem Mine inside, night).
