@@ -8,6 +8,8 @@
 --   T.report(n)                   -- text: counts per kind and class, the n biggest groups (64-stud buckets)
 --   T.fill()                      -- tops in Roads.VisibleFix_Auto for class "none" (attribute GhostFill = "29Nov")
 --   T.undo()                      -- removes every GhostFill top
+--   T.align(maxDy)                -- road / pavement boxes 0.6..maxDy (1.5) off the drawn surface moved to it
+--   T.unalign()                   -- puts them back (attribute AlignOrigCF)
 -- Method: per cell, the up-facing triangles of its surface meshes (R, RC, RA, RU, P, B, MG) go in
 -- 32-stud bins; every box inside the cell's mesh bounds gets 5 points of its top tested (centre and
 -- +-0.3 of its length and width): covered = a triangle over the point within 2.5 studs of the top.
@@ -415,6 +417,44 @@ function T.fill(filter)
 			n += 1
 			if n % 200 == 0 then
 				task.wait()
+			end
+		end
+	end
+	return n
+end
+
+-- (30 Nov) road / pavement boxes whose top is 0.6 to maxDy studs off the drawn surface at their centre (wheels sink
+-- into the road, or the car hits a step it cannot see): moved along their own up axis so the top sits 0.1 under the
+-- mesh, as the builder's boxes do. Decks (D) and medians (M) are left: a deck box over the old ground road is meant
+-- to be higher. The old CFrame is kept in attribute AlignOrigCF; T.unalign() puts them back.
+function T.align(maxDy)
+	maxDy = maxDy or 1.5
+	local n, t0 = 0, os.clock()
+	for p, dy in T.state.dy do
+		local kind = p:GetAttribute("RoadBox")
+		if p.Parent and (kind == "R" or kind == "P") and math.abs(dy) > 0.6 and math.abs(dy) <= maxDy and p:GetAttribute("AlignOrigCF") == nil then
+			p:SetAttribute("AlignOrigCF", p.CFrame)
+			local up = p.CFrame.UpVector
+			p.CFrame = p.CFrame + up * ((dy - 0.1) / math.max(0.2, up.Y))
+			n += 1
+			if os.clock() - t0 > 0.03 then
+				task.wait()
+				t0 = os.clock()
+			end
+		end
+	end
+	return n
+end
+
+function T.unalign()
+	local n = 0
+	for _, folder in boxFolders() do
+		for _, p in folder:GetChildren() do
+			local cf = p:GetAttribute("AlignOrigCF")
+			if cf then
+				p.CFrame = cf
+				p:SetAttribute("AlignOrigCF", nil)
+				n += 1
 			end
 		end
 	end
