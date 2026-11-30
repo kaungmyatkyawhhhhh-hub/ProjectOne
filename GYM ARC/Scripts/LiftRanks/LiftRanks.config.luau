@@ -1,7 +1,7 @@
 -- LiftRanks (30 Nov 2026, late game + competition; owner after playing Silver's Gym: "they always have a rank and its on
 -- leaderstats", "it feels boring during the end game ... no competition"). ONE number every player owns and everyone
 -- sees: the TOTAL = best squat + best bench + best deadlift, in lb. It never drops (a Growth Spurt, an alter and the Hall
--- of Fame reset muscles, never a lift record). The TOTAL puts you on a ladder of ten ranks; each rank has a drawn logo
+-- of Fame reset muscles, never a lift record). The TOTAL puts you on a ladder of ten ranks; each rank has a drawn emblem
 -- (over your head, beside your name in the player list) and a buff that stays on for good.
 --   * a lift's best = the heaviest weight ever lifted on the lift's own machines (Family: the machine's id or its `base`),
 --     read from the save's data.machines[id].best, so players from before this update get their rank on their next join;
@@ -16,22 +16,20 @@ LiftRanks.Lifts = { "Squat", "Bench", "Deadlift" }
 LiftRanks.LiftNames = { Squat = "SQUAT", Bench = "BENCH", Deadlift = "DEADLIFT" }
 -- the machines of each lift: a machine counts when its id or its `base` is one of these (Pro / Comp / Gem copies, monolifts)
 LiftRanks.Family = { SquatRack = "Squat", FlatBench = "Bench", Deadlift = "Deadlift" }
--- where to send a player whose lift is still 0 (Shared/GoTo machine ids, the starter gym's own)
-LiftRanks.StarterMachine = { Squat = "SquatRack", Bench = "FlatBench", Deadlift = "Deadlift" }
 
 -- total = lb needed; gains / coins = the buff (added with the other boosts in BoostService, under its caps);
--- color = the rank's word in lists; image = the drawn logo (vault GYM ARC/Art/RankLogos); shout = everyone in the
+-- color = the rank's word in lists; image = the drawn emblem (vault GYM ARC/Art/RankEmblems); shout = everyone in the
 -- server gets a toast when a player reaches it
 LiftRanks.Ranks = {
 	{ id = "Tiny", name = "TINY", total = 0, gains = 0, coins = 0, color = "#AEB6C4", image = "" },
-	{ id = "Rookie", name = "ROOKIE", total = 250, gains = 0.03, coins = 0, color = "#7FD36B", image = "" },
+	{ id = "Rookie", name = "ROOKIE", total = 250, gains = 0.03, coins = 0, color = "#E0A06A", image = "" },
 	{ id = "GymRat", name = "GYM RAT", total = 500, gains = 0.05, coins = 0.03, color = "#4FC3F7", image = "" },
 	{ id = "HeavyHitter", name = "HEAVY HITTER", total = 750, gains = 0.08, coins = 0.05, color = "#FF9A3D", image = "", shout = true },
 	{ id = "Powerhouse", name = "POWERHOUSE", total = 1200, gains = 0.10, coins = 0.08, color = "#FFD23F", image = "", shout = true },
 	{ id = "Juggernaut", name = "JUGGERNAUT", total = 1750, gains = 0.15, coins = 0.10, color = "#FF5A4F", image = "", shout = true },
 	{ id = "BarBender", name = "BAR BENDER", total = 2300, gains = 0.20, coins = 0.15, color = "#C77DFF", image = "", shout = true },
 	{ id = "Goliath", name = "GOLIATH", total = 2900, gains = 0.25, coins = 0.20, color = "#FF4FA3", image = "", shout = true },
-	{ id = "WorldBreaker", name = "WORLD BREAKER", total = 3450, gains = 0.35, coins = 0.25, color = "#5CF2E0", image = "", shout = true },
+	{ id = "WorldBreaker", name = "WORLD BREAKER", total = 3450, gains = 0.35, coins = 0.25, color = "#7FDBFF", image = "", shout = true },
 	{ id = "GymGod", name = "GYM GOD", total = 4300, gains = 0.50, coins = 0.40, color = "#FFF1A8", image = "", shout = true },
 }
 for index, rank in ipairs(LiftRanks.Ranks) do rank.index = index end
