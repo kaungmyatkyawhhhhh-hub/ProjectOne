@@ -1,0 +1,24 @@
+
+== TODAY'S CROWD
+late game today                                              agree   18%  1st  13%  +-1 median   9% worst   0%  | crowd 1202; depth 1196; pvp_thrill 1160
++ A RANK LADDER: one TOTAL (squat+bench+deadlift) that never agree   60%  1st  44%  +-1 median  18% worst   0%  | crowd 1202
++ B LIFT-OFF EVENTS: every 10 min the whole server maxes out agree   60%  1st  41%  +-1 median  33% worst   4%  | crowd 1202
++ C WEEKLY LEAGUES: divisions of 30 with promotion (needs a  agree   60%  1st  36%  +-1 median  18% worst   0%  | crowd 1202
++ D RIVAL DUELS: challenge any player to a head-to-head lift agree   34%  1st  24%  +-1 median  19% worst   3%  | crowd 1202; depth 1196
++ A + B                                                      agree   60%  1st  58%  +-1 median  34% worst   8%  | crowd 1202
++ A + C                                                      agree   60%  1st  51%  +-1 median  31% worst   4%  | crowd 1202
++ A + D                                                      agree   60%  1st  47%  +-1 median  33% worst   4%  | crowd 1202
++ B + D (no ladder)                                          agree   60%  1st  44%  +-1 median  33% worst   4%  | crowd 1202
++ A + B + C                                                  agree   60%  1st  62%  +-1 median  34% worst   8%  | crowd 1202
+
+== AFTER THE AD PUSH (crowd 4)
+late game today                                              agree   34%  1st  20%  +-1 median  18% worst   0%  | depth 1196; pvp_thrill 1160
++ A RANK LADDER: one TOTAL (squat+bench+deadlift) that never agree  100%  1st  64%  +-1 median  34% worst   0%  | none
++ B LIFT-OFF EVENTS: every 10 min the whole server maxes out agree  100%  1st  61%  +-1 median  37% worst   4%  | none
++ C WEEKLY LEAGUES: divisions of 30 with promotion (needs a  agree  100%  1st  53%  +-1 median  34% worst   0%  | none
++ D RIVAL DUELS: challenge any player to a head-to-head lift agree   60%  1st  36%  +-1 median  34% worst   4%  | depth 1196
++ A + B                                                      agree  100%  1st  83%  +-1 median  58% worst   9%  | none
++ A + C                                                      agree  100%  1st  73%  +-1 median  35% worst   4%  | none
++ A + D                                                      agree  100%  1st  68%  +-1 median  37% worst   4%  | none
++ B + D (no ladder)                                          agree  100%  1st  66%  +-1 median  37% worst   4%  | none
++ A + B + C                                                  agree  100%  1st  88%  +-1 median  58% worst   9%  | none
