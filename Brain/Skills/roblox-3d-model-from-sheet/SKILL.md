@@ -153,3 +153,31 @@ Reference generators to copy from: `MEGA BITE\Art\GreatWhite\greatwhite_v2.py` (
 
 ## 6. Save
 Add to the vault the sheet PNGs, the prompts note, the build script, the analysis JSONs, the check renders, and a line in the game's home note.
+
+## 5c. A whole-room prop kit (GYM ARC Gem Mine machine room, 30 Nov 2026; ChatGPT 4.5 -> 8.6, Gemini 3.5 -> 7.4 in 3 rounds)
+Example: `GYM ARC/Art/GemMine/build_gemkit4.py` (28 props, 4,087 triangles), placed by `GYM ARC/Scripts/GemRoomDress.luau`.
+
+**Order of work (owner correction: "it look like u just slap on a layer of texture on it")**
+- Paintover of our own screenshot first, then its build spec, then ONE prop sheet for the kit. Build the landmark and the big forms first, surfaces last.
+- Never re-skin a room's surfaces as a first visible step. A tiling "facet" map on flat Terrain reads as wallpaper. Keep such maps neutral and faint (1.3x lightest to darkest), and get rock form from meshes: wall ribs with wide roots, buttresses, outcrops that grow out of the wall, masses hanging from the ceiling, domes and tunnel mouths cut into the Terrain.
+- Reviewers called saturated violet rock "purple soup": rock stays neutral stone; colour comes from crystals and light.
+
+**Faceted props by code**
+- Every solid is a convex hull (`bmesh.ops.convex_hull`); its triangles go into a light / mid / dark tone mesh by their normal (up = light, down = dark, sides by a fixed light direction). Flat-colour facets, no textures, one MeshPart per tone. Coplanar triangles get the same tone (hash the rounded normal).
+- Crystals: tip facets light, body split main / dark by facing. Neon only on the tip tone: a whole Neon crystal washes out to white, and a one-tone body reads as "neon plastic".
+- Gem seams: a dark crack with a rock lip and separate crystal fragments, never a continuous glowing zig-zag ("RGB gaming lights").
+- The sheet wins over my guess: my first shoring frame was a single post with an arm; the sheet showed a two-post bay.
+- A stack of separate boulders reads as a cairn: build a column as overlapping hulls over ring profiles.
+
+**Getting it into Studio without pasting**
+- Kit: Open Cloud `.glb` -> Model asset -> `insert_asset`; markers KitRef / KitRefX give the import yaw; one Model per prop with `WorldPivot` at the prop's origin, then `:Clone()` + `:PivotTo()` (+ `:ScaleTo()`).
+- Scripts: pack `.luau` files into a binary `.rbxm` with lune (`roblox.serializeModel`), upload as a Model, `insert_asset`. Open Cloud refuses `.rbxmx`; Studio's HttpService cannot reach localhost.
+- A fresh image used as a MaterialVariant map shows white until it is Approved: set `ColorMap` again after approval.
+
+**Checks that bit me**
+- Parse-check every edited script (`loadstring(src) ~= nil`) and Play-test BEFORE `save_place`: a comment added mid-way through a multi-line table swallowed the closing brace and a shared client script was dead in a saved version.
+- Things placed far from the player stream in late: a client script that collects sounds / lights / carts once misses them. Rescan every few seconds.
+- Lights that seem off: check for a script that zeroes `Range` by area (GYM ARC `LightAreaClient` + `Town.AreaOf`). The cave's south strip counted as "Beach", so its lights reached nothing.
+- Lantern and fill values tuned live in Play were lost on the next run until written into the builder; tune live, then bake.
+- Studio ran out of memory with Blender, Chrome and a Roblox client open: save before every Play, close browser tabs.
+- `screen_capture` calls sent in parallel return the same frame: one call at a time.
