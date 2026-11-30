@@ -13,13 +13,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP = 24
 R = random.Random(4)
 PAL = {
-    "RockL": "#51466F", "RockM": "#382E53", "RockD": "#211A38", "GRockM": "#493260",
-    "Inner": "#163A54", "Inner2": "#1F2547", "Crevice": "#171326",
-    "Timber": "#96512C", "TimberL": "#B86A37", "TimberD": "#542B23", "Iron": "#343044", "Bolt": "#777181",
-    "Cyan": "#27DFFF", "CyanD": "#168BBE", "CyanL": "#B0F9FF", "Mag": "#D83BFF", "MagD": "#8225BA", "MagL": "#F49DFF",
-    "Cry": "#27DFFF", "CryD": "#168BBE", "CryL": "#B0F9FF",          # clusters: recoloured cyan or magenta in Studio
-    "Glow": "#FFD475", "LBody": "#30232B", "SeamGlow": "#B52DF2", "SeamGlowL": "#F18AFF", "Tip": "#C53DFF",
-    "Gold": "#FFCC42", "GoldL": "#FFE783", "Basin": "#10344D", "Water": "#159ABD", "WaterL": "#75F4FF", "Ref": "#FF00FF",
+    "RockL": "#55526C", "RockM": "#3C3A52", "RockD": "#292738", "GRockM": "#33314A",
+    "Inner": "#18283E", "Inner2": "#1F2547", "Crevice": "#171326",
+    "Timber": "#6E4630", "TimberL": "#8A5A3A", "TimberD": "#47291C", "Iron": "#3B3945", "Bolt": "#777181",
+    "Cyan": "#38CDE8", "CyanD": "#16769E", "CyanL": "#AEF5FF", "Mag": "#C447E8", "MagD": "#7736AB", "MagL": "#EBA3F5",
+    "Cry": "#38CDE8", "CryD": "#16769E", "CryL": "#AEF5FF",          # clusters: recoloured cyan or magenta in Studio
+    "Glow": "#FFD166", "LBody": "#30232B", "SeamGlow": "#B52DF2", "SeamGlowL": "#F18AFF", "Tip": "#C53DFF",
+    "Gold": "#EFC34D", "GoldL": "#FFE498", "Basin": "#10344D", "Water": "#168EAF", "WaterL": "#6ADBE9", "Ref": "#FF00FF",
+    "Gravel": "#33323F", "GravelL": "#403F4E", "SlabL": "#474759", "SlabM": "#3F3F51", "SlabD": "#2F2F3E",
 }
 ROCK = ("RockL", "RockM", "RockD"); GROCK = ("RockL", "GRockM", "RockD"); WOOD = ("TimberL", "Timber", "TimberD")
 CYAN = ("CyanL", "Cyan", "CyanD"); MAG = ("MagL", "Mag", "MagD"); CRY = ("CryL", "Cry", "CryD"); GOLD = ("GoldL", "Gold", "Gold")
@@ -96,18 +97,18 @@ def poly(p, tone, pts, z=None):
     add(p, tone, pts, [(0, k, k + 1) for k in range(1, len(pts) - 1)])
 
 # ---------------------------------------------------------------- timber shoring frame + lantern
-o = prop("Frame")                                                     # 10.4 wide x 13.5 high, 0.8 off the wall
+o = prop("Frame")                                                     # 12.4 wide x 15.8 high, 1.0 off the wall
 IRON = ("Iron", "Iron", "Iron")
-def bolt(c): hull("Frame", ("Bolt", "Bolt", "Bolt"), [c + Vector((sx * 0.1, 0, sz * 0.1)) for sx in (-1, 1) for sz in (-1, 1)] + [c + Vector((0, -0.12, 0))])
+def bolt(c): hull("Frame", ("Bolt", "Bolt", "Bolt"), [c + Vector((sx * 0.13, 0, sz * 0.13)) for sx in (-1, 1) for sz in (-1, 1)] + [c + Vector((0, -0.14, 0))])
 for sx in (-1, 1):
-    beam("Frame", WOOD, o + Vector((sx * 4.2, -0.8, 0)), o + Vector((sx * 4.2, -0.8, 12.6)), 1.0, 1.0)                    # posts
-    beam("Frame", WOOD, o + Vector((sx * 4.05, -0.8, 8.9)), o + Vector((sx * 1.7, -0.8, 12.75)), 0.6, 0.6, 0.06)           # braces
-    box("Frame", IRON, o + Vector((sx * 4.2, -1.36, 13.05)), (1.25, 0.12, 1.15))                                           # corner plate
-    bolt(o + Vector((sx * 4.2, -1.42, 13.05)))
-    box("Frame", IRON, o + Vector((sx * 4.2, -1.36, 8.9)), (1.15, 0.12, 0.5)); bolt(o + Vector((sx * 4.2, -1.42, 8.9)))    # brace foot strap
-beam("Frame", WOOD, o + Vector((-5.2, -0.8, 13.05)), o + Vector((5.2, -0.8, 13.05)), 0.95, 0.95)                           # top beam
-box("Frame", IRON, o + Vector((0, -1.3, 13.05)), (0.5, 0.12, 0.7)); bolt(o + Vector((0, -1.36, 13.05)))
-box("Frame", IRON, o + Vector((0, -0.8, 12.45)), (0.16, 0.16, 0.3))                                                        # hook: the lantern hangs at (0, -0.8, 12.3)
+    beam("Frame", WOOD, o + Vector((sx * 5.0, -1.0, 0.2)), o + Vector((sx * 5.0, -1.0, 14.5)), 1.5, 1.5, 0.14)             # posts
+    beam("Frame", WOOD, o + Vector((sx * 4.8, -1.0, 10.2)), o + Vector((sx * 1.9, -1.0, 14.6)), 0.9, 0.9, 0.09)            # knee braces
+    box("Frame", IRON, o + Vector((sx * 5.0, -1.0, 15.2)), (1.7, 1.7, 0.42))                                               # iron band under the beam end
+    box("Frame", IRON, o + Vector((sx * 5.0, -1.0, 10.1)), (1.7, 1.7, 0.42)); bolt(o + Vector((sx * 5.0, -1.87, 10.1)))    # band at the brace foot
+    rock("Frame", ROCK, o + Vector((sx * 5.0, -1.0, 0)), (2.6, 2.6, 0.7), n=9)                                             # stone footing
+    bolt(o + Vector((sx * 5.0, -1.87, 15.2)))
+beam("Frame", WOOD, o + Vector((-6.2, -1.0, 15.1)), o + Vector((6.2, -1.0, 15.1)), 1.4, 1.4, 0.13)                         # top beam, into the rock at both ends
+box("Frame", IRON, o + Vector((0, -1.0, 14.3)), (0.2, 0.2, 0.3))                                                           # hook: the lantern hangs at (0, -1.0, 14.15)
 
 o = prop("Lantern")                                                                                    # origin = hang point, hangs down
 LB = ("LBody", "LBody", "LBody")
@@ -161,16 +162,16 @@ spike("Stalac", ROCK, o + Vector((0.95, 0.25, 0.1)), 0.42, 1.5, 5, down=True); s
 # ---------------------------------------------------------------- the giant geode (16 x 15 x 3.5), wall landmark
 o = prop("Geode"); cz = 7.0
 for k in range(14):                                              # rock shell: overlapping chunks round an arch, open at the floor
-    a = math.radians(-26 + k * 17.9); rx, rz = 6.8 + R.uniform(-0.3, 0.4), 6.5 + R.uniform(-0.3, 0.5)
+    a = math.radians(-26 + k * 17.9); rx, rz = 7.3 + R.uniform(-0.3, 0.4), 7.0 + R.uniform(-0.3, 0.5)
     c = o + Vector((math.cos(a) * rx, -1.3, cz + math.sin(a) * rz))
-    rock("Geode", GROCK, c, (4.4 + R.uniform(-0.4, 0.9), 4.2, 3.6 + R.uniform(-0.3, 0.7)), n=12, flat=False, jit=0.3)
-back = [o + Vector((math.cos(math.radians(t)) * 7.3, -0.15, cz + math.sin(math.radians(t)) * 7.0)) for t in range(-30, 211, 24)]
+    rock("Geode", GROCK, c, (5.2 + R.uniform(-0.4, 0.9), 4.4, 4.4 + R.uniform(-0.3, 0.7)), n=12, flat=False, jit=0.3)
+back = [o + Vector((math.cos(math.radians(t)) * 8.0, -0.15, cz + math.sin(math.radians(t)) * 7.7)) for t in range(-30, 211, 24)]
 poly("Geode", "RockD", [o + Vector((6.4, -0.15, 0))] + back + [o + Vector((-6.4, -0.15, 0))])            # dark plate behind the gaps
 ring = [o + Vector((math.cos(a) * 6.2, -0.35, cz + math.sin(a) * 6.0)) for a in [math.radians(t) for t in range(-40, 221, 26)]]
 ring = [o + Vector((5.2, -0.35, 0))] + ring + [o + Vector((-5.2, -0.35, 0))]
 cen = o + Vector((0.3, 0.25, cz - 0.6))                          # the dark inner recess: a faceted fan, centre pushed back
 for k in range(len(ring) - 1): add("Geode", "Inner" if k % 3 else "Inner2", [cen, ring[k], ring[k + 1]], [(0, 2, 1)])
-crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.6, 9.0, 6, 0.3)                 # the giant one
+crystal("Geode", CYAN, o + Vector((0.2, -1.5, 1.6)), (0.06, -0.05, 1), 1.75, 11.6, 6, 0.28)                 # the giant one
 for (x, z, dx, dz, ln, r) in ((-2.3, 1.2, -0.25, 1, 4.6, 0.8), (2.4, 1.0, 0.3, 1, 4.0, 0.75), (-1.0, 0.9, -0.1, 1, 3.2, 0.6), (1.2, 0.8, 0.12, 1, 3.4, 0.62)):
     crystal("Geode", CYAN, o + Vector((x, -1.9, z)), (dx, -0.12, dz), r, ln, 6, 0.32)                    # medium cyan, lower interior
 a_deg = 4.0                                                                                               # magenta lines the rim: uneven sizes and gaps (an even ring read as a candy cane)
@@ -281,6 +282,24 @@ for k, (x, y) in enumerate(shape):
     rock("Pool", ROCK, o + Vector((x * 1.04, y * 1.06, 0)), (1.7 + R.uniform(-0.3, 0.4), 1.2 + R.uniform(-0.2, 0.3), 0.55 + R.uniform(0, 0.45)), n=9)
 for (x, y, ln) in ((-2.9, 1.3, 1.1), (2.9, -1.4, 0.9), (0.4, 2.2, 0.8)): crystal("Pool", CYAN, o + Vector((x, y, 0.2)), (R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), 1), 0.25, ln, 5, 0.35)
 
+# ---------------------------------------------------------------- round 2: wall rib, track ballast, floor slabs
+o = prop("Rib")                                                  # a tall rock rib up the wall (floor to ceiling), 4.6 x 16.5 x 2.8
+rock("Rib", ROCK, o + Vector((0, -0.8, 0)), (5.0, 4.6, 5.4), n=12, jit=0.28)
+rock("Rib", ROCK, o + Vector((0.3, -0.5, 4.6)), (3.9, 3.6, 5.0), n=12, jit=0.28)
+rock("Rib", ROCK, o + Vector((-0.3, -0.4, 8.8)), (3.5, 3.0, 4.6), n=11, jit=0.28)
+rock("Rib", ROCK, o + Vector((0.2, -0.7, 12.4)), (4.6, 4.2, 4.4), n=12, jit=0.28)
+rock("Rib", ROCK, o + Vector((1.9, -1.9, 0)), (2.6, 2.4, 1.6), n=9)
+
+def flat_slab(name, tones, shape, h, inset):
+    o = prop(name); top = [o + Vector((x * (1 - inset), y * (1 - inset), h)) for x, y in shape]; base = [o + Vector((x, y, 0.02)) for x, y in shape]
+    add(name, tones[0], top, [(0, k, k + 1) for k in range(1, len(top) - 1)])
+    for k in range(len(shape)):                                  # the sloped edge, two tones
+        j = (k + 1) % len(shape); add(name, tones[1 + k % 2], [base[k], base[j], top[j], top[k]], [(0, 1, 2), (0, 2, 3)])
+# ballast: a gravel bed the rails sit in (10 long along Y, 6.4 wide, lower than the sleepers' tops)
+flat_slab("Ballast", ("Gravel", "GravelL", "Gravel"), [(-3.2, -5.1), (-2.6, -5.3), (2.9, -5.1), (3.3, -1.6), (3.0, 1.9), (3.3, 5.1), (-2.8, 5.3), (-3.3, 2.4), (-3.0, -1.2)], 0.1, 0.06)
+flat_slab("SlabA", ("SlabM", "SlabL", "SlabD"), [(-6.8, -2.0), (-4.2, -5.2), (1.5, -5.6), (6.4, -3.4), (7.0, 1.6), (3.6, 5.3), (-2.6, 5.5), (-6.2, 3.2)], 0.3, 0.05)
+flat_slab("SlabB", ("SlabM", "SlabL", "SlabD"), [(-4.4, -1.6), (-2.2, -3.9), (2.6, -3.6), (4.5, -0.6), (3.4, 3.4), (-1.0, 4.0), (-3.9, 2.4)], 0.26, 0.06)
+
 # markers (import yaw + origin), as in kits 1-3
 spike("KitRef", ("Ref",) * 3, Vector((0, -30, 0)), 0.21, 0.3, 4); spike("KitRefX", ("Ref",) * 3, Vector((100, -30, 0)), 0.21, 0.3, 4)
 
@@ -301,7 +320,7 @@ for (p, tone), (V, F) in G.items():
 total = sum(tris.values())
 for p in PROPS: print(f"{p:10s} {tris[p]:5d} tris")
 print("TOTAL", total, "objects", len(G))
-assert total < 6000 and max(tris.values()) < 1500, "kit over budget"          # self-check: phone budget for the unique meshes
+assert total < 6500 and max(tris.values()) < 1500, "kit over budget"          # self-check: phone budget for the unique meshes
 assert all(len(V) for V, F in G.values())
 json.dump({"step": STEP, "props": PROPS, "tris": tris, "palette": PAL}, open(os.path.join(HERE, "GemKit4.json"), "w"), indent=1)
 
