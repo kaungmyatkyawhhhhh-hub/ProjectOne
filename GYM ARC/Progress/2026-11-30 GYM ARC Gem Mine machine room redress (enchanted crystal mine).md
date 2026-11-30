@@ -3,38 +3,97 @@ tags: [gym-arc, progress, gem-mine, overhaul, map]
 date: 2026-11-30
 ---
 
-# Gem Mine machine room redress: "enchanted crystal mine" (30 Nov 2026)
+# Gem Mine machine room redress (30 Nov 2026)
 
-Owner: "also in gem mine, this part of the gem mine feels plain and boring and the player will feel too grindy cuz the gem mine map is boring". Follows the overhaul bible (rooms: a focal landmark and designed sight lines, not even rows). No machine, mat, forge, stage, throne, stair, rail or Christmas piece was moved.
+Owner: "also in gem mine, this part of the gem mine feels plain and boring and the player will feel too grindy cuz the gem mine map is boring". Follows the overhaul bible (rooms: a focal landmark and designed sight lines, not even rows).
+
+- **Saved as place version 2358** (Team Create save, never published). Earlier saves this session: 2342, 2346, 2348, 2350, 2352, 2354, 2357.
+- No machine, mat, forge, stage, throne, stair, rail or Christmas piece was moved.
+- Before and after, same four camera spots: `GYM ARC/Review/2026-11-30 gem mine room/` (`before_A..D`, `final/after_A..D`, `final/before_after_AB.jpg`, `final/before_after_CD.jpg`, `final/after_at_a_machine_phone_hud.jpg`).
+
+## Owner correction during the work
+After the first step (only the cave rock re-skinned with a purple faceted map, nothing else built yet) the owner saw it live: **"it look like u just slap on a layer of texture on it, it looks so bad"**.
+- **Fix:** the rock maps are now neutral grey stone with faint, large facets (at most 1.3x between the lightest and darkest tone). The rock look comes from modelled meshes (ribs, buttresses, outcrops, hanging masses, the pillar, ceiling domes) and from light; purple and cyan come only from crystals.
+- The lesson is in the Playbook Lessons note and in the `roblox-3d-model-from-sheet` skill.
 
 ## Method
-1. Four "before" shots at player eye height: `GYM ARC/Review/2026-11-30 gem mine room/before_A..D`.
-2. Reference study (10 frames, 6 games and showcases): `Review/2026-11-30 gem mine room/refs/` + `reference-notes.md`.
-3. ChatGPT paintover of shot A, then its build spec and a prop sheet: `GYM ARC/Art/GemMine/room/`.
-4. Kit modelled to the sheet in Blender (`Art/GemMine/build_gemkit4.py`, sheet beside kit: `Art/GemMine/gate/k4_vs_sheet.jpg`).
-5. Placed by code from the layout table below (`GYM ARC/Scripts/GemRoomDress.luau`, in the place as `ServerStorage._Builders.GemRoomDress`).
+1. Four "before" shots at player eye height.
+2. Reference study, 10 frames from 6 games and showcases (DOORS The Mines, The Forge, MineIt, two Voxq caves, Cerulean Cave): `Review/2026-11-30 gem mine room/refs/` + `reference-notes.md`.
+3. ChatGPT paintover of shot A, then its build spec and a prop sheet: `GYM ARC/Art/GemMine/room/` (`chatgpt_paintover_A.png`, `chatgpt_build_spec.md`, `chatgpt_prop_sheet.png`).
+4. Kit modelled to the sheet in Blender, 28 props, 4,087 triangles: `Art/GemMine/build_gemkit4.py` (sheet beside kit: `Art/GemMine/gate/k4_vs_sheet.jpg`).
+5. Placed by code from layout tables: `GYM ARC/Scripts/GemRoomDress.luau` (in the place: `ServerStorage._Builders.GemRoomDress`). Everything new sits in `Workspace.Town.GemMineGym.RoomDress`.
+6. Three review rounds with ChatGPT and Gemini (before / after sheets beside the reference frames, "what looks amateur" first, score second).
 
-## Layout table (written before placing)
-Room: x 69.8 to 212, z 96 to 166.2, floor y -26.3, ceiling 15 to 16 studs up at the edges (a dome up to 33 over the stage). Walls are flat Terrain. "Height" = studs above the floor. Every wall prop faces into the room; every floor prop rests on the floor.
+## Review scores (same scale each round)
+| | Before | Round 2 | Round 3 |
+|---|---|---|---|
+| ChatGPT | 4.5 | 7.5 | **8.6** |
+| Gemini | 3.5 | 6.2 | **7.4** |
 
-| Zone | Object | Position | Facing / height | Size | Why here |
-|---|---|---|---|---|---|
-| East wall | **Giant geode** (landmark) | x 215 (in a 4-stud alcove cut into the wall), z 138 | faces west down the long axis | 16 x 15 | The far end of the room had nothing; it is on the line every player looks along, behind the tree, and stays when the tree goes |
-| S wall | Timber frame + lantern | x 92, 124, 154, 184 | behind a machine each (a "bay") | 10.4 x 13.5 | Breaks the 142-stud wall into bays; the lantern lights the machine under it |
-| N wall | Timber frame + lantern | x 92, 177, 206 | same | same | same |
-| W wall | Timber frame + lantern | z 115, 160 | same | same | same (the pairs of crystal pillars keep the other W bays) |
-| Walls | 13 gem seams | S 75 / 131.5 / 169 / 199, N 75 / 108 / 196, W 100 / 130 / 137.5, E 104 / 124.5 / 151.5 | 6 to 12.5 up | 3.5 to 8 long | Magenta west, cyan east; above machine height so nothing hides them |
-| Ceiling | up to 10 gem seams | west and east thirds | on the rock, skipped where an old panel hangs in front | same | The paintover's ceiling seams |
-| Walls | 11 ledges with crystals / gold ore | S 107 / 139 / 169 / 199, N 163 / 188, W 107.5 / 122.5 / 145, E 117 / 158 | 7, 8, 9, 10 or 10.5 up | 4.3 or 6.6 wide | Three heights, never the same pair twice in a row; you can jump onto them |
-| Wall bases | 3 rock buttresses | S 116.8, S 192, N 101 | on the floor, in the gaps between machine mats | 7 x 9 x 3 | Breaks the flat wall plane at eye level |
-| NE floor | Rock pillar (0.8 scale) + cluster | (193.5, 118) | floor to ceiling | 7 across | The only open floor with a low ceiling and no walkway through it; it hides part of the room so it is not all seen at once |
-| Wall bases | 10 stalagmite groups | beside buttresses, frames and corners | on the floor | 1 to 4 tall | Rock at the foot of rock |
-| Ceiling | 9 stalactites with lit tips | west (magenta) and east (cyan) thirds | 12.5+ studs clear below | 2.2 long | Paintover; lit tips mark the zone colour |
-| Rails | 8 plank strips = 4 crossings | (146-148.6, 145), (122, 129-131.6), (160-162.6, 114.5), (184, 133-135.6) | across the rails | 5 x 6.2 each crossing | Where the walkways already cross the rails: the floor now shows the paths |
-| Floor | 3 short plank patches | (111, 113), (166.8, 107.4), (189.6, 125) | flat | 3 x 2.6 | Under the crate groups |
-| Floor | 4 crate / barrel groups + 1 barrel | stair foot (106, 110), N of the rails (166, 109), by the pillar (189, 123), NW (82, 97.6), S wall (113, 164.8) | against walls and the stair, never in an aisle | 1.8 cubes | Mining life; gold ore in the middle, crystal ore at the ends |
-| Floor | 11 rubble groups | under each buttress, ledge and the pillar | on the floor | 1.7 to 2.8 | "Every group must look like it fell from a nearby rock" |
-| S wall | Small glowing pool | (131.5, 163.5), between the two benches' mats | flat water in a ring of rocks | 6.3 x 3.7 | The only wall gap at the warm / cool border; no walkway there |
-| Under stairs | Big magenta cluster | (131.5, 110.8) | on the floor | 5 tall | Dead space under the stairs |
+Not 10/10. After round 3 I built both reviewers' last lists and the owner's rock correction; **that final state has not been re-rated**. Shots per round: `Review/2026-11-30 gem mine room/round1..3`.
 
-Kept clear: every aisle (10 studs between machine columns), 4 studs in front of every machine, the whole centre plaza inside the rail loop.
+## What is in the room now
+Room: x 69.8 to 212, z 96 to 166.2, floor y -26.3. "Height" = studs above the floor.
+
+| Zone | Object | Where | Why here |
+|---|---|---|---|
+| East wall | **Giant geode** (the landmark): rock shell, dark recess, a crown of three tall cyan crystals (the tallest 22 studs), magenta shards round the rim, base rocks. 1.6x scale | In an alcove cut 5 studs into the wall at z 138, with the ceiling raised 6 studs in front of it | The far end had nothing. It stands on the room's long sight line, above the Christmas tree, and stays when the tree goes |
+| S, N, W walls | 9 **timber bays** with hanging lanterns: heavy posts on stone footings, knee braces, iron bands with bolts, a beam into the rock | S 92 / 124 / 154 / 184, N 92 / 177 / 206, W 115 / 160, each behind a machine | Breaks the 142-stud walls into bays; each lantern lights the machine under it |
+| N wall | 2 **blocked-off tunnel mouths**, 6.4 wide, 6 deep, each with a small timber frame; one has a dim lantern, a crate and rubble, the other a faint cyan crystal | x 163 and x 187 | The mine seems to go on beyond this room |
+| Walls | 6 **rock ribs**, floor to ceiling, with wide roots | S 100.5 / 176.5, N 168.8 / 196, W 130, E 109.5 | The walls are no longer flat planes |
+| Wall bases | 4 **buttresses** | S 116.8 / 192, N 101, W 137.5 | Rock mass at eye level in the gaps between machine mats |
+| Ceiling | 5 **domes** cut up into the rock (6.5 to 7.5 radius) and 5 **hanging rock masses** between them; 5 stalactites with lit crystal tips | west third, and (190, 116) | The ceiling was one flat lid |
+| NE floor | **Rock pillar** with a cyan cluster and ore crate at its foot | (193.5, 118) | The only open floor with a low ceiling and no walkway through it; the room is not all seen at once |
+| Walls | 8 **rock outcrops** with crystals or gold ore sunk into them (you can jump onto them) | S 107 / 139 / 169 / 199, W 107.5 / 122.5, E 117 / 158, at 7 to 10.5 high | Three heights, never the same pair twice in a row |
+| Walls + ceiling | 7 **gem seams**: a dark crack with separate crystal fragments | magenta at the west end, cyan at the east; none near the geode | Mineral veins, above machine height |
+| Rails | **Gravel bed** under the whole loop (18 pieces) and 4 **plank crossings** | where the walkways cross the rails | The floor shows the paths |
+| Floor | 13 low **stone slabs** (0.3 high, walked over) | open floor, under the tree, pillar and pool approach | The floor is not one plane |
+| Floor | 3 **mining scenes**: stairs (2 crates, barrel, crystal ore, rubble), forge (gold ore crate, crate, barrel), pool (rubble, plank jetty); plus an ore crate and barrel by the pillar and two crates in the NW corner | against walls and the stair, never in an aisle | Mining life |
+| S wall | **Small glowing pool** in a ring of rocks | (131.5, 163.5), between the two benches' mats | No walkway there; seen from the bench |
+| Wall bases | 13 stalagmite groups, 17 rubble groups | beside ribs, buttresses, frames | "Rubble lies under the rock it fell from" |
+| Under stairs | Big magenta cluster on a rock base | (131.5, 110.8) | Dead space |
+
+Kept clear: every aisle, 4 studs in front of every machine, the plaza inside the rail loop.
+
+### Motion, light, sound
+- **The four mine carts roll round the rail loop** (4.5 studs a second). They wait when you stand within 7 studs, so a cart never drives through a player. Client only: `StarterPlayerScripts.GemMineLifeClient`, runs only while you are in the mine.
+- **Light:** 9 warm lantern pools (#FFC074, 1.6 by the forge, 1.35 elsewhere, they breathe 5%), the geode's cyan core (pulses 11% over 5 s) and magenta rim, 4 wide neutral fills over the machines, small crystal and pool lights. 20 new lights, none casts shadows; 44 lights in the mine in all, all off when you are in another gym (the game's own light scripts).
+- **Glints:** 6 slow emitters (geode, two outcrops, gold ore, pool), about 5 particles a second in all. No dust across the room, no rays.
+- **Sound bed** (our own synthesis, `GYM ARC/Sounds/GemMine/make_mine_ambience.py`, 10 files, all Approved): cave tone, crystal hum at the geode, water at the pool, forge fire, cart wheels, a water drop every 3 to 8 s, a far pickaxe every 14 to 30 s. Group: Gameplay (the SFX slider).
+
+### Count
+16,046 triangles, 561 mesh parts (28 unique props, so they batch), 47 unseen colliders. ChatGPT's own phone budget was 12,000 triangles; I am over it.
+
+## Every detail fixed (beyond adding props)
+1. Cave rock: grey photo-texture Terrain -> neutral faceted stone maps on three terrain materials used nowhere else (Cobblestone walls, Sandstone floor, Salt ceiling), matte.
+2. Machines hard to read: 509 frame parts a step lighter (#30313E -> #454A5E).
+3. Pad rims: neon purple -> dim amethyst, not glowing (both reviewers: "glowing runway strips").
+4. Old crystals' white glow strips hidden (73 parts; ChatGPT: "futuristic batteries").
+5. Old ceiling panels (61) and old wall boulders (14) parked: the rock itself has form now. Old stalactites, rubble, stage rim and the wedge under the stairs re-tinted to the stone palette.
+6. Three white chandelier lamps: 1.8 / range 54 -> neutral 0.95 / range 40 (they flattened the room).
+7. Room mood (`GymMoodClient`): a darker neutral indoor fill inside the mine only (#6C6F86), tint #F4F2FF, saturation 0, specular 0.1. `Config.GymLighting` gem look: saturation 0.12 -> 0.
+8. **Old bug found and fixed:** `Config.Town.AreaOf` called the cave's south strip (z > 162) "Beach", so every light on the south wall reached nothing, and the whole cave went dark when you stood behind the south machines. The cave is "Town" now.
+9. **My own bug, fixed:** in version 2346 my edit to `GymMoodClient` left a comment in the middle of a table line and the script stopped parsing (no gym mood anywhere). Fixed in 2348. I now parse-check edited scripts and Play-test before saving.
+10. The hum at the geode did not start when that end streamed in late: the client now rescans every 3 s.
+
+## Checks
+- Play, 5 runs: no client errors, carts move, 6 sound loops play, lights pulse. 58 to 61 fps on this PC at 976 x 584 in the first four runs.
+- At a machine, eye height, phone-size HUD: `final/after_at_a_machine_phone_hud.jpg`.
+- Low graphics quality: `final/after_B_low_graphics_quality.jpg` (flat light, the forms still read).
+- MapAudit on the round 2 build: no floating or facing flags; its flags were props inside their own colliders and intended pairs (lantern in frame, crystal on ledge).
+
+## Not done / not checked
+- The final state was not re-rated by ChatGPT and Gemini, and neither gave 10/10.
+- I never heard the sounds (only measured loudness).
+- No real phone. The last Play run showed 15 fps while the PC had about 350 MB of free memory and a second Roblox client running; I could not re-measure.
+- Not tested with 2 players, at night, or with a very tall avatar under the lanterns (bottoms about 11 studs up).
+- MapAudit not re-run after rounds 3 and 4.
+- Kit props were compared with the sheet by eye; no IoU gates.
+- Reviewers also disliked the Christmas garlands on the rafters and the size of the machine prompt icons: not this task, untouched.
+- Studio crashed once (out of memory in another session's Play test, 14:29); nothing of this work was lost.
+
+## Undo
+- Everything new: delete `GemMineGym.RoomDress`; park `GemMineLifeClient`.
+- Parked pieces: `ServerStorage.RemodelBackup.GemRoom_WallRocks`, `GemRoom_CeilPanels`.
+- Old colours / materials: attributes `GemRoom_OldColor`, `GemRoom_OldMat`, `GemRoom_OldTransparency`, `GemRoom_Old` (lamps); carts: `GemRoom_WasAnchored` + `LoopWeld`.
+- Terrain: Cobblestone / Sandstone / Salt -> Slate in the cave box; the cuts (geode alcove, ceiling domes, tunnel mouths) are listed in Terrain attributes `GemRoom_*`.
