@@ -14,7 +14,19 @@ Our HUD and store beside real TDS frames, blunt critique with no scores, from Ch
 | r1 | This morning's HUD | 5.8 | no score asked |
 | r2 | New tiles, navy, 3D icons | 7.6 | 5.5 |
 | r3 | Quieter tiles, one card, height bar | 8.6 | 6.5 |
-| r4 | Objective card, height bar v2, 2 x 2 drawer, invite card | pending | pending |
+| r4 | Objective card, height bar v2, 2 x 2 drawer, invite card | 9.1 | 7 |
+| r5 | Boost tiles, bigger green button, HEIGHT / NEXT labels | pending | pending |
+
+Round 4 and 5 changes (saved as v2267 and v2270):
+- **Objective card** (`NextGoalClient`): a 3D icon, a small label, the objective in big upright words, one line under it and one green button ("GO TO BENNY"). It replaces the "NEXT BOSS / TAP: GO TO BENNY" tracker.
+- **New button style `Go`** in `Theme`: a real green for the one go-there button of a card. `Green` still draws gold on older screens (owner's 26 Oct choice).
+- **Height bar v2:** HEIGHT and NEXT labels, a taller track, the green up-arrow, and a line that says what it is ("0% to Growth Spurt 4").
+- **MENU drawer:** a 2 x 2 grid titled GYM MENU. MENU shows the red dot while a roll is ready. A card taking the top of the screen closes the drawer (`UIBus.TopCardShown`).
+- **Runway invite:** upright white title, green "I'M IN", quiet "NOT NOW", smaller card.
+- **Hint band** hides while a top card or a moment is on (`UIBus.TopBusy`).
+- **Toasts:** plain toasts are upright; reward toasts keep the italic.
+- **Boost tiles** (bottom left): the nav tiles' navy face and border, upright white words.
+- "Free 1,000" in the drawer now reads "Free 1,000 coins".
 
 ChatGPT rates TDS's own HUD 9.0, so that is the practical ceiling to beat.
 
