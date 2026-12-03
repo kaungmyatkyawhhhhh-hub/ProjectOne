@@ -46,3 +46,29 @@ Kid check: one small card, an X, gone by itself, once per moment, never in the t
 
 ## Honest limits
 The sim is a model calibrated on one 30-day window during ads; the real check is the dashboard 1-2 weeks after the Christmas publish (payer %, Offer_Shown / Offer_Tapped for AfterSpurt2x and AutoRep).
+
+## Update with REAL data (same day, owner gave analytics access; snapshot [[2026-12-04 GYM ARC - Analytics snapshot (system audit)]])
+28 days to 2 Dec (LIVE = the older published build): DAU 3,014 (7d 1,469), session 7.4 min (-12.5%), D1 7.06%, D7 1.36%, D30 0.24%, payer 0.29% (band ~0.5-2.2%), R$48,082 net (passes 26,779, products 21,071), ARPPU 194; phone 49.7% + tablet 36.0% + PC 14.3%, console ~0%; ad players D7 0.23% vs Home 1.97%. Coins: 775M in, 356M out (46%).
+
+**Where players quit:** (1) Growth Spurt 2 -> 3 -> 4 (59.5% of GS2 players never reach GS3; 32% of GS3 starters finish it); (2) 37% gone in 3 min; (3) the first spurt bar loses ~30%; (4) 7-10% before the first machine; (5) D1/D7 below benchmark.
+**Offers:** Starter Pack Limited shown 915x/day, tapped 0.2%; Auto Rep card 529x/day, 0.2%; HUD slot 6.3%; SuppPR (record supplement) 14.8%.
+
+### Decisions from the data
+- **Auto Rep card back to 150 hand reps** (the 60 from the first sim was wrong: the card nags; Auto Rep sells from the store).
+- **Starter Pack pops up 1x a session** (was 3; then only the SHOP's DEAL tag).
+- **The GS2-4 wall is already fixed in the unpublished Christmas build** (Phase 2b/2d/2e: beach reps 70->40, GO TRAIN always on, no stamina wall, playtime gifts every 2 min, no paid offers before GS3; 10-minute sim: 15-min stay 43% -> 98%). The live data can only improve after the publish. Re-read the Progression funnel 1 week after.
+- **2x EXP card after a spurt: kept** (new moment; the right-moment cards that work today are 6-15% tap).
+- **Nothing removed:** no system shows up as a quit point; the quits are pacing + first minutes + session length, all addressed in the Christmas build.
+- **Console work: low priority** (~0% of players). Phone + tablet = 86%: test every change on a phone.
+- Coin pile-up (46% spent): noted; not a satisfaction signal by itself. Revisit after publish.
+
+### Revenue sim on the real base (`Calc/revenue/gymarc_real_calibrated.json`, `real_whatifs.txt`)
+| What-if | Earned p50 / 28 d |
+|---|---|
+| Real base | 49,056 |
+| Publish Christmas build (D1 9.5%, D7 2%, assumed) | 52,387 |
+| Starter Pack 1x a session | 46,985 (the sim can't see the dislikes it saves) |
+| 2x EXP card after each spurt | 52,661 |
+| All of today's build | 53,812 (+10%) |
+| + twice the new players (ads / discovery) | 109,338 |
+**The biggest money lever is more players** (ads with a game-page video, thumbnails at 4-7% CTR: [[Roblox Playbook/Research notes/2026-12-04 YouTube - AI Roblox dev and revenue (30dev, Tap, Tizzy)/00 INDEX]]), but ad players retain 9x worse than Home players, so publish the retention fixes first.

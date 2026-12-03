@@ -21,6 +21,8 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 Play, 4 Dec: 9,000 lb MAX OUT fail (thrown off, falls, pop shows), crown + record pop via attributes, PLAY glow, pills, new icons in the side column and boost row; 0 script errors.
 
 ## Open
+- REAL data read 4 Dec (28d): D1 7.1%, D7 1.4%, payer 0.29%, R$48K, phone+tablet 86%, console ~0%. Biggest quit point = Growth Spurt 2-4 (fixed in the unpublished Christmas build). Re-read the funnels + payer % 1 week after publishing. Analytics account in Chrome: HEINHEIN1922.
+- Offers: Starter Pack 1x a session; Auto Rep card at 150 reps; 2x EXP card after each spurt.
 - HUD look settled (owner picked it from a screenshot): the ORIGINAL 30 Nov glass card with its rim, on the top bar, NEXT GOAL, item bar and boost row; item bar + boost row = the same card piece; boost row smaller and level with the item bar; drawer rows stable.
 - Not tested: a real controller, a real phone, 2 players (others seeing the fall / pop).
 - Big-spender bundle (Tap): the shop tops out at 549 Robux (Titan Pack). A bigger pack needs a new developer product made in Creator Hub (owner).
