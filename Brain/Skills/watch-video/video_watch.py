@@ -362,8 +362,13 @@ def transcript(path, out, model_size):
         from faster_whisper import WhisperModel
     except ImportError:
         return "faster-whisper not installed (python -m pip install faster-whisper) - no transcript made"
-    m = WhisperModel(model_size, compute_type="int8")
-    segs, info = m.transcribe(str(path), vad_filter=True)
+    # Decode with our own ffmpeg (faster-whisper's PyAV decoder breaks on some PyAV versions)
+    # and force the CPU (a GPU without the CUDA libraries crashes with cublas64_12.dll).
+    import numpy as _np
+    raw, _ = run(["-v", "quiet", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], binary=True)
+    audio = _np.frombuffer(raw, _np.float32)
+    m = WhisperModel(model_size, device="cpu", compute_type="int8")
+    segs, info = m.transcribe(audio, vad_filter=True)
     lines = [f"language: {info.language} (p={info.language_probability:.2f})"]
     for s in segs:
         lines.append(f"[{stamp(s.start)} - {stamp(s.end)}] {s.text.strip()}")

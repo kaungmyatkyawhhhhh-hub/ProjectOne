@@ -1,0 +1,250 @@
+# language en
+[00:00.00 - 00:09.04] My Roblox game makes $119,000 a month, and this is going to be behind the scenes of a top 100
+[00:09.04 - 00:12.24] Roblox game. Guys, if you saw my last video, you know what game I'm talking about. But if you're
+[00:12.24 - 00:19.20] new here, this is my Roblox game called Build a Base and Steel. I am a co-owner. My business
+[00:19.20 - 00:24.56] partner is Sutik, aka Gage. Shout out to him. Make sure you guys follow him on Twitter.
+[00:24.56 - 00:30.56] This is our game. Currently, it has 25,000 players. I will show you guys really quick. This is the game
+[00:30.56 - 00:39.12] right here. These are our stats. And in today's video, I want to break down how you can replicate
+[00:39.12 - 00:44.72] this success. I've made tons of videos, but I really want to distill this to the key points
+[00:44.72 - 00:50.96] of what it takes to actually win on Roblox. Because as you can see here, on Saturday, we
+[00:51.60 - 00:58.24] peaked at 38,000 concurrent users. This is our record so far. Past 72 hours of revenue is around
+[00:58.24 - 01:06.72] 3.4 mil Robux, which is 11k every three days, which shakes out to around 100k a month. This is
+[01:06.72 - 01:12.32] in fact a top 100 Roblox game. If you go on Roblox Trends, you can see it's top 44 on trending,
+[01:12.32 - 01:16.96] top 79 I'm playing now, number nine on up-and-coming, number nine and blah, blah, blah.
+[01:16.96 - 01:22.08] You can see it. Okay. Here's some more proof for all the skeptics. Here's a screenshot I took the
+[01:22.08 - 01:26.80] other night. You can see us in top trending. This is officially a front page game. We got
+[01:26.80 - 01:31.12] big YouTubers playing it like Robros, you know, Fulton made a video on it. Tons of YouTubers
+[01:31.12 - 01:37.20] making videos on it. This is by far the most successful game I have ever worked on. And
+[01:37.20 - 01:40.88] I just had to get this, you know, I guess credibility stuff out of the way because
+[01:40.88 - 01:44.64] there's a ton of haters that are skeptics. If you guys are curious, this is my developer
+[01:44.64 - 01:51.04] username Tisnice8. I started Roblox in 2025 and I am a serial entrepreneur. I've had several
+[01:51.04 - 01:55.52] successful businesses. I'm 29 years old right now. My first business I started when I was 18. So
+[01:55.52 - 01:59.36] there's a lot of lessons that I would love to share with you, my friends, because there's a ton
+[01:59.36 - 02:04.48] of talented developers on this platform that I genuinely want to help because I think you guys
+[02:04.48 - 02:09.04] can crush it like this. Okay. Here's another one of my games, Hack of Business, that made
+[02:09.04 - 02:12.88] one mill Robux in the last 72 hours. So it's making around 30k a month. Again,
+[02:12.88 - 02:17.76] I am a co-owner of this game. The main developer his name is David. You can find him in my Discord
+[02:17.76 - 02:23.28] server and you can also follow him on Twitter here. Okay. So let's dive straight into this
+[02:23.28 - 02:26.96] shit without further ado because I know a lot of people wonder like, okay, Tizzy, do you actually
+[02:26.96 - 02:30.80] code? No, I do not code. What do I do? I am a game producer. So the way I like to think of
+[02:30.80 - 02:36.80] myself is I partner with solo developers who the best analogy I can use is the developer
+[02:36.80 - 02:42.80] is the rapper, right? They're the artists. They make the games. They get the audience.
+[02:42.80 - 02:48.32] And I am basically the guy behind the scenes, reading the data, giving insight onto what to
+[02:48.32 - 02:52.80] change in the game, helping with monetization, helping market the game. So you can think of
+[02:52.80 - 02:59.12] me as like the guy that makes beats and the developer as the rapper. All right. So guys,
+[02:59.12 - 03:04.40] let's let's break this shit down. Okay. I made this video on this game last week.
+[03:05.20 - 03:10.72] It was at like a couple of thousand CCU. There is a method to this madness, to this
+[03:10.72 - 03:15.44] roadblock shit. All right. There was this game on Twitter I recently called out called
+[03:15.44 - 03:20.64] my giant sandwich. Okay. I called it at 200 CCU. I said, this game is going to blow up. This
+[03:20.64 - 03:25.04] is not the first time I've done this. Okay. I'm not saying this to ego or to my own horn.
+[03:25.04 - 03:30.00] I'm saying this because there are certain things I look at when deciding if I should
+[03:30.00 - 03:34.24] work on a game or not. And I want to help you guys understand what those things are.
+[03:34.24 - 03:39.76] Okay. You can see this game now also on up and coming 16 K CCU. I think it peaked at 20 K CCU.
+[03:39.76 - 03:42.80] There's another game I called you guys. If you watch my videos, you know that I called
+[03:42.80 - 03:48.64] this airport game at around 50 CCU. It's now at 30 K CCU. Okay. Again, I'm not saying
+[03:48.64 - 03:54.88] this shit to ego, but let's break it down. How can you actually win on Roblox?
+[03:55.76 - 03:59.36] This is the big question everyone's mind. How can you actually win a Roblox? Well,
+[03:59.36 - 04:10.16] there's two things. Okay. In my opinion, 80% of a game success has to do with its idea and execution.
+[04:11.44 - 04:18.48] 80%. This is the majority of what makes a game successful in my opinion. Okay. What's an idea?
+[04:18.48 - 04:23.52] Well, do market research. You can look at trending games. You can look at games off
+[04:23.52 - 04:30.64] platform. I made tons of videos on how to do market research. Okay. There's a specific video I made
+[04:30.64 - 04:36.16] called here's the reason why your Roblox game is not getting players. Go watch that shit. Second
+[04:36.16 - 04:41.12] thing, execution just comes down to talent. If you're a project manager slash producer,
+[04:41.12 - 04:47.12] like myself, you're going to keep hitting your head against a fucking brick wall, bro,
+[04:47.12 - 04:50.40] until you can find good talent. So I'm going to tell you guys a little story.
+[04:51.20 - 04:56.24] Okay. Ideas are cheap in everywhere. There's tons of people that hit me up. Tizzy,
+[04:56.24 - 05:03.76] I got the next million dollar idea. Ideas are worth a lot of money, but it's the execution
+[05:03.76 - 05:08.40] of that idea. I want you to think about how many people probably thought of the concepts
+[05:08.96 - 05:15.44] of a home computer or the concept of a smartphone, but they're not Steve Jobs.
+[05:16.08 - 05:21.68] Because Steve Jobs is not only a visionary, but he knows how to execute that vision. Okay.
+[05:22.40 - 05:28.88] The bottleneck I found in this business of Roblox is talent because ideas are everywhere.
+[05:28.88 - 05:33.68] I even know some top devs that still struggle with talent acquisition. I found this out
+[05:34.40 - 05:38.64] pretty fast when I got into this space. I'll show you guys kind of what my journey has been
+[05:38.64 - 05:44.08] like. This was the first game that I invested in. You can go play. It's absolutely shitty.
+[05:44.08 - 05:50.80] It's called Steel to Sigma's Riz. I saw a top training game called Steel Cookies. I was like,
+[05:50.80 - 05:54.88] okay, let me just reskin this to something that's like me, me, it's Steel Sigma's Riz,
+[05:54.88 - 06:02.40] uh-huh, whatever. I paid some kid in New York $4,000 to make this game.
+[06:03.36 - 06:09.92] I didn't know shit. I hired the kid off of Upwork. Okay. And of course, the game absolutely
+[06:10.72 - 06:15.52] flopped. All right. So everyone that wants to hate and be like, okay, Tizzy, like,
+[06:16.32 - 06:20.96] what the fuck, man? You just blew up out of nowhere. Like, nah, trust me. I put in the
+[06:20.96 - 06:27.12] hours, bro. Here's another one. Destroy the Karens. This was a template that I bought for $600.
+[06:27.12 - 06:30.32] If you're buying templates in this space, you're cooked. Do not buy templates, bro.
+[06:30.32 - 06:35.36] You're not going to learn shit. Okay. I hit my first 100 CCU with this game. And of course,
+[06:36.00 - 06:41.76] it was also a flop. You can go play shitty game. Now, my first somewhat successful game here
+[06:42.96 - 06:51.92] was Farmer Die. 3.7 million visits. I put $12,000 into this game. Okay. I hired a full-time
+[06:51.92 - 06:57.28] programmer and 3D modeler, paid them each $1,500 a month, peaked at $1.8K CCU,
+[06:57.92 - 07:02.48] unprofitable. I think I made like three grand off this game. Okay. Last thing I tried
+[07:03.44 - 07:08.72] was a trend game plus one hoverboard escape. Okay. Made it with AI. Pardon with the dev that
+[07:08.72 - 07:14.24] made it with AI. Launched it. Fucking flopped. All right. What's the lesson here, guys?
+[07:14.96 - 07:20.48] This is why I think I've been able to do so well so quickly on Roblox is because I figured out
+[07:20.48 - 07:26.32] the main bottleneck. Alex Hormozzi talks about this is know what the business is behind the
+[07:26.32 - 07:34.48] business. For example, in the cleaning business, you might think, okay, the main bottleneck in the
+[07:34.48 - 07:40.24] business is I just need to find more houses to clean, right? But that's actually not true.
+[07:40.24 - 07:45.20] The main bottleneck is finding cleaners to actually show up on time and execute. Okay.
+[07:45.84 - 07:49.68] In the business of e-commerce, you might think, I just need to find a good product.
+[07:49.68 - 07:54.16] But that's actually not true. The real business behind the business of e-commerce
+[07:54.16 - 07:59.52] is knowing how to run ads and make really good fucking ads and copywriting.
+[08:00.16 - 08:05.84] So what's the business behind the business with Roblox? It's talent acquisition. Okay.
+[08:05.84 - 08:10.40] This is how I did it. I built a personal brand on Twitter and YouTube. So you can either do that
+[08:10.40 - 08:13.92] or you have to have a hit game because what I found, dude, from all these projects that I
+[08:13.92 - 08:19.68] worked on, okay, is that this kid here, he just wanted a quick commission. I'm not even going
+[08:19.68 - 08:23.52] to lie. Didn't help with any of the game design. This was just a template I worked on
+[08:23.52 - 08:29.20] with a business partner. He didn't know how to code Roblox games. This team was the best team
+[08:29.20 - 08:34.96] I found at the time. But again, I overpaid them and they didn't really understand game design.
+[08:34.96 - 08:41.60] Also refused to acknowledge how the algorithm works, which is okay. No hate. Just lessons
+[08:41.60 - 08:48.96] to be learned. This was a crappy AI game with no polish. Okay. So what's the TLDR here?
+[08:48.96 - 08:56.00] Because remember what I said 80% of this shit comes down to idea and execution. But what I've seen
+[08:56.00 - 09:00.64] just yapping in Discord servers and seeing what people post on Twitter and seeing DMs and shit.
+[09:01.44 - 09:06.32] Dude, ideas are everywhere. It's not just the idea. It's the execution of that idea. What
+[09:06.32 - 09:13.52] I mean by execution, I mean the simplicity in which you make the game consumable.
+[09:13.52 - 09:19.92] Does the game have depth? Does it have replayability? Does it work good on console and mobile?
+[09:19.92 - 09:26.00] Does it have mass market appeal? Is there demand for this fantasy? Okay. There's a lot of shit that
+[09:26.00 - 09:32.16] goes behind the actual idea and then execution just comes down to talent. And for me, I just
+[09:32.16 - 09:36.96] kept flopping when it comes to finding good talent because I really believed that I had good
+[09:36.96 - 09:45.12] ideas. Okay. And what happened is the moment I found good talent, dude, my life became 100
+[09:45.12 - 09:50.80] times easier on this platform. Okay. Because now I work with a business partner who not only has
+[09:50.80 - 09:57.60] really good ideas, but also incredible speed of execution. And he's just overall literally the
+[09:57.60 - 10:01.60] best dev I've ever worked with. Okay. Shout out to you, Gage. And his bro is also awesome.
+[10:01.60 - 10:06.64] You should go on my Discord server, look at featured talent and hire Mr. Physiok.
+[10:06.64 - 10:11.44] He's one of the best 3D modelers I've ever found. There's tons of good pre-vetted talent I already
+[10:11.44 - 10:15.52] have in my Discord server, by the way, under the featured talent channel. Okay.
+[10:16.56 - 10:24.00] Now, this is 80% of the game. The other 20% of the game is optimization to improve your stats.
+[10:24.00 - 10:29.68] So what this comes down to guys is understanding data. All right. People must think that I have a
+[10:29.68 - 10:34.56] fucking crystal ball because I make calls on Twitter and then the game blows up. Okay. I'm not
+[10:34.56 - 10:39.84] always right, but I have a pretty high success rate of making calls. There were tons of people,
+[10:39.84 - 10:42.40] if you go on this thread, there were tons of people that said, yeah, I don't think this is
+[10:42.40 - 10:49.12] going to work well. Okay. So clearly there's a gap in between what people think is going to work
+[10:49.12 - 10:53.12] well on this platform and what actually ends up working well. And I'm going to chunk it
+[10:53.12 - 10:58.40] down right now. Okay. Because for me it's very simple, but you guys got to keep in mind,
+[10:58.40 - 11:04.48] I spent the past 10 years studying user experience on e-commerce websites. I was
+[11:04.48 - 11:09.20] looking at funnel data constantly, watching heatmaps and session recordings of users scrolling
+[11:09.20 - 11:13.28] on websites, reading customer feedback surveys, understanding what makes a good user experience.
+[11:13.28 - 11:19.68] And I've been able to take that same mental framework and apply it to Roblox and make
+[11:19.68 - 11:23.60] really good educated guesses on what I think is going to blow up on this platform.
+[11:23.60 - 11:28.80] Okay. Here we have Gage. Okay. Say in one mil CCU, here we come. This is our game,
+[11:28.80 - 11:34.80] Build the Basin Steel, 38K CCU peak, only up from here. Okay. So let's, let's break this down.
+[11:35.68 - 11:39.04] I want to use the sandwich game as an example because a lot of people are confused. I don't,
+[11:39.04 - 11:41.60] I don't see how it's going to blow up. What are they going to do for retention, blah,
+[11:41.60 - 11:44.64] blah, blah. This is the most overlooked thing on this platform, in my opinion,
+[11:44.64 - 11:52.64] is user experience. Okay. Accessibility. Okay. Accessibility, not just controls and schemes
+[11:52.80 - 12:01.28] and systems. Okay. But how intuitive is this game? How easy is this game to digest every little piece
+[12:01.28 - 12:04.96] of friction? Because there's been tons of people in my server that have copied this game low key.
+[12:04.96 - 12:09.20] And I played the copies and immediately I know the copy is not going to do well. Why? Because
+[12:09.20 - 12:13.52] the dev didn't play his own game, dude. Okay. I hop in his game. There's an issue with the
+[12:13.52 - 12:18.64] proximity prompt. I hop in another devs game. The UI is not polished or this system is broken.
+[12:18.64 - 12:25.04] Like a lot of you guys are just being lazy, bro. I'm sorry to tell you, but the difference between
+[12:25.04 - 12:34.32] a 1k CCU game and a game that's top 100 is just relentless obsession with a user experience
+[12:34.32 - 12:41.28] and making the game easy to consume while also offering mechanics that have a ton of depth.
+[12:41.28 - 12:46.24] Okay. I'll give an example. Our game, build the base and steal. There's a lot of depth
+[12:46.24 - 12:51.68] from collecting the pets, collecting the blocks. Okay. There's a lot of gameplay
+[12:51.68 - 12:56.64] just from those two mechanics that is offered. Now, when you actually go to build a base and
+[12:56.64 - 13:01.84] someone steals from it, you go back to build a new base and then someone steals from it again.
+[13:01.84 - 13:04.88] You go back to build a new base and then someone steals from it again. You go back
+[13:04.88 - 13:10.40] and you're constantly trying to figure out what's the optimal layout to prevent your
+[13:10.40 - 13:15.04] shit from being stolen. Okay. From one mechanic, one building mechanic,
+[13:15.04 - 13:21.84] there's tons of depth that's offered in this sandwich game. Okay. One RNG mechanic. Go play
+[13:21.84 - 13:27.36] this game. One RNG mechanic, but so much depth that's offered. What's the next thing I'm going
+[13:27.36 - 13:32.32] to roll? How tall can my sandwich get? What does this look like when it's cooked?
+[13:32.32 - 13:39.04] Right. Tons of depth from one simple mechanic. Okay. So many devs overlook this.
+[13:39.04 - 13:43.92] Sandwich game is so easy to play. Very understandable. Guys, majority of this platform
+[13:45.12 - 13:51.04] is nine year olds. Nine year olds. Okay. I hate to say this, but a lot of people want to get
+[13:51.76 - 13:57.92] way too creative with insanely complex mechanics and people call it slop, but it's actually
+[13:57.92 - 14:02.80] genius, bro. This is what so many devs failed to understand. They'll call grow a garden
+[14:02.80 - 14:10.16] slop. They'll call steal a brain rot slop, but the simplicity of the mechanics in those games
+[14:10.16 - 14:18.96] that offer so much depth and replay ability is fucking genius. Okay. There is genius in simplicity.
+[14:19.84 - 14:25.12] Majority of Roblox games are too complex for mass market. I've talked to some devs in my server.
+[14:25.12 - 14:28.64] They're showing me this system. They're very technically inclined. Look at this system has
+[14:28.64 - 14:32.88] this feature and this feature and this feature and this feature. Dude, the players don't fucking
+[14:32.88 - 14:40.24] care. Okay. Every little feature you add needs to feel intuitive and there needs to be a very clear
+[14:41.92 - 14:47.84] cause and effect. Okay. I press this button. This is what happens in game immediately. I
+[14:47.84 - 14:53.20] understand how the game works. Okay. This is where most games fail is the players. They
+[14:53.20 - 14:58.24] just don't fucking understand how the game works dude. Okay. I'm getting fired up about
+[14:58.24 - 15:02.48] this because guys, dude, so many of you are so talented, bro, but just simplify this shit.
+[15:02.48 - 15:07.92] I'm telling you simple scales, fancy fails. A wise mentor of mine told me that one time.
+[15:08.64 - 15:15.84] Okay. Now play your motherfucking game. Okay. Play your motherfucking game on console and
+[15:15.84 - 15:23.04] mobile bro for fuck's sakes. Holy shit dude. Holy shit. You know how many devs I've talked to
+[15:23.04 - 15:26.40] that don't even play their game on mobile? How many devs I've talked to that don't even have
+[15:26.40 - 15:31.20] console support. Dude, 30% of our players on build the basin steel are on console.
+[15:33.04 - 15:37.20] We had a huge onboarding issue with console players. It didn't feel intuitive. I went and did
+[15:37.20 - 15:43.36] research, improve the user experience on console. Our D1 went up. Okay. You want to look for simple
+[15:43.36 - 15:49.36] mechanics with tons of depth. I've given you an example with build the basin steel. I've given
+[15:49.36 - 15:55.20] you an example with the sandwich game simple one simple mechanic tons of depth. What is depth?
+[15:56.00 - 15:59.84] Okay. What is depth? Replay ability.
+[16:01.76 - 16:07.52] Bam. Your boy can't even fucking spell, but you guys get the idea. All right. You want to have a
+[16:07.52 - 16:13.52] strong curiosity hook strong reason to come back tomorrow in the sandwich game. It's what other
+[16:13.52 - 16:19.92] ingredients can I lock in our game? It's what new base can I build or what new pet can I unlock
+[16:19.92 - 16:24.24] tomorrow to get better than everyone else in the game? And that's where the social flex
+[16:24.24 - 16:30.00] element comes in. Grow a garden has this steal a brain rot has this all the biggest games on the
+[16:30.00 - 16:37.12] platform nine times out of 10 have a social flex element. Okay. Great monetization. I'm going to
+[16:37.12 - 16:41.44] make a whole separate video on this. I already have a video on how I monetize hack a business.
+[16:41.44 - 16:48.00] So go check that out on my channel and a strong core fantasy a strong core fantasy.
+[16:48.00 - 16:53.36] Let's look at the sandwich game. If you go play this game the world is beautifully built.
+[16:53.44 - 16:59.92] You're a tiny little Roblox character in a giant kitchen. It's cutesy. It's fun dude. You go look at
+[17:00.48 - 17:04.80] secure the airport. Right. Airport fantasy. I've yapped so much about it. I don't even want to
+[17:04.80 - 17:09.60] get into it. I'm actually just going to skip over that shit. Okay. OP hack. Make sure your
+[17:09.60 - 17:16.00] game is clippable guys. Go watch Roblox youtubers and notice what moments in the game
+[17:16.00 - 17:21.36] they include in their content and what moments in the game they react to. This is
+[17:21.36 - 17:26.80] free advertising dude. We got so many youtubers that we didn't pay just making content on our game
+[17:26.80 - 17:31.52] because it's clippable. You look at steal a brain rot. You hit a character or you hit someone that's
+[17:31.52 - 17:34.96] stealing your pet. That's clippable. We took that up a notch. You hit someone that's stealing
+[17:34.96 - 17:39.52] your pet. Now they get flung off into the void. It's funny. Right. Character ragdolls
+[17:39.52 - 17:46.08] into oblivion. Okay. Now for data dude. I don't even want to yapp about this this much
+[17:46.08 - 17:50.00] because I've oh my god. I made so many videos on this dude cross reference multiple
+[17:50.00 - 17:56.00] data source. Play fucking Roblox games dude. There's this kid I know. Matea. He made spin
+[17:56.00 - 18:01.28] a brain rot. Game made him like 250k USD in a span of two months. Okay. He just recently
+[18:01.28 - 18:07.76] had a game hit 100k CCU. He taught me this early on. He early on would play Roblox
+[18:07.76 - 18:13.12] games for a shit you not 12 hours a day. The top games studying studying studying
+[18:13.12 - 18:19.20] studying. I have a video on my channel on how to study games and improve your game design
+[18:19.20 - 18:26.72] intuition. Okay. So competitive research data. Have an idea. Ship the idea. Check stats.
+[18:26.72 - 18:31.76] Then did it improve stats. Yes or no. If yes. Great. Keep trying to improve the stats. If
+[18:31.76 - 18:34.72] no. Great. Keep trying to improve the stats. Here's how you do it. Competitive research
+[18:34.72 - 18:40.64] data idea ship. Volume volume volume. Dude we launched probably nine different
+[18:40.64 - 18:45.28] tutorials for our game build the base and steal. Okay. We're launching patches
+[18:45.92 - 18:52.08] daily sometimes twice a day. Huge updates weekly. Okay. You guys just aren't doing enough
+[18:52.08 - 18:56.00] most of you and you want to think outside the box. Okay. Something we did for hack a
+[18:56.00 - 19:01.92] business was we introduced a cut scene which greatly improved bounce rate. I'm talking
+[19:01.92 - 19:09.44] our bounce rate was like 22%. Now it's down to like 15 16%. Dude. I just had this
+[19:09.44 - 19:13.12] fucking idea and I was like fuck it. Let's send it. I know it's a lot of games we're
+[19:13.12 - 19:17.84] doing it. A lot of top games had a cut scene again because what was I doing
+[19:17.84 - 19:23.04] competitive research. Okay. Gave me an idea. We shipped it. It worked. Hit up this dude.
+[19:23.68 - 19:27.52] His name is Hart. He just did our cut scene for build the base and steal.
+[19:27.52 - 19:31.68] Huge shout out to him. If you go play that game on an alt account on a fresh account
+[19:31.68 - 19:37.44] you'll see the cut scene is fire. Okay. Some final notes then let's wrap up here.
+[19:37.44 - 19:44.08] Guys. I get so fucking fired up because dude Roblox this space is so free bro.
+[19:44.88 - 19:50.08] I built an agency. I had to grind my ass off dude. E-commerce is 10 times harder than this
+[19:50.08 - 19:54.80] shit and the main reason is because this space is full of undisciplined teenagers.
+[19:54.80 - 19:58.56] Dude. This space is so fucking free dude. I want you to think about something.
+[19:58.56 - 20:05.20] Okay. I joined this space in 2025. Okay. I haven't even been on this platform
+[20:05.20 - 20:10.24] for a year dude. We already have a six figure run rate game. Okay. Six figure a month. Sorry.
+[20:10.24 - 20:15.92] Seven figure run rate game. Okay. I'm not taking all the credit. My business partner is fucking
+[20:15.92 - 20:22.64] goaded. All right. Talent. Talent. Talent. Dude. Now if you had previous business success dude
+[20:23.20 - 20:28.08] Roblox is fucking on easy mode right now. You guys don't even fucking know
+[20:28.08 - 20:32.72] how crazy the kids are in e-commerce bro. They're weapons dude. They have more capital.
+[20:32.72 - 20:37.68] They move faster. They have better mindsets. Roblox full of undisciplined teenagers.
+[20:37.68 - 20:41.76] Free as fuck right now dude. Lock in. I'm telling you. Mindset will carry you much
+[20:41.76 - 20:49.12] further than anything else. Be obsessed. Here is another motherfucking truth check for you.
+[20:49.12 - 20:54.24] Okay. And I'm going to be so real about this. If you had millions of dollars in your bank
+[20:54.24 - 20:58.24] account let's say billions would you still be making fucking games right now? If the
+[20:58.24 - 21:04.16] answer is no stop making Roblox games right now. Go do some soul searching and find out
+[21:04.16 - 21:09.20] what is actually meant for you dude. Because the reason that me and Gage can keep pumping
+[21:09.20 - 21:16.40] shit out and keep working is because we genuinely love this shit. We love it so much dude.
+[21:16.40 - 21:19.92] A lot of you guys just want the money bro. For us it's so much deeper than money. We
+[21:19.92 - 21:25.12] genuinely love gaming. This is my fucking life dude. I grew up gaming bro.
+[21:25.84 - 21:30.96] All those memories I made with friends man. My favorite games. Excitement going to midnight
+[21:30.96 - 21:37.44] releases dude. I love gaming. That's why I have infinite energy for this shit. I'm not forcing
+[21:37.44 - 21:43.20] this shit. I'm being pulled into this shit. You get what I'm saying? When your heart is on fire
+[21:43.20 - 21:49.92] for something dude it becomes effortless. Because you love it so much. You get pulled
+[21:49.92 - 21:53.68] into it. You don't have to force yourself to wake up early and grind grind grind.
+[21:53.68 - 22:00.32] You just do it anyways because it's all you want to do. It makes it easy. Okay. Launch games
+[22:00.88 - 22:06.56] but study top games. Study them a lot. There's a very clear proven formula. Okay.
+[22:07.84 - 22:13.28] Stay focused. I get DMs all day. Tons of good games. I've had to pass up on a ton of good
+[22:13.28 - 22:19.04] opportunities. Tons of money on the table. But I'm locked in with Gage man because our
+[22:19.04 - 22:22.40] game I love it so much. I love the players. I'm in there all day in the fucking server
+[22:22.40 - 22:25.92] talking to them asking them for feedback coming up with ideas. I love this shit dude.
+[22:26.72 - 22:31.68] Doesn't matter. Okay. There could be a game that I don't give a fuck about that offers me percent.
+[22:32.64 - 22:37.36] I don't know if I would take it to be honest. You got to give up the good to be great.
+[22:38.32 - 22:42.56] And you guys can be great dude. You can be great. I don't know if you can tell by now
+[22:42.56 - 22:46.00] but this this video is not just about how to make money with Roblox help me.
+[22:46.00 - 22:52.32] Okay. This video is about coming home to yourself figuring out who you truly are
+[22:52.88 - 22:58.56] aligning with that shit. Locking in and it becomes effortless. Okay. I'm proof of that dude.
+[22:59.36 - 23:02.80] All glory to God and much love to you guys. Peace.

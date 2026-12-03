@@ -1,0 +1,470 @@
+# language en
+[00:00.00 - 00:09.60] Hello everybody! So today I'm going to be showing you how to make Codd a lot better for working with developing Roblox games.
+[00:09.60 - 00:18.80] Codd can be a great tool for making games. It can do anything. Modeling to UI, to map design.
+[00:18.80 - 00:24.00] And a lot of people just don't know how to use it properly and then they'll just put out straight bullshit.
+[00:24.00 - 00:28.00] So you need to get the right setup going or you're just putting that straight slap.
+[00:28.00 - 00:31.00] Straight A.I. dookie. That's not good.
+[00:31.00 - 00:35.00] So first things first, you don't want to be on the website of Codd.
+[00:35.00 - 00:38.00] If you're running Codd.ai, that's not good.
+[00:38.00 - 00:43.00] You want to download the desktop app? So if you just Google the Codd desktop app
+[00:43.00 - 00:49.00] and you skip these sponsored results, it's chatgbt, you'll see download Codd.
+[00:49.00 - 00:53.00] Click here and it should pull up with a loading page.
+[00:53.00 - 00:57.00] You either do Windows or Mac. Just do which one you're on.
+[00:57.00 - 01:01.00] Download from the Microsoft Store, whatever, or Linux if you're like a freak.
+[01:01.00 - 01:07.00] And if you download the mobile app, you can connect to Codd, the desktop app,
+[01:07.00 - 01:10.00] and run commands from your phone, prompt from your phone.
+[01:10.00 - 01:15.00] It's pretty helpful when you have a long prompt going and you want to check on it while you're out doing stuff.
+[01:15.00 - 01:18.00] Alright, so here I am in the Codd desktop app.
+[01:18.00 - 01:22.00] I got some stuff here like this and just stuff on the side that you might not see.
+[01:22.00 - 01:29.00] But what the Codd desktop app unlocks and allows you to do is this little code tab up here in the top left.
+[01:29.00 - 01:33.00] And this is where you really want to live while you're developing games.
+[01:33.00 - 01:36.00] If you don't see this little sidebar, like click right here,
+[01:36.00 - 01:39.00] you can just hover and show sidebar click here, you just hover.
+[01:39.00 - 01:43.00] And then you go to code and here's all my coding projects.
+[01:43.00 - 01:48.00] The interface will look a little different, you know, there'll be this little tiny Codd
+[01:48.00 - 01:53.00] and it'll have the current project here on down here as well.
+[01:53.00 - 01:56.00] Show which environment you're in on a computer.
+[01:56.00 - 01:58.00] And this is what Codd is looking at.
+[01:58.00 - 02:00.00] This is the environment this is what can access.
+[02:00.00 - 02:05.00] And currently Codd is my whole computer is the environment I have full access on.
+[02:05.00 - 02:11.00] But it's only doing work inside of this folder because this is where it's linking to for this specific chat.
+[02:11.00 - 02:15.00] Having Codd code compared to the website,
+[02:15.00 - 02:19.00] it gives access to your computer that the website wouldn't have.
+[02:19.00 - 02:24.00] Running through a browser is nothing local to your system.
+[02:24.00 - 02:33.00] So files and the ability to edit files and do anything on your system locally isn't available until you have the desktop app.
+[02:33.00 - 02:38.00] So the first thing to make Codd code just smarter, more efficient.
+[02:38.00 - 02:42.00] Over time you have to build this up but it's something called an obsidian vault.
+[02:42.00 - 02:48.00] Right here I have an obsidian vault for my current Roblox game that I'm making.
+[02:48.00 - 02:54.00] An obsidian vault is technically just a folder with a bunch of files.
+[02:54.00 - 02:56.00] This is just a graph of what a folder looks like.
+[02:56.00 - 03:04.00] But all these nodes represent folders and basically ideas grouped together into different concepts.
+[03:04.00 - 03:08.00] And the lines linking all these nodes, you can see there's a bunch down here.
+[03:08.00 - 03:17.00] They connect the ideas together to kind of create a knowledge base that is connected within context.
+[03:17.00 - 03:21.00] And so how this is useful at all and it's not just like a viewer, a graph viewer.
+[03:21.00 - 03:24.00] Codd can use this to reference things.
+[03:24.00 - 03:28.00] So let's say I have like reference things faster and so you don't have to give it...
+[03:28.00 - 03:33.00] Codd can use this to reference things like really fast so you don't have to give it a bunch of repeated instructions.
+[03:33.00 - 03:37.00] And it doesn't have to read a chat over and over again every time you give it a new prompt.
+[03:37.00 - 03:39.00] Codd basically works like that.
+[03:39.00 - 03:43.00] If I type something in chat, it's going to use some usage down here.
+[03:43.00 - 03:48.00] And then if I type another thing, it's going to reread what I said and then use more usage in the first message.
+[03:48.00 - 03:52.00] And then the third one will use more, the fourth one will use more, the fifth one will use more.
+[03:52.00 - 03:55.00] So on and so on until you would hit this little context window right here.
+[03:55.00 - 03:58.00] And it would compact your messages into a markdown.
+[03:58.00 - 04:02.00] And I know this is a little harder to follow, but what a markdown is is basically just a text file
+[04:02.00 - 04:04.00] telling Codd what to do and obsidian.
+[04:04.00 - 04:06.00] A lot of these are markdown files.
+[04:06.00 - 04:10.00] So I'm currently working on a CSGO surf like game for Roblox.
+[04:10.00 - 04:14.00] So right here I have a surf visual reference home.
+[04:14.00 - 04:19.00] And this connects a bunch of visual references like a geometry movement flow,
+[04:19.00 - 04:23.00] environments for map design for surf maps, a bunch of stuff.
+[04:23.00 - 04:31.00] If I click on here, it's just a text file with a bunch of explanation on how to use this node for the specific workflow I built.
+[04:31.00 - 04:36.00] So I get obsidian and how do I set up this workflow?
+[04:36.00 - 04:39.00] How do I make Codd efficient with obsidian?
+[04:39.00 - 04:42.00] Because at first you're going to see no nodes at all.
+[04:42.00 - 04:45.00] You're going to see nothing, especially if you haven't used Codd before.
+[04:45.00 - 04:47.00] It's not going to know anything.
+[04:47.00 - 04:52.00] So the first step to setting this up is enabling memory to Codd.
+[04:52.00 - 04:59.00] So go to settings, go to your Codd and then click search and reference chats under the memory section.
+[04:59.00 - 05:02.00] Enable this and then enable generate memory from chats.
+[05:02.00 - 05:06.00] And you can enable include sensitive topic in memory if you just don't care.
+[05:06.00 - 05:08.00] And I don't because fuck it.
+[05:08.00 - 05:10.00] But you know, you can do whatever you want.
+[05:10.00 - 05:11.00] Just read everything.
+[05:11.00 - 05:12.00] You know, you can learn more.
+[05:12.00 - 05:13.00] Just shit about it.
+[05:13.00 - 05:18.00] Basically what this does is just allows Codd to remember what you said across chats
+[05:18.00 - 05:22.00] instead of starting a new memory in a new chat.
+[05:22.00 - 05:24.00] Basically a session is what you call a new chat.
+[05:24.00 - 05:32.00] So remember before basically keep markdown files that are compactions of your conversations to keep its own memory.
+[05:32.00 - 05:39.00] And now you're probably thinking again, well, what's the point of obsidian if I already have memory with Codd?
+[05:39.00 - 05:44.00] Well, the point of obsidian, Codd doesn't have like a way to build a workflow with this.
+[05:44.00 - 05:46.00] And it doesn't have anything structured.
+[05:46.00 - 05:51.00] It's just a way to remember through chats, but nothing is linked together like this.
+[05:51.00 - 05:53.00] And the visual is nice.
+[05:53.00 - 05:58.00] Okay, so the second step, you can use Codd for this or you can use chat GPT like I do.
+[05:58.00 - 06:00.00] Chat GPT is more creative.
+[06:00.00 - 06:01.00] Codd is better with Codd.
+[06:01.00 - 06:08.00] It's kind of like Picasso and then some sweaty computer science major who's homeless.
+[06:08.00 - 06:15.00] You know, one of them really good at coding and the other one is really good at art and like creative writing and stuff.
+[06:15.00 - 06:19.00] So you can basically put into chat GPT.
+[06:19.00 - 06:20.00] Okay, so right here.
+[06:20.00 - 06:21.00] I have to chat.
+[06:21.00 - 06:22.00] Load it up.
+[06:22.00 - 06:24.00] You can easily just ask chat GPT.
+[06:24.00 - 06:30.00] How can I use obsidian with my Codd to be way more token efficient and smarter when making my Roblox games?
+[06:30.00 - 06:32.00] This is a very simple prompt.
+[06:32.00 - 06:34.00] You can make it a lot more detailed, obviously.
+[06:34.00 - 06:36.00] And I edited it as it made it.
+[06:36.00 - 06:40.00] But right here, it's basically going through like how this workflow would work.
+[06:40.00 - 06:45.00] What's important would actually save me tokens, plugins and stuff to use.
+[06:45.00 - 06:46.00] I'll give her plugins later.
+[06:46.00 - 06:47.00] You don't have to worry about that right now.
+[06:47.00 - 06:48.00] But those are real useful.
+[06:48.00 - 06:49.00] You see right here.
+[06:49.00 - 06:59.00] It's talking about Codd workflow to save tokens, selectively reading documents, you know, keeping MD short markdown files, using compact when needed.
+[06:59.00 - 07:10.00] This saves context, updating the current state of projects periodically without user interaction and using GitHub for archives in case anything goes wrong.
+[07:10.00 - 07:14.00] I will scroll through this whole thing that chat GPT gave me.
+[07:14.00 - 07:16.00] You can slow it down if you need to.
+[07:16.00 - 07:19.00] But this should be a good reference.
+[07:19.00 - 07:24.00] You can also ask Codd or chat GPT the same exact thing.
+[07:24.00 - 07:31.00] So it's very important to include references when you do anything with obsidian.
+[07:31.00 - 07:38.00] Because there's no reason to have links to stuff to go back to to make workflows easier.
+[07:38.00 - 07:43.00] If there's no references that would improve that workflow, you know, Codd has its own abilities.
+[07:43.00 - 07:48.00] If you don't give any references, it's just going to go off its own thing and make the same thing.
+[07:48.00 - 07:53.00] So I actually found a better prompt that chat GPT made here.
+[07:53.00 - 07:55.00] It's a master task.
+[07:55.00 - 07:58.00] It's calling it master task.
+[07:58.00 - 08:01.00] It's a pretty long prompt it made.
+[08:01.00 - 08:02.00] Pretty long.
+[08:02.00 - 08:07.00] It's basically going over obsidian and how it should use it better.
+[08:07.00 - 08:10.00] So one thing this prompt goes over is plugins.
+[08:10.00 - 08:12.00] And that's very important.
+[08:12.00 - 08:14.00] And your Codd desktop app.
+[08:14.00 - 08:15.00] Top left.
+[08:15.00 - 08:17.00] It would be a little plugins button right here.
+[08:17.00 - 08:19.00] Anytime you have the sidebar open.
+[08:19.00 - 08:23.00] And a plugin is like more skills for Codd.
+[08:23.00 - 08:25.00] It gives Codd more ability.
+[08:25.00 - 08:27.00] So right here I have Codd and Chrome.
+[08:27.00 - 08:30.00] That just gives Codd the ability to live inside your browser.
+[08:30.00 - 08:31.00] Forced UI.
+[08:31.00 - 08:33.00] It's some bullshit scam.
+[08:33.00 - 08:34.00] GitHub.
+[08:34.00 - 08:41.00] It just allows Codd to be better at integrating with GitHub and pushing, committing, stuff like that.
+[08:41.00 - 08:43.00] I'm going to go back to my own e-tail.
+[08:43.00 - 08:51.00] This is a plugin that will reduce token usage by getting rid of unneeded slot code and redundant code.
+[08:51.00 - 08:52.00] I think like that.
+[08:52.00 - 08:54.00] And superpowers right here.
+[08:54.00 - 08:56.00] This is made by Anthropic.
+[08:56.00 - 09:02.00] And it's for AIs to be more smart and efficient than default.
+[09:02.00 - 09:05.00] So the ones I'd recommend downloading here are superpowers by Anthropic.
+[09:05.00 - 09:07.00] And to find a plugin you can just search.
+[09:07.00 - 09:09.00] So I'm going to search superpowers.
+[09:09.00 - 09:11.00] As you can see this is hooks, hook and skills.
+[09:11.00 - 09:12.00] And go here.
+[09:12.00 - 09:14.00] And you can just click add.
+[09:14.00 - 09:15.00] And it will let you download it.
+[09:15.00 - 09:17.00] So there are two different types of plugins.
+[09:17.00 - 09:19.00] Connectors and skills.
+[09:19.00 - 09:22.00] Connectors are kind of just letting Codd work with an app.
+[09:22.00 - 09:24.00] It still gives it more functionality.
+[09:24.00 - 09:27.00] But it just gives it functionality because of what the app allows.
+[09:27.00 - 09:31.00] And then skills is actual skills for Codd.
+[09:31.00 - 09:37.00] So it can work better with specific workflows that certain skills will allow upgrades for.
+[09:37.00 - 09:40.00] So what I recommend having is superpowers.
+[09:40.00 - 09:42.00] This just makes Codd smarter.
+[09:42.00 - 09:44.00] I recommend having ponytail.
+[09:44.00 - 09:46.00] Just help your usage with tokens.
+[09:46.00 - 09:48.00] I'd recommend having github.
+[09:48.00 - 09:51.00] You want to use github to keep archives of your work off your system.
+[09:51.00 - 09:55.00] In case it locally gets damaged or corrupted somehow.
+[09:55.00 - 09:56.00] So you can get it back.
+[09:56.00 - 09:58.00] And these two are redundant.
+[09:58.00 - 09:59.00] Just don't worry about them.
+[09:59.00 - 10:04.00] So the next thing I have for making Roblox games better with Codd is skills.
+[10:04.00 - 10:09.00] So skills are just basically set of instructions for Codd inside of a file.
+[10:09.00 - 10:11.00] It's kind of like a markdown file.
+[10:11.00 - 10:16.00] Like basically like I mean you could consider I mean this a skill.
+[10:16.00 - 10:19.00] It knows CSGO surf maps.
+[10:19.00 - 10:21.00] That's a skill you know.
+[10:21.00 - 10:25.00] But there are several types of files you know that do their own thing.
+[10:25.00 - 10:28.00] You're able to call upon a skill.
+[10:28.00 - 10:34.00] And achieve a long list in just one short command.
+[10:34.00 - 10:38.00] Skills can be called upon with slashes in the chat.
+[10:38.00 - 10:41.00] So if I go slash roblox devskill.
+[10:41.00 - 10:45.00] It tells you what the skill goes over.
+[10:45.00 - 10:47.00] And you can do it and then use it.
+[10:47.00 - 10:52.00] Or when setting up your workflow with a chat tbt prompt or a Codd prompt.
+[10:52.00 - 10:56.00] You should be able to have the workflow include automatic calling of these skills.
+[10:56.00 - 10:58.00] By including them in your obsidian vault.
+[10:58.00 - 11:01.00] So everything is automatic and just works right away.
+[11:01.00 - 11:03.00] It'll understand if I asked it.
+[11:03.00 - 11:05.00] Hey can you make a roblox map.
+[11:05.00 - 11:07.00] I want to use slash roblox devskill.
+[11:07.00 - 11:09.00] And I'll know I'm developing a roblox game.
+[11:09.00 - 11:12.00] So right here I just had Codd explain it.
+[11:12.00 - 11:14.00] It is a markdown file.
+[11:14.00 - 11:18.00] And Codd will always keep a short description of the skill.
+[11:18.00 - 11:20.00] And when it needs to specifically call on it.
+[11:20.00 - 11:22.00] It'll open the full file.
+[11:22.00 - 11:24.00] Look at all the instructions and go through everything.
+[11:24.00 - 11:26.00] Right now for my CSGO I have map design.
+[11:26.00 - 11:28.00] This is like how maps are made.
+[11:28.00 - 11:30.00] Competitive maps surf map design.
+[11:30.00 - 11:33.00] This is how the actual surf maps are made.
+[11:33.00 - 11:34.00] View model.
+[11:34.00 - 11:36.00] This is how the view model looks in the game.
+[11:36.00 - 11:38.00] How view models should be animated.
+[11:38.00 - 11:40.00] The proper rigs.
+[11:40.00 - 11:42.00] Proper workflow for them.
+[11:42.00 - 11:43.00] Everything.
+[11:43.00 - 11:44.00] And then the roblox devskill.
+[11:44.00 - 11:47.00] So this is actually something that you can just download yourself.
+[11:47.00 - 11:49.00] And put right on your Codd.
+[11:49.00 - 11:52.00] So skills aren't also something you make yourself.
+[11:52.00 - 11:53.00] With Codd.
+[11:53.00 - 11:55.00] Or just write them down yourself.
+[11:55.00 - 11:58.00] You can also just get other people's skills that they have made.
+[11:58.00 - 12:01.00] So I'll put this github in the link in the description.
+[12:01.00 - 12:02.00] Roblox devskill.
+[12:02.00 - 12:04.00] It's by this person named msaib.
+[12:04.00 - 12:07.00] Basically just follow the instructions.
+[12:07.00 - 12:08.00] Right here.
+[12:08.00 - 12:10.00] So click install.
+[12:10.00 - 12:12.00] You do it through windows power show.
+[12:12.00 - 12:14.00] Or command prompt.
+[12:14.00 - 12:15.00] Putting this command through.
+[12:15.00 - 12:16.00] If anything doesn't work.
+[12:16.00 - 12:18.00] Just give it to Codd.
+[12:18.00 - 12:19.00] Or you can just tell Codd.
+[12:19.00 - 12:21.00] Give it this github link.
+[12:21.00 - 12:22.00] Okay.
+[12:22.00 - 12:23.00] I want to install this.
+[12:23.00 - 12:25.00] And include it with my city of workflow.
+[12:25.00 - 12:26.00] Make it work well.
+[12:26.00 - 12:28.00] You can always ask Codd to do this for you.
+[12:28.00 - 12:30.00] And implement stuff well.
+[12:30.00 - 12:34.00] The most knowing person of your situation with Codd.
+[12:34.00 - 12:36.00] And how to make everything work well.
+[12:36.00 - 12:38.00] Is Codd the agent you're talking to.
+[12:38.00 - 12:41.00] There's obviously a lot more skills online.
+[12:41.00 - 12:42.00] For roblox dev.
+[12:42.00 - 12:44.00] Roblox in general.
+[12:44.00 - 12:45.00] Luba scripting.
+[12:45.00 - 12:46.00] Scripting.
+[12:46.00 - 12:47.00] Game development.
+[12:47.00 - 12:48.00] Map design.
+[12:48.00 - 12:50.00] 3D animating for games.
+[12:50.00 - 12:52.00] A lot of stuff like that.
+[12:52.00 - 12:55.00] So a good prompt that you can put into Codd.
+[12:55.00 - 12:56.00] For skills.
+[12:56.00 - 12:57.00] Is like.
+[12:57.00 - 12:58.00] Hey.
+[12:58.00 - 12:59.00] Look at github.
+[12:59.00 - 13:00.00] Look at all of github.
+[13:00.00 - 13:03.00] And look at anything that would be useful for roblox development.
+[13:03.00 - 13:05.00] And tell me what it is.
+[13:05.00 - 13:06.00] And install the proper skills.
+[13:06.00 - 13:09.00] And tell me how I can use my own city involved.
+[13:09.00 - 13:10.00] Alright.
+[13:10.00 - 13:11.00] Next thing.
+[13:11.00 - 13:13.00] For being the goat at roblox development.
+[13:13.00 - 13:14.00] Alright.
+[13:14.00 - 13:16.00] That's going to be blender MCP.
+[13:16.00 - 13:17.00] Alright.
+[13:17.00 - 13:19.00] And you don't even have to open blender.
+[13:19.00 - 13:21.00] And what is an MCP?
+[13:21.00 - 13:27.00] An MPC is like an AI application connection.
+[13:27.00 - 13:28.00] More than a connector.
+[13:28.00 - 13:31.00] It's like an actual application on your computer.
+[13:31.00 - 13:35.00] So there's MPCs that can connect Codd to roblox studio.
+[13:35.00 - 13:36.00] Connect Codd to blender.
+[13:36.00 - 13:38.00] So blender is a 3D modeling program.
+[13:38.00 - 13:40.00] Right inside of steam you can get blender.
+[13:40.00 - 13:42.00] You can just get it online I'm pretty sure.
+[13:42.00 - 13:43.00] But it's free on steam, free online.
+[13:43.00 - 13:44.00] You can just download it.
+[13:44.00 - 13:45.00] It's not that big.
+[13:45.00 - 13:47.00] And you will never have to open blender in your life.
+[13:47.00 - 13:48.00] I have zero hours on blender.
+[13:48.00 - 13:52.00] This is a completely fucking empty game file.
+[13:52.00 - 13:55.00] And Codd will just work with blender in the background.
+[13:55.00 - 13:58.00] If you tell it to connect the blender MCP app for you.
+[13:58.00 - 13:59.00] Download it through steam.
+[13:59.00 - 14:00.00] It'll do everything in the background.
+[14:00.00 - 14:01.00] It'll just work for you.
+[14:01.00 - 14:03.00] And the only other MCP that you need.
+[14:03.00 - 14:06.00] The only other one is the roblox studio MCP.
+[14:06.00 - 14:10.00] So in roblox studio you're going to want to go in the top right.
+[14:10.00 - 14:12.00] You're going to want to click this little checkerboard.
+[14:12.00 - 14:13.00] It'll take a checkerboard.
+[14:13.00 - 14:15.00] It's a little AI assistant button.
+[14:15.00 - 14:17.00] And this window will pop up bottom right.
+[14:17.00 - 14:19.00] Make sure you click these three dots.
+[14:19.00 - 14:20.00] Go to settings.
+[14:20.00 - 14:23.00] Go to MCP servers.
+[14:23.00 - 14:26.00] And I have seven clients connected right now.
+[14:26.00 - 14:29.00] And that's because I've been running test bots on my server.
+[14:29.00 - 14:30.00] I don't have seven AIs connected.
+[14:30.00 - 14:32.00] It's just a bunch of different Cods.
+[14:32.00 - 14:34.00] You want to enable studios and MCP server.
+[14:34.00 - 14:36.00] And then you'll see Codd code right here.
+[14:36.00 - 14:38.00] And it'll give you instructions.
+[14:38.00 - 14:40.00] Pace this into your Codd code chat.
+[14:40.00 - 14:45.00] And then just ask how to install the roblox MCP correctly.
+[14:45.00 - 14:46.00] It'll take you through the whole process.
+[14:46.00 - 14:48.00] It takes like two seconds.
+[14:48.00 - 14:50.00] And there's also text instructions right here.
+[14:50.00 - 14:55.00] But basically what these two MCPs do is allow for 100% more efficient
+[14:55.00 - 14:58.00] and better results when making roblox games.
+[14:58.00 - 15:03.00] Working directly with Blender allows you to make way better 3D assets
+[15:03.00 - 15:04.00] for your game.
+[15:04.00 - 15:05.00] Textures are way better.
+[15:05.00 - 15:09.00] All you have to do to get Blender working correctly is ask Codd to
+[15:09.00 - 15:15.00] include in your obsidian workflow that 3D models have to be made by Blender.
+[15:15.00 - 15:19.00] And make sure Codd uses a technique called grayboxing.
+[15:19.00 - 15:24.00] And then applying textures to have shapes and stuff be realistic.
+[15:24.00 - 15:27.00] Grayboxing basically just makes a mesh first with no textures
+[15:27.00 - 15:30.00] and then puts a texture on instead of doing everything at once.
+[15:30.00 - 15:32.00] This right here is a AK.
+[15:32.00 - 15:36.00] I made it one prompt with Codd Fable 5.2 on medium effort.
+[15:36.00 - 15:41.00] With my full vault and everything using the proper workflow with Blender.
+[15:41.00 - 15:46.00] And given probably about 12 references from real life AK47s.
+[15:46.00 - 15:48.00] And probably two from CSGO.
+[15:48.00 - 15:50.00] As you can see the model looks good.
+[15:50.00 - 15:51.00] The fidelity is pretty good.
+[15:51.00 - 15:54.00] It matches the art style of my game I'm going for.
+[15:54.00 - 15:55.00] Kind of a CSGO look.
+[15:55.00 - 15:57.00] I also have these glove models I built.
+[15:57.00 - 16:01.00] Obviously they're very simple but they can be improved with a few prompts.
+[16:01.00 - 16:02.00] This was just one prompt.
+[16:02.00 - 16:04.00] And this crane but as well.
+[16:04.00 - 16:05.00] Also this view model.
+[16:05.00 - 16:09.00] And so you clearly see how Blender has a huge help.
+[16:09.00 - 16:16.00] And then with the Roblox Studio MCP you're able to easily integrate Blender assets.
+[16:16.00 - 16:21.00] Any changes with your scripts into Roblox Studio seamlessly without any human input.
+[16:21.00 - 16:27.00] Before using the Roblox MCP with Codd I would have to paste installers into this little command bar.
+[16:27.00 - 16:30.00] It would just be the same command every time and have to load everything every time.
+[16:30.00 - 16:35.00] It'd be so slow and I'd have to do something probably every 10 minutes.
+[16:35.00 - 16:36.00] And then it would keep working.
+[16:36.00 - 16:38.00] And for bigger tasks it doesn't really work.
+[16:38.00 - 16:40.00] Especially when you want to walk away from a computer.
+[16:40.00 - 16:43.00] And the final thing I would tell you is how to use Codd.
+[16:43.00 - 16:49.00] You want to use it as more of a tool and not an idea generator.
+[16:49.00 - 16:52.00] I'm not too good with code so I have it right.
+[16:52.00 - 16:53.00] A lot of code.
+[16:53.00 - 16:55.00] But I think of everything.
+[16:55.00 - 16:59.00] I think of how I want something to work.
+[16:59.00 - 17:02.00] I think of certain values I want to change of things.
+[17:02.00 - 17:03.00] I think of the ideas.
+[17:03.00 - 17:05.00] I think of references.
+[17:05.00 - 17:08.00] I think of what I want the style of something to be.
+[17:08.00 - 17:11.00] I don't really let it decide anything creatively for me.
+[17:11.00 - 17:14.00] Because it sucks at that. Codd isn't creative at all.
+[17:14.00 - 17:23.00] Like if I went into a new chat and I said make my game 100 times prettier and look better.
+[17:23.00 - 17:25.00] That wouldn't be good.
+[17:25.00 - 17:31.00] But if I said make my game look a lot more realistic.
+[17:31.00 - 17:33.00] With inspiration.
+[17:33.00 - 17:35.00] From Red Dead Redemption 2.
+[17:35.00 - 17:36.00] And it's art style.
+[17:36.00 - 17:38.00] And half a game uses textures.
+[17:38.00 - 17:40.00] Writing the camera.
+[17:40.00 - 17:44.00] And aesthetic to make the player feel immersed.
+[17:44.00 - 17:45.00] In the world.
+[17:45.00 - 17:47.00] Even this is not that detailed of a prompt.
+[17:47.00 - 17:49.00] But this is so much better.
+[17:49.00 - 17:53.00] And you could give it like 10-15 images of Red Dead Redemption.
+[17:53.00 - 17:54.00] As reference.
+[17:54.00 - 17:55.00] You know if that's what you're going for.
+[17:55.00 - 17:57.00] RDR2 type game.
+[17:57.00 - 17:58.00] Not really realistic graphics.
+[17:58.00 - 18:00.00] You can't do much in Roblox Studio with that.
+[18:00.00 - 18:02.00] But it'll help so much.
+[18:02.00 - 18:03.00] 100%.
+[18:03.00 - 18:05.00] And every time Codd does something good.
+[18:05.00 - 18:07.00] If it cooked up. Completely cooked up.
+[18:07.00 - 18:09.00] And you have that Obsidian Vault setup.
+[18:09.00 - 18:10.00] Which you should have set up.
+[18:10.00 - 18:12.00] You can just ask Codd.
+[18:12.00 - 18:14.00] Like save this to my Obsidian Vault.
+[18:14.00 - 18:18.00] And like make sure you do this every time.
+[18:18.00 - 18:19.00] Save this workflow.
+[18:19.00 - 18:21.00] Make sure this is what you follow.
+[18:21.00 - 18:23.00] And it'll do the same thing every time.
+[18:23.00 - 18:24.00] The way you like it.
+[18:24.00 - 18:25.00] Because you told it that.
+[18:25.00 - 18:27.00] Alright this video is already way too long.
+[18:27.00 - 18:29.00] I'm gonna show you all my game.
+[18:29.00 - 18:30.00] I'll make you right now.
+[18:30.00 - 18:31.00] Completely with Codd.
+[18:31.00 - 18:32.00] Alright so.
+[18:32.00 - 18:33.00] As y'all can see.
+[18:33.00 - 18:36.00] There's a little glitch right there with the walls.
+[18:36.00 - 18:38.00] A lot of things are not gonna be perfect at first.
+[18:38.00 - 18:39.00] And that's what I mean.
+[18:39.00 - 18:41.00] You gotta work with the AI.
+[18:41.00 - 18:42.00] You gotta know it's a debug.
+[18:42.00 - 18:44.00] You gotta know it's gonna be right or wrong.
+[18:44.00 - 18:46.00] But I had Codd make all these animations.
+[18:46.00 - 18:47.00] First one in a knife.
+[18:47.00 - 18:48.00] Doing a right click.
+[18:48.00 - 18:51.00] Like I had Codd make the animation for this AK.
+[18:51.00 - 18:53.00] The AK model I showed you.
+[18:53.00 - 18:55.00] The shooting.
+[18:55.00 - 18:58.00] This reload animation Codd made.
+[18:58.00 - 19:01.00] Pullout animations.
+[19:01.00 - 19:03.00] Not the sound effects though.
+[19:03.00 - 19:04.00] Don't use Codd sound effects.
+[19:04.00 - 19:06.00] You can just go to the toolbox in Roblox.
+[19:06.00 - 19:07.00] Go to audio.
+[19:07.00 - 19:09.00] And you can find any sound you'll ever need.
+[19:09.00 - 19:11.00] That'll sound way better than any AI made sounds.
+[19:11.00 - 19:13.00] I don't even think Codd can make sounds.
+[19:13.00 - 19:15.00] But just don't do that.
+[19:15.00 - 19:18.00] And make sure you are always reading what Codd says.
+[19:18.00 - 19:20.00] You don't wanna not understand what something is.
+[19:20.00 - 19:22.00] And then it'd be broken down the line.
+[19:22.00 - 19:25.00] And you'd just be completely confused.
+[19:25.00 - 19:27.00] Because you didn't read anything Codd told you.
+[19:27.00 - 19:29.00] Like when it was clearly a problem.
+[19:29.00 - 19:32.00] Having Codd ask you a bunch of questions too is important.
+[19:32.00 - 19:34.00] So you could include that in the prompts.
+[19:34.00 - 19:36.00] For making a proper workflow.
+[19:36.00 - 19:39.00] That you want Codd to never assume anything.
+[19:39.00 - 19:41.00] You know AI can hallucinate a lot.
+[19:41.00 - 19:43.00] That's why AI is a lot.
+[19:43.00 - 19:45.00] Doesn't know what it's doing a lot of the time.
+[19:45.00 - 19:47.00] But if you tell Codd to be honest with you.
+[19:47.00 - 19:49.00] And ask you questions when it needs to.
+[19:49.00 - 19:52.00] There'll be a lot more accurate to your vision.
+[19:52.00 - 19:54.00] Alright so in conclusion.
+[19:54.00 - 19:57.00] Codd can be a very great tool for making games as Roblox.
+[19:57.00 - 19:59.00] Not a lot of people use it right.
+[19:59.00 - 20:01.00] Especially what I see on TikTok.
+[20:01.00 - 20:04.00] Just make sure you're doing everything right.
+[20:04.00 - 20:06.00] It's really not confusing.
+[20:06.00 - 20:09.00] And I hope this tutorial helps you a lot at getting started.
+[20:09.00 - 20:10.00] And you can leave a comment.
+[20:10.00 - 20:12.00] Ask me any questions if you need.
+[20:12.00 - 20:14.00] Or I can leave you my discord.
+[20:14.00 - 20:16.00] If you want to go more into it and stuff.
+[20:16.00 - 20:19.00] Or if you're interested in working on games in the future.
+[20:19.00 - 20:21.00] And anything like that.
+[20:21.00 - 20:23.00] I don't need to know how to code to use Codd.
+[20:23.00 - 20:25.00] It costs the same.
+[20:25.00 - 20:27.00] As most other Frontier models.
+[20:27.00 - 20:29.00] Like chat GBT subscriptions.
+[20:29.00 - 20:31.00] You know it's $20 subscription.
+[20:31.00 - 20:33.00] $100, $200.
+[20:33.00 - 20:35.00] It just gives you different usage.
+[20:35.00 - 20:37.00] And access to different models.
+[20:37.00 - 20:39.00] But Codd, especially the new.
+[20:39.00 - 20:41.00] Fable 5.2.
+[20:41.00 - 20:43.00] Consistently ranks higher.
+[20:43.00 - 20:45.00] Than any other Frontier model.
+[20:45.00 - 20:47.00] And it's the same price.
+[20:47.00 - 20:49.00] It uses a lot more API.
+[20:49.00 - 20:50.00] 5.5.
+[20:50.00 - 20:52.00] Which is a very efficient model.
+[20:52.00 - 20:54.00] And it scores higher than.
+[20:54.00 - 20:56.00] Less efficient models.
+[20:56.00 - 20:58.00] On other.
+[20:58.00 - 20:59.00] Carriers.
+[20:59.00 - 21:01.00] I also made this whole map with Codd.
+[21:01.00 - 21:02.00] Giving it.
+[21:02.00 - 21:05.00] Probably hours and hours of reference.
+[21:05.00 - 21:07.00] From CSGO surf maps.
+[21:07.00 - 21:08.00] Tuning a lot of things.
+[21:08.00 - 21:09.00] Well there we go.
+[21:09.00 - 21:10.00] I got to the end guys.
+[21:10.00 - 21:12.00] Oh I didn't make it.
+[21:12.00 - 21:13.00] But.
+[21:13.00 - 21:14.00] It looks pretty cool.
+[21:14.00 - 21:16.00] Alright thank y'all for watching.
+[21:16.00 - 21:17.00] I hope you enjoyed.
+[21:17.00 - 21:18.00] Hope this video was helpful.
+[21:18.00 - 21:19.00] I know what you want next.
+[21:19.00 - 21:21.00] Tutorials and anything.
+[21:21.00 - 21:22.00] Not forged UI.
+[21:22.00 - 21:24.00] And don't make slop with this info.
