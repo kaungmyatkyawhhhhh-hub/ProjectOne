@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (night) Drawer rows stay put; the item bar wears the side-menu tile look
+- **Decision:** the MENU drawer's rows (INVITE, ROLL READY, CODES, FREE, PLUS, ADMIN) never take turns; each shows in its own row with the plain kit button (no SetChrome ring). The item bar's slots are side-menu tiles in the item's own colour (glass face, lit edge, glass overlay); the held one has a gold edge.
+- **Reason:** owner: "the invite button sometimes turns into another one, like admin"; "sticks out of the frame"; "this itembar can be revamped into the new look".
+- **Where:** `SideMenu.AddFooter` (rotate = false), FriendClient / CodesClient / LikeRewardClient / PlusClient / AdminPanelClient, `HotbarClient` (face build + held edge).
+- **Don't:** rotate menu rows; call SetChrome on a drawer row.
+
+## 2026-12-04 (night) Icons: Roblox-game look with real lighting (TDS)
+- **Decision:** HUD icons are blocky Roblox-style objects lit like in-game models (top-left key light, shadow side, rim light, contact shadows, thin dark outline), judged beside TDS's menu icons. v3 in progress.
+- **Reason:** owner: v2 "too realistic and not like a roblox game's"; "tds icons ... not like an imagined icon in 3d with no lighting".
+- **Don't:** evenly-lit clay renders; realistic materials (skin, metal).
+
 ## 2026-12-04 (later) One nameplate over the head, no titles
 - **Decision:** one plate: the name (its colour) + gold ★ for Hall of Fame stars; under it, small: lift rank (its colour) · ALTER n · [CREW]. Titles and the PEAK height line are no longer shown overhead.
 - **Reason:** owner: "remove titles because theres too much on ur head ... make another concept for overhead texts" (5 stacked tags).
