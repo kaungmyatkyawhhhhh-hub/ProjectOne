@@ -6,6 +6,11 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (final+) Side-menu tiles are the same glass card
+- **Decision:** SHOP / TRAINERS / ITEMS / STATS / MENU, the drawer tiles and TOP / DAILY / SETTINGS (all `SideMenu.makeTile`) use the `hud_box` glass card, no colour tint; the icon carries the colour; an open tile still lights its outline in its own colour.
+- **Reason:** owner: "the side buttons look like an another game and not gym arc because the difference in ui".
+- **Don't:** tint HUD tiles in their own colours (overrides the 13 Oct "keep the coloured tiles" note).
+
 ## 2026-12-04 (final) The HUD keeps the ORIGINAL glass card (owner picked it from a screenshot)
 - **Decision:** `hud_box` and the top bar are back to the 30 Nov glass exactly (PANEL_SHEEN, HudCard alpha, 1.5 px outline, hairline, the glass rim overlay; top bar 48% see-through with the glass overlay and a faint 1.2 px white edge). The item bar and the boost row use that same piece (boost row smaller, level with the item bar, 7 px corners, labels on the tiles). Icons v3. The entries below about solid plates and white glass were tried tonight and REVERTED.
 - **Reason:** owner, after the solid, no-rim and white versions: "i meant this one" (his screenshot of this exact state).
