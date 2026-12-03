@@ -67,3 +67,11 @@ Owner, 4 Dec: "ok now how do we revamp mid gameplay, late gameplay". Problems st
 | L3 | **Weekly records:** a weekly board per lift + a weekly champion crown; resets Monday | late | 4 | small |
 
 Order proposed: after the Christmas launch (5 Dec), one per week: M2 + M3 (small, safe) -> L1 duels -> M1 gym leaders -> L2 alter lifts -> L3 weekly. Check each with the kid focus group / debate kids method before building (Brain).
+
+### Simplified (owner, 4 Dec: "simple is better than complex btw")
+Keep only the simple pieces; the bigger systems wait until data says they're needed.
+1. **Rewards grow with you** (M2): every event pays minutes of your own coin rate. No new UI.
+2. **Cheaper evolutions** (M3): 81 copies -> 27. One number.
+3. **Weekly record board** (L3): one board per lift, a crown for the week's best, resets Monday. Reuses MAX OUT + the wall boards.
+4. **Duels** (L1), only if 1-3 don't move session length.
+Dropped for now: gym leaders (M1) and a new lift every alter (L2): too many new rules and screens.
