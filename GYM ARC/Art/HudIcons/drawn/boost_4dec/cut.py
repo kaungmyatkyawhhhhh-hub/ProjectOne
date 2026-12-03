@@ -16,12 +16,13 @@ GREEN = (0, 255, 0)
 SHEETS = [  # file, key colour, cols, rows, names (row by row)
     ("sheetA_raw.png", MAGENTA, 4, 2, ["vip", "double_exp", "double_coins", "coin_boost", "server_boost", "max_boost", "add", "top_rank"]),
     ("sheetB_raw.png", GREEN, 4, 2, ["plus_crown", "launch_day", "rush_hour", "live_event", "server_update", "endless_stamina", "gift_lift", "liftoff_trophy"]),
-    ("sheetC_raw.png", MAGENTA, 3, 1, ["items", "stats", "menu"]),
+    ("sheetC_raw.png", MAGENTA, 3, 1, ["items_v1", "stats_v1", "menu_v1"]),  # backpack/clipboard/tiles: replaced 4 Dec v2
+    ("sheetE_raw.png", MAGENTA, 3, 1, ["items", "stats", "menu"]),  # gym duffel, bicep + tape, locker
     ("sheetD_raw.png", MAGENTA, 5, 1, ["nextgoal", "gift", "top", "daily", "settings"]),
 ]
 NAVY = (16, 28, 45)
 SIZE = 256
-OUTLINE = 0.045
+OUTLINE_PX = 3
 
 
 def key(im, kc):
@@ -60,18 +61,24 @@ def key(im, kc):
 
 
 def finish(piece):
-    side = max(piece.size)
-    line = max(4, int(side * OUTLINE))
-    full = side + 4 * line
-    canvas = Image.new("RGBA", (full, full), (0, 0, 0, 0))
-    canvas.paste(piece, ((full - piece.width) // 2, (full - piece.height) // 2), piece)
-    canvas.putalpha(canvas.getchannel("A").filter(ImageFilter.MinFilter(5)))
-    alpha = canvas.getchannel("A")
-    grown = alpha.filter(ImageFilter.MaxFilter(2 * line + 1)).filter(ImageFilter.GaussianBlur(1.2)).point(lambda a: 255 if a > 110 else 0)
-    grown = grown.filter(ImageFilter.GaussianBlur(0.9))
+    # 4 Dec v2 (owner: "the outline ... are so much"): scale the object into 256 px first, then a THIN navy ring
+    # (OUTLINE_PX at 256) grown from the alpha with a round kernel. Holes bigger than the ring stay open.
+    piece = piece.copy()
+    piece.putalpha(piece.getchannel("A").filter(ImageFilter.MinFilter(3)))  # defringe 1 px at source size
+    inner = SIZE - 2 * (OUTLINE_PX + 4)
+    k = inner / max(piece.size)
+    sm = piece.resize((max(1, round(piece.width * k)), max(1, round(piece.height * k))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    canvas.paste(sm, ((SIZE - sm.width) // 2, (SIZE - sm.height) // 2), sm)
+    a = np.asarray(canvas.getchannel("A"), dtype=np.float32) / 255
+    r = OUTLINE_PX
+    yy, xx = np.mgrid[-r - 1:r + 2, -r - 1:r + 2]
+    disk = (xx ** 2 + yy ** 2) <= (r + 0.5) ** 2
+    ring = ndimage.grey_dilation(a, footprint=disk)
+    ring = np.asarray(Image.fromarray((ring * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)))
     edge = Image.new("RGBA", canvas.size, NAVY + (0,))
-    edge.putalpha(grown)
-    return Image.alpha_composite(edge, canvas).resize((SIZE, SIZE), Image.LANCZOS)
+    edge.putalpha(Image.fromarray(ring))
+    return Image.alpha_composite(edge, canvas)
 
 
 def cut_sheet(path, kc, cols, rows, names):
@@ -108,15 +115,15 @@ for sheet, kc, cols, rows, names in SHEETS:
         done += cut_sheet(p, kc, cols, rows, names)
 
 # preview: dark navy, the two style references first, each icon at 128 px with a 28 px and a 48 px copy under it
-ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("shop", "trainers")] + [("items", Image.open(os.path.join(OUT, "items.png")).convert("RGBA"))]
-allp = ref + done
+ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("shop", "trainers")] + [(n + "_thin", Image.open(os.path.join(OUT, n + "_thin.png")).convert("RGBA")) for n in ("shop", "trainers") if os.path.exists(os.path.join(OUT, n + "_thin.png"))]
+allp = ref + [x for x in done if not x[0].endswith("_v1")]
 cols = 8
 rows = (len(allp) + cols - 1) // cols
 pv = Image.new("RGB", (cols * 160 + 20, rows * 230 + 20), (18, 28, 48))
 d = ImageDraw.Draw(pv)
 for k, (name, icon) in enumerate(allp):
     x, y = 20 + (k % cols) * 160, 20 + (k // cols) * 230
-    if k < 3:
+    if k < len(ref):
         d.rectangle([x - 6, y - 6, x + 134, y + 200], outline=(90, 110, 150), width=2)
     big = icon.resize((128, 128), Image.LANCZOS)
     pv.paste(big, (x, y), big)

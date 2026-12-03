@@ -57,3 +57,39 @@ Notes: wide icons (gift_lift, endless_stamina) read a little smaller than square
 ## Batch 2 (4 Dec): nextgoal, gift, top, daily, settings
 - Same Gemini chat, `sheetD_raw.png` (magenta, 5 in one row). Prompt: "Great, exact same style again. Now draw ONE more wide image of 5 new icons in one row, evenly spaced ... 1) a chunky green arrow pointing straight up, a fat rounded 3D arrow; 2) a red gift box with a gold ribbon and a big gold bow on top; 3) a gold trophy cup with two handles on a short gold stem and a dark base; 4) a red desk calendar with a gold ring binding along its top and one blank cream page (no numbers, no marks); 5) a chunky grey-silver gear (matte grey paint, not chrome) with a round hole in its middle." + STYLE + magenta background.
 - Cut with `cut.py` (sheetD row added; preview now has shop, trainers, items framed first). All 5 Approved within about 30 s in group 33151111, so no 250 px re-uploads were needed.
+
+## v2 (4 Dec, CURRENT): thin outline + gym side-menu icons
+Owner: "the outline of the new icons are so much and it dont look like gym game icons".
+- `cut.py` finish() now scales the object into 256 px first, then adds a 3 px navy (16,28,45) ring with a round kernel; small holes stay open (no hole fill). Old thick-halo cuts are not kept.
+- items / stats / menu redrawn in the same Gemini chat (`sheetE_raw.png`, captured at 1188x663): a dark grey duffel with a red stripe, towel and water bottle; a flexed bicep with a yellow measuring tape; a teal double gym locker (Gemini drew it closed, not "slightly open"). Prompt: "Great, exact same style again. These are for a GYM game, so make them clearly gym things..." + the three descriptions + STYLE + magenta. The backpack / clipboard / tiles are cut as `out/*_v1.png` (unused).
+- shop.png / trainers.png have no raw source left. `rethin_ref.py` strips their navy halo and adds the thin ring: `out/shop_thin.png`, `out/trainers_thin.png` (uploaded, optional). drawn/out/ is untouched.
+- Display names `GA_icon2_<key>`. **All ids in the tables above (batch 1, batch 2 and the 250 px r2 re-uploads) are now UNUSED.**
+
+| key | asset id (v2) | use |
+|---|---|---|
+| vip | 123865458545169 |  |
+| double_exp | 117668094589747 |  |
+| double_coins | 86396915502277 |  |
+| plus_crown | 130056361332653 |  |
+| coin_boost | 100187709950531 |  |
+| server_boost | 107767832553932 |  |
+| rush_hour | 122100710744698 |  |
+| live_event | 106809268194280 |  |
+| launch_day | 82156942317542 |  |
+| server_update | 98483207508429 |  |
+| top_rank | 116358699172993 |  |
+| max_boost | 93846017222557 |  |
+| endless_stamina | 125818163353604 |  |
+| gift_lift | 96510737436614 |  |
+| add | 76767219023833 |  |
+| liftoff_trophy | 98932610961177 |  |
+| items | 92787616592456 | side menu Inventory: gym duffel bag (v2) |
+| stats | 115296039379418 | side menu Stats: bicep + measuring tape (v2) |
+| menu | 136996175551633 | side menu Menu: gym locker (v2) |
+| nextgoal | 91203450758726 |  |
+| gift | 135127971873702 |  |
+| top | 121803285266333 |  |
+| daily | 90451547974027 |  |
+| settings | 126049583700102 |  |
+| shop_thin | 93620732451041 | optional: shop.png with the thin ring (halo stripped from the old PNG) |
+| trainers_thin | 112259540603845 | optional: trainers.png with the thin ring |
