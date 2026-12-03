@@ -72,3 +72,32 @@ The sim is a model calibrated on one 30-day window during ads; the real check is
 | All of today's build | 53,812 (+10%) |
 | + twice the new players (ads / discovery) | 109,338 |
 **The biggest money lever is more players** (ads with a game-page video, thumbnails at 4-7% CTR: [[Roblox Playbook/Research notes/2026-12-04 YouTube - AI Roblox dev and revenue (30dev, Tap, Tizzy)/00 INDEX]]), but ad players retain 9x worse than Home players, so publish the retention fixes first.
+
+## Every system, with its real use (28 days to 2 Dec, per day; ~3,000 daily players; live build)
+| System | Use per day | Verdict |
+|---|---|---|
+| Training reps (core) | 797K rep payouts / 28 d | keep (the loop) |
+| Trainers (roll, evolve, follow) | 10,626 rolls; biggest coin sink (153M) | keep: the most used system |
+| Playtime gifts | 4,786 | keep (Christmas build: every 2 min early) |
+| Genetics reroll | 1,495 | keep |
+| Progression Road / Future You | 1,178 opened / 1,178 taps | keep |
+| Story (bullies, arm wrestling) | 1,790 arm wrestles; 78M coins | keep |
+| Body alters | 687 | keep (MAX OUT power per alter added) |
+| Profile | 620 | keep |
+| Shop | 506 opened; 0.29% pay | keep; offers fixed (see above) |
+| Talents / Run Cards | 496 used / 363 picked | keep, watch |
+| Posing show | 267 | keep (small, light) |
+| Pump Shop skins | 31K buys / 28 d (54M coins) | keep |
+| Plate tiers (forge) | 672 buys / 28 d (83M coins) | keep (big coin sink) |
+| DNA tokens | 1,187 buys / 28 d | keep |
+| Come-back reward | promised 1,259, claimed 212 (17%) | keep |
+| Group gift / join | 124 / 116 | keep |
+| Like reward | 14 | keep (costs nothing) |
+| Hall of Fame | 103 open the choice, 1 enters | keep; almost nobody gets there yet: the fix is the GS2-4 wall, not HoF |
+| Crews | no usage event; 121 locked-tile taps | can't judge: add a Crew_Joined event |
+| Court (basketball) | hidden | stays hidden |
+| MAX OUT / LIFT-OFF | new, not live yet | events added (MaxOut, LiftOff) |
+
+**Locked-tile taps** (players tapping a locked menu button): Trainers 232, Crew 121, Emotes 82, Gear 69, Genetics 46, Inventory 43, Auras 41 a day = frustration in the live build. **Already fixed in the Christmas build** (a new player sees only SHOP / STATS / MUSCLES / MENU; tiles appear when they open).
+
+**Verdict:** no system is severe enough to remove; every system is used. What hurts players is (1) pacing between Growth Spurts 2 and 4, (2) locked tiles and offer popups early, (3) short sessions; all three are changed in the unpublished Christmas build. The two things to watch after the publish: the Progression funnel (GS2 -> GS4) and payer %.
