@@ -51,3 +51,19 @@ Play check: 0 script errors.
 - New offers are on the analytics list (Trial2xEnd added).
 
 **Needs the owner (Creator Hub), from the deep dive's TOP 10:** Holiday Pass 399 (sim +11-15%, code waits for its id), Restore-a-present 25, Server Boost 99 (coded), Candy Cane packs 49 / 149 / 399, Starter Pack price test 29 vs 49, VIP 299 -> 399 after a VIP perk, "Full Gym" bundle 599, Mega Titan Pack 999, regional pricing on passes, private servers 99/month. Robux trainer rolls (+7-9% in the sim) were left out: the owner said no on 29 Oct.
+
+**More (same session)**
+- Friends: +25% gains each (was +10%; `Social.Friends.GainsPer`).
+- Posing prize uses the best spurts (an alter or a star = at least the Growth Spurt 6 show; `PosingCompService bestSpurts`).
+- Christmas calendar footer names the next big day ("DAY 14: GINGERBREAD SKIN IN 10 DAYS").
+- Already existed (checked): the rank-up screen says what the rank gives.
+- Wired, waiting for Creator Hub ids: Holiday Pass (key HolidayPass), Candy Cane packs (Canes150/500/1600), Restore a present (Advent.RestoreProduct), Server Boost.
+
+## Still open from the five plans (next, in order)
+1. Wire the Creator Hub ids (agent running) + a "GET CANES" button in the Christmas shop + the Holiday Pass card in the Rewards tab.
+2. Retention: the locked "tomorrow" present chip on day 1; the come-back card when opening the Roblox menu; the card names the nearest goal.
+3. Monetization: bundles + Titan in the Store; dim 2x EXP / AUTO / VIP icons in the boost row (tap = the pass card); one queue for all offer cards; a Creator Hub on/off switch per card; first-purchase bonus.
+4. Systems: crews open at Growth Spurt 1; MAX OUT button pulses "NEW" until the first try.
+5. Everything else: posing-show warning (stack), 15 signposts without draw distance, the hidden court's per-frame loops, Coach Dex position at the pull-up bar.
+6. Tests: a full launch run (TestLaunchIn), 2 players, a real phone.
+7. Owner only: notify_key (an API key: Claude may not create or type keys), publish Sat 15:00 UTC, restart old servers.
