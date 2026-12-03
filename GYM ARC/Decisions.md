@@ -44,7 +44,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Decision:** the MENU drawer's rows (INVITE, ROLL READY, CODES, FREE, PLUS, ADMIN) never take turns; each shows in its own row with the plain kit button (no SetChrome ring). The item bar's slots AND the boost row tiles use the HUD's own card piece, the same one as the NEXT GOAL card (`Theme.SetPiece(..., "hud_box")`: dark see-through glass, the glass rim); the held slot's border turns gold. Tried and dropped the same night: per-item colours, black-blue, white-pastel blue (owner, beside NEXT GOAL: "u think these look same?").
 - **Reason:** owner: "the invite button sometimes turns into another one, like admin"; "sticks out of the frame"; "this itembar can be revamped into the new look", then "all of them can be same color like black ... or black-blue ... something that matches the game and the audience".
 - **Where:** `SideMenu.AddFooter` (rotate = false), FriendClient / CodesClient / LikeRewardClient / PlusClient / AdminPanelClient, `HotbarClient` (face build + held edge).
-- **Don't:** rotate menu rows; call SetChrome on a drawer row.
+- **Don't:** rotate menu rows; call SetChrome on a drawer row; let a row's AutomaticSize grow it (SideMenu.AddFooter sets None: every row is the drawer's width, content centred).
 
 ## 2026-12-04 (night) Icons: Roblox-game look with real lighting (TDS)
 - **Decision:** HUD icons are blocky Roblox-style objects lit like in-game models (top-left key light, shadow side, rim light, contact shadows, thin dark outline), judged beside TDS's menu icons. v3 in progress.
