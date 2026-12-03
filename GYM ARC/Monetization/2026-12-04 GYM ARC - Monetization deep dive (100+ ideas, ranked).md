@@ -41,16 +41,52 @@ Based on: [[2026-12-04 GYM ARC - Analytics snapshot (system audit)]] (real 28-da
 
 ## Sim results
 Model: `gymarc_real_calibrated.json` (real 28 days: 2,600 new players a day, D1 7.1%, D7 1.36%, payers ~0.46% in the sim, ARPPU ~192; earned p50 **49,056 R$** per 30 days with p10-p90 36-65K). One change per run against that base.
-**Column A:** one 200-run forecast (seed 1). **Column B:** the mean of four 100-run forecasts with different seeds, which shows the noise. Script: scratch `whatifs.py` / `seeds.py` (copied into `GYM ARC/Calc/revenue/deepdive_whatifs.txt`).
+**Column A:** one 200-run forecast (seed 1). **Column B:** the mean of four 100-run forecasts with different seeds, which shows the noise. Scripts and outputs: `GYM ARC/Calc/revenue/deepdive_whatifs.py`, `deepdive_seeds.py`, `deepdive_whatifs.txt`.
 
-SIMTABLE
+| # | What-if (one change vs base) | A: earned p50 (p10-p90) | A vs base | B: mean p50 | B vs base |
+|---|---|---|---|---|---|
+| 0 | BASE | 49,056 (36,298-64,862) | +0% | 47,501 | +0.0% |
+| 1 | Holiday Pass 399 (x2 canes + title + gold tiles) | 54,362 (41,270-68,074) | +11% | 54,489 | +14.7% |
+| 2 | Holiday Pass 199 | 53,585 (39,525-66,280) | +9% | 53,409 | +12.4% |
+| 3 | Advent Restore 25 (missed day) | 48,810 (35,299-62,827) | -1% | 47,979 | +1.0% |
+| 4 | Bundles+Titan in the STORE (bundles x2 looks) | 49,827 (36,561-64,862) | +2% | 47,868 | +0.8% |
+| 5 | Whale pack 999 (new product) | 49,317 (37,791-65,795) | +1% | 47,684 | +0.4% |
+| 6 | Whale pack 1,999 (new product) | 48,422 (36,695-62,308) | -1% | 48,107 | +1.3% |
+| 7 | Pass bundle 'All the Gains' 599 (Auto Rep+2x EXP+VIP perks) | 50,800 (35,312-65,358) | +4% | 49,331 | +3.9% |
+| 8 | Server Boost 99 (whole server x2, name on board) | 48,913 (35,312-64,642) | -0% | 48,375 | +1.8% |
+| 9 | Gift a pass to a friend (249 avg) | 48,448 (35,211-63,975) | -1% | 48,044 | +1.1% |
+| 10 | Private servers 100/mo | 48,918 (35,211-63,149) | -0% | 48,690 | +2.5% |
+| 11 | Experience subscription 'Gym Club' ~500 R$-eq/mo | 49,397 (35,404-62,827) | +1% | 48,358 | +1.8% |
+| 12 | Trainer Roll x10 for Robux 99 (odds shown) | 52,486 (39,339-65,116) | +7% | 51,572 | +8.6% |
+| 13 | Auto Rep free trial (Auto Rep looks x1.5) | 53,716 (41,209-67,570) | +9% | 52,930 | +11.4% |
+| 14 | Titan cards after MAX OUT fail / LIFT-OFF (supps x1.4) | 50,504 (38,158-66,423) | +3% | 49,240 | +3.7% |
+| 15 | Starter Pack 29->49 | 51,016 (35,737-63,201) | +4% | 49,968 | +5.2% |
+| 16 | Starter Pack 29->49 + worth more (value 2.4) | 50,736 (38,521-67,382) | +3% | 49,955 | +5.2% |
+| 17 | 2x Coins 149->199 | 49,516 (37,611-65,548) | +1% | 48,532 | +2.2% |
+| 18 | VIP 299->399 (+chest) | 52,202 (37,426-64,126) | +6% | 50,151 | +5.6% |
+| 19 | More would-be payers +25% (better first-buy flow) | 61,197 (47,018-75,605) | +25% | - | - |
+| 20 | Retention D1 9.5 / D7 2.0 (Christmas build) | 51,470 (40,023-65,984) | +5% | - | - |
+| 21 | Session 9 -> 12 min (Creator Rewards / premium minutes) | 49,154 (36,392-64,951) | +0% | - | - |
+| 22 | TOP 15 code package (no new products) | 67,261 (53,305-85,155) | +37% | 68,959 | +45.2% |
+| 23 | TOP 10 owner package | 60,968 (44,967-77,164) | +24% | 59,356 | +25.0% |
+| 24 | TOP 15 + TOP 10 | 82,020 (64,910-100,170) | +67% | 81,374 | +71.3% |
+| 25 | TOP15+TOP10 + Christmas retention | 85,875 (65,716-105,085) | +75% | 86,570 | +82.2% |
 
 **How to read it:**
 - The sim's p10-p90 band is about ±30%, so any change under ~±4% is noise.
 - The sim has no cannibalisation: a new offer never steals from an old one, so new products look a little better than they are.
 - It has no "annoyance": a card that drives kids away costs nothing in the model.
 - It can't see social effects (Server Boost, gifting) or Christmas-only timing.
-- What it does show well: **getting more kids to buy for the first time beats any single new product** (+25% would-be payers ≈ +25%). The Holiday Pass, the Auto Rep trial and a 399 VIP with a chest are the biggest single items. Whale packs (999 / 1,999) barely move a game where few people pay yet.
+- What it does show well: **getting more kids to buy for the first time beats any single new product** (+25% would-be payers ≈ +25%).
+- The biggest single items:
+  - Holiday Pass 399 (+11 to +15%);
+  - the Auto Rep trial (+9 to +11%, already built);
+  - Robux trainer rolls (+7 to +9%, but the owner said no);
+  - VIP 399 with a chest (+6%);
+  - Starter Pack 49 (+4 to +5%);
+  - the Full Gym bundle (+4%).
+- Whale packs (999 / 1,999), Server Boost, gifting, private servers and a subscription each add only 0 to +2.5% while so few people pay.
+- **All TOP 15 + TOP 10 together: ~81K vs ~48K (+67 to +71%); with the Christmas retention: ~86K (+75 to +82%).** Doubling the players (ads after the publish) still does more than all of these together (109K in the earlier run).
 
 ## TOP 15: build now in code (no new Creator Hub products)
 Ordered by expected gain per hour of work. Each uses products that already exist. All of them: one card at a time, never in the tutorial, nothing before Growth Spurt 3 unless the player opens it.
@@ -73,7 +109,9 @@ Ordered by expected gain per hour of work. Each uses products that already exist
 | 14 | **Alter skins in the STORE** (today only in Inventory > Alters): a SKINS tab with the 6 Robux variants and a 3D try-on (turn your own body), plus a weekly "featured skin" | Prices as now (149-299); featured = one per week, by week number | `StoreClient` new tab + viewport; `AltersPanel` reuse | Rose Gold 8 sales (1,589), Zombie 616, Inferno 210 in 7 days, all from a hidden tab. Cosmetics = no power, safe |
 | 15 | **Measure it:** every `Product_Bought` gets a `source` (store / card id / pump shop / world) and a value; A/B half of new players by UserId parity for each new card (e.g. #3 on/off) | `Analytics.ShopEvent` with source; `ABGroup = UserId % 2` | `Analytics`, `MonetizationService`, `OfferQueue` | Product_Bought rounds to 0 a day in the dashboard today; without a source we can't tell which card sells |
 
-**Sim of the TOP 15 package** (bundles x2 looks, Auto Rep x1.5, supplements x1.4, 2x EXP x1.3, VIP x1.2, would-be payers +15%): see `TOP 15 code package` in the sim table.
+**Sim of the TOP 15 package:** earned p50 **~68K vs ~48K, +37 to +45%** (row 22).
+- Inputs (assumed): bundles x2 looks, Auto Rep x1.5, supplements x1.4, 2x EXP x1.3, VIP x1.2, would-be payers +15%.
+- About half of the gain is that +15% more first-time buyers (from #3, #10, #11). It is an assumption: check it with the payer % after the publish.
 
 ## TOP 10: need the owner (Creator Hub)
 Each line is exactly what to make. The code for #1, #2 and #3 already exists and only needs the id pasted (Claude does that once the id is sent).

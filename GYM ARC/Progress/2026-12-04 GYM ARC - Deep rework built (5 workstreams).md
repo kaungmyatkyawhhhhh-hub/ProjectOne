@@ -37,3 +37,8 @@ Play check: 0 script errors.
 - Add the config keys (removes 798 warnings a day): Xmas_CaneMult = 1, plus the existing ones in the launch checklist.
 - `notify_key` secret + the "Today's present is ready" notification id (retention plan #12).
 - Christmas launch checklist: see the Christmas review note.
+
+**More (same session)**
+- **Intro barbell error fixed** (197 a day): never re-parent a destroyed IntroBarbell (`IntroCutscene` lines 1234 / 1285 guarded).
+- **Favourite prompt earlier:** Growth Spurt 2 OR 10 minutes of play (not in the tutorial), whichever first, once a session (`FavoriteClient`). 69% of live players never reached Spurt 2, so most were never asked.
+- Not fixed: the posing-show warning "player is not a valid member of Player" (90 a day, the show cancels and recovers); cause not found in the obvious places. Next: log `err` with the stack.

@@ -1,0 +1,52 @@
+# 4 Dec deep dive what-ifs (base = gymarc_real_calibrated.json). A = one 200-run forecast, seed 1. B = mean of 4 x 100-run forecasts, seeds 11/22/33/44.
+## A
+ 0 BASE                                                           earned p50    49,056 (p10    36,298 - p90    64,862)  payers 0.46%  arppu 192
+ 1 Holiday Pass 399 (x2 canes + title + gold tiles)               earned p50    54,362 (p10    41,270 - p90    68,074)  payers 0.47%  arppu 208
+ 2 Holiday Pass 199                                               earned p50    53,585 (p10    39,525 - p90    66,280)  payers 0.49%  arppu 197
+ 3 Advent Restore 25 (missed day)                                 earned p50    48,810 (p10    35,299 - p90    62,827)  payers 0.47%  arppu 186
+ 4 Bundles+Titan in the STORE (bundles x2 looks)                  earned p50    49,827 (p10    36,561 - p90    64,862)  payers 0.46%  arppu 192
+ 5 Whale pack 999 (new product)                                   earned p50    49,317 (p10    37,791 - p90    65,795)  payers 0.47%  arppu 193
+ 6 Whale pack 1,999 (new product)                                 earned p50    48,422 (p10    36,695 - p90    62,308)  payers 0.47%  arppu 190
+ 7 Pass bundle 'All the Gains' 599 (Auto Rep+2x EXP+VIP perks)    earned p50    50,800 (p10    35,312 - p90    65,358)  payers 0.49%  arppu 193
+ 8 Server Boost 99 (whole server x2, name on board)               earned p50    48,913 (p10    35,312 - p90    64,642)  payers 0.47%  arppu 188
+ 9 Gift a pass to a friend (249 avg)                              earned p50    48,448 (p10    35,211 - p90    63,975)  payers 0.47%  arppu 188
+10 Private servers 100/mo                                         earned p50    48,918 (p10    35,211 - p90    63,149)  payers 0.49%  arppu 187
+11 Experience subscription 'Gym Club' ~500 R$-eq/mo               earned p50    49,397 (p10    35,404 - p90    62,827)  payers 0.47%  arppu 187
+12 Trainer Roll x10 for Robux 99 (odds shown)                     earned p50    52,486 (p10    39,339 - p90    65,116)  payers 0.49%  arppu 190
+13 Auto Rep free trial (Auto Rep looks x1.5)                      earned p50    53,716 (p10    41,209 - p90    67,570)  payers 0.49%  arppu 198
+14 Titan cards after MAX OUT fail / LIFT-OFF (supps x1.4)         earned p50    50,504 (p10    38,158 - p90    66,423)  payers 0.49%  arppu 191
+15 Starter Pack 29->49                                            earned p50    51,016 (p10    35,737 - p90    63,201)  payers 0.46%  arppu 199
+16 Starter Pack 29->49 + worth more (value 2.4)                   earned p50    50,736 (p10    38,521 - p90    67,382)  payers 0.46%  arppu 199
+17 2x Coins 149->199                                              earned p50    49,516 (p10    37,611 - p90    65,548)  payers 0.46%  arppu 193
+18 VIP 299->399 (+chest)                                          earned p50    52,202 (p10    37,426 - p90    64,126)  payers 0.47%  arppu 200
+19 More would-be payers +25% (better first-buy flow)              earned p50    61,197 (p10    47,018 - p90    75,605)  payers 0.59%  arppu 187
+20 Retention D1 9.5 / D7 2.0 (Christmas build)                    earned p50    51,470 (p10    40,023 - p90    65,984)  payers 0.50%  arppu 192
+21 Session 9 -> 12 min (Creator Rewards / premium minutes)        earned p50    49,154 (p10    36,392 - p90    64,951)  payers 0.46%  arppu 192
+22 TOP 15 code package (no new products)                          earned p50    67,261 (p10    53,305 - p90    85,155)  payers 0.58%  arppu 212
+23 TOP 10 owner package                                           earned p50    60,968 (p10    44,967 - p90    77,164)  payers 0.49%  arppu 226
+24 TOP 15 + TOP 10                                                earned p50    82,020 (p10    64,910 - p90   100,170)  payers 0.59%  arppu 246
+25 TOP15+TOP10 + Christmas retention                              earned p50    85,875 (p10    65,716 - p90   105,085)  payers 0.62%  arppu 251
+## B
+ 0 BASE                                                           mean p50    47,501  (+0.0% vs base)  seed spread 46,266-49,436  payers 0.46%
+ 1 Holiday Pass 399 (x2 canes + title + gold tiles)               mean p50    54,489  (+14.7% vs base)  seed spread 53,302-56,098  payers 0.48%
+ 2 Holiday Pass 199                                               mean p50    53,409  (+12.4% vs base)  seed spread 51,873-54,170  payers 0.49%
+ 3 Advent Restore 25 (missed day)                                 mean p50    47,979  (+1.0% vs base)  seed spread 47,077-48,953  payers 0.47%
+ 4 Bundles+Titan in the STORE (bundles x2 looks)                  mean p50    47,868  (+0.8% vs base)  seed spread 46,968-49,732  payers 0.46%
+ 5 Whale pack 999 (new product)                                   mean p50    47,684  (+0.4% vs base)  seed spread 47,264-48,268  payers 0.46%
+ 6 Whale pack 1,999 (new product)                                 mean p50    48,107  (+1.3% vs base)  seed spread 47,246-50,089  payers 0.46%
+ 7 Pass bundle 'All the Gains' 599 (Auto Rep+2x EXP+VIP perks)    mean p50    49,331  (+3.9% vs base)  seed spread 48,435-50,405  payers 0.46%
+ 8 Server Boost 99 (whole server x2, name on board)               mean p50    48,375  (+1.8% vs base)  seed spread 47,675-49,030  payers 0.46%
+ 9 Gift a pass to a friend (249 avg)                              mean p50    48,044  (+1.1% vs base)  seed spread 47,408-48,666  payers 0.46%
+10 Private servers 100/mo                                         mean p50    48,690  (+2.5% vs base)  seed spread 48,270-49,123  payers 0.46%
+11 Experience subscription 'Gym Club' ~500 R$-eq/mo               mean p50    48,358  (+1.8% vs base)  seed spread 47,572-48,953  payers 0.47%
+12 Trainer Roll x10 for Robux 99 (odds shown)                     mean p50    51,572  (+8.6% vs base)  seed spread 49,432-52,349  payers 0.50%
+13 Auto Rep free trial (Auto Rep looks x1.5)                      mean p50    52,930  (+11.4% vs base)  seed spread 52,331-53,198  payers 0.48%
+14 Titan cards after MAX OUT fail / LIFT-OFF (supps x1.4)         mean p50    49,240  (+3.7% vs base)  seed spread 47,791-51,515  payers 0.47%
+15 Starter Pack 29->49                                            mean p50    49,968  (+5.2% vs base)  seed spread 48,612-51,692  payers 0.46%
+16 Starter Pack 29->49 + worth more (value 2.4)                   mean p50    49,955  (+5.2% vs base)  seed spread 48,556-51,698  payers 0.46%
+17 2x Coins 149->199                                              mean p50    48,532  (+2.2% vs base)  seed spread 47,769-49,133  payers 0.46%
+18 VIP 299->399 (+chest)                                          mean p50    50,151  (+5.6% vs base)  seed spread 48,625-51,613  payers 0.46%
+22 TOP 15 code package (no new products)                          mean p50    68,959  (+45.2% vs base)  seed spread 65,023-72,108  payers 0.59%
+23 TOP 10 owner package                                           mean p50    59,356  (+25.0% vs base)  seed spread 58,845-59,783  payers 0.49%
+24 TOP 15 + TOP 10                                                mean p50    81,374  (+71.3% vs base)  seed spread 81,007-81,737  payers 0.61%
+25 TOP15+TOP10 + Christmas retention                              mean p50    86,570  (+82.2% vs base)  seed spread 85,739-88,661  payers 0.63%
