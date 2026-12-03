@@ -110,3 +110,7 @@ Give the coding Claude: ImageLabel ScaleType Slice + SliceCenter; particles use 
 
 ## Rules
 No brands, logos, copyrighted characters or baked text. Never buy, type passwords, spend Robux or handle keys without an explicit OK. Save every prompt, the style block, the cut files and the asset table in the vault.
+
+## Lessons (4 Dec, GYM ARC side-menu icons: owner "ITEMS and STATS and MENU icons look ai generated")
+- The 3 Dec ChatGPT set (flat vector shapes, bright flat colours, a thick ink outline, a sticker look) read as AI. The icons the owner accepted are soft matte 3D clay / vinyl toys (SHOP bag, TRAINERS whistle: `GYM ARC/Art/HudIcons/drawn/out`). Before drawing, ask which existing icons the owner LIKES and attach those as the style reference; never use the newest set as the reference by default. Prefer Gemini for anything judged by eye.
+

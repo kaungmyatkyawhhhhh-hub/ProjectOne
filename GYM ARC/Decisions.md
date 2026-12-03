@@ -1,0 +1,37 @@
+---
+tags: [gymarc, decisions]
+started: 2026-12-04
+---
+# GYM ARC: decisions log
+
+Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
+
+## 2026-12-04 Hero buttons glow with a blurred image
+- **Decision:** PLAY (and every red hero button) has one soft red glow image round it, breathing slowly. No ring strokes.
+- **Reason:** owner: "glow is better than just a transparent outline", then "what i meant is the glow in roblox ui's" after stacked strokes.
+- **Where:** `Theme` hero layers, `HeroSoftGlow` (asset 81131895241307, 9-slice 72/184, SliceScale 0.7, FitExtra 78); art `Art/UIKit/glow_4dec/`.
+- **Checked:** loading screen screenshot, 4 Dec.
+- **Don't:** draw glows with UIStroke.
+
+## 2026-12-04 Pills and chips are 10 px plates
+- **Decision:** top-bar pills (TopbarPlus IconCorners) and `Theme.Surfaces.pill / chip` use 10 px corners and the panel sheen.
+- **Reason:** owner: round "bubbly" pills look AI-made; the weight panel's squarer card doesn't.
+- **Don't:** go back to corner 999 full pills.
+
+## 2026-12-04 Icons match SHOP and TRAINERS (clay 3D)
+- **Decision:** new and redrawn HUD icons use the soft matte 3D clay style of the SHOP bag and TRAINERS whistle.
+- **Reason:** owner: ITEMS / STATS / MENU (flat vector + thick ink line) "look ai generated"; the boost row's icons "dont match with each other".
+- **Don't:** use the 3 Dec `set_3dec` style as a reference.
+
+## 2026-12-04 A failed MAX OUT throws you off the rack
+- **Decision:** a fail takes you off the rack and you fall over backwards; everyone near sees "FAILED! <lift> · <lb>" over your head (a lift shows "NEW RECORD!" / "LIFTED!"). The LIFT-OFF winner wears a "LIFT-OFF CHAMP" pill.
+- **Reason:** make the game clippable (Tizzy's hit grew on one funny readable moment YouTubers record for free).
+- **Where:** `MaxOutService` (MaxOutResult attribute "result|weight|lift|record|clock", LeavePlayer on fail), `MaxOutWorldClient`.
+- **Checked:** Play test 4 Dec: 9,000 lb fail, thrown off, lying on the floor, pop over the head.
+- **Don't:** remove the fall to "save time" between attempts: the fall IS the clip.
+
+## 2026-12-04 Controllers are first-class
+- **Decision:** windows put the controller cursor on their first button and close with B; PUMP is Y / L2; MAX OUT opens with D-pad up; the first-time machine hint names the controller buttons.
+- **Reason:** Tizzy: 30% of a hit game's players were on console, and fixing console onboarding raised D1. GYM ARC had no pump button on a controller at all.
+- **Where:** `Kit.Modal` (Kit.UsingGamepad), `MachineClient` (MachinePump), `MaxOutClient` (MaxOutOpen).
+- **Don't:** add an action with only a click / tap / keyboard key.

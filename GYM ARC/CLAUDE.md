@@ -2,6 +2,8 @@
 
 Read this before any work on GYM ARC. Also: the vault's root CLAUDE.md and `Roblox Playbook/Roblox Playbook - Rules for every game.md`.
 
+**Handoff (4 Dec 2026):** read `Current State.md` first and rewrite it (short) at the end of every session. Log every design choice with its reason in `Decisions.md` (Decision / Reason / Where / Checked / Don't), and read it before changing something that's already there.
+
 ## Map placement (owner, 7 Nov 2026; source: [[Map placement rules (every game)]])
 Every map change follows the process below: a layout table first, placed by code (PivotTo + CFrame.lookAt, pivots at bottom-centre), MapAudit (`Roblox Playbook/Tools/MapAudit.lua`, in the place as `ServerStorage.Tools.MapAudit`) until clean, then player-eye screenshots.
 

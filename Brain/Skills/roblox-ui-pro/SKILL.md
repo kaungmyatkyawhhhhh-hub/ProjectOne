@@ -98,6 +98,8 @@ The fix is `assets/develuper-kit/hud.html`, the mock look as a generator. It has
 6. Dialogue boxes and bottom bars are frames too: see-through like the rest, never a solid slab.
 7. After patching a module by string replace, compile it (`loadstring(scr.Source)` in Edit) before Play. A comment dropped into the middle of a one-line table broke `Theme` and left the game on the main menu.
 
+**Glow lesson (4 Dec 2026, GYM ARC PLAY button).** The owner asked for a glow instead of the see-through ring around PLAY. I stacked 7 fading UIStrokes; he said "now theres multiple layers of transparent outlines. what i meant is the glow in roblox ui's". A Roblox UI glow is a soft blurred IMAGE: a 9-slice PNG (white, gaussian falloff outside a rounded-rect hole), tinted with ImageColor3, laid round the button, breathing slowly (GYM ARC: `Art/UIKit/glow_4dec/make_glow.py`, `Theme` HeroSoftGlow). Never build a glow from strokes. Same day: full-round "bubbly" pills read as AI-made; GYM ARC pills and chips are 10 px-corner plates like its panels. And new icons match the icons the owner has accepted (the SHOP bag and TRAINERS whistle: soft matte 3D clay), never just the newest set: flat-vector icons with a thick ink line got "look ai generated".
+
 **The look is settled for new games; GYM ARC has its own.** The house style is Develuper's "UI 10x", copied 1:1. The owner approved it on 18 Nov 2026 ("these are so great") after rejecting four other looks. Use it for every game unless the owner asks for something else. Build new pieces with the kit's generator. Never hand-tune by eye, and never draw plates out of Frames and UIStroke.
 
 ## Files
