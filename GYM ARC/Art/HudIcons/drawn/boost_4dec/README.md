@@ -109,3 +109,29 @@ Display names `GA_icon3_<key>`. **All v1 / v2 / r2 ids above are UNUSED.**
 
 | key | asset id (v3) |
 |---|---|
+| vip | 122834671923853 |
+| double_exp | 90630069883632 |
+| double_coins | 117289190224327 |
+| plus_crown | 106407536343725 |
+| coin_boost | 99972909059872 |
+| server_boost | 109225727726259 |
+| rush_hour | 77268784551569 |
+| live_event | 99572979520435 |
+| launch_day | 95851386708476 |
+| server_update | 93430660035935 |
+| top_rank | 87306513208962 |
+| max_boost | 108607151099711 |
+| endless_stamina | 99394907396491 |
+| gift_lift | 100659734493576 |
+| add | 98860784478777 |
+| liftoff_trophy | 105324659975913 |
+| items | 101660652556291 |
+| stats | 123426939093055 |
+| menu | 90856153568012 |
+| nextgoal | 92370319479637 |
+| gift | 140363540619706 |
+| top | 72029400075132 |
+| daily | 123203907117132 |
+| settings | 75581110538032 |
+
+All 24 Approved (group 33151111). daily / settings / top are the 250 px copies (`out/*_r2.png`): the 256 px uploads hit repeated `INTERNAL Unknown Error` (an upload rate limit after ~70 uploads in a day); they went through after a 1-2 minute pause.

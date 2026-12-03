@@ -6,6 +6,11 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (late night) Back to the glass, without the painted rim; icons v3 (lit like TDS)
+- **Decision:** HUD cards (`hud_box`) and the top bar are the old see-through glass again (PANEL_SHEEN / pill sheen, ~48% see-through on the top bar), but with NO painted glass overlay (corner glints, shine wedge) and no inner light rim: only a faint plain white edge (UIStroke, 80% see-through). No lips. The solid Gemini plate (entry below) was tried for one round and dropped. Icons v3: blocky Roblox objects lit like TDS (top-left key, shadow side, rim, contact shadows), ids in `Art/HudIcons/drawn/boost_4dec/README.md`.
+- **Reason:** owner: "ngl i like the old one more, the glass effects corners & edges just look ai".
+- **Don't:** the painted glass overlay (`Theme.Overlays.glass`) on HUD cards / pills.
+
 ## 2026-12-04 (night) HUD cards and top bar: solid dark plates, no glass (Gemini's recipe)
 - **Decision:** the shared `hud_box` piece (NEXT GOAL, right column, item bar, boost row) is a near-solid dark plate: gradient #323B4E -> #232936 -> #171B24, 8% see-through, 2.5 px #0A0C10 outline, 10 px corners, no white rim / shine / gold line. Item and boost tiles get a dark lip 3 px under them (gold #8A5A00 under the held item). The top-bar pills: the same fill (#2C3445 -> #1E2430 -> #141821, 6%), 2.5 px dark outline, no glass overlay, round ends kept (owner's Roblox-capsule call beats Gemini's 12 px).
 - **Reason:** owner: "the glass looking effect makes it look ai generated. ask gemini..."; Gemini: the white rim + shine is the classic AI tell, see-through fills muddy the numbers, no lip = floating. Full answer: `Art/UIKit/glass_review_4dec/README.md`.

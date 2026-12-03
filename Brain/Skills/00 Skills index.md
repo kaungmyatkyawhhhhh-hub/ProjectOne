@@ -182,3 +182,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-04: roblox-chatgpt-art-pipeline (vault copy): 4 Dec lesson (GYM ARC icon style = shop/trainers clay renders via Gemini; key on the measured border colour; cut by cell centre). Installed plugin copy not editable: owner to re-upload.
 - 2026-12-04: owner re-uploaded roblox-ui-pro and roblox-chatgpt-art-pipeline (installed copies now match the vault).
 - 2026-12-04: roblox-chatgpt-art-pipeline (vault copy): owner lesson: thin 3 px icon outline (not the thick halo), and game-themed objects (gym bag, bicep + tape, locker). Owner: re-upload the plugin.
+- 2026-12-04: roblox-chatgpt-art-pipeline (vault copy): owner lesson: icons = TDS-style lit Roblox objects (lighting spelled out in every prompt), Gemini green-key label bug, daily caps, upload INTERNAL errors. Owner: re-upload the plugin.
