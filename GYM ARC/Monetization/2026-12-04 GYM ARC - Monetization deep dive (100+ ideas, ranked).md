@@ -118,16 +118,16 @@ Each line is exactly what to make. The code for #1, #2 and #3 already exists and
 
 | # | Make this | Type | Price | What's inside / does | Code status | Sim |
 |---|---|---|---|---|---|---|
-| 1 | **Holiday Pass** (do it before Sat 15:00 UTC) | Game pass | **399** | x2 Candy Canes until 6 Jan + gold "SANTA'S STRONGEST" title (kept forever) + gold present tiles in the calendar. Description must say that x2 canes ends 6 Jan | `Config/Advent` + `AdventService` ready: key `HolidayPass` in `Config/Monetization.Passes` | **+11%** (54.4K vs 49.1K); 199 gave +9%, so 399 |
-| 2 | **Restore a present** | Dev product | **25** | Claims one missed (past) advent day | `Advent.RestoreProduct = 0`, set to the id | ~0 in the sim (too small to see), but the cheapest first purchase during the whole event |
-| 3 | **Server Boost** | Dev product | **99** | 2x gains for everyone in the server for 30 min; your name on the board | `ServerBoost` key exists with no id; the board and chip are coded | ~0 in the sim (it can't model gifting the server); Grow a Garden-style social buy, best during Gift Rush |
+| 1 | **Holiday Pass** (do it before Sat 15:00 UTC) | Game pass | **399** | x2 Candy Canes until 6 Jan + gold "SANTA'S STRONGEST" title (kept forever) + gold present tiles in the calendar. Description must say that x2 canes ends 6 Jan | `Config/Advent` + `AdventService` ready: key `HolidayPass` in `Config/Monetization.Passes` | **+11 to +15%** (54.4K vs ~48-49K); 199 gave +9 to +12%, so 399 |
+| 2 | **Restore a present** | Dev product | **25** | Claims one missed (past) advent day | `Advent.RestoreProduct = 0`, set to the id | +1% (noise), but the cheapest first purchase during the whole event |
+| 3 | **Server Boost** | Dev product | **99** | 2x gains for everyone in the server for 30 min; your name on the board | `ServerBoost` key exists with no id; the board and chip are coded | +2% (the sim can't model buying for the whole server); a Grow a Garden-style social buy, best during Gift Rush |
 | 4 | **Candy Cane packs** | 3 dev products | **49 / 149 / 399** | 150 / 500 / 1,600 Candy Canes (Frost Titan skin = 750, Gingerbread = 200, Santa Hat = 40) | New: `AdventService` grant + a CANES row in the Christmas tab | not simmed (Christmas-only); the most-wanted event items become buyable, no randomness |
-| 5 | **Starter Pack price test** | Price test | **29 vs 49** | Same pack; Creator Hub > Monetization > price testing, 2 weeks | none | 49: +4% in one run, but within noise; only a real test can say |
-| 6 | **VIP 299 → 399**, after TOP 15 #6 (daily chest) ships | Pass price | **399** (the VIP 30% OFF deal 209 → 279) | Same perks + daily chest | none | **+6%** (with the chest) |
+| 5 | **Starter Pack price test** | Price test | **29 vs 49** | Same pack; Creator Hub > Monetization > price testing, 2 weeks | none | 49: +4 to +5%; only a real Roblox test can say |
+| 6 | **VIP 299 → 399**, after TOP 15 #6 (daily chest) ships | Pass price | **399** (the VIP 30% OFF deal 209 → 279) | Same perks + daily chest | none | **+6%** with the chest |
 | 7 | **"Full Gym" pass bundle** | Dev product (bought once) | **599** | Grants Auto Rep + 2x EXP + VIP (797 separately, saves 198); hidden if you own any 2 of them | New: `MonetizationService` sets the 3 pass attributes from data.bundlePasses | +4% |
-| 8 | **Mega Titan Pack** (big-spender top shelf) | Dev product | **999** | 8 TITAN SERUM + 10 GAINS + 10 STAMINA + 3 DNA Tokens (1,709 R$ separately, saves 710) | New bundle row in `Config/Monetization` (same as Titan Pack) | +1% (whales are rare at 0.29% payers; still raises the top of the shop, Tap's ARPPU point) |
+| 8 | **Mega Titan Pack** (big-spender top shelf) | Dev product | **999** | 8 TITAN SERUM + 10 GAINS + 10 STAMINA + 3 DNA Tokens (1,709 R$ separately, saves 710) | New bundle row in `Config/Monetization` (same as Titan Pack) | 0 to +1% (big spenders are rare while payers are 0.29%; it still raises the top of the shop, Tap's ARPPU point) |
 | 9 | **5th Trainer slot** | Game pass | **199** | +1 trainer slot after the 4th | Pattern of `ExtraTrainer2` | not simmed separately; trainers are the most used system |
-| 10 | **Gift a pass** | 3 dev products | **249 / 299 / 249** | "Gift Auto Rep" / "Gift VIP" / "Gift 2x EXP" to a player in your server (they get it, you get a GIFTER title) | New: `MonetizationService` gift flow (target chosen before the prompt, checked again in ProcessReceipt; refused if they already own it) | ~0 in the sim (can't see friends); Christmas is the gifting season |
+| 10 | **Gift a pass** | 3 dev products | **249 / 299 / 249** | "Gift Auto Rep" / "Gift VIP" / "Gift 2x EXP" to a player in your server (they get it, you get a GIFTER title) | New: `MonetizationService` gift flow (target chosen before the prompt, checked again in ProcessReceipt; refused if they already own it) | +1% (the sim can't see friends); Christmas is the gifting season |
 
 Also for the owner (settings, no product): turn **managed / regional pricing ON for every pass** (the Pump Shop products already have it; Russia + Brazil + Indonesia + Philippines + Mexico ≈ 23% of players); make sure the **private server price is 99 R$**.
 
@@ -141,7 +141,7 @@ Legend:
 ### A. Game passes
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| A1 | Holiday Pass 399 (x2 canes, gold title, gold tiles) | **+11%** sim | S | yes, real end date 6 Jan | yes | `Config/Monetization.Passes` key HolidayPass |
+| A1 | Holiday Pass 399 (x2 canes, gold title, gold tiles) | **+11 to +15%** sim | S | yes, real end date 6 Jan | yes | `Config/Monetization.Passes` key HolidayPass |
 | A2 | VIP daily chest (2,500 coins + GAINS + Shake every 20 h) | M-H: VIP #1 earner; daily return | M | yes | no | new VipChestService, VipGym |
 | A3 | VIP 299 → 399 after the chest | **+6%** sim | S | yes | yes | Creator Hub price |
 | A4 | 2x Coins 149 → 199 | +1% sim (noise) | S | yes | yes | Creator Hub price; low priority |
@@ -160,15 +160,15 @@ Legend:
 ### B. Developer products
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| B1 | Advent Restore 25 | ~0 sim; easiest first buy in the event | S | yes (past days only) | yes | Advent.RestoreProduct |
-| B2 | Server Boost 99 (whole server x2, name on board) | ~0 sim; social, can't be modelled | S | yes | yes | ServerBoost key (coded) |
+| B1 | Advent Restore 25 | +1% sim; easiest first buy in the event | S | yes (past days only) | yes | Advent.RestoreProduct |
+| B2 | Server Boost 99 (whole server x2, name on board) | +2% sim; the social side can't be modelled | S | yes | yes | ServerBoost key (coded) |
 | B3 | Candy Cane packs 49 / 149 / 399 (150 / 500 / 1,600) | M-H in December | M | yes | yes | AdventService |
-| B4 | Mega Titan Pack 999 (8 Titan + 10 GAINS + 10 STAMINA + 3 DNA) | +1% sim | S | yes | yes | ProductByKey bundle |
-| B5 | Ultimate pack 1,999 | -1% sim (noise): not now | S | yes | yes | later, at 1%+ payers |
+| B4 | Mega Titan Pack 999 (8 Titan + 10 GAINS + 10 STAMINA + 3 DNA) | 0 to +1% sim | S | yes | yes | ProductByKey bundle |
+| B5 | Ultimate pack 1,999 | -1 to +1% sim: not now | S | yes | yes | later, at 1%+ payers |
 | B6 | Titan Serum x10 for 1,099 | L-M: repeat buyers | S | yes | yes | SupplementPacks.TitanSerum |
 | B7 | DNA Token x10 for 699 | M: DNA x3 is top-10 (1,750) | S | yes (odds already shown on Genetics?) check | yes | ProductByKey |
 | B8 | Huge Coins 499 (400 min of your coins) | M: Large Coins is #2 in 7 days | S | yes | yes | PackMinutes.CoinsHuge = 400 |
-| B9 | Trainer roll x10 for 99 R$ (odds shown) | **+7%** sim, but the owner rejected Robux rolls (29 Oct) | S | allowed only with odds (18 Nov rule) | yes | **ask before building**: conflicts with the 29 Oct rule |
+| B9 | Trainer roll x10 for 99 R$ (odds shown) | **+7 to +9%** sim, but the owner rejected Robux rolls (29 Oct) | S | allowed only with odds (18 Nov rule) | yes | **ask before building**: conflicts with the 29 Oct rule |
 | B10 | Robux-only Christmas skin "Snow Globe" 199, sold until 6 Jan (real date) | M | M | yes | yes | Config/Alters.Variants |
 | B11 | One new Robux alter skin every update (Obsidian, Chrome, Neon) 199-299 | M: skins sell steadily | M each | yes | yes | Alters.Variants + Products |
 | B12 | "Finish the spurt" product: +25% of the current Growth Spurt bar, 49 R$ | M | S | careful: it's a skip, but every spurt stays free; never in the first 3 spurts | yes | ProgressService |
@@ -182,9 +182,9 @@ Legend:
 ### C. Bundles
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| C1 | Bundles + Titan in the STORE (TOP 15 #2) | 0 to +2% sim | S | yes | no | Config store flags, StoreClient |
+| C1 | Bundles + Titan in the STORE (TOP 15 #2) | +1 to +2% sim | S | yes | no | Config store flags, StoreClient |
 | C2 | "Full Gym" 599 (Auto Rep + 2x EXP + VIP) | **+4%** sim | M | yes | yes | MonetizationService |
-| C3 | Starter Pack 29 → 49 with more inside (+1 Titan Serum) | +4% sim (noise) | S | yes | yes (price) | price test first |
+| C3 | Starter Pack 29 → 49 with more inside (+1 Titan Serum) | +4 to +5% sim | S | yes | yes (price) | price test first |
 | C4 | Pro Pack 149, once, at Alter 1 (3 Titan + 5 DNA + 25,000 coins) | M: a second once-only pack for mid game | S | yes | yes | StarterPackClient pattern |
 | C5 | Santa's Sack 299 (500 canes + 2 Titan + Christmas title) | M in December | S | yes | yes | AdventService |
 | C6 | "400 Robux fits" row in the Store: 2x EXP + 2x Coins 398, VIP + Extra Trainer 398 (2 taps, 2 prompts) | L-M: kids buy 400 R$ bundles | S | yes | no | StoreClient |
@@ -195,12 +195,12 @@ Legend:
 ### D. Offers and moments (cards; existing products)
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| D1 | Titan card after a failed MAX OUT (built today) | supps x1.4 = +3% sim | done | careful: K04 said "never after a fail"; keep only if tap ≥1% after 7 days | no | OfferClient |
+| D1 | Titan card after a failed MAX OUT (built today) | supplements x1.4 = +3 to +4% sim | done | careful: K04 said "never after a fail"; keep only if tap ≥1% after 7 days | no | OfferClient |
 | D2 | LIFT-OFF Titan card sells EXP only (TOP 15 #1) | fairness | S | **required** | no | OfferClient |
 | D3 | Coin-shortage card at rolls / plates / DNA (TOP 15 #3) | H: the moment of need | M | yes | no | TrainersPanel, forge, Genetics |
-| D4 | 2x EXP trial 5 min after GS3 (TOP 15 #5) | ≈ Auto Rep trial (+9% sim) | S | yes | no | BoostService, OfferClient |
+| D4 | 2x EXP trial 5 min after GS3 (TOP 15 #5) | about the same as the Auto Rep trial (+9 to +11% sim) | S | yes | no | BoostService, OfferClient |
 | D5 | VIP GYM 60 s peek (TOP 15 #7) | M | S | yes | no | MembersService |
-| D6 | Auto Rep free trial (built today) | **+9%** sim | done | yes | no | MachineClient |
+| D6 | Auto Rep free trial (built today) | **+9 to +11%** sim | done | yes | no | MachineClient |
 | D7 | 2x EXP card after a spurt (built today) | +7% (earlier run) | done | yes; watch tap ≥1% | no | OfferClient |
 | D8 | Holiday Pass card once, on the day-7 big present ("x2 canes from now on") | M | S | yes | after A1 | AdventClient |
 | D9 | "Not enough canes" in the Cane Shop shows the cane pack that covers it | M | S | yes | after B3 | AdventClient |
@@ -243,7 +243,7 @@ Legend:
 ### G. Social and gifting
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| G1 | Gift a pass (Auto Rep / VIP / 2x EXP) to a player in the server | ~0 sim (can't model); Christmas | M | yes (receiver must be in server, not owning it) | yes | MonetizationService |
+| G1 | Gift a pass (Auto Rep / VIP / 2x EXP) to a player in the server | +1% sim (gifting can't be modelled); Christmas | M | yes (receiver must be in server, not owning it) | yes | MonetizationService |
 | G2 | Gift a Titan Serum (149) | L-M | S | yes | yes | same |
 | G3 | Co-play bonus: +10% gains while a Roblox friend is in your server | M (co-play also feeds recommendations) | S | yes | no | BoostService source "Friends" |
 | G4 | Friend invite = bonus present for both (built in Christmas) | done | - | - | - | AdventClient |
@@ -254,7 +254,7 @@ Legend:
 ### H. Events and limited items
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| H1 | Holiday Pass (A1) | +11% | S | yes | yes | - |
+| H1 | Holiday Pass (A1) | +11 to +15% | S | yes | yes | - |
 | H2 | Cane packs (B3) | M-H | M | yes | yes | - |
 | H3 | Robux Christmas skin until 6 Jan (B10) | M | M | yes (real end date) | yes | - |
 | H4 | Weekly featured skin in the Store (TOP 15 #14) | M | S | yes (rotation, no timer) | no | StoreClient |
@@ -267,19 +267,19 @@ Legend:
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
 | I1 | Roblox Plus: log `PlusOn` as a custom event, move the PLUS row to after GS3 | measure; Roblox pays 250 R$/month x 3 per new subscriber | S | yes | no | PlusService, PlusClient |
-| I2 | Experience subscription "Gym Club" (~$4.99/mo: 1 Titan + 2 GAINS a day, daily trainer roll, CLUB tag) | +1% sim (noise) | M | yes | yes | later: needs more payers first |
-| I3 | Private servers 99 R$/month | ~0 sim; 11% of Tizzy's money (friend groups) | S | yes | yes | Creator Hub setting |
+| I2 | Experience subscription "Gym Club" (~$4.99/mo: 1 Titan + 2 GAINS a day, daily trainer roll, CLUB tag) | +1 to +2% sim | M | yes | yes | later: needs more payers first |
+| I3 | Private servers 99 R$/month | 0 to +2.5% sim; 11% of Tizzy's money (friend groups) | S | yes | yes | Creator Hub setting |
 | I4 | Plus perks shown in numbers on the PLUS row (exists) | L | - | - | - | - |
 
 ### J. Prices and price tests
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| J1 | Starter Pack 29 vs 49 (Roblox price test) | +4% sim, noisy | S | yes | yes | Creator Hub |
+| J1 | Starter Pack 29 vs 49 (Roblox price test) | +4 to +5% sim | S | yes | yes | Creator Hub |
 | J2 | VIP 299 vs 399 (after the chest) | +6% sim | S | yes | yes | Creator Hub |
-| J3 | 2x Coins 149 vs 199 | +1% sim | S | yes | yes | low priority |
+| J3 | 2x Coins 149 vs 199 | +1 to +2% sim | S | yes | yes | low priority |
 | J4 | Titan Serum 149 vs 99 (impulse price) | unknown | S | yes | yes | price test |
 | J5 | Managed / regional pricing ON for all passes | M: ~23% of players in lower-price countries | S | yes | yes | Creator Hub |
-| J6 | Holiday Pass 399 vs 199 | sim says 399 (+11% vs +9%) | - | - | yes | - |
+| J6 | Holiday Pass 399 vs 199 | sim says 399 (+11 to +15% vs +9 to +12%) | - | - | yes | - |
 | J7 | Keep Auto Rep / 2x EXP at 249 (earlier sweeps flat) | - | - | - | - | - |
 | J8 | Never type prices: always read GetProductInfo (exists, ShopPrices) | - | - | - | - | - |
 
@@ -306,7 +306,7 @@ Legend:
 ### M. Christmas tie-ins (launch Sat 5 Dec 15:00 UTC)
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| M1 | Holiday Pass 399 | +11% sim | S | yes | **yes, before 15:00 UTC Sat** | key HolidayPass |
+| M1 | Holiday Pass 399 | +11 to +15% sim | S | yes | **yes, before 15:00 UTC Sat** | key HolidayPass |
 | M2 | Advent Restore 25 | first buys | S | yes | **yes** | Advent.RestoreProduct |
 | M3 | Calendar tiles say "+15 canes (30 with Holiday Pass)" | M | S | yes (true numbers) | no | AdventClient |
 | M4 | CHRISTMAS strip in the Store (TOP 15 #13) | M | S | yes | no | StoreClient |
@@ -331,8 +331,8 @@ Legend:
 Creator Rewards fell from ~2,000 R$ a day (11 Nov) to ~100 a day, because there are fewer players and shorter sessions.
 | # | Idea | Gain | Effort | Safe | Hub | Where |
 |---|---|---|---|---|---|---|
-| O1 | Publish the Christmas build (sessions + D1 up) | +7% sim on sales alone (retention case) | - | yes | owner publishes | - |
-| O2 | Session 9 → 12 min (AFK chair, gifts to 60 min: built) | see sim (premium minutes) | done | yes | no | - |
+| O1 | Publish the Christmas build (sessions + D1 up) | +5% sim on sales alone (D1 9.5%, D7 2%) | - | yes | owner publishes | - |
+| O2 | Session 9 → 12 min (AFK chair, gifts to 60 min: built) | +0% in the sim (its Premium-minute pay is tiny); the real gain is Creator Rewards + recommendations | done | yes | no | - |
 | O3 | Co-play bonus (G3) | M | S | yes | no | BoostService |
 | O4 | Experience notifications (built): "present ready", "Gift Rush in 10 min" | M (return days) | done | yes (opt-in) | no | - |
 | O5 | Invite prompt from the calendar (built) → new users = Audience Expansion pay | M | done | yes | no | - |

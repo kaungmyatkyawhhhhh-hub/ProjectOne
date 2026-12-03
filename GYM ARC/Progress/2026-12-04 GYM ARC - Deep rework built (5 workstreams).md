@@ -42,3 +42,12 @@ Play check: 0 script errors.
 - **Intro barbell error fixed** (197 a day): never re-parent a destroyed IntroBarbell (`IntroCutscene` lines 1234 / 1285 guarded).
 - **Favourite prompt earlier:** Growth Spurt 2 OR 10 minutes of play (not in the tutorial), whichever first, once a session (`FavoriteClient`). 69% of live players never reached Spurt 2, so most were never asked.
 - Not fixed: the posing-show warning "player is not a valid member of Player" (90 a day, the show cancels and recovers); cause not found in the obvious places. Next: log `err` with the stack.
+
+**Monetization (from the deep dive, 148 ideas: [[Monetization/2026-12-04 GYM ARC - Monetization deep dive (100+ ideas, ranked)]])**
+- **Fairness fix:** TITAN's +10% MAX OUT power does NOT count inside a LIFT-OFF of that lift (paid power in a competition); the LIFT-OFF card sells TITAN's EXP / coins instead. Server + MAX OUT window + shop text.
+- **Free 5-minute 2x EXP trial** once per player at Growth Spurt 3 (non-owners): the real pass boost with an end time (`ActionService` GrowthSpurt handler, `BoostService "PassDoubleGains"` untilTime), toast "FREE 2x EXP: 5 MIN!", then one card "Trial over: keep 2x EXP?" (`OfferClient Trial2xEnd`). Saved `settings.exp2xTrialUsed`. The after-spurt 2x card waits while the trial runs. Sim (deep dive): +9-11%.
+- **Purchase shout:** a pass bought -> players within 150 studs see "Name got AUTO REP!" (one toast, never in the tutorial; queued behind the top card).
+- Already existed (checked): the coin-pack card after any "Not enough coins" (CoinOffer, max once per 2 min).
+- New offers are on the analytics list (Trial2xEnd added).
+
+**Needs the owner (Creator Hub), from the deep dive's TOP 10:** Holiday Pass 399 (sim +11-15%, code waits for its id), Restore-a-present 25, Server Boost 99 (coded), Candy Cane packs 49 / 149 / 399, Starter Pack price test 29 vs 49, VIP 299 -> 399 after a VIP perk, "Full Gym" bundle 599, Mega Titan Pack 999, regional pricing on passes, private servers 99/month. Robux trainer rolls (+7-9% in the sim) were left out: the owner said no on 29 Oct.
