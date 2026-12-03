@@ -111,3 +111,17 @@ The sim is a model calibrated on one 30-day window during ads; the real check is
 | "Out of shakes" Shake Bundle card | 188 | 0.5% | **removed** (OfferClient ShakeOut returns); in the shop |
 Kept (they work or the player asks for them): HUD slot (6.3%), record supplement card (14.8%), stamina card (2.5%), Titan after alter (5.3%), the PLUS row (player taps it), the 2x EXP card after a spurt (new, watch its tap rate). Rule: a pop-up under 1% tapped is nagging; remove it and leave the item in the shop.
 Also: Crews now log `Crew_Joined`.
+
+## More monetization (owner: "improve monetization more, we need revenue of the top 10 games")
+**Built:** TITAN SERUM (R$149 / 3 for 399, already sold) now also gives **+10% MAX OUT power** (`Config/MaxOut.TitanPower`, server `MaxOutService`, the MAX OUT window shows "(TITAN)"); its card shows at two new moments, each once a session with the TITAN rules (not in the tutorial, not while it runs, the supplement gap): **right after a failed MAX OUT** ("So close! Go TITAN?") and **when a LIFT-OFF is called** ("LIFT-OFF soon: go TITAN?"). Same pattern as the best card today (record supplement, 14.8% tapped). Checked in Play: the card shows after a 9,000 lb fail.
+
+**Model (real base, `Calc/revenue/growth_whatifs.txt`, earned per 28 days):**
+| Case | Daily players | Earned (Robux) | ~USD |
+|---|---|---|---|
+| Real base | 3.2K | 48.9K | 190 |
+| Today's build | 3.4K | 55.2K | 214 |
+| x2 new players | 6.9K | 108K | 418 |
+| x5 new players | 17K | 283K | 1.1K |
+| x20 new players | 69K | 1.1M | 4.3K |
+| x20 + top-game retention + 3x payers | 143K | 6.9M | 26.8K |
+**Honest read:** top-10 games earn millions of USD a month with hundreds of thousands of players online. Revenue = players x money per player; GYM ARC's money per player can roughly double with design, but the other x100-x1000 is players: publish the retention fixes, then grow (game-page video + ads, 100 thumbnails tested for 4-7% CTR, update cadence, a clippable moment), and keep D1/D7 up so Roblox recommends it.

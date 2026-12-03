@@ -1,0 +1,6 @@
+real base (28d to 2 Dec)                                   DAU    3,208  earned/28d p50     48,885  ~USD 190
+today's build (retention + offers + Titan moments)         DAU    3,449  earned/28d p50     55,236  ~USD 214
+today's build x2 new players                               DAU    6,900  earned/28d p50    107,670  ~USD 418
+today's build x5 new players                               DAU   17,240  earned/28d p50    282,530  ~USD 1,096
+today's build x20 new players                              DAU   68,979  earned/28d p50  1,116,599  ~USD 4,332
+x20 players + top-game retention + 3x payers               DAU  142,644  earned/28d p50  6,910,516  ~USD 26,812
