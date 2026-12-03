@@ -6,6 +6,11 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 It's "SKIN", never "alter skin"
+- **Decision:** every word a player reads says SKIN / SKINS (the coin-spending line, the profile's SKINS row, the Pump Shop tint line, the skin-bought toast). Internal ids (AlterSkin, Alter_<id>) stay.
+- **Reason:** owner: "why is there still alter skin? its suppose to be SKIN not alter skin".
+- **Don't:** write "alter skin" in any new text.
+
 ## 2026-12-04 (final+) Side-menu tiles are the same glass card
 - **Decision:** SHOP / TRAINERS / ITEMS / STATS / MENU, the drawer tiles and TOP / DAILY / SETTINGS (all `SideMenu.makeTile`) use the `hud_box` glass card, no colour tint; the icon carries the colour; an open tile still lights its outline in its own colour.
 - **Reason:** owner: "the side buttons look like an another game and not gym arc because the difference in ui".
