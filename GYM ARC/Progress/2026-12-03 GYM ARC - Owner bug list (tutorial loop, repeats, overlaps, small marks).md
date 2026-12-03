@@ -58,3 +58,22 @@ Owner: "75% of the goal = my body now, 100% = the aesthetic physique, 200% = bet
 - HUD icons: STATS / MENU redraw, and the owner's "some icons/logos look outdated while some are modern" (a full icon audit). Gemini image generation errored twice (3 Dec).
 - Early-mid / mid / late game rework: plan not written yet.
 - Seen: the yard's EntranceArch sign is a blank red board; a pine's trunk stands in the Strongman Yard gateway (no collision).
+
+## Icons, part 2 (owner: "some icons / logos look outdated while some are modern")
+- Audit of every visible HUD picture: STATS (white bars), MENU (white blocks), the NEXT GOAL arrow and the DAY gift were the older soft set; the boost-row and hotbar pictures are the owner's own product art (kept).
+- New sheet in ChatGPT (chat "Create Six Game Icons"), the current set + the TDS side menu attached as style: chunky matte toy objects, thick dark outline, magenta key. Files: `Art/HudIcons/drawn/set_3dec/` (sheet_raw.png, cut.py, out/). Cut with cut_blocky.py's keying.
+
+| Icon | Asset id | Replaces |
+|---|---|---|
+| STATS clipboard + chart | 103705972811852 | 87969010496848 |
+| MENU 4 coloured tiles | 139233645835259 | 122436370223094 |
+| NEXT GOAL arrow (`Icon3D["arrow-big-up"]`) | 125710111390046 | 94064149596928 |
+| Gift (`Icon3D.gift`, `IconArt.gift`) | 80390022886117 | 88552362640312, 104023620046034 |
+Spare (not used): measuring tape, gym locker (out/stats_tape.png, out/menu_locker.png). Uploaded with Studio's upload_image (from a local server); all load in Play.
+
+## Arch sign
+- The Winter Yard arch's two sign faces sat on the board's surfaces (the text was buried). Both now float 0.06 in front of each side of `Arch_Board`, text scaled to fit: "WINTER YARD" toward the gym, "BACK TO GYM" toward the yard.
+
+## Spawn view (owner screenshots: a wall and the trainers filling the screen)
+- `SpawnLocation` moved 8 studs into the Starter Gym (z -18 -> -26; attribute PosBefore3Dec): the camera behind you no longer stands in the front wall.
+- `TrainerCameraFade`: also fades your trainers whose box is within 7 studs of the camera; the fade is re-applied when something reset it (the menu showed them again at PLAY, so they never faded); faded = 0.9 and their aura Highlight is off while faded.
