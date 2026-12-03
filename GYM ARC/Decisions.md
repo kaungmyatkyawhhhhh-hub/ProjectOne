@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (later) One nameplate over the head, no titles
+- **Decision:** one plate: the name (its colour) + gold ★ for Hall of Fame stars; under it, small: lift rank (its colour) · ALTER n · [CREW]. Titles and the PEAK height line are no longer shown overhead.
+- **Reason:** owner: "remove titles because theres too much on ur head ... make another concept for overhead texts" (5 stacked tags).
+- **Where:** `StarterPlayerScripts.NameplateClient` (keeps the old NameTag / TitleTag / CrewTag / LiftRankTag / AlterBadge switched off).
+- **Don't:** add another overhead tag: add a word to line 2 instead.
+
+## 2026-12-04 (later) Top-bar pills match Roblox's menu pill; the PLAY glow is subtle
+- **Decision:** top-bar pills have fully round ends (TopBar IconCorners UDim(1,0)), like Roblox's own menu pill next to them. The PLAY glow is a deep red at 58-72% transparency, 28 px.
+- **Reason:** owner: "they should have same corners with the roblox menu ones"; "this glows too much now or its the color of the glow".
+- **Don't:** square the top-bar pills again; push the glow brighter than this.
+
 ## 2026-12-04 Hero buttons glow with a blurred image
 - **Decision:** PLAY (and every red hero button) has one soft red glow image round it, breathing slowly. No ring strokes.
 - **Reason:** owner: "glow is better than just a transparent outline", then "what i meant is the glow in roblox ui's" after stacked strokes.
@@ -14,7 +25,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Don't:** draw glows with UIStroke.
 
 ## 2026-12-04 Pills and chips are 10 px plates
-- **Decision:** top-bar pills (TopbarPlus IconCorners) and `Theme.Surfaces.pill / chip` use 10 px corners and the panel sheen.
+- **Decision:** `Theme.Surfaces.pill / chip` use 10 px corners and the panel sheen. (The top bar went back to round, see above.)
 - **Reason:** owner: round "bubbly" pills look AI-made; the weight panel's squarer card doesn't.
 - **Don't:** go back to corner 999 full pills.
 
