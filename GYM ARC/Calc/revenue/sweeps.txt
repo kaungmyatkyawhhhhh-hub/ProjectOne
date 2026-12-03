@@ -1,0 +1,33 @@
+== Auto Rep pass
+price sweep: Auto Rep pass (value 1.8, impulse 0.042)
+      62 R$  ->  total USD p50        154
+     124 R$  ->  total USD p50        152
+     187 R$  ->  total USD p50        164
+     249 R$  ->  total USD p50        166
+     311 R$  ->  total USD p50        161
+     374 R$  ->  total USD p50        167
+     498 R$  ->  total USD p50        168
+     747 R$  ->  total USD p50        164
+best: 498 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+== 2x EXP pass
+price sweep: 2x EXP pass (value 1.4, impulse 0.032)
+      62 R$  ->  total USD p50        164
+     124 R$  ->  total USD p50        167
+     187 R$  ->  total USD p50        171
+     249 R$  ->  total USD p50        166
+     311 R$  ->  total USD p50        168
+     374 R$  ->  total USD p50        166
+     498 R$  ->  total USD p50        161
+     747 R$  ->  total USD p50        164
+best: 187 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+== Starter Pack 29
+price sweep: Starter Pack 29 (value 2.0, impulse 0.09)
+       7 R$  ->  total USD p50        162
+      14 R$  ->  total USD p50        166
+      22 R$  ->  total USD p50        171
+      29 R$  ->  total USD p50        166
+      36 R$  ->  total USD p50        170
+      44 R$  ->  total USD p50        179
+      58 R$  ->  total USD p50        186
+      87 R$  ->  total USD p50        202
+best: 87 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)

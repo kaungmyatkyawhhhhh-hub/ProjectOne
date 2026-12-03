@@ -1,0 +1,56 @@
+{
+  "days": 30,
+  "new_players_per_day": 2000,
+  "retention": {
+    "d1": 0.25,
+    "d7": 0.08,
+    "d30": 0.03
+  },
+  "minutes_per_day_active": 22,
+  "premium_share": 0.12,
+  "premium_robux_per_premium_minute": 0.005,
+  "us_adult_share_of_spend": 0.1,
+  "devex_usd": 0.0038,
+  "devex_usd_us_adult": 0.0054,
+  "creator_share": 0.7,
+  "payer_potential": 0.06,
+  "wtp_median": 90,
+  "wtp_sigma": 1.1,
+  "runs": 200,
+  "seed": 1,
+  "offers": [
+    {
+      "name": "Starter Pack",
+      "kind": "product_once",
+      "price": 49,
+      "value": 2.0,
+      "impulse": 0.2,
+      "seen_from_day": 0
+    },
+    {
+      "name": "2x Gains",
+      "kind": "pass",
+      "price": 199,
+      "value": 1.6,
+      "impulse": 0.06,
+      "seen_from_day": 0
+    },
+    {
+      "name": "Energy Shake x5",
+      "kind": "product_repeat",
+      "price": 25,
+      "value": 0.6,
+      "impulse": 0.1,
+      "seen_from_day": 0
+    },
+    {
+      "name": "VIP",
+      "kind": "subscription",
+      "price": 450,
+      "value": 2.5,
+      "impulse": 0.02,
+      "seen_from_day": 1,
+      "monthly_churn": 0.35
+    }
+  ]
+}

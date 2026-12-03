@@ -1,0 +1,8 @@
+BASE (calibrated)                                          earned p10   30,610 p50   42,001 p90   55,865  payers 0.53%
+A retention D1 10% / D7 2.5%                               earned p10   37,354 p50   49,251 p90   60,017  payers 0.59%
+B the 3 big passes shown at the right moment (x2 looks)    earned p10   52,639 p50   63,159 p90   81,700  payers 0.61%
+C add a 999 R$ mega bundle (big spenders)                  earned p10   32,402 p50   41,497 p90   53,302  payers 0.51%
+D show the existing 179-549 bundles in the flow            earned p10   30,610 p50   42,532 p90   56,305  payers 0.53%
+E starter pack 29 -> 49                                    earned p10   35,045 p50   46,192 p90   58,395  payers 0.52%
+F private servers 100 R$/month (now free)                  earned p10   32,171 p50   43,605 p90   54,472  payers 0.53%
+A+B+D together                                             earned p10   57,642 p50   72,007 p90   92,665  payers 0.66%
