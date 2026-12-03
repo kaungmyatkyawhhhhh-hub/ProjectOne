@@ -17,6 +17,7 @@ SHEETS = [  # v3 (4 Dec): Roblox blocky style like the MENU drawer icons. v1/v2 
     ("v3_sheet1_raw.png", MAGENTA, 4, 2, ["vip", "double_exp", "double_coins", "coin_boost", "server_boost", "max_boost", "add", "top_rank"]),
     ("v3_sheet2_raw.png", MAGENTA, 4, 2, ["plus_crown", "launch_day", "rush_hour", "live_event", "server_update", "endless_stamina", "gift_lift", "liftoff_trophy"]),
     ("v3_sheet3_raw.png", MAGENTA, 4, 2, ["items", "stats", "menu", "nextgoal", "gift", "top", "daily", "settings"]),
+    ("v3_sheet4_raw.png", MAGENTA, 3, 2, ["muscles", "genetics", "poses", "crew", "pumpshop", "wardrobe"]),  # MENU drawer (ChatGPT)
 ]
 NAVY = (16, 28, 45)
 SIZE = 256

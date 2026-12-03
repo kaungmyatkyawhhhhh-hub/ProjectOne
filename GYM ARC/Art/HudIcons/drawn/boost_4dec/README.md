@@ -135,3 +135,17 @@ Display names `GA_icon3_<key>`. **All v1 / v2 / r2 ids above are UNUSED.**
 | settings | 75581110538032 |
 
 All 24 Approved (group 33151111). daily / settings / top are the 250 px copies (`out/*_r2.png`): the 256 px uploads hit repeated `INTERNAL Unknown Error` (an upload rate limit after ~70 uploads in a day); they went through after a 1-2 minute pause.
+
+### v3 MENU drawer icons (4 Dec, same style)
+Owner: "the icons in gym menu still look bad and not like the new chatgpt icons". Made in the same ChatGPT chat as sheet 3, with v3 sheets 3 + 1 attached ("EXACT same style ... real in-game Roblox objects with real lighting ..."), a 3x2 grid on magenta: `v3_sheet4_raw.png` (captured at 1098x732). Contents: Roblox-yellow R6 arm flexing with a red sweatband; toy DNA helix (gold + white strands, red/white rungs); R6 character double-biceps on a dark podium; three white blocky heads with red shirts (like TDS PARTY); blue dumbbell on a wooden shop counter with a blank yellow price tag; wooden wardrobe with a red tank top on a hanger.
+
+| key | asset id (v3) |
+|---|---|
+| muscles | 80476550622685 |
+| genetics | 122353962651841 |
+| poses | 121086441936934 |
+| crew | 90217516670045 |
+| pumpshop | 84786948156568 |
+| wardrobe | 82752518070310 |
+
+All 6 Approved (group 33151111). Note: the earlier `INTERNAL Unknown Error` uploads were in fact created on Roblox, so there are spare `GA_icon3_gift` / daily / settings / top duplicates in the group; only the ids in the tables are used.
