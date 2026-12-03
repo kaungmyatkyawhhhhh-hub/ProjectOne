@@ -125,3 +125,6 @@ Also: Crews now log `Crew_Joined`.
 | x20 new players | 69K | 1.1M | 4.3K |
 | x20 + top-game retention + 3x payers | 143K | 6.9M | 26.8K |
 **Honest read:** top-10 games earn millions of USD a month with hundreds of thousands of players online. Revenue = players x money per player; GYM ARC's money per player can roughly double with design, but the other x100-x1000 is players: publish the retention fixes, then grow (game-page video + ads, 100 thumbnails tested for 4-7% CTR, update cadence, a clippable moment), and keep D1/D7 up so Roblox recommends it.
+
+## Auto Rep free trial (owner: "people only know auto train exists from the shop")
+Once per player, the first time they get on a machine after Growth Spurt 2 (never in the tutorial, not for owners): **3 minutes of free AUTO REP** (AUTO ON lights up, it lifts and pumps), toast "FREE AUTO REP: 3 MIN!". When it ends: one card **"Trial over: keep AUTO REP? It lifts for you on every machine. Forever."** with the price. Saved as `settings.autoTrialUsed` (PlayerData one-way key). `MachineClient AUTO_TRIAL_SECONDS = 180, AUTO_TRIAL_FROM_SPURT = 2`; card `OfferClient AutoRepTrialEnd`. Tested in Play with a 15 s trial: lifts by itself, then the card.

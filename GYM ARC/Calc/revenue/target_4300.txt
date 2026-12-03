@@ -1,0 +1,15 @@
+A today's build (D1 9.5%, D7 2%)       new/day  10000  DAU   13,269  ~USD/month      845
+A today's build (D1 9.5%, D7 2%)       new/day  20000  DAU   26,519  ~USD/month     1695
+A today's build (D1 9.5%, D7 2%)       new/day  30000  DAU   39,794  ~USD/month     2581
+A today's build (D1 9.5%, D7 2%)       new/day  45000  DAU   59,691  ~USD/month     3831
+A today's build (D1 9.5%, D7 2%)       new/day  60000  DAU   79,562  ~USD/month     5126
+B + better return (D1 12%, D7 3%)      new/day  10000  DAU   14,578  ~USD/month      936
+B + better return (D1 12%, D7 3%)      new/day  20000  DAU   29,146  ~USD/month     1888
+B + better return (D1 12%, D7 3%)      new/day  30000  DAU   43,716  ~USD/month     2803
+B + better return (D1 12%, D7 3%)      new/day  45000  DAU   65,591  ~USD/month     4218
+B + better return (D1 12%, D7 3%)      new/day  60000  DAU   87,445  ~USD/month     5653
+C + buyers x1.5 (payer ~0.45%)         new/day  10000  DAU   14,579  ~USD/month     1448
+C + buyers x1.5 (payer ~0.45%)         new/day  20000  DAU   29,150  ~USD/month     2821
+C + buyers x1.5 (payer ~0.45%)         new/day  30000  DAU   43,719  ~USD/month     4250
+C + buyers x1.5 (payer ~0.45%)         new/day  45000  DAU   65,588  ~USD/month     6326
+C + buyers x1.5 (payer ~0.45%)         new/day  60000  DAU   87,438  ~USD/month     8425
