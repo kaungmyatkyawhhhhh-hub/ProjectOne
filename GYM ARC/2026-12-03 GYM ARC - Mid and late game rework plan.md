@@ -53,3 +53,17 @@ Kept from the design: no Robux can buy or skip a rank; after GYM GOD a numbered 
 - shortcut: one podium for the server, no bots and no rank classes yet; the crown is an attribute only (no overhead crown drawn yet).
 
 Not done: E (duels); an overhead crown for the LIFT-OFF winner; a phone-size check of the MAX OUT window; a 2-player test (others' toasts).
+
+## Next phase (proposal, 4 Dec): what A-D did not fix yet
+Owner, 4 Dec: "ok now how do we revamp mid gameplay, late gameplay". Problems still open from the table above: #3 (alters 2-15 = a skin), #5 (event rewards don't scale), #6 (minutes 10-60 helpers thin), #7 (mid coin hole, evolutions at 81 copies), plus E (duels).
+
+| # | What | Phase | Fixes | Size |
+|---|---|---|---|---|
+| M1 | **Gym leaders:** each gym (Starter, Pro, Powerlifting, Strongman, Gem Mine, Golden Era) has a leader NPC with a MAX OUT number to beat; beating them is the gym's "boss", a title, a coin pile, and the next gym's key (with the spurt count). Uses MAX OUT + the story NPCs | mid | 1, 3, 8 | medium |
+| M2 | **Rewards scale with you:** posing / arm wrestling / LIFT-OFF / quests pay in "minutes of your own coin rate", not flat numbers | mid + late | 5 | small |
+| M3 | **Coin sink fix:** evolution copies 81 -> ~27, and one mid-game coin goal on the Progression Road | mid | 7 | small |
+| L1 | **Duels** (step E, designed) | late | 4 | medium |
+| L2 | **Every alter unlocks a new lift:** Alter 2 atlas stone, 4 log press, 6 yoke, 8 deadlift from blocks, 10 tire flip ... each with its own MAX OUT record and rank line | late | 3, 8 | medium |
+| L3 | **Weekly records:** a weekly board per lift + a weekly champion crown; resets Monday | late | 4 | small |
+
+Order proposed: after the Christmas launch (5 Dec), one per week: M2 + M3 (small, safe) -> L1 duels -> M1 gym leaders -> L2 alter lifts -> L3 weekly. Check each with the kid focus group / debate kids method before building (Brain).
