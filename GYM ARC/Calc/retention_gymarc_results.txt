@@ -1,0 +1,12 @@
+scale=1.011  live base D1=7.06%  xmas mix base D1=8.04%
+case                                                        D1 mean    p10    p90     D7
+LIVE build (calibration)                                      7.05%  6.84%  7.32%  1.35%
+Christmas build as is (fav at GS2, no notify sending)         9.03%  8.79%  9.27%  1.92%
++ favourite asked at the 5-min gift (not GS2)                 9.02%  8.75%  9.31%  1.93%
++ notify_key set (notifications really sent)                  9.28%  9.09%  9.56%  2.10%
++ come-back gift visible + worth it                          10.04%  9.74% 10.29%  2.13%
++ promise shown at 3-7 min too                                9.13%  8.88%  9.40%  1.94%
++ tomorrow x2 EXP waiting                                     9.57%  9.25%  9.79%  2.03%
++ day-7 prize on the calendar (D7 only)                       9.03%  8.79%  9.27%  2.22%
+TOP 12 together (no notify)                                  10.73% 10.42% 11.03%  2.76%
+TOP 12 + notify_key set (owner)                              11.03% 10.78% 11.38%  3.01%
