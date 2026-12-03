@@ -12,6 +12,19 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-04 Every trainer has a body type
+- **Decision:** trainers keep their overall size (`look.muscle`) but each gets a body type that scales muscle groups differently: Arms, Chest, Back, Legs, Shoulders, Classic, Lean (Cardio Coach). `look.build` picks one; otherwise they take turns down `Trainers.List`.
+- **Reason:** owner: "the muscles between trainers should differ".
+- **Where:** `Config/Trainers` (`Builds`, `BuildOf`), `BodyService.EncodeShapedShare`, `TrainerService` (MuscleG on the template).
+- **Checked:** Play, 4 Dec: the templates' MuscleG strings differ per trainer (e.g. Rookie arms 1.3x, Pump legs 1.8x).
+- **Don't:** give two trainers next to each other in the list the same build by hand without a reason.
+
+## 2026-12-04 Ranks, rarities and evolution stages each have their own drawn wordmark
+- **Decision:** the 10 lift ranks (TINY ... GYM GOD), 8 rarities and 5 stages are pictures, each lettered in its own style (stone for TINY, metal plates for JUGGERNAUT, a bent bar for BAR BENDER, wings and halo for GYM GOD). `Shared/UI/Wordmark.Apply(label, kind, name)` lays the picture over the text label; a name without art keeps the text.
+- **Reason:** owner: "the player rank font and trainer rarity + evo font ... like the other gym game where each rank has a different font".
+- **Where:** art `Art/Wordmarks_4dec/`; `Shared/UI/Wordmark` (ids in `Wordmark.Art`).
+- **Don't:** go back to one font for every rank.
+
 ## 2026-12-04 It's "SKIN", never "alter skin"
 - **Decision:** every word a player reads says SKIN / SKINS (the coin-spending line, the profile's SKINS row, the Pump Shop tint line, the skin-bought toast). Internal ids (AlterSkin, Alter_<id>) stay.
 - **Reason:** decided 4 Nov (SKINS tab: Looks > ALTERS / SKINS / TITLES; skins = the Robux and earned variants), [[Progress/2026-11-04 GYM ARC Top 3 rewards, chat tags, Olympian, Skins tab]]; leftovers found 4 Dec. Owner: "why is there still alter skin? its suppose to be SKIN not alter skin" / "did u forget when we changed alter skin to skins? like a month ago".
