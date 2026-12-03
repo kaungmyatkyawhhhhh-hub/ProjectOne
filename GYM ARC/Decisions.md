@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (last) White glass on every HUD card
+- **Decision:** `hud_box` (NEXT GOAL, right column, item bar, boost row) and the top-bar pills are WHITE glass: white fading to pastel blue #BFD9F5, ~55% see-through, a white edge (25% see-through), no painted overlay. Every text inside a hud_box card gets a thin dark ink outline automatically (Theme.SetPiece, "Ink" UIStroke), so light labels stay readable.
+- **Reason:** owner: "isnt white better for glass" -> "yes like the old one, the one that wasnt black". (Claude's view, told to the owner: dark reads better over snow / bright floors; the owner chose white.)
+- **Checked:** Play, 4 Dec, one screenshot of the whole HUD.
+- **Don't:** restyle one HUD piece on its own; change `hud_box` + the top bar together.
+
 ## 2026-12-04 (late night) Back to the glass, without the painted rim; icons v3 (lit like TDS)
 - **Decision:** HUD cards (`hud_box`) and the top bar are the old see-through glass again (PANEL_SHEEN / pill sheen, ~48% see-through on the top bar), but with NO painted glass overlay (corner glints, shine wedge) and no inner light rim: only a faint plain white edge (UIStroke, 80% see-through). No lips. The solid Gemini plate (entry below) was tried for one round and dropped. Icons v3: blocky Roblox objects lit like TDS (top-left key, shadow side, rim, contact shadows), ids in `Art/HudIcons/drawn/boost_4dec/README.md`.
 - **Reason:** owner: "ngl i like the old one more, the glass effects corners & edges just look ai".

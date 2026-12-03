@@ -21,7 +21,7 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 Play, 4 Dec: 9,000 lb MAX OUT fail (thrown off, falls, pop shows), crown + record pop via attributes, PLAY glow, pills, new icons in the side column and boost row; 0 script errors.
 
 ## Open
-- HUD look settled for now: old see-through glass without the painted rim; item bar + boost row = the same card piece; boost row smaller and level with the item bar; drawer rows stable.
+- HUD look settled for now: WHITE glass (white -> pastel blue, see-through, white edge, dark ink on text) without the painted rim; item bar + boost row = the same card piece; boost row smaller and level with the item bar; drawer rows stable.
 - Not tested: a real controller, a real phone, 2 players (others seeing the fall / pop).
 - Big-spender bundle (Tap): the shop tops out at 549 Robux (Titan Pack). A bigger pack needs a new developer product made in Creator Hub (owner).
 - Ads (owner): put a video on the game page before any ad; test ~100 thumbnails, keep the 4-7% CTR ones.
