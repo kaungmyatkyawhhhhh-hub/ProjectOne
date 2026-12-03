@@ -17,6 +17,7 @@ SHEETS = [  # file, key colour, cols, rows, names (row by row)
     ("sheetA_raw.png", MAGENTA, 4, 2, ["vip", "double_exp", "double_coins", "coin_boost", "server_boost", "max_boost", "add", "top_rank"]),
     ("sheetB_raw.png", GREEN, 4, 2, ["plus_crown", "launch_day", "rush_hour", "live_event", "server_update", "endless_stamina", "gift_lift", "liftoff_trophy"]),
     ("sheetC_raw.png", MAGENTA, 3, 1, ["items", "stats", "menu"]),
+    ("sheetD_raw.png", MAGENTA, 5, 1, ["nextgoal", "gift", "top", "daily", "settings"]),
 ]
 NAVY = (16, 28, 45)
 SIZE = 256
@@ -107,7 +108,7 @@ for sheet, kc, cols, rows, names in SHEETS:
         done += cut_sheet(p, kc, cols, rows, names)
 
 # preview: dark navy, the two style references first, each icon at 128 px with a 28 px and a 48 px copy under it
-ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("shop", "trainers")]
+ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("shop", "trainers")] + [("items", Image.open(os.path.join(OUT, "items.png")).convert("RGBA"))]
 allp = ref + done
 cols = 8
 rows = (len(allp) + cols - 1) // cols
@@ -115,7 +116,7 @@ pv = Image.new("RGB", (cols * 160 + 20, rows * 230 + 20), (18, 28, 48))
 d = ImageDraw.Draw(pv)
 for k, (name, icon) in enumerate(allp):
     x, y = 20 + (k % cols) * 160, 20 + (k // cols) * 230
-    if k < 2:
+    if k < 3:
         d.rectangle([x - 6, y - 6, x + 134, y + 200], outline=(90, 110, 150), width=2)
     big = icon.resize((128, 128), Image.LANCZOS)
     pv.paste(big, (x, y), big)

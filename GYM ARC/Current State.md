@@ -15,13 +15,12 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
   - **Analytics:** custom events `MaxOut` (weight; lift/fail, lift, liftoff/normal) and `LiftOff` (weight; lift, place, entrants). The intro already had its own funnel (12 Nov).
   - **Console:** B closes windows, the cursor lands on a window's first button, PUMP on Y / L2 (there was none), MAX OUT on D-pad up, a controller hint on the first machine.
 - Owner's UI notes: PLAY glows (one blurred image), top-bar pills and chips have 10 px corners.
-- New clay-toy icons (Gemini, matching SHOP / TRAINERS) wired: the whole boost row (VIP, 2x EXP, 2x Coins, Roblox+, coin boost, events, top rank, max boost, endless stamina, gift lift, the + slot), ITEMS / STATS / MENU, the LIFT-OFF trophy; vault `GYM ARC/Art/HudIcons/drawn/boost_4dec/` (README has the ids).
+- New clay-toy icons (Gemini, matching SHOP / TRAINERS) wired: the whole boost row (VIP, 2x EXP, 2x Coins, Roblox+, coin boost, events, top rank, max boost, endless stamina, gift lift, the + slot), ITEMS / STATS / MENU, TOP / DAILY / SETTINGS, the NEXT GOAL arrow, the gift (Config/UI Icon3D), the LIFT-OFF trophy; vault `GYM ARC/Art/HudIcons/drawn/boost_4dec/` (README has the ids).
 
 ## Tests run
 Play, 4 Dec: 9,000 lb MAX OUT fail (thrown off, falls, pop shows), crown + record pop via attributes, PLAY glow, pills, new icons in the side column and boost row; 0 script errors.
 
 ## Open
-- Other icons still in older styles: the top-right TOP / DAILY / SETTINGS tiles, NEXT GOAL arrow, DAY gift (set_3dec, which the owner now calls AI-looking): redraw in the clay set next.
 - Creator Hub shows an "Updated Agreements" popup (owner must accept or reject it).
 - Not tested: a real controller, a real phone, 2 players (others seeing the fall / pop).
 - Big-spender bundle (Tap): the shop tops out at 549 Robux (Titan Pack). A bigger pack needs a new developer product made in Creator Hub (owner).

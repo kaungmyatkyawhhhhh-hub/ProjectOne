@@ -37,6 +37,11 @@ STYLE (copy it exactly from the two attached icons, the red shopping bag with a 
 | items | 80612468854854 | side menu: items (replaces set_3dec look) |
 | stats | 137957064239413 | side menu: stats (replaces set_3dec stats) |
 | menu | 96005330573327 | side menu: menu (replaces set_3dec menu) |
+| nextgoal | 92791432072314 | next goal (green up arrow) |
+| gift | 82479505717412 | daily reward gift |
+| top | 133416400943090 | leaderboard trophy |
+| daily | 137927413831794 | daily calendar (blank page) |
+| settings | 115594531086182 | settings gear |
 
 Moderation (4 Dec, about 3 min after upload): 17 Approved; double_coins and menu still "Reviewing" (not rejected). Re-check with `GET apis.roblox.com/assets/user-auth/v1/assets/<id>?readMask=moderationResult`.
 
@@ -48,3 +53,7 @@ Notes: wide icons (gift_lift, endless_stamina) read a little smaller than square
 - Side menu: `Config/HudIcons` Inventory = items, Stats = stats, Menu = menu (r2).
 - LIFT-OFF CHAMP pill: liftoff_trophy (`MaxOutWorldClient`).
 - Not used yet: double_exp is used (Pass_DoubleGains); vip, plus_crown etc. all used.
+
+## Batch 2 (4 Dec): nextgoal, gift, top, daily, settings
+- Same Gemini chat, `sheetD_raw.png` (magenta, 5 in one row). Prompt: "Great, exact same style again. Now draw ONE more wide image of 5 new icons in one row, evenly spaced ... 1) a chunky green arrow pointing straight up, a fat rounded 3D arrow; 2) a red gift box with a gold ribbon and a big gold bow on top; 3) a gold trophy cup with two handles on a short gold stem and a dark base; 4) a red desk calendar with a gold ring binding along its top and one blank cream page (no numbers, no marks); 5) a chunky grey-silver gear (matte grey paint, not chrome) with a round hole in its middle." + STYLE + magenta background.
+- Cut with `cut.py` (sheetD row added; preview now has shop, trainers, items framed first). All 5 Approved within about 30 s in group 33151111, so no 250 px re-uploads were needed.
