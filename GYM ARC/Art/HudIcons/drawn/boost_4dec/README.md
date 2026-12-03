@@ -58,7 +58,7 @@ Notes: wide icons (gift_lift, endless_stamina) read a little smaller than square
 - Same Gemini chat, `sheetD_raw.png` (magenta, 5 in one row). Prompt: "Great, exact same style again. Now draw ONE more wide image of 5 new icons in one row, evenly spaced ... 1) a chunky green arrow pointing straight up, a fat rounded 3D arrow; 2) a red gift box with a gold ribbon and a big gold bow on top; 3) a gold trophy cup with two handles on a short gold stem and a dark base; 4) a red desk calendar with a gold ring binding along its top and one blank cream page (no numbers, no marks); 5) a chunky grey-silver gear (matte grey paint, not chrome) with a round hole in its middle." + STYLE + magenta background.
 - Cut with `cut.py` (sheetD row added; preview now has shop, trainers, items framed first). All 5 Approved within about 30 s in group 33151111, so no 250 px re-uploads were needed.
 
-## v2 (4 Dec, CURRENT): thin outline + gym side-menu icons
+## v2 (4 Dec, UNUSED since v3): thin outline + gym side-menu icons
 Owner: "the outline of the new icons are so much and it dont look like gym game icons".
 - `cut.py` finish() now scales the object into 256 px first, then adds a 3 px navy (16,28,45) ring with a round kernel; small holes stay open (no hole fill). Old thick-halo cuts are not kept.
 - items / stats / menu redrawn in the same Gemini chat (`sheetE_raw.png`, captured at 1188x663): a dark grey duffel with a red stripe, towel and water bottle; a flexed bicep with a yellow measuring tape; a teal double gym locker (Gemini drew it closed, not "slightly open"). Prompt: "Great, exact same style again. These are for a GYM game, so make them clearly gym things..." + the three descriptions + STYLE + magenta. The backpack / clipboard / tiles are cut as `out/*_v1.png` (unused).
@@ -93,3 +93,19 @@ Owner: "the outline of the new icons are so much and it dont look like gym game 
 | settings | 126049583700102 |  |
 | shop_thin | 93620732451041 | optional: shop.png with the thin ring (halo stripped from the old PNG) |
 | trainers_thin | 112259540603845 | optional: trainers.png with the thin ring |
+
+## v3 (4 Dec, CURRENT): Roblox in-game look with real lighting (TDS menu icons)
+Owner on v2: "the icons now look too realistic and not like a roblox game's", then: "the tds icons actually look good and not like an imagined icon in 3d with no lighting". Target = TDS's left column (`../tds_style_left_column.jpg`, `../tds_icon_style_reference.jpg`): real in-game Roblox objects with a strong top-left key light, a dark shadow side, rim light, contact shadows, SmoothPlastic, blocky R6 parts with Roblox-yellow skin, a thin dark outline.
+- Sheets 1-2: **Gemini** Create image 16:9, a NEW chat "Roblox Gym Icons" (https://gemini.google.com/app/ffb8a243d25099e8) with the two TDS screenshots attached as STYLE. Sheet 2 on green came back with text labels twice (one was an edit of the other), so it was redone on magenta with "NO words, NO labels, NO captions": that worked. Then Gemini's daily image limit was hit.
+- Sheet 3: **ChatGPT** (chat "Create Roblox Gym Icons", https://chatgpt.com/c/6b11ed9c-30ec-83ec-9845-6111d9756e8d) with v3 sheets 1+2 and the TDS column attached: "copy the EXACT style of the first two attached icon sheets". Matched well.
+- Captured with the overlay + zoom method (1456x813 Gemini, 1344x896 ChatGPT): `v3_sheet1_raw.png`, `v3_sheet2_raw.png`, `v3_sheet3_raw.png`.
+- `cut.py`: keys on the measured border colour; pockets count as background only when their median distance to the key is < 40 (keeps the purple gem); the soft pocket pass only touches pixels within 70 of the key. These sheets already carry Gemini's/ChatGPT's own thin dark outline, so it is KEPT (peeling it ate the gauge needle) and a 2 px navy ring is added on top (3 px when a sheet has no outline). 256x256, same object size.
+- `preview.png`: TDS party / quests / coin crops + the 4 MENU drawer icons framed first, then all 24 at 128 / 48 / 28 px on dark navy.
+- Earlier tries are kept in `v3a_blocky_unlit/` (blocky but evenly lit; unused) and `v2/` (clay + thin ring; unused).
+
+STYLE block (v3): "each icon looks like a REAL IN-GAME ROBLOX OBJECT rendered in Roblox Studio with real lighting. One strong key light from the top-left, a clearly darker shadow side on the right and bottom of every part, a soft bright rim light on the edges, small dark contact shadows where parts meet, simple flat Roblox SmoothPlastic materials, chunky blocky Roblox proportions (any body part is a blocky R6 Roblox part with classic Roblox yellow skin), saturated but not candy colours, a thin dark outline around each icon. NOT glossy, NOT shiny, NOT realistic, NOT clay, no fabric or metal texture, no tiny details. NO sparkles, NO glow, NO light rays, NO drop shadow on the background, NO text, NO numbers, NO letters anywhere." Content lists = the same objects as before (sheet 3: gym duffel bag, blocky Roblox-yellow R6 arm with a measuring tape, blue gym locker, green up arrow, gift, trophy, blank calendar, grey gear).
+
+Display names `GA_icon3_<key>`. **All v1 / v2 / r2 ids above are UNUSED.**
+
+| key | asset id (v3) |
+|---|---|

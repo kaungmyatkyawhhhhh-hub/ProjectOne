@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (night) HUD cards and top bar: solid dark plates, no glass (Gemini's recipe)
+- **Decision:** the shared `hud_box` piece (NEXT GOAL, right column, item bar, boost row) is a near-solid dark plate: gradient #323B4E -> #232936 -> #171B24, 8% see-through, 2.5 px #0A0C10 outline, 10 px corners, no white rim / shine / gold line. Item and boost tiles get a dark lip 3 px under them (gold #8A5A00 under the held item). The top-bar pills: the same fill (#2C3445 -> #1E2430 -> #141821, 6%), 2.5 px dark outline, no glass overlay, round ends kept (owner's Roblox-capsule call beats Gemini's 12 px).
+- **Reason:** owner: "the glass looking effect makes it look ai generated. ask gemini..."; Gemini: the white rim + shine is the classic AI tell, see-through fills muddy the numbers, no lip = floating. Full answer: `Art/UIKit/glass_review_4dec/README.md`.
+- **Where:** `Theme.Surfaces.hud_box`, `TopBar.Style`, `HotbarClient` (Lip), `ActiveBoostsClient` (asCard + Lip).
+- **Checked:** Play, 4 Dec, one screenshot with all of them; 0 errors.
+- **Don't:** bring back the glass rim overlay or a see-through HUD card.
+
 ## 2026-12-04 (night) Boost row: smaller than the item bar, level with it
 - **Decision:** boost tiles are ~85% of an item bar slot (ActiveBoostsClient SIZE 0.66: 52 vs 62 px on the test screen), 7 px corners, icons at 78% of the tile; the timer / x2.5 / BOOST word sits on the tile's bottom edge like the item bar's "x17", so both rows' bottoms are on the same line.
 - **Reason:** owner: "the corner is too round", "the icons dont fit", "they are not leveled the same", "the itembar frames are suppose to be bigger than boost's".

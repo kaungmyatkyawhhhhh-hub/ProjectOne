@@ -13,16 +13,16 @@ OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 MAGENTA = (255, 0, 255)
 GREEN = (0, 255, 0)
-SHEETS = [  # file, key colour, cols, rows, names (row by row)
-    ("sheetA_raw.png", MAGENTA, 4, 2, ["vip", "double_exp", "double_coins", "coin_boost", "server_boost", "max_boost", "add", "top_rank"]),
-    ("sheetB_raw.png", GREEN, 4, 2, ["plus_crown", "launch_day", "rush_hour", "live_event", "server_update", "endless_stamina", "gift_lift", "liftoff_trophy"]),
-    ("sheetC_raw.png", MAGENTA, 3, 1, ["items_v1", "stats_v1", "menu_v1"]),  # backpack/clipboard/tiles: replaced 4 Dec v2
-    ("sheetE_raw.png", MAGENTA, 3, 1, ["items", "stats", "menu"]),  # gym duffel, bicep + tape, locker
-    ("sheetD_raw.png", MAGENTA, 5, 1, ["nextgoal", "gift", "top", "daily", "settings"]),
+SHEETS = [  # v3 (4 Dec): Roblox blocky style like the MENU drawer icons. v1/v2 sheets + cuts are in v2/ (unused)
+    ("v3_sheet1_raw.png", MAGENTA, 4, 2, ["vip", "double_exp", "double_coins", "coin_boost", "server_boost", "max_boost", "add", "top_rank"]),
+    ("v3_sheet2_raw.png", MAGENTA, 4, 2, ["plus_crown", "launch_day", "rush_hour", "live_event", "server_update", "endless_stamina", "gift_lift", "liftoff_trophy"]),
+    ("v3_sheet3_raw.png", MAGENTA, 4, 2, ["items", "stats", "menu", "nextgoal", "gift", "top", "daily", "settings"]),
 ]
 NAVY = (16, 28, 45)
 SIZE = 256
 OUTLINE_PX = 3
+PEEL = 16  # unused since v3 final
+RING = 3
 
 
 def key(im, kc):
@@ -34,16 +34,17 @@ def key(im, kc):
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
     border.discard(0)
     bg = np.isin(lab, list(border))
-    plab, pn = ndimage.label((d < 60) & ~bg)  # enclosed pockets (trophy handles, the infinity loop, the clock bells)
+    plab, pn = ndimage.label((d < 100) & ~bg)  # enclosed pockets (trophy handles, the infinity loop, the clock bells)
     if pn:
         sizes = ndimage.sum(np.ones_like(plab), plab, range(1, pn + 1))
-        for i, s in enumerate(sizes, 1):
-            if s > 60:
+        meds = ndimage.median(d, plab, range(1, pn + 1))
+        for i, (s, m) in enumerate(zip(sizes, meds), 1):
+            if s > 15 and m < 40:  # a pocket of near-pure key (not a purple gem, whose centre is far from the key)
                 bg |= plab == i
     alpha = np.where(bg, 0.0, 1.0).astype(np.float32)
     band = ndimage.binary_dilation(bg, iterations=3) & ~bg
     alpha[band] = np.clip((d - 45) / 90, 0, 1)[band]
-    pocket = (d < 120) & ~bg
+    pocket = (d < 70) & ~bg
     alpha[pocket] = np.minimum(alpha[pocket], np.clip((d[pocket] - 40) / 80, 0, 1))
     a = np.clip(alpha, 0.02, 1)[..., None]
     un = (rgb - (1 - a) * K) / a
@@ -57,6 +58,27 @@ def key(im, kc):
         lim = rgb[..., 1] + 30
         for c in (0, 2):
             rgb[..., c] = np.where(edge & (rgb[..., 0] > lim) & (rgb[..., 2] > lim), np.minimum(rgb[..., c], lim + 40), rgb[..., c])
+    # v3: Gemini draws its own thick navy outline (about 12 px); peel it off so finish() can add the thin 3 px ring.
+    # Peel = boundary pixels that are dark navy, repeated up to PEEL times (dark grey art parts are lighter/neutral).
+    r_, g_, b_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    navy = ((rgb.max(axis=2) < 100) & (b_ >= r_ - 10)) | ((g_ < 50) & (np.abs(r_ - b_) < 70))  # outline or outline/key blend
+    if tuple(kc) == GREEN:
+        navy = ((rgb.max(axis=2) < 100) & (b_ >= r_ - 10)) | ((r_ < 60) & (b_ < 80) & (g_ < 200))
+    solid = alpha > 0.5
+    rim = solid & ~ndimage.binary_erosion(solid)
+    has_outline = navy[rim].mean() > 0.5  # only peel when the sheet really has Gemini's outline (sheet 2 has none)
+    print(" outline on sheet:", has_outline, round(float(navy[rim].mean()), 2))
+    # v3 final (TDS-lit sheets): Gemini's own outline is thin, and peeling it also ate dark art (the gauge needle), so
+    # keep it and add a thinner ring on top when the sheet already has one.
+    global RING
+    RING = 2 if has_outline else OUTLINE_PX
+    for _ in range(0):
+        edge_px = solid & ~ndimage.binary_erosion(solid) & navy
+        if not edge_px.any():
+            break
+        solid &= ~edge_px
+    solid = ndimage.binary_opening(solid, iterations=1)
+    alpha = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)), dtype=np.float32) / 255
     return np.dstack([rgb, alpha * 255]).astype(np.uint8)
 
 
@@ -65,13 +87,13 @@ def finish(piece):
     # (OUTLINE_PX at 256) grown from the alpha with a round kernel. Holes bigger than the ring stay open.
     piece = piece.copy()
     piece.putalpha(piece.getchannel("A").filter(ImageFilter.MinFilter(3)))  # defringe 1 px at source size
-    inner = SIZE - 2 * (OUTLINE_PX + 4)
+    inner = SIZE - 2 * (OUTLINE_PX + 4)  # same object size whatever the ring
     k = inner / max(piece.size)
     sm = piece.resize((max(1, round(piece.width * k)), max(1, round(piece.height * k))), Image.LANCZOS)
     canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     canvas.paste(sm, ((SIZE - sm.width) // 2, (SIZE - sm.height) // 2), sm)
     a = np.asarray(canvas.getchannel("A"), dtype=np.float32) / 255
-    r = OUTLINE_PX
+    r = RING
     yy, xx = np.mgrid[-r - 1:r + 2, -r - 1:r + 2]
     disk = (xx ** 2 + yy ** 2) <= (r + 0.5) ** 2
     ring = ndimage.grey_dilation(a, footprint=disk)
@@ -115,7 +137,9 @@ for sheet, kc, cols, rows, names in SHEETS:
         done += cut_sheet(p, kc, cols, rows, names)
 
 # preview: dark navy, the two style references first, each icon at 128 px with a 28 px and a 48 px copy under it
-ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("shop", "trainers")] + [(n + "_thin", Image.open(os.path.join(OUT, n + "_thin.png")).convert("RGBA")) for n in ("shop", "trainers") if os.path.exists(os.path.join(OUT, n + "_thin.png"))]
+ref = [(n, Image.open(os.path.join(HERE, "..", "out", n + ".png")).convert("RGBA")) for n in ("muscles", "genetics", "poses", "crew")]  # the MENU drawer icons
+tds = Image.open(os.path.join(HERE, "..", "tds_style_left_column.jpg")).convert("RGBA")
+ref = [("TDS party", tds.crop((40, 400, 300, 660))), ("TDS quests", tds.crop((315, 395, 575, 655))), ("TDS coin", tds.crop((15, 1000, 155, 1140)))] + ref
 allp = ref + [x for x in done if not x[0].endswith("_v1")]
 cols = 8
 rows = (len(allp) + cols - 1) // cols
