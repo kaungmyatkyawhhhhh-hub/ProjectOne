@@ -6,9 +6,15 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## Glossary: the game's official words (read before writing ANY player-facing text)
+- **SKIN / SKINS**: a body look you buy or earn (Gingerbread, Frost Titan, Rose Gold, Olympian...). Inventory > Looks > Skins. Never "alter skin".
+- **ALTER**: a body alter stage (Alter 1, 2, 3...), the level after 6'0". Not a look you buy.
+- **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
+- **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
+
 ## 2026-12-04 It's "SKIN", never "alter skin"
 - **Decision:** every word a player reads says SKIN / SKINS (the coin-spending line, the profile's SKINS row, the Pump Shop tint line, the skin-bought toast). Internal ids (AlterSkin, Alter_<id>) stay.
-- **Reason:** owner: "why is there still alter skin? its suppose to be SKIN not alter skin".
+- **Reason:** decided 4 Nov (SKINS tab: Looks > ALTERS / SKINS / TITLES; skins = the Robux and earned variants), [[Progress/2026-11-04 GYM ARC Top 3 rewards, chat tags, Olympian, Skins tab]]; leftovers found 4 Dec. Owner: "why is there still alter skin? its suppose to be SKIN not alter skin" / "did u forget when we changed alter skin to skins? like a month ago".
 - **Don't:** write "alter skin" in any new text.
 
 ## 2026-12-04 (final+) Side-menu tiles are the same glass card
