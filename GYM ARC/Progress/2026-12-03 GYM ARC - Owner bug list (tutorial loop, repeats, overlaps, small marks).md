@@ -27,3 +27,8 @@ Owner, 3 Dec: the session that worked 29-30 Nov ran out of usage mid-work; it le
 - Full new-player run to Growth Spurt 2 after the fixes (the first part checked), phone size.
 - Seen, not fixed: your 6 trainers crowd round you at spawn and block the camera; Coach Dex stood inside the player on the pull-up bar; big ornaments hang in front of the camera at the pull-up bar; the GROWTH SPURT card blinks behind the muscle picker; menu shots look at a snow bank.
 - HUD button icons redo (art pipeline) and the early-mid / mid / late game rework: next.
+
+## HUD icons (owner: "the hud button icons look bad")
+- Compared beside the TDS left column (`Art/HudIcons/drawn/tds_style_left_column.jpg`): TDS icons have a thick dark outline. The 30 Nov cut (`cut_blocky.py`) left it out believing TDS had none, so ours melted into their own-colour tiles (orange whistle on orange, teal bag on teal).
+- Fix: `SideMenu.makeTile` draws a dark ink outline round every tile picture (the picture as a #14121A silhouette, 8 ways, 4.5% of the icon size), for the side tiles and the top-right tiles. Picture is now named `Picture` (ZIndex 5), the copies `Outline`. Image: `Screenshots/2026-12-03/hud_icons_before_after_outline.png`.
+- Next: redraw STATS (white bars) and MENU (white blocks) in Gemini with the current set as the style reference (thick dark outline, chunky matte, magenta background), cut with `cut_blocky.py` (+ outline). Blocked: Claude in Chrome was not connected.
