@@ -964,3 +964,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **What felt bad (owner):** "i like the old one more" -> I removed the glass rim; "yes like the old one, the one that wasnt black" -> I made white glass; "its not the same like the one before" -> I rebuilt the white item bar; then he sent a screenshot: "i meant this one by earlier" = the original glass card with its rim.
 - **Cause:** I guessed which earlier look "the old one" meant instead of pinning it to a screenshot; each guess was a full restyle.
 - **Rule:** when the owner refers to an earlier look ("the old one", "like before"), show him the 2-3 candidate screenshots from this session (they are saved by screen_capture) and match the one he means, or restore the exact recipe from Decisions.md. Never rebuild from memory. Keep every tried recipe in Decisions.md so any state can be restored exactly.
+
+## 2026-12-04 GYM ARC: "alter skin" was still on screen
+- **What felt bad (owner):** "why is there still alter skin? its suppose to be SKIN not alter skin".
+- **Cause:** a rename done in some screens only; old words stayed in the coin-spending summary, the profile ("ALTER SKINS"), the Pump Shop tint line and a toast ("Inventory > Alters"). I also wrote "alter" into new Advent names.
+- **Fix:** every player-facing string says SKIN(S); internal ids unchanged.
+- **Rule:** when the owner renames a thing, search ALL string literals (and strings built with ..) for the old word in every script, change every player-facing one in the same pass, and never reuse the old word in new text. Keep a short glossary of the game's official words in Decisions.md.
