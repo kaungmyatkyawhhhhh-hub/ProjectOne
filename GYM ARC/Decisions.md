@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (night) Boost row: smaller than the item bar, level with it
+- **Decision:** boost tiles are ~85% of an item bar slot (ActiveBoostsClient SIZE 0.66: 52 vs 62 px on the test screen), 7 px corners, icons at 78% of the tile; the timer / x2.5 / BOOST word sits on the tile's bottom edge like the item bar's "x17", so both rows' bottoms are on the same line.
+- **Reason:** owner: "the corner is too round", "the icons dont fit", "they are not leveled the same", "the itembar frames are suppose to be bigger than boost's".
+- **Checked:** Play, 4 Dec: both bottoms at y 726.
+- **Don't:** put labels under the boost tiles again (it lifts the row off the item bar's line).
+
 ## 2026-12-04 (night) Drawer rows stay put; the item bar wears the side-menu tile look
 - **Decision:** the MENU drawer's rows (INVITE, ROLL READY, CODES, FREE, PLUS, ADMIN) never take turns; each shows in its own row with the plain kit button (no SetChrome ring). The item bar's slots AND the boost row tiles use the HUD's own card piece, the same one as the NEXT GOAL card (`Theme.SetPiece(..., "hud_box")`: dark see-through glass, the glass rim); the held slot's border turns gold. Tried and dropped the same night: per-item colours, black-blue, white-pastel blue (owner, beside NEXT GOAL: "u think these look same?").
 - **Reason:** owner: "the invite button sometimes turns into another one, like admin"; "sticks out of the frame"; "this itembar can be revamped into the new look", then "all of them can be same color like black ... or black-blue ... something that matches the game and the audience".
