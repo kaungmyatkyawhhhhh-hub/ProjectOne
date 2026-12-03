@@ -63,7 +63,7 @@ Play check: 0 script errors.
 1. Wire the Creator Hub ids (agent running) + a "GET CANES" button in the Christmas shop + the Holiday Pass card in the Rewards tab.
 2. Retention: the locked "tomorrow" present chip on day 1; the come-back card when opening the Roblox menu; the card names the nearest goal.
 3. Monetization: bundles + Titan in the Store; dim 2x EXP / AUTO / VIP icons in the boost row (tap = the pass card); one queue for all offer cards; a Creator Hub on/off switch per card; first-purchase bonus.
-4. Systems: crews open at Growth Spurt 1; MAX OUT button pulses "NEW" until the first try.
+4. Systems: crews open at Growth Spurt 1. (DONE: MAX OUT button pulses with a NEW tag until the first try, settings.maxOutSeen.)
 5. Everything else: posing-show warning (stack), 15 signposts without draw distance, the hidden court's per-frame loops, Coach Dex position at the pull-up bar.
 6. Tests: a full launch run (TestLaunchIn), 2 players, a real phone.
 7. Owner only: notify_key (an API key: Claude may not create or type keys), publish Sat 15:00 UTC, restart old servers.
