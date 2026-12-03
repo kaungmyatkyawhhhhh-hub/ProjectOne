@@ -101,3 +101,13 @@ The sim is a model calibrated on one 30-day window during ads; the real check is
 **Locked-tile taps** (players tapping a locked menu button): Trainers 232, Crew 121, Emotes 82, Gear 69, Genetics 46, Inventory 43, Auras 41 a day = frustration in the live build. **Already fixed in the Christmas build** (a new player sees only SHOP / STATS / MUSCLES / MENU; tiles appear when they open).
 
 **Verdict:** no system is severe enough to remove; every system is used. What hurts players is (1) pacing between Growth Spurts 2 and 4, (2) locked tiles and offer popups early, (3) short sessions; all three are changed in the unpublished Christmas build. The two things to watch after the publish: the Progression funnel (GS2 -> GS4) and payer %.
+
+## Removed (owner: "remove annoying systems"), by the real tap data
+| Pop-up | Shown / day | Tapped | Now |
+|---|---|---|---|
+| Starter Pack "limited" window | 915 | 0.2% | **removed** (`StarterPack.PopupsPerSession = 0`, `SecondPopupsPerSession = 0`); sold in the SHOP with its DEAL tag |
+| Premium Pack window | (same kind) | - | **removed** (`PremiumPack.PopupAfterMinutes = math.huge`); in the SHOP |
+| "Tired of tapping? AUTO REP" card | 529 | 0.2% | **removed** (`MachineClient HAND_OFFER_AT = math.huge`); the AUTO chip on REP stays (3.8%, doesn't interrupt) |
+| "Out of shakes" Shake Bundle card | 188 | 0.5% | **removed** (OfferClient ShakeOut returns); in the shop |
+Kept (they work or the player asks for them): HUD slot (6.3%), record supplement card (14.8%), stamina card (2.5%), Titan after alter (5.3%), the PLUS row (player taps it), the 2x EXP card after a spurt (new, watch its tap rate). Rule: a pop-up under 1% tapped is nagging; remove it and leave the item in the shop.
+Also: Crews now log `Crew_Joined`.
