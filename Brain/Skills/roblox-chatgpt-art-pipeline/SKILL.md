@@ -114,3 +114,8 @@ No brands, logos, copyrighted characters or baked text. Never buy, type password
 ## Lessons (4 Dec, GYM ARC side-menu icons: owner "ITEMS and STATS and MENU icons look ai generated")
 - The 3 Dec ChatGPT set (flat vector shapes, bright flat colours, a thick ink outline, a sticker look) read as AI. The icons the owner accepted are soft matte 3D clay / vinyl toys (SHOP bag, TRAINERS whistle: `GYM ARC/Art/HudIcons/drawn/out`). Before drawing, ask which existing icons the owner LIKES and attach those as the style reference; never use the newest set as the reference by default. Prefer Gemini for anything judged by eye.
 
+## Lessons (4 Dec, GYM ARC boost icons: owner "the icons dont match" + set_3dec flat ink icons "look AI generated")
+- GYM ARC icon style = `GYM ARC/Art/HudIcons/drawn/out/shop.png` + `trainers.png` (soft matte clay/vinyl toy renders, no model-drawn outline, navy halo added in post). The flat cel-shaded thick-ink style reads as AI-made: don't use it.
+- Gemini Create image (16:9) with those two PNGs attached as STYLE ONLY + one STYLE block per prompt, then later sheets in the same chat with "exact same style as the image you just made": 19 icons in 3 sheets, all one look. First send can error: "Try again" (redo menu) works.
+- Gemini's key colours are not exact (#00FF00 came out about (28,242,15)): key on the median border colour, not the named hex.
+- Cut by grid cell CENTRE (bolts, chevrons, confetti are separate blobs). Cutter: `GYM ARC/Art/HudIcons/drawn/boost_4dec/cut.py`.

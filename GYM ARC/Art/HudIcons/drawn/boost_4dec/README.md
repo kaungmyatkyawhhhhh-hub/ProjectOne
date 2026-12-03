@@ -1,0 +1,50 @@
+# boost_4dec: one matching icon set (active boosts row + 3 side-menu icons), 4 Dec 2026
+
+Owner: "see how the icons dont match with each other" (the active-boosts row mixed a VIP photo, a Roblox Plus crown, a ringed coin and a plain "+"). Then (same day): the flat thick-ink set_3dec icons "look AI generated"; match `../out/shop.png` + `../out/trainers.png` instead (soft matte clay/vinyl toy renders, navy halo outline added in post).
+
+- Made in **Google Gemini** (Create image, 16:9, chat "Gym Game Icons" https://gemini.google.com/app/7085880f55817959), with `../out/shop.png` + `../out/trainers.png` attached as the STYLE reference only.
+- Extracted with the overlay + `zoom save_to_disk` method (1376x767). Sheets: `sheetA_raw.png` (magenta), `sheetB_raw.png` (green: crown gem and confetti are purple), `sheetC_raw.png` (magenta).
+- `cut.py`: border flood key on the sheet's measured border colour (Gemini's "#00FF00" is about (28,242,15)), pocket pass, un-mix + despill, pieces assigned to grid cells by their centre (bolts, chevrons, confetti are separate blobs), defringe, navy (16,28,45) halo outline = same `finish()` as `../cut_icons.py`, 256x256. Out: `out/*.png`, `preview.png` (shop + trainers first, then all 19 at 128/48/28 px on dark navy).
+- Uploaded to **Myanmar Builders Club (group 33151111)** via `apis.roblox.com/assets/user-auth/v1/assets` from a create.roblox.com tab. Display names `GA_icon_<key>`.
+
+## Style block (pasted into every prompt)
+STYLE (copy it exactly from the two attached icons, the red shopping bag with a yellow star and the white-and-red whistle; they are the STYLE reference only, do not draw them again): soft matte 3D clay / vinyl toy renders, simple rounded chunky shapes, one object per icon, soft studio light from the top-left, gentle smooth shading with no hard cel bands, satin matte paint, gold is warm yellow paint (not chrome, not metallic), saturated but soft colours, NO outline drawn around the objects, NO sparkles, NO glow, NO light rays, NO bloom, NO reflections, NO drop shadows, NO text, NO numbers, NO letters anywhere. NOT a photo.
+
+## Prompts
+- **A** (magenta): Draw ONE wide image of 8 game icons for a Roblox gym game in an exact 4 columns x 2 rows grid, each icon centred in its own cell with wide empty space around it, no icon touching another icon or the image edge, all icons about the same size. TOP ROW: 1) a gold VIP pass ticket card, slightly tilted, with one big raised white star in its middle and a small round notch on each short side; 2) a chunky blue dumbbell with three small yellow lightning bolts zapping off it and two stacked yellow up-chevrons floating above it; 3) two stacked thick gold coins seen at an angle, each with a simple raised dumbbell emboss, with a small green up-arrow at the top-right; 4) one big thick gold coin with a raised dumbbell emboss and a round green badge holding a white up-arrow on its lower-right. BOTTOM ROW: 5) a red and white cartoon rocket launching straight up with a short orange flame and a small puff of grey smoke under it; 6) a half-round gauge dial with a white face and red-yellow-green zones, its needle at the far right, and a big green arrow bursting up out of its top; 7) a chunky rounded green plus sign, a fat 3D plus shape like a toy block; 8) a gold first-place medal (round gold disc with a raised star) hanging from a red V-shaped ribbon. + STYLE + BACKGROUND: one flat solid MAGENTA #FF00FF colour everywhere behind the icons, no gradient, no floor, no shadow on it, and no magenta or pink in the art. (First try errored in Gemini; "Try again" worked.)
+- **B** (green, same chat): "Great, exact same style as the image you just made." + the same grid text + 1) a simple chunky gold crown with three rounded points and one small purple gem in its front; 2) a party popper cone (red and yellow stripes) bursting out chunky red, yellow, blue and purple confetti pieces and curly streamers, the confetti close to the cone; 3) a round gold alarm clock with two bells on top and a white face with two dark hands, and one small gold coin leaning on its side; 4) a gold star badge with two short red ribbon tails hanging under it; 5) a blue circular refresh arrow around a small grey gear; 6) a yellow lightning bolt inside a chunky blue infinity loop; 7) a red Christmas gift box with a gold ribbon and bow resting on a chunky black-and-grey barbell; 8) a gold trophy cup with two handles on a dark base, a small chunky barbell lying across the top of the cup. + STYLE + flat solid pure GREEN #00FF00, NO green at all in the art.
+- **C** (magenta, same chat): 3 icons in one row: 1) a chunky teal backpack with a front pocket, a zip line and two short shoulder straps, slight angle; 2) a cream clipboard with a grey clip, a bar chart of three rising bars (blue, green, yellow) and a red rising arrow; 3) four chunky rounded clay tiles in a tight 2x2 square (red, blue, green, yellow), each with one raised cream shape: dumbbell, star, heart, lightning bolt. + STYLE + magenta background.
+
+## Asset table (group 33151111)
+| key | asset id | use |
+|---|---|---|
+| vip | 83530296660050 | VIP pass boost |
+| double_exp | 124081981375436 | 2x EXP |
+| double_coins | 126346646927656 | 2x coins |
+| plus_crown | 71729481385657 | Roblox Plus / Premium |
+| coin_boost | 74713437855071 | coin boost |
+| server_boost | 96557082071462 | server boost |
+| rush_hour | 72259729954684 | rush hour |
+| live_event | 132087529446999 | live event |
+| launch_day | 136230723555812 | launch day |
+| server_update | 139184126496329 | server update |
+| top_rank | 115510021634842 | top rank |
+| max_boost | 72589074993960 | max boost |
+| endless_stamina | 73618756772760 | endless stamina |
+| gift_lift | 111957432404380 | gift lift |
+| add | 80813069001342 | "+" add-boost tile |
+| liftoff_trophy | 127915998085568 | LIFT-OFF champion |
+| items | 80612468854854 | side menu: items (replaces set_3dec look) |
+| stats | 137957064239413 | side menu: stats (replaces set_3dec stats) |
+| menu | 96005330573327 | side menu: menu (replaces set_3dec menu) |
+
+Moderation (4 Dec, about 3 min after upload): 17 Approved; double_coins and menu still "Reviewing" (not rejected). Re-check with `GET apis.roblox.com/assets/user-auth/v1/assets/<id>?readMask=moderationResult`.
+
+Notes: wide icons (gift_lift, endless_stamina) read a little smaller than square ones at 28 px. The halo fills small holes (infinity loop, gear centre), same as shop.png's handle.
+
+## Wired in Studio (4 Dec, main session)
+- double_coins and menu were held in moderation ("Reviewing", would not load in game). Re-uploaded 250 px copies (`out/*_r2.png`) via Studio: **menu = 116375906803408**, **double_coins = 135467811520816** (both load). The old ids 96005330573327 / 126346646927656 are unused.
+- Boost row: `ActiveBoostsClient` ROW_ART (passes, Roblox Plus, coin boost, server boost, rush hour, event, launch day, server update, top rank, max boost, endless stamina, gift lift) + the clay "+" (add) on the BOOST slot. Supplements keep their item art.
+- Side menu: `Config/HudIcons` Inventory = items, Stats = stats, Menu = menu (r2).
+- LIFT-OFF CHAMP pill: liftoff_trophy (`MaxOutWorldClient`).
+- Not used yet: double_exp is used (Pass_DoubleGains); vip, plus_crown etc. all used.
