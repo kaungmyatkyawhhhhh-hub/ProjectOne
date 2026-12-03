@@ -6,6 +6,11 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-04 (final) The HUD keeps the ORIGINAL glass card (owner picked it from a screenshot)
+- **Decision:** `hud_box` and the top bar are back to the 30 Nov glass exactly (PANEL_SHEEN, HudCard alpha, 1.5 px outline, hairline, the glass rim overlay; top bar 48% see-through with the glass overlay and a faint 1.2 px white edge). The item bar and the boost row use that same piece (boost row smaller, level with the item bar, 7 px corners, labels on the tiles). Icons v3. The entries below about solid plates and white glass were tried tonight and REVERTED.
+- **Reason:** owner, after the solid, no-rim and white versions: "i meant this one" (his screenshot of this exact state).
+- **Lesson:** when the owner says "the old one", find the exact screenshot / state he means before changing anything.
+
 ## 2026-12-04 (last) White glass on every HUD card
 - **Decision:** `hud_box` (NEXT GOAL, right column, item bar, boost row) and the top-bar pills are WHITE glass: white fading to pastel blue #BFD9F5, ~55% see-through, a white edge (25% see-through), no painted overlay. Every text inside a hud_box card gets a thin dark ink outline automatically (Theme.SetPiece, "Ink" UIStroke), so light labels stay readable.
 - **Reason:** owner: "isnt white better for glass" -> "yes like the old one, the one that wasnt black". (Claude's view, told to the owner: dark reads better over snow / bright floors; the owner chose white.)

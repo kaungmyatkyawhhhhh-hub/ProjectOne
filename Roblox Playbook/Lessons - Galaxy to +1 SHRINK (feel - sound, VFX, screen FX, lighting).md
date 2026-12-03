@@ -959,3 +959,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** I restyled one row each time instead of asking what every other HUD piece already wears; each new colour made it the odd one out.
 - **Fix:** the item bar and the boost row now use the exact piece the NEXT GOAL card uses (`Theme.SetPiece(gui, "hud_box")`).
 - **Rule:** a HUD piece never gets its own look. Build it from the same Theme piece as the existing cards, then check it in ONE screenshot beside the NEXT GOAL card, top bar and side menu before reporting. If the owner wants a new colour, change the shared piece so everything moves together.
+
+## 2026-12-04 GYM ARC (late): "the old one" meant a different state than I guessed, twice
+- **What felt bad (owner):** "i like the old one more" -> I removed the glass rim; "yes like the old one, the one that wasnt black" -> I made white glass; "its not the same like the one before" -> I rebuilt the white item bar; then he sent a screenshot: "i meant this one by earlier" = the original glass card with its rim.
+- **Cause:** I guessed which earlier look "the old one" meant instead of pinning it to a screenshot; each guess was a full restyle.
+- **Rule:** when the owner refers to an earlier look ("the old one", "like before"), show him the 2-3 candidate screenshots from this session (they are saved by screen_capture) and match the one he means, or restore the exact recipe from Decisions.md. Never rebuild from memory. Keep every tried recipe in Decisions.md so any state can be restored exactly.
