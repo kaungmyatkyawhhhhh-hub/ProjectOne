@@ -122,3 +122,29 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** those scripts (comments "4 Dec, fps pass 3"); backups in `ServerStorage.PerfPass_Before4Dec`; [[Progress/2026-12-04 GYM ARC - Optimization pass (same look)]].
 - **Checked:** profiler before / after (ShakeClient 4.8 -> 0.8 ms/s, BottomClear 1.3 -> 0.06, statue 11.6 -> 9.4), 4 same-camera screenshots identical, no console errors.
 - **Don't:** throttle visible animation, add MaxDistance that pops text, or turn CanQuery off on walls (the camera would clip through) to "save FPS".
+
+## 2026-12-04 (night) The POWER RING: a skill moment on every set's last rep
+- **Decision:** a ring closes on REP on the 10th rep of each set: PERFECT x3, GOOD x1.5, a miss costs nothing; out of stamina = SECOND WIND rings (up to 3, +35% / +20% stamina each). Mind-Muscle's timing shows as a soft ring too (one timing language on REP); CRITICAL = the kit's gold button "CRITICAL x3".
+- **Reason:** owner: "the reps get repetitive and thats the reason i dont play my own game of boredom". Reps were mashing + a random crit + a 10 s dead wait.
+- **Where:** `Shared/UI/PowerRing`, `Server/PowerRingService`, `Config/Gains.PowerRing`, small calls in MachineClient / MachineService; [[2026-12-04 GYM ARC - Reps less repetitive (POWER RING)]].
+- **Checked:** server EXP x3.0 / x1.5 on rep 10, SECOND WIND 3.2 s instead of ~9 s (taps faked with a Studio hook; real taps not tested).
+- **Don't:** punish a miss, or show the ring during Auto Rep / the tutorial.
+
+## 2026-12-04 (night) No hard cap: plate rack + zones; better gym = more gains
+- **Decision:** load up to 130% of your max with a Gym League-style plate rack (− count + cards, LOAD BEST, CLEAR; forged tiers stay locked until forged). GREEN normal; ORANGE (≤115%) reps x1.15 slower, x1.05 EXP; RED (≤130%) x1.3 slower, x1.15 EXP, 1 in 3 fails at 30%. Gyms: Pro x1.25, Powerlifting x1.5, Golden Era x2, Gem Mine x2.5.
+- **Reason:** owner (other games): plates you add like in real life, no limit, the better gym the more gains; "after 45 you buy plates" = our Plate Forge.
+- **Where:** `Config/Machines` (OverTier, Zone, GymGains), `Config/Gains.Zones`, `Shared/UI/PlateRack`, MachineService, MaxOutClient; Config/GoldenEra / GemMine .Gains.
+- **Checked:** the server refuses >130% and unowned plate tiers; rack and MAX OUT clear of PUMP / top icons at 844x390 and 667x375. The x1.25 / x1.7 bonus measured +34% / +51% EXP a second, so cut to x1.05 / x1.15 (not re-measured).
+- **Don't:** let records, lift ranks or MAX OUT count over-max weights; sell plates for Robux in the rack.
+
+## 2026-12-04 (night) Sounds are levelled by measurement
+- **Decision:** every SFX's volume set from its file's measured loudness to one level per kind (big moments -18 dB, lifting feedback -22, per-rep -27/-30, UI -28; the music is about -23). 9 near-silent clips swapped.
+- **Reason:** owner: "some sfx are like too quiet and i cant hear". Set done, rep tick, level up, title unlocked were effectively silent.
+- **Where:** `Config/Sounds`; [[Sounds/2026-12-04 SFX loudness pass]].
+- **Don't:** pick a volume by guess: measure the file first (the method is in the note).
+
+## 2026-12-04 (night) Chrome bars, no jump button on machines, one outline on NEXT
+- **Decision:** bars, sleeves, collars, handles, horns, guide rods = `GymArc_Chrome` (baked reflection bands, works on low graphics; painted parts stay matte). On touch, Roblox's jump button is hidden while on a machine (STOP leaves) and always comes back. The NEXT card's alter art fills to its one outline.
+- **Reason:** owner: metal "look plastic", "metal reflection makes the game look premium"; "remove their roblox jumpbutton ... make sure ... appearing again"; "the purple double outlines dont match".
+- **Where:** MaterialService.GymArc_Chrome (parts carry PreChromeColor), `JumpButtonClient`, `ProgressClient`.
+- **Don't:** use Reflectance or client-made MaterialVariants (they didn't render); upload textures under the group, not your own account.

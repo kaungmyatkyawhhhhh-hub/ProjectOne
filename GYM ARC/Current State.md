@@ -23,6 +23,8 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 - Early game + tutorial TOP 15 built, fresh-player run 0 errors. [[2026-12-04 GYM ARC - Early game + tutorial rework plan]]
 - FPS pass 3 (same look): 6 small script fixes, ~5-8 ms/s script time saved. [[Progress/2026-12-04 GYM ARC - Optimization pass (same look)]]
 - Posing comp warning fixed. TestChristmas / AdventTestDay cleared (nil).
+- Night 4 Dec: POWER RING (last rep of each set + SECOND WIND), plate rack + no-cap zones, gym gains x1.25/x1.5/x2/x2.5, chrome bars, jump button hidden on machines, NEXT card one outline, 145 flicker spots fixed, Frost Titan loading picture re-rendered with muscles, SFX levels measured and fixed. See [[Decisions]] (4 Dec night).
+- Not tested: real taps on the ring, the jump button on a real phone, zone bonus after the cut (x1.05 / x1.15).
 - **Owner: save + publish the place** (all of the above lives only in the open Studio until then).
 
 ## Tests run
