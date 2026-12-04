@@ -970,3 +970,12 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** a rename done in some screens only; old words stayed in the coin-spending summary, the profile ("ALTER SKINS"), the Pump Shop tint line and a toast ("Inventory > Alters"). I also wrote "alter" into new Advent names.
 - **Fix:** every player-facing string says SKIN(S); internal ids unchanged.
 - **Rule:** when the owner renames a thing, search ALL string literals (and strings built with ..) for the old word in every script, change every player-facing one in the same pass, and never reuse the old word in new text. Keep a short glossary of the game's official words in Decisions.md.
+
+### Lesson (owner, 4 Dec 2026, GYM ARC): shiny metal reflections make a game look premium
+- **What the owner said:** "the metal-looking reflection makes the game look premium okay? its like those rtx shaders".
+- **What we had:** GYM ARC's bars, frames and racks were Roblox `Metal` with `Reflectance` 0 and `Lighting.EnvironmentSpecularScale` 0.35. Metal read as flat grey plastic. Raising only the specular scale barely changed the indoor look (tested 4 Dec).
+- **Rule for every game:**
+  - Metal you hold or look at closely (bars, sleeves, collars, chrome frames, rails, gold trims) gets a polished PBR look: a MaterialVariant with metalness 1, low roughness (about 0.1-0.25) and a soft normal map, like GYM ARC's `GymArc_PolishedGold`. Painted steel stays matte, so the chrome stands out.
+  - Set `EnvironmentSpecularScale` near 1 so metal picks up the sky / room.
+  - Check it with a before/after screenshot from the player's camera.
+  - Watch phone FPS: MaterialVariants are cheap; Reflectance on thousands of parts and extra lights are not.
