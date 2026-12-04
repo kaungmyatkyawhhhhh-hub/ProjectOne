@@ -186,3 +186,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** PlateRack, MachineClient (no fold on lift), PlateLook (steel, Rim number), PlateClient, PlateNumbersClient, PlateTiers.DigitIds, PlateFont (new), Config/Muscles, TrainerTile, WorldBoardsClient (+ board SurfaceGuis Active). Backups `ServerStorage.PickerPlates_Before5Dec`.
 - **Checked:** Play PC + phone, 0 errors; leaderboard filled with test rows (TestLeaderboards, cleared after).
 - **Not checked:** scrolling the wall boards by hand with a mouse / finger; the '8' glyph was still in moderation review.
+
+## 2026-12-05 The plate rack is a slim bar on top of the stamina bar; competition-plate look
+- **Decision:** no boxed rack window. The plates sit in one bar (the stamina bar's own panel style, same width) right above the stamina bar: a red minus (take the last plate off) + the plate pictures (tap = add a pair, "x2" badge). The weight card, MAX OUT and the talent bar stay as before. Plate pictures look like competition bumper plates: solid colour, a big chrome hub, the weight on both sides of the hub (plate font); the 3D outer plate's chrome hub is bigger (0.3 x diameter).
+- **Reason:** owner: "the ui rn look bad ... it dont look like any other game and that menu is just taking up space", then "looks messy now" (a frameless row floated over the scene), then sent references of competition / calibrated plates.
+- **Where:** `Shared/UI/PlateRack` (build / place / cards), `Shared/UI/PlateArt`, `Shared/PlateLook` (hub). Backup `ServerStorage.PickerPlates_Before5Dec.PlateRack_v8`.
+- **Lesson:** a new HUD piece must reuse an existing HUD piece's frame and line up with it (here: the stamina bar); a frameless row over the 3D scene reads as messy.
