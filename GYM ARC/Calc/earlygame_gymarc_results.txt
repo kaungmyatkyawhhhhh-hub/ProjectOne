@@ -1,0 +1,41 @@
+calibration on LIVE v1914: patience median 14 s, leave rate 0.0010/s, grind boredom 0.02, watch drag 0.25, habituation 0.06
+  target 60 s 84% / 3 min 63% / 5 min 39% / mean (cap 15) ~6 min -> 73% / 58% / 51% / 6.5 min
+
+version (cumulative)                                                                           30s    1m    3m    5m   10m   15m   mean  dead
+LIVE v1914 (calibration)                                                                       92%   68%   53%   47%   31%   13%   6.1m    7s
+A  CURRENT Studio build (4 Dec, unpublished)                                                   86%   66%   47%   41%   29%    8%   5.5m    8s
+F1  tutorial can't get stuck (reps count on the fallback machine; rep steps time out)          86%   67%   57%   49%   34%    9%   6.3m    7s
+F2  no auto-move / dash while a window (MAX OUT) is open; blocked dash retries                 87%   68%   58%   50%   36%    9%   6.5m    7s
+F3  Dex box goes on by itself after 3 s; REP hint at 2 s; first pick 15 -> 6 s                 94%   92%   81%   71%   46%   10%   8.5m    8s
+F4  intro skippable after 1 s (tap anywhere)                                                   95%   92%   81%   70%   47%   10%   8.5m    8s
+F5  GS1 + GS2 READY stay quiet (no toast flood, no Dex box on READY); no 2 s Goal flash        95%   92%   82%   71%   49%   11%   8.6m    8s
+F6  Benny -> beach in one move: 1 fade not 2, win card 3 s, free-roll chip after the beach steps   95%   92%   82%   72%   47%   10%   8.5m    8s
+F7  Growth Spurt 2 goal 24 -> 20 (FillSpurt2 43-59 -> 30-38 reps)                              95%   92%   82%   71%   47%   13%   8.5m    8s
+F8  no full-screen Starter Pack at GS2 (PopupsPerSession 0 + calm offers honoured)             95%   92%   82%   72%   48%   11%   8.6m    8s
+F9  spread the GS2 aftermath (DAY 1, favourite, POSES, promise 25 s apart)                     95%   92%   82%   72%   50%   12%   8.7m    8s
+F10 gifts / 50% free roll shown, never silent                                                  95%   93%   82%   71%   49%   12%   8.6m    8s
+F11 Growth Spurt 3 goal 31 -> 28 (91-104 -> 80-93 reps)                                        95%   93%   82%   71%   47%   14%   8.6m    8s
+F12 spread the GS3 pile-up (AURAS / CREW / PUMP SHOP 45 s apart, paid cards after 2.5 min)     95%   92%   82%   72%   52%   14%   8.8m    8s
+
+each fix ALONE on the current build (15-min stay / mean):
+  F1  tutorial can't get stuck (reps count on the fallback mac 3m  +10  5m   +8  10m   +5  15m   +1  mean +0.83 min
+  F2  no auto-move / dash while a window (MAX OUT) is open; bl 3m   +1  5m   +1  10m   +2  15m   +0  mean +0.11 min
+  F3  Dex box goes on by itself after 3 s; REP hint at 2 s; fi 3m  +20  5m  +17  10m   +8  15m   +0  mean +1.69 min
+  F4  intro skippable after 1 s (tap anywhere)                 3m   -2  5m   -1  10m   -1  15m   -0  mean -0.14 min
+  F5  GS1 + GS2 READY stay quiet (no toast flood, no Dex box o 3m   -1  5m   -0  10m   +0  15m   +0  mean -0.04 min
+  F6  Benny -> beach in one move: 1 fade not 2, win card 3 s,  3m   +0  5m   +0  10m   +0  15m   +0  mean +0.02 min
+  F7  Growth Spurt 2 goal 24 -> 20 (FillSpurt2 43-59 -> 30-38  3m   +0  5m   -0  10m   -0  15m   -0  mean -0.05 min
+  F8  no full-screen Starter Pack at GS2 (PopupsPerSession 0 + 3m   +2  5m   +1  10m   +1  15m   +0  mean +0.14 min
+  F9  spread the GS2 aftermath (DAY 1, favourite, POSES, promi 3m   +0  5m   +0  10m   +1  15m   -0  mean +0.04 min
+  F10 gifts / 50% free roll shown, never silent                3m   -1  5m   -1  10m   -1  15m   +0  mean -0.13 min
+  F11 Growth Spurt 3 goal 31 -> 28 (91-104 -> 80-93 reps)      3m   -0  5m   -0  10m   +1  15m   -0  mean -0.01 min
+  F12 spread the GS3 pile-up (AURAS / CREW / PUMP SHOP 45 s ap 3m   -0  5m   -0  10m   +0  15m   -2  mean -0.08 min
+
+sensitivity (all fixes vs current), patience median:
+   7 s: current 3m 21% 5m 18% 10m 7% 15m 0% (2.4m)   fixed 3m 60% 5m 53% 10m 29% 15m 1% (6.0m)
+  11 s: current 3m 37% 5m 33% 10m 20% 15m 4% (4.3m)   fixed 3m 78% 5m 69% 10m 48% 15m 7% (8.2m)
+  16 s: current 3m 52% 5m 46% 10m 32% 15m 11% (6.1m)   fixed 3m 83% 5m 72% 10m 53% 15m 17% (9.1m)
+busy servers (share of kids whose tutorial machine is taken): current vs F1
+  0.02: 3 min 53% -> 57%
+  0.06: 3 min 47% -> 57%
+  0.12: 3 min 38% -> 57%
