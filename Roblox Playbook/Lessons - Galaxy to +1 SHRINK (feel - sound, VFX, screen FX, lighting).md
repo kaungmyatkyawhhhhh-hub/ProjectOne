@@ -1020,3 +1020,10 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Badges come from the kit.
   - When a button moves into a drawer, every tutorial or tip that points at it must open or pin it first. Grep for the tile id.
   - When a model's look changes, re-dress every static copy in the world, re-stack it from its pegs and run an overlap check.
+
+## 2026-12-05 GYM ARC: a new system switched off in the tutorial; stopping after a side question
+- **Felt bad:** owner on the tutorial's Flat Bench: "where the new system at?" (still - / +). Then "why u stop? we are autopiloting".
+- **Cause:** the new plate rack had `not tutorial` guards, so the first machine every new player sees still showed the old picker. And after fixing the side question I ended the turn while the big playtest was still open.
+- **Rules:**
+  - A replaced system is replaced EVERYWHERE, the tutorial first (it is what every player sees). Grep the new module for `tutorial` guards when shipping it.
+  - A side question mid-task is answered inside the running work; the main task keeps going until done.
