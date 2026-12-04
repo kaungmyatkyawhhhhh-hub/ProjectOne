@@ -129,3 +129,47 @@ Each one is small and on its own. Order = do them in this order.
 - Lift a full set on the Flat Bench and a squat rack: one spot all set, nods + one Cheer at 10 reps.
 - Growth Spurt and a MAX OUT: Cheer + bubble.
 - Two flex trainers side by side: different poses, not in sync.
+
+## Built 4 Dec
+All 10 fixes are built in the Studio place (Edit). Not published, not saved to the cloud. Every changed spot has a `(4 Dec rework)` comment.
+
+**What changed, and where**
+- **TrainerFollowClient**
+  1. `RUN_FROM` 19, `WALK_PACE` 14.
+  2. In `step`: speed = your flat speed + (gap - 1) x 4, kept between WalkSpeed and CatchUpSpeed.
+  3. `state.settled`: once he arrives, he only moves again past 2.5 studs, and only while you stand still. `targetOf` keeps `state.restSpot` while your flat speed is under 1. It's dropped when you move, get on a machine, or are more than 12 studs away (teleport).
+  4. `apply(state, alpha, turn)`: the position eases at rate 20, the turn at rate 8.
+  5. The RenderStepped fade block is gone. A 0.5 s loop now sets `hideOwnTrainer` and the model attribute `HideOwn` (tutorial, 1v1 court; it skips the update while the menu is open).
+  6. `ANIM` has Cheer / Wave / Point, with `EMOTES` = Action priority, not looped. `play()` never stops an emote. New `emote()`: if he isn't in the Workspace yet it waits (`pendingEmote`, played in `step`). The Stepped hand poses skip while `emoteUntil` runs. Four hooks:
+     - Growth Spurt: Cheer + "YOU GREW!" (only when the number goes up).
+     - MAX OUT ok: Cheer + "WHAT A LIFT!".
+     - MAX OUT fail: fist pump + "Next time!".
+     - Level up: Point (`Remotes.Trainers` "LevelUp").
+     - Equip: Wave in `sayLine`.
+  7. `BODY.pose` / `BODY.gait` tables. `state.build`, `state.gait`, `state.flexEvery` (8-14 s) are set in `makeTrainer`. Flex uses his Config `pose` when PoseData has it, otherwise his body type's pose (Guard / Crossed use the fallback). The walk rate is x gait (Legs / Shoulders / Back 0.9, Lean 1.1).
+  8. In `onRep`: cheer every CheerEvery reps, 70% of the time. A 0.25 s neck nod on every rep (in the Stepped loop). A finished set = Cheer emote (the hand clap stays for PRs).
+  9. `wayBlocked()`: the chest ray, plus a knee ray at floor + 0.8. A knee hit doesn't count when the floor ahead is at most 1 stud higher (stairs / ramps). If blocked, he tries a 45° side-step left, then right, before he waits. `puff()`: one ParticleEmitter per trainer (`HumanoidRootPart.PuffAt.Puff`), Emit(12), deferred until after the jump on every pop and pop-in (not while he's hidden).
+  10. The machine spot is picked when the machine changes and once more 1 s later (the lifter is in place by then). After that, only when his spot is no longer `clearAt`, checked every 3 s. **Changed from the plan:** I kept the lifter's facing for scoring instead of the machine pivot. The 27 Oct owner fix ("trainer in front of the player") chose the lifter's facing on purpose, and the hopping is already fixed because the spot is no longer re-picked mid set. Also: the dead `Animate` script is destroyed in `makeTrainer`; head / StageTag / StageLight are cached in `state` (no FindFirstChild every frame); the floor ray is reused while his spot moves under 0.2 studs.
+- **TrainerCameraFade**: now the only fade.
+  - Every part goes through `SafeFade.Value`, and the MuscleMeshes skin layer stays at 1.
+  - `HideOwn` fades him to 1.
+  - Nothing happens while the menu is open. When the menu closes it re-applies, because MenuClient resets every part to 0, skin layers included.
+  - The stage glow (Highlight) stays off while he is faded: TrainerFollowClient checks `FadeWasOn` (before, the two scripts fought over it).
+- **Config/Trainers**: WalkSpeed 10, CatchUpSpeed 30, StuckSeconds 1.5, CheerEvery 5. No other gameplay numbers changed.
+
+**Checked in Play** (Coach Rex/PumpCoach + AeonCoach@3, TrainersShown 2; no script errors in the output)
+- Walking at 16: both trainers play **Walk** (rate 0.7-0.8) at a steady 6-8 studs, with no surge. Run only showed for a moment on a sharp turn.
+- Stopping: Idle within 0.5 s, no flicker. Spinning in place (8 x 45°): the trainers moved 0.00 studs.
+- Camera next to the trainers: the body is at 0.90 and all 13 inner skin / skin layer parts are at 1.00, so the clothes fade with him and no bare skin shows (screenshot).
+- Flat Bench, 2 sets: one spot the whole set (same X/Z for 30 s), a Cheer emote + "Great set!" at each set end, one cheer line in between.
+- Fake MAX OUT ok -> Cheer + "WHAT A LIFT!". Fake fail -> "Next time!". Fake Growth Spurt -> Cheer + "YOU GREW!". Fake level up -> Point (507770453) on that trainer. The emote ids load (Cheer is 2.5 s long).
+- Player 44 studs away: the trainers popped back beside him and the puff emitters were made.
+
+**Not checked**
+- Two flex trainers side by side, by eye (the rhythm is random per trainer, so it should hold).
+- The side-step round a bench, by eye.
+- The equip Wave (no equip was done in the test).
+- A real MAX OUT / real Growth Spurt (both were faked from the client / server).
+- A squat rack set.
+- The walk pace by eye: WALK_PACE may need 12-16 if the feet skate.
+- Side effect of the test: the fake MAX OUT fail showed the TITAN offer card once in that Play session (Studio only).
