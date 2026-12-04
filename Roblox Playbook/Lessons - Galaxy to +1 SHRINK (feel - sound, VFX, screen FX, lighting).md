@@ -1002,3 +1002,21 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **What felt bad (owner):** "things are taking up the middle of the screen, ruining player experience" (the weight card, MAX OUT and AUTO REP beside REP on a phone).
 - **Cause:** REP still kept room above the jump button, which we had already hidden on machines, so the right column was too short and the layout fell back to "beside REP", toward the middle.
 - **Rule:** the middle of a phone screen belongs to the game. When a HUD column runs short, reclaim room on the edge first (hidden buttons' spots, smaller gaps) before letting anything move inward. When you hide a Roblox control, re-check every layout that measured around it.
+
+## 2026-12-05 GYM ARC: plates "ai sloppy", overlapping; tutorial pointing into a closed MENU
+- **What went wrong:**
+  - Plate numbers used a generic font instead of the game's own display font.
+  - A plate's hub and number face were not counted in its thickness, so it cut into the next plate.
+  - A locked tap teleported the player away.
+  - A bare "-" meant nothing to a kid.
+  - A home-made "x1" chip looked like a placeholder.
+  - A tip said "tap GENETICS" after that tile had moved into the MENU drawer.
+  - The world plate trees still used the old plates.
+- **Rule:**
+  - Every number on game art uses the game's display font.
+  - Space stacked parts by their widest piece.
+  - A locked item explains itself where you are (toast) and never moves you.
+  - Icon-only buttons get a word.
+  - Badges come from the kit.
+  - When a button moves into a drawer, every tutorial or tip that points at it must open or pin it first. Grep for the tile id.
+  - When a model's look changes, re-dress every static copy in the world, re-stack it from its pegs and run an overlap check.

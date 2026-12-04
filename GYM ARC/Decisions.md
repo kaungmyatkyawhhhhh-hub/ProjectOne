@@ -217,3 +217,18 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play at phone size 844x390: no overlaps, the middle is clear; 0 errors. Not checked on a real phone (Studio has no touch controls, so the fallback spot was used). ![[Research/Untitled Gym Game play 2026-12-04/36_phone_card_on_right_edge.jpg]]
 - **Where:** `Shared/UI/MachineHud` measure(). Backup `PickerPlates_Before5Dec.MachineHud_v10`.
 - **Don't:** put HUD cards beside the REP column on a phone; free vertical room first (the hidden jump button's spot).
+
+## 2026-12-05 (night, last) Plate font, no bar overlap, locked plate = message, REMOVE word, kit badge, tutorial arrows into MENU, plate trees rebuilt
+- **Decision:**
+  - Plate numbers (rack pictures and the 3D plates) use the game's display font (Montserrat Heavy Italic, the BAR BENDER tag font) with a dark outline, "45 LB".
+  - On the bar, each plate is spaced by its widest part (the hub and number face of the outer plate), so a 45 that shows past a 25 no longer cuts into it.
+  - Tapping a locked plate plays the "denied" sound and shows a toast ("140 LB PLATE · Buy it at the PLATE SHOP (Coach Dex's desk)"), with no teleport.
+  - The minus button is a kit red button that says REMOVE.
+  - The "x1" count is a kit tag (`Kit.Tag`).
+  - Tips that point at a menu tile (GENETICS, INVENTORY) take the tile out of the MENU drawer and point the gold arrow at it.
+  - All 13 plate trees are rebuilt with the new plates from their pegs: 11 plates each (3x45, 2x35, 2x25, 2x10, 2x5 where they fit), heaviest at the bottom, nothing overlapping.
+- **Reason:** owner: "where is the barbender font? ... looks ai sloppy", "its overlapping", "dont teleport to the plate shop when u click on that locked plate", "the remove plate button is just a - ... a kid knows what it does", "the plate tree is using the old plates", "this type of style looks placeholdery" (x1), "the tutorial tells u to click genetics but u dont know where it is ... genetics button is now in the MENU".
+- **Where:** `Shared/UI/PlateRack`, `Shared/UI/PlateArt`, `PlateNumbersClient`, `PlateClient.build`, `ChapterTipsClient.pointAt`, workspace PlateTree / machine-peg PlateNN models. Backups `ServerStorage.PickerPlates_Before5Dec.*_v10/_v11`, `ServerStorage.OldPlates_Before5Dec` (incomplete: one copy per path).
+- **Checked (Play, Flat Bench):** 45 + 25 a side, no cut-in; the locked 140 toast shows and you stay on the bench; phone 844x390 rack + REMOVE with no overlaps; 380 static plates with 0 overlaps. The "Error" sound didn't exist, so it now uses "Denied". ![[Research/Untitled Gym Game play 2026-12-04/37_plate_trees_new_plates.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/38_bar_45_25_no_overlap_rack.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/39_locked_plate_toast.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/40_phone_rack_remove.jpg]]
+- **Not checked:** the GENETICS/INVENTORY arrow in a real new-player run (the code compiles).
+- **Don't:** teleport a player for tapping a locked item; leave a tutorial step pointing at a tile that's hidden in a drawer.
