@@ -210,3 +210,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** owner: "the plate rack is small". One column of 8 plates can't be big without running into STOP.
 - **Checked:** PC and phone 844x390 in Play, no overlaps; tap +10, then REMOVE, gives back 2x45; 0 errors. ![[Research/Untitled Gym Game play 2026-12-04/34_rack_2col_big_pc.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/35_rack_2col_big_phone.jpg]]
 - **Where:** `Shared/UI/PlateRack` (COLS, PANEL_W, place). Backup `PickerPlates_Before5Dec.PlateRack_v10`.
+
+## 2026-12-05 (night, later) Phone: the weight card stays on the right edge, REP in the jump button's spot
+- **Decision:** on a touch screen REP's bottom lines up with the (hidden) jump button's bottom (fallback `MachineHud.TouchRepBottom = 24`), instead of sitting 12 px above it (`TouchLift` 150 before the controls are known). The weight card, AUTO REP and MAX OUT then fit in the right column above PUMP / REP and never go beside them in the middle. TALENT goes back left of PUMP.
+- **Reason:** owner (phone screenshot): "the 2nd pic things are taking up the middle of the screen, ruining player experience". The jump button has been hidden on machines since 4 Dec (JumpButtonClient), so its spot was free.
+- **Checked:** Play at phone size 844x390: no overlaps, the middle is clear; 0 errors. Not checked on a real phone (Studio has no touch controls, so the fallback spot was used). ![[Research/Untitled Gym Game play 2026-12-04/36_phone_card_on_right_edge.jpg]]
+- **Where:** `Shared/UI/MachineHud` measure(). Backup `PickerPlates_Before5Dec.MachineHud_v10`.
+- **Don't:** put HUD cards beside the REP column on a phone; free vertical room first (the hidden jump button's spot).

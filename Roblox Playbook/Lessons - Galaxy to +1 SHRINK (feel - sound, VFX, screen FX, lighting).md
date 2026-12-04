@@ -997,3 +997,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** the rack stored only a weight and re-split it into "best" plates on every refresh, so the player's own choice was overwritten. The locked pass button was hidden by a "calm offers" rule until Growth Spurt 3, so most players never saw the pass.
 - **Fix:** the rack keeps the exact plates tapped (in order), REMOVE takes the last one, the bar draws that list, and the card shows its real total. The locked pass button shows from the start (not in the tutorial).
 - **Rule:** when the player builds something by hand (plates, a loadout, an outfit), store the player's own list, never a value recomputed from it. Test with "add 3, remove 1": the result must be the same 2. A locked pass button is an ad for the pass, so keep it visible outside the tutorial unless the owner says otherwise.
+
+### GYM ARC, 5 Dec: phone HUD card pushed into the middle of the screen
+- **What felt bad (owner):** "things are taking up the middle of the screen, ruining player experience" (the weight card, MAX OUT and AUTO REP beside REP on a phone).
+- **Cause:** REP still kept room above the jump button, which we had already hidden on machines, so the right column was too short and the layout fell back to "beside REP", toward the middle.
+- **Rule:** the middle of a phone screen belongs to the game. When a HUD column runs short, reclaim room on the edge first (hidden buttons' spots, smaller gaps) before letting anything move inward. When you hide a Roblox control, re-check every layout that measured around it.
