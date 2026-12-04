@@ -985,3 +985,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** earlier passes fixed the paint (textures, stripes, faces) and kept the shape; the FPS budget was spent on plate COUNT instead of plate QUALITY.
 - **Fix:** play the top rival first (Power Lifters: 2-4 thick bumpers, real colours, stamped number, steel hub). v6 = the smooth mesh for every plate, 2.4x thicker, max 8 a side, real bumper colours, a chrome hub; full detail only within 32 studs to pay for it.
 - **Rule for every game:** gym props (plates, dumbbells, bars) copy REAL proportions first (thickness / diameter, count on the bar), then colour, then paint. Spend the triangle budget on fewer, smoother pieces near the camera, not many low-poly ones. What the player loads in the UI must be what they see on the bar.
+
+## 2026-12-05 GYM ARC: plates named after metals ("BRONZE 100") instead of their weight
+- **What felt bad:** owner: "make it weight based names and not like silver bronze or anything. play untitled gym game".
+- **Cause:** the plate tiers were designed like loot rarities (Bronze ... Diamond); in a gym game a plate IS its weight.
+- **Fix:** names = the weight (100 LB ... 200 LB, like UGG's 50kg / 100kg / 1t shop); colour still tells the tiers apart.
+- **Rule for every game:** name real-world objects by what they are in real life (a plate by its weight, a car by its model), never by a rarity word. Rarity can be the colour, not the name. Never let two different items share one name.

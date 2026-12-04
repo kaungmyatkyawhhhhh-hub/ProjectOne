@@ -158,3 +158,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Then (5 Dec, owner: "yes, do it now"):** the bar shows exactly the rack's plates: one split `PlateLook.Split` (45/25/10/5, black 100s only to keep a side at 8 or fewer, forged steps = 100s in the tier's metal) used by `PlateClient` and `PlateRack` (cards 100/45/25/10/5 + next tier locked; counts always follow the bar). Checked in Play: 483 = BRONZE 100 x2 + 10 + 5 on both; a real tap to 275 = 45 x2 + 25 on both.
 - **Not done:** Refund not tested with a real save that has snacks. FPS of v6 plates on a phone not measured.
 - **Don't:** bring back thin plates or a second picker.
+
+## 2026-12-05 Forged plates are named by weight (100 LB ... 200 LB), not Bronze ... Diamond
+- **Decision:** PlateTiers names = the plate's weight: 100 / 120 / 140 / 160 / 180 / 200 LB (`plate` field = that weight; ids, colours, prices unchanged). A forged step's bar loads those plates; the free big plate is a teal 75 LB.
+- **Reason:** owner: "make it weight based names and not like silver bronze or anything. play untitled gym game" (its shop: 50kg, 100kg, 250kg, 500kg, 1t, 1.5t). The weights are the largest that still put at least one forged plate on every bar at every forged step (the lightest side per tier: 136 / 157 / 170 / 183 / 196 / 210 lb).
+- **Where:** `Config/PlateTiers` (names + plate), `Shared/PlateLook` (Split), `Shared/UI/PlateRack` (cards), `Config/UI`, `Config/LiveEvents`, Workspace Forge rack tags + numbers. Backup `ServerStorage.PickerPlates_Before5Dec.PlateTiers`.
+- **Checked:** Play: rack "100 LB x2 + 10 + 5" = the bar; next locked "140 LB"; 0 errors.
+- **Don't:** name plates after metals or gems again; two different plates with the same weight name.

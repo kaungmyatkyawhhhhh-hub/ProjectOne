@@ -43,3 +43,11 @@ Played for real (Roblox player): Gym Star Simulator, Gym Monster, Power Lifters,
 - Silver's sells AUTO WEIGHT as a pass: we have LOAD BEST free; fine.
 - Gym Star / Gym Monster show "Recommended: +0.5 per rep" under the weight: a clear gain number per rep. Worth copying on the card.
 - Everyone has a story intro now (Gym Monster, Gym League: school bully). Gym League has a body creator (start chubby).
+
+## Untitled Gym Game (5 Dec, owner: "make it weight based names and not like silver bronze ... play untitled gym game")
+![[12_ugg_weights_shop_named_by_weight.png]] ![[13_ugg_tutorial_slides.png]]
+- Its Weights Shop names every plate by its weight: 50kg (green), 100kg (yellow), 250kg (purple), 500kg (red), 1t (grey), 1.5t (black). Each heavier plate has its own colour and its own requirement ("1 Ton: 1 Million Strength, 25,000$"). No metal / gem names.
+- Also: cable machines first, then free weights; "Special Gyms" (Magma Gym x2 boost, seasonal x5); punching machines with a strength check.
+
+**Done (Studio):** the forged tiers are named by their plate: Bronze -> **100 LB**, Silver -> **120 LB**, Gold -> **140 LB**, Platinum -> **160 LB**, Ruby -> **180 LB**, Diamond -> **200 LB** (colours kept, save ids kept). A forged step's bar loads that plate (e.g. 547 lb = 140 + 45 + 45 + 10 + 10 a side). The free big plate is a teal **75 LB** (not 100, so it never shares a name with a Forge plate). Every text uses the name: "100 LB PLATES 3/13", "Buy 120 LB PLATES", "140 LB PLATES FORGED", the Forge rack's tags and plate numbers, the help text.
+![[28_rack_weight_names.jpg]]
