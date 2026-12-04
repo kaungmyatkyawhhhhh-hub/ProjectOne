@@ -991,3 +991,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** the plate tiers were designed like loot rarities (Bronze ... Diamond); in a gym game a plate IS its weight.
 - **Fix:** names = the weight (100 LB ... 200 LB, like UGG's 50kg / 100kg / 1t shop); colour still tells the tiers apart.
 - **Rule for every game:** name real-world objects by what they are in real life (a plate by its weight, a car by its model), never by a rarity word. Rarity can be the colour, not the name. Never let two different items share one name.
+
+### GYM ARC, 5 Dec: the plate rack swapped the player's plates; the pass button was hidden
+- **What felt bad (owner):** "they can just freely put on plates ... when i decrease from 3 45 lbs to 2, it become 1 120 lb and 1 45 lb"; "where is the auto train button that shows that it exists to show people that the gamepass exists?"
+- **Cause:** the rack stored only a weight and re-split it into "best" plates on every refresh, so the player's own choice was overwritten. The locked pass button was hidden by a "calm offers" rule until Growth Spurt 3, so most players never saw the pass.
+- **Fix:** the rack keeps the exact plates tapped (in order), REMOVE takes the last one, the bar draws that list, and the card shows its real total. The locked pass button shows from the start (not in the tutorial).
+- **Rule:** when the player builds something by hand (plates, a loadout, an outfit), store the player's own list, never a value recomputed from it. Test with "add 3, remove 1": the result must be the same 2. A locked pass button is an ad for the pass, so keep it visible outside the tutorial unless the owner says otherwise.
