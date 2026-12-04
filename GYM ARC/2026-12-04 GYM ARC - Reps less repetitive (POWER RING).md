@@ -98,3 +98,17 @@ Built on top of the existing weight ladder, so **no save migration** (`progress.
 - `.../04 Gym Monster/plates_unlocked.png`, `squats.png`: one row of plate cards, locked plates dark with a padlock, the total + Recommended above.
 - `.../05 Silvers Gym/workout_start.png`: "5 LB = ABOUT 3 REPS", "RECOMMENDED 0 LB · 8-12 REPS".
 Ours: the same layout in our kit. LOAD BEST = Auto Load, CLEAR = Remove Weights; forged plate tiers locked until forged (tap = Plate Forge).
+
+## Real-tap test (4 Dec, Studio, real mouse clicks on REP)
+| What | Result |
+|---|---|
+| Set ring, tap at 1.10 s | PERFECT!, server got "PERFECT" for rep 200 |
+| Taps at 1.22-1.26 s | GOOD (x3), server got "GOOD" |
+| Taps at 0.43-0.92 s, or none | MISS, server got "MISS" (no bonus) |
+| Taps in the first 0.2 s | ignored (Grace), as designed |
+| SECOND WIND (stamina empty) | "SECOND WIND" + 3 rings, 3 results reached the server |
+
+**Found:** a player who keeps tapping (most kids) hits the ring at 0.4-0.8 s: an early MISS that showed nothing, so nobody learns to wait. SECOND WIND lost all 3 rings in ~2 s that way.
+**Fixed:** a tapped miss says **EARLY** / **LATE** in quiet grey beside REP (picture: `Art/powerring_4dec/13_early_word_on_miss.jpg`); after a SECOND WIND miss the next ring waits 0.6 s more (`WindMissPause`). Re-tested with real taps: EARLY shows, the wind rings are ~1.5 s apart, 0 errors.
+**Notes:** UNBREAKABLE talent owners never get SECOND WIND (their reps go on at 0 stamina: correct). On PC, Space gets you off the machine (by design), so the ring is tapped with the mouse; the header line "Space taps" above is wrong for PC.
+**Still untested:** a real phone (touch), a controller.

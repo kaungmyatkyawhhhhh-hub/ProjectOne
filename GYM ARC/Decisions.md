@@ -128,6 +128,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** owner: "the reps get repetitive and thats the reason i dont play my own game of boredom". Reps were mashing + a random crit + a 10 s dead wait.
 - **Where:** `Shared/UI/PowerRing`, `Server/PowerRingService`, `Config/Gains.PowerRing`, small calls in MachineClient / MachineService; [[2026-12-04 GYM ARC - Reps less repetitive (POWER RING)]].
 - **Checked:** server EXP x3.0 / x1.5 on rep 10, SECOND WIND 3.2 s instead of ~9 s (taps faked with a Studio hook; real taps not tested).
+- **Real-tap test (4 Dec, later):** real mouse clicks on REP: PERFECT (tap at 1.10 s), GOOD x3 (1.22-1.26 s) and early/late MISSes all reached the server as claimed; SECOND WIND showed 3 rings and sent 3 results. Found: a masher's first tap after Grace ends every ring as a silent MISS (all 3 SECOND WIND rings gone in ~2 s). Fix: a tapped miss shows grey "EARLY" / "LATE"; after a SECOND WIND miss the next ring waits +0.6 s (`Gains.PowerRing.WindMissPause`). Backup `ServerStorage.PowerRing_Before4DecEarly`. On PC, Space gets you off the machine (by design), so PC players click.
 - **Don't:** punish a miss, or show the ring during Auto Rep / the tutorial.
 
 ## 2026-12-04 (night) No hard cap: plate rack + zones; better gym = more gains
