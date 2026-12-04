@@ -261,3 +261,25 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - compare a Roblox float property (UIScale, Transparency) with `==` to a decimal;
   - let a guide's Dex box hide inside windows (guides talk inside windows on purpose);
   - put a leaderboard behind a sign.
+
+## 2026-12-05 (night, last+3) Top-player pass 2: Star Track reachable, moments cover every full screen, arm wrestling framed
+- **Decision:**
+  - STAR TRACK gets a kit button in the HALL OF FAME choice window (top-left). Its old only button was on the old Hall screen, which now opens only when you enter.
+  - A player who can ENTER the Hall gets their Hall card at TAP TO GROW priority (100), above the 24 h launch countdown card (90).
+  - `UIBus.MomentGuis` adds AlterReady, HallCeremony, IntroCutscene, StoryScene and ArmWrestle. The news windows, the Agency card and Dex's "come back tomorrow" line also ask `UIBus.MomentOn()`.
+  - Dex's line waits 2 s after any window change; a window opening over it hides it and it plays later. Story captions hide while a window is open.
+  - One-time news windows keep a 2-minute gap (`UIBus.NewsGap`).
+  - **Kit text-fit fallback:** the size cap is multiplied by the label's UIScales (it counted screen px), and a still-shrunk window is measured later.
+  - Star Track stars are a ★ glyph in the tier colour (the gold star picture tinted cyan came out green). One wording: "Keep 1 Legacy card".
+  - The TITAN offer card clears the height bar and re-places itself while showing; it waits for moments and top cards.
+  - Arm wrestling, while seated: the camera keeps back by body size and your own name tag hides. A time result says who was ahead ("Big Lou was ahead at the end. Tap fast to push!"); the opponent lines are 13 px light text.
+  - Hall window 376 tall (KEEPS line was on the edge); KEEP GOING at 100% says "Alter 16 is ready".
+  - Also: the hotbar hides on the runway (and for spectators rating), judges' name tags no longer overlap, the old posing stage's emote prompt is gone.
+- **Reason:** owner: "u are basically replacing me": everything testable gets tested and fixed, not listed. All seen in Play as a top player (5B EXP, alter 15, ★12, phone 844x390).
+- **Where:** `Shared/UI/UIBus`, `Shared/UI/Kit` (fallback fit), `HallChoiceClient`, `ProgressClient` (card priority), `StarTrackClient`, `Config/HallOfFame` (TrackLegacy), `StoryClient` (caption), `TourClient` (promise line), `AgencyClient`, `OfferClient`, `RunwayClient`, `SocialClient` (arm wrestling), `HotbarClient`, `NpcService`, `TownService`.
+- **Checked:** each fix re-run in Play; 40 s seated at a table with nothing else opening; a tapped win vs Tess (+100); Star Track tile names full size; 0 script errors. Screenshots: [[Playtests/2026-12-05 GYM ARC - Fresh player to top-5 playtest]].
+- **Don't:**
+  - give a screen its only entrance on another screen that can become unreachable;
+  - let a countdown card outrank a card the player must act on;
+  - tint a coloured picture to make another colour (tint a white/neutral shape);
+  - cap TextScaled text in screen px without the UIScale.

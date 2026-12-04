@@ -1038,3 +1038,13 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Never compare float properties with `==` to a decimal; use `<` or `>` with a margin.
   - When a stat's unit changes, grep every board and score formula that packs it.
   - A guide or tour box that talks inside windows must not be hidden by "window open" rules. Make the popups wait instead.
+
+## 2026-12-05 GYM ARC: second top-player pass (owner: "u are basically replacing me")
+- **What went wrong:** I ended the first pass with "not tested" items I could test myself. The second pass found the worst bugs of the night in exactly those items: STAR TRACK unreachable, a news window over a live arm-wrestling match, the top player's Hall card hidden behind a countdown card.
+- **Rules:**
+  - "Not tested" is not a report line for anything Studio can reach. Test it, then report.
+  - The moment list must hold every full-screen thing that is NOT a Kit window (own ScreenGuis: alter question, ceremonies, story scenes, mini-games). Grep for the other scripts' private BUSY / COVERS lists and merge them into the shared one.
+  - A gap between two windows (one closes, the next opens) is a hole every "wait for no window" check falls into: also wait a short settle time after any window change.
+  - Mini-games with a follow camera: check them with the biggest body the game allows; hide the player's own overhead tag in them.
+  - A UITextSizeConstraint counts screen pixels; a label's TextSize counts design pixels before UIScale. Multiply.
+  - A tinted image only darkens: gold art x cyan = green. Recolour a white shape or a glyph instead.

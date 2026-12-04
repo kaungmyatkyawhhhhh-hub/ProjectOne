@@ -36,11 +36,19 @@ Christmas update (launch Sat 5 Dec 15:00 UTC). The owner publishes; Claude never
   - the card says "WEIGHT 2/12";
   - no LIFT-OFF in the tutorial;
   - intro / Benny / roll camera fixes.
+- 5 Dec top-player pass 2 (same note, [[Decisions]] "last+3"):
+  - STAR TRACK button in the Hall window (it was unreachable);
+  - the Hall card beats the launch countdown card when you can enter;
+  - alter question, ceremonies, story scenes and arm wrestling are moments: nothing opens over them;
+  - news windows 2 minutes apart; Dex's line and story captions never sit on a window;
+  - Kit fix: shrunk-to-fit text no longer 1.6x too small on phones;
+  - Star Track stars in true tier colours;
+  - arm wrestling: camera framed for big bodies, own name tag hidden, honest result line, readable opponent lines;
+  - TITAN card clears the height bar; hotbar off on the runway; judges' tags apart.
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
 ## Open
-- **Not tested:** a real phone (ring, rack, jump button), a real controller, 2 players, the F prompt for the PLATE SHOP by hand, v6 plates' FPS on a phone.
-- **Join pile-up for high players:** NEW: ALTERS, then the AGENCY card, then a trainer roll. They queue, but there are many; thin them after launch.
+- **Needs the owner:** a real phone (ring, rack, jump button), a real controller, 2 real players, the F prompt for the PLATE SHOP by hand, v6 plates' FPS on a phone.
 - **Owner, Creator Hub:**
   - the Christmas products (Holiday Pass 399, cane packs, restore-a-present);
   - the config keys, including Xmas_CaneMult;
