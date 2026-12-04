@@ -172,3 +172,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Config/PlateTiers.NeedExp`, `PlayerData.BuyPlateTier`, `PumpShopService` (ShopTitle / ShopKey prompt, GoForge -> Dex), `PlateForgeUI` (window), `Workspace.Gym.StarterGym.Props.FrontDesk` (Counter tag, DeskSign face fixed), texts in MachineClient / NextGoalClient / PlateRack / Config.UI / Config.PumpShop. Backups `ServerStorage.PickerPlates_Before5Dec`. [[Research/Untitled Gym Game play 2026-12-04/00 Untitled Gym Game - plate system, looks, buying (played)]]
 - **Checked:** Play: window on PC + phone size, requirement ticks, BUY reason, 0 errors; desk sign reads PLATE SHOP.
 - **Not done:** grip-plate shapes per band, more / free early plates, the rack as plate pictures; pressing the F prompt by hand (the test tool's keys don't reach Roblox's prompt UI).
+
+## 2026-12-05 Grip plates, plate pictures in the rack, 100 LB free
+- **Decision:** forged plates (100-200 LB) are tri-grip plates (CSG union `GymAssets.PlateGrip`); free plates stay round bumpers. One UI plate drawing `Shared/UI/PlateArt` for the shop + rack. The rack's cards are plate pictures (tap = add a pair, "x2" badge), buttons LOAD BEST + REMOVE (outer plate off). 100 LB costs 0 coins (EXP only).
+- **Reason:** owner: "Yes, build them" (grip-plate looks, early free plates, the rack as plate pictures with remove-last, from the Untitled Gym Game study).
+- **Where:** `Shared/PlateLook`, `PlateClient` (Grip pool), `Shared/UI/PlateArt` (new), `Shared/UI/PlateRack`, `PlateForgeUI`, `Config/PlateTiers` (Bronze price 0). Backups `ServerStorage.PickerPlates_Before5Dec` (PlateRack_v7 ...).
+- **Checked:** Play: bar shows grip 100s, rack taps / REMOVE exact, shop grip art + FREE, PC + phone, 0 errors.
+- **Not done:** more plate steps (needs the weight ladders rebuilt; after launch).
