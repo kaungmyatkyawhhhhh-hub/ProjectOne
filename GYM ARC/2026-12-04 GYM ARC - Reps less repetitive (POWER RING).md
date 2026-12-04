@@ -66,3 +66,29 @@ The idea: the weight picker becomes a plate rack. Tap 45 / 25 / 10 / 5 to add a 
 - Above it: reps grind slower; past ~120% it fails, which is MAX OUT's job.
 - The forged plate tiers (Bronze ... Diamond) become the plates you can put on the rack.
 Why later: it rewrites the weight ladder that saves, plate tiers, MAX OUT, lift ranks and quests all read. That's 1-2 days of work plus a save migration, too risky the day before launch. First build after the launch week, with a kid-sim pass on the picker.
+
+## DECISION (owner, 4 Dec evening): build it NOW, before the launch
+Owner: "we have to change now because im spending 200 usd on ads". Owner asked for an opinion; Claude picked "plate racking + gym boosts, no hard cap", building it in two steps, and the owner chose to build it now instead of after the launch.
+Built on top of the existing weight ladder, so **no save migration** (`progress.selected` stays a tier index).
+
+### A. No hard cap: the working max and the zones
+- **Working max** = today's `Machines.UsableTier` (muscle level + owned plate tiers). Nothing about how levels grow changes.
+- A player may select heavier tiers, up to the last tier whose weight is ≤ 130% of the working max's weight (and still only plate tiers they own).
+
+| Zone | Weight vs working max | Reps | Gains per rep | Fail |
+|---|---|---|---|---|
+| GREEN "GOOD WEIGHT" | ≤ 100% | normal | that tier's | never |
+| ORANGE "HEAVY" | ≤ 115% | x1.3 slower (a grind) | that tier's (more) | never |
+| RED "TOO HEAVY?" | ≤ 130% | x1.6 slower | that tier's | 1 in 3 reps fails: 30% of the gains, a struggle + bar dip, no stamina back |
+| locked | > 130% | - | - | "MAX OUT it first" |
+
+- Net effect per second: ORANGE about +10%, RED about break-even. The best spot is just over your max. That's the skill.
+- Server decides everything (clamps `selected`, rolls the fail, applies the slowdown); the client only shows it.
+
+### B. The plate rack (the weight card)
+- The weight card gets a row of plate buttons, 45 / 25 / 10 / 5 (a pair each tap), plus "−" to take the last pair off and a "LOAD BEST" button (= the working max).
+- A tap moves the target weight; the selection snaps to the heaviest ladder tier ≤ the target. The bar's plates already draw from the tier (existing code).
+- The card shows the zone colour and word (GOOD WEIGHT / HEAVY / TOO HEAVY?) and the working max ("YOUR MAX 627 LB").
+- Only existing kit components (Theme.Button, card / pill styles). Phone size checked.
+
+### C. Gym boosts: already done (table above)
