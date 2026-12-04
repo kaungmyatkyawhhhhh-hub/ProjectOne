@@ -179,3 +179,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared/PlateLook`, `PlateClient` (Grip pool), `Shared/UI/PlateArt` (new), `Shared/UI/PlateRack`, `PlateForgeUI`, `Config/PlateTiers` (Bronze price 0). Backups `ServerStorage.PickerPlates_Before5Dec` (PlateRack_v7 ...).
 - **Checked:** Play: bar shows grip 100s, rack taps / REMOVE exact, shop grip art + FREE, PC + phone, 0 errors.
 - **Not done:** more plate steps (needs the weight ladders rebuilt; after launch).
+
+## 2026-12-05 Plates: one tap, steel, weight numbers in a ChatGPT font; forearms smaller; calmer trainers; leaderboard heads + scroll
+- **Decision:** the plate rack opens by itself on plate machines and stays open while lifting; plates sorted light -> heavy; plates are painted steel (Metal + 0.2 reflectance, not the chrome variant); every plate shows its weight on its band in the new ChatGPT plate font (`Shared/UI/PlateFont`, also the rack + total); forearm look max 2 -> 1.5; trainer cards calm (dark face, edge colour, small stage word, no pips / effects); leaderboard wall: head pictures + 25-row scroll.
+- **Reason:** owner's 8 notes of 5 Dec (see [[Art/PlateFont_5dec/README]]).
+- **Where:** PlateRack, MachineClient (no fold on lift), PlateLook (steel, Rim number), PlateClient, PlateNumbersClient, PlateTiers.DigitIds, PlateFont (new), Config/Muscles, TrainerTile, WorldBoardsClient (+ board SurfaceGuis Active). Backups `ServerStorage.PickerPlates_Before5Dec`.
+- **Checked:** Play PC + phone, 0 errors; leaderboard filled with test rows (TestLeaderboards, cleared after).
+- **Not checked:** scrolling the wall boards by hand with a mouse / finger; the '8' glyph was still in moderation review.
