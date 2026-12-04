@@ -204,3 +204,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared/UI/PlateRack` (platesFor, publish, fromWeight, change, REMOVE, place), `PlateClient.wanted`, `MachineClient.refreshTier`, `Shared/UI/MachineHud` (setAuto, apply), `TalentClient.update`. Backups `ServerStorage.PickerPlates_Before5Dec.*_v9`.
 - **Checked (Play, Flat Bench):** 3x45 -> REMOVE -> 2x45 on rack and bar; +10 +25 -> 45 45 25 10; REMOVE -> the 25 comes off; 100 over the max refused; card 245 = plates; phone 844x390 and PC: no overlaps, 0 errors. ![[Research/Untitled Gym Game play 2026-12-04/31_free_rack_remove_2x45.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/32_free_rack_245_real_total.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/33_free_rack_phone.jpg]]
 - **Don't:** re-split a hand-loaded bar on refresh. Other players see the server's weight step (the canonical plates), not your exact loadout.
+
+## 2026-12-05 (night, later) The plate rack is a bigger 2-column grid
+- **Decision:** the rack shows 2 plates a row (UIGridLayout, `COLS = 2`), and it scales to fill the space from under the NEXT card down to just above STOP (PC) or the boost row (phone), up to 1.4x. On PC a plate is now about 80 px (was about 55). The locked plate shows its weight once (the extra label under the padlock is hidden).
+- **Reason:** owner: "the plate rack is small". One column of 8 plates can't be big without running into STOP.
+- **Checked:** PC and phone 844x390 in Play, no overlaps; tap +10, then REMOVE, gives back 2x45; 0 errors. ![[Research/Untitled Gym Game play 2026-12-04/34_rack_2col_big_pc.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/35_rack_2col_big_phone.jpg]]
+- **Where:** `Shared/UI/PlateRack` (COLS, PANEL_W, place). Backup `PickerPlates_Before5Dec.PlateRack_v10`.
