@@ -1027,3 +1027,14 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Rules:**
   - A replaced system is replaced EVERYWHERE, the tutorial first (it is what every player sees). Grep the new module for `tutorial` guards when shipping it.
   - A side question mid-task is answered inside the running work; the main task keeps going until done.
+
+## 2026-12-05 GYM ARC: a top-player playtest found pile-ups and an invisible window
+- **What went wrong:**
+  - Each pop-in had its own "am I allowed?" check, and none of them counted an open window or Dex talking. So the starter card, the daily claim and the Runway invite stacked up, and the Agency card opened under Dex's line.
+  - A prewarm restored a UIScale only when `Scale == 0.01`. A UIScale is a 32-bit float, so that never matched, and a window later opened as a dot behind the blur.
+  - A per-muscle wall board kept an old score formula after EXP replaced levels (#1 showed "0 exp").
+- **Rules:**
+  - One shared "moment" check decides what may show. Add every big thing (a window, a talking coach, a cutscene) to it, not to each pop-in.
+  - Never compare float properties with `==` to a decimal; use `<` or `>` with a margin.
+  - When a stat's unit changes, grep every board and score formula that packs it.
+  - A guide or tour box that talks inside windows must not be hidden by "window open" rules. Make the popups wait instead.

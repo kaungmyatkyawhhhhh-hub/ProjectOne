@@ -239,3 +239,25 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `ReplicatedStorage.Shared.UI.PlateRack` (canRack, Open, auto-open).
 - **Checked:** Play as FreshPlayer: card shows the PLATES button, the rack opens with 5/10/25/45 and the locked 100 LB.
 - **Don't:** bring - / + back on plate machines in any mode.
+
+## 2026-12-05 (night, last+2) Top-player playtest: one thing on screen at a time, windows fixed, stale wall retired
+- **Decision:**
+  - An open Kit window is a moment (`UIBus.MomentOn`), and so is Dex talking in a tour. During a moment these hide or wait: the starter card (it also waits for any top card), the off-screen goal arrow and SKATE. Automatic popups wait for the moment to end.
+  - The window shade fades on all four sides (a CanvasGroup).
+  - The loading-screen window prewarm restores scales with `< 0.05`, not `== 0.01`, and runs one pass at a time. Every window resets a shrunk root when it opens.
+  - The "Strongest lifters" muscle wall over Dex's desk is retired to `ServerStorage.Retired`, and its 6 store writes per player are gone.
+  - The weight card says "WEIGHT 2/12", not "Tier".
+  - No LIFT-OFF card or calls in the tutorial or Chapter 1.
+- **Reason:** owner: "test ... to a maxed out top 5 leaderboard player", "even the smallest details". These were seen in Play:
+  - the starter card next to the Christmas window and the Runway invite;
+  - three cards at once;
+  - Dex's box over the Agency window;
+  - a hard dark box behind every window;
+  - a blurred screen with an invisible window;
+  - the wall's #1 showing "0 exp" (its spurts*10000 + level score broke when groups moved to EXP), half hidden behind the COACH DEX sign.
+- **Where:** `Shared/UI/UIBus` (MomentOn), `Shared/UI/Kit` (vignette, PrewarmAll/PrewarmPass, modal.open), `Shared/UI/GuidePath`, `SkateClient`, `StarterPackClient`, `ServerScriptService.Server.ShowOffService`, `MachineClient` (tier tag), `MaxOutClient`.
+- **Checked:** Play as a top test player (201M EXP, alter 15, ★12): soft shade, SKATE hidden behind windows, popups wait for Dex's tour line, no shrunk windows after the loading screen, 0 errors. Note: [[Playtests/2026-12-05 GYM ARC - Fresh player to top-5 playtest]].
+- **Don't:**
+  - compare a Roblox float property (UIScale, Transparency) with `==` to a decimal;
+  - let a guide's Dex box hide inside windows (guides talk inside windows on purpose);
+  - put a leaderboard behind a sign.
