@@ -35,8 +35,10 @@ Played for real (Roblox player): Gym Star Simulator, Gym Monster, Power Lifters,
 2. **Plates v6:** every plate is the smooth imported plate mesh (raised band, recessed face, bevelled rim), 2.4x thicker, at most 8 a side (an even pick along the stack, the outer plate kept), real bumper colours (45 blue, 25 yellow, 10 green, 35 orange, 55 red, 5 steel), forged tiers in their metal colour with more shine the higher the tier, a chrome hub collar on the outer plate. Full detail within 32 studs (was 60), one cylinder a side further out.
 ![[22_ours_AFTER_plates_v6.jpg]] ![[23_ours_AFTER_card_pc.jpg]] ![[24_ours_AFTER_card_phone.jpg]]
 
+3. **The bar = the rack (5 Dec, owner "yes, do it now").** One split (`PlateLook.Split`) decides a bar's plates and both use it: 45 / 25 / 10 / 5, plus 100 LB plates when a side would pass 8 plates (black), and on a forged step 100s in the tier's metal (BRONZE 100 ...). The rack's cards: 100 (black or the forged metal), 45, 25, 10, 5, the next forged tier locked (tap = Plate Forge); its counts always follow the bar. Over 8 a side (only the top Powerlifting / Gem weights: 9-11) the plates get a bit thinner, never dropped. Bronze = #B8691C with little shine (more shine read pink).
+![[25_rack_equals_bar_483.jpg]] ![[26_rack_equals_bar_275.jpg]] ![[27_bronze_100s_close.jpg]]
+
 ## Not done / ideas for later
-- The rack's counts (45s) and the bar's forged plates (bronze 18 lb plates) still differ above 365 lb. A full fix = draw the bar from the rack's plates, with the forged tier as the 45s' skin. Bigger change; after launch.
 - Gym Monster's auto-switch to a newly unlocked weight (we already move you up when you're on your best).
 - Silver's sells AUTO WEIGHT as a pass: we have LOAD BEST free; fine.
 - Gym Star / Gym Monster show "Recommended: +0.5 per rep" under the weight: a clear gain number per rep. Worth copying on the card.
