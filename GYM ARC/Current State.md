@@ -1,6 +1,6 @@
 ---
 tags: [gymarc, handoff]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # GYM ARC: current state (read first, update last)
 
@@ -28,6 +28,7 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 - Not tested: the ring on a real phone, the jump button on a real phone, zone bonus after the cut (x1.05 / x1.15).
 - 5 Dec (early): ONE weight picker = the plate rack (- / + gone on plate machines, PLATES in +'s spot), plates v6 (smooth, thick, max 8 a side, real bumper colours, chrome hub), trainer feeding removed (snacks refunded in coins). The bar now shows exactly the rack's plates (PlateLook.Split; forged steps = the tier's plate). Forged tiers are named by weight: 100 / 120 / 140 / 160 / 180 / 200 LB (owner, like Untitled Gym Game); the free big plate is a teal 75 LB. Rival study: [[Research/Gym games study 2026-12-04 (weights + plates)/00 Gym games study - weights + plates]]. Not tested: v6 FPS on a phone, the snack refund on a real save.
 - 5 Dec: PLATE SHOP at Coach Dex's desk (F), buy plates with EXP + coins (server-checked), shop window = plate grid by weight with silhouettes (like Untitled Gym Game). Then: forged plates are grip plates (handle cut-outs), the rack = plate pictures (tap adds, REMOVE takes the last), 100 LB free. Not done: more plate steps (after launch). Test the F prompt by hand.
+- 5 Dec night: the rack loads plates freely (what you tap stays on the bar, REMOVE takes the last one, the card shows the real total), the locked AUTO REP (PASS) button shows from the start, phone layout fixed (rack, STOP, TALENT). See [[Decisions]].
 - **Owner: save + publish the place** (all of the above lives only in the open Studio until then).
 
 ## Tests run
