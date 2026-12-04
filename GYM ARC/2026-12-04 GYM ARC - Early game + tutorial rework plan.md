@@ -220,3 +220,40 @@ The overload fixes (#7 #9 #10 #13 #14) don't move stay in this model. They fix m
 4. **At GS2.** No full-screen pack. DAY 1 and favourite are 20 s apart. Open MAX OUT during a FULL! NEXT: no teleport.
 5. **Gifts at 2:00 and 4:00.** They show after the chapter. The 50% toast says FREE ROLL.
 6. **0 script errors.** Then the overstimulated-kid logger on GS1, GS2 and GS3.
+
+## Built 4 Dec (Studio, not published, not committed)
+Every patch: plain find/replace, `loadstring` before save, ScriptEditorService:UpdateSourceAsync. No new top-level locals in TutorialClient (register limit): the new rep rule lives in `GuidePath.RepCounts`.
+
+| # | What changed | Where |
+|---|---|---|
+| 1 | Dex's box holds the auto-dash 3 s at most (was 10) | TutorialClient autoGo delay |
+| 2 | A rep counts on the step's machine, the machine the arrow led to instead, or any machine of the same muscle group. A reps step now times out, counting only seconds OFF a counting machine. Timeouts: Squat/Crunch/PullUp lift 60 → 45, beach 150/180 → 60 | new `GuidePath.RepCounts`; TutorialClient RepResult, REP CARD, timed loop; Config/Onboarding |
+| 3 | `TapHintDelay` 3 → 2; the hand no longer waits for the band | Config/Onboarding, TutorialTapsClient |
+| 4 | A blocked auto-dash clears `autoGoneFor` and retries (autoGo steps refresh every 0.5 s); blocked by `WindowOpen` too. FULL! NEXT and the GS1 auto GO TRAIN never move you while a window (MAX OUT included) is open | TutorialClient, ProgressClient |
+| 5 | GS2 full-screen Starter Pack returns early when `PopupsPerSession <= 0` or `UIBus.CalmOffers()` | StarterPackClient |
+| 6 | "Trial over: keep AUTO REP?" no longer wipes the card on screen: waits (max 180 s) for no tutorial / calm period / other card, else dropped | OfferClient |
+| 7 | GoBeach teleports straight to Coral (`teleport = "Bully:Coral"`, no autoGo / Gym:Beach fade); MeetCoral has no teleport; MeetCoral's timeout doesn't count during a story scene; Benny's win card 3 s (others keep 6); FREE TRAINER chip only after BeachChest (`Onboarding.BeachChestStep`) | Config/Onboarding, TutorialClient stepLive, StoryClient, NextGoalClient |
+| 8 | `Notify.SetBand(text, again)`: `again` skips the once-a-minute rule; TutorialClient's repeat uses it; `BandAgain` 12 → 10 | Notify, TutorialClient |
+| 9 | No Dex box on Grow2; no Dex box flash mid-dash (`and not walking`); Goal step = 1 s beat (`seconds`), no "TAP IT" spotlight | Config/Onboarding, TutorialClient |
+| 10 | The GrowthSpurt1 step is quiet like the tutorial (LVL / weight / milestone / plain toasts dropped) | Notify push |
+| 11 | Playtime gifts paid during the tutorial are held and shown after it, in order, without the stale "Next in N min". 50% milestone payload carries `rolls`; its toast says "+1 FREE ROLL" and uses key `spurtroll` (shows in the tutorial). ROLL READY chip also lights for free rolls. Chapter tips (INVENTORY, GENETICS) wait while the tutorial or a moment runs instead of being saved unseen | PlaytimeClient, SpurtMilestoneService, ProgressClient, RollChipClient, ChapterTipsClient |
+| 12 | GS2 `requiredLevel` 24 → 20 | Config/GrowthSpurts |
+| 13 | `UIBus.WaitTurn` non-front slot = quiet end + FirstGap + AfterGap (DAY 1 and favourite 20 s apart); come-back promise at GS2 (was GS1); come-back line says the real roll count ("3 FREE trainer rolls") | UIBus, RetentionService, ComeBackClient |
+| 14 | `Guides.Gap` 30 → 45; a guide's timeout counts only while it's on screen (cap 4x); TITAN card 120 s after a GROW (was 6); Starter Pack side card hidden for 120 s after any GROW (`UIBus.LastGrowAt`) | Config/Guides, GuideClient, OfferClient, StarterPackClient |
+| 15 | Funnel names: 05 "8 bench reps" (FillBar), 06 "off the bench (pick)" (StopBench), 09 "2nd muscle 5 reps" (CrunchLift), 10 "3rd muscle 5 reps" (PullUpLift), 12 "Growth Spurt 1 step"; 12 + 13 logged at the GrowthSpurt1 step's start. Intro PLAY shows after `Onboarding.CutsceneSkipAfter` (1 s) | Server.Analytics, IntroCutscene |
+
+**Verified in Play (FreshPlayer, PC window; FreshPlayer set back to nil after):**
+- Intro: PLAY pill shows early; intro funnel 1-2-3 logged.
+- Didn't tap Dex's box: on the Flat Bench 6.1 s after the box appeared (was up to ~13 s).
+- Didn't tap REP: the hand was already on REP when checked (≤2 s).
+- PICK screen, LEGS, dash to the Squat Rack. Then left the rack with 1/5 reps: the step moved on at 45.8 s (it stuck forever before), next pick, dash, 5 crunches, auto-leave, pull-ups, Goal 1 s, GS1 step: quiet HUD, GROWTH SPURT strip only.
+- `GuidePath.RepCounts`: Leg Press counts for the Squat Rack, Flat Bench doesn't; Incline Bench counts for beach CHEST, Lateral Raise doesn't.
+- GS1 → Benny (3 s win card) → GoBeach: ONE teleport (264 studs) straight to Coral, MeetCoral → BeachChest 2.5 s later, then dash to Push-Ups.
+- Beach 4 x 10 reps: GS2 bar at 85% after them (FillSpurt2 short), GS2 GROW. Chapter 1 done in 4.5 min (`Tutorial_Chapter1_Done`).
+- After GS2: held PLAYTIME GIFT toast showed; no full-screen Starter Pack in the 35 s after GS2.
+- Funnel log in order: 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.
+- Console: 0 script errors.
+
+**Not verified in Play (code only):** a second client on every Squat Rack (covered by the RepCounts check + the 45 s timeout run); MAX OUT open during FULL! NEXT; DAY 1 vs favourite 20 s gap; Trial-over card timing; GS3 pile-up (#14); the 50% "+1 FREE ROLL" toast on screen; phone-size screenshots. The held-gift order fix (shown in arrival order, no stale "Next") was made after the run.
+
+**Skipped on purpose:** first pick 15 s → 6 s (in the sim row, not in the TOP 15; `FirstPickAfter = 15` is an owner choice from 26 Nov). Rejoin mid-lift (minor). A failed `GuidePath.Teleport` inside an auto-dash still doesn't retry (only a blocked one does). The FirstGrowthSpurt funnel logs its step 13 after 13a-c (as before).
