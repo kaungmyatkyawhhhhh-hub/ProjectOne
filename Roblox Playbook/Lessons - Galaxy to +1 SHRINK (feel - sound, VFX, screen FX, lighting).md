@@ -979,3 +979,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Set `EnvironmentSpecularScale` near 1 so metal picks up the sky / room.
   - Check it with a before/after screenshot from the player's camera.
   - Watch phone FPS: MaterialVariants are cheap; Reflectance on thousands of parts and extra lights are not.
+
+## 2026-12-05 GYM ARC: plates "very ugly" again (third time), fixed by copying real proportions
+- **What felt bad:** owner: "our plate rn look very ugly". 13 plates a side, each 0.075 studs thick on a 2.5-stud face, 12-sided for FPS: a roll of coins with faceted edges. The rack also said "45 x4" while the bar showed bronze discs.
+- **Cause:** earlier passes fixed the paint (textures, stripes, faces) and kept the shape; the FPS budget was spent on plate COUNT instead of plate QUALITY.
+- **Fix:** play the top rival first (Power Lifters: 2-4 thick bumpers, real colours, stamped number, steel hub). v6 = the smooth mesh for every plate, 2.4x thicker, max 8 a side, real bumper colours, a chrome hub; full detail only within 32 studs to pay for it.
+- **Rule for every game:** gym props (plates, dumbbells, bars) copy REAL proportions first (thickness / diameter, count on the bar), then colour, then paint. Spend the triangle budget on fewer, smoother pieces near the camera, not many low-poly ones. What the player loads in the UI must be what they see on the bar.

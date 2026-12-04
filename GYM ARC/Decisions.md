@@ -149,3 +149,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** owner: metal "look plastic", "metal reflection makes the game look premium"; "remove their roblox jumpbutton ... make sure ... appearing again"; "the purple double outlines dont match".
 - **Where:** MaterialService.GymArc_Chrome (parts carry PreChromeColor), `JumpButtonClient`, `ProgressClient`.
 - **Don't:** use Reflectance or client-made MaterialVariants (they didn't render); upload textures under the group, not your own account.
+
+## 2026-12-05 One weight picker (the plate rack), plates v6, trainer feeding removed
+- **Decision:** machines with plates pick weight only with the plate rack: the card's - / + are gone, PLATES sits in +'s spot, a tap on the weight opens the rack, LOAD BEST stays. Plates v6: the smooth plate mesh for every plate, 2.4x thicker, max 8 a side, real bumper colours, chrome hub on the outer plate, detail within 32 studs. Trainer snacks / FEED removed; owned snacks are refunded in coins once at join (150 / 500 / 1500).
+- **Reason:** owner: "both plate rack and weight + and - ... decide which one", "our plate rn look very ugly", "remove trainer feeding system". Rival study 4 Dec: 3 of 5 load plates, nobody has both; Power Lifters' few thick real bumpers are the look to beat. Ours were 13 thin 12-sided discs a side.
+- **Where:** `Shared/UI/PlateRack` (Bind / Refresh), `Shared/UI/MachineHud` (PLATES position, pulse), `Shared/PlateLook` (v6 branch, Thick, V6Color / V6Shine, chrome hub), `PlateClient` (compress to 8, NEAR 32), `TrainerService` (refund), TrainersPanel / TrainerClient / Style (feeding gone). Backups: `ServerStorage.PickerPlates_Before5Dec`, `ServerStorage.TrainerFeed_Before4Dec`. [[Research/Gym games study 2026-12-04 (weights + plates)/00 Gym games study - weights + plates]]
+- **Checked:** Play on PC + phone layout: card with PLATES, rack opens / closes, plates smooth and thick on the deadlift, 0 errors.
+- **Not done:** the rack's 45s vs the bar's forged plates still differ above 365 lb (draw the bar from the rack, forged tier as a skin: after launch). Refund not tested with a real save that has snacks. FPS of v6 plates on a phone not measured.
+- **Don't:** bring back thin plates or a second picker.

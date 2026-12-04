@@ -26,6 +26,7 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 - Night 4 Dec: POWER RING (last rep of each set + SECOND WIND), plate rack + no-cap zones, gym gains x1.25/x1.5/x2/x2.5, chrome bars, jump button hidden on machines, NEXT card one outline, 145 flicker spots fixed, Frost Titan loading picture re-rendered with muscles, SFX levels measured and fixed. See [[Decisions]] (4 Dec night).
 - POWER RING tested with real clicks (PERFECT / GOOD / MISS + SECOND WIND reach the server); fix: a tapped miss shows EARLY / LATE, SECOND WIND waits 0.6 s after a miss.
 - Not tested: the ring on a real phone, the jump button on a real phone, zone bonus after the cut (x1.05 / x1.15).
+- 5 Dec (early): ONE weight picker = the plate rack (- / + gone on plate machines, PLATES in +'s spot), plates v6 (smooth, thick, max 8 a side, real bumper colours, chrome hub), trainer feeding removed (snacks refunded in coins). Rival study: [[Research/Gym games study 2026-12-04 (weights + plates)/00 Gym games study - weights + plates]]. Not tested: v6 FPS on a phone, the snack refund on a real save.
 - **Owner: save + publish the place** (all of the above lives only in the open Studio until then).
 
 ## Tests run
