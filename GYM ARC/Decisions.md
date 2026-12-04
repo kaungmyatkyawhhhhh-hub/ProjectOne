@@ -232,3 +232,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, Flat Bench):** 45 + 25 a side, no cut-in; the locked 140 toast shows and you stay on the bench; phone 844x390 rack + REMOVE with no overlaps; 380 static plates with 0 overlaps. The "Error" sound didn't exist, so it now uses "Denied". ![[Research/Untitled Gym Game play 2026-12-04/37_plate_trees_new_plates.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/38_bar_45_25_no_overlap_rack.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/39_locked_plate_toast.jpg]] ![[Research/Untitled Gym Game play 2026-12-04/40_phone_rack_remove.jpg]]
 - **Not checked:** the GENETICS/INVENTORY arrow in a real new-player run (the code compiles).
 - **Don't:** teleport a player for tapping a locked item; leave a tutorial step pointing at a tile that's hidden in a drawer.
+
+## 2026-12-05 (night, last+1) The tutorial uses the plate rack too
+- **Decision:** the tutorial's Flat Bench shows PLATES (the rack) instead of - / +. The rack does NOT open by itself during the tutorial (PLATES or a tap on the weight opens it); after the tutorial it auto-opens as before.
+- **Reason:** owner, on the tutorial's Flat Bench screenshot: "where the new system at?". The tutorial was the only plate machine still on - / +, so every new player learned the old system first.
+- **Where:** `ReplicatedStorage.Shared.UI.PlateRack` (canRack, Open, auto-open).
+- **Checked:** Play as FreshPlayer: card shows the PLATES button, the rack opens with 5/10/25/45 and the locked 100 LB.
+- **Don't:** bring - / + back on plate machines in any mode.
