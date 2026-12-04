@@ -165,3 +165,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Config/PlateTiers` (names + plate), `Shared/PlateLook` (Split), `Shared/UI/PlateRack` (cards), `Config/UI`, `Config/LiveEvents`, Workspace Forge rack tags + numbers. Backup `ServerStorage.PickerPlates_Before5Dec.PlateTiers`.
 - **Checked:** Play: rack "100 LB x2 + 10 + 5" = the bar; next locked "140 LB"; 0 errors.
 - **Don't:** name plates after metals or gems again; two different plates with the same weight name.
+
+## 2026-12-05 PLATE SHOP at Coach Dex (like Untitled Gym Game): buy plates with EXP + coins from minute one
+- **Decision:** Coach Dex's front desk (beside the spawn) is the PLATE SHOP (prompt on F; Dex's Talk stays on E). Buying a plate needs total EXP (`PlateTiers.NeedExp`) + coins, checked on the server. The Forge window became the PLATE SHOP: a grid of plates named by weight, locked ones as dark silhouettes, REQUIREMENTS with ticks, one BUY. "Plate Forge" texts in the HUD / goals / rack now say Plate Shop.
+- **Reason:** owner: "the plate system in untitled gym game and the looks too and how u have to buy plates using cash & strength requirement" + "coach dex is a good plate shop guy?". Played UGG ~16 min: its weights shop is at the spawn, plates named by weight, "Requirements! Strength + $", silhouettes for plates you don't have.
+- **Where:** `Config/PlateTiers.NeedExp`, `PlayerData.BuyPlateTier`, `PumpShopService` (ShopTitle / ShopKey prompt, GoForge -> Dex), `PlateForgeUI` (window), `Workspace.Gym.StarterGym.Props.FrontDesk` (Counter tag, DeskSign face fixed), texts in MachineClient / NextGoalClient / PlateRack / Config.UI / Config.PumpShop. Backups `ServerStorage.PickerPlates_Before5Dec`. [[Research/Untitled Gym Game play 2026-12-04/00 Untitled Gym Game - plate system, looks, buying (played)]]
+- **Checked:** Play: window on PC + phone size, requirement ticks, BUY reason, 0 errors; desk sign reads PLATE SHOP.
+- **Not done:** grip-plate shapes per band, more / free early plates, the rack as plate pictures; pressing the F prompt by hand (the test tool's keys don't reach Roblox's prompt UI).
