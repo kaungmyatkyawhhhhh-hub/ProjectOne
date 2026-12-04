@@ -115,3 +115,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** Tizzy: 30% of a hit game's players were on console, and fixing console onboarding raised D1. GYM ARC had no pump button on a controller at all.
 - **Where:** `Kit.Modal` (Kit.UsingGamepad), `MachineClient` (MachinePump), `MaxOutClient` (MaxOutOpen).
 - **Don't:** add an action with only a click / tap / keyboard key.
+
+## 2026-12-04 FPS pass 3: only waste, same look
+- **Decision:** removed per-frame work nobody sees: the gym cat animates only on screen (ShakeClient), the FROST TITAN statue turns with BulkMoveTo on its 18 anchored pieces (MegaLiftClient), CoachDialog.BottomClear caches the stamina group, TalentClient works out the bar's phone spot only when the bar can show, TourClient searches the Quests screen only while open, PlateClient skips machines past FAR.
+- **Reason:** owner: "optimize... not degrading quality". 86% phone / tablet, P10 44 FPS.
+- **Where:** those scripts (comments "4 Dec, fps pass 3"); backups in `ServerStorage.PerfPass_Before4Dec`; [[Progress/2026-12-04 GYM ARC - Optimization pass (same look)]].
+- **Checked:** profiler before / after (ShakeClient 4.8 -> 0.8 ms/s, BottomClear 1.3 -> 0.06, statue 11.6 -> 9.4), 4 same-camera screenshots identical, no console errors.
+- **Don't:** throttle visible animation, add MaxDistance that pops text, or turn CanQuery off on walls (the camera would clip through) to "save FPS".

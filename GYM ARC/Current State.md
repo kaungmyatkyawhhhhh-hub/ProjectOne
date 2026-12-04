@@ -17,6 +17,14 @@ Christmas update launches Sat 5 Dec 15:00 UTC. The owner publishes; Claude never
 - Owner's UI notes: PLAY has a subtle deep-red glow (one blurred image); top-bar pills are round like Roblox's menu pill; one nameplate overhead (name + stars, then rank · alter · crew), titles off the head (`NameplateClient`).
 - Icons v3 (blocky Roblox objects lit like TDS's menu icons; ITEMS = gym bag, STATS = Roblox arm + tape, MENU = locker; side-menu in-game outline ~1 px) wired: the whole boost row (VIP, 2x EXP, 2x Coins, Roblox+, coin boost, events, top rank, max boost, endless stamina, gift lift, the + slot), ITEMS / STATS / MENU, TOP / DAILY / SETTINGS, the NEXT GOAL arrow, the gift (Config/UI Icon3D), the LIFT-OFF trophy; vault `GYM ARC/Art/HudIcons/drawn/boost_4dec/` (README has the ids).
 
+## Changed later on 4 Dec (Studio, not saved / published)
+- Trainers: a body type each (Config/Trainers.Builds); animation + behaviour rework built (walk at your pace, stand still, smooth turns, emotes on spurt / MAX OUT / level up / equip, own flex pose, one safe fade). [[2026-12-04 GYM ARC - Trainer animations + behaviour rework plan]]
+- Wordmarks: 23 drawn letterings (ranks, rarities, stages) via `Shared/UI/Wordmark`; not on the roll card's rarity pill (TrainerClient register limit).
+- Early game + tutorial TOP 15 built, fresh-player run 0 errors. [[2026-12-04 GYM ARC - Early game + tutorial rework plan]]
+- FPS pass 3 (same look): 6 small script fixes, ~5-8 ms/s script time saved. [[Progress/2026-12-04 GYM ARC - Optimization pass (same look)]]
+- Posing comp warning fixed. TestChristmas / AdventTestDay cleared (nil).
+- **Owner: save + publish the place** (all of the above lives only in the open Studio until then).
+
 ## Tests run
 Play, 4 Dec: 9,000 lb MAX OUT fail (thrown off, falls, pop shows), crown + record pop via attributes, PLAY glow, pills, new icons in the side column and boost row; 0 script errors.
 
