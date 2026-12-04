@@ -92,3 +92,9 @@ Built on top of the existing weight ladder, so **no save migration** (`progress.
 - Only existing kit components (Theme.Button, card / pill styles). Phone size checked.
 
 ### C. Gym boosts: already done (table above)
+
+### Plate rack references (owner pointed to them, 4 Dec)
+- `Research/Popular games study 2026-11-29/01 Gym League/training.png`: plate card grid (plate picture, weight, − count +), the total weight big, a Recommended box, green Auto Load, red Remove Weights. **The main model.**
+- `.../04 Gym Monster/plates_unlocked.png`, `squats.png`: one row of plate cards, locked plates dark with a padlock, the total + Recommended above.
+- `.../05 Silvers Gym/workout_start.png`: "5 LB = ABOUT 3 REPS", "RECOMMENDED 0 LB · 8-12 REPS".
+Ours: the same layout in our kit. LOAD BEST = Auto Load, CLEAR = Remove Weights; forged plate tiers locked until forged (tap = Plate Forge).
