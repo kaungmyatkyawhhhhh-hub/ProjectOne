@@ -544,3 +544,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared/UI/MachineHud` (PanelSize, fixed fitNow, goal/zone labels TextScaled, ladder off, placePanel RecordRoom + under the drawer tab), `MachineClient.refreshTier` (goal line), `MaxOutClient` (RECORD LIFT button, modal title). Backups `ServerStorage.WeightCard_Before5Dec`.
 - **Checked:** 844x390, fresh save, Flat Bench: card + RECORD LIFT right, one position/size all visit. Full test steps (heavier/lighter, dumbbells, treadmill, PC) in [[Progress/2026-12-05 Worker log]], waiting for the main session's batch Play pass.
 - **Don't:** add a row that shows only sometimes, or move RECORD LIFT beside the card. A new line on the card replaces one of the 5.
+
+## 2026-12-05 (founder shift 6, worker) Old animations reworked (not the trainer ones)
+- **Decision:** every old animation reworked, ranked by how often a player sees it ([[2026-12-05 Old animations rework plan]]):
+  1. **Lift reps (all ~45 machines), one place in `MachineClient`:** a new rep curve (slow controlled half with a pause at the stretch, explosive drive; a sticking-point grind in ORANGE / RED or low stamina; curls etc. drive first), a head layer (chin tuck down, push back up, nod at lockout), breathing between reps, a slow 9+14 Hz tremble instead of the 45 Hz buzz.
+  2. **Walk / idle / run:** Roblox's free **Superhero** pack via ONE module `Shared.AnimIds` (gym-goers, court, story NPCs, intro, runway; default-avatar players through `AnimSwapService`; own packs kept).
+  3. Emotes (high five with wind-up and slap, full-body victory wave), spotter hype (blended moves, body on the beat), arm wrestling (lean / head follow the score, loser slump), bodybuilding poses (pose hit + flex pulse).
+- **Reason:** owner, 5 Dec: "all the old animations (not like the trainer animations cuz theyre new) should be reworked completely". The old lifts all shared one flat ease and a frozen head; the walk / idle was Roblox's stock 2017 set.
+- **Where:** MachineClient, EmoteClient, SpotClient, ArmWrestleClient, PoseController, GymGoerService, CourtService, StoryClient, RunwayClient, IntroCutscene, NEW Shared.AnimIds, NEW AnimSwapService. Backups: `ServerStorage.AnimRework_Before5Dec`.
+- **Why not `generate_animation` for lifts:** lifts are IK on each machine's bar (the bar rides in the hands); an asset clip can't follow it, and a generated clip needs an asset upload to play live. Catalog packs load in any game, no Robux.
+- **Checked:** every script compiles; the pack ids load (AnimationClipProvider, 5 Dec). NOT yet seen in Play (batch-test rule): test steps in [[2026-12-05 Worker log]].
+- **Don't:** touch `TrainerFollowClient` (new trainer animations); put animation ids anywhere but `Shared.AnimIds`.
+- **Left as is (newer or rare):** Coach Dex lean (14 Oct, already breathes / looks / nods), BossIdle (29 Nov), court moves (prompt 71 rework), skate, forge hammer.

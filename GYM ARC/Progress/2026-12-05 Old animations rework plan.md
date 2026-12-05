@@ -32,3 +32,8 @@ Two kinds:
 - **Lift reps, one place:** `MachineClient`'s rep curve (`repDepth`) and `animate()` drive all ~45 lifts, so the rework is there: a wind-up dip, an explosive drive that slows at the sticking point on heavy tiers, a small lockout settle, the head driving back on the press and tucking on the way down, breathing between reps, and a slow readable strain tremble instead of the 45 Hz buzz. The per-machine IK stays (the bar must stay in the hands).
 - `generate_animation` was not used for lifts: lifts are IK on each machine's bar, an asset can't follow the bar; and a generated clip needs an asset upload to play in a live game.
 - Then 5-10 in order as time allows. Each one checked in Play from the player camera (`video_capture`).
+
+## Done (5 Dec, Edit only, compiled; Play test waits for the main session's batch pass)
+- #1 lifts, #2-4 walk / idle / run (Superhero via `Shared.AnimIds` + `AnimSwapService`), #5 spotter hype, #6 emotes + poses, #7 arm wrestling.
+- Left: #8 Coach Dex, #9 boss idle, #10 court / skate / forge (newer or rare; see Decisions).
+- Test steps: [[2026-12-05 Worker log]] "Old animations rework".
