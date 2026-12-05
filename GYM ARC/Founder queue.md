@@ -21,6 +21,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - Save the place before big work (save_place is a version, not a publish).
 - (shift 1) Test with the join queue ON (a free roll, Dex, Benny all fire at join): most pile-ups only show when two systems start at once. After any fix, re-run the same join and look at the first 20 seconds.
 - (shift 1) "X is inside Y" in a screenshot: measure world boxes first (GetPartBoundsInBox). Twice it was only a camera angle; a real 0.1-stud overlap (a loose plate) was found by the same check.
+- (5 Dec) Shifts run on Opus 5.5, medium effort (owner). The 01:57-05:57 UTC shifts failed on a Fable usage limit: when a lock is stale, check the task's runs before assuming work was done.
 - (shift 1) A body shot at FOV 70 needs camera distance >= 1.1x the body height, or the phone top bar eats the head.
 
 ## Open (top first)
