@@ -83,3 +83,11 @@ Owner note (5 Dec): "plates arent glossy enough".
 - **File:** `StarterPlayer.StarterPlayerScripts.MachineClient` `promptText` (compiled; backup is the same `ServerStorage.WeightCard_Before5Dec.MachineClient`).
 - **Change:** a machine's ProximityPrompt ObjectText is now just the name and its muscle group: "Flat Bench · CHEST", "Crunch · CORE"; cardio machines show only the name. The old "next 135 lb at Mid Chest 65,294 exp" / "next +25 lb at Abs ..." / "· max weight" lines are gone. ActionText was already "Train" (MachineService).
 - **Test:** walk up to the Flat Bench, Incline and Crunch (and a treadmill): the prompt says "Train" with "Flat Bench · CHEST" etc., no numbers. It refreshes every 2 s, so wait a moment after joining.
+
+## Batch test 1 (main session, ~15:40 UTC, 844x390, FreshPlayer + TestExisting, TestSpurts 3 + MuscleShare 0.3)
+- Console: "temporary data", 0 errors, no "Failed to load animation".
+- **Weight card: PASS** (steps 1-2): 5 rows, RECORD LIFT + "NEW! SET YOUR BEST" above, the Panel logged ONE position/size through 45 LB taps and reps. Bug sent back: the machine prompt still says "Flat Bench · next 135 lb at Mid Chest 65,294 exp" (old system).
+- **Animations:** lifts move, leaving the bench resets the neck (idle -2°). Bug sent back: running bows the head ~37° (run = old Superhero 616117076, walk/idle = 10921xxxxx set).
+- **Plates:** bar and tree plates show sheen, colours strong (orange not pink in this view).
+- **Main session fixes:** boost words for forever boosts (PASS / TALENT / PLUS / ON) and the Hall of Fame card wording are in (not visible on this save). Own name tag still showed in the lift view (NameplateClient hides it on "Enter"; to debug in the re-test).
+- New worker job: whole-gym material pass (owner: metal glossy, smooth matte, sharp bricks) → plates worker.
