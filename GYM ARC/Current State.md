@@ -7,7 +7,15 @@ updated: 2026-12-06
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE: **v2617 published 5 Dec ~17:30 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Error report since v2606: 0 new. Next: first 10 minutes with taps (cheap first purchase moment), WaitForChild infinite-yield check.
+Christmas update is LIVE (v2630 published 6 Dec ~02:00 local). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
+**Waiting to publish: v2650** (saved, gate passed 5 Dec 23:45 UTC: fresh player through tutorial + Benny + Beach, 0 errors). A scheduled run can't press File > Publish (no computer-use approval), so the next live session publishes it, then reads the Error report.
+
+## In v2650 (saved 5 Dec night, scheduled founder shift; [[Decisions]] 5 Dec 22:10-23:45)
+- Data read: Feedback 62.7% up (one comment: "You always give me tutorials"); Onboarding funnel 56% to GS1, 14% lost on the Crunch Bench leg.
+- Crunch Bench camera no longer behind the Pro Gym glass (frameCamera counts only machines in the same building); lens decor (baubles, lights) hides on machines.
+- Window tours cut 19 -> 8 steps; GO TO AGENCY opens the Agency; clipboards have a printed WORKOUT sheet; dupe pill "2/3 TO EVOLVE: IRON-BORN".
+- NPC tags: hidden when cut off by the screen edge and during arm-wrestle matches; Benny's intro and story shots fade NPCs / props in front of the lens.
+- Next: publish v2650; 2-3 days later re-read funnel step 09 and the like ratio.
 
 ## In v2630 (published 6 Dec)
 - Real UV'd plate meshes in (owner approved the upload folder): flat faces, square edge, steel insert, GYM-ARC print as a SurfaceAppearance (PBR). All bar plates + 475 static plates swapped; hub cylinders gone. PLATE SHOP goal card shows the plate, not a coin. [[Decisions]] 6 Dec v2630.

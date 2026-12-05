@@ -711,3 +711,8 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** fresh tutorial played twice: Crunch Bench view now from inside the gym, player clear; Pull-Up Bar without the bauble; GS1 last 19% = 10 reps (~15 s); 0 errors.
 - **Next:** after the next publish, re-read step 09's churn (target: like the other legs, under 5%).
 - **Don't:** average machines across buildings for a camera direction; trust a ray against decor (CanQuery off).
+
+### 5 Dec (scheduled founder shift, 23:45 UTC) Arm-wrestle tags, story shot clear view, v2650
+- **Decision:** (1) during an arm-wrestling match every NPC name tag hides on your screen (OwnTagClient, same MaxDistance hide as the cut-off tags): a bystander's "Chad Gainsworth" ran into the match's BENNY header. (2) The story `shot` (bully call-outs, cliffhangers) fades, for that shot only, any part between the camera and the speaker's head / chest / feet and small parts within 5 studs in front of the lens (never a floor below a low camera): Coral's "See you, rookie" shot had fence rails across his legs and palm leaves hanging into the frame. (3) Both story fades skip parts another system already hid and restore only parts still at 1 (a re-test found the trainer left invisible: Lessons 5 Dec).
+- **Where:** `StarterPlayerScripts.OwnTagClient`, `StarterPlayerScripts.StoryClient`. Place v2650 (saved, not published).
+- **Checked:** match screen on -> Coral's tag hidden, off -> back (40); fresh flow to the Beach twice: 0 errors client + server, trainer visible after the shots. NOT seen: Coral's shot itself after the change (it plays during the Beach teleport; the test macro missed it twice).
