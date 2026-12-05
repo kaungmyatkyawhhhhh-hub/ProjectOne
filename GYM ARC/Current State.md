@@ -7,7 +7,11 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE: **v2595 published 5 Dec ~15:52 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report "new since v2553" after 15:00, then the 30-minute session test.
+Christmas update is LIVE: **v2606 published 5 Dec ~16:48 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report "new since v2553" after 15:00, then the 30-minute session test.
+
+## In v2598 / v2606 (5 Dec ~16:16 / ~16:48 UTC)
+- One offer card at a time, none in the first 3 minutes; RECORD LIFT wording everywhere (was MAX OUT).
+- Coral trainer lesson: Agency window always shows, Dex's box never on another card or window, spotlight words off other buttons, MY TRAINERS -> BEST EQUIP; result cards are moments; intro camera FOV fix. [[Decisions]] part 14-15.
 
 ## In v2595 (published 5 Dec ~15:52 UTC, after a batch test + re-test)
 - Owner live notes: boost row wraps above the hotbar; overhead rank = RANKS wordmark; leaderboard comes back after Ranks/Profile and has a PROFILE button per row; MENU drawer no longer blocks camera / closes on outside taps; no free auto reps without AUTO REP; SPRINT button only on touch (PC: double-tap W hint).

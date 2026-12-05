@@ -592,3 +592,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked in Play:** LIFT-OFF says RECORD LIFT; no stacked offers in the first minute; Coral needs Growth Spurt 3 and the goal card's order (free roll, then Beach, then NEXT BOSS Coral) is right; the MEGA GIFT LIFT / LIFT-OFF take the lane only while they run.
 - **Not a bug:** Dex's "Tomorrow a free roll ..." line: once per player, ~1 min after GS2 on day 1 (test saves start past GS2, so it shows early there).
 - **Error report v2595:** 0 new so far (Roblox reports analytics delays).
+
+### 5 Dec, founder shift 6 part 15: the Coral trainer lesson made clean, v2606 published (~16:48 UTC)
+- **Found (phone size, Coral beaten by the test hook):** GO TO opened the Agency as an empty blur (the window root stayed hidden); Dex's lesson box sat on CORAL DEFEATED, on the join roll reveal, beside THE RUNWAY invite, and over the Agency's title and X; "ROLL ONE TRAINER!" sat on the X3/AUTO buttons, "CLOSE" on the coin pill, "EQUIP YOUR BEST" on the TOTAL line; after the intro cutscene the camera stayed zoomed (FOV 38); tapping MY TRAINERS before rolling left the lesson with nothing to point at.
+- **Decision:**
+  - TrainerClient `open()`: no reveal running = the window root shows (self-heal).
+  - ResultCard (win / DEFEATED card) is a moment (UIBus.MomentGuis); the Coral lesson's box is a moment too (UIBus.MomentOn), so top cards (runway invite) wait.
+  - The lesson waits, hidden, while a result card, story scene or any other moment is up; inside the Agency window it never shows the box (the spotlight word says it); after the roll it points straight at MY TRAINERS ("See your team"), then BEST EQUIP with no word; MY TRAINERS before a roll points at the X (back to the desk).
+  - Spotlight: a left-side button outside the side menu gets the arrow ABOVE it (not to its right over the next buttons) when there's room.
+  - IntroCutscene: a captured start FOV under 60 (another shot's zoom) restores to 70.
+- **Checked in Play:** the full lesson (Coral beaten -> Dex line alone -> GO TO -> Agency with ROLL spotlight -> roll -> MY TRAINERS -> BEST EQUIP -> finished), FOV back to 70, 0 errors, every script compiles, test switches cleared.
+- **Test-only, not fixed:** with the test hook beating Coral during the join roll, CORAL DEFEATED opens over the roll reveal (can't happen in real play: bosses are beaten in fights).
+- **Don't:** use UIBus.MomentOn inside the lesson itself (its own box counts; use its otherMoment()).
