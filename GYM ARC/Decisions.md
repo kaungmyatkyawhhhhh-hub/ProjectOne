@@ -468,3 +468,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** GO TO BENNY lands at (2, -26) facing him over the table, only "Benny" readable, the Arm Wrestle card opens; own plate back after walking away; 0 errors. Saved v2564 (not published).
 - **Not checked by eye:** the other 8 bosses' landing views (positions only, by collision box).
 - **Don't:** trust "in front of an NPC" from its table or spot: read its HumanoidRootPart LookVector.
+
+## 2026-12-05 (founder shift 6, part 3) GS3 -> GS5 at phone size: DEAL tag peeking, ghost plates, GROW shot cropping hats
+- **Found:**
+  - On a machine the left menu slides off-screen, but the SHOP's DEAL tag hangs past the tile's edge and stayed in view as a red "L" behind the GROWTH SPURT strip.
+  - On one flat bench a rack plate in the camera line was faded to 75% (LiftViewClear FADE): a big see-through red disc in the corner of the lift shot.
+  - The GROW shot framed head-top to feet, so antlers / tall hats were cut off at the top of the screen.
+- **Decision:**
+  - DEAL tag: hidden while its tile is off-screen (checked every second + on the tile's position change). `StarterPackClient`.
+  - LiftViewClear: a plate (part or parent named *Plate*) in the way is hidden whole (1); machine frames keep 0.75. A missing plate reads as nothing, a half-seen one as a glitch.
+  - GROW shot frames the worn accessories too, at most 1.5 heads above the head. `Shared.VFX.GrowthFX` (frameH; the ring and shell still use the body).
+- **Checked:** no red L on the bench; plates on the Starter flat bench are under "Plate10" / "Plates" (match); GS4 -> GS5 GROW shot shows the antlers whole; GS4 and GS5 funnels fire; 0 errors. Test attributes cleared. Saved v2567 (not published).
+- **Not checked:** the ghost-plate bench itself (couldn't land on the same one again).
