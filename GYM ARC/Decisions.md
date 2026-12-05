@@ -677,3 +677,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.OwnTagClient` (end of the script). Place v2632 (saved, not published).
 - **Checked:** Play at 844x390, fresh save + 4 spurts: spawn view clean (no tag on the column); walked back so Benny fits: tag back (MaxDistance 40, EdgeMax cleared); 0 errors. Also checked the owner's PC-screenshot list: SPRINT touch-only, Hall card wording, every boost tile labelled.
 - **Don't:** hide NPC tags with Enabled from this script: StoryClient / MenuClient / HallOfFameClient save and restore Enabled and would be fought. MobilePerfClient may rewrite MaxDistance while hidden: the loop keeps that new value.
+
+## 2026-12-05 (scheduled founder shift, 22:40 UTC) GS5 -> GS6 run: GO TO AGENCY opens it, clipboard sheet, Benny shot, dupe pill
+- **Decision:**
+  1. NEXT GOAL's GO TO AGENCY now opens the Agency on arrival (presses the desk's TrainerPrompt like the Coral lesson's GO does). Before: you were teleported to the desk and the same card stayed, waiting for a prompt a kid may not see.
+  2. Dex's window-tour box: when the pointed button is low and there is room under it with nothing tappable below, the box sits just under the button (TourClient). On a phone (no room) it stays at the top as before.
+  3. Trainer clipboards carry a printed WORKOUT sheet (red title bar, 5 ruled rows, 3 ticked) instead of a blank glowing white card; paper colour #ECE7DC (TrainerService `extras`, "clipboard").
+  4. Benny's "You? Beat ME?" shot fades other NPCs near the lens (whole body + tags), same as the gym parts (StoryClient).
+  5. The dupe pill reads "2/3 TO EVOLVE: IRON-BORN" / "READY TO EVOLVE: IRON-BORN" (was "X2 · 2/3 TO IRON-BORN").
+- **Reason:** played GS5 -> GS6 at 844x390 by the game's own hints (fresh save, TestSpurts 5, Benny beaten by TestStoryBeat). Each was a stall or a glitch a 10-year-old would see.
+- **Where:** `StarterPlayerScripts.NextGoalClient`, `TourClient`, `StoryClient`, `TrainerClient`; `ServerScriptService.Server.TrainerService`. Place v2637 (saved, not published).
+- **Checked:** GO TO AGENCY -> Agency + tour opened; clipboard close-up reads WORKOUT / BENCH 5x5 ... (screenshot); Benny shot clear; 0 errors. The tour box placement under a button was NOT seen triggering (phone has no room; PC check open).
+- **Don't:** trust Studio screenshots for room under phone windows: with TestPhoneSize the GUI root is 625 px tall inside an 801 px capture; the strip below is not on the phone.
