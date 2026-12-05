@@ -489,3 +489,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - OwnTagClient also hides your plate while `ResultCard`, `StoryCard` or `StoryChallenge` is up (not added to MomentGuis: other systems gate on that list).
 - **Checked:** win -> bar gone, HUD back, Benny marked beaten, cliffhanger played (story.seen Benny:cliff); 0 errors. Saved v2570 (not published).
 - **To ship:** in the after-launch hotfix publish (with v2559-v2570), after a fresh-player tutorial check that the Beat Benny step ends cleanly.
+
+## 2026-12-05 (founder shift 6, part 5) Fresh tutorial check before the hotfix: own tag, lens plates, a giant ROOKIE
+- **Found (fresh player, 844x390, Touch, through Beat Benny to the Beach):**
+  - Benny's challenge card ("Big now? Prove it!"): your own "Rong / ROOKIE" plate showed. OwnTagClient only acted when its want flipped; after GROW another script switched the plate back on while want was already true, so it never hid again.
+  - The same shot: the Flat Bench's plates filled the bottom-right quarter from 3.4 studs. The shot's clear-the-view raycast can't see plates (CanQuery off), and their "45 LB" numbers are SurfaceGuis in `PlayerGui.PlateNumbers` adorned to the plate's NumberFace.
+  - Arriving at the Beach after the win: a giant orange "ROOKIE" wordmark over your head, covering you in the push-up shot. OverheadTitleClient's `applyOwn` (machine Exit / menu closed) switched the retired `LiftRankTag` / `TitleTag` / `AlterBadge` back on; NameplateClient (one plate since 4 Dec) turned it off again only later.
+- **Decision:**
+  - OwnTagClient: while want is true and the plate is on, hide it again (not only on a flip).
+  - OverheadTitleClient `applyOwn`: the retired tags are always set off; only `RankTag` keeps the old rule.
+  - StoryClient challenge shot: small Gym parts (under 12 studs) within ~4.5 studs in front of the lens fade for this shot only, with their own SurfaceGuis and any PlayerGui SurfaceGui adorned to them; all put back after.
+- **Checked:** 3 more fresh runs: challenge shot clean (no own tag, no plate, no floating numbers); the win closes the tug bar and the HUD comes back; the Beach arrival and push-ups have no ROOKIE; console 0 errors (client + server); FreshPlayer "temporary data" line seen. Test attributes cleared. Saved v2575 (not published).
+- **Don't:** turn a retired head tag back on from any script: NameplateClient draws the one plate.
