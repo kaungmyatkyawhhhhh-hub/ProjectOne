@@ -7,10 +7,10 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update (launch Sat 5 Dec 15:00 UTC). The owner publishes; Claude never does.
+Christmas update (launch Sat 5 Dec 15:00 UTC). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]] and publishes only when a queue item says so and the launch gate passes.
 
-## In the open Studio, NOT saved / published yet
-**Owner: save + publish the place.** Everything below lives only in the open Studio until then.
+## Saved (v2510, 5 Dec 00:40 UTC), NOT published yet
+Everything below is saved to Roblox; players get it at the 15:00 UTC launch publish (founder, after the launch gate).
 - 4 Dec:
   - the 3-video study (clippable MAX OUT fail, analytics events, console controls);
   - icons v3;
@@ -45,6 +45,13 @@ Christmas update (launch Sat 5 Dec 15:00 UTC). The owner publishes; Claude never
   - Star Track stars in true tier colours;
   - arm wrestling: camera framed for big bodies, own name tag hidden, honest result line, readable opponent lines;
   - TITAN card clears the height bar; hotbar off on the runway; judges' tags apart.
+- 5 Dec founder shift 1, GS2 -> GS3 at 844x390 ([[Decisions]] "founder shift 1" + "part 2"):
+  - no ghost trainer at spawn; record banner / runway invite / toasts use the top lane;
+  - recovery hint is a kit pill above the stamina bar; prompts say TRAIN;
+  - Dex's come-back line names the reward;
+  - after GROW: own tag hidden, Dex's box is a moment, SKIP below the box;
+  - GROW camera shows the whole body; READY TO GROW waits for the join roll;
+  - a loose-plate spot moved off the whiteboard's foot.
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
 ## Open

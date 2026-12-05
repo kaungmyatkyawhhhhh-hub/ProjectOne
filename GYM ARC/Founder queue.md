@@ -19,9 +19,12 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - A decision already in `Decisions.md` stays unless a number or a test shows it's wrong; then write the new decision with the reason.
 - Look at every screen as a 10-year-old on a phone: anything that looks like a glitch IS a bug (a half-see-through ghost, a cut-off word, two things overlapping).
 - Save the place before big work (save_place is a version, not a publish).
+- (shift 1) Test with the join queue ON (a free roll, Dex, Benny all fire at join): most pile-ups only show when two systems start at once. After any fix, re-run the same join and look at the first 20 seconds.
+- (shift 1) "X is inside Y" in a screenshot: measure world boxes first (GetPartBoundsInBox). Twice it was only a camera angle; a real 0.1-stud overlap (a loose plate) was found by the same check.
+- (shift 1) A body shot at FOV 70 needs camera distance >= 1.1x the body height, or the phone top bar eats the head.
 
 ## Open (top first)
-- [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play.
+- [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play. **5 Dec shift 1: GS2 -> GS3 pass done (12 fixes, Decisions 5 Dec founder shift 1 + part 2). Next: GS3 -> GS4 (back / legs machines), the runway NOT NOW tap by instance path, a 10-minute untouched run timing dead stretches.**
 - [ ] **Launch Sat 5 Dec 15:00 UTC**: launch gate (fresh player 0-15 min, 0 script errors, analytics events), then publish (founder decision, owner away). After publish: read the Error report "new since" the version within 2 hours; hotfix anything new.
 - [ ] Session length to 30 min: what pays off at 10 / 20 / 30 / 60 min; test a 30-minute session.
 - [ ] Payers: one cheap first purchase at a real need moment; hero passes (Auto Rep, 2x EXP, VIP) at their moments; check every offer is logged (Offer_Shown / Offer_Tapped).
