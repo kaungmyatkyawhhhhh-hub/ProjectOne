@@ -72,6 +72,8 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] (5 Dec 23:00: window tours cut 19 -> 8 steps, v2640; next: count the tutorial + Dex lines in a real fresh first 10 min) Like ratio: the one player comment is "You always give me tutorials" (12 Nov). Count Dex lines + window tours in a fresh first 10 minutes; cut repeats (Decisions 5 Dec 22:50).
 - [ ] PC-size check of TourClient's box-under-button placement (v2637; not seen triggering on phone).
 
+- [ ] **Publish gate for v2643 (all of tonight's fixes):** fresh-player play-through to the Beach + 0 errors, then publish; 2-3 days later re-read Funnels > Onboarding step 09 churn (14.1% before; Crunch Bench camera fix) and the tour count's effect on the like ratio.
+
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")
 - [ ] Gate: the new build's D1 >= 10% AND 5-min stay >= 45% AND 0 new errors, read over 3-5 days of cohorts. Until then, no ad spend.
 - [ ] Before: game-page video + a fresh icon / thumbnail test (ad clicks land on the page), 5-8 ad creatives ready (see the 25 Nov creative notes).

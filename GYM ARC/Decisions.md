@@ -702,3 +702,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `ReplicatedStorage.Shared.Config.Guides` (Guides.Tours). Place v2640 (saved, not published).
 - **Checked:** Play at 844x390: Inventory tour = 1 step, ended on the tap, SKIP gone; Agency tour starts on ROLL (earlier run). 0 errors.
 - **Don't:** add tour steps for buttons that say what they do (AUTO, MY TRAINERS, tabs). A new window gets at most 2 steps.
+
+### 5 Dec (scheduled founder shift, 23:20 UTC) Tutorial funnel read + the Crunch Bench camera fixed
+- **Data (Creator Hub > Funnels > Onboarding, last 7 days, 4,129 new players, data to 6 Dec 02:30):** 56.2% reach the first Growth Spurt. Leaks: 8.5% never reach the bench, 8.2% during the 8 bench reps, **14.1% during step 09** (with the default auto-picks LEGS then ABS this is the Crunch Bench leg), 0.6% on the next leg, 15.6% between 11 and 12 (a logging artifact: since 4 Dec both fire at the same moment, checked in Studio's log; the 7-day window mixes builds).
+- **Found in a fresh-player run at 844x390:** on the tutorial's Crunch Bench the camera sat behind the Pro Gym glass wall (a window bar filling the left third, the player tiny through 72% glass). Cause: `frameCamera` aims at "the open side of the room" = the middle of all machines within 60 studs, which included 18 Pro Gym + 4 Town machines behind the wall; it also tested a 9-stud line while the camera really stands ~13 away. On the Pull-Up Bar a Christmas bauble (CanQuery off) filled the top-left quarter.
+- **Decision:** (1) `frameCamera` counts only machines in the same building (top-level Workspace folder) and tests the line at the real camera distance. (2) LiftViewClear hides small decor (any "Xmas" / "Decor" folder part under 10 studs) within ~6 studs in front of the lens while you're on a machine; folders found once (48 ms) + DescendantAdded, parts re-listed every 20 s.
+- **Where:** `StarterPlayerScripts.MachineClient` (frameCamera), `StarterPlayerScripts.LiftViewClear`. Place v2643 (saved, not published).
+- **Checked:** fresh tutorial played twice: Crunch Bench view now from inside the gym, player clear; Pull-Up Bar without the bauble; GS1 last 19% = 10 reps (~15 s); 0 errors.
+- **Next:** after the next publish, re-read step 09's churn (target: like the other legs, under 5%).
+- **Don't:** average machines across buildings for a camera direction; trust a ray against decor (CanQuery off).
