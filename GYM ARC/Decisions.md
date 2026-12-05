@@ -417,3 +417,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.FriendClient` (Studio test: workspace `TestInviteCard` = 20 s), `Analytics` OFFERS `InviteCard`.
 - **Checked:** Play at 844x390: it waited behind the join roll card and Dex's line, queued behind the chapter card, then showed in the kit toast style; "Offer_Shown_InviteCard" logged. 0 script errors. Saved v2544.
 - **Don't:** make it repeat in a session or open the invite screen by itself.
+
+## 2026-12-05 (founder shift 5, part 5) The Christmas launch played end to end (TestLaunchIn = 60 s)
+- **Decision:**
+  - **Cutscene lens:** `LaunchCinematic` hides (this device only, LocalTransparencyModifier) small things 4-28 studs in front of every scripted shot's lens: the biggest model under 25 studs that holds the part (a whole street lamp, not only its bow), put back after. A Yard street lamp cut through the "CHRISTMAS STRONGMAN" title; now 2 lamps and 1 pine hide, the rest still frame the shot. Works for every launch cutscene.
+  - **Join hold vs. a window:** `GuiGuard` holds the HUD during the join and then turned every screen back on. A window opened during the join (the Christmas news) asked the boost row, top pills, cards and GO TRAIN to step aside, but a "false" on an already-held screen fires nothing, so they all came back over the window's shade. Now when the join ends with a window open, the HUD waits for that window to close (max 60 s), then eases in.
+  - **Launch toasts:** after the cutscene, 8 quiet seconds (`UIBus.LaunchQuietUntil`, read by `StoryClient.screenFree`): Benny's challenge scene started 1.7 s after the cutscene and the toasts waited 40 s behind it and Dex. The title toast now waits for "CHRISTMAS IS HERE" (it came first: it only waited for a cutscene that hadn't started yet). The generic "NEW TITLE" toast skips launch reward titles (it showed the same title twice).
+  - LaunchInfo lines 14 -> 16 px (big empty gap on a phone).
+- **Reason:** the launch was never run end to end with the join queue (free roll, Benny, Dex) at phone size; each of these showed only that way.
+- **Where:** `Shared.VFX.LaunchCinematic` (`run.lens`), `ReplicatedFirst.GuiGuard` (`windowFirst`), `LiveEventClient` (`openedAt`, LaunchReward wait), `StoryClient`, `TitlesClient`.
+- **Checked:** 5 Studio launch runs at 844x390: the window alone on screen; title clear of lamps (held frame at 1.6 s); camera back; toasts in order "CHRISTMAS IS HERE" (4.3 s) -> "LAUNCH DAY 2 TITLE!" (7.7 s); XMAS button, cane pill, Launch Day tile, coins x2.6. 0 script errors. `TestLaunchIn` cleared. Saved v2549.
+- **Known, left:** a launch that fires during Benny's scene + Dex's line waits up to 60 s, then falls back to the NEW window with WATCH (by design, 29 Nov). The cutscene stays 3 s (owner cut it from 10 s on 27 Nov).
+- **Don't:** turn a held HUD screen on without asking whether a window is open.
