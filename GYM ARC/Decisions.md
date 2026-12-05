@@ -585,3 +585,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Fix found in the re-test:** OwnTagClient turned your own plate back on when a moment (Dex's box) ended, even on a machine; it now respects onMachine / MenuOpen.
 - **Not done:** no server restart (servers update as they cycle; ~11 CCU). Not seen: Hall of Fame wording and SPRINT on PC (this save can't reach them).
 - **Small leftover:** the zone banner ("DUMBBELLS") sits over the E TRAIN prompt at the dumbbell rack.
+
+### 5 Dec, founder shift 6 part 14: Beach -> Coral run, v2598 published (~16:16 UTC)
+- **Found (phone size, test save GS4, Benny beaten by the test hook):** 1 minute in, the TITAN "Busy gym" card, the STARTER PACK card and the LIFT-OFF card were all up together; the LIFT-OFF text still said "MAX OUT" (renamed RECORD LIFT); the right card said "Your first roll costs nothing" right after a roll card had shown.
+- **Decision:** (1) OfferClient's offer cards wait while the STARTER PACK card is up and never show in a session's first 3 minutes; the STARTER PACK card waits while an offer card is up. (2) The record-lift mechanic says RECORD LIFT everywhere players read it (LIFT-OFF texts, TITAN text, Boosts, AlterPopup, PlateRack); the HEAVY DAY talent keeps "MAX OUT" (a different mechanic). (3) The agency card says "A free roll is waiting" (true whether or not a roll card was seen).
+- **Checked in Play:** LIFT-OFF says RECORD LIFT; no stacked offers in the first minute; Coral needs Growth Spurt 3 and the goal card's order (free roll, then Beach, then NEXT BOSS Coral) is right; the MEGA GIFT LIFT / LIFT-OFF take the lane only while they run.
+- **Not a bug:** Dex's "Tomorrow a free roll ..." line: once per player, ~1 min after GS2 on day 1 (test saves start past GS2, so it shows early there).
+- **Error report v2595:** 0 new so far (Roblox reports analytics delays).
