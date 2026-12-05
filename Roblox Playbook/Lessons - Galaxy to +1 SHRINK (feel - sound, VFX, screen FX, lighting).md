@@ -1057,3 +1057,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - `execute_luau` runs its own copy of client modules: reading module state (UIBus, PowerRing) from it shows defaults, not the game's state. Read instances and attributes instead.
   - Luau patterns have no `|`: `script_grep` with "a|b" silently finds nothing. One pattern per search.
   - Client-only models (story tables) are invisible to the server: a server-picked spot can land a body on top of them. Guard on the client.
+
+## 2026-12-05 GYM ARC founder shift 4: the test tool moves the camera
+- **Mistake:** judged lift views from camera values read with execute_luau in the Client. The tool switches the camera type and back ("The execute_luau changed camera type"), so the camera it reports and the next screenshot are not the player's view. A "faded=0, head on screen" result meant nothing.
+- **Rule:** reach a view by real input (instance-path clicks, keys), screenshot it FIRST, then measure; trust geometry tests (box tests along the lens-to-head line) over a single reported camera.
+- **Also:** a "follow behind the lifter" rule puts the follower straight behind you whenever the lift camera faces your front. Score a follower's spot in screen space (beside you on screen), not in the lifter's own frame.

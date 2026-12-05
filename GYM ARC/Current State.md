@@ -9,7 +9,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update (launch Sat 5 Dec 15:00 UTC). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]] and publishes only when a queue item says so and the launch gate passes.
 
-## Saved (v2527, 5 Dec), NOT published yet
+## Saved (v2531, 5 Dec), NOT published yet
 Everything below is saved to Roblox; players get it at the 15:00 UTC launch publish (founder, after the launch gate).
 - 4 Dec:
   - the 3-video study (clippable MAX OUT fail, analytics events, console controls);
@@ -60,6 +60,7 @@ Everything below is saved to Roblox; players get it at the 15:00 UTC launch publ
   - PLATE SHOP says "PLATE 4 OF 7" like its header;
   - GO TO seats you on the machine you picked; the roll cutscene fades a pillar at the lens; no standing on Benny's table;
   - GS3 run on a realistic test save: no dead stretch.
+- 5 Dec founder shift 4 ([[Decisions]] "founder shift 4"): the strip says "LEGS FULL · TRAIN CHEST" when your machine can't fill the spurt; LiftViewClear works on every machine (plates, NPCs in the lens line); your trainer stands beside you in the lift camera.
 - **Owner's real save:** a test (TestExisting without FreshPlayer) wrote test values into it on 5 Dec 08:59 UTC; restored the same hour from the 4 Dec 20:15 UTC DataStore version and checked. TestExisting alone is temporary data now.
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
