@@ -69,6 +69,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] Weekly: one small update (a named part + a code), one Group announcement.
 
 - [ ] Agency tour arrow + word sit on the MYTHIC GUARANTEED bar and the Mythic card's edge (AUTO / X3 steps, phone). Spotlight puts the arrow above middle buttons; needs a spot clear of text. (found 5 Dec 22:30 UTC)
+- [ ] Like ratio: the one player comment is "You always give me tutorials" (12 Nov). Count Dex lines + window tours in a fresh first 10 minutes; cut repeats (Decisions 5 Dec 22:50).
 - [ ] PC-size check of TourClient's box-under-button placement (v2637; not seen triggering on phone).
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")

@@ -689,3 +689,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.NextGoalClient`, `TourClient`, `StoryClient`, `TrainerClient`; `ServerScriptService.Server.TrainerService`. Place v2637 (saved, not published).
 - **Checked:** GO TO AGENCY -> Agency + tour opened; clipboard close-up reads WORKOUT / BENCH 5x5 ... (screenshot); Benny shot clear; 0 errors. The tour box placement under a button was NOT seen triggering (phone has no room; PC check open).
 - **Don't:** trust Studio screenshots for room under phone windows: with TestPhoneSize the GUI root is 625 px tall inside an 801 px capture; the strip below is not on the phone.
+
+### 5 Dec (scheduled founder shift, 22:50 UTC) Feedback dashboard read (like ratio)
+- **Data (Creator Hub > Feedback, 28 days to 4 Dec):** 142 votes, 62.7% up. Downvotes cluster 8-12 Nov (old builds: ~36 of ~53 downs); 13 Nov - 4 Dec is about 70% up on ~60 votes. Only 1 written comment: downvote, iOS phone, 12 Nov: "You always give me tutorials".
+- **Checked in Studio:** Roblox has no in-game rate/like prompt API (ExperienceService / SocialService have none); only the favourite prompt exists (LikeRewardClient, MENU row). So the like ratio moves only through a better first 10 minutes.
+- **Decision:** treat "too many tutorials" as the one real complaint: count Dex lines / window tours in the first 10 minutes in the next first-session pass and cut repeats (every window tour once, SKIP visible).
+- **Don't:** reward likes (can't be checked; rewarding is against Roblox's rules); read the ratio over periods with <30 votes as signal.
