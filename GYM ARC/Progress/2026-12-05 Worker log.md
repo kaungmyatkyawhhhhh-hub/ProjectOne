@@ -97,3 +97,34 @@ Owner note (5 Dec): "plates arent glossy enough".
 - **Cause:** (1) the Superhero run itself: its clip moves the Head pose 0..+38° (the whole body leans far forward too). My lift head layer is not involved (it resets on leaving; the main session measured -2° after the bench). (2) AnimSwapService swapped single values, so an avatar with its own walk but the stock run got a mixed set.
 - **Fix (Edit, compiled):** `Shared.AnimIds` now uses Roblox's free **Bold** pack for Idle / Idle2 / Walk / Run / Fall (head pose in the clips: run -6..0°, walk -2..0°, idle 0..16°); Jump and Climb stay Superhero (Bold's are +51..+58°). `AnimSwapService` is all or nothing: it swaps only when BOTH walk and run are stock, so packs never mix.
 - **Checked (one short Play, stopped after, test attributes cleared):** the test avatar now keeps its whole own set (no swap; Neck -2..-1° while running). With the AnimIds set forced onto the character: Neck -2..-1° running, idling and jumping; tracks loaded, no load errors. The player was on the menu screen, so the video showed the menu, not the body: **re-check by eye** in the next pass: run in third person with a default avatar (or a test avatar with no pack) and look at the face from the side.
+
+## Material pass worker (session "GYM ARC plates glossier", 5 Dec, second job)
+Owner (5 Dec): "glossy makes the game feel more premium so every thing that is suppose to be a metal or reflecting material needed to be glossy and smooth parts should be like matte and bricks and things like bricks should have texture that is not blurry at all".
+
+**Tool:** `ServerStorage.Tools.MaterialPass` (ModuleScript, compile-checked). `Run(true)` = dry run (counts), `Run(false)` = apply, `Rollback()` = undo. Each changed part keeps its old look in attributes `MP_Mat` / `MP_Var` / `MP_Refl`; Rollback restores them and clears the tags.
+
+**Rules (applied once to every part already in Workspace):**
+- **METAL -> glossy:** Material Metal (no variant) becomes SmoothPlastic + Reflectance by the part's brightness: dark (HSV value < 0.35) **0.05** = black powder coat, mid **0.15**, bright **0.3** = chrome. Each part keeps its own colour. Metal-named SmoothPlastic parts (hook, bolt, handle, pole, barbell display, trophy shelf ...) and gold / silver SmoothPlastic with shine get the same, and keep a higher shine if they already had one.
+  - Why not a MaterialVariant: tested on the bench frames in Edit, a polished-metal variant (roughness 0.2, metalness 1) looks identical, because a metal's reflection takes the part's own (near-black) colour. A clear-coat reflection on SmoothPlastic is what reads glossy. 0.18 washed black to blue-grey, and 0.07 tinted the Beach frames navy, so dark is 0.05.
+- **MATTE:** other SmoothPlastic / Plastic / Leather / Fabric / Rubber with accidental Reflectance go to 0 (pads, rollers, bottles, a lamp shade).
+- **SKIPPED:** plates and the Plate Forge (incl. my plate gloss), mirrors, glass, screens, windows, skylights, icicles, solar panels, storefronts, ornaments, the Hall of Fame (marble / gold look), podiums, doors, weight stacks (MachineService sets their shine live), floors / ramps / decks / grates (SkateClient plays metal sounds by floor material), water / river / pool / ice, Neon, transparent parts, parts with a MaterialVariant or SurfaceAppearance, characters (Humanoid), NPCs, vehicles (VehicleSeat, car / traffic / vehicle models).
+- **Counts (applied):** metal 6,478, metal-named smooth 64, matte 10 = **6,552 parts** tagged.
+- **Brick / concrete / wood / tile:** no change needed. There are no Texture objects in the game; walls use the built-in Brick / Concrete / Wood / WoodPlanks materials, which are crisp at 4 studs in Edit (brick wall, concrete window head, beach planks, pebble floor all checked). If they look blurry on a phone, it's the phone's graphics quality lowering texture resolution; a custom map would be lowered the same way.
+- **Mirrors:** untouched (SmoothPlastic, Reflectance 0.2).
+
+**Cost:** parts 27,289 before and after; no new parts, lights, MaterialVariants or textures (the test variant `GymArc_PolishedSteel` was deleted). Fewer Metal-material parts = less material texture work.
+
+**Not covered:** props built by scripts at runtime (trainers' gear, MachineService handles, GeneticsClient bars, IntroCutscene bar) still use Metal. Changing those means editing those scripts (other workers' files).
+
+**Rollback:** `require(game.ServerStorage.Tools.MaterialPass).Rollback()` in Edit (returns the number restored, should be 6,552).
+
+**What it should look like:** machine frames, racks, posts, rails, J-hooks, lamp shades are smooth glossy charcoal that shows soft reflections of the room (no knitted metal grain); silver bars / sleeves / handles shine like chrome; gold trims shine. Outdoors (Beach) black frames get a slight blue sky sheen on their top faces. Pads and benches stay matte.
+
+**How to test (844x390; FreshPlayer + TestExisting, console says "temporary data"):**
+1. Starter gym bench row: stand 3-6 studs from a flat bench / squat rack. Frames should be glossy charcoal, not grey-blue and not flat black. Bench pads matte.
+2. Walk past the dumbbell rack and the J-hooks on a rack: chrome-like handles, no flicker on any frame while the camera moves.
+3. Beach gym (after GROW / teleport): pull-up frames and machines look dark navy-glossy, not bright blue. If too blue, lower `MP.Gloss.dark` and re-apply only the dark ones: rollback, edit, `Run(false)`.
+4. Skate over a metal floor or ramp, if one exists: the skate sound is unchanged (floors were skipped).
+5. Hall of Fame, the Plate Forge, mirrors: unchanged.
+6. FPS on the bench row is the same as before (nothing was added).
+**Tested:** Edit screenshots only (bench row, bench upright close-up, Beach gym, starter mirror wall, brick, concrete, wood). No Play (batch rule).

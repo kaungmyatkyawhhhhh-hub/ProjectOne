@@ -571,3 +571,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** a MaterialService set (polished steel, chrome, matte paint, brick) applied by one classifier script with a rollback table; the plates worker builds it in Edit ([[2026-12-05 Worker log]]).
 - **Batch test 1:** weight card PASS; animations: head bowed while running (sent back); prompt text still old system (sent back); plates OK; own name tag showed in the lift view (debug in re-test).
 - **Don't:** touch car models (never optimize cars), add lights, or use 2048 maps (phone memory).
+
+## 2026-12-05 Material pass: metal glossy, smooth matte (owner: "glossy makes the game feel more premium")
+- **Decision:** every static Metal part becomes SmoothPlastic + Reflectance by brightness (dark 0.05 / mid 0.15 / bright 0.3), keeping its colour; metal-named smooth parts the same; stray shine on pads / plastic goes to 0. Done by `ServerStorage.Tools.MaterialPass` (dry run, apply, Rollback via MP_* attributes). 6,552 parts.
+- **Reason:** a metal MaterialVariant changes nothing on near-black frames (a metal reflects in its own colour); a clear-coat reflection on SmoothPlastic reads glossy. Built-in Brick / Concrete / Wood are already crisp (no stretched textures exist), so no new maps.
+- **Where:** Workspace (static parts only), `ServerStorage.Tools.MaterialPass`. Skips listed in [[2026-12-05 Worker log]].
+- **Checked:** Edit screenshots before and after; parts 27,289 unchanged; no new variants or textures. NOT seen in Play yet (batch test).
+- **Don't:** raise dark metal past ~0.07 (washes blue-grey, navy outdoors); give metal a MaterialVariant expecting gloss; run it on floors (SkateClient metal sounds) or plates.
