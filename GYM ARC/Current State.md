@@ -7,10 +7,9 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update (launch Sat 5 Dec 15:00 UTC). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]] and publishes only when a queue item says so and the launch gate passes.
+Christmas update is LIVE: **v2553 published 5 Dec 11:33 UTC** (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report "new since v2553" after 15:00, then the 30-minute session test.
 
-## Saved (v2539, 5 Dec), NOT published yet
-Everything below is saved to Roblox; players get it at the 15:00 UTC launch publish (founder, after the launch gate).
+## In v2553 (published 5 Dec 11:33 UTC)
 - 4 Dec:
   - the 3-video study (clippable MAX OUT fail, analytics events, console controls);
   - icons v3;
@@ -63,6 +62,7 @@ Everything below is saved to Roblox; players get it at the 15:00 UTC launch publ
 - 5 Dec founder shift 4 ([[Decisions]] "founder shift 4"): the strip says "LEGS FULL · TRAIN CHEST" when your machine can't fill the spurt; LiftViewClear works on every machine (plates, NPCs in the lens line); your trainer stands beside you in the lift camera.
 - 5 Dec founder shift 5: WRESTLE prompt; Dex's line never over the opponent picker; no machine sign over GROW; racks and plates fade in the normal camera; boss tags lower; MEMBERS ENTRANCE sign fits.
 - **Owner's real save:** a test (TestExisting without FreshPlayer) wrote test values into it on 5 Dec 08:59 UTC; restored the same hour from the 4 Dec 20:15 UTC DataStore version and checked. TestExisting alone is temporary data now.
+- 5 Dec part 5-6: launch end to end (lens clear, HUD waits for the join window, toast order); after-launch NEW popup ("NEW: CHRISTMAS", GO TO the Winter Yard); [[Decisions]] "part 5", "part 6".
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
 ## Open
@@ -72,7 +72,7 @@ Everything below is saved to Roblox; players get it at the 15:00 UTC launch publ
   - the config keys, including Xmas_CaneMult;
   - the notify_key secret;
   - a bigger pack than 549 needs a new product.
-- **Data (28 days to 4 Dec):** D1 7.1%, D7 1.4%, payer 0.29%. Re-read the funnels 1 week after publishing. Analytics account in Chrome: HEINHEIN1922.
+- **Data (28 days to 4 Dec):** D1 7.1%, D7 1.4%, payer 0.29%. Re-read the funnels from 8 Dec (3 days of v2553 cohorts). Analytics account in Chrome: HEINHEIN1922.
 - **After launch:**
   - more plate steps (a ladder rebuild);
   - Duels (owner: later);

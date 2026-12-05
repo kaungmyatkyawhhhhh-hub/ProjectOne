@@ -429,3 +429,15 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** 5 Studio launch runs at 844x390: the window alone on screen; title clear of lamps (held frame at 1.6 s); camera back; toasts in order "CHRISTMAS IS HERE" (4.3 s) -> "LAUNCH DAY 2 TITLE!" (7.7 s); XMAS button, cane pill, Launch Day tile, coins x2.6. 0 script errors. `TestLaunchIn` cleared. Saved v2549.
 - **Known, left:** a launch that fires during Benny's scene + Dex's line waits up to 60 s, then falls back to the NEW window with WATCH (by design, 29 Nov). The cutscene stays 3 s (owner cut it from 10 s on 27 Nov).
 - **Don't:** turn a held HUD screen on without asking whether a window is open.
+
+## 2026-12-05 (founder shift 5, part 6) Christmas build PUBLISHED early (v2553, 11:33 UTC); game page dressed for Christmas
+- **Decision:**
+  - **Publish before 15:00, not at 15:00.** The Live Update Events system is built for an early publish: a server that starts before `LaunchUtc_Christmas` (15:00 UTC) shows the countdown, the gather window and the live cutscene; a server started after 15:00 only gets the NEW popup. The 4 Dec plan said "publish at 15:00", which would have skipped the countdown and the cutscene for everyone. Published v2553 at ~11:33 UTC; restarted the outdated servers (2 servers, 6 players). The launch itself fires by itself at 15:00 UTC.
+  - **After-launch NEW popup** (players who join after 15:00): title "NEW: CHRISTMAS" (was cut off), window 228 -> 184 tall, its GO TO says "Go to the Winter Yard" and lands you in front of the Landmark Tree (new GoTo target `Yard`; config `newGoTo` / `newGoToText`). The normal countdown window keeps "Go to the gym".
+  - Studio test: `TestLaunchIn` may be negative (= launched N s before this server started) to test the after-launch popup.
+  - **Game page:** name "[🎄] GYM ARC"; description line 1 "🎄 CHRISTMAS! Lift to grow from tiny to a 7-foot giant! Lift the Mega Gift with everyone in the Winter Yard."; 2 Christmas thumbnails uploaded first in the list (1000 LB, 7 FT; ChatGPT from the live winners); Christmas icon live.
+- **Reason:** launch day is the biggest traffic day of the update; the page and the game must say Christmas from the first minute.
+- **Where:** `LiveEventClient` (`shownGoTo`, `newGoTo`), `Shared.GoTo` (`Yard`), `Config.LiveEvents`, `LiveEventService` (negative test), Creator Hub (publish.roblox.com icon + thumbnail upload: the page's own upload button never sent the files).
+- **Checked:** Studio after-launch run (TestLaunchIn -60 + TestLaunchPopup) at 844x390: title fits, GO TO lands facing the tree; fresh player intro -> squat rack, 0 errors. develop API shows the new name/description; media API shows both thumbnails approved; the icon thumbnail is the Christmas one.
+- **Watch:** Error report "new since v2553" after 15:00; thumbnail CTR old vs Christmas over the weekend (old winners: 2.02% / 2.13% qualified play-through).
+- **Don't:** schedule a Live Update Event publish AT its launch time; publish hours before.
