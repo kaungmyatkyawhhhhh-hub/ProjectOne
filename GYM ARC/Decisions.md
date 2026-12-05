@@ -340,3 +340,25 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play at 844x390: the right column shows the NEXT BOSS / goal card with the countdown waiting; the roll card's portrait and both stat icons are there on the first frame; THE RUNWAY invite's NOT NOW closes it. 0 script errors. Saved v2514.
 - **Left as is:** right after Benny's join scene you stand beside him (his body behind the left buttons): it is the scene's end, real players see it once (Studio test saves replay it every join).
 - **Don't:** give a countdown or "coming soon" card a priority above the player's own goal unless the event is about to start.
+
+## 2026-12-05 (founder shift 3) Launch gate + Growth Spurt 3 run: 13 fixes, the owner's real save restored
+- **Decision:**
+  - intro: Benny over-the-shoulder shot; `PendantCameraFade` (a lamp near the camera fades, radius 3.5);
+  - story captions only count small top-row pieces in the top 35% when they look for room;
+  - REP: a queued tap whose rep state was dropped starts on its own 0.4 s after the rep (`MachineClient` Heartbeat): 10 taps gave 7 reps and the set froze at 7/8;
+  - Benny's challenge: anything between the camera and him fades while it shows; the shot aims at his chest (0.8x height down), the match camera at 0.45x;
+  - non-Benny arm-wrestling: other people's overhead tags within 7 studs hide while seated; the camera drops by 0.4x body height (`SocialClient`);
+  - new `LiftViewClear`: machine parts between the camera and your head / root fade to 0.75 (the pull-up and leg-press views were blocked);
+  - rank-up card hides the task card while it shows (`LiftRankClient`);
+  - the 10 lift-rank emblems uploaded and wired (`Config.LiftRanks`); RANKS window and leaderboard rows show them;
+  - PLATE SHOP preview counts like the header: "PLATE 4 OF 7" (the free plate is plate 1), not "PLATE 3 OF 6";
+  - GO TO a machine: if you landed seated on ANOTHER machine, you're taken off it and put on the one you picked (`GoToService`). GO on the Members Gym Flat Bench sat you on the Incline next to it;
+  - the trainer roll cutscene fades anything between the camera and the trainer (never floors / mats) (`Shared.VFX.RollCinematic`): a join roll's first shot was a third black (a pillar at the lens);
+  - a body standing on a client-only story table steps down beside it (`StoryClient`): after Benny's challenge you landed ON his table (the server can't see that table when it picks the spot);
+  - `TestExisting` alone is now temporary data (`PlayerData`).
+- **Reason:** launch-gate play-through (fresh player to the Beach) and a Growth Spurt 3 run at 844x390.
+- **The real save:** I set `TestExisting` without `FreshPlayer`, which loads the owner's REAL save (rongstrix) and saves it. Admin test commands (alter 0, Growth Spurts 3, EXP 60K, best 60K, coins, plates) were written into it at 08:59 UTC. Restored from the DataStore's 4 Dec 20:15 UTC version (213,551 coins, Growth Spurts 6, Alter 3, every muscle as it was); checked after a stop. The first restore was overwritten by the session's exit save (a save with no lock is not refused): restore only while NO session holds that save (run Play as FreshPlayer, then write).
+- **Where:** `MachineClient`, `StoryClient`, `SocialClient`, `LiftViewClear` (new), `LiftRankClient`, `Config.LiftRanks`, `PlateForgeUI`, `GoToService`, `Shared.VFX.RollCinematic`, `PlayerData`, `IntroCutscene`, `PendantCameraFade`.
+- **Checked:** Play at 844x390: 10 taps = 10 reps; Benny challenge and match framing; RANKS via TOP shows all emblems; "PLATE 4 OF 7"; GO Flat Bench seats you on the Flat Bench; the roll's hero shot clear and 0 world parts left faded after it; beside Benny's table after his scene; GS3 player (FreshPlayer + TestExisting + TestSpurts 3 + TestMuscleShare 0.3) 32% -> 65% in ~2.5 min on one bench with the slow auto pace. 0 script errors, analytics events firing. Test attributes cleared. Saved v2527 (not published).
+- **Left as is:** LIFT-OFF's card leads the right column for ~105 s of every 10 min (45 s warning + the 60 s round): it is about to start, so it may. Benny's world name tag beside the coin pill (a world NPC behind the HUD, as before).
+- **Don't:** set `TestExisting`, `TestSpurts` or any Test* attribute without `FreshPlayer` (now guarded for TestExisting), and never run admin commands on a Studio session that loaded a real save.

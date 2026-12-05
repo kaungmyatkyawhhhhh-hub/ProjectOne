@@ -9,7 +9,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update (launch Sat 5 Dec 15:00 UTC). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]] and publishes only when a queue item says so and the launch gate passes.
 
-## Saved (v2514, 5 Dec), NOT published yet
+## Saved (v2527, 5 Dec), NOT published yet
 Everything below is saved to Roblox; players get it at the 15:00 UTC launch publish (founder, after the launch gate).
 - 4 Dec:
   - the 3-video study (clippable MAX OUT fail, analytics events, console controls);
@@ -53,6 +53,14 @@ Everything below is saved to Roblox; players get it at the 15:00 UTC launch publ
   - GROW camera shows the whole body; READY TO GROW waits for the join roll;
   - a loose-plate spot moved off the whiteboard's foot.
 - 5 Dec founder shift 2: the launch countdown no longer hides the goal card (leads only in its last hour); phones preload Starter trainer portraits; UI icons preload. Runway NOT NOW checked.
+- 5 Dec founder shift 3 (launch gate PASSED: fresh flow to the Beach, 0 errors, analytics firing; [[Decisions]] "founder shift 3"):
+  - 10 taps = 10 reps (a stuck queued tap); Benny's challenge / match framing; opponents' tags hide at the table;
+  - machine parts fade out of the lift view (LiftViewClear); rank-up hides the task card;
+  - the 10 lift-rank emblems are in (RANKS window, leaderboard);
+  - PLATE SHOP says "PLATE 4 OF 7" like its header;
+  - GO TO seats you on the machine you picked; the roll cutscene fades a pillar at the lens; no standing on Benny's table;
+  - GS3 run on a realistic test save: no dead stretch.
+- **Owner's real save:** a test (TestExisting without FreshPlayer) wrote test values into it on 5 Dec 08:59 UTC; restored the same hour from the 4 Dec 20:15 UTC DataStore version and checked. TestExisting alone is temporary data now.
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
 ## Open

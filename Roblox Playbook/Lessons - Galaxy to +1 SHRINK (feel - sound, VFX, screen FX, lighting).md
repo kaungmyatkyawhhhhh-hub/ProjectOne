@@ -1048,3 +1048,12 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Mini-games with a follow camera: check them with the biggest body the game allows; hide the player's own overhead tag in them.
   - A UITextSizeConstraint counts screen pixels; a label's TextSize counts design pixels before UIScale. Multiply.
   - A tinted image only darkens: gold art x cyan = green. Recolour a white shape or a glyph instead.
+
+## 2026-12-05 GYM ARC: founder shift 3, a test wrote into the owner's real save
+- **What went wrong:** I played with `TestExisting` but without `FreshPlayer`. That loads the REAL save, so admin test commands (alter 0, Growth Spurts 3, EXP 60K) were saved into the owner's account. Restored from the DataStore version history (ListVersionsAsync / GetVersionAsync work from the Play server, not from Edit).
+- **Rules:**
+  - Before any admin command in Studio: check the console says "temporary data" for that session. No line = a real save: stop.
+  - A restore only sticks when no session holds the save: run Play as FreshPlayer, then write the old version (a live session's exit save overwrites it).
+  - `execute_luau` runs its own copy of client modules: reading module state (UIBus, PowerRing) from it shows defaults, not the game's state. Read instances and attributes instead.
+  - Luau patterns have no `|`: `script_grep` with "a|b" silently finds nothing. One pattern per search.
+  - Client-only models (story tables) are invisible to the server: a server-picked spot can land a body on top of them. Guard on the client.
