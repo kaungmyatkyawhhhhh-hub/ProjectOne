@@ -44,6 +44,10 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (shift 6) When save_place fails with "Internal server error", read Studio's Output: a "Disconnect from <ip>" line means the Team Create session is gone. Reopen the place in a new Studio window and check the edits by grepping the sources there (scripts sync live, so they survived).
 - (shift 3) Click by instance path, never by screenshot pixels: with TestPhoneSize the screenshot and the GUI disagree (missed clicks on CLOSE / GO).
 
+- (5 Dec night, scheduled shift) Read the funnel before polishing: one leg losing 14% while its twin loses 0.6% points at a bug on that leg (here the Crunch Bench camera behind a glass wall), not at tutorial length.
+- (5 Dec night) With TestPhoneSize, Studio screenshots are bigger than the phone: the GUI root is 625 px tall inside an 801 px capture. Measure room in GUI coordinates, never from the screenshot.
+- (5 Dec night) Scheduled runs can't get computer-use approval: Studio's File > Publish needs a live session. Plan publishes for live sessions; shifts save + pass the gate.
+
 ## Open (top first)
 - [x] **Bad details from the owner's live PC screenshot (5 Dec 14:25 UTC, 1917x1078), for the main session or a worker:** **5 Dec 22:10 UTC scheduled shift: checked at 844x390 (v2632 saved). SPRINT is touch-only, the Hall card says what to do + what you get, every boost tile has a word (PLUS / x2.1 / gift timer / BOOST). Voice list: can't be reproduced in Studio (no voice); the column starts at y 100 under the top bar, moved to Owner when back. Found and fixed: Benny's tag cut off at the spawn on the SHOP column.**
   - A big yellow SPRINT button on the right on PC (Shift does it there): phone-only control shown on a PC.
@@ -72,7 +76,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] (5 Dec 23:00: window tours cut 19 -> 8 steps, v2640; next: count the tutorial + Dex lines in a real fresh first 10 min) Like ratio: the one player comment is "You always give me tutorials" (12 Nov). Count Dex lines + window tours in a fresh first 10 minutes; cut repeats (Decisions 5 Dec 22:50).
 - [ ] PC-size check of TourClient's box-under-button placement (v2637; not seen triggering on phone).
 
-- [ ] **Publish gate for v2643 (all of tonight's fixes):** fresh-player play-through to the Beach + 0 errors, then publish; 2-3 days later re-read Funnels > Onboarding step 09 churn (14.1% before; Crunch Bench camera fix) and the tour count's effect on the like ratio.
+- [ ] **Publish v2646 (all of 5 Dec night's fixes; gate PASSED 23:35 UTC: fresh player through the tutorial, Benny and onto the Beach push-ups at 844x390, 0 errors client + server, all touched scripts compile, test switches cleared).** Only step left: File > Publish to Roblox in Studio (a scheduled run can't get computer-use approval; the next live session does it), then read the Error report. After that: 2-3 days later re-read Funnels > Onboarding step 09 churn (14.1% before; Crunch Bench camera fix) and the tour count's effect on the like ratio.
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")
 - [ ] Gate: the new build's D1 >= 10% AND 5-min stay >= 45% AND 0 new errors, read over 3-5 days of cohorts. Until then, no ad spend.
