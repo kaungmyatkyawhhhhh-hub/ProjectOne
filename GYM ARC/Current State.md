@@ -7,9 +7,10 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE: **v2607 published 5 Dec ~17:08 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report since v2606, the TRAINERS desk E prompt, then the 30-minute session test.
+Christmas update is LIVE: **v2613 published 5 Dec ~17:15 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report since v2606, then the 30-minute session test.
 
-## In v2598 / v2606 / v2607 (5 Dec ~16:16 / ~16:48 / ~17:08 UTC)
+## In v2598 / v2606 / ~17:08 / v2613 (5 Dec ~16:16 / ~16:48 / ~17:08 / ~17:15 UTC)
+- The Trainer Agency desk's E prompt shows again: the Deadlift next to it reached the desk's standing spot; machines can set a shorter reach (PromptDistance attribute, Deadlift 6.5). [[Decisions]] part 17.
 - GS6 GROW says what it unlocks (NEW: BODY ALTERS · UNIVERSE CHAMPIONSHIP); the right column hides for result, READY TO GROW and alter cards. [[Decisions]] part 16.
 - One offer card at a time, none in the first 3 minutes; RECORD LIFT wording everywhere (was MAX OUT).
 - Coral trainer lesson: Agency window always shows, Dex's box never on another card or window, spotlight words off other buttons, MY TRAINERS -> BEST EQUIP; result cards are moments; intro camera FOV fix. [[Decisions]] part 14-15.
