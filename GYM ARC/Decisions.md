@@ -454,3 +454,17 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Watch:** once in the long bot session the READY TO GROW card stopped taking clicks (no input reached the button; LATER too). A clean session works on and off a machine. Most likely my bot hid a modal mid-open (SpurtNeeds Group.Visible = false); if players report "can't grow", look here first.
 - **Not done:** minutes 22-30 (run stopped for the GROW check); coins with nothing to buy is the next payoff question (Dex's gear / plates: are they shown when coins pile up?).
 - **Don't:** hide or poke a game window from a test script (it can break the window stack for the rest of the session).
+
+## 2026-12-05 (founder shift 6, part 2) GO TO a boss landed behind him; name tags stacked; coin sinks checked
+- **Found (GS3 run at 844x390, FreshPlayer + TestExisting + TestSpurts 3):**
+  - GO TO BENNY put you 6 studs behind Benny's back. `Shared.GoTo` looked for his table in `workspace.StoryTables`, which no longer exists (templates are in `ReplicatedStorage.StoryTables`, each client places a copy in `workspace.MyStoryTables`), so EVERY boss (all 9) fell back to "6 studs -Z" (behind or beside him).
+  - Even fixed, every boss faces his table, so the old rule "away from his table" was still behind him.
+  - From behind, the follow camera put Benny right behind your head: your "Rong / TINY" plate sat on his "Benny" tag (garbled).
+  - Coins piling up in the bot run: NOT a game hole. They're pointed at 4 ways (ROLL READY chip at >=150, "You can afford: X!" every 5 min, Dex's gear tour, NEXT GOAL plate tier); the bot just never taps menus.
+- **Decision:**
+  - A boss's GO TO spot = across his table from him (where you sit to wrestle), 2 studs to the side; table found in ReplicatedStorage. All 9 spots checked clear of collisions. (`Shared.GoTo` Point "Bully:")
+  - The GO TO landing camera sits over your right shoulder (2.5 studs), not straight behind your head. (`Shared.UI.GuidePath` Teleport)
+  - Your own nameplate hides on YOUR screen while another name tag (NPC or player) overlaps it on screen, and comes back after. (`OwnTagClient`)
+- **Checked:** GO TO BENNY lands at (2, -26) facing him over the table, only "Benny" readable, the Arm Wrestle card opens; own plate back after walking away; 0 errors. Saved v2564 (not published).
+- **Not checked by eye:** the other 8 bosses' landing views (positions only, by collision box).
+- **Don't:** trust "in front of an NPC" from its table or spot: read its HumanoidRootPart LookVector.
