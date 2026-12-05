@@ -605,3 +605,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Test-only, not fixed:** with the test hook beating Coral during the join roll, CORAL DEFEATED opens over the roll reveal (can't happen in real play: bosses are beaten in fights).
 - **Don't:** use UIBus.MomentOn inside the lesson itself (its own box counts; use its otherMoment()).
 - **After v2606, GS5 -> GS6 check (no code change):** at Growth Spurt 6 (6'0") the screen is clean (Dex's "Tomorrow a free roll" line, then one MEGA GIFT LIFT card). The height bar at the bottom is a peek only by design (3 Dec). The GROW moment for GS6 itself was NOT played: the test save at 97% muscles gets the spurt granted on join ("lower early goals, 5 Nov"); to play it, use TestMuscleShare ~0.6 and train every group one level. Leftover note: no TRAINERS E prompt showed while standing at the desk during the Coral lesson (GO TO opens it fine).
+
+### 5 Dec, founder shift 6 part 16: the GS6 GROW moment played, v2607 published (~17:08 UTC)
+- **Found (phone size, test save at GS5, muscles pushed to ready after join):** GROW at Growth Spurt 6 worked (camera, Dex, height), but the result card never said what the last spurt unlocks (Body Alters + the Universe Championship), so the biggest spurt felt like any other; the right column (tasks, LIFT-OFF) stayed up beside the result card, READY TO GROW and the alter card.
+- **Decision:** (1) GrowthFX: after the height result, a spurt that unlocks something shows a second line "NEW: <GrowthSpurts.UnlockText>" (GS6 = "NEW: BODY ALTERS · UNIVERSE CHAMPIONSHIP") with a small pop, then the normal end. (2) UIBus.CoverGuis adds ResultCard, GrowReady and AlterReady, so the right column hides while they are up.
+- **Checked:** every script compiles (0 errors), test switches cleared, published from the File menu.
+- **Not a bug:** an unanswered PLAY tap right after load (the button isn't there yet); the 0 EXP pill after a grow (muscles start fresh); Share can pass 100% (overflow by design).
+- **Still open:** no TRAINERS E prompt at the desk during the Coral lesson (GO TO works).
