@@ -44,7 +44,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 ## Open (top first)
 - [ ] **Owner back, 5 Dec ~14:30 UTC, live-game notes (do these first, then the hotfix publish):**
   - [x] (14:47 UTC: all 4 were kept by Team Create; no re-apply needed) `Patches/2026-12-05 owner live notes (boost wrap, rank wordmark, board, menu).lua` in the next connected Studio (tested 14:35 UTC, then the Studio window closed before Team Create kept it): boost row wraps above the hotbar; overhead rank = drawn wordmark; leaderboard back after RANKS / PROFILE + PROFILE button on a tapped row; MENU drawer without the click-eating shield.
-  - [ ] "Why is there still auto train without the pass? remove it": the free trial is off since v2553 (AUTO_TRIAL_FROM_SPURT = huge); find what the owner saw (GO TRAIN's auto-press? hold-to-rep?).
+  - [x] "Why is there still auto train without the pass? remove it": it was MachineClient's free slow auto pace (a rep every 0.8 s for everyone); lifts now rep only on a tap or with AUTO REP (Decisions "part 10").
   - [ ] Machine weight card: "keeps moving and changing in sizes", MAX OUT unclear, the weight number unclear, "NEXT: 393" is the old tier system. A kid must get it at a glance: one clear weight, one clear goal, a card that never resizes.
   - [ ] Plates not glossy enough (v6 plates).
   - [ ] Rework every OLD animation completely (not the trainer animations: those are new).

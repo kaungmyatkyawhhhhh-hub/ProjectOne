@@ -526,3 +526,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Open from the same notes:** the machine weight card (moves / resizes; "MAX OUT" unclear: it is the record-attempt minigame; the weight label and "NEXT: 393" are the old tier ladder); plates not glossy enough; rework every old animation (not the trainer ones); "auto train without the pass" (the free trial is already off in v2553: find what the owner saw).
 - **Hotfix publish:** from 85eafaa7 after 15:00 UTC.
 - **Lesson:** after a Studio reconnect, check the edits in the NEWEST window; an old window that lost Team Create shows stale sources.
+
+## 2026-12-05 (founder shift 6, part 10) No free automatic reps on lifts
+- **Decision:** on lifting machines a rep happens only on a tap, or with AUTO REP (the pass). The "slow automatic pace" in `MachineClient` (Heartbeat: a rep every 0.8 s after the last one) now returns on every machine except the treadmill.
+- **Reason:** owner, 5 Dec: "why is there still a auto train without auto train gamepass ? it should be removed". Everyone got automatic reps after the tutorial, so AUTO REP sold almost nothing new (the free 3-minute trial was already off since v2553).
+- **Checked:** Studio, an existing test player on the Flat Bench: 6 s idle = 0 EXP; one REP tap = 8.4K EXP. Before the fix the same join reached 26.9K EXP in 7 s with no taps.
+- **Watch:** first-session reps / playtime (kids now tap every rep) and the "Tired of tapping?" AUTO REP offer rate after the hotfix.
