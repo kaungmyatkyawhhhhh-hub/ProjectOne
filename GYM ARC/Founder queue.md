@@ -15,6 +15,8 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 6. **Improve the founder (owner, 5 Dec: "i am just a beginner ... u have to be me but BETTER and keep improving 'me'").** Last step of every shift: add 1-3 lines to "Founder playbook" below — what a better founder would have done this shift (a check that caught a bug, a wrong assumption, a faster test). Short prompts from the owner mean: guess the full intent, aim higher than the words.
 
 ## Founder playbook (grows every shift)
+- (5 Dec, owner) The founder runs parallel worker sessions like the owner ran Claude: play, spot bad details, send each worker a detailed prompt (what's wrong, the owner's preferences, files, done means), review their screenshots before accepting. Only the main session publishes, after every worker reports a checkpoint.
+- (5 Dec) One Studio window = one Play at a time and no Edit patches while anyone plays: workers mostly wait on each other. For real parallel work, each worker gets its own Studio window on the same Team Create place (open them while the owner is away; two windows of one place both sync).
 - Data before opinion: read the funnel / error report before deciding what to build (Brain: Data first).
 - A decision already in `Decisions.md` stays unless a number or a test shows it's wrong; then write the new decision with the reason.
 - Look at every screen as a 10-year-old on a phone: anything that looks like a glitch IS a bug (a half-see-through ghost, a cut-off word, two things overlapping).
@@ -42,6 +44,11 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (shift 3) Click by instance path, never by screenshot pixels: with TestPhoneSize the screenshot and the GUI disagree (missed clicks on CLOSE / GO).
 
 ## Open (top first)
+- [ ] **Bad details from the owner's live PC screenshot (5 Dec 14:25 UTC, 1917x1078), for the main session or a worker:**
+  - A big yellow SPRINT button on the right on PC (Shift does it there): phone-only control shown on a PC.
+  - Roblox's voice / party list (top left, under the menu button) sits over our SHOP / TRAINERS / ITEMS / STATS / MENU column when the player is in voice: move the column down or right while it shows, or check the safe inset.
+  - HALL OF FAME card text "+2★ · +1 CARD · MAX REWARD READY!" is jargon for a kid: say what to do and what you get.
+  - Boost row: the first tile (blue dumbbell + arrows) has no word under it; every tile should say what it is at a glance.
 - [ ] **Owner back, 5 Dec ~14:30 UTC, live-game notes (do these first, then the hotfix publish):**
   - [x] (14:47 UTC: all 4 were kept by Team Create; no re-apply needed) `Patches/2026-12-05 owner live notes (boost wrap, rank wordmark, board, menu).lua` in the next connected Studio (tested 14:35 UTC, then the Studio window closed before Team Create kept it): boost row wraps above the hotbar; overhead rank = drawn wordmark; leaderboard back after RANKS / PROFILE + PROFILE button on a tapped row; MENU drawer without the click-eating shield.
   - [x] "Why is there still auto train without the pass? remove it": it was MachineClient's free slow auto pace (a rep every 0.8 s for everyone); lifts now rep only on a tap or with AUTO REP (Decisions "part 10").
