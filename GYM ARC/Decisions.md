@@ -410,3 +410,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - Infinite yield (228): the two names are `ReplicatedStorage:WaitForChild("AdClickoutEvent")` (Roblox's own ad script) and `WaitForChild("Shared")` (a slow first load on weak phones). Not bugs; left.
   - Still in the report, to check after publish (new version): IntroBarbell (146, fixed 4 Dec), PosingCompService (65, fixed 4 Dec), discarded remote (21), asset fetch failures (network).
   - **Checked:** Play: roll card buttons glossy, ROLL AGAIN glow pulses, 0 script errors. Saved v2543.
+
+## 2026-12-05 (founder shift 5, part 4) PLAY WITH FRIENDS card (co-play)
+- **Decision:** once a session, ~7 min in, after the tutorial, with no friend in the server and nothing big on screen (moments, windows): one tappable reward card in the top lane, "PLAY WITH FRIENDS · Each friend here = +25% EXP. Tap to invite" (tap = Roblox's invite with the invite launch data). Logged as offer `InviteCard` (Offer_Shown / Offer_Tapped).
+- **Reason:** Home ranking counts days played with friends (live co-play 0.03 days). The only INVITE button is inside the MENU drawer (two taps deep), so new players never saw that friends give +25% each. The HUD already has its 5 permanent buttons, so a one-time card, not a new button. It is not the auto-opening invite screen the owner removed on 1 Nov: the player chooses.
+- **Where:** `StarterPlayerScripts.FriendClient` (Studio test: workspace `TestInviteCard` = 20 s), `Analytics` OFFERS `InviteCard`.
+- **Checked:** Play at 844x390: it waited behind the join roll card and Dex's line, queued behind the chapter card, then showed in the kit toast style; "Offer_Shown_InviteCard" logged. 0 script errors. Saved v2544.
+- **Don't:** make it repeat in a session or open the invite screen by itself.
