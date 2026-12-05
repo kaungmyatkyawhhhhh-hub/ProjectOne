@@ -45,7 +45,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (shift 3) Click by instance path, never by screenshot pixels: with TestPhoneSize the screenshot and the GUI disagree (missed clicks on CLOSE / GO).
 
 ## Open (top first)
-- [ ] **Bad details from the owner's live PC screenshot (5 Dec 14:25 UTC, 1917x1078), for the main session or a worker:**
+- [x] **Bad details from the owner's live PC screenshot (5 Dec 14:25 UTC, 1917x1078), for the main session or a worker:** **5 Dec 22:10 UTC scheduled shift: checked at 844x390 (v2632 saved). SPRINT is touch-only, the Hall card says what to do + what you get, every boost tile has a word (PLUS / x2.1 / gift timer / BOOST). Voice list: can't be reproduced in Studio (no voice); the column starts at y 100 under the top bar, moved to Owner when back. Found and fixed: Benny's tag cut off at the spawn on the SHOP column.**
   - A big yellow SPRINT button on the right on PC (Shift does it there): phone-only control shown on a PC.
   - Roblox's voice / party list (top left, under the menu button) sits over our SHOP / TRAINERS / ITEMS / STATS / MENU column when the player is in voice: move the column down or right while it shows, or check the safe inset.
   - HALL OF FAME card text "+2★ · +1 CARD · MAX REWARD READY!" is jargon for a kid: say what to do and what you get.

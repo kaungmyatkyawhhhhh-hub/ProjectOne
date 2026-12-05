@@ -670,3 +670,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Studio Edit close-ups (plate tree, floating test plates), phone-size Play (deadlift bar, PLATE SHOP card), console clean, compile 0 bad.
 - **Don't:** put back the Decal print or the Hub cylinder on HasInsert meshes; don't upload plate files from anywhere but the approved `Art/Plates/mesh` folder.
 
+
+## 2026-12-05 (scheduled founder shift, 22:10 UTC) NPC tags cut off by the screen edge hide
+- **Decision:** an NPC's "NameTag" that the screen edge cuts off (within 30 studs of the camera) hides on your screen until it fits again (`OwnTagClient`, 0.25 s loop). It hides by MaxDistance (0.01, the real value kept in the tag's `EdgeMax` attribute), never by Enabled.
+- **Reason:** at the spawn Benny stands right beside you: his big world-size "Benny" tag showed as "enny" cut off at the top-left, on top of the SHOP / TRAINERS column. A cut word reads as a glitch to a kid.
+- **Where:** `StarterPlayerScripts.OwnTagClient` (end of the script). Place v2632 (saved, not published).
+- **Checked:** Play at 844x390, fresh save + 4 spurts: spawn view clean (no tag on the column); walked back so Benny fits: tag back (MaxDistance 40, EdgeMax cleared); 0 errors. Also checked the owner's PC-screenshot list: SPRINT touch-only, Hall card wording, every boost tile labelled.
+- **Don't:** hide NPC tags with Enabled from this script: StoryClient / MenuClient / HallOfFameClient save and restore Enabled and would be fought. MobilePerfClient may rewrite MaxDistance while hidden: the loop keeps that new value.
