@@ -640,3 +640,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Decision:** the Christmas season gets MANY cool-looking earnable items (cosmetics, auras, plates, titles, trainer skins...) bought with the season currency (candy canes) through a long grind; every item is tagged LIMITED with the season end date shown; after the season they can't be earned. Next year a few come back for Robux only; most never return (say so on the item: "Never coming back" / "Limited 2026").
 - **Where:** founder queue, top polish item after the machine HUD close-up pass. Read the current Christmas systems first (XMAS window, Advent, candy canes, MEGA GIFT LIFT, Winter Yard) and extend them, don't build a second shop.
 - **Don't:** sell this year's limited items for Robux this season (owner: earnable now, Robux only next year).
+
+### 6 Dec, owner: the like ratio is a goal of the ad burst
+- **Owner:** "one of the reason why i am doing the 200 usd in ads is also to bring back the like ratio up to 90%+ because rn its 68% and its pretty bad."
+- **Decision:** like ratio joins the ad gate's numbers (now 68%, target 90%+). Ads only help it if new players have a great first 10 minutes, so the polish pass comes first. Check the like prompt (LikeReward) fires after a high moment (first GROW, first boss win), never on a frustrating one, and read the ratio daily from the game page after the ads start.
