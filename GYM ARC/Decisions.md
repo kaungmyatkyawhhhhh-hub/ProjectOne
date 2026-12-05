@@ -544,6 +544,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared/UI/MachineHud` (PanelSize, fixed fitNow, goal/zone labels TextScaled, ladder off, placePanel RecordRoom + under the drawer tab), `MachineClient.refreshTier` (goal line), `MaxOutClient` (RECORD LIFT button, modal title). Backups `ServerStorage.WeightCard_Before5Dec`.
 - **Checked:** 844x390, fresh save, Flat Bench: card + RECORD LIFT right, one position/size all visit. Full test steps (heavier/lighter, dumbbells, treadmill, PC) in [[Progress/2026-12-05 Worker log]], waiting for the main session's batch Play pass.
 - **Don't:** add a row that shows only sometimes, or move RECORD LIFT beside the card. A new line on the card replaces one of the 5.
+- **Follow-up (batch test):** the machine prompts still said "next 135 lb at Mid Chest 65,294 exp" (the same old ladder). Now just "Flat Bench · CHEST" (cardio: the name), ActionText "Train". `MachineClient.promptText`.
 
 ## 2026-12-05 (founder shift 6, worker) Old animations reworked (not the trainer ones)
 - **Decision:** every old animation reworked, ranked by how often a player sees it ([[2026-12-05 Old animations rework plan]]):

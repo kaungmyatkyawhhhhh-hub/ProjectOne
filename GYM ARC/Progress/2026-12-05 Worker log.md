@@ -78,3 +78,8 @@ Owner note (5 Dec): "plates arent glossy enough".
 4. Gem Mine Forge rack / a forged load (100+ LB): unchanged metal look, glints still there.
 5. Compare FPS with the bench view before and after: no part or texture was added.
 **Tested:** Edit screenshots only (no Play, batch rule).
+
+### Weight card follow-up: machine prompts (session: gym-arc-weight-card)
+- **File:** `StarterPlayer.StarterPlayerScripts.MachineClient` `promptText` (compiled; backup is the same `ServerStorage.WeightCard_Before5Dec.MachineClient`).
+- **Change:** a machine's ProximityPrompt ObjectText is now just the name and its muscle group: "Flat Bench · CHEST", "Crunch · CORE"; cardio machines show only the name. The old "next 135 lb at Mid Chest 65,294 exp" / "next +25 lb at Abs ..." / "· max weight" lines are gone. ActionText was already "Train" (MachineService).
+- **Test:** walk up to the Flat Bench, Incline and Crunch (and a treadmill): the prompt says "Train" with "Flat Bench · CHEST" etc., no numbers. It refreshes every 2 s, so wait a moment after joining.
