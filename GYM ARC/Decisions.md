@@ -634,3 +634,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked in Play (streaming on):** with Pad and Present taken out on the client, 0 errors in 5 s; 0 compile errors; test switches cleared.
 - **Not fixed (old, small):** "Stroke is not a valid member of Frame Glow" (29) and "Image is not a valid member of AlterReady ... Overlay" (27), both first seen v2376; the IntroBarbell parent warning (117) was fixed 4 Dec. The infinite-yield WaitForChild warning (319, since v557) has no script name in the report row; open the row's stack next time.
 - **Don't:** index a streamed model's parts with `.Name` on the client; use FindFirstChild and a saved position.
+
+### 6 Dec, owner direction: the Christmas update is a limited grind
+- **Owner (6 Dec, verbatim intent):** "christmas update should be grindy with many interesting and cool looking things that soon will become limited after the season and next year some of it will become onsale for robux and most wont come back".
+- **Decision:** the Christmas season gets MANY cool-looking earnable items (cosmetics, auras, plates, titles, trainer skins...) bought with the season currency (candy canes) through a long grind; every item is tagged LIMITED with the season end date shown; after the season they can't be earned. Next year a few come back for Robux only; most never return (say so on the item: "Never coming back" / "Limited 2026").
+- **Where:** founder queue, top polish item after the machine HUD close-up pass. Read the current Christmas systems first (XMAS window, Advent, candy canes, MEGA GIFT LIFT, Winter Yard) and extend them, don't build a second shop.
+- **Don't:** sell this year's limited items for Robux this season (owner: earnable now, Robux only next year).
