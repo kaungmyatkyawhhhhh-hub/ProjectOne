@@ -564,3 +564,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared/PlateLook` (Specs gloss flag, Apply deepen), `Shared/UI/PlateArt` (Gloss, Spec), 377 static plate meshes in Workspace (rollback steps in [[2026-12-05 Worker log]]).
 - **Checked:** Edit screenshots (rack trees, bench storage pegs, rack pictures); parts 27,289 before and after, no new textures. NOT seen in Play yet (batch test).
 - **Don't:** put the variant back on normal plates, or raise reflectance much past 0.3 (pastel / pink wash, as with bronze earlier). Watch the orange 35 LB (slightly salmon).
+
+### 5 Dec, founder shift 6 part 12: material rule for the whole game (owner) + batch test 1
+- **Decision:** owner rule for every surface: anything metal or reflective (machine frames, bars, handles, chrome, rails, racks, mirrors, trophies) is GLOSSY; smooth painted / plastic / rubber parts are MATTE; brick, concrete, wood, tile get a SHARP texture, never blurry. Owner: "glossy makes the game feel more premium".
+- **Where:** a MaterialService set (polished steel, chrome, matte paint, brick) applied by one classifier script with a rollback table; the plates worker builds it in Edit ([[2026-12-05 Worker log]]).
+- **Batch test 1:** weight card PASS; animations: head bowed while running (sent back); prompt text still old system (sent back); plates OK; own name tag showed in the lift view (debug in re-test).
+- **Don't:** touch car models (never optimize cars), add lights, or use 2048 maps (phone memory).
