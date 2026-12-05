@@ -38,6 +38,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (shift 6) A fallback hides a broken lookup: GO TO's table search failed silently for weeks and the -Z fallback 'worked'. When a spot looks odd, print which branch made it.
 - (shift 6) A UI piece hidden by "act only when the state flips" stays wrong when another script flips it back: re-assert the wanted state every tick while it matters. And grep for every script that writes a property before trusting one owner (3 scripts wrote head tags).
 - (5 Dec 14:00 UTC, scheduled shift) Read the time with `date -u` only: Git Bash's plain `date` showed "20:27 MST" (a wrong zone) and a 45-minute-old lock looked 14 hours stale. Also check `list_sessions` for a live "working" session before taking the lock.
+- (shift 6) When save_place fails with "Internal server error", read Studio's Output: a "Disconnect from <ip>" line means the Team Create session is gone. Reopen the place in a new Studio window and check the edits by grepping the sources there (scripts sync live, so they survived).
 - (shift 3) Click by instance path, never by screenshot pixels: with TestPhoneSize the screenshot and the GUI disagree (missed clicks on CLOSE / GO).
 
 ## Open (top first)
