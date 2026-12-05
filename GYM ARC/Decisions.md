@@ -556,3 +556,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** every script compiles; the pack ids load (AnimationClipProvider, 5 Dec). NOT yet seen in Play (batch-test rule): test steps in [[2026-12-05 Worker log]].
 - **Don't:** touch `TrainerFollowClient` (new trainer animations); put animation ids anywhere but `Shared.AnimIds`.
 - **Left as is (newer or rare):** Coach Dex lean (14 Oct, already breathes / looks / nods), BossIdle (29 Nov), court moves (prompt 71 rework), skate, forge hammer.
+
+## 2026-12-05 Glossy bumper plates (owner: "plates arent glossy enough")
+- **Decision:** normal plates (5-75 LB) drop the `GymArc_GlossPaint` variant: SmoothPlastic + Reflectance 0.25 (`PlateLook.GlossReflect`), with the colour deepened (HSV s x1.12, v x0.86, `PlateLook.GlossDeepen`) so the reflection doesn't wash it pastel. The plate pictures in the rack window get a white sheen on the top half and a rim glint. Forged plates keep GlossPaint and their shine.
+- **Reason:** a MaterialVariant ignores Part.Reflectance. The variant's 0.055 roughness had nothing bright to reflect in the dark gym, so the plates read flat. Tested: 60% metal goes dark, 35% shows no change, and the plate mesh has no UVs (no painted highlight possible). Reflectance gives sheen bands on rims and faces.
+- **Where:** `Shared/PlateLook` (Specs gloss flag, Apply deepen), `Shared/UI/PlateArt` (Gloss, Spec), 377 static plate meshes in Workspace (rollback steps in [[2026-12-05 Worker log]]).
+- **Checked:** Edit screenshots (rack trees, bench storage pegs, rack pictures); parts 27,289 before and after, no new textures. NOT seen in Play yet (batch test).
+- **Don't:** put the variant back on normal plates, or raise reflectance much past 0.3 (pastel / pink wash, as with bronze earlier). Watch the orange 35 LB (slightly salmon).

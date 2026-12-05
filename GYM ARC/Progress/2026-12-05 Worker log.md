@@ -55,3 +55,26 @@ Owner, 5 Dec: "all the old animations (not like the trainer animations cuz theyr
 7. Spotting needs 2 players (Test > 2 clients): hype spotter blends between moves.
 8. Intro cutscene (ReplayTutorial) and a story bully: they walk / idle with the new set, BossIdle layer still works on the bully.
 **Tested:** compiles only (no Play, batch rule). Not seen in motion yet.
+
+## Plate gloss worker (session "GYM ARC plates glossier", 5 Dec)
+Owner note (5 Dec): "plates arent glossy enough".
+
+**Why they looked flat:** normal plates were SmoothPlastic + the `GymArc_GlossPaint` variant (roughness 0.055, no metal). A MaterialVariant ignores `Part.Reflectance`. With a near-mirror roughness in a dark gym, the flat faces only reflect dark walls, so the plates came out a flat colour. Tests: 60% metal makes them dark; 35% looks the same as now; the plate mesh has no UVs, so a painted highlight is impossible. What works: no variant + Reflectance 0.25 (sheen bands on the rims and faces), with the colour deepened so the reflection doesn't wash it pastel.
+
+**Changes (Edit, compile-checked, re-read):**
+1. `ReplicatedStorage.Shared.PlateLook`: new `PlateLook.GlossReflect = 0.25` and `PlateLook.GlossDeepen = { 1.12, 0.86 }` (saturation x1.12, value x0.86). In `Specs` (v6 branch), the Body of a normal plate (tier 0) is now `steel = false, gloss = true, reflect = GlossReflect`, so it gets no variant. Forged plates (tier > 0) keep `steel = true` (GlossPaint) and their V6Shine. `Apply` deepens the colour when `spec.gloss`.
+2. Static plates in Workspace (racks, trees, storage pegs): all **377** plate meshes that were GlossPaint + 0.14 are now no variant + 0.25, with colour HSV s x1.12, v x0.86. Rollback: variant `GymArc_GlossPaint`, Reflectance 0.14, colour HSV s / 1.12, v / 0.86.
+3. `ReplicatedStorage.Shared.UI.PlateArt` (plate rack / plate shop pictures): a white `Gloss` sheen over the top half of the face (transparency 0.5 at the top, gone by the middle) and a white `Spec` streak on the rim at top-left. Both are hidden on dark (locked) plates.
+4. `MaterialService.GymArc_GlossPaint` maps: **back to the originals**: RoughnessMap `rbxassetid://137622016018305`, MetalnessMap `rbxassetid://126805671576085`. The test maps that were in it for a while (Roughness `rbxassetid://123196443752984`, Metalness `rbxassetid://114061732288255`) are no longer used. Other unused test uploads: 129199026087580 (rough 0.10), 106897325849407 (rough 0.30), 130232651180438 (metal 0.35), 102246139988746 (metal 0.80).
+
+**Cost:** parts 27,289 before and after; 388 plate meshes before and after; no new parts, textures or lights. 377 parts use one MaterialVariant fewer. No overlapping faces added.
+
+**What it should look like:** bumper plates on bars and racks show bright sheen bands along the rim and a soft reflection on the face, like lacquered competition plates, in slightly deeper blue / yellow / green / orange. Forged plates (100-200 LB) look the same as before. Rack-window plate pictures have a glossy top half and a white glint at the top-left rim.
+
+**How to test (844x390; FreshPlayer + TestExisting, console says "temporary data"):**
+1. Starter gym: walk to the plate trees by the south-west wall (about -36, -86). Look at the plates from 3-6 studs. Expected: sheen bands on the blue and green plates, colours still strong. **Watch the orange 35 LB:** it read a little salmon in Edit. If it looks pink in Play, lower `GlossDeepen[2]` to 0.82, or give orange its own deeper colour.
+2. GO TRAIN on the Flat Bench, load plates (45 / 25 / 10), lift: the bar plates shine the same way, with no flicker while the bar moves.
+3. Open the plate rack (tap the weight): the plate pictures show the glossy top half and the rim glint; the locked 100 LB is dark with no gloss.
+4. Gem Mine Forge rack / a forged load (100+ LB): unchanged metal look, glints still there.
+5. Compare FPS with the bench view before and after: no part or texture was added.
+**Tested:** Edit screenshots only (no Play, batch rule).
