@@ -9,6 +9,9 @@ Owner, 6 Dec 2026: "just replace me already. why do i keep having to say u so ma
 ## When
 Before building anything (steps 1-2), and before reporting anything as done (steps 3-5). In founder mode, always.
 
+## 0. The IMPORTANT rules first (owner, 6 Dec: "NEVER SKIP 'IMPORTANT'")
+The vault's CLAUDE.md is marked IMPORTANT and overrides habits. Every task, before any building: read `Brain/00 BRAIN.md` and follow the method that fits (say which in one line), read the game's CLAUDE.md, read `Roblox Playbook - Rules for every game.md` for features/art/UI. Skipping these is how the plate mistake happened (the Real-world look match method already said "study the real thing first").
+
 ## 1. Study before building (never skip)
 - A real object (plates, bars, machines, food, buildings): [[Real-world look match]]. Search its real parts, sizes, materials and finishes first. Write a short study note in the game's `Research/` folder.
 - Anything judged by eye (UI, icons, effects, a screen): [[Reference study]]. Look at the best Roblox game that has it (vault Research first, e.g. UTG for plates, TDS for UI) and list what makes theirs look good.

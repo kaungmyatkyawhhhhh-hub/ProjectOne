@@ -653,3 +653,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - Shine = real PBR gloss (SurfaceAppearance roughness/metalness), never the Reflectance property (it shows as a black-white-black gradient).
   - The bar gets real parts: a satin-steel shaft with knurling, a collar ring, bright sleeves, end caps.
 - **Don't:** build any look before studying the real object and the best Roblox game that has it.
+
+### 6 Dec, founder polish: v2627 published (plates, bars, machine HUD, one plate shop)
+- **Shipped:** real plates (flat, square edge, sized by weight, GYM-ARC print + weight left/right of the hub), PBR gloss via MaterialVariants (GA_Lacquer / GA_ForgedMetal / GA_Chrome / GA_Knurl, Reflectance 0, Lighting.EnvironmentSpecularScale 1), bar with chrome sleeve, collar, end cap and knurled shaft; Plate Forge removed (model in ServerStorage.Removed_6Dec, texts point to the PLATE SHOP); plate pictures in rack + shop are renders of the real plate (PlateArt.Images); drawn glyphs (x, lock, check, plus, minus) replace thin line icons in every kit close button.
+- **Machine HUD:** STOP = red kit button with the drawn X; locked AUTO REP = "Auto Rep" with a gold drawn lock (no "(PASS)"); GROWTH SPURT strip bar 6 px -> 13 px (the 2 px fill read as an empty black bar), a started spurt always shows a stub.
+- **Offer cards:** the "Go TITAN" card shows the owner's Titan Serum art, not the 48 px Titan cut-out (owner: "blob"). The big cut-out stays on the shop's TITAN card.
+- **Plate shop:** locked plates = grey silhouette (74,79,94; was near-black and vanished on the dark tile); the big plate's weight pill is hidden (it said "100 LB" twice).
+- **Checked in Play (phone 844x390, touch):** rack, lock tile, STOP, AUTO REP, strip, plates on the bar, plate shop; 0 script errors, 0 compile errors; test switches cleared.
+- **Not checked:** the joystick coming back after STOP (Studio makes no TouchGui; check on a real phone). The bumper print decal was still processing on Roblox at publish.
+- **Owner to-do:** approve the MCP upload folder `GYM ARC/Art/Plates/mesh` so the UV'd plate meshes (GymArcPlate.fbx, GymArcPlateGrip.fbx) can replace the decal print with a SurfaceAppearance.
