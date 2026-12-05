@@ -327,3 +327,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play at 844x390: roll card alone, READY TO GROW back after CLOSE, the GROW shot shows the full body with antlers and the height line below, SKIP under Dex's box. 0 script errors. Saved v2510.
 - **Left as is (checked):** "an NPC inside the whiteboard" was Ricky Reps standing 7 studs behind it (lines up from one camera angle only, no overlap). Benny's tag over the HUD at spawn is a world NPC behind the HUD, not an overlap of two UI pieces.
 - **Don't:** frame a body shot with less than ~1.1x its height of camera distance at FOV 70 (phone top bar eats the rest).
+
+## 2026-12-05 (founder shift 2) Growth Spurt 3 join: goal hidden by the launch countdown, blank art on a cold first roll
+- **Decision:**
+  - the launch countdown card's priority is 5 until its last hour (90 in the last hour and the warm-up, 130 at the gather moment); it was 90 all day;
+  - phones preload the 9 Starter agency trainer portraits at join (they skipped all portraits since the 16 Nov lag pass);
+  - the loading-screen preload also loads the UI icon sets (`Config.UI` Icons, IconArt, Icon3D, BoostIcons, MenuIcons).
+- **Reason:** founder playtest as a Growth Spurt 3 player at 844x390, 7 h before launch:
+  - the right column showed only "CHRISTMAS · Opens in 7:00:12"; the player's goal "GROWTH SPURT 4 · Do 50 back reps" was hidden (countdown 90 > next goal 60 > Growth Spurt 10). For 24 h before every live event, every mid-game player would lose their goal: that is the GS2 -> GS3 wall (59.5% stop);
+  - the first roll after a cold start showed an empty portrait and a blank red dot for the stamina icon for ~1-2 s.
+- **Where:** `LiveEventClient` (CardPriority), `TrainerClient` (portrait preload), `Shared.Preload` (list).
+- **Checked:** Play at 844x390: the right column shows the NEXT BOSS / goal card with the countdown waiting; the roll card's portrait and both stat icons are there on the first frame; THE RUNWAY invite's NOT NOW closes it. 0 script errors. Saved v2514.
+- **Left as is:** right after Benny's join scene you stand beside him (his body behind the left buttons): it is the scene's end, real players see it once (Studio test saves replay it every join).
+- **Don't:** give a countdown or "coming soon" card a priority above the player's own goal unless the event is about to start.

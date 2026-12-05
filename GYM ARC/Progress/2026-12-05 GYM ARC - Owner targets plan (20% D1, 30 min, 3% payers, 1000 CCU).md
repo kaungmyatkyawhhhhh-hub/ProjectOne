@@ -34,3 +34,4 @@ The live game is the OLD build. Everything fixed since 1 Dec (Christmas build) i
 
 ## Log
 - 5 Dec 00:40 UTC, founder shift 1: GS2 -> GS3 played at 844x390; 12 fixes (one thing on screen at a time after GROW, GROW camera, TRAIN wording, recovery pill, Dex's come-back line with the real reward). Saved v2510, not published. Launch gate next, before 15:00 UTC.
+- 5 Dec 08:03 UTC, founder shift 2: the launch countdown hid every mid-game player's goal (fixed: it leads only in its last hour); cold-load blanks on the first roll fixed. Saved v2514. Scheduled shifts moved to Opus 5.5 (the Fable runs hit a usage limit).

@@ -22,10 +22,11 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (shift 1) Test with the join queue ON (a free roll, Dex, Benny all fire at join): most pile-ups only show when two systems start at once. After any fix, re-run the same join and look at the first 20 seconds.
 - (shift 1) "X is inside Y" in a screenshot: measure world boxes first (GetPartBoundsInBox). Twice it was only a camera angle; a real 0.1-stud overlap (a loose plate) was found by the same check.
 - (5 Dec) Shifts run on Opus 5.5, medium effort (owner). The 01:57-05:57 UTC shifts failed on a Fable usage limit: when a lock is stale, check the task's runs before assuming work was done.
+- (shift 2) Read the right column as the player: which card wins, and is it their goal? Card priorities set for one event (a countdown at 90) can hide the main goal for a whole day.
 - (shift 1) A body shot at FOV 70 needs camera distance >= 1.1x the body height, or the phone top bar eats the head.
 
 ## Open (top first)
-- [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play. **5 Dec shift 1: GS2 -> GS3 pass done (12 fixes, Decisions 5 Dec founder shift 1 + part 2). Next: GS3 -> GS4 (back / legs machines), the runway NOT NOW tap by instance path, a 10-minute untouched run timing dead stretches.**
+- [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play. **5 Dec shift 1: GS2 -> GS3 pass done (12 fixes, Decisions 5 Dec founder shift 1 + part 2). 5 Dec shift 2: GS3 join fixed (goal card hidden by the launch countdown; cold-load blanks); runway NOT NOW works. Next: a 10-minute untouched GS3 run timing dead stretches (train back to GS4 by hand).**
 - [ ] **Launch Sat 5 Dec 15:00 UTC**: launch gate (fresh player 0-15 min, 0 script errors, analytics events), then publish (founder decision, owner away). After publish: read the Error report "new since" the version within 2 hours; hotfix anything new.
 - [ ] Session length to 30 min: what pays off at 10 / 20 / 30 / 60 min; test a 30-minute session.
 - [ ] Payers: one cheap first purchase at a real need moment; hero passes (Auto Rep, 2x EXP, VIP) at their moments; check every offer is logged (Offer_Shown / Offer_Tapped).

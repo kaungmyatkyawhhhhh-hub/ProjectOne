@@ -9,7 +9,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update (launch Sat 5 Dec 15:00 UTC). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]] and publishes only when a queue item says so and the launch gate passes.
 
-## Saved (v2510, 5 Dec 00:40 UTC), NOT published yet
+## Saved (v2514, 5 Dec), NOT published yet
 Everything below is saved to Roblox; players get it at the 15:00 UTC launch publish (founder, after the launch gate).
 - 4 Dec:
   - the 3-video study (clippable MAX OUT fail, analytics events, console controls);
@@ -52,6 +52,7 @@ Everything below is saved to Roblox; players get it at the 15:00 UTC launch publ
   - after GROW: own tag hidden, Dex's box is a moment, SKIP below the box;
   - GROW camera shows the whole body; READY TO GROW waits for the join roll;
   - a loose-plate spot moved off the whiteboard's foot.
+- 5 Dec founder shift 2: the launch countdown no longer hides the goal card (leads only in its last hour); phones preload Starter trainer portraits; UI icons preload. Runway NOT NOW checked.
 - Test attributes are cleared (FreshPlayer, Test*). RecordingMode / ReplayTutorial are false.
 
 ## Open
