@@ -21,3 +21,7 @@ Both 1920x1080 (scaled from 1672x941).
 A: "Create ONE image, 16:9 landscape (1920x1080). It is a CHRISTMAS version of the attached Roblox game thumbnail. Keep EVERYTHING the same: [characters, poses, faces, clothes, size difference, camera, composition, the 7'0" text, the blue sky with rays and sparkles]. Change ONLY these Christmas touches: 1) giant: red Santa hat ... 2) small one: Santa hat 3) clouds -> snow drifts + big snowflakes 4) plates: thin white candy-cane stripes. Keep it bright ... No other text, no logos, no brands. Roblox blocky style exactly like the original, NOT a photo."
 B: same pattern: Santa hat, falling snow, warm Christmas lights along the top, snow on the plate's rim; "same lighting on the character as the original".
 Lesson: "Keep EVERYTHING the same ... change ONLY" + a numbered list of changes = a faithful variant first time.
+
+## Icon
+- `live_icon.png` (the game icon now: goggles, grin, gold dumbbell, GYM ARC logo) -> `xmas_icon_v1.png` (1024x1024): Santa hat with the goggles on its fur band, a few snowflakes, a string of lights in the bottom-right. Checked at 150 px: the hat reads.
+- At the 15:00 publish it replaces the icon for the season (an icon can't be A/B tested); the old one goes back after New Year.

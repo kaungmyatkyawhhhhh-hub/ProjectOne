@@ -39,7 +39,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] Payers: one cheap first purchase at a real need moment; hero passes (Auto Rep, 2x EXP, VIP) at their moments; check every offer is logged (Offer_Shown / Offer_Tapped).
 - [ ] Co-play: invite + friend boost visible in the first 10 minutes.
 - [ ] Day 1-3 after publish: read D1, 5-min stay, first-play bounce, Progression GS2-4, offer tap rates, errors (Creator Hub in Chrome, account HEINHEIN1922). Write a data note; re-rank this queue from the numbers.
-- [ ] Game-page video (<=30 s real gameplay, skill roblox-game-video-pipeline) + Christmas title/description line 1 + 2 Christmas thumbnails (Creator Hub).
+- [ ] Game-page video (<=30 s real gameplay, skill roblox-game-video-pipeline) + Christmas title/description line 1 + 2 Christmas thumbnails (Creator Hub). **5 Dec shift 5: 2 Christmas thumbnails + Christmas icon made (ChatGPT, from the live winners: `Art/Thumbnails/2026-12-05 Christmas`); upload at the 15:00 publish with the title/description line. Video still open.**
 - [ ] Translated name + description (es, ru, pt-BR, id).
 - [ ] Error report items: DataStore queue burst, missing Config keys, infinite-yield WaitForChild. **5 Dec shift 5: DataStore read burst fixed (retired wall reads + budget checks), config keys all exist, stale warns gone, 15 SurfaceGuis got a draw distance (Decisions "shift 5, part 3"). Left: infinite-yield WaitForChild (find the names in the live Error report after publish).**
 - [ ] Weekly: one small update (a named part + a code), one Group announcement.
