@@ -7,9 +7,10 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE: **v2616 published 5 Dec ~17:25 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Error report since v2606: 0 new. Next: first 10 minutes with taps (cheap first purchase moment), WaitForChild infinite-yield check.
+Christmas update is LIVE: **v2617 published 5 Dec ~17:30 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Error report since v2606: 0 new. Next: first 10 minutes with taps (cheap first purchase moment), WaitForChild infinite-yield check.
 
-## In v2598 / v2606 / ~17:08 / v2613 / v2616 (5 Dec ~16:16 to ~17:25 UTC)
+## In v2598 to v2617 (5 Dec ~16:16 to ~17:30 UTC)
+- v2617: the top live error (1,676x, MEGA GIFT LIFT "Pad is not a valid member", streaming) fixed. [[Decisions]] part 19.
 - The "Out of stamina!" offer is logged now (StaminaOut); TRAINERS shows "!" while a free roll waits; Studio switch TestPlaytimeMinutes. [[Decisions]] part 18.
 - The Trainer Agency desk's E prompt shows again: the Deadlift next to it reached the desk's standing spot; machines can set a shorter reach (PromptDistance attribute, Deadlift 6.5). [[Decisions]] part 17.
 - GS6 GROW says what it unlocks (NEW: BODY ALTERS · UNIVERSE CHAMPIONSHIP); the right column hides for result, READY TO GROW and alter cards. [[Decisions]] part 16.
