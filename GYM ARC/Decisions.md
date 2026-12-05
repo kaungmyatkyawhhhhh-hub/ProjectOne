@@ -310,3 +310,20 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - `TourClient` promise line.
 - **Checked:** Play at 844x390, each screen re-shot after the fix: no ghost, toast in the free gap, invite in the middle, pill above the bar. 0 script errors.
 - **Don't:** put a top-of-screen card or banner up without `UIBus.TopClaim` / `TopBusy`. In Studio tests with TestPhoneSize, click by instance path (coordinate clicks miss left-side buttons).
+
+## 2026-12-05 (founder shift 1, part 2) After-GROW pile-ups, GROW camera headroom, roll over READY TO GROW, loose plate under the whiteboard
+- **Decision:**
+  - your own name tag is hidden while any moment is up (`OwnTagClient`);
+  - Dex's guide box (`Guide.Root.CoachDialog`) counts as a moment in `UIBus.MomentOn`, so the DAY 1 CLAIM card waits for it;
+  - SKIP drops just below any Dex box (Guide / Tutorial / Tour) it would overlap (`Shared.UI.SkipPill`);
+  - the GROW shot frames the body from 1.15x its height (was 0.85; push-in from 1.45, was 1.1);
+  - READY TO GROW steps aside (its Root hides) while a roll, a window or another moment gui is up, and comes back after (`ProgressClient`);
+  - loose-plate spot (-11, -24) moved to (-11, -26.5) (`Config.Economy.Rerack.Spots`).
+- **Reason:** founder playtest, Growth Spurt 2 -> 3 at 844x390:
+  - your own name tag sat over the GROW window; the DAY 1 card drew over "CREWS are open!"; SKIP covered Dex's +25;
+  - the GROW shot cut the head at the top edge;
+  - the join trainer roll opened on top of READY TO GROW: two cards at once, and the GROW tap hit the roll;
+  - a loose plate lay 0.1 stud inside the whiteboard's foot.
+- **Checked:** Play at 844x390: roll card alone, READY TO GROW back after CLOSE, the GROW shot shows the full body with antlers and the height line below, SKIP under Dex's box. 0 script errors. Saved v2510.
+- **Left as is (checked):** "an NPC inside the whiteboard" was Ricky Reps standing 7 studs behind it (lines up from one camera angle only, no overlap). Benny's tag over the HUD at spawn is a world NPC behind the HUD, not an overlap of two UI pieces.
+- **Don't:** frame a body shot with less than ~1.1x its height of camera distance at FOV 70 (phone top bar eats the rest).
