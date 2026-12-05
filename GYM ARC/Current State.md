@@ -7,7 +7,15 @@ updated: 2026-12-05
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE: **v2553 published 5 Dec 11:33 UTC** (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report "new since v2553" after 15:00, then the 30-minute session test.
+Christmas update is LIVE: **v2595 published 5 Dec ~15:52 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Next: Error report "new since v2553" after 15:00, then the 30-minute session test.
+
+## In v2595 (published 5 Dec ~15:52 UTC, after a batch test + re-test)
+- Owner live notes: boost row wraps above the hotbar; overhead rank = RANKS wordmark; leaderboard comes back after Ranks/Profile and has a PROFILE button per row; MENU drawer no longer blocks camera / closes on outside taps; no free auto reps without AUTO REP; SPRINT button only on touch (PC: double-tap W hint).
+- Weight card rework: fixed 5-row card, one goal line ("Train CHEST to lift 135 LB"), RECORD LIFT (was MAX OUT); machine prompts say just "Flat Bench · CHEST".
+- Old animations reworked (lift curve, head, breathing, emotes, spotters, arm wrestling, poses); stock avatars get Roblox's Bold pack (head stays up when running).
+- Plates glossier (no variant, Reflectance 0.25); whole-gym material pass (metal glossy, pads matte, 6,552 parts, rollback in ServerStorage).
+- Hall of Fame card wording kid-clear; forever boosts say PASS / TALENT / PLUS / ON; own name tag stays hidden on a machine.
+- Workers + batch testing: [[Progress/2026-12-05 Worker log]].
 
 ## In v2553 (published 5 Dec 11:33 UTC)
 - 4 Dec:

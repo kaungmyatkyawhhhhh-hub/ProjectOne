@@ -578,3 +578,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** Workspace (static parts only), `ServerStorage.Tools.MaterialPass`. Skips listed in [[2026-12-05 Worker log]].
 - **Checked:** Edit screenshots before and after; parts 27,289 unchanged; no new variants or textures. NOT seen in Play yet (batch test).
 - **Don't:** raise dark metal past ~0.07 (washes blue-grey, navy outdoors); give metal a MaterialVariant expecting gloss; run it on floors (SkateClient metal sounds) or plates.
+
+### 5 Dec, founder shift 6 part 13: re-test passed, v2595 published
+- **Decision:** published v2595 (~15:52 UTC) after the re-test: prompts "Flat Bench · CHEST", own tag hidden on the bench, run head up (Bold pack), bricks crisp at close range, plates and bar metal glossy, 0 game errors, every script compiles, test switches cleared.
+- **Reason:** owner approved the publish; batch rule met (every worker reported a checkpoint, one Play pass + one re-test).
+- **Fix found in the re-test:** OwnTagClient turned your own plate back on when a moment (Dex's box) ended, even on a machine; it now respects onMachine / MenuOpen.
+- **Not done:** no server restart (servers update as they cycle; ~11 CCU). Not seen: Hall of Fame wording and SPRINT on PC (this save can't reach them).
+- **Small leftover:** the zone banner ("DUMBBELLS") sits over the E TRAIN prompt at the dumbbell rack.
