@@ -372,3 +372,18 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.LiftViewClear`, `ProgressClient` (strip), `TrainerFollowClient`.
 - **Checked:** Play (FreshPlayer + TestExisting + TestSpurts 4 + TestMuscleShare 0.2): the strip read "CHEST FULL · TRAIN BACK" and its list sent you to the Deadlift; on the Deadlift the trainer cheers from the side ("Great set!"), not over the lifter; on the Flat Bench a lens-to-head check finds nothing in the way. 0 script errors. Test attributes cleared. Saved v2531 (not published).
 - **Don't:** judge a lift view from a camera read through execute_luau: the tool switches the camera type and back, so the view it reports is not the player's. Screenshot first, then measure.
+
+## 2026-12-05 (founder shift 5, part 1) Arm wrestling, GROW pile-up, view clearing in the normal camera, boss tags, a storefront sign
+- **Decision:**
+  - The arm-wrestling table's prompt says WRESTLE (it said TRAIN).
+  - Dex's "tomorrow a free roll" line steps aside (and plays later) if a moment screen opens under it (it opened the same second as the opponent picker).
+  - The runway's countdown pill hides during an arm-wrestling match (two clocks, "0:06" beside "0:07").
+  - Your own trainer, seated at an arm-wrestling table, picks his spot like on a machine (beside you on screen); a spot nearer the lens than you is never picked (he stood big beside the lens).
+  - Machine signs hide during any moment outside the tutorial (after GROW the DEADLIFT sign's diamond sat on your body under Dex's box).
+  - `LiftViewClear` in the normal camera: machines near the lens-to-you line are checked too (bars and plates are CanQuery off), by five lines (head, neck, chest, both shoulders) and by screen space (a part wholly nearer the lens whose screen box covers a real share of yours). After GROW you stood behind a squat rack's bar and plates; they now fade.
+  - Boss name tags 3.3 studs over the head (4.6 put Benny's tag on the EXP pill at spawn).
+  - The Members Gym's "MEMBERS ENTRANCE" sign text fits between its gems (the menu showed "EMBERS ENTRANC").
+- **Reason:** GS2 -> GS3 run and an arm-wrestling match against Rocco, at 844x390 (TestPhoneSize must be a Vector2; `true` silently gives the PC layout).
+- **Where:** `MachineSignsClient`, `TourClient`, `PosingCompClient`, `TrainerFollowClient`, `LiftViewClear`, `GymGoerService` (bossNameTag), `Town.MembersGym...EntranceSign` label 0.72 wide.
+- **Checked:** Play, FreshPlayer + TestExisting + TestSpurts 1 (+ 4 for the table): WRESTLE shown; picker with no Dex line; Rocco framed, match readable; trainer beside you at the table; GS2 50% -> READY TO GROW in ~90 s; after GROW no machine sign, the rack's plate and post see-through; Benny's tag clear of the HUD; entrance sign reads in full. 0 script errors. Saved v2539 (not published).
+- **Not re-seen:** the runway pill during a match (needs the show countdown and a match at once).
