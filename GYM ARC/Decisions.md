@@ -441,3 +441,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Studio after-launch run (TestLaunchIn -60 + TestLaunchPopup) at 844x390: title fits, GO TO lands facing the tree; fresh player intro -> squat rack, 0 errors. develop API shows the new name/description; media API shows both thumbnails approved; the icon thumbnail is the Christmas one.
 - **Watch:** Error report "new since v2553" after 15:00; thumbnail CTR old vs Christmas over the weekend (old winners: 2.02% / 2.13% qualified play-through).
 - **Don't:** schedule a Live Update Event publish AT its launch time; publish hours before.
+
+## 2026-12-05 (founder shift 6) 30-minute session run (bot), 3 fixes, saved v2559 (not published)
+- **The run:** Studio, FreshPlayer + TestExisting (tutorial skipped), a no-click bot: auto reps only (no taps), every few seconds it picks the furthest-behind group (the GO TRAIN rule) and GoTo's its machine; I tapped GROW / rolls / Benny like a kid. 22 minutes logged (it is the AFK lower bound: a tapping kid is faster).
+  - Growth Spurts at 3.5, ~10 (tapped at 14.7), 18.4, ready again ~20.5 min. Benny's challenge at ~10 min (won, +900). Titles every minute or two in the first 5 min; lift rank-ups at 2.8 / 17 / 18.3; Ember aura 17.9; 2x EXP trial 18.4; free rolls at 10 / 20 (5 rolls back to back: Lou, Duke Ironside LEGENDARY, Nia, Rex...).
+  - Coins: 1,000 -> 10,132 by minute 22 with nothing pulling them (Coach Dex's gear opens at 14.8).
+- **Decision:**
+  - The 30-minute playtime gift is now a free trainer roll (+ its 1,050 coins): one roll every 10 minutes (10/20/30/40). 1,050 coins at minute 30 was ~8% of what the player holds.
+  - Benny's walk-up stops 7 studs from you (`Story.ApproachStop` 4.5 -> 7): the giant stopped 2.6 studs away, in your face and between you and the camera.
+  - Machine card name: ends where the group tag starts and steps its size 14 -> 9 to fit one line ("OVERHEAD PRE" was cut by SHOULDERS). `Shared.UI.MachineHud` (TextService measure).
+- **Checked:** Benny min distance 8.5 (was 2.6); "OVERHEAD PRESS" whole at 10 px next to SHOULDERS; 0 script errors. Test attributes cleared. Saved v2559.
+- **Watch:** once in the long bot session the READY TO GROW card stopped taking clicks (no input reached the button; LATER too). A clean session works on and off a machine. Most likely my bot hid a modal mid-open (SpurtNeeds Group.Visible = false); if players report "can't grow", look here first.
+- **Not done:** minutes 22-30 (run stopped for the GROW check); coins with nothing to buy is the next payoff question (Dex's gear / plates: are they shown when coins pile up?).
+- **Don't:** hide or poke a game window from a test script (it can break the window stack for the rest of the session).
