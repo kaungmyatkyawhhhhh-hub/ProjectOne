@@ -514,3 +514,8 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** join -> "GO BEAT BENNY"; the tap lands across Benny's table, prompt up, pill steps aside 12 s; 0 errors. Not checked: Coral / later bosses (same code path).
 - **Looked at, left:** your own trainer 7.02 studs (box gap) from the camera right after a teleport looks big for a moment (fade starts at 7; raising it would hide him in the normal camera).
 - **Save:** Studio's save hit "Internal server error" twice at 14:03 UTC (Roblox side); edits are live in the Team Create session, saved on the next retry.
+
+## 2026-12-05 (founder shift 6, part 8) Error report "new since v2553" read at 14:30 UTC
+- **Found:** 2 new items since v2553 went live (11:33 UTC), both client warnings, 1 each: "Script has run for over 15 s and may timeout". Stacks: `Shared.UI.Kit` 1596 `marked` <- 1617 `enforce` <- 1679 (the font/size safety net), and `Shared.UI.Theme` 1053 (`Overlay` fit). Total errors+warnings on the place, last day: 3,535 (old known ones; "new since" is the check).
+- **Decision:** no change. Both functions are short with no loops (a parent walk, a size calc). A 15 s "run" there means the device paused the client mid-call (app sent to background / phone locked). Not a hang we can fix.
+- **Checked:** source read in Studio. **Next read:** after the 15:00 launch and the hotfix (the cutscene and gather window are new code paths).
