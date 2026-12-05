@@ -12,6 +12,13 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 3. Write the lock (start time). Take the TOP open item. Test → fix → re-test in Studio (GYM ARC Studio only, placeId 80031260599632) until it's right, at phone size 844x390.
 4. Log it: Decisions entry, Lessons if a mistake, tick the item here with the date, add any new items found. Save the place (save_place, never a publish unless the item says so). Commit + push.
 5. Next item. At the end: rewrite `Current State.md`, mark the lock done.
+6. **Improve the founder (owner, 5 Dec: "i am just a beginner ... u have to be me but BETTER and keep improving 'me'").** Last step of every shift: add 1-3 lines to "Founder playbook" below — what a better founder would have done this shift (a check that caught a bug, a wrong assumption, a faster test). Short prompts from the owner mean: guess the full intent, aim higher than the words.
+
+## Founder playbook (grows every shift)
+- Data before opinion: read the funnel / error report before deciding what to build (Brain: Data first).
+- A decision already in `Decisions.md` stays unless a number or a test shows it's wrong; then write the new decision with the reason.
+- Look at every screen as a 10-year-old on a phone: anything that looks like a glitch IS a bug (a half-see-through ghost, a cut-off word, two things overlapping).
+- Save the place before big work (save_place is a version, not a publish).
 
 ## Open (top first)
 - [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play.
@@ -25,8 +32,14 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] Error report items: DataStore queue burst, missing Config keys, infinite-yield WaitForChild.
 - [ ] Weekly: one small update (a named part + a code), one Group announcement.
 
+## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")
+- [ ] Gate: the new build's D1 >= 10% AND 5-min stay >= 45% AND 0 new errors, read over 3-5 days of cohorts. Until then, no ad spend.
+- [ ] Before: game-page video + a fresh icon / thumbnail test (ad clicks land on the page), 5-8 ad creatives ready (see the 25 Nov creative notes).
+- [ ] Spend: one campaign, objective Plays, New Players 9-17, US/UK/CA/PH, Fri-Sun bursts, ~$65 per burst x 3; kill creatives under 1.2% CTR after day 1; stop if ad players' D7 < 0.5%.
+- [ ] Use only ad credit already in the account; Claude never types card or payment details. If there's no credit, it goes to "Owner when back".
+
 ## Owner when back (money / accounts: Claude does not do these)
-- Ads budget and running ads (only after D1 >= 10% and 5-min stay >= 45% on the new build).
+- Typing payment details for ad credit.
 - Anything that spends Robux or real money; new paid products at prices above 549.
 
 ## Done

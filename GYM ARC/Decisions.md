@@ -283,3 +283,30 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - let a countdown card outrank a card the player must act on;
   - tint a coloured picture to make another colour (tint a white/neutral shape);
   - cap TextScaled text in screen px without the UIScale.
+
+## 2026-12-05 (founder shift 1) Mid-game playtest at phone size: ghost trainer, top-of-screen pile-ups, recovery hint, TRAIN, Dex's line
+- **Decision:**
+  - your own trainer near the camera is hidden fully (FADED 0.9 -> 1);
+  - the NEW PERSONAL RECORD banner holds the top of the screen while it shows (toasts wait) and skips itself when another top card (THE RUNWAY) holds it;
+  - THE RUNWAY invite sits top-middle (x 0.5 +24), not at x 160;
+  - toasts while training move +24 (was -120);
+  - the recovery tip is a kit pill right above the stamina bar: "NEXT: TRAIN BACK, LEGS";
+  - machine prompts say TRAIN (was OCCUPY; arm tables keep OCCUPY);
+  - Coach Dex's come-back line: "Nice! Tomorrow a free roll + 3,000 coins wait for you. Keep lifting!" (was "Great work! Come back tomorrow...").
+- **Reason:** founder playtest as a Growth Spurt 2 player at 844x390:
+  - a 10%-visible yellow trainer blob in front of the camera at spawn looked like a glitch;
+  - NEW WEIGHT UNLOCKED landed on the record banner and the GROWTH SPURT card;
+  - the runway invite covered the GROWTH SPURT card and the plate rack;
+  - the recovery hint was loose white text across the lifter's body (read as debug text);
+  - "OCCUPY" is a hard word for a 9-year-old;
+  - "Come back tomorrow" 3 minutes into a session is a quit cue (17% claim the promise on the live build).
+- **Where:**
+  - `TrainerCameraFade` FADED;
+  - `MachineClient.showPersonalRecord`;
+  - `RunwayClient` card;
+  - `Shared.UI.Notify.TrainingShift`;
+  - `Shared.UI.HudBottom` tipPill;
+  - `MachineSignsClient` actionLabel, `MachineService` ActionText, `Config.Onboarding` "tap TRAIN";
+  - `TourClient` promise line.
+- **Checked:** Play at 844x390, each screen re-shot after the fix: no ghost, toast in the free gap, invite in the middle, pill above the bar. 0 script errors.
+- **Don't:** put a top-of-screen card or banner up without `UIBus.TopClaim` / `TopBusy`. In Studio tests with TestPhoneSize, click by instance path (coordinate clicks miss left-side buttons).
