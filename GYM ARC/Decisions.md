@@ -480,3 +480,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - GROW shot frames the worn accessories too, at most 1.5 heads above the head. `Shared.VFX.GrowthFX` (frameH; the ring and shell still use the body).
 - **Checked:** no red L on the bench; plates on the Starter flat bench are under "Plate10" / "Plates" (match); GS4 -> GS5 GROW shot shows the antlers whole; GS4 and GS5 funnels fire; 0 errors. Test attributes cleared. Saved v2567 (not published).
 - **Not checked:** the ghost-plate bench itself (couldn't land on the same one again).
+
+## 2026-12-05 (founder shift 6, part 4) After beating Benny the tug bar stayed up and the HUD never came back
+- **Found:** beating Benny (first win) from the new GO TO spot: the YOU / BENNY tug bar (SocialClient's `ArmWrestle` screen) stayed on screen for good, the right column and goal card never came back. The screen closes only on the server's "idle" state or 4 s after a "result"; the defeat removes his table first, so neither came. `ArmWrestle` is in `UIBus.MomentGuis`, so `MomentOn()` stayed true and the HUD stayed hidden. It's a race: the first run the same day closed normally. Likely LIVE in v2553 (the tutorial's Beat Benny uses the same flow).
+- Also: your own "Rong / TINY" plate showed through the glass BENNY DEFEATED card.
+- **Decision:**
+  - StoryClient's result (and its error path) closes the `ArmWrestle` screen itself after `endMatch()`.
+  - OwnTagClient also hides your plate while `ResultCard`, `StoryCard` or `StoryChallenge` is up (not added to MomentGuis: other systems gate on that list).
+- **Checked:** win -> bar gone, HUD back, Benny marked beaten, cliffhanger played (story.seen Benny:cliff); 0 errors. Saved v2570 (not published).
+- **To ship:** in the after-launch hotfix publish (with v2559-v2570), after a fresh-player tutorial check that the Beat Benny step ends cleanly.
