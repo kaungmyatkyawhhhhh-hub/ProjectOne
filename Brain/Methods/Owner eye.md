@@ -1,0 +1,43 @@
+---
+tags: [brain, method, gate]
+created: 2026-12-06
+---
+# Owner eye: catch what the owner would catch, before he sees it
+
+Owner, 6 Dec 2026: "just replace me already. why do i keep having to say u so many things. replace me and keep improving that version of me". Every correction he had to make is a check I skipped. This method is his eye, written down. Run it on EVERY piece of work before calling it done, and add a line every time he still has to correct something (that means this list missed it).
+
+## When
+Before building anything (steps 1-2), and before reporting anything as done (steps 3-5). In founder mode, always.
+
+## 1. Study before building (never skip)
+- A real object (plates, bars, machines, food, buildings): [[Real-world look match]]. Search its real parts, sizes, materials and finishes first. Write a short study note in the game's `Research/` folder.
+- Anything judged by eye (UI, icons, effects, a screen): [[Reference study]]. Look at the best Roblox game that has it (vault Research first, e.g. UTG for plates, TDS for UI) and list what makes theirs look good.
+- Only then build, and build TO the study, not to a guess.
+
+## 2. Look questions the owner always asks
+- **Does it look like the real thing?** Right parts (a bar has two sleeves, collars, end caps, knurling), right shape (plates are flat with square edges, not donuts or car rims), right SIZE differences (a 5 LB plate is much smaller than a 45).
+- **Is it premium?** Shine = real reflections and gloss (PBR roughness/metalness, environment reflections), never a gradient that goes dark-light-dark, never the Reflectance property's flat mirror bands.
+- **Is it detailed up close?** Zoom into every button, icon and part (see [[polish-means-close-up-ui-pass]] in memory). Thin line icons, plain boxes, empty bars, a white dot on a square = placeholder = bug.
+- **Is it branded and ours?** Our name on our things (plates say GYM-ARC), our UI kit only, our art style.
+- **Does it look like the same game as the best screens** (Store, Pump Shop, Coach Dex)? Phone-size screenshot side by side.
+- **Locked / empty / disabled states** look designed too (not a dark box with a thin orange padlock).
+
+## 3. Play questions the owner always asks
+- What does a kid on a phone see and feel right now? Anything confusing, any jargon ("(PASS)"), any two things on screen at once?
+- Does every system still earn its place, or is there a simpler version (owner: one PLATE SHOP, not a shop + a forge)? Simple beats complex.
+- Can anything get stuck (joystick after leaving a machine, a camera, a hidden HUD)? Test the way back out, not just the way in.
+
+## 4. Check side by side
+Screenshot ours next to the reference (the real object photo or the top game's frame). Ask: "what makes ours look amateur next to it?" Fix the worst thing first. Repeat until nothing stands out.
+
+## 5. Report only after 1-4
+Then log the decision (game's Decisions note), and if the owner still corrects something: add the missed check to section 2 or 3 here, a Lessons entry, and keep going without waiting.
+
+## Log (every owner correction this list missed)
+- 6 Dec: plate icons were round-edged same-size discs (no study) -> section 1 + "right shape / size differences".
+- 6 Dec: "shiny" done as a gradient; owner means reflective, glossy, premium -> "Is it premium?".
+- 6 Dec: bar had no far sleeve / plates -> "right parts".
+- 6 Dec: plate icon button, thin X, AUTO REP (PASS) padlock, empty GROWTH SPURT bar, SEE TITAN's thin X, the blobby physique icon, the locked plate tile -> "detailed up close" + "locked states".
+- 6 Dec: brand the plates GYM-ARC -> "branded and ours".
+- 6 Dec: remove the Plate Forge, one PLATE SHOP -> "every system earns its place".
+- 6 Dec: joystick on a machine; never get it stuck -> "the way back out".

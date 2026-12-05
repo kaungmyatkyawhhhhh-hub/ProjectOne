@@ -644,3 +644,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 ### 6 Dec, owner: the like ratio is a goal of the ad burst
 - **Owner:** "one of the reason why i am doing the 200 usd in ads is also to bring back the like ratio up to 90%+ because rn its 68% and its pretty bad."
 - **Decision:** like ratio joins the ad gate's numbers (now 68%, target 90%+). Ads only help it if new players have a great first 10 minutes, so the polish pass comes first. Check the like prompt (LikeReward) fires after a high moment (first GROW, first boss win), never on a frustrating one, and read the ratio daily from the game page after the ads start.
+
+### 6 Dec, owner: one plate shop, plates and bars rebuilt from real ones
+- **Owner:** "remove plate forge and just have the plate shop for increasing weights"; "all the plates look the same, in UTG the plates have size differences ... our plate have round edges and looks more like a car replacement rim"; "by shiny i meant like reflective & glossy and looks premium"; "same with the bar too"; "brand as our game name. GYM-ARC"; "ALWAYS STUDY ABOUT IT BEFORE DOING IT".
+- **Decision:**
+  - The Plate Forge goes; the PLATE SHOP (Coach Dex's desk) is the one place to buy plates.
+  - Plates follow real ones (study: [[Research/2026-12-06 Real plates and barbells study]]): flat faces, square edges with a small chamfer, a thin steel hub ring, the weight printed left and right of the hub, "GYM-ARC" printed top and bottom. Lighter plates are smaller (iron-plate sizes), so plates look different by weight.
+  - Shine = real PBR gloss (SurfaceAppearance roughness/metalness), never the Reflectance property (it shows as a black-white-black gradient).
+  - The bar gets real parts: a satin-steel shaft with knurling, a collar ring, bright sleeves, end caps.
+- **Don't:** build any look before studying the real object and the best Roblox game that has it.
