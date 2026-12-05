@@ -394,3 +394,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.ActiveBoostsClient` (a source before MaxBoost). `PlaytimeClient`'s chip stays (invisible, harmless).
 - **Checked:** Play at 844x390 (FreshPlayer + TestExisting): tile between x2.1 and BOOST, same card style, no overlap; hover card reads in full; at 0:00 the server paid +200 coins and the tile moved on to gift 2/15 ("1:41"). 0 script errors. Saved v2541 (not published).
 - **Don't:** put a player-facing timer into `RightColumn.Chip` / `HudBottom.Chip`: that row is hidden. Use the boost row.
+
+## 2026-12-05 (founder shift 5, part 3) Error report items before launch
+- **Decision:**
+  - **DataStore queue (1,069 warnings a day):** the sorted-store read budget is 5 + 2 per player a minute, and most live servers have 1-2 players (~7-9 reads a minute). The game asked for ~9: LeaderboardService reads 8 boards every 90 s, and ShowOffService read 7 muscle-wall stores every 2 min for a wall that was retired on 5 Dec. Now: ShowOffService skips groups with no wall rows; every LeaderboardService board read / write first checks the budget (waits up to 6 s, else skips: a write retries next round, a read keeps the last list).
+  - **Missing Config keys (798 a day):** all 20 `LiveConfig.Defaults` keys exist in Creator Hub now (checked in a Studio server). Nothing to change; re-check the Error report after the publish.
+  - "No ShakeMachine" warning removed (no machine on purpose). "Missing PosePrompt" no longer fires in this build. The PosingCompService "player is not a valid member of Player" line was already fixed on 4 Dec (line 424).
+  - 15 SurfaceGuis with no draw distance (Christmas yard arch, signposts, banners, Titan sign, cane shop, Hall agency sign): 250 for landmarks, 120 for small signs.
+  - Checked, left: CourtClient's two loops exit at once without a match (cheap); the analytics OFFERS list has every offer name in the code.
+- **Where:** `ShowOffService.refreshBoard`, `LeaderboardService` (`budgetFor`), `StaminaService`, Workspace SurfaceGuis (attribute Why).
+- **Checked:** Play: LeaderboardData publishes all 8 boards (100 rows each, real data), sorted budget 24 left, 0 script errors. Saved (not published).
