@@ -68,8 +68,8 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] Error report items: DataStore queue burst, missing Config keys, infinite-yield WaitForChild. **5 Dec shift 5: DataStore read burst fixed (retired wall reads + budget checks), config keys all exist, stale warns gone, 15 SurfaceGuis got a draw distance (Decisions "shift 5, part 3"). Left: infinite-yield WaitForChild (find the names in the live Error report after publish). 5 Dec 17:35: the row names ReplicatedStorage:WaitForChild("AdClickoutEvent") (Roblox's own ad scripts, not ours) and WaitForChild("Shared") (slow phones; only a warning). Nothing to fix. The top live error (MEGA GIFT LIFT Pad, 1,676x) fixed in v2617.**
 - [ ] Weekly: one small update (a named part + a code), one Group announcement.
 
-- [ ] Agency tour arrow + word sit on the MYTHIC GUARANTEED bar and the Mythic card's edge (AUTO / X3 steps, phone). Spotlight puts the arrow above middle buttons; needs a spot clear of text. (found 5 Dec 22:30 UTC)
-- [ ] Like ratio: the one player comment is "You always give me tutorials" (12 Nov). Count Dex lines + window tours in a fresh first 10 minutes; cut repeats (Decisions 5 Dec 22:50).
+- [x] (5 Dec 23:00 UTC: the AUTO step is gone, tours cut to the must-know step, v2640) Agency tour arrow + word sit on the MYTHIC GUARANTEED bar and the Mythic card's edge (AUTO / X3 steps, phone). Spotlight puts the arrow above middle buttons; needs a spot clear of text. (found 5 Dec 22:30 UTC)
+- [ ] (5 Dec 23:00: window tours cut 19 -> 8 steps, v2640; next: count the tutorial + Dex lines in a real fresh first 10 min) Like ratio: the one player comment is "You always give me tutorials" (12 Nov). Count Dex lines + window tours in a fresh first 10 minutes; cut repeats (Decisions 5 Dec 22:50).
 - [ ] PC-size check of TourClient's box-under-button placement (v2637; not seen triggering on phone).
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")

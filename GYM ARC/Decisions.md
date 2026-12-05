@@ -695,3 +695,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked in Studio:** Roblox has no in-game rate/like prompt API (ExperienceService / SocialService have none); only the favourite prompt exists (LikeRewardClient, MENU row). So the like ratio moves only through a better first 10 minutes.
 - **Decision:** treat "too many tutorials" as the one real complaint: count Dex lines / window tours in the first 10 minutes in the next first-session pass and cut repeats (every window tour once, SKIP visible).
 - **Don't:** reward likes (can't be checked; rewarding is against Roblox's rules); read the ratio over periods with <30 votes as signal.
+
+### 5 Dec (scheduled founder shift, 23:00 UTC) Window tours cut to the must-know step
+- **Decision:** Dex's window tours keep only what a kid can't find alone: Agency = ROLL; My Trainers = pick a trainer + EQUIP; Inventory = one line ("Boosts you get land here. Tap one to use it."); Crew = make/join; Quests = one line on the bonus ("New quests every day. Do all 3 for this bonus."); Muscles = the grow bar. 19 tap-to-continue steps -> 8 (Gear tour and Emotes unchanged).
+- **Reason:** the only written player comment (downvote, 12 Nov) is "You always give me tutorials"; owner rule simple beats complex. It also removes the AUTO step whose arrow sat on the MYTHIC GUARANTEED bar.
+- **Where:** `ReplicatedStorage.Shared.Config.Guides` (Guides.Tours). Place v2640 (saved, not published).
+- **Checked:** Play at 844x390: Inventory tour = 1 step, ended on the tap, SKIP gone; Agency tour starts on ROLL (earlier run). 0 errors.
+- **Don't:** add tour steps for buttons that say what they do (AUTO, MY TRAINERS, tabs). A new window gets at most 2 steps.
