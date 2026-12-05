@@ -1062,3 +1062,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Mistake:** judged lift views from camera values read with execute_luau in the Client. The tool switches the camera type and back ("The execute_luau changed camera type"), so the camera it reports and the next screenshot are not the player's view. A "faded=0, head on screen" result meant nothing.
 - **Rule:** reach a view by real input (instance-path clicks, keys), screenshot it FIRST, then measure; trust geometry tests (box tests along the lens-to-head line) over a single reported camera.
 - **Also:** a "follow behind the lifter" rule puts the follower straight behind you whenever the lift camera faces your front. Score a follower's spot in screen space (beside you on screen), not in the lifter's own frame.
+
+## 6 Dec 2026, GYM ARC (owner asleep, founder polish): "why do i still have to say these things? i told u to become ME strictly"
+- **What felt bad:** the owner had to point at the machine HUD's plate button (a plain white dot on a blue square) and the STOP button (a thin "×" glyph and a flat face) himself, during a shift whose whole job was "polish the entire game".
+- **Cause:** my polish pass played the flow (what shows when, overlaps) but never looked at each control up close. Icons were checked only as "is there an icon", not "does it look drawn and finished".
+- **Fix:** zoom into every button, icon and pill on every screen the player meets (the machine HUD first), at phone size, and compare with the best-looking screen of the same game.
+- **Rule:** a polish pass = a close-up pass. For every control ask: is the icon a real drawn object (not a circle, a thin glyph or a letter)? Does the button use the kit's finished face (gradient, lip, outline, shine)? Would the owner call it a placeholder? If yes, it's a bug, fix it before reporting, without being told.
