@@ -619,3 +619,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked in Play:** at the desk spot the prompt says "Roll trainers"; the Deadlift still shows "Train" from its front, back and left (the right side shows the NPC Brody's "Talk", which is nearer). 0 compile errors; test switches cleared.
 - **Don't:** find machines by name with `Machines.Deadlift` (two share the name); move the Deadlift or the desk without re-running the prompt check.
 - **Version note:** the ~17:08 publish (part 16) was logged as "v2607" by guess; the real number wasn't read. This one was read from the output log (v2613).
+
+### 5 Dec, founder shift 6 part 18: offer logging + minutes 25-30, v2616 published (~17:25 UTC)
+- **Error report since v2606:** 0 new errors (Roblox still notes analytics delays).
+- **Found (offer logging check):** every offer card fires Offer_Shown / Offer_Tapped, but the server only logs names on its OFFERS list, and "StaminaOut" (the "Out of stamina!" card, probably the most-seen offer) was missing, so it logged nothing. Every other id the clients send is on the list.
+- **Found (minutes 25-30, phone size, test save GS3):** the 25-min creatine and the 30-min free roll both pay and pop up ("PLAYTIME GIFT 9/15 · Free trainer roll. Next: +1150 coins in 5 min"). But the free roll left no mark on TRAINERS: only the rotating ROLL READY footer row and MENU's general "!".
+- **Decision:** (1) Analytics OFFERS += StaminaOut. (2) SideMenu.SetDotFrom(id, source, on): a tile's "!" with several owners; TRAINERS shows "!" while a free roll waits (RollChipClient, source "freeRoll") or the Hall of Fame Agency is new (AgencyClient, source "hof"). Coins alone don't light it (it would never go off). (3) Studio test switch `TestPlaytimeMinutes` (PlaytimeService, Studio only, used once): jumps today's play time, earlier gifts count as paid.
+- **Checked in Play:** "!" on with 2 free rolls, still on at 1, off at 0, back on after the 30-min gift; it's the kit badge (same as ITEMS / MENU). 0 compile errors; test switches cleared.
+- **Not a bug (test save):** DAY 1 CLAIM card + the first-item "Tap INVENTORY" tip at the same time as GO TO BENNY (fresh test data; a real minute-25 player has had both long before).
