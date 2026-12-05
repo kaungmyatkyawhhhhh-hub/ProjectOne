@@ -34,6 +34,6 @@ Two kinds:
 - Then 5-10 in order as time allows. Each one checked in Play from the player camera (`video_capture`).
 
 ## Done (5 Dec, Edit only, compiled; Play test waits for the main session's batch pass)
-- #1 lifts, #2-4 walk / idle / run (Superhero via `Shared.AnimIds` + `AnimSwapService`), #5 spotter hype, #6 emotes + poses, #7 arm wrestling.
+- #1 lifts, #2-4 walk / idle / run (Bold via `Shared.AnimIds` (Superhero run bowed the head) + `AnimSwapService`), #5 spotter hype, #6 emotes + poses, #7 arm wrestling.
 - Left: #8 Coach Dex, #9 boss idle, #10 court / skate / forge (newer or rare; see Decisions).
 - Test steps: [[2026-12-05 Worker log]] "Old animations rework".

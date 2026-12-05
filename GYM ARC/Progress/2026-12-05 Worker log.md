@@ -91,3 +91,9 @@ Owner note (5 Dec): "plates arent glossy enough".
 - **Plates:** bar and tree plates show sheen, colours strong (orange not pink in this view).
 - **Main session fixes:** boost words for forever boosts (PASS / TALENT / PLUS / ON) and the Hall of Fame card wording are in (not visible on this save). Own name tag still showed in the lift view (NameplateClient hides it on "Enter"; to debug in the re-test).
 - New worker job: whole-gym material pass (owner: metal glossy, smooth matte, sharp bricks) → plates worker.
+
+### Old animations: fix after the batch test (session: gym-arc-old-animations)
+- **Bug (main session's pass):** while running, the head looked bowed (Neck ~37°); the run was Superhero 616117076 while the test avatar's walk / idle were its own Rthro pack (10921xxxxx).
+- **Cause:** (1) the Superhero run itself: its clip moves the Head pose 0..+38° (the whole body leans far forward too). My lift head layer is not involved (it resets on leaving; the main session measured -2° after the bench). (2) AnimSwapService swapped single values, so an avatar with its own walk but the stock run got a mixed set.
+- **Fix (Edit, compiled):** `Shared.AnimIds` now uses Roblox's free **Bold** pack for Idle / Idle2 / Walk / Run / Fall (head pose in the clips: run -6..0°, walk -2..0°, idle 0..16°); Jump and Climb stay Superhero (Bold's are +51..+58°). `AnimSwapService` is all or nothing: it swaps only when BOTH walk and run are stock, so packs never mix.
+- **Checked (one short Play, stopped after, test attributes cleared):** the test avatar now keeps its whole own set (no swap; Neck -2..-1° while running). With the AnimIds set forced onto the character: Neck -2..-1° running, idling and jumping; tracks loaded, no load errors. The player was on the menu screen, so the video showed the menu, not the body: **re-check by eye** in the next pass: run in third person with a default avatar (or a test avatar with no pack) and look at the face from the side.
