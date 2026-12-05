@@ -662,3 +662,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked in Play (phone 844x390, touch):** rack, lock tile, STOP, AUTO REP, strip, plates on the bar, plate shop; 0 script errors, 0 compile errors; test switches cleared.
 - **Not checked:** the joystick coming back after STOP (Studio makes no TouchGui; check on a real phone). The bumper print decal was still processing on Roblox at publish.
 - **Owner to-do:** approve the MCP upload folder `GYM ARC/Art/Plates/mesh` so the UV'd plate meshes (GymArcPlate.fbx, GymArcPlateGrip.fbx) can replace the decal print with a SurfaceAppearance.
+
+### 6 Dec, v2630: the real plate meshes (owner approved the mesh upload folder)
+- **Decision:** every plate is the UV'd mesh from `Art/Plates/plate_mesh.py` (bumper: GymArcPlate, asset 77948201973707, mesh 71901059823342; forged: GymArcPlateGrip, asset 119540898324405, mesh 101454043756974), now `ReplicatedStorage.GymAssets.PlateMesh` / `PlateGrip` (attribute HasInsert). The outer plate's print is a SurfaceAppearance from `GymAssets.PlatePrints` (bumper/grip; colour map AlphaMode Overlay so the part colour shows, + roughness and metalness maps from `Art/Plates/tex`). No hub cylinder on these meshes (the insert is modelled). The 475 static plates in Workspace were swapped too; old meshes in `ServerStorage.Removed_6Dec`. The NextGoal PLATE SHOP card shows the next plate's picture (PlateArt.Images) instead of the coin.
+- **Reason:** owner, 6 Dec: plates must look like real flat plates with size differences and our brand; the decal print couldn't follow the recessed face, the UV'd mesh can.
+- **Where:** PlateLook (Specs: hub skipped when HasInsert; Apply: SurfaceAppearance print), NextGoalClient (goal.image).
+- **Checked:** Studio Edit close-ups (plate tree, floating test plates), phone-size Play (deadlift bar, PLATE SHOP card), console clean, compile 0 bad.
+- **Don't:** put back the Decal print or the Hub cylinder on HasInsert meshes; don't upload plate files from anywhere but the approved `Art/Plates/mesh` folder.
+

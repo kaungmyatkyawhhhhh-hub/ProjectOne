@@ -9,9 +9,12 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update is LIVE: **v2617 published 5 Dec ~17:30 UTC** (v2553 at 11:33 UTC started it) (early on purpose: countdown, gather window and the live cutscene fire by themselves at 15:00 UTC). Game page: "[🎄] GYM ARC", Christmas description line, 2 Christmas thumbnails first, Christmas icon. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]]. Error report since v2606: 0 new. Next: first 10 minutes with taps (cheap first purchase moment), WaitForChild infinite-yield check.
 
+## In v2630 (published 6 Dec)
+- Real UV'd plate meshes in (owner approved the upload folder): flat faces, square edge, steel insert, GYM-ARC print as a SurfaceAppearance (PBR). All bar plates + 475 static plates swapped; hub cylinders gone. PLATE SHOP goal card shows the plate, not a coin. [[Decisions]] 6 Dec v2630.
+
 ## In v2627 (published 6 Dec, founder polish)
 - Real plates and bars (study first), PBR gloss, GYM-ARC print, one PLATE SHOP (forge removed), drawn glyph icons, machine HUD controls (STOP, AUTO REP, GROWTH SPURT bar), Titan card art, plate shop locked look. [[Decisions]] 6 Dec v2627.
-- Open for the owner: approve the upload folder `GYM ARC/Art/Plates/mesh` (real UV'd plate meshes); check the game-wide reflections (EnvironmentSpecularScale 1); test the joystick after STOP on a phone.
+- Open for the owner: check the game-wide reflections (EnvironmentSpecularScale 1); test the joystick after STOP on a phone.
 - Next: close-up polish pass of every screen, Christmas limited-grind items, like prompt timing.
 
 ## In v2598 to v2617 (5 Dec ~16:16 to ~17:30 UTC)
