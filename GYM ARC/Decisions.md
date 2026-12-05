@@ -404,3 +404,9 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - Checked, left: CourtClient's two loops exit at once without a match (cheap); the analytics OFFERS list has every offer name in the code.
 - **Where:** `ShowOffService.refreshBoard`, `LeaderboardService` (`budgetFor`), `StaminaService`, Workspace SurfaceGuis (attribute Why).
 - **Checked:** Play: LeaderboardData publishes all 8 boards (100 rows each, real data), sorted budget 24 left, 0 script errors. Saved (not published).
+- **Same shift, from the live Error report (last 1 day, V2376, read 5 Dec ~10:30 UTC; 2,916 errors + warnings, no config-key warnings any more):**
+  - "Stroke is not a valid member of Frame Glow" (38): `Theme`'s button pulse only tweens a ring that has its Stroke; `setGlow` adds Stroke / Corner to a "Glow" frame made without them.
+  - "Image is not a valid member of Frame ...AlterReady...Panel.Overlay" (33): `Theme.Overlay` mistook the AlterReady panel's own FRAME named "Overlay" for its painted layer. New `Theme.PaintLayer` only counts an ImageLabel; the glass rim and button gloss use it too.
+  - Infinite yield (228): the two names are `ReplicatedStorage:WaitForChild("AdClickoutEvent")` (Roblox's own ad script) and `WaitForChild("Shared")` (a slow first load on weak phones). Not bugs; left.
+  - Still in the report, to check after publish (new version): IntroBarbell (146, fixed 4 Dec), PosingCompService (65, fixed 4 Dec), discarded remote (21), asset fetch failures (network).
+  - **Checked:** Play: roll card buttons glossy, ROLL AGAIN glow pulses, 0 script errors. Saved v2543.
