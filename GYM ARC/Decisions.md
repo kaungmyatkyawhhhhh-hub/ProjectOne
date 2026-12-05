@@ -507,3 +507,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Decision:** `MachineService` enter: if the saved pick is above what `Machines.LiftTier` will really lift, the pick is set to that (overBase cleared). A real over-max pick (overBase still valid) is kept, because LiftTier keeps it.
 - **Checked:** the same fresh run: Crunch Bench opens on BW / NEXT 5 LB, Squat Rack on 45 LB / NEXT 95 LB, Barbell Row on 45 LB, no "Needs" line; reps and the auto weight-up work; 0 errors. Saved v2578 (not published).
 - **Looked at, left:** the trainer stands 6 studs in front of you on the Barbell Row (reads as behind you from the lift camera, no overlap); sail-shade poles 16+ studs away cross the row shot (scenery).
+
+## 2026-12-05 (founder shift 6, part 7) A returning player at Benny's table was told to go train chest
+- **Found (realistic save: FreshPlayer + TestExisting + TestSpurts 1 + TestMuscleShare 0.3, phone):** you join at Benny's table, Benny is challengeable (StoryPrompt on), the chapter card says "Beat Benny ... to open the Beach Gym", but the only button is "GO TRAIN CHEST". The NEXT GOAL chip says "GO TO BENNY", but on phones it is in the folded right column, so nobody sees it.
+- **Decision:** `ProgressClient` GO TRAIN pill: while you're off a machine and a gym your spurts already reached still has its boss standing (same rule as the spurt card: `Machines.GymUnlock` + `Story.GatePassed`), it says "GO BEAT <BOSS>" and teleports to `Bully:<id>` (GoTo across his table). On a machine it still says what to train.
+- **Checked:** join -> "GO BEAT BENNY"; the tap lands across Benny's table, prompt up, pill steps aside 12 s; 0 errors. Not checked: Coral / later bosses (same code path).
+- **Looked at, left:** your own trainer 7.02 studs (box gap) from the camera right after a teleport looks big for a moment (fade starts at 7; raising it would hide him in the normal camera).
+- **Save:** Studio's save hit "Internal server error" twice at 14:03 UTC (Roblox side); edits are live in the Team Create session, saved on the next retry.
