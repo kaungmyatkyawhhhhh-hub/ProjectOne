@@ -532,3 +532,8 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** owner, 5 Dec: "why is there still a auto train without auto train gamepass ? it should be removed". Everyone got automatic reps after the tutorial, so AUTO REP sold almost nothing new (the free 3-minute trial was already off since v2553).
 - **Checked:** Studio, an existing test player on the Flat Bench: 6 s idle = 0 EXP; one REP tap = 8.4K EXP. Before the fix the same join reached 26.9K EXP in 7 s with no taps.
 - **Watch:** first-session reps / playtime (kids now tap every rep) and the "Tired of tapping?" AUTO REP offer rate after the hotfix.
+
+## 2026-12-05 (founder shift 6, part 11) Hotfix publish waits for the 3 parallel sessions' checkpoint
+- **Decision:** the v2586 hotfix is NOT published at 15:00 sharp. It goes out once the 3 parallel sessions (weight card, plate gloss, old animations; started by the owner from proposal cards at ~14:48 UTC) reach a checkpoint, with their tested work included or held back.
+- **Reason:** all sessions edit the same Team Create place and a Studio publish ships whatever is in it. One of them was already in a Play test at 14:50, so a 15:00 publish could ship half-done edits to players. The launch only needed v2553 live at 15:00, which it is.
+- **Playbook:** with parallel sessions on one place, publish only after every session reports a checkpoint (or explicitly holds), and fingerprint the scripts before the publish.
