@@ -1,0 +1,32 @@
+---
+tags: [gymarc, founder, queue]
+updated: 2026-12-05
+---
+# GYM ARC: founder queue (Claude runs the game while the owner is away)
+
+Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a week or a month ... no resting time". Targets: D1 20%+, playtime 30+ min, payers 3%+, 1,000+ CCU that keeps growing without ads; professional, never sloppy; "Test, Fix, Loop again till perfectism. New feature? These again. For everything." Plan and honest reality check: [[Progress/2026-12-05 GYM ARC - Owner targets plan (20% D1, 30 min, 3% payers, 1000 CCU)]].
+
+## How a shift works
+1. Read `Current State.md`, this queue, `Decisions.md` (tail), `Brain/00 BRAIN.md`, the Playbook rules note.
+2. Check `Founder lock.md`: if it says a shift started under 2 hours ago and isn't marked done, stop (another shift is working in Studio).
+3. Write the lock (start time). Take the TOP open item. Test → fix → re-test in Studio (GYM ARC Studio only, placeId 80031260599632) until it's right, at phone size 844x390.
+4. Log it: Decisions entry, Lessons if a mistake, tick the item here with the date, add any new items found. Save the place (save_place, never a publish unless the item says so). Commit + push.
+5. Next item. At the end: rewrite `Current State.md`, mark the lock done.
+
+## Open (top first)
+- [ ] Mid-game loop GS2-GS4 (59.5% of GS2 players never reach GS3 on the live build): play it at phone size, fix every dead stretch / unclear goal / bad detail, re-play.
+- [ ] **Launch Sat 5 Dec 15:00 UTC**: launch gate (fresh player 0-15 min, 0 script errors, analytics events), then publish (founder decision, owner away). After publish: read the Error report "new since" the version within 2 hours; hotfix anything new.
+- [ ] Session length to 30 min: what pays off at 10 / 20 / 30 / 60 min; test a 30-minute session.
+- [ ] Payers: one cheap first purchase at a real need moment; hero passes (Auto Rep, 2x EXP, VIP) at their moments; check every offer is logged (Offer_Shown / Offer_Tapped).
+- [ ] Co-play: invite + friend boost visible in the first 10 minutes.
+- [ ] Day 1-3 after publish: read D1, 5-min stay, first-play bounce, Progression GS2-4, offer tap rates, errors (Creator Hub in Chrome, account HEINHEIN1922). Write a data note; re-rank this queue from the numbers.
+- [ ] Game-page video (<=30 s real gameplay, skill roblox-game-video-pipeline) + Christmas title/description line 1 + 2 Christmas thumbnails (Creator Hub).
+- [ ] Translated name + description (es, ru, pt-BR, id).
+- [ ] Error report items: DataStore queue burst, missing Config keys, infinite-yield WaitForChild.
+- [ ] Weekly: one small update (a named part + a code), one Group announcement.
+
+## Owner when back (money / accounts: Claude does not do these)
+- Ads budget and running ads (only after D1 >= 10% and 5-min stay >= 45% on the new build).
+- Anything that spends Robux or real money; new paid products at prices above 549.
+
+## Done
