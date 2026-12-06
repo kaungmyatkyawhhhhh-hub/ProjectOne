@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker coach-dex-prompt+spot-removal | Since: 2026-12-06 17:05 UTC | Status: DONE | v2826 saved (Coach Dex one kit prompt + PLATES first tab; old spotting removed), Studio in Edit, Test* cleared
+Holder: page-video worker (RecordingMode filming) | Since: 2026-12-06 17:15 UTC | Status: WORKING | Doing: Studio RecordingMode play test, film shots 1-6 for the page video (no edits to the place)

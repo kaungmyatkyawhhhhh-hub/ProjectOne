@@ -1161,3 +1161,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** v2 had no grade at all (v1's tiny contrast/saturation bump was dropped); the raw Roblox capture is orange-cast, flat and blown out.
 - **Fix:** cool the white balance, S-curve with highlight roll-off, vibrance, vignette, sharpen; chosen from side-by-side tests; rendered in RGB (the yuv path crushed blacks and went neon).
 - **Rule:** every game video gets a real grade that fixes the capture's cast first, then adds pop. Test looks side by side on key frames, judge at full size.
+
+## 6 Dec 2026: GYM ARC page video "timing and pace wrong, looks like just lifting"
+- **What felt bad:** 3-4 s shots, slow for Shorts; every shot was lifting, so the game read as "just lifting", with no growing and no achievements.
+- **Cause:** I edited only the footage I had (one live session) instead of recording the game's payoff moments first.
+- **Fix:** record the payoffs (Studio RecordingMode: Growth Spurt, Legendary roll, Gold alter, Strongman PR, Hall of Fame), hook on the growth transformation, 0.5-1.5 s cuts, grind speed-ramped.
+- **Rule:** a game video shows core action → growth → achievements, hook = the biggest transformation, Shorts pace. Missing payoff footage = go record it, don't cut around it.

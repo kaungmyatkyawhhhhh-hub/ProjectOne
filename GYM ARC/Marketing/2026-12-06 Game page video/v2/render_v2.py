@@ -22,7 +22,7 @@ GRADE = ("format=rgb24,"  # must run in packed RGB: on the yuv/gbrp path the sam
          "vibrance=intensity=0.55:rbal=0.8:bbal=1.2,eq=contrast=1.08:saturation=1.1,"
          "vignette=PI/4.5,unsharp=5:5:0.9")
 
-shots = json.load(open(HERE + "/shots_v2.json"))
+shots = json.load(open(sys.argv[3] if len(sys.argv) > 3 else HERE + "/shots_v2.json"))
 
 def ease(t):  # smoothstep
     t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -74,7 +74,7 @@ for sh in shots:
     n = round(sh["len"] * FPS)
     src_len = sh["len"] * sh.get("speed", 1.0)
     dec = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(sh["src"]), "-t", str(src_len + 0.2),
-                            "-i", RAW, "-vf", f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS},{GRADE}", "-f", "rawvideo",
+                            "-i", sh.get("raw", RAW), "-vf", (f"crop={sh['crop'][2]}:{sh['crop'][3]}:{sh['crop'][0]}:{sh['crop'][1]},scale={W}:{H}:flags=lanczos," if sh.get("crop") else "") + f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS},{GRADE}", "-f", "rawvideo",
                             "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     cx, cy = sh["cx"], sh["cy"]
     z0, z1 = sh["z0"], sh["z1"]
