@@ -1156,3 +1156,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, 7'0" lifter, PL incline):** feet land on the tread (lowest foot corner 0.04 into the tread top = sole contact), no float. Plates CanCollide/CanQuery off, no clash except the seat post (intended) and the rail it rests on.
 - **Don't:** name new parts `FootPlate` inside a bench: the benches already have small `FootPlate` pads under their legs (my first placement script deleted one per bench by name; restored as mirror copies before saving).
 
+## 6 Dec ~18:30 UTC Every incline checked seated (v2766 published)
+- **Decision:** the Powerlifting gym has TWO PLInclines (x -133 and x -143); v2764 only plated the first. The second now has the same `InclineFootRest` + `FootTopY`.
+- **Reason:** owner: "check the members and vip inclines too & all the inclines".
+- **Checked (Play, 7'0" lifter; members-only benches opened by replacing MembersService.Allowed on the test server only, never saved):**
+  | Incline | Seat top | Knee | Toes | Feet |
+  |---|---|---|---|---|
+  | Starter x2, Pro | 1.95 | 122 | 42 | on the floor |
+  | Beach | 2.12 | 140 | 46 | on the floor |
+  | Members, VIP | 2.10 | 137 | 46 | on the floor |
+  | PL x2, Gem Mine, Golden Era | 2.42 | 122 | 26 | on the foot plate |
+  ("on" = lowest foot corner 0.03-0.04 into the surface.)
+- **Don't:** find benches by path alone (`Machines.PLIncline` returns only the first of two); loop over children by name.
+
