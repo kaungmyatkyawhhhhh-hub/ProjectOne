@@ -7,15 +7,17 @@ updated: 2026-12-06
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE (v2630 published 6 Dec ~02:00 local). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Waiting to publish: v2650** (saved, gate passed 5 Dec 23:45 UTC: fresh player through tutorial + Benny + Beach, 0 errors). A scheduled run can't press File > Publish (no computer-use approval), so the next live session publishes it, then reads the Error report.
+Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
+**Waiting to publish: v2665** (saved 6 Dec ~01:05 UTC; gate PASSED ~00:50 UTC: fresh save at tutorial step 15 -> Benny's card, match, Coral's shot, Beach push-ups, 0 errors client + server). A scheduled run can't press File > Publish, so the next live session publishes it, then reads the Error report.
 
-## In v2650 (saved 5 Dec night, scheduled founder shift; [[Decisions]] 5 Dec 22:10-23:45)
-- Data read: Feedback 62.7% up (one comment: "You always give me tutorials"); Onboarding funnel 56% to GS1, 14% lost on the Crunch Bench leg.
-- Crunch Bench camera no longer behind the Pro Gym glass (frameCamera counts only machines in the same building); lens decor (baubles, lights) hides on machines.
-- Window tours cut 19 -> 8 steps; GO TO AGENCY opens the Agency; clipboards have a printed WORKOUT sheet; dupe pill "2/3 TO EVOLVE: IRON-BORN".
-- NPC tags: hidden when cut off by the screen edge and during arm-wrestle matches; Benny's intro and story shots fade NPCs / props in front of the lens.
-- Next: publish v2650; 2-3 days later re-read funnel step 09 and the like ratio.
+## In v2665 (6 Dec 00:00-01:05 UTC scheduled shift; [[Decisions]] 6 Dec 00:25 / 00:45 / 00:54)
+- GS6 GROW -> body alter played: NPCs right at the lens hide whole (big NPCs counted by their whole body; the fade rewrites 4x/s); the legend visit spot moved off the join camera to (-8, -44); READY TO GROW and boss challenge cards on the darker kit "card" surface; BODY ALTER READY no longer comes back over CHOOSE A CARD (only Show turns it on; it steps aside for other moments).
+- GS2 -> Benny -> GS3 -> Coral played: no GO BEAT button when you're at the boss; the GO button waits for Dex's guide; NPC tags hide behind centre cards; the boss card is a moment (right column steps aside); the trainer's WORKOUT sheet hides with him; GO TO turns the view so the target stands right of you.
+- Coral's "See you, rookie" and GS3 call-out shots seen clean.
+
+## In v2650 (saved 5 Dec night; [[Decisions]] 5 Dec 22:10-23:45)
+- Crunch Bench camera fix, window tours 19 -> 8 steps, GO TO AGENCY opens the Agency, match tags, story shot clear view.
+- Next after publishing: 2-3 days later re-read Onboarding funnel step 09 and the like ratio.
 
 ## In v2630 (published 6 Dec)
 - Real UV'd plate meshes in (owner approved the upload folder): flat faces, square edge, steel insert, GYM-ARC print as a SurfaceAppearance (PBR). All bar plates + 475 static plates swapped; hub cylinders gone. PLATE SHOP goal card shows the plate, not a coin. [[Decisions]] 6 Dec v2630.
