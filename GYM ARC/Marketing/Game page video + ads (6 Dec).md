@@ -6,12 +6,28 @@ tags: [gymarc, marketing, video, ads, playtest]
 
 All footage is real gameplay from the LIVE game (v2780) in the Roblox Player, recorded 6 Dec 19:33-19:49 local (Myanmar time) on the owner's account. Nothing was uploaded and nothing was spent.
 
+## v4 fast cut (6 Dec, CURRENT; upload this one)
+Owner: "the timing of the video feels wrong and the pace too. people would skip the video if it was in youtube shorts. and people will think the game is just lifting and not growing or getting achievements"
+
+| File (folder `2026-12-06 Game page video/v2/`) | What |
+|---|---|
+| `GYM ARC - game page video v4 fast (game music + sfx, 1920x1080).mp4` | **16.3 s, 11 shots, avg 1.5 s per shot**, -16.5 LUFS, 40.8 MB. Upload this one. |
+| `GYM ARC - game page video v4 fast (sfx only, 1920x1080).mp4` | same, SFX only (backup) |
+| `../ad creatives/06 Video ad 13s v4 (1920x1080).mp4`, `07 Video ad 6s v4 (1920x1080).mp4` | ads cut from v4 (6 s = growth → Legendary → Gold alter) |
+| `make_shots_v3.py` → `shots_v3.json` | the v4 edit (rebuild: `python make_shots_v3.py; python render_v2.py RAW out.mp4 shots_v3.json; python make_audio.py MUSIC outdir shots_v3.json`, then mux as in `build_v2.sh`) |
+
+**Story (growth and achievements, not just lifting):** GROW hook (Growth Spurt 5'8" → 7'0", caption LIFT TO GROW) → fast bench reps → NEW RECORD 455 LB bench → HEAVIER plates → AND HEAVIER unlock → STRONGMAN atlas stone record 540 LB → LEGENDARY Volta roll → BODY ALTERS (Alter 15: Gold) → 455 deadlift TOO HEAVY fail + ragdoll → HALL OF FAME (your statue) → loops back to the growth.
+**Pace:** cuts every 2-6 beats at 133 BPM (0.9-2.7 s), grind sped up 1.3-1.8x, payoffs at real speed, hook = the transformation in second 0.
+
+**New footage:** Studio RecordingMode (prompt 89) filmed 6 Dec 17:15-17:20 UTC, game sessions Founder lock held by "page-video worker" (nothing saved, RecordingMode attribute removed after). Raw: `D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv` (4:52, screen capture; game view = crop 1352x760 at x287 y230). Payoffs in it: Growth Spurt 115.2 s, Volta cinematic 148.4-150.8 s, Gold alter flash 176.4 s, atlas stone PR 220.6 s, Hall of Fame camera 252-260 s, Pro bench 455 PR 280.2 s. Studio shots get a lighter grade (no orange cast to fix).
+**Known flaws:** the Studio mouse arrow and its red tap ring show over the lifter for ~0.5 s on the bench and atlas-stone records (input was sent by tool clicks); the Studio game view is 1352 wide, so those shots are upscaled (still sharp at full size). Next time: hide the cursor before filming.
+
 ## v2 edit (6 Dec, after the owner said the video needs editing: captions, music, SFX)
 Folder: `GYM ARC/Marketing/2026-12-06 Game page video/v2/`
 
 | File | What |
 |---|---|
-| `GYM ARC - game page video v3 graded (game music + sfx, 1920x1080).mp4` | 23.0 s, 47.6 MB, -16.1 LUFS. **Upload this one.** Music = the game's own Roblox-catalog track; colour graded. |
+| `GYM ARC - game page video v3 graded (game music + sfx, 1920x1080).mp4` | 23.0 s, 47.6 MB, -16.1 LUFS. Superseded by v4 fast (above). |
 | `GYM ARC - game page video v2 (sfx only, page-safe, 1920x1080).mp4` | same picture, SFX only, -18.1 LUFS. Backup. |
 | `../ad creatives/06 Video ad 15s v2 (1920x1080).mp4` / `07 Video ad 6s v2 (1920x1080).mp4` | 15.4 s / 6.8 s recut from v2, same music + SFX |
 | `make_shots.py` → `shots_v2.json`, `render_v2.py`, `make_audio.py`, `build_v2.sh`, `credits.json` | the edit as code; `build_v2.sh` rebuilds everything |
@@ -70,7 +86,7 @@ Not in the video (and why):
 Not uploaded: posting to the public game page is the owner's call, and rejections count against the 3-per-month limit.
 1. Open https://create.roblox.com → Creations → GYM ARC (placeId 80031260599632) → the start place.
 2. Find the place's **Videos** section (Creator Hub → Places → place → Videos).
-3. Upload `v2/GYM ARC - game page video v2 (game music + sfx, 1920x1080).mp4` (backup: the sfx-only file; v1 is the silent fallback). It is free. Wait for moderation (up to ~48 h).
+3. Upload `v2/GYM ARC - game page video v4 fast (game music + sfx, 1920x1080).mp4` (backup: its sfx-only file). It is free. Wait for moderation (up to ~48 h).
 4. After it's approved, run ads (gated: the owner's money; plan says $200 on 19-23 Dec): Ads Manager → the GYM ARC campaign → add creatives 01-05 as images and 06/07 as video creatives if the campaign type takes video. Keep the 5 Nov neon winners and the 25 Nov art creatives running beside them, and compare CTR after 3-5 days.
 
 Honest note on the stills: they're raw gameplay frames, weaker than the art creatives that won before (4.8-5.9% CTR). Use them as a "real gameplay" test group, not as replacements.

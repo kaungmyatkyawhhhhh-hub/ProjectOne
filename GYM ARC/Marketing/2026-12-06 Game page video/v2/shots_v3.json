@@ -1,0 +1,415 @@
+[
+ {
+  "name": "01_GROW_hook",
+  "src": 113.395,
+  "len": 2.2556,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 560,
+  "z0": 1.12,
+  "z1": 1.0,
+  "hits": [
+   {
+    "t": 1.8045,
+    "punch": 0.12,
+    "shake": 10,
+    "flash": 0.6,
+    "sfx": "grow"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 2.2056,
+    "text": "LIFT TO GROW",
+    "col": [
+     255,
+     214,
+     40
+    ],
+    "size": 118,
+    "y": 150
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ },
+ {
+  "name": "02_bench_reps",
+  "src": 278.0,
+  "len": 0.9023,
+  "speed": 1.8,
+  "cx": 960,
+  "cy": 560,
+  "z0": 1.05,
+  "z1": 1.12,
+  "hits": [
+   {
+    "t": 0.2256,
+    "punch": 0.05,
+    "sfx": "clank"
+   },
+   {
+    "t": 0.6767,
+    "punch": 0.05,
+    "sfx": "clank"
+   }
+  ],
+  "caps": [],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ },
+ {
+  "name": "03_bench_PR_455",
+  "src": 279.749,
+  "len": 1.3534,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 560,
+  "z0": 1.05,
+  "z1": 1.15,
+  "hits": [
+   {
+    "t": 0.4511,
+    "punch": 0.1,
+    "shake": 8,
+    "flash": 0.35,
+    "sfx": "impact"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.4511,
+    "dur": 0.8523,
+    "text": "NEW RECORD!",
+    "col": [
+     255,
+     214,
+     40
+    ],
+    "size": 118,
+    "y": 990
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ },
+ {
+  "name": "04_load_plates",
+  "src": 720.314,
+  "len": 0.9023,
+  "speed": 1.3,
+  "cx": 900,
+  "cy": 640,
+  "z0": 1.4,
+  "z1": 1.5,
+  "hits": [
+   {
+    "t": 0.4511,
+    "punch": 0.06,
+    "shake": 4,
+    "sfx": "clank"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 0.8523,
+    "text": "HEAVIER",
+    "col": [
+     255,
+     255,
+     255
+    ],
+    "size": 118,
+    "y": 990
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox/GYMARC_2026-12-06_live_rec_for_page_video.mkv"
+ },
+ {
+  "name": "05_deadlift_unlock",
+  "src": 739.599,
+  "len": 0.9023,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 440,
+  "z0": 1.3,
+  "z1": 1.38,
+  "hits": [
+   {
+    "t": 0.4511,
+    "punch": 0.08,
+    "flash": 0.25,
+    "sfx": "unlock"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 0.8523,
+    "text": "AND HEAVIER",
+    "col": [
+     120,
+     255,
+     120
+    ],
+    "size": 118,
+    "y": 990
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox/GYMARC_2026-12-06_live_rec_for_page_video.mkv"
+ },
+ {
+  "name": "06_strongman_PR_540",
+  "src": 220.149,
+  "len": 1.3534,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 560,
+  "z0": 1.1,
+  "z1": 1.2,
+  "hits": [
+   {
+    "t": 0.4511,
+    "punch": 0.12,
+    "shake": 12,
+    "flash": 0.3,
+    "sfx": "impact"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 1.3034,
+    "text": "STRONGMAN",
+    "col": [
+     255,
+     170,
+     60
+    ],
+    "size": 118,
+    "y": 990
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ },
+ {
+  "name": "07_LEGENDARY_roll",
+  "src": 148.698,
+  "len": 1.8045,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 520,
+  "z0": 1.0,
+  "z1": 1.1,
+  "hits": [
+   {
+    "t": 0.9023,
+    "punch": 0.1,
+    "flash": 0.5,
+    "sfx": "grow"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.9023,
+    "dur": 0.8523,
+    "text": "LEGENDARY!",
+    "col": [
+     255,
+     214,
+     40
+    ],
+    "size": 124,
+    "y": 150
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6",
+  "riser": true
+ },
+ {
+  "name": "08_GOLD_alter",
+  "src": 175.498,
+  "len": 1.8045,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 560,
+  "z0": 1.05,
+  "z1": 1.15,
+  "hits": [
+   {
+    "t": 0.9023,
+    "punch": 0.14,
+    "shake": 10,
+    "flash": 0.0,
+    "sfx": "grow"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 1.7545,
+    "text": "BODY ALTERS",
+    "col": [
+     255,
+     214,
+     40
+    ],
+    "size": 118,
+    "y": 150
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ },
+ {
+  "name": "09_455_FAILED",
+  "src": 860.398,
+  "len": 1.3534,
+  "speed": 1.0,
+  "cx": 900,
+  "cy": 520,
+  "z0": 1.3,
+  "z1": 1.4,
+  "hits": [
+   {
+    "t": 0.9023,
+    "punch": 0.16,
+    "shake": 18,
+    "flash": 0.45,
+    "sfx": "fail"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.9023,
+    "dur": 0.4711,
+    "text": "TOO HEAVY!",
+    "col": [
+     255,
+     60,
+     50
+    ],
+    "size": 130,
+    "y": 150
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox/GYMARC_2026-12-06_live_rec_for_page_video.mkv",
+  "flash_col": [
+   255,
+   40,
+   30
+  ]
+ },
+ {
+  "name": "10_failed_floor",
+  "src": 862.15,
+  "len": 0.9023,
+  "speed": 1.0,
+  "cx": 1000,
+  "cy": 500,
+  "z0": 1.3,
+  "z1": 1.38,
+  "hits": [],
+  "caps": [
+   {
+    "t": 0.0,
+    "dur": 0.8523,
+    "text": "TOO HEAVY!",
+    "col": [
+     255,
+     60,
+     50
+    ],
+    "size": 130,
+    "y": 990,
+    "nopop": true
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox/GYMARC_2026-12-06_live_rec_for_page_video.mkv",
+  "sfx_extra": [
+   {
+    "t": 0.15,
+    "sfx": "thud"
+   }
+  ]
+ },
+ {
+  "name": "11_HALL_OF_FAME",
+  "src": 253.5,
+  "len": 2.7068,
+  "speed": 1.0,
+  "cx": 960,
+  "cy": 520,
+  "z0": 1.0,
+  "z1": 1.08,
+  "hits": [
+   {
+    "t": 1.8045,
+    "punch": 0.06,
+    "sfx": "unlock"
+   }
+  ],
+  "caps": [
+   {
+    "t": 0.4511,
+    "dur": 2.2056,
+    "text": "HALL OF FAME",
+    "col": [
+     255,
+     214,
+     40
+    ],
+    "size": 124,
+    "y": 150
+   }
+  ],
+  "raw": "D:/Medal/Clips/Roblox Studio/GYMARC_2026-12-06_RecordingMode_payoffs.mkv",
+  "crop": [
+   287,
+   230,
+   1352,
+   760
+  ],
+  "grade": "format=rgb24,curves=all='0/0 0.25/0.22 0.75/0.78 1/0.97',vibrance=intensity=0.3,eq=contrast=1.04,vignette=PI/5,unsharp=5:5:0.6"
+ }
+]

@@ -74,7 +74,7 @@ for sh in shots:
     n = round(sh["len"] * FPS)
     src_len = sh["len"] * sh.get("speed", 1.0)
     dec = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(sh["src"]), "-t", str(src_len + 0.2),
-                            "-i", sh.get("raw", RAW), "-vf", (f"crop={sh['crop'][2]}:{sh['crop'][3]}:{sh['crop'][0]}:{sh['crop'][1]},scale={W}:{H}:flags=lanczos," if sh.get("crop") else "") + f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS},{GRADE}", "-f", "rawvideo",
+                            "-i", sh.get("raw", RAW), "-vf", (f"crop={sh['crop'][2]}:{sh['crop'][3]}:{sh['crop'][0]}:{sh['crop'][1]},scale={W}:{H}:flags=lanczos," if sh.get("crop") else "") + f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS},{sh.get('grade', GRADE)}", "-f", "rawvideo",
                             "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     cx, cy = sh["cx"], sh["cy"]
     z0, z1 = sh["z0"], sh["z1"]

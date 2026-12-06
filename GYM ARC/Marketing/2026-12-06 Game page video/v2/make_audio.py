@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 MUSIC_START = 54.34  # "110 Percent E" (GYM ARC's Strongman Yard track, Roblox catalog id 9046270168): loudest part, on a beat (133 BPM, phase 0.20)
 rng = np.random.default_rng(7)
-shots = json.load(open(os.path.join(HERE, "shots_v2.json")))
+shots = json.load(open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "shots_v2.json")))
 T = sum(s["len"] for s in shots)
 N = int(round(T * SR))
 
@@ -88,9 +88,9 @@ def riser(d):
     x = bp_noise(d, 300, 6000); n = len(x); t = np.arange(n) / n
     return x * t ** 2 * 0.3 + 0.15 * sweep(d, 200, 900) * t ** 2
 
-SFX = dict(impact=impact, clank=clank, unlock=chime, reveal=reveal, tick=tick, fail=fail, thud=thud)
-GAIN = dict(impact=0.9, clank=0.55, unlock=0.5, reveal=0.6, tick=0.5, fail=0.9, thud=0.7)
-BIG = {"impact", "fail", "reveal"}
+SFX = dict(grow=lambda: reveal() * 1.0, impact=impact, clank=clank, unlock=chime, reveal=reveal, tick=tick, fail=fail, thud=thud)
+GAIN = dict(grow=0.9, impact=0.9, clank=0.55, unlock=0.5, reveal=0.6, tick=0.5, fail=0.9, thud=0.7)
+BIG = {"impact", "fail", "reveal", "grow"}
 
 sfx = np.zeros(N + SR)
 def put(x, t, g=1.0):
@@ -107,7 +107,7 @@ for i, sh in enumerate(shots):
         if not k: continue
         put(SFX[k](), t0 + h["t"], GAIN[k])
         if k in BIG: big_hits.append(t0 + h["t"])
-    if sh["name"].startswith("07"):           # riser into the 455 fail
+    if sh.get("riser"):                       # riser into this shot's first hit
         hit = t0 + sh["hits"][0]["t"]; put(riser(hit - t0 + 0.1), t0 - 0.1, 0.6)
     t0 += sh["len"]
 
