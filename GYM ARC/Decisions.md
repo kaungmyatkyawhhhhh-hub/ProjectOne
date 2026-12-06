@@ -1562,3 +1562,17 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
   - Don't raise light brightness for an event or a mood without checking graphics 1, 6 and max. Every light change gets those three screenshots.
   - Don't put bright PointLights inside or on character models.
   - Don't remove this script to "fix" dim lighting on low graphics. Lower graphics is meant to look flatter, not blown out.
+
+## 7 Dec: floor double lines, darker tiles, Growth Spurt strip glass, stamina areas removed (saved v2858)
+- **Decision:**
+  - Deleted the 20 `Seam` strip parts in `StarterGym.Shell`; the GA_GymFloorTile texture draws its own seams.
+  - Gym + entrance floor colour 100,100,106 → 40,40,43.
+  - The on-machine Growth Spurt strip (`ProgressClient` setStripArt, no-alter branch) is now the same see-through dark glass as the NEXT GOAL card: strip face 0.45, art layer (16,18,24) at 0.35, shade 1→0.85. The alter-art branch puts the face back to 0.
+  - `Config/Stamina.Recovery = {}`: no faster-stamina areas anywhere. The old values are in a comment, and the areas stay as decor.
+- **Reason:** owner 7 Dec:
+  - "some floor have 2 lines. one is a part, so remove the part and also make the tiles darker";
+  - "why is that thing fully dark" (the strip had become a solid navy slab after the 6 Dec readability fix);
+  - "remove the system where u regain stamina faster in a certain area".
+- **Checked (Play, PC frame):** single seams, charcoal tiles under the warm spotlights; the strip forced on and compared next to NEXT GOAL; no player-facing text mentions the stations any more; no errors in the console.
+- **Not checked:** the strip on a real machine at phone size; floor under PhoneGrade on a real phone. The `Recovery` attributes on the decor models are left in place (unused).
+- **Don't:** put seam strips back on top of a textured floor (doubled lines); make the strip an opaque slab.
