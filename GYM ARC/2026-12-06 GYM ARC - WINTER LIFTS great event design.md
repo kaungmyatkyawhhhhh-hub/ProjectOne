@@ -68,3 +68,6 @@ RepsPerCane 20 → **15**; **first lift +5**; **golden canes** (1/25, 1/8 in a B
 5. Test at 844x390 in Play: a full Blizzard, canes popping, explainer, 0 new errors.
 **Phase 2 (next):** 3 more ladder items (owner's limited grind list), HUD goal chip, weekly wave: each Saturday one new item turns on (12 / 19 Dec).
 **Phase 3:** SANTA'S SLEIGH global meter; Christmas Day all-day Blizzard + Frost Giant; New Year end show.
+
+## Built (phase 1, saved v2835, 6 Dec, not published)
+All 5 phase-1 steps built and tested in Play at 844x390 (see [[Decisions]] 6 Dec ~17:40). Fixed during the test: explainer hero layout on phones, HOW? moved to the tab row (it covered a cane pack), snow flakes moved under the gym roofs and made soft/round. Open: snowflake icon (cane picture stands in), golden cane seen on screen, real 20-min timing, real-phone FPS.
