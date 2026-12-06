@@ -1128,3 +1128,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Not checked:** the incline in Play. In two runs E didn't seat the test player on the Gym or Pro incline. It runs the same code, and the solve uses world vertical, so the incline tilt doesn't change it.
 - **Where:** MachineClient `bars.benchFoot`, `bars.legDrive`, `bars.legIK` (ankle roll). Backup: ServerStorage.BenchLegs_Before6Dec.
 - **Don't:** go back to a fixed foot spot, or set the ankle to 0 while the shin leans.
+
+## 6 Dec ~17:15 UTC Phone lighting grade (v2756 published, with v2755 bench legs)
+- **Decision:** on phones (MobilePerfClient's low-end path) a second ColorCorrectionEffect "PhoneGrade" (contrast +0.11, saturation +0.18, tint #FFFAF4) is added and Lighting attribute PhoneGrade = true makes GymMoodClient darken the indoor fill (x0.72/0.70/0.66) with exposure -0.15, and DayNightClient darken the day outdoor fill (x0.80/0.78/0.74).
+- **Reason:** owner: "why is lighting so bad on phones". Cause: every phone is low end from the start, so we turn off world shadows, bloom, sun rays and far lights; Roblox also drops phones to a low graphics level. The PC grade with a bright blue-grey fill then looked grey and flat. A colour correction and a darker fill cost no frame rate.
+- **Where:** StarterPlayerScripts.MobilePerfClient, GymMoodClient, DayNightClient.
+- **Checked:** Studio Play, iPhone 7, Play quality 1 + TestMobile: starter gym and plaza before / after next to the PC look (Q12): bricks warm again, machines and walls have shape, sky not washed. PC unchanged (no PhoneGrade). Not checked: Gem Mine and night on a phone.
+- **Don't:** turn shadows back on for phones (frame rate); set Lighting.Ambient directly (GymMood tweens it): go through the PhoneGrade attribute.
