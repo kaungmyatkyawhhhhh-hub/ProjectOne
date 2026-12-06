@@ -978,3 +978,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, phone):** Root forced hidden with the Agency open: hidden at 0.3 s, shown at 1.5 s. With the window closed the check does nothing.
 - **Also found:** the queue's "first tap on GO after the roll card sometimes did nothing" (6 Dec 02:30) is a test-timing effect. A tap that lands while the reveal is still playing is the reveal's skip / tap-to-continue. After a real CLOSE, TRAINERS opened on the first tap (re-checked twice). Dante's GS5 call-out shot ("Want the Powerlifting Gym? Go through me.") seen clean.
 - **Don't:** leave a window's only way back (its X) inside a part another system can hide without a time limit.
+
+### 6 Dec 06:25 UTC (scheduled founder shift) Spawn turned 15° left: Benny in view at join, not under the HUD column (v2710 saved)
+- **Decision:** Workspace.SpawnLocation (6, 0, -26) now faces 15° left of -Z (LookVector -0.26, 0, -0.97). Its position and size are unchanged. Attribute `RotWas` records the old facing.
+- **Reason:** Benny's spot (-6.9, -28) is almost straight left of the spawn, so the join camera put him ~43° left, half behind the SHOP / TRAINERS / ITEMS column (queue item from 6 Dec 02:15). He is a returning player's first goal ("Beat Benny").
+- **Where:** Workspace.SpawnLocation only. The tutorial places a new player at its own start, so new players are not affected.
+- **Checked (Play, 844x390):** GS2 save: after his meet scene Benny stands left of centre, clear of the column, with his table in view; the Christmas Strongman sign is still ahead. Fresh player: the intro and "GO TO FLAT BENCH" are unchanged. The rotated 8x12 pad's box touches no part (GetPartBoundsInBox).
+- **Rollback:** set SpawnLocation.CFrame = CFrame.new(6, 0, -26).
+- **Don't:** place a returning player's first goal at 40°+ from the join view on a phone; the left column covers ~12% of the width.

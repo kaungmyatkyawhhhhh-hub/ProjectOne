@@ -101,7 +101,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [x] (superseded by the v2703 publish) **Publish v2679** (v2665 + the 6 Dec 02:00-02:55 UTC shift: 15 fixes, Decisions 6 Dec 02:00 / 02:25 / 02:45 / 02:50) from a live session. Before: re-run the launch gate on v2679 (fresh player through the tutorial -> Benny -> Beach, 0 errors) because the spawn pad moved and LiftViewClear / Spotlight / StoryClient changed. Then read the Error report.
 
 - [x] (6 Dec 02:45, v2678: the arrow goes under a target when above would cover a word) MY TRAINERS tour: the green arrow sits on the TRAINERS title ("TR▼INERS").
-- [ ] (found 6 Dec 02:15) Join view: Benny's body half behind the SHOP / TRAINERS column at the left edge (his tag already hides there).
+- [x] (6 Dec 06:25: spawn turned 15° left, Benny in clear view; v2710, Decisions 6 Dec 06:25) Join view: Benny's body half behind the SHOP / TRAINERS column at the left edge (his tag already hides there).
 
 - [x] (6 Dec 02:50, v2679: waits for 12 s of calm) Dex's "Nice! Tomorrow a free roll" line lands right after Benny's win and the end of Coral's lesson, just before the next goal card.
 - [x] (6 Dec 06:15: test timing, not a bug: a tap during the roll reveal is its skip / tap-to-continue; after a real CLOSE the first tap works. Decisions 6 Dec 06:15) In tests the first tap on the right column's GO right after closing the roll card sometimes did nothing (no blocker found under it). Try on a real phone.
