@@ -1818,6 +1818,16 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Watch:** qPTR per thumbnail after 7 days (old set 2.0-2.1%). Keep anything ≥ the control.
 - **Don't:** go back to dark multi-colour night scenes or two-character layouts; keep one template.
 
+## 7 Dec (later): Thumbnails redone as variants of the 7'0" winner; T1/T2/T3 pulled (owner correction)
+- **Decision:** the in-game-scene T1/T2/T3 are out. Two new thumbnails made in the bright 7'0" template (blue sky, clouds, tiny shocked kid vs giant, one big number): **V1 "1000 LB" deadlift** and **V2 "7'0"" giant + gift**. The 4 weak old ones were deleted (owner: "Yes, remove them").
+  - **Experience Detail Page now:** V2, V1, xmas 7'0", Pro Gym and Starter Gym screenshots.
+  - **Home page (the one that drives clicks) test started:** Active = V2 (98598572000531), xmas 7'0" (127105545445133), V1 (96695396504231), old 7'0" control (105681526851719). Old 1000 LB logo (87123392642913) turned off.
+- **Reason:** owner: "i think this is the best looking thumbnail rn and it looks similar to other popular games too. these new 2 thumbnails look like no one would click on it." Data agrees: Nov 29-Dec 6 Home, old 7'0" 2.71% qPTR (wins 18+ and <18) vs old 1000 LB 2.11%.
+- **Discovery:** Home page and Experience Detail Page are SEPARATE sets. My first upload only changed the detail page; the Home test was never touched. Home upload: `POST apis.roblox.com/thumbnail-personalization-api/v1/universe/{id}/thumbnails/uploads` (field "files"), then GET `.../uploads/status?operationIds=...` (the poll is what adds them to the pool), then tick Active + Save Changes + Start.
+- **Where:** `Art/Thumbnails/2026-12-07 Remake/v2_winner_template/` (raws, V1/V2 png+jpg, phone_check.png).
+- **Watch:** Home qPTR per thumbnail after 7 days. Keep anything ≥ 2.71%.
+- **Don't:** use our own map/gym as a thumbnail background; make new thumbnails as variants of the current winner.
+
 ## 7 Dec: Arm wrestling: Benny's call-out card redesigned, stool prompts gone, no prompts during a match (worker armwrestle-ui, saved v2878)
 - **Decision:**
   1. **Benny's challenge card is now THE CALL-OUT** (owner: "this ui look outdated"). His lit portrait tile (`Config/UI.BossPortraits`, the objective card's art) stands proud of the plate's top edge with a red CHALLENGE tag across its foot; the plate is the kit's `panel` glass (rim, hex, 0.2 see-through); BENNY small in red, "Big now? Prove it!" big, ONE glossy gold `Kit.Button` ARM WRESTLE (was `Theme.SetChrome`, which flattened it). Name / portrait / line set per boss (`setChallenger`, `bully.challengeLine` optional). Only `bennyComesToYou` uses this card; no shared builder to upgrade.

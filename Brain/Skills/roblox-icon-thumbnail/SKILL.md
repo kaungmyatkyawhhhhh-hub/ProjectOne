@@ -36,6 +36,7 @@ Owner, on three new thumbnails set in our real in-game Christmas gym and town (G
 - What lost: realistic in-game scene backgrounds (brick gym, dusk town). They make the picture muddy and busy at small size, and they look like a game screenshot, not an edited thumbnail.
 - Rule: for GYM ARC thumbnails, NEW ones are variants of the winning template (ChatGPT, the winner attached, "EXACT same style ... change ONLY ..."), not new art directions. In-game screenshots are a reference for the character and the props only, never the background. "Make it look like our game" means our avatar and our items, not our map.
 - Before uploading, show the owner (or run the Owner eye) the new ones next to the current winner at phone size and ask "would a kid click this over the winner?"
+- **Two separate sets in Creator Hub:** the Home Page set (personalization test; this is what drives clicks) and the Experience Detail Page set (max 10). Uploading to one does NOT change the other. Always upload to BOTH, tick Active on the Home page, Save Changes, Start, keep the best-qPTR one on as the control. Home upload = POST `thumbnail-personalization-api/v1/universe/{id}/thumbnails/uploads` (field "files"), then GET `.../uploads/status?operationIds=...` (the poll adds them to the pool). Detail-page delete via the develop API returns 200 but does nothing: use the row ⋮ > Delete.
 
 ## Workflow
 1. Research: what the owner clicks + 10-20 live thumbnails/icons of the top games in the genre (thumbnails.roblox.com API in the browser). Save refs in the game's `Assets\...\refs\`.
