@@ -1150,3 +1150,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** Studio was locked by another session, so I didn't look for a way to get the game's own catalog tracks and grabbed an outside one.
 - **Fix:** pulled the game's own "110 Percent E" (APM, Roblox 9046270168) from the Roblox Player cache, re-timed the cut to its 133 BPM.
 - **Rule:** every game video uses the game's own Roblox-catalog music (Player cache: `%LOCALAPPDATA%/Roblox/rbx-storage`, strip the RBXH header). No outside or code-made music. SFX made in code are fine.
+
+## 6 Dec 2026, GYM ARC: the Christmas event felt like a side-side quest
+- **What felt bad (owner):** "the christmas event feels boring and feels like a SIDE-SIDE quest rather than a great event. WE NEED THE GREAT EVENT! remember, always study before doing it."
+- **Cause:** we built pieces one at a time (an Advent calendar, a Gift Lift, decor, a code) without first studying how the top Roblox games run a seasonal event. The pieces never added up to one big moment that takes over the game.
+- **Fix:** study the best Roblox Christmas/winter events first (structure, hype, rewards, pacing), write the study note, then redesign GYM ARC's as ONE great event.
+- **Rule (every game):** an event takes over the whole game. It has a world change, its own currency or meter, a main goal with a big exclusive reward, a daily reason to come back, a server-wide moment and a countdown. Always study top games' events before designing one.
