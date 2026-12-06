@@ -1599,3 +1599,59 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Reason:** owner: "publish when all the things that workers did are done and tested". Every worker was done (the brick overlap fixed in v2859); the material pass hadn't started, so it isn't included.
 - **Checked:** Play: spawn HUD, ghosted trainers, deadlift HUD (Growth Spurt strip under the top bar, plate panel, STOP, boosts, REP), 0 errors in the console; Test attributes cleared.
 - **Not checked:** a real phone, 2-player servers, live TOO HEAVY re-check.
+
+## 7 Dec (worker great-christmas-event) WINTER LIFTS phase 2: Blizzard Climb + Star Present + Blizzard Crown (saved v2866, NOT published)
+**Decision:**
+- Kept the old prices (40 / 200 / 750).
+- Added THE BLIZZARD CLIMB above them, in its own Climb tab:
+  - Step 1: Blizzard Boss title, 400;
+  - Step 2: Blizzard Aura (frost, Legendary, +8% EXP), 1,500;
+  - Step 3: BLIZZARD CROWN hat, 3,000 (Blender, from the Gemini sheets).
+  - The full ladder is now 5,890 canes.
+- Added a repeatable sink, STAR PRESENT (100 canes):
+  - it shows its odds: 40% 3,000 coins, 25% 2x Pre-Workout, 18% Beast Formula, 10% +1 DNA, 5% Titan Serum, 2% Elite Pre-Workout + 10,000 coins;
+  - "Same chances for everyone".
+- Tabs are now Rewards / Climb / Present / Calendar.
+- The cane counter and days-left label moved into the title bar.
+
+**Reason:** owner: "someone just bought so many christmas currency for 400 robux only so we need to add more to the game or make the current stuffs more expensive". The 399 R$ pack (1,600 canes) used to finish the whole 990 ladder.
+
+**Sim** (`Calc/winter_lifts_economy.py`). Median day from 7 Dec on which each step is owned (cumulative); the event ends 7 Jan.
+
+| case | Frost Titan | Boss | Aura | Crown |
+|---|---|---|---|---|
+| free casual (20 min, 4 d/wk) | 9 | 13 | 28 | never |
+| free regular (45 min, 6 d/wk) | 4 | 5 | 10 | **20** |
+| free grinder | 2 | 2 | 4 | 8 |
+| Holiday Pass regular | 2 | 3 | 6 | 12 |
+| 399 pack + regular | 1 | 1 | 5 | 15 |
+
+- A free regular finishes the main chase by about 27 Dec.
+- The 399 pack no longer finishes the ladder.
+- A pack only speeds the free path up by a few days. It never skips it.
+
+**Packs:** every pack must stay below 5,890. A bigger pack needs a Creator Hub product (the owner's call).
+
+**Where:**
+- Config.Advent: Climb + Present.
+- Config.Titles: BlizzardBoss.
+- Config.Auras: BlizzardAura (unlock type "xmas").
+- Config.Seasonal: BlizzardCrown row.
+- AuraService: earnedNow "xmas" + Equip.
+- AdventService: buy kinds title / aura / hat, headOnly, openPresent.
+- AdventClient: Climb and Present pages.
+- ReplicatedStorage.XmasItems.BlizzardCrown.
+- Art: `Art/BlizzardCrown/` (sheets, build_spec.json, build script, gates, ingame/).
+
+**Checked** (Play, phone 844x390, FreshPlayer + TestExisting + TestCanes):
+- Title: buy + equip.
+- Aura: buy, LEGENDARY showcase, aura on.
+- Present: −100 each, prizes paid, odds shown.
+- Crown: buy, worn on the forehead facing front, own hats hidden.
+
+**Don't:**
+- Don't use WeldConstraints in Accessory templates outside workspace. They don't hold when cloned; use Weld with C0.
+- Don't use an Open Cloud decal id as an image. LoadAsset the decal to get the Texture id.
+- The glb front is the handle's local +Z, so the HatAttachment is rotated 180° about Y.
+- Never raise the old three prices.
+- **Open:** the first-open climb images load late; add them to the LoadingScreen preload.

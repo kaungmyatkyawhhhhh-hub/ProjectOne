@@ -7,16 +7,12 @@ updated: 2026-12-07
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-**LIVE: v2859 (published 7 Dec ~03:05 local, main founder session).** It contains every saved build v2813-v2859:
-- plates in every gym + TOO HEAVY (v2817); solid plates (v2849);
-- UI polish (v2821), Coach Dex prompt (v2826), boost tray (v2848);
-- Christmas music (v2824), winter items in the inventory (v2831);
-- WINTER LIFTS phase 1 + the blind-noob fixes (v2835/v2856);
-- trainers + animations (v2837), trainer glow at graphics 6 (v2857);
-- come-back present; starter gym floor textures (v2853), floor seams + darker tiles, Growth Spurt strip glass, faster-stamina areas removed (v2858);
-- Starter Gym brick overlap (v2859).
-
-Full Play test before publish: spawn, machine HUD, no errors. Not checked: a real phone, 2 players. Next: WINTER LIFTS phase 2, re-check TOO HEAVY live. The lines below are history.
+**LIVE: v2859.** **Saved, NOT published: v2866 = WINTER LIFTS phase 2.**
+- The Blizzard Climb: Boss title 400 / Blizzard Aura 1,500 / Blizzard Crown 3,000. The ladder is now 5,890 canes.
+- The Star Present sink: 100 canes, odds shown.
+- In the sim, a free regular player gets the Crown around 27 Dec, and the 399 pack no longer finishes the ladder ([[Decisions]] 7 Dec phase 2).
+- Next: the main session publishes v2866.
+- Then: the HUD goal chip, Saturday parts, the snowflake icon, and preloading the climb images.
 
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Saved v2813 (scheduled founder shift, 7 Dec 05:28-06:40 UTC, NOT published; on top of live v2808):** a 4'0" lifter's row no longer sinks big plates (up to 0.39 studs) into the platform on every gym: the bar stops at its floor rest and still travels; Gem Mine crystals moved off the deadlift plates. Deadlifts / OHPs were already clear. Ticked as already done: Barbell Row aura (v2806), roll hero shot, Studio lock rule, PC tour check. Next: publish v2813 from the main session; the Studio-impossible items (real-phone roll card art, live TOO HEAVY re-check, 2-player plates) wait for a live session ([[Decisions]] 7 Dec ~05:40).

@@ -1,0 +1,25 @@
+{
+  "source": "Gemini 3D Build Specification, 2026-12-07 (chat 'Blizzard Crown Turnaround'), from blizzardcrown_turnaround.jpg + blizzardcrown_exploded.jpg",
+  "gemini_raw": {
+    "overall_dimensions": { "width_x": 1.28, "height_y": 1.15, "depth_z": 1.28 },
+    "gold_band": { "inner_radius": 0.52, "outer_radius": 0.64, "height": 0.28, "top_rim": { "height": 0.045, "radial_bulge": 0.025 },
+      "bottom_rim": { "height": 0.045, "radial_bulge": 0.025 }, "colors": { "primary_gold": "#F2B51F", "groove_shadow_gold": "#B8801A" } },
+    "snow_rim": { "tube_thickness": 0.09, "lump_count": 24, "color": "#F4F8FF" },
+    "ice_spikes": { "count": 7, "angles_deg": [0, 51.4, -51.4, 102.9, -102.9, 154.3, -154.3], "heights": [0.62, 0.52, 0.52, 0.43, 0.43, 0.36, 0.36],
+      "widths": [0.21, 0.19, 0.19, 0.17, 0.17, 0.15, 0.15], "side_count": 6, "ice_color": "#CFF3FF", "core_color": "#4AA8E8" },
+    "front_gem": { "shape": "faceted_elongated_hexagon", "width": 0.18, "height": 0.25, "depth": 0.08, "color": "#7FD4FF" },
+    "back_gem": { "shape": "faceted_elongated_hexagon", "width": 0.16, "height": 0.22, "depth": 0.07, "color": "#7FD4FF" },
+    "side_gems": { "count": 4, "angles_deg": [45, 135, -135, -45], "diameter": 0.11, "color": "#7FD4FF" },
+    "triangle_budget": 6000, "object_count": 15
+  },
+  "applied_by_build_script": {
+    "why": "Gemini's inner radius 0.52 is smaller than the R15 head (half-width 0.6): the Santa hat's fitted cuff 0.64 is used, and the sheet wins over the spec text for proportions (measured on the FRONT and SIDE views, band width = 340 px).",
+    "band": { "inner_radius": 0.64, "outer_radius": 0.75, "height": 0.42, "bottom_z": -0.26 },
+    "spike_height_ratio_from_sheet": { "0": 1.0, "51.4": 0.73, "102.9": 0.54, "154.3": 0.42 },
+    "tallest_spike_above_band_top": 0.86,
+    "spike_width_ratio_from_sheet": { "0": 0.235, "51.4": 0.16, "102.9": 0.15, "154.3": 0.13 },
+    "front_gem": { "width": 0.22, "height": 0.30, "depth": 0.08 },
+    "back_gem": { "width": 0.19, "height": 0.26, "depth": 0.07 },
+    "side_gem_diameter": 0.12
+  }
+}
