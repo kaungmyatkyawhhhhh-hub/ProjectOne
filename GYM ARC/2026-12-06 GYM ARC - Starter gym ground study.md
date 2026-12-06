@@ -51,3 +51,11 @@ GYM ARC is stylised and clean (readable shapes, saturated UI, Roblox avatars), s
 | Street | GA_StreetAsphalt (Asphalt) | 16 | 64 | City Legends v4: hard 1-3 px stones, few pale chips, glossy stone tops |
 
 Map preview (1:1 crop on top, 2x2 tiles below): `Art/Ground/maps/` (`preview_sheet.png`).
+
+## 5. Owner corrections (7 Dec) and the final floor
+1. v1 (fleck, table above): "looks more like white dust scattered across the floor and the grass blends in with the scattered white dust floor".
+2. "i think the white dust should be darker" -> v3b: dark-grey fleck on 4-stud tiles.
+3. The owner's picture, "this floor would be nice for starter gym" (`Art/Ground/refs/2026-12-07 owner floor reference.webp`). It replaces the fleck direction: big dark charcoal tiles (~1.2 m = 4 studs against the treadmills), each tile its own tone with soft mottled cloudiness, thin crisp dark seams, no fleck, satin finish (lights smear in it), slight wear. Built as **GA_GymFloorTile**: 8x8 tiles of 4 studs in one map (32 studs a tile, 64 tones before a repeat), roughness 0.44-0.56 per tile.
+4. The "grass" = the green stretching mat: now **GA_StretchTurf** (short blades), its own green, dark crumb edge.
+
+Reference | before | after (phone framing): ![[Art/Ground/shots/trio_reference_before_after.jpg]]
