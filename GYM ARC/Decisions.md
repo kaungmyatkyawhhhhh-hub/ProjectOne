@@ -1016,7 +1016,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Also found, not bugs:** picker taps that "did nothing" were my own timing (the second pick only waits 5 s; the first tap landed before the picker showed). On the tutorial pick, a tap at 11 s left picked BACK at once.
 - **Don't:** take a floor from a ray that may hit equipment; check it against the lifter's own floor.
 
-### 6 Dec 08:30 UTC (scheduled founder shift) Bench lift view from the feet end; plate rack opens without a sliver (v2722 saved)
+### 6 Dec 08:10 UTC (scheduled founder shift) Bench lift view from the feet end; plate rack opens without a sliver (v2722 saved)
 - **Played:** FreshPlayer + TestExisting + TestSpurts 4 + TestMuscleShare 0.5, phone 844x390 + Touch, TestStoryBeat Benny + Coral; Pro Flat Bench, then the Starter Gym Flat Bench; then a fresh player's tutorial Flat Bench.
 - **Decision 1 (bench camera):** on a lying lift (bench, incline, lying; not the crunch) the lift camera faces you from the FEET end, turned 30° toward the open room (then -30, 0, 50, -50 if the line is blocked), at a steeper ~56° look (out 6, up 9). If your zoom is under 10.5, it is pushed out to 11 once (CameraMinZoomDistance 11 for 0.6 s, then back), so you can still zoom in.
   - **Reason:** the old view only turned toward the middle of the room. On the Pro Flat Bench that side was past your head: the view looked down over your hair and antlers, your chest was hidden, the bar ran across your face. With a short walking zoom (6.5 studs) the first fix put your raised knees at the lens.
