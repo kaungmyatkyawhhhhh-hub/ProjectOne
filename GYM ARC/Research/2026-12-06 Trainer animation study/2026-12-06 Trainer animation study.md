@@ -1,0 +1,61 @@
+---
+tags: [gymarc, research, animation, trainers]
+created: 2026-12-06
+---
+# Trainer animation study (6 Dec)
+
+Owner, 6 Dec: "also trainers animations still suck so rework all trainers animation" and "i think taking references from other game animations and real life animations would be alot good".
+
+## What we had (found in Studio)
+- `TrainerFollowClient`: walk / run / idle = Roblox's **stock 2017 R15** clips (the limp default set); the big moments = the stock **Cheer / Wave / Point** emotes. On top, per-trainer stances drawn on the joints: crossed arms, hands on hips, clipboard, Duke's chalk clap + neck crack, Volta's jabs, The Shadow watching, Atlas's flex.
+- Problems: the stances are frozen arms with a sine breath (no weight shift in the legs, no overlap); every change snaps (no anticipation, no overshoot); the clap and fist pump are plain sine waves; the stock emotes look like 2017 Roblox; while you lift, the trainer just stands.
+- Trainers screen (`TrainerTile` big tile, `TrainerPortrait`): a **still** 3D bust in the "Relaxed" pose. No motion at all.
+
+## References
+### Top gym game: Gym League (YouTube gameplay, `gymleague_*.jpg`)
+- The trainer (Tung Tung, the bat) follows beside you in a heavy wide stance and barely moves; its store shows the trainer full-size on a wooden stage, also still.
+- **Takeaway:** the top game sets a low bar. Personality and a reaction to YOUR lift are where we can clearly beat it.
+
+### Real coaches (powerlifting hype session, `real_spotters_squat_burst.jpg`, 0.5 s per frame)
+| Phase | What the coach / spotter does | Time |
+|---|---|---|
+| Lifter unracks + walks out | spotters step in, **hands open, palms up, elbows ~90°**, a hand-width under the bar | 0-2.5 s |
+| Lifter braces | spotters still, knees soft, eyes on the bar | 2.5-6 s |
+| Descent | spotters **sink with the lifter** (knees bend, hands follow the bar down) | ~1.5 s |
+| Ascent / grind | spotters rise with him, hands hovering, lean in | ~1.5 s |
+| Rerack | hands guide the bar in, then **one sharp clap** / slap on the back | after |
+- Watching between sets (sheet): **hands on hips or arms crossed, weight on one leg**, head always on the lifter, a slow nod. Hype = one big clap with the hands thrown wide first, a point at the lifter, a fist pump.
+
+### Animation craft (web: idle-animation guides, see Sources)
+- An idle is layers: **breath** (chest and shoulders, the head floating a beat later), a **slow weight shift** foot to foot (4-8 s), and a **fidget every few seconds** (2-4 variants, random timing) so the loop never shows.
+- Each character breathes at **its own rate** (a crowd never moves in sync).
+- Every gesture: **anticipation** (a small move the other way), a fast action, **overshoot**, then settle. Secondary motion lags the main move (head after the chest, forearm after the upper arm).
+
+## Plan (built to this)
+| Moment | Motion | Length |
+|---|---|---|
+| Standing (each style) | breath 3.2-4.2 s per trainer (own rate), weight shift 6-8 s through hips + knees + counter-tilt, head floats after the chest, own fidget every 5-9 s (crossed: re-fold + shoulder roll; hips: look round + neck stretch; clipboard: page flip + nod; watch: glance away and back) | loop |
+| You lift (each rep) | **spotter**: palms up, elbows 90°, knees soft, leaning in, **sinking with your rep depth** (your lift's own depth curve) | the rep |
+| Between your reps | watching stance with a nod each rep | - |
+| Clap (cheers, records) | hands thrown wide (anticipation 0.12 s) -> slap (0.06 s) -> rebound, 2 claps, a little bounce | 0.9 s |
+| Fist pump | small crouch -> fist up past the top (overshoot) -> 2 pumps -> settle | 0.9 s |
+| Cheer (set done, spurt, max out) | crouch, then both arms up in a V with a hop, back down | 1.3 s |
+| Point (his level up) | lean, arm out at you, a double tap | 1.0 s |
+| Wave (equip) | arm up, forearm waves with the elbow lagging | 1.4 s |
+| Walk / run | Roblox's Bold pack (the NPC set in `Shared.AnimIds`) instead of the 2017 stock | - |
+| Trainers screen | the big trainer is **live**: his own idle + fidgets in the tile | loop |
+
+## Sources
+- [Idle Animation for Games: Designing Character Presence at Rest (MoCap Online)](https://mocaponline.com/blogs/mocap-news/idle-animation-game-dev-guide)
+- [Idle Animation: Tips to Animate Your Characters (GarageFarm)](https://garagefarm.net/blog/idle-animation-tips-to-animate-your-characters)
+- [AnimSchool blog: idle loop](https://blog.animschool.edu/tag/idle-loop)
+- [The deceptively complex art of just standing around (GamesRadar)](https://www.gamesradar.com/deceptively-complex-art-doing-nothing-standing-around)
+- Videos: YouTube fumjPREwxZE, uWxqmCnZhlc (Gym League trainers), BNJBRXmnmxU (powerlifting hype session with spotters).
+
+## Checked (6 Dec, Studio Play, fresh player)
+- In the world, MoneyCoach (clipboard style) was sampled every 0.5 s for 8 s:
+  - root roll ±2.2° and hip slide ±0.10 studs, swinging on a ~6 s cycle;
+  - the free knee bends to −14° and swaps legs with the shift;
+  - waist ±3° and the arm breathing ±1.3° on top.
+  - Matches the plan (weight shift 6-8 s, breathing on top). No console errors from the trainer scripts.
+- Not yet seen in Play: the spot on your reps (the fresh test player never got onto the deadlift in the 5-min slot), the gestures, and the live Trainers-screen tile. Those were checked only by a 900-frame Edit run on an R15 clone (every style and gesture, no errors, no frame snaps apart from the 29°/frame fist-pump punch).

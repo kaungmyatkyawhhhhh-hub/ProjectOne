@@ -868,3 +868,26 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** at 844x390, the 2-plate minimum pushed REMOVE onto the boost row.
 - **Where:** `Shared.UI.PlateRack` place().
 - **Checked (Play, phone layout):** rack bottom 471 vs row top 498, the 120 LB plate shown with the locked 140 peeking. 0 errors. Published as v2693.
+
+### 6 Dec (worker: exercise animations) Trainer animations reworked, built to a reference study
+- **Decision:** every trainer motion comes from one new module, `ReplicatedStorage.Shared.TrainerMotion`, used in the world (`TrainerFollowClient`) and on the Trainers screen (`TrainerPortrait` live mode, the big `TrainerTile`s).
+  - **Idle:** layered like a real person standing:
+    - a breath at each trainer's own rate (3.2-4.2 s; the head floats a beat after the chest);
+    - a 6-8 s weight shift through the hips, knees and a counter-tilt of the chest;
+    - his own stance (crossed, hips, clipboard, guard);
+    - his own fidget every 5-9 s: look around, shoulder roll, re-fold, page flip, nod, neck stretch.
+  - **Spotting your lift (new):** on a machine every trainer turns into a real spotter: palms up, elbows ~90°, knees soft, leaning in. He **sinks with your rep depth** (`Shared.LiftMotion.Live`, written by MachineClient each frame), and his eyes follow you.
+  - **Gestures** (anticipation, fast action, overshoot, settle) replace the 2017 stock emotes and the old sine-wave clap / pump:
+    - Clap: hands thrown wide, then a slap and a bounce, twice;
+    - Pump: the fist pulls down, then punches past the top, twice;
+    - Cheer: crouch, then a V with a hop;
+    - Point: pull back, then thrust and two taps;
+    - Wave: the elbow lags the shoulder.
+  - **Walk / run / base idle:** the Bold pack (the NPC set in `Shared.AnimIds`) instead of Roblox's 2017 stock clips.
+  - **Trainers screen:** the big trainer is live (his idle and a gesture every 6-10 s) instead of a still picture.
+  - Kept: Duke's chalk clap (now the new Clap, the puff on the slap), Volta's jabs, the flexers' pose (now blended over the idle with a 6% squeeze when it lands).
+- **Reason:** owner, 6 Dec: "trainers animations still suck so rework all trainers animation" and "taking references from other game animations and real life animations would be alot good".
+- **Study:** `Research/2026-12-06 Trainer animation study/`. Frames from Gym League gameplay (its trainer barely moves) and a real powerlifting hype session: spotters sink with the lifter, 1.5 s down and 1.5 s up, palms up. Plus idle-animation craft notes.
+- **Where:** `Shared.TrainerMotion`, `TrainerFollowClient` (ANIM, emote, jabs, flexPose, the Stepped loop; clap / pump calls), `Shared.LiftMotion.Live`, `MachineClient` (1 line), `UI.TrainerPortrait` (opts.live), `UI.TrainerTile` (big tiles live). Backups: `ServerStorage.AnimRework_Before6Dec`.
+- **Don't:** go back to Roblox's stock emotes for trainers; move a gesture without anticipation and settle; let a trainer stand still while his player lifts.
+
