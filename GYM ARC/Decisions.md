@@ -1885,3 +1885,53 @@ Owner: "i thought we already removed titles?"; "GEAR should be inside ITEMS and 
 - **Not checked:** phone emulator sizes (camera code doesn't depend on the viewport); leaving the game mid-cooldown (no camera to restore for someone who left).
 - **Known, not changed:** a reset in the cooldown keeps you locked (no walking) at the spawn until the show starts and pulls you back (older behaviour).
 - **Don't:** start the show camera on YES again.
+
+## 2026-12-07 phone-pass: owner's phone bugs (HUD, mirror, Blizzard, jump sound, PLAY centre) + the root cause (saved v2897, NOT published)
+- **Decision:**
+  - **Root cause.** UI is never sized in pixels from `Camera.ViewportSize`. On a cutout phone that is the safe area, while a `ScreenInsets.None` gui covers the whole display. The loading screen now sizes from `gui.AbsoluteSize`, with the notch padding measured per side.
+  - **Progress mirror.** Rebuilt as a `Kit.Modal`, a "glow-up":
+    - DAY ONE is a faded, smaller photo card a step lower; NOW is the big card with a gold rim and a spotlight;
+    - between them: YOU GREW +height, the 3D arrow, the EXP pill, the spurt tag and a kit CLOSE.
+    - The kit dim covers the whole screen, the HUD and BOOSTS step aside, and prompts hide.
+  - **Prompts under windows.** `Kit` setBlur turns `ProximityPromptService.Enabled` off while any kit window is open and restores it when the last one closes. This covers every Kit.Modal, the Christmas window included.
+  - **Blizzard chip.**
+    - On short screens it is a one-line strip sized to its words (BLIZZARD SOON · Lift: 3x canes! · 0:14).
+    - A kit red X folds it into a small snowflake + clock chip for that blizzard; tapping that chip opens it again; the next blizzard shows full again.
+    - Only the X and the small chip take taps.
+    - A spoken story line now outranks it (StoryLine priority 4).
+  - **XMAS tile.** It shows the cane + your count only, or TRADE! when you can trade (the WINTER GOAL card keeps count / price). The CaneRing bar shows for 2.5 s after a rep and never empty.
+  - **Hall of Fame card.** Text shortened ("Tap to enter: +N cards", "Tap: enter now or go for more ★") and the label shrinks to fit.
+  - **BOOSTS tray.**
+    - It never leaves its bottom-left corner: one line on short screens, two on PC, the rest in "+N".
+    - The tab spans the tray, and the tray is at least 72 wide.
+    - Pass tiles say EXP / COIN / VIP instead of PASS.
+  - **Hotbar.** On a phone it slides left and then shrinks (never under 34 px a slot) to stay left of the jump and SKATE buttons.
+  - **SPRINT bar.** On a phone it sits ABOVE jump/SKATE.
+  - **GO TRAIN.** It clears the measured hotbar top (CoachDialog.BottomClear).
+  - **Jump sound.** Roblox's TouchGui (the jump button, the thumbstick) gets no click and no press tween.
+- **Reason:** owner's phone test (2000x920): "glad i tested on phone ... theres lots of bugs"; "i cant close the blizzard soon pop up"; "remove jumping button sfx"; "BOOSTS frame look weird when i only have 2 boosts"; "the play button on loading screen is not in the middle"; "try to look for the reason why those buttons are not middle".
+- **Where:**
+  - StarterPlayerScripts: MirrorClient (rewritten), BlizzardClient (rewritten), ActiveBoostsClient, AdventClient (top tile), ProgressClient (HoF label), HotbarClient, TalentClient (phoneSpot), ButtonFeedbackClient, StoryClient;
+  - Shared.UI: Kit (setBlur), CoachDialog (BottomClear);
+  - ReplicatedFirst.LoadingScreen (rescale).
+- **Checked:**
+  - Play with TestPhoneSize 896x414 and 844x390, TestInput Touch, then at PC (1354x801):
+    - loading PLAY centred (677 of 1354);
+    - mirror: full dim, HUD/BOOSTS hidden, prompts off, CLOSE restores them;
+    - Blizzard strip + fold to the mini chip;
+    - XMAS = TRADE! fits;
+    - tray on one line with +2/+3, the tab spanning it;
+    - 9-slot hotbar.
+  - 0 errors. Test attributes cleared. Saved v2897, not published.
+- **Not checked:**
+  - a real phone: Studio can't reproduce the camera vs gui size mismatch, so the root-cause fix is checked in code only;
+  - the hotbar / SPRINT vs real touch buttons (Studio has no TouchGui);
+  - the fold carrying from warning to storm (the server loop overwrote the test times);
+  - 1 / 2 / 9 boost trays one by one (2-7 seen; the tray width is max(tiles, 72) by construction);
+  - tablet, ultrawide and 1366x768 screenshots.
+- **Don't:**
+  - size or place UI in px from `Camera.ViewportSize`;
+  - give a full-screen window its own see-through ScreenGui (use Kit.Modal);
+  - let the boost tray climb above the hotbar into the middle of the screen;
+  - put a click sound on Roblox's own touch controls.
+- **Still to do (~25 ViewportSize spots):** HallOfFameClient 208, TrainerClient 501, GlassClient 61, AdventClient 1251/1305, LeaderboardClient 31/164, MegaLiftClient 225, BossIdleClient 97, StatsLabelsClient 323/603, TopBarClient 64, PumpShopClient 557. Most are 3D or thresholds.
