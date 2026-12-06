@@ -1,3 +1,7 @@
+-- NOTE (6 Dec, after use): this is the FIRST pass only. It moved stacks inward (cheapest) and floated them; the
+-- shipped version (v2735) instead (1) merges stacks on one post line, (2) moves them OUTWARD from the machine's centre to
+-- the frame's outer face found by rays, biggest plate first, (3) adds / re-sizes a peg through every hub, (4) checks
+-- plates and pegs by hand-made math (plates are CanQuery off). Plate trees were laid out by hand. See Decisions 6 Dec 09:30.
 -- GYM ARC: restack the static storage plates so no plate cuts into a post, step, base or the floor
 -- (6 Dec 2026, owner screenshot "these are overlapping": the Flat Bench's 45/25/10 sat inside its upright and sank
 -- into the floor; 241 of 380 static plates clashed with something). Run in Studio Edit (execute_luau). DRY = true only reports.
