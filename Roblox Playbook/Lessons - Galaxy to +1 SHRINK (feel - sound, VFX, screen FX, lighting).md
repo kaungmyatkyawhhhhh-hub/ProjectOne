@@ -1112,3 +1112,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - **Cause:** clearance was checked with the bar on the rack and with grown-up avatars; the rack horns are inside a mesh with CanQuery off, so overlap queries never saw them.
   - **Fix:** a ray scan of the whole rep path (smallest avatar, biggest plates, meshes switched to CanQuery for the scan) found 21 racks; the squat stance moved 0.35 forward and two floating storage pegs went back on their posts.
   - **Rule:** check any moving prop along its whole path with the smallest and biggest body and the biggest load. And a Studio test switch set in Edit leaks into every later Play, including another session's: set it on the Server during your own Play, or clear it the moment you stop.
+- **Phone top bar (GYM ARC, 6 Dec):**
+  - **Felt bad:** on the owner's phone every top-right button vanished (live v2743), then the XMAS button and the candy cane count were gone; the squat panel covered the stamina bar; a "<" tab sat there for nothing.
+  - **Cause:** I tested the HUD only at desktop size. My "step aside" code counted every left top-bar child (even hidden and huge ones), so on a phone it hid all the tiles.
+  - **Fix:** count only real, visible pills on screen; squeeze the tiles first (down to 68%), hide at most the leftmost one or two; the posing timer became a SHOW tile; the cane count lives on the XMAS tile; the stamina bar slides out from under the machine card.
+  - **Rule:** every HUD change is played on iPhone 7 (666x374), Galaxy A06 and iPhone 13 before publishing, with `GYM ARC/Tools/hud_overlap_audit.lua` run on each. Never hide a seasonal button to make room: shrink first.
