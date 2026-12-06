@@ -254,3 +254,21 @@ Owner: "put sfx even on the soul part too like the soul flying up". Claude's pic
 | HofSoulFlyBy | swooping over the town | PSE Slowed Whip Swishes, Whomping Airy Whoosh Bys (9125959352) |
 | HofSoulDive | the dive into the Hall | PSE Slowed Whip Swishes, Whoosh Bys, pitched down 0.85 (9125960015) |
 The burst on the stage now bangs (HofFirework). The player's two cloth-swish "Whoosh" sounds at the flight and the dive are gone (replaced). Tested with TestCutscene 1: each plays on the soul at its moment, no errors.
+
+## Winter Lifts: Christmas music in every area (6 Dec 2026)
+Owner: "rn its winter lifts so we should make all the gym have christmas music". While the Christmas event is on (Gym.StarterGym.Xmas in the Workspace = AdventService's switch: event dates + `Xmas_Enabled`), every area plays its own list from `Config/Sounds.XmasAreaMusic` instead of `AreaMusic`; after the event the normal lists come back by themselves. All Roblox licensed APM tracks (free in the Creator Store), measured into `MusicGain`. Swap any id there.
+| Area | Tracks |
+|---|---|
+| Starter | Jingle Bells (EDM) 1842987882, Christmas Dance 9038473180, Deck The Halls (Rock) 1842987568 |
+| Pro | Jingle Bells (Rock 1) 1842987829, Joy To The World (EDM 1) 1842987938, We Wish You A Merry Christmas (Rock) 1842988035 |
+| Powerlifting | Deck The Hall D 1847756081, God Rest Ye (Rock 2) 1842987695, Twelve Days (Rock) 1842988024 |
+| Strongman | Hark The Herald (Rock 2) 1842987771, We Three Kings (Rock) 1842988013, Good King Wenceslas (Rock) 1842987728 |
+| Court | Deck The Hall (EDM) 9046954618, We Wish You (EDM) 1842988053, Christmas Dance 9038473180 |
+| Beach | Jingle Bells (EDM) 9046954223, Christmas Dance 9038473180, Mistletoe Magic 9046750365 |
+| Golden Era | Rocking Christmas 1837344499, Jingle Bells (rock'n'roll) 139796243232854, Santa Don't Forget Me 94080971068126 |
+| Gem Mine | God Rest Ye (EDM) 9046954801, Oh Christmas Tree (EDM) 9046954558, God Rest Ye (EDM 2) 1842987694 |
+| VIP | We Wish You (EDM) 9046954234, Joy To The World (EDM) 9046954810, Deck The Halls (EDM 2) 1842987645 |
+| Members | We Wish You / Joy medley (rock) 1842988063, Joy To The World (Rock) 1842987934, Jingle Bells (Rock 2) 1842987893 |
+| Town + Pump Shop | Dancing Snowflakes 9046743045, Deck The Halls (EDM 1) 1842987580, Rocking Christmas 1837344499 |
+| Winter Yard | Jingle Bells (jazz) 1839945406, Rocking Christmas 1837344499, Holiday Bliss 9046748039 |
+Picked by album and genre and measured, not listened to. Tested in Play: every area plays its list; switching the event off brings the normal list back.
