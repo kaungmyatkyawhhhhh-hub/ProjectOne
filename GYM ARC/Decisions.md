@@ -1792,3 +1792,6 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
   - **Reason:** CoachDialog and TrainerClient already preloaded these with ImageLabels, but in their own requests that queue behind the world's meshes. That queue is why the portrait was blue for ~20 s on a first join.
   - **Checked:** compiles. In Play, both report Success at 1.9 s. Studio caches images, though, so a real cold first join still needs a live check.
   - **Don't:** add big image sets to this first request. It must stay small so the HUD icons stay fast.
+
+## 7 Dec: PUBLISHED v2872 (3 live fixes from the v2871 live check)
+- TOO HEAVY toast shows one max; RoofCameraClient keeps the camera under gym ceilings; Dex portrait + roll-card art preloaded. Still to check live: the new toast on a real overload and Dex on a cold first join.
