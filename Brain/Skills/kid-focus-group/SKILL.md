@@ -42,3 +42,7 @@ Vault: method note `Brain/Methods/Kid focus group (ChatGPT).md`; worked example 
 - One fused feature (stealing + crews + a multiplier) wins several kid types at once.
 - The cheap-phone kid vetoes everything: performance is a feature.
 - It's role-play: use it to find objections, then confirm with real data (funnel, playtime, D1) after the update.
+- **(owner, 7 Dec 2026, GYM ARC Christmas event) Kids must start BLIND, like a real new player.** In round 2 a kid said "WAIT FIVE CANES INSTANTLY?" while a real new noob doesn't know what a cane is. The pitch had taught them the event's words. The owner: "they already know what canes are and an average new noob player wouldnt even know what canes are". Rules:
+  - Never explain the game's words (currencies, items, systems) in the setup or the pitch. Describe only what the player SEES on screen, second by second, in the order they'd see it, with the exact on-screen text ("a candy cane icon with '5' pops up, no text").
+  - Include at least one first-time noob kid (age 8-9, first visit, has never seen the game) who must say what they think each new thing is and what they'd do next. If they can't tell what something is or why they want it, that's a blocker: fix it in the game (a first-time explainer, a clear icon + word, a goal shown next to it), not in the pitch.
+  - Run a separate blind check per new mechanic: "you see X; what is it, what is it for?" before any round that uses it.
