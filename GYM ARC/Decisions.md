@@ -1276,3 +1276,10 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Where:** StarterPlayerScripts.MachineClient (target line), StarterPlayerScripts.MaxOutClient (fail branch). Place v2794 (saved). Test attributes cleared.
 - **Not checked:** the live game after the next publish (queue item); a real phone.
 - **Don't:** "fix" a live finding before reproducing it on the current build; cap loading again (cap LIFTING).
+
+## 6 Dec ~15:00 UTC (scheduled founder shift) GO TRAIN pill no longer shows under a FAILED record lift (saved v2795)
+- **Decision:** the record-lift rings (`MaxOutRings`) are a cover screen (`UIBus.CoverGuis`), and they stay up from the last ring until the server answers (`MaxOutClient` runRings no longer turns them off; attempt does: at once on a lift, 0.65 s later on a fail).
+- **Reason:** a fail throws you off the rack (MaxOutService LeavePlayer), so GO TRAIN (polled every 0.5 s) came back under the red FAILED ring; the rings were also off for one round trip before the fail flash.
+- **Where:** ReplicatedStorage.Shared.UI.UIBus (CoverGuis), StarterPlayerScripts.MaxOutClient (runRings end, attempt after Finish).
+- **Checked (Play, 844x390, fresh save, 55 lb on 45 max):** rings on 7.7-13.5 s with no gap, red FAILED! over the ring, GO TRAIN back 0.3 s after the ring went off. Stats labels / MUSCLES step aside during the rings (cover screen rule). 0 errors.
+- **Don't:** turn the rings off before the server's Finish answer.
