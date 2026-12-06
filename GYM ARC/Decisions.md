@@ -1060,3 +1060,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** StarterPlayerScripts.CoralTrainersClient step(), phase "desk".
 - **Checked (Play, 844x390, GS4 save, Benny + Coral beaten):** standing after Dex's line: button shown; on the Pro Flat Bench: hidden, body and bar clear; 0 game errors.
 - **Tried and reverted:** a LoadingScreen change that kept a PLAY tap made before its handler connects. In Studio the handler connects at once (0.000 s gap measured), so the change couldn't be proven; the "lost" PLAY taps were the test tool (its first click after a Play start only focuses Studio). Source back to the old lines.
+
+### 6 Dec ~08:45 UTC (main session) Bar jacks stand inside the plates, never in them
+- **Decision:** every deadlift / row bar's jack stands (BarJack, BarJackSaddle, BarJackFoot) moved from 3.4 to 2.6 studs out from the bar's centre, under the shaft just inside the collar (collar 2.97-3.09, plates from 3.2). 132 parts on 22 machines (Gym, Pro, Powerlifting, Members, VIP, Gem Mine, Golden Era, Beach). Marked with the attribute MovedInward6Dec.
+- **Reason:** owner screenshot "these are overlapping": the jacks stood at 3.1-3.7, exactly where PlateClient loads the plates (sleeveStart 3.0 + 0.2 outward), so the 45 / 25 / 10 plates cut through the jack's post and saddle.
+- **Where:** Workspace machines with BarJack* parts. StrongmanYard StoneRow (no plates) left at 3.4.
+- **Checked (Play):** Gym Deadlift (45, 45, 25) and Gym BarbellRow (45, 10) from a low side camera: jacks under the shaft, plates clear; GetPartsInPart on every plate part touches nothing outside the bar. The jack feet still rest on the platform.
+- **Not checked:** bench storage horns (x 1.9-3.3, 3.7 below the bar) and the Remodel squat racks' long bar (y -1.1) at the bottom of a rep.
+- **Don't:** put any machine part between 3.0 and 5.0 studs out along a loaded bar; plates live there.
