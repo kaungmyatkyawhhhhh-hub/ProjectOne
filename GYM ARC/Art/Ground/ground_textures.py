@@ -7,6 +7,7 @@ roughness, all procedural (numpy + PIL), seeded = rebuildable. Colour maps are n
 
 Sets (MaterialVariant name, base material, StudsPerTile -> px a stud):
   rubber_tile   GA_GymRubberTile  Rubber      16  -> 64   v3: 4x4 dark rubber tiles of 4 studs, thin seams, ~4% faint fleck
+  floor_tile    GA_GymFloorTile   Rubber      32  -> 32   7 Dec owner reference: charcoal 4-stud tiles, mottled, satin, no fleck (replaces rubber_tile on the floor)
   turf          GA_StretchTurf    Rubber       4  -> 256  green stretch-area turf, short blades (Part colour = green)
   rubber_crumb  GA_RubberCrumb    Rubber       8  -> 128  platform side tiles / mats: dense crumb granules, no fleck
   oak_platform  GA_PlatformOak    WoodPlanks   6  -> 170  lacquered oak boards along V, staggered end joints, chalk dust
@@ -127,6 +128,35 @@ def rubber_tile():
     h = np.where(seam, 0.0, 0.5 + 0.5 * np.sqrt(bevel)) + 0.05 * norm01(blur(rng.standard_normal((N, N)), 0.9)) + 0.03 * is_fleck
     rough = np.where(seam, 0.97, 0.86 - 0.03 * np.clip(big, -2, 2) / 2 + 0.02 * (tone - 1) * 10)
     return rgb, normal_map(blur(h, 0.5), 2.0), np.clip(rough, 0, 1), 'rubber_tile'
+
+
+def floor_tile():
+    """GA_GymFloorTile (7 Dec, owner reference `refs/2026-12-07 owner floor reference.webp`: "this floor would be nice
+    for starter gym"). Big dark charcoal tiles (~1.2 m = 4 studs against the treadmills), each tile its own tone with soft
+    mottled cloudiness (sealed concrete / stone-look), thin crisp dark seams, NO fleck, satin finish (roughness ~0.45-0.55
+    per tile) so the lights smear in it, slight wear smudges. 32 studs a tile = 8 x 8 tiles of 128 px (32 px a stud: no fine detail to blur), so 64 tile tones before it repeats."""
+    rng = np.random.default_rng(621)
+    T = 128
+    y, x = np.mgrid[0:N, 0:N]
+    tid = (y // T) * 8 + (x // T)
+    tone = rng.uniform(0.82, 1.18, 64)[tid]
+    rtile = rng.uniform(0.44, 0.56, 64)[tid]
+    # mottling: several soft scales, different per tile (offset field per tile)
+    m1, m2, m3 = noise(rng, 20), noise(rng, 7), noise(rng, 2.5)
+    shift = rng.uniform(0.6, 1.4, 64)[tid]
+    mott = (0.6 * m1 + 0.3 * m2 + 0.1 * m3) * shift
+    smudge = np.clip(noise(rng, 30) - 0.6, 0, None) ** 1.5 * 0.5  # soft wear smudges (no hard edges), lighter + rougher
+    v = 0.50 * tone * (1 + 0.075 * mott) + 0.035 * smudge
+    ex = np.minimum(x % T, T - (x % T))
+    ey = np.minimum(y % T, T - (y % T))
+    e = np.minimum(ex, ey).astype(float)
+    seam = e < 1.0
+    bevel = np.clip((e - 1.0) / 1.5, 0, 1)
+    v = np.where(seam, 0.16, v * (0.88 + 0.12 * bevel))
+    rgb = np.dstack([v, v, v * 1.015])
+    h = np.where(seam, 0.0, 0.6 + 0.4 * np.sqrt(bevel)) + 0.015 * m2
+    rough = np.where(seam, 0.9, rtile + 0.06 * mott * 0.3 + 0.10 * np.clip(smudge, 0, 1))
+    return rgb, normal_map(blur(h, 0.5), 2.0), np.clip(rough, 0, 1), 'floor_tile'
 
 
 def turf():
@@ -301,7 +331,7 @@ def asphalt():
 if __name__ == '__main__':
     means = {}
     only = sys.argv[2:] if len(sys.argv) > 2 else None
-    for fn in (rubber_tile, rubber_crumb, oak_platform, pavers, sidewalk, asphalt, turf):
+    for fn in (rubber_tile, rubber_crumb, oak_platform, pavers, sidewalk, asphalt, turf, floor_tile):
         if only and fn.__name__ not in only:
             continue
         rgb, nrm, rough, name = fn()

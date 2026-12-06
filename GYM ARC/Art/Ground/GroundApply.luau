@@ -11,9 +11,13 @@ local SETS = {
 	-- v3 (7 Dec): 4x4 dark tiles of 4 studs, seams, faint fleck (v1 "white dust" retired)
 	rubber_tile  = { name = "GA_GymRubberTile", base = Enum.Material.Rubber,     spt = 16, mean = {0.233, 0.233, 0.235},
 		ids = {134751028489703, 78658154597687, 125255713176567} }, -- v3b: owner "white dust should be darker"
+	-- 7 Dec owner reference ("this floor would be nice for starter gym"): charcoal 4-stud tiles, mottled, satin, no fleck.
+	-- Spare ids (same files) if Studio 502s: colour 76429575457319, normal 104630182473204, roughness 97682801759752
+	floor_tile   = { name = "GA_GymFloorTile",  base = Enum.Material.Rubber,     spt = 32, mean = {0.505, 0.505, 0.512},
+		ids = {77820734606075, 121875528142703, 130113418703945}, color = Color3.fromRGB(100, 100, 106) },
 	-- 7 Dec: the green stretching mat = turf; fixed colour (renders about 62,120,58), not old colour / mean
 	turf         = { name = "GA_StretchTurf",   base = Enum.Material.Rubber,     spt = 4,  mean = {0.674, 0.674, 0.674},
-		ids = {87710864213431, 122650167295784, 82520676802552}, color = Color3.fromRGB(92, 178, 86) },
+		ids = {126302275428323, 122650167295784, 82520676802552}, color = Color3.fromRGB(64, 122, 58) }, -- colour id re-upload (first 87710864213431 502d)
 	rubber_crumb = { name = "GA_RubberCrumb",   base = Enum.Material.Rubber,     spt = 8,  mean = {0.218, 0.218, 0.220},
 		ids = {134487799296172, 91219846118848, 126271438667576} },
 	oak_platform = { name = "GA_PlatformOak",   base = Enum.Material.WoodPlanks, spt = 6,  mean = {0.694, 0.673, 0.648},
@@ -64,8 +68,8 @@ end
 
 -- which parts get which set: {container path, part name, set}
 local RULES = {
-	{ "Gym.StarterGym.Shell", "Floor", "rubber_tile" },
-	{ "Gym.Entrance", "Floor", "rubber_tile" },
+	{ "Gym.StarterGym.Shell", "Floor", "floor_tile" },
+	{ "Gym.Entrance", "Floor", "floor_tile" },
 	{ "Gym.Machines", "Base", "rubber_crumb", "Platform" }, -- lifting platform rubber sides
 	{ "Gym.Machines", "Platform", "rubber_crumb" },      -- pull-up bar platform
 	{ "Gym.StarterGym.Props.FloorMat", "Mat", "rubber_crumb" },

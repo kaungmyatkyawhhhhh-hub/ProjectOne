@@ -34,8 +34,19 @@
   "note": "re-upload; first ids 502'd in Studio"
  },
  "turf": {
-  "color": 87710864213431,
+  "color": 126302275428323,
   "normal": 122650167295784,
   "roughness": 82520676802552
+ },
+ "floor_tile": {
+  "color": 77820734606075,
+  "normal": 121875528142703,
+  "roughness": 130113418703945,
+  "spare": [
+   76429575457319,
+   104630182473204,
+   97682801759752
+  ],
+  "note": "7 Dec owner reference floor"
  }
 }
