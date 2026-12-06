@@ -951,4 +951,5 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - On parts with `MouldedV2`, run `ApplyMesh(GymAssets.PlateMesh)` and keep their Size.
   - Set each PlatePrints SA's ColorMap back to its `ColorMapV4` attribute.
   - Old icon ids are in the PlateArt comment.
+- **Published:** v2703 (6 Dec ~11:45 local), reviewed by the main session (old/new renders, icons, Play bench + rack shots).
 - **Don't:** go back to painted rings and flat lettering on a moulded object. Don't build the letters from a font by hand: trace them from the print, or the ink won't sit on them. Gemini's written spec called the centre "recessed"; its own section shows a raised boss, and the sheet wins.
