@@ -8,7 +8,8 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Live: v2761** (6 Dec ~18:05 UTC): every incline's feet reach the floor (knee opens on tall seats; PL-height inclines 0.14 short), machine card's last row is one full-width LOAD BEST on phones ([[Decisions]] 6 Dec ~18:05).
+**Live: v2764** (6 Dec ~18:20 UTC): foot plates on the three tall inclines (Powerlifting Heavy Incline, Golden Era, Gem Mine); the feet stand on the tread, no more float ([[Decisions]] 6 Dec ~18:20).
+**Before: v2761** (6 Dec ~18:05 UTC): every incline's feet reach the floor (knee opens on tall seats; PL-height inclines 0.14 short), machine card's last row is one full-width LOAD BEST on phones ([[Decisions]] 6 Dec ~18:05).
 **Before: v2758** (6 Dec ~17:55 UTC): incline toes touch the floor, phone top tiles bigger (EXP word dropped on narrow screens), plate menu opens at the top ([[Decisions]] 6 Dec ~17:55).
 **Before: v2756** (6 Dec ~17:15 UTC): phone lighting grade (warmer, more contrast, darker fill; phones only) + bench legs with a natural knee bend (v2755, animations session) ([[Decisions]] 6 Dec ~17:15).
 **Before: v2751** (6 Dec ~16:55 UTC): v2743 + the v2748 squat stance + phone HUD pass (top tiles squeeze not vanish, SHOW tile for the posing timer, cane count on XMAS, stamina bar avoids the machine card, no "<" tab) ([[Decisions]] 6 Dec ~16:55). Phone check tool: Tools/hud_overlap_audit.lua.

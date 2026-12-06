@@ -1,0 +1,18 @@
+{
+  "source": "Gemini 3D Build Specification, 2026-12-06 (chat 'Foot Plate Design Sheet'), from sheet_v1.png",
+  "gemini_parts": {
+    "floor_rail": {"size": [3.2, 0.14, 0.25], "pos": [0, 0.07, 0], "col": "#1B1D1F"},
+    "rail_end_feet": {"size": [0.22, 0.18, 0.32], "pos": [[-1.71, 0.09, 0], [1.71, 0.09, 0]], "col": "#1B1D1F", "shape": "bevelled"},
+    "posts": {"size": [0.25, 0.26, 0.25], "pos": [[-1.05, 0.27, 0], [1.05, 0.27, 0]], "col": "#1B1D1F"},
+    "bolt_caps": {"size": [0.14, 0.06, 0.14], "pos": [[-0.55, 0.17, 0], [0.55, 0.17, 0]], "col": "#141618", "shape": "octagon"},
+    "tread": {"size": [3.6, 0.1, 0.9], "pos": [0, 0.45, 0.15], "col": "#3B3E42"},
+    "red_edge": {"size": [3.64, 0.06, 0.06], "pos": [0, 0.47, 0.62], "col": "#B8252A"},
+    "diamonds": {"size": [0.28, 0.02, 0.28], "count": 9, "rows_z": [0.35, 0.15, -0.05], "col": "#4E5257"}
+  },
+  "triangle_budget": 600,
+  "applied_by_build_script": {
+    "red_edge_sides": "the sheet's TOP view has red strips on both short sides too (sheet wins): added",
+    "side_runners": "the sheet's SIDE view shows the floor rail running back to the bench's front foot: two black runners from the cross rail back to the bench (length set per bench)",
+    "units": "Roblox studs; Blender Z = Roblox Y; Blender -Y = Roblox +Z (front)"
+  }
+}
