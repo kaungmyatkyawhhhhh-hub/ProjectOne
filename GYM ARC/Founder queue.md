@@ -52,6 +52,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (6 Dec 00:57) Measure before 'fixing' a look: the palm 'at the lens' was 12 studs away. And a change that can't be proven in a test gets reverted, not shipped (LiftViewClear back to its exact old length).
 - (6 Dec 00:50) In the Custom camera only the camera's DIRECTION sticks (Roblox re-places it behind the subject): to frame a target beside the player, turn the view; a position offset is thrown away.
 - (6 Dec 00:50) When a new screen joins UIBus.MomentGuis, grep every MomentOn() caller for a wait without a time limit before trusting it (the tutorial's Benny step ran through fine).
+- (6 Dec 02:45) When a check 'does nothing', write its result to an attribute and read it in Play before guessing: one look showed the scan never ran (FindFirstAncestorOfClass with an abstract class returns nil).
 - (6 Dec 02:25) The Studio MCP tool restores the camera type after any execute_luau that ran while a script changed it: never keep an execute_luau running through a cutscene (wait with user_mouse_input waits). A frozen guide after that = check CameraType first.
 - (6 Dec 02:25) A spot set as "model + world axis" breaks when the model is turned: read the model's own front (its sign / pad CFrame).
 - (6 Dec 02:00) From execute_luau a ProximityPrompt's InputHoldBegin and a required module's signal (UIBus.OpenAgency) don't reach the game's scripts (own module copy / plugin context): press keys with user_keyboard_input (E) and tap buttons by instance path instead.
@@ -95,7 +96,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [x] (6 Dec 00:57: measured: the fronds are ~12 studs from the camera, a foreground palm by the path, not a lens glitch; a normal-camera lens rule was built, could not be proven in Studio and was reverted, so nothing shipped) Palm fronds hang into the top-left of the view at Coral's table (Beach palms, CanQuery off). (found 6 Dec 00:40)
 - [ ] **Publish v2665** (v2650 + the 6 Dec 00:00-00:55 UTC fixes) from a live session. Gate PASSED 6 Dec ~00:50 UTC (fresh save at tutorial step 15: Benny card, match, Coral shot, Beach push-ups, 0 errors). Then read the Error report.
 
-- [ ] (found 6 Dec 02:15) MY TRAINERS tour: the green arrow sits on the TRAINERS title ("TR▼INERS"); point it from the side or under the title.
+- [x] (6 Dec 02:45, v2678: the arrow goes under a target when above would cover a word) MY TRAINERS tour: the green arrow sits on the TRAINERS title ("TR▼INERS").
 - [ ] (found 6 Dec 02:15) Join view: Benny's body half behind the SHOP / TRAINERS column at the left edge (his tag already hides there).
 
 - [ ] (found 6 Dec 02:30) Dex's "Nice! Tomorrow a free roll" line lands right after Benny's win and the end of Coral's lesson, just before the next goal card: hold it until the player has been on a machine once after a story result / lesson.

@@ -778,3 +778,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Test artefacts (not bugs):** the Studio MCP tool puts the camera type back after an execute_luau call that ran while a script changed it: a run left the camera Scriptable, which froze Coral's lesson ("another moment is up"); LIFT-OFF / MEGA GIFT LIFT appear often in tests because every Play is a new server (first one after 150 s; live every 10 min).
 - **Seen, not changed:** Dex's "Nice! Tomorrow a free roll + 3,000 coins" line comes right after big moments (Benny's win, the end of Coral's lesson) just before the next goal card shows; the first tap on the right column's GO right after closing the roll card sometimes did nothing in tests (nothing on top of the button when checked; not reproduced).
 - **Don't:** place players around a turned model with world axes (use the model's own front); fade anything to half in a camera view.
+
+### 6 Dec (scheduled founder shift 2, 02:45 UTC) Spotlight arrow never on a word, v2678
+- **Decision:** the tour / guide spotlight's arrow, when it would sit above its target, first checks whether it would cover a word on the same screen; if so it goes under the target, pointing up (checked twice a second per target, not every frame).
+- **Reason:** in the MY TRAINERS tour the arrow above the first trainer tile sat on the window's TRAINERS title ("TR▼INERS").
+- **Where:** `ReplicatedStorage.Shared.UI.Spotlight` (wordUnder, layout). Place v2678 (saved, not published).
+- **Checked:** MY TRAINERS tour at 844x390: arrow under COACH LOU's tile pointing up, title clean. First try failed: `FindFirstAncestorOfClass("LayerCollector")` returns nil (exact class names only); `FindFirstAncestorWhichIsA` is the right call.
+- **Don't:** use FindFirstAncestorOfClass with an abstract class (LayerCollector, GuiObject, BasePart).
