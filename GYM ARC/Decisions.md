@@ -1003,7 +1003,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Also seen in this tutorial run:** the squat and pull-up setups and reps (from the 6 Dec animation worker's "not yet seen" list) look right at phone size.
 - **Don't:** use a short floor ray for a spot that follows a body part that can be high up (hang, jump); fall back to a long ray, never to the player's height.
 
-### 6 Dec 07:00 UTC (scheduled founder shift) The coach never stands on a machine's frame; Benny's challenge card solid; launch gate PASSED on v2718
+### 6 Dec 06:40 UTC (scheduled founder shift) The coach never stands on a machine's frame; Benny's challenge card solid; launch gate PASSED on v2718
 - **Decision 1:** TrainerFollowClient.machineSpot rejects a spot whose floor is more than 1.5 studs above the floor under the lifter. A fallback floor is no longer cached: the ray runs again next step.
   - **Reason:** the v2713 long-ray fix didn't cover the tutorial path. On the tutorial's Pull-Up Bar, Coach Lou still stood 9.4 studs up. His ring spot fell on the frame's Post (top y 9.60): the floor ray hit the post top, clearAt found room above it, and he stood on the post. (The long ray from v2713 stays; it is still right for high spots.)
   - **Where:** StarterPlayerScripts.TrainerFollowClient: machineSpot `ok()` (baseFloor) and step() (`state.lastFloor = found`).
