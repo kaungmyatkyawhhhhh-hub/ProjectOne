@@ -16,3 +16,4 @@ Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUB
 Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:15 UTC | Status: WAITING | Doing: lost the race to playtime (committed first); waits for it
 Holder: phone-pass (owner phone bugs: HUD + progress mirror) | Since: 2026-12-06 22:27 UTC | Status: WAITING | Doing: queued after playtime and dex-words; Studio untouched
 Holder: progress-bars (Kit.Bar restyle, no white slab) | Since: 2026-12-06 22:35 UTC | Status: WAITING | Doing: queued after playtime / dex-words / phone-pass; Studio read-only so far
+Holder: worker rank-tag (overhead rank line 2x) | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after progress-bars) | Doing: NameplateClient rank line 2x + billboard size, short hold
