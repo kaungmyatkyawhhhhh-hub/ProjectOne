@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker winter-lifts (music + decor) | Since: 2026-12-06 20:08 UTC | Status: DONE | Doing: trainer glow at low graphics fix (saved v2857)
+Holder: founder (main) | Since: 2026-12-06 20:20 UTC | Status: WORKING | Doing: short hold: remove floor Seam strips + darker floor tiles, Growth Spurt strip glass, stamina areas removal, Play check
