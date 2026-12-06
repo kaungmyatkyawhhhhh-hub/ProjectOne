@@ -1015,3 +1015,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Launch gate (v2718):** a fresh player (FreshPlayer, phone 844x390, Touch) went intro -> Flat Bench 8 -> pick (BACK tapped) -> Pull-Up -> Crunch -> Deadlift -> READY TO GROW -> GS1 -> Benny's card -> match won -> Agency / trainers -> Beach -> Coral met -> Beach push-ups. Funnel steps 01-20 all fired. **0 script errors** (client + server). Test attributes cleared. **PASSED.**
 - **Also found, not bugs:** picker taps that "did nothing" were my own timing (the second pick only waits 5 s; the first tap landed before the picker showed). On the tutorial pick, a tap at 11 s left picked BACK at once.
 - **Don't:** take a floor from a ray that may hit equipment; check it against the lifter's own floor.
+
+### 6 Dec 08:30 UTC (scheduled founder shift) Bench lift view from the feet end; plate rack opens without a sliver (v2722 saved)
+- **Played:** FreshPlayer + TestExisting + TestSpurts 4 + TestMuscleShare 0.5, phone 844x390 + Touch, TestStoryBeat Benny + Coral; Pro Flat Bench, then the Starter Gym Flat Bench; then a fresh player's tutorial Flat Bench.
+- **Decision 1 (bench camera):** on a lying lift (bench, incline, lying; not the crunch) the lift camera faces you from the FEET end, turned 30° toward the open room (then -30, 0, 50, -50 if the line is blocked), at a steeper ~56° look (out 6, up 9). If your zoom is under 10.5, it is pushed out to 11 once (CameraMinZoomDistance 11 for 0.6 s, then back), so you can still zoom in.
+  - **Reason:** the old view only turned toward the middle of the room. On the Pro Flat Bench that side was past your head: the view looked down over your hair and antlers, your chest was hidden, the bar ran across your face. With a short walking zoom (6.5 studs) the first fix put your raised knees at the lens.
+  - **Where:** StarterPlayerScripts.MachineClient frameCamera (body axis = LowerTorso - Head, read 0.15 s after you sit).
+  - **Never** from the side: that looks down the bar and the near plate fills the view (29 Oct).
+- **Decision 2 (plate rack scroll):** when the rack window shows under 2.1 cards (phones), it opens with your heaviest owned plate at the very top and the next locked plate under it.
+  - **Reason:** the old "locked one peeks 0.4" rule left a thin strip of the plate above at the top of the panel (queue 6 Dec 06:00).
+  - **Where:** ReplicatedStorage.Shared.UI.PlateRack (CanvasPosition after the cards are built).
+- **Checked (Play, 844x390):** Pro Flat Bench: whole body, bar, both hands and the plates in view; 45 LB at the top of the rack with the locked 100 LB under it. Starter Flat Bench: whole body + Coach Lou spotting at your head. Fresh tutorial: seated on the Flat Bench, "Tap REP to lift!", reps count 2/8, 0 errors.
+- **Also checked (queue 6 Dec 06:00):** your trainer at the top-left of the Pro bench view is hidden whole by the lens fade now (every part LocalTransparencyModifier 1). The "glassy" near sleeve is an opaque Metal part (Transparency 0), the same as all 18 bar sleeves; it mirrors the bright floor. Left as is (owner-approved PBR bars, v2627).
+- **Don't:** frame a lying lift from the room side alone; check where the head is. A Custom camera keeps the player's own zoom: measure it with camera.Focus BEFORE you turn the view.
