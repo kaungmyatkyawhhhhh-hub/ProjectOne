@@ -35,3 +35,8 @@ created: 2026-12-07
 
 ## Learned
 - (7 Dec) The sim moved spend more than payer % for catalogue fixes; payer % moved with first-buy reach (Starter visibility, first-buy bonus, playtime). Use the right lever for the right number.
+- **7 Dec 2026 (owner, GYM ARC v2900):** the reworked Store and the glass Starter card "still dont look tempting. starter pack is even worse now".
+  - Adding sell features (benefit lines, a label, shine, bob, chips) onto the old card layout does not make it tempting.
+  - Copying another card's style (NEXT BOSS glass) onto an offer made it worse: a calm info panel is not a sales card.
+  - **Fix:** before restyling an offer, do the visual study first: close-ups of top games' shop and starter cards (big hero art, value shown as an object, colour and size hierarchy). Then a paintover target (Gemini / ChatGPT) the owner can judge. Build only after that.
+  - A logic or monetization worker must not also own the offer's visuals: a design worker owns them.
