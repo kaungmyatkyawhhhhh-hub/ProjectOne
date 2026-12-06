@@ -8,7 +8,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Saved v2798 (scheduled founder shift, 6 Dec 13:57-14:45 UTC, NOT published; needs the main session's publish, carries v2790):**
+**Saved v2798 (scheduled founder shift, 6 Dec 13:57-14:30 UTC, NOT published; needs the main session's publish, carries v2790):**
 - The live TOO HEAVY / RECORD LIFT findings do NOT happen on the current build: loading past 130%, the TOO HEAVY toast (no stamina), locked-plate toasts, the +25% record cap and its stamina all checked in Play. The live test ran during the v2780 publish (old servers). Re-check live after the next publish (queue).
 - Fixed: overloaded goal line says the next real step; record-lift FAILED flash says FAILED!; GO TRAIN no longer under the FAILED ring; no "E Roll trainers" prompt in roll reveals; Christmas string lights leave the lens in the normal camera.
 - Open: Barbell Row heavy-aura white wash (cause found: LiftFX heavy aura), roll card art late on a Studio cold join ([[Decisions]] 6 Dec ~13:57-14:27).
