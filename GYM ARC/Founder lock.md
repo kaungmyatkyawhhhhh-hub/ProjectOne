@@ -18,7 +18,7 @@ Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE |
 Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status: DONE | Doing: saved v2871: real materials on 6,836 gym parts (GA_PaintedSteel, GA_BrushedMetal, GA_CastConcrete, GA_Vinyl, GA_EggshellPlaster, GA_Canvas + reused GA_RubberCrumb, GA_PlatformOak); Studio in Edit; not published
 Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUBLISH v2872 (3 live fixes) (published v2872)
 
-Holder: phone-pass (owner phone bugs: HUD + progress mirror) | Since: 2026-12-06 22:27 UTC | Status: WAITING | Doing: queued after playtime and dex-words; Studio untouched
+Holder: phone-pass (owner phone bugs: HUD + progress mirror) | Since: 2026-12-06 22:27 UTC | Status: WAITING | Doing: NEXT after great-christmas-event (queued 22:27, oldest); Studio untouched
 Holder: progress-bars (Kit.Bar restyle, no white slab) | Since: 2026-12-06 22:35 UTC | Status: WAITING | Doing: queued after playtime / dex-words / phone-pass; Studio read-only so far
 Holder: worker rank-tag (overhead rank line 2x) | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after progress-bars) | Doing: NameplateClient rank line 2x + billboard size, short hold
 Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: saved v2884 (words only); Studio in Edit; Test attrs clear; not published

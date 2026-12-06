@@ -30,6 +30,13 @@ Vault: `Roblox Playbook/Research notes/MEGA BITE/2026-11-11 Research - Modern UI
 ## Watching TikTok references
 Watch in the browser, never download: seek the `<video>` element, draw N frames onto a canvas contact sheet laid over the page, and screenshot it (zoom in on single frames for UI detail). When TikTok answers "Access Denied" in the owner's Chrome (a rate limit after ~11 videos), use the built-in browser (a separate profile) instead. Save each breakdown to the vault as you go.
 
+## Thumbnail correction (owner, 7 Dec 2026, GYM ARC remake)
+Owner, on three new thumbnails set in our real in-game Christmas gym and town (Gemini, from in-game screenshots): "these new thumbnails look like no one would click on it". He pointed at the 5 Dec "7'0"" one as "the best looking thumbnail rn and it looks similar to other popular games".
+- What the winner has: a bright saturated flat colour background (blue sky + white light rays bursting behind the hero), a tiny shocked kid next to the giant (before → after), a huge glossy toy-like giant with a big toothy grin, ONE glowing focal point (golden glow), sparkles, a big sticker number (white italic, navy outline, yellow border), a light seasonal touch (Santa hats, snow drifts, candy-cane plates).
+- What lost: realistic in-game scene backgrounds (brick gym, dusk town). They make the picture muddy and busy at small size, and they look like a game screenshot, not an edited thumbnail.
+- Rule: for GYM ARC thumbnails, NEW ones are variants of the winning template (ChatGPT, the winner attached, "EXACT same style ... change ONLY ..."), not new art directions. In-game screenshots are a reference for the character and the props only, never the background. "Make it look like our game" means our avatar and our items, not our map.
+- Before uploading, show the owner (or run the Owner eye) the new ones next to the current winner at phone size and ask "would a kid click this over the winner?"
+
 ## Workflow
 1. Research: what the owner clicks + 10-20 live thumbnails/icons of the top games in the genre (thumbnails.roblox.com API in the browser). Save refs in the game's `Assets\...\refs\`.
 2. Render the real avatar in Blender (Cycles, white key on the face, strong coloured rim lights, dark background, DOF).
