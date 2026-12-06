@@ -1217,3 +1217,49 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Where:** `ReplicatedStorage.XmasItems.SantaHat` and Holly's hat at the Cane Shop (re-seated with AddAccessory). Saved as place v2777 (not published by the worker).
 - **Checked (Play):** normal avatar, and a 7' one (BodyHeightScale 1.40, HeadScale 1.15): front, side and 3/4 shots show a low beanie-style hat, with the cuff on the head/hair and the face clear. The accessory scales evenly with HeadScale. HatWiggleClient still swings the droop (the tip bone turns when the head moves). 0 game errors.
 - **Don't:** resize only the MeshPart's Size on this hat. Bones and the HatAttachment don't follow a Size change, so the cuff ends up in the wrong place. Scale the bone positions and the attachment with it.
+
+## 6 Dec ~13:00-15:30 UTC (worker: studio-queue) Plates for others, kid/7'0" bar paths, reveal framing, first-10-min prompts, GS4 -> Dante, SNOWDAY code (saved v2790, not published)
+- **Decision 1 (plates others see, `PlateClient` step):** when someone sits on a bar, the bar keeps the plates it already showed until their own plates arrive (Loadout or the server's PlateLoad, max 1.5 s).
+  - **Reason:** MachineService enter() sets Tier from LiftTier, so other screens drew that tier's old split for ~0.25 s before PlateLoad came.
+  - **Checked:** server sets UserId + Tier, then PlateLoad 0.3 s later. Before: 2 redraws (split flash). After: 1 redraw straight to the real plates. PlateLoad draws with no local Loadout.
+- **Decision 2 (deadlift bar path, `MachineClient` POSE_ANIMS.Deadlift + new `bars.legPush`):**
+  - While the bar is above the knees, the shoulders sit behind it, so it hangs in front of the thighs.
+  - The bar is pushed forward out of any leg/pelvis part it would cut (read from the body as last drawn; only the hands follow).
+  - **Reason:** a 4'0" kid with the biggest plates (Diamond 2.9 studs) never gets the bar below the knee, and the bar sat inside the thighs/pelvis. A 7'0" lifter's bar cut LowerTorso at the top and the shins at the bottom.
+  - **Checked:** kid (Gym deadlift, f6 x2 + s): 0 body hits at any depth, plates >= 0.03 above the floor. 7'0": 0 hits at every depth, hand gap <= 0.03, plates >= 0.11 up. OHP (Members) passes the head (min 0.85 to the centre, needs 0.71); only big hair/antlers touch. Row (Members) clean.
+- **Decision 3 (roll hero shot, `Shared.VFX.RollCinematic`):**
+  - Aim at head - U*0.55k, from a little further back and less low: at(-1.3,-1.4,7.6) -> at(-0.8,-1.3,7.2), was (-1.7, 7.0) / 0.8k.
+  - Your own character fades whole when any of its parts is at the lens.
+  - **Reason:** The Bull's horns and head were cut off the top. Your own red antlers were at the lens in Gino's shot.
+  - **Checked (video):** PLBull (tallest, 6.3) shows the whole head and horns. Gino and Goliath show full heads, and no antlers at the lens.
+- **Decision 4 (playtime gifts, `PlaytimeClient`):** gifts held during the tutorial or a moment are shown as ONE toast, 9 s after it ends ("PLAYTIME GIFTS 1-3/15").
+  - **Reason:** a fresh run got 3 gift toasts 5 s apart right after the first GROW, on top of "Tap GENETICS" and "New item!" (6 toasts in 19 s).
+- **Decision 5 (tutorial band, `TutorialClient`):** on a reps step, while you're on its machine, the band toast doesn't say the line. The rep card already says it.
+  - **Reason:** the band showed "Train your CHEST: do 10 reps!" ~0.3 s before the rep card showed the same line.
+  - **Not re-played after the fix:** a fresh save run.
+- **Decision 6 (machine sign name, `MachineSignsClient`):** no sign while its name would sit in the top HUD band (top 16%) or under a side column (left/right 20%).
+  - **Reason:** right after GROW at the Pro Flat Bench the name read "PRO FL[4,346]BENCH" behind the coins pill. At Dante a "DEADLIFT" name sat behind TRAINERS/ITEMS.
+  - **Not re-played after the fix:** the scene itself (compiles, 0 errors in Play).
+- **Decision 7 (weekly content):**
+  - New title "Snowed In" (Rare, Social). Only the code grants it (`Config/Titles` SnowedIn, launchEvent id CodeSnowDay).
+  - New code **SNOWDAY** = Snowed In title + 25 Candy Canes + 1 Protein Shake, ends 18 Dec 23:59:59 UTC (`Config/Codes`).
+  - **Checked (Play):** " snowday " redeemed (title + canes + shake), the second try says "Already used." 0 errors client + server.
+- **Checked clean:**
+  - GS4 -> GS5 at 844x390 (FreshPlayer + TestExisting + TestSpurts 4 + TestMuscleShare 0.95, TestStoryBeat Benny + Coral). Dante's shadow shot, Dex's Agency line, Agency tour (ROLL -> MY TRAINERS -> BEST EQUIP; arrows on the right buttons at phone size), GO THERE -> Pro Flat Bench.
+  - 10 reps -> READY TO GROW -> GROW 5'4" -> 5'8" with antlers whole. NEXT BOSS Beat Dante -> GO TO -> ARM WRESTLE card (60 vs 55) -> match.
+- **Open (not fixed):**
+  - (a) After the first Dante match, the StoryCard buttons (ARM WRESTLE / LATER) took no emulated taps: InputBegan processed=true, button events never fired, nothing found on top. SHOP still worked. It could be the Studio touch emulator; check on a real phone.
+  - (b) Both Dante matches were lost: my taps began during the countdown at ~5/s, so this is a test effect, not balance.
+  - (c) GO TO DANTE lands with Dante half behind your head.
+  - (d) The tour arrow on BEST EQUIP covers "(MAX +800%)".
+  - (e) PC 1920x1080 tour placement not seen (same code path, more room).
+  - (f) Fresh save ~6.5 min: TAP GENETICS spotlight + FREE TRAINER card + GO TRAIN CHEST pill on screen together (gift toast fixed only).
+  - (g) First GO THERE tap swallowed when Dex's "Tomorrow a free roll" box popped at the same moment.
+- **Lessons (testing):**
+  - The biggest plate is 2.9 (Diamond, PlateTiers tier 6): read PlateTiers live, not old notes (3.06).
+  - Duplicate rolls skip the cinematic: test reveals with trainer ids the save doesn't own.
+  - Never measure a cutscene from execute_luau: the MCP resets the camera after any call that changed it. Use video_capture.
+  - TestStoryBeat = boss id beats him on the server (StoryService:427). Use it to reach the Pro Gym fast.
+  - StoryService accepts Wrestle only within 120 s of the card. An open card older than that does nothing (a possible cause of (a) on long waits).
+- **Where:** see each decision. Place v2790 (saved, not published). Every touched script compiles. Test attributes cleared.
+- **Don't:** draw another lifter's bar from the weight step before their PlateLoad; aim the hero shot at the chest of a tall trainer.
