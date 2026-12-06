@@ -745,3 +745,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Seen, not changed:** after GO TO CORAL you stand between the camera and Coral (he's mostly hidden until the card); palm fronds hang into the top-left at Coral's table (CanQuery-off decor; LiftViewClear only clears decor on machines). Both to the queue.
 - **Test-save artefacts (not bugs):** FREE TRAINER card while rolls = 0 on test data; TestStoryBeat skips the Beach teleport.
 - **Don't:** show a "go to X" button while the player is already at X; give a centre card the see-through "panel" glass without a shade.
+
+### 6 Dec (scheduled founder shift, 00:54 UTC) GO TO turns the view; gate re-run, v2665
+- **Decision:** after a GO TO teleport the camera is turned ~22 deg (the target on the right of the frame) instead of being given a 2.5-stud shoulder offset.
+- **Reason:** at Coral's table Coral stood straight behind your head. The Roblox camera (Custom) keeps only the DIRECTION it's given and re-places itself straight behind you, so the old position offset was lost (the camera ended 0.2 studs off-line; angle you-to-Coral 15.7 deg).
+- **Where:** `ReplicatedStorage.Shared.UI.GuidePath` (Teleport). Place v2665 (saved, not published).
+- **Checked:** GO TO BENNY from across the gym: Benny and his tag show to the right of you. **Gate (fresh player, TestTutorialStep 15 + 1 spurt) at 844x390:** Benny's card (new darker surface, now a moment) -> ARM WRESTLE -> match won -> Coral's "See you, rookie" shot clean -> Beach push-ups step running; 0 errors client + server; test switches cleared; all touched scripts compile.
+- **Don't:** set a shoulder offset by camera position in the Custom camera: turn the direction.
