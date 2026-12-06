@@ -20,11 +20,8 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
   - Progress mirror window: placeholder look, the HUD shows through, the world prompt shows.
   - The phone jump button makes a sound.
   - The loading screen PLAY button is off-centre.
-- **great-xmas-event:**
-  - CHRISTMAS window too tall on the phone; "40/40" vs price is confusing.
-  - CALENDAR gifts all look the same (tiers wanted, to the frost-gift bar).
-  - OPEN! tag is a placeholder; add OPEN ALL.
-  - The footer still promises a title.
+- **great-xmas-event: DONE, saved v2890 (not published).** Titles gone (Frost Scarf is Climb step 1; Blizzard Boss owners get it free once), Inventory = ITEMS / AURAS / ALTERS / SKINS with GEAR inside ITEMS, Christmas window fits the phone, green BUY / READY!, 4 gift tiers + reward badges, kit OPEN! tag, OPEN ALL, footer fixed. Pending: 4 toasts say "INVENTORY > ..." and must go back to "ITEMS > ..." (queued in the lock). See [[Decisions]] 7 Dec great-christmas-event.
+  - **Still to do (founder):** the Saturday waves of 26 Dec and 2 Jan were titles; they need non-title items.
 - **progress-bars:**
   - Progress bars have a see-through white slab on top (study and rebuild as a kit bar).
   - Placeholder chips: "5 LB", "x7", RARE/EPIC/LEGENDARY, +1 SLOT / 4TH SLOT.
