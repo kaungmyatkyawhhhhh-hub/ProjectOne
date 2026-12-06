@@ -1117,3 +1117,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - **Cause:** I tested the HUD only at desktop size. My "step aside" code counted every left top-bar child (even hidden and huge ones), so on a phone it hid all the tiles.
   - **Fix:** count only real, visible pills on screen; squeeze the tiles first (down to 68%), hide at most the leftmost one or two; the posing timer became a SHOW tile; the cane count lives on the XMAS tile; the stamina bar slides out from under the machine card.
   - **Rule:** every HUD change is played on iPhone 7 (666x374), Galaxy A06 and iPhone 13 before publishing, with `GYM ARC/Tools/hud_overlap_audit.lua` run on each. Never hide a seasonal button to make room: shrink first.
+
+## 2026-12-07 GYM ARC: bench legs "too twisted like a 90 degree angle ... it should have some bend"
+- **Felt bad:** on the bench the legs made a stiff right-angle box (thigh flat, shin straight down).
+- **Cause:** I placed the feet at one fixed spot (leg length x 0.1 past the hips) without checking the bench height. Roblox legs are short for our benches (the hips sit at 0.9x leg length above the floor on the Pro bench), so the knee angle came out of the bench, not out of a real setup. The ankle stayed at 0, so a leaning shin would have tipped the foot.
+- **Fix:** solve the feet from the hip height. Feet go a little behind the knees, the thighs slope down, the ankle undoes the shin lean and the knee spread, so the soles stay flat. On a low bench the feet walk forward. A short lifter who can't reach the floor hangs with a relaxed bend, on the toes.
+- **Rule:** for any seated or lying pose, measure in Play on the smallest (4'0") and the biggest avatar: knee angle, thigh slope, foot behind or ahead of the knee, sole flat (toes and side tilt 0), lowest corner on the floor, slide 0. One avatar size proves nothing.

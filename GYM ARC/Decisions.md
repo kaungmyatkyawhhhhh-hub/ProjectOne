@@ -1118,3 +1118,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** Shared.UI.TopBar (makeRoom, PILLS.Show), Shared.UI.RightColumn, Shared.UI.MachineHud (placePanel), Shared.UI.HudBottom (avoidMachineCard), AdventClient, PosingCompClient, MaxOutClient. Tool: `GYM ARC/Tools/hud_overlap_audit.lua`.
 - **Checked:** Play on all three sizes; iPhone 7 during the show countdown: XMAS 10, SHOW, DAILY, SETTINGS all visible, no overlap; audit left only false positives (thumbstick zone, stroked labels). Also carries the founder shift's v2748 squat stance.
 - **Don't:** hide seasonal tiles for room; use TopbarPlus pills for new top-right items (they collide with the tile row on small phones).
+
+## 7 Dec Bench legs with a real bend (owner: "their leg look too twisted like a 90 degree angle"; v2755 saved, not published)
+- **Decision:** on BenchPress / InclinePress the feet are solved from the real hip height (`bars.benchFoot` in MachineClient). The knee aims for 75° (90 − 15) with the feet a little behind the knees and the thighs sloping down; on a low bench the feet walk forward (knee opens to ~100°); when the floor is out of reach the legs hang at 90% reach with a soft bend, on the toes. The ankle undoes the shin lean and the knee spread (the new ankle roll in `bars.legIK`, bench only), so the soles stay flat on the floor. Leg drive: the knees push out 0.07 rad more under strain.
+- **Reason:** the fixed foot spot gave a right-angle box. A real bench setup has feet planted and slightly back, thighs sloping, a natural knee bend.
+- **Checked in Play:**
+  - Pro Flat Bench, 7'0" lifter (scale 1.4): knee 123°, thigh 45° down, shin 27° back, foot 0.15 behind the knee, soles flat (tilt 0.00) on the floor, feet 3.15 apart (hips 1.76), slide 0.000. The Pro bench is tall for Roblox legs, so 75° can't be reached there.
+  - Starter Flat Bench, 4'0" lifter (scale 0.8): the floor is out of reach (hips 2.2 up, leg 1.5). The legs hang at knee 128° (was 156-167°, dead straight), on the toes, still.
+- **Not checked:** the incline in Play. In two runs E didn't seat the test player on the Gym or Pro incline. It runs the same code, and the solve uses world vertical, so the incline tilt doesn't change it.
+- **Where:** MachineClient `bars.benchFoot`, `bars.legDrive`, `bars.legIK` (ankle roll). Backup: ServerStorage.BenchLegs_Before6Dec.
+- **Don't:** go back to a fixed foot spot, or set the ankle to 0 while the shin leans.
