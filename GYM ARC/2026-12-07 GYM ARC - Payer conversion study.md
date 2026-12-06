@@ -108,7 +108,7 @@ Kids start blind (only the on-screen text). 2,000 kids aged 6-12 around Growth S
 - **Starter ladder step 2 for non-buyers:** keep Premium 199 only after the Starter Pack (today it also opens at GS4 for non-buyers).
 - 2x EXP free trial earlier, ghost boost icons (deep dive TOP 15 #4).
 
-## 9. Round 2 (7 Dec, owner feedback via founder): make the paid things TEMPTING
+## 9. Round 2 (7 Dec, owner feedback via founder): make the paid things TEMPTING (saved v2900, NOT published)
 Owner: the locked AUTO REP button "doesnt look tempting"; the Store PASSES "look really basic and not tempting to buy"; the old ornate STARTER PACK card vs the new glass NEXT BOSS card: "the new style really looks so much better".
 
 **Study (how top games make a pass tempting; Roblox creator docs, DevForum, wikis; PS99 / Muscle Legends details from memory, to re-check live):**

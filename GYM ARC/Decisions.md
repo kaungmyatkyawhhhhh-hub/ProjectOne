@@ -1935,3 +1935,51 @@ Owner: "i thought we already removed titles?"; "GEAR should be inside ITEMS and 
   - let the boost tray climb above the hotbar into the middle of the screen;
   - put a click sound on Roblox's own touch controls.
 - **Still to do (~25 ViewportSize spots):** HallOfFameClient 208, TrainerClient 501, GlassClient 61, AdventClient 1251/1305, LeaderboardClient 31/164, MegaLiftClient 225, BossIdleClient 97, StatsLabelsClient 323/603, TopBarClient 64, PumpShopClient 557. Most are 3D or thresholds.
+
+## 7 Dec: Payer conversion round 2: tempting passes, AUTO REP button, glass Starter card, weak items cut (worker payer-conversion, saved v2900, NOT published)
+Owner data: payers spend ~500-600 R$ each but only 0.24% pay, so the work is turning first-time non-payers into payers. Study: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]] (+ §5b / §9 of [[2026-12-07 GYM ARC - Payer conversion study]]).
+- **Decision:**
+  1. Locked AUTO REP button on the machine panel: a blue kit button with a spinning repeat icon + lock, "AUTO REP", "Reps for you, hands-free", and a green R$ price tag (live price) with a shine every 5 s. It is 40 px tall while locked (`MachineHud.AutoHeightLocked`).
+  2. Store PASSES:
+     - the white corner notch is removed;
+     - each pass has its own new art (8 icons from the art worker, crops removed);
+     - a benefit line under each name, plus hook + 3 benefit lines in the detail panel (`PASS_SELL`);
+     - a gold MOST BOUGHT tag (top-right) on the real best seller only;
+     - a shine sweep on hover/pick and a slow idle bob.
+  3. Starter Pack card rebuilt in the NEXT BOSS glass style (hud_box), with its own layout:
+     - a grey label and a big "N FREE trainer rolls" headline;
+     - 3 chips showing what's inside (coins / soda x3 / 2x 30m);
+     - the art breaking out of the top-right corner;
+     - a full-width GREEN R$ button. All Starter buy buttons are green ("Go"); red is not for buying.
+  4. Shake Bundle and Endless Stamina are cut from the Store grid (`STORE_CUT`); they still exist and are still owned. HolidayPass, 4th Trainer and the 3 cane packs have their own art keys.
+- **Reason:**
+  - The owner said the AUTO REP button and the passes "doesnt look tempting" / "look really basic".
+  - Top games sell passes with their own art, a benefit you can read, and one honest label.
+  - The weak SKUs split attention (catalogue sim: cutting them +9%, tempting passes +16%, all fixes together +30%, payer conversion 0.25 → 0.28%; high-ARPPU calibration: +10% now, +26 to +42% if 15-35% more kids make a first buy).
+  - Kid-safe: no timers, no fake scarcity; "hands-free" instead of "AFK" (it's true); MOST BOUGHT only on the real best seller.
+- **Where:**
+  - ReplicatedStorage.Shared.UI.MachineHud (dressLocked, autoHeight);
+  - StarterPackClient (glassFill, Kit.Card hud_box);
+  - StoreClient (PASS_SELL, MostBought, Benefit, Shine, bob, STORE_CUT);
+  - Config.UI (new pass / cane art ids);
+  - Config.Monetization (art keys).
+- **Checked:** Play at phone sizes 896x414 and 844x390:
+  - the glass Starter card next to NEXT BOSS;
+  - the locked AUTO REP on Flat Bench;
+  - the Store PASSES tab.
+  Fixed during the test: the AUTO REP card line was cut ("Hands-free reps" now), and MOST BOUGHT covered the art (moved top-right like the slot badges). Console clean. Screens in `GYM ARC/Monetization/screens/`.
+  Not checked in Play: the detail panel of every pass; owned / trial states; the restricted-player path.
+- **Don't:**
+  - put MOST BOUGHT / BEST VALUE on a pass that isn't the real best seller;
+  - turn the Starter or pass buy buttons red;
+  - rewrite the StoreClient Badge block (the progress-bars worker owns it: Kit.Tag swap).
+  - Shake Bundle / Endless Stamina stay out of the grid unless the data says otherwise.
+- **For the founder (Creator Hub settings, not code):**
+  - turn on free pass trials (AUTO REP, 2x EXP, VIP);
+  - turn on the Roblox Shop button and Roblox-funded discounts.
+  Next catalogue fixes:
+  - Extra Trainer at the slots-full moment;
+  - 2x Coins as CoinShort's second option;
+  - the bundle ladder in the Store BOOSTS tab (needs art);
+  - Aura Pack TRY ON.
+  **ASK OWNER:** alter skins back in the Store? (SKINS tab removed 27 Oct.)

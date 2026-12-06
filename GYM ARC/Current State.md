@@ -22,6 +22,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
   - The loading screen PLAY button is off-centre.
 - **great-xmas-event: DONE, saved v2890 (not published).** Titles gone (Frost Scarf is Climb step 1; Blizzard Boss owners get it free once), Inventory = ITEMS / AURAS / ALTERS / SKINS with GEAR inside ITEMS, Christmas window fits the phone, green BUY / READY!, 4 gift tiers + reward badges, kit OPEN! tag, OPEN ALL, footer fixed. Pending: 4 toasts say "INVENTORY > ..." and must go back to "ITEMS > ..." (queued in the lock). See [[Decisions]] 7 Dec great-christmas-event.
   - **Still to do (founder):** the Saturday waves of 26 Dec and 2 Jan were titles; they need non-title items.
+- **payer-conversion round 2: DONE, saved v2900 (not published).** Tempting AUTO REP locked button (green R$ tag), Store passes with new art + benefit lines + MOST BOUGHT, Starter card in the NEXT BOSS glass style (green buy), Shake Bundle / Endless Stamina out of the Store grid. Founder: Creator Hub free pass trials + Shop button. Next: Extra Trainer at slots-full, 2x Coins in CoinShort, bundle ladder, Aura TRY ON; ASK OWNER about alter skins. See [[Decisions]] 7 Dec round 2.
 - **progress-bars:**
   - Progress bars have a see-through white slab on top (study and rebuild as a kit bar).
   - Placeholder chips: "5 LB", "x7", RARE/EPIC/LEGENDARY, +1 SLOT / 4TH SLOT.

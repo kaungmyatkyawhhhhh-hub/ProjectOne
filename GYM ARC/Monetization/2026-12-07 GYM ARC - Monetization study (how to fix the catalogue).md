@@ -90,8 +90,12 @@ Honest read: p10-p90 is about +-35%, so single changes under ~10% are inside the
 
 ## 4. Built (7 Dec)
 - Round 1 (saved v2883): Starter Pack until bought + GS2/8 min card, first-buy bonus (+2 rolls + SUPPORTER), FirstPurchase / CoinShort / FirstBuySeal logging.
-- Round 2: AUTO REP locked button; Starter / Premium glass card (green price); Store passes (no white notch, benefit lines, MOST BOUGHT, bob + shine, detail-panel benefit lines); Shake Bundle + Endless Stamina out of the Store grid.
-- Art worker (separate session): 8 pass icons (+3 cane packs).
+- Round 2 (saved v2900, NOT published; phone screens in `screens/`): AUTO REP locked button; Starter / Premium glass card (green price); Store passes (no white notch, benefit lines, MOST BOUGHT, bob + shine, detail-panel benefit lines); Shake Bundle + Endless Stamina out of the Store grid.
+- Art worker (separate session): 8 pass icons (+3 cane packs), wired in v2900.
+
+![[2026-12-07 store-passes-after.jpg]]
+![[2026-12-07 auto-rep-locked-after.jpg]]
+![[2026-12-07 starter-glass-after.jpg]]
 
 ## 5. Next (in order)
 1. **Owner / founder, Creator Hub (no code):** turn on free pass trials (AUTO REP, 2x EXP, VIP first), the Roblox Shop button, Roblox-funded discounts.
