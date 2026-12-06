@@ -18,7 +18,7 @@ random.seed(SEED)
 def version(name, **kw):
     v = dict(name=name, reps_per_cane=60, first_lift_bonus=False, blizzard=False, golden=0.0, golden_bliz=0.0,
              blizz_banner_during_lift=True, explainer_on_machine=False, explainer=False, ring=False, stagger_lift=False,
-             blizz_flash=True, merge_flies=False)
+             blizz_flash=True, merge_flies=False, first_card=False, goal=False)
     v.update(kw)
     return v
 
@@ -31,6 +31,10 @@ VERSIONS = [
     version("F + explainer once, off machine", reps_per_cane=20, blizzard=True, first_lift_bonus=True, golden=1/25, golden_bliz=1/8, explainer=True),
     version("H + cane ring fills on the XMAS tile each rep", reps_per_cane=20, blizzard=True, first_lift_bonus=True, golden=1/25, golden_bliz=1/8, explainer=True, ring=True),
     version("I H but 1 cane / 15 reps", reps_per_cane=15, blizzard=True, first_lift_bonus=True, golden=1/25, golden_bliz=1/8, explainer=True, ring=True),
+    # (7 Dec, owner: blind noobs) the first cane teaches itself: a CANDY CANES! card on the first rep after the tutorial
+    # (replaces the 10-calm-s explainer) + a candy box at the top with the goal "5 / 40 + Santa hat" and the cane bar
+    version("J I + first-cane card + goal box (5/40 hat)", reps_per_cane=15, blizzard=True, first_lift_bonus=True, golden=1/25, golden_bliz=1/8,
+            ring=True, first_card=True, goal=True, blizz_flash=False, merge_flies=True),
 ]
 
 def impatient(v, kids=3000, T=600):
@@ -61,13 +65,15 @@ def impatient(v, kids=3000, T=600):
                 reward += 1.5 if random.random() < 0.4 else 0.3   # 40% go to the yard
             if v["explainer"] and t == 20:
                 reward += 1.5
+            if v["first_card"] and t == 3:
+                reward += 1.5
             if reward > 0:
                 had += 1
                 bored = max(0.0, bored - reward * 14 / (1 + 0.015 * had))
                 gap_max = max(gap_max, t - last) if t < 300 else gap_max
                 last = t
             else:
-                bored += (0.6 if bliz else 1.0) * (0.65 if v['ring'] else 1.0)
+                bored += (0.6 if bliz else 1.0) * (0.55 if v['goal'] else 0.65 if v['ring'] else 1.0)
             if bored > patience:
                 quit_t = t
                 break
@@ -129,6 +135,8 @@ def overstim(v, kids=2000, T=600):
                     add("explainer", 2, 8, key=True)
                 else:
                     add("explainer", 2, 8, key=True) if False else None
+            if v["first_card"] and abs(t - 3) < 0.05:
+                add("explainer", 2, 4, key=True)   # the CANDY CANES! card (tap to continue, ~4 s)
             if abs(t - 200) < 0.05:
                 add("advent toast", 0.5, 4)
             if sum(e[2] for e in onscreen) > slots:
@@ -149,6 +157,7 @@ if __name__ == "__main__":
         version("G F + Blizzard banner waits for Mega Gift banner, no flash, merged cane flies", reps_per_cane=20, blizzard=True,
                 first_lift_bonus=True, golden=1/25, golden_bliz=1/8, explainer=True, blizz_flash=False, merge_flies=True),
     ]
+    OV.append(VERSIONS[-1])
     for v in OV:
         o, m, top = overstim(v)
         print(f"{v['name'][:60]:60} overload {o:5.1f}s/10min  KEY missed {m:4.1f}%  top collisions {top}")

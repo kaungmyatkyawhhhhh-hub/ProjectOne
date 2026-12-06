@@ -71,3 +71,15 @@ RepsPerCane 20 → **15**; **first lift +5**; **golden canes** (1/25, 1/8 in a B
 
 ## Built (phase 1, saved v2835, 6 Dec, not published)
 All 5 phase-1 steps built and tested in Play at 844x390 (see [[Decisions]] 6 Dec ~17:40). Fixed during the test: explainer hero layout on phones, HOW? moved to the tab row (it covered a cane pack), snow flakes moved under the gym roofs and made soft/round. Open: snowflake icon (cane picture stands in), golden cane seen on screen, real 20-min timing, real-phone FPS.
+
+## Blind kid check (7 Dec, owner correction: "an average new noob player wouldnt even know what canes are")
+The 6 Dec focus group was told what canes are, so it couldn't find this. Re-run BLIND (ChatGPT temporary chats, nothing explained, only the screen second by second with its exact text). Kids: Mia 8 (first time in a gym game, Brookhaven, cheap Android), Noah 8 (cheap phone, bored in 10 s), Ava 9 (Adopt Me), Jayden 10 (Blox Fruits / Brainrot), Maya 11 (PS99 / Grow a Garden).
+| Round | What was on screen | Understood | Keep playing | Main "don't know" |
+|---|---|---|---|---|
+| 1, v2835 as built | canes fly to XMAS during the tutorial, tile turns into a cane + 5, thin red bar, no words | earning 5/5, the bar 1/5, the +5 0/5, **why canes matter 0/5** | — | "what do I do with my candies?", "why did five turn into one?", "does candy make me stronger?", "what's the reward?" |
+| 2, the fix pitched | no canes in the tutorial; first lift after it = a **CANDY CANES!** card (+5 FIRST LIFT BONUS, lift = canes / full bar = 1 cane, trade for rewards, Santa Hat 5/40 + Frost Titan 5/750 with bars, tap to continue); the goal + bar at the top | counter 5/5, bar 5/5, cane flies 5/5, goals 5/5 | **4/5** | where do I trade (Mia, Ava), Frost Titan = power or looks? (Jayden), Christmas starts at 3 min (Noah), "how many lifts per cane?" (Maya) |
+| 3, Blizzard + golden, blind | BLIZZARD SOON / Get on a machine: 3x Candy Canes! 0:15, then BLIZZARD! LIFT NOW, snow, GOLDEN CANE! +10 CANDY CANES | warning + boost 5/5, golden 5/5 | **5/5** | "when's the next one?" (Noah, Maya, Mia: "did I do something wrong?"), golden odds (Maya), what's EXP (Mia) |
+
+**Fixed in the game, not the pitch:** no canes before the tutorial ends; the CANDY CANES! card on the first cane (replaces the WINTER LIFTS card popping by itself; HOW? still opens it); the XMAS tile shows the goal (canes / next reward's price + its picture) and a gold "!" when you can trade; card row "Tap the XMAS button at the top" (where to trade); "FROST TITAN SKIN" (looks, honest); "Full bar = 1 cane"; Blizzard end says "BLIZZARD OVER · next in 9:00"; golden odds on the HOW? card (1 in 25, 1 in 8 in a Blizzard); "+5 FIRST LIFT BONUS" words on later sessions' +5.
+**Left:** Noah's "3 minutes before Christmas" is the tutorial's length (not this event): a tutorial task. Mia's "what's EXP" is game-wide.
+**Sims after the fix (`Calc/winter_lifts_kidsims.py` version J):** impatient 99/99/99/97% still feel the event at 60/180/300/600 s (I was 98/98/97/75); overstimulated 0.0 s overload, key missed 0.2%, no collisions (the card replaces the 10-s explainer, flash off, flies merged).

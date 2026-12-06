@@ -1531,3 +1531,19 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Not checked:** Play (GymMoodClient Starter +0.55 exposure, phones' PhoneGrade -0.15) and a real phone; the after_gym_normal shot has the mat at its earlier brighter green (now 54,104,50, seen only close-up). Pre-existing, not touched: `Town.GymFront.Band` strips sit 0.01 over the pavers (possible far flicker).
 - **Trap:** fresh images 502'd in Studio about half the time (even 15 min after upload, even when Approved at once), and Studio keeps that failure for the id all session; a missing colour map shows the raw part colour (floor turned flat beige). Upload two copies, wait ~5 min, assign, check the log for `HTTP 502`, switch to the spare. Never hold the Studio lock while waiting.
 - **Don't:** put fleck back on the starter floor; give the floor's look to mats; raise the floor colour without the map loaded.
+
+### 7 Dec (worker great-christmas-event) WINTER LIFTS teaches itself to a brand-new player: CANDY CANES! card, goal on the XMAS tile, Blizzard words (v2856 saved, NOT published)
+- **Decision:**
+  - no canes before the tutorial is done (AdventService.OnRep checks `data.onboarding.tutorialStep`);
+  - the first cane after it opens ONE card, **CANDY CANES!** (kit gold panel, tap to continue): the cane, **+5 FIRST LIFT BONUS**, "LIFT = CANDY CANES: every lift fills the bar, full bar = 1 cane", "TRADE THEM FOR REWARDS: tap the XMAS button at the top", the cheapest reward you don't own + FROST TITAN SKIN with bars (5 / 40, 5 / 750); the canes fly to the XMAS tile after the tap. It replaces the WINTER LIFTS card popping by itself (that card is now only the HOW? card);
+  - the XMAS tile shows the **goal**: its picture becomes the next reward (Santa hat), the label "5/40", gold + red dot when you can trade; the cane bar hangs just under the tile;
+  - later sessions' +5 says "+5 FIRST LIFT BONUS"; golden says "GOLDEN CANE! +10 CANDY CANES";
+  - Blizzard chip: "BLIZZARD SOON / Get on a machine: 3x canes!", "BLIZZARD! / LIFT NOW! 3x CANES · +50% EXP", then 5 s "BLIZZARD OVER / Next Blizzard in 9:00";
+  - HOW? card: golden odds (1 in 25, 1 in 8 in a Blizzard), "FROST TITAN SKIN".
+- **Bug fixed:** a brand-new player (no `data.xmas` yet) lost the first-lift +5 at once: OnRep read its xmas table before the bonus and then wrote that older copy back. Now it reads after.
+- **Reason:** owner 7 Dec: "they already know what canes are and an average new noob player wouldnt even know what canes are". Blind kid test (nothing explained): v2835 = 0/5 knew why canes matter, 0/5 the +5, 1/5 the bar; with these fixes 4/5 then 5/5 keep playing ([[2026-12-06 GYM ARC - WINTER LIFTS great event design]] "Blind kid check"). Sims version J: impatient 97% at 10 min, overstim 0 s overload.
+- **Where:** `AdventService` (Onboarding gate, read order), `AdventClient` (caneIntro, paintTop goal, FirstLift / golden words, CaneRing under the tile), `WinterLiftsClient` (no auto-open, odds, SKIN), `BlizzardClient` (texts, OVER state, chip 330 wide).
+- **Checked (Play, phone layout 844x390):** FreshPlayer new save: intro -> tutorial reps give no canes, no bar, no Blizzard words; FreshPlayer + TestExisting (tutorial done): first rep -> CANDY CANES! card (+5, 5/40 Santa Hat, 5/750 Frost Titan Skin), tap -> canes fly, tile = Santa hat + "5/40" + bar under; Blizzard LIFT NOW / OVER + next time on screen. 0 errors.
+- **Not checked:** the full 28-step tutorial into the card (the tutorial can't be skipped; the done-tutorial save stood in); the gold "can trade" tile at 40 canes (code only); a real phone.
+- **Don't:** give event currency during the tutorial; show a new currency without its word, its use and its goal on screen; put a second picture on a top tile (it covered the number).
+- **Left:** Noah's "3 minutes before Christmas" = the tutorial is 28 steps long (a tutorial task, not this event).
