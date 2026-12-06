@@ -124,7 +124,7 @@ fade = np.interp(tt, [0, 0.03, T - 0.25, T], [0, 1, 1, 0.0])  # tiny fade-in, 0.
 m *= (g * fade)[:, None]
 
 s = sfx[:N]; s2 = np.stack([s, s], 1)
-mix = 0.55 * m + 0.8 * s2
+mix = 1.25 * m + 0.8 * s2
 only = 0.8 * s2
 os.makedirs(OUT, exist_ok=True)
 for name, x in (("mix_music_sfx", mix), ("mix_sfx_only", only)):
