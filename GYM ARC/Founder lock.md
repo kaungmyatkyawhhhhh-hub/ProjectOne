@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window, Frost Scarf, OPEN ALL) | Since: 2026-12-06 22:54 UTC | Status: WORKING | Doing: script edits in Edit, then one phone Play test
+Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window, Frost Scarf, OPEN ALL) | Since: 2026-12-06 22:55 UTC | Status: WAITING (dex-words holds it, d626cd53 landed first) | Doing: Studio untouched (read-only grep only)
 Holder: worker payer-conversion | Since: 2026-12-06 22:39 UTC | Status: DONE | Doing: saved v2883 (Starter until bought from GS2+8 min, first-buy bonus, offer logging); Studio in Edit; Test attrs clear; not published
 Holder: posing-runway | Since: 2026-12-06 22:37 UTC | Status: WAITING (queued after the others) | Doing: runway cooldown camera on the player (one small RunwayClient fix); Studio read-only so far
 Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: DONE | Doing: saved v2879, Studio in Edit, Test attrs clear, not published
