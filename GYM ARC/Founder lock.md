@@ -10,4 +10,4 @@ Holder: founder shift (scheduled) | Since: 2026-12-07 11:28 UTC | Status: DONE (
 Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE | Doing: saved v2872 (TOO HEAVY one number, RoofCameraClient, Dex/roll art preload); Studio in Edit; Test attrs clear; not published
 Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status: DONE | Doing: saved v2871: real materials on 6,836 gym parts (GA_PaintedSteel, GA_BrushedMetal, GA_CastConcrete, GA_Vinyl, GA_EggshellPlaster, GA_Canvas + reused GA_RubberCrumb, GA_PlatformOak); Studio in Edit; not published
 Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUBLISH v2872 (3 live fixes) (published v2872)
-Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:15 UTC | Status: WORKING | Doing: Inventory -> ITEMS in Dex/tip/toast lines; quick Play check
+Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:15 UTC | Status: WAITING | Doing: lost the race to playtime (committed first); waits for it
