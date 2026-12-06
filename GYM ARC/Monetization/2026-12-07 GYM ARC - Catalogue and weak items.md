@@ -1,0 +1,50 @@
+---
+tags: [gymarc, monetization]
+created: 2026-12-07
+---
+# GYM ARC: every pass and product, and what's weak (7 Dec 2026)
+
+Source: `Config.Monetization` in the live Studio (config prices; the Store shows Roblox's live prices, which differ with managed / regional pricing, e.g. 2x EXP 225). Sales: the 30-day read to 6 Nov ([[2026-11-06 GYM ARC Revenue - 30 day stats read]]) plus the 4 Dec deep dive. Per-item sales after 6 Nov are NOT known: the owner can read them in Creator Hub > Monetization > Sales (by item, last 30 days).
+
+## Game passes (store)
+| Pass | Price | Sales (30 d to 6 Nov) | Verdict |
+|---|---|---|---|
+| Auto Rep | 249 | 57 (best) | strong; its locked button is plain (fix in progress) |
+| VIP | 299 | 32 | strong |
+| 2x EXP | 249 | 27 | good |
+| 2x Coins | 149 | not in top 4 | weak for a "forever x2" |
+| Aura Pack | 199 | ~3 a week | weak: picture only, no try-on |
+| Holiday Pass | 399 | new (4 Dec) | uses the Aura Pack picture; most expensive pass |
+| Extra Trainer | 99 | not in top 4 | weak: clipboard icon, benefit unclear |
+| 4th Trainer | 149 | not in top 4 | same icon as Extra Trainer |
+| VIP 30% OFF | 209 | hidden deal after Starter Pack | depends on Starter sales |
+| Iron Lungs, Fast Recovery, Shake Fridge, Gene Lock | no id | not for sale | never made |
+
+## Products
+| Product | Price | Where | Verdict |
+|---|---|---|---|
+| Starter Pack | 29 (once, first 24 h) | HUD card + Store | key first-buy item; old gold card (rebuild in glass) |
+| Premium Pack | 199 (once, after Starter) | same spot | only reachable by Starter buyers |
+| DNA Token x3 | 249 | Store, genetics | strong (27 sales) |
+| DNA Token | 99 | Store, genetics | weak next to x3 |
+| Coins S / M / L | 25 / 99 / 249 | Store COINS | not in top 4; fixed coins = small at late game |
+| Shake Bundle | 49 | Store | weak |
+| Endless Stamina | 49 | Store | weak (stamina is rarely a wall; Recovery was set to {} on 7 Dec) |
+| Instant Stamina Refill | 5 | tutorial treadmill | tiny |
+| Server Boost | 99 | Store | unknown |
+| Quest Reroll | 19 | Quests window | almost never seen |
+| Restore a present | 25 | Advent calendar | new |
+| Candy Canes 150 / 500 / 1600 | 49 / 149 / 399 | Christmas window | 1600 sold (owner saw a 400 R$ buy) |
+| Supplements x1 / x5 (Gains, Stamina) | 25 / 99 | Pump Shop only | weak: 0 sales on 5 Nov, still outside the top |
+| Titan Serum x1 / x3 | 149 / 399 | Pump Shop only | x3 sold 8 (~2.1K R$) |
+| Monster Mix, Beast Formula | 99 each | Pump Shop only | unknown, hidden in the Pump Shop |
+| Power Hour / Gym Rat / Titan Pack bundles | 45 / 179 / 549 | Pump Shop only | not in the Store |
+| Old supplements (Mass Gainer, Pre-Workout, Whey, BCAA) | 25 / 99 | off sale | kept only for old receipts |
+| Alter skins (Rose Gold, Zombie, Inferno...) | 149-299 | Inventory > Alters only | sold from a hidden tab (Rose Gold 8 in 7 days): should be in the Store |
+
+## Weak patterns
+1. Hidden: the bundles, Titan, alter skins and supplements are only in the Pump Shop or Inventory, so most players never see them.
+2. Same pictures: Holiday Pass = Aura Pack art, 4th Trainer = Extra Trainer art, cane packs = the DNA token art.
+3. No benefit shown: cards show a name and a price, not what you get.
+4. Too many small consumables (shakes, stamina, single DNA, reroll) that solve problems players don't feel.
+5. Cheap first buys exist (Starter 29, Small Coins 25, supplements 25), but they aren't shown at a need moment.
