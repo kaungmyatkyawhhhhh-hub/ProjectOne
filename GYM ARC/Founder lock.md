@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-06 23:44 UTC | Status: WAITING (queued after phone-pass, great-christmas-event, payer-conversion) | Doing: nothing in Studio
 Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS) | Since: 2026-12-06 23:42 UTC | Status: WAITING (queued after phone-pass; never touched Studio) | Doing: nothing in Studio
 Holder: phone-pass (owner phone bugs: HUD + mirror + jump sfx + PLAY centre) | Since: 2026-12-06 23:23 UTC | Status: WORKING | Doing: HUD layout, Blizzard strip, mirror Kit.Modal, prompts hidden under windows; phone Play tests
 Holder: posing-runway | Since: 2026-12-06 23:15 UTC | Status: DONE | Doing: saved v2892 (runway cooldown camera on the player); Studio in Edit; Test attrs clear; not published
