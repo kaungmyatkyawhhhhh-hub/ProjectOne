@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: gym-arc-founder-shift (scheduled) | Since: 2026-12-06 13:57 UTC | Status: DONE | Until: 2026-12-06 14:30 UTC | Saved v2798 (not published), test attributes cleared, Studio in Edit
+Holder: gym-arc-studio-queue (worker) | Since: 2026-12-06 ~16:00 UTC | Status: WORKING | Doing: follow-up items 1-7 (Dante card taps, one prompt at 6.5 min, GO THERE tap, Dante landing view, tour arrow, row aura, PC tours)
