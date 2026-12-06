@@ -8,7 +8,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**In Edit, NOT saved (founder shift 6 Dec ~12:05 UTC):** floor bars (deadlift / row / block pull) sit as high as their biggest plate (PlateClient `PlateLift` -> MachineClient barRest); idle checked in Play, the rep check + save_place are the top open queue item. Squat stance checked clear on all 21 squat stations with a 7'0" lifter ([[Decisions]] 6 Dec ~12:05).
+**Founder shift 6 Dec ~12:05-12:20 UTC:** floor bars (deadlift / row / block pull) sit as high as their biggest plate (PlateLift), live in v2769, rep checked; squat stance clear on all 21 squat stations with a 7'0" lifter ([[Decisions]] 6 Dec ~12:05).
 **Live: v2769** (6 Dec ~18:45 UTC): no PLATES button; the plate rack is always open on plate machines (tutorial too) and re-fits when the screen size changes ([[Decisions]] 6 Dec ~18:45).
 **Before: v2766** (6 Dec ~18:30 UTC): every incline checked seated (all 10 incl. Members + VIP); the second Powerlifting Heavy Incline got its foot plate too ([[Decisions]] 6 Dec ~18:30).
 **Before: v2764** (6 Dec ~18:20 UTC): foot plates on the three tall inclines (Powerlifting Heavy Incline, Golden Era, Gem Mine); the feet stand on the tread, no more float ([[Decisions]] 6 Dec ~18:20).

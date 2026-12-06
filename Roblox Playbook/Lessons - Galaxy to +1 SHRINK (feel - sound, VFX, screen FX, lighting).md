@@ -1129,3 +1129,10 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** every floor bar's rest height was set once for a 2.3-stud plate, while plates now run to 3.06 studs. Earlier checks used the plates on screen, not the biggest a player can load.
 - **Fix:** the bar's rest follows the biggest loaded plate (PlateClient `PlateLift` -> MachineClient barRest), only for bars that rest on the floor.
 - **Rule:** any check of a thing that changes size (plates, stones, avatars) runs at the SMALLEST and the BIGGEST size, found by looping over the real config, never the one on screen.
+
+## 2026-12-06 GYM ARC: "a gap at the bottom" on the owner's Studio screen (my leaked test switch)
+- **Felt bad:** the owner saw the whole HUD squeezed into a box with a gap at the bottom.
+- **Cause:** my founder shift set TestPhoneSize (844x390) + TestHallOfFame on Workspace in Edit; my Play was stopped by the main session before I could clear them, and they were saved into the place.
+- **Fix:** the main session cleared both before publishing v2769.
+- **Rule:** set Studio test switches only just before start_stop_play and clear every `Test*` attribute the moment Play stops (one loop over workspace:GetAttributes()), before ANY other step; if another session takes Studio first, tell it the exact names to clear.
+
