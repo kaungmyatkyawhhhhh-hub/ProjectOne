@@ -1,0 +1,43 @@
+---
+name: roblox-custom-textures
+description: Use when a Roblox game's ground, floor, road, pavement, wall or other surface looks flat, blurry, plastic or "obviously a game": study the real surface first, then make our OWN tileable 1024 px colour + normal + roughness maps in Python (procedural, seeded, CC0 photo bases only), upload them, apply them as MaterialVariants that keep each part's colour, and check them at the player camera on phone. The method from City Legends' roads/kerbs/pavements (Nov 2026) and GYM ARC's starter gym ground (Dec 2026). Use it even when the user only says "make our own texture", "the floor looks cheap", "textures are blurry" or "the road doesn't look real".
+---
+
+# Our own surface textures (MaterialVariants)
+
+Owner's words: City Legends, 27 Nov 2026: "the textures need to be ultra high quality like the asphalt texture rn"; GYM ARC, 6 Dec 2026: "for starter gym's ground, we should make our own texture like how we did for city legend's roads, concrete, pavements".
+
+Worked examples (read before starting):
+- City Legends: vault `City Legends/2026-11-27 Sharp textures - kerbs, pavement, road lines.md`, `City Legends/2026-11-27 Roads - realistic surfaces by road type.md`, `City Legends/2026-11-16 Research - Yangon materials and textures library.md`; tools `Games/CityLegends/tools/road_surface/road_textures.py`, `Games/CityLegends/tools/road_paint/worn_paint.py`.
+- GYM ARC: `GYM ARC/2026-12-06 GYM ARC - Starter gym ground study.md`; tools `GYM ARC/Art/Ground/ground_textures.py` (6 sets, numpy + PIL), `GYM ARC/Art/Ground/GroundApply.luau` (apply + undo), `GYM ARC/Art/Ground/ids.json`.
+
+## 1. Study first (owner rule: always study before doing)
+- List every surface in the area: the part names, sizes, current material and colour, and whether a MaterialService override already exists for that material.
+- For each, study the real thing with sources (product sheets, photos, the owner's clips): size of units (tiles, blocks, boards), joints, grain/fleck/stones, wear patterns, finish (matte / satin / glossy). Note what the best Roblox games in the genre do at the game camera.
+- Work out px per stud from the camera: phone 844x390, FOV 70, camera ~10-15 studs away ≈ 25-40 screen px per stud on the ground near the player, ~90 when zoomed in. Big floors ~64 px/stud; small close-up parts (kerbs, platform wood) 128-170 px/stud. A 1024 px map over S studs = 1024/S px per stud.
+- Write `<Game>/<date> <Game> - <area> ground study.md`: the surface table, the real things, the target look per surface (one clear idea per surface), the set table (variant | base material | studs per tile | px per stud | look).
+
+## 2. Make the maps (Python, procedural, seeded)
+- 1024 px, tileable (wrap-around FFT gaussian blur for noise so edges match), seeded so it rebuilds identically. Three maps per set: colour, normal (from a height map), roughness. No 2048 maps (phones).
+- Bases: procedural, or CC0 photos only (Poly Haven); check the licence. Never AI image generators for these.
+- Colour maps are near-neutral; the Part colour sets the shade (apply sets Part.Color = old colour / map mean, so brightness stays the same).
+- **Sharp, not noisy:** hard-edged small detail (chips, stones, joints, 1-3 px), never big soft blobs (they read as smudges up close; City Legends' first worn paint failed this way).
+- **No visible repeat:** low-contrast large variation (wear blotches 3-8 studs), and NO unique features inside the tile (a single crack or stain repeats as a pattern: City Legends' asphalt crack every 9 studs).
+- Match the game's art style: a stylised game (GYM ARC) gets clean, calm, readable detail; a realistic city (City Legends) gets real tones (measure real colours from the owner's clips).
+- Make a preview sheet (1:1 crop + 2x2 tiles) and look at it before uploading; check the 2x2 for seams and repeats.
+
+## 3. Upload and apply
+- Upload the images under the game's owner group (check the creator first). A fresh image can show flat grey for a while ("Asset content representation is being generated"): wait and recheck; to refresh a variant, clone it, destroy the old one, parent the clone.
+- One MaterialVariant per set in MaterialService (name prefix per game, e.g. `GA_`, `Ygn`), StudsPerTile from the study, BaseMaterial unchanged (so footstep sounds and physics stay the same).
+- Apply by script to the listed parts only (MaterialVariant name + colour fix), store `OldVariant` / `OldColor` attributes on each part for undo, keep the apply script in the vault. Reuse a few variants; never one per part.
+- Don't touch seasonal meshes, equipment, or other areas unless asked; never car models.
+
+## 4. Check (before reporting)
+- Screenshots at the player camera at phone size (844x390): close up and at normal distance, before/after, same spot and lighting. Check: no blur, no repeat, no z-fighting (seam strips above the floor by ≥0.015 or merged), the area keeps its brightness, it fits the game's style.
+- Judge under the game's real runtime lighting (per-zone exposure scripts can change it).
+- Log in the Decisions note: each surface, variant, image ids, studs per tile, screenshots, what's not verified.
+
+## Lessons
+- (27 Nov 2026, City Legends) Kerbs and pavements on built-in materials with a 1024 px map over 22 studs looked blurry next to a car: raise px per stud on close-up parts (6 studs per tile = 170 px/stud).
+- (27 Nov 2026, City Legends) A unique crack inside a 9-stud asphalt tile repeated as rows of cracks: no unique features in a repeating tile.
+- (6 Dec 2026, GYM ARC) Built-in Rubber reads as a flat plastic smear; a gym floor needs fleck + foot-wear blotches to read as rubber tiles.
