@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker great-christmas-event (WINTER LIFTS) | Since: 2026-12-06 21:11 UTC | Status: DONE | Doing: paused, waiting for the Blizzard Crown model (Blender); phase 2 climb + Star Present saved v2862 (not published)
+Holder: worker real-materials (every gym) | Since: 2026-12-06 21:11 UTC | Status: WORKING | Doing: short hold: 6 new GA_ MaterialVariants (painted steel, brushed metal, concrete, vinyl, plaster, canvas) on gym surfaces, phone shots, save
