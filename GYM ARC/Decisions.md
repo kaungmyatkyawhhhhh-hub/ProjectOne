@@ -1263,3 +1263,16 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
   - StoryService accepts Wrestle only within 120 s of the card. An open card older than that does nothing (a possible cause of (a) on long waits).
 - **Where:** see each decision. Place v2790 (saved, not published). Every touched script compiles. Test attributes cleared.
 - **Don't:** draw another lifter's bar from the weight step before their PlateLoad; aim the hero shot at the chest of a tall trainer.
+
+## 6 Dec ~14:00-14:50 UTC (scheduled founder shift) TOO HEAVY / RECORD LIFT live findings re-tested (saved v2794, not published)
+- **Decision 1 (no change to loading or the record cap):** the live findings (rack capped near 115-129%, record window above +25%, no stamina) do not happen on the current build (v2790). Kept the 19:30 design.
+  - **Reason:** played at 844x390: FreshPlayer + TestExisting (deadlift max 95) and TestHallOfFame + TestHallLevel 30 (max 185 / 255). 45 pairs load to 185 on 95 and 435 on 255; the card says TOO HEAVY; a REP tap = "TOO HEAVY! You can lift up to 315 lb here: take plates off (your max 255)", stamina stays 108. A locked plate tap = "100 LB PLATE · Buy it at the PLATE SHOP"; past 455 = "NEEDS 100 LB PLATES". RECORD LIFT opens on 185, "Max 230 lb · Uses 30 stamina"; +100 twice clamps to 230 (58 stamina), stamina 108 -> 50 at the start. The live test was 19:33-19:49 Myanmar time = 13:03-13:19 UTC, the minutes v2780 went live: old v2769 servers.
+- **Decision 2 (goal line when overloaded, `MachineClient` refreshTier):** on a plate-rack machine (Bar / Stack, not dumbbells) the goal line is always the next step from your max ("Train BACK to lift 225" on a 185 max), never the overloaded weight.
+  - **Reason:** loaded to 435 on a 255 max it said "Train BACK to lift 405" (the snapped step), which reads like a wrong number next to a 435 card; the red TOO HEAVY tag already says the load is too much.
+  - **Checked (Play):** 275 on a 185 max: "Train BACK to lift 225 LB", TOO HEAVY toast on REP. Dumbbells / treadmill keep the old rule (their - / + looks at a weight).
+- **Decision 3 (fail flash words, `MaxOutClient` attempt):** the 0.65 s fail flash shows a red "FAILED!" and an empty ring centre.
+  - **Reason:** it showed the last ring with "TAP AS THE RING HITS!" and "5" after the lift had already failed.
+  - **Checked (Play):** fresh save, 55 lb on a 45 max with no taps: red FAILED! over the ring, ring off 0.65 s later (logged every 0.5 s), FAILED toast. 0 errors.
+- **Where:** StarterPlayerScripts.MachineClient (target line), StarterPlayerScripts.MaxOutClient (fail branch). Place v2794 (saved). Test attributes cleared.
+- **Not checked:** the live game after the next publish (queue item); a real phone.
+- **Don't:** "fix" a live finding before reproducing it on the current build; cap loading again (cap LIFTING).
