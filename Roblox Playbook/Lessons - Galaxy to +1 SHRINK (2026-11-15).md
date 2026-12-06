@@ -1,2 +1,0 @@
-
-- **6 Dec 2026 (GYM ARC): a live test can land on an OLD server.** After a publish, old servers keep the old code until they empty. A worker "failed" TOO HEAVY and the record lift cap on live, but it was on v2779 (its buttons said "RECORD +25%"; v2780 says "MAX +25%"). Before judging a live test, check the version through a wording or UI that changed in the update, or look for a fresh server. Also: a Studio lock that is only written locally isn't a lock. Commit and push it before touching Studio, or a scheduled shift takes Studio.
