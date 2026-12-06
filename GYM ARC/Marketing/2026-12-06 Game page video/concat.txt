@@ -1,0 +1,8 @@
+file 'shots/01_hook_record_lifted.mp4'
+file 'shots/02_deadlift_heavy_unlock.mp4'
+file 'shots/03_load_plates_275.mp4'
+file 'shots/04_455_failed.mp4'
+file 'shots/05_trainer_roll.mp4'
+file 'shots/06_squat_405_unlock.mp4'
+file 'shots/07_row_rep_aura.mp4'
+file 'shots/08_record_window_ring.mp4'
