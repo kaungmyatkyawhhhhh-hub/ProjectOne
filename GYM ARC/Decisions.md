@@ -1350,3 +1350,20 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Reason:** owner "do them all"; worker items after v2800.
 - **Checked:** worker Play tests at phone and PC size. The GO TO DANTE camera is NOT verified (Studio camera ignored turns). The 6.5 min prompt pile-up was checked in code only.
 - **Don't:** treat the GO TO DANTE fix as proven until a real-phone check.
+
+## 6 Dec ~16:10 UTC Record lift has a real animation: grind, FAILED crash, LIFTED lockout (v2808)
+- **Decision:** while the rings run, the lifter lowers the bar and grinds it up to a sticking point, at about 45% of the way, with a wobble and a shake.
+  - **FAILED:** one last push, then the bar sinks with gravity and crashes onto the floor, rack or chest. That gives a bar shake, a grunt, and the plate drop + crowd "ooh" timed to the crash. Then you are thrown off and fall over.
+  - **LIFTED:** the bar drives up and locks out.
+- **Reason:** owner, 6 Dec: "failed should have animation". Before, the bar never moved during a record lift; a fail just pulled you off the rack.
+- **Where:**
+  - `MachineClient`: `FEEL.MaxOutDepth` / `MaxOutGrind`, `repDepth` → `state.maxOut`, and the player attribute `MaxOutPhase` "lift|t" / "ok|t" / "fail|t".
+  - `MaxOutClient` sets that attribute.
+  - `MaxOutService` waits 1.4 s before `LeavePlayer` on a fail.
+  - `MaxOutWorldClient`: the fall waits up to 2.6 s; the plate drop is at 0.75 s and the "ooh" at 1.0 s.
+- **Checked:** Play on the Pro Deadlift (high-level test save) with a real Start/Finish fail at 715 lb:
+  - bar Y 2.09 → floor 1.43 by about 1.3 s;
+  - off the rack at about 1.4 s, then the fall;
+  - simulated LIFTED: 1.95 → lockout 2.63 in 0.4 s;
+  - 0 game errors.
+- **Don't:** others don't see the grind and crash yet (only your own client animates it); they see the FAILED pop and the fall. Not checked on bench or squat poses (same depth curve: 1 = bar low).
