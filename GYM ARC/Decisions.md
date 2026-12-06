@@ -1763,3 +1763,32 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Where:** Creator Hub > GYM ARC > Error report (filter New errors since V2808).
 - **Checked:** read the table with New errors since = V2808 (1 row).
 - **Don't:** judge another session as dead from `lastActivityAt` or the lock age alone. Read its transcript twice, a minute apart. Never stop its Play.
+
+## 7 Dec (worker: studio-queue): the 3 live fixes from v2871 (saved v2872, not published)
+- **TOO HEAVY toast: one number.**
+  - **Decision:** the toast now says "Take plates off: max 155 lb". The number is the heaviest weight you may try on that machine (`Machines.OverTier`).
+  - **Reason:** the old line, "You can lift up to 155 lb here: take plates off (your max 135)", showed two maxes. 135 is your working max (`UsableTier`). 155 is the most you may try (over-max margin). Only 155 tells the kid what to do.
+  - **Where:** `StarterPlayerScripts.MachineClient` (TOO HEAVY block, ~line 3500). Only the words changed; the logic is the same.
+  - **Checked:** compiles; the toast wasn't triggered in Play.
+  - **Don't:** put two different maxes in one line again.
+- **Camera through the ceiling: new `StarterPlayerScripts.RoofCameraClient`.**
+  - **Decision:**
+    - It runs each frame right after the camera moves, in the normal (Custom) camera only.
+    - If the line from the focus to the camera crosses the underside of an opaque roof (normal pointing down, at least 8x8 studs), the camera slides back along that line until it is 2.6 studs under the roof.
+    - Zoom is untouched. Scripted cameras (machines, cutscenes, posing, runway) are left alone.
+  - **Reason:**
+    - Roblox's camera (Popper) treats a thin part it can see the far side of as a SOFT limit, which it lets the camera pass at some angles.
+    - The Starter Gym ceiling is 1 stud thick (y 16-17). The diamond-plate ducts and vents under it are CanCollide off.
+  - **Checked (Play):**
+    - At spawn, looking steeply down, the camera without the fix sat at y 16.07, inside the ceiling slab. With the fix it sat at y 13.4, under the ducts, with a clean view.
+    - A ray test caught the Starter Gym ceiling and the entrance ceiling. The Pro Gym (1-stud ceiling) and the Powerlifting Gym (0.2 ceiling + 1 roof) have solid opaque ceilings that the script covers.
+  - **Don't:**
+    - Fix this by capping max zoom: it costs the wide view in big rooms.
+    - Make the ducts collide: that changes physics.
+- **Dex portrait and roll-card art preload.**
+  - **Decision:** the loading screen's FIRST image request (the HUD icons, `ReplicatedFirst.LoadingScreen`) now also carries:
+    - the Coach Dex photo (rbxassetid://132759597126957);
+    - every Starter agency trainer picture (`Trainers.Portraits[id].icon` and `.art`).
+  - **Reason:** CoachDialog and TrainerClient already preloaded these with ImageLabels, but in their own requests that queue behind the world's meshes. That queue is why the portrait was blue for ~20 s on a first join.
+  - **Checked:** compiles. In Play, both report Success at 1.9 s. Studio caches images, though, so a real cold first join still needs a live check.
+  - **Don't:** add big image sets to this first request. It must stay small so the HUD icons stay fast.

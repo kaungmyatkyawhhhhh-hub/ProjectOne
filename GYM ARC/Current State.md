@@ -8,7 +8,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 **LIVE: v2871 = WINTER LIFTS phase 2 + real materials on every gym** (published 6 Dec ~21:41 UTC).
-- Live checks on v2871 found 3 fixes (TOO HEAVY two-max wording, ceiling camera clip, Dex portrait preload). The studio-queue session is doing them in Studio (still active 7 Dec 11:35 UTC).
+- Live checks on v2871 found 3 fixes; done in Studio and saved as v2872 (NOT published): TOO HEAVY one number, RoofCameraClient keeps the camera under roofs, Dex portrait + Starter trainer art in the loading screen's first preload. Founder to publish.
 - Error report: only 1 new warning since v2808 (one script ran over 15 s, 1 hit). v2871 rows not in yet (Roblox analytics delay). Re-read later (queue).
 - Next: build Saturday wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec; numbers read from 8 Dec.
 
