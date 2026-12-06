@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: founder (main) | Since: 2026-12-06 20:31 UTC | Status: DONE | Doing: full Play test of all saved work (v2817-v2859), then PUBLISH (published v2859)
+Holder: worker great-christmas-event (WINTER LIFTS) | Since: 2026-12-06 21:02 UTC | Status: WORKING | Doing: WINTER LIFTS phase 2 (Blizzard ladder + Frost Present cane sink), Edit-mode patches + phone test
