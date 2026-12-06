@@ -1,0 +1,29 @@
+CALIBRATION (sim vs real sales per 30 days at today's traffic):
+  Starter Pack 29                sim     28   real ~   29
+  Endless Stamina / Refill       sim     28   real ~   29
+  Auto Rep 249                   sim     32   real ~   25
+  VIP 299                        sim     20   real ~   23
+  2x EXP 249                     sim     12   real ~   11
+  Extra Trainer 99/149           sim     20   real ~   24
+  Premium Pack 199               sim      8   real ~   12
+  Coins packs                    sim     12   real ~   13
+  DNA / supplements / Titan      sim     28   real ~   31
+  Skins + Aura Pack              sim     12   real ~   11
+  ARPPU (30-day) sim p50 288  real 194-248; DAU sim 1468 real 1,469
+0 BASE (today, v2872)                                      earned p50   21,714 (p10  14,899 - p90  30,856)  payer conv p50 0.32% (0.23%-0.40%)
+A  Starter open until bought + happy-moment card (mid)     earned p50   21,305 (p10  15,117 - p90  29,543)  payer conv p50 0.32% (0.26%-0.41%)  | vs base: earned -2%, conv x1.00
+A- Starter open until bought, card (low guess)             earned p50   20,009 (p10  15,067 - p90  28,378)  payer conv p50 0.28% (0.20%-0.37%)  | vs base: earned -8%, conv x0.88
+A+ Starter open until bought, card (high guess)            earned p50   21,078 (p10  15,179 - p90  30,971)  payer conv p50 0.37% (0.27%-0.48%)  | vs base: earned -3%, conv x1.16
+B  First-purchase bonus (first buy feels x1.3)             earned p50   22,520 (p10  15,655 - p90  32,052)  payer conv p50 0.33% (0.25%-0.43%)  | vs base: earned +4%, conv x1.02
+B- First-purchase bonus (x1.15)                            earned p50   22,238 (p10  15,938 - p90  32,645)  payer conv p50 0.32% (0.23%-0.42%)  | vs base: earned +2%, conv x1.01
+C  Need-moment cheap entry seen more (refill, coins)       earned p50   22,632 (p10  15,646 - p90  32,648)  payer conv p50 0.34% (0.27%-0.43%)  | vs base: earned +4%, conv x1.08
+E  A + Starter Pack at 49                                  earned p50   22,232 (p10  16,719 - p90  32,194)  payer conv p50 0.32% (0.25%-0.42%)  | vs base: earned +2%, conv x1.01
+AB A + B together                                          earned p50   23,422 (p10  15,602 - p90  31,055)  payer conv p50 0.34% (0.25%-0.45%)  | vs base: earned +8%, conv x1.08
+ABC A + B + C                                              earned p50   24,161 (p10  16,495 - p90  32,575)  payer conv p50 0.36% (0.27%-0.47%)  | vs base: earned +11%, conv x1.14
+ABC low guesses                                            earned p50   21,781 (p10  15,159 - p90  28,263)  payer conv p50 0.30% (0.21%-0.38%)  | vs base: earned +0%, conv x0.95
+ABC high guesses                                           earned p50   22,702 (p10  16,528 - p90  29,378)  payer conv p50 0.39% (0.31%-0.51%)  | vs base: earned +5%, conv x1.23
+P  playtime push only (day-0 reach x1.6, D1 8.5%)          earned p50   29,453 (p10  19,239 - p90  39,175)  payer conv p50 0.39% (0.29%-0.51%)  | vs base: earned +36%, conv x1.21
+P+ABC playtime push + A + B + C                            earned p50   30,313 (p10  24,231 - p90  38,903)  payer conv p50 0.45% (0.34%-0.55%)  | vs base: earned +40%, conv x1.40
+X  build (A+B+C) + more kids become payers x1.15 (assumption) earned p50   28,258 (p10  18,558 - p90  35,101)  payer conv p50 0.44% (0.30%-0.53%)  | vs base: earned +30%, conv x1.36
+X+ build + more payers x1.35 (assumption, Roblox's starter guidance band) earned p50   31,041 (p10  22,884 - p90  41,986)  payer conv p50 0.48% (0.37%-0.60%)  | vs base: earned +43%, conv x1.50
+X+P build + payers x1.25 + playtime push                   earned p50   39,410 (p10  30,114 - p90  49,927)  payer conv p50 0.57% (0.43%-0.67%)  | vs base: earned +81%, conv x1.79
