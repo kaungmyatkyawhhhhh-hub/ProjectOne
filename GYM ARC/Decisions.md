@@ -849,3 +849,24 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, PC 1354x801):** the wheel over ARM WRESTLING scrolled it to ranks 13-25 (CanvasPosition 0 -> 211). Screenshots in `Screenshots/2026-12-06-leaderboards/` (town before/after, oblique, top-down; Starter Gym before/after; Pro Gym already clear). 0 game errors. MapAudit on the stand: only OVERLAP with two merged plaza-cart meshes whose bounding boxes are 27 studs wide; the top-down shot shows the cart far from the stand (false positive).
 - **Not checked:** touch-drag scrolling on a real phone (it can't be simulated here; SurfaceGuis in PlayerGui with an Adornee take touch scrolling in Roblox). The place is not saved (the main session saves).
 - **Don't:** put a leaderboard SurfaceGui back under the part, or set the panel's CanQuery off; hang decor across a board's header.
+
+### 6 Dec (funnels fork) Analytics funnels: overlaps removed, Store / PlateShop / Advent + chapter 1 added
+- **Decision:** FirstMinutes removed: every step it had was already logged by the onboarding funnel or FirstGrowthSpurt. GrowthSpurt2-6 (5 funnels) merged into one repeatable NextGrowthSpurt funnel, with a session per spurt. New repeatable funnels:
+  - Store: opened > item tapped > buy tapped > bought;
+  - PlateShop: opened > buy tapped > bought;
+  - Advent, one session a day: calendar > claim > rewards tab > bought.
+
+  Onboarding gets steps 16-29 for tutorial chapter 1, appended at the end. That makes 8 funnels plus onboarding.
+- **Reason:** owner: "setup funnels if needed. u can remove overlapping funnels". Roblox counts only 10 funnels and drops the rest; we were at 10. Nothing measured the store, the plate shop, the Advent calendar or chapter 1.
+- **Where:** `Server.Analytics` (FUNNEL 16-29, fmStep off, nextSpurtStep, SessionStep / SESSION_EVENTS). The hooks are in StoreClient, PlateForgeUI, AdventClient, PumpShopService and AdventService. Map: `Research/2026-12-06 Analytics funnels map.md`.
+- **Don't:** add a funnel without checking the count (max 10), or renumber onboarding steps: only append.
+
+### 6 Dec (worker: leaderboards) World leaderboards scroll; nothing in front of them
+- **Decision 1 (scroll):** `StarterPlayerScripts.WorldBoardsClient` moves every board's SurfaceGui (tag `LeaderboardPanel`, child `Board`) into `PlayerGui.WorldBoards` with `Adornee` = its panel (same look, same spot), and sets the panel's `CanQuery` = true (also set on the 32 tagged parts in the place). The 25-row list keeps its gold scroll bar (now inset, elastic). A panel that streams out or is destroyed (the intro set) takes its gui with it.
+- **Reason:** owner: "the leaderboards are still not scrollable". A SurfaceGui under a world part draws but gets no input. Even from PlayerGui the board got no wheel until CanQuery was on: the input ray went through the panel (CanQuery off) and hit the Backing behind it.
+- **Decision 2 (town stand):** `Workspace.Town.Feature_Leaderboards.LeaderboardStand` moved 6.2 studs forward (+X, the way it faces): pivot (-30.2, 3.91, 71) -> (-24, 3.91, 71). The plaza RoundTrees at z 54.5 / 87.5 now stand behind it, and its posts are out of the long `Plaza.Planter` they were sunk into. The intro cutscene's copy (`ReplicatedStorage.IntroSet`, 21 stand parts) moved the same way.
+- **Decision 3 (Starter Gym wall):** the 7 Christmas garland pieces that crossed the board's LEADERBOARDS header went to `ServerStorage.Removed_6Dec_LBGarland`. The wall tops out at y 16 and the board at 15.4, so there's no room above; the garland now stops at both sides of the board.
+- **Reason:** owner: "a tree is blocking some parts of leaderboard". The town's right-hand RoundTree covered the ALTERS board, and the garland covered the Starter Gym header.
+- **Checked (Play, PC 1354x801):** the wheel over ARM WRESTLING scrolled it to ranks 13-25 (CanvasPosition 0 -> 211). Screenshots in `Screenshots/2026-12-06-leaderboards/` (town before/after, oblique, top-down; Starter Gym before/after; Pro Gym already clear). 0 game errors. MapAudit on the stand: only OVERLAP with two merged plaza-cart meshes whose bounding boxes are 27 studs wide; the top-down shot shows the cart far from the stand (false positive).
+- **Not checked:** touch-drag scrolling on a real phone (it can't be simulated here; SurfaceGuis in PlayerGui with an Adornee take touch scrolling in Roblox). The place is not saved (the main session saves).
+- **Don't:** put a leaderboard SurfaceGui back under the part, or set the panel's CanQuery off; hang decor across a board's header.
