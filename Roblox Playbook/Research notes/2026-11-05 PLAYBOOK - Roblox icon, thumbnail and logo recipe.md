@@ -200,3 +200,10 @@ Files: `MM Outfit Catalog\Assets\thumbs_nov\final\`. Genre refs: `...\refs\`.
 - Use the smooth "max" body, not the lumpy "monster" one; scale head x1.3 and body width x1.14 for GFX appeal.
 - A weight number only reads when the plate FACE points at the camera; cheat the bar angle if needed. Condensed font (Impact) for 1000 / LB on two lines.
 - First tries were too far / too grey next to Power Lifters: camera close (character fills the frame, crop mid-thigh), bluish walls darker than the body, strong rims, f/1.6 depth of field.
+
+## Lessons 7 Dec 2026 (GYM ARC thumbnail remake)
+- Gemini with OUR in-game screenshots attached as the world reference gives thumbnails that look like our real game in one try. Keep follow-ups in the same chat ("EXACT same style, same hero").
+- Gemini will NOT reframe an image it made (it returns the identical image, even in a new chat when that image is attached). Use ChatGPT for "keep everything, only change the framing" edits.
+- Fix weak framing in code first: a tighter crop (hero head ~12-15% of the width) did more than a new generation.
+- Number stickers: Arial Black (open counters). Fredoka Bold's B/8 counters close under a thick outline ("LB" read "LE").
+- Upload: `publish.roblox.com/v1/games/{universeId}/thumbnail/image` (multipart `request.files`, csrf from the 403) from a create.roblox.com tab; files reach the page through a temporary `<input type=file>` + the file-upload tool. Max 10 media: new uploads go first and the LAST items drop off the list.
