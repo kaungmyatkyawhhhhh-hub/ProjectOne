@@ -1740,3 +1740,15 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Reason:** live players hold canes with nothing left to buy; the owner saw one buy 1,600 canes for 399 R$, which used to finish the whole 990 shop.
 - **Checked:** quick Play: spawn, town and starter gym look normal (with the real-materials pass's vinyl / plaster applied so far), 0 errors. The worker tested the Climb / Present / Crown at phone size.
 - **Not checked:** the real-materials pass in every gym (applied to 6,836 parts, undo `ServerStorage.Tools.MaterialsApply7Dec`), a real phone, 2 players.
+
+## 7 Dec: live checks on v2871 (Roblox Player, owner's alt "rong", 4-player server)
+- **TOO HEAVY works live:** Barbell Row loaded to 275 lb (max 155), a real tap on REP shows the "TOO HEAVY!" toast plus the floating word; the bar stays down and no stamina is used (100/100). This closes the old-server doubt.
+  - Problem: the toast says "You can lift up to 155 lb here: take plates off (your max 135)". Two different maxes in one line confuse kids.
+  - No struggle motion was visible in stills (would need a video).
+- **Bug: camera goes through the ceiling** when you zoom fully out in the starter gym: the sky shows, with the inside of a diamond-plate roof beam.
+- **Coach Dex's portrait** was a plain blue square for ~20 s on the first join, then loaded. Same as the roll-card art: preload it.
+- **Growth Spurt strip on a machine:** at the top under the top bar, glass, readable, covers nothing.
+- **Not done:**
+  - Other players' plates: the 3 other players were in other areas.
+  - Real phone: a PC window keeps the "pc" HUD layout (PreferredInput), so resizing the window does not test the phone layout. Studio's device emulator (which the workers used) is the closest; a real phone needs the owner.
+  - RECORD LIFT live (no button on that machine for this account at the time).
