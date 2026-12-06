@@ -953,3 +953,20 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - Old icon ids are in the PlateArt comment.
 - **Published:** v2703 (6 Dec ~11:45 local), reviewed by the main session (old/new renders, icons, Play bench + rack shots).
 - **Don't:** go back to painted rings and flat lettering on a moulded object. Don't build the letters from a font by hand: trace them from the print, or the ink won't sit on them. Gemini's written spec called the centre "recessed"; its own section shows a raised boss, and the sheet wins.
+
+### 6 Dec 06:00 UTC (scheduled founder shift) GS3 save -> Benny + Coral beaten -> Coral's lesson -> Agency roll -> GS4 GROW -> Pro Flat Bench, 4 fixes (v2706 saved)
+- **Played:** FreshPlayer + TestExisting + TestSpurts 3 + TestMuscleShare 0.95, phone 844x390 + Touch; TestStoryBeat Benny, then Coral. Join roll, BENNY / CORAL DEFEATED cards, Dex's Agency line, Agency tour (roll -> CLOSE -> MY TRAINERS -> BEST EQUIP), READY TO GROW -> GS4 GROW shot, GO THERE -> Pro Flat Bench, reps to 135 LB.
+- **Decision 1 (Agency quick-sell bin):** the bin on each Agency tile is 12% of the tile (was 15%) and sits 4 px from the bottom (was 6), so it stays in the % row.
+  - **Reason:** its top covered the first letter of the rarity word ("OMMON", "EGENDARY") on every tile.
+  - **Where:** StarterPlayerScripts.TrainerClient buildSlots (binSize, bin Position). Tapping the whole tile still toggles quick sell, so the small bin isn't the only tap target.
+- **Decision 2 (Spotlight word):** Spotlight.Point leaves the gold word out when it only repeats the target's own label.
+  - **Reason:** the roll tour read "CLOSE ▶ CLOSE".
+  - **Where:** ReplicatedStorage.Shared.UI.Spotlight, Point().
+- **Decision 3 (trainer bubble):** your trainer's speech bubble hides with him. TrainerCameraFade sets the bubble box's Visible (not Enabled: TrainerFollowClient turns Enabled on and off per line), and TrainerFollowClient.bubble() starts it hidden when his head is hidden.
+  - **Reason:** at the GS4 GROW shot the coach stood between the camera and you (hidden), but his "YOU GREW!" bubble hung alone near the ceiling.
+  - **Where:** StarterPlayerScripts.TrainerCameraFade setFade, StarterPlayerScripts.TrainerFollowClient bubble().
+- **Decision 4 (stamina max):** PlayerData.RefreshMaxStamina clamps the current stamina when the max drops.
+  - **Reason:** BEST EQUIP swapped Coach Lou (+8% max stamina) for Duke, and the bar read "108 / 100" on the Pro bench.
+  - **Where:** ServerScriptService.Server.PlayerData RefreshMaxStamina.
+- **Checked (re-play, same save):** Agency tiles show COMMON / LEGENDARY in full beside the bin; the roll tour's CLOSE step shows the arrow only; UNEQUIP Coach Lou: 108/108 -> 100/100; a bubble made while the coach was hidden stayed hidden, then showed once he was in view. 0 game errors client + server. Test attributes cleared. Saved v2706 (not published).
+- **Don't:** put a corner button over a tile's words; measure its box against the word boxes at phone size. A world-attached label (bubble, tag) must hide with its owner's body.
