@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker payer-conversion (round 2: AUTO REP button, Starter card glass, Store passes) | Since: 2026-12-06 22:58 UTC | Status: WAITING (queued after great-christmas-event) | Doing: Studio read-only
 Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window, Frost Scarf, OPEN ALL) | Since: 2026-12-06 22:56 UTC | Status: WORKING | Doing: script edits in Edit, then one phone Play test
 Holder: dex-words | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: done, saved v2884 (see last dex-words line) (line restored by great-christmas-event: lost in a merge race; see the play-lock note)
 Holder: worker payer-conversion | Since: 2026-12-06 22:39 UTC | Status: DONE | Doing: saved v2883 (Starter until bought from GS2+8 min, first-buy bonus, offer logging); Studio in Edit; Test attrs clear; not published
