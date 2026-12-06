@@ -8,12 +8,12 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Published: v2693** (6 Dec ~10:31 local). Next: the owner's video; the polish list in [[Founder queue]].
+**Published: v2698** (6 Dec ~10:57 local): smooth Santa hat whose droop wiggles; trainer spotting fixes (animation worker). Next: the owner's video; the polish list in [[Founder queue]].
 
 ## In v2693 (6 Dec, owner session + forks; [[Decisions]] 6 Dec)
 - Plate prints drawn at 4096 and sharpened to 1024 (one print per weight, 45 = 77781784742192); 8 plate tiers (220, 240 added).
 - Plate rack: free plate loading (your own plates stay), steady place (no moving with the camera), phone fits above the boost row; GROWTH SPURT strip dark and readable.
-- Santa hat rebuilt from a design sheet, sits on the head. Leaderboards scroll, no tree in front (fork). Funnels: 8 + onboarding (fork).
+- Santa hat rebuilt from a design sheet, sits on the head (v2698: smooth plush, the droop wiggles on walk / jump). Leaderboards scroll, no tree in front (fork). Funnels: 8 + onboarding (fork).
 - Not checked: touch scrolling of boards on a real phone; grip prints on a high-tier save.
 
 ## In v2690 (6 Dec, worker: exercise animations + lift VFX; [[Decisions]] 6 Dec "animations = the exercise")

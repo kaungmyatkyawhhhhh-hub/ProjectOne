@@ -183,3 +183,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-04: owner re-uploaded roblox-ui-pro and roblox-chatgpt-art-pipeline (installed copies now match the vault).
 - 2026-12-04: roblox-chatgpt-art-pipeline (vault copy): owner lesson: thin 3 px icon outline (not the thick halo), and game-themed objects (gym bag, bicep + tape, locker). Owner: re-upload the plugin.
 - 2026-12-04: roblox-chatgpt-art-pipeline (vault copy): owner lesson: icons = TDS-style lit Roblox objects (lighting spelled out in every prompt), Gemini green-key label bug, daily caps, upload INTERNAL errors. Owner: re-upload the plugin.
+- 2026-12-06 roblox-3d-model-from-sheet: owner correction: wearables are not low-poly (Santa hat): smooth sheet, smooth build, one skinned mesh, baked colour + normal map, bone chain for wiggle. Vault copy and installed copy edited; re-upload the plugin to keep it.
