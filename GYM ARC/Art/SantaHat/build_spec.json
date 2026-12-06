@@ -1,0 +1,138 @@
+{
+  "source": "Gemini 3D Build Specification, 2026-12-06 (chat 'Santa Hat Turnaround'), from santahat_turnaround.png + santahat_exploded.png",
+  "gemini_raw": {
+    "overall_dimensions_studs": {
+      "width_x": 1.56,
+      "height_y": 1.28,
+      "depth_z": 1.62
+    },
+    "back_tilt_angle_deg": 15.0,
+    "fur_brim": {
+      "sides": 8,
+      "inner_radius": 0.56,
+      "outer_radius": 0.74,
+      "band_height": 0.34,
+      "colour_hex": "#F2EFE8"
+    },
+    "crown": {
+      "sides": 8,
+      "ring_count": 6,
+      "base_radius": 0.62,
+      "height_above_brim": 0.86,
+      "droop_direction": "back and slightly to one side (-X)",
+      "tip_hang_below_crown_top": 0.52,
+      "tip_position_roblox": {
+        "x": -0.22,
+        "y": 0.34,
+        "z_back": -0.84
+      },
+      "colour_hex": "#C8202C"
+    },
+    "pom_pom": {
+      "shape": "geodesic sphere",
+      "diameter": 0.32,
+      "center_roblox": {
+        "x": -0.26,
+        "y": 0.28,
+        "z_back": -0.94
+      },
+      "colour_hex": "#F2EFE8"
+    },
+    "triangle_budget": 1500,
+    "object_count": 3,
+    "build_order": [
+      "fur_brim",
+      "crown",
+      "pom_pom"
+    ]
+  },
+  "applied_by_build_script": {
+    "note": "v2 (round 2). Fit targets override Gemini (brim inner 0.56 < head). The sheet's three views disagree on the droop (side: back 1.15, front: side 1.13, top: one axis 1.21), so the arm hangs at 45 deg back/side (reach 1.36) and the top render is turned so the droop points right like the sheet's top view.",
+    "units": "studs; Blender Z = Roblox Y, Blender +Y = face front (Roblox -Z); origin = head HatAttachment (head-local 0,0.6,0)",
+    "back_tilt_deg": 5.0,
+    "fur_brim": {
+      "sides": 16,
+      "inner_radius": 0.64,
+      "outer_radius": 0.88,
+      "band_height": 0.5,
+      "bevel": 0.05,
+      "jitter": 0,
+      "front_bottom_z": -0.4,
+      "back_bottom_z": -0.53
+    },
+    "dome": {
+      "sides": 8,
+      "profile_h_r_above_brim_top": [
+        [
+          -0.4,
+          0.8
+        ],
+        [
+          0.0,
+          0.78
+        ],
+        [
+          0.23,
+          0.72
+        ],
+        [
+          0.46,
+          0.61
+        ],
+        [
+          0.67,
+          0.48
+        ],
+        [
+          0.84,
+          0.33
+        ],
+        [
+          0.96,
+          0.17
+        ]
+      ],
+      "top": 1.05,
+      "jitter": 0.03
+    },
+    "arm": {
+      "sides": 6,
+      "stations": 8,
+      "radii": [
+        0.3,
+        0.26,
+        0.2,
+        0.15,
+        0.1
+      ],
+      "dir_blender_xy": [
+        -0.71,
+        -0.71
+      ],
+      "reach": 1.36,
+      "jitter": 0.03
+    },
+    "pom_pom": {
+      "diameter": 0.36,
+      "icosphere_subdiv": 2,
+      "centre_blender": [
+        -0.962,
+        -0.963,
+        -0.005
+      ]
+    },
+    "triangle_budget": 1500,
+    "total_tris": 544,
+    "objects": {
+      "HatRed": "#C8202C",
+      "HatRedDark": "#9E1822",
+      "HatFur": "#F2EFE8",
+      "HatFurShade": "#D9D3C8"
+    },
+    "silhouette_iou_vs_sheet": {
+      "side": 0.8713,
+      "front": 0.8854,
+      "top": 0.9381
+    }
+  }
+}

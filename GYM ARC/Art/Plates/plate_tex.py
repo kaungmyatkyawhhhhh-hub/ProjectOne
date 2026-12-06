@@ -1,92 +1,252 @@
-# GYM ARC plate SurfaceAppearance maps (6 Dec 2026). 512 px (Playbook: textures <= 512).
-# UV square = the plate face (centre 0.5, rim at radius 0.5). Colour map: see-through body (AlphaMode Overlay shows the
-# part's Color), a machined steel insert with 6 bolts, "GYM-ARC" printed top and bottom (owner, 6 Dec: "brand as our game
-# name. GYM-ARC"), a thin printed ring inside the lip. Roughness: lacquer 0.12 (glossy, owner: "reflective & glossy and
-# looks premium"), steel 0.22, ink 0.45. Metalness: steel 1; body 0 (bumper) or 0.85 (forged grip plates).
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+# GYM ARC plate SurfaceAppearance maps (6 Dec 2026, v4). (owner, 6 Dec: "these look blurry. it has to look like a 4k quality
+# texture") Drawn at 4096 px and shrunk to 1024 px with Lanczos (Roblox stores every texture at max 1024, so this is the
+# sharpest map Roblox can show). All sizes below are written in 512-px units and multiplied by K.
+# Built to the owner's "these weight plates look tuff" references (Rogue, Vulcan, Ritfit, Torque, Fringe, FITNESS;
+# notes in GYM ARC/Research/2026-12-06 Real plates and barbells study):
+#   * "GYM-ARC" huge round the top, the same turned upside-down round the bottom
+#   * the weight left and right of the hole, stacked ("45" over "LB"), the right copy turned 180 degrees
+#   * a thin moulding ring at about half the radius, a plain chrome insert
+#   * the pattern by WEIGHT BAND (owner, 6 Dec: "1-45 lbs [Torque] ... 45-100 [Rogue] ... 100-160 [Fringe] ... 160-220
+#     [FITNESS] ... 240 lbs (max for now) [Ritfit]"), a boundary weight in the lower band:
+#       5-45 SOLID colour + coloured ink (Torque) · 55-100 colour + black FLECK splatter (Rogue) · 120-160 marbled SWIRL
+#       (Fringe) · 180-220 black + coloured SPECKS, ink in the speck colour (FITNESS) · 240 woodland CAMO (Ritfit)
+# UV square = the plate face (centre 0.5, rim at radius 0.5). AlphaMode Overlay: see-through pixels show the part's Color.
+# One colour map PER WEIGHT (bumper_45.png, grip_140.png ...); roughness + metalness are shared per kind.
+# Finish (owner, 6 Dec: "plates are still not that reflective"): paint roughness 0.025, metal-flake paint (metalness 0.55
+# bumper / 0.85 forged grip), chrome insert.
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 import math, os, random
 
-S = 512
+S = 4096          # working size
+K = S / 512       # every pixel number below is in 512 units
+FINAL = 1024      # Roblox's max texture size
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex")
 os.makedirs(OUT, exist_ok=True)
 C = S / 2
 
-def R(r):  # plate radius units (rim = 0.5) -> pixels
+BUMPERS = {5: "#C9CDD3", 10: "#2E9E4F", 25: "#E8C21C", 35: "#F07C1A", 45: "#1F5FBF", 55: "#D7262E", 65: "#1B1B1F",
+           75: "#19B3A6", 100: "#26272C"}
+FLECK = {65: (46, 196, 182), 100: (232, 186, 60)}   # black plates: teal / gold flecks (the FITNESS speckle plate)
+GRIPS = {100: "#A9581A", 120: "#CDD5E0", 140: "#E8A814", 160: "#93A6D2", 180: "#17181C", 200: "#17181C", 220: "#17181C",
+         240: "#4B5A2F"}
+SPECK = {65: (46, 196, 182), 100: (232, 186, 60)}           # (bumpers in the fleck band that are black: coloured specks)
+GRIP_SPECK = {180: (255, 58, 78), 200: (120, 214, 255), 220: (160, 110, 255)}  # the FITNESS band: ruby / ice / violet
+
+def band(lb):
+    if lb <= 45: return "solid"
+    if lb <= 100: return "fleck"
+    if lb <= 160: return "swirl"
+    if lb <= 220: return "speck"
+    return "camo"
+FONT = "C:/Windows/Fonts/ariblk.ttf"
+
+def odd(n):
+    # MaxFilter needs an odd size; scale a 512-unit size to the working size
+    return int(n * K) // 2 * 2 + 1
+
+def R(r):
     return r * S
 
 def font(px):
-    for f in ("C:/Windows/Fonts/ariblk.ttf", "C:/Windows/Fonts/arialbd.ttf"):
-        if os.path.exists(f):
-            return ImageFont.truetype(f, px)
-    return ImageFont.load_default()
+    return ImageFont.truetype(FONT, int(px * K)) if os.path.exists(FONT) else ImageFont.load_default()
 
-def arc_text(img, text, radius, size, top, fill):
+def arc_top(img, text, radius, size, fill, track=0.04):
+    """text round the top, letters upright, reading left to right"""
     f = font(size)
-    widths = [f.getbbox(ch)[2] - f.getbbox(ch)[0] if ch != "-" else size * 0.38 for ch in text]
-    track = size * 0.06
-    total = sum(widths) + track * (len(text) - 1)
-    ang = total / radius
-    a = -math.pi / 2 - ang / 2 if top else math.pi / 2 + ang / 2
+    size = size * K
+    widths = [(f.getbbox(ch)[2] - f.getbbox(ch)[0]) if ch not in "- " else size * 0.42 for ch in text]
+    total = sum(widths) + size * track * (len(text) - 1)
+    a = -math.pi / 2 - total / radius / 2
     for ch, w in zip(text, widths):
-        mid = a + (w / 2) / radius if top else a - (w / 2) / radius
+        mid = a + (w / 2) / radius
+        size = int(size)
         tile = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
-        d = ImageDraw.Draw(tile)
-        d.text((size, size), ch, font=f, fill=fill, anchor="mm")
-        rot = -math.degrees(mid + math.pi / 2) if top else -math.degrees(mid - math.pi / 2)
-        tile = tile.rotate(rot, resample=Image.BICUBIC)
-        x = C + radius * math.cos(mid) - size
-        y = C + radius * math.sin(mid) - size
-        img.alpha_composite(tile, (int(x), int(y)))
-        step = (w + track) / radius
-        a = a + step if top else a - step
+        ImageDraw.Draw(tile).text((size, size), ch, font=f, fill=fill, anchor="mm")
+        tile = tile.rotate(-math.degrees(mid + math.pi / 2), resample=Image.BICUBIC)
+        img.alpha_composite(tile, (int(C + radius * math.cos(mid) - size), int(C + radius * math.sin(mid) - size)))
+        a += (w + size * track) / radius
 
-def build(kind):
-    col = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    rough = Image.new("L", (S, S), 31)       # lacquer 0.12
-    metal = Image.new("L", (S, S), 0 if kind == "bumper" else 217)
-    d = ImageDraw.Draw(col)
-    dr = ImageDraw.Draw(rough)
-    dm = ImageDraw.Draw(metal)
-    # steel insert: r 0.056 .. 0.128, machined rings
-    r0, r1 = R(0.128), R(0.056)
+def ink_for(hexcol):
+    h = hexcol.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return (22, 24, 30, 255) if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 else (247, 248, 250, 255)
+
+def disc_mask(r_out, r_in=0.0):
+    m = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(m)
+    d.ellipse((C - R(r_out), C - R(r_out), C + R(r_out), C + R(r_out)), fill=255)
+    if r_in > 0:
+        d.ellipse((C - R(r_in), C - R(r_in), C + R(r_in), C + R(r_in)), fill=0)
+    return m
+
+def camo(seed, colour, coverage_blobs=185):
+    """organic blobs (Vulcan / Rogue camo): many soft ellipses, blurred, cut at a threshold = crisp wobbly edges"""
+    rnd = random.Random(seed)
+    m = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(m)
+    for _ in range(coverage_blobs):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        for _ in range(rnd.randint(2, 4)):
+            rx, ry = K * rnd.uniform(6, 17), K * rnd.uniform(5, 14)
+            ox, oy = K * rnd.uniform(-12, 12), K * rnd.uniform(-12, 12)
+            d.ellipse((x + ox - rx, y + oy - ry, x + ox + rx, y + oy + ry), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(4 * K)).point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.GaussianBlur(0.8 * K))
+    layer = Image.new("RGBA", (S, S), colour + (255,))
+    layer.putalpha(ImageChops.multiply(m, disc_mask(0.5)))
+    return layer
+
+def flecks(seed, colour, n=900):
+    rnd = random.Random(seed)
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for _ in range(n):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        a, r = rnd.uniform(0, math.pi), K * rnd.uniform(1.5, 4.2)
+        pts = [(x + r * math.cos(a + k * 2.1) * rnd.uniform(0.6, 1.3), y + r * math.sin(a + k * 2.1) * rnd.uniform(0.6, 1.3)) for k in range(3)]
+        d.polygon(pts, fill=colour + (255,))
+    layer.putalpha(ImageChops.multiply(layer.split()[3], disc_mask(0.5)))
+    return layer
+
+def splatter(seed, colour, n=2600):
+    """Rogue's fleck: dense small sharp splatter shapes"""
+    rnd = random.Random(seed)
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for _ in range(n):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = K * rnd.uniform(2.0, 6.5)
+        k = rnd.randint(4, 6)
+        a0 = rnd.uniform(0, math.pi)
+        pts = [(x + r * rnd.uniform(0.4, 1.3) * math.cos(a0 + j * 2 * math.pi / k), y + r * rnd.uniform(0.4, 1.3) * math.sin(a0 + j * 2 * math.pi / k)) for j in range(k)]
+        d.polygon(pts, fill=colour + (255,))
+    layer.putalpha(ImageChops.multiply(layer.split()[3], disc_mask(0.5)))
+    return layer
+
+def swirl(seed, colour):
+    """Fringe's marbled swirl: warped streaks, darker + lighter, radiating loosely"""
+    import numpy as np
+    rnd = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    def smooth(scale):
+        n = Image.fromarray((rnd.random((512, 512)) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(scale))
+        n = Image.fromarray(np.asarray(n, dtype=np.float32), "F").resize((S, S), Image.BICUBIC)
+        a = np.asarray(n, dtype=np.float32)
+        return (a - a.mean()) / (a.std() + 1e-6)
+    w1, w2 = smooth(18), smooth(7)
+    ang = np.arctan2(yy - C, xx - C)
+    rad = np.hypot(xx - C, yy - C) / S
+    field = np.sin(ang * 9 + w1 * 2.2 + w2 * 0.8 + rad * 6)
+    dark = np.clip((field - 0.6) / 0.3, 0, 1) * 0.6
+    light = np.clip((-field - 0.8) / 0.2, 0, 1) * 0.35
+    a = (np.maximum(dark, light) * 255).astype("uint8")
+    col = np.zeros((S, S, 4), dtype=np.uint8)
+    col[..., :3] = np.where(dark[..., None] >= light[..., None], np.array(colour, dtype=np.uint8), np.array((255, 255, 255), dtype=np.uint8))
+    col[..., 3] = a
+    layer = Image.fromarray(col, "RGBA").filter(ImageFilter.GaussianBlur(0.6 * K))
+    layer.putalpha(ImageChops.multiply(layer.split()[3], disc_mask(0.5)))
+    return layer
+
+def woodland(seed):
+    """Ritfit's woodland camo: tan, brown and near-black blobs over the olive body"""
+    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    for i, (c, n) in enumerate((((196, 178, 126), 70), ((92, 64, 40), 80), ((28, 26, 22), 60))):
+        rnd = random.Random(seed * 10 + i)
+        m = Image.new("L", (S, S), 0)
+        d = ImageDraw.Draw(m)
+        for _ in range(n):
+            x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+            for _ in range(rnd.randint(3, 6)):
+                rx, ry = K * rnd.uniform(10, 26), K * rnd.uniform(7, 18)
+                ox, oy = K * rnd.uniform(-22, 22), K * rnd.uniform(-10, 10)
+                d.ellipse((x + ox - rx, y + oy - ry, x + ox + rx, y + oy + ry), fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(5 * K)).point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.GaussianBlur(0.8 * K))
+        layer = Image.new("RGBA", (S, S), c + (255,))
+        layer.putalpha(ImageChops.multiply(m, disc_mask(0.5)))
+        out.alpha_composite(layer)
+    return out
+
+def chrome(d):
+    r0, r1 = R(0.125), R(0.056)
     for i in range(int(r0), int(r1), -1):
         t = (i - r1) / (r0 - r1)
-        g = int(196 + 30 * math.sin(i * 1.7) * 0.3 + 25 * (1 - t))
-        d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 3, g + 8, 255))
-    d.ellipse((C - r0, C - r0, C + r0, C + r0), outline=(120, 126, 136, 255), width=3)
-    d.ellipse((C - R(0.072), C - R(0.072), C + R(0.072), C + R(0.072)), outline=(150, 156, 166, 255), width=2)
-    for k in range(6):
-        a = math.radians(30 + k * 60)
-        bx, by, br = C + R(0.1) * math.cos(a), C + R(0.1) * math.sin(a), R(0.011)
-        d.ellipse((bx - br, by - br, bx + br, by + br), fill=(235, 238, 242, 255), outline=(110, 116, 126, 255), width=2)
-    dr.ellipse((C - r0, C - r0, C + r0, C + r0), fill=56)   # steel 0.22
-    dm.ellipse((C - r0, C - r0, C + r0, C + r0), fill=255)
+        g = int(205 + 22 * (1 - t) + 8 * math.sin(i / K * 1.3))
+        d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 2, g + 6, 255))
+    d.ellipse((C - r0, C - r0, C + r0, C + r0), outline=(118, 124, 134, 255), width=int(3 * K))
     hole = R(0.056)
-    d.ellipse((C - hole, C - hole, C + hole, C + hole), fill=(18, 19, 23, 255))
-    # printed ring inside the lip + the brand
-    ink = (246, 247, 250, 255) if kind == "bumper" else (24, 26, 32, 255)
-    ring = R(0.425)
-    d.ellipse((C - ring, C - ring, C + ring, C + ring), outline=ink, width=3)
-    brand_r = R(0.345) if kind == "bumper" else R(0.385)
-    size = 40 if kind == "bumper" else 30
-    arc_text(col, "GYM-ARC", brand_r, size, True, ink)
-    arc_text(col, "GYM-ARC", brand_r, size, False, ink)
-    # ink is matte, not metal
-    a = col.split()[3]
-    ink_mask = a.point(lambda v: 255 if v > 60 else 0)
-    steel_mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(steel_mask).ellipse((C - r0 - 2, C - r0 - 2, C + r0 + 2, C + r0 + 2), fill=255)
-    only_ink = Image.composite(ink_mask, Image.new("L", (S, S), 0), steel_mask.point(lambda v: 255 - v))
-    rough.paste(115, mask=only_ink)
-    metal.paste(0, mask=only_ink)
-    # faint surface variation so the gloss isn't a perfect plastic mirror
-    rnd = random.Random(7)
-    noise = Image.effect_noise((S, S), 18).filter(ImageFilter.GaussianBlur(1.2))
-    rough = Image.blend(rough, Image.eval(noise, lambda v: int(v * 0.25)), 0.12)
-    col.save(os.path.join(OUT, kind + "_color.png"))
-    rough.save(os.path.join(OUT, kind + "_rough.png"))
-    metal.save(os.path.join(OUT, kind + "_metal.png"))
+    d.ellipse((C - hole, C - hole, C + hole, C + hole), fill=(16, 17, 21, 255))
 
-build("bumper")
-build("grip")
+def weight_stack(img, lb, ink, x):
+    """the weight, stacked: number over LB (the reference plates), centred at (x, C)"""
+    num = str(lb)
+    fn, fl = font(46 if len(num) < 3 else 34), font(24)
+    d = ImageDraw.Draw(img)
+    d.text((x, C - 12 * K), num, font=fn, fill=ink, anchor="mm")
+    d.text((x, C + 24 * K), "LB", font=fl, fill=ink, anchor="mm")
+
+def colour_map(kind, lb, hexcol):
+    col = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    b = band(lb)
+    ink = ink_for(hexcol)
+    if b == "solid":
+        # Torque: plain colour, the print in yellow (dark on the light 5 / yellow 25 plates)
+        ink = (24, 26, 32, 255) if lb in (5, 25) else (255, 210, 63, 255)
+    elif b == "fleck":
+        col.alpha_composite(flecks(lb, SPECK[lb]) if (kind == "bumper" and lb in SPECK) else splatter(lb, (14, 15, 18)))
+        ink = (247, 248, 250, 255)
+    elif b == "swirl":
+        col.alpha_composite(swirl(lb, (40, 34, 30)))
+    elif b == "speck":
+        c = GRIP_SPECK.get(lb, (46, 196, 182))
+        col.alpha_composite(flecks(lb, c, n=1100))
+        ink = c + (255,)
+    else:
+        col.alpha_composite(woodland(lb))
+        ink = (247, 248, 250, 255)
+    # the print layer (top brand + left weight), then the same turned 180 degrees = bottom brand + right weight
+    half = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    if kind == "bumper":
+        arc_top(half, "GYM-ARC", R(0.392), 62, ink)
+        weight_stack(half, lb, ink, C - R(0.34))
+    else:
+        arc_top(half, "GYM-ARC", R(0.415), 54, ink)
+    text = Image.alpha_composite(half, half.rotate(180))
+    # a soft dark edge under the ink so white letters stay crisp on the camo
+    light_ink = sum(ink[:3]) / 3 > 128
+    shadow = Image.new("RGBA", (S, S), (10, 10, 12, 0) if light_ink else (245, 245, 245, 0))
+    shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(5 if not light_ink else 3))).point(lambda v: int(v * (0.85 if not light_ink else 0.55))))
+    col.alpha_composite(shadow)
+    col.alpha_composite(text)
+    d = ImageDraw.Draw(col)
+    # the moulding ring at about half the radius: a dark line with a light line inside = a groove
+    for r, c, w in ((0.262, (12, 12, 14, 150), 3), (0.255, (255, 255, 255, 70), 2)):
+        d.ellipse((C - R(r), C - R(r), C + R(r), C + R(r)), outline=c, width=int(w * K))
+    if kind == "grip":
+        # forged plates: the weight under the hole, between the two lower handle slots
+        tw = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        ImageDraw.Draw(tw).text((C, C + R(0.215)), f"{lb} LB", font=font(33), fill=ink, anchor="mm")
+        hal = Image.new("RGBA", (S, S), (10, 10, 12, 0) if sum(ink[:3]) / 3 > 128 else (245, 245, 245, 0))
+        hal.putalpha(tw.split()[3].filter(ImageFilter.MaxFilter(odd(5))).point(lambda v: int(v * 0.7)))
+        col.alpha_composite(hal)
+        col.alpha_composite(tw)
+    chrome(d)
+    col.resize((FINAL, FINAL), Image.LANCZOS).save(os.path.join(OUT, f"{kind}_{lb}.png"))
+
+def shared_maps(kind):
+    rough = Image.new("L", (S, S), 6)                        # paint 0.025
+    metal = Image.new("L", (S, S), 140)  # (v3: the grip plates are painted too now)
+    steel = disc_mask(0.128)
+    rough.paste(30, mask=steel)                               # chrome 0.12
+    metal.paste(255, mask=steel)
+    noise = Image.effect_noise((S, S), 10).filter(ImageFilter.GaussianBlur(1.2 * K))
+    rough = Image.blend(rough, Image.eval(noise, lambda v: int(v * 0.1)), 0.06)
+    rough.resize((FINAL, FINAL), Image.LANCZOS).save(os.path.join(OUT, kind + "_rough.png"))
+    metal.resize((FINAL, FINAL), Image.LANCZOS).save(os.path.join(OUT, kind + "_metal.png"))
+
+import sys
+ONLY = sys.argv[1:]  # e.g. "grip" to rebuild one kind
+for kind, table in (("bumper", BUMPERS), ("grip", GRIPS)):
+    if ONLY and kind not in ONLY: continue
+    for lb, c in table.items():
+        colour_map(kind, lb, c)
+    shared_maps(kind)
 print("DONE", OUT)

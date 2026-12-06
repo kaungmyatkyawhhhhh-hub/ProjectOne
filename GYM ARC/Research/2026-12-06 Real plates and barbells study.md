@@ -35,3 +35,13 @@ From [[Research/Untitled Gym Game play 2026-12-04/00 Untitled Gym Game - plate s
 2. Sizes by weight like iron plates (45 biggest, 5 about 45% of it); grip plates keep their cut-outs.
 3. Bar: satin steel shaft with knurl texture + knurl marks, a collar ring, bright metal sleeves with an end cap, both ends always visible.
 4. UI plate pictures = renders of the SAME plate mesh, face-on, so UI and 3D match.
+
+## Owner's "tuff" plate references (6 Dec, later)
+Owner sent 6 photos (Torque on a plate tree, Rogue fleck 45 LB, Fringe Sport swirl, Vulcan camo 45, a black/teal speckle "FITNESS" 40 LB, Ritfit camo set): "these weight plates look tuff". What they all share:
+- **Brand huge, arched round the top AND repeated upside-down round the bottom** (letters ~13% of the diameter, each arc ~120 degrees, in the outer band).
+- **Weight left and right of the hole, stacked**: big number, "LB" under it; the right copy is the left one turned 180 degrees.
+- **A thin ring at about half the radius** (the recessed centre / moulding line).
+- **Plain chrome insert**, no bolts.
+- **Pattern on the rubber**: black camo blobs on a colour (Rogue, Vulcan, Ritfit), small coloured flecks on black (FITNESS), swirl (Fringe). Torque: solid colour with yellow text.
+- Square edge, flat face, the text in one contrasting ink (white, or yellow / teal).
+Built to this in `Art/Plates/plate_tex.py` v3 (camo on the coloured bumpers, flecks on the black 65 / 100 LB plates).

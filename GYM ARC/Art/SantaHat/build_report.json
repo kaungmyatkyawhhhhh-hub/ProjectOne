@@ -1,0 +1,115 @@
+{
+ "parts": {
+  "brim": {
+   "tris": 256,
+   "open_edges": 0,
+   "volume": 0.5351
+  },
+  "dome": {
+   "tris": 112,
+   "open_edges": 0,
+   "volume": 1.6854
+  },
+  "arm": {
+   "tris": 96,
+   "open_edges": 0,
+   "volume": 0.1997
+  },
+  "pom": {
+   "tris": 80,
+   "open_edges": 0,
+   "volume": 0.0213
+  }
+ },
+ "total_tris": 544,
+ "tilt_deg": 5.0,
+ "brim_front_bottom_z": -0.4,
+ "brim_back_bottom_z": -0.53,
+ "objects": {
+  "HatRed": {
+   "color": "#C8202C",
+   "tris": 143
+  },
+  "HatRedDark": {
+   "color": "#9E1822",
+   "tris": 65
+  },
+  "HatFur": {
+   "color": "#F2EFE8",
+   "tris": 177
+  },
+  "HatFurShade": {
+   "color": "#D9D3C8",
+   "tris": 159
+  }
+ },
+ "hat_bbox_blender": {
+  "min": [
+   -1.135,
+   -1.149,
+   -0.53
+  ],
+  "max": [
+   0.863,
+   0.897,
+   1.085
+  ]
+ },
+ "pom_centre_blender": [
+  -0.962,
+  -0.963,
+  -0.005
+ ],
+ "fit": {
+  "HatRed": {
+   "offset_from_HatAttachment_roblox": [
+    -0.117,
+    0.3382,
+    0.1079
+   ],
+   "size_roblox": [
+    1.834,
+    1.4938,
+    1.876
+   ]
+  },
+  "HatRedDark": {
+   "offset_from_HatAttachment_roblox": [
+    -0.117,
+    0.2362,
+    0.1079
+   ],
+   "size_roblox": [
+    1.834,
+    1.3306,
+    1.876
+   ]
+  },
+  "HatFur": {
+   "offset_from_HatAttachment_roblox": [
+    -0.1361,
+    -0.148,
+    0.1256
+   ],
+   "size_roblox": [
+    1.9984,
+    0.6499,
+    2.0458
+   ]
+  },
+  "HatFurShade": {
+   "offset_from_HatAttachment_roblox": [
+    -0.1361,
+    -0.222,
+    0.1256
+   ],
+   "size_roblox": [
+    1.9984,
+    0.6159,
+    2.0458
+   ]
+  }
+ },
+ "head_points_above_brim_top_uncovered": 0,
+ "poke_samples": []
+}

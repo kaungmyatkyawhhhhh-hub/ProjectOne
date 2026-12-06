@@ -13,15 +13,15 @@ os.makedirs(OUT, exist_ok=True)
 SEG = 48
 
 # profile, front half (x, r) from the bore out to the rim; mirrored for the back
+# (6 Dec v2, owner: "they dont need rounded edges") no lip, no chamfer: the flat face runs straight to a square 90 degree edge
+FACE = 0.44
 FRONT = [
     (0.50, 0.056),  # bore lip
     (0.50, 0.125),  # steel insert face (proud)
-    (0.44, 0.128),  # insert step down
-    (0.42, 0.135),  # face starts
-    (0.42, 0.440),  # flat face
-    (0.47, 0.452),  # lip rises
-    (0.47, 0.486),  # lip top
-    (0.40, 0.500),  # chamfer to the edge
+    (FACE, 0.128),  # insert step down
+    (FACE, 0.135),  # face starts
+    (FACE, 0.470),  # (grip plates: the cut face ends here)
+    (FACE, 0.500),  # square edge
 ]
 
 def lathe(prof):
@@ -60,7 +60,7 @@ def make(name, grip):
         for f in bm.faces:
             xs = [abs(v.co.x) for v in f.verts]
             rs = [math.hypot(v.co.y, v.co.z) for v in f.verts]
-            if all(abs(x - 0.42) < 1e-4 for x in xs) and min(rs) > 0.134 and max(rs) < 0.4405:
+            if all(abs(x - FACE) < 1e-4 for x in xs) and min(rs) > 0.134 and max(rs) < 0.4705:
                 kill.append(f)
         bmesh.ops.delete(bm, geom=kill, context="FACES")
         bm.to_mesh(ob.data)
@@ -68,7 +68,7 @@ def make(name, grip):
         cu = bpy.data.curves.new("GripFace", "CURVE")
         cu.dimensions = "2D"
         cu.fill_mode = "BOTH"
-        cu.extrude = 0.42
+        cu.extrude = FACE
         cu.resolution_u = 12
         def poly(pts):
             sp = cu.splines.new("POLY")
@@ -76,7 +76,7 @@ def make(name, grip):
             for p_, (y, z) in zip(sp.points, pts):
                 p_.co = (y, z, 0, 1)
             sp.use_cyclic_u = True
-        poly([(0.4405 * math.cos(2 * math.pi * i / SEG), 0.4405 * math.sin(2 * math.pi * i / SEG)) for i in range(SEG)])
+        poly([(0.4705 * math.cos(2 * math.pi * i / SEG), 0.4705 * math.sin(2 * math.pi * i / SEG)) for i in range(SEG)])
         poly([(0.1345 * math.cos(-2 * math.pi * i / SEG), 0.1345 * math.sin(-2 * math.pi * i / SEG)) for i in range(SEG)])
         for k in range(3):
             a = math.radians(90 + k * 120)

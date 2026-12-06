@@ -44,3 +44,9 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 6 Dec: brand the plates GYM-ARC -> "branded and ours".
 - 6 Dec: remove the Plate Forge, one PLATE SHOP -> "every system earns its place".
 - 6 Dec: joystick on a machine; never get it stuck -> "the way back out".
+- 6 Dec: plate prints blurry ("4k quality texture") -> zoom into every texture in game; draw big, then downsample to 1024.
+- 6 Dec: plate menu moved / resized with the camera, and ran under the GROWTH SPURT card -> "test the UI while you move the camera and hover", and lay out from still things only.
+- 6 Dec: bright blue GROWTH SPURT card was hard to read -> "can a kid read every word on it at a glance?".
+- 6 Dec: Santa hat floated above the head -> try every wearable on a real player in Play, close up.
+- 6 Dec: "why are u not using fork" -> split independent fixes into parallel sessions from the start.
+

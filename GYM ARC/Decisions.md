@@ -855,3 +855,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, PC 1354x801):** the wheel over ARM WRESTLING scrolled it to ranks 13-25 (CanvasPosition 0 -> 211). Screenshots in `Screenshots/2026-12-06-leaderboards/` (town before/after, oblique, top-down; Starter Gym before/after; Pro Gym already clear). 0 game errors. MapAudit on the stand: only OVERLAP with two merged plaza-cart meshes whose bounding boxes are 27 studs wide; the top-down shot shows the cart far from the stand (false positive).
 - **Not checked:** touch-drag scrolling on a real phone (it can't be simulated here; SurfaceGuis in PlayerGui with an Adornee take touch scrolling in Roblox). The place is not saved (the main session saves).
 - **Don't:** put a leaderboard SurfaceGui back under the part, or set the panel's CanQuery off; hang decor across a board's header.
+
+### 6 Dec (owner session) Santa hat rebuilt from a design sheet; it sits on the head
+- **Decision:** the Christmas Santa hat is a new low-poly Blender model made with roblox-3d-model-from-sheet (Gemini sheet, build spec, scripted build, IoU gates: side 0.871, front 0.885, top 0.938; 544 tris). It is an Accessory: Handle = the fur band, the other parts joined with `Weld` (not WeldConstraint), and the HatAttachment turned so the droop and pom fall to the side.
+- **Reason:** owner: "rework the christmas santa hat with /roblox-3d-model-from-sheet ... and make it fit to the players head too. rn its like kinda floating".
+- **Where:** `ReplicatedStorage.XmasItems.SantaHat` (AdventService `dressHat` clones it). Holly's hat at the Cane Shop was swapped too. The old hat is in `ServerStorage.Removed_6Dec.SantaHat_partsOld`. Build files: `Art/SantaHat/` (script, sheets, spec, gate renders). Model asset 120079309178421.
+- **Checked (Play):** on a player with big hair and antlers, the fur band sits on the forehead with the face clear, and every part follows the head. Edit front view: droop and pom to the side.
+- **Don't:** use WeldConstraint inside an Accessory template (its parts stayed behind at the old spot), or turn the HatAttachment back to 0 (the imported glb is mirrored: the low back then covers the eyes).
+
+### 6 Dec (owner session) Plate rack on phone stops above the boost row
+- **Decision:** on phone, the rack's bottom is the real top of the PASS / x2.5 / BOOST row (`ActiveBoosts.Root.Row`) minus 10. Its minimum height is 1.5 plates (was 2); the column scrolls.
+- **Reason:** at 844x390, the 2-plate minimum pushed REMOVE onto the boost row.
+- **Where:** `Shared.UI.PlateRack` place().
+- **Checked (Play, phone layout):** rack bottom 471 vs row top 498, the 120 LB plate shown with the locked 140 peeking. 0 errors. Published as v2693.
