@@ -14,8 +14,8 @@ local MP7 = {}
 local SETS = {
 	PaintedSteel = { name = "GA_PaintedSteel", base = Enum.Material.Metal, spt = 4,
 		r = 83359187574476, m = 95186364482620 }, -- GA_Lacquer's gloss maps (own hammered maps rejected 7 Dec)
-	BrushedMetal = { name = "GA_BrushedMetal", base = Enum.Material.Metal, spt = 2,
-		n = 121725712331525, r = 136335274658189, m = 74727328601529 },
+	BrushedMetal = { name = "GA_BrushedMetal", base = Enum.Material.Metal, spt = 1, -- no normal: it read hairy on wide brass posts
+		r = 136335274658189, m = 74727328601529 },
 	CastConcrete = { name = "GA_CastConcrete", base = Enum.Material.Concrete, spt = 16, mean = {0.7397, 0.736, 0.7286},
 		c = 72693000612710, n = 84330194491417, r = 93704187417997 },
 	Vinyl = { name = "GA_Vinyl", base = Enum.Material.Leather, spt = 2, mean = {0.7998, 0.7998, 0.7998},
