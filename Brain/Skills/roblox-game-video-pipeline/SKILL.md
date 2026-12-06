@@ -103,6 +103,7 @@ A riser into the drop, an explosion/impact on hits, quiet whooshes into cuts, a 
 - **B) Roblox game-page video** (Creator Hub → Places → place → Videos; 3/month, rejections count):
   - 16:9 1920x1080, ≤30 s (newer limit 60), mp4 under 100 MB;
   - real gameplay only; ONLY Roblox-catalog music (the game's own soundtrack from the recording); no voice-over or lyrics;
+  - **Music (owner, 6 Dec 2026: "get music from roblox catalog, dont make ur own music"):** never an outside CC0/Freesound track or code-made music, for ANY of the game's videos (page, ads, shorts). Use the game's own catalog tracks: the vault's Music and Sounds note lists their ids. Get the file without Studio from the Roblox Player cache: `%LOCALAPPDATA%/Roblox/rbx-storage/<xx>/<hash>` (only tracks the Player has played); strip the 37-byte `RBXH` header (cut at the first `ID3`/`OggS`); APM files carry ID3 tags (title, album) to identify them, so scan the cache with ffprobe for `title=`. Then measure the BPM and re-time the cut list to it. Code-made SFX are fine.
   - NO promo text (no play now, codes or claims); only a few gameplay captions + the logo;
   - minor colour changes only, no fake effects;
   - a seamless loop (end = the opening shot reversed).

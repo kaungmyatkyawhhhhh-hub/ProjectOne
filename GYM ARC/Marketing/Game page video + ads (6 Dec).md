@@ -11,20 +11,20 @@ Folder: `GYM ARC/Marketing/2026-12-06 Game page video/v2/`
 
 | File | What |
 |---|---|
-| `GYM ARC - game page video v2 (music + sfx, 1920x1080).mp4` | 22.6 s, 29.6 MB, -16.5 LUFS. **Best-looking version.** |
-| `GYM ARC - game page video v2 (sfx only, page-safe, 1920x1080).mp4` | same picture, SFX only, -17.9 LUFS. **Upload this one to the Roblox page** (see the music rule below). |
-| `../ad creatives/06 Video ad 15s v2 (1920x1080).mp4` / `07 Video ad 6s v2 (1920x1080).mp4` | 15.1 s / 6.6 s recut from v2 with music + SFX (ads may use the CC0 track) |
+| `GYM ARC - game page video v2 (game music + sfx, 1920x1080).mp4` | 23.0 s, 30.6 MB, -16.1 LUFS. **Upload this one.** Music = the game's own Roblox-catalog track. |
+| `GYM ARC - game page video v2 (sfx only, page-safe, 1920x1080).mp4` | same picture, SFX only, -18.1 LUFS. Backup. |
+| `../ad creatives/06 Video ad 15s v2 (1920x1080).mp4` / `07 Video ad 6s v2 (1920x1080).mp4` | 15.4 s / 6.8 s recut from v2, same music + SFX |
 | `make_shots.py` → `shots_v2.json`, `render_v2.py`, `make_audio.py`, `build_v2.sh`, `credits.json` | the edit as code; `build_v2.sh` rebuilds everything |
 
 What changed from v1:
-- **Cut on the beat:** 8 shots, 51 beats at 135 BPM. Every big moment (LIFTED, plate load, unlocks, card reveal, FAILED) lands on a beat.
+- **Cut on the beat:** 8 shots, 51 beats at 133 BPM (the music's tempo). Every big moment (LIFTED, plate load, unlocks, card reveal, FAILED) lands on a beat.
 - **Camera:** a slow push-in on every shot (zoomed 1.2-1.55x onto the action, which also hides most HUD edges), a punch zoom on hits, shake on LIFTED and FAILED, a short white flash (red on the fail), and a whip blur into each cut.
 - **Captions** (Segoe UI Black Italic, black outline, pop-in), in order: NEW RECORD! (yellow), LOAD YOUR PLATES, UNLOCK HEAVIER WEIGHTS (green), 405 LB SQUAT, ROLL TRAINERS, TAP THE RINGS, 455 LB?!, TOO HEAVY! (red). Gameplay words only, no promo or claims.
 - **Story order:** NEW RECORD hook → load plates → unlock → 405 squat → trainer roll → record lift rings → 455 fail → ragdoll on the floor → loops back to the record success.
-- **Sound:** code-made SFX: impact, metal plate clank, unlock chime, card-reveal shimmer, ring ticks, fail "bwomp", floor thud, a whoosh into every cut and a riser into the fail. Music is "Energetic Rock, 135 BPM" by carloseton (Freesound 724498, CC0), ducked to 25% under the 3 big hits. Bed about -23 dB, hits -9 to -16 dB.
+- **Sound:** code-made SFX: impact, metal plate clank, unlock chime, card-reveal shimmer, ring ticks, fail "bwomp", floor thud, a whoosh into every cut and a riser into the fail. Music is **"110 Percent E"** (APM / Sonoton, album FIGHT TO VICTORY), the game's own Strongman Yard track from Roblox's licensed catalog (asset 9046270168), 54-77 s of it, ducked to 25% under the 3 big hits. Owner, 6 Dec: "get music from roblox catalog, dont make ur own music" (the first v2 used an outside CC0 track; replaced).
 - The washed-out barbell-row shot was dropped.
 
-**Music rule:** the skill's page rules say only Roblox-catalog music on the game-page video, and outside music can get it rejected (rejections count against 3 uploads/month). So the page gets the SFX-only file; the music version is for ads, TikTok/Shorts and showing people. To have music on the page too, swap in a track from the Roblox audio catalog (the game's own soundtrack) and re-run `make_audio.py` with it.
+**Music rule:** the page allows only Roblox-catalog music, so v2 uses the game's own catalog track. How it was got without Studio: the Roblox Player keeps every played sound in `%LOCALAPPDATA%/Roblox/rbx-storage/`; APM files carry ID3 tags with the title, and stripping the 37-byte `RBXH` header gives the plain mp3. Other game tracks there for later videos: Phonk ("No Lights", "It Goes Down", "Emotional Damage", "Catch My Drift"), "Defender Of Men", "Winter Holidays" (Christmas).
 
 Known small issue: about 0.3 s at the fail shows the lingering FAILED ring while the camera jumps (the live bug in finding 3 below).
 
@@ -68,7 +68,7 @@ Not in the video (and why):
 Not uploaded: posting to the public game page is the owner's call, and rejections count against the 3-per-month limit.
 1. Open https://create.roblox.com → Creations → GYM ARC (placeId 80031260599632) → the start place.
 2. Find the place's **Videos** section (Creator Hub → Places → place → Videos).
-3. Upload `v2/GYM ARC - game page video v2 (sfx only, page-safe, 1920x1080).mp4` (v2; v1 is the silent fallback). It is free. Wait for moderation (up to ~48 h).
+3. Upload `v2/GYM ARC - game page video v2 (game music + sfx, 1920x1080).mp4` (backup: the sfx-only file; v1 is the silent fallback). It is free. Wait for moderation (up to ~48 h).
 4. After it's approved, run ads (gated: the owner's money; plan says $200 on 19-23 Dec): Ads Manager → the GYM ARC campaign → add creatives 01-05 as images and 06/07 as video creatives if the campaign type takes video. Keep the 5 Nov neon winners and the 25 Nov art creatives running beside them, and compare CTR after 3-5 days.
 
 Honest note on the stills: they're raw gameplay frames, weaker than the art creatives that won before (4.8-5.9% CTR). Use them as a "real gameplay" test group, not as replacements.

@@ -1144,3 +1144,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Rule:** when a player's own choice and a server-confirmed value can disagree for a moment, draw the player's choice and key the redraw on it alone; never fall back to a computed default in between. A refused tap must say why in something the player can SEE (a toast), never in a label that may be hidden. Any "pick any number" challenge gets a hard cap tied to the player's real progress.
 
 - **6 Dec 2026 (GYM ARC): a live test can land on an OLD server.** After a publish, old servers keep the old code until they empty. A worker "failed" TOO HEAVY and the record lift cap on live, but it was on v2779 (its buttons said "RECORD +25%"; v2780 says "MAX +25%"). Before judging a live test, check the version through a wording or UI that changed in the update, or look for a fresh server. Also: a Studio lock that is only written locally isn't a lock. Commit and push it before touching Studio, or a scheduled shift takes Studio.
+
+## 6 Dec 2026: GYM ARC page video used outside music
+- **What felt bad:** v2 of the game-page video used a CC0 Freesound rock track; owner: "get music from roblox catalog, dont make ur own music".
+- **Cause:** Studio was locked by another session, so I didn't look for a way to get the game's own catalog tracks and grabbed an outside one.
+- **Fix:** pulled the game's own "110 Percent E" (APM, Roblox 9046270168) from the Roblox Player cache, re-timed the cut to its 133 BPM.
+- **Rule:** every game video uses the game's own Roblox-catalog music (Player cache: `%LOCALAPPDATA%/Roblox/rbx-storage`, strip the RBXH header). No outside or code-made music. SFX made in code are fine.

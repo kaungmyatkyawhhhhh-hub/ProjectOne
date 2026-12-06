@@ -8,7 +8,7 @@ import numpy as np
 MUSIC, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
-MUSIC_START = 24.0  # seconds into the track: a high-energy part, on a bar line (135 BPM, beat phase ~0)
+MUSIC_START = 54.34  # "110 Percent E" (GYM ARC's Strongman Yard track, Roblox catalog id 9046270168): loudest part, on a beat (133 BPM, phase 0.20)
 rng = np.random.default_rng(7)
 shots = json.load(open(os.path.join(HERE, "shots_v2.json")))
 T = sum(s["len"] for s in shots)
@@ -124,7 +124,7 @@ fade = np.interp(tt, [0, 0.03, T - 0.25, T], [0, 1, 1, 0.0])  # tiny fade-in, 0.
 m *= (g * fade)[:, None]
 
 s = sfx[:N]; s2 = np.stack([s, s], 1)
-mix = 1.25 * m + 0.8 * s2
+mix = 0.6 * m + 0.8 * s2
 only = 0.8 * s2
 os.makedirs(OUT, exist_ok=True)
 for name, x in (("mix_music_sfx", mix), ("mix_sfx_only", only)):

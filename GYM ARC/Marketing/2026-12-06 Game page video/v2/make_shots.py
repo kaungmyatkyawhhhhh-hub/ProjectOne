@@ -1,6 +1,6 @@
-"""Writes shots_v2.json: every shot is a whole number of beats at 135 BPM, each big moment lands on a beat."""
+"""Writes shots_v2.json: every shot is a whole number of beats at 133 BPM, each big moment lands on a beat (133 BPM)."""
 import json
-B = 60 / 135
+B = 60 / 133  # the game's own track "110 Percent E" (Roblox catalog, APM)
 Y, R, G, W = [255, 214, 40], [255, 60, 50], [120, 255, 120], [255, 255, 255]
 def shot(name, hit_src, hit_beat, beats, cx, cy, z0, z1, speed=1.0, hits=(), caps=(), **kw):
     src = hit_src - hit_beat * B * speed
