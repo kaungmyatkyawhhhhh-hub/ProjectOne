@@ -1795,3 +1795,7 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 
 ## 7 Dec: PUBLISHED v2872 (3 live fixes from the v2871 live check)
 - TOO HEAVY toast shows one max; RoofCameraClient keeps the camera under gym ceilings; Dex portrait + roll-card art preloaded. Still to check live: the new toast on a real overload and Dex on a cold first join.
+
+## 7 Dec: Benchmarks: payer conversion + playtime pushes
+- **Decision:** two study-first workers: payer-conversion (0.24% → toward 1.71%) and playtime (9 min → 20+). They coordinate through this note; the founder publishes.
+- **Reason:** owner numbers from Creator Hub ([[2026-12-07 GYM ARC - Benchmarks vs top games (owner numbers)]]).
