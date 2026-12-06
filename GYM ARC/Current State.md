@@ -7,12 +7,15 @@ updated: 2026-12-07
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-**LIVE: v2859.** **Saved, NOT published: v2866 = WINTER LIFTS phase 2.**
-- The Blizzard Climb: Boss title 400 / Blizzard Aura 1,500 / Blizzard Crown 3,000. The ladder is now 5,890 canes.
+**LIVE: v2859.** **Saved, NOT published: v2870 = WINTER LIFTS phase 2.**
+- The Blizzard Climb: 400 / 1,500 / 3,000 canes.
 - The Star Present sink: 100 canes, odds shown.
-- In the sim, a free regular player gets the Crown around 27 Dec, and the 399 pack no longer finishes the ladder ([[Decisions]] 7 Dec phase 2).
-- Next: the main session publishes v2866.
-- Then: the HUD goal chip, Saturday parts, the snowflake icon, and preloading the climb images.
+- The Blizzard Crown.
+- Climb pictures preloaded.
+- The WINTER GOAL card (right column, on top when a trade is READY).
+- The snowflake icon.
+- The Saturday waves are planned, not built (12 / 19 / 26 Dec, 2 Jan; [[Decisions]] 7 Dec phase 2 rest).
+- Next: the main session publishes v2870; build wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec.
 
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Saved v2813 (scheduled founder shift, 7 Dec 05:28-06:40 UTC, NOT published; on top of live v2808):** a 4'0" lifter's row no longer sinks big plates (up to 0.39 studs) into the platform on every gym: the bar stops at its floor rest and still travels; Gem Mine crystals moved off the deadlift plates. Deadlifts / OHPs were already clear. Ticked as already done: Barbell Row aura (v2806), roll hero shot, Studio lock rule, PC tour check. Next: publish v2813 from the main session; the Studio-impossible items (real-phone roll card art, live TOO HEAVY re-check, 2-player plates) wait for a live session ([[Decisions]] 7 Dec ~05:40).

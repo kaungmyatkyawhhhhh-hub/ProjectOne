@@ -1655,3 +1655,63 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - The glb front is the handle's local +Z, so the HatAttachment is rotated 180° about Y.
 - Never raise the old three prices.
 - **Open:** the first-open climb images load late; add them to the LoadingScreen preload.
+
+## 7 Dec (worker great-christmas-event) phase 2 rest: Climb picture preload, WINTER GOAL card, snowflake icon, Saturday waves plan (saved v2870, NOT published)
+**Decision:**
+- **Preload.** AdventClient fetches every picture the CHRISTMAS window shows at join: shop and climb items, presents, Star Present prize icons, the snowflake.
+  - Downloading alone wasn't enough. The first open of the Climb tab still showed empty steps for a moment, though `IsLoaded` was true.
+  - So each picture is also kept drawn at 1 px with ImageTransparency 0.98 (ScreenGui `XmasArtWarm`, DisplayOrder -10).
+  - Now the pictures are there 0.15 s after the first open.
+- **WINTER GOAL card** (the HUD goal chip): the kit's right-column tracker card.
+  - It shows the next reward's name, a gold bar and "n / price Candy Canes".
+  - Its own touch: the reward's picture breaks out of the card's top-right corner.
+  - When a trade is possible it says "READY! Tap to trade" in gold.
+  - Tapping it opens the window on that reward's tab (Rewards or Climb).
+  - It shows only after the tutorial and once the player has canes.
+  - Priority: 85 when READY (above Daily 50 and NextGoal 60), 45 otherwise. Below NextGoal it rarely shows, because the XMAS tile already shows n/price on every rep; the card's job is the "you can trade now" moment.
+  - Added `XmasGoal` to `RightColumn.Allowed`, the owner's allow-list for that column.
+- **Snowflake icon.** Built from `Art/HudIcons/hud_icons.py` `snowflake()`: the kit's own HUD icon rig and the post.py navy outline, the same style as gift and coin.
+  - Image rbxassetid://74745709929233 (uploaded as decal 138503063411540).
+  - It replaced the candy-cane stand-in in BlizzardClient (top chip), WinterLiftsClient (explainer) and ActiveBoostsClient (Blizzard boost pill).
+- **Saturday waves: planned, not built.** It isn't quick: it needs a home in the window, card art for each item, and a date gate. Plan below.
+
+**Saturday waves plan:**
+
+| Sat | Item | Price | Built from |
+|---|---|---|---|
+| 12 Dec | Candy Cane Aura (red/white, Epic, +5% EXP) | 800 | Config.Auras variant (unlock "xmas") + card render |
+| 19 Dec | Elf Trainer skin (owner's limited grind list) | 900 | trainer skin |
+| 26 Dec | Frost Giant title for beating the Christmas Day arm-wrestle NPC | free | phase 3 Christmas Day |
+| 2 Jan | "Class of 2027" title | 300 | Config.Titles |
+
+- Total with the ladder: 7,890.
+- **Sim** (`Calc/winter_lifts_economy.py`, canes earned by 7 Jan, median / slow 25%):
+
+  | Player | Median | Slow 25% |
+  |---|---|---|
+  | Free casual | 3,111 | 2,567 |
+  | Free regular | 8,890 | 7,203 |
+  | Free grinder | 25,190 | 20,089 |
+  | Holiday Pass regular | 15,187 | 12,389 |
+
+  A median free regular can own everything; a slow one is about 700 short. The Star Present takes the surplus.
+- **Home:** one "SATURDAY" tab with this week's drop as a single big showcase, plus the next Saturday's date as a plain date. No FOMO words.
+
+**Where:**
+- AdventClient: preload + warm, goal card (paintGoal), tap.
+- RightColumn.Allowed.
+- BlizzardClient, WinterLiftsClient, ActiveBoostsClient: SNOW_ICON.
+- Art/HudIcons: hud_icons.py snowflake(), out_snow/.
+
+**Checked** (Play, FreshPlayer + TestExisting, phone 844x390, TestCanes 1200, FastEvents):
+- The card shows READY (Santa Hat) under the top tiles.
+- Tapping it opens the Rewards tab.
+- The Climb tab has its pictures 0.15 s after the first open.
+- The snowflake shows on the BLIZZARD chip and the boost pill.
+- Parse-checked all 5 edited scripts.
+
+**Mistake:** one Play (~21:33 UTC) started before FreshPlayer was set. It was stopped within seconds with no actions taken. Rule kept: set the Test* attributes BEFORE start_stop_play, in the same step.
+
+**Don't:**
+- Don't trust `IsLoaded` for "shows at once". A picture on a never-drawn page still blinks; keep it drawn somewhere.
+- Don't add a right-column card without adding it to `RightColumn.Allowed`: it is silently dropped.

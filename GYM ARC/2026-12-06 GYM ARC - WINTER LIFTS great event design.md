@@ -83,3 +83,21 @@ The 6 Dec focus group was told what canes are, so it couldn't find this. Re-run 
 **Fixed in the game, not the pitch:** no canes before the tutorial ends; the CANDY CANES! card on the first cane (replaces the WINTER LIFTS card popping by itself; HOW? still opens it); the XMAS tile shows the goal (canes / next reward's price + its picture) and a gold "!" when you can trade; card row "Tap the XMAS button at the top" (where to trade); "FROST TITAN SKIN" (looks, honest); "Full bar = 1 cane"; Blizzard end says "BLIZZARD OVER · next in 9:00"; golden odds on the HOW? card (1 in 25, 1 in 8 in a Blizzard); "+5 FIRST LIFT BONUS" words on later sessions' +5.
 **Left:** Noah's "3 minutes before Christmas" is the tutorial's length (not this event): a tutorial task. Mia's "what's EXP" is game-wide.
 **Sims after the fix (`Calc/winter_lifts_kidsims.py` version J):** impatient 99/99/99/97% still feel the event at 60/180/300/600 s (I was 98/98/97/75); overstimulated 0.0 s overload, key missed 0.2%, no collisions (the card replaces the 10-s explainer, flash off, flies merged).
+
+## Phase 2 built (7 Dec, saved v2870, not published)
+- The Blizzard Climb (400 / 1,500 / 3,000), the Star Present sink (100, odds shown), the Blizzard Crown.
+- Climb pictures preloaded.
+- The WINTER GOAL card in the right column (on top when a trade is READY).
+- The snowflake icon.
+
+**Saturday waves (planned):**
+
+| Sat | Item | Price |
+|---|---|---|
+| 12 Dec | Candy Cane Aura | 800 |
+| 19 Dec | Elf Trainer | 900 |
+| 26 Dec | Frost Giant title | free (Christmas Day phase 3) |
+| 2 Jan | "Class of 2027" title | 300 |
+
+- They live in one SATURDAY tab.
+- The ladder + waves = 7,890 canes. A median free regular earns ~8,890 by 7 Jan ([[Decisions]] 7 Dec phase 2 rest).

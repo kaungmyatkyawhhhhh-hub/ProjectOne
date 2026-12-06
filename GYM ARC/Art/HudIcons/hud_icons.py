@@ -382,10 +382,34 @@ def timer():
     box((0.36, 0.08, 0.1), (0.16, -0.22, 0.95), RED, 0.02)
     ball(0.09, (0, -0.22, 0.95), NAVY, 1)
 
+def snowflake():
+    """(7 Dec, WINTER LIFTS Blizzard) six ice arms with V branches, a white hex heart; front layer lighter for depth"""
+    ICE, ICE_D, ICE_L = "#8FD8FF", "#3E9BE0", "#E8F8FF"
+    def arm(a, w, length, depth, col, y=0.0):
+        pts = [(-w / 2, 0.0), (w / 2, 0.0), (w * 0.35, length), (0.0, length + w * 0.9), (-w * 0.35, length)]
+        p = prism(pts, depth, (0, y, 1.0), col, bevel=0.035)
+        p.rotation_euler = (0, a, 0)
+        return p
+    for i in range(6):
+        a = i * math.pi / 3
+        arm(a, 0.44, 0.9, 0.26, ICE_D)                                       # the back arm (dark edge)
+        arm(a, 0.28, 0.84, 0.34, ICE, -0.02)                                # the arm
+        for side in (-1, 1):                                                 # the V branch
+            b = arm(a, 0.22, 0.26, 0.3, ICE, -0.02)
+            ca, sa = math.cos(a), math.sin(a)
+            r = 0.46
+            b.location = (r * sa, -0.02, 1.0 + r * ca)
+            b.rotation_euler = (0, a + side * 0.85, 0)
+        arm(a, 0.1, 0.56, 0.4, ICE_L, -0.04)                                 # the shine line
+    hexa = [(0.36 * math.cos(math.pi / 6 + i * math.pi / 3), 0.36 * math.sin(math.pi / 6 + i * math.pi / 3)) for i in range(6)]
+    prism(hexa, 0.46, (0, -0.03, 1.0), "#FFFFFF", bevel=0.05)
+    hexb = [(0.16 * math.cos(i * math.pi / 3), 0.16 * math.sin(i * math.pi / 3)) for i in range(6)]
+    prism(hexb, 0.5, (0, -0.05, 1.0), ICE, bevel=0.03)
+
 ICONS = { "shop": shop, "stats": stats, "muscles": muscles, "inventory": inventory, "genetics": genetics, "poses": poses,
           "crew": crew, "trainers": trainers, "pumpshop": pumpshop, "wardrobe": wardrobe, "menu": menu, "quests": quests,
           "coin": coin, "gift": gift, "calendar": calendar, "gear": gear, "trophy": trophy, "bell": bell, "bossstar": bossstar,
-          "dumbbell": dumbbell, "sparkles": sparkles, "zap": zap, "arrowup": arrowup, "flame": flame, "heart": heart, "medal": medal, "timer": timer }
+          "dumbbell": dumbbell, "sparkles": sparkles, "zap": zap, "arrowup": arrowup, "flame": flame, "heart": heart, "medal": medal, "timer": timer, "snowflake": snowflake }
 
 # ---------------------------------------------------------------- the rig: one camera, one light set
 def look_at(obj, target):
