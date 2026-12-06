@@ -13,7 +13,7 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
 - Fixed: overloaded goal line says the next real step; record-lift FAILED flash says FAILED!; GO TRAIN no longer under the FAILED ring; no "E Roll trainers" prompt in roll reveals; Christmas string lights leave the lens in the normal camera.
 - Open: Barbell Row heavy-aura white wash (cause found: LiftFX heavy aura), roll card art late on a Studio cold join ([[Decisions]] 6 Dec ~13:57-14:27).
 **Saved v2790 (worker studio-queue, 6 Dec ~13:00-13:56 UTC):** plates others see, kid / 7'0" deadlift bar, roll hero shot, 1 playtime toast, SNOWDAY code ([[Decisions]] 6 Dec ~13:00-15:30).
-**Live: v2780** (6 Dec ~13:15 UTC; earlier notes call it "19:45", Myanmar time).
+**Live: v2800** (6 Dec ~14:35 UTC): SNOWDAY code (to 18 Dec), group announcement posted. Game-page video + 7 ads ready in `Marketing/2026-12-06 Game page video/` (owner uploads). 8 Dec numbers read scheduled.
 
 ## In v2722-v2731 (6 Dec 07:57-08:40 UTC scheduled shift; [[Decisions]] 6 Dec 08:10 / 08:20 / 08:27 / 08:33)
 - Bench lift camera from your FEET end (straight first, then 25° / 50°), steeper look, zoom pushed to 11 once if you were zoomed in close. Was over your head on the Pro Flat Bench.

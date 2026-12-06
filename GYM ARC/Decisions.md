@@ -1293,3 +1293,19 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
   - **Checked (Play):** walking under the strings at zoom 26: 66 normal-camera ticks, 0 decor parts visible within 4 studs of the lens, up to 4 faded. 3,579 decor parts checked every 0.1 s (distance only). 0 errors.
 - **Where:** StarterPlayerScripts.TrainerClient (after the overlay is made + around RollCinematic.Play), StarterPlayerScripts.LiftViewClear (decor block). Place v2798.
 - **Don't:** add another ProximityPromptService writer without save / restore; fade decor by raycast (it is CanQuery off).
+
+
+## 6 Dec ~14:35 UTC v2800 published: SNOWDAY code, TOO HEAVY load room, group announcement
+- **Decision:** Published v2800. It includes:
+  - the Studio worker's v2790: plates others see, kid deadlift path, trainer hero shot, quieter tutorial toasts, signs under the HUD, and code SNOWDAY (title "Snowed In" + 25 Candy Canes + 1 Protein Shake, until 18 Dec);
+  - the founder shift's v2794-v2798: goal line, FAILED ring, roll prompt hidden, string lights fade;
+  - `Gains.Zones.LoadMax = 1.6`: the rack loads up to 1.6x the working max with your own plates;
+  - PlateRack shows "LOCKED ..." / "BAR IS FULL" on the rack itself.
+
+  Posted the Group announcement "SNOW DAY UPDATE + NEW CODE!" in Myanmar Builders Club.
+- **Reason:** the owner said "do them all".
+  - The live tap test "failed" TOO HEAVY and the record lift cap, but it ran on an old v2779 server: it saw "RECORD +25%" buttons, while v2780 says "MAX +25%". The current code was re-tested by the founder shift and the main session, and it works. At level 1 a bench already loads 315 lb on a 45 lb max.
+  - LoadMax only matters at high levels.
+- **Where:** `Config.Gains`, `Config.Machines.LoadTier`, `UI.PlateRack`; Group 33151111 announcements.
+- **Checked:** LoadTier table in Play (levels 1/10/30, plates 0-2); compiles; 0 errors.
+- **Don't:** trust a live test without checking the server version (the buttons' wording, or the version in Settings). Old servers keep old code until they empty.
