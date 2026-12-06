@@ -1752,3 +1752,14 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
   - Other players' plates: the 3 other players were in other areas.
   - Real phone: a PC window keeps the "pc" HUD layout (PreferredInput), so resizing the window does not test the phone layout. Studio's device emulator (which the workers used) is the closest; a real phone needs the owner.
   - RECORD LIFT live (no button on that machine for this account at the time).
+
+## 7 Dec ~11:30 UTC (scheduled founder shift): Error report after v2871, no Studio
+- **Decision:** no hotfix. Studio was left to the studio-queue session.
+- **Reason:**
+  - The Error report (Creator Hub, last 1 day, place 80031260599632) shows only 1 issue new since v2808: a client warning "Script has run for over 15.032 seconds and may timeout", seen once (7 Dec 2:02 AM dashboard time, first seen on V2808). One hit, no script name: nothing to fix yet.
+  - v2859 / v2871 are not in the version lists yet. Roblox shows a banner: "We're experiencing analytics reporting delays." So the v2871 errors can't be read yet.
+  - Top rows are the usual ones (asset fetch fails, PBR load fails, WaitForChild warnings, animation loads). UIBus:86/88 still show 5-6 hits from old servers (fixed in v2718).
+  - Studio: the "GYM ARC Studio queue" session was in Play and still adding messages at 11:35 UTC. Its lock was 13 h old and its `lastActivityAt` looked stale, but its transcript grew while I watched. So I did not touch Studio.
+- **Where:** Creator Hub > GYM ARC > Error report (filter New errors since V2808).
+- **Checked:** read the table with New errors since = V2808 (1 row).
+- **Don't:** judge another session as dead from `lastActivityAt` or the lock age alone. Read its transcript twice, a minute apart. Never stop its Play.

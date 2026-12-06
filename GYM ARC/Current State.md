@@ -7,15 +7,10 @@ updated: 2026-12-07
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-**LIVE: v2859.** **Saved, NOT published: v2870 = WINTER LIFTS phase 2.**
-- The Blizzard Climb: 400 / 1,500 / 3,000 canes.
-- The Star Present sink: 100 canes, odds shown.
-- The Blizzard Crown.
-- Climb pictures preloaded.
-- The WINTER GOAL card (right column, on top when a trade is READY).
-- The snowflake icon.
-- The Saturday waves are planned, not built (12 / 19 / 26 Dec, 2 Jan; [[Decisions]] 7 Dec phase 2 rest).
-- Next: the main session publishes v2870; build wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec.
+**LIVE: v2871 = WINTER LIFTS phase 2 + real materials on every gym** (published 6 Dec ~21:41 UTC).
+- Live checks on v2871 found 3 fixes (TOO HEAVY two-max wording, ceiling camera clip, Dex portrait preload). The studio-queue session is doing them in Studio (still active 7 Dec 11:35 UTC).
+- Error report: only 1 new warning since v2808 (one script ran over 15 s, 1 hit). v2871 rows not in yet (Roblox analytics delay). Re-read later (queue).
+- Next: build Saturday wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec; numbers read from 8 Dec.
 
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Saved v2813 (scheduled founder shift, 7 Dec 05:28-06:40 UTC, NOT published; on top of live v2808):** a 4'0" lifter's row no longer sinks big plates (up to 0.39 studs) into the platform on every gym: the bar stops at its floor rest and still travels; Gem Mine crystals moved off the deadlift plates. Deadlifts / OHPs were already clear. Ticked as already done: Barbell Row aura (v2806), roll hero shot, Studio lock rule, PC tour check. Next: publish v2813 from the main session; the Studio-impossible items (real-phone roll card art, live TOO HEAVY re-check, 2-player plates) wait for a live session ([[Decisions]] 7 Dec ~05:40).
