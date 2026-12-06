@@ -986,3 +986,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, 844x390):** GS2 save: after his meet scene Benny stands left of centre, clear of the column, with his table in view; the Christmas Strongman sign is still ahead. Fresh player: the intro and "GO TO FLAT BENCH" are unchanged. The rotated 8x12 pad's box touches no part (GetPartBoundsInBox).
 - **Rollback:** set SpawnLocation.CFrame = CFrame.new(6, 0, -26).
 - **Don't:** place a returning player's first goal at 40°+ from the join view on a phone; the left column covers ~12% of the width.
+
+### 6 Dec 06:35 UTC (scheduled founder shift) Error report after v2703: one new error, fixed (v2711 saved)
+- **Read:** Creator Hub > Error report, "new since V2703", last 1 day. There was 1 new error (count 1, client): `ReplicatedStorage.Shared.UI.UIBus:88: attempt to index boolean with 'IsA'`. Total errors and warnings over the day: 5,016. The page shows a Roblox "analytics reporting delays" banner, so counts may lag.
+- **Decision:** UIBus.TutorialBoxUp checks `typeof(box) == "Instance"` (was `box ~= nil`).
+- **Reason:** with the Tutorial ScreenGui present but disabled, the `and` chain gives `false`, not nil, and `false:IsA` errors. MomentOn's other boxes already test truthiness.
+- **Where:** ReplicatedStorage.Shared.UI.UIBus, TutorialBoxUp.
+- **Checked (Play, client):** a stand-in Tutorial gui disabled -> false, no error; enabled -> true. Fresh-player join: 0 game errors (only TopbarPlus's getProductInfo HTTP 429).
+- **Don't:** compare an `a and b and c` lookup result with `~= nil`; it can be `false`.
