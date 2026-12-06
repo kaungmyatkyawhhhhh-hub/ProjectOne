@@ -792,3 +792,60 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `StarterPlayerScripts.TourClient` (PROMISE_CALM, calmSince). Place v2679 (saved, not published).
 - **Checked:** Benny's win on the test save: 5 s and 19 s after CONTINUE no Dex line; the goal card showed; the Runway invite then took the top and the line kept waiting (not lost). 0 errors.
 - **Don't:** make it longer than ~15 s: it is the come-back reason (D1) and must still reach kids who hop between machines.
+
+## 2026-12-06 (worker: exercise animations + Blender lift VFX) Owner correction: "animations" = the exercise, not the avatar
+- **Decision 1 (players keep their own avatar animations):** `ServerScriptService.AnimSwapService` is removed (disabled, kept in `ServerStorage.AnimRework_Before5Dec` as `AnimSwapService_RemovedOwner6Dec`). Players keep their OWN idle / walk / run / jump. `Shared.AnimIds` stays only for NPCs, gym-goers and cutscenes.
+  - Reason: owner, 6 Dec: "i didnt mean like standing idle / jumping / walking / running animation that overrides the player's avatar animations." I had misread "all the old animations" (Lessons, 6 Dec).
+- **Decision 2 (exercise animations per machine family, `ReplicatedStorage.Shared.LiftMotion`):** the ~45 lifts are grouped Press / Squat / Hinge / Pull / Curl (all contract poses) / Core / None (treadmill, yard events, muscle-up keep their own motion). Each family has:
+  - **Setup** when someone gets on: bench = grip, unrack, settle; squat = brace, walk-out dip; deadlift = bend, grip, pull the slack, stand; pull-up = reach, settle; curls = shake out. 0.8-1.6 s; a tap starts the first rep at once.
+  - **Idle on the machine:** a breath (depth + chest) and a quick double grip re-set every 4-5.5 s.
+  - **Rep:** controlled down, explosive up, a strain hold near the top (18% of the drive, 32% on a grind) with a slow heave, then the lockout; curls / raises squeeze at the top first.
+  - **CRITICAL rep:** coils 20% longer (chest drops), drives 30% faster, holds 0.42 s just under lockout shaking, head back, chest up, then pops. The timing is decided when the rep starts (the server's BIG roll for the next rep).
+  - Where: `MachineClient` startRep (Timing + family), repDepth (Setup / Depth), the Stepped loop (setup on sit-down, Idle, VFX triggers), animate (strain shake, family head + chest on Waist/Neck). Backup: `ServerStorage.AnimRework_Before6Dec.MachineClient`.
+- **Decision 3 (lift VFX modelled AND animated in Blender, `Shared.VFX.LiftFX`):** vault `Art/VFX/lift_vfx.py` builds 9 low-tri meshes (shock ring, ground crack, 3 shards, 2 aura flame shells, speed lines, sweat drop; 2,208 tris total) and keyframes each piece's scale + alpha; the curves are sampled to `LiftFX.Curves` and played in game. Meshes: Open Cloud Model 88403009026307 (group) -> `ReplicatedStorage.GymAssets.LiftVFX` (loaded fine in Play).
+  - CRITICAL lockout: white + gold ring (ForceField), lava crack on the floor under the feet (the platform counts as floor), 5 debris shards (yours only), a 0.3 s camera kick (off with Reduced Motion).
+  - Drive of a CRITICAL: gold ForceField aura (2 shells, counter-spinning) + speed lines. Drive of a heavy / grind rep: a faint cool aura.
+  - Heavy / low-stamina lockout (you): 2 sweat drops flicked off (60%). Set done: a steam exhale (the DrinkFX toon puff flipbook).
+  - Reason: owner: "put some vfx by modelling the vfx in blender with vfx animation". Gym games we studied show crits as a coloured number only.
+- **Checked (Play, temporary data):** deadlift setup (bend + grip + stand), reps, CRITICAL reps via the Studio switch `workspace TestCritical`; every LiftFX piece spawned and cleaned up; screenshots of the aura + speed lines + ring and the crack + shards; 0 script errors. Every family's setup / idle / rep / crit curve sampled every 5 ms in Edit: no jumps. Place v2685 saved (not published).
+- **Not checked:** bench / squat / pull-up / curl setups by eye in Play (Play was needed by another session; their curves passed the jump check); other players' CRITICALs only show the ring + crack if the server's big flag reaches them (it doesn't today: their reps start from the Reps attribute, so others see normal reps); a real phone.
+- **Don't:** override the players' own movement animations again; make the VFX pure saturated gold Neon (it read as a flat yellow blob: use white-gold + ForceField); place mesh VFX by their bottom (the MeshPart pivot is the mesh centre: lift by half the height).
+
+### 6 Dec (owner session) Plates: square edges, weight print, weight bands, 220/240 tiers, sharp prints
+- **Decision:** plates are flat with a square 90° edge (no lip or chamfer). Each weight has its own print: GYM-ARC round the top and bottom, the weight stacked left and right of the hole (bumpers), or "<lb> LB" under the hole (grip plates). The pattern goes by the owner's weight bands: 5-45 solid Torque colours; 55-100 Rogue black fleck (65/100 black with coloured specks); 120-160 Fringe swirl; 180-220 black FITNESS speckle with coloured ink; 240 woodland camo. New tiers: Onyx 220 LB and Titan 240 LB (appended to PlateTiers, so saves and existing machine steps are unchanged). The prints are drawn at 4096 px and shrunk to 1024 (Roblox's max size).
+- **Reason:** owner: "where is the weight label? ... they dont need rounded edges", the 6 "tuff" reference plates, the band list, and "these look blurry. it has to look like a 4k quality texture".
+- **Where:** vault `Art/Plates/plate_mesh.py`, `plate_tex.py`; Studio `GymAssets.PlatePrints`, `Shared.PlateLook`, `Config.PlateTiers`.
+- **Don't:** go back to 512 px for maps with text, or split the band pattern by tier instead of by weight.
+
+### 6 Dec (owner session) Plate rack: free loading, stable placement; spurt card dark
+- **Decision:** the plates you put on stay exactly as you loaded them (kept per machine). REMOVE takes off only the last plate. The rack never rebuilds the plates from the total while its own weight change is on the way to the server, and reopening the rack keeps your plates. The rack is placed only from things that don't move (the UIScale chain, the root, the buttons' set Position/Size, the spurt card's resting bottom), and only re-placed when those change. The GROWTH SPURT strip on a machine is dark glass (deep navy face, dark edge, alter art under a strong shade) instead of the bright blue button face.
+- **Reason:** owner: "remove my 180 lb plate and it becomes multiple 45 lbs ... IT IS SUPPOSED TO BE FREELY CUSTOMIZEABLE WEIGHTS"; "when i move my camera around, the plate menu keep moving / resizing"; the rack ran under the spurt card; "this super bright frame look bad and hard to read".
+- **Where:** `Shared.UI.PlateRack` (saved, pending, pendingFor, unitsOf, place), `StarterPlayerScripts.ProgressClient` (setStripArt + the strip's edge).
+- **Checked:** Play at 1354x801 on a test save, FlatBench. 45+25 +10 +10 stays `s:45,s:25,s:10,s:10` (the old code made 45+45). REMOVE gives `s:45,s:25,s:10`. A lift then reopen keeps it. The rack sat at y=120 under the strip (bottom 101) in 8 samples, unchanged while hovering REP and dragging the camera. 0 new errors. Not checked yet: phone size.
+- **Don't:** lay out HUD pieces from AbsoluteSize/AbsolutePosition of an animated button or a sliding group.
+
+### 6 Dec (owner session) Camera fade on plates: 30%
+- **Decision:** a plate in front of the camera fades to 30% see-through (70% still there). Other machine parts keep the full fade.
+- **Reason:** owner: "make the plate transparent by only 30% ... rn it goes completely invisible".
+- **Where:** `StarterPlayerScripts.LiftViewClear` (PLATE_FADE).
+
+### 6 Dec (funnels fork) Analytics funnels: overlaps removed, Store / PlateShop / Advent + chapter 1 added
+- **Decision:** FirstMinutes removed: every step it had was already logged by the onboarding funnel or FirstGrowthSpurt. GrowthSpurt2-6 (5 funnels) merged into one repeatable NextGrowthSpurt funnel, with a session per spurt. New repeatable funnels:
+  - Store: opened > item tapped > buy tapped > bought;
+  - PlateShop: opened > buy tapped > bought;
+  - Advent, one session a day: calendar > claim > rewards tab > bought.
+
+  Onboarding gets steps 16-29 for tutorial chapter 1, appended at the end. That makes 8 funnels plus onboarding.
+- **Reason:** owner: "setup funnels if needed. u can remove overlapping funnels". Roblox counts only 10 funnels and drops the rest; we were at 10. Nothing measured the store, the plate shop, the Advent calendar or chapter 1.
+- **Where:** `Server.Analytics` (FUNNEL 16-29, fmStep off, nextSpurtStep, SessionStep / SESSION_EVENTS). The hooks are in StoreClient, PlateForgeUI, AdventClient, PumpShopService and AdventService. Map: `Research/2026-12-06 Analytics funnels map.md`.
+- **Don't:** add a funnel without checking the count (max 10), or renumber onboarding steps: only append.
+
+### 6 Dec (worker: leaderboards) World leaderboards scroll; nothing in front of them
+- **Decision 1 (scroll):** `StarterPlayerScripts.WorldBoardsClient` moves every board's SurfaceGui (tag `LeaderboardPanel`, child `Board`) into `PlayerGui.WorldBoards` with `Adornee` = its panel (same look, same spot), and sets the panel's `CanQuery` = true (also set on the 32 tagged parts in the place). The 25-row list keeps its gold scroll bar (now inset, elastic). A panel that streams out or is destroyed (the intro set) takes its gui with it.
+- **Reason:** owner: "the leaderboards are still not scrollable". A SurfaceGui under a world part draws but gets no input. Even from PlayerGui the board got no wheel until CanQuery was on: the input ray went through the panel (CanQuery off) and hit the Backing behind it.
+- **Decision 2 (town stand):** `Workspace.Town.Feature_Leaderboards.LeaderboardStand` moved 6.2 studs forward (+X, the way it faces): pivot (-30.2, 3.91, 71) -> (-24, 3.91, 71). The plaza RoundTrees at z 54.5 / 87.5 now stand behind it, and its posts are out of the long `Plaza.Planter` they were sunk into. The intro cutscene's copy (`ReplicatedStorage.IntroSet`, 21 stand parts) moved the same way.
+- **Decision 3 (Starter Gym wall):** the 7 Christmas garland pieces that crossed the board's LEADERBOARDS header went to `ServerStorage.Removed_6Dec_LBGarland`. The wall tops out at y 16 and the board at 15.4, so there's no room above; the garland now stops at both sides of the board.
+- **Reason:** owner: "a tree is blocking some parts of leaderboard". The town's right-hand RoundTree covered the ALTERS board, and the garland covered the Starter Gym header.
+- **Checked (Play, PC 1354x801):** the wheel over ARM WRESTLING scrolled it to ranks 13-25 (CanvasPosition 0 -> 211). Screenshots in `Screenshots/2026-12-06-leaderboards/` (town before/after, oblique, top-down; Starter Gym before/after; Pro Gym already clear). 0 game errors. MapAudit on the stand: only OVERLAP with two merged plaza-cart meshes whose bounding boxes are 27 studs wide; the top-down shot shows the cart far from the stand (false positive).
+- **Not checked:** touch-drag scrolling on a real phone (it can't be simulated here; SurfaceGuis in PlayerGui with an Adornee take touch scrolling in Roblox). The place is not saved (the main session saves).
+- **Don't:** put a leaderboard SurfaceGui back under the part, or set the panel's CanQuery off; hang decor across a board's header.
