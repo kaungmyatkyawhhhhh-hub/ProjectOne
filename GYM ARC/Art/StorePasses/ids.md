@@ -20,3 +20,14 @@ Wiring notes for the Store worker:
 - No baked words except 2X / +1 / 4, so **remove the top-404 / top-350 px crop** the Store applies to pass_auto_rep / pass_vip (it would cut the new art).
 - Art is square with ~4% transparent padding; use ScaleType Fit.
 - Old ids (unused once swapped): auto_rep 130822231832547, 2x_exp 137970570833539, 2x_coins 139439539739456, vip 117186665302232, aura_pack 86171692297932, extra_trainer 109848179089518.
+
+## Candy Cane packs (7 Dec, optional extra from the brief)
+Same ChatGPT chat, sheet 5 (`raw/passart_sheet5_raw.png`, 3 in a row). Replace the DNA token art these packs reused. All 3 **Approved** in group 33151111, each delivers 512x512. Preview: `preview_canepacks.png`.
+
+| product (Config key) | key | id | size | notes |
+|---|---|---|---|---|
+| CanePack150 | cane_pack_150 | rbxassetid://81283340432338 | 512x512 | 3 candy canes tied with a green bow |
+| CanePack500 | cane_pack_500 | rbxassetid://114326834100739 | 512x512 | red sack overflowing with canes |
+| CanePack1600 | cane_pack_1600 | rbxassetid://130192232153408 | 512x512 | big heap of canes + red gift box on top |
+
+Cutter fix for this sheet: the navy-halo un-mix now also runs next to enclosed pockets (inside a cane hook), not only next to the border background. The 8 pass PNGs in `out/` are the exact uploaded versions.

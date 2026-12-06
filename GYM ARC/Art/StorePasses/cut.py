@@ -1,5 +1,5 @@
 """Cut the Store pass sheets (2 icons per 1536x1024 magenta sheet) into 512x512 transparent PNGs.
-usage: python cut.py <sheet.png> <left_key> <right_key>
+usage: python cut.py <sheet.png> <key1> <key2> [key3...]  (pieces go to equal-width columns by centroid)
 Key = median border colour; background = border flood of d<70 + soft global pocket pass;
 fringe un-mixed; pieces assigned to the half their centroid is in; 512 square, 4% pad.
 """
@@ -41,7 +41,9 @@ def key_sheet(path):
     # outline halo: the model fades the navy outline into magenta over several px.
     # Those pixels are a mix of navy N and key K: alpha = navy share, colour = N.
     N = np.array([20.0, 26.0, 56.0])
-    halo = (~bg) & (dist <= 14) & ((np.minimum(im[..., 0], im[..., 2]) - im[..., 1]) > 35) & (im[..., 2] > 90)
+    # distance to ANY keyed pixel (border background or enclosed pocket)
+    dist_any = ndi.distance_transform_edt(~(bg | (d < 110)))
+    halo = (~bg) & (dist_any <= 14) & ((np.minimum(im[..., 0], im[..., 2]) - im[..., 1]) > 35) & (im[..., 2] > 90)
     KN = K - N
     t = ((im - N) @ KN) / (KN @ KN)
     ha = np.clip(1 - t, 0, 1)
@@ -77,7 +79,7 @@ def split(rgba, keys):
     for i, (s, c) in enumerate(zip(sizes, cents)):
         if s < 60:
             continue
-        side = 0 if c[1] < w / 2 else 1
+        side = min(int(c[1] / (w / len(keys))), len(keys) - 1)
         masks[side] |= lab == i + 1
     outs = []
     for key, mk in zip(keys, masks):
@@ -99,7 +101,7 @@ def split(rgba, keys):
 
 
 if __name__ == "__main__":
-    sheet, lk, rk = sys.argv[1:4]
+    sheet, keys = sys.argv[1], sys.argv[2:]
     rgba, K = key_sheet(sheet)
-    for key, p, sz in split(rgba, [lk, rk]):
+    for key, p, sz in split(rgba, keys):
         print(key, p, "crop", sz, "key", K.round())
