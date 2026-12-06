@@ -4,9 +4,9 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS) | Since: 2026-12-06 23:42 UTC | Status: WORKING | Doing: 4 text edits in Edit, save
 Holder: phone-pass (owner phone bugs: HUD + mirror + jump sfx + PLAY centre) | Since: 2026-12-06 23:23 UTC | Status: WORKING | Doing: HUD layout, Blizzard strip, mirror Kit.Modal, prompts hidden under windows; phone Play tests
 Holder: posing-runway | Since: 2026-12-06 23:15 UTC | Status: DONE | Doing: saved v2892 (runway cooldown camera on the player); Studio in Edit; Test attrs clear; not published
-Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS) | Since: 2026-12-06 23:38 UTC | Status: WAITING (queued after posing-runway) | Doing: nothing in Studio yet
 Holder: worker payer-conversion (round 2: AUTO REP button, Starter card glass, Store passes) | Since: 2026-12-06 22:58 UTC | Status: WAITING (queued after great-christmas-event) | Doing: Studio read-only
 Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window, Frost Scarf, OPEN ALL) | Since: 2026-12-06 22:56 UTC | Status: DONE | Doing: saved v2890; Studio in Edit; Test attrs clear; not published
 Holder: dex-words | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: done, saved v2884 (see last dex-words line) (line restored by great-christmas-event: lost in a merge race; see the play-lock note)
