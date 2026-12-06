@@ -7,8 +7,16 @@ updated: 2026-12-06
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Published: v2703** (6 Dec ~11:45 local): moulded 5-100 LB bumper plates (raised rim, stepped centre, raised letters, steel hub; one mesh per weight) + new plate icons. v2700: Benny walks round his table, trainer walk paces. v2699: drag-to-scroll world leaderboards (phone). v2698: smooth Santa hat whose droop wiggles; trainer spotting fixes. Next: the owner's video; the polish list in [[Founder queue]].
+Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
+**Live: v2703** (6 Dec ~05:15 UTC, moulded plates). **Saved, gate PASSED, waiting to publish: v2718** (top of [[Founder queue]]: a live session does File > Publish, then reads the Error report).
+
+## In v2718 (6 Dec 05:58-06:45 UTC scheduled shift; [[Decisions]] 6 Dec 06:00-06:40)
+- Live error fixed: `UIBus:88 attempt to index boolean with 'IsA'` (the only new error after v2703).
+- Your coach no longer floats over / stands on the Pull-Up Bar frame (spot floor must match the lifter's floor; no cached fallback floor).
+- Benny's tutorial challenge card is solid (kit "card" surface). The Agency quick-sell bin sits clear of the rarity word. No "CLOSE ▶ CLOSE" tour word. The hidden coach's speech bubble hides with him. Stamina clamps when the max drops (no "108 / 100"). The Agency window can't stay hidden under its blur.
+- Spawn turned 15° left: Benny in view at join, not under the HUD column.
+- Launch gate passed on v2718: fresh player intro -> tutorial -> Benny -> Beach, funnel 01-20, 0 errors.
+- Next: publish v2718; Pro Flat Bench lift view (big trainer fills the top-left); post-GROW view at the Agency desk; Pro Gym GS5 -> Dante match.
 
 ## In v2693 (6 Dec, owner session + forks; [[Decisions]] 6 Dec)
 - Plate prints drawn at 4096 and sharpened to 1024 (one print per weight, 45 = 77781784742192); 8 plate tiers (220, 240 added).
