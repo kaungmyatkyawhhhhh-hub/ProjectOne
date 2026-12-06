@@ -9,8 +9,8 @@ local A = "rbxassetid://"
 
 local SETS = {
 	-- v3 (7 Dec): 4x4 dark tiles of 4 studs, seams, faint fleck (v1 "white dust" retired)
-	rubber_tile  = { name = "GA_GymRubberTile", base = Enum.Material.Rubber,     spt = 16, mean = {0.218, 0.218, 0.220},
-		ids = {80218747654400, 78658154597687, 138588037408762} },
+	rubber_tile  = { name = "GA_GymRubberTile", base = Enum.Material.Rubber,     spt = 16, mean = {0.233, 0.233, 0.235},
+		ids = {134751028489703, 78658154597687, 125255713176567} }, -- v3b: owner "white dust should be darker"
 	-- 7 Dec: the green stretching mat = turf; fixed colour (renders about 62,120,58), not old colour / mean
 	turf         = { name = "GA_StretchTurf",   base = Enum.Material.Rubber,     spt = 4,  mean = {0.674, 0.674, 0.674},
 		ids = {87710864213431, 122650167295784, 82520676802552}, color = Color3.fromRGB(92, 178, 86) },

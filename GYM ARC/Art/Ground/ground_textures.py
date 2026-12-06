@@ -97,7 +97,7 @@ def rubber_tile():
     """v3 (7 Dec, owner: "looks more like white dust scattered across the floor"): the detail comes from the TILE
     structure, not speckle. 16 studs a tile (64 px a stud) = 4 x 4 rubber tiles of 4 studs (about 1 m), thin dark seams
     (aligned to the shell's 8-stud seam strips: the texture starts at the part corner), each tile its own slight tone,
-    soft wear, and only ~4% small dark-grey fleck close to the rubber colour (visible up close, gone at the camera)."""
+    soft wear, and ~13% dark-grey fleck only a little lighter than the rubber (owner: "the white dust should be darker")."""
     rng = np.random.default_rng(611)
     T = 256  # px a tile
     y, x = np.mgrid[0:N, 0:N]
@@ -109,9 +109,11 @@ def rubber_tile():
     v = 0.22 * tone + 0.010 * g + 0.010 * big
     is_fleck = np.zeros((N, N), bool)
     fl = np.zeros((N, N))
-    ks = blob_kernels(rng, [0.8, 1.1, 1.4], 8)
-    c1 = 9000
-    fl = stamp(fl, is_fleck, rng, ks, c1, rng.uniform(0.28, 0.34, c1), True)
+    # owner 7 Dec: "i think the white dust should be darker" -> keep the amount (~13%), no white chips,
+    # dark grey only a little lighter than the rubber (0.30-0.38 on a 0.22 base)
+    ks = blob_kernels(rng, [1.0, 1.4, 1.9], 8)
+    c1 = 30000
+    fl = stamp(fl, is_fleck, rng, ks, c1, rng.uniform(0.30, 0.38, c1), True)
     v = np.where(is_fleck, fl, v)
     print('rubber_tile fleck cover %.3f' % is_fleck.mean())
     # seams: 3 px dark line centred on every tile edge (wraps), slightly darker band beside it (bevelled edge)

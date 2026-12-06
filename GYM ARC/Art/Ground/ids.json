@@ -1,10 +1,10 @@
 {
  "group": 33151111,
  "rubber_tile": {
-  "color": 80218747654400,
+  "color": 134751028489703,
   "normal": 78658154597687,
-  "roughness": 138588037408762,
-  "note": "v3 7 Dec; v1 (white-dust fleck) was 107010076245859/129035746230366/88742349411492"
+  "roughness": 125255713176567,
+  "note": "v3b 7 Dec (dark fleck ~14%, 4-stud tiles); normal from v3 (v3b normal 109180940325465 went to Reviewing); v1 white-dust ids 107010076245859/129035746230366/88742349411492"
  },
  "rubber_crumb": {
   "color": 134487799296172,
