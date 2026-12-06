@@ -49,6 +49,7 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 6 Dec: bright blue GROWTH SPURT card was hard to read -> "can a kid read every word on it at a glance?".
 - 6 Dec: Santa hat floated above the head -> try every wearable on a real player in Play, close up.
 - 6 Dec: "why are u not using fork" -> split independent fixes into parallel sessions from the start.
+- 7 Dec: progress bar with a see-through white slab on top ("another bar that is transparent white on top") -> "Is it premium?": no white overlay hacks on fills; highlights in the fill's own hue; fix the kit component.
 
 
 ## What passed with no owner help (creativity, not a recipe)

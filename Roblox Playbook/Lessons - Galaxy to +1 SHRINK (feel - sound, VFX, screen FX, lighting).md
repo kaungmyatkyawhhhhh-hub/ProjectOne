@@ -1173,3 +1173,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** computer-use `open_application "Roblox Studio"` used to bring Studio to the front for screenshots; it can start a new instance (a stray window appeared and the studio id changed).
 - **Fix:** rule in `GYM ARC/CLAUDE.md`, sent to every active worker; screenshots via MCP `screen_capture` only.
 - **Rule:** never launch or open a Studio yourself. Use only the already-open game Studio via MCP (`list_roblox_studios`, pick by name); if it isn't there, stop and report.
+
+### 7 Dec 2026, GYM ARC: progress bars had "another bar that is transparent white on top"
+- **What felt bad:** the red "40 / 40" SANTA HAT bar in the Christmas window: a milky see-through white slab over the top of the fill.
+- **Cause:** the kit's `Kit.Bar` laid a white frame at 60% transparency over the top 30% of every fill, on a fill gradient that already went 55% toward white. A "gloss" hack, never studied against real games.
+- **Fix:** progress bar study (`GYM ARC/2026-12-07 GYM ARC - Progress bar study.md`), then `Kit.Bar` rebuilt once (dark inset track, two-tone fill in its own colour, pill ends with a min width, tween + one-shot shine on gain), hand-built bars routed through `Kit.PaintFill` / `Kit.PaintTrack`.
+- **Rule:** progress bars: no see-through white top slab, ever. Highlights are in the fill's own hue (a lighter top band with a crisp edge) or a thin painted line inset from the ends. Study first (Owner eye + Reference study), and fix the kit component, never one bar.
