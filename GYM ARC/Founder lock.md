@@ -6,7 +6,7 @@ tags: [gymarc, founder]
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window phone fit, Frost Scarf) | Since: 2026-12-06 22:38 UTC | Status: WAITING (queued after plates-vip, payer-conversion, posing-runway) | Doing: Studio untouched
 Holder: posing-runway | Since: 2026-12-06 22:37 UTC | Status: WAITING (queued after the others) | Doing: runway staged camera + faster show; Studio read-only so far
-Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: WORKING | Doing: PlateRack shows next 5 locked plates + need tag; phone 896x414/844x390 + PC
+Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: DONE | Doing: saved v2879, Studio in Edit, Test attrs clear, not published
 Holder: armwrestle-ui | Since: 2026-12-06 22:28 UTC | Status: DONE | Doing: saved v2878 (Benny call-out card, no stool prompts, no prompts in matches); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion | Since: 2026-12-06 22:28 UTC | Status: WAITING (queued after armwrestle-ui) | Doing: Starter Pack until bought + first-buy bonus + offer logging (short hold)
 Holder: worker playtime | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after payer-conversion) | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
