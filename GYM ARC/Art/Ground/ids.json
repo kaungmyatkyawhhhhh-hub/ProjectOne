@@ -1,0 +1,9 @@
+{
+ "group": 33151111,
+ "rubber_tile":  {"color": 90005003098240, "normal": 114312692597305, "roughness": 120223554868544},
+ "rubber_crumb": {"color": 134487799296172, "normal": 91219846118848, "roughness": 126271438667576},
+ "oak_platform": {"color": 110178140972726, "normal": 84542457258142, "roughness": 130371557750969},
+ "pavers":       {"color": 87583959911198, "normal": 90883242822710, "roughness": 97716443340035},
+ "sidewalk":     {"color": 93360123082440, "normal": 117295419483118, "roughness": 92172382608921},
+ "asphalt":      {"color": 92976894390503, "normal": 128949905350492, "roughness": 101792821654954}
+}
