@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker playtime | Since: 2026-12-06 23:58 UTC | Status: WORKING | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
 Holder: worker payer-conversion (round 2: AUTO REP button, Starter card glass, Store passes + new art) | Since: 2026-12-06 23:44 UTC | Status: DONE | Doing: saved v2900; Studio in Edit; Test attrs clear; not published
 Holder: phone-pass (owner phone bugs: HUD + mirror + jump sfx + PLAY centre + root cause) | Since: 2026-12-07 01:05 UTC | Status: DONE | Doing: saved v2897; Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-06 23:44 UTC | Status: WAITING (queued after phone-pass, great-christmas-event, payer-conversion) | Doing: nothing in Studio
@@ -15,7 +16,6 @@ Holder: dex-words | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: done, sa
 Holder: worker payer-conversion | Since: 2026-12-06 22:39 UTC | Status: DONE | Doing: saved v2883 (Starter until bought from GS2+8 min, first-buy bonus, offer logging); Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: DONE | Doing: saved v2879, Studio in Edit, Test attrs clear, not published
 Holder: armwrestle-ui | Since: 2026-12-06 22:28 UTC | Status: DONE | Doing: saved v2878 (Benny call-out card, no stool prompts, no prompts in matches); Studio in Edit; Test attrs clear; not published
-Holder: worker playtime | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after payer-conversion) | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
 Holder: worker playtime | Since: 2026-12-06 22:17 UTC | Status: DONE | Doing: play study done (no edits, nothing saved); paused, will take it again to build
 Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
 Holder: founder shift (scheduled) | Since: 2026-12-07 11:28 UTC | Status: DONE (no Studio used) | Doing: non-Studio only (studio-queue is still active in Studio Play at 11:35 UTC): v2871 Error report in Creator Hub
