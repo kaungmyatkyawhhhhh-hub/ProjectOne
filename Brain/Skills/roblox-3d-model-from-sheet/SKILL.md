@@ -22,6 +22,12 @@ description: "Use when making a 3D model (shark, fish, creature, prop) for a Rob
 - Build at the object's real aspect (not a unit cube that Roblox stretches), so smooth normals stay right.
 - Budget ~3k tris: 32 sides at the hub, 48 at the rim (the silhouette), bridged on a flat annulus; letters on the face the game shows.
 
+**Wearable import gotchas (7 Dec 2026, GYM ARC Blizzard Crown):**
+- In a multi-piece Accessory template kept outside workspace, WeldConstraints don't hold when it's cloned: the pieces stay at the template's spot. Use `Weld` with `C0 = handle.CFrame:ToObjectSpace(part.CFrame)`.
+- Blender +Y front imports as the handle's local +Z, so rotate the HatAttachment 180° about Y.
+- Fit the height in Play on an R15 head: move the attachment y until the band sits on the forehead, not the eyebrows.
+- An Open Cloud "Decal" upload id is not an image id. `InsertService:LoadAsset(decalId)` gives the Decal's Texture id; use that for ImageLabels.
+
 **OWNER RULE (9 Nov): ALL models must be HIGH QUALITY.** No placeholder or "good enough" model ever ships; a model is done only when every gate in step 4 passes, it looks Fisch-level from the game camera, it moves smoothly, it works in Studio, and the owner approves it. The full checklist is in the game's home note (MEGA BITE: "RULE: ALL models must be HIGH QUALITY").
 
 The owner's rules: no Creator Store models, no AI model generators (Meshy, Tripo, Hyper3D, Hunyuan). Claude is the artist. ChatGPT is fine for 2D design sheets. Read first: vault `Brain\00 BRAIN.md`, the game's art notes (for MEGA BITE: `Shark art research`, `Art style guide`), and `Roblox Playbook\Research notes\MEGA BITE\2026-11-09 Research - Blender modelling skills for Claude.md`.
