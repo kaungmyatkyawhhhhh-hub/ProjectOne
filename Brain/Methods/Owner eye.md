@@ -51,5 +51,6 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 6 Dec: "why are u not using fork" -> split independent fixes into parallel sessions from the start.
 
 
-## What passed with no owner help (copy this)
-- 7 Dec: the CANDY CANES! first-time card (great-xmas-event worker, made by itself; owner: "omg we are finally improving ... made a ui by itself without needing my help for visual reworks"). Why it worked: kit glass card with a gold edge, one big hero object on the left with the reward ("+5 FIRST LIFT BONUS"), a bold white title, 2 short lines each with an icon + a heavy italic headline + one small grey line ("LIFT = CANDY CANES" / "Every lift fills the bar. Full bar = 1 cane"), the real goals shown as item art with a count bar (Santa Hat 5/40, Frost Titan Skin 5/750), the world dimmed behind, one "TAP TO CONTINUE". It came from blind kid sims ("what is a cane?"): teach the word in the game, the first time it is earned.
+## What passed with no owner help (creativity, not a recipe)
+- 7 Dec: the CANDY CANES! first-time card (great-xmas-event worker, made by itself; owner: "omg we are finally improving ... made a ui by itself without needing my help for visual reworks"). Then the owner corrected me for calling it a recipe to copy: "u know that was something called Creativity ... if another one is exactly same with this one, that wouldnt mean creativity".
+- **Rule:** never clone an approved screen as a template. What passed was the THINKING: start from what this player doesn't know yet (blind kid sims), then invent a layout that fits this one moment, inside the kit's style (kit frames, buttons, fonts). Each new screen gets its own fresh idea; the kit stays the same, the design doesn't.
