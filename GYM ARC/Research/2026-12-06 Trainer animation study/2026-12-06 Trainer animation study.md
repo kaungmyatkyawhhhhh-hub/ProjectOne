@@ -59,3 +59,12 @@ Owner, 6 Dec: "also trainers animations still suck so rework all trainers animat
   - waist ±3° and the arm breathing ±1.3° on top.
   - Matches the plan (weight shift 6-8 s, breathing on top). No console errors from the trainer scripts.
 - Not yet seen in Play: the spot on your reps (the fresh test player never got onto the deadlift in the 5-min slot), the gestures, and the live Trainers-screen tile. Those were checked only by a 900-frame Edit run on an R15 clone (every style and gesture, no errors, no frame snaps apart from the 29°/frame fist-pump punch).
+
+## Checked, round 2 (6 Dec, owner: "do all of them and play run at the end")
+Play run (fresh player, ~4 min) plus Edit checks:
+- **Spot on the overhead press:** at rest he holds palms up, elbows ~90° and knees soft. Each rep his hips sink 0.77 studs with the bar (about 0.4 s down, 0.3 s up), then settle back. Screenshot: `play_trainer_spotting_ohp.jpg`. Side by side with the real spotters and Gym League: `compare_reference_vs_ours.jpg`.
+- **Rep clap / record cheer:** the error at TrainerFollowClient line 560 is gone. The four clap/pump calls ran before the `TrainerMotion` require, so the require moved to the top of the script. No console errors in the second run.
+- **Crunch bench:** the trainer held his deepest spot crouch, because curl, crunch and other "contract" lifts rest at full depth. MachineClient now feeds the spot only on press, squat and hinge lifts (real spotters don't spot curls). On other lifts he watches and nods.
+- **Clap during a spot:** the hip flipped between the spot's legs and the gesture's every frame (14 -> 35 -> 9 -> 46°). Now the spot owns the legs and hip drop, and the gesture keeps the arms and chest. In an Edit run of 240 frames the biggest hip change per frame is 0.75°.
+- **Walk / run:** the Bold run clip plays at 0.82-0.91x while he moves at 16-18 studs/s (the speed follows his velocity). Not checked frame by frame for foot slide.
+- **Trainers screen live tile:** the screen stays hidden for a brand-new player, so it was tested in Edit with a stand-in R15 model. It renders in a WorldModel and the joints move (breathing, shoulder 40 -> 42° in 1.5 s). Screenshot: `edit_live_portrait_tile.jpg`. Not yet seen with a real trainer in Play.

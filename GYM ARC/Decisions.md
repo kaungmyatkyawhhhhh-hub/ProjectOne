@@ -891,3 +891,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `Shared.TrainerMotion`, `TrainerFollowClient` (ANIM, emote, jabs, flexPose, the Stepped loop; clap / pump calls), `Shared.LiftMotion.Live`, `MachineClient` (1 line), `UI.TrainerPortrait` (opts.live), `UI.TrainerTile` (big tiles live). Backups: `ServerStorage.AnimRework_Before6Dec`.
 - **Don't:** go back to Roblox's stock emotes for trainers; move a gesture without anticipation and settle; let a trainer stand still while his player lifts.
 
+
+### 6 Dec (worker: exercise animations) Trainer rework: Play-test fixes + lift VFX key-pose sheet
+- **Decision:** a trainer spots (sinks with your rep) only on press, squat and hinge lifts. On curls, rows, crunches and other core lifts he watches and nods. While he spots, a clap or pump moves only his arms and chest. The lift-effects shock ring is now 7.6 studs (core 5.4) and the crack 8, down from 15 / 10.
+- **Reason:** in Play, the crunch bench (it rests at full depth) held him in his deepest crouch, and a clap during a spot made his legs flicker. The key-pose sheet check (Gemini sheet vs Blender keyframes at game sizes) showed the 15-stud ring reading as a white disc, while the build spec says 7.2 wide.
+- **Where:** MachineClient (`animate`: LiftMotion.Live), Shared.TrainerMotion (gesture dip), TrainerFollowClient (require moved to the top), Shared.VFX.LiftFX (ring and crack sizes). Sheet: `Art/VFX/sheet/liftvfx_keypose_sheet_gemini.jpg`. Compare: `Art/VFX/keycheck/compare_sheet_vs_blender_fixed.png`.
+- **Checked:** Play: overhead-press spot sinks 0.77 studs per rep, no console errors. Edit: hip change at most 0.75° per frame. Blender keys match the sheet's timing at all 8 frame times.
+- **Don't:** feed the spot a contract pose's depth (1 = relaxed at rest). Don't let a gesture write the legs while the trainer is spotting.
