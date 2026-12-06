@@ -1107,3 +1107,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - **Cause:** I swapped the big tiles to a live 3D rig in a ViewportFrame, which breaks the owner's no-ViewportFrame rule.
   - **Fix:** the picture, kept alive with image motion (breath scale, bob, tilt).
   - **Rule:** never show a character through a ViewportFrame. Use pictures plus UI tweens, and the fallback is another picture, never a 3D rig.
+- **Plates through the rack (GYM ARC, 7 Dec):**
+  - **Felt bad:** at the bottom of a kid's squat the big outer plate cut into the rack's grey storage horn, on every squat rack in the game.
+  - **Cause:** clearance was checked with the bar on the rack and with grown-up avatars; the rack horns are inside a mesh with CanQuery off, so overlap queries never saw them.
+  - **Fix:** a ray scan of the whole rep path (smallest avatar, biggest plates, meshes switched to CanQuery for the scan) found 21 racks; the squat stance moved 0.35 forward and two floating storage pegs went back on their posts.
+  - **Rule:** check any moving prop along its whole path with the smallest and biggest body and the biggest load. And a Studio test switch set in Edit leaks into every later Play, including another session's: set it on the Server during your own Play, or clear it the moment you stop.
