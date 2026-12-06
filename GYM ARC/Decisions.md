@@ -1096,3 +1096,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - 0 game script errors. Test attributes cleared, Studio in Edit.
 - **Not checked:** deadlift / row / OHP in Play (I couldn't get onto the deadlift before the 5-minute limit; their Edit numbers are clean); the real Trainers / Agency screens opened by tapping (the tap didn't open them in the Play test; the components were built directly instead); a real phone.
 - **Don't:** animate a lift by blending joint angles from top to bottom (the bar drifts, the feet slide); put the slow part of a rep at the top; show any trainer through a ViewportFrame.
+
+## 6 Dec ~16:25 UTC Top bar and HALL OF FAME strip (owner screenshots; v2743 published)
+- **Decision:** (1) The CANDY CANES counter is off the top bar (AdventClient: a stub; canes that fly up go to the XMAS tile). (2) TopBar.makeRoom: while a left TopbarPlus pill (e.g. the POSING SHOW timer) would reach the tile row, the leftmost tiles (TOP, then XMAS ...) step aside (attribute SteppedAside) and come back when there is room. (3) ProgressClient: the HALL OF FAME strip gets a dark graphite face (CanvasGroup HallFace + a faint gold wash) under its gold edge, like the NEXT card.
+- **Reason:** owner: "what is this??" (a candy cane + "0" pill covering the TOP tile) and "the hall of fame ready button dont match at all with the other one in the bottom". The strip and the NEXT card are the same blue Quiet plate; the NEXT card only reads dark because its alter art + a black shade cover it.
+- **Where:** StarterPlayerScripts.AdventClient, Shared.UI.TopBar, StarterPlayerScripts.ProgressClient.
+- **Checked:** Play in Studio (705 px wide): with the posing timer on, TOP/XMAS/DAILY stepped aside, no overlap; the strip on a test copy beside the NEXT card: dark card, gold edge.
+- **Not checked:** a real phone; the strip in a real Alter 15+ save.
+- **Don't:** add any new TopbarPlus left pill without checking it against the tile row; give a HUD card the plain Quiet plate and expect it to look dark.

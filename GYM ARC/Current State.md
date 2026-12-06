@@ -8,7 +8,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Live: v2735** (6 Dec ~09:30 UTC): v2722-v2731 shift fixes + bar jacks moved out of the plates + every storage plate restacked on a peg clear of posts, floors and other plates ([[Decisions]] 6 Dec). Error report after v2735 not read yet.
+**Live: v2743** (6 Dec ~16:25 UTC): v2735 (plate restack, bar jacks) + realistic lift motion and trainer pictures back (no ViewportFrames) from the animations session + HUD: no Candy Canes pill on the top bar, top tiles step aside for left pills, HALL OF FAME strip on a dark face ([[Decisions]] 6 Dec). Error report not read yet.
 **Saved, not published: v2741** (6 Dec ~10:30 UTC): realistic barbell lifts (bar over the mid-foot, planted feet, bench J-curve, brace + sticking point) and trainer pictures never 3D again (big tiles breathe as pictures). [[Decisions]] 6 Dec ~10:30.
 
 ## In v2722-v2731 (6 Dec 07:57-08:40 UTC scheduled shift; [[Decisions]] 6 Dec 08:10 / 08:20 / 08:27 / 08:33)
