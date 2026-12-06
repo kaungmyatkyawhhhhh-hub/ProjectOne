@@ -10,6 +10,14 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Waiting to publish: v2679** (saved 6 Dec ~02:55 UTC). The v2665 gate passed (00:50 UTC); v2679 needs the gate re-run first (spawn pad moved, LiftViewClear / Spotlight / StoryClient changed). A scheduled run can't press File > Publish: a live session re-runs the gate, publishes, then reads the Error report.
 
+## In v2690 (6 Dec, worker: exercise animations + lift VFX; [[Decisions]] 6 Dec "animations = the exercise")
+- Players keep their OWN walk / idle / run / jump (AnimSwapService removed). NPCs keep Shared.AnimIds.
+- Every lift family (Press / Squat / Hinge / Pull / Curl / Core) has a setup on sit-down, an idle on the machine, a rep with a strain hold near the top, and a CRITICAL rep (deeper coil, faster drive, a shaking hold, then the pop): `Shared.LiftMotion`.
+- Lift VFX modelled + animated in Blender (`Art/VFX/lift_vfx.py`): CRITICAL = ring + lava crack + shards + gold aura + speed lines; heavy reps = faint aura + sweat drops; set done = steam. `Shared.VFX.LiftFX`. Test switch: workspace `TestCritical` (Studio only).
+- VFX v2 built from a Gemini design sheet + build spec (roblox-3d-model-from-sheet): 3-layer crack, crest ring, slab shards, flame auras; Model 105420957548395.
+- Bench / incline (owner): idle no longer dips the bar; feet go on the floor outside the pad, knees out; short avatars go up on their toes.
+- Not yet seen in Play by eye: squat / pull-up / curl setups (curves checked). Others don't see your CRITICAL yet (no server flag for them).
+
 ## In v2671-v2679 (6 Dec 02:00-02:55 UTC scheduled shift 2; [[Decisions]] 6 Dec 02:00 / 02:25 / 02:45 / 02:50)
 - Coral -> Pro Gym played on a GS3 save at 844x390: story lines hide under the roll; NPC tags hide in story shots; boss / result / READY TO GROW cards solid (4% see-through); NEXT BOSS card says ARM WRESTLE at the boss; view turns behind you after a boss match; MY TRAINERS picture off the EQUIPPED line; spawn pad moved off Benny (8x12 at x 6).
 - Lift view hides parts in the way whole (no 75% ghosts). MEGA GIFT LIFT: GO puts you between the canes facing the present, view turned, own tag hidden, LIFT bar holds the top lane.

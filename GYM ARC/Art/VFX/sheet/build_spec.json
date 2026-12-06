@@ -1,0 +1,220 @@
+{
+  "target_scale": {
+    "unit": "studs",
+    "lifter_height_studs": 5.5,
+    "origin_anchor": "lifter_feet_ground_contact"
+  },
+  "triangle_budget": {
+    "max_total_triangles": 4000,
+    "allocated_triangles": 3460,
+    "per_piece": {
+      "ShockRing": 640,
+      "GroundCrack": 720,
+      "DebrisShard_1": 160,
+      "DebrisShard_2": 160,
+      "DebrisShard_3": 160,
+      "PowerAura_Shell_A": 520,
+      "PowerAura_Shell_B": 480,
+      "SpeedLines": 360,
+      "SweatDrop": 260
+    }
+  },
+  "pieces": {
+    "ShockRing": {
+      "outer_size_studs": {
+        "width": 7.2,
+        "height": 0.9,
+        "depth": 7.2
+      },
+      "proportions": {
+        "inner_to_outer_radius_ratio": 0.56,
+        "cross_section_thickness_ratio": 0.28,
+        "wobble_amplitude_ratio": 0.04,
+        "inner_face_slope_deg": 72,
+        "outer_tail_taper_ratio": 0.35
+      },
+      "colours_hex_per_tone": [
+        "#FFFDF2",
+        "#F5D48E",
+        "#C7924A"
+      ]
+    },
+    "GroundCrack": {
+      "outer_size_studs": {
+        "width": 8.0,
+        "height": 0.25,
+        "depth": 8.0
+      },
+      "proportions": {
+        "main_crack_count": 7,
+        "branch_count": 9,
+        "crack_width_pct_of_radius": 7.5,
+        "dark_edge_vs_glowing_core_ratio": 0.55,
+        "crater_radius_pct": 22.0
+      },
+      "colours_hex_per_tone": [
+        "#FFD25A",
+        "#FF6A1A",
+        "#3A1614"
+      ]
+    },
+    "DebrisShard": [
+      {
+        "id": "DebrisShard_1",
+        "outer_size_studs": {
+          "width": 1.15,
+          "height": 0.36,
+          "depth": 0.95
+        },
+        "proportions": {
+          "length_to_width_ratio": 1.21,
+          "width_to_thickness_ratio": 2.64,
+          "length_to_thickness_ratio": 3.19,
+          "bevel_pct": 14.0
+        },
+        "colours_hex_per_tone": [
+          "#8E9299",
+          "#676B72",
+          "#44474D"
+        ]
+      },
+      {
+        "id": "DebrisShard_2",
+        "outer_size_studs": {
+          "width": 1.05,
+          "height": 0.34,
+          "depth": 0.88
+        },
+        "proportions": {
+          "length_to_width_ratio": 1.19,
+          "width_to_thickness_ratio": 2.59,
+          "length_to_thickness_ratio": 3.09,
+          "bevel_pct": 15.0
+        },
+        "colours_hex_per_tone": [
+          "#8E9299",
+          "#676B72",
+          "#44474D"
+        ]
+      },
+      {
+        "id": "DebrisShard_3",
+        "outer_size_studs": {
+          "width": 0.92,
+          "height": 0.3,
+          "depth": 0.78
+        },
+        "proportions": {
+          "length_to_width_ratio": 1.18,
+          "width_to_thickness_ratio": 2.6,
+          "length_to_thickness_ratio": 3.07,
+          "bevel_pct": 12.0
+        },
+        "colours_hex_per_tone": [
+          "#8E9299",
+          "#676B72",
+          "#44474D"
+        ]
+      }
+    ],
+    "PowerAura": {
+      "Shell_A": {
+        "outer_size_studs": {
+          "width": 4.9,
+          "height": 7.6,
+          "depth": 4.9
+        },
+        "proportions": {
+          "max_width_to_height_ratio": 0.64,
+          "widest_point_pct_of_height": 42.0,
+          "top_above_head_studs": 2.1,
+          "flame_tongue_count": 7
+        },
+        "colours_hex_per_tone": [
+          "#FFF4B8",
+          "#F6C453",
+          "#D4822A"
+        ]
+      },
+      "Shell_B": {
+        "outer_size_studs": {
+          "width": 3.6,
+          "height": 6.4,
+          "depth": 3.6
+        },
+        "proportions": {
+          "max_width_to_height_ratio": 0.56,
+          "widest_point_pct_of_height": 38.0,
+          "top_above_head_studs": 0.9,
+          "flame_tongue_count": 5
+        },
+        "colours_hex_per_tone": [
+          "#FFF8CE",
+          "#FAD06A",
+          "#DF9232"
+        ]
+      }
+    },
+    "SpeedLines": {
+      "outer_size_studs": {
+        "width": 5.8,
+        "height": 2.2,
+        "depth": 5.8
+      },
+      "proportions": {
+        "blade_count": 12,
+        "blade_length_to_width_ratio": 9.5
+      },
+      "colours_hex_per_tone": [
+        "#FFFDF5",
+        "#F3D28A",
+        "#B98646"
+      ]
+    },
+    "SweatDrop": {
+      "outer_size_studs": {
+        "width": 1.15,
+        "height": 1.65,
+        "depth": 0.75
+      },
+      "proportions": {
+        "tip_to_round_ratio": 0.58
+      },
+      "colours_hex_per_tone": [
+        "#E1F5FF",
+        "#8AD2F5",
+        "#488BB8"
+      ]
+    }
+  },
+  "timing_frames_seconds": [
+    {
+      "frame": 0,
+      "label": "anticipation_aura_rising",
+      "start_sec": 0.0,
+      "duration_sec": 0.14,
+      "end_sec": 0.14
+    },
+    {
+      "frame": 1,
+      "label": "white_hot_impact_ring_and_crack_snap",
+      "start_sec": 0.14,
+      "duration_sec": 0.08,
+      "end_sec": 0.22
+    },
+    {
+      "frame": 2,
+      "label": "ring_widening_and_shards_flying",
+      "start_sec": 0.22,
+      "duration_sec": 0.18,
+      "end_sec": 0.4
+    },
+    {
+      "frame": 3,
+      "label": "fading_crack",
+      "start_sec": 0.4,
+      "duration_sec": 0.35,
+      "end_sec": 0.75
+    }
+  ]
+}
