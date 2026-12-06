@@ -5,6 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
-Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
-Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
-Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
+Holder: founder shift (scheduled) | Since: 2026-12-07 11:28 UTC | Status: DONE (no Studio used) | Doing: non-Studio only (studio-queue is still active in Studio Play at 11:35 UTC): v2871 Error report in Creator Hub
+Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE | Doing: saved v2872 (TOO HEAVY one number, RoofCameraClient, Dex/roll art preload); Studio in Edit; Test attrs clear; not published
+Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status: DONE | Doing: saved v2871: real materials on 6,836 gym parts (GA_PaintedSteel, GA_BrushedMetal, GA_CastConcrete, GA_Vinyl, GA_EggshellPlaster, GA_Canvas + reused GA_RubberCrumb, GA_PlatformOak); Studio in Edit; not published
+Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUBLISH v2872 (3 live fixes) (published v2872)
