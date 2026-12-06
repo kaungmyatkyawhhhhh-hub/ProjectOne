@@ -1123,3 +1123,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** I placed the feet at one fixed spot (leg length x 0.1 past the hips) without checking the bench height. Roblox legs are short for our benches (the hips sit at 0.9x leg length above the floor on the Pro bench), so the knee angle came out of the bench, not out of a real setup. The ankle stayed at 0, so a leaning shin would have tipped the foot.
 - **Fix:** solve the feet from the hip height. Feet go a little behind the knees, the thighs slope down, the ankle undoes the shin lean and the knee spread, so the soles stay flat. On a low bench the feet walk forward. A short lifter who can't reach the floor hangs with a relaxed bend, on the toes.
 - **Rule:** for any seated or lying pose, measure in Play on the smallest (4'0") and the biggest avatar: knee angle, thigh slope, foot behind or ahead of the knee, sole flat (toes and side tilt 0), lowest corner on the floor, slide 0. One avatar size proves nothing.
+
+## 2026-12-06 GYM ARC: plates sinking into the deadlift platform (founder shift, found by Claude)
+- **Felt bad:** with the biggest (forged) plate the deadlift's plates went 0.27 studs into the platform at rest and at the bottom of every pull; on the Powerlifting platforms even the plain 45s went 0.10 in.
+- **Cause:** every floor bar's rest height was set once for a 2.3-stud plate, while plates now run to 3.06 studs. Earlier checks used the plates on screen, not the biggest a player can load.
+- **Fix:** the bar's rest follows the biggest loaded plate (PlateClient `PlateLift` -> MachineClient barRest), only for bars that rest on the floor.
+- **Rule:** any check of a thing that changes size (plates, stones, avatars) runs at the SMALLEST and the BIGGEST size, found by looping over the real config, never the one on screen.
