@@ -1053,3 +1053,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - **Where:** StarterPlayerScripts.MachineClient frameCamera (angles).
 - **Checked (Play, 844x390):** fresh tutorial join to the Flat Bench, 0 errors. Tutorial bench straight-on: body, bar and the row of benches symmetric, nothing at the lens. Pro Flat Bench straight-on: bar, both plates, arms, Coach Lou spotting at your head.
 - **Don't:** trust a "preload" without checking it passes instances.
+
+### 6 Dec 08:33 UTC (scheduled founder shift) The Coral lesson's GO button waits while you lift (v2731 saved)
+- **Decision:** CoralTrainersClient hides its GO TO TRAINER AGENCY button while you're on a machine (MachineHud enabled); it shows again when you stand up.
+- **Reason:** on the Pro Flat Bench the big gold button sat mid-screen right over your lifting body.
+- **Where:** StarterPlayerScripts.CoralTrainersClient step(), phase "desk".
+- **Checked (Play, 844x390, GS4 save, Benny + Coral beaten):** standing after Dex's line: button shown; on the Pro Flat Bench: hidden, body and bar clear; 0 game errors.
+- **Tried and reverted:** a LoadingScreen change that kept a PLAY tap made before its handler connects. In Studio the handler connects at once (0.000 s gap measured), so the change couldn't be proven; the "lost" PLAY taps were the test tool (its first click after a Play start only focuses Studio). Source back to the old lines.
