@@ -45,3 +45,19 @@ Owner sent 6 photos (Torque on a plate tree, Rogue fleck 45 LB, Fringe Sport swi
 - **Pattern on the rubber**: black camo blobs on a colour (Rogue, Vulcan, Ritfit), small coloured flecks on black (FITNESS), swirl (Fringe). Torque: solid colour with yellow text.
 - Square edge, flat face, the text in one contrasting ink (white, or yellow / teal).
 Built to this in `Art/Plates/plate_tex.py` v3 (camo on the coloured bumpers, flecks on the black 65 / 100 LB plates).
+
+## Moulded detail (6 Dec, owner: "im pretty sure that 5-45 lb plate is not just a flat plate and it have some designs and details in the model")
+Our v6 bumper was a flat disc with the ring, brand and weight only PAINTED. Real moulded plates (Rogue training / HG, Titan, Sunny, Tru Grit; the owner's 6 "tuff" photos; Olympic iron plates) carry the detail in the RUBBER. Sizes as a share of the diameter D (45 LB: D 450 mm):
+| detail | real | share of D | in our mesh |
+|---|---|---|---|
+| square outer edge, small chamfer | ~3 mm chamfer | 0.6% | 0.5% chamfer, edge stays square (owner: "they dont need rounded edges") |
+| **rim lip** on each face (raised band at the edge, "for easy handling") | ~25-30 mm wide, ~2-3 mm proud | 6% wide, 0.5% proud | r 0.465-0.5, proud ~1/8 of the thickness |
+| **outer band** (the lettering field) | flat | r 0.24-0.465 | flat, brand + weight sit on it |
+| **stepped / recessed centre** (the "ring at half the radius" = the step edge, the reinforcing inner disc) | ~2-4 mm down | step at r ~0.24 | recessed ~1/8 of the thickness, a 45 deg step wall |
+| **raised lettering** (Rogue training plates: raised; Rogue LB 2.0: debossed) | ~1-1.5 mm proud | 0.3% | brand + weight raised ~1/10 of the thickness (exaggerated so it reads at game distance), print ink only on the tops |
+| **groove ring** round the hub | ~3 mm groove | r 0.14 | one V groove just outside the insert |
+| **steel insert** (hub), proud of the rubber, bevelled lip, no bolts on the owner's refs | 50.4 mm bore, ~110 mm insert | bore r 0.056, insert r 0.125 | proud ~1/6 thickness, bevelled lip |
+- Top Roblox gym game (Power Lifters, `Gym games study 2026-12-04/09_powerlifters_plate_closeup.png`): a coloured raised **rim band** (yellow on the green 10 KG), a recessed face, a proud grey hub, the brand arched in the band and the weight left and right. The rim band is what makes it read as a real plate at a glance; text there is only painted.
+- Iron change plates (5, 10 lb) have the deepest moulding (a raised outer rim and raised letters in a deep recess); we keep one bumper style across 5-100 so the set matches, scaled to each plate's real size.
+- Sources: [Titan 45 lb crumb bumper (raised lip)](https://titan.fitness/products/45-lb-single-crumb-rubber-bumper-plate), [Rogue LB Training 2.0 guide (recessed letters)](https://support.roguefitness.com/hc/en-us/articles/47269376266388-Product-Guide-Rogue-LB-Training-2-0-Plates), [Rogue black training plates (raised letters, rim stripe)](https://www.roguefitness.com/ca/rogue-black-training-lb-color-stripe-plates), [Bells of Steel 45 lb bumpers](https://www.garagegymreviews.com/?p=155667), [Wikipedia: weight plate](https://en.wikipedia.org/wiki/Weight_plate).
+- Built in `Art/Plates/plate_mesh_v2.py` (one mesh per weight; the letters are traced from the print map so the ink lands on them).

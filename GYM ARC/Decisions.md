@@ -930,3 +930,25 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 ### 6 Dec (worker: animations) Trainer walk paces match the Bold clips
 - **Decision:** TrainerFollowClient WALK_PACE 7, RUN_PACE 9, RUN_FROM 14. The Bold walk/run clips cover about half the ground of the stock ones, so the trainer's feet slid.
 - **Checked (Play):** planted-foot slide p25 9.6 -> 4.3 studs/s, about the player's own. Published in v2700.
+
+### 6 Dec (worker: plates) Moulded bumper plates: real lip, step, boss, groove and raised letters
+- **Decision:** the bumper plates (5, 10, 25, 35, 45, 55, 65, 75, 100 LB) are one moulded mesh per weight (`GymAssets.PlateMeshes.bumper_N`). Each has a raised rim lip (r 0.445-0.5), a deep lettering band (0.59 T) and a raised centre boss (0.87 T) stepping up at r 0.245. That step is the ring we used to paint. There is also a V groove round the hub and a proud steel insert with a bevel and a steel bore, flush with the lip.
+  - "GYM-ARC" and the weight are real raised letters on the outer (+X) face, 0.10 T proud, traced from the print's own ink, so the print's ink sits on them. The back face keeps the flat print.
+  - Each plate is 2.7k-3.0k triangles. The edge stays square with a 0.006 D chamfer (owner earlier: "they dont need rounded edges").
+  - PlateLook gives bumpers the shape "Mesh:bumper_N", so PlateClient pools per weight. The 380 static machine plates got the same mesh (ApplyMesh, attribute `MouldedV2`).
+  - New print maps drop the painted ring. The plate shop and rack icons (PlateArt lb5-lb100) were re-rendered from the new meshes.
+- **Reason:** owner: "im pretty sure that 5-45 lb plate is not just a flat plate and it have some designs and details in the model". Study: `Research/2026-12-06 Real plates and barbells study`, section "Moulded detail".
+- **Where:**
+  - Vault: `Art/Plates/plate_mesh_v2.py`, `trace_ink.py`, `plate_gates_v2.py`, `iou_v2.py`, `sheet/plate_moulded_sheet.png`, `sheet/build_spec.json`.
+  - Studio: `Shared.PlateLook` (BumperMesh, Specs, Apply), `GymAssets.PlateMeshes`, `GymAssets.PlatePrints`, and `Shared.UI.PlateArt.Images`.
+  - Mesh assets (group): 5 90990172616148, 10 99866936082518, 25 89734245444980, 35 132320251718002, 45 78958369101559, 55 100518001822322, 65 97982921885194, 75 113844358932423, 100 116478170471350.
+- **Checked:**
+  - Section IoU against the sheet is 0.907 and front IoU 0.979. The sheet's rings are step 0.244 and lip 0.444, and ours are 0.245 and 0.445.
+  - 0 backface pixels in 6 views × 9 plates, 0 coplanar clashes, 0 non-manifold edges. The only open edges are the letter bases, sunk into the band.
+  - Old vs new renders are in `Art/Plates/check/`, and Studio Edit shows the bench plates.
+- **Rollback:**
+  - Delete `GymAssets.PlateMeshes`. PlateLook then falls back to `"Mesh"` = the old PlateMesh.
+  - On parts with `MouldedV2`, run `ApplyMesh(GymAssets.PlateMesh)` and keep their Size.
+  - Set each PlatePrints SA's ColorMap back to its `ColorMapV4` attribute.
+  - Old icon ids are in the PlateArt comment.
+- **Don't:** go back to painted rings and flat lettering on a moulded object. Don't build the letters from a font by hand: trace them from the print, or the ink won't sit on them. Gemini's written spec called the centre "recessed"; its own section shows a raised boss, and the sheet wins.

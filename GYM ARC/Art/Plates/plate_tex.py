@@ -217,9 +217,16 @@ def colour_map(kind, lb, hexcol):
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
-    # the moulding ring at about half the radius: a dark line with a light line inside = a groove
-    for r, c, w in ((0.262, (12, 12, 14, 150), 3), (0.255, (255, 255, 255, 70), 2)):
-        d.ellipse((C - R(r), C - R(r), C + R(r), C + R(r)), outline=c, width=int(w * K))
+    if kind == "bumper":
+        # (6 Dec v5, owner: "5-45 lb plate is not just a flat plate") the bumpers' ring, brand and weight are MODELLED now
+        # (plate_mesh_v2.py traces the letters from this ink mask, so the ink lands on the raised letters); the painted
+        # moulding ring is gone, the mesh's stepped centre is the ring
+        os.makedirs(os.path.join(OUT, "ink"), exist_ok=True)
+        text.split()[3].resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, "ink", f"{kind}_{lb}_ink.png"))
+    else:
+        # the moulding ring at about half the radius: a dark line with a light line inside = a groove
+        for r, c, w in ((0.262, (12, 12, 14, 150), 3), (0.255, (255, 255, 255, 70), 2)):
+            d.ellipse((C - R(r), C - R(r), C + R(r), C + R(r)), outline=c, width=int(w * K))
     if kind == "grip":
         # forged plates: the weight under the hole, between the two lower handle slots
         tw = Image.new("RGBA", (S, S), (0, 0, 0, 0))

@@ -38,7 +38,8 @@ def render(key):
     sc.render.resolution_x = sc.render.resolution_y = 512
     sc.view_settings.view_transform = "Filmic"
     sc.view_settings.look = "High Contrast"
-    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else "GymArcPlate.fbx"
+    # (6 Dec v4) the bumpers are the moulded per-weight meshes (plate_mesh_v2.py: raised letters, lip, boss), built at real aspect
+    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else f"GymArcPlate_{weight}.fbx"
     bpy.ops.import_scene.fbx(filepath=os.path.join(D, "mesh", fbx))
     ob = bpy.context.selected_objects[0]
     bpy.context.view_layer.objects.active = ob

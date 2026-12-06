@@ -1,0 +1,17 @@
+{
+  "source": "Gemini 6 Dec 2026, read from plate_moulded_sheet.png (chat 'Bumper Plate Design Sheet'); 'used' = what plate_mesh_v2.py builds and why",
+  "units": "D = plate diameter 1.0 (radii below are of D); T = full thickness at the rim lip 1.0 (heights per side)",
+  "rim_lip": { "outer_radius": 0.5, "inner_radius": 0.44, "height_above_band_T": 0.14, "chamfer_D": 0.006, "chamfer_T": 0.035,
+    "used": "inner radius from the ink mask (the brand's outer edge + a gap), height 0.14 T; chamfer as given" },
+  "lettering_band": { "inner_radius": 0.24, "outer_radius": 0.44, "thickness_T": 0.72 },
+  "recessed_centre": { "outer_step_radius": 0.24, "depth_below_band_T": 0.08, "step_wall_angle_deg": 18,
+    "used": "step radius from the ink mask (inside the weight numbers' inner edge); the sheet's front view measures ~0.28" },
+  "v_groove": { "centerline_radius": 0.132, "width_D": 0.012, "depth_T": 0.035 },
+  "steel_insert": { "outer_radius": 0.115, "bore_radius": 0.055, "proud_above_band_T": 0.08, "bevel_D": 0.018, "bevel_T": 0.075,
+    "note": "Gemini's total length 1.16 T contradicts its own band numbers (0.72 + 2 x 0.08 = 0.88); the sheet's side section shows the insert about flush with the lip, so it stops at 0.5 T (bbox stays 1 x 1 x 1, stacked plates don't intersect)",
+    "used": "insert r 0.125 (the print's painted chrome is r 0.125; geometry and paint must agree)" },
+  "raised_markings": { "height_above_band_T": 0.045, "side_walls": "vertical, rubber colour", "top": "ink",
+    "gym_arc": { "arc_radius": 0.345, "letter_height_D": 0.072 }, "weight_block_centre_radius": 0.34,
+    "used": "letters traced from the existing print's ink (arc r 0.392, owner-approved prints), raised 0.10 T (2x the spec: at T/D 0.078 the spec's 0.045 T is 0.008 studs on a 45 LB plate and does not read at the game camera)" },
+  "budget": { "max_triangles": 3000, "gemini_breakdown": { "body_and_rim_48_seg": 960, "insert_48_seg": 384, "letters_both_faces": 1496 } }
+}
