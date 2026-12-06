@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker coach-dex-prompt+spot-removal | Since: 2026-12-06 16:42 UTC | Status: WORKING | Doing: Coach Dex one kit prompt + PLATES first tab; remove old spotting
+Holder: worker quests-sell-leaderboard (local session) | Since: 2026-12-06 16:42 UTC | Status: WORKING | Doing: leaderboard size + Play tests of quest icons / sell look
