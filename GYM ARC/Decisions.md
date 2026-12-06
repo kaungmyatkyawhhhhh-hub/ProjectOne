@@ -1547,3 +1547,18 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Not checked:** the full 28-step tutorial into the card (the tutorial can't be skipped; the done-tutorial save stood in); the gold "can trade" tile at 40 canes (code only); a real phone.
 - **Don't:** give event currency during the tutorial; show a new currency without its word, its use and its goal on screen; put a second picture on a top tile (it covered the number).
 - **Left:** Noah's "3 minutes before Christmas" = the tutorial is 28 steps long (a tutorial task, not this event).
+
+## 6 Dec ~20:08-20:45 UTC (worker: winter-lifts) trainers glow white on low graphics: lights scaled down only on low graphics (saved v2857, NOT published)
+- **Decision:** new client script `StarterPlayer.StarterPlayerScripts.LowGraphicsLights`. Only on low graphics (in-game 1-6, render level 13 and below), every PointLight is ×0.15, SpotLight/SurfaceLight ×0.4, and the trainers' own body lights (inside `LocalTrainers`) are off. On high graphics nothing changes, and switching back restores every original value. Lights added later (streaming, trainers) and brightness set by other scripts are tracked too. Graphics is read from `UserGameSettings.SavedQualityLevel`, falling back to `Rendering.QualityLevel`; re-checked every 2 s and on change.
+- **Reason:** the owner's screenshots (graphics 6 vs max) showed the white/gold trainers as blown-out glowing blobs on 6 and normal on max. Measured in Studio Play (Starter Gym): low graphics drops the per-pixel light falloff, so the gym's PointLights hit much harder at a distance. One fill light at 0.1 = fine; at its real 0.91 = blown out. Q15+ = fine. Owner: many kids play on graphics 1, so 1 was tested too.
+- **Where:** `LowGraphicsLights` (LocalScript). No light values in the place were changed.
+- **Checked (same camera, owner's angle, Starter Gym):**
+  - Before at graphics 6 (render Q12): `Art/Ground/refs/2026-12-07 glow fix - before graphics 6.jpg`. Trainers are white blobs.
+  - Before at graphics 1: `... - before graphics 1.jpg`.
+  - After at graphics 6: `... - after graphics 6.jpg`. White/gold trainers are shaded with muscle detail; no halo.
+  - After at graphics 1: `... - after graphics 1.jpg`. Same; a tan trainer up close is bright but not blown.
+  - After at max: `... - after max.jpg`. Same as before the fix: fill light back to 0.912, spots at 9.
+- **Don't:**
+  - Don't raise light brightness for an event or a mood without checking graphics 1, 6 and max. Every light change gets those three screenshots.
+  - Don't put bright PointLights inside or on character models.
+  - Don't remove this script to "fix" dim lighting on low graphics. Lower graphics is meant to look flatter, not blown out.
