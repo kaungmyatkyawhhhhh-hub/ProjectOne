@@ -8,8 +8,12 @@ local MS = game:GetService("MaterialService")
 local A = "rbxassetid://"
 
 local SETS = {
-	rubber_tile  = { name = "GA_GymRubberTile", base = Enum.Material.Rubber,     spt = 16, mean = {0.287, 0.287, 0.290},
-		ids = {90005003098240, 114312692597305, 120223554868544} },
+	-- v3 (7 Dec): 4x4 dark tiles of 4 studs, seams, faint fleck (v1 "white dust" retired)
+	rubber_tile  = { name = "GA_GymRubberTile", base = Enum.Material.Rubber,     spt = 16, mean = {0.218, 0.218, 0.220},
+		ids = {80218747654400, 78658154597687, 138588037408762} },
+	-- 7 Dec: the green stretching mat = turf; fixed colour (renders about 62,120,58), not old colour / mean
+	turf         = { name = "GA_StretchTurf",   base = Enum.Material.Rubber,     spt = 4,  mean = {0.674, 0.674, 0.674},
+		ids = {87710864213431, 122650167295784, 82520676802552}, color = Color3.fromRGB(92, 178, 86) },
 	rubber_crumb = { name = "GA_RubberCrumb",   base = Enum.Material.Rubber,     spt = 8,  mean = {0.218, 0.218, 0.220},
 		ids = {134487799296172, 91219846118848, 126271438667576} },
 	oak_platform = { name = "GA_PlatformOak",   base = Enum.Material.WoodPlanks, spt = 6,  mean = {0.694, 0.673, 0.648},
@@ -43,6 +47,12 @@ local function give(p, s)
 		p:SetAttribute("OldVariant", p.MaterialVariant)
 		p:SetAttribute("OldColor", p.Color)
 	end
+	if s.color then
+		p.Color = s.color
+		p.MaterialVariant = s.name
+		p:SetAttribute("GroundSet", s.name)
+		return 1
+	end
 	local c = p:GetAttribute("OldColor")
 	local r, g, b = c.R / s.mean[1], c.G / s.mean[2], c.B / s.mean[3]
 	local k = math.min(1, 1 / math.max(r, g, b))
@@ -60,7 +70,8 @@ local RULES = {
 	{ "Gym.Machines", "Platform", "rubber_crumb" },      -- pull-up bar platform
 	{ "Gym.StarterGym.Props.FloorMat", "Mat", "rubber_crumb" },
 	{ "Gym.StarterGym.Props.FloorMat", "Edge", "rubber_crumb" },
-	{ "Gym.StarterGym.Props.StretchingArea", "Mat", "rubber_crumb" },
+	{ "Gym.StarterGym.Props.StretchingArea", "Mat", "turf", "StretchingArea" },
+	{ "Gym.StarterGym.Props.StretchingArea", "Mat", "rubber_crumb", "YogaMat" },
 	{ "Gym.StarterGym.Props.StretchingArea", "MatEdge", "rubber_crumb" },
 	{ "Gym.Machines", "Wood", "oak_platform", "Platform" }, -- lifting platform oak centre
 	{ "Town.GymFront", "Paving", "pavers" },

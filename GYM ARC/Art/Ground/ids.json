@@ -1,9 +1,41 @@
 {
  "group": 33151111,
- "rubber_tile":  {"color": 90005003098240, "normal": 114312692597305, "roughness": 120223554868544},
- "rubber_crumb": {"color": 134487799296172, "normal": 91219846118848, "roughness": 126271438667576},
- "oak_platform": {"color": 110178140972726, "normal": 84542457258142, "roughness": 130371557750969},
- "pavers":       {"color": 87583959911198, "normal": 90883242822710, "roughness": 97716443340035},
- "sidewalk":     {"color": 93360123082440, "normal": 117295419483118, "roughness": 92172382608921},
- "asphalt":      {"color": 92976894390503, "normal": 128949905350492, "roughness": 101792821654954}
+ "rubber_tile": {
+  "color": 80218747654400,
+  "normal": 78658154597687,
+  "roughness": 138588037408762,
+  "note": "v3 7 Dec; v1 (white-dust fleck) was 107010076245859/129035746230366/88742349411492"
+ },
+ "rubber_crumb": {
+  "color": 134487799296172,
+  "normal": 91219846118848,
+  "roughness": 126271438667576
+ },
+ "oak_platform": {
+  "color": 110178140972726,
+  "normal": 84542457258142,
+  "roughness": 130371557750969
+ },
+ "pavers": {
+  "color": 121113139780626,
+  "normal": 111387587553438,
+  "roughness": 103701516261753,
+  "note": "re-upload; first ids 502'd in Studio"
+ },
+ "sidewalk": {
+  "color": 93360123082440,
+  "normal": 117295419483118,
+  "roughness": 92172382608921
+ },
+ "asphalt": {
+  "color": 93295916275172,
+  "normal": 132732410929109,
+  "roughness": 132617090416020,
+  "note": "re-upload; first ids 502'd in Studio"
+ },
+ "turf": {
+  "color": 87710864213431,
+  "normal": 122650167295784,
+  "roughness": 82520676802552
+ }
 }

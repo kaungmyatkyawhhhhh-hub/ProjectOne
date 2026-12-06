@@ -6,7 +6,8 @@ roughness, all procedural (numpy + PIL), seeded = rebuildable. Colour maps are n
 (apply script sets Part.Color = old colour / map mean, so the average brightness stays).
 
 Sets (MaterialVariant name, base material, StudsPerTile -> px a stud):
-  rubber_tile   GA_GymRubberTile  Rubber      16  -> 64   black SBR rubber + grey/white EPDM fleck, soft foot-wear blotches
+  rubber_tile   GA_GymRubberTile  Rubber      16  -> 64   v3: 4x4 dark rubber tiles of 4 studs, thin seams, ~4% faint fleck
+  turf          GA_StretchTurf    Rubber       4  -> 256  green stretch-area turf, short blades (Part colour = green)
   rubber_crumb  GA_RubberCrumb    Rubber       8  -> 128  platform side tiles / mats: dense crumb granules, no fleck
   oak_platform  GA_PlatformOak    WoodPlanks   6  -> 170  lacquered oak boards along V, staggered end joints, chalk dust
   pavers        GA_FrontPavers    Pavement    16  -> 64   concrete block pavers 2x1 studs, running bond, sand joints
@@ -93,26 +94,62 @@ def stamp(layer, ids, rng, kernels, count, values, idmark=None):
 
 
 def rubber_tile():
-    rng = np.random.default_rng(601)
-    # binder: black SBR, fine granular tone + soft wear blotches (feet paths polish it a bit lighter/smoother)
+    """v3 (7 Dec, owner: "looks more like white dust scattered across the floor"): the detail comes from the TILE
+    structure, not speckle. 16 studs a tile (64 px a stud) = 4 x 4 rubber tiles of 4 studs (about 1 m), thin dark seams
+    (aligned to the shell's 8-stud seam strips: the texture starts at the part corner), each tile its own slight tone,
+    soft wear, and only ~4% small dark-grey fleck close to the rubber colour (visible up close, gone at the camera)."""
+    rng = np.random.default_rng(611)
+    T = 256  # px a tile
+    y, x = np.mgrid[0:N, 0:N]
+    tid = (y // T) * 4 + (x // T)
+    tone = rng.uniform(0.95, 1.05, 16)[tid]
     g = noise(rng, 0.8)
-    big = noise(rng, 140) * 0.6 + noise(rng, 50) * 0.4
+    big = noise(rng, 90) * 0.6 + noise(rng, 30) * 0.4
     big = big / big.std()
-    v = 0.22 + 0.018 * g + 0.020 * big
+    v = 0.22 * tone + 0.010 * g + 0.010 * big
     is_fleck = np.zeros((N, N), bool)
-    tone = np.zeros((N, N))
-    ks = blob_kernels(rng, [1.0, 1.4, 1.9, 2.4], 8)
-    # EPDM fleck ~13% grey, ~1.6% white (15% fleck tiles are a common commercial spec)
-    c1 = 21000
-    tone = stamp(tone, is_fleck, rng, ks, c1, rng.uniform(0.52, 0.74, c1), True)
-    c2 = 2600
-    tone = stamp(tone, is_fleck, rng, ks[:16], c2, rng.uniform(0.86, 0.98, c2), True)
-    v = np.where(is_fleck, tone * (1 + 0.012 * big), v)
+    fl = np.zeros((N, N))
+    ks = blob_kernels(rng, [0.8, 1.1, 1.4], 8)
+    c1 = 9000
+    fl = stamp(fl, is_fleck, rng, ks, c1, rng.uniform(0.28, 0.34, c1), True)
+    v = np.where(is_fleck, fl, v)
     print('rubber_tile fleck cover %.3f' % is_fleck.mean())
+    # seams: 3 px dark line centred on every tile edge (wraps), slightly darker band beside it (bevelled edge)
+    ex = np.minimum(x % T, T - (x % T))
+    ey = np.minimum(y % T, T - (y % T))
+    e = np.minimum(ex, ey).astype(float)
+    seam = e < 1.5
+    bevel = np.clip((e - 1.5) / 3.0, 0, 1)
+    v = np.where(seam, 0.09, v * (0.9 + 0.1 * bevel))
     rgb = np.dstack([v, v, v * 1.01])
-    h = 0.35 * norm01(blur(rng.standard_normal((N, N)), 0.9)) + 0.25 * is_fleck + 0.05 * norm01(big)
-    rough = 0.88 - 0.05 * norm01(big) + 0.03 * g * 0.5 - 0.06 * is_fleck
-    return rgb, normal_map(blur(h, 0.6), 1.6), rough, 'rubber_tile'
+    h = np.where(seam, 0.0, 0.5 + 0.5 * np.sqrt(bevel)) + 0.05 * norm01(blur(rng.standard_normal((N, N)), 0.9)) + 0.03 * is_fleck
+    rough = np.where(seam, 0.97, 0.86 - 0.03 * np.clip(big, -2, 2) / 2 + 0.02 * (tone - 1) * 10)
+    return rgb, normal_map(blur(h, 0.5), 2.0), np.clip(rough, 0, 1), 'rubber_tile'
+
+
+def turf():
+    """7 Dec: the green stretching mat = sled/stretch TURF, not crumb rubber (owner: the grass blended into the floor).
+    Short blades, mostly upright-ish strokes; colour map near-neutral light, Part colour sets the turf green.
+    4 studs a tile (256 px a stud): the mat is 12 x 16 studs."""
+    rng = np.random.default_rng(612)
+    v = 0.66 + 0.03 * noise(rng, 1.0)
+    h = np.zeros((N, N))
+    n = 70000
+    ys, xs = rng.integers(0, N, n), rng.integers(0, N, n)
+    L = rng.integers(4, 10, n)
+    ang = rng.normal(np.pi / 2, 0.35, n)
+    tn = rng.uniform(0.70, 0.86, n)
+    for k in range(10):
+        m = L > k
+        yy = (ys[m] - (np.sin(ang[m]) * k)).astype(int) % N
+        xx = (xs[m] + (np.cos(ang[m]) * k)).astype(int) % N
+        v[yy, xx] = tn[m] * (0.85 + 0.15 * k / 10)
+        h[yy, xx] = 0.4 + 0.6 * k / 10
+    big = noise(rng, 70)
+    v = v * (1 + 0.03 * big)
+    rgb = np.dstack([v, v, v])
+    rough = 0.8 - 0.1 * h
+    return rgb, normal_map(blur(h, 0.6), 2.5), np.clip(rough, 0, 1), 'turf'
 
 
 def rubber_crumb():
@@ -261,7 +298,10 @@ def asphalt():
 
 if __name__ == '__main__':
     means = {}
-    for fn in (rubber_tile, rubber_crumb, oak_platform, pavers, sidewalk, asphalt):
+    only = sys.argv[2:] if len(sys.argv) > 2 else None
+    for fn in (rubber_tile, rubber_crumb, oak_platform, pavers, sidewalk, asphalt, turf):
+        if only and fn.__name__ not in only:
+            continue
         rgb, nrm, rough, name = fn()
         rgb = np.clip(rgb, 0, 1)
         save(name + '_color.png', rgb, 'RGB')
@@ -269,5 +309,8 @@ if __name__ == '__main__':
         save(name + '_roughness.png', np.clip(rough, 0, 1), 'L')
         means[name] = [round(float(rgb[..., i].mean()), 4) for i in range(3)]
         print(name, 'mean', means[name])
-    with open(os.path.join(out, 'means.json'), 'w') as f:
-        json.dump(means, f, indent=1)
+    mp = os.path.join(out, 'means.json')
+    old = json.load(open(mp)) if os.path.exists(mp) else {}
+    old.update(means)
+    with open(mp, 'w') as f:
+        json.dump(old, f, indent=1)
