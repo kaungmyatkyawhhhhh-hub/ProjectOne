@@ -1876,3 +1876,12 @@ Owner: "i thought we already removed titles?"; "GEAR should be inside ITEMS and 
 - **Checked (Play, TestExisting + FreshPlayer, TestPhoneSize 844x390 and 896x414, day 9, TestBlizzardBoss):** 4 tabs; GEAR inside ITEMS with the Frost Scarf card; Climb step 1 WEARING after the migration; XmasFrostScarf on the avatar; OPEN ALL; BUY states; SNOWDAY; 0 errors. Screenshots: `GYM ARC/Screenshots/2026-12-07 great-christmas-event/`.
 - **Not checked:** a real phone; the BossScarf toast on screen (fires 8 s after join); the Kit "Green" button style draws gold in this kit (USE in ITEMS too), so BUY is told apart by its word and the READY! bar, not colour.
 - **Don't:** bring titles back as rewards; make Saturday waves titles (26 Dec and 2 Jan waves need new items); put Neck/Back items on players without the `Xmas`/`GameItem` exemption; add a second tab row to the Inventory.
+
+## 2026-12-07 Runway: camera on the player during the 30 s wait (v2892)
+- **Decision:** after YES, while you stand on your runway spot waiting for the show (the up-to-30 s cooldown), the normal player camera stays on you. The show camera (6 Dec Decision 5: Custom camera round RunwayCamFocus) only starts at "RunwayStart". Controls stay locked as before. Nothing else changed (show, pacing, shots, rewards).
+- **Reason:** owner, 7 Dec: "make it so that the camera is at the player when it hasnt start (while its in the 30 seconds cooldown)"; before, the show camera took over the moment you said YES. Owner also said "the one rn is good": the bigger rework in `2026-12-07 GYM ARC - Posing runway study.md` was NOT built.
+- **Where:** `RunwayClient` setLocked (returns early with the camera on your Humanoid while `inShow` is false) and the "RunwayStart" message (calls setLocked(true) for locked models).
+- **Checked:** Play (PC viewport 1354x801), 3 shows: in the cooldown the camera was Custom on me, ~16 studs away, no focus part (screenshot); at THE SHOW BEGINS the show camera took over; after each show Custom on me; reset in the cooldown -> normal camera on the new body. 0 errors. Test* attributes cleared. Saved v2892, not published.
+- **Not checked:** phone emulator sizes (camera code doesn't depend on the viewport); leaving the game mid-cooldown (no camera to restore for someone who left).
+- **Known, not changed:** a reset in the cooldown keeps you locked (no walking) at the spawn until the show starts and pulls you back (older behaviour).
+- **Don't:** start the show camera on YES again.
