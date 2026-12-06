@@ -5,6 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker playtime | Since: 2026-12-06 23:58 UTC | Status: WORKING | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
+Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS, ~2 min) | Since: 2026-12-07 00:00 UTC | Status: WAITING (queued after playtime) | Doing: nothing in Studio
 Holder: worker payer-conversion (round 2: AUTO REP button, Starter card glass, Store passes + new art) | Since: 2026-12-06 23:44 UTC | Status: DONE | Doing: saved v2900; Studio in Edit; Test attrs clear; not published
 Holder: phone-pass (owner phone bugs: HUD + mirror + jump sfx + PLAY centre + root cause) | Since: 2026-12-07 01:05 UTC | Status: DONE | Doing: saved v2897; Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-06 23:44 UTC | Status: WAITING (queued after phone-pass, great-christmas-event, payer-conversion) | Doing: nothing in Studio
