@@ -1028,3 +1028,18 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, 844x390):** Pro Flat Bench: whole body, bar, both hands and the plates in view; 45 LB at the top of the rack with the locked 100 LB under it. Starter Flat Bench: whole body + Coach Lou spotting at your head. Fresh tutorial: seated on the Flat Bench, "Tap REP to lift!", reps count 2/8, 0 errors.
 - **Also checked (queue 6 Dec 06:00):** your trainer at the top-left of the Pro bench view is hidden whole by the lens fade now (every part LocalTransparencyModifier 1). The "glassy" near sleeve is an opaque Metal part (Transparency 0), the same as all 18 bar sleeves; it mirrors the bright floor. Left as is (owner-approved PBR bars, v2627).
 - **Don't:** frame a lying lift from the room side alone; check where the head is. A Custom camera keeps the player's own zoom: measure it with camera.Focus BEFORE you turn the view.
+
+### 6 Dec 08:45 UTC (scheduled founder shift) View turns behind you after a GROW; roll icons preload for real; Agency tour arrow clear of the panel (v2726 saved)
+- **Played:** FreshPlayer + TestExisting + TestSpurts 3 + TestMuscleShare 0.9, phone 844x390 + Touch, TestStoryBeat Benny + Coral; Dex's line -> GO TO TRAINER AGENCY -> Agency tour (ROLL, CLOSE, MY TRAINERS, BEST EQUIP) -> TestMuscleShare 1.02 -> READY TO GROW at the desk -> GS4 GROW. 0 game errors (one Roblox CDN "HTTP 502" on an image, not ours).
+- **Decision 1 (after a GROW):** when the GROW shot ends, the normal camera is turned to look from behind you (direction only; it keeps its zoom).
+  - **Reason:** the shot looks at your face, and the Custom camera kept that side. After a GROW at the Agency desk you looked back over the desk edge, with the Deadlift's plates at the lens and its DEADLIFT sign by the left HUD column (queue 6 Dec 06:00).
+  - **Where:** ReplicatedStorage.Shared.VFX.GrowthFX, step 5 "back".
+- **Decision 2 (roll card pictures):** TrainerClient's join preload now loads ImageLabels (not bare id strings), and loads the roll card's boost icons (zap, coin, arrow-big-up, heart-pulse; Icon3D + Icons + IconArt) before the portraits.
+  - **Reason:** a bare id string makes PreloadAsync fail at once without fetching (found 29 Nov in LoadingScreen), so this preload never did anything. On a fast first roll the MAX STAMINA icon showed as a plain pink dot (queue 6 Dec 06:00).
+  - **Where:** StarterPlayerScripts.TrainerClient, the "(prompt 47)" preload at the top.
+  - The card's empty first second is the reveal itself (a blue glow, then the trainer); not changed.
+- **Decision 3 (Spotlight placement):** the arrow and word above a target now also count solid pieces of the same screen that only partly overlap their boxes (a panel edge, a pill). If blocked, they go under the target (when there's room for arrow + word). A window background that holds the whole box doesn't count.
+  - **Reason:** the Agency tour's "ROLL ONE TRAINER!" sat on the panel's bottom border and the arrow on the MYTHIC GUARANTEED pill's end; only words were checked.
+  - **Where:** ReplicatedStorage.Shared.UI.Spotlight (boxBlocked, used in layout's above/below check).
+- **Checked (Play, 844x390):** after the GROW the view is behind you facing the desk, no desk edge or plates at the lens, no sign under the HUD. Roll card: EXP and MAX STAMINA icons drawn. Tour: "ROLL ONE TRAINER!" and "SEE YOUR TEAM" under their buttons with nothing crossing them; CLOSE and BEST EQUIP keep their side arrows.
+- **Don't:** pass id strings to PreloadAsync (grep for it: other scripts may do the same). After any scripted shot that faces the player, turn the view back behind them.
