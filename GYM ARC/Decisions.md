@@ -1576,3 +1576,20 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Checked (Play, PC frame):** single seams, charcoal tiles under the warm spotlights; the strip forced on and compared next to NEXT GOAL; no player-facing text mentions the stations any more; no errors in the console.
 - **Not checked:** the strip on a real machine at phone size; floor under PhoneGrade on a real phone. The `Recovery` attributes on the decor models are left in place (unused).
 - **Don't:** put seam strips back on top of a textured floor (doubled lines); make the strip an opaque slab.
+
+## 6 Dec ~20:25-20:50 UTC (worker: winter-lifts) Starter Gym brick overlap fixed (saved v2859, NOT published)
+- **What the owner saw:** `Art/Ground/refs/2026-12-07 owner bug - brick wall overlap.webp` is the Starter Gym back wall in **Edit view** (Studio). In Edit, the old closed back wall (`Shell.BackWall`, tagged XmasHide, so it leaves in Play while the event is on) sat on exactly the same planes as the Christmas wall pieces (`Xmas.Opening.*`). It was also turned 180°, so its world-mapped brick pattern ran differently: two brick patterns fought on one wall, and the old wall filled the door and windows ("brick inside a frame"). The Pro Gym's old back wall had the same problem with `Xmas.Windows`.
+- **Decision:**
+  1. `StarterGym.Shell.BackWall`: 1.0 → 0.9 thick (faces 0.05 inside the Xmas wall faces), rotation 180° → 0°, x −45.45..44.5. `ProGym.Shell.BackWall`: 0.9 thick, x 44.5..114.
+  2. **Play-visible fix:** `Xmas.Opening.StarterWinRWallB` (brick) and `Xmas.Windows.ProWinWallA` (black concrete) overlapped 1.5 studs at x 44..45.5 with the same front and back faces. Split at x = 44.5, the brick/concrete pier line: brick 21..44.5, concrete 44.5..52.2.
+  3. `Xmas.Opening.StarterWinLWallA` trimmed to start at x −44. It shared its outside face with `WestWall`'s end and stuck 0.5 out past the building.
+  4. `Xmas.Windows.ProWinWallB` trimmed to end at x 113. It shared both faces with `ProGym.ShellEast.BackWall`.
+- **Checked:**
+  - A coplanar-face audit along the whole back wall line (x −60..160) is clean. What's left is end faces meeting back to back at x = 44.5, which can't fight.
+  - Play screenshots, Pro corner from the Winter Yard at graphics 6 and inside the Starter Gym at max: one clean pattern, clean brick/concrete seam.
+  - Screenshots: `Art/Ground/refs/2026-12-07 brick fix - before/after edit view.jpg`, `... before pro corner play.jpg`, `... after pro corner graphics 6.jpg`, `... after inside max.jpg`.
+  - In Edit the closed back wall still shows through the door and windows. That's by design: it's the "event off" wall and is gone in Play.
+- **Don't:**
+  - Don't put a wall that swaps in or out (XmasHide / event walls) on the same planes as its replacement. Keep it at least 0.05 inside.
+  - Don't turn world-mapped Brick walls 180°. Their pattern then won't match their neighbours.
+  - Two wall pieces that meet end-to-end split at one x. They never overlap.
