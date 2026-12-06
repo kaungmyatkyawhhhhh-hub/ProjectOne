@@ -44,6 +44,7 @@ Use the method when its trigger fits. Each one lists its steps, its tools and an
 | **Real-world look match** | building a real place / building / object; "it doesn't look like the real one"; scale questions | [[Brain/Methods/Real-world look match]] |
 | **Reference study** | before making a video, UI, icon or anything the owner will judge by eye | [[Brain/Methods/Reference study]] |
 | **Data first** | any "why is X bad" question (ads, likes, playtime, money) | [[Brain/Methods/Data first]] |
+| **Catalogue fix (monetization)** | low payer %, "the shop isn't tempting", items don't sell, before adding any paid item | [[Brain/Methods/Catalogue fix (monetization)]] |
 | **ChatGPT art pipeline** | any game art (icons, UI, VFX, textures, badges) | [[Roblox Playbook/Prompt for a friend's Claude - ChatGPT art pipeline for Roblox]] (skill: roblox-chatgpt-art-pipeline) |
 | **Video pipeline** | TikTok / Roblox page videos | [[Roblox Playbook/Prompt for a friend's Claude - Roblox game video pipeline]] (skill: roblox-game-video-pipeline) |
 
