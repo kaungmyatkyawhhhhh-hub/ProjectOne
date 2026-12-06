@@ -4,11 +4,11 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker payer-conversion | Since: 2026-12-06 22:39 UTC | Status: WORKING | Doing: Starter Pack until bought + first-buy bonus + offer logging (short hold)
 Holder: worker great-christmas-event (titles out, inventory tabs, Christmas window phone fit, Frost Scarf) | Since: 2026-12-06 22:38 UTC | Status: WAITING (queued after plates-vip, payer-conversion, posing-runway) | Doing: Studio untouched
 Holder: posing-runway | Since: 2026-12-06 22:37 UTC | Status: WAITING (queued after the others) | Doing: runway staged camera + faster show; Studio read-only so far
 Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: DONE | Doing: saved v2879, Studio in Edit, Test attrs clear, not published
 Holder: armwrestle-ui | Since: 2026-12-06 22:28 UTC | Status: DONE | Doing: saved v2878 (Benny call-out card, no stool prompts, no prompts in matches); Studio in Edit; Test attrs clear; not published
-Holder: worker payer-conversion | Since: 2026-12-06 22:28 UTC | Status: WAITING (queued after armwrestle-ui) | Doing: Starter Pack until bought + first-buy bonus + offer logging (short hold)
 Holder: worker playtime | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after payer-conversion) | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
 Holder: worker playtime | Since: 2026-12-06 22:17 UTC | Status: DONE | Doing: play study done (no edits, nothing saved); paused, will take it again to build
 Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
