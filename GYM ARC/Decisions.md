@@ -1593,3 +1593,9 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
   - Don't put a wall that swaps in or out (XmasHide / event walls) on the same planes as its replacement. Keep it at least 0.05 inside.
   - Don't turn world-mapped Brick walls 180°. Their pattern then won't match their neighbours.
   - Two wall pieces that meet end-to-end split at one x. They never overlap.
+
+## 7 Dec: PUBLISHED v2859 (main founder session)
+- **Decision:** published all saved worker builds together as v2859 (Output: "Place published ... Published new changes in GYM ARC").
+- **Reason:** owner: "publish when all the things that workers did are done and tested". Every worker was done (the brick overlap fixed in v2859); the material pass hadn't started, so it isn't included.
+- **Checked:** Play: spawn HUD, ghosted trainers, deadlift HUD (Growth Spurt strip under the top bar, plate panel, STOP, boosts, REP), 0 errors in the console; Test attributes cleared.
+- **Not checked:** a real phone, 2-player servers, live TOO HEAVY re-check.
