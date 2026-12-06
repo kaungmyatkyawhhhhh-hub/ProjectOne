@@ -919,3 +919,14 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** StarterPlayerScripts.TrainerFollowClient, top constants.
 - **Checked:** Edit gait simulation, then Play: slide on the slowest quarter of frames 9.6 -> 4.3 studs/s, about the player's own level.
 - **Don't:** swap an animation pack without re-measuring its stride and re-tuning the pace constants.
+
+### 6 Dec (owner session) Benny walks round his table, never onto it
+- **Decision:** when Benny walks to you (his first words) and back, `StoryClient.walkTo` goes through `aroundTable` points: if the straight line crosses his table's box (plus 1.5 studs), he walks along its nearer long side and rounds a corner only when that end is past the table. A target inside the box moves out to that side. His Jumping and Climbing states are off while he walks.
+- **Reason:** owner: "benny keeps getting on top of the arm wresting table". The spawn (6, -26) is on the far side of his table from his spot (-6.9, -28), so a straight MoveTo stepped him onto the stool and then the table top.
+- **Where:** `StarterPlayerScripts.StoryClient` (aroundTable, walkTo).
+- **Checked (Play):** a stand-in humanoid walking from his spot toward the spawn: the old straight walk ended ON the table (root Y 6.4); the new route stays on the floor there and back (max root Y 3.8). Published as v2700, with the trainer walk paces below.
+- **Don't:** send any NPC on a straight MoveTo across furniture; route round it.
+
+### 6 Dec (worker: animations) Trainer walk paces match the Bold clips
+- **Decision:** TrainerFollowClient WALK_PACE 7, RUN_PACE 9, RUN_FROM 14. The Bold walk/run clips cover about half the ground of the stock ones, so the trainer's feet slid.
+- **Checked (Play):** planted-foot slide p25 9.6 -> 4.3 studs/s, about the player's own. Published in v2700.

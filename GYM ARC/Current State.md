@@ -8,7 +8,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Published: v2699** (6 Dec ~11:01 local): drag-to-scroll world leaderboards (phone). v2698: smooth Santa hat whose droop wiggles; trainer spotting fixes. Next: the owner's video; the polish list in [[Founder queue]].
+**Published: v2700** (6 Dec ~11:16 local): Benny walks round his table (no more climbing on it), trainer walk paces. v2699: drag-to-scroll world leaderboards (phone). In progress: detailed 5-45 LB plate models (plates worker). v2698: smooth Santa hat whose droop wiggles; trainer spotting fixes. Next: the owner's video; the polish list in [[Founder queue]].
 
 ## In v2693 (6 Dec, owner session + forks; [[Decisions]] 6 Dec)
 - Plate prints drawn at 4096 and sharpened to 1024 (one print per weight, 45 = 77781784742192); 8 plate tiers (220, 240 added).
