@@ -111,7 +111,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] (found 6 Dec 06:00) A fast join roll (PLAY tapped at once) shows Coach Lou's card blank and the stamina icon missing for ~1 s (portrait / icon not loaded yet).
 - [ ] (found 6 Dec 06:00) Agency tour: the SEE YOUR TEAM word sits on the panel's bottom border and the arrow on the MYTHIC GUARANTEED pill's end (Spotlight checks words only for the arrow box, not the word box).
 
-- [ ] **Publish v2711** from a live session (scheduled runs can't use File > Publish). It carries the 6 Dec 06:00-06:35 UTC shift: the UIBus:88 live error fix, Agency bin, Spotlight repeat word, hidden coach's bubble, stamina clamp, Agency window guard and spawn turned 15°. Gate before: a fresh player through the tutorial -> Benny -> Beach at 844x390 with 0 errors (the spawn moved). Then read the Error report "new since".
+- [ ] **Publish v2713** from a live session (scheduled runs can't use File > Publish). It carries the 6 Dec 06:00-06:45 UTC shift (v2713): the UIBus:88 live error fix, the trainer floating over the Pull-Up Bar, Agency bin, Spotlight repeat word, hidden coach's bubble, stamina clamp, Agency window guard and spawn turned 15°. Gate before: a fresh player through the tutorial -> Benny -> Beach at 844x390 with 0 errors (the spawn moved). Then read the Error report "new since".
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")
 - [ ] Gate: the new build's D1 >= 10% AND 5-min stay >= 45% AND 0 new errors, read over 3-5 days of cohorts. Until then, no ad spend.

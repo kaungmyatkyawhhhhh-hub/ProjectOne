@@ -994,3 +994,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** ReplicatedStorage.Shared.UI.UIBus, TutorialBoxUp.
 - **Checked (Play, client):** a stand-in Tutorial gui disabled -> false, no error; enabled -> true. Fresh-player join: 0 game errors (only TopbarPlus's getProductInfo HTTP 429).
 - **Don't:** compare an `a and b and c` lookup result with `~= nil`; it can be `false`.
+
+### 6 Dec 06:45 UTC (scheduled founder shift) Your trainer no longer floats over the Pull-Up Bar (v2713 saved)
+- **Decision:** TrainerFollowClient.floorAt tries a second, longer ray (40 studs straight down from the point) when the short one (from 4 above, 14 down) finds nothing.
+- **Reason:** in the fresh tutorial's Pull-Up step, Coach Lou hung in the air ~9 studs over the floor beside the bar. Your hanging hips put his spot 15+ studs up, the short ray never reached the floor, and the fallback (your root - 3) set his feet at hang height.
+- **Where:** StarterPlayerScripts.TrainerFollowClient floorAt.
+- **Checked (Play, 844x390):** GS2 save on the Pull-Up Bar with Lou: his feet stayed at y 0.23-0.24 (the platform) through 3 reps, standing beside the bar with his clipboard. 0 game errors.
+- **Also seen in this tutorial run:** the squat and pull-up setups and reps (from the 6 Dec animation worker's "not yet seen" list) look right at phone size.
+- **Don't:** use a short floor ray for a spot that follows a body part that can be high up (hang, jump); fall back to a long ray, never to the player's height.
