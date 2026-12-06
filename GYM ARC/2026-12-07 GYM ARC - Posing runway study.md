@@ -4,6 +4,8 @@ created: 2026-12-07
 ---
 # Posing runway study (7 Dec 2026)
 
+> **Not built (owner, 7 Dec):** "nvm the one rn is good, just make it so that the camera is at the player when it hasnt start (while its in the 30 seconds cooldown)". Kept as a study only; the show, pacing and show camera stay as they are. Only the cooldown camera changed (Decisions 7 Dec).
+
 Owner played the beach GYM ARC RUNWAY: "the camera dont change too. its just like normal camera not in a position. and also the pacing feels slow and i feel like people will leave of boredom".
 Method: Owner eye (study first) + Impatient kid simulation. Scripts read: `PosingCompService` (runRunway, lines ~555-1075), `RunwayClient`, `Config.PosingComp.Runway`.
 
