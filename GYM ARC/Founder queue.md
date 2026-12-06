@@ -95,11 +95,12 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [x] (6 Dec: the view turns ~22 deg after a GO TO, v2665) GO TO <BOSS> lands you between the camera and the boss (Coral mostly hidden behind you until his card): land at an angle or turn the camera so both show. (found 6 Dec 00:40)
 - [x] (6 Dec 00:57: measured: the fronds are ~12 studs from the camera, a foreground palm by the path, not a lens glitch; a normal-camera lens rule was built, could not be proven in Studio and was reverted, so nothing shipped) Palm fronds hang into the top-left of the view at Coral's table (Beach palms, CanQuery off). (found 6 Dec 00:40)
 - [ ] **Publish v2665** (v2650 + the 6 Dec 00:00-00:55 UTC fixes) from a live session. Gate PASSED 6 Dec ~00:50 UTC (fresh save at tutorial step 15: Benny card, match, Coral shot, Beach push-ups, 0 errors). Then read the Error report.
+- [ ] **Publish v2679** (v2665 + the 6 Dec 02:00-02:55 UTC shift: 15 fixes, Decisions 6 Dec 02:00 / 02:25 / 02:45 / 02:50) from a live session. Before: re-run the launch gate on v2679 (fresh player through the tutorial -> Benny -> Beach, 0 errors) because the spawn pad moved and LiftViewClear / Spotlight / StoryClient changed. Then read the Error report.
 
 - [x] (6 Dec 02:45, v2678: the arrow goes under a target when above would cover a word) MY TRAINERS tour: the green arrow sits on the TRAINERS title ("TR▼INERS").
 - [ ] (found 6 Dec 02:15) Join view: Benny's body half behind the SHOP / TRAINERS column at the left edge (his tag already hides there).
 
-- [ ] (found 6 Dec 02:30) Dex's "Nice! Tomorrow a free roll" line lands right after Benny's win and the end of Coral's lesson, just before the next goal card: hold it until the player has been on a machine once after a story result / lesson.
+- [x] (6 Dec 02:50, v2679: waits for 12 s of calm) Dex's "Nice! Tomorrow a free roll" line lands right after Benny's win and the end of Coral's lesson, just before the next goal card.
 - [ ] (found 6 Dec 02:30) In tests the first tap on the right column's GO right after closing the roll card sometimes did nothing (no blocker found under it). Try on a real phone.
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")

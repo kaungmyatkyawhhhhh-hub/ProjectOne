@@ -8,7 +8,13 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE (v2630). **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Waiting to publish: v2665** (saved 6 Dec ~00:57 UTC; gate PASSED ~00:50 UTC: fresh save at tutorial step 15 -> Benny's card, match, Coral's shot, Beach push-ups, 0 errors client + server). A scheduled run can't press File > Publish, so the next live session publishes it, then reads the Error report.
+**Waiting to publish: v2679** (saved 6 Dec ~02:55 UTC). The v2665 gate passed (00:50 UTC); v2679 needs the gate re-run first (spawn pad moved, LiftViewClear / Spotlight / StoryClient changed). A scheduled run can't press File > Publish: a live session re-runs the gate, publishes, then reads the Error report.
+
+## In v2671-v2679 (6 Dec 02:00-02:55 UTC scheduled shift 2; [[Decisions]] 6 Dec 02:00 / 02:25 / 02:45 / 02:50)
+- Coral -> Pro Gym played on a GS3 save at 844x390: story lines hide under the roll; NPC tags hide in story shots; boss / result / READY TO GROW cards solid (4% see-through); NEXT BOSS card says ARM WRESTLE at the boss; view turns behind you after a boss match; MY TRAINERS picture off the EQUIPPED line; spawn pad moved off Benny (8x12 at x 6).
+- Lift view hides parts in the way whole (no 75% ghosts). MEGA GIFT LIFT: GO puts you between the canes facing the present, view turned, own tag hidden, LIFT bar holds the top lane.
+- Spotlight arrow goes under a target when above would cover a word. Dex's come-back line waits 12 s of calm.
+- Next on the top item: Pro Gym training -> GS4 GROW -> Dante.
 
 ## In v2665 (6 Dec 00:00-00:57 UTC scheduled shift; [[Decisions]] 6 Dec 00:25 / 00:45 / 00:54)
 - GS6 GROW -> body alter played: NPCs right at the lens hide whole (big NPCs counted by their whole body; the fade rewrites 4x/s); the legend visit spot moved off the join camera to (-8, -44); READY TO GROW and boss challenge cards on the darker kit "card" surface; BODY ALTER READY no longer comes back over CHOOSE A CARD (only Show turns it on; it steps aside for other moments).

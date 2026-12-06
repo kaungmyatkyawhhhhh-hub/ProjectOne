@@ -785,3 +785,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** `ReplicatedStorage.Shared.UI.Spotlight` (wordUnder, layout). Place v2678 (saved, not published).
 - **Checked:** MY TRAINERS tour at 844x390: arrow under COACH LOU's tile pointing up, title clean. First try failed: `FindFirstAncestorOfClass("LayerCollector")` returns nil (exact class names only); `FindFirstAncestorWhichIsA` is the right call.
 - **Don't:** use FindFirstAncestorOfClass with an abstract class (LayerCollector, GuiObject, BasePart).
+
+### 6 Dec (scheduled founder shift 2, 02:50 UTC) Dex's come-back line waits for a calm screen, v2679
+- **Decision:** Dex's "Nice! Tomorrow a free roll + X coins wait for you. Keep lifting!" shows only after 12 s of calm (no story / card / window / Dex box / guide, not training), not on the first calm second.
+- **Reason:** it landed right after Benny's win and right after Coral's lesson, where the next goal card (PRO GYM, the next boss) was about to show.
+- **Where:** `StarterPlayerScripts.TourClient` (PROMISE_CALM, calmSince). Place v2679 (saved, not published).
+- **Checked:** Benny's win on the test save: 5 s and 19 s after CONTINUE no Dex line; the goal card showed; the Runway invite then took the top and the line kept waiting (not lost). 0 errors.
+- **Don't:** make it longer than ~15 s: it is the come-back reason (D1) and must still reach kids who hop between machines.
