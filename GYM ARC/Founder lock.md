@@ -6,6 +6,7 @@ tags: [gymarc, founder]
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: armwrestle-ui | Since: 2026-12-06 22:28 UTC | Status: WORKING | Doing: Benny call-out card redesign, no seat prompts, prompts hidden in matches
 Holder: worker payer-conversion | Since: 2026-12-06 22:28 UTC | Status: WAITING (queued after armwrestle-ui) | Doing: Starter Pack until bought + first-buy bonus + offer logging (short hold)
+Holder: worker playtime | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after payer-conversion) | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
 Holder: worker playtime | Since: 2026-12-06 22:17 UTC | Status: DONE | Doing: play study done (no edits, nothing saved); paused, will take it again to build
 Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
 Holder: founder shift (scheduled) | Since: 2026-12-07 11:28 UTC | Status: DONE (no Studio used) | Doing: non-Studio only (studio-queue is still active in Studio Play at 11:35 UTC): v2871 Error report in Creator Hub
