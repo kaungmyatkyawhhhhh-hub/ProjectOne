@@ -1,0 +1,36 @@
+{
+ "uploaded": "2026-12-06 ~20:03 UTC (7 Dec local), via Studio MCP upload_image",
+ "painted_steel": {
+  "roughness": 83359187574476,
+  "metalness": 95186364482620,
+  "note": "reuses GA_Lacquer's proven flat gloss maps; own maps (79744157345068 colour, 104151186143687 normal, 103694108053283 roughness) read hammered + scuff ticks, not used"
+ },
+ "brushed_metal": {
+  "color": 90388364774189,
+  "normal": 121725712331525,
+  "roughness": 136335274658189,
+  "metalness": 74727328601529
+ },
+ "cast_concrete": {
+  "color": 72693000612710,
+  "normal": 84330194491417,
+  "roughness": 93704187417997
+ },
+ "vinyl": {
+  "color": 93895117052655,
+  "normal": 86870731401164,
+  "roughness": 98464894151295,
+  "note": "v2 finer grain; v1 ids 117257010805298/101322717377938/120928603453667"
+ },
+ "plaster": {
+  "color": 102368814083444,
+  "normal": 87377261540124,
+  "roughness": 73395595477595
+ },
+ "canvas": {
+  "color": 109556165915240,
+  "normal": 135922119122939,
+  "roughness": 138058090954419
+ },
+ "note": "first ids 108275235450730 / 87248798413193 / 134555409112838 / 137164113680696 / 135847244026152 went HTTP 502 in Studio (moderation); re-uploaded with a 1-px change (*_v2.png) as new ids"
+}

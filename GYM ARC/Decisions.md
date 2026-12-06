@@ -1715,3 +1715,22 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 **Don't:**
 - Don't trust `IsLoaded` for "shows at once". A picture on a never-drawn page still blinks; keep it drawn somewhere.
 - Don't add a right-column card without adding it to `RightColumn.Allowed`: it is silently dropped.
+
+## 7 Dec (UTC 6 Dec ~20:00-21:45) (worker: real-materials) Every gym surface on its real material (saved v2871, NOT published)
+- **Owner:** "we can put our custom textures on things like these rn that isnt suppose to be metal. for metal, it should be reflective, glossy ... study about them in real life and try to match the materials in game exactly" (example: the Starter front door frame reading as a flat black slab).
+- **Study:** [[2026-12-07 GYM ARC - Real materials study (every gym)]] (inventory of 11 gyms, real material per group, target per variant).
+- **Decision:** 6,836 parts in the gyms (Starter, Entrance, Machines, Pro, Powerlifting + Strongman yard, Court, Beach, GoldenEra, GemMine, VIP, Members, PumpShop, gym front, roofs) get a MaterialVariant by rule (`ServerStorage.Tools.MaterialsApply7Dec`, vault `Art/Materials/MaterialsApply.luau`):
+  - **GA_PaintedSteel** (Metal, 3,878 parts: door/window frames, jambs, machine and rack frames, cornice, stack blocks, cart): enamel = metalness 0 + GA_Lacquer's flat gloss roughness, no normal, no colour map (part colour kept).
+  - **GA_BrushedMetal** (Metal, 2,288: bright metal: silver/gold inlays, sills, posts, rails, caps, solar frames): metalness 1, streaky roughness along the grain, 1 stud a tile, no normal.
+  - **GA_CastConcrete** (Concrete, 199: ceilings, walls, slabs, sills, coping, pilasters; paving/walks/court excluded): pour blotches + sharp bug holes, matte, 16 studs.
+  - **GA_Vinyl** (Leather, 265: every pad, roller, piping): fine pebbled grain, satin (roughness ~0.4), 2 studs.
+  - **GA_EggshellPlaster** (Plaster, 6: GoldenEra walls): faint roller stipple, eggshell. **GA_Canvas** (Fabric, 81: sails, canvas, awnings, banners, canopy): plain weave + creases.
+  - Reused: **GA_RubberCrumb** for 81 mats outside the Starter gym, incl. the Powerlifting indoor floor and the Beach workout ground (Asphalt -> Rubber: real gyms and outdoor gyms lay rubber); **GA_PlatformOak** for 38 GoldenEra floor boards / treads / landing.
+  - The 5 Dec MaterialPass parts (Metal turned SmoothPlastic + Reflectance, attribute MP_Mat = "Metal") go back to Metal with the PBR variants and Reflectance 0: Reflectance showed black-white-black stripes (owner 6 Dec rule: PBR gloss, never Reflectance). Floors (Floor/Deck/Platform/Ground/Tread/Walk names) stay as they were (SkateClient sounds).
+- **Reason:** owner rule "glossy makes the game feel more premium" for metal, and our own maps (skill roblox-custom-textures) for non-metal; colours kept (old colour / map mean), so each gym keeps its look.
+- **Where:** MaterialService (6 new GA_ variants), parts carry MP7_OldMaterial / MP7_OldColor / MP7_OldVariant / MP7_OldRefl / MP7_Set. Undo: `require(ServerStorage.Tools.MaterialsApply7Dec:Clone()).undo()`. Maps + ids: `GYM ARC/Art/Materials/` (material_textures.py, ids.json).
+- **Checked (Edit, phone crop 844x390):** `Art/Materials/shots/before_after_sheet.jpg` + single shots: door frame (sky sheen on the jamb edge at the owner's angle; face-on it still reads near-black, as real gloss black does), bench pad, VIP posts, Powerlifting floor, Beach ground, Pro free weights, GoldenEra stairs, Members brass post. Console: no errors from these variants after the fixes.
+- **Fixed on the way:** 5 maps went HTTP 502 in Studio (same-file re-upload returns the same id; changed a pixel for new ids); my own painted-steel normal read as hammered metal with white scuff ticks (dropped); vinyl v1 grain read as tar paper (v2 finer); brushed-metal normal read hairy on the wide brass posts (dropped, 1 stud a tile).
+- **Not checked:** Play mode on a real phone, low graphics levels; every gym from every angle (spot shots only). Untouched on purpose: brick, Starter floor/mats/front paving (ground worker), plates, bars, GymArc_Chrome / GA_* equipment chrome, Xmas decor, cars, neon, glass, GemMine crystal variants.
+- **Follow-up seen:** the two VIP door pull handles (`Town.VipGym.Handle`, GymArc_Chrome on big blocks) show the baked chrome bands as loud black-white stripes; brass (Members gold) reads a bit saturated mustard face-on.
+- **Don't:** put Reflectance back on these parts, add a normal map to painted metal, or run the apply on floors or plates.
