@@ -76,6 +76,7 @@ Pick the track before cutting, then librosa: tempo, beat times, energy per secon
 - **Show the whole loop, not one action:** core action → PROGRESSION (character growth / transformation) → ACHIEVEMENTS (rare rolls, records, ranks, Hall of Fame, titles). At least half the shots are payoffs, not the grind. If the footage only shows the core action, record the payoffs first (GYM ARC: Studio RecordingMode keys 1-6) instead of editing around the gap.
 - **Hook = the biggest transformation** (before→after in one shot) in the first 1 s, not a mid-size win.
 - **Shorts pace:** cuts every 0.5-1.5 s (1-3 beats), never a shot over ~2 s unless the payoff itself is happening; speed-ramp the grind (1.5-2.5x), real speed only on the payoff frames. 3-4 s single shots read as "slow" to the owner.
+- Filming payoffs in Studio (GYM ARC RecordingMode): take the Founder lock, set the attribute, gdigrab the desktop while the Studio MCP sends keys/clicks, crop the game view (1352x760 at x287 y230 with the default panels), then remove the attribute and release the lock. Park the mouse off the action before any tap-to-lift shot: MCP clicks draw Studio's arrow + red tap ring on the lifter.
 - Captions tell the arc in 1-2 words each (e.g. LIFT → GROW → ROLL → LEGEND), not instructions.
 
 ## 5. Cut list on beats
