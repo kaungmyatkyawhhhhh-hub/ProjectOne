@@ -1,0 +1,22 @@
+# Store pass hero art: asset ids (7 Dec 2026)
+
+8 new Store pass icons. Brief: payer-conversion worker (`pass-art-brief.md`). Quality bar: the advent gift tiers (crystal + frost gift), attached as STYLE in every prompt.
+Made in **ChatGPT** (Gemini was at its daily limit), one chat, 4 sheets of 2 icons on magenta. Prompts + style block: [[prompts]]. Raw sheets: `raw/`. Cutter: `cut.py` (border-flood magenta key, pocket pass, un-mix, navy-halo un-mix, defringe, 512 square). Preview: `preview.py`, `preview_sheet.png` (current live icons vs new, on dark and light).
+
+Uploaded to **Myanmar Builders Club (group 33151111)** as Image assets `GA_pass_<key>`. All 8 **Approved** within ~1 min; each delivers as 512x512 from assetdelivery (checked 7 Dec).
+
+| pass (Config key) | key | id | size | notes |
+|---|---|---|---|---|
+| DoubleGains (2X EXP) | double_exp | rbxassetid://96889720941241 | 512x512 | cyan crystal bolt + gold 3D "2X" |
+| DoubleCoins (2X COINS) | double_coins | rbxassetid://123949462663401 | 512x512 | gold dumbbell coins + lime "2X" |
+| VIP | vip | rbxassetid://96713613571457 | 512x512 | gold crown, pearls, ruby + sapphires, red velvet; no baked "VIP" word |
+| AuraPack | aura_pack | rbxassetid://84440821543259 | 512x512 | 3 flame-aura glass orbs (orange, cyan, gold) on a gold stand |
+| AutoLift (AUTO REP) | auto_rep | rbxassetid://120901253955921 | 512x512 | red-plate weight inside a gold repeat-arrow loop; no baked "AUTO" word |
+| HolidayPass | holiday_pass | rbxassetid://73308175048498 | 512x512 | crossed candy canes + green gift + white/red "2X"; no orbs |
+| ExtraTrainer (+1 slot) | extra_trainer | rbxassetid://81584263816783 | 512x512 | one gold-framed coach card + green "+1" |
+| ExtraTrainer2 (4TH TRAINER) | fourth_trainer | rbxassetid://131912221498374 | 512x512 | 4 fanned coach cards + gold "4" badge |
+
+Wiring notes for the Store worker:
+- No baked words except 2X / +1 / 4, so **remove the top-404 / top-350 px crop** the Store applies to pass_auto_rep / pass_vip (it would cut the new art).
+- Art is square with ~4% transparent padding; use ScaleType Fit.
+- Old ids (unused once swapped): auto_rep 130822231832547, 2x_exp 137970570833539, 2x_coins 139439539739456, vip 117186665302232, aura_pack 86171692297932, extra_trainer 109848179089518.
