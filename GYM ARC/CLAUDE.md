@@ -7,6 +7,9 @@ Read this before any work on GYM ARC. Also: the vault's root CLAUDE.md and `Robl
 ## Studio lock (6 Dec 2026, one Studio shared by many sessions)
 Before ANY Studio action (edit, Play, save) a session writes `GYM ARC/Founder lock.md`: `Holder: <session name> | Since: <UTC> | Status: WORKING | Doing: <one line>`. If another session holds it (Status WORKING, under 90 minutes old), do not touch Studio: wait or do non-Studio work. When done: Studio in Edit, Test* workspace attributes cleared, saved, then set `Status: DONE` and push. Never stop another session's Play. Only the main founder session publishes. Never hold the lock while only waiting (image processing, moderation, another session): save, set DONE ("paused, waiting for X"), and take it again later. Keep each hold short: patch, test, release. Take the lock right after a pull that shows it free, then re-read the pushed lock ~20 s later: if another session's line is on top, it holds the lock (several sessions once wrote it within 2 s of each other).
 
+## Never open your own Studio (owner, 7 Dec 2026: "stop opening ur own roblox studio")
+Never launch or open a Roblox Studio yourself (no `open_application "Roblox Studio"`, no new window, no opening a place file). Use only the GYM ARC Studio that is already open, through MCP: `list_roblox_studios`, then pick "GYM ARC (placeId 80031260599632)". If it isn't listed, stop and report it. Take screenshots with `screen_capture`. Pass this rule on to every worker you start.
+
 ## Map placement (owner, 7 Nov 2026; source: [[Map placement rules (every game)]])
 Every map change follows the process below: a layout table first, placed by code (PivotTo + CFrame.lookAt, pivots at bottom-centre), MapAudit (`Roblox Playbook/Tools/MapAudit.lua`, in the place as `ServerStorage.Tools.MapAudit`) until clean, then player-eye screenshots.
 

@@ -1167,3 +1167,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** I edited only the footage I had (one live session) instead of recording the game's payoff moments first.
 - **Fix:** record the payoffs (Studio RecordingMode: Growth Spurt, Legendary roll, Gold alter, Strongman PR, Hall of Fame), hook on the growth transformation, 0.5-1.5 s cuts, grind speed-ramped.
 - **Rule:** a game video shows core action → growth → achievements, hook = the biggest transformation, Shorts pace. Missing payoff footage = go record it, don't cut around it.
+
+### 7 Dec 2026, GYM ARC: "stop opening ur own roblox studio"
+- **What felt bad:** sessions (the main one too) opened their own Roblox Studio windows next to the owner's GYM ARC Studio.
+- **Cause:** computer-use `open_application "Roblox Studio"` used to bring Studio to the front for screenshots; it can start a new instance (a stray window appeared and the studio id changed).
+- **Fix:** rule in `GYM ARC/CLAUDE.md`, sent to every active worker; screenshots via MCP `screen_capture` only.
+- **Rule:** never launch or open a Studio yourself. Use only the already-open game Studio via MCP (`list_roblox_studios`, pick by name); if it isn't there, stop and report.
