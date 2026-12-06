@@ -81,6 +81,12 @@ Calibrated to the 4 Dec real item sales at today's traffic (7-day DAU 1,469). Pe
 - **Realistic range for this build: payer conversion 0.24% → ~0.27-0.35%** in 3-7 days; with the playtime work landing too, **~0.4-0.55%**. That's roughly a quarter of the way to 1.71%. The rest of the gap is mostly reach (players leave before any moment) and the 9-minute session.
 - Starter Pack at 49 instead of 29: no gain (+2%, noise). Keep 29; a Roblox price test can say more later.
 
+### 5b. Re-calibrated to the owner's numbers (7 Dec, 2nd pass): few payers, high spend
+Owner: payers spend "500-600 R$ average" but only 0.24% pay. So the problem is HOW MANY buy, not how much. Sim re-calibrated with a low reach and a high willingness to pay (`payer_potential 0.0045`, `wtp_median 700`, sigma 1.0; `Calc/revenue/calib_high_arppu.py`, output `payer_conv_whatifs_high_arppu.txt`): base payer conversion 0.25% (0.17-0.33), matching the dashboard.
+- The sim's 30-day spend per payer tops out near 320 R$ because a payer runs out of things worth buying within 30 days. The owner's 500-600 is likely lifetime spend. Either way, more spend per payer is not the lever.
+- On this calibration: A+B+C (what was built) gives **0.28% (0.21-0.38), earned +10%**. If the cheap first buy turns 15-35% more kids into payers: **0.33-0.37%, +26 to +42%**. With the playtime push too: **0.42%, +84%**.
+- Conclusion (unchanged, sharper): every lever that matters is about REACH and the FIRST buy. Kids must see an offer they want at a need moment (cheap Starter, AUTO REP when tapping gets tiring, a Store that sells benefits). Raising prices or adding expensive items is not the job.
+
 ## 6. Kid checks (overstimulated + impatient, `Calc/payer_conv_kid_sim.py`)
 Kids start blind (only the on-screen text). 2,000 kids aged 6-12 around Growth Spurt 2 (~min 10), where the Starter card can now appear.
 - The Starter card waits for a calm screen (no moment, top card, other offer, Coach Dex talking; 3 s free): overload 0.95 s → 0.01 s per kid; no collisions with the GS2 card, READY line or the playtime gift.
@@ -101,3 +107,16 @@ Kids start blind (only the on-screen text). 2,000 kids aged 6-12 around Growth S
 - **Always-visible tiny entry** (PS99 "Zone offer" pattern): a 9-19 R$ offer at each new gym unlock (Beach, Pro...), needs a new Creator Hub product.
 - **Starter ladder step 2 for non-buyers:** keep Premium 199 only after the Starter Pack (today it also opens at GS4 for non-buyers).
 - 2x EXP free trial earlier, ghost boost icons (deep dive TOP 15 #4).
+
+## 9. Round 2 (7 Dec, owner feedback via founder): make the paid things TEMPTING
+Owner: the locked AUTO REP button "doesnt look tempting"; the Store PASSES "look really basic and not tempting to buy"; the old ornate STARTER PACK card vs the new glass NEXT BOSS card: "the new style really looks so much better".
+
+**Study (how top games make a pass tempting; Roblox creator docs, DevForum, wikis; PS99 / Muscle Legends details from memory, to re-check live):**
+- The locked button sits where it's needed (Auto Clicker / Auto Train beside the action), with a padlock AND the R$ price, and says the benefit as a number or a plain promise ("trains while you're away"). After buying, the same button is the ON/OFF toggle.
+- Every pass card: hero art, a one-line benefit, and the price in a fixed high-contrast spot (green/gold). No click needed to learn the price or what it does.
+- Honest emphasis: one BEST / MOST BOUGHT label only where true; glow or gradient on the key card; a shine sweep and a gentle bob on the art (hero card at least).
+- The detail panel sells: big art, 2-3 benefit lines, the price, one buy button.
+- **New (2 Dec 2026): Roblox's official pass "Try" button.** One free trial per pass, for one session. A creator setting turns it on: Creator Hub > Monetization > Shop > Free Trials, off for new passes. `MarketplaceService:GetPassOwnershipAsync` tells a trial from a real owner. Biggest lever for AUTO REP: founder/owner to switch it on (we can't from Studio).
+- Don'ts (Roblox policy): no fake discounts or restarting timers, no "GET IT NOW / LAST CHANCE", no offer on first load or mid-action.
+
+**Built (see section 4b in Decisions):** AUTO REP locked button = a gold repeat loop that turns by itself (the pass working) with the lock on it, "AUTO REP" + "Reps for you, hands-free", and the real price on the kit's green price tag, plus a soft shine every 5 s. Starter/Premium card = the glass hud_box card: label, big words "4 FREE trainer rolls" (2 + the 2 first-buy bonus, only when that's true), 3 "what's inside" chips (coins, shakes, 2x EXP), the pack picture breaking out of the top-right corner and bobbing, a full-width green price button (red buttons for buying are gone, the offer window's too). Store passes = the stray white corner notch removed, a benefit line on every pass card, MOST BOUGHT on AUTO REP (the real best seller), a gentle art bob, a shine on pick/hover, and the detail panel shows a yellow hook + 3 benefit lines. New hero art per pass: a separate art worker (brief in the founder's notes folder) to replace the shared or flat icons.

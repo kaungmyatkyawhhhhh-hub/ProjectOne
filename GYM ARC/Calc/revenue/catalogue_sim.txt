@@ -1,0 +1,7 @@
+BASE (+hidden items as today)                           earned p50   19,202 (p10  12,779-p90  29,229) +0%  conv 0.25% x1.00
+1 Alter skins in the Store                              earned p50   20,689 (p10  12,466-p90  29,355) +8%  conv 0.25% x1.02
+2 Bundles + Titan in the Store                          earned p50   20,079 (p10  13,280-p90  30,290) +5%  conv 0.25% x1.01
+3 Cut weak SKUs from the grid                           earned p50   20,838 (p10  13,241-p90  29,257) +9%  conv 0.26% x1.06
+4 Tempting passes (benefit lines, art, AUTO REP btn)    earned p50   22,355 (p10  14,325-p90  29,680) +16%  conv 0.25% x1.02
+5 Extra Trainer at slots-full moment                    earned p50   20,689 (p10  13,742-p90  26,838) +8%  conv 0.26% x1.04
+ALL 1-5                                                 earned p50   24,889 (p10  17,133-p90  31,550) +30%  conv 0.28% x1.15

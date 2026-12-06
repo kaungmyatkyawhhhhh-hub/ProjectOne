@@ -28,3 +28,9 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Monetization]], [[Playbook n
 
 ## From TikTok creators (16 Nov, claims, not verified; from [[Brain/Training inbox]])
 - **Sell developer products, not only gamepasses.** A gamepass sells once; a dev product (boosts, spins, characters, skips) can be bought again and again. Spins can be sold too, under the owner's rule above: **show the odds**.
+
+## Catalogue study (7 Dec 2026, GYM ARC; method: [[Brain/Methods/Catalogue fix (monetization)]])
+- Low payer % + high spend per payer = a reach / first-buy problem. GYM ARC: 0.24% payers, ~500-600 R$ per payer.
+- Roblox features to switch on in Creator Hub: free pass trials (live 2 Dec 2026, off per pass by default), the Shop button (off by default), Roblox-funded discounts (we're paid full price), the Roblox Plus prompt (250 R$/month per new sign-up for 3 months).
+- Price optimization needs ~60k transactions / 30 days; median +4%; Roblox: "most creators price too high".
+- Top games (7 of 7): offers at the need moment; 6 of 7: a cheap first buy at 39-149 R$ and the free price next to the Robux price.

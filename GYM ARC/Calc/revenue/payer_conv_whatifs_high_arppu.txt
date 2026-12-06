@@ -1,0 +1,34 @@
+pp 0.0045 wtp 700 sig 1.0: conv 0.26% ARPPU 320 earned 20,056 starter 20 autorep 28
+pp 0.004 wtp 900 sig 0.9: conv 0.22% ARPPU 318 earned 17,573 starter 16 autorep 24
+pp 0.0042 wtp 800 sig 1.0: conv 0.22% ARPPU 320 earned 17,867 starter 20 autorep 24
+
+=== WHAT-IFS on the high-ARPPU calibration (pp 0.0045, wtp 700) ===
+CALIBRATION (sim vs real sales per 30 days at today's traffic):
+  Starter Pack 29                sim     20   real ~   29
+  Endless Stamina / Refill       sim     20   real ~   29
+  Auto Rep 249                   sim     28   real ~   25
+  VIP 299                        sim     20   real ~   23
+  2x EXP 249                     sim     12   real ~   11
+  Extra Trainer 99/149           sim     16   real ~   24
+  Premium Pack 199               sim      8   real ~   12
+  Coins packs                    sim     12   real ~   13
+  DNA / supplements / Titan      sim     28   real ~   31
+  Skins + Aura Pack              sim      8   real ~   11
+  ARPPU (30-day) sim p50 313  real 194-248; DAU sim 1467 real 1,469
+0 BASE (today, v2872)                                      earned p50   18,726 (p10  12,524 - p90  27,160)  payer conv p50 0.25% (0.17%-0.33%)
+A  Starter open until bought + happy-moment card (mid)     earned p50   19,256 (p10  12,446 - p90  26,219)  payer conv p50 0.25% (0.19%-0.35%)  | vs base: earned +3%, conv x1.02
+A- Starter open until bought, card (low guess)             earned p50   18,301 (p10  13,160 - p90  24,251)  payer conv p50 0.24% (0.18%-0.31%)  | vs base: earned -2%, conv x0.98
+A+ Starter open until bought, card (high guess)            earned p50   19,863 (p10  13,798 - p90  28,364)  payer conv p50 0.29% (0.20%-0.37%)  | vs base: earned +6%, conv x1.20
+B  First-purchase bonus (first buy feels x1.3)             earned p50   19,146 (p10  12,734 - p90  26,790)  payer conv p50 0.25% (0.18%-0.34%)  | vs base: earned +2%, conv x1.02
+B- First-purchase bonus (x1.15)                            earned p50   18,945 (p10  12,734 - p90  27,160)  payer conv p50 0.26% (0.18%-0.34%)  | vs base: earned +1%, conv x1.05
+C  Need-moment cheap entry seen more (refill, coins)       earned p50   19,706 (p10  13,555 - p90  27,952)  payer conv p50 0.26% (0.19%-0.35%)  | vs base: earned +5%, conv x1.06
+E  A + Starter Pack at 49                                  earned p50   19,594 (p10  13,062 - p90  26,894)  payer conv p50 0.25% (0.19%-0.35%)  | vs base: earned +5%, conv x1.02
+AB A + B together                                          earned p50   19,992 (p10  13,630 - p90  25,970)  payer conv p50 0.27% (0.19%-0.35%)  | vs base: earned +7%, conv x1.11
+ABC A + B + C                                              earned p50   20,580 (p10  14,241 - p90  27,056)  payer conv p50 0.28% (0.21%-0.38%)  | vs base: earned +10%, conv x1.15
+ABC low guesses                                            earned p50   18,144 (p10  12,846 - p90  24,584)  payer conv p50 0.23% (0.18%-0.31%)  | vs base: earned -3%, conv x0.96
+ABC high guesses                                           earned p50   21,008 (p10  14,036 - p90  26,838)  payer conv p50 0.31% (0.23%-0.39%)  | vs base: earned +12%, conv x1.25
+P  playtime push only (day-0 reach x1.6, D1 8.5%)          earned p50   25,446 (p10  19,471 - p90  33,774)  payer conv p50 0.33% (0.24%-0.43%)  | vs base: earned +36%, conv x1.33
+P+ABC playtime push + A + B + C                            earned p50   27,476 (p10  19,239 - p90  37,080)  payer conv p50 0.35% (0.26%-0.43%)  | vs base: earned +47%, conv x1.44
+X  build (A+B+C) + more kids become payers x1.15 (assumption) earned p50   23,635 (p10  17,604 - p90  30,442)  payer conv p50 0.33% (0.25%-0.41%)  | vs base: earned +26%, conv x1.33
+X+ build + more payers x1.35 (assumption, Roblox's starter guidance band) earned p50   26,639 (p10  19,208 - p90  36,907)  payer conv p50 0.37% (0.27%-0.48%)  | vs base: earned +42%, conv x1.50
+X+P build + payers x1.25 + playtime push                   earned p50   34,460 (p10  24,520 - p90  44,030)  payer conv p50 0.42% (0.33%-0.53%)  | vs base: earned +84%, conv x1.71
