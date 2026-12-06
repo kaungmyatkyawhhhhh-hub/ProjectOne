@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker great-christmas-event (WINTER LIFTS) | Since: 2026-12-06 19:59 UTC | Status: DONE | Doing: WINTER LIFTS blind-noob fixes saved v2856 (not published), Studio in Edit, Test* cleared
+Holder: worker winter-lifts (music + decor) | Since: 2026-12-06 20:08 UTC | Status: WORKING | Doing: trainer glow at low graphics fix
