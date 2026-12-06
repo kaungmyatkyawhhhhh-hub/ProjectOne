@@ -78,3 +78,8 @@ Also re-run the impatient-kid sim after the fixes: spacing things out must not c
 - Copy the sim code to the game's `Calc` folder.
 - Build the fixes in Studio, test the worst chains in Play with the dev hook, and save. Don't publish (the owner does).
 - Be honest that it's a model built on estimated weights and reading speeds. The real check is watching a kid play (or a screen recording) and seeing what they notice.
+
+## Lesson (owner, 7 Dec 2026, GYM ARC Christmas event): kids start BLIND
+In a kid sim the kids "knew" what the event's candy canes were, because the setup had explained them. A real new player doesn't. Owner: "an average new noob player wouldnt even know what canes are".
+- Never explain the game's own words (currencies, items, systems) to the simulated kids. Feed them only what the player SEES, in order, with the exact on-screen text.
+- Always include a first-time noob (8-9, first visit). For every new thing on screen, ask "what is this, what is it for, what do you do next?". A "don't know" is a blocker to fix in the GAME (icon + word, the goal next to it, a one-time explainer), never in the pitch.

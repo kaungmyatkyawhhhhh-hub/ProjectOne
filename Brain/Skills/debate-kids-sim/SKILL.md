@@ -30,3 +30,8 @@ The owner's method (9 Nov 2026, MEGA BITE): "simulate multiple group of kids arg
 - Vault note: how it works, the version table, 2-3 example debates (before/after), the changes to the game plan.
 - Update the game's home note and its Claude Code prompts with the new launch items. Code + results in the game's `Calc`.
 - Be honest: it's a model of arguments (estimated scores); the real check is a friends test asking each kid what they'd play instead and why, then the onboarding funnel.
+
+## Lesson (owner, 7 Dec 2026, GYM ARC Christmas event): kids start BLIND
+In a kid sim the kids "knew" what the event's candy canes were, because the setup had explained them. A real new player doesn't. Owner: "an average new noob player wouldnt even know what canes are".
+- Never explain the game's own words (currencies, items, systems) to the simulated kids. Feed them only what the player SEES, in order, with the exact on-screen text.
+- Always include a first-time noob (8-9, first visit). For every new thing on screen, ask "what is this, what is it for, what do you do next?". A "don't know" is a blocker to fix in the GAME (icon + word, the goal next to it, a one-time explainer), never in the pitch.

@@ -108,3 +108,8 @@ Owner: "the lighting in the gem mine has to not be cozy or chill because thats w
 - Neon violet with a lot of red blooms pink (#7A3DF0): use a bluer violet (#6A2FE0).
 - To see whether lights cost frames, measure fps with them on and off in the same Play run; here it made no difference.
 - Get the target first: ask ChatGPT for a lighting-only paintover of our own screenshot, then its recipe in numbers.
+
+## Lesson (owner, 6 Dec 2026, GYM ARC): "everything white color is glowing"
+- Never raise bloom or exposure for an event mood. Get the season from colour (ColorCorrection tint, warm/cool lights), not brightness.
+- When whites glow, check these before anything else: EnvironmentSpecularScale (white smooth parts mirror the bright sky), per-zone exposure that scripts add at runtime (GYM ARC: GymMoodClient adds +0.30 to +0.55 in some gyms), Neon parts and auras, and the Bloom threshold. Compare the runtime values in Play, not the saved Lighting values.
+- Ask which place, which device, and live game or Studio, plus a screenshot, before re-tuning. The owner has asked both "brighter" (13 Nov) and "too bright" (29 Nov).

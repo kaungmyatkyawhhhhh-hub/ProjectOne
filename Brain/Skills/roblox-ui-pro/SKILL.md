@@ -341,3 +341,9 @@ Work in this order and stop when the UI is good:
 8. Re-run the verify loop.
 
 Keep the old script as a disabled backup in ServerStorage until the owner signs off.
+
+## Lessons (owner, 6-7 Dec 2026, GYM ARC)
+- **Two HUD groups must never share one look in one line.** The active-boost row and the item hotbar used the same square tile side by side, and the owner said "both of them mixes up like the toolbar and the boosts". Give each group its own place and its own shape (e.g. boosts as smaller badges with a timer pill, above or away from the hotbar, with a clear gap). Study how top games separate them first (Pet Simulator 99's boost column).
+- **No ProximityPrompts for NPC shops.** Build our own prompt in the game's kit style (key hint on PC, tap button on phone, gamepad button), ONE prompt per NPC. If an NPC has several shops, they become tabs, with the most used one first (Coach Dex: PLATES first).
+- **Selected / delete states get the kit too.** A pink wash with a big white X over a card read as "outdated". Use a slight dim, a crisp red outline and lip, and a small kit badge.
+- **Never fade gameplay objects.** Plates always draw solid. Things that block the camera (trainers) fade to about 30% with an outline; they never vanish.
