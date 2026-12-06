@@ -911,3 +911,4 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Reason:** owner: "make the leaderboards scroll on phone too". The mouse wheel worked but phones have no wheel, and Roblox's touch scrolling on world SurfaceGuis isn't reliable.
 - **Checked (Play, PC 1354x801):** a left-drag 90 px up on ARM WRESTLING went to the bottom (0 -> 211); a 30 px drag down -> 122 (= 30 / 26.8 screen px per stud × 79.5 px per stud). The camera didn't turn. 0 errors.
 - **Not checked:** a real touch. VirtualInputManager is blocked for scripts, so touches can't be simulated; touch uses the same code path with UserInputType.Touch. Also whether the camera turns at the same time on a real phone. Check it on the next phone test: if the camera turns while dragging a board, sink the touch while `drag` is set.
+- **Published:** v2699 (6 Dec ~11:01 local), reviewed by the main session (compiles, no test attributes left).
