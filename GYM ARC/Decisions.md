@@ -1029,7 +1029,7 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Also checked (queue 6 Dec 06:00):** your trainer at the top-left of the Pro bench view is hidden whole by the lens fade now (every part LocalTransparencyModifier 1). The "glassy" near sleeve is an opaque Metal part (Transparency 0), the same as all 18 bar sleeves; it mirrors the bright floor. Left as is (owner-approved PBR bars, v2627).
 - **Don't:** frame a lying lift from the room side alone; check where the head is. A Custom camera keeps the player's own zoom: measure it with camera.Focus BEFORE you turn the view.
 
-### 6 Dec 08:45 UTC (scheduled founder shift) View turns behind you after a GROW; roll icons preload for real; Agency tour arrow clear of the panel (v2726 saved)
+### 6 Dec 08:20 UTC (scheduled founder shift) View turns behind you after a GROW; roll icons preload for real; Agency tour arrow clear of the panel (v2726 saved)
 - **Played:** FreshPlayer + TestExisting + TestSpurts 3 + TestMuscleShare 0.9, phone 844x390 + Touch, TestStoryBeat Benny + Coral; Dex's line -> GO TO TRAINER AGENCY -> Agency tour (ROLL, CLOSE, MY TRAINERS, BEST EQUIP) -> TestMuscleShare 1.02 -> READY TO GROW at the desk -> GS4 GROW. 0 game errors (one Roblox CDN "HTTP 502" on an image, not ours).
 - **Decision 1 (after a GROW):** when the GROW shot ends, the normal camera is turned to look from behind you (direction only; it keeps its zoom).
   - **Reason:** the shot looks at your face, and the Custom camera kept that side. After a GROW at the Agency desk you looked back over the desk edge, with the Deadlift's plates at the lens and its DEADLIFT sign by the left HUD column (queue 6 Dec 06:00).
