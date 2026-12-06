@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker real-materials (every gym) | Since: 2026-12-06 21:14 UTC | Status: DONE | Doing: paused, waiting for re-uploaded maps (502 in Studio); saved v2863 (no part changes, only ServerStorage.Tools.MaterialsApply7Dec + 6 GA_ variants)
+Holder: worker great-christmas-event (WINTER LIFTS) | Since: 2026-12-06 21:18 UTC | Status: WORKING | Doing: WINTER LIFTS phase 2: Blizzard Crown import (hat), card photo, phone test
