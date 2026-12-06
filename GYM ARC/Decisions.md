@@ -1002,3 +1002,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, 844x390):** GS2 save on the Pull-Up Bar with Lou: his feet stayed at y 0.23-0.24 (the platform) through 3 reps, standing beside the bar with his clipboard. 0 game errors.
 - **Also seen in this tutorial run:** the squat and pull-up setups and reps (from the 6 Dec animation worker's "not yet seen" list) look right at phone size.
 - **Don't:** use a short floor ray for a spot that follows a body part that can be high up (hang, jump); fall back to a long ray, never to the player's height.
+
+### 6 Dec 07:00 UTC (scheduled founder shift) The coach never stands on a machine's frame; Benny's challenge card solid; launch gate PASSED on v2718
+- **Decision 1:** TrainerFollowClient.machineSpot rejects a spot whose floor is more than 1.5 studs above the floor under the lifter. A fallback floor is no longer cached: the ray runs again next step.
+  - **Reason:** the v2713 long-ray fix didn't cover the tutorial path. On the tutorial's Pull-Up Bar, Coach Lou still stood 9.4 studs up. His ring spot fell on the frame's Post (top y 9.60): the floor ray hit the post top, clearAt found room above it, and he stood on the post. (The long ray from v2713 stays; it is still right for high spots.)
+  - **Where:** StarterPlayerScripts.TrainerFollowClient: machineSpot `ok()` (baseFloor) and step() (`state.lastFloor = found`).
+  - **Checked (Play, fresh tutorial, 844x390):** at the Pull-Up Bar his feet sit at 0.23 (floor) beside the bar, clipboard in hand, through the set.
+- **Decision 2:** Benny's tutorial challenge card ("Big now? Prove it!" + ARM WRESTLE) uses the kit's "card" surface at 4% see-through (was the "hud_box" glass at 42%).
+  - **Reason:** your own body showed through it. His StoryCard and READY TO GROW were already solid (6 Dec 02:00).
+  - **Where:** StarterPlayerScripts.StoryClient, challengePanel.
+  - **Checked:** after the GS1 GROW the card is dark and solid, the same look as READY TO GROW.
+- **Launch gate (v2718):** a fresh player (FreshPlayer, phone 844x390, Touch) went intro -> Flat Bench 8 -> pick (BACK tapped) -> Pull-Up -> Crunch -> Deadlift -> READY TO GROW -> GS1 -> Benny's card -> match won -> Agency / trainers -> Beach -> Coral met -> Beach push-ups. Funnel steps 01-20 all fired. **0 script errors** (client + server). Test attributes cleared. **PASSED.**
+- **Also found, not bugs:** picker taps that "did nothing" were my own timing (the second pick only waits 5 s; the first tap landed before the picker showed). On the tutorial pick, a tap at 11 s left picked BACK at once.
+- **Don't:** take a floor from a ray that may hit equipment; check it against the lifter's own floor.
