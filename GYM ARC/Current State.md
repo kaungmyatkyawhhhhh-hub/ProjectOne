@@ -12,6 +12,40 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 - Error report: only 1 new warning since v2808 (one script ran over 15 s, 1 hit). v2871 rows not in yet (Roblox analytics delay). Re-read later (queue).
 - Next: build Saturday wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec; numbers read from 8 Dec.
 
+**Owner phone test, 7 Dec evening: the open list (each with a worker; the founder publishes when all are done and tested):**
+- **phone-pass:**
+  - HUD on a wide phone: the "79/40" XMAS tile spills; BLIZZARD SOON is too big and can't be closed; HALL OF FAME text truncates.
+  - BOOSTS row: floats over the character, its "PASS" labels mean nothing, and the frame is wrong with 2 boosts.
+  - The hotbar overlaps SPRINTING / SKATE.
+  - Progress mirror window: placeholder look, the HUD shows through, the world prompt shows.
+  - The phone jump button makes a sound.
+  - The loading screen PLAY button is off-centre.
+- **great-xmas-event:**
+  - CHRISTMAS window too tall on the phone; "40/40" vs price is confusing.
+  - CALENDAR gifts all look the same (tiers wanted, to the frost-gift bar).
+  - OPEN! tag is a placeholder; add OPEN ALL.
+  - The footer still promises a title.
+- **progress-bars:**
+  - Progress bars have a see-through white slab on top (study and rebuild as a kit bar).
+  - Placeholder chips: "5 LB", "x7", RARE/EPIC/LEGENDARY, +1 SLOT / 4TH SLOT.
+- **plates-too-heavy:**
+  - Show the next 5 locked plates (v2879).
+  - The TOO HEAVY toast sits mid-screen and its wording is confusing.
+  - The lift glow whites out the player.
+  - Side panels are cut off at the screen edges.
+- **armwrestle-ui:** Benny talk box redesigned; seat prompts and prompts during a match removed (v2878, done).
+- **posing-runway:** the camera stays on the player during the 30 s wait (the owner likes the rest as it is).
+- **ui-polish:** the overhead rank label 2x bigger.
+- **payer-conversion:**
+  - AUTO REP button not tempting.
+  - Store passes basic (plus a stray white corner and shared pictures).
+  - Starter card in the new glass style.
+  - Study all of monetization, then fix / merge / cut each weak item ([[2026-12-07 GYM ARC - Catalogue and weak items]]).
+- **store-pass-hero:** 8 new pass icons.
+- **coachdex-prompt:** "ITEMS" wording (v2884, done).
+- **thumbnails:** 4 new thumbnails live; read the click rates on 14 Dec.
+- **Owner liked:** the frost gift icon, the Blender lifting VFX, and the new glass card style over the old gold frames ([[Owner eye]]).
+
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Saved v2813 (scheduled founder shift, 7 Dec 05:28-06:40 UTC, NOT published; on top of live v2808):** a 4'0" lifter's row no longer sinks big plates (up to 0.39 studs) into the platform on every gym: the bar stops at its floor rest and still travels; Gem Mine crystals moved off the deadlift plates. Deadlifts / OHPs were already clear. Ticked as already done: Barbell Row aura (v2806), roll hero shot, Studio lock rule, PC tour check. Next: publish v2813 from the main session; the Studio-impossible items (real-phone roll card art, live TOO HEAVY re-check, 2-player plates) wait for a live session ([[Decisions]] 7 Dec ~05:40).
 **Saved v2883 (worker payer-conversion, 7 Dec ~23:30 UTC, NOT published):** Starter Pack on sale until bought (card from GS2 + 8 min), first-purchase bonus (+2 rolls + SUPPORTER title, gold seal in the Store), FirstPurchase / CoinShort / FirstBuySeal logging. Read the data 3 days after publish ([[Decisions]] 7 Dec "Payer conversion", [[2026-12-07 GYM ARC - Payer conversion study]]).
