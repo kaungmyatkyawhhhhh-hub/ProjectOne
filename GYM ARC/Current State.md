@@ -9,6 +9,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Live: v2735** (6 Dec ~09:30 UTC): v2722-v2731 shift fixes + bar jacks moved out of the plates + every storage plate restacked on a peg clear of posts, floors and other plates ([[Decisions]] 6 Dec). Error report after v2735 not read yet.
+**Saved, not published: v2741** (6 Dec ~10:30 UTC): realistic barbell lifts (bar over the mid-foot, planted feet, bench J-curve, brace + sticking point) and trainer pictures never 3D again (big tiles breathe as pictures). [[Decisions]] 6 Dec ~10:30.
 
 ## In v2722-v2731 (6 Dec 07:57-08:40 UTC scheduled shift; [[Decisions]] 6 Dec 08:10 / 08:20 / 08:27 / 08:33)
 - Bench lift camera from your FEET end (straight first, then 25° / 50°), steeper look, zoom pushed to 11 once if you were zoomed in close. Was over your head on the Pro Flat Bench.

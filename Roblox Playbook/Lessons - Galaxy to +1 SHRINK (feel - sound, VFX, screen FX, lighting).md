@@ -1096,3 +1096,14 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **What felt bad:** the owner's screenshot of the starter Flat Bench: the 45/25/10 storage plates cut through the upright, the spotter step and the floor. 241 of 380 static plates in the map clashed the same way, unseen since the plates went in.
 - **Cause:** props were placed by numbers (plate centred on the post line, hub at a fixed 0.7) and never checked against what's around them. My first checks missed it too: I looked only at the plates loaded on bars, and the plates are CanQuery off, so `GetPartBoundsInBox` never reported a plate. My first restack also slid plates inside the frame (cheapest move), floating with no peg.
 - **Rule:** after any prop or mesh swap, run a full overlap check with hand-made math for CanQuery-off parts (disc vs box, disc vs disc). A fix must leave each object supported (a peg through the hub or a surface under it), not just clear. Moves only go away from the machine, never into it. Look at the result from the owner's own camera before calling it done.
+## 2026-12-06 GYM ARC: "make the exercise animations look realistic" + "some trainers pictures are not rendered"
+- **Lift animation:**
+  - **Felt bad:** lifts looked fake. The squat knees shot 62° forward with the hips over the heels, the feet sank, and deadlift and row bars hung 1.2-1.65 studs in front of the feet.
+  - **Cause:** each pose blended joint angles from top to bottom, with nothing tying the bar or the feet to the world.
+  - **Fix:** solve each lift from the bar path. The bar goes over the mid-foot (bench: a J to the lower chest), the feet are planted with IK, the hips balance the bar, and the hands follow it. Add a brace before the rep and the sticking point just out of the bottom.
+  - **Rule:** every lift animation starts from a real-form study, with bar path, joint angles and tempo in numbers. Then measure ours on a rig (bar offset from the mid-foot, foot slide, the angles) before and after.
+- **Trainer pictures:**
+  - **Felt bad:** trainer tiles were blank.
+  - **Cause:** I swapped the big tiles to a live 3D rig in a ViewportFrame, which breaks the owner's no-ViewportFrame rule.
+  - **Fix:** the picture, kept alive with image motion (breath scale, bob, tilt).
+  - **Rule:** never show a character through a ViewportFrame. Use pictures plus UI tweens, and the fallback is another picture, never a 3D rig.
