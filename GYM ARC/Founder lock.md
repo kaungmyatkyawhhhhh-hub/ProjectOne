@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker playtime | Since: 2026-12-06 22:17 UTC | Status: WORKING | Doing: FreshPlayer 10-15 min play study (read-only, phone size)
+Holder: worker playtime | Since: 2026-12-06 22:17 UTC | Status: DONE | Doing: play study done (no edits, nothing saved); paused, will take it again to build
 Holder: worker plates-vip (plate menu taller, STOP to the side) | Since: 2026-12-06 22:07 UTC | Status: DONE | Doing: saved v2874, not published
 Holder: founder shift (scheduled) | Since: 2026-12-07 11:28 UTC | Status: DONE (no Studio used) | Doing: non-Studio only (studio-queue is still active in Studio Play at 11:35 UTC): v2871 Error report in Creator Hub
 Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE | Doing: saved v2872 (TOO HEAVY one number, RoofCameraClient, Dex/roll art preload); Studio in Edit; Test attrs clear; not published
