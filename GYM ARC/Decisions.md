@@ -1135,3 +1135,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** StarterPlayerScripts.MobilePerfClient, GymMoodClient, DayNightClient.
 - **Checked:** Studio Play, iPhone 7, Play quality 1 + TestMobile: starter gym and plaza before / after next to the PC look (Q12): bricks warm again, machines and walls have shape, sky not washed. PC unchanged (no PhoneGrade). Not checked: Gem Mine and night on a phone.
 - **Don't:** turn shadows back on for phones (frame rate); set Lighting.Ambient directly (GymMood tweens it): go through the PhoneGrade attribute.
+
+## 6 Dec ~17:55 UTC Incline toes, phone tiles size, plate menu from the top (v2758 published)
+- **Decision:** (1) Incline / bench: when the legs can't reach the floor (bars.benchFoot's 0.9-reach clamp), the toes point down until the toe tip touches the floor (bars.benchHang, max 65°) instead of a flat foot floating. (2) Top tiles never squeeze under 85% (was 68%); on screens under 760 px wide the level pill drops the word EXP ("1B · 6'2.4\"") to make room. (3) The plate menu always opens scrolled to the top (lightest plate).
+- **Reason:** owner: "check the incline bench legs too"; incline Play check: a 7'0" lifter's flat feet floated 0.30 studs over the floor (seat too high for Roblox legs; hip 2.6 over the floor vs leg reach 2.1). Owner on the phone tiles: "i feel like these dont look good on phone but they look good on pc" (68% = 32 px tiles). Plate menu: "the default scroll for me is at 45 lb when it suppose to start ... from the top" (this replaces the 6 Dec 08:20 "best plate at the top" choice).
+- **Where:** StarterPlayerScripts.MachineClient (benchFoot + bench leg block), TopBarClient (refresh), Shared.UI.TopBar (makeRoom), Shared.UI.PlateRack (open scroll).
+- **Checked:** Play, iPhone 7: incline knee 122°, toes 42° down, toe gap -0.03; tiles 40 px with XMAS, SHOW, DAILY, SETTINGS all visible (TOP steps aside during the countdown); plate grid CanvasPosition 0 (5 LB, 10 LB on top). Not checked: a 4'0" lifter on the incline; other incline benches (same code).
+- **Don't:** squeeze tiles under 85% to fit; jump the plate list to the heaviest plate.

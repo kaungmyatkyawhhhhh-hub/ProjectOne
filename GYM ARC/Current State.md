@@ -8,7 +8,8 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Live: v2756** (6 Dec ~17:15 UTC): phone lighting grade (warmer, more contrast, darker fill; phones only) + bench legs with a natural knee bend (v2755, animations session) ([[Decisions]] 6 Dec ~17:15).
+**Live: v2758** (6 Dec ~17:55 UTC): incline toes touch the floor, phone top tiles bigger (EXP word dropped on narrow screens), plate menu opens at the top ([[Decisions]] 6 Dec ~17:55).
+**Before: v2756** (6 Dec ~17:15 UTC): phone lighting grade (warmer, more contrast, darker fill; phones only) + bench legs with a natural knee bend (v2755, animations session) ([[Decisions]] 6 Dec ~17:15).
 **Before: v2751** (6 Dec ~16:55 UTC): v2743 + the v2748 squat stance + phone HUD pass (top tiles squeeze not vanish, SHOW tile for the posing timer, cane count on XMAS, stamina bar avoids the machine card, no "<" tab) ([[Decisions]] 6 Dec ~16:55). Phone check tool: Tools/hud_overlap_audit.lua.
 **In v2751 (was saved only): v2748** (7 Dec ~00:10 UTC founder shift): squat stance 0.35 forward so a kid's max plates clear every rack's back storage horn at the bottom (21 racks); VIP rack 2 and Gem Squat2 storage pegs back on their posts; Members squat rack off the brick wall, Members bench off the window glass ([[Decisions]] 6 Dec ~23:30). Not yet played: a big avatar with the new stance (queue). Error report read 7 Dec ~00:00: nothing new since v2703 (Creator Hub shows reporting delays).
 **Before that, saved: v2741** (6 Dec ~10:30 UTC): realistic barbell lifts (bar over the mid-foot, planted feet, bench J-curve, brace + sticking point) and trainer pictures never 3D again (big tiles breathe as pictures). [[Decisions]] 6 Dec ~10:30.
