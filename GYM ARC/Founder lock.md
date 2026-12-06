@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker plates-vip (next 5 locked plates) | Since: 2026-12-06 22:36 UTC | Status: WORKING | Doing: PlateRack shows next 5 locked plates + need tag; phone 896x414/844x390 + PC
 Holder: armwrestle-ui | Since: 2026-12-06 22:28 UTC | Status: DONE | Doing: saved v2878 (Benny call-out card, no stool prompts, no prompts in matches); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion | Since: 2026-12-06 22:28 UTC | Status: WAITING (queued after armwrestle-ui) | Doing: Starter Pack until bought + first-buy bonus + offer logging (short hold)
 Holder: worker playtime | Since: 2026-12-06 22:35 UTC | Status: WAITING (queued after payer-conversion) | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
