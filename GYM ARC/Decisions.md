@@ -1264,7 +1264,7 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Where:** see each decision. Place v2790 (saved, not published). Every touched script compiles. Test attributes cleared.
 - **Don't:** draw another lifter's bar from the weight step before their PlateLoad; aim the hero shot at the chest of a tall trainer.
 
-## 6 Dec ~14:00-14:50 UTC (scheduled founder shift) TOO HEAVY / RECORD LIFT live findings re-tested (saved v2794, not published)
+## 6 Dec ~13:57-14:12 UTC (scheduled founder shift) TOO HEAVY / RECORD LIFT live findings re-tested (saved v2794, not published)
 - **Decision 1 (no change to loading or the record cap):** the live findings (rack capped near 115-129%, record window above +25%, no stamina) do not happen on the current build (v2790). Kept the 19:30 design.
   - **Reason:** played at 844x390: FreshPlayer + TestExisting (deadlift max 95) and TestHallOfFame + TestHallLevel 30 (max 185 / 255). 45 pairs load to 185 on 95 and 435 on 255; the card says TOO HEAVY; a REP tap = "TOO HEAVY! You can lift up to 315 lb here: take plates off (your max 255)", stamina stays 108. A locked plate tap = "100 LB PLATE · Buy it at the PLATE SHOP"; past 455 = "NEEDS 100 LB PLATES". RECORD LIFT opens on 185, "Max 230 lb · Uses 30 stamina"; +100 twice clamps to 230 (58 stamina), stamina 108 -> 50 at the start. The live test was 19:33-19:49 Myanmar time = 13:03-13:19 UTC, the minutes v2780 went live: old v2769 servers.
 - **Decision 2 (goal line when overloaded, `MachineClient` refreshTier):** on a plate-rack machine (Bar / Stack, not dumbbells) the goal line is always the next step from your max ("Train BACK to lift 225" on a 185 max), never the overloaded weight.
@@ -1277,14 +1277,14 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Not checked:** the live game after the next publish (queue item); a real phone.
 - **Don't:** "fix" a live finding before reproducing it on the current build; cap loading again (cap LIFTING).
 
-## 6 Dec ~15:00 UTC (scheduled founder shift) GO TRAIN pill no longer shows under a FAILED record lift (saved v2795)
+## 6 Dec ~14:18 UTC (scheduled founder shift) GO TRAIN pill no longer shows under a FAILED record lift (saved v2795)
 - **Decision:** the record-lift rings (`MaxOutRings`) are a cover screen (`UIBus.CoverGuis`), and they stay up from the last ring until the server answers (`MaxOutClient` runRings no longer turns them off; attempt does: at once on a lift, 0.65 s later on a fail).
 - **Reason:** a fail throws you off the rack (MaxOutService LeavePlayer), so GO TRAIN (polled every 0.5 s) came back under the red FAILED ring; the rings were also off for one round trip before the fail flash.
 - **Where:** ReplicatedStorage.Shared.UI.UIBus (CoverGuis), StarterPlayerScripts.MaxOutClient (runRings end, attempt after Finish).
 - **Checked (Play, 844x390, fresh save, 55 lb on 45 max):** rings on 7.7-13.5 s with no gap, red FAILED! over the ring, GO TRAIN back 0.3 s after the ring went off. Stats labels / MUSCLES step aside during the rings (cover screen rule). 0 errors.
 - **Don't:** turn the rings off before the server's Finish answer.
 
-## 6 Dec ~15:15 UTC (scheduled founder shift) No prompts during a roll reveal; Christmas lights leave the lens in the normal camera (saved v2798)
+## 6 Dec ~14:27 UTC (scheduled founder shift) No prompts during a roll reveal; Christmas lights leave the lens in the normal camera (saved v2798)
 - **Decision 1 (`TrainerClient`):** world ProximityPrompts are off while the roll overlay (`TrainerRoll`) is on or its world cinematic plays (overlay attribute `Cinematic`, set around RollCinematic.Play), saved and restored like TankTopClient.
   - **Reason:** live screenshot: the Agency's "E Roll trainers" prompt sat under "COACH NIA" in the reveal (the cinematic hides the overlay, so it needs its own flag).
   - **Checked (Play, 844x390, level-30 save):** prompts off for the whole roll card (logged every 0.05 s), back on after CLOSE. The cinematic shot did not play in the re-test run (code path only).
