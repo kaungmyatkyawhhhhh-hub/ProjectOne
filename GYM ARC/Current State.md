@@ -9,6 +9,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **Founder shift 6 Dec ~12:05-12:20 UTC:** floor bars (deadlift / row / block pull) sit as high as their biggest plate (PlateLift), live in v2769, rep checked; squat stance clear on all 21 squat stations with a 7'0" lifter ([[Decisions]] 6 Dec ~12:05).
+**Saved v2780 (publish next):** plates are only your own (no old split flash, 1 redraw a tap), load freely, TOO HEAVY shake + toast past 130%, heavier reps cost more stamina, RECORD LIFT capped at +25% of your max with effort stamina ([[Decisions]] 6 Dec ~19:30); leaderboards always fill + HUD icons load first (worker, v2776); hat smaller (worker).
 **Live: v2769** (6 Dec ~18:45 UTC): no PLATES button; the plate rack is always open on plate machines (tutorial too) and re-fits when the screen size changes ([[Decisions]] 6 Dec ~18:45).
 **Before: v2766** (6 Dec ~18:30 UTC): every incline checked seated (all 10 incl. Members + VIP); the second Powerlifting Heavy Incline got its foot plate too ([[Decisions]] 6 Dec ~18:30).
 **Before: v2764** (6 Dec ~18:20 UTC): foot plates on the three tall inclines (Powerlifting Heavy Incline, Golden Era, Gem Mine); the feet stand on the tread, no more float ([[Decisions]] 6 Dec ~18:20).

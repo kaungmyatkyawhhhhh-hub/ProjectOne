@@ -1136,3 +1136,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Fix:** the main session cleared both before publishing v2769.
 - **Rule:** set Studio test switches only just before start_stop_play and clear every `Test*` attribute the moment Play stops (one loop over workspace:GetAttributes()), before ANY other step; if another session takes Studio first, tell it the exact names to clear.
 
+
+## 2026-12-06 GYM ARC: plates flashed the old split, couldn't add plates, record lift too strong
+- **Felt bad:** fast plate taps flashed a mix of 45/35/25/10/5 for a moment; past 130% the plate tap did nothing (only a Denied sound); the record lift let anyone claim huge weights.
+- **Cause:** (1) the bar fell back to the weight's auto split whenever the local loadout and the server's weight step disagreed for a moment (every tap), and rebuilt 3 times a tap; (2) the "why" message went to a label the new strip layout hides; (3) MAX OUT capacity walked the ladder past its top and stacked every bonus with no cap.
+- **Fix:** see [[GYM ARC/Decisions]] 6 Dec ~19:30.
+- **Rule:** when a player's own choice and a server-confirmed value can disagree for a moment, draw the player's choice and key the redraw on it alone; never fall back to a computed default in between. A refused tap must say why in something the player can SEE (a toast), never in a label that may be hidden. Any "pick any number" challenge gets a hard cap tied to the player's real progress.
