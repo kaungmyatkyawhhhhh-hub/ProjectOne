@@ -1309,3 +1309,32 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Where:** `Config.Gains`, `Config.Machines.LoadTier`, `UI.PlateRack`; Group 33151111 announcements.
 - **Checked:** LoadTier table in Play (levels 1/10/30, plates 0-2); compiles; 0 errors.
 - **Don't:** trust a live test without checking the server version (the buttons' wording, or the version in Settings). Old servers keep old code until they empty.
+
+## 6 Dec ~16:00-17:45 UTC (worker: studio-queue, follow-up) Dante card, one prompt at a time, Dex box vs taps, Dante view, tour arrows, row aura (saved v2806, not published)
+- **1. Dead ARM WRESTLE / LATER after a Dante loss: not reproduced.**
+  - Tried 3 ways at 844x390 Touch: the card before any match, after a loss with no taps, and after a loss with 8 taps on TAP. LATER and ARM WRESTLE took the tap each time (Activated fired).
+  - Last time's dead card was the Studio touch emulator. That session also had my own server teleports in the middle of story shots.
+  - **Real dead path fixed (`StoryService` wrestle):** the server ignored Wrestle when the card had been open more than 120 s, so ARM WRESTLE did nothing at all. Now an old card still counts while you stand at the boss. The range check is unchanged, and with no card ever shown it is still refused.
+- **2. Three prompts at ~6.5 min (`ChapterTipsClient`):** while the TAP GENETICS (or INVENTORY) tip's arrow points, the tip sets `UIBus.DexTalking`. NextGoalClient (FREE TRAINER card) and ProgressClient (GO TRAIN pill) already step aside for that, and come back when the arrow ends (opened, window, machine, or 15 s).
+  - **Checked:** code path only (both readers confirmed in source). The spurt-2 tip wasn't re-played.
+- **3. GO THERE tap lost under Dex's box (`TourClient`):**
+  - Dex's "Tomorrow a free roll" line now also waits for 4 s with no tap or click (TAP_CALM), so it can't pop up on a finger that is already moving.
+  - The exact layer that ate the tap wasn't found.
+- **4. GO TO DANTE view (`Shared.UI.GuidePath` Teleport):** the landing turn now grows 22 -> 50 deg until the target is >= 32 deg clear of your head (was a fixed 22 deg; Dante sat 12-13 deg from your head).
+  - **NOT verified:** in this Studio session the Custom camera ignored every direct camera.CFrame write, even far from Dante and from a real tap (asked 40 deg, kept the old yaw the next frame). Earlier test steps may have left it in that state. A body-turn attempt was removed again because it couldn't be checked.
+  - Check on a real phone / a fresh Studio: GO TO DANTE should show him clearly right of you.
+- **5. Tour arrow (`Shared.UI.Spotlight`):**
+  - A right-side button whose side arrow would cover a word gets its arrow above or under instead.
+  - When above is blocked too, with no room under, it goes on the button's right if that spot has no word and the screen has room. The ROLL / X3 case stays above.
+  - **Checked:** phone 844x390: BEST EQUIP's arrow sits under the button, clear of "(MAX +800%)" and IRON-BORN. PC 1920x1080: no room under or right, so it sits above and covers part of "IRON-BORN" during that one tour step (was over "(MAX +800%)").
+- **6. HEAVY aura (`Shared.VFX.LiftFX`):** AURA_HEAVY 150/215/255 -> 70/140/255 (deeper blue), alpha 0.55 -> 0.3. CRIT unchanged.
+  - **Checked:** screenshot on the Barbell Row mid-rep (aura fired in a loop). Now a thin blue shell; skin, shirt and bar colors readable, no white wash.
+- **7. Tours at PC 1920x1080 (TestPhoneSize 1920x1080):** Agency tour ROLL -> CLOSE -> MY TRAINERS: the arrows point at the right buttons, the words are readable, and the boxes are clear of the targets.
+  - MY TRAINERS tour: the tile, EQUIP and the Dex box at the top.
+  - Seen, not changed: the EQUIP step's word sits on the trainer picture's feet; the SKIP pill touches the Dex box's corner.
+- **Checked:** every touched script compiles. Test attributes cleared. Place v2806 saved, not published.
+- **Lessons (testing):**
+  - The Studio touch emulator can leave a session where taps on one ScreenGui's buttons, or direct camera CFrame writes, stop working. Before calling it a game bug, reproduce it in a fresh Play with the same steps.
+  - Never PivotTo the player from the server during a story shot: the shot's camera / blur state is left behind.
+  - Studio's Spotlight arrow is 46 px. A bottom-right button on a PC-size layout has no room under or to its right.
+- **Don't:** let a server "card shown" timer silently drop a button press. Refuse it with a message, or accept it while the player is in range.
