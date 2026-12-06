@@ -912,3 +912,10 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked (Play, PC 1354x801):** a left-drag 90 px up on ARM WRESTLING went to the bottom (0 -> 211); a 30 px drag down -> 122 (= 30 / 26.8 screen px per stud × 79.5 px per stud). The camera didn't turn. 0 errors.
 - **Not checked:** a real touch. VirtualInputManager is blocked for scripts, so touches can't be simulated; touch uses the same code path with UserInputType.Touch. Also whether the camera turns at the same time on a real phone. Check it on the next phone test: if the camera turns while dragging a board, sink the touch while `drag` is set.
 - **Published:** v2699 (6 Dec ~11:01 local), reviewed by the main session (compiles, no test attributes left).
+
+### 6 Dec (worker: exercise animations) Trainer walk paces re-tuned for the Bold clips
+- **Decision:** TrainerFollowClient WALK_PACE 7, RUN_PACE 9, RUN_FROM 14 (were 14 / 16 / 19).
+- **Reason:** the Bold walk and run cover about half the ground of Roblox's stock clips per cycle (stride 1.6 vs 3.3 studs, both cycles 0.65 s). With the old paces the trainer's planted foot slid 10-14 studs/s.
+- **Where:** StarterPlayerScripts.TrainerFollowClient, top constants.
+- **Checked:** Edit gait simulation, then Play: slide on the slowest quarter of frames 9.6 -> 4.3 studs/s, about the player's own level.
+- **Don't:** swap an animation pack without re-measuring its stride and re-tuning the pace constants.
