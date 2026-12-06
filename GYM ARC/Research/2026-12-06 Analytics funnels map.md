@@ -55,3 +55,8 @@ Shop offers (`Offer_Shown_/Tapped_/Bought_<placement>`), `Product_Bought_<key>`,
 ## How to read them
 - Creator Dashboard > Analytics > Funnels: add tabs for Store, PlateShop, Advent and NextGrowthSpurt. The old GrowthSpurt2-6 and FirstMinutes tabs stop getting data from this update on.
 - Onboarding: the 15 > 16 drop = players who grew once and left before Benny.
+
+## Checked (6 Dec, Studio Play, temporary data)
+- Server test: Store 1-4, PlateShop 1-3 and Advent 1-4 each logged once and in order. A step sent before its funnel's step 1, or sent twice, is ignored.
+- Client test (the events sent through the PlayerAction remote): Store 1, 2, 3, PlateShop 1, 2 and Advent 1, 3 logged once and in order, with 0 errors. The hook lines are in StoreClient, PlateForgeUI and AdventClient.
+- Not checked: real UI taps; onboarding steps 16-29 (the test player skipped the tutorial). Look at the dashboard after the update.
