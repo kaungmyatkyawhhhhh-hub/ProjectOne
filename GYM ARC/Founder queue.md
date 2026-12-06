@@ -49,7 +49,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (5 Dec night) Scheduled runs can't get computer-use approval: Studio's File > Publish needs a live session. Plan publishes for live sessions; shifts save + pass the gate.
 - (6 Dec 00:25) Grep for an existing system before adding one: I first put an NPC lens fade into LiftViewClear while NpcLookClient already had one (it was broken). Fix the owner of the job, never add a second writer.
 - (6 Dec 00:25) When a fade / hide 'does nothing', watch the property: a cache that writes only on change loses to any other script that writes the same property. Restarting the script and seeing it work points straight at that.
-- (6 Dec 01:05) Measure before 'fixing' a look: the palm 'at the lens' was 12 studs away. And a change that can't be proven in a test gets reverted, not shipped (LiftViewClear back to its exact old length).
+- (6 Dec 00:57) Measure before 'fixing' a look: the palm 'at the lens' was 12 studs away. And a change that can't be proven in a test gets reverted, not shipped (LiftViewClear back to its exact old length).
 - (6 Dec 00:50) In the Custom camera only the camera's DIRECTION sticks (Roblox re-places it behind the subject): to frame a target beside the player, turn the view; a position offset is thrown away.
 - (6 Dec 00:50) When a new screen joins UIBus.MomentGuis, grep every MomentOn() caller for a wait without a time limit before trusting it (the tutorial's Benny step ran through fine).
 - (6 Dec 00:25) Before judging a spot near the spawn, read the SpawnLocation's size and where the join camera sits: the legend spot looked fine on paper but was beside the first camera of every join.
@@ -87,7 +87,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [x] (6 Dec 00:45 UTC: Coral's call-out shot after GS3 seen clean) Watch Coral's "See you, rookie" shot after v2650 (fence/palm fade not seen yet).
 - [x] (6 Dec 00:45 UTC: the button hides within 14 studs of the boss; his prompt is enabled there, v2663) Look into GO BEAT BENNY reappearing while you stand at Benny's table on a TestExisting GS1 save (no ARM WRESTLE card; the real fresh flow is fine).
 - [x] (6 Dec: the view turns ~22 deg after a GO TO, v2665) GO TO <BOSS> lands you between the camera and the boss (Coral mostly hidden behind you until his card): land at an angle or turn the camera so both show. (found 6 Dec 00:40)
-- [x] (6 Dec 01:05: measured: the fronds are ~12 studs from the camera, a foreground palm by the path, not a lens glitch; a normal-camera lens rule was built, could not be proven in Studio and was reverted, so nothing shipped) Palm fronds hang into the top-left of the view at Coral's table (Beach palms, CanQuery off). (found 6 Dec 00:40)
+- [x] (6 Dec 00:57: measured: the fronds are ~12 studs from the camera, a foreground palm by the path, not a lens glitch; a normal-camera lens rule was built, could not be proven in Studio and was reverted, so nothing shipped) Palm fronds hang into the top-left of the view at Coral's table (Beach palms, CanQuery off). (found 6 Dec 00:40)
 - [ ] **Publish v2665** (v2650 + the 6 Dec 00:00-00:55 UTC fixes) from a live session. Gate PASSED 6 Dec ~00:50 UTC (fresh save at tutorial step 15: Benny card, match, Coral shot, Beach push-ups, 0 errors). Then read the Error report.
 
 ## Ads: $200 budget (owner, 5 Dec: "Game will hit 1k ccu if great game after the ads, and if game bad -> after ads, the game dies")
