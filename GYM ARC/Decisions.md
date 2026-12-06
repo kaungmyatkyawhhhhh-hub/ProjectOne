@@ -1734,3 +1734,9 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Not checked:** Play mode on a real phone, low graphics levels; every gym from every angle (spot shots only). Untouched on purpose: brick, Starter floor/mats/front paving (ground worker), plates, bars, GymArc_Chrome / GA_* equipment chrome, Xmas decor, cars, neon, glass, GemMine crystal variants.
 - **Follow-up seen:** the two VIP door pull handles (`Town.VipGym.Handle`, GymArc_Chrome on big blocks) show the baked chrome bands as loud black-white stripes; brass (Members gold) reads a bit saturated mustard face-on.
 - **Don't:** put Reflectance back on these parts, add a normal map to painted metal, or run the apply on floors or plates.
+
+## 7 Dec: PUBLISHED v2871 (WINTER LIFTS phase 2)
+- **Decision:** published phase 2 (v2866 + v2870) right away, without waiting for the Saturday waves.
+- **Reason:** live players hold canes with nothing left to buy; the owner saw one buy 1,600 canes for 399 R$, which used to finish the whole 990 shop.
+- **Checked:** quick Play: spawn, town and starter gym look normal (with the real-materials pass's vinyl / plaster applied so far), 0 errors. The worker tested the Climb / Present / Crown at phone size.
+- **Not checked:** the real-materials pass in every gym (applied to 6,836 parts, undo `ServerStorage.Tools.MaterialsApply7Dec`), a real phone, 2 players.
