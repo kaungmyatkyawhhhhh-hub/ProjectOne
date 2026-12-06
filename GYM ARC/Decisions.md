@@ -1338,3 +1338,15 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
   - Never PivotTo the player from the server during a story shot: the shot's camera / blur state is left behind.
   - Studio's Spotlight arrow is 46 px. A bottom-right button on a PC-size layout has no room under or to its right.
 - **Don't:** let a server "card shown" timer silently drop a button press. Refuse it with a message, or accept it while the player is in range.
+
+## 6 Dec ~14:58 UTC v2806 published (Studio worker follow-ups)
+- **Decision:** Published v2806. It contains:
+  - the Dante card's ARM WRESTLE now works after it has been open more than 2 minutes;
+  - the TAP GENETICS / INVENTORY arrow counts as Dex talking, so the FREE TRAINER card and GO TRAIN pill wait;
+  - Dex's free-roll box waits for 4 s with no tap;
+  - the GO TO DANTE camera turns up to 50°;
+  - tour arrows never cover words;
+  - the Barbell Row HEAVY aura is deeper blue at 0.3.
+- **Reason:** owner "do them all"; worker items after v2800.
+- **Checked:** worker Play tests at phone and PC size. The GO TO DANTE camera is NOT verified (Studio camera ignored turns). The 6.5 min prompt pile-up was checked in code only.
+- **Don't:** treat the GO TO DANTE fix as proven until a real-phone check.
