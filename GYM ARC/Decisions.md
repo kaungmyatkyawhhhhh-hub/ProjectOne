@@ -1283,3 +1283,13 @@ Owner: "the record lift is too op", "when i try to put plates quickly or remove 
 - **Where:** ReplicatedStorage.Shared.UI.UIBus (CoverGuis), StarterPlayerScripts.MaxOutClient (runRings end, attempt after Finish).
 - **Checked (Play, 844x390, fresh save, 55 lb on 45 max):** rings on 7.7-13.5 s with no gap, red FAILED! over the ring, GO TRAIN back 0.3 s after the ring went off. Stats labels / MUSCLES step aside during the rings (cover screen rule). 0 errors.
 - **Don't:** turn the rings off before the server's Finish answer.
+
+## 6 Dec ~15:15 UTC (scheduled founder shift) No prompts during a roll reveal; Christmas lights leave the lens in the normal camera (saved v2798)
+- **Decision 1 (`TrainerClient`):** world ProximityPrompts are off while the roll overlay (`TrainerRoll`) is on or its world cinematic plays (overlay attribute `Cinematic`, set around RollCinematic.Play), saved and restored like TankTopClient.
+  - **Reason:** live screenshot: the Agency's "E Roll trainers" prompt sat under "COACH NIA" in the reveal (the cinematic hides the overlay, so it needs its own flag).
+  - **Checked (Play, 844x390, level-30 save):** prompts off for the whole roll card (logged every 0.05 s), back on after CLOSE. The cinematic shot did not play in the re-test run (code path only).
+- **Decision 2 (`LiftViewClear`):** the decor lens rule (small Xmas / Decor parts within ~6 studs in front of the camera go fully away) now runs in the normal camera too, not only on a machine.
+  - **Reason:** live: zoomed out in the Starter Gym the camera rose into the CeilingLights strings (Neon, CanQuery off, so the camera passes through) and bulbs filled the view.
+  - **Checked (Play):** walking under the strings at zoom 26: 66 normal-camera ticks, 0 decor parts visible within 4 studs of the lens, up to 4 faded. 3,579 decor parts checked every 0.1 s (distance only). 0 errors.
+- **Where:** StarterPlayerScripts.TrainerClient (after the overlay is made + around RollCinematic.Play), StarterPlayerScripts.LiftViewClear (decor block). Place v2798.
+- **Don't:** add another ProximityPromptService writer without save / restore; fade decor by raycast (it is CanQuery off).
