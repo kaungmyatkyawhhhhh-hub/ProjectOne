@@ -9,7 +9,8 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
 **In Edit, NOT saved (founder shift 6 Dec ~12:05 UTC):** floor bars (deadlift / row / block pull) sit as high as their biggest plate (PlateClient `PlateLift` -> MachineClient barRest); idle checked in Play, the rep check + save_place are the top open queue item. Squat stance checked clear on all 21 squat stations with a 7'0" lifter ([[Decisions]] 6 Dec ~12:05).
-**Live: v2766** (6 Dec ~18:30 UTC): every incline checked seated (all 10 incl. Members + VIP); the second Powerlifting Heavy Incline got its foot plate too ([[Decisions]] 6 Dec ~18:30).
+**Live: v2769** (6 Dec ~18:45 UTC): no PLATES button; the plate rack is always open on plate machines (tutorial too) and re-fits when the screen size changes ([[Decisions]] 6 Dec ~18:45).
+**Before: v2766** (6 Dec ~18:30 UTC): every incline checked seated (all 10 incl. Members + VIP); the second Powerlifting Heavy Incline got its foot plate too ([[Decisions]] 6 Dec ~18:30).
 **Before: v2764** (6 Dec ~18:20 UTC): foot plates on the three tall inclines (Powerlifting Heavy Incline, Golden Era, Gem Mine); the feet stand on the tread, no more float ([[Decisions]] 6 Dec ~18:20).
 **Before: v2761** (6 Dec ~18:05 UTC): every incline's feet reach the floor (knee opens on tall seats; PL-height inclines 0.14 short), machine card's last row is one full-width LOAD BEST on phones ([[Decisions]] 6 Dec ~18:05).
 **Before: v2758** (6 Dec ~17:55 UTC): incline toes touch the floor, phone top tiles bigger (EXP word dropped on narrow screens), plate menu opens at the top ([[Decisions]] 6 Dec ~17:55).

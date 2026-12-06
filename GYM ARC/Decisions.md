@@ -1177,3 +1177,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Also checked (no change needed):** the new squat stance (Poses.Squat z 0.75) with a 7'0" lifter: the real bar + plates on the Gym rack never touch the rack at any depth; the same path with 3.06 plates as a ghost on all 21 squat stations (Gym x3, Members, VIP x2, Beach x2, Pro x3, Gem x2 + monolift, Golden Era x2 + monolift, PL x3 + monolift), walls included: clear. In use the bar sits at the walk-out spot (0.1-0.7 behind the hooks), so the 0.04 bar/post touch at the racked spot never shows while lifting.
 - **Don't:** set a floor bar's rest by hand per machine: the lift follows the plates. Never move barRest without moving the plates' tracking with it (plates are tracked against barRest when they're added).
 
+## 6 Dec ~18:45 UTC No PLATES button: the plate rack is always open (v2769 published)
+- **Decision:** (1) The weight card's PLATES button (and the tap-the-weight toggle) is gone; on every plate machine the rack opens by itself and stays open, the tutorial included (it was closed there until tapped). (2) The rack re-fits when the UI scale / screen size changes (`Kit.OnScale` in `PlateRack.Bind`).
+- **Reason:** owner (phone screenshot): "remove this plate button and just have this as default. also why is there a gap at the bottom?"
+- **The gap:** workspace attribute `TestPhoneSize = 844x390` had been left saved in the place by a test. In Studio it squeezes every Kit.Root into an 844x390 box, so on a 16:9 screen the HUD stopped ~66 px above the bottom. Live servers ignore it (IsStudio only). Cleared (and TestHallOfFame); founder shift told.
+- **Where:** `ReplicatedStorage.Shared.UI.PlateRack` (Refresh: rackOpen / weightTap hidden, auto-open every visit; Bind: OnScale re-fit).
+- **Checked (Play, iPhone 7 666x374, phone layout):** no PLATES button, rack open on sit-down, bottom 10 px above the boost row showing 5 + 10 LB; HUD reaches the screen bottom; TestPhoneSize on/off re-fits the rack (157 <-> 204 px); 0 errors.
+- **Don't:** save the place with any `Test*` workspace attribute set.
+
