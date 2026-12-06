@@ -8,7 +8,16 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 ## Goal right now
 Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs the game from [[Founder queue]].
-**Live: v2703** (6 Dec ~05:15 UTC, moulded plates). **Saved, gate PASSED, waiting to publish: v2718** (top of [[Founder queue]]: a live session does File > Publish, then reads the Error report).
+**Live: v2703** (6 Dec ~05:15 UTC). **Saved, waiting to publish: v2731** (top publish item in [[Founder queue]]: a live session does File > Publish, then reads the Error report). The v2718 launch gate passed; v2722-v2731 were each play-tested at 844x390 with 0 game errors, fresh tutorial to the Flat Bench included.
+
+## In v2722-v2731 (6 Dec 07:57-08:40 UTC scheduled shift; [[Decisions]] 6 Dec 08:10 / 08:20 / 08:27 / 08:33)
+- Bench lift camera from your FEET end (straight first, then 25° / 50°), steeper look, zoom pushed to 11 once if you were zoomed in close. Was over your head on the Pro Flat Bench.
+- Plate rack opens with your best plate at the top (no sliver of the plate above).
+- After every GROW the view turns back behind you (was stuck facing you: desk edge + plates at the lens).
+- Preloads that did nothing (bare id strings): TrainerClient + 6 more (Genetics locks, run cards, plate digits, rank emblems, HUD tiles, Dex's portrait) now load ImageLabels. Roll card icons show.
+- Spotlight (tours): arrow + word avoid panel edges and pills, not only words (Agency tour: under ROLL / MY TRAINERS).
+- Coral lesson's GO TO TRAINER AGENCY button waits while you're on a machine.
+- Next: publish v2731; the roll hero shot (head cut on big trainers, video check); Pro Gym GS4 -> GS5 -> Dante.
 
 ## In v2718 (6 Dec 05:58-06:45 UTC scheduled shift; [[Decisions]] 6 Dec 06:00-06:40)
 - Live error fixed: `UIBus:88 attempt to index boolean with 'IsA'` (the only new error after v2703).
