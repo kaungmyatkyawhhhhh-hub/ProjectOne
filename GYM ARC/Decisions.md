@@ -1043,3 +1043,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - **Where:** ReplicatedStorage.Shared.UI.Spotlight (boxBlocked, used in layout's above/below check).
 - **Checked (Play, 844x390):** after the GROW the view is behind you facing the desk, no desk edge or plates at the lens, no sign under the HUD. Roll card: EXP and MAX STAMINA icons drawn. Tour: "ROLL ONE TRAINER!" and "SEE YOUR TEAM" under their buttons with nothing crossing them; CLOSE and BEST EQUIP keep their side arrows.
 - **Don't:** pass id strings to PreloadAsync (grep for it: other scripts may do the same). After any scripted shot that faces the player, turn the view back behind them.
+
+### 6 Dec 08:27 UTC (scheduled founder shift) Six more preloads load for real; bench view straight from the feet first (v2728 saved)
+- **Decision 1 (preloads):** GeneticsClient (lock icons), RunCardsClient (card faces), PlateNumbersClient (plate digits), LiftRankClient (rank emblems), Shared.UI.SideMenu (HUD tiles) and Shared.UI.CoachDialog (Dex's portrait) now pass ImageLabels to ContentProvider:PreloadAsync.
+  - **Reason:** all six passed bare id strings, which PreloadAsync fails at once without fetching (LoadingScreen note, 29 Nov). So these "load at the start" fixes (e.g. "HUD tiles were blank for the first seconds", 30 Nov) never loaded anything. Found by grepping every caller after the TrainerClient fix.
+  - **Where:** each file's PreloadAsync line (an inline wrapper; comment "6 Dec founder shift").
+- **Decision 2 (bench camera order):** the feet-end view tries straight from the feet first, then 25° and 50° to each side (was 30° first).
+  - **Reason:** on the fresh tutorial's Flat Bench the 30° turn put the next bench in the row at the lens corner. Benches stand side by side in rows, so the straight line is the clear one.
+  - **Where:** StarterPlayerScripts.MachineClient frameCamera (angles).
+- **Checked (Play, 844x390):** fresh tutorial join to the Flat Bench, 0 errors. Tutorial bench straight-on: body, bar and the row of benches symmetric, nothing at the lens. Pro Flat Bench straight-on: bar, both plates, arms, Coach Lou spotting at your head.
+- **Don't:** trust a "preload" without checking it passes instances.
