@@ -5,4 +5,4 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 
-Holder: worker boost-row (ActiveBoostsClient tray) | Since: 2026-12-06 18:33 UTC | Status: DONE | Doing: v2848 saved (boost tray, not published), Studio in Edit, done 2026-12-06 18:51 UTC
+Holder: worker plates-vip (plates always solid) | Since: 2026-12-06 18:51 UTC | Status: WORKING | Doing: remove plate camera fade (LiftViewClear), test bench/squat/deadlift camera rotate
