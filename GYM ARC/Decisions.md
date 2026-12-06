@@ -970,3 +970,11 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
   - **Where:** ServerScriptService.Server.PlayerData RefreshMaxStamina.
 - **Checked (re-play, same save):** Agency tiles show COMMON / LEGENDARY in full beside the bin; the roll tour's CLOSE step shows the arrow only; UNEQUIP Coach Lou: 108/108 -> 100/100; a bubble made while the coach was hidden stayed hidden, then showed once he was in view. 0 game errors client + server. Test attributes cleared. Saved v2706 (not published).
 - **Don't:** put a corner button over a tile's words; measure its box against the word boxes at phone size. A world-attached label (bubble, tag) must hide with its owner's body.
+
+### 6 Dec 06:15 UTC (scheduled founder shift) Agency window can't stay hidden under its blur (v2709 saved)
+- **Decision:** TrainerClient runs a check 4 times a second. If the Agency modal is open, no roll reveal is on screen and its Root has been hidden for 0.75 s, the Root shows again.
+- **Reason:** in a GS4 -> GS5 run, a ROLL tapped while the Agency was still opening (then CLOSE / MY TRAINERS) left the window open but its Root hidden: only the blur and the lesson's GO TO TRAINER AGENCY button, with no X. Only the reveal hides the Root (playOne), and open() won't show it while a reveal is busy, so one bad order kept it hidden.
+- **Where:** StarterPlayerScripts.TrainerClient, just above `modal.prewarm`.
+- **Checked (Play, phone):** Root forced hidden with the Agency open: hidden at 0.3 s, shown at 1.5 s. With the window closed the check does nothing.
+- **Also found:** the queue's "first tap on GO after the roll card sometimes did nothing" (6 Dec 02:30) is a test-timing effect. A tap that lands while the reveal is still playing is the reveal's skip / tap-to-continue. After a real CLOSE, TRAINERS opened on the first tap (re-checked twice). Dante's GS5 call-out shot ("Want the Powerlifting Gym? Go through me.") seen clean.
+- **Don't:** leave a window's only way back (its X) inside a part another system can hide without a time limit.

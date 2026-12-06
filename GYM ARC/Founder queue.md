@@ -58,6 +58,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (6 Dec 02:00) From execute_luau a ProximityPrompt's InputHoldBegin and a required module's signal (UIBus.OpenAgency) don't reach the game's scripts (own module copy / plugin context): press keys with user_keyboard_input (E) and tap buttons by instance path instead.
 - (6 Dec 02:00) Fixing "GO TO X while at X" in one place isn't the fix: grep every place that says "GO TO" (the GO button was fixed, the right column card wasn't).
 - (6 Dec 02:00) Read the SpawnLocation's whole box against nearby NPC spots and tables: a 12x12 invisible pad let players spawn inside Benny.
+- (6 Dec 06:15) Before calling a tap 'dead', check what was on screen at that moment: a reveal or cutscene still playing eats the tap as skip. Wait for its CLOSE / bar, then tap.
 - (6 Dec 06:00) Tick the publish items when a later publish carries them (three 'Publish v26xx' items sat open after v2703 went live). And a required server module from execute_luau is a separate copy with no player data: test server changes through the game's own remotes / buttons (UNEQUIP), never by calling the module.
 - (6 Dec 00:25) Before judging a spot near the spawn, read the SpawnLocation's size and where the join camera sits: the legend spot looked fine on paper but was beside the first camera of every join.
 
@@ -103,7 +104,7 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] (found 6 Dec 02:15) Join view: Benny's body half behind the SHOP / TRAINERS column at the left edge (his tag already hides there).
 
 - [x] (6 Dec 02:50, v2679: waits for 12 s of calm) Dex's "Nice! Tomorrow a free roll" line lands right after Benny's win and the end of Coral's lesson, just before the next goal card.
-- [ ] (found 6 Dec 02:30) In tests the first tap on the right column's GO right after closing the roll card sometimes did nothing (no blocker found under it). Try on a real phone.
+- [x] (6 Dec 06:15: test timing, not a bug: a tap during the roll reveal is its skip / tap-to-continue; after a real CLOSE the first tap works. Decisions 6 Dec 06:15) In tests the first tap on the right column's GO right after closing the roll card sometimes did nothing (no blocker found under it). Try on a real phone.
 
 - [ ] (found 6 Dec 06:00) Pro Flat Bench lift view (phone): your big trainer fills the top-left (over the GROWTH SPURT card and the plate panel); the bar sleeve nearest the camera looks glassy (check chrome vs see-through by eye); the plate panel's top is an empty strip above "45 LB".
 - [ ] (found 6 Dec 06:00) After GS4 GROW at the Agency desk the view starts with a barbell's plates and the desk edge right at the lens, and the DEADLIFT sign under the left HUD column.
