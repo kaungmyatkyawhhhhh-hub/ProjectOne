@@ -12,6 +12,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS = 1920, 1080, 30
 FONT = "C:/Windows/Fonts/seguibli.ttf"  # Segoe UI Black Italic (close to the game's UI font)
 
+# Colour grade (owner 6 Dec: "the coloring looks wrong and too plain"): the raw footage has a muddy orange cast,
+# flat contrast and blown highlights. Cool the white balance first, S-curve with a highlight roll-off, then
+# vibrance (lifts the dull colours more than the already-loud ones), a soft vignette and light sharpening.
+# Applied to the gameplay only, before the captions, so caption colours stay pure.
+GRADE = ("format=rgb24,"  # must run in packed RGB: on the yuv/gbrp path the same filters crush blacks and go neon
+         "colortemperature=temperature=8200:mix=0.85,"
+         "curves=all='0/0.01 0.2/0.14 0.5/0.53 0.85/0.88 1/0.93',"
+         "vibrance=intensity=0.55:rbal=0.8:bbal=1.2,eq=contrast=1.08:saturation=1.1,"
+         "vignette=PI/4.5,unsharp=5:5:0.9")
+
 shots = json.load(open(HERE + "/shots_v2.json"))
 
 def ease(t):  # smoothstep
@@ -64,7 +74,7 @@ for sh in shots:
     n = round(sh["len"] * FPS)
     src_len = sh["len"] * sh.get("speed", 1.0)
     dec = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(sh["src"]), "-t", str(src_len + 0.2),
-                            "-i", RAW, "-vf", f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS}", "-f", "rawvideo",
+                            "-i", RAW, "-vf", f"setpts=PTS/{sh.get('speed',1.0)},fps={FPS},{GRADE}", "-f", "rawvideo",
                             "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     cx, cy = sh["cx"], sh["cy"]
     z0, z1 = sh["z0"], sh["z1"]

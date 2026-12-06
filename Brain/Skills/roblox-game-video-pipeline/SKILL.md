@@ -80,7 +80,7 @@ Pick the track before cutting, then librosa: tempo, beat times, energy per secon
 ## 6. Shots (ffmpeg)
 One file per shot, the same settings: crop → lanczos scale → grade → setpts speed → 30 fps.
 - TikTok grade: `eq=contrast=1.12:saturation=1.4:gamma=0.98,colorbalance=rs=.06:bs=-.06:rm=.03:bm=-.03,vignette=PI/5,unsharp=5:5:0.9`.
-- Roblox-page grade: only `eq=contrast=1.05:saturation=1.08`, plus a gentle push-in.
+- Roblox-page grade: ~~only `eq=contrast=1.05:saturation=1.08`~~ too plain (owner, 6 Dec 2026: "the coloring looks wrong and too plain and basic"). Roblox captures have an orange/yellow cast, flat contrast and blown highlights, and saturation alone makes the cast louder. Default grade now (fix the cast first, then pop): `format=rgb24,colortemperature=temperature=8200:mix=0.85,curves=all='0/0.01 0.2/0.14 0.5/0.53 0.85/0.88 1/0.93',vibrance=intensity=0.55:rbal=0.8:bbal=1.2,eq=contrast=1.08:saturation=1.1,vignette=PI/4.5,unsharp=5:5:0.9`. Always test 3-4 looks side by side on 6 key frames before rendering. Grade the gameplay only, before the captions. **`format=rgb24` first is required:** on the yuv/gbrp path the same filters crush the blacks and go neon. Judge the grade on full-size frames, not contact-sheet thumbnails (thumbs look darker).
 
 ## 7. Compose (Remotion)
 - Sequences per shot. Per-frame transforms from the beat list: a punch zoom (+0.09, 0.22 s decay) on beats after the drop, a decaying shake on big hits, whip blur at the cut edges.

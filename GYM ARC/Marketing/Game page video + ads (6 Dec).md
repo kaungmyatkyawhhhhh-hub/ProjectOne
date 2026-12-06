@@ -11,7 +11,7 @@ Folder: `GYM ARC/Marketing/2026-12-06 Game page video/v2/`
 
 | File | What |
 |---|---|
-| `GYM ARC - game page video v2 (game music + sfx, 1920x1080).mp4` | 23.0 s, 30.6 MB, -16.1 LUFS. **Upload this one.** Music = the game's own Roblox-catalog track. |
+| `GYM ARC - game page video v3 graded (game music + sfx, 1920x1080).mp4` | 23.0 s, 47.6 MB, -16.1 LUFS. **Upload this one.** Music = the game's own Roblox-catalog track; colour graded. |
 | `GYM ARC - game page video v2 (sfx only, page-safe, 1920x1080).mp4` | same picture, SFX only, -18.1 LUFS. Backup. |
 | `../ad creatives/06 Video ad 15s v2 (1920x1080).mp4` / `07 Video ad 6s v2 (1920x1080).mp4` | 15.4 s / 6.8 s recut from v2, same music + SFX |
 | `make_shots.py` → `shots_v2.json`, `render_v2.py`, `make_audio.py`, `build_v2.sh`, `credits.json` | the edit as code; `build_v2.sh` rebuilds everything |
@@ -23,6 +23,8 @@ What changed from v1:
 - **Story order:** NEW RECORD hook → load plates → unlock → 405 squat → trainer roll → record lift rings → 455 fail → ragdoll on the floor → loops back to the record success.
 - **Sound:** code-made SFX: impact, metal plate clank, unlock chime, card-reveal shimmer, ring ticks, fail "bwomp", floor thud, a whoosh into every cut and a riser into the fail. Music is **"110 Percent E"** (APM / Sonoton, album FIGHT TO VICTORY), the game's own Strongman Yard track from Roblox's licensed catalog (asset 9046270168), 54-77 s of it, ducked to 25% under the 3 big hits. Owner, 6 Dec: "get music from roblox catalog, dont make ur own music" (the first v2 used an outside CC0 track; replaced).
 - The washed-out barbell-row shot was dropped.
+- **Colour grade (owner 6 Dec: "the coloring in the video looks wrong and too plain and basic"):** the raw capture has a muddy orange cast, flat contrast and blown highlights. Grade (in `render_v2.py`, `GRADE`, gameplay only, before the captions): cooler white balance (colortemperature 8200 K, mix 0.85) → S-curve with a highlight roll-off → vibrance 0.55 (lifts dull colours more than loud ones) + saturation 1.1, contrast 1.08 → soft vignette → light sharpen. Picked from 7 test looks on 6 key frames; plain "more saturation" (TikTok grade) only made the orange louder. Trap: run it after `format=rgb24`, or the same filters on the yuv/gbrp path crush blacks and go neon.
+- Page-rule note: the page asks for "minor colour changes"; this is a clean-up grade (white balance + contrast), not effects, but it is stronger than v1.
 
 **Music rule:** the page allows only Roblox-catalog music, so v2 uses the game's own catalog track. How it was got without Studio: the Roblox Player keeps every played sound in `%LOCALAPPDATA%/Roblox/rbx-storage/`; APM files carry ID3 tags with the title, and stripping the 37-byte `RBXH` header gives the plain mp3. Other game tracks there for later videos: Phonk ("No Lights", "It Goes Down", "Emotional Damage", "Catch My Drift"), "Defender Of Men", "Winter Holidays" (Christmas).
 

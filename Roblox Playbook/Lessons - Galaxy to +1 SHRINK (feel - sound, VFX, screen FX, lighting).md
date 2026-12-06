@@ -1156,3 +1156,8 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** we built pieces one at a time (an Advent calendar, a Gift Lift, decor, a code) without first studying how the top Roblox games run a seasonal event. The pieces never added up to one big moment that takes over the game.
 - **Fix:** study the best Roblox Christmas/winter events first (structure, hype, rewards, pacing), write the study note, then redesign GYM ARC's as ONE great event.
 - **Rule (every game):** an event takes over the whole game. It has a world change, its own currency or meter, a main goal with a big exclusive reward, a daily reason to come back, a server-wide moment and a countdown. Always study top games' events before designing one.
+
+## 6 Dec 2026: GYM ARC page video colour "wrong, too plain and basic"
+- **Cause:** v2 had no grade at all (v1's tiny contrast/saturation bump was dropped); the raw Roblox capture is orange-cast, flat and blown out.
+- **Fix:** cool the white balance, S-curve with highlight roll-off, vibrance, vignette, sharpen; chosen from side-by-side tests; rendered in RGB (the yuv path crushed blacks and went neon).
+- **Rule:** every game video gets a real grade that fixes the capture's cast first, then adds pop. Test looks side by side on key frames, judge at full size.
