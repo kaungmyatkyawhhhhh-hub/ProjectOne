@@ -2959,3 +2959,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Shared.UI.Kit (Slab fit, iconScale), AdventClient pack row. Patch: Art/StorePasses/patch_v12d.lua.
 - **Checked:** Play, Screenshots/store_v12_2026-12-07/v12d_*.
 - **Don't:** size a Kit.Slab icon by hand after creating it (fit() resets it); pass iconScale.
+
+## 2026-12-07: cane value labels v12e (store-design, v3078)
+- **Decision:** +10% BONUS / +30% BEST VALUE back to v12c size +1 (TextSize 18, box 20 high), glow + rainbow conveyor kept, AnchorPoint (0.75, 0.65) at (1, 0), ZIndex 20. Measured in Play: 25% of the label's width past the right edge, 65% of its height above the top.
+- **Reason:** founder: v12d's 13 pt labels were too small and read as inside the button.
+- **Don't:** shrink them again to fake a "corner" look; the label is wider than the button, so the exact overhang reads as sitting over its right half.
