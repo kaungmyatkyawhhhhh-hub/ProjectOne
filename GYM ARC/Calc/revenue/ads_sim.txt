@@ -1,0 +1,11 @@
+case                                            North Star sold p10-p50-p90     sell-out day  earned 30 d p50  vs no-ads
+no ads (today)                                          9- 13- 16                   never           25,407       +0%
+ads 1,000 plays                                         9- 12- 18                   never           25,990       +2%
+ads 3,000 plays                                        10- 14- 16                   never           27,503       +8%
+ads 10,000 plays                                       12- 16- 20                   never           33,197      +31%
+no ads + PUMPED 39 + bundle 349                         9- 13- 18                   never           29,947      +18%
+ads 3,000 + PUMPED 39 + bundle 349                      9- 14- 20                   never           32,112      +26%
+
+=== PEAK LIKE BEFORE (owner: 5k+ R$/day with 150 USD of ads, died after 3 weeks): new players x5 for 21 days ===
+peak, today's offers                           North Star sold 40-47-57 of 500   earned 30 d p50 99,750 (+293% vs no ads)
+peak + PUMPED 39 + bundle 349                  North Star sold 41-46-52 of 500   earned 30 d p50 109,204 (+330% vs no ads)

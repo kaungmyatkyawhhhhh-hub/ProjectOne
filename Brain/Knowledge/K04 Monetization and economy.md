@@ -46,3 +46,4 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Monetization]], [[Playbook n
 - Reserve a unit before opening the prompt (Roblox can't refund a dev product). Handle receipts idempotently (record the purchase id). For a receipt that finds nothing left, give fallback items, never a copy over the stock.
 - Words: "12 / 25 left", "#7 of 25", "Ends 7 Jan". Never "hurry" or "almost gone" (Roblox monetization guidelines, minors).
 - Source: `GYM ARC/Monetization/2026-12-07 GYM ARC - Limited items (study, design, sim).md`.
+- **Ads + updates (owner, 7 Dec 2026, GYM ARC):** 150 USD of ads once gave 5k+ R$ a day at the peak, then it died after 3 weeks because no updates came. Ads start the wave; weekly updates keep it going. Before an ad push, have the first-buy offers live and the next updates ready.

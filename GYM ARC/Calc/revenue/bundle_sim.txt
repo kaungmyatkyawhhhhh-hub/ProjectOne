@@ -1,0 +1,19 @@
+BASE: earned p50 19,592 / 30 days, payer conv 0.25%
+
+-- 1. AUTO REP + 2X EXP bundle (real sum 498) --
+bundle 299                                                   earned +11.1% (-9%..+40%)  conv 0.26% (x1.04)  AutoRep+2xEXP 10  Auto Rep 249 26  2x EXP 249 10
+bundle 349                                                   earned  +8.2% (-18%..+35%)  conv 0.26% (x1.05)  AutoRep+2xEXP 10  Auto Rep 249 24  2x EXP 249 8
+bundle 399                                                   earned +18.8% (-5%..+48%)  conv 0.27% (x1.10)  AutoRep+2xEXP 12  Auto Rep 249 26  2x EXP 249 12
+bundle 349, low appeal (value 1.9)                           earned +15.4% (-8%..+46%)  conv 0.27% (x1.10)  AutoRep+2xEXP 12
+bundle 349, low reach (impulse 0.1)                          earned  +6.1% (-19%..+30%)  conv 0.26% (x1.05)  AutoRep+2xEXP 6
+
+-- 2. PUMPED entry pass (+15% EXP, permanent) --
+PUMPED 29, +0% new would-be payers                           earned  +4.8% (-14%..+29%)  conv 0.30% (x1.23)  PUMPED 42
+PUMPED 29, +15% new would-be payers                          earned +16.8% (-3%..+36%)  conv 0.33% (x1.34)  PUMPED 46
+PUMPED 29, +30% new would-be payers                          earned +32.8% (+0%..+62%)  conv 0.37% (x1.48)  PUMPED 52
+PUMPED 39, +0% new would-be payers                           earned  +6.7% (-12%..+31%)  conv 0.30% (x1.23)  PUMPED 42
+PUMPED 39, +15% new would-be payers                          earned +18.9% (-2%..+38%)  conv 0.33% (x1.34)  PUMPED 46
+PUMPED 39, +30% new would-be payers                          earned +32.6% (+5%..+66%)  conv 0.37% (x1.48)  PUMPED 52
+
+-- both --
+PUMPED 29 (+15% new payers) + bundle 349                     earned +27.7% (+4%..+59%)  conv 0.33% (x1.34)  PUMPED 50  AutoRep+2xEXP 12
