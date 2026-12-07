@@ -2625,3 +2625,11 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StoreClient (patch_store_v8.lua, v8b), AuraStandClient.
 - **Checked:** PC and phone shots: Research/offer_design_2026-12-07/ours/v8_*.jpg. Console clean.
 - **Don't:** never a fake timer. The countdown reads Config.Limiteds endsAt only.
+
+## 7 Dec flat-pills: Kit.Tag is a colour plate with a stat icon (saved v2992, NOT published)
+- **Decision:** `Kit.Tag` (every chip/tag that uses it) is now a full-colour plate: lit top, inner rim, dark lip, a stat icon picked by keyword (EXP biceps, COINS coin, SPURT arrow, PRIZES trophy, ALL STATS sparkles), the number big and the word small. Reward chips are yellow with dark ink. A caller with little room sets `tag:SetAttribute("MaxWidth", px)`; the tag shrinks 2 steps, then drops the icon, then shrinks more. North Star perks go two per row when three would be under 76 px each. Stock bar text 12 -> 15. Trainer expand image falls back to the icon when `art` is "".
+- **Reason:** owner: the flat dark pills "look very bad" and "look placeholder"; on a phone the North Star chips fell to 9 px.
+- **Where:** `Shared.UI.Kit` (Kit.Tag, Kit.SetTagColor), `StoreClient` (fitTag, showpiece), `PlateRack` (need tag), `TrainersPanel` (heroArt).
+- **Checked:** Play at phone 844x390 and 874x402 and at 1920x1080: chips on one line, no overlap, North Star numbers ~14 px on phone; Viktor Steel expand shows a picture.
+- **Don't:** never set a Kit.Tag's colour by painting its fill or word; use `Kit.SetTagColor`. Don't force a fixed width + TextScaled on a tag; set MaxWidth.
+

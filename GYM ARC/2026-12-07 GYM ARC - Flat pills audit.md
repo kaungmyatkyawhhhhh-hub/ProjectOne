@@ -62,8 +62,12 @@ Each of these is a dark fill, a 1 px gold or white hairline, and coloured small 
 4. Check at phone 844x390 and 896x414 and at 1920x1080, then make a before | after contact sheet.
 
 ## Status
-- [ ] Before screenshots (Play)
-- [ ] Kit.Tag remade
-- [ ] B pieces routed
-- [ ] HUD pills
-- [ ] After screenshots + contact sheet
+- [x] Before screenshots (Play)
+- [x] Kit.Tag remade (saved v2992): colour plate (lit top, rim, dark lip), stat icon from Icon3D by keyword, big number + small word, reward = yellow face with dark ink, `MaxWidth` self-fit, `Kit.SetTagColor`
+- [x] Store auras: perk chips, LIMITED, stock bar text 15; North Star perks go 2 per row when 3 would fall under 76 px each (phone was 9 px)
+- [x] Trainer expand: `art = ""` left a blank frame; now falls back to the trainer icon (15 trainers: SolarCoach, PLGus, PLCarla, PLViktor, PLBull, PLGoliath, GEGino, GESunny, GEFrankie, GEMax, GEApollo, HFMarcus, HFReyes, HFTitan, HFHeracles)
+- [x] After screenshots: phone 844x390 + 874x402, PC 1920x1080; before|after sheet in the founder notes folder (`flat-pills/store-auras-before-after.jpg`)
+- [ ] Full-body Starter-style renders for the 15 trainers (icon fallback is in place, so nothing is blank)
+- [ ] B pieces routed (12 hand-built pills listed above)
+- [ ] HUD pills (TopbarPlus EXP pill)
+- [ ] Small aura-card perk pills read 11-13 px on phone (cards are ~90 px wide); North Star chips read ~14
