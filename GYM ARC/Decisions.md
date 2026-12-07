@@ -2938,3 +2938,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:** bring back a hard-edged opaque ground mesh; put foot crystals at foot-part size (the muscle boots are ~1.6x the foot part); judge a skin from a frame where the HUD icons are still blank (textures not loaded).
 
 - **7 Dec founder review (v3063):** the gift picker is in `UIBus.CoverGuis` (the Stats labels, right column, boosts, GO TRAIN step aside, as for the Store), closes the side panels on open (`UIBus.CloseAllPanels`) and uses a darker scrim (backdrop 0.25). Pump Shop Gift returns to the Pump Shop on close (`back`). Checked: picker over a clean dimmed scene; Pump Shop GIFT opens it with x1/x3 chips. NOT checked: 2-player local server (needs desktop control of Studio's Test tab, not granted), Christmas shop Gift by click (its top tile is hidden for the fresh test player).
+
+## 2026-12-07: Store / cane row v12c (store-design, v3064)
+- **Decision:** NORTH STAR title stripes slide like a conveyor (a pair every 3.5 s), no rainbow ring; the Buy slab gets a thin rainbow outline running as a conveyor (Kit.RainbowEdge, mask of the art's own outline). Cane packs: blue / purple / hot pink by size, cane icon left of the amount, 6 px gaps, widths 110/114/124 + Holiday 163 + GIFT 74 so the row fits the 612 px panel. Store card art = product icon 137712089409151. Gift tiles use GiftPicker.CanItem / OpenItem(entry.item.key).
+- **Reason:** owner via founder (conveyor, rainbow on BUY and thinner, more canes = superior colour, cane icon, small gaps); north-star asked one art everywhere; creator-hub-ids' agreed gift API.
+- **Where:** Shared.UI.Kit (stripesAt12, RainbowEdge, PurpleHalf/PinkHalf), StoreClient (dress10, giftLive12/giftTile12), AuraStandClient, AdventClient (pack row + preload). Patch: Art/StorePasses/patch_v12c.lua.
+- **Checked:** Play, PC shots + clip in Screenshots/store_v12_2026-12-07/v12c_*; the row fits inside the panel.
+- **Don't:** add a fifth button to the pack row without shrinking the others (it overflowed with GIFT); new slab art must be preloaded (the pink slab came up blank on first fetch).
