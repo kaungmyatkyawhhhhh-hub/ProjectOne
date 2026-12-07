@@ -12,6 +12,30 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 TOO HEAVY moves onto the weight card; the lift is no longer whited out (v2940)
+Owner (deadlift screenshots): "why the notification in the middle of screen and also why is this place so bright".
+- **TOO HEAVY:**
+  - No top-centre toast any more.
+  - While the loaded weight is over what you may try (Machines.TooHeavy), the weight card's goal line reads **"Too heavy! Max 591 LB, take plates off"** in red, one number = OverTier, the heaviest you may try.
+  - A REP tap blinks that line 3x, right above REP. The 3D "TOO HEAVY!" word, the shake, the grunt and the OfferClient moment stay.
+  - It says "Too heavy!" itself because on phone the red TOO HEAVY tag row is hidden (LOAD BEST takes it).
+  - MachineClient refreshTier + FEEL.TooHeavyShake.
+- **"So bright": the cause.** At the deadlift the hired trainers stand at the bar, and each one carries a near-white light:
+  - TrainerAura "atlas": a PointLight of brightness 1.6 at range 14.
+  - A stage StageLight: 1.4 at range 9.
+  - Plus the 9-brightness pendant right over the bar, and the per-rep gold PumpGlow with a solid outline.
+  - Together they washed the lifter and the platform white/gold.
+- **The fix:**
+  - TrainerAura lights: x0.35 brightness, range at most 8.
+  - StageLight: 0.5 at range 7.
+  - PumpGlow fill 0.94 / 0.86 / 0.8 (was 0.88 / 0.72 / 0.56), outline 0.6 / 0.35 (was 0.25 / 0).
+  - BodyPump flash 0.8 (was 0.55).
+  - The pendant over the deadlift: brightness 5 (was 9).
+  - A subtle gold pump accent stays.
+- The marble-white skin of the Aeon trainer is his design; untouched.
+- **Panels:** measured every HUD panel and button at 1354x801, 1280x720, 1920x1080, 1024x768, 1366x600, 960x540, 896x414 and 844x390 (TestPhoneSize). All inside the screen; only plate cards scrolled inside the list go past the edge. The owner's cut-off was not reproduced in Studio. If it shows again, the owner's real window size is needed.
+- Screenshots: `GYM ARC/Screenshots/2026-12-07 too heavy card + lift glow/`.
+
 ## 2026-12-07 Overhead rank line is 2x bigger (v2936)
 - **Owner:** "u should make the rank label 2x bigger".
 - **Decision:** the rank wordmark row on every overhead name tag is 2x tall (0.38 -> 0.76 studs). The "ALTER n · [CREW]" text keeps its old size, and the name line ("Rong ★2") is unchanged.

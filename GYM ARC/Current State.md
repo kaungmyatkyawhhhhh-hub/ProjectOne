@@ -14,6 +14,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 - Error report: only 1 new warning since v2808 (one script ran over 15 s, 1 hit). v2871 rows not in yet (Roblox analytics delay). Re-read later (queue).
 - Next: build Saturday wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec; numbers read from 8 Dec.
 
+- **v2940 (saved, NOT published), plates-vip:** TOO HEAVY left the top-centre toast. The weight card now says "Too heavy! Max 591 LB, take plates off" in red. The deadlift white-out is fixed: trainer aura and stage lights x0.35, softer pump glow and flash, pendant over the bar 9 to 5. HUD panels fit at 8 PC and phone sizes (the owner's cut-off is not reproduced). See [[Decisions]].
 **Owner phone test, 7 Dec evening: the open list (each with a worker; the founder publishes when all are done and tested):**
 - **phone-pass:**
   - HUD on a wide phone: the "79/40" XMAS tile spills; BLIZZARD SOON is too big and can't be closed; HALL OF FAME text truncates.
