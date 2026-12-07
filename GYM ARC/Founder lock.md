@@ -4,7 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker lift-fx (owner: Frost Titan 3D VFX) | Since: 2026-12-07 11:09 UTC | Status: DONE 11:40 UTC, saved v3011 (Edit, Test* clear, not published) | Done: GymAssets.FrostTitanVFX (6 meshes) + Shared.VFX.FrostTitanFX + StarterPlayerScripts.FrostTitanClient + Config.LiftFX FrostTitan kit by skin; Play-checked on you + statue + CRITICAL
+Holder: worker lift-fx (owner: Winter Yard tree 3D VFX + glow) | Since: 2026-12-07 11:18 UTC | Status: WORKING (short) | Doing: read the tree, before screenshots (no edits yet)
+Holder: worker lift-fx (owner: Frost Titan 3D VFX) | Since: 2026-12-07 11:09 UTC | Status: DONE 11:17 UTC, saved v3011 (Edit, Test* clear, not published) | Done: GymAssets.FrostTitanVFX (6 meshes) + Shared.VFX.FrostTitanFX + StarterPlayerScripts.FrostTitanClient + Config.LiftFX FrostTitan kit by skin; Play-checked on you + statue + CRITICAL
 Holder: worker north-star (North Star stand move + Blender rebuild) | Since: 2026-12-07 11:03 UTC | Status: DONE 11:08 UTC (paused, building stand meshes offline; nothing changed, no save) | Doing: Play check: board + you-copy + aura work in Play; blank = Edit view only
 Holder: worker lift-fx (owner: Frost Titan 3D VFX, Blender meshes + skin-driven Frost lift kit + statue) | Since: 2026-12-07 10:58 UTC | Status: WAITING (after north-star; publish-freeze exception per founder) | Doing: sheets + meshes offline
 Holder: FOUNDER (main session) | Since: 2026-12-07 10:38 UTC | Status: DONE 10:55 UTC (PUBLISH FREEZE) | Doing: tested v3007 = release candidate (0 compile fails / 876 scripts, 0 runtime errors join->menu->gym->Store). Waiting for owner to OK Studio access to publish. NO Studio edits by anyone until the founder publishes, EXCEPT worker north-star (owner ask: move + Blender-rebuild the North Star stand). Owner removed the Progress Mirror in Studio themselves (7 Dec).
