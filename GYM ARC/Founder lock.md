@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker payer-conversion (PUMPED pass + AUTO+2X EXP bundle logic + North Star stock 500) | Since: 2026-12-07 00:58 UTC | Status: WORKING | Doing: config + MonetizationService patch, one Play test, save (short hold)
+Holder: worker payer-conversion (PUMPED pass + AUTO+2X EXP bundle logic + North Star stock 500) | Since: 2026-12-07 00:58 UTC | Status: DONE | Doing: saved v2918 (PUMPED + AUTO+2X EXP bundle logic, North Star stock 500); Studio in Edit; Test attrs clear; not published
 Holder: store-design (aura portraits: render each real aura on a buff avatar) | Since: 2026-12-07 00:37 UTC | Status: DONE | Doing: saved v2916 (24 aura portraits in Config.Auras.Portraits, Store aura tile art inside the grid, Items orb 70px); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (LIMITED items: LimitedService + North Star aura, server only) | Since: 2026-12-07 00:32 UTC | Status: DONE | Doing: saved v2912 (LimitedService + Config.Limiteds + North Star aura, server only); Studio in Edit; Test attrs clear; not published
 Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS) | Since: 2026-12-07 00:05 UTC | Status: DONE | Doing: saved v2903 (4 toasts say ITEMS > ...); Studio in Edit; Test attrs clear; not published

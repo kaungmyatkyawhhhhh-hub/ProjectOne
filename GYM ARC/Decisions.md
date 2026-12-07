@@ -2084,3 +2084,37 @@ Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. 
 - **Where:** `ReplicatedStorage.Shared.Config.Auras` (Portraits block at the end), StoreClient tile layout (aura tiles' art top 4 instead of -8), TitlesClient aura tile orb 58 -> 70. Source: vault `GYM ARC/Art/AuraPortraits` (raw captures, `compose.py`, `icon_ids.json`).
 - **Checked:** Store AURAS + ITEMS > AURAS in Play (PC viewport); 120 px contact sheet on dark and light. Before/after: `Research/offer_design_2026-12-07/compare_auras_v2916.jpg`.
 - **Don't:** use ViewportFrames for these (owner: laggy); use shirtless or realistic body art (account warning); re-render a new aura without the same camera/lights (`_G.AuraRender` method in compose.py header + this note). A new aura needs its own portrait, not the orb.
+
+## 7 Dec: North Star stock 500 (owner) + PUMPED entry pass + AUTO + 2X EXP bundle (worker payer-conversion, saved v2918, NOT published)
+- **Decision:**
+  1. North Star stock 25 -> **500** (owner: "not below 500"). Card text: "At most 500 will ever exist", because only what sells will exist.
+  2. **PUMPED** pass, 39 R$: +15% EXP forever, no title, allowed for every player.
+  3. **AUTO + 2X EXP** bundle pass, 349 R$: grants both. Shown as "Separately 498" (the real sum, `Monetization.Separately`). Offered only when the player owns neither part (`Monetization.BundleOpen`).
+- **Reason:**
+  - Gym League is our #1 reference: a permanent 30 R$ entry pass, and A + B bundles about 30% under the real sum.
+  - Sim (`Calc/revenue/bundle_sim.txt`): PUMPED is the biggest lever on first-time payers (conversion 0.25 -> 0.30-0.37%); the bundle adds +6..+19%.
+  - Ads (`ads_sim.txt`): the owner's old peak (150 USD of ads, 5k+ R$ a day, died in 3 weeks without updates) is ~100K R$ in 30 days in the sim; North Star sells ~40-57 of 500 there.
+- **Where:**
+  - `Config.Monetization`: Pumped and AutoGainsPack passes (`id = nil`), `Effects.PumpedGains`, `BundleParts` / `Separately` / `BundleOpen`;
+  - `MonetizationService`: Pumped boost, a list of `grants`, Studio `TestGrantPass`;
+  - `Config.Limiteds` (stock 500, text);
+  - `Config.Auras` (the "how" text).
+- **Checked:** Studio Play:
+  - granting the bundle -> AUTO REP + 2X EXP + bundle owned; taking it back removes all three;
+  - PUMPED owned;
+  - Separately = 498;
+  - BundleOpen false with no id, true with an id when the player owns none, false when they own AUTO REP;
+  - PUMPED allowed for restricted players;
+  - the Studio limited record reset to 500 left; the live store has no record yet (the stock locks at the first real sale).
+- **Don't:**
+  - show the bundle to an owner of either part;
+  - show a crossed-out price;
+  - give PUMPED a title or tag (titles were removed);
+  - raise North Star after its first sale.
+- **For the founder (Creator Hub, before the ads):**
+  - game passes "Pumped" (39) and "Auto + 2X EXP" (349);
+  - the dev product "North Star (Limited)" (799, managed pricing OFF);
+  - put the ids in `Config.Monetization` / `Config.Limiteds`.
+
+  Store cards are store-design's (briefed). "pass_pumped" art is still needed.
+- **Guard rail (owner):** the old peak was a cash-grab and lost like ratio. Watch the like ratio and D1 during the ad push; pull back offer pressure before prices.

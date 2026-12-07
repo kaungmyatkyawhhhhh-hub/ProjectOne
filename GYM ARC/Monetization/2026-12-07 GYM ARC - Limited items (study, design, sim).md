@@ -52,7 +52,9 @@ High-ARPPU calibration (1,469 DAU, payer conversion 0.25%, payers spend ~500-700
 - **799 R$** gives most of the money with more owners than 1199 (more owners = more kids seeing it in servers).
 - **The revenue numbers are optimistic.** The sim doesn't take budget away from other purchases. In real games a whale who buys the limited buys a bit less of something else. Expect more like **+10 to +25%** a month while it's on sale. The counter can't move if nobody sees it: a low-reach card halves the result.
 
-## 4. The design (built, saved v2912, NOT published)
+## 4. The design (built, saved v2912; stock changed to 500 by the owner in v2918, NOT published)
+**Owner, 7 Dec: stock 500** ("not below 500": room for the ad push; at the old 5k R$/day peak the sim sells ~40-57 in 30 days). Card text: "At most 500 will ever exist", never "only 500 exist". Read 25 below as 500.
+
 **North Star:**
 - a Christmas aura, **look only (no perk)**;
 - **25 numbered copies**, **799 R$**;
