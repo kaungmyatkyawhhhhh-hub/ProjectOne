@@ -2776,3 +2776,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** the owner mixed it up with the Frost Titan skin (750 candy canes, already in the game); the names were too close. "Blizzard" was avoided because of the Christmas Day blizzard event.
 - **Where:** Research/2026-12-07 Blade Ball limited stock study.md (plan table). Nothing is built yet.
 - **Don't:** give limiteds names that start like an existing item (Frost..., North...).
+
+## 7 Dec: drop names MIDAS and WHITEOUT
+- **Decision:** drop 3 (Sat 2 Jan, chrome plate wings + Gold lift kit) = **MIDAS** (was Gold Rush 2027). Drop 2's 299 mini (white/silver) = **WHITEOUT** (was Snow Angel).
+- **Reason:** owner: limited names must "sound tuff like north star"; the owner OK'd both.
+- **Where:** Research/2026-12-07 Blade Ball limited stock study.md. Nothing is built yet.

@@ -155,8 +155,8 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 | # | Opens (Sat) | Closes (or sold out) | Main 799 R$ (aura + lift kit) | Mini 299 R$ | Stock (main / mini) |
 |---|---|---|---|---|---|
 | 1 | at publish (this week) | Sat 19 Dec | **North Star** (the Christmas showpiece, already built, +100% EXP / 2X coins / Starlight / LIFT FX) | – | **100** (owner, 7 Dec; was 500) |
-| 2 | Sat 19 Dec | Sat 2 Jan | **Absolute Zero**: ice aura + frost-crystal mantle + the ready **Frost** lift kit, +25% EXP +25% coins | **Snow Angel** (white/silver variant), +10% EXP | 100 / 100 |
-| 3 | Sat 2 Jan | Sat 16 Jan | **Gold Rush 2027**: New Year gold + chrome plate wings + the ready **Gold** lift kit, +25% EXP +25% coins | **Confetti** variant, +10% EXP | 100 / 100 |
+| 2 | Sat 19 Dec | Sat 2 Jan | **Absolute Zero**: ice aura + frost-crystal mantle + the ready **Frost** lift kit, +25% EXP +25% coins | **Whiteout** (white/silver variant), +10% EXP | 100 / 100 |
+| 3 | Sat 2 Jan | Sat 16 Jan | **Midas**: New Year gold + chrome plate wings + the ready **Gold** lift kit, +25% EXP +25% coins | **Confetti** variant, +10% EXP | 100 / 100 |
 
 Stock is at least 100 per drop. Above that, set it on each drop's opening day from the last 14 days' DAU.
 
@@ -261,7 +261,7 @@ Frames in `Research/bladeball_limited_2026-12-07/`; swing bursts captured at 4 f
 | # | Drop | Attachment (idle silhouette) | Every rep | CRITICAL show (1-1.5 s) | Hue | Lift kit base |
 |---|---|---|---|---|---|---|
 | Drop 2, 19 Dec | **ABSOLUTE ZERO** | **Frost-crystal mantle**: hard ice-shard cape from the shoulders (~2.2x shoulder width) + a floating jagged ice crown; shards breathe out of phase, frost mist at the feet | shards flex outward 0.2 s with a crystal *tink* | the mantle explodes into a ring of shards that **spike up from the floor** around you, then snap back onto the shoulders | ice blue, white-hot edges | the ready **Frost** kit (spikes, ring) |
-| Drop 3, 2 Jan | **GOLD RUSH 2027** | **Chrome plate wings**: 3 + 3 barbell plates fanned like feathers on a jointed chrome bar spine, gold rim light; the plates turn slowly on their axles | the plates clack together and spin a quarter-turn | the wings flare open, the plates spin up, **a gold plate-shaped shockwave ring** + falling "2027" gold confetti and coin sparks (the New Year joke) | chrome + gold | the ready **Gold** kit |
+| Drop 3, 2 Jan | **MIDAS** | **Chrome plate wings**: 3 + 3 barbell plates fanned like feathers on a jointed chrome bar spine, gold rim light; the plates turn slowly on their axles | the plates clack together and spin a quarter-turn | the wings flare open, the plates spin up, **a gold plate-shaped shockwave ring** + falling "2027" gold confetti and coin sparks (the New Year joke) | chrome + gold | the ready **Gold** kit |
 | Next showpiece (16 Jan, or the 1,199 season item) | **TITAN ARMS** | **Two spectral giant arms** from the back: hard low-poly, see-through, white edge; they hover over your shoulders and **copy your lift**, pressing a ghost barbell above you | the ghost bar rises with yours | the arms **slam the floor**: a shockwave ring + floor cracks + a rising chalk-dust column | ember orange (or the drop's hue) | **Inferno** kit (cracks, dust) |
 
 All three follow the spider-blade rules: a big silhouette, hard shapes, one hue with a white-hot edge, always moving, and one short loud moment on the CRITICAL. None of them copies a Blade Ball item: plates, ghost lifting arms and an ice mantle are the gym's own world.
