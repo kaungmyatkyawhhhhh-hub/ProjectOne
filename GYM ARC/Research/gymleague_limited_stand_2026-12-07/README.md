@@ -1,0 +1,9 @@
+# Gym League limited stand: Astral Dominion Pack (owner screenshots, 7 Dec 2026)
+- **Header (floating BillboardGui above the stand):** two item icons with a "+" (Astral Dominion Gauntlets + Astral Dominion aura), the pack name in big purple outlined text, the live stock **2041/3500**, and the price **2,199 R$**.
+- **Stand:** a dark platform with neon purple edge strips on a glass base.
+  - Centre: a buff mannequin wearing the aura + gauntlets, with two purple portal swirls and lightning.
+  - Two big neon-framed art boards angled outward on each side, one per item, the item art filling the board.
+  - A free-standing STATS board listing every multiplier per item (Muscle Growth x1.64, Training Speed +61%, Cash Multi x3.36, ...).
+  - A 3D BUY pad at the front showing "BUY 2,199" in a green frame, with an E prompt "Buy" and the pack name on the plinth front.
+- It is a pack of 2 items (aura + an equipable), stock in the thousands, about 58% sold.
+- For GYM ARC: a North Star stand v5 with the header billboard (icons + name + live stock + price), two angled art boards, a stats board, a 3D BUY pad with a ProximityPrompt that opens the purchase, and a neon-edged platform. The mannequin performs the lift with the custom lift VFX (our selling point).
