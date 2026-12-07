@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: WORKING | Doing: before feet shot, install, after shots, save (short hold)
+Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: DONE, saved v3061 (Edit, Test* clear, not published) | Doing: soft frost patch, heel/toe crystals, foot mist, slimmer shards
 Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 16:03 UTC | Status: DONE (saved v3059, Edit mode, Test* cleared, not published) | Doing: gift-anything installed + tested
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:50 UTC | Status: DONE 16:02 UTC, saved v3056 (Edit, Test* clear, not published) | Done: MachineSigns redraw fix, dead overlap code + 41 old ServerStorage backups removed, Play test clean
