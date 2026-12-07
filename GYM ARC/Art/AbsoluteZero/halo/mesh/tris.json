@@ -1,0 +1,14 @@
+{
+ "AZH_Ring": 1536,
+ "AZH_RingCore": 768,
+ "AZH_Rim": 2048,
+ "AZH_SpikesLong": 96,
+ "AZH_SpikesLongCore": 96,
+ "AZH_SpikesShort": 96,
+ "AZH_SpikesShortCore": 96,
+ "AZH_Collars": 224,
+ "AZH_Chip1": 10,
+ "AZH_Chip2": 10,
+ "AZH_Chip3": 10,
+ "_total": 4990
+}

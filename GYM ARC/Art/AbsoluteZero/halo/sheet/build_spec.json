@@ -1,0 +1,86 @@
+{
+ "_source": "sheet/turnaround_chatgpt.png + sheet/exploded_chatgpt.png (ChatGPT; Gemini refused the character prompt 8 Dec), measured by analyse_sheet.py + analyse_exploded.py. Units: ring OUTER radius = 1 (191 px on the turnaround).",
+ "ring": {
+  "inner_r": 0.69,
+  "outer_r": 1.0,
+  "depth": 0.38,
+  "section": "chamfered octagon, chamfer 0.22 of the band",
+  "segments": 96,
+  "facet_jitter": 0.018
+ },
+ "inner_glow_rim": {
+  "r": 0.697,
+  "tube_r": 0.026,
+  "segments": 128
+ },
+ "long_spikes": {
+  "count": 8,
+  "angles_deg": [
+   0,
+   44,
+   90,
+   136,
+   180,
+   224,
+   270,
+   318
+  ],
+  "tip_r": 1.66,
+  "centre_r": 1.0,
+  "inner_len": 0.37,
+  "front_w_over_len": 0.316,
+  "side_w_over_len": 0.18,
+  "max_w_at": 0.5,
+  "sides": 6,
+  "diag_width_mult": 1.22
+ },
+ "short_spikes": {
+  "count": 8,
+  "angles_deg": [
+   20,
+   66,
+   114,
+   160,
+   200,
+   246,
+   294,
+   340
+  ],
+  "tip_r": 1.28,
+  "centre_r": 1.02,
+  "inner_len": 0.2,
+  "front_w_over_len": 0.45,
+  "side_w_over_len": 0.196,
+  "sides": 6
+ },
+ "collar": {
+  "on": "long spikes",
+  "w": 0.36,
+  "h": 0.07,
+  "depth": 0.37
+ },
+ "chips": {
+  "count": 3,
+  "len": [
+   0.34,
+   0.24,
+   0.15
+  ],
+  "w_over_len": 0.41,
+  "orbit_r": 1.85
+ },
+ "colours": {
+  "ice": "#6FD3F7 at 0.55 see-through (SmoothPlastic)",
+  "core": "#BFF4FF Neon dim 0.45",
+  "rim": "#E8FCFF Neon",
+  "spike_edge": "white-hot"
+ },
+ "tri_budget": 8000,
+ "in_game": {
+  "ring_outer_r_studs": "1.0 x head width",
+  "placement": "upright, centred 0.25 head-heights above the head centre, 0.55 head-depths behind the head",
+  "motion": "slow spin 12 deg/s about its own axis, spikes breathe 4% out of phase, chips orbit; CRITICAL: spikes flare 25% out then snap back (0.35 s)",
+  "lod": "past 60 studs: ring + long spikes only"
+ },
+ "_gate_v2": "angles = the measured tip angles (the sheet wins over even spacing); diagonal long spikes drawn 1.22x wider; ring depth 0.38 from the side view"
+}

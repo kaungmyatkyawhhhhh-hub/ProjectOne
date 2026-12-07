@@ -1,0 +1,51 @@
+{
+ "front_bbox": [
+  111,
+  5,
+  788,
+  619
+ ],
+ "centre": [
+  449.85280184630335,
+  316.50194347720463
+ ],
+ "ring_inner_r_px": 127.0,
+ "ring_outer_r_px": 191.0,
+ "long_tip_r_px": 313.0,
+ "short_tip_r_px": 244.0,
+ "tip_angles": [
+  0,
+  20,
+  44,
+  66,
+  90,
+  114,
+  136,
+  160,
+  180,
+  200,
+  224,
+  246,
+  270,
+  294,
+  318,
+  340
+ ],
+ "n_tips": 16,
+ "side_bbox": [
+  1121,
+  5,
+  1222,
+  581
+ ],
+ "side_thickness_px": 101,
+ "side_height_px": 576,
+ "top_bbox": [
+  108,
+  744,
+  763,
+  864
+ ],
+ "top_thickness_px": 120,
+ "side_ring_depth_px": 63.0
+}

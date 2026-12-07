@@ -1,0 +1,94 @@
+{
+ "_source": "sheet/vfx_sheet_chatgpt.png (ChatGPT, 8 Dec) measured by analyse_sheet.py (landmarks.json). Studs for a standard 5-stud body, HRP at 0.",
+ "shellA": {
+  "scale": 0.83,
+  "thick": 0.06,
+  "rim": 0.05,
+  "ridge": 0.05,
+  "depth": 1.0,
+  "offset": 0.9,
+  "lean": 1.6,
+  "base_z": -3.0,
+  "_why": "front = traced sheet outline (shell_contours.json), scaled so the body hole top = 5.6 studs (5-stud body + head room); side w/h .42 and top swept back ~.3h (side_rows)"
+ },
+ "shellB": {
+  "scale": 0.72,
+  "thick": 0.05,
+  "rim": 0.04,
+  "ridge": 0.04,
+  "depth": 0.8,
+  "offset": 0.7,
+  "lean": 1.2,
+  "base_z": -3.0
+ },
+ "shards": {
+  "L": {
+   "len": 0.95,
+   "w_over_h": 0.422,
+   "count": 2
+  },
+  "M": {
+   "len": 0.66,
+   "w_over_h": 0.456,
+   "count": 2
+  },
+  "S": {
+   "len": 0.42,
+   "w_over_h": 0.496,
+   "count": 2
+  }
+ },
+ "sigil": {
+  "R": 2.6,
+  "hole": 0.41,
+  "band_out": 0.7,
+  "thick": 0.07,
+  "big": [
+   0.56,
+   1.0,
+   0.34
+  ],
+  "small": [
+   0.62,
+   0.84,
+   0.2
+  ],
+  "_why": "panel 4 top: band .43-.66 R, 8 big points to R (width .24R, widest 40% up), 8 small to .8R between"
+ },
+ "pulse": {
+  "R": 1.0,
+  "tube": 0.05,
+  "tooth": 0.16
+ },
+ "timing": {
+  "pull_in": [
+   0.0,
+   0.15
+  ],
+  "ring_burst": [
+   0.15,
+   0.25
+  ],
+  "flash": [
+   0.25,
+   0.35
+  ],
+  "settle": [
+   0.35,
+   0.6
+  ],
+  "auto_every_s": 9,
+  "orbit_periods_s": [
+   5.2,
+   6.4,
+   7.6
+  ]
+ },
+ "colours": {
+  "ice": "#3FA9E8 SmoothPlastic 0.3",
+  "core": "#8FE6FF Neon 0.42",
+  "shell": "#6FD3F7 ForceField faint 0.2-0.35",
+  "flash": "white-hot -> #6FD3F7"
+ },
+ "tri_budget": 9000
+}

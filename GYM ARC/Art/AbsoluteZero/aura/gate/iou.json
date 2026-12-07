@@ -1,0 +1,11 @@
+{
+ "shell_front": 0.888,
+ "shell_front_render_w_over_h": 1.03,
+ "shell_front_sheet_w_over_h": 1.032,
+ "shell_side": 0.841,
+ "shell_side_render_w_over_h": 0.427,
+ "shell_side_sheet_w_over_h": 0.434,
+ "sigil_top": 0.685,
+ "sigil_top_render_w_over_h": 1.0,
+ "sigil_top_sheet_w_over_h": 1.143
+}
