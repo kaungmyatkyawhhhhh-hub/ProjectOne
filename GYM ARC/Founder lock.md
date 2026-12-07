@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours, NS art, gift API) | Since: 2026-12-07 16:28 UTC | Status: WORKING | Doing: apply patch v12c, Play check, phone shots
 Holder: creator-hub-ids (founder review: gift picker scrim/hide panels) | Since: 2026-12-07 16:22 UTC | Status: DONE (saved v3063, Edit, Test* cleared, not published) | Doing: picker hides panels/HUD + darker scrim, Pump Shop back
 Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: DONE, saved v3061 (Edit, Test* clear, not published) | Doing: soft frost patch, heel/toe crystals, foot mist, slimmer shards
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
