@@ -197,3 +197,59 @@ Set the stock on each drop's opening day from the last 14 days' DAU. If the ads 
 - [NamuWiki: Blade Ball swords & explosions](https://en.namu.wiki/w/Blade%20Ball/%EA%B2%80%20%EB%B0%8F%20%ED%8F%AD%EB%B0%9C) (snippet: 5,000-piece caps at 4,999 R$)
 - [RoWatcher: Blade Ball](https://rowatcher.com/games/4777817887/blade-ball), [Rotrends: Blade Ball](https://rotrends.com/game/4777817887/Blade-Ball)
 - [GameBoost: Blade Ball items](https://gameboost.com/blade-ball/items) (reseller; claims limiteds move only through trading)
+
+## 6. The VFX bar: what a Blade Ball limited LOOKS like (owner, 7 Dec: "look blade ball vfx")
+Owner's reference is `Research/bladeball_2026-12-07/owner_ref_bladeball_vfx_wings.webp`: 6 jointed violet mesh "spider legs" from the back, each ending in a glowing crescent blade with a white-hot edge, soft trails and lightning crackle. The build breakdown (shapes, tris, CFrame rig, LOD) is already in [[Study - Blade Ball spider-blade VFX (limited aura bar)]], so it isn't repeated here.
+
+**The lesson for our drops:** a Blade Ball limited is a **big 3D silhouette attached to the body**, not a particle haze around it:
+- it is wider than the player and readable across the map;
+- it is the flex in the lobby;
+- it uses hard mesh shapes, a bright core edge on a dark body, one strong hue, and constant motion.
+
+### 6 more Blade Ball limiteds, studied from their showcase videos
+Frames in `Research/bladeball_limited_2026-12-07/`; swing bursts captured at 4 fps.
+
+| Item (stock / price) | Idle silhouette | The show moment (their swing / ability) | Timing |
+|---|---|---|---|
+| **Masked Horror Blade** (pack 1,040 R$, 6-day window) | slim gold blade, a few embers | one **huge gold-orange crescent ring** round the player (~3x body width), white-hot inner edge, spins once, fades from the tail | wind-up ≤0.25 s, ring ~1.5 s |
+| **Dual Masked Horror Scythe** (pack 1,600 R$) | two scythes held low, embers | **figure-8 of two giant fire crescents** (~5x body width), then **~12 flaming skulls** flung outward | burst 0.25 s, skulls linger ~0.75 s, ~1.25 s total |
+| **Dual Chrome Dial Blade** (winter, lobby NEW! podium) | two chrome-violet blades | one **270° violet sweep** (~3x body), dark core + bright rim, a shadow ribbon | ~0.5 s |
+| **Dual Winter Princess Fan** (winter) | **two oversized ice-crystal fans** at the hips, each torso-sized: the silhouette reads even standing still | a **pink petal ring** on the floor (~4x body) | ~1 s |
+| **JACKPOT!** explosion (5,000 stock, 51% gone in ~1 day) | – (kill effect) | a **gold dome + slot-machine "777" + coin fountain** over the kill spot: a themed joke | ~1 s |
+| **Starlit Halo Wings** (1,500 stock, **75% gone in ~1 day**) | **huge halo wings** on the back | a firework / star burst | ~1 s |
+
+**Patterns:**
+1. **Idle = the silhouette.** Wings, legs or oversized twin weapons at **2x or more of the body width**, with a modest glow. It sells in the lobby without doing anything.
+2. **The show moment is short and huge**, in four steps:
+   - a ≤0.25 s wind-up;
+   - **one hard-shaped arc or ring 3-5x the body width** in one hue with a white-hot edge;
+   - **themed debris** (skulls, coins, petals) lingering 0.5-1 s;
+   - a fade.
+   - The whole thing lasts **1-1.5 s** and never stays on screen.
+3. **The debris carries the joke or theme.** That is what kids remember and name.
+4. **The lobby podium:** the item on a mannequin, its name floating above, a red NEW! and a giant green BUY. The best-selling item (Starlit Halo Wings) was the biggest back silhouette.
+
+### Our equivalent moment: the lift and the CRITICAL
+- **Walking / posing:** the attachment is always on and gently moving. This is the flex in the gym and in the posing runway.
+- **Every rep:** a small pulse on the attachment (a clack, a flex), ≤0.3 s, cheap.
+- **CRITICAL / heavy rep = the 1-1.5 s show:**
+  - the attachment snaps into a pose;
+  - one giant ring or arc in the drop's hue with a white-hot edge;
+  - themed debris, then a fade.
+  - This is the existing lift FX kit's Critical slot, so the attachment just joins it.
+
+### What a drop is (updates §3)
+**Each limited = aura + a signature mesh attachment + its own lift FX kit + a real boost.**
+- The attachment is a Blender low-poly mesh rig: wings, back arms, a mantle or a crown. It is sized from the body height H like the North Star rig and runs client-side (the CFrame rig in the spider-blade study), with LOD and a Reduce Motion fallback.
+- The **299 R$ mini** gets the aura colour variant + a **small** version of the attachment (one piece, no lift kit), so the 799 stays the big flex.
+
+### 3 drop concepts, gym-themed and our own
+| # | Drop | Attachment (idle silhouette) | Every rep | CRITICAL show (1-1.5 s) | Hue | Lift kit base |
+|---|---|---|---|---|---|---|
+| Drop 2, 19 Dec | **FROST KING** | **Frost-crystal mantle**: hard ice-shard cape from the shoulders (~2.2x shoulder width) + a floating jagged ice crown; shards breathe out of phase, frost mist at the feet | shards flex outward 0.2 s with a crystal *tink* | the mantle explodes into a ring of shards that **spike up from the floor** around you, then snap back onto the shoulders | ice blue, white-hot edges | the ready **Frost** kit (spikes, ring) |
+| Drop 3, 2 Jan | **GOLD RUSH 2027** | **Chrome plate wings**: 3 + 3 barbell plates fanned like feathers on a jointed chrome bar spine, gold rim light; the plates turn slowly on their axles | the plates clack together and spin a quarter-turn | the wings flare open, the plates spin up, **a gold plate-shaped shockwave ring** + falling "2027" gold confetti and coin sparks (the New Year joke) | chrome + gold | the ready **Gold** kit |
+| Next showpiece (16 Jan, or the 1,199 season item) | **TITAN ARMS** | **Two spectral giant arms** from the back: hard low-poly, see-through, white edge; they hover over your shoulders and **copy your lift**, pressing a ghost barbell above you | the ghost bar rises with yours | the arms **slam the floor**: a shockwave ring + floor cracks + a rising chalk-dust column | ember orange (or the drop's hue) | **Inferno** kit (cracks, dust) |
+
+All three follow the spider-blade rules: a big silhouette, hard shapes, one hue with a white-hot edge, always moving, and one short loud moment on the CRITICAL. None of them copies a Blade Ball item: plates, ghost lifting arms and an ice mantle are the gym's own world.
+- **Budget:** each about 1.5-2k tris, like the Frost Titan kit.
+- **Pipeline:** build with **roblox-3d-model-from-sheet** (Blender), per the owner's mesh-VFX rule.
