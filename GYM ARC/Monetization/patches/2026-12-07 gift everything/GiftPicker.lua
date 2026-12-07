@@ -154,7 +154,12 @@ function GiftPicker.Open(kind: string, key: string, opts)
 	if not modal then build() end
 	current = { kind = kind, key = key, back = opts and opts.back, states = {}, choices = opts and opts.choices }
 	select(kind, key)
+	-- (7 Dec founder review: a stats panel showed through) only the picker on screen: side panels shut (UIBus CoverGuis
+	-- hides the Stats labels / GO TRAIN), and a darker scrim than a normal window
+	pcall(function() require(Shared.UI.UIBus).CloseAllPanels() end)
 	modal.open()
+	local backdrop = modal.gui:FindFirstChild("Backdrop")
+	if backdrop then task.defer(function() Theme.Tween(backdrop, { BackgroundTransparency = 0.25 }, 0.25) end) end
 	return true
 end
 -- an item key -> ("pass" | "product", key): a Config.Monetization pass or product key, a Limiteds key, or a Store aura key
