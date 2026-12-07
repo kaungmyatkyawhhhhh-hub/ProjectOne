@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: store-design (Store v3: Robux-only auras, OWNED state, feature card, full-bleed aura art, hero/perks bug, no-id passes) | Since: 2026-12-07 01:39 UTC | Status: WORKING | Doing: one StoreClient patch, Play test phone + PC, save (short hold)
+Holder: store-design (Store v3: Robux-only auras, OWNED state, feature card, full-bleed aura art, hero/perks bug, no-id passes) | Since: 2026-12-07 01:39 UTC | Status: DONE | Doing: saved v2931 (Store v3: Robux-only auras, OWNED ribbon, feature card, full-bleed aura art, hero perks bug, no-id passes); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (honest tricks: need-moment offers, pass ladder, owner counts, daily deal, gifting, keep-it) | Since: 2026-12-07 01:14 UTC | Status: DONE | Doing: saved v2929 (Config.Monetization ladder/deals/gifts/bundle 2/Huge coins, PassSocialService, OfferClient need moments + keep-it + gift notes, UIBus.TooHeavy); Studio in Edit; Test attrs clear; not published
 Holder: creator-hub-ids (put Creator Hub ids for PUMPED / AUTO+2X EXP / North Star in Config) | Since: 2026-12-07 01:10 UTC | Status: DONE | Doing: saved v2923 (ids: Pumped 2111505516, Auto+2X EXP 2107959690, North Star 3740940585); Studio in Edit; Test attrs clear; not published
 Holder: store-design (PUMPED + bundle + North Star LIMITED cards in the Store) | Since: 2026-12-07 01:02 UTC | Status: DONE | Doing: saved v2921 (PUMPED first card + art, bundle card + art, North Star LIMITED card all states); Studio in Edit; Test attrs clear; not published

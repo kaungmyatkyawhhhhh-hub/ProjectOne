@@ -207,3 +207,5 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
   - more plate steps (a ladder rebuild);
   - Duels (owner: later);
   - ads: a video on the game page first.
+
+- store-design DONE 7 Dec (v2931): Store v3. Robux-only auras with full-bleed card art; OWNED = green ribbon, owned cards last; one 2x2 FEATURE card per tab; hero perks bug and no-id pass cards fixed; North Star count is real (500/500). Not published. Open: phone small-card size (a 3-column grid?), new pass art from the pass-art worker.

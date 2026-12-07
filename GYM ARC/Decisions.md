@@ -2208,3 +2208,32 @@ Paste the ids into Config.Monetization. Visuals go to offer-design (shared note 
 - **Decision:** the PASSES hero stays AUTO REP; PUMPED stays out of PopularPasses.
 - **Reason:** PUMPED is already the first grid card (the entry). The hero goes to the best seller (AUTO REP, 57 sales at 249).
 - **Bundle line:** "Separately" uses live Roblox prices (450 today), which is correct.
+
+## 7 Dec store-design: Store v3 (owner feedback), saved v2931
+- **Decision:** the Store sells only Robux items. The AURAS tab shows only the Aura Pack's 5, VIP's Royal and the LIMITED North Star. Coin and earned auras live in ITEMS > AURAS (bought and equipped there; that already worked).
+  **Reason:** owner: "in store, put only robux paid ones and coin ones will be just in inventory".
+  **Where:** StoreClient, the aura `items` loop.
+  **Don't:** add coin items back to the Store.
+- **Decision:** planned passes with no id (IRON LUNGS, FAST RECOVERY, SHAKE FRIDGE, GENE LOCK) are never shown, not even in a Studio preview.
+  **Reason:** owner screenshot showed four empty "..." cards.
+  **Where:** `consider()`.
+- **Decision:** hero perks bug fixed: a product (Starter Pack, Server Boost) showed AUTO REP's perk rows. For a non-pass item `sell` was `false`, and `false ~= nil` is true.
+  **Where:** paintHeroFor.
+  **Checked:** BOOSTS hero shows SERVER BOOST's own text.
+- **Decision:** a finished OWNED state.
+  - On the card: a green ribbon with a check on the top edge, the card lit with a green edge, no button; the name and line drop into the button's place.
+  - In the hero: a big green "YOURS FOREVER" ribbon instead of the grey "Owned" bar.
+  - Owned cards sort last.
+  **Reason:** owner: the OWNED bar looked "basic and plain and placeholdery".
+  **Don't:** bring back a grey dead button.
+- **Decision:** one FEATURE card per tab, 2x2, top-left, with rays, full rim and a bigger name and button: the bundle, else VIP / North Star / Starter or Premium Pack / the biggest coin pack, and only if not owned.
+  **Reason:** owner: the special one "take over the most".
+  **Study:** `Research/offer_design_2026-12-07/store_hierarchy.md`.
+  **Where:** `layoutCards()`, which replaces the UIGridLayout.
+- **Decision:** aura cards are full-bleed pictures: the figure fills ~88% of the height, the glow reaches the edges, and the name sits on a dark fade. Made by `Art/AuraPortraits/card.py`, ids in `card_ids.json`. The hero shows the same picture.
+  **Reason:** owner: "the icons look pretty small compared to the frame".
+  **Measured:** Gym League's art fills ~90% of its hexes.
+- **Decision:** a Robux aura's buy button opens its pass (Aura Pack / VIP) right in the Store.
+- **Checked:** "312 / 500 left" was my own test value from 7 Dec, set on the client in Studio. The live number is LimitedService's stock minus real sales, and it reads 500 / 500 now.
+- **Checked:** PC and phone-size (scale 0.62, height 342) screenshots in `Research/offer_design_2026-12-07/ours/v3_*.jpg`.
+  - On phone the small aura cards are short (they show head and shoulders) and the pass icons are small. Possible next step: a 3-column grid on phone.

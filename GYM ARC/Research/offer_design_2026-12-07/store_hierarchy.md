@@ -1,0 +1,34 @@
+# Store hierarchy: how big is the featured item (7 Dec 2026)
+
+Question: in top Roblox games, how much of the Robux store window does the top / featured / most expensive item take, compared with a normal card?
+
+Method: real in-game frames pulled from YouTube videos (yt-dlp, first 2-3 min, 720p, frame at the exact second), measured by pixel box on the frame. Content area = the window minus title bar and tab buttons (the scrolling viewport). Shares are of the **visible** viewport at that moment; boxes are eyeballed to about +-10 px, so read the % as +-3 points. Frames are in `C:\Users\kaung\AppData\Local\Temp\store_study\` (temp, not in the vault).
+
+| Game | Source (frame) | Featured share % | Normal card share % | Ratio featured/normal | Art fill | Notes |
+|---|---|---|---|---|---|---|
+| **Pet Simulator 99** (Exclusive Shop) | youtube.com/watch?v=deQyDvi-Q7o, 16 Apr 2025, frame 0:36 (passes 0:21, 0:56) | **~68%** (Beast Egg limited banner, 657x235 of 672x340 viewport, bottom still clipped, so ~72% full) | ~19% (3-up pass card, 210x206); 2-up big pass (2,400 / 3,250) ~21% | **~3.6x** | **Full-bleed**: gradient bg fills the box, the egg spills out of it, pets row with odds, "NEW!" and "Limited Time!" tags, 3 buy buttons inside it (3,200 with struck 4,000 / 1,200 / 400) | One vertical scroll with 3 size tiers: small 3-up passes, wider 2-up passes for the expensive ones, full-width banners for limited eggs and bundles ("Bundles & Limited Items" header, "Mega Chest Breaker! NEW!" banner). Price drives card size. Animation not judgeable from stills. |
+| **Gym League** (Shop, Featured section) | youtube.com/watch?v=esvZelaZORA, 14 Jul 2024, frame 2:01 (passes 1:01) | **~38%** (VIP card, full-height tall card, 405x478 of ~1057x485; creator zoomed the video, right edge cut) | Packs on same page ~28-29% each (wide half-height); normal pass in Passes section **~6.6%** (155x157 of 897x408) | VIP:pack **1.3x**; VIP:pass **~5.7x** | VIP = big emblem on dark card (icon on bg, not full-bleed), gold price bar. Packs = icons joined by "+", tinted card bg | Biggest card is **VIP 349 R$** (evergreen), not the priciest pack (Seaking 1,799 with 8,562/10,000 counter, Monster 1,149 with struck price + 09:32:00 timer). One horizontal strip; tabs LIMITED / Featured / Passes / Power-Ups / Cash jump along it. Current shop (owner screenshot `gym_league_shop_owner.png`, crop): Auto Farmer Pack 337 and Astral Dominion Pack 2,199 are **equal full-width rows** (~1.0-1.1x); premium told apart by purple colour + 2,100/3,500 counter, not size. |
+| **Blox Fruits** (Shop) | youtube.com/watch?v=0wQjfSSanfA, 17 Dec 2025, frame 0:12 | **none** (no featured slot) | ~5.3% per card (75x86 of 425x288); ~10 full + 3 partial visible | **1.0x** (1,499 "BEST VALUE!" card same size as 25 R$) | Icon on light tile; priciest tiles only get a bigger cash pile / pink "BEST VALUE!" / orange "POPULAR" label | Uniform 5-across grid in sections (fruits, boosts, money, products). The wiki lists Robux bundles (Soulfire, Ultimate, etc.) but they were not in this shop view, so their size in the store was not measured. |
+| **Anime Vanguards** (Store, Bundles tab) | youtube.com/watch?v=NWTGepYgvGY, 2 Nov 2025, frame 0:31 | ~36% (Anni Bundle 2, 1,999 R$, 623x133 of 660x345) | ~36% (Anni Bundle 1, 80 R$, same row size); 2 rows visible | **1.0x** | Item tiles (icons with counts) on a dark red checker row, not full-bleed | Every bundle is a full-width row; hierarchy only via "LIMITED OFFER!" + slanted "HOT!" tags and "Max Purchases 0/2". Other store sections are side tabs (crates, gems, gold, trait rerolls, chips); not measured. |
+| Grow a Garden | youtube.com/watch?v=RdxyGuDY6ow, 20 Jul 2025 | not measured | n/a | n/a | n/a | Only the Seed Shop was on screen (uniform list rows, each with a Robux buy button). No Robux store screenshot found, so no numbers. |
+| Adopt Me | none | not measured | n/a | n/a | n/a | No in-game store screenshot found in this pass. |
+
+## Takeaways for a store where the premium item "takes over the most"
+- **Only PS99 truly lets one item take over**: its limited banner fills about 2/3 of the visible window and is ~3.6x a normal pass card. Gym League (old) gets 38% with a tall VIP card; Blox Fruits, Anime Vanguards and current Gym League use equal-size rows/cards and signal value only with colour, tags, timers and counters. So a 60-70% hero is the top of the range, not the norm: it is a real, proven pattern, but only when the hero is the newest / limited thing.
+- **Hero must be full-bleed**: PS99's banner is the only one where the art fills the box edge to edge and spills over the frame (egg breaks the top edge), with a coloured gradient background. Icon-on-dark-card (Gym League VIP, AV bundles) reads as "a bigger card", not a takeover.
+- **Size by price in tiers**: PS99 uses three sizes in one scroll (3-up small passes < 2-up expensive passes < full-width limited banner). A clear 3-tier ladder (about 1x / 1.1-1.3x / 3-4x) gives hierarchy without making cheap items unreadable.
+- **The hero carries extra urgency/value cues inside its box**: "NEW!" + "Limited Time!" (PS99), countdown timer + struck price (Gym League Monster Pack), stock/progress counter (Gym League Seaking 8,562/10,000, Astral 2,100/3,500), "Max Purchases 0/2" (AV). Put 2-3 of these on the hero, only if they are true (kid-safe rule: real timers, real old prices).
+- **Put the hero first on open**: PS99 shows the Limited banner inside the first scroll; Gym League's tabs start at LIMITED / Featured. Normal passes go below or on their own tab, where small uniform cards (5-7% each, Blox Fruits / Gym League passes) are fine.
+
+Not measured: animation and glow (stills only; PS99 and Gym League videos show no obvious motion on the cards in the sampled frames, but that is not proof).
+
+## What we built (store-design, v2931)
+- One FEATURE card per tab: 2 columns x 2 rows, top-left. It is the first thing you see.
+  - PASSES: the AUTO + 2X EXP bundle, else VIP. AURAS: North Star (LIMITED). BOOSTS: the Starter / Premium Pack. COINS: the biggest pack. Only shown if you don't own it.
+- Size share: about 43% of the card grid and about 27% of the whole window (the left detail panel shows the same item too).
+  - That puts us between Gym League 2024's VIP card (~38%) and Pet Simulator 99's ~68% banner.
+  - Next step up, if the owner wants a full takeover: a full-width banner row above the grid, about 60%.
+- Feature card vs normal card: 4.4x the area (Pet Simulator 99: 3.6x).
+- Full-bleed art: the aura cards are the picture itself, made by `Art/AuraPortraits/card.py`. The pass cards are still icons on steel until the pass-art worker's new art lands.
+- Honest: no fake timers and no struck prices. LIMITED shows the real count, the bundle shows the real "Separately".
+Screenshots: `ours/v3_*.jpg`.
