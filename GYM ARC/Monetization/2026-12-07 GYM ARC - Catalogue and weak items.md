@@ -86,9 +86,20 @@ Specs from Decisions "7 Dec: Honest psychology tricks" / `Config.Monetization`. 
 | Gift_DoubleGains ("Gift: 2x EXP") | Dev product | 3741030851 | 249 | ON |
 | Gift_AutoLift ("Gift: Auto Rep") | Dev product | 3741030873 | 249 | ON |
 | Gift_VIP ("Gift: VIP") | Dev product | 3741030897 | 299 | ON |
+| Gift_AuraPack ("Gift: Aura Pack") | Dev product | 3741175863 | 199 | OFF |
+| Gift_HolidayPass ("Gift: Holiday Pass") | Dev product | 3741176287 | 399 | OFF |
+| Gift_ExtraTrainer ("Gift: Extra Trainer") | Dev product | 3741176505 | 99 | OFF |
+| Gift_ExtraTrainer2 ("Gift: 4th Trainer") | Dev product | 3741176711 | 149 | OFF |
+| Gift_AutoGainsPack ("Gift: Auto + 2X EXP") | Dev product | 3741177032 | 349 | OFF |
+| Gift_VipCoinsPack ("Gift: VIP + 2X Coins") | Dev product | 3741177258 | 329 | OFF |
 
 Icons: requested from store-pass-hero (v2 badges: bundle_vip_2x_coins, coins_huge, the 4 deals, 5 gift badges); uploaded when they land.
 
 ## Wired in Studio (saved v3007, 7 Dec) + Create Crew
 - The 11 ids above are in `Config.Monetization` (Store checked: VIP + 2X Coins 297 "Separately 405", Huge Coins 630, the 4 deals, gifts; Studio prices are regional).
 - New: **Create Crew** dev product 3741042787, 99 R$, managed pricing OFF, v2 icon `create_crew`. Paid crew create (JOIN free). See [[GYM ARC - Crews]].
+
+## Gift everything (saved v3059, 7 Dec, NOT published)
+- Every pass has a gift twin (the 6 above added 7 Dec, same price + badge). Products are gifted as themselves (pick a player, then the normal prompt; the server grants to the recipient).
+- Not giftable: StaminaRefill, QuestReroll, AdventRestore, ServerBoost, CreateCrew (`Monetization.NoGift`), VIPDeal (hidden). North Star gift uses up a stock unit.
+- Gift buttons: Store hero + every Store card (`GiftPicker.OpenItem`), Pump Shop, Christmas shop. See Decisions 7 Dec "Gift everything".
