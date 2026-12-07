@@ -4,6 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:22 UTC | Status: WORKING | Doing: apply skin perks patch, Play test SKINS tab + perk boost, save
+
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:22 UTC | Status: DONE | Doing: saved v2983 (SATURDAY tab round 2: v6 Candy Cane + Blizzard pictures, locked OPENS IN countdown button, one date, perk chip; Studio in Edit, Test attrs cleared; not published)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:16 UTC | Status: WORKING | Doing: Saturday tab fixes: v6 aura pictures, locked OPENS IN button, HUD hide behind windows, perk chip
 Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:16 UTC | Status: WAITING (next after christmas-saturday 08:16) | Doing: apply skin perks patch, Play test SKINS tab + perk boost, save
