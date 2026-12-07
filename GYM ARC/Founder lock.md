@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: creator-hub-ids (11 ids + Create Crew 3741042787: paid create, JOIN free, credit, Dex to JOIN) | Since: 2026-12-07 10:30 UTC | Status: WORKING | Doing: patch Config.Monetization, CrewService, CrewClient, MonetizationService, Guides; Play test purchases
 Holder: worker flat-pills round 2 | Since: 2026-12-07 10:16 UTC | Status: DONE 10:30 UTC, saved v3004 (Edit, Test* clear) | Done: 15 trainer full-body renders, 12 B pills, EXP icon, aura chips 17/16 px + icon-and-number on narrow cards
 Holder: worker flat-pills round 2 (12 hand-built pills, EXP pill, aura-card chips 14 px, 15 trainer full-body renders) | Since: 2026-12-07 10:16 UTC | Status: WORKING (short) | Doing: apply patch, Play render trainers, phone check
 Holder: worker north-star (North Star Christmas recolour + lift-fx kit colours, short hold) | Since: 2026-12-07 10:11 UTC | Status: DONE 10:15 UTC, saved v3000 (Edit, Test* clear) | Done: NorthStarFX Christmas palette + lift-fx kit colours/flat core
@@ -14,7 +15,6 @@ Holder: store-design v9 (anime aura card art, rarity frames/badges, Display name
 Holder: store-design v9 (anime aura card art, painted rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 09:53 UTC | Status: WAITING (yielded: north-star took it 09:52; I go next) | Doing: patch StoreClient, Play test phone/PC
 Holder: worker lift-fx (1-minute patch: re-run install.luau = ring core flattened + North Star kit in Christmas colours) | Since: 2026-12-07 09:53 UTC | Status: DONE (dropped: north-star re-runs install.luau @64711756 in its recolour hold) | Doing: nothing in Studio
 Holder: worker north-star (North Star v3 mesh VFX + lift-fx kit install) | Since: 2026-12-07 09:37 UTC | Status: DONE 09:51 UTC | Done: saved v2996 (NOT published), Studio in Edit, Test* cleared
-Holder: creator-hub-ids (11 ids + Create Crew 3741042787 into Config.Monetization; Create Crew paid create in CrewService/CrewClient) | Since: 2026-12-07 09:33 UTC | Status: WAITING (queued since 05:52; next after north-star, store-design v9) | Doing: read-only script reads, nothing changed in Studio
 Holder: worker flat-pills round 2 (15 trainer full-body renders, 12 hand-built pills, EXP pill, aura-card chips 14 px) | Since: 2026-12-07 09:23 UTC | Status: WAITING (after north-star, store-design v9, create-products, lift-fx) | Doing: patches offline
 Holder: worker flat-pills (Kit.Tag colour plate + Store perk chips + trainer expand art) | Since: 2026-12-07 09:21 UTC | Status: DONE | Doing: saved v2992 (NOT published); Studio in Edit, Test attrs clear. Next: north-star, then store-design v9
 Holder: store-design v9 (owner: frames/LIMITED/fonts basic + anime card art) | Since: 2026-12-07 09:19 UTC | Status: WAITING (next after flat-pills, north-star) | Doing: patch_store_v9_cards.lua + art uploaded, ready offline
