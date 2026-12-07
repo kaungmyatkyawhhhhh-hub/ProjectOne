@@ -60,12 +60,14 @@ end
 ```
 and BEFORE `-- the player's own save:` insert:
 ```
--- (8 Dec) an OWNED limited's perks (Config/Limiteds.Perks: the North Star Gauntlets): auto rep speed as the "Gauntlets"
+-- (8 Dec) an OWNED limited's perks (Config/Limiteds.Perks: the North Star Gauntlets): auto rep speed as the "LimitedGear"
 -- boost source; max stamina (PlayerData adds Limiteds.Perk) refreshed; boost time is read where a boost starts
 function LimitedService.ApplyPerks(player)
-	local rep = Limiteds.Perk(player, "autoRep")
+	local exp, coins, rep = Limiteds.Perk(player, "exp"), Limiteds.Perk(player, "coins"), Limiteds.Perk(player, "autoRep")
+	local any = exp > 0 or coins > 0 or rep > 0
 	pcall(function()
-		require(script.Parent.BoostService).SetPlayer(player, "Gauntlets", if rep > 0 then { repSpeed = 1 + rep } else nil)
+		require(script.Parent.BoostService).SetPlayer(player, "LimitedGear",
+			if any then { gains = 1 + exp, coins = 1 + coins, repSpeed = 1 + rep } else nil)
 	end)
 	pcall(PlayerData.RefreshMaxStamina, player)
 end

@@ -2,7 +2,7 @@
 	-- combine both for a discount") NORTH STAR GAUNTLETS: numbered Christmas gauntlets (Shared/Gear NSGauntletR/L, worn by
 	-- CosmeticService while owned; FX Shared/VFX/GauntletFX; vault GYM ARC/Art/NorthStarGauntlets). Perks: Limiteds.Perks.
 	{ key = "NorthStarGauntlets", product = "Limited_NorthStarGauntlets", id = 3741250128, -- (8 Dec, Creator Hub: managed pricing OFF)
-		price = 799, stock = 100, gauntlets = "NorthStar", name = "North Star Gauntlets", kind = "Gauntlets", drop = "NorthStar",
+		price = 799, stock = 100, gear = { "NSGauntletR", "NSGauntletL" }, hides = { "Wrists" }, name = "North Star Gauntlets", kind = "Gauntlets", drop = "NorthStar",
 		art = "rbxassetid://107814008314385", Icon = "rbxassetid://107814008314385", -- (Decal 139250695130984; vault Art/NorthStarGauntlets/icons)
 		lines = { { "Max Stamina", "+50%" }, { "Auto Rep Speed", "+35%" }, { "Boost Duration", "+50%" }, { "Rep Glow + Lift FX", "Custom" } },
 		text = "Christmas gauntlets: +50% Max Stamina, +35% Auto Rep Speed, Boosts +50% longer. At most 100 will ever exist, and they are never sold again after 19 Dec.",

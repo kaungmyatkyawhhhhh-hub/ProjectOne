@@ -25,24 +25,33 @@ OLD: `			local longer = if okAuras then 1 + AurasCfg.Perk(player:GetAttribute("A
 NEW: + `			local okLim, LimCfg = pcall(require, ReplicatedStorage.Shared.Config.Limiteds)
 			if okLim then longer += LimCfg.Perk(player, "boostTime") end -- (8 Dec: the gauntlets' Boost Duration)`
 
-## CosmeticService.build: worn while owned, wraps/cuffs hide under them
+## CosmeticService.build: every owned WEARABLE limited (Config/Limiteds `gear`), generic by key
 After `local hidden = { ... }` line:
 ```
-	-- (8 Dec) NORTH STAR GAUNTLETS (Config/Limiteds): worn while owned (settings.showGauntlets = "Off" hides them; the perks
-	-- still count); the wraps / Olympian cuffs would sit under them, so they hide
-	local gauntlets = player:GetAttribute("Limited_NorthStarGauntlets") ~= nil and settings.showGauntlets ~= "Off"
-	if gauntlets then hidden.Wrists = true end
-```
-Olympian: `pcall(Gear.Build, character, "Cuffs", ...)` only `if not gauntlets`.
-Before the try-on line (`if trying and BUILD[...]`):
-```
-	if gauntlets then
-		pcall(Gear.Build, character, "NSGauntletR", nil, folder)
-		pcall(Gear.Build, character, "NSGauntletL", nil, folder)
+	-- (8 Dec) WEARABLE LIMITEDS (Config/Limiteds `gear` = Gear kinds, `hides` = cosmetic slots under it; the North Star
+	-- Gauntlets, drop 2's halo): worn while owned (settings.show<key> = "Off" hides one; its perks still count)
+	local okLim, Limiteds = pcall(require, ReplicatedStorage.Shared.Config.Limiteds)
+	local wornGear = {}
+	for _, lim in ipairs(okLim and Limiteds.List or {}) do
+		if lim.gear and player:GetAttribute("Limited_" .. lim.key) ~= nil and settings["show" .. lim.key] ~= "Off" then
+			table.insert(wornGear, lim)
+			for _, slot in ipairs(lim.hides or {}) do hidden[slot] = true end
+		end
 	end
 ```
-In hook(player): `player:GetAttributeChangedSignal("Limited_NorthStarGauntlets"):Connect(function() scheduleBuild(player) end)`
-(scheduleBuild is defined above hook: yes, line 157.)
+Olympian cuffs: only `if not hidden.Wrists` at that point is wrong (Olympian sets it) -> compute `local wristsTaken = hidden.Wrists` right after the loop above and build the Cuffs only `if not wristsTaken`.
+Before the try-on line (`if trying and BUILD[...]`):
+```
+	for _, lim in ipairs(wornGear) do
+		for _, kind in ipairs(lim.gear) do pcall(Gear.Build, character, kind, nil, folder) end
+	end
+```
+In hook(player): for every Limiteds.List item with `gear`: `player:GetAttributeChangedSignal("Limited_" .. lim.key):Connect(function() scheduleBuild(player) end)`
+
+## RetentionService (offline)
+after line 47: `offlineCoins = math.floor(offlineCoins * (1 + require(ReplicatedStorage.Shared.Config.Limiteds).Perk(data, "offline")) + 0.5)` (data = the save there)
+## PosingCompService 314 + 1037 (showPrize): `... Perk(aura, "showPrize") + Limiteds.Perk(c.player, "showPrize")`
+## GrowthSpurts.ProgressBoost: `return trainers + Auras.Perk(worn, "progress") + require(script.Parent.Limiteds).Perk(data, "progress")`
 
 ## MachineClient rep hook (driveStart block)
 After the LiftFX Drive if/elseif:
