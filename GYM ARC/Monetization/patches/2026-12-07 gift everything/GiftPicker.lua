@@ -75,7 +75,16 @@ local function fill()
 		table.insert(others, { UserId = 1, Name = "Roblox", DisplayName = "Roblox", fake = "ok" })
 		table.insert(others, { UserId = 156, Name = "builderman", DisplayName = "Builderman", fake = "owned" })
 	end
-	table.sort(others, function(a, b) return a.DisplayName:lower() < b.DisplayName:lower() end)
+	-- (founder, 7 Dec) giftable players first, then still checking, OWNED / can't last; A-Z inside each group
+	local function rank(p)
+		local s = p.fake or current.states and current.states[tostring(p.UserId)] or "wait"
+		return if s == "ok" then 0 elseif s == "wait" or s == "loading" then 1 else 2
+	end
+	table.sort(others, function(a, b)
+		local ra, rb = rank(a), rank(b)
+		if ra ~= rb then return ra < rb end
+		return a.DisplayName:lower() < b.DisplayName:lower()
+	end)
 	emptyText.Visible = #others == 0
 	emptyIcon.Visible = #others == 0
 	for i, p in ipairs(others) do
@@ -173,16 +182,25 @@ end
 function GiftPicker.Resolve(itemKey: string): (string?, string?)
 	if type(itemKey) ~= "string" then return nil end
 	if Monetization.PassByKey[itemKey] then return if Monetization.Giftable("pass", itemKey) then "pass" else nil, itemKey end
-	if Monetization.ProductByKey[itemKey] then return if Monetization.Giftable("product", itemKey) then "product" else nil, itemKey end
-	local limited = require(Shared.Config.Limiteds).ByKey[itemKey] -- (a Limiteds key, e.g. "NorthStar")
-	if limited then return if Monetization.Giftable("product", limited.product) then "product" else nil, limited.product end
+	local Limiteds = require(Shared.Config.Limiteds)
+	-- (founder, 7 Dec) a limited is giftable only while it is ON sale with stock left: never a prompt for a sold-out one
+	local function limitedOn(lim): boolean
+		return lim ~= nil and ReplicatedStorage:GetAttribute(Limiteds.Attr(lim.key, "State")) == "on"
+	end
+	local product = Monetization.ProductByKey[itemKey]
+	if product then
+		local ok = Monetization.Giftable("product", itemKey) and (not product.limited or limitedOn(Limiteds.ByKey[product.limited]))
+		return if ok then "product" else nil, itemKey
+	end
+	local limited = Limiteds.ByKey[itemKey] -- (a Limiteds key, e.g. "NorthStar")
+	if limited then return if limitedOn(limited) and Monetization.Giftable("product", limited.product) then "product" else nil, limited.product end
 	local auraId = string.match(itemKey, "^Aura_(.+)$")
 	local aura = auraId and require(Shared.Config.Auras).ById[auraId]
 	local unlock = aura and aura.unlock or {}
 	if unlock.type == "pass" and Monetization.Giftable("pass", unlock.pass) then return "pass", unlock.pass end
 	if unlock.type == "limited" then
-		local lim = require(Shared.Config.Limiteds).ByKey[unlock.key]
-		if lim and Monetization.Giftable("product", lim.product) then return "product", lim.product end
+		local lim = Limiteds.ByKey[unlock.key]
+		if lim and limitedOn(lim) and Monetization.Giftable("product", lim.product) then return "product", lim.product end
 	end
 	return nil
 end

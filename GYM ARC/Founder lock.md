@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: creator-hub-ids (founder: limited gift takes its unit at purchase + picker order) | Since: 2026-12-07 16:39 UTC | Status: WORKING | Doing: short hold: LimitedService.Claim at receipt, sold-out check, row sort, NS stock re-test, save
+Holder: creator-hub-ids (founder: limited gift takes its unit at purchase + picker order) | Since: 2026-12-07 16:39 UTC | Status: DONE (saved v3068, Edit, Test* cleared, NS Studio stock reset, not published) | Doing: LimitedService.Claim at receipt, sold-out check, row sort
 Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours, NS art, gift API) | Since: 2026-12-07 16:28 UTC | Status: DONE 16:55 UTC, saved v3064 (Edit, Test* clear, not published) | Done: patch v12c + cane row fit with GIFT
 Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: DONE, saved v3061 (Edit, Test* clear, not published) | Doing: soft frost patch, heel/toe crystals, foot mist, slimmer shards
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save

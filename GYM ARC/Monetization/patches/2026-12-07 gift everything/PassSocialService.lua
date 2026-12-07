@@ -307,6 +307,7 @@ function PassSocialService.ProductGift(buyer, product, purchaseId: string, grant
 	local pick = pending[buyer.UserId]
 	if not pick or pick.kind ~= "product" or pick.key ~= product.key or os.time() - pick.at > PICK_SECONDS then return false, false end
 	local target = Players:GetPlayerByUserId(pick.to)
+	if pick.testAway then target = nil end -- (Studio test: as if they left)
 	if target and target.Parent then
 		local can, why = canReceiveProduct(target, product)
 		if can then
@@ -323,7 +324,15 @@ function PassSocialService.ProductGift(buyer, product, purchaseId: string, grant
 		return false, false
 	end
 	-- (owner, 7 Dec) they left: the gift waits in their inbox and is theirs on their next join
-	if not toInbox(pick.to, { id = tostring(purchaseId), kind = "product", key = product.key, from = buyer.DisplayName, at = os.time() }) then
+	local entry = { id = tostring(purchaseId), kind = "product", key = product.key, from = buyer.DisplayName, at = os.time() }
+	if product.limited then
+		-- (founder, 7 Dec) a LIMITED takes its unit now, at the purchase: the serial is theirs even if it sells out before
+		-- they join (their join grant finds this purchase as "again" and gives exactly that serial). Same PurchaseId = same unit.
+		local outcome, serial = require(script.Parent.LimitedService).Claim(pick.to, product.limited, tostring(purchaseId))
+		if not outcome then return true, false end -- (the stock record failed: Roblox retries the receipt)
+		entry.serial = serial
+	end
+	if not toInbox(pick.to, entry) then
 		return true, false
 	end
 	pending[buyer.UserId] = nil
@@ -435,13 +444,17 @@ function PassSocialService.Start()
 			task.spawn(drainInbox, p)
 		end)
 		-- TestGiftPick = "<userId>:<kind>:<key>": the first player's gift pick to that user (a 2nd test client), no prompt;
-		-- then TestReceipt "<productId>:<purchaseId>" finishes it through the real ProcessReceipt
+		-- then TestReceipt "<productId>:<purchaseId>" finishes it through the real ProcessReceipt. "...:away" at the end = the
+		-- receipt treats the recipient as gone (the inbox path, even for yourself: then TestGiftInbox drains it as a join)
 		workspace:GetAttributeChangedSignal("TestGiftPick"):Connect(function()
-			local to, kind, key = string.match(tostring(workspace:GetAttribute("TestGiftPick") or ""), "^(%d+):(%a+):(.+)$")
+			local raw = tostring(workspace:GetAttribute("TestGiftPick") or "")
+			local away = string.sub(raw, -5) == ":away"
+			if away then raw = string.sub(raw, 1, -6) end
+			local to, kind, key = string.match(raw, "^(%d+):(%a+):(.+)$")
 			local p = Players:GetPlayers()[1]
 			if not (to and p) then return end
 			local target = Players:GetPlayerByUserId(tonumber(to))
-			pending[p.UserId] = { kind = kind, key = key, to = tonumber(to), toName = target and target.DisplayName or "them", at = os.time() }
+			pending[p.UserId] = { kind = kind, key = key, to = tonumber(to), toName = target and target.DisplayName or "them", at = os.time(), testAway = away or nil }
 			print("[PassSocialService] (Studio test) gift pick " .. p.Name .. " -> " .. to .. " " .. kind .. ":" .. key)
 		end)
 	end
