@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker payer-conversion (LIMITED items: LimitedService + North Star aura, server only) | Since: 2026-12-07 00:32 UTC | Status: WORKING | Doing: add Config.Limiteds + LimitedService + receipt hook + aura entry, Studio Play test (Studio store only), save
 Holder: store-design (Store PASSES + Starter card visual rebuild to target) | Since: 2026-12-07 00:21 UTC | Status: DONE | Doing: saved v2910 (Store steel cards + green Robux buttons + hero stage + check rows; Starter card steel + product + 4 tiles); Studio in Edit; Test attrs clear; not published
 Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS) | Since: 2026-12-07 00:05 UTC | Status: DONE | Doing: saved v2903 (4 toasts say ITEMS > ...); Studio in Edit; Test attrs clear; not published
 Holder: worker playtime | Since: 2026-12-06 23:58 UTC | Status: DONE | Doing: saved v2902 (RollNow card, come-back card 30 min, guide gaps 120/150, Session funnel + Session_End, MachineService OnMachine attr); Studio in Edit; Test attrs clear; not published
