@@ -5,6 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker store-design (founder: Blade Ball buttons/labels build + board content, approved paintovers) | Since: 2026-12-07 13:51 UTC | Status: WORKING | Doing: read code, StoreClient v10 + Kit labels + board face
+Holder: worker north-star (founder: v4 sign re-check + stand v5 Gym League level) | Since: 2026-12-07 13:53 UTC | Status: WAITING (after store-design) | Doing: offline v5 prep done; goes right after store-design DONE
 Holder: worker store-design (founder: Blade Ball buttons/labels build, approved paintovers) | Since: 2026-12-07 13:16 UTC | Status: WAITING (after north-star) | Doing: offline prep (slab images uploaded), then StoreClient v10 + Kit.Tag
 Holder: worker north-star (owner: stand 3/4 views, founder freeze exception) | Since: 2026-12-07 13:06 UTC | Status: DONE 13:10 UTC (paused: Studio MCP not answering, every call times out; NOTHING changed, no save. My start-Play call timed out too, so Studio MAY be in Play: stop it before editing) | Doing: sign v4 swap waits (glb ready, Art/NorthStarStand/NorthStarSign_v4.glb)
 Holder: FOUNDER (pre-publish re-test) | Status: DONE, saved v3024 = RELEASE CANDIDATE (PUBLISH FREEZE: no Studio edits until the founder publishes) | Done: 880 scripts 0 compile fails; Play join->gym->Store 0 errors; MirrorService missing-mirror warn silenced (owner removed the mirror)
