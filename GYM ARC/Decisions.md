@@ -3110,3 +3110,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Config/Limiteds (entries + PartsOf/OwnsAny/Perks/Perk), LimitedService (showPack, reserveOne, pack buy, Claim/Grant, ApplyPerks), PassSocialService (OwnsAny), Gear (kinds, fitGauntlet, keep), CosmeticService (wornGear from Limiteds.gear), Shared.VFX.GauntletFX (rep pulse, LOD 60 studs), MachineClient, GearClient (LimitedShop preview "Gauntlets"). Vault: Art/NorthStarGauntlets/studio/.
 - **Checked (Studio Play, test receipts, no Robux):** gauntlets buy (serial 1, MaxStamina 250 -> 375, RepSpeed 1.35, stock 99); pack buy (aura #1 + gauntlets #1, both 99, pack shows 99); aura buy granted; owner of one piece -> LimitedBuyFailed "owned"; gauntlets record sold out -> pack State soldout, Left 0; fit on 0.7 / 1.0 / 1.6 bodies + the real muscled player; rep flash fires. Studio stock records reset afterwards.
 - **Don't:** remove the `turn` on the NSGauntlet kinds (without it the star faces the thigh); test LimitedService from a command `require` with Start() (a second copy runs its own reset/poll and wipes records); give the pack its own stock or player attribute.
+
+## 2026-12-08: North Star stand PACK mode ON (v6e)
+- **Decision:** V6 PackMode=true now the pack keys are live (NorthStarPack 1,299, NorthStarGauntlets 799). Pad: buyer BUY 1,299; owner of one item COMPLETE / SET 799; owner of both OWNED. Pad text shortened from 'COMPLETE THE SET 799' (spilled past the pad).
+- **Reason:** founder plan: switch on once ns-gauntlets says keys are live.
+- **Where:** Workspace.Gym.NorthStarStandV6 attribute PackMode; StarterPlayerScripts.StandV6Client (= vault `Art/NorthStarStand/v6/StandV6Client.lua`). Shots `Art/NorthStarStand/play/v6e/`.
+- **Checked:** Play, simulated ownership attrs (no purchase), saved v3117.
+- **Don't:** open issue: from the normal approach camera the ceiling string lights (Xmas decor) cross the header tiles and title; from a low camera the wall garland shows between title letters. Not moved (Christmas decor owner's call).
