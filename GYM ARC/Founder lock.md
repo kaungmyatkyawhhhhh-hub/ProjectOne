@@ -4,7 +4,6 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker winter-icons (founder: 5 Winter Shop item icons as renders of our avatar) | Since: 2026-12-07 18:11 UTC | Status: WAITING (after store-design, north-star, overlap-audit, north-star-pack) | Doing: ~10 min Play render only, no edits, NO save (RC hold)
 Holder: worker store-design (founder: v12f NS perks + v12g NORTH STAR LIMITED window + cane row to owner mock) | Since: 2026-12-07 18:06 UTC | Status: WORKING | Doing: ~30 min: apply v12f, v12g (LimitedShop module), cane row art; Play test, shots, save
 Holder: worker north-star (founder fix: STATS board beside right art board) | Since: 2026-12-07 18:10 UTC | Status: WAITING (after store-design; founder asked before publish) | Doing: ~5 min: move Stats, MapAudit, 1 Play re-shoot, save
 Holder: worker north-star (founder: burst v4 glow, deck lines, aura perk set + stats board, LimitedShop hook) | Since: 2026-12-07 18:05 UTC | Status: DONE | Doing: saved v3089; Studio in Edit, Test* clear, MapAudit clean on V6. Next in queue may take it.
