@@ -2892,3 +2892,15 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked (Play):** gates shard side IoU 0.894, cluster top 0.828 / side 0.604; tris shard 432, twin 524, cluster 2628. Front, statue, crowd of 6 (FPS 6 wearers ~41 vs none ~47.6; HD vs low-poly on the 6 within noise), low-end: own player keeps HD, other wearers stay low-poly. Shots: `Art/FrostTitanVFX/play/hd_*.jpg` (before/after self + statue at the old angles, crowd6, lowend, rejected milky + Glass).
 - **Don't:** use Glass or a pale #A5F3FC shell (milky/grey in Play). Don't give other wearers HD on low-end devices.
 
+
+
+## 7 Dec 2026 north-star v5: Gym League-style limited stand (founder set-2 spec; saved v3046, NOT published)
+- **Decision:** the stand gets a dais with 3 floating boards (aura card / CUSTOM LIFT VFX still / boost board), spinning star swirls, bolts, sparks, shards, a feet ring, a tilted BUY 799 pad (E prompt = LimitedBuy, the same product as the Store) and a floating header (icons, name, live stock, price). The mannequin flexes with the lift kit every 4 s.
+- **Reason:** the owner's bar is Gym League's limited stand (research `GYM ARC/Research/gymleague_limited_stand_2026-12-07/`).
+- **Where:** `workspace.Gym.NorthStarStandV5` + `StarterPlayerScripts.StandV5Client`, vault `GYM ARC/Art/NorthStarStand/v5/`. Shots and clip are in `play/v5/`.
+- **Checked:** MapAudit is clean for the stand (FeetRing AuditNote). The BUY prompt shows on a normal walk-up. Play clip: the boards follow the camera, and the flex and kit play. Gemini measured the readability.
+- **Don't:**
+  - Don't drive the avatar copy with Motor6D: it uses AnimationConstraint (flex = shoulder Z ±50°, elbow Z ±95°).
+  - Don't `ScaleTo` the sign without re-centring it: its pivot is far off at (29,_,-59).
+  - Don't raise the sign: its top must stay under the wall garland (y 13.23).
+  - Don't test prompts with an anchored or teleported character: no prompt shows then.

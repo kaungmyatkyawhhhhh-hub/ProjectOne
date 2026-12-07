@@ -70,3 +70,18 @@ Layout table v5 (wall = z -4.1, doorway frame edge x 5.7, Muscle of the Day boar
 | same | Halo | (11.4, -6.4) y 6 | - | -Z | r 2.5 | behind the mannequin |
 | air | Header BillboardGui | over the sign top, y <= 15.6 (hall ceiling is 16: check in Studio) | - | billboard | 9 x 3 studs | icon + NORTH STAR + live stock + 799 R$ |
 Mannequin: lift animation every ~4 s + LiftFX.Preview(mannequin, "NorthStar", quiet) (no camera kick for viewers).
+
+
+## v5 (7 Dec 2026, saved v3046)
+Layout table (studs, floor y 0.15, faces -Z toward the hall unless noted):
+| object | position | notes |
+|---|---|---|
+| Dais | (10.9, 0.15, -8.2) | navy body, gold rim, neon strip, red caps |
+| BuyPad | (10.6, 0.57, -11.3) | tilted BuyFace screen "BUY 799", E prompt, 9 studs |
+| BoardAura | (6.8, 6.5, -10.6) | x0.85, FaceCam, bob 0.4 / 3 s |
+| BoardLiftFX | (14.4, 6.5, -10.6) | x0.85, kit still 106147577736282 |
+| BoardBoost | (15.0, 2.75, -11.8) | NORTH STAR / CUSTOM LIFT VFX / +100% EXP / 2X COINS |
+| SwirlGold / SwirlRed | (8.1 / 13.1, 6.4, -5.7) | x1.3, spin ±1.6 |
+| Header | (12.1, 14.85, -8.5) | 13 x 1.9 panel, FaceCam, bob 0.1 |
+| NorthStarSign | (10.5, _, -4.76) | scaled 0.85, top 13.1 under the garland |
+Files: `v5/install_v5.luau` (install + live tweaks), `v5/StandV5Client.lua`, `v5/build_vfx.py`, shots in `play/v5/` (q34L/R before_after, spawn_eye, top, close, clip_v5.mp4).
