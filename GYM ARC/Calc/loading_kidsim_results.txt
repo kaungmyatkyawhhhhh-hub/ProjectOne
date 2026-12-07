@@ -1,0 +1,4 @@
+A before (v2934)               to PLAY 13.2s | tells/load 35.9 | nerd likes   0% | impatient stay  82% | top: bubbly round pills / breathing logo 8.9; see-through cream slab on bar 8.8; soft grey outlines on snow 8.8
+B v2935 (built)                to PLAY 11.0s | tells/load 17.6 | nerd likes   0% | impatient stay  91% | top: thin regular tagline/tip next to heavy words 7.2; pale flat gold 7.2; key art late, dark gradient 3.3
+C + paintover pass             to PLAY 11.0s | tells/load  3.3 | nerd likes 100% | impatient stay  92% | top: key art late, dark gradient 3.3
+D + tiny art stand-in first    to PLAY 11.0s | tells/load  0.0 | nerd likes 100% | impatient stay  91% | top: 

@@ -58,6 +58,7 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 7 Dec: pass icon frame "looks bad" (flat plastic app-icon rim, pale grey ring, moire knurl) -> frames are a thin LIT metal bevel (height-map shading, specular ridge), never a flat gradient band.
 - 7 Dec: "all the icon texts are not great" (flat pale fill inside a thick navy blob) -> wordmarks copy the top game's text build: chrome fill with a hard horizon, thin dark outline, solid 3D extrusion, soft shadow, smaller and off the face.
 - 7 Dec: "the hands look lowpoly" (blocky mitten fists in the renders) -> zoom into hands/fingers on every character render; prompts ask for defined fingers, knuckles and thumbs.
+- 7 Dec: loading-screen PLAY off-centre on the owner's phone -> the layout maths was right but its INPUT was stale (a guard loop had disabled the safe-inset probe gui, so it read 800x600). When a layout is wrong on one device, print the numbers it is built from (AbsoluteSize, insets) before touching the maths; measuring guis get GuardSkip.
 
 ## What passed with no owner help (creativity, not a recipe)
 - 7 Dec: the CANDY CANES! first-time card (great-xmas-event worker, made by itself; owner: "omg we are finally improving ... made a ui by itself without needing my help for visual reworks"). Then the owner corrected me for calling it a recipe to copy: "u know that was something called Creativity ... if another one is exactly same with this one, that wouldnt mean creativity".

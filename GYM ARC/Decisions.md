@@ -2251,7 +2251,7 @@ Paste the ids into Config.Monetization. Visuals go to offer-design (shared note 
 - **Checked:** PC and phone-size (scale 0.62, height 342) screenshots in `Research/offer_design_2026-12-07/ours/v3_*.jpg`.
   - On phone the small aura cards are short (they show head and shoulders) and the pass icons are small. Possible next step: a 3-column grid on phone.
 
-## 7 Dec: loading-screen pass (worker loading-screen, saved v2935 + paintover pass VERSION_TBD, NOT published)
+## 7 Dec: loading-screen pass (worker loading-screen, saved v2935 + paintover pass v2938, NOT published)
 Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loading_study_2026-12-07/` (grid_after_v2935, before_after_v2935, target_paintover). Kid sims: `Calc/loading_kidsim.py` (+ _results.txt).
 - **Decision:** the safe-inset probe gui carries `GuardSkip` and is kept Enabled.
   **Reason:** ROOT CAUSE of the off-centre PLAY and the squeezed phone layout: GuiGuard disabled the probe, so its size stayed at a stale 800x600, and the pads came out ~75 units per side.
