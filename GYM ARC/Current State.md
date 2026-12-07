@@ -11,6 +11,13 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 **Founder shift 7 Dec 17:28-19:00 UTC: newest save = v2949 (NOT published). PUBLISH it from the main session (top of [[Founder queue]]):** launch gate PASSED on it (fresh player intro -> tutorial -> GS1 -> Benny -> Beach, funnel 01-13, 0 errors). It carries every worker save since v2872 plus: your trainer hides in story shots (was a gold ghost over you at Benny's call-out), he rests beside you instead of on the camera line, the daily-reminder sender no longer floods the Error report (416 of 416 new V2872 rows), NOTIFY ME re-checks before prompting. Live V2872 has no new script errors. See [[Decisions]] 7 Dec ~17:30.
 
+**Store redesign + North Star stand (store-design, saved v2969, NOT published):**
+- themed Store frame, rarity cards with perk pills, the North Star showpiece (real stock and end date), the AURA INFO panel;
+- the SKINS tab turns on once `Alters.SkinPerks` exists;
+- the North Star world stand by the spawn shows the player's own avatar wearing it, and its prompt opens the Store.
+
+See [[Decisions]] 7 Dec store-design.
+
 **North Star (worker north-star, saved v2959, NOT published):** the 799 R$ limited now gives +100% EXP, 2X Coins and STARLIGHT (+10% EXP for anyone within 30 studs of a wearer), with its own Blender VFX: ice/gold star crown, halo, constellation and starburst. Store card text updated. Still to do: re-render the aura icon (old portrait), phone screenshots. See [[Decisions]] 7 Dec north-star and Art/NorthStar/README.
 
 **LIVE: v2872** (v2871 = WINTER LIFTS phase 2 + real materials, plus 3 live fixes).

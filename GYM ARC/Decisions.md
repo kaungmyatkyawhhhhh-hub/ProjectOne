@@ -2457,3 +2457,28 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't give a Saturday drop a countdown or "last chance" words.
   - Don't recolour an existing art set for a new aura (its colours are baked). Make the aura its own set.
   - Don't unlock a drop by anything except the real date (or AdventTestDay in Studio).
+
+## 7 Dec store-design: Store redesign to the paintover, skin perks UI, North Star world stand (saved v2969, NOT published)
+- **Decision:** the Store gets:
+  - a themed frame and STORE plaque, with tab icons and a red LIMITED dot on Auras;
+  - per-card rarity colour, a rarity tag and a perk pill;
+  - the North Star feature card as the showpiece: real stock bar "N / 500 LEFT", "ON SALE UNTIL 7 JAN", perk pills, a pulse and a shine;
+  - an AURA INFO left panel (what an aura is, YOU OWN n/7, a rarity key);
+  - 2 full rows (5 columns); a smaller footer.
+
+  Patches: `Art/StorePasses/patch_store_v5/v6/v6b/v7_skins.lua`. v7 adds a SKINS tab that turns on only when `Alters.SkinPerks` exists, plus skin perk pills with "WHILE WORN" in the Store and the Inventory.
+- **Decision:** the North Star world stand is at plinth (5,-53) and sign (10,-59), next to the spawn.
+  - A client copy of the player's own avatar wears the North Star (AuraVFX + NorthStarFX).
+  - The sign shows the live stock.
+  - The prompt opens the Store on North Star (tested).
+  - Layout table: `Art/NorthStarStand/README.md`.
+- **Reason:** the owner said "our shop look too basic" compared with other games. A limited sells better when you see it worn in the world.
+- **Where:** StarterPlayerScripts.StoreClient, SkinsPanel, StarterPlayerScripts.AuraStandClient, workspace.Gym.NorthStarStand, ServerStorage.Tools.BoardPlacer.
+- **Checked:**
+  - phone (UIScale 0.62) and PC (0.9) shots: `Research/offer_design_2026-12-07/ours/compare_auras_before_after_*.jpg` and v6_*.jpg;
+  - stand shots: stand_*.jpg;
+  - MapAudit clean apart from the old Xmas.FreeGift line.
+- **Don't:**
+  - no fake stock or timers;
+  - the stand must stay clear of the Legend NPC visit spot (-8,-44);
+  - perk pills use fitTag (whole words, smaller), never "...".
