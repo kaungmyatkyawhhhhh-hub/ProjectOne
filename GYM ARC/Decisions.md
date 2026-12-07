@@ -2202,3 +2202,8 @@ What v2929 adds:
 - gift products Gift: Pumped 39 / 2x Coins 149 / 2x EXP 249 / Auto Rep 249 / VIP 299.
 
 Paste the ids into Config.Monetization. Visuals go to offer-design (shared note payer-conversion-tricks-api-for-offer-design.md).
+
+**7 Dec addendum (payer-conversion, asked by store-design):**
+- **Decision:** the PASSES hero stays AUTO REP; PUMPED stays out of PopularPasses.
+- **Reason:** PUMPED is already the first grid card (the entry). The hero goes to the best seller (AUTO REP, 57 sales at 249).
+- **Bundle line:** "Separately" uses live Roblox prices (450 today), which is correct.
