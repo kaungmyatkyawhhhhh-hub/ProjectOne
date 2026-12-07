@@ -324,7 +324,7 @@ local function setCritical(character, set, key, isLocal)
 	spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 8 * s), set.c2, 0.85,
 		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed * 1.3 })
 	if not calm then
-		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s), SETCFG.Tint(set, "RingCore", set.c1), 0.6,
+		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s) * Vector3.new(1, 0.22, 1), SETCFG.Tint(set, "RingCore", set.c1), 0.6, -- (north-star play 7 Dec) flat: a full-height crown core read as a yellow band at the hips
 			{ curve = "ShockRing", material = Enum.Material.Neon, speed = 1.35 })
 	end
 	-- the floor mark: a dark groove under a set-coloured glow
@@ -576,7 +576,12 @@ local svc = SSS:FindFirstChild("LiftFXService"); if svc then svc:Destroy(); tabl
 local mc = SP.StarterPlayerScripts.MachineClient
 local a = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) end"
 local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) limited aura lift kit: rep pop"
-if mc.Source:find(a, 1, true) then mc.Source = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%"))); table.insert(log, "client rep") end
+-- (north-star 7 Dec) MachineClient is over the 200K `.Source =` limit: write it through ScriptEditorService
+if mc.Source:find(a, 1, true) then
+	local src = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%")))
+	game:GetService("ScriptEditorService"):UpdateSourceAsync(mc, function() return src end)
+	table.insert(log, "client rep")
+end
 if SS:FindFirstChild("LiftFXSets_v4_raw") or workspace:FindFirstChild("LiftFXSets_v4_raw") then
 do
 -- LIFT FX v4 mesh swap (run in Edit after insert_asset 98001459720976 into ServerStorage as "LiftFXSets_v4_raw").

@@ -239,7 +239,7 @@ local function setCritical(character, set, key, isLocal)
 	spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 8 * s), set.c2, 0.85,
 		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed * 1.3 })
 	if not calm then
-		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s), SETCFG.Tint(set, "RingCore", set.c1), 0.6,
+		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s) * Vector3.new(1, 0.22, 1), SETCFG.Tint(set, "RingCore", set.c1), 0.6, -- (north-star play 7 Dec) flat: a full-height crown core read as a yellow band at the hips
 			{ curve = "ShockRing", material = Enum.Material.Neon, speed = 1.35 })
 	end
 	-- the floor mark: a dark groove under a set-coloured glow

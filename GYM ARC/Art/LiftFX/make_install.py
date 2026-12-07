@@ -20,7 +20,12 @@ local svc = SSS:FindFirstChild("LiftFXService"); if svc then svc:Destroy(); tabl
 local mc = SP.StarterPlayerScripts.MachineClient
 local a = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) end"
 local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) limited aura lift kit: rep pop"
-if mc.Source:find(a, 1, true) then mc.Source = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%"))); table.insert(log, "client rep") end
+-- (north-star 7 Dec) MachineClient is over the 200K `.Source =` limit: write it through ScriptEditorService
+if mc.Source:find(a, 1, true) then
+	local src = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%")))
+	game:GetService("ScriptEditorService"):UpdateSourceAsync(mc, function() return src end)
+	table.insert(log, "client rep")
+end
 if SS:FindFirstChild("LiftFXSets_v4_raw") or workspace:FindFirstChild("LiftFXSets_v4_raw") then
 do
 {swap}
