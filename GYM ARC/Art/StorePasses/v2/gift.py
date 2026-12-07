@@ -7,7 +7,10 @@ from badge import badge, S
 from icons import SPEC
 
 NAMES = {"pumped": "PUMPED", "double_coins": "2X COINS", "double_exp": "2X EXP",
-         "auto_rep": "AUTO REP", "vip": "VIP"}
+         "auto_rep": "AUTO REP", "vip": "VIP",
+         # (7 Dec, gift-everything) the other passes
+         "aura_pack": "AURA PACK", "holiday_pass": "HOLIDAY PASS", "extra_trainer": "+1 TRAINER",
+         "fourth_trainer": "4TH TRAINER", "bundle_auto_2x": "AUTO+2X EXP", "bundle_vip_2x_coins": "VIP+2X COINS"}
 
 
 def box_cutout():
@@ -24,7 +27,7 @@ def box_cutout():
 def gift(k, box):
     tier = SPEC[k][0]
     b = badge(Image.open(f"raw/{k}.png"), tier, [(NAMES[k], "white"), ("GIFT", "tier", 1.25)],
-              word_y=0.79, word_w={"vip": 0.38, "pumped": 0.52}.get(k, 0.62))
+              word_y=0.79, word_w={"vip": 0.38, "pumped": 0.52, "holiday_pass": 0.72, "fourth_trainer": 0.70, "bundle_auto_2x": 0.72, "bundle_vip_2x_coins": 0.76}.get(k, 0.62))
     bw = int(S * 0.36)
     bx = box.resize((bw, int(box.height * bw / box.width)), Image.LANCZOS)
     # dark contact shadow so the box reads on any glow

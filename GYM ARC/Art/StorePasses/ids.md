@@ -100,3 +100,17 @@ Framed Roblox icons only (512x512), in `v2/out/<key>.png`. creator-hub-ids uploa
 | Gift Auto Rep | gift_auto_rep | AUTO REP / GIFT + gift box | 3741030873 |
 | Gift VIP | gift_vip | VIP / GIFT + gift box | 3741030897 |
 | Create Crew (99, managed pricing OFF) | create_crew | our character planting a blue crew banner with a gold bicep emblem, "CREATE / CREW" | 3741042787 |
+
+## Gift twins for the other passes (7 Dec, creator-hub-ids; founder job "GIFT for every pass + product")
+Badges built by `v2/gift.py` (NAMES extended), preview `v2/preview_gifts_batch3.png`. Dev products in universe 10769199336, **managed pricing OFF** (the gift costs exactly the pass price everywhere), icon uploaded with the product.
+
+| item | gift product id | price | badge |
+|---|---|---|---|
+| Gift: Aura Pack | 3741175863 | 199 | v2/out/gift_aura_pack.png |
+| Gift: Holiday Pass | 3741176287 | 399 | v2/out/gift_holiday_pass.png |
+| Gift: Extra Trainer | 3741176505 | 99 | v2/out/gift_extra_trainer.png |
+| Gift: 4th Trainer | 3741176711 | 149 | v2/out/gift_fourth_trainer.png |
+| Gift: Auto + 2X EXP | 3741177032 | 349 | v2/out/gift_bundle_auto_2x.png |
+| Gift: VIP + 2X Coins | 3741177258 | 329 | v2/out/gift_bundle_vip_2x_coins.png |
+
+Products need no twin: a product gift is the same product bought with a gift pick (PassSocialService.ProductGift).
