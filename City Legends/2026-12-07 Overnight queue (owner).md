@@ -38,4 +38,18 @@ Progress is logged under each item as it is done.
   - Each tongue is about 2 studs (0.7 m) long, plus a short blue-white hot core.
   - Colours: blue-white at the pipe, then yellow, orange and red.
   - Each pop is 6-11 particles a tip. Nitro's blue jet uses the same emitters.
+- 5. More tuning + the colour wheel (7 Dec, code; Studio sync and a phone look pending):
+  - **86 new performance parts** (`PartData.lua`, now 218 parts), in every slot.
+    - They fill the gaps between rarities and add side choices.
+    - Examples:
+      - Torque vs High-Lift cams; Roots supercharger and variable-geometry turbo.
+      - Launch Control and Flat-Shift ECU maps; Twin-Port blow-off; paddle-shift kit.
+      - Welded diff; close / long final drives; carbon wheels; Active Suspension; swan-neck wing; race cage.
+    - None beats its slot's best part, so the classes stay as they were. The exception is four new Legendaries a hair over the old top: wheels, springs, cage, wing.
+    - Prices come from the slot's real price range as before. All icons exist. `carlevels_test`: ALL OK.
+  - **24 more paint colours** (`Config.Customs.Palette`, 16 -> 40). They are added at the end, so saved dealer colour picks keep their index.
+  - **Colour wheel** in Legends Customs, for PAINT and SECOND COLOUR:
+    - Drag on the wheel for the colour and its strength; the BRIGHT slider is under it.
+    - A swatch and the colour code (#RRGGBB) show beside it.
+    - The picture comes from `tools/ui_art/colour_wheel.py`; its upload is waiting for Studio.
 

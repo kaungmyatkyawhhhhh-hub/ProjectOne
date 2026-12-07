@@ -20,6 +20,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+-- the paint screen's colour wheel picture (tools/ui_art/colour_wheel.py, 2026-12-07)
+local WHEEL_IMAGE = "rbxassetid://0"
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -694,8 +696,8 @@ local function open()
 	-- a slider 0..1 (hue / saturation / brightness of a custom paint)
 	local function slider(parent: Frame, label: string, get: () -> number, set: (number) -> ())
 		local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = 2 }, parent)
-		new("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(0, 34, 1, 0), Font = Enum.Font.GothamBold, Text = label, TextSize = 12, TextColor3 = Theme.SubText }, row)
-		local track = new("Frame", { Position = UDim2.new(0, 40, 0.5, -4), Size = UDim2.new(1, -48, 0, 8), BackgroundColor3 = Theme.PanelLight }, row)
+		new("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(0, 52, 1, 0), Font = Enum.Font.GothamBold, Text = label, TextSize = 12, TextColor3 = Theme.SubText }, row)
+		local track = new("Frame", { Position = UDim2.new(0, 58, 0.5, -4), Size = UDim2.new(1, -66, 0, 8), BackgroundColor3 = Theme.PanelLight }, row)
 		corner(track, 4)
 		local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(get(), 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Theme.Text }, track)
 		corner(knob, 8)
@@ -746,36 +748,118 @@ local function open()
 		end
 	end)
 
-	-- PAINT: palette, then a custom colour
-	local paintSec = section("PAINT", CU.Prices.paint)
-	choices(paintSec, paletteItems("paint", "STOCK"))
-	local function hsv(): (number, number, number)
-		local c = rgb(look.paint) or Color3.fromRGB(180, 30, 30)
+	-- a colour of the look (paint / accent) as hue, saturation, brightness, and setting it back
+	local function hsvOf(key: string): (number, number, number)
+		local c = rgb(look[key]) or Color3.fromRGB(180, 30, 30)
 		return c:ToHSV()
 	end
-	local function setHsv(h: number?, s: number?, v: number?)
-		local h0, s0, v0 = hsv()
+	local function setHsvOf(key: string, h: number?, s: number?, v: number?)
+		local h0, s0, v0 = hsvOf(key)
 		local c = Color3.fromHSV(h or h0, s or s0, math.max(0.05, v or v0))
-		look.paint = { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
+		look[key] = { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
 	end
-	slider(paintSec, "HUE", function()
-		local h = hsv()
-		return h
-	end, function(f)
-		setHsv(f, nil, nil)
-	end)
-	slider(paintSec, "SAT", function()
-		local _, s = hsv()
-		return s
-	end, function(f)
-		setHsv(nil, f, nil)
-	end)
-	slider(paintSec, "LUM", function()
-		local _, _, v = hsv()
-		return v
-	end, function(f)
-		setHsv(nil, nil, f)
-	end)
+	-- (owner, 2026-12-07: "make it so that u can choose ur own color in the colorwheel") a colour wheel: drag on it for
+	-- the hue (round) and the strength (middle = white, rim = full colour); the BRIGHT slider under it; a swatch and the
+	-- colour's code beside it. The wheel picture: tools/ui_art/colour_wheel.py (hue as Color3.fromHSV: 0 = red at the
+	-- right, counter-clockwise)
+	local function colourWheel(parent: Frame, key: string)
+		local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 132), LayoutOrder = 2 }, parent)
+		local disc = new("ImageButton", {
+			Size = UDim2.fromOffset(128, 128),
+			Position = UDim2.fromOffset(2, 2),
+			BackgroundTransparency = 1,
+			Image = WHEEL_IMAGE,
+			AutoButtonColor = false,
+		}, row)
+		local shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Active = false }, disc)
+		corner(shade, 64)
+		local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), BackgroundTransparency = 1 }, disc)
+		corner(knob, 8)
+		new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2.5 }, knob)
+		local inner = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1 }, knob)
+		corner(inner, 5)
+		new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.3 }, inner)
+		local swatch = new("Frame", { Position = UDim2.new(0, 144, 0, 18), Size = UDim2.new(1, -150, 0, 52), BackgroundColor3 = Theme.PanelLight }, row)
+		corner(swatch, 8)
+		new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, swatch)
+		local code = new("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 144, 0, 78),
+			Size = UDim2.new(1, -150, 0, 20),
+			Font = Enum.Font.GothamBold,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = Theme.SubText,
+		}, row)
+		new("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 144, 0, 100),
+			Size = UDim2.new(1, -150, 0, 18),
+			Font = Enum.Font.Gotham,
+			Text = "Drag on the wheel",
+			TextSize = 12,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = Theme.SubText,
+		}, row)
+		local held = false
+		local function at(pos: Vector2)
+			local c = disc.AbsolutePosition + disc.AbsoluteSize / 2
+			local d = pos - c
+			local r = disc.AbsoluteSize.X / 2 - 2
+			local h = (math.atan2(-d.Y, d.X) / (2 * math.pi)) % 1
+			local sat = math.clamp(d.Magnitude / math.max(1, r), 0, 1)
+			local _, _, v = hsvOf(key)
+			if look[key] == nil then
+				v = 1 -- (stock paint: start at full brightness)
+			end
+			setHsvOf(key, h, sat, v)
+			changed()
+		end
+		disc.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				held = true
+				at(Vector2.new(input.Position.X, input.Position.Y))
+			end
+		end)
+		table.insert(conns, UserInputService.InputChanged:Connect(function(input)
+			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+				at(Vector2.new(input.Position.X, input.Position.Y))
+			end
+		end))
+		table.insert(conns, UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				held = false
+			end
+		end))
+		table.insert(refreshers, function()
+			local c = rgb(look[key])
+			if c then
+				local h, sat, v = c:ToHSV()
+				local a = h * 2 * math.pi
+				knob.Position = UDim2.new(0.5 + math.cos(a) * sat * 0.48, 0, 0.5 - math.sin(a) * sat * 0.48, 0)
+				knob.Visible = true
+				shade.BackgroundTransparency = math.clamp(v, 0, 1) -- the wheel darkens with BRIGHT
+				swatch.BackgroundColor3 = c
+				code.Text = string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+			else
+				knob.Visible = false
+				shade.BackgroundTransparency = 1
+				swatch.BackgroundColor3 = Theme.PanelLight
+				code.Text = "STOCK"
+			end
+		end)
+		slider(parent, "BRIGHT", function()
+			local _, _, v = hsvOf(key)
+			return v
+		end, function(f)
+			setHsvOf(key, nil, nil, f)
+		end)
+	end
+
+	-- PAINT: palette, then your own colour on the wheel
+	local paintSec = section("PAINT", CU.Prices.paint)
+	choices(paintSec, paletteItems("paint", "STOCK"))
+	colourWheel(paintSec, "paint")
 
 	local finishSec = section("FINISH", CU.Prices.finish)
 	local finishItems = {}
@@ -793,7 +877,9 @@ local function open()
 	end
 	choices(finishSec, finishItems)
 
-	choices(section("SECOND COLOUR", CU.Prices.accent), paletteItems("accent", "STOCK"))
+	local accentSec = section("SECOND COLOUR", CU.Prices.accent)
+	choices(accentSec, paletteItems("accent", "STOCK"))
+	colourWheel(accentSec, "accent")
 
 	local tintItems = {}
 	for k, name in { "NONE", "LIGHT", "DARK", "LIMO" } do

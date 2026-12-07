@@ -436,6 +436,184 @@ add("wing", "Corvin Motorsport", {
 
 -- ENGINE SWAPS (owner, 2026-11-06: the 25 most popular tuning engines, the top BMW and German ones).
 -- name, group, layout, forced, stock hp, tuned max hp, rarity, redline, kg, curve
+-- (owner, 2026-12-07: "add like 100 more car performance ... modifications") 86 more parts: the gaps between the
+-- rarities filled and side choices added in every slot. None beats its slot's best part (the classes stay as they
+-- were), except four new Legendaries a hair over their slot's old top (wheels, springs, cage, wing)
+add("intake", "Kestrel Works", {
+	{ "R", "in_dual", "Dual-Cone Intake", "intake", 0, { accel = 0.017, speed = 0.013 }, { desc = "Breathes best high in the revs" } },
+	{ "E", "in_coldbox", "Carbon Cold-Air Box", "intake", 0, { accel = 0.03, speed = 0.018 } },
+})
+add("airfilter", "Kestrel Works", {
+	{ "U", "af_oiled", "Oiled Gauze Filter", "filter", 0, { accel = 0.006 } },
+	{ "R", "af_dual", "Dual Cone Filters", "filter", 0, { accel = 0.009 } },
+})
+add("cams", "Steelvein", {
+	{ "U", "cam_street", "Street Cam Pair", "cam", 0, { accel = 0.012, speed = 0.004 } },
+	{ "R", "cam_torque", "Torque Camshaft", "cam", 0, { accel = 0.025, speed = 0.006 }, { desc = "More pull low down, a little less up top" } },
+	{ "E", "cam_lift", "High-Lift Camshaft", "cam", 0, { accel = 0.03, speed = 0.022 }, { desc = "Pulls hardest up top" } },
+})
+add("head", "Steelvein", {
+	{ "C", "hd_gasket", "MLS Head Gasket", "head", 0, { accel = 0.003 } },
+	{ "R", "hd_polish", "Port and Polish", "head", 0, { accel = 0.014 } },
+	{ "E", "hd_titanium", "Titanium Valve Kit", "head", 0, { accel = 0.018, speed = 0.008 } },
+})
+add("injectors", "Tachyon", {
+	{ "U", "inj_atom", "Atomising Injectors", "inj", 0, { accel = 0.006 } },
+	{ "E", "inj_direct", "Port + Direct Injection", "inj", 0, { accel = 0.018, speed = 0.004 } },
+})
+add("fuelpump", "Tachyon", {
+	{ "C", "fp_reg", "Fuel Pressure Regulator", "pump", 0, { accel = 0.002 } },
+	{ "R", "fp_surge", "Surge Tank Kit", "pump", 0, { accel = 0.007 } },
+})
+add("internals", "Corvin Motorsport", {
+	{ "C", "pi_bearings", "Race Bearings", "piston", 0, { accel = 0.003 } },
+	{ "R", "pi_hbeam", "H-Beam Rods", "piston", 0, { accel = 0.012 } },
+	{ "E", "pi_light", "Lightweight Forged Set", "piston", 0, { accel = 0.02 } },
+})
+add("block", "Corvin Motorsport", {
+	{ "R", "bl_sleeved", "Sleeved Block", "block", 0, { accel = 0.035, speed = 0.018 }, { cp = 7 } },
+	{ "E", "bl_mains", "Billet Main Caps", "block", 0, { accel = 0.05, speed = 0.02 }, { cp = 12 } },
+})
+add("ignition", "Tachyon", {
+	{ "C", "ig_leads", "Silicone Plug Leads", "plug", 0, { accel = 0.001 } },
+	{ "E", "ig_cdi", "CDI Race Ignition", "coils", 0, { accel = 0.01 } },
+})
+add("ecumap", "Tachyon", {
+	{ "U", "ecu_launch", "Launch Control Map", "ecu", 0, { launch = 0.05 }, { desc = "A harder launch off the line" } },
+	{ "R", "ecu_flatshift", "Flat-Shift Map", "ecu", 0, { accel = 0.004, shift = 0.1 }, { desc = "Change up without lifting" } },
+})
+add("oilcooler", "Kestrel Works", {
+	{ "C", "oc_plate", "Thermostatic Oil Plate", "oil", 0, { accel = 0.001 } },
+	{ "E", "oc_twin", "Twin Oil Coolers", "oil", 0, { accel = 0.004, speed = 0.003 }, { desc = "Keeps the power on long runs" } },
+})
+add("radiator", "Kestrel Works", {
+	{ "C", "rad_cap", "High-Pressure Cap", "radiator", 0, { accel = 0.001 } },
+	{ "E", "rad_core", "Triple-Core Radiator", "radiator", 0, { accel = 0.004, speed = 0.003 }, { desc = "Keeps the power on long runs" } },
+})
+add("induction", "Pulsewerk", {
+	{ "U", "sc_roots", "Roots Supercharger", "sc", 0, { accel = 0.022, speed = 0.008 }, { desc = "A supercharger: no lag, a whine" } },
+	{ "R", "tb_vgt", "Variable-Geometry Turbo", "turbo", 0, { accel = 0.045, speed = 0.022, spool = 0.9 }, { desc = "A turbo that spools early" } },
+})
+add("intercooler", "Pulsewerk", {
+	{ "C", "ic_pipes", "Hard Intercooler Pipes", "ic", 0, { accel = 0.003 }, { needs = "forced" } },
+	{ "R", "ic_bar", "Bar-and-Plate Core", "ic", 0, { accel = 0.012 }, { needs = "forced" } },
+})
+add("bov", "Pulsewerk", {
+	{ "C", "bov_recirc", "Recirculating Valve", "bov", 0, { accel = 0.001, bov = true }, { needs = "turbo", sound = true, desc = "A soft pssh on gear changes" } },
+	{ "E", "bov_twin", "Twin-Port Blow-Off Valve", "bov", 0, { accel = 0.005, bov = true }, { needs = "turbo", sound = true, desc = "The loudest pssh on gear changes" } },
+})
+add("wastegate", "Pulsewerk", {
+	{ "C", "wg_spring", "Stiffer Actuator", "wastegate", 0, { accel = 0.002 }, { needs = "turbo" } },
+	{ "E", "wg_twin", "Twin Wastegates", "wastegate", 0, { accel = 0.01 }, { needs = "turbo" } },
+})
+add("boostctl", "Tachyon", {
+	{ "R", "bc_racepulley", "Race Pulley Set", "pulley", 0, { accel = 0.011 }, { needs = "super", desc = "More boost from a supercharger" } },
+	{ "E", "bc_ebc", "Electronic Boost Controller", "boost", 0, { accel = 0.014, speed = 0.006 }, { needs = "turbo", desc = "More boost from a turbo, held steady" } },
+})
+add("nitrous", "Tachyon", {
+	{ "U", "nos_mini", "Mini Nitrous Shot", "nos", 0, { pi = 4, nitro = 0.4 }, { desc = "Hold the nitro key: a quick boost, then it refills slowly" } },
+	{ "E", "nos_dual", "Dual Bottle Kit", "nos", 0, { pi = 8, nitro = 0.8 }, { desc = "Hold the nitro key: a long boost, then it refills slowly" } },
+})
+add("downpipe", "Nightcoil", {
+	{ "C", "dp_wrap", "Downpipe Heat Wrap", "down", 0, { accel = 0.001, turboAccel = 0.002, downpipe = true }, { desc = "A little more power with a turbo" } },
+	{ "E", "dp_titanium", "Titanium Downpipe", "down", 0, { accel = 0.004, turboAccel = 0.009, downpipe = true, decat = true }, { desc = "More power with a turbo, a louder turbo, flames when you lift off" } },
+})
+add("catalyst", "Nightcoil", {
+	{ "U", "cat_sport", "Sport Catalyst", "decat", 0, { accel = 0.006 } },
+	{ "R", "cat_metal", "Metallic 200-Cell Catalyst", "decat", 0, { accel = 0.008 } },
+})
+add("midpipe", "Nightcoil", {
+	{ "C", "mp_xpipe", "X-Pipe", "straight", 0, { accel = 0.006, speed = 0.002 } },
+	{ "U", "mp_hpipe", "H-Pipe", "straight", 0, { accel = 0.008, speed = 0.004 } },
+})
+add("muffler", "Nightcoil", {
+	{ "E", "mf_valved", "Valved Race Exhaust", "straight", 0, { accel = 0.008, loud = 2 }, { sound = true, desc = "Loud and deep, more power" } },
+})
+add("tips", "Nightcoil", {
+	{ "R", "tp_dual", "Dual Rolled Tips", "tips", 0, { accel = 0.003 } },
+	{ "E", "tp_carbon", "Carbon Tips", "tips", 0, { accel = 0.004 } },
+})
+add("gearbox", "Draxa", {
+	{ "C", "gb_oil", "Race Gear Oil", "gear", 0, { accel = 0.004, shift = 0.02 } },
+})
+add("shifter", "Draxa", {
+	{ "U", "sh_quick", "Quick-Shift Kit", "shifter", 0, { shift = 0.08 } },
+	{ "R", "sh_race", "Race Shifter", "shifter", 0, { shift = 0.12 } },
+	{ "E", "sh_paddle", "Paddle-Shift Kit", "shifter", 0, { shift = 0.18 }, { desc = "Quicker shifts" } },
+})
+add("clutch", "Draxa", {
+	{ "C", "cl_organic", "Uprated Organic Clutch", "clutch", 0, { accel = 0.002 } },
+	{ "E", "cl_triple", "Triple-Plate Clutch", "clutch", 0, { accel = 0.007, launch = 0.03 } },
+})
+add("diff", "Draxa", {
+	{ "C", "df_welded", "Welded Diff", "lsd", 0, { grip = -0.004, drift = 0.25 }, { desc = "Slides easily, less grip" } },
+})
+add("final", "Draxa", {
+	{ "R", "fd_close", "Close Final Drive", "final", 0, { accel = 0.012, speed = -0.006 }, { desc = "Much more pull, less top speed" } },
+	{ "R", "fd_long", "Long Final Drive", "final", 0, { accel = -0.006, speed = 0.012 }, { desc = "Much more top speed, less pull" } },
+})
+add("shaft", "Draxa", {
+	{ "U", "ds_alu", "Aluminium Driveshaft", "shaft", 0, { accel = 0.002, weight = 0.001 }, { desc = "Not on front-wheel drive cars" } },
+	{ "E", "ds_cv", "Race CV Joints", "shaft", 0, { accel = 0.005, weight = 0.002, launch = 0.02 }, { desc = "Not on front-wheel drive cars" } },
+})
+add("tyres", "Ferrolux", {
+	{ "R", "ty_track", "Track Day Tyres", "tyre", 0, { grip = 0.05, brake = 0.075 } },
+})
+add("wheels", "Corvin Motorsport", {
+	{ "C", "wh_spacers", "Wheel Spacers", "forged", 0, { grip = 0.001 } },
+	{ "R", "wh_rotary", "Rotary-Forged Wheels", "forged", 0, { grip = 0.003, accel = 0.004, weight = 0.002 } },
+	{ "L", "wh_carbon", "Carbon Wheels", "forged", 0, { grip = 0.006, accel = 0.007, weight = 0.005 }, { perk = "The lightest wheels there are" } },
+})
+add("brakes", "Ferrolux", {
+	{ "U", "br_slotted", "Slotted Discs", "brake", 0, { brake = 0.1 } },
+})
+add("springs", "Ferrolux", {
+	{ "C", "sp_sport", "Sport Springs", "springs", 0, { grip = 0.008 } },
+	{ "L", "sp_active", "Active Suspension", "air", 0, { grip = 0.052, air = true }, { perk = "Race grip, and it lowers the car when parked" } },
+})
+add("arb", "Ferrolux", {
+	{ "U", "ar_adj", "Adjustable Anti-Roll Bars", "arb", 0, { grip = 0.006 } },
+	{ "E", "ar_hollow", "Hollow Race Bars", "arb", 0, { grip = 0.01 } },
+})
+add("camber", "Ferrolux", {
+	{ "R", "cb_plates", "Camber Plates", "camber", 0, { grip = 0.008 } },
+	{ "E", "cb_arms", "Adjustable Control Arms", "camber", 0, { grip = 0.011 } },
+})
+add("strut", "Ferrolux", {
+	{ "U", "st_both", "Front and Rear Braces", "strut", 0, { grip = 0.005 } },
+	{ "R", "st_fender", "Fender Braces", "strut", 0, { grip = 0.006 } },
+})
+add("bushings", "Ferrolux", {
+	{ "U", "bs_mounts", "Solid Engine Mounts", "bush", 0, { grip = 0.002, accel = 0.002 } },
+	{ "R", "bs_spherical", "Spherical Bearings", "bush", 0, { grip = 0.006 } },
+})
+add("steering", "Ferrolux", {
+	{ "U", "sr_rack", "Quick-Ratio Rack", "angle", 0, { steer = 0.1 }, { desc = "Sharper steering" } },
+	{ "E", "sr_lock", "Super-Lock Kit", "angle", 0, { steer = 0.45, drift = 0.22 }, { desc = "The most steering lock for the biggest slides" } },
+})
+add("bonnet", "Corvin Motorsport", {
+	{ "U", "bn_fibre", "Fibreglass Bonnet", "bonnet", 0, { weight = 0.005 } },
+	{ "E", "bn_vented", "Vented Carbon Bonnet", "bonnet", 0, { weight = 0.01 } },
+})
+add("roof", "Corvin Motorsport", {
+	{ "E", "rf_dry", "Dry-Carbon Roof", "bonnet", 0, { weight = 0.01 } },
+})
+add("battery", "Corvin Motorsport", {
+	{ "R", "bt_lithium", "Lithium Race Battery", "battery", 0, { weight = 0.005 } },
+})
+add("seats", "Corvin Motorsport", {
+	{ "C", "se_rails", "Low Seat Rails", "seat", 0, { weight = 0.002 } },
+	{ "R", "se_carbon", "Carbon Race Seats", "seat", 0, { weight = 0.009 } },
+})
+add("cage", "Corvin Motorsport", {
+	{ "R", "cg_half", "Half Cage", "cage", 0, { grip = 0.004, weight = -0.002 }, { desc = "A stiffer car, a little heavier" } },
+	{ "L", "cg_fia", "Multi-Point Race Cage", "cage", 0, { grip = 0.008, weight = -0.003 }, { perk = "The stiffest shell" } },
+})
+add("wing", "Corvin Motorsport", {
+	{ "U", "wg_lip", "Boot Lip Spoiler", "wing", 0, { grip = 0.002 }, { desc = "A touch of grip at speed. Unlocks Downforce in TUNE" } },
+	{ "L", "wg_swan", "Swan-Neck Wing", "wing", 0, { grip = 0.008 }, { perk = "The most grip at speed. Unlocks Downforce in TUNE" } },
+})
+
 local SWAPS = {
 	{ "2jz", "2JZ 3.0 I6 Twin-Turbo", "Japanese", "I6", "turbo", 320, 900, "L", 6.8, 40, "turbo" },
 	{ "rb26", "RB26 2.6 I6 Twin-Turbo", "Japanese", "I6", "turbo", 276, 800, "L", 8.0, 30, "turbo" },
