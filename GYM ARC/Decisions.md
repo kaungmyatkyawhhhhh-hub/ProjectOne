@@ -2537,3 +2537,29 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StarterPlayerScripts.AdventClient (havePill, xmasBadge/satLeft after ironPanel, dateTag, slipBadge, paintSaturday). Screenshots `GYM ARC/Screenshots/2026-12-07 christmas-pills/`.
 - **Checked:** Play, phone layout 844x390: badges sit next to the EPIC kit tag and read as the same family. Shine is off under Reduced Motion (test account has it on). Countdown refreshes every 30 s while the tab is open.
 - **Don't:** go back to Kit.Tag tints for event pills; Kit.Tag itself is flat-pills' job.
+
+## 7 Dec: loading-screen SKIP + height tag (owner: "skip button in loading screen looks placeholder"), saved v2979, NOT published
+- **Decision:** SKIP is a real kit button: `Theme.Button("Quiet")`. It's built by the same builder as the Store's COACH DEX / PUMP SHOP buttons:
+  - blue jelly face with the painted gloss and shade art;
+  - dark outline;
+  - chunky white word with a stroke;
+  - hover 1.04 / press 0.96 and the kit click (BindPress).
+  - Size 112x44 layout units: a thumb target.
+  - It sits in the top-right column inside the safe padding.
+  **Reason:** the old one was a coded TextButton restyled by `SetChrome`. The chrome Quiet path is a flat gradient with no gloss art, no press feedback and no sound.
+  **Where:** LoadingScreen, the `task.delay(TIMING.Skip ...)` block plus `onSkip()`. SKIP waits up to 4 s for Theme to replicate. Only if Theme never comes does it show the old stand-in (with a warn).
+  **Don't:** give SKIP the CTA shine streak or a gold/red style: it must stay secondary to the red PLAY.
+- **Decision:** the height tag (7'0") is part of the gauge:
+  - the same gold metal face as the fill;
+  - the kit's 2 px near-black outline, 6 px corners, dark words;
+  - the pointer is an outlined gold square drawn BEHIND the face as a sibling (with Sibling z-order a child always draws over its parent);
+  - the pointer is clamped 18 px in from the plate's ends.
+  **Reason:** the navy chip with a thin gold ring and a solid diamond poking out of its corner read as a placeholder.
+- **Checked:** the rest of the loading-screen controls:
+  - The status line, %, ruler marks, tagline and tip are words with solid outlines (heavy italic since v2938), so no plate is needed.
+  - The bar is already the Kit.Bar look (v2935).
+  - The HALL OF FAME badge is a flat gold pill, but it is off (Config switch). If it comes back, use Kit.Tag (flat-pills worker).
+- **Checked:**
+  - Play at 844x390, 896x414 and 1920x1080 (emulated), and the PC viewport.
+  - SKIP has `Press` bound. 0 errors.
+  - Sheet: `Research/loading_study_2026-12-07/skip_compare_v2979.jpg` (before / after / Store buttons). Screenshots: `skip_v2979_*.jpg`.
