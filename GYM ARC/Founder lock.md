@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker real-materials (VIP door pulls + every GymArc_Chrome part -> GA_Chrome) | Since: 2026-12-07 07:20 UTC | Status: WORKING | Doing: short hold (~10 min): rebuild 2 VIP door pulls, swap 373 old-chrome parts to GA_Chrome, shots, save
 Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 05:48 UTC | Status: WAITING (first in queue since 05:48; next after worker plates) | Doing: Ranks NOT LIFTED YET strips to kit look, shine + machine pill checks
 Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 07:14 UTC | Status: WAITING (queued after the WORKING holder; StoreClient only, no Kit edits, so it doesn't clash with flat-pills' Kit.Tag) | Doing: patch_store_v8.lua ready offline
 Holder: worker plates (forged 100-240 moulded plates swap + BAR IS FULL fix) | Since: 2026-12-07 07:12 UTC | Status: DONE | Doing: saved v2970 (forged 100-240 plates + sleeve-based BAR IS FULL), Studio in Edit, Test attrs clear, not published
