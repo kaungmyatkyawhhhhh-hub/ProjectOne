@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:50 UTC | Status: WORKING | Doing: Play baseline numbers, remove dead overlap code + old backups, Play test, save (short hold)
-Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 15:50 UTC | Status: WORKING | Doing: install gift-anything (PassSocialService, GiftPicker, Store/PumpShop/Christmas Gift buttons, 6 gift twin ids); Play test
+Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 15:50 UTC | Status: WAITING (after overlap-audit) | Doing: install gift-anything (PassSocialService, GiftPicker, Store/PumpShop/Christmas Gift buttons, 6 gift twin ids); Play test
 Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours) | Since: 2026-12-07 15:39 UTC | Status: WAITING (after queue: skin-textures, overlap-audit, north-star) | Doing: offline patch v12c
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:37 UTC | Status: DONE 15:58 UTC, paused (making rich v3 maps offline + moderation), saved v3053 (Edit, not published) | Done: before shots of all 39 looks, Frost Titan old|smooth|rich v2 Play shots, MuscleRig preload patch (no errors in Play), Preview_FT* SAs in SkinStages (delete after review)
 Holder: worker north-star (founder+owner: stand v6 modern rebuild: dark glass + red neon, HD VFX, shared slow bob, no sign/plaque) | Since: 2026-12-07 15:50 UTC | Status: WAITING (after skin-textures, overlap-audit) | Doing: offline done (meshes, textures, art uploaded); next: install + Play shots
