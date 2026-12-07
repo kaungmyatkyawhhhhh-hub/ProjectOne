@@ -67,7 +67,7 @@ Each of these is a dark fill, a 1 px gold or white hairline, and coloured small 
 - [x] Store auras: perk chips, LIMITED, stock bar text 15; North Star perks go 2 per row when 3 would fall under 76 px each (phone was 9 px)
 - [x] Trainer expand: `art = ""` left a blank frame; now falls back to the trainer icon (15 trainers: SolarCoach, PLGus, PLCarla, PLViktor, PLBull, PLGoliath, GEGino, GESunny, GEFrankie, GEMax, GEApollo, HFMarcus, HFReyes, HFTitan, HFHeracles)
 - [x] After screenshots: phone 844x390 + 874x402, PC 1920x1080; before|after sheet in the founder notes folder (`flat-pills/store-auras-before-after.jpg`)
-- [ ] Full-body Starter-style renders for the 15 trainers (icon fallback is in place, so nothing is blank)
-- [ ] B pieces routed (12 hand-built pills listed above)
-- [ ] HUD pills (TopbarPlus EXP pill)
-- [ ] Small aura-card perk pills read 11-13 px on phone (cards are ~90 px wide); North Star chips read ~14
+- [x] Full-body Starter-style renders for the 15 trainers (saved v3004): staged in FrontDoubleBiceps with the MuscleRig dress, black + white backdrop captures, difference matte; PNGs in `Art/TrainerRenders/`, ids in Config.Trainers Portraits `art`. Check: `Screenshots/2026-12-07 flat-pills/round2-trainer-art-starter-vs-new.jpg`
+- [x] B pieces routed (saved v3004): Titles EQUIPPED, Alters WORN + price + lock chip, trainer pity pill + dupe pill, StarterPack timer + ONE-TIME, HallChoice chip, Trainers panel From/To chips, TrainerTile LV chip now Kit.Tag / Kit.Badge plates. `Theme.RankTag` has no callers (dead code), left alone
+- [x] HUD pills: the TopbarPlus EXP pill has the biceps Icon3D (`level:setImage`)
+- [x] Aura/skin card perk chips (saved v3004): number 17, word 16 (Kit.Tag `minWord`), one short word per perk (ALL, AUTO, STAMINA, BOOSTS, OFFLINE, EXP, COINS, SPURT, PRIZES), every word has an icon. On a narrow card the icon goes first; if it still doesn't fit, the word goes and icon + number stay (`dropWord`). At phone scale 0.925 that is 15.7 / 14.8 px. Check: `round2-perk-chips-phone-scale.jpg`. Not checked: inside the real Store on the phone emulator (the Store wouldn't open from code in this Play session)

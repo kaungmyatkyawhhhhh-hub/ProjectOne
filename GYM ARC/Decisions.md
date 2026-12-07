@@ -2675,3 +2675,11 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** NorthStarFX (vault Art/NorthStar/xmas_recolour.py -> NorthStarFX.luau + patch_xmas.lua), Config.LiftFX, Shared.VFX.LiftFX.
 - **Checked (Play, attributes-only grant):** front/back/3-4 before vs after: Art/NorthStar/play/ns_xmas_before_after.jpg; lift kit crit in red + green: play/ns_xmas_kit_crit.jpg.
 - **Don't:** bring back ice-blue on North Star. The Store card art/icon is with store-design (v9 card art pass).
+
+## 7 Dec flat-pills round 2: trainer renders, B pills, EXP icon, 14 px perk chips (saved v3004)
+- **Decision:** the 15 trainers without art (Solar, 5 PL, 5 GE, 4 HF) get full-body renders made in-game: FrontDoubleBiceps pose, MuscleRig dress, a camera with FOV 20, black and white backdrops, then a difference matte. The 12 hand-built pills are Kit.Tag / Kit.Badge plates. The EXP pill has the biceps icon. Store perk chips are 17/16 px with one short word and an icon per word; on narrow cards the word drops and the icon + number stay.
+- **Reason:** founder: the expand view must match the Starter ones, not an icon; the B pills still looked placeholder; chips must be at least 14 px on a phone ("drop the icon, use one short word, or full card width"). The longest chip (+10% STAMINA, 109 units) can't fit a phone card (85 units), so it keeps icon + number.
+- **Where:** Config.Trainers Portraits `art` (PNGs in Art/TrainerRenders/). Kit.Tag has `minWord`, `dropWord` and `icons` options. StoreClient has the PERK_ICONS and SHORT words. TitlesClient, AltersPanel, TrainerClient, StarterPackClient, HallChoiceClient, TrainersPanel, TrainerTile, TopBarClient.
+- **Checked:** Play: all 15 art ids load (GetAssetFetchStatus Success); TrainerPortrait.Art shows them beside ShadeCoach (Starter). Chips tested at phone scale with card widths 97 and 130 (Screenshots/2026-12-07 flat-pills/round2-*).
+- **Don't:** re-render with a black capture before the textures load (PreloadAsync + wait, or capture white first); use `minNumber` alone for 14 px (the word stayed 11).
+
