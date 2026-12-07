@@ -211,3 +211,4 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
   - ads: a video on the game page first.
 
 - store-design DONE 7 Dec (v2931): Store v3. Robux-only auras with full-bleed card art; OWNED = green ribbon, owned cards last; one 2x2 FEATURE card per tab; hero perks bug and no-id pass cards fixed; North Star count is real (500/500). Not published. Open: phone small-card size (a 3-column grid?), new pass art from the pass-art worker.
+- store-design DONE 7 Dec (v2942): Store v4. v2 Gym League-style card art wired (20 keys + DNA x3); bundle 2 VIP + 2X COINS card + art; DAILY DEAL card (real countdown); owner-count line; NEXT chip on owned passes; GIFT button + player picker; COLLECTION shelf (PC only). Not published. Waiting on Creator Hub ids: VipCoinsPack, CoinsHuge, Deal_* x4, Gift_* x5.
