@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker store-design (founder: honest value labels on cane packs) | Since: 2026-12-07 14:25 UTC | Status: WORKING | Doing: AdventClient pack buttons +10% BONUS / +30% BEST VALUE (no price change)
+Holder: worker store-design (founder: honest value labels on cane packs) | Since: 2026-12-07 14:25 UTC | Status: DONE 14:29 UTC, saved v3033 (Edit, Test* clear, not published) | Doing: AdventClient pack buttons +10% BONUS / +30% BEST VALUE (no price change)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 14:21 UTC | Status: DONE 14:22 UTC, saved v3031 (Edit, Test* clear, not published) | Doing: Blizzard Crown 3000 -> 5000 (1 config number, ~3 min)
 Holder: worker store-design (founder: Blade Ball buttons/labels build + board content) | Since: 2026-12-07 13:51 UTC | Status: DONE 14:20 UTC, saved v3030 (Edit, Test* clear, not published) | Done: Kit.Tag = outlined labels, Kit.Slab/SlantTag, Store aura cards + North Star feature card (LIMITED, timer, CUSTOM LIFT VFX, Buy slab, TRY lift VFX), board face content. NEXT: north-star
 Holder: worker lift-fx (owner: black part of dumbbells glossy reflective) | Since: 2026-12-07 14:12 UTC | Status: WAITING (after store-design, north-star) | Doing: offline prep (find dumbbell parts in vault art); short slot
