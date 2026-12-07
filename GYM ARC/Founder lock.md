@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:30 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:29 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
 Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 07:32 UTC | Status: WAITING (next after christmas-saturday 07:29) | Doing: patch ready offline
 Holder: worker real-materials (VIP door pulls + old chrome) | Since: 2026-12-07 07:22 UTC | Status: DONE | Doing: saved v2971 (VIP door = real chrome pull bars; 371 GymArc_Chrome parts -> GA_Chrome; 223 leftover Reflectance metal parts in the gyms -> PBR metal); Studio in Edit; not published
