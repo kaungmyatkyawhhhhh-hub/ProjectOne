@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: creator-hub-ids (11 ids + Create Crew 3741042787: paid create, JOIN free, credit, Dex to JOIN) | Since: 2026-12-07 10:30 UTC | Status: WORKING | Doing: patch Config.Monetization, CrewService, CrewClient, MonetizationService, Guides; Play test purchases
+Holder: creator-hub-ids (11 ids + Create Crew 3741042787: paid create, JOIN free, credit, Dex to JOIN) | Since: 2026-12-07 10:30 UTC | Status: DONE 10:37 UTC | Doing: saved v3007 (11 ids + CreateCrew in Config.Monetization; paid crew create, credit path, JOIN free, Dex to TOP CREWS); Studio in Edit; Test attrs clear; not published
 Holder: worker flat-pills round 2 | Since: 2026-12-07 10:16 UTC | Status: DONE 10:30 UTC, saved v3004 (Edit, Test* clear) | Done: 15 trainer full-body renders, 12 B pills, EXP icon, aura chips 17/16 px + icon-and-number on narrow cards
 Holder: worker flat-pills round 2 (12 hand-built pills, EXP pill, aura-card chips 14 px, 15 trainer full-body renders) | Since: 2026-12-07 10:16 UTC | Status: WORKING (short) | Doing: apply patch, Play render trainers, phone check
 Holder: worker north-star (North Star Christmas recolour + lift-fx kit colours, short hold) | Since: 2026-12-07 10:11 UTC | Status: DONE 10:15 UTC, saved v3000 (Edit, Test* clear) | Done: NorthStarFX Christmas palette + lift-fx kit colours/flat core
