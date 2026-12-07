@@ -1834,6 +1834,8 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Checked:** at 200 / 90 / 50 px next to the old icon. The blue v10 logo disappeared into the blue sky (the 27 Nov lesson again), so I tried red v17, gold v11 and snow v16: red reads best and matches the candy cane. Sheets: `icon_size_check.png`, `icon_logo_colour_check.png`. Options B (overhead press) and C (+ tiny kid) are kept in the folder.
 - **Rollback:** `Art/Icon_2026-12-07_sky/previous_live_icon_2026-12-07.png` (the navy goggles icon).
 - **After Christmas:** the same art with the blue logo needs a darker sky behind the logo, or use the gold v11 logo.
+- **Face fix (owner: "face looks weird"), same day:** the mouth stretched across the whole lower face, off-centre, with tiny far-apart eyes. ChatGPT edit "keep EVERYTHING, change ONLY the face" (like the ad giants: symmetric, bigger glossy eyes, grin about 1/3 of the face width). Live: `GYMARC_icon_FINAL_A2_face_fix.png`. **Lesson:** zoom into the face at 100% before uploading any character art; a weird face hides at thumbnail size but the owner sees it at once.
+- **Kid sim, A vs C vs 4 rival gym icons (owner asked):** 4 blind shuffled runs, 160 simulated kids. GYM ARC won every run: 31% of first clicks, Gym Star 26%, Power Lifters 17%, Gym League 17%, Silver's Gym 9%. A and C scored the same (25/80 each), so **A stays**. The gap the kids named: no progression number (Gym Star's green "+500"). Next test: A + a green "+500" and a ~15% smaller logo. Note: [[2026-12-07 Icon kid sim - GYM ARC vs 4 gym games]].
 
 ## 7 Dec: Arm wrestling: Benny's call-out card redesigned, stool prompts gone, no prompts during a match (worker armwrestle-ui, saved v2878)
 - **Decision:**
