@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: WORKING | Doing: before feet shot, install, after shots, save (short hold)
 Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 16:03 UTC | Status: DONE (saved v3059, Edit mode, Test* cleared, not published) | Doing: gift-anything installed + tested
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:50 UTC | Status: DONE 16:02 UTC, saved v3056 (Edit, Test* clear, not published) | Done: MachineSigns redraw fix, dead overlap code + 41 old ServerStorage backups removed, Play test clean
@@ -13,7 +14,6 @@ Holder: worker north-star (founder+owner: stand v6 modern rebuild: dark glass + 
 Holder: worker store-design (founder+owner: North Star card rebuild + v12 fancy/slabs/gift + cane pack row) | Since: 2026-12-07 15:21 UTC | Status: DONE 15:36 UTC, saved v3050 (Edit, Test* clear, not published) | Done: patch v12b (Kit art slabs, GiftTile, card, cane row), Play check, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:09 UTC | Status: WAITING (after skin-textures) | Doing: read-only script audit now; next: Play baseline FPS, remove dead systems, Play test, save
 Holder: worker skin-textures (owner: muscle skin textures ugly -> clean skins rebuild) | Since: 2026-12-07 15:05 UTC | Status: WAITING (after creator-hub-ids) | Doing: offline: study, clean maps made + uploading to group; next: before/after Play contact sheets, swap SkinStages ids
-Holder: worker lift-fx (founder: Frost Titan feet fix, owner "the bottom look a bit ugly") | Since: 2026-12-07 15:03 UTC | Status: WAITING (queued 15:03: NEXT after creator-hub-ids; skipped twice already) | Doing: offline prep done (soft frost patch decal, heel/toe HD crystals, foot mist); next: before shot, install, after shot
 Holder: worker north-star (founder: stand v5) | Since: 2026-12-07 14:59 UTC | Status: DONE 15:31 UTC, saved v3046 (Edit, Test* clear, not published) | Doing: v5 flex fix, kit image, header shift, sign 0.85 off the garland, Persistent streaming
 Holder: worker lift-fx (founder: Frost Titan HD ice build) | Since: 2026-12-07 14:50 UTC | Status: DONE | Doing: Frost Titan HD installed + Play checked, Edit mode, Test* cleared, saved v3042
 Holder: worker store-design (founder+owner: peppermint NORTH STAR + rainbow ring, conveyor LIFT VFX, buy slabs + gift tiles) | Since: 2026-12-07 14:47 UTC | Status: WAITING (after lift-fx) | Doing: offline patch prep
