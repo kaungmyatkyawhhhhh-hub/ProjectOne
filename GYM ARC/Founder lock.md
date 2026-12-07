@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker playtime | Since: 2026-12-06 23:58 UTC | Status: WORKING | Doing: roll-now card at spurt steps, come-back card to 30 min, guide gaps, Session analytics
+Holder: worker playtime | Since: 2026-12-06 23:58 UTC | Status: DONE | Doing: saved v2902 (RollNow card, come-back card 30 min, guide gaps 120/150, Session funnel + Session_End, MachineService OnMachine attr); Studio in Edit; Test attrs clear; not published
 Holder: worker great-christmas-event (word fix: 4 toasts back to ITEMS, ~2 min) | Since: 2026-12-07 00:00 UTC | Status: WAITING (queued after playtime) | Doing: nothing in Studio
 Holder: worker payer-conversion (round 2: AUTO REP button, Starter card glass, Store passes + new art) | Since: 2026-12-06 23:44 UTC | Status: DONE | Doing: saved v2900; Studio in Edit; Test attrs clear; not published
 Holder: phone-pass (owner phone bugs: HUD + mirror + jump sfx + PLAY centre + root cause) | Since: 2026-12-07 01:05 UTC | Status: DONE | Doing: saved v2897; Studio in Edit; Test attrs clear; not published
