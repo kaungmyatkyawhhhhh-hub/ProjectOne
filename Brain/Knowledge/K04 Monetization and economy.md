@@ -34,3 +34,15 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Monetization]], [[Playbook n
 - Roblox features to switch on in Creator Hub: free pass trials (live 2 Dec 2026, off per pass by default), the Shop button (off by default), Roblox-funded discounts (we're paid full price), the Roblox Plus prompt (250 R$/month per new sign-up for 3 months).
 - Price optimization needs ~60k transactions / 30 days; median +4%; Roblox: "most creators price too high".
 - Top games (7 of 7): offers at the need moment; 6 of 7: a cheap first buy at 39-149 R$ and the free price next to the Robux price.
+
+## Limited items (7 Dec 2026, GYM ARC)
+- Only real scarcity:
+  - one global stock across all servers (DataStore UpdateAsync record + MemoryStore live copy);
+  - the stock is fixed at launch and never raised;
+  - sold out = gone, no rerun under a new name;
+  - a real end date;
+  - look or prestige only, never power (Gym League's limiteds are power: don't copy that).
+- **Size the stock to YOUR traffic, not the reference game's.** Expected sales during the window ≈ the right stock. At ~1.5k DAU a 799 R$ aura sells ~7-19 a month: a 2,000 stock is honest but reads as "not scarce". 25 numbered copies run down visibly.
+- Reserve a unit before opening the prompt (Roblox can't refund a dev product). Handle receipts idempotently (record the purchase id). For a receipt that finds nothing left, give fallback items, never a copy over the stock.
+- Words: "12 / 25 left", "#7 of 25", "Ends 7 Jan". Never "hurry" or "almost gone" (Roblox monetization guidelines, minors).
+- Source: `GYM ARC/Monetization/2026-12-07 GYM ARC - Limited items (study, design, sim).md`.
