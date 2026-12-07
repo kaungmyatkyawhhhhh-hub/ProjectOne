@@ -8,6 +8,13 @@ local st = workspace.Gym.NorthStarStand
 local mesh = SS:FindFirstChild("NorthStarStandMesh")
 assert(mesh, "insert the mesh model first")
 local O = Vector3.new(-8.5, 0, -7.2)          -- plinth bottom-centre (layout table v2)
+do -- the floor's real height under that spot
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.FilterDescendantsInstances = { st }
+	local hit = workspace:Raycast(O + Vector3.new(0, 6, 0), Vector3.new(0, -12, 0), rp)
+	if hit then O = Vector3.new(O.X, hit.Position.Y, O.Z) end
+end
 local FACE = CFrame.new(O) * CFrame.Angles(0, math.pi, 0) -- glb front (+Z) turned to -Z = into the hall
 local out = {}
 
@@ -16,8 +23,16 @@ local parts = {}
 for _, d in mesh:GetDescendants() do if d:IsA("MeshPart") then parts[d.Name] = d end end
 local base = parts.BaseTier
 assert(base, "BaseTier missing")
-local scale = base.Size.Y / 0.935
-local originNow = base.CFrame * CFrame.new(0, -0.4675 * scale, 0)
+local scale = 1 -- (the glb imports 1:1: BaseTier 5.93 x 1.06 x 5.93)
+local originNow = CFrame.new(base.Position.X, base.Position.Y - base.Size.Y / 2, base.Position.Z) -- (octagon: box centre = origin in X/Z)
+local pl = mesh:FindFirstChildOfClass("PackageLink")
+if pl then pl:Destroy() end
+local HEX = { navy = "#14203A", gold = "#FFC83D", green = "#1E6B3A", red = "#C8102E", snow = "#F4FBFF", glow = "#FFD86A" }
+local PAINT = { BaseTier = "navy", SignBoard = "navy", BaseTrim = "gold", CornerPosts = "gold", MiddleRim = "gold", TopRim = "gold", PlaqueRim = "gold",
+	Lettering = "gold", StarEmblem = "gold", SignFrame = "gold", SignPosts = "gold", StarCrest = "gold", MiddleTier = "green", Plaque = "green",
+	PineCorners = "green", MiddlePanels = "red", LimitedPill = "red", EmblemGem = "red", Berries = "red", TopDisc = "snow", LimitedText = "snow",
+	LightRing = "glow" }
+for name, p in parts do p.Color = Color3.fromHex(HEX[PAINT[name] or "gold"]) end
 table.insert(out, string.format("import scale %.3f, %d parts", scale, (function() local n = 0 for _ in parts do n += 1 end return n end)()))
 
 -- 2. plinth: clear the old Part plinth, keep the prompt on an invisible anchor

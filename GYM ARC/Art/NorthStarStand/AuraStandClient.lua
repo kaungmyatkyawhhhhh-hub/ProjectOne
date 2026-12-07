@@ -46,7 +46,7 @@ local function buildChips(gui: Instance, aura)
 	for _, c in ipairs(row:GetChildren()) do if not c:IsA("UIListLayout") then c:Destroy() end end
 	local h = math.floor(row.AbsoluteSize.Y > 0 and row.AbsoluteSize.Y or 30)
 	for i, raw in ipairs(string.split(aura.bonus, ",")) do
-		local word = string.upper(string.gsub(raw, "^%s+", ""))
+		local word = string.upper((string.gsub(raw, "^%s+", "")))
 		local ok, tag = pcall(Kit.Tag, word, chipColor(word), { Name = "Chip" .. i, LayoutOrder = i, Size = UDim2.fromOffset(0, h), Parent = row },
 			{ minWord = math.floor(h * 0.6) })
 		if ok and tag then tag:SetAttribute("Glass", false) else warn("[AuraStand] chip: " .. tostring(tag)) end

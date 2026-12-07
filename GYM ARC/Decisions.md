@@ -2697,3 +2697,33 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** vault Art/FrostTitanVFX (sheet, build_spec, trace_ft, build_ft_vfx, gates, install_ft.luau, play/ screenshots); mesh model 135789803341988 -> ReplicatedStorage.GymAssets.FrostTitanVFX; Shared.VFX.FrostTitanFX; StarterPlayerScripts.FrostTitanClient; Shared.Config.LiftFX + VFX.LiftFX setFor. Saved v3011 (not published).
 - **Checked:** Play 7 Dec on a player + the statue (side/back) + a CRITICAL (kit = FrostTitan). Glass pieces read as flat white blobs in Play -> flat SmoothPlastic ice blues; ForceField mist read as a dark smoke ball -> white SmoothPlastic. Reduced Motion (half speed, no breath) and the LOD cap (others: full for the nearest 1 phone / 3 PC within 45 studs, ring+3 shards to 90, none beyond; off with Others' Auras Off / Low Graphics / quality <= 3) are code-checked, not filmed.
 - **Don't:** use Glass or ForceField for these small toon pieces; put anything at face height; let the statue client wait less than its streamed root part (it streams in after the model). The skin art (Rewards card / day 24) is unchanged: the body look did not change.
+
+## 7 Dec north-star stand v2: moved to the entrance hall, Blender stand, full board, outdoor snow (saved v3014, NOT published)
+- **Decision:** `Gym.NorthStarStand` moved from the main floor (5, -53) to the entrance hall at (-8.5, -7.2), facing -Z (into the hall, toward the spawn). That is the owner's spot where the Progress Mirror was: right of the gym door, between the door plant and the lockers, back to the front wall.
+- **Stand mesh:** the plinth and sign are one Blender low-poly mesh, asset 129915076834337. 22 MeshParts, 2,112 tris.
+  - Built strictly per roblox-3d-model-from-sheet: sheet (ChatGPT; Gemini failed twice), exploded parts, `build_stand_mesh.py`, front IoU 0.856 in the sheet pose.
+  - Parts: navy base with a gold band, evergreen drum with red diagonal panels and gold corner posts, snow top disc, Neon light ring, modelled NORTH STAR + LIMITED letters on a plaque, gold star emblem with a red gem, sign with gold frame, posts, crossbar, star crest and pine/berry corners.
+- **Sign above the head:** the sign is scaled 1.25 and raised so its bottom is at 11.2 studs. The tallest test avatar with antlers reaches 10.6, the ceiling is 16 and the crest top is 14.9.
+- **Board:** the gold mesh frame is the only frame (Frame image hidden, `HasOwnFrame`). It shows LIMITED AURA, NORTH STAR, 4 perk chips via `Kit.Tag` (+100% EXP, 2X COINS, STARLIGHT, LIFT FX; gold/gold/evergreen/red), the live stock bar, "ENDS IN 30D 12H" (server time, ticks every 30 s; "ALL N CLAIMED" when sold out, "NO LONGER FOR SALE" after the end) and STORE > AURAS.
+- **Reason:** the owner's words: "should go to there", "why is the podium so ugly. u should model it /roblox-3d-model-from-sheet", and the board was empty. The empty board and bacon mannequin were the **Edit view**: AuraStandClient only fills the board and swaps in your avatar in Play (checked: in Play it worked before the change too). Edit now shows the static words.
+- **Where:**
+  - `StarterPlayerScripts.AuraStandClient` v2 (chips, countdown, no double Destroy of the NorthStarFX handle);
+  - `workspace.Gym.NorthStarStand` (Plinth = mesh + PromptAnchor with SeePrompt; NorthStarSign = mesh + transparent Panel with SignGui);
+  - vault `Art/NorthStarStand/` (sheet, build script, glb, gate, install_v2.luau, play/ shots).
+- **Gotcha:** the glb imported with an 8.4 deg yaw. The flat screen was skewed against the mesh board, which hid the left half of the text. Fixed by measuring the yaw (TopDisc -> Lettering) and rotating back. Do this check after every glb import.
+- **Checked:**
+  - Play: board readable, your avatar + North Star FX on the disc;
+  - door path clear (x -5..5);
+  - top-down: no overlap with the plant or lockers;
+  - real-geometry overlap clean;
+  - MapAudit: only 2 garland lines, which are part-box vs part-box (`AuditNote` on the stand).
+- **Outdoor snow (founder, owner: "there should be snow outside snowing"):** BlizzardClient's own camera emitter now also runs between blizzards. Soft round flakes in two sizes (size envelope), slow fall with a little wind, a 60x60 box above and ahead of the camera.
+  - It is off when a ray up from the camera hits a roof (glass and invisible parts don't count), with a 1 s fade.
+  - Only while `Advent.Active`.
+  - Rate: 85 normal, 40 low graphics (quality 1-3), 30 Reduced Motion.
+  - The blizzard storm look is unchanged (and still shows indoors, by design).
+  - Checked: street shot = flakes, gym interior = emitter off.
+- **Don't:**
+  - put the board back at 6-8 studs (the avatar covers it);
+  - add a second snow system (extend BlizzardClient);
+  - judge the stand in Edit (the client fills it).

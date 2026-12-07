@@ -38,3 +38,9 @@ Owner: "the north star limited aura stand should go to there" (the empty wall wh
 | Entrance hall, front wall right of the gym door | NorthStarStand (plinth + you-copy + sign) | (-8.5, -7.6) | 0 | straight into the hall (-Z), toward the spawn (6, -26), 38 deg off-axis | 6 x 6.2 footprint, sign top 12 | The owner's spot (old Progress Mirror). Between the door plant (x -4.1) and the lockers (x -13.4). Its back is on the wall (z -4). |
 | Same | Sign screen (SurfaceGui part, through BoardPlacer) | (-8.5, -4.9) | 9.0 (board centre ~10.2) | -Z | 5.2 x 2.3 | It rides on the mesh board. Raised above the avatar's head. A planned exception to "board centre 6-8 studs up" (the avatar would hide it). |
 | Same | SeePrompt | on the plinth | - | - | distance 9 | The 4x4 standing spot in front (z -11..-15) is free. The door path x -5..5 stays clear (10 studs). |
+
+### Installed (saved v3014)
+- Final placement: plinth origin (-8.5, 0.15, -7.2), facing -Z. Sign +2 studs (board 11.2-14.0, crest top 14.9) and 0.3 forward (the crest touched the wall).
+- After the install, the yaw fix (8.4 deg import yaw) was applied in Studio, not in `install_v2.luau`. If you re-run the install, also run the yaw fix and the sign move (see Decisions 7 Dec north-star stand v2).
+- Snow: `patch_snow_blizzardclient.luau`. Later in Studio: `eventOn = Advent.Active(player)` checked with the roof ray; flakes 0.42/0.36 with envelope 0.16/0.14; rates 85 / 40 low / 30 Reduced Motion; the box centred 14 studs ahead of the camera.
+- Shots: `play/v2_board.jpg`, `v2_from_spawn.jpg`, `v2_from_door.jpg`, `v2_topdown.jpg`, `snow_street.jpg`, `snow_inside_none.jpg` (before: `v1_before.jpg`).
