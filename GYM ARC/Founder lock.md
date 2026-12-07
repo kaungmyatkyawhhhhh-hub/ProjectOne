@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 for every aura + Christmas pills) | Since: 2026-12-07 06:48 UTC | Status: WAITING (queued after store-design, flat-pills) | Doing: aura builder + textures offline
 Holder: store-design (Store redesign to paintover, aura art fill, phone chip, skin perks UI, North Star world stand) | Since: 2026-12-07 06:48 UTC | Status: WORKING | Doing: StoreClient v5+v6+v7, SkinsPanel, AuraStandClient, North Star stand in Gym; Play tests
 Holder: worker flat-pills (owner: SATURDAY DROP-style pills look very bad: fix Kit.Tag + every flat pill, outside Christmas scripts) | Since: 2026-12-07 06:46 UTC | Status: WAITING (queued after everyone above) | Doing: read-only greps only
 Holder: north-star (OWNER live request: binary-star North Star redesign + glow) | Since: 2026-12-07 06:45 UTC | Status: DONE | Doing: paused, nothing changed in Studio (owner: every North Star VFX layer must be made in Blender; rebuilding offline, will queue again)

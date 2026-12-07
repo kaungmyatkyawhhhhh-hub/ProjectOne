@@ -1221,3 +1221,16 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - A paid item's text leads with what it DOES (numbers + its unique perk), then the scarcity line. Never "look only" or "cosmetic" on a paid card.
   - Keep power fair by how it stacks (additive), not by making it worthless.
   - When the text changes, change it everywhere it lives: Config, Store card, Creator Hub product description, toasts.
+
+## 7 Dec 2026, GYM ARC: auras made of flat sticker discs (owner: "this looks so bad", "same with the snowflakes one too", "blood moon too, and every thing that look like those")
+- **What felt bad:** the Candy Cane aura was a straight row of flat red-white peppermint discs floating behind the shoulders, all the same size, all facing the camera, overlapping. Blizzard (snowflakes) and Blood Moon (crescents) had the same problem. It read as candy decals, not an aura.
+- **Cause:**
+  - I judged the aura only from the frozen portrait render, never from the back or side at the player camera in Play.
+  - The shared aura builder emits one kind of billboard from the box's top surface, so every set gives a flat band at shoulder height. A new texture can't fix a layout problem.
+  - I matched the "art set" slot instead of studying what a good aura is.
+- **Fix:** rebuild the shared aura builder as energy ON the body: wisps / ribbons spiralling up round the whole body, a soft body glow in the aura's colour, small sparkles at different depths. Optional small 3D objects orbit at varied heights. Each aura keeps its theme; paid ones are clearly richer.
+- **Rule:**
+  - An aura is judged moving, in Play, from the front, back and 3/4 at the player camera, next to an approved aura. Never from one still render.
+  - No flat images in a row, no same-size camera-facing discs. Vary depth, size and height, and keep motion.
+  - When a look is wrong, fix the shared builder for every aura, not only the one item.
+- **Same day, the "SATURDAY DROP · SAT 12 DEC" pill (owner: "these look very bad"):** a flat dark pill with a hairline gold border and thin text is a placeholder. Chips use the kit's finished badge: lit top, inner rim, dark lip, bold white stroked text, the event colour, an icon, and a real countdown with a shine. Fix every chip built the same way in the same pass.
