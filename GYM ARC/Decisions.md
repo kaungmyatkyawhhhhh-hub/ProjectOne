@@ -2075,7 +2075,7 @@ Study: [[2026-12-07 GYM ARC - Progress bar study]] (images in `Research/progress
   **Where:** Kit; PlateArt weight pill; AdventClient shop chip + reveal pill; StoreClient trainer badges (now Kit.Tag) and BEST SELLER (Kit.Badge).
   **Checked:** Play at 896x414; zoomed before/after sheet; text and fonts unchanged.
   **Don't:** make a chip from BackgroundTransparency + UICorner only; put UIPadding on the badge frame itself (it insets the painted rim: pad the word); tint the edge in the chip's own dark shade at <=18 px (muddy).
-  **Left:** Ranks window "NOT LIFTED YET" value strips (row strips, not chips) are still plain.
+  **Leftovers done (v2973, 7 Dec):** the Ranks window's SQUAT/BENCH/DEADLIFT value strips (where "NOT LIFTED YET" shows) are now `Kit.Badge(row, #1B1F28)` strips in LiftRankClient, not flat 55% black rects. A plain-chip scan with the Ranks window and a live machine open finds 0 left. The plate pill (5 LB + x1) checked inside a live Squat Rack. Bar motion checked frame by frame: a 0.3 s ease plus one 0.5 s shine sweep on gains, nothing on top at rest. **Don't** read "no motion" as a bug on the Studio test account: its save has Settings > Reduce Motion On, so Kit.Bar snaps on purpose. Shots: `Research/progress_bars_2026-12-07/04-08`.
 
 ## 7 Dec: LIMITED items with a real global stock (worker payer-conversion, saved v2912, NOT published)
 Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. Founder line: real global scarcity only. Study: [[2026-12-07 GYM ARC - Limited items (study, design, sim)]].

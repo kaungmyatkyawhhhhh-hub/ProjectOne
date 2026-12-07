@@ -42,3 +42,12 @@ Images (896x414 phone layout, before/after zooms):
 ![[Research/progress_bars_2026-12-07/03_chips_tags_before_after.png]]
 
 Tuning learned while checking: at 18 px a grey multiply shade + an edge in the colour's own dark shade made rarity tags MUDDIER than the flat old ones. Rarity tags keep their colour full on the top 55%, only a short lip darkens, and the edge is the kit's near-black (like the approved Coach Dex tag).
+
+## Leftovers (v2973)
+- The Ranks lift strips are now Kit.Badge strips.
+  ![[Research/progress_bars_2026-12-07/04_ranks_strips_before_after.png]]
+- The plate pill inside a live Squat Rack: finished frame, x1 badge.
+  ![[Research/progress_bars_2026-12-07/05_machine_plate_pill_live.png]]
+- Bar gain motion: a 0.3 s ease plus one shine sweep. Reduce Motion On (the Studio test account's setting) skips both on purpose.
+  ![[Research/progress_bars_2026-12-07/06_bar_gain_shine_sequence.png]]
+- Phone-size full screens: [[Research/progress_bars_2026-12-07/07_ranks_before_phone.jpg]] and [[Research/progress_bars_2026-12-07/08_ranks_after_phone.jpg]]
