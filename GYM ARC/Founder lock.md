@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (North Star stand move + Blender rebuild) | Since: 2026-12-07 11:03 UTC | Status: WORKING | Doing: short Play check of stand bugs (blank board, mannequin)
 Holder: worker lift-fx (owner: Frost Titan 3D VFX, Blender meshes + skin-driven Frost lift kit + statue) | Since: 2026-12-07 10:58 UTC | Status: WAITING (after north-star; publish-freeze exception per founder) | Doing: sheets + meshes offline
 Holder: FOUNDER (main session) | Since: 2026-12-07 10:38 UTC | Status: DONE 10:55 UTC (PUBLISH FREEZE) | Doing: tested v3007 = release candidate (0 compile fails / 876 scripts, 0 runtime errors join->menu->gym->Store). Waiting for owner to OK Studio access to publish. NO Studio edits by anyone until the founder publishes, EXCEPT worker north-star (owner ask: move + Blender-rebuild the North Star stand). Owner removed the Progress Mirror in Studio themselves (7 Dec).
 Holder: creator-hub-ids (11 ids + Create Crew 3741042787: paid create, JOIN free, credit, Dex to JOIN) | Since: 2026-12-07 10:30 UTC | Status: DONE 10:37 UTC | Doing: saved v3007 (11 ids + CreateCrew in Config.Monetization; paid crew create, credit path, JOIN free, Dex to TOP CREWS); Studio in Edit; Test attrs clear; not published
