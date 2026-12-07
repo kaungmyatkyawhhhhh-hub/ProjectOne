@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design v8 (Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst; tabs fit with SKINS on) | Since: 2026-12-07 09:08 UTC | Status: DONE | Doing: saved v2990 (NOT published); Studio in Edit, no Test* attributes
 Holder: store-design v8 (Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 08:58 UTC | Status: WORKING | Doing: patch StoreClient + AuraStandClient, Play test phone/PC
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:56 UTC | Status: DONE | Doing: saved v2989 (SATURDAY tab rebuilt as one lit showcase; Studio in Edit, Test attrs cleared; not published)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:51 UTC | Status: WORKING | Doing: SATURDAY tab redesign (owner: doesn't look good)

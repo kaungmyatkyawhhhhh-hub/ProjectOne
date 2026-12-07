@@ -2618,3 +2618,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Config/Alters `SkinPerks`, `VariantPerk(id, key)` (sets `variant.perk`, `variant.bonus` = text); BodyService.PublishData sets player attribute "SkinPerk" + BoostService "Skin" {gains, coins, repSpeed}. Store SKINS tab (store-design v2969) turns on because SkinPerks exists and reads `SkinPerks[id].text`. Patch: `Monetization/patches/2026-12-07 skin perks.lua`.
 - **Checked (Play):** Rose Gold bought (TestReceipt) → Alter_RoseGold, SkinPerk=RoseGold; swap to Inferno → GainsBoost -0.02, CoinsBoost -0.12; unwear → SkinPerk nil, GainsBoost -0.10; re-wear works. Store SKINS tab shows 5 skins with "WHILE WORN" + perk pills, the detail panel "+10% EXP while you wear it." The 2 test skins written to the owner's real save (Studio Play saves to GymArcDataStoreV1!) were removed again from the DataStore.
 - **Don't:** don't give earned/event skins a perk (they're the free chase); don't make a skin perk bigger than PUMPED's always-on +15%; don't let two skins count at once. Test skin buys in Studio with `FreshPlayer` on, or they land in the real save.
+
+## 7 Dec store-design v8: real stock bar, live countdown, short chips (saved v2990, NOT published)
+- **Decision:** the North Star stock line is the kit's Kit.Bar, filled by the live count. "ON SALE UNTIL 7 JAN" is now a live countdown to the real endsAt ("ENDS IN 30D 14H"; under a day it reads h:mm:ss). Perk chips stay Kit.Tag, with number + one word (+10% SPURT, +20% PRIZES, +10% ALL STATS). The tab row shrinks to end before the coin counter now that SKINS is on (5 tabs). The world stand plays a NorthStarFX Burst every 6 s.
+- **Reason:** the owner said the chips and the strip "look placeholder". Kit.Tag is kept so the flat-pills rebuild lands on these chips too. With SKINS on, COINS was hidden under the coin counter.
+- **Where:** StoreClient (patch_store_v8.lua, v8b), AuraStandClient.
+- **Checked:** PC and phone shots: Research/offer_design_2026-12-07/ours/v8_*.jpg. Console clean.
+- **Don't:** never a fake timer. The countdown reads Config.Limiteds endsAt only.
