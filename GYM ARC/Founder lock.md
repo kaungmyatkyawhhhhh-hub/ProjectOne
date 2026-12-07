@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (founder: PACK layout switch off, peppermint title, neon down + NorthStarFX v5 LIGHT + per-drop stand) | Since: 2026-12-07 19:08 UTC | Status: WORKING | Doing: ~25 min: v6d patch + NorthStarFX v5 + StandV6Client + AuraStandClient, Play both modes, side-by-sides, clip, save
 Holder: overlap-audit (founder: AeonCoach aura leak) | Since: 2026-12-07 18:56 UTC | Status: DONE 19:07 UTC, saved v3101 (Edit, Test* clear, not published) | Done: no leak found (counts flat); TrainerAura failed-build cleanup + aura range buffer + 5 s retry
 Holder: christmas-saturday (founder: Christmas window resolution fix, pre-publish) | Since: 2026-12-07 18:51 UTC | Status: WAITING (after store-design, overlap-audit, north-star, north-star-pack) | Doing: ~25 min: run Art/WinterLegend/fit_patch.lua (AdventClient + WinterLiftsClient), Play fit_audit at 7 sizes + live resize, contact sheets, save
 Holder: worker store-design (founder: resolution-proof cane row + NORTH STAR window, stripes mirrored, booth lighting, 7-size matrix) | Since: 2026-12-07 18:56 UTC | Status: WAITING (after overlap-audit) | Doing: ~45 min: AdventClient fitRow, Kit stripes, LimitedShop booth + stats, device-emulator matrix shots, save
