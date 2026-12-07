@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: FOUNDER (main session) | Since: 2026-12-07 10:38 UTC | Status: DONE 10:55 UTC (PUBLISH FREEZE) | Doing: tested v3007 = release candidate (0 compile fails / 876 scripts, 0 runtime errors join->menu->gym->Store). Waiting for owner to OK Studio access to publish. NO Studio edits by anyone until the founder publishes.
+Holder: FOUNDER (main session) | Since: 2026-12-07 10:38 UTC | Status: DONE 10:55 UTC (PUBLISH FREEZE) | Doing: tested v3007 = release candidate (0 compile fails / 876 scripts, 0 runtime errors join->menu->gym->Store). Waiting for owner to OK Studio access to publish. NO Studio edits by anyone until the founder publishes, EXCEPT worker north-star (owner ask: move + Blender-rebuild the North Star stand). Owner removed the Progress Mirror in Studio themselves (7 Dec).
 Holder: creator-hub-ids (11 ids + Create Crew 3741042787: paid create, JOIN free, credit, Dex to JOIN) | Since: 2026-12-07 10:30 UTC | Status: DONE 10:37 UTC | Doing: saved v3007 (11 ids + CreateCrew in Config.Monetization; paid crew create, credit path, JOIN free, Dex to TOP CREWS); Studio in Edit; Test attrs clear; not published
 Holder: worker flat-pills round 2 | Since: 2026-12-07 10:16 UTC | Status: DONE 10:30 UTC, saved v3004 (Edit, Test* clear) | Done: 15 trainer full-body renders, 12 B pills, EXP icon, aura chips 17/16 px + icon-and-number on narrow cards
 Holder: worker flat-pills round 2 (12 hand-built pills, EXP pill, aura-card chips 14 px, 15 trainer full-body renders) | Since: 2026-12-07 10:16 UTC | Status: WORKING (short) | Doing: apply patch, Play render trainers, phone check
