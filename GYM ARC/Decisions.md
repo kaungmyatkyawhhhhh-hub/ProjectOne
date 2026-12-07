@@ -2119,7 +2119,7 @@ Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. 
   Store cards are store-design's (briefed). "pass_pumped" art is still needed.
 - **Guard rail (owner):** the old peak was a cash-grab and lost like ratio. Watch the like ratio and D1 during the ad push; pull back offer pressure before prices.
 
-## 7 Dec: PUMPED, AUTO + 2X EXP and North Star created on the Creator Hub, ids wired (creator-hub-ids worker, saved vSAVED, NOT published)
+## 7 Dec: PUMPED, AUTO + 2X EXP and North Star created on the Creator Hub, ids wired (creator-hub-ids worker, saved v2923, NOT published)
 - **Decision:**
   - game pass **Pumped** = `2111505516`, 39 R$, "+15% EXP forever.", managed pricing ON;
   - game pass **Auto + 2X EXP** = `2107959690`, 349 R$, "Auto Rep and 2x EXP together. Separately 498.", managed pricing ON;
@@ -2127,7 +2127,7 @@ Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. 
   - Bundle icon on Roblox = a SQUARE diagonal version of the store-design art (`Art/StorePasses/bundle_square.py`), because the 768x512 side-by-side art shrank to a thin strip in the square/circle icon.
 - **Reason:** the owner (7 Dec): "we gotta do them, i dont wanna do manually"; "the logos of the gamepasses and products gotta be great too". Passes match every existing pass (managed pricing ON); a numbered limited must keep one fixed price (Limiteds rule).
 - **Where:** `Config.Monetization` Passes `Pumped` / `AutoGainsPack` ids; `Config.Limiteds` `NorthStar` id. Ids table: [[2026-12-07 GYM ARC - Catalogue and weak items]].
-- **Checked:** Open Cloud read of both passes (on sale, 39 / 349, RegionalPricing); Creator Hub list shows North Star 799 Disabled. Studio: see CHECKED.
+- **Checked:** Open Cloud read of both passes (on sale, 39 / 349, RegionalPricing); Creator Hub list shows North Star 799 Disabled. Studio Play (v2923): both configs pass loadstring; Store PASSES shows PUMPED and AUTO + 2X EXP for a player owning neither (regional test prices 36 / 315, "Separately 450" = the live 225 + 225); TestGrantPass AutoLift -> BundleOpen false and the bundle card hidden; grant/revoke Pumped works; North Star state "on", 500 left; 0 errors. Not checked: a real purchase prompt (never pressed).
 - **Don't:** turn on managed pricing for North Star; change the bundle price without changing `Monetization.Separately`; reuse these ids for anything else.
 - **Icons:** PUMPED = store-design's trophy bicep; bundle = square diagonal AUTO + 2X; North Star = store-pass-hero's gold-core ice star with a red bow (`out/north_star.png`, in-game rbxassetid://86847383026581), uploaded to the product the same day.
 

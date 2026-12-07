@@ -48,3 +48,17 @@ Source: `Config.Monetization` in the live Studio (config prices; the Store shows
 3. No benefit shown: cards show a name and a price, not what you get.
 4. Too many small consumables (shakes, stamina, single DNA, reroll) that solve problems players don't feel.
 5. Cheap first buys exist (Starter 29, Small Coins 25, supplements 25), but they aren't shown at a need moment.
+
+## New items created on the Creator Hub (7 Dec, creator-hub-ids worker)
+Created in the owner's Chrome (Creator Hub, Myanmar Builders Club, GYM ARC). Open Cloud could read passes but had no `game-pass:write` scope, so the browser was the route.
+
+| Item | Type | Id | Price | Managed pricing | Icon | Config |
+|---|---|---|---|---|---|---|
+| Pumped | Game pass | 2111505516 | 39 | ON (like every pass) | `Art/StorePasses/out/pumped.png` (icon asset 115766401687325) | `Config.Monetization` Passes `Pumped` |
+| Auto + 2X EXP | Game pass | 2107959690 | 349 | ON | `out/bundle_auto_2x_square.png` (square diagonal version for the circle crop, `bundle_square.py`; icon asset 93014017586169) | `Config.Monetization` Passes `AutoGainsPack` |
+| North Star (Limited) | Developer product | 3740940585 | 799 | **OFF** (numbered limited) | `out/north_star.png` by store-pass-hero (gold-core ice star + red bow; in-game asset 86847383026581), uploaded to the product 7 Dec (was in moderation review) | `Config.Limiteds` `NorthStar` |
+
+Creator Hub pages:
+- https://create.roblox.com/dashboard/creations/experiences/10769199336/passes/2111505516/configure
+- https://create.roblox.com/dashboard/creations/experiences/10769199336/passes/2107959690/configure
+- https://create.roblox.com/dashboard/creations/experiences/10769199336/developer-products/3740940585/configure
