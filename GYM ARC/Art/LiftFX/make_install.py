@@ -4,15 +4,15 @@ import os
 H = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(H, f), encoding="utf-8").read()
 L = lambda s: "[=====[" + ("\n" if s.startswith("\n") else "") + s + "]=====]"
-SETS = [("Frost", "Frost Shatter", 149, "Ice spikes burst from the floor on every CRITICAL", "10"),
-    ("Inferno", "Inferno Stomp", 299, "Flames erupt and lava cracks the floor", "12.5"),
-    ("Thunder", "Thunder Slam", 449, "Lightning strikes down on your lift", "14"),
-    ("Galaxy", "Galaxy Rift", 699, "A star rift opens under your feet", "17"),
+SETS = [("Frost", "Frost Shatter", 149, "Ice spikes burst from the floor on every CRITICAL", "5"),
+    ("Inferno", "Inferno Stomp", 299, "Flames erupt and lava cracks the floor", "9"),
+    ("Thunder", "Thunder Slam", 449, "Lightning strikes down on your lift", "13"),
+    ("Galaxy", "Galaxy Rift", 699, "A star rift opens under your feet", "16"),
     ("Gold", "Gold Titan", 999, "Gold pillars and a crown for the strongest lifts", "20")]
 TAB, NL = chr(9), chr(10)
 PASSLINES = (TAB + "-- (7 Dec, worker lift-fx) LIFT FX sets: Blender lift effects + CRITICAL chance while equipped (Config.LiftFX, LiftFXService)." + NL
     + TAB + "-- liftfx = the set key (the Store's LIFT FX tab shows these, not the normal pass grid). Id from the Creator Hub (nil = hidden)." + NL
-    + "".join(TAB + '{ key = "LiftFX_%s", id = nil, liftfx = "%s", name = "%s", text = "LIFT FX: %s. CRITICAL 8%% -> %s%% while equipped.", price = %d },' % (k, k, n, l, c, pr) + NL
+    + "".join(TAB + '{ key = "LiftFX_%s", id = nil, liftfx = "%s", name = "%s", text = "LIFT FX: %s. +%s%% EXP on average while equipped (more CRITICAL reps).", price = %d },' % (k, k, n, l, c, pr) + NL
               for k, n, pr, l, c in SETS))
 out = f'''-- LIFT FX install (worker lift-fx, 7 Dec 2026). Idempotent.
 local RS, SS, SSS, SP = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage"), game:GetService("ServerScriptService"), game:GetService("StarterPlayer")

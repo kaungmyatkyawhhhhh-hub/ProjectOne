@@ -237,7 +237,7 @@ local function setCritical(character, set, key, isLocal)
 	local turn = CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	-- ring: an outer ForceField body + a hot Neon core (no Neon core with Reduce Motion: no flash)
 	spawn(key .. "_Ring", flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(key .. "_Ring", 8 * s), set.c2, 0.85,
-		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed })
+		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed * 1.3 })
 	if not calm then
 		spawn(key .. "_Ring", flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(key .. "_Ring", 5.6 * s), set.c1, 0.6,
 			{ curve = "ShockRing", material = Enum.Material.Neon, speed = 1.35 })
@@ -264,12 +264,12 @@ local function setCritical(character, set, key, isLocal)
 			spawn(key .. "_Spike", cf, dims(key .. "_Spike", h) * Vector3.new(0.6, 1, 1), set.c1, 0.95,
 				{ curve = "Strike", material = calm and Enum.Material.SmoothPlastic or Enum.Material.Neon, delay = (i - 1) * 0.05, speed = speed })
 		else
-			local h = (2.4 + math.random() * 1.4) * s
+			local h = (1.5 + math.random() * 0.9) * s -- (founder 7 Dec) knee-to-waist high: never over the face
 			local lean = CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -0.32) -- lean outward
 			local base = CFrame.new(at) * lean
 			spawn(key .. "_Spike", base * CFrame.new(0, h / 2, 0), dims(key .. "_Spike", h), set.c2, 0.95,
 				{ curve = "Rise", material = set.bitMaterial == Enum.Material.Metal and Enum.Material.Metal or Enum.Material.Glass,
-					delay = (i % 2) * 0.03, speed = speed,
+					delay = (i % 2) * 0.03, speed = speed * 1.6, -- gone by ~0.39 s
 					move = function(t, e) return base * CFrame.new(0, e.part.Size.Y / 2, 0) end })
 		end
 	end
@@ -298,7 +298,7 @@ local function setDrive(character, set, key, crit)
 	local calm, k, speed = look()
 	local s = bodyScale(character)
 	local feet = function() return root.CFrame * CFrame.new(0, -3 * s, 0) end
-	local alpha = crit and (calm and 0.6 or 0.9) or 0.3
+	local alpha = crit and (calm and 0.4 or 0.55) or 0.3 -- (founder 7 Dec) the lifter stays readable through the shells
 	for i, mul in ipairs({ 1, 0.86 }) do
 		local dir = i == 1 and 1 or -1
 		spawn(key .. "_Aura", feet(), dims(key .. "_Aura", 6.2 * s * mul * (crit and 1.1 or 1)), i == 1 and set.c2 or set.c1, alpha * (i == 1 and 1 or 0.7), {
