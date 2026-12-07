@@ -1828,6 +1828,13 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Watch:** Home qPTR per thumbnail after 7 days. Keep anything ≥ 2.71%.
 - **Don't:** use our own map/gym as a thumbnail background; make new thumbnails as variants of the current winner.
 
+## 7 Dec: Icon remade in the bright-sky ad style (owner: "they look actually so great. and also for icon?")
+- **Decision:** new live icon `Art/Icon_2026-12-07_sky/GYMARC_icon_FINAL_A_xmas_red.png` (asset 576297718420202, moderation passed and live the same minute). It shows ONE hero, waist-up: the same brown-hair, Santa-hat, white-tank giant as the ads and thumbnails, curling a big candy-cane dumbbell in the foreground, on a bright blue sky with light rays and snow. The logo is the red Christmas version (v17) at 55% of the width, top-left.
+- **Reason:** the owner loved the 10 ad creatives. Now the icon, the thumbnails and the ads show the same hero (the old icon's black-hair goggles hero didn't match). The icon rules still apply (one hero, about 80% of the frame, mid-action, big foreground prop, big logo).
+- **Checked:** at 200 / 90 / 50 px next to the old icon. The blue v10 logo disappeared into the blue sky (the 27 Nov lesson again), so I tried red v17, gold v11 and snow v16: red reads best and matches the candy cane. Sheets: `icon_size_check.png`, `icon_logo_colour_check.png`. Options B (overhead press) and C (+ tiny kid) are kept in the folder.
+- **Rollback:** `Art/Icon_2026-12-07_sky/previous_live_icon_2026-12-07.png` (the navy goggles icon).
+- **After Christmas:** the same art with the blue logo needs a darker sky behind the logo, or use the gold v11 logo.
+
 ## 7 Dec: Arm wrestling: Benny's call-out card redesigned, stool prompts gone, no prompts during a match (worker armwrestle-ui, saved v2878)
 - **Decision:**
   1. **Benny's challenge card is now THE CALL-OUT** (owner: "this ui look outdated"). His lit portrait tile (`Config/UI.BossPortraits`, the objective card's art) stands proud of the plate's top edge with a red CHALLENGE tag across its foot; the plate is the kit's `panel` glass (rim, hex, 0.2 see-through); BENNY small in red, "Big now? Prove it!" big, ONE glossy gold `Kit.Button` ARM WRESTLE (was `Theme.SetChrome`, which flattened it). Name / portrait / line set per boss (`setChallenger`, `bully.challengeLine` optional). Only `bennyComesToYou` uses this card; no shared builder to upgrade.
