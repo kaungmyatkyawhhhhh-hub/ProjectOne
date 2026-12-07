@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker skin-textures (founder GO plan B: re-UV body meshes) | Since: 2026-12-07 17:22 UTC | Status: WORKING | Doing: ~5 min READ-ONLY hold in Edit: export LimbStages/BodyStages meshes + MuscleData to disk (no changes)
+Holder: worker skin-textures (founder GO plan B: re-UV body meshes) | Since: 2026-12-07 17:22 UTC | Status: DONE 17:27 UTC, nothing changed (temp export Script removed, no save needed; Edit) | Done: exported 90 meshes + MuscleData to Art/SkinTextures/reuv/export
 Holder: creator-hub-ids (founder: real 2-player gift test, owner approved) | Since: 2026-12-07 17:08 UTC | Status: DONE, saved v3081 (Edit, Test* clear, NS stock reset 100, not published) | Done: 2-player gift test pass/product/North Star passed; GiftPicker real-player crash fixed (fakeOf)
 Holder: worker store-design (founder review: value labels back to v12c size + exact corner overhang) | Since: 2026-12-07 17:12 UTC | Status: DONE 17:20 UTC, saved v3078 (Edit, Test* clear, not published) | Done: value labels 18pt, measured 25% right / 65% top overhang
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 17:04 UTC | Status: DONE 17:06 UTC, paused (waiting on founder: Frost Titan sheet), saved (Edit, not published) | Done: v4 Play check, limb UV median measure
