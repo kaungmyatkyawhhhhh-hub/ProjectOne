@@ -2995,3 +2995,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** PassSocialService, Shared/UI/GiftPicker, OfferClient. Vault: Monetization/patches/2026-12-07 gift everything/.
 - **Don't:** open a purchase prompt from a timer, retry or remote echo. Don't use Studio's virtual instance clicks near purchase dialogs (they hit whatever is under them).
 
+## 2026-12-08: North Star Gauntlets + Pack dev products (creator-hub-ids, owner approved)
+- **Decision:** two Creator Hub developer products for the North Star 2-item pack (owner decision 8 Dec), managed pricing OFF like Limited_NorthStar 3740940585: **North Star Gauntlets = 3741250128 (799 R$)** and **North Star Pack = 3741251473 (1,299 R$)**.
+- **Reason:** a price must not change under a numbered limited. The owner approved creating the Pack in chat.
+- **Where:** Creator Hub > GYM ARC > Developer products. Wiring (Config/Limiteds, LimitedService pack logic) is the ns-gauntlets worker's job.
+- **Open:** icons are still the default (the ns-gauntlets worker is making them). No gift twins: products gift through their own prompt. A Pack gift must be blocked if the recipient owns either item (canReceiveProduct checks only one `limited` key today).
+
