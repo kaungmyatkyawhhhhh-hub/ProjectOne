@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker north-star (founder+owner: stand v6 modern rebuild) | Since: 2026-12-07 16:47 UTC | Status: WORKING | Doing: install v6 (dark glass + red neon, HD VFX, shared bob, sign/plaque removed), Play shots + bob clip
-Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:48 UTC | Status: WORKING | Doing: patch v12d, Play check, phone shot
+Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:48 UTC | Status: WAITING (after north-star) | Doing: patch v12d ready
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 16:44 UTC | Status: DONE 16:47 UTC, paused (v4 maps offline: measured UV scale), saved v3070 (Edit, not published) | Done: v3 Play check (veins too faint, gradient blotchy), mesh UV measure
 Holder: overlap-audit (founder: MegaLiftClient infinite-yield on Gym.StarterGym) | Since: 2026-12-07 16:43 UTC | Status: DONE 16:44 UTC, saved v3069 (Edit, Test* clear, not published) | Done: MegaLiftClient waits now have timeouts
 Holder: creator-hub-ids (founder: limited gift takes its unit at purchase + picker order) | Since: 2026-12-07 16:39 UTC | Status: DONE (saved v3068, Edit, Test* cleared, NS Studio stock reset, not published) | Doing: LimitedService.Claim at receipt, sold-out check, row sort
