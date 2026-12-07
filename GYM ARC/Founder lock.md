@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker north-star (founder: wider stand + backing panel + clear wall + GL header + bright aura + stats beside board) | Since: 2026-12-07 18:27 UTC | Status: WORKING | Doing: ~30 min: measure, layout table, move wall boards, widen dais, header, MapAudit, Play shots, save
-Holder: worker store-design (founder: v12f NS perks + v12g NORTH STAR LIMITED window + cane row to owner mock) | Since: 2026-12-07 18:06 UTC | Status: DONE 18:26 UTC | Done: v12f+v12g+v12h saved v3094; Studio in Edit, Test* clear, not published
+Holder: worker store-design (founder: cane row v2 bottom target: coloured label plates, glow lines, navy panel, no snow) | Since: 2026-12-07 18:29 UTC | Status: WAITING (after north-star) | Doing: ~15 min AdventClient patch + Play shots
 Holder: worker north-star (founder: burst v4 glow, deck lines, aura perk set + stats board, LimitedShop hook) | Since: 2026-12-07 18:05 UTC | Status: DONE | Doing: saved v3089; Studio in Edit, Test* clear, MapAudit clean on V6. Next in queue may take it.
 Holder: worker north-star-pack (owner 8 Dec: North Star Gauntlets + NORTH STAR PACK) | Since: 2026-12-07 17:59 UTC | Status: DONE (parked, off the queue; nothing changed in Studio; installs after the founder says the publish is out) | Doing: import gauntlet meshes (3D Importer), Gear kinds + CosmeticService wear, Limiteds pack logic, Play fit small/big bodies, save
 Holder: overlap-audit (founder: AeonCoach aura leak) | Since: 2026-12-07 17:56 UTC | Status: WAITING (after north-star, store-design) | Doing: short hold: Play count trainer/aura descendants over 2 min, fix TrainerAura/TrainerFollowClient, re-count, save
