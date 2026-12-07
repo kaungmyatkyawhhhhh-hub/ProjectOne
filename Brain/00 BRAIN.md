@@ -58,7 +58,8 @@ Use the method when its trigger fits. Each one lists its steps, its tools and an
 ## Rules for Claude
 - Before planning any game work: check this note's Methods table. If a method fits, follow it (and say which one in one line).
 - After any owner correction: add a Lessons entry (what felt bad / cause / fix / rule).
-  - Latest (7 Dec, GYM ARC, root cause of off-centre phone UI): never size UI in px from `Camera.ViewportSize` (on cutout phones it is the safe area, smaller than a ScreenInsets.None gui); use the gui's own AbsoluteSize / scale, per-side safe padding; test every resolution. Full entry in the Lessons note.
+  - Latest (7 Dec, GYM ARC, Store + Starter Pack "still dont look tempting"): the calm glass style that suits INFO cards (NEXT BOSS) is wrong for SALES cards. An offer needs a product hero (big art lit from behind) and visible value (icon + big number + word, the kit buy button with the Robux icon). Study top games' offer details before building. Full entry in the Lessons note.
+  - (7 Dec, GYM ARC, root cause of off-centre phone UI): never size UI in px from `Camera.ViewportSize` (on cutout phones it is the safe area, smaller than a ScreenInsets.None gui); use the gui's own AbsoluteSize / scale, per-side safe padding; test every resolution. Full entry in the Lessons note.
   - (7 Dec, GYM ARC, owner's phone test): always check a WIDE phone (2.17:1, e.g. 896x414) too, open EVERY window (not only the HUD), and hide world ProximityPrompts while a window is open (Kit.Modal does it). Full entry in the Lessons note.
   - (7 Dec, GYM ARC): thumbnails: new ones are variants of the current winner (bright flat colour, light rays, tiny-vs-giant, one sticker number); our map is never the background. Full entry in the Lessons note.
   - (7 Dec, GYM ARC): progress bars: no see-through white top slab; study the method (Owner eye + Reference study) and fix the kit's one bar component. Full entry in the Lessons note.

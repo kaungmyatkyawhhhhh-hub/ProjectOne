@@ -2001,3 +2001,15 @@ Study: [[2026-12-07 GYM ARC - Playtime study]] (average visit 9 min, top 10% 30)
   **Reason:** the dashboard showed only averages; we need where visits end.
   **Don't:** add funnels without counting: Roblox shows at most 10 and this is about the 10th (Onboarding, FirstGrowthSpurt, NextGrowthSpurt, Progression, Intro, Store, PlateShop, Advent, Loading, Session). Payer-conversion: check before adding one.
 - **Studio gotcha:** Analytics was open in a script editor tab, so setting `.Source` did NOT reach Play. Fixed with `ScriptEditorService:UpdateSourceAsync`. Use it for scripts that may be open.
+
+## 7 Dec 2026: Store PASSES + Starter Pack card visual rebuild (store-design worker)
+- **Decision:** Store cards are "Premium Iron Arcade": one dark steel body for every card (#222832 -> #101217), the pass colour only as a soft light behind the icon and a dimmed rim (picked card: full rim, brighter light, soft rays). Icon ~57% of the card, poking 8 px out of the top; name and benefit UNDER the art; price = the kit's green `Kit.Button("Go")` with the Robux icon (tap picks the card, the hero's button buys).
+  **Reason:** owner: "it still dont look tempting ... u need to study about those details". Study of 22 top-game offer screens: product biggest, art breaks the frame, light behind it, one hero, badges on the frame edge. Target: `Research/offer_design_2026-12-07/targets/store_target_chatgpt.png` (ChatGPT; Gemini at its limit).
+  **Where:** StoreClient (`LIGHT`, `RIM`, `ribbon`, `ironCard`, `ironLayout`, `ironState`, setFoot wrapper, hero stage + perks). Art ids: `Art/StarterOffer/ids.md`.
+  **Don't:** go back to full-colour card fills, text over art, tilted stickers, or a raw "R$ N" price. Offer logic (when, prices, logging, first-buy bonus) stays the payer-conversion worker's.
+- **Decision:** Store hero = a showroom stage: gold rays turning slowly + gold backlight + steel pedestal with a gold rim; the art bigger (46% of the panel height, up to 160); flat ribbons in the top corners (BEST SELLER dark gold, 1ST BUY +2 ROLLS red, never rotated); a pass shows its gold hook + three green-check rows.
+  **Reason:** the old hero was a small icon and a plain text list with no sense of value.
+- **Decision:** Starter Pack HUD card is a steel OFFER card, 176 x 132: product cluster art (roll token + coins + shakes) on a gold backlight breaking the top edge, STARTER / PACK title (PACK gold), a flat ONE-TIME ribbon (true: once only; no timer), four content tiles (picture + big number + word: 4 ROLLS, 60K COINS, 3 SHAKES, 30 MIN 2X EXP), the kit's green buy button with the Robux icon.
+  **Reason:** owner: "starter pack is even worse now". The calm glass style suits INFO cards (NEXT BOSS), not sales; an offer needs a product hero and visible value.
+  **Where:** StarterPackClient (block before `local pulse`, `glassFill` wrapped). Premium Pack uses the same card with its own picture and violet light.
+  **Don't:** put the calm glass info style on a sales card again; no codes like "x3" / "2x 30m" without a noun.

@@ -23,6 +23,7 @@ The vault's CLAUDE.md is marked IMPORTANT and overrides habits. Every task, befo
 - **Is it detailed up close?** Zoom into every button, icon and part (see [[polish-means-close-up-ui-pass]] in memory). Thin line icons, plain boxes, empty bars, a white dot on a square = placeholder = bug.
 - **Is it branded and ours?** Our name on our things (plates say GYM-ARC), our UI kit only, our art style.
 - **Does it look like the same game as the best screens** (Store, Pump Shop, Coach Dex)? Phone-size screenshot side by side.
+- **Is it a SALES screen (store, offer, pack)?** Then calm glass is wrong. Product art is the biggest thing (about half the card), lit from behind in its own theme; contents read at a glance (icon + big number + word, never "x3" / "2x 30m" codes); price on the kit buy button with the Robux icon; text never over art; one card is the hero and the rest step back.
 - **Locked / empty / disabled states** look designed too (not a dark box with a thin orange padlock).
 
 ## 3. Play questions the owner always asks
@@ -50,6 +51,7 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 6 Dec: Santa hat floated above the head -> try every wearable on a real player in Play, close up.
 - 7 Dec: owner's real phone (2.17:1) found HUD collisions and a see-through mirror window -> section 3: check a WIDE phone (896x414) + 844x390 + PC, open every window over the HUD, prompts hidden under windows.
 - 6 Dec: "why are u not using fork" -> split independent fixes into parallel sessions from the start.
+- 7 Dec: Store + glass STARTER PACK card "still dont look tempting ... starter pack is even worse now" -> section 2 "Is it a SALES screen?": info cards are calm glass, offers are not. An offer shows the product big and lit (themed glow behind it), its contents as icon + big number + word, the kit buy button with the Robux icon, names never over art, badges on the frame edge, ONE hero card. Study top games' offer details first.
 - 7 Dec: progress bar with a see-through white slab on top ("another bar that is transparent white on top") -> "Is it premium?": no white overlay hacks on fills; highlights in the fill's own hue; fix the kit component.
 
 
