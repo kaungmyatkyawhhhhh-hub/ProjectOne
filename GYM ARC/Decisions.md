@@ -2587,3 +2587,22 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Play at 844x390, 896x414 and 1920x1080 (emulated), and the PC viewport.
   - SKIP has `Press` bound. 0 errors.
   - Sheet: `Research/loading_study_2026-12-07/skip_compare_v2979.jpg` (before / after / Store buttons). Screenshots: `skip_v2979_*.jpg`.
+
+## 7 Dec ~08:40 UTC (payer-conversion) Robux skins get PERKS while worn + SKINS tab in the Store (saved v2985, NOT published)
+- **Decision:** each Robux alter skin gives one real perk, only while it is the worn skin (one skin at a time):
+
+  | Skin | Price (config / live) | Perk |
+  |---|---|---|
+  | Inferno | 149 / 135 | +10% EXP |
+  | Frostbite | 149 / 135 | +10% Coins |
+  | Patina | 199 / 180 | +15% Coins |
+  | Zombie (Halloween only) | 199 | +15% EXP |
+  | Black Marble | 249 / 225 | +15% EXP, +10% Auto Rep |
+  | Rose Gold | 299 | +12% EXP, Coins, Auto Rep |
+
+  Earned skins (Olympian, Gingerbread, Frost Titan) get no perk. Auras unchanged (Aura Pack auras + VIP Royal already have perks; North Star = north-star worker).
+- **Reason:** owner: "for the skins too, we should make some have PERKS" / "players wont buy if its look only". Rose Gold sold 8 in 7 days from a hidden tab, so the skins sell already; a perk gives the buy a reason and the Store tab makes them visible. Bigger price/rarity = bigger perk; different stats so a 2nd skin has a reason. Small next to the passes (2X EXP +100%, PUMPED +15% always on, North Star): a skin never beats a pass. Sim (`Calc/revenue/skin_perks_sim.*`): every case within noise (today +0..-10%, peak +0..+1.5%); the sim can't see a perk's appeal, so this rests on the owner's direction + real sales.
+- **Stacking:** only the worn skin counts (BoostService source "Skin", replaced on every swap). Skin + aura + lift-FX set are different slots and add up (boosts are additive). There is NO gains cap (Gains.Cap() = math.huge since 29 Oct), so the limit is the design itself: top skin perk +15%.
+- **Where:** Config/Alters `SkinPerks`, `VariantPerk(id, key)` (sets `variant.perk`, `variant.bonus` = text); BodyService.PublishData sets player attribute "SkinPerk" + BoostService "Skin" {gains, coins, repSpeed}. Store SKINS tab (store-design v2969) turns on because SkinPerks exists and reads `SkinPerks[id].text`. Patch: `Monetization/patches/2026-12-07 skin perks.lua`.
+- **Checked (Play):** Rose Gold bought (TestReceipt) → Alter_RoseGold, SkinPerk=RoseGold; swap to Inferno → GainsBoost -0.02, CoinsBoost -0.12; unwear → SkinPerk nil, GainsBoost -0.10; re-wear works. Store SKINS tab shows 5 skins with "WHILE WORN" + perk pills, the detail panel "+10% EXP while you wear it." The 2 test skins written to the owner's real save (Studio Play saves to GymArcDataStoreV1!) were removed again from the DataStore.
+- **Don't:** don't give earned/event skins a perk (they're the free chase); don't make a skin perk bigger than PUMPED's always-on +15%; don't let two skins count at once. Test skin buys in Studio with `FreshPlayer` on, or they land in the real save.

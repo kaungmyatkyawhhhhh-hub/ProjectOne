@@ -1,0 +1,12 @@
+
+=== TODAY: v2929 low base 32,133 R$ / 30 d ===
+  perks only                              +0.0% (-38%..+27%)
+  Store only                              -1.6% (-44%..+33%)
+  perks + Store                           -1.6% (-44%..+33%)
+  perks + Store + collect (2nd skin)      -9.5% (-27%..+32%)
+
+=== AD PEAK: v2929 low base 131,494 R$ / 30 d ===
+  perks only                              +0.4% (-16%..+22%)
+  Store only                              +0.2% (-12%..+14%)
+  perks + Store                           +0.2% (-12%..+14%)
+  perks + Store + collect (2nd skin)      +1.5% (-18%..+25%)
