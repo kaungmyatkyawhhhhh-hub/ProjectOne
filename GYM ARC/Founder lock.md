@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker payer-conversion (honest tricks: need-moment offers, pass ladder, owner counts, daily deal, gifting, keep-it) | Since: 2026-12-07 01:14 UTC | Status: WORKING | Doing: logic patches in Config.Monetization / MonetizationService / OfferClient + new service, Play test, save
+Holder: worker payer-conversion (honest tricks: need-moment offers, pass ladder, owner counts, daily deal, gifting, keep-it) | Since: 2026-12-07 01:14 UTC | Status: DONE | Doing: saved v2929 (Config.Monetization ladder/deals/gifts/bundle 2/Huge coins, PassSocialService, OfferClient need moments + keep-it + gift notes, UIBus.TooHeavy); Studio in Edit; Test attrs clear; not published
 Holder: creator-hub-ids (put Creator Hub ids for PUMPED / AUTO+2X EXP / North Star in Config) | Since: 2026-12-07 01:10 UTC | Status: DONE | Doing: saved v2923 (ids: Pumped 2111505516, Auto+2X EXP 2107959690, North Star 3740940585); Studio in Edit; Test attrs clear; not published
 Holder: store-design (PUMPED + bundle + North Star LIMITED cards in the Store) | Since: 2026-12-07 01:02 UTC | Status: DONE | Doing: saved v2921 (PUMPED first card + art, bundle card + art, North Star LIMITED card all states); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (PUMPED pass + AUTO+2X EXP bundle logic + North Star stock 500) | Since: 2026-12-07 00:58 UTC | Status: DONE | Doing: saved v2918 (PUMPED + AUTO+2X EXP bundle logic, North Star stock 500); Studio in Edit; Test attrs clear; not published
