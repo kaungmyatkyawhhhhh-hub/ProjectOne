@@ -2749,6 +2749,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** founder pre-publish fixes: the tapped panel still showed the old portrait; the skin icons were tiny and long chips ran off the card.
 - **Where:** StarterPlayerScripts.StoreClient, do-block "7 Dec v9g" (wraps paintHeroFor and ironLayout); patch `Art/StorePasses/patch_store_v9g.lua` (re-runnable).
 - **Checked:** Play at phone size: SKINS tab and Auras > Inferno tapped. Shots in `Screenshots/store_fixes_2026-12-07/` (before_* / after_*).
+- **Fix (v3023, founder):** the perk chip covered about a third of the phone badge; the badge is now sized to the room above the chip (no +10) and centred in it, so it is fully visible. Shot: after2_skins_phone_badge_clear.jpg.
 - **Don't:** use a radial "glow" Frame with a UIGradient inside a card (UIGradient is linear: it draws a hard disc). Don't put the drawn emblem alone on the texture (it disappears); use the whole badge.
 
 ## 7 Dec north-star stand v4: moved to the owner's spot LEFT of the street doorway (saved v3021, NOT published)

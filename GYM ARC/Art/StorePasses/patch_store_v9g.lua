@@ -93,8 +93,9 @@ do -- (7 Dec v9g, founder: pre-publish fixes) the tapped aura shows its anime ar
 		if name then name.Visible = not short end
 		local words = if not short and name then -name.Position.Y.Offset + 14 elseif pill then -pill.Position.Y.Offset + 21 else 60
 		local room = math.max(H - words - 6, 24)
-		local size = math.min(room + 10, card.cell.Size.X.Offset * 0.62)
-		clip.Ball.Size, clip.Ball.Position = UDim2.fromOffset(size, size), UDim2.new(0.5, 0, 0, 3 + size / 2)
+		-- (founder: the chip covered a third of the badge) the badge sits wholly above the chip, never under it
+		local size = math.min(room, card.cell.Size.X.Offset * 0.62)
+		clip.Ball.Size, clip.Ball.Position = UDim2.fromOffset(size, size), UDim2.new(0.5, 0, 0, 3 + room / 2)
 		-- a chip longer than the card shrinks to fit (never runs off the edge)
 		if pill then
 			task.defer(function()
