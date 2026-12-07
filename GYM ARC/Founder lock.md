@@ -4,9 +4,10 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design (Store redesign to paintover, aura art fill, phone chip, skin perks UI, North Star world stand) | Since: 2026-12-07 06:48 UTC | Status: WORKING | Doing: StoreClient v5+v6+v7, SkinsPanel, AuraStandClient, North Star stand in Gym; Play tests
 Holder: worker flat-pills (owner: SATURDAY DROP-style pills look very bad: fix Kit.Tag + every flat pill, outside Christmas scripts) | Since: 2026-12-07 06:46 UTC | Status: WAITING (queued after everyone above) | Doing: read-only greps only
 Holder: north-star (OWNER live request: binary-star North Star redesign + glow) | Since: 2026-12-07 06:45 UTC | Status: DONE | Doing: paused, nothing changed in Studio (owner: every North Star VFX layer must be made in Blender; rebuilding offline, will queue again)
-Holder: store-design (Store redesign to paintover, aura art fill, phone chip, skin perks UI, North Star world stand) | Since: 2026-12-07 06:34 UTC | Status: WAITING (queued since 05:49; NEXT after christmas-saturday + north-star owner request) | Doing: nothing in Studio
+
 Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:31 UTC | Status: DONE | Doing: saved v2963 (Saturday drops: Config.Advent.Saturday + DropOpen real date, AdventService gate, CandyCaneAura + candycane art set, SATURDAY tab); Studio in Edit; Test attrs clear; not published
 Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:16 UTC | Status: DONE | Doing: saved v2959 (NorthStarVFX model + Shared.VFX.NorthStarFX, North Star perks: Config.Auras/Limiteds, BoostService, AuraService Starlight, AuraVFX north_star, AuraClient, StoreClient text); Studio in Edit; Test attrs clear; not published; aura icon render still to do
 Holder: leaderboard-70 (TOP LIFTERS panel 30% smaller) | Since: 2026-12-07 06:40 UTC | Status: DONE | Doing: saved v2955 (LeaderboardClient scaleNow x0.7, touch floor 14 px); Studio in Edit; Test attrs clear; not published
