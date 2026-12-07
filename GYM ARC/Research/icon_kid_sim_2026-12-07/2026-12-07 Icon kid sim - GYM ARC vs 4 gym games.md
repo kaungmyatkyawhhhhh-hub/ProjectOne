@@ -51,3 +51,18 @@ Problems with round 1: ChatGPT's account memory is on (it may know GYM ARC from 
 1. Our icon wins first clicks in every order: bright + face + seasonal beats dark/realistic in this genre.
 2. A vs C: same first-click score (13/40 in both). The tiny kid doesn't help, so keep **A** (cleaner, the one-hero icon rule).
 3. The one gap all runs named: progression. Gym Star's "+500" makes kids feel the growth. Next icon test: A + one bold green "+500" near the dumbbell (and the logo ~15% smaller), in this same sim and then live.
+
+## Round 3: every audience (owner: "we need all type of audience like real gym kids too")
+- Variants (`Art/Icon_2026-12-07_sky/`): **A2** = live candy-cane curl; **V1** = real loaded barbell, 500 LB plate; **V2** = A2 + green "+500"; **V3** = real barbell + 500 LB plate + green "+500".
+- Panel: 20 personas, 4 per segment (young/casual, sim grinders, real-gym lifters, anime/dark, girls/social), `round3/personas.json`. Between-subjects: each variant got the same 20 personas, 80 separate no-memory agents, so no kid saw two variants. Our slot moved across rows; key in `round3/key.json`, answers `round3/answers.txt`, tally `round3/results.json` (`tally.py`).
+
+| Variant | 1st picks /20 | Top-2 /20 | Young | Grinders | Real gym | Anime/dark | Girls |
+|---|---|---|---|---|---|---|---|
+| A2 (was live) | 11 | 15 | 4 | 2 | 1 | 0 | 4 |
+| V1 real lift | 11 | 16 | 3 | 1 | 2 | 1 | 4 |
+| V2 +500 | 14 | 15 | 4 | 4 | 1 | 1 | 4 |
+| **V3 real lift + 500** | **15** | **17** | 4 | 4 | **3** | 0 | 4 |
+
+- What moved them: "+500" won the grinders ("looks like fast gains"); the real loaded barbell won the lifters ("loaded 500 LB bar, looks like a real lift", "proper gym game"). Only V3 has both.
+- Still lost: anime/dark kids pick Gym League ("dark anime fighter, like Jujutsu") or Power Lifters ("no kiddie Santa stuff"). A bright Christmas icon won't win them; if we chase them later, that's a separate dark-aura variant for a Home-page thumbnail test, not the icon.
+- **Result:** V3 uploaded as the icon on 7 Dec. Rollback: A2.

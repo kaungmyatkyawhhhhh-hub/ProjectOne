@@ -1,0 +1,882 @@
+{
+ "A2_01": {
+  "seg": "young_casual",
+  "persona": "8-year-old boy from the US, just started Roblox, picks whatever looks most fun",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Gym League",
+   "D": "Power Lifters",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_02": {
+  "seg": "young_casual",
+  "persona": "9-year-old girl from Mexico, likes cute bright games, plays on a tablet",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_03": {
+  "seg": "young_casual",
+  "persona": "10-year-old boy from Indonesia, cheap Android phone with a small screen",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_04": {
+  "seg": "young_casual",
+  "persona": "9-year-old boy from Brazil, plays with his little brother, loves Christmas updates",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "GYMARC",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_05": {
+  "seg": "sim_grinders",
+  "persona": "12-year-old boy from the Philippines, plays every new simulator, loves big numbers going up",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "Gym Star Simulator",
+   "E": "GYMARC"
+  }
+ },
+ "A2_06": {
+  "seg": "sim_grinders",
+  "persona": "13-year-old boy from Brazil, sweaty simulator grinder, wants to get OP fast",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_07": {
+  "seg": "sim_grinders",
+  "persona": "11-year-old boy from the UK, plays Pet Simulator 99 and Grow a Garden daily",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "GYMARC",
+   "C": "Gym Star Simulator",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_08": {
+  "seg": "sim_grinders",
+  "persona": "14-year-old boy from Indonesia, grinds leaderboards in strength simulators",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Silvers Gym",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_09": {
+  "seg": "real_gym",
+  "persona": "16-year-old boy from the US who lifts weights at a real gym 4 days a week and watches powerlifting videos",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Gym Star Simulator",
+   "C": "Silvers Gym",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "A2_10": {
+  "seg": "real_gym",
+  "persona": "15-year-old boy from Russia who trains calisthenics and lifting, thinks cartoony games are for babies",
+  "row": {
+   "A": "Gym League",
+   "B": "Silvers Gym",
+   "C": "Power Lifters",
+   "D": "Gym Star Simulator",
+   "E": "GYMARC"
+  }
+ },
+ "A2_11": {
+  "seg": "real_gym",
+  "persona": "17-year-old boy from the UK, gym rat, follows bodybuilders on Instagram, plays few Roblox games now",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Gym Star Simulator",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "A2_12": {
+  "seg": "real_gym",
+  "persona": "14-year-old boy from Brazil who just started going to the gym with his older brother and loves gym edits on TikTok",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "GYMARC",
+   "C": "Power Lifters",
+   "D": "Gym League",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_13": {
+  "seg": "anime_dark",
+  "persona": "13-year-old boy from Russia, plays Jujutsu Shenanigans and RIVALS, likes cool dark art",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "A2_14": {
+  "seg": "anime_dark",
+  "persona": "14-year-old boy from Mexico, anime fan, likes aura and transformation edits",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "GYMARC",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_15": {
+  "seg": "anime_dark",
+  "persona": "15-year-old boy from the Philippines, likes hardcore-looking games, hates anything childish",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Silvers Gym",
+   "C": "Gym League",
+   "D": "Power Lifters",
+   "E": "GYMARC"
+  }
+ },
+ "A2_16": {
+  "seg": "anime_dark",
+  "persona": "12-year-old boy from the US, plays Blox Fruits and fighting games",
+  "row": {
+   "A": "GYMARC",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "Silvers Gym",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_17": {
+  "seg": "girls_social",
+  "persona": "12-year-old girl from the UK, plays Adopt Me and obbies, not into gym stuff",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "A2_18": {
+  "seg": "girls_social",
+  "persona": "13-year-old girl from Indonesia, plays roleplay games, tries what her friends play",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "GYMARC",
+   "D": "Gym Star Simulator",
+   "E": "Gym League"
+  }
+ },
+ "A2_19": {
+  "seg": "girls_social",
+  "persona": "11-year-old girl from the US, plays tycoons, quick scroller on a small phone",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "GYMARC",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "A2_20": {
+  "seg": "girls_social",
+  "persona": "14-year-old girl from Brazil, plays Dress to Impress, sometimes plays with her gym-obsessed brother",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym Star Simulator",
+   "D": "Gym League",
+   "E": "GYMARC"
+  }
+ },
+ "V1_01": {
+  "seg": "young_casual",
+  "persona": "8-year-old boy from the US, just started Roblox, picks whatever looks most fun",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "V1_02": {
+  "seg": "young_casual",
+  "persona": "9-year-old girl from Mexico, likes cute bright games, plays on a tablet",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Silvers Gym",
+   "E": "Power Lifters"
+  }
+ },
+ "V1_03": {
+  "seg": "young_casual",
+  "persona": "10-year-old boy from Indonesia, cheap Android phone with a small screen",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Silvers Gym",
+   "C": "Gym League",
+   "D": "GYMARC",
+   "E": "Power Lifters"
+  }
+ },
+ "V1_04": {
+  "seg": "young_casual",
+  "persona": "9-year-old boy from Brazil, plays with his little brother, loves Christmas updates",
+  "row": {
+   "A": "Gym League",
+   "B": "Silvers Gym",
+   "C": "Power Lifters",
+   "D": "Gym Star Simulator",
+   "E": "GYMARC"
+  }
+ },
+ "V1_05": {
+  "seg": "sim_grinders",
+  "persona": "12-year-old boy from the Philippines, plays every new simulator, loves big numbers going up",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V1_06": {
+  "seg": "sim_grinders",
+  "persona": "13-year-old boy from Brazil, sweaty simulator grinder, wants to get OP fast",
+  "row": {
+   "A": "Power Lifters",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Gym League"
+  }
+ },
+ "V1_07": {
+  "seg": "sim_grinders",
+  "persona": "11-year-old boy from the UK, plays Pet Simulator 99 and Grow a Garden daily",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Silvers Gym",
+   "C": "GYMARC",
+   "D": "Gym League",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V1_08": {
+  "seg": "sim_grinders",
+  "persona": "14-year-old boy from Indonesia, grinds leaderboards in strength simulators",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym Star Simulator",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "V1_09": {
+  "seg": "real_gym",
+  "persona": "16-year-old boy from the US who lifts weights at a real gym 4 days a week and watches powerlifting videos",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "Gym League",
+   "D": "Power Lifters",
+   "E": "GYMARC"
+  }
+ },
+ "V1_10": {
+  "seg": "real_gym",
+  "persona": "15-year-old boy from Russia who trains calisthenics and lifting, thinks cartoony games are for babies",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Gym Star Simulator",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "V1_11": {
+  "seg": "real_gym",
+  "persona": "17-year-old boy from the UK, gym rat, follows bodybuilders on Instagram, plays few Roblox games now",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "GYMARC",
+   "C": "Power Lifters",
+   "D": "Gym League",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V1_12": {
+  "seg": "real_gym",
+  "persona": "14-year-old boy from Brazil who just started going to the gym with his older brother and loves gym edits on TikTok",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "V1_13": {
+  "seg": "anime_dark",
+  "persona": "13-year-old boy from Russia, plays Jujutsu Shenanigans and RIVALS, likes cool dark art",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Power Lifters",
+   "C": "Silvers Gym",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "V1_14": {
+  "seg": "anime_dark",
+  "persona": "14-year-old boy from Mexico, anime fan, likes aura and transformation edits",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Gym Star Simulator",
+   "C": "Silvers Gym",
+   "D": "Gym League",
+   "E": "GYMARC"
+  }
+ },
+ "V1_15": {
+  "seg": "anime_dark",
+  "persona": "15-year-old boy from the Philippines, likes hardcore-looking games, hates anything childish",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym Star Simulator",
+   "C": "Power Lifters",
+   "D": "Gym League",
+   "E": "Silvers Gym"
+  }
+ },
+ "V1_16": {
+  "seg": "anime_dark",
+  "persona": "12-year-old boy from the US, plays Blox Fruits and fighting games",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V1_17": {
+  "seg": "girls_social",
+  "persona": "12-year-old girl from the UK, plays Adopt Me and obbies, not into gym stuff",
+  "row": {
+   "A": "Gym League",
+   "B": "Silvers Gym",
+   "C": "GYMARC",
+   "D": "Power Lifters",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V1_18": {
+  "seg": "girls_social",
+  "persona": "13-year-old girl from Indonesia, plays roleplay games, tries what her friends play",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Silvers Gym",
+   "C": "Gym Star Simulator",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "V1_19": {
+  "seg": "girls_social",
+  "persona": "11-year-old girl from the US, plays tycoons, quick scroller on a small phone",
+  "row": {
+   "A": "Gym League",
+   "B": "Power Lifters",
+   "C": "Gym Star Simulator",
+   "D": "Silvers Gym",
+   "E": "GYMARC"
+  }
+ },
+ "V1_20": {
+  "seg": "girls_social",
+  "persona": "14-year-old girl from Brazil, plays Dress to Impress, sometimes plays with her gym-obsessed brother",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Power Lifters",
+   "D": "Gym League",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V2_01": {
+  "seg": "young_casual",
+  "persona": "8-year-old boy from the US, just started Roblox, picks whatever looks most fun",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Silvers Gym",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_02": {
+  "seg": "young_casual",
+  "persona": "9-year-old girl from Mexico, likes cute bright games, plays on a tablet",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Power Lifters",
+   "C": "Silvers Gym",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "V2_03": {
+  "seg": "young_casual",
+  "persona": "10-year-old boy from Indonesia, cheap Android phone with a small screen",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "GYMARC"
+  }
+ },
+ "V2_04": {
+  "seg": "young_casual",
+  "persona": "9-year-old boy from Brazil, plays with his little brother, loves Christmas updates",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V2_05": {
+  "seg": "sim_grinders",
+  "persona": "12-year-old boy from the Philippines, plays every new simulator, loves big numbers going up",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "V2_06": {
+  "seg": "sim_grinders",
+  "persona": "13-year-old boy from Brazil, sweaty simulator grinder, wants to get OP fast",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Power Lifters",
+   "C": "GYMARC",
+   "D": "Gym League",
+   "E": "Silvers Gym"
+  }
+ },
+ "V2_07": {
+  "seg": "sim_grinders",
+  "persona": "11-year-old boy from the UK, plays Pet Simulator 99 and Grow a Garden daily",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Gym League",
+   "C": "Power Lifters",
+   "D": "GYMARC",
+   "E": "Silvers Gym"
+  }
+ },
+ "V2_08": {
+  "seg": "sim_grinders",
+  "persona": "14-year-old boy from Indonesia, grinds leaderboards in strength simulators",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "Power Lifters",
+   "D": "Silvers Gym",
+   "E": "GYMARC"
+  }
+ },
+ "V2_09": {
+  "seg": "real_gym",
+  "persona": "16-year-old boy from the US who lifts weights at a real gym 4 days a week and watches powerlifting videos",
+  "row": {
+   "A": "GYMARC",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "Silvers Gym",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V2_10": {
+  "seg": "real_gym",
+  "persona": "15-year-old boy from Russia who trains calisthenics and lifting, thinks cartoony games are for babies",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Gym Star Simulator",
+   "D": "Power Lifters",
+   "E": "Silvers Gym"
+  }
+ },
+ "V2_11": {
+  "seg": "real_gym",
+  "persona": "17-year-old boy from the UK, gym rat, follows bodybuilders on Instagram, plays few Roblox games now",
+  "row": {
+   "A": "Gym League",
+   "B": "Silvers Gym",
+   "C": "GYMARC",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_12": {
+  "seg": "real_gym",
+  "persona": "14-year-old boy from Brazil who just started going to the gym with his older brother and loves gym edits on TikTok",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym League",
+   "C": "Gym Star Simulator",
+   "D": "GYMARC",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_13": {
+  "seg": "anime_dark",
+  "persona": "13-year-old boy from Russia, plays Jujutsu Shenanigans and RIVALS, likes cool dark art",
+  "row": {
+   "A": "Gym League",
+   "B": "Power Lifters",
+   "C": "Gym Star Simulator",
+   "D": "Silvers Gym",
+   "E": "GYMARC"
+  }
+ },
+ "V2_14": {
+  "seg": "anime_dark",
+  "persona": "14-year-old boy from Mexico, anime fan, likes aura and transformation edits",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym Star Simulator",
+   "C": "Gym League",
+   "D": "Silvers Gym",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_15": {
+  "seg": "anime_dark",
+  "persona": "15-year-old boy from the Philippines, likes hardcore-looking games, hates anything childish",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Power Lifters",
+   "D": "Gym Star Simulator",
+   "E": "Silvers Gym"
+  }
+ },
+ "V2_16": {
+  "seg": "anime_dark",
+  "persona": "12-year-old boy from the US, plays Blox Fruits and fighting games",
+  "row": {
+   "A": "Gym League",
+   "B": "Silvers Gym",
+   "C": "GYMARC",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_17": {
+  "seg": "girls_social",
+  "persona": "12-year-old girl from the UK, plays Adopt Me and obbies, not into gym stuff",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Silvers Gym",
+   "C": "Gym League",
+   "D": "GYMARC",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V2_18": {
+  "seg": "girls_social",
+  "persona": "13-year-old girl from Indonesia, plays roleplay games, tries what her friends play",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "Gym League",
+   "D": "Power Lifters",
+   "E": "GYMARC"
+  }
+ },
+ "V2_19": {
+  "seg": "girls_social",
+  "persona": "11-year-old girl from the US, plays tycoons, quick scroller on a small phone",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym League",
+   "C": "Gym Star Simulator",
+   "D": "Silvers Gym",
+   "E": "Power Lifters"
+  }
+ },
+ "V2_20": {
+  "seg": "girls_social",
+  "persona": "14-year-old girl from Brazil, plays Dress to Impress, sometimes plays with her gym-obsessed brother",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V3_01": {
+  "seg": "young_casual",
+  "persona": "8-year-old boy from the US, just started Roblox, picks whatever looks most fun",
+  "row": {
+   "A": "Gym League",
+   "B": "Power Lifters",
+   "C": "Silvers Gym",
+   "D": "GYMARC",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V3_02": {
+  "seg": "young_casual",
+  "persona": "9-year-old girl from Mexico, likes cute bright games, plays on a tablet",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Power Lifters",
+   "E": "GYMARC"
+  }
+ },
+ "V3_03": {
+  "seg": "young_casual",
+  "persona": "10-year-old boy from Indonesia, cheap Android phone with a small screen",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Gym Star Simulator",
+   "D": "Power Lifters",
+   "E": "Gym League"
+  }
+ },
+ "V3_04": {
+  "seg": "young_casual",
+  "persona": "9-year-old boy from Brazil, plays with his little brother, loves Christmas updates",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "GYMARC",
+   "C": "Power Lifters",
+   "D": "Gym Star Simulator",
+   "E": "Gym League"
+  }
+ },
+ "V3_05": {
+  "seg": "sim_grinders",
+  "persona": "12-year-old boy from the Philippines, plays every new simulator, loves big numbers going up",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "GYMARC",
+   "D": "Power Lifters",
+   "E": "Silvers Gym"
+  }
+ },
+ "V3_06": {
+  "seg": "sim_grinders",
+  "persona": "13-year-old boy from Brazil, sweaty simulator grinder, wants to get OP fast",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "Gym League",
+   "D": "GYMARC",
+   "E": "Power Lifters"
+  }
+ },
+ "V3_07": {
+  "seg": "sim_grinders",
+  "persona": "11-year-old boy from the UK, plays Pet Simulator 99 and Grow a Garden daily",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "Gym Star Simulator",
+   "E": "GYMARC"
+  }
+ },
+ "V3_08": {
+  "seg": "sim_grinders",
+  "persona": "14-year-old boy from Indonesia, grinds leaderboards in strength simulators",
+  "row": {
+   "A": "GYMARC",
+   "B": "Silvers Gym",
+   "C": "Gym League",
+   "D": "Power Lifters",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V3_09": {
+  "seg": "real_gym",
+  "persona": "16-year-old boy from the US who lifts weights at a real gym 4 days a week and watches powerlifting videos",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V3_10": {
+  "seg": "real_gym",
+  "persona": "15-year-old boy from Russia who trains calisthenics and lifting, thinks cartoony games are for babies",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Gym League",
+   "C": "GYMARC",
+   "D": "Silvers Gym",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V3_11": {
+  "seg": "real_gym",
+  "persona": "17-year-old boy from the UK, gym rat, follows bodybuilders on Instagram, plays few Roblox games now",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Gym League",
+   "C": "Power Lifters",
+   "D": "GYMARC",
+   "E": "Silvers Gym"
+  }
+ },
+ "V3_12": {
+  "seg": "real_gym",
+  "persona": "14-year-old boy from Brazil who just started going to the gym with his older brother and loves gym edits on TikTok",
+  "row": {
+   "A": "Gym League",
+   "B": "Gym Star Simulator",
+   "C": "Power Lifters",
+   "D": "Silvers Gym",
+   "E": "GYMARC"
+  }
+ },
+ "V3_13": {
+  "seg": "anime_dark",
+  "persona": "13-year-old boy from Russia, plays Jujutsu Shenanigans and RIVALS, likes cool dark art",
+  "row": {
+   "A": "GYMARC",
+   "B": "Gym League",
+   "C": "Silvers Gym",
+   "D": "Gym Star Simulator",
+   "E": "Power Lifters"
+  }
+ },
+ "V3_14": {
+  "seg": "anime_dark",
+  "persona": "14-year-old boy from Mexico, anime fan, likes aura and transformation edits",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "GYMARC",
+   "C": "Silvers Gym",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ },
+ "V3_15": {
+  "seg": "anime_dark",
+  "persona": "15-year-old boy from the Philippines, likes hardcore-looking games, hates anything childish",
+  "row": {
+   "A": "Power Lifters",
+   "B": "Gym League",
+   "C": "GYMARC",
+   "D": "Silvers Gym",
+   "E": "Gym Star Simulator"
+  }
+ },
+ "V3_16": {
+  "seg": "anime_dark",
+  "persona": "12-year-old boy from the US, plays Blox Fruits and fighting games",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Silvers Gym",
+   "C": "Power Lifters",
+   "D": "GYMARC",
+   "E": "Gym League"
+  }
+ },
+ "V3_17": {
+  "seg": "girls_social",
+  "persona": "12-year-old girl from the UK, plays Adopt Me and obbies, not into gym stuff",
+  "row": {
+   "A": "Silvers Gym",
+   "B": "Gym Star Simulator",
+   "C": "Power Lifters",
+   "D": "Gym League",
+   "E": "GYMARC"
+  }
+ },
+ "V3_18": {
+  "seg": "girls_social",
+  "persona": "13-year-old girl from Indonesia, plays roleplay games, tries what her friends play",
+  "row": {
+   "A": "GYMARC",
+   "B": "Power Lifters",
+   "C": "Gym League",
+   "D": "Gym Star Simulator",
+   "E": "Silvers Gym"
+  }
+ },
+ "V3_19": {
+  "seg": "girls_social",
+  "persona": "11-year-old girl from the US, plays tycoons, quick scroller on a small phone",
+  "row": {
+   "A": "Gym League",
+   "B": "GYMARC",
+   "C": "Gym Star Simulator",
+   "D": "Power Lifters",
+   "E": "Silvers Gym"
+  }
+ },
+ "V3_20": {
+  "seg": "girls_social",
+  "persona": "14-year-old girl from Brazil, plays Dress to Impress, sometimes plays with her gym-obsessed brother",
+  "row": {
+   "A": "Gym Star Simulator",
+   "B": "Silvers Gym",
+   "C": "GYMARC",
+   "D": "Gym League",
+   "E": "Power Lifters"
+  }
+ }
+}

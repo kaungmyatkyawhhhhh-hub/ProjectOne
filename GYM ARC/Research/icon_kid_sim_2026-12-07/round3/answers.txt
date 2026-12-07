@@ -1,0 +1,80 @@
+A2_01 FIRST: A | WHY: Bright and funny, a Santa hat guy lifting giant candy cane weights | SECOND: D
+A2_02 FIRST: B | WHY: Smiling character with a Santa hat, candy canes and bright blue snow | SECOND: E
+A2_03 FIRST: C | WHY: bright blue, cartoon guy lifting candy-cane dumbbell, looks fun and easy | SECOND: B
+A2_04 FIRST: D | WHY: Christmas hat and candy cane dumbbells, bright and fun, looks like the Christmas update | SECOND: E
+A2_05 FIRST: D | WHY: big +500 numbers and santa guy, looks like instant gains | SECOND: E
+A2_06 FIRST: D | WHY: big muscles, +500 numbers, looks like fast OP gains | SECOND: E
+A2_07 FIRST: B | WHY: bright, funny guy with a Christmas hat and big candy dumbbells | SECOND: C
+A2_08 FIRST: C | WHY: bright, funny guy with Santa hat, GYM ARC looks fun | SECOND: E
+A2_09 FIRST: A | WHY: Barbell with 500 KG plates, looks like real powerlifting | SECOND: D
+A2_10 FIRST: C | WHY: Real barbell, 500 kg plates, big muscles, looks serious not babyish | SECOND: B
+A2_11 FIRST: C | WHY: Huge jacked dude, +500 numbers, looks like proper gym grind | SECOND: D
+A2_12 FIRST: B | WHY: Bright, Santa hat, GYM ARC name clear, looks fun and easy | SECOND: E
+A2_13 FIRST: E | WHY: looks like an anime fighting game, dark and hard, like Jujutsu | SECOND: A
+A2_14 FIRST: B | WHY: huge muscles, big weights, looks like a legit strong lifting game | SECOND: D
+A2_15 FIRST: D | WHY: Power Lifters, huge ripped dude, 500kg plate, looks hardcore | SECOND: A
+A2_16 FIRST: E | WHY: Big buff dude, glowing green legs, and +500 numbers look like fast gains | SECOND: A
+A2_17 FIRST: B | WHY: bright, happy, Christmassy, looks fun like Adopt Me, not scary | SECOND: A
+A2_18 FIRST: C | WHY: bright and cheerful, Christmas hat, looks fun and easy to play | SECOND: D
+A2_19 FIRST: D | WHY: bright cartoon guy with candy canes, looks fun, easy to get | SECOND: B
+A2_20 FIRST: E | WHY: cute Christmas guy with candy dumbbells, bright and fun, easy to read | SECOND: C
+V1_01 FIRST: B | WHY: Cool buff guy with Santa hat and a giant 500 LB weight | SECOND: A
+V1_02 FIRST: C | WHY: Bright blue, cute smiling guy with a Santa hat, looks fun | SECOND: B
+V1_03 FIRST: D | WHY: Gym Arc guy looks fun and strong, bright, big barbell | SECOND: E
+V1_04 FIRST: D | WHY: Santa hat on a huge muscle guy, plus big +500 numbers, funny | SECOND: E
+V1_05 FIRST: D | WHY: Big +500 numbers and huge legs, looks like fast growing power | SECOND: A
+V1_06 FIRST: D | WHY: +500 numbers, huge muscles, looks like fast OP gains | SECOND: B
+V1_07 FIRST: C | WHY: Big GYM ARC text, bright, Santa hat, looks fun and easy | SECOND: E
+V1_08 FIRST: C | WHY: big +500 numbers, huge muscles, looks like fast gains | SECOND: D
+V1_09 FIRST: D | WHY: real barbell, 500 kg plates, powerlifting vibe, looks like my kind of game | SECOND: E
+V1_10 FIRST: E | WHY: dark gym, heavy kilo plates, looks serious, not babyish | SECOND: B
+V1_11 FIRST: B | WHY: Big barbell, 500 lb plate, looks like a proper lifting game | SECOND: C
+V1_12 FIRST: C | WHY: Looks like the real Gym Arc, big dude lifting, easy to get | SECOND: D
+V1_13 FIRST: E | WHY: looks like anime fighter, dark and intense, like Jujutsu | SECOND: C
+V1_14 FIRST: D | WHY: anime spiky hair, aura vibes, looks like a transformation edit | SECOND: B
+V1_15 FIRST: C | WHY: Looks strong and serious, big 500 KG plate, no Santa hat | SECOND: D
+V1_16 FIRST: B | WHY: Santa guy lifting a huge 500 LB weight, bright and clearly a gym game | SECOND: E
+V1_17 FIRST: C | WHY: bright and friendly, cute Santa hat, looks fun not scary | SECOND: E
+V1_18 FIRST: D | WHY: Santa hat, cute smiling guy with big weights, looks fun | SECOND: C
+V1_19 FIRST: E | WHY: Bright and fun, Santa hat guy lifting a huge weight, easy to read | SECOND: C
+V1_20 FIRST: A | WHY: Christmas hat, bright blue, cute guy lifting, looks fun | SECOND: E
+V2_01 FIRST: C | WHY: bright and funny, big candy-cane dumbbells, looks like a fun game | SECOND: B
+V2_02 FIRST: D | WHY: Cute bright cartoon guy with candy canes and snow, looks fun | SECOND: A
+V2_03 FIRST: E | WHY: Bright Roblox guy with candy dumbbells and Christmas hat, looks fun | SECOND: A
+V2_04 FIRST: A | WHY: Santa hat, snow and candy dumbbells, looks like Christmas and fun | SECOND: E
+V2_05 FIRST: B | WHY: Bright Roblox guy with candy dumbbells, +500 numbers, looks fun | SECOND: A
+V2_06 FIRST: C | WHY: bright, +500 numbers, looks like easy fast gains | SECOND: A
+V2_07 FIRST: D | WHY: gym guy looks like Grow a Garden, +500 numbers, Christmas hat, bright | SECOND: A
+V2_08 FIRST: E | WHY: Gym Arc looks bright, fun, big +500 numbers, Santa hat | SECOND: B
+V2_09 FIRST: B | WHY: Barbell with 500kg plates, looks like real powerlifting | SECOND: A
+V2_10 FIRST: E | WHY: dark and serious, real muscle back, not babyish like the others | SECOND: D
+V2_11 FIRST: C | WHY: bright, clean, looks fun, big +500 numbers, Christmas hat catches eye | SECOND: E
+V2_12 FIRST: A | WHY: looks like a gym edit on TikTok, sigma aura vibes | SECOND: B
+V2_13 FIRST: A | WHY: dark anime-style fighter, looks like Jujutsu stuff, way cooler | SECOND: D
+V2_14 FIRST: C | WHY: Looks like Ichigo from Bleach, anime style, intense aura energy | SECOND: B
+V2_15 FIRST: C | WHY: Looks heavy and serious, 500 KG plates, no kiddie Santa stuff | SECOND: A
+V2_16 FIRST: C | WHY: Bright and funny, +500 numbers look like free stuff, Santa hat is cool | SECOND: A
+V2_17 FIRST: D | WHY: Bright and Christmassy with a Santa hat, looks fun and friendly | SECOND: E
+V2_18 FIRST: E | WHY: Looks fun and colorful, cute Santa-ish character, easy to understand | SECOND: B
+V2_19 FIRST: A | WHY: cute Roblox guy with candy dumbbells, bright and fun-looking | SECOND: E
+V2_20 FIRST: B | WHY: bright, cute, colorful with Christmas hat, looks fun and friendly | SECOND: D
+V3_01 FIRST: D | WHY: Santa hat guy with big weights and +500 numbers, looks super fun | SECOND: E
+V3_02 FIRST: E | WHY: bright and colorful, Santa hat and smiling, looks fun and cute | SECOND: A
+V3_03 FIRST: A | WHY: gym guy with big weights and 500 numbers, looks fun | SECOND: D
+V3_04 FIRST: B | WHY: Santa hat, big weights, plus-500 numbers, looks fun and Christmassy | SECOND: D
+V3_05 FIRST: C | WHY: bright, big +500 numbers, 500 LB barbell, looks fun to grind | SECOND: B
+V3_06 FIRST: D | WHY: Big barbell, 500 numbers, and +500 popping, looks like fast power | SECOND: B
+V3_07 FIRST: E | WHY: bright and happy, big weights, +500 numbers, looks like I'd grow fast | SECOND: D
+V3_08 FIRST: A | WHY: big 500 LB barbell, +500 numbers, bright, looks like fast gains | SECOND: E
+V3_09 FIRST: B | WHY: Gym Arc looks bright, loaded 500 LB bar, looks like a real lift | SECOND: E
+V3_10 FIRST: A | WHY: Real heavy 500 KG bar, looks serious, not babyish like C/E | SECOND: D
+V3_11 FIRST: D | WHY: GYM ARC logo, Santa hat, big 500 lb barbell, proper gym game | SECOND: C
+V3_12 FIRST: E | WHY: Bright, big barbell, +500 numbers, looks like a fun gym game | SECOND: C
+V3_13 FIRST: B | WHY: dark anime fighter art, looks like Jujutsu game, actually cool | SECOND: C
+V3_14 FIRST: D | WHY: looks like anime, spiky orange hair and dark aura, very Bleach vibes | SECOND: B
+V3_15 FIRST: A | WHY: Big buff dude, heavy 500 KG plates, looks legit hardcore | SECOND: B
+V3_16 FIRST: C | WHY: huge buff dude with giant 500 weights, looks strong and legit | SECOND: D
+V3_17 FIRST: E | WHY: Bright and snowy with a Santa hat, looks fun and Christmassy | SECOND: B
+V3_18 FIRST: A | WHY: Santa hat, muscly guy, bright, +500 numbers, looks fun | SECOND: D
+V3_19 FIRST: B | WHY: Santa hat, big weights, bright colors, looks fun to play | SECOND: C
+V3_20 FIRST: C | WHY: Cute Christmas avatar with big weights, bright and clear | SECOND: A

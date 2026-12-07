@@ -1,0 +1,482 @@
+{
+ "A2_01": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Bright and funny, a Santa hat guy lifting giant candy cane weights"
+ },
+ "A2_02": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Smiling character with a Santa hat, candy canes and bright blue snow"
+ },
+ "A2_03": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright blue, cartoon guy lifting candy-cane dumbbell, looks fun and easy"
+ },
+ "A2_04": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Christmas hat and candy cane dumbbells, bright and fun, looks like the Christmas update"
+ },
+ "A2_05": {
+  "seg": "sim_grinders",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "big +500 numbers and santa guy, looks like instant gains"
+ },
+ "A2_06": {
+  "seg": "sim_grinders",
+  "first": "Gym Star Simulator",
+  "second": "Power Lifters",
+  "why": "big muscles, +500 numbers, looks like fast OP gains"
+ },
+ "A2_07": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright, funny guy with a Christmas hat and big candy dumbbells"
+ },
+ "A2_08": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "bright, funny guy with Santa hat, GYM ARC looks fun"
+ },
+ "A2_09": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "GYMARC",
+  "why": "Barbell with 500 KG plates, looks like real powerlifting"
+ },
+ "A2_10": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "Silvers Gym",
+  "why": "Real barbell, 500 kg plates, big muscles, looks serious not babyish"
+ },
+ "A2_11": {
+  "seg": "real_gym",
+  "first": "Gym Star Simulator",
+  "second": "Power Lifters",
+  "why": "Huge jacked dude, +500 numbers, looks like proper gym grind"
+ },
+ "A2_12": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright, Santa hat, GYM ARC name clear, looks fun and easy"
+ },
+ "A2_13": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Silvers Gym",
+  "why": "looks like an anime fighting game, dark and hard, like Jujutsu"
+ },
+ "A2_14": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "GYMARC",
+  "why": "huge muscles, big weights, looks like a legit strong lifting game"
+ },
+ "A2_15": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "Gym Star Simulator",
+  "why": "Power Lifters, huge ripped dude, 500kg plate, looks hardcore"
+ },
+ "A2_16": {
+  "seg": "anime_dark",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "Big buff dude, glowing green legs, and +500 numbers look like fast gains"
+ },
+ "A2_17": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright, happy, Christmassy, looks fun like Adopt Me, not scary"
+ },
+ "A2_18": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright and cheerful, Christmas hat, looks fun and easy to play"
+ },
+ "A2_19": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "bright cartoon guy with candy canes, looks fun, easy to get"
+ },
+ "A2_20": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "cute Christmas guy with candy dumbbells, bright and fun, easy to read"
+ },
+ "V1_01": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Cool buff guy with Santa hat and a giant 500 LB weight"
+ },
+ "V1_02": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright blue, cute smiling guy with a Santa hat, looks fun"
+ },
+ "V1_03": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Gym Arc guy looks fun and strong, bright, big barbell"
+ },
+ "V1_04": {
+  "seg": "young_casual",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "Santa hat on a huge muscle guy, plus big +500 numbers, funny"
+ },
+ "V1_05": {
+  "seg": "sim_grinders",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "Big +500 numbers and huge legs, looks like fast growing power"
+ },
+ "V1_06": {
+  "seg": "sim_grinders",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "+500 numbers, huge muscles, looks like fast OP gains"
+ },
+ "V1_07": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Big GYM ARC text, bright, Santa hat, looks fun and easy"
+ },
+ "V1_08": {
+  "seg": "sim_grinders",
+  "first": "Gym Star Simulator",
+  "second": "GYMARC",
+  "why": "big +500 numbers, huge muscles, looks like fast gains"
+ },
+ "V1_09": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "GYMARC",
+  "why": "real barbell, 500 kg plates, powerlifting vibe, looks like my kind of game"
+ },
+ "V1_10": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "Silvers Gym",
+  "why": "dark gym, heavy kilo plates, looks serious, not babyish"
+ },
+ "V1_11": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Big barbell, 500 lb plate, looks like a proper lifting game"
+ },
+ "V1_12": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Looks like the real Gym Arc, big dude lifting, easy to get"
+ },
+ "V1_13": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Silvers Gym",
+  "why": "looks like anime fighter, dark and intense, like Jujutsu"
+ },
+ "V1_14": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Gym Star Simulator",
+  "why": "anime spiky hair, aura vibes, looks like a transformation edit"
+ },
+ "V1_15": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "Gym League",
+  "why": "Looks strong and serious, big 500 KG plate, no Santa hat"
+ },
+ "V1_16": {
+  "seg": "anime_dark",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa guy lifting a huge 500 LB weight, bright and clearly a gym game"
+ },
+ "V1_17": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright and friendly, cute Santa hat, looks fun not scary"
+ },
+ "V1_18": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat, cute smiling guy with big weights, looks fun"
+ },
+ "V1_19": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright and fun, Santa hat guy lifting a huge weight, easy to read"
+ },
+ "V1_20": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Christmas hat, bright blue, cute guy lifting, looks fun"
+ },
+ "V2_01": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright and funny, big candy-cane dumbbells, looks like a fun game"
+ },
+ "V2_02": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Cute bright cartoon guy with candy canes and snow, looks fun"
+ },
+ "V2_03": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright Roblox guy with candy dumbbells and Christmas hat, looks fun"
+ },
+ "V2_04": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat, snow and candy dumbbells, looks like Christmas and fun"
+ },
+ "V2_05": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright Roblox guy with candy dumbbells, +500 numbers, looks fun"
+ },
+ "V2_06": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright, +500 numbers, looks like easy fast gains"
+ },
+ "V2_07": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "gym guy looks like Grow a Garden, +500 numbers, Christmas hat, bright"
+ },
+ "V2_08": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Gym Arc looks bright, fun, big +500 numbers, Santa hat"
+ },
+ "V2_09": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "GYMARC",
+  "why": "Barbell with 500kg plates, looks like real powerlifting"
+ },
+ "V2_10": {
+  "seg": "real_gym",
+  "first": "Silvers Gym",
+  "second": "Power Lifters",
+  "why": "dark and serious, real muscle back, not babyish like the others"
+ },
+ "V2_11": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "bright, clean, looks fun, big +500 numbers, Christmas hat catches eye"
+ },
+ "V2_12": {
+  "seg": "real_gym",
+  "first": "Silvers Gym",
+  "second": "Gym League",
+  "why": "looks like a gym edit on TikTok, sigma aura vibes"
+ },
+ "V2_13": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Silvers Gym",
+  "why": "dark anime-style fighter, looks like Jujutsu stuff, way cooler"
+ },
+ "V2_14": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Gym Star Simulator",
+  "why": "Looks like Ichigo from Bleach, anime style, intense aura energy"
+ },
+ "V2_15": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "Gym League",
+  "why": "Looks heavy and serious, 500 KG plates, no kiddie Santa stuff"
+ },
+ "V2_16": {
+  "seg": "anime_dark",
+  "first": "GYMARC",
+  "second": "Gym League",
+  "why": "Bright and funny, +500 numbers look like free stuff, Santa hat is cool"
+ },
+ "V2_17": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright and Christmassy with a Santa hat, looks fun and friendly"
+ },
+ "V2_18": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Looks fun and colorful, cute Santa-ish character, easy to understand"
+ },
+ "V2_19": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "cute Roblox guy with candy dumbbells, bright and fun-looking"
+ },
+ "V2_20": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright, cute, colorful with Christmas hat, looks fun and friendly"
+ },
+ "V3_01": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat guy with big weights and +500 numbers, looks super fun"
+ },
+ "V3_02": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright and colorful, Santa hat and smiling, looks fun and cute"
+ },
+ "V3_03": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "gym guy with big weights and 500 numbers, looks fun"
+ },
+ "V3_04": {
+  "seg": "young_casual",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat, big weights, plus-500 numbers, looks fun and Christmassy"
+ },
+ "V3_05": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright, big +500 numbers, 500 LB barbell, looks fun to grind"
+ },
+ "V3_06": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Big barbell, 500 numbers, and +500 popping, looks like fast power"
+ },
+ "V3_07": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "bright and happy, big weights, +500 numbers, looks like I'd grow fast"
+ },
+ "V3_08": {
+  "seg": "sim_grinders",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "big 500 LB barbell, +500 numbers, bright, looks like fast gains"
+ },
+ "V3_09": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Gym Arc looks bright, loaded 500 LB bar, looks like a real lift"
+ },
+ "V3_10": {
+  "seg": "real_gym",
+  "first": "Power Lifters",
+  "second": "Silvers Gym",
+  "why": "Real heavy 500 KG bar, looks serious, not babyish like C/E"
+ },
+ "V3_11": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "GYM ARC logo, Santa hat, big 500 lb barbell, proper gym game"
+ },
+ "V3_12": {
+  "seg": "real_gym",
+  "first": "GYMARC",
+  "second": "Power Lifters",
+  "why": "Bright, big barbell, +500 numbers, looks like a fun gym game"
+ },
+ "V3_13": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "Silvers Gym",
+  "why": "dark anime fighter art, looks like Jujutsu game, actually cool"
+ },
+ "V3_14": {
+  "seg": "anime_dark",
+  "first": "Gym League",
+  "second": "GYMARC",
+  "why": "looks like anime, spiky orange hair and dark aura, very Bleach vibes"
+ },
+ "V3_15": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "Gym League",
+  "why": "Big buff dude, heavy 500 KG plates, looks legit hardcore"
+ },
+ "V3_16": {
+  "seg": "anime_dark",
+  "first": "Power Lifters",
+  "second": "GYMARC",
+  "why": "huge buff dude with giant 500 weights, looks strong and legit"
+ },
+ "V3_17": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Bright and snowy with a Santa hat, looks fun and Christmassy"
+ },
+ "V3_18": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat, muscly guy, bright, +500 numbers, looks fun"
+ },
+ "V3_19": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Santa hat, big weights, bright colors, looks fun to play"
+ },
+ "V3_20": {
+  "seg": "girls_social",
+  "first": "GYMARC",
+  "second": "Gym Star Simulator",
+  "why": "Cute Christmas avatar with big weights, bright and clear"
+ }
+}
