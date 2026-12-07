@@ -4,6 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (owner: exclusive Blender LIFT FX sets) | Since: 2026-12-07 08:50 UTC | Status: WAITING (queued after ui-polish, north-star, store-design v8, create-products) | Doing: nothing in Studio
+Holder: worker lift-fx (owner: exclusive Blender LIFT FX sets) | Since: 2026-12-07 08:29 UTC | Status: DONE | Doing: paused, saved v2987 (only GymAssets.LiftFXSets: 30 MeshParts, unused until the install). Studio in Edit, no Test attrs. Re-queue: one-shot install (Config.LiftFX, LiftFX v3, LiftFXService, 2 one-line hooks, 5 hidden passes) + Play check
 Holder: worker lift-fx (owner: exclusive Blender LIFT FX sets) | Since: 2026-12-07 08:29 UTC | Status: WORKING | Doing: install LiftFXSets meshes + Config.LiftFX + LiftFX v3 + LiftFXService + 2 one-line hooks + 5 hidden passes; Play phone/PC check
 Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:22 UTC | Status: DONE | Doing: saved v2985 (Config.Alters.SkinPerks + BodyService Skin boost; Store SKINS tab on; Studio in Edit, Test attrs cleared)
 
