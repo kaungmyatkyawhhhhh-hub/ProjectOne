@@ -3028,3 +3028,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** founder/owner: "chatgpt said this look better". Value labels stay on their real packs (+10% on +500, +30% on +1,600); the mock had them one button off.
 - **Checked:** side-by-side `v12h_mock_vs_ours_phone.png`.
 - **Don't:** put the plate inside the AutomaticSize label box (it grows forever); key purple/pink art with the global magenta pass (it eats them).
+
+## 2026-12-08: North Star + Gauntlets + Pack end together, end of Sat 26 Dec US (founder pick, owner asked 2 vs 3 weeks)
+- **Decision:** North Star aura, North Star Gauntlets and the North Star Pack all end at **Sun 27 Dec 08:00 UTC = 1798358400** (the end of Saturday 26 Dec in US Pacific time). One end date for all three. Stock caps unchanged (aura max 100). Replaces the old end of Sat 19 Dec 00:00 UTC (1797638400), which was never published, so no player has seen it.
+- **Reason:** owner asked whether to run North Star 3 weeks and the gauntlets 2, or both 2. With a publish around 9-10 Dec this is about 2.5 weeks. (1) Christmas Day and Boxing Day are when kids get Robux gift cards, so ending on the 19th or the 24th misses the biggest spending days. (2) Different end dates for the aura and the gauntlets confuse kids and break the pack (half of it would vanish). (3) It overlaps ABSOLUTE ZERO (from 19 Dec) for one week: "last chance" on one stand next to "new drop" on the other, during the full ad push. (4) Ending the night of Sat 26 US time also covers the 26 Dec Saturday item weekend.
+- **Where:** Config/Limiteds endsAt for NorthStar, Gauntlets and Pack; card/Auras text "until 19 Dec" becomes "until 26 Dec". Set by the founder in the final pre-publish pass.
+- **Don't:** extend it again after the publish (players will have seen the date), restock, or give the three items different end dates.
