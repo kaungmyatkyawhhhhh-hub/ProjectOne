@@ -36,6 +36,7 @@ SPEC = {
     "deal_titan_day": ("orange", [("TITAN", W), ("DAY", T)], 0.81, 0.50),
     "deal_power_day": ("red",    [("POWER", W), ("DAY", T)], 0.81, 0.50),
     "deal_stamina_day": ("green", [("STAMINA", W), ("DAY", T)], 0.81, 0.60),
+    "create_crew":    ("blue",   [("CREATE", W), ("CREW", T)], 0.80, 0.60),
 }
 if __name__ == "__main__":
     keys = sys.argv[1:] or [k for k in SPEC if os.path.exists(f"raw/{k}.png")]
