@@ -88,3 +88,7 @@ Specs from Decisions "7 Dec: Honest psychology tricks" / `Config.Monetization`. 
 | Gift_VIP ("Gift: VIP") | Dev product | 3741030897 | 299 | ON |
 
 Icons: requested from store-pass-hero (v2 badges: bundle_vip_2x_coins, coins_huge, the 4 deals, 5 gift badges); uploaded when they land.
+
+## Wired in Studio (saved v3007, 7 Dec) + Create Crew
+- The 11 ids above are in `Config.Monetization` (Store checked: VIP + 2X Coins 297 "Separately 405", Huge Coins 630, the 4 deals, gifts; Studio prices are regional).
+- New: **Create Crew** dev product 3741042787, 99 R$, managed pricing OFF, v2 icon `create_crew`. Paid crew create (JOIN free). See [[GYM ARC - Crews]].

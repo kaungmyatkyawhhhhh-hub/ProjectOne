@@ -12,7 +12,7 @@ Small groups of friends with a name and a short tag above their heads.
 ## How it works
 - **Size:** up to 8 members.
 - **Name and tag:** name 3-20 letters, tag 2-4 letters and numbers, filtered by Roblox's text filter.
-- **Actions:** create (free), invite, join, leave.
+- **Actions:** create (99 Robux since 7 Dec, see below), invite, join (free), leave.
 - **Tag:** shown above members' heads.
 - **Top crews:** a crew leaderboard, updated every 2 minutes. Saved across servers (fresh store since the 9 Oct release reset).
 - Opened from the Crew tile.
@@ -64,3 +64,9 @@ Tested on the phone layout and the PC layout with the Studio test crews: the ful
 - INVITE +50% under the left menu tiles; a friend joining through your invite gives you +50% EXP for 30 min (once per friend per day, saved if offline); new players who joined that way get it as a welcome.
 ## Invite boost 50% -> 10% (27 Oct; [[2026-10-27 GYM ARC Basketball block, VFX, SFX, music resume, mirror fix]])
 - Owner: "lower the friend boost from 50% to 10% for every friend". `Config/Social.Friends.InviteGains` 1.5 -> 1.1 (the INVITE button now reads "+10%"); friends in the same server were already +10% each (up to 3).
+
+## CREATE costs 99 Robux, JOIN stays free (owner, 7 Dec; saved v3007)
+- Dev product **Create Crew** 3741042787 (99, managed pricing OFF). The CREATE button is the green Store buy button "CREATE [robux] 99"; under it: "Joining a crew is free: find one in TOP CREWS." Existing crews stay.
+- The name and tag are checked, filtered and claimed before the prompt; the crew is made when Roblox confirms the purchase (`CrewService.GrantCreate`). Prompt closed = claims let go. A paid create that can't be made leaves a free-create credit (`data.crewCredits`, button "CREATE · FREE").
+- Coach Dex's Crew tour points at TOP CREWS ("Join a crew for free in TOP CREWS.").
+- Not yet seen live: the real buy -> crew made path (Studio can't make crews). Check with one real 99 buy after publish.
