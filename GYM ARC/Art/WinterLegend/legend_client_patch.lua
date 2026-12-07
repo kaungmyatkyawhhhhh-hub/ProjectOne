@@ -18,7 +18,7 @@ end
 
 patch(SP.AdventClient, {
 	-- the Climb tab: WINTER LEGEND + a thin bar, top right (the header keeps the left 60%)
-	{ "local steps = New(\"Frame\", { Name = \"Steps\", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -46), Parent = climbPage })\n",
+	{ "-- (8 Dec, resolution fix) the header keeps its own band (title, line, Winter Legend); the steps start under it\n",
 	  "-- (8 Dec, WINTER LEGEND track) the canes you've LIFTED this Christmas (never goes down when you buy) toward the Legend\n"
 	  .. "-- aura's next stage: one small line + a thin bar, top right. Config/Advent.Legend.\n"
 	  .. "local ROMAN = { \"I\", \"II\", \"III\" }\n"
@@ -41,7 +41,7 @@ patch(SP.AdventClient, {
 	  .. "		setLegend(1, Kit.Format(lifted) .. \" LIFTED · MAX\")\n"
 	  .. "	end\n"
 	  .. "end\n"
-	  .. "local steps = New(\"Frame\", { Name = \"Steps\", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -46), Parent = climbPage })\n" },
+	  .. "-- (8 Dec, resolution fix) the header keeps its own band (title, line, Winter Legend); the steps start under it\n" },
 	{ "local function paintClimb()\n	local have, climbed = canesNow(), 0\n",
 	  "local function paintClimb()\n	paintLegend()\n	local have, climbed = canesNow(), 0\n" },
 	-- the popup when a stage is reached in play (never on join)

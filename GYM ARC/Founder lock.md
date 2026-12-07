@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (founder: Christmas window resolution fix, pre-publish) | Since: 2026-12-07 18:51 UTC | Status: WAITING (after store-design, overlap-audit, north-star, north-star-pack) | Doing: ~25 min: run Art/WinterLegend/fit_patch.lua (AdventClient + WinterLiftsClient), Play fit_audit at 7 sizes + live resize, contact sheets, save
 Holder: worker store-design (founder: cane row v2 + taller, NS card art, tile blur + title, 19 Dec text, avatar shoulders, 30 deg stripes) | Since: 2026-12-07 18:40 UTC | Status: WORKING | Doing: ~30 min: AdventClient/Kit/Config/LimitedShop patches, Play fixes + shots, save
 Holder: overlap-audit (founder: AeonCoach aura leak) | Since: 2026-12-07 18:40 UTC | Status: WAITING (after store-design; backed off) | Doing: ~10 min: Play count trainer/aura descendants, fix, re-count, save
 Holder: worker north-star (founder: PACK layout with switch off, peppermint title, tone neon down) | Since: 2026-12-07 18:44 UTC | Status: WAITING (after store-design, overlap-audit) | Doing: ~15 min: run v6d patch, Play both modes + GL side-by-side, save

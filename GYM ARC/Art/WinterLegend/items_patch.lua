@@ -86,9 +86,8 @@ patch(cfg.Advent, {
 -- 4. AdventClient: the Climb has 4 steps (columns from the list, not 3)
 patch(SP.AdventClient, {
 	{ "Text = \"Three steps above the shop. Every lift climbs.\"", "Text = \"Four steps above the shop. Every lift climbs.\"" },
-	{ "local HEIGHTS = { 0.37, 0.51, 0.65 }", "local HEIGHTS = { 0.36, 0.48, 0.6, 0.72 } -- (8 Dec: step 4, the Frost Mantle)" },
-	{ "Position = UDim2.new((i - 1) / 3, 5, 0, 0), Size = UDim2.new(1 / 3, -10, 1, 0), Parent = steps })",
-	  "Position = UDim2.new((i - 1) / #Advent.Climb, 4, 0, 0), Size = UDim2.new(1 / #Advent.Climb, -8, 1, 0), Parent = steps })" },
+	{ "local HEIGHTS = { 0.37, 0.51, 0.65 }", "local HEIGHTS = { 0.36, 0.48, 0.6, 0.72 } -- (8 Dec: step 4; only a start, layClimb sizes them)" },
+	-- (the columns follow #Advent.Climb since fit_patch.lua; layClimb sizes the steps)
 })
 
 return table.concat(out, "\n")
