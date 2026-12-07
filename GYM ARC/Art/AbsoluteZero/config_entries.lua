@@ -10,7 +10,7 @@ LIMITEDS = [[
 		text = "An ice aura with its own FROST lift effect: +80% EXP, +30% Spurt Progress, +60% Max Stamina, +25% Auto Rep Speed, Boosts +40% longer. At most 100 will ever exist, and it is never sold again after 2 Jan.",
 		startsAt = 1797638400, endsAt = 1798848000 },
 	{ key = "AbsoluteZeroHalo", product = "Limited_AbsoluteZeroHalo", id = 0, price = 799, stock = 100,
-		gear = "AbsoluteZeroHalo", drop = "AbsoluteZero", art = "rbxassetid://99723066074983", name = "Absolute Zero Halo", kind = "Halo",
+		gear = { "AbsoluteZeroHalo" }, hides = {}, drop = "AbsoluteZero", art = "rbxassetid://99723066074983", name = "Absolute Zero Halo", kind = "Halo",
 		text = "A floating ice halo: +60% Coins, +100% Offline Coins, +60% Show Prizes, +10% Spurt Progress, always on. At most 100 will ever exist, and it is never sold again after 2 Jan.",
 		startsAt = 1797638400, endsAt = 1798848000 },
 	{ key = "AbsoluteZeroPack", product = "Limited_AbsoluteZeroPack", id = 0, price = 1299, pack = { "AbsoluteZero", "AbsoluteZeroHalo" }, includes = { "AbsoluteZero", "AbsoluteZeroHalo" },
@@ -27,7 +27,7 @@ LIMITEDS = [[
 -- LimitedShop (store-design): `drop` groups the 4 tiles in one screen; `includes` = the pack's items (ns-gauntlets uses `pack`);
 -- add KIND_WORD.Halo = "HALO" and RegisterPreview("Halo", ...) for the live booth.
 
--- === Config/Limiteds GearPerks (same shape as NorthStarGauntlets) ===
+-- === Config/Limiteds.Perks[key] (ns-gauntlets generic fields, 8 Dec: summed over owned limiteds, read with Limiteds.Perk(player, key); exp/coins/autoRep -> BoostService source "LimitedGear") ===
 GEARPERKS = [[
 	AbsoluteZeroHalo = { coins = 0.60, offline = 1.0, showPrize = 0.60, progress = 0.10,
 		text = "+60% Coins, +100% Offline + 2 perks",
