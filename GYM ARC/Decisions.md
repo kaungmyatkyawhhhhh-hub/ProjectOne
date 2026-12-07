@@ -12,6 +12,18 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 SATURDAY tab rebuilt as ONE lit showcase (owner: "this doesnt look good at all") (v2989)
+Owner, on the v2983 page (square photo pasted on an iron card, a blue locked button, a lone calendar page floating in an empty right half).
+- **Decision:** one iron panel across the whole page.
+  - LEFT: the aura itself, the v6 cut-out (`Config.Auras` Icon), big in its own light (colour wash, slow rays, glow); no square photo frame.
+  - RIGHT: name, one readable line, EPIC + perk chips, the canes bar (cane on its end); then ONE countdown as three flip tiles (DAYS / HOURS / MINS) under a gold padlock "OPENS IN"; on opening day the tiles become the kit buy button in the same spot.
+  - Bottom right: "EVERY SATURDAY" strip of small tear-off pages (12 DEC lit gold = this drop; 19, 26 DEC and 2 JAN with a green mystery-gift dot).
+  - Badge says only SATURDAY DROP (adds the date once open). The old floating calendar and the green NEXT DROP badge are gone.
+- **Reason:** sales screens need the product as the hero, lit in its theme, one clear state; a locked state must look designed; no dead half-page.
+- **Where:** `AdventClient` SATURDAY section (backup `ServerStorage.AdventClient_BeforeSatRedesign7Dec`).
+- **Checked:** Play at 844x390 and 1920x1080 (Screenshots/2026-12-07 christmas-pills/saturday_v3_*.jpg); 0 errors. Saved v2989, not published.
+- **Don't:** paste a square card picture onto a panel; put a blue CTA-looking button on a locked item; leave half a page empty.
+
 ## 2026-12-07 SATURDAY tab, founder review round 2: v6 pictures, a locked countdown button, one date, perk chip (v2983)
 Founder, on saturday_after_844: old Candy Cane portrait (flat peppermint discs), "OPENS SAT 12 DEC" was a plain dark slab, the date showed three times, the hotbar showed through the window, the perk was small grey text.
 - **Decision:**
