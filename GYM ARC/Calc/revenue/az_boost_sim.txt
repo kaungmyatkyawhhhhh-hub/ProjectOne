@@ -1,0 +1,39 @@
+Spurt-progress speed vs a free player at the same stage (tapper | auto-rep | all passes + auto)
+-- North Star aura: exp +100%, progress +15%, starlight +10%
+   new player (GS0)      2.42x   2.42x   2.16x
+   Growth Spurt 1        2.08x   2.08x   1.94x
+   Growth Spurt 3        1.76x   1.76x   1.70x
+   6'0" (GS6)            1.44x   1.44x   1.43x
+-- NS pack (aura+gauntlets): exp +100%, progress +15%, starlight +10%, maxStamina +50%, autoRep +35%
+   new player (GS0)      2.68x   3.62x   3.24x
+   Growth Spurt 1        2.31x   3.12x   2.90x
+   Growth Spurt 3        1.96x   2.64x   2.54x
+   6'0" (GS6)            1.60x   2.17x   2.14x
+-- ABSOLUTE ZERO aura: exp +80%, progress +30%, maxStamina +60%, autoRep +25%
+   new player (GS0)      2.64x   3.30x   3.00x
+   Growth Spurt 1        2.33x   2.91x   2.74x
+   Growth Spurt 3        2.03x   2.54x   2.46x
+   6'0" (GS6)            1.74x   2.17x   2.15x
+-- AZ pack (aura + halo +10% spurt): exp +80%, progress +40%, maxStamina +60%, autoRep +25%
+   new player (GS0)      2.84x   3.55x   3.23x
+   Growth Spurt 1        2.51x   3.13x   2.95x
+   Growth Spurt 3        2.19x   2.73x   2.65x
+   6'0" (GS6)            1.87x   2.34x   2.32x
+-- AZ aura + NS gauntlets (collector): exp +80%, progress +40%, maxStamina +110%, autoRep +60%
+   new player (GS0)      2.99x   4.78x   4.36x
+   Growth Spurt 1        2.64x   4.22x   3.98x
+   Growth Spurt 3        2.30x   3.68x   3.57x
+   6'0" (GS6)            1.97x   3.15x   3.12x
+-- NS aura + AZ halo (collector): exp +100%, progress +25%, starlight +10%, maxStamina +50%, autoRep +35%
+   new player (GS0)      2.92x   3.94x   3.52x
+   Growth Spurt 1        2.51x   3.39x   3.16x
+   Growth Spurt 3        2.13x   2.87x   2.76x
+   6'0" (GS6)            1.74x   2.35x   2.33x
+-- WHITEOUT mini: exp +25%, maxStamina +20%
+   new player (GS0)      1.32x   1.32x   1.26x
+   Growth Spurt 1        1.25x   1.25x   1.22x
+   Growth Spurt 3        1.18x   1.18x   1.17x
+   6'0" (GS6)            1.11x   1.11x   1.11x
+
+Coins (adds before the cap; NS x2 multiplies): free 1.00 | NS x2.00 | AZ halo +60% = 1.60 | NS + AZ halo = 3.20
+Gym League 2,199 R$ pack: x4.5 on one stat. Rule: the AZ pack stays at or under the NS pack early, wins late (progress).
