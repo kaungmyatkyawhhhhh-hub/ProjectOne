@@ -1,0 +1,39 @@
+BASE (no limited at all): earned p50 28,762 R$ (creator share) / 42 days, payer conv 0.25%
+
+A  today: North Star 799 x 500, 30 days, then nothing
+   +earned p50 +24.0% (+4%..+46%), limiteds sold p50 13, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 13/500 (0/40)
+B  North Star 799 x 500 for 42 days (if it ran on)
+   +earned p50 +28.4% (+13%..+62%), limiteds sold p50 18, conv 0.25%
+   per drop sold/stock (sell-out day p50, runs that sold out): 18/500 (0/40)
+C  3 drops / 14 days, 799 x 25 each
+   +earned p50 +32.5% (+11%..+60%), limiteds sold p50 19, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 4/25 (0/40) | 6/25 (0/40) | 7/25 (0/40)
+D  3 drops / 14 days, ladder 799/499/1199 x 25
+   +earned p50 +37.1% (+13%..+61%), limiteds sold p50 19, conv 0.27%
+   per drop sold/stock (sell-out day p50, runs that sold out): 5/25 (0/40) | 8/25 (0/40) | 5/25 (0/40)
+E  3 drops / 14 days, 799 x 10 each (sells out)
+   +earned p50 +31.2% (+11%..+55%), limiteds sold p50 18, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 4/10 out d11 (2/40) | 6/10 out d13 (7/40) | 7/10 out d11 (5/40)
+F  6 drops / 7 days, 799 x 5 each
+   +earned p50 +29.6% (+8%..+55%), limiteds sold p50 17, conv 0.25%
+   per drop sold/stock (sell-out day p50, runs that sold out): 2/5 out d5 (3/40) | 3/5 out d5 (4/40) | 3/5 out d5 (6/40) | 3/5 out d4 (7/40) | 4/5 out d5 (16/40) | 3/5 out d4 (15/40)
+G  ladder: 299 x 15 mini + 799 x 10 (2 per window)
+   +earned p50 +51.1% (+34%..+73%), limiteds sold p50 42, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 6/15 (0/40) | 5/10 out d11 (2/40) | 9/15 out d13 (1/40) | 7/10 out d12 (4/40) | 10/15 out d13 (2/40) | 7/10 out d11 (6/40)
+
+-- with the owner's ads (assume new players x2 = 2,300/day) --
+A  today, ads
+   +earned p50 +143.8% (+128%..+164%), limiteds sold p50 24, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 24/500 (0/40)
+E  3 drops x 10, ads
+   +earned p50 +150.6% (+135%..+169%), limiteds sold p50 29, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 10/10 out d11 (21/40) | 10/10 out d10 (33/40) | 10/10 out d9 (34/40)
+E' 3 drops x 20, ads
+   +earned p50 +168.3% (+149%..+189%), limiteds sold p50 38, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 10/20 (0/40) | 13/20 (0/40) | 15/20 out d13 (6/40)
+
+-- repeat buyers value the next drop the same (collectors), E --
+E  repeat 1.0
+   +earned p50 +31.2% (+11%..+55%), limiteds sold p50 18, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 4/10 out d11 (2/40) | 6/10 out d13 (8/40) | 7/10 out d11 (5/40)
