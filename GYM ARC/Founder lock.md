@@ -6,6 +6,7 @@ tags: [gymarc, founder]
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: viewport-root-cause (move ~25 ViewportSize UI spots to the gui size, resolution grid) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: patching client UI scripts in Edit, Play tests
 Holder: store-design (aura art fill, phone collection chip, North Star world stand) | Since: 2026-12-07 05:49 UTC | Status: WAITING (queued after viewport-root-cause) | Doing: nothing in Studio
+Holder: creator-hub-ids (11 new Creator Hub ids into Config.Monetization) | Since: 2026-12-07 05:52 UTC | Status: WAITING (queued after viewport-root-cause, store-design) | Doing: nothing in Studio
 Holder: founder shift (scheduled) | Since: 2026-12-07 17:28 UTC | Status: DONE | Doing: saved v2949 (launch gate PASSED, trainer story-shot hide, trainer rest spot off camera line, NotifyService 400 silenced, NOTIFY ME re-check); Studio in Edit; Test attrs clear; not published
 Holder: store-design (Store v4: bundle 2, daily deal, owners, Next chip, gift picker, shelf, v2 card art) | Since: 2026-12-07 02:27 UTC | Status: DONE | Doing: saved v2942 (StoreClient v4 + Config: v2 card art, bundle 2 art, DnaTokenPack x3 art; temp test ids reverted to nil); Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-07 02:17 UTC | Status: DONE | Doing: saved v2940 (TOO HEAVY on the weight card, trainer/pump lights toned down, pendant 5); Studio in Edit; Test attrs clear; not published

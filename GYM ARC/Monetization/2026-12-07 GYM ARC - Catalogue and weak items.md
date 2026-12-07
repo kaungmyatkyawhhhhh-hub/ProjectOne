@@ -69,3 +69,22 @@ The v2 Gym League-style badges (`Art/StorePasses/v2/out/<key>.png`, see ids.md "
 - **Dev products (11):** North Star (Limited), Starter Pack, Premium Pack, Small / Medium / Large Coin Pack, Shake Bundle, DNA Token, DNA Tokens X3, Candy Canes x150 / x500 / x1600.
 - **Not changed** (no v2 art): Server Boost, Restore a present, Endless Stamina, Instant Stamina Refill, Quest Reroll, the supplements / serums / Pump Shop bundles, the alter skins.
 - **Creator Hub tip:** the Save button's ref changes between pages; clicking the button whose text is "Save" by script after the file upload works on every page.
+
+## 11 more items created (7 Dec, founder GO, creator-hub-ids worker)
+Specs from Decisions "7 Dec: Honest psychology tricks" / `Config.Monetization`. Created in the owner's Chrome; every save confirmed in the Creator Hub list.
+
+| Config key | Type | Id | Price | Managed pricing |
+|---|---|---|---|---|
+| VipCoinsPack ("VIP + 2X Coins") | Game pass | 2109704809 | 329 (on sale) | ON |
+| CoinsHuge ("Huge Coins") | Dev product | 3741030429 | 699 | ON |
+| Deal_GymRatDay ("Gym Rat Day") | Dev product | 3741030522 | 229 | **OFF** |
+| Deal_TitanDay ("Titan Day") | Dev product | 3741030546 | 349 | **OFF** |
+| Deal_PowerDay ("Power Day") | Dev product | 3741030630 | 99 | **OFF** |
+| Deal_StaminaDay ("Stamina Day") | Dev product | 3741030667 | 99 | **OFF** |
+| Gift_Pumped ("Gift: Pumped") | Dev product | 3741030752 | 39 | ON (matches the pass) |
+| Gift_DoubleCoins ("Gift: 2x Coins") | Dev product | 3741030779 | 149 | ON |
+| Gift_DoubleGains ("Gift: 2x EXP") | Dev product | 3741030851 | 249 | ON |
+| Gift_AutoLift ("Gift: Auto Rep") | Dev product | 3741030873 | 249 | ON |
+| Gift_VIP ("Gift: VIP") | Dev product | 3741030897 | 299 | ON |
+
+Icons: requested from store-pass-hero (v2 badges: bundle_vip_2x_coins, coins_huge, the 4 deals, 5 gift badges); uploaded when they land.
