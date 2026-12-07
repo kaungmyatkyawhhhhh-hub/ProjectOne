@@ -144,12 +144,37 @@ REG = {  # per region: live mesh used for the bake, physical circumference/lengt
     "calf":    dict(live="RightLowerLeg__Calves", circ=2.6, length=0.9, trunks=6, width=9.0, vlen=440),
     # multi-piece / unified regions (cyl2.py): circ/length measured from the mesh
     "thigh":   dict(pieces=["RightUpperLeg__Quads", "RightUpperLeg__Hamstrings", "RightUpperLeg__Glutes"], trunks=5, width=9.0, vlen=440),
+    "waist":   dict(obj="LIVE__Waist.obj", trunks=3, width=7.0, vlen=300, gw=0.0, cw=0.7, blur=20, bias=0.15),
+    "torso":   dict(npz=True, trunks=4, width=8.0, vlen=300, gw=0.6, cw=0.6, blur=26, bias=0.2),
     "upperarm": dict(pieces=["RightUpperArm__Unified"], trunks=5, width=10.0, vlen=440, gw=0.6, cw=0.6, blur=30, bias=0.22),
 }
 
 def build(look, region):
     L = LOOKS[look]; R = REG[region]
-    if "pieces" in R:
+    if R.get("obj"):
+        import waist as wz
+        rect = wz.RECT
+        L_ = open(os.path.join(HERE, "out", "cyl", region, R["obj"])).read().splitlines()
+        P = np.array([[float(x) for x in l.split()[1:]] for l in L_ if l.startswith("v ")])
+        UV = np.array([[float(x) for x in l.split()[1:]] for l in L_ if l.startswith("vt")]); UV[:, 1] = 1 - UV[:, 1]
+        T = np.array([[int(c.split("/")[0]) - 1 for c in l.split()[1:]] for l in L_ if l.startswith("f ")])
+        grow = np.zeros(len(P)); PM = P
+        a, b = np.ptp(P[:, 0]) / 2, np.ptp(P[:, 2]) / 2
+        R = dict(R, circ=math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b))), length=np.ptp(P[:, 1]))
+    elif R.get("npz"):
+        import torso as tz
+        rect = tz.RECT
+        d = np.load(os.path.join(HERE, "out", "cyl", region, "mesh.npz"))
+        P0, T0, D0 = d["P"], d["T"], d["D"]; PM0 = P0 + D0
+        # per-corner (the torso keeps seam / wide faces as own-corner faces): every corner is its own raster vertex
+        UV = d["UC"].reshape(-1, 2); T = np.arange(len(UV)).reshape(-1, 3)
+        P = P0[T0].reshape(-1, 3); PM = PM0[T0].reshape(-1, 3)
+        grow = d["G"][T0].reshape(-1)          # each muscle normalised on its own (pecs/abs peak like the lats)
+        NB = None
+        a, b = np.ptp(PM0[:, 0]) / 2, np.ptp(PM0[:, 2]) / 2
+        R = dict(R, circ=math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b))), length=np.ptp(PM0[:, 1]))
+        conc_v = concavity(PM0, vnormals(PM0, T0), T0)
+    elif "pieces" in R:
         import cyl2
         rect = cyl2.REG2[region]["rect"]
         P, grow, UV, T, NB, PM = live_multi(region, R["pieces"])
@@ -159,7 +184,7 @@ def build(look, region):
         P, M, UV, T, NB = live_mesh(region, R["live"])
         grow = np.linalg.norm(M - P, axis=1); PM = P
     # creases from the FLEXED shape (that is where the muscle forms are); normals from it too
-    conc = concavity(PM, vnormals(PM, T) if "pieces" in R else NB, T)
+    conc = conc_v[T0].reshape(-1) if R.get("npz") else concavity(P, vnormals(P, T), T) if R.get("obj") else concavity(PM, vnormals(PM, T) if "pieces" in R else NB, T)
     g_img, msk = raster(UV, T, grow); c_img, _ = raster(UV, T, conc)
     g_img = dilate(g_img, msk); c_img = dilate(c_img, msk)
     # island pixel box
@@ -168,7 +193,7 @@ def build(look, region):
     ph = y1 - y0
     # peak field: growth (normalised) minus creases, smoothed a bit (no polygon edges)
     gi = g_img[y0:y1, x0:x1]; ci = c_img[y0:y1, x0:x1]
-    gi = (gi - np.percentile(gi, 3)) / (np.percentile(gi, 97) - np.percentile(gi, 3) + 1e-9)
+    gi = (gi - np.percentile(gi, 3)) / (np.percentile(gi, 97) - np.percentile(gi, 3) + 1e-9) if np.ptp(gi) > 0 else gi
     ci = gaussian_filter(ci, 6); ci = ci / (np.percentile(np.abs(ci), 97) + 1e-9)
     gw, cw, bl = R.get("gw", 0.85), R.get("cw", 0.35), R.get("blur", 22)
     peak = np.clip(gaussian_filter(gi, bl) * gw - gaussian_filter(ci, 12) * cw + R.get("bias", 0.1), 0, 1)   # geometry only, smooth

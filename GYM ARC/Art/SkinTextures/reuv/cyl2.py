@@ -112,8 +112,9 @@ def main(regions):
                 tlo, thi = tP.min(0), tP.max(0)
                 for p in sorted(glob.glob(os.path.join(remap.EXP, pat.format(S=S)))):
                     V, Tt, F, head = remap.read_obj(p)
-                    lo, hi = V.min(0), V.max(0)
-                    Va = tlo + (V - lo) / (hi - lo) * (thi - tlo)       # aligned copy (only for the UVs)
+                    Vt = V * cu.STAGE_TURN
+                    lo, hi = Vt.min(0), Vt.max(0)
+                    Va = tlo + (Vt - lo) / (hi - lo) * (thi - tlo)       # aligned copy (only for the UVs)
                     u, v = cu.cyl_coords(Va, left, c, y0, y1)
                     fv = np.array([[cr[0] - 1 for cr in f] for f in F])
                     Uc, cross = cu.fix_seam_faces(u[fv])

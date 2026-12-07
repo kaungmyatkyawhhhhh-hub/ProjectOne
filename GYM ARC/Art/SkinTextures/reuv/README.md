@@ -32,3 +32,9 @@ Decision + founder conditions: `GYM ARC/Decisions.md` (2026-12-07, plan B).
 - Studio swap (only after the founder says the pre-ad-test publish is out): new MuscleData chunks (keep the old modules in
   ServerStorage), stage meshes via Studio's 3D Importer (creator = group; NOT Open Cloud FBX: boxes in Play),
   MuscleRig: pick `<look>_A/_L/_T` per part. Forearm first, end to end in Play (growth, other players, statue, mirror).
+
+## Status 8 Dec 2026 (all body regions unwrapped, Frost Titan maps v2)
+- Unwrapped: forearm, calf (cyl_unwrap.py), thigh group + upper arm (cyl2.py), torso (torso.py: new `__uvfix`, no vertex split; U = ellipse arc length, V = geodesic from the bottom rim, 349 own-corner faces), waist (waist.py: SnatchedLowerTorso 117 -> 137 verts).
+- **Stage meshes sit rotated 180 deg about Y vs the live meshes** (shape fit; torso front normals face +Z). All unwraps now compute stage UVs on the turned copy (`cu.STAGE_TURN`). Torso stages take UVs from the live torso grown to that stage (k=4 nearest, circular U average).
+- Maps: make_region_maps.py (all 6 regions, gradient from the FLEXED geometry, per-muscle normalised growth on unified meshes) -> make_atlas.py -> maps/frosttitan/{A,L,T}_{color,normal,rough}.png. Sheet: check/ft_all_regions_v2.png.
+- Swap-time code notes: (1) unified meshes (upper arm, torso) go through MuscleRig `faceUVs` (SEAM_UV 0.035 collapse): torso is safe via own-corner faces; the upper arm needs the rule off for re-UV looks (its seam is split). (2) MuscleRig picks `<look>_A/_L/_T` per part. (3) Torso: replace MuscleData `UpperTorso__Unified__uvfix` (+ chunks) with out/cyl/torso/uvfix.json; keep the old one in ServerStorage.

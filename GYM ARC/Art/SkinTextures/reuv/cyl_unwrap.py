@@ -18,6 +18,9 @@ import remap
 
 HERE = remap.HERE
 OUTC = os.path.join(HERE, "out", "cyl")
+# Stage meshes (LimbStages / BodyStages OBJ) sit rotated 180 deg about Y relative to the live MuscleData meshes
+# (shape fit, 8 Dec: forearm 0.03 rotated vs 0.14 as-is; torso front normals face +Z). UVs are computed on the turned copy.
+STAGE_TURN = np.array([-1.0, 1.0, -1.0])
 PERIOD = 0.94          # fraction of the island rect width used by one full turn
 # per region: atlas rect (u0, v0, u1, v1) and which live meshes / stage file globs belong to it
 CYL = {
@@ -93,8 +96,9 @@ def do_stage(path, rect):
     V, T, F, head = remap.read_obj(path)
     name = os.path.basename(path)
     left = "left" in name.lower()
-    c, y0, y1 = frame(V)
-    u, v = cyl_coords(V, left, c, y0, y1)
+    Vt = V * STAGE_TURN
+    c, y0, y1 = frame(Vt)
+    u, v = cyl_coords(Vt, left, c, y0, y1)
     fv = np.array([[cr[0] - 1 for cr in f] for f in F])
     Uc, cross = fix_seam_faces(u[fv])
     uu, vv = to_rect(Uc, v[fv], rect)
