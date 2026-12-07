@@ -1234,3 +1234,10 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - No flat images in a row, no same-size camera-facing discs. Vary depth, size and height, and keep motion.
   - When a look is wrong, fix the shared builder for every aura, not only the one item.
 - **Same day, the "SATURDAY DROP · SAT 12 DEC" pill (owner: "these look very bad"):** a flat dark pill with a hairline gold border and thin text is a placeholder. Chips use the kit's finished badge: lit top, inner rim, dark lip, bold white stroked text, the event colour, an icon, and a real countdown with a shine. Fix every chip built the same way in the same pass.
+
+## 7 Dec 2026, GYM ARC: muscle skin textures (owner: "always ugly", then smooth = "even worse")
+- **What felt bad:** first the painted skin maps (crack webs, flecks, drawn striations: Frost Titan's legs). Then a plain smooth blue body (seen while the maps were still loading): "smooth blue look even worse, no vascularity or anything or gradients or texture-materials".
+- **Cause:** the painted maps were wallpaper. The pattern was the same size everywhere and ran across the muscles, with high-frequency noise. My first fix went to the other extreme (clean flat colour, no normal map), which is the "smooth" look the owner hates even more.
+- **Fix:** a rich PBR recipe. Veins are smooth tapered tubes in the NORMAL map, laid along the limb (the body UVs run image-Y along the limb). A colour depth gradient goes from deep in the hollows to light on the highs, with a faint subsurface tint along the veins. Roughness splits wet gloss on the highs and veins from matte frost in the hollows. Frost Titan comes first, shown as old | smooth | rich before rolling out.
+- **Rule:** never answer "this texture is ugly" with "no texture". Premium = relief + gradient + material that follow the body; cheap = drawn lines, noise, or flat paint. Also, never judge or report a skin frame before its maps have loaded (preload the maps).
+
