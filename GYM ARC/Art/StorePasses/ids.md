@@ -31,3 +31,14 @@ Same ChatGPT chat, sheet 5 (`raw/passart_sheet5_raw.png`, 3 in a row). Replace t
 | CanePack1600 | cane_pack_1600 | rbxassetid://130192232153408 | 512x512 | big heap of canes + red gift box on top |
 
 Cutter fix for this sheet: the navy-halo un-mix now also runs next to enclosed pockets (inside a cane hook), not only next to the border background. The 8 pass PNGs in `out/` are the exact uploaded versions.
+
+## PUMPED + bundle (7 Dec, store-design, for payer-conversion's new passes)
+| pass (Config key) | key | id | size | notes |
+|---|---|---|---|---|
+| Pumped (+15% EXP forever, 39) | pass_pumped | rbxassetid://128686479174016 | 512x512 | gold flexed-bicep trophy, red sweatband + base, red flame licks. ChatGPT sheet 6 (`raw/passart_sheet6_pumped_raw.png`, option A; B = `out/pumped_b.png`, arm + dumbbell + up-arrow, unused) |
+| AutoGainsPack (AUTO + 2X EXP bundle, 349) | pass_bundle_auto_2x | rbxassetid://93214825276344 | 768x512 | the two approved icons joined by a chunky gold "+" (`bundle_art.py`), Gym League's A + B card |
+
+## NORTH STAR (7 Dec, for creator-hub-ids worker: 799 R$ limited Christmas aura dev product)
+| product | key | id | size | notes |
+|---|---|---|---|---|
+| NorthStar (dev product icon) | north_star | rbxassetid://86847383026581 | 512x512 | `GA_product_north_star`. 8-point star: warm gold gem core, icy-blue crystal points with frost, 2 snowflakes, red ribbon bow at the bottom. Reads inside a circle crop (`preview_northstar.png`). ChatGPT sheet 7 (`raw/passart_sheet7_northstar_raw.png`), same chat + gift style refs. Approved, delivers 512x512. |
