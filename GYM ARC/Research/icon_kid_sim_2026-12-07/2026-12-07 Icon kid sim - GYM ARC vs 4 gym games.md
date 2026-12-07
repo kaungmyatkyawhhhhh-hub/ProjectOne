@@ -30,6 +30,23 @@ A runs: 25/80. C runs: 25/80. Gym Star was also the most common second choice in
 - **Gym League:** anime power look. Skips: dark and messy at small size; "is it even a gym game?".
 - **Silver's Gym:** premium physique. Skips: too dark, no face, logo hard to read.
 
+## Round 2: no bias, no shared memory (owner: "no bias or kid keeping memory")
+Problems with round 1: ChatGPT's account memory is on (it may know GYM ARC from earlier chats), and one answer wrote all 40 kids, so it could balance the votes.
+- Fix: **24 separate agents**, one kid each. Each had a fresh context, no memory and no project info, and was never told any game is ours. Each got its own persona and its own row (`indep/row_01..24.png`, our icon spread across all 5 slots: 4-7 times each). It answered with one line: first, why, second.
+- Results (`indep/results.json`):
+
+| Game | 1st picks | 2nd picks | Top-2 |
+|---|---|---|---|
+| **GYM ARC** | **14 (58%)** | 5 | 19 |
+| Gym Star Simulator | 4 | 12 | 16 |
+| Power Lifters | 3 | 6 | 9 |
+| Gym League | 3 | 0 | 3 |
+| Silver's Gym | 0 | 1 | 1 |
+
+- Who picked GYM ARC: young and casual kids, girls, small phones, the Christmas fans, and even 2 of the simulator grinders ("santa gym guy looks fun and the dumbbells look huge").
+- Who didn't: older and real-gym players picked Power Lifters ("looks like a real lifting game, 500 KG, not kiddy"); anime fans and the dark-taste 14-year-old picked Gym League ("dark and hardcore, other ones are babyish"); grinders who want numbers picked Gym Star ("+500 popups, looks OP").
+- Caveat: all 24 kids are the same AI model, so their tastes are less varied than real kids. Both rounds still agree on the order: GYM ARC > Gym Star > Power Lifters ≈ Gym League > Silver's Gym.
+
 ## Takeaways
 1. Our icon wins first clicks in every order: bright + face + seasonal beats dark/realistic in this genre.
 2. A vs C: same first-click score (13/40 in both). The tiny kid doesn't help, so keep **A** (cleaner, the one-hero icon rule).

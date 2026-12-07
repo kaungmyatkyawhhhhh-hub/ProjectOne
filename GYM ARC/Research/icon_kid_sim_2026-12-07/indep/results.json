@@ -1,0 +1,136 @@
+{
+ "picks": [
+  [
+   "1",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "2",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "3",
+   "Gym League",
+   "GYMARC"
+  ],
+  [
+   "4",
+   "GYMARC",
+   "Power Lifters"
+  ],
+  [
+   "5",
+   "Power Lifters",
+   "GYMARC"
+  ],
+  [
+   "6",
+   "Gym Star Simulator",
+   "GYMARC"
+  ],
+  [
+   "7",
+   "Gym Star Simulator",
+   "Power Lifters"
+  ],
+  [
+   "8",
+   "Gym Star Simulator",
+   "GYMARC"
+  ],
+  [
+   "9",
+   "Power Lifters",
+   "Gym Star Simulator"
+  ],
+  [
+   "10",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "11",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "12",
+   "GYMARC",
+   "Power Lifters"
+  ],
+  [
+   "13",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "14",
+   "Gym League",
+   "Silvers Gym"
+  ],
+  [
+   "15",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "16",
+   "Power Lifters",
+   "GYMARC"
+  ],
+  [
+   "17",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "18",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "19",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "20",
+   "GYMARC",
+   "Power Lifters"
+  ],
+  [
+   "21",
+   "Gym Star Simulator",
+   "Power Lifters"
+  ],
+  [
+   "22",
+   "GYMARC",
+   "Gym Star Simulator"
+  ],
+  [
+   "23",
+   "Gym League",
+   "Gym Star Simulator"
+  ],
+  [
+   "24",
+   "GYMARC",
+   "Power Lifters"
+  ]
+ ],
+ "first": {
+  "GYMARC": 14,
+  "Gym League": 3,
+  "Power Lifters": 3,
+  "Gym Star Simulator": 4
+ },
+ "second": {
+  "Gym Star Simulator": 12,
+  "GYMARC": 5,
+  "Power Lifters": 6,
+  "Silvers Gym": 1
+ }
+}
