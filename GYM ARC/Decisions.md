@@ -2821,3 +2821,18 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** `StarterPlayer.StarterPlayerScripts.AdventClient`, in the pack loop (Folder "Value10" > ValueTag) and cardRow `1,-44`. Saved v3033. Screenshot: `Screenshots/store_v10_2026-12-07/cane_packs_value_labels.jpg`.
 - **Checked:** in Play on PC; the labels don't overlap the cards. The window scales evenly on phone. Prices are unchanged.
 - **Don't:** type the percent in by hand, or show "best value" on a pack that isn't.
+
+## 7 Dec 2026 (v11): lime green buttons, the READY pill, pack tags moved onto the packs, TRY removed
+- **Decision:**
+  - (1) Every GREEN badge, pill and rarity tag (Kit.Badge, Kit.RarityTag), the green slab and the Go button are bright lime: #8CFF3A at the top to #3FCF1A, a short darker lip, edge #0E3A07, and 6 px corners instead of a full pill. The lever is `Kit.IsLime` / `Kit.Lime`; Theme.Gradients.Go is the same lime.
+  - (2) The Christmas "1 READY!" / "CANDY CANES" pill: its right end follows the red X's real left edge, at least 10 px apart. The gift/cane sits at least 6 px in (padding 15/16).
+  - (3) The cane pack value labels are now slanted kit tags (Kit.SlantTag: lime BONUS, gold BEST VALUE) sitting ON the 500 and 1,600 pack buttons' top edges. The plate fits the words. The two pack buttons are 126 wide.
+  - (4) The North Star feature card has no TRY slab.
+- **Reason:**
+  - Owner on the pill: "should be more bright lime green and less rounded corners" and "see this one is something wrong with it".
+  - The founder saw the +10%/+30% labels read as belonging to the Gingerbread/Frost Titan cards.
+  - Owner: "we should remove TRY".
+- **Where:** Kit, Theme, AdventClient, StoreClient (saved v3037). Patch: `Art/StorePasses/patch_lime_v11.lua`, plus two follow-ups in AdventClient (tag fit, pill padding). Before/after: `Screenshots/lime_v11_2026-12-07/`.
+- **Checked in Play (PC):** Christmas Calendar (READY pill, OPEN! chip), Rewards (packs), Store Passes (lime buy bars, OWNED chips), Store Auras (no TRY), Quests Daily/Streak (no green, unchanged).
+- **Phone:** the pill's gap and icon inset were measured at a shrunk UIScale only (10 px gap, 7 px inset). There's no true phone emulation for this window.
+- **Don't:** go back to full-pill green, or put value labels in the gap between the shop cards and the packs.
