@@ -13,6 +13,8 @@ Context: live build v2872 (WINTER LIFTS phase 2 live since v2871). Earlier: D1 ~
 
 **Owner (7 Dec):** "our biggest problem for monetization rn is that people spend alot like 500-600 robux average but only 0.24% of the players are payers". So the average spend per payer is high and the problem is how MANY buy: we need a cheap, great-value first purchase at a need moment, not higher prices.
 
+**Owner (7 Dec, late):** "im gonna spend 300 usd in ads soon. so the DAU rn is before ads". So today's DAU, payer rate (0.24%) and playtime (9 min) are the PRE-ADS BASELINE. Ad players behave differently (earlier churn, lower payer rate), so compare the same metrics for the ad days against this baseline, not against each other. Before the ads start: the phone fixes, Store, Starter and playtime work must be published and checked live, so the paid traffic meets the best build. The 10 ad creatives are ready in `GYM ARC/Marketing/ads_2026-12-07/final` (nothing uploaded, nothing spent).
+
 **What this means:** both gaps are big. Playtime first (a player who leaves at 9 min never meets most offers), and conversion in parallel (the first purchase moment).
 
 Work started from this: see [[Decisions]] 7 Dec "Benchmarks: payer conversion + playtime pushes".
