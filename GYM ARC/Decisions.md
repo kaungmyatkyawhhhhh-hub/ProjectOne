@@ -2029,3 +2029,51 @@ Study: [[2026-12-07 GYM ARC - Progress bar study]] (images in `Research/progress
   **Checked:** Play at 896x414; zoomed before/after sheet; text and fonts unchanged.
   **Don't:** make a chip from BackgroundTransparency + UICorner only; put UIPadding on the badge frame itself (it insets the painted rim: pad the word); tint the edge in the chip's own dark shade at <=18 px (muddy).
   **Left:** Ranks window "NOT LIFTED YET" value strips (row strips, not chips) are still plain.
+
+## 7 Dec: LIMITED items with a real global stock (worker payer-conversion, saved v2912, NOT published)
+Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. Founder line: real global scarcity only. Study: [[2026-12-07 GYM ARC - Limited items (study, design, sim)]].
+
+- **Decision.** The first limited is **North Star**:
+  - a Christmas aura, look only (no perk);
+  - **25 numbered copies at 799 R$**, one per player;
+  - on sale until 7 Jan 2027 00:00 UTC (Advent.EndsAt) or sell-out, then never again.
+
+  **Rules for every limited (in `Config.Limiteds`):**
+  1. one true global stock (DataStore record via UpdateAsync + MemoryStore live copy);
+  2. the stock is fixed the first time it goes on sale and is never raised; no restock, no rerun under any name;
+  3. cosmetic or prestige only, never power;
+  4. a real end date;
+  5. no pushy words;
+  6. a unit is reserved before the prompt opens, so it can't be sold twice;
+  7. exploit or second-copy receipts get fallback items, never a copy over the stock.
+- **Reason.**
+  - Gym League sells power limiteds; we don't.
+  - Roblox rules ban fake scarcity and timers that restart.
+  - Sim at 1,469 DAU: ~7-19 copies sell in 30 days, so a 2,000 stock would sit at "1,987/2,000" (true but not scarce). 25 runs down visibly and can sell out.
+  - Revenue +40% p50 in the sim; realistically +10-25% while on sale (the sim doesn't take budget away from other purchases).
+- **Where:**
+  - `ReplicatedStorage.Shared.Config.Limiteds` (new);
+  - `ServerScriptService.Server.LimitedService` (new);
+  - `Main` (OPTIONAL_SERVICES);
+  - `Config.Monetization` (limited products, store = false);
+  - `MonetizationService` (`grantProduct(..., purchaseId)`, product.limited branch);
+  - `Config.Auras` (NorthStar, tier 4, unlock type "limited");
+  - `Calc/revenue/limited_sim.py` / `.txt`.
+- **Checked:** Studio Play, Studio-only store:
+  - reserve → receipt → serial #1, aura worn, 24 left;
+  - the same receipt 3x = one copy;
+  - an owner's second purchase → fallback;
+  - sold out → reserve refused + receipt → fallback;
+  - a raised Config stock ignored with a warning.
+
+  Not checked: a real purchase prompt (no product id yet), two servers at once (UpdateAsync is the guarantee), the card (not built yet).
+- **Don't:**
+  - raise a stock after launch;
+  - reuse a limited's key or name;
+  - give a limited a perk;
+  - show a counter that isn't the server's attribute;
+  - write "only X left, hurry" or a countdown that restarts;
+  - turn on managed pricing for a limited product.
+- **For the founder:** create the "North Star (Limited)" developer product (799 R$, managed pricing OFF) and paste its id into `Config.Limiteds` (`id = 0` keeps it hidden). Set it not-for-sale after the event.
+  - offer-design builds the card ("12 / 25 left", "#7 of 25", Ends 7 Jan, SOLD OUT / ENDED); the API is in the study note §5.
+  - The North Star needs its own VFX look and orb (placeholders: the royal preset and icon).

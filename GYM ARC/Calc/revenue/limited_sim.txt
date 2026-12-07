@@ -1,0 +1,18 @@
+BASE (no limited): earned p50 19,202 / 30 days, payer conv 0.25%
+
+case                                                     sold p10-p50-p90 sell-out day p50     +earned p50 (p10..p90)    conv
+-- stock size (799 R$, mid appeal, +15% scarcity lift) --
+stock 10                                                 7-  10-  10       23 (27/40 runs)   +28.7% (+13%..+48%)  0.26%
+stock 15                                                 7-  13-  15        25 (7/40 runs)   +39.6% (+13%..+60%)  0.26%
+stock 25                                                 7-  13-  19                 never   +40.3% (+13%..+60%)  0.26%
+stock 50                                                 7-  13-  19                 never   +40.3% (+13%..+60%)  0.26%
+stock 2000                                               7-  13-  19                 never   +40.3% (+13%..+60%)  0.26%
+-- price (stock 25) --
+price 499 x 25                                          10-  15-  20                 never   +29.9% (+4%..+51%)  0.26%
+price 799 x 25                                           7-  13-  19                 never   +40.3% (+13%..+60%)  0.26%
+price 1199 x 25                                          6-   9-  12                 never   +42.9% (+12%..+60%)  0.26%
+-- appeal guesses (799 x 25) --
+low appeal (value 1.1, no lift)                          6-   9-  12                 never   +28.3% (+3%..+44%)  0.26%
+high appeal (value 1.8, +30% lift)                      10-  15-  20                 never   +46.1% (+18%..+71%)  0.26%
+-- shown only in the event shop + Store (impulse 0.15) --
+799 x 25, low reach                                      3-   7-  10                 never   +16.9% (-3%..+37%)  0.25%
