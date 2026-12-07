@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours) | Since: 2026-12-07 15:39 UTC | Status: WAITING (after queue: skin-textures, overlap-audit, north-star) | Doing: offline patch v12c
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:37 UTC | Status: WORKING | Doing: Play booth old|smooth|rich Frost Titan + before shots of all looks (read-only Play, booth parts in Play only), MuscleRig preload patch
 Holder: worker north-star (founder: stand v5 text polish) | Since: 2026-12-07 15:40 UTC | Status: WAITING (after queue) | Doing: offline; next: short hold to enlarge board captions + header count/price (Gemini: 8-12 px, too small on phone)
 Holder: worker store-design (founder+owner: North Star card rebuild + v12 fancy/slabs/gift + cane pack row) | Since: 2026-12-07 15:21 UTC | Status: DONE 15:36 UTC, saved v3050 (Edit, Test* clear, not published) | Done: patch v12b (Kit art slabs, GiftTile, card, cane row), Play check, save
