@@ -26,7 +26,7 @@ The overhead "nameplate" is the **TitleTag** billboard (`OverheadTitleClient` st
 | Winter Legend II | 10,000 lifted | The same aura **grows to stage 2** (snow swirl, ice sparks) + **+1% EXP** (total +2%) | 18 / 22 Dec | — |
 | Winter Legend III | 20,000 lifted | **Stage 3** (gold-ice storm) + **+1% EXP** (total +3%) + Roblox badge "Winter Legend 2026" | **30 Dec / 6 Jan** | — |
 | Sat 19 Dec grinder drop (was "Elf Trainer 900") | 2,500 | A cosmetic on the character (Elf Trainer skin or a wearable) | 20 / 23 Dec | — |
-| **Frost Mantle**, Climb step 4 (the showpiece) | **10,000** (alternative 12,000) | A big ice cape on the back. Blender mesh, smooth premium wearable with a bone chain so it sways when you walk (wearable rule), frost shimmer. Shown on its own step above the Crown | **~1 Jan** (12k: 4 Jan) / not reached at 0.5 | — |
+| **Frost Mantle**, Climb step 4 (the showpiece) | **10,000** (alternative 12,000) | A big ice cape on the back. HIGH-detail Blender mesh (not low-poly, see Model detail), bone chain so it sways when you walk, frost shimmer. Shown on its own step above the Crown | **~1 Jan** (12k: 4 Jan) / not reached at 0.5 | — |
 | Sat 2 Jan goodbye drop | 300 | A cosmetic for everyone | 2 Jan | ✅ |
 | CANES LIFTED board (event only) | top 100 on 6 Jan | A spot on the board (Hall of Fame board kit, in the Winter Yard) + Roblox badge "Top 100 · Winter 2026" | live rank to the last day | can climb too |
 
@@ -47,6 +47,16 @@ The overhead "nameplate" is the **TitleTag** billboard (`OverheadTitleClient` st
 - "Every cane you lift counts: 5k / 10k / 20k = the Winter Legend aura grows + EXP."
 - "Frost Mantle: the top of the Climb."
 - "Top 100 lifters on 6 Jan get a badge."
+
+## Model detail (owner rule, 7 Dec: "for skins we shouldnt do low poly. theyre designed to be rare and only a few people in the server will wear it")
+Every rare wearable or aura model in this plan is **HIGH-detail, not low-poly**. That covers the Frost Mantle, the Saturday 19 Dec grinder drop if it's a wearable or skin, and any mesh parts of the Winter Legend aura stages.
+- **Shape:** smooth-shaded, or finely bevelled hard edges. Never faceted paper-craft.
+- **Materials:** real materials (SurfaceAppearance colour + normal maps, ice / velvet / metal) plus glow (Neon accents, light, emitters).
+- **Budget:** up to ~10-20k tris per item.
+- **LOD:** a lighter mesh beyond ~60 studs, so a full server stays smooth.
+- **Pipeline:** roblox-3d-model-from-sheet (sheet first). The Mantle follows the wearable rules: one skinned mesh, a bone chain so it sways, colour + normal maps baked at 2048 → 1024.
+- **Judge it in Play** next to the Santa Hat and Frost Titan from the game camera.
+- Low-poly stays for world props and decor only.
 
 ## My pick
 - **Legend track + Frost Mantle at 10,000 + the board**, with the Saturday 19 Dec drop at 2,500.
