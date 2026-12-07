@@ -1983,3 +1983,20 @@ Owner data: payers spend ~500-600 R$ each but only 0.24% pay, so the work is tur
   - the bundle ladder in the Store BOOSTS tab (needs art);
   - Aura Pack TRY ON.
   **ASK OWNER:** alter skins back in the Store? (SKINS tab removed 27 Oct.)
+
+## 7 Dec: Playtime push: ROLL NOW card at spurt steps, come-back card to 30 min, guides spaced, Session analytics (worker playtime, saved v2902, NOT published)
+Study: [[2026-12-07 GYM ARC - Playtime study]] (average visit 9 min, top 10% 30).
+- **Decision:** new `StarterPlayerScripts.RollNowClient`: the MiniOffer kit card "FREE ROLL!" / "ROLL A TRAINER!" with a wobbling trainer tile and one ROLL NOW button (= `UIBus.OpenRoll`, the Agency roll on the spot). Shows when a free roll arrives (50% step, gifts) and at 25/75/90% steps if coins >= RollCost (at most every 150 s).
+  **Reason:** steps paid coins a kid no longer feels; the free roll sat in menus. A roll is the game's best "new thing". Sim: 9.1 → 12.7 min.
+  **Where:** RollNowClient; `Analytics.OFFERS.RollNow`.
+  **Checked:** Play test: waits for the Agency window to close, then shows; tap opens the roll; Offer_Shown/Tapped_RollNow log.
+  **Don't:** show it in the tutorial/chapter, over a window, a Dex line or another small card (its calm() gate). Don't make it a paid offer.
+- **Decision:** ComeBackClient's "COME BACK TOMORROW" card waits 30 min (was 10).
+  **Reason:** at minute 9-10 it read as "you're done" right when kids are deciding to stay.
+  **Don't:** move it back under 30 without the Session funnel saying so.
+- **Decision:** Config.Guides Gap 120 (was 45), BigGap 150 (was 60).
+  **Reason:** minute 5-6 after GS2: Inventory tour, Genetics, Dex line, arrows, SKIP and the friend card all at once.
+- **Decision:** new `ServerScriptService.SessionAnalytics`: funnel **Session** (Joined, 3, 5, 10, 15, 20, 30, 45, 60 min; one funnel session per visit) and custom event **Session_End** (value minutes; fields: bucket, stage "GS3 50-75" / "tutorial:<id>" / "Alter n", "machine"/"free"). MachineService sets player attribute `OnMachine` while seated (for that field).
+  **Reason:** the dashboard showed only averages; we need where visits end.
+  **Don't:** add funnels without counting: Roblox shows at most 10 and this is about the 10th (Onboarding, FirstGrowthSpurt, NextGrowthSpurt, Progression, Intro, Store, PlateShop, Advent, Loading, Session). Payer-conversion: check before adding one.
+- **Studio gotcha:** Analytics was open in a script editor tab, so setting `.Source` did NOT reach Play. Fixed with `ScriptEditorService:UpdateSourceAsync`. Use it for scripts that may be open.
