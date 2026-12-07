@@ -1209,3 +1209,15 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **What went wrong:** a new side spot for the follower trainer first landed inside Benny (an NPC), then with a Hack Squat bar sleeve through his chest. Caught in Play, before saving.
 - **Cause:** `GetPartBoundsInBox` / raycasts only see parts with CanQuery on. Plates, sleeves and end caps have CanQuery off (on purpose, for camera rays), and NPC bodies are not CanCollide, so a "CanCollide parts in the box" test calls those spots free.
 - **Rule:** any code that places a character or prop at a computed spot checks three things: walls (CanCollide query), bodies (any Humanoid model nearby), and CanQuery-off visuals (the machine / prop model's bounding box). Then look at the result from the player camera before calling it done.
+
+## 7 Dec 2026, GYM ARC: North Star said "look only" (owner: "NOO, players wont buy if its look only")
+- **What felt bad:** the 799 R$ limited's card, Config text and Creator Hub description all said "Look only: no stat boost". The old rule was "limiteds are prestige, never power". Nobody pays 799 for a look they can't explain.
+- **Cause:** a kid-safety rule (no pay-to-win) was applied as "no value at all". It was never checked against what makes a kid press BUY.
+- **Fix:**
+  - North Star gives +100% EXP, 2X Coins and Starlight (+10% EXP for everyone near you). It ADDS, so late-game boards stay fair.
+  - The card leads with those numbers, then "At most 500 will ever exist".
+  - The Creator Hub description was rewritten too.
+- **Rule:**
+  - A paid item's text leads with what it DOES (numbers + its unique perk), then the scarcity line. Never "look only" or "cosmetic" on a paid card.
+  - Keep power fair by how it stacks (additive), not by making it worthless.
+  - When the text changes, change it everywhere it lives: Config, Store card, Creator Hub product description, toasts.
