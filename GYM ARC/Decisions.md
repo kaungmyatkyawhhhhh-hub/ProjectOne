@@ -12,6 +12,16 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 SATURDAY tab, founder review round 2: v6 pictures, a locked countdown button, one date, perk chip (v2983)
+Founder, on saturday_after_844: old Candy Cane portrait (flat peppermint discs), "OPENS SAT 12 DEC" was a plain dark slab, the date showed three times, the hotbar showed through the window, the perk was small grey text.
+- **Decision:**
+  - Candy Cane card = the v6 card (v2981); the Climb's Blizzard Aura = the transparent v6 icon cut (a square card looked wrong next to the scarf and crown cutouts). No other aura picture in the Christmas window (Rewards / Calendar use kit icons);
+  - before a drop opens, the button is the kit's chunky Quiet button with a gold padlock and the one live countdown, "OPENS IN 4D 15H" (the kit's locked look, like MachineHud's Auto train + lock). The red badge only says SATURDAY DROP; the calendar page holds the date; the green FIRST DROP IN badge hides until the first drop is open (then it counts to the next one);
+  - under the name: the description as one readable line (Title 15, light), then EPIC + the perk as a Kit.Tag chip ("+5% EXP"). Built from `item.line` split on " · ".
+- **HUD behind the window:** HudAside already hides the hotbar, BOOSTS and NEXT GOAL when the Christmas window is open (checked: hidden in both new shots). The old shot was taken mid-fade.
+- **Checked:** Play at 844x390 and 1920x1080 (Screenshots/2026-12-07 christmas-pills/saturday_fix2_*.jpg, climb_blizzard_v6_1080.jpg). 0 script errors. Saved v2983, not published.
+- **Don't:** use the "Disabled" / "Flat" style for a locked buy button (it draws a flat slab); a padlock icon inside a Kit.Button needs a ZIndex above the button face.
+
 ## 2026-12-07 Aura v6: stray streaks removed, Store icons + cards re-rendered in the v6 look (v2981)
 Founder review of v6: thin grey/white vertical streaks above and beside the shoulders (Candy Cane, Blizzard, Inferno 3/4).
 - **Decision:**

@@ -70,7 +70,7 @@ def card(name):
     out = Image.alpha_composite(out, Image.fromarray(np.dstack([np.broadcast_to(c, (S, S, 3)), h * 255]).astype(np.uint8), "RGBA"))
     return Image.alpha_composite(out, fig).convert("RGB")
 
-CARDS = ["Inferno", "BloodMoon", "Void", "Neon", "Galaxy", "Royal", "NorthStar", "CandyCaneAura"]
+CARDS = ["Inferno", "BloodMoon", "Void", "Neon", "Galaxy", "Royal", "NorthStar", "CandyCaneAura", "BlizzardAura"]
 if __name__ == "__main__":
     os.makedirs("out6", exist_ok=True); os.makedirs("card6", exist_ok=True)
     names = sys.argv[1:] or [n for n in COL if os.path.exists(f"raw6/{n}_b.jpg")]
