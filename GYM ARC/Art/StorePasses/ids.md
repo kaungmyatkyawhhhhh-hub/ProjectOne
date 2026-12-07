@@ -37,6 +37,7 @@ Cutter fix for this sheet: the navy-halo un-mix now also runs next to enclosed p
 |---|---|---|---|---|
 | Pumped (+15% EXP forever, 39) | pass_pumped | rbxassetid://128686479174016 | 512x512 | gold flexed-bicep trophy, red sweatband + base, red flame licks. ChatGPT sheet 6 (`raw/passart_sheet6_pumped_raw.png`, option A; B = `out/pumped_b.png`, arm + dumbbell + up-arrow, unused) |
 | AutoGainsPack (AUTO + 2X EXP bundle, 349) | pass_bundle_auto_2x | rbxassetid://93214825276344 | 768x512 | the two approved icons joined by a chunky gold "+" (`bundle_art.py`), Gym League's A + B card |
+| VipCoinsPack (VIP + 2X COINS bundle 2) | pass_bundle_vip_2x_coins | rbxassetid://97086429228029 | 768x512 | the v2 VIP + 2X COINS art joined by the gold "+" (`python bundle_art.py vip double_coins bundle_vip_2x_coins_v2 v2/art`; the v1-icon version 130469183172275 is unused), 7 Dec store-design v4 |
 
 ## NORTH STAR (7 Dec, for creator-hub-ids worker: 799 R$ limited Christmas aura dev product)
 | product | key | id | size | notes |
@@ -76,3 +77,5 @@ Two images per key, all 512x512, group 33151111:
 | cane_pack_1600 | rbxassetid://107640115609319 | rbxassetid://139437518046331 |
 
 All 44 Approved in group 33151111 and each delivers 512x512 (checked). The v1 ids above are now old once these are wired.
+
+**Live (7 Dec):** create-products set the v2 badges as the Roblox icons on all 22 items (11 passes incl. VIP 30% OFF with the vip art, 11 dev products); prices unchanged. In-game art ids sent to offer-design for the Store cards.
