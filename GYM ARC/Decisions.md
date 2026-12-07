@@ -2972,3 +2972,13 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Conditions (founder):** (1) NOT in the pre-ad-test publish; offline work now (one export hold, Blender atlas, bakes), Studio swap holds only after the founder says the publish is out. (2) Upload meshes with Studio's 3D Importer in the already-open Studio, creator = group (Open Cloud FBX "Model" uploads showed as boxes in Play); check every swapped mesh in PLAY. (3) Region by region: prove the forearm (all stages, other players, statue, mirror) end to end first. (4) Keep old meshes + MuscleData in ServerStorage until the owner approves OLD | new (one-step switch back). (5) The MuscleRig preload fix (v3077) ships with the publish on its own.
 - **Live meanwhile:** OLD looks stay. v4 rich Frost Titan rejected (blotchy, weaker than OLD); Preview_FT* SAs in SkinStages are review-only.
 - **Don't:** ship skin detail on the shared tiled UVs again; upload body meshes via the Open Cloud Model API.
+
+## 2026-12-07: gifting, real 2-player test (creator-hub-ids, v3081)
+- **Decision:** gifting passed a real local-server test (Server & Clients, 2 players) and the picker's real-player crash is fixed.
+- **Checked:** Player1 gifted Player2 Pumped (pass), CoinsLarge (product) and North Star (limited) through Studio test purchases. Player2 got each one: Pass_Pumped = true, coins 200 -> 36,200, Limited_NorthStar = 1 with the aura showing, and the "PLAYER1 GIFTED YOU!" North Star banner. Player1 got nothing. North Star stock went 100 -> 99, exactly 1. The picker shows the real "Player2 @Player2" row with GIFT, and OWNED after the pass gift. Test headshots are blank (test users).
+- **Bug found + fixed:** the picker read `p.fake` on real Player objects ("fake is not a valid member of Player"), so with a real 2nd player it errored. It now goes through `fakeOf(p)`, which only reads tables. The fake-row hook alone could not catch this.
+- **Open:** the gift popup for Pumped/CoinsLarge wasn't seen in the window (timing, 14 s delay). One CoinsLarge test purchase completed without a deliberate Buy click; it was a Studio test purchase (no charge) and went to the right player, but the cause is unexplained.
+- **Reset:** Studio North Star stock back to 100, GiftInbox_v1_Studio keys -1/-2 removed, Test* cleared.
+- **Where:** ReplicatedStorage.Shared.UI.GiftPicker; vault copy Monetization/patches/2026-12-07 gift everything/GiftPicker.lua. Shots: Screenshots/gift_2026-12-07/real2p_*.png.
+- **Don't:** index fields on mixed Player/table lists without a typeof guard.
+

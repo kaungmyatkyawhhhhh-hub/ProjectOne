@@ -65,6 +65,11 @@ local function build()
 	end)
 end
 
+-- a Studio fake row's state (a plain table); a real Player has no such field (reading one errors)
+local function fakeOf(p): string?
+	return if typeof(p) == "table" then p.fake else nil
+end
+
 local function fill()
 	if not current or not list then return end
 	for _, child in ipairs(list:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
@@ -77,7 +82,7 @@ local function fill()
 	end
 	-- (founder, 7 Dec) giftable players first, then still checking, OWNED / can't last; A-Z inside each group
 	local function rank(p)
-		local s = p.fake or current.states and current.states[tostring(p.UserId)] or "wait"
+		local s = fakeOf(p) or current.states and current.states[tostring(p.UserId)] or "wait"
 		return if s == "ok" then 0 elseif s == "wait" or s == "loading" then 1 else 2
 	end
 	table.sort(others, function(a, b)
@@ -88,7 +93,7 @@ local function fill()
 	emptyText.Visible = #others == 0
 	emptyIcon.Visible = #others == 0
 	for i, p in ipairs(others) do
-		local state = p.fake or current.states and current.states[tostring(p.UserId)] or "wait"
+		local state = fakeOf(p) or current.states and current.states[tostring(p.UserId)] or "wait"
 		local can = state == "ok"
 		local row = New("Frame", { Name = p.Name, LayoutOrder = i, BackgroundColor3 = Color3.fromHex("#0C0E12"), BackgroundTransparency = 0.2, Size = UDim2.new(1, 0, 0, 48) }, {
 			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
