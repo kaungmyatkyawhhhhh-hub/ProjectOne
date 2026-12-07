@@ -1,0 +1,10 @@
+{
+ "_note": "Tree VFX build spec (7 Dec 2026), sizes = the sheet's info boxes (studs, W x D x H; TreeFXClient scales them). build: upright = the TOP view is the face (W x H), D thick; flat = top prism H thick; compose = faceted icosphere (bulb). Tri budget 2500.",
+ "TX_Halo": {"W": 9.0, "D": 0.2, "H": 9.0, "build": "upright", "pivot": "centre"},
+ "TX_Rays": {"W": 14.0, "D": 0.2, "H": 14.0, "build": "upright", "pivot": "centre"},
+ "TX_Sparkle": {"W": 1.0, "D": 0.3, "H": 1.0, "build": "upright", "pivot": "centre"},
+ "TX_GlowRing": {"W": 24.0, "D": 24.0, "H": 0.1, "build": "flat", "pivot": "centre"},
+ "TX_Bulb": {"W": 0.7, "D": 0.7, "H": 0.7, "build": "compose", "pivot": "centre"},
+ "TX_Flake": {"W": 1.0, "D": 0.1, "H": 1.0, "build": "upright", "pivot": "centre"},
+ "tri_budget": 2500
+}

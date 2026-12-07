@@ -76,6 +76,34 @@ end
 for _, d in Workspace:GetDescendants() do statueAdded(d) end
 Workspace.DescendantAdded:Connect(statueAdded)
 
+-- Studio test hook (founder review 7 Dec, the crowd cap): workspace attribute TestFrostWearers = n puts n client-only copies of
+-- your character in two rows in front of you as other wearers, so the LOD cap can be seen. Studio only.
+if RunService:IsStudio() then
+	local function fakes()
+		for key, e in handles do
+			if e.fake then drop(key) pcall(function() key:Destroy() end) end
+		end
+		local n = Workspace:GetAttribute("TestFrostWearers")
+		local character = player.Character
+		if type(n) ~= "number" or n <= 0 or not character then return end
+		character.Archivable = true
+		for i = 1, n do
+			local m = character:Clone()
+			if not m then return end
+			for _, s in m:GetDescendants() do
+				if s:IsA("BaseScript") then s:Destroy() elseif s:IsA("BasePart") then s.Anchored = true end
+			end
+			m.Name = "FrostFake" .. i
+			m:PivotTo(character:GetPivot() * CFrame.new((i - (n + 1) / 2) * 7, 0, -12 - (i % 2) * 14))
+			m.Parent = Workspace
+			local ok, h = pcall(FrostTitanFX.Build, m, { others = true })
+			if ok and h then handles[m] = { handle = h, model = m, fake = true } end
+		end
+	end
+	Workspace:GetAttributeChangedSignal("TestFrostWearers"):Connect(fakes)
+	task.delay(4, fakes)
+end
+
 -- LOD + clean-up
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
@@ -94,7 +122,7 @@ RunService.Heartbeat:Connect(function(dt)
 	for key, e in handles do
 		if not e.model.Parent then
 			drop(key)
-		elseif typeof(key) == "Instance" and key:IsA("Player") and key ~= player then
+		elseif (typeof(key) == "Instance" and key:IsA("Player") and key ~= player) or e.fake then
 			local root = e.model:FindFirstChild("HumanoidRootPart")
 			table.insert(ranked, { key = key, d = root and (root.Position - eye).Magnitude or math.huge })
 		end

@@ -6,3 +6,4 @@ Owner: "frost titan needs 3d vfx". Built with the roblox-3d-model-from-sheet ski
 - `FrostTitanFX.luau` (Shared.VFX.FrostTitanFX), `FrostTitanClient.client.luau` (StarterPlayerScripts), `make_install_ft.py` -> `install_ft.luau` (idempotent)
 - `play/` Play screenshots (self_front, statue_side, statue_back, crit_frostkit; v1 rejected Glass look)
 Decision: Decisions.md "FROST TITAN skin gets its own 3D VFX".
+- Review round 2 (7 Dec, v3016): crust patch + crystals, 1.3x shards with glow, breath only off-front, Reduce Motion via Theme. Shots: play/review2_*.jpg

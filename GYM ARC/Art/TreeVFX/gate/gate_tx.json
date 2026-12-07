@@ -1,0 +1,14 @@
+{
+ "TX_Halo_top": 0.967,
+ "TX_Halo_side": "thin edge: thickness from spec",
+ "TX_Rays_top": 0.967,
+ "TX_Rays_side": "thin edge: thickness from spec",
+ "TX_Sparkle_top": 0.98,
+ "TX_Sparkle_side": "thin edge: thickness from spec",
+ "TX_GlowRing_top": 0.875,
+ "TX_GlowRing_side": "thin edge: thickness from spec",
+ "TX_Bulb_top": 0.957,
+ "TX_Bulb_side": 0.935,
+ "TX_Flake_top": 0.971,
+ "TX_Flake_side": "thin edge: thickness from spec"
+}

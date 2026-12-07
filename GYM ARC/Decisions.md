@@ -2727,3 +2727,12 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - put the board back at 6-8 studs (the avatar covers it);
   - add a second snow system (extend BlizzardClient);
   - judge the stand in Edit (the client fills it).
+
+## 7 Dec lift-fx: Frost Titan review round 2 + WINTER YARD TREE 3D VFX (saved v3016, NOT published)
+- **Decision (Frost):** founder review fixes. Crust = small pale-cyan see-through patch (T 0.4, 0.5 x body height) ringed by 6 small raised crystals, flush; it stays where you stood and fades over 3 s. Shards 1.3x with a faint cyan Neon shell. Breath = pale white-cyan Neon puffs, smaller (0.07 x H), T 0.78+, and ONLY when the camera is beside or behind the face (dot > 0.45 = in front: no puff), because from the front any puff read as a grey disc on the dark shirt.
+- **Decision (tree):** the Winter Yard tree gets low-poly Blender VFX (asset 137361489261199, 6 meshes, 1,156 tris): star halo + rays turning opposite ways with a pulse and a PointLight, Neon glow shells on the star, 85 glowing bulbs on the real light spots with a warm-white/red/gold chase (3 PointLights on the trunk, 1 on low-end), bauble sheen + sparkle pops, sparkles and flakes spiralling up to the star, a soft gold ground ring, all brighter at night (DayNight.NightAmount). Halo/rays are softer by day (they washed the star out).
+- **Reduce Motion bug (both):** the game's setting key is `reduceMotion` and every script reads it via `Theme.ReducedMotion()`; my first version checked `settings.reducedMotion` and never turned on. Both now call Theme.ReducedMotion (also honours Roblox's own setting).
+- **Reason:** founder review + owner ask "the tree should have 3d vfx and glow too".
+- **Where:** vault Art/FrostTitanVFX, Art/TreeVFX (sheet, spec, trace, build, gates, install_tx.luau, play/ before/after); Shared.VFX.FrostTitanFX; StarterPlayerScripts.TreeFXClient; Shared.Config.TreePoints; ReplicatedStorage.GymAssets.TreeVFX.
+- **Checked (Play 7 Dec):** Frost front indoor/outdoor, crust walk-off fade (gone by ~2.3 s), no puff from the front, 6 fake wearers (TestFrostWearers) render, low-end (TestLowEnd: 3 shards, 1 tree light), Reduce Motion via the real SetSettings remote (tree halo 20 -> 10 deg/s, bulbs stop chasing, no breath). Tree day spawn/close, night spawn. Phone viewport not filmed (Studio window stays PC size); phone = the low-end tier.
+- **Don't:** read settings directly for Reduce Motion (use Theme.ReducedMotion); put breath puffs in the front view; make the star halo opaque by day.

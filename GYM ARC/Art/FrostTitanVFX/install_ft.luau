@@ -31,11 +31,12 @@ m.Name = "FrostTitanFX"; m.Source = [=====[-- FrostTitanFX (ModuleScript, Replic
 -- wears its own always-on Blender-mesh VFX, like the North Star (vault GYM ARC/Art/FrostTitanVFX: sheet/frosttitan_vfx_
 -- sheet_chatgpt.png, sheet/build_spec.json, build_ft_vfx.py -> GymAssets.FrostTitanVFX, pieces FT_*):
 --   SHARDS    faceted ice shards (FT_Shard, FT_Twin) orbit the body at varied heights (hips to chest, never the face),
---             each tumbling and bobbing; 6 on you and the statue, 3 on others / phones
---   RING      a jagged frost crust (FT_FrostRing) spreads on the floor where it stands: grows while you stand still,
---             shrinks back while you walk; crystal clusters (FT_Cluster) grow out of it
---   MIST      frost breath: a small mist puff (FT_Mist) leaves the mouth going forward and DOWN every few seconds, and one
---             rolls off each shoulder; fades in ~1.2 s
+--             each tumbling and bobbing, with a faint cyan Neon shell; 6 on you and the statue, 3 on others / phones
+--   RING      (founder review 7 Dec) a small pale-cyan see-through frost patch (FT_FrostRing, ~1.5x the stance) ringed by
+--             small ice crystals (FT_Cluster), flush on the floor; grows while you stand still, stays and fades over 3 s
+--             when you walk off
+--   MIST      frost breath: a light white-cyan see-through puff (FT_Mist, Neon) leaves the mouth going forward every few
+--             seconds; fades in ~1.1 s
 --   FLAKES    snowflakes (FT_Flake) drift up round the legs
 --   RIM       a cold blue rim glow: a Highlight outline (yours + the statue) / a cold PointLight (others)
 -- Lift effects: Config.LiftFX kit "FrostTitan" (the Frost Shatter kit in the skin's colours), chosen by the worn skin.
@@ -52,14 +53,17 @@ FrostTitanFX.Skin = "Alter_FrostTitan"
 
 local C = Color3.fromHex
 local ICE_L, ICE_M, ICE_D, GLOW, SNOW = C("#DDF3FF"), C("#A8E2FF"), C("#5FB4EE"), C("#4FE3FF"), C("#F4FBFF")
+local FROST, BREATH = C("#BFEFFF"), C("#D8F6FF") -- (founder review 7 Dec) pale cyan, never pure white; breath never dark
 local GLASS, NEON, FF, SP = Enum.Material.Glass, Enum.Material.Neon, Enum.Material.ForceField, Enum.Material.SmoothPlastic
 
 local SPEC = {
 	shards = 6, shardsLow = 3, orbitPeriod = 7.5, orbitR = 0.62, -- orbit radius x body height (outside the arms)
-	shardLen = 0.24, -- x body height
-	ringR = 1.0, ringGrow = 1.4, ringShrink = 0.6, -- ring diameter x body height; seconds to spread / pull back
-	clusters = 3, clusterH = 0.14,
-	breathEvery = 3.2, shoulderEvery = 4.6, mistLife = 1.2, mistSize = 0.11,
+	shardLen = 0.31, -- x body height ((founder review 7 Dec) 1.3x: the hip shards were hard to see)
+	-- (founder review 7 Dec) the crust: a small pale-cyan see-through frost patch (diameter = 0.5 x body height, about 1.5x the
+	-- stance) ringed by small raised ice crystals, flush on the floor; it stays where you stood and fades over ringFade s
+	ringR = 0.5, ringGrow = 1.4, ringFade = 3, ringAlpha = 0.4,
+	clusters = 6, clustersLow = 3, clusterH = 0.075,
+	breathEvery = 3.2, mistLife = 1.1, mistSize = 0.07,
 	flakes = 4, flakeRise = 2.6,
 }
 
@@ -71,12 +75,11 @@ local function lib()
 	return LIB
 end
 
-local function reducedMotion(): boolean
-	local ok, v = pcall(function()
-		local ClientData = require(ReplicatedStorage.Shared.ClientData)
-		local data = ClientData.IsLoaded() and ClientData.Get()
-		return data and data.settings and data.settings.reducedMotion == "On"
-	end)
+local THEME = nil
+pcall(function() THEME = require(ReplicatedStorage.Shared.UI.Theme) end)
+local function reducedMotion(): boolean -- the game's Reduce Motion (settings.reduceMotion or Roblox's own), via Theme
+	if not THEME or not THEME.ReducedMotion then return false end
+	local ok, v = pcall(THEME.ReducedMotion)
 	return ok and v == true
 end
 
@@ -131,19 +134,22 @@ function FrostTitanFX.Build(model: Model, opts)
 	for i = 1, n do
 		local twin = i % 2 == 0
 		local p = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1), i % 2 == 0 and ICE_D or ICE_M, SP, 0.05, folder) -- (Play 7 Dec) Glass read as white blobs: flat ice blue
-		table.insert(self.shards, { part = p, phase = (i - 1) / n, h = 0.28 + 0.34 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
+		-- (founder review 7 Dec) a faint cyan glow: a Neon shell of the same mesh round each shard (not on others / phones)
+		local glow = nil
+		if not low then
+			glow = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1) * 1.22, GLOW, NEON, 0.8, folder)
+		end
+		table.insert(self.shards, { part = p, glow = glow, phase = (i - 1) / n, h = 0.24 + 0.27 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
 			spin = Vector3.new(0.7 + i * 0.13, 1.1, 0.4) })
 	end
 	-- the frost ring + clusters on the floor
-	self.ring = piece("FT_FrostRing", H * SPEC.ringR, ICE_M, SP, 0.35, folder) -- (Play 7 Dec) Glass 0.1 = a flat white starburst
-	self.ringGlow = piece("FT_FrostRing", H * SPEC.ringR * 0.985, GLOW, NEON, 0.55, folder)
+	self.ring = piece("FT_FrostRing", H * SPEC.ringR, FROST, SP, 1, folder) -- (founder review 7 Dec) small, pale cyan, see-through
 	self.ringSize = self.ring.Size
 	self.clusters = {}
-	if not low then
-		for i = 1, SPEC.clusters do
-			local c = piece("FT_Cluster", H * SPEC.clusterH, ICE_M, SP, 0.05, folder)
-			table.insert(self.clusters, { part = c, a = (i - 1) / SPEC.clusters * math.pi * 2 + 0.4, base = c.Size })
-		end
+	local nc = low and SPEC.clustersLow or SPEC.clusters
+	for i = 1, nc do
+		local c = piece("FT_Cluster", H * SPEC.clusterH * (i % 2 == 0 and 0.8 or 1), ICE_M, SP, 1, folder)
+		table.insert(self.clusters, { part = c, a = (i - 1) / nc * math.pi * 2 + 0.3, base = c.Size })
 	end
 	-- flakes
 	self.flakes = {}
@@ -155,11 +161,12 @@ function FrostTitanFX.Build(model: Model, opts)
 	end
 	-- mist puffs (pooled)
 	self.mist = {}
-	for i = 1, (low and 1 or 3) do
-		local m = piece("FT_Mist", H * SPEC.mistSize, SNOW, SP, 1, folder) -- (Play 7 Dec) ForceField read as a dark smoke ball
+	for i = 1, (low and 1 or 2) do
+		-- (founder review 7 Dec) light, white-cyan, see-through: Neon never shades dark (SmoothPlastic / ForceField read grey)
+		local m = piece("FT_Mist", H * SPEC.mistSize, BREATH, NEON, 1, folder)
 		table.insert(self.mist, { part = m, t = 1e9 })
 	end
-	self.nextBreath, self.nextShoulder = os.clock() + 1, os.clock() + 2.2
+	self.nextBreath = os.clock() + 1
 	-- rim glow
 	if not self.others then
 		local hl = Instance.new("Highlight")
@@ -175,6 +182,7 @@ function FrostTitanFX.Build(model: Model, opts)
 	self.light = light
 
 	self.grow = self.still and 1 or 0
+	self.ringAt = nil -- where the crust lies (it stays there while you walk off)
 	self.t0 = os.clock()
 	self.conn = RunService.RenderStepped:Connect(function(dt) self:_step(dt, root, head) end)
 	return self
@@ -202,37 +210,45 @@ function FrostTitanFX:_step(dt, root, head)
 	for i, s in self.shards do
 		local show = lod == 0 or (lod == 1 and i <= 3)
 		s.part.Transparency = show and 0.05 or 1
+		if s.glow then s.glow.Transparency = show and 0.8 or 1 end
 		if show then
 			local a = (s.phase + now * k / SPEC.orbitPeriod) * math.pi * 2
 			local y = floor.Y + H * (s.h + 0.04 * math.sin(now * k * 1.7 + i))
 			local r = H * SPEC.orbitR * (1 + 0.08 * math.sin(now * k * 0.9 + i * 1.3))
 			local pos = Vector3.new(rootCF.Position.X + math.cos(a) * r, y, rootCF.Position.Z + math.sin(a) * r)
 			s.part.CFrame = CFrame.new(pos) * CFrame.Angles(s.tilt, a, 0) * CFrame.Angles(now * k * s.spin.X, now * k * s.spin.Y, now * k * s.spin.Z)
+			if s.glow then s.glow.CFrame = s.part.CFrame end
 		end
 	end
-	-- ring: spreads while standing still, pulls back while moving
+	-- ring ((founder review 7 Dec)): a small frost patch + a ring of little ice crystals, flush on the floor. Standing still it
+	-- grows where you stand; walk off and it stays behind and fades over SPEC.ringFade s; stop somewhere new and a new one grows.
 	local moving = not self.still and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 2
-	if moving then self.grow = math.max(0, self.grow - dt / SPEC.ringShrink) else self.grow = math.min(1, self.grow + dt / SPEC.ringGrow) end
+	if not moving then
+		if self.ringAt and (self.ringAt - floor).Magnitude > H * SPEC.ringR * 0.3 then self.grow = 0 end -- stopped somewhere new
+		self.ringAt = floor
+		self.grow = math.min(1, self.grow + dt / SPEC.ringGrow)
+	else
+		self.grow = math.max(0, self.grow - dt / SPEC.ringFade)
+	end
 	local g = self.grow * self.grow * (3 - 2 * self.grow) -- smooth
+	local at = self.ringAt or floor
 	local showRing = lod <= 1 and g > 0.02
-	local ringCF = CFrame.new(floor + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, now * k * 0.12, 0)
-	self.ring.Transparency = showRing and 0.35 + 0.5 * (1 - g) or 1
-	self.ringGlow.Transparency = showRing and (calm and 0.8 or 0.7 + 0.1 * math.sin(now * k * 2)) or 1
+	local ringCF = CFrame.new(at + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, now * k * 0.05, 0) -- (bottom face ~0.02 over the floor: no z-fight)
+	self.ring.Transparency = showRing and SPEC.ringAlpha + (1 - SPEC.ringAlpha) * (1 - g) or 1
 	if showRing then
-		local sc = 0.35 + 0.65 * g
+		local sc = 0.85 + 0.15 * g
 		self.ring.Size = self.ringSize * Vector3.new(sc, 1, sc)
 		self.ring.CFrame = ringCF
-		self.ringGlow.Size = self.ringSize * Vector3.new(sc * 0.985, 0.6, sc * 0.985)
-		self.ringGlow.CFrame = ringCF * CFrame.new(0, -0.01, 0)
 	end
-	for _, c in self.clusters do
-		local cg = math.clamp(g * 1.6 - 0.6, 0, 1)
-		c.part.Transparency = (lod == 0 and cg > 0.02) and 0.05 or 1
-		if lod == 0 and cg > 0.02 then
-			c.part.Size = c.base * (0.2 + 0.8 * cg)
-			local r = H * SPEC.ringR * 0.36 * (0.35 + 0.65 * g)
-			local a = c.a + now * k * 0.12
-			c.part.CFrame = CFrame.new(floor + Vector3.new(math.cos(a) * r, c.part.Size.Y * 0.42, math.sin(a) * r)) * CFrame.Angles(0, -a, 0)
+	for i, c in self.clusters do
+		local cg = math.clamp(g * 1.4 - 0.2 - (i % 3) * 0.08, 0, 1)
+		local on = (lod == 0 or (lod == 1 and i % 2 == 1)) and cg > 0.02
+		c.part.Transparency = on and 0.1 or 1
+		if on then
+			c.part.Size = c.base * (0.25 + 0.75 * cg)
+			local r = H * SPEC.ringR * 0.5 * 0.82
+			local a = c.a + now * k * 0.05
+			c.part.CFrame = CFrame.new(at + Vector3.new(math.cos(a) * r, c.part.Size.Y * 0.42, math.sin(a) * r)) * CFrame.Angles(0, -a + i, 0)
 		end
 	end
 	-- flakes drift up round the legs and fade
@@ -245,18 +261,21 @@ function FrostTitanFX:_step(dt, root, head)
 			f.part.CFrame = CFrame.new(floor + Vector3.new(math.cos(a) * r, H * (0.05 + 0.4 * u), math.sin(a) * r)) * CFrame.Angles(u * 4, u * 6, 0)
 		end
 	end
-	-- breath: forward and DOWN from the mouth (not over the eyes), and off the shoulders
+	-- breath ((founder review 7 Dec)): forward from the mouth, barely sinking, so it never hangs in front of the chest; no
+	-- shoulder puffs; light white-cyan Neon, see-through
 	local clock = os.clock()
 	if lod == 0 and head and not calm and clock > self.nextBreath then
 		self.nextBreath = clock + SPEC.breathEvery * (0.85 + math.random() * 0.3)
-		local mouth = head.CFrame * CFrame.new(0, -head.Size.Y * 0.28, -head.Size.Z * 0.55)
-		puff(self, mouth.Position, (mouth.LookVector * 1.6 - Vector3.new(0, 0.9, 0)) * (H / 10), H * SPEC.mistSize)
-	end
-	if lod == 0 and head and clock > self.nextShoulder then
-		self.nextShoulder = clock + SPEC.shoulderEvery * (0.85 + math.random() * 0.3)
-		local side = math.random() < 0.5 and -1 or 1
-		local sh = rootCF * CFrame.new(side * H * 0.2, H * 0.17, 0)
-		puff(self, sh.Position, (rootCF.RightVector * side * 0.7 - Vector3.new(0, 0.5, 0)) * (H / 10) * k, H * SPEC.mistSize * 1.3)
+		local mouth = head.CFrame * CFrame.new(0, -head.Size.Y * 0.28, -head.Size.Z * 0.6)
+		-- (founder review 7 Dec, round 2) seen from the front a puff read as a grey disc on the shirt: only breathe when the
+		-- camera is beside or behind the face, where the puff shows against the world as a side-on plume
+		local cam = Workspace.CurrentCamera
+		local look = head.CFrame.LookVector * Vector3.new(1, 0, 1)
+		local toCam = cam and (cam.CFrame.Position - head.Position) * Vector3.new(1, 0, 1)
+		local fromFront = toCam and toCam.Magnitude > 0.01 and look.Magnitude > 0.01 and look.Unit:Dot(toCam.Unit) > 0.45
+		if not fromFront then
+			puff(self, mouth.Position, (mouth.LookVector * 2.4 - Vector3.new(0, 0.25, 0)) * (H / 10), H * SPEC.mistSize)
+		end
 	end
 	for _, m in self.mist do
 		m.t += dt * k
@@ -264,7 +283,7 @@ function FrostTitanFX:_step(dt, root, head)
 		if u >= 1 or lod > 0 then
 			m.part.Transparency = 1
 		else
-			m.part.Transparency = 0.5 + 0.5 * u
+			m.part.Transparency = 0.78 + 0.22 * u
 			m.part.Size = m.part.Size.Unit * m.size * (0.6 + 1.2 * u) * math.sqrt(3)
 			m.part.CFrame = CFrame.new(m.from + m.vel * m.t) * CFrame.Angles(0, m.t * 1.5, m.t * 0.6)
 		end
@@ -365,6 +384,34 @@ end
 for _, d in Workspace:GetDescendants() do statueAdded(d) end
 Workspace.DescendantAdded:Connect(statueAdded)
 
+-- Studio test hook (founder review 7 Dec, the crowd cap): workspace attribute TestFrostWearers = n puts n client-only copies of
+-- your character in two rows in front of you as other wearers, so the LOD cap can be seen. Studio only.
+if RunService:IsStudio() then
+	local function fakes()
+		for key, e in handles do
+			if e.fake then drop(key) pcall(function() key:Destroy() end) end
+		end
+		local n = Workspace:GetAttribute("TestFrostWearers")
+		local character = player.Character
+		if type(n) ~= "number" or n <= 0 or not character then return end
+		character.Archivable = true
+		for i = 1, n do
+			local m = character:Clone()
+			if not m then return end
+			for _, s in m:GetDescendants() do
+				if s:IsA("BaseScript") then s:Destroy() elseif s:IsA("BasePart") then s.Anchored = true end
+			end
+			m.Name = "FrostFake" .. i
+			m:PivotTo(character:GetPivot() * CFrame.new((i - (n + 1) / 2) * 7, 0, -12 - (i % 2) * 14))
+			m.Parent = Workspace
+			local ok, h = pcall(FrostTitanFX.Build, m, { others = true })
+			if ok and h then handles[m] = { handle = h, model = m, fake = true } end
+		end
+	end
+	Workspace:GetAttributeChangedSignal("TestFrostWearers"):Connect(fakes)
+	task.delay(4, fakes)
+end
+
 -- LOD + clean-up
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
@@ -383,7 +430,7 @@ RunService.Heartbeat:Connect(function(dt)
 	for key, e in handles do
 		if not e.model.Parent then
 			drop(key)
-		elseif typeof(key) == "Instance" and key:IsA("Player") and key ~= player then
+		elseif (typeof(key) == "Instance" and key:IsA("Player") and key ~= player) or e.fake then
 			local root = e.model:FindFirstChild("HumanoidRootPart")
 			table.insert(ranked, { key = key, d = root and (root.Position - eye).Magnitude or math.huge })
 		end
