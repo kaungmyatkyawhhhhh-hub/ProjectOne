@@ -2771,8 +2771,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked (Play):** Frost Titan skin with no aura / a normal aura (Royal): ForPlayer = nil, so the CRITICAL plays the default lift FX; with North Star: "NorthStar". Studio grep: no other skin -> liftfx link (BySkin was the only one). Shots: TreeVFX/play/after_close_v3_smaller_rays.jpg, FrostTitanVFX/play/review3_crit_skin_no_kit.jpg.
 - **Don't:** give any skin (Alter) a lift kit; lift VFX belong to auras only.
 
-## 7 Dec: limited drop 2 renamed Frost King -> GLACIER
-- **Decision:** the planned drop 2 limited aura (Sat 19 Dec -> Sat 2 Jan: ice aura + frost-crystal mantle + the ready Frost lift kit) is called **GLACIER**, not Frost King.
+## 7 Dec: limited drop 2 renamed Frost King -> ABSOLUTE ZERO
+- **Decision:** the planned drop 2 limited aura (Sat 19 Dec -> Sat 2 Jan: ice aura + frost-crystal mantle + the ready Frost lift kit) is called **ABSOLUTE ZERO**, not Frost King (Glacier was tried first; owner: "it gotta sound tuff like north star").
 - **Reason:** the owner mixed it up with the Frost Titan skin (750 candy canes, already in the game); the names were too close. "Blizzard" was avoided because of the Christmas Day blizzard event.
 - **Where:** Research/2026-12-07 Blade Ball limited stock study.md (plan table). Nothing is built yet.
 - **Don't:** give limiteds names that start like an existing item (Frost..., North...).
