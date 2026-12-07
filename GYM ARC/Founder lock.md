@@ -4,7 +4,6 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: christmas-saturday (founder: Grinder plan v2 build) | Since: 2026-12-08 | Status: WAITING (founder: install only after the publish is out; after north-star-pack) | Doing: ~20 min: apply Art/WinterLegend legend_patch + legend_client_patch, Canes Lifted panel in Winter Yard (BoardPlacer), Play TestLifted 0/5k/10k/20k shots, save. Mantle + Halo later (models in progress)
 Holder: worker store-design (founder: v12f NS perks + v12g NORTH STAR LIMITED window + cane row to owner mock) | Since: 2026-12-07 18:06 UTC | Status: WORKING | Doing: ~30 min: apply v12f, v12g (LimitedShop module), cane row art; Play test, shots, save
 Holder: worker north-star (founder fix: STATS board beside right art board) | Since: 2026-12-07 18:10 UTC | Status: WAITING (after store-design; founder asked before publish) | Doing: ~5 min: move Stats, MapAudit, 1 Play re-shoot, save
 Holder: worker north-star (founder: burst v4 glow, deck lines, aura perk set + stats board, LimitedShop hook) | Since: 2026-12-07 18:05 UTC | Status: DONE | Doing: saved v3089; Studio in Edit, Test* clear, MapAudit clean on V6. Next in queue may take it.
