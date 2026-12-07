@@ -30,6 +30,26 @@ FLECK = {65: (46, 196, 182), 100: (232, 186, 60)}   # black plates: teal / gold 
 GRIPS = {100: "#A9581A", 120: "#CDD5E0", 140: "#E8A814", 160: "#93A6D2", 180: "#17181C", 200: "#17181C", 220: "#17181C",
          240: "#4B5A2F"}
 SPECK = {65: (46, 196, 182), 100: (232, 186, 60)}           # (bumpers in the fleck band that are black: coloured specks)
+# (7 Dec, owner: "the plate models of plate 5-45 is good and then starting from 100, it becomes ugly") the forged plates
+# 100-240 are now the SAME moulded family as 5-45 (plate_mesh_v2.py, kind "forged"): solid colour, gold ink (dark on the
+# light silver / gold), raised GYM-ARC + weight. Richer than the bumpers: deeper colours on a metal-flake finish
+# (forged_metal.png 0.8). The swirl / speck / camo prints stay only on the old "grip" kind (no longer used).
+FORGED = {100: "#B4562A", 120: "#C9D0DA", 140: "#E3A81B", 160: "#4F72C2", 180: "#B3122B", 200: "#1A9FD0", 220: "#6B3FD0",
+          240: "#4F6130"}
+# (7 Dec, owner on the solid v1: "now these weights look like they have no design but i like how they are reflecting") the
+# owner's own weight-band designs (6 Dec refs) go back on, over the reflective rich colour: 100 Rogue FLECK, 120-160 Fringe
+# marbled SWIRL, 180-220 FITNESS SPECKLE (black + light specks), 240 Ritfit woodland CAMO. Letters stay solid ink.
+def forged_pattern(lb, hexcol):
+    if lb <= 100: return splatter(lb, (14, 15, 18), n=2200)
+    if lb <= 160:
+        h = hexcol.lstrip("#"); base = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+        return swirl(lb, tuple(int(c * 0.45) for c in base))
+    if lb <= 220:
+        out = flecks(lb, (12, 12, 15), n=1300)
+        out.alpha_composite(flecks(lb + 7, (235, 238, 245), n=600))
+        return out
+    return woodland(lb)
+FORGED_DARK_INK = (120, 140)
 GRIP_SPECK = {180: (255, 58, 78), 200: (120, 214, 255), 220: (160, 110, 255)}  # the FITNESS band: ruby / ice / violet
 
 def band(lb):
@@ -185,9 +205,12 @@ def weight_stack(img, lb, ink, x):
 
 def colour_map(kind, lb, hexcol):
     col = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    b = band(lb)
+    b = "solid" if kind == "forged" else band(lb)
     ink = ink_for(hexcol)
-    if b == "solid":
+    if kind == "forged":
+        ink = (24, 26, 32, 255) if lb in FORGED_DARK_INK else (255, 210, 63, 255)
+        col.alpha_composite(forged_pattern(lb, hexcol))
+    elif b == "solid":
         # Torque: plain colour, the print in yellow (dark on the light 5 / yellow 25 plates)
         ink = (24, 26, 32, 255) if lb in (5, 25) else (255, 210, 63, 255)
     elif b == "fleck":
@@ -204,7 +227,7 @@ def colour_map(kind, lb, hexcol):
         ink = (247, 248, 250, 255)
     # the print layer (top brand + left weight), then the same turned 180 degrees = bottom brand + right weight
     half = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    if kind == "bumper":
+    if kind in ("bumper", "forged"):
         arc_top(half, "GYM-ARC", R(0.392), 62, ink)
         weight_stack(half, lb, ink, C - R(0.34))
     else:
@@ -217,7 +240,7 @@ def colour_map(kind, lb, hexcol):
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
-    if kind == "bumper":
+    if kind in ("bumper", "forged"):
         # (6 Dec v5, owner: "5-45 lb plate is not just a flat plate") the bumpers' ring, brand and weight are MODELLED now
         # (plate_mesh_v2.py traces the letters from this ink mask, so the ink lands on the raised letters); the painted
         # moulding ring is gone, the mesh's stepped centre is the ring
@@ -240,7 +263,7 @@ def colour_map(kind, lb, hexcol):
 
 def shared_maps(kind):
     rough = Image.new("L", (S, S), 6)                        # paint 0.025
-    metal = Image.new("L", (S, S), 140)  # (v3: the grip plates are painted too now)
+    metal = Image.new("L", (S, S), 205 if kind == "forged" else 140)  # (v3: the grip plates are painted too now)
     steel = disc_mask(0.128)
     rough.paste(30, mask=steel)                               # chrome 0.12
     metal.paste(255, mask=steel)
@@ -251,7 +274,7 @@ def shared_maps(kind):
 
 import sys
 ONLY = sys.argv[1:]  # e.g. "grip" to rebuild one kind
-for kind, table in (("bumper", BUMPERS), ("grip", GRIPS)):
+for kind, table in (("bumper", BUMPERS), ("grip", GRIPS), ("forged", FORGED)):
     if ONLY and kind not in ONLY: continue
     for lb, c in table.items():
         colour_map(kind, lb, c)

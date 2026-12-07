@@ -8,11 +8,13 @@ import cv2, numpy as np, json, os, glob
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex", "ink")
 # outline tolerance in px at 2048 (2 px = 0.001 of the diameter = 2.3 mm on a 45 LB plate): finer on the big plates, coarser
 # on the small ones (same size in studs), so every plate stays near the 3k triangle budget
-DIA = {"5": 0.95, "10": 1.3, "25": 1.6, "35": 1.85, "45": 2.3, "55": 2.34, "65": 2.38, "75": 2.42, "100": 2.42}
+# (7 Dec) forged plates 100-240 (kind "forged", keys f100 ... f240), diameters from Config.PlateTiers
+DIA = {"f100": 2.5, "f120": 2.58, "f140": 2.66, "f160": 2.74, "f180": 2.82, "f200": 2.9, "f220": 2.98, "f240": 3.06, "5": 0.95, "10": 1.3, "25": 1.6, "35": 1.85, "45": 2.3, "55": 2.34, "65": 2.38, "75": 2.42, "100": 2.42}
 def eps_for(lb): return min(4.0, max(2.3, 2.3 * 2.3 / DIA[lb]))
 out, ext = {}, {}
-for f in sorted(glob.glob(os.path.join(D, "bumper_*_ink.png"))):
-    lb = os.path.basename(f).split("_")[1]
+for f in sorted(glob.glob(os.path.join(D, "bumper_*_ink.png")) + glob.glob(os.path.join(D, "forged_*_ink.png"))):
+    kind, lb = os.path.basename(f).split("_")[:2]
+    if kind == "forged": lb = "f" + lb
     m = cv2.imread(f, cv2.IMREAD_GRAYSCALE)
     S = m.shape[0]
     _, b = cv2.threshold(m, 127, 255, cv2.THRESH_BINARY)

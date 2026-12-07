@@ -21,6 +21,11 @@ G = json.load(open(os.path.join(HERE, "tex", "ink", "glyphs.json")))
 # diameter, thickness in studs (PlateTiers.Sizes x PlateLook.Thick 2.4; 100 LB from PlateLook)
 SIZES = {5: (0.95, 0.096), 10: (1.3, 0.12), 25: (1.6, 0.132), 35: (1.85, 0.144), 45: (2.3, 0.18), 55: (2.34, 0.18),
          65: (2.38, 0.18), 75: (2.42, 0.18), 100: (2.42, 0.192)}
+# (7 Dec, owner: 5-45 approved, "starting from 100, it becomes ugly") the forged plates 100-240 in the same moulded family:
+# keys "f100" ... "f240", diameter from Config.PlateTiers, thickness PlateTiers.thickness x PlateLook.Thick 2.4 (heavier =
+# thicker: 0.080 + 0.003 a tier). Exported as GymArcForged_<lb>.
+for _k, (_lb, _d) in enumerate(((100, 2.5), (120, 2.58), (140, 2.66), (160, 2.74), (180, 2.82), (200, 2.9), (220, 2.98), (240, 3.06))):
+    SIZES["f%d" % _lb] = (_d, round((0.080 + 0.003 * _k) * 2.4, 4))
 SEG_IN, SEG_OUT = 32, 48   # the hub and centre at 32 sides, the rim (the silhouette you see) at 48; the band bridges them
 OUTER_FROM = 8             # front-profile index where the 48-sided part starts (the band's outer edge)
 
@@ -128,7 +133,7 @@ def build(lb):
     # real aspect: x (thickness) scaled to t / d of the diameter
     for v in bm.verts:
         v.co.x *= t / d
-    name = f"GymArcPlate_{lb}"
+    name = f"GymArcForged_{str(lb)[1:]}" if str(lb).startswith("f") else f"GymArcPlate_{lb}"
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -165,6 +170,6 @@ def build(lb):
     print("BUILT", lb, "tris", tris, "glyphs", nglyph, "step %.3f lip %.3f" % (step, lip_in))
     return tris
 
-for lb in ([int(a) for a in argv] or list(SIZES)):
+for lb in ([a if a.startswith("f") else int(a) for a in argv] or list(SIZES)):
     build(lb)
 print("DONE", OUT)

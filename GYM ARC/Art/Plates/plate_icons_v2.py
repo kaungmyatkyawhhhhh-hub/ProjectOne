@@ -15,10 +15,11 @@ PLATES = {
     "lb5": ("bumper", "#C9CDD3", 0.95, 0.096, 5), "lb10": ("bumper", "#2E9E4F", 1.3, 0.12, 10),
     "lb25": ("bumper", "#E8C21C", 1.6, 0.132, 25), "lb45": ("bumper", "#1F5FBF", 2.3, 0.18, 45),
     "lb75": ("bumper", "#19B3A6", 2.42, 0.18, 75), "lb100": ("bumper", "#26272C", 2.42, 0.192, 100),
-    "tier1": ("grip", "#A9581A", 2.5, 0.18, 100), "tier2": ("grip", "#CDD5E0", 2.58, 0.18, 120), "tier3": ("grip", "#E8A814", 2.66, 0.18, 140),
-    "tier4": ("grip", "#93A6D2", 2.74, 0.18, 160), "tier5": ("grip", "#17181C", 2.82, 0.18, 180), "tier6": ("grip", "#17181C", 2.9, 0.18, 200),
-    # (6 Dec) the 220 (Onyx) and 240 (Titan) tiers; 180-220 bodies are black (FITNESS speckle band), 240 olive (camo)
-    "tier7": ("grip", "#17181C", 2.98, 0.18, 220), "tier8": ("grip", "#4B5A2F", 3.06, 0.18, 240),
+    # (7 Dec, owner: 5-45 approved, 100+ "ugly") the forged plates are the moulded family now (plate_mesh_v2.py "f<lb>",
+    # tex/forged_<lb>.png): solid rich colours, metal-flake finish, thicker each tier
+    "tier1": ("forged", "#B4562A", 2.5, 0.192, 100), "tier2": ("forged", "#C9D0DA", 2.58, 0.1992, 120), "tier3": ("forged", "#E3A81B", 2.66, 0.2064, 140),
+    "tier4": ("forged", "#4F72C2", 2.74, 0.2136, 160), "tier5": ("forged", "#B3122B", 2.82, 0.2208, 180), "tier6": ("forged", "#1A9FD0", 2.9, 0.228, 200),
+    "tier7": ("forged", "#6B3FD0", 2.98, 0.2352, 220), "tier8": ("forged", "#4F6130", 3.06, 0.2424, 240),
 }
 DMIN, DMAX = 0.95, 3.06
 
@@ -39,7 +40,7 @@ def render(key):
     sc.view_settings.view_transform = "Filmic"
     sc.view_settings.look = "High Contrast"
     # (6 Dec v4) the bumpers are the moulded per-weight meshes (plate_mesh_v2.py: raised letters, lip, boss), built at real aspect
-    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else f"GymArcPlate_{weight}.fbx"
+    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else (f"GymArcForged_{weight}.fbx" if kind == "forged" else f"GymArcPlate_{weight}.fbx")
     bpy.ops.import_scene.fbx(filepath=os.path.join(D, "mesh", fbx))
     ob = bpy.context.selected_objects[0]
     bpy.context.view_layer.objects.active = ob
