@@ -2781,3 +2781,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Decision:** drop 3 (Sat 2 Jan, chrome plate wings + Gold lift kit) = **MIDAS** (was Gold Rush 2027). Drop 2's 299 mini (white/silver) = **WHITEOUT** (was Snow Angel).
 - **Reason:** owner: limited names must "sound tuff like north star"; the owner OK'd both.
 - **Where:** Research/2026-12-07 Blade Ball limited stock study.md. Nothing is built yet.
+
+## 7 Dec: lesson, never pattern-scan every script's Source in one execute_luau
+- **What happened:** at ~12:43 UTC the founder ran an execute_luau that ran `gmatch` with a `[^\n]*...[^\n]*` pattern over the Source of every ModuleScript in ReplicatedStorage, with no yields. Studio's main thread hung (all MCP calls time out, UI dead), which blocked every worker.
+- **Don't:** run unbounded string scans over all sources in one call. Use the `script_grep` / `script_search` MCP tools, or yield (`task.wait()`) every ~50 scripts and use plain `find(..., true)`.
+- **Recovery:** only the owner may end the hung Studio and reopen the place (rule: never open our own Studio). v3024 was saved before the hang.
