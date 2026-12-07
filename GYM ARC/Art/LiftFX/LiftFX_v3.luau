@@ -463,7 +463,8 @@ function LiftFX.Steam(character)
 end
 
 -- (v3) Store try-on (the aura card preview): plays kit `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
-function LiftFX.Preview(character, key: string)
+-- quiet (north-star, v3046): a display mannequin, no camera kick
+function LiftFX.Preview(character, key: string, quiet: boolean?)
 	if not (SETCFG and SETCFG.Sets[key]) then return { Destroy = function() end } end
 	forced[character] = key
 	task.spawn(function()
@@ -473,7 +474,7 @@ function LiftFX.Preview(character, key: string)
 		task.wait(0.5)
 		LiftFX.Drive(character, true)
 		task.wait(0.45)
-		LiftFX.Critical(character, nil, true)
+		LiftFX.Critical(character, nil, not quiet)
 		task.wait(1.1)
 		LiftFX.Steam(character)
 		task.wait(0.8)
