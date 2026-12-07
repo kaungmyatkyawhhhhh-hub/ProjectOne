@@ -1,0 +1,10 @@
+
+== pace 42 reps/min ==
+casual   earned by 6 Jan   2522 |  | spare 332
+regular  earned by 6 Jan   9688 | Blizzard Crown 3 Jan | Winter Legend I 22 Dec | spare 998
+grinder  earned by 6 Jan  25714 | Blizzard Crown 17 Dec | Sat 19 Dec grinder item 20 Dec | Sat 26 Dec grinder item 26 Dec | Sat 2 Jan item 2 Jan | Winter Legend I 12 Dec | Winter Legend II 18 Dec | Winter Legend III 30 Dec | spare 10724
+
+== pace 30 reps/min ==
+casual   earned by 6 Jan   2209 |  | spare 19
+regular  earned by 6 Jan   7842 | Winter Legend I 25 Dec | spare 4152
+grinder  earned by 6 Jan  20175 | Blizzard Crown 20 Dec | Sat 19 Dec grinder item 23 Dec | Sat 26 Dec grinder item 29 Dec | Sat 2 Jan item 2 Jan | Winter Legend I 14 Dec | Winter Legend II 22 Dec | Winter Legend III 6 Jan | spare 5185
