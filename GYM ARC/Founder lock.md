@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (owner: exclusive Blender LIFT FX sets) | Since: 2026-12-07 07:39 UTC | Status: WAITING (queued after everyone above) | Doing: nothing in Studio yet (meshes + LiftFX v3 + Config.LiftFX ready offline; will insert GymAssets.LiftFXSets, patch LiftFX, Play-check)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:30 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:29 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
 Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 07:32 UTC | Status: WAITING (next after christmas-saturday 07:29) | Doing: patch ready offline
