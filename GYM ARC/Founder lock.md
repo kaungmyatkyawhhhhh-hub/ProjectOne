@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star-pack (owner 8 Dec: North Star Gauntlets + NORTH STAR PACK) | Since: 2026-12-07 17:59 UTC | Status: WAITING (after north-star, store-design, overlap-audit) | Doing: import gauntlet meshes (3D Importer), Gear kinds + CosmeticService wear, Limiteds pack logic, Play fit small/big bodies, save
 Holder: overlap-audit (founder: AeonCoach aura leak) | Since: 2026-12-07 17:56 UTC | Status: WAITING (after north-star, store-design) | Doing: short hold: Play count trainer/aura descendants over 2 min, fix TrainerAura/TrainerFollowClient, re-count, save
 Holder: worker skin-textures (torso re-UV: read-only MuscleRig uvfix/cap code) | Since: 2026-12-07 17:51 UTC | Status: DONE 17:53 UTC, read only, nothing changed (Edit) | Done: read MuscleMeshes cap/uvfix + MuscleRig faceUVs
 Holder: worker store-design (north-star final perk list -> Store card + detail) | Since: 2026-12-07 17:33 UTC | Status: WAITING (after creator-hub-ids, north-star) | Doing: patch v12f ready
