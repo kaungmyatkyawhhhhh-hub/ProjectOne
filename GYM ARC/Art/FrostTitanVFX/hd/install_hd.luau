@@ -105,8 +105,10 @@ local function piece(name: string, longest: number, colour: Color3, material, tr
 end
 
 -- (HD) one HD piece = its Shell, Core and Crack meshes, kept in their Blender layout (offsets from the shell, scaled)
+-- (Play 7 Dec) #A5F3FC at 0.45 read milky white and Glass read grey: a saturated ice cyan, more see-through, so the dim
+-- core and the cracks show through it
 local HD_LOOK = { -- colour, material, see-through (founder: the core is dim, never a tube light)
-	Shell = { C("#A5F3FC"), SP, 0.45 }, Core = { C("#38BDF8"), NEON, 0.55 }, Crack = { C("#E0F2FE"), NEON, 0.6 },
+	Shell = { C("#6FD3F7"), SP, 0.58 }, Core = { C("#2FB8F5"), NEON, 0.42 }, Crack = { C("#E8F8FF"), NEON, 0.62 },
 }
 local function hdGroup(prefix: string, longest: number, parent)
 	local L = lib()

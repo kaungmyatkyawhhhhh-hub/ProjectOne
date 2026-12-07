@@ -2884,3 +2884,11 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Not checked:** a real skin or aura worn in Play with its boost (it's the existing SkinPerks / Aura perk path).
 - **Don't:** raise a skin or aura cane item above the Robux item in the same slot. Don't let two head items both count.
 
+## 7 Dec 2026 lift-fx: FROST TITAN body FX is HIGH-DETAIL ice, not low-poly (owner: "for skins we shouldnt do low poly"; founder GO; saved v3042, NOT published)
+- **Decision:** the Frost Titan shards (single + twin) and crystal clusters get HD meshes (bevelled shell + dim inner core + crack slabs, 3 MeshParts each, asset 112560832872234), swapped in by distance. Low-poly stays for world props and as the far LOD.
+- **Reason:** skins are rare (few wearers per server), so detail costs little and sells the skin.
+- **Where:** `Art/FrostTitanVFX/hd/` (Gemini sheet + build_spec_hd.json, build_ft_hd.py, gates, install_hd.luau); `FrostTitanFX.luau` (HD_LOOK, hdGroup, SetDetail); `FrostTitanClient.client.luau` (HD within 60 studs, own player + statue + others; MID 150).
+- **Look:** Shell #6FD3F7 SmoothPlastic 0.58 see-through, Core #2FB8F5 Neon 0.42 (dim, not a tube light), Cracks #E8F8FF Neon 0.62.
+- **Checked (Play):** gates shard side IoU 0.894, cluster top 0.828 / side 0.604; tris shard 432, twin 524, cluster 2628. Front, statue, crowd of 6 (FPS 6 wearers ~41 vs none ~47.6; HD vs low-poly on the 6 within noise), low-end: own player keeps HD, other wearers stay low-poly. Shots: `Art/FrostTitanVFX/play/hd_*.jpg` (before/after self + statue at the old angles, crowd6, lowend, rejected milky + Glass).
+- **Don't:** use Glass or a pale #A5F3FC shell (milky/grey in Play). Don't give other wearers HD on low-end devices.
+
