@@ -45,8 +45,8 @@ local SPEC = {
 	headWidth = 1.2, bodyHeight = 5.0, bodyWidth = 2.2,
 	orbitR = 2.4, orbitUp = 0.45, tilt = 28, wobble = 14, wobblePeriod = 7, orbitPeriod = 3.4,
 	pairR = 0.75, pairPeriod = 1.0, pairBias = 1.15,
-	cardA = 3.2, cardB = 2.8, rollA = 25, rollB = -60,
-	segs = 16, pathW = 0.42, coreW = 0.07,
+	cardA = 3.8, cardB = 3.2, rollA = 25, rollB = -60,
+	segs = 16, pathW = 0.55, coreW = 0.1,
 	spiralPeriod = 1.7, spiralRise = 2.9, groundSpin = 14, groundUp = 0.11,
 	charge = 0.55, autoEvery = 9,
 	burstUp = 1.75, burstBack = 0.55, burstSize = 6.5,
@@ -157,8 +157,8 @@ function NorthStarFX.Build(character: Model, opts)
 		tr.Attachment0, tr.Attachment1 = a0, a1
 		tr.Texture, tr.TextureMode, tr.TextureLength = tex, Enum.TextureMode.Stretch, 1
 		tr.Lifetime, tr.MinLength, tr.FaceCamera = life, 0.05, true
-		tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 1.1
-		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.6, 0.55), NumberSequenceKeypoint.new(1, 1) })
+		tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 2.2
+		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
 		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 		tr.Color = colour
 		tr.Parent = a0.Parent
@@ -167,9 +167,9 @@ function NorthStarFX.Build(character: Model, opts)
 
 	-- STAR A: the gold North Star as light (+ the Blender star as a faint ForceField shape inside it)
 	local aA = anchorPart("NS_StarA")
-	local bA = card("StarA", aA, SPEC.cardA * k, 1.3)
+	local bA = card("StarA", aA, SPEC.cardA * k, 1.4)
 	self._a = {
-		halo = layer(bA, "Halo", NorthStarFX.Images.bloom, C("#FFB347"), 1, 0.55, 1),
+		halo = layer(bA, "Halo", NorthStarFX.Images.bloom, C("#FFB347"), 1, 0.3, 1),
 		flare = layer(bA, "Flare", NorthStarFX.Images.flare, C("#FFE6A0"), 0.95, 0.05, 2),
 		core = layer(bA, "Core", NorthStarFX.Images.bloom, WHITE, 0.32, 0.1, 3),
 	}
@@ -196,7 +196,7 @@ function NorthStarFX.Build(character: Model, opts)
 	end
 	-- STAR B: the red sun as light
 	local aB = anchorPart("NS_StarB")
-	local bB = card("StarB", aB, SPEC.cardB * k, 1.25)
+	local bB = card("StarB", aB, SPEC.cardB * k, 1.6)
 	self._bS = {
 		halo = layer(bB, "Halo", NorthStarFX.Images.bloom, RED, 1, 0.5, 1),
 		rays = {},
@@ -209,7 +209,7 @@ function NorthStarFX.Build(character: Model, opts)
 		holder.Parent = bB
 		local r = Instance.new("ImageLabel")
 		r.BackgroundTransparency, r.Image, r.ZIndex = 1, NorthStarFX.Images.ray, 2
-		r.ImageColor3, r.ImageTransparency = if i % 2 == 0 then C("#FF8A96") else SNOW, 0.25
+		r.ImageColor3, r.ImageTransparency = if i % 2 == 0 then C("#FF8A96") else SNOW, 0.05
 		r.AnchorPoint, r.Position = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.5)
 		r.Size = UDim2.fromScale(0.05, if i % 2 == 0 then 0.34 else 0.46)
 		r.Parent = holder
@@ -218,8 +218,8 @@ function NorthStarFX.Build(character: Model, opts)
 	-- light trails behind both stars
 	local w = 0.3 * k
 	self._starTrails = {
-		trail(att(aA, Vector3.new(0, w, 0)), att(aA, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.55, cseq(C("#FFF1C4"), GOLD, RED), 0.15),
-		trail(att(aB, Vector3.new(0, w, 0)), att(aB, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.5, cseq(C("#FFD0D4"), RED, GREEN), 0.2),
+		trail(att(aA, Vector3.new(0, w, 0)), att(aA, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.55, cseq(WHITE, GOLD, C("#FF4D5E")), 0),
+		trail(att(aB, Vector3.new(0, w, 0)), att(aB, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.5, cseq(WHITE, C("#FF4D5E"), C("#5CFF8F")), 0),
 	}
 	if not self._others then
 		local light = Instance.new("PointLight")
@@ -238,8 +238,8 @@ function NorthStarFX.Build(character: Model, opts)
 		b.Attachment0, b.Attachment1 = self._pathAtt[i], self._pathAtt[i % nSeg + 1]
 		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = NorthStarFX.Images.ribbon, Enum.TextureMode.Wrap, 2.5 * k, 0.5
 		b.Width0, b.Width1, b.FaceCamera, b.Segments = SPEC.pathW * k, SPEC.pathW * k, true, 1
-		b.LightEmission, b.LightInfluence, b.Brightness = 1, 0, 1
-		b.Color = cseq(GREEN, C("#7BE0A0"))
+		b.LightEmission, b.LightInfluence, b.Brightness = 1, 0, 2.6
+		b.Color = cseq(C("#5CFF8F"), C("#D8FFE6"))
 		b.Parent = aP
 		table.insert(self._pathBeams, b)
 		if not reduced then
@@ -247,8 +247,8 @@ function NorthStarFX.Build(character: Model, opts)
 			c.Attachment0, c.Attachment1 = b.Attachment0, b.Attachment1
 			c.Texture, c.TextureMode = NorthStarFX.Images.bloom, Enum.TextureMode.Stretch
 			c.Width0, c.Width1, c.FaceCamera, c.Segments = SPEC.coreW * k, SPEC.coreW * k, true, 1
-			c.LightEmission, c.LightInfluence, c.Brightness = 1, 0, 1.2
-			c.Color = ColorSequence.new(GOLD)
+			c.LightEmission, c.LightInfluence, c.Brightness = 1, 0, 2.4
+			c.Color = ColorSequence.new(C("#FFE9A8"))
 			c.Parent = aP
 			table.insert(self._coreBeams, c)
 		end
@@ -258,17 +258,17 @@ function NorthStarFX.Build(character: Model, opts)
 	local aS = anchorPart("NS_Spiral")
 	self._spirals = {}
 	for i = 1, (if reduced then 1 else 2) do
-		local hw = 0.16 * kb
+		local hw = 0.22 * kb
 		local a0, a1 = att(aS), att(aS)
-		local col = if i == 1 then cseq(SNOW, RED, C("#7E0E1C")) else cseq(C("#FFF1C4"), GOLD, GREEN)
-		self._spirals[i] = { a0 = a0, a1 = a1, hw = hw, tr = trail(a0, a1, NorthStarFX.Images.ribbon, 0.7, col, 0.2) }
+		local col = if i == 1 then cseq(WHITE, C("#FF4D5E"), C("#FF2A3D")) else cseq(WHITE, GOLD, C("#5CFF8F"))
+		self._spirals[i] = { a0 = a0, a1 = a1, hw = hw, tr = trail(a0, a1, NorthStarFX.Images.ribbon, 0.8, col, 0) }
 	end
 	local body = anchorPart("NS_Body", Vector3.new(ext.X * 0.9, ext.Y * 0.85, math.max(ext.Z, ext.X * 0.6)))
 	local glint = Instance.new("ParticleEmitter")
 	glint.Texture, glint.LightEmission, glint.LightInfluence = NorthStarFX.Images.twinkle, 1, 0
 	glint.FlipbookLayout, glint.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
 	glint.Shape, glint.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
-	glint.Rate = 9 * self._share
+	glint.Rate = 14 * self._share
 	glint.Lifetime, glint.Speed, glint.Acceleration = NumberRange.new(0.7, 1.2), NumberRange.new(0.2, 0.6), Vector3.new(0, 0.8, 0)
 	glint.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25 * kb), NumberSequenceKeypoint.new(0.5, 0.45 * kb), NumberSequenceKeypoint.new(1, 0.2 * kb) })
 	glint.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.7, 0.3), NumberSequenceKeypoint.new(1, 1) })
@@ -415,12 +415,12 @@ function NorthStarFX.Build(character: Model, opts)
 		bB.Size = UDim2.fromScale(SPEC.cardB * k * sS.X * (1 - 0.06 * pulse), SPEC.cardB * k * sS.X * (1 - 0.06 * pulse))
 		local a, b = self._a, self._bS
 		a.flare.Rotation = math.sin(math.rad(rollA)) * 12 -- the North Star stays upright, it only rocks
-		a.halo.ImageTransparency = 1 - oS * (0.42 + 0.06 * pulse)
-		a.flare.ImageTransparency = 1 - oS * (0.88 + 0.1 * twinkle)
+		a.halo.ImageTransparency = 1 - oS * (0.72 + 0.08 * pulse)
+		a.flare.ImageTransparency = 1 - oS * (0.78 + 0.12 * twinkle)
 		a.core.ImageTransparency = 1 - oS * 0.9
-		b.halo.ImageTransparency = 1 - oS * (0.5 - 0.06 * pulse)
+		b.halo.ImageTransparency = 1 - oS * (0.72 - 0.08 * pulse)
 		b.flare.Rotation = 22.5 + rollB * 0.25
-		b.flare.ImageTransparency = 1 - oS * 0.8
+		b.flare.ImageTransparency = 1 - oS * 0.9
 		b.core.ImageTransparency = 1 - oS * 0.9
 		for i, h in b.rays do h.Rotation = (i - 1) * 45 + rollB end
 		for _, tr in self._starTrails do tr.Enabled = oS > 0.2 end
@@ -440,7 +440,7 @@ function NorthStarFX.Build(character: Model, opts)
 		aP.CFrame = CFrame.new(c)
 		local function bright(ang)
 			local d = (orbit - ang) % TAU -- how far behind the pair this point is
-			return 0.3 + 0.7 * math.exp(-d / 1.4)
+			return 0.45 + 0.55 * math.exp(-d / 1.6)
 		end
 		for i = 1, n do
 			local ang = (i - 1) / n * TAU
@@ -448,10 +448,10 @@ function NorthStarFX.Build(character: Model, opts)
 		end
 		for i, bm in self._pathBeams do
 			local a0, a1 = (i - 1) / n * TAU, i / n * TAU
-			local t0b, t1b = 1 - oP * 0.75 * bright(a0), 1 - oP * 0.75 * bright(a1)
+			local t0b, t1b = 1 - oP * 0.95 * bright(a0), 1 - oP * 0.95 * bright(a1)
 			bm.Transparency = seq(t0b, t1b)
 			local cb = self._coreBeams[i]
-			if cb then cb.Transparency = seq(1 - oP * 0.8 * bright(a0) ^ 2, 1 - oP * 0.8 * bright(a1) ^ 2) end
+			if cb then cb.Transparency = seq(1 - oP * 0.95 * bright(a0), 1 - oP * 0.95 * bright(a1)) end
 		end
 		if self._lod ~= 0 then return end
 

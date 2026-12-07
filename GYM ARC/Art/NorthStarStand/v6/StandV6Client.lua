@@ -96,7 +96,7 @@ local function endsText(): string
 	return string.format("ENDS IN %dm", math.max(m, 1))
 end
 local player = game:GetService("Players").LocalPlayer
-local GLOW_ON, GLOW_OFF = Color3.fromHex("#1C9A45"), Color3.fromHex("#5A5F69") -- (8 Dec, owner: "neon so bright") dark: Neon brightens it
+local GLOW_ON, GLOW_OFF = Color3.fromHex("#0F6A30"), Color3.fromHex("#5A5F69") -- (8 Dec, owner: "neon so bright") dark: Neon brightens it
 local NorthStarTitle = nil
 pcall(function() NorthStarTitle = require(ReplicatedStorage.Shared.UI.NorthStarTitle) end)
 local statsGui = V6:FindFirstChild("StatsGui", true)
@@ -127,7 +127,7 @@ local function applyMode()
 	end
 	if pack and NorthStarTitle and header then
 		local t = header:FindFirstChild("Pack") and header.Pack:FindFirstChild("Title")
-		if t and not t:GetAttribute("Fancy") then t:SetAttribute("Fancy", true) pcall(NorthStarTitle.Apply, t) end
+		if t and not t:GetAttribute("Fancy") then t:SetAttribute("Fancy", true) pcall(NorthStarTitle.Apply, t, { glow = false, bands = 7 }) end
 	end
 	if liftBoard then
 		local art, tag = liftBoard:FindFirstChild("Art", true), liftBoard:FindFirstChild("Tag", true)
@@ -221,7 +221,7 @@ local function plainTitle(t: TextLabel?, text: string, neon: Color3)
 	if not t then return end
 	t:SetAttribute("NoFancy", true)
 	t:SetAttribute("Fancy", true) -- applyMode must not peppermint it
-	for _, c in ipairs(t:GetChildren()) do if c:IsA("UIGradient") then c:Destroy() end end
+	for _, c in ipairs(t:GetChildren()) do if c:IsA("UIGradient") or string.sub(c.Name, 1, 7) == "Stripes" then c:Destroy() end end
 	t.Text, t.TextColor3, t.TextTransparency = text, Color3.new(1, 1, 1), 0
 	local s = t:FindFirstChildOfClass("UIStroke")
 	if s then s.Color = neon end
@@ -286,7 +286,7 @@ local function applyDrop(e)
 	local st = e.stand
 	local neon = Color3.fromHex(st.neon or "#FF1F35")
 	local hN, sN, vN = neon:ToHSV()
-	local neonDark = Color3.fromHSV(hN, math.min(1, sN * 1.05), vN * 0.42) -- v6d: dark, Neon brightens it
+	local neonDark = Color3.fromHSV(hN, math.min(1, sN * 1.05), vN * 0.26) -- v6d: dark, Neon brightens it
 	SINGLE_KEY, PACK_KEY = e.key, st.pack or e.key
 	local packRow = Limiteds.ByKey and Limiteds.ByKey[st.pack or ""]
 	local parts = packRow and (packRow.pack or packRow.includes) or { e.key }

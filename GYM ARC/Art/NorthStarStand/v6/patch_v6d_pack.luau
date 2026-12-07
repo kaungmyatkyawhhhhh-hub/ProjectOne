@@ -14,7 +14,7 @@ local Theme = require(RS.Shared.UI.Theme)
 local FH, FN, FT = Theme.Fonts.Heading, Theme.Fonts.Number, Theme.Fonts.Chunky
 local RED, WHITE, GOLD = Color3.fromHex("#FF1F35"), Color3.fromHex("#FFFFFF"), Color3.fromHex("#FFD36A")
 local DARK = Color3.fromHex("#14060A")
-local IMG = { aura = "rbxassetid://137712089409151", gaunt = "rbxassetid://107814008314385", lift = "rbxassetid://135105275823320" }
+local IMG = { aura = "rbxassetid://137712089409151", gaunt = "rbxassetid://107814008314385", lift = "" } -- lift: the board's current art (read below)
 local V6 = workspace.Gym.NorthStarStandV6
 local function new(cls, props, parent) local i = Instance.new(cls) for k, v in pairs(props) do i[k] = v end i.Parent = parent return i end
 
@@ -39,8 +39,8 @@ local function header(name, tiles, title, titleSize, price, note)
 		local tile = new("ImageLabel", { Name = "Tile" .. i, Position = UDim2.new(0, x, 0, 0), Size = UDim2.new(0, TILE, 0, TILE), Image = t[1],
 			ScaleType = Enum.ScaleType.Crop, BackgroundColor3 = DARK, BorderSizePixel = 0 }, row)
 		new("UIStroke", { Thickness = 3, Color = Color3.fromHex("#C8202E"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, tile)
-		local n = new("TextLabel", { Name = "ItemName", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, -12, 0, 34),
-			BackgroundTransparency = 1, Text = t[2], FontFace = FT, TextSize = 26, TextWrapped = true, TextColor3 = WHITE }, tile)
+		local n = new("TextLabel", { Name = "ItemName", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, -12, 0, 56),
+			BackgroundTransparency = 1, Text = t[2], FontFace = FT, TextSize = 22, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Bottom, TextColor3 = WHITE }, tile)
 		n:SetAttribute("NoFancy", true) -- the tile name stays plain white (the peppermint is the title's)
 		new("UIStroke", { Thickness = 3, Color = Color3.new(0, 0, 0) }, n)
 		if i < #tiles then
@@ -82,8 +82,9 @@ new("TextLabel", { Name = "Title", Position = UDim2.new(0, 0, 0, 8), Size = UDim
 new("Frame", { Name = "Rule", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 50), Size = UDim2.new(0.82, 0, 0, 3), BackgroundColor3 = RED, BorderSizePixel = 0 }, bg)
 local y = 60
 local function group(name, lines, headN)
-	new("TextLabel", { Name = "Group" .. name, Position = UDim2.new(0, 18, 0, y), Size = UDim2.new(1, -36, 0, 30), BackgroundTransparency = 1, Text = name,
+	local gl = new("TextLabel", { Name = "Group" .. name, Position = UDim2.new(0, 18, 0, y), Size = UDim2.new(1, -36, 0, 30), BackgroundTransparency = 1, Text = name,
 		TextXAlignment = Enum.TextXAlignment.Left, FontFace = FH, TextSize = 26, TextColor3 = Color3.fromHex("#FF6A78") }, bg)
+	gl:SetAttribute("NoFancy", true) -- not the peppermint title
 	y += 32
 	for i, l in ipairs(lines) do
 		local head = i <= headN
@@ -105,7 +106,8 @@ assert(y <= 524, "pack stats overflow " .. y)
 
 -- 3. right board + buy pad
 local lift = V6.BoardLift
-lift:SetAttribute("SingleImage", IMG.lift) lift:SetAttribute("SingleTag", "LIFT VFX")
+local liftArt = lift:FindFirstChild("Art", true)
+lift:SetAttribute("SingleImage", liftArt and liftArt.Image or IMG.lift) lift:SetAttribute("SingleTag", "LIFT VFX")
 lift:SetAttribute("PackImage", IMG.gaunt) lift:SetAttribute("PackTag", "GAUNTLETS")
 local big = V6.BuyPad:FindFirstChild("Big", true)
 big:SetAttribute("OnTextPack", "BUY\n1,299 \u{E002}")
@@ -116,7 +118,7 @@ for _, d in ipairs(V6:GetDescendants()) do
 	if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
 		if not d:GetAttribute("NeonOrig") then d:SetAttribute("NeonOrig", d.Color:ToHex()) end
 		local h, s, v = Color3.fromHex(d:GetAttribute("NeonOrig")):ToHSV()
-		d.Color = Color3.fromHSV(h, math.min(1, s * 1.05), v * 0.42)
+		d.Color = Color3.fromHSV(h, math.min(1, s * 1.05), v * 0.26)
 		n += 1
 	elseif d:IsA("Light") then
 		if not d:GetAttribute("BrightOrig") then d:SetAttribute("BrightOrig", d.Brightness) end
