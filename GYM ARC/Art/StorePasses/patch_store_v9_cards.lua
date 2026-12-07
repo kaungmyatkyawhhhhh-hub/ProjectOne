@@ -82,9 +82,9 @@ local function openAura(entry)]=], [=[do -- (7 Dec v9, owner: frames / LIMITED /
 		-- on their own dark plate under it, never over the picture
 		local W, H = card.cell.Size.X.Offset, card.cell.Size.Y.Offset
 		local short = H < 120
-		local priceH = if short then 22 else 26
-		local pillH = if short then 14 else 16
-		local nameH = if short then 15 else 18
+		local priceH = if short then 20 else 26
+		local pillH = 16
+		local nameH = if short then 14 else 18
 		local btn = card.priceBtn
 		local pill = tile:FindFirstChild("PerkPill")
 		local box = tile:FindFirstChild("Showpiece")
@@ -99,6 +99,8 @@ local function openAura(entry)]=], [=[do -- (7 Dec v9, owner: frames / LIMITED /
 		if card.isFeature and box and box.Visible then
 			box.Position = UDim2.new(0.5, 0, 1, -y)
 			y += box.Size.Y.Offset + 2
+		elseif pill and short then
+			pill.Visible = false -- (a phone card is too short for 3 lines under the art; the perk shows when it's tapped)
 		elseif pill and pill.Visible then
 			pill.Position = UDim2.new(0.5, 0, 1, -y)
 			y += pillH + 3

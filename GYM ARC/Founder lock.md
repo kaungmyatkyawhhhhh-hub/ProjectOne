@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design v9 | Since: 2026-12-07 10:05 UTC | Status: DONE 10:40 UTC, saved v2998 (Edit, Test* clear). NEXT: north-star recolour | Doing: -
 Holder: store-design v9 (anime aura card art, rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 10:05 UTC | Status: WORKING (founder call: v9 now, then north-star recolour) | Doing: patch StoreClient, Play test phone/PC, save
 Holder: store-design v9 (anime aura card art, painted rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 09:53 UTC | Status: WAITING (yielded: north-star took it 09:52; I go next) | Doing: patch StoreClient, Play test phone/PC
 Holder: worker north-star (founder ask: North Star Christmas recolour, short hold) | Since: 2026-12-07 09:52 UTC | Status: WAITING (after store-design v9; patch prepared offline) | Doing: recolour NorthStarFX + NorthStar lift kit, before/after shots, save
