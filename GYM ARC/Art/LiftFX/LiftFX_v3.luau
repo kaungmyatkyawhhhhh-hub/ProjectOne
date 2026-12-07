@@ -194,7 +194,7 @@ local function setFor(character, isLocal: boolean?)
 	local key = forced[character]
 	if not key then
 		local player = Players:GetPlayerFromCharacter(character)
-		key = player and SETCFG.ForAura(player:GetAttribute("Aura")) -- (7 Dec) the worn LIMITED aura's kit
+		key = player and SETCFG.ForPlayer(player) -- (7 Dec) the worn LIMITED aura's kit, else the worn skin's (Frost Titan)
 	end
 	local set = key and key ~= "" and SETCFG.Sets[key]
 	if not set or not SETLIB:FindFirstChild(SETCFG.Piece(set, key, "Ring")) then return nil end

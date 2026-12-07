@@ -2,7 +2,8 @@
 -- Owner correction 7 Dec: lift effects are NOT sold on their own. Every LIMITED-stock aura comes with its own custom
 -- Blender lift effects (rep pop, heavy-lift aura, CRITICAL ground shockwave + spikes + debris, set-done burst) that play
 -- while that aura is WORN. The perk stays on the aura itself; nothing here changes EXP, coins or the CRITICAL chance.
--- Which kit plays: Player attribute "Aura" (the worn aura id, AuraService) -> Config.Auras.ById[id].liftfx, else ByAura[id].
+-- Which kit plays (ForPlayer): the worn aura (Player attribute "Aura") -> Config.Auras.ById[id].liftfx / ByAura[id]; else the
+-- worn skin (Player attribute "Alter") -> BySkin.
 -- Meshes: ReplicatedStorage.GymAssets.LiftFXSets, 30 MeshParts "<Set>_<Piece>" (vault Art/LiftFX, v4 from the sheets).
 -- A kit may borrow pieces from other sets (pieces = { Ring = "Galaxy_Ring" }) and tint single pieces (tint = { Bit = c }).
 -- Ready kits for the next limited auras: Frost, Inferno, Thunder, Galaxy, Gold (themes only; wire one by adding
@@ -25,6 +26,15 @@ LiftFX.Sets = {
 		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("1E9E4A"), Bit = Color3.fromHex("FFC94D"),
 			AuraInner = Color3.fromHex("23A455"), Emblem = Color3.fromHex("FFC94D") },
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
+	},
+	-- (7 Dec, owner: "frost titan needs 3d vfx") the FROST TITAN skin's kit = Frost Shatter in the skin's colours (ice body
+	-- #3A72B8, glossy shells #B8D8FF, cyan bands #4FE3FF): chosen by the worn SKIN (BySkin), not an aura
+	FrostTitan = {
+		name = "FROST TITAN", line = "ice spikes, a frost crust and crystal shards on every CRITICAL",
+		c1 = Color3.fromHex("EAF8FF"), c2 = Color3.fromHex("7FD4FF"), c3 = Color3.fromHex("2A5C9E"),
+		pieces = { Ring = "Frost_Ring", Floor = "Frost_Floor", Spike = "Frost_Spike", Bit = "Frost_Bit", Aura = "Frost_Aura", Emblem = "Frost_Emblem" },
+		tint = { RingCore = Color3.fromHex("4FE3FF"), Floor = Color3.fromHex("A8E2FF"), AuraInner = Color3.fromHex("B8D8FF") },
+		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Glass,
 	},
 	Frost = {
 		name = "FROST SHATTER", line = "Ice spikes burst from the floor on every CRITICAL",
@@ -55,6 +65,17 @@ LiftFX.Sets = {
 
 -- fallback map (aura id -> kit) for auras whose Config.Auras entry has no `liftfx` field yet
 LiftFX.ByAura = { NorthStar = "NorthStar" }
+-- (7 Dec) skins with their own kit: the player's "Alter" attribute (BodyService: "Alter_<variant id>") -> kit
+LiftFX.BySkin = { Alter_FrostTitan = "FrostTitan" }
+
+-- the kit a player shows: the worn limited AURA's kit first, else the worn SKIN's
+function LiftFX.ForPlayer(player): string?
+	if not player then return nil end
+	local kit = LiftFX.ForAura(player:GetAttribute("Aura"))
+	if kit then return kit end
+	kit = LiftFX.BySkin[player:GetAttribute("Alter") or ""]
+	return kit and LiftFX.Sets[kit] and kit or nil
+end
 
 function LiftFX.ForAura(auraId: string?): string?
 	if not auraId or auraId == "" then return nil end

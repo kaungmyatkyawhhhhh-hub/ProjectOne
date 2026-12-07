@@ -1,0 +1,14 @@
+{
+ "FT_Shard_top": 0.987,
+ "FT_Shard_side": 0.986,
+ "FT_Twin_top": 0.979,
+ "FT_Twin_side": 0.986,
+ "FT_Cluster_top": 0.689,
+ "FT_Cluster_side": 0.748,
+ "FT_FrostRing_top": 0.912,
+ "FT_FrostRing_side": "thin edge: thickness from spec",
+ "FT_Mist_top": 0.88,
+ "FT_Mist_side": 0.837,
+ "FT_Flake_top": 0.975,
+ "FT_Flake_side": "thin edge: thickness from spec"
+}

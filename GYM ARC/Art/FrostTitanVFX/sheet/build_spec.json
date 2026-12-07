@@ -1,0 +1,46 @@
+{
+ "_note": "Frost Titan VFX build spec (7 Dec 2026). Sizes = the sheet's info boxes (studs, W x D x H, before scaling to the body in FrostTitanFX). build: hull = top-prism \u00e2\u02c6\u00a9 side-prism \u00e2\u02c6\u00a9 side-prism turned 90 (front = side); flat = top prism H thick; upright = the TOP view is the face (W x H), D thick. compose (look check): Cluster = centre crystal + 4 leaning crystals on the top view lobes + a low 7-side base; Mist = 3 faceted lobes at the top/side k-means centres.",
+ "FT_Shard": {
+  "W": 0.6,
+  "D": 0.6,
+  "H": 1.8,
+  "build": "hull",
+  "pivot": "centre"
+ },
+ "FT_Twin": {
+  "W": 0.8,
+  "D": 0.5,
+  "H": 1.0,
+  "build": "hull",
+  "pivot": "centre"
+ },
+ "FT_Cluster": {
+  "W": 1.6,
+  "D": 1.6,
+  "H": 1.4,
+  "build": "compose",
+  "pivot": "centre"
+ },
+ "FT_FrostRing": {
+  "W": 9.0,
+  "D": 9.0,
+  "H": 0.15,
+  "build": "flat",
+  "pivot": "centre"
+ },
+ "FT_Mist": {
+  "W": 1.4,
+  "D": 1.0,
+  "H": 0.9,
+  "build": "compose",
+  "pivot": "centre"
+ },
+ "FT_Flake": {
+  "W": 1.0,
+  "D": 0.1,
+  "H": 1.0,
+  "build": "upright",
+  "pivot": "centre"
+ },
+ "tri_budget": 3000
+}
