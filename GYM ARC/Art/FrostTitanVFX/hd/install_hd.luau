@@ -68,10 +68,11 @@ local SPEC = {
 	ringR = 0.5, ringGrow = 1.4, ringFade = 3, ringAlpha = 0.4,
 	-- (owner 7 Dec "the bottom look a bit ugly") feet: soft decal patch (diameter x body height; decal see-through, the
 	-- texture's own alpha fades the edge), crystals per boot (heel + toe, sunk ~30% into the floor), foot mist
-	patchR = 0.62, patchAlpha = 0.3, patchTex = "rbxassetid://79965927356277", mistTex = "rbxassetid://132632934446301",
-	crystalLen = 0.075, crystalSink = 0.3,
-	-- per boot: along the foot (x H, + = toe), out to the side (x H), size, lean (deg); the first 2 on others / phones
-	footCrystals = { { -0.05, 0.035, 1, 28 }, { 0.055, 0.04, 0.72, 34 }, { -0.03, 0.06, 0.55, 42 } },
+	patchR = 0.62, patchAlpha = 0.15, patchTex = "rbxassetid://79965927356277", mistTex = "rbxassetid://132632934446301",
+	crystalLen = 0.12, crystalSink = 0.3, -- (Play 7 Dec) 0.075 hid inside the big muscle boots
+	-- per boot: along the foot (x half its length, -1 heel edge, +1 toe edge), out to the side (x half its width, 1 = the
+	-- outer edge), size, lean (deg); the first 2 on others / phones
+	footCrystals = { { -0.95, 1.6, 1, 28 }, { 1.0, 1.5, 0.75, 34 }, { -0.4, 2.0, 0.6, 42 } }, -- boots are ~1.6x the foot part
 	breathEvery = 3.2, mistLife = 1.1, mistSize = 0.07,
 	flakes = 4, flakeRise = 2.6,
 }
@@ -360,7 +361,7 @@ function FrostTitanFX:_step(dt, root, head)
 		if on then
 			local ft = feet[c.side]
 			local sp = c.spec
-			local ground = Vector3.new(ft.pos.X, at.Y, ft.pos.Z) + ft.look * (H * sp[1]) + ft.out * (H * sp[2])
+			local ground = Vector3.new(ft.pos.X, at.Y, ft.pos.Z) + ft.look * (ft.halfL * sp[1]) + ft.out * (ft.halfW * sp[2])
 			local lean = (ft.out + ft.look * (sp[1] > 0 and 0.6 or -0.6)).Unit
 			local f = 0.3 + 0.7 * cg
 			local cf = CFrame.fromMatrix(ground, lean, Vector3.yAxis) * CFrame.Angles(0, 0, -math.rad(sp[4])) * CFrame.Angles(0, c.twist, 0)
@@ -422,7 +423,8 @@ function FrostTitanFX:_snapFeet(root)
 		local p = m:FindFirstChild(names[1]) or m:FindFirstChild(names[2])
 		local sign = side == 1 and -1 or 1
 		local pos = p and p.Position or (root.Position + right * sign * self.H * 0.06)
-		feet[side] = { pos = pos, look = look, out = right * sign }
+		local sz = p and p.Size or Vector3.new(1, 1, 1)
+		feet[side] = { pos = pos, look = look, out = right * sign, halfW = sz.X / 2, halfL = sz.Z / 2 }
 	end
 	self.feet = feet
 	self.patchYaw = math.atan2(look.X, look.Z)
