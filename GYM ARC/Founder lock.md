@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder+owner: lime green buttons, READY pill, pack tags onto packs, remove TRY) | Since: 2026-12-07 14:36 UTC | Status: WORKING | Doing: Kit/Theme lime lever, AdventClient packs + pill, StoreClient TRY out; Play check
 Holder: worker lift-fx (owner: black part of dumbbells glossy reflective) | Since: 2026-12-07 14:30 UTC | Status: DONE 14:58 UTC, saved v3035 (Edit, Test* clear, not published) | Done: 285 dumbbell rack heads + held plain heads = black chrome (Metal + GA_Chrome #24242A); tier heads, handles, plates untouched
 Holder: worker store-design (founder: honest value labels on cane packs) | Since: 2026-12-07 14:25 UTC | Status: DONE 14:29 UTC, saved v3033 (Edit, Test* clear, not published) | Doing: AdventClient pack buttons +10% BONUS / +30% BEST VALUE (no price change)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 14:21 UTC | Status: DONE 14:22 UTC, saved v3031 (Edit, Test* clear, not published) | Doing: Blizzard Crown 3000 -> 5000 (1 config number, ~3 min)
