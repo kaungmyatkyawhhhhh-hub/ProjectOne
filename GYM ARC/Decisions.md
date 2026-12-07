@@ -3049,3 +3049,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** vault Art/LiftFX/absolutezero (PLAN.md lists the State and ids). Install = insert_asset + install_az.luau. It patches the live LiftFX/Config sources and doesn't overwrite them.
 - **Checked:** mesh IoU gates, tris (spike 944, ring 2592, shard 328, chips 770). The Play check is still to do: Studio install waits for the founder's "publish is out" (not over the RC). Due 15 Dec.
 - **Don't:** put spikes on the camera side; make the frost patch a hard-edged slab; use Glass for the ice (it reads grey) or bright Neon tubes.
+
+## 2026-12-08: Gauntlets + Pack ship in THIS publish; "complete the set" dropped (owner: "no one own yet btw")
+- **Decision:** the North Star Gauntlets (799, stock 100) and the NORTH STAR PACK (1,299) go out in the same publish as the aura, not after it. All three end at 1798358400. The 500 R$ "complete the set" product from the entry above is **dropped**: since nobody owns North Star yet, every buyer sees the aura, the Gauntlets and the pack together from day one and picks knowingly (normal bundle pricing, like Gym League). The stock rules above still hold.
+- **Reason:** the owner pointed out that no one owns it yet, so the unfair case (an early aura buyer paying 1,598 against 1,299) only exists if the pack comes later. Shipping together also puts the 1,299 pack on sale for the 12-13 Dec ad weekend, the only ad weekend with North Star.
+- **Cost:** one more Studio hold before the publish (ns-gauntlets: import, wear, pack logic, tests), and north-star flips the stand header to pack mode. The publish target stays Wed 9 / Thu 10 Dec.
