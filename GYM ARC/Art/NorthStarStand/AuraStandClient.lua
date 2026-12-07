@@ -56,6 +56,76 @@ local function buildChips(gui: Instance, aura)
 	row:SetAttribute("Built", aura.id)
 end
 
+-- (v10 face) (7 Dec, founder: the Blade Ball labels build, approved paintover Research/shop_buttons_2026-12-07/paintover_board_v1)
+-- the board's words, top to bottom: LIMITED AURA on the red slanted tag, NORTH STAR, CUSTOM LIFT VFX (the reason to buy),
+-- +100% EXP · 2X COINS in gold, the real "100 / 100 LEFT", a thin gold stock bar, ENDS IN in gold. Outlined words, no chip
+-- plates. Content only: the stand, its frame and the board's shape are north-star's.
+local UIFontsB = require(Shared.UI.UIFonts)
+local function boardLine(frame, name, text, y, h, color, ink)
+	local t = frame:FindFirstChild(name)
+	if not t then
+		t = Instance.new("TextLabel")
+		t.Name, t.BackgroundTransparency, t.TextScaled, t.AnchorPoint = name, 1, true, Vector2.new(0.5, 0.5)
+		t.FontFace = UIFontsB.Display
+		t.ZIndex = 5
+		local s = Instance.new("UIStroke")
+		s.Name, s.LineJoinMode = "TextStroke", Enum.LineJoinMode.Round
+		s.Parent = t
+		t.Parent = frame
+	end
+	t.Text, t.TextColor3 = text, color
+	t.Position, t.Size = UDim2.fromScale(0.5, y), UDim2.fromScale(0.9, h)
+	t.TextStroke.Color = ink or Color3.fromHex("#101019")
+	t.TextStroke.Thickness = math.max(3, 600 * h * 0.07)
+	t:SetAttribute("KeepColor", true)
+	t:SetAttribute("AllowSmall", true)
+	return t
+end
+local function face10(gui, item, state, left, stock)
+	local frame = gui:FindFirstChild("Frame")
+	if not frame then return end
+	local gold, white = Color3.fromHex("#FFD43B"), Color3.new(1, 1, 1)
+	local kicker = frame:FindFirstChild("Kicker")
+	if kicker then
+		kicker.Visible = false
+		local tag = frame:FindFirstChild("LimitedTag10")
+		if not tag and Kit.SlantTag then
+			tag = Kit.SlantTag("LIMITED AURA", "Red", { Name = "LimitedTag10", AnchorPoint = Vector2.new(0.5, 0), Position = kicker.Position,
+				Size = UDim2.fromScale(0.46, 0.085), ZIndex = 5, Parent = frame })
+		end
+	end
+	local chips = frame:FindFirstChild("Chips")
+	if chips then chips.Visible = false end
+	local perks = frame:FindFirstChild("Perks")
+	if perks then perks.Visible = false end
+	local title = frame:FindFirstChild("Title")
+	if title then
+		title.Position, title.Size = UDim2.fromScale(0.5, 0.115), UDim2.fromScale(0.9, 0.17)
+		if Kit.FancyTitle and string.upper(title.Text) == "NORTH STAR" then Kit.FancyTitle(title, { style = "peppermint", glow = false }) end -- (v12c: sliding, no ring)
+	end
+	boardLine(frame, "Lift10", "CUSTOM LIFT VFX", 0.355, 0.085, white)
+	if Kit.ConveyorText then Kit.ConveyorText(frame.Lift10) end -- (v12: the rainbow conveyor)
+	boardLine(frame, "Perks10", "+100% EXP · 2X COINS", 0.47, 0.1, gold, Color3.fromHex("#201507"))
+	local count = if state == "on" and left and stock then (left .. " / " .. stock .. " LEFT")
+		elseif state == "soldout" then "SOLD OUT" elseif state == "ended" then "ENDED" else (item.stock .. " / " .. item.stock .. " LEFT")
+	boardLine(frame, "Count10", count, 0.6, 0.075, white)
+	local track = frame:FindFirstChild("Track")
+	if track then
+		track.Position, track.Size = UDim2.fromScale(0.5, 0.685), UDim2.fromScale(0.8, 0.04)
+		track.BackgroundColor3 = Color3.fromHex("#303747")
+		local fill = track:FindFirstChild("Fill")
+		if fill then fill.BackgroundColor3 = gold end
+		local c = track:FindFirstChild("Count")
+		if c then c.Visible = false end
+	end
+	local date = frame:FindFirstChild("Date")
+	if date then
+		date.Position, date.Size = UDim2.fromScale(0.5, 0.83), UDim2.fromScale(0.9, 0.12)
+		date.TextColor3 = gold
+		date:SetAttribute("KeepColor", true)
+	end
+end
+-- (v10 face end)
 local function paintSign(model: Model)
 	local key = model:GetAttribute("LimitedKey")
 	local item = key and Limiteds.ByKey[key]
@@ -84,6 +154,7 @@ local function paintSign(model: Model)
 		fill.Visible = frac > 0
 		fill.Size = UDim2.fromScale(math.max(frac, 0.04), 1)
 	end
+	face10(gui, item, state, left, stock)
 end
 
 local function drop(model)
@@ -100,6 +171,43 @@ end
 -- mannequin in the place is the fallback. The copy is stripped of scripts, sounds, name tags and any effect you wear.
 local STRIP = { "Script", "LocalScript", "ModuleScript", "Sound", "ParticleEmitter", "Beam", "Trail", "Light", "BillboardGui", "SurfaceGui",
 	"Highlight", "Fire", "Smoke", "Sparkles", "Tool", "ForceField", "Animator", "ProximityPrompt" }
+-- (8 Dec, founder: "the mannequin must clearly WEAR it") the copy is taken mid-pose (menu look, emote, fall), so first
+-- rebuild every limb from its joint at rest: Part1 = Part0 * C0 * C1^-1 (Motor6D) or Att0 * Att1^-1 (AnimationConstraint).
+local function restPose(copy: Model)
+	local root = copy:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local links = {}
+	for _, j in ipairs(copy:GetDescendants()) do
+		if j:IsA("Motor6D") and j.Part0 and j.Part1 then
+			links[j.Part0] = links[j.Part0] or {}
+			table.insert(links[j.Part0], function() j.Part1.CFrame = j.Part0.CFrame * j.C0 * j.C1:Inverse() return j.Part1 end)
+		elseif j:IsA("AnimationConstraint") and j.Attachment0 and j.Attachment1 then
+			local p0, p1 = j.Attachment0.Parent, j.Attachment1.Parent
+			if p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart") then
+				links[p0] = links[p0] or {}
+				table.insert(links[p0], function() p1.CFrame = j.Attachment0.WorldCFrame * j.Attachment1.CFrame:Inverse() return p1 end)
+			end
+		end
+	end
+	local queue, seen = { root }, { [root] = true }
+	while #queue > 0 do
+		local p = table.remove(queue, 1)
+		for _, go in ipairs(links[p] or {}) do
+			local child = go()
+			if child and not seen[child] then seen[child] = true table.insert(queue, child) end
+		end
+	end
+	-- accessories ride on their handle welds
+	for _, w in ipairs(copy:GetDescendants()) do
+		if (w:IsA("Weld") or w:IsA("WeldConstraint") == false and w:IsA("JointInstance")) and w.Part0 and w.Part1 then
+			if w.Part0.Parent and w.Part0.Parent:IsA("Accessory") then
+				w.Part0.CFrame = w.Part1.CFrame * w.C1 * w.C0:Inverse()
+			elseif w.Part1.Parent and w.Part1.Parent:IsA("Accessory") then
+				w.Part1.CFrame = w.Part0.CFrame * w.C0 * w.C1:Inverse()
+			end
+		end
+	end
+end
 local function youCopy(model: Model): Model?
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -116,6 +224,7 @@ local function youCopy(model: Model): Model?
 		if not kill and (string.find(d.Name, "Aura") or string.find(d.Name, "VFX")) and not d:IsA("BasePart") then kill = true end
 		if kill then d:Destroy() end
 	end
+	pcall(restPose, copy)
 	for _, d in ipairs(copy:GetDescendants()) do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
@@ -168,7 +277,7 @@ local function add(model)
 	end
 	-- (7 Dec, north-star v3) North Star = the whole Blender-mesh aura (NorthStarFX) alone; AuraVFX for every other look
 	if string.find(string.lower(preset), "north") then
-		local ok2, h2 = pcall(NorthStarFX.Build, body, { others = true })
+		local ok2, h2 = pcall(NorthStarFX.Build, body, { others = false }) -- (8 Dec, founder) the showcase wears it as bright as an owner sees it
 		if ok2 and h2 then
 			h2:SetPower(1)
 			stands[model].handle, stands[model].extra = h2, h2
@@ -222,7 +331,7 @@ RunService.Heartbeat:Connect(function(dt)
 			drop(model)
 		elseif s.handle then
 			local d = (model:GetPivot().Position - eye).Magnitude
-			local lod = if d > FAR then 2 elseif d > FAR * 0.5 then 1 else 0
+			local lod = if d > FAR then 2 elseif d > FAR * 0.75 then 1 else 0 -- (8 Dec) full look across the hall (105 studs)
 			if lod ~= s.lod then
 				s.lod = lod
 				s.handle:SetLOD(lod)

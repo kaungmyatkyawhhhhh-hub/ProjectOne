@@ -100,3 +100,31 @@ Owner: "float the same ... chill pace", "too low poly", "old-roblox style, not m
 - Stats board: 7 aura perk rows (Muscle EXP +100%, Coins x2.00, Offline +100%, Show Prizes +50%, Spurt +15%, Starlight +10% EXP, Lift VFX Custom), bigger, moved to C.X-3.7 / C.Z-3.5 so the 3/4 view sees the avatar (`v6/patch_v6b.luau`).
 - Deck lines removed (dark SmoothPlastic). E prompt: `LS.Open("NorthStar")`, LimitedBuy fallback.
 - Burst v4 (NorthStarFX) meets above the head. Shots `play/v6b/`: burst_close_crit, whole, gl34 (+ gl34_before_board_move), clip_v6b_bob.mp4 + bob_sheet.jpg.
+
+## v6c layout table (8 Dec, owner "wider, not bigger" + founder fixes) - written BEFORE placing
+Measured: front wall face z -4.0 (stand faces -Z into the hall); street doorway frame x -5.4..5.4; Coach Dex FrontDesk x 20.25..29.55, z -9.1..-6.5; floor top y 0.15; spawn (6, -26).
+Free run along the wall = x 5.6..20.0 (14.4 studs): the dais can be 1.31x wider (10.8 -> 14.2), not 1.5-2x, unless the Coach desk moves.
+
+| zone | object | x, z | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| stand | Platform (dais, stretched X only) | 12.9, -8.9 | 0.15 | -Z hall | 14.2 x 9.2 (was 10.8) | fills the free wall run, 0.25 off the desk, 0.4 off the doorway frame |
+| stand | BackPanel (charcoal #12151E matte + thin red neon edge) | 12.9, -4.23 | 0.15 | -Z | 14.2 x 15.0 x 0.14 | dark behind red/gold so it pops off the red brick; in front of skirting (-4.15), touching the dais back (-4.3), under the cornice |
+| stand | Mannequin + StandZone + FeetRing | 14.5, -8.0 | deck top 0.65 | -Z | normal player size | right of centre so the right board + stats fit on the doorway side |
+| stand | SwirlL / SwirlR | 16.25 / 12.75, -6.3 | floating | +-15 deg | same | behind the mannequin |
+| stand | Header (GL style, no plate) | 14.5, -8.7, y 11.6 | floating | faces camera | 9 x 5.6 | above the mannequin |
+| stand | BoardHero (aura art, LEFT on screen) | 18.0, -9.9 | floating 5.1 | camera | 3.8 sq (same) | 2.2 clear of the mannequin |
+| stand | BoardLift (lift art, RIGHT on screen) | 10.4, -9.9 | floating 5.1 | camera | 3.8 sq (same) | 0.9 clear of the mannequin |
+| stand | Stats | 6.9, -12.2 | dais top | yaw 30 toward the approach | same | beside the right board, front-right corner, sight line from BUY to mannequin free |
+| stand | BuyPad | 16.6, -12.3 | dais | -Z | same | front-left, 4x4 spot in front (z -14.5) |
+| stand | Shards x3 | +3.6 x | floating | turn | same | follow the mannequin |
+| wall | MuscleOfTheDayBoard + BoardFrame + ChalkTray + Chalk | -8.5, -4.1 | wall-hung y 6.2 | -Z (hall/spawn side) | same | free front-wall bay left of the doorway, clear of lockers (-15..-12.2) and plant (-4.1) |
+| wall | Poster "REST IS PART OF THE PLAN" | 29.0, -88.9 back wall, y 8.0 | wall-hung | +Z (spawn looks at it) | x0.85 (6.2 x 7.3) | back wall above-right of the mirror (ends 24.55), clear of the small poster (33.8) |
+| floor | TrashCan | 35.0, -5.5 | 0.15 | -Z | same | was inside the new dais run (16.8) |
+Wall pieces are wall-hung, not island-rim boards, so they are placed by code (CFrame.lookAt off the wall normal) instead of BoardPlacer.
+
+### v6c placed (saved v3097) - final positions after the Play check
+- Changed vs the table: mannequin x 15.0 (not 14.5); BoardHero (18.3, -8.4) and BoardLift (11.0, -8.4) moved BACK level with the mannequin (from z -9.9: from the hall side the right board hid the mannequin); Stats (7.3, -10.3) yaw -15 (back in the board row, out of the spawn and doorway sight lines); TrashCan moved for real to (35, -5.5) (first pass missed it: its pivot is off its centre).
+- Header = GL style (`v6/patch_v6c_header.luau`, PACK = false now; true after the publish = gauntlets + aura tiles, big red +, NORTH STAR PACK, 1,299).
+- AuraStandClient: the stand wears NorthStarFX at full (others = false), full LOD out to 105 studs, and the avatar copy is reset to its rest pose (restPose) before anchoring.
+- MapAudit: V6 CLEAN. WallDecor: the 5 moved pieces carry Floating + AuditNote (wall-hung); the BoardFrame/MOTD STACK is the frame behind its board (as before).
+- Shots `play/v6c/`: spawn_eye (+ before_spawn_eye), view34_coach_side, door_walk_in, top_down, close, side_by_side_gl_b. Door view: the row is seen nearly edge-on, so the right board/stats still cover part of the mannequin from there.
