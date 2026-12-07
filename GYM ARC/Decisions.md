@@ -2425,3 +2425,35 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - In game (v2959): no North Star text says "look only" anymore. Both card states lead with "+100% EXP · 2X Coins" and Starlight, then "At most 500 will ever exist". Checked with a full source scan.
   - The Creator Hub description (product 3740940585) still said "Look only: no stat boost". My Open Cloud PATCH was refused because the `developer-product:write` scope isn't granted, so I sent the exact new text to the create-products session to change it.
   - **Don't:** never describe a paid limited as "look only" again. Lead every card and description with the boost numbers.
+
+## 7 Dec: WINTER LIFTS Saturday wave 1, the Candy Cane Aura + a SATURDAY tab (christmas-saturday, v2963, NOT published)
+- **Decision:**
+  - Saturday drops live in `Config.Advent.Saturday` (`day` = December day). Wave 1 is the Candy Cane Aura: Epic, +5% EXP, 800 Candy Canes, `day = 12`. `SaturdayDates = {12, 19, 26, 33}` (33 = Sat 2 Jan).
+  - `Advent.DropOpen(item)` unlocks by the REAL date: `Advent.Now() >= DayOne + (day-1)*86400`, so 00:00 UTC on Sat 12 Dec. In Studio only, `AdventTestDay >= day`.
+  - AdventService `buy()` refuses a Saturday item before its date. A drop stays buyable to the end of the event once open.
+  - Aura: `Config.Auras` CandyCaneAura (unlock "xmas", tier 3, look `candy_cane`, perk +5% EXP, portrait 74627259644762).
+  - The look has its OWN art set, `ArtIds.Auras.candycane`: peppermint swirls, a striped ring, a candy ribbon. It's made in Python: `Art/AuraCandyCane/make_candy_tex.py`, ids in `ids.json`.
+  - Tab: SATURDAY, between PRESENT and CALENDAR. This week's drop sits in one lit showcase in the Store's dark steel (iron card, red light + slow rays, the aura card art, name, EPIC tag, perk line, canes bar, button). Beside it, the next Saturday is a tear-off calendar page ("NEXT DROP", a plain date). Before the first drop it shows "OPENS SAT 12 DEC" and "FIRST DROP".
+- **Reason:**
+  - Founder brief and the 6 Dec event design note (Saturday waves: a weekly reason to come back).
+  - No FOMO words: the date is plain, and nothing says "last chance" or shows a timer.
+  - Recolouring an existing set doesn't work: the aura textures have their colours baked in. Frost stayed blue snowflakes, gold stayed gold stars, and bloodmoon's crescents looked exactly like the Blood Moon card. So the aura needed its own textures.
+- **Where:**
+  - Studio: `Config.Advent`, `Config.Auras`, `Config.ArtIds`, `VFX.AuraPrestige`, `Server.AdventService`, `StarterPlayerScripts.AdventClient` (`paintSaturday`).
+  - Vault: art in `Art/AuraCandyCane`, `Art/AuraPortraits` (raw `CandyCaneAura_b/_w`, `plate_candy_*`, card + portrait). `compose.py` takes `PLATE=candy` to use plates taken with that render.
+- **Checked (Play, phone sim 844x390 + 896x414):**
+  - Day 11: the tab shows the locked "OPENS SAT 12 DEC" state.
+  - Day 12 with 900 canes: READY! and BUY 800. Buying: canes 900 → 100, the EPIC UNLOCKED showcase plays, `auras.equipped = CandyCaneAura`, the unlock is saved, and the candy emitter runs in the world.
+  - With 300 canes: 300/800 and the gold price.
+  - The 5 tabs + HOW? fit at both sizes. 0 script errors.
+  - Shots: `Screenshots/2026-12-07 saturday-wave-1/`.
+- **Icon:** the real aura rendered on our buff lifter with the `_G.AuraRender` rig (from the 96a07cc2 transcript), then `card.py` (red tier light). Changes for this render:
+  - Body: `TestSpurts 10` + `TestMuscleShare 1`.
+  - Top: the white top is the `MuscleMeshes.UpperTorso*Stage` meshes; recoloured to the shorts' black for the approved look.
+  - Camera: +z is the BACK, so the camera stays at -z.
+  - A popup BlurEffect can switch on mid-render, so post effects are killed every frame.
+  - Particles get `ZOffset -2.5`, portrait only, so the face stays clear.
+- **Don't:**
+  - Don't give a Saturday drop a countdown or "last chance" words.
+  - Don't recolour an existing art set for a new aura (its colours are baked). Make the aura its own set.
+  - Don't unlock a drop by anything except the real date (or AdventTestDay in Studio).

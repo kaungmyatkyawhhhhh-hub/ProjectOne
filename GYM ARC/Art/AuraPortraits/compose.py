@@ -7,9 +7,11 @@ COL = {"Ember":(255,138,43),"Frost":(143,216,255),"Storm":(156,200,255),"Golden"
 "AlterGem":(150,80,255),"AlterElements":(255,100,30),"AlterLegend":(255,211,107),"StarSilver":(150,210,255),
 "StarGold":(255,180,50),"StarDiamond":(170,120,255),"Inferno":(255,59,31),"BloodMoon":(220,20,40),
 "Void":(150,60,255),"Neon":(255,63,210),"Galaxy":(120,80,255),"Royal":(170,70,255),"Toxic":(95,232,58),
-"Shadow":(110,110,140),"BlizzardAura":(127,212,255),"NorthStar":(255,225,140)}
+"Shadow":(110,110,140),"BlizzardAura":(127,212,255),"NorthStar":(255,225,140),"CandyCaneAura":(232,52,60)}
 ld = lambda p: np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
-PB, PW = ld("raw/plate_b.jpg"), ld("raw/plate_w.jpg")
+import os  # (7 Dec: PLATE=candy picks raw/plate_candy_*.jpg, plates taken with that render)
+_P = "raw/plate_" + (os.environ["PLATE"] + "_" if os.environ.get("PLATE") else "")
+PB, PW = ld(_P + "b.jpg"), ld(_P + "w.jpg")
 span = np.maximum((PW - PB).mean(axis=2), 30)
 def portrait(name):
     B, W = ld(f"raw/{name}_b.jpg"), ld(f"raw/{name}_w.jpg")

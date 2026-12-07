@@ -1,0 +1,5 @@
+{"note": "Candy Cane aura art set (ArtIds.Auras.candycane): pair(add, alpha) image ids; decal ids in brackets",
+ "particle": {"add": "106411686637962", "alpha": "120444830391501", "decals": [71408711198004, 118877847035613]},
+ "ring": {"add": "71464983835370", "alpha": "124619506899221", "decals": [132247629135088, 137882357574424]},
+ "wisp": {"add": "88110119489736", "alpha": "82119801354283", "decals": [72506527528283, 75183660361292]},
+ "card": "104181085165029", "portrait": "74627259644762"}

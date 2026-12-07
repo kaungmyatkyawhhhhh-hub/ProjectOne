@@ -16,7 +16,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 **LIVE: v2872** (v2871 = WINTER LIFTS phase 2 + real materials, plus 3 live fixes).
 - Live checks on v2871 found 3 fixes; done in Studio and saved as v2872 (NOT published): TOO HEAVY one number, RoofCameraClient keeps the camera under roofs, Dex portrait + Starter trainer art in the loading screen's first preload. Founder to publish.
 - Error report: only 1 new warning since v2808 (one script ran over 15 s, 1 hit). v2871 rows not in yet (Roblox analytics delay). Re-read later (queue).
-- Next: build Saturday wave 1 (Candy Cane Aura + a SATURDAY tab) before Sat 12 Dec; numbers read from 8 Dec.
+- **Saturday wave 1 BUILT, saved v2963 (NOT published):** the Candy Cane Aura (Epic, +5% EXP, 800 canes, its own peppermint art) in a new SATURDAY tab. It opens by the real date, 00:00 UTC Sat 12 Dec. The next drop shows as a plain date (Sat 19 Dec). Waves 2-4 go into `Config.Advent.Saturday`. See [[Decisions]] 7 Dec Saturday wave 1.
 
 - **v2940 (saved, NOT published), plates-vip:** TOO HEAVY left the top-centre toast. The weight card now says "Too heavy! Max 591 LB, take plates off" in red. The deadlift white-out is fixed: trainer aura and stage lights x0.35, softer pump glow and flash, pendant over the bar 9 to 5. HUD panels fit at 8 PC and phone sizes (the owner's cut-off is not reproduced). See [[Decisions]].
 **Owner phone test, 7 Dec evening: the open list (each with a worker; the founder publishes when all are done and tested):**
