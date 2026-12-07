@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: viewport-root-cause (move ~25 ViewportSize UI spots to the gui size, resolution grid) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: patching client UI scripts in Edit, Play tests
 Holder: founder shift (scheduled) | Since: 2026-12-07 17:28 UTC | Status: DONE | Doing: saved v2949 (launch gate PASSED, trainer story-shot hide, trainer rest spot off camera line, NotifyService 400 silenced, NOTIFY ME re-check); Studio in Edit; Test attrs clear; not published
 Holder: store-design (Store v4: bundle 2, daily deal, owners, Next chip, gift picker, shelf, v2 card art) | Since: 2026-12-07 02:27 UTC | Status: DONE | Doing: saved v2942 (StoreClient v4 + Config: v2 card art, bundle 2 art, DnaTokenPack x3 art; temp test ids reverted to nil); Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-07 02:17 UTC | Status: DONE | Doing: saved v2940 (TOO HEAVY on the weight card, trainer/pump lights toned down, pendant 5); Studio in Edit; Test attrs clear; not published
@@ -35,5 +36,5 @@ Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE |
 Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status: DONE | Doing: saved v2871: real materials on 6,836 gym parts (GA_PaintedSteel, GA_BrushedMetal, GA_CastConcrete, GA_Vinyl, GA_EggshellPlaster, GA_Canvas + reused GA_RubberCrumb, GA_PlatformOak); Studio in Edit; not published
 Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUBLISH v2872 (3 live fixes) (published v2872)
 
-Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: Ranks NOT LIFTED YET strips to kit look, shine + machine pill checks
+Holder: progress-bars (bars + kit chips) | Since: 2026-12-07 00:07 UTC | Status: DONE (saved v2908, not published) | Doing: Kit.Bar/Badge/Tag/RarityTag patch + phone checks
 Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: saved v2884 (words only); Studio in Edit; Test attrs clear; not published
