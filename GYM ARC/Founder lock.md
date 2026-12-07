@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:16 UTC | Status: WORKING | Doing: Saturday tab fixes: v6 aura pictures, locked OPENS IN button, HUD hide behind windows, perk chip
-Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:16 UTC | Status: WORKING | Doing: apply skin perks patch, Play test SKINS tab + perk boost, save
+Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:16 UTC | Status: WAITING (next after christmas-saturday 08:16) | Doing: apply skin perks patch, Play test SKINS tab + perk boost, save
 
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:25 UTC | Status: DONE | Doing: saved v2981 (aura streak fix: wisp haze + twinkle sparks; 25 v6 Store aura icons + 8 cards wired; Studio in Edit, no Test attrs; not published)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:59 UTC | Status: WORKING | Doing: Aura v6 fix: stray spark streaks -> twinkles; then Store aura icons
