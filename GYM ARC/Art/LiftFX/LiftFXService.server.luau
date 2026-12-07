@@ -1,12 +1,12 @@
--- LiftFXService (7 Dec 2026, worker lift-fx). Owns which LIFT FX set a player has EQUIPPED (Config.LiftFX).
--- Player attribute "LiftFX" = equipped key ("" = default effect). Only an OWNED set can be equipped (game pass check on
--- the server; passId 0 = not on sale yet, so only Studio test owners via attribute LiftFXTestOwn_<key>).
--- One set at a time; the perk (CRITICAL chance) reads this attribute on the server (Config.LiftFX.CritFor).
--- Remote: ReplicatedStorage.Remotes.LiftFXEquip (RemoteFunction) (key) -> ok, equippedKey, reason
--- Owned list for the Store: player attributes LiftFXOwn_<key> = true (set on join and after a purchase).
+-- LiftFXService (7 Dec 2026, worker lift-fx). Which LIFT FX set a player has EQUIPPED (Config.LiftFX).
+-- Ownership is the normal pass path: each set is a pass in Config.Monetization.Passes (key "LiftFX_<key>"), and
+-- MonetizationService sets Player attribute "Pass_LiftFX_<key>" = true when owned (join check, purchase, owner gift).
+-- Studio test: Player attribute "LiftFXTestOwn_<key>" = true counts as owned (Studio only).
+-- Player attribute "LiftFX" = equipped key ("" = default effect); the server sets it only for an owned set, one at a time.
+-- The perk (CRITICAL chance) reads it on the server: MachineService -> Config.LiftFX.CritFor(player:GetAttribute("LiftFX")).
+-- Remote: ReplicatedStorage.Remotes.LiftFXEquip (RemoteFunction): InvokeServer(key or "") -> ok, equippedKey, reason
 -- The choice persists in DataStore "LiftFXEquip_v1" (one small key per user; failures just fall back to default).
 local Players = game:GetService("Players")
-local MarketplaceService = game:GetService("MarketplaceService")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,15 +27,7 @@ local function owns(player: Player, key: string): boolean
 	local set = Cfg.Sets[key]
 	if not set then return false end
 	if RunService:IsStudio() and player:GetAttribute("LiftFXTestOwn_" .. key) then return true end
-	if (set.passId or 0) <= 0 then return false end
-	local ok, has = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, set.passId)
-	return ok and has == true
-end
-
-local function refreshOwned(player: Player)
-	for _, key in ipairs(Cfg.Order) do
-		player:SetAttribute("LiftFXOwn_" .. key, owns(player, key) or nil)
-	end
+	return player:GetAttribute("Pass_" .. set.product) == true
 end
 
 local function save(player: Player, key: string)
@@ -45,10 +37,7 @@ end
 
 local function equip(player: Player, key: string?): (boolean, string, string?)
 	key = key or ""
-	if key ~= "" and not player:GetAttribute("LiftFXOwn_" .. key) then
-		if not owns(player, key) then return false, player:GetAttribute("LiftFX") or "", "not owned" end
-		player:SetAttribute("LiftFXOwn_" .. key, true)
-	end
+	if key ~= "" and not owns(player, key) then return false, player:GetAttribute("LiftFX") or "", "not owned" end
 	player:SetAttribute("LiftFX", key)
 	save(player, key)
 	return true, key, nil
@@ -56,27 +45,29 @@ end
 
 equipRF.OnServerInvoke = function(player, key)
 	if key ~= nil and typeof(key) ~= "string" then return false, player:GetAttribute("LiftFX") or "", "bad key" end
-	if key and #key > 24 then return false, player:GetAttribute("LiftFX") or "", "bad key" end
+	if key and key ~= "" and not Cfg.Sets[key] then return false, player:GetAttribute("LiftFX") or "", "bad key" end
 	return equip(player, key)
 end
 
 Players.PlayerAdded:Connect(function(player)
 	player:SetAttribute("LiftFX", "")
-	refreshOwned(player)
 	local saved = nil
 	if store then pcall(function() saved = store:GetAsync(tostring(player.UserId)) end) end
-	if typeof(saved) == "string" and saved ~= "" and player:GetAttribute("LiftFXOwn_" .. saved) then
-		player:SetAttribute("LiftFX", saved)
-	end
-end)
-
--- bought in game: own it and wear it right away
-MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
-	if not bought then return end
+	if typeof(saved) ~= "string" or not Cfg.Sets[saved] then saved = nil end
+	local joinedAt = os.clock()
 	for _, key in ipairs(Cfg.Order) do
-		if Cfg.Sets[key].passId == passId then
-			player:SetAttribute("LiftFXOwn_" .. key, true)
-			equip(player, key)
+		local function changed()
+			if not player.Parent then return end
+			if not owns(player, key) then
+				if player:GetAttribute("LiftFX") == key then player:SetAttribute("LiftFX", "") end -- a gift taken back
+			elseif key == saved and player:GetAttribute("LiftFX") == "" then
+				player:SetAttribute("LiftFX", key) -- their saved choice, once its pass check lands
+			elseif os.clock() - joinedAt > 20 then
+				equip(player, key) -- bought (or gifted) during play: worn at once
+			end
 		end
+		player:GetAttributeChangedSignal("Pass_" .. Cfg.Sets[key].product):Connect(changed)
+		player:GetAttributeChangedSignal("LiftFXTestOwn_" .. key):Connect(changed)
+		changed()
 	end
 end)

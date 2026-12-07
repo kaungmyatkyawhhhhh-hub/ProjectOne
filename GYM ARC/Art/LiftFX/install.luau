@@ -9,12 +9,16 @@ cfg.Name = "LiftFX"; cfg.Source = [=====[-- Config.LiftFX (7 Dec 2026, worker li
 -- Owner rules: a paid item gives a REAL boost (never look only), only while equipped, one set at a time, perks scale with
 -- price, no fake timers / stock / old prices, free progress never blocked (everyone keeps the default effect + 8% crit).
 -- Perk = CRITICAL rep chance (Gains.BigRep: base 1/12 = 8%, a CRITICAL = x3 EXP). Avg EXP gain = (1 + 2p) / (1 + 2/12).
--- Meshes: ReplicatedStorage.GymAssets.LiftFXSets (vault Art/LiftFX/build_liftfx_sets.py). Ownership: game pass ids
--- (0 = not on the Creator Hub yet: the set can't be bought and the Store hides its buy button).
+-- Meshes: ReplicatedStorage.GymAssets.LiftFXSets (vault Art/LiftFX/build_liftfx_sets.py). Ownership: a normal game pass in
+-- Config.Monetization.Passes, key = Sets[key].product ("LiftFX_<key>"); id nil = not on the Creator Hub yet (hidden).
+-- MonetizationService sets Player attribute "Pass_LiftFX_<key>" when owned. Prices = Roblox's live price (price here is
+-- only the planned price). Cards sell the LOOK first; the perk is shown as "+N% CRIT" (never as an EXP %, so kids don't
+-- compare it with 2X EXP). payer-conversion 7 Dec: crit is its own axis, nothing else touches it, hard ceiling MaxCrit.
 -- Equipped set: Player attribute "LiftFX" (key or ""), set by the server (LiftFXService) only if owned.
 local LiftFX = {}
 
 LiftFX.BaseCrit = 1 / 12
+LiftFX.MaxCrit = 0.20 -- hard ceiling: the crit chance is ONE number from the equipped set, never added to anything
 LiftFX.Order = { "Frost", "Inferno", "Thunder", "Galaxy", "Gold" }
 LiftFX.OthersMaxActive = 4 -- others' set effects playing at once on one client; more = the default effect (no spam)
 LiftFX.OthersMaxDistance = 70 -- others further away get the default effect
@@ -22,31 +26,31 @@ LiftFX.OthersMaxDistance = 70 -- others further away get the default effect
 -- c1 = hot core (Neon), c2 = outer body (ForceField / SmoothPlastic), c3 = deep / floor groove
 LiftFX.Sets = {
 	Frost = {
-		name = "FROST SHATTER", tier = "Rare", price = 149, passId = 0, crit = 0.10, gain = "+3%",
+		name = "FROST SHATTER", tier = "Rare", price = 149, product = "LiftFX_Frost", icon = "rbxassetid://105017764927256", crit = 0.10,
 		c1 = Color3.fromHex("EAF8FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("3E86C8"),
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Glass,
 		line = "Ice spikes burst from the floor on every CRITICAL",
 	},
 	Inferno = {
-		name = "INFERNO STOMP", tier = "Epic", price = 299, passId = 0, crit = 0.125, gain = "+7%",
+		name = "INFERNO STOMP", tier = "Epic", price = 299, product = "LiftFX_Inferno", icon = "rbxassetid://140424037618139", crit = 0.125,
 		c1 = Color3.fromHex("FFD27A"), c2 = Color3.fromHex("FF6A1A"), c3 = Color3.fromHex("B3201A"),
 		spikes = 6, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Basalt,
 		line = "Flames erupt and lava cracks the floor",
 	},
 	Thunder = {
-		name = "THUNDER SLAM", tier = "Epic", price = 449, passId = 0, crit = 0.14, gain = "+10%",
+		name = "THUNDER SLAM", tier = "Epic", price = 449, product = "LiftFX_Thunder", icon = "rbxassetid://100465572043984", crit = 0.14,
 		c1 = Color3.fromHex("F4FCFF"), c2 = Color3.fromHex("7FE6FF"), c3 = Color3.fromHex("6A5CFF"),
 		spikes = 3, spikeMode = "strike", bits = 8, bitMaterial = Enum.Material.Neon,
 		line = "Lightning strikes down on your lift",
 	},
 	Galaxy = {
-		name = "GALAXY RIFT", tier = "Legendary", price = 699, passId = 0, crit = 0.17, gain = "+14%",
+		name = "GALAXY RIFT", tier = "Legendary", price = 699, product = "LiftFX_Galaxy", icon = "rbxassetid://79377018072685", crit = 0.17,
 		c1 = Color3.fromHex("FFE9FF"), c2 = Color3.fromHex("A77BFF"), c3 = Color3.fromHex("3B1E7A"),
 		spikes = 5, spikeMode = "rise", bits = 7, bitMaterial = Enum.Material.Neon,
 		line = "A star rift opens under your feet",
 	},
 	Gold = {
-		name = "GOLD TITAN", tier = "Mythic", price = 999, passId = 0, crit = 0.20, gain = "+20%",
+		name = "GOLD TITAN", tier = "Mythic", price = 999, product = "LiftFX_Gold", icon = "rbxassetid://115100895514240", crit = 0.20,
 		c1 = Color3.fromHex("FFF3C4"), c2 = Color3.fromHex("FFC94D"), c3 = Color3.fromHex("8A5A12"),
 		spikes = 6, spikeMode = "rise", bits = 8, bitMaterial = Enum.Material.Metal,
 		line = "Gold pillars and a crown for the strongest lifts",
@@ -55,7 +59,7 @@ LiftFX.Sets = {
 
 function LiftFX.CritFor(key: string?): number
 	local set = key and LiftFX.Sets[key]
-	return set and set.crit or LiftFX.BaseCrit
+	return math.min(set and set.crit or LiftFX.BaseCrit, LiftFX.MaxCrit)
 end
 
 return LiftFX
@@ -526,7 +530,7 @@ end
 
 -- (v3) Store try-on: plays set `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
 function LiftFX.Preview(character, key: string)
-	if not (SETCFG and SETCFG.Sets[key]) then return end
+	if not (SETCFG and SETCFG.Sets[key]) then return { Destroy = function() end } end
 	forced[character] = key
 	task.spawn(function()
 		LiftFX.Drive(character, false)
@@ -541,20 +545,22 @@ function LiftFX.Preview(character, key: string)
 		task.wait(0.8)
 		if forced[character] == key then forced[character] = nil end
 	end)
+	-- stops by itself after ~3.6 s; :Destroy() ends the forced look early (pieces already spawned fade out on their own)
+	return { Destroy = function() if forced[character] == key then forced[character] = nil end end }
 end
 
 return LiftFX
 ]=====]
 local svc = SSS:FindFirstChild("LiftFXService") or Instance.new("Script")
-svc.Name = "LiftFXService"; svc.Source = [=====[-- LiftFXService (7 Dec 2026, worker lift-fx). Owns which LIFT FX set a player has EQUIPPED (Config.LiftFX).
--- Player attribute "LiftFX" = equipped key ("" = default effect). Only an OWNED set can be equipped (game pass check on
--- the server; passId 0 = not on sale yet, so only Studio test owners via attribute LiftFXTestOwn_<key>).
--- One set at a time; the perk (CRITICAL chance) reads this attribute on the server (Config.LiftFX.CritFor).
--- Remote: ReplicatedStorage.Remotes.LiftFXEquip (RemoteFunction) (key) -> ok, equippedKey, reason
--- Owned list for the Store: player attributes LiftFXOwn_<key> = true (set on join and after a purchase).
+svc.Name = "LiftFXService"; svc.Source = [=====[-- LiftFXService (7 Dec 2026, worker lift-fx). Which LIFT FX set a player has EQUIPPED (Config.LiftFX).
+-- Ownership is the normal pass path: each set is a pass in Config.Monetization.Passes (key "LiftFX_<key>"), and
+-- MonetizationService sets Player attribute "Pass_LiftFX_<key>" = true when owned (join check, purchase, owner gift).
+-- Studio test: Player attribute "LiftFXTestOwn_<key>" = true counts as owned (Studio only).
+-- Player attribute "LiftFX" = equipped key ("" = default effect); the server sets it only for an owned set, one at a time.
+-- The perk (CRITICAL chance) reads it on the server: MachineService -> Config.LiftFX.CritFor(player:GetAttribute("LiftFX")).
+-- Remote: ReplicatedStorage.Remotes.LiftFXEquip (RemoteFunction): InvokeServer(key or "") -> ok, equippedKey, reason
 -- The choice persists in DataStore "LiftFXEquip_v1" (one small key per user; failures just fall back to default).
 local Players = game:GetService("Players")
-local MarketplaceService = game:GetService("MarketplaceService")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -575,15 +581,7 @@ local function owns(player: Player, key: string): boolean
 	local set = Cfg.Sets[key]
 	if not set then return false end
 	if RunService:IsStudio() and player:GetAttribute("LiftFXTestOwn_" .. key) then return true end
-	if (set.passId or 0) <= 0 then return false end
-	local ok, has = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, set.passId)
-	return ok and has == true
-end
-
-local function refreshOwned(player: Player)
-	for _, key in ipairs(Cfg.Order) do
-		player:SetAttribute("LiftFXOwn_" .. key, owns(player, key) or nil)
-	end
+	return player:GetAttribute("Pass_" .. set.product) == true
 end
 
 local function save(player: Player, key: string)
@@ -593,10 +591,7 @@ end
 
 local function equip(player: Player, key: string?): (boolean, string, string?)
 	key = key or ""
-	if key ~= "" and not player:GetAttribute("LiftFXOwn_" .. key) then
-		if not owns(player, key) then return false, player:GetAttribute("LiftFX") or "", "not owned" end
-		player:SetAttribute("LiftFXOwn_" .. key, true)
-	end
+	if key ~= "" and not owns(player, key) then return false, player:GetAttribute("LiftFX") or "", "not owned" end
 	player:SetAttribute("LiftFX", key)
 	save(player, key)
 	return true, key, nil
@@ -604,28 +599,30 @@ end
 
 equipRF.OnServerInvoke = function(player, key)
 	if key ~= nil and typeof(key) ~= "string" then return false, player:GetAttribute("LiftFX") or "", "bad key" end
-	if key and #key > 24 then return false, player:GetAttribute("LiftFX") or "", "bad key" end
+	if key and key ~= "" and not Cfg.Sets[key] then return false, player:GetAttribute("LiftFX") or "", "bad key" end
 	return equip(player, key)
 end
 
 Players.PlayerAdded:Connect(function(player)
 	player:SetAttribute("LiftFX", "")
-	refreshOwned(player)
 	local saved = nil
 	if store then pcall(function() saved = store:GetAsync(tostring(player.UserId)) end) end
-	if typeof(saved) == "string" and saved ~= "" and player:GetAttribute("LiftFXOwn_" .. saved) then
-		player:SetAttribute("LiftFX", saved)
-	end
-end)
-
--- bought in game: own it and wear it right away
-MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
-	if not bought then return end
+	if typeof(saved) ~= "string" or not Cfg.Sets[saved] then saved = nil end
+	local joinedAt = os.clock()
 	for _, key in ipairs(Cfg.Order) do
-		if Cfg.Sets[key].passId == passId then
-			player:SetAttribute("LiftFXOwn_" .. key, true)
-			equip(player, key)
+		local function changed()
+			if not player.Parent then return end
+			if not owns(player, key) then
+				if player:GetAttribute("LiftFX") == key then player:SetAttribute("LiftFX", "") end -- a gift taken back
+			elseif key == saved and player:GetAttribute("LiftFX") == "" then
+				player:SetAttribute("LiftFX", key) -- their saved choice, once its pass check lands
+			elseif os.clock() - joinedAt > 20 then
+				equip(player, key) -- bought (or gifted) during play: worn at once
+			end
 		end
+		player:GetAttributeChangedSignal("Pass_" .. Cfg.Sets[key].product):Connect(changed)
+		player:GetAttributeChangedSignal("LiftFXTestOwn_" .. key):Connect(changed)
+		changed()
 	end
 end)
 ]=====]; svc.Parent = SSS
@@ -639,6 +636,24 @@ local mc = SP.StarterPlayerScripts.MachineClient
 local a = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) end"
 local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) LIFT FX rep pop"
 if mc.Source:find(a, 1, true) then mc.Source = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%"))); table.insert(log, "client rep") end
+
+-- Monetization.Passes: the 5 LIFT FX passes (hidden until they get ids)
+local mon = RS.Shared.Config.Monetization
+if not mon.Source:find("LiftFX_Frost", 1, true) then
+	local i = mon.Source:find('{ key = "HolidayPass"', 1, true)
+	local ls = i and mon.Source:sub(1, i - 1):match(".*()" .. string.char(10))
+	if ls then
+		mon.Source = mon.Source:sub(1, ls) .. [=[	-- (7 Dec, worker lift-fx) LIFT FX sets: Blender lift effects + CRITICAL chance while equipped (Config.LiftFX, LiftFXService).
+	-- liftfx = the set key (the Store's LIFT FX tab shows these, not the normal pass grid). Id from the Creator Hub (nil = hidden).
+	{ key = "LiftFX_Frost", id = nil, liftfx = "Frost", name = "Frost Shatter", text = "LIFT FX: Ice spikes burst from the floor on every CRITICAL. CRITICAL 8% -> 10% while equipped.", price = 149 },
+	{ key = "LiftFX_Inferno", id = nil, liftfx = "Inferno", name = "Inferno Stomp", text = "LIFT FX: Flames erupt and lava cracks the floor. CRITICAL 8% -> 12.5% while equipped.", price = 299 },
+	{ key = "LiftFX_Thunder", id = nil, liftfx = "Thunder", name = "Thunder Slam", text = "LIFT FX: Lightning strikes down on your lift. CRITICAL 8% -> 14% while equipped.", price = 449 },
+	{ key = "LiftFX_Galaxy", id = nil, liftfx = "Galaxy", name = "Galaxy Rift", text = "LIFT FX: A star rift opens under your feet. CRITICAL 8% -> 17% while equipped.", price = 699 },
+	{ key = "LiftFX_Gold", id = nil, liftfx = "Gold", name = "Gold Titan", text = "LIFT FX: Gold pillars and a crown for the strongest lifts. CRITICAL 8% -> 20% while equipped.", price = 999 },
+]=] .. mon.Source:sub(ls + 1)
+		table.insert(log, "passes")
+	else table.insert(log, "PASSES ANCHOR MISSING") end
+end
 local sets = RS:FindFirstChild("GymAssets") and RS.GymAssets:FindFirstChild("LiftFXSets")
 table.insert(log, "sets:" .. (sets and #sets:GetChildren() or -1))
 return table.concat(log, ", ")

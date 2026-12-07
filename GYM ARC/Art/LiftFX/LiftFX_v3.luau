@@ -464,7 +464,7 @@ end
 
 -- (v3) Store try-on: plays set `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
 function LiftFX.Preview(character, key: string)
-	if not (SETCFG and SETCFG.Sets[key]) then return end
+	if not (SETCFG and SETCFG.Sets[key]) then return { Destroy = function() end } end
 	forced[character] = key
 	task.spawn(function()
 		LiftFX.Drive(character, false)
@@ -479,6 +479,8 @@ function LiftFX.Preview(character, key: string)
 		task.wait(0.8)
 		if forced[character] == key then forced[character] = nil end
 	end)
+	-- stops by itself after ~3.6 s; :Destroy() ends the forced look early (pieces already spawned fade out on their own)
+	return { Destroy = function() if forced[character] == key then forced[character] = nil end end }
 end
 
 return LiftFX

@@ -3,5 +3,10 @@
  "group": 33151111,
  "uploaded_v2": "2026-12-07 07:40 UTC Approved (build_liftfx_sets.py v2, before the design sheet)",
  "model_LiftFXSets_v3": 95654349504519,
- "uploaded_v3": "2026-12-07 07:43 UTC Approved (Thunder bolt crest; USE THIS)"
+ "uploaded_v3": "2026-12-07 07:43 UTC Approved (Thunder bolt crest; USE THIS)",
+ "icon_frost": "rbxassetid://105017764927256",
+ "icon_inferno": "rbxassetid://140424037618139",
+ "icon_thunder": "rbxassetid://100465572043984",
+ "icon_galaxy": "rbxassetid://79377018072685",
+ "icon_gold": "rbxassetid://115100895514240"
 }

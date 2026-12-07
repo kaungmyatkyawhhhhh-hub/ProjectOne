@@ -4,6 +4,16 @@ import os
 H = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(H, f), encoding="utf-8").read()
 L = lambda s: "[=====[" + ("\n" if s.startswith("\n") else "") + s + "]=====]"
+SETS = [("Frost", "Frost Shatter", 149, "Ice spikes burst from the floor on every CRITICAL", "10"),
+    ("Inferno", "Inferno Stomp", 299, "Flames erupt and lava cracks the floor", "12.5"),
+    ("Thunder", "Thunder Slam", 449, "Lightning strikes down on your lift", "14"),
+    ("Galaxy", "Galaxy Rift", 699, "A star rift opens under your feet", "17"),
+    ("Gold", "Gold Titan", 999, "Gold pillars and a crown for the strongest lifts", "20")]
+TAB, NL = chr(9), chr(10)
+PASSLINES = (TAB + "-- (7 Dec, worker lift-fx) LIFT FX sets: Blender lift effects + CRITICAL chance while equipped (Config.LiftFX, LiftFXService)." + NL
+    + TAB + "-- liftfx = the set key (the Store's LIFT FX tab shows these, not the normal pass grid). Id from the Creator Hub (nil = hidden)." + NL
+    + "".join(TAB + '{ key = "LiftFX_%s", id = nil, liftfx = "%s", name = "%s", text = "LIFT FX: %s. CRITICAL 8%% -> %s%% while equipped.", price = %d },' % (k, k, n, l, c, pr) + NL
+              for k, n, pr, l, c in SETS))
 out = f'''-- LIFT FX install (worker lift-fx, 7 Dec 2026). Idempotent.
 local RS, SS, SSS, SP = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage"), game:GetService("ServerScriptService"), game:GetService("StarterPlayer")
 local log = {{}}
@@ -24,6 +34,17 @@ local mc = SP.StarterPlayerScripts.MachineClient
 local a = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) end"
 local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) LIFT FX rep pop"
 if mc.Source:find(a, 1, true) then mc.Source = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%"))); table.insert(log, "client rep") end
+
+-- Monetization.Passes: the 5 LIFT FX passes (hidden until they get ids)
+local mon = RS.Shared.Config.Monetization
+if not mon.Source:find("LiftFX_Frost", 1, true) then
+	local i = mon.Source:find('{{ key = "HolidayPass"', 1, true)
+	local ls = i and mon.Source:sub(1, i - 1):match(".*()" .. string.char(10))
+	if ls then
+		mon.Source = mon.Source:sub(1, ls) .. [=[{PASSLINES}]=] .. mon.Source:sub(ls + 1)
+		table.insert(log, "passes")
+	else table.insert(log, "PASSES ANCHOR MISSING") end
+end
 local sets = RS:FindFirstChild("GymAssets") and RS.GymAssets:FindFirstChild("LiftFXSets")
 table.insert(log, "sets:" .. (sets and #sets:GetChildren() or -1))
 return table.concat(log, ", ")
