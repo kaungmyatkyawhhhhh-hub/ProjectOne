@@ -47,3 +47,4 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Monetization]], [[Playbook n
 - Words: "12 / 25 left", "#7 of 25", "Ends 7 Jan". Never "hurry" or "almost gone" (Roblox monetization guidelines, minors).
 - Source: `GYM ARC/Monetization/2026-12-07 GYM ARC - Limited items (study, design, sim).md`.
 - **Ads + updates (owner, 7 Dec 2026, GYM ARC):** 150 USD of ads once gave 5k+ R$ a day at the peak, then it died after 3 weeks because no updates came. Ads start the wave; weekly updates keep it going. Before an ad push, have the first-buy offers live and the next updates ready.
+- **Cash-grab cost (owner, 7 Dec 2026):** the old GYM ARC peak was a cash-grab: it made Robux but lost a lot of like ratio and felt messy, and it died fast. Track the like ratio during every monetization push, and earn the money with honest offers.

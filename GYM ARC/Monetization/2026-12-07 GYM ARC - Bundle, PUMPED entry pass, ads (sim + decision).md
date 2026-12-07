@@ -73,6 +73,7 @@ Peak case in `ads_sim.txt` (new players x5 for 21 days, matching ~5k R$/day):
 **What this means:**
 - North Star: 500 copies (owner). Never raise it after launch.
 - **Make PUMPED, the bundle and North Star live BEFORE the ads start.** Ad players are new players, and the first-buy items are what can turn them into payers. Ads alone add little revenue unless plays are cheap.
+- **Guard rail: the like ratio.** Owner: at that old peak the game "was more cashgrab ... we lost so much like ratio too but we did get robux. and it was messy everywhere"; since then everything was revamped. This time the money must come from honest offers (real stock, the real sum of the parts, no fake timers, nothing pushy) so the like ratio holds. If the like ratio or D1 drops during the push, pull back offer pressure first (fewer cards and pop-ups), not the prices.
 - **Keep updates coming every week while the ads run** (the last peak died in 3 weeks without updates).
 - After the ads, re-read DAU, payer conversion and the `FirstPurchase` rows (which item and which spurt). A first buy of PUMPED is the signal the entry pass works.
 

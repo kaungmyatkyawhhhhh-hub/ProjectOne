@@ -7,7 +7,7 @@ updated: 2026-12-07
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
-**Owner, 7 Dec: about to spend 300 USD on ads. All DAU / conversion numbers so far (1,469 DAU, 0.24% payers) are BEFORE ads.** **Past peak (owner):** 150 USD of ads once gave 5k+ R$ a day, and it died after 3 weeks because no updates came. **Ship an update every week while the ads run.** Get the new first-buy items live before the ads start: PUMPED 39, AUTO + 2X EXP bundle 349, North Star limited (Creator Hub ids still needed). See [[2026-12-07 GYM ARC - Bundle, PUMPED entry pass, ads (sim + decision)]].
+**Owner, 7 Dec: about to spend 300 USD on ads. All DAU / conversion numbers so far (1,469 DAU, 0.24% payers) are BEFORE ads.** **Past peak (owner):** 150 USD of ads once gave 5k+ R$ a day, and it died after 3 weeks because no updates came. **Ship an update every week while the ads run.** Back then the game was cash-grabby and messy, and the like ratio dropped a lot; it has since been revamped. **Watch the like ratio as a guard rail during the push:** offers stay honest (real stock, real sums, no fake timers). Get the new first-buy items live before the ads start: PUMPED 39, AUTO + 2X EXP bundle 349, North Star limited (Creator Hub ids still needed). See [[2026-12-07 GYM ARC - Bundle, PUMPED entry pass, ads (sim + decision)]].
 
 **LIVE: v2871 = WINTER LIFTS phase 2 + real materials on every gym** (published 6 Dec ~21:41 UTC).
 - Live checks on v2871 found 3 fixes; done in Studio and saved as v2872 (NOT published): TOO HEAVY one number, RoofCameraClient keeps the camera under roofs, Dex portrait + Starter trainer art in the loading screen's first preload. Founder to publish.
