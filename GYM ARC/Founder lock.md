@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (owner: exclusive Blender LIFT FX sets) | Since: 2026-12-07 08:29 UTC | Status: WORKING | Doing: install LiftFXSets meshes + Config.LiftFX + LiftFX v3 + LiftFXService + 2 one-line hooks + 5 hidden passes; Play phone/PC check
 Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 08:22 UTC | Status: DONE | Doing: saved v2985 (Config.Alters.SkinPerks + BodyService Skin boost; Store SKINS tab on; Studio in Edit, Test attrs cleared)
 
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:22 UTC | Status: DONE | Doing: saved v2983 (SATURDAY tab round 2: v6 Candy Cane + Blizzard pictures, locked OPENS IN countdown button, one date, perk chip; Studio in Edit, Test attrs cleared; not published)
