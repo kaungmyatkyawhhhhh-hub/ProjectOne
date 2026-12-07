@@ -307,7 +307,9 @@ local function setDrive(character, set, key, crit)
 		})
 	end
 	if crit then
-		spawn("SpeedLines", feet(), Vector3.new(6.5, 6, 6.5) * s, set.c1, calm and 0.45 or 0.8, { speed = speed,
+		local soft = set.softLines -- (8 Dec) shorter, ForceField-soft (fades at the edges), set tint instead of c1
+		spawn("SpeedLines", feet(), Vector3.new(6.5, soft and 3.4 or 6, 6.5) * s, SETCFG.Tint(set, "SpeedLines", set.c1), (calm and 0.45 or 0.8) * (soft and 0.6 or 1), { speed = speed,
+			material = soft and Enum.Material.ForceField or nil,
 			move = function(t, e) return feet() * CFrame.new(0, e.part.Size.Y / 2, 0) * CFrame.Angles(0, t * 2, 0) end,
 		})
 	end
