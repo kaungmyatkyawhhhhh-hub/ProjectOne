@@ -56,3 +56,17 @@ Layout table v4:
 |---|---|---|---|---|---|---|
 | entrance hall, wall left of the street doorway (seen from inside) | NorthStarStand | (10.6, -7.2) | 0.15 | -Z, into the hall / spawn (6, -26) | 6.7 x 15 x 6.4 | owner's spot: bare brick between the doorway (x 5.7) and the Muscle of the Day board (x 16), poster uncovered |
 Stock 100, ends Sat 19 Dec 00:00 UTC (Config/Limiteds).
+
+## v5 plan (7 Dec, bar = Gym League's limited stand, Research/gymleague_limited_stand_2026-12-07)
+Sheet: v5/sheet_v5.png (ChatGPT). Meshes: v5/build_v5.py -> v5/NorthStarStand_v5.glb (1,084 tris: Dais, ArtBoard, BuyPad, Halo).
+Layout table v5 (wall = z -4.1, doorway frame edge x 5.7, Muscle of the Day board x 16.0-21.4 -> moved +1.2 to keep 6 studs):
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| hall, left of street doorway | Dais | (11.4, -7.6) | 0.15 | -Z | 11 x 8 x 0.4 | one platform under everything (Gym League's base) |
+| same | Plinth + mannequin + sign (v4) | (11.4, -7.2) | 0.55 (on the dais) | -Z | 6.4 x 6.4 | unchanged stand, lifted onto the dais |
+| same | ArtBoard L (lift kit still) | (7.6, -9.4) | 0.55 | yaw -30 (toward the front-left... faces the hall) | 2.8 x 5 | the selling point art, angled out |
+| same | ArtBoard R (aura card) | (15.2, -9.4) | 0.55 | yaw +30 | 2.8 x 5 | the aura art |
+| same | BuyPad | (11.4, -11.2) | 0.55 | -Z | 2.4 x 1.4 x 1.2 | front centre, ProximityPrompt "Buy" (LimitedBuy, same as Store) |
+| same | Halo | (11.4, -6.4) y 6 | - | -Z | r 2.5 | behind the mannequin |
+| air | Header BillboardGui | over the sign top, y <= 15.6 (hall ceiling is 16: check in Studio) | - | billboard | 9 x 3 studs | icon + NORTH STAR + live stock + 799 R$ |
+Mannequin: lift animation every ~4 s + LiftFX.Preview(mannequin, "NorthStar", quiet) (no camera kick for viewers).
