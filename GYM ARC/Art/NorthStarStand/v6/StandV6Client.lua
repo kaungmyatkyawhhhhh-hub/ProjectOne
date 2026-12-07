@@ -127,7 +127,7 @@ local function applyMode()
 	end
 	if pack and NorthStarTitle and header then
 		local t = header:FindFirstChild("Pack") and header.Pack:FindFirstChild("Title")
-		if t and not t:GetAttribute("Fancy") then t:SetAttribute("Fancy", true) pcall(NorthStarTitle.Apply, t, { glow = false, bands = 7 }) end
+		if t and not t:GetAttribute("Fancy") then t:SetAttribute("Fancy", true) pcall(NorthStarTitle.Apply, t, { glow = false }) -- band count: automatic (store-design v12n, max 9) end
 	end
 	if liftBoard then
 		local art, tag = liftBoard:FindFirstChild("Art", true), liftBoard:FindFirstChild("Tag", true)
