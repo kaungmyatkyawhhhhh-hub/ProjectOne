@@ -2014,6 +2014,8 @@ Study: [[2026-12-07 GYM ARC - Playtime study]] (average visit 9 min, top 10% 30)
   **Where:** StarterPackClient (block before `local pulse`, `glassFill` wrapped). Premium Pack uses the same card with its own picture and violet light.
   **Don't:** put the calm glass info style on a sales card again; no codes like "x3" / "2x 30m" without a noun.
 
+- **Checked (v2910):** Play at the PC viewport 1354x801: Store PASSES fits (bottom row clipped by a scroll-frame padding, fixed by offsetting row 1 by 9 px), the Starter card shows with real numbers and the price 27. Compare sheets in Research/offer_design_2026-12-07/. Not checked: phone emulator sizes, Premium mode, never-paid 1ST BUY ribbon.
+
 ## 7 Dec 2026: Progress bars + kit chips (progress-bars worker, saved v2908, NOT published)
 Study: [[2026-12-07 GYM ARC - Progress bar study]] (images in `Research/progress_bars_2026-12-07/`).
 - **Decision:** every progress bar is `Kit.Bar`: near-black inset track (gradient "Shade" #040405 -> #22222A), a two-tone fill in its own colour (`Kit.Metal`: lighter top 40%, body, darker bottom lip 14%), pill ends with the fill never thinner than it is tall, 2 px near-black outline, white count with a thick dark stroke, 0.3 s Quad Out fill tween and one shine sweep on a gain (none under reduced motion), attribute `Full`. Hand-built bars use `Kit.PaintFill` / `Kit.PaintTrack`.

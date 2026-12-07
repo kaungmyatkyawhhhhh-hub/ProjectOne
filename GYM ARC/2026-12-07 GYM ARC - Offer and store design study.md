@@ -35,3 +35,10 @@ Games: PS99, Blox Fruits, Grow a Garden, Adopt Me, Dress To Impress, Fisch, Anim
 - Store: `Research/offer_design_2026-12-07/targets/store_target_chatgpt.png` + `store_recipe_chatgpt.md`
 - Starter card: `Research/offer_design_2026-12-07/targets/starter_target_chatgpt.png` + `starter_recipe_chatgpt.md`
 - Prompts: `Research/offer_design_2026-12-07/paintover_prompts.md`
+
+## Built (v2910, 7 Dec ~00:40 UTC, saved, not published)
+- Store PASSES: dark steel cards, colour only as the light behind the icon + a dimmed rim (full rim on the picked card), the icon is the biggest thing, the kit's green Robux button on every card, flat ribbons (MOST BOUGHT only on Monetization.BestSeller, +1 SLOT, 4TH SLOT), the hero on a stage (pedestal, gold light) with the kit BEST SELLER chip top-left, a gold hook + 3 green-check rows and a flat red "1ST BUY +2 ROLLS" ribbon top-right. Row 1 starts 9 px down so the icons/ribbons above it never clip.
+- Starter card: steel, the product (roll token + coins + shakes) breaking the top edge on a gold glow with slow rays, ONE-TIME ribbon, STARTER / PACK, four tiles (picture + big number + word), the kit's green Robux button.
+- Sheets: `Research/offer_design_2026-12-07/compare_store_v2910.jpg`, `compare_starter_v2910.jpg` (target | before | ours | reference).
+- Quality-nerd pass (by eye): Store 2 small tells (hero rays faint; icons poke out less than the target), Starter 2 (no warm glow behind the product; a blind noob may not know "ROLLS" = trainer rolls). Wows: big icons, green Robux prices, check rows, product breaking the frame.
+- Not checked: real phone sizes (Studio viewport was 1354x801 PC; the Store and card are fixed-px layouts under a UIScale, so they shrink as one piece), the Premium Pack mode of the card, the 1ST BUY ribbon on a never-paid account.

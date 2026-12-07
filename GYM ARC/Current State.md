@@ -41,6 +41,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
   - Starter card in the new glass style.
   - Study all of monetization, then fix / merge / cut each weak item ([[2026-12-07 GYM ARC - Catalogue and weak items]]).
 - **store-pass-hero:** 8 new pass icons.
+- **store-design: DONE, saved v2910 (not published).** Store PASSES + Starter card rebuilt to the ChatGPT target ("Premium Iron Arcade": steel cards, light behind the icon, green Robux buttons, hero stage + check rows; Starter card: product breaking the top, ONE-TIME, 4 content tiles). Checked at PC size only; phone sizes and Premium mode not yet. Sheets: [[2026-12-07 GYM ARC - Offer and store design study]].
 - **coachdex-prompt:** "ITEMS" wording (v2884, done).
 - **thumbnails:** 4 new thumbnails live; read the click rates on 14 Dec.
 - **Owner liked:** the frost gift icon, the Blender lifting VFX, and the new glass card style over the old gold frames ([[Owner eye]]).

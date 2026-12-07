@@ -52,18 +52,11 @@ local heroPedestal = New("ImageLabel", { Name = "Pedestal", BackgroundTransparen
 local heroArt = New("ImageLabel", { Name = "Art",]==])
 
 -- 3. hero badges: flat ribbons inside the top edge (BEST SELLER left, 1ST BUY right), not a pill under the art / a tilted sticker
-rep([==[Kit.Text({ Name = "Text", Text = "BEST SELLER", Font = "Chunky", TextSize = 10, TextColor3 = Colors.Ink, Stroke = false, Size = UDim2.new(0, 0, 1, 0),
-	AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5, Parent = bestTag })]==], [==[Kit.Text({ Name = "Text", Text = "BEST SELLER", Font = "Chunky", TextSize = 10, TextColor3 = Colors.Ink, Stroke = false, Size = UDim2.new(0, 0, 1, 0),
-	AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5, Parent = bestTag })
-do -- (7 Dec, store-design) a dark-gold ribbon in the top-left corner
-	bestTag.AnchorPoint, bestTag.Position, bestTag.Size = Vector2.new(0, 0), UDim2.fromOffset(8, 8), UDim2.fromOffset(0, 18)
-	bestTag.BackgroundColor3 = Color3.fromHex("#33240D")
-	bestTag:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 4)
-	New("UIStroke", { Color = Color3.fromHex("#E9AC32"), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = bestTag })
-	local words = bestTag:FindFirstChild("Text")
-	words.TextColor3 = Color3.fromHex("#FFD76A")
-	words:SetAttribute("KeepColor", true)
-end]==])
+rep([==[	AutomaticSize = Enum.AutomaticSize.X, ZIndex = 6, Parent = bestTag }) })
+]==], [==[	AutomaticSize = Enum.AutomaticSize.X, ZIndex = 6, Parent = bestTag }) })
+-- (7 Dec, store-design) the kit chip sits in the top-left corner, not under the art
+bestTag.AnchorPoint, bestTag.Position = Vector2.new(0, 0), UDim2.fromOffset(8, 8)
+]==])
 rep([==[	Size = UDim2.fromOffset(64, 44), Rotation = 8, BackgroundColor3 = Color3.fromHex("#B8860B"), ZIndex = 6, Visible = false, Parent = hero }, {
 	New("UICorner", { CornerRadius = UDim.new(0, 9) }),
 })]==], [==[	Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, Rotation = 0, BackgroundColor3 = Color3.fromHex("#651511"), ZIndex = 6, Visible = false, Parent = hero }, {
