@@ -160,7 +160,9 @@ def shrink(pts, d):
 frame_in = shrink(frame_out, fw)
 # frame = outer slab minus inner window, built as a closed ring solid
 n = len(frame_out)
-y0, y1 = SIGN_Y - 0.2, SIGN_Y + 0.2
+# v4 (7 Dec, owner 3/4 view: the board edge read paper-thin): a deeper gold bezel, 0.4 out in front, 0.32 behind (the wall
+# leaves ~0.4 behind); the board face and the trim stay where they were, so the live SignBoard mapping is unchanged
+y0, y1 = SIGN_Y - 0.4, SIGN_Y + 0.32
 vs = [Vector((x, y0, z)) for x, z in frame_out] + [Vector((x, y1, z)) for x, z in frame_out] + \
      [Vector((x, y0, z)) for x, z in frame_in] + [Vector((x, y1, z)) for x, z in frame_in]
 fs = []
@@ -168,10 +170,10 @@ for i in range(n):
     j = (i + 1) % n
     fs += [(i, n + i, n + j, j), (2 * n + j, 3 * n + j, 3 * n + i, 2 * n + i), (j, 2 * n + j, 2 * n + i, i), (n + i, 3 * n + i, 3 * n + j, n + j)]
 add("SignFrame", "gold", vs, fs)
-slab("SignBoard", "navy", frame_in, y0 + 0.08, y1 - 0.04)          # recessed face; the screen (SurfaceGui part) sits in front of it in Studio
+slab("SignBoard", "navy", frame_in, SIGN_Y - 0.12, SIGN_Y + 0.16)          # recessed face; the screen (SurfaceGui part) sits in front of it in Studio
 # (v3) evergreen inner trim ring between the gold frame and the navy face
 trim_in = shrink(frame_in, 6 * S)
-n2 = len(frame_in); ty0, ty1 = y0 + 0.04, y1 - 0.06
+n2 = len(frame_in); ty0, ty1 = SIGN_Y - 0.16, SIGN_Y + 0.14
 vs = [Vector((x, ty0, z)) for x, z in frame_in] + [Vector((x, ty1, z)) for x, z in frame_in] + [Vector((x, ty0, z)) for x, z in trim_in] + [Vector((x, ty1, z)) for x, z in trim_in]
 fs = []
 for i in range(n2):
@@ -219,9 +221,9 @@ if not SHEET_POSE:
         for j in range(len(rs) - 1):
             faces += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
         add(name, colour, verts, faces)
-    foot = Z(380) + 0.16
+    foot = 0.12 # v4: the posts stand beside the plinth's back corners now, so they go down to the floor (stepped foot from 0)
     for side in (-1, 1):
-        x = side * X(420) * k
+        x = side * 2.5 # v4: posts out under the frame corners (were 2.06): the aura's orbit (up to ~3.3 from the head) cleared them by only ~0.1
         column("SignShafts", "navy", x, SIGN_Y, [(0.2, foot + 0.2), (0.2, top - 0.4)])
         column("SignPosts", "gold", x, SIGN_Y, [(0.38, foot - 0.12), (0.38, foot + 0.1), (0.3, foot + 0.18), (0.27, foot + 0.34)])   # stepped foot
         for zc in (foot + 2.6, foot + 5.2, foot + 7.8):
@@ -234,7 +236,7 @@ if not SHEET_POSE:
         for o in [(-0.1, 0.0), (0.1, -0.05), (0.0, -0.18)]:
             berry(c + Vector((o[0], -0.12, o[1])), 0.1)
     # the swag: a sagging pine garland between the post tops, under the board, berries on every other cluster
-    x0 = X(420) * k - 0.25; zt = top - 0.35; sag = 0.75; NS = 15
+    x0 = 2.5 - 0.25; zt = top - 0.35; sag = 0.75; NS = 15
     for i in range(NS):
         u = i / (NS - 1); x = -x0 + 2 * x0 * u; z = zt - sag * (1 - (2 * u - 1) ** 2)
         c = Vector((x, SIGN_Y - 0.3, z))
@@ -289,6 +291,6 @@ else:
     signonly = "signonly" in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if signonly:
         for o in sc.objects: o.select_set(o.name in SIGN_PARTS)
-    out = os.path.join(HERE, "NorthStarSign_v3.glb" if signonly else "NorthStarStand.glb")
+    out = os.path.join(HERE, "NorthStarSign_v4.glb" if signonly else "NorthStarStand.glb")
     bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB", export_yup=True)
     print("glb", os.path.getsize(out))
