@@ -1,3 +1,4 @@
+-- SUPERSEDED (8 Dec): not run as written; the final v6c positions are in ../README.md "v6c placed" (stats 7.3, -10.3, yaw -15).
 -- v6c (8 Dec, founder): STATS board beside the RIGHT art board (BoardLift), Gym League style,
 -- angled toward the approach, so the sight line from the BUY pad side to the mannequin is free.
 -- Run in Edit. Rests on whatever is under it (deck or floor), yaw snapped to 15 deg.
