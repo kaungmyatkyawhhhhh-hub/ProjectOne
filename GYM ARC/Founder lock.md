@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (founder: Christmas window resolution fix, pre-publish) | Since: 2026-12-07 20:02 UTC | Status: WORKING | Doing: ~25 min: fit_patch.lua (AdventClient + WinterLiftsClient), Play fit_audit 7 sizes + live resize, contact sheets, save
 Holder: worker north-star-pack (founder: gauntlets + pack go out in THIS publish) | Since: 2026-12-07 19:43 UTC | Status: DONE, saved v3112 (Edit, Test* clear, not published) | Done: gauntlets + pack live in Studio; tests pass (pack buy, owned refusal, sold-out switch, fit 3 sizes); facing fix turn=180 on both kinds
 Holder: worker store-design (founder: resolution-proof cane row + NORTH STAR window, stripes mirrored, booth lighting, 7-size matrix) | Since: 2026-12-07 19:19 UTC | Status: DONE, saved v3109 (Edit, Test* clear, not published) | Done: Kit.Slab content centred (cane row at 844x390), TakeScreen HUD race, NS stats whole rows + fade, booth light, stripes 7-9 bands, 9-size matrix. Next in queue may take it.
 Holder: worker north-star (founder: PACK layout switch off, peppermint title, neon down + NorthStarFX v5 LIGHT + per-drop stand) | Since: 2026-12-07 19:08 UTC | Status: DONE 19:18 UTC, saved v3104 (Edit, Test* clear, MapAudit clean on V6, not published) | Done: stand v6d pack layout (PackMode=false), neon darker, NorthStarFX v5 LIGHT, per-drop stand, AuraStandClient EquippedAura watcher. Next in queue may take it.
