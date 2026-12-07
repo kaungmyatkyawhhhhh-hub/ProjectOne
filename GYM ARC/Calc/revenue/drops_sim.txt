@@ -37,3 +37,20 @@ E' 3 drops x 20, ads
 E  repeat 1.0
    +earned p50 +31.2% (+11%..+55%), limiteds sold p50 18, conv 0.26%
    per drop sold/stock (sell-out day p50, runs that sold out): 4/10 out d11 (2/40) | 6/10 out d13 (8/40) | 7/10 out d11 (5/40)
+
+-- OWNER FLOOR 100 (7 Dec: 'atleast 100'). North Star 799 x 100 ends Sat 19 Dec (day 12), Drop 2 19 Dec, Drop 3 2 Jan --
+H1 3 drops 799 x 100 (NS 12 days, then 14/16)
+   +earned p50 +33.4% (+12%..+50%), limiteds sold p50 18, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 3/100 (0/40) | 6/100 (0/40) | 8/100 (0/40)
+H2 H1 + 299 x 100 minis with drops 2 and 3
+   +earned p50 +42.8% (+24%..+68%), limiteds sold p50 37, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 4/100 (0/40) | 5/100 (0/40) | 8/100 (0/40) | 9/100 (0/40) | 12/100 (0/40)
+H1 ads (2,300 new/day)
+   +earned p50 +159.9% (+128%..+191%), limiteds sold p50 36, conv 0.25%
+   per drop sold/stock (sell-out day p50, runs that sold out): 7/100 (0/40) | 13/100 (0/40) | 16/100 (0/40)
+H2 ads (2,300 new/day)
+   +earned p50 +206.6% (+170%..+243%), limiteds sold p50 78, conv 0.27%
+   per drop sold/stock (sell-out day p50, runs that sold out): 7/100 (0/40) | 13/100 (0/40) | 18/100 (0/40) | 19/100 (0/40) | 24/100 (0/40)
+H1 repeat 1.0
+   +earned p50 +33.4% (+12%..+50%), limiteds sold p50 18, conv 0.26%
+   per drop sold/stock (sell-out day p50, runs that sold out): 3/100 (0/40) | 6/100 (0/40) | 8/100 (0/40)

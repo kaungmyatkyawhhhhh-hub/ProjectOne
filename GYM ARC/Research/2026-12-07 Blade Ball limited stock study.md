@@ -179,6 +179,12 @@ Stock is at least 100 per drop. Above that, set it on each drop's opening day fr
 | ads: A | +144% | 24 | never |
 | ads: E (799 x 10) | +151% | 29 | **most runs, day 9-11** |
 | ads: E' (799 x 20) | +168% | 38 | rare |
+| **H1 owner floor: NS 799 x 100 to 19 Dec, then 2 drops 799 x 100** | **+33% (+12..+50)** | 18 (3 / 6 / 8 per drop) | never |
+| **H2 = H1 + 299 x 100 minis with drops 2 and 3** | **+43% (+24..+68)** | 37 | never |
+| ads: H1 | +160% | 36 | never |
+| ads: H2 | +207% | 78 (7-24 per drop) | never |
+
+**At the 100 floor (owner, 7 Dec):** revenue is about the same as the small-stock cases. At our traffic sales are limited by how many kids want it, not by the stock. 100 never sells out, even with the ads: each drop sells about 3-8 now and 7-24 with the ads. So the board will read about "92 / 100 LEFT": honest, but not a race. What drives revenue is more drops plus the 299 mini, not scarcity. The drop-day flex (server message, serial #) and the live podium / TRY carry the hype instead of a sell-out.
 
 **What the sim says:**
 - At our size, **more drops + a cheap mini beats one big stock**. The extra comes from more things worth buying, not from scarcity.
