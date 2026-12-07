@@ -4,9 +4,9 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 16:03 UTC | Status: WORKING | Doing: install gift-anything (PassSocialService, GiftPicker, Store/PumpShop/Christmas Gift buttons, 6 gift twin ids); Play test
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:50 UTC | Status: DONE 16:02 UTC, saved v3056 (Edit, Test* clear, not published) | Done: MachineSigns redraw fix, dead overlap code + 41 old ServerStorage backups removed, Play test clean
-Holder: creator-hub-ids (founder: GIFT for every pass + product) | Since: 2026-12-07 15:50 UTC | Status: WAITING (after overlap-audit) | Doing: install gift-anything (PassSocialService, GiftPicker, Store/PumpShop/Christmas Gift buttons, 6 gift twin ids); Play test
 Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours) | Since: 2026-12-07 15:39 UTC | Status: WAITING (after queue: skin-textures, overlap-audit, north-star) | Doing: offline patch v12c
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:37 UTC | Status: DONE 15:50 UTC, paused (making rich v3 maps offline + moderation), saved v3053 (Edit, not published) | Done: before shots of all 39 looks, Frost Titan old|smooth|rich v2 Play shots, MuscleRig preload patch (no errors in Play), Preview_FT* SAs in SkinStages (delete after review)
 Holder: worker north-star (founder+owner: stand v6 modern rebuild: dark glass + red neon, HD VFX, shared slow bob, no sign/plaque) | Since: 2026-12-07 15:50 UTC | Status: WAITING (after skin-textures, overlap-audit) | Doing: offline done (meshes, textures, art uploaded); next: install + Play shots
