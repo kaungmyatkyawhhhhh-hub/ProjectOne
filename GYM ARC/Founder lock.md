@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: store-design (PUMPED + bundle + North Star LIMITED cards in the Store) | Since: 2026-12-07 01:02 UTC | Status: WORKING | Doing: StoreClient + Config.UI art keys, Play test, save (short hold)
+Holder: store-design (PUMPED + bundle + North Star LIMITED cards in the Store) | Since: 2026-12-07 01:02 UTC | Status: DONE | Doing: saved v2921 (PUMPED first card + art, bundle card + art, North Star LIMITED card all states); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (PUMPED pass + AUTO+2X EXP bundle logic + North Star stock 500) | Since: 2026-12-07 00:58 UTC | Status: DONE | Doing: saved v2918 (PUMPED + AUTO+2X EXP bundle logic, North Star stock 500); Studio in Edit; Test attrs clear; not published
 Holder: store-design (aura portraits: render each real aura on a buff avatar) | Since: 2026-12-07 00:37 UTC | Status: DONE | Doing: saved v2916 (24 aura portraits in Config.Auras.Portraits, Store aura tile art inside the grid, Items orb 70px); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (LIMITED items: LimitedService + North Star aura, server only) | Since: 2026-12-07 00:32 UTC | Status: DONE | Doing: saved v2912 (LimitedService + Config.Limiteds + North Star aura, server only); Studio in Edit; Test attrs clear; not published
