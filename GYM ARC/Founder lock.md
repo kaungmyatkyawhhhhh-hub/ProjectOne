@@ -4,8 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: creator-hub-ids (founder: gift tests without 2 clients) | Since: 2026-12-07 16:34 UTC | Status: WORKING | Doing: short hold: fake picker rows (Studio only), North Star gift stock test, Christmas Gift click, save
 Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours, NS art, gift API) | Since: 2026-12-07 16:28 UTC | Status: DONE 16:55 UTC, saved v3064 (Edit, Test* clear, not published) | Done: patch v12c + cane row fit with GIFT
-Holder: creator-hub-ids (founder review: gift picker scrim/hide panels) | Since: 2026-12-07 16:22 UTC | Status: DONE (saved v3063, Edit, Test* cleared, not published) | Doing: picker hides panels/HUD + darker scrim, Pump Shop back
 Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: DONE, saved v3061 (Edit, Test* clear, not published) | Doing: soft frost patch, heel/toe crystals, foot mist, slimmer shards
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:50 UTC | Status: DONE 16:02 UTC, saved v3056 (Edit, Test* clear, not published) | Done: MachineSigns redraw fix, dead overlap code + 41 old ServerStorage backups removed, Play test clean
