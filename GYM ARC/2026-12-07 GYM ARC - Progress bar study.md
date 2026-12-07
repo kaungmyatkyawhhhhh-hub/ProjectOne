@@ -34,4 +34,11 @@ created: 2026-12-07
 - No painted image fill: the in-hue gradient is crisp at every size from 5 px (machine HUD) to 26 px (Mega Lift), an image would blur on the thin ones.
 
 ## Built
-`Kit.Bar` / `Kit.Metal` / new `Kit.PaintFill` + `Kit.PaintTrack` in `ReplicatedStorage.Shared.UI.Kit`. See Decisions.md (7 Dec, progress bars).
+`Kit.Bar` / `Kit.Metal` / new `Kit.PaintFill` + `Kit.PaintTrack` in `ReplicatedStorage.Shared.UI.Kit`, plus the chip family (`Kit.Badge`, `Kit.Tag`, `Kit.RarityTag`). Saved v2908 (not published). See Decisions.md (7 Dec, progress bars + kit chips).
+
+Images (896x414 phone layout, before/after zooms):
+![[Research/progress_bars_2026-12-07/01_bars_before_after.png]]
+![[Research/progress_bars_2026-12-07/02_bar_vs_reference.png]]
+![[Research/progress_bars_2026-12-07/03_chips_tags_before_after.png]]
+
+Tuning learned while checking: at 18 px a grey multiply shade + an edge in the colour's own dark shade made rarity tags MUDDIER than the flat old ones. Rarity tags keep their colour full on the top 55%, only a short lip darkens, and the edge is the kit's near-black (like the approved Coach Dex tag).

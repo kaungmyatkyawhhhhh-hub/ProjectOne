@@ -2013,3 +2013,17 @@ Study: [[2026-12-07 GYM ARC - Playtime study]] (average visit 9 min, top 10% 30)
   **Reason:** owner: "starter pack is even worse now". The calm glass style suits INFO cards (NEXT BOSS), not sales; an offer needs a product hero and visible value.
   **Where:** StarterPackClient (block before `local pulse`, `glassFill` wrapped). Premium Pack uses the same card with its own picture and violet light.
   **Don't:** put the calm glass info style on a sales card again; no codes like "x3" / "2x 30m" without a noun.
+
+## 7 Dec 2026: Progress bars + kit chips (progress-bars worker, saved v2908, NOT published)
+Study: [[2026-12-07 GYM ARC - Progress bar study]] (images in `Research/progress_bars_2026-12-07/`).
+- **Decision:** every progress bar is `Kit.Bar`: near-black inset track (gradient "Shade" #040405 -> #22222A), a two-tone fill in its own colour (`Kit.Metal`: lighter top 40%, body, darker bottom lip 14%), pill ends with the fill never thinner than it is tall, 2 px near-black outline, white count with a thick dark stroke, 0.3 s Quad Out fill tween and one shine sweep on a gain (none under reduced motion), attribute `Full`. Hand-built bars use `Kit.PaintFill` / `Kit.PaintTrack`.
+  **Reason:** owner on the SANTA HAT 40/40 bar: "the progress bar have like an another bar that is transparent white on top". Cause: a white 60%-transparent Highlight frame + a 55%-white gradient in the old Kit.Bar.
+  **Where:** Kit (Kit.Bar, Kit.Metal, Kit.TrackSequence, PaintFill, PaintTrack) = all 33 Kit.Bar calls in 22 scripts; plus TrainersPanel ExpBar, GrowthBarClient, TopBarClient, SocialClient tug bar, TutorialClient pick bar, TrainerClient pity bar, ProgressClient hall bar. Old Kit in `ServerStorage.Kit_BeforeBars7Dec`.
+  **Checked:** Play at 896x414 (Christmas REWARDS cards, specimen board of bars at 5-100%), beside a Brawl Stars bar; 0 errors.
+  **Don't:** put a white/see-through slab over a fill; don't hand-build a bar with its own gradient; LoadingScreen's cream in-hue gauge was approved and stays.
+- **Decision:** small chips/counts/pills are finished with `Kit.Badge(frame, color?, opts)` (grey multiply "BadgeShade": lit top, short darker lip; near-black "Edge" stroke ~0.1 x height; `Theme.Overlay` gloss rim). `Kit.Tag` uses it (x7 plate count + 17 other tags); `Kit.RarityTag(text, color, props, opts)` = rarity tags (white stroked word, optional star, LEGENDARY shine sweep every ~3 s).
+  **Reason:** owner: the "5 LB" pill frame, the "x7" badge, RARE/EPIC/LEGENDARY tags and the Store +1 SLOT / 4TH SLOT badges "look placeholder".
+  **Where:** Kit; PlateArt weight pill; AdventClient shop chip + reveal pill; StoreClient trainer badges (now Kit.Tag) and BEST SELLER (Kit.Badge).
+  **Checked:** Play at 896x414; zoomed before/after sheet; text and fonts unchanged.
+  **Don't:** make a chip from BackgroundTransparency + UICorner only; put UIPadding on the badge frame itself (it insets the painted rim: pad the word); tint the edge in the chip's own dark shade at <=18 px (muddy).
+  **Left:** Ranks window "NOT LIFTED YET" value strips (row strips, not chips) are still plain.
