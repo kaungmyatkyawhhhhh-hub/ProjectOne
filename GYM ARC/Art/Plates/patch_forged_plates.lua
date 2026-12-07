@@ -6,7 +6,7 @@
 -- 4) PlateTiers: thickness 0.080 + 0.003 a tier (heavier = thicker)
 local RS = game:GetService("ReplicatedStorage")
 local SES = game:GetService("ScriptEditorService")
-local ids = { colormaps = { [100] = "73160738851948", [120] = "75447807217802", [140] = "126320572481478", [160] = "108951853919219",
+local ids = { colormaps = { [100] = "73160738851948", [120] = "72312017734547", [140] = "99415329190252", [160] = "88127813464087",
 	[180] = "99791033875554", [200] = "97878730769092", [220] = "82691544057342", [240] = "75858015622631" },
 	metal = "77439726442411", rough = "127745391621553",
 	assets = { [100] = "79449392143236", [120] = "116571056672332", [140] = "128952785568732", [160] = "93754688733320",
@@ -78,13 +78,19 @@ for k, lb in ipairs({ 100, 120, 140, 160, 180, 200, 220, 240 }) do
 end
 patch(pt, edits)
 patch(RS.Shared.UI.PlateArt, {
+	{ [[	lb5 = "rbxassetid://76413108872720", lb10 = "rbxassetid://77397020685391", lb25 = "rbxassetid://130840287179880",
+	lb45 = "rbxassetid://96434118547870", lb75 = "rbxassetid://118913247955397",]],
+	[[	-- (7 Dec, owner "blurry") every plate picture rendered 2x and shrunk (old: 76413108872720, 77397020685391, 130840287179880,
+	-- 96434118547870, 118913247955397)
+	lb5 = "rbxassetid://136243675635544", lb10 = "rbxassetid://88148098769907", lb25 = "rbxassetid://120649109017253",
+	lb45 = "rbxassetid://105374857780069", lb75 = "rbxassetid://88134217508437",]] },
 	{ [[	tier1 = "rbxassetid://129522089180149", tier2 = "rbxassetid://117821891873098", tier3 = "rbxassetid://98414496691826",
 	tier4 = "rbxassetid://121879731326863", tier5 = "rbxassetid://113442032310725", tier6 = "rbxassetid://119052390976223",
 	tier7 = "rbxassetid://114554169981026", tier8 = "rbxassetid://92154686824992",]],
 	[[	-- (7 Dec) the forged plates re-rendered in the moulded 5-45 style (old: 129522089180149, 117821891873098, 98414496691826,
 	-- 121879731326863, 113442032310725, 119052390976223, 114554169981026, 92154686824992)
-	tier1 = "rbxassetid://117448064547761", tier2 = "rbxassetid://126657070773121", tier3 = "rbxassetid://105761034388601",
-	tier4 = "rbxassetid://133377109758316", tier5 = "rbxassetid://134223968515131", tier6 = "rbxassetid://97891902828062",
-	tier7 = "rbxassetid://71974700280621", tier8 = "rbxassetid://134298702955800",]] },
+	tier1 = "rbxassetid://121244425590944", tier2 = "rbxassetid://135383589102617", tier3 = "rbxassetid://92289458985630",
+	tier4 = "rbxassetid://82160098470273", tier5 = "rbxassetid://135288796343666", tier6 = "rbxassetid://123430060345836",
+	tier7 = "rbxassetid://134005894705711", tier8 = "rbxassetid://73480154822558",]] },
 })
 return table.concat(out, " | ")

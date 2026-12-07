@@ -36,7 +36,7 @@ def render(key):
     sc.cycles.samples = 96
     sc.cycles.use_denoising = True
     sc.render.film_transparent = True
-    sc.render.resolution_x = sc.render.resolution_y = 512
+    sc.render.resolution_x = sc.render.resolution_y = 1024  # (7 Dec, owner "blurry": render 2x, shrink to 512 below)
     sc.view_settings.view_transform = "Filmic"
     sc.view_settings.look = "High Contrast"
     # (6 Dec v4) the bumpers are the moulded per-weight meshes (plate_mesh_v2.py: raised letters, lip, boss), built at real aspect
@@ -137,4 +137,13 @@ def render(key):
 
 for k in (argv[1:] or list(PLATES)):
     render(k)
+# (7 Dec) 2x supersample: 1024 render -> 512 Lanczos (crisp flecks / letters in a 104 px tile)
+import subprocess
+SHRINK = """import sys
+from PIL import Image
+for f in sys.argv[1:]:
+    im = Image.open(f)
+    if im.size[0] > 512: im.resize((512, 512), Image.LANCZOS).save(f)
+"""
+subprocess.run(["python", "-c", SHRINK, *[os.path.join(OUT, k + ".png") for k in (argv[1:] or list(PLATES))]])
 print("DONE", OUT)

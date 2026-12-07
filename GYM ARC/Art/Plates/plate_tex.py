@@ -43,7 +43,7 @@ def forged_pattern(lb, hexcol):
     if lb <= 100: return splatter(lb, (14, 15, 18), n=2200)
     if lb <= 160:
         h = hexcol.lstrip("#"); base = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-        return swirl(lb, tuple(int(c * 0.45) for c in base))
+        return swirl_sharp(lb, tuple(int(c * 0.45) for c in base))
     if lb <= 220:
         out = flecks(lb, (12, 12, 15), n=1300)
         out.alpha_composite(flecks(lb + 7, (235, 238, 245), n=600))
@@ -163,6 +163,30 @@ def swirl(seed, colour):
     col[..., :3] = np.where(dark[..., None] >= light[..., None], np.array(colour, dtype=np.uint8), np.array((255, 255, 255), dtype=np.uint8))
     col[..., 3] = a
     layer = Image.fromarray(col, "RGBA").filter(ImageFilter.GaussianBlur(0.6 * K))
+    layer.putalpha(ImageChops.multiply(layer.split()[3], disc_mask(0.5)))
+    return layer
+
+def swirl_sharp(seed, colour):
+    """(7 Dec, owner: "the texture looks blurry and not sharp") Fringe's marble with CRISP edges: smooth multi-octave warp
+    fields computed at full 4K, then a NARROW threshold (1-2 px anti-alias) instead of a wide fade"""
+    import numpy as np
+    rnd = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    def smooth(base, blur):
+        n = Image.fromarray((rnd.random((base, base)) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(blur))
+        a = np.asarray(Image.fromarray(np.asarray(n, dtype=np.float32), "F").resize((S, S), Image.BICUBIC), dtype=np.float32)
+        return (a - a.mean()) / (a.std() + 1e-6)
+    w = smooth(128, 5) * 2.0 + smooth(256, 4) * 0.7 + smooth(512, 3) * 0.25
+    ang = np.arctan2(yy - C, xx - C)
+    rad = np.hypot(xx - C, yy - C) / S
+    field = np.sin(ang * 7 + w + rad * 9)
+    aa = 0.035
+    dark = np.clip((field - 0.55) / aa, 0, 1)          # bold dark veins
+    light = np.clip((-field - 0.86) / aa, 0, 1)        # thin bright veins
+    col = np.zeros((S, S, 4), dtype=np.uint8)
+    col[..., :3] = np.where(dark[..., None] > 0, np.array(colour, dtype=np.uint8), np.array((255, 255, 255), dtype=np.uint8))
+    col[..., 3] = (np.maximum(dark * 0.85, light * 0.55) * 255).astype("uint8")
+    layer = Image.fromarray(col, "RGBA")
     layer.putalpha(ImageChops.multiply(layer.split()[3], disc_mask(0.5)))
     return layer
 
