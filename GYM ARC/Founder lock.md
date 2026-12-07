@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: christmas-saturday (founder: Christmas window resolution fix, pre-publish) | Since: 2026-12-07 20:02 UTC | Status: WORKING | Doing: ~25 min: fit_patch.lua (AdventClient + WinterLiftsClient), Play fit_audit 7 sizes + live resize, contact sheets, save
+Holder: christmas-saturday (founder: Christmas window resolution fix, pre-publish) | Since: 2026-12-07 20:02 UTC | Status: DONE, saved v3115 (Edit, Test* clear, not published) | Done: fit patch on AdventClient + WinterLiftsClient; 9 sizes audited + live device switch; pill single gloss
 Holder: worker north-star (founder: stand PACK mode on, keys live) | Since: 2026-12-07 20:05 UTC | Status: WAITING (after christmas-saturday) | Doing: ~15 min: set V6 PackMode=true + install StandV6Client (auto bands), Play pack-header shot + GL side by side, save
 Holder: worker north-star-pack (founder: gauntlets + pack go out in THIS publish) | Since: 2026-12-07 19:43 UTC | Status: DONE, saved v3112 (Edit, Test* clear, not published) | Done: gauntlets + pack live in Studio; tests pass (pack buy, owned refusal, sold-out switch, fit 3 sizes); facing fix turn=180 on both kinds
 Holder: worker store-design (founder: resolution-proof cane row + NORTH STAR window, stripes mirrored, booth lighting, 7-size matrix) | Since: 2026-12-07 19:19 UTC | Status: DONE, saved v3109 (Edit, Test* clear, not published) | Done: Kit.Slab content centred (cane row at 844x390), TakeScreen HUD race, NS stats whole rows + fade, booth light, stripes 7-9 bands, 9-size matrix. Next in queue may take it.

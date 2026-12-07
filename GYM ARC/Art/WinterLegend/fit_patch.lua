@@ -3,7 +3,7 @@
 -- Rule (roblox-ui-pro resolution lesson): reserved rows, placed from the bottom / top of the card in its own units, the
 -- picture takes what's left; text shrinks to its box (TextScaled + UITextSizeConstraint); a frame whose rows depend on
 -- its real height re-lays out on every AbsoluteSize change; a row with no room is hidden (lowest value first), never
--- drawn under a button. Run BEFORE legend_client_patch.lua (it anchors on the Climb header band added here).
+-- drawn under a button. APPLIED in Studio v3115 (8 Dec), with the ruler-in-a-layout and odds-note fixes from the test. Run BEFORE legend_client_patch.lua (it anchors on the Climb header band added here).
 local SES = game:GetService("ScriptEditorService")
 local SP = game.StarterPlayer.StarterPlayerScripts
 local out = {}
@@ -25,13 +25,14 @@ local HELPERS = [[
 -- own units (a 100-unit ruler inside it measures the scale), onResize = run now and on every size change, fitText = the
 -- words shrink to their box and never spill out of it.
 local function localHeight(frame: GuiObject): number
-	local ruler = frame:FindFirstChild("FitRuler")
+	local ruler = frame:FindFirstChild("FitRuler") or (frame.Parent and frame.Parent:FindFirstChild("FitRuler"))
 	if not ruler then
 		ruler = Instance.new("Frame")
 		ruler.Name = "FitRuler"
 		ruler.BackgroundTransparency = 1
 		ruler.Size = UDim2.fromOffset(0, 100)
-		ruler.Parent = frame
+		-- (a frame with a list / grid layout would stack the ruler as a row: it measures from the parent, same scale)
+		ruler.Parent = if frame:FindFirstChildWhichIsA("UIGridStyleLayout") then frame.Parent else frame
 	end
 	local ppu = ruler.AbsoluteSize.Y / 100
 	return if ppu > 0 then frame.AbsoluteSize.Y / ppu else 0
@@ -179,7 +180,16 @@ patch(SP.AdventClient, {
 	  .. "	local h = localHeight(inside)\n"
 	  .. "	local n = #(P and P.Rewards or {})\n"
 	  .. "	if h <= 0 or n == 0 then return end\n"
-	  .. "	local rowH = math.clamp(math.floor((h - 40 - 26 - 4 * (n - 1)) / n), 22, ROW_H)\n"
+	  .. "	local rowH = math.clamp(math.floor((h - 40 - 34 - 4 * (n - 1)) / n), 22, ROW_H)\n"
+	  .. "	local note = inside:FindFirstChild(\"Note\")\n"
+	  .. "	if note then\n"
+	  .. "		note.Size = UDim2.new(1, -20, 0, 24)\n"
+	  .. "		fitText(note, 12, 8) -- (8 Dec: two lines on a phone; it was cut off)\n"
+	  .. "		local full = note:GetAttribute(\"Full\") or note.Text\n"
+	  .. "		note:SetAttribute(\"Full\", full)\n"
+	  .. "		note.Text = full\n"
+	  .. "		task.defer(function() if not note.TextFits then note.Text = full:match(\"^[^%.]+%.\") or full end end) -- the smallest phones keep the first sentence\n"
+	  .. "	end\n"
 	  .. "	for i = 1, n do\n"
 	  .. "		local row = inside:FindFirstChild(\"Row\" .. i)\n"
 	  .. "		if row then\n"

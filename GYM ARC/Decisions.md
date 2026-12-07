@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 8 Dec 2026: Christmas window holds at every screen size (v3115)
+- **Decision:** every card in the CHRISTMAS window (Rewards/Winter Shop, Climb, Saturday, Present, Calendar) and the HOW? card uses reserved rows placed from the card's BOTTOM (button, then the description or bar, then boost, then name); the picture fills what is left. Text uses TextScaled + UITextSizeConstraint. Frames re-lay out on every AbsoluteSize change; a row with no room hides (lowest value first). The CANDY CANES pill's UIPadding moved from the pill to its row, so Kit.Badge's gloss spans the whole pill (one shape).
+- **Reason:** owner: "everything always change when my resolution change". The rows were fixed pixel Y offsets from the top while the buttons are anchored to the bottom, so a shorter card slid the Santa Hat description under WEARING and the bars under 200/750. The padding pushed the pill's gloss in 15 px from each end, so it read as two shapes.
+- **Where:** AdventClient + WinterLiftsClient (helpers localHeight / onResize / fitText at the top). Patch: `Art/WinterLegend/fit_patch.lua`. Shots: `Art/WinterLegend/fit_shots/`.
+- **Checked:** Play audit (text overflow, text/bar under a button, outside the panel, padded badge) at 844x390, 800x360, 667x375, 640x480, 1024x768, 1366x768, 1440x900, 1920x1080 and 1376x1032, switching device with the window open (a live resize). No overlaps. The only flags are TextFits false-positives under UIScale < 1, which the screenshots show fit. The test found two bugs, now fixed: the FitRuler inside the HOW? list layout stacked as a row, and the odds note was cut on phones (now 2 lines, and the first sentence only on the smallest).
+- **Don't:** place a card row by a pixel Y from the top when a button is anchored to the bottom. Don't put a UIPadding on a Kit.Badge frame (pad the content inside). Don't parent a measuring ruler into a frame that has a UIListLayout/UIGridLayout.
+
 ## Glossary: the game's official words (read before writing ANY player-facing text)
 - **SKIN / SKINS**: a body look you buy or earn (Gingerbread, Frost Titan, Rose Gold, Olympian...). Inventory > Looks > Skins. Never "alter skin".
 - **ALTER**: a body alter stage (Alter 1, 2, 3...), the level after 6'0". Not a look you buy.
