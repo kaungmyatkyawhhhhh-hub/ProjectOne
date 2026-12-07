@@ -2801,3 +2801,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked:** `require(Config.Advent).ShopById.BlizzardCrown.price` = 5000 in Edit. Not tested in Play.
 - **Don't:** lower it back to make it "reachable for everyone": it's the grind-only top; the regular's showpiece is the Blizzard Aura (18-20 Dec).
 
+
+## 7 Dec 2026: skin product icons (5 alter skins)
+- **Decision:** Inferno, Frostbite, Black Marble, Patina and Rose Gold dev product icons are now the skin's own texture as a square 512 background + a big round badge (texture disc, ring in the skin's colour) with the old emblem inside. No text. Zombie is off-sale, so it was left alone.
+- **Reason:** the old icons were a flat emblem on black, and they didn't show what the skin looks like. The founder asked for "skin texture + big round badge".
+- **Where:** `Art/ProductIcons/skins_7dec/` (make_skin_icons.py, the PNGs, before_after.jpg). New icon asset ids: Inferno 105401523851745, Frostbite 116542438978990, Black Marble 88439692078304, Patina 112508812769815, Rose Gold 82474967052116. Uploaded with a PATCH on the dev products through Creator Hub. Prices are unchanged (149/149/249/199/299).
+- **Checked:** every PATCH returned 204, and the product GET shows the new icon ids.
+- **Don't:** put words on product icons (Roblox already shows the name).
