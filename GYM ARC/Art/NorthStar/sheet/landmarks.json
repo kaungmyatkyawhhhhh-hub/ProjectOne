@@ -1,0 +1,24 @@
+{
+ "star_crown_front": {
+  "centre_px": [
+   180,
+   209
+  ],
+  "long_px": [
+   140,
+   137,
+   139,
+   138
+  ],
+  "short_px": [
+   118,
+   117,
+   117,
+   118
+  ],
+  "short_over_long": 0.848,
+  "core_over_long": 0.483,
+  "gold_median": "#F7C050",
+  "ice_median": "#C7ECF7"
+ }
+}

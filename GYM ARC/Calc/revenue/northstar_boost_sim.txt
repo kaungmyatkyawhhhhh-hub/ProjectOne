@@ -1,0 +1,19 @@
+== 1. Revenue, 30 days (PUMPED + bundle live). Sold of 500, creator R$ p50 ==
+case                                           look-only sold    R$ p50    boosts sold    R$ p50  - cannibal    diff
+no ads (today)                                  8- 13- 17        29,686   10- 16- 20      32,351      31,517     +6%
+300 USD ads, 3,000 plays                        8- 13- 18        32,446   11- 17- 22      34,420      33,534     +3%
+300 USD ads, 10,000 plays                      10- 16- 21        38,558   13- 19- 25      41,355      40,364     +5%
+peak like before (x5 players 21 d)             41- 46- 52       109,204   51- 57- 65     118,824     115,851     +6%
+
+== 2. Balance: EXP multiplier of the shared part (Gains.Total x 2x pass), real Config numbers ==
+stage                  free  NS only  NS gain  all passes     +NS  NS gain  NS+Starlight
+new player (GS0)       1.00     2.10    2.10x        2.50    4.70    1.88x   free near: 1.10x
+Growth Spurt 1         1.36     2.46    1.81x        3.22    5.42    1.68x   free near: 1.07x
+Growth Spurt 3         2.07     3.17    1.53x        4.64    6.84    1.47x   free near: 1.05x
+6'0" (GS6)             4.30     5.40    1.26x        9.10   11.30    1.24x   free near: 1.02x
+
+Coins: x2 multiplies after the cap (BoostService coinBoost), like the 2x Coins pass:
+  free                           x1.00
+  North Star                     x2.00
+  VIP + 2x Coins                 x2.50
+  VIP + 2x Coins + North Star    x5.00

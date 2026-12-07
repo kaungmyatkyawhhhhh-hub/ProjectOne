@@ -2364,3 +2364,60 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 
 - 2026-12-07 boosts-pc: owner PC shot (live build) showed BOOSTS mid-screen over the character with tiles "PASS PASS PASS". The saved build already keeps the tray in the bottom-left corner (since v2897); verified at 1920x1080, 1366x768 and 844x390 with the item bar on. Pass tiles now say EXP / COIN (with a gold 2X corner tag) / VIP; "2X EXP" as one word was 65 px on a 50 px tile. Saved v2953, not published; the live game only gets it on publish.
 - 2026-12-07 leaderboard-70: owner "make leaderstats smaller by 30%". The TOP LIFTERS panel (LeaderboardClient) scales to 70% through its one UIScale on PC (1920x1080: 0.91, 1366x768: 0.75). On phones/touch it stops at 0.933 so its smallest 15 px words stay at 14 px (70% would be 10.5 px). Saved v2955, not published.
+
+## 7 Dec north-star: the North Star limited gets real power + its own Blender VFX (saved v2959, NOT published)
+- **Decision (owner, via founder: "boosts are gonna be crazy too"):** while North Star is worn:
+  - **+100% EXP.** Aura perk `exp = 1.0`. It ADDS, like every boost.
+  - **2X COINS.** BoostService source `NorthStarCoins`, in MULTIPLIED, like the 2x Coins pass.
+  - **STARLIGHT.** +10% EXP for the wearer and every player within 30 studs of any wearer.
+    - One `Starlight` source: it never stacks, however many wearers are near.
+    - Checked every 2 s. Player attribute `Starlight` = the nearest wearer's name.
+  - **Card words:** "+100% EXP · 2X Coins · Starlight".
+  - This **overrides** the old Limiteds rule "cosmetic / prestige only". Config/Limiteds' header now says why.
+  - Still kept: one true stock, real end date, no pushy words, never blocks free progress.
+- **Reason:** huge early, fair late, so the competitive boards stay sane:
+  - EXP multiplier vs free: x2.10 at GS0, x1.53 at GS3, x1.26 at 6'0".
+  - With every pass: x1.88 at GS0 and x1.24 at 6'0".
+  - Coins: x2 alone; VIP + 2x Coins + North Star = x5.
+  - Free players gain too, near owners (+10%), which turns the limited into a social draw instead of a wall.
+- **Sim:** `Calc/revenue/northstar_boost_sim.py/.txt`, creator R$ over 30 days:
+
+  | Case | Look only | With boosts | Net after cannibalising the 2x Coins pass |
+  |---|---|---|---|
+  | No ads | 29.7k | 31.5k | +6% |
+  | 10k ad plays | 38.6k | 40.4k | +5% |
+  | Peak | 109k | 116k | +6% |
+
+  Copies sold go from 13 to 16, and 46 to 57.
+- **VFX:** sheet → Blender → Roblox, vault `GYM ARC/Art/NorthStar/` (README):
+  - ice + gold star crown over the head (or over the tallest hat), spinning;
+  - gold halo ring with 8 stars;
+  - constellation beam behind the back;
+  - hand star trails and rising stardust;
+  - a 16-frame STARBURST on a record / the pump at 100%;
+  - the `north_star` AuraVFX preset (frost wisps, `noFlare`).
+  - Budget: 672 tris, 1 beam, 2 trails, 2-3 emitters; LOD 0/1/2; others and phones x0.5; Reduced Motion = still crown.
+- **Where:**
+  - Config.Auras: NorthStar `vfx = "north_star"`, Perks.NorthStar, `Auras.NorthStar`.
+  - Config.Limiteds: header + text.
+  - BoostService MULTIPLIED.
+  - AuraService: `replicateWorn` NorthStarCoins + `AuraService.Starlight` loop.
+  - AuraVFX: preset + `noFlare`.
+  - AuraClient: NorthStarFX in the prestige slot.
+  - StoreClient: limited card text, both states.
+  - New: `Shared.VFX.NorthStarFX` and `GymAssets.NorthStarVFX` (model 134895307953648).
+- **Checked in Studio Play (v2959), simulated grant by a temporary server Script, removed after; no purchase:**
+  - GainsBoost 7.90 → 9.00 (+1.00 aura + 0.10 Starlight). CoinsBoost 2.55 → 5.10 (x2). `Starlight` attribute set.
+  - Revoke restores 7.90 / 2.55 and the old aura.
+  - Meshes load in Play. Crown, halo, constellation and burst seen on screenshots plus `check/northstar_burst_v2959.mp4`.
+  - 0 script errors. All 7 patched scripts pass loadstring.
+  - **Not checked:**
+    - phone-size screenshots;
+    - the Store card in the UI (the text is checked in source);
+    - the aura icon re-render (still the old portrait 74191006849501).
+- **Don't:**
+  - Don't make the EXP perk multiply: adding is what keeps late-game boards fair.
+  - Don't let Starlight stack from several wearers.
+  - Don't show fake scarcity.
+  - Don't weld the crown.
+  - Don't bring back the generic flare on this preset.

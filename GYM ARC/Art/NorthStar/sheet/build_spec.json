@@ -1,0 +1,383 @@
+{
+ "asset_name": "NORTH_STAR_AURA",
+ "scale_reference": {
+  "character_height_studs": 5.5,
+  "head_width_studs": 1.2,
+  "head_height_studs": 1.2,
+  "torso_center_height_studs": 3.3,
+  "head_top_height_studs": 5.5
+ },
+ "triangle_budget": {
+  "total_max_triangles": 2500,
+  "estimated_total_triangles": 1684,
+  "breakdown": {
+   "STAR_CROWN": 256,
+   "HALO_RING": 448,
+   "CONSTELLATION": 96,
+   "STAR_TRAIL": 0,
+   "STARDUST": 0,
+   "STARBURST": 884
+  }
+ },
+ "color_palette": {
+  "core_gold": {
+   "light": "#FFF3A8",
+   "mid": "#FFCC33",
+   "dark": "#D98A14"
+  },
+  "ice_crystal": {
+   "light": "#E3F6FF",
+   "mid": "#7CCBFF",
+   "dark": "#3A7BD5"
+  },
+  "glow_and_highlights": {
+   "pure_white_highlight": "#FFFFFF",
+   "warm_star_glow": "#FFE999",
+   "icy_ambient_glow": "#A8E2FF"
+  }
+ },
+ "parts": {
+  "STAR_CROWN": {
+   "dimensions_studs": {
+    "width": 1.44,
+    "height": 1.68,
+    "depth": 0.44
+   },
+   "position_relative_studs": {
+    "anchor": "head_top",
+    "offset_x": 0.0,
+    "offset_y": 0.95,
+    "offset_z": 0.0
+   },
+   "proportions": {
+    "total_points": 8,
+    "long_points_count": 4,
+    "short_points_count": 4,
+    "long_point_tip_radius_studs": 0.84,
+    "short_point_tip_radius_studs": 0.56,
+    "long_to_short_point_length_ratio": 1.5,
+    "core_gem_width_share_of_star_width": 0.52,
+    "core_gem_points": 4,
+    "bevel_ridge_depth_studs": 0.22
+   },
+   "material": {
+    "type": "Textured Mesh (SurfaceAppearance / Vertex-Colored Faceted Mesh)",
+    "roblox_material": "SmoothPlastic + inner Neon core overlay",
+    "texture_size_px": 512,
+    "double_sided": false,
+    "cast_shadow": false
+   },
+   "triangle_budget": 256,
+   "particle_rate_per_sec": 0,
+   "idle_behavior": {
+    "bob_amplitude_studs": 0.08,
+    "bob_period_sec": 2.4,
+    "spin_speed_deg_per_sec": 22.0,
+    "tilt_z_deg": 0.0
+   }
+  },
+  "HALO_RING": {
+   "dimensions_studs": {
+    "outer_diameter": 2.1,
+    "minor_tube_thickness": 0.06,
+    "star_ornament_width": 0.22,
+    "star_ornament_thickness": 0.05
+   },
+   "position_relative_studs": {
+    "anchor": "head_top",
+    "offset_x": 0.0,
+    "offset_y": 0.55,
+    "offset_z": 0.0
+   },
+   "proportions": {
+    "ring_major_radius_studs": 1.05,
+    "ring_tube_radius_studs": 0.03,
+    "orbiting_star_count": 8,
+    "star_points_each": 4,
+    "angular_spacing_deg": 45.0,
+    "star_width_to_ring_radius_ratio": 0.21
+   },
+   "material": {
+    "type": "Neon + Gradient Textured Mesh",
+    "roblox_material": "Neon",
+    "texture_size_px": 256,
+    "transparency": 0.15,
+    "cast_shadow": false
+   },
+   "triangle_budget": 448,
+   "particle_rate_per_sec": 0,
+   "idle_behavior": {
+    "spin_speed_deg_per_sec": -45.0,
+    "bob_amplitude_studs": 0.04,
+    "bob_period_sec": 2.4,
+    "pitch_tilt_deg": 6.0
+   }
+  },
+  "CONSTELLATION": {
+   "dimensions_studs": {
+    "arc_span_width": 3.4,
+    "arc_height": 1.45,
+    "depth": 0.05
+   },
+   "position_relative_studs": {
+    "anchor": "torso_center",
+    "offset_x": 0.0,
+    "offset_y": 0.45,
+    "offset_z": 1.15
+   },
+   "proportions": {
+    "star_node_count": 6,
+    "connecting_segments_count": 5,
+    "major_node_width_studs": 0.36,
+    "minor_node_width_studs": 0.24,
+    "line_width_studs": 0.04,
+    "arc_curvature_sag_studs": 0.55
+   },
+   "material": {
+    "type": "Billboard / Flipbook Particle Nodes + Roblox Beam Connectors",
+    "roblox_material": "Beam (LightEmission 1.0) + ParticleEmitter",
+    "texture_size_px": 256,
+    "light_emission": 1.0,
+    "cast_shadow": false
+   },
+   "triangle_budget": 96,
+   "particle_rate_per_sec": 6,
+   "idle_behavior": {
+    "sway_amplitude_studs": 0.06,
+    "sway_period_sec": 3.6,
+    "node_twinkle_period_sec": 1.8,
+    "node_scale_pulse_range": [
+     0.85,
+     1.2
+    ]
+   }
+  },
+  "STAR_TRAIL": {
+   "dimensions_studs": {
+    "start_width": 0.28,
+    "end_width": 0.02,
+    "trail_length": 2.6
+   },
+   "position_relative_studs": {
+    "anchor": "left_and_right_hand_grips",
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "offset_z": 0.0
+   },
+   "proportions": {
+    "taper_start_to_end_ratio": 14.0,
+    "color_gradient_stops": [
+     {
+      "stop": 0.0,
+      "hex": "#FFFFFF"
+     },
+     {
+      "stop": 0.35,
+      "hex": "#FFF3A8"
+     },
+     {
+      "stop": 0.7,
+      "hex": "#7CCBFF"
+     },
+     {
+      "stop": 1.0,
+      "hex": "#3A7BD5"
+     }
+    ],
+    "embedded_sparkle_density": "medium"
+   },
+   "material": {
+    "type": "Roblox Trail + Embedded Hand ParticleEmitter",
+    "roblox_material": "Trail (LightEmission 1.0)",
+    "texture_size_px": 512,
+    "lifetime_sec": 0.45,
+    "min_length_studs": 0.1,
+    "cast_shadow": false
+   },
+   "triangle_budget": 0,
+   "particle_rate_per_sec": 18,
+   "idle_behavior": {
+    "emission_state": "continuous_subtle_drift",
+    "idle_drift_speed_studs_per_sec": 0.35,
+    "hand_sparkle_rate_per_sec": 8
+   }
+  },
+  "STARDUST": {
+   "dimensions_studs": {
+    "variant_1_four_point_twinkle_size": 0.24,
+    "variant_2_soft_dot_size": 0.14,
+    "variant_3_eight_point_star_size": 0.2
+   },
+   "position_relative_studs": {
+    "anchor": "torso_center",
+    "emission_box_studs": [
+     3.2,
+     4.8,
+     3.2
+    ],
+    "offset_y": 0.2
+   },
+   "proportions": {
+    "particle_variants_count": 3,
+    "variant_spawn_weights": {
+     "four_point_twinkle": 0.45,
+     "soft_glow_dot": 0.35,
+     "eight_point_star": 0.2
+    },
+    "size_scale_curve": [
+     0.2,
+     1.0,
+     0.0
+    ]
+   },
+   "material": {
+    "type": "2x2 Flipbook / Atlas ParticleEmitter",
+    "roblox_material": "ParticleEmitter (LightEmission 1.0)",
+    "texture_size_px": 256,
+    "sub_sprite_size_px": 128,
+    "particle_lifetime_sec": [
+     0.9,
+     1.6
+    ],
+    "cast_shadow": false
+   },
+   "triangle_budget": 0,
+   "particle_rate_per_sec": 24,
+   "idle_behavior": {
+    "rise_speed_studs_per_sec": 0.45,
+    "radial_drift_speed_studs_per_sec": 0.15,
+    "rotation_speed_deg_per_sec": 35.0
+   }
+  },
+  "STARBURST": {
+   "dimensions_studs": {
+    "max_ray_diameter": 5.6,
+    "outer_ring_max_diameter": 3.1,
+    "outer_ring_tube_thickness": 0.05,
+    "center_core_diameter": 0.65
+   },
+   "position_relative_studs": {
+    "anchor": "torso_center",
+    "offset_x": 0.0,
+    "offset_y": 0.35,
+    "offset_z": 0.0
+   },
+   "proportions": {
+    "ray_count": 8,
+    "cardinal_rays_count": 4,
+    "diagonal_rays_count": 4,
+    "cardinal_ray_length_studs": 2.8,
+    "diagonal_ray_length_studs": 2.25,
+    "ray_base_width_studs": 0.14,
+    "ray_tip_width_studs": 0.008,
+    "ray_length_to_base_width_ratio": 20.0,
+    "outer_ring_radius_to_max_ray_radius_ratio": 0.55
+   },
+   "material": {
+    "type": "Layered Billboard / Crossed Alpha-Blended Ray Planes + Neon Ring Mesh",
+    "roblox_material": "Neon + ForceField / SurfaceAppearance Alpha",
+    "texture_size_px": 512,
+    "light_emission": 1.0,
+    "cast_shadow": false
+   },
+   "triangle_budget": 884,
+   "particle_rate_per_sec": 85,
+   "idle_behavior": {
+    "visibility": "hidden_at_0_scale_until_lift_trigger",
+    "resting_core_glow_scale": 0.0
+   }
+  }
+ },
+ "starburst_lift_timing_sequence": {
+  "total_duration_sec": 1.2,
+  "trigger_event": "gym_rep_lift_peak",
+  "frames": [
+   {
+    "frame": 0,
+    "label": "0",
+    "time_start_sec": 0.0,
+    "time_end_sec": 0.25,
+    "phase": "anticipation_charge",
+    "star_crown": {
+     "scale_multiplier": 1.25,
+     "glow_brightness_multiplier": 2.2,
+     "spin_speed_deg_per_sec": 90.0,
+     "bob_offset_studs": 0.14
+    },
+    "starburst": {
+     "ray_scale": 0.0,
+     "ring_scale": 0.0,
+     "opacity": 0.0
+    },
+    "stardust_burst_rate_per_sec": 30
+   },
+   {
+    "frame": 1,
+    "label": "1",
+    "time_start_sec": 0.25,
+    "time_end_sec": 0.55,
+    "phase": "burst_open",
+    "star_crown": {
+     "scale_multiplier": 1.15,
+     "glow_brightness_multiplier": 1.8,
+     "spin_speed_deg_per_sec": 180.0,
+     "bob_offset_studs": 0.18
+    },
+    "starburst": {
+     "ray_scale": 0.65,
+     "ring_scale": 0.75,
+     "opacity": 1.0,
+     "easing": "CubicOut"
+    },
+    "stardust_burst_rate_per_sec": 120
+   },
+   {
+    "frame": 2,
+    "label": "2",
+    "time_start_sec": 0.55,
+    "time_end_sec": 0.85,
+    "phase": "peak_extension",
+    "star_crown": {
+     "scale_multiplier": 1.05,
+     "glow_brightness_multiplier": 1.5,
+     "spin_speed_deg_per_sec": 260.0,
+     "bob_offset_studs": 0.2
+    },
+    "starburst": {
+     "ray_scale": 1.0,
+     "ring_scale": 1.0,
+     "opacity": 0.95,
+     "easing": "Linear"
+    },
+    "stardust_burst_rate_per_sec": 160,
+    "stardust_radial_velocity_studs_per_sec": 4.5
+   },
+   {
+    "frame": 3,
+    "label": "3",
+    "time_start_sec": 0.85,
+    "time_end_sec": 1.2,
+    "phase": "fade_and_crown_spin",
+    "star_crown": {
+     "scale_multiplier": 1.0,
+     "glow_brightness_multiplier": 1.0,
+     "spin_speed_deg_per_sec": 360.0,
+     "spin_decay_to_idle_deg_per_sec": 22.0,
+     "bob_offset_studs": 0.08
+    },
+    "starburst": {
+     "ray_scale": 1.12,
+     "ring_scale": 1.2,
+     "opacity": 0.0,
+     "easing": "QuadIn"
+    },
+    "stardust_burst_rate_per_sec": 24
+   }
+  ]
+ },
+ "claude_notes": {
+  "sheet_wins": "STAR_CROWN short/long point measured on the sheet = 0.85 (spec says 1/1.5); the sheet wins (skill rule). Core 0.48-0.52 agrees.",
+  "phone_budget": "Particle rates in the spec (stardust 24/s, starburst 85/s) are over the game's aura budget (AuraVFX: 2-6/s per layer, others x0.5, phones x0.5). Kept the spec's look, capped the rates: stardust 4-8/s, burst one-shot Emit only.",
+  "starburst": "Built as a 4x4 flipbook rendered in Blender from the ray planes + ring (0 tris in game) instead of 884 tris of live mesh."
+ }
+}

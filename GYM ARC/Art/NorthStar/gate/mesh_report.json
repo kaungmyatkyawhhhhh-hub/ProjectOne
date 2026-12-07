@@ -1,0 +1,39 @@
+{
+ "Crown_GoldD": {
+  "tris": 16,
+  "open_edges": 14
+ },
+ "Crown_GoldL": {
+  "tris": 10,
+  "open_edges": 10
+ },
+ "Crown_GoldM": {
+  "tris": 6,
+  "open_edges": 12
+ },
+ "Crown_IceD": {
+  "tris": 16,
+  "open_edges": 16
+ },
+ "Crown_IceL": {
+  "tris": 9,
+  "open_edges": 21
+ },
+ "Crown_IceM": {
+  "tris": 7,
+  "open_edges": 19
+ },
+ "Halo_Ring": {
+  "tris": 480,
+  "open_edges": 0
+ },
+ "Halo_Stars": {
+  "tris": 128,
+  "open_edges": 0
+ },
+ "core_proud_check": {
+  "samples": 2349,
+  "ice_in_front_of_gold": 0
+ },
+ "total_tris": 672
+}
