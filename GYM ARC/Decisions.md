@@ -2952,3 +2952,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - **Where:** workspace.Gym.NorthStarStandV6, NorthStarStand (Mannequin + StandZone only), StarterPlayerScripts.StandV6Client; vault Art/NorthStarStand/v6.
   - **Checked:** Play shots before/after + side-by-side with GL, 5 s bob clip, MapAudit clean, console clean (no infinite yield).
   - **Don't:** give floating pieces their own bob clocks; put a second frame (BuyNeonBase) round the BUY screen; use Roblox Glass for dark surfaces; set Beam.TextureOffset (doesn't exist).
+
+## 2026-12-07: cane row v12d (store-design, v3076)
+- **Decision:** cane icon 1.45x the text size (Kit.Slab opts.iconScale); value labels TextSize 13 at AnchorPoint (0.75, 0.65), Position (1, 0) so they read as top-right corner tags; the blue GIFT pill replaced by Kit.GiftTile 31x31 (same tile as the Store cards); cane widths 120/124/134.
+- **Reason:** founder review: the cane was a thin line, the labels looked centred, the GIFT pill didn't match the gift tiles.
+- **Where:** Shared.UI.Kit (Slab fit, iconScale), AdventClient pack row. Patch: Art/StorePasses/patch_v12d.lua.
+- **Checked:** Play, Screenshots/store_v12_2026-12-07/v12d_*.
+- **Don't:** size a Kit.Slab icon by hand after creating it (fit() resets it); pass iconScale.
