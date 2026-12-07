@@ -4,12 +4,12 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 07:31 UTC | Status: WORKING | Doing: insert mesh model, NorthStarFX v3 + AuraClient, Play check (simulated grant), save
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:29 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
 Holder: worker real-materials (VIP door pulls + old chrome) | Since: 2026-12-07 07:22 UTC | Status: DONE | Doing: saved v2971 (VIP door = real chrome pull bars; 371 GymArc_Chrome parts -> GA_Chrome; 223 leftover Reflectance metal parts in the gyms -> PBR metal); Studio in Edit; not published
 Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 07:23 UTC | Status: DONE | Doing: saved v2973 (LiftRankClient Ranks lift rows -> Kit.Badge strips); Studio in Edit; Test attrs clear; not published
 Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 07:14 UTC | Status: WAITING (queued after the WORKING holder; StoreClient only, no Kit edits, so it doesn't clash with flat-pills' Kit.Tag) | Doing: patch_store_v8.lua ready offline
 Holder: worker plates (forged 100-240 moulded plates swap + BAR IS FULL fix) | Since: 2026-12-07 07:12 UTC | Status: DONE | Doing: saved v2970 (forged 100-240 plates + sleeve-based BAR IS FULL), Studio in Edit, Test attrs clear, not published
-Holder: worker north-star (owner: North Star VFX as Blender MESHES like the lift VFX) | Since: 2026-12-07 07:05 UTC | Status: WAITING (queued after everyone above) | Doing: patch ready offline (NorthStarFX v3 mesh, AuraClient 1 line, insert mesh model)
 Holder: worker plates-vip (remove RECORD LIFT system) | Since: 2026-12-07 06:58 UTC | Status: WAITING (queued after everyone above) | Doing: Studio read-only (script grep)
 Holder: worker real-materials (VIP door pulls + every GymArc_Chrome part -> GA_Chrome) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after everyone above) | Doing: read-only checks only
 Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + check every loading control) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after store-design, flat-pills, christmas-saturday) | Doing: nothing in Studio, patch ready
