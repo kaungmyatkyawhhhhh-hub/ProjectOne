@@ -45,3 +45,16 @@ r = np.hypot(x - 127.5, y - 127.5) / 128
 a = np.exp(-(r / 0.22) ** 2) + 0.35 * np.exp(-(r / 0.55) ** 2)
 save("aura_mote.png", a / a.max(), 64, 64)
 print("ok")
+
+# (7 Dec, founder review: the stretched spark streaks read as grey stray beams) twinkle = a 4-point star with a hot core,
+# camera-facing; the sparks are twinkles now, never VelocityParallel lines
+N = 256
+yy, xx = np.mgrid[-1:1:N*1j, -1:1:N*1j]
+r = np.hypot(xx, yy)
+core = np.exp(-(r / 0.10) ** 2)
+halo = np.exp(-(r / 0.32) ** 2) * 0.35
+ray = lambda u, v: np.exp(-(np.abs(u) / 0.035) ** 1.2) * np.clip(1 - np.abs(v), 0, 1) ** 2.2
+star = ray(xx, yy) + ray(yy, xx)
+diag = 0.35 * (ray((xx + yy) / 1.414, (xx - yy) / 1.414 * 1.8) + ray((xx - yy) / 1.414, (xx + yy) / 1.414 * 1.8))
+a = np.clip(core + halo + star + diag, 0, 1)
+save("aura_twinkle.png", a, 64, 64)

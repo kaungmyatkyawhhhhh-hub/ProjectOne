@@ -12,6 +12,20 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 Aura v6: stray streaks removed, Store icons + cards re-rendered in the v6 look (v2981)
+Founder review of v6: thin grey/white vertical streaks above and beside the shoulders (Candy Cane, Blizzard, Inferno 3/4).
+- **Decision:**
+  - the wisp layer (L3) used each set's wisp art (candy stripes, ice streaks), which rose above the head as long lines. It is now a soft mote haze in the aura's main colour;
+  - the dark layer also uses the mote;
+  - the spark layer is now a 4-point twinkle (new `ArtIds.AuraV6.twinkle`, made by `Art/AuraV6/make_aura_v6_tex.py`) that pops (size 0 -> 0.42 -> 0), spins and lives 0.35-0.6 s, so sparks read as sparks, not lines;
+  - all 25 Store aura icons and the 8 big Store/Advent cards re-rendered from live v6 frames (`Art/AuraPortraits/aura_icon_rig_v6.lua` + `compose_v6.py`, ids in `icon_ids_v6.json` / `card_ids_v6.json`), wired into `Config.Auras.Portraits`, `StoreClient` AURA_CARD and `Config.Advent` day 12.
+- **Reason:** the founder flagged the streaks as untextured particle lines; the old icons showed the pre-v6 auras.
+- **Where:** `ReplicatedStorage.Shared.VFX.AuraVFX` (spark / wisp / dark layers, Images()), `Config.ArtIds`, `Config.Auras`, `StoreClient`, `Config.Advent`.
+- **Checked:** Play renders of Candy Cane, Blizzard and Inferno front / back / 3/4 show no streaks; Store AURAS tab in Play shows the new cards (Screenshots/2026-12-07 aura-v6). Saved v2981, not published.
+- **Don't:**
+  - use a set's stripe / streak art on a rising emitter; tall stretched textures read as beams;
+  - put a Decal id into Portraits / cards: resolve it to the image id first (`GetObjects(decal)[1].Texture`).
+
 ## 2026-12-07 TOO HEAVY moves onto the weight card; the lift is no longer whited out (v2940)
 Owner (deadlift screenshots): "why the notification in the middle of screen and also why is this place so bright".
 - **TOO HEAVY:**
@@ -2454,7 +2468,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - A popup BlurEffect can switch on mid-render, so post effects are killed every frame.
   - Particles get `ZOffset -2.5`, portrait only, so the face stays clear.
 - **Don't:**
-  - Don't give a Saturday drop a countdown or "last chance" words.
+  - Don't use "last chance" words. (Countdown: the owner asked for one on 7 Dec, so the SATURDAY DROP badge counts down to the next drop; see 7 Dec Christmas pills.)
   - Don't recolour an existing art set for a new aura (its colours are baked). Make the aura its own set.
   - Don't unlock a drop by anything except the real date (or AdventTestDay in Studio).
 
