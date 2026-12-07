@@ -65,3 +65,12 @@ Keys: aura `{ exp = 0.80, progress = 0.30, maxStamina = 0.60, autoRep = 0.25, bo
 ## Reusable for MIDAS (2 Jan)
 - The same 4-product shape (aura + wearable + pack + 299 mini), the same Config entries with new keys/dates, the same stand with new art and neon colour, the same sim file (add a MIDAS block).
 - MIDAS = the coin drop (coins x2 multiply + showPrize), Gold lift kit, its wearable = chrome plate wings (back).
+
+## Status (8 Dec, worker absolute-zero)
+- Done offline + uploaded: halo mesh (model 124095791201632), aura meshes (model 71886474929773), icons (image ids in Art/AbsoluteZero/ids.json), AbsoluteZeroFX (aura + WHITEOUT variant), ZeroHaloFX + ZeroHaloClient, config rows (config_entries.lua), Studio patch `Art/AbsoluteZero/install_az.luau` (AuraVFX fallback presets, AuraClient, AuraStandClient, LimitedShop HALO word + previews). Lift kit = lift-fx's AbsoluteZero set.
+- Products: asked create-products for the 4 + gift twins (icons sent).
+- Waiting for the founder's "publish is out": insert the 2 models into GymAssets, run install_az.luau, add config rows + Gear/halo perks (generic gear fields from ns-gauntlets), stand swap (north-star's per-drop table), then the Play test (Studio-only clock override: window, each buy, pack, stock, gift, sold out) and reset.
+
+## MIDAS reuse (2 Jan)
+- Same pipeline: ChatGPT VFX sheet -> analyse_sheet.py / shell_contour.py -> build_aura.py -> gate_render/gate_compare (IoU) -> glb -> AbsoluteZeroFX-style module with a PALETTE table (a MIDAS gold palette + new sheet outline is most of the work).
+- install_az.luau pattern (idempotent marker patches) and the per-drop `drop` field in Limiteds carry over; the 2nd-item slot logic (halo = head-back) means MIDAS's 2nd item should take another free slot (waist/belt or a cape) to stack with AZ owners.
