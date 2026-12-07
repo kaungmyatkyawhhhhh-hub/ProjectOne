@@ -2836,3 +2836,51 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked in Play (PC):** Christmas Calendar (READY pill, OPEN! chip), Rewards (packs), Store Passes (lime buy bars, OWNED chips), Store Auras (no TRY), Quests Daily/Streak (no green, unchanged).
 - **Phone:** the pill's gap and icon inset were measured at a shrunk UIScale only (10 px gap, 7 px inset). There's no true phone emulation for this window.
 - **Don't:** go back to full-pill green, or put value labels in the gap between the shop cards and the packs.
+
+## 7 Dec christmas-saturday: every cane item gives a boost while worn (owner: "i think these should have boosts"; founder OK; saved v3039, NOT published)
+- **Decision:** each Candy Cane item gives a real boost, only while worn/equipped, kept after the event.
+
+  | Item | Slot | Boost |
+  |---|---|---|
+  | Santa Hat | head | +3% EXP |
+  | Frost Scarf | neck | +4% EXP |
+  | Gingerbread | skin | +5% EXP |
+  | Frost Titan | skin | +8% EXP · +8% Coins |
+  | Candy Cane Aura | aura | +5% EXP (already live) |
+  | Blizzard Aura | aura | +10% EXP (was +8%) |
+  | Blizzard Crown | head | +12% EXP |
+
+  Planned: the Frost Mantle (a back-slot ITEM, 10k, +15% EXP) and the Winter Legend track (+3%).
+- **Reason:** the owner wants rewards worth chasing. Every boost ADDS (only the 2x passes and the North Star's coins multiply), and there is no EXP cap. In the skin and aura slots each cane item stays at or under the Robux item's main stat:
+  - Inferno skin: +10% EXP for 149 R$.
+  - Rose Gold skin: +12% EXP, coins and Auto Rep.
+  - Void aura: +10% to everything.
+
+  The founder asked for Frost Titan +10/+10 and Blizzard Aura +12%. Both were trimmed, because they would beat paid items, and Frost Titan is free for everyone on calendar day 24.
+- **Max stack:**
+  - All cane items worn today: +34% EXP / +8% coins (Frost Titan 8 + Blizzard Aura 10 + Crown 12 + Scarf 4).
+  - With the planned Mantle and Legend track: +52%.
+  - A regular by Christmas: ~+25%. A casual: ~+11%.
+  - For scale: Pumped +15%, VIP +10%, trainers +35% to +250%.
+  - Canes come per rep, not per EXP, so the cane economy is unchanged.
+- **Where:**
+  - `Config.Alters.SkinPerks`: Gingerbread and FrostTitan rows. BodyService "Skin" applies them; the SKINS tab shows them in gold.
+  - `Config.Auras.Perks`: Blizzard 0.10.
+  - `Config.Advent`: the Blizzard line text.
+  - `Config.Seasonal`:
+    - `boost` + `effect` on each wearable;
+    - `Seasonal.Boost(data)`: the best HEAD item counts, plus every neck/back item, and only while worn (a hidden item still counts).
+  - `AdventService.seasonalBoost`: BoostService source "Seasonal" plus the player attribute `SeasonalBoost`. It refreshes on every dressHat (join, wear, take off, earn).
+  - `AdventClient.boostText(item)`: one gold Kit.Tag label (the new outlined label style, auto stat icon).
+    - Shop cards: under the name. The name moves up onto the picture's foot, so the canes bar and button keep their place.
+    - Climb steps: in place of the grey line.
+    - Saturday: the perk chip.
+- **Checked (Play, 1920x1080 + 844x390, 0 errors):**
+  - Boost logic: Seasonal.Boost unit cases are hat 0.03, hat+scarf 0.07, both head items on (old save) 0.16 (best head only), scarf off 0.
+  - The live save wearing the Santa Hat had SeasonalBoost = 0.03 on the server.
+  - VariantPerk: FrostTitan 0.08/0.08, Gingerbread 0.05. Auras.Perk Blizzard 0.10.
+  - The first layout hid the canes bar under the buy button (screenshot kept); fixed.
+  - Shots: `Screenshots/2026-12-07 cane-boosts/`.
+- **Not checked:** a real skin or aura worn in Play with its boost (it's the existing SkinPerks / Aura perk path).
+- **Don't:** raise a skin or aura cane item above the Robux item in the same slot. Don't let two head items both count.
+

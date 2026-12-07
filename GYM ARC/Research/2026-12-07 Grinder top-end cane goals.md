@@ -26,7 +26,7 @@ The overhead "nameplate" is the **TitleTag** billboard (`OverheadTitleClient` st
 | Winter Legend II | 10,000 lifted | The same aura **grows to stage 2** (snow swirl, ice sparks) + **+1% EXP** (total +2%) | 18 / 22 Dec | — |
 | Winter Legend III | 20,000 lifted | **Stage 3** (gold-ice storm) + **+1% EXP** (total +3%) + Roblox badge "Winter Legend 2026" | **30 Dec / 6 Jan** | — |
 | Sat 19 Dec grinder drop (was "Elf Trainer 900") | 2,500 | A cosmetic on the character (Elf Trainer skin or a wearable) | 20 / 23 Dec | — |
-| **Frost Mantle**, Climb step 4 (the showpiece) | **10,000** (alternative 12,000) | A big ice cape on the back. HIGH-detail Blender mesh (not low-poly, see Model detail), bone chain so it sways when you walk, frost shimmer. Shown on its own step above the Crown | **~1 Jan** (12k: 4 Jan) / not reached at 0.5 | — |
+| **Frost Mantle**, Climb step 4 (the showpiece), an ITEM in the back slot (worn over any skin, stacks with Frost Titan; owner OK 7 Dec), +15% EXP while worn | **10,000** | A big ice cape on the back. HIGH-detail Blender mesh (not low-poly, see Model detail), bone chain so it sways when you walk, frost shimmer. Shown on its own step above the Crown | **~1 Jan** (12k: 4 Jan) / not reached at 0.5 | — |
 | Sat 2 Jan goodbye drop | 300 | A cosmetic for everyone | 2 Jan | ✅ |
 | CANES LIFTED board (event only) | top 100 on 6 Jan | A spot on the board (Hall of Fame board kit, in the Winter Yard) + Roblox badge "Top 100 · Winter 2026" | live rank to the last day | can climb too |
 
