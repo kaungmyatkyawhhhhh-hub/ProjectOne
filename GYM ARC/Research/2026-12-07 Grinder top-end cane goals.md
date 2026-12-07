@@ -25,9 +25,10 @@ The overhead "nameplate" is the **TitleTag** billboard (`OverheadTitleClient` st
 | Winter Legend I | 5,000 lifted | **Winter Legend aura, stage 1** (soft frost ring) + **+1% EXP** forever | 12 / 14 Dec | 22-25 Dec ✅ |
 | Winter Legend II | 10,000 lifted | The same aura **grows to stage 2** (snow swirl, ice sparks) + **+1% EXP** (total +2%) | 18 / 22 Dec | — |
 | Winter Legend III | 20,000 lifted | **Stage 3** (gold-ice storm) + **+1% EXP** (total +3%) + Roblox badge "Winter Legend 2026" | **30 Dec / 6 Jan** | — |
-| Sat 19 Dec grinder drop (was "Elf Trainer 900") | 2,500 | A cosmetic on the character (Elf Trainer skin or a wearable) | 20 / 23 Dec | — |
+| Sat 19 Dec grinder drop (was "Elf Trainer 900") | 2,500 | **Snowflake Halo** (picked 8 Dec): a glowing ice snowflake ring floating above the head, slow spin + bob, frost sparkle. Own "halo" slot (stacks like the scarf, so it works with any hat or the Crown), +6% EXP while worn. Reads at a glance from any camera, nobody else has a head-top glow | 20 / 23 Dec | — |
 | **Frost Mantle**, Climb step 4 (the showpiece), an ITEM in the back slot (worn over any skin, stacks with Frost Titan; owner OK 7 Dec), +15% EXP while worn | **10,000** | A big ice cape on the back. HIGH-detail Blender mesh (not low-poly, see Model detail), bone chain so it sways when you walk, frost shimmer. Shown on its own step above the Crown | **~1 Jan** (12k: 4 Jan) / not reached at 0.5 | — |
-| Sat 2 Jan goodbye drop | 300 | A cosmetic for everyone | 2 Jan | ✅ |
+| Sat 26 Dec drop (plan) | 1,000 | **Reindeer Antlers** (head slot, velvet antlers + tiny bells that jingle-sway on a bone chain), +5% EXP. Mid price: Boxing Day, regulars who saved since Christmas can buy it | 26 Dec | ✅ |
+| Sat 2 Jan goodbye drop (plan) | 300 | **2027 Party Crown** (head slot, gold foil party hat with "2027" and a little popper tassel), +2% EXP. Cheap so every player leaves with something | 2 Jan | ✅ |
 | CANES LIFTED board (event only) | top 100 on 6 Jan | A spot on the board (Hall of Fame board kit, in the Winter Yard) + Roblox badge "Top 100 · Winter 2026" | live rank to the last day | can climb too |
 
 **On 1 Jan a grinder still has:**
