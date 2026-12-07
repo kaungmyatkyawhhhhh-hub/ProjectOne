@@ -22,8 +22,8 @@ AbsoluteZeroFX.Images = {
 	bloom = id(88882361217312), -- NorthStar's white bloom (tinted)
 	halo = id(100313864898946), -- NorthStar's white ring glow (tinted)
 	spark = id(81650896887745),
-	snow = id(0), -- Art/AbsoluteZero/aura/textures/az_snowflake.png (set after upload; 0 = falls back to spark)
-	flash = id(0), -- Art/AbsoluteZero/aura/textures/az_flash.png
+	snow = id(81209078865265), -- lift-fx AbsoluteZero kit glint (shared with the Frost lift kit)
+	flash = id(119792313445119), -- lift-fx AbsoluteZero kit flash (one look across aura + kit)
 }
 local C = Color3.fromHex
 local NEON, FF, SP = Enum.Material.Neon, Enum.Material.ForceField, Enum.Material.SmoothPlastic
