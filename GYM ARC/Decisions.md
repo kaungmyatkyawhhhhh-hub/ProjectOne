@@ -2999,7 +2999,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Decision:** two Creator Hub developer products for the North Star 2-item pack (owner decision 8 Dec), managed pricing OFF like Limited_NorthStar 3740940585: **North Star Gauntlets = 3741250128 (799 R$)** and **North Star Pack = 3741251473 (1,299 R$)**.
 - **Reason:** a price must not change under a numbered limited. The owner approved creating the Pack in chat.
 - **Where:** Creator Hub > GYM ARC > Developer products. Wiring (Config/Limiteds, LimitedService pack logic) is the ns-gauntlets worker's job.
-- **Open:** icons are still the default (the ns-gauntlets worker is making them). No gift twins: products gift through their own prompt. A Pack gift must be blocked if the recipient owns either item (canReceiveProduct checks only one `limited` key today).
+- **Icons (set 8 Dec):** product icons uploaded on Creator Hub. Group images: Gauntlets Decal 139250695130984 / Image **107814008314385**, Pack Decal 94172924910158 / Image **86403344265046** (Store card + stand boards use the Image ids). Source: Art/NorthStarGauntlets/icons/.
+- **Open:** No gift twins: products gift through their own prompt. A Pack gift must be blocked if the recipient owns either item (canReceiveProduct checks only one `limited` key today).
 
 
 ## 2026-12-08: North Star aura final perks + burst v4 + stand v6b (worker north-star, saved v3089)
