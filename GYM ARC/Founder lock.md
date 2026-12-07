@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker skin-textures (torso re-UV: read-only MuscleRig uvfix/cap code) | Since: 2026-12-07 17:51 UTC | Status: WORKING | Doing: script_grep/script_read only, no edits, ~3 min
+Holder: worker skin-textures (torso re-UV: read-only MuscleRig uvfix/cap code) | Since: 2026-12-07 17:51 UTC | Status: DONE 17:53 UTC, read only, nothing changed (Edit) | Done: read MuscleMeshes cap/uvfix + MuscleRig faceUVs
 Holder: worker store-design (north-star final perk list -> Store card + detail) | Since: 2026-12-07 17:33 UTC | Status: WAITING (after creator-hub-ids, north-star) | Doing: patch v12f ready
 Holder: creator-hub-ids (founder: explain auto CoinsLarge purchase + one-prompt-per-tap guard + gift popup <3s) | Since: 2026-12-07 17:31 UTC | Status: DONE, saved v3087 (Edit, Test* clear, test inbox cleared, not published) | Done: auto-purchase not reproducible (4 tries); one-prompt-per-tap guards; gift popup 1 s
 Holder: worker north-star (founder: burst v4 glow, deck lines, full North Star perk set + stats board) | Since: 2026-12-07 17:30 UTC | Status: WAITING (after skin-textures, creator-hub-ids) | Doing: ~10 min: NorthStarFX burst v4, Auras.Perks NorthStar, StatsGui rows, Play perk check + shots
