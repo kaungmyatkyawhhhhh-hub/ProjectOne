@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker store-design (north-star final perk list -> Store card + detail) | Since: 2026-12-07 17:33 UTC | Status: WAITING (after creator-hub-ids, north-star) | Doing: patch v12f ready
-Holder: creator-hub-ids (founder: explain auto CoinsLarge purchase + one-prompt-per-tap guard + gift popup <3s) | Since: 2026-12-07 17:31 UTC | Status: WORKING | Doing: short hold: patch gift prompt guards + popup delay, 2-player repro, save
+Holder: creator-hub-ids (founder: explain auto CoinsLarge purchase + one-prompt-per-tap guard + gift popup <3s) | Since: 2026-12-07 17:31 UTC | Status: DONE, saved v3087 (Edit, Test* clear, test inbox cleared, not published) | Done: auto-purchase not reproducible (4 tries); one-prompt-per-tap guards; gift popup 1 s
 Holder: worker north-star (founder: burst v4 glow, deck lines, full North Star perk set + stats board) | Since: 2026-12-07 17:30 UTC | Status: WAITING (after skin-textures, creator-hub-ids) | Doing: ~10 min: NorthStarFX burst v4, Auras.Perks NorthStar, StatsGui rows, Play perk check + shots
 Holder: worker skin-textures (founder GO plan B: re-UV body meshes) | Since: 2026-12-07 17:28 UTC | Status: DONE 17:30 UTC, nothing changed (temp Script removed, no save; Edit) | Done: all 278 MuscleData modules exported
 Holder: worker skin-textures (founder GO plan B: re-UV body meshes) | Since: 2026-12-07 17:22 UTC | Status: DONE 17:27 UTC, nothing changed (temp export Script removed, no save needed; Edit) | Done: exported 90 meshes + MuscleData to Art/SkinTextures/reuv/export

@@ -2982,3 +2982,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** ReplicatedStorage.Shared.UI.GiftPicker; vault copy Monetization/patches/2026-12-07 gift everything/GiftPicker.lua. Shots: Screenshots/gift_2026-12-07/real2p_*.png.
 - **Don't:** index fields on mixed Player/table lists without a typeof guard.
 
+## 2026-12-07: gift prompts, one per explicit tap + popup within ~1 s (creator-hub-ids, v3087)
+- **Decision:** a gift purchase prompt opens only from a direct GIFT press, one per tap, one at a time. The "X GIFTED YOU!" card shows about 1 s after the grant.
+- **The unexplained CoinsLarge purchase (v3081 test):** not reproducible. In a fresh 2-player run, with nothing clicked for 40-45 s, it never completed: one gift send; two sends while the dialog was open (one dialog); after a cancelled DNA prompt; with Player1's window in the background. One Buy click = exactly one grant (one `IAP:CoinsLarge` line), to Player2. A cancelled gift pick did NOT capture a later self-purchase (Player1 bought for themselves: 200 -> 36,200 on Player1). In the old run, three GiftSends went out within 5 s (17:15:56-17:16:01). The only screenshots came before the dialog rendered and after the purchase, and the test's virtual-click tool had already opened a stray DNA Token prompt in that run. A tooling click is the likely cause, but it isn't proven. The Pumped "missed" Buy was real: its receipt came late, and the resend got "owned", so no prompt.
+- **Guards added anyway:**
+  - Server (PassSocialService): no new gift prompt while one opened under 30 s ago is unanswered ("One gift at a time").
+  - Server: PromptProductPurchaseFinished clears the open state on buy and drops the pick on cancel.
+  - Server: a gift pick lives 120 s (was 15 min), so an old pick can't take a later normal buy of the same product.
+  - Client (GiftPicker): GIFT acts only on a real InputObject, once per picker (`sent`), with a 2 s lock across all GIFT buttons.
+  - Tested: three sends at 0 / 0.3 / 2.5 s -> one dialog, the 2nd and 3rd refused "slow". After a cancel, a new send opens a prompt.
+- **Popup:** the live gift card was already immediate (`announce`). The 14 s delay was only on the join-inbox path: now 1 s (+4 s per extra gift), and the client waits for a free moment (MomentOn / GeneticsUp / StoryBusy) for at most 2 s. Measured: grant -> client event 1.05 s, and the banner is on screen (Screenshots/gift_2026-12-07/gift_popup_1s_after_grant.jpg).
+- **Where:** PassSocialService, Shared/UI/GiftPicker, OfferClient. Vault: Monetization/patches/2026-12-07 gift everything/.
+- **Don't:** open a purchase prompt from a timer, retry or remote echo. Don't use Studio's virtual instance clicks near purchase dialogs (they hit whatever is under them).
+

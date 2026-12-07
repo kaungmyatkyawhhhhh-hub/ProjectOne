@@ -34,7 +34,10 @@ local IS_STUDIO = RunService:IsStudio()
 local STORE_NAME = if IS_STUDIO then "PassOwners_v1_Studio" else "PassOwners_v1"
 local INBOX_NAME = if IS_STUDIO then "GiftInbox_v1_Studio" else "GiftInbox_v1"
 local PUBLISH_SECONDS = 120
-local PICK_SECONDS = 15 * 60 -- a gift pick is good this long (the prompt is answered long before)
+-- (founder, 7 Dec: a purchase must never land on a gift it wasn't made for) a gift pick is good 2 minutes: long enough for a
+-- slow receipt, short enough that a later normal buy of the same product can't be sent to someone by an old pick
+local PICK_SECONDS = 120
+local PROMPT_OPEN_SECONDS = 30 -- one gift prompt at a time: a new one only after the last is answered (or 30 s)
 local ACTION_GAP = 2 -- seconds between two gift actions of one player
 local PROMPTS_MAX, PROMPTS_WINDOW = 10, 5 * 60
 
@@ -189,6 +192,9 @@ local lastAction, prompts = {}, {}
 local function allowed(player, prompt: boolean): boolean
 	local uid = player.UserId
 	local t = os.clock()
+	-- (founder, 7 Dec) ONE prompt per tap: never a second gift prompt while one is still open
+	local open = pending[uid]
+	if prompt and open and open.openAt and t - open.openAt < PROMPT_OPEN_SECONDS then return false end
 	if lastAction[uid] and t - lastAction[uid] < ACTION_GAP then return false end
 	lastAction[uid] = t
 	if not prompt then return true end
@@ -218,7 +224,7 @@ local function giftPass(player, info)
 		return
 	end
 	if not allowed(player, true) then event(player, "GiftFailed", { reason = "slow", key = key }) return end
-	pending[player.UserId] = { kind = "pass", key = key, to = target.UserId, toName = target.DisplayName, at = os.time() }
+	pending[player.UserId] = { kind = "pass", key = key, to = target.UserId, toName = target.DisplayName, at = os.time(), openAt = os.clock() }
 	if product.id then
 		MarketplaceService:PromptProductPurchase(player, product.id)
 	else
@@ -236,7 +242,7 @@ local function giftProduct(player, info)
 	local can, why = canReceiveProduct(target, product)
 	if not can then event(player, "GiftFailed", { reason = why, key = key }) return end
 	if not allowed(player, true) then event(player, "GiftFailed", { reason = "slow", key = key }) return end
-	pending[player.UserId] = { kind = "product", key = key, to = target.UserId, toName = target.DisplayName, at = os.time() }
+	pending[player.UserId] = { kind = "product", key = key, to = target.UserId, toName = target.DisplayName, at = os.time(), openAt = os.clock() }
 	if product.limited then
 		-- the real stock: one unit reserved for the RECIPIENT, then LimitedService opens the prompt (or says why not)
 		require(script.Parent.LimitedService).Buy(player, product.limited, target)
@@ -383,7 +389,9 @@ local function drainInbox(player)
 	PlayerData.SetTable(player, "giftsIn", got)
 	-- they have it now (in this session's save): told at once, even if the save below has to wait for the autosave
 	for i, g in ipairs(shown) do
-		task.delay(14 + (i - 1) * 4, function() -- after the join intro, or the popup is lost under it
+		-- (founder, 7 Dec: "X GIFTED YOU!" within 1-2 s of the grant) 1 s, then 4 s apart; the client waits for a free
+		-- moment (at most 2 s more) so it isn't lost under the join intro
+		task.delay(1 + (i - 1) * 4, function()
 			if not player.Parent then return end
 			local name = itemName(g.kind, g.key)
 			event(player, "GiftReceived", { from = tostring(g.from or "A player"), pass = name, item = name, key = g.key })
@@ -425,11 +433,11 @@ function PassSocialService.Start()
 	end)
 	-- a cancelled prompt drops the pick (so a later normal buy of the same product isn't sent to them)
 	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, isPurchased)
-		if isPurchased then return end
 		local pick = pending[userId]
 		if not pick then return end
 		local id = if pick.kind == "pass" then (Monetization.ProductByKey["Gift_" .. pick.key] or {}).id else (Monetization.ProductByKey[pick.key] or {}).id
-		if id == productId then pending[userId] = nil end
+		if id ~= productId then return end
+		if isPurchased then pick.openAt = nil else pending[userId] = nil end -- (bought: the receipt uses the pick; the prompt is closed)
 	end)
 	-- Studio only: Workspace TestGiftInbox = "<kind>:<key>" puts a gift from "Studio Test" in the first player's inbox and
 	-- runs the join drain again (the left-the-server path without a second account)

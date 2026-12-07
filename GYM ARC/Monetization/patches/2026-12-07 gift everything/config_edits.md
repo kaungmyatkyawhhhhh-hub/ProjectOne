@@ -10,3 +10,8 @@ after Gift_VIP line add:
 	{ key = "Gift_VipCoinsPack", id = 3741177258, store = false, gift = "VipCoinsPack", name = "Gift: VIP + 2X Coins", price = 329 },
 
 after GiftProduct function add Giftable.
+
+## v3087 (founder: one prompt per tap, popup within ~1-2 s)
+- OfferClient, `GiftReceived` handler: before `Notify.Reward(...)` add a free-moment wait, at most 2 s:
+  `local t0 = os.clock() while os.clock() - t0 < 2 and (UIBus.MomentOn() or UIBus.GeneticsUp or UIBus.StoryBusy) do task.wait(0.2) end`
+- PassSocialService and GiftPicker: see the files in this folder (open-prompt guard, PICK_SECONDS 120, Finished handler, inbox popup 1 s, real-input + 2 s send lock).

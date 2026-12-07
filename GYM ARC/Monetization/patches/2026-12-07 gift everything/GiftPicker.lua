@@ -28,6 +28,10 @@ local GiftPicker = {}
 local W, H = 440, 300
 local modal, list, sub, emptyText, emptyIcon, chipRow
 local current -- { kind, key, back, sent, states, choices }
+-- (founder, 7 Dec) ONE prompt per explicit tap: a GIFT press needs a real input (mouse, touch, gamepad, key) and locks every
+-- GIFT button for 2 s; the server also refuses a 2nd gift prompt while one is open (PassSocialService)
+local lastSendAt = -math.huge
+local SEND_GAP = 2
 
 local WHY = { owned = "OWNED", loading = "LOADING", restricted = "CAN'T", gone = "LEFT" }
 
@@ -113,8 +117,11 @@ local function fill()
 		local send = Kit.Button(if can then "Go" else "Disabled", label, { Name = "Send", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Parent = row },
 			{ width = 96, height = 34, textSize = 14, icon = if can then "gift" else nil })
 		if can then
-			send.Activated:Connect(function()
-				if not current then return end
+			send.Activated:Connect(function(input)
+				if not current or current.sent then return end
+				if typeof(input) ~= "Instance" or not input:IsA("InputObject") then return end -- (only a direct press)
+				if os.clock() - lastSendAt < SEND_GAP then return end
+				lastSendAt = os.clock()
 				click()
 				current.sent = true
 				Remotes.PlayerAction:FireServer("ShopEvent", { event = "StorePrompt" })
