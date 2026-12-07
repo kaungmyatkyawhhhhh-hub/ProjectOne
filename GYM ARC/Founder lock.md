@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker flat-pills round 2 (12 hand-built pills, EXP pill, aura-card chips 14 px, 15 trainer full-body renders) | Since: 2026-12-07 10:16 UTC | Status: WORKING (short) | Doing: apply patch, Play render trainers, phone check
 Holder: worker north-star (North Star Christmas recolour + lift-fx kit colours, short hold) | Since: 2026-12-07 10:11 UTC | Status: DONE 10:15 UTC, saved v3000 (Edit, Test* clear) | Done: NorthStarFX Christmas palette + lift-fx kit colours/flat core
 Holder: store-design v9d | Since: 2026-12-07 10:07 UTC | Status: DONE 10:11 UTC, saved v2999 (Edit, Test* clear). NEXT: north-star recolour | Doing: -
 Holder: store-design v9d (founder review: perk chips back, OWNED corner, AURA BOOSTS panel) | Since: 2026-12-07 10:07 UTC | Status: WORKING (short; Studio was free, north-star idle) | Doing: patch StoreClient, Play PC/phone, save
