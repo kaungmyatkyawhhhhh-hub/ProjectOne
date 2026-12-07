@@ -1,0 +1,42 @@
+{
+ "CHIPS_side": {
+  "iou": 0.754,
+  "aspect_sheet": 3.397,
+  "aspect_render": 3.377
+ },
+ "CHIPS_top": {
+  "iou": 0.644,
+  "aspect_sheet": 2.295,
+  "aspect_render": 4.315
+ },
+ "FROST_RING_side": {
+  "iou": 0.752,
+  "aspect_sheet": 6.209,
+  "aspect_render": 9.708
+ },
+ "FROST_RING_top": {
+  "iou": 0.626,
+  "aspect_sheet": 1.023,
+  "aspect_render": 1.0
+ },
+ "ICE_SPIKE_side": {
+  "iou": 0.766,
+  "aspect_sheet": 0.68,
+  "aspect_render": 0.494
+ },
+ "ICE_SPIKE_top": {
+  "iou": 0.804,
+  "aspect_sheet": 1.133,
+  "aspect_render": 1.983
+ },
+ "SHARD_side": {
+  "iou": 0.899,
+  "aspect_sheet": 0.285,
+  "aspect_render": 0.343
+ },
+ "SHARD_top": {
+  "iou": 0.896,
+  "aspect_sheet": 0.414,
+  "aspect_render": 0.266
+ }
+}

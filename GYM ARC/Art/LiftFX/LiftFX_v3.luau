@@ -330,12 +330,32 @@ local function setFinish(character, set, key)
 	})
 end
 
+-- ===================================================================== custom kits (8 Dec, ABSOLUTE ZERO)
+-- a set with custom = "<Name>" hands Rep / Critical to Shared.VFX.LiftKits.<Name> (its own HD meshes and glows);
+-- if that module is missing or returns false, the set's normal pieces play instead
+local kits = {}
+local function kitFor(set)
+	if not set or not set.custom then return nil end
+	if kits[set.custom] == nil then
+		local ok, mod = pcall(function() return require(ReplicatedStorage.Shared.VFX.LiftKits:FindFirstChild(set.custom)) end)
+		kits[set.custom] = ok and mod or false
+	end
+	return kits[set.custom] or nil
+end
+local KITAPI = {
+	floorAt = function(character) return floorAt(character) end,
+	bodyScale = bodyScale, look = look, cameraKick = cameraKick, folder = getFolder,
+	isMine = function(character) return character == (Players.LocalPlayer and Players.LocalPlayer.Character) end,
+}
+
 -- ===================================================================== public
 -- the CRITICAL lockout. local = the lifter is you (camera kick + debris); others get the ring and the crack only
 function LiftFX.Critical(character, ignore, isLocal: boolean?)
 	local set, key = setFor(character)
 	if set and (isLocal ~= false or othersOk(character)) then
-		if isLocal == false then claimOther(0.8) end
+		if isLocal == false then claimOther(1.2) end
+		local kit = kitFor(set)
+		if kit and kit.Critical and kit.Critical(character, set, KITAPI, isLocal) then return end
 		return setCritical(character, set, key, isLocal)
 	end
 	local ground = floorAt(character, ignore)
@@ -404,6 +424,8 @@ end
 function LiftFX.Rep(character)
 	local set, key = setFor(character)
 	if not set then return end
+	local kit = kitFor(set)
+	if kit and kit.Rep and kit.Rep(character, set, KITAPI) then return end
 	local ground = floorAt(character)
 	if not ground then return end
 	local calm, k, speed = look()

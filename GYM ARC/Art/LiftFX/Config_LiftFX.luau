@@ -28,6 +28,18 @@ LiftFX.Sets = {
 			AuraInner = Color3.fromHex("23A455"), Emblem = Color3.fromHex("FFC94D") },
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
 	},
+	-- (8 Dec, worker lift-fx) ABSOLUTE ZERO = limited drop 2 (live Sat 19 Dec). HD FROST kit: custom = "AbsoluteZero" hands
+	-- Rep + Critical to Shared.VFX.LiftKits.AbsoluteZero (HD ice meshes GymAssets.AbsoluteZeroVFX, EEVEE glows, tink +
+	-- shatter sounds; vault Art/LiftFX/absolutezero). Drive and set done use the Frost pieces below in its colours.
+	-- Ice cyan #6FD3F7, white-hot edges, deep navy #0B1E3F.
+	AbsoluteZero = {
+		name = "ABSOLUTE ZERO", line = "ice spikes erupt, shards freeze in the air and shatter",
+		c1 = Color3.fromHex("F4FCFF"), c2 = Color3.fromHex("6FD3F7"), c3 = Color3.fromHex("0B1E3F"),
+		custom = "AbsoluteZero",
+		pieces = { Ring = "Frost_Ring", Floor = "Frost_Floor", Spike = "Frost_Spike", Bit = "Frost_Bit", Aura = "Frost_Aura", Emblem = "Frost_Emblem" },
+		tint = { RingCore = Color3.fromHex("2FB8F5"), Floor = Color3.fromHex("A8E2FF"), AuraInner = Color3.fromHex("2FB8F5"), Emblem = Color3.fromHex("6FD3F7") },
+		spikes = 6, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Glass,
+	},
 	-- (7 Dec) Frost Shatter in the Frost Titan colours (ice body #3A72B8, glossy shells #B8D8FF, cyan bands #4FE3FF).
 	-- UNUSED for now: skins never carry lift VFX (owner rule 7 Dec). Kept for a future frost AURA (drop 2, Frost King):
 	-- wire it with liftfx = "FrostTitan" on that aura.
@@ -66,7 +78,7 @@ LiftFX.Sets = {
 }
 
 -- fallback map (aura id -> kit) for auras whose Config.Auras entry has no `liftfx` field yet
-LiftFX.ByAura = { NorthStar = "NorthStar" }
+LiftFX.ByAura = { NorthStar = "NorthStar", AbsoluteZero = "AbsoluteZero" }
 -- the kit a player shows: the worn limited AURA's kit, nothing else (owner rule 7 Dec: skins never carry lift VFX)
 function LiftFX.ForPlayer(player): string?
 	if not player then return nil end

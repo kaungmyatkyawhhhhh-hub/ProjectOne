@@ -1,0 +1,287 @@
+{
+  "effect_name": "ABSOLUTE ZERO",
+  "units": "Roblox studs",
+  "reference_character_height": 6.0,
+  "specification_basis": "Estimated proportions from the generated VFX design sheet, scaled for a 6-stud character.",
+  "coordinate_system": {
+    "width_axis": "X",
+    "depth_axis": "Z",
+    "height_axis": "Y",
+    "angles": "degrees"
+  },
+  "style": {
+    "geometry": "Bevelled low-poly faceted ice",
+    "shading": "Flat facet shading",
+    "ice_color": "#6FD3F7",
+    "edge_color": "#F4FDFF",
+    "inner_glow_color": "#35C9F5",
+    "dark_facet_color": "#0B1E3F",
+    "secondary_facet_color": "#267DAF"
+  },
+  "pieces": {
+    "ICE_SPIKE": {
+      "overall_size": {
+        "W": 4.2,
+        "D": 2.4,
+        "H": 7.2
+      },
+      "main_crystal": {
+        "W": 2.2,
+        "D": 1.9,
+        "H": 7.2,
+        "facet_count": 6,
+        "tip_length_fraction": 0.28,
+        "tip_length": 2.016,
+        "bevel_width": 0.085,
+        "body_taper_ratio": 0.82,
+        "vertical_facet_sections": 3,
+        "lean_angle_deg": 0
+      },
+      "base_crystals": [
+        {
+          "name": "LEFT_CRYSTAL",
+          "height_fraction": 0.24,
+          "W": 0.85,
+          "D": 0.78,
+          "H": 1.728,
+          "facet_count": 6,
+          "tip_length_fraction": 0.35,
+          "bevel_width": 0.045,
+          "offset_from_centre": {
+            "X": -1.35,
+            "Y": 0,
+            "Z": 0.15
+          },
+          "outward_lean_deg": 20
+        },
+        {
+          "name": "RIGHT_CRYSTAL",
+          "height_fraction": 0.26,
+          "W": 0.9,
+          "D": 0.82,
+          "H": 1.872,
+          "facet_count": 6,
+          "tip_length_fraction": 0.35,
+          "bevel_width": 0.045,
+          "offset_from_centre": {
+            "X": 1.35,
+            "Y": 0,
+            "Z": -0.15
+          },
+          "outward_lean_deg": 18
+        }
+      ],
+      "colors": {
+        "ice": "#6FD3F7",
+        "edge": "#F4FDFF",
+        "inner_glow": "#35C9F5",
+        "dark_facets": "#0B1E3F"
+      },
+      "material": {
+        "outer_shell": "Glass",
+        "outer_transparency": 0.2,
+        "inner_core": "Neon",
+        "inner_core_scale": 0.65,
+        "inner_core_transparency": 0.4,
+        "edge_highlights": "Neon"
+      },
+      "triangle_budget": 720
+    },
+    "FROST_RING": {
+      "overall_size": {
+        "W": 12.0,
+        "D": 12.0,
+        "H": 0.72
+      },
+      "facet_count": 48,
+      "outer_radius": 6.0,
+      "band_outer_radius": 5.35,
+      "band_inner_radius": 4.93,
+      "band_width": 0.42,
+      "band_thickness": 0.16,
+      "band_cross_section_sides": 6,
+      "bevel_width": 0.045,
+      "tooth_count": 12,
+      "tooth_spacing_deg": 30,
+      "tooth_geometry": {
+        "facet_count": 4,
+        "height": 0.56,
+        "width": 0.62,
+        "radial_length": 0.85,
+        "radial_extension_beyond_band": 0.65,
+        "tip_length_fraction": 0.65,
+        "bevel_width": 0.035,
+        "outward_lean_deg": 35
+      },
+      "tip_length_fraction": 0.65,
+      "colors": {
+        "ice": "#6FD3F7",
+        "edge": "#F4FDFF",
+        "inner_glow": "#70E6FF",
+        "dark_facets": "#164675"
+      },
+      "material": {
+        "ring_body": "Glass",
+        "ring_transparency": 0.15,
+        "crystal_teeth": "Glass",
+        "teeth_transparency": 0.15,
+        "inner_edge": "Neon",
+        "outer_edge": "Neon"
+      },
+      "triangle_budget": 1000
+    },
+    "SHARD": {
+      "overall_size": {
+        "W": 0.85,
+        "D": 0.72,
+        "H": 2.8
+      },
+      "facet_count": 6,
+      "tip_length_fraction": {
+        "upper": 0.44,
+        "lower": 0.42
+      },
+      "widest_point_height_fraction": 0.48,
+      "widest_point_measured_from": "bottom",
+      "bevel_width": 0.045,
+      "central_band_height_fraction": 0.14,
+      "upper_tip_offset_fraction": 0.025,
+      "lower_tip_offset_fraction": -0.025,
+      "colors": {
+        "ice": "#6FD3F7",
+        "edge": "#FFFFFF",
+        "inner_glow": "#35C9F5",
+        "dark_facets": "#0B1E3F"
+      },
+      "material": {
+        "outer_shell": "Glass",
+        "outer_transparency": 0.18,
+        "inner_core": "Neon",
+        "inner_core_scale": 0.6,
+        "inner_core_transparency": 0.35,
+        "edge_highlights": "Neon"
+      },
+      "triangle_budget": 120
+    },
+    "CHIPS": {
+      "overall_size": {
+        "W": 3.1,
+        "D": 0.65,
+        "H": 0.85
+      },
+      "chip_count": 3,
+      "geometry": "Irregular fractured crystal wedges",
+      "facet_count_range": [5, 7],
+      "tip_length_fraction": 0.3,
+      "bevel_width": 0.025,
+      "chips": [
+        {
+          "name": "CHIP_LARGE",
+          "W": 1.15,
+          "D": 0.65,
+          "H": 0.85,
+          "facet_count": 7,
+          "tip_length_fraction": 0.35,
+          "bevel_width": 0.035,
+          "lean_angle_deg": 35,
+          "triangle_budget": 60
+        },
+        {
+          "name": "CHIP_MEDIUM",
+          "W": 0.75,
+          "D": 0.45,
+          "H": 0.56,
+          "facet_count": 6,
+          "tip_length_fraction": 0.3,
+          "bevel_width": 0.025,
+          "lean_angle_deg": 28,
+          "triangle_budget": 48
+        },
+        {
+          "name": "CHIP_SMALL",
+          "W": 0.38,
+          "D": 0.28,
+          "H": 0.3,
+          "facet_count": 5,
+          "tip_length_fraction": 0.25,
+          "bevel_width": 0.015,
+          "lean_angle_deg": 22,
+          "triangle_budget": 36
+        }
+      ],
+      "colors": {
+        "ice": "#6FD3F7",
+        "edge": "#F4FDFF",
+        "inner_glow": "#50DEFF",
+        "dark_facets": "#0B1E3F"
+      },
+      "material": {
+        "body": "Glass",
+        "transparency": 0.12,
+        "edge_highlights": "Neon"
+      },
+      "triangle_budget": 144
+    },
+    "FREEZE_FLASH": {
+      "overall_size": {
+        "W": 8.0,
+        "D": 0.06,
+        "H": 8.0
+      },
+      "reference_size": 8.0,
+      "geometry": "Four-point primary star with secondary diagonal rays",
+      "primary_ray_count": 4,
+      "secondary_ray_count": 4,
+      "facet_count": 8,
+      "tip_length_fraction": 0.44,
+      "bevel_width": 0.0,
+      "long_ray_length_fraction": 0.5,
+      "long_ray_length": 4.0,
+      "long_ray_angles_deg": [0, 90, 180, 270],
+      "short_ray_length_fraction": 0.19,
+      "short_ray_length": 1.52,
+      "short_ray_angles_deg": [45, 135, 225, 315],
+      "ray_length_measured_from": "star centre",
+      "long_ray_base_width_fraction": 0.1,
+      "short_ray_base_width_fraction": 0.045,
+      "core_radius_fraction": 0.075,
+      "core_radius": 0.6,
+      "halo_radius_fraction": 0.36,
+      "halo_radius": 2.88,
+      "halo_falloff": "Smooth radial gradient",
+      "halo_centre_opacity": 0.75,
+      "halo_edge_opacity": 0.0,
+      "colors": {
+        "ice": "#6FD3F7",
+        "edge": "#D9F9FF",
+        "inner_glow": "#FFFFFF",
+        "halo": "#35C9F5",
+        "outer_halo": "#267DAF"
+      },
+      "material": {
+        "star_core": "Neon",
+        "primary_rays": "Neon",
+        "secondary_rays": "Neon",
+        "halo": "Additive-style transparent texture",
+        "orientation": "Camera-facing billboard",
+        "cast_shadow": false
+      },
+      "triangle_budget": 64
+    }
+  },
+  "optimization": {
+    "total_triangle_budget": 2048,
+    "maximum_triangle_budget": 4000,
+    "apply_bevel_modifier": true,
+    "bevel_segments": 1,
+    "shade_flat": true,
+    "triangulate_before_export": true,
+    "merge_duplicate_vertices": true,
+    "collision_enabled": false,
+    "cast_shadow": false,
+    "mesh_render_fidelity": "Performance",
+    "reuse_shard_mesh": true,
+    "reuse_chip_meshes": true,
+    "mobile_friendly": true
+  }
+}
