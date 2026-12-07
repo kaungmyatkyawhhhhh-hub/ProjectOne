@@ -63,6 +63,9 @@ function Kit.SlantTag(text: string, style: string, props: { [string]: any }?)
 		local p = tag:FindFirstChild(n)
 		if p and p.Image ~= "" and not p:GetAttribute("Art12") then p.Image = SLAB_ART.tag end
 	end]] },
+	{ [[	Grey = { "#8A93A3", "#5F6878", "#1A1E26", "#3A404C" },]], [[	Grey = { "#8A93A3", "#5F6878", "#1A1E26", "#3A404C" },
+	BlueHalf = { "#3FA2FF", "#1C6FE0", "#06204A", "#0E3F8A" }, -- (v12)
+	GoldHalf = { "#FFE654", "#FFC000", "#452300", "#B07A00" },]] },
 	{ [[local SLAB_STYLE = {]], [[-- (v12 art) the ChatGPT pieces (owner: "the buy has some sort of gradient so i think we need to get the button from
 -- chatgpt"): rect = SliceCenter in the stored image, h = its height. Slants only widen (SliceScale = height / h).
 local SLAB_ART12 = {
@@ -71,6 +74,9 @@ local SLAB_ART12 = {
 	Grey = { id = "rbxassetid://130655415693716", rect = Rect.new(110, 140, 890, 150), h = 293 },
 	Red = { id = "rbxassetid://99187856891855", rect = Rect.new(70, 85, 467, 95), h = 182 },
 	Navy = { id = "rbxassetid://117860845653276", rect = Rect.new(70, 85, 450, 95), h = 182 },
+	-- (owner, cane packs: "blade ball style buttons but less slanted") half the slant, blue + yellow
+	BlueHalf = { id = "rbxassetid://88787690136424", rect = Rect.new(95, 140, 905, 150), h = 293 },
+	GoldHalf = { id = "rbxassetid://88004561154309", rect = Rect.new(95, 140, 905, 150), h = 293 },
 }
 Kit.SlabArt12 = SLAB_ART12
 Kit.GiftArt12 = { tile = "rbxassetid://110341662259556", icon = "rbxassetid://109046595084063" }
@@ -494,6 +500,65 @@ table.insert(writes, patch(game.StarterPlayer.StarterPlayerScripts.AuraStandClie
 	if Kit.ConveyorText then Kit.ConveyorText(frame.Lift10) end -- (v12: the rainbow conveyor)]] },
 }))
 
+
+-- 4) AdventClient (owner, cane pack row): the packs and the Holiday Pass are ~20% taller half-slant slabs (blue / yellow);
+-- the value labels have no plate: heavy italic words, a soft glow (UIShadow) and the rainbow conveyor, pinned to the
+-- button's top-right corner, 65% above its top and 25% past its right edge
+table.insert(writes, patch(game.StarterPlayer.StarterPlayerScripts.AdventClient, {
+	{ [[		Size = UDim2.new(1, 0, 0, 26), Parent = rewardsPage }, {
+		New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Padding = UDim.new(0, 6),]], [[		Size = UDim2.new(1, 0, 0, 31), Parent = rewardsPage }, {
+		New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Padding = UDim.new(0, 12),]] },
+	{ [[			local button = Kit.Button("Quiet", "+" .. Kit.Format(product.canes) .. "  R$ " .. product.price, { Name = key, LayoutOrder = order, Parent = packRow },
+				{ height = 26, width = if key == "Canes150" then 108 else 126, textSize = 12 })]],
+	  [[			-- (v12, owner: "slightly taller ... blade ball style buttons but less slanted") the half-slant ChatGPT slab, blue
+			local button = Kit.Slab("BlueHalf", { Name = key, LayoutOrder = order, Size = UDim2.fromOffset(if key == "Canes150" then 112 else 132, 31), Parent = packRow },
+				{ text = "+" .. Kit.Format(product.canes), robux = product.price, textScale = 0.5 })]] },
+	{ [[					-- (v11, owner: the labels read as the Gingerbread / Frost Titan cards' own) a slanted kit tag ON the pack button's
+					-- top edge, its lower part over the button, so it belongs to the pack
+					local vtag = Kit.SlantTag("+" .. pct .. "% " .. (best and "BEST VALUE" or "BONUS"), best and "Gold" or "Green",
+						{ Name = "ValueTag", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 4), Size = UDim2.fromOffset(best and 110 or 80, 16), ZIndex = 8, Parent = holder })
+					-- (the plate fits its words, never wider than the pack button)
+					local function fitTag()
+						local word = vtag:FindFirstChild("Text", true)
+						local k = if vtag.AbsoluteSize.Y > 0 then vtag.AbsoluteSize.Y / 16 else 0
+						if word and word:IsA("TextLabel") and k > 0 and word.TextBounds.X > 0 then
+							vtag.Size = UDim2.fromOffset(math.min(124, math.ceil(word.TextBounds.X / k) + 18), 16)
+						end
+					end
+					vtag:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() task.defer(fitTag) end)
+					task.defer(fitTag)]],
+	  [[					-- (v12, owner: "the 10% bonus and 30% best value to not have any frame and instead have glow and rainbow conveyor
+					-- text animation vfx and the texts should be at like the top right corner 65% outside the frame to the top and 25%
+					-- outside frame to the right") no plate: heavy italic words, a soft glow, the rainbow conveyor (Kit.ConveyorText)
+					local vtag = Kit.Text({ Name = "ValueTag", Text = "+" .. pct .. "% " .. (best and "BEST VALUE" or "BONUS"), Font = "Chunky", TextSize = 15,
+						TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.75, 0.65), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(0, 17),
+						AutomaticSize = Enum.AutomaticSize.X, ZIndex = 9, Parent = holder })
+					vtag:SetAttribute("AllowSmall", true)
+					vtag:SetAttribute("KeepColor", true)
+					local f = vtag.FontFace
+					vtag.FontFace = Font.new(f.Family, Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
+					New("UIStroke", { Name = "TextStroke", Color = Color3.fromHex("#101019"), Thickness = 2, LineJoinMode = Enum.LineJoinMode.Round, Parent = vtag })
+					if Kit.ConveyorText then Kit.ConveyorText(vtag) end
+					local okS, sh = pcall(Instance.new, "UIShadow")
+					if okS and sh then
+						pcall(function()
+							sh.Name = "Glow12"
+							sh.Color = if best then Color3.fromHex("#FFD43B") else Color3.fromHex("#8CFF3A")
+							sh.Transparency = 0.35
+							sh.BlurRadius = UDim.new(0, 8)
+							sh.Offset = UDim2.new()
+							sh.Mode = Enum.ApplyShadowMode.Text -- (the glow hugs the letters)
+						end)
+						sh.Parent = vtag
+					end]] },
+	{ [[		local holiday = Kit.Button("Gold", "HOLIDAY PASS x2  R$ " .. pass.price, { Name = "HolidayPass", LayoutOrder = 9, Parent = packRow },
+			{ height = 26, width = 168, textSize = 12 })]],
+	  [[		local holiday = Kit.Slab("GoldHalf", { Name = "HolidayPass", LayoutOrder = 9, Size = UDim2.fromOffset(178, 31), Parent = packRow },
+			{ text = "HOLIDAY PASS x2", robux = pass.price, textScale = 0.5 }) -- (v12: the half-slant yellow slab)]] },
+}))
+
 for _, w in ipairs(writes) do w() end
 -- (v12 art) the North Star card art re-graded (owner: "more contrast and saturation and brightness")
 local swapped = {}
@@ -505,3 +570,13 @@ for _, scr in ipairs(game:GetDescendants()) do
 	end
 end
 return "v12b applied; art swapped in: " .. table.concat(swapped, ", ")
+
+-- APPLIED 7 Dec (v3050) in 3 runs (Kit / StoreClient / Stand+Advent+art swap), then these follow-up fixes in Studio:
+--  * Kit.FancyTitle fit(): stripes + ring rainbow squeezed to the words' width (squeeze12) and the stripe angle set to
+--    atan(tan(25 deg) * height / width): Roblox turns a gradient in the label's own 0-1 square, so -25 on a wide label only
+--    striped the middle letters (on screen about -6 deg here).
+--  * Kit.ConveyorText / FancyTitle: each UIStroke gets a white UIGradient "Ink12" (a label's gradient also tints its outline).
+--  * Value labels: UIShadow Text mode does not draw on stroked text, so a plain copy (GlowCopy, glow colour, no stroke)
+--    sits under the words and carries two shadows (blur 12 spread 3 + blur 5 spread 1). Box = ValueBox (AutomaticSize X).
+--  * Cane row: padding 22, packs 106/126/126, Holiday 166 (632 overflowed the 612 row).
+--  * Feature card glow: UIShadow transparency 0.05, blur 18, spread 5; pulse to 0.45 and back.

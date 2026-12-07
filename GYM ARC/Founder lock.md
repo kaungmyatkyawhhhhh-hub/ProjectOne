@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker north-star (founder: stand v5 text polish) | Since: 2026-12-07 15:40 UTC | Status: WAITING (after queue) | Doing: offline; next: short hold to enlarge board captions + header count/price (Gemini: 8-12 px, too small on phone)
-Holder: worker store-design (founder+owner: North Star card rebuild + v12 fancy/slabs/gift + cane pack row) | Since: 2026-12-07 15:21 UTC | Status: WORKING | Doing: apply patch v12b (Kit art slabs, GiftTile, card, cane row), Play check, save
+Holder: worker store-design (founder+owner: North Star card rebuild + v12 fancy/slabs/gift + cane pack row) | Since: 2026-12-07 15:21 UTC | Status: DONE 15:36 UTC, saved v3050 (Edit, Test* clear, not published) | Done: patch v12b (Kit art slabs, GiftTile, card, cane row), Play check, save
 Holder: overlap-audit (owner: remove old/overlapping systems for lag) | Since: 2026-12-07 15:09 UTC | Status: WAITING (after skin-textures) | Doing: read-only script audit now; next: Play baseline FPS, remove dead systems, Play test, save
 Holder: worker skin-textures (owner: muscle skin textures ugly -> clean skins rebuild) | Since: 2026-12-07 15:05 UTC | Status: WAITING (after creator-hub-ids) | Doing: offline: study, clean maps made + uploading to group; next: before/after Play contact sheets, swap SkinStages ids
 Holder: worker lift-fx (founder: Frost Titan feet fix, owner "the bottom look a bit ugly") | Since: 2026-12-07 15:03 UTC | Status: WAITING (after creator-hub-ids) | Doing: offline prep done (soft frost patch decal, heel/toe HD crystals, foot mist); next: before shot, install, after shot

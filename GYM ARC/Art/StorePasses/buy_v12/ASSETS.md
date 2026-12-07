@@ -13,3 +13,5 @@ Prompt: chat "Create Roblox UI Pieces" (ChatGPT), owner target `Research/shop_bu
 | NorthStar card art (re-graded) | 108171720782839 | - | - | replaces 131576084462750 |
 
 Slants: never stretch vertically (keep height = art height x SliceScale), only widen.
+| half_blue (cane packs) | 88787690136424 | 1000x293 | Rect(95,140,905,150) | Kit style BlueHalf |
+| half_gold (Holiday Pass) | 88004561154309 | 1000x293 | Rect(95,140,905,150) | Kit style GoldHalf |
