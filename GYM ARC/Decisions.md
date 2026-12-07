@@ -2077,3 +2077,10 @@ Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. 
 - **For the founder:** create the "North Star (Limited)" developer product (799 R$, managed pricing OFF) and paste its id into `Config.Limiteds` (`id = 0` keeps it hidden). Set it not-for-sale after the event.
   - offer-design builds the card ("12 / 25 left", "#7 of 25", Ends 7 Jan, SOLD OUT / ENDED); the API is in the study note §5.
   - The North Star needs its own VFX look and orb (placeholders: the royal preset and icon).
+
+## 7 Dec 2026, store-design: aura icons = real aura portraits (v2916)
+- **Decision:** each aura's icon is a render of its real in-game effect on our buff avatar (black tank top/shorts, clothed), cut out with a black/white difference matte, cropped head-to-knee, with a soft round glow in the aura's own colour behind and a round fade (no square edges). Ids in `Config.Auras.Portraits`; old orb in `OrbIcon`.
+- **Reason:** owner, 7 Dec: "all auras looking like this isnt tempting" (24 identical glass orbs). Gym League's tiles (our #1 reference) sell the look on a body with strong colour light on a dark field.
+- **Where:** `ReplicatedStorage.Shared.Config.Auras` (Portraits block at the end), StoreClient tile layout (aura tiles' art top 4 instead of -8), TitlesClient aura tile orb 58 -> 70. Source: vault `GYM ARC/Art/AuraPortraits` (raw captures, `compose.py`, `icon_ids.json`).
+- **Checked:** Store AURAS + ITEMS > AURAS in Play (PC viewport); 120 px contact sheet on dark and light. Before/after: `Research/offer_design_2026-12-07/compare_auras_v2916.jpg`.
+- **Don't:** use ViewportFrames for these (owner: laggy); use shirtless or realistic body art (account warning); re-render a new aura without the same camera/lights (`_G.AuraRender` method in compose.py header + this note). A new aura needs its own portrait, not the orb.

@@ -1,22 +1,21 @@
 # Aura portrait matte (7 Dec 2026, store-design worker).
-# Two Studio captures of the SAME frozen frame (particles TimeScale 0): one on a pure black backdrop, one on pure white.
-# alpha = 1 - (white - black) / 255 ; colour = black / alpha. Gives a transparent PNG with the soft aura edges kept.
-# usage: python -I matte.py <black.jpg> <white.jpg> <out.png> <cx> <cy> <size>   (crop square centred on cx,cy; output 512)
+# Studio captures of the SAME frozen frame (aura particles TimeScale 0) on a black and a white backdrop, plus the two
+# empty backdrop plates (subject moved away). alpha = 1 - (W - B) / (Wplate - Bplate); colour = (B - (1-alpha)*Bplate) / alpha.
+# usage: python -I matte.py <name>   (reads raw/<name>_b.jpg, raw/<name>_w.jpg, raw/plate_b.jpg, raw/plate_w.jpg; writes out/<name>.png 512x512)
 import sys
 import numpy as np
 from PIL import Image
-
-b_path, w_path, out, cx, cy, size = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6])
-B = np.asarray(Image.open(b_path).convert("RGB")).astype(np.float32)
-W = np.asarray(Image.open(w_path).convert("RGB")).astype(np.float32)
-diff = (W - B).mean(axis=2)
-a = np.clip(1.0 - diff / 255.0, 0, 1)
-a[a < 0.04] = 0  # jpeg noise on the empty backdrop
-safe = np.maximum(a, 1e-3)[..., None]
-rgb = np.clip(B / safe, 0, 255)
-rgba = np.dstack([rgb, a * 255]).astype(np.uint8)
-im = Image.fromarray(rgba, "RGBA")
-h = size // 2
-im = im.crop((cx - h, cy - h, cx + h, cy + h)).resize((512, 512), Image.LANCZOS)
-im.save(out)
-print(out, im.size)
+name = sys.argv[1]
+ld = lambda p: np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
+B, W, PB, PW = ld(f"raw/{name}_b.jpg"), ld(f"raw/{name}_w.jpg"), ld("raw/plate_b.jpg"), ld("raw/plate_w.jpg")
+span = np.maximum((PW - PB).mean(axis=2), 30)
+a = np.clip(1 - (W - B).mean(axis=2) / span, 0, 1)
+a = np.clip((a - 0.06) / 0.94, 0, 1)  # jpeg noise on the empty backdrop
+s = np.maximum(a, 0.02)[..., None]
+rgb = np.clip((B - (1 - a)[..., None] * PB) / s, 0, 255)
+im = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA")
+# crop: a square around the body and its aura (camera is fixed for every aura)
+cx, top, size = 677, 120, 680
+im = im.crop((cx - size // 2, top, cx + size // 2, top + size)).resize((512, 512), Image.LANCZOS)
+im.save(f"out/{name}.png")
+print("out", name)
