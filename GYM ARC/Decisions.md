@@ -12,6 +12,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 lift-fx: DUMBBELL BLACK PARTS ARE GLOSSY BLACK STEEL (owner, saved v3035)
+- **Decision:** every dumbbell's black heads are Metal + MaterialVariant GA_Chrome, colour #24242A, Reflectance 0. That covers 285 rack heads in every gym rack (Starter, Pro, Powerlifting, Beach, Gem Mine, Golden Era, VIP/Members spots, the Genetics room rack) and the yard's IceDumbbell iron. The held dumbbells' plain (untiered) heads also change (MachineService dumbbellModel). Tier-coloured heads, chrome handles, gold rings, plates and rack frames are unchanged. Each changed part keeps its old look in the attribute `PreGloss`.
+- **Reason:** the owner first asked for "the black part of dumbbells should be matte", then said "nvm make them reflective": polished black steel with a crisp highlight.
+- **Checked:** A/B in Play under the Starter gym lights, then held (Bicep Curl) before/after. Shots are in `Art/Dumbbells/play/`.
+- **Don't:** use plain Reflectance on black parts (it reflects the blue sky indoors), and don't use GymArc_GlossPaint or GA_Lacquer (they read flat or brown in Play).
+
 ## 2026-12-07 SATURDAY tab rebuilt as ONE lit showcase (owner: "this doesnt look good at all") (v2989)
 Owner, on the v2983 page (square photo pasted on an iron card, a blue locked button, a lone calendar page floating in an empty right half).
 - **Decision:** one iron panel across the whole page.
