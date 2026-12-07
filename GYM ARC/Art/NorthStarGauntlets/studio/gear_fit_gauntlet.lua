@@ -49,3 +49,8 @@ local function fitGauntlet(model: Model, gear: Model, def, body: BasePart, templ
 	end
 end
 
+
+-- (8 Dec, play test fix, saved v3112) Gear.Kinds NSGauntletR / NSGauntletL also carry
+--   turn = CFrame.Angles(0, math.pi, 0)
+-- Without it the star + ruby faced the thigh and the palm faced out on both hands (the baked 180 turn in the
+-- templates was one turn too many). Checked on 0.7 / 1.0 / 1.6 bodies + the real muscled player: star outward, thumb forward.
