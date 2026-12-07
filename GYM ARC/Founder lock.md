@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 05:51 UTC | Status: WAITING (queued after store-design) | Doing: nothing in Studio
 Holder: viewport-root-cause (move ~25 ViewportSize UI spots to the gui size, resolution grid) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: patching client UI scripts in Edit, Play tests
 Holder: store-design (aura art fill, phone collection chip, North Star world stand) | Since: 2026-12-07 05:49 UTC | Status: WAITING (queued after viewport-root-cause) | Doing: nothing in Studio
 Holder: creator-hub-ids (11 new Creator Hub ids into Config.Monetization) | Since: 2026-12-07 05:52 UTC | Status: WAITING (queued after viewport-root-cause, store-design) | Doing: nothing in Studio
