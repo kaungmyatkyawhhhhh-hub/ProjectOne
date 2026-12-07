@@ -27,14 +27,15 @@ def glow(c):
     core = np.clip(1 - d / 0.55, 0, 1) ** 2
     rgb = np.array(c, np.float32)[None, None] * (1 - core[..., None] * 0.35) + 255 * core[..., None] * 0.35
     return Image.fromarray(np.dstack([rgb, al * 255]).astype(np.uint8), "RGBA")
-for name in (sys.argv[1:] or COL):
-    g = glow(COL[name]); p = portrait(name)
-    out = Image.alpha_composite(g, p)
-    a = np.asarray(out).astype(np.float32)
-    yy = np.arange(512, dtype=np.float32)[:, None]
-    a[..., 3] *= np.clip((500 - yy) / 90, 0, 1)  # legs fade out (no hard bottom cut)
-    xx = np.arange(512, dtype=np.float32)[None, :]
-    a[..., 3] *= np.clip((262 - np.hypot(xx - 256, yy - 250)) / 70, 0, 1)  # round vignette: wide flames never end in a straight crop line
-    out = Image.fromarray(a.astype(np.uint8), 'RGBA')
-    out.save(f"out/{name}.png")
-print("ok")
+if __name__ == "__main__":
+    for name in (sys.argv[1:] or COL):
+        g = glow(COL[name]); p = portrait(name)
+        out = Image.alpha_composite(g, p)
+        a = np.asarray(out).astype(np.float32)
+        yy = np.arange(512, dtype=np.float32)[:, None]
+        a[..., 3] *= np.clip((500 - yy) / 90, 0, 1)  # legs fade out (no hard bottom cut)
+        xx = np.arange(512, dtype=np.float32)[None, :]
+        a[..., 3] *= np.clip((262 - np.hypot(xx - 256, yy - 250)) / 70, 0, 1)  # round vignette: wide flames never end in a straight crop line
+        out = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        out.save(f"out/{name}.png")
+    print("ok")
