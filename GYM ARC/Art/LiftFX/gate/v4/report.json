@@ -1,0 +1,242 @@
+{
+ "Frost_Ring": {
+  "tris": 1712,
+  "size": [
+   2.0,
+   2.0,
+   0.835
+  ]
+ },
+ "Frost_Floor": {
+  "tris": 252,
+  "size": [
+   2.0,
+   1.998,
+   0.033
+  ]
+ },
+ "Frost_Spike": {
+  "tris": 198,
+  "size": [
+   1.006,
+   1.003,
+   2.0
+  ]
+ },
+ "Frost_Bit": {
+  "tris": 102,
+  "size": [
+   0.715,
+   0.711,
+   2.0
+  ]
+ },
+ "Frost_Aura": {
+  "tris": 848,
+  "size": [
+   2.0,
+   1.954,
+   1.138
+  ]
+ },
+ "Frost_Emblem": {
+  "tris": 552,
+  "size": [
+   2.0,
+   0.112,
+   1.998
+  ]
+ },
+ "Inferno_Ring": {
+  "tris": 1328,
+  "size": [
+   2.0,
+   2.0,
+   0.845
+  ]
+ },
+ "Inferno_Floor": {
+  "tris": 264,
+  "size": [
+   2.0,
+   1.998,
+   0.033
+  ]
+ },
+ "Inferno_Spike": {
+  "tris": 172,
+  "size": [
+   1.231,
+   1.229,
+   2.0
+  ]
+ },
+ "Inferno_Bit": {
+  "tris": 92,
+  "size": [
+   1.005,
+   0.999,
+   2.0
+  ]
+ },
+ "Inferno_Aura": {
+  "tris": 752,
+  "size": [
+   2.0,
+   1.934,
+   1.123
+  ]
+ },
+ "Inferno_Emblem": {
+  "tris": 120,
+  "size": [
+   1.999,
+   0.112,
+   2.0
+  ]
+ },
+ "Thunder_Ring": {
+  "tris": 1808,
+  "size": [
+   2.0,
+   2.0,
+   0.842
+  ]
+ },
+ "Thunder_Floor": {
+  "tris": 348,
+  "size": [
+   2.0,
+   1.998,
+   0.033
+  ]
+ },
+ "Thunder_Spike": {
+  "tris": 68,
+  "size": [
+   0.748,
+   0.251,
+   2.0
+  ]
+ },
+ "Thunder_Bit": {
+  "tris": 52,
+  "size": [
+   0.796,
+   0.402,
+   2.0
+  ]
+ },
+ "Thunder_Aura": {
+  "tris": 2096,
+  "size": [
+   2.0,
+   2.0,
+   0.885
+  ]
+ },
+ "Thunder_Emblem": {
+  "tris": 56,
+  "size": [
+   1.997,
+   0.112,
+   2.0
+  ]
+ },
+ "Galaxy_Ring": {
+  "tris": 912,
+  "size": [
+   2.0,
+   2.0,
+   0.72
+  ]
+ },
+ "Galaxy_Floor": {
+  "tris": 428,
+  "size": [
+   2.0,
+   1.998,
+   0.033
+  ]
+ },
+ "Galaxy_Spike": {
+  "tris": 106,
+  "size": [
+   1.062,
+   1.06,
+   2.0
+  ]
+ },
+ "Galaxy_Bit": {
+  "tris": 118,
+  "size": [
+   0.643,
+   0.639,
+   2.0
+  ]
+ },
+ "Galaxy_Aura": {
+  "tris": 752,
+  "size": [
+   2.0,
+   1.901,
+   1.141
+  ]
+ },
+ "Galaxy_Emblem": {
+  "tris": 60,
+  "size": [
+   2.0,
+   0.112,
+   1.999
+  ]
+ },
+ "Gold_Ring": {
+  "tris": 1232,
+  "size": [
+   2.0,
+   2.0,
+   0.767
+  ]
+ },
+ "Gold_Floor": {
+  "tris": 164,
+  "size": [
+   2.0,
+   1.997,
+   0.033
+  ]
+ },
+ "Gold_Spike": {
+  "tris": 124,
+  "size": [
+   0.995,
+   0.986,
+   2.0
+  ]
+ },
+ "Gold_Bit": {
+  "tris": 42,
+  "size": [
+   2.0,
+   2.0,
+   0.503
+  ]
+ },
+ "Gold_Aura": {
+  "tris": 944,
+  "size": [
+   2.0,
+   2.0,
+   1.146
+  ]
+ },
+ "Gold_Emblem": {
+  "tris": 120,
+  "size": [
+   2.0,
+   0.112,
+   1.994
+  ]
+ }
+}

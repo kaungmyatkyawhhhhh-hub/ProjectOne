@@ -1,0 +1,14 @@
+{
+ "Ring_top": 0.629,
+ "Ring_side": 0.678,
+ "Floor_top": 0.992,
+ "Floor_side": "thin edge: thickness from spec",
+ "Spike_top": 0.999,
+ "Spike_side": 0.991,
+ "Bit_top": 0.993,
+ "Bit_side": "thin edge: thickness from spec",
+ "Aura_top": 0.671,
+ "Aura_side": 0.708,
+ "Emblem_top": 0.985,
+ "Emblem_side": "thin edge: thickness from spec"
+}

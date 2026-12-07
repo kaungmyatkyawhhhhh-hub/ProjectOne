@@ -1,0 +1,244 @@
+{
+ "_note": "Read from each sheet/<set>_exploded.png info box (studs). W = X, D = depth (Y in Blender), H = height (Z). Emblem: W x H is its face, D its thickness. Pivot from the sheet. build: hull (TOP \u2229 SIDE \u2229 FRONT=SIDE, default), flat (TOP extruded by H: Floor), upright (one view as an upright face W x H, thickness D; face = 'top' or 'side').",
+ "frost": {
+  "Ring": {
+   "W": 7.0,
+   "D": 7.0,
+   "H": 1.6,
+   "count": "12 crests",
+   "pivot": "base centre"
+  },
+  "Floor": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 0.1,
+   "count": "8 arms (4 long + 4 short)",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Spike": {
+   "W": 1.2,
+   "D": 1.2,
+   "H": 3.2,
+   "count": "2 shards (main + side)",
+   "pivot": "base centre"
+  },
+  "Bit": {
+   "W": 0.8,
+   "D": 0.8,
+   "H": 2.0,
+   "count": "bipyramid",
+   "pivot": "bottom tip"
+  },
+  "Aura": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 2.8,
+   "count": "6 large + 6 small peaks",
+   "pivot": "base centre"
+  },
+  "Emblem": {
+   "W": 3.6,
+   "D": 0.2,
+   "H": 3.6,
+   "count": "6 arms, 2 branch tips each",
+   "pivot": "centre",
+   "build": "upright",
+   "face": "top"
+  }
+ },
+ "inferno": {
+  "Ring": {
+   "W": 7.0,
+   "D": 7.0,
+   "H": 1.6,
+   "count": "12 flame tongues",
+   "pivot": "base centre"
+  },
+  "Floor": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 0.1,
+   "count": "lava cracks on a basalt plate",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Spike": {
+   "W": 1.2,
+   "D": 1.2,
+   "H": 3.2,
+   "count": "flame tongue, curved",
+   "pivot": "base centre"
+  },
+  "Bit": {
+   "W": 0.8,
+   "D": 0.8,
+   "H": 2.0,
+   "count": "faceted rock chunk",
+   "pivot": "bottom tip"
+  },
+  "Aura": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 2.8,
+   "count": "6 large + 6 small peaks",
+   "pivot": "base centre"
+  },
+  "Emblem": {
+   "W": 3.6,
+   "D": 0.2,
+   "H": 3.6,
+   "count": "3 flames (centre tall + 2 side)",
+   "pivot": "centre",
+   "build": "upright",
+   "face": "top"
+  }
+ },
+ "thunder": {
+  "Ring": {
+   "W": 7.0,
+   "D": 7.0,
+   "H": 1.6,
+   "count": "12 bolt crests",
+   "pivot": "base centre"
+  },
+  "Floor": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 0.1,
+   "count": "8 branching cracks",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Spike": {
+   "W": 1.2,
+   "D": 0.4,
+   "H": 3.2,
+   "count": "1 zig-zag bolt",
+   "pivot": "base centre",
+   "build": "upright",
+   "face": "side"
+  },
+  "Bit": {
+   "W": 0.8,
+   "D": 0.4,
+   "H": 2.0,
+   "count": "zig-zag spark shard",
+   "pivot": "bottom tip",
+   "build": "upright",
+   "face": "side"
+  },
+  "Aura": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 2.8,
+   "count": "6 large + 6 small peaks",
+   "pivot": "base centre"
+  },
+  "Emblem": {
+   "W": 3.6,
+   "D": 0.2,
+   "H": 3.6,
+   "count": "2 zig-zag segments",
+   "pivot": "centre",
+   "build": "upright",
+   "face": "top"
+  }
+ },
+ "galaxy": {
+  "Ring": {
+   "W": 7.0,
+   "D": 7.0,
+   "H": 1.6,
+   "count": "4 star crests",
+   "pivot": "base centre",
+   "lean": 0
+  },
+  "Floor": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 0.1,
+   "count": "spiral swirl, 1 main + 3 trails, small stars",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Spike": {
+   "W": 1.2,
+   "D": 1.2,
+   "H": 3.2,
+   "count": "star-crystal pillar",
+   "pivot": "base centre"
+  },
+  "Bit": {
+   "W": 0.8,
+   "D": 0.8,
+   "H": 2.0,
+   "count": "four-point star shard",
+   "pivot": "bottom tip"
+  },
+  "Aura": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 2.8,
+   "count": "6 large + 6 small peaks",
+   "pivot": "base centre"
+  },
+  "Emblem": {
+   "W": 3.6,
+   "D": 0.2,
+   "H": 3.6,
+   "count": "5 star points",
+   "pivot": "centre",
+   "build": "upright",
+   "face": "top"
+  }
+ },
+ "gold": {
+  "Ring": {
+   "W": 7.0,
+   "D": 7.0,
+   "H": 1.6,
+   "count": "12 crown points",
+   "pivot": "base centre"
+  },
+  "Floor": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 0.1,
+   "count": "8 large + 8 small gold slabs",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Spike": {
+   "W": 1.2,
+   "D": 1.2,
+   "H": 3.2,
+   "count": "obelisk: base + mid + tip",
+   "pivot": "base centre"
+  },
+  "Bit": {
+   "W": 0.8,
+   "D": 0.8,
+   "H": 0.2,
+   "count": "thick coin, 8-sided bevel",
+   "pivot": "centre",
+   "build": "flat"
+  },
+  "Aura": {
+   "W": 6.0,
+   "D": 6.0,
+   "H": 2.8,
+   "count": "6 large + 6 small peaks",
+   "pivot": "base centre"
+  },
+  "Emblem": {
+   "W": 3.6,
+   "D": 0.2,
+   "H": 3.6,
+   "count": "crown: centre tall + 2 side",
+   "pivot": "centre",
+   "build": "upright",
+   "face": "top"
+  }
+ }
+}
