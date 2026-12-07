@@ -12,6 +12,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 7 Dec 2026: overlap audit, old systems removed for lag
+- **Decision:** (1) MachineSignsClient keeps its drawing when the same machine + same lock state is shown again (no rebuild). (2) Removed dead overlap code: old head tags (TitleTag, AlterBadge, LiftRank tag), Progress Mirror server/client wiring (kept only `IntroPotential`), old boost-timer chips + items-added popup (BoostsClient), trainer portrait chips (TrainerFollowClient), OwnTagClient TitleTag hide, "ProgressMirror" in UIBus covers. (3) Deleted 41 old ServerStorage backups dated up to 5 Dec (11,038 objects) and Config.GeneticsX/__BT/StageMeshBackup, Workspace.TrianglePluginDebris/TerrainGraph.
+- **Reason:** owner: overlapping old/new systems lag the game, remove old ones completely. The sign rebuilt the body icon ~30x/s (~1,600 objects/s): avg frame 31.5 -> 23.2 ms, p95 56.7 -> 40.5 ms.
+- **Where:** StarterPlayerScripts MachineSignsClient, OverheadTitleClient, LiftRankClient, OwnTagClient, BoostsClient, TrainerFollowClient; Server MirrorService; Shared.UI UIBus, TitanPreview; ServerStorage. Full list: [[2026-12-07 Overlapping systems audit]].
+- **Checked:** Play: join, gym, Leg Press reps, Store, street, 0 game errors; 715 scripts compile; saved v3056, not published. Phone size not checked (MCP can't fake touch).
+- **Don't:** keep backups of whole systems in ServerStorage longer than a few days (delete after the change is approved). Don't build a UI piece and hide it under a newer one: remove the old one. A hidden sign/billboard must not let go of its target each frame.
+
 ## 2026-12-07 lift-fx: DUMBBELL BLACK PARTS ARE GLOSSY BLACK STEEL (owner, saved v3035)
 - **Decision:** every dumbbell's black heads are Metal + MaterialVariant GA_Chrome, colour #24242A, Reflectance 0. That covers 285 rack heads in every gym rack (Starter, Pro, Powerlifting, Beach, Gem Mine, Golden Era, VIP/Members spots, the Genetics room rack) and the yard's IceDumbbell iron. The held dumbbells' plain (untiered) heads also change (MachineService dumbbellModel). Tier-coloured heads, chrome handles, gold rings, plates and rack frames are unchanged. Each changed part keeps its old look in the attribute `PreGloss`.
 - **Reason:** the owner first asked for "the black part of dumbbells should be matte", then said "nvm make them reflective": polished black steel with a crisp highlight.
