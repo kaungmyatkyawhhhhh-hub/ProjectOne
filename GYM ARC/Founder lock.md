@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star-pack (founder: gauntlets + pack go out in THIS publish) | Since: 2026-12-07 18:30 UTC | Status: WAITING (after north-star, store-design) | Doing: ~25 min: import gauntlet meshes, Gear kinds + wear, Limiteds gauntlets + pack, LimitedService pack, perks, GauntletFX, Play fit + test buys, save
 Holder: worker north-star (founder: wider stand + backing panel + clear wall + GL header + bright aura + stats beside board) | Since: 2026-12-07 18:27 UTC | Status: WORKING | Doing: ~30 min: measure, layout table, move wall boards, widen dais, header, MapAudit, Play shots, save
 Holder: worker store-design (founder: cane row v2 bottom target: coloured label plates, glow lines, navy panel, no snow) | Since: 2026-12-07 18:29 UTC | Status: WAITING (after north-star) | Doing: ~15 min AdventClient patch + Play shots
 Holder: worker north-star (founder: burst v4 glow, deck lines, aura perk set + stats board, LimitedShop hook) | Since: 2026-12-07 18:05 UTC | Status: DONE | Doing: saved v3089; Studio in Edit, Test* clear, MapAudit clean on V6. Next in queue may take it.
