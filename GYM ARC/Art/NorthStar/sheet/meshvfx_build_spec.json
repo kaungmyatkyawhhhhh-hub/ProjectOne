@@ -1,0 +1,1101 @@
+{
+  "project": "GYM ARC",
+  "asset_name": "NORTH STAR",
+  "asset_type": "Limited Christmas Aura VFX",
+  "design_reference": "Generated North Star VFX design sheet",
+  "specification_note": "Geometry follows the reference sheet. Dimensions, topology budgets and animation timings are proposed production values, not measurements extracted from an existing 3D model.",
+  "style": {
+    "geometry": "Low-poly faceted 3D meshes",
+    "shading": "Flat shading with intentional crystal facets",
+    "theme": "Celestial ice and white-gold energy",
+    "primary_ice": "#A8E2FF",
+    "secondary_ice": "#69B9ED",
+    "white_gold": "#FFE999",
+    "deep_gold": "#E9B344",
+    "highlight": "#FFFFFF",
+    "use_particle_emitters": false,
+    "use_billboards": false,
+    "use_textured_planes": false,
+    "use_sunburst_textures": false
+  },
+  "reference_character": {
+    "height_studs": 5.0,
+    "head_size_studs": [1.2, 1.2, 1.2],
+    "head_center_y_studs": 4.4,
+    "shoulder_width_studs": 2.2,
+    "ground_y_studs": 0.0,
+    "dimensions_order": ["width", "height", "depth"],
+    "coordinate_system": "Roblox Y-up",
+    "blender_coordinate_system": "Blender Z-up",
+    "blender_unit_target": "1 Blender unit equals 1 Roblox stud after import calibration"
+  },
+  "global_mesh_rules": {
+    "apply_transforms_before_export": true,
+    "triangulate_before_export": true,
+    "flat_shading": true,
+    "subdivision_surface": false,
+    "backface_culling": true,
+    "closed_volume_meshes": true,
+    "minimum_visible_thickness_studs": 0.025,
+    "separate_animated_components": true,
+    "material_regions": "Separate MeshParts for independently controlled Roblox materials and colors",
+    "opacity_definition": "0 is invisible, 1 is fully visible",
+    "roblox_transparency_formula": "Transparency = 1 - opacity",
+    "triangle_budget_includes_all_visible_duplicates": true
+  },
+  "pieces": {
+    "STAR_A": {
+      "description": "Eight-point faceted ice crystal North Star with a raised four-point golden gem on both faces",
+      "instance_count": 1,
+      "outer_size_studs": [1.35, 1.35, 0.24],
+      "pivot": "Geometric center",
+      "geometry": {
+        "total_point_count": 8,
+        "cardinal_point_count": 4,
+        "diagonal_point_count": 4,
+        "cardinal_tip_radius_studs": 0.675,
+        "diagonal_tip_radius_studs": 0.405,
+        "diagonal_to_cardinal_length_ratio": 0.6,
+        "valley_radius_studs": 0.25,
+        "valley_to_cardinal_radius_ratio": 0.37,
+        "outer_silhouette_vertex_count": 16,
+        "ice_body_depth_studs": 0.16,
+        "gold_core_point_count": 4,
+        "gold_core_width_studs": 0.65,
+        "gold_core_height_studs": 0.65,
+        "gold_core_to_outer_width_ratio": 0.48,
+        "gold_core_depth_studs": 0.24,
+        "gold_core_valley_radius_studs": 0.12,
+        "facet_style": "Central raised ridge running toward each tip",
+        "edge_bevel_segments": 0,
+        "symmetry_deg": 90
+      },
+      "regions": {
+        "ice_light_facets": {
+          "color": "#DDF5FF",
+          "material": "SmoothPlastic"
+        },
+        "ice_main_facets": {
+          "color": "#A8E2FF",
+          "material": "SmoothPlastic"
+        },
+        "ice_shadow_facets": {
+          "color": "#69B9ED",
+          "material": "SmoothPlastic"
+        },
+        "gold_core": {
+          "color": "#FFE999",
+          "material": "Neon"
+        },
+        "gold_core_shadow": {
+          "color": "#E9B344",
+          "material": "SmoothPlastic"
+        },
+        "central_highlight": {
+          "color": "#FFFFFF",
+          "material": "Neon"
+        }
+      },
+      "motion": {
+        "orbit_direction": "Clockwise viewed from above",
+        "self_rotation_deg_per_second": 90,
+        "billboard_to_camera": false
+      },
+      "triangle_budget": 112
+    },
+    "STAR_B": {
+      "description": "Golden solar star with a round faceted core and twelve curved flame rays",
+      "instance_count": 1,
+      "outer_size_studs": [1.25, 1.25, 0.28],
+      "pivot": "Geometric center",
+      "geometry": {
+        "core_diameter_studs": 0.58,
+        "core_depth_studs": 0.28,
+        "core_to_outer_diameter_ratio": 0.464,
+        "core_topology": "Flattened low-poly icosphere",
+        "core_triangle_budget": 80,
+        "ray_count": 12,
+        "ray_spacing_deg": 30,
+        "ray_start_radius_studs": 0.25,
+        "ray_tip_radius_studs": 0.625,
+        "ray_radial_extension_studs": 0.375,
+        "ray_centerline_length_studs": 0.46,
+        "ray_base_width_studs": 0.15,
+        "ray_max_width_studs": 0.17,
+        "ray_tip_width_studs": 0.015,
+        "ray_depth_studs": 0.09,
+        "ray_base_width_to_length_ratio": 0.326,
+        "ray_tip_to_base_width_ratio": 0.1,
+        "ray_curl_total_deg": 55,
+        "ray_tip_angular_offset_deg": 22,
+        "ray_curl_direction": "Clockwise viewed from front",
+        "ray_length_segments": 5,
+        "ray_cross_section_vertices": 4,
+        "ray_triangle_budget_each": 44
+      },
+      "regions": {
+        "core_main": {
+          "color": "#FFE999",
+          "material": "Neon"
+        },
+        "core_light_facets": {
+          "color": "#FFF6CC",
+          "material": "Neon"
+        },
+        "core_shadow_facets": {
+          "color": "#E9B344",
+          "material": "SmoothPlastic"
+        },
+        "ray_main": {
+          "color": "#FFE999",
+          "material": "SmoothPlastic"
+        },
+        "ray_raised_ridge": {
+          "color": "#FFF8DF",
+          "material": "Neon"
+        },
+        "ray_shadow": {
+          "color": "#DFA83A",
+          "material": "SmoothPlastic"
+        }
+      },
+      "motion": {
+        "orbit_direction": "Counterclockwise viewed from above",
+        "self_rotation_deg_per_second": -120,
+        "billboard_to_camera": false
+      },
+      "triangle_budget": 608
+    },
+    "ORBIT_PATH": {
+      "description": "Thin icy crested halo carrying eight small golden stars above the character head",
+      "instance_count": 1,
+      "outer_size_studs": [3.08, 0.28, 3.08],
+      "size_space": "Local mesh dimensions before tilt",
+      "pivot": "Ring center",
+      "geometry": {
+        "centerline_radius_studs": 1.4,
+        "outer_tube_radius_studs": 1.44,
+        "inner_tube_radius_studs": 1.36,
+        "tube_width_studs": 0.08,
+        "tube_height_studs": 0.06,
+        "tube_width_to_radius_ratio": 0.057,
+        "tube_height_to_width_ratio": 0.75,
+        "ring_segments": 48,
+        "tube_cross_section_vertices": 4,
+        "mounted_star_count": 8,
+        "mounted_star_point_count": 4,
+        "mounted_star_spacing_deg": 45,
+        "mounted_star_size_studs": [0.28, 0.28, 0.07],
+        "mounted_star_size_to_ring_diameter_ratio": 0.1,
+        "mounted_star_valley_to_tip_radius_ratio": 0.32,
+        "mounted_star_triangle_budget_each": 16,
+        "mounted_star_orientation": "Vertical, facing radially outward"
+      },
+      "placement": {
+        "attachment": "Head",
+        "center_offset_from_head_studs": [0.0, 1.18, 0.0],
+        "center_world_height_at_reference_scale_studs": 5.58,
+        "tilt_x_deg": 12,
+        "tilt_z_deg": 0,
+        "yaw_deg": 0,
+        "orbit_radius_from_head_vertical_axis_studs": 1.4,
+        "minimum_orbit_path_height_studs": 5.289,
+        "minimum_hero_star_clearance_check_required": true
+      },
+      "regions": {
+        "ring_upper_surface": {
+          "color": "#DDF5FF",
+          "material": "Neon"
+        },
+        "ring_lower_surface": {
+          "color": "#A8E2FF",
+          "material": "SmoothPlastic"
+        },
+        "mounted_stars": {
+          "color": "#FFE999",
+          "material": "Neon"
+        }
+      },
+      "motion": {
+        "ring_rotation_deg_per_second": 20,
+        "star_a_initial_phase_deg": 0,
+        "star_b_initial_phase_deg": 180,
+        "star_a_angular_velocity_deg_per_second": 90,
+        "star_b_angular_velocity_deg_per_second": -90,
+        "collision_phase_deg": 90,
+        "first_collision_time_seconds": 1.0,
+        "star_a_radial_axis": "Local ring plane",
+        "star_b_radial_axis": "Local ring plane"
+      },
+      "triangle_budget": 512
+    },
+    "COMET_TAIL": {
+      "description": "Curved tapered crystal blade following each orbiting hero star",
+      "instance_count": 2,
+      "outer_size_studs_each": [1.1, 0.3, 0.6],
+      "size_space": "Local unrotated bounding envelope",
+      "pivot": "Wide leading end",
+      "geometry": {
+        "centerline_arc_length_studs": 1.3,
+        "arc_radius_studs": 1.4,
+        "arc_deg": 53.2,
+        "width_at_head_studs": 0.3,
+        "width_at_midpoint_studs": 0.18,
+        "width_at_tail_studs": 0.025,
+        "midpoint_to_head_width_ratio": 0.6,
+        "tail_to_head_width_ratio": 0.083,
+        "depth_at_head_studs": 0.1,
+        "depth_at_tail_studs": 0.025,
+        "length_segments": 12,
+        "cross_section_vertices": 4,
+        "cross_section_shape": "Flattened diamond",
+        "ridge_height_to_width_ratio": 0.2,
+        "width_profile": "Broad near star, continuously tapering to a sharp trailing tip"
+      },
+      "variants": {
+        "ICE_TAIL": {
+          "head_color": "#FFFFFF",
+          "middle_color": "#A8E2FF",
+          "tip_color": "#69B9ED",
+          "ridge_material": "Neon",
+          "side_material": "SmoothPlastic"
+        },
+        "GOLD_TAIL": {
+          "head_color": "#FFFFFF",
+          "middle_color": "#FFE999",
+          "tip_color": "#E9B344",
+          "ridge_material": "Neon",
+          "side_material": "SmoothPlastic"
+        }
+      },
+      "placement": {
+        "ice_tail_attachment": "STAR_A",
+        "gold_tail_attachment": "STAR_B",
+        "leading_end_gap_studs": 0.04,
+        "orientation": "Tangent to orbit, extending opposite movement direction",
+        "mirror_curvature_between_variants": true
+      },
+      "motion": {
+        "length_pulse_amplitude": 0.08,
+        "length_pulse_period_seconds": 0.6,
+        "continuous_trail_texture": false
+      },
+      "triangle_budget_each": 100,
+      "triangle_budget": 200
+    },
+    "FLAME_SHELL_A": {
+      "description": "Tall narrow icy flame shell with a central star-shaped tongue and two sweeping side tongues",
+      "instance_count": 1,
+      "outer_size_studs": [3.8, 6.4, 2.9],
+      "pivot": "Ground center",
+      "geometry": {
+        "petal_count": 3,
+        "shell_type": "Open-front hollow bulb shell",
+        "shell_wall_thickness_studs": 0.06,
+        "front_opening_deg": 110,
+        "central_petal_height_studs": 6.4,
+        "central_petal_height_ratio": 1.0,
+        "left_petal_height_studs": 4.8,
+        "right_petal_height_studs": 4.8,
+        "side_to_central_height_ratio": 0.75,
+        "base_radius_studs": 1.35,
+        "maximum_radius_studs": 1.9,
+        "maximum_width_height_ratio": 0.38,
+        "neck_radius_studs": 0.45,
+        "neck_height_ratio": 0.82,
+        "base_to_maximum_radius_ratio": 0.71,
+        "neck_to_maximum_radius_ratio": 0.237,
+        "central_petal_lean_deg": 4,
+        "side_petal_lean_outward_deg": 18,
+        "side_petal_tip_curl_inward_deg": 32,
+        "petal_length_segments": 8,
+        "petal_cross_section_vertices": 6,
+        "star_tongue_count": 3,
+        "star_tongue_point_count": 4,
+        "central_star_size_studs": [0.55, 0.55, 0.09],
+        "side_star_size_studs": [0.32, 0.32, 0.06],
+        "star_tongues_integrated_into_petals": true,
+        "star_tongue_triangle_budget_each": 16
+      },
+      "regions": {
+        "outer_base": {
+          "color": "#69B9ED",
+          "material": "ForceField"
+        },
+        "outer_middle": {
+          "color": "#A8E2FF",
+          "material": "ForceField"
+        },
+        "inner_facets": {
+          "color": "#DDF5FF",
+          "material": "ForceField"
+        },
+        "upper_ridges": {
+          "color": "#FFFFFF",
+          "material": "Neon"
+        },
+        "star_tongues": {
+          "color": "#FFE999",
+          "material": "Neon"
+        }
+      },
+      "placement": {
+        "attachment": "CharacterRoot",
+        "vertical_origin": "Feet",
+        "rear_offset_studs": 0.18,
+        "front_opening_faces_character_forward": true
+      },
+      "motion": {
+        "breathing_scale_amplitude": 0.035,
+        "breathing_period_seconds": 1.8,
+        "resting_yaw_deg": 0,
+        "maximum_yaw_sway_deg": 5,
+        "deform_vertices_at_runtime": false
+      },
+      "triangle_budget": 384
+    },
+    "FLAME_SHELL_B": {
+      "description": "Wider layered secondary icy flame shell with five angular petals and three star crests",
+      "instance_count": 1,
+      "outer_size_studs": [4.2, 5.8, 3.3],
+      "pivot": "Ground center",
+      "geometry": {
+        "petal_count": 5,
+        "shell_type": "Open-front hollow layered bulb shell",
+        "shell_wall_thickness_studs": 0.05,
+        "front_opening_deg": 120,
+        "petal_heights_studs_left_to_right": [
+          3.5,
+          4.9,
+          5.8,
+          4.9,
+          3.5
+        ],
+        "petal_height_ratios_left_to_right": [
+          0.603,
+          0.845,
+          1.0,
+          0.845,
+          0.603
+        ],
+        "petal_lean_deg_left_to_right": [
+          -28,
+          -14,
+          0,
+          14,
+          28
+        ],
+        "petal_tip_curl_inward_deg": [
+          28,
+          18,
+          0,
+          18,
+          28
+        ],
+        "base_radius_studs": 1.5,
+        "maximum_radius_studs": 2.1,
+        "maximum_width_height_ratio": 0.3,
+        "neck_radius_studs": 0.7,
+        "base_to_maximum_radius_ratio": 0.714,
+        "neck_to_maximum_radius_ratio": 0.333,
+        "petal_length_segments": 7,
+        "petal_cross_section_vertices": 6,
+        "star_tongue_count": 3,
+        "star_tongue_point_count": 4,
+        "central_star_size_studs": [0.46, 0.46, 0.08],
+        "side_star_size_studs": [0.28, 0.28, 0.06],
+        "star_tongues_integrated_into_petals": true,
+        "star_tongue_triangle_budget_each": 16
+      },
+      "regions": {
+        "outer_base": {
+          "color": "#82C8F4",
+          "material": "ForceField"
+        },
+        "outer_middle": {
+          "color": "#A8E2FF",
+          "material": "ForceField"
+        },
+        "inner_facets": {
+          "color": "#E7F8FF",
+          "material": "ForceField"
+        },
+        "upper_ridges": {
+          "color": "#FFFFFF",
+          "material": "Neon"
+        },
+        "star_tongues": {
+          "color": "#FFE999",
+          "material": "Neon"
+        }
+      },
+      "placement": {
+        "attachment": "CharacterRoot",
+        "vertical_origin": "Feet",
+        "rear_offset_studs": 0.1,
+        "yaw_offset_deg": 15,
+        "preserve_front_visibility": true
+      },
+      "motion": {
+        "breathing_scale_amplitude": 0.045,
+        "breathing_period_seconds": 1.8,
+        "breathing_phase_offset_deg": 180,
+        "maximum_yaw_sway_deg": 5,
+        "deform_vertices_at_runtime": false
+      },
+      "triangle_budget": 528
+    },
+    "GROUND_SIGIL": {
+      "description": "Raised faceted ice ring with eight golden star nodes and eight inward-facing tick marks",
+      "instance_count": 1,
+      "outer_size_studs": [4.7, 0.18, 4.7],
+      "pivot": "Ring center",
+      "geometry": {
+        "centerline_radius_studs": 2.15,
+        "ring_radial_width_studs": 0.18,
+        "ring_height_studs": 0.12,
+        "ring_outer_radius_studs": 2.24,
+        "ring_inner_radius_studs": 2.06,
+        "tube_width_to_radius_ratio": 0.084,
+        "tube_height_to_width_ratio": 0.667,
+        "ring_segments": 48,
+        "tube_cross_section_vertices": 4,
+        "star_node_count": 8,
+        "star_node_spacing_deg": 45,
+        "star_node_point_count": 4,
+        "star_node_size_studs": [0.4, 0.12, 0.4],
+        "star_node_valley_to_tip_radius_ratio": 0.3,
+        "star_node_to_ring_diameter_ratio": 0.093,
+        "star_node_triangle_budget_each": 16,
+        "star_node_orientation": "Horizontal with one point directed radially outward",
+        "tick_count": 8,
+        "tick_spacing_deg": 45,
+        "tick_length_studs": 0.42,
+        "tick_width_studs": 0.075,
+        "tick_height_studs": 0.05,
+        "tick_outer_radius_studs": 2.08,
+        "tick_inner_radius_studs": 1.66,
+        "tick_triangle_budget_each": 12,
+        "filled_center": false
+      },
+      "regions": {
+        "ring_top": {
+          "color": "#DDF5FF",
+          "material": "Neon"
+        },
+        "ring_outer_side": {
+          "color": "#69B9ED",
+          "material": "SmoothPlastic"
+        },
+        "ring_inner_side": {
+          "color": "#A8E2FF",
+          "material": "SmoothPlastic"
+        },
+        "star_nodes": {
+          "color": "#FFE999",
+          "material": "Neon"
+        },
+        "tick_marks": {
+          "color": "#FFFFFF",
+          "material": "Neon"
+        }
+      },
+      "placement": {
+        "attachment": "CharacterRoot",
+        "vertical_origin": "Feet",
+        "height_above_ground_studs": 0.11,
+        "tilt_deg": 0,
+        "align_to_ground_normal": false
+      },
+      "motion": {
+        "rotation_deg_per_second": -15,
+        "breathing_scale_amplitude": 0.025,
+        "breathing_period_seconds": 1.8
+      },
+      "triangle_budget": 608
+    },
+    "COLLIDE_BURST": {
+      "description": "Expanding crested crown shock ring with eight golden four-point shards and twelve icy light blades",
+      "instance_count": 1,
+      "outer_size_studs_at_peak": [7.2, 6.2, 7.2],
+      "pivot": "Collision effect origin",
+      "submeshes": {
+        "CROWN_SHOCK_RING": {
+          "instance_count": 1,
+          "outer_size_studs": [4.8, 0.42, 4.8],
+          "pivot": "Ring center",
+          "geometry": {
+            "centerline_radius_studs": 2.1,
+            "tube_width_studs": 0.22,
+            "tube_height_studs": 0.12,
+            "tube_width_to_radius_ratio": 0.105,
+            "crown_point_count": 4,
+            "crown_point_spacing_deg": 90,
+            "crown_point_outer_radius_studs": 2.4,
+            "crown_point_rise_studs": 0.3,
+            "crown_valley_radius_studs": 1.99,
+            "crown_point_to_valley_radius_ratio": 1.206,
+            "crown_point_base_width_studs": 0.42,
+            "crown_point_tip_width_studs": 0.025,
+            "ring_segments": 48,
+            "tube_cross_section_vertices": 4,
+            "crest_topology": "Crown peaks integrated into ring cross sections"
+          },
+          "regions": {
+            "upper_crest": {
+              "color": "#FFFFFF",
+              "material": "Neon"
+            },
+            "main_ring": {
+              "color": "#FFE999",
+              "material": "Neon"
+            },
+            "lower_ring": {
+              "color": "#A8E2FF",
+              "material": "SmoothPlastic"
+            }
+          },
+          "triangle_budget": 384
+        },
+        "STAR_SHARDS": {
+          "instance_count": 8,
+          "outer_size_studs_each": [0.55, 0.55, 0.09],
+          "pivot": "Geometric center",
+          "geometry": {
+            "point_count_each": 4,
+            "long_point_radius_studs": 0.275,
+            "short_point_radius_studs": 0.215,
+            "short_to_long_point_ratio": 0.782,
+            "valley_radius_studs": 0.08,
+            "valley_to_long_point_ratio": 0.291,
+            "center_depth_studs": 0.09,
+            "angular_spacing_deg": 45,
+            "peak_size_multipliers": [
+              1.0,
+              0.75,
+              0.9,
+              0.75,
+              1.0,
+              0.75,
+              0.9,
+              0.75
+            ]
+          },
+          "regions": {
+            "main": {
+              "color": "#FFE999",
+              "material": "Neon"
+            },
+            "highlight_facet": {
+              "color": "#FFFFFF",
+              "material": "Neon"
+            }
+          },
+          "motion": {
+            "initial_radius_studs": 0.15,
+            "peak_radius_studs": 3.2,
+            "final_radius_studs": 3.3,
+            "elevation_angles_deg": [
+              25,
+              -10,
+              18,
+              -15,
+              25,
+              -10,
+              18,
+              -15
+            ],
+            "local_spin_deg_per_second": 150,
+            "align_orientation_to_travel": true
+          },
+          "triangle_budget_each": 16,
+          "triangle_budget": 128
+        },
+        "LIGHT_BLADES": {
+          "instance_count": 12,
+          "outer_size_studs_each": [0.11, 0.95, 0.055],
+          "pivot": "Geometric center",
+          "geometry": {
+            "shape": "Double-tapered faceted diamond spike",
+            "length_studs": 0.95,
+            "maximum_width_studs": 0.11,
+            "maximum_depth_studs": 0.055,
+            "width_to_length_ratio": 0.116,
+            "depth_to_width_ratio": 0.5,
+            "tip_width_studs": 0.015,
+            "widest_point_along_length_ratio": 0.28,
+            "cross_section_vertices": 4,
+            "angular_spacing_deg": 30,
+            "angular_offset_deg": 15,
+            "length_multipliers": [
+              1.0,
+              0.65,
+              0.85,
+              1.0,
+              0.65,
+              0.85,
+              1.0,
+              0.65,
+              0.85,
+              1.0,
+              0.65,
+              0.85
+            ]
+          },
+          "regions": {
+            "central_ridge": {
+              "color": "#FFFFFF",
+              "material": "Neon"
+            },
+            "side_facets": {
+              "color": "#A8E2FF",
+              "material": "Neon"
+            }
+          },
+          "motion": {
+            "initial_radius_studs": 0.1,
+            "peak_radius_studs": 2.85,
+            "final_radius_studs": 3.1,
+            "elevation_angles_deg": [
+              55,
+              20,
+              -15,
+              -35,
+              15,
+              40,
+              55,
+              20,
+              -15,
+              -35,
+              15,
+              40
+            ],
+            "align_long_axis_to_travel": true
+          },
+          "triangle_budget_each": 8,
+          "triangle_budget": 96
+        },
+        "COLLISION_FLASH": {
+          "instance_count": 1,
+          "outer_size_studs": [0.9, 0.9, 0.9],
+          "pivot": "Collision point",
+          "geometry": {
+            "shape": "Three-dimensional six-axis crystal flash",
+            "point_count": 6,
+            "tip_radius_studs": 0.45,
+            "core_radius_studs": 0.14,
+            "core_to_tip_radius_ratio": 0.311,
+            "ray_cross_section_vertices": 4
+          },
+          "regions": {
+            "core": {
+              "color": "#FFFFFF",
+              "material": "Neon"
+            },
+            "outer_facets": {
+              "color": "#FFE999",
+              "material": "Neon"
+            }
+          },
+          "triangle_budget": 64
+        }
+      },
+      "placement": {
+        "flash_origin": "STAR_A and STAR_B collision position",
+        "shard_origin": "Collision point",
+        "blade_origin": "Collision point",
+        "crown_ring_origin": "CharacterRoot",
+        "crown_ring_initial_height_above_feet_studs": 5.58,
+        "crown_ring_peak_height_above_feet_studs": 2.7,
+        "crown_ring_final_height_above_feet_studs": 2.2
+      },
+      "triangle_budget": 672
+    }
+  },
+  "TIMING": {
+    "animation_name": "North Star Celestial Collision",
+    "loop": true,
+    "loop_duration_seconds": 2.8,
+    "playback_rate": 1.0,
+    "time_reference": "Seconds from loop start",
+    "scale_format": ["X", "Y", "Z"],
+    "key_format": ["time_seconds", "scale_xyz", "opacity"],
+    "main_frames": [
+      {
+        "frame": 0,
+        "name": "CHARGE",
+        "start_seconds": 0.0,
+        "end_seconds": 1.0,
+        "duration_seconds": 1.0,
+        "description": "Ice star and solar star fly toward each other from opposite sides of the tilted halo while comet tails follow and the flame shells grow"
+      },
+      {
+        "frame": 1,
+        "name": "COLLIDE_FLASH",
+        "start_seconds": 1.0,
+        "end_seconds": 1.12,
+        "duration_seconds": 0.12,
+        "description": "Both stars meet and briefly compress into a bright white-gold three-dimensional crystal flash"
+      },
+      {
+        "frame": 2,
+        "name": "RING_AND_SHARDS_OUT",
+        "start_seconds": 1.12,
+        "end_seconds": 1.55,
+        "duration_seconds": 0.43,
+        "description": "Crown shock ring expands and descends toward waist level while eight star shards and twelve light blades explode outward"
+      },
+      {
+        "frame": 3,
+        "name": "FADE",
+        "start_seconds": 1.55,
+        "end_seconds": 2.8,
+        "duration_seconds": 1.25,
+        "description": "Burst components dissolve while the two hero stars return to opposite starting positions, the aura calms and the next cycle begins"
+      }
+    ],
+    "animation_tracks": {
+      "STAR_A": {
+        "keys": [
+          [0.0, [1.0, 1.0, 1.0], 1.0],
+          [0.65, [1.05, 1.05, 1.05], 1.0],
+          [0.92, [1.16, 1.16, 1.16], 1.0],
+          [1.0, [1.22, 1.22, 1.22], 1.0],
+          [1.08, [0.35, 0.35, 0.35], 0.0],
+          [1.55, [0.35, 0.35, 0.35], 0.0],
+          [1.72, [0.8, 0.8, 0.8], 0.75],
+          [1.95, [1.0, 1.0, 1.0], 1.0],
+          [2.8, [1.0, 1.0, 1.0], 1.0]
+        ]
+      },
+      "STAR_B": {
+        "keys": [
+          [0.0, [1.0, 1.0, 1.0], 1.0],
+          [0.65, [1.05, 1.05, 1.05], 1.0],
+          [0.92, [1.16, 1.16, 1.16], 1.0],
+          [1.0, [1.22, 1.22, 1.22], 1.0],
+          [1.08, [0.35, 0.35, 0.35], 0.0],
+          [1.55, [0.35, 0.35, 0.35], 0.0],
+          [1.72, [0.8, 0.8, 0.8], 0.75],
+          [1.95, [1.0, 1.0, 1.0], 1.0],
+          [2.8, [1.0, 1.0, 1.0], 1.0]
+        ]
+      },
+      "ORBIT_PATH": {
+        "keys": [
+          [0.0, [1.0, 1.0, 1.0], 0.8],
+          [0.7, [1.0, 1.0, 1.0], 0.95],
+          [1.0, [1.0, 1.0, 1.0], 1.0],
+          [1.12, [1.08, 1.08, 1.08], 0.25],
+          [1.55, [1.08, 1.08, 1.08], 0.1],
+          [1.95, [1.0, 1.0, 1.0], 0.8],
+          [2.8, [1.0, 1.0, 1.0], 0.8]
+        ]
+      },
+      "COMET_TAIL": {
+        "apply_to_both_instances": true,
+        "keys": [
+          [0.0, [0.65, 0.85, 0.85], 0.65],
+          [0.4, [1.0, 1.0, 1.0], 0.85],
+          [0.92, [1.25, 1.1, 1.1], 1.0],
+          [1.0, [0.65, 1.0, 1.0], 0.85],
+          [1.12, [0.1, 0.3, 0.3], 0.0],
+          [1.55, [0.1, 0.3, 0.3], 0.0],
+          [1.72, [0.4, 0.7, 0.7], 0.4],
+          [1.95, [0.65, 0.85, 0.85], 0.65],
+          [2.8, [0.65, 0.85, 0.85], 0.65]
+        ]
+      },
+      "FLAME_SHELL_A": {
+        "keys": [
+          [0.0, [0.9, 0.92, 0.9], 0.22],
+          [0.65, [0.96, 1.0, 0.96], 0.4],
+          [0.95, [1.0, 1.05, 1.0], 0.65],
+          [1.06, [1.08, 1.12, 1.08], 0.85],
+          [1.3, [1.12, 1.08, 1.12], 0.5],
+          [1.55, [1.05, 1.0, 1.05], 0.28],
+          [2.2, [0.9, 0.92, 0.9], 0.22],
+          [2.8, [0.9, 0.92, 0.9], 0.22]
+        ],
+        "region_opacity_multipliers": {
+          "outer_base": 0.45,
+          "outer_middle": 0.6,
+          "inner_facets": 0.45,
+          "upper_ridges": 0.9,
+          "star_tongues": 1.0
+        }
+      },
+      "FLAME_SHELL_B": {
+        "keys": [
+          [0.0, [0.92, 0.9, 0.92], 0.14],
+          [0.65, [1.0, 0.98, 1.0], 0.25],
+          [0.95, [1.02, 1.05, 1.02], 0.42],
+          [1.06, [1.08, 1.1, 1.08], 0.6],
+          [1.3, [1.18, 1.03, 1.18], 0.35],
+          [1.55, [1.1, 0.98, 1.1], 0.18],
+          [2.2, [0.92, 0.9, 0.92], 0.14],
+          [2.8, [0.92, 0.9, 0.92], 0.14]
+        ],
+        "region_opacity_multipliers": {
+          "outer_base": 0.4,
+          "outer_middle": 0.55,
+          "inner_facets": 0.4,
+          "upper_ridges": 0.9,
+          "star_tongues": 1.0
+        }
+      },
+      "GROUND_SIGIL": {
+        "keys": [
+          [0.0, [1.0, 1.0, 1.0], 0.65],
+          [0.7, [1.025, 1.0, 1.025], 0.85],
+          [1.0, [1.05, 1.0, 1.05], 1.0],
+          [1.12, [1.1, 1.0, 1.1], 1.0],
+          [1.55, [1.04, 1.0, 1.04], 0.8],
+          [2.2, [1.0, 1.0, 1.0], 0.65],
+          [2.8, [1.0, 1.0, 1.0], 0.65]
+        ]
+      },
+      "COLLIDE_BURST.COLLISION_FLASH": {
+        "keys": [
+          [0.0, [0.05, 0.05, 0.05], 0.0],
+          [0.98, [0.05, 0.05, 0.05], 0.0],
+          [1.0, [0.5, 0.5, 0.5], 1.0],
+          [1.04, [1.5, 1.5, 1.5], 1.0],
+          [1.08, [1.8, 1.8, 1.8], 0.65],
+          [1.12, [2.0, 2.0, 2.0], 0.0],
+          [2.8, [0.05, 0.05, 0.05], 0.0]
+        ]
+      },
+      "COLLIDE_BURST.CROWN_SHOCK_RING": {
+        "keys": [
+          [0.0, [0.08, 0.35, 0.08], 0.0],
+          [1.08, [0.08, 0.35, 0.08], 0.0],
+          [1.12, [0.18, 0.65, 0.18], 1.0],
+          [1.25, [0.7, 1.0, 0.7], 1.0],
+          [1.4, [1.0, 0.85, 1.0], 0.8],
+          [1.55, [1.3, 0.5, 1.3], 0.4],
+          [1.78, [1.5, 0.2, 1.5], 0.0],
+          [2.8, [0.08, 0.35, 0.08], 0.0]
+        ]
+      },
+      "COLLIDE_BURST.STAR_SHARDS": {
+        "apply_to_all_8_instances": true,
+        "keys": [
+          [0.0, [0.05, 0.05, 0.05], 0.0],
+          [1.08, [0.05, 0.05, 0.05], 0.0],
+          [1.12, [0.4, 0.4, 0.4], 1.0],
+          [1.28, [1.0, 1.0, 1.0], 1.0],
+          [1.45, [0.85, 0.85, 0.85], 0.9],
+          [1.55, [0.65, 0.65, 0.65], 0.65],
+          [1.82, [0.1, 0.1, 0.1], 0.0],
+          [2.8, [0.05, 0.05, 0.05], 0.0]
+        ]
+      },
+      "COLLIDE_BURST.LIGHT_BLADES": {
+        "apply_to_all_12_instances": true,
+        "keys": [
+          [0.0, [0.05, 0.05, 0.05], 0.0],
+          [1.08, [0.05, 0.05, 0.05], 0.0],
+          [1.12, [0.6, 0.35, 0.6], 1.0],
+          [1.24, [1.0, 1.0, 1.0], 1.0],
+          [1.4, [0.75, 1.3, 0.75], 0.8],
+          [1.55, [0.4, 0.85, 0.4], 0.35],
+          [1.7, [0.05, 0.2, 0.05], 0.0],
+          [2.8, [0.05, 0.05, 0.05], 0.0]
+        ]
+      }
+    },
+    "position_tracks": {
+      "orbit_angles_format": [
+        "time_seconds",
+        "star_a_angle_deg",
+        "star_b_angle_deg"
+      ],
+      "orbit_angle_keys": [
+        [0.0, 0, 180],
+        [0.5, 45, 135],
+        [1.0, 90, 90],
+        [1.12, 90, 90],
+        [1.55, 360, -180],
+        [2.8, 360, -180]
+      ],
+      "orbit_note": "Reposition the hero stars only while invisible. Resume at opposite starting positions before fading in.",
+      "crown_ring_height_keys": [
+        [1.12, 5.58],
+        [1.25, 4.1],
+        [1.4, 2.7],
+        [1.55, 2.4],
+        [1.78, 2.2]
+      ],
+      "star_shard_radius_keys": [
+        [1.12, 0.15],
+        [1.25, 1.6],
+        [1.45, 2.8],
+        [1.55, 3.2],
+        [1.82, 3.3]
+      ],
+      "light_blade_radius_keys": [
+        [1.12, 0.1],
+        [1.24, 1.7],
+        [1.4, 2.5],
+        [1.55, 2.85],
+        [1.7, 3.1]
+      ]
+    },
+    "easing": {
+      "orbit_travel": "Linear",
+      "charge_scale": "QuadIn",
+      "collision_flash": "QuartOut",
+      "shock_ring_expansion": "QuartOut",
+      "shock_ring_descent": "QuadOut",
+      "star_shard_travel": "CubicOut",
+      "light_blade_travel": "QuartOut",
+      "opacity_fade": "QuadOut",
+      "idle_recovery": "SineInOut",
+      "allow_scale_overshoot": false
+    },
+    "loop_requirements": {
+      "first_and_last_visible_states_match": true,
+      "reset_hidden_burst_meshes_before_next_charge": true,
+      "reset_hero_star_positions_while_invisible": true,
+      "flash_count_per_loop": 1,
+      "full_screen_flash": false,
+      "camera_shake_required": false
+    }
+  },
+  "triangle_budget_summary": {
+    "STAR_A": 112,
+    "STAR_B": 608,
+    "ORBIT_PATH": 512,
+    "COMET_TAIL_X2": 200,
+    "FLAME_SHELL_A": 384,
+    "FLAME_SHELL_B": 528,
+    "GROUND_SIGIL": 608,
+    "COLLIDE_BURST": 672,
+    "TOTAL": 3624,
+    "HARD_LIMIT_EXCLUSIVE": 4000,
+    "REMAINING_TRIANGLES_BEFORE_LIMIT": 375,
+    "budget_utilization_percent": 90.6,
+    "budget_status": "PASS_AS_ALLOCATED",
+    "verification_required": "Confirm actual triangulated counts in Blender after construction, including all duplicate meshes and material-region splits."
+  },
+  "roblox_implementation": {
+    "mesh_import": {
+      "format": "FBX",
+      "export_selected_only": true,
+      "apply_rotation_and_scale": true,
+      "export_animation": false,
+      "export_armature": false,
+      "export_vertex_normals": true,
+      "verify_imported_dimensions_against_reference_character": true
+    },
+    "meshpart_properties": {
+      "Anchored": true,
+      "CanCollide": false,
+      "CanTouch": false,
+      "CanQuery": false,
+      "CastShadow": false,
+      "Massless": true,
+      "RenderFidelity": "Performance"
+    },
+    "material_rules": {
+      "Neon": "Hero star cores, white highlights, star nodes, energy ridges and burst geometry",
+      "SmoothPlastic": "Solid crystal facets and shadow-facing surfaces",
+      "ForceField": "Suggested for translucent flame-shell surfaces only",
+      "forcefield_fallback": "SmoothPlastic with high transparency if ForceField does not render cleanly on the imported shell geometry",
+      "use_dynamic_point_lights": false,
+      "bloom_required": false,
+      "bloom_note": "Silhouettes and color contrast must remain readable without bloom"
+    },
+    "character_scaling": {
+      "base_character_height_studs": 5.0,
+      "body_effect_scale_formula": "CurrentCharacterHeight / 5.0",
+      "head_effect_scale_formula": "CurrentHeadWidth / 1.2",
+      "ground_effect_scale_formula": "max(CurrentCharacterWidth / 2.2, CurrentCharacterHeight / 5.0)",
+      "update_when_character_size_changes": true,
+      "update_scale_every_frame": false,
+      "preserve_face_visibility": true,
+      "preserve_lifting_machine_visibility": true,
+      "required_clearance_test": "Test orbit stars and flame shells against the largest supported head accessories, body proportions and lifting animations"
+    },
+    "performance": {
+      "animation_execution": "Client-side",
+      "server_replicates": "Equipped aura identity and optional synchronized animation start time",
+      "server_tweens_every_mesh": false,
+      "reuse_burst_mesh_instances": true,
+      "destroy_and_recreate_each_loop": false,
+      "runtime_mesh_generation": false,
+      "maximum_particle_emitters": 0,
+      "maximum_dynamic_lights": 0,
+      "maximum_simultaneous_bursts_per_character": 1,
+      "lod_distance_studs": {
+        "full_quality_max": 35,
+        "reduced_quality_max": 70,
+        "minimal_quality_max": 110,
+        "hidden_beyond": 110
+      },
+      "full_quality": {
+        "triangle_budget": 3624,
+        "show_hero_stars": true,
+        "show_orbit_path": true,
+        "show_comet_tails": true,
+        "show_flame_shell_a": true,
+        "show_flame_shell_b": true,
+        "show_ground_sigil": true,
+        "show_collide_burst": true
+      },
+      "reduced_quality": {
+        "triangle_budget": 2800,
+        "show_hero_stars": true,
+        "show_orbit_path": true,
+        "show_comet_tails": true,
+        "show_flame_shell_a": true,
+        "show_flame_shell_b": false,
+        "show_ground_sigil": true,
+        "show_collide_burst": true,
+        "visible_star_shards": 6,
+        "visible_light_blades": 6,
+        "show_collision_flash": false,
+        "breathing_animation": false
+      },
+      "minimal_quality": {
+        "triangle_budget": 1232,
+        "show_hero_stars": true,
+        "show_orbit_path": true,
+        "show_comet_tails": false,
+        "show_flame_shell_a": false,
+        "show_flame_shell_b": false,
+        "show_ground_sigil": false,
+        "show_collide_burst": false
+      },
+      "mobile_priority": [
+        "Preserve the ice North Star silhouette",
+        "Preserve the golden Sun Star silhouette",
+        "Preserve the overhead orbit",
+        "Preserve the collision spectacle",
+        "Reduce overlapping transparent flame surfaces first",
+        "Measure actual GPU frame time and draw calls on low-end phones"
+      ]
+    }
+  },
+  "visual_acceptance_criteria": {
+    "star_a_and_star_b_have_distinct_silhouettes": true,
+    "star_a_has_exactly_8_points": true,
+    "star_b_has_exactly_12_curled_rays": true,
+    "orbit_path_has_exactly_8_mounted_stars": true,
+    "ground_sigil_has_exactly_8_star_nodes": true,
+    "ground_sigil_has_exactly_8_ticks": true,
+    "collision_has_exactly_8_star_shards_at_full_quality": true,
+    "collision_has_exactly_12_light_blades_at_full_quality": true,
+    "flame_shells_are_volumetric_meshes": true,
+    "character_face_remains_visible": true,
+    "character_body_remains_readable": true,
+    "no_large_opaque_geometry_in_front_of_character": true,
+    "no_flat_particle_card_appearance": true,
+    "no_realistic_fire_or_smoke": true,
+    "no_texture_based_light_rays": true,
+    "premium_ice_and_gold_color_identity": true,
+    "matches_existing_low_poly_lift_vfx_style": true,
+    "total_triangles_under_4000": true
+  }
+}

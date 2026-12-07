@@ -1,25 +1,28 @@
--- NorthStarFX (ModuleScript, ReplicatedStorage.Shared.VFX.NorthStarFX). CLIENT ONLY. (7 Dec 2026, worker north-star)
--- The NORTH STAR limited aura's own layers, on top of AuraVFX's "north_star" preset. Made in Blender to a Gemini design
--- sheet (skill roblox-3d-model-from-sheet; vault GYM ARC/Art/NorthStar: sheet, build_spec.json, build_northstar.py,
--- render_flipbooks.py). Numbers from build_spec.json:
---   STAR CROWN     8-point ice star + gold gem (MeshParts, GymAssets.NorthStarVFX), 0.95 x head over the head top, spins
---                  22 deg/s, bobs 0.08 over 2.4 s; a soft warm light (your own only)
---   HALO RING      ring r 1.05 + 8 stars, 0.40 under the crown centre, spins -45 deg/s, tilted 6 deg
---   CONSTELLATION  6 stars + lines (Blender render) on a Beam behind the back (z +1.15, y +0.45 from the torso), sways
---   STAR TRAIL     a Trail on each hand (white -> gold -> ice blue), 0.45 s
---   STARDUST       twinkles / dots / 8-point stars rising round the body (2x2 atlas, random cell)
---   STARBURST      on Burst (a record, the pump at 100%, equipping): 0-0.25 s the crown charges (x1.25, spins 90/s), then
---                  the 16-frame starburst (0.95 s) + stardust flying out, the crown spins 360/s and slows back to 22/s
--- Budget (phones): 4 meshes + 4 small ones (672 tris), 1 beam, 2 trails, 2-3 emitters at 2-6 /s; others x0.5, phones x0.5.
--- LOD (same as AuraVFX): 0 full; 1 crown + halo only (no emitters, trails, constellation); 2 nothing.
--- Rules kept: nothing covers the face (the crown floats over the head, the constellation is behind the body), no ViewportFrames,
--- no flicker (no coplanar faces: the gold gem sits proud of the ice everywhere, checked in Blender), Reduced Motion = no
--- burst flash; the stars still orbit at half speed (owner: a still star "is just there physically solid").
--- v2 (owner, 7 Dec: "the vfx sucks. we gotta make all vfx in blender and not just the star"): North Star is now its
--- OWN whole aura (AuraClient builds this instead of AuraVFX for north_star): two different Blender stars (ice star A,
--- gold SUN star B, GymAssets.NorthStarVFX Sun_*) circling each other on a tilted path round the head, Blender glow +
--- flare per star, Blender comet trails, a Blender AURA FLAME loop round the body, a Blender GROUND SIGIL under the feet
--- and the Blender collide-flash STARBURST v2 (render_v2.py).
+-- NorthStarFX (ModuleScript, ReplicatedStorage.Shared.VFX.NorthStarFX). CLIENT ONLY. v3 MESH (7 Dec 2026, worker north-star)
+-- NORTH STAR, the 799 R$ numbered limited aura, is its OWN whole aura (AuraClient builds this instead of AuraVFX).
+-- Owner, 7 Dec: "2 stars revolving around each other and the center of the pivot is the players head and it will show the
+-- path ... it has to look INSANE", "it should revolve curvely ... the path will be tilted and the 2 stars should look
+-- different", "it look just like a part floating", "the vfx sucks. we gotta make all vfx in blender", and on the lift VFX:
+-- "these vfx made in blender (the lifting vfx) was so good, i rate it the best one in game rn".
+-- So, like the lift VFX, every layer is a low-poly Blender MESH (vault GYM ARC/Art/NorthStar: sheet/northstar_meshvfx_sheet_
+-- chatgpt.png, sheet/meshvfx_build_spec.json, build_ns_meshvfx.py; star A = build_northstar.py), tinted Neon / ForceField,
+-- animated by the spec's timing keys:
+--   STAR A    the ice 8-point North Star with its gold gem (Crown_*), rolls 40 deg/s, a small Blender glow behind it
+--   STAR B    the gold SUN: faceted core + 12 curled flame rays (NS_SunCore / NS_SunRays), spins -220 deg/s
+--   BINARY    the pair's centre rides a TILTED path round the head; the two stars circle each other across it (each draws a
+--             coil); the PATH is drawn: a crested ring with 8 mounted gold stars (NS_PathRing / NS_PathStars), turning 20/s
+--   TAILS     a curved crystal comet blade behind each star (NS_Tail), aimed along its real motion, ice / gold
+--   SHELLS    two open-front crystal flame shells round the body (NS_ShellA 3 tongues, NS_ShellB 5) with gold star crests,
+--             ForceField, faint (opacity 0.22 / 0.14) and breathing; the face and body stay visible
+--   SIGIL     a raised ring under the feet with 8 gold star nodes and 8 ticks (NS_Sigil*), kept 0.11 over the floor by a ray
+--   COLLIDE   on Burst (a record, the pump at 100%, equipping) and every 9 s: the stars spiral in and MEET (a 6-axis crystal
+--             flash, NS_Flash), then a crown shock ring (NS_CrownRing) drops round the waist while 8 gold star shards
+--             (NS_Shard) and 12 ice light blades (NS_Blade) fly out; the stars re-form. Timing = the spec's 4 frames.
+-- Budget: 3,776 tris (spec limit 4,000), 0 particle emitters, 1 light (your own), 2 glow sprites, 2 hand trails.
+-- Phones and others' auras: no ShellB, 6 blades, 6 shards (the spec's reduced quality).
+-- LOD (same as AuraVFX): 0 full; 1 stars + path + tails only; 2 nothing.
+-- Reduced Motion: half speed, no collide burst; it never freezes (owner: a still star "is just there physically solid").
+-- No ViewportFrames; no coplanar faces (every piece is a closed solid, the sigil floats 0.11 over the floor).
 -- API: local h = NorthStarFX.Build(character, { others = bool }); h:SetPower(0..1); h:SetLOD(0..2); h:Burst(); h:Destroy()
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -32,70 +35,73 @@ NorthStarFX.__index = NorthStarFX
 
 local function id(n) return "rbxassetid://" .. n end
 NorthStarFX.Images = {
-	burst = id(73179600584856),         -- 4x4, 16 frames, 512 px
-	twinkle = id(138694354534250),      -- 4x4, 16 frames, 512 px
-	dust = id(86598969394455),          -- 2x2 atlas, 256 px
-	trail = id(99644621298893),         -- 512 x 64
-	constellation = id(136668341235927), -- 512 x 256
-	-- v2 (owner, 7 Dec: "we gotta make all vfx in blender and not just the star"): every layer below is an EEVEE render
-	-- with Blender bloom (render_v2.py; pack_v2.py only keys black to alpha and packs the 4x4 sheets)
-	glowA = id(132807774735603), glowB = id(135048809444812),       -- ice / gold bloom round each star, 512
-	flareA = id(95206565131392), flareB = id(104881386666180),   -- lens-flare cross + ring, 512
-	trailA = id(79854317084537), trailB = id(130924528936066), -- comet strips with star specks, 512 x 128
-	sigil = id(73015945377896),                           -- ground constellation ring, 512
-	flame = id(100504434810060),                           -- AURA FLAME loop, 4x4 16 frames, 1024
-	burst2 = id(84482610491136),                         -- the two stars collide, flash, ring + sparks, 4x4 16 frames
+	glowA = id(132807774735603), -- Blender EEVEE bloom (render_v2.py), ice
+	glowB = id(135048809444812), -- gold
+	trailA = id(79854317084537), -- Blender comet strip, for the hand trails
 }
 local SPEC = {
-	headWidth = 1.2, crownUp = 0.95, haloDown = 0.40, crownSpin = 22, haloSpin = -45, haloTilt = 6,
-	bob = 0.08, bobPeriod = 2.4, backZ = 1.15, backY = 0.45, backW = 3.4, backH = 1.45,
-	charge = 0.25, burstLife = 0.95, spinPeak = 360,
-	-- BINARY STARS (owner, 7 Dec): the pair's centre rides a ring of orbitR x head round the head centre (raised
-	-- orbitUp), tilted `tilt` deg front-up, the tilt swinging +-`wobble` deg over wobblePeriod s; one lap = orbitPeriod s.
-	-- The two stars circle each other pairR x head from that centre (one turn = pairPeriod s): each draws a coil.
+	headWidth = 1.2, bodyHeight = 5.0, bodyWidth = 2.2,
+	-- the binary orbit (owner's design; path radius / tilt in head units)
 	orbitR = 2.0, orbitUp = 0.35, tilt = 28, wobble = 14, wobblePeriod = 7, orbitPeriod = 3.4,
-	pairR = 0.55, pairPeriod = 1.0, pairBias = 1.15, -- B (the small one) swings a little wider
-	starA = 0.56, starB = 0.40, rollA = 40, rollB = -220, trailLife = 0.9, pathT = 0.55,
-	glowA = 3.2, glowB = 2.4, flareA = 3.6, flareB = 2.6, -- glow / flare sprite sizes, x head
+	pairR = 0.55, pairPeriod = 1.0, pairBias = 1.15,
+	starA = 0.56, starB = 1.0, rollA = 40, rollB = -220, pathSpin = 20,
+	glowA = 2.6, glowB = 2.2,
+	shellBreathe = 0.035, shellPeriod = 1.8, shellSway = 5, sigilSpin = 12, sigilUp = 0.11,
+	charge = 0.55, autoEvery = 9,
 }
--- piece -> material and colour (sheet tones; gold light is the glowing core)
-local LOOK = {
-	-- (Play check, 7 Dec: the sheet's pale ice read pure white in the gym light) one step deeper than the sheet, so the
-	-- star reads ICE blue next to the gold gem
-	Crown_IceL = { Enum.Material.SmoothPlastic, Color3.fromHex("#BDE6FF") },
-	Crown_IceM = { Enum.Material.SmoothPlastic, Color3.fromHex("#7FC6F0") },
-	Crown_IceD = { Enum.Material.SmoothPlastic, Color3.fromHex("#3E86C8") },
-	Crown_GoldL = { Enum.Material.Neon, Color3.fromHex("#FFD04A") },
-	Crown_GoldM = { Enum.Material.Neon, Color3.fromHex("#FFB627") }, -- (owner: "dont glow or anything") the gem glows
-	Crown_GoldD = { Enum.Material.SmoothPlastic, Color3.fromHex("#C8740E") },
-	Halo_Ring = { Enum.Material.Neon, Color3.fromHex("#FFC94D"), 0.15 }, -- (Play check: a paler gold blew out to a white bar)
-	Halo_Stars = { Enum.Material.Neon, Color3.fromHex("#FFD86B") },
+local C = Color3.fromHex
+local NEON, FF, SP = Enum.Material.Neon, Enum.Material.ForceField, Enum.Material.SmoothPlastic
+-- piece -> { material, colour }: one step deeper than the spec's pale tones (Play check 7 Dec: pale Neon reads white)
+local LOOK_A = {
+	Crown_IceL = { SP, C("#BDE6FF") }, Crown_IceM = { SP, C("#7FC6F0") }, Crown_IceD = { SP, C("#3E86C8") },
+	Crown_GoldL = { NEON, C("#FFD04A") }, Crown_GoldM = { NEON, C("#FFB627") }, Crown_GoldD = { SP, C("#C8740E") },
 }
-local GOLD, ICE, WHITE = Color3.fromHex("#FFE999"), Color3.fromHex("#A8E2FF"), Color3.new(1, 1, 1)
--- star B: the gold SUN star (same Blender star, gold body, white-hot gem) so the two look different
-local LOOK_B = {
-	Crown_IceL = { Enum.Material.Neon, Color3.fromHex("#FFC23D") },
-	Crown_IceM = { Enum.Material.SmoothPlastic, Color3.fromHex("#FFA514") },
-	Crown_IceD = { Enum.Material.SmoothPlastic, Color3.fromHex("#D0690A") },
-	Crown_GoldL = { Enum.Material.Neon, Color3.fromHex("#FFF6D8") },
-	Crown_GoldM = { Enum.Material.Neon, Color3.fromHex("#FFE7A0") },
-	Crown_GoldD = { Enum.Material.SmoothPlastic, Color3.fromHex("#FFD36A") },
+local LOOK_B = { NS_SunCore = { NEON, C("#FFE7A0") }, NS_SunRays = { NEON, C("#FFB627") } }
+local GOLD, ICE, WHITE = C("#FFE999"), C("#A8E2FF"), Color3.new(1, 1, 1)
+local PIECE = {
+	NS_PathRing = { NEON, C("#7FC6F0") }, NS_PathStars = { NEON, C("#FFC94D") },
+	NS_ShellA = { FF, C("#A8E2FF") }, NS_ShellAStars = { NEON, C("#FFC94D") },
+	NS_ShellB = { FF, C("#82C8F4") }, NS_ShellBStars = { NEON, C("#FFC94D") },
+	NS_SigilRing = { NEON, C("#7FC6F0") }, NS_SigilStars = { NEON, C("#FFC94D") }, NS_SigilTicks = { NEON, C("#DDF5FF") },
+	NS_CrownRing = { NEON, C("#FFC94D") }, NS_Shard = { NEON, C("#FFC94D") }, NS_Blade = { NEON, C("#7FC6F0") },
+	NS_Flash = { NEON, WHITE },
 }
-local LOOK_SUN = {
-	Sun_Core = { Enum.Material.Neon, Color3.fromHex("#FFE7A0") },
-	Sun_Rays = { Enum.Material.SmoothPlastic, Color3.fromHex("#FFA514") },
-	Sun_Ring = { Enum.Material.Neon, Color3.fromHex("#FF8A1A") },
-}
-local PATH_COLOUR = Color3.fromHex("#CFEBFF")
-local function CS(list) local k = {} for _, c in list do table.insert(k, ColorSequenceKeypoint.new(c[1], Color3.fromHex(c[2]))) end return ColorSequence.new(k) end
-local TRAIL_A = CS({ { 0, "#FFFFFF" }, { 0.35, "#A8E2FF" }, { 1, "#3A7BD5" } }) -- ice
-local TRAIL_B = CS({ { 0, "#FFFFFF" }, { 0.35, "#FFE999" }, { 1, "#FF9A1F" } }) -- gold
+local TAIL_A, TAIL_B = { NEON, C("#7FC6F0") }, { NEON, C("#FFB627") }
 local OTHERS_SHARE, PHONE_SHARE = 0.5, 0.5
 
-local function NS(pts)
-	local k = {}
-	for _, p in pts do table.insert(k, NumberSequenceKeypoint.new(p[1], p[2], p[3] or 0)) end
-	return NumberSequence.new(k)
+-- the spec's timing keys {t, sx, sy, sz, opacity}; t on the spec's clock (collide at 1.0 s)
+local K = {
+	star = { { 0, 1, 1, 1, 1 }, { 0.65, 1.05, 1.05, 1.05, 1 }, { 0.92, 1.16, 1.16, 1.16, 1 }, { 1.0, 1.22, 1.22, 1.22, 1 }, { 1.08, 0.35, 0.35, 0.35, 0 },
+		{ 1.55, 0.35, 0.35, 0.35, 0 }, { 1.72, 0.8, 0.8, 0.8, 0.75 }, { 1.95, 1, 1, 1, 1 } },
+	path = { { 0, 1, 1, 1, 0.8 }, { 0.7, 1, 1, 1, 0.95 }, { 1.0, 1, 1, 1, 1 }, { 1.12, 1.08, 1.08, 1.08, 0.25 }, { 1.55, 1.08, 1.08, 1.08, 0.1 }, { 1.95, 1, 1, 1, 0.8 } },
+	tail = { { 0, 0.65, 0.85, 0.85, 0.65 }, { 0.4, 1, 1, 1, 0.85 }, { 0.92, 1.25, 1.1, 1.1, 1 }, { 1.0, 0.65, 1, 1, 0.85 }, { 1.12, 0.1, 0.3, 0.3, 0 },
+		{ 1.55, 0.1, 0.3, 0.3, 0 }, { 1.72, 0.4, 0.7, 0.7, 0.4 }, { 1.95, 0.65, 0.85, 0.85, 0.65 } },
+	shellA = { { 0, 0.9, 0.92, 0.9, 0.22 }, { 0.65, 0.96, 1, 0.96, 0.4 }, { 0.95, 1, 1.05, 1, 0.65 }, { 1.06, 1.08, 1.12, 1.08, 0.85 }, { 1.3, 1.12, 1.08, 1.12, 0.5 },
+		{ 1.55, 1.05, 1, 1.05, 0.28 }, { 2.2, 0.9, 0.92, 0.9, 0.22 } },
+	shellB = { { 0, 0.92, 0.9, 0.92, 0.14 }, { 0.65, 1, 0.98, 1, 0.25 }, { 0.95, 1.02, 1.05, 1.02, 0.42 }, { 1.06, 1.08, 1.1, 1.08, 0.6 }, { 1.3, 1.18, 1.03, 1.18, 0.35 },
+		{ 1.55, 1.1, 0.98, 1.1, 0.18 }, { 2.2, 0.92, 0.9, 0.92, 0.14 } },
+	sigil = { { 0, 1, 1, 1, 0.65 }, { 0.7, 1.025, 1, 1.025, 0.85 }, { 1.0, 1.05, 1, 1.05, 1 }, { 1.12, 1.1, 1, 1.1, 1 }, { 1.55, 1.04, 1, 1.04, 0.8 }, { 2.2, 1, 1, 1, 0.65 } },
+	flash = { { 0.98, 0.05, 0.05, 0.05, 0 }, { 1.0, 0.5, 0.5, 0.5, 1 }, { 1.04, 1.5, 1.5, 1.5, 1 }, { 1.08, 1.8, 1.8, 1.8, 0.65 }, { 1.12, 2, 2, 2, 0 } },
+	crown = { { 1.08, 0.08, 0.35, 0.08, 0 }, { 1.12, 0.18, 0.65, 0.18, 1 }, { 1.25, 0.7, 1, 0.7, 1 }, { 1.4, 1, 0.85, 1, 0.8 }, { 1.55, 1.3, 0.5, 1.3, 0.4 }, { 1.78, 1.5, 0.2, 1.5, 0 } },
+	shard = { { 1.08, 0.05, 0.05, 0.05, 0 }, { 1.12, 0.4, 0.4, 0.4, 1 }, { 1.28, 1, 1, 1, 1 }, { 1.45, 0.85, 0.85, 0.85, 0.9 }, { 1.55, 0.65, 0.65, 0.65, 0.65 }, { 1.82, 0.1, 0.1, 0.1, 0 } },
+	blade = { { 1.08, 0.05, 0.05, 0.05, 0 }, { 1.12, 0.6, 0.35, 0.6, 1 }, { 1.24, 1, 1, 1, 1 }, { 1.4, 0.75, 1.3, 0.75, 0.8 }, { 1.55, 0.4, 0.85, 0.4, 0.35 }, { 1.7, 0.05, 0.2, 0.05, 0 } },
+}
+local SHARD_EL = { 25, -10, 18, -15, 25, -10, 18, -15 }
+local BLADE_EL = { 55, 20, -15, -35, 15, 40, 55, 20, -15, -35, 15, 40 }
+local BLADE_LEN = { 1, 0.65, 0.85, 1, 0.65, 0.85, 1, 0.65, 0.85, 1, 0.65, 0.85 }
+
+local function sample(keys, t: number): (Vector3, number)
+	if t <= keys[1][1] then local k = keys[1] return Vector3.new(k[2], k[3], k[4]), k[5] end
+	for i = 1, #keys - 1 do
+		local a, b = keys[i], keys[i + 1]
+		if t <= b[1] then
+			local x = (t - a[1]) / (b[1] - a[1])
+			x = x * x * (3 - 2 * x)
+			return Vector3.new(a[2] + (b[2] - a[2]) * x, a[3] + (b[3] - a[3]) * x, a[4] + (b[4] - a[4]) * x), a[5] + (b[5] - a[5]) * x
+		end
+	end
+	local k = keys[#keys]
+	return Vector3.new(k[2], k[3], k[4]), k[5]
 end
 local function reducedMotion(): boolean
 	local ok, Theme = pcall(require, Shared.UI.Theme)
@@ -110,275 +116,134 @@ local function localFolder(): Folder
 	end
 	return f :: Folder
 end
-local function emitter(parent, props)
-	local e = Instance.new("ParticleEmitter")
-	e.LightInfluence = 0
-	e.Rate = 0
-	for k, v in props do e[k] = v end
-	e.Parent = parent
-	return e
-end
 local function template(): Model?
 	local assets = ReplicatedStorage:FindFirstChild("GymAssets")
 	return assets and assets:FindFirstChild("NorthStarVFX") :: Model?
 end
+local function ease(x) return 1 - (1 - x) ^ 3 end
 
 function NorthStarFX.Build(character: Model, opts)
 	local head = character:FindFirstChild("Head") :: BasePart?
 	local hrp = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local src = template()
-	if not head or not hrp or not src then return nil end
-	local self = setmetatable({ _owned = {}, _conns = {}, _power = 0.15, _lod = 0, _share = 1, _burstAt = -1, _spin = 0,
-		_haloSpin = 0, _calm = reducedMotion() }, NorthStarFX)
+	if not head or not hrp or not src or not src:FindFirstChild("NS_SunCore", true) then return nil end
+	local self = setmetatable({ _owned = {}, _conns = {}, _power = 0.15, _lod = 0, _share = 1, _burstAt = -100,
+		_calm = reducedMotion() }, NorthStarFX)
 	local function own(x) table.insert(self._owned, x); return x end
 	if UserInputService.TouchEnabled then self._share = PHONE_SHARE end
 	local okLow, LowEnd = pcall(require, Shared.LowEnd)
 	if okLow and LowEnd.IsLowEnd() then self._share = PHONE_SHARE end
 	self._others = opts and opts.others or false
 	if self._others then self._share *= OTHERS_SHARE end
+	local reduced = self._share < 1
 
-	-- size from the head (the spec's head is 1.2 wide); big alters have big heads
+	-- sizes: head things from the head (spec head 1.2), body things from the body (spec 5 x 2.2)
 	local k = math.clamp(head.Size.X / SPEC.headWidth, 0.7, 3)
-	self._k, self._head, self._hrp = k, head, hrp
+	local ext = character:GetExtentsSize()
+	local kb = math.clamp(math.max(ext.Y / SPEC.bodyHeight, ext.X / SPEC.bodyWidth), 0.7, 3)
+	self._k, self._kb = k, kb
 
-	-- BINARY STARS (owner, 7 Dec 2026): "2 stars revolving around each other and the center of the pivot is the players
-	-- head and it will show the path where it revolves around too and it has to look INSANE", then "it shouldnt revolve
-	-- straightly, it should revolve curvely and also the path where it revolves will be tilted and the 2 stars should look
-	-- different". So: the PAIR's centre rides a TILTED ring round the head (the path, drawn faint), and the two stars circle
-	-- each other round that centre across the ring, so each draws a coil round the path (a double helix: their trails).
-	--   star A = the ice North Star (the Blender star: ice body, gold gem), bigger, rolls slowly, ice trail
-	--   star B = a gold sun star (same mesh, gold body, white-hot gem), smaller, spins fast, gold trail
-	-- Anchored MeshPart clones moved every frame (never welded: no physics, they fly freely). Each star faces the camera.
 	local rig = own(Instance.new("Model"))
-	rig.Name = "NorthStarCrown"
-	-- the star's centre = the middle of the box round all Crown_* pieces (each tone piece's pivot is its own box centre)
-	local function centreOf(prefix: string): CFrame?
-		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
-		for _, p in src:GetDescendants() do
-			if p:IsA("MeshPart") and string.sub(p.Name, 1, #prefix) == prefix then
-				lo, hi = lo:Min(p.Position - p.Size / 2), hi:Max(p.Position + p.Size / 2)
-			end
-		end
-		return if lo.X == math.huge then nil else CFrame.new((lo + hi) / 2)
+	rig.Name = "NorthStarAura"
+	local function piece(name: string, look, size: number?): BasePart?
+		local p = src:FindFirstChild(name, true)
+		if not (p and p:IsA("MeshPart")) then return nil end
+		local c = p:Clone()
+		c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow, c.Massless = true, false, false, false, false, true
+		c.Material, c.Color, c.Transparency = look[1], look[2], 0
+		pcall(function() c.DoubleSided = true end)
+		c.Size = p.Size * (size or 1)
+		c:SetAttribute("BaseX", c.Size.X); c:SetAttribute("BaseY", c.Size.Y); c:SetAttribute("BaseZ", c.Size.Z)
+		c.Parent = rig
+		return c
 	end
-	if not centreOf("Crown") then return nil end
-	-- prefix: which Blender pieces; turn: the piece's plane -> facing the camera (the sun was built flat in XY, which the
-	-- glb's Y-up turns to lie flat, so it is stood up 90 deg)
-	local function buildStar(scale: number, colours, prefix: string, turn: CFrame)
-		local list = {}
-		local centre = centreOf(prefix) :: CFrame
-		for _, p in src:GetDescendants() do
-			if p:IsA("MeshPart") and string.sub(p.Name, 1, #prefix) == prefix and colours[p.Name] then
-				local look = colours[p.Name]
-				local c = p:Clone()
-				c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow, c.Massless = true, false, false, false, false, true
-				c.Material, c.Color, c.Transparency = look[1], look[2], 0
-				-- (Play check: the gold gem's tone pieces drew inside-out, only their rims showed) both sides drawn
-				pcall(function() c.DoubleSided = true end)
-				c.Size = p.Size * k * scale
-				local rel = turn * centre:ToObjectSpace(p.CFrame)
-				local entry = { part = c, rel = rel.Rotation + rel.Position * k * scale }
-				entry.base, entry.baseRel = c.Size, entry.rel
-				table.insert(list, entry)
-				c.Parent = rig
-			end
-		end
-		return list
-	end
-	self._starA = buildStar(SPEC.starA, LOOK, "Crown", CFrame.new())
-	-- star B = the Blender SUN star (round core + 12 curled flame rays + a ring); before its mesh is in, the gold crown
-	if centreOf("Sun_") then
-		self._starB = buildStar(SPEC.starB * 1.35, LOOK_SUN, "Sun_", CFrame.Angles(math.rad(90), 0, 0))
-	else
-		self._starB = buildStar(SPEC.starB, LOOK_B, "Crown", CFrame.new())
-	end
-	local crownParts = table.clone(self._starA)
-	for _, e in self._starB do table.insert(crownParts, e) end
-	-- the PATH: the Blender halo ring scaled to the orbit (thin, faint, tilted with the orbit)
-	local haloParts = {}
+	local function base(p: BasePart): Vector3 return Vector3.new(p:GetAttribute("BaseX"), p:GetAttribute("BaseY"), p:GetAttribute("BaseZ")) end
+
+	-- STAR A: the Blender ice star (tone pieces around their shared centre), STAR B: the Blender sun
+	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
 	for _, p in src:GetDescendants() do
-		if p:IsA("MeshPart") and p.Name == "Halo_Ring" then
-			local c = p:Clone()
-			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow, c.Massless = true, false, false, false, false, true
-			c.Material, c.Color, c.Transparency = Enum.Material.Neon, PATH_COLOUR, SPEC.pathT
-			pcall(function() c.DoubleSided = true end)
-			local f = SPEC.orbitR * k / 1.05
-			c.Size = Vector3.new(p.Size.X * f, p.Size.Y * k, p.Size.Z * f)
-			table.insert(haloParts, { part = c, rel = CFrame.new() })
-			c.Parent = rig
+		if p:IsA("MeshPart") and string.sub(p.Name, 1, 5) == "Crown" then lo, hi = lo:Min(p.Position - p.Size / 2), hi:Max(p.Position + p.Size / 2) end
+	end
+	local centreA = CFrame.new((lo + hi) / 2)
+	self._starA = {}
+	for _, p in src:GetDescendants() do
+		if p:IsA("MeshPart") and LOOK_A[p.Name] then
+			local c = piece(p.Name, LOOK_A[p.Name], k * SPEC.starA) :: BasePart
+			local rel = centreA:ToObjectSpace(p.CFrame)
+			table.insert(self._starA, { part = c, rel = rel.Rotation + rel.Position * k * SPEC.starA })
 		end
 	end
-	self._crown, self._halo = crownParts, haloParts
-	local function partOf(list, name) for _, e in list do if e.part.Name == name then return e.part end end return list[1] and list[1].part end
-	local glowA, glowB = partOf(self._starA, "Crown_GoldL"), partOf(self._starB, "Sun_Core")
-	local glow = glowA
-	if glowA and not self._others then
-		local light = Instance.new("PointLight")
-		light.Color, light.Range, light.Brightness, light.Shadows = ICE:Lerp(GOLD, 0.5), 10 * k, 2, false
-		light.Parent = glowA
-		self._light = light
+	-- the sun was built flat in Blender XY (Roblox XZ: facing up): stood up to face -Z (the camera, after lookAt)
+	local STAND = CFrame.Angles(math.rad(90), 0, 0)
+	self._starB = {}
+	for _, n in { "NS_SunCore", "NS_SunRays" } do
+		local c = piece(n, LOOK_B[n], k * SPEC.starB)
+		if c then table.insert(self._starB, { part = c, rel = STAND }) end
 	end
-	-- twinkles round each star
-	self._sparkles = {}
-	for _, g in { glowA, glowB } do
-		if g then
-			table.insert(self._sparkles, emitter(g, {
-				Texture = NorthStarFX.Images.twinkle, LightEmission = 1, Brightness = 1.4,
-				FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-				Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-				Color = ColorSequence.new(WHITE, if g == glowA then ICE else GOLD), Size = NumberSequence.new(0.3 * k),
-				Lifetime = NumberRange.new(0.5, 0.8), Speed = NumberRange.new(0), Rotation = NumberRange.new(0, 90),
-			}))
-		end
+	-- the PATH (the spec ring is r 1.4: scaled to the orbit) and the two comet tails
+	local pathScale = SPEC.orbitR * k / 1.4
+	self._path = { piece("NS_PathRing", PIECE.NS_PathRing), piece("NS_PathStars", PIECE.NS_PathStars) }
+	for _, p in self._path do
+		local b = base(p)
+		p.Size = Vector3.new(b.X * pathScale, b.Y * k, b.Z * pathScale)
+		p:SetAttribute("BaseX", p.Size.X); p:SetAttribute("BaseY", p.Size.Y); p:SetAttribute("BaseZ", p.Size.Z)
 	end
-	self._crownSparkle = self._sparkles[1]
-	-- (owner, 7 Dec: "the north star rn dont glow or anything. it look just like a part floating") each star sits in a
-	-- soft bloom + a slowly turning lens-flare cross (BillboardGui sprites: no ViewportFrame, drawn behind the star mesh
-	-- by depth, LightInfluence 0 so the gym light never dims them)
+	self._tails = { piece("NS_Tail", TAIL_A, k * 1.2), piece("NS_Tail", TAIL_B, k * 1.0) }
+	-- glow behind each star (Blender bloom sprites) + a soft light (your own only)
 	self._glows = {}
-	for i, g in { glowA, glowB } do
-		if g then
-			local tint = if i == 1 then ICE else GOLD
+	for i, carrier in { self._starA[1] and self._starA[1].part, self._starB[1] and self._starB[1].part } do
+		if carrier then
 			local bb = Instance.new("BillboardGui")
 			bb.Name = "NorthStarGlow"
-			local size = (if i == 1 then SPEC.flareA else SPEC.flareB) * k
+			local size = (if i == 1 then SPEC.glowA else SPEC.glowB) * k
 			bb.Size = UDim2.fromScale(size, size)
-			bb.LightInfluence, bb.Brightness, bb.AlwaysOnTop, bb.ResetOnSpawn = 0, 2.2, false, false
-			bb.MaxDistance = 160
-			bb.Adornee = g
-			local glowImg = Instance.new("ImageLabel")
-			glowImg.BackgroundTransparency, glowImg.Image, glowImg.ImageColor3 = 1, if i == 1 then NorthStarFX.Images.glowA else NorthStarFX.Images.glowB, WHITE
-			local gs = (if i == 1 then SPEC.glowA else SPEC.glowB) / size * k
-			glowImg.AnchorPoint, glowImg.Position, glowImg.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(gs, gs)
-			glowImg.ImageTransparency = 0.15
-			glowImg.Parent = bb
-			local flare = Instance.new("ImageLabel")
-			flare.BackgroundTransparency, flare.Image, flare.ImageColor3 = 1, if i == 1 then NorthStarFX.Images.flareA else NorthStarFX.Images.flareB, WHITE
-			flare.AnchorPoint, flare.Position, flare.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1)
-			flare.Parent = bb
-			bb.Parent = g
-			table.insert(self._glows, { bb = bb, glow = glowImg, flare = flare, phase = (i - 1) * 0.5 })
+			bb.LightInfluence, bb.Brightness, bb.AlwaysOnTop, bb.ResetOnSpawn, bb.MaxDistance = 0, 1.6, false, false, 160
+			bb.Adornee = carrier
+			local img = Instance.new("ImageLabel")
+			img.BackgroundTransparency, img.Size, img.Image = 1, UDim2.fromScale(1, 1), if i == 1 then NorthStarFX.Images.glowA else NorthStarFX.Images.glowB
+			img.ImageTransparency = 0.3
+			img.Parent = bb
+			bb.Parent = carrier
+			table.insert(self._glows, { bb = bb, img = img })
 		end
 	end
-	-- the TRAILS that draw each star's coil: carried by an invisible anchored part per star (its two attachments sit
-	-- across the orbit plane; FaceCamera turns the ribbon to the viewer)
-	self._starTrails = {}
-	self._carriers = {}
-	for i, colours in { TRAIL_A, TRAIL_B } do
-		local carrier = Instance.new("Part")
-		carrier.Name = "NorthStarTrail" .. i
-		carrier.Size = Vector3.new(0.1, 0.1, 0.1)
-		carrier.Transparency = 1
-		carrier.Anchored, carrier.CanCollide, carrier.CanQuery, carrier.CanTouch, carrier.CastShadow = true, false, false, false, false
-		local w = (if i == 1 then 0.34 else 0.26) * k
-		local t0a, t1a = Instance.new("Attachment"), Instance.new("Attachment")
-		t0a.Position, t1a.Position = Vector3.new(0, w / 2, 0), Vector3.new(0, -w / 2, 0)
-		t0a.Parent, t1a.Parent = carrier, carrier
-		local tr = Instance.new("Trail")
-		tr.Attachment0, tr.Attachment1 = t0a, t1a
-		tr.Texture, tr.TextureMode, tr.TextureLength = if i == 1 then NorthStarFX.Images.trailA else NorthStarFX.Images.trailB, Enum.TextureMode.Stretch, 1
-		tr.Lifetime, tr.MinLength, tr.FaceCamera = SPEC.trailLife, 0.05, true
-		tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 2
-		tr.WidthScale = NS({ { 0, 1 }, { 1, 0.15 } })
-		tr.Transparency = NS({ { 0, 0 }, { 0.6, 0.45 }, { 1, 1 } })
-		tr.Color = ColorSequence.new(WHITE) -- the colour is in the Blender strip
-		tr.Parent = carrier
-		carrier.Parent = rig
-		table.insert(self._starTrails, tr)
-		table.insert(self._carriers, carrier)
+	if not self._others and self._starA[1] then
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Shadows = ICE:Lerp(GOLD, 0.5), 10 * k, 1.6, false
+		light.Parent = self._starA[1].part
+		self._light = light
 	end
+
+	-- body: the two crystal flame shells (ShellB not on phones / others) and the ground sigil
+	self._shellA = { piece("NS_ShellA", PIECE.NS_ShellA, kb), piece("NS_ShellAStars", PIECE.NS_ShellAStars, kb) }
+	self._shellB = if reduced then {} else { piece("NS_ShellB", PIECE.NS_ShellB, kb), piece("NS_ShellBStars", PIECE.NS_ShellBStars, kb) }
+	self._sigil = { piece("NS_SigilRing", PIECE.NS_SigilRing, kb), piece("NS_SigilStars", PIECE.NS_SigilStars, kb), piece("NS_SigilTicks", PIECE.NS_SigilTicks, kb) }
+	-- the shells' and sigil's tone pieces share one origin in Blender: keep each piece's offset from the shell's box
+	local function offsets(list, ref: string)
+		local r = src:FindFirstChild(ref, true) :: BasePart
+		local out = {}
+		for _, p in list do
+			local o = src:FindFirstChild(p.Name, true) :: BasePart
+			out[p] = (o.Position - r.Position) * kb
+		end
+		return out
+	end
+	self._offA = offsets(self._shellA, "NS_ShellA")
+	self._offB = offsets(self._shellB, "NS_ShellA")
+	self._offS = offsets(self._sigil, "NS_SigilRing")
+	self._shellFoot = (src:FindFirstChild("NS_ShellA", true) :: BasePart).Size.Y / 2 * kb -- the shell's centre over the feet
+
+	-- the COLLIDE burst pieces (made once, hidden until a burst)
+	self._flash = piece("NS_Flash", PIECE.NS_Flash, k)
+	self._crown = piece("NS_CrownRing", PIECE.NS_CrownRing, kb)
+	self._shards, self._blades = {}, {}
+	for i = 1, (if reduced then 6 else 8) do table.insert(self._shards, piece("NS_Shard", PIECE.NS_Shard, k)) end
+	for i = 1, (if reduced then 6 else 12) do table.insert(self._blades, piece("NS_Blade", PIECE.NS_Blade, k * BLADE_LEN[i])) end
+	for _, p in { self._flash, self._crown, table.unpack(self._shards) } do p.Transparency = 1 end
+	for _, p in self._blades do p.Transparency = 1 end
 	rig.Parent = localFolder()
 
-	-- the body box (feet to shoulders, like AuraVFX) for the stardust; welded to the root, outside the character
-	local ext = character:GetExtentsSize()
-	-- (Play check: at 3.4 x head it read as a small print on a big lifter's shirt) the constellation spans past the
-	-- shoulders and floats off the back
-	self._backW = math.max(SPEC.backW * k, ext.X * 1.25)
-	self._backH = self._backW * (SPEC.backH / SPEC.backW)
-	self._backZ = math.max(SPEC.backZ * k, ext.Z * 0.5 + 0.9)
-	local box = own(Instance.new("Part"))
-	box.Name = "NorthStarBox"
-	box.Size = Vector3.new(math.max(ext.X * 0.8, 1) + 1.2, ext.Y * 0.62, math.max(ext.Z * 0.8, 1) + 1.2)
-	box.Transparency = 1
-	box.CanCollide, box.CanQuery, box.CanTouch, box.Massless, box.CastShadow = false, false, false, true, false
-	box.CFrame = hrp.CFrame * CFrame.new(0, -ext.Y * 0.12, 0)
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1 = hrp, box
-	weld.Parent = box
-	box.Parent = localFolder()
-	self._dust = emitter(box, {
-		Texture = NorthStarFX.Images.dust, LightEmission = 1, Brightness = 1.2,
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-		FlipbookFramerate = NumberRange.new(0), FlipbookStartRandom = true,
-		Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.5, GOLD), ColorSequenceKeypoint.new(1, ICE) }),
-		Size = NS({ { 0, 0.05 * k }, { 0.25, 0.26 * k }, { 1, 0 } }),
-		Transparency = NS({ { 0, 0.1 }, { 1, 0.6 } }),
-		Lifetime = NumberRange.new(0.9, 1.6), Speed = NumberRange.new(0.3, 0.6),
-		EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(20, 20), Drag = 0.5,
-		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-35, 35),
-	})
-
-	-- AURA FLAME (Blender loop): ice-to-gold flame tongues with star specks licking up round the body. It replaces the
-	-- generic AuraVFX frost layers (North Star is its own whole aura since v2)
-	self._flame = emitter(box, {
-		Texture = NorthStarFX.Images.flame, LightEmission = 1, Brightness = 1.6,
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop,
-		FlipbookFramerate = NumberRange.new(18, 22), FlipbookStartRandom = true,
-		Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
-		Color = ColorSequence.new(WHITE),
-		Size = NS({ { 0, 1.3 * k }, { 0.4, 2.1 * k }, { 1, 1.2 * k } }),
-		Transparency = NS({ { 0, 1 }, { 0.15, 0.25 }, { 0.7, 0.45 }, { 1, 1 } }),
-		Lifetime = NumberRange.new(0.7, 1.1), Speed = NumberRange.new(1.6, 2.6),
-		EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(6, 6), Drag = 0.6,
-		Rotation = NumberRange.new(-8, 8), ZOffset = -0.4,
-	})
-	-- GROUND SIGIL (Blender): the constellation ring under the feet, a SurfaceGui on a thin invisible plate that a
-	-- downward ray keeps 0.09 over the floor (never coplanar with it: no flicker); turns slowly
-	local plate = own(Instance.new("Part"))
-	plate.Name = "NorthStarSigil"
-	local sig = math.max(ext.X * 2.4, 6 * k)
-	plate.Size = Vector3.new(sig, 0.1, sig)
-	plate.Transparency = 1
-	plate.Anchored, plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow = true, false, false, false, false
-	local sg = Instance.new("SurfaceGui")
-	sg.Face, sg.LightInfluence, sg.Brightness, sg.AlwaysOnTop = Enum.NormalId.Top, 0, 1.6, false
-	sg.SizingMode, sg.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
-	sg.MaxDistance = 140
-	local sigImg = Instance.new("ImageLabel")
-	sigImg.BackgroundTransparency, sigImg.Image, sigImg.ImageTransparency = 1, NorthStarFX.Images.sigil, 0.1
-	sigImg.AnchorPoint, sigImg.Position, sigImg.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1)
-	sigImg.Parent = sg
-	sg.Parent = plate
-	plate.Parent = localFolder()
-	self._sigil, self._sigilImg = plate, sigImg
-	local rayParams = RaycastParams.new()
-	rayParams.FilterType = Enum.RaycastFilterType.Exclude
-	rayParams.FilterDescendantsInstances = { character, localFolder() }
-	self._ray = rayParams
-
-	-- CONSTELLATION: one flat beam behind the back (FaceCamera off: a fixed plane, so it never turns over the face)
-	local back = own(Instance.new("Attachment"))
-	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	back.Name = "NorthStarBack"
-	back.Parent = hrp
-	a0.Parent, a1.Parent = hrp, hrp
-	self._a0, self._a1 = own(a0), own(a1)
-	local beam = own(Instance.new("Beam"))
-	beam.Texture = NorthStarFX.Images.constellation
-	beam.TextureMode = Enum.TextureMode.Stretch
-	beam.TextureLength, beam.TextureSpeed = 1, 0
-	beam.LightEmission, beam.LightInfluence, beam.Brightness = 1, 0, 1.6
-	beam.FaceCamera = false
-	beam.Segments = 1
-	beam.Width0, beam.Width1 = self._backH, self._backH
-	beam.Color = ColorSequence.new(WHITE)
-	beam.Transparency = NumberSequence.new(0.1)
-	beam.Attachment0, beam.Attachment1 = a0, a1
-	beam.Parent = hrp
-	self._beam = beam
-
-	-- STAR TRAILS on the hands (R15 hands, else R6 arms)
+	-- STAR TRAILS on the hands (Blender comet strip)
 	self._trails = {}
 	for _, handName in { "RightHand", "LeftHand", "Right Arm", "Left Arm" } do
 		local hand = character:FindFirstChild(handName)
@@ -393,147 +258,193 @@ function NorthStarFX.Build(character: Model, opts)
 			tr.Texture, tr.TextureMode, tr.TextureLength = NorthStarFX.Images.trailA, Enum.TextureMode.Stretch, 1
 			tr.Lifetime, tr.MinLength, tr.FaceCamera = 0.45, 0.1, true
 			tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 1.3
-			tr.WidthScale = NS({ { 0, 1 }, { 1, 0.07 } })
-			tr.Transparency = NS({ { 0, 0 }, { 0.7, 0.4 }, { 1, 1 } })
-			tr.Color = ColorSequence.new(WHITE)
+			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0.4), NumberSequenceKeypoint.new(1, 1) })
 			tr.Parent = hand
 			table.insert(self._trails, tr)
 		end
 	end
 
-	-- STARBURST: chest attachment, one-shot flipbook + a stardust ring flying out
-	local core = own(Instance.new("Attachment"))
-	core.Name = "NorthStarCore"
-	core.Position = Vector3.new(0, SPEC.backY * k * 0.75, 0)
-	core.Parent = hrp
-	self._burst = emitter(core, {
-		Texture = NorthStarFX.Images.burst2, LightEmission = 1, Brightness = 2.6,
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-		Color = ColorSequence.new(WHITE), Speed = NumberRange.new(0), LockedToPart = true, Rotation = NumberRange.new(0, 45),
-		-- (Play check: at body height it read as a faint chest flash) the record moment fills more than the body
-		Size = NumberSequence.new(math.max(9 * k, ext.Y * 1.7) / 2), Lifetime = NumberRange.new(SPEC.burstLife),
-		ZOffset = ext.Z * 0.5 + 0.5,
-	})
-	self._burstDust = emitter(core, {
-		Texture = NorthStarFX.Images.dust, LightEmission = 1, Brightness = 1.4,
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-		FlipbookFramerate = NumberRange.new(0), FlipbookStartRandom = true,
-		Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-		Color = ColorSequence.new(WHITE, ICE), Size = NS({ { 0, 0.3 * k }, { 1, 0 } }),
-		Lifetime = NumberRange.new(0.5, 0.8), Speed = NumberRange.new(4, 5), Drag = 3,
-		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
-	})
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	rayParams.FilterDescendantsInstances = { character, localFolder() }
 
-	-- every frame: the pair rides the tilted path round the head and the two stars circle each other across it (curvy:
-	-- each star draws a coil round the path), the constellation sways
 	local t0 = os.clock()
-	self._orbit, self._pair, self._rollA, self._rollB = 0, 0, 0, 0
+	local orbit, pair, rollA, rollB, pathSpin, sigilSpin = 0, 0, 0, 0, 0, 0
+	local prevA, prevB = nil, nil
+	local nextAuto = os.clock() + 2 + math.random() * SPEC.autoEvery
+	local function setT(p: BasePart?, opacity: number) if p then p.Transparency = 1 - math.clamp(opacity, 0, 1) end end
+	local function setS(p: BasePart?, s: Vector3) if p then p.Size = base(p) * s end end
 	table.insert(self._conns, RunService.RenderStepped:Connect(function(dt)
-		if self._lod >= 2 or not head.Parent then return end
-		local now = os.clock() - t0
-		local since = os.clock() - self._burstAt
-		-- burst: charge (0-0.25 s: the pair pulls in tight and speeds up), then it flies wide and settles back
-		local speed, pairR, starScale = 1, SPEC.pairR, 1
-		if since >= 0 and since < SPEC.charge then
-			local x = since / SPEC.charge
-			speed, pairR, starScale = 1 + 2 * x, SPEC.pairR * (1 - 0.6 * x), 1 + 0.25 * x
-		elseif since >= SPEC.charge and since < 1.6 then
-			local x = (since - SPEC.charge) / (1.6 - SPEC.charge)
-			local e = 1 - (1 - x) ^ 3
-			speed = 3 - 2 * e
-			pairR = SPEC.pairR * (0.4 + 1.6 * math.sin(math.min(1, x * 1.4) * math.pi) + 0.6 * e)
-			starScale = 1.25 - 0.25 * e
+		if self._lod >= 2 or not head.Parent or not hrp.Parent then return end
+		local now = os.clock()
+		local tl = now - t0
+		-- the burst clock: the spec's 0-1.0 s charge is squeezed into SPEC.charge s, the rest runs at the spec's pace
+		if self._lod == 0 and not self._calm and now >= nextAuto then
+			nextAuto = now + SPEC.autoEvery
+			self:Burst()
 		end
-		-- (owner, 7 Dec: "rn the star dont even move. its just there physically solid": his account has the game's Reduce
-		-- Motion On, which froze it) Reduced Motion only calms it: half speed, no burst flash; it never stands still
-		if self._calm then speed = 0.5 end
-		self._orbit = (self._orbit + dt * speed * 2 * math.pi / SPEC.orbitPeriod) % (2 * math.pi)
-		self._pair = (self._pair + dt * speed * 2 * math.pi / SPEC.pairPeriod) % (2 * math.pi)
-		self._rollA = (self._rollA + dt * SPEC.rollA * (if self._calm then 0.5 else 1)) % 360
-		self._rollB = (self._rollB + dt * SPEC.rollB * (if self._calm then 0.5 else 1)) % 360
-		local R = SPEC.orbitR * k
-		-- the path: tilted (front up, over the eyes), and the tilt itself slowly swings round so the path breathes in 3D
+		local since = now - self._burstAt
+		local ts = 3 -- idle: past every key
+		if since >= 0 and since < SPEC.charge then ts = since / SPEC.charge
+		elseif since >= SPEC.charge and since < SPEC.charge + 1.3 then ts = 1 + (since - SPEC.charge) end
+		local bursting = ts < 3
+		local speed = if self._calm then 0.5 else 1
+		local pairR = SPEC.pairR
+		if bursting and ts < 1 then -- charge: the pair spirals in and speeds up, they meet at 1.0
+			speed *= 1 + 2 * ts
+			pairR *= (1 - ts) ^ 1.5
+		elseif bursting and ts < 1.95 then
+			pairR *= ease(math.clamp((ts - 1.55) / 0.4, 0, 1))
+		end
+		orbit = (orbit + dt * speed * 2 * math.pi / SPEC.orbitPeriod) % (2 * math.pi)
+		pair = (pair + dt * speed * 2 * math.pi / SPEC.pairPeriod) % (2 * math.pi)
+		rollA = (rollA + dt * SPEC.rollA * speed) % 360
+		rollB = (rollB + dt * SPEC.rollB * speed) % 360
+		pathSpin = (pathSpin + dt * SPEC.pathSpin * speed) % 360
+		sigilSpin = (sigilSpin + dt * SPEC.sigilSpin * speed) % 360
+
+		-- the tilted path round the head (front up), its tilt slowly swinging so it breathes in 3D
 		local yaw = select(2, hrp.CFrame:ToEulerAnglesYXZ())
-		local wob = math.sin(now / SPEC.wobblePeriod * 2 * math.pi)
+		local wob = math.sin(tl / SPEC.wobblePeriod * 2 * math.pi)
 		local orbitRot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(math.rad(SPEC.tilt), 0, math.rad(SPEC.wobble * wob))
 		local c = head.Position + Vector3.new(0, SPEC.orbitUp * k, 0)
-		local th = self._orbit
-		local radial = orbitRot:VectorToWorldSpace(Vector3.new(math.cos(th), 0, math.sin(th)))
+		local radial = orbitRot:VectorToWorldSpace(Vector3.new(math.cos(orbit), 0, math.sin(orbit)))
 		local normal = orbitRot.UpVector
-		local pairC = c + radial * R
-		local ph = self._pair
-		local off = (radial * math.cos(ph) + normal * math.sin(ph)) * (pairR * k)
+		local pairC = c + radial * SPEC.orbitR * k
+		local off = (radial * math.cos(pair) + normal * math.sin(pair)) * (pairR * k)
 		local posA, posB = pairC + off, pairC - off * SPEC.pairBias
 		local cam = workspace.CurrentCamera
 		local camPos = if cam then cam.CFrame.Position else c + Vector3.new(0, 0, 10)
-		local pulse = math.sin(now * 2 * math.pi / 1.3)
-		local cfA = CFrame.lookAt(posA, camPos) * CFrame.Angles(0, 0, math.rad(self._rollA))
-		local cfB = CFrame.lookAt(posB, camPos) * CFrame.Angles(0, 0, math.rad(self._rollB))
-		local sA, sB = starScale * (1 + 0.05 * pulse), starScale * (1 - 0.08 * pulse)
+		local sS, oS = sample(K.star, ts)
+		local pulse = math.sin(tl * 2 * math.pi / 1.3)
+		local sA, sB = sS.X * (1 + 0.05 * pulse), sS.X * (1 - 0.06 * pulse)
+		local cfA = CFrame.lookAt(posA, camPos) * CFrame.Angles(0, 0, math.rad(rollA))
+		local cfB = CFrame.lookAt(posB, camPos) * CFrame.Angles(0, 0, math.rad(rollB))
 		for _, e in self._starA do
-			e.part.CFrame = cfA * (e.baseRel.Rotation + e.baseRel.Position * sA)
-			e.part.Size = e.base * sA
+			e.part.CFrame = cfA * (e.rel.Rotation + e.rel.Position * sA)
+			e.part.Size = base(e.part) * sA
+			setT(e.part, oS)
 		end
 		for _, e in self._starB do
-			e.part.CFrame = cfB * (e.baseRel.Rotation + e.baseRel.Position * sB)
-			e.part.Size = e.base * sB
+			e.part.CFrame = cfB * e.rel
+			e.part.Size = base(e.part) * sB
+			setT(e.part, oS)
 		end
-		for _, e in self._halo do
-			e.part.CFrame = CFrame.new(c) * orbitRot
+		for _, g in self._glows do g.img.ImageTransparency = 1 - oS * (0.62 + 0.12 * pulse) end
+		-- the path (turning) and its keys
+		local sP, oP = sample(K.path, ts)
+		for _, p in self._path do
+			p.CFrame = CFrame.new(c) * orbitRot * CFrame.Angles(0, math.rad(pathSpin), 0)
+			setS(p, sP)
+			setT(p, oP * (if p.Name == "NS_PathRing" then 0.75 else 1))
 		end
-		self._carriers[1].CFrame = CFrame.new(posA) * orbitRot
-		self._carriers[2].CFrame = CFrame.new(posB) * orbitRot
-		-- the glow breathes and the flare cross turns (faster while bursting)
-		for i, gl in self._glows do
-			local b = math.sin((now / 1.1 + gl.phase) * 2 * math.pi)
-			gl.glow.ImageTransparency = 0.2 - 0.12 * b
-			gl.flare.Rotation = (now * (if i == 1 then 25 else -40) * speed) % 360
-			gl.flare.ImageTransparency = 0.1 - 0.08 * b
-		end
-		if self._lod == 0 then
-			local hit = workspace:Raycast(hrp.Position, Vector3.new(0, -12 * k, 0), self._ray)
-			if hit then
-				self._sigil.CFrame = CFrame.new(hit.Position + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, now * 0.35 * speed, 0)
-				self._sigilImg.ImageTransparency = 0.15 - 0.1 * pulse
-			else
-				self._sigilImg.ImageTransparency = 1
+		-- comet tails: head on the star, laid along its real motion, curving toward the pair's centre
+		local sT, oT = sample(K.tail, ts)
+		for i, tail in self._tails do
+			local pos, prev = if i == 1 then posA else posB, if i == 1 then prevA else prevB
+			if tail and prev and (pos - prev).Magnitude > 1e-4 then
+				local X = (pos - prev).Unit
+				local toC = pairC - pos
+				toC -= X * X:Dot(toC)
+				local Z = if toC.Magnitude > 1e-3 then -toC.Unit else normal
+				local Y = Z:Cross(X)
+				local b = base(tail) * sT
+				tail.Size = b
+				tail.CFrame = CFrame.fromMatrix(pos - X * 0.12 * k, X, Y, Z) * CFrame.new(-b.X / 2, 0, -b.Z / 2)
+				setT(tail, oT)
 			end
-			local sway = if self._calm then 0 else math.sin(now / 3.6 * 2 * math.pi) * 0.06 * k
-			local y = SPEC.backY * k + sway
-			-- the beam runs left -> right across the back; its width is up / down (attachment axes: X along, Y up)
-			self._a0.CFrame = CFrame.new(-self._backW / 2, y + self._backH * 0.25, self._backZ)
-			self._a1.CFrame = CFrame.new(self._backW / 2, y + self._backH * 0.25, self._backZ)
-			-- twinkle: the constellation breathes a little brighter and dimmer (1.8 s)
-			self._beam.Brightness = 1.4 + 0.4 * math.sin(now / 1.8 * 2 * math.pi)
+		end
+		prevA, prevB = posA, posB
+		if self._lod ~= 0 then return end
+
+		-- body: the shells stand on the feet, face where the lifter faces, breathe and sway
+		local hit = workspace:Raycast(hrp.Position, Vector3.new(0, -8 * kb, 0), rayParams)
+		local floorY = if hit then hit.Position.Y else hrp.Position.Y - ext.Y * 0.5
+		local feet = Vector3.new(hrp.Position.X, floorY, hrp.Position.Z)
+		local breathe = 1 + SPEC.shellBreathe * math.sin(tl * 2 * math.pi / SPEC.shellPeriod) * (if self._calm then 0.5 else 1)
+		local sway = math.rad(SPEC.shellSway) * math.sin(tl * 2 * math.pi / 4.2)
+		for i, list in { self._shellA, self._shellB } do
+			local sK, oK = sample(if i == 1 then K.shellA else K.shellB, ts)
+			local s = sK * breathe
+			local rot = CFrame.Angles(0, yaw + sway * (if i == 1 then 1 else -1) + (if i == 2 then math.rad(15) else 0), 0)
+			local root = CFrame.new(feet + Vector3.new(0, self._shellFoot * s.Y, 0)) * rot
+			for _, p in list do
+				local o = (if i == 1 then self._offA else self._offB)[p]
+				p.Size = base(p) * s
+				p.CFrame = root * CFrame.new(o * s)
+				setT(p, if p.Material == FF then oK else math.min(1, oK * 2.2 + 0.25))
+			end
+		end
+		-- the sigil: on the floor (0.11 over it), turning; hidden in the air
+		local sG, oG = sample(K.sigil, ts)
+		local rootS = CFrame.new(feet + Vector3.new(0, SPEC.sigilUp * kb + base(self._sigil[1]).Y / 2, 0)) * CFrame.Angles(0, math.rad(sigilSpin), 0)
+		for _, p in self._sigil do
+			p.Size = base(p) * sG
+			p.CFrame = rootS * CFrame.new(self._offS[p] * sG)
+			setT(p, if hit then oG else 0)
+		end
+
+		-- COLLIDE: flash where the stars met, the crown ring drops from there to the waist, shards + blades fly out
+		if bursting and ts >= 0.98 then
+			if not self._meet then self._meet = pairC end
+			local meet = self._meet
+			local sF, oF = sample(K.flash, ts)
+			setS(self._flash, sF); setT(self._flash, oF)
+			self._flash.CFrame = CFrame.new(meet) * CFrame.Angles(0, tl * 3, 0)
+			local sC, oC = sample(K.crown, ts)
+			local drop = ease(math.clamp((ts - 1.12) / 0.3, 0, 1))
+			local waist = hrp.Position + Vector3.new(0, ext.Y * 0.05, 0)
+			setS(self._crown, sC); setT(self._crown, oC)
+			self._crown.CFrame = CFrame.new(meet:Lerp(waist, drop)) * CFrame.Angles(0, math.rad(sigilSpin * 3), 0)
+			local fly = math.clamp((ts - 1.12) / 0.7, 0, 1)
+			local sH, oH = sample(K.shard, ts)
+			for i, p in self._shards do
+				local a, e = math.rad(45 * (i - 1)) + yaw, math.rad(SHARD_EL[i])
+				local d = Vector3.new(math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e))
+				local r = (0.15 + 3.05 * ease(math.min(1, fly * 1.6)) + 0.1 * fly) * kb
+				setS(p, sH); setT(p, oH)
+				p.CFrame = CFrame.lookAt(meet + d * r, meet + d * (r + 1)) * CFrame.Angles(0, 0, tl * math.rad(150))
+			end
+			local sL, oL = sample(K.blade, ts)
+			for i, p in self._blades do
+				local a, e = math.rad(30 * (i - 1) + 15) + yaw, math.rad(BLADE_EL[i])
+				local d = Vector3.new(math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e))
+				local r = (0.1 + 2.75 * ease(math.min(1, fly * 1.8)) + 0.25 * fly) * kb
+				setS(p, sL); setT(p, oL)
+				-- the blade's long axis (mesh Y) along its flight
+				local right = d:Cross(Vector3.yAxis)
+				if right.Magnitude < 1e-3 then right = Vector3.xAxis end
+				right = right.Unit
+				p.CFrame = CFrame.fromMatrix(meet + d * r, right, d, right:Cross(d))
+			end
+		elseif self._flash.Transparency < 1 or self._crown.Transparency < 1 or self._meet then
+			for _, p in { self._flash, self._crown, table.unpack(self._shards) } do p.Transparency = 1 end
+			for _, p in self._blades do p.Transparency = 1 end
+			self._meet = nil
 		end
 	end))
-	for _, e in crownParts do e.base = e.part.Size end
 	self:_apply()
 	return self
 end
 
 function NorthStarFX:_apply()
-	local lod, m, p = self._lod, self._share, self._power
-	local calm = self._calm
-	local full = lod == 0 and not calm
-	if self._dust then self._dust.Rate = if full then (3 + 3 * p) * m else 0 end
-	-- the flame is the aura itself: it burns calmly under Reduced Motion too, never off unless LOD'd
-	if self._flame then self._flame.Rate = if lod == 0 then (5 + 5 * p) * m * (if calm then 0.5 else 1) else 0 end
-	if self._sigil then self._sigil:FindFirstChildOfClass("SurfaceGui").Enabled = lod == 0 end
-	for _, sp in self._sparkles or {} do sp.Rate = if lod <= 1 then 2 * m + 0.5 else 0 end end
-	for _, tr in self._starTrails or {} do tr.Enabled = lod == 0 end
-	for _, gl in self._glows or {} do gl.bb.Enabled = lod <= 1 end
-	if self._beam then self._beam.Enabled = lod == 0 end
+	local lod = self._lod
+	local function show(list, on)
+		for _, p in list do if p then p.LocalTransparencyModifier = if on then 0 else 1 end end
+	end
+	local stars = {}
+	for _, e in self._starA do table.insert(stars, e.part) end
+	for _, e in self._starB do table.insert(stars, e.part) end
+	show(stars, lod <= 1); show(self._path, lod <= 1); show(self._tails, lod <= 1)
+	show(self._shellA, lod == 0); show(self._shellB, lod == 0); show(self._sigil, lod == 0)
+	show({ self._flash, self._crown }, lod == 0); show(self._shards, lod == 0); show(self._blades, lod == 0)
+	for _, g in self._glows do g.bb.Enabled = lod <= 1 end
 	for _, tr in self._trails do tr.Enabled = lod == 0 end
 	if self._light then self._light.Enabled = lod <= 1 end
-	for _, list in { self._crown, self._halo } do
-		for _, e in list do e.part.Transparency = if lod >= 2 then 1 else ((e.part.Name == "Halo_Ring") and SPEC.pathT or 0) end
-	end
 end
 
 function NorthStarFX:SetPower(p)
 	self._power = math.clamp(p, 0, 1)
-	self:_apply()
 end
 
 function NorthStarFX:SetLOD(level)
@@ -542,15 +453,12 @@ function NorthStarFX:SetLOD(level)
 	self:_apply()
 end
 
--- the spec's 4 beats: charge (0-0.25 s, crown), open + peak (the flipbook), fade (crown spin slows)
+-- the spec's 4 frames: charge (the pair spirals in), collide flash, ring + shards out, fade (the stars re-form)
 function NorthStarFX:Burst()
 	if self._lod > 0 or self._calm then return end
-	self._burstAt = os.clock()
-	task.delay(SPEC.charge, function()
-		if not self._burst or not self._burst.Parent then return end
-		self._burst:Emit(2) -- two copies a few degrees apart: denser rays, still one flipbook
-		self._burstDust:Emit(math.max(6, math.floor(14 * self._share)))
-	end)
+	local now = os.clock()
+	if now - self._burstAt < SPEC.charge + 1.3 then return end -- one at a time (spec: max 1 burst per character)
+	self._burstAt = now
 end
 
 function NorthStarFX:Destroy()
