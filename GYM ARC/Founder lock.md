@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-07 02:17 UTC | Status: WAITING (queued after loading-screen paintover; same-minute claim, stepped back) | Doing: nothing in Studio
+Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-07 02:17 UTC | Status: WORKING | Doing: deadlift Play tests, MachineClient/PlateRack/MachineHud edits
 Holder: loading-screen paintover pass (heavy tagline/tip, richer gold) | Since: 2026-12-07 02:15 UTC | Status: DONE | Doing: saved v2938 (LoadingScreen: heavy italic tagline/tip, tip centred, richer gold #E3A72F via Kit.Metal); Studio in Edit; Test attrs clear; not published
 Holder: worker rank-tag (overhead rank line 2x) | Since: 2026-12-07 02:04 UTC | Status: DONE | Doing: saved v2936 (NameplateClient rank row 2x, plate 9x1.42); Studio in Edit; Test attrs clear; not published
 Holder: loading-screen (fix every detail: Kit.Bar gauge, per-side notch, PLAY centred, heavy clanks, logo slam) | Since: 2026-12-07 01:49 UTC | Status: DONE | Doing: saved v2935 (LoadingScreen: Kit.Bar gauge, safe-probe GuardSkip root cause, per-side notch, PLAY on unpadded centre layer, text logo fallback, logo/PLAY slam + clanks, kit SKIP); Studio in Edit; Test attrs clear; not published
