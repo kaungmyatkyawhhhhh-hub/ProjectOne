@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: overlap-audit (founder: AeonCoach aura leak) | Since: 2026-12-07 17:56 UTC | Status: WAITING (after north-star, store-design) | Doing: short hold: Play count trainer/aura descendants over 2 min, fix TrainerAura/TrainerFollowClient, re-count, save
 Holder: worker skin-textures (torso re-UV: read-only MuscleRig uvfix/cap code) | Since: 2026-12-07 17:51 UTC | Status: DONE 17:53 UTC, read only, nothing changed (Edit) | Done: read MuscleMeshes cap/uvfix + MuscleRig faceUVs
 Holder: worker store-design (north-star final perk list -> Store card + detail) | Since: 2026-12-07 17:33 UTC | Status: WAITING (after creator-hub-ids, north-star) | Doing: patch v12f ready
 Holder: creator-hub-ids (founder: explain auto CoinsLarge purchase + one-prompt-per-tap guard + gift popup <3s) | Since: 2026-12-07 17:31 UTC | Status: DONE, saved v3087 (Edit, Test* clear, test inbox cleared, not published) | Done: auto-purchase not reproducible (4 tries); one-prompt-per-tap guards; gift popup 1 s
