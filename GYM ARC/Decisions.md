@@ -2318,3 +2318,13 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StoreClient (v4 block before openAura, shelf block, ART_CROP), Config/Monetization (VipCoinsPack art, DnaTokenPack art), Config/UI. Patch: `Art/StorePasses/patch_store_v4.lua` (+ its tail note of the in-place tweaks).
 - **Checked:** Play, PC and phone (UIScale 0.62, height 342), with temporary ids for VipCoinsPack / CoinsHuge / Deal_* / Gift_VIP / Gift_AutoLift, all set back to nil before the save. Screenshots `Research/offer_design_2026-12-07/ours/v4_*.jpg`. Small cards got taller (rows /2.1) and ribboned cards keep their art size.
 - **Don't:** show the shelf on a phone (the grid is too short: only when the grid is >= 330 px); size deal icons by height (they spill past the card); use pure black for missing shelf icons (the v2 glow turns into a black square). All bundle 2 / deal / gift / Huge cards stay hidden until the founder pastes their Creator Hub ids.
+
+## 7 Dec ~17:30-18:15 UTC (scheduled founder shift): launch gate on v2942 + trainer ghost in story shots (saved v2945, NOT published)
+- **Launch gate on the current build (v2942 + this fix), FreshPlayer, Studio PC viewport:** intro -> Flat Bench 8 -> pick -> Squat 5 -> Pull-Up 5 -> GS1 GROW -> Benny's call-out -> match won -> Beach (Coral's line, push-ups). Onboarding funnel 01-13 all fired, **0 errors client + server** (twice). Gate PASSED for a publish of v2945.
+- **Decision:** in a story shot (StoryClient holds `UIBus.StoryBusy` AND the camera is Scriptable) your own trainer hides whole when he blocks the camera -> you line. In the normal camera the 30% + gold outline look stays.
+  **Reason:** in Benny's GS1 call-out ("Big now? Prove it!") Coach Lou stood exactly on the camera -> you line: a see-through gold-outlined ghost covered your whole body in the first boss shot.
+  **Where:** StarterPlayerScripts.TrainerCameraFade (`shot` flag, state "shot", hysteresis for it too).
+  **Checked:** fresh run again: the call-out shot shows you and Benny clean, the trainer out of it; 0 errors.
+  **Don't:** hide him whole in the normal camera (owner, 6 Dec: "show like 30% with highlight"). Don't call execute_luau during a Scriptable shot when testing: the MCP resets the camera to Custom.
+- **Seen, not a bug:** the coloured plates beside the Starter squat bar are the rack's storage peg (x 1.1 studs off the bar line, no overlap). The "ROOKIE" word over the push-up view was the one-time LiftRankUp moment.
+- **Seen, open (queue):** on arrival at the Beach after the Benny win (Coral's "Beat Benny? Cute."), the trainer stands behind you on the camera line for a few seconds: a big 30% gold ghost fills the bottom-middle of the screen. He walks out of the way after.
