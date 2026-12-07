@@ -96,16 +96,28 @@ function K.build(): string
 			local sx = x1 - 22
 			local t = workspace:Raycast(Vector3.new(sx, 300, z + 7), Vector3.new(0, -400, 0), rp)
 			if t and t.Material ~= Enum.Material.Water then
+				-- (7 Dec: pink bougainvillea bushes = StreetPropKit.FloweringShrub, the cleaned Toolbox flower bush
+				-- recoloured; plain Ball parts are only the fallback: they read as placeholders)
+				local bushKit = ServerStorage:FindFirstChild("StreetPropKit")
+				local bush = bushKit and bushKit:FindFirstChild("FloweringShrub") :: Model?
 				for j = 0, 2 do
-					local s = Instance.new("Part")
-					s.Name = "FloweringShrub"
-					s.Shape = Enum.PartType.Ball
-					s.Anchored, s.CanCollide, s.CanQuery, s.CanTouch = true, false, false, false
-					s.Size = Vector3.new(4.2, 3.4, 4.2)
-					s.Material = Enum.Material.Grass
-					s.Color = if j == 1 then Color3.fromRGB(204, 60, 120) else Color3.fromRGB(60, 104, 50)
-					s.Position = Vector3.new(sx + j * 3, t.Position.Y + 1.2, z + 7 + (j % 2) * 2)
-					s.Parent = f
+					local at = Vector3.new(sx + j * 3.4, t.Position.Y - 0.2, z + 7 + (j % 2) * 2)
+					if bush then
+						local b = bush:Clone()
+						b:ScaleTo(rng:NextNumber(0.8, 1.1))
+						b:PivotTo(CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
+						b.Parent = f
+					else
+						local s = Instance.new("Part")
+						s.Name = "FloweringShrub"
+						s.Shape = Enum.PartType.Ball
+						s.Anchored, s.CanCollide, s.CanQuery, s.CanTouch = true, false, false, false
+						s.Size = Vector3.new(4.2, 3.4, 4.2)
+						s.Material = Enum.Material.Grass
+						s.Color = if j == 1 then Color3.fromRGB(204, 60, 120) else Color3.fromRGB(60, 104, 50)
+						s.Position = at + Vector3.new(0, 1.4, 0)
+						s.Parent = f
+					end
 					shrubs += 1
 				end
 			end

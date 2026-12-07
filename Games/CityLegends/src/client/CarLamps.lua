@@ -57,6 +57,7 @@ CarLamps.CARS = {
 	ronin_cp9a_champ = true, -- (the 1999 champion's edition model's own lamps, 2026-11-14)
 	ronin_cp9a = true, -- (the 1999 model's own lamps, 2026-11-14)
 	pleiad_gc8 = true, -- (the 1998 wide-body model's own lamps, 2026-11-15)
+	ronin_ct9a = true, ronin_cz4a = true, pleiad_gdb = true, pleiad_zc6 = true, -- (the models' own lamps, imported 2026-12-07)
 	bentlee_contgt = true, astin_dbx = true, bentz_sl65bs = true, bnw_330i_g20 = true, -- (shells cut in Studio from the models' own lamps, tools/lamps/lampfx_studio.py, 2026-11-21)
 	bentz_sls = true, ferrara_599 = true, mclaran_12c = true, nisun_350z = true, -- (the same, 2026-11-21)
 } :: { [string]: boolean }
@@ -65,6 +66,7 @@ CarLamps.CARS = {
 -- the cars whose real model never had them (dark by day, low beam at night as before)
 CarLamps.NO_DRL = {
 	toyoka_ae86 = true, toyoka_chaser = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true,
+	pleiad_gc8 = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_gdb = true, -- (2026-12-07: none of these had DRLs)
 	lambrini_countach = true, lambrini_lp640 = true, lambrini_lp670 = true,
 	bentlee_contgt = true, bentz_sl65bs = true, nisun_350z = true, ferrara_599 = true, nisun_r34 = true,
 } :: { [string]: boolean }
@@ -73,6 +75,7 @@ CarLamps.NO_DRL = {
 local HALOGEN, XENON, LED = Color3.fromRGB(255, 214, 160), Color3.fromRGB(240, 246, 255), Color3.fromRGB(228, 238, 255)
 CarLamps.TINT = {
 	toyoka_ae86 = HALOGEN, toyoka_chaser = HALOGEN, toyoka_supra_mk4 = HALOGEN, ronin_cp9a = HALOGEN, ronin_cp9a_champ = HALOGEN,
+	pleiad_gc8 = HALOGEN, ronin_ct9a = XENON, ronin_cz4a = XENON, pleiad_gdb = XENON, pleiad_zc6 = XENON, -- (2026-12-07: the 22B halogen; Evo IX / X, GD STI, BRZ HID)
 	lambrini_countach = HALOGEN,
 	audy_r8 = XENON, audy_r8_lw = XENON, nisun_gtr = XENON, nisun_r34 = XENON, -- (the BNR34: HID low beams)
 	bnw_m5_e60 = XENON, bnw_m3_e92 = XENON,

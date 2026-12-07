@@ -3,6 +3,7 @@
 	rarity of every car on sale (owner approved 19 Nov 2026, vault "2026-11-19 Economy - fair car prices proposal").
 	  p = price ($; for an Import: its value, crates / refunds), s = "L" Local (the dealer sells it) or "I"
 	  Import (crates only), r = rarity. Cars.lua puts these on the specs (Price, Source, Rarity).
+	New cars after the freeze (2026-12-07): model.py's price today x (frozen / today of a like car), marked on their line.
 	The prices are frozen at the approved run (before the delivery 7 -> 4 and post changes): re-running the
 	model after those changes gives lower numbers.
 ]]
@@ -140,6 +141,8 @@ return {
 	nisun_gtr_nismo = { p = 1700000, s = "L", r = "Epic" },
 	nisun_r34 = { p = 460000, s = "L", r = "Rare" },
 	pleiad_gc8 = { p = 350000, s = "L", r = "Rare" },
+	pleiad_zc6 = { p = 170000, s = "L", r = "Uncommon" }, -- (2026-12-07: imported; model.py today x 1.107 = the frozen run's scale, as the CP9A)
+	pleiad_gdb = { p = 290000, s = "L", r = "Uncommon" }, -- (2026-12-07: imported; model.py today x 1.107 = the frozen run's scale, as the CP9A)
 	porsha_boxster = { p = 700000, s = "L", r = "Rare" },
 	porsha_boxster_sport = { p = 960000, s = "L", r = "Epic" },
 	porsha_boxster_top = { p = 1400000, s = "L", r = "Epic" },
@@ -153,6 +156,8 @@ return {
 	rolls_wraith = { p = 1600000, s = "L", r = "Epic" },
 	ronin_cp9a = { p = 310000, s = "L", r = "Uncommon" },
 	ronin_cp9a_champ = { p = 330000, s = "I", r = "Rare" },
+	ronin_cz4a = { p = 270000, s = "L", r = "Uncommon" }, -- (2026-12-07: imported; model.py today x 1.107 = the frozen run's scale, as the CP9A)
+	ronin_ct9a = { p = 320000, s = "L", r = "Uncommon" }, -- (2026-12-07: imported; model.py today x 1.107 = the frozen run's scale, as the CP9A)
 	toyoka_ae86 = { p = 110000, s = "L", r = "Common" },
 	toyoka_alfard = { p = 18000, s = "L", r = "Common" },
 	toyoka_alfard_sport = { p = 69000, s = "L", r = "Common" },
