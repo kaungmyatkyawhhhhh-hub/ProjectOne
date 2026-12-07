@@ -99,3 +99,4 @@ Framed Roblox icons only (512x512), in `v2/out/<key>.png`. creator-hub-ids uploa
 | Gift 2X EXP | gift_double_exp | 2X EXP / GIFT + gift box | 3741030851 |
 | Gift Auto Rep | gift_auto_rep | AUTO REP / GIFT + gift box | 3741030873 |
 | Gift VIP | gift_vip | VIP / GIFT + gift box | 3741030897 |
+| Create Crew (99, managed pricing OFF) | create_crew | our character planting a blue crew banner with a gold bicep emblem, "CREATE / CREW" | 3741042787 |
