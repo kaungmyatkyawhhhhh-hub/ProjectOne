@@ -1,0 +1,123 @@
+{
+ "Frost_Ring": {
+  "tris": 588,
+  "open_edges": 0
+ },
+ "Frost_Floor": {
+  "tris": 72,
+  "open_edges": 0
+ },
+ "Frost_Spike": {
+  "tris": 28,
+  "open_edges": 0
+ },
+ "Frost_Bit": {
+  "tris": 10,
+  "open_edges": 0
+ },
+ "Frost_Aura": {
+  "tris": 240,
+  "open_edges": 48
+ },
+ "Frost_Emblem": {
+  "tris": 192,
+  "open_edges": 48
+ },
+ "Inferno_Ring": {
+  "tris": 680,
+  "open_edges": 0
+ },
+ "Inferno_Floor": {
+  "tris": 108,
+  "open_edges": 8
+ },
+ "Inferno_Spike": {
+  "tris": 48,
+  "open_edges": 0
+ },
+ "Inferno_Bit": {
+  "tris": 16,
+  "open_edges": 0
+ },
+ "Inferno_Aura": {
+  "tris": 280,
+  "open_edges": 56
+ },
+ "Inferno_Emblem": {
+  "tris": 36,
+  "open_edges": 0
+ },
+ "Thunder_Ring": {
+  "tris": 832,
+  "open_edges": 0
+ },
+ "Thunder_Floor": {
+  "tris": 166,
+  "open_edges": 0
+ },
+ "Thunder_Spike": {
+  "tris": 28,
+  "open_edges": 0
+ },
+ "Thunder_Bit": {
+  "tris": 8,
+  "open_edges": 0
+ },
+ "Thunder_Aura": {
+  "tris": 360,
+  "open_edges": 72
+ },
+ "Thunder_Emblem": {
+  "tris": 28,
+  "open_edges": 0
+ },
+ "Galaxy_Ring": {
+  "tris": 688,
+  "open_edges": 0
+ },
+ "Galaxy_Floor": {
+  "tris": 208,
+  "open_edges": 0
+ },
+ "Galaxy_Spike": {
+  "tris": 46,
+  "open_edges": 0
+ },
+ "Galaxy_Bit": {
+  "tris": 16,
+  "open_edges": 0
+ },
+ "Galaxy_Aura": {
+  "tris": 200,
+  "open_edges": 40
+ },
+ "Galaxy_Emblem": {
+  "tris": 20,
+  "open_edges": 0
+ },
+ "Gold_Ring": {
+  "tris": 656,
+  "open_edges": 0
+ },
+ "Gold_Floor": {
+  "tris": 216,
+  "open_edges": 0
+ },
+ "Gold_Spike": {
+  "tris": 86,
+  "open_edges": 0
+ },
+ "Gold_Bit": {
+  "tris": 120,
+  "open_edges": 0
+ },
+ "Gold_Aura": {
+  "tris": 320,
+  "open_edges": 64
+ },
+ "Gold_Emblem": {
+  "tris": 250,
+  "open_edges": 0
+ },
+ "_total_tris": 6546
+}
