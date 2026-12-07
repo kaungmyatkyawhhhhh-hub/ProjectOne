@@ -59,7 +59,10 @@ local LOOK_A = {
 	Crown_IceL = { SP, C("#FFE28A") }, Crown_IceM = { SP, C("#F2B630") }, Crown_IceD = { SP, C("#B87412") },
 	Crown_GoldL = { NEON, C("#FF5A66") }, Crown_GoldM = { NEON, C("#D21E34") }, Crown_GoldD = { SP, C("#7E0E1C") },
 }
-local LOOK_B = { NS_SunCore = { NEON, C("#FFF4E6") }, NS_SunRays = { NEON, C("#C8102E") } }
+local LOOK_B = { NS_SunCore = { NEON, C("#FFF4E6") }, NS_SunRays = { NEON, C("#C8102E") },
+	-- (7 Dec v3, founder: "if it's North Star FX it must be the mesh star"): the flat camera-facing sun read as a sprite
+	-- disc; star B is now a true 3D faceted sun (Art/NorthStar/build_sun3d.py) that tumbles, with no glow sprite.
+	NS_Sun3DCore = { NEON, C("#FFF4E6") }, NS_Sun3DRays = { NEON, C("#C8102E") } }
 local GOLD, RED, GREEN, SNOW, WHITE = C("#FFD45A"), C("#C8102E"), C("#1E9E4A"), C("#F4FBFF"), Color3.new(1, 1, 1)
 local PIECE = {
 	NS_PathRing = { NEON, C("#1E9E4A") }, NS_PathStars = { NEON, C("#FFC94D") },
@@ -182,9 +185,10 @@ function NorthStarFX.Build(character: Model, opts)
 	-- the sun was built flat in Blender XY (Roblox XZ: facing up): stood up to face -Z (the camera, after lookAt)
 	local STAND = CFrame.Angles(math.rad(90), 0, 0)
 	self._starB = {}
-	for _, n in { "NS_SunCore", "NS_SunRays" } do
+	self._sun3d = src:FindFirstChild("NS_Sun3DCore", true) ~= nil
+	for _, n in (if self._sun3d then { "NS_Sun3DCore", "NS_Sun3DRays" } else { "NS_SunCore", "NS_SunRays" }) do
 		local c = piece(n, LOOK_B[n], k * SPEC.starB)
-		if c then table.insert(self._starB, { part = c, rel = STAND }) end
+		if c then table.insert(self._starB, { part = c, rel = if self._sun3d then CFrame.identity else STAND }) end
 	end
 	-- the PATH (the spec ring is r 1.4: scaled to the orbit) and the two comet tails
 	local pathScale = SPEC.orbitR * k / 1.4
@@ -197,7 +201,7 @@ function NorthStarFX.Build(character: Model, opts)
 	self._tails = { piece("NS_Tail", TAIL_A, k * 1.2), piece("NS_Tail", TAIL_B, k * 1.0) }
 	-- glow behind each star (Blender bloom sprites) + a soft light (your own only)
 	self._glows = {}
-	for i, carrier in { self._starA[1] and self._starA[1].part, self._starB[1] and self._starB[1].part } do
+	for i, carrier in { self._starA[1] and self._starA[1].part, (not self._sun3d) and self._starB[1] and self._starB[1].part or nil } do
 		if carrier then
 			local bb = Instance.new("BillboardGui")
 			bb.Name = "NorthStarGlow"
@@ -278,6 +282,7 @@ function NorthStarFX.Build(character: Model, opts)
 
 	local t0 = os.clock()
 	local orbit, pair, rollA, rollB, pathSpin, sigilSpin = 0, 0, 0, 0, 0, 0
+	local tumX, tumY = 0, 0 -- (3D sun: two slow unbounded spins = a tumble with no wrap jump)
 	local prevA, prevB = nil, nil
 	local nextAuto = os.clock() + 2 + math.random() * SPEC.autoEvery
 	local function setT(p: BasePart?, opacity: number) if p then p.Transparency = 1 - math.clamp(opacity, 0, 1) end end
@@ -308,6 +313,7 @@ function NorthStarFX.Build(character: Model, opts)
 		pair = (pair + dt * speed * 2 * math.pi / SPEC.pairPeriod) % (2 * math.pi)
 		rollA = (rollA + dt * SPEC.rollA * speed) % 360
 		rollB = (rollB + dt * SPEC.rollB * speed) % 360
+		tumX, tumY = (tumX + dt * 0.9 * speed) % (2 * math.pi), (tumY + dt * 1.7 * speed) % (2 * math.pi)
 		pathSpin = (pathSpin + dt * SPEC.pathSpin * speed) % 360
 		sigilSpin = (sigilSpin + dt * SPEC.sigilSpin * speed) % 360
 
@@ -327,7 +333,8 @@ function NorthStarFX.Build(character: Model, opts)
 		local pulse = math.sin(tl * 2 * math.pi / 1.3)
 		local sA, sB = sS.X * (1 + 0.05 * pulse), sS.X * (1 - 0.06 * pulse)
 		local cfA = CFrame.lookAt(posA, camPos) * CFrame.Angles(0, 0, math.rad(rollA))
-		local cfB = CFrame.lookAt(posB, camPos) * CFrame.Angles(0, 0, math.rad(rollB))
+		local cfB = if self._sun3d then CFrame.new(posB) * CFrame.Angles(tumX, 0, 0) * CFrame.Angles(0, tumY, 0)
+			else CFrame.lookAt(posB, camPos) * CFrame.Angles(0, 0, math.rad(rollB))
 		for _, e in self._starA do
 			e.part.CFrame = cfA * (e.rel.Rotation + e.rel.Position * sA)
 			e.part.Size = base(e.part) * sA

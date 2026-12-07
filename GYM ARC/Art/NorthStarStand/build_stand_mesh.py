@@ -169,6 +169,15 @@ for i in range(n):
     fs += [(i, n + i, n + j, j), (2 * n + j, 3 * n + j, 3 * n + i, 2 * n + i), (j, 2 * n + j, 2 * n + i, i), (n + i, 3 * n + i, 3 * n + j, n + j)]
 add("SignFrame", "gold", vs, fs)
 slab("SignBoard", "navy", frame_in, y0 + 0.08, y1 - 0.04)          # recessed face; the screen (SurfaceGui part) sits in front of it in Studio
+# (v3) evergreen inner trim ring between the gold frame and the navy face
+trim_in = shrink(frame_in, 6 * S)
+n2 = len(frame_in); ty0, ty1 = y0 + 0.04, y1 - 0.06
+vs = [Vector((x, ty0, z)) for x, z in frame_in] + [Vector((x, ty1, z)) for x, z in frame_in] + [Vector((x, ty0, z)) for x, z in trim_in] + [Vector((x, ty1, z)) for x, z in trim_in]
+fs = []
+for i in range(n2):
+    j = (i + 1) % n2
+    fs += [(i, n2 + i, n2 + j, j), (2 * n2 + j, 3 * n2 + j, 3 * n2 + i, 2 * n2 + i), (j, 2 * n2 + j, 2 * n2 + i, i), (n2 + i, 3 * n2 + i, 3 * n2 + j, n2 + j)]
+add("SignTrim", "green", vs, fs)
 for px in (250, 420):
     x = X(px)
     box("SignPosts", "gold", Vector((x, SIGN_Y, (Z(380) + bz0) / 2)), (0.27, 0.27, bz0 - Z(380)))
@@ -190,21 +199,50 @@ for side in (-1, 1):
     for o in [(-0.12, -0.06), (0.1, -0.1), (0.0, 0.1)]:
         berry(c + Vector((o[0] + side * 0.05, -0.18, o[1] - 0.05)), 0.12)
 
-SIGN_PARTS = ["SignFrame", "SignBoard", "SignPosts", "StarCrest", "PineCorners", "Berries"]
+SIGN_PARTS = ["SignFrame", "SignBoard", "SignTrim", "SignPosts", "StarCrest", "PineCorners", "Berries"]
 if not SHEET_POSE:
     # export pose: sign x1.25 about its own centre, bottom raised to 8.8 studs (clears a 6-stud avatar on the 2.7-stud disc);
     # posts re-made to reach the base tier
-    k = 1.25; centre = Vector((0, SIGN_Y, bcz)); lift = 8.8 - (centre.z + (bz0 - centre.z) * k)
+    # v3 (7 Dec, founder: the posts read as plain yellow blocks): board bottom at 10.8 (clears big avatars with antlers),
+    # posts = navy octagon columns with a stepped gold foot, gold collars and a flared gold capital, pine + berry sprigs at
+    # the top, and a sagging pine garland swag under the board instead of the plain crossbar
+    k = 1.25; centre = Vector((0, SIGN_Y, bcz)); lift = 10.8 - (centre.z + (bz0 - centre.z) * k)
     for nm in SIGN_PARTS:
         if nm == "SignPosts": continue
         p = PARTS[nm]; p[1] = [centre + (v - centre) * k + Vector((0, 0, lift)) for v in p[1]]
     del PARTS["SignPosts"]
-    top = 8.8 + 0.05
-    for px in (250, 420):
-        x = X(px) * k
-        box("SignPosts", "gold", Vector((x, SIGN_Y, (Z(380) + top) / 2)), (0.44, 0.44, top - Z(380)))
-        box("SignPosts", "gold", Vector((x, SIGN_Y, Z(380) + 0.2)), (0.7, 0.7, 0.4))          # foot collar
-    box("SignPosts", "gold", Vector((0, SIGN_Y, top - 0.35)), (X(420) * k * 2 + 0.44, 0.3, 0.3))  # crossbar under the board
+    top = 10.8 + 0.05
+    def column(name, colour, cx, cy, prof, n=8):
+        rs = [[Vector((cx + r * math.cos(math.pi / n + 2 * math.pi * i / n), cy + r * math.sin(math.pi / n + 2 * math.pi * i / n), z)) for i in range(n)] for r, z in prof]
+        verts = [v for r in rs for v in r]
+        faces = [tuple(range(n - 1, -1, -1)), tuple(range((len(rs) - 1) * n, len(rs) * n))]
+        for j in range(len(rs) - 1):
+            faces += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+        add(name, colour, verts, faces)
+    foot = Z(380) + 0.16
+    for side in (-1, 1):
+        x = side * X(420) * k
+        column("SignShafts", "navy", x, SIGN_Y, [(0.2, foot + 0.2), (0.2, top - 0.4)])
+        column("SignPosts", "gold", x, SIGN_Y, [(0.38, foot - 0.12), (0.38, foot + 0.1), (0.3, foot + 0.18), (0.27, foot + 0.34)])   # stepped foot
+        for zc in (foot + 2.6, foot + 5.2, foot + 7.8):
+            column("SignPosts", "gold", x, SIGN_Y, [(0.25, zc - 0.08), (0.27, zc), (0.25, zc + 0.08)])                               # collars
+        column("SignPosts", "gold", x, SIGN_Y, [(0.23, top - 0.5), (0.27, top - 0.3), (0.36, top - 0.12), (0.36, top + 0.02)])     # capital
+        # pine + berry sprig wrapped round the top of the post
+        c = Vector((x, SIGN_Y - 0.28, top - 0.75))
+        for yaw, pitch in [(-1.2, 0.3), (-0.4, 0.15), (0.4, 0.15), (1.2, 0.3), (side * 2.2, 0.5)]:
+            leaf(c, yaw + random.uniform(-0.12, 0.12), math.pi + pitch, 0.55 + random.uniform(-0.05, 0.05), 0.18)
+        for o in [(-0.1, 0.0), (0.1, -0.05), (0.0, -0.18)]:
+            berry(c + Vector((o[0], -0.12, o[1])), 0.1)
+    # the swag: a sagging pine garland between the post tops, under the board, berries on every other cluster
+    x0 = X(420) * k - 0.25; zt = top - 0.35; sag = 0.75; NS = 15
+    for i in range(NS):
+        u = i / (NS - 1); x = -x0 + 2 * x0 * u; z = zt - sag * (1 - (2 * u - 1) ** 2)
+        c = Vector((x, SIGN_Y - 0.3, z))
+        for yaw in (-1.35, 1.35, 0.0):
+            leaf(c, yaw + random.uniform(-0.2, 0.2), math.pi * 0.5 + random.uniform(-0.25, 0.25), 0.68 + random.uniform(-0.06, 0.06), 0.24)
+        if i % 2 == 1:
+            berry(c + Vector((0.05, -0.2, -0.08)), 0.1)
+    SIGN_PARTS = SIGN_PARTS + ["SignShafts"]
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 sc = bpy.context.scene; tot = 0
@@ -244,8 +282,13 @@ else:
     sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1024, 1024, 100
     cam.data.lens = 40; cam.location = (-11, -15, 7.5); cam.rotation_euler = (math.radians(75), 0, math.radians(-36))
     sc.render.filepath = os.path.join(HERE, "gate", "look_export.png"); bpy.ops.render.render(write_still=True)
+    cam.location = (-4.5, -9, 9.5); cam.rotation_euler = (math.radians(86), 0, math.radians(-24))
+    sc.render.filepath = os.path.join(HERE, "gate", "look_sign_v3.png"); bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam, do_unlink=True)
     for o in sc.objects: o.select_set("ns_part" in o)
-    out = os.path.join(HERE, "NorthStarStand.glb")
+    signonly = "signonly" in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    if signonly:
+        for o in sc.objects: o.select_set(o.name in SIGN_PARTS)
+    out = os.path.join(HERE, "NorthStarSign_v3.glb" if signonly else "NorthStarStand.glb")
     bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB", export_yup=True)
     print("glb", os.path.getsize(out))

@@ -44,3 +44,8 @@ Owner: "the north star limited aura stand should go to there" (the empty wall wh
 - After the install, the yaw fix (8.4 deg import yaw) was applied in Studio, not in `install_v2.luau`. If you re-run the install, also run the yaw fix and the sign move (see Decisions 7 Dec north-star stand v2).
 - Snow: `patch_snow_blizzardclient.luau`. Later in Studio: `eventOn = Advent.Active(player)` checked with the roof ray; flakes 0.42/0.36 with envelope 0.16/0.14; rates 85 / 40 low / 30 Reduced Motion; the box centred 14 studs ahead of the camera.
 - Shots: `play/v2_board.jpg`, `v2_from_spawn.jpg`, `v2_from_door.jpg`, `v2_topdown.jpg`, `snow_street.jpg`, `snow_inside_none.jpg` (before: `v1_before.jpg`).
+
+## v3 (7 Dec, founder review, saved v3018)
+- Sign v3: `NorthStarSign_v3.glb` (asset 87192597629074), mapped onto the live sign by the SignBoard CFrame (identical board). New parts SignShafts (navy) + SignTrim (evergreen); 3376 tris total export.
+- Board layout (fractions of the 477x196 canvas): Kicker 0.29/0.035 left + Hint 0.71/0.035 right (h 0.075), Title 0.095/0.165, Chips 0.27/0.43 (Rows=2, UIListLayout Wraps), Track 0.715/0.085, Date 0.815/0.165 gold #FFD45A Heavy.
+- Shots: play/v3_board, v3_from_door, v3_phone_stand (844x390), v3_sun3d_close, v3_snow_street; before/after ba_board, ba_stand, ba_snow.

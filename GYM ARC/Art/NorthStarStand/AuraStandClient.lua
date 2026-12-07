@@ -44,7 +44,9 @@ local function buildChips(gui: Instance, aura)
 	local row = gui:FindFirstChild("Chips", true)
 	if not (row and aura and aura.bonus) or row:GetAttribute("Built") == aura.id then return end
 	for _, c in ipairs(row:GetChildren()) do if not c:IsA("UIListLayout") then c:Destroy() end end
-	local h = math.floor(row.AbsoluteSize.Y > 0 and row.AbsoluteSize.Y or 30)
+	-- (7 Dec v3, founder: chips 2x) the row may hold several wrapped lines of chips: attribute Rows on the Chips frame
+	local rows = row:GetAttribute("Rows") or 1
+	local h = math.floor(((row.AbsoluteSize.Y > 0 and row.AbsoluteSize.Y or 30) - 6 * (rows - 1)) / rows)
 	for i, raw in ipairs(string.split(aura.bonus, ",")) do
 		local word = string.upper((string.gsub(raw, "^%s+", "")))
 		local ok, tag = pcall(Kit.Tag, word, chipColor(word), { Name = "Chip" .. i, LayoutOrder = i, Size = UDim2.fromOffset(0, h), Parent = row },
