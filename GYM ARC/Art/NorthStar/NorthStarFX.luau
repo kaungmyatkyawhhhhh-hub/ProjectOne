@@ -169,7 +169,7 @@ function NorthStarFX.Build(character: Model, opts)
 	local aA = anchorPart("NS_StarA")
 	local bA = card("StarA", aA, SPEC.cardA * k, 1.4)
 	self._a = {
-		halo = layer(bA, "Halo", NorthStarFX.Images.bloom, C("#FFB347"), 1, 0.3, 1),
+		halo = layer(bA, "Halo", NorthStarFX.Images.bloom, C("#FFB347"), 0.42, 0.3, 1), -- v5c: tight warm core, no orb
 		flare = layer(bA, "Flare", NorthStarFX.Images.flare, C("#FFE6A0"), 0.95, 0.05, 2),
 		core = layer(bA, "Core", NorthStarFX.Images.bloom, WHITE, 0.32, 0.1, 3),
 	}
@@ -198,7 +198,7 @@ function NorthStarFX.Build(character: Model, opts)
 	local aB = anchorPart("NS_StarB")
 	local bB = card("StarB", aB, SPEC.cardB * k, 1.6)
 	self._bS = {
-		halo = layer(bB, "Halo", NorthStarFX.Images.bloom, RED, 1, 0.5, 1),
+		halo = layer(bB, "Halo", NorthStarFX.Images.bloom, RED, 0.4, 0.5, 1), -- v5c: tight, the rays carry the size
 		rays = {},
 		flare = layer(bB, "Flare", NorthStarFX.Images.flare, C("#FFD0D4"), 0.7, 0.15, 3),
 		core = layer(bB, "Core", NorthStarFX.Images.bloom, WHITE, 0.3, 0.1, 4),
@@ -223,7 +223,7 @@ function NorthStarFX.Build(character: Model, opts)
 	}
 	if not self._others then
 		local light = Instance.new("PointLight")
-		light.Color, light.Range, light.Brightness, light.Shadows = GOLD:Lerp(RED, 0.3), 9 * k, 1, false
+		light.Color, light.Range, light.Brightness, light.Shadows = GOLD:Lerp(RED, 0.3), 5 * k, 0.6, false -- v5c: no red blob on walls
 		light.Parent = aA
 		self._light = light
 	end
@@ -415,10 +415,10 @@ function NorthStarFX.Build(character: Model, opts)
 		bB.Size = UDim2.fromScale(SPEC.cardB * k * sS.X * (1 - 0.06 * pulse), SPEC.cardB * k * sS.X * (1 - 0.06 * pulse))
 		local a, b = self._a, self._bS
 		a.flare.Rotation = math.sin(math.rad(rollA)) * 12 -- the North Star stays upright, it only rocks
-		a.halo.ImageTransparency = 1 - oS * (0.72 + 0.08 * pulse)
+		a.halo.ImageTransparency = 1 - oS * (0.5 + 0.08 * pulse)
 		a.flare.ImageTransparency = 1 - oS * (0.78 + 0.12 * twinkle)
 		a.core.ImageTransparency = 1 - oS * 0.9
-		b.halo.ImageTransparency = 1 - oS * (0.72 - 0.08 * pulse)
+		b.halo.ImageTransparency = 1 - oS * (0.5 - 0.08 * pulse)
 		b.flare.Rotation = 22.5 + rollB * 0.25
 		b.flare.ImageTransparency = 1 - oS * 0.9
 		b.core.ImageTransparency = 1 - oS * 0.9

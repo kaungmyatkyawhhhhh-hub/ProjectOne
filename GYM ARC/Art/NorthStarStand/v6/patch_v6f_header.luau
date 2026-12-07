@@ -1,0 +1,13 @@
+-- v6f (8 Dec 2026, founder): run once in Edit (guard: V6 attribute V6f). Record of what was applied in Studio v3120.
+-- 1) Xmas garland segments on the front wall within the stand panel + 1 stud (x 4.8..21.0, z ~ -4.78) moved to
+--    ServerStorage.NS_v6f_RemovedGarland (each keeps attribute FromPath). The garland now ends at a bow each side.
+-- 2) Header = flat wall header (FaceCam off, still Float-bobs in phase with boards/shards), 13.2 x 4.3 studs at
+--    (12.9, 9.05, -8.7): top 11.2 (11.5 at bob peak) stays under the diagonal ceiling-light span (bulbs ~11.35 at z -20).
+--    Canvas 1320x430 (100 px/stud). Canvas x 0 = world x 19.5 (screen left), x 450 = world 15 (mannequin centre).
+--    Pack: Title 820x96 centred at 450 (text 716 wide, so the auto 7-9 stripe bands stay fine), TextSize 84;
+--          Tiles 300x300 (was 210) + "+" 60 wide, centred at 450, y 104; ItemName 30 px;
+--          info column Count/Price/Save/Ends at x 860, 430 wide (world x 10.9..6.6, over the stats board).
+--    Single: old 900x600 layout centred with UIScale 430/600.
+-- 3) Shard1 +0.35 x (clear of the gauntlets tile).
+-- Width: NOT widened. The wall slot is full: doorway DoorFrame ends x 5.4, Coach Dex FrontDesk starts x 20.3,
+--        the stand spans 5.68..20.12. No 6-stud gap is possible on either side without moving the desk or the door.

@@ -3124,3 +3124,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Shared/UI/LimitedShop (frameCamera + reframe, tileFor fitName, Save position; vault copy = Studio), Kit FancyTitle fit. Record: Art/StorePasses/patch_v12n.lua (v12o section). Shots: Screenshots/store_v12_2026-12-07/v12o_*.
 - **Checked:** Play with the ownership attributes cleared on the client only (no data changed): 9-size matrix live (844x390 ... 2560x1440, 700x320, 1100x500): 3 tiles inside the window, body between header and tiles at every size, every name fits; owner state; cane row at 844x390 after christmas-saturday's v3115 patch (intact, fitRow v12n kept).
 - **Don't:** use TextScaled on a FancyTitle label without the Kit fit; give the preview a fixed camera shot.
+
+## 2026-12-08: North Star stand v6f header + aura v5c
+- **Decision:** header is a flat 13.2x4.3 wall header (no FaceCam) with top at y 11.2 under the ceiling-light span; title across, two 3.0-stud tiles centred on the mannequin, stock/price/save/ends column over the stats board. Garland segments behind the panel removed (ServerStorage.NS_v6f_RemovedGarland). NorthStarFX star halos shrunk to tight cores (0.42/0.4 of the card), PointLight 5k range 0.6.
+- **Reason:** founder: no string light may hide the header; tiles read as stamps; aura looked like one glowing orb.
+- **Where:** Workspace.Gym.NorthStarStandV6.Header; `Art/NorthStarStand/v6/patch_v6f_header.luau`; `Art/NorthStar/NorthStarFX.luau`. Shots `Art/NorthStarStand/play/v6f/`.
+- **Checked:** Play: approach, low, front cameras; MapAudit clean; saved v3120.
+- **Don't:** make tiles taller than 3.0 or raise the header: the light wire band starts ~y 11.8 from the approach camera and board tops are 7.0. Widening is blocked by the doorway (x 5.4) and the Coach Dex desk (x 20.3).
