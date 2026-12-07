@@ -42,10 +42,10 @@ NorthStarFX.Images = {
 local SPEC = {
 	headWidth = 1.2, bodyHeight = 5.0, bodyWidth = 2.2,
 	-- the binary orbit (owner's design; path radius / tilt in head units)
-	orbitR = 2.0, orbitUp = 0.35, tilt = 28, wobble = 14, wobblePeriod = 7, orbitPeriod = 3.4,
-	pairR = 0.55, pairPeriod = 1.0, pairBias = 1.15,
-	starA = 0.56, starB = 1.0, rollA = 40, rollB = -220, pathSpin = 20,
-	glowA = 2.6, glowB = 2.2,
+	orbitR = 2.4, orbitUp = 0.45, tilt = 28, wobble = 14, wobblePeriod = 7, orbitPeriod = 3.4,
+	pairR = 0.75, pairPeriod = 1.0, pairBias = 1.15,
+	starA = 0.95, starB = 1.6, rollA = 40, rollB = -220, pathSpin = 20,
+	glowA = 3.8, glowB = 3.4,
 	shellBreathe = 0.035, shellPeriod = 1.8, shellSway = 5, sigilSpin = 12, sigilUp = 0.11,
 	charge = 0.55, autoEvery = 9,
 }
@@ -138,8 +138,10 @@ function NorthStarFX.Build(character: Model, opts)
 	local reduced = self._share < 1
 
 	-- sizes: head things from the head (spec head 1.2), body things from the body (spec 5 x 2.2)
-	local k = math.clamp(head.Size.X / SPEC.headWidth, 0.7, 3)
+	-- (Play check 7 Dec: big muscled avatars keep a small head, so head-sized stars read as fists) the head things grow
+	-- with the body height too
 	local ext = character:GetExtentsSize()
+	local k = math.clamp(math.max(head.Size.X / SPEC.headWidth, ext.Y / SPEC.bodyHeight * 0.85), 0.7, 3)
 	local kb = math.clamp(math.max(ext.Y / SPEC.bodyHeight, ext.X / SPEC.bodyWidth), 0.7, 3)
 	self._k, self._kb = k, kb
 
@@ -185,7 +187,7 @@ function NorthStarFX.Build(character: Model, opts)
 	self._path = { piece("NS_PathRing", PIECE.NS_PathRing), piece("NS_PathStars", PIECE.NS_PathStars) }
 	for _, p in self._path do
 		local b = base(p)
-		p.Size = Vector3.new(b.X * pathScale, b.Y * k, b.Z * pathScale)
+		p.Size = Vector3.new(b.X * pathScale, b.Y * k * 3, b.Z * pathScale) -- (Play: the spec ring read as a hairline)
 		p:SetAttribute("BaseX", p.Size.X); p:SetAttribute("BaseY", p.Size.Y); p:SetAttribute("BaseZ", p.Size.Z)
 	end
 	self._tails = { piece("NS_Tail", TAIL_A, k * 1.2), piece("NS_Tail", TAIL_B, k * 1.0) }
@@ -218,7 +220,8 @@ function NorthStarFX.Build(character: Model, opts)
 	self._shellA = { piece("NS_ShellA", PIECE.NS_ShellA, kb), piece("NS_ShellAStars", PIECE.NS_ShellAStars, kb) }
 	self._shellB = if reduced then {} else { piece("NS_ShellB", PIECE.NS_ShellB, kb), piece("NS_ShellBStars", PIECE.NS_ShellBStars, kb) }
 	self._sigil = { piece("NS_SigilRing", PIECE.NS_SigilRing, kb), piece("NS_SigilStars", PIECE.NS_SigilStars, kb), piece("NS_SigilTicks", PIECE.NS_SigilTicks, kb) }
-	-- the shells' and sigil's tone pieces share one origin in Blender: keep each piece's offset from the shell's box
+	-- every NS_ piece shares the Blender origin (the feet / ring centre; NS_Blade sits exactly on it): each piece's offset
+	-- from that origin places it (the shells are not centred on the body: their petals stand at the back and sides)
 	local function offsets(list, ref: string)
 		local r = src:FindFirstChild(ref, true) :: BasePart
 		local out = {}
@@ -228,10 +231,9 @@ function NorthStarFX.Build(character: Model, opts)
 		end
 		return out
 	end
-	self._offA = offsets(self._shellA, "NS_ShellA")
-	self._offB = offsets(self._shellB, "NS_ShellA")
-	self._offS = offsets(self._sigil, "NS_SigilRing")
-	self._shellFoot = (src:FindFirstChild("NS_ShellA", true) :: BasePart).Size.Y / 2 * kb -- the shell's centre over the feet
+	self._offA = offsets(self._shellA, "NS_Blade")
+	self._offB = offsets(self._shellB, "NS_Blade")
+	self._offS = offsets(self._sigil, "NS_Blade")
 
 	-- the COLLIDE burst pieces (made once, hidden until a burst)
 	self._flash = piece("NS_Flash", PIECE.NS_Flash, k)
@@ -336,7 +338,7 @@ function NorthStarFX.Build(character: Model, opts)
 		for _, p in self._path do
 			p.CFrame = CFrame.new(c) * orbitRot * CFrame.Angles(0, math.rad(pathSpin), 0)
 			setS(p, sP)
-			setT(p, oP * (if p.Name == "NS_PathRing" then 0.75 else 1))
+			setT(p, oP)
 		end
 		-- comet tails: head on the star, laid along its real motion, curving toward the pair's centre
 		local sT, oT = sample(K.tail, ts)
@@ -367,7 +369,7 @@ function NorthStarFX.Build(character: Model, opts)
 			local sK, oK = sample(if i == 1 then K.shellA else K.shellB, ts)
 			local s = sK * breathe
 			local rot = CFrame.Angles(0, yaw + sway * (if i == 1 then 1 else -1) + (if i == 2 then math.rad(15) else 0), 0)
-			local root = CFrame.new(feet + Vector3.new(0, self._shellFoot * s.Y, 0)) * rot
+			local root = CFrame.new(feet) * rot
 			for _, p in list do
 				local o = (if i == 1 then self._offA else self._offB)[p]
 				p.Size = base(p) * s
@@ -377,7 +379,7 @@ function NorthStarFX.Build(character: Model, opts)
 		end
 		-- the sigil: on the floor (0.11 over it), turning; hidden in the air
 		local sG, oG = sample(K.sigil, ts)
-		local rootS = CFrame.new(feet + Vector3.new(0, SPEC.sigilUp * kb + base(self._sigil[1]).Y / 2, 0)) * CFrame.Angles(0, math.rad(sigilSpin), 0)
+		local rootS = CFrame.new(feet + Vector3.new(0, SPEC.sigilUp * kb, 0)) * CFrame.Angles(0, math.rad(sigilSpin), 0)
 		for _, p in self._sigil do
 			p.Size = base(p) * sG
 			p.CFrame = rootS * CFrame.new(self._offS[p] * sG)

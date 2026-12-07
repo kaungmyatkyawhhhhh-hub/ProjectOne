@@ -45,3 +45,6 @@ The 799 R$ numbered limited aura (max 500). The owner said: "i have a vision for
 - Don't put the generic AuraVFX flare (star + pillar) back on: the preset sets `noFlare`, because NorthStarFX owns the burst.
 - Don't weld the crown to the head: it's anchored and moved on RenderStepped.
 - Reduced Motion means a still crown and no burst. The owner's test account has the game's Reduced Motion setting On. Turn it off locally (ClientData) to see the motion.
+
+## v3 MESH (7 Dec, saved v2996)
+Every layer is a low-poly Blender mesh (owner: "we gotta make all vfx in blender"): `build_ns_meshvfx.py` -> `mesh/NorthStarMeshVFX.fbx` -> model 130638755999935 -> `GymAssets.NorthStarVFX` (NS_* pieces, FBX 100x scale divided out, offsets from NS_Blade = Blender origin). Code: `NorthStarFX.luau` (pushed by `patch_v3_source.lua`). AuraClient + AuraStandClient use it as the WHOLE aura (no AuraVFX). Lift kit: Config.LiftFX "NorthStar" (worker lift-fx). Play proof in `play/` (idle + collide burst video, lift kit crit, stand, Store card).

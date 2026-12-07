@@ -21,7 +21,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 See [[Decisions]] 7 Dec store-design.
 
-**North Star (worker north-star, saved v2959, NOT published):** the 799 R$ limited now gives +100% EXP, 2X Coins and STARLIGHT (+10% EXP for anyone within 30 studs of a wearer), with its own Blender VFX: ice/gold star crown, halo, constellation and starburst. Store card text updated. Still to do: re-render the aura icon (old portrait), phone screenshots. See [[Decisions]] 7 Dec north-star and Art/NorthStar/README.
+**North Star v3 (worker north-star, saved v2996, NOT published):** the 799 R$ limited gives +100% EXP, 2X Coins, STARLIGHT and now its own LIFT FX kit. Its look is one whole Blender-MESH aura (ice star + gold sun orbiting each other on a tilted drawn path round the head, comet tails, crystal shells, ground sigil, collide burst), no particle layer; the lift-fx kit (30 meshes) is installed. Store card: 4 chips incl. LIFT FX + "Custom lifting effects only on North Star". Still to do: re-render the Store portrait (old look), a phone-size check. See [[Decisions]] 7 Dec north-star v3.
 
 **LIVE: v2872** (v2871 = WINTER LIFTS phase 2 + real materials, plus 3 live fixes).
 - Live checks on v2871 found 3 fixes; done in Studio and saved as v2872 (NOT published): TOO HEAVY one number, RoofCameraClient keeps the camera under roofs, Dex portrait + Starter trainer art in the loading screen's first preload. Founder to publish.

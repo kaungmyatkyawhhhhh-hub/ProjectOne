@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker north-star (North Star v3 mesh VFX + lift-fx kit install, one hold) | Since: 2026-12-07 09:37 UTC | Status: WORKING | Doing: insert models, NorthStarFX v3 + AuraClient, install.luau, Play checks, save
+Holder: worker north-star (North Star v3 mesh VFX + lift-fx kit install) | Since: 2026-12-07 09:37 UTC | Status: DONE 09:51 UTC | Done: saved v2996 (NOT published), Studio in Edit, Test* cleared
 Holder: creator-hub-ids (11 ids + Create Crew 3741042787 into Config.Monetization; Create Crew paid create in CrewService/CrewClient) | Since: 2026-12-07 09:33 UTC | Status: WAITING (queued since 05:52; next after north-star, store-design v9) | Doing: read-only script reads, nothing changed in Studio
 Holder: worker flat-pills round 2 (15 trainer full-body renders, 12 hand-built pills, EXP pill, aura-card chips 14 px) | Since: 2026-12-07 09:23 UTC | Status: WAITING (after north-star, store-design v9, create-products, lift-fx) | Doing: patches offline
 Holder: worker flat-pills (Kit.Tag colour plate + Store perk chips + trainer expand art) | Since: 2026-12-07 09:21 UTC | Status: DONE | Doing: saved v2992 (NOT published); Studio in Edit, Test attrs clear. Next: north-star, then store-design v9

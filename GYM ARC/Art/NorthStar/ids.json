@@ -18,5 +18,7 @@
  "ns2_sigil": 73015945377896,
  "ns2_flame_4x4": 100504434810060,
  "ns2_burst2_4x4": 84482610491136,
- "uploaded_v2": "2026-12-07 07:00 UTC (render_v2.py, Blender)"
+ "uploaded_v2": "2026-12-07 07:00 UTC (render_v2.py, Blender)",
+ "model_NorthStarMeshVFX_v3": 130638755999935,
+ "uploaded_v3": "2026-12-07 ~09:00 UTC (build_ns_meshvfx.py FBX, Approved; in place as GymAssets.NorthStarVFX NS_* pieces, scaled /100)"
 }
