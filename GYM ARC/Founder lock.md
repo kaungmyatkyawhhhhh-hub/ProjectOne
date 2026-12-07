@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder review: value labels back to v12c size + exact corner overhang) | Since: 2026-12-07 17:12 UTC | Status: WAITING (after skin-textures, north-star) | Doing: patch ready
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 17:04 UTC | Status: WORKING | Doing: ~3 min hold: rich v4 Frost Titan on Preview SAs, Play shots old|smooth|rich, torso UV measure, save
 Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:48 UTC | Status: DONE 17:08 UTC, saved v3076 (Edit, Test* clear, not published) | Done: cane row icon/labels/gift tile
 Holder: worker north-star (founder+owner: stand v6 modern rebuild) | Since: 2026-12-07 17:25 UTC | Status: DONE | Doing: v6 installed + saved v3074; Studio in Edit, Test* clear
