@@ -4,8 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 07:31 UTC | Status: WORKING | Doing: insert mesh model, NorthStarFX v3 + AuraClient, Play check (simulated grant), save
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:29 UTC | Status: WORKING | Doing: AuraVFX v6 install + before/after aura shots, Christmas pills
+Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 07:32 UTC | Status: WAITING (next after christmas-saturday 07:29) | Doing: patch ready offline
 Holder: worker real-materials (VIP door pulls + old chrome) | Since: 2026-12-07 07:22 UTC | Status: DONE | Doing: saved v2971 (VIP door = real chrome pull bars; 371 GymArc_Chrome parts -> GA_Chrome; 223 leftover Reflectance metal parts in the gyms -> PBR metal); Studio in Edit; not published
 Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 07:23 UTC | Status: DONE | Doing: saved v2973 (LiftRankClient Ranks lift rows -> Kit.Badge strips); Studio in Edit; Test attrs clear; not published
 Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 07:14 UTC | Status: WAITING (queued after the WORKING holder; StoreClient only, no Kit edits, so it doesn't clash with flat-pills' Kit.Tag) | Doing: patch_store_v8.lua ready offline
