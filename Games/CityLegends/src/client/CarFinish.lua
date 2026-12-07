@@ -60,6 +60,10 @@ CarFinish.CARS = {
 	ronin_cp9a_champ = true,
 	ronin_cp9a = true,
 	pleiad_gc8 = true,
+	ronin_ct9a = true, -- (2026-12-07: the 2006 model, imported by Claude through Open Cloud)
+	ronin_cz4a = true,
+	pleiad_gdb = true,
+	pleiad_zc6 = true,
 } :: { [string]: boolean }
 
 -- Optima Werkz' finishes on these cars
