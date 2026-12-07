@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker real-materials (VIP door pulls + old chrome) | Since: 2026-12-07 07:22 UTC | Status: DONE | Doing: saved v2971 (VIP door = real chrome pull bars; 371 GymArc_Chrome parts -> GA_Chrome; 223 leftover Reflectance metal parts in the gyms -> PBR metal); Studio in Edit; not published
-Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 05:48 UTC | Status: WAITING (first in queue since 05:48; next after worker plates) | Doing: Ranks NOT LIFTED YET strips to kit look, shine + machine pill checks
+Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 07:23 UTC | Status: WORKING | Doing: LiftRankClient Ranks strips to Kit.Badge, Play checks (shine, machine pill, chip sweep)
 Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 07:14 UTC | Status: WAITING (queued after the WORKING holder; StoreClient only, no Kit edits, so it doesn't clash with flat-pills' Kit.Tag) | Doing: patch_store_v8.lua ready offline
 Holder: worker plates (forged 100-240 moulded plates swap + BAR IS FULL fix) | Since: 2026-12-07 07:12 UTC | Status: DONE | Doing: saved v2970 (forged 100-240 plates + sleeve-based BAR IS FULL), Studio in Edit, Test attrs clear, not published
 Holder: worker north-star (owner: all North Star VFX made in Blender: binary stars v2) | Since: 2026-12-07 07:05 UTC | Status: WAITING (queued after everyone above) | Doing: patch ready offline (NorthStarFX v2, AuraClient 1 line, SunStar model)
