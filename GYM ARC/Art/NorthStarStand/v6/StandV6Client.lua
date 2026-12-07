@@ -25,6 +25,9 @@ if not (stand and V6) then return end
 local SINGLE_KEY = V6:GetAttribute("LimitedKey") or "NorthStar"
 local PACK_KEY = V6:GetAttribute("PackKey") or "NorthStarPack"
 local PARTS = { "NorthStar", "NorthStarGauntlets" }
+local LIFT_KEY = "NorthStar" -- the lift kit the shown body flexes with
+local GEAR_KINDS = { "NSGauntletR", "NSGauntletL" } -- what the shown body wears in pack mode
+local currentDrop = nil -- the per-drop row that owns the stand (see PER-DROP below)
 local function packMode(): boolean return V6:GetAttribute("PackMode") == true end
 local KEY = if packMode() then PACK_KEY else SINGLE_KEY
 local NEAR, FAR = 60, 120
@@ -111,14 +114,15 @@ local function frameOf(gui: Instance?): Instance?
 	if not gui then return nil end
 	return gui:FindFirstChild(if packMode() then "Pack" else "Single") or gui
 end
+local applyDropRef = nil -- set by the PER-DROP block
 local function applyMode()
 	local pack = packMode()
 	KEY = if pack then PACK_KEY else SINGLE_KEY
 	for _, gui in ipairs({ header, statsGui }) do
 		if gui then
 			local s, p = gui:FindFirstChild("Single"), gui:FindFirstChild("Pack")
-			if s then s.Visible = not pack end
-			if p then p.Visible = pack end
+			if s then s.Visible = not pack and not (currentDrop and gui == statsGui) end
+			if p then p.Visible = pack and not (currentDrop and gui == statsGui) end
 		end
 	end
 	if pack and NorthStarTitle and header then
@@ -177,8 +181,189 @@ local function watch(k: string)
 	player:GetAttributeChangedSignal("Limited_" .. k):Connect(paint)
 end
 for _, k in ipairs({ SINGLE_KEY, PACK_KEY, PARTS[1], PARTS[2] }) do watch(k) end
-V6:GetAttributeChangedSignal("PackMode"):Connect(function() applyMode() paint() end)
-task.spawn(function() while true do task.wait(30) paint() end end) -- countdown minutes
+V6:GetAttributeChangedSignal("PackMode"):Connect(function()
+	if currentDrop and applyDropRef then pcall(applyDropRef, currentDrop) end
+	applyMode() paint()
+end)
+
+-- PER-DROP stand (8 Dec, promised to ABSOLUTE ZERO): a Config/Limiteds row with
+--   stand = { hero = imageId, lift = imageId?, neon = "#hex", stats = auraPerksKey, pack = packKey?, aura = presetId }
+-- whose window (startsAt..endsAt) is open takes the stand over: keys, boards, header tiles/title/price, STATS rows (from
+-- Config/Auras.Perks[stats].lines + the pack's gear Limiteds.Perks lines), red neon -> the drop's neon (dark, like v6d), the
+-- mannequin's aura (EquippedAura on the AuraStand model, local) and lift kit. No open row = the North Star as built.
+-- Test: V6 attribute DropTest = "<key>" forces that row (client-side preview; clear it after).
+local AurasCfg = nil
+pcall(function() AurasCfg = require(ReplicatedStorage.Shared.Config.Auras) end)
+local Theme2 = THEME
+local function img(v) return if type(v) == "number" then "rbxassetid://" .. v else v end
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+local function openDrop()
+	if not (Limiteds and Limiteds.List) then return nil end
+	local force = V6:GetAttribute("DropTest")
+	local now = workspace:GetServerTimeNow()
+	for _, e in ipairs(Limiteds.List) do
+		if type(e.stand) == "table" and (e.key == force or (not force and e.startsAt and e.endsAt and now >= e.startsAt and now < e.endsAt)) then
+			return e
+		end
+	end
+	return nil
+end
+local function linesOf(key: string?): { any }
+	if not key then return {} end
+	local a = AurasCfg and AurasCfg.Perks and AurasCfg.Perks[key]
+	local g = Limiteds and Limiteds.Perks and Limiteds.Perks[key]
+	return (a and a.lines) or (g and g.lines) or {}
+end
+local function plainTitle(t: TextLabel?, text: string, neon: Color3)
+	if not t then return end
+	t:SetAttribute("NoFancy", true)
+	t:SetAttribute("Fancy", true) -- applyMode must not peppermint it
+	for _, c in ipairs(t:GetChildren()) do if c:IsA("UIGradient") then c:Destroy() end end
+	t.Text, t.TextColor3, t.TextTransparency = text, Color3.new(1, 1, 1), 0
+	local s = t:FindFirstChildOfClass("UIStroke")
+	if s then s.Color = neon end
+end
+local function statsFrame(groups: { any }, neon: Color3)
+	if not statsGui then return end
+	local old = statsGui:FindFirstChild("Drop")
+	if old then old:Destroy() end
+	local f = Instance.new("Frame")
+	f.Name, f.Size, f.BackgroundTransparency = "Drop", UDim2.fromScale(1, 1), 1
+	local bg = Instance.new("Frame")
+	bg.Size, bg.BackgroundColor3 = UDim2.fromScale(1, 1), Color3.fromHex("#0B0F18")
+	bg.Parent = f
+	Instance.new("UICorner", bg).CornerRadius = UDim.new(0.03, 0)
+	local gr = Instance.new("UIGradient")
+	gr.Rotation, gr.Color = 90, ColorSequence.new(Color3.fromHex("#1B2440"), Color3.fromHex("#0A0D15"))
+	gr.Parent = bg
+	local FH = Theme2 and Theme2.Fonts and Theme2.Fonts.Heading or Font.fromEnum(Enum.Font.GothamBlack)
+	local FN = Theme2 and Theme2.Fonts and Theme2.Fonts.Number or FH
+	local FT = Theme2 and Theme2.Fonts and Theme2.Fonts.Chunky or FH
+	local function label(parent, props)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		for k2, v in pairs(props) do l[k2] = v end
+		l.Parent = parent
+		return l
+	end
+	label(bg, { Position = UDim2.new(0, 0, 0, 8), Size = UDim2.new(1, 0, 0, 40), Text = "STATS", FontFace = FH, TextSize = 38, TextColor3 = Color3.new(1, 1, 1) })
+	local rule = Instance.new("Frame")
+	rule.AnchorPoint, rule.Position, rule.Size, rule.BackgroundColor3, rule.BorderSizePixel = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 50), UDim2.new(0.82, 0, 0, 3), neon, 0
+	rule.Parent = bg
+	local total = 0
+	for _, gp in ipairs(groups) do total += #gp.lines end
+	local rowH = math.clamp(math.floor((524 - 64 - #groups * 38) / math.max(total, 1)) - 2, 28, 52)
+	local y = 60
+	for _, gp in ipairs(groups) do
+		if #groups > 1 then
+			label(bg, { Position = UDim2.new(0, 18, 0, y), Size = UDim2.new(1, -36, 0, 30), Text = gp.name, TextXAlignment = Enum.TextXAlignment.Left,
+				FontFace = FH, TextSize = 26, TextColor3 = neon:Lerp(Color3.new(1, 1, 1), 0.35) })
+			y += 32
+		end
+		for i, l in ipairs(gp.lines) do
+			local head = gp.head and i <= 2
+			local row = Instance.new("Frame")
+			row.Position, row.Size = UDim2.new(0, 14, 0, y), UDim2.new(1, -28, 0, rowH)
+			row.BackgroundTransparency, row.BackgroundColor3 = if head then 0.55 else 1, neon:Lerp(Color3.new(0, 0, 0), 0.75)
+			row.Parent = bg
+			Instance.new("UICorner", row).CornerRadius = UDim.new(0.3, 0)
+			local ts = math.min(30, rowH - 8)
+			label(row, { Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(0.62, 0, 1, 0), Text = l[1], TextXAlignment = Enum.TextXAlignment.Left,
+				FontFace = FT, TextSize = ts, TextColor3 = Color3.new(1, 1, 1), TextTruncate = Enum.TextTruncate.AtEnd })
+			label(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0.4, 0, 1, 0), Text = l[2],
+				TextXAlignment = Enum.TextXAlignment.Right, FontFace = FN, TextSize = ts + (if head then 3 else 0),
+				TextColor3 = if head then Color3.fromHex("#FFD36A") else Color3.new(1, 1, 1) })
+			y += rowH + 2
+		end
+		y += 6
+	end
+	f.Parent = statsGui
+end
+local function applyDrop(e)
+	local st = e.stand
+	local neon = Color3.fromHex(st.neon or "#FF1F35")
+	local hN, sN, vN = neon:ToHSV()
+	local neonDark = Color3.fromHSV(hN, math.min(1, sN * 1.05), vN * 0.42) -- v6d: dark, Neon brightens it
+	SINGLE_KEY, PACK_KEY = e.key, st.pack or e.key
+	local packRow = Limiteds.ByKey and Limiteds.ByKey[st.pack or ""]
+	local parts = packRow and (packRow.pack or packRow.includes) or { e.key }
+	PARTS = { parts[1] or e.key, parts[2] or parts[1] or e.key }
+	local second = Limiteds.ByKey and Limiteds.ByKey[PARTS[2]]
+	LIFT_KEY = st.aura or e.key
+	if AurasCfg and AurasCfg.List then
+		for _, a in ipairs(AurasCfg.List) do if a.id == st.aura and a.liftfx then LIFT_KEY = a.liftfx end end
+	end
+	GEAR_KINDS = (second and second.gear) or {}
+	for _, k in ipairs({ SINGLE_KEY, PACK_KEY, PARTS[1], PARTS[2] }) do watch(k) end
+	-- boards
+	local hero = V6:FindFirstChild("BoardHero")
+	local hArt = hero and hero:FindFirstChild("Art", true)
+	if hArt then hArt.Image = img(st.hero) end
+	if liftBoard then
+		liftBoard:SetAttribute("SingleImage", img(st.lift or st.hero))
+		liftBoard:SetAttribute("PackImage", (second and second.art) or img(st.hero))
+		liftBoard:SetAttribute("PackTag", string.upper((second and second.kind) or "PACK"))
+	end
+	-- header
+	if header then
+		local s, p = header:FindFirstChild("Single"), header:FindFirstChild("Pack")
+		if s then
+			local t1 = s:FindFirstChild("Tile1", true)
+			if t1 then t1.Image = img(st.hero); local n = t1:FindFirstChild("ItemName"); if n then n.Text = e.name end end
+			plainTitle(s:FindFirstChild("Title"), string.upper(e.name), neon)
+			local pr = s:FindFirstChild("Price")
+			if pr then pr.Text = commas(e.price or 799) .. " \u{E002}" end
+		end
+		if p and packRow then
+			local a1, a2 = Limiteds.ByKey[PARTS[2]], Limiteds.ByKey[PARTS[1]] -- the extra item left, the aura right (as North Star)
+			for i, row in ipairs({ a1, a2 }) do
+				local t = p:FindFirstChild("Tile" .. i, true)
+				if t and row then t.Image = row.art or t.Image; local n = t:FindFirstChild("ItemName"); if n then n.Text = row.name end end
+			end
+			plainTitle(p:FindFirstChild("Title"), string.upper(packRow.name), neon)
+			local pr = p:FindFirstChild("Price")
+			if pr then pr.Text = commas(packRow.price or 1299) .. " \u{E002}" end
+			local sv = p:FindFirstChild("Save")
+			if sv and a1 and a2 then sv.Text = commas((a1.price or 0) + (a2.price or 0)) .. " apart \u{00B7} SAVE " .. commas(packRow.save or 0) end
+		end
+		for _, d in ipairs(header:GetDescendants()) do
+			if d:IsA("UIStroke") and d.Parent and d.Parent:IsA("ImageLabel") then d.Color = neon end
+			if d:IsA("TextLabel") and d.Name == "Plus" then d.TextColor3 = neon end
+		end
+	end
+	-- stats
+	local auraLines = linesOf(st.stats or st.aura)
+	local groups = { { name = string.upper(e.name), lines = auraLines, head = true } }
+	if packMode() and second then table.insert(groups, { name = string.upper(second.kind or second.name), lines = linesOf(second.key) }) end
+	statsFrame(groups, neon)
+	-- neon: the red frame pieces (NeonOrig red) take the drop colour
+	for _, d in ipairs(V6:GetDescendants()) do
+		local o = d:IsA("BasePart") and d:GetAttribute("NeonOrig")
+		if o then
+			local c = Color3.fromHex(o)
+			if c.R > 0.75 and c.G < 0.35 and c.B < 0.4 then d.Color = neonDark end
+		end
+	end
+	-- the shown body's aura (AuraStandClient rebuilds on the change)
+	stand:SetAttribute("EquippedAura", st.aura)
+end
+applyDropRef = applyDrop
+local function syncDrop()
+	local e = openDrop()
+	if e == currentDrop then return end
+	currentDrop = e
+	if e then pcall(applyDrop, e) end
+	local d = statsGui and statsGui:FindFirstChild("Drop")
+	if d then d.Visible = e ~= nil end
+	applyMode()
+	paint()
+end
+syncDrop()
+V6:GetAttributeChangedSignal("DropTest"):Connect(syncDrop)
+task.spawn(function() while true do task.wait(30) syncDrop() paint() end end) -- countdown minutes + drop windows
 local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if prompt then
 	prompt.Triggered:Connect(function()
@@ -255,7 +440,7 @@ pcall(function() Gear = require(ReplicatedStorage.Shared.Gear) end)
 local gearOn, gearBody = false, nil
 local function syncGear()
 	local b = body()
-	local want = packMode() and b ~= nil and Gear ~= nil
+	local want = packMode() and b ~= nil and Gear ~= nil and #GEAR_KINDS > 0
 	if want and gearOn and gearBody == b and b:FindFirstChild("NSGauntlets") then return end
 	if gearBody and gearBody.Parent then
 		local old = gearBody:FindFirstChild("NSGauntlets")
@@ -267,7 +452,7 @@ local function syncGear()
 	folder.Name = "NSGauntlets"
 	folder.Parent = b
 	local n = 0
-	for _, kind in ipairs({ "NSGauntletR", "NSGauntletL" }) do
+	for _, kind in ipairs(GEAR_KINDS) do
 		local ok, built = pcall(Gear.Build, b, kind, nil, folder)
 		if ok and built then n += #built end
 	end
@@ -325,7 +510,7 @@ RunService.RenderStepped:Connect(function(dt)
 		local b = body()
 		if b and b.Parent then
 			liftT = 0
-			if LiftFX and LiftFX.Preview and not slow and near then pcall(LiftFX.Preview, b, "NorthStar", true) end
+			if LiftFX and LiftFX.Preview and not slow and near then pcall(LiftFX.Preview, b, LIFT_KEY, true) end
 		end
 	end
 	if liftT >= 0 then

@@ -261,6 +261,13 @@ local function add(model)
 			UIBus.OpenShop:Fire("Auras", aura and ("Aura_" .. aura) or nil)
 		end)
 	end
+	-- (8 Dec, north-star per-drop stand) StandV6Client swaps EquippedAura when another drop's window opens: rebuild then
+	if not model:GetAttribute("AuraWatch") then
+		model:SetAttribute("AuraWatch", true)
+		model:GetAttributeChangedSignal("EquippedAura"):Connect(function()
+			if stands[model] then drop(model) add(model) end
+		end)
+	end
 	local preset = model:GetAttribute("EquippedAura")
 	local body = model:FindFirstChild("Mannequin")
 	local okYou, you = pcall(youCopy, model)
