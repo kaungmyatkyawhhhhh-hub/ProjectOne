@@ -15,10 +15,12 @@
 --   SHELLS    two open-front crystal flame shells round the body (NS_ShellA 3 tongues, NS_ShellB 5) with gold star crests,
 --             ForceField, faint (opacity 0.22 / 0.14) and breathing; the face and body stay visible
 --   SIGIL     a raised ring under the feet with 8 gold star nodes and 8 ticks (NS_Sigil*), kept 0.11 over the floor by a ray
---   COLLIDE   on Burst (a record, the pump at 100%, equipping) and every 9 s: the stars spiral in and MEET (a 6-axis crystal
---             flash, NS_Flash), then a crown shock ring (NS_CrownRing) drops round the waist while 8 gold star shards
---             (NS_Shard) and 12 ice light blades (NS_Blade) fly out; the stars re-form. Timing = the spec's 4 frames.
--- Budget: 3,776 tris (spec limit 4,000), 0 particle emitters, 1 light (your own), 2 glow sprites, 2 hand trails.
+--   COLLIDE   on Burst (a record, the pump at 100%, equipping) and every 9 s: the stars spiral in and MEET ABOVE AND BEHIND
+--             the head (v4, founder 7 Dec: the flat spiky crystal flash sat on the face and read old): soft GLOW layers, a
+--             white-hot bloom core, a red then a gold halo ring with gradient fade, 10 thin tapered rays and gold/white
+--             sparkles (images ns4_bloom / ns4_halo / ns4_ray, make_burst_v4.py); the stars re-form. Same spec timing.
+-- Budget: ~3,000 tris (v4: the crystal flash / shard / blade meshes are gone), 1 burst emitter (Emit only), 1 light (your own),
+-- 2 glow sprites + 1 burst card, 2 hand trails.
 -- Phones and others' auras: no ShellB, 6 blades, 6 shards (the spec's reduced quality).
 -- LOD (same as AuraVFX): 0 full; 1 stars + path + tails only; 2 nothing.
 -- Reduced Motion: half speed, no collide burst; it never freezes (owner: a still star "is just there physically solid").
@@ -38,6 +40,8 @@ NorthStarFX.Images = {
 	glowA = id(132807774735603), -- Blender EEVEE bloom (render_v2.py), ice
 	glowB = id(135048809444812), -- gold
 	trailA = id(79854317084537), -- Blender comet strip, for the hand trails
+	bloom = id(88882361217312), halo = id(100313864898946), ray = id(138772716366346), -- burst v4 glow layers (white, tinted)
+	spark = id(81650896887745),
 }
 local SPEC = {
 	headWidth = 1.2, bodyHeight = 5.0, bodyWidth = 2.2,
@@ -48,6 +52,7 @@ local SPEC = {
 	glowA = 3.8, glowB = 3.4,
 	shellBreathe = 0.035, shellPeriod = 1.8, shellSway = 5, sigilSpin = 12, sigilUp = 0.11,
 	charge = 0.55, autoEvery = 9,
+	burstUp = 1.75, burstBack = 0.55, burstSize = 6.5, -- v4: the meet point (head units) and the glow card size (studs / k)
 }
 local C = Color3.fromHex
 local NEON, FF, SP = Enum.Material.Neon, Enum.Material.ForceField, Enum.Material.SmoothPlastic
@@ -93,10 +98,6 @@ local K = {
 	shard = { { 1.08, 0.05, 0.05, 0.05, 0 }, { 1.12, 0.4, 0.4, 0.4, 1 }, { 1.28, 1, 1, 1, 1 }, { 1.45, 0.85, 0.85, 0.85, 0.9 }, { 1.55, 0.65, 0.65, 0.65, 0.65 }, { 1.82, 0.1, 0.1, 0.1, 0 } },
 	blade = { { 1.08, 0.05, 0.05, 0.05, 0 }, { 1.12, 0.6, 0.35, 0.6, 1 }, { 1.24, 1, 1, 1, 1 }, { 1.4, 0.75, 1.3, 0.75, 0.8 }, { 1.55, 0.4, 0.85, 0.4, 0.35 }, { 1.7, 0.05, 0.2, 0.05, 0 } },
 }
-local SHARD_EL = { 25, -10, 18, -15, 25, -10, 18, -15 }
-local BLADE_EL = { 55, 20, -15, -35, 15, 40, 55, 20, -15, -35, 15, 40 }
-local BLADE_LEN = { 1, 0.65, 0.85, 1, 0.65, 0.85, 1, 0.65, 0.85, 1, 0.65, 0.85 }
-
 local function sample(keys, t: number): (Vector3, number)
 	if t <= keys[1][1] then local k = keys[1] return Vector3.new(k[2], k[3], k[4]), k[5] end
 	for i = 1, #keys - 1 do
@@ -244,14 +245,53 @@ function NorthStarFX.Build(character: Model, opts)
 	self._offB = offsets(self._shellB, "NS_Blade")
 	self._offS = offsets(self._sigil, "NS_Blade")
 
-	-- the COLLIDE burst pieces (made once, hidden until a burst)
-	self._flash = piece("NS_Flash", PIECE.NS_Flash, k)
-	self._crown = piece("NS_CrownRing", PIECE.NS_CrownRing, kb)
-	self._shards, self._blades = {}, {}
-	for i = 1, (if reduced then 6 else 8) do table.insert(self._shards, piece("NS_Shard", if i % 2 == 0 then PIECE.NS_ShardRed else PIECE.NS_Shard, k)) end
-	for i = 1, (if reduced then 6 else 12) do table.insert(self._blades, piece("NS_Blade", PIECE.NS_Blade, k * BLADE_LEN[i])) end
-	for _, p in { self._flash, self._crown, table.unpack(self._shards) } do p.Transparency = 1 end
-	for _, p in self._blades do p.Transparency = 1 end
+	-- the COLLIDE burst (v4): one camera-facing glow card on an invisible anchor, hidden until a burst
+	local anchor = Instance.new("Part")
+	anchor.Name, anchor.Size, anchor.Transparency = "NS_BurstAnchor", Vector3.new(0.2, 0.2, 0.2), 1
+	anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.CastShadow = true, false, false, false, false
+	anchor.Parent = rig
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "NorthStarBurst"
+	bb.Size = UDim2.fromScale(SPEC.burstSize * k, SPEC.burstSize * k)
+	bb.LightInfluence, bb.Brightness, bb.AlwaysOnTop, bb.ResetOnSpawn, bb.MaxDistance, bb.Enabled = 0, 1.8, false, false, 160, false
+	bb.Adornee, bb.Parent = anchor, anchor
+	local function layer(name, img, col, scale, z)
+		local l = Instance.new("ImageLabel")
+		l.Name, l.BackgroundTransparency, l.Image, l.ImageColor3, l.ImageTransparency, l.ZIndex = name, 1, img, col, 1, z
+		l.AnchorPoint, l.Position, l.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(scale, scale)
+		l.Parent = bb
+		return l
+	end
+	self._b = {
+		haloR = layer("HaloRed", NorthStarFX.Images.halo, C("#E0263A"), 0.3, 1),
+		haloG = layer("HaloGold", NorthStarFX.Images.halo, GOLD, 0.2, 2),
+		warm = layer("Warm", NorthStarFX.Images.bloom, C("#FFB347"), 0.6, 3),
+		core = layer("Core", NorthStarFX.Images.bloom, WHITE, 0.3, 6),
+		rays = {},
+	}
+	local nRays = if reduced then 6 else 10
+	for i = 1, nRays do
+		local holder = Instance.new("Frame") -- a full-card frame turned about the centre: the ray's base sits on the centre
+		holder.BackgroundTransparency, holder.Size, holder.Rotation = 1, UDim2.fromScale(1, 1), (i - 1) * 360 / nRays + (if i % 2 == 0 then 9 else 0)
+		holder.Parent = bb
+		local r = Instance.new("ImageLabel")
+		r.BackgroundTransparency, r.Image, r.ImageTransparency, r.ZIndex = 1, NorthStarFX.Images.ray, 1, 4
+		r.ImageColor3 = if i % 2 == 0 then GOLD else Color3.fromHex("#FFF1E0")
+		r.AnchorPoint, r.Position = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.5)
+		r.Parent = holder
+		table.insert(self._b.rays, { img = r, len = if i % 2 == 0 then 0.32 else 0.46 })
+	end
+	self._bb = bb
+	local att = Instance.new("Attachment"); att.Parent = anchor
+	local sp = Instance.new("ParticleEmitter")
+	sp.Texture, sp.Rate, sp.Enabled, sp.LightEmission, sp.LightInfluence = NorthStarFX.Images.spark, 0, true, 1, 0
+	sp.Lifetime, sp.Speed, sp.Drag, sp.SpreadAngle = NumberRange.new(0.6, 1.1), NumberRange.new(3 * k, 7 * k), 4, Vector2.new(180, 180)
+	sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35 * k), NumberSequenceKeypoint.new(1, 0) })
+	sp.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	sp.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.5, GOLD), ColorSequenceKeypoint.new(1, RED) })
+	sp.RotSpeed, sp.Rotation = NumberRange.new(-120, 120), NumberRange.new(0, 360)
+	sp.Parent = att
+	self._anchor, self._sparks = anchor, sp
 	rig.Parent = localFolder()
 
 	-- STAR TRAILS on the hands (Blender comet strip)
@@ -325,6 +365,13 @@ function NorthStarFX.Build(character: Model, opts)
 		local radial = orbitRot:VectorToWorldSpace(Vector3.new(math.cos(orbit), 0, math.sin(orbit)))
 		local normal = orbitRot.UpVector
 		local pairC = c + radial * SPEC.orbitR * k
+		-- v4: the stars meet ABOVE AND BEHIND the head (never on the face): pull the pair there in the charge, back after
+		local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+		local burstAt = head.Position + Vector3.new(0, SPEC.burstUp * k, 0) - look * SPEC.burstBack * k
+		if bursting then
+			local w = if ts < 1 then ease(ts) elseif ts < 1.55 then 1 else 1 - ease(math.clamp((ts - 1.55) / 0.4, 0, 1))
+			pairC = pairC:Lerp(burstAt, w)
+		end
 		local off = (radial * math.cos(pair) + normal * math.sin(pair)) * (pairR * k)
 		local posA, posB = pairC + off, pairC - off * SPEC.pairBias
 		local cam = workspace.CurrentCamera
@@ -399,42 +446,36 @@ function NorthStarFX.Build(character: Model, opts)
 			setT(p, if hit then oG else 0)
 		end
 
-		-- COLLIDE: flash where the stars met, the crown ring drops from there to the waist, shards + blades fly out
+		-- COLLIDE (v4): soft glow layers at the meet point, timed on the spec's keys (flash / crown / blade)
 		if bursting and ts >= 0.98 then
-			if not self._meet then self._meet = pairC end
-			local meet = self._meet
-			local sF, oF = sample(K.flash, ts)
-			setS(self._flash, sF); setT(self._flash, oF)
-			self._flash.CFrame = CFrame.new(meet) * CFrame.Angles(0, tl * 3, 0)
+			if not self._meet then
+				self._meet = burstAt
+				if self._lod == 0 then self._sparks:Emit(if self._share < 1 then 10 else 18) end
+			end
+			self._anchor.CFrame = CFrame.new(self._meet)
+			self._bb.Enabled = true
+			local b = self._b
+			local _, oF = sample(K.flash, ts)
 			local sC, oC = sample(K.crown, ts)
-			local drop = ease(math.clamp((ts - 1.12) / 0.3, 0, 1))
-			local waist = hrp.Position + Vector3.new(0, ext.Y * 0.05, 0)
-			setS(self._crown, sC); setT(self._crown, oC)
-			self._crown.CFrame = CFrame.new(meet:Lerp(waist, drop)) * CFrame.Angles(0, math.rad(sigilSpin * 3), 0)
-			local fly = math.clamp((ts - 1.12) / 0.7, 0, 1)
-			local sH, oH = sample(K.shard, ts)
-			for i, p in self._shards do
-				local a, e = math.rad(45 * (i - 1)) + yaw, math.rad(SHARD_EL[i])
-				local d = Vector3.new(math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e))
-				local r = (0.15 + 3.05 * ease(math.min(1, fly * 1.6)) + 0.1 * fly) * kb
-				setS(p, sH); setT(p, oH)
-				p.CFrame = CFrame.lookAt(meet + d * r, meet + d * (r + 1)) * CFrame.Angles(0, 0, tl * math.rad(150))
-			end
 			local sL, oL = sample(K.blade, ts)
-			for i, p in self._blades do
-				local a, e = math.rad(30 * (i - 1) + 15) + yaw, math.rad(BLADE_EL[i])
-				local d = Vector3.new(math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e))
-				local r = (0.1 + 2.75 * ease(math.min(1, fly * 1.8)) + 0.25 * fly) * kb
-				setS(p, sL); setT(p, oL)
-				-- the blade's long axis (mesh Y) along its flight
-				local right = d:Cross(Vector3.yAxis)
-				if right.Magnitude < 1e-3 then right = Vector3.xAxis end
-				right = right.Unit
-				p.CFrame = CFrame.fromMatrix(meet + d * r, right, d, right:Cross(d))
+			local hot = math.max(oF, oC * 0.85) -- the core blooms on the flash and fades with the ring
+			b.core.Size = UDim2.fromScale(0.22 + 0.16 * oF, 0.22 + 0.16 * oF)
+			b.core.ImageTransparency = 1 - hot
+			b.warm.Size = UDim2.fromScale(0.45 + 0.25 * sC.X / 1.5, 0.45 + 0.25 * sC.X / 1.5)
+			b.warm.ImageTransparency = 1 - hot * 0.75
+			local ring = math.clamp(sC.X / 1.5, 0, 1)
+			b.haloR.Size = UDim2.fromScale(0.25 + 0.75 * ring, 0.25 + 0.75 * ring)
+			b.haloR.ImageTransparency = 1 - oC * 0.9
+			local ring2 = math.clamp((sC.X - 0.18) / 1.32, 0, 1)
+			b.haloG.Size = UDim2.fromScale(0.18 + 0.55 * ring2, 0.18 + 0.55 * ring2)
+			b.haloG.ImageTransparency = 1 - oC * 0.8
+			for _, r in b.rays do
+				local len = r.len * math.clamp(sL.Y, 0, 1.3)
+				r.img.Size = UDim2.fromScale(0.05 * math.clamp(sL.X * 1.4, 0.2, 1), len)
+				r.img.ImageTransparency = 1 - oL * 0.95
 			end
-		elseif self._flash.Transparency < 1 or self._crown.Transparency < 1 or self._meet then
-			for _, p in { self._flash, self._crown, table.unpack(self._shards) } do p.Transparency = 1 end
-			for _, p in self._blades do p.Transparency = 1 end
+		elseif self._meet then
+			self._bb.Enabled = false
 			self._meet = nil
 		end
 	end))
@@ -452,7 +493,7 @@ function NorthStarFX:_apply()
 	for _, e in self._starB do table.insert(stars, e.part) end
 	show(stars, lod <= 1); show(self._path, lod <= 1); show(self._tails, lod <= 1)
 	show(self._shellA, lod == 0); show(self._shellB, lod == 0); show(self._sigil, lod == 0)
-	show({ self._flash, self._crown }, lod == 0); show(self._shards, lod == 0); show(self._blades, lod == 0)
+	if lod ~= 0 and self._bb then self._bb.Enabled = false end
 	for _, g in self._glows do g.bb.Enabled = lod <= 1 end
 	for _, tr in self._trails do tr.Enabled = lod == 0 end
 	if self._light then self._light.Enabled = lod <= 1 end

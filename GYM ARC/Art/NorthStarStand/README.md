@@ -95,3 +95,8 @@ Owner: "float the same ... chill pace", "too low poly", "old-roblox style, not m
 - Gates: IoU swirl 0.70 / star 0.93 / ring 0.60 / shard 0.83 / board 0.95 / stats 0.92 (`v6/gate/`). MapAudit on the stand CLEAN.
 - Shots `play/v6/`: before_* vs after_* (whole, close, gl34), `side_by_side_gl.jpg`, `clip_v6_bob.mp4` (+ `bob_sheet.jpg`).
 - Gotchas: Beam has no TextureOffset (use TextureSpeed); a Top-face SurfaceGui on a sloped screen needed the part turned 90 deg about its up; Roblox Glass reads light grey in the hall (dark SmoothPlastic instead).
+
+## v6b (8 Dec, saved v3089)
+- Stats board: 7 aura perk rows (Muscle EXP +100%, Coins x2.00, Offline +100%, Show Prizes +50%, Spurt +15%, Starlight +10% EXP, Lift VFX Custom), bigger, moved to C.X-3.7 / C.Z-3.5 so the 3/4 view sees the avatar (`v6/patch_v6b.luau`).
+- Deck lines removed (dark SmoothPlastic). E prompt: `LS.Open("NorthStar")`, LimitedBuy fallback.
+- Burst v4 (NorthStarFX) meets above the head. Shots `play/v6b/`: burst_close_crit, whole, gl34 (+ gl34_before_board_move), clip_v6b_bob.mp4 + bob_sheet.jpg.

@@ -48,3 +48,8 @@ The 799 R$ numbered limited aura (max 500). The owner said: "i have a vision for
 
 ## v3 MESH (7 Dec, saved v2996)
 Every layer is a low-poly Blender mesh (owner: "we gotta make all vfx in blender"): `build_ns_meshvfx.py` -> `mesh/NorthStarMeshVFX.fbx` -> model 130638755999935 -> `GymAssets.NorthStarVFX` (NS_* pieces, FBX 100x scale divided out, offsets from NS_Blade = Blender origin). Code: `NorthStarFX.luau` (pushed by `patch_v3_source.lua`). AuraClient + AuraStandClient use it as the WHOLE aura (no AuraVFX). Lift kit: Config.LiftFX "NorthStar" (worker lift-fx). Play proof in `play/` (idle + collide burst video, lift kit crit, stand, Store card).
+
+## Burst v4 (8 Dec, founder: upgrade for everyone)
+- Collide burst + crit rebuilt as soft glow layers on one BillboardGui ("NorthStarBurst" on NS_BurstAnchor): HaloRed, HaloGold, Warm, Core, 10 tapered rays, spark emitter (18, reduced 10). Same K timing and colours.
+- Meet point = head + up 1.75 + back 0.55 (SPEC burstUp/burstBack), size 6.5. Textures from `make_burst_v4.py`: ns4_bloom 88882361217312, ns4_halo 100313864898946, ns4_ray 138772716366346.
+- Old flash/crown/shard/blade pieces removed. Backup of v3074 source: `scratch_v3074_NorthStarFX.luau.bak`.

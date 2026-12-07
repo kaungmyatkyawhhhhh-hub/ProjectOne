@@ -113,11 +113,16 @@ local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if prompt then
 	prompt.Triggered:Connect(function()
 		if ReplicatedStorage:GetAttribute("Limited_" .. KEY .. "_State") ~= "on" or not Remotes then return end
+		-- (8 Dec, store-design) the LIMITED window (buy, gift, stats, live preview) when it exists; raw LimitedBuy otherwise
 		local pa = Remotes:FindFirstChild("PlayerAction")
-		if pa then
-			pa:FireServer("ShopEvent", { event = "StandPrompt" })
-			pa:FireServer("LimitedBuy", KEY)
+		if pa then pa:FireServer("ShopEvent", { event = "StandPrompt" }) end
+		local ui = ReplicatedStorage:FindFirstChild("Shared") and ReplicatedStorage.Shared:FindFirstChild("UI")
+		local mod = ui and ui:FindFirstChild("LimitedShop")
+		if mod then
+			local ok, LS = pcall(require, mod)
+			if ok and LS and LS.Open and LS.Open(KEY) then return end
 		end
+		if pa then pa:FireServer("LimitedBuy", KEY) end
 	end)
 end
 

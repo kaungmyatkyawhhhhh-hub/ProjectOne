@@ -56,3 +56,31 @@ for name, sp in stages:
 print("\nCoins: x2 multiplies after the cap (BoostService coinBoost), like the 2x Coins pass:")
 for name, adds, mult in [("free", [], 1), ("North Star", [], 2), ("VIP + 2x Coins", [0.25], 2), ("VIP + 2x Coins + North Star", [0.25], 4)]:
     print(f"  {name:30} x{(1 + sum(adds)) * mult:.2f}")
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 3. (7 Dec, founder + owner: "our stats rn is just 3 ... people wont buy it") the FULL North Star perk set: every line a
+# real server key (Config/Auras.Perks). How the new keys stack with +100% EXP for PROGRESS speed (Growth Spurts):
+#   autoRep +a   Auto Rep reps come (1+a)x faster (BoostService repSpeed): EXP/hour x(1+a) for auto-reppers only
+#   progress +p  spurt goals need EXP/(1+p) (GrowthSpurts.BoostedLevel): spurt speed x(1+p)
+#   maxStamina   bigger tank = fewer rests; modelled as active share s0 -> s0*(1+m)/(1+s0*m) (rest time unchanged per tank)
+#   boostTime / offline / showPrize: coins and convenience, no EXP rate
+print("\n== 3. FULL perk set: spurt-progress speed vs a free player (same stage, same passes) ==")
+SETS = {
+    "founder start": dict(exp=1.0, autoRep=0.35, progress=0.15, maxStamina=0.50),
+    "trimmed":       dict(exp=1.0, autoRep=0.25, progress=0.10, maxStamina=0.50),
+    "8 Dec PACK: aura alone": dict(exp=1.0, autoRep=0.0, progress=0.15, maxStamina=0.0),
+    "8 Dec PACK: aura + gauntlets": dict(exp=1.0, autoRep=0.35, progress=0.15, maxStamina=0.50),
+}
+S0 = 0.70  # assumed active share of a session when stamina gates (30% resting)
+def active(m): return S0 * (1 + m) / (1 + S0 * m)
+for label, P in SETS.items():
+    print(f"-- {label}: " + ", ".join(f"{k} +{v:.0%}" for k, v in P.items()))
+    print(f"{'stage':20} {'tapper':>8} {'auto-rep':>9} {'all passes+auto':>16}")
+    for name, sp in stages:
+        base_t = total(sp, [], 1) * S0
+        ns_t = total(sp, [P['exp'], 0.10], 1) * active(P['maxStamina']) * (1 + P['progress'])
+        ns_a = ns_t * (1 + P['autoRep'])
+        allp = total(sp, [0.10, 0.15], 2) * S0
+        alln = total(sp, [0.10, 0.15, P['exp'], 0.10], 2) * active(P['maxStamina']) * (1 + P['progress']) * (1 + P['autoRep'])
+        print(f"{name:20} {ns_t/base_t:>7.2f}x {ns_a/base_t:>8.2f}x {alln/allp:>15.2f}x")
+print("Gym League's 2,199 R$ pack for reference: Muscle Growth x1.64 * x2.76 = x4.5 on one stat (2 items).")

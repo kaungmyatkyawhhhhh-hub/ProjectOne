@@ -17,3 +17,30 @@ Coins: x2 multiplies after the cap (BoostService coinBoost), like the 2x Coins p
   North Star                     x2.00
   VIP + 2x Coins                 x2.50
   VIP + 2x Coins + North Star    x5.00
+
+== 3. FULL perk set: spurt-progress speed vs a free player (same stage, same passes) ==
+-- founder start: exp +100%, autoRep +35%, progress +15%, maxStamina +50%
+stage                  tapper  auto-rep  all passes+auto
+new player (GS0)        2.68x     3.62x            3.24x
+Growth Spurt 1          2.31x     3.12x            2.90x
+Growth Spurt 3          1.96x     2.64x            2.54x
+6'0" (GS6)              1.60x     2.17x            2.14x
+-- trimmed: exp +100%, autoRep +25%, progress +10%, maxStamina +50%
+stage                  tapper  auto-rep  all passes+auto
+new player (GS0)        2.57x     3.21x            2.87x
+Growth Spurt 1          2.21x     2.76x            2.57x
+Growth Spurt 3          1.87x     2.34x            2.25x
+6'0" (GS6)              1.53x     1.92x            1.90x
+-- 8 Dec PACK: aura alone: exp +100%, autoRep +0%, progress +15%, maxStamina +0%
+stage                  tapper  auto-rep  all passes+auto
+new player (GS0)        2.42x     2.42x            2.16x
+Growth Spurt 1          2.08x     2.08x            1.94x
+Growth Spurt 3          1.76x     1.76x            1.70x
+6'0" (GS6)              1.44x     1.44x            1.43x
+-- 8 Dec PACK: aura + gauntlets: exp +100%, autoRep +35%, progress +15%, maxStamina +50%
+stage                  tapper  auto-rep  all passes+auto
+new player (GS0)        2.68x     3.62x            3.24x
+Growth Spurt 1          2.31x     3.12x            2.90x
+Growth Spurt 3          1.96x     2.64x            2.54x
+6'0" (GS6)              1.60x     2.17x            2.14x
+Gym League's 2,199 R$ pack for reference: Muscle Growth x1.64 * x2.76 = x4.5 on one stat (2 items).
