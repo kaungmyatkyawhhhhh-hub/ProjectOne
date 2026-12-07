@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker north-star (North Star stand move + Blender rebuild) | Since: 2026-12-07 11:19 UTC | Status: WAITING (after lift-fx 11:18; yielded) | Doing: install stand v2 in the hall + board chips/countdown + outdoor snow (founder extra); Play check, save
-Holder: worker lift-fx (owner: Winter Yard tree 3D VFX + glow) | Since: 2026-12-07 11:18 UTC | Status: WORKING (short) | Doing: read the tree, before screenshots (no edits yet)
+Holder: worker lift-fx (owner: Winter Yard tree 3D VFX + glow) | Since: 2026-12-07 11:18 UTC | Status: DONE 11:22 UTC (paused, building tree meshes offline; read only, no save) | Doing: read the tree, before screenshots
 Holder: worker lift-fx (owner: Frost Titan 3D VFX) | Since: 2026-12-07 11:09 UTC | Status: DONE 11:17 UTC, saved v3011 (Edit, Test* clear, not published) | Done: GymAssets.FrostTitanVFX (6 meshes) + Shared.VFX.FrostTitanFX + StarterPlayerScripts.FrostTitanClient + Config.LiftFX FrostTitan kit by skin; Play-checked on you + statue + CRITICAL
 Holder: worker north-star (North Star stand move + Blender rebuild) | Since: 2026-12-07 11:03 UTC | Status: DONE 11:08 UTC (paused, building stand meshes offline; nothing changed, no save) | Doing: Play check: board + you-copy + aura work in Play; blank = Edit view only
 Holder: worker lift-fx (owner: Frost Titan 3D VFX, Blender meshes + skin-driven Frost lift kit + statue) | Since: 2026-12-07 10:58 UTC | Status: WAITING (after north-star; publish-freeze exception per founder) | Doing: sheets + meshes offline
