@@ -49,3 +49,10 @@ Owner: "the north star limited aura stand should go to there" (the empty wall wh
 - Sign v3: `NorthStarSign_v3.glb` (asset 87192597629074), mapped onto the live sign by the SignBoard CFrame (identical board). New parts SignShafts (navy) + SignTrim (evergreen); 3376 tris total export.
 - Board layout (fractions of the 477x196 canvas): Kicker 0.29/0.035 left + Hint 0.71/0.035 right (h 0.075), Title 0.095/0.165, Chips 0.27/0.43 (Rows=2, UIListLayout Wraps), Track 0.715/0.085, Date 0.815/0.165 gold #FFD45A Heavy.
 - Shots: play/v3_board, v3_from_door, v3_phone_stand (844x390), v3_sun3d_close, v3_snow_street; before/after ba_board, ba_stand, ba_snow.
+
+## v4 (7 Dec, owner: "wrong side", saved v3021)
+Layout table v4:
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| entrance hall, wall left of the street doorway (seen from inside) | NorthStarStand | (10.6, -7.2) | 0.15 | -Z, into the hall / spawn (6, -26) | 6.7 x 15 x 6.4 | owner's spot: bare brick between the doorway (x 5.7) and the Muscle of the Day board (x 16), poster uncovered |
+Stock 100, ends Sat 19 Dec 00:00 UTC (Config/Limiteds).

@@ -2750,3 +2750,15 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StarterPlayerScripts.StoreClient, do-block "7 Dec v9g" (wraps paintHeroFor and ironLayout); patch `Art/StorePasses/patch_store_v9g.lua` (re-runnable).
 - **Checked:** Play at phone size: SKINS tab and Auras > Inferno tapped. Shots in `Screenshots/store_fixes_2026-12-07/` (before_* / after_*).
 - **Don't:** use a radial "glow" Frame with a UIGradient inside a card (UIGradient is linear: it draws a hard disc). Don't put the drawn emblem alone on the texture (it disappears); use the whole badge.
+
+## 7 Dec north-star stand v4: moved to the owner's spot LEFT of the street doorway (saved v3021, NOT published)
+- **Decision:** the stand (with all the v3 fixes) moves from x -8.5 (right of the doorway, by the lockers) to x 10.6, z -7.2: the bare brick between the doorway (frame edge x ~5.7) and the Muscle of the Day board (x 16.0), beside the REST IS PART OF THE PLAN poster, back to the wall, facing -Z into the hall. Same rotation, floor y 0.15.
+- **Reason:** owner: "also its on the wrong side" (their first screenshot showed this stretch).
+- **Checked:** doorway clear (stand x 7.1-13.8, door x -5.2..5.2); sign edge 13.8 vs poster 14.25, so the poster stays uncovered; centre 8.1 from the Muscle board, 14 from the Coach Dex booth; no overlaps (GetPartsInPart); MapAudit: only the hall garland box-only lines (AuditNote) + FreeGift UNREACHABLE at z -139 (not this change). Shots: play/v4_from_spawn, v4_front, v4_from_door, v4_topdown, ba_spot.
+- **Don't:** go back to the lockers side.
+
+## 7 Dec North Star stock 100 / ends Sat 19 Dec (OWNER's call; saved v3021)
+- **Decision:** Config/Limiteds NorthStar stock 500 -> **100**, endsAt Advent.EndsAt (7 Jan) -> **1797638400 = Sat 19 Dec 00:00 UTC** (the drop-2 start). The founder proposed 25; the owner overruled: "WAIT WHAT 25 IS TOO LITTLE atleast 100". Text: "At most 100 will ever exist, and it is never sold again after 19 Dec"; Auras how = "LIMITED: max 100, until 19 Dec only".
+- **Reason:** offer-design's Blade Ball study (Research/2026-12-07 Blade Ball limited stock study.md): at today's traffic the sim sells ~13 in 30 days, so "487/500 LEFT" would kill the FOMO. At 100, the ads must carry the sell-down.
+- **Real stock:** LimitedService's record (DataStore, UpdateAsync) still wins and is never raised; NEW: a LOWER Config stock does apply to an existing record (`if item.stock < rec.stock then rec.stock = max(item.stock, rec.sold)`), so a record written at 500 drops to 100, never below what was sold. No restock; sold out shows SOLD OUT and stays; after 19 Dec it shows NO LONGER FOR SALE.
+- **Checked (Play):** ReplicatedStorage Limited_NorthStar_Left 100 / Stock 100 / State on; stand board "100 / 100 LEFT" + "ENDS IN 11D 11H"; Store card "100 / 100 left".
