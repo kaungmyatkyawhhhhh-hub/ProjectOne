@@ -2530,3 +2530,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Bring back billboarded theme icons as the main layer.
   - Let a paid aura get fewer layers than a free one.
   - Judge an aura from a still portrait.
+
+## 7 Dec ~07:54 UTC (christmas-saturday) Christmas pills rebuilt as kit badges (v2978)
+- **Decision:** AdventClient: the SATURDAY DROP flat Kit.Tag is now a red Christmas badge (Kit.RarityTag: lit top, lip, near-black edge, white stroked word, shine sweep) with a white gift icon; before the drop opens it reads a live countdown "NEW AURA IN 4d 16h", after it opens "SATURDAY DROP · SAT 12 DEC". The plain gold "NEXT DROP" words under the calendar page are a green badge "NEXT/FIRST DROP IN 4d 16h". The see-through canes pill with a thin gold ring is a green Kit.Badge. Helper `xmasBadge(text, color, icon, props, top)` + `satLeft(day)` in AdventClient.
+- **Reason:** owner: "these look very bad" (flat pills); asked for kit look, Christmas colour, icon, countdown, shine.
+- **Where:** StarterPlayerScripts.AdventClient (havePill, xmasBadge/satLeft after ironPanel, dateTag, slipBadge, paintSaturday). Screenshots `GYM ARC/Screenshots/2026-12-07 christmas-pills/`.
+- **Checked:** Play, phone layout 844x390: badges sit next to the EPIC kit tag and read as the same family. Shine is off under Reduced Motion (test account has it on). Countdown refreshes every 30 s while the tab is open.
+- **Don't:** go back to Kit.Tag tints for event pills; Kit.Tag itself is flat-pills' job.
