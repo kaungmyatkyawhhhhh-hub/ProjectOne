@@ -4,9 +4,11 @@
 -- sheet_chatgpt.png, sheet/build_spec.json, build_ft_vfx.py -> GymAssets.FrostTitanVFX, pieces FT_*):
 --   SHARDS    faceted ice shards (FT_Shard, FT_Twin) orbit the body at varied heights (hips to chest, never the face),
 --             each tumbling and bobbing, with a faint cyan Neon shell; 6 on you and the statue, 3 on others / phones
---   RING      (founder review 7 Dec) a small pale-cyan see-through frost patch (FT_FrostRing, ~1.5x the stance) ringed by
---             small ice crystals (FT_Cluster), flush on the floor; grows while you stand still, stays and fades over 3 s
---             when you walk off
+--   FEET      (owner 7 Dec "the bottom look a bit ugly": the spiky FT_FrostRing star read as an opaque paper cutout and
+--             the cluster ring floated) a SOFT frost patch (a see-through decal, blue-white ice crust, edges fade to
+--             nothing), 2-3 small ice crystals per boot grouped at the heel and toe, sunk into the floor (HD shard meshes),
+--             and a little slow low frost mist (lod 0, not on others); grows while you stand still, stays and fades over
+--             3 s when you walk off
 --   MIST      frost breath: a light white-cyan see-through puff (FT_Mist, Neon) leaves the mouth going forward every few
 --             seconds; fades in ~1.1 s
 --   FLAKES    snowflakes (FT_Flake) drift up round the legs
@@ -14,9 +16,10 @@
 -- Lift effects: none from the skin (owner rule 7 Dec: skins never carry lift VFX; only a worn aura picks a lift kit).
 -- HD (owner rule 7 Dec: skins are rare, NOT low-poly): near the camera (SetDetail(true): within 60 studs) the shards and the
 -- crust crystals are the HD set (hd/build_ft_hd.py, Gemini sheet hd/sheet_hd_gemini.jpg -> HDS_/HDT_/HDC_ Shell + Core +
--- Crack): bevelled clear ice, a dim cyan core, thin white cracks; farther away the low-poly FT_ pieces.
+-- Crack): bevelled clear ice + a dim cyan core (cracks dropped 7 Dec: read as paper squares); farther away the low-poly FT_ pieces.
 -- Reduced Motion: half speed, no breath pulse, never frozen. LOD: 0 full, 1 ring + 3 shards, 2 nothing.
--- Every piece is anchored, non-colliding, moved in ONE RenderStepped per handle; no particles, no ViewportFrames.
+-- Every piece is anchored, non-colliding, moved in ONE RenderStepped per handle; no ViewportFrames. The only particles
+-- are the foot mist (one emitter, lod 0, yours + statue; Reduced Motion halves rate and speed).
 -- API: local h = FrostTitanFX.Build(model, { others = bool, still = bool }); h:SetLOD(0..2); h:SetDetail(bool); h:Destroy()
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,12 +35,19 @@ local FROST, BREATH = C("#BFEFFF"), C("#D8F6FF") -- (founder review 7 Dec) pale 
 local GLASS, NEON, FF, SP = Enum.Material.Glass, Enum.Material.Neon, Enum.Material.ForceField, Enum.Material.SmoothPlastic
 
 local SPEC = {
-	shards = 6, shardsLow = 3, orbitPeriod = 7.5, orbitR = 0.62, -- orbit radius x body height (outside the arms)
-	shardLen = 0.31, -- x body height ((founder review 7 Dec) 1.3x: the hip shards were hard to see)
+	shards = 6, shardsLow = 3, orbitPeriod = 7.5, orbitR = 0.5, -- orbit radius x body height ((founder review 7 Dec, HD) closer: 0.62 read as blocks floating far off)
+	shardLen = 0.19, shardSlim = 0.75, -- x body height; slim = width factor ((founder review 7 Dec, HD) 0.31 near the camera read
+	-- as huge boxy ice blocks: 60% and slimmer)
 	-- (founder review 7 Dec) the crust: a small pale-cyan see-through frost patch (diameter = 0.5 x body height, about 1.5x the
 	-- stance) ringed by small raised ice crystals, flush on the floor; it stays where you stood and fades over ringFade s
 	ringR = 0.5, ringGrow = 1.4, ringFade = 3, ringAlpha = 0.4,
-	clusters = 6, clustersLow = 3, clusterH = 0.075,
+	-- (owner 7 Dec "the bottom look a bit ugly") feet: soft decal patch (diameter x body height; decal see-through, the
+	-- texture's own alpha fades the edge), crystals per boot (heel + toe, sunk ~30% into the floor), foot mist
+	patchR = 0.62, patchAlpha = 0.15, patchTex = "rbxassetid://79965927356277", mistTex = "rbxassetid://132632934446301",
+	crystalLen = 0.12, crystalSink = 0.3, -- (Play 7 Dec) 0.075 hid inside the big muscle boots
+	-- per boot: along the foot (x half its length, -1 heel edge, +1 toe edge), out to the side (x half its width, 1 = the
+	-- outer edge), size, lean (deg); the first 2 on others / phones
+	footCrystals = { { -0.95, 1.6, 1, 28 }, { 1.0, 1.5, 0.75, 34 }, { -0.4, 2.0, 0.6, 42 } }, -- boots are ~1.6x the foot part
 	breathEvery = 3.2, mistLife = 1.1, mistSize = 0.07,
 	flakes = 4, flakeRise = 2.6,
 }
@@ -83,15 +93,17 @@ end
 -- (Play 7 Dec) #A5F3FC at 0.45 read milky white and Glass read grey: a saturated ice cyan, more see-through, so the dim
 -- core and the cracks show through it
 local HD_LOOK = { -- colour, material, see-through (founder: the core is dim, never a tube light)
-	Shell = { C("#6FD3F7"), SP, 0.58 }, Core = { C("#2FB8F5"), NEON, 0.42 }, Crack = { C("#E8F8FF"), NEON, 0.62 },
+	Shell = { C("#6FD3F7"), SP, 0.58 }, Core = { C("#2FB8F5"), NEON, 0.42 },
 }
-local function hdGroup(prefix: string, longest: number, parent)
+local function hdGroup(prefix: string, longest: number, parent, slim: number?)
 	local L = lib()
 	local shellT = L and L:FindFirstChild(prefix .. "_Shell")
 	if not shellT then return nil end
 	local s = longest / math.max(shellT.Size.X, shellT.Size.Y, shellT.Size.Z)
 	local g = { parts = {}, offs = {}, sizes = {}, alpha = {} }
-	for _, kind in { "Shell", "Core", "Crack" } do
+	local w = Vector3.new(slim or 1, 1, slim or 1)
+	-- (founder review 7 Dec) the Crack slabs read as flat white paper squares: no cracks, the dim core carries the ice
+	for _, kind in { "Shell", "Core" } do
 		local t = L:FindFirstChild(prefix .. "_" .. kind)
 		if t then
 			local p = t:Clone()
@@ -99,11 +111,11 @@ local function hdGroup(prefix: string, longest: number, parent)
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
 			local look = HD_LOOK[kind]
 			p.Color, p.Material, p.Transparency = look[1], look[2], 1
-			p.Size = t.Size * s
+			p.Size = t.Size * s * w
 			p.Name = prefix .. "_" .. kind
 			p.Parent = parent
 			local off = shellT.CFrame:ToObjectSpace(t.CFrame)
-			table.insert(g.parts, p); table.insert(g.offs, off.Rotation + off.Position * s)
+			table.insert(g.parts, p); table.insert(g.offs, off.Rotation + off.Position * s * w)
 			table.insert(g.sizes, p.Size); table.insert(g.alpha, look[3])
 		end
 	end
@@ -156,24 +168,57 @@ function FrostTitanFX.Build(model: Model, opts)
 	for i = 1, n do
 		local twin = i % 2 == 0
 		local p = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1), i % 2 == 0 and ICE_D or ICE_M, SP, 0.05, folder) -- (Play 7 Dec) Glass read as white blobs: flat ice blue
+		local slimV = Vector3.new(SPEC.shardSlim, 1, SPEC.shardSlim)
+		p.Size *= slimV
 		-- (founder review 7 Dec) a faint cyan glow: a Neon shell of the same mesh round each shard (not on others / phones)
 		local glow = nil
 		if not low then
 			glow = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1) * 1.22, GLOW, NEON, 0.8, folder)
+			glow.Size *= slimV
 		end
-		local hd = hdOk and hdGroup(twin and "HDT" or "HDS", H * SPEC.shardLen * (twin and 0.7 or 1), folder) or nil
+		local hd = hdOk and hdGroup(twin and "HDT" or "HDS", H * SPEC.shardLen * (twin and 0.7 or 1), folder, SPEC.shardSlim) or nil
 		table.insert(self.shards, { part = p, glow = glow, hd = hd, phase = (i - 1) / n, h = 0.24 + 0.27 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
 			spin = Vector3.new(0.7 + i * 0.13, 1.1, 0.4) })
 	end
-	-- the frost ring + clusters on the floor
-	self.ring = piece("FT_FrostRing", H * SPEC.ringR, FROST, SP, 1, folder) -- (founder review 7 Dec) small, pale cyan, see-through
-	self.ringSize = self.ring.Size
-	self.clusters = {}
-	local nc = low and SPEC.clustersLow or SPEC.clusters
-	for i = 1, nc do
-		local c = piece("FT_Cluster", H * SPEC.clusterH * (i % 2 == 0 and 0.8 or 1), ICE_M, SP, 1, folder)
-		local hd = hdOk and hdGroup("HDC", H * SPEC.clusterH * 1.25 * (i % 2 == 0 and 0.8 or 1), folder) or nil
-		table.insert(self.clusters, { part = c, hd = hd, a = (i - 1) / nc * math.pi * 2 + 0.3, base = c.Size })
+	-- (owner 7 Dec) the feet: a soft frost patch (decal on an invisible flat part, ~0.07 over the floor: no z-fight)
+	local d = H * SPEC.patchR
+	local patch = Instance.new("Part")
+	patch.Name = "FT_FrostPatch"
+	patch.Size = Vector3.new(d, 0.05, d)
+	patch.Anchored, patch.CanCollide, patch.CanQuery, patch.CanTouch, patch.CastShadow, patch.Massless = true, false, false, false, false, true
+	patch.Transparency = 1
+	local decal = Instance.new("Decal")
+	decal.Texture, decal.Face, decal.Transparency = SPEC.patchTex, Enum.NormalId.Top, 1
+	decal.Parent = patch
+	patch.Parent = folder
+	self.patch, self.patchDecal = patch, decal
+	-- crystals at each boot's heel and toe: HD shard meshes near the camera, the low-poly shard far away
+	self.crystals = {}
+	local per = low and 2 or #SPEC.footCrystals
+	for side = 1, 2 do
+		for j = 1, per do
+			local fc = SPEC.footCrystals[j]
+			local len = H * SPEC.crystalLen * fc[3]
+			local c = piece("FT_Shard", len, ICE_M, SP, 1, folder)
+			local hd = hdOk and hdGroup("HDS", len, folder) or nil
+			table.insert(self.crystals, { part = c, hd = hd, side = side, spec = fc, len = len, base = c.Size, twist = (side * 3 + j) * 1.7 })
+		end
+	end
+	-- a little slow low frost mist over the patch (yours + statue only)
+	if not low then
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture, pe.LightEmission, pe.LightInfluence = SPEC.mistTex, 0.25, 0.6
+		pe.Color = ColorSequence.new(BREATH)
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, H * 0.05), NumberSequenceKeypoint.new(1, H * 0.13) })
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.82), NumberSequenceKeypoint.new(1, 1) })
+		pe.Lifetime = NumberRange.new(2.5, 3.5)
+		pe.Rotation, pe.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-12, 12)
+		pe.SpreadAngle = Vector2.new(70, 70)
+		pe.Acceleration = Vector3.new(0, H * 0.004, 0)
+		pe.Drag = 1.2
+		pe.Enabled = false
+		pe.Parent = patch
+		self.mistPE = pe
 	end
 	-- flakes
 	self.flakes = {}
@@ -191,8 +236,10 @@ function FrostTitanFX.Build(model: Model, opts)
 		table.insert(self.mist, { part = m, t = 1e9 })
 	end
 	self.nextBreath = os.clock() + 1
-	-- rim glow
-	if not self.others then
+	-- rim glow + cold light: the ONLY things this module puts on the body (the body look itself is the skin's own textures,
+	-- owned by the skin-textures worker). Off with ReplicatedStorage attribute FrostFXBodyGlow = false (hand-off switch).
+	local bodyGlow = ReplicatedStorage:GetAttribute("FrostFXBodyGlow") ~= false
+	if not self.others and bodyGlow then
 		local hl = Instance.new("Highlight")
 		hl.FillTransparency, hl.OutlineTransparency, hl.OutlineColor = 1, 0.35, GLOW
 		hl.DepthMode = Enum.HighlightDepthMode.Occluded
@@ -202,8 +249,10 @@ function FrostTitanFX.Build(model: Model, opts)
 	end
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Brightness, light.Shadows = ICE_M, H * 0.9, 0.9, false
+	light.Enabled = bodyGlow
 	light.Parent = root
 	self.light = light
+	self.bodyGlow = bodyGlow
 
 	self.grow = self.still and 1 or 0
 	self.ringAt = nil -- where the crust lies (it stays there while you walk off)
@@ -252,6 +301,7 @@ function FrostTitanFX:_step(dt, root, head)
 	local moving = not self.still and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 2
 	if not moving then
 		if self.ringAt and (self.ringAt - floor).Magnitude > H * SPEC.ringR * 0.3 then self.grow = 0 end -- stopped somewhere new
+		if self.grow == 0 or not self.feet then self:_snapFeet(root) end
 		self.ringAt = floor
 		self.grow = math.min(1, self.grow + dt / SPEC.ringGrow)
 	else
@@ -260,29 +310,40 @@ function FrostTitanFX:_step(dt, root, head)
 	local g = self.grow * self.grow * (3 - 2 * self.grow) -- smooth
 	local at = self.ringAt or floor
 	local showRing = lod <= 1 and g > 0.02
-	local ringCF = CFrame.new(at + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, now * k * 0.05, 0) -- (bottom face ~0.02 over the floor: no z-fight)
-	self.ring.Transparency = showRing and SPEC.ringAlpha + (1 - SPEC.ringAlpha) * (1 - g) or 1
+	-- (owner 7 Dec) soft patch: still, flat, see-through, fades in with the stand-still growth
+	self.patchDecal.Transparency = showRing and SPEC.patchAlpha + (1 - SPEC.patchAlpha) * (1 - g) or 1
 	if showRing then
-		local sc = 0.85 + 0.15 * g
-		self.ring.Size = self.ringSize * Vector3.new(sc, 1, sc)
-		self.ring.CFrame = ringCF
+		local sc = 0.8 + 0.2 * g
+		self.patch.Size = Vector3.new(H * SPEC.patchR * sc, 0.05, H * SPEC.patchR * sc)
+		self.patch.CFrame = CFrame.new(at + Vector3.new(0, 0.045, 0)) * CFrame.Angles(0, self.patchYaw or 0, 0) -- top face ~0.07 over the floor
 	end
-	for i, c in self.clusters do
-		local cg = math.clamp(g * 1.4 - 0.2 - (i % 3) * 0.08, 0, 1)
-		local on = (lod == 0 or (lod == 1 and i % 2 == 1)) and cg > 0.02
+	if self.mistPE then
+		local on = lod == 0 and g > 0.6
+		self.mistPE.Enabled = on
+		if on then
+			self.mistPE.Rate = calm and 0.8 or 1.6
+			self.mistPE.Speed = NumberRange.new(H * 0.012 * k, H * 0.03 * k)
+		end
+	end
+	-- crystals: grouped at each boot's heel and toe (snapped when you stop), leaning out, sunk into the floor
+	local feet = self.feet
+	for i, c in self.crystals do
+		local cg = math.clamp(g * 1.5 - 0.2 - (i % 3) * 0.1, 0, 1)
+		local on = feet ~= nil and (lod == 0 or (lod == 1 and i % 2 == 1)) and cg > 0.02
 		local useHD = on and self.hd and c.hd ~= nil
 		c.part.Transparency = (on and not useHD) and 0.1 or 1
 		hdShow(c.hd, useHD)
 		if on then
-			local f = 0.25 + 0.75 * cg
+			local ft = feet[c.side]
+			local sp = c.spec
+			local ground = Vector3.new(ft.pos.X, at.Y, ft.pos.Z) + ft.look * (ft.halfL * sp[1]) + ft.out * (ft.halfW * sp[2])
+			local lean = (ft.out + ft.look * (sp[1] > 0 and 0.6 or -0.6)).Unit
+			local f = 0.3 + 0.7 * cg
+			local cf = CFrame.fromMatrix(ground, lean, Vector3.yAxis) * CFrame.Angles(0, 0, -math.rad(sp[4])) * CFrame.Angles(0, c.twist, 0)
+			cf = cf + cf.UpVector * (c.len * f * (0.5 - SPEC.crystalSink))
 			c.part.Size = c.base * f
-			local r = H * SPEC.ringR * 0.5 * 0.82
-			local a = c.a + now * k * 0.05
-			c.part.CFrame = CFrame.new(at + Vector3.new(math.cos(a) * r, c.part.Size.Y * 0.42, math.sin(a) * r)) * CFrame.Angles(0, -a + i, 0)
-			if useHD then
-				local sh = c.hd.sizes[1].Y * f
-				hdPlace(c.hd, CFrame.new(at + Vector3.new(math.cos(a) * r, sh * 0.47, math.sin(a) * r)) * CFrame.Angles(0, -a + i, 0), f)
-			end
+			c.part.CFrame = cf
+			if useHD then hdPlace(c.hd, cf, f) end
 		end
 	end
 	-- flakes drift up round the legs and fade
@@ -323,7 +384,25 @@ function FrostTitanFX:_step(dt, root, head)
 		end
 	end
 	if self.highlight then self.highlight.Enabled = lod < 2 end
-	self.light.Enabled = lod < 2
+	self.light.Enabled = lod < 2 and self.bodyGlow
+end
+
+-- where each boot stands (R15 feet or R6 legs), its facing and its outward side, kept while the crust lies there
+function FrostTitanFX:_snapFeet(root)
+	local m = self.model
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = look.Magnitude > 0.01 and look.Unit or Vector3.zAxis
+	local right = look:Cross(Vector3.yAxis)
+	local feet = {}
+	for side, names in { { "LeftFoot", "Left Leg" }, { "RightFoot", "Right Leg" } } do
+		local p = m:FindFirstChild(names[1]) or m:FindFirstChild(names[2])
+		local sign = side == 1 and -1 or 1
+		local pos = p and p.Position or (root.Position + right * sign * self.H * 0.06)
+		local sz = p and p.Size or Vector3.new(1, 1, 1)
+		feet[side] = { pos = pos, look = look, out = right * sign, halfW = sz.X / 2, halfL = sz.Z / 2 }
+	end
+	self.feet = feet
+	self.patchYaw = math.atan2(look.X, look.Z)
 end
 
 function FrostTitanFX:SetLOD(lod: number)

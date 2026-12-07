@@ -2925,3 +2925,15 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Config.Monetization (Gift_* + NoGift + Giftable), PassSocialService (rewritten), MonetizationService (ProductGift first in processReceipt, GrantProduct export), LimitedService, GiftPicker (new), StoreClient, PumpShopClient (addGift), AdventClient, OfferClient (popups). Copies: Monetization/patches/2026-12-07 gift everything/.
 - **Checked:** Play: Giftable table, picker opens from Store (empty state shot), inbox drain grants once (CoinsLarge +25,000, AuraPack), gift popup, test receipt to an absent player lands in the inbox once (repeat receipt no duplicate), buyer gets nothing. NOT checked: a real 2-client purchase, rows with real players, Pump Shop / Christmas Gift buttons by click.
 - **Don't:** gift NoGift items (personal/server-wide); let the client send a recipient to LimitedBuy (only the server's gift pick); send the join popup before the intro ends; drop an inbox entry before the save succeeds.
+
+## 7 Dec 2026 lift-fx: FROST TITAN feet = soft frost patch + heel/toe crystals; shards slimmer, no crack slabs (owner "the bottom look a bit ugly" + founder review; saved v3061, NOT published)
+- **Decision:**
+  - The spiky FT_FrostRing star and the floating cluster ring are gone. In their place: a soft see-through frost patch (decal 79965927356277 on an invisible flat part ~0.07 over the floor, ice-crust cells, edges fade to nothing, decal 0.15 see-through) and 3 HD ice shards per boot (2 on others / phones) at the heel, toe and side, leaning out, sunk 30% into the floor.
+  - Faint slow foot mist: one ParticleEmitter (texture 132632934446301), lod 0, yours + statue only; Reduced Motion halves rate and speed.
+  - Floating shards: 60% size (shardLen 0.19), 0.75 width, orbit 0.5 x body height, NO Crack meshes (they read as flat white paper squares); the dim Neon core carries the ice.
+  - Hand-off: ReplicatedStorage attribute FrostFXBodyGlow = false turns off the rim Highlight + cool light. The body look itself belongs to the skin-textures worker; this module never touches body parts.
+- **Reason:** the star read as an opaque paper cutout; the clusters floated; the shards near the camera read as huge boxy blocks.
+- **Where:** `Art/FrostTitanVFX/FrostTitanFX.luau` (SPEC patch*/crystal*/footCrystals/shard*), `feet/make_frost_patch.py` (textures).
+- **Checked (Play, v3061):** feet before/after same angle + phone crop `play/feet_before_after_phone.png`; self same angle `play/self_before_after_phone.png`. First try had crystals 0.075 x H inside the big muscle boots (`play/feet_after_close_v1_small_crystals.jpg`): now 0.12 x H, 1.5-2x the foot part's half width out.
+- **Don't:** bring back a hard-edged opaque ground mesh; put foot crystals at foot-part size (the muscle boots are ~1.6x the foot part); judge a skin from a frame where the HUD icons are still blank (textures not loaded).
+

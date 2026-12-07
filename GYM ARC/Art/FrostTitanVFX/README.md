@@ -8,3 +8,4 @@ Owner: "frost titan needs 3d vfx". Built with the roblox-3d-model-from-sheet ski
 Decision: Decisions.md "FROST TITAN skin gets its own 3D VFX".
 - Review round 2 (7 Dec, v3016): crust patch + crystals, 1.3x shards with glow, breath only off-front, Reduce Motion via Theme. Shots: play/review2_*.jpg
 - HD pass (7 Dec, v3042, owner: skins not low-poly): `hd/` (sheet, spec, build_ft_hd.py, gates, install_hd.luau), asset 112560832872234, LOD HD <= 60 studs. Shots: play/hd_*.jpg. Decision: Decisions.md "FROST TITAN body FX is HIGH-DETAIL ice".
+- Feet fix (7 Dec, v3061, owner "the bottom look a bit ugly"): soft frost patch decal + heel/toe HD crystals + foot mist (`feet/`), shards 60%/slim/no cracks. Shots: play/feet_*.jpg, play/*_before_after_phone.png.
