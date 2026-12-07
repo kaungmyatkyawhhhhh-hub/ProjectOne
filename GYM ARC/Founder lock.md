@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design (Store redesign to paintover, aura art fill, phone chip, skin perks UI, North Star world stand) | Since: 2026-12-07 06:34 UTC | Status: WAITING (queued since 05:49; NEXT after christmas-saturday) | Doing: nothing in Studio
 Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:31 UTC | Status: WORKING | Doing: Config.Advent/Auras/AuraPrestige, AdventService, AdventClient in Edit; Play render + phone tests
 Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:16 UTC | Status: DONE | Doing: saved v2959 (NorthStarVFX model + Shared.VFX.NorthStarFX, North Star perks: Config.Auras/Limiteds, BoostService, AuraService Starlight, AuraVFX north_star, AuraClient, StoreClient text); Studio in Edit; Test attrs clear; not published; aura icon render still to do
 Holder: leaderboard-70 (TOP LIFTERS panel 30% smaller) | Since: 2026-12-07 06:40 UTC | Status: DONE | Doing: saved v2955 (LeaderboardClient scaleNow x0.7, touch floor 14 px); Studio in Edit; Test attrs clear; not published
@@ -13,7 +14,6 @@ Holder: boosts-pc (BOOSTS off centre on PC + tile words) | Since: 2026-12-07 06:
 Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 06:05 UTC | Status: WAITING (queued after store-design, creator-hub-ids, christmas-saturday) | Doing: nothing in Studio
 Holder: viewport-root-cause | Since: 2026-12-07 05:56 UTC | Status: DONE | Doing: saved v2951 (Layout.Screen + 19 UI scripts off Camera.ViewportSize); Studio in Edit; Test attrs clear; not published
 Holder: viewport-root-cause (move ~25 ViewportSize UI spots to the gui size, resolution grid) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: patching client UI scripts in Edit, Play tests
-Holder: store-design (aura art fill, phone collection chip, North Star world stand) | Since: 2026-12-07 05:49 UTC | Status: WAITING (queued after viewport-root-cause) | Doing: nothing in Studio
 Holder: creator-hub-ids (11 new Creator Hub ids into Config.Monetization) | Since: 2026-12-07 05:52 UTC | Status: WAITING (queued after viewport-root-cause, store-design) | Doing: nothing in Studio
 Holder: founder shift (scheduled) | Since: 2026-12-07 17:28 UTC | Status: DONE | Doing: saved v2949 (launch gate PASSED, trainer story-shot hide, trainer rest spot off camera line, NotifyService 400 silenced, NOTIFY ME re-check); Studio in Edit; Test attrs clear; not published
 Holder: store-design (Store v4: bundle 2, daily deal, owners, Next chip, gift picker, shelf, v2 card art) | Since: 2026-12-07 02:27 UTC | Status: DONE | Doing: saved v2942 (StoreClient v4 + Config: v2 card art, bundle 2 art, DnaTokenPack x3 art; temp test ids reverted to nil); Studio in Edit; Test attrs clear; not published
