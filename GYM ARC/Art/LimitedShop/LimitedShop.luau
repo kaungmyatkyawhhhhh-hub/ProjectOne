@@ -168,11 +168,13 @@ local function buildBooth()
 		props.Face, props.Parent = Enum.NormalId.Front, p
 		return New("SpotLight", props)
 	end
-	spot("Key", Vector3.new(-9, 12, 10), Vector3.new(0, 3.5, 0), { Brightness = 9, Range = 32, Angle = 42, Color = Color3.fromHex("#FFF0DC"), Shadows = true })
-	spot("Rim", Vector3.new(3, 12, -9), Vector3.new(0, 4.5, 0), { Brightness = 10, Range = 26, Angle = 55, Color = Color3.fromHex("#D6E6FF"), Shadows = false })
-	spot("RimRed", Vector3.new(-6, 7, -8), Vector3.new(0, 3.5, 0), { Brightness = 4, Range = 20, Angle = 50, Color = Color3.fromHex("#FF5B70"), Shadows = false })
+	-- (v12p, founder: "skin and gauntlets read almost white") key 9 -> 3, rim 10 -> 4, red 4 -> 2.5, fill 0.9 -> 0.5: the skin reads
+	-- tan like in the world; the studio look (dark ambient, exposure) is held every frame in frameCamera's render step
+	spot("Key", Vector3.new(-9, 12, 10), Vector3.new(0, 3.5, 0), { Brightness = 3, Range = 32, Angle = 42, Color = Color3.fromHex("#FFF0DC"), Shadows = true })
+	spot("Rim", Vector3.new(3, 12, -9), Vector3.new(0, 4.5, 0), { Brightness = 4, Range = 26, Angle = 55, Color = Color3.fromHex("#D6E6FF"), Shadows = false })
+	spot("RimRed", Vector3.new(-6, 7, -8), Vector3.new(0, 3.5, 0), { Brightness = 2.5, Range = 20, Angle = 50, Color = Color3.fromHex("#FF5B70"), Shadows = false })
 	local fill = part({ Name = "Fill", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(8, 2.5, 6)), Parent = booth })
-	New("PointLight", { Brightness = 0.9, Range = 18, Color = Color3.fromHex("#DCE5FF"), Shadows = false, Parent = fill })
+	New("PointLight", { Brightness = 0.5, Range = 18, Color = Color3.fromHex("#DCE5FF"), Shadows = false, Parent = fill })
 	-- a slow drift of tiny sparkles in the air (off with Reduced Motion)
 	local air = part({ Name = "Air", Size = Vector3.new(30, 1, 20), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(0, 14, -4)), Parent = booth })
 	New("ParticleEmitter", { Name = "Sparkle", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 6, Lifetime = NumberRange.new(4, 7),
@@ -602,6 +604,8 @@ local function stopStage()
 	if stage.body then stage.body:Destroy() stage.body = nil end
 	stage.joints, stage.forKey = nil, nil
 end
+local Lighting = game:GetService("Lighting")
+local STUDIO_AMB = Color3.fromHex("#2A2C36")
 local function frameCamera(body: Model)
 	local cam = Workspace.CurrentCamera
 	local _, size = body:GetBoundingBox()
@@ -627,7 +631,10 @@ local function frameCamera(body: Model)
 	end)
 	if x1 - x0 < vp.X * 0.2 or y1 - y0 < vp.Y * 0.25 then x0, y0, x1, y1 = vp.X * 0.42, 0, vp.X, vp.Y end
 	local tanH = math.tan(math.rad(cam.FieldOfView / 2))
-	local fitH = (h * 1.1) / (2 * tanH * (y1 - y0) / vp.Y) -- distance where the body fills the free height
+	-- (v12p, founder: "no aura visible") frame the aura too: the North Star pair orbits round and above the head, so the shot
+	-- runs from the podium to ~30% of a body above the head (was the body alone: the stars sat behind the header)
+	local hh = h * 1.3
+	local fitH = (hh * 1.04) / (2 * tanH * (y1 - y0) / vp.Y) -- distance where body + aura fill the free height
 	local wide = math.max(size.X, size.Z) * 1.05
 	local fitW = wide / (2 * tanH * (vp.X / vp.Y) * (x1 - x0) / vp.X) -- ...and its width
 	local dist = math.max(fitH, fitW)
@@ -635,7 +642,7 @@ local function frameCamera(body: Model)
 	local visW = visH * vp.X / vp.Y
 	local nx = ((x0 + x1) / 2 - vp.X / 2) / vp.X
 	local ny = ((y0 + y1) / 2 - vp.Y / 2) / vp.Y
-	local center = Vector3.new(podiumTop.X, podiumTop.Y + h * 0.5, podiumTop.Z)
+	local center = Vector3.new(podiumTop.X, podiumTop.Y + hh * 0.5, podiumTop.Z)
 	local eye = center + Vector3.new(-nx * visW, ny * visH, dist)
 	cam.CFrame = CFrame.lookAt(eye, eye + Vector3.new(0, 0, -1))
 	-- (the game's camera scripts put CameraType back to Custom: hold the shot every frame, after the camera step)
@@ -647,6 +654,15 @@ local function frameCamera(body: Model)
 		if c.CameraType ~= Enum.CameraType.Scriptable then c.CameraType = Enum.CameraType.Scriptable end
 		c.CFrame = stage.camCF
 		c.FieldOfView = 46
+		-- (v12p) hold the studio look: GymMoodClient tweens Ambient / exposure per zone and DayNightClient writes
+		-- OutdoorAmbient, which washed the booth back to daylight a moment after it opened
+		if stage.amb then
+			local L = Lighting
+			if L.Ambient ~= STUDIO_AMB then L.Ambient = STUDIO_AMB end
+			if L.OutdoorAmbient ~= STUDIO_AMB then L.OutdoorAmbient = STUDIO_AMB end
+			if L.ExposureCompensation ~= 0 then L.ExposureCompensation = 0 end
+			if L.EnvironmentDiffuseScale ~= 0.2 then L.EnvironmentDiffuseScale = 0.2 end
+		end
 	end)
 end
 reframe = function()
@@ -698,15 +714,16 @@ local function saveCamera()
 	stage.cam = { type = cam.CameraType, subject = cam.CameraSubject, cf = cam.CFrame, fov = cam.FieldOfView }
 	-- (v12n, owner: "the lighting at the north star preview is awful") the world's bright daytime ambient washed the
 	-- booth out (a black shirt read grey): a dark studio ambient while the screen is open, the world's back on close
-	local L = game:GetService("Lighting")
-	stage.amb = { L.Ambient, L.OutdoorAmbient }
-	L.Ambient, L.OutdoorAmbient = Color3.fromHex("#2A2C36"), Color3.fromHex("#2A2C36")
+	local L = Lighting
+	stage.amb = { L.Ambient, L.OutdoorAmbient, L.ExposureCompensation, L.EnvironmentDiffuseScale }
+	L.Ambient, L.OutdoorAmbient = STUDIO_AMB, STUDIO_AMB
 end
 local function restoreCamera()
 	local cam = Workspace.CurrentCamera
 	if stage.amb then
-		local L = game:GetService("Lighting")
+		local L = Lighting
 		L.Ambient, L.OutdoorAmbient = stage.amb[1], stage.amb[2]
+		L.ExposureCompensation, L.EnvironmentDiffuseScale = stage.amb[3], stage.amb[4]
 		stage.amb = nil
 	end
 	local s = stage.cam

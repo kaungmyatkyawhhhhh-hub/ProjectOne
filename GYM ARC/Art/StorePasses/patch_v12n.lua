@@ -37,3 +37,14 @@
 --    GAUNTLETS" running off its tile. SAVE tag moved up to the PACK line (1, -6, 1, -31), off the name.
 -- 9. Kit.FancyTitle fit(): a TextScaled label's stripes copy takes the words' real height (was: the copy kept the
 --    label's nominal TextSize and drew a second, wrong-sized NORTH STAR).
+
+-- v12p (saved v3121): founder review of the v12o shot: "the preview avatar is blown out ... no aura is visible"
+-- 10. Booth lights: Key 9 -> 3, Rim 10 -> 4, RimRed 4 -> 2.5, Fill 0.9 -> 0.5 (warm key, cool rim, dark floor kept).
+-- 11. The studio look is HELD every frame in the LimitedShopCam render step (Ambient + OutdoorAmbient #2A2C36,
+--     ExposureCompensation 0, EnvironmentDiffuseScale 0.2): GymMoodClient tweens Ambient/exposure per zone and
+--     DayNightClient writes OutdoorAmbient, so the one-time set in saveCamera() was back to daylight (#8794AE) seconds later.
+--     saveCamera() stores exposure + env diffuse too; restoreCamera() puts all four back.
+-- 12. frameCamera frames body + aura: hh = h * 1.3 from the podium (the North Star pair orbits round and above the head;
+--     framing the body alone put the stars behind the header).
+-- Note: the "empty bottom third" in the v12o phone shot is Studio's 1354x801 viewport below the 844x390 test rect
+-- (LimitedShop Root = 1354x626 there); on a real phone the tile row sits at the bottom. Shots are cropped to the Root rect.

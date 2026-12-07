@@ -3131,3 +3131,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Workspace.Gym.NorthStarStandV6.Header; `Art/NorthStarStand/v6/patch_v6f_header.luau`; `Art/NorthStar/NorthStarFX.luau`. Shots `Art/NorthStarStand/play/v6f/`.
 - **Checked:** Play: approach, low, front cameras; MapAudit clean; saved v3120.
 - **Don't:** make tiles taller than 3.0 or raise the header: the light wire band starts ~y 11.8 from the approach camera and board tops are 7.0. Widening is blocked by the doorway (x 5.4) and the Coach Dex desk (x 20.3).
+
+## 2026-12-08: NORTH STAR preview: real skin tone + aura in frame (worker store-design, saved v3121)
+- **Decision:** the preview booth's key light is Brightness 3 (rim 4, red rim 2.5, fill 0.5), and while the window is open LimitedShop holds Ambient/OutdoorAmbient #2A2C36, exposure 0 and env diffuse 0.2 every frame (all restored on close). The camera frames the body plus the aura above the head (1.3 x body height).
+- **Reason:** founder: the skin and gauntlets read almost white, and no aura was visible. Key 9 blew the skin out. GymMoodClient and DayNightClient re-wrote the world lighting seconds after the booth's one-time set, so the booth got daylight again. The North Star pair orbits above the head, behind the header in the old framing.
+- **Where:** Shared/UI/LimitedShop (buildBooth lights, frameCamera hold + framing, saveCamera/restoreCamera). Record: Art/StorePasses/patch_v12n.lua (v12p). Shots: Screenshots/store_v12_2026-12-07/v12p_* (844x390, 1366x768, 1920x1080, each next to the in-world avatar + stand; before/after 844).
+- **Checked:** Play: Ambient 2a2c36 / exposure 0 held while open; after close the world is back (#8794AE, the zone's exposure, camera Custom). The "empty bottom third" was Studio's viewport below the 844x390 test rect; the window's Root fills the phone rect.
+- **Don't:** set studio lighting only once when a screen opens (the mood/day-night scripts overwrite it); judge phone shots outside the TestPhoneSize rect.
