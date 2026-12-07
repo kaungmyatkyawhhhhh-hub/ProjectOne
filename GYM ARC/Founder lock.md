@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder: SKINS phone badge clear of the perk chip) | Since: 2026-12-07 12:05 UTC | Status: WAITING (after lift-fx + north-star) | Doing: queued, small StoreClient fix
 Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 11:50 UTC | Status: WAITING (after store-design; I raced it, it holds the lock) | Doing: rays patch, remove BySkin from Config.LiftFX, Play check CRITICAL
 Holder: worker store-design (founder pre-publish fixes: hero panel anime art + SKINS card icons) | Since: 2026-12-07 11:50 UTC | Status: DONE 11:57 UTC, saved v3020 (Edit, Test* clear, not published) | Done: StoreClient v9g: tapped aura panel shows anime art; SKINS cards texture fill + big badge, long chips shrink to fit
 Holder: worker north-star (owner: stand to the LEFT of the street doorway + North Star stock 100 / ends 19 Dec) | Since: 2026-12-07 11:52 UTC | Status: WAITING (after lift-fx + store-design) | Doing: queued
