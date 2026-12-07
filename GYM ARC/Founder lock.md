@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (founder: Frost Titan HD ice build) | Since: 2026-12-07 14:47 UTC | Status: WAITING (after christmas-saturday) | Doing: offline done (sheet, meshes, upload 112560832872234, code); next: install + Play check
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 14:44 UTC | Status: WORKING | Doing: cane item boosts (skin/aura perks, Seasonal boost source, card lines)
 Holder: worker store-design (founder+owner: lime green buttons, READY pill, pack tags onto packs, remove TRY) | Since: 2026-12-07 14:36 UTC | Status: DONE 14:44 UTC, saved v3037 (Edit, Test* clear, not published) | Doing: Kit/Theme lime lever, AdventClient packs + pill, StoreClient TRY out; Play check
 Holder: worker lift-fx (owner: black part of dumbbells glossy reflective) | Since: 2026-12-07 14:30 UTC | Status: DONE 14:36 UTC, saved v3035 (Edit, Test* clear, not published) | Done: 285 dumbbell rack heads + held plain heads = black chrome (Metal + GA_Chrome #24242A); tier heads, handles, plates untouched
