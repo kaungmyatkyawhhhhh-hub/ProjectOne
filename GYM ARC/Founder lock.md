@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder: Blade Ball buttons/labels build + board content) | Since: 2026-12-07 13:51 UTC | Status: DONE 14:20 UTC, saved v3030 (Edit, Test* clear, not published) | Done: Kit.Tag = outlined labels, Kit.Slab/SlantTag, Store aura cards + North Star feature card (LIMITED, timer, CUSTOM LIFT VFX, Buy slab, TRY lift VFX), board face content. NEXT: north-star
 Holder: worker lift-fx (owner: black part of dumbbells matte) | Since: 2026-12-07 14:12 UTC | Status: WAITING (after store-design, north-star) | Doing: offline prep (find dumbbell parts in vault art); short slot
 Holder: worker store-design (founder: Blade Ball buttons/labels build + board content, approved paintovers) | Since: 2026-12-07 13:51 UTC | Status: WORKING | Doing: read code, StoreClient v10 + Kit labels + board face
 Holder: worker north-star (founder: v4 sign re-check + stand v5 Gym League level) | Since: 2026-12-07 13:53 UTC | Status: WAITING (after store-design) | Doing: offline v5 prep done; goes right after store-design DONE
