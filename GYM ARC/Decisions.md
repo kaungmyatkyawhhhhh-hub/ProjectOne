@@ -3040,3 +3040,12 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **New (after the publish, with the gauntlets install):** a player who already owns ONE piece can't buy the pack (it would double-sell), so they get a **"Complete the set" price of 500 R$** for the missing piece (1,299 pack - 799 piece = the same total as the pack). It takes a unit from that item's stock like any sale. Needs one new dev product at 500 (Creator Hub) and LimitedService to pick the right product by what the player owns.
 - **Reason:** owner: "is the pack 100 stocks or the individual stocks too, what if the individual stocks or the packs run out first". Players who buy the aura before the pack exists (this week) would otherwise pay 1,598 for both against 1,299 for newcomers. Unfair, and it would kill the second sale.
 - **Don't:** give the pack a separate stock (it would let more than 100 auras exist), or sell the pack to someone who owns a piece.
+
+## 2026-12-08: ABSOLUTE ZERO lift kit = its own HD frost kit (worker lift-fx, for the drop session)
+- **Decision:** the ABSOLUTE ZERO aura's lift kit is set key **AbsoluteZero** in Config.LiftFX with `custom = "AbsoluteZero"`. LiftFX hands Rep + CRITICAL to the module Shared.VFX.LiftKits.AbsoluteZero, which has its own HD meshes (model 75395849328358) and EEVEE glows. Drive and set-done reuse the Frost pieces in the kit's colours (#6FD3F7 ice, #F4FCFF white-hot, #0B1E3F navy).
+  - **Rep:** a thin frost ring + a glint star at the bar + a tink sound (sound for you only).
+  - **CRITICAL (~1.3 s):** a white-hot flash, a ring shock + ring glow, 6 spikes knee-to-waist high in the far 240°, and shards that rise, hang ~0.4 s, then shatter into chips (+ a sound). A soft frost patch fades by 1.4 s.
+- **Reason:** the drop session needs the kit as the drop's selling point, at the North Star bar. The HD shell+core look is the approved Frost Titan one (v3042). A custom module keeps the shared LiftFX small: if the module is missing, the normal Frost pieces play instead.
+- **Where:** vault Art/LiftFX/absolutezero (PLAN.md lists the State and ids). Install = insert_asset + install_az.luau. It patches the live LiftFX/Config sources and doesn't overwrite them.
+- **Checked:** mesh IoU gates, tris (spike 944, ring 2592, shard 328, chips 770). The Play check is still to do: Studio install waits for the founder's "publish is out" (not over the RC). Due 15 Dec.
+- **Don't:** put spikes on the camera side; make the frost patch a hard-edged slab; use Glass for the ice (it reads grey) or bright Neon tubes.
