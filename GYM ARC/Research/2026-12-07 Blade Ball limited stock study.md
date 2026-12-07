@@ -92,14 +92,18 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 
 ### The 5 key numbers
 1. **Cadence: a new paid drop every 14 days, on Saturdays.** These are the Saturdays between the free candy-cane Saturday drops; both share one "drop day" habit. Each drop is on sale for **14 days or until sold out**.
-2. **Stock: 10 per main drop at today's traffic. With the ads running and DAU doubling: 15-20.**
-   - Set from the last 14 days' real traffic **before** the drop opens. Never changed after it opens.
-   - Sim: with ads, 10 sells out on **day 9-11** in 21-34 of 40 runs.
-3. **Price ladder:**
+2. **Stock: at least 100 per drop, main and mini (owner, 7 Dec: "25 IS TOO LITTLE atleast 100").** 100 is the floor; never lower.
+   - Above 100, size each drop from the last 14 days' real traffic **before** it opens. Never changed after it opens.
+   - At today's traffic 100 will not sell out (see Sim, H rows); the counter shows the real number. The sell-out race only comes with much more traffic.
+   - (Superseded: the first draft said 10 per drop, 15-20 with ads.)
+3. **Two tiers per drop (owner clip, 7 Dec):**
+   - **Single:** the aura alone, 399-799 R$.
+   - **Gold FULL PACK** at about **1.6x** the single: aura + mesh attachment + lift kit + an extra (e.g. a coins pile or a nameplate). Gold card, its own stock (at least 100).
+   - Old ladder, kept for reference:
    - **799 R$ main** (aura + its own Blender lift FX kit + a real boost);
-   - **299 R$ mini** (the same drop's aura in a second colour, smaller boost, no lift kit), **15 stock**;
+   - **299 R$ mini** (the same drop's aura in a second colour, smaller boost, a small version of the attachment, no lift kit), **100 stock** (the floor, unless the owner says otherwise);
    - **1,199 R$** only for a once-a-season showpiece.
-4. **Sell-out target: day 7-11 of 14.** If a drop sells out before day 3, the next one gets +50% stock. If one ends under 50% sold, the next one gets -30%.
+4. **Stock rule above the floor:** if a drop sells out before day 3, the next one gets +50% stock. If one ends under 50% sold, the next one gets -30%, **but never under 100**. Sell-out target stays day 7-11 of 14 once traffic allows it.
 5. **Revenue (sim, 42 days):**
    - today's North Star alone (500 stock): **+24%** vs no limited;
    - 3 drops of 799 x 10: **+31%**;
@@ -107,6 +111,7 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
    - Payer conversion barely moves (0.25 → 0.26%): limited buyers are mostly kids who already pay. The drop raises spend per payer and gives payers a reason to come back on drop day. It does not create new payers; the Starter / first-buy work does that.
 
 ### What each drop is
+**Owner rule (7 Dec): skins never carry lift VFX; only auras do.** So every drop with a lift kit is an **aura**. Frost King is an aura with the frost mantle, not a skin.
 - One new **LIMITED aura**: its own anime card art, Christmas or New Year colours.
 - Its own **Blender lift FX kit**. Config.LiftFX already has ready kits: Frost, Inferno, Thunder, Galaxy, Gold.
 - A **real boost** (premium rule), kept under North Star so the showpiece stays the best:
@@ -116,10 +121,16 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 - A **serial number**: "YOURS: #7 OF 10". It is already in the Store code (the `serial` line).
 
 ### Where it shows (most of it exists already)
+(Updated 7 Dec from the owner's 62 s Blade Ball clip: [[2026-12-07 Blade Ball limited bundles - owner clip]], frames in `bladeball_limited_2026-12-07/owner_clip_18-17/`.)
 - **Store AURAS tab:**
-  - the drop is the FEATURE card: anime art, LIMITED badge, live **"7 / 10 LEFT"** bar, real **"ENDS IN 6D 4H"**;
+  - the drop is the FEATURE spot, but **a live podium, not a still card**: the aura plays its real effect (aura + attachment + a lift loop) on a podium, with LIMITED, the live **"73 / 100 LEFT"** bar and a real **"ENDS IN 6D 4H"**;
   - the AURA BOOSTS panel lists its boost.
-- **Entrance-hall stand:** the player's own avatar wearing it; the board shows the same live count; the prompt opens the Store.
+- **Entrance-hall stand = a shop, not a poster:**
+  - a 3D **BUY pedestal**: its prompt opens the purchase straight away (not just the Store);
+  - an **art board** with the item name and **NEW!**, and the same live count;
+  - a **live demo**: the player's own avatar (or a demo rig) wearing it and lifting, so the effect plays on loop.
+- **TRY on every limited:** a TRY button (Store card and stand) puts the aura + its lift kit on you for **about 15 s**, then it comes off. Free, no strings, once per minute.
+- **GIFT on every limited:** the Store already has GIFT; the stand gets it too. A gift takes one from the same stock.
 - **Drop day:**
   - one HUD tag on SHOP ("NEW DROP"), shown once per session, never a pop-up over play;
   - a one-line server message when someone buys: "<name> got FROST KING #3 of 10". This is the flex; Blade Ball's MEGA WINNERS feed does the same.
@@ -143,16 +154,13 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 ### The first 3 drops (Christmas → New Year)
 | # | Opens (Sat) | Closes (or sold out) | Main 799 R$ (aura + lift kit) | Mini 299 R$ | Stock (main / mini) |
 |---|---|---|---|---|---|
-| 1 | at publish (this week) | Sat 19 Dec | **North Star** (the Christmas showpiece, already built, +100% EXP / 2X coins / Starlight / LIFT FX) | – | **15** (was 500) |
-| 2 | Sat 19 Dec | Sat 2 Jan | **Frost King**: ice aura + the ready **Frost** lift kit, +25% EXP +25% coins | **Snow Angel** (white/silver variant), +10% EXP | 10 / 15 |
-| 3 | Sat 2 Jan | Sat 16 Jan | **Gold Rush 2027**: New Year gold + fireworks aura + the ready **Gold** lift kit, +25% EXP +25% coins | **Confetti** variant, +10% EXP | 10 / 15 |
+| 1 | at publish (this week) | Sat 19 Dec | **North Star** (the Christmas showpiece, already built, +100% EXP / 2X coins / Starlight / LIFT FX) | – | **100** (owner, 7 Dec; was 500) |
+| 2 | Sat 19 Dec | Sat 2 Jan | **Frost King**: ice aura + frost-crystal mantle + the ready **Frost** lift kit, +25% EXP +25% coins | **Snow Angel** (white/silver variant), +10% EXP | 100 / 100 |
+| 3 | Sat 2 Jan | Sat 16 Jan | **Gold Rush 2027**: New Year gold + chrome plate wings + the ready **Gold** lift kit, +25% EXP +25% coins | **Confetti** variant, +10% EXP | 100 / 100 |
 
-Set the stock on each drop's opening day from the last 14 days' DAU. If the ads have doubled DAU, use 15-20 / 20.
+Stock is at least 100 per drop. Above that, set it on each drop's opening day from the last 14 days' DAU.
 
-**North Star decision for the founder:** it is not published yet, so its stock can still change honestly before launch. Recommended: **15 stock, sale to Sat 19 Dec.**
-- The sim sells about 7-13 in that time at today's traffic and sells out with the ads.
-- 500 would leave "490 / 500" on the board through Christmas.
-- If "Christmas 2026 only, 30 days" must stay, then **20 stock to 6 Jan**, and drop 2 opens beside it as a second card.
+**North Star: decided (owner, 7 Dec): 100 stock, sale ends Sat 19 Dec.** (My first draft said 15; the owner set 100 as the floor for every limited.)
 
 ## 4. Sim
 `Calc/revenue/drops_sim.py` → `drops_sim.txt`.

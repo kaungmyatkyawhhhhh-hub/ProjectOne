@@ -2743,3 +2743,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** workspace.Gym.NorthStarStand.NorthStarSign; ReplicatedStorage.Shared.VFX.NorthStarFX (vault copy matches); StarterPlayerScripts.AuraStandClient + BlizzardClient.
 - **Checked:** Play: board close + from the door (countdown reads), 3D sun close, street snow at 85 with Reduced Motion off, snow off in the hall; MapAudit only the old garland box-only lines (GetPartsInPart clean, AuditNote). Shots in `Art/NorthStarStand/play/` (v3_*, ba_*).
 - **Don't:** use a Decal id as a particle Texture (it fails to load: upload as assetType Image). Don't make star B face the camera again.
+
+## 7 Dec - store-design v9g: tapped aura shows anime art, SKINS cards fill with their texture (saved v3020)
+- **Decision:** (1) the Store's left panel, when an aura is tapped, shows the aura's anime card art (rounded, rarity-coloured edge) instead of the old render; the stage under it hides and its 12 px go to the description, so the words read at about 14 px. (2) every SKINS card is now the skin's own texture across the whole card (darkened to 60%), a dark fade at the bottom, and the skin's round badge (VariantBadge: texture + emblem + ring) big at the top, about 56 px on phone (was about 14). On phone the name and WHILE WORN fold like the aura cards (the tapped panel says them). A perk chip longer than the card shrinks to fit it.
+- **Reason:** founder pre-publish fixes: the tapped panel still showed the old portrait; the skin icons were tiny and long chips ran off the card.
+- **Where:** StarterPlayerScripts.StoreClient, do-block "7 Dec v9g" (wraps paintHeroFor and ironLayout); patch `Art/StorePasses/patch_store_v9g.lua` (re-runnable).
+- **Checked:** Play at phone size: SKINS tab and Auras > Inferno tapped. Shots in `Screenshots/store_fixes_2026-12-07/` (before_* / after_*).
+- **Don't:** use a radial "glow" Frame with a UIGradient inside a card (UIGradient is linear: it draws a hard disc). Don't put the drawn emblem alone on the texture (it disappears); use the whole badge.

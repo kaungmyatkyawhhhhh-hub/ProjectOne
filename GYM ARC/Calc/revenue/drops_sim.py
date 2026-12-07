@@ -115,3 +115,12 @@ show("E  3 drops x 10, ads", SCEN["E  3 drops / 14 days, 799 x 10 each (sells ou
 show("E' 3 drops x 20, ads", [drop(0, 14, 799, 20), drop(14, 28, 799, 20), drop(28, 42, 799, 20)], npd=2300)
 print("\n-- repeat buyers value the next drop the same (collectors), E --")
 show("E  repeat 1.0", SCEN["E  3 drops / 14 days, 799 x 10 each (sells out)"], repeat=1.0)
+
+print("\n-- OWNER FLOOR 100 (7 Dec: 'atleast 100'). North Star 799 x 100 ends Sat 19 Dec (day 12), Drop 2 19 Dec, Drop 3 2 Jan --")
+H1 = [drop(0, 12, 799, 100), drop(12, 26, 799, 100), drop(26, 42, 799, 100)]
+H2 = H1 + [drop(12, 26, 299, 100, value=1.2), drop(26, 42, 299, 100, value=1.2)]
+show("H1 3 drops 799 x 100 (NS 12 days, then 14/16)", H1)
+show("H2 H1 + 299 x 100 minis with drops 2 and 3", H2)
+show("H1 ads (2,300 new/day)", H1, npd=2300)
+show("H2 ads (2,300 new/day)", H2, npd=2300)
+show("H1 repeat 1.0", H1, repeat=1.0)
