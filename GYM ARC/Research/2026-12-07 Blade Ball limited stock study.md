@@ -111,7 +111,7 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
    - Payer conversion barely moves (0.25 → 0.26%): limited buyers are mostly kids who already pay. The drop raises spend per payer and gives payers a reason to come back on drop day. It does not create new payers; the Starter / first-buy work does that.
 
 ### What each drop is
-**Owner rule (7 Dec): skins never carry lift VFX; only auras do.** So every drop with a lift kit is an **aura**. Frost King is an aura with the frost mantle, not a skin.
+**Owner rule (7 Dec): skins never carry lift VFX; only auras do.** So every drop with a lift kit is an **aura**. Glacier is an aura with the frost mantle, not a skin.
 - One new **LIMITED aura**: its own anime card art, Christmas or New Year colours.
 - Its own **Blender lift FX kit**. Config.LiftFX already has ready kits: Frost, Inferno, Thunder, Galaxy, Gold.
 - A **real boost** (premium rule), kept under North Star so the showpiece stays the best:
@@ -133,7 +133,7 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 - **GIFT on every limited:** the Store already has GIFT; the stand gets it too. A gift takes one from the same stock.
 - **Drop day:**
   - one HUD tag on SHOP ("NEW DROP"), shown once per session, never a pop-up over play;
-  - a one-line server message when someone buys: "<name> got FROST KING #3 of 10". This is the flex; Blade Ball's MEGA WINNERS feed does the same.
+  - a one-line server message when someone buys: "<name> got GLACIER #3 of 10". This is the flex; Blade Ball's MEGA WINNERS feed does the same.
 - **Before a drop:** the stand and the Store show **"NEXT DROP IN 2D 5H"** (a real date from Config).
 - **Owner:** Roblox group shout + Discord post on drop day.
 
@@ -155,7 +155,7 @@ Screens: `bundles_stock_counter_astral_3785of7500.jpg`, `bundles_jackpot_2469of5
 | # | Opens (Sat) | Closes (or sold out) | Main 799 R$ (aura + lift kit) | Mini 299 R$ | Stock (main / mini) |
 |---|---|---|---|---|---|
 | 1 | at publish (this week) | Sat 19 Dec | **North Star** (the Christmas showpiece, already built, +100% EXP / 2X coins / Starlight / LIFT FX) | – | **100** (owner, 7 Dec; was 500) |
-| 2 | Sat 19 Dec | Sat 2 Jan | **Frost King**: ice aura + frost-crystal mantle + the ready **Frost** lift kit, +25% EXP +25% coins | **Snow Angel** (white/silver variant), +10% EXP | 100 / 100 |
+| 2 | Sat 19 Dec | Sat 2 Jan | **Glacier**: ice aura + frost-crystal mantle + the ready **Frost** lift kit, +25% EXP +25% coins | **Snow Angel** (white/silver variant), +10% EXP | 100 / 100 |
 | 3 | Sat 2 Jan | Sat 16 Jan | **Gold Rush 2027**: New Year gold + chrome plate wings + the ready **Gold** lift kit, +25% EXP +25% coins | **Confetti** variant, +10% EXP | 100 / 100 |
 
 Stock is at least 100 per drop. Above that, set it on each drop's opening day from the last 14 days' DAU.
@@ -260,7 +260,7 @@ Frames in `Research/bladeball_limited_2026-12-07/`; swing bursts captured at 4 f
 ### 3 drop concepts, gym-themed and our own
 | # | Drop | Attachment (idle silhouette) | Every rep | CRITICAL show (1-1.5 s) | Hue | Lift kit base |
 |---|---|---|---|---|---|---|
-| Drop 2, 19 Dec | **FROST KING** | **Frost-crystal mantle**: hard ice-shard cape from the shoulders (~2.2x shoulder width) + a floating jagged ice crown; shards breathe out of phase, frost mist at the feet | shards flex outward 0.2 s with a crystal *tink* | the mantle explodes into a ring of shards that **spike up from the floor** around you, then snap back onto the shoulders | ice blue, white-hot edges | the ready **Frost** kit (spikes, ring) |
+| Drop 2, 19 Dec | **GLACIER** | **Frost-crystal mantle**: hard ice-shard cape from the shoulders (~2.2x shoulder width) + a floating jagged ice crown; shards breathe out of phase, frost mist at the feet | shards flex outward 0.2 s with a crystal *tink* | the mantle explodes into a ring of shards that **spike up from the floor** around you, then snap back onto the shoulders | ice blue, white-hot edges | the ready **Frost** kit (spikes, ring) |
 | Drop 3, 2 Jan | **GOLD RUSH 2027** | **Chrome plate wings**: 3 + 3 barbell plates fanned like feathers on a jointed chrome bar spine, gold rim light; the plates turn slowly on their axles | the plates clack together and spin a quarter-turn | the wings flare open, the plates spin up, **a gold plate-shaped shockwave ring** + falling "2027" gold confetti and coin sparks (the New Year joke) | chrome + gold | the ready **Gold** kit |
 | Next showpiece (16 Jan, or the 1,199 season item) | **TITAN ARMS** | **Two spectral giant arms** from the back: hard low-poly, see-through, white edge; they hover over your shoulders and **copy your lift**, pressing a ghost barbell above you | the ghost bar rises with yours | the arms **slam the floor**: a shockwave ring + floor cracks + a rising chalk-dust column | ember orange (or the drop's hue) | **Inferno** kit (cracks, dust) |
 
