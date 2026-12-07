@@ -79,3 +79,4 @@ Two images per key, all 512x512, group 33151111:
 All 44 Approved in group 33151111 and each delivers 512x512 (checked). The v1 ids above are now old once these are wired.
 
 **Live (7 Dec):** create-products set the v2 badges as the Roblox icons on all 22 items (11 passes incl. VIP 30% OFF with the vip art, 11 dev products); prices unchanged. In-game art ids sent to offer-design for the Store cards.
+**In-game (7 Dec):** offer-design wired the v2 art ids into Config.UI (20 keys + new product_dna_token_x3), saved v2942 (not published). Bundle 2 VIP + 2X COINS card = 97086429228029 (v2 vip + double_coins art). North Star keeps its aura card in the Store. Screenshot: `GYM ARC/Research/offer_design_2026-12-07/ours/v4_pc_passes.jpg`.
