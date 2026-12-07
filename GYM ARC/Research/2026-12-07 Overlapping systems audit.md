@@ -61,3 +61,8 @@ Street outside, after: 20.9 ms avg, 34.3 ms p95. Play path (join, Play button, g
 - Items 10-14 above (NEEDS CARE).
 - Phone-size Play check not done: the Studio MCP cannot fake touch input, so the HUD stays in PC layout. The changes touched no layout code, but a phone check in the device emulator is still owed.
 - Next lag wins (not overlaps, so not done here): SideMenu 30 Hz loop, PlateClient rebuilds on Starter machines, AeonCoach aura leak check.
+
+## Follow-up: MegaLiftClient "Infinite yield possible" (v3068 Play)
+- Founder saw `Infinite yield possible on Workspace.Gym:WaitForChild("StarterGym")` from MegaLiftClient.
+- Cause: not a removal. `Workspace.Gym.StarterGym` is still there (Model, ModelStreamingMode = Persistent, Xmas inside); neither this audit nor any other worker removed or renamed it. With StreamingEnabled the Persistent model can arrive more than 5 s after join, and the wait had no timeout, so Roblox printed the warning.
+- Fix (v3069): every wait in that line now has a timeout (Gym 60 s, StarterGym 60 s, Xmas/Yard/LiftRig 30 s); a missing piece ends the script quietly. It was the only no-timeout wait on StarterGym (all other scripts use FindFirstChild). Compiled; not Play-tested (one-line change).
