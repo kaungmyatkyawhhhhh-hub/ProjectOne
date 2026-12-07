@@ -22,6 +22,7 @@ local Colors = Theme.Colors
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
+local IS_STUDIO = game:GetService("RunService"):IsStudio()
 local GiftPicker = {}
 
 local W, H = 440, 300
@@ -69,11 +70,16 @@ local function fill()
 	for _, child in ipairs(list:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
 	local others = {}
 	for _, p in ipairs(Players:GetPlayers()) do if p ~= player then table.insert(others, p) end end
+	-- Studio only: Workspace TestGiftFakeRows = true adds two fake rows (one giftable, one OWNED) to check the row layout
+	if IS_STUDIO and workspace:GetAttribute("TestGiftFakeRows") == true then
+		table.insert(others, { UserId = 1, Name = "Roblox", DisplayName = "Roblox", fake = "ok" })
+		table.insert(others, { UserId = 156, Name = "builderman", DisplayName = "Builderman", fake = "owned" })
+	end
 	table.sort(others, function(a, b) return a.DisplayName:lower() < b.DisplayName:lower() end)
 	emptyText.Visible = #others == 0
 	emptyIcon.Visible = #others == 0
 	for i, p in ipairs(others) do
-		local state = current.states and current.states[tostring(p.UserId)] or "wait"
+		local state = p.fake or current.states and current.states[tostring(p.UserId)] or "wait"
 		local can = state == "ok"
 		local row = New("Frame", { Name = p.Name, LayoutOrder = i, BackgroundColor3 = Color3.fromHex("#0C0E12"), BackgroundTransparency = 0.2, Size = UDim2.new(1, 0, 0, 48) }, {
 			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
