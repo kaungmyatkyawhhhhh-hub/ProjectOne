@@ -4,13 +4,13 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: creator-hub-ids (founder: real 2-player gift test, owner approved) | Since: 2026-12-07 17:08 UTC | Status: WORKING | Doing: short hold: local server 2 players, gift pass/product/North Star, phone shots, reset, save
 Holder: worker store-design (founder review: value labels back to v12c size + exact corner overhang) | Since: 2026-12-07 17:12 UTC | Status: DONE 17:20 UTC, saved v3078 (Edit, Test* clear, not published) | Done: value labels 18pt, measured 25% right / 65% top overhang
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 17:04 UTC | Status: DONE 17:06 UTC, paused (waiting on founder: Frost Titan sheet), saved (Edit, not published) | Done: v4 Play check, limb UV median measure
 Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:48 UTC | Status: DONE 17:08 UTC, saved v3076 (Edit, Test* clear, not published) | Done: cane row icon/labels/gift tile
 Holder: worker north-star (founder+owner: stand v6 modern rebuild) | Since: 2026-12-07 17:25 UTC | Status: DONE | Doing: v6 installed + saved v3074; Studio in Edit, Test* clear
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 16:44 UTC | Status: DONE 16:47 UTC, paused (v4 maps offline: measured UV scale), saved v3070 (Edit, not published) | Done: v3 Play check (veins too faint, gradient blotchy), mesh UV measure
 Holder: overlap-audit (founder: MegaLiftClient infinite-yield on Gym.StarterGym) | Since: 2026-12-07 16:43 UTC | Status: DONE 16:44 UTC, saved v3069 (Edit, Test* clear, not published) | Done: MegaLiftClient waits now have timeouts
-Holder: creator-hub-ids (founder: limited gift takes its unit at purchase + picker order) | Since: 2026-12-07 16:39 UTC | Status: DONE (saved v3068, Edit, Test* cleared, NS Studio stock reset, not published) | Doing: LimitedService.Claim at receipt, sold-out check, row sort
 Holder: worker store-design (owner: sliding peppermint, rainbow Buy edge, cane tier colours, NS art, gift API) | Since: 2026-12-07 16:28 UTC | Status: DONE 16:55 UTC, saved v3064 (Edit, Test* clear, not published) | Done: patch v12c + cane row fit with GIFT
 Holder: worker lift-fx (founder: Frost Titan feet fix + shards 60%/no cracks) | Since: 2026-12-07 16:14 UTC | Status: DONE, saved v3061 (Edit, Test* clear, not published) | Doing: soft frost patch, heel/toe crystals, foot mist, slimmer shards
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 15:55 UTC | Status: WAITING (after overlap-audit, creator-hub-ids) | Doing: short hold: set rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
