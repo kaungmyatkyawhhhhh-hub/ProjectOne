@@ -29,10 +29,18 @@ SPEC = {
     "cane_pack_150":  ("ice",    None, 0, 0),
     "cane_pack_500":  ("ice",    None, 0, 0),
     "cane_pack_1600": ("ice",    None, 0, 0),
+    # 7 Dec batch 2 (creator-hub-ids)
+    "bundle_vip_2x_coins": ("gold", [("VIP", W), ("+2X COINS", T)], 0.78, 0.76),
+    "coins_huge":     ("green",  None, 0, 0),
+    "deal_gym_rat_day": ("gold", [("GYM RAT", W), ("DAY", T)], 0.81, 0.60),
+    "deal_titan_day": ("orange", [("TITAN", W), ("DAY", T)], 0.81, 0.50),
+    "deal_power_day": ("red",    [("POWER", W), ("DAY", T)], 0.81, 0.50),
+    "deal_stamina_day": ("green", [("STAMINA", W), ("DAY", T)], 0.81, 0.60),
 }
-keys = sys.argv[1:] or [k for k in SPEC if os.path.exists(f"raw/{k}.png")]
-os.makedirs("out", exist_ok=True)
-for k in keys:
-    tier, lines, wy, ww = SPEC[k]
-    b = badge(Image.open(f"raw/{k}.png"), tier, lines, word_y=wy, word_w=ww)
-    b.save(f"out/{k}.png"); print(k)
+if __name__ == "__main__":
+    keys = sys.argv[1:] or [k for k in SPEC if os.path.exists(f"raw/{k}.png")]
+    os.makedirs("out", exist_ok=True)
+    for k in keys:
+        tier, lines, wy, ww = SPEC[k]
+        b = badge(Image.open(f"raw/{k}.png"), tier, lines, word_y=wy, word_w=ww)
+        b.save(f"out/{k}.png"); print(k)

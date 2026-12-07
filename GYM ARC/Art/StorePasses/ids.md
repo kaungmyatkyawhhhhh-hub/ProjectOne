@@ -80,3 +80,22 @@ All 44 Approved in group 33151111 and each delivers 512x512 (checked). The v1 id
 
 **Live (7 Dec):** create-products set the v2 badges as the Roblox icons on all 22 items (11 passes incl. VIP 30% OFF with the vip art, 11 dev products); prices unchanged. In-game art ids sent to offer-design for the Store cards.
 **In-game (7 Dec):** offer-design wired the v2 art ids into Config.UI (20 keys + new product_dna_token_x3), saved v2942 (not published). Bundle 2 VIP + 2X COINS card = 97086429228029 (v2 vip + double_coins art). North Star keeps its aura card in the Store. Screenshot: `GYM ARC/Research/offer_design_2026-12-07/ours/v4_pc_passes.jpg`.
+
+## v2 batch 2 (7 Dec, for creator-hub-ids: new Creator Hub items)
+Framed Roblox icons only (512x512), in `v2/out/<key>.png`. creator-hub-ids uploads them onto the items. Preview: `v2/preview_batch2.png`.
+- Built by `icons.py`: bundle_vip_2x_coins, coins_huge, deal_gym_rat_day, deal_titan_day, deal_power_day, deal_stamina_day.
+- Built by `gift.py`: the gift badges (the pass render, a "<PASS> / GIFT" wordmark and a red-and-gold gift box breaking the top-right corner; box from `raw/gift_box.png`, cut with rembg).
+
+| item | key | art | id |
+|---|---|---|---|
+| VIP + 2X Coins pass (329) | bundle_vip_2x_coins | crowned champion in a cape, gold and green coin rain, "VIP / +2X COINS" | set by creator-hub-ids |
+| Huge Coins (80,000, 699) | coins_huge | an open bank vault pouring gem coins and gold bars | set by creator-hub-ids |
+| Gym Rat Day deal | deal_gym_rat_day | 2 GAINS + 2 STAMINA tubs + TITAN SERUM, gold | set by creator-hub-ids |
+| Titan Day deal | deal_titan_day | 3 TITAN SERUMs + a GAINS tub, orange | set by creator-hub-ids |
+| Power Day deal | deal_power_day | 2 GAINS tubs + 2 shakers, red | set by creator-hub-ids |
+| Stamina Day deal | deal_stamina_day | 2 STAMINA tubs + 2 shakers, green | set by creator-hub-ids |
+| Gift Pumped | gift_pumped | PUMPED / GIFT + gift box | set by creator-hub-ids |
+| Gift 2X Coins | gift_double_coins | 2X COINS / GIFT + gift box | set by creator-hub-ids |
+| Gift 2X EXP | gift_double_exp | 2X EXP / GIFT + gift box | set by creator-hub-ids |
+| Gift Auto Rep | gift_auto_rep | AUTO REP / GIFT + gift box | set by creator-hub-ids |
+| Gift VIP | gift_vip | VIP / GIFT + gift box | set by creator-hub-ids |
