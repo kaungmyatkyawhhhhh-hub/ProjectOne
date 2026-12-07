@@ -25,3 +25,11 @@ Progress is logged under each item as it is done.
   - Look settings done: paint finish, own lamps (no DRL, HID or halogen), windscreens.
   - Sales: Pending is off, and they are on sale at the approved price scale (BRZ $170k, Evo X $270k, GDB $290k, Evo IX $320k).
   - Sounds: each car already had its own engine set (4G63, EJ boxer, FA20).
+- 7. Flame Tune into the ECU (7 Dec, code; Studio sync pending):
+  - The ECU now has two slots under ENGINE: **ECU Tune** (Stage 1 / 2 / 3, one only) and **ECU Map** (Burble, Pop, Rev Limiter, Crackle, Anti-Lag, Flame Tune).
+  - So Stage 3 + Flame Tune works, and Stage 1 + Stage 3 can't happen.
+  - The Flame Tune left the Catalyst slot. It keeps its id `cat_flame` and still fits stock S2 / R / X cars (it is a sound part).
+  - Old saves move over by themselves (`PartData.migrate`). If a save had a map in ECU *and* the Flame Tune, the dearer one is fitted and the other goes to My Parts.
+  - `tools/carlevels_test.luau`: ALL OK (4 new checks).
+- 3. Optima Werkz roads: already done 22 Nov (Thanlwin Rd 1+1, yellow centre line, cross streets, signs, houses, trees). Will recheck in Studio.
+

@@ -38,7 +38,7 @@ local BY_LETTER = { C = "Common", U = "Uncommon", R = "Rare", E = "Epic", L = "L
 
 -- the workshop's rail and the shop's tabs. zoom: where the camera goes
 PartData.Cats = {
-	{ key = "engine", name = "ENGINE", icon = "block", zoom = "engine", slots = { "intake", "airfilter", "cams", "head", "injectors", "fuelpump", "internals", "block", "ignition", "ecu", "swap", "oilcooler", "radiator" } },
+	{ key = "engine", name = "ENGINE", icon = "block", zoom = "engine", slots = { "intake", "airfilter", "cams", "head", "injectors", "fuelpump", "internals", "block", "ignition", "ecu", "ecumap", "swap", "oilcooler", "radiator" } },
 	{ key = "boost", name = "BOOST", icon = "turbo", zoom = "engine", slots = { "induction", "intercooler", "bov", "wastegate", "boostctl", "nitrous" } },
 	{ key = "exhaust", name = "EXHAUST", icon = "straight", zoom = "rear", slots = { "downpipe", "catalyst", "midpipe", "muffler", "tips" } },
 	{ key = "drive", name = "DRIVE", icon = "gear", zoom = "side", slots = { "gearbox", "shifter", "clutch", "flywheel", "diff", "final", "shaft" } },
@@ -60,6 +60,10 @@ PartData.Slots = {
 	block = { name = "Engine Block", short = "Block", icon = "block", ice = true },
 	ignition = { name = "Ignition", icon = "coils", ice = true },
 	ecu = { name = "ECU Tune", short = "ECU", icon = "ecu" },
+	-- (owner, 2026-12-07: "make the flame tune go to the ecu ... u can choose Stage 3+Flame tune but u cant do Stage 1+
+	-- Stage 3") the ECU takes two picks: one stage (slot ecu) and one map (slot ecumap: burble, pop, crackle, limiter,
+	-- anti-lag, flames). Old saves move by PartData.migrate (a part found in its old slot goes to its new one)
+	ecumap = { name = "ECU Map", short = "Map", icon = "ecu", ice = true },
 	swap = { name = "Engine Swap", short = "Swap", icon = "swap", ice = true },
 	oilcooler = { name = "Oil Cooler", icon = "oil", ice = true },
 	radiator = { name = "Radiator", icon = "radiator", ice = true },
@@ -145,7 +149,7 @@ PartData.BySlot = {} :: { [string]: { Part } }
 PartData.Real = {
 	intake = { 100, 800 }, airfilter = { 100, 400 }, cams = { 1000, 4000 }, head = { 2000, 8000 },
 	injectors = { 300, 2500 }, fuelpump = { 200, 2000 }, internals = { 3000, 12000 }, block = { 4000, 12000 },
-	ignition = { 200, 1500 }, ecu = { 500, 3000 }, oilcooler = { 300, 1500 }, radiator = { 300, 1500 },
+	ignition = { 200, 1500 }, ecu = { 500, 3000 }, ecumap = { 500, 3000 }, oilcooler = { 300, 1500 }, radiator = { 300, 1500 },
 	induction = { 3000, 20000 }, intercooler = { 300, 2500 }, bov = { 200, 800 }, wastegate = { 200, 1000 },
 	boostctl = { 200, 900 }, nitrous = { 500, 2500 },
 	downpipe = { 200, 1500 }, catalyst = { 200, 1500 }, midpipe = { 300, 2000 }, muffler = { 300, 6000 }, tips = { 100, 500 },
@@ -244,13 +248,19 @@ add("ignition", "Tachyon", {
 })
 add("ecu", "Tachyon", {
 	{ "U", "ecu_1", "Stage 1 ECU", "ecu", 15000, { accel = 0.01, speed = 0.005 }, { ev = true } },
+	{ "R", "ecu_2", "Stage 2 ECU", "ecu", 60000, { accel = 0.02, speed = 0.01 }, { ev = true } },
+	{ "E", "ecu_3", "Stage 3 ECU", "ecu", 150000, { accel = 0.03, speed = 0.012 }, { ev = true } },
+})
+-- the ECU's second pick: a map on top of the stage (2026-12-07; were ECU parts, the Flame Tune was a catalyst)
+add("ecumap", "Tachyon", {
 	{ "U", "ecu_burble", "Burble Tune ECU", "ecuBurble", 20000, { accel = 0.005, pop = "burble" }, { sound = true, desc = "Soft burbles at low revs" } },
 	{ "R", "ecu_pop", "Pop Tune ECU", "ecuPop", 45000, { accel = 0.01, pop = "pop" }, { sound = true, desc = "Pops when you lift off" } },
-	{ "R", "ecu_2", "Stage 2 ECU", "ecu", 60000, { accel = 0.02, speed = 0.01 }, { ev = true } },
 	{ "R", "ecu_limiter", "Rev Limiter Raise", "limiter", 30000, { accel = 0.006, redline = 0.08 }, { desc = "Revs 8% higher" } },
 	{ "E", "ecu_crackle", "Crackle Tune ECU", "ecuCrackle", 95000, { accel = 0.015, pop = "crackle" }, { sound = true, desc = "Long crackles when you lift off and on downshifts" } },
-	{ "E", "ecu_3", "Stage 3 ECU", "ecu", 150000, { accel = 0.03, speed = 0.012 }, { ev = true } },
 	{ "L", "ecu_antilag", "Anti-Lag Map", "antilag", 700000, { accel = 0.035, speed = 0.014, pop = "antilag" }, { needs = "turbo", perk = "The boost stays up through gear changes, with bangs and flames" } },
+	-- (owner, 2026-11-21: "only after you tune the car ... also add a flame tune"; 2026-12-07: into the ECU) a sound part, so
+	-- stock S2 / R / X cars can still fit it. Id kept (saves)
+	{ "L", "cat_flame", "Flame Tune ECU", "ecuCrackle", 250000, { accel = 0.012, decat = true, flame = true }, { sound = true, perk = "A flame map: big flames when you lift off, on upshifts and with every bang" } },
 })
 add("oilcooler", "Kestrel Works", {
 	{ "U", "oc_cooler", "Oil Cooler", "oil", 9500, { accel = 0.002 }, { desc = "Keeps the power on long runs" } },
@@ -301,8 +311,6 @@ add("downpipe", "Nightcoil", {
 add("catalyst", "Nightcoil", {
 	{ "C", "cat_flow", "High-Flow Catalyst", "decat", 6000, { accel = 0.003 } },
 	{ "E", "cat_decat", "Decat Pipe", "decat", 70000, { accel = 0.01, decat = true }, { sound = true, desc = "More power, louder crackles, flames when you lift off" } },
-	-- (owner, 2026-11-21: "only after you tune the car ... also add a flame tune") in the exhaust slots, so S2 / R / X cars can fit it
-	{ "L", "cat_flame", "Flame Tune", "decat", 250000, { accel = 0.012, decat = true, flame = true }, { sound = true, perk = "A decat with a flame map: big flames when you lift off, on upshifts and with every bang" } },
 })
 add("midpipe", "Nightcoil", {
 	{ "U", "mp_sport", "Sport Mid-Pipe", "straight", 15000, { accel = 0.01, speed = 0.005 } },
@@ -541,17 +549,35 @@ PartData.OldParts = {
 }
 
 -- an old save's { part = stage } as { slot = part id }
-function PartData.migrate(old: { [string]: any }): { [string]: string }
+function PartData.migrate(old: { [string]: any }): ({ [string]: string }, { string })
 	local out: { [string]: string } = {}
+	local moved: { string } = {}
 	for key, value in old do
 		local map = PartData.OldParts[key]
 		if map and type(value) == "number" and map[value] then
 			out[map.slot] = map[value]
-		elseif type(value) == "string" and PartData.Parts[value] and PartData.Parts[value].slot == key then
-			out[key] = value
+		elseif type(value) == "string" and PartData.Parts[value] then
+			if PartData.Parts[value].slot == key then
+				out[key] = value
+			else
+				table.insert(moved, value) -- (2026-12-07) a part whose slot changed (ECU maps, the Flame Tune)
+			end
 		end
 	end
-	return out
+	-- moved parts go to their new slot when it is free (the dearest first); what can't fit is handed back
+	table.sort(moved, function(a, b)
+		return PartData.Parts[a].list > PartData.Parts[b].list
+	end)
+	local left: { string } = {}
+	for _, id in moved do
+		local slot = PartData.Parts[id].slot
+		if out[slot] == nil then
+			out[slot] = id
+		else
+			table.insert(left, id)
+		end
+	end
+	return out, left
 end
 
 -- TUNE tab: small effects, saved per car (CarStats.applyTune). `def` is the stock setting, `wing`
