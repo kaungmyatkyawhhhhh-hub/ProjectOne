@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + gold height tag) | Since: 2026-12-07 07:56 UTC | Status: WORKING | Doing: LoadingScreen patch, short hold, Play phone/PC screenshots (queued since 06:56)
+Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + gold height tag) | Since: 2026-12-07 07:56 UTC | Status: DONE | Doing: saved v2979 (LoadingScreen: SKIP = real Theme.Button Quiet 112x44 + press/click, gold-metal height tag, pointer kept inside); Studio in Edit; Test attrs clear; not published
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:54 UTC | Status: DONE | Doing: saved v2978 (Christmas pills: SATURDAY DROP red kit badge + gift + countdown, green NEXT DROP countdown badge, green canes badge; Studio in Edit, no Test attrs)
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:50 UTC | Status: WORKING | Doing: Christmas pills: SATURDAY DROP badge + countdown, canes pill
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 07:47 UTC | Status: DONE | Doing: saved v2977 (AuraVFX v6 every aura + charms; Studio in Edit, no Test attrs). Next: Christmas pills (after flat-pills Kit.Tag)
@@ -18,7 +18,7 @@ Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, liv
 Holder: worker plates (forged 100-240 moulded plates swap + BAR IS FULL fix) | Since: 2026-12-07 07:12 UTC | Status: DONE | Doing: saved v2970 (forged 100-240 plates + sleeve-based BAR IS FULL), Studio in Edit, Test attrs clear, not published
 Holder: worker plates-vip (remove RECORD LIFT system) | Since: 2026-12-07 06:58 UTC | Status: WAITING (queued after everyone above) | Doing: Studio read-only (script grep)
 Holder: worker real-materials (VIP door pulls + every GymArc_Chrome part -> GA_Chrome) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after everyone above) | Doing: read-only checks only
-Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + check every loading control) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after store-design, flat-pills, christmas-saturday) | Doing: nothing in Studio, patch ready
+Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + check every loading control) | Since: 2026-12-07 06:56 UTC | Status: DONE | Doing: superseded by the WORKING/DONE line above
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 for every aura + Christmas pills) | Since: 2026-12-07 06:48 UTC | Status: WAITING (queued after store-design, flat-pills) | Doing: aura builder + textures offline
 Holder: store-design (Store redesign v5-v7 + North Star world stand) | Since: 2026-12-07 06:48 UTC | Status: DONE | Doing: saved v2969 (NOT published); Studio in Edit, no Test* attributes
 Holder: worker flat-pills (owner: SATURDAY DROP-style pills look very bad: fix Kit.Tag + every flat pill, outside Christmas scripts) | Since: 2026-12-07 06:46 UTC | Status: WAITING (queued after everyone above) | Doing: read-only greps only
