@@ -11,7 +11,7 @@
 --             seconds; fades in ~1.1 s
 --   FLAKES    snowflakes (FT_Flake) drift up round the legs
 --   RIM       a cold blue rim glow: a Highlight outline (yours + the statue) / a cold PointLight (others)
--- Lift effects: Config.LiftFX kit "FrostTitan" (the Frost Shatter kit in the skin's colours), chosen by the worn skin.
+-- Lift effects: none from the skin (owner rule 7 Dec: skins never carry lift VFX; only a worn aura picks a lift kit).
 -- Reduced Motion: half speed, no breath pulse, never frozen. LOD: 0 full, 1 ring + 3 shards, 2 nothing.
 -- Every piece is anchored, non-colliding, moved in ONE RenderStepped per handle; no particles, no ViewportFrames.
 -- API: local h = FrostTitanFX.Build(model, { others = bool, still = bool }); h:SetLOD(0..2); h:Destroy()

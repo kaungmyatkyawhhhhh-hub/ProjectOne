@@ -39,7 +39,7 @@ m.Name = "FrostTitanFX"; m.Source = [=====[-- FrostTitanFX (ModuleScript, Replic
 --             seconds; fades in ~1.1 s
 --   FLAKES    snowflakes (FT_Flake) drift up round the legs
 --   RIM       a cold blue rim glow: a Highlight outline (yours + the statue) / a cold PointLight (others)
--- Lift effects: Config.LiftFX kit "FrostTitan" (the Frost Shatter kit in the skin's colours), chosen by the worn skin.
+-- Lift effects: none from the skin (owner rule 7 Dec: skins never carry lift VFX; only a worn aura picks a lift kit).
 -- Reduced Motion: half speed, no breath pulse, never frozen. LOD: 0 full, 1 ring + 3 shards, 2 nothing.
 -- Every piece is anchored, non-colliding, moved in ONE RenderStepped per handle; no particles, no ViewportFrames.
 -- API: local h = FrostTitanFX.Build(model, { others = bool, still = bool }); h:SetLOD(0..2); h:Destroy()
@@ -456,8 +456,9 @@ RS.Shared.Config.LiftFX.Source = [=====[-- Config.LiftFX (7 Dec 2026, worker lif
 -- Owner correction 7 Dec: lift effects are NOT sold on their own. Every LIMITED-stock aura comes with its own custom
 -- Blender lift effects (rep pop, heavy-lift aura, CRITICAL ground shockwave + spikes + debris, set-done burst) that play
 -- while that aura is WORN. The perk stays on the aura itself; nothing here changes EXP, coins or the CRITICAL chance.
--- Which kit plays (ForPlayer): the worn aura (Player attribute "Aura") -> Config.Auras.ById[id].liftfx / ByAura[id]; else the
--- worn skin (Player attribute "Alter") -> BySkin.
+-- Which kit plays (ForPlayer): ONLY the worn aura (Player attribute "Aura") -> Config.Auras.ById[id].liftfx / ByAura[id].
+-- OWNER RULE (7 Dec): "skins shouldnt have lifting vfx, auras can have lifting vfx". Skins never pick a kit (no BySkin);
+-- a skin's own look (e.g. Frost Titan's shards/crust/breath, Shared.VFX.FrostTitanFX) is body FX, not a lift effect.
 -- Meshes: ReplicatedStorage.GymAssets.LiftFXSets, 30 MeshParts "<Set>_<Piece>" (vault Art/LiftFX, v4 from the sheets).
 -- A kit may borrow pieces from other sets (pieces = { Ring = "Galaxy_Ring" }) and tint single pieces (tint = { Bit = c }).
 -- Ready kits for the next limited auras: Frost, Inferno, Thunder, Galaxy, Gold (themes only; wire one by adding
@@ -481,8 +482,9 @@ LiftFX.Sets = {
 			AuraInner = Color3.fromHex("23A455"), Emblem = Color3.fromHex("FFC94D") },
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
 	},
-	-- (7 Dec, owner: "frost titan needs 3d vfx") the FROST TITAN skin's kit = Frost Shatter in the skin's colours (ice body
-	-- #3A72B8, glossy shells #B8D8FF, cyan bands #4FE3FF): chosen by the worn SKIN (BySkin), not an aura
+	-- (7 Dec) Frost Shatter in the Frost Titan colours (ice body #3A72B8, glossy shells #B8D8FF, cyan bands #4FE3FF).
+	-- UNUSED for now: skins never carry lift VFX (owner rule 7 Dec). Kept for a future frost AURA (drop 2, Frost King):
+	-- wire it with liftfx = "FrostTitan" on that aura.
 	FrostTitan = {
 		name = "FROST TITAN", line = "ice spikes, a frost crust and crystal shards on every CRITICAL",
 		c1 = Color3.fromHex("EAF8FF"), c2 = Color3.fromHex("7FD4FF"), c3 = Color3.fromHex("2A5C9E"),
@@ -519,16 +521,10 @@ LiftFX.Sets = {
 
 -- fallback map (aura id -> kit) for auras whose Config.Auras entry has no `liftfx` field yet
 LiftFX.ByAura = { NorthStar = "NorthStar" }
--- (7 Dec) skins with their own kit: the player's "Alter" attribute (BodyService: "Alter_<variant id>") -> kit
-LiftFX.BySkin = { Alter_FrostTitan = "FrostTitan" }
-
--- the kit a player shows: the worn limited AURA's kit first, else the worn SKIN's
+-- the kit a player shows: the worn limited AURA's kit, nothing else (owner rule 7 Dec: skins never carry lift VFX)
 function LiftFX.ForPlayer(player): string?
 	if not player then return nil end
-	local kit = LiftFX.ForAura(player:GetAttribute("Aura"))
-	if kit then return kit end
-	kit = LiftFX.BySkin[player:GetAttribute("Alter") or ""]
-	return kit and LiftFX.Sets[kit] and kit or nil
+	return LiftFX.ForAura(player:GetAttribute("Aura"))
 end
 
 function LiftFX.ForAura(auraId: string?): string?
@@ -750,7 +746,7 @@ local function setFor(character, isLocal: boolean?)
 	local key = forced[character]
 	if not key then
 		local player = Players:GetPlayerFromCharacter(character)
-		key = player and SETCFG.ForPlayer(player) -- (7 Dec) the worn LIMITED aura's kit, else the worn skin's (Frost Titan)
+		key = player and SETCFG.ForPlayer(player) -- the worn LIMITED aura's kit only (owner rule 7 Dec: skins never carry lift VFX)
 	end
 	local set = key and key ~= "" and SETCFG.Sets[key]
 	if not set or not SETLIB:FindFirstChild(SETCFG.Piece(set, key, "Ring")) then return nil end

@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 12:23 UTC | Status: WORKING | Doing: rays patch, remove BySkin from Config.LiftFX, Play check CRITICAL, save
+Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 12:23 UTC | Status: DONE 12:25 UTC, saved v3022 (Edit, Test* clear, not published) | Done: tree star rays 30% smaller + softer by day; Config.LiftFX: BySkin removed, ForPlayer = worn aura only (Frost skin -> default CRITICAL, North Star -> its kit); FrostTitan kit kept unused for a future frost aura
 Holder: worker north-star (owner: stand to the LEFT of the street doorway + North Star stock 100 / ends 19 Dec) | Since: 2026-12-07 12:13 UTC | Status: DONE 12:35 UTC, saved v3021 (Edit, Test* clear, not published) | Done: stand moved to x 10.6 left of the street doorway (door path clear, poster uncovered); North Star stock 100 + ends Sat 19 Dec 00:00 UTC (record may lower, never below sold); Play: board + card 100 / 100 LEFT, ENDS IN 11D 11H
 Holder: worker store-design (founder: SKINS phone badge clear of the perk chip) | Since: 2026-12-07 12:05 UTC | Status: WAITING (after lift-fx + north-star) | Doing: queued, small StoreClient fix
 Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 11:50 UTC | Status: WAITING (after store-design; I raced it, it holds the lock) | Doing: rays patch, remove BySkin from Config.LiftFX, Play check CRITICAL
