@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker plates-vip (remove RECORD LIFT system) | Since: 2026-12-07 06:58 UTC | Status: WAITING (queued after everyone above) | Doing: Studio read-only (script grep)
 Holder: worker real-materials (VIP door pulls + every GymArc_Chrome part -> GA_Chrome) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after everyone above) | Doing: read-only checks only
 Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + check every loading control) | Since: 2026-12-07 06:56 UTC | Status: WAITING (queued after store-design, flat-pills, christmas-saturday) | Doing: nothing in Studio, patch ready
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 for every aura + Christmas pills) | Since: 2026-12-07 06:48 UTC | Status: WAITING (queued after store-design, flat-pills) | Doing: aura builder + textures offline
