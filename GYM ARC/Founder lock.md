@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design v9 (anime aura card art, rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 10:05 UTC | Status: WORKING (founder call: v9 now, then north-star recolour) | Doing: patch StoreClient, Play test phone/PC, save
 Holder: store-design v9 (anime aura card art, painted rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 09:53 UTC | Status: WAITING (yielded: north-star took it 09:52; I go next) | Doing: patch StoreClient, Play test phone/PC
 Holder: worker north-star (founder ask: North Star Christmas recolour, short hold) | Since: 2026-12-07 09:52 UTC | Status: WAITING (after store-design v9; patch prepared offline) | Doing: recolour NorthStarFX + NorthStar lift kit, before/after shots, save
 Holder: worker lift-fx (1-minute patch: re-run install.luau = ring core flattened + North Star kit in Christmas colours) | Since: 2026-12-07 09:53 UTC | Status: WAITING (after store-design v9, creator-hub-ids, flat-pills round 2) | Doing: patch ready offline (Config.LiftFX + Shared.VFX.LiftFX sources only)

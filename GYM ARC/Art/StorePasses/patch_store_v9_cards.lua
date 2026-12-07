@@ -21,12 +21,12 @@ end
 rep([=[-- an aura: the Inventory window's Auras tab, on that aura
 local function openAura(entry)]=], [=[do -- (7 Dec v9, owner: frames / LIMITED / fonts "so basic", pictures -> anime art) aura cards
 	local UIFontsV9 = require(Shared.UI.UIFonts)
-	local ANIME = { NorthStar = 119110687595414, Inferno = 90266436754882, BloodMoon = 129933948808616, Void = 109559415024165,
+	local ANIME = { NorthStar = 111432368380431, Inferno = 90266436754882, BloodMoon = 129933948808616, Void = 109559415024165,
 		Neon = 102361344700847, Galaxy = 135153637567241, Royal = 80594664356495 }
-	local FRAME = { Epic = 117393832974185, Legendary = 121011098218831, Limited = 133220874856589 }
-	local BADGE = { Epic = 137480492884055, Legendary = 76141240690006, Limited = 103548224397858 }
+	local FRAME = { Epic = 117393832974185, Legendary = 121011098218831, Limited = 127074393500556 }
+	local BADGE = { Epic = 137480492884055, Legendary = 76141240690006, Limited = 75481836639931 }
 	-- name colours: top of the gradient is white, the bottom the rarity's light tint; depth = its dark shade
-	local TINT = { Epic = { "#E9C6FF", "#3B0E7A" }, Legendary = { "#FFE58A", "#6B3A05" }, Limited = { "#BFF3FF", "#1B2F5C" } }
+	local TINT = { Epic = { "#E9C6FF", "#3B0E7A" }, Legendary = { "#FFE58A", "#6B3A05" }, Limited = { "#FFE58A", "#5A0A12" } }
 	local INK = Color3.fromHex("#0A0C16")
 	local function rarityOf(card)
 		if card.limited then return "Limited" end
@@ -78,6 +78,62 @@ local function openAura(entry)]=], [=[do -- (7 Dec v9, owner: frames / LIMITED /
 		if card.art then card.art.Visible = false end
 		if card.light then card.light.Visible = false end
 		if card.rays then card.rays.Visible = false end
+		-- (owner: "50% of the aura icon is covered by texts") the art owns the top of the card; name, chip and price sit
+		-- on their own dark plate under it, never over the picture
+		local W, H = card.cell.Size.X.Offset, card.cell.Size.Y.Offset
+		local short = H < 120
+		local priceH = if short then 22 else 26
+		local pillH = if short then 14 else 16
+		local nameH = if short then 15 else 18
+		local btn = card.priceBtn
+		local pill = tile:FindFirstChild("PerkPill")
+		local box = tile:FindFirstChild("Showpiece")
+		local name0 = tile:FindFirstChild("Name")
+		local y = 6
+		if btn and btn.Visible then
+			btn.AnchorPoint, btn.Position, btn.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -y), UDim2.new(1, -14, 0, priceH)
+			y += priceH + 4
+		elseif card.foot and card.foot.Visible then
+			y += card.foot.Size.Y.Offset + 4
+		end
+		if card.isFeature and box and box.Visible then
+			box.Position = UDim2.new(0.5, 0, 1, -y)
+			y += box.Size.Y.Offset + 2
+		elseif pill and pill.Visible then
+			pill.Position = UDim2.new(0.5, 0, 1, -y)
+			y += pillH + 3
+		end
+		if name0 then
+			name0.AnchorPoint, name0.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -y)
+			name0.Size = UDim2.new(1, -12, 0, if card.isFeature then 26 else nameH)
+			y += name0.Size.Y.Offset + 5
+		end
+		local stripH = y
+		clip.Size = UDim2.new(1, 0, 1, -stripH + 8) -- (8: the plate's rounded top edge overlaps the art's foot)
+		local art = clip.Art
+		art.ScaleType = Enum.ScaleType.Stretch
+		local aw, ah = math.max(W, 1), math.max(H - stripH + 8, 1)
+		local a = aw / ah
+		-- show head to waist: full width when the area is wide (cut from near the top), full height when it is tall
+		if a >= 1 then
+			local rh = 1024 / a
+			art.ImageRectSize, art.ImageRectOffset = Vector2.new(1024, rh), Vector2.new(0, math.clamp(20, 0, 1024 - rh))
+		else
+			local rw = 1024 * a
+			art.ImageRectSize, art.ImageRectOffset = Vector2.new(rw, 1024), Vector2.new((1024 - rw) / 2, 0)
+		end
+		clip.Fade.Size = UDim2.fromScale(1, 0.22)
+		local plate = tile:FindFirstChild("InfoPlate")
+		if not plate then
+			plate = New("Frame", { Name = "InfoPlate", BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1), ZIndex = 2, Parent = tile }, {
+				New("UICorner", { CornerRadius = UDim.new(0, 8) }),
+				New("UIGradient", { Name = "Shade", Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#1A2034"), Color3.fromHex("#0A0D16")) }),
+				New("Frame", { Name = "Edge", BorderSizePixel = 0, Size = UDim2.new(1, -16, 0, 2), Position = UDim2.fromOffset(8, 0), ZIndex = 3 }),
+			})
+		end
+		plate.Size = UDim2.new(1, 0, 0, stripH)
+		plate.Edge.BackgroundColor3 = Color3.fromHex(TINT[rar][1])
 		-- the frame
 		local fr = tile:FindFirstChild("RarityFrame")
 		if not fr then
@@ -91,7 +147,6 @@ local function openAura(entry)]=], [=[do -- (7 Dec v9, owner: frames / LIMITED /
 		if old then old.Visible = false end
 		local lt = tile:FindFirstChild("LimitedTag")
 		if lt then lt.Visible = false end
-		local short = card.cell.Size.Y.Offset < 120
 		if card.limited then
 			badge(card, "RarityBadge", "LIMITED", { Image = "rbxassetid://" .. BADGE.Limited, AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -7, 0, 7), Size = UDim2.fromOffset(if card.isFeature then 78 else 64, if card.isFeature then 19 else 16), Visible = true })

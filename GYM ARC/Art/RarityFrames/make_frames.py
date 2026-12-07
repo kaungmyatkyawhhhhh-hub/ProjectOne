@@ -62,6 +62,7 @@ FR={
  'epic':     ('#E7B8FF','#A64DFF','#4A1696','#D79BFF',False),
  'legendary':('#FFF1A8','#FFC530','#9A5208','#FFE27A',False),
  'limited':  ('#8FE6FF','#E2B8FF','#FFC530','#BFF3FF',True),
+ 'limited_xmas': ('#FFE58A','#E8202F','#1F7A3A','#FFF4D6',True),
 }
 for k,v in FR.items(): frame(k,*v)
 
@@ -87,7 +88,7 @@ def badge(name, top, mid, bot, holo=False, W=120, H=30, slant=10):
     a=M
     out=Image.fromarray(np.dstack([np.clip(rgb,0,255),a*255]).astype(np.uint8),'RGBA')
     out.save(f'out/badge_{name}.png')
-BD={'limited':('#FF5A6E','#E0153A','#8A0A22',False),'limited_holo':('#8FE6FF','#E2B8FF','#FFC530',True),
+BD={'limited':('#FF5A6E','#E0153A','#8A0A22',False),'limited_holo':('#8FE6FF','#E2B8FF','#FFC530',True),'limited_xmas':('#FFE58A','#E8202F','#1F7A3A',True),
     'epic':('#D58BFF','#9B3DF5','#4E1699',False),'legendary':('#FFE88A','#FFB21E','#A65A06',False),'owned':('#8CF27A','#2FBF3A','#16721F',False)}
 for k,v in BD.items(): badge(k,*v)
 print('done')
