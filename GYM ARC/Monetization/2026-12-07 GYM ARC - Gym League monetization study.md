@@ -338,6 +338,13 @@ Effort: S = under 1 hour of config/UI, M = a day, L = a few days.
 | 11 | **Store window at spawn** | a lit 3D stand near spawn showing the current hero offer (bundle or limited) with a "VIEW" prompt that opens the Store card. No buy-from-world prompt | physical placement | every player sees one offer without opening a menu | M (world build + BoardPlacer) | offer-design |
 | 12 | **Tier-colour families in the Store** | pass cards use the same tier colour as their icon bevel | consistency = premium | the Store reads as a set | S | offer-design |
 
+### What payer-conversion decided (7 Dec)
+- **#1 PUMPED:** 39 R$, +15% EXP forever, **no title**. Titles were removed from the game on 7 Dec, so #5 (name tags from passes) is off too. Status display has to come from visible effects such as the aura or body glow.
+- **#3 bundle:** AUTO REP + 2X EXP for 349, card says "Separately 498".
+- **#7 limited:** North Star aura, 25 numbered copies at 799, look only. The server-side global stock is built (v2912).
+- **Simulations:** `GYM ARC/Calc/revenue/` (bundle_sim, limited_sim, ads_sim).
+- **Parked until the first sales numbers come in:** #6 gym-unlock pack, #8 gift buttons, #10 daily rotating deal.
+
 **Not taking:** Robux spinners, level skips, Skip All, 2X competition cash, money titles ("Filthy Rich"), twin anchor products, "Restart Season".
 
 ## Images (in `GYM ARC/Research/gym_league_2026-12-07/`)
