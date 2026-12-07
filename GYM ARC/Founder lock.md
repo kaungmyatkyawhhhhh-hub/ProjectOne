@@ -5,7 +5,7 @@ tags: [gymarc, founder]
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: store-design v9 (anime aura card art, painted rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 09:53 UTC | Status: WORKING | Doing: patch StoreClient, Play test phone/PC
-Holder: worker north-star (founder ask: North Star Christmas recolour, short hold) | Since: 2026-12-07 09:52 UTC | Status: WORKING | Doing: recolour NorthStarFX + NorthStar lift kit, before/after shots, save
+Holder: worker north-star (founder ask: North Star Christmas recolour, short hold) | Since: 2026-12-07 09:52 UTC | Status: WAITING (after store-design v9; patch prepared offline) | Doing: recolour NorthStarFX + NorthStar lift kit, before/after shots, save
 Holder: worker lift-fx (1-minute patch: LiftFX ring core flattened, North Star play note) | Since: 2026-12-07 09:53 UTC | Status: WAITING (after store-design v9, creator-hub-ids, flat-pills round 2) | Doing: patch ready offline (Shared.VFX.LiftFX source only)
 Holder: worker north-star (North Star v3 mesh VFX + lift-fx kit install) | Since: 2026-12-07 09:37 UTC | Status: DONE 09:51 UTC | Done: saved v2996 (NOT published), Studio in Edit, Test* cleared
 Holder: creator-hub-ids (11 ids + Create Crew 3741042787 into Config.Monetization; Create Crew paid create in CrewService/CrewClient) | Since: 2026-12-07 09:33 UTC | Status: WAITING (queued since 05:52; next after north-star, store-design v9) | Doing: read-only script reads, nothing changed in Studio
