@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 11:50 UTC | Status: WORKING | Doing: rays patch, remove BySkin from Config.LiftFX, Play check CRITICAL
+Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 11:50 UTC | Status: WAITING (after store-design; I raced it, it holds the lock) | Doing: rays patch, remove BySkin from Config.LiftFX, Play check CRITICAL
 Holder: worker store-design (founder pre-publish fixes: hero panel anime art + SKINS card icons) | Since: 2026-12-07 11:50 UTC | Status: WORKING | Doing: StoreClient patch + phone shots
 Holder: worker north-star (owner: stand to the LEFT of the street doorway + North Star stock 100 / ends 19 Dec) | Since: 2026-12-07 11:52 UTC | Status: WAITING (after lift-fx + store-design) | Doing: queued
 Holder: worker north-star (founder v2 review: sign posts v3, board text, 3D sun, crisp snow) | Since: 2026-12-07 11:42 UTC | Status: DONE 12:10 UTC, saved v3018 (Edit, Test* clear, not published) | Done: sign posts/frame v3 Blender mesh (navy columns, gold collars, pine swag, evergreen trim), board re-laid (2x2 chips, big gold countdown), star B = 3D tumbling mesh sun (no glow sprite), calm snow = crisp 0.15-0.35 flakes at 85, box ahead of the lens
