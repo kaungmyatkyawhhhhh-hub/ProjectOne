@@ -62,3 +62,10 @@ Creator Hub pages:
 - https://create.roblox.com/dashboard/creations/experiences/10769199336/passes/2111505516/configure
 - https://create.roblox.com/dashboard/creations/experiences/10769199336/passes/2107959690/configure
 - https://create.roblox.com/dashboard/creations/experiences/10769199336/developer-products/3740940585/configure
+
+## v2 icons set on the Creator Hub (7 Dec, creator-hub-ids worker)
+The v2 Gym League-style badges (`Art/StorePasses/v2/out/<key>.png`, see ids.md "v2 REDO") were uploaded as the Roblox icons of 22 items. Each save showed the "updated successfully" toast; Open Cloud confirms new icon assets on all 11 passes with prices and sale state unchanged.
+- **Passes (11):** Auto Rep, 2x EXP, 2x Coins, VIP, VIP 30% OFF (VIP art), Aura Pack, Holiday Pass, Extra Trainer, Extra Trainer 2 (4th Trainer art), Pumped, Auto + 2X EXP.
+- **Dev products (11):** North Star (Limited), Starter Pack, Premium Pack, Small / Medium / Large Coin Pack, Shake Bundle, DNA Token, DNA Tokens X3, Candy Canes x150 / x500 / x1600.
+- **Not changed** (no v2 art): Server Boost, Restore a present, Endless Stamina, Instant Stamina Refill, Quest Reroll, the supplements / serums / Pump Shop bundles, the alter skins.
+- **Creator Hub tip:** the Save button's ref changes between pages; clicking the button whose text is "Save" by script after the file upload works on every page.
