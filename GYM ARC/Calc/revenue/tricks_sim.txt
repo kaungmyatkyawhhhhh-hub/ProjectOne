@@ -1,0 +1,28 @@
+
+=== TODAY (1,469 DAU): base earned p50 26,541 R$ / 30 days, conv 0.33% ===
+  bundle 2: VIP + 2X COINS 329         both    low +12.7%  high +12.3%  mid +12.5%
+  need-moment offers                   logic   low  +1.0%  high +23.1%  mid +12.1%
+  gifting                              both    low  +7.3%  high  +9.4%  mid  +8.4%
+  loss framing on expiring boosts      logic   low  +2.1%  high  +6.6%  mid  +4.3%
+  social proof real counts             both    low  -4.4%  high +11.6%  mid  +3.6%
+  decoy big coin pack                  both    low  +0.2%  high  +0.2%  mid  +0.2%
+  North Star in the world              visual  low  +0.0%  high  +0.0%  mid  +0.0%
+  daily rotating deal                  both    low  -2.5%  high  -2.5%  mid  -2.5%
+  pass ladder next step                both    low -11.5%  high  +0.2%  mid  -5.6%
+  collection shelf                     visual  low  +0.0%  high -11.5%  mid  -5.7%
+  ALL levers (high guesses): earned 34,726 R$ (+31%), conv 0.38%
+  ALL levers (low guesses):  earned 32,133 R$ (+21%)
+
+=== AD PEAK (new x5, 21 days): base earned p50 110,608 R$ / 30 days, conv 0.39% ===
+  need-moment offers                   logic   low  +7.3%  high +16.7%  mid +12.0%
+  bundle 2: VIP + 2X COINS 329         both    low  +8.1%  high  +7.7%  mid  +7.9%
+  daily rotating deal                  both    low  +5.4%  high  +5.9%  mid  +5.7%
+  loss framing on expiring boosts      logic   low  +1.3%  high  +6.7%  mid  +4.0%
+  social proof real counts             both    low  -0.5%  high  +3.3%  mid  +1.4%
+  decoy big coin pack                  both    low  +0.5%  high  +1.1%  mid  +0.8%
+  North Star in the world              visual  low  +0.0%  high  +1.0%  mid  +0.5%
+  pass ladder next step                both    low  -5.4%  high  +0.2%  mid  -2.6%
+  collection shelf                     visual  low  -6.2%  high  -4.6%  mid  -5.4%
+  gifting                              both    low  -7.3%  high  -7.3%  mid  -7.3%
+  ALL levers (high guesses): earned 170,338 R$ (+54%), conv 0.43%
+  ALL levers (low guesses):  earned 131,494 R$ (+19%)

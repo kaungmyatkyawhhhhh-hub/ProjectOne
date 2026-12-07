@@ -2146,3 +2146,59 @@ Owner input: Gym League's stocked limiteds ("1932/2000") made them spend 4k R$. 
 - **Where:** StoreClient (PASS_SELL Pumped / AutoGainsPack, ITEM_COLOR, the block "LIMITED items" before makeTile's ironCard wrapper, the block "the bundle card and LIMITED cards" before openAura, buy.Activated), Config.UI (2 art keys), Config.Monetization (bundle art key). Art: vault `Art/StorePasses` (ids.md, bundle_art.py, sheet 6).
 - **Checked:** Play (PC viewport) with TestStoreAll: PUMPED first, bundle card + hero ("Separately 450" = live 225 + 225), North Star on / soldout / owned / off driven by client-set attributes. Shots: `Research/offer_design_2026-12-07/ours/*_v2921.jpg`.
 - **Don't:** prompt the limited product from the client; show a made-up "was" price; add a countdown; show the bundle to an owner of either part. Studio TestStoreAll shows the bundle before it has an id (still only to non-owners).
+
+## 7 Dec: Honest psychology tricks, logic layer (worker payer-conversion, saved v2929, NOT published)
+**Decision:** The founder relayed the owner's "use the best psychological tricks and marketing". We use every lever on the Gym League study's USE / USE CAREFULLY lists, built for real, and nothing from the NEVER list.
+
+What v2929 adds:
+- **Need moments** (OfferClient):
+  - TOO HEAVY → PUMPED, else AUTO+2X EXP (with the real "Separately" sum), else 2X EXP.
+  - A NEW GYM opens → the next ladder pass.
+  - One card at a time, once a session each, 8 min apart.
+  - Never in the tutorial / calm period, never in the first 2 hours after the first join.
+- **Keep it?** A GAINS / STAMINA / TITAN boost really ends in under 1 min and none is left in ITEMS → one quiet "Keep it" (opens its shop), once a session.
+- **Pass ladder + collection data:** `Monetization.Ladder / NextStep / Collection`.
+- **Bundle 2:** VIP + 2X COINS 329. The real sum is 448.
+- **Huge coins 699** as the anchor. BEST VALUE is now set by code on the pack with the most coins per Robux (the Large text no longer claims it).
+- **Daily deal:** 4 deals as products (229 / 349 / 99 / 99), one per UTC day. The countdown to 00:00 UTC is real, and "Separately" uses the real part products. Shown only when every part is on sale.
+- **Gifting** (PassSocialService): you pick a player in the server, then buy the Gift_<pass> product; they get the pass for good. If they left, the buyer keeps a gift credit. Notes go to the buyer, the receiver and the server.
+- **Real owner counts** (PassSocialService): each user is counted once per pass in DataStore "PassOwners_v1". It is shown only from 100.
+
+**Reason:** `Calc/revenue/tricks_sim.py`, 30 days on the high-ARPPU calibration with PUMPED, bundle 1 and North Star built:
+- All levers: +21..+31% today, +19..+54% at an ad peak.
+- Clear leaders: need moments (+1..+23%), bundle 2 (+8..+12%), daily deal at the peak (+5%), keep-it (+1..+7%), gifting.
+- Ladder, shelf, decoy and world stand fall within the ±10% noise (cheap, mostly visual).
+- The effect sizes are guesses from the study, not measured. The real check is Offer_Shown / Offer_Tapped / Gift_* / Product_Bought.
+
+**Where:**
+- Config.Monetization (passes, Products, functions before PopularPasses, BEST VALUE block after ProductByKey).
+- ServerScriptService.Server.PassSocialService (new; started from Main OPTIONAL_SERVICES).
+- MonetizationService.grantProduct (`product.gift`).
+- UIBus.TooHeavy; MachineClient FEEL.TooHeavyShake fires it.
+- OfferClient (the need block before "the Starter Pack bought").
+- Studio hook: Workspace TestNeed = "TooHeavy" / "NewGym".
+- Re-apply patches: `GYM ARC/Monetization/patches/2026-12-07 honest tricks/`.
+
+**Checked (Studio Play):**
+- The owner counts went up once per owned pass.
+- A Gift_Pumped test receipt became a credit.
+- GiftPass to yourself was refused ("self"), and to a missing player ("gone").
+- NextStep = Pumped; the shelf showed VIP lit.
+- Owners() was nil under 100.
+- TOO HEAVY waited behind the TITAN card, then showed "Too heavy? Get strong faster" with the live price R$ 36.
+- NEW GYM showed the next ladder pass.
+
+**Don't:**
+- Put a fake number in Owners, or a countdown that isn't the deal's real end.
+- Use a "was" price.
+- Show need cards in the first visit or tutorial.
+- Stack two cards.
+- Count a user twice (data.ownerCounted).
+
+**Needs the founder (Creator Hub, managed pricing OFF for deals):**
+- pass "VIP + 2X Coins" 329;
+- product "Huge Coins" 699;
+- products Gym Rat Day 229, Titan Day 349, Power Day 99, Stamina Day 99;
+- gift products Gift: Pumped 39 / 2x Coins 149 / 2x EXP 249 / Auto Rep 249 / VIP 299.
+
+Paste the ids into Config.Monetization. Visuals go to offer-design (shared note payer-conversion-tricks-api-for-offer-design.md).
