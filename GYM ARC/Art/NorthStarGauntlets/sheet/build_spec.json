@@ -1,0 +1,161 @@
+{
+ "asset_name": "NORTH_STAR_GAUNTLET",
+ "units": {
+  "hand_cavity_box": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cuff_base_outer_diameter": 1.0,
+  "cuff_reference_height": 1.0
+ },
+ "proportions": {
+  "cuff_length_to_hand_length": 0.62,
+  "cuff_diameter_to_hand_height": 0.88,
+  "overall_length_to_height_outer_side": 1.44,
+  "outer_side_measured_pixels": {
+   "image_resolution": [
+    1024,
+    682
+   ],
+   "overall_length_px": 432,
+   "overall_height_px": 300,
+   "hand_length_px": 267,
+   "hand_height_px": 270,
+   "cuff_total_length_px": 165,
+   "cuff_base_diameter_px": 238,
+   "cuff_flare_diameter_px": 276
+  }
+ },
+ "colors": {
+  "enamel": "#F6EFE2",
+  "enamel_shadow": "#D6CBB8",
+  "gold": "#E6B53C",
+  "gold_highlight": "#FCE181",
+  "gold_shadow": "#9C6B19",
+  "red": "#D92626",
+  "ruby": "#D41920",
+  "evergreen": "#15803D",
+  "glow": "#FFD36A",
+  "lining": "#7A6A58"
+ },
+ "hand": {
+  "shell_thickness": 0.08,
+  "shell_bevel": 0.22,
+  "plate_w": 0.74,
+  "plate_h": 0.78,
+  "plate_t": 0.045,
+  "plate_dz": 0.04,
+  "seam_r": 0.018,
+  "star_r": 0.42,
+  "star_inner": 0.46,
+  "star_depth": 0.075,
+  "ruby_r": 0.095,
+  "ruby_h": 0.05,
+  "knuckle_r": 0.115,
+  "knuckle_x": 0.3,
+  "finger_r": 0.11,
+  "thumb_r": 0.135,
+  "palm_band_h": 0.11
+ },
+ "cuff": {
+  "flare": 0.1,
+  "wall": 0.065,
+  "stripes": 8,
+  "twist": 2.0,
+  "red_share": 0.48,
+  "plain_bottom": 0.48,
+  "rim_r": 0.032,
+  "band_r": 0.036,
+  "band_z": 0.04,
+  "gem_r": 0.11,
+  "gem_h": 0.07
+ },
+ "parts": [
+  {
+   "name": "Elbow Flare Rim",
+   "color": "#E6B53C",
+   "length_share": 0.042
+  },
+  {
+   "name": "Candy-Stripe Cuff Sleeve",
+   "color": "#F6EFE2 / #D92626",
+   "length_share": 0.162
+  },
+  {
+   "name": "Mid-Cuff Gold Divider Ring",
+   "color": "#E6B53C",
+   "length_share": 0.032
+  },
+  {
+   "name": "Plain Enamel Cuff Collar",
+   "color": "#F6EFE2",
+   "length_share": 0.109
+  },
+  {
+   "name": "Evergreen Bezel Gems (x4)",
+   "color": "#15803D",
+   "length_share": 0.068
+  },
+  {
+   "name": "Wrist Base Gold Band",
+   "color": "#E6B53C",
+   "length_share": 0.037
+  },
+  {
+   "name": "Articulated Hand Shell & Dorsal Plate",
+   "color": "#F6EFE2",
+   "length_share": 0.435
+  },
+  {
+   "name": "North Star Emblem & Center Ruby",
+   "color": "#E6B53C / #D41920",
+   "length_share": 0.255
+  },
+  {
+   "name": "Palm Retention Strap",
+   "color": "#E6B53C",
+   "length_share": 0.072
+  },
+  {
+   "name": "Segmented Thumb Guard",
+   "color": "#F6EFE2 / #E6B53C",
+   "length_share": 0.23
+  },
+  {
+   "name": "Knuckle Dome Studs (x4)",
+   "color": "#E6B53C",
+   "length_share": 0.088
+  },
+  {
+   "name": "Curled Finger Armor Segments (x4)",
+   "color": "#F6EFE2 / #E6B53C",
+   "length_share": 0.183
+  }
+ ],
+ "triangle_budget": {
+  "total": 10400,
+  "breakdown": {
+   "cuff_sleeve_and_trims": 2400,
+   "evergreen_bezels_and_gems": 900,
+   "hand_shell_and_plates": 2200,
+   "north_star_and_ruby": 1100,
+   "knuckle_domes": 800,
+   "articulated_fingers_and_thumb": 3000
+  }
+ },
+ "sheet_overrides": {
+  "why": "gate round 1 (8 Dec): the sheet wins over the written spec. Measured from sheet/turnaround_gemini.png OUTER SIDE column heights.",
+  "cuff_len_to_hand_len": 0.75,
+  "hand_height_to_len": 0.85,
+  "cuff_plain_dia_to_hand_h": 0.9,
+  "cuff_rim_dia_to_hand_h": 1.08,
+  "thumb_bump_share": 0.09,
+  "knuckle_x": 0.3,
+  "twist": "2.0: the sheet stripes run ~50 deg to the arm; spec 0.38 made them run along the arm",
+  "gem_r": "0.11: the sheet gems are ~0.23 x the hand height",
+  "shell_bevel": "0.14: FRONT view is a rounded fist, 0.055 read as a square box",
+  "seams": "gold-glow #FFD36A, r 0.018, plus 5 lines from the star tips to the plate edge (sheet OUTER SIDE)",
+  "star_r": "0.42: the sheet star fills ~60% of the plate"
+ }
+}
