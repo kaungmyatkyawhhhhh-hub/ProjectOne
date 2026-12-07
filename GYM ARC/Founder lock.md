@@ -4,8 +4,8 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (owner: stand 3/4 views, founder freeze exception) | Since: 2026-12-07 13:06 UTC | Status: WORKING | Doing: sign v4 frame/posts/trim swap, 3/4 shots, MapAudit, save
 Holder: FOUNDER (pre-publish re-test) | Status: DONE, saved v3024 = RELEASE CANDIDATE (PUBLISH FREEZE: no Studio edits until the founder publishes) | Done: 880 scripts 0 compile fails; Play join->gym->Store 0 errors; MirrorService missing-mirror warn silenced (owner removed the mirror)
-Holder: worker north-star (owner: stand 3/4 + side views: board edge, column backs, plinth sides) | Since: 2026-12-07 12:42 UTC | Status: WAITING (after the founder's publish freeze) | Doing: offline Blender 3/4 renders + fixes
 Holder: worker store-design (founder: SKINS phone badge clear of the perk chip) | Since: 2026-12-07 12:25 UTC | Status: DONE 12:26 UTC, saved v3023 (Edit, Test* clear, not published) | Done: SKINS phone badge sits wholly above the perk chip
 Holder: worker lift-fx (founder: tree star rays smaller + owner rule skins have no lift VFX) | Since: 2026-12-07 12:23 UTC | Status: DONE 12:25 UTC, saved v3022 (Edit, Test* clear, not published) | Done: tree star rays 30% smaller + softer by day; Config.LiftFX: BySkin removed, ForPlayer = worn aura only (Frost skin -> default CRITICAL, North Star -> its kit); FrostTitan kit kept unused for a future frost aura
 Holder: worker north-star (owner: stand to the LEFT of the street doorway + North Star stock 100 / ends 19 Dec) | Since: 2026-12-07 12:13 UTC | Status: DONE 12:35 UTC, saved v3021 (Edit, Test* clear, not published) | Done: stand moved to x 10.6 left of the street doorway (door path clear, poster uncovered); North Star stock 100 + ends Sat 19 Dec 00:00 UTC (record may lower, never below sold); Play: board + card 100 / 100 LEFT, ENDS IN 11D 11H
