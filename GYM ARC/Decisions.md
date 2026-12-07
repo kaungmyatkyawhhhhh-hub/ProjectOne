@@ -2661,3 +2661,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StoreClient do-block before openAura (wraps ironLayout/ironState); patches Art/StorePasses/patch_store_v9_cards.lua, v9b, v9c. Asset ids in Art/AuraAnime/ids.json (group 33151111).
 - **Checked:** Play PC 1920 + phone emulation (Group UIScale 0.62, 760x342): Screenshots/store_v9_2026-12-07 (before/after). PASSES and SKINS: no words over art.
 - **Don't:** put the perk chip or name back over the art; re-enable card.border on aura cards (the v6 Heartbeat pulses it; v9 disables it).
+
+## 7 Dec - store-design v9d-f: boosts back on every aura card, AURA BOOSTS panel (saved v2999)
+- **Decision:** every aura card shows its boost chip between name and price (phone cards: art + boost + price, the name shows on tap); OWNED sits inside the frame's top-right like LIMITED, rarity badge under it; the left panel with nothing tapped is "AURA BOOSTS": every aura on screen with its boost at 14 px (owned = green), YOU OWN counts the cards shown.
+- **Reason:** founder review: "every paid aura must show its boost (that's what sells)", AURA INFO was dead space with 11 px text, OWNED sat over the frame.
+- **Where:** StoreClient v9 dress() + a refresh wrapper before openAura; Art/StorePasses/patch_store_v9d.lua, patch_store_v9ef.lua.
+- **Checked:** Play PC 1920 + phone emulation, Screenshots/store_v9_2026-12-07/after_v9d_*.jpg. LIFT FX chip is real: Config.Auras.NorthStar.liftfx = NorthStar, Config.LiftFX.Sets.NorthStar exists (borrowed Galaxy/Frost meshes), MachineClient plays it.
+- **Don't:** use UITextSizeConstraint for a minimum text size (it counts screen px, not UIScale'd px).

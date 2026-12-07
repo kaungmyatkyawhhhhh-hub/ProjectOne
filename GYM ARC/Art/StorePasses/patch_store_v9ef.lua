@@ -1,0 +1,7 @@
+-- store-design v9e + v9f (7 Dec), applied after v9d, saved v2999. Record of the replacements (same rep() as v9d):
+-- v9e: rarity badge on OWNED aura cards drops to y=29 (was 24) so it clears the OWNED ribbon (18 high at y=7).
+--   'Position = UDim2.fromOffset(7, if card.ownedNow then 24 else 7)' -> '... then 29 else 7)'
+-- v9f: UITextSizeConstraint works in SCREEN px, so a 14 px rule cannot be a constraint (it rendered 7 px logical at
+--   UIScale 2). AURA BOOSTS rows + the "Tap a card" hint: constraint destroyed, TextScaled = false, TextSize = 14
+--   (UIScale scales it). Boost words use the cards' short words: SPURT PROGRESS -> SPURT, SHOW PRIZES -> PRIZES,
+--   EVERYTHING -> ALL STATS, so every row fits at 14.
