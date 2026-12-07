@@ -137,35 +137,42 @@ local function buildBooth()
 	local dark, wall = Color3.fromHex("#0B0C12"), Color3.fromHex("#06070B")
 	-- the room (inside faces only matter): floor, ceiling, four walls
 	part({ Name = "Floor", Size = Vector3.new(90, 1, 90), CFrame = CFrame.new(o + Vector3.new(0, -0.5, 0)), Color = dark,
-		Material = Enum.Material.SmoothPlastic, Reflectance = 0.12, Parent = booth })
-	part({ Name = "Ceiling", Size = Vector3.new(90, 1, 90), CFrame = CFrame.new(o + Vector3.new(0, 40.5, 0)), Color = wall, Parent = booth })
+		Material = Enum.Material.SmoothPlastic, Reflectance = 0.08, Parent = booth })
+	-- (v12n: the room casts shadows, so the daytime sun can't flood the booth through its ceiling and walls)
+	part({ Name = "Ceiling", Size = Vector3.new(90, 1, 90), CFrame = CFrame.new(o + Vector3.new(0, 40.5, 0)), Color = wall, CastShadow = true, Parent = booth })
 	for i, d in ipairs({ Vector3.new(0, 0, -45.5), Vector3.new(0, 0, 45.5), Vector3.new(-45.5, 0, 0), Vector3.new(45.5, 0, 0) }) do
 		local size = if i <= 2 then Vector3.new(92, 42, 1) else Vector3.new(1, 42, 92)
-		part({ Name = "Wall" .. i, Size = size, CFrame = CFrame.new(o + d + Vector3.new(0, 20, 0)), Color = wall, Parent = booth })
+		part({ Name = "Wall" .. i, Size = size, CFrame = CFrame.new(o + d + Vector3.new(0, 20, 0)), Color = wall, CastShadow = true, Parent = booth })
 	end
-	-- the podium: dark glass, a red neon ring round its edge, a soft glowing top disc (no faces in the same plane)
+	-- (8 Dec, owner: "the lighting at the north star preview is awful") a product-shot studio, like an item preview in Blade
+	-- Ball / Gym League: a well-lit hero on a dark, rich background. No neon (owner: too bright).
+	-- the podium: a dark glossy disc, a soft warm glow under the feet (a light, not a neon plate)
 	local cyl = CFrame.Angles(0, 0, math.rad(90))
 	part({ Name = "Podium", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 10, 10), CFrame = CFrame.new(o + Vector3.new(0, 0.6, 0)) * cyl,
-		Color = Color3.fromHex("#14151C"), Material = Enum.Material.Glass, Transparency = 0.05, Reflectance = 0.2, Parent = booth })
-	part({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 10.6, 10.6), CFrame = CFrame.new(o + Vector3.new(0, 1.0, 0)) * cyl,
-		Color = Color3.fromHex("#FF2D4A"), Material = Enum.Material.Neon, Parent = booth })
-	part({ Name = "Disc", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, 7, 7), CFrame = CFrame.new(o + Vector3.new(0, 1.25, 0)) * cyl,
-		Color = Color3.fromHex("#FF6A7E"), Material = Enum.Material.Neon, Transparency = 0.55, Parent = booth })
+		Color = Color3.fromHex("#121319"), Material = Enum.Material.SmoothPlastic, Reflectance = 0.06, Parent = booth }) -- (v12n: 0.22 mirrored the bright sky)
+	part({ Name = "Lip", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 10.3, 10.3), CFrame = CFrame.new(o + Vector3.new(0, 1.1, 0)) * cyl,
+		Color = Color3.fromHex("#3A2026"), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1, Parent = booth })
 	podiumTop = o + Vector3.new(0, 1.3, 0)
-	-- depth: two thin neon pillars far behind (Christmas red + green), a third podium ring to the side
-	for i, x in ipairs({ -16, 16 }) do
-		part({ Name = "Pillar" .. i, Size = Vector3.new(0.5, 22, 0.5), CFrame = CFrame.new(o + Vector3.new(x, 11, -22)),
-			Color = if i == 1 then Color3.fromHex("#FF2D4A") else Color3.fromHex("#2BFF6A"), Material = Enum.Material.Neon, Transparency = 0.2, Parent = booth })
+	local under = part({ Name = "FeetGlow", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(0, 1.9, 0.6)), Parent = booth })
+	New("PointLight", { Brightness = 1.4, Range = 6, Color = Color3.fromHex("#FFC9A8"), Shadows = false, Parent = under })
+	-- the backdrop: a dark sweep with a soft radial glow (lighter behind the body, dark at the edges), not lit by the lights
+	local back = part({ Name = "Backdrop", Size = Vector3.new(84, 40, 1), CFrame = CFrame.new(o + Vector3.new(-4, 12, -16)), Color = Color3.new(0, 0, 0),
+		Material = Enum.Material.SmoothPlastic, Parent = booth })
+	local sg = New("SurfaceGui", { Name = "Radial", Face = Enum.NormalId.Front, LightInfluence = 0, Brightness = 1.25, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+		PixelsPerStud = 12, Parent = back })
+	New("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = "rbxassetid://99159043012082", Size = UDim2.fromScale(1, 1), Parent = sg })
+	-- three lights: a warm KEY from the upper left-front (~45 deg) with shadows, a cool RIM from behind and above (plus a
+	-- faint red one), a soft low FILL from the right so no shadow goes black
+	local function spot(name, at, look, props)
+		local p = part({ Name = name, Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.lookAt(o + at, o + look), Parent = booth })
+		props.Face, props.Parent = Enum.NormalId.Front, p
+		return New("SpotLight", props)
 	end
-	part({ Name = "SideRing", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 8, 8), CFrame = CFrame.new(o + Vector3.new(13, 0.2, -7)) * cyl,
-		Color = Color3.fromHex("#2BFF6A"), Material = Enum.Material.Neon, Transparency = 0.35, Parent = booth })
-	-- light: a warm key from above-front, a red rim from behind, a soft green fill from the side
-	local key = part({ Name = "Key", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.lookAt(o + Vector3.new(4, 16, 12), o + Vector3.new(0, 3, 0)), Parent = booth })
-	New("SpotLight", { Brightness = 6, Range = 30, Angle = 50, Color = Color3.fromHex("#FFF1DE"), Face = Enum.NormalId.Front, Shadows = true, Parent = key })
-	local rim = part({ Name = "Rim", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(0, 7, -6)), Parent = booth })
-	New("PointLight", { Brightness = 3, Range = 16, Color = Color3.fromHex("#FF3B55"), Parent = rim })
-	local fill = part({ Name = "Fill", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(-9, 5, 4)), Parent = booth })
-	New("PointLight", { Brightness = 1.2, Range = 18, Color = Color3.fromHex("#5BFF8A"), Parent = fill })
+	spot("Key", Vector3.new(-9, 12, 10), Vector3.new(0, 3.5, 0), { Brightness = 9, Range = 32, Angle = 42, Color = Color3.fromHex("#FFF0DC"), Shadows = true })
+	spot("Rim", Vector3.new(3, 12, -9), Vector3.new(0, 4.5, 0), { Brightness = 10, Range = 26, Angle = 55, Color = Color3.fromHex("#D6E6FF"), Shadows = false })
+	spot("RimRed", Vector3.new(-6, 7, -8), Vector3.new(0, 3.5, 0), { Brightness = 4, Range = 20, Angle = 50, Color = Color3.fromHex("#FF5B70"), Shadows = false })
+	local fill = part({ Name = "Fill", Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(8, 2.5, 6)), Parent = booth })
+	New("PointLight", { Brightness = 0.9, Range = 18, Color = Color3.fromHex("#DCE5FF"), Shadows = false, Parent = fill })
 	-- a slow drift of tiny sparkles in the air (off with Reduced Motion)
 	local air = part({ Name = "Air", Size = Vector3.new(30, 1, 20), Transparency = 1, CFrame = CFrame.new(o + Vector3.new(0, 14, -4)), Parent = booth })
 	New("ParticleEmitter", { Name = "Sparkle", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 6, Lifetime = NumberRange.new(4, 7),
@@ -272,7 +279,7 @@ previews.Aura = function(body: Model, it)
 	if string.find(string.lower(aura), "north") then
 		local ok, NorthStarFX = pcall(require, Shared.VFX.NorthStarFX)
 		if ok then
-			local ok2, h = pcall(NorthStarFX.Build, body, { others = true })
+			local ok2, h = pcall(NorthStarFX.Build, body, { others = false }) -- (north-star, 8 Dec: the preview shows exactly what the owner gets)
 			if ok2 and h then handle = h end
 		end
 	end
@@ -308,6 +315,7 @@ end
 
 ---------------------------------------------------------------------------------------------------------------- screen
 local gui, root, ui = nil, nil, {}
+local statsRoom, fitStats = 120, nil -- (v12n: the stat list's room and its fit, defined with the stat rows below)
 local open, dropKey, items, pickedKey = false, nil, {}, nil
 local stage = { body = nil, joints = nil, cleanup = nil, liftT = -1, nextLift = 0, conn = nil, cam = nil, forKey = nil }
 local modalHandle = {}
@@ -407,6 +415,16 @@ local function build()
 		New("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	ui.stats = stats
+	-- (v12n) the "there is more" fade along the list's cut edge
+	ui.statsFade = New("Frame", { Name = "StatsMore", BackgroundColor3 = Color3.fromHex("#0C0D12"), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1),
+		Size = UDim2.fromOffset(338, 22), ZIndex = 3, Visible = false }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 10) }),
+		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) }) }),
+	})
+	ui.statsFade:SetAttribute("Glass", false) -- (no auto glass rim on a fade; set before it is parented)
+	ui.statsFade.Parent = root
+	stats:WaitForChild("UIListLayout"):GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() task.defer(fitStats) end)
+	stats:GetPropertyChangedSignal("CanvasPosition"):Connect(function() task.defer(fitStats) end)
 
 	-- the tile row along the bottom
 	ui.tiles = New("Frame", { Name = "Tiles", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10),
@@ -424,7 +442,9 @@ local function build()
 		stats.Position = UDim2.fromOffset(14, top + 126)
 		local sc = Kit.Scale()
 		local h = if root.AbsoluteSize.Y > 0 and sc > 0 then root.AbsoluteSize.Y / sc else 390
-		stats.Size = UDim2.fromOffset(338, math.max(60, h - (top + 126) - 116 - 22))
+		statsRoom = math.max(60, h - (top + 126) - 116 - 22)
+		stats.Size = UDim2.fromOffset(338, statsRoom)
+		task.defer(fitStats)
 	end)
 	-- B / Escape closes
 	UserInputService.InputBegan:Connect(function(input, processed)
@@ -507,21 +527,50 @@ end
 
 -- a stat line: the perk on the left, its value in gold on the right
 local function statRow(order: number, a: string, b: string)
-	local row = New("Frame", { Name = "Row" .. order, BackgroundTransparency = 1, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 20), Parent = ui.stats })
-	local l = label({ Name = "Label", Text = a, Font = "Chunky", TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 1, 0),
-		TextColor3 = WHITE, Parent = row })
+	-- (v12n, owner: values clipped at some resolutions) both halves wrap and the row grows to fit (no fixed 20/36 px row,
+	-- no overlap between the label and the value); the list then shows whole rows only (fitStats)
+	local row = New("Frame", { Name = "Row" .. order, BackgroundTransparency = 1, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y, Parent = ui.stats }, {
+		New("UIPadding", { PaddingBottom = UDim.new(0, 3) }),
+	})
+	local l = label({ Name = "Label", Text = a, Font = "Chunky", TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, -4, 0, 18),
+		AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = WHITE, Parent = row })
 	stroke(l, INK, 1.6)
 	local v = label({ Name = "Value", Text = b, Font = "Chunky", TextSize = 15, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.62, 0, 1, 0), TextColor3 = GOLD, TextWrapped = true, Parent = row })
+		Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.5, -4, 0, 18), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = GOLD, Parent = row })
 	stroke(v, INK, 1.6)
-	if #b > 18 then -- a long value ("+10% EXP to all within 30 studs") gets a second line
-		row.Size = UDim2.new(1, 0, 0, 36)
-		v.Size = UDim2.new(0.6, 0, 1, 0)
-		l.TextYAlignment = Enum.TextYAlignment.Top
-		v.TextYAlignment = Enum.TextYAlignment.Top
-	end
 	New("Frame", { Name = "Rule", BackgroundColor3 = WHITE, BackgroundTransparency = 0.9, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1), Parent = row })
+		Position = UDim2.new(0, 0, 1, 3), Size = UDim2.new(1, 0, 0, 1), Parent = row })
+end
+-- (v12n) the stat list is as tall as the room allows, cut at a row edge (never half a row); a soft fade shows there is more
+fitStats = function()
+	local st = ui.stats
+	if not (st and st.Parent) then return end
+	local unit = if st.Size.Y.Offset > 0 then st.AbsoluteSize.Y / st.Size.Y.Offset else 1
+	if unit <= 0 then return end
+	local canvasY = st.CanvasPosition.Y
+	local bottoms = {}
+	for _, c in ipairs(st:GetChildren()) do
+		if c:IsA("GuiObject") and c.Visible then
+			table.insert(bottoms, (c.AbsolutePosition.Y + c.AbsoluteSize.Y - st.AbsolutePosition.Y) / unit + canvasY)
+		end
+	end
+	table.sort(bottoms)
+	-- (a cut list ends 1 px under a row; a list that fits keeps its bottom padding)
+	local pad = 8
+	local h = if #bottoms > 0 then bottoms[1] + 1 else statsRoom
+	for i, b in ipairs(bottoms) do
+		local want = if i == #bottoms then b + pad else b + 1
+		if want <= statsRoom then h = want end
+	end
+	h = math.floor(math.min(h, math.max(statsRoom, (bottoms[1] or 0) + pad)) + 0.5)
+	st.Size = UDim2.fromOffset(338, h)
+	local more = #bottoms > 0 and bottoms[#bottoms] + pad > h + 1
+	if ui.statsFade then
+		ui.statsFade.Position = UDim2.fromOffset(st.Position.X.Offset, st.Position.Y.Offset + h)
+		ui.statsFade.Visible = more and st.CanvasPosition.Y < (bottoms[#bottoms] + pad - h) - 2
+	end
 end
 local function statHead(order: number, text: string)
 	local h = label({ Name = "Head" .. order, Text = text, Font = "Title", TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order,
@@ -606,9 +655,19 @@ end
 local function saveCamera()
 	local cam = Workspace.CurrentCamera
 	stage.cam = { type = cam.CameraType, subject = cam.CameraSubject, cf = cam.CFrame, fov = cam.FieldOfView }
+	-- (v12n, owner: "the lighting at the north star preview is awful") the world's bright daytime ambient washed the
+	-- booth out (a black shirt read grey): a dark studio ambient while the screen is open, the world's back on close
+	local L = game:GetService("Lighting")
+	stage.amb = { L.Ambient, L.OutdoorAmbient }
+	L.Ambient, L.OutdoorAmbient = Color3.fromHex("#2A2C36"), Color3.fromHex("#2A2C36")
 end
 local function restoreCamera()
 	local cam = Workspace.CurrentCamera
+	if stage.amb then
+		local L = game:GetService("Lighting")
+		L.Ambient, L.OutdoorAmbient = stage.amb[1], stage.amb[2]
+		stage.amb = nil
+	end
 	local s = stage.cam
 	if not s then return end
 	cam.FieldOfView = s.fov
