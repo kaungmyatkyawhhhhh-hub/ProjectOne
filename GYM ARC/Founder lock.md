@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: founder shift (scheduled) | Since: 2026-12-07 17:28 UTC | Status: WORKING | Doing: launch gate on v2942 (fresh player run, errors), queue items
+Holder: founder shift (scheduled) | Since: 2026-12-07 17:28 UTC | Status: DONE | Doing: saved v2949 (launch gate PASSED, trainer story-shot hide, trainer rest spot off camera line, NotifyService 400 silenced, NOTIFY ME re-check); Studio in Edit; Test attrs clear; not published
 Holder: store-design (Store v4: bundle 2, daily deal, owners, Next chip, gift picker, shelf, v2 card art) | Since: 2026-12-07 02:27 UTC | Status: DONE | Doing: saved v2942 (StoreClient v4 + Config: v2 card art, bundle 2 art, DnaTokenPack x3 art; temp test ids reverted to nil); Studio in Edit; Test attrs clear; not published
 Holder: worker plates-vip (too heavy toast + lift glow + panel fit) | Since: 2026-12-07 02:17 UTC | Status: DONE | Doing: saved v2940 (TOO HEAVY on the weight card, trainer/pump lights toned down, pendant 5); Studio in Edit; Test attrs clear; not published
 Holder: loading-screen paintover pass (heavy tagline/tip, richer gold) | Since: 2026-12-07 02:15 UTC | Status: DONE | Doing: saved v2938 (LoadingScreen: heavy italic tagline/tip, tip centred, richer gold #E3A72F via Kit.Metal); Studio in Edit; Test attrs clear; not published
