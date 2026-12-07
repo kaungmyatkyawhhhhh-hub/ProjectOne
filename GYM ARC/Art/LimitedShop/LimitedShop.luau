@@ -316,6 +316,7 @@ end
 ---------------------------------------------------------------------------------------------------------------- screen
 local gui, root, ui = nil, nil, {}
 local statsRoom, fitStats = 120, nil -- (v12n: the stat list's room and its fit, defined with the stat rows below)
+local reframe = nil -- (v12o: re-aim the preview camera when the layout changes; defined with the stage below)
 local open, dropKey, items, pickedKey = false, nil, {}, nil
 local stage = { body = nil, joints = nil, cleanup = nil, liftT = -1, nextLift = 0, conn = nil, cam = nil, forKey = nil }
 local modalHandle = {}
@@ -445,7 +446,9 @@ local function build()
 		statsRoom = math.max(60, h - (top + 126) - 116 - 22)
 		stats.Size = UDim2.fromOffset(338, statsRoom)
 		task.defer(fitStats)
+		if reframe then task.defer(reframe) end
 	end)
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() if reframe then task.defer(reframe) end end)
 	-- B / Escape closes
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not open then return end
@@ -484,6 +487,17 @@ local function tileFor(it, order: number)
 	local name = label({ Name = "Name", Text = string.upper(it.name or it.key), Font = "Title", TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left,
 		AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -6), Size = UDim2.new(1, -20, 0, 24), TextColor3 = if pack then GOLD else WHITE,
 		ZIndex = 3, Parent = button })
+	-- (v12o: a long name ("NORTH STAR GAUNTLETS") shrinks to fit its tile instead of running off it)
+	local function fitName()
+		local w, tb = name.AbsoluteSize.X, name.TextBounds.X
+		if w <= 0 or tb <= 0 then return end
+		local want = if name.TextSize < 21 and tb * 21 / name.TextSize <= w then 21 else name.TextSize
+		if tb > w then want = math.max(11, math.floor(name.TextSize * w / tb)) end
+		if want ~= name.TextSize then name.TextSize = want end
+	end
+	name:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitName)
+	name:GetPropertyChangedSignal("TextBounds"):Connect(fitName)
+	task.defer(fitName)
 	heavy(name)
 	stroke(name, INK, 2.2)
 	local kind = label({ Name = "Kind", Text = KIND_WORD[it.kind or ""] or string.upper(it.kind or ""), Font = "Chunky", TextSize = 12,
@@ -506,7 +520,7 @@ local function tileFor(it, order: number)
 		local sum = 0
 		for _, x in ipairs(includesOf(it)) do sum += x.price or 0 end
 		if sum > (it.price or 0) then
-			save = Kit.SlantTag("SAVE " .. Kit.Format(sum - it.price), "Red", { Name = "Save", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 1, -8),
+			save = Kit.SlantTag("SAVE " .. Kit.Format(sum - it.price), "Red", { Name = "Save", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 1, -31), -- (v12o: on the PACK line, off the name)
 				Size = UDim2.fromOffset(92, 24), ZIndex = 4, Parent = button })
 		end
 	end
@@ -590,16 +604,40 @@ local function stopStage()
 end
 local function frameCamera(body: Model)
 	local cam = Workspace.CurrentCamera
-	local cf, size = body:GetBoundingBox()
+	local _, size = body:GetBoundingBox()
 	local h = math.max(4, size.Y)
 	cam.CameraType = Enum.CameraType.Scriptable
 	cam.FieldOfView = 46
-	local center = Vector3.new(podiumTop.X, podiumTop.Y + h * 0.52, podiumTop.Z)
-	local dist = (h * 1.45) / (2 * math.tan(math.rad(cam.FieldOfView / 2)))
-	local eye = center + Vector3.new(-h * 0.1, h * 0.12, dist)
-	-- the body sits in the right part of the screen: aim to its left
-	local aim = center - Vector3.new(h * 0.5, 0, 0)
-	cam.CFrame = CFrame.lookAt(eye, aim)
+	-- (v12o) the body stands in the free part of the screen: right of the buy/stat column, under the header and above
+	-- the tile row when the tiles reach under it (3 tiles on a phone), re-aimed on every resize (reframe)
+	local vp = cam.ViewportSize
+	local x0, y0, x1, y1 = vp.X * 0.42, 0, vp.X, vp.Y
+	pcall(function()
+		local function right(g) return g.AbsolutePosition.X + g.AbsoluteSize.X end
+		x0 = math.max(right(ui.buyRow), right(ui.stats)) + 10
+		y0 = ui.header.AbsolutePosition.Y + ui.header.AbsoluteSize.Y + 6
+		local tileRight, tileTop = 0, vp.Y
+		for _, t in pairs(ui.tileOf) do
+			if t.button.Visible then
+				tileRight = math.max(tileRight, right(t.button))
+				tileTop = math.min(tileTop, t.button.AbsolutePosition.Y)
+			end
+		end
+		if tileRight > x0 + (x1 - x0) * 0.2 then y1 = tileTop - 8 end
+	end)
+	if x1 - x0 < vp.X * 0.2 or y1 - y0 < vp.Y * 0.25 then x0, y0, x1, y1 = vp.X * 0.42, 0, vp.X, vp.Y end
+	local tanH = math.tan(math.rad(cam.FieldOfView / 2))
+	local fitH = (h * 1.1) / (2 * tanH * (y1 - y0) / vp.Y) -- distance where the body fills the free height
+	local wide = math.max(size.X, size.Z) * 1.05
+	local fitW = wide / (2 * tanH * (vp.X / vp.Y) * (x1 - x0) / vp.X) -- ...and its width
+	local dist = math.max(fitH, fitW)
+	local visH = 2 * dist * tanH
+	local visW = visH * vp.X / vp.Y
+	local nx = ((x0 + x1) / 2 - vp.X / 2) / vp.X
+	local ny = ((y0 + y1) / 2 - vp.Y / 2) / vp.Y
+	local center = Vector3.new(podiumTop.X, podiumTop.Y + h * 0.5, podiumTop.Z)
+	local eye = center + Vector3.new(-nx * visW, ny * visH, dist)
+	cam.CFrame = CFrame.lookAt(eye, eye + Vector3.new(0, 0, -1))
 	-- (the game's camera scripts put CameraType back to Custom: hold the shot every frame, after the camera step)
 	stage.camCF = cam.CFrame
 	pcall(function() RunService:UnbindFromRenderStep("LimitedShopCam") end)
@@ -610,6 +648,9 @@ local function frameCamera(body: Model)
 		c.CFrame = stage.camCF
 		c.FieldOfView = 46
 	end)
+end
+reframe = function()
+	if stage.body and stage.body.Parent and stage.camCF then frameCamera(stage.body) end
 end
 local function showOnStage(it)
 	if not it then return end

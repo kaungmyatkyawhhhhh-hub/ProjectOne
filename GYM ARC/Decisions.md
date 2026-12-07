@@ -3117,3 +3117,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Workspace.Gym.NorthStarStandV6 attribute PackMode; StarterPlayerScripts.StandV6Client (= vault `Art/NorthStarStand/v6/StandV6Client.lua`). Shots `Art/NorthStarStand/play/v6e/`.
 - **Checked:** Play, simulated ownership attrs (no purchase), saved v3117.
 - **Don't:** open issue: from the normal approach camera the ceiling string lights (Xmas decor) cross the header tiles and title; from a low camera the wall garland shows between title letters. Not moved (Christmas decor owner's call).
+
+## 2026-12-08: NORTH STAR window pack tile (worker store-design, saved v3118)
+- **Decision:** the drop window shows 3 tiles (aura, gauntlets, pack); the preview camera frames the body into the screen's free area (right of the left column, between the header and the tiles) and re-aims on every resize; tile names stay 21 px and shrink only when too wide; SAVE sits on the PACK line. Owners of one piece see the pack as COMPLETE THE SET (Buy = the missing piece), owners of both see OWNED.
+- **Reason:** at 844x390 the 3-tile row covered the body's legs, "NORTH STAR GAUNTLETS" ran off its tile, and SAVE 299 covered "NORTH STAR PACK". A TextScaled name broke the striped title copy, so the fix is a measured shrink plus a Kit fix for TextScaled labels.
+- **Where:** Shared/UI/LimitedShop (frameCamera + reframe, tileFor fitName, Save position; vault copy = Studio), Kit FancyTitle fit. Record: Art/StorePasses/patch_v12n.lua (v12o section). Shots: Screenshots/store_v12_2026-12-07/v12o_*.
+- **Checked:** Play with the ownership attributes cleared on the client only (no data changed): 9-size matrix live (844x390 ... 2560x1440, 700x320, 1100x500): 3 tiles inside the window, body between header and tiles at every size, every name fits; owner state; cane row at 844x390 after christmas-saturday's v3115 patch (intact, fitRow v12n kept).
+- **Don't:** use TextScaled on a FancyTitle label without the Kit fit; give the preview a fixed camera shot.

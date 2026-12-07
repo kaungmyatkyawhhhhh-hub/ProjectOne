@@ -28,3 +28,12 @@
 -- 6. LimitedShop stat list: statRow halves wrap and grow (AutomaticSize Y, 0.5 each, no overlap, no 20/36 px rows);
 --    fitStats() cuts the list at a row edge (never half a row) inside the room Kit.OnTopbar measures; StatsMore = a soft
 --    fade on the cut edge while more rows are below (Glass = false so GlassClient adds no rim).
+
+-- v12o (same day, saved v3118): the pack tile (NorthStarGauntlets + NorthStarPack live from north-star-pack, v3112)
+-- 7. LimitedShop frameCamera: the body is framed into the free part of the screen (right of the buy/stat column,
+--    under the header, above the tile row when the tiles reach under it), re-aimed on every resize (reframe, from
+--    Kit.OnTopbar and root AbsoluteSize). Was: a fixed shot, so on a phone the 3-tile row covered the body.
+-- 8. Tile names: 21 px, shrink just enough when the words are wider than the tile (fitName); was "NORTH STAR
+--    GAUNTLETS" running off its tile. SAVE tag moved up to the PACK line (1, -6, 1, -31), off the name.
+-- 9. Kit.FancyTitle fit(): a TextScaled label's stripes copy takes the words' real height (was: the copy kept the
+--    label's nominal TextSize and drew a second, wrong-sized NORTH STAR).
