@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:11 UTC | Status: WAITING (queued after the sessions above) | Doing: Blender + code offline, nothing in Studio
 Holder: worker plates (100+ plates in the 5-45 moulded style + 'can't add more than 1 plate' bug) | Since: 2026-12-07 06:11 UTC | Status: WAITING (queued after the sessions above) | Doing: Blender work only; read-only script reads
 Holder: boosts-pc (BOOSTS off centre on PC + tile words) | Since: 2026-12-07 06:20 UTC | Status: WORKING | Doing: ActiveBoostsClient in Edit, PC/phone Play tests
 Holder: worker payer-conversion (skin perks: Config.Alters perk + BodyService Skin boost) | Since: 2026-12-07 06:05 UTC | Status: WAITING (queued after store-design, creator-hub-ids, christmas-saturday) | Doing: nothing in Studio
