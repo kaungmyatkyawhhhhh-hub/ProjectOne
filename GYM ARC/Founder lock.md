@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:46 UTC | Status: WAITING (after skin-textures, north-star) | Doing: offline prep
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 16:44 UTC | Status: WORKING | Doing: short hold: rich v3 Frost Titan ids on Preview SAs, Play shots old|smooth|rich, save
 Holder: overlap-audit (founder: MegaLiftClient infinite-yield on Gym.StarterGym) | Since: 2026-12-07 16:43 UTC | Status: DONE 16:44 UTC, saved v3069 (Edit, Test* clear, not published) | Done: MegaLiftClient waits now have timeouts
 Holder: creator-hub-ids (founder: limited gift takes its unit at purchase + picker order) | Since: 2026-12-07 16:39 UTC | Status: DONE (saved v3068, Edit, Test* cleared, NS Studio stock reset, not published) | Doing: LimitedService.Claim at receipt, sold-out check, row sort
