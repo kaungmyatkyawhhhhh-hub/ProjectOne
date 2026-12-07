@@ -2668,3 +2668,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StoreClient v9 dress() + a refresh wrapper before openAura; Art/StorePasses/patch_store_v9d.lua, patch_store_v9ef.lua.
 - **Checked:** Play PC 1920 + phone emulation, Screenshots/store_v9_2026-12-07/after_v9d_*.jpg. LIFT FX chip is real: Config.Auras.NorthStar.liftfx = NorthStar, Config.LiftFX.Sets.NorthStar exists (borrowed Galaxy/Frost meshes), MachineClient plays it.
 - **Don't:** use UITextSizeConstraint for a minimum text size (it counts screen px, not UIScale'd px).
+
+## 7 Dec north-star: North Star in CHRISTMAS colours (saved v3000, NOT published)
+- **Decision:** the North Star is the gold tree-top star with a red gem. The second star is a red sun with a snow-white core. Path ring and sigil are evergreen; shells are red (outer) and green (inner); tails are red and green; the burst has gold + red shards and snow-white blades; hand trails go snow to red to green. The lift kit uses the same palette (c1 F4FBFF, c2 D7263D, c3 0B5A2B; gold core/bits/emblem, green floor and inner shell; lift-fx 64711756, applied as its diffs in this hold, plus the flat ring core). Meshes unchanged.
+- **Reason:** owner: "the north star aura rn dont have christmas theme colors"; it is the Christmas limited (until 7 Jan).
+- **Where:** NorthStarFX (vault Art/NorthStar/xmas_recolour.py -> NorthStarFX.luau + patch_xmas.lua), Config.LiftFX, Shared.VFX.LiftFX.
+- **Checked (Play, attributes-only grant):** front/back/3-4 before vs after: Art/NorthStar/play/ns_xmas_before_after.jpg; lift kit crit in red + green: play/ns_xmas_kit_crit.jpg.
+- **Don't:** bring back ice-blue on North Star. The Store card art/icon is with store-design (v9 card art pass).
