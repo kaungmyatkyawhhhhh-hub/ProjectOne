@@ -3016,3 +3016,15 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Gates before any ad money:** the publish is live with 0 game errors; 1-2 days of live checks (errors, new-player retention, purchases going through); the new thumbnails swapped in. So the publish has to be out by about Wed 9 / Thu 10 Dec.
 - **Not required before ads:** the North Star Gauntlets and pack, the skin re-UV, other polish. They ship during the ad run as things for returning players.
 - **Reason:** owner: "some school its gonna be their winter break on sat 12, some sat 19". Revenue has spiked on past ad weekends; Christmas is a fixed window, so waiting for "everything polished" loses the best weeks.
+
+## 8 Dec 2026, store-design: v12f + v12g + v12h (saved v3094)
+- **Decision (v12f):** the Store's North Star detail lists the 7 real aura perks (Auras.Perks.NorthStar.lines, fallback copy); the card says "+100% EXP · x2 COINS" and "+5 MORE PERKS" (counted, never typed).
+- **Decision (v12g):** new `Shared.UI.LimitedShop` (vault `Art/LimitedShop/LimitedShop.luau`): the NORTH STAR LIMITED screen (Blade Ball style). Opens from the stand's E prompt and from tapping the Store's North Star card. Header + GONE IN, Buy slab with rainbow edge + item pic, Gift tile, the stat list, tiles with real stock/timer (packs: SAVE / COMPLETE THE SET), a live preview in a hidden booth (avatar copy flexing with the real FX). Kit.TakeScreen/FreeScreen = the one-window slot without blur.
+- **Reason:** owner 8 Dec "do it like blade ball"; owner: no ViewportFrames (laggy, bad light), no TRY.
+- **Where:** LimitedShop module; Kit (TakeScreen/FreeScreen, screenHolds in setBlur); StoreClient feature card tile.Activated.
+- **Checked:** Play: stand E and Store card both open it; camera holds the booth (BindToRenderStep after the camera step: game camera scripts reset CameraType); avatar turned to face camera; close restores camera + HUD; console clean. Shots `Screenshots/store_v12_2026-12-07/v12g_*`, clip `v12g_limited_clip.mp4`.
+- **Don't:** set the camera once and trust it; parent the preview to the real character.
+- **Decision (v12h):** the Christmas cane row rebuilt to the owner's ChatGPT mock: ChatGPT art (asset table `Art/CaneRow/`) for glossy slabs (Kit SLAB_ART12 BlueCane/PurpleCane/PinkCane/GoldCane/BlueSquare), snow caps (+150 TL, +1,600 TL, Holiday TR), dark value plate; heavy italic words with a thick stroke, tinted Robux hex, blue GIFT slab with the red gift box. Each slab sizes to its own words; the row scales down as one (UIScale Fit12) to fit the window.
+- **Reason:** founder/owner: "chatgpt said this look better". Value labels stay on their real packs (+10% on +500, +30% on +1,600); the mock had them one button off.
+- **Checked:** side-by-side `v12h_mock_vs_ours_phone.png`.
+- **Don't:** put the plate inside the AutomaticSize label box (it grows forever); key purple/pink art with the global magenta pass (it eats them).
