@@ -24,7 +24,7 @@ out=np.dstack([rgb,a*255]).astype(np.uint8)
 fg=a>0.05
 lab2,n2=nd.label(nd.binary_dilation(fg,iterations=2))
 objs=nd.find_objects(lab2)
-names=['slab_blue','slab_purple','slab_pink','slab_gold','slab_square','snow_left','snow_mid','snow_right','plate','gift']
+names=sys.argv[2].split(',') if len(sys.argv)>2 else ['slab_blue','slab_purple','slab_pink','slab_gold','slab_square','snow_left','snow_mid','snow_right','plate','gift']
 pieces=[]
 for i,s in enumerate(objs):
     sz=(lab2[s]==i+1).sum()
@@ -36,4 +36,4 @@ for nm,(y,x,s) in zip(names,pieces):
     ys,xs=s; crop=out[max(ys.start-4,0):ys.stop+4, max(xs.start-4,0):xs.stop+4].copy()
     Image.fromarray(crop).save(f'cut_{nm}.png'); print(nm,crop.shape[1],crop.shape[0])
 # preview on dark
-prev=Image.new('RGBA',(1536,1024),(18,22,40,255)); prev.alpha_composite(Image.fromarray(out)); prev.convert('RGB').save('preview_dark.png')
+prev=Image.new('RGBA',(1536,1024),(18,22,40,255)); prev.alpha_composite(Image.fromarray(out)); prev.convert('RGB').save('preview_dark_'+names[0]+'.png')

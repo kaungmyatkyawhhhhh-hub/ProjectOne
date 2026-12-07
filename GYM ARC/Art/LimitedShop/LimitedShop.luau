@@ -37,6 +37,9 @@ local GOLD, WHITE, INK = Color3.fromHex("#FFCA42"), Color3.new(1, 1, 1), Color3.
 local GREEN, RED = Color3.fromHex("#5BE35B"), Color3.fromHex("#FF4A5E")
 -- the drop's picture per item when its config has no `art` (the North Star product icon, the same art as the stand + card)
 local ART = { NorthStar = "rbxassetid://137712089409151" }
+-- (8 Dec, owner: the tile art was blurry) a 1024 x 452 crop at the tile's own ratio, from the full-size 1254 source
+-- (Art/LimitedShop/tile/ns_tile_1024.png), so the tile never upscales
+local TILE_ART = { NorthStar = "rbxassetid://96794504188180" }
 -- (founder + owner 8 Dec) the North Star's real perks, until Config/Auras.Perks.NorthStar.lines is there
 local FALLBACK_LINES = {
 	NorthStar = {
@@ -183,6 +186,20 @@ local function avatarCopy(): Model?
 	local ok, copy = pcall(char.Clone, char)
 	char.Archivable = was
 	if not ok or not copy then return nil end
+	-- (8 Dec, owner: "the shoulders are weird") keep the real MuscleRig sizes: a cloned Humanoid re-scales every body part to
+	-- its scale values once parented, which shrank the torso and arms and left the delt meshes floating out wide
+	local h0 = copy:FindFirstChildOfClass("Humanoid")
+	if h0 then h0.AutomaticScalingEnabled = false end
+	for _, p in ipairs(char:GetChildren()) do
+		local q = p:IsA("BasePart") and copy:FindFirstChild(p.Name)
+		if q and q:IsA("BasePart") then
+			q.Size = p.Size
+			for _, a in ipairs(p:GetChildren()) do
+				local b = a:IsA("Attachment") and q:FindFirstChild(a.Name)
+				if b and b:IsA("Attachment") then b.CFrame = a.CFrame end
+			end
+		end
+	end
 	for _, d in ipairs(copy:GetDescendants()) do
 		local kill = false
 		for _, class in ipairs(STRIP) do if d:IsA(class) then kill = true break end end
@@ -426,18 +443,22 @@ local function tileFor(it, order: number)
 		New("UICorner", { CornerRadius = UDim.new(0, 12) }),
 	})
 	local edge = New("UIStroke", { Name = "Edge", Color = if pack then GOLD else INK, Thickness = if pack then 2.5 else 2.5, Parent = button })
-	local clipF = New("CanvasGroup", { Name = "Clip", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = button }, {
-		New("UICorner", { CornerRadius = UDim.new(0, 12) }),
-	})
+	-- (8 Dec: a plain clipping Frame, not a CanvasGroup: a CanvasGroup draws into a lower-res texture and blurred the art;
+	-- the art and the fade carry their own rounded corners)
+	local clipF = New("Frame", { Name = "Clip", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), Parent = button })
 	if pack then
 		New("Frame", { Name = "GoldWash", BackgroundColor3 = GOLD, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = clipF }, {
+			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
 			New("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#FFE27A"), Color3.fromHex("#C98A12")) }),
 		})
 	end
-	local art = New("ImageLabel", { Name = "Art", BackgroundTransparency = 1, Image = artOf(it), ScaleType = Enum.ScaleType.Crop,
-		Size = UDim2.fromScale(1, 1), ImageTransparency = if pack then 0.08 else 0, Parent = clipF })
+	local art = New("ImageLabel", { Name = "Art", BackgroundTransparency = 1, Image = TILE_ART[it.key] or artOf(it), ScaleType = Enum.ScaleType.Crop,
+		Size = UDim2.fromScale(1, 1), ImageTransparency = if pack then 0.08 else 0, Parent = clipF }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 12) }),
+	})
 	New("Frame", { Name = "Fade", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1),
 		Size = UDim2.fromScale(1, 0.62), Parent = clipF }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 12) }),
 		New("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }) }),
 	})
 	local name = label({ Name = "Name", Text = string.upper(it.name or it.key), Font = "Title", TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left,
