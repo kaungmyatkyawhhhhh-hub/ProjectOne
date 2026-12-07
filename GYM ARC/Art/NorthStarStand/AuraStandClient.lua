@@ -1,8 +1,10 @@
--- AuraStandClient (StarterPlayerScripts, 7 Dec 2026, store-design): the aura display stands in the world.
--- A model tagged "AuraStand" with the attribute EquippedAura = <AuraVFX preset> wears that aura (AuraVFX + the North Star's
--- own layer, NorthStarFX), full power, off past 140 studs. Its sign shows the LIVE stock from LimitedService's
--- ReplicatedStorage attributes ("N / 500 LEFT", SOLD OUT, ENDED; never a fake number) and its words from Config. Its
--- ProximityPrompt opens the Store on that item (UIBus.OpenShop("Auras", "Aura_<id>")).
+-- AuraStandClient (StarterPlayerScripts, 7 Dec 2026, store-design; v2 north-star): the aura display stands in the world.
+-- A model tagged "AuraStand" with the attribute EquippedAura = <AuraVFX preset> wears that aura (AuraVFX, or the North Star's
+-- whole Blender-mesh aura NorthStarFX), full power, off past 140 studs. Its sign shows the LIVE stock from LimitedService's
+-- ReplicatedStorage attributes ("N / 500 LEFT", SOLD OUT, ENDED; never a fake number), the aura's name, its perks as
+-- Kit.Tag chips (the Store's chip) and a live "ENDS IN 30D 12H" countdown. Its ProximityPrompt opens the Store on that item
+-- (UIBus.OpenShop("Auras", "Aura_<id>")). Vault: GYM ARC/Art/NorthStarStand.
+-- v2 (7 Dec, north-star, owner): perk chips + countdown on the board; drop() no longer destroys the NorthStarFX handle twice.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -12,11 +14,45 @@ local NorthStarFX = require(Shared.VFX.NorthStarFX)
 local Limiteds = require(Shared.Config.Limiteds)
 local Auras = require(Shared.Config.Auras)
 local UIBus = require(Shared.UI.UIBus)
+local Kit = require(Shared.UI.Kit)
 local player = game:GetService("Players").LocalPlayer
-local MONTHS = { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" }
 
 local FAR = 140
-local stands = {} -- [model] = { handle, extra, lod }
+local stands = {} -- [model] = { handle, extra, lod, you, base }
+-- chip colours by perk word (Christmas set: gold, gold, evergreen, red)
+local CHIP_COLORS = { { "EXP", Color3.fromHex("#FFC83D") }, { "COIN", Color3.fromHex("#FFC83D") }, { "STAR", Color3.fromHex("#1E9E4A") },
+	{ "LIFT", Color3.fromHex("#C8102E") } }
+local function chipColor(word: string): Color3
+	local up = string.upper(word)
+	for _, p in ipairs(CHIP_COLORS) do if string.find(up, p[1], 1, true) then return p[2] end end
+	return Color3.fromHex("#FFC83D")
+end
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function endsIn(t: number): string
+	local left = math.max(0, math.floor(t - now()))
+	local d, h, m = left // 86400, (left % 86400) // 3600, (left % 3600) // 60
+	if d > 0 then return string.format("ENDS IN %dD %dH", d, h) end
+	if h > 0 then return string.format("ENDS IN %dH %dM", h, m) end
+	return string.format("ENDS IN %dM", math.max(m, 1))
+end
+
+local function buildChips(gui: Instance, aura)
+	local row = gui:FindFirstChild("Chips", true)
+	if not (row and aura and aura.bonus) or row:GetAttribute("Built") == aura.id then return end
+	for _, c in ipairs(row:GetChildren()) do if not c:IsA("UIListLayout") then c:Destroy() end end
+	local h = math.floor(row.AbsoluteSize.Y > 0 and row.AbsoluteSize.Y or 30)
+	for i, raw in ipairs(string.split(aura.bonus, ",")) do
+		local word = string.upper(string.gsub(raw, "^%s+", ""))
+		local ok, tag = pcall(Kit.Tag, word, chipColor(word), { Name = "Chip" .. i, LayoutOrder = i, Size = UDim2.fromOffset(0, h), Parent = row },
+			{ minWord = math.floor(h * 0.6) })
+		if ok and tag then tag:SetAttribute("Glass", false) else warn("[AuraStand] chip: " .. tostring(tag)) end
+	end
+	row:SetAttribute("Built", aura.id)
+end
 
 local function paintSign(model: Model)
 	local key = model:GetAttribute("LimitedKey")
@@ -26,14 +62,14 @@ local function paintSign(model: Model)
 	local state = ReplicatedStorage:GetAttribute("Limited_" .. key .. "_State")
 	local left = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. key .. "_Left"))
 	local stock = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. key .. "_Stock")) or item.stock
-	-- the words from Config (the aura's name and perks, the sale's real end date)
 	local aura = Auras.ById[model:GetAttribute("AuraId") or ""]
 	local title, perks, date = gui:FindFirstChild("Title", true), gui:FindFirstChild("Perks", true), gui:FindFirstChild("Date", true)
 	if title and aura then title.Text = string.upper(aura.name) end
 	if perks and aura then perks.Text = string.upper(aura.bonus or "") end
+	buildChips(gui, aura)
 	if date then
-		local t = os.date("!*t", item.endsAt)
-		date.Text = if state == "ended" then "NO LONGER FOR SALE" else ("ON SALE UNTIL " .. t.day .. " " .. MONTHS[t.month])
+		date.Text = if state == "ended" or (item.endsAt and now() >= item.endsAt) then "NO LONGER FOR SALE"
+			elseif state == "soldout" then ("ALL " .. tostring(stock) .. " CLAIMED") else endsIn(item.endsAt)
 	end
 	local count = gui:FindFirstChild("Count", true)
 	local fill = gui:FindFirstChild("Fill", true)
@@ -51,8 +87,8 @@ end
 local function drop(model)
 	local s = stands[model]
 	if not s then return end
-	if s.handle then s.handle:Destroy() end
-	if s.extra then s.extra:Destroy() end
+	if s.handle then pcall(s.handle.Destroy, s.handle) end
+	if s.extra and s.extra ~= s.handle then pcall(s.extra.Destroy, s.extra) end
 	if s.you then s.you:Destroy() end
 	if s.base and model.Parent then s.base.Parent = model end
 	stands[model] = nil
@@ -92,7 +128,6 @@ local function youCopy(model: Model): Model?
 		hum.PlatformStand = true
 	end
 	copy.Name = "YouMannequin"
-	-- stand where the mannequin stands: same facing, feet on the plinth
 	local face = base:GetPivot()
 	local bcf, bsz = base:GetBoundingBox()
 	local feet = bcf.Position.Y - bsz.Y / 2
@@ -120,7 +155,7 @@ local function add(model)
 	local okYou, you = pcall(youCopy, model)
 	if okYou and you and body then
 		stands[model].you, stands[model].base = you, body
-		body.Parent = nil -- (your screen only)
+		body.Parent = nil
 		body = you
 	elseif not okYou then
 		warn("[AuraStand] copy: " .. tostring(you))
@@ -129,25 +164,25 @@ local function add(model)
 		warn("[AuraStand] no aura for " .. model.Name .. " (" .. tostring(preset) .. ")")
 		return
 	end
-	local ok, handle = pcall(AuraVFX.Build, body, preset, { others = true })
-	if not ok or not handle then warn("[AuraStand] " .. tostring(handle)) return end
-	handle:SetPower(1)
-	stands[model].handle = handle
+	-- (7 Dec, north-star v3) North Star = the whole Blender-mesh aura (NorthStarFX) alone; AuraVFX for every other look
 	if string.find(string.lower(preset), "north") then
 		local ok2, h2 = pcall(NorthStarFX.Build, body, { others = true })
 		if ok2 and h2 then
 			h2:SetPower(1)
-			stands[model].extra = h2
-		else
-			warn("[AuraStand] NorthStarFX: " .. tostring(h2))
+			stands[model].handle, stands[model].extra = h2, h2
+			return
 		end
+		warn("[AuraStand] NorthStarFX: " .. tostring(h2))
 	end
+	local ok, handle = pcall(AuraVFX.Build, body, preset, { others = true })
+	if not ok or not handle then warn("[AuraStand] " .. tostring(handle)) return end
+	handle:SetPower(1)
+	stands[model].handle = handle
 end
 
 for _, m in ipairs(CollectionService:GetTagged("AuraStand")) do task.spawn(add, m) end
 CollectionService:GetInstanceAddedSignal("AuraStand"):Connect(function(m) task.defer(add, m) end)
 CollectionService:GetInstanceRemovedSignal("AuraStand"):Connect(drop)
--- a new body (respawn, a new look): the stand copies it again a moment later
 local function again()
 	for model in pairs(stands) do
 		drop(model)
@@ -158,9 +193,8 @@ player.CharacterAdded:Connect(function()
 	task.wait(4)
 	again()
 end)
-task.delay(8, again) -- (the first body's look finishes loading after the script starts)
+task.delay(8, again)
 
--- live stock on the signs
 for _, item in ipairs(Limiteds.List) do
 	for _, suffix in ipairs({ "_State", "_Left", "_Stock" }) do
 		ReplicatedStorage:GetAttributeChangedSignal("Limited_" .. item.key .. suffix):Connect(function()
@@ -169,12 +203,16 @@ for _, item in ipairs(Limiteds.List) do
 	end
 end
 
--- off when far (phones keep their frame rate)
-local t = 0
+local t, tick30 = 0, 0
 RunService.Heartbeat:Connect(function(dt)
 	t += dt
+	tick30 += dt
 	if t < 0.5 then return end
 	t = 0
+	if tick30 >= 30 then -- the countdown ticks every 30 s
+		tick30 = 0
+		for model in pairs(stands) do if model.Parent then paintSign(model) end end
+	end
 	local cam = workspace.CurrentCamera
 	local eye = cam and cam.CFrame.Position or Vector3.zero
 	for model, s in pairs(stands) do
@@ -186,7 +224,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if lod ~= s.lod then
 				s.lod = lod
 				s.handle:SetLOD(lod)
-				if s.extra and s.extra.SetLOD then s.extra:SetLOD(lod) end
+				if s.extra and s.extra ~= s.handle and s.extra.SetLOD then s.extra:SetLOD(lod) end
 			end
 			-- (north-star: a starburst every 6 s while near; NorthStarFX skips it itself with Reduced Motion)
 			s.burstAt = s.burstAt or os.clock() + 2

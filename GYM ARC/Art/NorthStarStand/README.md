@@ -9,7 +9,7 @@ A plinth by the spawn shows the North Star limited aura on a copy of the player'
   - writes the live stock and the Config words on the sign;
   - opens the Store on North Star when the prompt is used.
 
-## Layout table
+## Layout table v1 (old spot, replaced 7 Dec)
 | zone | object | position (x, z) | ground y | facing | size | why here |
 |---|---|---|---|---|---|---|
 | Main floor | Plinth + mannequin | (5, -53) | 0.15 | the spawn (6, -26) | 5 x 5 | Right of the spawn sight line, 27 studs ahead. Clear of the Legend NPC visit spot (-8, -44). 15 studs from the LegPress prompts. |
@@ -22,3 +22,19 @@ Shots in `GYM ARC/Research/offer_design_2026-12-07/ours/`:
 - `stand_spawn_eye.jpg`
 - `stand_close.jpg`
 - `stand_prompt_opens_store.jpg`
+
+
+## v2: moved to the entrance hall + Blender stand (7 Dec 2026, owner)
+Owner: "the north star limited aura stand should go to there" (the empty wall where the Progress Mirror was, right of the street door, inside the hall) and "why is the podium so ugly. u should model it /roblox-3d-model-from-sheet".
+
+- Sheet: `sheet.png` (ChatGPT; Gemini said "something went wrong", then "I was not able to generate that image"). FRONT, SIDE, TOP and an EXPLODED view with 11 labelled parts.
+- Build: `build_stand_mesh.py` (headless Blender 3.6). 22 one-colour objects, one per exploded part, **2,112 tris**. Modelled "NORTH STAR" (Arial Black) and "LIMITED" letters, faceted gold star emblem with a red gem, glowing light ring, pine and berry corners, star crest.
+- Gate: FRONT IoU 0.856 in the sheet pose (`gate/compare_front.png`). The rest of the loss is the sheet's perspective (tier tops drawn as ellipses) and the pine clusters.
+- Export pose: the sign is scaled 1.25 and raised so its bottom is at 8.8 studs, clear of a 6-stud avatar standing on the 2.7-stud disc. Otherwise the avatar hides the board. The posts are thicker, with a crossbar.
+
+### Layout table v2
+| zone | object | position (x, z) | ground y | facing target | size | why here |
+|---|---|---|---|---|---|---|
+| Entrance hall, front wall right of the gym door | NorthStarStand (plinth + you-copy + sign) | (-8.5, -7.6) | 0 | straight into the hall (-Z), toward the spawn (6, -26), 38 deg off-axis | 6 x 6.2 footprint, sign top 12 | The owner's spot (old Progress Mirror). Between the door plant (x -4.1) and the lockers (x -13.4). Its back is on the wall (z -4). |
+| Same | Sign screen (SurfaceGui part, through BoardPlacer) | (-8.5, -4.9) | 9.0 (board centre ~10.2) | -Z | 5.2 x 2.3 | It rides on the mesh board. Raised above the avatar's head. A planned exception to "board centre 6-8 studs up" (the avatar would hide it). |
+| Same | SeePrompt | on the plinth | - | - | distance 9 | The 4x4 standing spot in front (z -11..-15) is free. The door path x -5..5 stays clear (10 studs). |
