@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: north-star (OWNER live request: binary-star North Star redesign + glow) | Since: 2026-12-07 06:45 UTC | Status: WAITING (short hold ~15 min: patch 1 module + Play look; after christmas-saturday) | Doing: code + textures ready offline
 Holder: store-design (Store redesign to paintover, aura art fill, phone chip, skin perks UI, North Star world stand) | Since: 2026-12-07 06:34 UTC | Status: WAITING (queued since 05:49; NEXT after christmas-saturday) | Doing: nothing in Studio
 Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:31 UTC | Status: WORKING | Doing: Config.Advent/Auras/AuraPrestige, AdventService, AdventClient in Edit; Play render + phone tests
 Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:16 UTC | Status: DONE | Doing: saved v2959 (NorthStarVFX model + Shared.VFX.NorthStarFX, North Star perks: Config.Auras/Limiteds, BoostService, AuraService Starlight, AuraVFX north_star, AuraClient, StoreClient text); Studio in Edit; Test attrs clear; not published; aura icon render still to do
