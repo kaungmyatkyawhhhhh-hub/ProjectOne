@@ -5,6 +5,7 @@
 -- Cap (cheap phones, crowded gyms): yours LOD 0; others LOD 0 only for the nearest MAX_FULL within FULL studs,
 -- LOD 1 up to MID studs, else LOD 2 (nothing). Settings "Others' Auras" Off / Low Graphics / Roblox graphics <= 3:
 -- others LOD 2. The statue: LOD 0 within STATUE studs, else 2.
+-- HD (owner rule 7 Dec: skins are not low-poly): the HD ice set within HD studs of the camera (others: only at LOD 0).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,7 +18,8 @@ local LowEnd = require(Shared.LowEnd)
 
 local player = Players.LocalPlayer
 local SKIN = FrostTitanFX.Skin
-local FULL, MID, STATUE = 45, 90, 160
+local FULL, MID, STATUE = 60, 150, 160 -- (HD, founder 7 Dec) full + HD ice within 60, low-poly to 150, then nothing
+local HD = 60
 local EVERY = 0.3
 
 local handles = {} -- [key: Player | Model] = { handle, model }
@@ -132,12 +134,17 @@ RunService.Heartbeat:Connect(function(dt)
 		local e = handles[r.key]
 		local lod = if not othersOn or r.d > MID then 2 elseif r.d > FULL or i > maxFull then 1 else 0
 		e.handle:SetLOD(lod)
+		e.handle:SetDetail(lod == 0 and r.d <= HD)
 	end
 	for key, e in handles do
 		if e.statue then
 			local root = e.model:FindFirstChild("HumanoidRootPart")
 			local d = root and (root.Position - eye).Magnitude or math.huge
 			e.handle:SetLOD(if d > STATUE then 2 else 0)
+			e.handle:SetDetail(d <= HD)
+		elseif key == player then
+			local root = e.model:FindFirstChild("HumanoidRootPart")
+			e.handle:SetDetail(root ~= nil and (root.Position - eye).Magnitude <= HD)
 		end
 	end
 end)

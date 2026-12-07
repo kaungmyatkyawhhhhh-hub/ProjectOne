@@ -12,9 +12,12 @@
 --   FLAKES    snowflakes (FT_Flake) drift up round the legs
 --   RIM       a cold blue rim glow: a Highlight outline (yours + the statue) / a cold PointLight (others)
 -- Lift effects: none from the skin (owner rule 7 Dec: skins never carry lift VFX; only a worn aura picks a lift kit).
+-- HD (owner rule 7 Dec: skins are rare, NOT low-poly): near the camera (SetDetail(true): within 60 studs) the shards and the
+-- crust crystals are the HD set (hd/build_ft_hd.py, Gemini sheet hd/sheet_hd_gemini.jpg -> HDS_/HDT_/HDC_ Shell + Core +
+-- Crack): bevelled clear ice, a dim cyan core, thin white cracks; farther away the low-poly FT_ pieces.
 -- Reduced Motion: half speed, no breath pulse, never frozen. LOD: 0 full, 1 ring + 3 shards, 2 nothing.
 -- Every piece is anchored, non-colliding, moved in ONE RenderStepped per handle; no particles, no ViewportFrames.
--- API: local h = FrostTitanFX.Build(model, { others = bool, still = bool }); h:SetLOD(0..2); h:Destroy()
+-- API: local h = FrostTitanFX.Build(model, { others = bool, still = bool }); h:SetLOD(0..2); h:SetDetail(bool); h:Destroy()
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -76,6 +79,49 @@ local function piece(name: string, longest: number, colour: Color3, material, tr
 	return p
 end
 
+-- (HD) one HD piece = its Shell, Core and Crack meshes, kept in their Blender layout (offsets from the shell, scaled)
+local HD_LOOK = { -- colour, material, see-through (founder: the core is dim, never a tube light)
+	Shell = { C("#A5F3FC"), SP, 0.45 }, Core = { C("#38BDF8"), NEON, 0.55 }, Crack = { C("#E0F2FE"), NEON, 0.6 },
+}
+local function hdGroup(prefix: string, longest: number, parent)
+	local L = lib()
+	local shellT = L and L:FindFirstChild(prefix .. "_Shell")
+	if not shellT then return nil end
+	local s = longest / math.max(shellT.Size.X, shellT.Size.Y, shellT.Size.Z)
+	local g = { parts = {}, offs = {}, sizes = {}, alpha = {} }
+	for _, kind in { "Shell", "Core", "Crack" } do
+		local t = L:FindFirstChild(prefix .. "_" .. kind)
+		if t then
+			local p = t:Clone()
+			for _, c in p:GetChildren() do c:Destroy() end
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
+			local look = HD_LOOK[kind]
+			p.Color, p.Material, p.Transparency = look[1], look[2], 1
+			p.Size = t.Size * s
+			p.Name = prefix .. "_" .. kind
+			p.Parent = parent
+			local off = shellT.CFrame:ToObjectSpace(t.CFrame)
+			table.insert(g.parts, p); table.insert(g.offs, off.Rotation + off.Position * s)
+			table.insert(g.sizes, p.Size); table.insert(g.alpha, look[3])
+		end
+	end
+	g.shell = g.parts[1]
+	return g
+end
+local function hdShow(g, show: boolean)
+	if not g then return end
+	for i, p in g.parts do p.Transparency = show and g.alpha[i] or 1 end
+end
+-- place the group: cf = the shell's CFrame; f = grow factor (1 = full size)
+local function hdPlace(g, cf: CFrame, f: number?)
+	f = f or 1
+	for i, p in g.parts do
+		if f ~= 1 or p.Size ~= g.sizes[i] then p.Size = g.sizes[i] * f end
+		local o = g.offs[i]
+		p.CFrame = cf * (o.Rotation + o.Position * f)
+	end
+end
+
 local function floorUnder(model, root): Vector3?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -91,6 +137,7 @@ function FrostTitanFX.Build(model: Model, opts)
 	if not root then return nil end
 	local self = setmetatable({}, FrostTitanFX)
 	self.model, self.lod, self.others, self.still = model, 0, opts.others == true, opts.still == true
+	self.hd = false
 	local folder = Instance.new("Folder")
 	folder.Name = "FrostTitanFX"
 	folder.Parent = Workspace.CurrentCamera -- client-only, never replicated, never hit by rays
@@ -99,6 +146,7 @@ function FrostTitanFX.Build(model: Model, opts)
 	local H = math.clamp(size.Y, 4, 30)
 	self.H = H
 	local low = self.others or require(ReplicatedStorage.Shared.LowEnd).IsLowEnd()
+	local hdOk = not (self.others and require(ReplicatedStorage.Shared.LowEnd).IsLowEnd()) -- (HD) never for others on cheap phones
 
 	-- shards: alternating long / twin, spaced round the orbit at hip..chest heights
 	self.shards = {}
@@ -111,7 +159,8 @@ function FrostTitanFX.Build(model: Model, opts)
 		if not low then
 			glow = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1) * 1.22, GLOW, NEON, 0.8, folder)
 		end
-		table.insert(self.shards, { part = p, glow = glow, phase = (i - 1) / n, h = 0.24 + 0.27 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
+		local hd = hdOk and hdGroup(twin and "HDT" or "HDS", H * SPEC.shardLen * (twin and 0.7 or 1), folder) or nil
+		table.insert(self.shards, { part = p, glow = glow, hd = hd, phase = (i - 1) / n, h = 0.24 + 0.27 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
 			spin = Vector3.new(0.7 + i * 0.13, 1.1, 0.4) })
 	end
 	-- the frost ring + clusters on the floor
@@ -121,7 +170,8 @@ function FrostTitanFX.Build(model: Model, opts)
 	local nc = low and SPEC.clustersLow or SPEC.clusters
 	for i = 1, nc do
 		local c = piece("FT_Cluster", H * SPEC.clusterH * (i % 2 == 0 and 0.8 or 1), ICE_M, SP, 1, folder)
-		table.insert(self.clusters, { part = c, a = (i - 1) / nc * math.pi * 2 + 0.3, base = c.Size })
+		local hd = hdOk and hdGroup("HDC", H * SPEC.clusterH * 1.25 * (i % 2 == 0 and 0.8 or 1), folder) or nil
+		table.insert(self.clusters, { part = c, hd = hd, a = (i - 1) / nc * math.pi * 2 + 0.3, base = c.Size })
 	end
 	-- flakes
 	self.flakes = {}
@@ -181,8 +231,10 @@ function FrostTitanFX:_step(dt, root, head)
 	-- shards: orbit outside the body; above chest height they swing wide so nothing passes in front of the face
 	for i, s in self.shards do
 		local show = lod == 0 or (lod == 1 and i <= 3)
-		s.part.Transparency = show and 0.05 or 1
-		if s.glow then s.glow.Transparency = show and 0.8 or 1 end
+		local useHD = show and self.hd and s.hd ~= nil
+		s.part.Transparency = (show and not useHD) and 0.05 or 1
+		if s.glow then s.glow.Transparency = (show and not useHD) and 0.8 or 1 end
+		hdShow(s.hd, useHD)
 		if show then
 			local a = (s.phase + now * k / SPEC.orbitPeriod) * math.pi * 2
 			local y = floor.Y + H * (s.h + 0.04 * math.sin(now * k * 1.7 + i))
@@ -190,6 +242,7 @@ function FrostTitanFX:_step(dt, root, head)
 			local pos = Vector3.new(rootCF.Position.X + math.cos(a) * r, y, rootCF.Position.Z + math.sin(a) * r)
 			s.part.CFrame = CFrame.new(pos) * CFrame.Angles(s.tilt, a, 0) * CFrame.Angles(now * k * s.spin.X, now * k * s.spin.Y, now * k * s.spin.Z)
 			if s.glow then s.glow.CFrame = s.part.CFrame end
+			if useHD then hdPlace(s.hd, s.part.CFrame) end
 		end
 	end
 	-- ring ((founder review 7 Dec)): a small frost patch + a ring of little ice crystals, flush on the floor. Standing still it
@@ -215,12 +268,19 @@ function FrostTitanFX:_step(dt, root, head)
 	for i, c in self.clusters do
 		local cg = math.clamp(g * 1.4 - 0.2 - (i % 3) * 0.08, 0, 1)
 		local on = (lod == 0 or (lod == 1 and i % 2 == 1)) and cg > 0.02
-		c.part.Transparency = on and 0.1 or 1
+		local useHD = on and self.hd and c.hd ~= nil
+		c.part.Transparency = (on and not useHD) and 0.1 or 1
+		hdShow(c.hd, useHD)
 		if on then
-			c.part.Size = c.base * (0.25 + 0.75 * cg)
+			local f = 0.25 + 0.75 * cg
+			c.part.Size = c.base * f
 			local r = H * SPEC.ringR * 0.5 * 0.82
 			local a = c.a + now * k * 0.05
 			c.part.CFrame = CFrame.new(at + Vector3.new(math.cos(a) * r, c.part.Size.Y * 0.42, math.sin(a) * r)) * CFrame.Angles(0, -a + i, 0)
+			if useHD then
+				local sh = c.hd.sizes[1].Y * f
+				hdPlace(c.hd, CFrame.new(at + Vector3.new(math.cos(a) * r, sh * 0.47, math.sin(a) * r)) * CFrame.Angles(0, -a + i, 0), f)
+			end
 		end
 	end
 	-- flakes drift up round the legs and fade
@@ -266,6 +326,11 @@ end
 
 function FrostTitanFX:SetLOD(lod: number)
 	self.lod = lod
+end
+
+-- (HD) true near the camera (FrostTitanClient: within 60 studs): the HD ice set; false: the low-poly FT_ pieces
+function FrostTitanFX:SetDetail(hd: boolean)
+	self.hd = hd == true
 end
 
 function FrostTitanFX:Destroy()

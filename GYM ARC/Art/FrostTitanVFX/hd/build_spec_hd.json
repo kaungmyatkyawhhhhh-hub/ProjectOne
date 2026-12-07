@@ -1,0 +1,98 @@
+{
+ "_note": "Gemini 3D Build Specification for the Frost Titan HD ice (7 Dec 2026), read from sheet_hd_gemini.jpg. Studs. build_ft_hd.py reads it.",
+ "colours": {
+  "ice": "#A5F3FC",
+  "edge": "#E0F2FE",
+  "glow": "#38BDF8"
+ },
+ "HD_SHARD": {
+  "W": 0.6,
+  "D": 0.6,
+  "H": 1.8,
+  "sides": 6,
+  "tip": 0.15,
+  "taper": 0.75,
+  "bevel": 0.05,
+  "tris": 340,
+  "core": [
+   0.35,
+   0.75
+  ],
+  "cracks": 2
+ },
+ "HD_TWIN": {
+  "W": 0.8,
+  "D": 0.5,
+  "H": 1.0,
+  "sides": 6,
+  "tip": 0.2,
+  "double": true,
+  "bevel": 0.05,
+  "tris": 420,
+  "core": [
+   0.4,
+   0.7
+  ],
+  "cracks": 2
+ },
+ "HD_CLUSTER": {
+  "W": 1.6,
+  "D": 1.6,
+  "H": 1.4,
+  "sides": 6,
+  "small_sides": 5,
+  "tip": 0.18,
+  "taper": 0.8,
+  "bevel": 0.06,
+  "tris": 1250,
+  "core": [
+   0.3,
+   0.68
+  ],
+  "crystals": [
+   [
+    1.0,
+    0.0,
+    0,
+    0
+   ],
+   [
+    0.72,
+    0.16,
+    42,
+    30
+   ],
+   [
+    0.6,
+    0.18,
+    50,
+    90
+   ],
+   [
+    0.78,
+    0.16,
+    38,
+    150
+   ],
+   [
+    0.55,
+    0.18,
+    52,
+    210
+   ],
+   [
+    0.68,
+    0.16,
+    44,
+    270
+   ],
+   [
+    0.5,
+    0.2,
+    54,
+    330
+   ]
+  ],
+  "_gate_note": "(gate 7 Dec) Gemini's numbers gave 5 arms leaning 18-32 deg (top IoU 0.50); the SHEET shows 6 arms leaning ~45-60 deg from the centre base: the sheet wins."
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "HD_SHARD": {
+  "tris": 432,
+  "budget": 340,
+  "shell_dims": [
+   0.609,
+   0.528,
+   1.78
+  ]
+ },
+ "HD_TWIN": {
+  "tris": 524,
+  "budget": 420,
+  "shell_dims": [
+   0.507,
+   0.44,
+   0.956
+  ]
+ },
+ "HD_CLUSTER": {
+  "tris": 2628,
+  "budget": 1250,
+  "shell_dims": [
+   1.602,
+   1.393,
+   1.486
+  ]
+ }
+}
