@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 16:48 UTC | Status: WAITING (after north-star) | Doing: ~3 min hold: rich v4 Frost Titan on Preview SAs, Play shots old|smooth|rich, torso UV measure, save
 Holder: worker north-star (founder+owner: stand v6 modern rebuild) | Since: 2026-12-07 16:47 UTC | Status: WORKING | Doing: install v6 (dark glass + red neon, HD VFX, shared bob, sign/plaque removed), Play shots + bob clip
 Holder: worker store-design (founder review: cane row icon size, value labels corner, GIFT as kit tile) | Since: 2026-12-07 16:48 UTC | Status: WAITING (after north-star) | Doing: patch v12d ready
 Holder: worker skin-textures (owner: muscle skins ugly -> rich PBR, Frost Titan first) | Since: 2026-12-07 16:44 UTC | Status: DONE 16:47 UTC, paused (v4 maps offline: measured UV scale), saved v3070 (Edit, not published) | Done: v3 Play check (veins too faint, gradient blotchy), mesh UV measure
