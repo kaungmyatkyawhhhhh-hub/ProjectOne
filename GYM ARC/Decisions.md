@@ -2338,3 +2338,26 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   **Reason:** the 416 rows buried real errors in the "new since" list. **Where:** ServerScriptService.Server.NotifyService `send`. **Checked:** compiles, Play 0 errors (the service is off in Studio, so the live path is unproven until publish). **Don't:** warn per player again.
 - **Decision (v2949):** ComeBackClient's NOTIFY ME re-checks `CanPromptOptInAsync` at the tap before `PromptOptIn`.
   **Reason:** Error report "The player cannot be prompted. Please check CanPromptOptIn first" (2/day): the check ran when the card was made. **Where:** ComeBackClient card button. **Checked:** compiles, Play 0 errors.
+
+## 2026-12-07 viewport-root-cause: UI no longer sized from the camera (saved v2951, NOT published)
+- **Decision:** one helper, `Layout.Screen()` (Shared.UI.Layout), gives the REAL screen size. It reads a hidden full-screen gui, `TopbarScreenProbe` (IgnoreGuiInset, ScreenInsets None). Its "Topbar" name keeps the menu's hide-every-screen loop off it. While a cutscene hides it, it falls back to the camera.
+  - **Moved to it** (UI sizes, places and screen-size thresholds):
+    - Kit scale (refreshScale), plus `Layout.OnViewport(refreshScale)`;
+    - Theme.IsCompact and OnCompactChanged, MachineHud.LayoutMode, TopBar left-row end, TitanMode banner fit;
+    - GlassClient, TrainerClient (window units), PumpShopClient (fly start/goal), HallOfFameClient (fit);
+    - TourClient (low / centre), AdventClient (4: reveal scale, intro, bursts, cane fly), GrowthBarClient (GO button test);
+    - LeaderboardClient (scale + rows), MenuClient (short phone), StatsLabelsClient (2 thresholds), BodyMapClient, PosingCompClient, TopBarClient (EXP word).
+  - **Kept on the camera on purpose** (3D maths paired with WorldToViewportPoint):
+    - MachineClient (on-screen test, rep popup spot), GeneticsClient FOV, ShakeClient, MachineSignsClient;
+    - StatsLabelsClient world labels, NpcCullingClient, OwnTagClient, MegaLiftClient, BossIdleClient;
+    - GuidePath edge arrow, TopBarClient coin fly start;
+    - SkateClient (only a re-measure key).
+- **Reason:** root cause of the owner's phone bugs (PLAY off-centre, the mirror's dim missing a strip). On a cutout phone the camera ViewportSize is the safe area, while full-screen guis cover the whole display. Asked by the founder before the ad push.
+- **Checked:**
+  - Play at TestPhoneSize 909x418 (2000x920 Android 20:9), 896x414, 844x390, 1024x768 tablet, 1920x1080, 1366x768, 800x500 small window, 2560x1080 ultrawide: HUD laid out, nothing overlapping. The STORE kit window at 844x390 and 896x414: full dim, art loads. Loading PLAY centred.
+  - After PLAY the probe reads 1354x801 (the Studio game view). 0 errors. Test attributes cleared. Saved v2951, not published.
+- **Not checked:** a real cutout phone (Studio's emulator never splits camera and screen sizes, so the fix is checked in code); the Studio emulator only lays Kit roots into the test rectangle, so non-kit guis stay at the window size in the screenshots.
+- **Found, not fixed (another owner):** the "2 FREE ROLLS! / ROLL NOW" offer card is drawn over the open trainer-roll reveal bar (screenshot grid_android20x9).
+- **Don't:**
+  - force the probe back on when something disables it (it ping-ponged every frame with MenuClient's hider);
+  - read `Camera.ViewportSize` for UI again: use `Layout.Screen()` or the gui's own AbsoluteSize.

@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: viewport-root-cause | Since: 2026-12-07 05:56 UTC | Status: DONE | Doing: saved v2951 (Layout.Screen + 19 UI scripts off Camera.ViewportSize); Studio in Edit; Test attrs clear; not published
 Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 05:51 UTC | Status: WAITING (queued after store-design) | Doing: nothing in Studio
 Holder: viewport-root-cause (move ~25 ViewportSize UI spots to the gui size, resolution grid) | Since: 2026-12-07 05:47 UTC | Status: WORKING | Doing: patching client UI scripts in Edit, Play tests
 Holder: store-design (aura art fill, phone collection chip, North Star world stand) | Since: 2026-12-07 05:49 UTC | Status: WAITING (queued after viewport-root-cause) | Doing: nothing in Studio
