@@ -85,3 +85,13 @@ Layout table (studs, floor y 0.15, faces -Z toward the hall unless noted):
 | Header | (12.1, 14.85, -8.5) | 13 x 1.9 panel, FaceCam, bob 0.1 |
 | NorthStarSign | (10.5, _, -4.76) | scaled 0.85, top 13.1 under the garland |
 Files: `v5/install_v5.luau` (install + live tweaks), `v5/StandV5Client.lua`, `v5/build_vfx.py`, shots in `play/v5/` (q34L/R before_after, spawn_eye, top, close, clip_v5.mp4).
+
+## v6 (7 Dec 2026, saved v3074): modern Gym League rebuild
+Owner: "float the same ... chill pace", "too low poly", "old-roblox style, not modern", "remove the sign and the podium name", "their image is same with their gamepass / product icon".
+- Gone: v5 (all of it), the back NorthStarSign, the whole Plinth (plaque, lettering, emblem), StandV5Client, GymAssets.StandV5FX.
+- New: one Blender kit (`v6/build_v6.py` -> `NorthStarStand_v6.glb`, asset 139475634703947, 17.1k tris, VFX ~14.4k) placed by `v6/install_v6.luau` (layout table in its header).
+- Look: dark glass platform with thin red neon edges, thin red neon tube boards with full-bleed art (hero = product icon 137712089409151, second = the character mid-lift 135105275823320), soft rainbow inner edge, dark STATS screen, green-framed tilted BUY 799 screen (E prompt = LimitedBuy), 2 swirl portals (mesh + particle disc + arm-tip trails), bolt Beams, sparks, feet ring + 8 gold stars, 3 crystal shards, glass header (icons, NORTH STAR, live 100/100, 799, real ENDS IN 11d 7h).
+- Motion (`v6/StandV6Client.lua`): ONE shared bob for every Float piece (4.6 s, 0.3 studs), yaw-only camera facing, swirls spin 0.5 rad/s, LOD off past 60 studs, flex every 5 s (AnimationConstraint IsKinematic so the avatar copy can't sag). WaitForChild has 30 s timeouts: no infinite-yield warnings.
+- Gates: IoU swirl 0.70 / star 0.93 / ring 0.60 / shard 0.83 / board 0.95 / stats 0.92 (`v6/gate/`). MapAudit on the stand CLEAN.
+- Shots `play/v6/`: before_* vs after_* (whole, close, gl34), `side_by_side_gl.jpg`, `clip_v6_bob.mp4` (+ `bob_sheet.jpg`).
+- Gotchas: Beam has no TextureOffset (use TextureSpeed); a Top-face SurfaceGui on a sloped screen needed the part turned 90 deg about its up; Roblox Glass reads light grey in the hall (dark SmoothPlastic instead).

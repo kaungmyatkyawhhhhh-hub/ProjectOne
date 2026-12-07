@@ -1,0 +1,20 @@
+{
+ "Base": 828,
+ "Deck": 828,
+ "BaseNeon": 704,
+ "BaseNeonLow": 528,
+ "DeckNeon": 704,
+ "BoardBezel": 828,
+ "BoardNeon": 1440,
+ "StatsBezel": 828,
+ "StatsNeon": 1200,
+ "BuyBody": 300,
+ "BuyNeon": 880,
+ "BuyNeonBase": 448,
+ "SwirlCore": 2064,
+ "SwirlMid": 2584,
+ "SwirlStar": 440,
+ "Ring": 2048,
+ "RingStar": 156,
+ "Shard": 316
+}
