@@ -37,5 +37,5 @@ Holder: studio-queue (live fixes) | Since: 2026-12-06 21:53 UTC | Status: DONE |
 Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status: DONE | Doing: saved v2871: real materials on 6,836 gym parts (GA_PaintedSteel, GA_BrushedMetal, GA_CastConcrete, GA_Vinyl, GA_EggshellPlaster, GA_Canvas + reused GA_RubberCrumb, GA_PlatformOak); Studio in Edit; not published
 Holder: founder (main) | Since: 2026-12-06 22:02 UTC | Status: DONE | Doing: PUBLISH v2872 (3 live fixes) (published v2872)
 
-Holder: progress-bars (bars + kit chips) | Since: 2026-12-07 00:07 UTC | Status: DONE (saved v2908, not published) | Doing: Kit.Bar/Badge/Tag/RarityTag patch + phone checks
+Holder: progress-bars (leftovers: Ranks strips + checks) | Since: 2026-12-07 05:48 UTC | Status: WAITING (queued after viewport-root-cause) | Doing: Ranks NOT LIFTED YET strips to kit look, shine + machine pill checks
 Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: saved v2884 (words only); Studio in Edit; Test attrs clear; not published
