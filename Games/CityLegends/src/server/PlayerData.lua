@@ -488,13 +488,19 @@ function PlayerData.load(player: Player): Profile?
 					end
 				end
 			end
+			-- (2026-12-07) parts whose slot moved and found it taken (two ECU maps): back to My Parts after the bag loads
+			local handBack: { { id: string, car: string } } = {}
 			if type(saved.CarParts) == "table" then
 				for id, parts in saved.CarParts do
 					if type(id) == "string" and Cars.ById[id] and type(parts) == "table" then
 						-- (2026-11-06) an old save's Street / Sport / Race parts become their new parts,
 						-- installed; a save already moved reads as it is
 						local clean = {}
-						for slot, partId in PartData.migrate(parts) do
+						local migrated, left = PartData.migrate(parts)
+						for _, partId in left do
+							table.insert(handBack, { id = partId, car = id })
+						end
+						for slot, partId in migrated do
 							if CarStats.partAllowed(id, partId) then
 								clean[slot] = partId
 							end
@@ -519,6 +525,13 @@ function PlayerData.load(player: Player): Profile?
 							profile.PartBag[partId] = clean
 						end
 					end
+				end
+			end
+			for _, h in handBack do
+				local list = profile.PartBag[h.id] or {}
+				if #list < 99 then
+					table.insert(list, math.min(Config.partK(Cars.ById[h.car].Price), Config.CarParts.CashMax))
+					profile.PartBag[h.id] = list
 				end
 			end
 			if type(saved.CarSetup) == "table" then

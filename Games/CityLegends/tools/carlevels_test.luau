@@ -149,7 +149,16 @@ check(not (CarStats.fits("toyoka_chaser", "bc_pulley", { induction = "tb_ball" }
 check((CarStats.fits("toyoka_chaser", "bov_std", { swap = "sw_2jz" })), "a turbo engine counts as a turbo")
 check(CarStats.tuneOf({ bov = "bov_std" }).accel == 0 and CarStats.tuneOf({ induction = "tb_ball", bov = "bov_std" }).bov, "a part that waits for a turbo does nothing")
 check(CarStats.tuneOf({ downpipe = "dp_catless", induction = "tb_ball" }).accel > CarStats.tuneOf({ induction = "tb_ball" }).accel + 0.008, "a downpipe gives more with a turbo")
-check(CarStats.tuneOf({ muffler = "mf_straight", ecu = "ecu_crackle" }).pop == "crackle" and CarStats.tuneOf({ muffler = "mf_straight" }).loud == 3, "sound parts")
+check(CarStats.tuneOf({ muffler = "mf_straight", ecumap = "ecu_crackle" }).pop == "crackle" and CarStats.tuneOf({ muffler = "mf_straight" }).loud == 3, "sound parts")
+-- (2026-12-07) the ECU's two picks: a stage + a map; old saves move (a map in the ECU slot, the Flame Tune in the catalyst slot)
+do
+	local m, left = PartData.migrate({ ecu = "ecu_pop", catalyst = "cat_flame", intake = "in_cold" })
+	check(m.ecumap == "cat_flame" and m.intake == "in_cold" and m.ecu == nil and #left == 1 and left[1] == "ecu_pop", "migrate: two maps, the dearer one stays")
+	local m2 = PartData.migrate({ ecu = "ecu_3", catalyst = "cat_flame" })
+	check(m2.ecu == "ecu_3" and m2.ecumap == "cat_flame" and m2.catalyst == nil, "migrate: stage 3 + flame tune")
+	check(PartData.Parts.ecu_1.slot == "ecu" and PartData.Parts.ecu_3.slot == "ecu" and PartData.Parts.cat_flame.slot == "ecumap", "a stage and a map are different slots, two stages share one")
+	check(not (CarStats.fits("kio_ev6", "ecu_pop")), "no ECU map on an electric car")
+end
 -- engine swaps
 do
 	local hp0 = CarStats.powerOf("nisun_350z", { swap = "sw_2jz" })
@@ -162,7 +171,7 @@ do
 	local b, _, pb = CarStats.classOf("nisun_350z", { swap = "sw_2jz", induction = "tb_scroll" })
 	check(pb > pa, "a swap moves the PI (" .. a .. " " .. pa .. " -> " .. b .. " " .. pb .. ")")
 	check(CarStats.redlineOf("nisun_350z", { swap = "sw_f20" }) == 9, "a swap brings its own rev limit")
-	check(CarStats.redlineOf("nisun_350z", { ecu = "ecu_limiter" }) > CarStats.redline("nisun_350z"), "the rev limiter raise")
+	check(CarStats.redlineOf("nisun_350z", { ecumap = "ecu_limiter" }) > CarStats.redline("nisun_350z"), "the rev limiter raise")
 	check(CarStats.of("nisun_350z").drive == "RWD" and CarStats.tunedSpec("nisun_350z", set).ZeroToSixty >= 2.6, "a swap can't beat the tyres: no 1.6 s RWD car")
 	local dy = CarStats.dyno("nisun_350z", set)
 	check(#dy.points == 28 and math.abs(dy.hp - hpMax) < 1 and dy.redline > 6000, "the dyno's curve peaks at the car's power")
