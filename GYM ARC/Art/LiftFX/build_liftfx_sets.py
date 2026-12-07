@@ -1,6 +1,6 @@
 # GYM ARC LIFT FX sets (7 Dec 2026, worker lift-fx). Exclusive lifting VFX sets, every piece a Blender mesh.
-# Skill: roblox-3d-model-from-sheet. Sheets: sheet/<set>_sheet_gemini.png (Gemini, exploded view + timing strip),
-# measured numbers in sheet/build_spec.json (per piece: size ratios, counts, colours). This script reads that spec.
+# Skill: roblox-3d-model-from-sheet. v1-v3 (7 Dec) were built procedurally from ONE overview sheet (sheet/liftfx_sets_sheet_chatgpt.png),
+# NOT from per-set sheets / a build spec (owner caught it). v4 rebuilds every piece from sheet/<set>_exploded + build_spec.json.
 # Style: faceted low-poly VFX (flat shading, 5-8 sided, chunky readable shapes), same family as Art/VFX/lift_vfx.py.
 # Each set has 6 pieces (Roblox MeshPart names): <Set>_Ring, <Set>_Floor, <Set>_Spike, <Set>_Bit, <Set>_Aura, <Set>_Emblem.
 # Every mesh is centred on its own bounds centre, about 2 units across its biggest side (LiftFX sizes them in studs).
