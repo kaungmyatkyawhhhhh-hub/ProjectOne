@@ -1,66 +1,78 @@
--- Config.LiftFX (7 Dec 2026, worker lift-fx). Exclusive LIFT FX sets: Blender-modelled lifting VFX that replace the
--- default lift effects (heavy drive aura, CRITICAL ring + floor + debris, set-done burst, rep pop) while EQUIPPED.
--- Owner rules: a paid item gives a REAL boost (never look only), only while equipped, one set at a time, perks scale with
--- price, no fake timers / stock / old prices, free progress never blocked (everyone keeps the default effect + 8% crit).
--- Perk = CRITICAL rep chance (Gains.BigRep: base 1/12 = 8%, a CRITICAL = x3 EXP). Avg EXP gain = (1 + 2p) / (1 + 2/12).
--- Meshes: ReplicatedStorage.GymAssets.LiftFXSets (vault Art/LiftFX/build_liftfx_sets.py). Ownership: a normal game pass in
--- Config.Monetization.Passes, key = Sets[key].product ("LiftFX_<key>"); id nil = not on the Creator Hub yet (hidden).
--- MonetizationService sets Player attribute "Pass_LiftFX_<key>" when owned. Prices = Roblox's live price (price here is
--- only the planned price). Cards sell the LOOK first; the perk is shown as a big "+N% EXP" (founder 7 Dec: plain words;
--- the exact average). payer-conversion 7 Dec: crit is its own axis, nothing else touches it, hard ceiling MaxCrit.
--- Equipped set: Player attribute "LiftFX" (key or ""), set by the server (LiftFXService) only if owned.
+-- Config.LiftFX (7 Dec 2026, worker lift-fx). LIFT EFFECT KITS for LIMITED auras.
+-- Owner correction 7 Dec: lift effects are NOT sold on their own. Every LIMITED-stock aura comes with its own custom
+-- Blender lift effects (rep pop, heavy-lift aura, CRITICAL ground shockwave + spikes + debris, set-done burst) that play
+-- while that aura is WORN. The perk stays on the aura itself; nothing here changes EXP, coins or the CRITICAL chance.
+-- Which kit plays: Player attribute "Aura" (the worn aura id, AuraService) -> Config.Auras.ById[id].liftfx, else ByAura[id].
+-- Meshes: ReplicatedStorage.GymAssets.LiftFXSets, 30 MeshParts "<Set>_<Piece>" (vault Art/LiftFX, v4 from the sheets).
+-- A kit may borrow pieces from other sets (pieces = { Ring = "Galaxy_Ring" }) and tint single pieces (tint = { Bit = c }).
+-- Ready kits for the next limited auras: Frost, Inferno, Thunder, Galaxy, Gold (themes only; wire one by adding
+-- liftfx = "<kit>" to that aura in Config.Auras).
 local LiftFX = {}
 
-LiftFX.BaseCrit = 1 / 12
-LiftFX.MaxCrit = 0.20 -- hard ceiling: the crit chance is ONE number from the equipped set, never added to anything
-LiftFX.Order = { "Frost", "Inferno", "Thunder", "Galaxy", "Gold" }
-LiftFX.OthersMaxActive = 4 -- others' set effects playing at once on one client; more = the default effect (no spam)
+LiftFX.OthersMaxActive = 4 -- others' kit effects playing at once on one client; more = the default effect (no spam)
 LiftFX.OthersMaxDistance = 70 -- others further away get the default effect
 
--- c1 = hot core (Neon), c2 = outer body (ForceField / SmoothPlastic), c3 = deep / floor groove
+-- c1 = hot core (Neon), c2 = outer body (ForceField / Glass), c3 = deep / floor groove
 LiftFX.Sets = {
+	-- (7 Dec, with worker north-star) North Star: binary star, ice-blue + gold. Star-crest shockwave (Galaxy ring with
+	-- 4 star crests, ice), gold spiral floor glow, ice crystal spikes, gold star sparks, ice flame shell, gold star burst.
+	NorthStar = {
+		name = "NORTH STAR", line = "star-crest shockwave + gold starfall sparks",
+		c1 = Color3.fromHex("A8E2FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("2F5F8F"),
+		pieces = { Ring = "Galaxy_Ring", Floor = "Galaxy_Floor", Spike = "Frost_Spike", Bit = "Galaxy_Bit", Aura = "Frost_Aura", Emblem = "Galaxy_Emblem" },
+		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("FFB627"), Bit = Color3.fromHex("FFC94D"),
+			AuraInner = Color3.fromHex("FFC94D"), Emblem = Color3.fromHex("FFC94D") },
+		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
+	},
 	Frost = {
-		name = "FROST SHATTER", tier = "Rare", price = 149, product = "LiftFX_Frost", icon = "rbxassetid://105017764927256", gain = 0.05,
+		name = "FROST SHATTER", line = "Ice spikes burst from the floor on every CRITICAL",
 		c1 = Color3.fromHex("EAF8FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("3E86C8"),
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Glass,
-		line = "Ice spikes burst from the floor on every CRITICAL",
 	},
 	Inferno = {
-		name = "INFERNO STOMP", tier = "Epic", price = 299, product = "LiftFX_Inferno", icon = "rbxassetid://140424037618139", gain = 0.09,
+		name = "INFERNO STOMP", line = "Flames erupt and lava cracks the floor",
 		c1 = Color3.fromHex("FFD27A"), c2 = Color3.fromHex("FF6A1A"), c3 = Color3.fromHex("B3201A"),
 		spikes = 6, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Basalt,
-		line = "Flames erupt and lava cracks the floor",
 	},
 	Thunder = {
-		name = "THUNDER SLAM", tier = "Epic", price = 449, product = "LiftFX_Thunder", icon = "rbxassetid://100465572043984", gain = 0.13,
+		name = "THUNDER SLAM", line = "Lightning strikes down on your lift",
 		c1 = Color3.fromHex("F4FCFF"), c2 = Color3.fromHex("7FE6FF"), c3 = Color3.fromHex("6A5CFF"),
 		spikes = 3, spikeMode = "strike", bits = 8, bitMaterial = Enum.Material.Neon,
-		line = "Lightning strikes down on your lift",
 	},
 	Galaxy = {
-		name = "GALAXY RIFT", tier = "Legendary", price = 699, product = "LiftFX_Galaxy", icon = "rbxassetid://79377018072685", gain = 0.16,
+		name = "GALAXY RIFT", line = "A star rift opens under your feet",
 		c1 = Color3.fromHex("FFE9FF"), c2 = Color3.fromHex("A77BFF"), c3 = Color3.fromHex("3B1E7A"),
 		spikes = 5, spikeMode = "rise", bits = 7, bitMaterial = Enum.Material.Neon,
-		line = "A star rift opens under your feet",
 	},
 	Gold = {
-		name = "GOLD TITAN", tier = "Mythic", price = 999, product = "LiftFX_Gold", icon = "rbxassetid://115100895514240", gain = 0.2,
+		name = "GOLD TITAN", line = "Gold pillars and a crown for the strongest lifts",
 		c1 = Color3.fromHex("FFF3C4"), c2 = Color3.fromHex("FFC94D"), c3 = Color3.fromHex("8A5A12"),
 		spikes = 6, spikeMode = "rise", bits = 8, bitMaterial = Enum.Material.Metal,
-		line = "Gold pillars and a crown for the strongest lifts",
 	},
 }
 
--- (founder 7 Dec) each set is priced by its AVERAGE EXP gain (gain: +5 / +9 / +13 / +16 / +20%, shown on the card as
--- "+N% EXP"); its CRITICAL chance is worked out from that, so the card's number is exactly true on average:
--- avg = (1 + 2p) / (1 + 2 * BaseCrit)  ->  p = ((1 + gain) * (1 + 2 * BaseCrit) - 1) / 2
-for _, set in pairs(LiftFX.Sets) do
-	set.crit = math.min(((1 + set.gain) * (1 + 2 * LiftFX.BaseCrit) - 1) / 2, LiftFX.MaxCrit)
+-- fallback map (aura id -> kit) for auras whose Config.Auras entry has no `liftfx` field yet
+LiftFX.ByAura = { NorthStar = "NorthStar" }
+
+function LiftFX.ForAura(auraId: string?): string?
+	if not auraId or auraId == "" then return nil end
+	local kit
+	pcall(function()
+		local Auras = require(script.Parent.Auras)
+		local a = Auras.ById and Auras.ById[auraId]
+		kit = a and (a.liftfx or a.LiftFX)
+	end)
+	kit = kit or LiftFX.ByAura[auraId]
+	return kit and LiftFX.Sets[kit] and kit or nil
 end
 
-function LiftFX.CritFor(key: string?): number
-	local set = key and LiftFX.Sets[key]
-	return math.min(set and set.crit or LiftFX.BaseCrit, LiftFX.MaxCrit)
+-- a kit's mesh name for a piece (its own "<Kit>_<Piece>" or a borrowed one) and a piece's colour
+function LiftFX.Piece(set, key: string, piece: string): string
+	return (set.pieces and set.pieces[piece]) or (key .. "_" .. piece)
+end
+
+function LiftFX.Tint(set, piece: string, default: Color3): Color3
+	return (set.tint and set.tint[piece]) or default
 end
 
 return LiftFX

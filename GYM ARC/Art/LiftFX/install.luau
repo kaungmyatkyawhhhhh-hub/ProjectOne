@@ -1,72 +1,84 @@
--- LIFT FX install (worker lift-fx, 7 Dec 2026). Idempotent.
+-- LIFT EFFECT KITS install (worker lift-fx, 7 Dec 2026). Idempotent.
 local RS, SS, SSS, SP = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage"), game:GetService("ServerScriptService"), game:GetService("StarterPlayer")
 local log = {}
 local fx = RS.Shared.VFX.LiftFX
 if not SS:FindFirstChild("LiftFX_Before7Dec") then local b = fx:Clone(); b.Name = "LiftFX_Before7Dec"; b.Parent = SS; table.insert(log, "backup") end
 local cfg = RS.Shared.Config:FindFirstChild("LiftFX") or Instance.new("ModuleScript")
-cfg.Name = "LiftFX"; cfg.Source = [=====[-- Config.LiftFX (7 Dec 2026, worker lift-fx). Exclusive LIFT FX sets: Blender-modelled lifting VFX that replace the
--- default lift effects (heavy drive aura, CRITICAL ring + floor + debris, set-done burst, rep pop) while EQUIPPED.
--- Owner rules: a paid item gives a REAL boost (never look only), only while equipped, one set at a time, perks scale with
--- price, no fake timers / stock / old prices, free progress never blocked (everyone keeps the default effect + 8% crit).
--- Perk = CRITICAL rep chance (Gains.BigRep: base 1/12 = 8%, a CRITICAL = x3 EXP). Avg EXP gain = (1 + 2p) / (1 + 2/12).
--- Meshes: ReplicatedStorage.GymAssets.LiftFXSets (vault Art/LiftFX/build_liftfx_sets.py). Ownership: a normal game pass in
--- Config.Monetization.Passes, key = Sets[key].product ("LiftFX_<key>"); id nil = not on the Creator Hub yet (hidden).
--- MonetizationService sets Player attribute "Pass_LiftFX_<key>" when owned. Prices = Roblox's live price (price here is
--- only the planned price). Cards sell the LOOK first; the perk is shown as a big "+N% EXP" (founder 7 Dec: plain words;
--- the exact average). payer-conversion 7 Dec: crit is its own axis, nothing else touches it, hard ceiling MaxCrit.
--- Equipped set: Player attribute "LiftFX" (key or ""), set by the server (LiftFXService) only if owned.
+cfg.Name = "LiftFX"; cfg.Source = [=====[-- Config.LiftFX (7 Dec 2026, worker lift-fx). LIFT EFFECT KITS for LIMITED auras.
+-- Owner correction 7 Dec: lift effects are NOT sold on their own. Every LIMITED-stock aura comes with its own custom
+-- Blender lift effects (rep pop, heavy-lift aura, CRITICAL ground shockwave + spikes + debris, set-done burst) that play
+-- while that aura is WORN. The perk stays on the aura itself; nothing here changes EXP, coins or the CRITICAL chance.
+-- Which kit plays: Player attribute "Aura" (the worn aura id, AuraService) -> Config.Auras.ById[id].liftfx, else ByAura[id].
+-- Meshes: ReplicatedStorage.GymAssets.LiftFXSets, 30 MeshParts "<Set>_<Piece>" (vault Art/LiftFX, v4 from the sheets).
+-- A kit may borrow pieces from other sets (pieces = { Ring = "Galaxy_Ring" }) and tint single pieces (tint = { Bit = c }).
+-- Ready kits for the next limited auras: Frost, Inferno, Thunder, Galaxy, Gold (themes only; wire one by adding
+-- liftfx = "<kit>" to that aura in Config.Auras).
 local LiftFX = {}
 
-LiftFX.BaseCrit = 1 / 12
-LiftFX.MaxCrit = 0.20 -- hard ceiling: the crit chance is ONE number from the equipped set, never added to anything
-LiftFX.Order = { "Frost", "Inferno", "Thunder", "Galaxy", "Gold" }
-LiftFX.OthersMaxActive = 4 -- others' set effects playing at once on one client; more = the default effect (no spam)
+LiftFX.OthersMaxActive = 4 -- others' kit effects playing at once on one client; more = the default effect (no spam)
 LiftFX.OthersMaxDistance = 70 -- others further away get the default effect
 
--- c1 = hot core (Neon), c2 = outer body (ForceField / SmoothPlastic), c3 = deep / floor groove
+-- c1 = hot core (Neon), c2 = outer body (ForceField / Glass), c3 = deep / floor groove
 LiftFX.Sets = {
+	-- (7 Dec, with worker north-star) North Star: binary star, ice-blue + gold. Star-crest shockwave (Galaxy ring with
+	-- 4 star crests, ice), gold spiral floor glow, ice crystal spikes, gold star sparks, ice flame shell, gold star burst.
+	NorthStar = {
+		name = "NORTH STAR", line = "star-crest shockwave + gold starfall sparks",
+		c1 = Color3.fromHex("A8E2FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("2F5F8F"),
+		pieces = { Ring = "Galaxy_Ring", Floor = "Galaxy_Floor", Spike = "Frost_Spike", Bit = "Galaxy_Bit", Aura = "Frost_Aura", Emblem = "Galaxy_Emblem" },
+		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("FFB627"), Bit = Color3.fromHex("FFC94D"),
+			AuraInner = Color3.fromHex("FFC94D"), Emblem = Color3.fromHex("FFC94D") },
+		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
+	},
 	Frost = {
-		name = "FROST SHATTER", tier = "Rare", price = 149, product = "LiftFX_Frost", icon = "rbxassetid://105017764927256", gain = 0.05,
+		name = "FROST SHATTER", line = "Ice spikes burst from the floor on every CRITICAL",
 		c1 = Color3.fromHex("EAF8FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("3E86C8"),
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Glass,
-		line = "Ice spikes burst from the floor on every CRITICAL",
 	},
 	Inferno = {
-		name = "INFERNO STOMP", tier = "Epic", price = 299, product = "LiftFX_Inferno", icon = "rbxassetid://140424037618139", gain = 0.09,
+		name = "INFERNO STOMP", line = "Flames erupt and lava cracks the floor",
 		c1 = Color3.fromHex("FFD27A"), c2 = Color3.fromHex("FF6A1A"), c3 = Color3.fromHex("B3201A"),
 		spikes = 6, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Basalt,
-		line = "Flames erupt and lava cracks the floor",
 	},
 	Thunder = {
-		name = "THUNDER SLAM", tier = "Epic", price = 449, product = "LiftFX_Thunder", icon = "rbxassetid://100465572043984", gain = 0.13,
+		name = "THUNDER SLAM", line = "Lightning strikes down on your lift",
 		c1 = Color3.fromHex("F4FCFF"), c2 = Color3.fromHex("7FE6FF"), c3 = Color3.fromHex("6A5CFF"),
 		spikes = 3, spikeMode = "strike", bits = 8, bitMaterial = Enum.Material.Neon,
-		line = "Lightning strikes down on your lift",
 	},
 	Galaxy = {
-		name = "GALAXY RIFT", tier = "Legendary", price = 699, product = "LiftFX_Galaxy", icon = "rbxassetid://79377018072685", gain = 0.16,
+		name = "GALAXY RIFT", line = "A star rift opens under your feet",
 		c1 = Color3.fromHex("FFE9FF"), c2 = Color3.fromHex("A77BFF"), c3 = Color3.fromHex("3B1E7A"),
 		spikes = 5, spikeMode = "rise", bits = 7, bitMaterial = Enum.Material.Neon,
-		line = "A star rift opens under your feet",
 	},
 	Gold = {
-		name = "GOLD TITAN", tier = "Mythic", price = 999, product = "LiftFX_Gold", icon = "rbxassetid://115100895514240", gain = 0.2,
+		name = "GOLD TITAN", line = "Gold pillars and a crown for the strongest lifts",
 		c1 = Color3.fromHex("FFF3C4"), c2 = Color3.fromHex("FFC94D"), c3 = Color3.fromHex("8A5A12"),
 		spikes = 6, spikeMode = "rise", bits = 8, bitMaterial = Enum.Material.Metal,
-		line = "Gold pillars and a crown for the strongest lifts",
 	},
 }
 
--- (founder 7 Dec) each set is priced by its AVERAGE EXP gain (gain: +5 / +9 / +13 / +16 / +20%, shown on the card as
--- "+N% EXP"); its CRITICAL chance is worked out from that, so the card's number is exactly true on average:
--- avg = (1 + 2p) / (1 + 2 * BaseCrit)  ->  p = ((1 + gain) * (1 + 2 * BaseCrit) - 1) / 2
-for _, set in pairs(LiftFX.Sets) do
-	set.crit = math.min(((1 + set.gain) * (1 + 2 * LiftFX.BaseCrit) - 1) / 2, LiftFX.MaxCrit)
+-- fallback map (aura id -> kit) for auras whose Config.Auras entry has no `liftfx` field yet
+LiftFX.ByAura = { NorthStar = "NorthStar" }
+
+function LiftFX.ForAura(auraId: string?): string?
+	if not auraId or auraId == "" then return nil end
+	local kit
+	pcall(function()
+		local Auras = require(script.Parent.Auras)
+		local a = Auras.ById and Auras.ById[auraId]
+		kit = a and (a.liftfx or a.LiftFX)
+	end)
+	kit = kit or LiftFX.ByAura[auraId]
+	return kit and LiftFX.Sets[kit] and kit or nil
 end
 
-function LiftFX.CritFor(key: string?): number
-	local set = key and LiftFX.Sets[key]
-	return math.min(set and set.crit or LiftFX.BaseCrit, LiftFX.MaxCrit)
+-- a kit's mesh name for a piece (its own "<Kit>_<Piece>" or a borrowed one) and a piece's colour
+function LiftFX.Piece(set, key: string, piece: string): string
+	return (set.pieces and set.pieces[piece]) or (key .. "_" .. piece)
+end
+
+function LiftFX.Tint(set, piece: string, default: Color3): Color3
+	return (set.tint and set.tint[piece]) or default
 end
 
 return LiftFX
@@ -267,10 +279,10 @@ local function setFor(character, isLocal: boolean?)
 	local key = forced[character]
 	if not key then
 		local player = Players:GetPlayerFromCharacter(character)
-		key = player and player:GetAttribute("LiftFX")
+		key = player and SETCFG.ForAura(player:GetAttribute("Aura")) -- (7 Dec) the worn LIMITED aura's kit
 	end
 	local set = key and key ~= "" and SETCFG.Sets[key]
-	if not set or not SETLIB:FindFirstChild(key .. "_Ring") then return nil end
+	if not set or not SETLIB:FindFirstChild(SETCFG.Piece(set, key, "Ring")) then return nil end
 	return set, key
 end
 
@@ -309,16 +321,16 @@ local function setCritical(character, set, key, isLocal)
 	local flat = CFrame.new(ground)
 	local turn = CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	-- ring: an outer ForceField body + a hot Neon core (no Neon core with Reduce Motion: no flash)
-	spawn(key .. "_Ring", flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(key .. "_Ring", 8 * s), set.c2, 0.85,
+	spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 8 * s), set.c2, 0.85,
 		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed * 1.3 })
 	if not calm then
-		spawn(key .. "_Ring", flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(key .. "_Ring", 5.6 * s), set.c1, 0.6,
+		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s), SETCFG.Tint(set, "RingCore", set.c1), 0.6,
 			{ curve = "ShockRing", material = Enum.Material.Neon, speed = 1.35 })
 	end
 	-- the floor mark: a dark groove under a set-coloured glow
-	spawn(key .. "_Floor", flat * CFrame.new(0, 0.04, 0) * turn, dims(key .. "_Floor", 8.6 * s) + Vector3.new(0, 0.02, 0), set.c3, 0.9,
+	spawn(SETCFG.Piece(set, key, "Floor"), flat * CFrame.new(0, 0.04, 0) * turn, dims(SETCFG.Piece(set, key, "Floor"), 8.6 * s) + Vector3.new(0, 0.02, 0), set.c3, 0.9,
 		{ curve = "CrackDark", material = Enum.Material.SmoothPlastic, speed = speed })
-	spawn(key .. "_Floor", flat * CFrame.new(0, 0.07, 0) * turn, dims(key .. "_Floor", 8.2 * s) + Vector3.new(0, 0.05, 0), set.c2, 1,
+	spawn(SETCFG.Piece(set, key, "Floor"), flat * CFrame.new(0, 0.07, 0) * turn, dims(SETCFG.Piece(set, key, "Floor"), 8.2 * s) + Vector3.new(0, 0.05, 0), SETCFG.Tint(set, "Floor", set.c2), 1,
 		{ curve = "GroundCrack", material = calm and Enum.Material.SmoothPlastic or Enum.Material.Neon, speed = speed })
 	-- spikes: rise from the floor in a ring around the lifter (Thunder: bolts strike down)
 	-- (owner eye) spikes and bolts fill the far 240 degrees only: nothing stands between the camera and the lifter
@@ -334,13 +346,13 @@ local function setCritical(character, set, key, isLocal)
 			local h = 7 * s
 			at = ground + dir * 3.6 * s
 			local cf = CFrame.lookAt(at, at - dir) * CFrame.new(0, h / 2, 0)
-			spawn(key .. "_Spike", cf, dims(key .. "_Spike", h) * Vector3.new(0.6, 1, 1), set.c1, 0.95,
+			spawn(SETCFG.Piece(set, key, "Spike"), cf, dims(SETCFG.Piece(set, key, "Spike"), h) * Vector3.new(0.6, 1, 1), set.c1, 0.95,
 				{ curve = "Strike", material = calm and Enum.Material.SmoothPlastic or Enum.Material.Neon, delay = (i - 1) * 0.05, speed = speed })
 		else
 			local h = (1.5 + math.random() * 0.9) * s -- (founder 7 Dec) knee-to-waist high: never over the face
 			local lean = CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -0.32) -- lean outward
 			local base = CFrame.new(at) * lean
-			spawn(key .. "_Spike", base * CFrame.new(0, h / 2, 0), dims(key .. "_Spike", h), set.c2, 0.95,
+			spawn(SETCFG.Piece(set, key, "Spike"), base * CFrame.new(0, h / 2, 0), dims(SETCFG.Piece(set, key, "Spike"), h), set.c2, 0.95,
 				{ curve = "Rise", material = set.bitMaterial == Enum.Material.Metal and Enum.Material.Metal or Enum.Material.Glass,
 					delay = (i % 2) * 0.03, speed = speed * 1.6, -- gone by ~0.39 s
 					move = function(t, e) return base * CFrame.new(0, e.part.Size.Y / 2, 0) end })
@@ -353,7 +365,7 @@ local function setCritical(character, set, key, isLocal)
 			local out, up = (7 + math.random() * 5) * s, (13 + math.random() * 6) * s
 			local spin = CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
 			local origin = ground + dir * 1.2 * s
-			spawn(key .. "_Bit", CFrame.new(origin), dims(key .. "_Bit", 0.9 * s), set.c1, 1, {
+			spawn(SETCFG.Piece(set, key, "Bit"), CFrame.new(origin), dims(SETCFG.Piece(set, key, "Bit"), 0.9 * s), SETCFG.Tint(set, "Bit", set.c1), 1, {
 				curve = "Bit", material = set.bitMaterial, speed = speed,
 				move = function(t)
 					local y = up * t - 0.5 * 60 * t * t
@@ -374,7 +386,7 @@ local function setDrive(character, set, key, crit)
 	local alpha = crit and (calm and 0.4 or 0.55) or 0.3 -- (founder 7 Dec) the lifter stays readable through the shells
 	for i, mul in ipairs({ 1, 0.86 }) do
 		local dir = i == 1 and 1 or -1
-		spawn(key .. "_Aura", feet(), dims(key .. "_Aura", 6.2 * s * mul * (crit and 1.1 or 1)), i == 1 and set.c2 or set.c1, alpha * (i == 1 and 1 or 0.7), {
+		spawn(SETCFG.Piece(set, key, "Aura"), feet(), dims(SETCFG.Piece(set, key, "Aura"), 6.2 * s * mul * (crit and 1.1 or 1)), i == 1 and set.c2 or SETCFG.Tint(set, "AuraInner", set.c1), alpha * (i == 1 and 1 or 0.7), {
 			curve = i == 1 and "AuraShellA" or "AuraShellB", material = Enum.Material.ForceField, speed = speed,
 			move = function(t, e) return feet() * CFrame.new(0, e.part.Size.Y / 2, 0) * CFrame.Angles(0, dir * t * 5, 0) end,
 		})
@@ -393,7 +405,7 @@ local function setFinish(character, set, key)
 	local s = bodyScale(character) * k
 	local above = function() return CFrame.new(head.Position + Vector3.new(0, 2.6 * s, 0)) end
 	local face = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position or head.Position + Vector3.new(0, 0, -5)
-	spawn(key .. "_Emblem", above(), dims(key .. "_Emblem", 2.2 * s), set.c2, 1, {
+	spawn(SETCFG.Piece(set, key, "Emblem"), above(), dims(SETCFG.Piece(set, key, "Emblem"), 2.2 * s), SETCFG.Tint(set, "Emblem", set.c2), 1, {
 		curve = "Pop", material = set.bitMaterial == Enum.Material.Metal and Enum.Material.Metal or Enum.Material.Glass, speed = speed,
 		move = function(t)
 			local p = above().Position + Vector3.new(0, t * 1.2 * s, 0)
@@ -481,8 +493,8 @@ function LiftFX.Rep(character)
 	if not ground then return end
 	local calm, k, speed = look()
 	local s = bodyScale(character) * k
-	spawn(key .. "_Ring", CFrame.new(ground) * CFrame.new(0, 0.2 * s, 0) * CFrame.Angles(0, math.random() * 6.28, 0),
-		dims(key .. "_Ring", 4.2 * s), set.c2, calm and 0.3 or 0.45, { curve = "RepPop", material = Enum.Material.ForceField, speed = speed })
+	spawn(SETCFG.Piece(set, key, "Ring"), CFrame.new(ground) * CFrame.new(0, 0.2 * s, 0) * CFrame.Angles(0, math.random() * 6.28, 0),
+		dims(SETCFG.Piece(set, key, "Ring"), 4.2 * s), set.c2, calm and 0.3 or 0.45, { curve = "RepPop", material = Enum.Material.ForceField, speed = speed })
 end
 
 -- sweat drops flicked off the head, arcing out and down
@@ -535,7 +547,7 @@ function LiftFX.Steam(character)
 	game:GetService("Debris"):AddItem(attachment, 1.2)
 end
 
--- (v3) Store try-on: plays set `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
+-- (v3) Store try-on (the aura card preview): plays kit `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
 function LiftFX.Preview(character, key: string)
 	if not (SETCFG and SETCFG.Sets[key]) then return { Destroy = function() end } end
 	forced[character] = key
@@ -558,108 +570,53 @@ end
 
 return LiftFX
 ]=====]
-local svc = SSS:FindFirstChild("LiftFXService") or Instance.new("Script")
-svc.Name = "LiftFXService"; svc.Source = [=====[-- LiftFXService (7 Dec 2026, worker lift-fx). Which LIFT FX set a player has EQUIPPED (Config.LiftFX).
--- Ownership is the normal pass path: each set is a pass in Config.Monetization.Passes (key "LiftFX_<key>"), and
--- MonetizationService sets Player attribute "Pass_LiftFX_<key>" = true when owned (join check, purchase, owner gift).
--- Studio test: Player attribute "LiftFXTestOwn_<key>" = true counts as owned (Studio only).
--- Player attribute "LiftFX" = equipped key ("" = default effect); the server sets it only for an owned set, one at a time.
--- The perk (CRITICAL chance) reads it on the server: MachineService -> Config.LiftFX.CritFor(player:GetAttribute("LiftFX")).
--- Remote: ReplicatedStorage.Remotes.LiftFXEquip (RemoteFunction): InvokeServer(key or "") -> ok, equippedKey, reason
--- The choice persists in DataStore "LiftFXEquip_v1" (one small key per user; failures just fall back to default).
-local Players = game:GetService("Players")
-local DataStoreService = game:GetService("DataStoreService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-
-local Cfg = require(ReplicatedStorage.Shared.Config.LiftFX)
-local store = nil
-pcall(function() store = DataStoreService:GetDataStore("LiftFXEquip_v1") end)
-
-local remotes = ReplicatedStorage:FindFirstChild("Remotes") or ReplicatedStorage
-local equipRF = remotes:FindFirstChild("LiftFXEquip")
-if not equipRF then
-	equipRF = Instance.new("RemoteFunction")
-	equipRF.Name = "LiftFXEquip"
-	equipRF.Parent = remotes
-end
-
-local function owns(player: Player, key: string): boolean
-	local set = Cfg.Sets[key]
-	if not set then return false end
-	if RunService:IsStudio() and player:GetAttribute("LiftFXTestOwn_" .. key) then return true end
-	return player:GetAttribute("Pass_" .. set.product) == true
-end
-
-local function save(player: Player, key: string)
-	if not store then return end
-	task.spawn(function() pcall(store.SetAsync, store, tostring(player.UserId), key) end)
-end
-
-local function equip(player: Player, key: string?): (boolean, string, string?)
-	key = key or ""
-	if key ~= "" and not owns(player, key) then return false, player:GetAttribute("LiftFX") or "", "not owned" end
-	player:SetAttribute("LiftFX", key)
-	save(player, key)
-	return true, key, nil
-end
-
-equipRF.OnServerInvoke = function(player, key)
-	if key ~= nil and typeof(key) ~= "string" then return false, player:GetAttribute("LiftFX") or "", "bad key" end
-	if key and key ~= "" and not Cfg.Sets[key] then return false, player:GetAttribute("LiftFX") or "", "bad key" end
-	return equip(player, key)
-end
-
-Players.PlayerAdded:Connect(function(player)
-	player:SetAttribute("LiftFX", "")
-	local saved = nil
-	if store then pcall(function() saved = store:GetAsync(tostring(player.UserId)) end) end
-	if typeof(saved) ~= "string" or not Cfg.Sets[saved] then saved = nil end
-	local joinedAt = os.clock()
-	for _, key in ipairs(Cfg.Order) do
-		local function changed()
-			if not player.Parent then return end
-			if not owns(player, key) then
-				if player:GetAttribute("LiftFX") == key then player:SetAttribute("LiftFX", "") end -- a gift taken back
-			elseif key == saved and player:GetAttribute("LiftFX") == "" then
-				player:SetAttribute("LiftFX", key) -- their saved choice, once its pass check lands
-			elseif os.clock() - joinedAt > 20 then
-				equip(player, key) -- bought (or gifted) during play: worn at once
-			end
-		end
-		player:GetAttributeChangedSignal("Pass_" .. Cfg.Sets[key].product):Connect(changed)
-		player:GetAttributeChangedSignal("LiftFXTestOwn_" .. key):Connect(changed)
-		changed()
-	end
-end)
-]=====]; svc.Parent = SSS
--- server: CRITICAL chance comes from the equipped set
-local ms = SSS.Server.MachineService
-local old = "session.nextBig = math.random() < Gains.BigRep.Chance"
-local new = "session.nextBig = math.random() < require(game:GetService(\"ReplicatedStorage\").Shared.Config.LiftFX).CritFor(player:GetAttribute(\"LiftFX\")) -- (7 Dec) LIFT FX set crit"
-if ms.Source:find(old, 1, true) then ms.Source = ms.Source:gsub(old:gsub("%p", "%%%0"), (new:gsub("%%", "%%%%"))); table.insert(log, "server crit") end
--- client: rep pop on your own normal reps (LiftFX.Rep is a no-op with no set)
+-- the cancelled sold-sets service, if an earlier install put it in
+local svc = SSS:FindFirstChild("LiftFXService"); if svc then svc:Destroy(); table.insert(log, "old service removed") end
+-- client: the kit's rep pop on your own normal reps (LiftFX.Rep is a no-op without a kit)
 local mc = SP.StarterPlayerScripts.MachineClient
 local a = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) end"
-local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) LIFT FX rep pop"
+local b2 = "if state.big or state.testBig then require(Shared.VFX.LiftFX).Critical(character, model, mine) elseif mine then require(Shared.VFX.LiftFX).Rep(character) end -- (7 Dec) limited aura lift kit: rep pop"
 if mc.Source:find(a, 1, true) then mc.Source = mc.Source:gsub(a:gsub("%p", "%%%0"), (b2:gsub("%%", "%%%%"))); table.insert(log, "client rep") end
+if SS:FindFirstChild("LiftFXSets_v4_raw") or workspace:FindFirstChild("LiftFXSets_v4_raw") then
+do
+-- LIFT FX v4 mesh swap (run in Edit after insert_asset 98001459720976 into ServerStorage as "LiftFXSets_v4_raw").
+-- Flattens the glb's _Node models into one Folder of 30 MeshParts named <Set>_<Piece>, keeps the old v3 folder as a backup.
+local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
+local raw = SS:FindFirstChild("LiftFXSets_v4_raw") or workspace:FindFirstChild("LiftFXSets_v4_raw")
+assert(raw, "insert 98001459720976 as LiftFXSets_v4_raw first")
+local new = Instance.new("Folder")
+new.Name = "LiftFXSets"
+local n = 0
+for _, d in raw:GetDescendants() do
+	if d:IsA("MeshPart") then
+		local name = d.Name:gsub("_Node$", "")
+		local m = d.Parent
+		if not name:match("^%u%l+_%u%l+$") and m and m:IsA("Model") then
+			name = m.Name:gsub("_Node$", "")
+		end
+		if name:match("^%u%l+_%u%l+$") and not new:FindFirstChild(name) then
+			local p = d:Clone()
+			for _, c in p:GetChildren() do c:Destroy() end
+			p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = name, true, false, false, false, false
+			p.Parent = new
+			n += 1
+		end
+	end
+end
+assert(n == 30, "expected 30 pieces, got " .. n)
+local ga = RS:WaitForChild("GymAssets")
+local old = ga:FindFirstChild("LiftFXSets")
+if old then
+	local bk = SS:FindFirstChild("LiftFXSets_v3_Before7Dec")
+	if bk then bk:Destroy() end
+	old.Name = "LiftFXSets_v3_Before7Dec"
+	old.Parent = SS
+end
+new.Parent = ga
+raw:Destroy()
+table.insert(log, "meshes v4:" .. n)
 
--- Monetization.Passes: the 5 LIFT FX passes (hidden until they get ids)
-local mon = RS.Shared.Config.Monetization
-if not mon.Source:find("LiftFX_Frost", 1, true) then
-	local i = mon.Source:find('{ key = "HolidayPass"', 1, true)
-	local ls = i and mon.Source:sub(1, i - 1):match(".*()" .. string.char(10))
-	if ls then
-		mon.Source = mon.Source:sub(1, ls) .. [=[	-- (7 Dec, worker lift-fx) LIFT FX sets: Blender lift effects + CRITICAL chance while equipped (Config.LiftFX, LiftFXService).
-	-- liftfx = the set key (the Store's LIFT FX tab shows these, not the normal pass grid). Id from the Creator Hub (nil = hidden).
-	{ key = "LiftFX_Frost", id = nil, liftfx = "Frost", name = "Frost Shatter", text = "LIFT FX: Ice spikes burst from the floor on every CRITICAL. +5% EXP on average while equipped (more CRITICAL reps).", price = 149 },
-	{ key = "LiftFX_Inferno", id = nil, liftfx = "Inferno", name = "Inferno Stomp", text = "LIFT FX: Flames erupt and lava cracks the floor. +9% EXP on average while equipped (more CRITICAL reps).", price = 299 },
-	{ key = "LiftFX_Thunder", id = nil, liftfx = "Thunder", name = "Thunder Slam", text = "LIFT FX: Lightning strikes down on your lift. +13% EXP on average while equipped (more CRITICAL reps).", price = 449 },
-	{ key = "LiftFX_Galaxy", id = nil, liftfx = "Galaxy", name = "Galaxy Rift", text = "LIFT FX: A star rift opens under your feet. +16% EXP on average while equipped (more CRITICAL reps).", price = 699 },
-	{ key = "LiftFX_Gold", id = nil, liftfx = "Gold", name = "Gold Titan", text = "LIFT FX: Gold pillars and a crown for the strongest lifts. +20% EXP on average while equipped (more CRITICAL reps).", price = 999 },
-]=] .. mon.Source:sub(ls + 1)
-		table.insert(log, "passes")
-	else table.insert(log, "PASSES ANCHOR MISSING") end
+end
 end
 local sets = RS:FindFirstChild("GymAssets") and RS.GymAssets:FindFirstChild("LiftFXSets")
 table.insert(log, "sets:" .. (sets and #sets:GetChildren() or -1))

@@ -194,10 +194,10 @@ local function setFor(character, isLocal: boolean?)
 	local key = forced[character]
 	if not key then
 		local player = Players:GetPlayerFromCharacter(character)
-		key = player and player:GetAttribute("LiftFX")
+		key = player and SETCFG.ForAura(player:GetAttribute("Aura")) -- (7 Dec) the worn LIMITED aura's kit
 	end
 	local set = key and key ~= "" and SETCFG.Sets[key]
-	if not set or not SETLIB:FindFirstChild(key .. "_Ring") then return nil end
+	if not set or not SETLIB:FindFirstChild(SETCFG.Piece(set, key, "Ring")) then return nil end
 	return set, key
 end
 
@@ -236,16 +236,16 @@ local function setCritical(character, set, key, isLocal)
 	local flat = CFrame.new(ground)
 	local turn = CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	-- ring: an outer ForceField body + a hot Neon core (no Neon core with Reduce Motion: no flash)
-	spawn(key .. "_Ring", flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(key .. "_Ring", 8 * s), set.c2, 0.85,
+	spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.35 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 8 * s), set.c2, 0.85,
 		{ curve = "ShockRing", material = Enum.Material.ForceField, speed = speed * 1.3 })
 	if not calm then
-		spawn(key .. "_Ring", flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(key .. "_Ring", 5.6 * s), set.c1, 0.6,
+		spawn(SETCFG.Piece(set, key, "Ring"), flat * CFrame.new(0, 0.25 * s, 0) * turn, dims(SETCFG.Piece(set, key, "Ring"), 5.6 * s), SETCFG.Tint(set, "RingCore", set.c1), 0.6,
 			{ curve = "ShockRing", material = Enum.Material.Neon, speed = 1.35 })
 	end
 	-- the floor mark: a dark groove under a set-coloured glow
-	spawn(key .. "_Floor", flat * CFrame.new(0, 0.04, 0) * turn, dims(key .. "_Floor", 8.6 * s) + Vector3.new(0, 0.02, 0), set.c3, 0.9,
+	spawn(SETCFG.Piece(set, key, "Floor"), flat * CFrame.new(0, 0.04, 0) * turn, dims(SETCFG.Piece(set, key, "Floor"), 8.6 * s) + Vector3.new(0, 0.02, 0), set.c3, 0.9,
 		{ curve = "CrackDark", material = Enum.Material.SmoothPlastic, speed = speed })
-	spawn(key .. "_Floor", flat * CFrame.new(0, 0.07, 0) * turn, dims(key .. "_Floor", 8.2 * s) + Vector3.new(0, 0.05, 0), set.c2, 1,
+	spawn(SETCFG.Piece(set, key, "Floor"), flat * CFrame.new(0, 0.07, 0) * turn, dims(SETCFG.Piece(set, key, "Floor"), 8.2 * s) + Vector3.new(0, 0.05, 0), SETCFG.Tint(set, "Floor", set.c2), 1,
 		{ curve = "GroundCrack", material = calm and Enum.Material.SmoothPlastic or Enum.Material.Neon, speed = speed })
 	-- spikes: rise from the floor in a ring around the lifter (Thunder: bolts strike down)
 	-- (owner eye) spikes and bolts fill the far 240 degrees only: nothing stands between the camera and the lifter
@@ -261,13 +261,13 @@ local function setCritical(character, set, key, isLocal)
 			local h = 7 * s
 			at = ground + dir * 3.6 * s
 			local cf = CFrame.lookAt(at, at - dir) * CFrame.new(0, h / 2, 0)
-			spawn(key .. "_Spike", cf, dims(key .. "_Spike", h) * Vector3.new(0.6, 1, 1), set.c1, 0.95,
+			spawn(SETCFG.Piece(set, key, "Spike"), cf, dims(SETCFG.Piece(set, key, "Spike"), h) * Vector3.new(0.6, 1, 1), set.c1, 0.95,
 				{ curve = "Strike", material = calm and Enum.Material.SmoothPlastic or Enum.Material.Neon, delay = (i - 1) * 0.05, speed = speed })
 		else
 			local h = (1.5 + math.random() * 0.9) * s -- (founder 7 Dec) knee-to-waist high: never over the face
 			local lean = CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -0.32) -- lean outward
 			local base = CFrame.new(at) * lean
-			spawn(key .. "_Spike", base * CFrame.new(0, h / 2, 0), dims(key .. "_Spike", h), set.c2, 0.95,
+			spawn(SETCFG.Piece(set, key, "Spike"), base * CFrame.new(0, h / 2, 0), dims(SETCFG.Piece(set, key, "Spike"), h), set.c2, 0.95,
 				{ curve = "Rise", material = set.bitMaterial == Enum.Material.Metal and Enum.Material.Metal or Enum.Material.Glass,
 					delay = (i % 2) * 0.03, speed = speed * 1.6, -- gone by ~0.39 s
 					move = function(t, e) return base * CFrame.new(0, e.part.Size.Y / 2, 0) end })
@@ -280,7 +280,7 @@ local function setCritical(character, set, key, isLocal)
 			local out, up = (7 + math.random() * 5) * s, (13 + math.random() * 6) * s
 			local spin = CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
 			local origin = ground + dir * 1.2 * s
-			spawn(key .. "_Bit", CFrame.new(origin), dims(key .. "_Bit", 0.9 * s), set.c1, 1, {
+			spawn(SETCFG.Piece(set, key, "Bit"), CFrame.new(origin), dims(SETCFG.Piece(set, key, "Bit"), 0.9 * s), SETCFG.Tint(set, "Bit", set.c1), 1, {
 				curve = "Bit", material = set.bitMaterial, speed = speed,
 				move = function(t)
 					local y = up * t - 0.5 * 60 * t * t
@@ -301,7 +301,7 @@ local function setDrive(character, set, key, crit)
 	local alpha = crit and (calm and 0.4 or 0.55) or 0.3 -- (founder 7 Dec) the lifter stays readable through the shells
 	for i, mul in ipairs({ 1, 0.86 }) do
 		local dir = i == 1 and 1 or -1
-		spawn(key .. "_Aura", feet(), dims(key .. "_Aura", 6.2 * s * mul * (crit and 1.1 or 1)), i == 1 and set.c2 or set.c1, alpha * (i == 1 and 1 or 0.7), {
+		spawn(SETCFG.Piece(set, key, "Aura"), feet(), dims(SETCFG.Piece(set, key, "Aura"), 6.2 * s * mul * (crit and 1.1 or 1)), i == 1 and set.c2 or SETCFG.Tint(set, "AuraInner", set.c1), alpha * (i == 1 and 1 or 0.7), {
 			curve = i == 1 and "AuraShellA" or "AuraShellB", material = Enum.Material.ForceField, speed = speed,
 			move = function(t, e) return feet() * CFrame.new(0, e.part.Size.Y / 2, 0) * CFrame.Angles(0, dir * t * 5, 0) end,
 		})
@@ -320,7 +320,7 @@ local function setFinish(character, set, key)
 	local s = bodyScale(character) * k
 	local above = function() return CFrame.new(head.Position + Vector3.new(0, 2.6 * s, 0)) end
 	local face = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position or head.Position + Vector3.new(0, 0, -5)
-	spawn(key .. "_Emblem", above(), dims(key .. "_Emblem", 2.2 * s), set.c2, 1, {
+	spawn(SETCFG.Piece(set, key, "Emblem"), above(), dims(SETCFG.Piece(set, key, "Emblem"), 2.2 * s), SETCFG.Tint(set, "Emblem", set.c2), 1, {
 		curve = "Pop", material = set.bitMaterial == Enum.Material.Metal and Enum.Material.Metal or Enum.Material.Glass, speed = speed,
 		move = function(t)
 			local p = above().Position + Vector3.new(0, t * 1.2 * s, 0)
@@ -408,8 +408,8 @@ function LiftFX.Rep(character)
 	if not ground then return end
 	local calm, k, speed = look()
 	local s = bodyScale(character) * k
-	spawn(key .. "_Ring", CFrame.new(ground) * CFrame.new(0, 0.2 * s, 0) * CFrame.Angles(0, math.random() * 6.28, 0),
-		dims(key .. "_Ring", 4.2 * s), set.c2, calm and 0.3 or 0.45, { curve = "RepPop", material = Enum.Material.ForceField, speed = speed })
+	spawn(SETCFG.Piece(set, key, "Ring"), CFrame.new(ground) * CFrame.new(0, 0.2 * s, 0) * CFrame.Angles(0, math.random() * 6.28, 0),
+		dims(SETCFG.Piece(set, key, "Ring"), 4.2 * s), set.c2, calm and 0.3 or 0.45, { curve = "RepPop", material = Enum.Material.ForceField, speed = speed })
 end
 
 -- sweat drops flicked off the head, arcing out and down
@@ -462,7 +462,7 @@ function LiftFX.Steam(character)
 	game:GetService("Debris"):AddItem(attachment, 1.2)
 end
 
--- (v3) Store try-on: plays set `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
+-- (v3) Store try-on (the aura card preview): plays kit `key` once on `character` (heavy drive, CRITICAL drive + impact, set-done emblem)
 function LiftFX.Preview(character, key: string)
 	if not (SETCFG and SETCFG.Sets[key]) then return { Destroy = function() end } end
 	forced[character] = key
