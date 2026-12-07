@@ -2421,3 +2421,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't show fake scarcity.
   - Don't weld the crown.
   - Don't bring back the generic flare on this preset.
+- **Follow-up, 7 Dec.** Owner correction via the founder: "NOO, players wont buy if its look only. in the description of north star, it says look only".
+  - In game (v2959): no North Star text says "look only" anymore. Both card states lead with "+100% EXP · 2X Coins" and Starlight, then "At most 500 will ever exist". Checked with a full source scan.
+  - The Creator Hub description (product 3740940585) still said "Look only: no stat boost". My Open Cloud PATCH was refused because the `developer-product:write` scope isn't granted, so I sent the exact new text to the create-products session to change it.
+  - **Don't:** never describe a paid limited as "look only" again. Lead every card and description with the boost numbers.
