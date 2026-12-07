@@ -45,6 +45,7 @@ Use the method when its trigger fits. Each one lists its steps, its tools and an
 | **Reference study** | before making a video, UI, icon or anything the owner will judge by eye | [[Brain/Methods/Reference study]] |
 | **Data first** | any "why is X bad" question (ads, likes, playtime, money) | [[Brain/Methods/Data first]] |
 | **Catalogue fix (monetization)** | low payer %, "the shop isn't tempting", items don't sell, before adding any paid item | [[Brain/Methods/Catalogue fix (monetization)]] |
+| **Monetization psychology (study of top games)** | "their shop is so tempting", before designing a store / offer / pass icons, or in a new genre: pull the real catalogue by API, watch spend videos, name every trick, filter it with kid rules, rank our changes | [[Brain/Methods/Monetization psychology (study of top games)]] |
 | **ChatGPT art pipeline** | any game art (icons, UI, VFX, textures, badges) | [[Roblox Playbook/Prompt for a friend's Claude - ChatGPT art pipeline for Roblox]] (skill: roblox-chatgpt-art-pipeline) |
 | **Video pipeline** | TikTok / Roblox page videos | [[Roblox Playbook/Prompt for a friend's Claude - Roblox game video pipeline]] (skill: roblox-game-video-pipeline) |
 
@@ -58,6 +59,7 @@ Use the method when its trigger fits. Each one lists its steps, its tools and an
 ## Rules for Claude
 - Before planning any game work: check this note's Methods table. If a method fits, follow it (and say which one in one line).
 - After any owner correction: add a Lessons entry (what felt bad / cause / fix / rule).
+  - (7 Dec, GYM ARC, Gym League study): when a rival's shop feels tempting, read its product descriptions before judging (its "2,100/3,500" is real global stock). Copy the honest levers (a 30 R$ permanent entry pass, "A + B" bundles under the real sum, passes others can SEE, a real sold-counter). Never copy anchor-only twin products or paid power in competitions. Premium icons = more light on a dark field in one fixed frame. [[2026-12-07 GYM ARC - Gym League monetization study]]
   - Latest (7 Dec, GYM ARC, Store + Starter Pack "still dont look tempting"): the calm glass style that suits INFO cards (NEXT BOSS) is wrong for SALES cards. An offer needs a product hero (big art lit from behind) and visible value (icon + big number + word, the kit buy button with the Robux icon). Study top games' offer details before building. Full entry in the Lessons note.
   - (7 Dec, GYM ARC, root cause of off-centre phone UI): never size UI in px from `Camera.ViewportSize` (on cutout phones it is the safe area, smaller than a ScreenInsets.None gui); use the gui's own AbsoluteSize / scale, per-side safe padding; test every resolution. Full entry in the Lessons note.
   - (7 Dec, GYM ARC, owner's phone test): always check a WIDE phone (2.17:1, e.g. 896x414) too, open EVERY window (not only the HUD), and hide world ProximityPrompts while a window is open (Kit.Modal does it). Full entry in the Lessons note.

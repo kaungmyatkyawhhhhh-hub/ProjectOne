@@ -1,0 +1,228 @@
+{'name': '[UPDATE 10🌙] Gym League ', 'visits': 836757635, 'playing': 519, 'favoritedCount': 3946624, 'created': '2024-05-10T23:19:30.19Z', 'updated': '2026-12-04T21:29:29.739Z', 'creator': {'id': 34287998, 'name': '1v2 Studios', 'type': 'Group', 'isRNVAccount': False, 'hasVerifiedBadge': True}}
+dict_keys(['developerProducts', 'nextPageCursor'])
+225 None
+None | Skip All for Playtime  |  | 88963008124478
+None | +1 Raffle Spin  |  | 88963008124478
+None | +10 Raffle Spin |  | 88963008124478
+None | +1 Powerlift Raffle Spin |  | 88963008124478
+None | +10 Powerlift Raffle Spin |  | 88963008124478
+None | Holiday Pack | - Frosty (trainer) - Swole St. Nick (trainer) - Absolute Zero (aura) | 88963008124478
+None | Voltstorm Pack | Unlock the exclusive Voltstorm Aura and Voltstorm Gauntlets. Voltstorm grants 2. | 72790297024619
+None | Hero Launch Offer | 3 Power Potions, 3 Money Potions, 3 Stamina Potions, 400 Hero Tokens and $15M ca | 109885057438507
+7 | Common Shiny - 5 min  |  | 88963008124478
+15 | +1 Aura Reroll |  | 88963008124478
+15 | +1 Pose Roll |  | 88963008124478
+15 | Rare Shiny. - 15min |  | 88963008124478
+22 | Common Shiny - 15min |  | 88963008124478
+22 | Epic Shiny - 30MIN |  | 88963008124478
+22 | [DISCOUNT] Premium Roll |  | 88963008124478
+27 | [-50%] +1 Spin (R) |  | 88963008124478
+30 | Money Potion |  | 88963008124478
+30 | Speed Potion |  | 88963008124478
+30 | Power Potion |  | 88963008124478
+30 | Stamina Potion |  | 88963008124478
+30 | Pump Potion |  | 88963008124478
+30 | Pumped (Gift) |  | 88963008124478
+30 | +1 Level |  | 88963008124478
+30 | +1 Spin |  | 88963008124478
+37 | A little money |  | 88963008124478
+37 | Rare Shiny - 30 |  | 88963008124478
+37 | Epic Shiny - 1H  |  | 88963008124478
+37 | Legendary Shiny - 30MIN  |  | 88963008124478
+37 | [DISCOUNT] +1 Gear Roll |  | 88963008124478
+37 | [DISCOUNT] +1 Wheel Spin |  | 88963008124478
+39 | Beach Legend |  | 88963008124478
+49 | THE Legend |  | 88963008124478
+49 | Divine Boost | Instant Divine training support: 1 Power Potion, 1 Money Potion, and 1 Stamina P | 88963008124478
+49 | Hero Tokens: 300 | Adds 300 Hero Tokens to your saved Hero wallet. Requires Hero Gym. Repeatable pu | 126014852094274
+49 | 300 Temple Marks | Adds exactly 300 Temple Marks to your Gym League account. Purchased Marks are no | 137578039189712
+59 | +2 Level |  | 88963008124478
+59 | Gold Legend |  | 88963008124478
+60 | Legendary Shiny - 1H |  | 88963008124478
+60 | Mythic Shiny - 30MIN |  | 88963008124478
+60 | +1 Spin (R) |  | 88963008124478
+67 | +5 Aura Rerolls |  | 88963008124478
+69 | Cyber Legend |  | 88963008124478
+75 | Mega Potion |  | 88963008124478
+75 | Restart Season |  | 88963008124478
+75 | Premium Crate |  | 88963008124478
+75 | Epic Shiny - 2H |  | 88963008124478
+75 | Mythic Shiny - 1H |  | 88963008124478
+75 | +1 Gear Reroll |  | 88963008124478
+75 | +1 Wheel Spin |  | 88963008124478
+79 | Gravity Legend |  | 88963008124478
+79 | Frontman |  | 88963008124478
+79 | Ancient Headscarf |  | 88963008124478
+79 | Target Board |  | 88963008124478
+79 | Tralalero Tralala |  | 88963008124478
+79 | Twilight Helmet |  | 88963008124478
+79 | Hype Shades |  | 88963008124478
+79 | Bombardiro Crocodillo |  | 88963008124478
+79 | BreathingTank |  | 88963008124478
+79 | Divine Cash: 100M | Receive 100,000,000 cash for your Divine Gym progress. | 88963008124478
+79 | Hero Boost Pack | 2 Power Potions, 2 Money Potions, 2 Stamina Potions and 250 Hero Tokens. Repeata | 124999891092143
+79 | Temple Boost Pack | 400 Temple Marks; 1x Power Potion; 1x Money Potion. Limit 3 per account. Buy in  | 105616084051182
+88 | +3 Level |  | 88963008124478
+89 | Pirate Legend |  | 88963008124478
+97 | Mythic 3H |  | 88963008124478
+97 | [DISCOUNT] +10 Wheel Spin |  | 88963008124478
+99 | Hidden Legend |  | 88963008124478
+99 | Temple Launch Offer | 600 Temple Marks; 2x Power Potion; 2x Money Potion. Limit 1 per account. Buy in  | 98078579176199
+105 | [DISCOUNT] +10 Gear Roll |  | 88963008124478
+109 | Prison Legend |  | 88963008124478
+112 | +10 Aura Rerolls |  | 88963008124478
+112 | +1 Aura Premium Roll |  | 88963008124478
+112 | Legendary Shiny 3H |  | 88963008124478
+117 | +4 Level |  | 88963008124478
+147 | +5 Level |  | 88963008124478
+149 | Divine Starter Pack | A one-time Divine bundle: 3 of each potion plus 20,000,000 cash. | 88963008124478
+149 | Hero Tokens: 1000 | Adds 1,000 Hero Tokens to your saved Hero wallet. Requires Hero Gym. Repeatable  | 114466705736775
+149 | 1,000 Temple Marks | Adds exactly 1000 Temple Marks to your Gym League account. Purchased Marks are n | 118632699973258
+150 | Some Money |  | 88963008124478
+150 | Instant Spin (Gift) |  | 88963008124478
+150 | Epic Shiny - 3H |  | 88963008124478
+150 | Mythic 6H  |  | 88963008124478
+176 | +6 Level |  | 88963008124478
+180 | +10 Wheel Spin |  | 88963008124478
+180 | +200 Battlepass Currency |  | 88963008124478
+187 | Galaxy Weight (Gift) |  | 88963008124478
+199 | [DISCOUNT] Pack - Beach |  | 88963008124478
+199 | Divine Cash: 250M | Receive 250,000,000 cash for your Divine Gym progress. | 88963008124478
+199 | Hero Starter Pack | 5 of each core potion, 750 Hero Tokens and 60 million cash. One purchase per acc | 108148143676141
+199 | Temple Starter Pack | 1200 Temple Marks; 3x Power Potion; 3x Money Potion; 1x Stamina Potion. Limit 2  | 74608029865073
+200 | Triple Open (Gift) |  | 88963008124478
+205 | +7 Level |  | 88963008124478
+225 | +10 Spins |  | 88963008124478
+225 | Legendary Shiny - 6H |  | 88963008124478
+225 | [-50%] +10 Spin (R) |  | 88963008124478
+234 | +8 Level |  | 88963008124478
+262 | +25 Aura Rerolls |  | 88963008124478
+262 | Starter Pack |  | 88963008124478
+262 | VIP (Gift) |  | 88963008124478
+262 | Hyper Pump (Gift) |  | 88963008124478
+263 | Premium Battle Pass |  | 88963008124478
+264 | +9 Level |  | 88963008124478
+293 | +10 Level |  | 88963008124478
+299 | [DISCOUNT] Pack - Underground |  | 88963008124478
+299 | Divine Grinder Pack | Divine grinder bundle: 6 of each potion plus 40,000,000 cash. Maximum 5 purchase | 88963008124478
+300 | Muscle Man (Gift) |  | 88963008124478
+300 | Extra Gear Slot (Gift) |  | 88963008124478
+300 | Legendary Shiny - 12H |  | 88963008124478
+300 | Mythic Shiny - 12H |  | 88963008124478
+322 | +11 Level |  | 88963008124478
+337 | Auto Farmer Pack |  | 88963008124478
+351 | +12 Level |  | 88963008124478
+381 | +13 Level |  | 88963008124478
+399 | Pack - Beach Gym |  | 88963008124478
+399 | Pack - Sand |  | 88963008124478
+399 | [DISCOUNT] Pack - Legendary |  | 88963008124478
+399 | Divine Cash: 550M | Receive 550,000,000 cash for your Divine Gym progress. | 88963008124478
+399 | Hero Grinder Pack | 10 of each core potion, 2,000 Hero Tokens and 120 million cash. Up to five purch | 85467808417379
+399 | Hero Tokens: 3000 | Adds 3,000 Hero Tokens to your saved Hero wallet. Requires Hero Gym. Repeatable  | 127332708607055
+399 | 3,000 Temple Marks | Adds exactly 3000 Temple Marks to your Gym League account. Purchased Marks are n | 140621474615142
+399 | Temple Grinder Pack | 2500 Temple Marks; 6x Power Potion; 6x Money Potion; 3x Mega Potion; 3x Stamina  | 128382814882419
+410 | +14 Level |  | 88963008124478
+412 | Enough Money |  | 88963008124478
+439 | +15 Level |  | 88963008124478
+450 | Auto Train (Gift) |  | 88963008124478
+450 | Mythic Shiny - 24H  |  | 88963008124478
+450 | +10 Spin (R) |  | 88963008124478
+450 | +10 Gear Reroll |  | 88963008124478
+468 | +16 Level |  | 88963008124478
+473 | Intelligent Pack |  | 88963008124478
+480 | +1000 Battlepass Currency |  | 88963008124478
+487 | +50 Aura Rerolls |  | 88963008124478
+487 | Intelligent Trainer (Gift) |  | 88963008124478
+487 | Extra Cash (Gift) |  | 88963008124478
+498 | +17 Level |  | 88963008124478
+499 | Pack -  Underground |  | 88963008124478
+499 | [DISCOUNT] Pack - Golden |  | 88963008124478
+499 | Giga Trainer (Gift) |  | 88963008124478
+499 | Premium Battlepass |  | 88963008124478
+525 | Lucky (Gift) |  | 88963008124478
+525 | Top Daily Reward |  | 88963008124478
+527 | +18 Level |  | 88963008124478
+549 | Cosmetics (Gift) |  | 88963008124478
+556 | +19 Level |  | 88963008124478
+562 | Stamina Master (Gift) |  | 88963008124478
+585 | +20 Level |  | 88963008124478
+599 | Pack - Legendary |  | 88963008124478
+599 | [DISCOUNT] Pack - Tech |  | 88963008124478
+599 | Divine Ascension Pack | Divine ascension bundle: 12 of each potion plus 70,000,000 cash. Maximum 3 purch | 88963008124478
+600 | Filthy Rich |  | 88963008124478
+600 | Mythic - 48H |  | 88963008124478
+600 | Pack - Beach |  | 88963008124478
+615 | +21 Level |  | 88963008124478
+644 | +22 Level |  | 88963008124478
+652 | Ultra Potion Pack |  | 88963008124478
+673 | +23 Level |  | 88963008124478
+702 | +24 Level |  | 88963008124478
+732 | +25 Level |  | 88963008124478
+750 | A lot of Money |  | 88963008124478
+750 | All In One Pack |  | 88963008124478
+750 | Mutated Genes (Gift) |  | 88963008124478
+750 | Skip All |  | 88963008124478
+761 | +26 Level |  | 88963008124478
+787 | Premium Pack |  | 88963008124478
+790 | +27 Level |  | 88963008124478
+799 | Pack - Golden |  | 88963008124478
+799 | [DISCOUNT] Pack - Gravity |  | 88963008124478
+799 | Competition Cash (Gift) |  | 88963008124478
+799 | S-Class Ascension Pack | 20 of each core potion, 5,000 Hero Tokens and 210 million cash. Up to three purc | 107894679816655
+799 | Hero Tokens: 7000 | Adds 7,000 Hero Tokens to your saved Hero wallet. Requires Hero Gym. Repeatable  | 94698844180203
+799 | Limited Spinner - 1 Spin | Adds 1 spin to the Limited Time Spinner. View every reward and your current odds | 88963008124478
+799 | 7,000 Temple Marks | Adds exactly 7000 Temple Marks to your Gym League account. Purchased Marks are n | 84802445413926
+799 | Temple Ascendant Pack | 5500 Temple Marks; 10x Power Potion; 10x Money Potion; 5x Mega Potion; Temple As | 88408977398229
+799 | Limited Spinner - 1 Spin (Gift) | Gifts 1 spin on the Limited Time Spinner to the player you choose in game. View  | 88963008124478
+819 | +28 Level |  | 88963008124478
+849 | +29 Level |  | 88963008124478
+862 | Monster Pack |  | 88963008124478
+878 | +30 Level |  | 88963008124478
+899 | Pack - Tech |  | 88963008124478
+899 | x5 Cosmic Set |  | 88963008124478
+899 | x5 Shadow Set |  | 88963008124478
+899 | x5 Lightning Set |  | 88963008124478
+899 | x5 Meal Pack |  | 88963008124478
+900 | +3500 Battlepass Currency |  | 88963008124478
+907 | +31 Level |  | 88963008124478
+936 | +32 Level |  | 88963008124478
+937 | Spin Pack |  | 88963008124478
+966 | +33 Level |  | 88963008124478
+995 | +34 Level |  | 88963008124478
+999 | Pack - Gravity |  | 88963008124478
+999 | [DISCOUNT] Pack - Pirate |  | 88963008124478
+999 | Slime Pack |  | 88963008124478
+999 | Spooky Pack |  | 88963008124478
+1024 | +35 Level |  | 88963008124478
+1099 | Gravity Pack |  | 88963008124478
+1099 | Nature Pack |  | 88963008124478
+1103 | Mega Potion Pack |  | 88963008124478
+1237 | Angel |  | 88963008124478
+1312 | Advanced Spin Pack |  | 88963008124478
+1350 | Seaking Pack |  | 88963008124478
+1449 | Ruined King Pack |  | 88963008124478
+1489 | Italian Brainrot Pack | ####################### | 88963008124478
+1499 | Pack - Pirate |  | 88963008124478
+1499 | [DISCOUNT] Pack - Hidden |  | 88963008124478
+1499 | Blood Moon Pack |  | 88963008124478
+1499 | Hero Collector Pack | 30 Power Potions, 30 Money Potions, 30 Stamina Potions, 10,000 Hero Tokens and $ | 119834967153381
+1499 | Temple Collector Pack | 9000 Temple Marks; 15x Power Potion; 15x Money Potion; 8x Mega Potion; 10x Stami | 124809439999743
+1500 | Galaxy Pack |  | 88963008124478
+1500 | Cosmic Weight (Gift) |  | 88963008124478
+1749 | Halloween Pack |  | 88963008124478
+1799 | Hero Pack |  | 88963008124478
+1800 | +7000 Battlepass Currency |  | 88963008124478
+1875 | Insane Money |  | 88963008124478
+1999 | Pack - Hidden |  | 88963008124478
+1999 | [DISCOUNT] Prison Pack |  | 88963008124478
+1999 | Knight Pack  |  | 88963008124478
+1999 | New Years Pack |  | 88963008124478
+2199 | Astral Dominion Pack | Astral Dominion Aura and Astral Dominion Gauntlets. Aura: 2.76x muscle, 3.36x ca | 92628585631086
+2249 | Divine Pack |  | 88963008124478
+2450 | Pack - Prison |  | 88963008124478
+2500 | Cosmic Pack |  | 88963008124478
+2500 | Flaming Pack |  | 88963008124478
+2500 | Olympus Pack |  | 88963008124478
+3600 | +15000 Battlepass Currency |  | 88963008124478
+5999 | Limited Spinner - 10 Spins | Adds 10 spins to the Limited Time Spinner. View every reward and your current od | 88963008124478
+5999 | Limited Spinner - 10 Spins (Gift) | Gifts 10 spins on the Limited Time Spinner to the player you choose in game. Vie | 88963008124478
