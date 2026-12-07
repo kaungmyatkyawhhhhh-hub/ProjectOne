@@ -11,3 +11,10 @@
 ## Purchase prompt (owner screenshot 3)
 - The E prompt opens the normal Roblox "Buy Robux and item" window. It shows the **product icon** (full-bleed aura art of the character), the name and 2,199 R$. Because this is the last thing a buyer sees, the product icon must be premium art.
 - For GYM ARC: every limited product (North Star now, ABSOLUTE ZERO/MIDAS later) gets its icon set on the Creator Hub to the same anime card art as the Store card.
+
+## Owner likes (set 2, 7 Dec): "it's nice"
+- **The 3 boards (aura art, gauntlets art, STATS) turn to face the camera left/right only** (yaw, never tilt). They **float up and down** slowly and **glow** with a thick neon frame (outer pink neon, inner rainbow edge).
+- **The VFX:** two big purple portal swirls behind the mannequin, lightning bolts dropping to the base, sparkles, a glowing ring on the platform, crystal shards floating above. "they look so great".
+- The BUY pad is a tilted screen with a green glowing frame: "BUY 2,199 ⬡", the pack name in white on the plinth front, and an E "Buy" prompt.
+- The header has the two item icons with a "+", the name, the live stock and the price.
+- Files: set2_01..12.
