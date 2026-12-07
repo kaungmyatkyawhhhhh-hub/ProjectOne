@@ -32,4 +32,10 @@ Progress is logged under each item as it is done.
   - Old saves move over by themselves (`PartData.migrate`). If a save had a map in ECU *and* the Flame Tune, the dearer one is fitted and the other goes to My Parts.
   - `tools/carlevels_test.luau`: ALL OK (4 new checks).
 - 3. Optima Werkz roads: already done 22 Nov (Thanlwin Rd 1+1, yellow centre line, cross streets, signs, houses, trees). Will recheck in Studio.
+- 6. Exhaust flames, not sparks (7 Dec, code; Studio sync and a Play look pending):
+  - Why they looked like sparks: the flame emitter had no texture, so Roblox's default star particle was drawn, tiny (0.3) and gone in 0.05 s.
+  - Now (`Driving/init.lua` `buildFlames`): Roblox's own fire picture (`fire_main.dds`), stretched along the jet (VelocityParallel + Squash).
+  - Each tongue is about 2 studs (0.7 m) long, plus a short blue-white hot core.
+  - Colours: blue-white at the pipe, then yellow, orange and red.
+  - Each pop is 6-11 particles a tip. Nitro's blue jet uses the same emitters.
 

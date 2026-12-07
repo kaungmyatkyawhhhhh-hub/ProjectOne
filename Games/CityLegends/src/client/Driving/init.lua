@@ -823,30 +823,64 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 		att.Position = tip
 		att.Parent = root
 		table.insert(parts, att)
+		-- (owner, 2026-12-07: "make the car exhaust flames not sparks") a real backfire: a tongue of fire shot out of the pipe,
+		-- about 2 studs (0.7 m) long, a blue-white core at the pipe turning yellow-orange, ragged and flickering. Roblox's own
+		-- fire picture (the default particle is a star, which read as sparks), stretched along the jet (VelocityParallel +
+		-- Squash). Two emitters per tip: the tongue and a short hot core
 		local e = Instance.new("ParticleEmitter")
 		e.Rate = 0
+		e.Texture = "rbxasset://textures/particles/fire_main.dds"
 		e.LockedToPart = true -- stays on the pipe at any speed
 		e.EmissionDirection = Enum.NormalId.Back
-		e.Lifetime = NumberRange.new(0.05, 0.12)
-		e.Speed = NumberRange.new(8, 15)
-		e.SpreadAngle = Vector2.new(8, 8)
+		e.Orientation = Enum.ParticleOrientation.VelocityParallel
+		e.Lifetime = NumberRange.new(0.07, 0.14)
+		e.Speed = NumberRange.new(14, 24)
+		e.SpreadAngle = Vector2.new(6, 6)
+		e.Drag = 6
 		e.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.32),
-			NumberSequenceKeypoint.new(0.5, 0.26),
-			NumberSequenceKeypoint.new(1, 0.04),
+			NumberSequenceKeypoint.new(0, 0.35),
+			NumberSequenceKeypoint.new(0.25, 0.8, 0.15),
+			NumberSequenceKeypoint.new(0.7, 0.65, 0.15),
+			NumberSequenceKeypoint.new(1, 0.15),
 		})
+		e.Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, -0.6), NumberSequenceKeypoint.new(1, -0.9) }) -- long, thin
 		e.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 140, 255)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(120, 130, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 140, 40)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 190, 255)),
+			ColorSequenceKeypoint.new(0.18, Color3.fromRGB(255, 236, 170)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 160, 50)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 70, 20)),
 		})
-		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) })
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.15),
+			NumberSequenceKeypoint.new(0.6, 0.3),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		e.Rotation = NumberRange.new(-12, 12)
 		e.LightEmission = 1
 		e.LightInfluence = 0
-		e.Brightness = 2
+		e.Brightness = 3
 		e.ZOffset = 0.3
 		e.Parent = att
 		table.insert(emitters, e)
+		local core = Instance.new("ParticleEmitter")
+		core.Rate = 0
+		core.Texture = "rbxasset://textures/particles/fire_main.dds"
+		core.LockedToPart = true
+		core.EmissionDirection = Enum.NormalId.Back
+		core.Orientation = Enum.ParticleOrientation.VelocityParallel
+		core.Lifetime = NumberRange.new(0.04, 0.07)
+		core.Speed = NumberRange.new(10, 16)
+		core.SpreadAngle = Vector2.new(3, 3)
+		core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 0.12) })
+		core.Squash = NumberSequence.new(-0.5)
+		core.Color = ColorSequence.new(Color3.fromRGB(170, 200, 255), Color3.fromRGB(255, 245, 220))
+		core.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.8) })
+		core.LightEmission = 1
+		core.LightInfluence = 0
+		core.Brightness = 4
+		core.ZOffset = 0.35
+		core.Parent = att
+		table.insert(emitters, core)
 		-- exhaust smoke: a grey puff that drifts and grows (pops, hard shifts, launches)
 		local sm = Instance.new("ParticleEmitter")
 		sm.Rate = 0
@@ -888,7 +922,7 @@ local function exhaustPop(s: State, strength: number)
 		strength *= 1.6
 	end
 	for _, e in s.flames do
-		e:Emit(math.max(1, math.floor((4 + math.random() * 4) * strength)))
+		e:Emit(math.max(2, math.floor((6 + math.random() * 5) * strength)))
 	end
 	for _, e in exhaustSmoke[s.root] or {} do
 		e:Emit(math.max(1, math.floor(2 * strength)))
