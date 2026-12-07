@@ -2482,3 +2482,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - no fake stock or timers;
   - the stand must stay clear of the Legend NPC visit spot (-8,-44);
   - perk pills use fitTag (whole words, smaller), never "...".
+
+## 7 Dec worker plates: forged 100-240 plates in the 5-45 moulded style + BAR IS FULL only when the sleeve is full (saved v2970, NOT published)
+- **Decision:** the 8 forged plates (100-240 LB) are moulded meshes like the 5-45 bumpers, thicker and wider by weight, reflective metal, each with its band pattern (100 fleck, 120-160 swirl, 180-220 speckle, 240 camo), crisp 4K textures and 2x supersampled icons. BAR IS FULL now comes from the physical sleeve (sum of plate thickness vs Machines.SleeveRoom), never the weight ladder; the toast says "No room on the sleeve: tap REMOVE, then load heavier plates".
+- **Reason:** owner: 100+ plates looked ugly and "sometimes i cant add more than 1 plate" / "BAR IS FULL when it only has 2 or 1 plate". Cause: PlateRack capped the total at Machines.LoadTier (last ladder step under bar + 2x8x heaviest plate); light machines' ladders end near 1.8x their top weight, so 2x100 (Flat Bench) or 1x240 (Squat, Deadlift) ran off it, 28 cases on 33 bar machines. MachineClient also clamped the view to the base ladder, so plates bounced back after 3 s.
+- **Where:** Machines.LoadTier, PlateRack (change, snap), MachineClient maxView, PlateLook/PlateTiers/PlateArt, GymAssets.PlateMeshes/PlatePrints forged_<lb>. Art: `Art/Plates/` (plate_mesh_v2.py, plate_tex.py, plate_icons_v2.py, plate_lineup.py, forged_ids.json, patch_forged_plates.lua, patch_bar_full.lua).
+- **Checked (Play, Studio):** Flat Bench: 5+140 then 6x100 loaded (8 per side, 1535 LB) before BAR IS FULL with the sleeve visibly full; REMOVE frees one slot and a 120 goes on; leave + re-enter, mixed 100/120/140 load fine; TOO HEAVY still shows on the card. Squat Rack: 5x140 loaded on top of the old plates before full (was full at 1x240). Lineup render: `Art/Plates/check/lineup_all_plates.png`.
+- **Don't:** cap loading by the weight ladder again; lifting too much is TOO HEAVY, loading is only limited by the sleeve.
