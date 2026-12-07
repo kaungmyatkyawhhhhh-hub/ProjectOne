@@ -62,6 +62,13 @@ if xmas then
 		if pages[name] then table.insert(out, audit(pages[name], name)) end
 	end
 	for n, p in pairs(pages) do p.Visible = n == "Rewards" end
+	-- a Kit.Badge (its "Edge" stroke) with a UIPadding: its gloss is pushed in from the ends = a second shape on the pill
+	local padded = {}
+	for _, d in ipairs(xmas:GetDescendants()) do
+		local pad = d:IsA("GuiObject") and d:FindFirstChildOfClass("UIPadding")
+		if pad and d:FindFirstChild("Edge") and (pad.PaddingLeft.Offset > 0 or pad.PaddingRight.Offset > 0) then table.insert(padded, d:GetFullName()) end
+	end
+	table.insert(out, "Badges: " .. (#padded == 0 and "clean" or ("PADDED " .. table.concat(padded, ", "))))
 end
 local how = gui:FindFirstChild("WinterLifts")
 if how then

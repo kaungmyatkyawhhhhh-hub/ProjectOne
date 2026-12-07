@@ -53,6 +53,14 @@ end
 patch(SP.AdventClient, {
 	{ "local New, Colors = Theme.New, Theme.Colors\n", "local New, Colors = Theme.New, Theme.Colors\n\n" .. HELPERS },
 
+	------------------------------------------------------------------ the CANDY CANES pill in the header
+	-- (8 Dec, owner: "its like overlapping with something") Kit.Badge's gloss is a child sized to its frame, and the pill's
+	-- UIPadding pushed it 15 px in from each end: a second, lighter bar over the middle. The padding goes on the row inside.
+	{ "	New(\"UIPadding\", { PaddingLeft = UDim.new(0, 15), PaddingRight = UDim.new(0, 16) }), -- (v11: the gift / cane keeps >= 6 px from the edge on phones)\n", "" },
+	{ "local haveRow, haveLabel = caneRow(\"0\", 24, { Name = \"Row\", Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Parent = havePill })\n",
+	  "local haveRow, haveLabel = caneRow(\"0\", 24, { Name = \"Row\", Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Parent = havePill })\n"
+	  .. "New(\"UIPadding\", { Name = \"Inset\", PaddingLeft = UDim.new(0, 15), PaddingRight = UDim.new(0, 16), Parent = haveRow }) -- (8 Dec: on the row, so the pill's gloss spans the whole pill)\n" },
+
 	------------------------------------------------------------------ REWARDS (the Winter Shop) cards
 	{ "	local tint = color\n	local bg = item.bg and Color3.fromHex(item.bg) or color:Lerp(Color3.new(), 0.6)\n",
 	  "	local tint = color\n	local bg = item.bg and Color3.fromHex(item.bg) or color:Lerp(Color3.new(), 0.6)\n"
