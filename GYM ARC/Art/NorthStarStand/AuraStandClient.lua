@@ -188,6 +188,12 @@ RunService.Heartbeat:Connect(function(dt)
 				s.handle:SetLOD(lod)
 				if s.extra and s.extra.SetLOD then s.extra:SetLOD(lod) end
 			end
+			-- (north-star: a starburst every 6 s while near; NorthStarFX skips it itself with Reduced Motion)
+			s.burstAt = s.burstAt or os.clock() + 2
+			if s.extra and s.extra.Burst and lod == 0 and os.clock() >= s.burstAt then
+				s.burstAt = os.clock() + 6
+				pcall(s.extra.Burst, s.extra)
+			end
 		end
 	end
 end)

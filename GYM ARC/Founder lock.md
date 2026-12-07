@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design v8 (owner: chips look placeholder -> Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 07:40 UTC | Status: WAITING (queued after the WORKING holder; StoreClient only, no Kit edits, so it doesn't clash with flat-pills' Kit.Tag) | Doing: patch_store_v8.lua ready offline
 Holder: worker plates (forged 100-240 moulded plates swap + BAR IS FULL fix) | Since: 2026-12-07 07:12 UTC | Status: WORKING | Doing: patch PlateLook/PlateTiers/PlateArt/PlateRack/Machines/MachineClient in Edit, Play tests on several machines
 Holder: worker north-star (owner: all North Star VFX made in Blender: binary stars v2) | Since: 2026-12-07 07:05 UTC | Status: WAITING (queued after everyone above) | Doing: patch ready offline (NorthStarFX v2, AuraClient 1 line, SunStar model)
 Holder: worker plates-vip (remove RECORD LIFT system) | Since: 2026-12-07 06:58 UTC | Status: WAITING (queued after everyone above) | Doing: Studio read-only (script grep)
