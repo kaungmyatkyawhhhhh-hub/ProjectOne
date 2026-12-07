@@ -18,7 +18,15 @@ local gym = workspace:WaitForChild("Gym", 30)
 local stand = gym and gym:WaitForChild("NorthStarStand", 30)
 local V6 = gym and gym:WaitForChild("NorthStarStandV6", 30)
 if not (stand and V6) then return end
-local KEY = V6:GetAttribute("LimitedKey") or "NorthStar"
+-- (8 Dec v6d, founder: the Gauntlets + Pack ship in this publish) ONE switch, V6 attribute PackMode:
+--   off = the single aura (LimitedKey, 799); on = NORTH STAR PACK (PackKey, 1,299): header "Pack" frame (2 tiles + "+"),
+--   grouped STATS ("Pack" frame), the right board shows the gauntlets, the mannequin wears the gauntlets (Gear kinds
+--   NSGauntletR/L, built only once they exist), and an owner of ONE item gets COMPLETE THE SET 799 for the other.
+local SINGLE_KEY = V6:GetAttribute("LimitedKey") or "NorthStar"
+local PACK_KEY = V6:GetAttribute("PackKey") or "NorthStarPack"
+local PARTS = { "NorthStar", "NorthStarGauntlets" }
+local function packMode(): boolean return V6:GetAttribute("PackMode") == true end
+local KEY = if packMode() then PACK_KEY else SINGLE_KEY
 local NEAR, FAR = 60, 120
 local BOB_PERIOD, BOB_AMP = 4.6, 0.3
 
@@ -84,35 +92,98 @@ local function endsText(): string
 	if h > 0 then return string.format("ENDS IN %dh %dm", h, m) end
 	return string.format("ENDS IN %dm", math.max(m, 1))
 end
+local player = game:GetService("Players").LocalPlayer
+local GLOW_ON, GLOW_OFF = Color3.fromHex("#1C9A45"), Color3.fromHex("#5A5F69") -- (8 Dec, owner: "neon so bright") dark: Neon brightens it
+local NorthStarTitle = nil
+pcall(function() NorthStarTitle = require(ReplicatedStorage.Shared.UI.NorthStarTitle) end)
+local statsGui = V6:FindFirstChild("StatsGui", true)
+local liftBoard = V6:FindFirstChild("BoardLift")
+-- what the BUY pad sells right now: the pack, or (owner of one item) the missing one; nil = owns everything
+local function buyKey(): string?
+	if not packMode() then return if player:GetAttribute("Limited_" .. SINGLE_KEY) then nil else SINGLE_KEY end
+	local missing = {}
+	for _, k in ipairs(PARTS) do if not player:GetAttribute("Limited_" .. k) then table.insert(missing, k) end end
+	if #missing == 0 then return nil end
+	if #missing == 1 then return missing[1] end
+	return PACK_KEY
+end
+local function frameOf(gui: Instance?): Instance?
+	if not gui then return nil end
+	return gui:FindFirstChild(if packMode() then "Pack" else "Single") or gui
+end
+local function applyMode()
+	local pack = packMode()
+	KEY = if pack then PACK_KEY else SINGLE_KEY
+	for _, gui in ipairs({ header, statsGui }) do
+		if gui then
+			local s, p = gui:FindFirstChild("Single"), gui:FindFirstChild("Pack")
+			if s then s.Visible = not pack end
+			if p then p.Visible = pack end
+		end
+	end
+	if pack and NorthStarTitle and header then
+		local t = header:FindFirstChild("Pack") and header.Pack:FindFirstChild("Title")
+		if t and not t:GetAttribute("Fancy") then t:SetAttribute("Fancy", true) pcall(NorthStarTitle.Apply, t) end
+	end
+	if liftBoard then
+		local art, tag = liftBoard:FindFirstChild("Art", true), liftBoard:FindFirstChild("Tag", true)
+		if art then art.Image = liftBoard:GetAttribute(if pack then "PackImage" else "SingleImage") or art.Image end
+		if tag then tag.Text = liftBoard:GetAttribute(if pack then "PackTag" else "SingleTag") or tag.Text end
+	end
+end
 local function paint()
 	local state = ReplicatedStorage:GetAttribute("Limited_" .. KEY .. "_State")
 	local left = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. KEY .. "_Left"))
 	local stock = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. KEY .. "_Stock"))
+	if packMode() and not stock then -- the pack has no stock of its own: Left = the smaller of its items'
+		local s1 = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. PARTS[1] .. "_Stock"))
+		local s2 = tonumber(ReplicatedStorage:GetAttribute("Limited_" .. PARTS[2] .. "_Stock"))
+		stock = if s1 and s2 then math.min(s1, s2) else s1 or s2
+	end
 	local on = state == "on"
-	local count = header and header:FindFirstChild("Count", true)
+	local hf = frameOf(header)
+	local count = hf and hf:FindFirstChild("Count", true)
 	if count then
 		count.Text = if on and left and stock then string.format("%d/%d", left, stock) elseif state == "soldout" then "SOLD OUT"
 			elseif state == "ended" then "ENDED" else ""
 	end
-	local ends = header and header:FindFirstChild("Ends", true)
+	local ends = hf and hf:FindFirstChild("Ends", true)
 	if ends then ends.Text = if on then endsText() else "" end
-	if prompt then prompt.Enabled = on end
+	-- the BUY pad: owners never see the pack; owner of one item = COMPLETE THE SET for the other
+	local bk = buyKey()
+	local bState = bk and ReplicatedStorage:GetAttribute("Limited_" .. bk .. "_State")
+	local bOn = bState == "on"
+	if prompt then prompt.Enabled = bOn end
 	if buyGui then
 		local big = buyGui:FindFirstChild("Big", true)
-		if big then big.Text = if on then (big:GetAttribute("OnText") or "BUY 799") elseif state == "ended" then "ENDED" else "SOLD OUT" end
+		if big then
+			big.Text = if not bk then "OWNED"
+				elseif bOn and bk == PACK_KEY then (big:GetAttribute("OnTextPack") or "BUY\n1,299 \u{E002}")
+				elseif bOn and packMode() then "COMPLETE\nTHE SET 799 \u{E002}"
+				elseif bOn then (big:GetAttribute("OnText") or "BUY 799")
+				elseif bState == "ended" then "ENDED" else "SOLD OUT"
+		end
 	end
 	local glow = buyPad and buyPad:FindFirstChild("BuyNeon", true)
-	if glow then glow.Color = if on then Color3.fromHex("#2BFF6A") else Color3.fromHex("#8A8F99") end
+	if glow then glow.Color = if bOn then GLOW_ON else GLOW_OFF end
 end
+applyMode()
 paint()
-for _, s in ipairs({ "_State", "_Left", "_Stock" }) do
-	ReplicatedStorage:GetAttributeChangedSignal("Limited_" .. KEY .. s):Connect(paint)
+local watched = {}
+local function watch(k: string)
+	if watched[k] then return end
+	watched[k] = true
+	for _, s in ipairs({ "_State", "_Left", "_Stock" }) do ReplicatedStorage:GetAttributeChangedSignal("Limited_" .. k .. s):Connect(paint) end
+	player:GetAttributeChangedSignal("Limited_" .. k):Connect(paint)
 end
+for _, k in ipairs({ SINGLE_KEY, PACK_KEY, PARTS[1], PARTS[2] }) do watch(k) end
+V6:GetAttributeChangedSignal("PackMode"):Connect(function() applyMode() paint() end)
 task.spawn(function() while true do task.wait(30) paint() end end) -- countdown minutes
 local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if prompt then
 	prompt.Triggered:Connect(function()
-		if ReplicatedStorage:GetAttribute("Limited_" .. KEY .. "_State") ~= "on" or not Remotes then return end
+		local bk = buyKey()
+		if not bk or ReplicatedStorage:GetAttribute("Limited_" .. bk .. "_State") ~= "on" or not Remotes then return end
 		-- (8 Dec, store-design) the LIMITED window (buy, gift, stats, live preview) when it exists; raw LimitedBuy otherwise
 		local pa = Remotes:FindFirstChild("PlayerAction")
 		if pa then pa:FireServer("ShopEvent", { event = "StandPrompt" }) end
@@ -120,9 +191,9 @@ if prompt then
 		local mod = ui and ui:FindFirstChild("LimitedShop")
 		if mod then
 			local ok, LS = pcall(require, mod)
-			if ok and LS and LS.Open and LS.Open(KEY) then return end
+			if ok and LS and LS.Open and LS.Open(bk) then return end
 		end
-		if pa then pa:FireServer("LimitedBuy", KEY) end
+		if pa then pa:FireServer("LimitedBuy", bk) end
 	end)
 end
 
@@ -177,6 +248,35 @@ local function envelope(t: number): (number, number)
 end
 local liftT, nextLift = -1, os.clock() + 2
 
+-- pack mode: the shown body wears the North Star Gauntlets (Gear kinds NSGauntletR / NSGauntletL from north-star-pack's
+-- import; Gear.Build returns nothing while they don't exist yet, so this is safe before the meshes land)
+local Gear = nil
+pcall(function() Gear = require(ReplicatedStorage.Shared.Gear) end)
+local gearOn, gearBody = false, nil
+local function syncGear()
+	local b = body()
+	local want = packMode() and b ~= nil and Gear ~= nil
+	if want and gearOn and gearBody == b and b:FindFirstChild("NSGauntlets") then return end
+	if gearBody and gearBody.Parent then
+		local old = gearBody:FindFirstChild("NSGauntlets")
+		if old then old:Destroy() end
+	end
+	gearOn, gearBody = false, nil
+	if not want then return end
+	local folder = Instance.new("Folder")
+	folder.Name = "NSGauntlets"
+	folder.Parent = b
+	local n = 0
+	for _, kind in ipairs({ "NSGauntletR", "NSGauntletL" }) do
+		local ok, built = pcall(Gear.Build, b, kind, nil, folder)
+		if ok and built then n += #built end
+	end
+	if n == 0 then folder:Destroy() return end -- meshes not in the place yet: try again later
+	pcall(Gear.Fit, b)
+	gearOn, gearBody = true, b
+end
+local nextGear = 0
+
 local clock, nextBolt = 0, os.clock() + 3
 RunService.RenderStepped:Connect(function(dt)
 	local cam = workspace.CurrentCamera
@@ -211,6 +311,11 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 	local now = os.clock()
+	if now >= nextGear then
+		nextGear = now + 2
+		local b = body()
+		if packMode() ~= gearOn or (gearOn and gearBody ~= b) or (packMode() and not gearOn) then syncGear() end
+	end
 	if now >= nextBolt then
 		nextBolt = now + 2.8 + math.random() * 3.5
 		flashBolt()

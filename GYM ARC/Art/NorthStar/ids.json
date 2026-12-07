@@ -24,5 +24,9 @@
  "ns4_bloom": 88882361217312,
  "ns4_halo": 100313864898946,
  "ns4_ray": 138772716366346,
- "uploaded_v4": "2026-12-07 17:06 UTC burst v4 glow layers (make_burst_v4.py), image ids (decals 96721042907864/128067579562947/118145346255644)"
+ "uploaded_v4": "2026-12-07 17:06 UTC burst v4 glow layers (make_burst_v4.py), image ids (decals 96721042907864/128067579562947/118145346255644)",
+ "ns5_flare": 73381503218353,
+ "ns5_ribbon": 118368275246545,
+ "ns5_ground": 93281957837273,
+ "uploaded_v5": "2026-12-07 18:50 UTC v5 LIGHT aura (make_v5_textures.py), Open Cloud assetType Image, group"
 }
