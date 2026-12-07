@@ -7,3 +7,7 @@
   - A 3D BUY pad at the front showing "BUY 2,199" in a green frame, with an E prompt "Buy" and the pack name on the plinth front.
 - It is a pack of 2 items (aura + an equipable), stock in the thousands, about 58% sold.
 - For GYM ARC: a North Star stand v5 with the header billboard (icons + name + live stock + price), two angled art boards, a stats board, a 3D BUY pad with a ProximityPrompt that opens the purchase, and a neon-edged platform. The mannequin performs the lift with the custom lift VFX (our selling point).
+
+## Purchase prompt (owner screenshot 3)
+- The E prompt opens the normal Roblox "Buy Robux and item" window. It shows the **product icon** (full-bleed aura art of the character), the name and 2,199 R$. Because this is the last thing a buyer sees, the product icon must be premium art.
+- For GYM ARC: every limited product (North Star now, ABSOLUTE ZERO/MIDAS later) gets its icon set on the Creator Hub to the same anime card art as the Store card.
