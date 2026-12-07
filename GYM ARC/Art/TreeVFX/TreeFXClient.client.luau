@@ -94,7 +94,7 @@ local function build(tree: Model)
 	local starCF = star.CFrame
 	self.starPos = starCF.Position
 	self.halo = piece("TX_Halo", 9, GOLD, NEON, 0.35, folder)
-	self.rays = piece("TX_Rays", 14, WARM, NEON, 0.55, folder)
+	self.rays = piece("TX_Rays", 10, WARM, NEON, 0.55, folder) -- (founder 7 Dec: 30% shorter/thinner, the gold star stays the focus)
 	self.haloSize, self.raysSize = self.halo.Size, self.rays.Size
 	self.shells = {}
 	for _, name in { "Star", "Star90" } do
@@ -215,7 +215,7 @@ local function step(self, dt)
 	self.halo.Transparency = math.clamp(0.6 - 0.3 * nt - 0.08 * pulse, 0.15, 0.9) -- (by day softer: it washed the star out)
 	self.rays.Size = self.raysSize * Vector3.new(s, s, 1)
 	self.rays.CFrame = back * CFrame.new(0, 0, 0.1) * CFrame.Angles(0, 0, -now * k * 0.22)
-	self.rays.Transparency = math.clamp(0.78 - 0.28 * nt - 0.06 * pulse, 0.3, 0.95)
+	self.rays.Transparency = math.clamp(0.84 - 0.3 * nt - 0.06 * pulse, 0.35, 0.95)
 	for _, sh in self.shells do
 		sh.part.CFrame = sh.src.CFrame -- the star may turn (cutscenes): follow it
 		sh.part.Transparency = math.clamp(0.66 - 0.18 * nt - 0.1 * pulse, 0.3, 0.95)
