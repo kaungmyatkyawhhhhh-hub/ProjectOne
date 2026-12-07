@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker skin-textures (owner: muscle skin textures ugly -> clean skins rebuild) | Since: 2026-12-07 15:05 UTC | Status: WAITING (after creator-hub-ids) | Doing: offline: study, clean maps made + uploading to group; next: before/after Play contact sheets, swap SkinStages ids
 Holder: worker lift-fx (founder: Frost Titan feet fix, owner "the bottom look a bit ugly") | Since: 2026-12-07 15:03 UTC | Status: WAITING (after creator-hub-ids) | Doing: offline prep done (soft frost patch decal, heel/toe HD crystals, foot mist); next: before shot, install, after shot
 Holder: worker north-star (founder: v4 sign check + stand v5 phase 1: check place, sign v4, v5 pieces) | Since: 2026-12-07 14:59 UTC | Status: WORKING | Doing: install by layout table, short hold (my WAITING was from 13:53)
 Holder: worker lift-fx (founder: Frost Titan HD ice build) | Since: 2026-12-07 14:50 UTC | Status: DONE | Doing: Frost Titan HD installed + Play checked, Edit mode, Test* cleared, saved v3042
