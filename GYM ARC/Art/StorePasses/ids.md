@@ -75,4 +75,4 @@ Two images per key, all 512x512, group 33151111:
 | cane_pack_500 | rbxassetid://112329297413683 | rbxassetid://96846167757570 |
 | cane_pack_1600 | rbxassetid://107640115609319 | rbxassetid://139437518046331 |
 
-Moderation at upload: 42 Approved, 2 Reviewing (badge shakes, badge extra_trainer). The v1 ids above are now old once these are wired.
+All 44 Approved in group 33151111 and each delivers 512x512 (checked). The v1 ids above are now old once these are wired.
