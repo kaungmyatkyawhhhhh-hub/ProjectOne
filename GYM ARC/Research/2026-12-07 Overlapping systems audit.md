@@ -66,3 +66,23 @@ Street outside, after: 20.9 ms avg, 34.3 ms p95. Play path (join, Play button, g
 - Founder saw `Infinite yield possible on Workspace.Gym:WaitForChild("StarterGym")` from MegaLiftClient.
 - Cause: not a removal. `Workspace.Gym.StarterGym` is still there (Model, ModelStreamingMode = Persistent, Xmas inside); neither this audit nor any other worker removed or renamed it. With StreamingEnabled the Persistent model can arrive more than 5 s after join, and the wait had no timeout, so Roblox printed the warning.
 - Fix (v3069): every wait in that line now has a timeout (Gym 60 s, StarterGym 60 s, Xmas/Yard/LiftRig 30 s); a missing piece ends the script quietly. It was the only no-timeout wait on StarterGym (all other scripts use FindFirstChild). Compiled; not Play-tested (one-line change).
+
+## Follow-up: "AeonCoach (Atlas) aura keeps adding effects" (checked 7 Dec, v3101)
+- **No leak.** My first note came from a counter that only saw adds: TrainerAura's Destroy path wasn't caught by the DescendantRemoving filter, so it looked like "adds, no removes".
+- Measured in Play, descendants of the trainer model every 5 s:
+
+| Case | Before fix | After fix |
+|---|---|---|
+| Atlas, gym, idle 85 s | 358 flat | 358 flat |
+| Atlas, 6 teleports of 120 studs (in/out of range) | 358 flat | 358 flat |
+| Atlas, re-equipped 3x | 374 flat after (adds = removes: 387 attachments, 15 beams, 16 emitters each way) | - |
+| Atlas + Blaze (Duke/Volta auras), 4 teleports | 368/372 -> 369/372 | - |
+| Atlas, camera wobbling +-1.5 studs at the 30-stud edge, 8 s | +1, no rebuild | - |
+| Menu (camera flies its path) | 329 -> 357 -> 329 every ~20 s (aura built when the path passes within 30 studs, destroyed after) | same, every ~30 s, back to 329 |
+| workspace.AuraLocal / character | 68 / 440 flat | - |
+
+- The only real churn: the menu camera path rebuilds Atlas's aura (~28 objects) once per pass. Small, and nothing is left behind.
+- Hardening added anyway (v3101):
+  - TrainerAura.Build: if a build errors halfway, the pieces it already made are destroyed and nil is returned. Before, a failed build would have orphaned them, and TrainerFollowClient would retry every frame.
+  - TrainerFollowClient: a failed or skipped build retries after 5 s, not every frame. The aura stays on until 6 studs past AURA_RANGE (30 on, 36 off), so a camera near the edge doesn't rebuild it.
+- Suspects ruled out: TrainerStories (Atlas meteor) only runs on a roll reveal; the RollReveal "clouds" run only in the reveal; `ServerStorage.AnimRework_Before6Dec.TrainerFollowClient` is in ServerStorage, so it never runs.

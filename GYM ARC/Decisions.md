@@ -12,6 +12,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 7 Dec 2026: trainer aura "leak" checked: none; build hardened (v3101)
+- **Decision:** TrainerAura.Build cleans up after a failed build (destroys what it made, returns nil). TrainerFollowClient retries a missing aura every 5 s (not every frame) and keeps an aura on until AURA_RANGE + 6 studs.
+- **Reason:** founder relayed "AeonCoach aura keeps adding effects and never removes them". Measured: model counts stay flat (gym idle, teleports in/out of range, re-equips, menu camera path); the earlier "no removes" came from a counter. The hardening closes the two ways it COULD leak or churn.
+- **Where:** ReplicatedStorage.Shared.VFX.TrainerAura (Build wrapper), StarterPlayerScripts.TrainerFollowClient (auraOn + auraRetry). Numbers: [[2026-12-07 Overlapping systems audit]].
+- **Checked:** Play, Atlas + Blaze/Atlas-coach: descendants flat over 2 min; menu aura comes and goes back to 329; 0 game errors; saved v3101, not published.
+- **Don't:** count leaks with DescendantRemoving filters alone: sample the model's descendant count over time. Don't build effects in a loop without a cleanup-on-failure path.
+
 ## 7 Dec 2026: overlap audit, old systems removed for lag
 - **Decision:** (1) MachineSignsClient keeps its drawing when the same machine + same lock state is shown again (no rebuild). (2) Removed dead overlap code: old head tags (TitleTag, AlterBadge, LiftRank tag), Progress Mirror server/client wiring (kept only `IntroPotential`), old boost-timer chips + items-added popup (BoostsClient), trainer portrait chips (TrainerFollowClient), OwnTagClient TitleTag hide, "ProgressMirror" in UIBus covers. (3) Deleted 41 old ServerStorage backups dated up to 5 Dec (11,038 objects) and Config.GeneticsX/__BT/StageMeshBackup, Workspace.TrianglePluginDebris/TerrainGraph.
 - **Reason:** owner: overlapping old/new systems lag the game, remove old ones completely. The sign rebuilt the body icon ~30x/s (~1,600 objects/s): avg frame 31.5 -> 23.2 ms, p95 56.7 -> 40.5 ms.
