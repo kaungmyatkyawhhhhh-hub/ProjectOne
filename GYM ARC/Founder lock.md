@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker flat-pills (Kit.Tag colour plate + Store perk chips + trainer expand art) | Since: 2026-12-07 09:01 UTC | Status: WORKING | Doing: before shots, Kit.Tag patch, trainer renders, Play phone/1080 checks
 Holder: store-design v8 (Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst; tabs fit with SKINS on) | Since: 2026-12-07 09:08 UTC | Status: DONE | Doing: saved v2990 (NOT published); Studio in Edit, no Test* attributes
 Holder: store-design v8 (Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst) | Since: 2026-12-07 08:58 UTC | Status: WORKING | Doing: patch StoreClient + AuraStandClient, Play test phone/PC
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 + Christmas pills) | Since: 2026-12-07 08:56 UTC | Status: DONE | Doing: saved v2989 (SATURDAY tab rebuilt as one lit showcase; Studio in Edit, Test attrs cleared; not published)
@@ -36,7 +37,6 @@ Holder: worker real-materials (VIP door pulls + every GymArc_Chrome part -> GA_C
 Holder: loading-skip (owner: SKIP looks placeholder -> real Theme.Button Quiet + check every loading control) | Since: 2026-12-07 06:56 UTC | Status: DONE | Doing: superseded by the WORKING/DONE line above
 Holder: christmas-saturday (owner: auras look bad -> AuraVFX v6 for every aura + Christmas pills) | Since: 2026-12-07 06:48 UTC | Status: WAITING (queued after store-design, flat-pills) | Doing: aura builder + textures offline
 Holder: store-design (Store redesign v5-v7 + North Star world stand) | Since: 2026-12-07 06:48 UTC | Status: DONE | Doing: saved v2969 (NOT published); Studio in Edit, no Test* attributes
-Holder: worker flat-pills (owner: SATURDAY DROP-style pills look very bad: fix Kit.Tag + every flat pill, outside Christmas scripts) | Since: 2026-12-07 06:46 UTC | Status: WAITING (queued after everyone above) | Doing: read-only greps only
 Holder: north-star (OWNER live request: binary-star North Star redesign + glow) | Since: 2026-12-07 06:45 UTC | Status: DONE | Doing: paused, nothing changed in Studio (owner: every North Star VFX layer must be made in Blender; rebuilding offline, will queue again)
 
 Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:31 UTC | Status: DONE | Doing: saved v2963 (Saturday drops: Config.Advent.Saturday + DropOpen real date, AdventService gate, CandyCaneAura + candycane art set, SATURDAY tab); Studio in Edit; Test attrs clear; not published
