@@ -11,6 +11,8 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 
 **Founder shift 7 Dec 17:28-19:00 UTC: newest save = v2949 (NOT published). PUBLISH it from the main session (top of [[Founder queue]]):** launch gate PASSED on it (fresh player intro -> tutorial -> GS1 -> Benny -> Beach, funnel 01-13, 0 errors). It carries every worker save since v2872 plus: your trainer hides in story shots (was a gold ghost over you at Benny's call-out), he rests beside you instead of on the camera line, the daily-reminder sender no longer floods the Error report (416 of 416 new V2872 rows), NOTIFY ME re-checks before prompting. Live V2872 has no new script errors. See [[Decisions]] 7 Dec ~17:30.
 
+**Auras v6 (christmas-saturday, saved v2977, NOT published, waiting on the founder's OK):** every aura was rebuilt as real energy (shell, sparks, glow; paid / event / Mythic get spiral ribbons). Candy Cane gets striped ribbons and 3D canes, Blizzard gets ice crystals, and Blizzard has its own look. Still to do: re-render the Store icons, a phone check, and the Christmas pills (after flat-pills fixes Kit.Tag). See [[Decisions]] 7 Dec AuraVFX v6.
+
 **Store redesign + North Star stand (store-design, saved v2969, NOT published):**
 - themed Store frame, rarity cards with perk pills, the North Star showpiece (real stock and end date), the AURA INFO panel;
 - the SKINS tab turns on once `Alters.SkinPerks` exists;

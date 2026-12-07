@@ -2497,3 +2497,36 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked:** Edit, phone crops `Art/Materials/shots/vip_door_before.jpg`, `vip_door_after.jpg`, `vip_pull_close.jpg`, `starter_chrome_after.jpg`; console clean of new errors.
 - **Not touched:** glass, Christmas decor (icicles, baubles), Street / Town props outside the gyms (cars live there), weight plates. GymArc_Chrome itself still exists in MaterialService (only the 2 removed blocks and an old ServerStorage script copy use it).
 - **Don't:** put GymArc_Chrome or Reflectance back on any visible part.
+
+### 7 Dec ~07:50 UTC (christmas-saturday) AuraVFX v6: every aura is real energy, not sticker discs (saved v2977, NOT published)
+- **Owner:** "this looks so bad" (Candy Cane), "same with the snowflakes one too", "blood moon too, and every thing that look like those".
+- **Decision:** `Shared.VFX.AuraVFX` was rewritten as v6, one shared builder for every aura, with richness levels.
+  - **L1** (free Common / Uncommon / Rare):
+    - body-glow PointLight;
+    - rising spark streaks;
+    - soft dots;
+    - a small energy shell;
+    - the theme icon only as tiny motes, mostly behind the body.
+  - **L2** (free Epic / Legendary): L1 plus the full flame-loop shell behind the silhouette, and a dark smoke shell for Blood Moon, Void and Shadow.
+  - **L3** (pass, limited, xmas, Mythic): L2 plus wisps and 2-3 **spiral ribbon Trails** orbiting from the knees to the shoulders. Paid now always looks richer than free.
+  - **Event charms:** small low-poly 3D charms orbiting at different heights and tilts. They are cloned from the game's own Blender meshes (Giant Cane, peppermint, ice crystals), kept in `Shared.VFX.AuraCharms`.
+    - Candy Cane: 2 canes and a peppermint, red / white **striped** ribbons, mint / white sparks.
+    - Blizzard: 3 ice crystals and icy ribbons.
+  - **Blizzard has its own look, "blizzard"** (`Config.Auras` LOOKS). It used to wear "frost", so the Uncommon Frost got Blizzard's tier.
+  - The new textures are white and tinted in game: `ArtIds.AuraV6` (ribbon / spark / mote). Their source is in `Art/AuraV6/`.
+  - North Star keeps its own NorthStarFX layers (`noRibbons`, `noFlare`).
+- **Reason:** v5's main layer was the set's icon billboarded on a box surface, which reads as a band of stickers. The paid Aura Pack auras (Epic) got only that layer, while free Legendaries got flames. Study: [[2026-12-07 GYM ARC - Aura look study (v6, real energy not stickers)]].
+- **Checked:** in Play, moving, with power 1 and particles live.
+  - Every aura front and back, before | after: `Screenshots/2026-12-07 aura-v6/aura_v6_contact_sheet.jpg`.
+  - Inferno | Candy Cane | Blizzard front / back / 3/4 at the player camera (FOV 70) on a gym-grey background: `inferno_candy_blizzard_*.jpg`.
+  - 0 console errors.
+- **Tuning lessons from the loop:**
+  - Ribbons with 1.25 turns and 0.28*s width made a flat sash across the chest. Now 0.9 turns, 0.13*s width, starting above the knees.
+  - Long sparks read as white scratches. Now Squash -1.2, Brightness 1.3.
+  - A theme mote on the chest read as a sticker again, so motes get a ZOffset that keeps them behind the body.
+  - Body glow at 4 washed the skin. Now 2.6 / 2 / 1.6.
+- **Not done yet:** Store aura icons / portraits still show the v5 look (re-render with card.py / compose.py once the founder OKs v6). Phone-size Play check of v6.
+- **Don't:**
+  - Bring back billboarded theme icons as the main layer.
+  - Let a paid aura get fewer layers than a free one.
+  - Judge an aura from a still portrait.
