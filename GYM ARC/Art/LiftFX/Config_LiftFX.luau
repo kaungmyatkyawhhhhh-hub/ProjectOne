@@ -14,14 +14,16 @@ LiftFX.OthersMaxDistance = 70 -- others further away get the default effect
 
 -- c1 = hot core (Neon), c2 = outer body (ForceField / Glass), c3 = deep / floor groove
 LiftFX.Sets = {
-	-- (7 Dec, with worker north-star) North Star: binary star, ice-blue + gold. Star-crest shockwave (Galaxy ring with
-	-- 4 star crests, ice), gold spiral floor glow, ice crystal spikes, gold star sparks, ice flame shell, gold star burst.
+	-- (7 Dec, with worker north-star) North Star = the CHRISTMAS limited. Christmas: tree-top gold star, red + evergreen,
+	-- snow white (owner: "the north star aura rn dont have christmas theme colors"; same values as the aura). Star-crest
+	-- shockwave (Galaxy ring, 4 star crests) in red with a gold core, green floor glow, red crystal spikes, gold star sparks,
+	-- red shell with a green inner shell, gold star burst.
 	NorthStar = {
 		name = "NORTH STAR", line = "star-crest shockwave + gold starfall sparks",
-		c1 = Color3.fromHex("A8E2FF"), c2 = Color3.fromHex("7FC6F0"), c3 = Color3.fromHex("2F5F8F"),
+		c1 = Color3.fromHex("F4FBFF"), c2 = Color3.fromHex("D7263D"), c3 = Color3.fromHex("0B5A2B"),
 		pieces = { Ring = "Galaxy_Ring", Floor = "Galaxy_Floor", Spike = "Frost_Spike", Bit = "Galaxy_Bit", Aura = "Frost_Aura", Emblem = "Galaxy_Emblem" },
-		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("FFB627"), Bit = Color3.fromHex("FFC94D"),
-			AuraInner = Color3.fromHex("FFC94D"), Emblem = Color3.fromHex("FFC94D") },
+		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("1E9E4A"), Bit = Color3.fromHex("FFC94D"),
+			AuraInner = Color3.fromHex("23A455"), Emblem = Color3.fromHex("FFC94D") },
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
 	},
 	Frost = {
