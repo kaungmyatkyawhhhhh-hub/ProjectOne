@@ -88,14 +88,14 @@ Framed Roblox icons only (512x512), in `v2/out/<key>.png`. creator-hub-ids uploa
 
 | item | key | art | id |
 |---|---|---|---|
-| VIP + 2X Coins pass (329) | bundle_vip_2x_coins | crowned champion in a cape, gold and green coin rain, "VIP / +2X COINS" | set by creator-hub-ids |
-| Huge Coins (80,000, 699) | coins_huge | an open bank vault pouring gem coins and gold bars | set by creator-hub-ids |
-| Gym Rat Day deal | deal_gym_rat_day | 2 GAINS + 2 STAMINA tubs + TITAN SERUM, gold | set by creator-hub-ids |
-| Titan Day deal | deal_titan_day | 3 TITAN SERUMs + a GAINS tub, orange | set by creator-hub-ids |
-| Power Day deal | deal_power_day | 2 GAINS tubs + 2 shakers, red | set by creator-hub-ids |
-| Stamina Day deal | deal_stamina_day | 2 STAMINA tubs + 2 shakers, green | set by creator-hub-ids |
-| Gift Pumped | gift_pumped | PUMPED / GIFT + gift box | set by creator-hub-ids |
-| Gift 2X Coins | gift_double_coins | 2X COINS / GIFT + gift box | set by creator-hub-ids |
-| Gift 2X EXP | gift_double_exp | 2X EXP / GIFT + gift box | set by creator-hub-ids |
-| Gift Auto Rep | gift_auto_rep | AUTO REP / GIFT + gift box | set by creator-hub-ids |
-| Gift VIP | gift_vip | VIP / GIFT + gift box | set by creator-hub-ids |
+| VIP + 2X Coins pass (329) | bundle_vip_2x_coins | crowned champion in a cape, gold and green coin rain, "VIP / +2X COINS" | 2109704809 |
+| Huge Coins (80,000, 699) | coins_huge | an open bank vault pouring gem coins and gold bars | 3741030429 |
+| Gym Rat Day deal | deal_gym_rat_day | 2 GAINS + 2 STAMINA tubs + TITAN SERUM, gold | 3741030522 |
+| Titan Day deal | deal_titan_day | 3 TITAN SERUMs + a GAINS tub, orange | 3741030546 |
+| Power Day deal | deal_power_day | 2 GAINS tubs + 2 shakers, red | 3741030630 |
+| Stamina Day deal | deal_stamina_day | 2 STAMINA tubs + 2 shakers, green | 3741030667 |
+| Gift Pumped | gift_pumped | PUMPED / GIFT + gift box | 3741030752 |
+| Gift 2X Coins | gift_double_coins | 2X COINS / GIFT + gift box | 3741030779 |
+| Gift 2X EXP | gift_double_exp | 2X EXP / GIFT + gift box | 3741030851 |
+| Gift Auto Rep | gift_auto_rep | AUTO REP / GIFT + gift box | 3741030873 |
+| Gift VIP | gift_vip | VIP / GIFT + gift box | 3741030897 |
