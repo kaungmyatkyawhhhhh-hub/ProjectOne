@@ -2363,3 +2363,4 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - read `Camera.ViewportSize` for UI again: use `Layout.Screen()` or the gui's own AbsoluteSize.
 
 - 2026-12-07 boosts-pc: owner PC shot (live build) showed BOOSTS mid-screen over the character with tiles "PASS PASS PASS". The saved build already keeps the tray in the bottom-left corner (since v2897); verified at 1920x1080, 1366x768 and 844x390 with the item bar on. Pass tiles now say EXP / COIN (with a gold 2X corner tag) / VIP; "2X EXP" as one word was 65 px on a 50 px tile. Saved v2953, not published; the live game only gets it on publish.
+- 2026-12-07 leaderboard-70: owner "make leaderstats smaller by 30%". The TOP LIFTERS panel (LeaderboardClient) scales to 70% through its one UIScale on PC (1920x1080: 0.91, 1366x768: 0.75). On phones/touch it stops at 0.933 so its smallest 15 px words stay at 14 px (70% would be 10.5 px). Saved v2955, not published.
