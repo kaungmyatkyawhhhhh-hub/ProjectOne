@@ -1,0 +1,8 @@
+# Frost Titan VFX (7 Dec 2026, worker lift-fx)
+Owner: "frost titan needs 3d vfx". Built with the roblox-3d-model-from-sheet skill.
+- `sheet/` ChatGPT exploded sheet + build_spec.json (FT_Shard, FT_Twin, FT_Cluster, FT_FrostRing, FT_Mist, FT_Flake)
+- `trace_ft.py` -> `build_ft_vfx.py` (Blender 3.6, 2,072 tris) -> `mesh/FrostTitanVFX.glb` -> model 135789803341988 (`ids.json`)
+- `gate_ft.py`, `look_ft.py` -> `gate/` (IoU + look checks)
+- `FrostTitanFX.luau` (Shared.VFX.FrostTitanFX), `FrostTitanClient.client.luau` (StarterPlayerScripts), `make_install_ft.py` -> `install_ft.luau` (idempotent)
+- `play/` Play screenshots (self_front, statue_side, statue_back, crit_frostkit; v1 rejected Glass look)
+Decision: Decisions.md "FROST TITAN skin gets its own 3D VFX".

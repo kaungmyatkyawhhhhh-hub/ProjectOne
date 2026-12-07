@@ -28,8 +28,8 @@ local GLASS, NEON, FF, SP = Enum.Material.Glass, Enum.Material.Neon, Enum.Materi
 
 local SPEC = {
 	shards = 6, shardsLow = 3, orbitPeriod = 7.5, orbitR = 0.62, -- orbit radius x body height (outside the arms)
-	shardLen = 0.2, -- x body height
-	ringR = 1.15, ringGrow = 1.4, ringShrink = 0.6, -- ring diameter x body height; seconds to spread / pull back
+	shardLen = 0.24, -- x body height
+	ringR = 1.0, ringGrow = 1.4, ringShrink = 0.6, -- ring diameter x body height; seconds to spread / pull back
 	clusters = 3, clusterH = 0.14,
 	breathEvery = 3.2, shoulderEvery = 4.6, mistLife = 1.2, mistSize = 0.11,
 	flakes = 4, flakeRise = 2.6,
@@ -102,18 +102,18 @@ function FrostTitanFX.Build(model: Model, opts)
 	local n = low and SPEC.shardsLow or SPEC.shards
 	for i = 1, n do
 		local twin = i % 2 == 0
-		local p = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1), i % 3 == 0 and ICE_L or ICE_M, GLASS, 0.05, folder)
+		local p = piece(twin and "FT_Twin" or "FT_Shard", H * SPEC.shardLen * (twin and 0.7 or 1), i % 2 == 0 and ICE_D or ICE_M, SP, 0.05, folder) -- (Play 7 Dec) Glass read as white blobs: flat ice blue
 		table.insert(self.shards, { part = p, phase = (i - 1) / n, h = 0.28 + 0.34 * ((i * 0.618) % 1), tilt = math.rad(20 + 25 * ((i * 0.37) % 1)),
 			spin = Vector3.new(0.7 + i * 0.13, 1.1, 0.4) })
 	end
 	-- the frost ring + clusters on the floor
-	self.ring = piece("FT_FrostRing", H * SPEC.ringR, ICE_L, GLASS, 0.1, folder)
+	self.ring = piece("FT_FrostRing", H * SPEC.ringR, ICE_M, SP, 0.35, folder) -- (Play 7 Dec) Glass 0.1 = a flat white starburst
 	self.ringGlow = piece("FT_FrostRing", H * SPEC.ringR * 0.985, GLOW, NEON, 0.55, folder)
 	self.ringSize = self.ring.Size
 	self.clusters = {}
 	if not low then
 		for i = 1, SPEC.clusters do
-			local c = piece("FT_Cluster", H * SPEC.clusterH, ICE_M, GLASS, 0.05, folder)
+			local c = piece("FT_Cluster", H * SPEC.clusterH, ICE_M, SP, 0.05, folder)
 			table.insert(self.clusters, { part = c, a = (i - 1) / SPEC.clusters * math.pi * 2 + 0.4, base = c.Size })
 		end
 	end
@@ -128,7 +128,7 @@ function FrostTitanFX.Build(model: Model, opts)
 	-- mist puffs (pooled)
 	self.mist = {}
 	for i = 1, (low and 1 or 3) do
-		local m = piece("FT_Mist", H * SPEC.mistSize, SNOW, FF, 1, folder)
+		local m = piece("FT_Mist", H * SPEC.mistSize, SNOW, SP, 1, folder) -- (Play 7 Dec) ForceField read as a dark smoke ball
 		table.insert(self.mist, { part = m, t = 1e9 })
 	end
 	self.nextBreath, self.nextShoulder = os.clock() + 1, os.clock() + 2.2
@@ -188,8 +188,8 @@ function FrostTitanFX:_step(dt, root, head)
 	local g = self.grow * self.grow * (3 - 2 * self.grow) -- smooth
 	local showRing = lod <= 1 and g > 0.02
 	local ringCF = CFrame.new(floor + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, now * k * 0.12, 0)
-	self.ring.Transparency = showRing and 0.1 + 0.6 * (1 - g) or 1
-	self.ringGlow.Transparency = showRing and (calm and 0.75 or 0.55 + 0.15 * math.sin(now * k * 2)) or 1
+	self.ring.Transparency = showRing and 0.35 + 0.5 * (1 - g) or 1
+	self.ringGlow.Transparency = showRing and (calm and 0.8 or 0.7 + 0.1 * math.sin(now * k * 2)) or 1
 	if showRing then
 		local sc = 0.35 + 0.65 * g
 		self.ring.Size = self.ringSize * Vector3.new(sc, 1, sc)
@@ -236,7 +236,7 @@ function FrostTitanFX:_step(dt, root, head)
 		if u >= 1 or lod > 0 then
 			m.part.Transparency = 1
 		else
-			m.part.Transparency = 0.45 + 0.55 * u
+			m.part.Transparency = 0.5 + 0.5 * u
 			m.part.Size = m.part.Size.Unit * m.size * (0.6 + 1.2 * u) * math.sqrt(3)
 			m.part.CFrame = CFrame.new(m.from + m.vel * m.t) * CFrame.Angles(0, m.t * 1.5, m.t * 0.6)
 		end

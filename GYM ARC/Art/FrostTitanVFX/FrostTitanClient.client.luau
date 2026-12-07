@@ -66,8 +66,10 @@ Players.PlayerRemoving:Connect(drop)
 -- the statue
 local function statueAdded(d)
 	if d:IsA("Model") and d.Name == "FrostTitanStatue" and d:GetAttribute("Alter") == SKIN and not handles[d] then
-		task.delay(1, function()
-			if d.Parent and d:FindFirstChild("HumanoidRootPart") then build(d, d, { still = true }) end
+		task.spawn(function() -- (streaming: the root part can stream in after the model)
+			local root = d:WaitForChild("HumanoidRootPart", 30)
+			task.wait(1)
+			if root and d.Parent and not handles[d] then build(d, d, { still = true }) end
 		end)
 	end
 end
