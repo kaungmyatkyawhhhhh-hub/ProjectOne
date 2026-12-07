@@ -82,8 +82,14 @@ Not in the video (and why):
 - **Growth Spurt:** the save was at 26%, too far for this session; the Studio recording mode can't be used while another session holds Studio.
 - **Sound:** this PC has no system-audio capture device, so the video is silent. The page allows that. For game sound, re-record with Medal (it captures game audio) and swap the audio in `build.sh`.
 
-## Upload steps (the owner, or the main founder session with the owner's go)
-Not uploaded: posting to the public game page is the owner's call, and rejections count against the 3-per-month limit.
+## UPLOADED (7 Dec 2026, owner's go: "ok upload for me" / "Yes, replace it")
+- The old approved page video (asset 121480471755925) was removed first: the page allows only one video.
+- Uploaded `v2/GYM ARC - game page video v4 fast UPLOAD (under 10 MB).mp4`: the same v4 cut re-encoded to 8.98 MB, 1920x1080, 16.3 s. The browser upload tool takes at most 10 MB.
+- New asset **112700578509025**, status **"Video under review"** (up to 48 h; Roblox says reviews are slow right now). Uploads left: 2 of 3 until 6 Jan 2027.
+- If it's rejected: re-upload the sfx-only v4 (it counts against the quota).
+
+## Upload steps (for the next time)
+Rejections count against the 3-per-month limit.
 1. Open https://create.roblox.com → Creations → GYM ARC (placeId 80031260599632) → the start place.
 2. Find the place's **Videos** section (Creator Hub → Places → place → Videos).
 3. Upload `v2/GYM ARC - game page video v4 fast (game music + sfx, 1920x1080).mp4` (backup: its sfx-only file). It is free. Wait for moderation (up to ~48 h).
