@@ -42,3 +42,37 @@ Cutter fix for this sheet: the navy-halo un-mix now also runs next to enclosed p
 | product | key | id | size | notes |
 |---|---|---|---|---|
 | NorthStar (dev product icon) | north_star | rbxassetid://86847383026581 | 512x512 | `GA_product_north_star`. 8-point star: warm gold gem core, icy-blue crystal points with frost, 2 snowflakes, red ribbon bow at the bottom. Reads inside a circle crop (`preview_northstar.png`). ChatGPT sheet 7 (`raw/passart_sheet7_northstar_raw.png`), same chat + gift style refs. Approved, delivers 512x512. |
+
+## v2 REDO: Gym League style (7 Dec, owner: "ours looks cartoony")
+Recipe: our buff avatar (or one hero object for currency products) in a high-end 3D render, tier-colour rim light + energy back glow, one shared lit-metal frame, chrome wordmark drawn in code (`v2/badge.py`, `v2/icons.py`). Same ChatGPT chat for all 22. Owner fixes applied: frame redone (thin lit metal bevel), all text rebuilt (chrome fill, thin outline, extrusion), smooth high-detail hands. Preview: `v2/preview_v2.png`.
+
+Two images per key, all 512x512, group 33151111:
+- **badge** = `v2/out/<k>.png`: framed, with the wordmark. Use it as the Roblox game pass / dev product icon (Creator Hub).
+- **art** = `v2/art/<k>.png`: transparent, no frame, soft-edged, wordmark kept. Use it in the in-game Store steel card (drawn in code), ScaleType Fit.
+
+| key | badge id (Roblox icon) | art id (in-game card) |
+|---|---|---|
+| auto_rep | rbxassetid://124763594161383 | rbxassetid://136706206556784 |
+| double_exp | rbxassetid://86626342299897 | rbxassetid://83274598928869 |
+| double_coins | rbxassetid://109483442380285 | rbxassetid://126275603398375 |
+| vip | rbxassetid://101643860748341 | rbxassetid://125650057312251 |
+| aura_pack | rbxassetid://110473345392838 | rbxassetid://104612747206941 |
+| holiday_pass | rbxassetid://89705065563270 | rbxassetid://85333737813607 |
+| extra_trainer | rbxassetid://82063875302023 | rbxassetid://114513066627714 |
+| fourth_trainer | rbxassetid://101491325413218 | rbxassetid://118694443338955 |
+| pumped | rbxassetid://100195683845411 | rbxassetid://102915509520376 |
+| bundle_auto_2x | rbxassetid://89455122642170 | rbxassetid://115559130513358 |
+| north_star | rbxassetid://128751406863044 | rbxassetid://121983784177843 |
+| starter_pack | rbxassetid://100026225947143 | rbxassetid://103278970871606 |
+| premium_pack | rbxassetid://104521736361807 | rbxassetid://115366932222566 |
+| coins_s | rbxassetid://138237531401046 | rbxassetid://71094538550963 |
+| coins_m | rbxassetid://82010621047620 | rbxassetid://137338376067702 |
+| coins_l | rbxassetid://81326171231585 | rbxassetid://132943222055099 |
+| shakes | rbxassetid://115962484156431 | rbxassetid://122289741443761 |
+| dna_token | rbxassetid://80190254335479 | rbxassetid://129143362434609 |
+| dna_token_x3 | rbxassetid://131677507419055 | rbxassetid://103881363599623 |
+| cane_pack_150 | rbxassetid://137939765634620 | rbxassetid://111330740382682 |
+| cane_pack_500 | rbxassetid://112329297413683 | rbxassetid://96846167757570 |
+| cane_pack_1600 | rbxassetid://107640115609319 | rbxassetid://139437518046331 |
+
+Moderation at upload: 42 Approved, 2 Reviewing (badge shakes, badge extra_trainer). The v1 ids above are now old once these are wired.
