@@ -8,6 +8,7 @@ LIMITEDS = [[
 	{ key = "AbsoluteZero", product = "Limited_AbsoluteZero", id = 0, price = 799, stock = 100,
 		aura = "AbsoluteZero", drop = "AbsoluteZero", art = "rbxassetid://125380789655331", name = "Absolute Zero", kind = "Aura",
 		text = "An ice aura with its own FROST lift effect: +80% EXP, +30% Spurt Progress, +60% Max Stamina, +25% Auto Rep Speed, Boosts +40% longer. At most 100 will ever exist, and it is never sold again after 2 Jan.",
+		stand = { hero = 125380789655331, neon = "#6FD3F7", stats = "AbsoluteZero", pack = "AbsoluteZeroPack", aura = "AbsoluteZero" }, -- north-star per-drop stand (lift = <id> after the publish; falls back to hero)
 		startsAt = 1797638400, endsAt = 1798848000 },
 	{ key = "AbsoluteZeroHalo", product = "Limited_AbsoluteZeroHalo", id = 0, price = 799, stock = 100,
 		gear = { "AbsoluteZeroHalo" }, hides = {}, drop = "AbsoluteZero", art = "rbxassetid://99723066074983", name = "Absolute Zero Halo", kind = "Halo",
