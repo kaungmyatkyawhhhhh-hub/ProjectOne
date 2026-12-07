@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:25 UTC | Status: WAITING (queued since 05:51; next after north-star) | Doing: nothing in Studio
+Holder: christmas-saturday (Candy Cane Aura + SATURDAY tab) | Since: 2026-12-07 06:31 UTC | Status: WORKING | Doing: Config.Advent/Auras/AuraPrestige, AdventService, AdventClient in Edit; Play render + phone tests
 Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:16 UTC | Status: DONE | Doing: saved v2959 (NorthStarVFX model + Shared.VFX.NorthStarFX, North Star perks: Config.Auras/Limiteds, BoostService, AuraService Starlight, AuraVFX north_star, AuraClient, StoreClient text); Studio in Edit; Test attrs clear; not published; aura icon render still to do
 Holder: leaderboard-70 (TOP LIFTERS panel 30% smaller) | Since: 2026-12-07 06:40 UTC | Status: DONE | Doing: saved v2955 (LeaderboardClient scaleNow x0.7, touch floor 14 px); Studio in Edit; Test attrs clear; not published
 Holder: north-star (North Star boosts + Blender VFX: Config, AuraService/BoostService, NorthStarFX, Store text) | Since: 2026-12-07 06:11 UTC | Status: WAITING (queued after the sessions above) | Doing: Blender + code offline, nothing in Studio
