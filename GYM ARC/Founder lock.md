@@ -4,12 +4,12 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (North Star Christmas recolour + lift-fx kit colours, short hold) | Since: 2026-12-07 10:11 UTC | Status: WORKING | Doing: before shots, recolour, after shots, save
 Holder: store-design v9d | Since: 2026-12-07 10:07 UTC | Status: DONE 10:11 UTC, saved v2999 (Edit, Test* clear). NEXT: north-star recolour | Doing: -
 Holder: store-design v9d (founder review: perk chips back, OWNED corner, AURA BOOSTS panel) | Since: 2026-12-07 10:07 UTC | Status: WORKING (short; Studio was free, north-star idle) | Doing: patch StoreClient, Play PC/phone, save
 Holder: store-design v9 | Since: 2026-12-07 10:05 UTC | Status: DONE 10:40 UTC, saved v2998 (Edit, Test* clear). NEXT: north-star recolour | Doing: -
 Holder: store-design v9 (anime aura card art, rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 10:05 UTC | Status: WORKING (founder call: v9 now, then north-star recolour) | Doing: patch StoreClient, Play test phone/PC, save
 Holder: store-design v9 (anime aura card art, painted rarity frames/badges, Display names, words off the art) | Since: 2026-12-07 09:53 UTC | Status: WAITING (yielded: north-star took it 09:52; I go next) | Doing: patch StoreClient, Play test phone/PC
-Holder: worker north-star (founder ask: North Star Christmas recolour, short hold) | Since: 2026-12-07 09:52 UTC | Status: WAITING (after store-design v9; patch prepared offline) | Doing: recolour NorthStarFX + NorthStar lift kit, before/after shots, save
 Holder: worker lift-fx (1-minute patch: re-run install.luau = ring core flattened + North Star kit in Christmas colours) | Since: 2026-12-07 09:53 UTC | Status: DONE (dropped: north-star re-runs install.luau @64711756 in its recolour hold) | Doing: nothing in Studio
 Holder: worker north-star (North Star v3 mesh VFX + lift-fx kit install) | Since: 2026-12-07 09:37 UTC | Status: DONE 09:51 UTC | Done: saved v2996 (NOT published), Studio in Edit, Test* cleared
 Holder: creator-hub-ids (11 ids + Create Crew 3741042787 into Config.Monetization; Create Crew paid create in CrewService/CrewClient) | Since: 2026-12-07 09:33 UTC | Status: WAITING (queued since 05:52; next after north-star, store-design v9) | Doing: read-only script reads, nothing changed in Studio
