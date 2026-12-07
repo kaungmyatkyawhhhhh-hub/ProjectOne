@@ -1,3 +1,22 @@
-{"model_NorthStarVFX": 134895307953648, "ns_burst_4x4": 73179600584856, "ns_twinkle_4x4": 138694354534250,
- "ns_dust_2x2": 86598969394455, "ns_trail": 99644621298893, "ns_constellation": 136668341235927,
- "group": 33151111, "uploaded": "2026-12-07 06:10 UTC, all Approved"}
+{
+ "model_NorthStarVFX": 134895307953648,
+ "ns_burst_4x4": 73179600584856,
+ "ns_twinkle_4x4": 138694354534250,
+ "ns_dust_2x2": 86598969394455,
+ "ns_trail": 99644621298893,
+ "ns_constellation": 136668341235927,
+ "group": 33151111,
+ "uploaded": "2026-12-07 06:10 UTC, all Approved",
+ "_note": "Decal uploads return a DECAL id; the usable IMAGE id is the child operation's asset (ModerationPending ids list). Use image ids only.",
+ "model_SunStar": 72900332150657,
+ "ns2_glowA": 132807774735603,
+ "ns2_glowB": 135048809444812,
+ "ns2_flareA": 95206565131392,
+ "ns2_flareB": 104881386666180,
+ "ns2_trailA": 79854317084537,
+ "ns2_trailB": 130924528936066,
+ "ns2_sigil": 73015945377896,
+ "ns2_flame_4x4": 100504434810060,
+ "ns2_burst2_4x4": 84482610491136,
+ "uploaded_v2": "2026-12-07 07:00 UTC (render_v2.py, Blender)"
+}
