@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: store-design v9 (owner: frames/LIMITED/fonts basic + anime card art) | Since: 2026-12-07 09:19 UTC | Status: WAITING (next after flat-pills, north-star) | Doing: patch_store_v9_cards.lua + art uploaded, ready offline
 Holder: worker north-star (North Star v3 mesh VFX) | Since: 2026-12-07 09:04 UTC | Status: WAITING (next after flat-pills; queued since 07:05) | Doing: patch ready offline (insert mesh model, NorthStarFX v3, AuraClient 1 line)
 Holder: worker flat-pills (Kit.Tag colour plate + Store perk chips + trainer expand art) | Since: 2026-12-07 09:01 UTC | Status: WORKING | Doing: before shots, Kit.Tag patch, trainer renders, Play phone/1080 checks
 Holder: store-design v8 (Kit.Bar stock bar, live countdown, short Kit.Tag chips; stand Burst; tabs fit with SKINS on) | Since: 2026-12-07 09:08 UTC | Status: DONE | Doing: saved v2990 (NOT published); Studio in Edit, no Test* attributes
