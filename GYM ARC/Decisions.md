@@ -12,6 +12,18 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **TOTAL / RANK**: best squat + bench + deadlift; ranks TINY ... GYM GOD.
 - **MAX OUT / LIFT-OFF**: the record attempt / the 10-minute server contest.
 
+## 2026-12-07 Overhead rank line is 2x bigger (v2936)
+- **Owner:** "u should make the rank label 2x bigger".
+- **Decision:** the rank wordmark row on every overhead name tag is 2x tall (0.38 -> 0.76 studs). The "ALTER n · [CREW]" text keeps its old size, and the name line ("Rong ★2") is unchanged.
+- **Where:** `StarterPlayerScripts.NameplateClient` `build()`/`refresh()`. The BillboardGui grows from 6 x 1.05 to 9 x 1.42 studs (x0.8 for your own tag). Its centre is lifted so the bottom edge stays where it was, and the name sits above with no overlap. The rest-text box width is now chars x 0.45 / 23.7, so the line stays centred. The rank stroke goes from 1.5 to 2.5. MaxDistance stays 80.
+- **Checked in Play (PC 1354x801):**
+  - Close up, GOLIATH is 49 px tall vs 24 px for the rest text, centred under the name, no clipping.
+  - At 30 studs the tag is 134x21 px. It shrinks with distance (sized in studs, not pixels), so it never turns huge in busy spots, and it still hides past 80 studs.
+  - Phone, by measurement, at the normal camera on a 414-px-tall screen: rank about 14 px tall (was about 7), whole tag about 171 px wide.
+- **Not checked:** a real phone screenshot (the device bar needs desktop control, and that request timed out); many players' tags side by side (single-player test).
+- **Don't:** make the tag size in pixels (it would stay big when far away and clutter crowds), or grow the ALTER/crew text with it.
+- **Before/after:** shared notes `rank-tag-before.jpg`, `rank-tag-after-near.jpg`.
+
 ## 2026-12-06 Boosts are their own group, apart from the item bar (v2848)
 - **Owner (screenshot):** "it looks like both of them mixes up like the toolbar and the boosts". The ACTIVE BOOSTS row (6:57, PLUS, PASS, x4.0, BOOST) sat on the item bar's line with the same square tiles, so it read as one bar.
 - **Study (from memory of the games, not replayed today):** Bee Swarm shows buffs as a separate strip of small square icons with stack numbers and a timer sweep, at the top-left, far from the hotbar. Pet Sim 99 keeps active boosts as small icons with timers under them, grouped away from the hotbar. TDS has no boost row; its unit hotbar stands alone. The pattern: boosts are a visually different group (own place, smaller, timer on/under each icon), never one more slot in the hotbar.
@@ -2238,3 +2250,39 @@ Paste the ids into Config.Monetization. Visuals go to offer-design (shared note 
 - **Checked:** "312 / 500 left" was my own test value from 7 Dec, set on the client in Studio. The live number is LimitedService's stock minus real sales, and it reads 500 / 500 now.
 - **Checked:** PC and phone-size (scale 0.62, height 342) screenshots in `Research/offer_design_2026-12-07/ours/v3_*.jpg`.
   - On phone the small aura cards are short (they show head and shoulders) and the pass icons are small. Possible next step: a 3-column grid on phone.
+
+## 7 Dec: loading-screen pass (worker loading-screen, saved v2935 + paintover pass VERSION_TBD, NOT published)
+Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loading_study_2026-12-07/` (grid_after_v2935, before_after_v2935, target_paintover). Kid sims: `Calc/loading_kidsim.py` (+ _results.txt).
+- **Decision:** the safe-inset probe gui carries `GuardSkip` and is kept Enabled.
+  **Reason:** ROOT CAUSE of the off-centre PLAY and the squeezed phone layout: GuiGuard disabled the probe, so its size stayed at a stale 800x600, and the pads came out ~75 units per side.
+  **Where:** LoadingScreen `safeProbe`.
+  **Don't:** let any guard or hide-all loop touch a gui used for measuring.
+- **Decision:** the notch pad is per side (PaddingLeft / PaddingRight apart), clamped 0-80 px, divided by the UI scale.
+- **Decision:** PLAY sits on its own unpadded `center` layer, so it's centred on every device whatever the pads are.
+  **Checked:** centred on phone 2.17:1, 896x414, 844x390, tablet, PC 1080p / 1366 / small / ultrawide.
+- **Decision:** the bar is the Kit.Bar look: near-black inset track, gold fill in its own hue (Kit.Metal recipe), 2 px outline, one sweep per new foot.
+  **Reason:** owner: "another bar that is transparent white on top".
+  **Don't:** bring back the cream highlight, bronze lip or looping sheen.
+- **Decision:** the logo is preloaded alone first. A GYM/ARC text wordmark shows until the image is in.
+  **Reason:** the logo used to wait behind the two big art tiles: no logo for most of the load.
+- **Decision:** hard and heavy, not bubbly.
+  - The logo slams in (1.3 → 1) with a metal clank, and the breathing is gone.
+  - Each new foot clanks a little higher.
+  - PLAY lands (1.45 → 1) with a deep thud.
+  - The sparkle ding is gone.
+  - The height plate has 7 px corners (it was a pill).
+  - SKIP is the kit Quiet button.
+  - Every word has a solid dark outline (it was 0.55 see-through).
+- **Decision (paintover pass):** the tagline and the tip use the heavy italic display font. The tip is centred under the bar. The gold is richer (#E3A72F through the same Kit.Metal recipe).
+  **Reason:** Gemini paintover target (`target_paintover.jpg`). The quality-nerd sim's top tells were the thin regular tagline/tip next to heavy words, and the pale flat gold: tells per load 17.6 → 3.3.
+- **Decision:** the tip hides when PLAY shows.
+- **Checked:**
+  - Studio Play, cached: PLAY at 11.0 s (was 13.2). The floor is MenuReady (server save data) at ~11.7 s.
+  - The loading screen is gone 0.6 s after PLAY is pressed, and the HUD eases in. No flash.
+  - 0 errors.
+  - Impatient-kid sim: 82% → 92% wait for PLAY.
+- **Not checked:**
+  - A real phone cold join (Studio is cached).
+  - A real notch (Studio can't emulate one).
+- **Left:** the key art often arrives late in Studio, and a dark gradient shows until then. That is the top tell left. Next: a tiny low-res art stand-in in the first preload.
+- **Don't:** drop the preloads, AutoPlay or SKIP.

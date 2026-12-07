@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker rank-tag (overhead rank line 2x) | Since: 2026-12-07 02:04 UTC | Status: WORKING | Doing: NameplateClient rank line 2x + billboard size, short hold, Play near/far/phone
+Holder: worker rank-tag (overhead rank line 2x) | Since: 2026-12-07 02:04 UTC | Status: DONE | Doing: saved v2936 (NameplateClient rank row 2x, plate 9x1.42); Studio in Edit; Test attrs clear; not published
 Holder: loading-screen (fix every detail: Kit.Bar gauge, per-side notch, PLAY centred, heavy clanks, logo slam) | Since: 2026-12-07 01:49 UTC | Status: DONE | Doing: saved v2935 (LoadingScreen: Kit.Bar gauge, safe-probe GuardSkip root cause, per-side notch, PLAY on unpadded centre layer, text logo fallback, logo/PLAY slam + clanks, kit SKIP); Studio in Edit; Test attrs clear; not published
 Holder: store-design (Store v3: Robux-only auras, OWNED state, feature card, full-bleed aura art, hero/perks bug, no-id passes) | Since: 2026-12-07 01:39 UTC | Status: DONE | Doing: saved v2931 (Store v3: Robux-only auras, OWNED ribbon, feature card, full-bleed aura art, hero perks bug, no-id passes); Studio in Edit; Test attrs clear; not published
 Holder: worker payer-conversion (honest tricks: need-moment offers, pass ladder, owner counts, daily deal, gifting, keep-it) | Since: 2026-12-07 01:14 UTC | Status: DONE | Doing: saved v2929 (Config.Monetization ladder/deals/gifts/bundle 2/Huge coins, PassSocialService, OfferClient need moments + keep-it + gift notes, UIBus.TooHeavy); Studio in Edit; Test attrs clear; not published
