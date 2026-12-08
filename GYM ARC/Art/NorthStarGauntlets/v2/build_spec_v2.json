@@ -1,0 +1,64 @@
+{
+ "asset": "NORTH_STAR_GAUNTLET_v2",
+ "source": "../sheet/turnaround_v2_chatgpt.png OUTER SIDE, measured by analyse_v2.py (H = fist width = 358 px)",
+ "units": "H = fist width (thumb to little finger) = 1 stud in the glb",
+ "measured_px": {
+  "fist_len": 358,
+  "fist_width": 358,
+  "cuff_len": 300,
+  "neck_d": 248,
+  "white_body_d_max": 334,
+  "band_d": 289,
+  "rim_d": 367,
+  "star_span": 250
+ },
+ "colors": {
+  "enamel": "#F6EFE2",
+  "gold": "#E6B53C",
+  "red": "#D92626",
+  "ruby": "#D41920",
+  "emerald": "#18A84A",
+  "glow": "#FFD36A"
+ },
+ "fist": {
+  "width": 1.0,
+  "thick": 0.95,
+  "knuckle_z": -0.28,
+  "fist_end_z": -0.5,
+  "palm_z0": -0.1,
+  "seg_split_x": -0.02,
+  "plate_z0": -0.22,
+  "plate_z1": 0.42,
+  "plate_halfw": 0.3,
+  "star_r": 0.36,
+  "star_depth": 0.09,
+  "ruby_r": 0.075,
+  "ruby_h": 0.06,
+  "finger_w": 0.215,
+  "finger_gap": 0.02,
+  "stud_r": 0.118,
+  "wrist_w": 0.74,
+  "front_w": 0.84
+ },
+ "cuff": {
+  "neck_r": 0.345,
+  "body_r0": 0.355,
+  "body_rmid": 0.465,
+  "band_r": 0.405,
+  "body_len": 0.37,
+  "cone_len": 0.34,
+  "rim_r": 0.47,
+  "gem_r": 0.095,
+  "gem_h": 0.09,
+  "squircle_n": 2.0
+ },
+ "budget_tris_per_hand": 14000,
+ "gates": {
+  "silhouette_iou_min": 0.9,
+  "views": [
+   "outer",
+   "front",
+   "top"
+  ]
+ }
+}
