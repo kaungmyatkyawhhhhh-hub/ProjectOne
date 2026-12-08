@@ -3671,3 +3671,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Decision 4 (missing SFX):** the treadmill was silent (TreadmillLoop / TreadmillStep empty). Filled with our own synthesised clips (belt whir loop 81851406992524; footfalls 120528244186806, 117988766608861, 84848465976663; group 33151111; `Audio/treadmill_2026-12-08/make_treadmill.py`). Fish Audio not used: the account is Free tier (non-commercial).
 - **Checked:** Config.Sounds requires fine in Play, Ambience group live, 0 script errors. Treadmill clips were still in Roblox review at save time (they play once approved).
 - **Don't:** re-level a sound by guess; batch-measure clips at once (wrong numbers).
+
+### 2026-12-08 Coach Dex shop detail pass (worker dex-shop, v3228)
+- **Decision:** fill the shop with modelled detail (Gemini sheet + Blender pack) and our own assets: mixed shelves + price rails, COLD DRINKS sign, menu board with real Config prices, counter logo/kick plate/case/clutter, gear pegboard, plate pegboard with weight rails, kettlebells. Dex's floating name tag turned off.
+- **Reason:** owner on the close-up: "there no details here". The tag overlapped the jars and the COACH DEX sign already names him.
+- **Where:** Workspace...CoachDexShop.Stock (Detail, JarWall, PriceTags, CounterTop, Gear, Plates); backup RemodelBackup.DexShop_8Dec; files `Art/CoachDexShop/detail/`.
+- **Checked:** Play at the owner's angle, 15 and 30 studs (Santa hat on, no overlap, menu loads); front-ray gate 0 back-facing; silhouette gate.
+- **Don't:** place anything at world x>26.5 behind the counter (window opening) or on the counter's left end (owner's SignIn clipboard).

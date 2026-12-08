@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
-Holder: worker dex-shop (founder TOP: Coach Dex shop "no details") | Since: 2026-12-08 12:46 UTC | Status: WORKING | Doing: detail pack (pegboards, gear wall, counter logo/kick plate/case/clutter, menu board, fridge sign, mixed shelves + price rails), Play check, save (~30 min)
+Holder: worker dex-shop (founder TOP: Coach Dex shop "no details") | Since: 2026-12-08 12:46 UTC | Status: DONE, saved v3228 (Edit, Test* clear, not published) | Done: detail pack (pegboards, gear wall, counter logo/kick plate/case/clutter, menu board with Config prices, COLD DRINKS sign, mixed shelves + price rails), Dex name tag off (overlapped jars; COACH DEX sign names him). Next: free.
 Holder: lighting-sound (worker: game lighting + SFX levels pass) | Since: 2026-12-08 12:31 UTC | Status: DONE, saved v3226 (Edit, Test* clear, not published) | Done: GymMoodClient Starter box covers the back hall (haze thinned, contrast/fill), 28 SFX re-levelled in Config.Sounds, Ambience SoundGroup, treadmill sounds (waiting moderation). Next: free.
 Holder: worker north-star (founder: Gemini aura icon swap + moderation check) | Since: 2026-12-08 12:29 UTC | Status: DONE, saved v3223 (Edit, Test* clear, not published) | Done: header aura tiles = Gemini icon 89193051116794 (muscled avatar + peppermint dragon + star); price backing 74433208632690 + peppermint 127689007012551 approved. Next: free.
 Holder: founder-shift (scheduled) | Since: 2026-12-08 11:58 UTC | Status: DONE (stopped by owner request, Play stopped, shift schedule paused) | Doing: top queue item, first 5 minutes (tutorial steps 03/05/09/12) at 844x390
