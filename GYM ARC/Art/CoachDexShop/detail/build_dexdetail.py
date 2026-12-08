@@ -236,8 +236,8 @@ def logo_plate(prop):
     ring(prop, "PlateRim", 0, R, -0.12, -0.16, 0.42, 0.52, 12)
     cyl(prop, "Hub", 0, R, -0.12, -0.2, 0.3, 10, axis="y")
     cyl(prop, "Hole", 0, R, -0.2, -0.21, 0.12, 8, axis="y")
-    box(prop, "SignDark", -1.15, 1.15, -0.26, -0.18, R - 0.27, R + 0.27)          # label band across the plate
-    for x in (-1.05, 1.05): cyl(prop, "Hub", x, R, -0.26, -0.3, 0.06, 6, axis="y")
+    box(prop, "SignDark", -1.0, 1.0, -0.26, -0.18, R - 0.25, R + 0.25)          # label band across the plate
+    for x in (-0.91, 0.91): cyl(prop, "Hub", x, R, -0.26, -0.3, 0.05, 6, axis="y")
     text_solid(prop, "GYMARC", 0.0, R, -0.36, 0.1, "LetterFace", "LetterSide")
 
 def menu_board(prop, W=6.0, H=1.45):

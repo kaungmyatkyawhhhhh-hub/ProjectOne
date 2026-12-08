@@ -2,7 +2,7 @@ import json, os, shapely
 from shapely.geometry import Polygon, MultiPolygon
 from shapely import affinity
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = {"GYMARC": (0.34, 2.0), "COLD": (0.36, 3.1), "W25": (0.22, 1.3), "W10": (0.22, 1.3), "W35": (0.22, 1.3), "W5": (0.22, 1.3)}
+SPEC = {"GYMARC": (0.3, 1.6), "COLD": (0.36, 3.1), "W25": (0.22, 1.3), "W10": (0.22, 1.3), "W35": (0.22, 1.3), "W5": (0.22, 1.3)}
 def polys(g): return list(g.geoms) if isinstance(g, MultiPolygon) else [g]
 def ring(r): return [[round(a, 5), round(b, 5)] for a, b in list(r.coords)[:-1]]
 raw = json.load(open(os.path.join(HERE, "raw_detail.json"))); res = {}

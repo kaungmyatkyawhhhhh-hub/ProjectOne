@@ -192,9 +192,14 @@ local function logoOn(part, face, size)
 	local ic = Instance.new("ImageLabel") ic.BackgroundTransparency = 1 ic.Image = LOGO ic.ScaleType = Enum.ScaleType.Fit
 	ic.AnchorPoint = Vector2.new(0.5, 0.6) ic.Position = UDim2.fromScale(0.5, 0.6) ic.Size = UDim2.fromScale(size, size) ic.Parent = sg
 end
+local BOXSIZE = { StockBox = { 0.9, 0.7, 0.7 }, StockBoxSmall = { 0.6, 0.5, 0.5 } }
 local function box(prop, x, y, z, yaw, parent)
 	local m = place(prop, x, y, z, yaw, parent)
-	logoOn(m.Card, Enum.NormalId.Front, 0.75)   -- card body bbox front; the importer keeps -Z = shop front
+	local W, D, H = table.unpack(BOXSIZE[prop])
+	local p = Instance.new("Part") p.Name = "BoxLogo" p.Transparency = 1 p.Size = Vector3.new(W * 0.8, (H - 0.3) * 0.9, 0.02)
+	p.CFrame = CFrame.new(w(x, y, z)) * CFrame.Angles(0, math.rad(yaw or 0), 0) * CFrame.new(0, (H - 0.3) / 2 + 0.03, -(D / 2 + 0.012))
+	p.Anchored = true p.CanCollide = false p.CanQuery = false p.CanTouch = false p.Parent = m
+	logoOn(p, Enum.NormalId.Front, 1)
 	return m
 end
 
@@ -231,7 +236,7 @@ for s = 1, 4 do
 		elseif it[1] == "boxS" then box("StockBoxSmall", cx, YC - 0.1, z, 8, wall) end
 		x += e.wd + gap
 	end
-	if s > 1 then place("PriceRail", 1.6, -1.705, z0 or (SHELF_TOP[s] - 0.25), 0, detail, "PriceRail" .. s) end
+	if s > 1 then place("PriceRail", 1.6, -1.705, SHELF_TOP[s] - 0.25, 0, detail, "PriceRail" .. s) end
 end
 
 -- ---------------------------------------------------------------- 2) fridge: COLD DRINKS sign + a mixed drink load
@@ -314,8 +319,8 @@ plate("Plate10", w(4.0, -5.6, 3.5 + 0.66), CFrame.Angles(math.rad(8), 0, 0) * AX
 local gear = group("Gear", detail)
 place("PegboardGear", -7.35, -0.1, 3.2, 0, gear)
 local FACE = -0.145   -- the gear board's tan face (Y)
-place("Bands", -7.75, FACE, 7.25, 0, gear)
-for _, hk in ipairs({ { -8.05, 6.05 }, { -6.65, 7.35 }, { -6.65, 4.4 } }) do place("PegHook", hk[1], FACE, hk[2], 0, gear) end
+place("Bands", -7.75, FACE - 0.05, 7.25, 0, gear)
+for _, hk in ipairs({ { -8.05, 6.05 }, { -6.65, 7.35 } }) do place("PegHook", hk[1], FACE, hk[2], 0, gear) end
 place("Gloves", -8.05, FACE - 0.18, 5.25, 0, gear)
 do -- two lifting belts from Mo's gear corner, hung flat on the board
 	local GC = workspace.Town.PumpShop.Interior.GearCorner
@@ -326,7 +331,7 @@ do -- two lifting belts from Mo's gear corner, hung flat on the board
 	local rel = belt.CFrame:ToObjectSpace(buckle.CFrame)
 	-- the belt's thin axis is Z (1.3 x 3.2 x 0.2); the buckle sits on its front side
 	local front = (rel.Position.Z >= 0) and CFrame.Angles(0, math.pi, 0) or CFrame.new()
-	for i, x in ipairs({ -6.65, -7.15 }) do
+	for i, x in ipairs({ -6.65 }) do
 		local m = Instance.new("Model") m.Name = "LiftBelt"
 		local b = belt:Clone() local k = buckle:Clone()
 		local cf = CFrame.new(w(x, FACE - 0.12 - i * 0.02, 7.3 - 1.6 - (i - 1) * 0.25)) * front * CFrame.Angles(0, 0, math.rad(i == 1 and 0 or 4))

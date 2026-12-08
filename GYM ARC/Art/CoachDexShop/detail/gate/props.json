@@ -183,16 +183,16 @@
    0.0
   ],
   "min": [
-   -1.1500015258789062,
+   -1.0,
    -0.36000001430511475,
    0.018253983929753304
   ],
   "max": [
-   1.1500015258789062,
+   1.0,
    0.0,
    1.8817460536956787
   ],
-  "tris": 727,
+  "tris": 715,
   "parts": [
    "LogoPlate__PlateRed",
    "LogoPlate__PlateRim",
@@ -202,7 +202,7 @@
    "LogoPlate__LetterFace",
    "LogoPlate__LetterSide"
   ],
-  "front_hits": 1169,
+  "front_hits": 1277,
   "back_facing": 0
  },
  "MenuBoard": {
