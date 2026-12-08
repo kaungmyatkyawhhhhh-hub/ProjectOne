@@ -118,6 +118,28 @@ OFFS = json.load(open(OFFS_PATH)) if os.path.exists(OFFS_PATH) else {}
 def mark(m, name):
     _MARKS.append((len(m.v), len(m.f), name))
 
+
+# glowing cutting edges (founder: Blade Ball's blades have white-hot edges): (part name, from, to, radius). Built as one
+# Neon piece Head_Edge that rides the head; each strip is a thin 3-sided prism ROUND the edge line (never coplanar with a
+# face, so no z-fighting), tapering to nothing at the tip.
+EDGES = []
+
+
+def edge_strip(m, p0, p1, r0, phase=0.0):
+    d = (p1 - p0).normalized()
+    u = d.cross(Vector((1, 0, 0)))
+    u = u.normalized() if u.length > 1e-4 else Vector((0, 0, 1))
+    w = d.cross(u).normalized()
+    ring0 = [m.add_v(p0 + (u * math.cos(phase + 2.094 * k) + w * math.sin(phase + 2.094 * k)) * r0) for k in range(3)]
+    mid = p0 + (p1 - p0) * 0.6
+    ring1 = [m.add_v(mid + (u * math.cos(phase + 2.094 * k) + w * math.sin(phase + 2.094 * k)) * r0 * 0.7) for k in range(3)]
+    tip = m.add_v(p1)
+    m.face(list(reversed(ring0)), 'glow')
+    for k in range(3):
+        k2 = (k + 1) % 3
+        m.face([ring0[k], ring0[k2], ring1[k2], ring1[k]], 'glow')
+        m.face([ring1[k], ring1[k2], tip], 'glow')
+
 # skull stations traced from the v2 sheet side view (px): x, top row, bottom row (upper jaw), half-width units
 # (half-widths from the front view, scaled to the side view by the skull height: front 150 px = side 73 px)
 SKULL = [(1236, 266, 334, 0.27), (1290, 250, 330, 0.31), (1340, 238, 318, 0.35), (1368, 236, 312, 0.36),
@@ -248,6 +270,11 @@ def horns(m):
             n = len(pts)
             xs = [s * (x0 + (x1 - x0) * i / (n - 1)) for i in range(n)]
             tapered(m, pts, rpx / 100, 0.025, 6, lambda i, k, g=g: ('gold' if k % 2 else 'gold2') if i >= g else ('white' if k % 3 else 'white2'), xs)
+            P = [Vector((xs[i], Y(px), Z(py))) for i, (px, py) in enumerate(pts)]
+            rg = rpx / 100 + (0.025 - rpx / 100) * (g - 1) / (n - 2)
+            dd = (P[-1] - P[g - 1]).normalized()
+            upv = (Vector((0, 0, 1)) - dd * dd.z).normalized()
+            EDGES.append(('horn%d' % hi, P[g - 1] + upv * rg * 0.95, P[-1], 0.016))
 
 
 def blades(m):
@@ -274,6 +301,7 @@ def blades(m):
             m.face([it, ri, ia], 'white2')
             m.face([it, ib, ri], 'white2' if brow else 'red2')
             m.face([ib, ri, ia], 'white2')
+            EDGES.append(('blade%d' % bi, a + (T - a) * 0.3, T, 0.017))
 
 
 def crest(m):
@@ -370,6 +398,11 @@ def head():
             st.append([[t.y, t.z], [t.y + math.cos(a0) * r0, t.z + math.sin(a0) * r0], [t.y + math.cos(a1) * r1, t.z + math.sin(a1) * r1]])
         dump[k] += [[[p[0] - OFFS.get(k, (0, 0))[0] / 100, p[1] + OFFS.get(k, (0, 0))[1] / 100] for p in tri] for tri in st]
     json.dump(dump, open(os.path.join(HERE, 'gate', 'head_parts_v3.json'), 'w'))
+    global HEAD_EDGE
+    HEAD_EDGE = Mesh()
+    for nm, p0, p1, r0 in EDGES:
+        o = Vector((0, OFFS.get(nm, (0, 0))[0] / 100, -OFFS.get(nm, (0, 0))[1] / 100))
+        edge_strip(HEAD_EDGE, p0 + o, p1 + o, r0)
     return m, tips
 
 
@@ -392,6 +425,7 @@ def run():
     hm, tips = head()
     hm.build('Head', mat, coll)
     head_glow(tips).build('Head_Glow', mat, coll)
+    HEAD_EDGE.build('Head_Edge', mat, coll)
     info['tips'] = [list(t) for t in tips]
     info['pieces'].append({'name': 'Head', 'len': 0.0})
     for i in range(12):

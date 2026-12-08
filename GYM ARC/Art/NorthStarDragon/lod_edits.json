@@ -1,0 +1,34 @@
+[
+ [
+  "local LOD_DIST = 60\n",
+  "local LOD_DIST = 60\n-- v3 phone budget (founder 8 Dec: 6 dragons on screen): other players' dragons update at 30 Hz within NEAR_DIST, at\n-- FAR_HZ out to LOD_DIST, hidden past it. Detail (Neon blade edges, tail trail) only on yours + the near ones.\nlocal NEAR_DIST = 30\nlocal FAR_HZ = 12\n"
+ ],
+ [
+  "\tsparkTpl: BasePart?, sparkBase: Vector3, tailGlow: BasePart?, headGlow: BasePart?, tipA: Vector3, tipB: Vector3,",
+  "\tsparkTpl: BasePart?, sparkBase: Vector3, tailGlow: BasePart?, headGlow: BasePart?, tipA: Vector3, tipB: Vector3,\n\tedge: BasePart?, trail: Trail?, detail: boolean?,"
+ ],
+ [
+  "\t\tlocal far = cam and (cam.CFrame.Position - r.root.Position).Magnitude > LOD_DIST\n\t\tsetVisible(r, not far and q > LOW_QUALITY)\n\t\tif not r.visible then continue end\n\t\t-- others: light version at 30 Hz\n\t\tr.acc += dt\n\t\tif not r.isLocal and r.acc < 1 / 30 then continue end",
+  "\t\tlocal camDist = cam and (cam.CFrame.Position - r.root.Position).Magnitude or 0\n\t\tsetVisible(r, camDist <= LOD_DIST and q > LOW_QUALITY)\n\t\tif not r.visible then continue end\n\t\t-- others: light version, 30 Hz near, FAR_HZ further out; detail (edges, trail) only on yours + near ones\n\t\tlocal near = r.isLocal or camDist < NEAR_DIST\n\t\tif r.detail ~= near then\n\t\t\tr.detail = near\n\t\t\tif r.edge then r.edge.Transparency = near and 0 or 1 end\n\t\t\tif r.trail then r.trail.Enabled = near end\n\t\tend\n\t\tr.acc += dt\n\t\tif not r.isLocal and r.acc < (near and 1 / 30 or 1 / FAR_HZ) then continue end"
+ ],
+ [
+  "\t\temitTail = 0, emitWh = 0,\n\t}",
+  "\t\temitTail = 0, emitWh = 0, edge = nil, trail = nil, detail = nil,\n\t}\n\tlocal ed = model:FindFirstChild(\"Head_Edge\")\n\tif ed and ed:IsA(\"BasePart\") then r.edge = ed end"
+ ],
+ [
+  "\t\ttr.Parent = tg\n",
+  "\t\ttr.Parent = tg\n\t\tr.trail = tr\n"
+ ],
+ [
+  "local function step(dt: number)\n\tlocal cam = workspace.CurrentCamera\n\tlocal q = quality()\n",
+  "local function step(dt: number)\n\tlocal t0 = os.clock()\n\tdebug.profilebegin(\"DragonAura\")\n\tlocal cam = workspace.CurrentCamera\n\tlocal q = quality()\n"
+ ],
+ [
+  "\tstepSparks(dt)\nend",
+  "\tstepSparks(dt)\n\tdebug.profileend()\n\t-- CPU cost of the whole step (all rigs + sparks), ms, smoothed: the phone-budget check reads this\n\tDragonAura.StepMs = DragonAura.StepMs * 0.95 + (os.clock() - t0) * 1000 * 0.05\nend"
+ ],
+ [
+  "DragonAura.OnRoar = nil :: ((Model, CFrame) -> ())?\n",
+  "DragonAura.OnRoar = nil :: ((Model, CFrame) -> ())?\nDragonAura.StepMs = 0\n"
+ ]
+]

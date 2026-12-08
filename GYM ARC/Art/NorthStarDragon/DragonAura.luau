@@ -35,6 +35,7 @@ local UserSettings_ = UserSettings()
 
 local DragonAura = {}
 DragonAura.OnRoar = nil :: ((Model, CFrame) -> ())?
+DragonAura.StepMs = 0
 
 -- tuning (study.md: Leviathan helix ~2 turns, ~1 turn / 6-8 s; ours 1.25 turns, 7 s / turn)
 local TURN_TIME = 7
@@ -44,6 +45,10 @@ local CLEAR = 2 -- studs between any dragon piece and the torso / head
 local HEAD_K = 1.35 -- dragon skull length = HEAD_K x the player's head height
 local SKULL_FRAC = 0.78 -- skull part of the head piece's length (the rest is horns / mane behind the neck)
 local LOD_DIST = 60
+-- v3 phone budget (founder 8 Dec: 6 dragons on screen): other players' dragons update at 30 Hz within NEAR_DIST, at
+-- FAR_HZ out to LOD_DIST, hidden past it. Detail (Neon blade edges, tail trail) only on yours + the near ones.
+local NEAR_DIST = 30
+local FAR_HZ = 12
 local LOW_QUALITY = 3 -- SavedQualityLevel <= this (1-10 scale, 0 = auto) hides it
 local CAM_DIP = 0.35 -- on the camera side the head dips (as a share of the hip-to-head span) so it passes below the face
 -- the 3D Importer brought the meshes in facing +Z (head toward -LookVector): turn each piece round its spine
@@ -72,6 +77,7 @@ type Rig = {
 	halfW: number, width: number, top: number, waist: number, measuredAt: number, torsoR: number, headH: number, headLen: number,
 	light: PointLight?, acc: number, visible: boolean,
 	sparkTpl: BasePart?, sparkBase: Vector3, tailGlow: BasePart?, headGlow: BasePart?, tipA: Vector3, tipB: Vector3,
+	edge: BasePart?, trail: Trail?, detail: boolean?,
 	emitTail: number, emitWh: number,
 }
 
@@ -323,6 +329,8 @@ local function setVisible(r: Rig, on: boolean)
 end
 
 local function step(dt: number)
+	local t0 = os.clock()
+	debug.profilebegin("DragonAura")
 	local cam = workspace.CurrentCamera
 	local q = quality()
 	for ch, r in rigs do
@@ -330,12 +338,18 @@ local function step(dt: number)
 			DragonAura.Detach(ch)
 			continue
 		end
-		local far = cam and (cam.CFrame.Position - r.root.Position).Magnitude > LOD_DIST
-		setVisible(r, not far and q > LOW_QUALITY)
+		local camDist = cam and (cam.CFrame.Position - r.root.Position).Magnitude or 0
+		setVisible(r, camDist <= LOD_DIST and q > LOW_QUALITY)
 		if not r.visible then continue end
-		-- others: light version at 30 Hz
+		-- others: light version, 30 Hz near, FAR_HZ further out; detail (edges, trail) only on yours + near ones
+		local near = r.isLocal or camDist < NEAR_DIST
+		if r.detail ~= near then
+			r.detail = near
+			if r.edge then r.edge.Transparency = near and 0 or 1 end
+			if r.trail then r.trail.Enabled = near end
+		end
 		r.acc += dt
-		if not r.isLocal and r.acc < 1 / 30 then continue end
+		if not r.isLocal and r.acc < (near and 1 / 30 or 1 / FAR_HZ) then continue end
 		local h = r.acc
 		r.acc = 0
 		if os.clock() - r.measuredAt > 2 then measure(r) end
@@ -382,6 +396,9 @@ local function step(dt: number)
 		if r.isLocal then emit(r, h) end
 	end
 	stepSparks(dt)
+	debug.profileend()
+	-- CPU cost of the whole step (all rigs + sparks), ms, smoothed: the phone-budget check reads this
+	DragonAura.StepMs = DragonAura.StepMs * 0.95 + (os.clock() - t0) * 1000 * 0.05
 end
 
 function DragonAura.Attach(character: Model, isLocal: boolean?)
@@ -436,8 +453,10 @@ function DragonAura.Attach(character: Model, isLocal: boolean?)
 		halfW = 1.5, width = 2, top = 2.5, waist = 0, measuredAt = 0, light = nil, acc = 0, visible = false,
 		torsoR = 1, headH = 1.2, headLen = tonumber(model:GetAttribute("HeadLen")) or 3.5,
 		sparkTpl = nil, sparkBase = Vector3.one, tailGlow = nil, headGlow = nil, tipA = Vector3.zero, tipB = Vector3.zero,
-		emitTail = 0, emitWh = 0,
+		emitTail = 0, emitWh = 0, edge = nil, trail = nil, detail = nil,
 	}
+	local ed = model:FindFirstChild("Head_Edge")
+	if ed and ed:IsA("BasePart") then r.edge = ed end
 	-- sparks + trail (v2)
 	local tg = model:FindFirstChild("Tail_Glow")
 	local hg = model:FindFirstChild("Head_Glow")
@@ -458,6 +477,7 @@ function DragonAura.Attach(character: Model, isLocal: boolean?)
 		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
 		tr.Lifetime, tr.LightEmission, tr.FaceCamera, tr.MinLength = 0.35, 1, true, 0.05
 		tr.Parent = tg
+		r.trail = tr
 	end
 	if hg and hg:IsA("BasePart") then
 		r.headGlow = hg
