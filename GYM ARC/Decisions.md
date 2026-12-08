@@ -61,6 +61,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play: join, gym, Leg Press reps, Store, street, 0 game errors; 715 scripts compile; saved v3056, not published. Phone size not checked (MCP can't fake touch).
 - **Don't:** keep backups of whole systems in ServerStorage longer than a few days (delete after the change is approved). Don't build a UI piece and hide it under a newer one: remove the old one. A hidden sign/billboard must not let go of its target each frame.
 
+## 2026-12-08 — Barbell weights = plates only (v3265)
+- **Decision:** on barbells every number is a load your own plates make. `PlateLook.Best(bar, cap, owned)` (biggest owned plate first, both sides equal, sleeve fit) is the one rule: LOAD BEST loads it for your working max (PlateRack.ApplyBest), the zone MAX, the TOO HEAVY "Max N" and the goal line ("Train CHEST to lift <next load plates make> LB") use it, the NEW WEIGHT popup only fires when your plates make a heavier load. The server's Loadout handler drops unowned forged plates and sets the lifting step to the heaviest step <= the plates' total (the old 116-step ladder only picks gains under the hood).
+- **Reason:** owner on live: LOAD BEST gave 337 with no plates; "Train CHEST to lift 341 lb" — old continuous ladder mixed with the plate system.
+- **Where:** Shared.PlateLook (Best, TotalOf), Shared.UI.PlateRack (fromWeight, ApplyBest, BestTotal/BestStep/StepOf, MAX), MachineClient (bars.rack/bars.plateWeight in `bars`: the script is at Luau's 200-local limit), MachineService Loadout.
+- **Checked:** fresh player 45 LB, goal 65; bronze player max 341 -> LOAD BEST 335 (100+45/side), goal 345; REMOVE x3 -> 245 then LOAD BEST -> back; 12,654 logic checks (all barbell machines x plate tiers x steps: plate-made, fits, <= max); 0 errors. Not live-tested on squat/deadlift (fresh Studio profile was in its tutorial) and TOO HEAVY text not forced live.
+- **Don't:** show `tiers[i].weight` for a barbell anywhere; add top-level locals to MachineClient (200 limit).
+
 ## 2026-12-08 — Empty barbell keeps its sleeves (v3262)
 - **Decision:** sleeves, collars and end caps are part of the bar: PlateClient draws them on every barbell even with no plates (`wanted()` keeps an empty list for plateKind "Bar"; far LOD = plain `FarSleeve`; no clamp on an empty bar).
 - **Reason:** owner on live v3244: an empty bar had no sleeve ends; they only appeared after one plate.
