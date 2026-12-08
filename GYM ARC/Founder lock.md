@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker ns-gauntlets (founder: PEPPERMINT dragon v2, sharp spikes) | Since: 2026-12-08 08:01 UTC | Status: WORKING | Doing: ~30 min: 3D-import v2 glb, swap template meshes, Play check, save. Then pings north-star.
 Holder: worker lift-fx (founder: North Star CLAWS v3 = Blender mesh claws + tip VFX, gate vs Blade Ball) | Since: 2026-12-08 07:48 UTC | Status: DONE, saved v3180 (Edit, Test* clear, not published) | Done: GymAssets.NorthStarBig.Claw + NorthStarBig claws runtime (sparks, edge trail, crackle, outline); shows only when Config.LiftFX.northStarCentre = "wings" (live config is "dragon"). Next: store-design (lock free; founder relays, store-design is not in lift-fx's session list).
 Holder: worker north-star (founder: bay SHOWROOM redesign, owner 'i dont think this is good') | Since: - | Status: WAITING (after lift-fx; lift-fx pings) | Doing: ~2 h: back wall to z -124 full width (one roof), showroom centred, windows, machines re-placed, yard front + paths + Cane Shop, live STOCK; shots to founder before release
 Holder: worker north-star (founder: NORTH BAY (a) + matte floor + Edit defaults + bigger header icons) | Since: 2026-12-08 07:30 UTC | Status: DONE, saved v3179 (Edit, Test* clear, not published) | Done: north bay built (stand at the end of the aisle, yard walk + door with arch), matte wood stage + gold inlay ring, Edit defaults = pack, header icons 1.5x, cardio fills spot A. Next: lift-vfx (pinged).
