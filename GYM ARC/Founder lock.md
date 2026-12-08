@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker plates (owner: white plate text + 100+ are rubber) | Since: 2026-12-08 16:17 UTC | Status: WORKING | Doing: upload 17 prints + 14 icons, patch PlatePrints/PlateArt, Play check
 Holder: worker plates (founder: 120/140 high-contrast print) | Since: 2026-12-08 16:01 UTC | Status: DONE, saved v3253 (not published) | Doing: done: 120 black text + white edge, 140 white + dark edge (model + icon)
 Holder: worker plates (founder: re-render plate icons from new models + phone check) | Since: 2026-12-08 15:44 UTC | Status: DONE, saved v3252 (not published) | Doing: done: 14 plate icons re-rendered from new models (PlateArt.Images), phone check
 Holder: worker plates (founder fix: small crisp flecks + matte rubber + saturated colours) | Since: 2026-12-08 15:34 UTC | Status: DONE, saved v3250 (not published) | Doing: done: small crisp flecks, matte rubber, saturated V6Color
