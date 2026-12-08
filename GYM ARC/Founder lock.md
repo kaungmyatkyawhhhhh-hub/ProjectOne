@@ -3,6 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
+Holder: worker north-star (founder: set the 2 new GL icons on the stand header) | Since: 2026-12-08 11:33 UTC | Status: WORKING | Doing: header tile images + close-up vs GL, save (~5 min)
 Holder: worker dex-shop (founder URGENT: Coach Dex sign letters broken) | Since: 2026-12-08 11:52 UTC | Status: DONE, saved v3215 (Edit, Test* clear, not published) | Done: sign mesh v3 (asset 110251039196407): clean watertight letters, closed backer (front was back-facing), all sign MeshParts RenderFidelity Precise; Play-checked 5/15/30 studs + side. Next: free.
 Holder: worker north-star (founder: stand header GL details + NORTH STAR AURA rename + sharp GL icons) | Since: 2026-12-08 11:25 UTC | Status: DONE, saved v3214 (Edit, Test* clear, not published) | Done: grey stock, white price + red Robux icon, soft backing, NORTH STAR AURA rename, gauntlets icon. PAUSED, waiting for the aura icon render (Blender); will retake briefly. Next: free (dex-shop URGENT sign fix first).
 Holder: worker dex-shop (founder URGENT: Coach Dex sign letters broken) | Since: 2026-12-08 11:25 UTC | Status: WORKING | Doing: sign letter mesh fix (RenderFidelity, triangulation, normals), re-import, Play check, save (~25 min)
