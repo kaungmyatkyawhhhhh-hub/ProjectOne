@@ -33,6 +33,33 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play: join, gym, Leg Press reps, Store, street, 0 game errors; 715 scripts compile; saved v3056, not published. Phone size not checked (MCP can't fake touch).
 - **Don't:** keep backups of whole systems in ServerStorage longer than a few days (delete after the change is approved). Don't build a UI piece and hide it under a newer one: remove the old one. A hidden sign/billboard must not let go of its target each frame.
 
+## 2026-12-08 BAR FULL: a sleeve holds only what really fits, plates are never squeezed (v3132)
+Owner: "i could keep adding plates and when its near the end, the distance between plates keep decreasing and i added like 20 plates".
+- **Cause:**
+  - PlateClient scaled every plate thinner once a side had more than 8 (`PlateLook.SplitMax`).
+  - The rack's BAR IS FULL check used a different sum: a single 1.55 room, a 0.01 gap and no hub room, and only with 2+ plates.
+  - LOAD BEST filled up to 24 plates a side.
+  - The server took any list.
+- **Decision:** ONE rule in `Shared/PlateLook`, used by all of them:
+  - `SideRoom` = sleeve 1.81 from SleeveStart+0.09, minus PlateStart 0.2, minus the spring collar 0.12 = 1.58.
+  - `Lay` / `SideLength` / `Fits` / `FitList` lay the plates exactly as the bar draws them: true thickness, the showing face's hub room, `PlateTiers.Gap` between.
+  - Max per side: 7×45, 10×25, 11×10, 13×5, 7× forged 100-120, 6× forged 140-240.
+- **Where each part applies the rule:**
+  - **PlateRack:** a plate that doesn't fit is refused with "BAR FULL" (zone line + kit toast "Tap REMOVE to take a plate off"), and its card is greyed. LOAD BEST (fromWeight) stops at full.
+  - **PlateClient:** no scale. It lays the plates with `PlateLook.Lay`, adds a dark spring collar ("Clamp") right after the last plate, and draws only `FitList` for old or other players' lists.
+  - **MachineService "Loadout":** keeps the first plates that fit and drops the rest. Bought plates stay owned; only what's on the bar is limited.
+- **Checked:**
+  - Every machine: all 33 plate bars across Gym, ProGym, Powerlifting and Gem.
+  - The stock "idle" split only overflows on the top tiers of PL*/Gem* bars, and that is now trimmed by FitList.
+  - A maxed player still reaches every top tier: 6×240 a side = 2925 lb against the 1943 lb top tier.
+  - Play:
+    - Deadlift: 16 taps of 5 lb gave 13, the card greyed, the gaps all 0.025, and the collar right after the last plate.
+    - Squat rack: 10 taps of 45 gave 7 and the BAR FULL toast.
+    - Remote spam of 20×45: the server kept 7.
+    - Output: 0 errors.
+- **Don't:** never scale a plate to fit again, and never count plates with a second formula. Use PlateLook.Fits.
+- Screenshots: `GYM ARC/Screenshots/2026-12-08 bar full plate cap/`.
+
 ## 2026-12-07 lift-fx: DUMBBELL BLACK PARTS ARE GLOSSY BLACK STEEL (owner, saved v3035)
 - **Decision:** every dumbbell's black heads are Metal + MaterialVariant GA_Chrome, colour #24242A, Reflectance 0. That covers 285 rack heads in every gym rack (Starter, Pro, Powerlifting, Beach, Gem Mine, Golden Era, VIP/Members spots, the Genetics room rack) and the yard's IceDumbbell iron. The held dumbbells' plain (untiered) heads also change (MachineService dumbbellModel). Tier-coloured heads, chrome handles, gold rings, plates and rack frames are unchanged. Each changed part keeps its old look in the attribute `PreGloss`.
 - **Reason:** the owner first asked for "the black part of dumbbells should be matte", then said "nvm make them reflective": polished black steel with a crisp highlight.
