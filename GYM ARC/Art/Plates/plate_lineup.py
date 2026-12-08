@@ -14,7 +14,8 @@ exec(compile(src, "plate_gates_v2", "exec"))
 FORGED = {100: "#B4562A", 120: "#C9D0DA", 140: "#E3A81B", 160: "#4F72C2", 180: "#B3122B", 200: "#1A9FD0", 220: "#6B3FD0", 240: "#4F6130"}
 FS = {}
 for k, (lb, d) in enumerate(((100, 2.5), (120, 2.58), (140, 2.66), (160, 2.74), (180, 2.82), (200, 2.9), (220, 2.98), (240, 3.06))):
-    FS[lb] = (d, round((0.080 + 0.003 * k) * 2.4, 4))
+    FS[lb] = (d, round((0.080 + 0.003 * k) * 2.4 * 1.05, 4))   # (8 Dec: every plate x1.05 thick)
+SIZES = {k: (d, round(t * 1.05, 4)) for k, (d, t) in SIZES.items()}
 OUT = os.path.join(HERE, "check")
 
 def mat(ob, kind, lb, hexcol, metal_min=0.0):
