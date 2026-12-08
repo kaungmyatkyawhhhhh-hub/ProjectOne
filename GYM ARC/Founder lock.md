@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (founder: owner "3 boards not levitating or facing my camera, client sided") | Since: 2026-12-08 15:05 UTC | Status: WORKING | Doing: StandV6Client boards bob + yaw-face camera, client only, 2-client test
 Holder: worker plates-vip (owner: empty bar has no sleeves; sleeves/collars/end caps always drawn) | Since: 2026-12-08 15:04 UTC | Status: WAITING (after tutorial-plates, north-star, ui-polish, plates) | Doing: ~15 min: PlateClient only (wanted(): Bar keeps an empty list; build(): far empty bar = plain sleeve). Note for plates worker: I don't touch PlateLook thickness/meshes; sleeves keep their sizes.
 Holder: tutorial-plates (founder: owner "does the tutorial teach the plate system") | Since: 2026-12-08 14:30 UTC | Status: WORKING | Doing: new-player play at phone, one plate hint beat on Flat Bench, Dex plate shop pointer
 Holder: worker plates (owner 8 Dec: pattern round plate rims + every plate x1.05 thick) | Since: 2026-12-08 15:01 UTC | Status: WAITING (after tutorial-plates) | Doing: 17 meshes rebuilt (rim UVs + x1.05), Open Cloud uploads only; then swap MeshIds + PlateLook.Thick 2.52 + Play checks
