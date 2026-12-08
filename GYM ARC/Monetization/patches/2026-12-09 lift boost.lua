@@ -65,6 +65,7 @@ end
 -- (no paid ask before the core loop). Only this button: never a popup or card.
 do
 	local MarketplaceService = game:GetService("MarketplaceService")
+	local Monetization = require(Shared.Config.Monetization)
 	local Boosts = require(Shared.Config.Boosts)
 	local okP, ShopPrices = pcall(require, Shared.ShopPrices)
 	local cfg = Monetization.LiftBoost or {}
