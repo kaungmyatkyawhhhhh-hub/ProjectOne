@@ -15,6 +15,11 @@ The owner left the PC on overnight and can't answer: "Do all of these step by st
    - Up to 2 ECU picks: "u can choose Stage 3+Flame tune but u cant do Stage 1+ Stage 3".
    - So one stage plus Flame Tune is allowed. Two stages together are not.
 
+8. **Lights** (owner, 8 Dec morning: "dont forget to make the headlights and taillights and turn siginal work. The headlights looks so bad rn can u fix it and make every car have headlights and taillights").
+   - Found so far: 58 car models have their own lamp parts. Only `lambrini_urus` (swapped for the Urus P) has none.
+   - Ten have no taillight part: the SVJ 63, the LP700 / SV door versions, the 3 Veyrons and the 3 Chirons.
+   - Still to look at: the night look in Play, and the traffic cars.
+
 Progress is logged under each item as it is done.
 
 ## Log
@@ -61,4 +66,20 @@ Progress is logged under each item as it is done.
   - **Waiting for Studio:** upload + `DoorsApply` + `Config.Doors` + a Play check for the 10 above.
   - **Next:** cars with no door job yet. The 330i and DBX have welded doors too: the BRZ method works but takes about an hour per car.
 - **Studio (8 Dec, morning):** it never finished opening overnight (stuck at 734k instances, then Roblox 503 errors). It closed by itself at ~07:30 and was reopened at 07:36.
+- **8 Dec morning, in Studio (reopened 07:51 after 1 retry):**
+  - **Lost overnight and redone:** the 5 JDM car models, the GC8 / GDB doors and the script sync.
+    - Studio's saves had failed with "Internal server error", so Team Create kept only the earlier work.
+    - Redone from the same uploads; saved v2579.
+    - Lesson: save right after each big change, and check the save really says "Saved".
+  - **Code synced** (all checksums match): Cars, CarMeta, Config, PartData, PlayerData, CarFinish, CarLamps, Windscreens, CustomsClient, Driving.
+    - So the ECU 2-pick, the flames, the 86 parts, the 24 colours and the colour wheel (image 122969265570789) are now in Studio.
+  - **Doors fitted (v2580):** CT9A, CZ4A, CP9A Champion, Supra, BRZ, GC8, GDB, 12C, 599, 350Z, Continental, SL65 (`Config.Doors` on).
+    - Checked in Edit with the doors swung open: all open the right way; the 12C's are butterfly doors like the real car.
+    - Pictures: `2026-12-08 Doors - 12C butterfly and Supra (Studio).jpg`, `2026-12-08 Doors - BRZ (Studio).jpg`.
+  - **Lamp bug found and fixed (v2582):** the 5 new imports' lamp parts were solid grey plastic. The other cars' are white Neon, 90% see-through, with no shadow or collision, so on the new cars the lamps would have shown as grey blocks and never lit.
+    - All 10 models (with and without doors) are now set up like the rest.
+    - Also every part is now double-sided, like the finished cars.
+  - **Play can't run on this PC** (Studio + Play run out of memory; the game scripts time out and the MCP loses the game). None of the synced code showed an error at startup. Not driven: doors in use, flames, ECU screen, colour wheel, the lights at night.
+  - **Optima Werkz:** the streets are there; both buildings are built by the game in Play, so in Edit they are empty pads.
+  - **Green Auto:** built and matching the photos (white fascia, green lettering, open shed, luxury cars nose-out). It is pushed back from the road on a raised slab because the map's roads are drawn wider; picture `2026-12-08 Green Auto showroom (Studio).jpg`.
 
