@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker dex-shop (founder: real 3D storefront sign) | Since: 2026-12-08 10:57 UTC | Status: WORKING | Doing: swap shop mesh (no flat plaque), place the Blender sign (3D letters, emblem, bulbs, rods), close-up + spawn shots, save (~20 min)
 Holder: worker dex-shop (founder: sign lamp + width) | Since: 2026-12-08 10:36 UTC | Status: DONE, saved v3206 (Edit, Test* clear, not published) | Done: pendant moved x 24.8 -> 30.5 off the sign line; no room for a 3rd bay (reported). Next: free.
 Holder: worker ns-gauntlets (founder: dragon v3b edges + phone budget) | Since: 2026-12-08 10:25 UTC | Status: DONE, saved v3205 (Edit, Test* clear, not published) | Done: Head_Edge Neon blade edges in the template, DragonAura LOD (30 Hz near / 12 Hz far / hidden past 60, edges+trail near only) + CPU fixes (spark pool, path index, quality cache) + on-device budget guard; 6-dragon bench 0.38 ms Studio CPU. Next: free.
 Holder: worker dex-shop (founder: Coach Dex big shop, Blender kit, move right) | Since: 2026-12-08 10:16 UTC | Status: DONE, saved v3202 (Edit, Test* clear, not published) | Done: CoachDexShop storefront placed at x 20.5 (old desk + booth in RemodelBackup.DexShop_8Dec), Quests.CoachSpot moved, Play: E opens COACH DEX. Next: free.
