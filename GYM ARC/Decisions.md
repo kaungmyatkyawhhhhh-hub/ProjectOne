@@ -3376,3 +3376,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - IoU 0.90 on the head;
   - a video next to a Blade Ball creature aura;
   - a phone frame-time check (Studio ran at about 47 fps overall).
+
+## 2026-12-08: the gauntlet fist replaces the hand, never adds length (owner, worker ns-gauntlets, saved v3176)
+- **Decision:** in Shared.Gear fitGauntlet:
+  - The fist's length = the visible hand's length (LEN_K 1.0). It is measured over the template's real knuckle end (fistMin), not ±0.5.
+  - The knuckles sit 0.02 below the hand's bottom (TIP_LOW).
+  - A big forearm makes the fist wider and deeper (k), never longer.
+  - The star and ruby keep a uniform scale.
+  - The cuff still overlaps up the forearm.
+- **Reason:** the owner said "also the gauntlet makes my arm look so long". The fist hung below the hand, toward the knee: shoulder-to-tip was +27%.
+- **Checked:** Play, front view, shoulder to tip along the arm: muscled player +0.7%, default R15 +1.0% (limit ±5%). Image: `Art/NorthStarGauntlets/v2/gate/armlen/before_after.jpg`.
+- **Don't:**
+  - Don't size the fist's length by k or by the forearm.
+  - Don't hang the wrist ring below the forearm muscle (the old WRIST_MUSCLE).

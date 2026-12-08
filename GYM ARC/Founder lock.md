@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker ns-gauntlets (founder: gauntlet arm-length fix, owner "makes my arm look so long") | Since: 2026-12-08 UTC now | Status: WORKING | Doing: ~25 min: refit fist to hand length in Gear fitGauntlet, Play front view muscled + default, save
+Holder: worker ns-gauntlets (gauntlet arm-length fix) | Since: 2026-12-08 UTC | Status: DONE | Doing: saved v3176, Edit, Test* clear, not published. Next: whoever is queued (store-design / lift-fx).
 Holder: worker lift-fx (founder: North Star CLAWS v3 = Blender mesh claws + tip sparks/edge trail/crackle, gate vs Blade Ball) | Since: - | Status: WAITING (after north-star's bay hold; north-star pings) | Doing: ~30 min: insert 81583227787066 + run claws_v3/install_claws.luau, Play close-ups vs Blade Ball, save. Then pings store-design.
 Holder: worker north-star (founder: swirl stars gold + light, deeper red swirl discs) | Since: 2026-12-08 06:58 UTC | Status: DONE, saved v3171 (Edit, Test* clear, not published) | Done: swirl stars gold Neon + light, discs deep red/white. Next: ns-gauntlets (pinged).
 Holder: worker north-star (founder: NORTH BAY (a) + matte floor + Edit defaults + bigger header icons) | Since: - | Status: WAITING (after ns-gauntlets; ns-gauntlets pings) | Doing: ~60 min bay build
