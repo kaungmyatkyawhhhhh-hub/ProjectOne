@@ -1,0 +1,39 @@
+# patch v12t plan (store-design, next hold after plates-vip + north-star v7)
+
+Owner items (8 Dec, via founder):
+1. "if the text dont fit rn, it goes to the unfitted text for like 300 millisecond"
+2. "the texts here like 2x EXP and stuff keeps flickering and its annoying"
+3. "there is still so many placeholders in the shop (the golden yellow frame label with gradient)"
+4. "this dont look like blade ball's style" (Buy + Gift pair)
+5. "i can almost not see the robux icon"
+
+## Root causes found (read-only, v3136)
+- Kit.Fit sets `TextSize = maxSize` at once, then measures in the NEXT layout step (GetTextBoundsAsync yields, so it can't be
+  synchronous). A label not laid out yet retries every 0.25 s = the ~300 ms unfitted flash.
+- Every Store refresh (coin ticks) calls Kit.Fit again on the same labels (StoreClient `label()` helper, the aura card
+  `Kit.Fit(name, name.TextSize, 9)`), which snaps them back to full size for a frame = the flicker on 2X EXP etc.
+- The AURA BOOSTS list destroys and rebuilds all rows on every refresh.
+- Kit.Slab Gold/Green/Grey/Red/Navy use the ChatGPT pill art (SLAB_ART12: outline ring, lip, gloss). Kit.GiftTile is ChatGPT
+  art (black ring). Blade Ball: flat slab, 15 deg, 3 px corners, no border/lip/gloss, faint stripes, white FredokaOne text
+  stroked in the slab's own ink.
+- The Robux icon everywhere is one image: `Config.UI["robux"]` (132174906835375), a thin outline glyph.
+
+## Fixes
+- Kit.Fit: first fit hidden (TextTransparency + UIStroke stashed, restored only if still 1) until measured; refits keep the
+  fitted size (shrink-only at once); Text change on a never-fitted label re-hides; not parented / not laid out = retry, after
+  20 tries show anyway. Viewport refit: immediately + again at 0.1 s. Check Layout.Set writes at once (else show after it).
+- StoreClient AURA BOOSTS rows: signature (aura id + owned) -> rebuild only when it changes.
+- Kit.Slab FLAT12 styles with the new art (Art/UIKit/flat_8dec/ids.md): Gold (#FFE654->#FFC000, ink #452300, slab15),
+  Green price bar (#65ED32->#23B817, ink #10270B, bar5), Grey (slab15), Red tag (#FF1828, slab15, no stripes), Navy timer
+  (#142F5C, bar5), Blue single (#3FA2FF->#1C6FE0, ink #06204A, slab15). Upright FredokaOne, stroke 7%.
+  SetSlabStyle swaps image + colours + ink. Cane-row styles (*Cane, *Half, BlueSquare) stay (owner-approved mock).
+- Kit.GiftTile: tile5 body tinted like its slab, solid gift icon (fill + ink outline), white "Gift" upright, ink stroke.
+- Robux: `Config.UI["robux"]` -> robux_fill 121957453759639; Pieces.Icon("robux") gets an "Ink" child (robux_outline
+  98904863126055) tinted dark; icon 90% of text height in Kit.Slab.
+- Gold placeholders: inventory in Play (BEST SELLER bestTag Kit.Badge, 1/6 SET chip, hero GIFT button, Kit.Tag gold
+  pills: MOST BOUGHT / Badge / LIMITED / perk pills) -> Kit.SlantTag / flat badge (tile5/bar5 art), before/after close-up grid.
+
+## Verify
+- video_capture ~10 s with coins ticking on PASSES + AURAS, every tab switch, a live resize: no frame with unfitted or
+  blinking text (frame-diff per label crop).
+- Mock vs Blade Ball: Art/UIKit/flat_8dec/mock_vs_bladeball.png; in-game crop beside it at 844 and 1920.
