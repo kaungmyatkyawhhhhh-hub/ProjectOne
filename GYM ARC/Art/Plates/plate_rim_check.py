@@ -24,7 +24,7 @@ if not os.environ.get("NOGATES"):
     for kind, table in (("bumper", BS), ("forged", FS)):
         for lb, (d, t) in table.items():
             bpy.ops.wm.read_factory_settings(use_empty=True)
-            print("TOPO", kind, lb, topo(load(path(kind, lb), d, t)))
+            print("TOPO", kind, lb, topo(load(path(kind, lb), d, t), 0.86 if kind == "forged" else 0.59))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def plate(kind, lb, loc, rot_z):

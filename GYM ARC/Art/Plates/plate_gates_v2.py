@@ -29,13 +29,13 @@ def load(fbx, d, t):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return ob
 
-def topo(ob):
+def topo(ob, face_frac=0.59):  # (8 Dec) face_frac: the face the letters sink into, as a share of the half thickness (forged: 0.86)
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     open_e = [e for e in bm.edges if len(e.link_faces) == 1]
     nonman = [e for e in bm.edges if len(e.link_faces) > 2]
     # open edges allowed only at the letters' sunk base (x below the band face)
-    bad_open = [e for e in open_e if not all(v.co.x * (1 if v.co.x > 0 else -1) < ob.dimensions.x * 0.5 * 0.59 for v in e.verts)]
+    bad_open = [e for e in open_e if not all(v.co.x * (1 if v.co.x > 0 else -1) < ob.dimensions.x * 0.5 * face_frac for v in e.verts)]
     # coplanar overlap between islands: group faces by rounded plane, then test 2D bbox overlap across islands
     islands, seen = {}, set()
     idx = 0
