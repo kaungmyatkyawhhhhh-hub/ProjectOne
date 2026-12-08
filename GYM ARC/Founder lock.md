@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: prepublish-playthrough (founder: final pass new+mid player, phone+PC) | Since: 2026-12-08 13:45 UTC | Status: WORKING | Doing: Play tests, small fixes only
+Holder: prepublish-playthrough (founder: final pass new+mid player, phone+PC) | Since: 2026-12-08 13:45 UTC | Status: DONE, saved v3241 (Edit, Test* clear, not published) | Done: 2 small fixes (RollNow card hides under roll reveal/windows; Store SET chip off the 1ST BUY seal). Report: Leg Press camera inside frame, stats labels under hotbar on phone. Next: free.
 Holder: worker fps-lag (founder: owner "players still lagging in fps", measure + cut frame time) | Since: 2026-12-08 13:09 UTC | Status: DONE, saved v3236 (Edit, Test* clear, not published) | Done: NpcSantaHats refit loop fixed (176 instances/s replicated, net 10-15 -> 0.5-3 KB/s), Theme.Pulse hidden-screen skip, LiftViewClear decor grid, HatWiggle rest skip. Next: north-star.
 Holder: north-star (founder: dragon v5 install, no limbs) | Since: 2026-12-08 13:30 UTC | Status: DONE, saved v3237 (Edit, Test* clear, not published) | Done: NorthStarDragon v5 installed (asset 85722314303572, 3,028 tris, 17 parts), v3 in Backups, Play shots idle/rep/crit. Next: free.
 Holder: ui-polish (founder: Genetics boost row + multiplier text) | Since: 2026-12-08 13:09 UTC | Status: DONE, saved v3234 (Edit, Test* clear, not published) | Done: Genetics takes Kit.TakeScreen (boost row + HUD step aside, back on close), cell multiplier/name fixed kit size (same ratio at 7 sizes). Next: free.
