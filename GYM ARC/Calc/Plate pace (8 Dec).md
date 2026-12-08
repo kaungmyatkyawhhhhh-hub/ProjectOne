@@ -50,3 +50,24 @@ A weaker player (multiplier 20) takes 7 → 87 min a tier (256 min total), still
 
 ## Saves
 No EXP is changed. Lower gates only unlock steps earlier. Owned plates and coins stay as they are. Players already on plates get more EXP per rep from the plates they own, which is the point of the fix.
+
+## Against the owner's reference game
+Owner: "2 mins of gameplay for 1k exp ... 10 mins its like 10k exp then 1 hour its like 250k exp".
+- **Scale.** Our numbers are about 10⁵ × bigger, so the reference is multiplied by ONE factor (×1.03e5, a log least-squares fit to AFTER over 2–60 min). Only the shape is compared.
+- **Axes.** x = minutes of lifting since the plate phase began. y = EXP earned since then.
+- **Script.** `plate_pace_chart.py` writes `check/plate_pace_chart.png`.
+
+![[check/plate_pace_chart.png]]
+
+**Growth power** (d ln EXP / d ln time):
+
+| Window | Reference | Before | After |
+|---|---|---|---|
+| 10 → 60 min | 1.80 | 0.68 | 1.56 |
+| 60 → 240 min | 1.80 | 0.67 | 1.20 |
+
+- **Before:** a wall. EXP grows slower than time itself.
+- **After:** it rides the reference curve, and each plate lands on it, about 1.5× the wait of the previous one.
+- **Past 240 LB** (≈76 min) it bends, only because 240 is the last plate for now. Any later plate (260+) continues the same two rules: gate ×2, plate EXP ×1.9.
+
+Early game: GS1–GS6 land at 2 / 7 / 12 / 17 / 22 / 27 min. These are the owner's 5 Nov Targets, unchanged; at our scale that is about 25k → 310k EXP per muscle.
