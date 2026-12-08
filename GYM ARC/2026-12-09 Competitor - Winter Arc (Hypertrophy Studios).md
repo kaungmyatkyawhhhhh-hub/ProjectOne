@@ -200,3 +200,17 @@ What really happened, in order:
   - **Premium row:** Viral Boost, Champion Crate, $50k, "Winter Arc Legend" title, an Aurora Plate (mythic).
   - **Level 40 = LIMITED capstones** with PERMANENT power: free Frost Grip Chalk (+15% strength forever); premium Winter Arc Crown (x1.5 strength & muscle forever).
   - The long chase ends in a forever bonus. That's the hook.
+- **Pass QUESTS tab** (owner shot): 6 quest rows, each with a difficulty tag, a bar, PASS PTS and a SWAP button.
+
+| Quest | Difficulty | Points |
+|---|---|---|
+| Pull day: 2 pull sets | Easy | +5 |
+| Train for 8 minutes | Easy | +5 |
+| Move 3000 kg of total volume | Medium | +12 |
+| Grind out 20 sets | Hard | +25 |
+| Go heavy: 12 sets at 85%+ intensity | Extreme | +50 |
+| Full body: train 4 different categories | Daily x2 | +50 |
+
+  - Footer: "finish a quest and a new one takes its place · one free swap every 10 min · daily challenge = double points, new every day".
+  - Level 2 needs 15 pts. The quests push variety (pull day, 4 categories, heavy sets), not just time.
+  - Points come only from playing; Robux skips levels (49 / 199).
