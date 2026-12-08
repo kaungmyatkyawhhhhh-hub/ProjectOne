@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: store-icons (founder: owner 'double click Auto Rep buy' + Starter Pack close X + Premium pack art) | Since: 2026-12-08 17:18 UTC | Status: WORKING | Doing: StoreClient one-click Buy; StarterPackClient close + Premium cluster art
+Holder: store-icons | Since: 2026-12-08 17:18 UTC | Status: DONE | Doing: one-click card Buy (StoreClient), Starter card red X + unfold fix, Premium cluster art; saved v3274, Edit, Test* clear, not published
 Holder: ui-polish (founder: admin panel better + updated; side column order bug) | Since: 2026-12-08 17:04 UTC | Status: DONE, saved v3271 (Edit, Test* clear, not published) | Done: admin panel rebuilt (6 area tabs, player picker, 30+ server-checked logged tools) + side column always SHOP, TRAINERS, ITEMS, STATS, MENU. Next: store-pass-hero.
 Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: DONE, saved v3267 (Edit, Test* clear, not published) | Done: GymBannerClient (gym name + x<mult> GAINS from config, 2 s, TopClaim-gated). Next: plates-too-heavy.
 Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Since: 2026-12-08 17:01 UTC | Status: WAITING (founder order: after north-star, ui-polish, store-pass-hero) | Doing: PlateTiers gateExp x2 + GainsPerTier 1.9, Machines plate step gains; Play fresh + late save

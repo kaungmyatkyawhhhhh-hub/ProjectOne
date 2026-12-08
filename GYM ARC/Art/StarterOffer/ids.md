@@ -11,3 +11,4 @@ Made by the store-design worker. Content icons: ChatGPT (Gemini at its limit), o
 | rays | rbxassetid://100331900688423 | 10 soft white rays, tint with ImageColor3 |
 | glow | rbxassetid://124004657230547 | soft radial white glow, tint |
 | pedestal | rbxassetid://93037653070972 | dark steel display disc, gold rim (Store hero stage) |
+| premium_cluster | rbxassetid://91802922627376 | Premium Pack cluster: roll token, DNA, coins, shakes (make_premium.py); side card + window |
