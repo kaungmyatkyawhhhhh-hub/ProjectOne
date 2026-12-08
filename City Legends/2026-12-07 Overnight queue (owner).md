@@ -114,4 +114,12 @@ Progress is logged under each item as it is done.
   - **Doors so far:** 22 of the 57 car models on sale open their doors.
     - Still without doors: 35 models (the CP9A's are built but off). Most have no Blender file on this PC, so they need rebuilding from their import files first.
     - The DBX is parked (messy mesh).
+  - **More doors (8 Dec, v2617):** GT-R (2010), R34, M4, M3 E92, M5 E60 (4 doors), M5 F90 (4 doors), GT3 now open their doors. Doors so far: **29 of 57**.
+    - New way to cut welded doors: trace each door's shut line on a side render, then cut the body along that outline (`tools/doors_poly_job.py`). Clean edges, no jagged strips.
+    - Found and fixed: the cuts were making the paint look crumpled (lost smooth shading). Every door car is now rebuilt with the smooth paint kept, including the 330i and the three R8s that were already in.
+    - The 330i's rear door edge was rough: recut along its traced outline, now clean.
+    - New gap check (`holes2`): looks for real see-through gaps round each closed door. All of them show 0, except 2 tiny spots in the 330i's wheel arch.
+    - Checked in Studio with the doors swung open (E60, GT3): clean, the opening shows the black door jamb, nothing invisible.
+    - Tool lessons: after a knife cut, copy the old smooth shading back on (else crumpled paint); never cut the same plane twice (thin slivers spoil the shading); loose body pieces inside a door's box get taken with the door unless the job says not to (`poly_only`, `keep_box`).
+  - **Next:** Bentayga, then the SLS (gullwing), then the cars that only have pack import files.
 
