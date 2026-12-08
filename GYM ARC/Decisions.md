@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 8 Dec 2026: Christmas CLIMB tab rebuilt (owner: "this look awful") (v3140)
+- **Decision:** the Climb tab is three EQUAL cards (Rewards card build), each with a STEP ribbon (Kit.RarityTag), the prize big on a lit stage with a snow mound, name, perk, bar and button. Card states: NEXT goal = ice frame glow + gold price; affordable = green BUY; later = light dim + dark Flat button with a lock; owned = WEAR / EQUIP. Chevrons sit between the cards, and ONE altitude track has nodes under the card centres (the fill is piecewise, so node n lights at step n's canes). The page gets a solid frosty backing. Kit.HudAside now hides each HUD part outright after it fades.
+- **Reason:** the owner's shot showed a staircase of three heights with a dead top-left, floating prizes, three same-yellow buttons, a see-through body, and the hotbar showing under the window. The target was a ChatGPT paintover of that shot (`Art/WinterLegend/climb_redesign/climb_paintover_target_v1.png`).
+- **Where:** AdventClient (the Climb section) and Kit.HudAside. Patch + notes + shots are in `Art/WinterLegend/climb_redesign/`.
+- **Checked:** audit at 9 sizes (844x390 to 1920x1080, plus 640x480 and 1376x1032), switching devices with the window open: nothing under a button, nothing outside the panel, perk + bar shown on every size. Shots at 1920 and 844, plus Store vs Climb at 844 (`climb_vs_store_844.jpg`).
+- **Don't:** go back to stepped card heights or one button colour for every state. Don't rely on Theme.FadeWindow alone to hide a HUD part (strokes stay).
+
 ## 8 Dec 2026: Christmas window holds at every screen size (v3115)
 - **Decision:** every card in the CHRISTMAS window (Rewards/Winter Shop, Climb, Saturday, Present, Calendar) and the HOW? card uses reserved rows placed from the card's BOTTOM (button, then the description or bar, then boost, then name); the picture fills what is left. Text uses TextScaled + UITextSizeConstraint. Frames re-lay out on every AbsoluteSize change; a row with no room hides (lowest value first). The CANDY CANES pill's UIPadding moved from the pill to its row, so Kit.Badge's gloss spans the whole pill (one shape).
 - **Reason:** owner: "everything always change when my resolution change". The rows were fixed pixel Y offsets from the top while the buttons are anchored to the bottom, so a shorter card slid the Santa Hat description under WEARING and the bars under 200/750. The padding pushed the pill's gloss in 15 px from each end, so it read as two shapes.
