@@ -57,6 +57,23 @@ local function rigOf(gear: Model)
 	light.Color, light.Range, light.Brightness, light.Shadows = GOLD, 6, 0.6, false
 	light.Parent = at
 	rig.light = light
+	-- (founder 8 Dec, v2) the star's soft glow is a billboard flare, not mesh strands: sized to the fitted star, depth-tested
+	-- (the fist hides it from the palm side), breathing when idle, bright on a rep
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "GauntletGlow"
+	bb.LightInfluence, bb.AlwaysOnTop, bb.MaxDistance = 0, false, LOD_FAR
+	local s = math.max(star.Size.X, star.Size.Y, star.Size.Z) * 2.1
+	bb.Size = UDim2.fromScale(s, s)
+	bb.Adornee = star
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency = 1
+	img.Size = UDim2.fromScale(1, 1)
+	img.Image = GLOW
+	img.ImageColor3 = GOLD
+	img.ImageTransparency = 0.6
+	img.Parent = bb
+	bb.Parent = star
+	rig.glow = img
 	-- the rep burst: a ring of twinkles thrown off the fist
 	local burst = Instance.new("ParticleEmitter")
 	burst.Name = "GauntletBurst"
@@ -129,6 +146,10 @@ function GauntletFX.Rep(character: Model?)
 		rig.burst:Emit(10)
 		rig.flash:Emit(1)
 		rig.light.Brightness = 3
+		if rig.glow then
+			rig.glow.ImageTransparency = 0.05
+			TweenService:Create(rig.glow, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 0.55 }):Play()
+		end
 		TweenService:Create(rig.light, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0.6 }):Play()
 		-- the jewels pulse: Neon for a beat, then back to their own material
 		rig.pulse = (rig.pulse or 0) + 1
@@ -166,6 +187,10 @@ RunService.Heartbeat:Connect(function(dt)
 				rig.light.Enabled = not far
 			end
 			rig.drift.Enabled = not far and t < rig.liftUntil
+			if rig.glow then -- (the fit resizes the star when the body grows)
+				local g = math.max(rig.star.Size.X, rig.star.Size.Y, rig.star.Size.Z) * 2.1
+				rig.glow.Parent.Size = UDim2.fromScale(g, g)
+			end
 		end
 	end
 	-- the seams breathe (only near ones; a rep's flash tween wins while it runs)

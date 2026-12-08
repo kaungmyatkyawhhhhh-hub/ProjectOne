@@ -60,13 +60,13 @@ def rbox(name, lo, hi, material, bevel, segs=3):
     for v in bm.verts: v.co = Vector((v.co.x * s.x, v.co.y * s.y, v.co.z * s.z)) + c
     return apply_mods(link(name, bm, material), bevel=min(bevel, min(s) * 0.49), segs=segs)
 
-def sphere(name, centre, radii, material, segs=20):
+def sphere(name, centre, radii, material, segs=12):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=max(8, segs // 2), radius=1.0)
     for v in bm.verts: v.co = Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2])) + Vector(centre)
     return link(name, bm, material)
 
-def torus(name, R, r, z, material, major=56, minor=10, squash=1.0, scale_xy=(1, 1), centre=(0, 0)):
+def torus(name, R, r, z, material, major=24, minor=6, squash=1.0, scale_xy=(1, 1), centre=(0, 0)):
     bm = bmesh.new(); grid = []
     for i in range(major):
         a = 2 * math.pi * i / major; row = []
@@ -79,7 +79,7 @@ def torus(name, R, r, z, material, major=56, minor=10, squash=1.0, scale_xy=(1, 
             bm.faces.new((grid[i][j], grid[(i + 1) % major][j], grid[(i + 1) % major][(j + 1) % minor], grid[i][(j + 1) % minor]))
     return link(name, bm, material)
 
-def lathe(name, profile, material, sides=56, wall=0.035, uv=False, xy=(1, 1)):
+def lathe(name, profile, material, sides=28, wall=0.035, uv=False, xy=(1, 1)):
     """closed-wall tube from a (z, r) profile; optional UVs (u round, v along the profile) for the stripe texture"""
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap') if uv else None
     n = len(profile)
@@ -155,13 +155,13 @@ def loop_ring(name, centre, axis, half_u, half_v, corner, r, material):
     """a gold band hugging a bevelled segment: a round tube along a rounded rectangle (half sizes half_u x half_v) in the
     plane normal to `axis` ('x', 'y' or 'z'), centred at `centre`"""
     pts = []
-    n = 6
+    n = 3
     for (ou, ov, a0) in ((half_u - corner, half_v - corner, 0), (-half_u + corner, half_v - corner, 90), (-half_u + corner, -half_v + corner, 180), (half_u - corner, -half_v + corner, 270)):
         for i in range(n + 1):
             a = math.radians(a0 + 90 * i / n); u, v = ou + corner * math.cos(a), ov + corner * math.sin(a)
             c = Vector(centre)
             pts.append(tuple(c + (Vector((0, u, v)) if axis == 'x' else Vector((u, 0, v)) if axis == 'y' else Vector((u, v, 0)))))
-    return tube(name, pts, r, material, sides=8)
+    return tube(name, pts, r, material, sides=6)
 
 def join(name, obs):
     for o in bpy.context.selected_objects: o.select_set(False)
@@ -182,33 +182,19 @@ def build():
     xb, xp = T / 2, -T / 2                     # back face x, palm face x
     yw = Wd / 2
     # --- the back-of-hand shell (white enamel), from the finger line up to the wrist
-    rbox('NSG_Shell', (xp + 0.10, -yw, S['knuckle_z']), (xb, yw, 0.50), white, bevel=0.16, segs=4)
+    rbox('NSG_Shell', (xp + 0.10, -yw, S['knuckle_z']), (xb, yw, 0.50), white, bevel=0.16, segs=2)
     # palm plate (the palm half above the curled fingers) + its gold strap
-    rbox('NSG_Palm', (xp, -yw + 0.02, S['palm_z0']), (xp + 0.16, yw - 0.02, 0.48), white, bevel=0.10, segs=3)
-    rbox('NSG_PalmStrap', (xp - 0.025, -yw + 0.06, 0.16), (xp + 0.05, yw - 0.06, 0.24), gold, bevel=0.03, segs=2)
+    rbox('NSG_Palm', (xp, -yw + 0.02, S['palm_z0']), (xp + 0.16, yw - 0.02, 0.48), white, bevel=0.10, segs=2)
+    rbox('NSG_PalmStrap', (xp - 0.025, -yw + 0.06, 0.16), (xp + 0.05, yw - 0.06, 0.24), gold, bevel=0.03, segs=1)
     # back armour: a raised centre plate (the star sits on it) + two side panels, split by glowing gold seams
     pz0, pz1, py = S['plate_z0'], S['plate_z1'], S['plate_halfw']
-    rbox('NSG_BackPlate', (xb - 0.02, -py, pz0), (xb + 0.035, py, pz1), white, bevel=0.05, segs=3)
+    rbox('NSG_BackPlate', (xb - 0.02, -py, pz0), (xb + 0.035, py, pz1), white, bevel=0.05, segs=2)
     for sgn, nm in ((1, 'NSG_PanelT'), (-1, 'NSG_PanelP')):
         y0, y1 = sorted((sgn * (py + 0.03), sgn * (yw - 0.03)))
-        rbox(nm, (xb - 0.04, y0, pz0 + 0.04), (xb + 0.015, y1, pz1 - 0.04), white, bevel=0.035, segs=3)
-    sx = xb + 0.04
-    seam = [(sx, y, z) for (y, z) in ((-py - 0.012, pz0 - 0.012), (py + 0.012, pz0 - 0.012), (py + 0.012, pz1 + 0.012), (-py - 0.012, pz1 + 0.012))]
-    seams = []
+        rbox(nm, (xb - 0.04, y0, pz0 + 0.04), (xb + 0.015, y1, pz1 - 0.04), white, bevel=0.035, segs=1)
     sc = Vector((xb + 0.035, 0, (pz0 + pz1) / 2))
     ro, ri = S['star_r'], S['star_r'] * 0.45
-    for i in range(5):  # glow lines from each star tip out to the plate's edge (sheet)
-        a = math.pi / 2 + i * 2 * math.pi / 5
-        d = Vector((0, math.cos(a), math.sin(a)))
-        lim = min((yw - 0.06) / max(1e-6, abs(d.y)), ((pz1 - pz0) / 2 + 0.04) / max(1e-6, abs(d.z)))
-        if lim > ro + 0.02:
-            seams.append(tube('NSG_Spoke%d' % i, [tuple(sc + Vector((0.008 - 0.03 * max(0.0, (k / 6) * (lim - ro) / max(lim, 1e-6)) , 0, 0)) + d * (ro * 0.95 + (lim - ro * 0.95) * k / 6)) for k in range(7)], 0.016, glow, closed=False))
-    outline = []
-    for i in range(10):
-        a = math.pi / 2 + i * math.pi / 5; r = (ro if i % 2 == 0 else ri) * 1.12
-        outline.append((sc.x + 0.006, sc.y + r * math.cos(a), sc.z + r * math.sin(a)))
-    seams.append(tube('NSG_SeamStar', outline, 0.017, glow))
-    join('NSG_Seams', seams)
+    # (founder 8 Dec) no glow-seam strands on the mesh: they read as stray wire. The star's glow = GauntletFX light + flare.
     # star + ruby. The star's local "up" (its top point) points up the arm (+Z), like the sheet's OUTER SIDE.
     st = star('NSG_Star', ro, ri, S['star_depth'], sc, (1, 0, 0), gold)
     # (rotation_difference maps star-local +Y to world +Y; turn it so the top point faces +Z: a -90 deg roll about X)
@@ -221,19 +207,19 @@ def build():
         y = (1.5 - i) * (fw + gap)   # i=0 index finger (thumb side, +Y)
         y0, y1 = y - fw / 2, y + fw / 2
         # proximal segment: along the fist's front from the knuckle (back side) toward the palm side
-        rbox('NSG_FingerA%d' % (i + 1), (S['seg_split_x'], y0, fz), (xb - 0.01, y1, kz + 0.06), white, bevel=0.075, segs=3)
+        rbox('NSG_FingerA%d' % (i + 1), (S['seg_split_x'], y0, fz), (xb - 0.01, y1, kz + 0.06), white, bevel=0.075, segs=2)
         # middle segment: down the palm side, the tip tucked under the palm plate
-        rbox('NSG_FingerB%d' % (i + 1), (xp - 0.01, y0 + 0.005, fz + 0.01), (S['seg_split_x'] - 0.015, y1 - 0.005, S['palm_z0'] + 0.03), white, bevel=0.075, segs=3)
+        rbox('NSG_FingerB%d' % (i + 1), (xp - 0.01, y0 + 0.005, fz + 0.01), (S['seg_split_x'] - 0.015, y1 - 0.005, S['palm_z0'] + 0.03), white, bevel=0.075, segs=2)
         # gold joint ring between the segments + a ring near the fingertip
-        rbox('NSG_FingerRing%d' % (i + 1), (S['seg_split_x'] - 0.03, y0 - 0.008, fz - 0.012), (S['seg_split_x'] + 0.012, y1 + 0.008, kz + 0.02), gold, bevel=0.02, segs=2)
-        rbox('NSG_TipRing%d' % (i + 1), (xp - 0.022, y0 - 0.004, S['palm_z0'] - 0.07), (S['seg_split_x'] - 0.03, y1 + 0.004, S['palm_z0'] - 0.035), gold, bevel=0.015, segs=2)
+        rbox('NSG_FingerRing%d' % (i + 1), (S['seg_split_x'] - 0.03, y0 - 0.008, fz - 0.012), (S['seg_split_x'] + 0.012, y1 + 0.008, kz + 0.02), gold, bevel=0.02, segs=1)
+        rbox('NSG_TipRing%d' % (i + 1), (xp - 0.022, y0 - 0.004, S['palm_z0'] - 0.07), (S['seg_split_x'] - 0.03, y1 + 0.004, S['palm_z0'] - 0.035), gold, bevel=0.015, segs=1)
         # knuckle stud: a big gold dome on the knuckle edge (back + front corner), sticking out past the fist outline
-        sphere('NSG_Knuckle%d' % (i + 1), (xb - S['stud_r'] * 0.45, y, fz + S['stud_r'] * 0.25), (S['stud_r'] * 0.95, S['stud_r'], S['stud_r']), gold, segs=20)
+        sphere('NSG_Knuckle%d' % (i + 1), (xb - S['stud_r'] * 0.45, y, fz + S['stud_r'] * 0.25), (S['stud_r'] * 0.95, S['stud_r'], S['stud_r']), gold, segs=12)
     # thumb: 2 segments on the +Y side, the tip crossing the middle segments on the palm side; gold ring at the joint
     ty = yw - 0.01
-    rbox('NSG_ThumbA', (xp + 0.0, ty - 0.24, fz + 0.20), (xp + 0.30, ty, 0.26), white, bevel=0.09, segs=3)
-    rbox('NSG_ThumbB', (xp - 0.16, -0.06, fz - 0.03), (xp + 0.17, ty - 0.02, fz + 0.24), white, bevel=0.09, segs=3)  # (sheet FRONT) curls under the fingers, tip toward the little finger
-    loop_ring('NSG_ThumbRing', (xp + 0.15, ty - 0.12, fz + 0.22), 'z', 0.155, 0.125, 0.08, 0.022, gold)
+    rbox('NSG_ThumbA', (xp + 0.0, ty - 0.24, fz + 0.20), (xp + 0.30, ty, 0.26), white, bevel=0.09, segs=2)
+    rbox('NSG_ThumbB', (xp - 0.16, -0.06, fz - 0.03), (xp + 0.17, ty - 0.02, fz + 0.24), white, bevel=0.09, segs=2)  # (sheet FRONT) curls under the fingers, tip toward the little finger
+    loop_ring('NSG_ThumbRing', (xp + 0.15, ty - 0.1225, fz + 0.22), 'z', 0.142, 0.113, 0.085, 0.017, gold)  # flush on ThumbA (founder: a ring proud of the thumb read as a loose strand)
     # wrist ring where the fist meets the cuff
     torus('NSG_WristRing', K['neck_r'] + 0.02, 0.045, 0.50, gold, squash=1.2, scale_xy=(T / Wd * 1.05, 1.0))
 
