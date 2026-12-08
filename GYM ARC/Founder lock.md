@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: funnels-fork future-you intro (queue slot 8) | Since: 2026-12-08 21:22 UTC | Status: WORKING | Doing: FutureYouIntro build + 3 fresh runs + video; next: payer-conversion
 Holder: store-pass-hero (slot 7) | Since: 2026-12-08 21:13 UTC | Status: DONE (2026-12-08 21:22 UTC) | Did: undo Starter test grant (rongstrix save, owner OK), instant pass grant + VIP deal gate, render rig tested; saved v3318, Edit, Test* clear, not published. Art batch needs another hold. Next: funnels-fork (intro)
 Holder: clean-vibey (slot 6: holds 2+3) | Since: 2026-12-08 20:58 UTC | Status: DONE | saved v3316, Edit, Test* clear, sim reset, not published. Next: store-pass-hero (slot 7, art)
 Holder: dup-systems / overlap-audit (slot 10: cut list round 1) | Since: 2026-12-08 20:53 UTC | Status: WAITING (slot 10, after payer-conversion Christmas Pass) | Doing: prep read-only; then short holds: beta flag, PlateForgeClient, popups, skate/photo/wardrobe gate, toast count before/after
