@@ -22,6 +22,6 @@ Owner: "fix the game lighting, and some things dont have sfx and some things hav
 - Features with no own sound but covered by shared ones: Coach Dex shop (Pump Shop window: Click/Whoosh/ShopBuy), North Star window (Click; purchase = Store's TitleUnlocked), Strongman (AirHorn, RecordCheer, StoneThud/TruckCreak), Runway (Posing* sounds).
 
 ## Still owed
-- Treadmill clips: waiting for Roblox moderation; once Approved, check their level next to the per-rep sounds in Play.
+- Treadmill clips: all 4 Approved (8 Dec); their in-game level next to the per-rep sounds is not yet heard in Play (made at -20 / -18 LUFS, Volume 0.35 / 0.3).
 - Real phone speaker + max-graphics check by the owner (Studio captures run at lower quality).
 - No sound yet for the North Star lift kit's rep pop (LiftFX.Rep) and no ambience loop at the North Star stand (optional).
