@@ -38,13 +38,30 @@ local free = Kit.SlantTag("FREE", "Gold", { Name = "Free", AnchorPoint = Vector2
 free.Rotation = 0
 -- under the top bar, centred (Kit.OnTopbar re-places it when the bar or the scale changes)
 Kit.OnTopbar(function()
-	holder.Position = UDim2.new(0.5, 0, 0, Kit.UnderTopbar(root, 6))
+	holder.Position = UDim2.new(0.5, 0, 0, Kit.UnderTopbar(root, 10))
 end)
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local function isMember(): boolean return player:GetAttribute("GroupMember") == true end
+-- (never overlap) the top-centre lane is shared with the hint band and the toasts (PlayerGui.Notifications) and the top
+-- cards (UIBus.TopClaim): while one of them shows where the button is, the button steps aside, then comes back
+local function overlaps(a: GuiObject, b: GuiObject): boolean
+	local ap, as, bp, bs = a.AbsolutePosition, a.AbsoluteSize, b.AbsolutePosition, b.AbsoluteSize
+	return ap.X < bp.X + bs.X and bp.X < ap.X + as.X and ap.Y < bp.Y + bs.Y and bp.Y < ap.Y + as.Y
+end
+local function laneTaken(): boolean
+	if UIBus.TopBusy() or UIBus.MomentOn() then return true end
+	local notes = player.PlayerGui:FindFirstChild("Notifications")
+	local lane = notes and notes:FindFirstChild("Root")
+	if not (lane and notes.Enabled) then return false end
+	for _, c in ipairs(lane:GetChildren()) do
+		if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 4 and overlaps(c, holder) then return true end
+	end
+	return false
+end
 local function refresh()
 	holder.Visible = not isMember() and not UIBus.TutorialRunning() and player:GetAttribute("WindowOpen") ~= true
+		and not laneTaken()
 end
 
 local busy = false
@@ -68,5 +85,5 @@ player:GetAttributeChangedSignal("GroupMember"):Connect(refresh)
 player:GetAttributeChangedSignal("WindowOpen"):Connect(refresh)
 UIBus.TutorialChanged.Event:Connect(refresh)
 refresh()
--- (the tutorial flag comes after the save loads, and a new player's intro runs before it: check again for a while)
-for _ = 1, 30 do task.wait(2) refresh() end
+-- (the tutorial flag comes after the save loads, and toasts come and go: a cheap check 4 times a second)
+while gui.Parent do task.wait(0.25) refresh() end

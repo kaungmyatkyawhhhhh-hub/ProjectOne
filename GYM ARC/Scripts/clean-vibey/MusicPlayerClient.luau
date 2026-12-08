@@ -20,7 +20,7 @@ local GL = UI.Glyphs
 -- (music_ prefixed in Config.UI.Glyphs, so they never replace another screen's icon of the same name)
 local G = { sound = GL.music_sound, mute = GL.music_mute, play = GL.music_play, pause = GL.music_pause,
 	next = GL.music_next, prev = GL.music_prev }
-local MAX_CHARS = 18
+local MAX_CHARS = 14 -- (TopbarPlus caps a pill's width: longer names were cut at the pill's end)
 local _player = Players.LocalPlayer
 
 local function save(changes)
@@ -62,6 +62,8 @@ local play = TopBar.Style(Icon.new():setName("MusicPlay"):setImage(G.pause):oneC
 local nextIcon = TopBar.Style(Icon.new():setName("MusicNext"):setImage(G.next):oneClick(true))
 local station = TopBar.Style(Icon.new():setName("MusicStation"):setLabel("PHONK"):oneClick(true))
 main:setMenu({ back, play, nextIcon, station })
+-- (the drawn glyphs have a soft margin in their art: at TopbarPlus's 0.5 they read smaller than the coin icon)
+for _, icon in ipairs({ main, back, play, nextIcon }) do pcall(icon.setImageScale, icon, 0.75) end
 
 local function musicOn(): boolean
 	local music = Audio.GetVolumes()
