@@ -3637,3 +3637,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Never run `recalc_face_normals` on an open per-colour piece. Orient each closed primitive first, then split by colour.
   - Never use the Blender curve `offset` for outlines (it self-crosses); use shapely `buffer`.
   - Signs and text meshes are always RenderFidelity Precise.
+
+## 8 Dec ~12:00-12:45 UTC (scheduled founder shift): first 5 minutes, tutorial lift views (saved v3221, NOT published)
+- **Played:** fresh player (FreshPlayer, TestPhoneSize 844x390) menu -> PLAY -> Flat Bench 8 -> pick -> Crunch 5 -> pick -> Squat 5 -> Pull-Up 5 -> READY TO GROW, 4 runs. Seated on the bench ~9 s after PLAY with no tap (autoGo works); the whole tutorial to READY TO GROW is ~75 s of play. 0 errors client + server.
+- **Found (step 09, the worst tutorial leg, 10.4% lost):** the Crunch Bench view was blocked again: the Hack Squat beside it filled the left third. On the Squat Rack the lens hugged the brick wall with a wreath over the top right. On the last machine (Pull-Up Bar) its yellow "pick me" outline + floor glow stayed round you for the whole lift.
+- **Cause 1:** `GuidePath.Teleport` (the tutorial dash) sets a "behind you, facing the target" camera when the server's GoTo answer arrives; the dash had already seated you, so it could overwrite MachineClient's lift framing. **Decision:** that camera is skipped when you're on a machine (`OnMachine` attribute or a SeatPart); the lift framing wins. Other teleports (Benny, Coral, gyms) unchanged.
+- **Cause 2:** `frameCamera` tested one ray from you to the lens; the Hack Squat's pads and plates are CanQuery off, so no ray sees them. **Decision:** each candidate angle now scores rays to the centre / left / right / top of the frame (walls) AND the box of every machine within 25 studs projected on screen (nearer than you, over the middle 75% x 85% of the screen costs its covered share). First angle with every line clear and < 2% cover wins, else the best score.
+- **Cause 3:** TutorialClient cleared the pick glows only after the last slot's lift (`>`, and `not slotOf` was never true on a lift step). **Decision:** the glows go when the last slot's lift starts.
+- **Where:** `StarterPlayerScripts.MachineClient` (BOX_CORNERS, frameCamera: nearBoxes / cover), `ReplicatedStorage.Shared.UI.GuidePath` (Teleport: `seated`), `StarterPlayerScripts.TutorialClient` (pick glow loop).
+- **Checked:** Crunch Bench: you centred, side-on, Hack Squat pushed to the right edge behind the HUD cards; Flat Bench view unchanged; Squat Rack: no wall/wreath at the lens (still a wide view from the back side: rack stands on the wall); Pull-Up: no glow round you; GROW plays; 0 errors client + server. Test attributes cleared, debug prints removed (checked), saved v3221.
+- **Kept on purpose:** the first pick's 15 s auto-pick (owner's choice, `Onboarding.FirstPickAfter`) and the 8 bench reps (owner, 2 Nov).
+- **Funnel note:** step 02 "Genetics kept" fires at join (no genetics screen in the intro now), so the 9% lost at step 03 are players who quit on the loading screen / menu / intro before being seated, not on the walk.
+- **Don't:** trust a raycast to find what blocks a lift view (machine pads, plates and signs are CanQuery off): use the model's box. Don't set the camera after a teleport that ended on a machine.
+
