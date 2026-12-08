@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (founder: YouMannequin waits for avatar + title margin) | Since: 2026-12-08 03:59 UTC | Status: WORKING | Doing: ~10 min: AuraStandClient copy wait/retry, header title margin, save
 Holder: worker north-star (founder: stand v6g: header tiles off, big + between boards, NorthStar softLines, 3 daytime shots) | Since: 2026-12-08 03:54 UTC | Status: DONE 03:59 UTC, saved v3125 (Edit, Test* clear, MapAudit clean on V6, not published) | Done: header tiles off + 1.2-stud kit + between boards above the head; NorthStar softLines (3.4, ForceField, #FFB347, 60%) live; 3 daytime shots + crit frame in play/v6g. Next in queue may take it.
 Holder: scheduled founder shift (8 Dec, 2nd) | Since: 2026-12-08 01:57 UTC (PowerShell UtcNow; the 13:28 line below was written with a wrong clock) | Status: DONE ~02:15 UTC (Studio still hung, never touched; Aurora skin maps + wave 3-4 study). Next in queue may take it once the owner restarts Studio.
 Holder: scheduled founder shift (8 Dec) | Since: 2026-12-08 13:28 UTC | Status: DONE 13:50 UTC (Studio hung the whole shift, never touched; did the live data read + Saturday waves 3-4 plan). Next in queue may take it once the owner restarts Studio.
