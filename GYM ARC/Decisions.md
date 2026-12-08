@@ -3225,3 +3225,11 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** plates-vip worker (PumpShopService.buy place check, PlateForgeUI, PlayerData.BuyPlateTier).
 - **Checked:** cause found by code read (server checks PlateForgeCounter, only the starter FrontDesk has one).
 - **Don't:** publish partial work to rush one fix when the Studio holds an unfinished limited.
+
+## 2026-12-08 v12s: PASSES cards in the aura-card style, honest live prices, default pick, peppermint shared clock (store-design, saved v3136)
+- **Decision:** PASSES cards wear their pass colour, a short perk + icon, the live Roblox price slab, Gift, OWNED; the store chrome is kept. Rows never half-cut (whole rows + scroll cue). Default pick = first unowned featured pass. Peppermint and other FancyTitle animations run on one os.clock() clock.
+- **Reason:** owner: "this page also needs fixing, its outdated" (cards and prices) and "smooth for 2 seconds and then it jerks". The jerk was the Store rebuilding the AURA BOOSTS rows, which reset each label's own timer.
+- **Prices:** every live pass price is 10% under Config (249->225, 149->135, 299->270, 199->180, 249->225, 39->36, 349->315, 399->360, 99->90, 149->135). The Store shows the live price (honest). Bundle 315 vs separately 450 (225+225, live) is true. VipCoinsPack hidden for VIP owners by design. MOST BOUGHT on AUTO REP is backed by sales (top pass by 30-day revenue). 1/6 SET is the real owned count.
+- **Where:** `Art/StorePasses/patch_v12s_passes_cards.md`; StoreClient `dressPass12`, `PERK12`, layoutCards passes12, MoreCue12; Kit FancyTitle loop.
+- **Checked:** 7 sizes as a live resize, cue end/top, gift round trip, 12.7 s video with no jumps.
+- **Don't:** give a label its own animation timer that a rebuild can reset; add a second name over pass art that bakes its name; anchor the scroll cue to the grid's parent (Body is taller and holds the footer).
