@@ -6,7 +6,16 @@ updated: 2026-12-08
 
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
-## Goal right now
+## Now (8 Dec ~14:20 UTC): PUBLISHED v3244, the full Christmas update
+Live: North Star limited stand (GL-style header, grey stock, white price, red Robux icon, sharp icons, "North Star Aura" with a Gemini figure icon), North Star Aura + Gauntlets as EXCLUSIVE and shown in Items, serpent dragon v5 (no limbs, thick body), Coach Dex big shop (detail pass, fixed 3D sign), owner hand layout, Santa hats on NPCs (refit loop fixed = the FPS/network fix), lighting box over the back hall, 28 SFX re-levelled + treadmill SFX, leaderstats +10%, hotbar max 9, Genetics hides the HUD + one multiplier size, Leg Press camera, STATS labels above the hotbar. North Star items end Sun 27 Dec 08:00 UTC.
+**Next:**
+1. Live check: join live, confirm v3244, no new errors, real phone FPS, treadmill volume by ear (owner).
+2. Read numbers 10-11 Dec (D1, 5-min stay) before the 12-13 Dec ads.
+3. Owed: dragon coil passes through bench plates on the flat bench; dragon body slimmer than the sheet near the tail.
+4. Unpark absolute-zero (19 Dec limited) when the owner asks.
+**Founder shift schedule is PAUSED (owner 8 Dec: usage).** Work only on owner asks; park idle workers.
+
+## Older notes (before the v3244 publish)
 **8 Dec lighting + sound pass (saved v3226, not published):** back hall now lit like the gym (GymMoodClient box), 28 SFX outliers re-levelled, treadmill sounds added (in Roblox review), Ambience SoundGroup. See [[Lighting + sound pass 2026-12-08]]. Publish blocker cleared on this side.
 
 **8 Dec ~04:00 UTC numbers read: the ads gate is NOT met; hold the ads.** D1 8.74% (5 Dec cohort, the newest readable; Roblox analytics is late, so v2780's own D1 isn't in), 5-min stay 37.5% (gate 45%), 0 new errors. Biggest problems: the first 5 minutes (39% leave before the tutorial ends), GS2 -> GS3 (71% lost), nobody shops or invites (91 Store opens a week, invite card 0.9% taps, Plate Shop 72 buy taps -> 1 plate). [[Founder queue]] re-ranked: first 5 minutes on top. Next read 10-11 Dec. See [[Data - 8 Dec (after v2780)]].

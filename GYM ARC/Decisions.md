@@ -3731,3 +3731,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StarterPlayerScripts.StatsLabelsClient (place, bottomLimit); StarterPlayerScripts.MachineClient (frameCamera, `legPress`).
 - **Checked:** labels' lowest bottom vs hotbar top at 667x375, 844x390, 1024x768, 1280x720, 1366x768, 1920x1080, 2560x1440, at zoom 5 and 8, plus a forced low-body camera: all clear (e.g. 844x390: 458 vs 541). Leg Press on phone and PC: you, the sled and the plates show, no frame in front. Shots: `GYM ARC/Art/UIPolish/shots_8dec_statslabels_legpress/`.
 - **Don't:** don't add the machine's own parts back to the camera ray test (your own pads always hit); don't put the HUD scan back in every frame. The thin leader lines may still run to a body point behind the hotbar (the labels themselves never do).
+
+## 8 Dec ~14:19 UTC: PUBLISHED v3244 (full Christmas update, main founder session)
+- **Decision:** published v3244 after the pre-publish playthrough (new + mid player, phone 844x390 + PC, live resize) and its two follow-up fixes. Contains every save since v3197 (owner layout) through v3244: stand GL header + icons + EXCLUSIVE + Items, dragon v5, Coach Dex shop + sign, lighting/sound, FPS (Santa hat refit loop), leaderstats +10%, hotbar 9, Genetics HUD hide + text size, Leg Press camera.
+- **Reason:** owner chose "wait for full update"; ads 12-13 Dec need it live first.
+- **Checked:** Studio output "Published ... v3244"; Edit, Test* clear, Xmas switch nil (default).
+- **Don't:** use computer-use `open_application "Roblox Studio"` to focus Studio: it launches a SECOND Studio (start page). Click the existing window instead.
+- **Not done:** no server restart (servers update as they cycle). Founder shift schedule paused by the owner (usage).
