@@ -29,7 +29,7 @@ local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("XPass", 6
 local W, H = 780, 420
 local BODY_H = H - 60 -- (the modal's height includes its header: the body is 60 less)
 local LEFT_W = 250
-local COL_W, TILE = 74, 62
+local COL_W, TILE = 92, 84 -- (9 Dec, slot 14, Owner eye: bigger tiles, the two rows sit tight around the level spine)
 local GOLD = Color3.fromHex("#F2B51F")
 local XMAS_RED, XMAS_GREEN = Color3.fromHex("#D7263A"), Color3.fromHex("#1E9E4C")
 local CANE_IMAGE = "rbxassetid://106741575929115"
@@ -179,16 +179,19 @@ claimAll.Activated:Connect(function() if remote then Audio.PlayUI("Click") remot
 
 -- the track: row words on the left, 40 columns in a sideways scroll
 local TRACK_TOP, TRACK_H = 58, BODY_H - 58 - 40
+-- (9 Dec, slot 14: a big empty band sat between the FREE row and the spine) the rows fill the track's height: FREE at the
+-- top, PREMIUM just above the scroll bar, the spine centred between them
+local FREE_Y, PREM_Y = 8, TRACK_H - 14 - TILE
 local rowWords = New("Frame", { Name = "RowWords", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, TRACK_TOP), Size = UDim2.fromOffset(64, TRACK_H), Parent = right })
-local freeWord = Kit.Text({ Name = "Free", Text = "FREE", Font = "Chunky", TextSize = 13, TextColor3 = XMAS_GREEN, Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
+local freeWord = Kit.Text({ Name = "Free", Text = "FREE", Font = "Chunky", TextSize = 13, TextColor3 = XMAS_GREEN, Position = UDim2.fromOffset(0, FREE_Y), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
 freeWord:SetAttribute("KeepColor", true)
-local premWord = Kit.Text({ Name = "Premium", Text = "PREMIUM", Font = "Chunky", TextSize = 13, TextColor3 = GOLD, Position = UDim2.fromOffset(0, TRACK_H - TILE - 8), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
+local premWord = Kit.Text({ Name = "Premium", Text = "PREMIUM", Font = "Chunky", TextSize = 13, TextColor3 = GOLD, Position = UDim2.fromOffset(0, PREM_Y), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
 premWord:SetAttribute("KeepColor", true)
 local track = New("ScrollingFrame", { Name = "Track", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(64, TRACK_TOP),
 	Size = UDim2.new(1, -64, 0, TRACK_H), CanvasSize = UDim2.fromOffset(COL_W * XmasPass.MaxLevel + 8, 0), ScrollingDirection = Enum.ScrollingDirection.X,
 	ScrollBarThickness = 6, ScrollBarImageColor3 = GOLD, ElasticBehavior = Enum.ElasticBehavior.Never, Parent = right })
 -- the spine: a level bar through the middle of the track
-local spineY = math.floor(TRACK_H / 2)
+local spineY = math.floor((FREE_Y + TILE + PREM_Y) / 2)
 local _, setSpine = Kit.Bar(XMAS_GREEN, { Name = "Spine", Position = UDim2.fromOffset(COL_W / 2, spineY - 6), Size = UDim2.fromOffset(COL_W * (XmasPass.MaxLevel - 1), 12), Parent = track }, { outline = 1.5 })
 
 local columns = {}
@@ -196,15 +199,27 @@ local nameTip = Kit.Text({ Name = "Tip", Text = "", Font = "Strong", TextSize = 
 	Position = UDim2.new(0.5, 0, 1, -34), Size = UDim2.fromOffset(300, 18), Parent = right })
 nameTip:SetAttribute("KeepColor", true)
 local function tile(level: number, row: string, reward)
-	local y = if row == "free" then 8 else TRACK_H - TILE - 8
+	local y = if row == "free" then FREE_Y else PREM_Y
 	local color = if row == "free" then XMAS_GREEN else GOLD
 	local t = Kit.RewardTile(color, { Name = row .. level, Position = UDim2.fromOffset((level - 1) * COL_W + (COL_W - TILE) / 2, y), Size = UDim2.fromOffset(TILE, TILE), Parent = track })
+	-- (9 Dec, slot 14, owner rule: no code-drawn label plates) the tile's own white price plate is never used here
+	local plate = t:FindFirstChild("Pill")
+	if plate then plate:Destroy() end
 	local art, words = rewardArt(reward)
 	New("ImageLabel", { Name = "Art", BackgroundTransparency = 1, Image = art, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 4), Size = UDim2.new(1, -14, 1, -22), ZIndex = t.ZIndex + 3, Parent = t })
-	local label = Kit.Text({ Name = "Words", Text = words, Font = "Number", TextSize = 12, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2),
-		Size = UDim2.new(1, -4, 0, 16), ZIndex = t.ZIndex + 4, Parent = t })
-	Kit.Fit(label, 12, 8)
+		Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.new(1, -12, 1, -16), ZIndex = t.ZIndex + 3, Parent = t })
+	-- plain outlined words over the bottom of the tile (like the kit's item counts); a name may take two lines
+	local twoLines = reward ~= nil and reward.unlock ~= nil
+	local label = Kit.Text({ Name = "Words", Text = words, Font = "Number", TextSize = 15, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3),
+		Size = UDim2.new(1, -6, 0, if twoLines then 30 else 19), ZIndex = t.ZIndex + 4, Parent = t })
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label:SetAttribute("KeepColor", true)
+	label.TextWrapped = twoLines
+	label.TextScaled = true
+	New("UITextSizeConstraint", { MaxTextSize = if twoLines then 13 else 16, MinTextSize = 8, Parent = label })
+	if not label:FindFirstChildOfClass("UIStroke") then
+		New("UIStroke", { Color = Color3.fromHex("#080C14"), Thickness = 1.8, LineJoinMode = Enum.LineJoinMode.Round, Parent = label })
+	end
 	local check = Pieces.Icon("check", XMAS_GREEN, { Name = "Check", AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 2, 0, -4), Size = UDim2.fromOffset(22, 22), ZIndex = t.ZIndex + 6, Visible = false, Parent = t })
 	check:SetAttribute("KeepColor", true)
