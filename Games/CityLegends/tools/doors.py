@@ -224,12 +224,17 @@ def door_faces(side, spec=job):
     take = [mirror(s) for s in spec.get("take", [])]
     keep_boxes = [(k[0], *side_box(k[1:7], side)) for k in spec.get("keep_box", [])]
     cut_boxes = [(k[0], *side_box(k[1:7], side)) for k in spec.get("cut_faces", [])]
+    # ("keep_faces", 2026-12-08, the Bentayga: B-pillar trim inside the front door's outline, split off only by the knife):
+    # [[part or "*", x0, y0, z0, x1, y1, z1], ...] faces whose centre lies in a box never go by the outline
+    keep_faces = [(k[0], *side_box(k[1:7], side)) for k in spec.get("keep_faces", [])]
     out = {}
     listing = []
     for o in BODY:
         comps, co = loose_pieces(o)
         name = base(o.name)
         go_verts = set()
+        kept_verts = set()  # (2026-12-08, the Bentayga: a loose seal strip in the gap between the doors lay inside the front door's
+        # outline; a loose piece wholly inside a keep_box now stays with the body even when the outline would take it)
         for comp in comps:
             if not len(comp):
                 continue  # (a part with no points at all)
@@ -249,6 +254,7 @@ def door_faces(side, spec=job):
             for kn, klo, khi in keep_boxes:
                 if (kn == name or kn == "*") and np.all(plo >= klo) and np.all(phi <= khi):
                     go = False
+                    kept_verts.update(int(i) for i in comp)
             if near(keep, name, c, len(comp)):
                 go = False
             if near(take, name, c, len(comp)):
@@ -264,8 +270,10 @@ def door_faces(side, spec=job):
             if f.vertices[0] in go_verts:
                 faces.add(f.index)
                 continue
-            if polys:
+            if polys and f.vertices[0] not in kept_verts:
                 fc = M @ f.center
+                if keep_faces and any((kn == name or kn == "*") and np.all(np.array(tuple(fc)) >= klo) and np.all(np.array(tuple(fc)) <= khi) for kn, klo, khi in keep_faces):
+                    continue
                 if any(cp["x"][0] <= fc.x * side <= cp["x"][1] and in_poly(fc.y, fc.z, cp["poly"]) for cp in polys):
                     faces.add(f.index)
                     continue

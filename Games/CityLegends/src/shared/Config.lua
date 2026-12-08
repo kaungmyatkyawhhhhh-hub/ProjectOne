@@ -1865,6 +1865,7 @@ Config.Doors = {
 	bnw_m5_e60 = true, -- four doors
 	bnw_m5_f90 = true, -- four doors
 	porsha_gt3 = true,
+	bentlee_bentayga = true, -- four doors
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close
