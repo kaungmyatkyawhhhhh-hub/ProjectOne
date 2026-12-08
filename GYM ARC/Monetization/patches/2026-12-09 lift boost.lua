@@ -1,6 +1,6 @@
 -- LIFT BOOST (9 Dec 2026, payer-conversion; founder relaying the owner: "cheap boost on the lift panel", like Winter Arc's
 -- MEGA PUMP 9 R$ on its plate panel). Run in Studio Edit (execute_luau). Set PRODUCT_ID first. Stops if already applied.
-local PRODUCT_ID = nil -- the Creator Hub id of "2X EXP 15 Min" (15 R$); nil until it exists (the slab then shows only in Studio)
+local PRODUCT_ID = 3741764895 -- the Creator Hub id of "2X EXP 15 Min" (15 R$; created 9 Dec by creator-hub-ids). nil = the slab shows only in Studio
 local SES = game:GetService("ScriptEditorService")
 local function patch(src, find, new, name)
 	local a, b = string.find(src, find, 1, true)
