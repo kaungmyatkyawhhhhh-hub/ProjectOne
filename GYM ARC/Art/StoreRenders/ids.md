@@ -29,3 +29,22 @@ Real in-game renders (rig v7: `store_render_rig_v7.lua`, the MostMuscular pose, 
 - Not copied: our kit frames, our tint and glow, our own pose and rig. No flat panels like Winter Arc's.
 - Passes, Boosts and Coins: not done (still painted art).
 - Phone 844x390: not captured. Only PC sheets this hold.
+
+## Round 2 (slot 15, 9 Dec, Studio v3341, not published): LIVE now
+Auras: full 3/4 body (rig frame `full34`, camera 17 studs), a different pose per aura, the aura's particles x2 for the photo only (rig `o.boost`), each with its own body matte; composed by `cards_v8.py` (crop 670,58,740).
+| Aura | Pose | r2 id (live: AURA_CARD = ANIME = ANIME9G) |
+|---|---|---|
+| Inferno | FrontDoubleBiceps | 71047911429395 |
+| Blood Moon | MostMuscular | 89055547020331 |
+| Void | FrontLatSpread | 112820564543174 |
+| Neon | SideChest | 105186836639975 |
+| Galaxy | AbsAndThigh | 70501802162483 |
+| Royal | Relaxed | 102885723699061 |
+| North Star | FrontDoubleBiceps | 135553133527925 |
+
+Skins (tapped panel, SKIN_CARD), tighter crop + the fixed background (no top-left blob): Inferno 88713320421005, Frostbite 94184797320773, Black Marble 94438614621194, Patina 80689958082760, Rose Gold 119886043020810, Zombie 121907904962144.
+
+Code (StoreClient): skin items carry `heroBleed`, so the tapped panel shows the render as big as an aura's (the `fullBleed` hero path checks `fullBleed or heroBleed`). TRY ON has its own full-width row above Buy + Gift, so the whole price always shows (phone and PC). The skin grid keeps texture + badge.
+
+Revert: put the anime ids (third column of the first table) back in ANIME / ANIME9G / AURA_CARD.
+Shots: `Screenshots/2026-12-09 store real renders/sheet_r2_auras_pc.jpg`, `sheet_r2_skins_pc.jpg`, `sheet_r2_phone.jpg`, `r2_*_phone_844x390.jpg`.

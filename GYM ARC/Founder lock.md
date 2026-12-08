@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: store-pass-hero (slot 15: Store art round 2) | Since: 2026-12-08 22:36 UTC | Status: WORKING | Doing: aura full-body reshoot, skins panel + Buy row fix, phone shots; no successor
+Holder: store-pass-hero (slot 15: Store art round 2) | Since: 2026-12-08 22:36 UTC | Status: DONE (lock free, no successor) | Did: aura cards re-shot full body + pose per aura, skin panel render big, skins Buy row fixed; saved v3341, Edit, Test*/TestPhoneSize cleared, not published
 Holder: payer-conversion (slot 14: Pass polish + top tiles into MENU) | Since: 2026-12-08 22:29 UTC | Status: DONE (lock free, no successor) | Did: Pass tiles without label plates + tight track, tiles step aside by rank into MENU; saved v3338, Edit, Test*/FreshPlayer cleared, not published
 Holder: store-pass-hero (slot 13) | Since: 2026-12-08 22:15 UTC | Status: DONE (lock free, go: payer-conversion slot 14) | Did: real-render aura cards + skin panel renders swapped in StoreClient; saved v3336, Edit, Test* cleared, not published
 Holder: payer-conversion (slot 12: pass quest rollover test, GoTrain over windows, PASS tile on phone, shots) | Since: 2026-12-08 22:04 UTC | Status: DONE (lock free, no successor) | Did: quest rollover tested (all paid once), GO TRAIN under windows, top tiles step aside; saved v3333, Edit, Test*/FreshPlayer cleared, not published
