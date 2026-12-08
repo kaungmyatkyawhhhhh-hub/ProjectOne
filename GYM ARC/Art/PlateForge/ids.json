@@ -1,3 +1,6 @@
-{"model_PlateForgeMoment": 89735201813435, "audio_clank_1": 88601470237415, "audio_clank_2": 123841450172423, "audio_clank_3": 77537735316339, "audio_hiss": 84772219842702,
- "reused": {"flash (AZ EEVEE)": 119792313445119, "ring (AZ EEVEE)": 131447541702802, "puff flipbook": 103857845686175},
- "_note": "8 Dec 2026 worker lift-fx. Audio moderation 'Reviewing' at upload."}
+{"flipbook_sheets": [114975347432958, 122863999036962, 138300861717095],
+ "stills": {"anvil": 86731522042112, "plate_white": 79446302707234, "plate_hot": 126488590774179},
+ "audio_clank_1": 88601470237415, "audio_clank_2": 123841450172423, "audio_clank_3": 77537735316339, "audio_hiss": 84772219842702,
+ "model_PlateForgeMoment (meshes, source of the renders; not used in game)": 89735201813435,
+ "reused": {"ring (AZ EEVEE)": 131447541702802},
+ "_note": "8 Dec 2026 worker lift-fx. v2b = EEVEE flipbook (founder: NO ViewportFrame). Audio moderation 'Reviewing' at upload."}
