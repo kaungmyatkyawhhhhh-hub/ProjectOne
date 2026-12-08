@@ -1857,6 +1857,14 @@ Config.Doors = {
 	audy_r8 = true, -- the 2010 model: door, mirror and frameless glass cut along its shut lines (8 Dec)
 	audy_r8_lw = true, -- the 2011 GT (8 Dec)
 	audy_r8_4s = true, -- the 2016 model (8 Dec)
+	-- (8 Dec, later: cut along a traced outline of each door's shut line, tools/doors_poly_job.py; smooth paint kept)
+	nisun_gtr = true,
+	nisun_r34 = true,
+	bnw_m4_f82 = true,
+	bnw_m3_e92 = true,
+	bnw_m5_e60 = true, -- four doors
+	bnw_m5_f90 = true, -- four doors
+	porsha_gt3 = true,
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close

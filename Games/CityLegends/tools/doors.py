@@ -242,6 +242,10 @@ def door_faces(side, spec=job):
                 continue
             inward = plo[0] if side > 0 else -phi[0]
             go = name in glass or inward >= xmin
+            if go and spec.get("poly_only") and name not in glass and any(cp.get("parts", "*") == "*" or name in cp["parts"] for cp in spec.get("cut_poly", [])):
+                # ("poly_only", 2026-12-08, the GT3: a loose sill lip inside the door's box went with the door; parts
+                # the outline cuts go only by the outline)
+                go = False
             for kn, klo, khi in keep_boxes:
                 if (kn == name or kn == "*") and np.all(plo >= klo) and np.all(phi <= khi):
                     go = False
@@ -255,10 +259,17 @@ def door_faces(side, spec=job):
         faces = set()
         M = o.matrix_world
         mine = [(clo, chi) for cn, clo, chi in cut_boxes if cn == name]
+        polys = [cp for cp in spec.get("cut_poly", []) if cp.get("parts", "*") == "*" or name in cp["parts"]]
         for f in o.data.polygons:
             if f.vertices[0] in go_verts:
                 faces.add(f.index)
-            elif mine:
+                continue
+            if polys:
+                fc = M @ f.center
+                if any(cp["x"][0] <= fc.x * side <= cp["x"][1] and in_poly(fc.y, fc.z, cp["poly"]) for cp in polys):
+                    faces.add(f.index)
+                    continue
+            if mine:
                 fc = np.array(tuple(M @ f.center))
                 for clo, chi in mine:
                     if np.all(fc >= clo) and np.all(fc <= chi):
@@ -375,11 +386,68 @@ def repaint():
 # "no": [x, y, z], "box": [x0, y0, z0, x1, y1, z1]}, ...] (the left side; the right side is mirrored in x): the faces whose
 # middle is in the box are cut along the plane (co, no) first, so a cut_faces box ending on the plane takes exactly one
 # side of it. UVs and colours are interpolated by the cut.
+def in_poly(y, z, poly):
+    """(y, z) inside the outline [[y, z], ...] (even-odd rule)"""
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        y1, z1 = poly[i]
+        y2, z2 = poly[(i + 1) % n]
+        if (z1 > z) != (z2 > z) and y < y1 + (z - z1) * (y2 - y1) / (z2 - z1):
+            inside = not inside
+    return inside
+
+
+def poly_knives(cp):
+    """job / door "cut_poly": [{"parts": [names] or "*", "x": [x0, x1], "poly": [[y, z], ...]}] (2026-12-08, the GT-R): the
+    door's shut line drawn as an outline seen from the side; every face of those parts with its middle inside the outline
+    (and x in range) goes with the door, and each edge of the outline is a knife plane first (margin "m", default 35 cm: long interior triangles, the M4)"""
+    out = []
+    pts = cp["poly"]
+    m = cp.get("m", 0.35)
+    for i in range(len(pts)):
+        (y1, z1), (y2, z2) = pts[i], pts[(i + 1) % len(pts)]
+        dy, dz = y2 - y1, z2 - z1
+        ln = math.hypot(dy, dz)
+        if ln < 1e-6:
+            continue
+        out.append({"parts": cp.get("parts", "*"), "co": [0.8, y1, z1], "no": [0, -dz / ln, dy / ln],
+                    "box": [cp["x"][0] - 0.05, min(y1, y2) - m, min(z1, z2) - m, cp["x"][1] + 0.05, max(y1, y2) + m, max(z1, z2) + m]})
+    return out
+
+
 def knife_pass():
-    cuts = job.get("knife", [])
+    cuts = [dict(k) for k in job.get("knife", [])]
+    seen = set()
+    for _sfx, sp in SPECS:
+        for cp in sp.get("cut_poly", []):
+            key = json.dumps(cp, sort_keys=True)
+            if cp.get("knife", True) and key not in seen:
+                seen.add(key)
+                for k in poly_knives(cp):
+                    # (2026-12-08, the F90: two doors share the B-pillar edge; cutting the same plane twice left zero-width
+                    # slivers that spoiled the paint's shading, so a plane already cut (same parts) is skipped)
+                    # (one plane, one cut: a plane met again (in line with an earlier edge, or the job's own knife)
+                    # widens the earlier cut's box instead)
+                    n = Vector(k["no"]).normalized()
+                    d = n.dot(Vector(k["co"]))
+                    same = None
+                    for c in cuts:
+                        nc = Vector(c["no"]).normalized()
+                        if k.get("parts") == c.get("parts") and abs(abs(n.dot(nc)) - 1) < 1e-6 and abs(abs(d) - abs(nc.dot(Vector(c["co"])))) < 1e-4:
+                            same = c
+                            break
+                    if same is None:
+                        cuts.append(k)
+                    else:
+                        b, kb = list(same["box"]), k["box"]
+                        same["box"] = [min(b[0], kb[0]), min(b[1], kb[1]), min(b[2], kb[2]), max(b[3], kb[3]), max(b[4], kb[4]), max(b[5], kb[5])]
     if not cuts:
         return
     total = 0
+    # (2026-12-08, the M4: the models carry custom normals (smooth paint on few faces) and the bmesh cut drops them, so the
+    # cut panels came out crumpled; each cut part gets them back from an untouched copy afterwards, see keep_normals)
+    touched = {}
     for k in cuts:
         for side in (1, -1):
             co = Vector((k["co"][0] * side, k["co"][1], k["co"][2]))
@@ -397,6 +465,12 @@ def knife_pass():
                 if not faces:
                     bm.free()
                     continue
+                if o.name not in touched and o.data.has_custom_normals:
+                    src = o.copy()
+                    src.data = o.data.copy()
+                    src.name = "NORMALS_SRC_" + o.name
+                    sc.collection.objects.link(src)
+                    touched[o.name] = src
                 verts = {v for f in faces for v in f.verts}
                 edges = {e for f in faces for e in f.edges}
                 geom = list(verts) + list(edges) + faces
@@ -408,6 +482,24 @@ def knife_pass():
                 o.data.update()
                 bm.free()
     print("DOORS knife", len(cuts), "planes,", total, "new edges and points")
+    keep_normals(touched)
+
+
+def keep_normals(touched):
+    """custom normals back onto the cut parts from their untouched copies (nearest face, interpolated)"""
+    for name, src in touched.items():
+        o = bpy.data.objects[name]
+        md = o.modifiers.new("keepn", "DATA_TRANSFER")
+        md.object = src
+        md.use_loop_data = True
+        md.data_types_loops = {"CUSTOM_NORMAL"}
+        md.loop_mapping = job.get("normals_map", "POLYINTERP_NEAREST")
+        with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+            bpy.ops.object.modifier_apply(modifier=md.name)
+        me = src.data
+        bpy.data.objects.remove(src, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    print("DOORS custom normals kept on", len(touched), "cut parts")
 
 
 knife_pass()
@@ -424,6 +516,14 @@ for suffix, spec in SPECS:
         DOORS[tag] = objs
         print("DOORS door", tag, {o.name: len(o.data.polygons) for o in objs})
 LEFT = [t for t in DOORS if t.startswith("L")]
+if job.get("debug_low") is not None:
+    # (job "debug_low": z: the left doors' faces lower than z, by part, with their box: a piece hanging under a door)
+    for t in LEFT:
+        for o in DOORS[t]:
+            M = o.matrix_world
+            low = [M @ f.center for f in o.data.polygons if (M @ f.center).z < job["debug_low"]]
+            if low:
+                print("DOORS low %s %s: %d faces x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (t, o.name, len(low), min(v.x for v in low), max(v.x for v in low), min(v.y for v in low), max(v.y for v in low), min(v.z for v in low), max(v.z for v in low)))
 repaint()
 
 
@@ -1148,8 +1248,33 @@ def setup_render():
     return cam, co
 
 
+def test_paint():
+    """job "test_paint": [r, g, b] (2026-12-08, the black GT-R): mode quick only, the paint parts drawn in a light colour so
+    the renders show the shut lines and any piece left behind (the export never sees it)"""
+    col = job.get("test_paint")
+    if not col or MODE != "quick" or getattr(test_paint, "done", False):
+        return
+    test_paint.done = True
+    mats = set()
+    for o in bpy.data.objects:
+        if o.type == "MESH" and re.sub(r"^D[LR]\d*__", "", base(o.name)).startswith("Body_Paint"):
+            for m in o.data.materials:
+                if m:
+                    mats.add(m)
+    for m in mats:
+        if m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    for l in list(n.inputs["Base Color"].links):
+                        m.node_tree.links.remove(l)
+                    n.inputs["Base Color"].default_value = (*col, 1)
+        m.diffuse_color = (*col, 1)
+    print("DOORS test paint on", len(mats), "materials")
+
+
 def render(tag, shots):
     cam, co = setup_render() if not sc.camera else (sc.camera.data, sc.camera)
+    test_paint()
     for shot in shots:
         cam.lens = shot.get("lens", 35)
         # (a section: "ortho" = width in metres, "clip" = [near, far] from the eye)
@@ -1370,7 +1495,7 @@ def holes():
                 hit, n, idx, dist = bvh.ray_cast(o, d)
                 if hit is None:
                     break
-                if not glass[idx] and float(np.dot(norms[idx], np.array(tuple(d)))) < 0:  # a front face: the ray stops
+                if not glass[idx] and (DOUBLE or float(np.dot(norms[idx], np.array(tuple(d)))) < 0):  # a front face (or any face, "holes2"): the ray stops
                     blocked = True
                     break
                 if not glass[idx]:
@@ -1391,6 +1516,16 @@ def holes():
             if d.z >= 0:
                 continue
             g = e + d * (-e.z / d.z)
+            if DOUBLE:
+                # ("holes2", 2026-12-08: in Roblox every car MeshPart is DoubleSided, so only a real gap shows: a ray that
+                # met no face at all and came out under the car; it is a hole if it crossed the sill line above the floor)
+                if d.x < 0 and gy0 < g.y < gy1 and -H.get("sill_x", 0.62) < g.x < H.get("sill_x", 0.62):
+                    s_ = e + d * ((H.get("sill_x", 0.62) - e.x) / d.x)
+                    if s_.z > H.get("floor_z", 0.3):
+                        key = (round(s_.x * 20) / 20, round(s_.y * 20) / 20, round(s_.z * 20) / 20, "gap")
+                        cells[key] = cells.get(key, 0) + 1
+                        ray_of[key] = (tuple(round(v, 3) for v in e), tuple(round(v, 3) for v in t))
+                continue
             if gx0 < g.x < gx1 and gy0 < g.y < gy1:
                 # (through the floor of the opening or the jamb: where it last went through a back face)
                 p = last[0] if last else g
@@ -1424,7 +1559,8 @@ def piece_at():
 if MODE == "piece":
     piece_at()
     sys.exit(0)
-if MODE == "holes":
+if MODE in ("holes", "holes2"):
+    DOUBLE = MODE == "holes2"
     holes()
     sys.exit(0)
 if MODE == "search":
