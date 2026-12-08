@@ -1853,6 +1853,7 @@ Config.Doors = {
 	nisun_350z = true,
 	bentlee_contgt = true,
 	bentz_sl65bs = true,
+	bnw_330i_g20 = true, -- four doors cut out of the welded body with knife cuts along its shut lines (8 Dec)
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close

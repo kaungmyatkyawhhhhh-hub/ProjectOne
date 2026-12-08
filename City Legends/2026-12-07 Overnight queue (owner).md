@@ -94,4 +94,17 @@ Progress is logged under each item as it is done.
   - Turn signals: the new imports' lamp parts were fixed the same morning (they were grey plastic), so they flash amber like the rest.
   - Checked: side by side at night in Edit (CT9A, Huracán, R8: old vs clear vs clear + bloom).
   - **Not seen in Play:** this PC can't run Play with the place open.
+- **8 Dec, later:**
+  - **Taillights:**
+    - The Aventador LP700 and SV *with doors on* had no taillights at all (their door versions were built before the tail lamp parts existed). The parts were copied in from the cars' own models, exactly aligned.
+    - The SVJ 63, Veyrons and Chirons light their own red glass (TailLights.lua), which works.
+    - All 20 door versions now have head, turn, reverse and tail lamp parts. Saved v2586.
+  - **330i doors (v2589):** four doors cut out of the welded body.
+    - New `knife` step in `tools/doors.py`: the body is cut along each shut line (planes), then the door faces are picked.
+    - Closed, the car looks as before. Open: small roughness on the rear door's leading edge.
+  - **DBX doors:** built but parked. Its door opening shows grey shards and the doors' top edges have loose bits; needs more work before fitting.
+  - **GDB live dashboard:** drawn from your photo, uploaded, and in `LamboClusterArt.lua`, but **not switched on**. On this model the dial rings may be part of the steering-wheel mesh, so a fixed panel could sit wrong. Check while driving before turning it on (`CarSkin.CLUSTER_STYLE.pleiad_gdb = "LiveGDB"` + a DashGauges style).
+  - **File size limit:** saves failed with "File too large" after the 330i doors went in.
+    - Room was made by switching every car model part to box collision (visual only) and taking 106 of my tool scripts back out of the place (they are in git).
+    - Rule added to `Games/CityLegends/CLAUDE.md`.
 
