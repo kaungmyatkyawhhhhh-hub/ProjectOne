@@ -1,7 +1,6 @@
 -- LIFT BOOST (9 Dec 2026, payer-conversion; founder relaying the owner: "cheap boost on the lift panel", like Winter Arc's
 -- MEGA PUMP 9 R$ on its plate panel). Run in Studio Edit (execute_luau). Set PRODUCT_ID first. Stops if already applied.
-local PRODUCT_ID = 0 -- the Creator Hub id of "2X EXP 15 Min" (15 R$)
-assert(PRODUCT_ID > 0, "set PRODUCT_ID")
+local PRODUCT_ID = nil -- the Creator Hub id of "2X EXP 15 Min" (15 R$); nil until it exists (the slab then shows only in Studio)
 local SES = game:GetService("ScriptEditorService")
 local function patch(src, find, new, name)
 	local a, b = string.find(src, find, 1, true)
@@ -18,9 +17,9 @@ assert(not m:find("LiftBoost2x", 1, true), "already applied")
 m = patch(m, [[	{ key = "Gift_Pumped",]], string.format([[	-- (9 Dec, payer-conversion; owner via founder: a cheap boost ON the lift panel) 2X EXP for 15 min, bought where you lift:
 	-- starts Config/Boosts WheyIsolate (+100%% EXP, 15 min; buying again adds 15 min, up to Boosts.MaxSeconds 60 min, like any
 	-- timed item). Only on the lift panel's gold slab (MachineHud / MachineClient), never a popup. Price from lift_boost_sim.
-	{ key = "LiftBoost2x", id = %d, store = false, start = { "WheyIsolate" }, name = "2X EXP 15 Min", price = 15,
+	{ key = "LiftBoost2x", id = %s, store = false, start = { "WheyIsolate" }, name = "2X EXP 15 Min", price = 15,
 		text = "2x EXP for 15 min. Again = +15 min (up to 60)." },
-	{ key = "Gift_Pumped",]], PRODUCT_ID), "Monetization")
+	{ key = "Gift_Pumped",]], tostring(PRODUCT_ID)), "Monetization")
 m = patch(m, "\nreturn Monetization", [[
 
 -- (9 Dec) the lift panel's boost slab: which product, which boost it runs, hidden in a new player's first minutes
@@ -80,7 +79,8 @@ do
 	end
 	local function shouldShow(): boolean
 		local p = product()
-		if not (p and p.id and item) then return false end
+		-- (no id yet: Studio only, for the test receipt; players never see a slab that cannot sell)
+		if not (p and item and (p.id or game:GetService("RunService"):IsStudio())) then return false end
 		if UIBus.InTutorial() or (UIBus.InTutorialChapter and UIBus.InTutorialChapter()) then return false end
 		local data = ClientData.Get()
 		local first = data and data.meta and data.meta.firstJoin or 0
@@ -107,7 +107,8 @@ do
 	end)
 	hud.boostButton.Activated:Connect(function()
 		local p = product()
-		if not (p and p.id) or not shouldShow() or full() then return end
+		if not p or not shouldShow() or full() then return end
+		if not p.id then warn("[LiftBoost] no product id yet (Studio): use TestReceipt key=LiftBoost2x") return end
 		Audio.PlayUI("Click")
 		local remote = Remotes:FindFirstChild("PlayerAction")
 		if remote then remote:FireServer("ShopEvent", { event = "OfferTapped", offer = "LiftBoost" }) end

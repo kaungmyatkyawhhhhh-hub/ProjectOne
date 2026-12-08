@@ -62,12 +62,12 @@ local function rewardArt(r): (string, string)
 		return item and item.icon or "", "x" .. (r.n or 1)
 	end
 	if r.coins then
-		local art = if r.coins >= 5000 then UIConfig.Art.product_coins_large elseif r.coins >= 2000 then UIConfig.Art.product_coins_medium
-			else UIConfig.Art.product_coins_small
+		local art = if r.coins >= 5000 then UIConfig.ShopIcons.product_coins_large elseif r.coins >= 2000 then UIConfig.ShopIcons.product_coins_medium
+			else UIConfig.ShopIcons.product_coins_small
 		return art or ICON3D.coin or "", Kit.Format(r.coins)
 	end
-	if r.canes then return CANE_IMAGE, tostring(r.canes) end
-	if r.dna then return UIConfig.Art.product_dna_token or "", "x" .. r.dna end
+	if r.canes then return UIConfig.ShopIcons.product_canes_150 or CANE_IMAGE, tostring(r.canes) end
+	if r.dna then return UIConfig.ShopIcons.product_dna_token or "", "x" .. r.dna end
 	return "", ""
 end
 local function rewardName(r): string
@@ -140,7 +140,7 @@ end
 -- the daily challenge: a gold card under the quests
 local daily = Kit.Card({ Name = "Daily", Position = UDim2.fromOffset(0, 30 + XmasPass.Slots * (QH + QGAP)), Size = UDim2.new(1, 0, 0, 52), Parent = questCol })
 Theme.SetGlow(daily, GOLD, 0.6, 8)
-Pieces.Icon(ICON3D.gift or "gift", nil, { Name = "Gift", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(36, 36), Parent = daily })
+Pieces.Icon("gift", nil, { Name = "Gift", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(36, 36), Parent = daily })
 local dailyHead = Kit.Text({ Name = "Head", Text = "DAILY CHALLENGE x2", Font = "Chunky", TextSize = 12, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left,
 	Position = UDim2.fromOffset(52, 5), Size = UDim2.new(1, -112, 0, 15), Parent = daily })
 dailyHead:SetAttribute("KeepColor", true)
@@ -204,10 +204,10 @@ local function tile(level: number, row: string, reward)
 	local label = Kit.Text({ Name = "Words", Text = words, Font = "Number", TextSize = 12, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2),
 		Size = UDim2.new(1, -4, 0, 16), ZIndex = t.ZIndex + 4, Parent = t })
 	Kit.Fit(label, 12, 8)
-	local check = Pieces.Icon((UIConfig.Glyphs and UIConfig.Glyphs.check) or "check", XMAS_GREEN, { Name = "Check", AnchorPoint = Vector2.new(1, 0),
+	local check = Pieces.Icon("check", XMAS_GREEN, { Name = "Check", AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 2, 0, -4), Size = UDim2.fromOffset(22, 22), ZIndex = t.ZIndex + 6, Visible = false, Parent = t })
 	check:SetAttribute("KeepColor", true)
-	local lock = Pieces.Icon((UIConfig.Glyphs and UIConfig.Glyphs.lock) or "lock", Color3.new(1, 1, 1), { Name = "Lock", AnchorPoint = Vector2.new(1, 0),
+	local lock = Pieces.Icon("lock", Color3.new(1, 1, 1), { Name = "Lock", AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 2, 0, -4), Size = UDim2.fromOffset(20, 20), ZIndex = t.ZIndex + 6, Visible = false, Parent = t })
 	lock:SetAttribute("KeepColor", true)
 	t.Activated:Connect(function()
