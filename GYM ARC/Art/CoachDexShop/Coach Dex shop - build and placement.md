@@ -41,3 +41,10 @@ Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. 
 ## Known
 - The owner's pendant lamp at (24.8, -9.3) hangs in front of the "PLATES" word from some angles. It was left in place (owner layout).
 - No phone-size (844x390) shot taken this pass.
+
+## Fix pass (8 Dec, founder review, saved v3206)
+- The pendant lamp that covered "PLATES" (`StarterGym.Pendants.Pendant`) moved from x 24.8 to x 30.5 (same y and z, attribute MovedBy). Founder asked for this.
+  - Worked out from both views: from the spawn (6, 5, -26) and the front centre (20.5, -30), a lamp at z -9.3 stays off the sign (x 12.5..28.5) only when its x is ≤ 11.5 or ≥ 27.5.
+  - x 30.5 is beside the shop's window end and lights the counter end.
+  - Shots: shots/after_front_v2.jpg, shots/spawn_view_v2.jpg.
+- No 3rd bay: there's no wall room. Door side: the 6-stud doorway gap leaves 0.15 studs. Window side: about 1.5 studs to the owner's plant (x ~31.2), then the TrashCan (34.4) and the GymCat bed (36.2). The shop is 18.3 studs wide, about 2x the old 9.3-stud desk.

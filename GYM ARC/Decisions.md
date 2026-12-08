@@ -3548,7 +3548,8 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:**
   - Don't move CoachSpot without moving the shop.
   - Don't delete the hidden Counter part (GO TO uses it).
-  - Don't move the owner's pendant lamp in front of the sign (owner layout).
+  - The pendant lamp that was in front of the sign moved to x 30.5 (founder ask, v3206). Keep lamps out of x 11.5..27.5 at z -9.3, or they cover the sign from the spawn or the front.
+  - No 3rd bay: the wall has no room (doorway gap on one side, the owner's plant/bin/cat on the other).
   - The Gemini sheet + silhouette gate are still owed when Chrome is back.
 
 ## 2026-12-08: North Star dragon v3b = glowing blade edges + phone budget (founder, worker ns-gauntlets, saved v3205)
