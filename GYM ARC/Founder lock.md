@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: founder (main) | Since: 2026-12-08 13:59 UTC | Status: WORKING | Doing: PUBLISH v3244 Christmas update + verify live
+Holder: founder (main) | Since: 2026-12-08 13:59 UTC | Status: DONE (paused, waiting for owner to approve Studio access for publish; v3244 ready, Edit, Test* clear) | Doing: PUBLISH v3244
 Holder: prepublish-playthrough (founder: final pass new+mid player, phone+PC) | Since: 2026-12-08 13:45 UTC | Status: DONE, saved v3241 (Edit, Test* clear, not published) | Done: 2 small fixes (RollNow card hides under roll reveal/windows; Store SET chip off the 1ST BUY seal). Report: Leg Press camera inside frame, stats labels under hotbar on phone. Next: free.
 Holder: ui-polish (founder: stats labels vs hotbar + Leg Press camera) | Since: 2026-12-08 13:50 UTC | Status: DONE, saved v3244 (Edit, Test* clear, not published) | Done: stats labels end above the hotbar + stamina bar (7 sizes + resize + worst camera: clear); Leg Press camera from the side-behind on the room side (no frame in front). Next: free.
 Holder: worker fps-lag (founder: owner "players still lagging in fps", measure + cut frame time) | Since: 2026-12-08 13:09 UTC | Status: DONE, saved v3236 (Edit, Test* clear, not published) | Done: NpcSantaHats refit loop fixed (176 instances/s replicated, net 10-15 -> 0.5-3 KB/s), Theme.Pulse hidden-screen skip, LiftViewClear decor grid, HatWiggle rest skip. Next: north-star.
