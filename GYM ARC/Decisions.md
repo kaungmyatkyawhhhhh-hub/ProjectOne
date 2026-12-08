@@ -3813,3 +3813,20 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** ReplicatedStorage.Shared.Config.PlateTiers (GainsPerTier, gateExp, header line), Config.Machines plate step builder (`gains = top.gains * ...`). PlateForgeUI/NeedExp read gateExp, no change needed.
 - **Checked:** see the Studio test line below once done.
 - **Don't:** don't set plate gains flat again; don't go back to ×2.75 gates without GainsPerTier ≥ 2.3 (sim). This replaces the owner's 4 Nov gate list on purpose (owner's own complaint, 8 Dec).
+
+### 8 Dec 2026: North Star body ring = one soft trail; serpent never lies on the floor (north-star)
+- **Decision:**
+  - **NorthStarFX body:** ONE spiral trail instead of 2. It is thin (half-width 0.11 × height scale, sized by height only), has a warm gold-to-red colour and a tapered width.
+  - **New soft texture:** every Trail now uses the new `ns5_ribbon_soft` (rbxassetid://129568927174344), which fades to 0 alpha at all edges. The Wrap path ring keeps the tiling `ns5_ribbon`.
+  - **DragonAura v5b:** measure() and place() use an upright frame with a stable yaw (yawOf; a body lying down uses its head direction). A floor ray clamps the head path to floor + 0.5 + the body's thickness, with a height span of at least 2.5 studs. The path is re-rolled whenever the scale changes and is always long enough for the whole body.
+- **Reason:**
+  - Owner: "this aura that circles around the body ... like a square with background", "multiple trails instead of one trail", plus the shot `Screenshots/owner_2026-12-08/serpent_lying_on_floor.png`.
+  - The ribbon is a tiling strip (alpha 255 at both ends), so a Stretch trail drew a hard square head. It was also sized by WIDTH, so muscle bodies got 1.3-stud pale bands, and there were 2 of them.
+  - The dragon's path got shorter than its body when the scale grew after Attach (the head loads late), so sample() extrapolated a straight tail. On benches, measure() worked in the tilted root frame.
+- **Where:** ReplicatedStorage.Shared.VFX.NorthStarFX (Images.ribbonSoft, spirals), Shared.VFX.DragonAura (yawOf/uprightCF, measure floor, preroll, headTarget clamp). Texture: `Art/NorthStar/textures/ns5_ribbon_soft.png`. Before/after videos: `Art/NorthStar/ring_fix_8dec/`.
+- **Checked:**
+  - Play, Flat Bench, back view: the pale bands are gone, and the dragon coils above the lying body with its lowest piece 2.8 studs above the bench.
+  - Standing at the stand: the lowest piece is 3.8 studs above the floor, with the head at head height.
+  - Saved v3266.
+- **Don't:** never use the tiling ribbon on a Stretch Trail. Never size body trails by the width scale (kb). Don't remove preroll-on-scale.
+- **Not checked:** walking (the test avatar stayed locked to the machine), phone size, and 2 clients.
