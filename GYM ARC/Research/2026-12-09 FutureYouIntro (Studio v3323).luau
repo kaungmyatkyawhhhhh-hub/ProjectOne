@@ -33,9 +33,10 @@ local GOLD = Color3.fromHex("#F6C75A")
 local LETTERBOX = 0.12
 local READY_WAIT = 2
 local TAP_WAIT = 3
--- the set: the Golden Era Gym's ground floor, between the press and the deadlift rows, facing the door (-Z)
-local STAGE = Vector3.new(-138, 0, 112)
-local FACE = Vector3.new(0, 0, -1)
+-- the set: the Golden Era Gym's ground floor, between the press and the deadlift rows. The body faces the back of the
+-- gym (+Z) so every camera stands INSIDE (9 Dec first run: facing the door put the camera out on the street)
+local STAGE = Vector3.new(-138, 0, 108)
+local FACE = Vector3.new(0, 0, 1)
 local SKIP_AFTER = (function()
 	local ok, Onboarding = pcall(require, Shared.Config.Onboarding)
 	return if ok and type(Onboarding.CutsceneSkipAfter) == "number" then Onboarding.CutsceneSkipAfter else 1
@@ -112,6 +113,24 @@ local function prepare(model: Model): (Model?, BasePart?)
 	return model, root
 end
 
+-- a copy of a town NPC wears its muscle stage meshes (MuscleClient dresses only the NPCs in the world; 9 Dec run 2: the
+-- undressed copies stood as grey see-through ghosts), as IntroCutscene does for Benny
+local function dressMuscles(model: Model)
+	if not model:GetAttribute("MuscleG") then return end
+	pcall(function()
+		local MuscleRig = require(Shared.MuscleRig)
+		local style = MuscleRig.StyleFrom(model, model)
+		local torso, leg = model:FindFirstChild("UpperTorso"), model:FindFirstChild("LeftUpperLeg")
+		if torso and torso:IsA("BasePart") and torso.Color ~= style.skin then style.top = torso.Color end
+		if leg and leg:IsA("BasePart") then style.shorts = leg.Color end
+		-- (a bare-legged avatar: shorts, never skin)
+		if style.shorts == style.skin then style.shorts = Color3.fromHex("#141417") end
+		local rig = MuscleRig.new(model, { static = false, keepBody = true, style = style })
+		rig:Snap(MuscleRig.Decode(model:GetAttribute("MuscleG")))
+		model.Destroying:Connect(function() rig:Destroy() end)
+	end)
+end
+
 -- the bar: the game's own plates (PlateLook), a huge stack, sized to the body
 local function makeBar(height: number): Model
 	local model = Instance.new("Model")
@@ -153,6 +172,27 @@ local function makeBar(height: number): Model
 		end
 	end
 	return model
+end
+
+-- (9 Dec run 7: the server's body took over READY_WAIT once) ask for it while the menu is still up
+local pre = { fired = false, rig = nil :: Model? }
+function FutureYouIntro.Prefetch()
+	if pre.fired then return end
+	pre.fired = true
+	local player = Players.LocalPlayer
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	local event = remotes and remotes:FindFirstChild("PlayerEvent")
+	local action = remotes and remotes:FindFirstChild("PlayerAction")
+	if not (event and action) then return end
+	local conn
+	conn = event.OnClientEvent:Connect(function(kind, payload)
+		if kind ~= "IntroPotential" or pre.rig or type(payload) ~= "table" or typeof(payload.rig) ~= "Instance" then return end
+		local okC, c = pcall(function() return payload.rig:Clone() end)
+		if okC and c then pre.rig = c end
+		conn:Disconnect()
+	end)
+	action:FireServer("IntroPotential")
+	task.spawn(function() pcall(function() player:RequestStreamAroundAsync(STAGE, 6) end) end)
 end
 
 function FutureYouIntro.Play(): string
@@ -225,10 +265,9 @@ function FutureYouIntro.Play(): string
 		gui.ScreenInsets = Enum.ScreenInsets.None
 		gui.Parent = playerGui
 		local cover = New("Frame", { Name = "Cover", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
-		local barTop = New("Frame", { Name = "BarTop", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, LETTERBOX), ZIndex = 5, Parent = gui })
-		local barBottom = New("Frame", { Name = "BarBottom", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1),
+		New("Frame", { Name = "BarTop", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, LETTERBOX), ZIndex = 5, Parent = gui })
+		New("Frame", { Name = "BarBottom", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, LETTERBOX), ZIndex = 5, Parent = gui })
-		local _ = barTop and barBottom
 		local words = Kit.Root(gui, "Words")
 		words.ZIndex = 10
 		-- plain outlined text only (owner rule: no plates); the Display font like the intro's titles
@@ -286,7 +325,6 @@ function FutureYouIntro.Play(): string
 		table.insert(connections, RunService.RenderStepped:Connect(function() if not done then hideScreens() end end))
 		pcall(function() tween(Audio.Group("Music"), { Volume = 0 }, 0.4) end)
 		realRoot.Anchored = true
-		local skipFrom = os.clock()
 		task.delay(SKIP_AFTER, function() if not done and not skipped then skipButton.Visible = true end end)
 
 		local function wait(t: number)
@@ -314,16 +352,16 @@ function FutureYouIntro.Play(): string
 		end
 
 		-- 1) READY: the body (server) and the gym (streamed in), at most READY_WAIT s, else no scene
-		local futureRig: Model? = nil
+		local futureRig: Model? = pre.rig
 		local event = remotes and remotes:FindFirstChild("PlayerEvent")
 		local action = remotes and remotes:FindFirstChild("PlayerAction")
-		if event and action then
+		if event and action and not futureRig then
 			table.insert(connections, event.OnClientEvent:Connect(function(kind, payload)
 				if kind ~= "IntroPotential" or done or futureRig or type(payload) ~= "table" or typeof(payload.rig) ~= "Instance" then return end
 				local okC, c = pcall(function() return payload.rig:Clone() end)
 				if okC and c then futureRig = c end
 			end))
-			action:FireServer("IntroPotential")
+			if not pre.fired then action:FireServer("IntroPotential") end
 		end
 		local streamed = false
 		task.spawn(function()
@@ -343,17 +381,19 @@ function FutureYouIntro.Play(): string
 		local ground: number? = nil
 		while os.clock() - t0 < READY_WAIT and not skipped do
 			ground = ground or (streamed and floorY(STAGE.X, STAGE.Z)) or nil
+			futureRig = futureRig or pre.rig
 			if futureRig and ground then break end
 			RunService.Heartbeat:Wait()
 		end
 		ground = ground or floorY(STAGE.X, STAGE.Z)
+		futureRig = futureRig or pre.rig
 		if skipped then error("SKIPPED", 0) end
 		if not (futureRig and ground) then
 			result = "notready"
+			gui:SetAttribute("NotReady", (futureRig and "gym" or "body"))
 			error("NOTREADY", 0)
 		end
-		local readySeconds = os.clock() - t0
-		gui:SetAttribute("ReadySeconds", math.floor(readySeconds * 100) / 100)
+		gui:SetAttribute("ReadySeconds", math.floor((os.clock() - t0) * 100) / 100)
 
 		-- 2) the set: future you on the platform, the bar on the back, the crowd round, spotlights
 		local fut, futRoot = prepare(futureRig :: Model)
@@ -361,8 +401,9 @@ function FutureYouIntro.Play(): string
 		fut.Name = "FutureYou"
 		local folder = New("Folder", { Name = "FutureYouSet", Parent = Workspace })
 		table.insert(extras, folder)
-		-- (MuscleClient dresses rigs in HallStatues, as for the intro's vision)
-		fut.Parent = Workspace:FindFirstChild("HallStatues") or New("Folder", { Name = "HallStatues", Parent = Workspace })
+		-- (9 Dec run 3: in HallStatues the statue code turned it round, its back to every camera) our own set, dressed here
+		fut.Parent = folder
+		dressMuscles(fut)
 		table.insert(extras, fut)
 		local function stand(model: Model, root: BasePart, pos: Vector3, face: Vector3)
 			model:PivotTo(CFrame.lookAt(pos, pos + face) * root.CFrame:ToObjectSpace(model:GetPivot()))
@@ -370,6 +411,7 @@ function FutureYouIntro.Play(): string
 			model:PivotTo(model:GetPivot() + Vector3.new(0, pos.Y - (box.Position.Y - size.Y / 2), 0))
 		end
 		local spot = Vector3.new(STAGE.X, ground, STAGE.Z)
+		-- (9 Dec run 6, measured: head and root follow stand(); the camera sits on +FACE) face the camera
 		stand(fut, futRoot, spot, FACE)
 		PoseApply.Apply(fut, CARRY, 1)
 		local _, fsize = fut:GetBoundingBox()
@@ -402,7 +444,13 @@ function FutureYouIntro.Play(): string
 				if m and root then
 					n += 1
 					m.Name = "FutureCrowd" .. n
-					m.Parent = Workspace:FindFirstChild("HallStatues") or folder
+					local old = m:FindFirstChild("MuscleMeshes")
+					if old then old:Destroy() end
+					for _, d in ipairs(m:GetChildren()) do
+						if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency >= 1 then d.Transparency = 0 end
+					end
+					m.Parent = folder
+					dressMuscles(m)
 					table.insert(extras, m)
 					local side = if n % 2 == 1 then -1 else 1
 					local row = math.ceil(n / 2)
@@ -416,17 +464,20 @@ function FutureYouIntro.Play(): string
 				end
 			end
 		end
+		gui:SetAttribute("Crowd", n)
 		-- spotlights: three warm cones from above
 		for i, off in ipairs({ Vector3.new(0, 0, 0), Vector3.new(-6, 0, 3), Vector3.new(6, 0, 3) }) do
 			local p = New("Part", { Name = "Spot" .. i, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1,
 				Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(spot + off + Vector3.new(0, H * 2.2, 0)), Parent = folder })
-			New("SpotLight", { Face = Enum.NormalId.Bottom, Angle = if i == 1 then 50 else 38, Range = H * 3.2, Brightness = if i == 1 then 7 else 3.5,
+			New("SpotLight", { Face = Enum.NormalId.Bottom, Angle = if i == 1 then 55 else 40, Range = H * 4, Brightness = if i == 1 then 14 else 6,
 				Color = Color3.fromRGB(255, 226, 180), Shadows = i == 1, Parent = p })
 		end
 		local front = New("Part", { Name = "KeyLight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1,
 			Size = Vector3.new(1, 1, 1), CFrame = CFrame.lookAt(spot + FACE * H * 1.2 + Vector3.new(0, H * 0.9, 0), spot + Vector3.new(0, H * 0.6, 0)), Parent = folder })
-		New("SpotLight", { Face = Enum.NormalId.Front, Angle = 60, Range = H * 3, Brightness = 2.2, Color = Color3.fromRGB(255, 240, 220), Parent = front })
-		local grade = New("ColorCorrectionEffect", { Name = "FutureGrade", Brightness = 0.02, Contrast = 0.2, Saturation = 0.05, TintColor = Color3.fromRGB(255, 236, 206), Parent = camera })
+		New("SpotLight", { Face = Enum.NormalId.Front, Angle = 70, Range = H * 4, Brightness = 5, Color = Color3.fromRGB(255, 240, 220), Parent = front })
+		local chestPart = fut:FindFirstChild("UpperTorso") or futRoot
+		New("PointLight", { Name = "FutureGlow", Range = H * 1.6, Brightness = 1.6, Color = Color3.fromRGB(255, 226, 186), Parent = chestPart })
+		local grade = New("ColorCorrectionEffect", { Name = "FutureGrade", Brightness = 0.07, Contrast = 0.18, Saturation = 0.08, TintColor = Color3.fromRGB(255, 236, 206), Parent = camera })
 		table.insert(extras, grade)
 
 		-- the camera: eased shots, held every frame; the pose and the bar every frame too
@@ -484,7 +535,7 @@ function FutureYouIntro.Play(): string
 		wait(1.6)
 
 		-- 4) shot 2: low hero angle; TAP TO LIFT (or it goes by itself after TAP_WAIT s)
-		shot(at(H * 1.5, -H * 0.35, H * 0.18), chest + Vector3.new(0, H * 0.18, 0), at(H * 1.35, -H * 0.3, H * 0.15), chest + Vector3.new(0, H * 0.22, 0), TAP_WAIT + 1)
+		shot(at(H * 1.9, -H * 0.3, H * 0.36), chest + Vector3.new(0, H * 0.12, 0), at(H * 1.7, -H * 0.25, H * 0.32), chest + Vector3.new(0, H * 0.16, 0), TAP_WAIT + 1)
 		own("Riser")
 		tapText.Text = FutureYouIntro.Lines.tap
 		fadeText(tapText, true, 0.2)
@@ -514,7 +565,7 @@ function FutureYouIntro.Play(): string
 		shake = if reduced then 0 else 0.5
 		pcall(function()
 			local LiftFX = require(Shared.VFX.LiftFX)
-			LiftFX.Critical(fut, { fut, folder }, false)
+			LiftFX.Critical(fut, folder, false)
 		end)
 		local flash = New("Frame", { Name = "Flash", BackgroundColor3 = Color3.fromRGB(255, 244, 214), BackgroundTransparency = if reduced then 0.7 else 0.15,
 			BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = gui })
@@ -542,13 +593,13 @@ function FutureYouIntro.Play(): string
 		if bed then tween(bed, { Volume = 0 }, 0.25) end
 		wait(0.1)
 		cover.BackgroundTransparency = 0
-		local _ = skipFrom
 	end)
 	if not ok and err ~= "SKIPPED" and err ~= "NOTREADY" then
 		warn("[FutureYouIntro] " .. tostring(err))
 		result = "notready"
 	end
 	if result ~= "notready" then UIBus.FutureYouShown = true end
+	pcall(function() player:SetAttribute("FutureYouResult", result) end)
 	markSeen()
 	if result == "skipped" then
 		local story = remotes and remotes:FindFirstChild("Story")

@@ -82,3 +82,19 @@ How it works:
   - `UIBus.TopClaim` / `TopBusy` / `GuideUp`;
   - GuideClient BUSY_GUIS (+ "NextStep");
   - ChapterTipsClient screenFree, RollNowClient calm, Notify.Hint.
+
+## "Future you" intro (slot 8, saved v3323, not published)
+Full decision: `Decisions.md` → "2026-12-09 First join: future you intro". Module copy: `Research/2026-12-09 FutureYouIntro (Studio v3323).luau`.
+
+| Check | Result |
+|---|---|
+| Own avatar, max build, faces camera, well lit | PASS (run 7: head→camera 0.95; white top, dark shorts, 3 spotlights + key light) ![[1_PC_this_is_you_tap_to_lift.jpg]] |
+| Lift + lockout + NEW RECORD + crowd cheer | PASS ![[2_PC_lockout_new_record.jpg]] |
+| PLAY (skip) from second 1, skips Benny too | PASS (run 8: `skipped`, tutorial at 8.4 s) ![[6_after_PLAY_skip_tutorial_at_8s.jpg]] |
+| Ready gate ≤ 2 s | PASS after Prefetch (0.14 s); run 6 without it hit `notready` once |
+| Delay to first rep ≤ ~20 s | PASS: +8.7 s (tutorial at 25.4 s vs ~16.7 s before) |
+| No popups / HUD during it | PASS (GuiGuard via the `IntroCutscene` name; hideScreens every frame) |
+| Phone 844x390 | PASS with a note: emulator box vs full-screen letterbox ![[5_run9_phone844x390_emulator_contact_sheet.jpg]] |
+| 3 fresh-profile runs | runs 7 (watched, video), 8 (skip), 9 (phone), 10 (timing) |
+
+Video: [[run7_watched_fresh_profile.mp4]] · Contact sheet: ![[4_run7_watched_contact_sheet_2fps.jpg]]

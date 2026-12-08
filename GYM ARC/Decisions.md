@@ -4115,3 +4115,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't go back to asking `UserOwnsGamePassAsync` after a purchase.
   - Studio Play writes the REAL save (`IsPersistent`). For test purchases, set Workspace `TestMuscleExp` (saving off for the session).
   - The 8 Dec Starter test grant on rongstrix was taken back with the owner's OK (`Art/StoreRenders/undo_starter_test_rongstrix.lua`).
+
+## 2026-12-09 First join: "future you" intro before Benny (FutureYouIntro, funnels-fork, saved v3323, NOT published)
+- **Decision:** a brand-new save first sees ITS OWN avatar at the max build (North Star mannequin's MuscleG, top height) on the Golden Era Gym floor under spotlights, with 6 town NPCs cheering round it. "THIS IS YOU..." → TAP TO LIFT (auto after 3 s) → bar from the back to lockout, CRITICAL lift VFX, flash, cheer, gold "NEW RECORD!" → "...IN A FEW HOURS" → white snap to black → Benny's intro (its old vision shot left out) → tutorial. PLAY (kit gold button) from second 1 skips this AND Benny's intro.
+- **Reason:** owner "Yes, build it": show the kid the payoff in the first 10 s so the skinny start reads as "the start of my arc", not "I am weak".
+- **Where:** `ReplicatedStorage.Shared.VFX.FutureYouIntro` (vault copy `Research/2026-12-09 FutureYouIntro (Studio v3323).luau`); `TutorialClient` (Prefetch before the menu, Play when savedStep == 1); `IntroCutscene` (vision wrapped in `if not UIBus.FutureYouShown`); `StoryService` BEATS + `future`; `MirrorService` IntroPotential uses the North Star MuscleG.
+- **Rules kept:** once per save (Story key `Benny:future`; a save that saw `Benny:intro` never gets it); body asked for while the menu is up (`Prefetch`), scene dropped if body or gym isn't ready in 2 s; ScreenGui named `IntroCutscene` so GuiGuard/UIBus hold the HUD and every popup; plain outlined text only; Reduced Motion = no shake, soft flash.
+- **Checked (Studio, FreshPlayer, 9 Dec):** run 7 watched (ready 0.14 s, crowd 6, head faces camera 0.95), run 8 PLAY at ~2.5 s → `skipped`, Benny skipped, tutorial "GO TO FLAT BENCH" at gt 8.4 s; run 9 phone emulator 844x390 watched; run 10 timing: future-you 2.8→11.5 s (8.7 s), Benny 11.8→24.7 s, tutorial 25.4 s → adds ~9 s before the first rep (limit 20 s). Shots + video: `Screenshots/2026-12-09 new-player pass/future-you intro/`.
+- **Don't:**
+  - Don't face the body with `-FACE`: measured, the rig's root front IS its face; the cameras sit on +FACE.
+  - Don't stand it inside `HallStatues` (the statue code turns it round); it lives in its own `FutureYouSet` folder.
+  - Don't fire IntroPotential twice within 30 s (MirrorService rate limit): Play reuses the Prefetch rig.
+  - The phone emulator (`TestPhoneSize`) shows TAP TO LIFT over the chest only because `Kit.Root` is a phone-sized box at the top-left while the letterbox bars fill the window; on a real phone the root is the full screen.
+  - Risk to watch (impatient kids): ~22 s of cutscene before control if they never press PLAY (8.7 s ours + 12.9 s Benny's). If the onboarding funnel drops at "intro", shorten Benny's intro after a watched future-you first.
