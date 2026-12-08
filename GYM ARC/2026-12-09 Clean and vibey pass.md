@@ -47,5 +47,16 @@ Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs 
 5. Music player: a top-bar pill (same look as the coin/EXP pills) with the track name; tap = BACK / PAUSE / NEXT / station (PHONK or AREA). Phonk/trap from Roblox's licensed DistroKid library, low default volume, mute saved.
 6. HUD calm-down: a plan + mock only, for owner OK.
 
+### Owner direction (9 Dec, later): principles, not their look
+"their one is clean but also i dont want our game to look like a copycat of a copycat of our game but their style is just clean but has placeholders especially the shop". So I take only the principles: one style, fixed colour jobs, darker exposure with bright accents, ordered real-world dressing, nothing random on the floor, one hint at a time, calm music. Their flat dark-glass pieces count as placeholders; our bar is finished kit art. For each change, why it's ours:
+| change | ours, not theirs, because |
+|---|---|
+| Lighting moods | tuned in our own per-gym mood script, each gym keeps its theme (Pro cool-white, Powerlifting raw, Starter warm brick); only the principle (lower base, brighter accents) is borrowed |
+| Floor zones | a matte brushed **gold metal inlay** (our brand gold, real premium-gym floor trim) that does not glow; theirs are glowing white/yellow neon frames |
+| Ceiling light | long slim LED slots in rows over the aisles (real strength-gym ceiling); theirs are wide flat rectangles |
+| Bulbs one colour | our own Christmas string lights kept, only their mixed bulbs set to one warm white |
+| Music player | lives inside our top-bar pill family (the same pill as coins/EXP) with our chunky drawn glyphs and a PHONK/AREA station; theirs is a separate flat dark card with a disc and a thin slider |
+| JOIN GROUP | our kit's green buy slab with the drawn gift icon and a gold slant FREE tag; theirs is a dark-glass pill with a thin green outline |
+
 ## Step 2: build log
 (filled in as each change lands)
