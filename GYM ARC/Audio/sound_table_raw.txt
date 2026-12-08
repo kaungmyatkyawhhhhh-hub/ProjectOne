@@ -1,0 +1,109 @@
+AirHorn|big|9114075649|0.35|Gameplay|2D|243|77|-5.4|too quiet|0.65
+AuraBurst|big|9125484526|0.23|Gameplay|2D|483|100|-3.0|ok|0.23
+GeneticsBlessed|big|9039637427|0.54|Gameplay|2D|322|156|+0.8|ok|0.54
+GeneticsBurst|big|9125484526|0.23|Gameplay|2D|483|100|-3.0|ok|0.23
+GeneticsExplode|big|1837830667|0.4|Gameplay|2D|376|135|-0.4|ok|0.40
+Grew|big|9125807054|1.35|Gameplay|2D|196|238|+4.5|ok|1.35
+GrowthSpurt|big|9113421788|1.95|Gameplay|2D|86|151|+0.5|ok|1.95
+HofBoom|big|9125484526|0.6|UI|2D|483|159|+1.0|ok|0.60
+HofFanfare|big|1846263381|0.95|UI|2D|149|78|-5.2|too quiet|1.73
+LevelUp|big|9126073001|3.76|UI|2D|71|147|+0.3|ok|3.76
+Maxed|big|9126073302|2.63|UI|2D|78|113|-2.0|ok|2.63
+PRBell|big|9113421788|1.95|Gameplay|2D|86|151|+0.5|ok|1.95
+PersonalRecord|big|9039636793|0.56|Gameplay|2D|342|172|+1.7|ok|0.56
+PosingWin|big|9113137529|0.51|Gameplay|2D|300|138|-0.3|ok|0.51
+QuestClaim|big|9113849579|1.48|UI|2D|257|209|+3.4|ok|1.48
+QuestComplete|big|1841173364|1.88|UI|2D|156|161|+1.1|ok|1.88
+RecordCheer|big|9113137529|0.51|Gameplay|2D|300|138|-0.3|ok|0.51
+RivalWin|big|1846248237|0.66|Gameplay|2D|239|142|+0.0|ok|0.66
+ShopBuy|big|9113728049|2.6|UI|2D|122|174|+1.8|ok|2.60
+StorePurchase|big|9126072697|2.6|UI|2D|92|132|-0.7|ok|2.60
+StoryVictory|big|83315768373322|0.55|UI|2D|289|87|-4.2|too quiet|0.89
+StreakClaim|big|9039566006|3.39|UI|2D|76|142|-0.0|ok|3.39
+TierUnlocked|big|9116684733|0.53|Gameplay|2D|350|167|+1.4|ok|0.53
+TitleUnlocked|big|1841173364|1.88|UI|2D|156|161|+1.1|ok|1.88
+XmasBells|big|9114826043|4|UI|2D|44|97|-3.3|ok|4.00
+ArmCountdown|feedback|9113939659|4|Gameplay|2D|24|86|+0.5|ok|4.00
+ArmGo|feedback|9117264449|0.72|Gameplay|2D|129|84|+0.2|ok|0.72
+ArmSlam|feedback|9119912410|1.04|Gameplay|3D|135|126|+3.8|ok|1.04
+BigRep|feedback|1837830196|0.44|Gameplay|2D|370|147|+5.1|ok|0.44
+CameraShutter|feedback|9113678227|4|UI|2D|24|53|-3.8|ok|4.00
+ChalkPuff|feedback|9125964822|0.84|Gameplay|2D|112|85|+0.3|ok|0.84
+CrowdOoh|feedback|9120974378|0.5|Gameplay|3D|181|81|-0.0|ok|0.50
+DrinkShake|feedback|9114889936|4|Gameplay|3D|28|101|+1.8|ok|4.00
+ForgeHit|feedback|9116750726,9116751108|0.43|UI|2D|684|162|+5.9|ok|0.43
+GeneticsClank|feedback|9116750726|0.35|Gameplay|2D|688|217|+8.5|too loud|0.19
+GeneticsDrumRoll|feedback|1840444182|0.35|Gameplay|2D|62|20|-12.4|too quiet|1.46
+GeneticsFlip|feedback|9119239488|2.12|Gameplay|2D|75|143|+4.9|ok|2.12
+GeneticsPop|feedback|9117183955|0.3|Gameplay|2D|532|144|+4.9|ok|0.30
+GeneticsShimmer|feedback|9126073302|1.01|Gameplay|2D|89|81|-0.1|ok|1.01
+GeneticsSpin|feedback|9126228629|0.29|Gameplay|2D|386|101|+1.8|ok|0.29
+GeneticsThud|feedback|9119388384|0.55|Gameplay|2D|140|69|-1.4|ok|0.55
+GeneticsThudLow|feedback|9113479635|0.5|Gameplay|2D|317|143|+4.8|ok|0.50
+GoodLift|feedback|9126073318|0.99|Gameplay|2D|91|81|-0.1|ok|0.99
+HofCheer|feedback|9112766176|0.65|UI|2D|80|29|-9.1|too quiet|1.86
+HofChoir|feedback|1840524246|0.4|UI|2D|108|24|-10.7|too quiet|1.38
+HofDrumRoll|feedback|1845466694|0.55|UI|2D|144|44|-5.5|too quiet|1.03
+HofRiser|feedback|1837834284|0.45|UI|2D|110|27|-9.5|too quiet|1.35
+HofThump|feedback|1837830314|0.6|UI|2D|355|117|+3.1|ok|0.60
+MirrorOpen|feedback|9116395179|4|UI|2D|17|37|-6.8|too quiet: file weak|8.74
+OutOfStamina|feedback|9117018751|3.13|Gameplay|2D|53|149|+5.2|ok|3.13
+PosingCue|feedback|9113936601|4|UI|2D|25|55|-3.4|ok|4.00
+PosingScore|feedback|9125574158|0.86|Gameplay|2D|189|146|+5.1|ok|0.86
+PosingStart|feedback|9042409054|0.3|Gameplay|2D|216|58|-2.9|ok|0.30
+PumpFull|feedback|9126073011|1|Gameplay|2D|91|82|+0.0|ok|1.00
+RivalLose|feedback|101507156781402|0.76|Gameplay|2D|116|79|-0.3|ok|0.76
+SetComplete|feedback|9116750726|0.26|Gameplay|2D|685|160|+5.9|ok|0.26
+SpotBoostOn|feedback|9126072698|1.03|Gameplay|2D|79|73|-0.9|ok|1.03
+SpotPayout|feedback|9119217702|0.22|Gameplay|2D|54|11|-17.7|too quiet|1.68
+StoryBattle|feedback|1848179903|0.42|UI|2D|243|56|-3.3|ok|0.42
+StoryCliff|feedback|9044405121|0.5|UI|2D|223|61|-2.5|ok|0.50
+StoryIntro|feedback|9045929839|0.5|UI|2D|308|85|+0.3|ok|0.50
+BarRattle|perrep|9113757391|1.59|Gameplay|3D|70|100|+1.6|ok|1.59
+Breath|perrep|9113585730,9113586280|4|Gameplay|3D|15|54|-3.7|ok|4.00
+ChainRattle|perrep|9113763589|0.31|Gameplay|3D|349|97|+1.4|ok|0.31
+Clank|perrep|9116750726,9116751108|0.3|Gameplay|3D|688|186|+7.0|too loud|0.19
+LiftGrunt|perrep|9125572953,9125573322,9120416707,9120417872|0.77|Gameplay|3D|76|53|-3.9|ok|0.77
+PlateDrop|perrep|9116750726,9116751108|0.35|Gameplay|3D|686|216|+8.3|too loud|0.19
+PlateKnock|perrep|9116717455,9116717780|0.59|Gameplay|3D|129|68|-1.7|ok|0.59
+PlateSlide|perrep|9117681302|0.87|Gameplay|3D|62|49|-4.7|too quiet|1.49
+ArmTap|ui|15675059323|0.65|UI|2D|212|76|+1.4|ok|0.65
+Click|ui|15675059323|0.57|UI|2D|212|66|+0.2|ok|0.57
+CourtBeep|ui|9113938822|4|UI|2D|26|57|-1.1|ok|4.00
+Denied|ui|9113938822|4|UI|2D|26|57|-1.1|ok|4.00
+DialogBlip|ui|15675059323|0.57|UI|2D|263|82|+2.1|ok|0.57
+DialogClose|ui|9125715121|1.16|UI|2D|98|63|-0.3|ok|1.16
+DialogNext|ui|15675059323|0.57|UI|2D|221|69|+0.6|ok|0.57
+DialogOpen|ui|9117183955|0.22|UI|2D|438|53|-1.7|ok|0.22
+RepTick|ui|15675059323|0.46|UI|2D|212|54|-1.6|ok|0.46
+Select|ui|15675059323|0.57|UI|2D|200|63|-0.3|ok|0.57
+TabTick|ui|15675059323|0.57|UI|2D|222|70|+0.6|ok|0.57
+Whoosh|ui|9125715121|1.16|UI|2D|112|71|+0.9|ok|1.16
+CourtBlock|world|9114771792,9114772106|0.5|Gameplay|3D|55|25|-8.2|too quiet|1.29
+CourtCheer|world|9120974378,9120974507|0.28|Gameplay|3D|159|40|-4.0|too quiet|0.44
+CourtDribble|world|9113262444,9113262361|0.25|Gameplay|3D|219|49|-2.2|ok|0.25
+CourtDunk|world|9116750726|0.35|Gameplay|3D|688|217|+10.6|too loud|0.14
+CourtOoh|world|9114010169|1.8|Gameplay|3D|17|28|-7.3|too quiet: file weak|4.16
+CourtRattle|world|9125434836|0.5|Gameplay|3D|132|59|-0.6|ok|0.50
+CourtRim|world|9125782644|0.3|Gameplay|3D|316|85|+2.6|ok|0.30
+CourtShot|world|9126228629|0.54|Gameplay|3D|366|178|+8.9|too loud|0.27
+CourtSteal|world|9119335569|1.4|Gameplay|3D|47|59|-0.6|ok|1.40
+CourtSwish|world|9125715121|0.45|Gameplay|3D|109|44|-3.2|ok|0.45
+CourtSwoosh|world|9125807054|1.37|Gameplay|2D|190|234|+11.3|too loud|0.52
+CourtWhistle|world|9117259942|0.85|Gameplay|3D|43|33|-5.7|too quiet|1.64
+DoorSlide|world|9114307558|0.29|Gameplay|3D|162|42|-3.5|ok|0.29
+FloorThud|world|9113479635|0.35|Gameplay|3D|317|100|+3.9|ok|0.35
+ForgeClank|world|9125782644,9116717455|0.27|Gameplay|3D|307|75|+1.4|ok|0.27
+HofFirework|world|9114361763|0.35|Gameplay|3D|532|168|+8.4|too loud|0.19
+HofSoulBreath|world|9125632802|0.8|Gameplay|3D|48|35|-5.3|too quiet|1.47
+HofSoulDive|world|9125960015|0.6|Gameplay|3D|429|232|+11.2|too loud|0.23
+HofSoulFlyBy|world|9125959352|0.45|Gameplay|3D|218|88|+2.8|ok|0.45
+HofSoulPull|world|9113069142|0.55|Gameplay|3D|137|68|+0.6|ok|0.55
+HofSoulRise|world|9120733948|0.6|Gameplay|3D|204|110|+4.8|ok|0.60
+HofSoulShimmer|world|1840525338|1.84|Gameplay|3D|22|36|-4.8|too quiet|3.21
+HofSoulWind|world|9040280284|0.35|Gameplay|3D|438|138|+6.7|too loud|0.23
+PetCheer|world|9125994778|0.6|Gameplay|3D|76|41|-3.8|ok|0.60
+SkateGrind|world|9125956838|0.3|Gameplay|2D|81|22|-9.3|too quiet|0.87
+SkateRoll|world|9125955674|0.18|Gameplay|2D|274|44|-3.1|ok|0.18
+StoneThud|world|9114036511|0.25|Gameplay|3D|693|156|+7.8|too loud|0.14
+TruckCreak|world|9113969124|0.3|Gameplay|3D|304|82|+2.2|ok|0.30
