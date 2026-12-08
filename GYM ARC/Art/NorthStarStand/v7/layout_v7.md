@@ -1,0 +1,34 @@
+# North Star stand v7 - Gym League LAYOUT match (8 Dec 2026, worker north-star)
+
+Owner: "whys our one not same as gym league." Founder: match GL's layout one-to-one first, then restyle (red/gold North Star at GL brightness on the edges).
+Refs: `GYM ARC/Research/gymleague_limited_stand_2026-12-07/gymleague_astral_stand_a.webp`, `_b.webp`. Before: `play/v7/compare_before_a.jpg`, `compare_before_b.jpg`.
+
+## Gaps (worst first)
+1. Header: GL = no wall, one floating stack centred over the stand (2 small item icons + "+", big outlined pack name, stock 2041/3500, price). Ours = black backdrop wall, small title off to one side, lone "+", stock/price in a right column.
+2. Boards: GL = big (about body height), on posts at the platform's front corners, angled toward the player, bright neon frame + gradient border. Ours = small, flat, pressed together behind the body.
+3. Platform: GL = two tiers with bright neon edges all round, a neon A-frame behind the body, a raised glass front step with BUY on top + pack name on its front face, E "Buy". Ours = one dim slab, BUY pad off-centre, no step, no name.
+4. VFX: GL = two big vortex portals either side of the head, a big aura. Ours = swirls hidden behind the body, subtle aura.
+5. Stats: GL = front-right of the step, angled a little. Ours = far right, behind.
+6. GL has no floating shards.
+
+## Measured (vault: README v6c)
+Wall face z -4.0 (stand faces -Z). Free run x 5.6..20.0 (doorway frame <= 5.4, Coach Dex desk x >= 20.25, z -9.1..-6.5). Floor 0.15. Dais (Base) 14.2 x 9.2 at (12.9, -8.9), top ~0.43. Spawn (6, -26).
+Ceiling: the string-light run's bulbs ~y 11.35, wire ~11.8. The header stack must stay under ~11.25.
+
+## Layout table (placed by code: `v7/install_v7.luau`)
+| zone | object | x, z | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| stand | Base + BaseNeon (bright red) | 12.9, -8.9 | 0.15 | -Z | 14.2 x 9.2 (same) | GL lower tier, neon at full brightness |
+| stand | Deck + DeckNeon (bright) | 12.9, -7.2 | base top | -Z | 7.0 x 5.2 | GL upper tier, at the back, body on it |
+| stand | Mannequin / YouMannequin + StandZone + FeetRing | 12.9, -7.4 | deck top 0.65 | -Z | player size | centred like GL (was x 15) |
+| stand | A-frame (TriGlass + TriNeon) | 12.9, -5.3 | deck top | -Z | 7.9 wide x 7.0 tall | GL's neon triangle behind the body; replaces the black BackPanel |
+| stand | SwirlL / SwirlR (x1.35) | 15.9 / 9.9, -6.4, y 6.6 | floating | +-15 deg | ~4.2 across | GL's two big vortexes either side of the head |
+| stand | BoardHero (aura art, screen LEFT) on a Post | 18.2, -11.0 | base top | faces (12.9, -18) (~37 deg in) | art 4.6 sq, centre y ~5.1 | GL front-left corner board; outer edge x 20.05 at z -12.4 (desk starts z -9.1) |
+| stand | BoardLift (gauntlets art, screen RIGHT) on a Post | 7.6, -11.0 | base top | faces (12.9, -18) | same | GL front-right corner board; outer edge x 5.75 (doorway 5.4) |
+| stand | BuyPad = StepBody + StepNeon + BuyScreen (slope) + NameScreen (front face) + E prompt | 12.9, -12.0 | base top | -Z | 4.8 x 2.4, 0.95 front / 1.35 back | GL raised front step, BUY on top, pack name on the front |
+| stand | Stats | 9.0, -12.3 | base top | yaw 20 toward the centre | same | GL front-right of the step |
+| stand | Header = BillboardGui stack on an anchor | 12.9, -7.4, y 9.25 | floating | faces camera | 9.6 x 4.0 studs (y 7.25..11.25) | GL stack: icons + "+", NORTH STAR PACK, stock, price |
+| removed | BackPanel, Shards x3, old SurfaceGui Header | - | - | - | - | GL has none (kept in ServerStorage.NS_v7_Removed) |
+
+Height check: body top ~6.1 (hat ~6.6) on the deck, swirl tops ~8.7, stack 7.25..11.25 under the bulbs (~11.35). Fits; no move needed.
+Boards are placed with BoardPlacer (target "island" = a temporary invisible part centred on the approach point (12.9, -18)).

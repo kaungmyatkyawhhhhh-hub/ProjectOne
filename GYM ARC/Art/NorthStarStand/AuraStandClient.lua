@@ -306,7 +306,7 @@ local function add(model)
 	end
 	-- (7 Dec, north-star v3) North Star = the whole Blender-mesh aura (NorthStarFX) alone; AuraVFX for every other look
 	if string.find(string.lower(preset), "north") then
-		local ok2, h2 = pcall(NorthStarFX.Build, body, { others = false }) -- (8 Dec, founder) the showcase wears it as bright as an owner sees it
+		local ok2, h2 = pcall(NorthStarFX.Build, body, { others = false, scale = model:GetAttribute("AuraScale") }) -- (v7) GL-size on the stand -- (8 Dec, founder) the showcase wears it as bright as an owner sees it
 		if ok2 and h2 then
 			h2:SetPower(1)
 			stands[model].handle, stands[model].extra = h2, h2

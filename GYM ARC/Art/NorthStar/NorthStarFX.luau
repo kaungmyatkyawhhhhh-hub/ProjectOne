@@ -121,6 +121,8 @@ function NorthStarFX.Build(character: Model, opts)
 	local ext = character:GetExtentsSize()
 	local k = math.clamp(math.max(head.Size.X / SPEC.headWidth, ext.Y / SPEC.bodyHeight * 0.85), 0.7, 3)
 	local kb = math.clamp(math.max(ext.Y / SPEC.bodyHeight, ext.X / SPEC.bodyWidth), 0.7, 3)
+	local boost = opts and opts.scale or 1 -- (8 Dec, stand v7) the showcase stand wears it at Gym League size; players stay 1
+	k, kb = k * boost, kb * boost
 	self._k, self._kb = k, kb
 
 	local rig = own(Instance.new("Model"))
