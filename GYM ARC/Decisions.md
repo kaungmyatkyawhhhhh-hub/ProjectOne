@@ -3650,3 +3650,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Funnel note:** step 02 "Genetics kept" fires at join (no genetics screen in the intro now), so the 9% lost at step 03 are players who quit on the loading screen / menu / intro before being seated, not on the walk.
 - **Don't:** trust a raycast to find what blocks a lift view (machine pads, plates and signs are CanQuery off): use the model's box. Don't set the camera after a teleport that ended on a machine.
 
+
+## 8 Dec - North Star Aura icon = Gemini, muscled avatar wearing the dragon
+- **Decision:** the stand header's aura tiles (Pack Tile2, Single Tile1) use 89193051116794: Gemini art of our muscled avatar (AuraPortraits render as reference) flexing, the peppermint serpent dragon coiled round him, gold North Star behind, same red nebula as the Blender gauntlets icon. Replaces the dragon-only Blender icon 82767817976062 (used nowhere else).
+- **Reason:** founder/owner: Gym League's aura icon shows a muscled figure wearing the aura.
+- **Where:** Art/NorthStarStand/icons_gl/aura_gemini_v1.png (1024) + icon_aura_512_v2.png. Gemini refused when the other game's images and name were attached; it worked with only our own refs.
+- **Checked:** Edit close-up `Art/NorthStarStand/play/gl_icons_8dec/`. Saved v3223.
+- **Don't:** attach the other game's art to Gemini prompts (refusal).
