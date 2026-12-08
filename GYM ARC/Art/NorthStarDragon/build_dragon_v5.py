@@ -96,7 +96,7 @@ def segment(i):
     for sp, top_raw, top_fit in P['spikes']:
         if b <= sp < a:
             h = (top_fit - top_raw) / 100 + 0.05
-            L, t = h * 1.15, 0.07 * hh / 0.5
+            L, t = h * 1.35, 0.07 * hh / 0.5
             y = Y(sp) - cy + L * 0.55  # the sheet peak is the tip: base sits ahead of it
             zb = Z(top_fit) - cz - 0.03
             bf = [m.add_v(Vector((s * t, y + L * 0.5, zb))) for s in (-1, 1)]
@@ -226,14 +226,15 @@ def tail_glow(cy, cz):
 EYE_SCALE = 1.35  # (v5: eyes narrow + slanted, see head4)
 LEG_SPLAY = 0.0  # outward run per unit drop
 LEG_SHIFT = [0, 0]  # px toward the head: the sheet's top view puts the legs further forward than its side view (split the difference)
-MANE_X = 1.3
+MANE_X = 1.1
 LEG_X = 0.62  # legs tucked under the body's sides (the sheet's top view hides them; its leg spots disagree with the side)
 HORN_X1 = (0.95, 0.70)
-SKULL_WX = 1.4  # skull (+ eyes, jaw) wider: the sheet's top view head is broad; side view unchanged
+SKULL_WX = 1.3  # skull (+ eyes, jaw) wider: the sheet's top view head is broad; side view unchanged
 HORN_R = 1.3  # horn tips spread wide (top view)  # blade tips' x (v3 0.66): the top view's mane fans wide
 
 
-_sk = _src[_src.index('def skull(m):'):_src.index('def tapered(')]
+_v3 = open(os.path.join(HERE, 'build_dragon_v3.py'), encoding='utf-8').read()
+_sk = _v3[_v3.index('def skull(m):'):_v3.index('def tapered(')]
 for _a, _b in (("(1.00 * hw + 0.035 * e, T - 0.22 * H)", "(1.00 * hw + 0.11 * e, T - 0.17 * H)"),
                ("(0.86 * hw - 0.06 * e, T - 0.42 * H)", "(0.84 * hw - 0.10 * e, T - 0.42 * H)"),
                ("J = [(1398, 304, 312, 0.27), (1440, 306, 318, 0.22), (1480, 307, 320, 0.16), (1496, 306, 316, 0.10)]",
@@ -243,6 +244,12 @@ for _a, _b in (("(1.00 * hw + 0.035 * e, T - 0.22 * H)", "(1.00 * hw + 0.11 * e,
     assert _a in _sk, _a
     _sk = _sk.replace(_a, _b)
 exec(_sk, globals())
+_bl = _v3[_v3.index('def blades(m):'):_v3.index('def crest(m):')]
+_a = "nrm2 = Vector((0, -d.z, d.y)).normalized()"
+assert _a in _bl
+_bl = _bl.replace(_a, "nrm2 = (Vector((0, -d.z, d.y)).normalized() * (1 - BLADE_TILT) + Vector((s, 0, 0)) * BLADE_TILT).normalized()  # v5: tilted out so the fan has width from above")
+exec(_bl, globals())
+BLADE_TILT = 0.65
 
 
 def lower_fangs(m):

@@ -26,7 +26,7 @@ def raster(tris):
 
 R = {k: raster(v) for k, v in parts.items()}
 _o4 = os.path.join(HERE, 'head_offsets_v5.json')
-off = json.load(open(_o4 if os.path.exists(_o4) else os.path.join(HERE, 'head_offsets.json')))
+off = json.load(open(_o4 if os.path.exists(_o4) else os.path.join(HERE, 'head_offsets_v4.json')))
 cur = {k: [0, 0] for k in R}
 
 
