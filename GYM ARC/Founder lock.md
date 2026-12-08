@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker hat-size (founder: Santa hat on every NPC, NpcSantaHats server script) | Since: 2026-12-08 08:46 UTC | Status: WORKING | Doing: ~20 min: install script, Play shots of 6-8 NPCs + spawn view, save; then ping great-xmas-event
 Holder: worker store-design (founder v12v: NORTH STAR window proportions, preview hero, small Buy/Gift) | Since: 2026-12-08 08:37 UTC | Status: DONE, saved v3190 (Edit, Test* clear, not published) | Done: v12v NORTH STAR window: model ~2x taller (full right side), 46 px Buy/Gift under the stats, compact tiles in the left column, no picture chip in the slab. Next: hat-size (pinged).
 Holder: worker north-star (founder: bay SHOWROOM + back wall to z -124 + yard re-lay + live STOCK) | Since: 2026-12-08 08:08 UTC | Status: DONE, saved v3188 (Edit, Test* clear, not published) | Done: back hall v8 + founder fixes (west plywood hoarding mesh parked, Xmas banner moved to z -46, yard shot re-taken without avatar aura). Open: peppermint decal 127689007012551 still pending moderation. Next: store-design (pinged).
 Holder: worker ns-gauntlets (PEPPERMINT dragon v2) | Since: 2026-12-08 08:01 UTC | Status: DONE, saved v3182 (Edit, Test* clear, not published) | Done: peppermint sharp dragon v2 template + spark/trail VFX. Next: north-star (pinged).
