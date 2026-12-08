@@ -6,6 +6,18 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: LIFT BOOST, 2X EXP 15 MIN for 15 R$ on the lift panel (v3312, payer-conversion)
+- **Decision:** A gold kit slab "2X EXP 15 MIN (R$15)" sits between AUTO REP and PUMP while lifting (MachineHud `LiftBoost`, logic in MachineClient). Dev product `LiftBoost2x` id 3741764895 starts the existing Whey Isolate boost (+100% EXP, 15 min). A second buy adds 15 min, capped at 60 (Boosts.Max). While it runs, the slab shows the time left ("2X EXP 27:08"); at the cap it shows only the time, with no price, and a tap does nothing. It is hidden in the tutorial and in a new player's first 3 min (`Monetization.LiftBoost.hideFirstSeconds`). It's only this button: never a popup or card.
+- **Reason:** The owner, via the founder, asked for a "cheap boost on the lift panel" (Winter Arc sells MEGA PUMP 9 R$ on its plate panel). The price comes from `Calc/revenue/lift_boost_sim.py`: 15 lands near 25's Robux and takes less from the 25 R$ Gains Supplement, while 9 converts only slightly better.
+- **Where:** Config/Monetization (product + `Monetization.LiftBoost`), UI/MachineHud (slab, `BoostHeight` 34, its room in pumpTop), MachineClient (show rules, text, tap). Patch: `Monetization/patches/2026-12-09 lift boost.lua`.
+- **Checked:** Play (TestExisting = temp data):
+  - hidden at 27 s and while lifting in the first 3 min, then shown;
+  - TestReceipt id 3741764895: Item_WheyIsolate = +15:00, a second buy = +30:00 (exactly +900 s), 4 buys = 57 min with the price gone;
+  - the boosts row counts down with the slab;
+  - PC and phone 844x390 shots: clear gaps above and below.
+  - The real Roblox purchase dialog was not opened, but receipts go through the real processReceipt.
+- **Don't:** Don't put the slab in the first minutes or the tutorial. Don't add a popup for it. MachineClient has no top-level `Monetization` local, so the block requires its own copy (the first apply crashed with "index nil with 'LiftBoost'").
+
 ## 9 Dec 2026: Boss challenge card v3: lit live bust, YOU vs HIM, red kit button + X (v3307)
 - **Decision:** The call-out card that opens when a boss comes to you (StoryClient `StoryChallenge`) is rebuilt as a rival card.
   - **Portrait:** the boss's own body, live in a ViewportFrame. Warm key light from the upper left, cool fill, a cool rim from a flat white silhouette copy just behind it (tinted #8FE6FF), and a warm SoftGlow behind his head. A 3/4 hero angle that sways slowly. He sits in the kit "well" and leans out of the card's top. Framing is based on the head size, so giant bosses still read as a bust.
