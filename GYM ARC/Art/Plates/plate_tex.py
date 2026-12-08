@@ -71,7 +71,7 @@ def _cut(f, black_share, aa=0.03):
 def forged_pattern(lb, hexcol):
     import numpy as np
     if lb <= 100:      # crumb fleck: blobs ~0.03 D with jagged crumb edges
-        f = _field(lb, ((34, 1.2, 1.0), (140, 1.0, 0.45), (600, 0.6, 0.18)))
+        f = _field(lb, ((62, 1.0, 1.0), (200, 0.8, 0.45), (700, 0.5, 0.15)))
         return _black_where(_cut(f, 0.55))
     if lb <= 160:      # marbled swirl: colour veins wandering round the plate
         yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
@@ -81,7 +81,7 @@ def forged_pattern(lb, hexcol):
     if lb <= 220:      # speckle: fine colour specks + a few bigger chips
         f = _field(lb, ((300, 0.8, 1.0), (900, 0.5, 0.5)))
         return _black_where(_cut(f, 0.70))
-    f = _field(lb, ((22, 1.6, 1.0), (90, 1.2, 0.35), (400, 0.7, 0.08)))   # camo: big soft-cornered blobs
+    f = _field(lb, ((38, 1.4, 1.0), (120, 1.0, 0.3), (500, 0.6, 0.08)))   # camo: big soft-cornered blobs
     return _black_where(_cut(f, 0.55))
 FORGED_DARK_INK = ()
 GRIP_SPECK = {180: (255, 58, 78), 200: (120, 214, 255), 220: (160, 110, 255)}  # the FITNESS band: ruby / ice / violet
@@ -266,7 +266,7 @@ def colour_map(kind, lb, hexcol):
     b = "solid" if kind == "forged" else band(lb)
     ink = ink_for(hexcol)
     if kind == "forged":
-        ink = (24, 26, 32, 255) if lb in FORGED_DARK_INK else (255, 210, 63, 255)
+        ink = (247, 248, 250, 255) if lb == 140 else (255, 210, 63, 255)   # (8 Dec: white on the gold 140, like the photo)
         col.alpha_composite(forged_pattern(lb, hexcol))
     elif b == "solid":
         # Torque: plain colour, the print in yellow (dark on the light 5 / yellow 25 plates)
