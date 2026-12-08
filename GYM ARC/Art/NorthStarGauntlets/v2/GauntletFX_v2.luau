@@ -47,6 +47,7 @@ local function rigOf(gear: Model)
 			local name = baseName(part.Name)
 			if SMALL[name] or SMALL[part.Name] then table.insert(rig.small, part) end
 			if part.Name == "NSG_Seams" then rig.seams = part end
+			if JEWEL[part.Name] then table.insert(rig.jewels, { part = part, mat = part.Material }) end
 		end
 	end
 	rig.star = star
@@ -64,6 +65,9 @@ local function rigOf(gear: Model)
 	bb.LightInfluence, bb.AlwaysOnTop, bb.MaxDistance = 0, false, LOD_FAR
 	local s = math.max(star.Size.X, star.Size.Y, star.Size.Z) * 2.1
 	bb.Size = UDim2.fromScale(s, s)
+	-- (Play 8 Dec: centred in the star's plane the fist hid it; pulled toward the camera it shows on the star's side, and
+	-- from the palm side the fist still hides it)
+	bb.StudsOffset = Vector3.new(0, 0, s / 2.1 * 0.6)
 	bb.Adornee = star
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
@@ -190,6 +194,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if rig.glow then -- (the fit resizes the star when the body grows)
 				local g = math.max(rig.star.Size.X, rig.star.Size.Y, rig.star.Size.Z) * 2.1
 				rig.glow.Parent.Size = UDim2.fromScale(g, g)
+				rig.glow.Parent.StudsOffset = Vector3.new(0, 0, g / 2.1 * 0.6)
 			end
 		end
 	end
@@ -198,6 +203,7 @@ RunService.Heartbeat:Connect(function(dt)
 	for _, rig in pairs(rigs) do
 		if not rig.far and rig.light and t > rig.liftUntil - LIFT_HOLD + 0.5 then
 			rig.light.Brightness = 0.45 + 0.35 * glow
+			if rig.glow then rig.glow.ImageTransparency = 0.72 - 0.18 * glow end
 		end
 	end
 end)

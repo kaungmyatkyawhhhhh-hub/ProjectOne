@@ -14,7 +14,7 @@ local function style(p: BasePart)
 	elseif n == "NSG_Seams" then p.Color, p.Material = GLOW, Enum.Material.Neon
 	elseif n == "NSG_Ruby" then p.Color = RUBY
 	elseif string.find(n, "^NSG_CuffGem") then p.Color = EMERALD
-	elseif n == "NSG_Cuff" then p.Color = Color3.new(1, 1, 1); if p:IsA("MeshPart") then p.TextureID = CONE_TEX end
+	elseif n == "NSG_Cuff" then p.Color = Color3.new(1, 1, 1); if p:IsA("MeshPart") and p.TextureID == "" then p.TextureID = CONE_TEX end -- 3D Importer keeps the glb's own stripe texture
 	elseif n == "NSG_Star" or n == "NSG_PalmStrap" or n == "NSG_ThumbRing" or n == "NSG_WristRing" or string.find(n, "^NSG_Knuckle")
 		or string.find(n, "^NSG_FingerRing") or string.find(n, "^NSG_TipRing") or n == "NSG_CuffNeck" or n == "NSG_CuffBand"
 		or n == "NSG_CuffRim" or string.find(n, "^NSG_CuffMount") then
