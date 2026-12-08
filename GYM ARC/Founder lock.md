@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder: patch_v12q snow off under NORTH STAR window + gift picker title 7 sizes; peppermint stripes 30 deg right everywhere; LIMITED card empty middle art) | Since: 2026-12-08 04:05 UTC | Status: WORKING | Doing: ~40 min one hold: edits, Play at 7 sizes + resize, save
 Holder: worker north-star (founder: YouMannequin waits for avatar + title margin) | Since: 2026-12-08 03:59 UTC | Status: DONE, saved v3127 (Edit, Test* clear, not published) | Done: YouMannequin waits for avatar + retries bare copies; joint Transforms reset (was bent over at join); title 72 centred, inside the board. Next in queue (store-design) may take it.
 Holder: worker north-star (founder: stand v6g: header tiles off, big + between boards, NorthStar softLines, 3 daytime shots) | Since: 2026-12-08 03:54 UTC | Status: DONE 03:59 UTC, saved v3125 (Edit, Test* clear, MapAudit clean on V6, not published) | Done: header tiles off + 1.2-stud kit + between boards above the head; NorthStar softLines (3.4, ForceField, #FFB347, 60%) live; 3 daytime shots + crit frame in play/v6g. Next in queue may take it.
 Holder: scheduled founder shift (8 Dec, 2nd) | Since: 2026-12-08 01:57 UTC (PowerShell UtcNow; the 13:28 line below was written with a wrong clock) | Status: DONE ~02:15 UTC (Studio still hung, never touched; Aurora skin maps + wave 3-4 study). Next in queue may take it once the owner restarts Studio.
