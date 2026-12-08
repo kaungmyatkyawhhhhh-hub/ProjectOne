@@ -6,7 +6,12 @@ updated: 2026-12-08
 
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
-## Now (8 Dec ~14:20 UTC): PUBLISHED v3244, the full Christmas update
+## Now (8 Dec ~19:22 UTC): PUBLISHED v3291
+Live since v3244: plates-only weights (LOAD BEST = real plate combos, no "Train X to lift 341"), award pills over heads removed, idle bars on PlateLook.Best, EXP/plate pace (gates x2 per tier, plate EXP x1.9 per tier: 2-26 min per tier, no 1B->2B wall), one-tap Store buy, Starter/Premium side card with X + new Premium art, arm-wrestle camera capped + wall/floor clamp for every opponent + GO TO waits for streaming, new-player pass (no auto-moves, GO buttons, Coral/Dex no overlap, TRAIN in current gym, locked-gate messages, no Dex timer lines, ROLL NOW once, one popup at a time, GENETICS tip -> MENU), gym entry banner (name + xN GAINS), admin panel (6 tabs, player picker, logged), side column fixed SHOP/TRAINERS/ITEMS/STATS/MENU, North Star round 2 (curved serpent, fixed max-build mannequin float pose, 1-slant rainbow, live stock), HUD uniform scaling (leaderboard + banner).
+Not seen live yet: full-machine hint, ROLL NOW once, canes popup order, stray SKIP gone, NS with 2 clients/phone, 7 fixed-pixel popups, ultrawide roll overlap.
+Next: live check on phone; read numbers 10-11 Dec before the 12-13 Dec ads; 5-75 LB bumpers matte? (owner, unanswered).
+
+## Earlier (8 Dec ~14:20 UTC): PUBLISHED v3244, the full Christmas update
 Live: North Star limited stand (GL-style header, grey stock, white price, red Robux icon, sharp icons, "North Star Aura" with a Gemini figure icon), North Star Aura + Gauntlets as EXCLUSIVE and shown in Items, serpent dragon v5 (no limbs, thick body), Coach Dex big shop (detail pass, fixed 3D sign), owner hand layout, Santa hats on NPCs (refit loop fixed = the FPS/network fix), lighting box over the back hall, 28 SFX re-levelled + treadmill SFX, leaderstats +10%, hotbar max 9, Genetics hides the HUD + one multiplier size, Leg Press camera, STATS labels above the hotbar. North Star items end Sun 27 Dec 08:00 UTC.
 **Next:**
 1. Live check: join live, confirm v3244, no new errors, real phone FPS, treadmill volume by ear (owner).

@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: FOUNDER (owner: "Yes, publish" v3291) | Since: 2026-12-08 18:45 UTC | Status: WORKING | Doing: quick re-test + publish
+Holder: FOUNDER (owner: "Yes, publish" v3291) | Since: 2026-12-08 18:45 UTC | Status: DONE, PUBLISHED v3291 (~19:22 UTC; Edit, Test* clear) | Next: free
 Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 18:34 UTC | Status: DONE, saved v3291 (Edit, Test* clear, not published) | Done: leaderboard + gym banner scale uniformly with the screen; HUD aspect audit (134 pieces, 4 sizes) clean
 Holder: north-star (NS round 2) | Since: 2026-12-08 18:15 UTC | Status: DONE (2026-12-08 18:33 UTC) | Did: saved v3289 (not published), Studio in Edit, Test* cleared: serpent always curved, fixed max-build mannequin + float power pose, 1-slant rainbow edge, live stock next to GONE IN; next: ui-polish
 Holder: funnels-fork new-player pass | Since: 2026-12-08 17:58 UTC | Status: DONE | Doing: saved v3284 (not published), Studio in Edit, Test* cleared; next: north-star

@@ -3979,3 +3979,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Not fixed (fixed px, no screen scale; popups, not the always-on HUD):** PoseName (260), RivalCard (380), RivalWin (360), StoryCard (380), Wardrobe (280), GoToEdge arrow (88), TapHint hand (54). They keep their shape but don't follow the screen size.
 - **Not reproduced:** the trainer roll's bottom bar sat over the card at ultrawide, but only after the test size was switched in the middle of a reveal (the card layout is measured once, when the reveal starts). A fresh roll at each size still needs checking.
 - **Don't:** never size a HUD piece as separate Scale X / Scale Y fractions of the screen; never size an always-on HUD panel in raw screen px. Use offsets under a Kit.Root, or a UIScale from Kit.OnScale. Judge every UI size change at phone, tablet and PC side by side.
+
+## 8 Dec ~19:22 UTC: PUBLISHED v3291
+- Decision: published the owner-ask batch v3245-v3291 (plates-only weights, EXP/plate pace, new-player no-auto-move pass, arm-wrestle camera, Store one-tap buy, admin panel, NS round 2, HUD scaling).
+- Reason: owner "Yes, publish". Re-test: Play from the menu, console clean (only the old Xmas_Enabled config notice), Test* clear.
+- Where: File > Publish in the open GYM ARC Studio (computer-use click, no open_application).
+- Checked: Output "Published new changes" / v3291.
+- Don't: auto-move new players without a tap; time-driven Coach Dex lines; fixed-pixel HUD sizes or separate X/Y screen fractions (shapes must keep their ratio).
