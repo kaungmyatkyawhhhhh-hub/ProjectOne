@@ -184,3 +184,7 @@ What really happened, in order:
   - plain grey hint text.
   - Keep our kit art (no line icons).
 - **Owner direction (9 Dec):** "i dont want our game to look like a copycat of a copycat of our game"; their style is clean but has placeholders, especially the shop. We take principles only, never their look. GYM ARC keeps its own kit art and identity.
+- **Owner: "their muscle is ugly at the start"** (shots 13-14).
+  - **Starter body:** a plain blocky Roblox torso with two flat grey "pec" patches stuck on the shirt. They look like stickers, not muscle.
+  - **Coach Tony's big body:** lumpy, rock/clay-textured blobs that clash with the clean blocky head and hands. It reads as crumpled bread, not anatomy.
+  - **Where we win:** our body grows visibly and smoothly from the first rep. Keep investing in that; never trade it for their style.
