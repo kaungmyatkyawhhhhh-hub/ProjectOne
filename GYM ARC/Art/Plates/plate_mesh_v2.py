@@ -146,16 +146,14 @@ def build(lb):
     # UVs by face normal (same mapping as v1, so the prints fit)
     uv = me.uv_layers.new(name="UV").data
     # (8 Dec, owner: "on plates like these, there is the texture on the sides too ... in our game there is no texture on the
-    # side") the RIM wears the face's own pattern: each rim point samples the face print just inside the lip at the same
-    # angle (r 0.494 at the face edge, folding inward to the rim's middle), so the fleck / swirl / speckle / camo runs off the
-    # face and round the side with no seam on the front edge. The lip ring (r 0.447-0.494, outside the letters' ink at
-    # r 0.433) is narrower than the rim is wide, so the rim walls through it on a SLANT: going back across the rim, the
-    # sample moves inward by k and round by sqrt(1 - k^2) = every unit of rim is one unit of print (no stretch, no mirror;
-    # a first try folded mid-rim and the camo read as mirrored butterflies). The only seam is the back edge (against the
-    # next plate). The lip's inner wall samples the face where it stands.
+    # side") the RIM wears the plate's own pattern: it samples the print's plain pattern ring on the centre boss (r 0.243 ->
+    # 0.17, between the steel insert and the step, no letters), going round it TWICE (angle x 2: the boss circle is about
+    # half the rim's, so the pattern keeps its size; integer turns = no seam round the plate). Across the rim, front to
+    # back, the sample walks inward at the face's scale (squeezed a little on the thickest plates to stay in the ring).
+    # Tried and dropped: sampling the face's outer lip ring (r 0.447-0.494; too thin for the rim): folded mid-rim it read
+    # as mirrored butterflies, slanted it streaked. The lip's inner wall samples the face where it stands.
     h = LIP * t / d
-    k = min(1.0, (0.494 - 0.447) / (2 * h))
-    slant = math.sqrt(1 - k * k)
+    k = min(1.0, (0.243 - 0.17) / (2 * h))
     for p in me.polygons:
         nx = p.normal.x
         c = p.center
@@ -167,8 +165,8 @@ def build(lb):
                 uv[li].uv = (0.59, 0.5)  # bore wall, insert side and bevel: a texel on the print's chrome ring = steel
             elif rc > 0.47 and abs(nx) <= 0.6:
                 sd = min(2 * h, max(0.0, h - co.x))          # 0 at the front lip, 2h at the back
-                r_uv = 0.494 - k * sd
-                a = math.atan2(co.z, co.y) + slant * sd / r_uv
+                r_uv = 0.243 - k * sd
+                a = 2 * math.atan2(co.z, co.y)
                 uv[li].uv = (0.5 + r_uv * math.cos(a), 0.5 + r_uv * math.sin(a))
             elif rc > 0.438 and abs(nx) <= 0.6:
                 uv[li].uv = ((0.5 + co.y) if c.x >= 0 else (0.5 - co.y), 0.5 + co.z)
