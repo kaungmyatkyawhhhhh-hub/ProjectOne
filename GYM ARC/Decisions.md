@@ -4099,3 +4099,19 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - name a glyph plainly (it overrides icons elsewhere);
   - put the music pill back on phone without a home (it pushes the ADVENT tile out);
   - raise Radio.volume above ~0.25 (phonk masters are 2–3x louder).
+
+## 8-9 Dec 2026: passes given the instant Roblox confirms; VIP deal never shown to VIP owners (saved v3318)
+- **Decision:**
+  - **Passes:** MonetizationService gives a pass as soon as `PromptGamePassPurchaseFinished` fires with `purchased == true`. It no longer waits for `UserOwnsGamePassAsync`. Joins and rejoins still use `UserOwnsGamePassAsync` (`checkPasses`) as the source of truth.
+  - **VIP deal:** StarterPackClient `timeLeft("Vip")` returns false for anyone who owns VIP or VIPDeal, and until `PassesChecked` is true. This covers the deal window, the DEAL tag and the open-after-Starter popup.
+- **Reason:**
+  - **Purchase check (founder, "no sales since v3291"):** Studio TEST purchases ran OK through the Store card (Auto Rep pass and Starter product) and the deal window (VIP prompt). ProcessReceipt is set once, and every id is live and for sale.
+  - **The Auto Rep "delay":** it was Roblox firing the event only when the "Purchase completed" dialog is closed. The grant now lands 0.04 s after that.
+  - **Trusting the purchase flag:** the event is server-side, so a client can't fake it.
+  - **VIP deal:** it popped up for an account that already owns VIP.
+- **Where:** ServerScriptService.Server.MonetizationService (the PromptGamePassPurchaseFinished handler) and StarterPlayerScripts.StarterPackClient (`timeLeft`).
+- **Checked:** Studio: Auto Rep test buy gave `Pass_AutoLift` + "Purchased" 0.04 s after the event. A fired StarterPack event with VIP owned gave no VIP window after 10 s, and the Premium card showed.
+- **Don't:**
+  - Don't go back to asking `UserOwnsGamePassAsync` after a purchase.
+  - Studio Play writes the REAL save (`IsPersistent`). For test purchases, set Workspace `TestMuscleExp` (saving off for the session).
+  - The 8 Dec Starter test grant on rongstrix was taken back with the owner's OK (`Art/StoreRenders/undo_starter_test_rongstrix.lua`).
