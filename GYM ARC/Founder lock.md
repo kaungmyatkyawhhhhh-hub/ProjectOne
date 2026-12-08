@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker ns-gauntlets (founder: dragon v3, slim body + sleek head + air path) | Since: 2026-12-08 10:01 UTC | Status: WORKING | Doing: ~40 min: 3D-import v3 glb, swap template, DragonAura path/size fix, Play shots, save.
+Holder: worker ns-gauntlets (founder: dragon v3, slim body + sleek head + air path) | Since: 2026-12-08 10:01 UTC | Status: DONE, saved v3200 (Edit, Test* clear, not published) | Done: dragon v3 template (slim body, sleek head IoU 0.917) + DragonAura path/size/visibility fix. Next: free.
 Holder: worker north-star (founder: owner layout snapshot + NorthStarStand helper tidy, no Play while owner edits) | Since: 2026-12-08 09:57 UTC | Status: DONE, saved v3198 (Edit, Test* clear, not published) | Done: owner layout saved v3197 + snapshot table in Art/NorthStarStand/v7/layout_v7.md; IslandSpawn (the owner's 'invisible block') moved onto the carpet in front of BuyPad, NorthStarStand WorldPivot reset to the stand spot; no owner-placed object moved; Play check NOT run (owner editing). Next: free.
 Holder: worker hat-size (founder: Mo hat gap fix + headband check, after shots Mo + Marcus) | Since: 2026-12-08 08:59 UTC | Status: DONE 2026-12-08 09:52 UTC, saved v3195 (Edit, Test* clear, not published) | Done: Mo cap swapped for the hat, part-built headgear skipped (Flint, MoneyCoach, ShadeCoach), BlazeCoach ponytail ok. Next in queue may take it.
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 08:54 UTC | Status: DONE (stale duplicate line; that work was saved v3143 at 04:57-05:xx, season titles saved v3193) | Next: hat-size may take it.

@@ -127,6 +127,22 @@ Source: `Roblox Playbook\Research notes\2026-11-29 Watch study - oddblockstudios
 - Crop the HEAD from both images side by side and look at it. If it doesn't read as the same character, fix it before showing anything.
 - Then load into the owner's Blender (exec the vault script) and use `look` with angles.
 
+## 4a. Per-part landmark fit + size to the player (GYM ARC North Star dragon v3, founder review 8 Dec 2026)
+The v2 dragon head scored side-IoU 0.69 and was rejected ("crude flat slabs", "huge head sitting on the player", "fat tube on the floor", "zig-zag stripes noisy"). What fixed it:
+- **Build the head in sheet units.** Use y = (px - neck_px) / 100, z = (row0 - row) / 100. Trace every part from a 4-5x zoom of the sheet with a px grid:
+  - a skull loft: 11 stations of top row, bottom row and half-width (half-widths from the front view, scaled by the skull height);
+  - a separate lower jaw;
+  - horns as tapered tubes on traced centrelines, with sharp gold tips;
+  - the mane as separate sharp blades (root, tip, width), never one flat traced slab;
+  - whiskers on traced paths.
+- **Carve the eye.** In the loft profile, push the socket vertex in and the brow-ledge vertex out, only at the stations over the eye. Set the lens below the ledge line, or its top pokes through. Add a slit pupil.
+- **Per-part landmark fit.** Tag each part's vertex range (`mark(m, name)`) and dump its side-view triangles. `fit_head_parts.py` then runs a coordinate descent of a small shift per part (|d| <= 10 px) on the side IoU and saves `head_offsets.json`, which the build applies. Result: 0.69 -> 0.83 (hand tracing) -> 0.917 (fit). Gate the head on its own, cropped at the neck, so a body deliberately slimmed from the sheet doesn't count against it.
+- **One disc can't be full-face in the side, top and front views.** If the gate is the side view, stand it up as a crest wheel facing sideways, with the star on both faces.
+- **Clean candy stripes.** Slant the interior rings (y += tan(34 deg) * z), keep the end rings straight, and colour by `ring // 2` (2 ring segments per band). Never colour by a per-facet helix: it reads as zig-zag noise.
+- **Creature auras are sized to the player, not to the torso.** Set the scale from the player's Head height (skull ~1.35 x head height). Set the coil radius as torso radius + 2 studs + the creature's half-width, and measure the clearance in Play. Keep heights between the hips and just above the head; a camera-side dip never goes below the hips.
+- **Parent client VFX models to a client-made workspace folder, not CurrentCamera.** A menu PLAY button can swap the camera object and take the model with it.
+- **Multi-piece import with no GUI:** export one glb with every piece, POST it to Open Cloud `/assets/v1/assets` as assetType Model (group creator), then `insert_asset`. Each piece arrives as `<Name>_Node.<Name>` MeshPart and it works in Play. Delete the PackageLink by rebuilding the model.
+
 ## 4b. Techniques that passed owner review (MEGA BITE, all 7 evolutions approved 10 Nov 2026)
 Reference generators to copy from: `MEGA BITE\Art\GreatWhite\greatwhite_v2.py` (sharks), `Art\Minnow\minnow_v3.py` (round fish, closed mouth), `Art\Piranha\piranha_v3.py` (underbite, two-tone back band), `Art\Barracuda\barracuda_v3.py` (long fish, stripes).
 - Face markings, stripes and glow lines are TRACED from the sheet's pixels and ray-cast onto the body (glyphs and runes as raised solid inlays, see the rule above; BVH needs `bm.normal_update()` first). Domed decals (eyes) get interior rings; long stripes are sliced every ~50 px so no flat chord cuts into the curved body; a mark that sits on the front (a smile) is projected from the FRONT view.

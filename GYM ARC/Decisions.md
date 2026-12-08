@@ -3490,3 +3490,41 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** GYM ARC/Art/NorthStarStand/v7/layout_v7.md (owner layout 8 Dec).
 - **Checked:** pending: a re-snapshot plus a MapAudit report from north-star.
 - **Don't:** re-run placement scripts that move the owner's objects; fix audit lines by moving owner-placed things without asking.
+
+## 2026-12-08: North Star dragon v3 = sleek head, slim body, flies in the air (founder review of v2, worker ns-gauntlets, saved v3200)
+- **Decision:**
+  - **Head:** a sleek Eastern head rebuilt from the v2 sheet's side view in sheet units:
+    - a long-snout skull loft with a carved eye socket, brow ledge and slit pupil, plus a separate lower jaw and 4 fangs;
+    - 2 swept antler horns a side with sharp gold tips;
+    - a mane of 14 separate sharp red/white blades, a white brow point, and whiskers on the sheet's paths with mint stars;
+    - the peppermint disc is now a crest wheel standing on the brow, facing the sides, with the gold star and ruby on both faces.
+  - **Body:** 60% of the v2 thickness. Clean diagonal bands (slanted rings, 2 ring segments per band). Small sharp swept spine fins replace the big cones. 2,550 tris.
+  - **DragonAura v3:**
+    - the size comes from the player's head (the dragon's skull is about 1.35x the player's head height long; in Play the head piece was 1.6 x 2.2 studs next to a 1.25-stud player head);
+    - the coil radius is torso radius + 2 studs + the dragon's half-width;
+    - heights stay between the hips and just above the head, on a 2-wave curve (S-curves); the camera side dips toward the hips, never below them;
+    - crit rears up at least 2 studs above the head;
+    - the model is parented to a client-made `workspace.DragonFX` folder, no longer CurrentCamera.
+- **Reason:** the founder rejected v2. The head was huge and sat on the player, the slabs looked crude (head IoU 0.69), the body lay on the floor like a fat tube, and the zig-zag stripes were noisy.
+- **Where:**
+  - Blender build: `Art/NorthStarDragon/build_dragon_v3.py`, `run_v3_headless.py`.
+  - Head fit: `fit_head_parts.py`, `head_offsets.json`.
+  - Gate: `gate_head.py`.
+  - Mesh: `mesh/NorthStarDragon_v3.glb`, Open Cloud asset 132182674783399 (group 33151111).
+  - Code: `DragonAura.luau` (v2 kept as `DragonAura_v2.luau.bak`).
+  - Studio: GymAssets.NorthStarDragon (Version "v3 peppermint slim", HeadLen 3.51); v2 kept at ServerStorage.Backups.NorthStarDragon_v2.
+- **Checked:**
+  - Head silhouette IoU 0.917 against the v2 sheet (head piece only, cropped at the neck). The whole side view scores 0.67 because the body is slimmer than the sheet on purpose.
+  - Play measurements:
+    - the closest piece stays at least 3.2 studs from the torso and 4.1 from the head;
+    - pieces fly 3.3 to 6.6 studs above the feet (the player is 6.0 tall);
+    - during crit, at least 2.55 studs from the head.
+  - Shots: `gate/play/dragon_v3_vs_bladeball.jpg` (Blade Ball, head, tail, owner view from behind, front, crit).
+- **Don't:**
+  - Don't size the dragon from the torso width: that made the v2 head 2.8 studs tall.
+  - Don't put client VFX under CurrentCamera: the menu's PLAY button swaps the camera.
+  - Don't call `DragonAura.Init()` from a test console: it starts a second sweep in that context and doubles the dragon.
+- **Open:**
+  - No glowing edge lines on the blades yet (Blade Ball has them).
+  - Phone frame time not measured.
+  - The dragon is hidden before the player presses PLAY on the menu (camera far away), as before.

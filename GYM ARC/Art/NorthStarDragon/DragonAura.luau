@@ -21,6 +21,13 @@
 --     off the tail star, mint off the two whisker tips (template Head_Glow attributes TipA / TipB, piece space);
 --   * a thin gold->mint Trail off the tail star (two attachments 0.1 apart, solid colour, no texture);
 --   * rep = a crackle of shards off the body; crit = a burst off the head + one big star flash.
+-- v3 (8 Dec, founder review): the head sat ON the player and the body lay on the floor. Now:
+--   * size comes from the player's HEAD: the dragon's skull is ~1.35 x the player's head height long (model attr HeadLen
+--     = the head piece length, SKULL_FRAC of it is skull), so the head is about the player's head size;
+--   * the coil radius keeps every piece >= CLEAR (2 studs) off the torso and head: R = torso half-size + CLEAR + the
+--     dragon's own half-width (mane), never hugged in on the camera side;
+--   * it flies in the AIR: heights stay between the hips and above the head (never below the hips), riding a 2-wave
+--     curve so the slim body reads as elegant S-curves; crit rears up >= CLEAR above the head.
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,11 +40,12 @@ DragonAura.OnRoar = nil :: ((Model, CFrame) -> ())?
 local TURN_TIME = 7
 local SURGE_MUL, SURGE_TIME = 4, 0.6
 local REAR_UP, REAR_HOLD, SETTLE = 1.2, 0.45, 0.8 -- body widths above the head, seconds
-local RADIUS_K = 1.25 -- coil radius = 1.25 x body half-width
-local THICK_K = 0.35 -- body thickness = 0.35 x torso width
+local CLEAR = 2 -- studs between any dragon piece and the torso / head
+local HEAD_K = 1.35 -- dragon skull length = HEAD_K x the player's head height
+local SKULL_FRAC = 0.78 -- skull part of the head piece's length (the rest is horns / mane behind the neck)
 local LOD_DIST = 60
 local LOW_QUALITY = 3 -- SavedQualityLevel <= this (1-10 scale, 0 = auto) hides it
-local CAM_DIP = 0.9 -- on the camera side the head dips this many body widths so it never crosses the face
+local CAM_DIP = 0.35 -- on the camera side the head dips (as a share of the hip-to-head span) so it passes below the face
 -- the 3D Importer brought the meshes in facing +Z (head toward -LookVector): turn each piece round its spine
 local FLIP = CFrame.Angles(0, math.pi, 0)
 
@@ -61,7 +69,7 @@ type Rig = {
 	followers: { { part: BasePart, owner: number, rel: CFrame, size: Vector3 } }, total: number,
 	hist: { Vector3 }, dist: { number }, -- head path in root space, newest last, cumulative arc length
 	theta: number, t: number, surge: number, rear: number, rearT: number, roared: boolean,
-	halfW: number, width: number, top: number, waist: number, measuredAt: number,
+	halfW: number, width: number, top: number, waist: number, measuredAt: number, torsoR: number, headH: number, headLen: number,
 	light: PointLight?, acc: number, visible: boolean,
 	sparkTpl: BasePart?, sparkBase: Vector3, tailGlow: BasePart?, headGlow: BasePart?, tipA: Vector3, tipB: Vector3,
 	emitTail: number, emitWh: number,
@@ -177,10 +185,31 @@ local function measure(r: Rig)
 	r.halfW = math.max(hi.X - lo.X, hi.Z - lo.Z) / 2
 	local torso = r.character:FindFirstChild("UpperTorso") or r.character:FindFirstChild("Torso")
 	r.width = (torso and torso:IsA("BasePart")) and math.max(torso.Size.X, 1) or 2
+	-- torso radius around the root's vertical axis (muscle meshes on the torso count: widest of torso / chest parts)
+	local tr = 1
+	for _, nm in { "UpperTorso", "LowerTorso", "Torso" } do
+		local tp = r.character:FindFirstChild(nm)
+		if tp and tp:IsA("BasePart") then
+			local c = inv * tp.CFrame
+			tr = math.max(tr, Vector2.new(c.X, c.Z).Magnitude + math.max(tp.Size.X, tp.Size.Z) / 2)
+		end
+	end
+	for _, d in r.character:GetDescendants() do -- muscle meshes welded to the torso (Chest / Pec / Ab ...)
+		if d:IsA("BasePart") and d.Transparency < 1 and not d:FindFirstAncestorOfClass("Accessory") then
+			local n = string.lower(d.Name)
+			if string.find(n, "chest") or string.find(n, "pec") or string.find(n, "ab") or string.find(n, "lat") or string.find(n, "back") then
+				local c = inv * d.CFrame
+				tr = math.max(tr, Vector2.new(c.X, c.Z).Magnitude + math.max(d.Size.X, d.Size.Z) / 2)
+			end
+		end
+	end
+	r.torsoR = math.min(tr, r.halfW)
+	local head = r.character:FindFirstChild("Head")
+	r.headH = (head and head:IsA("BasePart")) and math.max(head.Size.Y, 0.6) or 1.2
 	r.top, r.waist = hi.Y, (lo.Y + hi.Y) / 2 - (hi.Y - lo.Y) * 0.08
 	r.measuredAt = os.clock()
-	-- scale the pieces so the body is THICK_K x torso wide
-	local s = (r.width * THICK_K) / math.max(r.diam, 0.01)
+	-- scale the pieces so the dragon's skull is HEAD_K x the player's head height long
+	local s = (r.headH * HEAD_K) / math.max(r.headLen * SKULL_FRAC, 0.01)
 	if math.abs(s - r.scale) / r.scale > 0.03 then
 		r.scale = s
 		for i, p in r.pieces do p.Size = r.base[i] * s end
@@ -196,23 +225,25 @@ end
 
 -- where the head wants to be (root space) at the rig's current phase
 local function headTarget(r: Rig, camLocal: Vector3?): Vector3
-	local R = r.halfW * RADIUS_K + r.width * THICK_K * 0.5
+	-- v3: every piece stays CLEAR studs off the torso + head (the dragon's own half-width: mane / whiskers, ~0.7 x scale)
+	local R = r.torsoR + CLEAR + 0.75 * r.scale
 	local a = r.theta
-	-- lazy coil: the head rides a slow up/down wave so the trailing body reads as a helix, waist -> above the head
-	local span = (r.top + r.width * 0.35) - r.waist
-	local y = r.waist + span * (0.55 + 0.45 * math.sin(a * 0.8)) + 0.15 * r.width * math.sin(r.t * (2 * math.pi / 2.2))
+	-- in the AIR: hips .. just above the head, a 2-wave curve so the slim body trails in S-curves
+	local lowY = r.waist
+	local span = (r.top + 0.6) - lowY
+	local wave = 0.62 * math.sin(a * 0.8) + 0.38 * math.sin(a * 2.4 + 0.7)
+	local y = lowY + span * (0.55 + 0.45 * wave) + 0.12 * math.sin(r.t * (2 * math.pi / 2.2))
 	local x, z = math.cos(a) * R, math.sin(a) * R
-	if camLocal then -- the owner's camera side: dip to the chest and swing a little wider
+	if camLocal then -- the owner's camera side: pass below the face (never below the hips)
 		local w = math.max(0, (x * camLocal.X + z * camLocal.Z) / R)
-		w = w * w
-		y -= w * CAM_DIP * r.width
-		-- (Play test 8 Dec) swinging wider put the body in the camera's face: hug the hips instead
-		x, z = x * (1 - 0.18 * w), z * (1 - 0.18 * w)
+		y -= w * w * CAM_DIP * span
 	end
+	y = math.max(y, lowY)
 	local p = Vector3.new(x, y, z)
 	if r.rear > 0 then -- CRITICAL: rear up over the head, facing forward
-		-- (Play test 8 Dec) a straight lift read as a pole: rise as a tight spiral that keeps circling over the head
-		local up = Vector3.new(math.cos(a * 2.2) * R * 0.45, r.top + REAR_UP * r.width * 2, math.sin(a * 2.2) * R * 0.45 - 0.2 * R)
+		-- (Play test 8 Dec) a straight lift read as a pole: rise as a spiral that keeps circling over the head,
+		-- v3: high enough (head top + CLEAR + its own size) and wide enough that it never touches the head
+		local up = Vector3.new(math.cos(a * 2.2) * R * 0.7, r.top + CLEAR + 1.2 * r.scale + REAR_UP * 0.5, math.sin(a * 2.2) * R * 0.7 - 0.15 * R)
 		local e = r.rear * r.rear * (3 - 2 * r.rear)
 		p = p:Lerp(up, e)
 	end
@@ -273,10 +304,22 @@ local function place(r: Rig)
 	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- v3: a client-made folder in workspace, NOT the CurrentCamera (Play test 8 Dec: the menu's PLAY button swaps the
+-- camera object, which took the dragon with it). Made on the client, so it never replicates.
+local function fxFolder(): Folder
+	local f = workspace:FindFirstChild("DragonFX")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "DragonFX"
+		f.Parent = workspace
+	end
+	return f :: Folder
+end
+
 local function setVisible(r: Rig, on: boolean)
 	if r.visible == on then return end
 	r.visible = on
-	r.model.Parent = on and workspace.CurrentCamera or nil
+	r.model.Parent = on and fxFolder() or nil
 end
 
 local function step(dt: number)
@@ -391,6 +434,7 @@ function DragonAura.Attach(character: Model, isLocal: boolean?)
 		followers = followers, total = total,
 		hist = {}, dist = {}, theta = math.random() * 2 * math.pi, t = 0, surge = 0, rear = 0, rearT = 0, roared = false,
 		halfW = 1.5, width = 2, top = 2.5, waist = 0, measuredAt = 0, light = nil, acc = 0, visible = false,
+		torsoR = 1, headH = 1.2, headLen = tonumber(model:GetAttribute("HeadLen")) or 3.5,
 		sparkTpl = nil, sparkBase = Vector3.one, tailGlow = nil, headGlow = nil, tipA = Vector3.zero, tipB = Vector3.zero,
 		emitTail = 0, emitWh = 0,
 	}
