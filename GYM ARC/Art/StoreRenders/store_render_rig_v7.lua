@@ -134,7 +134,11 @@ R.frame = "bust"
 -- (tested 8 Dec) "bust" = the heroic 3/4: 28 degrees to the side, camera at chest height looking a little up; it reads far
 -- more premium than straight-on (see Screenshots/2026-12-09 store real renders/rig_test_*.jpg). "front" = straight on.
 local function aim()
-	if R.frame == "full" then
+	if R.frame == "full34" then
+		-- (9 Dec, slot 15) 3/4 head-to-feet with room for the aura swirls and the ground ring
+		local eye = c + CFrame.Angles(0, math.rad(-28), 0):VectorToWorldSpace(Vector3.new(0, 1.2, R.fullDist or 24))
+		cam.CFrame = CFrame.lookAt(eye, c + Vector3.new(0, R.fullLookY or -0.4, 0))
+	elseif R.frame == "full" then
 		cam.CFrame = CFrame.lookAt(c + Vector3.new(0, 0.6, 19), c + Vector3.new(0, 0.2, 0))
 	elseif R.frame == "front" then
 		cam.CFrame = CFrame.lookAt(c + Vector3.new(0, 2.0, 15), c + Vector3.new(0, 1.5, 0))
@@ -182,6 +186,23 @@ function R.shot(o)
 		if not R.h then return "aura build failed " .. o.aura end
 		R.h:SetPower(1)
 		local h = R.h
+		-- (9 Dec, slot 15) photo-only boost: more and brighter particles so the aura reads on a card (never saved)
+		if o.boost and o.boost > 1 then
+			task.wait(0.1)
+			local roots = { m, workspace:FindFirstChild("AuraLocal") }
+			for _, root in ipairs(roots) do
+				for _, d in ipairs(root:GetDescendants()) do
+					if d:IsA("ParticleEmitter") and not (d.Parent and d.Parent.Name == "AuraCore") then
+						d.Rate = d.Rate * o.boost
+						d.LightEmission = math.max(d.LightEmission, 0.8)
+						d.Brightness = (d.Brightness or 1) * (1 + (o.boost - 1) * 0.5)
+					elseif d:IsA("Beam") or d:IsA("Trail") then
+						d.LightEmission = math.max(d.LightEmission, 0.8)
+						pcall(function() d.Brightness = d.Brightness * (1 + (o.boost - 1) * 0.5) end)
+					end
+				end
+			end
+		end
 		R.stillConn = RunService.Heartbeat:Connect(function() if h then h._still = true end end)
 		task.wait(2.2)
 		for _, d in ipairs(m:GetDescendants()) do
