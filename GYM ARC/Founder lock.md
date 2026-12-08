@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: scheduled founder shift (8 Dec, 2nd) | Since: 2026-12-08 01:57 UTC (PowerShell UtcNow; the 13:28 line below was written with a wrong clock) | Status: WORKING (Studio still hung: get_studio_state times out; non-Studio items only)
 Holder: scheduled founder shift (8 Dec) | Since: 2026-12-08 13:28 UTC | Status: DONE 13:50 UTC (Studio hung the whole shift, never touched; did the live data read + Saturday waves 3-4 plan). Next in queue may take it once the owner restarts Studio.
 Holder: worker store-design (founder: hide snow over NORTH STAR preview + fit gift picker title at 7 sizes) | Since: 2026-12-07 21:20 UTC | Status: DONE (paused, waiting for Studio restart: frozen since 21:05, get_studio_state times out; nothing edited, last save v3121) | Next: apply Art/StorePasses/patch_v12q_snow_title.lua once Studio is back. Next in queue may take it.
 Holder: worker north-star (founder: stand v6g: drop header tiles, big + between boards, lighting check, softer aura rays) | Since: 2026-12-07 20:52 UTC | Status: BLOCKED 21:05 UTC: Studio frozen (not responding, 1 core busy) by my Edit-mode source scan; last save v3121 is safe, my v6g edits unsaved. Needs the owner to end + reopen the GYM ARC Studio. Nobody can use Studio until then.
