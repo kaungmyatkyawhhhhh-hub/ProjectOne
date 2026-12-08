@@ -29,16 +29,16 @@ if src then
   for _, d in src:GetDescendants() do if d:IsA("MeshPart") and REF[d.Name] then parts[d.Name] = d end end
   local g = parts.NSB_Blade_white
   local unit = g.Size.X / REF.NSB_Blade_white.size.X
-  local P0 = g.Position - REF.NSB_Blade_white.c * unit
+  local base = CFrame.new(g.Position) * g.CFrame.Rotation -- the import may come in turned: work in its own frame
   local dest = GA:FindFirstChild("NorthStarBig"); if dest then dest:Destroy() end
   dest = Instance.new("Folder"); dest.Name = "NorthStarBig"; dest.Parent = GA
   for name, p in parts do
     local pm = dest:FindFirstChild(REF[name].piece) or Instance.new("Model")
     pm.Name = REF[name].piece; pm.Parent = dest
     p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-    local rot = p.CFrame.Rotation
+    local rel = base:ToObjectSpace(p.CFrame)
     p.Size = p.Size / unit
-    p.CFrame = CFrame.new((p.Position - P0) / unit) * rot
+    p.CFrame = CFrame.new(rel.Position / unit + REF.NSB_Blade_white.c) * rel.Rotation
     p.Parent = pm
   end
   src:Destroy()
@@ -74,12 +74,12 @@ NorthStarBig.__index = NorthStarBig
 local C = Color3.fromHex
 local GOLD, RED, ICE, WHITE = C("#FFD45A"), C("#E0263A"), C("#A8E6FF"), Color3.new(1, 1, 1)
 -- per colour region: colour + base transparency (light, never solid; owner 8 Dec: "the neon material is so bright")
-local LOOK = { gold = { GOLD, 0.5 }, white = { WHITE, 0.3 }, ice = { ICE, 0.55 }, red = { RED, 0.45 } }
+local LOOK = { gold = { GOLD, 0.7 }, white = { WHITE, 0.5 }, ice = { ICE, 0.7 }, red = { RED, 0.62 } } -- (Play 8 Dec: 0.3-0.55 read as solid yellow)
 local IMG = { halo = "rbxassetid://100313864898946", flare = "rbxassetid://73381503218353", bloom = "rbxassetid://88882361217312" }
 local SPEC = {
-	wingUp = 1.1, wingBack = 0.75, r0 = 0.55, bladeScale = 1.35, sweepBack = 0.22,
+	wingUp = 1.1, wingBack = 0.75, r0 = 0.55, bladeScale = 1.0, sweepBack = 0.22,
 	fan6 = { -108, -68, -30, 30, 68, 108 }, fan4 = { -95, -42, 42, 95 },
-	sway = 7, swayRate = 1.3, vortexX = 2.7, vortexUp = 0.1, vortexScale = 1.3, vortexSpin = 1.7,
+	sway = 7, swayRate = 1.3, vortexX = 2.7, vortexUp = 0.1, vortexScale = 0.85, vortexSpin = 1.7,
 	haloSize = 10, flareSize = 7.5, maxOthers = 2, othersRange = 90,
 }
 
@@ -164,8 +164,11 @@ end
 function NorthStarBig.Attach(character: Model, opts, ns)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root or not lib() then return nil end
+	-- (the shop preview builds North Star on a body inside a ViewportFrame: the add-on is world parts, so it skips those)
+	if not character:IsDescendantOf(workspace) then return nil end
 	local share = ns and ns._share or 1
-	local kb = ns and ns._kb or 1
+	-- height only (Play 8 Dec: NorthStarFX's _kb follows the WIDTH too, and wide muscle arms made it 2.6: wings filled the screen)
+	local kb = math.clamp(character:GetExtentsSize().Y / 5, 0.7, 3) * (opts and opts.scale or 1)
 	local self = setmetatable({ _root = root, _lod = 0, _others = ns and ns._others or false, _calm = ns and ns._calm or false,
 		_burstAt = -100, _burstPow = 0, _crowdOff = false, _conns = {}, _char = character }, NorthStarBig)
 	local rig = Instance.new("Model")
@@ -227,26 +230,30 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 		local origin = base * CFrame.new(0, SPEC.wingUp * kb, SPEC.wingBack * kb)
 		local cfs = {}
 		local pulse = 0.85 + 0.15 * math.sin(t * 2.1)
+		-- your own wings fade to half when the camera is close behind you (Play 8 Dec: at the play camera they walled off the view);
+		-- everyone else sees them full
+		local cam = workspace.CurrentCamera
+		local near = if self._others or not cam then 1 else math.clamp(((cam.CFrame.Position - root.Position).Magnitude - 6) / 12, 0.5, 1)
 		for _, bl in blades do
 			local phi = bl.phi + math.rad(SPEC.sway) * math.sin(t * SPEC.swayRate + bl.ph) * (if bl.phi < 0 then -1 else 1) + bl.phi * 0.12 * b
 			local d = Vector3.new(math.sin(phi), math.cos(phi), 0)
 			local s = SPEC.bladeScale * kb * (1 + 0.12 * b)
 			local reach = SPEC.r0 * kb + 1.6 * s
-			-- local frame: X along the blade from tip (-X) to root (+X): the root sits at the back, the tip points out
-			local x = -d
+			-- the imported blade has its root (star notch) at -X and the tip at +X (the glb import mirrors X): X points out
+			local x = d
 			local z = Vector3.new(0, 0, 1)
 			local y = z:Cross(x)
 			if bl.phi < 0 then y, z = -y, -z end -- mirrored side: the hook curls the same way on both wings
 			local pos = d * reach + Vector3.new(0, 0, SPEC.sweepBack * reach)
 			local cf = origin * CFrame.fromMatrix(pos, x, y, z)
-			bl.pc.pose(cf, s, math.min(1, pulse + 0.6 * b), cfs)
+			bl.pc.pose(cf, s, math.min(1, pulse + 0.6 * b) * near, cfs)
 		end
 		for _, v in vortexes do
 			local n = Vector3.new(v.side * 0.87, 0, 0.5) -- faces out to the side and a little back (the usual camera)
 			local pos = Vector3.new(v.side * SPEC.vortexX * kb, (SPEC.vortexUp + 0.15 * math.sin(t * 1.6 + v.side)) * kb, 0.2 * kb)
 			local look = CFrame.lookAt(pos, pos + n) * CFrame.Angles(0, 0, v.side * t * SPEC.vortexSpin)
 			local cf = base * look
-			v.pc.pose(cf, SPEC.vortexScale * kb * (1 + 0.1 * b), 0.9 + 0.1 * math.sin(t * 3 + v.side), cfs)
+			v.pc.pose(cf, SPEC.vortexScale * kb * (1 + 0.1 * b), (0.9 + 0.1 * math.sin(t * 3 + v.side)) * near, cfs)
 			if v.glow then
 				v.glow.a.CFrame = cf
 				v.glow.l.ImageTransparency = 0.55 - 0.2 * b
@@ -390,7 +397,10 @@ end
 -- the camera-facing star flash mesh at the chest
 local function faceCam(at: Vector3): CFrame
 	local cam = workspace.CurrentCamera
-	return if cam then CFrame.lookAt(at, cam.CFrame.Position) else CFrame.new(at)
+	if not cam then return CFrame.new(at) end
+	-- 2 studs toward the camera: at the chest centre the body hid it (Play 8 Dec)
+	local p = at + (cam.CFrame.Position - at).Unit * 2
+	return CFrame.lookAt(p, cam.CFrame.Position)
 end
 
 function Kit.Rep(character, set, api)
@@ -401,7 +411,8 @@ function Kit.Rep(character, set, api)
 	local s = api.bodyScale(character) * k
 	local folder = api.folder()
 	local at = chest.Position
-	pop(folder, "Flash", function() return faceCam(at) end, 0.25 * s, 0.75 * s, 0.3, speed, 0, 1)
+	pop(folder, "Flash", function() return faceCam(at) end, 0.3 * s, 1.0 * s, 0.32, speed, 0, 1)
+	if api.isMine(character) and not calm then flare(folder, at, 7 * s, 0.35, speed) end
 	local flat = CFrame.new(ground + Vector3.new(0, 0.15, 0)) * CFrame.Angles(math.pi / 2, 0, math.random() * 6.28)
 	pop(folder, "Ring", function() return flat end, 0.2 * s, 0.75 * s, 0.45, speed, 0, 0.9)
 	if api.isMine(character) then sparks(folder, at, calm and 3 or 6, s, speed) end

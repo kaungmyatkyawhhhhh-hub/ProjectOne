@@ -53,8 +53,8 @@ momentGui.ScreenInsets = Enum.ScreenInsets.None
 local dim = New("Frame", { Name = "Dim", Active = false, BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
 	Size = UDim2.fromScale(1, 1), Parent = momentGui })
 local momentRoot = Kit.Root(momentGui)
-local SIZE = 270
-local card = Kit.Card({ Name = "ForgeCard", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromOffset(SIZE + 12, SIZE + 12), Parent = momentRoot })
+local SIZE = 210 -- (Play 8 Dec, phone 844x390: 270 + the reveal ran under the top bar)
+local card = Kit.Card({ Name = "ForgeCard", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.47), Size = UDim2.fromOffset(SIZE + 12, SIZE + 12), Parent = momentRoot })
 local cardScale = New("UIScale", { Parent = card })
 -- the shot (tap = skip): the flipbook, then the stills
 local shot = New("ImageButton", { Name = "Shot", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
@@ -76,7 +76,7 @@ for i = 1, 3 do
 	steam[i] = AlterFX.Image(shot, "ember", { Name = "Steam" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.444, 0.52),
 		Size = UDim2.fromOffset(70, 70), ImageTransparency = 1, ImageColor3 = Color3.fromRGB(235, 240, 245), ZIndex = 7 })
 end
-local reveal = Kit.Card({ Name = "Reveal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(SIZE + 60, 60), ZIndex = 8, Parent = card })
+local reveal = Kit.Card({ Name = "Reveal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(SIZE + 70, 60), ZIndex = 8, Parent = card }) -- (a banner over the card's bottom edge: fits a 390 px phone)
 local revealScale = New("UIScale", { Parent = reveal })
 local revealName = Kit.Text({ Name = "Name", Text = "", Font = "Title", TextSize = 26, Upper = true, AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.new(1, -16, 0, 30), ZIndex = 9, Parent = reveal })
@@ -93,11 +93,19 @@ local function sound(id: string, volume: number, pitch: number?)
 	s:Play()
 	game:GetService("Debris"):AddItem(s, 2)
 end
+local CP = game:GetService("ContentProvider")
 local function showFrame(i: number)
 	local per = GRID * GRID
 	local cell = i % per
-	shot.Image = FLIP[i // per + 1]
+	local id = FLIP[i // per + 1]
+	shot.Image = id
 	shot.ImageRectOffset = Vector2.new((cell % GRID) * CELL, (cell // GRID) * CELL)
+	-- (Play 8 Dec: the first buy after joining showed an EMPTY card: the sheets were still loading) until this sheet is in,
+	-- the anvil + hot plate stills stand in under the flash, so the strikes never play on a blank card
+	local ok, st = pcall(CP.GetAssetFetchStatus, CP, id)
+	local ready = not ok or st == Enum.AssetFetchStatus.Success
+	sAnvil.ImageTransparency = if ready then 1 else 0
+	sHot.ImageTransparency = if ready then 1 else 0
 end
 
 local momentToken = 0
@@ -145,9 +153,9 @@ local function playMoment(k: number, info)
 					local hit = table.find(IMPACT, n)
 					if hit then
 						sound(PF_SND.Clank[hit], if hit == 3 then 0.8 else 0.6, 0.95 + math.random() * 0.1)
-						card.Position = UDim2.new(0.5, math.random(-3, 3), 0.4, math.random(2, 4))
-						task.delay(0.05, function() card.Position = UDim2.fromScale(0.5, 0.4) end)
-						flash.Size = UDim2.fromOffset(if hit == 3 then 190 else 140, if hit == 3 then 190 else 140)
+						card.Position = UDim2.new(0.5, math.random(-3, 3), 0.47, math.random(2, 4))
+						task.delay(0.05, function() card.Position = UDim2.fromScale(0.5, 0.47) end)
+						flash.Size = UDim2.fromOffset(if hit == 3 then 150 else 110, if hit == 3 then 150 else 110)
 						flash.ImageTransparency = if hit == 3 then 0.05 else 0.25
 						TweenService:Create(flash, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 1 }):Play()
 					end
@@ -217,14 +225,12 @@ end
 ]==]
 if text:find("FORGE MOMENT v2", 1, true) then
   -- already v2: replace the v2 block again (re-install after a fix)
-  local a = text:find("------------------------------------------------------------------------
--- The FORGE MOMENT v2", 1, true)
+  local a = text:find("------------------------------------------------------------------------\n-- The FORGE MOMENT v2", 1, true)
   local b = text:find("remote.OnClientEvent:Connect(function(kind, info)", 1, true)
   text = text:sub(1, a - 1) .. NEW .. text:sub(b)
   table.insert(log, "re-installed v2")
 else
-  local a = text:find("------------------------------------------------------------------------
--- The FORGE MOMENT (after", 1, true)
+  local a = text:find("------------------------------------------------------------------------\n-- The FORGE MOMENT (after", 1, true)
   local b = text:find("remote.OnClientEvent:Connect(function(kind, info)", 1, true)
   if not a or not b then return "MARKERS NOT FOUND a=" .. tostring(a) .. " b=" .. tostring(b) end
   text = text:sub(1, a - 1) .. NEW .. text:sub(b)
@@ -234,5 +240,4 @@ local x, y = text:find("task.spawn(playMoment, tier.index or 0)", 1, true)
 if x then text = text:sub(1, x - 1) .. "task.spawn(playMoment, tier.index or 0, info)" .. text:sub(y + 1) table.insert(log, "handler passes info") end
 s.Source = text
 table.insert(log, "PlateForgeUI " .. #text)
-return table.concat(log, "
-")
+return table.concat(log, "\n")

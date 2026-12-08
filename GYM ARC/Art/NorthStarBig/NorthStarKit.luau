@@ -103,7 +103,10 @@ end
 -- the camera-facing star flash mesh at the chest
 local function faceCam(at: Vector3): CFrame
 	local cam = workspace.CurrentCamera
-	return if cam then CFrame.lookAt(at, cam.CFrame.Position) else CFrame.new(at)
+	if not cam then return CFrame.new(at) end
+	-- 2 studs toward the camera: at the chest centre the body hid it (Play 8 Dec)
+	local p = at + (cam.CFrame.Position - at).Unit * 2
+	return CFrame.lookAt(p, cam.CFrame.Position)
 end
 
 function Kit.Rep(character, set, api)
@@ -114,7 +117,8 @@ function Kit.Rep(character, set, api)
 	local s = api.bodyScale(character) * k
 	local folder = api.folder()
 	local at = chest.Position
-	pop(folder, "Flash", function() return faceCam(at) end, 0.25 * s, 0.75 * s, 0.3, speed, 0, 1)
+	pop(folder, "Flash", function() return faceCam(at) end, 0.3 * s, 1.0 * s, 0.32, speed, 0, 1)
+	if api.isMine(character) and not calm then flare(folder, at, 7 * s, 0.35, speed) end
 	local flat = CFrame.new(ground + Vector3.new(0, 0.15, 0)) * CFrame.Angles(math.pi / 2, 0, math.random() * 6.28)
 	pop(folder, "Ring", function() return flat end, 0.2 * s, 0.75 * s, 0.45, speed, 0, 0.9)
 	if api.isMine(character) then sparks(folder, at, calm and 3 or 6, s, speed) end
