@@ -3678,3 +3678,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Workspace...CoachDexShop.Stock (Detail, JarWall, PriceTags, CounterTop, Gear, Plates); backup RemodelBackup.DexShop_8Dec; files `Art/CoachDexShop/detail/`.
 - **Checked:** Play at the owner's angle, 15 and 30 studs (Santa hat on, no overlap, menu loads); front-ray gate 0 back-facing; silhouette gate.
 - **Don't:** place anything at world x>26.5 behind the counter (window opening) or on the counter's left end (owner's SignIn clipboard).
+
+### 2026-12-08 Leaderstats +10%, hotbar max 9 slots (worker ui-polish, v3230)
+- **Decision:** (1) the player list (LeaderboardClient) scales everything by 1.1 after the phone floor: phone 0.93 -> 1.03 (382 px wide), PC 1354x801 0.78 -> 0.86. (2) The hotbar (HotbarClient) shows at most 9 slots, keys 1-9. The rule for which 9: the shake first, then the order you equipped them. The item in your hand always shows: when it is past 9 it takes slot 9 while held, and slot 9 goes back after. Extras stay in the Backpack and in Inventory > Boosts (USE / UNEQUIP there), so nothing is lost. The row's width and the keys count only the slots that show.
+- **Reason:** owner, 8 Dec: "the leaderstats should be 10% bigger. there should be only 9 items in the toolbar" (the shot showed 11 slots).
+- **Where:** LeaderboardClient scaleNow (`return s * 1.1`); HotbarClient MAX_SLOTS / `shown` in render, fitRow, the 1-9 keys.
+- **Checked:** Play with 12 boost tools: 9 visible, keys 1-9; holding the 10th shows it in slot 9, and after you put it away slot 9 returns to the 9th item. The panel at 844x390 touch, 1024x768 and PC, plus a live resize: the panel starts under TopBar.Bottom (58) + 6, the right column hides while it is open, nothing collides. Shots in `Art/UIPolish/shots_8dec_hotbar_lb/`. The "before" is the owner's shot `Art/CoachDexShop/shots/sign_v3_play_5studs.jpg`.
+- **Don't:** raise MAX_SLOTS or reorder by "last held" (keys would shift under the thumb). If Inventory should refuse a 10th EQUIP instead, do it in BoostsPanel (not done).
