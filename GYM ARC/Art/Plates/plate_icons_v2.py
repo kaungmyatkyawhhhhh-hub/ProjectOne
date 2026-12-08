@@ -17,9 +17,9 @@ PLATES = {
     "lb75": ("bumper", "#19B3A6", 2.42, 0.18, 75), "lb100": ("bumper", "#26272C", 2.42, 0.192, 100),
     # (7 Dec, owner: 5-45 approved, 100+ "ugly") the forged plates are the moulded family now (plate_mesh_v2.py "f<lb>",
     # tex/forged_<lb>.png): solid rich colours, metal-flake finish, thicker each tier
-    "tier1": ("forged", "#B4562A", 2.5, 0.192, 100), "tier2": ("forged", "#C9D0DA", 2.58, 0.1992, 120), "tier3": ("forged", "#E3A81B", 2.66, 0.2064, 140),
-    "tier4": ("forged", "#4F72C2", 2.74, 0.2136, 160), "tier5": ("forged", "#B3122B", 2.82, 0.2208, 180), "tier6": ("forged", "#1A9FD0", 2.9, 0.228, 200),
-    "tier7": ("forged", "#6B3FD0", 2.98, 0.2352, 220), "tier8": ("forged", "#4F6130", 3.06, 0.2424, 240),
+    "tier1": ("forged", "#C2501A", 2.5, 0.192, 100), "tier2": ("forged", "#C9D0DA", 2.58, 0.1992, 120), "tier3": ("forged", "#E8A80F", 2.66, 0.2064, 140),
+    "tier4": ("forged", "#1F55D6", 2.74, 0.2136, 160), "tier5": ("forged", "#C8102E", 2.82, 0.2208, 180), "tier6": ("forged", "#0FA3E0", 2.9, 0.228, 200),
+    "tier7": ("forged", "#6A2FE0", 2.98, 0.2352, 220), "tier8": ("forged", "#5A7A22", 3.06, 0.2424, 240),
 }
 DMIN, DMAX = 0.95, 3.06
 
@@ -30,6 +30,7 @@ def lin(h):
 
 def render(key):
     kind, colhex, dia, thick, weight = PLATES[key]
+    thick *= 1.05  # (8 Dec) the x1.05 plates
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -72,7 +73,7 @@ def render(key):
     nt.links.new(rmax.outputs[0], b.inputs["Roughness"])
     nt.links.new(tex(kind + "_metal.png", True).outputs[0], b.inputs["Metallic"])
     if "Clearcoat" in b.inputs:
-        b.inputs["Clearcoat"].default_value = 0.6 if kind == "bumper" else 0.3
+        b.inputs["Clearcoat"].default_value = 0.6 if kind == "bumper" else 0.0  # (8 Dec) forged = matte rubber
         b.inputs["Clearcoat Roughness"].default_value = 0.03
     ob.data.materials.clear()
     ob.data.materials.append(m)
