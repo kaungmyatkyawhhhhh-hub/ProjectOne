@@ -109,3 +109,11 @@ Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs 
   - On PC the music menu, when open, can push the leftmost top tiles aside for a moment (existing makeRoom rule).
   - Studio's MCP camera (Scriptable) counts as a "moment", so JOIN GROUP hides in locked-camera captures (correct for cutscenes).
 - **Shots:** `sheet_holds2-3.jpg` and `h2_*.jpg` in `Screenshots/2026-12-09 clean and vibey/`. The phone inlays shot was taken before the phone music pill was hidden.
+
+### Founder decisions (9 Dec, after holds 2+3)
+- **Phone music:** a "Music" row in SETTINGS (station PHONK/AREA, prev/next, mute), in the Settings window's own kit style. No HUD icon on phone; the PC pill stays as it is.
+- **HUD calm-down mock:**
+  - KEEP: the GROWTH SPURT card goes dark with a gold edge instead of loud blue.
+  - REJECT: desaturated side buttons. Faded icons read as disabled, and our drawn icons are our identity.
+  - Calm comes from fewer things (the cut-list worker), never from greying our art.
+- **Next:** a short slot after dup-systems (slot 11) for both.
