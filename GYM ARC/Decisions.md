@@ -4014,3 +4014,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** owner said "Yes, create it". It's a cheap boost button on the lift panel for payer conversion.
 - **Where:** Creator Hub, universe 10769199336. Icon = the in-game Whey Isolate image (rbxassetid://116352481754144, a white tub with a cyan band), saved as `GYM ARC/Assets/item_icons/WheyIsolate_ingame_116352481754144.png`.
 - **Don't:** use `Assets/item_icons/WheyIsolate.png` for it; that is an older bottle art that doesn't match the in-game boost row.
+
+## 9 Dec 2026: North Star unverified checks (north-star, v3297, not published)
+- **Decision:** (1) 2-player test PASS, no change: the stand boards (BoardLift, BoardHero, Stats) turn to each client's own camera (dot 1.00 on both, different yaws), both clients see the same fixed mannequin (139 parts) with its loop moving, and each client has exactly 2 dragons (1 on the wearer, 1 on the mannequin), so no stacking. (2) Phone 667x375 + 844x390: the compact SAVE badge covered the PACK card name (on PC too). Moved it to the tile's bottom-right (LimitedShop sizeTiles). Now PASS. (3) Dragon coil vs Coach Dex Comp Bench: segments were up to 0.42 studs inside the bar (18/80 frames). DragonAura.measure now finds the machine's top under a lying player (r.clear), and headTarget/rear keep the coil above it. Now PASS: 0/120 frames.
+- **Reason:** founder asked to verify these open items before the next publish.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measure r.clear, headTarget lowY, rear upY), ReplicatedStorage.Shared.UI.LimitedShop (sizeTiles save badge). Shots in `GYM ARC/Art/NorthStar/checks_9dec/`.
+- **Checked:** Studio Server+Clients test with 2 players (Player1 wearing NorthStar, Player2 watching), TestPhoneSize at both sizes, bench join with a box-distance test over 120 frames.
+- **Don't:** use GetPartsInPart for coil-overlap tests (most machine parts have CanQuery off). Leave the Studio test client count at 0 and the mode on "Test" after a multi-client test.
