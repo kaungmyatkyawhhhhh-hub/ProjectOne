@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: worker fps-lag (founder: owner "players still lagging in fps", measure + cut frame time) | Since: 2026-12-08 13:09 UTC | Status: WORKING | Doing: Play measurements at spots, then fixes (~60 min)
+Holder: worker fps-lag (founder: owner "players still lagging in fps", measure + cut frame time) | Since: 2026-12-08 13:09 UTC | Status: DONE, saved v3236 (Edit, Test* clear, not published) | Done: NpcSantaHats refit loop fixed (176 instances/s replicated, net 10-15 -> 0.5-3 KB/s), Theme.Pulse hidden-screen skip, LiftViewClear decor grid, HatWiggle rest skip. Next: north-star.
 Holder: ui-polish (founder: Genetics boost row + multiplier text) | Since: 2026-12-08 13:09 UTC | Status: DONE, saved v3234 (Edit, Test* clear, not published) | Done: Genetics takes Kit.TakeScreen (boost row + HUD step aside, back on close), cell multiplier/name fixed kit size (same ratio at 7 sizes). Next: free.
 
 Holder: winter-items-inv (founder: North Star EXCLUSIVE + limiteds in Items) | Since: 2026-12-08 13:00 UTC | Status: DONE, saved v3232 (Edit, Test* clear, not published) | Done: Exclusive rarity (store, auras, stand), owned limiteds as ITEMS cards (equip / show). Next: free (fps-pass).
