@@ -127,8 +127,7 @@ def build(lb):
     bm = bmesh.new()
     fp = front_profile(step, lip_in)
     back = [(-x, r) for x, r in reversed(fp)]
-    # (8 Dec) a ring at the rim's middle (x 0), so the rim's UVs can fold there (below)
-    prof = fp + [(0.0, 0.5)] + back
+    prof = fp + back
     nf = len(fp)
     segs = [SEG_OUT if (OUTER_FROM <= i < len(prof) - OUTER_FROM) else SEG_IN for i in range(len(prof))]
     lathe(bm, prof, segs)
@@ -149,11 +148,14 @@ def build(lb):
     # (8 Dec, owner: "on plates like these, there is the texture on the sides too ... in our game there is no texture on the
     # side") the RIM wears the face's own pattern: each rim point samples the face print just inside the lip at the same
     # angle (r 0.494 at the face edge, folding inward to the rim's middle), so the fleck / swirl / speckle / camo runs off the
-    # face and round the side with no seam on the front edge, at the face's scale (squeezed only on the thinnest plates so
-    # it never reaches the letters, whose ink ends at r 0.433). Both halves use the front mapping: the fold sits mid-rim,
-    # the only seam is the back edge (against the next plate). The lip's inner wall samples the face where it stands.
+    # face and round the side with no seam on the front edge. The lip ring (r 0.447-0.494, outside the letters' ink at
+    # r 0.433) is narrower than the rim is wide, so the rim walls through it on a SLANT: going back across the rim, the
+    # sample moves inward by k and round by sqrt(1 - k^2) = every unit of rim is one unit of print (no stretch, no mirror;
+    # a first try folded mid-rim and the camo read as mirrored butterflies). The only seam is the back edge (against the
+    # next plate). The lip's inner wall samples the face where it stands.
     h = LIP * t / d
-    k = min(1.0, (0.494 - 0.447) / h)
+    k = min(1.0, (0.494 - 0.447) / (2 * h))
+    slant = math.sqrt(1 - k * k)
     for p in me.polygons:
         nx = p.normal.x
         c = p.center
@@ -164,9 +166,10 @@ def build(lb):
             if steel:
                 uv[li].uv = (0.59, 0.5)  # bore wall, insert side and bevel: a texel on the print's chrome ring = steel
             elif rc > 0.47 and abs(nx) <= 0.6:
-                rr = math.hypot(co.y, co.z) or 1.0
-                r_uv = 0.494 - k * max(0.0, h - abs(co.x))
-                uv[li].uv = (0.5 + co.y / rr * r_uv, 0.5 + co.z / rr * r_uv)
+                sd = min(2 * h, max(0.0, h - co.x))          # 0 at the front lip, 2h at the back
+                r_uv = 0.494 - k * sd
+                a = math.atan2(co.z, co.y) + slant * sd / r_uv
+                uv[li].uv = (0.5 + r_uv * math.cos(a), 0.5 + r_uv * math.sin(a))
             elif rc > 0.438 and abs(nx) <= 0.6:
                 uv[li].uv = ((0.5 + co.y) if c.x >= 0 else (0.5 - co.y), 0.5 + co.z)
             elif nx > 0.6:
