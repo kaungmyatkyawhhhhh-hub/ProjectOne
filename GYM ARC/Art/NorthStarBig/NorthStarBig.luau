@@ -14,6 +14,9 @@
 -- Budget: yours 6 rays (48 parts: 4 diamonds x 2) + 2 vortexes (8 parts) + 3 cards, moved with one BulkMoveTo per frame. Phone / others:
 -- 4 blades, no vortex blooms. Crowded: only the 2 nearest OTHER wearers (within 90 studs) show it. Reduced Motion: half speed.
 -- LOD (from NorthStarFX): 0 all, 1+ off.
+--   CLAWS v3 (8 Dec, owner vs Blade Ball): when GymAssets.NorthStarBig.Claw exists the rays are replaced by sheet-built
+--             Blender claws (asset 81583227787066, vault Art/NorthStarBig/claws_v3; 434 tris each, 6 parts) with tip
+--             sparks, an edge Trail, a crackle Beam on bursts and one outline Highlight. Others: hidden past 60 studs.
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -47,7 +50,8 @@ local SPEC = {
 	wingUp = 1.0, wingBack = 0.75, r0 = 0.7, bladeScale = 0.6, sweepBack = 0.08, hook = 0.32, tip = 0.42,
 	fan6 = { -104, -70, -38, 38, 70, 104 }, fan4 = { -92, -46, 46, 92 },
 	sway = 7, swayRate = 1.3, vortexX = 2.5, vortexUp = 0.1, vortexScale = 0.42, vortexSpin = 4.2,
-	flareSize = 7.5, maxOthers = 2, othersRange = 90,
+	flareSize = 7.5, maxOthers = 2, othersRange = 60, -- (claws v3: others' claws hide past 60 studs)
+	clawScale = 0.85, clawSway = 4,
 	backFade = 0.45, -- your own rays from behind (the play camera): at most this opaque x their base (founder: <= 50%)
 }
 
@@ -141,6 +145,89 @@ function NorthStarBig.Ray(parent: Instance)
 	return out
 end
 
+-- CLAWS v3 (8 Dec, owner vs Blade Ball: "sharp quality, not blurry ... the sharp tip spike with vfx"): the sheet-built Blender
+-- claw (GymAssets.NorthStarBig.Claw: NSC_* MeshParts in the CLAW frame = root plate at the origin, X out along the claw, the
+-- crescent blade hooks to -Y, Z = thickness). Matte crimson spine + gold collars, Neon gold blade with a white core edge.
+-- VFX on the mesh: needle sparks off the tip, a thin Trail on the blade edge, a crackle Beam on rep/crit.
+local CLAW_LOOK = {
+	Spine = { SPINE, Enum.Material.SmoothPlastic, 0 },
+	Ring = { C("#E9B23C"), Enum.Material.SmoothPlastic, 0 },
+	Mount = { C("#8C5A14"), Enum.Material.SmoothPlastic, 0 },
+	Blade = { GOLD, Enum.Material.Neon, 0.2 },
+	Core = { WHITE, Enum.Material.Neon, 0 },
+	Rim = { C("#9A6512"), Enum.Material.SmoothPlastic, 0 },
+}
+local CLAW_TIP, CLAW_EDGE, CLAW_MOUNT = Vector3.new(4.0, -1.12, 0), Vector3.new(3.93, -0.84, 0), Vector3.new(2.72, 0.32, 0)
+local TEX = { spark = "rbxassetid://96761947742986", trail = "rbxassetid://84641977890341", crackle = "rbxassetid://86315865712785" }
+local function nseq(...) local k, a = {}, { ... } for i = 1, #a, 2 do table.insert(k, NumberSequenceKeypoint.new(a[i], a[i + 1])) end return NumberSequence.new(k) end
+function NorthStarBig.Claw(parent: Instance, kb: number, sparkRate: number)
+	local src = lib() and lib():FindFirstChild("Claw")
+	if not src then return nil end
+	local out = { parts = {}, rows = {}, scale = -1, claw = true, atts = {} }
+	local bladeRow
+	for _, t in src:GetChildren() do
+		if not t:IsA("BasePart") then continue end
+		local key = string.match(t.Name, "^NSC_(%a+)_")
+		local look = key and CLAW_LOOK[key]
+		if not look then continue end
+		local p = t:Clone()
+		p.Color, p.Material, p.Transparency = look[1], look[2], 1
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
+		p.Parent = parent
+		local row = { p = p, off = t.CFrame, size = t.Size, base = look[3] }
+		if key == "Blade" then bladeRow = row end
+		table.insert(out.parts, p)
+		table.insert(out.rows, row)
+	end
+	if not bladeRow then return out end
+	local function att(name: string, at: Vector3)
+		local a = Instance.new("Attachment")
+		a.Name, a.Parent = name, bladeRow.p
+		table.insert(out.atts, { a = a, at = at })
+		return a
+	end
+	local aTip, aEdge, aMount = att("Tip", CLAW_TIP), att("Edge", CLAW_EDGE), att("Mount", CLAW_MOUNT)
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name, pe.Texture, pe.LightEmission, pe.LightInfluence = "TipSparks", TEX.spark, 1, 0
+	pe.Color = ColorSequence.new(WHITE, GOLD)
+	pe.Size = nseq(0, 0.3 * kb, 1, 0)
+	pe.Transparency = nseq(0, 0, 0.7, 0.15, 1, 1)
+	pe.Lifetime, pe.Speed = NumberRange.new(0.22, 0.42), NumberRange.new(1.5 * kb, 3.5 * kb)
+	pe.SpreadAngle, pe.EmissionDirection, pe.Drag = Vector2.new(28, 28), Enum.NormalId.Right, 5
+	pe.Rotation, pe.Rate, pe.ZOffset = NumberRange.new(-15, 15), sparkRate, 0.2
+	pe.Parent = aTip
+	local tr = Instance.new("Trail")
+	tr.Name, tr.Attachment0, tr.Attachment1 = "EdgeTrail", aTip, aEdge
+	tr.Texture, tr.TextureMode, tr.LightEmission, tr.LightInfluence = TEX.trail, Enum.TextureMode.Stretch, 1, 0
+	tr.Color, tr.Transparency = ColorSequence.new(WHITE, GOLD), nseq(0, 0.25, 1, 1)
+	tr.Lifetime, tr.MinLength, tr.WidthScale = 0.16, 0.02, nseq(0, 1, 1, 0.2)
+	tr.Parent = bladeRow.p
+	local bm = Instance.new("Beam")
+	bm.Name, bm.Attachment0, bm.Attachment1 = "Crackle", aMount, aTip
+	bm.Texture, bm.TextureMode, bm.TextureSpeed, bm.LightEmission, bm.LightInfluence = TEX.crackle, Enum.TextureMode.Wrap, 6, 1, 0
+	bm.Color, bm.FaceCamera, bm.Segments, bm.Enabled = ColorSequence.new(WHITE, GOLD), true, 10, false
+	bm.Parent = bladeRow.p
+	out.pe, out.trail, out.beam = pe, tr, bm
+	-- sizes (and the attachments riding the blade) only change when the scale does
+	function out.pose(cf: CFrame, scale: number, alpha: number, cfs: { CFrame })
+		local resize = math.abs(scale - out.scale) > 0.004
+		if resize then
+			out.scale = scale
+			local inv = (CFrame.new(bladeRow.off.Position * scale) * bladeRow.off.Rotation):Inverse()
+			for _, at in out.atts do at.a.CFrame = inv * CFrame.new(at.at * scale) end
+			bm.Width0, bm.Width1, bm.TextureLength, bm.CurveSize0 = 0.3 * scale, 0.14 * scale, 1.1 * scale, 0.9 * scale
+		end
+		local al = math.clamp(alpha, 0, 1)
+		for _, r in out.rows do
+			if resize then r.p.Size = r.size * scale end
+			r.p.Transparency = 1 - (1 - r.base) * al
+			local o = r.off
+			table.insert(cfs, cf * CFrame.new(o.Position * scale) * o.Rotation)
+		end
+	end
+	return out
+end
+
 local function card(name: string, parent: Instance, img: string, col: Color3, size: number, transp: number)
 	local a = Instance.new("Part")
 	a.Name, a.Size, a.Transparency = name, Vector3.new(0.2, 0.2, 0.2), 1
@@ -199,10 +286,22 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 	local reduced = share < 1
 
 	local blades = {}
+	-- claws v3 (mesh) when installed, else the v2 star rays; the claws sit in their own model for one outline Highlight
+	local useClaw = lib():FindFirstChild("Claw") ~= nil
+	local clawM = Instance.new("Model")
+	clawM.Name, clawM.Parent = "Claws", rig
+	local sparkRate = if self._others or reduced then 3 else 5
 	for i, phi in (if NorthStarBig.Centre() == "dragon" then {} elseif reduced then SPEC.fan4 else SPEC.fan6) do
-		local pc = NorthStarBig.Ray(rig)
+		local pc = if useClaw then NorthStarBig.Claw(clawM, kb, sparkRate) else NorthStarBig.Ray(rig)
 		if pc then table.insert(blades, { pc = pc, phi = math.rad(phi), ph = i * 0.9 }) end
 	end
+	local hl = nil
+	if useClaw and #blades > 0 then
+		hl = Instance.new("Highlight") -- crisp hairline silhouette (cheaper than an inverted-hull shell: 0 tris)
+		hl.FillTransparency, hl.OutlineColor, hl.OutlineTransparency = 1, C("#FFF6D8"), 0.35
+		hl.DepthMode, hl.Adornee, hl.Parent = Enum.HighlightDepthMode.Occluded, clawM, clawM
+	end
+	self._hl = hl
 	local vortexes = {}
 	for _, side in { -1, 1 } do
 		local pc = NorthStarBig.Piece("Vortex", rig)
@@ -232,6 +331,10 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 		if on == shown then return end
 		shown = on
 		if not on then for _, p in allParts do p.Transparency = 1 end end
+		if hl then hl.Enabled = on end
+		for _, bl in blades do
+			if bl.pc.claw then bl.pc.pe.Enabled, bl.pc.trail.Enabled = on, on; if not on then bl.pc.beam.Enabled = false end end
+		end
 		for _, a in self._cards do a.BillboardGui.Enabled = on end
 		for _, v in vortexes do if v.glow then v.glow.a.BillboardGui.Enabled = on end end
 	end
@@ -267,8 +370,28 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 			return origin * CFrame.fromMatrix(at, x, y, x:Cross(y))
 		end
 		local function pt(dir: Vector3, r: number) return Vector3.new(dir.X * r, dir.Y * r, SPEC.sweepBack * r) end
+		if hl then
+			local ot = math.floor((1 - 0.65 * near) * 10 + 0.5) / 10 -- quantised: no property write every frame
+			if hl.OutlineTransparency ~= ot then hl.OutlineTransparency = ot end
+		end
 		for _, bl in blades do
 			local sgn = if bl.phi < 0 then -1 else 1
+			if bl.pc.claw then
+				-- one whole claw from the hub; its blade hooks outward (left claws turn over on X: the mesh is symmetric in Z)
+				local phi = bl.phi + math.rad(SPEC.clawSway) * math.sin(t * SPEC.swayRate + bl.ph) * sgn + bl.phi * 0.12 * b
+				local d = Vector3.new(math.sin(phi), math.cos(phi), 0)
+				local cf = frame(pt(d, SPEC.r0 * kb), Vector3.new(d.X, d.Y, SPEC.sweepBack))
+				if sgn < 0 then cf = cf * CFrame.Angles(math.pi, 0, 0) end
+				bl.pc.pose(cf, SPEC.clawScale * kb * (1 + 0.1 * b), math.min(1, pulse + 0.6 * b) * near, cfs)
+				local bm = bl.pc.beam
+				if b > 0.06 then
+					bm.Enabled = true
+					bm.Transparency = nseq(0, 1 - 0.95 * b, 0.5, 1 - b, 1, 1 - 0.95 * b)
+				elseif bm.Enabled then
+					bm.Enabled = false
+				end
+				continue
+			end
 			local phi = bl.phi + math.rad(SPEC.sway) * math.sin(t * SPEC.swayRate + bl.ph) * sgn + bl.phi * 0.12 * b
 			local s = SPEC.bladeScale * kb * (1 + 0.12 * b)
 			local d = Vector3.new(math.sin(phi), math.cos(phi), 0)
@@ -313,6 +436,12 @@ end
 function NorthStarBig:Burst(power: number?)
 	if self._calm then power = (power or 1) * 0.5 end
 	self._burstAt, self._burstPow = os.clock(), math.clamp(power or 1, 0, 1)
+	-- claws v3: a spray of needle sparks off every tip (rep ~3, crit ~6)
+	if self._lod == 0 and not self._crowdOff then
+		for _, bl in self._blades or {} do
+			if bl.pc.claw then bl.pc.pe:Emit(math.floor(1 + 5 * self._burstPow)) end
+		end
+	end
 end
 
 function NorthStarBig:Destroy()
