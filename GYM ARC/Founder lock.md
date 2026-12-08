@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: payer-conversion (slot 5: lift boost 2X EXP 15 MIN, id 3741764895) | Since: 2026-12-08 20:45 UTC | Status: WORKING | Doing: apply patch, Play test buy + extend, phone/PC shots, save
 Holder: store-pass-hero (slot 4: purchase test) | Since: 2026-12-08 20:40 UTC | Status: DONE (2026-12-08 20:45 UTC) | Did: Studio test purchases (Auto Rep pass, Starter product, VIP deal prompt), no edits, Studio in Edit, Test* clear, not published; next: payer-conversion (slot 5)
 Holder: worker clean-vibey hold 1 (lighting moods + LED ceiling slots + one-colour bulbs) | Since: 2026-12-08 20:31 UTC | Status: DONE | saved v3308, Edit, Test* clear, not published. Next: store-pass-hero (slot 4)
 Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-08 20:40 UTC | Status: DONE | Did: call-out card v3 (lit live bust, YOU vs HIM, red kit button + X), PC + phone + Coral checked; saved v3307 (not published), Studio in Edit, Test* cleared; next: clean-vibey (lock free, go)
