@@ -295,7 +295,7 @@ def colour_map(kind, lb, hexcol):
     if hc and lb == 120:
         ink, light_ink = (14, 14, 16, 255), False
     shadow = Image.new("RGBA", (S, S), (10, 10, 12, 0) if light_ink else (245, 245, 245, 0))
-    edge, alpha = (7, 1.0) if hc else ((5 if not light_ink else 3), (0.85 if not light_ink else 0.55))
+    edge, alpha = ((13 if lb == 120 else 7), 1.0) if hc else ((5 if not light_ink else 3), (0.85 if not light_ink else 0.55))
     shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(edge))).point(lambda v: int(v * alpha)))
     if hc:   # the ink itself in the new colour
         text = Image.composite(Image.new("RGBA", (S, S), ink), Image.new("RGBA", (S, S), (0, 0, 0, 0)), text.split()[3])
