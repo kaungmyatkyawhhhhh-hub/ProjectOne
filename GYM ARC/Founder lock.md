@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker north-star (founder: stand v6g: header tiles off, big + between boards, NorthStar softLines, 3 daytime shots) | Since: 2026-12-08 03:54 UTC | Status: WORKING | Doing: ~25 min: header patch, LiftFX softLines, Play shots (TestClock 12, menu FX off), save
+Holder: worker north-star (founder: stand v6g: header tiles off, big + between boards, NorthStar softLines, 3 daytime shots) | Since: 2026-12-08 03:54 UTC | Status: DONE 03:59 UTC, saved v3125 (Edit, Test* clear, MapAudit clean on V6, not published) | Done: header tiles off + 1.2-stud kit + between boards above the head; NorthStar softLines (3.4, ForceField, #FFB347, 60%) live; 3 daytime shots + crit frame in play/v6g. Next in queue may take it.
 Holder: scheduled founder shift (8 Dec, 2nd) | Since: 2026-12-08 01:57 UTC (PowerShell UtcNow; the 13:28 line below was written with a wrong clock) | Status: DONE ~02:15 UTC (Studio still hung, never touched; Aurora skin maps + wave 3-4 study). Next in queue may take it once the owner restarts Studio.
 Holder: scheduled founder shift (8 Dec) | Since: 2026-12-08 13:28 UTC | Status: DONE 13:50 UTC (Studio hung the whole shift, never touched; did the live data read + Saturday waves 3-4 plan). Next in queue may take it once the owner restarts Studio.
 Holder: worker store-design (founder: hide snow over NORTH STAR preview + fit gift picker title at 7 sizes) | Since: 2026-12-07 21:20 UTC | Status: DONE (paused, waiting for Studio restart: frozen since 21:05, get_studio_state times out; nothing edited, last save v3121) | Next: apply Art/StorePasses/patch_v12q_snow_title.lua once Studio is back. Next in queue may take it.

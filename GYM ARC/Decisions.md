@@ -3164,3 +3164,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** `Art/SkinTextures/make_skin_maps.py` (Aurora line), `maps/skin_aurora_*.png`, compare `aurora_vs_frost_skins.png`; plan [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]].
 - **Checked:** side-by-side sheet vs the 3 frost skins, Gingerbread, Sapphire, Jade, Toxic: distinct hue. Not yet in game (Studio hung).
 - **Don't:** add another ice-blue skin; draw frost veins or lines on skin maps.
+
+## 2026-12-08: North Star stand v6g: AURA + GAUNTLETS header, soft gold lift rays (worker north-star, saved v3125)
+- **Decision:** the pack header drops its two small tiles; one big red kit "+" (~1.2 studs) sits between the two boards above the mannequin's head, so the stand reads AURA + GAUNTLETS = NORTH STAR PACK. The NorthStar lift kit's crit speed lines are now soft: 3.4 studs tall (was 6), ForceField (fades at the ends), #FFB347 warm gold, 60% strength (`softLines` flag in Config/LiftFX, only on NorthStar).
+- **Reason:** founder v6g review: the small tiles repeated the boards; the white Neon speed lines read as solid icicle spikes. The "dark" earlier shots were the menu camera effects left on, not the game lighting (Lighting untouched).
+- **Where:** Studio `NorthStarStandV6.Header...Pack.Plus` (UIScale 2.6), `ReplicatedStorage.Shared.Config.LiftFX` + `Shared.VFX.LiftFX`; vault `Art/NorthStarStand/v6/patch_v6g_plus.luau`, `Art/LiftFX/Config_LiftFX.luau`, `Art/LiftFX/LiftFX_v3.luau`; shots `Art/NorthStarStand/play/v6g/`.
+- **Checked:** Play at TestClock 12 with menu effects off (then cleared): approach, low, front + a crit frame (SpeedLines spawned #FFB347 ForceField 3.24 tall). MapAudit clean on V6. Not published.
+- **Don't:** set TextSize above 100 for big world text (Roblox caps it at 100): size it with a UIScale. Don't shoot with the Menu* Lighting effects on. In tests, the stand's YouMannequin copies your character at join: if it was taken before the avatar loaded, re-toggle the stand's EquippedAura.
