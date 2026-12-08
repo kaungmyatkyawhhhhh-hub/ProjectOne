@@ -102,3 +102,25 @@ What really happened, in order:
   - **Don't copy:** their shop. It is plain rows with code-drawn tags, small text and grey bottle renders. Our kit Store stays.
 - Owner: "they have join group button at the top": a small "JOIN GROUP · FREE" button at the top centre opens Roblox's native join-community card (Hypertrophy Studios, 4.7K members). Ours only asks at the Members Gym doors. Given to clean-vibey to build: a kit button at the top, hidden for members, gives the existing group gift.
 - Owner: "after tutorial its just this clean text saying to click lift offs". After the tutorial they show ONE grey line "(press LIFT OFFS)" plus a small bobbing triangle over the LIFT OFFS button (bottom right, next to a red REC). No popups. Sent to gym-arc-funnels: one quiet next-step hint at a time after our tutorial.
+
+## Their Store (owner shots 6-11, 9 Dec): "they got lots of monetization too"
+(The owner earlier called their supplement *counter* shop awful; this Robux Store is a different screen and is well made.)
+- **Tabs:** GAMEPASSES / ONE-TIME / CASH, plus a pink GIFT button.
+  - Each tab has 3 hero cards (2 tall, 2 stacked short) and then a "MORE ..." scrolling row of small icon cards.
+- **Hero pictures are REAL in-game avatar renders:** their muscle avatar posing, benching, holding a cash bag, standing in a wall of cash. This backs our real-render plan for the Store.
+  - The small cards use chunky cartoon icons on a soft radial burst.
+- **Price ladder (R$):**
+
+| Group | Items |
+|---|---|
+| Gamepasses | VIP 225, 2x Strength 180, Ultimate bundle (every pass) 1499, Beast Mode bundle 449 ("SAVE 25%", "Worth 597"), Infinite Stamina 720, Auto-Lift 270, Platinum Weights 180, 2x Cash 135, Golden Weights 117, Fast Workout 90, Diamond Bar 90, Gym Pin 90, Elite Equipment 135 |
+| One-time | Starter Pack 79 (once per account), Premium Pass 299, Lift-Off Walkout 149, Snowfall Plates 99, 5x Pass Skip 199, Inferno / Northern Steel plates 149, Mega Pump 1 h 39, Mega Pump x3 25, Mega Pump 9, Pro Spotter 9, Viral Boost 9, Cash Rush 9, Streak Freeze 25, 1x Pass Skip 49, Chef's Meal 4, Stamina Refill 2, Physio Session 2 |
+| Cash | 499 / 199 / 75 / 25 |
+
+- **Lesson:** many impulse items at 2-9 R$ that tie into their systems (stamina, food, streak, spotter, viral). Cosmetic plates that everyone sees on your bar. An "everything" bundle as the price anchor.
+- **For us:**
+  - the cheap lift boost (in progress);
+  - Robux plate skins seen on the bar (we have plates);
+  - an "everything" bundle anchor;
+  - more 5-25 R$ consumables that fit our systems.
+- **Honest limits:** don't copy their exact items. Revenue comes from traffic times conversion. They have about 10x our players.
