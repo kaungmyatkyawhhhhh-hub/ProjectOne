@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 08:54 UTC | Status: WORKING | Doing: ~30 min: AdventClient STEP tags to kit slant art, selected-card glow, 4 sweep rows, phone close-up, save
 Holder: worker christmas-saturday (founder: season titles, Pumpkin Spice out of season + Snow Plow in Christmas window) | Since: 2026-12-08 08:54 UTC | Status: WORKING | Doing: ~15 min: Seasons/Titles/TitleService/SeasonService patch, Play test with TestSeasonDate, save
 Holder: worker hat-size (founder: Santa hat on every NPC, NpcSantaHats server script) | Since: 2026-12-08 08:46 UTC | Status: DONE 2026-12-08 08:53 UTC, saved v3192 (Edit, Test* clear, not published) | Done: ServerScriptService.NpcSantaHats (event-tied, all NPCs + client templates, head/hair fit). Next: great-xmas-event (pinged).
 Holder: worker store-design (founder v12v: NORTH STAR window proportions, preview hero, small Buy/Gift) | Since: 2026-12-08 08:37 UTC | Status: DONE, saved v3190 (Edit, Test* clear, not published) | Done: v12v NORTH STAR window: model ~2x taller (full right side), 46 px Buy/Gift under the stats, compact tiles in the left column, no picture chip in the slab. Next: hat-size (pinged).
