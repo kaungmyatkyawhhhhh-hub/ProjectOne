@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 04:54 UTC | Status: WAITING (after plates-vip, north-star v7, lift-fx) | Doing: ~30 min: AdventClient STEP tags to kit slant art, selected-card glow, 4 sweep rows, phone close-up, save
 Holder: worker plates-vip (plate cards: no weight pill, PlateArt pill optional + single outline, drawn requirement ticks; main session: before north-star v7) | Since: 2026-12-08 04:54 UTC | Status: WORKING | Doing: ~15 min: patch_cards_pill_ticks.lua, Play 844 + 1920 crops, save
 Holder: worker north-star (North Star aura fix, owner "why my aura look so bad", then stand v7 move/GL match) | Since: 2026-12-08 05:00 UTC | Status: WAITING (after plates-vip + great-xmas-event ~20 min) | Doing: ~15 min aura before/after + ~60 min v7, save
 Holder: worker lift-fx (founder: plate FORGE MOMENT v2, owner "the plate forging animation is so bad") | Since: 2026-12-08 04:54 UTC | Status: WAITING (after christmas-saturday, plates-vip, north-star v7, great-xmas-event) | Doing: ~20 min: insert PlateForgeFX model + install_forge.luau (PlateForgeUI moment section only), Play phone: buy 1 + 10 plates fast, video, save
