@@ -6,6 +6,16 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: pass quests tested for real; GO TRAIN under windows; top tiles step aside on phone (v3333, payer-conversion slot 12)
+- **Decision:**
+  - **Quest rollover test:** Studio-only hooks in XmasPassService (`TestXPassQuest` puts a quest in a slot, `TestXPassEvent` fires the real GameEvents / AdventService.AddCanes inside the game). Every quest kind (reps, group reps, 2 groups, canes, arm wrestle, posing, LIFT-OFF, LIFT-OFF top 3) finished, paid once and was replaced. The daily x2 (present + 150 reps) paid +50 once; reps after that paid nothing.
+  - **GO TRAIN:** on a machine its gui is DisplayOrder 30 (over the machine HUD). It now drops to 5 while `Kit.ModalOpen()` (checked every frame), so it sits under every window (ProgressClient).
+  - **Top tiles:** TopBar makeRoom let only 2 tiles step aside; with PASS the row is 5-6 tiles, so on a 667 px phone TOP/PASS drew under the EXP pill. Now any tile left of DAILY may step aside, leftmost first. Tile LayoutOrder = order x10 (PASS's 1.5 was cut to 1 and tied with XMAS).
+- **Reason:** founder slot 12; clean-vibey's a06 phone shot (`Screenshots/2026-12-09 clean and vibey/s11_BUG_tiles_under_exp_phone.jpg`).
+- **Where:** Server.XmasPassService (hooks), StarterPlayerScripts.ProgressClient, ReplicatedStorage.Shared.UI.TopBar. Patches: `Monetization/patches/2026-12-09 gotrain under windows.lua`, `2026-12-09 topbar tiles step aside.lua`, `xpass/` (apply file rebuilt with the hooks).
+- **Checked:** Play: quest log above (end 195.5 points, all correct). GO TRAIN under the Pass and Quests windows while on a machine (shots). Store and Trainers are Kit.Modals too, so the same check covers them (the menu bar slides off-screen on a machine, so they couldn't be clicked there). Row squeezed next to the left pills: TOP and XMAS stepped aside, PASS/DAILY/SETTINGS clear. Shots in `Screenshots/2026-12-09 christmas pass/`.
+- **Don't:** don't raise GO TRAIN over windows again; don't cap the stepped-aside tiles at a number (the row grows with events); the "module copy" seen from MCP is the tool's own VM, not a live bug: test with workspace attributes, not by firing modules from MCP.
+
 ## 9 Dec 2026: CHRISTMAS PASS, 40 levels from playing, Premium 399 with the Holiday Pass folded in (v3326, payer-conversion)
 - **Decision:** The owner said "Yes, build it". This is a season pass for the Christmas event (Config/XmasPass, Server.XmasPassService, StarterPlayerScripts.XmasPassClient).
   - **Levels and points:** 40 levels, cost 33 +3.3 per level (3,734 points in all). Points come only from play: 4 rolling quests from our own systems (reps, muscle groups, candy canes, arm wrestling, LIFT-OFF, posing), one free SWAP every 10 min, a daily x2 challenge (open today's present + 150 reps = 50 points), and 1 point per 10 canes earned (not canes from the pass, purchases or refunds).

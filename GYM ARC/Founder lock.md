@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: payer-conversion (slot 12: pass quest rollover test, GoTrain over windows, PASS tile on phone, shots) | Since: 2026-12-08 22:04 UTC | Status: WORKING | Doing: patch + Play tests, save; no successor
+Holder: payer-conversion (slot 12: pass quest rollover test, GoTrain over windows, PASS tile on phone, shots) | Since: 2026-12-08 22:04 UTC | Status: DONE (lock free, no successor) | Did: quest rollover tested (all paid once), GO TRAIN under windows, top tiles step aside; saved v3333, Edit, Test*/FreshPlayer cleared, not published
 Holder: clean-vibey (slot 11: Settings music rows + GROWTH SPURT card dark/gold) | Since: 2026-12-08 22:05 UTC | Status: DONE | saved v3330, Edit, Test*/FreshPlayer clear, sim reset, not published. Next: payer-conversion (slot 12)
 Holder: dup-systems (slot 10: cut list round 1) | Since: 2026-12-08 21:51 UTC | Status: DONE (~22:00 UTC, lock free, go: clean-vibey slot 11) | Did: round-1 cuts saved v3328, Edit, Test*/FreshPlayer cleared, not published
 Holder: payer-conversion (slot 9: Christmas Pass install + tests) | Since: 2026-12-08 21:39 UTC | Status: DONE (~21:51 UTC, lock free, go: dup-systems) | Did: Christmas Pass saved v3326, Edit, Test* cleared, not published

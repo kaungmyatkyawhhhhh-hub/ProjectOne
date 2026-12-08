@@ -458,6 +458,48 @@ function XmasPassService.Start()
 	end)
 
 	if game:GetService("RunService"):IsStudio() then
+		-- (9 Dec) Studio test hooks that go through the SAME path as real play (the game's own GameEvents bus, in the game's
+		-- server VM; an MCP "Server" execute_luau runs its own module copies, so firing from there never reaches this):
+		--   TestXPassQuest = "Reps40" (or "Reps40:2")  puts that quest in slot 1 (or slot n), progress 0
+		--   TestXPassEvent = "Rep:40:Chest" | "Canes:15:MegaLift" | "ArmWrestleWon:1" | "PosingEntered:1" |
+		--                    "LiftOffPlaced:1:2" (place 2) | "AdventOpened:1"   fires GameEvents like the real service
+		Workspace:GetAttributeChangedSignal("TestXPassQuest"):Connect(function()
+			local v = Workspace:GetAttribute("TestXPassQuest")
+			if type(v) ~= "string" then return end
+			local id, slot = string.match(v, "^(%w+):?(%d*)$")
+			local q = id and XmasPass.QuestById[id]
+			if not q then return end
+			slot = tonumber(slot) or 1
+			for _, player in ipairs(Players:GetPlayers()) do
+				local x = get(player)
+				if x and x.q[slot] then
+					local entry = { id = id, have = 0 }
+					if q.kind == "groupReps" then entry.group = "Chest" end
+					if q.kind == "groups" then entry.seen = {} end
+					x.q[slot] = entry
+					save(player, x)
+				end
+			end
+		end)
+		Workspace:GetAttributeChangedSignal("TestXPassEvent"):Connect(function()
+			local v = Workspace:GetAttribute("TestXPassEvent")
+			if type(v) ~= "string" then return end
+			local name, n, extra = string.match(v, "^(%w+):(%d+):?(.*)$")
+			n = tonumber(n)
+			if not (name and n) then return end
+			for _, player in ipairs(Players:GetPlayers()) do
+				if name == "Rep" then
+					for _ = 1, n do GameEvents.Fire("Rep", player, 1, { machineId = "Test", group = if extra ~= "" then extra else "Chest" }) end
+				elseif name == "Canes" then
+					local ok, AdventService = pcall(require, script.Parent.AdventService)
+					if ok then AdventService.AddCanes(player, n, if extra ~= "" then extra else "MegaLift") end -- (the real cane path)
+				elseif name == "LiftOffPlaced" then
+					GameEvents.Fire(name, player, 1, { place = tonumber(extra) or 1 })
+				else
+					GameEvents.Fire(name, player, n, {})
+				end
+			end
+		end)
 		Workspace:GetAttributeChangedSignal("TestXPassPoints"):Connect(function()
 			local n = tonumber(Workspace:GetAttribute("TestXPassPoints"))
 			if not n then return end
