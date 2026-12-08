@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: funnels-fork new-player pass (no auto-moves, Coral/Dex, TRAIN in gym, lock toasts, Dex timer, ROLL NOW, popup order, SKIP, GENETICS tip) | Since: 2026-12-08 17:58 UTC | Status: WORKING | Doing: patch 14 scripts, fresh-profile tutorial test
 Holder: armwrestle-ui | Since: 2026-12-08 17:46 UTC | Status: DONE (v3281 saved, Studio in Edit, Test* cleared) | Did: arm-wrestle camera cap/ray/floor clamp all opponents + GO TO stream wait
 Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads; leftovers) | Since: 2026-12-08 17:36 UTC | Status: DONE | Doing: saved v3277 (award pills off, idle bars Best, barbells live-checked); next armwrestle-ui
 Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Since: 2026-12-08 17:33 UTC | Status: DONE, saved v3275 (Edit, Test* clear, not published) | Doing: PlateTiers gateExp x2 + GainsPerTier 1.9, Machines plate step gains; Play fresh + late save
