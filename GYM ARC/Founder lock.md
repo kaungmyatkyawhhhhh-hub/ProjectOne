@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 18:34 UTC | Status: WORKING | Doing: LeaderboardClient uniform scale + HUD aspect audit
+Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 18:34 UTC | Status: DONE, saved v3291 (Edit, Test* clear, not published) | Done: leaderboard + gym banner scale uniformly with the screen; HUD aspect audit (134 pieces, 4 sizes) clean
 Holder: north-star (NS round 2) | Since: 2026-12-08 18:15 UTC | Status: DONE (2026-12-08 18:33 UTC) | Did: saved v3289 (not published), Studio in Edit, Test* cleared: serpent always curved, fixed max-build mannequin + float power pose, 1-slant rainbow edge, live stock next to GONE IN; next: ui-polish
 Holder: funnels-fork new-player pass | Since: 2026-12-08 17:58 UTC | Status: DONE | Doing: saved v3284 (not published), Studio in Edit, Test* cleared; next: north-star
 Holder: armwrestle-ui | Since: 2026-12-08 17:46 UTC | Status: DONE (v3281 saved, Studio in Edit, Test* cleared) | Did: arm-wrestle camera cap/ray/floor clamp all opponents + GO TO stream wait
