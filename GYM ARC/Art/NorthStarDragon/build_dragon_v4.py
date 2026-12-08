@@ -162,9 +162,9 @@ def leg(m, L, cy, cz, sh=0):
     def colfn(c):
         px, py = int(round(c.x * 100 + 1231 + cy * 100 - sh)), int(round(300 - (c.y + cz) * 100))
         best, bd = 'white', 1e9
-        for dx in range(-4, 5, 2):
-            for dy in range(-4, 5, 2):
-                k = '%d,%d' % ((px + dx) // 2 * 2, (py + dy) // 2 * 2)
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                k = '%d,%d' % (px + dx, py + dy)
                 if k in cols and dx * dx + dy * dy < bd:
                     best, bd = cols[k], dx * dx + dy * dy
         return {'cream': 'white2', 'red2': 'red2'}.get(best, best)
@@ -214,9 +214,11 @@ def tail_glow(cy, cz):
 EYE_SCALE = 1.35
 LEG_SPLAY = 0.0  # outward run per unit drop
 LEG_SHIFT = [0, 0]  # px toward the head: the sheet's top view puts the legs further forward than its side view (split the difference)
-MANE_X = 1.35
+MANE_X = 0.85
 LEG_X = 0.62  # legs tucked under the body's sides (the sheet's top view hides them; its leg spots disagree with the side)
-HORN_X1 = (0.95, 0.70)  # horn tips spread wide (top view)  # blade tips' x (v3 0.66): the top view's mane fans wide
+HORN_X1 = (0.95, 0.70)
+SKULL_WX = 1.35  # skull (+ eyes, jaw) wider: the sheet's top view head is broad; side view unchanged
+HORN_R = 1.3  # horn tips spread wide (top view)  # blade tips' x (v3 0.66): the top view's mane fans wide
 
 
 def head4():
@@ -233,12 +235,12 @@ def head4():
                 v = m.v[vi]
                 if abs(v.y - ec.y) < 0.2 and abs(v.x) > 0.3:
                     s = 1 if v.x > 0 else -1
-                    m.v[vi] = Vector((v.x + s * 0.012, ec.y + (v.y - ec.y) * EYE_SCALE, ec.z + (v.z - ec.z) * EYE_SCALE))
+                    m.v[vi] = Vector((v.x + s * 0.012 * SKULL_WX, ec.y + (v.y - ec.y) * EYE_SCALE, ec.z + (v.z - ec.z) * EYE_SCALE))
     for k in range(2):
-        HORNS[k] = HORNS[k][:4] + (HORN_X1[k],)
+        HORNS[k] = HORNS[k][:2] + (HORNS[k][2] * HORN_R, HORNS[k][3], HORN_X1[k])
     horns(m)
     blades(m)
-    crest_ball(m)
+    crest(m)  # the v3 peppermint disc: reads as the candy (a ball read as a beach ball, 8 Dec)
     _MARKS.append((len(m.v), len(m.f), None))
     parts = {}
     for (v0, f0, nm), (v1, f1, _) in zip(_MARKS, _MARKS[1:]):
@@ -314,8 +316,8 @@ def head_glow4():
     ec = Vector((0, Y(1394), Z(264)))
     pts = [(Y(1368), Z(257)), (Y(1386), Z(254)), (Y(1410), Z(259)), (Y(1421), Z(268)), (Y(1400), Z(275)), (Y(1378), Z(268))]
     for s in (-1, 1):
-        rim = [m.add_v(Vector((s * 0.352, ec.y + (y - ec.y) * EYE_SCALE * 0.62, ec.z + (z - ec.z) * EYE_SCALE * 0.62 + 0.012))) for y, z in pts]
-        top = m.add_v(Vector((s * 0.392, ec.y, ec.z + 0.012)))
+        rim = [m.add_v(Vector((s * 0.364 * SKULL_WX, ec.y + (y - ec.y) * EYE_SCALE * 0.62, ec.z + (z - ec.z) * EYE_SCALE * 0.62 + 0.012))) for y, z in pts]
+        top = m.add_v(Vector((s * 0.392 * SKULL_WX, ec.y, ec.z + 0.012)))
         for k in range(6):
             m.face([rim[k], rim[(k + 1) % 6], top], 'glow')
     return m
