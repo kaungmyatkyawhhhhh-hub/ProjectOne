@@ -3598,3 +3598,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:**
   - Don't go back to text-on-a-plate for shop signs. Signs are modelled: letters, backer, fixings.
   - Don't hang lamps in x 11.5..27.5 at z -9.3 in front of it.
+
+## 8 Dec - North Star stand stock like Gym League
+- **Decision:** the BUY pad shows only BUY + price (no "N LEFT"). The floating header shows the stock as a plain "87/100" (light #E9E9EE, dark outline, ~70% of the price's height) stacked tight between the title and the price; no STOCK word, no bar, no colour change. SOLD OUT / ENDED stay.
+- **Reason:** owner, 8 Dec: "u did it wrong, it wasnt here. do it like gym league exactly" (GL astral stand: pack name, 2041/3500, price; pad = BUY + price).
+- **Where:** StandV6Client paint(); HeaderGui Single/Pack Count + Price positions; BuyGui.Frame.Left hidden, Big re-centred. Saved v3208.
+- **Checked:** Edit close-up next to GL (Art/NorthStarStand/play/gl_stock_8dec/ours_vs_gl_b.jpg). Play not run (owner editing).
+- **Don't:** bring back the drain bar, the STOCK word or stock on the pad.

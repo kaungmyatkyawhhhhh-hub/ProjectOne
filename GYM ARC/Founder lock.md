@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
-Holder: worker north-star (founder: stand stock GL-style, header text only) | Since: 2026-12-08 11:01 UTC | Status: WORKING | Doing: remove LEFT from BUY pad, plain "87/100" line in floating header
+Holder: worker north-star (founder: stand stock GL-style, header text only) | Since: 2026-12-08 11:01 UTC | Status: DONE, saved v3208 (Edit, Test* clear, not published) | Done: BUY pad stock removed (BUY + price only), header stock = plain "87/100" light text dark outline between title and price, bar hidden, live from server; StandV6Client paint() edited; no object moved. Next: free.
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
 Holder: worker dex-shop (founder: real 3D storefront sign) | Since: 2026-12-08 10:57 UTC | Status: DONE, saved v3207 (Edit, Test* clear, not published) | Done: CoachDexSign 3D marquee sign placed (BoardPlacer), shop mesh without the flat plaque, Play renders. Next: free.
 Holder: worker dex-shop (founder: sign lamp + width) | Since: 2026-12-08 10:36 UTC | Status: DONE, saved v3206 (Edit, Test* clear, not published) | Done: pendant moved x 24.8 -> 30.5 off the sign line; no room for a 3rd bay (reported). Next: free.
