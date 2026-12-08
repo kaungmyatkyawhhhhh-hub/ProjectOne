@@ -6,6 +6,35 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: Pass polish (no label plates, tight track) + top tiles step aside by rank into MENU (v3338, payer-conversion slot 14)
+- **Decision:**
+  - **Pass reward tiles:**
+    - Kit.RewardTile's white "Pill" plate is destroyed in the Pass (it was code-drawn and always showed, empty or not).
+    - The count or name is plain white text with a dark outline over the tile bottom (TextScaled, max 20; names wrap over two lines, max 14).
+    - Tiles are 84 px (were 62) and columns 92 px.
+    - FREE sits at the top of the track and PREMIUM just above the scroll bar, with the spine centred between them, so there is no empty band.
+  - **Top tiles:**
+    - Tiles step aside by rank (PILLS `aside`): TOP 1, XMAS 2, SHOW 3, PASS 4. DAILY and SETTINGS never step aside.
+    - TOP, XMAS and PASS get a copy in the MENU drawer (`More<id>`, SideMenu.Add, the same tap, the same dot), shown only while the top tile is aside.
+    - makeRoom re-hides a stepped-aside tile if its own script shows it again. XmasPassClient's 1 s loop was undoing the step-aside.
+- **Reason:** founder slots 12b and 14 (Owner eye: white tabs are banned label plates, the gap under FREE, "Gingerbre..."; PASS must keep its slot on small phones).
+- **Where:**
+  - StarterPlayerScripts.XmasPassClient, ReplicatedStorage.Shared.UI.TopBar.
+  - Patches: `Monetization/patches/xpass/XmasPassClient.lua` (apply files rebuilt), `2026-12-09 topbar tiles into menu.lua`.
+- **Checked:**
+  - Play PC and TestPhoneSize 844x390 shots, with "Gingerbread" whole.
+  - Tile row squeezed to the right edge of an 844 and a 667 screen against the real left pills (music pill hidden at 667, as a phone does). At 844: TOP and XMAS aside, both in MENU, and the MENU TOP opens the Leaderboard. At 667: PASS, DAILY and SETTINGS are clear of the EXP pill.
+  - PASS visible in 0/60 samples while aside (no flicker).
+  - Shots: `Screenshots/2026-12-09 christmas pass/` (before_* / after_*).
+- **Not checked:**
+  - Real 1920x1080 or ultrawide: the Studio viewport is 1354 wide. Wider screens only add room, so nothing steps aside there (same as the 1354 shot).
+  - Studio's device emulator was not used.
+  - The XMAS window is gated during a fresh player's tutorial, so XMAS from MENU wasn't opened; TOP was.
+- **Don't:**
+  - Bring back the RewardTile plate in the Pass.
+  - Hide PASS before TOP or XMAS.
+  - Set a top tile's Visible without checking `SteppedAside`.
+
 ## 9 Dec 2026: pass quests tested for real; GO TRAIN under windows; top tiles step aside on phone (v3333, payer-conversion slot 12)
 - **Decision:**
   - **Quest rollover test:** Studio-only hooks in XmasPassService (`TestXPassQuest` puts a quest in a slot, `TestXPassEvent` fires the real GameEvents / AdventService.AddCanes inside the game). Every quest kind (reps, group reps, 2 groups, canes, arm wrestle, posing, LIFT-OFF, LIFT-OFF top 3) finished, paid once and was replaced. The daily x2 (present + 150 reps) paid +50 once; reps after that paid nothing.
