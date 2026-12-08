@@ -3752,3 +3752,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** GymAssets.PlateMeshes, PlatePrints forged_*, PlateLook.Thick; 396 workspace props + 16 in DexShop backup swapped by ApplyMesh. Source: `Art/Plates/plate_mesh_v2.py`, `plate_tex.py`, `patch_rim_thick.lua`, ids in `rim_ids.json`.
 - **Checked:** Blender gates on all 17; photo side-by-side `check/photo_vs_ours.png`; Play: Flat Bench holds 7 x 100 per side (14), rim pattern visible (`check/play_bar_full_8dec.jpg`, `check/play_rim_close_8dec.jpg`). No paid (Robux) designs: forged plates are bought with EXP.
 - **Don't:** use the photo's 0.16 D thickness (it would halve plates per sleeve); don't fold the rim UV through the lip ring (mirrored butterflies).
+
+## 2026-12-08 Forged plates: photo-scale crisp flecks + matte rubber (worker plates, saved v3250, NOT published)
+- **Decision:** Every forged print (100-240) is the photo's crumb fleck: chips ~0.025 D, jagged 1-2 px edges, 50/50 black (180-220 62 % black, 240 slightly coarser chips). Rubber is matte: roughness 0.78, metalness 0; letters 0.55 paint; only the steel hub is chrome. `PlateLook.V6Color` saturated: #C2501A #C9D0DA #E8A80F #1F55D6 #C8102E #0FA3E0 #6A2FE0 #5A7A22.
+- **Reason:** Founder side-by-side vs the owner's Rogue photo: ours were big blotchy camo shapes and glossy/washed; the photo is small dense chips on matte rubber.
+- **Where:** `Art/Plates/plate_tex.py` forged_pattern + shared_maps; PlatePrints forged_* (ids in `rim_ids.json` "v2"); PlateLook.V6Color.
+- **Checked:** `check/photo_vs_ours.png` (same angle), Play `check/play_fleck_close_8dec.jpg`, `check/play_fleck_bar_8dec.jpg`.
+- **Don't:** go back to metal-flake gloss on forged rubber; don't scale flecks up past ~0.04 D.
