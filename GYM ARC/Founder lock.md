@@ -2,8 +2,9 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: FOUNDER QUEUE ORDER (set ~now) | Status: ORDER, not a hold | Two WORKING lines at 20:18 (funnels-fork + armwrestle-ui): only funnels-fork (top line) holds. Order, each releases with 'lock free, go' to the next: 1 funnels-fork (hint ONLY, intro later) -> 2 armwrestle-ui (Benny card) -> 3 clean-vibey hold 1 -> 4 store-pass-hero (purchase test only) -> 5 payer-conversion (lift boost) -> 6 clean-vibey holds 2+3 -> 7 store-pass-hero (store art) -> 8 funnels-fork (future-you intro) -> 9 payer-conversion (Christmas Pass). Max ~15-20 min per hold.
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:18 UTC | Status: WORKING | Doing: NextStep hint + gates, then FutureYouIntro (armwrestle-ui yielded to me; next: armwrestle-ui)
-Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-08 20:18 UTC | Status: WORKING | Doing: call-out card v3 (lit live bust, YOU vs HIM, red kit button + X), PC + phone test (funnels-fork withdrew)
+Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-08 20:19 UTC | Status: DONE (yielded to funnels-fork for good, untouched Studio; waiting for its "lock free, go") | Doing: -
 Holder: ui-polish (founder: 7 fixed-px popups at 4 sizes + ultrawide roll overlap) | Since: 2026-12-08 20:04 UTC | Status: DONE (~21:00 UTC) | Did: Kit.FitPopup on RivalCard, StoryCard, RivalWin, PoseName, GoToEdge arrow; tap hand scales with Kit; pose name sits above GO TRAIN; ultrawide roll clean; saved v3301 (not published), Studio in Edit, Test* cleared; next: armwrestle-ui
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:05 UTC | Status: DONE (yielded to ui-polish, untouched Studio; waiting) | Doing: -
 Holder: north-star (founder: unverified checks) | Since: 2026-12-08 19:47 UTC | Status: DONE (~20:35 UTC) | Did: 2-player PASS, phone buy screen fixed (SAVE badge) PASS, coil vs Coach Dex bench fixed PASS; saved v3297 (not published), Studio in Edit, Test* cleared; next: ui-polish
