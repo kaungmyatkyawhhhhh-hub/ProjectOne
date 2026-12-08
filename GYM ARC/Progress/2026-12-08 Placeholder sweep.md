@@ -20,6 +20,14 @@ A read-only code pass (script_read and script_grep, no Studio edits) over about 
 
 **Line numbers:** they are from 8 Dec and drift after edits. The src letter (A, B, C or D) says which pass found the row.
 
+## Hold 1 plan (approved, runs after lift-vfx)
+
+- **Kit.Tag is the lever as it is:** since v10 it draws outlined text (coloured word, thick dark stroke, icon), with no plate, edge or gloss, which is the Blade Ball label rule. Hand-built GoldSequence pills point at it: BoostsPanel owned + count, Daily +n, Trainer summary, WorldPrompt name. The NEW! sticker uses Kit.SlantTag (painted slab art).
+- **New `Kit.FlatBadge(frame, color)`:** count badges, "new" dots and checks on store-design's flat tile art (flat_8dec tile5_body), tinted with a lit-top gradient and a short lip, with no ring. Used by the side menu badge, top bar chip, Discovery dot and Titles check.
+- **Rings off:** headshot border, VariantBadge ring, Discovery "?" ring.
+- **Pieces.Icon tint guard:** 3D icons are never tinted into flat blobs. Checked on Road and Star Track in Play.
+- **Duplicate "You" pills:** they now read Reached / Earned.
+
 ## 1. Coded pills, duplicates, faint and line icons
 
 ### Pills etc: flat-pills (122)
@@ -149,13 +157,14 @@ A read-only code pass (script_read and script_grep, no Studio edits) over about 
 | 121 | D | Kit tooltip (MY BUILD cards, talent bar) | requirement tick in front of a line | Tooltip:115 | `Pieces.Icon(line.icon, ..., { Size = 13x13 })`: 13 px line glyph (usually "check"), below the readable floor. | 16 px; Icon3D where the icon is an object (coin, trophy, medal...). | left |
 | 122 | D | NEXT YOU card (right column, under GROWTH SPURT) | fallback when the avatar thumbnail fails | FutureYou:73 | `Pieces.Icon("biceps-flexed", Colors.Gold, ...)`: line glyph where the kit has a 3D object icon. Only shows when the thumbnail fetch fails. | Icon3D "biceps-flexed". | left |
 
-### Pills etc: plates-vip (3)
+### Pills etc: plates-vip (4)
 
 | # | src | screen | element | script:line | why it reads as placeholder | fix | status |
 |---|---|---|---|---|---|---|---|
 | 1 | C | Plate Shop (Coach Dex shop PLATES tab) | requirement ticks | PlateForgeUI:296, 298 | `"%s %s EXP", if expOk then "✓" else "•"` / `"✓ FREE"`: font tick and bullet glyphs as the met / not-met icon | small Icon3D/kit tick image (green) and kit lock/cross art before each line, >= 14 px | left |
 | 2 | C | Plate Forge booth rack (low, world SurfaceGui) | NEXT tag on the plate | PlateForgeClient:100-122 | `tag = Frame(BackgroundColor3=GOLD)` + UICorner 0.3 + UIStroke #2A1C05 + TextLabel "NEXT": a coded gold pill on the plate face | Kit.Tag("NEXT", Gold) (or Kit.SlantTag) in the SurfaceGui | left |
 | 3 | D | Plate rack + PLATE SHOP (every plate picture) | "45 LB" weight pill under each plate render | PlateArt:70-76 | `New("Frame",{#0E1322, 0.12},{UICorner(1,0), UIStroke(#6F7FA8,0.35)})` then `Kit.Badge(pill, ...)` on top: the hand-rolled UIStroke (line 73) stays under the kit badge (double outline), and the pill repeats the weight wherever the card already names it. PlateForgeUI:178 has to hide it by hand ("the big plate said 100 LB twice"); every new caller re-creates the duplicate. | Drop the UIStroke at line 73 (Kit.Badge is the frame); add a `paint(plate, dark, { number = false })` / Draw opt to skip the pill and turn it off on any card that has a weight title (PLATE SHOP grid tiles included). | left |
+| 4 | founder | Plate RACK (world, the rack's only weight label) | weight label after plates-vip's slimmer pass | PlateArt pill (kept as the rack's only label) | still a code-drawn plate (Frame + Kit.Badge gradient + edge), just slimmer: the look the owner rejects | `Kit.Tag("45 LB", Colors.Gold, ..., { icon = false })`: Kit.Tag now draws outlined text with no plate (v10 label), or the flat_8dec slab art if a frame is needed | left |
 
 ### Pills etc: great-xmas-event (4)
 
@@ -221,8 +230,8 @@ A read-only code pass (script_read and script_grep, no Studio edits) over about 
 
 | # | src | screen | element | script:line | why it reads as placeholder | fix | status |
 |---|---|---|---|---|---|---|---|
-| 1 | R1 | Store > pass shelf (collected passes row) | "Owned" tick on each owned pass icon | StoreClient:2071-2074 | green #2FA52A fill, 12x12 circle, dark green #104B18 UIStroke 1.2 px, white check glyph; owned marker on pass art. `New("Frame", { Name = "Owned", ... Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Color3.fromHex("#2FA52A") ...}, { New("UICorner", { CornerRadius = UDim.new(1, 0) }), New("UIStroke", { Color = Color3.fromHex("#104B18"), Thickness = 1.2 }) })` | delete (owned already reads as full-colour art vs dimmed; or selection glow on the owned art) | left |
-| 2 | R1 | Store tabs row > AURAS tab | "LimitedDot" notification dot | StoreClient:2197-2201 | red #FF5545 fill, 9x9 circle, WHITE UIStroke 1.5 px; "limited on sale" dot on tab icon. `New("UICorner", { CornerRadius = UDim.new(1, 0) }), New("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 })` | delete (the ring; use the kit's painted badge like the menu "!") | left |
+| 1 | R1 | Store > pass shelf (collected passes row) | "Owned" tick on each owned pass icon | StoreClient:2071-2074 | green #2FA52A fill, 12x12 circle, dark green #104B18 UIStroke 1.2 px, white check glyph; owned marker on pass art. `New("Frame", { Name = "Owned", ... Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Color3.fromHex("#2FA52A") ...}, { New("UICorner", { CornerRadius = UDim.new(1, 0) }), New("UIStroke", { Color = Color3.fromHex("#104B18"), Thickness = 1.2 }) })` | delete (owned already reads as full-colour art vs dimmed; or selection glow on the owned art) | forwarded to store-design (founder, 8 Dec) |
+| 2 | R1 | Store tabs row > AURAS tab | "LimitedDot" notification dot | StoreClient:2197-2201 | red #FF5545 fill, 9x9 circle, WHITE UIStroke 1.5 px; "limited on sale" dot on tab icon. `New("UICorner", { CornerRadius = UDim.new(1, 0) }), New("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5 })` | delete (the ring; use the kit's painted badge like the menu "!") | forwarded to store-design (founder, 8 Dec) |
 
 ### Rings: great-xmas-event (2)
 
