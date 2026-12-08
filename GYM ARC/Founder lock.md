@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: dup-systems (slot 10, hold 1: baseline fresh Play + quick cuts) | Since: 2026-12-08 21:51 UTC | Status: WORKING | Doing: ~20 min: fresh 10-min Play toast count, beta flag off, PlateForgeClient out, save
 Holder: payer-conversion (slot 9: Christmas Pass install + tests) | Since: 2026-12-08 21:39 UTC | Status: DONE (~21:51 UTC, lock free, go: dup-systems) | Did: Christmas Pass saved v3326, Edit, Test* cleared, not published
 Holder: funnels-fork future-you intro (queue slot 8) | Since: 2026-12-08 21:22 UTC | Status: DONE (2026-12-08 21:39 UTC) | Did: FutureYouIntro + Prefetch, 4 fresh runs (watched/skip/phone/timing) + video; saved v3323, Edit, Test*/FreshPlayer cleared, not published. Next: payer-conversion (slot 9, Christmas Pass)
 Holder: store-pass-hero (slot 7) | Since: 2026-12-08 21:13 UTC | Status: DONE (2026-12-08 21:22 UTC) | Did: undo Starter test grant (rongstrix save, owner OK), instant pass grant + VIP deal gate, render rig tested; saved v3318, Edit, Test* clear, not published. Art batch needs another hold. Next: funnels-fork (intro)
