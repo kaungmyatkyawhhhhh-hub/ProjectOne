@@ -27,7 +27,7 @@ def background(c):
     return Image.fromarray(np.clip(bg * v[..., None], 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
-def card(name, col, crop=(677, 110, 600), frame="bust"):
+def card(name, col, crop=(718, 175, 600), frame="bust"):
     cx, top, s = crop
     fig = layer(name, frame).crop((cx - s // 2, top, cx + s // 2, top + s)).resize((S, S), Image.LANCZOS)
     out = background(col)
