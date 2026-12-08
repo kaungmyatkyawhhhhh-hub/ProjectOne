@@ -15,7 +15,12 @@
 --   DragonAura.Crit(character)              rears up over the head, roar flash, settles in 0.8 s
 --   DragonAura.OnRoar = function(character, headCFrame) end   optional hook for a burst / shockwave
 -- Rules: anchored, CanCollide/CanQuery/CanTouch off, no shadows; hidden past 60 studs and on low graphics;
--- other players get the light version (30 Hz, no light).
+-- other players get the light version (30 Hz, no light, no sparks).
+-- v2 (8 Dec, PEPPERMINT + owner "sharp tip spike with vfx looking nice", vs Blade Ball): small SHARP mesh VFX, no sprites:
+--   * sparks = tiny clones of the dragon's own Blender 4-point star (Tail_Glow mesh), Neon, spinning, shrinking: gold/white
+--     off the tail star, mint off the two whisker tips (template Head_Glow attributes TipA / TipB, piece space);
+--   * a thin gold->mint Trail off the tail star (two attachments 0.1 apart, solid colour, no texture);
+--   * rep = a crackle of shards off the body; crit = a burst off the head + one big star flash.
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,7 +63,94 @@ type Rig = {
 	theta: number, t: number, surge: number, rear: number, rearT: number, roared: boolean,
 	halfW: number, width: number, top: number, waist: number, measuredAt: number,
 	light: PointLight?, acc: number, visible: boolean,
+	sparkTpl: BasePart?, sparkBase: Vector3, tailGlow: BasePart?, headGlow: BasePart?, tipA: Vector3, tipB: Vector3,
+	emitTail: number, emitWh: number,
 }
+
+-- ---------- sharp spark VFX (mesh shards) ----------
+local SPARK_MAX = 90
+local GOLD, WHITE, MINT, RED = Color3.fromRGB(255, 214, 90), Color3.fromRGB(255, 250, 240), Color3.fromRGB(150, 255, 210), Color3.fromRGB(235, 30, 45)
+type Spark = { part: BasePart, pos: Vector3, vel: Vector3, rot: CFrame, spin: Vector3, age: number, life: number, base: Vector3, grow: boolean }
+local sparks: { Spark } = {}
+
+local function spark(r: any, pos: Vector3, vel: Vector3, color: Color3, size: number, life: number, grow: boolean?)
+	local tpl = r.sparkTpl
+	if not tpl or #sparks >= SPARK_MAX then return end
+	local p = tpl:Clone()
+	p.Color = color
+	p.Transparency = 0
+	local base = r.sparkBase * (size / math.max(r.sparkBase.Y, 0.01))
+	p.Size = base
+	p.Parent = r.model
+	table.insert(sparks, {
+		part = p, pos = pos, vel = vel, age = 0, life = life, base = base, grow = grow == true,
+		rot = CFrame.Angles(math.random() * 6.28, math.random() * 6.28, math.random() * 6.28),
+		spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 14,
+	})
+end
+
+local function stepSparks(dt: number)
+	if #sparks == 0 then return end
+	local parts, cfs = {}, {}
+	for i = #sparks, 1, -1 do
+		local s = sparks[i]
+		s.age += dt
+		if s.age >= s.life or not s.part.Parent then
+			s.part:Destroy()
+			table.remove(sparks, i)
+			continue
+		end
+		local f = s.age / s.life
+		s.vel = s.vel * (1 - math.min(1, 3.5 * dt)) + Vector3.new(0, -5 * dt, 0)
+		s.pos += s.vel * dt
+		s.part.Size = s.grow and s.base * (0.6 + 1.4 * f) or s.base * (1 - 0.75 * f)
+		s.part.Transparency = f * f
+		table.insert(parts, s.part)
+		table.insert(cfs, CFrame.new(s.pos) * s.rot * CFrame.Angles(s.spin.X * s.age, s.spin.Y * s.age, s.spin.Z * s.age))
+	end
+	if #parts > 0 then workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged) end
+end
+
+local function emit(r: any, dt: number)
+	local s = r.scale
+	local n = #r.pieces
+	-- tail star: gold + white sparks streaming back off the tip
+	local tg = r.tailGlow
+	if tg then
+		r.emitTail += dt * (r.surge > 0 and 40 or 16)
+		local back = (r.pieces[n].Position - r.pieces[n - 1].Position)
+		back = back.Magnitude > 1e-3 and back.Unit or Vector3.yAxis
+		while r.emitTail >= 1 do
+			r.emitTail -= 1
+			local jitter = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5)
+			spark(r, tg.Position + jitter * 0.15 * s, back * (2.5 + math.random() * 2) * s + jitter * 3 * s,
+				math.random() < 0.6 and GOLD or WHITE, (0.10 + math.random() * 0.08) * s * 2.9, 0.35 + math.random() * 0.2)
+		end
+	end
+	-- whisker tips: mint sparks
+	local hg = r.headGlow
+	if hg then
+		r.emitWh += dt * (r.surge > 0 and 24 or 9)
+		while r.emitWh >= 1 do
+			r.emitWh -= 1
+			local tip = hg.CFrame * ((math.random() < 0.5 and r.tipA or r.tipB) * s)
+			local jitter = Vector3.new(math.random() - 0.5, math.random() * 0.3, math.random() - 0.5)
+			spark(r, tip, jitter * 2.2 * s + Vector3.new(0, -0.6 * s, 0), MINT, (0.08 + math.random() * 0.06) * s * 2.9, 0.3 + math.random() * 0.2)
+		end
+	end
+end
+
+local function crackle(r: any, count: number, speed: number)
+	local s = r.scale
+	for k = 1, count do
+		local p = r.pieces[math.random(1, #r.pieces)]
+		local out = (p.Position - r.root.Position) * Vector3.new(1, 0, 1)
+		out = out.Magnitude > 1e-3 and out.Unit or Vector3.xAxis
+		local v = (out + Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5)).Unit * speed * s
+		local c = ({ WHITE, RED, MINT, GOLD })[math.random(1, 4)]
+		spark(r, p.Position, v, c, (0.14 + math.random() * 0.1) * s * 2.9, 0.25 + math.random() * 0.15)
+	end
+end
 
 local rigs: { [Model]: Rig } = {}
 local conn: RBXScriptConnection? = nil
@@ -93,6 +185,12 @@ local function measure(r: Rig)
 		r.scale = s
 		for i, p in r.pieces do p.Size = r.base[i] * s end
 		for _, f in r.followers do f.part.Size = f.size * s end
+		local tg = r.tailGlow
+		if tg then
+			for _, a in tg:GetChildren() do
+				if a:IsA("Attachment") then a.Position = Vector3.new(0, (a.Position.Y > 0 and 0.05 or -0.05) * s, 0) end
+			end
+		end
 	end
 end
 
@@ -214,6 +312,14 @@ local function step(dt: number)
 			if not r.roared and e >= 0.25 then
 				r.roared = true
 				if r.light then r.light.Brightness = 6 end
+				if r.isLocal then
+					local hp = r.pieces[1].Position
+					spark(r, hp, Vector3.zero, GOLD, 1.6 * r.scale, 0.35, true) -- one big sharp star flash
+					for _ = 1, 22 do
+						local v = Vector3.new(math.random() - 0.5, math.random() * 0.9, math.random() - 0.5).Unit * (10 + math.random() * 6) * r.scale
+						spark(r, hp, v, ({ WHITE, RED, MINT, GOLD })[math.random(1, 4)], (0.16 + math.random() * 0.12) * r.scale * 1.6, 0.35 + math.random() * 0.2)
+					end
+				end
 				local hook = DragonAura.OnRoar
 				if hook then task.spawn(hook, ch, r.pieces[1].CFrame) end
 			end
@@ -230,7 +336,9 @@ local function step(dt: number)
 		end
 		push(r, headTarget(r, camLocal))
 		place(r)
+		if r.isLocal then emit(r, h) end
 	end
+	stepSparks(dt)
 end
 
 function DragonAura.Attach(character: Model, isLocal: boolean?)
@@ -283,10 +391,38 @@ function DragonAura.Attach(character: Model, isLocal: boolean?)
 		followers = followers, total = total,
 		hist = {}, dist = {}, theta = math.random() * 2 * math.pi, t = 0, surge = 0, rear = 0, rearT = 0, roared = false,
 		halfW = 1.5, width = 2, top = 2.5, waist = 0, measuredAt = 0, light = nil, acc = 0, visible = false,
+		sparkTpl = nil, sparkBase = Vector3.one, tailGlow = nil, headGlow = nil, tipA = Vector3.zero, tipB = Vector3.zero,
+		emitTail = 0, emitWh = 0,
 	}
+	-- sparks + trail (v2)
+	local tg = model:FindFirstChild("Tail_Glow")
+	local hg = model:FindFirstChild("Head_Glow")
+	if tg and tg:IsA("BasePart") then
+		r.tailGlow = tg
+		local st = tg:Clone()
+		st:ClearAllChildren()
+		for k in st:GetAttributes() do st:SetAttribute(k, nil) end
+		st.Material = Enum.Material.Neon
+		r.sparkTpl, r.sparkBase = st, tg.Size
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Position, a1.Position = Vector3.new(0, 0.05, 0), Vector3.new(0, -0.05, 0)
+		a0.Parent, a1.Parent = tg, tg
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Color = ColorSequence.new(GOLD, MINT)
+		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
+		tr.Lifetime, tr.LightEmission, tr.FaceCamera, tr.MinLength = 0.35, 1, true, 0.05
+		tr.Parent = tg
+	end
+	if hg and hg:IsA("BasePart") then
+		r.headGlow = hg
+		r.tipA = (hg:GetAttribute("TipA") :: Vector3?) or Vector3.new(hg.Size.X * 0.42, 0, -hg.Size.Z * 0.38)
+		r.tipB = (hg:GetAttribute("TipB") :: Vector3?) or Vector3.new(-hg.Size.X * 0.42, 0, hg.Size.Z * 0.38)
+	end
 	if r.isLocal then
 		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness, l.Shadows = Color3.fromHex("FFD36B"), 8, 1.2, false
+		l.Color, l.Range, l.Brightness, l.Shadows = Color3.fromHex("FFE7EA"), 8, 1.2, false
 		l.Parent = pieces[1]
 		r.light = l
 	end
@@ -319,6 +455,7 @@ function DragonAura.Rep(character: Model)
 	if not r then return end
 	r.surge = SURGE_TIME
 	if r.light then r.light.Brightness = 3.5 end
+	if r.isLocal and r.visible then crackle(r, 14, 9) end
 end
 
 function DragonAura.Crit(character: Model)

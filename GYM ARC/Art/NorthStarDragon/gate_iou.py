@@ -5,7 +5,7 @@ import sys, json, numpy as np, cv2, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 tris = np.array(json.load(open(sys.argv[1])), dtype=float)
 out = sys.argv[2]
-im = cv2.imread(os.path.join(HERE, 'sheet', 'turnaround.png'))
+im = cv2.imread(os.path.join(HERE, 'sheet', sys.argv[3] if len(sys.argv) > 3 else 'turnaround.png'))
 r, g, b = im[..., 2].astype(int), im[..., 1].astype(int), im[..., 0].astype(int)
 fg = ~((r > 200) & (b > 200) & (g < 90))
 fg = cv2.morphologyEx(fg.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
@@ -67,7 +67,7 @@ def raster(ax_u, ax_v, ref, vflip):
         cv2.fillPoly(m, [np.round(np.stack([pu, pv], 1) * 4).astype(np.int32)], 1, lineType=cv2.LINE_8, shift=2)
     # registration: best vertical shift (the spine-row estimate is biased by the gems)
     best, bm = -1, m
-    for dy in range(-24, 25, 2):
+    for dy in range(-40, 41, 2):
         mm = np.roll(m, dy, 0)
         v = iou(mm, ref)
         if v > best: best, bm = v, mm

@@ -3406,3 +3406,34 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:** go over budget again without saying so (434 tris vs the 250 asked: the thorns and collars are what read as detail). Claws only show when Config.LiftFX.northStarCentre = "wings"; on 8 Dec the live value is "dragon".
 - **Still behind Blade Ball:** flat yellow blades (no glow gradient), one prong per blade (Blade Ball: layered serrated prongs), plain red rod legs (Blade Ball: dark legs with glowing cracks).
 
+
+## 2026-12-08: North Star dragon v2 = PEPPERMINT + sharp mesh VFX (owner, worker ns-gauntlets, saved v3182)
+- **Decision:**
+  - Recoloured and rebuilt as a peppermint candy dragon:
+    - white body with bold red helix stripe bands;
+    - upright white dorsal spikes with red tips;
+    - small mint gems at the joints;
+    - a red-and-white swirl disc on the forehead with a small gold star and ruby;
+    - white horns with gold tips, red/white striped mane spikes, sharp fangs, whiskers with mint tips;
+    - a sharp gold 4-point star on the tail.
+  - Gold only on the horn tips and the stars. Mint only as accents. The gold joint rims are gone.
+  - 2,572 tris (was 2,878).
+  - VFX are small and sharp. Sparks are clones of the dragon's own Blender star mesh, spinning and shrinking: gold/white off the tail, mint off the whisker tips. A thin gold→mint trail comes off the tail. Rep makes a crackle of shards; crit makes a head burst plus one big star flash.
+  - Only the local player's dragon gets sparks.
+- **Reason:**
+  - The owner said "the north star serpent should have the pepermint color (the north star bundle is a peppermint themed christmas color bundle)".
+  - The owner also said that, against Blade Ball, "our one dont even have the sharp tip spike with vfx looking nice".
+- **Where:**
+  - `Art/NorthStarDragon/build_dragon_v2.py` and `run_v2_headless.py` (headless Blender 3.6; the owner's Blender was closed).
+  - Sheets: `sheet/turnaround_v2_peppermint.png` and `exploded_v2_peppermint.png` (ChatGPT; Gemini hung on "Creating your image").
+  - `DragonAura.luau` (v2).
+  - In Studio: GymAssets.NorthStarDragon (Version "v2 peppermint"). v1 is kept in ServerStorage.Backups.NorthStarDragon_v1.
+- **Checked:**
+  - Silhouette IoU against the v2 sheet: side 0.837 (body 0.913, head 0.686, tail star 0.684), top 0.742. The sheet draws the swirl disc as a full circle in all three views, which no single disc can match.
+  - Play: idle, rep and crit; the head and tail close-ups read crisp. Studio ran at 44.9 fps while recording.
+  - Image `gate/play/dragon_v2_vs_bladeball.jpg`, video `gate/play/dragon_v2_peppermint.mp4`.
+- **Don't:**
+  - Don't use blurry sprite VFX here.
+  - Don't put gold back on the body rims.
+  - Joints: the importer turns pieces 180° about Y. Roblox piece space X = −blender x, Y = blender z, Z = blender y.
+- **Still open:** Blade Ball's blades have glowing white-hot edges and ours don't. A Neon edge-line pass on the spikes and horns is the next step.
