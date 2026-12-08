@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:16 UTC | Status: WORKING | Doing: NextStep hint + gates, then FutureYouIntro build/test
-Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-09 21:02 UTC | Status: WORKING | Doing: call-out card v3 (lit live bust, YOU vs HIM, red kit button + X), PC + phone test
+Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-08 20:16 UTC | Status: DONE (yielded to funnels-fork, untouched Studio; waiting) | Doing: -
 Holder: ui-polish (founder: 7 fixed-px popups at 4 sizes + ultrawide roll overlap) | Since: 2026-12-08 20:04 UTC | Status: DONE (~21:00 UTC) | Did: Kit.FitPopup on RivalCard, StoryCard, RivalWin, PoseName, GoToEdge arrow; tap hand scales with Kit; pose name sits above GO TRAIN; ultrawide roll clean; saved v3301 (not published), Studio in Edit, Test* cleared; next: armwrestle-ui
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:05 UTC | Status: DONE (yielded to ui-polish, untouched Studio; waiting) | Doing: -
 Holder: north-star (founder: unverified checks) | Since: 2026-12-08 19:47 UTC | Status: DONE (~20:35 UTC) | Did: 2-player PASS, phone buy screen fixed (SAVE badge) PASS, coil vs Coach Dex bench fixed PASS; saved v3297 (not published), Studio in Edit, Test* cleared; next: ui-polish
