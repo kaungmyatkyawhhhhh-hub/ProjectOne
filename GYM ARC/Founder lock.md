@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: clean-vibey (slot 6: holds 2+3) | Since: 2026-12-08 20:58 UTC | Status: WORKING | Doing: gold floor inlays + MapAudit, music pill, JOIN GROUP button, Play test
+Holder: clean-vibey (slot 6: holds 2+3) | Since: 2026-12-08 20:58 UTC | Status: DONE | saved v3316, Edit, Test* clear, sim reset, not published. Next: store-pass-hero (slot 7, art)
 Holder: dup-systems / overlap-audit (slot 10: cut list round 1) | Since: 2026-12-08 20:53 UTC | Status: WAITING (slot 10, after payer-conversion Christmas Pass) | Doing: prep read-only; then short holds: beta flag, PlateForgeClient, popups, skate/photo/wardrobe gate, toast count before/after
 Holder: payer-conversion (slot 5: lift boost 2X EXP 15 MIN, id 3741764895) | Since: 2026-12-08 20:45 UTC | Status: DONE (~20:58 UTC, lock free, go: clean-vibey) | Did: lift boost saved v3312, Edit, Test* cleared, not published
 Holder: store-pass-hero (slot 4: purchase test) | Since: 2026-12-08 20:40 UTC | Status: DONE (2026-12-08 20:45 UTC) | Did: Studio test purchases (Auto Rep pass, Starter product, VIP deal prompt), no edits, Studio in Edit, Test* clear, not published; next: payer-conversion (slot 5)

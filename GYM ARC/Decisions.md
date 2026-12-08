@@ -4076,3 +4076,26 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - give it a plate or pill;
   - let it hold the floor longer than SHOW_MAX (15 s), or Dex's guides starve;
   - size it from the camera viewport (use `Kit.Scale()`: TestPhoneSize and the real HUD agree).
+
+## 9 Dec: clean-vibey (lighting moods, LED slots, gold inlays, music pill, JOIN GROUP)
+- **Decision:**
+  - warmer, less saturated gym moods;
+  - one bulb colour;
+  - slim LED ceiling slots;
+  - matte gold floor inlays round machine zones;
+  - a PHONK/AREA music pill in the top bar (PC only);
+  - an always-on JOIN GROUP kit slab for non-members.
+- **Reason:** the owner wants "clean and vibey" like Winter Arc, but principles only, not a copy ("their style is just clean but has placeholders").
+- **Where:**
+  - `GymMoodClient` MOODS;
+  - `StarterGym.CleanVibey` (CeilingPanels, FloorOutlines);
+  - `MusicPlayerClient`, `JoinGroupClient`;
+  - `Config.Sounds.Radio`, `Config.UI.Glyphs` music_*;
+  - `Shared.Audio` station/Skip.
+  - Vault: `GYM ARC/2026-12-09 Clean and vibey pass.md`.
+- **Checked:** PC + phone sim shots, MapAudit clean, FPS, member/non-member, toast lane.
+- **Don't:**
+  - glow the inlays (neon = their look);
+  - name a glyph plainly (it overrides icons elsewhere);
+  - put the music pill back on phone without a home (it pushes the ADVENT tile out);
+  - raise Radio.volume above ~0.25 (phonk masters are 2–3x louder).

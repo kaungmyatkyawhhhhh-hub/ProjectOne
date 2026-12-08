@@ -74,4 +74,38 @@ Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs 
 - **Copycat self-check:** no. Brick, Christmas dressing, chunky kit HUD are all still ours; nothing black-glass or neon-strip.
 - **Not touched (owner/event pieces, listed for the clutter cut):** red CHRISTMAS STRONGMAN banner, big baubles, diamond plates, pipes and track rails on the ceiling, turf, gifts at the counter.
 - **Shots** (`Screenshots/2026-12-09 clean and vibey/`): `sheet_hold1_pc.jpg`, `sheet_hold1_phone.jpg` (before | after | Winter Arc), plus `before_/after_{spawn,machines,counter}_{pc,phone}.jpg` and `*_hall_pc.jpg`. The Studio viewport is 1354×801 (not 1920×1080); phone = a06 sim 705×338.
-- **Next (holds 2+3, after payer-conversion):** floor inlays + MapAudit, music pill, JOIN GROUP.
+
+### Holds 2+3 (9 Dec): gold floor inlays, music player, JOIN GROUP. Saved v3316, not published
+- **Gold floor inlays:** 75 strips (0.2 wide, 0.06 tall, matte Metal (184,145,63), no Neon, no collide/query/touch/shadow) round 19 machine zones in `StarterGym.CleanVibey.FloorOutlines`, from `Scripts/clean-vibey/floor_outlines.luau`.
+  - Left out: the dumbbell rack frame (the PlateTree feet were in the way), and one pull-up bar frame (only one side fit, so the whole frame was removed).
+  - Overhead press and squat rack frames were 1 stud apart and read as a double line, so they now share one edge.
+  - **MapAudit:** FloorOutlines 75 objects CLEAN; CeilingPanels 34 objects CLEAN.
+  - Why ours: a premium gym's brushed-metal floor trim in our brand gold. It catches the light and doesn't glow (theirs are glowing neon frames).
+- **Music player** (`StarterPlayerScripts.MusicPlayerClient`):
+  - A TopbarPlus pill right after coins and EXP, in the same pill family: speaker glyph + track name.
+  - A tap slides out prev / pause-play / next / station (PHONK or AREA) in the same row.
+  - New drawn glyphs are in `Config.UI.Glyphs` as `music_*`. They're prefixed because glyph names win over icon names in Pieces.Icon.
+  - `Config.Sounds.Radio` holds 10 licensed DistroKid phonk/trap tracks at volume 0.22.
+  - `Shared.Audio` got the station, Skip, NowPlaying, TrackChanged and VolumesChanged.
+  - `SettingsClient` sets the saved station before the music starts. Pause saves the same `music` setting as Settings and brings back the player's own level.
+  - Tested by real clicks in Play:
+    - the station switches and the area list comes back;
+    - Next works;
+    - Pause shows MUSIC OFF + mute glyph;
+    - all the ids load.
+  - Loudness: the phonk masters measured PlaybackLoudness 150–245 vs the area music's 85 at the same setting, so Radio.volume went 0.5 → 0.22.
+  - Labels are capped at 14 characters, because TopbarPlus caps pill width (DRIFT NIGHT PHONK was cut, so it's renamed NIGHT DRIFT). Glyph scale is 0.75.
+  - **Phone:** hidden. Even the glyph alone pushed the CHRISTMAS ADVENT tile out of the right tile row (TopBar makeRoom). The music volume stays in Settings. **Owner question:** where should music live on phone?
+  - Why ours: inside our own top-bar pill family with our chunky drawn glyphs and a PHONK/AREA station (not their player layout).
+- **JOIN GROUP** (`StarterPlayerScripts.JoinGroupClient`): a Kit.Slab Green + drawn gift icon + gold Kit.SlantTag FREE, top centre under the top bar, inside Kit.Root (one UIScale), so it keeps its shape on phone and PC.
+  - **Hidden only:** for members (GroupMember), during the tutorial, while a window is open, during a moment, and while a toast, the hint band or a top card sits in its lane. It comes back right after. Logged: toast at 7.8 s → hidden → back at 10.2 s.
+  - **Never** a popup, never a timer, and it never goes after "Not now".
+  - **Tap:** PromptJoinAsync → MembersService Recheck. ONE toast: a first join gets the gift's own "WELCOME, CREW MEMBER!" (TrainerClient); a returning member gets "WELCOME BACK TO THE GROUP!".
+  - **Tested:** member view (hidden), non-member view (shown, PC + phone), and a tap. This account is already in the group, so Roblox showed no prompt and Recheck returned member. **Not tested:** the real prompt on a non-member account.
+  - Why ours: our chunky green buy-slab + gold FREE slant tag (theirs is a small black-glass pill).
+- **FPS:** phone sim a06 57.3 (machines view); PC Studio unchanged.
+- **Copycat check:** no. The inlays are thin matte gold, not glowing neon. The music sits in our pill family. JOIN GROUP is our kit slab.
+- **Known side effects:**
+  - On PC the music menu, when open, can push the leftmost top tiles aside for a moment (existing makeRoom rule).
+  - Studio's MCP camera (Scriptable) counts as a "moment", so JOIN GROUP hides in locked-camera captures (correct for cutscenes).
+- **Shots:** `sheet_holds2-3.jpg` and `h2_*.jpg` in `Screenshots/2026-12-09 clean and vibey/`. The phone inlays shot was taken before the phone music pill was hidden.
