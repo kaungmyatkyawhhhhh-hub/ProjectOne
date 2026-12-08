@@ -71,3 +71,32 @@ Owner: "2 mins of gameplay for 1k exp ... 10 mins its like 10k exp then 1 hour i
 - **Past 240 LB** (≈76 min) it bends, only because 240 is the last plate for now. Any later plate (260+) continues the same two rules: gate ×2, plate EXP ×1.9.
 
 Early game: GS1–GS6 land at 2 / 7 / 12 / 17 / 22 / 27 min. These are the owner's 5 Nov Targets, unchanged; at our scale that is about 25k → 310k EXP per muscle.
+
+## Motivation: wait between rewards, EXP a rep you see
+Owner: "see how our system demotivates people after the early game".
+
+Rewards counted:
+- a new plate step (the bar gets heavier; 13 steps a tier);
+- a new plate tier;
+- a round EXP number (1 / 2 / 5 × 10ⁿ).
+
+Source: `plate_reward_gaps.py` and its `_results.txt`.
+
+| Tier | Before: min for tier | Before: longest wait for any reward | Before: EXP a rep | After: min for tier | After: longest wait | After: EXP a rep |
+|---|---|---|---|---|---|---|
+| 100 | 3.5 | 1.0 | 1.05M (×1.0) | 2.2 | 0.6 | 1.9M (×1.0) |
+| 120 | 12.9 | 1.8 | 0.64M (×0.6) | 2.4 | 0.2 | 2.6M (×1.4) |
+| 140 | 56 | 7.9 | 0.39M (×0.4) | 3.6 | 0.3 | 3.5M (×1.8) |
+| 160 | 265 | 33 | 0.23M (×0.2) | 5.3 | 0.5 | 4.7M (×2.5) |
+| 180 | 1,185 | 167 | 0.14M (×0.1) | 7.9 | 0.7 | 6.3M (×3.3) |
+| 200–240 | days | hours | falls further | 11.7 / 17.4 / 25.8 | 1.1 / 1.6 / 2.4 | 8.5M / 11.4M / 15.4M (×8.1) |
+
+**Why it demotivates today:**
+- The number a rep shows **falls** as you go up: a 180 LB rep shows a tenth of a 100 LB rep, because plate gains are flat and the level slow-down keeps growing.
+- The wait between any rewards grows from 1 min to hours.
+
+**After the change:**
+- Every heavier plate shows about ×1.35 more EXP a rep (240 LB = 8× the 100 LB rep).
+- A visible reward comes at least every 0.2–2.4 min.
+- A new plate comes every 2–26 min.
+- In the early game, GS1–6 come every 2–5 min, with a weight unlock about every 35 s.
