@@ -23,6 +23,9 @@ local MAX_LIFT = 0.45 -- at a 1.2 head
 
 local SKIP_WORDS = { "statue", "halloffame", "hallstatue", "showcase", "thumbnail", "gfx", "mannequin", "northstar", "posetest" }
 local TEMPLATE_HOMES = { "TrainerModels", "StoryBullies" }
+-- a plain cap built from parts (Mo at the Pump Shop) is swapped for the Santa hat while it is on (founder, 8 Dec: the hat floated
+-- over his cap band). Any other part-built headgear on top of the head (Flint's hard hat, crowns) means no Santa hat.
+local SWAP_PARTS = { Cap = true, CapPeak = true }
 
 local hatted = {} -- [model] = connections
 
@@ -45,7 +48,39 @@ local function skipped(model: Model): boolean
 			if string.find(n, "santa") or string.find(n, "xmas") or string.find(n, "christmas") or string.find(n, "elf") then return true end
 		end
 	end
+	-- part-built headgear: a visible part (not an accessory, not a swappable cap) poking above the head top over the head
+	local head = model:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		local top = head.Size.Y / 2
+		for _, p in model:GetDescendants() do
+			if not p:IsA("BasePart") or p == head or p.Name == "ClassicHead" or SWAP_PARTS[p.Name] then continue end
+			if p.Transparency >= 1 or math.max(p.Size.X, p.Size.Y, p.Size.Z) < 0.25 or p:FindFirstAncestorWhichIsA("Accessory") then continue end
+			local pn = string.lower(p.Name) -- part-built hair (BlazeCoach's ponytail) is hair, not headgear
+			if string.find(pn, "hair") or string.find(pn, "ponytail") or string.find(pn, "bun") then continue end
+			local rel = head.CFrame:ToObjectSpace(p.CFrame)
+			if rel.Position.Y < -0.2 or Vector3.new(rel.Position.X, 0, rel.Position.Z).Magnitude > head.Size.X then continue end
+			local half = p.Size / 2
+			for _, x in { -1, 1 } do for _, y in { -1, 1 } do for _, z in { -1, 1 } do
+				if (rel * Vector3.new(half.X * x, half.Y * y, half.Z * z)).Y > top + 0.1 then return true end
+			end end end
+		end
+	end
 	return false
+end
+
+-- hide / bring back a plain part-built cap
+local function swapCap(model: Model, hide: boolean)
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and SWAP_PARTS[p.Name] then
+			if hide and p:GetAttribute("XmasHatHid") == nil then
+				p:SetAttribute("XmasHatHid", p.Transparency)
+				p.Transparency = 1
+			elseif not hide and p:GetAttribute("XmasHatHid") ~= nil then
+				p.Transparency = p:GetAttribute("XmasHatHid")
+				p:SetAttribute("XmasHatHid", nil)
+			end
+		end
+	end
 end
 
 -- scale the skinned hat by s (a Vector3): mesh, bones (their handle-space positions, rotations kept) and the HatAttachment
@@ -101,6 +136,7 @@ local function removeHat(model: Model)
 	if conns then for _, c in conns do c:Disconnect() end end
 	local hat = model:FindFirstChild(NAME)
 	if hat then hat:Destroy() end
+	swapCap(model, false)
 end
 
 local function fit(model: Model)
@@ -134,6 +170,7 @@ local function fit(model: Model)
 	weld.C0, weld.C1 = target.CFrame, att.CFrame
 	weld.Parent = handle
 	hat.Parent = model
+	swapCap(model, true)
 
 	-- a re-dress (ApplyDescription, a hair swap) can drop the hat or change the hair: fit again
 	if not hatted[model] then
@@ -198,8 +235,10 @@ local function setOn(want: boolean)
 		for _, c in templateConns do c:Disconnect() end
 		table.clear(templateConns)
 		for model in hatted do removeHat(model) end
-		for _, m in templates() do local h = m:FindFirstChild(NAME) if h then h:Destroy() end end
-		for _, d in workspace:GetDescendants() do if d.Name == NAME and d:IsA("Accessory") then d:Destroy() end end
+		for _, m in templates() do local h = m:FindFirstChild(NAME) if h then h:Destroy() end swapCap(m, false) end
+		for _, d in workspace:GetDescendants() do
+			if d.Name == NAME and d:IsA("Accessory") then local m = d.Parent d:Destroy() if m and m:IsA("Model") then swapCap(m, false) end end
+		end
 	end
 end
 
