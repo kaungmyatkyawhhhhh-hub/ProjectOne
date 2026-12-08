@@ -1,0 +1,98 @@
+-- MusicPlayerClient (9 Dec 2026, owner: "our game need to be clean and vibey too", Winter Arc has a music player at the
+-- top left). One pill in the left top-bar row, after coins and EXP, in the same TopbarPlus pill look (TopBar.Style):
+-- a speaker glyph + the playing track's name. A tap slides out four pills in the same row: BACK, PAUSE/PLAY, NEXT and the
+-- station (PHONK = Config.Sounds.Radio, gym-edit phonk/trap from Roblox's licensed DistroKid library; AREA = each area's
+-- own music as before). PAUSE is the music mute (the same saved "music" setting as the Settings window). The station is
+-- saved (settings.musicStation; SettingsClient sets it before the music starts). Glyphs: Config.UI.Glyphs (kit art).
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local TopBar = require(Shared.UI.TopBar)
+local Audio = require(Shared.Audio)
+local Sounds = require(Shared.Config.Sounds)
+local UI = require(Shared.Config.UI)
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local Icon = TopBar.Icon
+local G = UI.Glyphs
+local MAX_CHARS = 18
+local _player = Players.LocalPlayer
+
+local function save(changes)
+	Remotes.PlayerAction:FireServer("SetSettings", changes)
+end
+
+-- track names: the radio's own short names (Config.Sounds.Radio.names), else the asset's name (asked once, cached)
+local names = {}
+local refresh -- (below)
+local function trackName(soundId: string?): string
+	local id = tonumber(string.match(soundId or "", "%d+$"))
+	if not id then return "MUSIC" end
+	local radio = Sounds.Radio
+	if radio and radio.names and radio.names[id] then return radio.names[id] end
+	if names[id] then return names[id] end
+	names[id] = "MUSIC"
+	task.spawn(function()
+		local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, id, Enum.InfoType.Asset)
+		if ok and info and type(info.Name) == "string" then
+			local n = string.gsub(info.Name, "%b()", "")
+			n = string.gsub(n, "^%s+", "")
+			n = string.gsub(n, "%s+$", "")
+			if n ~= "" then names[id] = string.upper(n) end
+			if refresh then refresh() end
+		end
+	end)
+	return names[id]
+end
+local function short(text: string): string
+	if utf8.len(text) and utf8.len(text) > MAX_CHARS then
+		return string.sub(text, 1, utf8.offset(text, MAX_CHARS - 1) - 1) .. "…"
+	end
+	return text
+end
+
+local main = TopBar.Style(Icon.new():setName("Music"):setOrder(3):setImage(G.sound):setLabel("MUSIC"))
+local back = TopBar.Style(Icon.new():setName("MusicBack"):setImage(G.prev):oneClick(true))
+local play = TopBar.Style(Icon.new():setName("MusicPlay"):setImage(G.pause):oneClick(true))
+local nextIcon = TopBar.Style(Icon.new():setName("MusicNext"):setImage(G.next):oneClick(true))
+local station = TopBar.Style(Icon.new():setName("MusicStation"):setLabel("PHONK"):oneClick(true))
+main:setMenu({ back, play, nextIcon, station })
+
+local function musicOn(): boolean
+	local music = Audio.GetVolumes()
+	return music > 0
+end
+
+refresh = function()
+	local on = musicOn()
+	main:setImage(if on then G.sound else G.mute)
+	main:setLabel(short(if on then trackName(Audio.NowPlaying()) else "MUSIC OFF"))
+	play:setImage(if on then G.pause else G.play)
+	station:setLabel(if Audio.GetStation() == "Phonk" then "PHONK" else "AREA")
+end
+
+back:bindEvent("selected", function()
+	Audio.Skip(-1)
+end)
+nextIcon:bindEvent("selected", function()
+	Audio.Skip(1)
+end)
+play:bindEvent("selected", function()
+	local _, effects = Audio.GetVolumes()
+	local value = if musicOn() then 0 else 1
+	Audio.SetVolumes(value, effects)
+	save({ music = value })
+	refresh()
+end)
+station:bindEvent("selected", function()
+	local value = if Audio.GetStation() == "Phonk" then "Area" else "Phonk"
+	Audio.SetStation(value)
+	save({ musicStation = value })
+	refresh()
+end)
+
+Audio.TrackChanged.Event:Connect(refresh)
+Audio.VolumesChanged.Event:Connect(refresh) -- (the Settings window's Music row too)
+refresh()
