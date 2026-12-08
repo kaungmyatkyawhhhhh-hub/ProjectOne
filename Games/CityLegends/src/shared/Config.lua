@@ -1829,6 +1829,17 @@ Config.Doors = {
 	ronin_cp9a = false, -- doors built (ronin_cp9a@doors: four doors, door shuts built) but OFF (2026-11-14): the front shuts' lower flange shows as two body-colour wedges in the front footwells from the seats, doors shut. true puts them on
 	pleiad_gc8 = true, -- the model's own two doors and door mirrors; the body's own painted shuts, no jamb built (front-hinged, 2026-11-15)
 	pleiad_gdb = true, -- four doors (front L / R, rear L2 / R2) and door mirrors, door shuts built (2026-12-07)
+	-- (owner, 2026-12-07: "make every car door open") built in Blender (tools/doors.py), fitted by DoorsApply on 8 Dec
+	ronin_ct9a = true, -- four doors
+	ronin_cz4a = true, -- four doors
+	ronin_cp9a_champ = true, -- four doors
+	toyoka_supra_mk4 = true, -- two doors
+	pleiad_zc6 = true, -- two doors, cut out of the welded body along its shut lines
+	mclaran_12c = true, -- (built 9 Nov, fitted 8 Dec)
+	ferrara_599 = true,
+	nisun_350z = true,
+	bentlee_contgt = true,
+	bentz_sl65bs = true,
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close

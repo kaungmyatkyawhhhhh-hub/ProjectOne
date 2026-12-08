@@ -21,7 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 -- the paint screen's colour wheel picture (tools/ui_art/colour_wheel.py, 2026-12-07)
-local WHEEL_IMAGE = "rbxassetid://0"
+local WHEEL_IMAGE = "rbxassetid://122969265570789"
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
