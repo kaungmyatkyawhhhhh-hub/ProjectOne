@@ -96,8 +96,8 @@ The 6 Dec focus group was told what canes are, so it couldn't find this. Re-run 
 |---|---|---|
 | 12 Dec | Candy Cane Aura | 800 |
 | 19 Dec | Elf Trainer | 900 |
-| 26 Dec | Frost Giant title | free (Christmas Day phase 3) |
-| 2 Jan | "Class of 2027" title | 300 |
+| 26 Dec | Frost Giant SKIN (was a title; 8 Dec) | free (Christmas Day phase 3) |
+| 2 Jan | Sparkler Dumbbells GEAR (was a title; 8 Dec) | 300 |
 
 - They live in one SATURDAY tab.
 - The ladder + waves = 7,890 canes. A median free regular earns ~8,890 by 7 Jan ([[Decisions]] 7 Dec phase 2 rest).

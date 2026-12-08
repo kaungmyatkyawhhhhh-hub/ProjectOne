@@ -84,6 +84,8 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - (7 Dec ~18:40 shift) When a scheduled shift can't publish, the best use of it is the launch gate on the newest save + a ready-to-run PUBLISH item at the queue top, so the main session can ship in one step.
 
 ## Open (top first)
+- [ ] (8 Dec) **Studio hung since 7 Dec 21:05 UTC** (RobloxStudioBeta "Not Responding", get_studio_state times out). No Studio work is possible until the owner ends the task and reopens GYM ARC. After that, first re-apply the unsaved north-star v6g edits and store-design's `Art/StorePasses/patch_v12q_snow_title.lua` on top of v3121.
+- [ ] (8 Dec) Build Saturday wave 3 = Frost Giant SKIN (free 26 Dec) and wave 4 = Sparkler Dumbbells GEAR (300 canes, 2 Jan) in `Config.Advent.Saturday`; study first. Plan: [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]].
 - [ ] **PUBLISH v2949 (main founder session; scheduled runs can't use File > Publish).** Carries every saved-not-published worker build since v2872 (phone-pass v2897, payer-conversion v2900/v2929, playtime v2902, progress-bars v2908, LIMITED v2912, Store v3/v4 v2931/v2942, loading screen v2938, plates-vip v2940, rank tag v2936, Christmas v2890/v2903, trainer story-shot fix v2945, trainer rest spot v2947, NotifyService / opt-in error fixes v2948-v2949). **Launch gate PASSED 7 Dec ~18:10 UTC on v2945** (v2947-v2949 add only the trainer spot + 2 small error fixes, each Play-tested, 0 errors) (fresh player intro -> tutorial -> GS1 -> Benny -> Beach, funnel 01-13, 0 errors client + server). After publish: read the Error report within the shift; owner's ads wait on this build.
 - [x] (7 Dec ~18:40 UTC, v2947: rest spot moves beside you off the camera line, free-spot checks; Decisions 7 Dec ~17:30) (found 7 Dec 18:05 UTC, fresh run) Arriving at the Beach after beating Benny (Coral's "Beat Benny? Cute."), your trainer stands on the camera -> you line for a few seconds: a big 30% gold ghost over the bottom-middle. Make the follow spot after a teleport / GO TO land beside-behind (out of the camera line), not straight behind.
 - [x] (7 Dec 17:30 UTC: done by studio-queue in v2872, Decisions 6 Dec ~21:53) (found 7 Dec, live v2871) Live fixes: (1) TOO HEAVY toast shows two maxes ("up to 155 lb here ... your max 135"): one number only; (2) zoomed-out camera goes through the starter gym ceiling (sky + roof beam inside); (3) Coach Dex's portrait is a blue square for ~20 s on first join: preload it. Check the studio-queue result before redoing.
@@ -160,6 +162,8 @@ Owner, 5 Dec 2026: "Become me, the founder of the game. I will be gone for a wee
 - [ ] Use only ad credit already in the account; Claude never types card or payment details. If there's no credit, it goes to "Owner when back".
 
 ## Owner when back (money / accounts: Claude does not do these)
+- End the hung GYM ARC Studio (Task Manager) and reopen it; Claude may not open or restart Studio.
+- Ads: live D1 is 5-8% (gate 10%). Start the 300 USD only after the v2949+ build is published and its D1 has been read.
 - Typing payment details for ad credit.
 - Anything that spends Robux or real money; new paid products at prices above 549.
 

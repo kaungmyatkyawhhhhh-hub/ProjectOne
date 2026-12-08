@@ -3138,3 +3138,22 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Shared/UI/LimitedShop (buildBooth lights, frameCamera hold + framing, saveCamera/restoreCamera). Record: Art/StorePasses/patch_v12n.lua (v12p). Shots: Screenshots/store_v12_2026-12-07/v12p_* (844x390, 1366x768, 1920x1080, each next to the in-world avatar + stand; before/after 844).
 - **Checked:** Play: Ambient 2a2c36 / exposure 0 held while open; after close the world is back (#8794AE, the zone's exposure, camera Custom). The "empty bottom third" was Studio's viewport below the 844x390 test rect; the window's Root fills the phone rect.
 - **Don't:** set studio lighting only once when a screen opens (the mood/day-night scripts overwrite it); judge phone shots outside the TestPhoneSize rect.
+
+## 2026-12-08: Saturday waves 3-4 are items, not titles; live data read (scheduled founder shift, no Studio)
+- **Decision:**
+  - 26 Dec wave = the Frost Giant SKIN (free, +5% EXP while worn).
+  - 2 Jan wave = Sparkler Dumbbells GEAR (300 canes).
+  - Both titles are dropped.
+  - The 300 USD of ads should wait for the new build's D1.
+- **Reason:**
+  - Titles are no longer rewards (owner, 7 Dec).
+  - Each Saturday should be a new KIND of item (aura, trainer, skin, gear).
+  - Live D1 is 5-8% against the 10% ads gate.
+- **Where:** [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]], the event design table, [[Founder queue]].
+- **Checked:**
+  - Creator Hub retention and Error report: no new script errors on live.
+  - The 7 Dec spike = the NotifyService flood, already fixed in v2949.
+  - Studio was hung all shift (Not Responding), so nothing was built.
+- **Don't:**
+  - Give the sparkler gear body / lift FX (that is North Star's exclusive).
+  - Restart or open Studio yourself.
