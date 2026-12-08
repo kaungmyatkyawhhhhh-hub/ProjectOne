@@ -1,0 +1,21 @@
+{
+ "STAR_BLADE_regions_pct": {
+  "gold": 66,
+  "white": 21,
+  "ice": 13
+ },
+ "SHOCKWAVE_RING_iou": 0.945,
+ "VORTEX_iou": 0.977,
+ "VORTEX_pts": 50,
+ "VORTEX_regions_pct": {
+  "red": 58,
+  "gold": 32,
+  "ice": 9,
+  "white": 1
+ },
+ "STAR_FLASH_iou": 0.909,
+ "SPARK_STREAK_iou": 0.872,
+ "STAR_BLADE_iou": 0.969,
+ "STAR_BLADE_top_iou": 0.788,
+ "VORTEX_side_iou": 0.83
+}

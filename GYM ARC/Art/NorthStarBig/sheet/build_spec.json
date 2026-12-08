@@ -1,0 +1,7 @@
+{"source":"Gemini 2026-12-08, chat 'North Star VFX Sheet'","palette":{"gold":"#FFD45A","red":"#E0263A","white":"#FFFFFF","ice":"#A8E6FF"},
+"pieces":{
+"STAR_BLADE":{"L":3.2,"H":0.95,"T":0.24,"tris":184,"notch_center_pct":18.5,"notch_span_pct":16,"tip_drop_pct":26.5,"regions":{"gold":65,"white":20,"ice":15}},
+"SHOCKWAVE_RING":{"D":8.0,"T":0.35,"tris":256,"inner_pct":76,"crests":8,"crest_out_pct":9.5,"regions":{"ice":55,"gold":25,"red":12,"white":8}},
+"VORTEX":{"D":2.6,"T":0.22,"tris":272,"arms":4,"turn_deg":270,"core_pct":18,"ice_outer_pct":36,"regions":{"red":52,"gold":24,"ice":14,"white":10}},
+"STAR_FLASH":{"D":3.0,"T":0.26,"tris":96,"points":8,"diag_pct":72,"valley_pct":24,"core_pct":34,"regions":{"gold":48,"white":27,"red":25}},
+"SPARK_STREAK":{"L":1.2,"H":0.26,"T":0.14,"tris":32,"ice_tip_pct":24,"regions":{"gold":45,"ice":35,"white":20}}}}

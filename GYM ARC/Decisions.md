@@ -3293,3 +3293,20 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Workspace.Gym.NorthStarStandV6 / NorthStarStand; backups ServerStorage.NS_v6_Snapshot_8Dec, NS_v7_Removed; kit ServerStorage.NorthStarStandV7Kit (asset 96833043441668). Vault `Art/NorthStarStand/v7/` (install_v7.luau, layout_v7.md), AuraStandClient.lua. Saved v3149.
 - **Checked:** MapAudit CLEAN (V6 + stand). Play daytime: `play/v7/compare_after_a.jpg`, `compare_after_b.jpg`, `v7_day_spawn.jpg`, `v7_stats_close.jpg`.
 - **Don't:** put spawn spots (legends, events, onboarding) inside x -18..6 / z -61..-39; put the stand back on a wall.
+
+## 2026-12-08: North Star "Bigger and flashier" = an add-on (NorthStarBig) on top of north-star's v5 light aura (worker lift-fx)
+- **Decision:** a separate module `Shared.VFX.NorthStarBig`, attached by 3 small hooks in NorthStarFX (Attach in Build, LOD in `_apply`, Destroy). Idle: 6 star-blade wings fanned behind the upper back (about 3x body width, swaying on phase-offset keys), a big halo with a turning 8-point flare behind them, and 2 counter-rotating spiral vortexes at the hips. Bursts: `LiftKits.NorthStar` (Config `custom = "NorthStar"`). A rep plays a star flash, a crest shockwave ring and 6 sparks, and the wings flare; it replaces the default pop. A crit plays a giant flash and flare sprite, 2 rings and 16 sparks, and the wings flare wide; it returns false so north-star's star-crest critical still plays under it.
+- **Reason:** owner's direct call. Blade Ball limiteds read from across the map because of one huge silhouette (wings/blades) plus motion; ours was clean but small. An add-on keeps the v3145 clean base untouched.
+- **Where:**
+  - Art/NorthStarBig/:
+    - Gemini sheet + build_spec.json;
+    - regions.py (2D fit; IoU blade .97, ring .95, vortex .98, flash .91, spark .87);
+    - build_nsb.py (Blender);
+    - mesh asset 106547922437151;
+    - NorthStarBig.luau, NorthStarKit.luau, make_install.py → install_nsb.luau.
+- **Checked:** offline only: gates, renders side by side with the sheet (gate/compare_front_final.png). Not yet in Studio: installed in the lift-fx lock turn with the forge.
+- **Don't:**
+  - Don't make the pieces opaque. They are Neon at 0.3-0.55 transparency.
+  - Don't resize parts every frame (only when the scale changes). Use one BulkMoveTo per frame.
+  - Don't show it on more than 2 other wearers (crowd rule).
+  - Phones/others get 4 blades and no vortex blooms. LOD 1+ turns it off.
