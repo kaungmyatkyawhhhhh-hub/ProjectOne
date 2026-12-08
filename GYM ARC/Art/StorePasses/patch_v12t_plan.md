@@ -37,3 +37,9 @@ Owner items (8 Dec, via founder):
 - video_capture ~10 s with coins ticking on PASSES + AURAS, every tab switch, a live resize: no frame with unfitted or
   blinking text (frame-diff per label crop).
 - Mock vs Blade Ball: Art/UIKit/flat_8dec/mock_vs_bladeball.png; in-game crop beside it at 844 and 1920.
+
+## Added 8 Dec (founder)
+- Buy/Gift = flat kit v3 (Art/UIKit/flat_8dec/ids.md "v3 = INSTALL SET"). Gift word hidden when it would render under ~9 px; icon grows.
+- Picked card: outline + HeroSoftGlow (81131895241307, Rect 72,72,184,184) tinted, slow pulse.
+- Sweep: StoreClient ~2071 green Owned tick on pass icons, ~2197 red dot on the AURAS tab: thin-ring circles -> drawn tick / kit badge.
+- Scope split with ui-polish: they own Kit.Tag/Badge/Chip/PricePill/RarityTag/Theme; I own Kit.Fit, Slab, SetSlabStyle, SlantTag, GiftTile, Config.UI robux + Pieces robux ink.
