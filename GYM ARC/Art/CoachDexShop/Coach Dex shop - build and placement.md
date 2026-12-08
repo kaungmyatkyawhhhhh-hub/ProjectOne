@@ -48,3 +48,22 @@ Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. 
   - x 30.5 is beside the shop's window end and lights the counter end.
   - Shots: shots/after_front_v2.jpg, shots/spawn_view_v2.jpg.
 - No 3rd bay: there's no wall room. Door side: the 6-stud doorway gap leaves 0.15 studs. Window side: about 1.5 studs to the owner's plant (x ~31.2), then the TrashCan (34.4) and the GymCat bed (36.2). The shop is 18.3 studs wide, about 2x the old 9.3-stud desk.
+
+## 3D sign (8 Dec, owner on the flat SurfaceGui plaque: "this is very placeholder"; saved v3207)
+- `build_dexsign.py` → DexSign.glb, Open Cloud Model **129613189871735**: 16 meshes, 6,578 tris. It has:
+  - extruded LuckiestGuy letters "COACH DEX" with a gold face, an orange return and a dark outline layer;
+  - a steel banner backer with pointed ends, a chamfered lighter-steel edge and hex bolts;
+  - a red weight-plate emblem (rims, hub, hole, bolts) breaking the left edge;
+  - 39 Neon marquee bulbs on sockets along the top and bottom edges;
+  - 2 ceiling rods with clamps and ceiling plates (rods reach the ceiling at y 16, checked by raycast);
+  - a separate services plate hung under it, with raised cream Arial Black letters.
+- Shop mesh rebuilt without the flat plaque: Model **82536792660118**.
+  - The old meshes are in RemodelBackup.DexShop_8Dec.Meshes_v1_plaque.
+  - The SurfaceGui face is backed up as SignFace_flat_v1.
+- Studio: `CoachDexShop.CoachDexSign` (pivot at the bottom-centre, facing -Z), placed with BoardPlacer (proxy island + IslandSpawn in the hall). It has one warm PointLight (SignLight) and the attributes Floating (hangs from rods) and PartOf.
+- Checks:
+  - Grey-box render (gate/sign_grey.png) still reads as a made object.
+  - Raycasts from the spawn eye to 4 points on the sign are clear.
+  - It renders in Play.
+- Shots: shots/sign3d_closeup.jpg, sign3d_spawn.jpg, sign3d_front.jpg, sign3d_play.jpg.
+- Still owed: the Gemini sheet + silhouette gate when Chrome is back (built from my own spec + front elevation).

@@ -182,8 +182,7 @@ def build():
 
     # ---- sign plaque above the awning, close to the wall (the words go on a SurfaceGui part in Studio); it clears
     # the hall's wall garland (world z -4.25..-5.35) by 0.1 and stands on the unit's cornice front, above the awning
-    box("Board", -8.2, 8.2, -2.2, -1.9, 11.0, 14.4)
-    box("Gold", -8.4, 8.4, -1.9, -1.81, 10.85, 14.55)      # gold rim, its back on the cornice's front face
+    # (8 Dec, owner: "this is very placeholder": the flat plaque is gone; the sign is its own model, build_dexsign.py)
 
     # ---- Christmas: pine garland along the awning edge (faceted tube, dark/light runs), bows, 3 presents
     seg = 18

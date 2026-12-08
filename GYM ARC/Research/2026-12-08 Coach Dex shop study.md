@@ -89,3 +89,28 @@ Assumes a 5-stud avatar, counter ~3.5 studs high, storefront 24-28 studs wide on
 - [Game Developer: how to make low poly look good](https://gamedeveloper.com/design/how-to-make-low-poly-look-good)
 - [80.lv: Emek Can Ozben low poly environment](https://80.lv/articles/emek-can-ozben-low-poly-environment)
 - [Rocketbrush: low poly art in games](https://rocketbrush.com/blog/low-poly-art-in-games)
+
+## Sign study (8 Dec, owner: the flat dark rectangle + gold border + text sign is "very placeholder")
+Real shop signs:
+- **Channel letters:** each letter is its own 3D box, with a coloured face, a deeper "return" side in a darker tone and a trim cap round the face edge. Usually lit from the front (or a backlit halo). Mounted on a raceway or backer panel.
+- **Backer panels:** shaped aluminium with visible fixings, never a plain slab.
+- **Marquee signs:** a row of exposed bulbs round the edge (the classic theatre / old-school iron-gym look). LED bulbs today.
+- **Gym and fitness storefronts:** chunky front-lit letters plus a smaller secondary line for the services.
+
+Sources:
+- [FASTSIGNS channel letters](https://www.fastsigns.com/products/exterior-signage/channel-letter/)
+- [Yellowpop channel letter tips](https://www.yellowpop.com/blogs/news/design-tips-for-creating-stand-out-channel-letter-storefront-signs)
+- [Frontsigns marquee signs](https://www.frontsigns.com/?p=72965)
+- [Signs of the Times, marquee bulbs inside channel letters](https://www.nxtbook.com/nxtbooks/STMG/sott_201708/index.php?startid=52)
+
+Roblox:
+- Roblox's own [neon sign tutorial](https://create.roblox.com/docs/tutorials/use-case-tutorials/modeling/create-neon-signs) builds a shaped backboard + border and imports **3D text as a mesh**. Studio has no 3D text, so the good sims model it outside Studio.
+- A SurfaceGui on a flat plate is the tell of a placeholder.
+
+**Rules for our sign:**
+1. Letters are a real extruded mesh: gold face, darker orange return, dark outline layer behind them (our outlined-text look in 3D).
+2. Shaped steel backer with a chamfered edge in a lighter steel and hex bolts. The silhouette is a banner with pointed ends and a weight-plate emblem breaking the left edge.
+3. Marquee bulbs along the straight top and bottom edges: Neon, one soft PointLight for the whole sign.
+4. It hangs for real: ceiling rods with plates, clamps on the backer.
+5. The services line is a separate smaller plate hung under it, with raised cream letters.
+6. Grey-box test: with the colours removed, the silhouette, depth, bulbs, bolts and emblem must still read as a made object.

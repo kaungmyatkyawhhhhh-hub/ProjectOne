@@ -3576,3 +3576,25 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - don't measure the bench with the menu up (the camera is 70 studs away and every rig is hidden, so it reads a fake 0.03 ms);
   - don't call `DragonAura.Init()` from a test console;
   - don't go back to Clone/Destroy per spark.
+
+## 2026-12-08: Coach Dex sign = a modelled hanging marquee sign, not a SurfaceGui plaque (owner: "this is very placeholder", worker dex-shop, saved v3207)
+- **Decision:** The flat dark plaque + SurfaceGui words are replaced by `CoachDexShop.CoachDexSign`, a Blender mesh (Model 129613189871735) with:
+  - 3D "COACH DEX" letters (gold face, orange return, dark outline);
+  - a shaped steel banner backer with a chamfered edge and bolts;
+  - a weight-plate emblem breaking the left edge;
+  - Neon marquee bulbs and one soft light;
+  - ceiling rods;
+  - a separate services plate with raised letters.
+
+  The shop mesh was rebuilt without the plaque (Model 82536792660118).
+- **Reason:** A SurfaceGui on a flat plate is a grey-box tell. Real shop signs are channel letters on shaped backers, with marquee bulbs for the old-school gym look (study in Research/2026-12-08 Coach Dex shop study.md).
+- **Where:** workspace.Gym.StarterGym.Props.CoachDexShop.CoachDexSign. Files in Art/CoachDexShop (build_dexsign.py, build note, shots). The old pieces are in ServerStorage.RemodelBackup.DexShop_8Dec.
+- **Checked:**
+  - Grey-box render passes.
+  - The spawn line of sight is clear.
+  - The rods reach the ceiling.
+  - It renders in Play.
+  - Close-up, front and spawn shots taken.
+- **Don't:**
+  - Don't go back to text-on-a-plate for shop signs. Signs are modelled: letters, backer, fixings.
+  - Don't hang lamps in x 11.5..27.5 at z -9.3 in front of it.
