@@ -243,7 +243,7 @@ function NorthStarFX.Build(character: Model, opts)
 		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = NorthStarFX.Images.ribbon, Enum.TextureMode.Wrap, 2.5 * k, 0.5
 		b.Width0, b.Width1, b.FaceCamera, b.Segments = SPEC.pathW * k, SPEC.pathW * k, true, 1
 		b.LightEmission, b.LightInfluence, b.Brightness = 1, 0, 1.4
-		b.Color = cseq(GOLD, SNOW)
+		b.Color = cseq(GOLD, C("#FFE6A0"))
 		b.Parent = aP
 		table.insert(self._pathBeams, b)
 		if not reduced then
@@ -264,7 +264,7 @@ function NorthStarFX.Build(character: Model, opts)
 	for i = 1, (if reduced then 1 else 2) do
 		local hw = 0.22 * kb
 		local a0, a1 = att(aS), att(aS)
-		local col = if i == 1 then cseq(WHITE, C("#FF4D5E"), C("#FF2A3D")) else cseq(WHITE, GOLD, ICE)
+		local col = if i == 1 then cseq(WHITE, C("#FF4D5E"), C("#FF2A3D")) else cseq(C("#FFF3C4"), GOLD, C("#FF8A3D")) -- (8 Dec) warm all the way: pale white/ice at low alpha read as grey paper on a dark floor
 		self._spirals[i] = { a0 = a0, a1 = a1, hw = hw, tr = trail(a0, a1, NorthStarFX.Images.ribbon, 0.8, col, 0) }
 	end
 	local body = anchorPart("NS_Body", Vector3.new(ext.X * 0.9, ext.Y * 0.85, math.max(ext.Z, ext.X * 0.6)))
@@ -353,7 +353,10 @@ function NorthStarFX.Build(character: Model, opts)
 		if hand and hand:IsA("BasePart") and #self._trails < 2 then
 			local lowY = if handName:find("Arm") then -hand.Size.Y * 0.45 else 0
 			local t0, t1 = own(att(hand, Vector3.new(0, lowY + 0.14 * k, 0))), own(att(hand, Vector3.new(0, lowY - 0.14 * k, 0)))
-			local tr = own(trail(t0, t1, NorthStarFX.Images.trailA, 0.4, cseq(SNOW, RED, ICE), 0))
+			-- (8 Dec) the hard-edged trailA strips read as grey paper on the back: soft ribbon, warm gold-to-red, and only
+			-- drawn when the hand really moves (MinLength), not as still slabs on an idle pose
+			local tr = own(trail(t0, t1, NorthStarFX.Images.ribbon, 0.35, cseq(C("#FFE6A0"), RED, C("#B0122A")), 0))
+			tr.MinLength = 0.3
 			table.insert(self._trails, tr)
 		end
 	end

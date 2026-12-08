@@ -3278,3 +3278,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - ids.json; install_forge.luau swaps the PlateForgeUI moment section by text.
   - Study: Research/forge_moment_study_2026-12-08.
 - **Don't:** use a ViewportFrame or a full-screen input catcher (repeat buys must go through); repeat the reveal in a toast.
+
+## 8 Dec: North Star aura, light only, no green (owner: "why my aura look so bad")
+- **Decision:** the North Star lift kit is `lightOnly` (no ForceField aura shells, no speed-lines mesh while lifting). No green anywhere on North Star: ice #A8E6FF where green was, ground ring red, lift floor glow red, crack deep red. Beams max 60% opacity, Brightness 1.4, narrower (pathW 0.42). Trails Brightness 1.4, start ≥30% see-through. Body spiral 2 and path warm gold (pale white/ice at low alpha read as grey paper). Hand trails use the soft ribbon texture, gold→red, MinLength 0.3 (no still slabs).
+- **Reason:** the owner's shot showed a solid teal belt (inner ForceField shell, AuraInner green), a pink swoosh (outer shell) and pale strips (SpeedLines mesh + hard-edged trailA hand trails), plus a green ring. Blade Ball's look is soft gradient-alpha light, never a flat fill.
+- **Where:** `ReplicatedStorage.Shared.Config.LiftFX` (NorthStar), `Shared.VFX.LiftFX` setDrive, `Shared.VFX.NorthStarFX`; vault `Art/LiftFX/`, `Art/NorthStar/NorthStarFX.luau`. Saved v3145.
+- **Checked:** Play, same 3/4 back angle as the owner's shot: `Art/NorthStar/play/fix_8dec/aura_before_after.jpg`, `aura_vs_bladeball.jpg`. Console clean.
+- **Don't:** bring back mesh shells or white/ice low-alpha ribbons on this aura; no green on North Star.
