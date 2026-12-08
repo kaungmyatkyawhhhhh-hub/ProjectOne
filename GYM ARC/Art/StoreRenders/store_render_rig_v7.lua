@@ -46,6 +46,8 @@ for _, d in ipairs(m:GetDescendants()) do
 		or d:IsA("Highlight") or d:IsA("Light") or d:IsA("Animator") then d:Destroy() end
 end
 for _, a in ipairs(m:GetChildren()) do if a:IsA("Accessory") and a.AccessoryType ~= Enum.AccessoryType.Hair then a:Destroy() end end
+-- (tested 8 Dec) worn gear (North Star gauntlets etc.) lives in a "Cosmetics" folder, not in Accessories
+if m:FindFirstChild("Cosmetics") then m.Cosmetics:Destroy() end
 m:FindFirstChildOfClass("Humanoid").DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 for _, d in ipairs(m:GetDescendants()) do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false end end
 local head = m:FindFirstChild("Head")
@@ -129,15 +131,34 @@ local cam = workspace.CurrentCamera
 cam.CameraType = Enum.CameraType.Scriptable
 cam.FieldOfView = 30
 R.frame = "bust"
+-- (tested 8 Dec) "bust" = the heroic 3/4: 28 degrees to the side, camera at chest height looking a little up; it reads far
+-- more premium than straight-on (see Screenshots/2026-12-09 store real renders/rig_test_*.jpg). "front" = straight on.
 local function aim()
 	if R.frame == "full" then
 		cam.CFrame = CFrame.lookAt(c + Vector3.new(0, 0.6, 19), c + Vector3.new(0, 0.2, 0))
+	elseif R.frame == "front" then
+		cam.CFrame = CFrame.lookAt(c + Vector3.new(0, 2.0, 15), c + Vector3.new(0, 1.5, 0))
 	else
-		cam.CFrame = CFrame.lookAt(c + Vector3.new(0, 2.2, 13), c + Vector3.new(0, 1.7, 0))
+		local eye = c + CFrame.Angles(0, math.rad(-28), 0):VectorToWorldSpace(Vector3.new(0, 0.2, 14))
+		cam.CFrame = CFrame.lookAt(eye, c + Vector3.new(0, 1.9, 0))
 	end
 end
-R.aim = aim
+R.aim = function() aim() end
 aim()
+-- (tested 8 Dec) the game's camera script takes the camera back every frame: pin ours after it
+pcall(function() RunService:UnbindFromRenderStep("StoreCam7") end)
+RunService:BindToRenderStep("StoreCam7", Enum.RenderPriority.Last.Value + 5, function()
+	cam.CameraType = Enum.CameraType.Scriptable
+	cam.FieldOfView = 30
+	aim()
+end)
+-- (tested 8 Dec) the Christmas blizzard (Camera.BlizzardSnow) is switched back on by its script: hold it off every frame.
+-- Never blanket-disable workspace emitters: the aura's own particles live in workspace.AuraLocal.
+if R.snowConn then R.snowConn:Disconnect() end
+R.snowConn = RunService.RenderStepped:Connect(function()
+	local s = cam:FindFirstChild("BlizzardSnow")
+	if s then for _, e in ipairs(s:GetDescendants()) do if e:IsA("ParticleEmitter") and e.Enabled then e.Enabled = false; e:Clear() end end end
+end)
 
 local function clearAura()
 	if R.h then pcall(function() R.h:Destroy() end); R.h = nil end
@@ -194,6 +215,8 @@ end
 function R.done()
 	clearAura()
 	if R.hideConn then R.hideConn:Disconnect() end
+	if R.snowConn then R.snowConn:Disconnect() end
+	pcall(function() RunService:UnbindFromRenderStep("StoreCam7") end)
 	for _, p in ipairs(R.lights or {}) do p:Destroy() end
 	if R.bd then R.bd:Destroy() end
 	if R.m then R.m:Destroy() end
