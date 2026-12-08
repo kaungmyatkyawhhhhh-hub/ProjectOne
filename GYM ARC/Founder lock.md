@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: store-icons (founder: owner 'double click the Auto Rep buy button') | Since: 2026-12-08 17:00 UTC | Status: WAITING (founder order: after north-star, ui-polish) | Doing: StoreClient card Buy slabs open the prompt in one click
 Holder: armwrestle-ui (owner: Benny arm-wrestle camera to the ground / outside the building) | Since: 2026-12-08 16:56 UTC | Status: WAITING (end of queue: after north-star, ui-polish, store-pass-hero, gym-arc-make-the-plates, winter-gyms, plates-too-heavy) | Doing: patch ready (aim + wall clamp), then fresh-profile Benny test
 Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:54 UTC | Status: WORKING | Doing: NorthStarFX body ribbon (soft ends, one trail) + DragonAura path float/coil; Play bench/stand before-after
 Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads) | Since: 2026-12-08 16:54 UTC | Status: WAITING (end of queue: after north-star, ui-polish, store-pass-hero, gym-arc-make-the-plates, winter-gyms) | Doing: head award pills off (keep name + title); idle bars PlateLook.Best; live squat/deadlift/row/OHP + forced TOO HEAVY, phone shot
