@@ -111,7 +111,7 @@ Progress is logged under each item as it is done.
     - Each door carries its own skin, door card, frameless glass and mirror; on the GT and 2016 model the mirror's turn repeater too.
     - Cut with knife planes on the body panels only (the mirror is never split).
     - All built from the cars' own Blender files. Checked in renders at every angle; the 2016 model has a small, brief rub near the mirror mid-swing.
-  - **Doors so far:** 23 car models open their doors.
-    - Still without doors: 34 models. Most have no Blender file on this PC, so they need rebuilding from their import files first.
+  - **Doors so far:** 22 of the 57 car models on sale open their doors.
+    - Still without doors: 35 models (the CP9A's are built but off). Most have no Blender file on this PC, so they need rebuilding from their import files first.
     - The DBX is parked (messy mesh).
 
