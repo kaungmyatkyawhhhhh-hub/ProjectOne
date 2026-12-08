@@ -137,6 +137,7 @@ type Car = {
 	colour: Color3,
 	source: Light?, -- the box car's SpotLight: Customs colours it, so its colour is the car's
 	spots: { low: { SpotLight }, high: { SpotLight }, haze: { Beam }, glare: { ImageLabel } }?,
+	halos: { ImageLabel }?, -- (2026-12-08) the soft bloom in front of each lit headlight
 	near: boolean,
 	own: boolean,
 }
@@ -294,6 +295,49 @@ local function colourNow(c: Car): Color3
 	return c.colour
 end
 
+-- (owner, 2026-12-08: "the headlights looks so bad", the glow on the car) the lit lamp used to be the whole cover as one flat
+-- white Neon slab (a sticker, its cut edge showing). Now the cover stays nearly clear, the inner lamp glows a little
+-- softer, and a soft bloom (the street lamps' glow picture) sits just in front of each headlight, facing forward: from the
+-- front it reads as a real lit lamp, from the side it thins out, from behind it can't be seen
+local function makeHalos(c: Car)
+	local halos = {}
+	c.halos = halos
+	local fwd = c.root.CFrame.LookVector
+	for _, side in { "L", "R" } do
+		local ref = c.parts["HeadGlass" .. side] or c.parts["HeadCore" .. side]
+		if ref then
+			local s = ref.Size
+			local d = math.clamp(math.max(s.X, s.Y, s.Z) * L.HaloScale, L.HaloMin, L.HaloMax)
+			local plate = Instance.new("Part")
+			plate.Name = "LampHalo"
+			plate.Transparency = 1
+			plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow = false, false, false, false
+			plate.Massless = true
+			plate.Size = Vector3.new(d, d, 0.05)
+			plate.CFrame = CFrame.lookAt(ref.Position + fwd * L.HaloAhead, ref.Position + fwd * 10)
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1 = plate, ref
+			w.Parent = plate
+			local g = Instance.new("SurfaceGui")
+			g.Face = Enum.NormalId.Front
+			g.LightInfluence = 0
+			g.Brightness = L.HaloBrightness
+			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			g.PixelsPerStud = 40
+			g.Enabled = false
+			g.Parent = plate
+			local i = Instance.new("ImageLabel")
+			i.BackgroundTransparency = 1
+			i.Size = UDim2.fromScale(1, 1)
+			i.Image = L.HaloImage
+			i.ImageTransparency = 1
+			i.Parent = g
+			plate.Parent = ref.Parent
+			table.insert(halos, i)
+		end
+	end
+end
+
 local function applyBeam(c: Car, beam: string)
 	beam = CarLamps.shown(c.id, beam)
 	if c.beam == beam then
@@ -301,19 +345,31 @@ local function applyBeam(c: Car, beam: string)
 	end
 	c.beam = beam
 	local colour = colourNow(c)
+	-- (a model with no separate inner lamp: its cover is the lamp, so it glows more)
+	local coverOnly = c.parts.HeadCoreL == nil
 	if beam == "off" then
 		set(c, "HeadCore", 1)
 		set(c, "HeadGlass", 1)
 	elseif beam == "drl" then
 		set(c, "HeadCore", L.DrlCore, colour)
-		-- (a model with no separate lamp pieces: the cover glows softly instead)
-		set(c, "HeadGlass", if c.parts.HeadCoreL then 1 else L.DrlGlass, colour)
+		set(c, "HeadGlass", if coverOnly then L.DrlGlass else 1, colour)
 	elseif beam == "low" then
-		set(c, "HeadCore", 0, colour)
-		set(c, "HeadGlass", c.glass, colour)
+		set(c, "HeadCore", L.LowCore, colour)
+		set(c, "HeadGlass", if coverOnly then L.CoverOnlyGlass else c.glass, colour)
 	else
-		set(c, "HeadCore", 0, colour)
-		set(c, "HeadGlass", c.glass * L.HighGlass, colour)
+		set(c, "HeadCore", L.HighCore, colour)
+		set(c, "HeadGlass", (if coverOnly then L.CoverOnlyGlass else c.glass) * L.HighGlass, colour)
+	end
+	local lit = beam == "low" or beam == "high"
+	if lit and not c.halos then
+		makeHalos(c)
+	end
+	local halos: { ImageLabel } = c.halos or {}
+	for _, i in halos do
+		i.ImageTransparency = if beam == "high" then L.HaloHigh elseif lit then L.HaloLow else 1
+		i.ImageColor3 = colour
+		local g = i.Parent :: SurfaceGui
+		g.Enabled = lit
 	end
 	-- (tail and brake lamps, yours and other players': Driving, 2026-11-21)
 end

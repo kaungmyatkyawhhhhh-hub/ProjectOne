@@ -1614,13 +1614,68 @@ end
 
 -- tail lamps: off with the lights, dim red with them on, bright red while braking
 local TAIL_DIM, TAIL_BRAKE = Color3.fromRGB(150, 0, 6), Color3.fromRGB(255, 22, 22)
+-- (owner, 2026-12-08: the lamps' glow looked bad) a soft red bloom just behind each glowing tail lamp, facing back, like
+-- the headlights' (CarLamps.makeHalos): faint with the lights on, strong when braking
+local tailHalo: { [BasePart]: ImageLabel } = setmetatable({}, { __mode = "k" }) :: any
+local function haloFor(t: BasePart): ImageLabel?
+	local have = tailHalo[t]
+	if have then
+		return if have.Parent then have else nil
+	end
+	local m = t:FindFirstAncestorWhichIsA("Model")
+	if m and m.Name == "Skin" then
+		m = m.Parent :: Model
+	end
+	local root = m and (m :: Model).PrimaryPart
+	if not root then
+		return nil
+	end
+	local back = -root.CFrame.LookVector
+	local s = t.Size
+	local d = math.clamp(math.max(s.X, s.Y, s.Z) * 1.6, 0.7, 2.4)
+	local plate = Instance.new("Part")
+	plate.Name = "TailHalo"
+	plate.Transparency = 1
+	plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow = false, false, false, false
+	plate.Massless = true
+	plate.Size = Vector3.new(d, d * 0.7, 0.05)
+	plate.CFrame = CFrame.lookAt(t.Position + back * 0.08, t.Position + back * 10)
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = plate, t
+	w.Parent = plate
+	local g = Instance.new("SurfaceGui")
+	g.Face = Enum.NormalId.Front
+	g.LightInfluence = 0
+	g.Brightness = 2
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = 40
+	g.Parent = plate
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	i.Size = UDim2.fromScale(1, 1)
+	i.Image = Config.Lamps.HaloImage
+	i.ImageColor3 = Color3.fromRGB(255, 30, 24)
+	i.ImageTransparency = 1
+	i.Parent = g
+	plate.Parent = t.Parent
+	tailHalo[t] = i
+	return i
+end
 local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boolean, braking: boolean)
 	for _, t in tails do
 		local off = t:GetAttribute("TailOff") :: number?
 		if off then
-			-- a glowing copy over the model's own lamp: gone when the lights are off
+			-- a glowing copy over the model's own lamp: gone when the lights are off. (2026-12-08) dimmer with only the lights
+			-- on (it read as a flat red sticker), the bloom carries the glow
 			t.Color = if braking then TAIL_BRAKE else TAIL_DIM
-			t.Transparency = if not lightsOn and not braking then 1 elseif braking then off * 0.3 else off
+			t.Transparency = if not lightsOn and not braking then 1 elseif braking then off * 0.3 else math.max(off, 0.5)
+			local lit = lightsOn or braking
+			local h = if lit or tailHalo[t] then haloFor(t) else nil
+			if h then
+				h.ImageTransparency = if braking then 0.2 elseif lit then 0.72 else 1
+				local hg = h.Parent :: SurfaceGui
+				hg.Enabled = lit
+			end
 		else
 			-- the lamp itself (our own bodies): darker when off
 			t.Color = if braking then TAIL_BRAKE elseif lightsOn then TAIL_DIM else Color3.fromRGB(60, 0, 4)

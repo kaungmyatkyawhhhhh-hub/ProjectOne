@@ -82,4 +82,16 @@ Progress is logged under each item as it is done.
   - **Play can't run on this PC** (Studio + Play run out of memory; the game scripts time out and the MCP loses the game). None of the synced code showed an error at startup. Not driven: doors in use, flames, ECU screen, colour wheel, the lights at night.
   - **Optima Werkz:** the streets are there; both buildings are built by the game in Play, so in Edit they are empty pads.
   - **Green Auto:** built and matching the photos (white fascia, green lettering, open shed, luxury cars nose-out). It is pushed back from the road on a raised slab because the map's roads are drawn wider; picture `2026-12-08 Green Auto showroom (Studio).jpg`.
+- **8. Lights, first pass (8 Dec, v2585; owner: the bad part is "Glow on the car"):**
+  - Headlights, in `CarLamps.applyBeam` / `makeHalos` (numbers in `Config.Lamps`):
+    - The cover is nearly clear (LowGlass 0.9; was 0.62, a flat white slab).
+    - The inner lamp glows a little softer (LowCore 0.3, HighCore 0.15).
+    - A soft bloom sits just in front of each lit headlight, facing forward (street-lamp glow picture 83825952241880, HaloScale 2.1, studs 0.9-3.2).
+    - Models with only a cover keep it glowing (CoverOnlyGlass 0.6).
+  - Taillights, in `Driving.tailsLook` / `haloFor`:
+    - Lights on: the red shell is softer (at least 0.5 see-through).
+    - A red bloom behind each lamp: faint with the lights on, strong when braking. Other players' cars too.
+  - Turn signals: the new imports' lamp parts were fixed the same morning (they were grey plastic), so they flash amber like the rest.
+  - Checked: side by side at night in Edit (CT9A, Huracán, R8: old vs clear vs clear + bloom).
+  - **Not seen in Play:** this PC can't run Play with the place open.
 

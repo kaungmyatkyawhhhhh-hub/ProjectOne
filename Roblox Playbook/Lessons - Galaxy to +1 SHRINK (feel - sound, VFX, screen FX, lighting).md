@@ -1241,3 +1241,12 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Fix:** a rich PBR recipe. Veins are smooth tapered tubes in the NORMAL map, laid along the limb (the body UVs run image-Y along the limb). A colour depth gradient goes from deep in the hollows to light on the highs, with a faint subsurface tint along the veins. Roughness splits wet gloss on the highs and veins from matte frost in the hollows. Frost Titan comes first, shown as old | smooth | rich before rolling out.
 - **Rule:** never answer "this texture is ugly" with "no texture". Premium = relief + gradient + material that follow the body; cheap = drawn lines, noise, or flat paint. Also, never judge or report a skin frame before its maps have loaded (preload the maps).
 
+## 2026-12-08 City Legends: car headlights looked bad (glow on the car)
+- **What felt bad:** at night a lit headlight was the whole lamp cover drawn as one flat white Neon slab, 62% solid: like a sticker, with its jagged cut edge showing.
+- **Cause:** the glow was put on the big surface (the cover) instead of reading as a small bright source with bloom. On many models the inner lamp part is nearly as big as the cover, so a clear cover alone still left a flat slab.
+- **Fix:**
+  - Cover nearly clear (0.9); the inner lamp a little soft (0.3 low beam, 0.15 high).
+  - A soft bloom picture on a small plate just in front of each lamp, facing forward (SurfaceGui, LightInfluence 0). Taillights get the same in red: faint with the lights on, strong when braking.
+  - Tried side by side at night in Edit (3 settings x 3 cars) before choosing.
+- **Rule:** a light source reads real as "small bright core + soft bloom", never as a large flat emissive surface. Compare settings side by side at night before picking one.
+
