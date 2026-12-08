@@ -1,0 +1,67 @@
+-- JoinGroupClient (9 Dec 2026, owner: "they have join group button at the top" / "just never disappears"): a small JOIN
+-- GROUP button at the top centre, under Roblox's top bar, for everyone who is not in Myanmar Builders Club
+-- (Config.Members.GroupId). Our kit art: the flat green Kit.Slab (the approved buy-slab piece) with the drawn gift icon, and a
+-- gold Kit.SlantTag "FREE" on its top-right edge. A tap = Roblox's own join prompt, then MembersService "Recheck" (the
+-- welcome gift + the Members Gym doors), then ONE toast. Never a popup by itself. Hidden only during the tutorial and for
+-- members (it goes the moment GroupMember turns true). Sizes in mockup px inside a Kit.Root (one UIScale), so its shape is
+-- the same on a phone, a PC and an ultrawide.
+local GroupService = game:GetService("GroupService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Members = require(Shared.Config.Members)
+local Kit = require(Shared.UI.Kit)
+local Theme = require(Shared.UI.Theme)
+local UIBus = require(Shared.UI.UIBus)
+local Notify = require(Shared.UI.Notify)
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local remote = Remotes:WaitForChild("Members", 60) :: RemoteFunction
+if not remote then return end
+
+local player = Players.LocalPlayer
+local W, H = 132, 30 -- mockup px (844x390 base)
+
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "JoinGroup", false, true, 6
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local root = Kit.Root(gui, "Root")
+local holder = Instance.new("Frame")
+holder.Name, holder.BackgroundTransparency, holder.AnchorPoint = "Holder", 1, Vector2.new(0.5, 0)
+holder.Size = UDim2.fromOffset(W, H)
+holder.Parent = root
+local button = Kit.Slab("Green", { Name = "JoinGroup", Size = UDim2.fromScale(1, 1), Parent = holder }, { icon = "gift", text = "JOIN GROUP", iconScale = 1.1 })
+local free = Kit.SlantTag("FREE", "Gold", { Name = "Free", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 8, 0, 0),
+	Size = UDim2.fromOffset(40, 15), ZIndex = 8, Parent = holder })
+free.Rotation = 0
+-- under the top bar, centred (Kit.OnTopbar re-places it when the bar or the scale changes)
+Kit.OnTopbar(function()
+	holder.Position = UDim2.new(0.5, 0, 0, Kit.UnderTopbar(root, 6))
+end)
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function isMember(): boolean return player:GetAttribute("GroupMember") == true end
+local function refresh()
+	holder.Visible = not isMember() and not UIBus.TutorialRunning() and player:GetAttribute("WindowOpen") ~= true
+end
+
+local busy = false
+button.Activated:Connect(function()
+	if busy or isMember() then return end
+	busy = true
+	pcall(GroupService.PromptJoinAsync, GroupService, Members.GroupId)
+	local ok, yes = pcall(remote.InvokeServer, remote, "Recheck")
+	busy = false
+	if ok and yes then
+		Notify.Reward("WELCOME TO THE GROUP!", "Free gift claimed + Members Gym open (+10% gains)", "gift", Theme.Colors.Gold, "QuestClaim", "members")
+	end
+	refresh()
+end)
+
+player:GetAttributeChangedSignal("GroupMember"):Connect(refresh)
+player:GetAttributeChangedSignal("WindowOpen"):Connect(refresh)
+UIBus.TutorialChanged.Event:Connect(refresh)
+refresh()
+-- (the tutorial flag comes after the save loads, and a new player's intro runs before it: check again for a while)
+for _ = 1, 30 do task.wait(2) refresh() end

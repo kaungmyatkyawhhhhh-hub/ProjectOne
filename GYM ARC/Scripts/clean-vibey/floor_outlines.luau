@@ -2,12 +2,15 @@
 -- Starter Gym (+ back hall), like Winter Arc's white/yellow floor frames. Run in the Edit datamodel. Builds
 -- Workspace.Gym.StarterGym.CleanVibey.FloorOutlines (re-run = rebuilt). Never moves a machine or any owner piece.
 -- Strips: 0.2 wide, 0.06 tall, sitting ON the floor (their bottom on the floor top: no shared visible face, no flicker),
--- dim warm Neon (owner 8 Dec: bright Neon blows out), no collide / query / touch / shadow. A strip that would cut into
+-- matte brushed-gold Metal (no Neon), no collide / query / touch / shadow. A strip that would cut into
 -- another part is pushed out up to 3 times, else left out (logged).
 local MODE = "BUILD" -- "BUILD" | "REMOVE"
 local BOX = { x0 = -46, x1 = 45, z0 = -126, z1 = 14 } -- the Starter Gym + back hall (GymMoodClient's box)
 local PAD, W, H = 1.4, 0.2, 0.06
-local COLOR = Color3.fromRGB(168, 150, 108) -- dim warm white: Neon reads as a soft cream line, not a white blob
+-- (owner 9 Dec: "not a copycat") NOT their glowing neon frames: a matte brushed-gold metal inlay, our brand gold, like the
+-- metal floor trims of a premium gym. It catches the light; it does not glow.
+local COLOR = Color3.fromRGB(184, 145, 63)
+local MATERIAL = Enum.Material.Metal
 
 local gym = workspace.Gym.StarterGym
 local old = gym:FindFirstChild("CleanVibey") and gym.CleanVibey:FindFirstChild("FloorOutlines")
@@ -89,7 +92,7 @@ local function strip(name, x0, z0, x1, z1)
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	part.Material = Enum.Material.Neon
+	part.Material = MATERIAL
 	part.Color = COLOR
 	part.Size = size
 	part.CFrame = cf
