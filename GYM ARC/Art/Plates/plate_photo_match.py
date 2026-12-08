@@ -11,7 +11,7 @@ src = src.split("d, t = SIZES[LB]")[0]
 sys.argv = [sys.argv[0]]
 exec(compile(src, "plate_gates_v2", "exec"))
 OUT = os.path.join(HERE, "check")
-FORGED = {100: "#B4562A", 120: "#C9D0DA", 140: "#E3A81B", 160: "#4F72C2", 180: "#B3122B", 200: "#1A9FD0", 220: "#6B3FD0", 240: "#4F6130"}
+FORGED = {100: "#C2501A", 120: "#C9D0DA", 140: "#E8A80F", 160: "#1F55D6", 180: "#C8102E", 200: "#0FA3E0", 220: "#6A2FE0", 240: "#5A7A22"}
 FS = {}
 for k, (lb, d) in enumerate(((100, 2.5), (120, 2.58), (140, 2.66), (160, 2.74), (180, 2.82), (200, 2.9), (220, 2.98), (240, 3.06))):
     FS[lb] = (d, round((0.080 + 0.003 * k) * 2.4 * 1.05, 4))

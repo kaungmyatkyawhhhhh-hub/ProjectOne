@@ -34,8 +34,8 @@ SPECK = {65: (46, 196, 182), 100: (232, 186, 60)}           # (bumpers in the fl
 # 100-240 are now the SAME moulded family as 5-45 (plate_mesh_v2.py, kind "forged"): solid colour, gold ink (dark on the
 # light silver / gold), raised GYM-ARC + weight. Richer than the bumpers: deeper colours on a metal-flake finish
 # (forged_metal.png 0.8). The swirl / speck / camo prints stay only on the old "grip" kind (no longer used).
-FORGED = {100: "#B4562A", 120: "#C9D0DA", 140: "#E3A81B", 160: "#4F72C2", 180: "#B3122B", 200: "#1A9FD0", 220: "#6B3FD0",
-          240: "#4F6130"}
+FORGED = {100: "#C2501A", 120: "#C9D0DA", 140: "#E8A80F", 160: "#1F55D6", 180: "#C8102E", 200: "#0FA3E0", 220: "#6A2FE0",
+          240: "#5A7A22"}
 # (7 Dec, owner on the solid v1: "now these weights look like they have no design but i like how they are reflecting") the
 # owner's own weight-band designs (6 Dec refs) go back on, over the reflective rich colour: 100 Rogue FLECK, 120-160 Fringe
 # marbled SWIRL, 180-220 FITNESS SPECKLE (black + light specks), 240 Ritfit woodland CAMO. Letters stay solid ink.
