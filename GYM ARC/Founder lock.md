@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: scheduled founder shift (8 Dec) | Since: 2026-12-08 13:28 UTC | Status: WORKING (Studio still frozen at start: get_studio_state times out; doing non-Studio queue items, retrying Studio during the shift)
+Holder: scheduled founder shift (8 Dec) | Since: 2026-12-08 13:28 UTC | Status: DONE 13:50 UTC (Studio hung the whole shift, never touched; did the live data read + Saturday waves 3-4 plan). Next in queue may take it once the owner restarts Studio.
 Holder: worker store-design (founder: hide snow over NORTH STAR preview + fit gift picker title at 7 sizes) | Since: 2026-12-07 21:20 UTC | Status: DONE (paused, waiting for Studio restart: frozen since 21:05, get_studio_state times out; nothing edited, last save v3121) | Next: apply Art/StorePasses/patch_v12q_snow_title.lua once Studio is back. Next in queue may take it.
 Holder: worker north-star (founder: stand v6g: drop header tiles, big + between boards, lighting check, softer aura rays) | Since: 2026-12-07 20:52 UTC | Status: BLOCKED 21:05 UTC: Studio frozen (not responding, 1 core busy) by my Edit-mode source scan; last save v3121 is safe, my v6g edits unsaved. Needs the owner to end + reopen the GYM ARC Studio. Nobody can use Studio until then.
 Holder: worker store-design (founder: NORTH STAR preview light + aura visible + use phone height, 3 sizes + stand compare) | Since: 2026-12-07 20:37 UTC | Status: DONE, saved v3121 (Edit, Test* clear, not published) | Done: booth key 9->3 + studio look held per frame (mood/day-night scripts were re-lighting it), aura framed above head, shots 844/1366/1920 vs in-world. Next in queue may take it.

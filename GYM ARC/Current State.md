@@ -1,12 +1,14 @@
 ---
 tags: [gymarc, handoff]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # GYM ARC: current state (read first, update last)
 
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
+**8 Dec 13:30 UTC founder shift: STUDIO IS HUNG** (Not Responding since 7 Dec 21:05; Claude may not restart it). Owner: end it in Task Manager and reopen GYM ARC; then re-apply north-star v6g + `Art/StorePasses/patch_v12q_snow_title.lua` on v3121 and PUBLISH. Live D1 is 5-8% (ads gate 10%): **hold the 300 USD of ads until the new build is live and its D1 has been read.** Live v2872 has no new script errors. Saturday waves 3-4 are now a Frost Giant SKIN (26 Dec, free) and Sparkler Dumbbells GEAR (2 Jan, 300 canes), queued. See [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]].
+
 **Owner, 7 Dec: about to spend 300 USD on ads. All DAU / conversion numbers so far (1,469 DAU, 0.24% payers) are BEFORE ads.** **Past peak (owner):** 150 USD of ads once gave 5k+ R$ a day, and it died after 3 weeks because no updates came. **Ship an update every week while the ads run.** Back then the game was cash-grabby and messy, and the like ratio dropped a lot; it has since been revamped. **Watch the like ratio as a guard rail during the push:** offers stay honest (real stock, real sums, no fake timers). Get the new first-buy items live before the ads start: PUMPED 39, AUTO + 2X EXP bundle 349, North Star limited (Creator Hub ids still needed). See [[2026-12-07 GYM ARC - Bundle, PUMPED entry pass, ads (sim + decision)]].
 
 **Founder shift 7 Dec 17:28-19:00 UTC: newest save = v2949 (NOT published). PUBLISH it from the main session (top of [[Founder queue]]):** launch gate PASSED on it (fresh player intro -> tutorial -> GS1 -> Benny -> Beach, funnel 01-13, 0 errors). It carries every worker save since v2872 plus: your trainer hides in story shots (was a gold ghost over you at Benny's call-out), he rests beside you instead of on the camera line, the daily-reminder sender no longer floods the Error report (416 of 416 new V2872 rows), NOTIFY ME re-checks before prompting. Live V2872 has no new script errors. See [[Decisions]] 7 Dec ~17:30.
