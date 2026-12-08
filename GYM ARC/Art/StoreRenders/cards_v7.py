@@ -11,7 +11,7 @@ AURA_COL = {"Inferno": (255, 59, 31), "BloodMoon": (220, 20, 40), "Void": (150, 
             "Galaxy": (120, 80, 255), "Royal": (170, 70, 255), "NorthStar": (255, 225, 140)}
 SKIN_COL = {"Inferno": (255, 90, 30), "Frostbite": (130, 200, 255), "BlackMarble": (200, 170, 90), "Patina": (60, 190, 150),
             "RoseGold": (255, 160, 150), "Zombie": (120, 220, 90)}
-S = 512
+S = 1024
 
 
 def background(c):
