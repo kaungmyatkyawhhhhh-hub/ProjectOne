@@ -81,3 +81,12 @@ What really happened, in order:
 3. A cheap 5-15 R$ boost button on the lift panel (like Mega Pump). This is honest monetization: a real timed boost.
 4. Spotting another player (social EXP bonus for both).
 5. A "followers" / show-off layer: record a lift clip, others react. A bigger feature; study first.
+
+## Owner's view (9 Dec)
+- Owner: "their game is lowkey clean and vibey". Why it reads that way:
+  - a dark, flat UI in few colours;
+  - phonk playing from minute 1 via an on-screen music player;
+  - one fantasy (gym influencer);
+  - one short coach line at a time.
+- Ours is busier: gold chrome on everything, many colours, many popups.
+- Takeaway for us: calmer HUD colours and a music player using licensed tracks from the Roblox audio library.
