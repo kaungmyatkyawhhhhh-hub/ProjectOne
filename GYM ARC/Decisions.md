@@ -3341,3 +3341,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - Where: StoreClient (buy, giftBtn, dressPass12), Kit.SetButton/Slab/GiftTile, LimitedShop stats. Saved v3167.
 - Checked: 7 sizes + live resize, shots v12u_*.
 - Don't: put a Buy word or second Buy on a card; don't assign StoreClient.Source (over 200k: use multi_edit).
+
+## 2026-12-08: North Star gets a serpent dragon (owner)
+- **Decision:** a low-poly North Star serpent dragon coils around the player as the aura centrepiece and replaces the wings. Wings v2 stays as the fallback behind Config.LiftFX northStarCentre.
+- **Reason:** owner: "wanna make north star have like a creature, like a north star serpent dragon". A creature is a stronger showpiece than the wings.
+- **Where:** ns-gauntlets builds it (model-from-sheet, segmented, <=3k tris, client-only); lift-vfx wires the hook.
+- **Checked:** not yet.
+- **Don't:** run the dragon and the wings at the same time; let it cover the owner's own face.
