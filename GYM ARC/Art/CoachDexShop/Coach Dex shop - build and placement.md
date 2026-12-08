@@ -1,0 +1,43 @@
+# Coach Dex shop: build and placement (8 Dec 2026, worker dex-shop, saved v3202)
+
+Owner: "move coach dex to the right side abit and also make coach dex look like a big shop, not just plate shop with only plates."
+
+- Study: `GYM ARC/Research/2026-12-08 Coach Dex shop study.md`.
+- Build: `build_dexshop.py` (headless Blender 3.6) → `DexShop.glb`.
+  - 24 meshes (one per colour), 6,120 tris, low-poly faceted.
+  - Open Cloud Model **136804674061778**.
+- Place: `place_dexshop.luau` (Edit mode). The backup of the old desk and booth is in `ServerStorage.RemodelBackup.DexShop_8Dec`.
+- Shots in `shots/`: before_front, after_front, after_door_side, play_hall, play_counter, play_prompt_opens_shop.
+- Gemini sheet + silhouette gate: still to do when Chrome is back (founder will ping). The design came from my own spec and front elevation.
+
+## Layout table (world; floor y 0; the wall face z -4.2; shop centre x 20.5, so 4 studs toward the door from the old desk's 24.94)
+
+| zone | object | position (x, z) | ground y | facing | size (w x h x d) | why here |
+|---|---|---|---|---|---|---|
+| hall wall, x 11.35..29.63 | CoachDexShop back unit (fridge, tub wall, plate bay, dumbbells) | 20.5 - Bx, -4.2..-5.9 | 0 | -Z (hall) | 14.9 x 12.55 x 1.7 | in front of the solid wall only; stock up to 12.5 so it reads from the spawn |
+| shop front | counter (old tagged FrontDesk.Counter reused as its invisible collider) | 21.85, -9.725 | 0 | -Z | 12.1 x 3.5 x 2.45 | counter height 3.5; keeps PlateForgeCounter tag so PLATE SHOP GO TO still works |
+| shop top | awning + warm bulbs | 20.5, -4.2..-7.1 | top 11.3 | -Z | 18.3 wide | awning bottom ≥ 8 (headroom) |
+| shop top | sign "COACH DEX" + "PLATES · SUPPLEMENTS · GEAR" (SurfaceGui, outlined text, no plate) | 20.5, -6.44 | 11.1..14.3 | spawn side via BoardPlacer | 16 x 3.2 | letters ~2 studs tall: readable from 60 studs |
+| behind counter | Coach Dex (HRP) | 20.5, -7.4 | floor | -Z | giant | Quests.CoachSpot updated, he leans on the counter; bbox z -8.5..-6.43 clears the shelves (-5.9) |
+| counter top | SignIn clipboard (moved from the old desk) | 26.8, -9.7 | 3.5 | as before | - | stays with the counter |
+| window end | presents (in the mesh) | ~28.5, -9 | 0 | - | low | Christmas touch, below the window sill |
+| in front | standing spot | 20.5, -11..-15 | 0 | - | 4 x 4 | free (checked with GetPartBoundsInBox) |
+
+Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. Doorway path clear. No owner piece was moved (plant, bin, pendant lamp, garland stay).
+
+## MapAudit
+- OVERLAP lines against the Pendant, the wall Garland and the SignIn: false positives. Each colour is one MeshPart that spans the whole shop, so the audit's box test hits.
+  - Checked by numbers: the unit top 12.55 sits below the garland bottom 13.25, and the plaque (z -6.1) is in front of the garland (z -5.35).
+  - The pendant shade (z -8.4..-10.1, y 9.75-11.5) is in front of the awning edge (z -7.1) and above the counter.
+  - The SignIn bottom is exactly on the counter top (3.5).
+- SUNK into "Handle": Coach Dex's own accessory (he stands behind the counter).
+- UNREACHABLE Xmas.FreeGift at z -139: not this area.
+
+## Play check (v3202)
+- E at the counter opens COACH DEX on PLATES.
+- The Talk prompt reaches 8 studs with no line-of-sight needed.
+- In Play, Dex stands at the new spot (before the fix he snapped back to the old desk through Quests.CoachSpot).
+
+## Known
+- The owner's pendant lamp at (24.8, -9.3) hangs in front of the "PLATES" word from some angles. It was left in place (owner layout).
+- No phone-size (844x390) shot taken this pass.

@@ -3528,3 +3528,25 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - No glowing edge lines on the blades yet (Blade Ball has them).
   - Phone frame time not measured.
   - The dragon is hidden before the player presses PLAY on the menu (camera far away), as before.
+
+## 2026-12-08: Coach Dex = a big storefront, moved 4 studs toward the door (owner, worker dex-shop, saved v3202)
+- **Decision:** The small "PLATE SHOP" desk and booth are replaced by CoachDexShop, an 18-stud low-poly Blender storefront (Model 136804674061778, 24 meshes, 6,120 tris) centred at x 20.5 (it was 24.94). It has:
+  - a back unit with a glowing drinks fridge, a colour-blocked supplement tub wall, a plates bay and a dumbbell rack;
+  - a 12-stud red/gold counter;
+  - a striped awning with warm bulbs and a garland;
+  - presents;
+  - a sign of outlined words "COACH DEX" / "PLATES · SUPPLEMENTS · GEAR", placed with BoardPlacer.
+
+  Quests.CoachSpot is now (20.5, -7.4), so Dex stands behind the new counter in Play too.
+- **Reason:** The owner wants Coach Dex to read as a big shop that sells supplements and gear, not only plates, and moved a little to the right (toward the doorway).
+- **Where:** `workspace.Gym.StarterGym.Props.CoachDexShop`, `ReplicatedStorage.Shared.Config.Quests` (CoachSpot). The old desk and booth are in `ServerStorage.RemodelBackup.DexShop_8Dec`. Files are in `Art/CoachDexShop/` (build_dexshop.py, place_dexshop.luau, a build note with the layout table, shots).
+- **Checked:**
+  - Play: E at the counter opens COACH DEX on PLATES.
+  - The FrontDesk.Counter part with the PlateForgeCounter tag is reused as the counter collider, so PLATE SHOP GO TO still works.
+  - The doorway is 6.15 studs away and the 4x4 standing spot is free.
+  - MapAudit: only box false positives from the per-colour meshes, explained in the build note.
+- **Don't:**
+  - Don't move CoachSpot without moving the shop.
+  - Don't delete the hidden Counter part (GO TO uses it).
+  - Don't move the owner's pendant lamp in front of the sign (owner layout).
+  - The Gemini sheet + silhouette gate are still owed when Chrome is back.
