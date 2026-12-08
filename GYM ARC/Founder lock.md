@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (founder: 7 fixed-px popups at 4 sizes + ultrawide roll overlap) | Since: 2026-12-08 20:04 UTC | Status: WORKING | Doing: Kit.FitPopup + popup checks phone/tablet/PC/ultrawide
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:05 UTC | Status: WORKING | Doing: NextStep hint + gates, then FutureYouIntro build/test
 Holder: north-star (founder: unverified checks) | Since: 2026-12-08 19:47 UTC | Status: DONE (~20:35 UTC) | Did: 2-player PASS, phone buy screen fixed (SAVE badge) PASS, coil vs Coach Dex bench fixed PASS; saved v3297 (not published), Studio in Edit, Test* cleared; next: ui-polish
 Holder: funnels-fork live checks | Since: 2026-12-08 19:19 UTC | Status: DONE (~19:52 UTC) | Did: 5 live checks, fixed ROLL NOW over gold button + CANDY CANES order/overlap; saved v3296 (not published), Studio in Edit, Test* cleared; next: north-star
