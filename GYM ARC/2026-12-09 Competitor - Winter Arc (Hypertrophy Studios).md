@@ -195,3 +195,8 @@ What really happened, in order:
   - **No world change and no event.**
 - **Where we win:** our Great Christmas event (world change, North Star limited, candy canes, community goal) is much bigger.
 - **What they have that we don't:** a season pass. A free row worth having plus a 299 premium row and level skips is steady, honest revenue across the whole season. That makes it a candidate for the payer proposal.
+- **Pass length:** owner says about 50 levels. A later shot shows levels 35-40.
+  - **Free row:** $16k-20k cash, Champion Crate (random plate skin), "Frozen Steel" title, Mega Pump.
+  - **Premium row:** Viral Boost, Champion Crate, $50k, "Winter Arc Legend" title, an Aurora Plate (mythic).
+  - **Level 40 = LIMITED capstones** with PERMANENT power: free Frost Grip Chalk (+15% strength forever); premium Winter Arc Crown (x1.5 strength & muscle forever).
+  - The long chase ends in a forever bonus. That's the hook.
