@@ -4034,3 +4034,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** ReplicatedStorage.Shared.UI.Kit (FitPopup, PopupRef), RivalClient, StoryClient, PoseClient (FitPopup + liftOverGoal), GuidePath ensureEdge, TutorialTapsClient (hand UIScale). Shots in `GYM ARC/Art/UIPolish/shots_9dec_popups/` (00_contact_sheet_popups.jpg).
 - **Checked:** device px at 667x375, 1024x768, 1920x1080 and 2560x1080. The w/h ratio stays the same within 0.03 at every size. Phone: RivalCard is 43% wide and 68% tall, StoryCard 43% and 61%, nothing clips. No console errors.
 - **Don't:** measure non-Kit guis under TestPhoneSize without dividing by blow = min(window/phone). Don't read a ScreenGui's AbsoluteSize while it turns on (it reads 800x600). Don't switch TestPhoneSize during a trainer roll and call the result a layout bug.
+
+## 2026-12-09 After the tutorial: one next step at a time (NextStepClient)
+- **Decision:** after the tutorial, one line of plain outlined text, "(press <BUTTON>)", plus a small bobbing arrow at the real button: the gold GO button, or the NEXT BOSS card's button. Everything else (Dex guides, chapter tips, ROLL NOW, hints, top cards) waits while it shows.
+- **Reason:** owner, from the Winter Arc study: "after tutorial its just this clean text saying to click lift offs". Our post-tutorial screen showed 3-4 things at once and nothing pointed at the next step.
+- **Where:**
+  - `StarterPlayerScripts.NextStepClient`;
+  - gates in UIBus (TopClaim, TopBusy, GuideUp), GuideClient BUSY_GUIS, ChapterTipsClient, RollNowClient and Notify.Hint.
+  - Saved v3304, not published.
+- **Checked:** PC + phone 844x390, a tap hides it, the queued toast shows after. Shots in `GYM ARC/Screenshots/2026-12-09 new-player pass/next-step hint/`.
+- **Don't:**
+  - give it a plate or pill;
+  - let it hold the floor longer than SHOW_MAX (15 s), or Dex's guides starve;
+  - size it from the camera viewport (use `Kit.Scale()`: TestPhoneSize and the real HUD agree).

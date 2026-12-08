@@ -58,3 +58,27 @@ Fresh temporary profile (FreshPlayer, IsPersistent false), admin console only on
 
 Not checked live: a FREE roll card (the session's coin card had been dismissed, which blocks the free card too by design); PR -> ALTER on the same rep.
 Seen, not changed (own task): Benny's challenge card has no decline (any tap = wrestle); camera stayed Scriptable after leaving a machine via the raw Leave remote (test harness, not a player path).
+
+## Post-tutorial next-step hint (9 Dec, saved v3304, not published)
+Owner note from the Winter Arc study: after its tutorial there's only one clean line, "(press LIFT OFFS)", plus a bobbing triangle. Ours now does the same: `StarterPlayerScripts.NextStepClient`.
+
+| Check | Result | Shot |
+|---|---|---|
+| Before: right after the tutorial | Busy: a DAY 1 CLAIM card, the NEXT BOSS card, red dots, nothing points at the next step | `Screenshots/2026-12-09 new-player pass/next-step hint/1_before_after_tutorial_PC.jpg` |
+| PC: one line + arrow at the real button | PASS: "(press ARM WRESTLE) ▶" beside the NEXT BOSS button; the claim card waits | `.../2_after_PC_press_ARM_WRESTLE.jpg` |
+| Phone 844x390 | PASS: "(press GO BEAT BENNY) ▼" above the gold button; off the head, clear of BOOSTS | `.../3_after_phone_844x390_press_GO_BEAT_BENNY.jpg` |
+| Tap hides it; the queue goes on | PASS: hidden at once; "Muscle of the Day" toast shows only after | `.../4_after_tap_hidden_toast_waits.jpg` |
+| Not over a moment | PASS: nothing over the trainer roll or Benny's call-out | (seen in run) |
+
+How it works:
+- **Target:** the button the flow wants. That's the gold GO button (GoTrain: its Label or text) or, when a boss is next, the NEXT BOSS card's Go button (arrow from the left).
+- **Look:** plain outlined text and a ▼/▶ glyph. No plate. Sized by `Kit.Scale()`.
+- **When it shows:**
+  - only after the tutorial, and only below Growth Spurt 4;
+  - it hides on a tap, then comes back after 2.5 s for the next step;
+  - it stops after 3 taps a session;
+  - it shows at most 15 s at a time, then rests 25 s (so Dex's guides never wait forever).
+- **What waits for it:** while it shows (`UIBus.NextStepUp`), these wait:
+  - `UIBus.TopClaim` / `TopBusy` / `GuideUp`;
+  - GuideClient BUSY_GUIS (+ "NextStep");
+  - ChapterTipsClient screenFree, RollNowClient calm, Notify.Hint.
