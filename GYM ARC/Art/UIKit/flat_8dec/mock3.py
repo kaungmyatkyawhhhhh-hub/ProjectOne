@@ -40,7 +40,8 @@ def ring(size, ink):
 def slab(w, h, st, price, fit=True):
     stops, deep, ink = st
     im = tint(nine(Image.open('slab15v2_body.png'), w, h), vgrad(w, h, stops))
-    # (owner: the sketch was the SHAPE only: no right-end panel, no new bands; the current gradient stays)
+    # (owner: the sketch was the SHAPE only: no right-end panel, no new bands; the current gradient stays; v1's faint stripes)
+    im.alpha_composite(nine(Image.open('slab15v3_stripes.png'), w, h))
     dx = h * math.tan(math.radians(15)); wedge = 0
     padL, padR = w * 0.10 + dx * 0.6, w * 0.10 + wedge * 0.5
     box_w, box_h = w - padL - padR, h * 0.70           # 15% top and bottom
@@ -72,9 +73,11 @@ cur = Image.open('owner_current_gold_KEEP_gradient_font.png').convert('RGBA')
 rows = []
 for label, H in [('844 (slab 40 px)', 40), ('1920 (slab 91 px)', 91)]:
     W = round(H * 4.6)
-    rowimgs = [('CURRENT (game now, 315)', cur.resize((round(cur.width * (H + 12) / cur.height), H + 12), Image.LANCZOS))]
+    sk = Image.open('owner_sketch_blue_TARGET.png').convert('RGBA').crop((0, 333, 360, 412))
+    rowimgs = [('CURRENT (game now, 315)', cur.resize((round(cur.width * (H + 12) / cur.height), H + 12), Image.LANCZOS)),
+               ('OWNER SKETCH (shape only)', sk.resize((round(sk.width * (H + 12) / sk.height), H + 12), Image.LANCZOS))]
     for nm, st in [('NEW gold', GOLD), ('NEW blue', BLUE)]:
-        for p in ['36', '315', '1,299']:
+        for p in ['36', '315', '1,299', '2,199']:
             s = slab(W, H, st, p); g = gift(H, st)
             pair = Image.new('RGBA', (W + round(H * 0.18) + H, H)); pair.alpha_composite(s, (0, 0)); pair.alpha_composite(g, (W + round(H * 0.18), 0))
             rowimgs.append((f'{nm} {p}', pair))
@@ -93,4 +96,4 @@ for label, items in rows:
     blocks.append(b)
 Wd = max(b.width for b in blocks); out = Image.new('RGBA', (Wd, sum(b.height for b in blocks) + 10), (16, 16, 25, 255)); y = 0
 for b in blocks: out.alpha_composite(b, (0, y)); y += b.height + 10
-out.convert('RGB').save('v3_current_vs_new.png'); print(out.size)
+out.convert('RGB').save('v3_current_sketch_new.png'); print(out.size)

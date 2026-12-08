@@ -130,4 +130,7 @@ def robux_ring_alpha(grow):
                                  (S/2 + q + grow - rr, S/2 + q + grow - rr), (S/2 - q - grow + rr, S/2 + q + grow - rr)], 4)
     return np.maximum(ring, sq)
 save(robux_ring_alpha(0), "robux2_fill.png")
-save(robux_ring_alpha(13), "robux2_outline.png")
+save(robux_ring_alpha(20), "robux2_outline.png")  # (v3: thicker ink, as in the sketch)
+
+# ---- v3 (owner: "i meant the shape of the button"): v1's faint thin stripes on the v2 shape (slanted left, vertical right)
+save(stripes(W, H, body2, [175, 805, 905], 70, 35, 0.12), "slab15v3_stripes.png")
