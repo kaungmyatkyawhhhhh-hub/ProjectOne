@@ -101,3 +101,33 @@ save(gift_alpha(12), "gift_outline.png")
 # preview on the real colours
 def comp(base, layers, size):
     pass
+
+
+# ---- v2 (owner sketch 8 Dec: owner_sketch_blue_TARGET.png) ----
+# slab: slanted LEFT edge, vertical RIGHT edge; the right end is a deeper angled wedge (separate image, tinted per style);
+# broad light diagonal bands (not thin lines); text bigger (in game). Robux = hollow hex RING + centre square.
+def trap(w, h, slant_deg, r):
+    dx = h * math.tan(math.radians(slant_deg))
+    k = r / math.cos(math.radians(slant_deg))
+    return shape(w, h, lambda rr: [(dx + k * 0.9 + rr * 0.1, rr), (w - rr, rr), (w - rr, h - rr), (k, h - rr)], r), dx
+W, H = 1024, 256
+body2, dx = trap(W, H, 15, 19)
+save(body2, "slab15v2_body.png")
+# deeper wedge on the right end: from a thin top to ~0.3h wide at the bottom
+wedge = shape(W, H, lambda rr: [(W - 46, -40), (W + 40, -40), (W + 40, H + 40), (W - 46 - H * 0.36, H + 40)], 0)
+save(wedge * body2, "slab15v2_wedge.png")
+# broad light bands, steep (60 deg from horizontal), one in each side slice
+save(stripes(W, H, body2, [205, 790], 118, 30, 0.16), "slab15v2_bands.png")
+bar2 = rect(W, H, 32)
+save(stripes(W, H, bar2, [150, 850], 110, 30, 0.14), "bar5v2_bands.png")
+
+def robux_ring_alpha(grow):
+    R, t, q = 112, 30, 26          # outer radius, ring thickness, half the centre square
+    outer = shape(S, S, lambda rr: hexagon(S / 2, S / 2, R + grow - rr), 14)
+    inner = shape(S, S, lambda rr: hexagon(S / 2, S / 2, R - t - grow - rr), 8)
+    ring = np.clip(outer - inner, 0, 1)
+    sq = shape(S, S, lambda rr: [(S/2 - q - grow + rr, S/2 - q - grow + rr), (S/2 + q + grow - rr, S/2 - q - grow + rr),
+                                 (S/2 + q + grow - rr, S/2 + q + grow - rr), (S/2 - q - grow + rr, S/2 + q + grow - rr)], 4)
+    return np.maximum(ring, sq)
+save(robux_ring_alpha(0), "robux2_fill.png")
+save(robux_ring_alpha(13), "robux2_outline.png")
