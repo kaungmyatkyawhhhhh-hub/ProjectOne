@@ -13,3 +13,13 @@ Make it:
 - Speed lines around the barbell, bright blue sky, a few clouds, white snow ground.
 - Keep the top-left corner calm sky (a logo goes there later) and nothing important in the bottom 15%.
 Roblox characters only, never realistic people. Not soft, not slimy: rigid things look rigid.
+
+Result: gemini_v1.jpg kept the blockout layout, smug hero, shocked rival, cracks and +1s, but it was flat 2D with small plates and a straight bar. A "keep EXACT, change ONLY" follow-up was refused; a simpler retry lost the blockout framing (hero centred). So the finish moved to ChatGPT.
+
+## ChatGPT pass (attachments: 1 gemini_v1.jpg, 2 V2_7ft_gift.jpg = style, 3 blockout_v2.png)
+Create an image, 16:9 landscape. Remake IMAGE 1 (a Roblox game thumbnail) keeping its EXACT layout, poses, faces, camera, sky, snow, cracks, dust and the three gold "+1" stickers. Change ONLY:
+1. Rendering: glossy 3D toy-like Roblox characters exactly like IMAGE 2 (soft 3D shading, shiny smooth plastic skin, rounded 3D muscles, same bright blue sky with white light rays). No flat 2D cartoon outlines.
+2. The barbell is like the grey blockout IMAGE 3: GIANT. A thick stack of 5 huge black-and-gold plates on each side, the outer plates as tall as the hero's whole torso, and the bar clearly BENDING down at both ends under the weight.
+3. The shocked kid on the left is smaller (about 60% size) and further back in the snow.
+No other text, no logo. Keep the top-left corner as calm sky. Roblox characters only.
+-> chatgpt_v1.png (first try). Logo added in code (finish.py): red xmas logo, 22% width, top-left.
