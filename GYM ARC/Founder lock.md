@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker store-design (founder v12u: NORTH STAR window opaque stats, one Buy (panel slab + gift tile), 844 card art vs labels; founder: store-design next after ns-gauntlets) | Since: 2026-12-08 06:34 UTC | Status: WORKING | Doing: ~40 min: apply patch_v12u.lua, Play 7 sizes + resize, shots 844/1920, save
+Holder: worker store-design (founder v12u) | Since: 2026-12-08 06:34 UTC | Status: DONE, saved v3167 (Edit, Test* clear, not published) | Done: one Buy (panel v3 slab + gift tile, cards = price bars), opaque NORTH STAR stats, 844 card art clears labels. Next: lift-vfx / north-star.
 Holder: worker north-star-pack (founder: gauntlet v2 to match the icon) | Since: 2026-12-08 06:07 UTC | Status: DONE 2026-12-08 06:32 UTC (saved v3166, Edit, Test* clear, not published; north-star is next) | Doing: -
 Holder: worker north-star (founder: swirl stars gold + light, deeper red swirl discs; patch ready offline: v7/patch_v7_swirl.luau) | Since: 2026-12-08 06:15 UTC | Status: WAITING (after ns-gauntlets -> store-design -> lift-vfx; lift-vfx pings me) | Doing: ~15 min: patch, Play phone/PC shots, save
 Holder: worker lift-fx (founder: plate FORGE MOMENT v2 + North Star aura 'Bigger and flashier') | Since: 2026-12-08 05:53 UTC | Status: DONE, saved v3160 (Edit, Test* clear, not published) | Done: forge v2 flipbook (phone-size card, load fallback), North Star add-on (wings, vortexes, rep/crit bursts). Next in queue (ns-gauntlets) may take it.

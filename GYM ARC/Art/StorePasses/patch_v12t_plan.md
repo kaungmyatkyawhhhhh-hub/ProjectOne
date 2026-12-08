@@ -53,3 +53,10 @@ Owner items (8 Dec, via founder):
 - Sweep: Owned tick = Pieces.Icon check (no ring); AURAS LimitedDot = tile art with red flatSeq (no thin ring).
 - Gold chips (1/6 SET, hero GIFT) left as Kit.Button Gold (kit buttons, not code-drawn pills); Kit.Tag/Badge pills belong to ui-polish.
 - Shots: Screenshots/store_v12_2026-12-07/v12t_after_{844_passes,1920_passes,1920_auras,1920_northstar}.jpg (before: v12s_after_*).
+
+## v12u APPLIED 8 Dec (saved v3167, not published), founder review of v12t
+- One Buy per window: detail panel Buy = Kit.Slab Green (Buy + price), Gift = Kit.GiftTile 42 px beside it (wide = gift + word in a row when owned). Kit.SetButton drives slabs / gift tiles (slabSet12 registry, Gift12 attribute). Feature pass card = green price bar only, gift in the top corner like the grid.
+- NORTH STAR window: stats panel opaque (0.04). The v12t overlap came from opening LimitedShop from execute_luau (a separate module cache, so Kit.TakeScreen didn't see the Store); a real tap closes the Store (Kit.TakeScreen -> activeModal.close()).
+- 844 labels: art shrinks to the room above the label rows; perk lines that repeat the art (2X EXP, 2X COINS, 2X CANES, AUTO REPS) removed.
+- Checked: 7 sizes (667x375 .. 1920x1080) switched live with the Store open: 0 art/label overlaps, Buy/Gift never touch, no real text overflow. Shots: Screenshots/store_v12_2026-12-07/v12u_*.jpg.
+- Note: StoreClient is >200k chars: edit it with multi_edit, never Source assignment (fails).

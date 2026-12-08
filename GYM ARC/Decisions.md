@@ -3334,3 +3334,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Decision 4 (glow):** GauntletFX v2: ruby + 4 emeralds go Neon 0.32 s on each rep; the star's soft glow is a billboard pulled 0.6 star-size toward the camera (centred in the star's plane the fist hid it).
 - **Checked:** Play, shipped code, player (362M EXP), a big muscled body (Bruno's look, static clone) and a default R15 avatar; owner angle front 3/4 + star close-up next to the icon: `Art/NorthStarGauntlets/v2/gate/play/`. Rep pulse switches materials (screen capture too slow to catch the 0.32 s peak).
 - **Don't:** weld the cuff to the hand again; size a cuff from a box part's width; test fits on a walking NPC (Bruno carries a log: his arm pose changes every frame).
+
+## 2026-12-08: Store v12u: one Buy per window (worker store-design)
+- Decision: the detail panel holds the only Buy (v3 slab) + Gift tile; every card, the feature card too, shows only a green price bar. Perk lines that repeat the card art's own words are dropped; art shrinks above the labels on small screens.
+- Reason: founder review of v12t: Buy shown twice (panel + feature card), labels on the art's baked words at 844, NORTH STAR stats see-through.
+- Where: StoreClient (buy, giftBtn, dressPass12), Kit.SetButton/Slab/GiftTile, LimitedShop stats. Saved v3167.
+- Checked: 7 sizes + live resize, shots v12u_*.
+- Don't: put a Buy word or second Buy on a card; don't assign StoreClient.Source (over 200k: use multi_edit).
