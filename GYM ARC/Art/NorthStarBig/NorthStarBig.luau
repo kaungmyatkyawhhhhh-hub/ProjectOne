@@ -20,6 +20,23 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local NorthStarBig = {}
 NorthStarBig.__index = NorthStarBig
 
+-- HOOKS for other North Star pieces (8 Dec, founder: the serpent dragon by ns-gauntlets swaps in as the centrepiece).
+--   NorthStarBig.OnRep:Connect(function(character, power) end)   -- every North Star rep (power ~0.55)
+--   NorthStarBig.OnCrit:Connect(function(character) end)         -- every North Star critical
+--   NorthStarBig.OnAttach:Connect(function(character, handle) end) / OnDetach:Connect(function(character) end)
+--   NorthStarBig.Centre() -> "wings" | "dragon" (Config.LiftFX.northStarCentre); "dragon" = no claws are built here,
+--   everything else (vortexes, crown flare, LiftKits.NorthStar bursts, north-star's ring / tip glows) stays.
+-- Client only; fired for every wearer (you, others, the stand mannequin): check the character yourself.
+local evRep, evCrit, evAttach, evDetach = Instance.new("BindableEvent"), Instance.new("BindableEvent"), Instance.new("BindableEvent"), Instance.new("BindableEvent")
+NorthStarBig.OnRep, NorthStarBig.OnCrit, NorthStarBig.OnAttach, NorthStarBig.OnDetach = evRep.Event, evCrit.Event, evAttach.Event, evDetach.Event
+function NorthStarBig.FireRep(character: Model, power: number?) evRep:Fire(character, power or 0.55) end
+function NorthStarBig.FireCrit(character: Model) evCrit:Fire(character) end
+function NorthStarBig.Centre(): string
+	local ok, cfg = pcall(function() return require(ReplicatedStorage.Shared.Config.LiftFX) end)
+	local v = ok and type(cfg) == "table" and cfg.northStarCentre
+	return if v == "dragon" then "dragon" else "wings"
+end
+
 local C = Color3.fromHex
 local GOLD, RED, ICE, WHITE = C("#FFD45A"), C("#E0263A"), C("#FFF1C8"), Color3.new(1, 1, 1) -- "ice" = warm white (no lime/teal)
 local SPINE = C("#A3162B") -- (Play 8 Dec: #6E0F1C vanished from behind, the claws read as loose shards)
@@ -182,7 +199,7 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 	local reduced = share < 1
 
 	local blades = {}
-	for i, phi in (if reduced then SPEC.fan4 else SPEC.fan6) do
+	for i, phi in (if NorthStarBig.Centre() == "dragon" then {} elseif reduced then SPEC.fan4 else SPEC.fan6) do
 		local pc = NorthStarBig.Ray(rig)
 		if pc then table.insert(blades, { pc = pc, phi = math.rad(phi), ph = i * 0.9 }) end
 	end
@@ -284,6 +301,7 @@ function NorthStarBig.Attach(character: Model, opts, ns)
 		flareA.BillboardGui.Size = UDim2.fromScale(SPEC.flareSize * kb * (1 + 0.35 * b), SPEC.flareSize * kb * (1 + 0.35 * b))
 	end))
 	self:SetLOD(ns and ns._lod or 0)
+	evAttach:Fire(character, self)
 	return self
 end
 
@@ -302,6 +320,7 @@ function NorthStarBig:Destroy()
 	others[self] = nil
 	if byChar[self._char] == self then byChar[self._char] = nil end
 	if self._rig then self._rig:Destroy() end
+	evDetach:Fire(self._char)
 end
 
 return NorthStarBig

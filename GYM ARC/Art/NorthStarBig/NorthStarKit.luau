@@ -124,6 +124,7 @@ function Kit.Rep(character, set, api)
 	if api.isMine(character) then sparks(folder, at, calm and 3 or 6, s, speed) end
 	local h = Big.For(character)
 	if h then h:Burst(0.55) end
+	Big.FireRep(character, 0.55)
 	return true
 end
 
@@ -146,6 +147,7 @@ function Kit.Critical(character, set, api, isLocal)
 	sparks(folder, at, if mine then (calm and 8 or 16) else 6, s * 1.15, speed)
 	local h = Big.For(character)
 	if h then h:Burst(1) end
+	Big.FireCrit(character)
 	return false -- north-star's star-crest critical plays under this
 end
 
