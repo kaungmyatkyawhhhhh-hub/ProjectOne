@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: worker plates-vip (owner: empty bar has no sleeves; sleeves/collars/end caps always drawn) | Since: 2026-12-08 16:34 UTC | Status: WORKING | Doing: ~15 min: PlateClient only (empty Bar keeps sleeves; far = plain sleeve)
-Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:34 UTC | Status: WORKING | Doing: NorthStarFX body ribbon (soft ends, one trail) + DragonAura path float/coil; Play bench/stand before-after
+Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:34 UTC | Status: DONE, released untouched (plates-vip wrote first; no Studio change) | Next: queued after plates-vip
 Holder: ui-polish (founder: boosts frame collapse/expand) | Since: 2026-12-08 16:28 UTC | Status: DONE, saved v3260 (Edit, Test* clear, not published) | Doing: done: boosts fold tab + chip, saved setting
 Holder: north-star (founder: 3 boards client levitate + face cam; NORTH STAR mannequin pose + idle anim) | Since: 2026-12-08 16:24 UTC | Status: DONE, saved v3258 (Edit, Test* clear, not published) | Done: StandV6Client: 3 boards levitate + yaw-face camera (client only, clamp 65 deg, off-screen skip); mannequin power-up float idle + power beat every 8-10 s. Next: ui-polish.
 Holder: worker plates (owner: white plate text + 100+ are rubber) | Since: 2026-12-08 16:17 UTC | Status: DONE, saved v3257 (not published) | Doing: done: white text on all plates + 100+ Rubber material; 412 world prop prints updated
