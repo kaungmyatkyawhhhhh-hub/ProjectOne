@@ -3889,3 +3889,22 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Decision (side column):** the side column is always SHOP, TRAINERS, ITEMS, STATS, MENU, in that order. GENETICS, POSES, MUSCLES and CREW always live in the MENU drawer. Root cause: SideMenu.split() put new (isNew) or guide-pinned tiles first in the column, so GENETICS and POSES pushed SHOP and STATS into the drawer after the tutorial. It now uses the fixed SideMenu.ColumnIds set. SideMenu.Button(id) returns the MENU button for drawer tiles, so guides point at MENU.
 - **Checked:** fresh profile, phone 844x390 and PC: during the tutorial (SHOP, STATS, MENU; locked tiles hidden), after the tutorial, after the POSES reveal, and in a second Play session (rejoin). Ran coins, boost, canes, rolls, dna, stock, xmas, dragon, announce, tp, limited give/take, plates, flag, tutorial and log through the remote: all OK. No client errors. Shots are in `Art/UIPolish/shots_8dec_adminpanel/`.
 - **Don't:** never let unlock order or "NEW" tiles decide column slots again. Never run admin commands on a Studio session that loaded a real save.
+
+## 2026-12-09 No auto-moves for new players; lock toasts always speak; one popup at a time (funnels-fork, saved v3284, NOT published)
+- **Decision:** `Onboarding.AutoMove = false`.
+  - The game never moves a player by itself: each step shows a line, the arrow and a gold GO button, and you move only when you tap GO.
+  - The PICK card is the only auto-move.
+  - A full machine says once which group is next.
+  - GoBeach's GO lands at Coral, so her meet scene plays.
+- **Lock toasts:** icon "lock" always shows, goes first, and is never held by a moment or the Dex box.
+- **Dex:** the come-back promise no longer runs on a minutes timer; it's a gift toast after the Growth Spurt 2 milestone.
+- **ROLL NOW:** the coin card shows once a session, and a dismissed card means no more this session.
+- **Popup order:** PR → ALTER → CANDY CANES. LIFT-OFF waits for Dex and guides.
+- **Text and buttons:** SKIP hides with the guide. The GENETICS tip says "Open MENU" and spotlights MENU. The "Taking you to..." texts now say "Tap GO TO ...".
+- **Reason:** the owner's new-account playtest, 8 Dec: random teleports, Coral over Dex, TRAIN LEGS leaving the Beach, a silent Hall of Fame lock, Dex on a timer, ROLL NOW spam. Also plates-vip's and ui-polish's popup-stack shots.
+- **Where:** see `Research/2026-12-09 New-player pass - no auto-moves, one popup at a time.md` (16 scripts).
+- **Checked:** live on a fresh profile; shots are in `Screenshots/2026-12-09 new-player pass/`. Not checked live: the full-machine hint after 10+ min, the GENETICS tip, ROLL NOW once-a-session, the canes order, LIFT-OFF, SKIP.
+- **Don't:**
+  - Don't turn AutoMove back on. Don't add a step that teleports without a GO tap (the PICK card is the exception).
+  - Don't drop a lock toast in the tutorial: a reject sound alone is a bug.
+  - Don't put Dex lines on a clock.
