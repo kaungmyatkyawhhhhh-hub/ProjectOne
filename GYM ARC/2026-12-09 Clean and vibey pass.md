@@ -1,0 +1,51 @@
+---
+date: 2026-12-09
+tags: [gymarc, lighting, map, ui, study]
+---
+# Clean and vibey pass (9 Dec)
+Owner: "our game need to be clean and vibey too. their lighting is great too. but their shop looks very awful." / "i feel like our map is one of the reasons too". Reference: [[2026-12-09 Competitor - Winter Arc (Hypertrophy Studios)]] (Owner's view). Methods: Owner eye, Reference study, Quality-nerd kid sim. Worker: clean-vibey.
+
+## Step 1: study (ours | theirs)
+Sheet (same 4 views, ours left, Winter Arc right): ![[Screenshots/2026-12-09 clean and vibey/00_study_ours_vs_winterarc.jpg]]
+Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs = owner shots + my playtest.
+
+### Measured (one script, every shot scaled to 320x180)
+"Vivid" = pixels with saturation > 0.55 and brightness > 0.45. "Colour families" = 30° hue bands with > 0.4% vivid pixels.
+| view | vivid pixels, ours | vivid, theirs | colour families, ours | theirs |
+|---|---|---|---|---|
+| spawn | 27% | 16% | 6 (red, orange, yellow, lime, cyan, blue) | 4 |
+| machine zone | 24% | 14% | 4 | 2 (warm only) |
+| shop counter | 31% | 13% | 8 | 2 |
+| HUD + room | 23% | 6% | 5 | 2 |
+**Ours has about 2x the strong colour and 2-4x the colour families in every view.** That is the "busy" feeling in one number.
+
+### What makes Winter Arc's look work
+1. **Two tones + one accent.** Warm beige/cream walls, a dark charcoal tiled floor with thin light grout lines, black machines. The only strong colour is a thin yellow/white line (floor frames, pillar strips) and the plate colours.
+2. **Flat ceiling light panels.** Big rectangles of soft cream light on a dark ceiling, in a regular grid. They are the brightest thing on screen and they light the floor in soft pools. No bulbs, no pipes, no garlands.
+3. **Neon strips on pillars and edges:** thin cyan or yellow lines up the pillars and along the glass; never a big glowing block.
+4. **Glowing floor frames** (white or yellow) round each machine zone: you see at once where each station is; the floor between is calm.
+5. **A dark glass room** (the gym seen through windows): depth and a "premium" look from reflections, not from more props.
+6. **HUD small, flat and dark:** dark see-through cards with thin outlines, one gold-outlined goal card, white text, a small music player top left (track name, back/pause/next, a thin volume bar). Five right buttons are all the same dark card. 
+7. Lighting: warm key, darker floor, soft bloom only on the panels and neon, moderate contrast; nothing blown out except the panels.
+8. **Don't copy:** their shop (plain rows, code-drawn tags, tiny text, grey bottle renders). Our kit Store stays.
+
+### What makes ours look busy or cheap (worst first)
+1. **Too many colours at once** (table above). Sources at spawn: the red CHRISTMAS STRONGMAN banner, red/yellow/white bulbs on the string lights, red/green garlands and baubles, the bright blue GROWTH SPURT card, the lime turf, multi-colour gifts, red brick.
+2. **The ceiling is the noisiest third of the screen:** diamond-plate slabs, orange pipes, track spots, pendants, string lights and coloured bulbs, all at once. Winter Arc's ceiling is one dark plane with clean light panels.
+3. **Red brick on every wall:** a saturated, busy texture behind everything, so nothing in front reads as "the important thing".
+4. **No zone definition on the floor:** the machines stand loose in one tile field; the eye can't tell where a station starts. (The yellow tutorial arrows are the only floor graphic.)
+5. **Flat, even light:** a cool fill everywhere plus warm bulbs; no light pools, so the room has no depth. Small blown spots near the bulbs.
+6. **HUD has 4+ colour families:** blue card, gold GO button, red/yellow/blue 3D toy icons on the left column, gold coach card; all at full saturation.
+7. **Random props** at the counter and spawn (boxes, gifts, a peppermint stack, kettlebells in a row) with no purpose for the player.
+8. **Shop counter (Coach Dex)** is bright red + orange + gold sign + garland: loud next to Winter Arc's calm counter (their counter itself is dark wood + one light strip).
+
+### Plan (owner rules: kit UI only, owner hand layout never moved, Christmas event stays)
+1. Lighting: Starter Gym (spawn), Pro Gym, Powerlifting Gym moods in GymMoodClient (the script that owns per-gym light): a touch warmer, less saturation, a little more contrast; bloom only on lights. Backup of the script first.
+2. Ceiling light panels in the Starter Gym: flat cream glowing panels in a grid under the ceiling (soft SurfaceLights, no shadows), so the top third reads clean and the floor gets light pools.
+3. Floor frames: thin dim-cream Neon strips round every machine zone (Starter Gym + back hall).
+4. Clutter: recolour string-light bulbs to one warm white (fewer colour families without removing the event), and hide only non-owner props that have no use; owner pieces listed, not touched.
+5. Music player: a top-bar pill (same look as the coin/EXP pills) with the track name; tap = BACK / PAUSE / NEXT / station (PHONK or AREA). Phonk/trap from Roblox's licensed DistroKid library, low default volume, mute saved.
+6. HUD calm-down: a plan + mock only, for owner OK.
+
+## Step 2: build log
+(filled in as each change lands)
