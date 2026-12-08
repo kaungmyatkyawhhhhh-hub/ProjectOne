@@ -22,13 +22,15 @@ if src then
   local bl = assert(parts.NSC_Blade_gold, "no blade")
   local function maxc(v) return math.max(v.X, v.Y, v.Z) end
   local unit = maxc(bl.Size) / maxc(REF.NSC_Blade_gold.size)
-  local cands = { CFrame.new(), CFrame.Angles(math.rad(90), 0, 0), CFrame.Angles(math.rad(-90), 0, 0),
-    CFrame.Angles(0, math.rad(90), 0), CFrame.Angles(0, 0, math.rad(90)) }
+  -- (Play 8 Dec: the import came mirrored in X and turned 3 deg on Y: work in the blade's own frame, try 180 deg turns too)
+  local base = CFrame.new(bl.Position) * bl.CFrame.Rotation
+  local cands = { CFrame.new(), CFrame.Angles(0, math.pi, 0), CFrame.Angles(math.pi, 0, 0), CFrame.Angles(0, 0, math.pi),
+    CFrame.Angles(math.rad(90), 0, 0), CFrame.Angles(math.rad(-90), 0, 0) }
   local best, bestErr = nil, math.huge
   for _, M in cands do
     local err = 0
     for name, p in parts do
-      local rel = M * CFrame.new(p.Position - bl.Position)
+      local rel = M * CFrame.new(base:PointToObjectSpace(p.Position))
       local pos = rel.Position / unit + REF.NSC_Blade_gold.c
       err += (pos - REF[name].c).Magnitude
     end
@@ -38,7 +40,7 @@ if src then
   local old = lib:FindFirstChild("Claw"); if old then old:Destroy() end
   local claw = Instance.new("Model"); claw.Name = "Claw"
   for name, p in parts do
-    local rel = best * (CFrame.new(p.Position - bl.Position) * p.CFrame.Rotation)
+    local rel = best * base:ToObjectSpace(p.CFrame)
     p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
     p.Size = p.Size / unit
     p.CFrame = CFrame.new(rel.Position / unit + REF.NSC_Blade_gold.c) * rel.Rotation
