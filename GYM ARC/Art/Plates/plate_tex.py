@@ -279,6 +279,9 @@ def colour_map(kind, lb, hexcol):
     else:
         col.alpha_composite(woodland(lb))
         ink = (247, 248, 250, 255)
+    # (8 Dec, owner: "the weight plate texts should be white and not yellow") every bumper / forged print is WHITE, like the photo
+    if kind in ("bumper", "forged"):
+        ink = (247, 248, 250, 255)
     # the print layer (top brand + left weight), then the same turned 180 degrees = bottom brand + right weight
     half = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     if kind in ("bumper", "forged"):
@@ -289,16 +292,12 @@ def colour_map(kind, lb, hexcol):
     text = Image.alpha_composite(half, half.rotate(180))
     # a soft dark edge under the ink so white letters stay crisp on the camo
     light_ink = sum(ink[:3]) / 3 > 128
-    # (8 Dec, founder: the 120 white-fleck and 140 yellow-fleck prints lost their text in the pattern) high contrast there:
-    # 120 = black text with a white edge, 140 = white text with a solid dark edge
-    hc = kind == "forged" and lb in (120, 140)
-    if hc and lb == 120:
-        ink, light_ink = (14, 14, 16, 255), False
+    # (8 Dec) white text everywhere: a solid dark edge on the light plates (5 grey-white, 25 yellow, 120 white fleck, 140 yellow
+    # fleck) so it still reads; a softer dark edge on the rest
+    light_plate = (kind == "bumper" and lb in (5, 25)) or (kind == "forged" and lb in (120, 140))
     shadow = Image.new("RGBA", (S, S), (10, 10, 12, 0) if light_ink else (245, 245, 245, 0))
-    edge, alpha = ((13 if lb == 120 else 7), 1.0) if hc else ((5 if not light_ink else 3), (0.85 if not light_ink else 0.55))
+    edge, alpha = (7, 1.0) if light_plate else ((5 if not light_ink else 4), (0.85 if not light_ink else 0.75))
     shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(edge))).point(lambda v: int(v * alpha)))
-    if hc:   # the ink itself in the new colour
-        text = Image.composite(Image.new("RGBA", (S, S), ink), Image.new("RGBA", (S, S), (0, 0, 0, 0)), text.split()[3])
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
