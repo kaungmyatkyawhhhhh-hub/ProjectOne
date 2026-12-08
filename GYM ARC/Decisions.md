@@ -3771,3 +3771,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** Founder: the yellow GYM-ARC and weight vanished into the 120/140 patterns.
 - **Where:** `Art/Plates/plate_tex.py` colour_map (hc branch); PlatePrints forged_120/140; PlateArt tier2/tier3.
 - **Checked:** `check/icons_120_140_8dec.png`. At rack-card size (~72 px) the on-plate weight number is too small on every plate; the card's own weight title carries it.
+
+## 2026-12-08 All plate text WHITE; 100+ plates are rubber (worker plates, saved v3257, NOT published)
+- **Decision:** Every plate print (bumper 5-100, 100-240) has WHITE GYM-ARC + weight + LB, like the photo; a solid dark edge on the light plates (5, 25, 120, 140), a softer dark edge on the rest. The 100-240 plates are rubber bumpers: Material Rubber, no metal variant, matte print (roughness 0.78, metal 0); only the steel hub is chrome. All 14 rack icons re-rendered. 412 world prop plates (old per-prop print copies) now use the current PlatePrints.
+- **Reason:** Owner 8 Dec: "the weight plate texts should be white and not yellow"; "also the 100+ lbs plates are rubber". Replaces the 120/140 black-text note.
+- **Where:** `Art/Plates/plate_tex.py` (ink + light_plate edge); PlatePrints bumper_*/forged_*; PlateLook material line; PlateMeshes forged_* templates; PlateArt.Images. Ids: `Art/Plates/forged_ids.json` "icons", "prints_white_8dec".
+- **Checked:** `check/icons_white_8dec.png` (full + ~72 px card size), Play `check/play_white_rubber_8dec.jpg`. Player text: no string calls the plates metal; "Plate Forge" name and its hammer/red-hot animation kept (system name).
+- **Don't:** go back to gold/yellow plate ink.
