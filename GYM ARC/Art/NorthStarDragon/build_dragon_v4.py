@@ -89,8 +89,8 @@ def segment(i):
     for sp, top_raw, top_fit in P['spikes']:
         if b <= sp < a:
             h = (top_fit - top_raw) / 100 + 0.04
-            y = Y(sp) - cy
             L, t = h * 1.1, 0.06 * hh / 0.5
+            y = Y(sp) - cy + L * 0.55  # the sheet peak is the tip: base sits ahead of it
             zb = Z(top_fit) - cz - 0.03
             bf = [m.add_v(Vector((s * t, y + L * 0.5, zb))) for s in (-1, 1)]
             bb = [m.add_v(Vector((s * t * 0.6, y - L * 0.5, zb))) for s in (-1, 1)]
@@ -108,9 +108,10 @@ def segment(i):
     # legs traced from the sheet, merged into the segment that holds the hip
     for L in P['legs']:
         x0, y0, w, h = L['bbox']
-        hip = x0 + w * 0.62
+        sh = LEG_SHIFT[P['legs'].index(L)]
+        hip = x0 + w * 0.62 + sh
         if b <= hip < a:
-            leg(m, L, cy, cz)
+            leg(m, L, cy, cz, sh)
     return m
 
 
@@ -155,11 +156,11 @@ def slab(m, poly_px, x0, thick, colfn, cy, cz, cap_in=0.022):
         m.face([mid[k2], mid[k], bk[k], bk[k2]], col)
 
 
-def leg(m, L, cy, cz):
+def leg(m, L, cy, cz, sh=0):
     cols = P['legcol']
 
     def colfn(c):
-        px, py = int(round(c.x * 100 + 1231 + cy * 100)), int(round(300 - (c.y + cz) * 100))
+        px, py = int(round(c.x * 100 + 1231 + cy * 100 - sh)), int(round(300 - (c.y + cz) * 100))
         best, bd = 'white', 1e9
         for dx in range(-4, 5, 2):
             for dy in range(-4, 5, 2):
@@ -168,10 +169,18 @@ def leg(m, L, cy, cz):
                     best, bd = cols[k], dx * dx + dy * dy
         return {'cream': 'white2', 'red2': 'red2'}.get(best, best)
     # extend the outline up into the body so the hip roots inside
-    poly = [list(p) for p in L['poly']]
-    hw = prof(L['bbox'][0] + L['bbox'][2] * 0.62)[2]
+    poly = [[p[0] + sh, p[1]] for p in L['poly']]
+    hw = prof(L['bbox'][0] + L['bbox'][2] * 0.62 + sh)[2]
+    zh = Z(L['belly']) - cz + 0.05  # hip line (local z)
     for s in (-1, 1):
-        slab(m, poly, s * hw * 0.80, 0.24, colfn, cy, cz)
+        n0 = len(m.v)
+        slab(m, poly, s * hw * LEG_X, 0.24, colfn, cy, cz)
+        # splay: shear the leg out below the hip (top view: the sheet's feet stand wide of the body); the side
+        # silhouette is unchanged by a shear
+        for vi in range(n0, len(m.v)):
+            v = m.v[vi]
+            if v.z < zh:
+                m.v[vi] = Vector((v.x + s * (zh - v.z) * LEG_SPLAY, v.y, v.z))
 
 
 def tail():
@@ -203,10 +212,18 @@ def tail_glow(cy, cz):
 
 
 EYE_SCALE = 1.35
+LEG_SPLAY = 0.0  # outward run per unit drop
+LEG_SHIFT = [0, 0]  # px toward the head: the sheet's top view puts the legs further forward than its side view (split the difference)
+MANE_X = 1.35
+LEG_X = 0.62  # legs tucked under the body's sides (the sheet's top view hides them; its leg spots disagree with the side)
+HORN_X1 = (0.95, 0.70)  # horn tips spread wide (top view)  # blade tips' x (v3 0.66): the top view's mane fans wide
 
 
 def head4():
     m = Mesh()
+    for k, bl in enumerate(BLADES):
+        if len(bl) == 3:
+            BLADES[k] = bl + (0.26, MANE_X)
     skull(m)
     # bigger, brighter eyes: grow the lens + pupil about the eye centre
     ec = Vector((0, Y(1394), Z(264)))
@@ -217,9 +234,11 @@ def head4():
                 if abs(v.y - ec.y) < 0.2 and abs(v.x) > 0.3:
                     s = 1 if v.x > 0 else -1
                     m.v[vi] = Vector((v.x + s * 0.012, ec.y + (v.y - ec.y) * EYE_SCALE, ec.z + (v.z - ec.z) * EYE_SCALE))
+    for k in range(2):
+        HORNS[k] = HORNS[k][:4] + (HORN_X1[k],)
     horns(m)
     blades(m)
-    crest(m)
+    crest_ball(m)
     _MARKS.append((len(m.v), len(m.f), None))
     parts = {}
     for (v0, f0, nm), (v1, f1, _) in zip(_MARKS, _MARKS[1:]):
@@ -248,6 +267,45 @@ def head4():
         o = OFFS.get('horn0', (0, 0))
         tips.append(Vector((s * x1, Y(pts[-1][0] + o[0]), Z(pts[-1][1] + o[1]))))
     return m, tips
+
+
+def crest_ball(m):
+    """the sheet draws the crest as a full peppermint disc from the side, the top AND the front: a candy ball.
+    Low-poly sphere, swirl wedges round the x axis, a gold star + ruby on both sides and on top."""
+    mark(m, 'crest')
+    c = Vector((0, Y(1397), Z(207)))
+    R, NL, NA = 0.47, 6, 12
+    rings = []
+    for i in range(1, NL):
+        t = math.pi * i / NL
+        rings.append([c + Vector((math.cos(t) * R, math.sin(t) * R * math.cos(2 * math.pi * k / NA + (i % 2) * math.pi / NA),
+                                  math.sin(t) * R * math.sin(2 * math.pi * k / NA + (i % 2) * math.pi / NA))) for k in range(NA)])
+    ids = [[m.add_v(p) for p in rg] for rg in rings]
+    pa, pb = m.add_v(c + Vector((R, 0, 0))), m.add_v(c - Vector((R, 0, 0)))
+    def col(i, k): return 'red' if ((k + (i if i < NL // 2 else NL - 1 - i)) // 1) % 2 == 0 else 'white'
+    for k in range(NA):
+        k2 = (k + 1) % NA
+        m.face([pa, ids[0][k2], ids[0][k]], col(0, k))
+        m.face([pb, ids[-1][k], ids[-1][k2]], col(NL - 1, k))
+        for i in range(len(ids) - 1):
+            a, b = ids[i], ids[i + 1]
+            m.face([a[k], a[k2], b[k2]], col(i, k))
+            m.face([a[k], b[k2], b[k]], col(i, k))
+    for nrm in (Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 0, 1))):
+        ex = Vector((0, 0, 1)) if abs(nrm.z) < 0.5 else Vector((0, 1, 0))
+        ey = nrm.cross(ex)
+        sc = c + nrm * (R * 0.93)
+        pts = [sc + (ex * math.sin(math.pi / 2 + k * math.pi / 5) + ey * math.cos(math.pi / 2 + k * math.pi / 5)) * (0.25 if k % 2 == 0 else 0.10) for k in range(10)]
+        idp = [m.add_v(p) for p in pts]
+        fr, bk = m.add_v(sc + nrm * 0.10), m.add_v(sc - nrm * 0.06)
+        for k in range(10):
+            k2 = (k + 1) % 10
+            m.face([idp[k], idp[k2], fr], 'gold' if k % 2 else 'gold2')
+            m.face([idp[k2], idp[k], bk], 'gold2')
+        rb = [m.add_v(sc + nrm * 0.09 + (ex * math.cos(a) + ey * math.sin(a)) * 0.06) for a in (0, 1.571, 3.142, 4.712)]
+        rt = m.add_v(sc + nrm * 0.17)
+        for k in range(4):
+            m.face([rb[k], rb[(k + 1) % 4], rt], 'ruby')
 
 
 def head_glow4():
