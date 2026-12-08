@@ -3,11 +3,15 @@ Scissor doors cut from a converted car's own model (owner, 2026-11-08, `Prompts/
 properly).md`). The SVJs' models already have each door as its own loose pieces (outer skin, window, mirror, the door
 card layers), so a door is those pieces taken out of the body parts; the body keeps its own door frame.
 
-    blender -b --factory-startup --python tools/doors.py -- tools/doors/<car id>.json <outprefix> [view|build]
+    blender -b --factory-startup --python tools/doors.py -- tools/doors/<car id>.json <outprefix> [view|build|quick|...]
 
 view: takes the doors out, renders the shots (closed, half open, open, door taken away), checks the swing against the body
       and lists the pieces; writes nothing else.
 build: the same, then writes the FBX + report for tools/riviera/DoorsApply.luau (the changed body parts and the doors).
+quick: view's shots in Workbench (seconds, not minutes), to try a job.
+Normal doors (2026-11-09): a near-upright axis at the door's front edge (left door: axis about (0, 0, -1), the door's
+rear swings out); gullwing: the axis along the roof (left: (0, -1, 0)); butterfly: a slanted axis at the A-pillar.
+Several doors a side: job "doors" (see door_specs).
 
 job: {
   "source": the car's .blend, "overlay": ["imports/details/<id>.fbx", ...] (parts replaced in Studio since: theirs are used)
@@ -22,6 +26,20 @@ job: {
   "out": "imports/doors/<id>.fbx"
 }
 Metres, the car as auto_car.py lays it: front -Y, up +Z, left +X, ground 0.
+Added 2026-11-09 (normal / gullwing / butterfly doors on the 2026-11-08 imports; the old jobs give the same result):
+  "doors": [{box, xmin, keep, take, keep_box, cut_faces, hinge, axis, open, jamb ...}, ...]   several doors a side
+           (front first: tags L / R, then L2 / R2 ...; keys left out come from the job)
+  "jamb": {...}           a painted door shut round the opening for models that have none (build_jamb)
+  "keep" / "keep_box" part "*": any part (the cut-up _p1.._p4 parts split each side differently)
+  "holes": {"eyes", "targets", "ground"}   where mode holes looks (default: the Aventadors' opening)
+  shots: "hide_doors": "L" (only the left side's doors), "only_doors", "ortho" + "clip" (a section)
+  "save_blend" (mode quick), "debug_rays" print a sample ray per hole cell, mode hits prints the body faces' box
+Added 2026-11-14 (the AE86): a "take" / "keep" entry may carry a 5th number, the piece's point count (near(): the count must
+  agree within 10 %, at least 2 points; entries of 4 numbers work as before)
+Added 2026-11-14 (the Ronin CP9A Champion): a 6th number in a "take" / "keep" entry = the distance allowed for the piece's middle
+  (metres), and then its point count must be exact (near()); entries of 4 or 5 numbers work as before
+Added 2026-11-14 (the Chaser JZX100): "twins": true   a lone face lying exactly on another face of its part (a backs step's
+  reversed copy) goes with that face (follow_twins); off unless the job asks, old jobs unchanged
 """
 
 import json
@@ -146,9 +164,21 @@ def loose_pieces(o):
     return np.split(order, cuts), co
 
 
-def near(spec_list, part, c):
+def near(spec_list, part, c, n=None):
+    # (part "*": any part; 2026-11-09, the cut-up parts split each side differently: Body_Cabin_p2 left, _p1 right)
+    # (2026-11-14, the AE86: an entry may carry a 5th number, the piece's point count; then the count must agree too, within
+    #  10 % and at least 2 points: that model's door skin and the body's door-aperture piece have the same box. Entries of 4
+    #  numbers work as before)
+    # (2026-11-14, the Ronin CP9A Champion: a 6th number is the distance allowed for the middle (metres) and then the point count
+    #  must be exact: that model's door edge strips and the body's gap strips lie 2 mm apart with 39 / 40 points. Entries of 4 or 5
+    #  numbers work as before)
     for s in spec_list:
-        if s[0] == part and np.linalg.norm(np.array(s[1:4]) - c) < 0.015:
+        tol = s[5] if len(s) > 5 else 0.015
+        if (s[0] == part or s[0] == "*") and np.linalg.norm(np.array(s[1:4]) - c) < tol:
+            if len(s) > 5 and n is not None and n != s[4]:
+                continue
+            if len(s) > 4 and n is not None and abs(n - s[4]) > max(2, 0.1 * s[4]):
+                continue
             return True
     return False
 
@@ -161,17 +191,39 @@ def side_box(b, side):
     return lo, hi
 
 
-def door_faces(side):
+def door_specs():
+    """job "doors": [{...}, ...] the left side's doors, front first (2026-11-09: rear doors on four-door cars), each with
+    its own box / xmin / glass / keep / take / keep_box / cut_faces / hinge / axis / open (a key it leaves out comes from
+    the job). Tags: the first door L / R, the second L2 / R2 ... Without "doors" the job itself is the one door (L / R)."""
+    lst = job.get("doors")
+    if not lst:
+        return [("", job)]
+    out = []
+    for i, d in enumerate(lst):
+        spec = {k: v for k, v in job.items() if k != "doors"}
+        spec.update(d)
+        out.append(("" if i == 0 else str(i + 1), spec))
+    return out
+
+
+SPECS = door_specs()
+SPEC_OF = {}  # tag -> spec
+for _suffix, _spec in SPECS:
+    SPEC_OF["L" + _suffix] = _spec
+    SPEC_OF["R" + _suffix] = _spec
+
+
+def door_faces(side, spec=job):
     """{object: set of face indices} of the door on that side (+1 left, -1 right): whole loose pieces (box, xmin, glass,
     keep, take, keep_box) and single faces of pieces joined to the body ("cut_faces")"""
-    lo, hi = side_box(job["box"], side)
-    xmin = job.get("xmin", 0.0)
-    glass = set(job.get("glass", []))
-    mirror = lambda s: [s[0], s[1] * side, s[2], s[3]]
-    keep = [mirror(s) for s in job.get("keep", [])]
-    take = [mirror(s) for s in job.get("take", [])]
-    keep_boxes = [(k[0], *side_box(k[1:7], side)) for k in job.get("keep_box", [])]
-    cut_boxes = [(k[0], *side_box(k[1:7], side)) for k in job.get("cut_faces", [])]
+    lo, hi = side_box(spec["box"], side)
+    xmin = spec.get("xmin", 0.0)
+    glass = set(spec.get("glass", []))
+    mirror = lambda s: [s[0], s[1] * side, s[2], s[3]] + list(s[4:6])
+    keep = [mirror(s) for s in spec.get("keep", [])]
+    take = [mirror(s) for s in spec.get("take", [])]
+    keep_boxes = [(k[0], *side_box(k[1:7], side)) for k in spec.get("keep_box", [])]
+    cut_boxes = [(k[0], *side_box(k[1:7], side)) for k in spec.get("cut_faces", [])]
     out = {}
     listing = []
     for o in BODY:
@@ -179,21 +231,23 @@ def door_faces(side):
         name = base(o.name)
         go_verts = set()
         for comp in comps:
+            if not len(comp):
+                continue  # (a part with no points at all)
             p = co[comp]
             plo, phi = p.min(0), p.max(0)
             c = (plo + phi) / 2
             if not (np.all(plo >= lo - 1e-6) and np.all(phi <= hi + 1e-6)):
-                if near(take, name, c):
+                if near(take, name, c, len(comp)):
                     go_verts.update(int(i) for i in comp)
                 continue
             inward = plo[0] if side > 0 else -phi[0]
             go = name in glass or inward >= xmin
             for kn, klo, khi in keep_boxes:
-                if kn == name and np.all(plo >= klo) and np.all(phi <= khi):
+                if (kn == name or kn == "*") and np.all(plo >= klo) and np.all(phi <= khi):
                     go = False
-            if near(keep, name, c):
+            if near(keep, name, c, len(comp)):
                 go = False
-            if near(take, name, c):
+            if near(take, name, c, len(comp)):
                 go = True
             listing.append((go, name, len(comp), plo, phi, c))
             if go:
@@ -210,9 +264,37 @@ def door_faces(side):
                     if np.all(fc >= clo) and np.all(fc <= chi):
                         faces.add(f.index)
                         break
+        if faces and (spec.get("twins") or job.get("twins")):
+            faces = follow_twins(o, faces)
         if faces:
             out[o] = faces
     return out, listing
+
+
+def follow_twins(o, faces):
+    """job "twins" (2026-11-14, the Chaser JZX100): a backs step gave one-sided faces a reversed copy, each copy its own loose
+    face, so a copy lies wholly inside a door's box even when the face it backs is the body's (sill, B-pillar): a lone face
+    lying exactly on another face of the same part (the same corners) goes with that face, whatever its own box says"""
+    me = o.data
+    co = world_co(o)
+    cnt = np.bincount(np.array([v for p in me.polygons for v in p.vertices], int), minlength=len(me.vertices))
+    key = lambda p: frozenset(tuple(np.round(co[v], 5)) for v in p.vertices)
+    orig, lone = {}, []
+    for p in me.polygons:
+        if all(cnt[v] == 1 for v in p.vertices):
+            lone.append(p)
+        else:
+            orig[key(p)] = p.index
+    out = set(faces)
+    for p in lone:
+        j = orig.get(key(p))
+        if j is None:
+            continue
+        if j in faces:
+            out.add(p.index)
+        else:
+            out.discard(p.index)
+    return out
 
 
 def color_layer(me):
@@ -288,17 +370,395 @@ def repaint():
             print("DOORS repaint", len(faces), "faces of", src_name, "into", dst_name, "side", side)
 
 
-DOORS = {}  # side -> [objects]
+# --- knife cuts (2026-12-08, the 330i): a model whose doors are welded into its body, with long triangles across the shut
+# lines, can't give a clean door edge by picking whole faces. job "knife": [{"parts": [names] or "*", "co": [x, y, z],
+# "no": [x, y, z], "box": [x0, y0, z0, x1, y1, z1]}, ...] (the left side; the right side is mirrored in x): the faces whose
+# middle is in the box are cut along the plane (co, no) first, so a cut_faces box ending on the plane takes exactly one
+# side of it. UVs and colours are interpolated by the cut.
+def knife_pass():
+    cuts = job.get("knife", [])
+    if not cuts:
+        return
+    total = 0
+    for k in cuts:
+        for side in (1, -1):
+            co = Vector((k["co"][0] * side, k["co"][1], k["co"][2]))
+            no = Vector((k["no"][0] * side, k["no"][1], k["no"][2])).normalized()
+            lo, hi = side_box(k["box"], side)
+            want = k.get("parts", "*")
+            for o in BODY:
+                if want != "*" and base(o.name) not in want:
+                    continue
+                M = o.matrix_world
+                Mi = M.inverted()
+                bm = bmesh.new()
+                bm.from_mesh(o.data)
+                faces = [f for f in bm.faces if np.all(np.array(tuple(M @ f.calc_center_median())) >= lo) and np.all(np.array(tuple(M @ f.calc_center_median())) <= hi)]
+                if not faces:
+                    bm.free()
+                    continue
+                verts = {v for f in faces for v in f.verts}
+                edges = {e for f in faces for e in f.edges}
+                geom = list(verts) + list(edges) + faces
+                co_l = Mi @ co
+                no_l = (M.to_3x3().transposed() @ no).normalized()
+                res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co_l, plane_no=no_l, clear_inner=False, clear_outer=False)
+                total += len(res["geom_cut"])
+                bm.to_mesh(o.data)
+                o.data.update()
+                bm.free()
+    print("DOORS knife", len(cuts), "planes,", total, "new edges and points")
+
+
+knife_pass()
+
+DOORS = {}  # tag -> [objects]
 LISTING = {}
-for side, tag in ((1, "L"), (-1, "R")):
-    faces_by_obj, listing = door_faces(side)
-    LISTING[tag] = listing
-    objs = []
-    for o, faces in faces_by_obj.items():
-        objs.append(split_off(o, faces, "D%s__%s" % (tag, base(o.name))))
-    DOORS[tag] = objs
-    print("DOORS door", tag, {o.name: len(o.data.polygons) for o in objs})
+for suffix, spec in SPECS:
+    for side, tag in ((1, "L" + suffix), (-1, "R" + suffix)):
+        faces_by_obj, listing = door_faces(side, spec)
+        LISTING[tag] = listing
+        objs = []
+        for o, faces in faces_by_obj.items():
+            objs.append(split_off(o, faces, "D%s__%s" % (tag, base(o.name))))
+        DOORS[tag] = objs
+        print("DOORS door", tag, {o.name: len(o.data.polygons) for o in objs})
+LEFT = [t for t in DOORS if t.startswith("L")]
 repaint()
+
+
+# --- the jamb: a painted frame round the opening (2026-11-09, normal doors cut from models with no door shut) ----------
+def outline_2d(door_objs, U, V, W, res, close, exclude):
+    """the outline of the door's faces seen along -W (a loop of (u, v) points), and the door's points as (u, v, w)"""
+    from scipy import ndimage
+    pts3 = []
+    tris = []
+    for o in door_objs:
+        if not len(o.data.polygons):
+            continue
+        co = world_co(o)
+        for f in o.data.polygons:
+            c = co[list(f.vertices)]
+            mid = c.mean(0)
+            if any(np.all(mid >= lo_) and np.all(mid <= hi_) for lo_, hi_ in exclude):
+                continue
+            for k in range(1, len(c) - 1):
+                tris.append((c[0], c[k], c[k + 1]))
+            pts3.extend(c)
+    P = np.array(pts3)
+    uv = np.stack([P @ U, P @ V], 1)
+    lo = uv.min(0) - 0.05
+    hi = uv.max(0) + 0.05
+    nu, nv = int((hi[0] - lo[0]) / res) + 1, int((hi[1] - lo[1]) / res) + 1
+    mask = np.zeros((nv, nu), bool)
+    for a, b, c in tris:
+        t = np.array([[a @ U, a @ V], [b @ U, b @ V], [c @ U, c @ V]])
+        g = (t - lo) / res
+        x0, y0 = np.floor(g.min(0)).astype(int)
+        x1, y1 = np.ceil(g.max(0)).astype(int)
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        px, py = xs.ravel() + 0.5, ys.ravel() + 0.5
+        (ax, ay), (bx, by), (cx, cy) = g
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(d) < 1e-12:
+            continue
+        l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d
+        l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d
+        ins = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
+        mask[ys.ravel()[ins], xs.ravel()[ins]] = True
+    if close:
+        mask = ndimage.binary_closing(mask, structure=np.ones((3, 3)), iterations=close)
+    mask = ndimage.binary_fill_holes(mask)
+    lab, n = ndimage.label(mask)
+    if n > 1:
+        sizes = ndimage.sum(mask, lab, range(1, n + 1))
+        mask = lab == (int(np.argmax(sizes)) + 1)
+    # (Moore tracing of the outer boundary)
+    H_, W_ = mask.shape
+    nbr = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]
+    start = tuple(int(i) for i in np.argwhere(mask)[0])
+    p, bdir, loop = start, 6, [start]
+    for _ in range(H_ * W_):
+        for k in range(1, 9):
+            d = (bdir + k) % 8
+            q = (p[0] + nbr[d][0], p[1] + nbr[d][1])
+            if 0 <= q[0] < H_ and 0 <= q[1] < W_ and mask[q]:
+                prev = (bdir + k - 1) % 8
+                bp = (p[0] + nbr[prev][0], p[1] + nbr[prev][1])
+                bdir = nbr.index((bp[0] - q[0], bp[1] - q[1]))
+                p = q
+                break
+        if p == start:
+            break
+        loop.append(p)
+    L = np.array([[lo[0] + (c + 0.5) * res, lo[1] + (r + 0.5) * res] for r, c in loop])
+    return L, np.stack([P @ U, P @ V, P @ W], 1)
+
+
+def resample(L, step, smooth):
+    """a closed polyline smoothed (moving average over `smooth` points) and resampled every `step` metres"""
+    if smooth > 1:
+        k = np.ones(smooth) / smooth
+        L = np.stack([np.convolve(np.concatenate([L[-smooth:, i], L[:, i], L[:smooth, i]]), k, "same")[smooth:-smooth]
+                      for i in range(2)], 1)
+    LL = np.vstack([L, L[:1]])
+    seg = np.linalg.norm(np.diff(LL, axis=0), axis=1)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    n = max(8, int(s[-1] / step))
+    t = np.linspace(0, s[-1], n, endpoint=False)
+    return np.stack([np.interp(t, s, LL[:, 0]), np.interp(t, s, LL[:, 1])], 1)
+
+
+def copy_uv_colour(dst, first):
+    """faces of dst from index `first` on: the picture map and corner colours of dst's nearest old corner"""
+    from mathutils.kdtree import KDTree
+    me = dst.data
+    M = dst.matrix_world
+    old_loops = [li for f in list(me.polygons)[:first] for li in f.loop_indices]
+    if not old_loops:
+        return
+    kd = KDTree(len(old_loops))
+    for i, li in enumerate(old_loops):
+        kd.insert(M @ me.vertices[me.loops[li].vertex_index].co, i)
+    kd.balance()
+    uvs = list(me.uv_layers)
+    cols = [ca for ca in me.color_attributes if ca.domain == "CORNER"]
+    for f in list(me.polygons)[first:]:
+        for li in f.loop_indices:
+            _, j, _ = kd.find(M @ me.vertices[me.loops[li].vertex_index].co)
+            src = old_loops[j]
+            for uv in uvs:
+                uv.data[li].uv = uv.data[src].uv
+            for ca in cols:
+                ca.data[li].color = ca.data[src].color
+
+
+def add_faces(dst, quads, smooth=False):
+    """quads (lists of world points) added to body part dst (its first material, the nearest corner's picture map);
+    smooth: corners shared between the new quads and shaded smooth (the jamb's walls)"""
+    me = dst.data
+    first = len(me.polygons)
+    Mi = dst.matrix_world.inverted()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    made = {}
+    for q in quads:
+        vs = []
+        for p in q:
+            key = tuple(np.round(np.array(p, float), 5)) if smooth else None
+            if key is not None and key in made:
+                vs.append(made[key])
+                continue
+            v = bm.verts.new(Mi @ Vector(tuple(p)))
+            if key is not None:
+                made[key] = v
+            vs.append(v)
+        try:
+            f = bm.faces.new(vs)
+            f.material_index = 0
+            f.smooth = smooth
+        except ValueError:
+            pass
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    copy_uv_colour(dst, first)
+    return len(me.polygons) - first
+
+
+def build_jamb():
+    """door spec "jamb": {"depth": 0.13, "gap": 0.004, "lip": 0.06, "belt": 0.95, "top": "seal", "part": "Body_Paint",
+    "view": [1, 0, 0], "exclude": [[x0, y0, z0, x1, y1, z1], ...], "res": 0.004, "close": 2, "step": 0.02, "skip": [...]}:
+    the outline of the door seen from outside (along "view", the left side's; its faces in an "exclude" box left out,
+    e.g. the mirror); a hair ("gap") outside it, a wall "depth" deep into the car facing into the opening (the door shut
+    / jamb / sill), and at its inner end a flange "lip" wide facing out (it closes the hollow between the skin and the
+    cabin). Below "belt" (z) it goes into the body paint part (Customs paints it); above it "top": "seal" = plain black
+    (part Body_JambSeal, the rubber round the window), "paint", or "none". "skip": [[y0, z0, y1, z1], ...] outline
+    stretches left out (the left side's y, z)."""
+    seals = []
+    for suffix, spec in SPECS:
+        J = spec.get("jamb")
+        if not J:
+            continue
+        for side, tag in ((1, "L" + suffix), (-1, "R" + suffix)):
+            w = np.array(J.get("view", [1, 0, 0]), float)
+            w = w / np.linalg.norm(w)
+            W = np.array([w[0] * side, w[1], w[2]])
+            Uu = np.array([0.0, 1.0, 0.0]) - W * W[1]
+            Uu /= np.linalg.norm(Uu)
+            Vv = np.cross(W, Uu)
+            ex = [side_box(b, side) for b in J.get("exclude", [])]
+            L, D = outline_2d(DOORS[tag], Uu, Vv, W, J.get("res", 0.004), J.get("close", 2), ex)
+            L = resample(L, J.get("step", 0.02), J.get("smooth", 5))
+            if "floor" in J and abs(Vv[2]) > 0.9:
+                # ("floor": the sill top's height: where the door laps over the sill skin, the outline's bottom is
+                # raised to it, so the sill is a flat step at that height and not a trough under the sill skin)
+                L[:, 1] = np.where(L[:, 1] * Vv[2] < J["floor"], J["floor"] / Vv[2], L[:, 1])
+                keep_ = np.r_[True, np.linalg.norm(np.diff(L, axis=0), axis=1) > 1e-4]
+                L = L[keep_]
+            n = len(L)
+            area = 0.5 * np.sum(L[:, 0] * np.roll(L[:, 1], -1) - np.roll(L[:, 0], -1) * L[:, 1])
+            tang = np.roll(L, -1, 0) - np.roll(L, 1, 0)
+            nout = np.stack([tang[:, 1], -tang[:, 0]], 1) * (1 if area > 0 else -1)
+            nout /= np.linalg.norm(nout, axis=1)[:, None] + 1e-12
+            gap, depth, lip = J.get("gap", 0.004), J.get("depth", 0.13), J.get("lip", 0.0)
+            # (the outline points' y, z on the left side, for "stretch" and "skip" boxes)
+            yz_ = [(np.array(P_[0] * Uu + P_[1] * Vv))[[1, 2]] for P_ in L]
+            in_st = [[st["box"][0] <= q_[0] <= st["box"][2] and st["box"][1] <= q_[1] <= st["box"][3] for q_ in yz_]
+                     for st in J.get("stretch", [])]
+            gap_i = np.full(n, gap)
+            taper_i = np.zeros(n)
+            for st, m_ in zip(J.get("stretch", []), in_st):
+                for i in range(n):
+                    if m_[i]:
+                        gap_i[i] = st.get("gap", gap_i[i])
+                        taper_i[i] = st.get("taper", taper_i[i])
+            Lg = L + nout * gap_i[:, None]
+            # (how far out each outline point is: the door's surface just inside the outline and the body's just
+            # outside it, seen straight from outside; the rim sits a hair under the outer of the two)
+            from scipy.spatial import cKDTree
+            kd = cKDTree(D[:, :2])
+            d_bvh_, _ = layer_bvh([o for o in DOORS[tag] if len(o.data.polygons)])
+            b_bvh_, _ = layer_bvh([o for o in BODY if len(o.data.polygons)])
+            s_out = np.empty(n)
+            far = 5.0
+            for i in range(n):
+                vals_ = []
+                for bvh_x, at in ((d_bvh_, L[i] - nout[i] * J.get("inset", 0.006)), (b_bvh_, L[i] + nout[i] * (gap + J.get("outset", 0.008)))):
+                    o_ = at[0] * Uu + at[1] * Vv + far * W
+                    hit, hn, idx, dist = bvh_x.ray_cast(Vector(tuple(o_)), Vector(tuple(-W)), far + 0.5)
+                    if hit is not None:
+                        vals_.append(float(np.dot(np.array(hit), W)))
+                if not vals_:
+                    idx = kd.query_ball_point(L[i], J.get("reach", 0.025)) or [kd.query(L[i])[1]]
+                    vals_ = [D[idx, 2].max()]
+                s_out[i] = max(vals_) - 0.002
+            k = J.get("smooth_depth", 5)
+            if k > 1:
+                s_out = np.convolve(np.concatenate([s_out[-k:], s_out, s_out[:k]]), np.ones(k) / k, "same")[k:-k]
+            P3 = lambda uv, s: uv[0] * Uu + uv[1] * Vv + s * W
+            outer = [P3(Lg[i], s_out[i]) for i in range(n)]
+            # (each point's depth: down to the first face of the cabin straight in from it (a trim, the floor, the dash
+            # end), at most "depth"; where nothing is there the flange closes the hollow)
+            d_i = np.full(n, depth)
+            hit_i = np.zeros(n, bool)
+            if J.get("probe", True):
+                pb, _ = layer_bvh([o for o in BODY if len(o.data.polygons)])
+                for i in range(n):
+                    o_ = outer[i] - W * J.get("probe_from", 0.02)
+                    hit, hn, idx, dist = pb.ray_cast(Vector(tuple(o_)), Vector(tuple(-W)), depth)
+                    if hit is not None:
+                        d_i[i] = J.get("probe_from", 0.02) + dist - 0.002
+                        hit_i[i] = True
+                k = J.get("median", 5)
+                if k > 1:
+                    # (a median over neighbours: one ray that slipped past a small piece or hit a stray one doesn't
+                    # make a notch)
+                    pad = np.concatenate([d_i[-k:], d_i, d_i[:k]])
+                    d_i = np.array([np.median(pad[i_:i_ + 2 * (k // 2) + 1]) for i_ in range(k - k // 2, k - k // 2 + n)])
+                    hp = np.concatenate([hit_i[-k:], hit_i, hit_i[:k]])
+                    hit_i = np.array([np.mean(hp[i_:i_ + 2 * (k // 2) + 1]) > 0.5 for i_ in range(k - k // 2, k - k // 2 + n)])
+                d_i = d_i + J.get("overlap", 0.0)
+            # ("stretch": [{"box": [y0, z0, y1, z1], "depth": .., "lip": ..}, ...]: outline points in that box (the left
+            # side's y, z) get their own fixed depth (no probe) and flange, e.g. a sill that must reach under the
+            # carpet past a low seal ridge)
+            lip_i = np.full(n, lip)
+            for st, m_ in zip(J.get("stretch", []), in_st):
+                for i in range(n):
+                    if m_[i]:
+                        if "depth" in st:
+                            d_i[i] = st["depth"]
+                            hit_i[i] = not st.get("lip")
+                        if "lip" in st:
+                            lip_i[i] = st["lip"]
+            # ("taper": the inner rim that much further out of the opening than the outer rim: a slanted jamb face
+            # the door's edge clears as it swings)
+            inner = [P3(Lg[i] + nout[i] * taper_i[i], s_out[i] - d_i[i]) for i in range(n)]
+            flange = [P3(Lg[i] + nout[i] * (taper_i[i] + lip_i[i]), s_out[i] - d_i[i]) for i in range(n)]
+            if J.get("debug") and side > 0:
+                for i in range(0, n, J.get("debug")):
+                    print("DOORS jamb pt %3d outer (%.3f, %.3f, %.3f) depth %.3f %s nout (%.2f, %.2f)" % (
+                        i, *outer[i], d_i[i], "hit" if hit_i[i] else "-", *nout[i]))
+            skips = [np.array(b, float) for b in J.get("skip", [])]
+            paint, black, lips = [], [], []
+            for i in range(n):
+                j = (i + 1) % n
+                mid = (outer[i] + outer[j]) / 2
+                if any(b[0] <= mid[1] <= b[2] and b[1] <= mid[2] <= b[3] for b in skips):
+                    continue
+                inward = -(nout[i] + nout[j]) / 2
+                inward3 = inward[0] * Uu + inward[1] * Vv
+                q = [outer[i], outer[j], inner[j], inner[i]]
+                if np.linalg.norm(outer[j] - outer[i]) < 1e-4:
+                    continue
+                if np.dot(np.cross(q[1] - q[0], q[3] - q[0]), inward3) < 0:
+                    q = q[::-1]
+                quads = [q]
+                lipq = []
+                above = mid[2] > J.get("belt", 99.0)
+                if lip_i[i] > 0 and lip_i[j] > 0 and not above and not (hit_i[i] and hit_i[j]):
+                    ql = [inner[i], inner[j], flange[j], flange[i]]
+                    if np.dot(np.cross(ql[1] - ql[0], ql[3] - ql[0]), W) < 0:
+                        ql = ql[::-1]
+                    lipq.append(ql)
+                top = J.get("top", "seal")
+                if above and top == "none":
+                    continue
+                if above and top == "seal":
+                    black.extend(quads + lipq)
+                else:
+                    paint.extend(quads)
+                    lips.extend(lipq)
+            # (a wall lying on a face the model already has there, facing the same way, would flicker: left out)
+            tol = J.get("dedupe", 0.006)
+            if tol:
+                bvh_, norms_ = layer_bvh([o for o in BODY if len(o.data.polygons)])
+
+                def dup(q):
+                    q = np.array(q)
+                    nq = np.cross(q[1] - q[0], q[3] - q[0])
+                    nq /= np.linalg.norm(nq) + 1e-12
+                    c = q.mean(0)
+                    n_dup = 0
+                    for sp in [c] + [c + (p_ - c) * 0.7 for p_ in q]:
+                        for sgn in (1, -1):
+                            hit, hn, idx, dist = bvh_.ray_cast(Vector(tuple(sp - nq * sgn * tol)), Vector(tuple(nq * sgn)), 2 * tol)
+                            if hit is not None and float(np.dot(norms_[idx], nq)) > 0.5:
+                                n_dup += 1
+                                break
+                    return n_dup >= 3
+                n0 = len(paint) + len(black) + len(lips)
+                paint = [q for q in paint if not dup(q)]
+                black = [q for q in black if not dup(q)]
+                lips = [q for q in lips if not dup(q)]
+                if n0 - len(paint) - len(black) - len(lips):
+                    print("DOORS jamb", tag, n0 - len(paint) - len(black) - len(lips), "faces left out (the model has its own there)")
+            part = J.get("part", "Body_Paint")
+            tgt = [o for o in BODY if base(o.name) == part]
+            if (paint or lips) and tgt:
+                k_ = add_faces(tgt[0], paint, smooth=J.get("smooth_shade", True)) + add_faces(tgt[0], lips)
+                print("DOORS jamb", tag, k_, "faces into", part, "(outline %d points, depth %.3f)" % (n, depth))
+            seals.extend(black)
+    if not seals:
+        return []
+    # (the seal: plain black, both ways; each face its own corners, so the two sides never merge)
+    verts, faces = [], []
+    for q in seals:
+        for qq in (q, q[::-1]):
+            faces.append(list(range(len(verts), len(verts) + len(qq))))
+            verts.extend(tuple(p) for p in qq)
+    me = bpy.data.meshes.new("Body_JambSeal")
+    me.from_pydata(verts, [], faces)
+    ob = bpy.data.objects.new("Body_JambSeal", me)
+    sc.collection.objects.link(ob)
+    mat = bpy.data.materials.new("JambCover")
+    mat.use_nodes = True
+    mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
+    mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    mat.diffuse_color = (0.02, 0.02, 0.02, 1)
+    me.materials.append(mat)
+    print("DOORS jamb seal", len(me.polygons), "faces")
+    return [ob]
 
 
 def back_faces(cands, layers, max_layer=0.02):
@@ -389,6 +849,7 @@ def cover_object(name, faces_pts, rgb, gap):
     mat.use_nodes = True
     mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*rgb, 1)
     mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    mat.diffuse_color = (*rgb, 1)
     me.materials.append(mat)
     return ob
 
@@ -449,10 +910,12 @@ def build_cover():
     return obs
 
 
-COVER = build_cover()
+SEALS = build_jamb()
+COVER = build_cover() + SEALS
+EXTRA = []  # (new body parts made here, 2026-11-09)
 
 if job.get("list"):
-    for tag in ("L",):
+    for tag in LEFT:
         for go, name, n, plo, phi, c in sorted(LISTING[tag], key=lambda r: (r[1], r[3][0])):
             print("DOORS piece %s %-28s v%5d x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f c [%.3f, %.3f, %.3f]" % (
                 "GO  " if go else "stay", name, n, plo[0], phi[0], plo[1], phi[1], plo[2], phi[2], c[0], c[1], c[2]))
@@ -460,9 +923,10 @@ if job.get("list"):
 
 # --- the hinge ---------------------------------------------------------------------------------------------------------
 def hinge(tag):
-    s = 1 if tag == "L" else -1
-    h = Vector(job["hinge"])
-    a = Vector(job["axis"]).normalized()
+    s = 1 if tag.startswith("L") else -1
+    spec = SPEC_OF[tag]
+    h = Vector(spec["hinge"])
+    a = Vector(spec["axis"]).normalized()
     if s < 0:
         h.x = -h.x
         a = Vector((a.x, -a.y, -a.z))  # (mirrored in x: an axis is a pseudo-vector, it flips the other two)
@@ -488,6 +952,7 @@ def show_pieces():
         bsdf.inputs["Base Color"].default_value = (*rgb, 1)
         bsdf.inputs["Emission Color"].default_value = (*rgb, 1)
         bsdf.inputs["Emission Strength"].default_value = 0.6
+        mat.diffuse_color = (*rgb, 1)  # (mode quick)
         for o in BODY:
             if base(o.name) != spec[0]:
                 continue
@@ -516,6 +981,7 @@ def show_faces():
         bsdf.inputs["Base Color"].default_value = (*rgb, 1)
         bsdf.inputs["Emission Color"].default_value = (*rgb, 1)
         bsdf.inputs["Emission Strength"].default_value = 0.6
+        mat.diffuse_color = (*rgb, 1)  # (mode quick)
         lo_, hi_ = np.array(spec[1:4]), np.array(spec[4:7])
         for o in BODY:
             if base(o.name) != spec[0]:
@@ -539,14 +1005,19 @@ def show_faces():
             print("DOORS show faces", spec[0], n)
 
 
-if MODE == "view":
+if MODE in ("view", "quick"):
     show_pieces()
     show_faces()
 
 
+def open_of(tag):
+    return SPEC_OF[tag].get("open", 72)
+
+
 def set_open(deg):
+    """every door open by deg (each at most its own "open"); deg "full": each door fully open"""
     for tag, objs in DOORS.items():
-        M = door_matrix(tag, deg)
+        M = door_matrix(tag, open_of(tag) if deg == "full" else min(deg, open_of(tag)))
         for o in objs:
             o.matrix_world = M @ BASE_MW[o.name]
     bpy.context.view_layer.update()
@@ -567,10 +1038,13 @@ def swing_check():
     body_objs = [o for o in BODY if len(o.data.polygons)]
     body_bvh, _, _ = bvh_of(body_objs)
     rows = []
-    for deg in (0, 10, 20, 30, 40, 50, 60, job.get("open", 72)):
+    top = max(open_of(t) for t in DOORS)
+    for deg in sorted({0, 10, 20, 30, 40, 50, 60, job.get("open", 72)} | {open_of(t) for t in DOORS} | {top}):
         set_open(deg)
+        bvhs = {}
         for tag, objs in DOORS.items():
             d_bvh, dv, dp = bvh_of(objs)
+            bvhs[tag] = (d_bvh, dv, dp)
             hits = d_bvh.overlap(body_bvh)
             # (where: the door's faces that touch)
             pts = np.array([np.mean([dv[i] for i in dp[a]], 0) for a, _ in hits]) if hits else np.zeros((0, 3))
@@ -579,6 +1053,12 @@ def swing_check():
                 lo_, hi_ = pts.min(0), pts.max(0)
                 where = " at x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (lo_[0], hi_[0], lo_[1], hi_[1], lo_[2], hi_[2])
             rows.append((deg, tag, len(hits), where))
+        # (a front and a rear door on one side must not touch each other either)
+        for a_ in DOORS:
+            for b_ in DOORS:
+                if a_ < b_ and a_[0] == b_[0]:
+                    hits = bvhs[a_][0].overlap(bvhs[b_][0])
+                    rows.append((deg, a_ + "-" + b_, len(hits), ""))
     set_open(0)
     for deg, tag, n, where in rows:
         print("DOORS swing %3d deg %s: %d face pairs touch%s" % (deg, tag, n, where))
@@ -609,6 +1089,23 @@ def cull_backfaces():
 
 
 def setup_render():
+    if MODE == "quick":
+        # (mode "quick", 2026-11-09: the same shots in Workbench with the pictures, a few seconds each, to try a job)
+        sc.render.engine = "BLENDER_WORKBENCH"
+        sh = sc.display.shading
+        sh.light = "STUDIO"
+        sh.color_type = "TEXTURE"
+        sh.show_backface_culling = bool(job.get("cull"))
+        sc.world = bpy.data.worlds.new("w")
+        # (no ground in quick: wherever the sky shows through the car it is magenta with "probe_ground")
+        sc.world.color = (1, 0, 1) if job.get("probe_ground") else (0.55, 0.75, 0.95)
+        cam = bpy.data.cameras.new("c")
+        co = bpy.data.objects.new("cam", cam)
+        sc.collection.objects.link(co)
+        sc.camera = co
+        sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+        sc.render.image_settings.file_format = "PNG"
+        return cam, co
     if job.get("cull"):
         cull_backfaces()
     w = bpy.data.worlds.new("w")
@@ -655,13 +1152,25 @@ def render(tag, shots):
     cam, co = setup_render() if not sc.camera else (sc.camera.data, sc.camera)
     for shot in shots:
         cam.lens = shot.get("lens", 35)
+        # (a section: "ortho" = width in metres, "clip" = [near, far] from the eye)
+        cam.type = "ORTHO" if shot.get("ortho") else "PERSP"
+        if shot.get("ortho"):
+            cam.ortho_scale = shot["ortho"]
+        if not hasattr(render, "clip0"):
+            render.clip0 = (cam.clip_start, cam.clip_end)
+        cam.clip_start, cam.clip_end = shot.get("clip", render.clip0)
         eye, look = Vector(shot["eye"]), Vector(shot["look"])
         co.location = eye
         co.rotation_euler = (look - eye).normalized().to_track_quat("-Z", "Y").to_euler()
         hide = shot.get("hide_doors", False)
-        for objs in DOORS.values():
+        for tag_, objs in DOORS.items():
             for o in objs:
-                o.hide_render = hide
+                # ("hide_doors": "L" hides only the left side's doors)
+                o.hide_render = tag_.startswith(hide) if isinstance(hide, str) else hide
+        # (shot "only_doors": the body hidden, to look at a door's own pieces)
+        only = shot.get("only_doors", False)
+        for o in BODY + COVER + EXTRA:
+            o.hide_render = only
         set_open(shot.get("angle", 0))
         sc.render.filepath = "%s_%s_%s.png" % (PREFIX, shot["name"], tag)
         bpy.ops.render.render(write_still=True)
@@ -669,6 +1178,8 @@ def render(tag, shots):
     for objs in DOORS.values():
         for o in objs:
             o.hide_render = False
+    for o in BODY + COVER + EXTRA:
+        o.hide_render = False
     print("DOORS rendered", tag, len(shots))
 
 
@@ -679,7 +1190,7 @@ def search():
     body_objs = [o for o in BODY if len(o.data.polygons)]
     body_bvh, _, _ = bvh_of(body_objs)
     verts, polys = [], []
-    for o in DOORS["L"]:
+    for o in DOORS[S.get("door", "L")]:
         M = o.matrix_world
         off = len(verts)
         verts.extend([tuple(M @ v.co) for v in o.data.vertices])
@@ -727,7 +1238,7 @@ def who_hits(deg):
             fmap.append((o, p.index))
     body_bvh = BVHTree.FromPolygons(verts, polys, all_triangles=False, epsilon=0.0)
     dv, dp, dmap = [], [], []
-    for o in DOORS["L"]:
+    for o in DOORS[job.get("hit_door", "L")]:
         M = o.matrix_world
         off = len(dv)
         dv.extend([tuple(M @ v.co) for v in o.data.vertices])
@@ -744,12 +1255,14 @@ def who_hits(deg):
         bc = np.mean([verts[i] for i in polys[b]], 0)
         key = (base(do.name), base(bo.name))
         g = groups.setdefault(key, [])
-        g.append((dc, bc))
+        g.append((dc, bc, np.array([verts[i] for i in polys[b]])))
     for (dn, bn), g in sorted(groups.items(), key=lambda kv: -len(kv[1])):
         d = np.array([x[0] for x in g])
         b = np.array([x[1] for x in g])
-        print("DOORS hits %3d deg: %-28s x %-28s %4d pairs; door at %s, body at %s" % (deg, dn, bn, len(g),
-              np.round(d.mean(0), 3).tolist(), np.round(b.mean(0), 3).tolist()))
+        bp = np.vstack([x[2] for x in g])
+        print("DOORS hits %3d deg: %-28s x %-28s %4d pairs; door at %s, body at %s (body faces x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f)" % (
+              deg, dn, bn, len(g), np.round(d.mean(0), 3).tolist(), np.round(b.mean(0), 3).tolist(),
+              bp[:, 0].min(), bp[:, 0].max(), bp[:, 1].min(), bp[:, 1].max(), bp[:, 2].min(), bp[:, 2].max()))
     set_open(0)
 
 
@@ -771,7 +1284,7 @@ def show_hits():
     hit = {}
     for deg in angles:
         set_open(deg)
-        d_bvh, _, _ = bvh_of(DOORS["L"])
+        d_bvh, _, _ = bvh_of(DOORS[job.get("hit_door", "L")])
         for a, b in d_bvh.overlap(body_bvh):
             o, fi = fmap[b]
             hit.setdefault(o, set()).add(fi)
@@ -782,6 +1295,7 @@ def show_hits():
     bsdf.inputs["Base Color"].default_value = (1, 0, 1, 1)
     bsdf.inputs["Emission Color"].default_value = (1, 0, 1, 1)
     bsdf.inputs["Emission Strength"].default_value = 1.0
+    mat.diffuse_color = (1, 0, 1, 1)
     for o, faces in hit.items():
         o.data.materials.append(mat)
         mi = len(o.data.materials) - 1
@@ -794,8 +1308,8 @@ def holes():
     """mode "holes": with the doors up, rays from many spots round the left side into the opening; the ones that reach the
     ground under the car went through a hole Roblox would show (one-sided faces count only from their front, as in
     Roblox). Prints where those rays cross the jamb planes, grouped in 5 cm cells."""
-    set_open(job.get("open", 72))
-    objs = [o for o in BODY if len(o.data.polygons)] + COVER + DOORS["L"]
+    set_open("full")
+    objs = [o for o in BODY if len(o.data.polygons)] + COVER + [o for t in LEFT for o in DOORS[t]]
     verts, polys, norms = [], [], []
     for o in objs:
         M = o.matrix_world
@@ -822,14 +1336,29 @@ def holes():
             if front:
                 break
             o_ = hit + d * 1e-4
-    glass = [o2.startswith("SeeThrough") or o2.startswith("DL__SeeThrough") or o2.startswith("DR__SeeThrough") for o2 in owner]
-    eyes = [Vector((x, y, z)) for x in (1.8, 2.6, 3.4) for y in (-2.4, -1.6, -0.8, 0.0, 0.8, 1.6) for z in (0.5, 0.9, 1.4, 2.0)]
-    targets = [Vector((x, y, z)) for x in (0.7, 0.85) for y in np.arange(-1.0, 0.45, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
-    # (2026-11-08, owner saw the front jamb by the wheel see-through on the SV: the front and rear ends of the opening too,
-    # and any ray that went through a back face and then left the car counts, wherever it lands)
-    targets += [Vector((x, y, z)) for x in (0.8, 0.9, 1.0) for y in np.arange(-1.3, -0.85, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
-    targets += [Vector((x, y, z)) for x in (0.8, 0.9, 1.0) for y in np.arange(0.2, 0.6, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
+    glass = [re.match(r"(D[LR]\d*__)?SeeThrough", o2) is not None for o2 in owner]
+    H = job.get("holes", {})
+    # (job "holes": {"eyes": [xs, ys, zs], "targets": [[xs, ys, zs], ...], "ground": [x0, x1, y0, y1]}; in "targets" a
+    # {"from", "to", "step"} is a range; without it: the Aventadors' spots, 2026-11-09: other cars' doors sit elsewhere)
+    if "eyes" in H:
+        ex, ey, ez = H["eyes"]
+        eyes = [Vector((x, y, z)) for x in ex for y in ey for z in ez]
+    else:
+        eyes = [Vector((x, y, z)) for x in (1.8, 2.6, 3.4) for y in (-2.4, -1.6, -0.8, 0.0, 0.8, 1.6) for z in (0.5, 0.9, 1.4, 2.0)]
+    if "targets" in H:
+        targets = []
+        for tx, ty, tz in H["targets"]:
+            rng = lambda v: list(np.arange(v["from"], v["to"], v["step"])) if isinstance(v, dict) else v
+            targets += [Vector((x, y, z)) for x in rng(tx) for y in rng(ty) for z in rng(tz)]
+    else:
+        targets = [Vector((x, y, z)) for x in (0.7, 0.85) for y in np.arange(-1.0, 0.45, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
+        # (2026-11-08, owner saw the front jamb by the wheel see-through on the SV: the front and rear ends of the opening
+        # too, and any ray that went through a back face and then left the car counts, wherever it lands)
+        targets += [Vector((x, y, z)) for x in (0.8, 0.9, 1.0) for y in np.arange(-1.3, -0.85, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
+        targets += [Vector((x, y, z)) for x in (0.8, 0.9, 1.0) for y in np.arange(0.2, 0.6, 0.05) for z in np.arange(0.15, 0.95, 0.05)]
+    gx0, gx1, gy0, gy1 = H.get("ground", [0.3, 0.95, -1.05, 0.5])
     cells = {}
+    ray_of = {}
     for e in eyes:
         for t in targets:
             o = e.copy()
@@ -857,11 +1386,12 @@ def holes():
                 p = first[0]
                 key = (round(p.x * 20) / 20, round(p.y * 20) / 20, round(p.z * 20) / 20, first[1])
                 cells[key] = cells.get(key, 0) + 1
+                ray_of[key] = (tuple(round(v, 3) for v in e), tuple(round(v, 3) for v in t))
                 continue
             if d.z >= 0:
                 continue
             g = e + d * (-e.z / d.z)
-            if 0.3 < g.x < 0.95 and -1.05 < g.y < 0.5:
+            if gx0 < g.x < gx1 and gy0 < g.y < gy1:
                 # (through the floor of the opening or the jamb: where it last went through a back face)
                 p = last[0] if last else g
                 key = (round(p.x * 20) / 20, round(p.y * 20) / 20, round(p.z * 20) / 20, last[1] if last else "-")
@@ -869,7 +1399,8 @@ def holes():
     # (rays with no back face on the way ("-") went under the car to the ground: not a hole)
     real = {k: n for k, n in cells.items() if k[3] != "-"}
     for k, n in sorted(real.items(), key=lambda kv: -kv[1])[:60]:
-        print("DOORS hole through (%.2f, %.2f, %.2f) %s: %d rays" % (k[0], k[1], k[2], k[3], n))
+        print("DOORS hole through (%.2f, %.2f, %.2f) %s: %d rays%s" % (k[0], k[1], k[2], k[3], n,
+              ("  e.g. eye %s -> %s" % ray_of[k]) if k in ray_of else ""))
     print("DOORS holes:", len(real), "cells,", sum(real.values()), "rays (and", sum(cells.values()) - sum(real.values()), "under the car)")
     set_open(0)
 
@@ -899,15 +1430,18 @@ if MODE == "holes":
 if MODE == "search":
     search()
     sys.exit(0)
-if MODE == "view":
+if MODE in ("view", "quick"):
     show_hits()
 if MODE == "hits":
     for deg in job.get("hit_angles", [0, 30, 60]):
         who_hits(deg)
     sys.exit(0)
 
+if job.get("save_blend") and MODE == "quick":
+    # (to look at the result in Blender: the doors closed, the jamb and covers made)
+    bpy.ops.wm.save_as_mainfile(filepath=job["save_blend"], copy=True)
 swing = swing_check()
-if job.get("shots") and MODE in ("view", "build"):
+if job.get("shots") and MODE in ("view", "build", "quick"):
     render("doors", job["shots"])
 if MODE != "build":
     sys.exit(0)
@@ -935,7 +1469,7 @@ for o in BODY:
         obs.append(o)
 for tag, objs in DOORS.items():
     h, a = hinge(tag)
-    report["doors"][tag] = {"hinge": list(h), "axis": list(a), "open": job.get("open", 72), "parts": {}}
+    report["doors"][tag] = {"hinge": list(h), "axis": list(a), "open": open_of(tag), "parts": {}}
     for d in objs:
         lo, hi = box_of(d)
         report["doors"][tag]["parts"][d.name] = {"part": d.name.split("__", 1)[1], "after": [lo, hi], "faces": len(d.data.polygons)}
