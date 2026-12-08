@@ -283,11 +283,50 @@ def door_faces(side, spec=job):
                     if np.all(fc >= clo) and np.all(fc <= chi):
                         faces.add(f.index)
                         break
+        mi = spec.get("min_island", job.get("min_island"))
+        if faces and polys and mi:
+            faces = drop_islands(o, faces, go_verts, mi)
         if faces and (spec.get("twins") or job.get("twins")):
             faces = follow_twins(o, faces)
         if faces:
             out[o] = faces
     return out, listing
+
+
+def drop_islands(o, faces, go_verts, mi):
+    """job / door "min_island": [faces, metres] (2026-12-08, the scissor Murcielagos: faces whose centre fell inside the
+    outline but that touch no other moving face (slivers on the window line's inner return) flew off with the raised door
+    as floating specks): an island of outline-cut faces (joined by shared points) with fewer faces than the first number AND
+    smaller than the second across stays on the body. Whole loose pieces that go (go_verts) are never dropped."""
+    nf, size = (mi, 0.08) if isinstance(mi, (int, float)) else (mi[0], mi[1])
+    me = o.data
+    co = world_co(o)
+    cut = [i for i in faces if me.polygons[i].vertices[0] not in go_verts]
+    by_v = {}
+    for i in cut:
+        for v in me.polygons[i].vertices:
+            by_v.setdefault(v, []).append(i)
+    seen, drop = set(), set()
+    for i in cut:
+        if i in seen:
+            continue
+        stack, isl = [i], []
+        seen.add(i)
+        while stack:
+            j = stack.pop()
+            isl.append(j)
+            for v in me.polygons[j].vertices:
+                for k in by_v[v]:
+                    if k not in seen:
+                        seen.add(k)
+                        stack.append(k)
+        if len(isl) < nf:
+            p = co[[v for j in isl for v in me.polygons[j].vertices]]
+            if np.max(p.max(0) - p.min(0)) < size:
+                drop.update(isl)
+    if drop:
+        print("DOORS min_island: %s kept %d faces" % (base(o.name), len(drop)))
+    return faces - drop
 
 
 def follow_twins(o, faces):
@@ -1023,10 +1062,10 @@ COVER = build_cover() + SEALS
 EXTRA = []  # (new body parts made here, 2026-11-09)
 
 if job.get("list"):
-    for tag in LEFT:
+    for tag in (list(DOORS) if job.get("list") == "all" else LEFT):  # ("all": both sides, for a model that isn't mirror-alike)
         for go, name, n, plo, phi, c in sorted(LISTING[tag], key=lambda r: (r[1], r[3][0])):
-            print("DOORS piece %s %-28s v%5d x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f c [%.3f, %.3f, %.3f]" % (
-                "GO  " if go else "stay", name, n, plo[0], phi[0], plo[1], phi[1], plo[2], phi[2], c[0], c[1], c[2]))
+            print("DOORS piece %s %s %-28s v%5d x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f c [%.3f, %.3f, %.3f]" % (
+                tag, "GO  " if go else "stay", name, n, plo[0], phi[0], plo[1], phi[1], plo[2], phi[2], c[0], c[1], c[2]))
 
 
 # --- the hinge ---------------------------------------------------------------------------------------------------------

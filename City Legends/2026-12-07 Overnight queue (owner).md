@@ -123,3 +123,12 @@ Progress is logged under each item as it is done.
     - Tool lessons: after a knife cut, copy the old smooth shading back on (else crumpled paint); never cut the same plane twice (thin slivers spoil the shading); loose body pieces inside a door's box get taken with the door unless the job says not to (`poly_only`, `keep_box`).
   - **Next:** Bentayga, then the SLS (gullwing), then the cars that only have pack import files.
 
+  - **More doors (8 Dec, v2622 → v2625):** doors so far: **44 car models** open their doors.
+    - Bentayga (4 doors) and the four Huracáns (Huracán, Performante, Sterrato, STO).
+    - Gallardo LP560 and LP570, Ferrari 458 Speciale, 458 Spider and California.
+    - Urus Performante (4 doors).
+    - Scissor doors that swing up: Murciélago LP640 Roadster, LP670 SV, Revuelto.
+    - Every one: 0 see-through gaps round the closed doors, opened and checked in renders and in Studio.
+    - Found and fixed on the way: seatbelts going with the door (LP570, Urus, Revuelto), brake and rim pieces going with the door (Murciélagos), tiny loose paint flecks floating off raised scissor doors.
+    - Still parked: SLS (gullwing), DBX. Model graphics like "SV", "STO" and the LP badges are on the cars' own paint (fictional-names rule): left as they are, tell me if you want them painted out.
+    - **Not tried in Play yet:** opening them while in the game.

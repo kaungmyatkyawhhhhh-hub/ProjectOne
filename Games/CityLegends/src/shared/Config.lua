@@ -1870,6 +1870,15 @@ Config.Doors = {
 	lambrini_performante = true,
 	lambrini_sterrato = true,
 	lambrini_sto = true,
+	lambrini_lp560 = true,
+	lambrini_lp570 = true,
+	ferrara_458speciale = true,
+	ferrara_458spider = true,
+	ferrara_california = true,
+	lambrini_urusp = true, -- four doors
+	lambrini_lp640 = true, -- scissor
+	lambrini_lp670 = true, -- scissor
+	lambrini_revuelto = true, -- scissor
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close
