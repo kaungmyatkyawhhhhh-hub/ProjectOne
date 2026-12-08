@@ -6,6 +6,23 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: Boss challenge card v3: lit live bust, YOU vs HIM, red kit button + X (v3307)
+- **Decision:** The call-out card that opens when a boss comes to you (StoryClient `StoryChallenge`) is rebuilt as a rival card.
+  - **Portrait:** the boss's own body, live in a ViewportFrame. Warm key light from the upper left, cool fill, a cool rim from a flat white silhouette copy just behind it (tinted #8FE6FF), and a warm SoftGlow behind his head. A 3/4 hero angle that sways slowly. He sits in the kit "well" and leans out of the card's top. Framing is based on the head size, so giant bosses still read as a bust.
+  - **Text:** "CHAPTER n · TITLE" in plain text, then the name big, then his line in gold. Benny's line is "Big now? Prove it!"; other bosses use their prematch line.
+  - **Power row:** YOU vs HIM numbers. The server's own Card reply is fetched quietly (`quietCardFor`), so they match his StoryCard. You show green when ahead.
+  - **Buttons:** ONE red `Kit.Button` "ARM WRESTLE", 166 wide, with our drawn arm-wrestle art (`UI.BoostIcons.arm_wrestle`). The kit's red `Kit.CloseButton` says no: he walks back, no match, and his table card still opens later.
+  - **Taps and gamepad:** any tap outside the X still means yes, as before. Gamepad: B means no.
+  - **Studio test hook:** `Workspace.TestCallout = <boss id>`.
+- **Reason:** Owner, 9 Dec: "this look ugly btw". The old card had a flat unlit default-avatar tile in a plain square, a code-drawn CHALLENGE pill over it, a stretched gold slab with an emoji-like biceps, and a big empty dark area.
+- **Where:** StarterPlayerScripts.StoryClient: the call-out block (setBust, setChallenger, setChallengePowers), the bennyComesToYou wait loop, the Card reply branch, and the TestCallout hook. Shots are in `Research/challenge_card_v3_2026-12-09/` (old_vs_new.jpg, new_benny_pc/phone, new_coral_pc).
+- **Checked:** Play with a fresh profile.
+  - Benny on PC and on phone (844x390): numbers 60 vs 18.
+  - Coral: 60 vs 37, her own body and chapter.
+  - The X closes the card with no match and the camera comes back.
+  - ARM WRESTLE starts the match.
+- **Don't:** Never go back to the drawn flat tile or a code-drawn tag on this card. Never use an emoji or a biceps icon on the main action. Never let the button stretch to the card's edge.
+
 ## 8 Dec 2026: Arm-wrestle camera stays close, above the floor and inside the room for every opponent; GO TO waits for the floor (v3281)
 - **Decision:** The story arm-wrestle cameras (Benny's walk-up, the call-out shot, the match camera) aim at the opponent's upper chest. Each one casts a ray from the target to the camera and stops 1.2 studs in front of any wall or floor it hits. It never goes below the table top or below the floor (+1.5). Boss height is capped at 4 to 14 studs. NPC accessory handles with no weld are welded to the head when the boss spawns. Normal tables (SocialClient) cap the zoom at 22 instead of 40. `GuidePath.Teleport` (every GO TO, boss and TRAIN teleports) anchors the body and calls `RequestStreamAroundAsync`. It waits up to 4 s for a floor under the player before letting go.
 - **Reason:** Owner: the camera pointed at the ground at "ARM WRESTLE BENNY". It flew outside the building in the Benny and Coral matches, and went underground at BEAT CORAL with the Beach Gym not loaded. Root cause: Benny's MessyHair was not welded and fell, so `GetExtentsSize` read 134 studs. Every camera was sized from that number.
