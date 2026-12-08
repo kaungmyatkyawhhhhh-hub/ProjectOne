@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: payer-conversion (slot 14: Pass polish + top tiles into MENU) | Since: 2026-12-08 22:29 UTC | Status: WORKING | Doing: patch, shots PC/phone, save; no successor
 Holder: store-pass-hero (slot 13) | Since: 2026-12-08 22:15 UTC | Status: DONE (lock free, no successor) | Did: real-render aura cards + skin panel renders swapped in StoreClient; saved v3336, Edit, Test* cleared, not published
 Holder: payer-conversion (slot 12: pass quest rollover test, GoTrain over windows, PASS tile on phone, shots) | Since: 2026-12-08 22:04 UTC | Status: DONE (lock free, no successor) | Did: quest rollover tested (all paid once), GO TRAIN under windows, top tiles step aside; saved v3333, Edit, Test*/FreshPlayer cleared, not published
 Holder: clean-vibey (slot 11: Settings music rows + GROWTH SPURT card dark/gold) | Since: 2026-12-08 22:05 UTC | Status: DONE | saved v3330, Edit, Test*/FreshPlayer clear, sim reset, not published. Next: payer-conversion (slot 12)
