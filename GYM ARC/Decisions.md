@@ -6,6 +6,19 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 8 Dec 2026: Arm-wrestle camera stays close, above the floor and inside the room for every opponent; GO TO waits for the floor (v3281)
+- **Decision:** The story arm-wrestle cameras (Benny's walk-up, the call-out shot, the match camera) aim at the opponent's upper chest. Each one casts a ray from the target to the camera and stops 1.2 studs in front of any wall or floor it hits. It never goes below the table top or below the floor (+1.5). Boss height is capped at 4 to 14 studs. NPC accessory handles with no weld are welded to the head when the boss spawns. Normal tables (SocialClient) cap the zoom at 22 instead of 40. `GuidePath.Teleport` (every GO TO, boss and TRAIN teleports) anchors the body and calls `RequestStreamAroundAsync`. It waits up to 4 s for a floor under the player before letting go.
+- **Reason:** Owner: the camera pointed at the ground at "ARM WRESTLE BENNY". It flew outside the building in the Benny and Coral matches, and went underground at BEAT CORAL with the Beach Gym not loaded. Root cause: Benny's MessyHair was not welded and fell, so `GetExtentsSize` read 134 studs. Every camera was sized from that number.
+- **Where:** StoryClient (bennyComesToYou, startMatch `inside()` + floor clamp, shot() `above()`, spawnBully accessory weld), SocialClient (zoom cap 22), ReplicatedStorage.Shared.UI.GuidePath (Teleport stream wait). Shots are in `Research/armwrestle_camera_2026-12-08/`.
+- **Checked:** Fresh profile in Play, real flow (GO TO, then the card, then the ARM WRESTLE button). Furthest the camera got from the table, and lowest it got above the table top:
+  - Benny: 18.6 studs, 4.3 above.
+  - Coral: 19.7 studs, 2.3 above. The Beach Gym was loaded after GO TO from the Starter Gym, and the body did not fall.
+  - Dante: 17.4 studs, 4.2 above, phone UI.
+  - Hank and the bosses after him use the same startMatch code and the height cap. They were not played.
+  - Normal tables and player vs player: zoom capped at 22 by code, not measured (player vs player needs two players).
+- **Don't:** Never size a camera from `GetExtentsSize` without a clamp. Never move a story camera without the wall/floor ray. Never teleport without waiting for the floor to stream in.
+- **Follow-ups (not fixed):** A free trainer roll can open during a story match: its card is hidden, but `Lighting.RollBlur` blurs the whole match. Coral's card says "His strength".
+
 ## 8 Dec 2026: North Star aura + gauntlets are EXCLUSIVE, and owned limiteds show in ITEMS (v3232)
 - Owner: "make NORTH STAR aura EXCLUSIVE and also NORTH STAR GAUNTLETS to EXCLUSIVE and also i cant see them in items."
 - New rarity **Exclusive** (Theme.RarityColor, peppermint red #FF4A5C), ranked above Mythic (Theme.RarityRank). Only for numbered limiteds: Config/Limiteds `rarity`, Config/Auras NorthStar rarity + short.

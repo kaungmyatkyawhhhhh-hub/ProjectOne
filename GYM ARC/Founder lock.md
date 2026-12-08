@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: armwrestle-ui (owner: arm-wrestle camera far/outside/underground, Beach not loaded at Coral) | Since: 2026-12-08 17:46 UTC | Status: WORKING | Doing: match camera cap + wall ray (all bosses + tables), shot floor clamp, GO TO stream wait; fresh-profile Benny/Coral test
+Holder: armwrestle-ui | Since: 2026-12-08 17:46 UTC | Status: DONE (v3281 saved, Studio in Edit, Test* cleared) | Did: arm-wrestle camera cap/ray/floor clamp all opponents + GO TO stream wait
 Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads; leftovers) | Since: 2026-12-08 17:36 UTC | Status: DONE | Doing: saved v3277 (award pills off, idle bars Best, barbells live-checked); next armwrestle-ui
 Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Since: 2026-12-08 17:33 UTC | Status: DONE, saved v3275 (Edit, Test* clear, not published) | Doing: PlateTiers gateExp x2 + GainsPerTier 1.9, Machines plate step gains; Play fresh + late save
 Holder: store-icons | Since: 2026-12-08 17:18 UTC | Status: DONE | Doing: one-click card Buy (StoreClient), Starter card red X + unfold fix, Premium cluster art; saved v3274, Edit, Test* clear, not published
