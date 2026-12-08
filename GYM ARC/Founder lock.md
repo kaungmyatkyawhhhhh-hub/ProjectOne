@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker hat-size (founder: Mo hat gap fix + headband check, after shots Mo + Marcus) | Since: 2026-12-08 08:59 UTC | Status: WORKING | Doing: ~20 min: NpcSantaHats seat fix, Play shots, save
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 08:54 UTC | Status: DONE (stale duplicate line; that work was saved v3143 at 04:57-05:xx, season titles saved v3193) | Next: hat-size may take it.
 Holder: worker christmas-saturday (founder: season titles) | Since: 2026-12-08 08:54 UTC | Status: DONE 2026-12-08 08:58 UTC, saved v3193 (Edit, Test* clear, not published) | Done: season titles/badges only in their own window (Pumpkin Spice stops), Snow Plow earnable in the Christmas event window. Next: free.
 Holder: worker hat-size (founder: Santa hat on every NPC, NpcSantaHats server script) | Since: 2026-12-08 08:46 UTC | Status: DONE 2026-12-08 08:53 UTC, saved v3192 (Edit, Test* clear, not published) | Done: ServerScriptService.NpcSantaHats (event-tied, all NPCs + client templates, head/hair fit). Next: great-xmas-event (pinged).
