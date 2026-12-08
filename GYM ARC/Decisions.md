@@ -3908,3 +3908,63 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't turn AutoMove back on. Don't add a step that teleports without a GO tap (the PICK card is the exception).
   - Don't drop a lock toast in the tutorial: a reject sound alone is a bug.
   - Don't put Dex lines on a clock.
+
+## 2026-12-09 · North Star round 2 (north-star, v3289)
+- **Decision:**
+  - **Serpent always curved (DragonAura v5c).**
+    - The coil is tighter: R = torsoR + 1.6 + 0.6 × scale.
+    - It makes 1.6 S-bends per body length.
+    - The camera-side dip lowers the wave's centre instead of clamping it (a clamped run is a flat bar).
+    - The rear (power beat) rises, holds and settles as ONE helix with extra spin. It used to lerp to a point spinning at 2.2× the angle, which cut a straight chord on the way down.
+    - Rise 0.5 s, settle 1.8 s.
+  - **Mannequin = fixed build.**
+    - The stand attribute `FixedBody` means no viewer copy.
+    - The placed Mannequin is the AlterShowcase_00 body × 1.1, with its max-level MuscleG, dressed by MuscleRig on every client.
+    - Black tee and black shorts are set in AuraStandClient; tan skin; the hair (Pal Hair) is made black.
+    - The old mannequin is kept in `ServerStorage.NSMannequin_Before9Dec`.
+  - **Pose v2 (StandV6Client).**
+    - It floats 1.9 up; the right knee is pulled high and the toes point down.
+    - Ref a: the right fist is up beside the face and the left arm is low and out.
+    - The beat (ref b) throws both arms down and wide.
+  - **Kit.RainbowEdge** picks its mask from the body's Flat12/FlatBar attributes:
+    - one-slant slab 135683637703429;
+    - bar 89212954896526;
+    - old parallelogram 115966604512097 for non-flat bodies.
+  - **LimitedShop header:** "GONE IN ⏱ 18d 13h · 100/100 LEFT".
+    - It shows the live stock of the picked item (a pack shows the scarcest of its parts).
+    - The picked tile hides its own count.
+    - The Store feature card's fallback no longer invents "100 / 100 LEFT" before the live number lands.
+- **Reason:**
+  - **Founder review of v3266:**
+    - frames 5-8 showed the serpent as a straight bar;
+    - the mannequin read as a normal standing avatar.
+  - **Owner:**
+    - "a gauntlet on a 4 foot person looks weird";
+    - "the rainbow effect is on the old style with 2 slanted and not the 1 slanted version";
+    - "also display the stock too, not just GONE IN {days}".
+- **Where:**
+  - ReplicatedStorage.Shared.VFX.DragonAura;
+  - StarterPlayerScripts.AuraStandClient;
+  - StarterPlayerScripts.StandV6Client;
+  - workspace.Gym.NorthStarStand.Mannequin;
+  - Shared.UI.Kit;
+  - Shared.UI.LimitedShop;
+  - StoreClient.
+  - Shots and sheets: `GYM ARC/Art/NorthStar/ns_round2_9dec/`.
+- **Checked:**
+  - **Serpent curvature, measured in Play.** Chord ÷ arc over 30 s with two power beats:
+    - player dragon 0.43–0.74, never above 0.80;
+    - stand dragon: the loop stays ≤ 0.80; the worst is 0.89 for about 0.5 s during each rear, as a helix (it was 0.98).
+  - 12-frame front and side sheets.
+  - Mannequin front and 3/4 shots next to a player, side by side with the refs.
+  - Buy screen on PC:
+    - rainbow edge zoom: slanted left, straight right;
+    - stock in the header.
+  - Phone 844 px: the header row fits.
+  - **Not checked:**
+    - the full phone layout (the fake resize breaks the shop's own layout);
+    - 2 clients (MCP Play is one client; the build no longer depends on the viewer).
+- **Don't:**
+  - Don't copy the viewer onto a FixedBody stand.
+  - Don't lerp the dragon's head between two differently spinning paths: always one angle.
+  - Don't put a hand-copied rainbow edge on a flat slab: Kit.RainbowEdge picks the right one.
