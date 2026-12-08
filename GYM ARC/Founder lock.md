@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker plates (founder fix: small crisp flecks + matte rubber + saturated colours) | Since: 2026-12-08 15:34 UTC | Status: WORKING | Doing: upload 10 forged maps, patch PlatePrints + PlateLook.V6Color, Play close-up
 Holder: worker plates (owner 8 Dec: rim pattern + x1.05 thick + black+1-colour prints + 100+ photo profile) | Since: 2026-12-08 15:25 UTC | Status: DONE, saved v3249 (not published) | Doing: done: 17 rim meshes, black+1 forged prints, PlateLook.Thick 2.52, bar fits 7x100/side
 Holder: north-star (founder: owner "3 boards not levitating or facing my camera, client sided") | Since: 2026-12-08 15:05 UTC | Status: DONE, released untouched (tutorial-plates still WORKING; no Studio change) | Next: queued after tutorial-plates
 Holder: worker plates-vip (owner: empty bar has no sleeves; sleeves/collars/end caps always drawn) | Since: 2026-12-08 15:04 UTC | Status: WAITING (after tutorial-plates, north-star, ui-polish, plates) | Doing: ~15 min: PlateClient only (wanted(): Bar keeps an empty list; build(): far empty bar = plain sleeve). Note for plates worker: I don't touch PlateLook thickness/meshes; sleeves keep their sizes.
