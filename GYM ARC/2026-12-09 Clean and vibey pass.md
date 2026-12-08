@@ -117,3 +117,20 @@ Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs 
   - REJECT: desaturated side buttons. Faded icons read as disabled, and our drawn icons are our identity.
   - Calm comes from fewer things (the cut-list worker), never from greying our art.
 - **Next:** a short slot after dup-systems (slot 11) for both.
+
+### Slot 11 (9 Dec): phone music in Settings + GROWTH SPURT card. Saved v3330, not published
+- **Settings** (`SettingsClient`), right under Music ON/OFF (all devices; phone has no music pill):
+  - "Music Station": a PHONK/AREA toggle, saved as `musicStation`.
+  - "Now Playing": the track name plus prev/next Kit.Button "Quiet" with our drawn `music_prev`/`music_next` glyphs.
+  - Tested by clicks: Next changes the track, the station switches to AREA (area music plays, the PC pill follows) and back.
+  - Shots: `s11_settings_music_pc.jpg`, `s11_settings_music_phone.jpg`.
+- **GROWTH SPURT card** (`ProgressClient`, the in-progress and TAP TO GROW states): `styleTile("Quiet")` → `styleTile("Flat")`, keeping the gold `cardOutline`.
+  - Why: "Quiet" draws loud blue in the kit now, and every dark style name (Dark/Blue/Gray...) maps to it; "Flat" is the kit's graphite.
+  - Tested on a FreshPlayer save. Shots: `s11_spurt_card_dark_pc.jpg`, `s11_spurt_card_dark_phone.jpg`.
+- **Not done (founder):** the side buttons stay at full colour.
+- **JOIN GROUP non-member prompt:** not testable here.
+  - A Team Test needs a second real Roblox account signed in, and Claude can't sign into accounts.
+  - Studio's local multi-player test uses fake players, which can't receive a real group prompt.
+  - The owner should test on an alt that isn't in the group: the join prompt shows → the gift message → the button disappears.
+- **Bug seen (not ours, after the PASS tile, v3326):** on phone the top-right tiles TOP / PASS / 50 draw UNDER the EXP pill.
+  - TopBar makeRoom steps aside at most two tiles; with PASS added there are too many. Shot: `s11_BUG_tiles_under_exp_phone.jpg`.
