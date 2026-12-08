@@ -3993,3 +3993,18 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Shared/UI/MiniOffer (AnyShowing), ProgressClient otherGuideUp, AdventClient busyForCanes + caneIntro, UIBus.MomentGuis.
 - **Checked:** Studio Play v3296, shots in Screenshots/2026-12-09 new-player pass/live checks.
 - **Don't:** add a bottom card or a modal that skips MiniOffer.AnyShowing / UIBus.MomentOn.
+
+## 9 Dec: Christmas Pass approved (owner: "Yes, build it")
+- **Decision:** build our own season pass, following the payer-conversion proposal:
+  - 40 levels; points only from playing (rolling quests from our systems, a daily x2 challenge, canes);
+  - a free row worth having on its own;
+  - Premium 399 (Holiday Pass folded in), +1 level 49, +5 levels 199;
+  - level-40 capstones: free +10% EXP, premium +20% EXP, forever;
+  - it ends 6 Jan with the event.
+- **Reason:** Winter Arc's pass is steady, honest season revenue; the sim showed about +30% at 399. Our Christmas event gives it content.
+- **Where:** `GYM ARC/Monetization/2026-12-09 Proposal - Store patterns + Christmas Pass (from Winter Arc).md`. Built by payer-conversion.
+- **Don't:**
+  - sell points or a paid swap;
+  - add titles or crates without odds;
+  - copy Winter Arc's pass look;
+  - let a daily player miss the free row.
