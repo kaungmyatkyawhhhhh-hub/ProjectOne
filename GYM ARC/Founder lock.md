@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (founder: swirl stars gold + light, deeper red swirl discs; patch ready offline: v7/patch_v7_swirl.luau) | Since: 2026-12-08 06:15 UTC | Status: WAITING (after ns-gauntlets -> store-design -> lift-vfx; lift-vfx pings me) | Doing: ~15 min: patch, Play phone/PC shots, save
 Holder: worker north-star-pack (founder: gauntlet v2 to match the icon) | Since: 2026-12-08 06:07 UTC | Status: WORKING | Doing: ~30 min: import v2 meshes, templates, fit v2 + GauntletFX v2, Play big/thin, save
 Holder: worker lift-fx (founder: plate FORGE MOMENT v2 + North Star aura 'Bigger and flashier') | Since: 2026-12-08 05:53 UTC | Status: DONE, saved v3160 (Edit, Test* clear, not published) | Done: forge v2 flipbook (phone-size card, load fallback), North Star add-on (wings, vortexes, rep/crit bursts). Next in queue (ns-gauntlets) may take it.
 Holder: worker north-star (founder pick A: stand v7 to the east wall by the Pro Gym glass; board pills -> item names; YouMannequin shoulders; header vs STRONGMAN) | Since: 2026-12-08 05:38 UTC | Status: DONE, saved v3156 (Edit, Test* clear, not published) | Done: stand at the east wall (A), Leg Presses/Crunch/Presents/lamp/Legend spot moved, board names (no pills), Stats 1.0, copy shoulders = real (AutomaticScaling off + stage meshes). Next in queue may take it.
