@@ -6,6 +6,39 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: CHRISTMAS PASS, 40 levels from playing, Premium 399 with the Holiday Pass folded in (v3326, payer-conversion)
+- **Decision:** The owner said "Yes, build it". This is a season pass for the Christmas event (Config/XmasPass, Server.XmasPassService, StarterPlayerScripts.XmasPassClient).
+  - **Levels and points:** 40 levels, cost 33 +3.3 per level (3,734 points in all). Points come only from play: 4 rolling quests from our own systems (reps, muscle groups, candy canes, arm wrestling, LIFT-OFF, posing), one free SWAP every 10 min, a daily x2 challenge (open today's present + 150 reps = 50 points), and 1 point per 10 canes earned (not canes from the pass, purchases or refunds).
+  - **Rows:** the free row is worth having on its own: coins, supplements, canes, DNA, Shakes, the Gingerbread skin at 20, and FROST GRIP (+10% EXP forever) at 40. The premium row has more of each plus the Santa Hat, Frost Scarf and Candy Cane Aura, and the CHRISTMAS CROWN (+20% EXP forever) at 40.
+  - **Robux:** Premium 399, and Holiday Pass owners have it automatically. Skips: +1 level 49, +5 levels 199. No titles, no crates, no paid swaps.
+  - **Dates and entry:** it ends with the event (Advent.EndsAt); levels you reached stay claimable after. The only entry is the green PASS tile on the top bar (dot when something is ready). It never opens by itself.
+- **Reason:** It's the Winter Arc pattern adapted to our game, as the owner approved. The pace comes from `Calc/revenue/xpass_pace_sim.py`: a daily ~20 min player finishes on about day 22 of 28 for free.
+- **Where:**
+  - Config/XmasPass;
+  - XmasPassService;
+  - XmasPassClient;
+  - Main (OPTIONAL_SERVICES);
+  - Config/Monetization: XPass_Premium / XPass_Skip1 / XPass_Skip5, with id nil, so their buttons stay hidden until the ids are filled in;
+  - MonetizationService (`product.xpass` -> Grant);
+  - AdventService: fires "Canes" and "AdventOpened" (not for restored days), and exports PayReward;
+  - MaxOutService: fires "LiftOffPlaced" with the place;
+  - TopBar PILLS XPass.
+  - Patch and one-shot installer: `Monetization/patches/xpass/` (`make_apply.py` builds `apply_xpass.lua`, which checks every anchor and compiles before it writes).
+- **Checked (Play, TestExisting temp data):**
+  - real reps: daily reps counted, canes moved both cane quests (+0.5 points per 5 canes), and a "30 reps on BACK" quest ignored chest reps;
+  - SWAP replaced a quest and started the 10:00 timer;
+  - TestReceipt key=XPass_Skip1 / Skip5 took the player to levels 2 and 7 (248 points = the exact level-7 total);
+  - CLAIM ALL on the free row paid exactly (+1,500 coins, +35 canes, Shake x2, Gains, Stamina) and its canes gave no points;
+  - the Pass_HolidayPass attribute gave PREMIUM ON with the locks gone, and the premium row paid exactly;
+  - at level 40 both rows claimed, all 4 shop items unlocked, and XPassCap = +30%;
+  - PC and phone 844x390 shots look clean.
+  - **Not checked:** quest completion and rollover. The code is written (it pays and rolls the slot); real canes come slowly, and a server-context GameEvents.Fire goes to a separate module copy. No side-by-side with the Store either, because a new test player can't open it; it uses the same Kit.Modal.
+- **Don't:**
+  - Don't sell points or swaps.
+  - Don't add random rewards.
+  - Don't fix a slow pace by selling skips: lower `XmasPass.Cost`.
+  - The modal height includes its header (body = H - 60). The track scroll waits for the open tween.
+
 ## 9 Dec 2026: LIFT BOOST, 2X EXP 15 MIN for 15 R$ on the lift panel (v3312, payer-conversion)
 - **Decision:** A gold kit slab "2X EXP 15 MIN (R$15)" sits between AUTO REP and PUMP while lifting (MachineHud `LiftBoost`, logic in MachineClient). Dev product `LiftBoost2x` id 3741764895 starts the existing Whey Isolate boost (+100% EXP, 15 min). A second buy adds 15 min, capped at 60 (Boosts.Max). While it runs, the slab shows the time left ("2X EXP 27:08"); at the cap it shows only the time, with no price, and a tap does nothing. It is hidden in the tutorial and in a new player's first 3 min (`Monetization.LiftBoost.hideFirstSeconds`). It's only this button: never a popup or card.
 - **Reason:** The owner, via the founder, asked for a "cheap boost on the lift panel" (Winter Arc sells MEGA PUMP 9 R$ on its plate panel). The price comes from `Calc/revenue/lift_boost_sim.py`: 15 lands near 25's Robux and takes less from the 25 R$ Gains Supplement, while 9 converts only slightly better.

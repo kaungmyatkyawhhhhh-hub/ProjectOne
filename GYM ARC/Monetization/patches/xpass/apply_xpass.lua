@@ -798,8 +798,10 @@ function refresh()
 	pill:SetDot(ready > 0)
 	if not scrolledOnce and modal.gui.Enabled then
 		scrolledOnce = true
-		local colPx = track.AbsoluteCanvasSize.X / (COL_W * XmasPass.MaxLevel + 8) * COL_W -- (CanvasPosition is in screen pixels: the window is scaled)
-		track.CanvasPosition = Vector2.new(math.max(0, (level - 3) * colPx), 0)
+		task.delay((Kit.OpenTime or 0.25) + 0.1, function() -- (after the open tween: CanvasPosition is in screen pixels and the window is scaled)
+			local colPx = track.AbsoluteCanvasSize.X / (COL_W * XmasPass.MaxLevel + 8) * COL_W
+			track.CanvasPosition = Vector2.new(math.max(0, (level - 3) * colPx), 0)
+		end)
 	end
 end
 
