@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: worker plates (founder: 120/140 high-contrast print) | Since: 2026-12-08 16:01 UTC | Status: WORKING | Doing: upload 120/140 maps + icons, patch PlatePrints + PlateArt
+Holder: worker plates (founder: 120/140 high-contrast print) | Since: 2026-12-08 16:01 UTC | Status: DONE, saved v3253 (not published) | Doing: done: 120 black text + white edge, 140 white + dark edge (model + icon)
 Holder: worker plates (founder: re-render plate icons from new models + phone check) | Since: 2026-12-08 15:44 UTC | Status: DONE, saved v3252 (not published) | Doing: done: 14 plate icons re-rendered from new models (PlateArt.Images), phone check
 Holder: worker plates (founder fix: small crisp flecks + matte rubber + saturated colours) | Since: 2026-12-08 15:34 UTC | Status: DONE, saved v3250 (not published) | Doing: done: small crisp flecks, matte rubber, saturated V6Color
 Holder: worker plates (owner 8 Dec: rim pattern + x1.05 thick + black+1-colour prints + 100+ photo profile) | Since: 2026-12-08 15:25 UTC | Status: DONE, saved v3249 (not published) | Doing: done: 17 rim meshes, black+1 forged prints, PlateLook.Thick 2.52, bar fits 7x100/side

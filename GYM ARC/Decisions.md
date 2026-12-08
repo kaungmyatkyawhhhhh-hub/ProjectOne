@@ -3765,3 +3765,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** Founder: the rack must show what goes on the bar.
 - **Where:** ReplicatedStorage.Shared.UI.PlateArt (used by PlateRack, PlateForgeUI, NextGoalClient); no other ImageLabel used the old ids.
 - **Checked:** `check/icons_8dec.png`; phone layout (TestPhoneSize 844x390) `check/phone_rack_8dec.jpg`.
+
+## 2026-12-08 120/140 plates: high-contrast print (worker plates, saved v3253, NOT published)
+- **Decision:** forged 120 (white fleck) = black text with a thick white edge; 140 (yellow fleck) = white text with a solid dark edge. Model print + rack icon. Other plates keep gold ink with a dark edge.
+- **Reason:** Founder: the yellow GYM-ARC and weight vanished into the 120/140 patterns.
+- **Where:** `Art/Plates/plate_tex.py` colour_map (hc branch); PlatePrints forged_120/140; PlateArt tier2/tier3.
+- **Checked:** `check/icons_120_140_8dec.png`. At rack-card size (~72 px) the on-plate weight number is too small on every plate; the card's own weight title carries it.
