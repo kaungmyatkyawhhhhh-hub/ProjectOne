@@ -1,5 +1,5 @@
 -- v2 install (run in Edit, in the hold): the imported v2 models (3D Importer, or insert_asset of the Open Cloud fallback
--- R 131805612757362 / L 99438130905071) sit in workspace as NSGauntletR_v2 / NSGauntletL_v2. Colour them by name, make
+-- R 108974314319602 / L 131602705341899 (5.5k build)) sit in workspace as NSGauntletR_v2 / NSGauntletL_v2. Colour them by name, make
 -- them the GearMeshes templates (old v1 templates kept in ServerStorage.GearBackup), no baked turn.
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
