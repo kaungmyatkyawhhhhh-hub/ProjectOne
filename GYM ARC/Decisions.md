@@ -61,6 +61,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play: join, gym, Leg Press reps, Store, street, 0 game errors; 715 scripts compile; saved v3056, not published. Phone size not checked (MCP can't fake touch).
 - **Don't:** keep backups of whole systems in ServerStorage longer than a few days (delete after the change is approved). Don't build a UI piece and hide it under a newer one: remove the old one. A hidden sign/billboard must not let go of its target each frame.
 
+## 2026-12-08 — Empty barbell keeps its sleeves (v3262)
+- **Decision:** sleeves, collars and end caps are part of the bar: PlateClient draws them on every barbell even with no plates (`wanted()` keeps an empty list for plateKind "Bar"; far LOD = plain `FarSleeve`; no clamp on an empty bar).
+- **Reason:** owner on live v3244: an empty bar had no sleeve ends; they only appeared after one plate.
+- **Where:** StarterPlayerScripts.PlateClient (wanted + build). MachineClient still carries the whole Plates folder in reps.
+- **Checked:** empty / 1 plate / 12 plates / back to empty live on VIP FlatBench; empty Golden Era Deadlift rests on its blocks; all 76 barbells in range keep sleeves when empty; 0 warnings. Shots: `Screenshots/2026-12-08 empty bar sleeves/`.
+- **Don't:** go back to `if #list == 0 then return nil end` for bars.
+
 ## 2026-12-08 PLATES tab cards: one weight label (the title), no pill; requirement rows get drawn icons (v3141)
 - **Decision:** the plate cards and the big preview draw the plate without the "45 LB" pill (`PlateArt.Draw(..., { number = false })`); card plates 42 -> 48 px. The plate rack keeps its pill (its only weight label), but the pill lost its hand-rolled UIStroke (Kit.Badge is the frame; it was a double outline). REQUIREMENTS rows: the font "✓" / "•" glyphs became drawn kit icons (green check when met, grey lock when not).
 - **Reason:** owner on the card: "i dont think we need 2 labels, also the bottom 45lb label looks placeholder"; placeholder sweep rows plates-vip 1 + 3.

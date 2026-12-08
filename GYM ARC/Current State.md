@@ -14,6 +14,7 @@ Live: North Star limited stand (GL-style header, grey stock, white price, red Ro
 3. Owed: dragon coil passes through bench plates on the flat bench; dragon body slimmer than the sheet near the tail.
 4. Unpark absolute-zero (19 Dec limited) when the owner asks.
 **Founder shift schedule is PAUSED (owner 8 Dec: usage).** Work only on owner asks; park idle workers.
+- 8 Dec (v3262): empty barbells now always show sleeves/collars/end caps (PlateClient); not published.
 
 ## Older notes (before the v3244 publish)
 **8 Dec lighting + sound pass (saved v3226, not published):** back hall now lit like the gym (GymMoodClient box), 28 SFX outliers re-levelled, treadmill sounds added (in Roblox review), Ambience SoundGroup. See [[Lighting + sound pass 2026-12-08]]. Publish blocker cleared on this side.
