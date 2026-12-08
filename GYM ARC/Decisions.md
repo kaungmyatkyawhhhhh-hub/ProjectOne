@@ -3605,3 +3605,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** StandV6Client paint(); HeaderGui Single/Pack Count + Price positions; BuyGui.Frame.Left hidden, Big re-centred. Saved v3208.
 - **Checked:** Edit close-up next to GL (Art/NorthStarStand/play/gl_stock_8dec/ours_vs_gl_b.jpg). Play not run (owner editing).
 - **Don't:** bring back the drain bar, the STOCK word or stock on the pad.
+
+## 2026-12-08: Coach Dex shop stock = the game's own assets, plates = hall branded plates (owner: "items should be from our game assets", "plate dont look like our one", worker dex-shop, saved v3213)
+- **Decision:** the shop shell (v4, asset 94243008110947) has no generic stock. `CoachDexShop.Stock` holds clones of game items: Mo's labelled Pump Shop jars (4 shelves x 5), held-item tubs on the top shelf, held-item drinks in the fridge and on the counter, the hall dumbbell rack pieces, 16 plates cloned from `Gym.StarterGym.Props.PlateTree` (pegs 25/10/35/5, a 45 + 25 leaning on the counter, a 10 on the counter), kit price-bar tags with coin + Config.PumpShop prices, a register screen with the menu_shop icon, GYM ARC logo boxes.
+- **Reason:** owner wanted the shop to sell what the game actually has, and the plates to show our brand + weight label.
+- **Where:** `Art/CoachDexShop/stock_dexshop.luau` (re-runnable), `build_dexshop.py` (STOCK=False), shots in `Art/CoachDexShop/shots/stock_*.jpg`.
+- **Checked:** front, spawn, counter and plate close-ups: every plate shows the GYM-ARC ring + its weight facing the hall; jars carry labels; price tags readable. Reused meshes, no per-item lights, CastShadow off.
+- **Don't:** use `ReplicatedStorage.GymAssets.Plates` for display: their face decals are Transparency 1 so they show bare. Don't add code-drawn price pills: tags use the kit bar art.

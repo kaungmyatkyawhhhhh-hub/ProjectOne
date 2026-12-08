@@ -67,3 +67,9 @@ Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. 
   - It renders in Play.
 - Shots: shots/sign3d_closeup.jpg, sign3d_spawn.jpg, sign3d_front.jpg, sign3d_play.jpg.
 - Still owed: the Gemini sheet + silhouette gate when Chrome is back (built from my own spec + front elevation).
+
+## Stock with game assets (8 Dec, saved v3213)
+- Script: `stock_dexshop.luau` (swaps the shell to v4 = asset 94243008110947, builds `CoachDexShop.Stock`). Old meshes backed up in `ServerStorage.RemodelBackup.DexShop_8Dec.Meshes_v2_generic`.
+- Groups: JarWall (Mo jars), TopShelf (held tubs), Fridge (held drinks), Plates (hall PlateTree clones), Dumbbells (hall rack pieces), CounterTop, PriceTags (kit bar5 + coin + price), RegisterScreen (menu_shop icon), BoxLogo.
+- Plates: clone `workspace.Gym.StarterGym.Props.PlateTree.PlateNN` (Print SurfaceAppearance). GymAssets.Plates show bare.
+- Shots: `shots/stock_front.jpg`, `stock_spawn.jpg`, `stock_counter_closeup.jpg`, `stock_plates_closeup.jpg`.

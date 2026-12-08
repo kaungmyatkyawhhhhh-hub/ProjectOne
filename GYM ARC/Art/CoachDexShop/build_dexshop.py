@@ -19,7 +19,7 @@ COL = {
     "Metal": "3a3d44", "Steel": "9aa1ab", "Black": "1d1e22", "Pine": "2f7d3a", "PineDark": "1f5a2a",
     "TubRed": "e0393e", "TubBlue": "2f7fe0", "TubGreen": "3fbf5a", "TubPurple": "8a4fd8", "TubOrange": "f08a24",
     "Lid": "f7f4ea", "PlateRed": "d6343a", "PlateBlue": "2c6fd1", "PlateYellow": "f2c230", "PlateGreen": "39a64e",
-    "Glow": "ffd98a", "FridgeGlow": "d8f2ff", "Board": "26211d", "Bow": "d61f2b",
+    "Glow": "ffd98a", "FridgeGlow": "d8f2ff", "Board": "26211d", "Bow": "d61f2b", "Card": "c99a5c", "CardTop": "b3844a", "Tape": "e9dcb4",
 }
 COL = {k: hexc(v) for k, v in COL.items()}
 
@@ -56,6 +56,7 @@ def ico(c, p, r, sub=1):
 
 
 # ---------------------------------------------------------------- layout (studs)
+STOCK = False             # generic stock off: the shelves are filled with the game's own items in Studio (stock_dexshop.luau)
 W = 9.0                   # half width: X -9 (window side) .. +9 (door side)
 UNIT_D = 1.7              # back wall unit depth (Y 0 .. -1.7)
 TOP = 12.2                # back unit top
@@ -85,7 +86,7 @@ def build():
         box("Wood", TUB[0] - 0.1, TUB[1] + 0.1, -UNIT_D, -0.15, z, z + 0.2)
         box("Glow", TUB[0], TUB[1], -UNIT_D - 0.02, -UNIT_D + 0.06, z + 2.0, z + 2.1) if k < 4 else None  # warm strip under the next shelf
         c = runs[k]
-        n = 5
+        n = 5 if STOCK else 0   # (8 Dec, owner: "the items should be from our game assets": the jars are clones of Mo's in Studio)
         for i in range(n):
             cx = TUB[0] + (TUB[1] - TUB[0]) * (i + 0.5) / n
             h = 1.45 if k % 2 == 0 else 1.25
@@ -109,7 +110,7 @@ def build():
     bottles = ["TubRed", "TubBlue", "TubGreen", "TubOrange", "TubPurple"]
     for r, z in enumerate((1.0, 2.6, 4.2, 5.8)):
         box("Metal", fx0 + 0.25, fx1 - 0.25, -UNIT_D + 0.05, -0.2, z - 0.05, z)          # wire shelf
-        for i in range(6):
+        for i in range(6 if STOCK else 0):
             bx = fx0 + 0.5 + i * (fx1 - fx0 - 1.0) / 5
             c = bottles[(r + i) % len(bottles)]
             cyl(c, bx, -0.9, z, z + 0.95, 0.2, 6)
@@ -122,7 +123,7 @@ def build():
             (px0 + 1.1, 5.7, "PlateYellow", 1.0), (px1 - 1.1, 5.7, "PlateGreen", 1.0)]
     for x, z, c, r in pegs:
         cyl("Steel", x, z, -0.4, -1.75, 0.12, 6, axis="y")                                # peg
-        for j in range(3):
+        for j in range(3 if STOCK else 0):
             y0 = -0.45 - j * 0.38
             cyl(c, x, z, y0, y0 - 0.32, r - j * 0.08, 10, axis="y", jit=0.02)
             cyl("Black", x, z, y0 - 0.32, y0 - 0.34, 0.25, 6, axis="y")                    # hub
@@ -132,7 +133,7 @@ def build():
         box("Metal", x, x + 0.2, -1.6, -0.3, 0.35, 3.4)
     for tier, (z, y) in enumerate(((1.4, -1.25), (2.7, -0.75))):
         box("Metal", px0 + 0.2, px1 - 0.2, y - 0.35, y + 0.35, z - 0.15, z)
-        for i in range(3):
+        for i in range(3 if STOCK else 0):
             dx = px0 + 0.75 + i * 1.25
             cyl("Steel", y, z + 0.35, dx - 0.4, dx + 0.4, 0.08, 6, axis="x")              # handle
             for s in (-1, 1):
@@ -149,16 +150,25 @@ def build():
     # counter top: register, shakers, a tub stack, a plate on a stand
     box("Black", -1.4, 0.2, -4.9, -5.9, CH, CH + 0.55)                                    # register base
     box("Black", -1.2, 0.0, -5.0, -5.2, CH + 0.55, CH + 1.4)                              # screen back
-    box("FridgeGlow", -1.1, -0.1, -5.22, -5.26, CH + 0.65, CH + 1.3)                      # screen face (toward the customer)
-    for i, c in enumerate(["TubBlue", "TubRed", "TubGreen"]):
+    if STOCK: box("FridgeGlow", -1.1, -0.1, -5.22, -5.26, CH + 0.65, CH + 1.3)            # screen face (now a SurfaceGui in Studio)
+    for i, c in enumerate(["TubBlue", "TubRed", "TubGreen"] if STOCK else []):
         cyl(c, 2.0 + i * 0.6, -5.4, CH, CH + 0.85, 0.2, 6)
         cyl("Black", 2.0 + i * 0.6, -5.4, CH + 0.85, CH + 1.05, 0.21, 6)
-    for k, c in enumerate(["TubPurple", "TubOrange", "TubRed"]):
+    for k, c in enumerate(["TubPurple", "TubOrange", "TubRed"] if STOCK else []):
         cyl(c, -4.5, -5.4, CH + k * 0.9, CH + k * 0.9 + 0.75, 0.42, 8)
         cyl("Lid", -4.5, -5.4, CH + k * 0.9 + 0.75, CH + k * 0.9 + 0.9, 0.44, 8)
-    box("Steel", 3.4, 3.6, -5.2, -5.6, CH, CH + 1.3)                                       # plate stand
-    cyl("PlateRed", 3.5, CH + 1.35, -5.6, -5.85, 1.0, 10, axis="y")
-    cyl("Black", 3.5, CH + 1.35, -5.85, -5.88, 0.25, 6, axis="y")
+    if STOCK:
+        box("Steel", 3.4, 3.6, -5.2, -5.6, CH, CH + 1.3)                                   # plate stand
+        cyl("PlateRed", 3.5, CH + 1.35, -5.6, -5.85, 1.0, 10, axis="y")
+        cyl("Black", 3.5, CH + 1.35, -5.85, -5.88, 0.25, 6, axis="y")
+
+    # ---- GYM ARC stock boxes in front of the counter's window end (the logo is a decal in Studio)
+    for (x0, x1, y0, y1, z0, z1) in ((-7.0, -5.6, -6.62, -7.9, 0.0, 1.15), (-6.85, -5.8, -6.75, -7.75, 1.15, 2.05), (-5.5, -4.6, -6.62, -7.5, 0.0, 0.8)):
+        box("Card", x0, x1, y0, y1, z0, z1 - 0.06)
+        box("CardTop", x0 + 0.02, x1 - 0.02, y0 - 0.02, y1 + 0.02, z1 - 0.06, z1)
+        xm = (x0 + x1) / 2
+        box("Tape", xm - 0.12, xm + 0.12, y0 + 0.01, y1 - 0.01, z1 - 0.06, z1 + 0.01)      # tape over the top
+        box("Tape", xm - 0.12, xm + 0.12, y1 - 0.01, y1 - 0.02, z1 - 0.35, z1)            # down the front
 
     # ---- frame posts at both ends + awning (9 red/white stripes, scalloped) + warm bulbs under the edge
     for x in (-W + 0.3, W - 0.3):
