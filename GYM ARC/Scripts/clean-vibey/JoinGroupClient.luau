@@ -15,6 +15,7 @@ local Kit = require(Shared.UI.Kit)
 local Theme = require(Shared.UI.Theme)
 local UIBus = require(Shared.UI.UIBus)
 local Notify = require(Shared.UI.Notify)
+local ClientData = require(Shared.ClientData)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local remote = Remotes:WaitForChild("Members", 60) :: RemoteFunction
 if not remote then return end
@@ -50,11 +51,15 @@ local busy = false
 button.Activated:Connect(function()
 	if busy or isMember() then return end
 	busy = true
+	-- ONE toast: a first join gets the welcome gift, and TrainerClient already toasts it ("WELCOME, CREW MEMBER!"); only a
+	-- player who had the gift before (left the group and came back) gets this one
+	local okData, data = pcall(ClientData.Get)
+	local hadGift = okData and type(data) == "table" and type(data.groupGift) == "table" and data.groupGift.given == true
 	pcall(GroupService.PromptJoinAsync, GroupService, Members.GroupId)
 	local ok, yes = pcall(remote.InvokeServer, remote, "Recheck")
 	busy = false
-	if ok and yes then
-		Notify.Reward("WELCOME TO THE GROUP!", "Free gift claimed + Members Gym open (+10% gains)", "gift", Theme.Colors.Gold, "QuestClaim", "members")
+	if ok and yes and hadGift then
+		Notify.Reward("WELCOME BACK TO THE GROUP!", "Members Gym open: +10% more than your best gym", "gift", Theme.Colors.Gold, "QuestClaim", "members")
 	end
 	refresh()
 end)

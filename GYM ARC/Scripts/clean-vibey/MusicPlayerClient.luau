@@ -16,7 +16,10 @@ local UI = require(Shared.Config.UI)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local Icon = TopBar.Icon
-local G = UI.Glyphs
+local GL = UI.Glyphs
+-- (music_ prefixed in Config.UI.Glyphs, so they never replace another screen's icon of the same name)
+local G = { sound = GL.music_sound, mute = GL.music_mute, play = GL.music_play, pause = GL.music_pause,
+	next = GL.music_next, prev = GL.music_prev }
 local MAX_CHARS = 18
 local _player = Players.LocalPlayer
 
@@ -98,9 +101,11 @@ end)
 nextIcon:bindEvent("selected", function()
 	Audio.Skip(1)
 end)
+local lastOn = 1 -- (play brings back the player's own music level, not always full)
 play:bindEvent("selected", function()
-	local _, effects = Audio.GetVolumes()
-	local value = if musicOn() then 0 else 1
+	local music, effects = Audio.GetVolumes()
+	if music > 0 then lastOn = music end
+	local value = if music > 0 then 0 else lastOn
 	Audio.SetVolumes(value, effects)
 	save({ music = value })
 	refresh()
