@@ -52,4 +52,13 @@ Progress is logged under each item as it is done.
     - Drag on the wheel for the colour and its strength; the BRIGHT slider is under it.
     - A swatch and the colour code (#RRGGBB) show beside it.
     - The picture comes from `tools/ui_art/colour_wheel.py`; its upload is waiting for Studio.
+- 2. Doors on every car (night of 7-8 Dec; built in Blender, to fit in Studio):
+  - **Built and checked in renders (no door touches another at any angle):**
+    - Ronin CT9A (4 doors), Ronin CZ4A (4), Ronin CP9A Champion (4), Apex Supra (2).
+    - Pleiad ZC6 / BRZ (2): the first car whose doors were welded into the body. It was cut out along its real shut lines (`cut_faces` bands in `tools/doors/pleiad_zc6.json`); closed it looks exactly as before.
+  - **Fitted in Studio:** Pleiad GC8 and GDB (7 Dec).
+  - **Built on 9 Nov but never fitted:** 12C, 599, 350Z, Continental, SL65. They go in with the new ones.
+  - **Waiting for Studio:** upload + `DoorsApply` + `Config.Doors` + a Play check for the 10 above.
+  - **Next:** cars with no door job yet. The 330i and DBX have welded doors too: the BRZ method works but takes about an hour per car.
+- **Studio (8 Dec, morning):** it never finished opening overnight (stuck at 734k instances, then Roblox 503 errors). It closed by itself at ~07:30 and was reopened at 07:36.
 
