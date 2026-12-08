@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker ns-gauntlets (founder: dragon v3b edges + phone budget) | Since: 2026-12-08 10:25 UTC | Status: WORKING | Doing: ~25 min: install Head_Edge + LOD code, 6-dragon bench in Play, save.
 Holder: worker dex-shop (founder: Coach Dex big shop, Blender kit, move right) | Since: 2026-12-08 10:16 UTC | Status: DONE, saved v3202 (Edit, Test* clear, not published) | Done: CoachDexShop storefront placed at x 20.5 (old desk + booth in RemodelBackup.DexShop_8Dec), Quests.CoachSpot moved, Play: E opens COACH DEX. Next: free.
 Holder: worker ns-gauntlets (founder: dragon v3, slim body + sleek head + air path) | Since: 2026-12-08 10:01 UTC | Status: DONE, saved v3200 (Edit, Test* clear, not published) | Done: dragon v3 template (slim body, sleek head IoU 0.917) + DragonAura path/size/visibility fix. Next: free.
 Holder: worker north-star (founder: owner layout snapshot + NorthStarStand helper tidy, no Play while owner edits) | Since: 2026-12-08 09:57 UTC | Status: DONE, saved v3198 (Edit, Test* clear, not published) | Done: owner layout saved v3197 + snapshot table in Art/NorthStarStand/v7/layout_v7.md; IslandSpawn (the owner's 'invisible block') moved onto the carpet in front of BuyPad, NorthStarStand WorldPivot reset to the stand spot; no owner-placed object moved; Play check NOT run (owner editing). Next: free.
