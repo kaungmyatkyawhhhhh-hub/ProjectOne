@@ -401,6 +401,8 @@ local function jointsOf(b: Model)
 	for _, m in ipairs(b:GetDescendants()) do
 		if m:IsA("Motor6D") or m:IsA("AnimationConstraint") then
 			if m:IsA("AnimationConstraint") then m.IsKinematic = true end -- rigid: no sag once the limbs are unanchored
+			-- (8 Dec) the copy keeps the animation frame the avatar was in when cloned (join pose: bent over 28-44 deg); rest it
+			m.Transform = CFrame.new()
 			local n = m.Name
 			if n == "RightShoulder" or n == "Right Shoulder" then joints.rs = m
 			elseif n == "LeftShoulder" or n == "Left Shoulder" then joints.ls = m

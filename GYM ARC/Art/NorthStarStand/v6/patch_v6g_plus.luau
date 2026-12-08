@@ -16,3 +16,9 @@ plus.UIStroke.Thickness = 2.5
 local u = plus:FindFirstChild("UIScale") or Instance.new("UIScale")
 u.Scale = 2.6 -- ~1.2 stud glyph
 u.Parent = plus
+
+-- v6g+ (founder): title margin. The header floats 4.5 studs in front of the black board, so from the front camera the title's left end met the board edge.
+local title = pack.Title
+title.TextSize = 72 -- was 84 (text 716 -> 615 px)
+title.Size = UDim2.fromOffset(700, 90)
+title.Position = UDim2.fromOffset(485, 6) -- centred on the "+"

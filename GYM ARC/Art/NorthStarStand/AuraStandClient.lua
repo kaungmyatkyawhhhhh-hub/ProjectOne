@@ -208,7 +208,11 @@ local function restPose(copy: Model)
 		end
 	end
 end
+local MIN_COPY_PARTS = 10 -- (8 Dec, founder) a copy taken before the avatar loaded came out as 5 bare parts
 local function youCopy(model: Model): Model?
+	-- wait for the avatar (clothes, accessories, body parts) before copying it, at most 8 s
+	local waitUntil = os.clock() + 8
+	while not player:HasAppearanceLoaded() and os.clock() < waitUntil do task.wait(0.2) end
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local base = model:FindFirstChild("Mannequin")
@@ -218,6 +222,9 @@ local function youCopy(model: Model): Model?
 	local ok, copy = pcall(char.Clone, char)
 	char.Archivable = was
 	if not ok or not copy then return nil end
+	local parts = 0
+	for _, d in ipairs(copy:GetDescendants()) do if d:IsA("BasePart") then parts += 1 end end
+	if parts < MIN_COPY_PARTS then copy:Destroy() return nil end -- not loaded yet: keep the plain Mannequin, add() retries
 	for _, d in ipairs(copy:GetDescendants()) do
 		local kill = false
 		for _, class in ipairs(STRIP) do if d:IsA(class) then kill = true break end end
@@ -251,7 +258,8 @@ end
 
 local function add(model)
 	if not model:IsA("Model") or stands[model] then return end
-	stands[model] = { lod = 0 }
+	local entry = { lod = 0 }
+	stands[model] = entry
 	paintSign(model)
 	local prompt = model:FindFirstChildWhichIsA("ProximityPrompt", true)
 	if prompt and not prompt:GetAttribute("Hooked") then
@@ -271,8 +279,22 @@ local function add(model)
 	local preset = model:GetAttribute("EquippedAura")
 	local body = model:FindFirstChild("Mannequin")
 	local okYou, you = pcall(youCopy, model)
+	if stands[model] ~= entry then -- dropped or rebuilt while youCopy waited for the avatar
+		if okYou and you then you:Destroy() end
+		return
+	end
+	if okYou and not you and body then -- (8 Dec) the copy came out empty: retry a few times, the plain Mannequin shows meanwhile
+		local tries = (model:GetAttribute("YouCopyTries") or 0) + 1
+		model:SetAttribute("YouCopyTries", tries)
+		if tries <= 30 then
+			task.delay(tries <= 5 and 2 or 10, function()
+				if stands[model] == entry and not entry.you then drop(model) add(model) end
+			end)
+		end
+	end
 	if okYou and you and body then
 		stands[model].you, stands[model].base = you, body
+		model:SetAttribute("YouCopyTries", nil)
 		body.Parent = nil
 		body = you
 	elseif not okYou then
