@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:54 UTC | Status: WORKING | Doing: NorthStarFX body ribbon (soft ends, one trail) + DragonAura path float/coil; Play bench/stand before-after
-Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads) | Since: 2026-12-08 16:54 UTC | Status: WAITING (after north-star) | Doing: ~20 min: MaxOutWorldClient head pills; keep name + title
+Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads) | Since: 2026-12-08 16:54 UTC | Status: WAITING (end of queue: after north-star, ui-polish, store-pass-hero, gym-arc-make-the-plates, winter-gyms) | Doing: head award pills off (keep name + title); idle bars PlateLook.Best; live squat/deadlift/row/OHP + forced TOO HEAVY, phone shot
 Holder: worker plates-vip (owner: LOAD BEST gives 337 with no plates; remove old weight-tier system, plates = only source) | Since: 2026-12-08 16:38 UTC | Status: DONE, saved v3265 (Edit, Test* clear, not published) | Doing: done: barbell weights = plates only
 Holder: worker plates-vip (owner: empty bar has no sleeves; sleeves/collars/end caps always drawn) | Since: 2026-12-08 16:34 UTC | Status: DONE, saved v3262 (Edit, Test* clear, not published) | Doing: done: empty bars keep sleeves/collars/end caps
 Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:34 UTC | Status: DONE, released untouched (plates-vip wrote first; no Studio change) | Next: queued after plates-vip
