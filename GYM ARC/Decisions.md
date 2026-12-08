@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 8 Dec 2026: North Star aura + gauntlets are EXCLUSIVE, and owned limiteds show in ITEMS (v3232)
+- Owner: "make NORTH STAR aura EXCLUSIVE and also NORTH STAR GAUNTLETS to EXCLUSIVE and also i cant see them in items."
+- New rarity **Exclusive** (Theme.RarityColor, peppermint red #FF4A5C), ranked above Mythic (Theme.RarityRank). Only for numbered limiteds: Config/Limiteds `rarity`, Config/Auras NorthStar rarity + short.
+- Store: the badge, hero tag, feature-card tag and status word read EXCLUSIVE (the art pieces are unchanged; the old stand board reads EXCLUSIVE AURA). "Only a set number" lines still say LIMITED, because that is how scarce it is, not its rarity.
+- ITEMS > GEAR now starts with the limiteds you own (GearPanel limitedCard: icon, name, EXCLUSIVE #copy, perk). The aura card has EQUIP / TAKE OFF. The gauntlets card has a SHOW toggle (settings.show<key>; PlayerData accepts it for each `gear` limited; CosmeticService rebuilds the body). Icons: aura 89193051116794, gauntlets 107958933394412.
+- Studio-only test hook ServerStorage.LimitedTest (grant / clear). It refuses real saves and never spends Robux.
+
 ## 8 Dec 2026: Season titles only inside their own window; Snow Plow tied to the Christmas event (v3193)
 - **Decision:** a season title and its Roblox badge are only earnable inside that season's window (`Config.Seasons.TitleOpen`). Pumpkin Spice = 15 Oct - 2 Nov, Beach Ready = 15 Jun - 31 Aug, Snow Plow = the Christmas event's window (`Config.Advent.Active`: 5 Dec 15:00 UTC - 7 Jan). Reps count for every open season (`SeasonService.OnRep`), not only the decor season; the join backfill (`TitleService.badgesOf`) skips a season badge outside its window. Badges already given are kept.
 - **Reason:** owner, 8 Dec: "and also snow plow badge too. and rn people still getting the pumpkin spice badge". The Halloween badge was made 4 Nov (after Halloween) and the join backfill handed it to every October lifter who came back, so it was still being awarded in December. The Snow Plow badge already exists and is enabled (3688527356350291); nothing was created.

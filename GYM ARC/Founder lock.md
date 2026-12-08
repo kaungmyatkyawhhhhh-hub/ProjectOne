@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
-Holder: winter-items-inv (founder: North Star EXCLUSIVE + limiteds in Items) | Since: 2026-12-08 13:00 UTC | Status: WORKING | Doing: Exclusive rarity, owned limiteds as Items cards
+Holder: winter-items-inv (founder: North Star EXCLUSIVE + limiteds in Items) | Since: 2026-12-08 13:00 UTC | Status: DONE, saved v3232 (Edit, Test* clear, not published) | Done: Exclusive rarity (store, auras, stand), owned limiteds as ITEMS cards (equip / show). Next: free (fps-pass).
 Holder: north-star (founder: dragon v4 rebuild, thick body) | Since: 2026-12-08 13:22 UTC | Status: DONE, released untouched (no Studio change; queue is ui-polish, winter-items-inv, fps-pass, then me) | Next: dragon v5 no-limbs sheet + build, Blender only
 Holder: ui-polish (founder: leaderstats +10%, hotbar max 9) | Since: 2026-12-08 12:54 UTC | Status: DONE, saved v3230 (Edit, Test* clear, not published) | Done: player list x1.1 (phone 1.03, PC 0.86), hotbar max 9 slots (keys 1-9, held 10th takes slot 9, extras stay in Backpack/Inventory). Next: free (winter-items-inv).
 Holder: worker dex-shop (founder TOP: Coach Dex shop "no details") | Since: 2026-12-08 12:46 UTC | Status: DONE, saved v3228 (Edit, Test* clear, not published) | Done: detail pack (pegboards, gear wall, counter logo/kick plate/case/clutter, menu board with Config prices, COLD DRINKS sign, mixed shelves + price rails), Dex name tag off (overlapped jars; COACH DEX sign names him). Next: free.
