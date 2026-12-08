@@ -5,8 +5,8 @@
 -- execute_luau call), then MapAudit({root = V6}) until CLEAN.
 -- Kit: ServerStorage.NorthStarStandV7Kit (asset 96833043441668: TriGlass, TriNeon, StepBody, StepNeon, Post, PostNeon),
 -- each piece centred on its bounds; KITROT turns a piece's Blender front to local -Z (measured in STEP 0).
-local O, YAW, GROUND = Vector3.new(0, 0, 0), 0, 0.15 -- SET FOR THE SPOT
-local KITROT = CFrame.new() -- SET FROM STEP 0
+local O, YAW, GROUND = Vector3.new(-6, 0, -50), 195, 0.15 -- starter hall centre (layout_v7.md, spot A)
+local KITROT = CFrame.new() -- measured STEP 0: the kit front is already Roblox -Z
 local F = CFrame.new(O.X, GROUND, O.Z) * CFrame.Angles(0, math.rad(YAW), 0)
 local function L(x, y, z) return F * CFrame.new(x, y, z) end
 local PW, PD = 20, 16 -- platform (GL ~20 x 16)

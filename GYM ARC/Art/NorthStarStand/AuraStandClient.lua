@@ -297,6 +297,32 @@ local function add(model)
 		model:SetAttribute("YouCopyTries", nil)
 		body.Parent = nil
 		body = you
+		-- (8 Dec, v7 play) the game dresses and sizes your body AFTER the Roblox avatar loads (gym outfit, muscle, hat): the
+		-- first copy can be the raw avatar. Re-copy when your look no longer matches it (every 4 s for 2 min; at most 3 times)
+		local function look(m)
+			if not m then return "" end
+			local _, s = m:GetBoundingBox()
+			local shirt = m:FindFirstChildOfClass("Shirt")
+			local acc = 0
+			for _, a in ipairs(m:GetChildren()) do if a:IsA("Accessory") then acc += 1 end end
+			return string.format("%d|%s|%d", math.floor(s.Y * 2 + 0.5), shirt and shirt.ShirtTemplate or "-", acc)
+		end
+		local copyLook = look(you)
+		task.spawn(function()
+			for _ = 1, 30 do
+				task.wait(4)
+				if stands[model] ~= entry then return end
+				local c = player.Character
+				local hum = c and c:FindFirstChildOfClass("Humanoid")
+				if hum and not hum.Sit and hum.FloorMaterial ~= Enum.Material.Air and look(c) ~= copyLook then
+					local n = (model:GetAttribute("YouRecopies") or 0) + 1
+					if n > 3 then return end
+					model:SetAttribute("YouRecopies", n)
+					drop(model) add(model)
+					return
+				end
+			end
+		end)
 	elseif not okYou then
 		warn("[AuraStand] copy: " .. tostring(you))
 	end

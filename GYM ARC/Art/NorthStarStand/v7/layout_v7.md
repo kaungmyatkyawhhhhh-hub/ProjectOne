@@ -32,3 +32,27 @@ Ceiling: the string-light run's bulbs ~y 11.35, wire ~11.8. The header stack mus
 
 Height check: body top ~6.1 (hat ~6.6) on the deck, swirl tops ~8.7, stack 7.25..11.25 under the bulbs (~11.35). Fits; no move needed.
 Boards are placed with BoardPlacer (target "island" = a temporary invisible part centred on the approach point (12.9, -18)).
+
+
+## v7 NEW SPOT (founder cleared the move, 8 Dec): starter hall centre
+Candidates (shots in `play/v7/spot_*`):
+- A. Starter hall centre, open floor x -28..12, z -67..-33 (free 40 x 34), ceiling y 16, nothing hanging under y 16 in the box (lamps are CanQuery off, checked by eye), straight ahead of the spawn (6, -26), 24 studs in.
+- B. Street plaza across the road (z +45..+70): open sky, but it already has a centre landmark + Hall of Fame and it is not visible from the spawn (inside the hall).
+- C. Winter Yard (z -96..-208): open sky, but it is the Christmas event's own space (tree, rides, stalls) and is behind the hall.
+Pick: **A**. It is the first big thing the spawn sees, it has room for GL's full 20 x 16 + 8 studs all round, and the hall centre holds ONE landmark (rule 4).
+
+O = (-6, 0.15, -50), YAW = 195 (front = local -Z turned 15 deg toward the spawn), KITROT = identity (measured: the step's low front is already Roblox -Z).
+
+| zone | object | local (x, y, z) | world x, z | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|---|
+| hall centre | Base + BaseNeon (red) | 0, 0, 0 | -6.0, -50.0 | 0.15 | yaw 195 | 20 x 16 | GL lower tier |
+| hall centre | Deck + DeckNeon (gold) | 0, base top, 2.5 | -6.6, -52.4 | 0.43 | yaw 195 | 12 x 8 | GL upper tier at the back |
+| hall centre | Mannequin + StandZone + FeetRing x1.3, AuraScale 1.4 | 0, deck top, 2.0 | -6.5, -51.9 | 0.65 | yaw 195 | player | centred like GL |
+| hall centre | A-frame x1.35 | 0, deck top, 4.9 | -7.3, -54.7 | 0.65 | yaw 195 | 10.7 x 9.5 | GL neon triangle behind the body |
+| hall centre | SwirlL / SwirlR x1.6 | +-4.2, 7.6, 3.0 | -10.8, -51.8 / -2.7, -54.0 | floating | yaw 195 +-15 | ~8 across | GL vortexes either side of the head |
+| hall centre | BoardHero on a post x1.4 | 7.2, base top, -4.0 | -11.9, -44.3 | 0.43 | BoardPlacer at the approach (-1.9, -34.5) | ~6.5 sq | GL front corner board |
+| hall centre | BoardLift on a post x1.4 | -7.2, base top, -4.0 | 2.0, -48.0 | 0.43 | BoardPlacer at the approach | ~6.5 sq | GL front corner board |
+| hall centre | BuyPad step x1.25 + BUY slope + name face + E prompt | 0, base top, -5.6 | -4.6, -44.6 | 0.43 | yaw 195 | 6.0 x 3.0 | GL front step |
+| hall centre | Stats x1.2 | -4.8, base top, -6.0 | 0.2, -45.5 | 0.43 | yaw 195-18 | ~3.6 x 5.2 | GL front-right of the step |
+| hall centre | Header BillboardGui stack | 0, 11.8, 2.0 | -6.5, -51.9 | floating (y 9.2..14.4) | camera | 13 x 5.2 studs | GL floating stack; ceiling 16 |
+| old slot | wall z -4, x 5.6..20 | - | - | - | - | - | cleared; the old garland goes back if the wall looks bare |
