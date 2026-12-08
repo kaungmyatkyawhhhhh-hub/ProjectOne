@@ -4021,3 +4021,16 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measure r.clear, headTarget lowY, rear upY), ReplicatedStorage.Shared.UI.LimitedShop (sizeTiles save badge). Shots in `GYM ARC/Art/NorthStar/checks_9dec/`.
 - **Checked:** Studio Server+Clients test with 2 players (Player1 wearing NorthStar, Player2 watching), TestPhoneSize at both sizes, bench join with a box-distance test over 120 frames.
 - **Don't:** use GetPartsInPart for coil-overlap tests (most machine parts have CanQuery off). Leave the Studio test client count at 0 and the mode on "Test" after a multi-client test.
+
+## 9 Dec 2026: popups use one uniform screen scale (Kit.FitPopup) (ui-polish, v3301)
+- **Decision:** the 7 fixed-px popups now scale as one piece:
+  - `Kit.FitPopup(frame, min=0.75)` adds a "ScreenFit" UIScale = Kit.Scale × (1 / the PC 1920x1080 scale). PC looks exactly as before, it never drops below 0.75, and it is capped at 92% of the screen.
+  - Applied to RivalCard, RivalWin, StoryCard (Benny challenge), PoseName and the GuidePath GoToEdge arrow.
+  - The tutorial tap hand gets a UIScale = Kit.Scale, so it matches the REP button (43 px on phone, 123 px on PC; it was 54 px everywhere).
+  - The pose name stays 8 px above the GO TRAIN goal button while it shows (checked every frame only while posing). It used to cover the button.
+  - Wardrobe: N/A (Features.Wardrobe is off).
+  - Ultrawide roll: a fresh roll at 2560x1080 is clean (card ends at y 405, bar starts at 434), so no code change. The overlap seen earlier came only from switching TestPhoneSize in the middle of a roll.
+- **Reason:** owner: one uniform scale per screen, and shapes must never change. On phone the RivalCard was 90% of the screen height and the StoryCard 81%; on PC the hand was tiny next to REP.
+- **Where:** ReplicatedStorage.Shared.UI.Kit (FitPopup, PopupRef), RivalClient, StoryClient, PoseClient (FitPopup + liftOverGoal), GuidePath ensureEdge, TutorialTapsClient (hand UIScale). Shots in `GYM ARC/Art/UIPolish/shots_9dec_popups/` (00_contact_sheet_popups.jpg).
+- **Checked:** device px at 667x375, 1024x768, 1920x1080 and 2560x1080. The w/h ratio stays the same within 0.03 at every size. Phone: RivalCard is 43% wide and 68% tall, StoryCard 43% and 61%, nothing clips. No console errors.
+- **Don't:** measure non-Kit guis under TestPhoneSize without dividing by blow = min(window/phone). Don't read a ScreenGui's AbsoluteSize while it turns on (it reads 800x600). Don't switch TestPhoneSize during a trainer roll and call the result a layout bug.

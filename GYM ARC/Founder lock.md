@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (founder: 7 fixed-px popups at 4 sizes + ultrawide roll overlap) | Since: 2026-12-08 20:04 UTC | Status: WORKING | Doing: Kit.FitPopup + popup checks phone/tablet/PC/ultrawide
+Holder: ui-polish (founder: 7 fixed-px popups at 4 sizes + ultrawide roll overlap) | Since: 2026-12-08 20:04 UTC | Status: DONE (~21:00 UTC) | Did: Kit.FitPopup on RivalCard, StoryCard, RivalWin, PoseName, GoToEdge arrow; tap hand scales with Kit; pose name sits above GO TRAIN; ultrawide roll clean; saved v3301 (not published), Studio in Edit, Test* cleared; next: armwrestle-ui
 Holder: funnels-fork next-step hint + future-you intro | Since: 2026-12-08 20:05 UTC | Status: DONE (yielded to ui-polish, untouched Studio; waiting) | Doing: -
 Holder: north-star (founder: unverified checks) | Since: 2026-12-08 19:47 UTC | Status: DONE (~20:35 UTC) | Did: 2-player PASS, phone buy screen fixed (SAVE badge) PASS, coil vs Coach Dex bench fixed PASS; saved v3297 (not published), Studio in Edit, Test* cleared; next: ui-polish
 Holder: funnels-fork live checks | Since: 2026-12-08 19:19 UTC | Status: DONE (~19:52 UTC) | Did: 5 live checks, fixed ROLL NOW over gold button + CANDY CANES order/overlap; saved v3296 (not published), Studio in Edit, Test* cleared; next: north-star
