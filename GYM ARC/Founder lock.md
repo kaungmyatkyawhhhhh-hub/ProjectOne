@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: store-pass-hero (slot 4: purchase test) | Since: 2026-12-08 20:40 UTC | Status: WORKING | Doing: Studio TEST purchases Auto Rep / boost / Starter, cancel non-test
+Holder: store-pass-hero (slot 4: purchase test) | Since: 2026-12-08 20:40 UTC | Status: DONE (2026-12-08 20:45 UTC) | Did: Studio test purchases (Auto Rep pass, Starter product, VIP deal prompt), no edits, Studio in Edit, Test* clear, not published; next: payer-conversion (slot 5)
 Holder: worker clean-vibey hold 1 (lighting moods + LED ceiling slots + one-colour bulbs) | Since: 2026-12-08 20:31 UTC | Status: DONE | saved v3308, Edit, Test* clear, not published. Next: store-pass-hero (slot 4)
 Holder: armwrestle-ui (owner: Benny challenge card ugly) | Since: 2026-12-08 20:40 UTC | Status: DONE | Did: call-out card v3 (lit live bust, YOU vs HIM, red kit button + X), PC + phone + Coral checked; saved v3307 (not published), Studio in Edit, Test* cleared; next: clean-vibey (lock free, go)
 Holder: FOUNDER QUEUE ORDER (set ~now) | Status: ORDER, not a hold | Two WORKING lines at 20:18 (funnels-fork + armwrestle-ui): only funnels-fork (top line) holds. Order, each releases with 'lock free, go' to the next: 1 funnels-fork (hint ONLY, intro later) -> 2 armwrestle-ui (Benny card) -> 3 clean-vibey hold 1 -> 4 store-pass-hero (purchase test only) -> 5 payer-conversion (lift boost) -> 6 clean-vibey holds 2+3 -> 7 store-pass-hero (store art) -> 8 funnels-fork (future-you intro) -> 9 payer-conversion (Christmas Pass). Max ~15-20 min per hold.
