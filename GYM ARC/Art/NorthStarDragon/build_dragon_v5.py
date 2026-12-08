@@ -40,7 +40,7 @@ def interp(key, px):
 
 def prof(px):
     """(centre z, half-height, half-width) in units at side px; neck blends into the skull past px 1160"""
-    t, b, hw = interp('top', px), interp('bot', px), interp('hw', px) / 100
+    t, b, hw = interp('top', px), interp('bot', px), interp('hw', px) / 100 * 1.05
     if px > 1170:
         f = min((px - 1170) / (1270 - 1170), 1.0)
         f = f * f * (3 - 2 * f)
@@ -208,7 +208,7 @@ def tail():
                       [(k % 2) * math.pi / 6 + 2 * math.pi * j / 6 for j in range(6)]])
     tube(m, rings, lambda ri, k, c: 'red' if ri == 0 else 'white', cap0='white2', cap1='white')
     fl = P['flame']
-    slab(m, fl, 0.0, 0.09, lambda c: 'gold' if c.y > -0.02 else 'gold2', cy, cz, cap_in=0.015)
+    slab(m, fl, 0.0, 0.18, lambda c: 'gold' if c.y > -0.02 else 'gold2', cy, cz, cap_in=0.015)
     return m, cy, cz
 
 
@@ -219,7 +219,7 @@ def tail_glow(cy, cz):
     cx = sum(p[0] for p in fl) / len(fl)
     cyy = sum(p[1] for p in fl) / len(fl)
     small = [(cx + (px - cx) * 0.45 + 6, cyy + (py - cyy) * 0.45) for px, py in fl]
-    slab(m, small, 0.0, 0.13, lambda c: 'glow', cy, cz, cap_in=0.006)
+    slab(m, small, 0.0, 0.22, lambda c: 'glow', cy, cz, cap_in=0.006)
     return m
 
 
