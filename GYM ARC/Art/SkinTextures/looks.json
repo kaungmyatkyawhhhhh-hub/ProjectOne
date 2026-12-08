@@ -1,0 +1,169 @@
+{
+ "Stage1": {
+  "color": "skin_stage1_color.png",
+  "rough": "skin_stage1_rough.png"
+ },
+ "Stage2": {
+  "color": "skin_stage2_color.png",
+  "rough": "skin_stage2_rough.png"
+ },
+ "Stage3": {
+  "color": "skin_stage3_color.png",
+  "rough": "skin_stage3_rough.png"
+ },
+ "Stage4": {
+  "color": "skin_stage4_color.png",
+  "rough": "skin_stage4_rough.png"
+ },
+ "Stage5": {
+  "color": "skin_stage5_color.png",
+  "rough": "skin_stage5_rough.png"
+ },
+ "Pumped": {
+  "color": "skin_pumped_color.png",
+  "rough": "skin_pumped_rough.png"
+ },
+ "Shredded": {
+  "color": "skin_shredded_color.png",
+  "rough": "skin_shredded_rough.png"
+ },
+ "Tanned": {
+  "color": "skin_tanned_color.png",
+  "rough": "skin_tanned_rough.png"
+ },
+ "Vascular": {
+  "color": "skin_vascular_color.png",
+  "rough": "skin_vascular_rough.png"
+ },
+ "Peak": {
+  "color": "skin_peak_color.png",
+  "rough": "skin_peak_rough.png"
+ },
+ "Clay": {
+  "color": "skin_clay_color.png",
+  "rough": "skin_clay_rough.png"
+ },
+ "Sandstone": {
+  "color": "skin_sandstone_color.png",
+  "rough": "skin_sandstone_rough.png"
+ },
+ "Granite": {
+  "color": "skin_granite_color.png",
+  "rough": "skin_granite_rough.png"
+ },
+ "Marble": {
+  "color": "skin_marble_color.png",
+  "rough": "skin_marble_rough.png"
+ },
+ "Obsidian": {
+  "color": "skin_obsidian_color.png",
+  "rough": "skin_obsidian_rough.png"
+ },
+ "Bronze": {
+  "color": "skin_bronze_color.png",
+  "rough": "skin_bronze_rough.png",
+  "metal": "skin_bronze_metal.png"
+ },
+ "Iron": {
+  "color": "skin_iron_color.png",
+  "rough": "skin_iron_rough.png",
+  "metal": "skin_iron_metal.png"
+ },
+ "Steel": {
+  "color": "skin_steel_color.png",
+  "rough": "skin_steel_rough.png",
+  "metal": "skin_steel_metal.png"
+ },
+ "Chrome": {
+  "color": "skin_chrome_color.png",
+  "rough": "skin_chrome_rough.png",
+  "metal": "skin_chrome_metal.png"
+ },
+ "Gold": {
+  "color": "skin_gold_color.png",
+  "rough": "skin_gold_rough.png",
+  "metal": "skin_gold_metal.png"
+ },
+ "Jade": {
+  "color": "skin_jade_color.png",
+  "rough": "skin_jade_rough.png"
+ },
+ "Ruby": {
+  "color": "skin_ruby_color.png",
+  "rough": "skin_ruby_rough.png"
+ },
+ "Sapphire": {
+  "color": "skin_sapphire_color.png",
+  "rough": "skin_sapphire_rough.png"
+ },
+ "Amethyst": {
+  "color": "skin_amethyst_color.png",
+  "rough": "skin_amethyst_rough.png"
+ },
+ "Diamond": {
+  "color": "skin_diamond_color.png",
+  "rough": "skin_diamond_rough.png"
+ },
+ "FrostSkin": {
+  "color": "skin_frostskin_color.png",
+  "rough": "skin_frostskin_rough.png"
+ },
+ "StormSkin": {
+  "color": "skin_stormskin_color.png",
+  "rough": "skin_stormskin_rough.png"
+ },
+ "Lava": {
+  "color": "skin_lava_color.png",
+  "rough": "skin_lava_rough.png"
+ },
+ "ToxicSkin": {
+  "color": "skin_toxicskin_color.png",
+  "rough": "skin_toxicskin_rough.png"
+ },
+ "Plasma": {
+  "color": "skin_plasma_color.png",
+  "rough": "skin_plasma_rough.png"
+ },
+ "Inferno": {
+  "color": "skin_inferno_color.png",
+  "rough": "skin_inferno_rough.png"
+ },
+ "Frostbite": {
+  "color": "skin_frostbite_color.png",
+  "rough": "skin_frostbite_rough.png"
+ },
+ "Zombie": {
+  "color": "skin_zombie_color.png",
+  "rough": "skin_zombie_rough.png"
+ },
+ "BlackMarble": {
+  "color": "skin_blackmarble_color.png",
+  "rough": "skin_blackmarble_rough.png"
+ },
+ "Patina": {
+  "color": "skin_patina_color.png",
+  "rough": "skin_patina_rough.png",
+  "metal": "skin_patina_metal.png"
+ },
+ "RoseGold": {
+  "color": "skin_rosegold_color.png",
+  "rough": "skin_rosegold_rough.png",
+  "metal": "skin_rosegold_metal.png"
+ },
+ "Olympian": {
+  "color": "skin_olympian_color.png",
+  "rough": "skin_olympian_rough.png"
+ },
+ "Gingerbread": {
+  "color": "skin_gingerbread_color.png",
+  "rough": "skin_gingerbread_rough.png"
+ },
+ "Aurora": {
+  "color": "skin_aurora_color.png",
+  "rough": "skin_aurora_rough.png"
+ },
+ "FrostTitan": {
+  "color": "skin_frosttitan_color.png",
+  "rough": "skin_frosttitan_rough.png"
+ }
+}

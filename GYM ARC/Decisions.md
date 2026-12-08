@@ -3157,3 +3157,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:**
   - Give the sparkler gear body / lift FX (that is North Star's exclusive).
   - Restart or open Studio yourself.
+
+## 2026-12-08 ~02:10 UTC: Saturday wave 3 is the AURORA skin, not "Frost Giant" (scheduled founder shift, Studio still hung)
+- **Decision:** the free 26 Dec Saturday skin is **Aurora** (northern-lights teal + soft violet, glossy), +5% EXP while worn. Maps are made; the Config work waits for Studio.
+- **Reason:** three ice-blue skins exist already (FrostSkin, Frostbite, FrostTitan); a fourth would read as a copy in the SKINS tab. Owner rule: each Saturday is a new kind of item that feels new. Clean-skin recipe kept (no drawn veins).
+- **Where:** `Art/SkinTextures/make_skin_maps.py` (Aurora line), `maps/skin_aurora_*.png`, compare `aurora_vs_frost_skins.png`; plan [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]].
+- **Checked:** side-by-side sheet vs the 3 frost skins, Gingerbread, Sapphire, Jade, Toxic: distinct hue. Not yet in game (Studio hung).
+- **Don't:** add another ice-blue skin; draw frost veins or lines on skin maps.
