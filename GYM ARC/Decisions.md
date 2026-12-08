@@ -3310,3 +3310,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't resize parts every frame (only when the scale changes). Use one BulkMoveTo per frame.
   - Don't show it on more than 2 other wearers (crowd rule).
   - Phones/others get 4 blades and no vortex blooms. LOD 1+ turns it off.
+
+## 2026-12-08: Store v12t: no fit flash, no flicker, flat Buy/Gift v3, ring Robux (worker store-design)
+- Decision: labels stay hidden until first fit; refresh never refits/rebuilds; Buy/Gift = flat slanted kit v3 with the kept gradient + heavy italic font, padded; Robux = hollow hex ring with dark ink; picked card = outline + pulsing tinted glow.
+- Reason: owner: text showed unfitted ~300 ms, "2x EXP" flickered, buttons not Blade Ball shape and text didn't fit the frame, Robux icon hard to see.
+- Where: Kit (Fit, Slab, SetSlabStyle, SlantTag, GiftTile, RobuxMark, FLAT12), Pieces robux, Config.UI, StoreClient. Saved v3152. Notes: Art/StorePasses/patch_v12t_plan.md, Art/UIKit/flat_8dec/ids.md.
+- Checked: Play 844 + 1920, video frame-diff, tab-switch frames.
+- Don't: bring back the lip/ring/gloss or the blue shade from the owner sketch (it was only the shape); don't call Kit.Fit on every refresh.

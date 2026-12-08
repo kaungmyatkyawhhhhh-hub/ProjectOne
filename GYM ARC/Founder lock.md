@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker store-design (founder v12t: fit flash + no-rebuild refresh, flat Buy/Gift v3 + ring Robux, picked glow, Owned tick/AURAS dot, gold chips) | Since: 2026-12-08 05:28 UTC | Status: WORKING | Doing: ~60 min: Kit + StoreClient + Config.UI edits, Play 844/1920 + video, save
+Holder: worker store-design (founder v12t) | Since: 2026-12-08 05:28 UTC | Status: DONE, saved v3152 (Edit, Test* clear, not published) | Done: fit flash + no-rebuild refresh, flat Buy/Gift v3 + ring Robux, picked glow pulse, Owned tick/AURAS dot. Next in queue (north-star, lift-fx) may take it.
 Holder: worker north-star (founder: stand v7 OFF the hall centre (2-3 edge spots first), board pills -> outlined item names, YouMannequin shoulders) | Since: 2026-12-08 05:33 UTC | Status: WAITING (after store-design v12t) | Doing: ~45 min: spot shots, move, labels, static muscle dress on the copy, save
 Holder: worker north-star (North Star aura fix, owner "why my aura look so bad", then stand v7 move/GL match) | Since: 2026-12-08 05:07 UTC | Status: DONE, saved v3149 (Edit, Test* clear, not published) | Done: aura fix v3145 (light only, no green) + stand v7 at the hall centre (GL layout), Legend spot moved, garland back
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 04:57 UTC | Status: DONE, saved v3143 (Edit, Test* clear, not published) | Done: STEP slant tags, outline + pulsing glow, prize-icon nodes, kit backing/pedestal, 4 sweep rows, card-name fit fix. Next in queue may take it.

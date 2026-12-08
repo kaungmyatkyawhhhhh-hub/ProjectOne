@@ -43,3 +43,13 @@ Owner items (8 Dec, via founder):
 - Picked card: outline + HeroSoftGlow (81131895241307, Rect 72,72,184,184) tinted, slow pulse.
 - Sweep: StoreClient ~2071 green Owned tick on pass icons, ~2197 red dot on the AURAS tab: thin-ring circles -> drawn tick / kit badge.
 - Scope split with ui-polish: they own Kit.Tag/Badge/Chip/PricePill/RarityTag/Theme; I own Kit.Fit, Slab, SetSlabStyle, SlantTag, GiftTile, Config.UI robux + Pieces robux ink.
+
+## APPLIED 8 Dec (saved v3152, not published)
+- Fit flash: Kit.Fit hides a label (text + strokes transparent) until its first measured fit (FitDone), then shows it; refit on viewport runs at once + 0.1 s later. 4 frames after each of 5 tab switches: no unfitted text.
+- Flicker: refresh no longer refits/rebuilds; AURA BOOSTS rows rebuild only when their signature (aura id + owned) changes. Strip frame-diff max 0.5 over 640 frames.
+- Buy/Gift v3 flat: Kit.Slab Gold/Green/Grey/Blue/Red/Navy = flat slanted body (bar for Green/Navy price bars), faint stripes, flatSeq gradient, heavy italic white->grey words, Fit12 UIScale into the padded box (10% sides from the slant, 15% top/bottom, text <= 62% h). Kit.GiftTile flat, word hidden under 9 px (icon grows). LimitedShop (NORTH STAR window) uses Kit.Slab/GiftTile, so it got the same look.
+- Robux: Config.UI robux = robux2_fill 74313186641555 + UI.RobuxInk 111422411342319 (outline parent, white ring child), Kit.RobuxMark + Pieces robux path.
+- Picked card: outline + Glow10 tinted, Pulse12 slow pulse (0.8 s), ReducedMotion = static.
+- Sweep: Owned tick = Pieces.Icon check (no ring); AURAS LimitedDot = tile art with red flatSeq (no thin ring).
+- Gold chips (1/6 SET, hero GIFT) left as Kit.Button Gold (kit buttons, not code-drawn pills); Kit.Tag/Badge pills belong to ui-polish.
+- Shots: Screenshots/store_v12_2026-12-07/v12t_after_{844_passes,1920_passes,1920_auras,1920_northstar}.jpg (before: v12s_after_*).
