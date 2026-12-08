@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker store-design (founder v12t: fit flash + no-rebuild refresh, flat Buy/Gift v3 + ring Robux, picked glow, Owned tick/AURAS dot, gold chips) | Since: 2026-12-08 05:28 UTC | Status: WORKING | Doing: ~60 min: Kit + StoreClient + Config.UI edits, Play 844/1920 + video, save
 Holder: worker north-star (North Star aura fix, owner "why my aura look so bad", then stand v7 move/GL match) | Since: 2026-12-08 05:07 UTC | Status: DONE, saved v3149 (Edit, Test* clear, not published) | Done: aura fix v3145 (light only, no green) + stand v7 at the hall centre (GL layout), Legend spot moved, garland back
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 04:57 UTC | Status: DONE, saved v3143 (Edit, Test* clear, not published) | Done: STEP slant tags, outline + pulsing glow, prize-icon nodes, kit backing/pedestal, 4 sweep rows, card-name fit fix. Next in queue may take it.
 Holder: worker plates-vip (plate cards: no weight pill, PlateArt pill optional + single outline, drawn requirement ticks; main session: before north-star v7) | Since: 2026-12-08 04:54 UTC | Status: DONE, saved v3141 (Edit, Test* clear, not published) | Done: no pill on shop cards, PlateArt pill optional + single outline, drawn requirement icons. Next in queue (christmas-saturday) may take it.
