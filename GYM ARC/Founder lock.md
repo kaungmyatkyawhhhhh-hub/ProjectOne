@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker plates-vip (owner: LOAD BEST gives 337 with no plates; remove old weight-tier system, plates = only source) | Since: 2026-12-08 16:38 UTC | Status: WORKING | Doing: LOAD BEST = best owned plate combo; drop 'Train X to lift N'; MAX rounded to plates
 Holder: worker plates-vip (owner: empty bar has no sleeves; sleeves/collars/end caps always drawn) | Since: 2026-12-08 16:34 UTC | Status: DONE, saved v3262 (Edit, Test* clear, not published) | Doing: done: empty bars keep sleeves/collars/end caps
 Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:34 UTC | Status: DONE, released untouched (plates-vip wrote first; no Studio change) | Next: queued after plates-vip
 Holder: ui-polish (founder: boosts frame collapse/expand) | Since: 2026-12-08 16:28 UTC | Status: DONE, saved v3260 (Edit, Test* clear, not published) | Doing: done: boosts fold tab + chip, saved setting
