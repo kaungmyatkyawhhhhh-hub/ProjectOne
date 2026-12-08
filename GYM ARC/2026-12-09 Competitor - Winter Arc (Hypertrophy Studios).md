@@ -100,3 +100,4 @@ What really happened, in order:
     - few colours, mostly dark plus one accent.
     - The HUD is small and quiet: flat dark cards, a music player at the top left, one gold-outlined goal card.
   - **Don't copy:** their shop. It is plain rows with code-drawn tags, small text and grey bottle renders. Our kit Store stays.
+- Owner: "they have join group button at the top": a small "JOIN GROUP · FREE" button at the top centre opens Roblox's native join-community card (Hypertrophy Studios, 4.7K members). Ours only asks at the Members Gym doors. Given to clean-vibey to build: a kit button at the top, hidden for members, gives the existing group gift.
