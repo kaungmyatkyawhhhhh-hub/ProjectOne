@@ -1,0 +1,551 @@
+{
+ "BackCabinet": {
+  "off": [
+   200.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -3.100006103515625,
+   -0.699999988079071,
+   0.0
+  ],
+  "max": [
+   3.100006103515625,
+   0.0,
+   0.949999988079071
+  ],
+  "tris": 84,
+  "parts": [
+   "BackCabinet__WoodDark",
+   "BackCabinet__Card",
+   "BackCabinet__Gold"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "Bands": {
+  "off": [
+   30.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.6000003814697266,
+   -0.05000000074505806,
+   -0.9200000166893005
+  ],
+  "max": [
+   0.6599998474121094,
+   0.03999999910593033,
+   0.20000000298023224
+  ],
+  "tris": 572,
+  "parts": [
+   "Bands__SteelDark",
+   "Bands__Steel",
+   "Bands__BandRed",
+   "Bands__BandYellow",
+   "Bands__BandGreen"
+  ],
+  "front_hits": 602,
+  "back_facing": 0
+ },
+ "ChalkBucket": {
+  "off": [
+   50.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.5,
+   -0.46000000834465027,
+   0.0
+  ],
+  "max": [
+   0.5,
+   0.46000000834465027,
+   1.0
+  ],
+  "tris": 264,
+  "parts": [
+   "ChalkBucket__White",
+   "ChalkBucket__BucketRed",
+   "ChalkBucket__Chalk",
+   "ChalkBucket__SteelDark"
+  ],
+  "front_hits": 1222,
+  "back_facing": 0
+ },
+ "DisplayCase": {
+  "off": [
+   100.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.9000015258789062,
+   -0.4000000059604645,
+   0.0
+  ],
+  "max": [
+   0.9000015258789062,
+   0.4000000059604645,
+   0.8500000238418579
+  ],
+  "tris": 216,
+  "parts": [
+   "DisplayCase__WoodDark",
+   "DisplayCase__Gold",
+   "DisplayCase__Glass"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "FridgeSign": {
+  "off": [
+   140.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.75,
+   -0.10000000149011612,
+   0.0
+  ],
+  "max": [
+   1.75,
+   0.05999999865889549,
+   0.6200000047683716
+  ],
+  "tris": 568,
+  "parts": [
+   "FridgeSign__SignDark",
+   "FridgeSign__Hub",
+   "FridgeSign__White",
+   "FridgeSign__SteelDark"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "Gloves": {
+  "off": [
+   40.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.5,
+   -0.10000000149011612,
+   0.0
+  ],
+  "max": [
+   0.5,
+   0.09000000357627869,
+   0.6899999976158142
+  ],
+  "tris": 216,
+  "parts": [
+   "Gloves__GloveBlack",
+   "Gloves__GloveOrange"
+  ],
+  "front_hits": 1386,
+  "back_facing": 0
+ },
+ "KickPlate": {
+  "off": [
+   110.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -5.849998474121094,
+   -0.07999999821186066,
+   0.0
+  ],
+  "max": [
+   5.849998474121094,
+   0.0,
+   0.4000000059604645
+  ],
+  "tris": 1016,
+  "parts": [
+   "KickPlate__SteelDark",
+   "KickPlate__Steel"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "LogoPlate": {
+  "off": [
+   120.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.1500015258789062,
+   -0.36000001430511475,
+   0.018253983929753304
+  ],
+  "max": [
+   1.1500015258789062,
+   0.0,
+   1.8817460536956787
+  ],
+  "tris": 727,
+  "parts": [
+   "LogoPlate__PlateRed",
+   "LogoPlate__PlateRim",
+   "LogoPlate__Hub",
+   "LogoPlate__Hole",
+   "LogoPlate__SignDark",
+   "LogoPlate__LetterFace",
+   "LogoPlate__LetterSide"
+  ],
+  "front_hits": 1169,
+  "back_facing": 0
+ },
+ "MenuBoard": {
+  "off": [
+   130.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -3.0,
+   -0.05999999865889549,
+   0.0
+  ],
+  "max": [
+   3.0,
+   0.10000000149011612,
+   2.0299999713897705
+  ],
+  "tris": 168,
+  "parts": [
+   "MenuBoard__WoodDark",
+   "MenuBoard__Chalkboard",
+   "MenuBoard__Chain"
+  ],
+  "front_hits": 1199,
+  "back_facing": 0
+ },
+ "PegHook": {
+  "off": [
+   20.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.07999992370605469,
+   -0.6000000238418579,
+   -0.15000000596046448
+  ],
+  "max": [
+   0.07999992370605469,
+   0.0,
+   0.15000000596046448
+  ],
+  "tris": 44,
+  "parts": [
+   "PegHook__SteelDark",
+   "PegHook__Steel"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "PegboardGear": {
+  "off": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.350000023841858,
+   -0.07999999821186066,
+   0.0
+  ],
+  "max": [
+   1.350000023841858,
+   0.07999999821186066,
+   4.599999904632568
+  ],
+  "tris": 996,
+  "parts": [
+   "PegboardGear__WoodDark",
+   "PegboardGear__Tan",
+   "PegboardGear__Hole"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "PegboardPlates": {
+  "off": [
+   10.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.9499998092651367,
+   -0.07999999821186066,
+   0.0
+  ],
+  "max": [
+   1.9499998092651367,
+   0.07999999821186066,
+   5.900000095367432
+  ],
+  "tris": 1476,
+  "parts": [
+   "PegboardPlates__WoodDark",
+   "PegboardPlates__Tan",
+   "PegboardPlates__Hole"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "PriceRail": {
+  "off": [
+   150.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -3.1999969482421875,
+   -0.07999999821186066,
+   0.0
+  ],
+  "max": [
+   3.1999969482421875,
+   0.0,
+   0.3199999928474426
+  ],
+  "tris": 24,
+  "parts": [
+   "PriceRail__RailDark",
+   "PriceRail__Gold"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "SampleTray": {
+  "off": [
+   70.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.48000335693359375,
+   -0.30000001192092896,
+   0.0
+  ],
+  "max": [
+   0.48000335693359375,
+   0.30000001192092896,
+   0.3400000035762787
+  ],
+  "tris": 284,
+  "parts": [
+   "SampleTray__Tray",
+   "SampleTray__CupPaper",
+   "SampleTray__LiqTan",
+   "SampleTray__LiqGreen",
+   "SampleTray__LiqPurple",
+   "SampleTray__LiqBlue"
+  ],
+  "front_hits": 1190,
+  "back_facing": 0
+ },
+ "Scale": {
+  "off": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.4499969482421875,
+   -0.4129999876022339,
+   0.0
+  ],
+  "max": [
+   0.4499969482421875,
+   0.3499999940395355,
+   0.3799999952316284
+  ],
+  "tris": 132,
+  "parts": [
+   "Scale__SteelDark",
+   "Scale__RailDark",
+   "Scale__Steel",
+   "Scale__Screen",
+   "Scale__ScreenGlow"
+  ],
+  "front_hits": 1480,
+  "back_facing": 0
+ },
+ "Scoop": {
+  "off": [
+   60.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.138580322265625,
+   -0.13858193159103394,
+   0.0
+  ],
+  "max": [
+   0.5558700561523438,
+   0.13858193159103394,
+   0.3954986333847046
+  ],
+  "tris": 68,
+  "parts": [
+   "Scoop__White",
+   "Scoop__Label"
+  ],
+  "front_hits": 534,
+  "back_facing": 0
+ },
+ "StockBox": {
+  "off": [
+   180.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.4499969482421875,
+   -0.36500000953674316,
+   0.0
+  ],
+  "max": [
+   0.4499969482421875,
+   0.36500000953674316,
+   0.7099999785423279
+  ],
+  "tris": 48,
+  "parts": [
+   "StockBox__Card",
+   "StockBox__CardTop",
+   "StockBox__Tape"
+  ],
+  "front_hits": 1649,
+  "back_facing": 0
+ },
+ "StockBoxSmall": {
+  "off": [
+   190.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.3000030517578125,
+   -0.26499998569488525,
+   0.0
+  ],
+  "max": [
+   0.3000030517578125,
+   0.26499998569488525,
+   0.5099999904632568
+  ],
+  "tris": 48,
+  "parts": [
+   "StockBoxSmall__Card",
+   "StockBoxSmall__CardTop",
+   "StockBoxSmall__Tape"
+  ],
+  "front_hits": 1645,
+  "back_facing": 0
+ },
+ "TipJar": {
+  "off": [
+   80.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -0.26629638671875,
+   -0.28999999165534973,
+   0.0
+  ],
+  "max": [
+   0.26629638671875,
+   0.2800000011920929,
+   0.6299999952316284
+  ],
+  "tris": 252,
+  "parts": [
+   "TipJar__Glass",
+   "TipJar__Gold",
+   "TipJar__Label"
+  ],
+  "front_hits": 1595,
+  "back_facing": 0
+ },
+ "WeightRailBot": {
+  "off": [
+   170.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.9499969482421875,
+   -0.11999999731779099,
+   0.0
+  ],
+  "max": [
+   1.9499969482421875,
+   0.0,
+   0.36000001430511475
+  ],
+  "tris": 426,
+  "parts": [
+   "WeightRailBot__RailDark",
+   "WeightRailBot__Gold",
+   "WeightRailBot__GloveOrange",
+   "WeightRailBot__SteelDark",
+   "WeightRailBot__White"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "WeightRailTop": {
+  "off": [
+   160.0,
+   0.0,
+   0.0
+  ],
+  "min": [
+   -1.9499969482421875,
+   -0.11999999731779099,
+   0.0
+  ],
+  "max": [
+   1.9499969482421875,
+   0.0,
+   0.36000001430511475
+  ],
+  "tris": 432,
+  "parts": [
+   "WeightRailTop__RailDark",
+   "WeightRailTop__Gold",
+   "WeightRailTop__BandYellow",
+   "WeightRailTop__SteelDark",
+   "WeightRailTop__BandGreen"
+  ],
+  "front_hits": 1681,
+  "back_facing": 0
+ },
+ "_ALL": {
+  "min": [
+   -1.350000023841858,
+   -0.699999988079071,
+   -0.9200000166893005
+  ],
+  "max": [
+   203.10000610351562,
+   0.46000000834465027,
+   5.900000095367432
+  ]
+ }
+}
