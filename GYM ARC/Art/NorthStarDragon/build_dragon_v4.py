@@ -214,10 +214,10 @@ def tail_glow(cy, cz):
 EYE_SCALE = 1.35
 LEG_SPLAY = 0.0  # outward run per unit drop
 LEG_SHIFT = [0, 0]  # px toward the head: the sheet's top view puts the legs further forward than its side view (split the difference)
-MANE_X = 0.85
+MANE_X = 1.3
 LEG_X = 0.62  # legs tucked under the body's sides (the sheet's top view hides them; its leg spots disagree with the side)
 HORN_X1 = (0.95, 0.70)
-SKULL_WX = 1.35  # skull (+ eyes, jaw) wider: the sheet's top view head is broad; side view unchanged
+SKULL_WX = 1.4  # skull (+ eyes, jaw) wider: the sheet's top view head is broad; side view unchanged
 HORN_R = 1.3  # horn tips spread wide (top view)  # blade tips' x (v3 0.66): the top view's mane fans wide
 
 
@@ -227,6 +227,8 @@ def head4():
         if len(bl) == 3:
             BLADES[k] = bl + (0.26, MANE_X)
     skull(m)
+    for vi in range(len(m.v)):
+        m.v[vi] = Vector((m.v[vi].x * SKULL_WX, m.v[vi].y, m.v[vi].z))
     # bigger, brighter eyes: grow the lens + pupil about the eye centre
     ec = Vector((0, Y(1394), Z(264)))
     for idx, col in m.f:
