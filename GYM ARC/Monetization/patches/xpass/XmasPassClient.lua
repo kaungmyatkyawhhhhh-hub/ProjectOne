@@ -211,12 +211,12 @@ local function tile(level: number, row: string, reward)
 	-- plain outlined words over the bottom of the tile (like the kit's item counts); a name may take two lines
 	local twoLines = reward ~= nil and reward.unlock ~= nil
 	local label = Kit.Text({ Name = "Words", Text = words, Font = "Number", TextSize = 15, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3),
-		Size = UDim2.new(1, -6, 0, if twoLines then 30 else 19), ZIndex = t.ZIndex + 4, Parent = t })
+		Size = UDim2.new(1, -6, 0, if twoLines then 30 else 23), ZIndex = t.ZIndex + 4, Parent = t })
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label:SetAttribute("KeepColor", true)
 	label.TextWrapped = twoLines
 	label.TextScaled = true
-	New("UITextSizeConstraint", { MaxTextSize = if twoLines then 13 else 16, MinTextSize = 8, Parent = label })
+	New("UITextSizeConstraint", { MaxTextSize = if twoLines then 14 else 20, MinTextSize = 8, Parent = label })
 	if not label:FindFirstChildOfClass("UIStroke") then
 		New("UIStroke", { Color = Color3.fromHex("#080C14"), Thickness = 1.8, LineJoinMode = Enum.LineJoinMode.Round, Parent = label })
 	end
