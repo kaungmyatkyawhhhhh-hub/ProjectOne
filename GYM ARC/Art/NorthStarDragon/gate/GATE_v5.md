@@ -10,7 +10,18 @@
 - `fit_head_parts_v5.py` writes `head_offsets_v5.json`.
 - `render_v5.py` writes `v5/r_*.png`.
 
-**Roblox asset:** 85722314303572 (group 33151111, Approved). This is not installed yet: the Studio lock queue was winter-items-inv, then fps-pass, then us.
+**Roblox asset:** 85722314303572 (group 33151111, Approved). **Installed** in ReplicatedStorage.GymAssets.NorthStarDragon, saved v3237, not published. v3 is backed up at ServerStorage.Backups.NorthStarDragon_v3.
+
+**Play shots** (`v5/play/`):
+- idle, from above on the bench and as a head 3/4;
+- the rep swoop;
+- the crit rear with the jaw open.
+
+The shots are in the Studio viewport, not phone size.
+
+**Budget:** 3,028 tris and 17 MeshParts, inside the fps-pass limit (at most 3.5k tris and 35 parts).
+
+**Known:** on the flat bench the coil passes through the barbell plates. That comes from DragonAura's path, not this mesh.
 
 ## Numbers (gate_iou.py vs turnaround_v5.png)
 | | side | top |

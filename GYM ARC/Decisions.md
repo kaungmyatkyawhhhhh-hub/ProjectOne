@@ -3693,7 +3693,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked:** Play with 12 boost tools: 9 visible, keys 1-9; holding the 10th shows it in slot 9, and after you put it away slot 9 returns to the 9th item. The panel at 844x390 touch, 1024x768 and PC, plus a live resize: the panel starts under TopBar.Bottom (58) + 6, the right column hides while it is open, nothing collides. Shots in `Art/UIPolish/shots_8dec_hotbar_lb/`. The "before" is the owner's shot `Art/CoachDexShop/shots/sign_v3_play_5studs.jpg`.
 - **Don't:** raise MAX_SLOTS or reorder by "last held" (keys would shift under the thumb). If Inventory should refuse a 10th EQUIP instead, do it in BoostsPanel (not done).
 
-### 2026-12-08 North Star dragon v5: thick, limbless, tough (worker north-star; asset 85722314303572, not installed yet)
+### 2026-12-08 North Star dragon v5: thick, limbless, tough (worker north-star; asset 85722314303572, installed, saved v3237, NOT published)
 - **Decision:** rebuild the serpent from a new Gemini sheet (`Art/NorthStarDragon/sheet/turnaround_v5.png`).
   - Body: no limbs; lofted from the sheet's measured side and top profiles, 1.8-1.9x v3's thickness at the neck, with a chest keel swell.
   - Back and colour: 12 dark-red blade spikes; red bands darken on their lower half; cream belly plates; a gold flame blade tail.
@@ -3703,7 +3703,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Owner on v3: "serpent body is too thin and looks like skinny bone ... no shape ... head of an old dragon".
   - Owner on v4: "dont put legs and hands on the dragon. he still dont look cool or tough".
 - **Where:** `Art/NorthStarDragon/build_dragon_v5.py`, profile_v5.py, run_v5_headless.py, gate/GATE_v5.md; glb `mesh/NorthStarDragon_v5.glb`.
-- **Checked:** IoU vs the sheet: side 0.919 and top 0.902 (v3: 0.69 / 0.55). Renders `gate/v5/r_*.png`; before/after `gate/v5/before_after_side.jpg`. Play shots are owed after install.
+- **Checked:** IoU vs the sheet: side 0.919 and top 0.902 (v3: 0.69 / 0.55). Renders `gate/v5/r_*.png`; before/after `gate/v5/before_after_side.jpg`. Play shots `gate/v5/play/` (idle, rep, crit). 3,028 tris, 17 parts. v3 backup is ServerStorage.Backups.NorthStarDragon_v3.
 - **Don't:**
   - add legs, arms or claws;
   - re-run the v4 legs build;
