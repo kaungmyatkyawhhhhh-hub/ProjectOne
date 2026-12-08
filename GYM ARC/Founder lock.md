@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker plates-vip (plate card: drop the weight pill under each PLATES-tab card, main session asked in same hold) | Since: 2026-12-08 04:44 UTC | Status: WORKING | Doing: ~10 min: PlateForgeUI row cards, Play 844 + 1920 crops, save
 Holder: worker plates-vip (LIVE BUG: can't buy plates: silent refusals in PumpShopService.buy) | Since: 2026-12-08 04:36 UTC | Status: DONE, saved v3138 (Edit, Test* clear, not published) | Done: plates buy for everyone at Coach Dex (no Gem Mine/shop-open gate), every refusal sends a reason, Notify shows tap answers over open windows. Next in queue (north-star v7) may take it.
 Holder: worker store-design (founder: PASSES cards to the new aura-card style + prices/badges check + default pick; peppermint shared clock (no jerk)) | Since: 2026-12-08 04:21 UTC | Status: DONE, saved v3136 (Edit, Test* clear, not published) | Done: PASSES cards in the aura-card style (pass colour, perk+icon, live price slab, gift, owned), rows not cut + scroll cue, default pick = panel, peppermint shared clock (no jerk, video-checked). Next in queue (plates-vip) may take it.
 Holder: worker plates-vip (BAR FULL: plate cap per side, no squeezed plates, server clamp) | Since: 2026-12-08 04:16 UTC | Status: DONE, saved v3132 (Edit, Test* clear, not published) | Done: PlateLook.Fits rule, rack BAR FULL + grey, PlateClient no squeeze + clamp collar, server trim
