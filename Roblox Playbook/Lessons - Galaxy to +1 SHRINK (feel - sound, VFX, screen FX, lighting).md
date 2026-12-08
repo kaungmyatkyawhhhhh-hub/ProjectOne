@@ -1250,3 +1250,9 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Tried side by side at night in Edit (3 settings x 3 cars) before choosing.
 - **Rule:** a light source reads real as "small bright core + soft bloom", never as a large flat emissive surface. Compare settings side by side at night before picking one.
 
+
+### GYM ARC plates: plain rims under a patterned face (8 Dec 2026)
+- **What felt bad:** owner: real flecked/camo bumper plates have the pattern on the side and are thick; ours had a plain solid band on the rim.
+- **Cause:** the plate mesh pointed every rim face at one texel of the print, so only the faces carried the design.
+- **Fix:** the rim UVs sample the print's plain pattern ring on the boss, twice round (true scale, no seam); every plate x1.05 thick (PlateLook.Thick 2.52, meshes rebuilt).
+- **Rule:** a patterned object is patterned on every visible surface. Close-up check the edges against a real photo before calling a model done.
