@@ -3745,3 +3745,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - MachineService: no auto move-up on the tutorial Flat Bench (steps 1-3) only; elsewhere unchanged. TOO HEAVY never fires in the tutorial (noZones).
 - A tutorial plate tap past the max toasts "TOO HEAVY FOR NOW". "Tap +" lines in CoachNotes and Guides now say add a plate.
 - A one-time-a-session toast "NEW PLATES: <name> · get them at Coach Dex's PLATE SHOP" fires when the next plate's EXP gate and price are met (NextGoalClient).
+
+## 2026-12-08 Plates: pattern wraps the rim, x1.05 thick, black + one colour, 100+ photo profile (worker plates, saved v3249, NOT published)
+- **Decision:** All 17 plate meshes (bumper 5-100, forged 100-240) rebuilt: the rim samples the print's pattern ring (twice around, no stretch). Thickness x1.05 (`PlateLook.Thick` 2.4 -> 2.52). Forged prints = black base + ONE colour (gold ink, white on 140). Forged 100+ use the photo profile measured by Gemini (`Art/Plates/bumper_measure_8dec.md`): flat face, groove at r 0.25, thin lip, small steel hub.
+- **Reason:** Owner 8 Dec: real plates have texture on the sides and are thicker; designs are always black + one colour; 100+ models were wrong.
+- **Where:** GymAssets.PlateMeshes, PlatePrints forged_*, PlateLook.Thick; 396 workspace props + 16 in DexShop backup swapped by ApplyMesh. Source: `Art/Plates/plate_mesh_v2.py`, `plate_tex.py`, `patch_rim_thick.lua`, ids in `rim_ids.json`.
+- **Checked:** Blender gates on all 17; photo side-by-side `check/photo_vs_ours.png`; Play: Flat Bench holds 7 x 100 per side (14), rim pattern visible (`check/play_bar_full_8dec.jpg`, `check/play_rim_close_8dec.jpg`). No paid (Robux) designs: forged plates are bought with EXP.
+- **Don't:** use the photo's 0.16 D thickness (it would halve plates per sleeve); don't fold the rim UV through the lip ring (mirrored butterflies).
