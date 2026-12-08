@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: WORKING | Doing: gym entry banner (GymBannerClient) + Starter->Pro test
 Holder: store-icons (founder: owner 'double click the Auto Rep buy button') | Since: 2026-12-08 17:00 UTC | Status: WAITING (founder order: after north-star, ui-polish) | Doing: StoreClient card Buy slabs open the prompt in one click
 Holder: armwrestle-ui (owner: Benny arm-wrestle camera to the ground / outside the building) | Since: 2026-12-08 16:56 UTC | Status: WAITING (end of queue: after north-star, ui-polish, store-pass-hero, gym-arc-make-the-plates, winter-gyms, plates-too-heavy) | Doing: patch ready (aim + wall clamp), then fresh-profile Benny test
 Holder: north-star (founder: owner North Star ring 'square with background' + 'multiple trails'; serpent lying on floor) | Since: 2026-12-08 16:54 UTC | Status: DONE, saved v3266 (Edit, Test* clear, not published) | Done: NorthStarFX one thin soft-ended body trail (new ns5_ribbon_soft 129568927174344, all trails); DragonAura upright measure + floor clamp + preroll on scale change (no straight stick). Next: plates-vip.
