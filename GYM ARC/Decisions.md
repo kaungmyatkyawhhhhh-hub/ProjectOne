@@ -4008,3 +4008,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - add titles or crates without odds;
   - copy Winter Arc's pass look;
   - let a daily player miss the free row.
+
+## 9 Dec 2026: "2X EXP 15 Min" dev product created (creator-hub-ids)
+- **Decision:** dev product "2X EXP 15 Min" = **3741764895**, 15 Robux, managed pricing OFF. Description: "Double training EXP for 15 minutes. Buying again adds 15 more minutes (up to 60)." Config key (added by payer-conversion under the Studio lock): LiftBoost2x.
+- **Reason:** owner said "Yes, create it". It's a cheap boost button on the lift panel for payer conversion.
+- **Where:** Creator Hub, universe 10769199336. Icon = the in-game Whey Isolate image (rbxassetid://116352481754144, a white tub with a cyan band), saved as `GYM ARC/Assets/item_icons/WheyIsolate_ingame_116352481754144.png`.
+- **Don't:** use `Assets/item_icons/WheyIsolate.png` for it; that is an older bottle art that doesn't match the in-game boost row.
