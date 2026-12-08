@@ -50,6 +50,11 @@ patch(Server.AdventService, 'Fire("Canes"', "\tx.canes = math.floor(x.canes + am
 	'\tpcall(function() require(script.Parent.GameEvents).Fire("Canes", player, amount, { source = source }) end) -- (9 Dec, CHRISTMAS PASS points)\n', "before")
 patch(Server.AdventService, "AdventService.PayReward", "local function claimDay(player: Player, day: number, restored: boolean): boolean",
 	"AdventService.PayReward = pay -- (9 Dec) the Christmas Pass pays its levels the same way\n\n", "before")
+-- 6b: an opened present counts for the daily challenge (added during the 9 Dec apply)
+patch(Server.AdventService, 'Fire("AdventOpened"', 'pcall(function() require(script.Parent.Analytics).SessionStep(player, "Advent", 2) end) -- (6 Dec: Advent funnel)
+',
+	'	if not restored then pcall(function() require(script.Parent.GameEvents).Fire("AdventOpened", player, 1, { day = day }) end) end -- (9 Dec, CHRISTMAS PASS daily challenge)
+', "after")
 -- 7: LIFT-OFF places
 patch(Server.MaxOutService, '"LiftOffPlaced"', "for place, entry in ipairs(podium) do -- (4 Dec) analytics: who lifted in each LIFT-OFF and where they placed",
 	'\n\t\t\t\tpcall(function() require(script.Parent.GameEvents).Fire("LiftOffPlaced", entry.player, 1, { place = place }) end) -- (9 Dec, CHRISTMAS PASS quests)', "after")

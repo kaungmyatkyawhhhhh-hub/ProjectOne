@@ -503,7 +503,8 @@ local New, Colors = Theme.New, Theme.Colors
 local okP, ShopPrices = pcall(require, Shared.ShopPrices)
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("XPass", 60)
 
-local W, H = 780, 360
+local W, H = 780, 420
+local BODY_H = H - 60 -- (the modal's height includes its header: the body is 60 less)
 local LEFT_W = 250
 local COL_W, TILE = 74, 62
 local GOLD = Color3.fromHex("#F2B51F")
@@ -529,7 +530,7 @@ end
 -- a reward's picture (our real items) and its short words
 local function rewardArt(r): (string, string)
 	if not r then return "", "" end
-	if r.cap then return (if r.cap == "premium" then ICON3D.trophy else ICON3D["biceps-flexed"]) or "", XmasPass.CapText[r.cap] end
+	if r.cap then return (if r.cap == "premium" then ICON3D.trophy else ICON3D["biceps-flexed"]) or "", (if r.cap == "premium" then "+20%" else "+10%") end -- (the tile is small: the full line is in the tip)
 	if r.unlock then
 		local item = Advent.ShopById[r.unlock]
 		return item and item.image or "", item and item.name or r.unlock
@@ -654,7 +655,7 @@ local claimAll = Kit.Button("Green", "Claim all", { Name = "ClaimAll", AnchorPoi
 claimAll.Activated:Connect(function() if remote then Audio.PlayUI("Click") remote:FireServer("ClaimAll") end end)
 
 -- the track: row words on the left, 40 columns in a sideways scroll
-local TRACK_TOP, TRACK_H = 58, H - 58 - 40
+local TRACK_TOP, TRACK_H = 58, BODY_H - 58 - 40
 local rowWords = New("Frame", { Name = "RowWords", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, TRACK_TOP), Size = UDim2.fromOffset(64, TRACK_H), Parent = right })
 local freeWord = Kit.Text({ Name = "Free", Text = "FREE", Font = "Chunky", TextSize = 13, TextColor3 = XMAS_GREEN, Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
 freeWord:SetAttribute("KeepColor", true)
@@ -772,7 +773,7 @@ function refresh()
 		setDailyBar(1)
 	else
 		local present = x and x.dPresent
-		dailyText.Text = (if present then "Present opened. " else "Open today's present + ") .. math.min(dReps, XmasPass.Daily.reps) .. " / " .. XmasPass.Daily.reps .. " reps"
+		dailyText.Text = (if present then "Present done + " else "Present + ") .. math.min(dReps, XmasPass.Daily.reps) .. "/" .. XmasPass.Daily.reps .. " reps"
 		setDailyBar((math.min(dReps, XmasPass.Daily.reps) / XmasPass.Daily.reps) * 0.8 + (if present then 0.2 else 0))
 	end
 	-- tiles
@@ -890,6 +891,11 @@ patch(Server.AdventService, 'Fire("Canes"', "\tx.canes = math.floor(x.canes + am
 	'\tpcall(function() require(script.Parent.GameEvents).Fire("Canes", player, amount, { source = source }) end) -- (9 Dec, CHRISTMAS PASS points)\n', "before")
 patch(Server.AdventService, "AdventService.PayReward", "local function claimDay(player: Player, day: number, restored: boolean): boolean",
 	"AdventService.PayReward = pay -- (9 Dec) the Christmas Pass pays its levels the same way\n\n", "before")
+-- 6b: an opened present counts for the daily challenge (added during the 9 Dec apply)
+patch(Server.AdventService, 'Fire("AdventOpened"', 'pcall(function() require(script.Parent.Analytics).SessionStep(player, "Advent", 2) end) -- (6 Dec: Advent funnel)
+',
+	'	if not restored then pcall(function() require(script.Parent.GameEvents).Fire("AdventOpened", player, 1, { day = day }) end) end -- (9 Dec, CHRISTMAS PASS daily challenge)
+', "after")
 -- 7: LIFT-OFF places
 patch(Server.MaxOutService, '"LiftOffPlaced"', "for place, entry in ipairs(podium) do -- (4 Dec) analytics: who lifted in each LIFT-OFF and where they placed",
 	'\n\t\t\t\tpcall(function() require(script.Parent.GameEvents).Fire("LiftOffPlaced", entry.player, 1, { place = place }) end) -- (9 Dec, CHRISTMAS PASS quests)', "after")
