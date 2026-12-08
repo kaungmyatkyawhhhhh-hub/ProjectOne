@@ -3830,3 +3830,30 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Saved v3266.
 - **Don't:** never use the tiling ribbon on a Stretch Trail. Never size body trails by the width scale (kb). Don't remove preroll-on-scale.
 - **Not checked:** walking (the test avatar stayed locked to the machine), phone size, and 2 clients.
+
+## 8 Dec ~17:00-17:20 UTC (worker: gym-banner) Gym entry banner: "PRO GYM / x1.25 GAINS" (saved v3267, NOT published)
+- **Decision:** a new client script, `StarterPlayerScripts.GymBannerClient`. When you walk into a different gym it shows two lines for ~2 s, upper-middle: the gym name (big, white, Display font, black outline) and "x<mult> GAINS" under it (gold gradient, dark outline). The lines fade and slide in, hold, then fade out. There's nothing behind the text: no plate, pill or ring.
+- **Reason:** owner, 8 Dec: "give hints that the gyms has exp mulitpliers like when u enter another area, display for like 2 seconds like STARTER GYM / x1 GAINS and PRO GYM / (MULTIPLIER)x GAINS".
+- **Where / how:**
+  - **Which gym:** the existing `Lighting` attribute `GymInside`, written by GymLightsClient from the Config/GymLighting Zone boxes. There's no second zone check, and no zone title existed before.
+  - **The number comes from config every time**, never a typed copy:
+    - Starter / Beach: x1.
+    - Pro / Powerlifting: `Machines.GymGains`.
+    - Golden Era / Gem Mine: Powerlifting × `GoldenEra.Gains` / `GemMine.Gains` (x2 / x2.5).
+    - Members / VIP: `Members.ClubGains` (your best gym × 1.1 / 1.2).
+    - If the EXP curve worker changes these, the banner follows. The Hall of Fame has no gains, so no banner.
+  - **When it shows:**
+    - Never on join (the first gym is only remembered).
+    - Never in the tutorial (`UIBus.InTutorial`) or on the menu.
+    - Only when the gym really changes: street → same gym shows nothing, and a new gym must hold 0.5 s, so a border can't flicker.
+    - It takes the top of the screen with `UIBus.TopClaim("GymBanner", 2, quiet)`, so a moment, an open window or another top card wins. If it can't get the top within 2 s it's dropped.
+- **Checked (Play):**
+  - Pro → Starter showed "STARTER GYM / x1 GAINS"; Starter → Pro showed "PRO GYM / x1.25 GAINS". Screenshots: `Art/UI/refs/2026-12-08 gym banner - starter pc.jpg`, `... - pro pc.jpg`.
+  - It stayed hidden while the menu screen was up.
+  - Phone: the banner was drawn inside an 844×390 frame with the longest name ("POWERLIFTING GYM / x1.5 GAINS"): 36 px name, 24 px gains, clear of the top HUD (`... - phone 844x390 sim.jpg`).
+  - The gold line's outline was made thicker (3.5, #1A1204) after the first shot was faint over a bright floor.
+  - **Not checked:** a real phone or Studio's device emulator; Members / VIP / Golden Era / Gem Mine entries in Play.
+- **Don't:**
+  - Don't type a multiplier into the banner. Add a gym to `NAMES` and to `gains()` only if it reads a config value.
+  - Don't give it a plate or pill.
+  - Don't make it show on every zone flicker.
