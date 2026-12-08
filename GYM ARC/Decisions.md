@@ -3483,3 +3483,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked (Play, v3195):** Mo wears the Santa hat right on his head, with his cap hidden (`play_npc/09_mo_AFTER_cap_swapped.jpg`), and the cap is back in Edit. 16 world NPCs hatted, 13/23 trainer templates (BlazeCoach back after the ponytail rule), 8/9 bullies (Flint skipped). Marcus's lift is 0.13 (was 0.19). 0 script errors.
 - **Not checked:** a clean after shot of Marcus. In this Play the game's own client code hid his accessories at his machine (hair too, LocalTransparencyModifier 1), so the hat is hidden along with his hair (`10_marcus_after_hidden_by_game.jpg`).
 - **Also:** AeonCoach (a laurel built from parts) gets no hat; the cause wasn't traced, and no hat is the wanted result for headgear anyway.
+
+## 2026-12-08: owner's hand layout is final
+- **Decision:** the owner re-laid out the starter hall, showroom and yard by hand in Studio. That layout is the source of truth; the layout tables are re-snapshotted from it.
+- **Reason:** owner: "i changed layout of almost everything to the one that i like".
+- **Where:** GYM ARC/Art/NorthStarStand/v7/layout_v7.md (owner layout 8 Dec).
+- **Checked:** pending: a re-snapshot plus a MapAudit report from north-star.
+- **Don't:** re-run placement scripts that move the owner's objects; fix audit lines by moving owner-placed things without asking.
