@@ -183,3 +183,4 @@ What really happened, in order:
   - buff chips with timers at the bottom centre;
   - plain grey hint text.
   - Keep our kit art (no line icons).
+- **Owner direction (9 Dec):** "i dont want our game to look like a copycat of a copycat of our game"; their style is clean but has placeholders, especially the shop. We take principles only, never their look. GYM ARC keeps its own kit art and identity.
