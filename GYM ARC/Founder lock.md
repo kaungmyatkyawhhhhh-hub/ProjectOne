@@ -3,6 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
+Holder: worker dex-shop (founder URGENT: Coach Dex sign letters broken) | Since: 2026-12-08 11:25 UTC | Status: WORKING | Doing: sign letter mesh fix (RenderFidelity, triangulation, normals), re-import, Play check, save (~25 min)
 Holder: worker dex-shop (founder: stock the shop with game assets + branded plates) | Since: 2026-12-08 11:05 UTC | Status: DONE, saved v3213 (Edit, Test* clear, not published) | Done: CoachDexShop.Stock = Mo jars, held-item drinks/tubs, hall PlateTree branded plates (pegs + leaning + counter), hall dumbbells, kit price tags, register shop icon, GYM ARC boxes; shell v4. Next: free.
 Holder: worker north-star (founder: stand stock GL-style, header text only) | Since: 2026-12-08 11:01 UTC | Status: DONE, saved v3208 (Edit, Test* clear, not published) | Done: BUY pad stock removed (BUY + price only), header stock = plain "87/100" light text dark outline between title and price, bar hidden, live from server; StandV6Client paint() edited; no object moved. Next: free.
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
