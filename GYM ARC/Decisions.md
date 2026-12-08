@@ -3278,6 +3278,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - ids.json; install_forge.luau swaps the PlateForgeUI moment section by text.
   - Study: Research/forge_moment_study_2026-12-08.
 - **Don't:** use a ViewportFrame or a full-screen input catcher (repeat buys must go through); repeat the reveal in a toast.
+- **Play fixes (v3160):** card 270→210 px at (0.5, 0.47) and banner at the card bottom (at 844 the old card ran under the top bar). While a flipbook sheet hasn't loaded (ContentProvider:GetAssetFetchStatus), the anvil stills show instead of a blank cell; in Studio the first buy right after join is still blank for about 0.8 s. Checked: Play 844 fast repeat buys + first buy on phone then PC (`Art/PlateForge/play/`).
 
 ## 8 Dec: North Star aura, light only, no green (owner: "why my aura look so bad")
 - **Decision:** the North Star lift kit is `lightOnly` (no ForceField aura shells, no speed-lines mesh while lifting). No green anywhere on North Star: ice #A8E6FF where green was, ground ring red, lift floor glow red, crack deep red. Beams max 60% opacity, Brightness 1.4, narrower (pathW 0.42). Trails Brightness 1.4, start ≥30% see-through. Body spiral 2 and path warm gold (pale white/ice at low alpha read as grey paper). Hand trails use the soft ribbon texture, gold→red, MinLength 0.3 (no still slabs).
@@ -3304,9 +3305,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
     - build_nsb.py (Blender);
     - mesh asset 106547922437151;
     - NorthStarBig.luau, NorthStarKit.luau, make_install.py → install_nsb.luau.
-- **Checked:** offline only: gates, renders side by side with the sheet (gate/compare_front_final.png). Not yet in Studio: installed in the lift-fx lock turn with the forge.
+- **Checked:** offline gates (gate/compare_front_final.png), then Play v3160: 3/4 back + front + rep/crit bursts (`Art/NorthStarBig/play/aura_bursts_run1.mp4`, sheet_run1.jpg).
+- **Play fixes:** scale by character HEIGHT only (`GetExtentsSize().Y/5`; NorthStarFX `_kb` uses width and was 2.6 on muscle arms, so the wings filled the screen); bladeScale 1.0, vortexScale 0.85, transparency gold .7 / white .5 / ice .7 / red .62; own wings fade to 50% when the camera is within 6-18 studs; star flash sits 2 studs toward the camera (it hid in the chest); attach only to characters in workspace (LimitedShop previews get no wings). The imported blade is mirrored on X (tip at +X). Known: the vortex is 504 tris (over the 300 spec); north-star's stand mannequin wears the wings too.
 - **Don't:**
-  - Don't make the pieces opaque. They are Neon at 0.3-0.55 transparency.
+  - Don't make the pieces opaque. They are Neon at 0.5-0.7 transparency.
   - Don't resize parts every frame (only when the scale changes). Use one BulkMoveTo per frame.
   - Don't show it on more than 2 other wearers (crowd rule).
   - Phones/others get 4 blades and no vortex blooms. LOD 1+ turns it off.
