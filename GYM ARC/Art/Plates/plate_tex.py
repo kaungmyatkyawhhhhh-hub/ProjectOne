@@ -289,8 +289,16 @@ def colour_map(kind, lb, hexcol):
     text = Image.alpha_composite(half, half.rotate(180))
     # a soft dark edge under the ink so white letters stay crisp on the camo
     light_ink = sum(ink[:3]) / 3 > 128
+    # (8 Dec, founder: the 120 white-fleck and 140 yellow-fleck prints lost their text in the pattern) high contrast there:
+    # 120 = black text with a white edge, 140 = white text with a solid dark edge
+    hc = kind == "forged" and lb in (120, 140)
+    if hc and lb == 120:
+        ink, light_ink = (14, 14, 16, 255), False
     shadow = Image.new("RGBA", (S, S), (10, 10, 12, 0) if light_ink else (245, 245, 245, 0))
-    shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(5 if not light_ink else 3))).point(lambda v: int(v * (0.85 if not light_ink else 0.55))))
+    edge, alpha = (7, 1.0) if hc else ((5 if not light_ink else 3), (0.85 if not light_ink else 0.55))
+    shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(edge))).point(lambda v: int(v * alpha)))
+    if hc:   # the ink itself in the new colour
+        text = Image.composite(Image.new("RGBA", (S, S), ink), Image.new("RGBA", (S, S), (0, 0, 0, 0)), text.split()[3])
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
