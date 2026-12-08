@@ -3218,3 +3218,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Reason:** owner chose "4, gifting built in". Products, limiteds included, are gifted through their own prompt (PassSocialService GiftSend -> LimitedService.Buy for the recipient); Gift_ twins exist only for passes.
 - **Where:** Creator Hub, universe 10769199336.
 - **Don't:** upload the icon before typing the name on the create page; Creator Hub prepends the filename to the name (happened on Halo, renamed).
+
+## 2026-12-08: plate-buy live bug ships with the full update (owner)
+- **Decision:** no early hotfix publish. The plate-buy fix (BUY at Coach Dex in every gym, every silent refusal gets a reason) ships with the full update (~9-10 Dec), together with North Star, the v7 stand, the Store fixes and the Christmas REWARDS redesign.
+- **Reason:** a publish ships everything in Studio; an early one would launch the North Star limited (real stock and end date, can't relaunch) unfinished before the 12-13 Dec ad push. Owner chose "Wait for full update".
+- **Where:** plates-vip worker (PumpShopService.buy place check, PlateForgeUI, PlayerData.BuyPlateTier).
+- **Checked:** cause found by code read (server checks PlateForgeCounter, only the starter FrontDesk has one).
+- **Don't:** publish partial work to rush one fix when the Studio holds an unfinished limited.
