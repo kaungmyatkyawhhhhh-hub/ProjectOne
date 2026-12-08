@@ -1,9 +1,10 @@
-﻿---
+---
 tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: funnels-fork live checks | Since: 2026-12-08 19:19 UTC | Status: WORKING | Doing: Play checks (full hint, ROLL NOW, popup order, SKIP, GENETICS)
 Holder: worker payer-conversion (lift boost: 2X EXP 15 MIN slab on the lift panel) | Since: 2026-12-08 19:40 UTC | Status: WAITING (founder order: after funnels-fork, ui-polish, armwrestle-ui, store-pass-hero) | Doing: patch ready offline
+Holder: worker clean-vibey (owner: clean + vibey like Winter Arc: lighting, floor outlines, music player) | Since: 2026-12-08 19:45 UTC | Status: WAITING (after payer-conversion; short holds) | Doing: study done offline, patches prepared offline
 
 Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 18:34 UTC | Status: DONE, saved v3291 (Edit, Test* clear, not published) | Done: leaderboard + gym banner scale uniformly with the screen; HUD aspect audit (134 pieces, 4 sizes) clean
 Holder: north-star (NS round 2) | Since: 2026-12-08 18:15 UTC | Status: DONE (2026-12-08 18:33 UTC) | Did: saved v3289 (not published), Studio in Edit, Test* cleared: serpent always curved, fixed max-build mannequin + float power pose, 1-slant rainbow edge, live stock next to GONE IN; next: ui-polish
