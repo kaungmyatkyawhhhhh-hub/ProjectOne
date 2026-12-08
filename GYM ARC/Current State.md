@@ -7,6 +7,8 @@ updated: 2026-12-08
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
+**8 Dec ~04:00 UTC numbers read: the ads gate is NOT met; hold the ads.** D1 8.74% (5 Dec cohort, the newest readable; Roblox analytics is late, so v2780's own D1 isn't in), 5-min stay 37.5% (gate 45%), 0 new errors. Biggest problems: the first 5 minutes (39% leave before the tutorial ends), GS2 -> GS3 (71% lost), nobody shops or invites (91 Store opens a week, invite card 0.9% taps, Plate Shop 72 buy taps -> 1 plate). [[Founder queue]] re-ranked: first 5 minutes on top. Next read 10-11 Dec. See [[Data - 8 Dec (after v2780)]].
+
 **8 Dec 02:00 UTC founder shift (2nd): Studio STILL HUNG** (get_studio_state times out; Claude may not restart it). Owner: end RobloxStudioBeta in Task Manager and reopen GYM ARC. Done without Studio: Saturday wave 3 is now the **Aurora skin** (Frost Giant would have been the 4th ice-blue skin); maps ready in `Art/SkinTextures/maps/skin_aurora_*`, study in [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]]. First Studio steps once it's back: v6g + `patch_v12q_snow_title.lua` on v3121, then publish, then Aurora + Sparkler Dumbbells config.
 
 **8 Dec 13:30 UTC founder shift: STUDIO IS HUNG** (Not Responding since 7 Dec 21:05; Claude may not restart it). Owner: end it in Task Manager and reopen GYM ARC; then re-apply north-star v6g + `Art/StorePasses/patch_v12q_snow_title.lua` on v3121 and PUBLISH. Live D1 is 5-8% (ads gate 10%): **hold the 300 USD of ads until the new build is live and its D1 has been read.** Live v2872 has no new script errors. Saturday waves 3-4 are now a Frost Giant SKIN (26 Dec, free) and Sparkler Dumbbells GEAR (2 Jan, 300 canes), queued. See [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]].
@@ -228,7 +230,7 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
   - the config keys, including Xmas_CaneMult;
   - the notify_key secret;
   - a bigger pack than 549 needs a new product.
-- **Data (28 days to 4 Dec):** D1 7.1%, D7 1.4%, payer 0.29%. Re-read the funnels from 8 Dec (3 days of v2553 cohorts). Analytics account in Chrome: HEINHEIN1922.
+- **Data (read 8 Dec):** D1 8.74% (5 Dec cohort), 56-day D1 6.39%, D7 1.29%, 5-min stay 37.5%, payer 0.21% (7 days). Full read: [[Data - 8 Dec (after v2780)]]. Next read 10-11 Dec. Analytics account in Chrome: HEINHEIN1922.
 - **After launch:**
   - more plate steps (a ladder rebuild);
   - Duels (owner: later);
