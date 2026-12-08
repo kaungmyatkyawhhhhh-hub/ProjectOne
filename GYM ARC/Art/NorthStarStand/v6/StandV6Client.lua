@@ -302,10 +302,13 @@ local function applyDrop(e)
 	local hero = V6:FindFirstChild("BoardHero")
 	local hArt = hero and hero:FindFirstChild("Art", true)
 	if hArt then hArt.Image = img(st.hero) end
+	-- (8 Dec, owner: no pill) the item's NAME written on the art, big outlined white text (Gym League style)
+	local hTag = hero and hero:FindFirstChild("Tag", true)
+	if hTag then hTag.Text = string.upper(e.name or "") end
 	if liftBoard then
 		liftBoard:SetAttribute("SingleImage", img(st.lift or st.hero))
 		liftBoard:SetAttribute("PackImage", (second and second.art) or img(st.hero))
-		liftBoard:SetAttribute("PackTag", string.upper((second and second.kind) or "PACK"))
+		liftBoard:SetAttribute("PackTag", string.upper((second and (second.name or second.kind)) or "PACK"))
 	end
 	-- header
 	if header then

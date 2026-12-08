@@ -56,3 +56,23 @@ O = (-6, 0.15, -50), YAW = 195 (front = local -Z turned 15 deg toward the spawn)
 | hall centre | Stats x1.2 | -4.8, base top, -6.0 | 0.2, -45.5 | 0.43 | yaw 195-18 | ~3.6 x 5.2 | GL front-right of the step |
 | hall centre | Header BillboardGui stack | 0, 11.8, 2.0 | -6.5, -51.9 | floating (y 9.2..14.4) | camera | 13 x 5.2 studs | GL floating stack; ceiling 16 |
 | old slot | wall z -4, x 5.6..20 | - | - | - | - | - | cleared; the old garland goes back if the wall looks bare |
+
+## Move to spot A (8 Dec, owner: "bad idea to put it RIGHT in the center of starter gym"; founder picked A), saved v3156
+Rigid move of `Gym.NorthStarStandV6` + `Gym.NorthStarStand` (mannequin, zone): old F = (-6, 0.15, -50) yaw 195 -> new F = (35.5, 0.15, -57.5) yaw 90 (local -Z = front = world -X, into the hall). Note: local -Z is the LookVector direction (my first try used yaw 270 and faced the glass).
+
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| starter hall, east wall | stand platform | x 27.3..43.7, z -67.7..-47.3 | 0.15 | west (-X), into the hall | 20.4 x 16.4 | an edge, back to the Pro Gym glass; seen from spawn (41 studs) over the low stretch mats; out of the walk lines |
+| same | header anchor | (37.5, 11.15, -57.5) | floating | camera | 13 x 5.2 billboard | under the 16 ceiling (lowered from 11.8; duct at y 14.5) |
+| lane | LegPress x2 | x 18.33 -> 16.33 (z -49.9, -58.4) | 0 | as before | - | keeps an 8-stud lane in front of the stand (was 6) |
+| back row | CrunchBench x2 | (26, -73), (34, -73), yaw 0 | 0 | - | 6.5 x 3.1 | off the platform; >= 7 studs from Hack Squat / Pull-Ups / each other |
+| glass corner | Xmas Presents x2 | (41.4, -71.2), (41.4, -75.5), scale 0.85 | 0.15 | - | ~4 x 4 | one sat on the platform; stacked along the glass, between platform and Pull-Ups |
+| over the crunch row | Xmas Bauble/Cap/String | (30, -74) | hanging | - | - | it hung right at the header |
+| lane | Pendant (lamp) | (34.2, -60.3) -> (22.5, -57.5) | hanging | - | - | it hung in front of the header's count line |
+| stand | Stats | scale 1.39 -> 1.0, base kept | 0.73 | as before | 2.2 x 3.1 | its top (5.05) covered the gauntlets name on the art |
+| hall centre | Legend visit spot (Config.Legends) | (24, -40) -> back to (-8, -44), facing (0.5, 0, 0.866) | 0.1 | spawn | - | at (24, -40) he blocked the spawn's sight line to the stand; the centre is free again |
+
+Glass: the strip of Pro Gym glass from z -68 to -89 (past the low crunch row) stays visible from spawn.
+MapAudit: stand CLEAN. Machines: only the old Dumbbell cluster CROWDED + one SquatRack UNREACHABLE (both from before, not touched). Presents: no overlap (their casual angles were already there).
+Labels: the AURA / GAUNTLETS pills (Band = dark rounded frame + red stroke) are gone: the item name as big outlined white text on a soft fade at the art's bottom (`patch_v7_labels.luau`, StandV6Client writes "NORTH STAR" / second.name). BUY slab, NORTH STAR PACK step face, STATS header and stock/price lines are plain outlined text (no plates).
+Shots: `play/v7move/` (A_spawn_eye, A_front_buyer, A_top_angled_edit, label_*_close, shoulders_*).

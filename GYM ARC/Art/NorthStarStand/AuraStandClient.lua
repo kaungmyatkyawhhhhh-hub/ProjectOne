@@ -15,6 +15,7 @@ local Limiteds = require(Shared.Config.Limiteds)
 local Auras = require(Shared.Config.Auras)
 local UIBus = require(Shared.UI.UIBus)
 local Kit = require(Shared.UI.Kit)
+local MuscleRig = require(Shared.MuscleRig)
 local player = game:GetService("Players").LocalPlayer
 
 local FAR = 140
@@ -157,11 +158,14 @@ local function paintSign(model: Model)
 	face10(gui, item, state, left, stock)
 end
 
+local youRigs = setmetatable({}, { __mode = "k" }) -- [YouMannequin] = its static MuscleRig (see youCopy)
 local function drop(model)
 	local s = stands[model]
 	if not s then return end
 	if s.handle then pcall(s.handle.Destroy, s.handle) end
 	if s.extra and s.extra ~= s.handle then pcall(s.extra.Destroy, s.extra) end
+	local rig = s.you and youRigs[s.you]
+	if rig then youRigs[s.you] = nil pcall(rig.Destroy, rig) end
 	if s.you then s.you:Destroy() end
 	if s.base and model.Parent then s.base.Parent = model end
 	stands[model] = nil
@@ -213,6 +217,11 @@ local function youCopy(model: Model): Model?
 	-- wait for the avatar (clothes, accessories, body parts) before copying it, at most 8 s
 	local waitUntil = os.clock() + 8
 	while not player:HasAppearanceLoaded() and os.clock() < waitUntil do task.wait(0.2) end
+	-- (8 Dec, owner: "shoulder width is wrong") and for the game's body pass (BodyService: widths, proportions, muscle):
+	-- a copy taken before it kept the plain avatar torso (2.0 wide vs 2.96) under the wide muscle arms
+	waitUntil = os.clock() + 8
+	while not (player.Character and player.Character:GetAttribute("BodyVersion")) and os.clock() < waitUntil do task.wait(0.2) end
+	task.wait(1)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local base = model:FindFirstChild("Mannequin")
@@ -222,6 +231,11 @@ local function youCopy(model: Model): Model?
 	local ok, copy = pcall(char.Clone, char)
 	char.Archivable = was
 	if not ok or not copy then return nil end
+	-- (8 Dec, owner: "shoulder width is wrong") the copied Humanoid's automatic scaling rebuilt every body part and joint
+	-- (C0/C1) to the default R15 sizes when the copy was parented, undoing the game's widths: the torso came out 2.0 wide
+	-- (yours 2.96) between the wide muscle arms. Off before it goes in the world: the copy keeps your real sizes and joints.
+	local copyHum = copy:FindFirstChildOfClass("Humanoid")
+	if copyHum then copyHum.AutomaticScalingEnabled = false end
 	local parts = 0
 	for _, d in ipairs(copy:GetDescendants()) do if d:IsA("BasePart") then parts += 1 end end
 	if parts < MIN_COPY_PARTS then copy:Destroy() return nil end -- not loaded yet: keep the plain Mannequin, add() retries
@@ -239,6 +253,17 @@ local function youCopy(model: Model): Model?
 		end
 	end
 	for name in pairs(copy:GetAttributes()) do copy:SetAttribute(name, nil) end
+	-- (8 Dec, owner: "shoulder width is wrong") your own muscles are LIVE EditableMeshes (MuscleRig, priority 100), and a
+	-- clone of one draws nothing: the copy showed the plain torso with the static forearm stages sticking out wide. Drop the
+	-- cloned muscle meshes, show the plain body again and dress the copy with the stage meshes (BodyStages, as other players)
+	-- from your MuscleG. Joints (C0/C1) are never touched.
+	local old = copy:FindFirstChild("MuscleMeshes")
+	if old then old:Destroy() end
+	for _, d in ipairs(copy:GetChildren()) do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency >= 1 then d.Transparency = 0 end
+		local sa = d:FindFirstChild("SkinStage")
+		if sa then sa:Destroy() end
+	end
 	local hum = copy:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -253,6 +278,15 @@ local function youCopy(model: Model): Model?
 	local ccf, csz = copy:GetBoundingBox()
 	copy:PivotTo(copy:GetPivot() + Vector3.new(face.X - copy:GetPivot().X, feet - (ccf.Position.Y - csz.Y / 2), face.Z - copy:GetPivot().Z))
 	copy.Parent = model
+	-- the muscle stages from your look (MuscleG on your Player), welded to the body like another player's (StandV6Client
+	-- unanchors the copy to pose it: anchored static stages were left behind and fell away)
+	local okRig, rig = pcall(function()
+		local r = MuscleRig.new(copy, { static = false, style = MuscleRig.StyleFrom(player, copy), legCap = true })
+		r:Snap(MuscleRig.Decode(player:GetAttribute("MuscleG")))
+		return r
+	end)
+	if okRig and rig then youRigs[copy] = rig else warn("[AuraStand] muscle dress failed:", rig) end
+	copy.Destroying:Once(function() local r = youRigs[copy] if r then youRigs[copy] = nil pcall(r.Destroy, r) end end)
 	return copy
 end
 
@@ -301,11 +335,14 @@ local function add(model)
 		-- first copy can be the raw avatar. Re-copy when your look no longer matches it (every 4 s for 2 min; at most 3 times)
 		local function look(m)
 			if not m then return "" end
-			local _, s = m:GetBoundingBox()
+			-- (8 Dec, shoulders) the torso part's own size, not the bounding box (the copy's static stages differ from your
+			-- live muscle meshes): catches the game's widths / proportions landing after the copy was taken
+			local ut = m:FindFirstChild("UpperTorso")
+			local s = if ut and ut:IsA("BasePart") then ut.Size else Vector3.zero
 			local shirt = m:FindFirstChildOfClass("Shirt")
 			local acc = 0
 			for _, a in ipairs(m:GetChildren()) do if a:IsA("Accessory") then acc += 1 end end
-			return string.format("%d|%s|%d", math.floor(s.Y * 2 + 0.5), shirt and shirt.ShirtTemplate or "-", acc)
+			return string.format("%d|%d|%s|%d", math.floor(s.X * 4 + 0.5), math.floor(s.Y * 4 + 0.5), shirt and shirt.ShirtTemplate or "-", acc)
 		end
 		local copyLook = look(you)
 		task.spawn(function()
