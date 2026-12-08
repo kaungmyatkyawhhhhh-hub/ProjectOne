@@ -3444,3 +3444,12 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - Where: Gym.StarterGym.BackHall (Walls, Windows, Trim, Structure, Showroom, YardFront, pendants), Props/Machines back row, Xmas.Yard, StandV6Client paint(). Layout: Art/NorthStarStand/v7/layout_v7.md "Back hall v8". Shots: Art/NorthStarStand/play/backhall/.
 - Checked: MapAudit clean (see layout note), Play pathfinding all Success, stock 87 and 14 shown in Play.
 - Don't: put terrain-adjacent floors in without clearing the terrain voxels that straddle the wall (smooth terrain bulged through the 0.32 floor by the west wall). Don't put showroom decor in the yard-door lane. The Strongman yard's plywood hoarding is part of a merged mesh (Look.LightTower Remodel_mtown275): it still screens part of the west view.
+
+### 8 Dec - North Star back hall v8 founder fixes
+- **Decision:**
+  - parked the StrongmanYard LightTower merged mesh (Remodel_mtown275, it holds the plywood hoarding) into Removed_NorthBay_v7.v8_backhall;
+  - moved the CHRISTMAS STRONGMAN banner from z -76 to z -46.
+- **Reason:** the plywood blocked the west windows' view of the Strongman yard, and the banner covered the stand header from spawn.
+- **Where:** v3188.
+- **Checked:** Play shots 1, 2 and 5 re-taken. The "giant white star" in shot 5 was the test avatar's own North Star aura crown flare next to the camera, not anything on the map.
+- **Don't:** don't put the hoarding mesh back in front of the hall windows.
