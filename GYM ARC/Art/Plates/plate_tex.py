@@ -69,20 +69,16 @@ def _cut(f, black_share, aa=0.03):
     sd = f.std()
     return np.clip((th - f) / (aa * sd) + 0.5, 0, 1)      # 1 = black, a 1-2 px edge
 def forged_pattern(lb, hexcol):
-    import numpy as np
-    if lb <= 100:      # crumb fleck: blobs ~0.03 D with jagged crumb edges
-        f = _field(lb, ((62, 1.0, 1.0), (200, 0.8, 0.45), (700, 0.5, 0.15)))
-        return _black_where(_cut(f, 0.55))
-    if lb <= 160:      # marbled swirl: colour veins wandering round the plate
-        yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
-        w = _field(lb, ((96, 5, 2.0), (256, 4, 0.7), (512, 3, 0.25)))
-        fld = np.sin(np.arctan2(yy - C, xx - C) * 6 + w + np.hypot(xx - C, yy - C) / S * 9)
-        return _black_where(_cut(fld + _field(lb + 1, ((700, 0.6, 0.06),)), 0.55))
-    if lb <= 220:      # speckle: fine colour specks + a few bigger chips
-        f = _field(lb, ((300, 0.8, 1.0), (900, 0.5, 0.5)))
-        return _black_where(_cut(f, 0.70))
-    f = _field(lb, ((64, 2.2, 1.0), (160, 1.4, 0.3), (500, 0.6, 0.06)))   # camo: big soft-cornered blobs
-    return _black_where(_cut(f, 0.55))
+    # (8 Dec, founder vs the Rogue photo: "ours are big blotchy camo shapes ... the photo's flecks are small, dense, crisp
+    # chips, roughly 2-4 % of the diameter, about 50/50") every forged plate is the photo's crumb fleck now: chips ~0.025 D
+    # with jagged 1-2 px edges. Bands differ only by black share (180-220 darker) and chip size (240 a little coarser).
+    if lb <= 160:
+        f, share = _field(lb, ((90, 0.9, 1.0), (260, 0.7, 0.5), (800, 0.5, 0.18))), 0.50
+    elif lb <= 220:
+        f, share = _field(lb, ((90, 0.9, 1.0), (260, 0.7, 0.5), (800, 0.5, 0.18))), 0.62
+    else:
+        f, share = _field(lb, ((70, 0.9, 1.0), (220, 0.7, 0.5), (800, 0.5, 0.18))), 0.50
+    return _black_where(_cut(f, share))
 FORGED_DARK_INK = ()
 GRIP_SPECK = {180: (255, 58, 78), 200: (120, 214, 255), 220: (160, 110, 255)}  # the FITNESS band: ruby / ice / violet
 
@@ -320,15 +316,17 @@ def colour_map(kind, lb, hexcol):
     col.resize((FINAL, FINAL), Image.LANCZOS).save(os.path.join(OUT, f"{kind}_{lb}.png"))
 
 def shared_maps(kind):
-    rough = Image.new("L", (S, S), 6)                        # paint 0.025
-    metal = Image.new("L", (S, S), 205 if kind == "forged" else 140)  # (v3: the grip plates are painted too now)
+    # (8 Dec, founder: "the photo is matte rubber: rich saturated colour, no reflectance on the rubber; only the steel hub
+    # is metal") forged rubber = roughness 0.78, metalness 0; letters 0.55 paint; the hub stays chrome
+    rough = Image.new("L", (S, S), 200 if kind == "forged" else 6)   # paint 0.025 (bumpers)
+    metal = Image.new("L", (S, S), 0 if kind == "forged" else 140)  # (v3: the grip plates are painted too now)
     steel = disc_mask(0.098 if kind == "forged" else 0.128)
     if kind == "forged":   # the gold letters are paint, not metal flake (else they read dark): union of the ink masks
         import glob
         ink = Image.new("L", (S, S), 0)
         for fn in glob.glob(os.path.join(OUT, "ink", "forged_*_ink.png")):
             ink = ImageChops.lighter(ink, Image.open(fn).convert("L").resize((S, S)))
-        metal.paste(40, mask=ink.filter(ImageFilter.MaxFilter(odd(5))))
+        rough.paste(140, mask=ink.filter(ImageFilter.MaxFilter(odd(5))))
     rough.paste(30, mask=steel)                               # chrome 0.12
     metal.paste(255, mask=steel)
     noise = Image.effect_noise((S, S), 10).filter(ImageFilter.GaussianBlur(1.2 * K))
