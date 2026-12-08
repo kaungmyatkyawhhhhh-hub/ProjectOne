@@ -24,6 +24,17 @@ for _, src in ipairs(game.ServerStorage:GetChildren()) do
 	end
 end
 
+-- 3) (owner: "these design colors are always black and another color") the forged prints: black base + the tier colour
+local maps = { [100] = "130669351876040", [120] = "137217028740100", [140] = "140218048290441", [160] = "75404541913391",
+	[180] = "108403854614575", [200] = "112072985915382", [220] = "80399557539436", [240] = "127044909681178" }
+for lb, id in pairs(maps) do
+	local sa = RS.GymAssets.PlatePrints["forged_" .. lb]
+	sa:SetAttribute("PrevColorMap", sa.ColorMap)
+	sa.ColorMap = "rbxassetid://" .. id
+	sa.MetalnessMap = "rbxassetid://140401492779111"
+	sa.RoughnessMap = "rbxassetid://74479653212928"
+end
+
 local function patch(script, edits)
 	local s = script.Source
 	for _, e in ipairs(edits) do
