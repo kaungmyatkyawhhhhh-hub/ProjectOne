@@ -90,3 +90,13 @@ What really happened, in order:
   - one short coach line at a time.
 - Ours is busier: gold chrome on everything, many colours, many popups.
 - Takeaway for us: calmer HUD colours and a music player using licensed tracks from the Roblox audio library.
+- Owner, later the same day: "our game need to be clean and vibey too. their lighting is great too. but their shop looks very awful." Shots: [[Screenshots/2026-12-09 Winter Arc owner shots]].
+  - **Copy the feel:**
+    - warm beige walls against a dark tiled floor;
+    - flat ceiling light panels;
+    - neon strip lights on the pillars;
+    - glowing white/yellow outlines on the floor around each machine zone;
+    - a dark glass gym seen through windows;
+    - few colours, mostly dark plus one accent.
+    - The HUD is small and quiet: flat dark cards, a music player at the top left, one gold-outlined goal card.
+  - **Don't copy:** their shop. It is plain rows with code-drawn tags, small text and grey bottle renders. Our kit Store stays.
