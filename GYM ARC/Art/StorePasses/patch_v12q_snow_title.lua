@@ -1,4 +1,4 @@
--- v12q (store-design, 7-8 Dec 2026): PREPARED, NOT YET IN STUDIO (Studio froze at 21:05 UTC during north-star's v6g hold).
+-- v12q (store-design, 7-8 Dec 2026): APPLIED 8 Dec ~04:30 UTC, saved v3130 (with v12r below). Prepared while Studio was frozen.
 -- Founder: "hide the snow layer behind/over the preview area of the NORTH STAR window, and fit the gift picker title at all 7 sizes".
 -- Apply in Edit with multi_edit, compile-check (loadstring), Play-test 844x390 ... 2560x1440, save.
 
@@ -41,3 +41,16 @@
 --   and: `local snowOn = on and not hidden and camera ~= nil and ...`
 --        `local want = if camera and not hidden and not roofed and ...`
 -- (the storm banner / sounds stay; only the flakes round the camera stop while the window is open)
+
+---------------------------------------------------------------- v12r (same hold, saved v3130)
+-- 3. Peppermint 30 deg to the right (owner: "the north star peppermint animation needs 30 degrees tilt to the right side")
+--    Kit.FancyTitle fit(): the Stripes12 box is now SQUARE: ov.Size = UDim2.fromOffset(W, math.max(lh, W)) (was
+--    W x W*sin*cos*1.12). Studio test: a turned UIGradient keeps its true angle only on a square box (a wide box gave ~23 deg
+--    and flat ends). Every NORTH STAR title goes through Kit.FancyTitle (Store card, list row, hero, NORTH STAR window, stand
+--    header via AuraStandClient / NorthStarTitle), rotation 30 = top of each stripe further right. Checked at 7 sizes +
+--    live resize: box square, centred on the words (-0.7 px), visible.
+-- 4. LIMITED card empty middle: in Studio the art loads at every size (the 2x2 crop is fine: rect 183,0 / 657x1024), so
+--    the owner's black middle = the picture not loaded yet / a failed first fetch. StoreClient (aura-card block):
+--    the 7 ANIME pictures preload on every device once the game is in (the general Store preload skips phones and never
+--    had them), and healArt12(art, id): if not IsLoaded after 6/8/10/12 s, Image = "rbxassetid://<id>&r=<try>" (tested:
+--    the &r= form loads in 0.4 s).

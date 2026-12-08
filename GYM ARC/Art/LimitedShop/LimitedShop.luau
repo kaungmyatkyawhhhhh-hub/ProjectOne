@@ -717,9 +717,11 @@ local function saveCamera()
 	local L = Lighting
 	stage.amb = { L.Ambient, L.OutdoorAmbient, L.ExposureCompensation, L.EnvironmentDiffuseScale }
 	L.Ambient, L.OutdoorAmbient = STUDIO_AMB, STUDIO_AMB
+	player:SetAttribute("HideWorldSnow", true) -- (v12q, founder: no snow drifting over the product shot; BlizzardClient reads it)
 end
 local function restoreCamera()
 	local cam = Workspace.CurrentCamera
+	player:SetAttribute("HideWorldSnow", nil)
 	if stage.amb then
 		local L = Lighting
 		L.Ambient, L.OutdoorAmbient = stage.amb[1], stage.amb[2]
