@@ -40,9 +40,8 @@ def ring(size, ink):
 def slab(w, h, st, price, fit=True):
     stops, deep, ink = st
     im = tint(nine(Image.open('slab15v2_body.png'), w, h), vgrad(w, h, stops))
-    im.alpha_composite(tint(nine(Image.open('slab15v2_wedge.png'), w, h), hexc(deep)))
-    im.alpha_composite(nine(Image.open('slab15v2_bands.png'), w, h))
-    dx = h * math.tan(math.radians(15)); wedge = h * 0.36
+    # (owner: the sketch was the SHAPE only: no right-end panel, no new bands; the current gradient stays)
+    dx = h * math.tan(math.radians(15)); wedge = 0
     padL, padR = w * 0.10 + dx * 0.6, w * 0.10 + wedge * 0.5
     box_w, box_h = w - padL - padR, h * 0.70           # 15% top and bottom
     ts = round(h * 0.62)
