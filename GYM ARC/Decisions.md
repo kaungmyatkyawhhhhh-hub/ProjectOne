@@ -3738,3 +3738,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Checked:** Studio output "Published ... v3244"; Edit, Test* clear, Xmas switch nil (default).
 - **Don't:** use computer-use `open_application "Roblox Studio"` to focus Studio: it launches a SECOND Studio (start page). Click the existing window instead.
 - **Not done:** no server restart (servers update as they cycle). Founder shift schedule paused by the owner (usage).
+
+## 2026-12-08 Tutorial teaches the plate system (owner: "does the tutorial teach players how to use plate system?")
+- Before: no step taught plates. The server moved the bench up by itself, and a plate tap in the tutorial was silently refused (the deny text sat on a hidden line).
+- Now (v3247, one beat, no new step, Onboarding.Steps untouched): on the Flat Bench during FillBar the Spotlight points at the heaviest plate that fits what you can lift (10 LB at first). The rep card line turns gold: "Add a PLATE: heavier = bigger gains!". It ends when they add a plate, or after 6 s it loads the best weight for them (no added waiting).
+- MachineService: no auto move-up on the tutorial Flat Bench (steps 1-3) only; elsewhere unchanged. TOO HEAVY never fires in the tutorial (noZones).
+- A tutorial plate tap past the max toasts "TOO HEAVY FOR NOW". "Tap +" lines in CoachNotes and Guides now say add a plate.
+- A one-time-a-session toast "NEW PLATES: <name> · get them at Coach Dex's PLATE SHOP" fires when the next plate's EXP gate and price are met (NextGoalClient).
