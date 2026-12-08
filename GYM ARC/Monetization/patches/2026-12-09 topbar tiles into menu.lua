@@ -17,7 +17,7 @@ swap('\tShow = { order = 2, text = "SHOW",', '\tShow = { order = 2, aside = 3, t
 swap("local TILE = 48\n", "-- (9 Dec, founder: on a small phone PASS keeps its slot) aside = the order tiles step aside in when the row is too full\n-- (lowest first; none = never); menu = the tile then shows in the MENU drawer\nlocal HudIcons = require(script.Parent.Parent.Config.HudIcons)\nlocal menuMirrors = {} -- top tile name -> its MENU drawer copy (SideMenu.Add api)\nlocal TILE = 48\n", "tile")
 
 -- 2. makeRoom: hide by rank, show / hide the MENU copies
-swap([[	local hide = 0
+swap([==[	local hide = 0
 	-- (9 Dec, slot 12: on a 667 px phone TOP/PASS drew under the EXP pill once PASS joined the row and only two could
 	-- step aside) any tile left of DAILY may step aside, leftmost first (TOP, XMAS, PASS, SHOW); DAILY and SETTINGS always stay
 	while hide < #tiles - 2 and leftEnd > 0 and rowRight - (width - pad) < leftEnd + ROOM_GAP do
@@ -31,7 +31,7 @@ swap([[	local hide = 0
 			t.Visible = not aside
 		end
 	end
-end]], [[	-- (9 Dec, slot 12: on a 667 px phone TOP/PASS drew under the EXP pill once PASS joined the row and only two could
+end]==], [==[	-- (9 Dec, slot 12: on a 667 px phone TOP/PASS drew under the EXP pill once PASS joined the row and only two could
 	-- step aside; founder: PASS keeps its slot) tiles step aside by rank (PILLS aside: TOP, XMAS, SHOW, PASS); DAILY and
 	-- SETTINGS never. A tile with a MENU copy shows there while it is aside.
 	local ranked = {}
@@ -53,11 +53,11 @@ end]], [[	-- (9 Dec, slot 12: on a 667 px phone TOP/PASS drew under the EXP pill
 			if mirror then mirror:SetShown(aside) end
 		end
 	end
-end]], "makeRoom")
+end]==], "makeRoom")
 
 -- 3. AddPill: rank attribute + the MENU copy
-swap([[	entry.button.Activated:Connect(function() activated:Fire() end)
-	api.button = entry.button]], [[	entry.button.Activated:Connect(function() activated:Fire() end)
+swap([==[	entry.button.Activated:Connect(function() activated:Fire() end)
+	api.button = entry.button]==], [==[	entry.button.Activated:Connect(function() activated:Fire() end)
 	if cfg.aside then entry.button:SetAttribute("AsideRank", cfg.aside) end
 	local mirror = nil
 	if cfg.menu then
@@ -72,10 +72,10 @@ swap([[	entry.button.Activated:Connect(function() activated:Fire() end)
 		menuMirrors[entry.button.Name] = mirror
 		api.menuButton = mirror.button
 	end
-	api.button = entry.button]], "addpill")
-swap([[	function api.SetDot(_, on) entry.dot = on == true; entry.paintBadge() end
-	function api.SetBadge(_, n) entry.count = tonumber(n) or 0; entry.paintBadge() end]], [[	function api.SetDot(_, on) entry.dot = on == true; entry.paintBadge(); if mirror then mirror:SetDot(on == true) end end
-	function api.SetBadge(_, n) entry.count = tonumber(n) or 0; entry.paintBadge(); if mirror then mirror:SetBadge(tonumber(n) or 0) end end]], "dots")
+	api.button = entry.button]==], "addpill")
+swap([==[	function api.SetDot(_, on) entry.dot = on == true; entry.paintBadge() end
+	function api.SetBadge(_, n) entry.count = tonumber(n) or 0; entry.paintBadge() end]==], [==[	function api.SetDot(_, on) entry.dot = on == true; entry.paintBadge(); if mirror then mirror:SetDot(on == true) end end
+	function api.SetBadge(_, n) entry.count = tonumber(n) or 0; entry.paintBadge(); if mirror then mirror:SetBadge(tonumber(n) or 0) end end]==], "dots")
 
 s.Source = src
 return "ok"
