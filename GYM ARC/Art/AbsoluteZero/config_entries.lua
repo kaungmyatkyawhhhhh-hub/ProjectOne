@@ -5,21 +5,21 @@
 -- === Config/Limiteds.List ===
 LIMITEDS = [[
 	-- (8 Dec, absolute-zero) DROP 2: ABSOLUTE ZERO, the ice drop (progress + stamina; North Star is the EXP + coins drop).
-	{ key = "AbsoluteZero", product = "Limited_AbsoluteZero", id = 0, price = 799, stock = 100,
+	{ key = "AbsoluteZero", product = "Limited_AbsoluteZero", id = 3741461967, price = 799, stock = 100,
 		aura = "AbsoluteZero", drop = "AbsoluteZero", art = "rbxassetid://125380789655331", name = "Absolute Zero", kind = "Aura",
 		text = "An ice aura with its own FROST lift effect: +80% EXP, +30% Spurt Progress, +60% Max Stamina, +25% Auto Rep Speed, Boosts +40% longer. At most 100 will ever exist, and it is never sold again after 2 Jan.",
 		stand = { hero = 125380789655331, neon = "#6FD3F7", stats = "AbsoluteZero", pack = "AbsoluteZeroPack", aura = "AbsoluteZero" }, -- north-star per-drop stand (lift = <id> after the publish; falls back to hero)
 		startsAt = 1797638400, endsAt = 1798848000 },
-	{ key = "AbsoluteZeroHalo", product = "Limited_AbsoluteZeroHalo", id = 0, price = 799, stock = 100,
+	{ key = "AbsoluteZeroHalo", product = "Limited_AbsoluteZeroHalo", id = 3741462219, price = 799, stock = 100,
 		gear = { "AbsoluteZeroHalo" }, hides = {}, drop = "AbsoluteZero", art = "rbxassetid://99723066074983", name = "Absolute Zero Halo", kind = "Halo",
 		text = "A floating ice halo: +60% Coins, +100% Offline Coins, +60% Show Prizes, +10% Spurt Progress, always on. At most 100 will ever exist, and it is never sold again after 2 Jan.",
 		startsAt = 1797638400, endsAt = 1798848000 },
-	{ key = "AbsoluteZeroPack", product = "Limited_AbsoluteZeroPack", id = 0, price = 1299, pack = { "AbsoluteZero", "AbsoluteZeroHalo" }, includes = { "AbsoluteZero", "AbsoluteZeroHalo" },
+	{ key = "AbsoluteZeroPack", product = "Limited_AbsoluteZeroPack", id = 3741462388, price = 1299, pack = { "AbsoluteZero", "AbsoluteZeroHalo" }, includes = { "AbsoluteZero", "AbsoluteZeroHalo" },
 		drop = "AbsoluteZero", art = "rbxassetid://133442531825823",
 		name = "Absolute Zero Pack", kind = "Pack", save = 299,
 		text = "The Absolute Zero aura + the Absolute Zero Halo together (1,598 R$ apart). Takes one numbered copy of each.",
 		startsAt = 1797638400, endsAt = 1798848000 },
-	{ key = "Whiteout", product = "Limited_Whiteout", id = 0, price = 299, stock = 100,
+	{ key = "Whiteout", product = "Limited_Whiteout", id = 3741462512, price = 299, stock = 100,
 		aura = "Whiteout", drop = "AbsoluteZero", art = "rbxassetid://134907645592909", name = "Whiteout", kind = "Aura",
 		text = "A white-silver ice aura: +25% EXP, +20% Max Stamina. At most 100 will ever exist, and it is never sold again after 2 Jan.",
 		startsAt = 1797638400, endsAt = 1798848000 },

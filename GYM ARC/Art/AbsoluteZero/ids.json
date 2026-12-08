@@ -1,7 +1,33 @@
 {
  "_note": "uploaded 7 Dec 18:47 UTC (8 Dec local) to group 33151111 by worker absolute-zero",
- "models": {"AbsoluteZeroVFX": 71886474929773, "AbsoluteZeroHaloVFX": 124095791201632},
- "icons_image": {"AbsoluteZero": 125380789655331, "AbsoluteZeroHalo": 99723066074983, "AbsoluteZeroPack": 133442531825823, "Whiteout": 134907645592909},
- "icons_decal": {"AbsoluteZero": 125256280444456, "AbsoluteZeroHalo": 111001959640098, "AbsoluteZeroPack": 83090358841422, "Whiteout": 140690272720978},
- "reused": {"flash": 119792313445119, "glint": 81209078865265, "bloom": 88882361217312, "halo_glow": 100313864898946, "spark": 81650896887745}
+ "models": {
+  "AbsoluteZeroVFX": 71886474929773,
+  "AbsoluteZeroHaloVFX": 124095791201632
+ },
+ "icons_image": {
+  "AbsoluteZero": 125380789655331,
+  "AbsoluteZeroHalo": 99723066074983,
+  "AbsoluteZeroPack": 133442531825823,
+  "Whiteout": 134907645592909
+ },
+ "icons_decal": {
+  "AbsoluteZero": 125256280444456,
+  "AbsoluteZeroHalo": 111001959640098,
+  "AbsoluteZeroPack": 83090358841422,
+  "Whiteout": 140690272720978
+ },
+ "reused": {
+  "flash": 119792313445119,
+  "glint": 81209078865265,
+  "bloom": 88882361217312,
+  "halo_glow": 100313864898946,
+  "spark": 81650896887745
+ },
+ "products": {
+  "Limited_AbsoluteZero": 3741461967,
+  "Limited_AbsoluteZeroHalo": 3741462219,
+  "Limited_AbsoluteZeroPack": 3741462388,
+  "Limited_Whiteout": 3741462512,
+  "_gift": "no twins: gifting via each product's own prompt (PassSocialService GiftSend -> LimitedService.Buy for the recipient); block Pack gift if recipient owns either part"
+ }
 }
