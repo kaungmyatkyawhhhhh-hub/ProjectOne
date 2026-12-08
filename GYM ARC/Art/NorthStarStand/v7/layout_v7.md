@@ -76,3 +76,30 @@ Glass: the strip of Pro Gym glass from z -68 to -89 (past the low crunch row) st
 MapAudit: stand CLEAN. Machines: only the old Dumbbell cluster CROWDED + one SquatRack UNREACHABLE (both from before, not touched). Presents: no overlap (their casual angles were already there).
 Labels: the AURA / GAUNTLETS pills (Band = dark rounded frame + red stroke) are gone: the item name as big outlined white text on a soft fade at the art's bottom (`patch_v7_labels.luau`, StandV6Client writes "NORTH STAR" / second.name). BUY slab, NORTH STAR PACK step face, STATS header and stock/price lines are plain outlined text (no plates).
 Shots: `play/v7move/` (A_spawn_eye, A_front_buyer, A_top_angled_edit, label_*_close, shoulders_*).
+
+## North bay (8 Dec, founder picked option (a)), BUILT, saved v3179
+The back wall opens at x -21..23. The bay is 44 x 28 (z -90..-118) and is built from copies of the hall's own parts: Brick walls, the GA_GymFloorTile rubber floor, the GA_CastConcrete ceiling at 16..17, steel beams every 8 studs (continuing the hall's -83 beam), skirting, cornice and roof seams, with the parapet carried round. Scripts: `v7/patch_v7_bay1_shell.luau` and `v7/patch_v7_bay2_decor.luau`; the stand, floor and lights changes are listed below. Removed pieces are parked in ServerStorage.Removed_NorthBay_v7 (nothing destroyed).
+
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| bay | stand (rigid move of V6 + NorthStarStand) | centre (-1, -108.8), platform x -11.2..9.2, z -117..-100.6 | 0.32 | yaw 180, front +Z = straight down the aisle to spawn (6, -26) | 20.4 x 16.4 | end of the hall's long axis; 10.6 open in front, 9.8 west, 1 behind |
+| bay | header billboard | (-1, 11.32, -110.8) | floating | camera | 13 x 6.2 (was 5.2) | under the 16 ceiling; beams at 15.1+ |
+| bay, east | walk to the yard | x 9.2..23, z -90..-118 | 0.32 | - | 13.8 wide, 16 headroom (pendant bottoms at 10) | >= 10 wide; spawn -> bay -> door -> yard tree: pathfinding Success in Play |
+| bay, north wall | yard doorway | x 11..22, y 0.32..10 | - | - | 11 x 9.7 | BayYardDoorFill (XmasHide) closes it when the event is off |
+| bay, north wall | candy-cane EntranceArch (scaled 0.6) | (16.5, -116.9) | 0.32 | as before (walk through it northward) | 12.2 x 9.4 | marks the yard door from the hall and the walk |
+| hall/bay seam | BayThreshold (floor-tile wedge 0.15 -> 0.32 over 1 stud + base) | x -21..23, z -90..-89 | 0.05 | - | 44 x 1 | the bay floor sits at 0.32 to cover the yard's stone path mesh (top 0.28); a flush ramp, no step |
+| bay | 4 pendants (hall copies), 3 fill lights, 1 string-light row (z -95), 2 wall washers | (-14,-96) (14,-96) (-14,-110) (16,-106); fills (0,-96) (-12,-108) (14,-108) | ceiling | - | - | same light rig as the hall; off the header's sight line |
+| bay | garland 3 per side wall (z -97, -103.6, -110.2), wreaths (-16,-117.7) and W wall (-20.2,-114) | inner walls | 14.4 / 9.7 | facing in | - | hall pieces from the old back wall |
+| bay, outside | 7 yard garlands on the north wall + 1 per side wall, 2 wreaths (x -10, 2) | outer walls | 14.3 / 10.5 | facing the yard | - | the yard-side garland from the old wall |
+| yard | Island3 | (-10.8,-110.8) -> (45, -118) | snow | as before | 13 x 11 | off the bay footprint; free spot (raycast + overlap check) |
+| yard | Signpost | (0.2,-120.6) -> (2, -123.5) | snow | as before | 5.7 x 4.1 | it overlapped the new north wall |
+| yard | CaneCrates x2 | -> (-12,-122), (-8,-122), set on the snow | 0.15 | as before | 4 x 3 | off the bay footprint, beside the Cane Shop |
+| yard | 2 StreetLamps from the old door path | parked | - | - | - | 2 path lamps already stand at the new door (27.7,-117.5) and (7.7,-128.9) |
+| yard | SnowFloor | split into 3 (x -44..112, z -208..-119; the strips each side of the bay) | as before | - | - | no snow inside the bay, no coplanar floors |
+| yard | SnowFall emitter (0,26,-121) | split into 3 areas off the bay, same density | 26 | - | - | no snow falling through the bay roof |
+| hall, back wall west | MirrorPanel (44 wide, was in the opening) | x -43.4..-23 | 0.6 | into the hall | 20.4 x 7.6 | behind the dumbbell rack |
+| hall, east wall (old spot A) | Cardio group (bikes, rower, treadmills) | moved 20 studs back: z -65.7..-42 (was -45.7..-22) | 0.15 | as before | 14 x 24 | fills the empty wall; opens the floor by spawn and keeps the Pro Gym glass strip in view; Leg Presses and Crunch Benches untouched |
+
+Stand in the same hold: matte dark-walnut WoodPlanks stage (Base, Deck, top rim; Reflectance 0). One thin low red trim (BaseNeonLow). Muted brass deck edge. The feet ring is a gold inlay with small deep-red stars (NeonOrig removed so the client keeps it gold). Edit defaults = the pack in Play: BUY 1,299, the BoardLift shows the gauntlets art and "NORTH STAR GAUNTLETS", the fallback Mannequin wears the GFXHero black tank + pants. Header: billboard 13 x 6.2; the tile row is 0.55 x 0.46 (was 0.36 x 0.36, ~1.5x bigger icons); the title, count and price keep their stud heights.
+MapAudit: stand CLEAN; NorthBay CLEAN (ceiling pieces Floating, beam + flange one model, the floor over the path mesh has an AuditNote); GymWallDecor CLEAN; Lamps CLEAN. The yard Decor/Islands ROT/SUNK lines are the yard's own casual angles from before (not touched); the crates now rest on the snow. Machines: the old Dumbbell CROWDED + SquatRack UNREACHABLE are from before.
+Shots: `play/bay/` (1 spawn eye, 2 bay entrance, 3 walk to the yard, 4 top-down, 5 floor close-up; all Play; 6 the Edit defaults).

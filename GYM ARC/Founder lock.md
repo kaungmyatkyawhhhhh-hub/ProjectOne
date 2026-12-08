@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker north-star (founder: NORTH BAY (a) + matte floor + Edit defaults + bigger header icons) | Since: 2026-12-08 07:30 UTC | Status: WORKING | Doing: ~60 min north bay build, stand move, floor, shots, save. Then pings lift-vfx.
+Holder: worker north-star (founder: NORTH BAY (a) + matte floor + Edit defaults + bigger header icons) | Since: 2026-12-08 07:30 UTC | Status: DONE, saved v3179 (Edit, Test* clear, not published) | Done: north bay built (stand at the end of the aisle, yard walk + door with arch), matte wood stage + gold inlay ring, Edit defaults = pack, header icons 1.5x, cardio fills spot A. Next: lift-vfx (pinged).
 Holder: worker ns-gauntlets (gauntlet arm-length fix) | Since: 2026-12-08 UTC | Status: DONE | Doing: saved v3176, Edit, Test* clear, not published. Next: whoever is queued (store-design / lift-fx).
 Holder: worker lift-fx (founder: North Star CLAWS v3 = Blender mesh claws + tip sparks/edge trail/crackle, gate vs Blade Ball) | Since: - | Status: WAITING (after north-star's bay hold; north-star pings) | Doing: ~30 min: insert 81583227787066 + run claws_v3/install_claws.luau, Play close-ups vs Blade Ball, save. Then pings store-design.
 Holder: worker north-star (founder: swirl stars gold + light, deeper red swirl discs) | Since: 2026-12-08 06:58 UTC | Status: DONE, saved v3171 (Edit, Test* clear, not published) | Done: swirl stars gold Neon + light, discs deep red/white. Next: ns-gauntlets (pinged).
