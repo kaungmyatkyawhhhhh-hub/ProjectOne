@@ -26,7 +26,8 @@ local New, Colors = Theme.New, Theme.Colors
 local okP, ShopPrices = pcall(require, Shared.ShopPrices)
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("XPass", 60)
 
-local W, H = 780, 360
+local W, H = 780, 420
+local BODY_H = H - 60 -- (the modal's height includes its header: the body is 60 less)
 local LEFT_W = 250
 local COL_W, TILE = 74, 62
 local GOLD = Color3.fromHex("#F2B51F")
@@ -177,7 +178,7 @@ local claimAll = Kit.Button("Green", "Claim all", { Name = "ClaimAll", AnchorPoi
 claimAll.Activated:Connect(function() if remote then Audio.PlayUI("Click") remote:FireServer("ClaimAll") end end)
 
 -- the track: row words on the left, 40 columns in a sideways scroll
-local TRACK_TOP, TRACK_H = 58, H - 58 - 40
+local TRACK_TOP, TRACK_H = 58, BODY_H - 58 - 40
 local rowWords = New("Frame", { Name = "RowWords", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, TRACK_TOP), Size = UDim2.fromOffset(64, TRACK_H), Parent = right })
 local freeWord = Kit.Text({ Name = "Free", Text = "FREE", Font = "Chunky", TextSize = 13, TextColor3 = XMAS_GREEN, Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(60, TILE), Parent = rowWords })
 freeWord:SetAttribute("KeepColor", true)
