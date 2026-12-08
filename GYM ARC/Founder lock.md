@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 18:34 UTC | Status: WORKING | Doing: LeaderboardClient uniform scale + HUD aspect audit
 Holder: north-star (NS round 2) | Since: 2026-12-08 18:15 UTC | Status: DONE (2026-12-08 18:33 UTC) | Did: saved v3289 (not published), Studio in Edit, Test* cleared: serpent always curved, fixed max-build mannequin + float power pose, 1-slant rainbow edge, live stock next to GONE IN; next: ui-polish
 Holder: funnels-fork new-player pass | Since: 2026-12-08 17:58 UTC | Status: DONE | Doing: saved v3284 (not published), Studio in Edit, Test* cleared; next: north-star
 Holder: armwrestle-ui | Since: 2026-12-08 17:46 UTC | Status: DONE (v3281 saved, Studio in Edit, Test* cleared) | Did: arm-wrestle camera cap/ray/floor clamp all opponents + GO TO stream wait
@@ -10,7 +11,6 @@ Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Si
 Holder: store-icons | Since: 2026-12-08 17:18 UTC | Status: DONE | Doing: one-click card Buy (StoreClient), Starter card red X + unfold fix, Premium cluster art; saved v3274, Edit, Test* clear, not published
 Holder: ui-polish (founder: admin panel better + updated; side column order bug) | Since: 2026-12-08 17:04 UTC | Status: DONE, saved v3271 (Edit, Test* clear, not published) | Done: admin panel rebuilt (6 area tabs, player picker, 30+ server-checked logged tools) + side column always SHOP, TRAINERS, ITEMS, STATS, MENU. Next: store-pass-hero.
 Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: DONE, saved v3267 (Edit, Test* clear, not published) | Done: GymBannerClient (gym name + x<mult> GAINS from config, 2 s, TopClaim-gated). Next: plates-too-heavy.
-Holder: ui-polish (founder: HUD scales per resolution: leaderboard + HUD audit, uniform scale) | Since: 2026-12-08 17:25 UTC | Status: WAITING (after north-star: armwrestle-ui → gym-arc-funnels → north-star → me) | Doing: prep (read-only)
 Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: WORKING | Doing: gym entry banner (GymBannerClient) + Starter->Pro test
 Holder: store-icons (founder: owner 'double click the Auto Rep buy button') | Since: 2026-12-08 17:00 UTC | Status: WAITING (founder order: after north-star, ui-polish) | Doing: StoreClient card Buy slabs open the prompt in one click
 Holder: armwrestle-ui (owner: Benny arm-wrestle camera to the ground / outside the building) | Since: 2026-12-08 16:56 UTC | Status: WAITING (end of queue: after north-star, ui-polish, store-pass-hero, gym-arc-make-the-plates, winter-gyms, plates-too-heavy) | Doing: patch ready (aim + wall clamp), then fresh-profile Benny test
