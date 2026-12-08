@@ -188,3 +188,10 @@ What really happened, in order:
   - **Starter body:** a plain blocky Roblox torso with two flat grey "pec" patches stuck on the shirt. They look like stickers, not muscle.
   - **Coach Tony's big body:** lumpy, rock/clay-textured blobs that clash with the clean blocky head and hands. It reads as crumpled bread, not anatomy.
   - **Where we win:** our body grows visibly and smoothly from the first rep. Keep investing in that; never trade it for their style.
+- **Their Christmas content is only the Winter Arc Pass** (shot 15). Owner: "their winter arc pass is only this and thsi is all they got for chirstmas".
+  - **Layout:** a REWARDS / QUESTS tab pair, ENDS IN 54d, LVL 1 with "0 / 15 PTS TO LEVEL 2". There are two rows: FREE (cash, a "Winter Arc Day 1" title, supplements, an Iron Crate random plate skin) and PREMIUM (more cash, Mega Pump, Steel Crate, "Winter Warrior" title, Creatine).
+  - **Robux:** +1 LEVEL for 49, +5 LEVELS for 199, UNLOCK PREMIUM for 299 (40 extra rewards).
+  - **Reward pictures:** plain renders of in-game objects.
+  - **No world change and no event.**
+- **Where we win:** our Great Christmas event (world change, North Star limited, candy canes, community goal) is much bigger.
+- **What they have that we don't:** a season pass. A free row worth having plus a 299 premium row and level skips is steady, honest revenue across the whole season. That makes it a candidate for the payer proposal.
