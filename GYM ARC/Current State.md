@@ -7,6 +7,8 @@ updated: 2026-12-08
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
 ## Goal right now
+**8 Dec lighting + sound pass (saved v3226, not published):** back hall now lit like the gym (GymMoodClient box), 28 SFX outliers re-levelled, treadmill sounds added (in Roblox review), Ambience SoundGroup. See [[Lighting + sound pass 2026-12-08]]. Publish blocker cleared on this side.
+
 **8 Dec ~04:00 UTC numbers read: the ads gate is NOT met; hold the ads.** D1 8.74% (5 Dec cohort, the newest readable; Roblox analytics is late, so v2780's own D1 isn't in), 5-min stay 37.5% (gate 45%), 0 new errors. Biggest problems: the first 5 minutes (39% leave before the tutorial ends), GS2 -> GS3 (71% lost), nobody shops or invites (91 Store opens a week, invite card 0.9% taps, Plate Shop 72 buy taps -> 1 plate). [[Founder queue]] re-ranked: first 5 minutes on top. Next read 10-11 Dec. See [[Data - 8 Dec (after v2780)]].
 
 **8 Dec 02:00 UTC founder shift (2nd): Studio STILL HUNG** (get_studio_state times out; Claude may not restart it). Owner: end RobloxStudioBeta in Task Manager and reopen GYM ARC. Done without Studio: Saturday wave 3 is now the **Aurora skin** (Frost Giant would have been the 4th ice-blue skin); maps ready in `Art/SkinTextures/maps/skin_aurora_*`, study in [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]]. First Studio steps once it's back: v6g + `patch_v12q_snow_title.lua` on v3121, then publish, then Aurora + Sparkler Dumbbells config.

@@ -3657,3 +3657,17 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Art/NorthStarStand/icons_gl/aura_gemini_v1.png (1024) + icon_aura_512_v2.png. Gemini refused when the other game's images and name were attached; it worked with only our own refs.
 - **Checked:** Edit close-up `Art/NorthStarStand/play/gl_icons_8dec/`. Saved v3223.
 - **Don't:** attach the other game's art to Gemini prompts (refusal).
+
+## 2026-12-08 Lighting + sound pass (worker lighting-sound, saved v3226, NOT published)
+- **Decision 1 (lighting):** GymMoodClient's Starter Gym box now runs to z -126 (was -89), so the back hall (North Star stand, dumbbell windows, showroom) gets the gym's look. Inside the Starter Gym + back hall: haze thinned (Atmosphere Density 0.2 / Haze 0.6, as in the Pro Gym), contrast +0.06, saturation +0.06, tint #FBFCFF, indoor fill (Ambient) 149,157,179. Exposure unchanged (+0.55 mood). Nothing in the Lighting service changed. Outdoor zones, Pro, Powerlifting, Strongman untouched.
+- **Reason:** owner: "fix the game lighting". Measured in Play: the back hall had exposure -0.25 vs +0.30 in the front hall and the town's full haze (density 0.37, haze 1.4), so it read dim/brown and its windows looked foggy (owner shot dumbbell_window_fog). Gym League's stand reads because the room is bright and neutral and the stand's own colour light pops; ours sat in a dim warm room.
+- **Where:** StarterPlayerScripts.GymMoodClient (backup ServerStorage.LightingBackups.GymMoodClient_preBackHall_2026-12-08). Shots: `Screenshots/lighting_2026-12-08/` (pair_*.jpg).
+- **Checked:** Play: back hall exposure 0.30, density 0.20, haze 0.60; phone grade (PhoneGrade) 0.15; before/after at spawn hall, North Star stand, back hall dumbbells, Coach Dex; 0 script errors.
+- **Don't:** build a new room past a mood box without growing the box; raise exposure for this (owner 29 Nov "too bright").
+- **Decision 2 (sound levels):** 28 outliers re-levelled in Config.Sounds (10 too loud lowered: Clank, PlateDrop, GeneticsClank, CourtDunk/Shot/Swoosh, HofFirework, HofSoulDive/Wind, StoneThud; 18 too quiet raised: AirHorn, HofFanfare/Cheer/Choir/DrumRoll/Riser, StoryVictory, GeneticsDrumRoll, PlateSlide, CourtBlock/Cheer/Whistle/Ooh, HofSoulBreath/Shimmer, SkateGrind, SpotPayout, MirrorOpen).
+- **Reason:** owner: "some things have sfx but too quiet or too loud". Measured in Play one clip at a time (PlaybackLoudness peak x Volume x group), judged against the median of its kind.
+- **Where:** ReplicatedStorage.Shared.Config.Sounds (backup ServerStorage.SoundBackups.Sounds_pre8Dec); table `Audio/sound_table_2026-12-08.md`.
+- **Decision 3 (one volume system):** Shared.Audio GROUP_VOLUME is the one mix table: Gameplay (SFX) 0.9, UI 0.55, Music 0.22, Ambience 0.75 (new), AlterFX 0.9. The Gem Mine room loops + cart wheels moved to SoundService.Ambience (volume x1.2, same level).
+- **Decision 4 (missing SFX):** the treadmill was silent (TreadmillLoop / TreadmillStep empty). Filled with our own synthesised clips (belt whir loop 81851406992524; footfalls 120528244186806, 117988766608861, 84848465976663; group 33151111; `Audio/treadmill_2026-12-08/make_treadmill.py`). Fish Audio not used: the account is Free tier (non-commercial).
+- **Checked:** Config.Sounds requires fine in Play, Ambience group live, 0 script errors. Treadmill clips were still in Roblox review at save time (they play once approved).
+- **Don't:** re-level a sound by guess; batch-measure clips at once (wrong numbers).
