@@ -60,6 +60,31 @@ def front_profile(step, lip_in):
         (0.465, 0.5),            # chamfer -> square edge
     ]
 
+# (8 Dec, owner: "the 100lb+ plate model designs are wrong rn" + photo Screenshots/owner_2026-12-08/plate_100lb_design_ref.webp,
+# measured by Gemini: bumper_measure_8dec.md) the FORGED plates (100-240) are the photo's moulded bumper: a FLAT text face
+# (r 0.257-0.455) only 0.07 T under a thin rim lip (0.04 D wide), one shallow groove at r 0.25, a flat inner face, a small
+# steel insert (r 0.09) standing 0.01 D proud, bore 0.056, a rounded outer edge. Letters stand 0.03 T proud of the face.
+# (Thickness stays the game's: the photo's 0.16 D would halve the plates a sleeve holds.)
+F_FACE, F_LIP, F_HUB, F_GROOVE = 0.43, 0.5, 0.49, 0.37
+F_LET_TOP, F_LET_BASE = 0.46, 0.40
+F_R_HUB = 0.09
+def forged_profile():
+    return [
+        (F_HUB, R_BORE),         # bore edge
+        (F_HUB, 0.078),          # steel insert face
+        (0.465, F_R_HUB),        # insert bevel
+        (F_FACE, F_R_HUB + 0.0005),  # insert side down to the rubber
+        (F_FACE, 0.243),         # flat inner face
+        (F_GROOVE, 0.25),        # the groove
+        (F_FACE, 0.257),
+        (F_FACE, 0.455),         # flat text face
+        (F_LIP, 0.462),          # rim lip wall
+        (F_LIP, 0.486),          # lip top
+        (0.475, 0.4965),         # rounded edge
+        (0.44, 0.5),
+    ]
+F_OUTER_FROM = 4
+
 def lathe(bm, prof, segs):
     rings = []
     for (x, r), n in zip(prof, segs):
@@ -84,7 +109,7 @@ def lathe(bm, prof, segs):
 def signed_area(loop):
     return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(loop, loop[1:] + loop[:1]))
 
-def letters(bm, glyphs):
+def letters(bm, glyphs, LET_TOP=LET_TOP, LET_BASE=LET_BASE):
     """raised letters on the +X face: top cap at LET_TOP (tessellated, holes kept), vertical walls down to LET_BASE"""
     n = 0
     for g in glyphs:
@@ -125,15 +150,17 @@ def build(lb):
     lip_in = max(0.44, ext[1] + 0.012)      # outside the brand's outer edge
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bm = bmesh.new()
-    fp = front_profile(step, lip_in)
+    forged = str(lb).startswith("f")
+    fp = forged_profile() if forged else front_profile(step, lip_in)
     back = [(-x, r) for x, r in reversed(fp)]
     prof = fp + back
     nf = len(fp)
-    segs = [SEG_OUT if (OUTER_FROM <= i < len(prof) - OUTER_FROM) else SEG_IN for i in range(len(prof))]
+    of = F_OUTER_FROM if forged else OUTER_FROM
+    segs = [SEG_OUT if (of <= i < len(prof) - of) else SEG_IN for i in range(len(prof))]
     lathe(bm, prof, segs)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    nglyph = letters(bm, G["glyphs"][str(lb)])
+    nglyph = letters(bm, G["glyphs"][str(lb)], *((F_LET_TOP, F_LET_BASE) if forged else (LET_TOP, LET_BASE)))
     # real aspect: x (thickness) scaled to t / d of the diameter
     for v in bm.verts:
         v.co.x *= t / d
@@ -152,20 +179,25 @@ def build(lb):
     # back, the sample walks inward at the face's scale (squeezed a little on the thickest plates to stay in the ring).
     # Tried and dropped: sampling the face's outer lip ring (r 0.447-0.494; too thin for the rim): folded mid-rim it read
     # as mirrored butterflies, slanted it streaked. The lip's inner wall samples the face where it stands.
+    # (forged: the photo's flat inner face, r 0.235 -> 0.105, is the pattern ring)
     h = LIP * t / d
-    k = min(1.0, (0.243 - 0.17) / (2 * h))
+    r0, r1 = (0.235, 0.105) if forged else (0.243, 0.17)
+    k = min(1.0, (r0 - r1) / (2 * h))
     for p in me.polygons:
         nx = p.normal.x
         c = p.center
         rc = math.hypot(c.y, c.z)
-        steel = abs(nx) <= 0.6 and (rc < R_BORE + 0.002 or (rc < R_INS + 0.0005 and abs(c.x) * d / t > BOSS - 0.0005))
+        if forged:
+            steel = rc < F_R_HUB + 0.0015
+        else:
+            steel = abs(nx) <= 0.6 and (rc < R_BORE + 0.002 or (rc < R_INS + 0.0005 and abs(c.x) * d / t > BOSS - 0.0005))
         for li in p.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             if steel:
-                uv[li].uv = (0.59, 0.5)  # bore wall, insert side and bevel: a texel on the print's chrome ring = steel
+                uv[li].uv = (0.57, 0.5) if forged else (0.59, 0.5)  # bore wall, insert side and bevel: a texel on the print's chrome ring = steel
             elif rc > 0.47 and abs(nx) <= 0.6:
                 sd = min(2 * h, max(0.0, h - co.x))          # 0 at the front lip, 2h at the back
-                r_uv = 0.243 - k * sd
+                r_uv = r0 - k * sd
                 a = 2 * math.atan2(co.z, co.y)
                 uv[li].uv = (0.5 + r_uv * math.cos(a), 0.5 + r_uv * math.sin(a))
             elif rc > 0.438 and abs(nx) <= 0.6:
