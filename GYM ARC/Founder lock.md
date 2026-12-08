@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker plates (founder: re-render plate icons from new models + phone check) | Since: 2026-12-08 15:44 UTC | Status: WORKING | Doing: upload 14 plate icons, patch PlateArt.Images, phone-size check
 Holder: worker plates (founder fix: small crisp flecks + matte rubber + saturated colours) | Since: 2026-12-08 15:34 UTC | Status: DONE, saved v3250 (not published) | Doing: done: small crisp flecks, matte rubber, saturated V6Color
 Holder: worker plates (owner 8 Dec: rim pattern + x1.05 thick + black+1-colour prints + 100+ photo profile) | Since: 2026-12-08 15:25 UTC | Status: DONE, saved v3249 (not published) | Doing: done: 17 rim meshes, black+1 forged prints, PlateLook.Thick 2.52, bar fits 7x100/side
 Holder: north-star (founder: owner "3 boards not levitating or facing my camera, client sided") | Since: 2026-12-08 15:05 UTC | Status: DONE, released untouched (tutorial-plates still WORKING; no Studio change) | Next: queued after tutorial-plates
