@@ -11,7 +11,7 @@
 --   BURST     h:Burst(power) (LiftKits.NorthStar calls it on reps / crits): the blades flare open and brighten.
 -- Meshes: ReplicatedStorage.GymAssets.NorthStarBig (asset 106547922437151; vault Art/NorthStarBig, roblox-3d-model-from-sheet:
 -- Gemini sheet + build_spec + IoU gates .87-.98). Each piece Model's parts sit round the world origin (install normalises).
--- Budget: yours 6 rays (36 parts) + 2 vortexes (8 parts) + 3 cards, moved with one BulkMoveTo per frame. Phone / others:
+-- Budget: yours 6 rays (48 parts: 4 diamonds x 2) + 2 vortexes (8 parts) + 3 cards, moved with one BulkMoveTo per frame. Phone / others:
 -- 4 blades, no vortex blooms. Crowded: only the 2 nearest OTHER wearers (within 90 studs) show it. Reduced Motion: half speed.
 -- LOD (from NorthStarFX): 0 all, 1+ off.
 local RunService = game:GetService("RunService")
@@ -22,13 +22,13 @@ NorthStarBig.__index = NorthStarBig
 
 local C = Color3.fromHex
 local GOLD, RED, ICE, WHITE = C("#FFD45A"), C("#E0263A"), C("#FFF1C8"), Color3.new(1, 1, 1) -- "ice" = warm white (no lime/teal)
-local SPINE = C("#6E0F1C")
+local SPINE = C("#A3162B") -- (Play 8 Dec: #6E0F1C vanished from behind, the claws read as loose shards)
 -- per colour region: colour + base transparency (light, never solid; owner 8 Dec: "the neon material is so bright")
 local LOOK = { gold = { GOLD, 0.7 }, white = { WHITE, 0.5 }, ice = { ICE, 0.7 }, red = { RED, 0.62 } } -- (Play 8 Dec: 0.3-0.55 read as solid yellow)
 local IMG = { halo = "rbxassetid://100313864898946", flare = "rbxassetid://73381503218353", bloom = "rbxassetid://88882361217312" }
 local SPEC = {
-	wingUp = 1.2, wingBack = 0.75, r0 = 0.9, bladeScale = 1.0, sweepBack = 0.22, hook = 0.32, tip = 0.42,
-	fan6 = { -100, -62, -26, 26, 62, 100 }, fan4 = { -88, -38, 38, 88 },
+	wingUp = 1.0, wingBack = 0.75, r0 = 0.7, bladeScale = 0.6, sweepBack = 0.08, hook = 0.32, tip = 0.42,
+	fan6 = { -104, -70, -38, 38, 70, 104 }, fan4 = { -92, -46, 46, 92 },
 	sway = 7, swayRate = 1.3, vortexX = 2.5, vortexUp = 0.1, vortexScale = 0.42, vortexSpin = 4.2,
 	flareSize = 7.5, maxOthers = 2, othersRange = 90,
 	backFade = 0.45, -- your own rays from behind (the play camera): at most this opaque x their base (founder: <= 50%)
@@ -72,39 +72,43 @@ function NorthStarBig.Piece(name: string, parent: Instance)
 	return out
 end
 
--- one STAR RAY from the gated spark-streak diamond (NSB_Spark_ice: long, pointed both ends), stretched per axis.
+-- one STAR RAY from the gated spark-streak diamond, stretched per axis. The streak is TWO parts: NSB_Spark_gold = the
+-- middle hexagon, NSB_Spark_ice = the two pointed ends (Play 8 Dec v2c: stretching only the ends gave floating arrowheads =
+-- "confetti"). Each element clones both with one shared per-axis scale = one whole diamond (long, pointed both ends).
 -- Ray frame: X out along the ray, Y across it, Z = the back axis (layers stack in Z, never coplanar: no flicker).
--- ELEMS: seg ("spine" from the hub, "hook" bent outward from the spine's end), centre along it, length / width / thick, z, colour, base transparency
+-- ELEMS: seg (spine from the hub / hook bent outward from the spine's end / tip bent further), centre along it,
+-- length / width / thick, z, colour, base transparency
 local ELEMS = {
-	{ seg = "spine", c = 1.2, L = 2.5, W = 0.22, T = 0.05, z = -0.14, col = SPINE, tr = 0.2 },
-	{ seg = "hook", c = 0.95, L = 2.3, W = 0.7, T = 0.03, z = -0.07, col = GOLD, tr = 0.88 },
-	{ seg = "hook", c = 0.95, L = 2.0, W = 0.3, T = 0.04, z = 0, col = GOLD, tr = 0.5 },
-	{ seg = "tip", c = 0.9, L = 2.3, W = 0.85, T = 0.03, z = -0.07, col = GOLD, tr = 0.86 },
-	{ seg = "tip", c = 0.85, L = 1.9, W = 0.36, T = 0.04, z = 0, col = GOLD, tr = 0.42 },
-	{ seg = "tip", c = 1.0, L = 1.3, W = 0.13, T = 0.04, z = 0.07, col = WHITE, tr = 0.15 },
+	{ seg = "spine", c = 1.15, L = 3.2, W = 0.42, T = 0.05, z = -0.14, col = SPINE, tr = 0.1 },
+	{ seg = "hook", c = 1.0, L = 2.7, W = 0.5, T = 0.05, z = -0.05, col = GOLD, tr = 0.4 },
+	{ seg = "tip", c = 0.75, L = 2.6, W = 0.6, T = 0.04, z = 0.03, col = GOLD, tr = 0.3 },
+	{ seg = "tip", c = 0.95, L = 1.7, W = 0.2, T = 0.04, z = 0.1, col = WHITE, tr = 0.1 },
 }
 local SPINE_L, HOOK_L = 2.3, 1.75 -- the hook starts this far along the spine, the tip this far along the hook
 function NorthStarBig.Ray(parent: Instance)
 	local src = lib() and lib():FindFirstChild("Spark")
-	local t = src and src:FindFirstChild("NSB_Spark_ice")
-	if not t then return nil end
-	-- which local axis of the template is long / wide / thin (independent of its stored rotation)
-	local sz = t.Size
-	local ax = { { "X", sz.X }, { "Y", sz.Y }, { "Z", sz.Z } }
+	local tg, ti = src and src:FindFirstChild("NSB_Spark_gold"), src and src:FindFirstChild("NSB_Spark_ice")
+	if not (tg and ti) then return nil end
+	-- the whole diamond's extent (both parts share the origin) and which local axis is long / wide / thin
+	local E = Vector3.new(math.max(tg.Size.X, ti.Size.X), math.max(tg.Size.Y, ti.Size.Y), math.max(tg.Size.Z, ti.Size.Z))
+	local ax = { { "X", E.X }, { "Y", E.Y }, { "Z", E.Z } }
 	table.sort(ax, function(a, b) return a[2] > b[2] end)
 	local role = { [ax[1][1]] = "L", [ax[2][1]] = "W", [ax[3][1]] = "T" }
 	local vec = { L = Vector3.xAxis, W = Vector3.yAxis, T = Vector3.zAxis }
 	local rmap = CFrame.fromMatrix(Vector3.zero, vec[role.X], vec[role.Y]) -- Z = X x Y (a permutation can be left-handed; the diamond is symmetric)
 	local out = { parts = {}, rows = {}, scale = -1 }
 	for _, e in ELEMS do
-		local p = t:Clone()
-		p.Name = "NSB_Ray_" .. e.seg
-		p.Color, p.Material, p.Transparency = e.col, Enum.Material.Neon, 1
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
-		p.Parent = parent
 		local dims = { L = e.L, W = e.W, T = e.T }
-		table.insert(out.parts, p)
-		table.insert(out.rows, { p = p, e = e, size = Vector3.new(dims[role.X], dims[role.Y], dims[role.Z]) })
+		local k = Vector3.new(dims[role.X] / E.X, dims[role.Y] / E.Y, dims[role.Z] / E.Z)
+		for _, t in { tg, ti } do
+			local p = t:Clone()
+			p.Name = "NSB_Ray_" .. e.seg
+			p.Color, p.Material, p.Transparency = e.col, Enum.Material.Neon, 1
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
+			p.Parent = parent
+			table.insert(out.parts, p)
+			table.insert(out.rows, { p = p, e = e, size = t.Size * k })
+		end
 	end
 	-- spineCF / hookCF / tipCF: ray frames at the hub point, the hook's start and the tip's start; s = scale
 	function out.pose(spineCF: CFrame, hookCF: CFrame, tipCF: CFrame, s: number, alpha: number, cfs: { CFrame })

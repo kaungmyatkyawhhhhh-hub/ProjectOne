@@ -4,7 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
-Holder: worker lift-fx (founder: North Star wings v2 = thin star-ray claws, no lime/squares, own back fade, small fast vortexes) | Since: 2026-12-08 06:40 UTC | Status: WORKING | Doing: ~20 min: update_nsb_v2.luau, Play 3/4-back + front shots, save; then ping north-star
+Holder: worker lift-fx (founder: North Star wings v2 = thin star-ray claws, no lime/squares, own back fade, small fast vortexes) | Since: 2026-12-08 06:40 UTC | Status: DONE, saved v3170 (Edit, Test* clear, not published) | Done: wings v2 claws (red spine + gold blade tips), no halo, small fast vortexes, own wings 45% from behind; stand keeps them. Next: north-star may take it.
 Holder: worker store-design (founder v12v: NORTH STAR window proportions, preview hero, small Buy/Gift) | Since: 2026-12-08 07:05 UTC | Status: WAITING (after lift-vfx, north-star; north-star pings) | Doing: ~40 min: apply patch_v12v.lua (ready offline), Play 7 sizes + resize, shots 844/1920 vs today, save
 Holder: worker store-design (founder v12u) | Since: 2026-12-08 06:34 UTC | Status: DONE, saved v3167 (Edit, Test* clear, not published) | Done: one Buy (panel v3 slab + gift tile, cards = price bars), opaque NORTH STAR stats, 844 card art clears labels. Next: lift-vfx / north-star.
 Holder: worker north-star-pack (founder: gauntlet v2 to match the icon) | Since: 2026-12-08 06:07 UTC | Status: DONE 2026-12-08 06:32 UTC (saved v3166, Edit, Test* clear, not published; north-star is next) | Doing: -

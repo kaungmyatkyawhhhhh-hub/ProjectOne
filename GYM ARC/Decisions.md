@@ -3348,3 +3348,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** ns-gauntlets builds it (model-from-sheet, segmented, <=3k tris, client-only); lift-vfx wires the hook.
 - **Checked:** not yet.
 - **Don't:** run the dragon and the wings at the same time; let it cover the owner's own face.
+
+## 2026-12-08: North Star wings v2 = star-ray claws (worker lift-fx, founder review of v3160)
+- **Decision:** the 6 broad blades became 6 CLAWS: a red spine (#A3162B) bending twice outward into a gold blade tip with a white-hot core. Each stroke = a whole spark-streak diamond (NSB_Spark_gold middle + NSB_Spark_ice ends, cloned together and stretched per axis), 4 diamonds per claw, 48 parts for 6 claws. Fan +-38/70/104 deg, bladeScale 0.6, r0 0.7, sweepBack 0.08. No idle halo (crown flare only on bursts), "ice" = warm white #FFF1C8 everywhere, vortexes half size (0.42) and spin 4.2, bloom fainter. Your own claws: at most 45% from behind (camera look . body look). The stand mannequin keeps the wings.
+- **Reason:** founder: v1 read as lime paper leaves with hard white outlines, the grey notch squares looked like missing textures, from behind it was a yellow haze over the body, and the vortexes were big lollipops. Target: Blade Ball claws, with the body clear.
+- **Where:** `Shared.VFX.NorthStarBig` (vault `Art/NorthStarBig/NorthStarBig.luau`, update_nsb_v2.luau). Saved v3170.
+- **Checked:** Play front, front 3/4, 3/4 back, back, and the stand: `Art/NorthStarBig/play/v2/` (aura_v2_vs_bladeball.jpg, wings_v2_angles.mp4, v2_stand.jpg). Console clean.
+- **Don't:** stretch NSB_Spark_ice alone: it is only the two pointed ENDS, and gave floating arrowheads ("confetti", v2_before_fix_confetti.jpg). Don't let the rays sweep toward the camera or reach more than about 6 studs: the play camera ends up inside the fan.

@@ -25,12 +25,12 @@ NorthStarBig.__index = NorthStarBig
 
 local C = Color3.fromHex
 local GOLD, RED, ICE, WHITE = C("#FFD45A"), C("#E0263A"), C("#FFF1C8"), Color3.new(1, 1, 1) -- "ice" = warm white (no lime/teal)
-local SPINE = C("#6E0F1C")
+local SPINE = C("#A3162B") -- (Play 8 Dec: #6E0F1C vanished from behind, the claws read as loose shards)
 -- per colour region: colour + base transparency (light, never solid; owner 8 Dec: "the neon material is so bright")
 local LOOK = { gold = { GOLD, 0.7 }, white = { WHITE, 0.5 }, ice = { ICE, 0.7 }, red = { RED, 0.62 } } -- (Play 8 Dec: 0.3-0.55 read as solid yellow)
 local IMG = { halo = "rbxassetid://100313864898946", flare = "rbxassetid://73381503218353", bloom = "rbxassetid://88882361217312" }
 local SPEC = {
-	wingUp = 1.2, wingBack = 0.75, r0 = 0.9, bladeScale = 1.0, sweepBack = 0.22, hook = 0.32, tip = 0.42,
+	wingUp = 1.2, wingBack = 0.75, r0 = 0.7, bladeScale = 0.6, sweepBack = 0.08, hook = 0.32, tip = 0.42,
 	fan6 = { -100, -62, -26, 26, 62, 100 }, fan4 = { -88, -38, 38, 88 },
 	sway = 7, swayRate = 1.3, vortexX = 2.5, vortexUp = 0.1, vortexScale = 0.42, vortexSpin = 4.2,
 	flareSize = 7.5, maxOthers = 2, othersRange = 90,
@@ -79,9 +79,9 @@ end
 -- Ray frame: X out along the ray, Y across it, Z = the back axis (layers stack in Z, never coplanar: no flicker).
 -- ELEMS: seg ("spine" from the hub, "hook" bent outward from the spine's end), centre along it, length / width / thick, z, colour, base transparency
 local ELEMS = {
-	{ seg = "spine", c = 1.2, L = 2.5, W = 0.22, T = 0.05, z = -0.14, col = SPINE, tr = 0.2 },
-	{ seg = "hook", c = 0.95, L = 2.3, W = 0.7, T = 0.03, z = -0.07, col = GOLD, tr = 0.88 },
-	{ seg = "hook", c = 0.95, L = 2.0, W = 0.3, T = 0.04, z = 0, col = GOLD, tr = 0.5 },
+	{ seg = "spine", c = 1.2, L = 2.7, W = 0.26, T = 0.05, z = -0.14, col = SPINE, tr = 0.1 },
+	{ seg = "hook", c = 0.9, L = 2.3, W = 0.2, T = 0.05, z = -0.14, col = SPINE, tr = 0.1 }, -- the spine runs on through the hook: one stroke
+	{ seg = "hook", c = 1.05, L = 2.0, W = 0.32, T = 0.04, z = 0, col = GOLD, tr = 0.5 },
 	{ seg = "tip", c = 0.9, L = 2.3, W = 0.85, T = 0.03, z = -0.07, col = GOLD, tr = 0.86 },
 	{ seg = "tip", c = 0.85, L = 1.9, W = 0.36, T = 0.04, z = 0, col = GOLD, tr = 0.42 },
 	{ seg = "tip", c = 1.0, L = 1.3, W = 0.13, T = 0.04, z = 0.07, col = WHITE, tr = 0.15 },
@@ -305,5 +305,4 @@ end
 
 return NorthStarBig
 ]======]
-local ok = game.ReplicatedStorage.GymAssets.NorthStarBig.Spark:FindFirstChild("NSB_Spark_ice") ~= nil
-return "updated " .. #m.Source .. " chars; spark template " .. tostring(ok)
+return "updated " .. #m.Source
