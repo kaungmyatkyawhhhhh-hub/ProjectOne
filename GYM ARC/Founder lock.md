@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (founder: 3 boards client levitate + face cam; NORTH STAR mannequin pose + idle anim) | Since: 2026-12-08 16:24 UTC | Status: WORKING | Doing: StandV6Client boards + mannequin float/pose loop, client only, 2-client test
 Holder: worker plates (owner: white plate text + 100+ are rubber) | Since: 2026-12-08 16:17 UTC | Status: DONE, saved v3257 (not published) | Doing: done: white text on all plates + 100+ Rubber material; 412 world prop prints updated
 Holder: worker plates (founder: 120/140 high-contrast print) | Since: 2026-12-08 16:01 UTC | Status: DONE, saved v3253 (not published) | Doing: done: 120 black text + white edge, 140 white + dark edge (model + icon)
 Holder: worker plates (founder: re-render plate icons from new models + phone check) | Since: 2026-12-08 15:44 UTC | Status: DONE, saved v3252 (not published) | Doing: done: 14 plate icons re-rendered from new models (PlateArt.Images), phone check
