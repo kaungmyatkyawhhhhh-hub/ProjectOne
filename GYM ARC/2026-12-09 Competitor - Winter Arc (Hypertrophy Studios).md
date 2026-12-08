@@ -39,3 +39,45 @@ https://www.roblox.com/games/91590441719204/Winter-Arc. The owner flagged it: "t
 - They have **more players now with 6x fewer visits**: better retention or better current ads/recommendations.
 - Their hooks: filming yourself (a social/content-creator fantasy), food and elixirs, 1v1 battles.
 - Next step: play it (play-roblox skill) for 15 min as a new player, time the first minute, and list what makes kids stay and like it, compared with our first 10 min.
+
+## Playtest, first ~4 min as a new player (9 Dec, 01:58-02:02 local; screenshots in [[Screenshots/2026-12-09 Winter Arc playtest]])
+What really happened, in order:
+1. **0:00 Dream intro (00-04).** You START as a huge muscled body on a bench: "REPS 3 · 70 KG", click to lift, then "PR ATTEMPT 1 · 170 KG" with a camera REC overlay ("REC 00:02"), "LOCK IT OUT! (click as fast as you can)", then "POST IT → POST TO FLEXTOK". Then you wake up as "Skinny Beginner", 60.8 kg body weight. Your goal body is shown first, then taken away (the classic dream/flash-forward hook).
+2. **0:45 HUD (05-06).**
+   - Top left: a music player (phonk tracks: "PHONK SOMBRIO", "67 KID PHONK").
+   - Top right: FOLLOWERS 0/100 and BODY WEIGHT kg.
+   - Left: SHOP, INVITE FRIENDS, WINTER ARC PASS (a season pass, "ends in 54d", LVL 0), and a player card with $ money, FUEL kcal, PROTEIN g and a Stamina button.
+   - Right: PROFILE, REBIRTH, COSMETICS, POSES, FLEXTOK. Bottom: PHONE and BAG hotbar. A big red REC button. LIFT OFFS.
+   - A dark, flat, clean UI.
+3. **Coach Tony** talks in a top bar with a step counter (0/3 ... 18/100) and a Skip button. **Glowing arrows on the floor** lead to the machine, plus a "(follow the arrows)" line and a distance marker ("17 m").
+4. **1:30 First machine (09-12).** A side panel to add plates: +1 / +2.5 / +5 / +10 / +20 / +50 / +100 / +200 kg, each with a minus, and "Reset to 10 kg". The weight shows a **training zone**: 17 kg = "Endurance", 22 kg = "Strength" / "Hypertrophy". Bar choice: STANDARD BAR "up to 500 kg"; paid DIAMOND BAR (99 R$, no weight limit) and MEGA PUMP (9 R$, 2x growth + strength 15 min).
+5. **Each rep** shows a big "CHEST GROWING +1.51 cm" pop (a real-feeling measurement), +$1, and body weight going up (60.8 → 61.7 kg). FUEL and PROTEIN drain. Reps are slow (~1.5-2 s each; spamming clicks doesn't count).
+6. **Food system (20-22).** A warning "Low protein - muscle growth 75% slower". A Whey item was given into the hotbar. The coach says "You need FOOD. Go to TONY". A café counter with tables and food.
+7. **Machine info (22).** Floating over the bench: "Chest 100%, also grows Triceps 50%, Front Delts 40%, Upper Chest 20%".
+8. **Social:**
+   - You can **SPOT** another player's lift ("E Spot"); "Big_Vale10 stopped spotting you".
+   - Name tags show titles like "LIFT-OFF KING · Winter Arc Day1 · 4,699 followers · ENHANCED".
+   - "ARC DAY 2/3" tags.
+   - **LIFT-OFF BOSS** NPCs placed around the gym ("Old Man Stan 2/5", "Back Day Brad 3/5", "Coach Tony 5/5").
+   - A "Badge Awarded: First Rep".
+9. Copy check: the plate look is close to ours (coloured rubber bumpers with the game name, kg). They also use "LIFT-OFF" as a name for boss/lift battles (we have LIFT-OFF rounds). No stolen assets were seen.
+
+## What they do better than us (first minutes)
+- **Show the dream body first** (a cinematic PR on camera), then start skinny: a clear goal and a reason to grind.
+- **One clear fantasy:** gym influencer. Lift → record → post to FlexTok → gain followers (0/100 is your first bar). It gives a reason for the REC button, the titles and showing off.
+- **Feedback per rep that feels real:** "+1.51 cm chest", body weight in kg, money per rep.
+- **A simple guide:** floor arrows plus one coach line plus a step counter. Coach lines are only one short sentence.
+- **Light social layer from minute 1:** spotting other players, other players' follower counts and titles visible.
+- **Cheap, obvious first purchases next to the action:** Mega Pump 9 R$, Diamond Bar 99 R$, shown on the lift panel. That fits our "no sales" problem: our first buys aren't at the moment of lifting.
+- **Music player with phonk:** the gym-edit vibe kids know from TikTok.
+
+## Where we are stronger
+- Many more systems and content (gyms, trainers, genetics, North Star, events), a big world, and more visits/favourites.
+- Their tutorial forces a long food detour by minute 3; ours gets lifting faster.
+
+## Ideas worth testing in GYM ARC (each small)
+1. A 20-second "dream PR" intro: the player as a max-size body doing a record lift, then cut to a skinny start. One cutscene, skippable.
+2. A cm/kg growth pop per rep ("+1.5 cm CHEST") instead of only EXP numbers.
+3. A cheap 5-15 R$ boost button on the lift panel (like Mega Pump). This is honest monetization: a real timed boost.
+4. Spotting another player (social EXP bonus for both).
+5. A "followers" / show-off layer: record a lift clip, others react. A bigger feature; study first.
