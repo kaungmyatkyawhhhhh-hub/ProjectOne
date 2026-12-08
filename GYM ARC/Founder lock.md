@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (founder: NS round 2: serpent always curved, mannequin fixed build + power pose, buy-screen rainbow 1-slant, stock next to GONE IN) | Since: 2026-12-08 18:15 UTC | Status: WORKING | Doing: DragonAura path, AuraStandClient/StandV6Client mannequin, Kit.RainbowEdge, LimitedShop stock; Play 2 clients + phone
 Holder: funnels-fork new-player pass | Since: 2026-12-08 17:58 UTC | Status: DONE | Doing: saved v3284 (not published), Studio in Edit, Test* cleared; next: north-star
 Holder: armwrestle-ui | Since: 2026-12-08 17:46 UTC | Status: DONE (v3281 saved, Studio in Edit, Test* cleared) | Did: arm-wrestle camera cap/ray/floor clamp all opponents + GO TO stream wait
 Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads; leftovers) | Since: 2026-12-08 17:36 UTC | Status: DONE | Doing: saved v3277 (award pills off, idle bars Best, barbells live-checked); next armwrestle-ui
