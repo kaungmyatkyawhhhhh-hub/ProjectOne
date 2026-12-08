@@ -50,7 +50,7 @@ Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. 
 - No 3rd bay: there's no wall room. Door side: the 6-stud doorway gap leaves 0.15 studs. Window side: about 1.5 studs to the owner's plant (x ~31.2), then the TrashCan (34.4) and the GymCat bed (36.2). The shop is 18.3 studs wide, about 2x the old 9.3-stud desk.
 
 ## 3D sign (8 Dec, owner on the flat SurfaceGui plaque: "this is very placeholder"; saved v3207)
-- `build_dexsign.py` → DexSign.glb, Open Cloud Model **129613189871735**: 16 meshes, 6,578 tris. It has:
+- `build_dexsign.py` → DexSign.glb. v1 Open Cloud Model 129613189871735 (6,578 tris, broken letters); **live: v3 = 110251039196407 (4,713 tris, all RenderFidelity Precise)**. It has:
   - extruded LuckiestGuy letters "COACH DEX" with a gold face, an orange return and a dark outline layer;
   - a steel banner backer with pointed ends, a chamfered lighter-steel edge and hex bolts;
   - a red weight-plate emblem (rims, hub, hole, bolts) breaking the left edge;
@@ -73,3 +73,15 @@ Doorway frame at x 5.2: the shop's door-side edge at x 11.35 = 6.15 studs away. 
 - Groups: JarWall (Mo jars), TopShelf (held tubs), Fridge (held drinks), Plates (hall PlateTree clones), Dumbbells (hall rack pieces), CounterTop, PriceTags (kit bar5 + coin + price), RegisterScreen (menu_shop icon), BoxLogo.
 - Plates: clone `workspace.Gym.StarterGym.Props.PlateTree.PlateNN` (Print SurfaceAppearance). GymAssets.Plates show bare.
 - Shots: `shots/stock_front.jpg`, `stock_spawn.jpg`, `stock_counter_closeup.jpg`, `stock_plates_closeup.jpg`.
+
+## Sign letters fix (8 Dec, owner: letters looked shattered / holes)
+Causes found:
+1. **LOD.** Every sign MeshPart had RenderFidelity Automatic, so Roblox showed a decimated mesh at distance. All sign parts are now **Precise** (4.7k tris total, fine).
+2. **Font fill.** Blender's font fill made sliver triangles. The outline (curve `offset` 0.15) also crossed itself: 50 non-manifold edges and 14 flipped edges.
+   - Now `letters/extract_glyphs.py` (Blender) dumps the fill. `letters/clean_glyphs.py` (shapely) unions it into clean glyph polygons, makes the outline as a true `buffer(0.15)` and triangulates every cap with constrained Delaunay.
+   - `glyph_solid()` extrudes watertight solids (0 non-manifold edges).
+3. **Backfaces.** The old `panel()` extrude kept a duplicate face, and `make()` re-guessed normals on the open per-colour pieces. The steel backer's front came out back-facing, so Roblox culled it and brick showed through the letter holes.
+   - Now each primitive is oriented as its own closed solid before it is split by colour, and nothing is re-guessed afterwards.
+   - New gate in the build: a 361×61 grid of rays from the front must hit no back-facing face (11,895 hits, 0 back).
+
+Old version kept: `letters/build_dexsign_v1_fontfill.py`, `letters/DexSign_v1_fontfill.glb`, `ServerStorage.RemodelBackup.DexShop_8Dec.Sign_v1_fontfill`.

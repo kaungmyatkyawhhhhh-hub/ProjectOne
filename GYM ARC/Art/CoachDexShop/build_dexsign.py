@@ -25,9 +25,17 @@ COL = {k: hexc(v) for k, v in COL.items()}
 
 class Acc:
     def __init__(s): s.v, s.f = [], []
-    def add(s, verts, faces):
+    def add(s, verts, faces, orient=True):
+        if orient:  # v2: orient this closed primitive outward HERE (a guess on the open colour piece later flipped faces)
+            bm = bmesh.new(); vv = [bm.verts.new(tuple(v)) for v in verts]
+            for fc in faces:
+                try: bm.faces.new([vv[i] for i in fc])
+                except ValueError: pass
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            verts = [tuple(v.co) for v in bm.verts]; faces = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
         o = len(s.v); s.v += [tuple(v) for v in verts]; s.f += [tuple(i + o for i in fc) for fc in faces]
 A = {k: Acc() for k in COL}
+A["Hidden"] = Acc()
 
 def box(c, x0, x1, y0, y1, z0, z1):
     x0, x1 = min(x0, x1), max(x0, x1); y0, y1 = min(y0, y1), max(y0, y1); z0, z1 = min(z0, z1), max(z0, z1)
@@ -64,30 +72,70 @@ def dump_bm(bm, pick):
     """faces of a bmesh into accumulators; pick(normal) -> colour"""
     bm.normal_update()
     for f in bm.faces:
-        A[pick(f.normal)].add([v.co.copy() for v in f.verts], [tuple(range(len(f.verts)))])
+        A[pick(f.normal)].add([v.co.copy() for v in f.verts], [tuple(range(len(f.verts)))], orient=False)
 
 def panel(poly, yb, yf, chamfer, yc, face, bevel):
-    """a shaped panel: polygon (x,z) extruded from yb (back) to yf (front), then a chamfer inset ring to yc"""
+    """a shaped panel: polygon (x,z) from yb (back) to yf (front edge), a chamfer ring up to the inset front face at yc.
+    v2: built explicitly CLOSED (the old extrude kept a duplicate face and the steel front came out back-facing)."""
+    from mathutils.geometry import tessellate_polygon
     bm = bmesh.new()
-    vs = [bm.verts.new((x, yb, z)) for x, z in poly]
-    fb = bm.faces.new(vs)
-    bm.normal_update()
-    if fb.normal.y < 0: fb.normal_flip()          # back face looks +Y (to the wall)
-    ext = bmesh.ops.extrude_face_region(bm, geom=[fb], use_keep_orig=True)
-    fr = [e for e in ext["geom"] if isinstance(e, bmesh.types.BMFace)][0]
-    for v in fr.verts: v.co.y = yf
-    bm.normal_update()
-    if fr.normal.y > 0: fr.normal_flip()
-    # the original back face was consumed: rebuild it so the panel is closed
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.inset_region(bm, faces=[fr], thickness=chamfer, depth=0)
-    for v in fr.verts: v.co.y = yc
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    def pick(n):
-        if n.y < -0.97: return face
-        if n.y < -0.2: return bevel
+    P = [Vector((x, 0, z)) for x, z in poly]
+    cx = sum(p.x for p in P) / len(P); cz = sum(p.z for p in P) / len(P)
+    # inset polygon: move each corner inward along the bisector so both edges move by `chamfer`
+    n = len(P); IN = []
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]
+        def nrm(u, v):
+            d = (v - u).normalized(); m = Vector((-d.z, 0, d.x))
+            return m if m.dot(Vector((cx, 0, cz)) - u) > 0 else -m
+        n1, n2 = nrm(a, b), nrm(b, c); bis = (n1 + n2).normalized()
+        IN.append(b + bis * (chamfer / max(0.2, bis.dot(n1))))
+    back = [bm.verts.new((p.x, yb, p.z)) for p in P]
+    edge = [bm.verts.new((p.x, yf, p.z)) for p in P]
+    inner = [bm.verts.new((p.x, yc, p.z)) for p in IN]
+    tri = tessellate_polygon([[(p.x, p.z, 0) for p in P]])
+    for t in tri:
+        bm.faces.new([back[i] for i in t]); bm.faces.new([inner[i] for i in t])
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([back[i], back[j], edge[j], edge[i]])
+        bm.faces.new([edge[i], edge[j], inner[j], inner[i]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)   # closed solid: reliable
+    bad = sum(1 for e in bm.edges if not e.is_manifold)
+    print("PANEL", face, "non-manifold", bad)
+    def pick(nn):
+        if nn.y < -0.97: return face
+        if nn.y < -0.2: return bevel
         return face
     dump_bm(bm, pick); bm.free()
+
+GLYPHS = None
+def glyph_solid(key, yfront, depth, face, side):
+    """v2 letters (owner: letters looked shattered in game): clean shapely glyph polygons from letters/glyphs.json
+    (union of the font fill, constrained-Delaunay caps, true-offset outline), extruded into WATERTIGHT solids."""
+    global GLYPHS
+    import json
+    if GLYPHS is None: GLYPHS = json.load(open(os.path.join(HERE, "letters", "glyphs.json")))
+    bm = bmesh.new(); vmap = {}
+    def V(x, z, y):
+        k = (round(x, 5), round(z, 5), round(y, 5))
+        if k not in vmap: vmap[k] = bm.verts.new((x, y, z))
+        return vmap[k]
+    yb = yfront + depth
+    for p in GLYPHS[key]:
+        for t in p["tris"]:
+            for yy, order in ((yfront, t), (yb, t[::-1])):
+                try: bm.faces.new([V(a, b, yy) for a, b in order])
+                except ValueError: pass
+        for r in [p["ext"]] + p["holes"]:
+            for i in range(len(r)):
+                a, b = r[i], r[(i + 1) % len(r)]
+                try: bm.faces.new([V(a[0], a[1], yfront), V(a[0], a[1], yb), V(b[0], b[1], yb), V(b[0], b[1], yfront)])
+                except ValueError: pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bad = sum(1 for e in bm.edges if not e.is_manifold)
+    print("GLYPH", key, "faces", len(bm.faces), "non-manifold edges", bad)
+    dump_bm(bm, lambda n: face if n.y < -0.9 else ("Hidden" if n.y > 0.9 else side)); bm.free()
 
 def text_mesh(body, font, height, maxw, cx, cz, yfront, depth, offset=0.0, bevel=0.0, size=None):
     """extruded text facing -Y, front at yfront, back at yfront + depth; returns the bmesh (world coords)"""
@@ -141,12 +189,8 @@ def build():
         ycyl("Bolt", ex + 0.72 * math.cos(a) * 0 + 1.25 * math.cos(a), ez + 1.25 * math.sin(a), -2.5, -2.6, 0.09, 6)
     # the letters: gold face + orange return, a dark outline layer just behind them
     cx = (TX0 + TX1) / 2
-    bm, w, h, ts = text_mesh("COACH DEX", FONT_TITLE, 1.85, TX1 - TX0, cx, ZM - 0.02, -2.72, 0.42, bevel=0.0)
-    dump_bm(bm, lambda n: "LetterFace" if n.y < -0.9 else "LetterSide"); bm.free()
-    bm, _, _, _ = text_mesh("COACH DEX", FONT_TITLE, 1.85, TX1 - TX0, cx, ZM - 0.02, -2.5, 0.22, offset=0.15, size=ts)
-    # scale the outline to the letters' size (the offset makes it bigger), recentre is done in text_mesh
-    dump_bm(bm, lambda n: "LetterOutline"); bm.free()
-    print("TITLE w %.2f h %.2f" % (w, h))
+    glyph_solid("title", -2.72, 0.42, "LetterFace", "LetterSide")
+    glyph_solid("title_outline", -2.5, 0.22, "LetterOutline", "LetterOutline")
     # marquee bulbs + sockets along the straight top and bottom edges (skip the rod clamps)
     n = 0
     for zrow in (ZT - 0.2, ZB + 0.2):
@@ -174,10 +218,7 @@ def build():
         zcyl("Rod", x, -2.1, s["z1"] - 0.05, ZB + 0.05, 0.05, 6)
     for x in (s["x0"] + 0.32, s["x1"] - 0.32):
         ycyl("Bolt", x, (s["z0"] + s["z1"]) / 2, -2.24, -2.33, 0.08, 6)
-    bm, w2, h2, _ = text_mesh("PLATES \u00b7 SUPPLEMENTS \u00b7 GEAR", FONT_SUB, 0.44, s["x1"] - s["x0"] - 1.1,
-                            (s["x0"] + s["x1"]) / 2, (s["z0"] + s["z1"]) / 2, -2.36, 0.12)
-    dump_bm(bm, lambda n: "SubFace" if n.y < -0.9 else "SubSide"); bm.free()
-    print("SUB w %.2f h %.2f" % (w2, h2))
+    glyph_solid("sub", -2.36, 0.12, "SubFace", "SubSide")
 
 RODS = (-3.9, 5.2)
 
@@ -186,7 +227,6 @@ def make(sc, name, acc):
     me = bpy.data.meshes.new("SG_" + name); me.from_pydata(acc.v, [], acc.f); me.validate()
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
     o = bpy.data.objects.new("SG_" + name, me); o["dex_part"] = "sign"
@@ -201,9 +241,22 @@ def main():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     sc = bpy.context.scene
     build()
-    objs = [make(sc, k, a) for k, a in A.items() if a.v]
+    objs = [make(sc, k, a) for k, a in A.items() if a.v and k != "Hidden"]
     tot = sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
     print("PARTS", len(objs), "TRIS", tot)
+    from mathutils.bvhtree import BVHTree
+    allv, allf = [], []
+    for o in objs:
+        off = len(allv); allv += [v.co.copy() for v in o.data.vertices]; allf += [[i + off for i in p.vertices] for p in o.data.polygons]
+    bvh = BVHTree.FromPolygons(allv, allf)
+    hits = back = 0
+    for ix in range(-180, 181):
+        for iz in range(100, 161):
+            loc, nrm, idx, d = bvh.ray_cast(Vector((ix * 0.05, -20, iz * 0.1)), Vector((0, 1, 0)))
+            if loc is None: continue
+            hits += 1
+            if nrm.y > 0.3 and abs(nrm.x) < 0.8 and abs(nrm.z) < 0.8: back += 1  # side grazes of thin rods excluded
+    print("FRONT RAY GATE hits", hits, "back-facing", back)
     os.makedirs(os.path.join(HERE, "gate"), exist_ok=True)
     cam = bpy.data.objects.new("GateCam", bpy.data.cameras.new("GateCam")); sc.collection.objects.link(cam); sc.camera = cam
     sc.render.engine = "BLENDER_WORKBENCH"; sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "MATERIAL"

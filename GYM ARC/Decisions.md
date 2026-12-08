@@ -3619,3 +3619,21 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** HeaderGui Single/Pack; StandV6Client applyDrop (rich price, light tile strokes); BoardHero Tag; Stats group label.
 - **Checked:** icon files in `Art/NorthStarStand/icons_gl/`. Aura icon has no muscled figure: there's no body mesh in the vault, and the stand mannequin in Studio Play is a copy of the test account's avatar (sweater, not muscled), so the dragon + star carries the aura instead.
 - **Don't:** put full card art back in the header tiles, or a thick neon frame on them.
+
+## 2026-12-08: Coach Dex sign letters rebuilt as clean watertight solids, RenderFidelity Precise (owner: letters looked shattered, worker dex-shop, saved v3215)
+- **Decision:** the sign mesh is v3 (asset 110251039196407).
+  - Letters come from shapely-cleaned glyph polygons (union of the font fill, constrained-Delaunay caps, a true buffer outline), extruded as closed solids.
+  - Panels are built explicitly closed.
+  - Every sign MeshPart is RenderFidelity Precise.
+- **Reason:** three faults together gave the "shattered" look.
+  - Automatic LOD decimated the mesh at distance.
+  - The font-fill slivers and a self-crossing offset outline left jagged edges.
+  - The steel backer's front face was back-facing, so Roblox culled it and brick showed through the letter holes. The cause: the old extrude kept a duplicate face, then normals were re-guessed on open per-colour pieces.
+- **Where:** `Art/CoachDexShop/build_dexsign.py`, `Art/CoachDexShop/letters/` (extract_glyphs.py, clean_glyphs.py, glyphs.json, v1 backups), shots `Art/CoachDexShop/shots/sign_v3_*.jpg`.
+- **Checked:**
+  - Blender: 0 non-manifold edges per glyph solid; the front ray gate (11,895 rays) hit 0 back-facing faces.
+  - Play: clean at 5, 15 and 30 studs and from a steep side angle.
+- **Don't:**
+  - Never run `recalc_face_normals` on an open per-colour piece. Orient each closed primitive first, then split by colour.
+  - Never use the Blender curve `offset` for outlines (it self-crosses); use shapely `buffer`.
+  - Signs and text meshes are always RenderFidelity Precise.
