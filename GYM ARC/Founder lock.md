@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: payer-conversion (slot 9: Christmas Pass install + tests) | Since: 2026-12-08 21:39 UTC | Status: WORKING | Doing: apply xpass install script, Play tests (quests, claims, Holiday Pass, capstones), phone/PC shots, save
 Holder: funnels-fork future-you intro (queue slot 8) | Since: 2026-12-08 21:22 UTC | Status: DONE (2026-12-08 21:39 UTC) | Did: FutureYouIntro + Prefetch, 4 fresh runs (watched/skip/phone/timing) + video; saved v3323, Edit, Test*/FreshPlayer cleared, not published. Next: payer-conversion (slot 9, Christmas Pass)
 Holder: store-pass-hero (slot 7) | Since: 2026-12-08 21:13 UTC | Status: DONE (2026-12-08 21:22 UTC) | Did: undo Starter test grant (rongstrix save, owner OK), instant pass grant + VIP deal gate, render rig tested; saved v3318, Edit, Test* clear, not published. Art batch needs another hold. Next: funnels-fork (intro)
 Holder: clean-vibey (slot 6: holds 2+3) | Since: 2026-12-08 20:58 UTC | Status: DONE | saved v3316, Edit, Test* clear, sim reset, not published. Next: store-pass-hero (slot 7, art)
