@@ -64,10 +64,8 @@ do
 	if string.find(s, "northStarCentre", 1, true) then table.insert(log, "Config: already") else
 		local i, j = string.find(s, "LiftFX.ByAura = ", 1, true)
 		assert(i, "Config: ByAura line missing")
-		local eol = string.find(s, "
-", j, true)
-		s = s:sub(1, eol) .. 'LiftFX.northStarCentre = "wings" -- (8 Dec) "wings" = NorthStarBig claws | "dragon" = the serpent dragon (ns-gauntlets) replaces them
-' .. s:sub(eol + 1)
+		local eol = string.find(s, "\n", j, true)
+		s = s:sub(1, eol) .. 'LiftFX.northStarCentre = "wings" -- (8 Dec) "wings" = NorthStarBig claws | "dragon" = the serpent dragon (ns-gauntlets) replaces them\n' .. s:sub(eol + 1)
 		m.Source = s
 		table.insert(log, "Config: added northStarCentre")
 	end

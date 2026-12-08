@@ -3359,3 +3359,20 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 ## 8 Dec 2026: North Star stand swirl stars + discs (north-star, v3171)
 - **Decision:** the two big swirl stars are bright gold Neon (FFD45A x0.9) with a small warm PointLight (they were dimmed to 0.26 with every Neon part in the v6 build and read as brown cut-outs); the swirl discs are deep Christmas red (C8102E x0.55, T0.35) with a smaller white core (T0.55) and red-to-white particles (were washed-out pink). Their NeonOrig is renamed SwirlOrig so StandV6Client's drop-colour repaint leaves them alone. Patch: `Art/NorthStarStand/v7/patch_v7_swirl.luau`.
 - **Checked:** Play, front + star close-up (`play/v7move/swirl_*`). Boards still read in front.
+
+## 2026-12-08: North Star serpent dragon v1 built (worker ns-gauntlets, saved v3173)
+- **Decision:** the dragon replaces the wings. Config.LiftFX.northStarCentre = "dragon", so NorthStarBig builds no claws. It is a 14-piece segmented MeshPart dragon (Head, Seg01-12, Tail; 2,878 tris; template ReplicatedStorage.GymAssets.NorthStarDragon). The client module Shared.VFX.DragonAura makes it follow its path around the player.
+  - Idle: a 7 s helix coil that dips and tightens on the camera side, so it never covers the owner's face.
+  - Rep: a 4x surge.
+  - Crit: a rising spiral over the head with a roar light flash.
+  - The local player's dragon updates every frame; other players' at 30 Hz. Hidden past 60 studs and on graphics quality below 3.
+- **Reason:** the owner said "wanna make north star have like a creature, like a north star serpent dragon".
+- **Where:** `Art/NorthStarDragon/` (build_dragon.py, gate_iou.py, DragonAura.luau, sheet/, gate/). In Studio: StarterPlayerScripts.DragonAuraClient.
+- **Checked:** Play on the muscled avatar, the stand mannequin and a thin default R15 dummy (gate/play/*.mp4). Silhouette IoU against the sheet: side 0.85 (body 0.90, head 0.75), top 0.74. The sheet's top view doesn't match its side view.
+- **Don't:**
+  - Don't drop the FLIP: the 3D Importer brings the meshes in facing +Z.
+  - Don't call DragonAura from MCP Client execute_luau: it gets a separate require copy. Use the workspace attribute TestDragon instead.
+- **Still owed:**
+  - IoU 0.90 on the head;
+  - a video next to a Blade Ball creature aura;
+  - a phone frame-time check (Studio ran at about 47 fps overall).
