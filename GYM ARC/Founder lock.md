@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (founder: admin panel better + updated; side column order bug) | Since: 2026-12-08 17:04 UTC | Status: WORKING | Doing: AdminService tools + kit UI rebuild, side column fixed order
 Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: DONE, saved v3267 (Edit, Test* clear, not published) | Done: GymBannerClient (gym name + x<mult> GAINS from config, 2 s, TopClaim-gated). Next: plates-too-heavy.
 Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Since: 2026-12-08 17:01 UTC | Status: WAITING (founder order: after north-star, ui-polish, store-pass-hero) | Doing: PlateTiers gateExp x2 + GainsPerTier 1.9, Machines plate step gains; Play fresh + late save
 Holder: worker gym-banner (founder: gym entry banner x GAINS) | Since: 2026-12-08 16:59 UTC | Status: WORKING | Doing: gym entry banner (GymBannerClient) + Starter->Pro test
