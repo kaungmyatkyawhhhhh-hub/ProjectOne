@@ -3550,3 +3550,28 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't delete the hidden Counter part (GO TO uses it).
   - Don't move the owner's pendant lamp in front of the sign (owner layout).
   - The Gemini sheet + silhouette gate are still owed when Chrome is back.
+
+## 2026-12-08: North Star dragon v3b = glowing blade edges + phone budget (founder, worker ns-gauntlets, saved v3205)
+- **Decision:**
+  - **Edges:** one Neon mesh, `Head_Edge` (colour 255,244,222), made of thin 3-sided strips along the top edge of each mane blade (from 30% of the blade to the tip) and along the horns. It follows the Head piece. Blender `build_dragon_v3.py` EDGES; asset 116794429880071.
+  - **LOD (DragonAura):**
+    - your own dragon runs every frame with full detail;
+    - other players' dragons run at 30 Hz with edges and trail inside 30 studs of the camera, at 12 Hz with edges and trail off out to 60 studs, and are hidden past 60.
+  - **CPU fixes:**
+    - spark parts are pooled per dragon, not Cloned and Destroyed;
+    - placing the pieces walks the path once, not once per piece;
+    - path points are at least 0.08 studs apart;
+    - the quality setting is read once a second;
+    - other players' bodies are measured every 5 s, yours every 2 s.
+  - **On-device guard:** `DragonAura.StepMs` is the smoothed CPU cost of the whole step. Over `BUDGET_MS` 1.0 on the device itself, spark emission scales down to as low as 30%.
+- **Reason:** the founder asked for glowing blade edges and a phone budget with 6 dragons on screen, plus LOD and a hide past 60 studs.
+- **Checked (Studio Play, bench `Art/NorthStarDragon/bench_6dragons.luau`, 6 test rigs at 0/8/14/22/35/50 studs + the game's own):**
+  - step CPU for 6 rigs: 0.54 ms before the fixes, 0.38 ms after. Your own dragon alone went 0.33 → 0.23 ms. Each other dragon costs about 0.04 ms near, 0.025 ms far and nearly 0 hidden.
+  - Phone estimate (×4) is 1.5 ms. The guard keeps a real slow phone under budget by thinning the sparks.
+  - Frame time: 17.5 ms baseline vs 18.5 ms with 7 dragons (Studio PC).
+  - Edges are on for the 5 near or own rigs and off for the 35 and 50 stud rigs.
+  - Edge close-ups: `Art/NorthStarDragon/gate/play/v3b_edges_close.jpg` and `v3b_edges_side.jpg`.
+- **Don't:**
+  - don't measure the bench with the menu up (the camera is 70 studs away and every rig is hidden, so it reads a fake 0.03 ms);
+  - don't call `DragonAura.Init()` from a test console;
+  - don't go back to Clone/Destroy per spark.

@@ -84,20 +84,24 @@ type Rig = {
 -- ---------- sharp spark VFX (mesh shards) ----------
 local SPARK_MAX = 90
 local GOLD, WHITE, MINT, RED = Color3.fromRGB(255, 214, 90), Color3.fromRGB(255, 250, 240), Color3.fromRGB(150, 255, 210), Color3.fromRGB(235, 30, 45)
-type Spark = { part: BasePart, pos: Vector3, vel: Vector3, rot: CFrame, spin: Vector3, age: number, life: number, base: Vector3, grow: boolean }
+type Spark = { part: BasePart, pos: Vector3, vel: Vector3, rot: CFrame, spin: Vector3, age: number, life: number, base: Vector3, grow: boolean, pool: { BasePart } }
+local BUDGET_MS = 1.0 -- on-device CPU budget for ALL dragons; over it, spark emission scales down (to 30% min)
+local LOAD = 1
+local POOL_MAX = 40 -- dead spark parts kept per dragon for reuse (Clone + Destroy per spark was most of the CPU)
 local sparks: { Spark } = {}
 
 local function spark(r: any, pos: Vector3, vel: Vector3, color: Color3, size: number, life: number, grow: boolean?)
 	local tpl = r.sparkTpl
 	if not tpl or #sparks >= SPARK_MAX then return end
-	local p = tpl:Clone()
+	r.pool = r.pool or {}
+	local p = table.remove(r.pool) or tpl:Clone()
 	p.Color = color
 	p.Transparency = 0
 	local base = r.sparkBase * (size / math.max(r.sparkBase.Y, 0.01))
 	p.Size = base
-	p.Parent = r.model
+	if p.Parent ~= r.model then p.Parent = r.model end
 	table.insert(sparks, {
-		part = p, pos = pos, vel = vel, age = 0, life = life, base = base, grow = grow == true,
+		part = p, pos = pos, vel = vel, age = 0, life = life, base = base, grow = grow == true, pool = r.pool,
 		rot = CFrame.Angles(math.random() * 6.28, math.random() * 6.28, math.random() * 6.28),
 		spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 14,
 	})
@@ -110,7 +114,12 @@ local function stepSparks(dt: number)
 		local s = sparks[i]
 		s.age += dt
 		if s.age >= s.life or not s.part.Parent then
-			s.part:Destroy()
+			if s.part.Parent and #s.pool < POOL_MAX then
+				s.part.Transparency = 1
+				table.insert(s.pool, s.part)
+			else
+				s.part:Destroy()
+			end
 			table.remove(sparks, i)
 			continue
 		end
@@ -131,7 +140,7 @@ local function emit(r: any, dt: number)
 	-- tail star: gold + white sparks streaming back off the tip
 	local tg = r.tailGlow
 	if tg then
-		r.emitTail += dt * (r.surge > 0 and 40 or 16)
+		r.emitTail += dt * (r.surge > 0 and 40 or 16) * LOAD
 		local back = (r.pieces[n].Position - r.pieces[n - 1].Position)
 		back = back.Magnitude > 1e-3 and back.Unit or Vector3.yAxis
 		while r.emitTail >= 1 do
@@ -144,7 +153,7 @@ local function emit(r: any, dt: number)
 	-- whisker tips: mint sparks
 	local hg = r.headGlow
 	if hg then
-		r.emitWh += dt * (r.surge > 0 and 24 or 9)
+		r.emitWh += dt * (r.surge > 0 and 24 or 9) * LOAD
 		while r.emitWh >= 1 do
 			r.emitWh -= 1
 			local tip = hg.CFrame * ((math.random() < 0.5 and r.tipA or r.tipB) * s)
@@ -170,6 +179,8 @@ local rigs: { [Model]: Rig } = {}
 local conn: RBXScriptConnection? = nil
 
 -- body size in root space, from the character's visible parts (muscle meshes included), every 2 s
+local CORNERS = { Vector3.new(1, 1, 1), Vector3.new(-1, 1, 1), Vector3.new(1, -1, 1), Vector3.new(1, 1, -1),
+	Vector3.new(-1, -1, 1), Vector3.new(-1, 1, -1), Vector3.new(1, -1, -1), Vector3.new(-1, -1, -1) }
 local function measure(r: Rig)
 	local root = r.root
 	local inv = root.CFrame:Inverse()
@@ -178,8 +189,7 @@ local function measure(r: Rig)
 		if d:IsA("BasePart") and d ~= root and d.Transparency < 1 and not d:FindFirstAncestorOfClass("Accessory") then
 			local c = inv * d.CFrame
 			local h = d.Size / 2
-			for _, s in { Vector3.new(1, 1, 1), Vector3.new(-1, 1, 1), Vector3.new(1, -1, 1), Vector3.new(1, 1, -1),
-				Vector3.new(-1, -1, 1), Vector3.new(-1, 1, -1), Vector3.new(1, -1, -1), Vector3.new(-1, -1, -1) } do
+			for _, s in CORNERS do
 				local p = c * (h * s)
 				lo, hi = lo:Min(p), hi:Max(p)
 			end
@@ -259,7 +269,7 @@ end
 local function push(r: Rig, p: Vector3)
 	local n = #r.hist
 	local d = n > 0 and (r.dist[n] + (p - r.hist[n]).Magnitude) or 0
-	if n > 0 and (p - r.hist[n]).Magnitude < 0.02 then return end
+	if n > 0 and (p - r.hist[n]).Magnitude < 0.08 then return end
 	table.insert(r.hist, p)
 	table.insert(r.dist, d)
 	-- trim the tail of the path once it is longer than the whole dragon + margin
@@ -271,28 +281,31 @@ local function push(r: Rig, p: Vector3)
 end
 
 -- the point on the path `back` studs behind the newest point, and the path direction there
-local function sample(r: Rig, back: number): (Vector3, Vector3)
+local function sample(r: Rig, back: number, j: number?): (Vector3, Vector3, number)
 	local n = #r.hist
 	local want = r.dist[n] - back
-	for i = n, 2, -1 do
+	for i = math.min(j or n, n), 2, -1 do
 		if r.dist[i - 1] <= want then
 			local a, b = r.hist[i - 1], r.hist[i]
 			local f = (want - r.dist[i - 1]) / math.max(r.dist[i] - r.dist[i - 1], 1e-4)
-			return a:Lerp(b, f), (b - a).Unit
+			return a:Lerp(b, f), (b - a).Unit, i
 		end
 	end
 	local a, b = r.hist[1], r.hist[math.min(2, n)]
 	local dir = (b - a).Magnitude > 1e-4 and (b - a).Unit or Vector3.zAxis
-	return a - dir * (r.dist[1] - want), dir
+	return a - dir * (r.dist[1] - want), dir, 2
 end
 
 local function place(r: Rig)
 	local rootCF = CFrame.new(r.root.Position) * CFrame.fromEulerAnglesYXZ(0, select(2, r.root.CFrame:ToEulerAnglesYXZ()), 0)
 	local n = #r.pieces
 	local parts = table.create(n + #r.followers) :: { BasePart }
+	local j = #r.hist
 	local cfs = table.create(n + #r.followers) :: { CFrame }
 	for i, p in r.pieces do
-		local pos, dir = sample(r, r.arcs[i] * r.scale)
+		if i > 1 and r.arcs[i] < r.arcs[i - 1] then j = #r.hist end -- (arcs grow head -> tail; reset if not)
+		local pos, dir
+		pos, dir, j = sample(r, r.arcs[i] * r.scale, j)
 		local out = Vector3.new(pos.X, 0, pos.Z)
 		out = out.Magnitude > 1e-3 and out.Unit or Vector3.xAxis
 		local up = (out - dir * out:Dot(dir))
@@ -328,11 +341,13 @@ local function setVisible(r: Rig, on: boolean)
 	r.model.Parent = on and fxFolder() or nil
 end
 
+local qAt, qVal = -1, 10
 local function step(dt: number)
 	local t0 = os.clock()
 	debug.profilebegin("DragonAura")
 	local cam = workspace.CurrentCamera
-	local q = quality()
+	if t0 - qAt > 1 then qAt, qVal = t0, quality() end
+	local q = qVal
 	for ch, r in rigs do
 		if not ch.Parent or not r.root.Parent then
 			DragonAura.Detach(ch)
@@ -352,7 +367,7 @@ local function step(dt: number)
 		if not r.isLocal and r.acc < (near and 1 / 30 or 1 / FAR_HZ) then continue end
 		local h = r.acc
 		r.acc = 0
-		if os.clock() - r.measuredAt > 2 then measure(r) end
+		if os.clock() - r.measuredAt > (r.isLocal and 2 or 5) then measure(r) end
 		r.t += h
 		local mul = 1
 		if r.surge > 0 then
@@ -399,6 +414,7 @@ local function step(dt: number)
 	debug.profileend()
 	-- CPU cost of the whole step (all rigs + sparks), ms, smoothed: the phone-budget check reads this
 	DragonAura.StepMs = DragonAura.StepMs * 0.95 + (os.clock() - t0) * 1000 * 0.05
+	LOAD = math.clamp(BUDGET_MS / math.max(DragonAura.StepMs, 1e-3), 0.3, 1)
 end
 
 function DragonAura.Attach(character: Model, isLocal: boolean?)

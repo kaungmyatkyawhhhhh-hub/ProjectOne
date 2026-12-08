@@ -1,0 +1,46 @@
+[
+ {
+  "old_string": "local function sample(r: Rig, back: number): (Vector3, Vector3)\n\tlocal n = #r.hist\n\tlocal want = r.dist[n] - back\n\tfor i = n, 2, -1 do",
+  "new_string": "local function sample(r: Rig, back: number, j: number?): (Vector3, Vector3, number)\n\tlocal n = #r.hist\n\tlocal want = r.dist[n] - back\n\tfor i = math.min(j or n, n), 2, -1 do"
+ },
+ {
+  "old_string": "\t\t\treturn a:Lerp(b, f), (b - a).Unit\n",
+  "new_string": "\t\t\treturn a:Lerp(b, f), (b - a).Unit, i\n"
+ },
+ {
+  "old_string": "\treturn a - dir * (r.dist[1] - want), dir\nend",
+  "new_string": "\treturn a - dir * (r.dist[1] - want), dir, 2\nend"
+ },
+ {
+  "old_string": "\t\tlocal pos, dir = sample(r, r.arcs[i] * r.scale)\n",
+  "new_string": "\t\tif i > 1 and r.arcs[i] < r.arcs[i - 1] then j = #r.hist end -- (arcs grow head -> tail; reset if not)\n\t\tlocal pos, dir\n\t\tpos, dir, j = sample(r, r.arcs[i] * r.scale, j)\n"
+ },
+ {
+  "old_string": "\tlocal parts = table.create(n + #r.followers) :: { BasePart }\n",
+  "new_string": "\tlocal parts = table.create(n + #r.followers) :: { BasePart }\n\tlocal j = #r.hist\n"
+ },
+ {
+  "old_string": "if n > 0 and (p - r.hist[n]).Magnitude < 0.02 then return end",
+  "new_string": "if n > 0 and (p - r.hist[n]).Magnitude < 0.08 then return end"
+ },
+ {
+  "old_string": "\tlocal q = quality()\n\tfor ch, r in rigs do",
+  "new_string": "\tif t0 - qAt > 1 then qAt, qVal = t0, quality() end\n\tlocal q = qVal\n\tfor ch, r in rigs do"
+ },
+ {
+  "old_string": "local function step(dt: number)\n",
+  "new_string": "local qAt, qVal = -1, 10\nlocal function step(dt: number)\n"
+ },
+ {
+  "old_string": "if os.clock() - r.measuredAt > 2 then measure(r) end",
+  "new_string": "if os.clock() - r.measuredAt > (r.isLocal and 2 or 5) then measure(r) end"
+ },
+ {
+  "old_string": "\t\t\tfor _, s in { Vector3.new(1, 1, 1), Vector3.new(-1, 1, 1), Vector3.new(1, -1, 1), Vector3.new(1, 1, -1),\n\t\t\t\tVector3.new(-1, -1, 1), Vector3.new(-1, 1, -1), Vector3.new(1, -1, -1), Vector3.new(-1, -1, -1) } do",
+  "new_string": "\t\t\tfor _, s in CORNERS do"
+ },
+ {
+  "old_string": "local function measure(r: Rig)\n",
+  "new_string": "local CORNERS = { Vector3.new(1, 1, 1), Vector3.new(-1, 1, 1), Vector3.new(1, -1, 1), Vector3.new(1, 1, -1),\n\tVector3.new(-1, -1, 1), Vector3.new(-1, 1, -1), Vector3.new(1, -1, -1), Vector3.new(-1, -1, -1) }\nlocal function measure(r: Rig)\n"
+ }
+]
