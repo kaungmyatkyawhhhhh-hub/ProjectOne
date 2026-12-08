@@ -15,16 +15,9 @@ S = 1024
 
 
 def background(c):
-    c = np.array(c, np.float32)
-    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    d = np.hypot((x - 256) / 360, (y - 210) / 330)
-    base = np.array([10, 12, 18], np.float32)
-    bg = base[None, None] + c[None, None] * (0.10 + 0.55 * np.clip(1 - d, 0, 1) ** 1.6)[..., None]
-    core = np.clip(1 - d / 0.45, 0, 1) ** 2
-    bg = bg * (1 - core[..., None] * 0.30) + 255 * core[..., None] * 0.30
-    # soft vignette to the corners
-    v = np.clip(1 - np.hypot((x - 256) / 300, (y - 256) / 300) ** 2 * 0.35, 0.55, 1)
-    return Image.fromarray(np.clip(bg * v[..., None], 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    # (9 Dec r2) the same look as cards_v8.background, scaled to S (v7 had the glow at 512-px coordinates: a blob top-left)
+    from cards_v8 import background as bg8
+    return bg8(c)
 
 
 def card(name, col, crop=(718, 175, 600), frame="bust"):
