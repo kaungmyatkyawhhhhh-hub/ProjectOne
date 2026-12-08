@@ -81,7 +81,7 @@ def forged_pattern(lb, hexcol):
     if lb <= 220:      # speckle: fine colour specks + a few bigger chips
         f = _field(lb, ((300, 0.8, 1.0), (900, 0.5, 0.5)))
         return _black_where(_cut(f, 0.70))
-    f = _field(lb, ((38, 1.4, 1.0), (120, 1.0, 0.3), (500, 0.6, 0.08)))   # camo: big soft-cornered blobs
+    f = _field(lb, ((64, 2.2, 1.0), (160, 1.4, 0.3), (500, 0.6, 0.06)))   # camo: big soft-cornered blobs
     return _black_where(_cut(f, 0.55))
 FORGED_DARK_INK = ()
 GRIP_SPECK = {180: (255, 58, 78), 200: (120, 214, 255), 220: (160, 110, 255)}  # the FITNESS band: ruby / ice / violet
