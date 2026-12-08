@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 04:57 UTC | Status: WORKING | Doing: ~20 min: Climb STEP tags kit art, glow+outline, prize-icon nodes, 4 sweep rows, 1920+844 shots, save
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 04:54 UTC | Status: WAITING (after plates-vip, north-star v7, lift-fx) | Doing: ~30 min: AdventClient STEP tags to kit slant art, selected-card glow, 4 sweep rows, phone close-up, save
 Holder: worker plates-vip (plate cards: no weight pill, PlateArt pill optional + single outline, drawn requirement ticks; main session: before north-star v7) | Since: 2026-12-08 04:54 UTC | Status: DONE, saved v3141 (Edit, Test* clear, not published) | Done: no pill on shop cards, PlateArt pill optional + single outline, drawn requirement icons. Next in queue (christmas-saturday) may take it.
 Holder: worker north-star (North Star aura fix, owner "why my aura look so bad", then stand v7 move/GL match) | Since: 2026-12-08 05:00 UTC | Status: WAITING (after plates-vip + great-xmas-event ~20 min) | Doing: ~15 min aura before/after + ~60 min v7, save
