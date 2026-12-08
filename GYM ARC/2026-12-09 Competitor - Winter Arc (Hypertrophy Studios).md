@@ -124,3 +124,62 @@ What really happened, in order:
   - an "everything" bundle anchor;
   - more 5-25 R$ consumables that fit our systems.
 - **Honest limits:** don't copy their exact items. Revenue comes from traffic times conversion. They have about 10x our players.
+
+## Full-screen scan (owner shot 12, 1920x1080, 9 Dec)
+
+### HUD, piece by piece
+| Where | What | Style |
+|---|---|---|
+| Top left | Music player: headphone button, round disc art, track name ("Fart Meme", "Now playing"), prev / pause / next, a thin white volume slider | Flat dark glass, white text, no outline |
+| Top centre | JOIN GROUP button with a small green FREE tag | Dark glass, thin green outline; always on |
+| Left, upper | Quest card: "Beat Four-Eyes Felix · In Lift Offs", reward box "+$100", a thin bar, "Rush in 33:52 (2x cash)" | Dark card, thin gold outline, gold text for the timer |
+| Left, middle | INVITE FRIENDS (yellow, "+5%" tag) and a big SHOP button (dark, gold outline, gold Robux icon) | The only big button on the left |
+| Bottom left | Season pass card: snowflake icon, red "!" badge, bar, "ENDS IN 54d 04h", "LVL 1" | Navy, thin blue outline |
+| Bottom left | Player card: headshot, name, "Beginner · Rookie", **$213** big; FUEL bar (green, kcal), PROTEIN bar (blue, g), a big green Stamina button | The heaviest piece on screen |
+| Bottom centre | Buff chips: "Carb Loaded -10% stamina per rep 9:54", "Rookie Boost +20% muscle growth x1.1 money 18:40"; a 2-slot hotbar (PHONE, BAG) | Small green rounded chips, white text, timers |
+| Bottom right | LIFT OFFS (dark, gold outline, bobbing white triangle above) and REC (solid red, play icon) | The two main actions sit by the right thumb |
+| Right | PROFILE / REBIRTH / COSMETICS / POSES / FLEXTOK rows, a collapse arrow | Dark see-through rows, thin white line icons, small caps |
+| Centre | "(press LIFT OFFS)" | Plain grey text, no plate |
+| Name tags | "sotirtiger / Beginner · 0 followers" | Small white name, grey second line, no box |
+
+- **Type:** one bold sans family everywhere. Caps for buttons, mixed case for info.
+- **Colour jobs:** gold = goals and shop; green = good, buffs, stamina; blue = pass and protein; red = record. Everything else is dark.
+- **Not perfect:**
+  - The HUD is quite full: about 14 pieces.
+  - The player card is huge.
+  - Text sits over the character.
+  - The right rows use thin line icons, which our owner rejects.
+  - It looks clean because every piece shares one dark-glass + thin-outline style and the colours have fixed jobs, not because there are fewer pieces.
+
+### World (supplement corner)
+- **Shelves:** a white back wall of shelves with long, neat rows of tubs; each row is one product colour (cans, pink, green, red, purple, white, yellow tubs). A glass display counter holds more tubs. A **yellow neon strip** runs along the counter's base on the floor. A normal Roblox NPC stands behind it.
+- **Sign:** a yellow neon-outlined "WINTER ARC" box over the window, on a dark panel.
+- **Night city:** tall windows onto a blue skyline with lit windows. Potted plants by the windows.
+- **Surfaces:** red-brown brick walls; a dark tile floor with lighter grout lines; a dark ceiling with long beams and **recessed white light panels**.
+- **Through the glass:**
+  - the gym behind glass walls (machines, coloured plates);
+  - a leaderboard screen on a column;
+  - an orange café counter.
+- **Lighting:** a dark scene overall, warm and low exposure, with the bright ceiling panels and neon giving the contrast. No fog. The night outside gives depth.
+- **Why it feels "vibey":**
+  1. real-world interior logic (a shop that looks like a real supplement store: dense, ordered stock);
+  2. night outside;
+  3. bright neon accents on dark;
+  4. one sign per area;
+  5. nothing random on the floor.
+
+### For GYM ARC
+- **World:**
+  - dense, ordered real-store shelves at our counters (not 3 props);
+  - neon floor strips at counters and machine zones;
+  - recessed ceiling light panels;
+  - one neon sign per zone;
+  - windows onto a lit skyline;
+  - darker overall exposure with bright accents.
+- **HUD:**
+  - every piece in one shared style;
+  - fixed colour jobs;
+  - main actions at the right thumb;
+  - buff chips with timers at the bottom centre;
+  - plain grey hint text.
+  - Keep our kit art (no line icons).
