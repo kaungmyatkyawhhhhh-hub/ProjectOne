@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: worker fps-lag (founder: owner "players still lagging in fps", measure + cut frame time) | Since: 2026-12-08 13:09 UTC | Status: WORKING | Doing: Play measurements at spots, then fixes (~60 min)
 
 Holder: winter-items-inv (founder: North Star EXCLUSIVE + limiteds in Items) | Since: 2026-12-08 13:00 UTC | Status: DONE, saved v3232 (Edit, Test* clear, not published) | Done: Exclusive rarity (store, auras, stand), owned limiteds as ITEMS cards (equip / show). Next: free (fps-pass).
 Holder: north-star (founder: dragon v4 rebuild, thick body) | Since: 2026-12-08 13:22 UTC | Status: DONE, released untouched (no Studio change; queue is ui-polish, winter-items-inv, fps-pass, then me) | Next: dragon v5 no-limbs sheet + build, Blender only
