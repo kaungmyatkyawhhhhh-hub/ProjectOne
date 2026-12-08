@@ -3437,3 +3437,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - Don't put gold back on the body rims.
   - Joints: the importer turns pieces 180° about Y. Roblox piece space X = −blender x, Y = blender z, Z = blender y.
 - **Still open:** Blade Ball's blades have glowing white-hot edges and ours don't. A Neon edge-line pass on the spikes and horns is the next step.
+
+## 8 Dec 2026: starter hall back wall to z -124, North Star showroom, yard re-lay, live STOCK (north-star, v3187)
+- Decision: the whole back wall moved from z -90 to -124 (one roof rectangle at 16); the stand sits dead centre in a walnut-floored showroom with a red carpet, 3 warm stage spots, cane pillars, two decorated trees; big clear windows in the back, west and east walls; the yard side is a shop front with a NORTH STAR sign, garland and peppermint band; Cane Shop at the end of the W spoke; live "STOCK x/y" + drain bar + "x LEFT".
+- Reason: owner rejected v3179 (dark corridor, off-centre stand, brick box, path into a wall, shop in the pines, "fog" = my moved mirror) and asked to see the Winter Yard and Strongman yard from the dumbbell rack, plus Gym League's stock count.
+- Where: Gym.StarterGym.BackHall (Walls, Windows, Trim, Structure, Showroom, YardFront, pendants), Props/Machines back row, Xmas.Yard, StandV6Client paint(). Layout: Art/NorthStarStand/v7/layout_v7.md "Back hall v8". Shots: Art/NorthStarStand/play/backhall/.
+- Checked: MapAudit clean (see layout note), Play pathfinding all Success, stock 87 and 14 shown in Play.
+- Don't: put terrain-adjacent floors in without clearing the terrain voxels that straddle the wall (smooth terrain bulged through the 0.32 floor by the west wall). Don't put showroom decor in the yard-door lane. The Strongman yard's plywood hoarding is part of a merged mesh (Look.LightTower Remodel_mtown275): it still screens part of the west view.

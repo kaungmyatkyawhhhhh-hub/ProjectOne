@@ -123,3 +123,40 @@ Owner shot `GYM ARC/Screenshots/owner_2026-12-08/bay_not_good.webp`: a dark, emp
 | bay, back corners | 2 decorated trees | (-15.5, -119), (17.5, -119) | 0.32 | - | ~5 x 12 | frame the stand without blocking it |
 | bay | stacked presents x2 | (-19, -114), (20, -116) | 0.32 | - | ~4 x 4 | beside the trees |
 | yard | Island6 off the new door; Signpost, crates, Cane Shop off the deeper north wall | free spots (raycast + overlap check) | snow | as before | - | the bay footprint grows to z -124 |
+
+## Back hall v8: back wall z -90 -> -124 full width + showroom + yard re-lay + live STOCK (8 Dec, BUILT, saved v3187)
+Shell script: `v7/patch_v8_hall1_shell.luau` (parks, never destroys: ServerStorage.Removed_NorthBay_v7.v8_backhall). The rest was placed by code in the same hold from this table.
+
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| hall | floor (rubber tile, same as the hall) | x -44..44, z -124..-90 | top 0.32 | - | 88 x 34 | one hall; covers the yard path mesh (0.28); HallThreshold ramp 0.15 -> 0.32 full width at z -90 |
+| hall | ceiling + beams every 8 (z -91..-123) + ducts x 32/5/-25 + roof seams + parapet round | one rectangle x -45..45, z -125..-3 | 16 | - | - | owner: one building from outside, no box sticking up |
+| hall | back wall z -125..-124, windows sill 2.5 head 12 | windows x -42..-34, -32..-24, -20..-8, -5..8, 25..33, 35..43 | - | yard | clear glass T 0.9, no reflectance | the stand glows to the yard; rack sees the yard |
+| hall | yard door | x 12..22, 9.3 high; YardDoorFill (XmasHide) closes it when the event is off | 0.32 | - | 10 wide | where the yard's door spoke meets the wall |
+| hall | west wall windows (to the Strongman yard) | z -122..-107, -104..-92 | - | west | 15 / 12 | owner: see the Strongman yard from the dumbbell rack |
+| hall | east wall windows | z -121..-109, -105..-93 | - | east | 12 / 12 | no windowless brick box |
+| showroom | stand (V6 + old stand moved rigidly) | frame (0, -107.5), yaw 180 | 0.37 | spawn | platform 20.3 x 16.4 | dead centre: 34 studs each side, 8.3 to the back wall, 8.8 carpet in front |
+| showroom | walnut WoodPlanks floor + gold edge | x -27..27, z -123.9..-90.5 | 0.32..0.37 | - | 54 x 33 | no bare black tiles in the showroom |
+| showroom | red carpet + gold borders | x -3..3, z -99.3..-90.8 | 0.37..0.45 | - | 6 x 8.5 | hall line -> BUY pad |
+| showroom | 3 warm StageSpots (SpotLight 3.5, 38 deg, r 32) | (-7,-98.4), (0,-90.4), (7,-98.4) at y 14.4 | ceiling | aim at the mannequin chest | - | front-top light; brightest spot in the hall |
+| showroom | candy-cane pillars (LiftRig GiantCane x0.95) | (-12, -91.6), (12, -91.6) | 0.37 | in | 3.7 x 9.7 | frame the showroom entrance outside the stand silhouette |
+| showroom | decorated trees (LandmarkTree x0.3) + presents | trees (+-22, -108); presents (+-22, -101.5) | 0.37 | - | 9.1 wide | frame the stand with >= 8 clear; door lane x 12..18 stays open |
+| showroom | garland under the -99 beam | x -13..13, y 14.2 | ceiling | spawn | 4 pieces | garland across the top |
+| showroom | peppermint swirl | PeppermintTop on the stage (decal rbxassetid://127689007012551) | 0.70 | up | 19.6 x 15.6 | was pending moderation at build time (plain dark top until it loads) |
+| west zone | dumbbell rack (back to the wall) + 6 spots | rack (-35.5, -122.5); spots x -39.2/-35.5/-31.8, z -118.3/-114.7 | 0.32 | hall | 12 x 2.2 | windows behind and to the right of the rack |
+| west zone | incline, flat bench on the stretch mat (mat 9 x 22, flat 0.06) | (-35.5,-96), (-35.5,-106); mat (-35.5,-101) | 0.32 | yaw 0 | - | the mat is flat: blocks no window |
+| west zone | plate trees | (-42.2,-105.5), (-42.2,-91.2) | 0.32 | - | 3 x 3 | west-wall piers |
+| east zone | pull-up bars x2, flat bench | (29.9,-116.1), (39.1,-116.1); bench (35.5,-103) | 0.32 | yaw 0 | - | prompts >= 9 apart |
+| stays | squat racks, OHP, deadlifts, rows (west wall); bench/incline/hacks (mid-hall); leg presses, crunch benches, cardio | as before | - | - | - | founder check 1 |
+| yard front | NORTH STAR sign (board + gold frame + outlined text + tree star mesh), garland x2 runs, peppermint band | sign x -11..11, y 12.2..15.6 on z -125 | wall | yard | 22 x 3.4 | one model ShopFront |
+| yard | EntranceArch (x0.8, "BACK TO GYM" to the yard) | (20, -127.8) | snow | door | 16 wide | over the door path |
+| yard | lamps | (9.2,-128.5), (30.5,-128.5) both sides of the door; (-6.5,-127) W spoke | snow | - | - | lamps line the paths; 2 strays parked earlier |
+| yard | signpost | (10.5, -133.5) | snow | door | - | the door junction |
+| yard | Cane Shop (+ counter props inside the model) + crates | shop (-26, -133) facing +X; crates (-19.5/-16, -141.5) | 0.3 | the W spoke end / plaza | 14.5 x 9.8 | out of the pines, at the end of the W spoke |
+| yard | snow patch over the W spoke stub | x -19..-4, z -128.9..-125.1 | 0.34 | - | - | the path ends at the shop, not at the wall |
+| yard | south fence | not moved | - | - | - | yard not cramped: hub 28 studs from the wall, Mega Gift 15, Titan/Lift rig untouched (top-down) |
+| parked | old back wall, bay walls, MirrorPanel, big poster, Fence x6 (x -43), pines in the footprint (ShopScreenPine x3, Pine x3, ShopPine x3), Islands 3/5/6, snowbanks, old garlands; Strongman Container (+5 rust decals) | ServerStorage.Removed_NorthBay_v7.v8_backhall | - | - | - | footprint / window view |
+| terrain | air above y -4 inside the footprint and the wall voxels | x -48..48, z -128..-88 | - | - | - | terrain poked through the floor by the west wall |
+
+MapAudit: BackHall, Walls (base SUNK/FLOAT into terrain lines carry AuditNote), Windows, Trim, Structure, Showroom, ShopFront, Lamps, Stand CLEAN. Machines: only the old Dumbbell CROWDED + SquatRack UNREACHABLE (from before). Yard: Cane Shop UNREACHABLE in Edit only (door closed in Edit; AuditNote) + the untouched Titan/LiftRig/snow lines. Play pathfinding spawn -> stand, yard door, Cane Shop, tree, dumbbells, pull-ups: all Success.
+Live STOCK: StandV6Client paints "STOCK 87/100" + kit bar5_body drain bar (gold, red under 20%, empty + SOLD OUT at 0) and "87 LEFT" on the BUY pad, from the real Limited_<key>_Left/_Stock attributes.
