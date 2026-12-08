@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker plates-vip (LIVE BUG: can't buy plates: Coach Dex buy place check + silent refusals; main session OK'd jumping ahead of north-star v7) | Since: 2026-12-08 04:34 UTC | Status: WAITING (after store-design) | Doing: ~30 min: repro in non-starter gym, PumpShopService + PlateForgeUI fix, Play fresh/mid 2 gyms phone, save
 Holder: worker store-design (founder: PASSES cards to the new aura-card style + prices/badges check + default pick; peppermint shared clock (no jerk)) | Since: 2026-12-08 04:21 UTC | Status: WORKING | Doing: ~60 min one hold: StoreClient + Kit edits, Play 7 sizes + resize, video, save
 Holder: worker plates-vip (BAR FULL: plate cap per side, no squeezed plates, server clamp) | Since: 2026-12-08 04:16 UTC | Status: DONE, saved v3132 (Edit, Test* clear, not published) | Done: PlateLook.Fits rule, rack BAR FULL + grey, PlateClient no squeeze + clamp collar, server trim
 Holder: worker store-design (founder: patch_v12q snow off under NORTH STAR window + gift picker title 7 sizes; peppermint stripes 30 deg right everywhere; LIMITED card empty middle art) | Since: 2026-12-08 04:05 UTC | Status: DONE ~04:40 UTC, saved v3130 (Edit, Test* clear, not published) | Done: snow off under NORTH STAR window (back on close); gift picker title fits at 7 sizes; peppermint stripes true 30 deg right everywhere (square stripes box); LIMITED card art preload on all devices + self-heal retry. Next in queue may take it.
