@@ -160,3 +160,41 @@ Shell script: `v7/patch_v8_hall1_shell.luau` (parks, never destroys: ServerStora
 
 MapAudit: BackHall, Walls (base SUNK/FLOAT into terrain lines carry AuditNote), Windows, Trim, Structure, Showroom, ShopFront, Lamps, Stand CLEAN. Machines: only the old Dumbbell CROWDED + SquatRack UNREACHABLE (from before). Yard: Cane Shop UNREACHABLE in Edit only (door closed in Edit; AuditNote) + the untouched Titan/LiftRig/snow lines. Play pathfinding spawn -> stand, yard door, Cane Shop, tree, dumbbells, pull-ups: all Success.
 Live STOCK: StandV6Client paints "STOCK 87/100" + kit bar5_body drain bar (gold, red under 20%, empty + SOLD OUT at 0) and "87 LEFT" on the BUY pad, from the real Limited_<key>_Left/_Stock attributes.
+
+## Owner layout 8 Dec (snapshot, saved v3197) - THE TRUTH
+The owner re-laid out the hall, showroom, yard and stand by hand. Never move these and never re-run a placement script (patch_v7_*, patch_v8_*) that would put things back. Positions: pivot x, y, z, yaw (bbox size where useful).
+
+| zone | object | pivot (x, y, z) | yaw | size |
+|---|---|---|---|---|
+| stand | NorthStarStandV6 | -5.0, 6.3, -103.6 | 180 | 20.3x11.7x24.3 |
+| stand | ..BuyPad | -5.0, 0.6, -101.9 | 180 | 6.2x1.7x3.2 |
+| stand | ..Stats | 0.4, 2.5, -100.6 | 165 | |
+| stand | ..BoardHero / BoardLift | -12.2 / 2.2, 0.6, -103.5 | -149 / 149 | 5.3x8.5 |
+| stand | ..FeetRing / Header (mannequin spot) | -5.0, -, -109.5 | 180 | |
+| stand | ..AFrame | -5.0, 0.9, -113.1 | 180 | 10.7x9.5 |
+| stand | ..Platform | -5.0, 0.4, -107.5 | 180 | 20.3x16.4 |
+| stand | ..SwirlL / SwirlR | -9.2 / -0.8, 8.0, -110.5 | -165 / 165 | |
+| stand helper | NorthStarStand.StandZone + Mannequin | -5.0, 0.9 / 4.1, -109.5 | 180 | 7x0.2x7 |
+| stand helper | StandZone.IslandSpawn (tidied 8 Dec) | -5.0, 0.95, -97.5 | 0 | 1x1x1, on the carpet in front of BuyPad |
+| stand helper | NorthStarStand WorldPivot (tidied) | -5.0, 0.82, -109.5 | 180 | |
+| showroom | ShowroomFloor | 8.4, 0.4, -107.2 | 0 | 70.9x33.4 (x -27..43.8) |
+| showroom | RedCarpet | -5.0, 0.4, -95.1 | 0 | 6.6x8.7 |
+| showroom | ShowroomTree | -22.0 / 38.0, 4.3, -108.0 | 0 / 180 | 9.1 |
+| showroom | CanePillar | -17.0 / 7.0, 5.2, -115.5 | 0 / 180 | |
+| showroom | ShowroomPresents | -22.0, 1.5, -101.5 / 39.0, 1.5, -116.6 | 15 / -15 | |
+| showroom | StageGarland | -2.1, 14.2, -98.6 | 0 | 21.8 wide |
+| hall | HallFloorN / HallCeilingN | 0, -0.1 / 16.5, -107 | 0 | 88x34 |
+| hall | HallThreshold | 0, 0.2, -89.5 | 180 | 88 wide |
+| hall | Pendants | +-32, 10.6, -101 / -115 | 0 | |
+| yard front | ShopFront (NORTH STAR sign) | 0.0, 15.5, -125.4 | 0 | 90 wide |
+| yard | EntranceArch | 20.0, 9.6, -127.8 | 180 | |
+| yard | Signpost | 10.5, 4.9, -133.5 | 60 | |
+| yard | CaneShop | -26.0, 0.3, -133.0 | -90 | |
+| yard | CaneCrates | -19.5 / -16.0, -, -141.5 | 123 / 124 | |
+| yard | SnowPatch | -11.5, 0.1, -127.0 | 0 | 15x3.8 |
+| yard | SignatureBarbell | -25.2, 0.1, -153.2 | -112 | |
+| yard | LiftRig | -14.0, 0.3, -172.0 | 67 | |
+| yard | TitanPedestal | 80.0, 1.9, -162.0 | -55 | |
+| yard | Sleigh / Snowman / Benches | 85.6,-116.8 / 92.4,-123.2 / 75.6,-114.6 + 84.1,-127.0 | | |
+
+Note: the stand (x -5) and the ShowroomFloor centre (x 8.4) are 13.4 studs apart. The stand sits inside the floor, which runs x -27..43.8, so it is 22 studs from the floor's west edge and 48.8 from its east edge. The stand and the carpet line up (both x -5). Neither was moved; this is for the owner to decide.
