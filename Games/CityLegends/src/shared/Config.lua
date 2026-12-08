@@ -1866,6 +1866,10 @@ Config.Doors = {
 	bnw_m5_f90 = true, -- four doors
 	porsha_gt3 = true,
 	bentlee_bentayga = true, -- four doors
+	lambrini_huracan = true,
+	lambrini_performante = true,
+	lambrini_sterrato = true,
+	lambrini_sto = true,
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close
