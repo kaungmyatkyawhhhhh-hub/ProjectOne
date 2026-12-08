@@ -145,7 +145,9 @@ local function fit(model: Model)
 	local head = model:FindFirstChild("Head")
 	if not (hum and head and head:IsA("BasePart")) then return end
 	local old = model:FindFirstChild(NAME)
-	if old then old:Destroy() end
+	-- (8 Dec, fps pass 4) mark our own swap: its ChildRemoved must not queue another fit (that looped every 0.5 s on every
+	-- hatted template and NPC, ~176 new instances a second replicated to every client)
+	if old then old:SetAttribute("Refitting", true) old:Destroy() end
 
 	local k = head.Size.Y / BASE_HEAD
 	local hat = TEMPLATE:Clone()
@@ -184,7 +186,7 @@ local function fit(model: Model)
 			end)
 		end
 		hatted[model] = {
-			model.ChildRemoved:Connect(function(c) if c.Name == NAME then again() end end),
+			model.ChildRemoved:Connect(function(c) if c.Name == NAME and not c:GetAttribute("Refitting") then again() end end),
 			model.ChildAdded:Connect(function(c) if c:IsA("Accessory") and c.Name ~= NAME then again() end end),
 			model.AncestryChanged:Connect(function() if not model.Parent then removeHat(model) end end),
 		}
