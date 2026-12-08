@@ -103,3 +103,23 @@ The back wall opens at x -21..23. The bay is 44 x 28 (z -90..-118) and is built 
 Stand in the same hold: matte dark-walnut WoodPlanks stage (Base, Deck, top rim; Reflectance 0). One thin low red trim (BaseNeonLow). Muted brass deck edge. The feet ring is a gold inlay with small deep-red stars (NeonOrig removed so the client keeps it gold). Edit defaults = the pack in Play: BUY 1,299, the BoardLift shows the gauntlets art and "NORTH STAR GAUNTLETS", the fallback Mannequin wears the GFXHero black tank + pants. Header: billboard 13 x 6.2; the tile row is 0.55 x 0.46 (was 0.36 x 0.36, ~1.5x bigger icons); the title, count and price keep their stud heights.
 MapAudit: stand CLEAN; NorthBay CLEAN (ceiling pieces Floating, beam + flange one model, the floor over the path mesh has an AuditNote); GymWallDecor CLEAN; Lamps CLEAN. The yard Decor/Islands ROT/SUNK lines are the yard's own casual angles from before (not touched); the crates now rest on the snow. Machines: the old Dumbbell CROWDED + SquatRack UNREACHABLE are from before.
 Shots: `play/bay/` (1 spawn eye, 2 bay entrance, 3 walk to the yard, 4 top-down, 5 floor close-up; all Play; 6 the Edit defaults).
+
+## Bay SHOWROOM redesign (8 Dec, owner on v3179: "i dont think this is good"), PLAN
+Owner shot `GYM ARC/Screenshots/owner_2026-12-08/bay_not_good.webp`: a dark, empty corridor (plain brick, dim, a long bare walk to a small door) and the stand pushed to one side. Gym League's stand (Research/gymleague_limited_stand_2026-12-07) works because it is bright, open and centred, with space all round.
+
+| zone | object | position (x, z) | ground y | facing | size | why here |
+|---|---|---|---|---|---|---|
+| bay | room | x -21..23, z -90..-123 (33 deep, was 28); walls and roof raised to 22 (atrium, the hall stays 16) | 0.32 | - | 44 x 33 | room for >= 8 clear on every side of the stand |
+| bay | stand platform | centre (1, -106.5), x -9.2..11.2, z -114.7..-98.3 | 0.32 | yaw 180, to spawn | 20.4 x 16.4 | dead centre: 11.8 each side, 8.3 front and back |
+| bay | peppermint stage top | decal on the platform Base (`showroom/peppermint_stage.png`, 1280 x 1024 = 20:16) | - | up | 20 x 16 | the red/white swirl stage |
+| bay | floor | warm wood (WoodPlanks) instead of black rubber tile | 0.32 | - | 44 x 33 | no bare black tiles; a showroom zone |
+| bay | red carpet aisle + gold edge | x -2..4, z -90.2..-98.3 | 0.32 | - | 6 x 8 | from the hall to the BUY pad |
+| bay | 3 warm stage spots | (-7, 21, -94), (9, 21, -94), (1, 21, -93) aimed at (1, 4, -108) | ceiling | the mannequin | - | front-top light; the brightest spot in the hall |
+| bay | 2 glowing ceiling light panels | (1, 21.9, -100), (1, 21.9, -117) | ceiling | down | 14 x 5 | soft daylight fill |
+| bay | snow-glow windows | clerestory y 15..20.5: 3 on each side wall, 3 on the back wall | wall | in | 6 x 5 | soft cold glow behind the header |
+| bay, east wall | yard door + WINTER YARD arch (turned to face into the bay) | door z -100..-110 in the east wall (x 23..24); arch (21.9, -105) | 0.32 | west | 10 x 10 | short walk along the side, no corridor |
+| opening | 2 candy-cane pillars | (-20.3, -90.6), (22.3, -90.6) | 0.32 | - | ~1.4 x 15.7 | frame the opening |
+| opening, hall side | garland across the top | x -21..23 at z -89.4, y 15 | hanging | spawn | 8 pieces | frames the bay from spawn |
+| bay, back corners | 2 decorated trees | (-15.5, -119), (17.5, -119) | 0.32 | - | ~5 x 12 | frame the stand without blocking it |
+| bay | stacked presents x2 | (-19, -114), (20, -116) | 0.32 | - | ~4 x 4 | beside the trees |
+| yard | Island6 off the new door; Signpost, crates, Cane Shop off the deeper north wall | free spots (raycast + overlap check) | snow | as before | - | the bay footprint grows to z -124 |
