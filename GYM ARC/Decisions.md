@@ -3257,7 +3257,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Don't:** give a label its own animation timer that a rebuild can reset; add a second name over pass art that bakes its name; anchor the scroll cue to the grid's parent (Body is taller and holds the footer).
 
 ## 2026-12-08: Plate FORGE MOMENT v2 = an EEVEE flipbook in a kit card (worker lift-fx, owner "the plate forging animation is so bad")
-- **Decision:** the plate buy moment (PlateForgeUI.playMoment) is now an EEVEE flipbook in a kit card, about 2.6 s:
+- **Decision:** the plate buy moment (PlateForgeUI.playMoment) is now an EEVEE flipbook in a kit card, about 2.55 s (48 frames at 32 fps, 256 px, 3 sheets of 4x4, preloaded at join and on every PLATES tab open, plus an extra flash sprite on each strike):
   - The strikes are a flipbook rendered in Blender from gated meshes: an anvil, a hammer, spark streaks and ember chips (from a Gemini sheet + spec; IoU anvil 0.92-0.97, hammer 0.81, spark 0.92). Bloom and a flash light give real glow. It is 27 frames at 22 fps, in 3 sheets of 3x3.
   - The 3 hammer strikes are visible, each with a clank and a 3 px shake.
   - Then three stills of the same shot: a hot plate fades off a white plate tinted to the tier colour (it cools), with a hiss and steam.

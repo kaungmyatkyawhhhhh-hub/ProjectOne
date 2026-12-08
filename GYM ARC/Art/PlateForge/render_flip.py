@@ -155,15 +155,21 @@ e.use_bloom = True; e.bloom_intensity = 0.09; e.bloom_threshold = 0.9; e.bloom_r
 e.taa_render_samples = 32
 scn.view_settings.view_transform = "Filmic"; scn.view_settings.look = "Medium High Contrast"
 scn.render.engine = "BLENDER_EEVEE"
-scn.render.resolution_x = scn.render.resolution_y = 682
+scn.render.resolution_x = scn.render.resolution_y = 512
 scn.render.image_settings.file_format = "PNG"
 import sys
 only = os.environ.get("PF_FRAMES")
-frames = range(0, LAST + 1) if not only else [int(x) for x in only.split(",")]
-for f in frames:
-    scn.frame_set(f)
-    scn.render.filepath = os.path.join(OUT, "f_%02d.png" % f)
+# (founder quality bar: >= 24 fps, ~50 frames, >= 256 px) the 1.3 s of keys are sampled at 48 frames over 1.5 s (32 fps
+# in game) with sub-frames, so the strike itself gets in-between frames
+N_OUT = 48
+frames = range(N_OUT) if not only else [int(x) for x in only.split(",")]
+for i in frames:
+    t = i * LAST / (N_OUT - 1)
+    scn.frame_set(int(t), subframe=t - int(t))
+    scn.render.filepath = os.path.join(OUT, "f_%02d.png" % i)
     bpy.ops.render.render(write_still=True)
+import json
+json.dump({"frames": N_OUT, "fps": 32, "impact": [math.ceil(f * (N_OUT - 1) / LAST) for f in (8, 14, 20)]}, open(os.path.join(OUT, "timing.json"), "w"))
 # ---- stills for the cool-down (frame LAST pose)
 scn.frame_set(LAST)
 plate.hide_render = True; glow.hide_render = True

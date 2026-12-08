@@ -9,28 +9,43 @@ local NEW = [==[----------------------------------------------------------------
 -- Study: vault GYM ARC/Research/forge_moment_study_2026-12-08. NO ViewportFrame (owner: "laggy and theres no good
 -- lighting"): the strikes are an EEVEE FLIPBOOK rendered from the gated Blender meshes (vault Art/PlateForge:
 -- build_forge.py = anvil / hammer / spark / chip meshes from the Gemini sheet + spec, render_flip.py = the animation,
--- bloom, flash light), 27 frames in 3 sheets of 3x3 (341 px). Then stills of the same shot: the anvil, the plate in
+-- bloom, flash light), 48 frames at 32 fps in 3 sheets of 4x4 (256 px; founder bar: >= 24 fps, ~50 frames, >= 256 px). Then stills of the same shot: the anvil, the plate in
 -- WHITE (tinted to the tier colour here) and the plate orange-hot (fades out = it cools).
 --   0.00  a light dim (never takes input: the shop's BUY keeps working); the kit card pops in; the hot plate drops
---   0.36 / 0.64 / 0.91  hammer strikes (seen): bloom flash, mesh sparks, a 3 px shake, a clank (3 pitches); hotter each hit
---   1.23  the quench: a hiss, steam rises, the plate cools from orange to its tier colour (0.45 s), a ring in its colour
---   1.70  the reveal under it: the plate name in its tier colour + "+N heavier weights on every machine"
---   ~2.6  fades out. Tap the card = jump to the reveal. A new buy restarts it on the new plate at once.
+--   0.47 / 0.81 / 1.16  hammer strikes (seen): bloom flash, mesh sparks, a 3 px shake, a clank (3 pitches); hotter each hit
+--   1.50  the quench: a hiss, steam rises, the plate cools from orange to its tier colour (0.45 s), a ring in its colour
+--   1.85  the reveal under it: the plate name in its tier colour + "+N heavier weights on every machine"
+--   ~2.55 fades out. Tap the card = jump to the reveal. A new buy restarts it on the new plate at once.
 -- Reduced Motion: the stills only: the plate cools on the anvil (0.35 s), then the reveal.
 ------------------------------------------------------------------------
-local FLIP = { "rbxassetid://114975347432958", "rbxassetid://122863999036962", "rbxassetid://138300861717095" }
+local FLIP = { "rbxassetid://101613185305196", "rbxassetid://97628006971560", "rbxassetid://107885303130877" }
 local STILL = { anvil = "rbxassetid://86731522042112", plate = "rbxassetid://79446302707234", hot = "rbxassetid://126488590774179" }
 local PF_SND = { Clank = { "rbxassetid://88601470237415", "rbxassetid://123841450172423", "rbxassetid://77537735316339" }, Hiss = "rbxassetid://84772219842702" }
 local PF_RING = "rbxassetid://131447541702802" -- (EEVEE glow render, white: tinted to the tier)
-local FRAMES, FPS, CELL = 27, 22, 341
-local IMPACT = { 8, 14, 20 } -- the strike frames (render_flip.py)
-task.spawn(function()
-	local list = {}
-	for _, id in ipairs(FLIP) do table.insert(list, id) end
-	for _, id in pairs(STILL) do table.insert(list, id) end
-	table.insert(list, PF_RING)
-	pcall(function() game:GetService("ContentProvider"):PreloadAsync(list) end)
-end)
+local FRAMES, FPS, CELL, GRID = 48, 32, 256, 4
+local IMPACT = { 15, 26, 37 } -- the strike frames (flip/timing.json)
+local PF_FLASH = "rbxassetid://119792313445119" -- (EEVEE glow render, white) an extra pop on each strike, over the flipbook
+-- preload every sheet and still: at join, and again whenever the PLATES tab opens (the first play never pops in)
+local function preloadForge()
+	task.spawn(function()
+		local list = {}
+		for _, id in ipairs(FLIP) do table.insert(list, id) end
+		for _, id in pairs(STILL) do table.insert(list, id) end
+		table.insert(list, PF_RING)
+		table.insert(list, PF_FLASH)
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync(list) end)
+	end)
+end
+preloadForge()
+do
+	local show = UIBus.PlateShopPanel and UIBus.PlateShopPanel.show
+	if show then
+		UIBus.PlateShopPanel.show = function(...)
+			preloadForge()
+			return show(...)
+		end
+	end
+end
 
 local momentGui = Theme.ScreenGui({ Name = "ForgeMoment", DisplayOrder = 60, Enabled = false, Parent = player:WaitForChild("PlayerGui") })
 momentGui.ScreenInsets = Enum.ScreenInsets.None
@@ -52,6 +67,8 @@ end
 local sAnvil = still("Anvil", STILL.anvil, 4)
 local sPlate = still("Plate", STILL.plate, 5)
 local sHot = still("Hot", STILL.hot, 6)
+local flash = New("ImageLabel", { Name = "Flash", BackgroundTransparency = 1, Image = PF_FLASH, ImageTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.444, 0.5), Size = UDim2.fromOffset(150, 150), ImageColor3 = Color3.fromHex("#FFE2A8"), ZIndex = 8, Parent = shot })
 local ring = New("ImageLabel", { Name = "Ring", BackgroundTransparency = 1, Image = PF_RING, ImageTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.444, 0.52), Size = UDim2.fromOffset(100, 100), ZIndex = 7, Parent = shot })
 local steam = {}
@@ -77,10 +94,10 @@ local function sound(id: string, volume: number, pitch: number?)
 	game:GetService("Debris"):AddItem(s, 2)
 end
 local function showFrame(i: number)
-	local sheet = i // 9 + 1
-	local cell = i % 9
-	shot.Image = FLIP[sheet]
-	shot.ImageRectOffset = Vector2.new((cell % 3) * CELL, (cell // 3) * CELL)
+	local per = GRID * GRID
+	local cell = i % per
+	shot.Image = FLIP[i // per + 1]
+	shot.ImageRectOffset = Vector2.new((cell % GRID) * CELL, (cell // GRID) * CELL)
 end
 
 local momentToken = 0
@@ -130,6 +147,9 @@ local function playMoment(k: number, info)
 						sound(PF_SND.Clank[hit], if hit == 3 then 0.8 else 0.6, 0.95 + math.random() * 0.1)
 						card.Position = UDim2.new(0.5, math.random(-3, 3), 0.4, math.random(2, 4))
 						task.delay(0.05, function() card.Position = UDim2.fromScale(0.5, 0.4) end)
+						flash.Size = UDim2.fromOffset(if hit == 3 then 190 else 140, if hit == 3 then 190 else 140)
+						flash.ImageTransparency = if hit == 3 then 0.05 else 0.25
+						TweenService:Create(flash, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 1 }):Play()
 					end
 				end
 				shown = f
@@ -163,7 +183,7 @@ local function playMoment(k: number, info)
 		end
 		-- it cools: the hot layer fades off the tier-coloured plate
 		local c0 = os.clock()
-		local cool = if reduced then 0.35 else 0.45
+		local cool = 0.35
 		while os.clock() - c0 < cool and not skipped and alive() do
 			sHot.ImageTransparency = ((os.clock() - c0) / cool) ^ 0.8
 			RunService.RenderStepped:Wait()
@@ -182,7 +202,7 @@ local function playMoment(k: number, info)
 	skipHint.Visible = false
 	Audio.PlayUI("TierUnlocked")
 	skipped = false
-	waitOr(if reduced then 0.8 else 0.75)
+	waitOr(if reduced then 0.8 else 0.5)
 	-- (Studio only, for screenshots: Workspace attribute TestForgeHold holds the reveal for that many seconds)
 	local hold = if RunService:IsStudio() then workspace:GetAttribute("TestForgeHold") else nil
 	if type(hold) == "number" then waitOr(hold) end
