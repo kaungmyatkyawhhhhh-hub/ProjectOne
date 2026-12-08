@@ -1,0 +1,27 @@
+{
+ "ANVIL_side": {
+  "iou": 0.929,
+  "aspect_sheet": 1.98,
+  "aspect_render": 1.82
+ },
+ "ANVIL_top": {
+  "iou": 0.936,
+  "aspect_sheet": 2.25,
+  "aspect_render": 2.33
+ },
+ "ANVIL_front": {
+  "iou": 0.968,
+  "aspect_sheet": 0.82,
+  "aspect_render": 0.78
+ },
+ "HAMMER_side": {
+  "iou": 0.811,
+  "aspect_sheet": 2.06,
+  "aspect_render": 2.18
+ },
+ "SPARK_side": {
+  "iou": 0.923,
+  "aspect_sheet": 7.73,
+  "aspect_render": 8.27
+ }
+}

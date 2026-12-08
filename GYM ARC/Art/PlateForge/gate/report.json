@@ -1,0 +1,85 @@
+{
+ "colors": {
+  "PF_Anvil": "#2E3138",
+  "PF_AnvilFace": "#5A606B",
+  "PF_HammerHead": "#5B616C",
+  "PF_HammerHandle": "#8A5A32",
+  "PF_HammerWrap": "#3B2A20",
+  "PF_Spark": "#FFB347",
+  "PF_Chip1": "#FF9A2E",
+  "PF_Chip2": "#FF9A2E",
+  "PF_Chip3": "#FF9A2E"
+ },
+ "PF_Anvil": {
+  "tris": 182,
+  "dims": [
+   7.98,
+   3.421,
+   4.375
+  ]
+ },
+ "PF_AnvilFace": {
+  "tris": 12,
+  "dims": [
+   7.554,
+   2.046,
+   0.457
+  ]
+ },
+ "PF_Chip1": {
+  "tris": 14,
+  "dims": [
+   0.85,
+   0.6,
+   0.65
+  ]
+ },
+ "PF_Chip2": {
+  "tris": 10,
+  "dims": [
+   0.65,
+   0.5,
+   0.55
+  ]
+ },
+ "PF_Chip3": {
+  "tris": 12,
+  "dims": [
+   0.7,
+   0.55,
+   0.5
+  ]
+ },
+ "PF_HammerHandle": {
+  "tris": 16,
+  "dims": [
+   2.6,
+   0.618,
+   0.618
+  ]
+ },
+ "PF_HammerHead": {
+  "tris": 102,
+  "dims": [
+   1.9,
+   1.5,
+   2.84
+  ]
+ },
+ "PF_HammerWrap": {
+  "tris": 54,
+  "dims": [
+   1.7,
+   0.728,
+   0.728
+  ]
+ },
+ "PF_Spark": {
+  "tris": 56,
+  "dims": [
+   5.487,
+   0.662,
+   0.662
+  ]
+ }
+}

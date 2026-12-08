@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker lift-fx (founder: plate FORGE MOMENT v2, owner "the plate forging animation is so bad") | Since: 2026-12-08 04:54 UTC | Status: WAITING (after christmas-saturday, plates-vip, north-star v7, great-xmas-event) | Doing: ~20 min: insert PlateForgeFX model + install_forge.luau (PlateForgeUI moment section only), Play phone: buy 1 + 10 plates fast, video, save
 Holder: christmas-saturday (founder: Christmas Climb tab redesign, owner: this look awful) | Since: 2026-12-08 04:45 UTC | Status: DONE, saved v3140 (Edit, Test* clear, not published) | Done: Climb tab rebuilt to the ChatGPT paintover (equal cards, lit stages, states, chevrons, altitude track inside), Kit.HudAside hides HUD parts fully; 9 sizes + live resize clean. Next in queue may take it.
 Holder: worker plates-vip (plate card: drop the weight pill under each PLATES-tab card, main session asked in same hold) | Since: 2026-12-08 04:44 UTC | Status: WAITING (after christmas-saturday + north-star v7) | Doing: ~10 min: PlateForgeUI row cards, Play 844 + 1920 crops, save
 Holder: worker plates-vip (LIVE BUG: can't buy plates: silent refusals in PumpShopService.buy) | Since: 2026-12-08 04:36 UTC | Status: DONE, saved v3138 (Edit, Test* clear, not published) | Done: plates buy for everyone at Coach Dex (no Gem Mine/shop-open gate), every refusal sends a reason, Notify shows tap answers over open windows. Next in queue (north-star v7) may take it.
