@@ -44,3 +44,17 @@ Saved as v3284, not published. This answers the owner's new-account playtest rep
 - Client scripts: TutorialClient, ProgressClient, StoryClient, HallOfFameClient, TourClient, RollNowClient, AdventClient, GuideClient, ChapterTipsClient, MaxOutClient.
 - Shared/GoTo, Shared/UI/Notify, Config/Trainers.
 - RetentionService.
+
+## Live checks, round 2 (9 Dec, saved v3296, not published)
+Fresh temporary profile (FreshPlayer, IsPersistent false), admin console only on that profile. Shots: `Screenshots/2026-12-09 new-player pass/live checks/`.
+
+| # | Check | Result | Notes |
+|---|---|---|---|
+| 1 | Full machine: hint + gold button, no move | PASS | "This machine's muscles are full! Next: BACK. Tap the gold button to go." for ~4 s, gold FULL! NEXT: BACK, moved 0 studs. |
+| 2 | ROLL NOW once, dismissed = gone | PASS after fix | Coin card showed once at the 75% step; X; the 90% step paid coins, no card. FAIL found: the card drew over the gold FULL! NEXT button (see-through). Fix: MiniOffer.AnyShowing(); ProgressClient's gold button steps aside while any small card is up, comes back after. Checked live. |
+| 3 | PR, then ALTER, then CANDY CANES | PASS after 2 fixes | FAIL 1: CANDY CANES opened on the same frame as BODY ALTER READY (alter then stepped aside: canes first). Fix: the cane card waits 1.2 s before its busy check. FAIL 2: the "Busy gym: go TITAN?" offer card sat under CANDY CANES. Fix: CaneIntro is a UIBus moment; the cane card also waits for any MiniOffer. Live after: ALTER alone (5.4 s), CANDY CANES only after LATER (20.3 s). The PR title did not fire on that lift (first lift, server gave no `pr`), so PR -> ALTER is code-checked only (ALTER waits 2 s after a PR, canes 2.5 s). |
+| 4 | No stray SKIP while lifting | PASS | No visible SKIP text on a machine. |
+| 5 | GENETICS tip points at MENU | PASS | After a real GROW to spurt 2: band "Open MENU, then tap GENETICS..." + gold arrow "OPEN MENU" on the MENU tile. |
+
+Not checked live: a FREE roll card (the session's coin card had been dismissed, which blocks the free card too by design); PR -> ALTER on the same rep.
+Seen, not changed (own task): Benny's challenge card has no decline (any tap = wrestle); camera stayed Scriptable after leaving a machine via the raw Leave remote (test harness, not a player path).

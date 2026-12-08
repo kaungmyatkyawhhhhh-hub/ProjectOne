@@ -3986,3 +3986,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - Where: File > Publish in the open GYM ARC Studio (computer-use click, no open_application).
 - Checked: Output "Published new changes" / v3291.
 - Don't: auto-move new players without a tap; time-driven Coach Dex lines; fixed-pixel HUD sizes or separate X/Y screen fractions (shapes must keep their ratio).
+
+## 2026-12-09 Small cards and big cards never share the screen
+- **Decision:** while any MiniOffer card (ROLL NOW, offers) is up, the gold GO/FULL button hides; the first CANDY CANES card waits 1.2 s, then for ALTER/GROW, a PR (2.5 s) and any MiniOffer; CaneIntro counts as a UIBus moment.
+- **Reason:** live check: ROLL A TRAINER drew over FULL! NEXT; CANDY CANES opened on the same frame as BODY ALTER READY and on top of the TITAN offer card.
+- **Where:** Shared/UI/MiniOffer (AnyShowing), ProgressClient otherGuideUp, AdventClient busyForCanes + caneIntro, UIBus.MomentGuis.
+- **Checked:** Studio Play v3296, shots in Screenshots/2026-12-09 new-player pass/live checks.
+- **Don't:** add a bottom card or a modal that skips MiniOffer.AnyShowing / UIBus.MomentOn.
