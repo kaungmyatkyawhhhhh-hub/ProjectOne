@@ -70,8 +70,9 @@ local function musicOn(): boolean
 	return music > 0
 end
 
--- Phone (narrow screen): the top row has no room for a track-name pill, so the
--- main pill is the glyph only and the station pill in the dropdown carries the name.
+-- Phone (narrow screen): the top row has no room. Even the glyph alone pushed the CHRISTMAS ADVENT tile ("50") out of
+-- the right tile row (TopBar makeRoom steps the leftmost tiles aside), and the event's daily tile matters more. So on a
+-- narrow screen the pill hides; the music volume stays in Settings. (9 Dec Play test, a06 sim)
 local function narrow(): boolean
 	local cam = workspace.CurrentCamera
 	return cam ~= nil and cam.ViewportSize.X < 1000
@@ -79,17 +80,11 @@ end
 
 refresh = function()
 	local on = musicOn()
-	local name = short(if on then trackName(Audio.NowPlaying()) else "MUSIC OFF")
-	local stationName = if Audio.GetStation() == "Phonk" then "PHONK" else "AREA"
+	main:setEnabled(not narrow())
 	main:setImage(if on then G.sound else G.mute)
+	main:setLabel(short(if on then trackName(Audio.NowPlaying()) else "MUSIC OFF"))
 	play:setImage(if on then G.pause else G.play)
-	if narrow() then
-		main:setLabel("")
-		station:setLabel(if on then name else stationName)
-	else
-		main:setLabel(name)
-		station:setLabel(stationName)
-	end
+	station:setLabel(if Audio.GetStation() == "Phonk" then "PHONK" else "AREA")
 end
 if workspace.CurrentCamera then
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
