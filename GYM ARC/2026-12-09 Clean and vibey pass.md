@@ -59,4 +59,19 @@ Ours = 8-9 Dec Studio Play shots (same build as live v3291 for the map); theirs 
 | JOIN GROUP | our kit's green buy slab with the drawn gift icon and a gold slant FREE tag; theirs is a dark-glass pill with a thin green outline |
 
 ## Step 2: build log
-(filled in as each change lands)
+### Hold 1 (9 Dec): lighting moods + LED ceiling slots + one-colour bulbs. Saved v3308, not published
+- **Backup:** `ServerStorage.LightingBackups.GymMoodClient_preCleanVibey_20261209` (disabled clone of the old script).
+- **GymMoodClient MOODS** (old → new):
+  - Starter + back hall: tint #FBFCFF → #FFF6EC, contrast 0.06 → 0.12, saturation 0.06 → -0.08, brightness 0.03 → 0.01, exposure 0.55 → 0.45, ambient (149,157,179) → (140,143,158).
+  - Pro: contrast -0.02 → 0.06, saturation -0.02 → -0.08, exposure 0.65 → 0.58.
+  - Powerlifting: contrast 0.08 → 0.12.
+  - Why ours: same per-gym script, each gym keeps its own theme; only darker exposure with less saturation, the way a real gym at night feels.
+- **Bulbs:** 380 Neon `LightString_*` in `StarterGym.Xmas.Makeover.CeilingLights` → one warm (214,164,98). Each keeps its old colour in the attribute `PreCleanVibeyColor`, so it can be undone.
+  - Why ours: our own Christmas lights kept, only one colour instead of four.
+- **LED ceiling slots:** 34 slim slots (14×0.2×1.1, Neon cream) in `StarterGym.CleanVibey.CeilingPanels`; 17 have a SurfaceLight (255,236,204) at 0.7, range 18. They avoid the Members roof, the VIP mullion and the Pro header. All are tagged `Floating` + By="clean-vibey worker".
+  - Why ours: rows of real gym LED slots, not their neon strips.
+- **FPS (Studio, same run style):** PC 49.5 before → 46.5 after (within noise); phone sim a06 52.8 after. Real phone not checked.
+- **Copycat self-check:** no. Brick, Christmas dressing, chunky kit HUD are all still ours; nothing black-glass or neon-strip.
+- **Not touched (owner/event pieces, listed for the clutter cut):** red CHRISTMAS STRONGMAN banner, big baubles, diamond plates, pipes and track rails on the ceiling, turf, gifts at the counter.
+- **Shots** (`Screenshots/2026-12-09 clean and vibey/`): `sheet_hold1_pc.jpg`, `sheet_hold1_phone.jpg` (before | after | Winter Arc), plus `before_/after_{spawn,machines,counter}_{pc,phone}.jpg` and `*_hall_pc.jpg`. The Studio viewport is 1354×801 (not 1920×1080); phone = a06 sim 705×338.
+- **Next (holds 2+3, after payer-conversion):** floor inlays + MapAudit, music pill, JOIN GROUP.
