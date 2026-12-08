@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads; leftovers) | Since: 2026-12-08 17:36 UTC | Status: WORKING | Doing: head award pills off (keep name + title); idle bars PlateLook.Best; live squat/deadlift/row/OHP + TOO HEAVY
+Holder: worker plates-vip (owner: remove LIFT-OFF CHAMP and other award pills over heads; leftovers) | Since: 2026-12-08 17:36 UTC | Status: DONE | Doing: saved v3277 (award pills off, idle bars Best, barbells live-checked); next armwrestle-ui
 Holder: gym-arc-make-the-plates (owner: EXP wall 1B->2B, plate pace retune) | Since: 2026-12-08 17:33 UTC | Status: DONE, saved v3275 (Edit, Test* clear, not published) | Doing: PlateTiers gateExp x2 + GainsPerTier 1.9, Machines plate step gains; Play fresh + late save
 Holder: store-icons | Since: 2026-12-08 17:18 UTC | Status: DONE | Doing: one-click card Buy (StoreClient), Starter card red X + unfold fix, Premium cluster art; saved v3274, Edit, Test* clear, not published
 Holder: ui-polish (founder: admin panel better + updated; side column order bug) | Since: 2026-12-08 17:04 UTC | Status: DONE, saved v3271 (Edit, Test* clear, not published) | Done: admin panel rebuilt (6 area tabs, player picker, 30+ server-checked logged tools) + side column always SHOP, TRAINERS, ITEMS, STATS, MENU. Next: store-pass-hero.
