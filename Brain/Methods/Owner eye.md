@@ -106,3 +106,4 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 
 - **2026-12-08, limited window:** owner: "the preview is so small and the buttons are so big". In a showcase window the product preview is the hero (about 55-60% of the width), and the buttons stay at the normal kit size. Check the proportions, not only overlaps.
 - **2026-12-08, worn items:** owner: "the gauntlet makes my arm look so long". A worn item must keep the body proportions: a glove replaces the hand's length and never adds to it. Gate: limb length with the item = without it, within 5%.
+- **2026-12-08, VFX quality:** owner on our aura next to Blade Ball's: "sharp quality, not blurry, high details ... our one dont even have the sharp tip spike". Aura shapes are modelled meshes with real sharp tips, hard edges and fine readable detail, and the particles are small and crisp. Stretched sprites read as blurry. Judge in a close-up at the same zoom as the reference.
