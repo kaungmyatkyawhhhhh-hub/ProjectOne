@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
-Holder: founder-shift (scheduled) | Since: 2026-12-08 11:58 UTC | Status: WORKING | Doing: top queue item, first 5 minutes (tutorial steps 03/05/09/12) at 844x390
+Holder: founder-shift (scheduled) | Since: 2026-12-08 11:58 UTC | Status: DONE (stopped by owner request, Play stopped, shift schedule paused) | Doing: top queue item, first 5 minutes (tutorial steps 03/05/09/12) at 844x390
 Holder: worker north-star (founder: set the 2 new GL icons on the stand header) | Since: 2026-12-08 11:33 UTC | Status: DONE, saved v3216 (Edit, Test* clear, not published) | Done: GL-style icons on Pack/Single tiles (gauntlets 107958933394412, aura 82767817976062), feathered price backing 74433208632690 (pending moderation, blank in Edit). Next: free.
 Holder: worker dex-shop (founder URGENT: Coach Dex sign letters broken) | Since: 2026-12-08 11:52 UTC | Status: DONE, saved v3215 (Edit, Test* clear, not published) | Done: sign mesh v3 (asset 110251039196407): clean watertight letters, closed backer (front was back-facing), all sign MeshParts RenderFidelity Precise; Play-checked 5/15/30 studs + side. Next: free.
 Holder: worker north-star (founder: stand header GL details + NORTH STAR AURA rename + sharp GL icons) | Since: 2026-12-08 11:25 UTC | Status: DONE, saved v3214 (Edit, Test* clear, not published) | Done: grey stock, white price + red Robux icon, soft backing, NORTH STAR AURA rename, gauntlets icon. PAUSED, waiting for the aura icon render (Blender); will retake briefly. Next: free (dex-shop URGENT sign fix first).
