@@ -51,6 +51,8 @@ end]==], [==[	-- (9 Dec, slot 12: on a 667 px phone TOP/PASS drew under the EXP 
 			t.Visible = not aside
 			local mirror = menuMirrors[t.Name]
 			if mirror then mirror:SetShown(aside) end
+		elseif aside and t.Visible then
+			t.Visible = false -- (its own script showed it again: it stays aside while there is no room)
 		end
 	end
 end]==], "makeRoom")

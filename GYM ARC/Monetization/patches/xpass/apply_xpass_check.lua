@@ -899,8 +899,9 @@ task.spawn(function()
 				if not x.free[tostring(l)] or (isPremium(x) and not x.prem[tostring(l)]) then show = true break end
 			end
 		end
-		pill.button.Visible = show
-		if modal.gui.Enabled or pill.button.Visible then refresh() end
+		-- (9 Dec, slot 14) a tile that stepped aside for the left pills (TopBar makeRoom; it is in MENU then) stays aside
+		pill.button.Visible = show and pill.button:GetAttribute("SteppedAside") ~= true
+		if modal.gui.Enabled or show then refresh() end
 		task.wait(1)
 	end
 end)
