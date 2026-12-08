@@ -3759,3 +3759,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** `Art/Plates/plate_tex.py` forged_pattern + shared_maps; PlatePrints forged_* (ids in `rim_ids.json` "v2"); PlateLook.V6Color.
 - **Checked:** `check/photo_vs_ours.png` (same angle), Play `check/play_fleck_close_8dec.jpg`, `check/play_fleck_bar_8dec.jpg`.
 - **Don't:** go back to metal-flake gloss on forged rubber; don't scale flecks up past ~0.04 D.
+
+## 2026-12-08 Plate icons re-rendered from the new models (worker plates, saved v3252, NOT published)
+- **Decision:** All 14 plate pictures (PlateArt.Images: lb5-lb100, tier1-8) re-rendered with plate_icons_v2.py (same camera + lights) from the rim-pattern x1.05 meshes, new fleck prints, matte forged (clearcoat 0), saturated colours. Ids in `Art/Plates/forged_ids.json` "icons" (old kept as "icons_prev_7dec").
+- **Reason:** Founder: the rack must show what goes on the bar.
+- **Where:** ReplicatedStorage.Shared.UI.PlateArt (used by PlateRack, PlateForgeUI, NextGoalClient); no other ImageLabel used the old ids.
+- **Checked:** `check/icons_8dec.png`; phone layout (TestPhoneSize 844x390) `check/phone_rack_8dec.jpg`.
