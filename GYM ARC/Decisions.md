@@ -3212,3 +3212,9 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Shared/UI/Kit (Modal fitTitle, FancyTitle fit), Shared/UI/LimitedShop (saveCamera / restoreCamera), StarterPlayerScripts/BlizzardClient, StarterPlayerScripts/StoreClient (aura-card block). Patch notes: Art/StorePasses/patch_v12q_snow_title.lua.
 - **Checked:** Play at 844x390, 1334x750, 1024x768, 1366x768, 1600x900, 1920x1080, 2560x1440 + live resize: gift title 28 px with a 26-28 px gap to the X; stripes box square and centred; card art loaded. Forced storm: snow off while the window is open, back on close. Shots: Screenshots/store_v12_2026-12-07/v12r_*.
 - **Don't:** put the stripes back on a wide box (the angle flattens and the ends go solid); key the Store picture preload on device type again.
+
+## 8 Dec 2026: ABSOLUTE ZERO / WHITEOUT dev products created (creator-hub-ids)
+- **Decision:** created 4 dev products, managed pricing OFF, icons from `GYM ARC/Art/AbsoluteZero/icons/`. Limited_AbsoluteZero = 3741461967 (ABSOLUTE ZERO Aura 799), Limited_AbsoluteZeroHalo = 3741462219 (Halo 799), Limited_AbsoluteZeroPack = 3741462388 (Pack 1,299), Limited_Whiteout = 3741462512 (WHITEOUT Aura 299). No Gift_ twins.
+- **Reason:** owner chose "4, gifting built in". Products, limiteds included, are gifted through their own prompt (PassSocialService GiftSend -> LimitedService.Buy for the recipient); Gift_ twins exist only for passes.
+- **Where:** Creator Hub, universe 10769199336.
+- **Don't:** upload the icon before typing the name on the create page; Creator Hub prepends the filename to the name (happened on Halo, renamed).
