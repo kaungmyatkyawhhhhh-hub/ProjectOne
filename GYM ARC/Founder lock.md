@@ -3,6 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: tutorial-plates (founder: owner "does the tutorial teach the plate system") | Since: 2026-12-08 14:30 UTC | Status: WORKING | Doing: new-player play at phone, one plate hint beat on Flat Bench, Dex plate shop pointer
+Holder: worker plates (owner 8 Dec: pattern round plate rims + every plate x1.05 thick) | Since: 2026-12-08 15:01 UTC | Status: WAITING (after tutorial-plates) | Doing: 17 meshes rebuilt (rim UVs + x1.05), Open Cloud uploads only; then swap MeshIds + PlateLook.Thick 2.52 + Play checks
 Holder: founder (main) | Since: 2026-12-08 13:59 UTC | Status: DONE, PUBLISHED v3244 (~14:19 UTC; Edit, Test* clear) | Next: free
 Holder: prepublish-playthrough (founder: final pass new+mid player, phone+PC) | Since: 2026-12-08 13:45 UTC | Status: DONE, saved v3241 (Edit, Test* clear, not published) | Done: 2 small fixes (RollNow card hides under roll reveal/windows; Store SET chip off the 1ST BUY seal). Report: Leg Press camera inside frame, stats labels under hotbar on phone. Next: free.
 Holder: ui-polish (founder: stats labels vs hotbar + Leg Press camera) | Since: 2026-12-08 13:50 UTC | Status: DONE, saved v3244 (Edit, Test* clear, not published) | Done: stats labels end above the hotbar + stamina bar (7 sizes + resize + worst camera: clear); Leg Press camera from the side-behind on the room side (no frame in front). Next: free.
