@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 
 Rule: see `GYM ARC/CLAUDE.md` "Studio lock". One holder at a time.
+Holder: worker north-star (founder: owner layout snapshot + NorthStarStand helper tidy, no Play while owner edits) | Since: 2026-12-08 10:05 UTC | Status: WORKING | Doing: save owner layout, layout table, helpers, MapAudit report.
 Holder: worker hat-size (founder: Mo hat gap fix + headband check, after shots Mo + Marcus) | Since: 2026-12-08 08:59 UTC | Status: DONE 2026-12-08 09:52 UTC, saved v3195 (Edit, Test* clear, not published) | Done: Mo cap swapped for the hat, part-built headgear skipped (Flint, MoneyCoach, ShadeCoach), BlazeCoach ponytail ok. Next in queue may take it.
 Holder: christmas-saturday (founder: Climb kit tags + glow + 4 placeholder rows) | Since: 2026-12-08 08:54 UTC | Status: DONE (stale duplicate line; that work was saved v3143 at 04:57-05:xx, season titles saved v3193) | Next: hat-size may take it.
 Holder: worker christmas-saturday (founder: season titles) | Since: 2026-12-08 08:54 UTC | Status: DONE 2026-12-08 08:58 UTC, saved v3193 (Edit, Test* clear, not published) | Done: season titles/badges only in their own window (Pumpkin Spice stops), Snow Plow earnable in the Christmas event window. Next: free.
