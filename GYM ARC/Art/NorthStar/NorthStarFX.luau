@@ -46,13 +46,15 @@ local SPEC = {
 	orbitR = 2.4, orbitUp = 0.45, tilt = 28, wobble = 14, wobblePeriod = 7, orbitPeriod = 3.4,
 	pairR = 0.75, pairPeriod = 1.0, pairBias = 1.15,
 	cardA = 3.8, cardB = 3.2, rollA = 25, rollB = -60,
-	segs = 16, pathW = 0.55, coreW = 0.1,
+	segs = 16, pathW = 0.42, coreW = 0.1,
 	spiralPeriod = 1.7, spiralRise = 2.9, groundSpin = 14, groundUp = 0.11,
 	charge = 0.55, autoEvery = 9,
 	burstUp = 1.75, burstBack = 0.55, burstSize = 6.5,
 }
 local C = Color3.fromHex
-local GOLD, RED, GREEN, SNOW, WHITE = C("#FFD45A"), C("#E0263A"), C("#2BC46A"), C("#F4FBFF"), Color3.new(1, 1, 1)
+-- (8 Dec, owner: "why my aura look so bad") no green on North Star: peppermint red / white + gold + ice only
+local GOLD, RED, ICE, SNOW, WHITE = C("#FFD45A"), C("#E0263A"), C("#A8E6FF"), C("#F4FBFF"), Color3.new(1, 1, 1)
+local SOFT = 0.3 -- every trail starts at least this see-through; beams peak at 60% (nothing reads as a solid strip)
 local OTHERS_SHARE, PHONE_SHARE = 0.5, 0.5
 
 -- timing keys {t, sx, sy, sz, opacity}; collide at 1.0 on the spec clock
@@ -159,8 +161,8 @@ function NorthStarFX.Build(character: Model, opts)
 		tr.Attachment0, tr.Attachment1 = a0, a1
 		tr.Texture, tr.TextureMode, tr.TextureLength = tex, Enum.TextureMode.Stretch, 1
 		tr.Lifetime, tr.MinLength, tr.FaceCamera = life, 0.05, true
-		tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 2.2
-		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		tr.LightEmission, tr.LightInfluence, tr.Brightness = 1, 0, 1.4
+		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.max(t0, SOFT)), NumberSequenceKeypoint.new(0.6, 0.55), NumberSequenceKeypoint.new(1, 1) })
 		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 		tr.Color = colour
 		tr.Parent = a0.Parent
@@ -221,7 +223,7 @@ function NorthStarFX.Build(character: Model, opts)
 	local w = 0.3 * k
 	self._starTrails = {
 		trail(att(aA, Vector3.new(0, w, 0)), att(aA, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.55, cseq(WHITE, GOLD, C("#FF4D5E")), 0),
-		trail(att(aB, Vector3.new(0, w, 0)), att(aB, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.5, cseq(WHITE, C("#FF4D5E"), C("#5CFF8F")), 0),
+		trail(att(aB, Vector3.new(0, w, 0)), att(aB, Vector3.new(0, -w, 0)), NorthStarFX.Images.ribbon, 0.5, cseq(WHITE, C("#FF4D5E"), ICE), 0),
 	}
 	if not self._others then
 		local light = Instance.new("PointLight")
@@ -240,8 +242,8 @@ function NorthStarFX.Build(character: Model, opts)
 		b.Attachment0, b.Attachment1 = self._pathAtt[i], self._pathAtt[i % nSeg + 1]
 		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = NorthStarFX.Images.ribbon, Enum.TextureMode.Wrap, 2.5 * k, 0.5
 		b.Width0, b.Width1, b.FaceCamera, b.Segments = SPEC.pathW * k, SPEC.pathW * k, true, 1
-		b.LightEmission, b.LightInfluence, b.Brightness = 1, 0, 2.6
-		b.Color = cseq(C("#5CFF8F"), C("#D8FFE6"))
+		b.LightEmission, b.LightInfluence, b.Brightness = 1, 0, 1.4
+		b.Color = cseq(GOLD, SNOW)
 		b.Parent = aP
 		table.insert(self._pathBeams, b)
 		if not reduced then
@@ -249,7 +251,7 @@ function NorthStarFX.Build(character: Model, opts)
 			c.Attachment0, c.Attachment1 = b.Attachment0, b.Attachment1
 			c.Texture, c.TextureMode = NorthStarFX.Images.bloom, Enum.TextureMode.Stretch
 			c.Width0, c.Width1, c.FaceCamera, c.Segments = SPEC.coreW * k, SPEC.coreW * k, true, 1
-			c.LightEmission, c.LightInfluence, c.Brightness = 1, 0, 2.4
+			c.LightEmission, c.LightInfluence, c.Brightness = 1, 0, 1.2
 			c.Color = ColorSequence.new(C("#FFE9A8"))
 			c.Parent = aP
 			table.insert(self._coreBeams, c)
@@ -262,7 +264,7 @@ function NorthStarFX.Build(character: Model, opts)
 	for i = 1, (if reduced then 1 else 2) do
 		local hw = 0.22 * kb
 		local a0, a1 = att(aS), att(aS)
-		local col = if i == 1 then cseq(WHITE, C("#FF4D5E"), C("#FF2A3D")) else cseq(WHITE, GOLD, C("#5CFF8F"))
+		local col = if i == 1 then cseq(WHITE, C("#FF4D5E"), C("#FF2A3D")) else cseq(WHITE, GOLD, ICE)
 		self._spirals[i] = { a0 = a0, a1 = a1, hw = hw, tr = trail(a0, a1, NorthStarFX.Images.ribbon, 0.8, col, 0) }
 	end
 	local body = anchorPart("NS_Body", Vector3.new(ext.X * 0.9, ext.Y * 0.85, math.max(ext.Z, ext.X * 0.6)))
@@ -304,7 +306,7 @@ function NorthStarFX.Build(character: Model, opts)
 	sg.SizingMode, sg.CanvasSize, sg.ResetOnSpawn = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(512, 512), false
 	sg.Adornee, sg.Parent = gp, gp
 	self._ground = {
-		ring = layer(sg, "Ring", NorthStarFX.Images.ground, GREEN, 1, 0.35, 1),
+		ring = layer(sg, "Ring", NorthStarFX.Images.ground, RED, 1, 0.35, 1),
 		sigil = layer(sg, "Sigil", NorthStarFX.Images.sigil, GOLD, 0.82, 0.6, 2),
 	}
 	self._groundPart, self._groundGui = gp, sg
@@ -351,7 +353,7 @@ function NorthStarFX.Build(character: Model, opts)
 		if hand and hand:IsA("BasePart") and #self._trails < 2 then
 			local lowY = if handName:find("Arm") then -hand.Size.Y * 0.45 else 0
 			local t0, t1 = own(att(hand, Vector3.new(0, lowY + 0.14 * k, 0))), own(att(hand, Vector3.new(0, lowY - 0.14 * k, 0)))
-			local tr = own(trail(t0, t1, NorthStarFX.Images.trailA, 0.4, cseq(SNOW, RED, GREEN), 0))
+			local tr = own(trail(t0, t1, NorthStarFX.Images.trailA, 0.4, cseq(SNOW, RED, ICE), 0))
 			table.insert(self._trails, tr)
 		end
 	end
@@ -450,10 +452,10 @@ function NorthStarFX.Build(character: Model, opts)
 		end
 		for i, bm in self._pathBeams do
 			local a0, a1 = (i - 1) / n * TAU, i / n * TAU
-			local t0b, t1b = 1 - oP * 0.95 * bright(a0), 1 - oP * 0.95 * bright(a1)
+			local t0b, t1b = 1 - oP * 0.6 * bright(a0), 1 - oP * 0.6 * bright(a1)
 			bm.Transparency = seq(t0b, t1b)
 			local cb = self._coreBeams[i]
-			if cb then cb.Transparency = seq(1 - oP * 0.95 * bright(a0), 1 - oP * 0.95 * bright(a1)) end
+			if cb then cb.Transparency = seq(1 - oP * 0.6 * bright(a0), 1 - oP * 0.6 * bright(a1)) end
 		end
 		if self._lod ~= 0 then return end
 

@@ -298,6 +298,9 @@ local function setDrive(character, set, key, crit)
 	local calm, k, speed = look()
 	local s = bodyScale(character)
 	local feet = function() return root.CFrame * CFrame.new(0, -3 * s, 0) end
+	-- (8 Dec, owner on North Star: "why my aura look so bad") the mesh shells read as a solid teal belt + paper strips:
+	-- a lightOnly kit skips the shells and speed lines; its aura's light layers (NorthStarFX) carry the body look
+	if set.lightOnly then return end
 	local alpha = crit and (calm and 0.4 or 0.55) or 0.3 -- (founder 7 Dec) the lifter stays readable through the shells
 	for i, mul in ipairs({ 1, 0.86 }) do
 		local dir = i == 1 and 1 or -1

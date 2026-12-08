@@ -22,12 +22,14 @@ LiftFX.Sets = {
 	-- red shell with a green inner shell, gold star burst.
 	NorthStar = {
 		name = "NORTH STAR", line = "star-crest shockwave + gold starfall sparks",
-		c1 = Color3.fromHex("F4FBFF"), c2 = Color3.fromHex("D7263D"), c3 = Color3.fromHex("0B5A2B"),
+		-- (8 Dec, owner: "why my aura look so bad") no green: crack deep red, floor glow red, inner tint ice
+		c1 = Color3.fromHex("F4FBFF"), c2 = Color3.fromHex("D7263D"), c3 = Color3.fromHex("4A0A14"),
 		pieces = { Ring = "Galaxy_Ring", Floor = "Galaxy_Floor", Spike = "Frost_Spike", Bit = "Galaxy_Bit", Aura = "Frost_Aura", Emblem = "Galaxy_Emblem" },
-		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("1E9E4A"), Bit = Color3.fromHex("FFC94D"),
-			AuraInner = Color3.fromHex("23A455"), Emblem = Color3.fromHex("FFC94D"), SpeedLines = Color3.fromHex("FFB347") },
+		tint = { RingCore = Color3.fromHex("FFC94D"), Floor = Color3.fromHex("E0263A"), Bit = Color3.fromHex("FFC94D"),
+			AuraInner = Color3.fromHex("A8E6FF"), Emblem = Color3.fromHex("FFC94D"), SpeedLines = Color3.fromHex("FFB347") },
 		spikes = 5, spikeMode = "rise", bits = 6, bitMaterial = Enum.Material.Neon,
 		softLines = true, -- (8 Dec, founder: white Neon speed lines read as icicles) shorter, ForceField-soft, warm gold
+		lightOnly = true, -- (8 Dec) no mesh aura shells / speed lines while lifting: they read as a solid belt + paper strips
 	},
 	-- (8 Dec, worker lift-fx) ABSOLUTE ZERO = limited drop 2 (live Sat 19 Dec). HD FROST kit: custom = "AbsoluteZero" hands
 	-- Rep + Critical to Shared.VFX.LiftKits.AbsoluteZero (HD ice meshes GymAssets.AbsoluteZeroVFX, EEVEE glows, tink +
