@@ -3355,3 +3355,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** `Shared.VFX.NorthStarBig` (vault `Art/NorthStarBig/NorthStarBig.luau`, update_nsb_v2.luau). Saved v3170.
 - **Checked:** Play front, front 3/4, 3/4 back, back, and the stand: `Art/NorthStarBig/play/v2/` (aura_v2_vs_bladeball.jpg, wings_v2_angles.mp4, v2_stand.jpg). Console clean.
 - **Don't:** stretch NSB_Spark_ice alone: it is only the two pointed ENDS, and gave floating arrowheads ("confetti", v2_before_fix_confetti.jpg). Don't let the rays sweep toward the camera or reach more than about 6 studs: the play camera ends up inside the fan.
+
+## 8 Dec 2026: North Star stand swirl stars + discs (north-star, v3171)
+- **Decision:** the two big swirl stars are bright gold Neon (FFD45A x0.9) with a small warm PointLight (they were dimmed to 0.26 with every Neon part in the v6 build and read as brown cut-outs); the swirl discs are deep Christmas red (C8102E x0.55, T0.35) with a smaller white core (T0.55) and red-to-white particles (were washed-out pink). Their NeonOrig is renamed SwirlOrig so StandV6Client's drop-colour repaint leaves them alone. Patch: `Art/NorthStarStand/v7/patch_v7_swirl.luau`.
+- **Checked:** Play, front + star close-up (`play/v7move/swirl_*`). Boards still read in front.
