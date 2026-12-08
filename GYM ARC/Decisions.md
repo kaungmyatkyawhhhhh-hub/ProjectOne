@@ -3453,3 +3453,10 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** v3188.
 - **Checked:** Play shots 1, 2 and 5 re-taken. The "giant white star" in shot 5 was the test avatar's own North Star aura crown flare next to the camera, not anything on the map.
 - **Don't:** don't put the hoarding mesh back in front of the hall windows.
+
+### 8 Dec: NORTH STAR window, model is the hero (v12v)
+- Decision: the left 38% column holds stats + a 46 px Buy/Gift row + compact tiles; the preview gets the full right side (~2x taller). No item picture inside the Owned slab.
+- Reason: owner "in our one, the preview is so small and the buttons are so big" (GL-style limited screens: the model dominates).
+- Where: ReplicatedStorage.Shared.UI.LimitedShop (OnTopbar layout, sizeTiles, frameCamera hh 1.14). Vault: Art/LimitedShop/LimitedShop.luau, Art/StorePasses/patch_v12v.lua.
+- Checked: 7 sizes + live resize, saved v3190.
+- Don't: put the tile row back under the preview (it makes the body height-bound again) or make the Buy slab taller than the Store panel's.

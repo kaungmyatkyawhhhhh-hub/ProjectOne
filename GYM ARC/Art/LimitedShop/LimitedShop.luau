@@ -317,7 +317,8 @@ end
 
 ---------------------------------------------------------------------------------------------------------------- screen
 local gui, root, ui = nil, nil, {}
-local statsRoom, fitStats = 120, nil -- (v12n: the stat list's room and its fit, defined with the stat rows below)
+local statsRoom, fitStats = 120, nil
+local colW, sizeTiles = 340, nil -- (v12v) the left column's width; sizes the tile row (defined after tileFor) -- (v12n: the stat list's room and its fit, defined with the stat rows below)
 local reframe = nil -- (v12o: re-aim the preview camera when the layout changes; defined with the stage below)
 local open, dropKey, items, pickedKey = false, nil, {}, nil
 local stage = { body = nil, joints = nil, cleanup = nil, liftT = -1, nextLift = 0, conn = nil, cam = nil, forKey = nil }
@@ -389,8 +390,8 @@ local function build()
 	ui.header = header
 
 	-- the buy row: Buy slab (+ item pictures inside) and the Gift tile
-	local buyRow = New("Frame", { Name = "BuyRow", BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 64), Size = UDim2.fromOffset(360, 62), Parent = root })
-	local slab, setSlab = Kit.Slab("Gold", { Name = "Buy", Size = UDim2.fromOffset(270, 62), ZIndex = 4, Parent = buyRow }, { text = "Buy", robux = 799, textScale = 0.46 })
+	local buyRow = New("Frame", { Name = "BuyRow", BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 64), Size = UDim2.fromOffset(360, 46), Parent = root })
+	local slab, setSlab = Kit.Slab("Gold", { Name = "Buy", Size = UDim2.fromOffset(270, 46), ZIndex = 4, Parent = buyRow }, { text = "Buy", robux = 799 })
 	ui.slab, ui.setSlab = slab, setSlab
 	ui.pics = {}
 	for i = 1, 3 do
@@ -404,7 +405,7 @@ local function build()
 		ui.pics[i] = { holder = holder, img = img }
 	end
 	slab.Activated:Connect(function() LimitedShop._buy() end)
-	ui.gift = Kit.GiftTile({ Name = "Gift", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 280, 0.5, 0), Size = UDim2.fromOffset(62, 62), ZIndex = 4, Parent = buyRow })
+	ui.gift = Kit.GiftTile({ Name = "Gift", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 280, 0.5, 0), Size = UDim2.fromOffset(46, 46), ZIndex = 4, Parent = buyRow })
 	ui.gift.Activated:Connect(function() LimitedShop._gift() end)
 	ui.buyRow = buyRow
 
@@ -432,7 +433,7 @@ local function build()
 	-- the tile row along the bottom
 	ui.tiles = New("Frame", { Name = "Tiles", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10),
 		Size = UDim2.new(1, -24, 0, 116), Parent = root }, {
-		New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
+		New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
 			VerticalAlignment = Enum.VerticalAlignment.Bottom }),
 	})
 	ui.tileOf = {}
@@ -441,12 +442,23 @@ local function build()
 	Kit.OnTopbar(function()
 		local top = math.max(8, Kit.UnderTopbar(root))
 		header.Position = UDim2.fromOffset(12, top)
-		buyRow.Position = UDim2.fromOffset(14, top + 56)
-		stats.Position = UDim2.fromOffset(14, top + 126)
 		local sc = Kit.Scale()
 		local h = if root.AbsoluteSize.Y > 0 and sc > 0 then root.AbsoluteSize.Y / sc else 390
-		statsRoom = math.max(60, h - (top + 126) - 116 - 22)
-		stats.Size = UDim2.fromOffset(338, statsRoom)
+		local w = if root.AbsoluteSize.X > 0 and sc > 0 then root.AbsoluteSize.X / sc else 844
+		-- (v12v, owner: "the preview is so small and the buttons are so big") the left column (~38%) holds the stats, the
+		-- Buy/Gift row (the Store panel's 46 px) and the tile row; the body gets the whole right side, header to bottom
+		colW = math.clamp(math.floor(w * 0.38), 250, 470)
+		local tileH = math.clamp(math.floor(colW * 0.27), 74, 116)
+		ui.tiles.Size = UDim2.fromOffset(colW, tileH)
+		if sizeTiles then sizeTiles(tileH) end
+		local buyY = h - 10 - tileH - 12 - 46
+		buyRow.Position, buyRow.Size = UDim2.fromOffset(14, buyY), UDim2.fromOffset(colW - 2, 46)
+		slab.Size = UDim2.fromOffset(colW - 2 - 46 - 8, 46)
+		ui.gift.Position, ui.gift.Size = UDim2.new(0, colW - 2 - 46, 0.5, 0), UDim2.fromOffset(46, 46)
+		stats.Position = UDim2.fromOffset(14, top + 56)
+		statsRoom = math.max(60, buyY - 8 - (top + 56))
+		stats.Size = UDim2.fromOffset(colW - 2, statsRoom)
+		ui.statsFade.Size = UDim2.fromOffset(colW - 2, 22)
 		task.defer(fitStats)
 		if reframe then task.defer(reframe) end
 	end)
@@ -538,7 +550,36 @@ local function tileFor(it, order: number)
 		scale = New("UIScale", { Parent = button }) }
 	button.Activated:Connect(function() LimitedShop._pick(it.key) end)
 	ui.tileOf[it.key] = t
+	task.defer(function() if sizeTiles then sizeTiles() end end)
 	return t
+end
+
+-- (v12v) the tile row fits the left column; under 170 wide a tile is compact: its name is the kind word (the header
+-- already says NORTH STAR), the per-tile timer hides (GONE IN is in the header), SAVE sits on the name row
+sizeTiles = function(th)
+	th = th or (ui.tiles and ui.tiles.Size.Y.Offset) or 104
+	if not ui.tileOf then return end
+	local n = 0
+	for _, t in pairs(ui.tileOf) do if t.button.Visible then n += 1 end end
+	n = math.max(n, 1)
+	local tw = math.floor((colW - 8 * (n - 1)) / n)
+	local compact = tw < 170
+	for _, t in pairs(ui.tileOf) do
+		t.button.Size = UDim2.fromOffset(tw, th)
+		t.compact = compact
+		local kindL = t.button:FindFirstChild("Kind")
+		local short = KIND_WORD[t.it.kind or ""] or string.upper(t.it.kind or "")
+		t.name.Text = if compact and short ~= "" then short else string.upper(t.it.name or t.it.key)
+		if kindL then kindL.Visible = not compact end
+		if compact then t.timer.Visible = false end
+		if t.save then
+			if compact then
+				t.save.AnchorPoint, t.save.Position, t.save.Size = Vector2.new(1, 1), UDim2.new(1, -4, 1, -6), UDim2.fromOffset(66, 19)
+			else
+				t.save.AnchorPoint, t.save.Position, t.save.Size = Vector2.new(1, 1), UDim2.new(1, -6, 1, -31), UDim2.fromOffset(92, 24)
+			end
+		end
+	end
 end
 
 -- a stat line: the perk on the left, its value in gold on the right
@@ -581,7 +622,7 @@ fitStats = function()
 		if want <= statsRoom then h = want end
 	end
 	h = math.floor(math.min(h, math.max(statsRoom, (bottoms[1] or 0) + pad)) + 0.5)
-	st.Size = UDim2.fromOffset(338, h)
+	st.Size = UDim2.fromOffset(colW - 2, h)
 	local more = #bottoms > 0 and bottoms[#bottoms] + pad > h + 1
 	if ui.statsFade then
 		ui.statsFade.Position = UDim2.fromOffset(st.Position.X.Offset, st.Position.Y.Offset + h)
@@ -627,14 +668,18 @@ local function frameCamera(body: Model)
 				tileTop = math.min(tileTop, t.button.AbsolutePosition.Y)
 			end
 		end
-		if tileRight > x0 + (x1 - x0) * 0.2 then y1 = tileTop - 8 end
+		-- (v12v) the window's own bottom/right (= the viewport on a device; the emulated phone area in a TestPhoneSize test)
+		local rt = ui.header.Parent
+		x1 = math.min(vp.X, rt.AbsolutePosition.X + rt.AbsoluteSize.X)
+		local yb = math.min(vp.Y, rt.AbsolutePosition.Y + rt.AbsoluteSize.Y)
+		if tileRight > x0 + (x1 - x0) * 0.2 then y1 = tileTop - 8 else y1 = yb - (yb - y0) * 0.01 end -- (room under the pedestal)
 	end)
 	if x1 - x0 < vp.X * 0.2 or y1 - y0 < vp.Y * 0.25 then x0, y0, x1, y1 = vp.X * 0.42, 0, vp.X, vp.Y end
 	local tanH = math.tan(math.rad(cam.FieldOfView / 2))
 	-- (v12p, founder: "no aura visible") frame the aura too: the North Star pair orbits round and above the head, so the shot
 	-- runs from the podium to ~30% of a body above the head (was the body alone: the stars sat behind the header)
-	local hh = h * 1.3
-	local fitH = (hh * 1.04) / (2 * tanH * (y1 - y0) / vp.Y) -- distance where body + aura fill the free height
+	local hh = h * 1.14 -- (v12v, owner: "the preview is so small": was 1.3 and 1.04, the stars still clear the head)
+	local fitH = (hh * 1.0) / (2 * tanH * (y1 - y0) / vp.Y) -- distance where body + aura fill the free height
 	local wide = math.max(size.X, size.Z) * 1.05
 	local fitW = wide / (2 * tanH * (vp.X / vp.Y) * (x1 - x0) / vp.X) -- ...and its width
 	local dist = math.max(fitH, fitW)
@@ -750,7 +795,7 @@ local function paintTiles()
 			local st, l, s = stateOf(it)
 			local _, why = offerOf(it)
 			t.timer.Text = clock(left(it))
-			t.timer.Visible = st == "on" and why ~= "owned"
+			t.timer.Visible = st == "on" and why ~= "owned" and not t.compact
 			t.stock.Text = if l and s then (Kit.Format(l) .. "/" .. Kit.Format(s)) else ""
 			t.stock.Visible = st == "on" and l ~= nil
 			local flag = if why == "owned" then "OWNED" elseif st == "soldout" then "SOLD OUT" elseif st == "ended" or now >= (it.endsAt or math.huge) then "ENDED"
@@ -795,7 +840,7 @@ local function paintPicked()
 	if why == "complete" and offer then pics = { offer } end
 	for i, p in ipairs(ui.pics) do
 		local x = pics[i]
-		p.holder.Visible = x ~= nil
+		p.holder.Visible = false -- (v12v, owner: the picture in the slab repeated the card)
 		if x then p.img.Image = artOf(x) end
 	end
 	-- the Gift tile (only while the gift flow says this item can be gifted)

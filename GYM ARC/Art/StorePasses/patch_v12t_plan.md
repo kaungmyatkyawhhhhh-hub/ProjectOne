@@ -60,3 +60,10 @@ Owner items (8 Dec, via founder):
 - 844 labels: art shrinks to the room above the label rows; perk lines that repeat the art (2X EXP, 2X COINS, 2X CANES, AUTO REPS) removed.
 - Checked: 7 sizes (667x375 .. 1920x1080) switched live with the Store open: 0 art/label overlaps, Buy/Gift never touch, no real text overflow. Shots: Screenshots/store_v12_2026-12-07/v12u_*.jpg.
 - Note: StoreClient is >200k chars: edit it with multi_edit, never Source assignment (fails).
+
+## v12v APPLIED (8 Dec, saved v3190), owner: "the preview is so small and the buttons are so big"
+- Left column = 38% of the width (250-470 UI): stats on top (5 rows at 844, 7 at 1920), the Buy/Gift row (46 UI, the Store panel's size), then 3 compact tiles (kind word AURA / GAUNTLETS / PACK; the header already says NORTH STAR; the per-tile timer hides, GONE IN is in the header).
+- No picture chip inside the Owned/Buy slab.
+- The body gets the whole right side, header to bottom: ~2x the v12u height at 844 (~2.3x at 1920 vs the v12u body without its wings). Framing: hh = h*1.14 (was 1.3), no 4% pad, the bottom is the window's own bottom (works in the TestPhoneSize emulation too). A full 2.5x would push the stars into the header.
+- Checked: 667x375, 740x360, 844x390, 932x430, 1024x768, 1366x768, 1920x1080 + live resize: 0 overlaps, 0 clipped tile text, console clean.
+- Shots: Screenshots/store_v12_2026-12-07/v12v_844_side_by_side.jpg, v12v_1920_side_by_side.jpg (+ v12v_*_northstar_raw.jpg).
