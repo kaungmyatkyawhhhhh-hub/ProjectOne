@@ -1854,6 +1854,9 @@ Config.Doors = {
 	bentlee_contgt = true,
 	bentz_sl65bs = true,
 	bnw_330i_g20 = true, -- four doors cut out of the welded body with knife cuts along its shut lines (8 Dec)
+	audy_r8 = true, -- the 2010 model: door, mirror and frameless glass cut along its shut lines (8 Dec)
+	audy_r8_lw = true, -- the 2011 GT (8 Dec)
+	audy_r8_4s = true, -- the 2016 model (8 Dec)
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close

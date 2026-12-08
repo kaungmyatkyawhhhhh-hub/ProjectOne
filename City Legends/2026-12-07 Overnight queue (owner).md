@@ -107,4 +107,11 @@ Progress is logged under each item as it is done.
   - **File size limit:** saves failed with "File too large" after the 330i doors went in.
     - Room was made by switching every car model part to box collision (visual only) and taking 106 of my tool scripts back out of the place (they are in git).
     - Rule added to `Games/CityLegends/CLAUDE.md`.
+  - **R8 doors (v2597):** the three R8s (2010, 2011 GT, 2016) now open their doors.
+    - Each door carries its own skin, door card, frameless glass and mirror; on the GT and 2016 model the mirror's turn repeater too.
+    - Cut with knife planes on the body panels only (the mirror is never split).
+    - All built from the cars' own Blender files. Checked in renders at every angle; the 2016 model has a small, brief rub near the mirror mid-swing.
+  - **Doors so far:** 23 car models open their doors.
+    - Still without doors: 34 models. Most have no Blender file on this PC, so they need rebuilding from their import files first.
+    - The DBX is parked (messy mesh).
 
