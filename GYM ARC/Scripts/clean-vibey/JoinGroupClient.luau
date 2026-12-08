@@ -54,10 +54,20 @@ local function laneTaken(): boolean
 	local notes = player.PlayerGui:FindFirstChild("Notifications")
 	local lane = notes and notes:FindFirstChild("Root")
 	if not (lane and notes.Enabled) then return false end
-	for _, c in ipairs(lane:GetChildren()) do
-		if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 4 and overlaps(c, holder) then return true end
+	-- (Root holds the hint Band and a see-through "Lane" frame that the toasts go in: look inside see-through frames)
+	local function shows(parent: Instance, depth: number): boolean
+		for _, c in ipairs(parent:GetChildren()) do
+			if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 4 then
+				if c:IsA("Frame") and c.BackgroundTransparency >= 1 then
+					if depth < 2 and shows(c, depth + 1) then return true end
+				elseif overlaps(c, holder) then
+					return true
+				end
+			end
+		end
+		return false
 	end
-	return false
+	return shows(lane, 0)
 end
 local function refresh()
 	holder.Visible = not isMember() and not UIBus.TutorialRunning() and player:GetAttribute("WindowOpen") ~= true
