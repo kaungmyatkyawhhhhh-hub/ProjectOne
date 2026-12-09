@@ -4777,3 +4777,8 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Don't:**
   - Build the Store list only once from a policy answer.
   - Set `best` from the fixed `coins` amounts.
+
+## 10 Dec: owner on live v3506: remove RECORD LIFT; plate rows ugly; camera slants looking down
+- Decision: RECORD LIFT feature removed (owner: "we should remove record lift feature").
+- Lesson (owner eye): full-colour plate slabs with heavy italic text = "so ugly". Plate buttons need less colour, upright text, quiet REMOVE. 3 options mocked before building.
+- Bug: the lens-turn framing (v3494) rolls the horizon when the camera points down. Rule: camera roll is always 0; no framing in camera space.
