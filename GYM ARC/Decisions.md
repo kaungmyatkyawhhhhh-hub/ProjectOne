@@ -6,6 +6,15 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: the pump shows veins from Growth Spurt 3 (north-star, batch-2 #8, v3581)
+- **Decision:** `MuscleRig.veinFor` also takes the pump's veins:
+  - strength = 0.35 x that muscle's pump (0..1: +1/10 per rep, helpers half, fades over 45 s) x a ramp (half at drawn look 30% = the start of GS3, full at 55% = 6'0");
+  - none below 30% (GS1-2 bodies are too thin).
+  - It is the same vein channel as the mass monster: no new meshes, no attribute.
+- **Reason:** owner approved (founder, batch 2).
+- **Checked:** compiles. The cap 0.35 is under PUMPED's 0.4 and the monster's 1.0. NOT Play-tested (owner rule).
+- **Don't:** raise PUMP_VEIN over VEIN_PUMPED: late-game monster veins must read as more.
+
 ## 10 Dec 2026: batch-2 hold #6, small UI fixes + 3 live error loops (ui-polish, v3579)
 - **Decision:**
   - **Physique shows your real character:** no ViewportFrame (owner rule: laggy, bad light). Opening the window swings the camera to a front 3/4 view of you (35 degrees, aimed so you stand on the left). The window slides to the right edge. No dim / vignette / blur over you, and the drawn grey figure hides. All restored on close. Not on a machine or during a cutscene. Reduced Motion: no camera swing tween.
