@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale hold 3 (tempo pay x1.095, deep leg press, phone camera) | Since: 2026-12-09 07:21 UTC | Status: WORKING | Doing: patch Gains/MachineService/Advent/Quests/MachineClient, measure, frames
 Holder: post-hof (nameplate 3 lines + legend rank floor) | Since: 2026-12-09 07:17 UTC | Status: DONE | Doing: saved v3401, Edit, Test* cleared, not published. Next: gym-arc-rework-the-old-a
 Holder: ui-polish (popup moment gate, DUMBBELLS sign, phone strip glass) | Since: 2026-12-09 06:40 UTC | Status: DONE (~07:17 UTC) (lock free, go: post-hof) | Did: saved v3399, Edit mode, Test*/FreshPlayer cleared, not published | patch UIBus/Advent/Trainer/Progress/MachineSigns/PlateRack, test, overstimulated-kid check late save
 Holder: rom-scale (founder: bench>=23 row>=20 curl>=22 deadlift>=26, tempo) | Since: 2026-12-09 06:19 UTC | Status: DONE (~06:45 UTC) (lock free, go: ui-polish) | Did: full-range reps at every size, saved v3394, Edit, Test* cleared, not published
