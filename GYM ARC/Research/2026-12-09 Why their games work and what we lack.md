@@ -103,3 +103,21 @@ On-machine HUD and per-rep juice, store breadth and art, Physique S/A/C/D grades
 6. **Winter Arc is the extreme:** a plain dark room and a straight-on camera; all attention is on the lift.
 - **Ours is better at:** detail, a hand-made look, a strong Christmas mood.
 - **The owner's hand layout stays** (memory rule): fixes should not move owner pieces. Ideas within that: fewer ceiling decorations or a higher camera ceiling, a calmer palette around machines, the next machine highlighted alone + floor chevrons, a clear aisle kept free.
+
+## 12. UI: theirs vs ours (HUDs visible in `vs_7_maps.jpg`, `vs_1_on_machine.jpg`, `vs_4_store.jpg`)
+**Theirs, seen:**
+- Gym League: a left 2×4 grid of square icon buttons (Aura, Gym 2, Trainers, Custom, Shop, Gym, Stats, Trade, Power-Up) + "NEXT GOAL"; top-right pills Daily Reward / Quests / Update 5 / settings; an event icon on the right; Codes bottom-left. Flat, plain art.
+- Gym Star: a top bar with every muscle's number (Stamina, Chest, Abs, Back, Arms, Legs); icons on both sides (Rank, Pets, Trainer, Shop, Belt, Aura / Rewards, Spin, Quests, Trade, World Pack, Friends, Advent 25d); LIMITED timers; "Friend boost +0%". Busy.
+- Muscle Legends: big bright buttons both sides (Stats, Rebirth, Store, Items, Trade / Packs, Mastery, Quests, Clans, Moves, Claim, Codes, Ultimate, Benefits), Strength and Gems on top, Wheel, an Updates popup on join ("NEW CONTENT: …"). Very busy, the classic simulator look.
+- Power Lifters: a left column of wide labelled colour buttons (Clubs, Genetics, Rewards, Shop, Inventory, Stats) with red "!" dots; a coach dialog on top; a players list right; quests bottom-right; stamina + cash bottom-left. Clear labels.
+- Winter Arc: almost nothing: a big "REPS 3 / 70 KG" top centre, CLICK TO LIFT, one bar.
+**Ours (live v3291):** 3 big kit buttons left (Shop, Stats, Menu), coin + EXP·height pills top-left, a Growth Spurt card top-right, an objective banner top-centre, a big "GO TO" button bottom-centre, one hotbar item, a Boosts panel bottom-left.
+**We win on:** art quality and consistency (the best-looking kit of the 6), a calm HUD, a strong on-machine HUD, the store art.
+**We lose on:**
+1. **Too few reasons to tap.** They show Daily Reward, Quests, Spin/Wheel, Rewards, Codes, Updates, Trade, Clans/Friends on the HUD with "!" dots. Ours hides features inside Menu (1 item) or the store (Coach Dex, Pump Shop). Live I saw no Quests / Daily / Codes buttons.
+2. **The centre is taken:** our objective banner (top-centre) and the "GO TO" button (bottom-centre) sit in the space they keep clear for the body.
+3. **No "what's new" on join** (Muscle Legends' Updates popup).
+4. **No social button** (Friends / Clans / Friend boost).
+5. **Stats are hidden:** Gym Star and Muscle Legends keep your key numbers on top all the time; ours shows coins + EXP, not the muscles.
+6. The small issues already listed: 38% vs 37%, tiny STATS labels, height stuck at 4'0", pills in the store, items shown twice, grey mannequins.
+**Rule:** copy their structure (entry points, "!" dots, a clear centre), never their look; every new button uses our kit (CLAUDE.md UI rule).
