@@ -20,3 +20,10 @@ Founder read of the shot: the black-shirt torso is narrow at the top and the arm
 2. Fix placement first (cheap, shared): the arm-socket X vs the torso stage shoulder edge, and the upper-arm stage scale at the delt.
 3. If the stage mesh itself lacks a delt cap, build delt caps in Blender (model-from-sheet skill), per stage, as a region piece.
 4. Test 3 sizes, the serpent drape (it rides the shoulders) and the gauntlets. Shots before | after.
+
+## Serpent smoothness (owner: "the north star serpent doesnt move smoothly"), read of DragonAura v6
+- **Steppy:** every non-local rig (the stand mannequin, the Store preview body, other players) is placed at 30 Hz within NEAR_DIST and at 12 Hz past it (`r.acc < 1/30 -> continue`). On a 60 fps screen it moves every other frame. Only your own dragon runs every frame.
+- **Pops:** measure() re-reads the body box every 2 s (local) / 5 s (others). On a posed body, the arms going up in the power beat change r.top / r.waist, so the head target jumps.
+- **Order:** DragonAura steps on RenderStepped, as do StandV6Client and the LimitedShop preview that pose the body. The order is undefined, so the shoulder drape can trail the torso by one frame (jitter on a floating / bobbing body).
+- **Not the cause:** the drape idle terms are slow (0.13-0.37 Hz) and every rate uses dt.
+- **Plan:** near rigs every frame while LOAD allows (phone budget kept); low-pass the head target (~14/s) so a re-measure eases in; run the step after the posing scripts (BindToRenderStep late priority, checked in Play); 60 fps clips before | after (rest, surge in/out, walking, on a machine).
