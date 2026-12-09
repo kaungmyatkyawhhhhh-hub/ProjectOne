@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: payer-conversion (Pass capstone icons: Frost Grip + Christmas Crown) | Since: 2026-12-09 03:10 UTC | Status: WORKING | Doing: upload 2 icons from alt, wire XmasPassClient rewardArt, phone shot
 Holder: store-pass-hero (slot 16b: Store art round 3, alt account) | Since: 2026-12-09 03:03 UTC | Status: DONE (lock free, go: payer-conversion) | Did: renders uploaded + wired (pass/boost/skin ids, pass names shown), saved v3346, Edit, Test* clear, not published. NOT seen in game: every image (old ones too) failed with HTTP 502 in Play; after shots still owed
 Holder: store-pass-hero (slot 16: Store art round 3) | Since: 2026-12-09 02:16 UTC | Status: BLOCKED (lock free) | ~03:10 UTC an image upload returned 403 "User is moderated" and Studio dropped the place (no place open). My round-3 edits were NOT saved; last save = v3342. Studio state unknown (was in Play). Owner must check the Roblox account before anyone uses Studio or uploads
 Holder: founder (owner: serpent drapes over shoulders, head + tail, idle sway, moves only on lift) | Since: 2026-12-09 02:08 UTC | Status: DONE (lock free, go: store-pass-hero, then payer-conversion) | Did: DragonAura v6 shoulder drape + idle, coil only for 3 s after a rep/crit; saved v3342, Edit, Test* clear, not published
