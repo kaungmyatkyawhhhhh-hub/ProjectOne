@@ -5146,7 +5146,8 @@ Owner: after v3557 "muscles grow super super slowly". Decision (founder): look a
 
 ## 10 Dec (late): what systems to remove (owner)
 From [[2026-12-09 Cut list]]. Owner: "yes remove completely except basketball court".
-- Remove: Seasons, Plate Forge leftover scripts, BETA badge, small reward popups (spurt 25/50/75 coins paid quietly, CoinsSpent pop, corner notes).
+- Correction: Seasons KEPT (it runs the Winter season: Sled Pull, +25% coins, Snow Plow badge). Plate Forge leftovers, BETA badge, small popups were already removed in v3328.
+- Remove: (see correction) small reward popups (spurt 25/50/75 coins paid quietly, CoinsSpent pop, corner notes).
 - Merge: 4 boost shops → Pump Shop (one meal x1.5 EXP 10 min, EAT entry by the plate list); Rivals → Story; Run Cards + Talents → one card pick; right-column goal stack → one goal card.
 - Hide until later: locked padlock tiles, Skate/Photo Mode/wardrobe (GS2), Crew, posing invites (GS1, max every 15 min).
 - KEEP: basketball court mode.
