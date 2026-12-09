@@ -5143,3 +5143,11 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 
 ## 10 Dec (late): muscle look too slow -> front-loaded + grows while lifting + pump
 Owner: after v3557 "muscles grow super super slowly". Decision (founder): look at stage end GS1 22%, GS6 55%, A5 68%, A10 80%, A15 89%, A20 95%, A25 100% (A25 = before). Growth comes from EXP progress inside each stage (not a jump at spurts; spurt step only guards the 2% dip). Thin/lanky early frame kept. New PUMP: worked muscle +6% after a set, fades over 45 s (visual only). Late content: last 11% + monster part/definition.
+
+## 10 Dec (late): what systems to remove (owner)
+From [[2026-12-09 Cut list]]. Owner: "yes remove completely except basketball court".
+- Remove: Seasons, Plate Forge leftover scripts, BETA badge, small reward popups (spurt 25/50/75 coins paid quietly, CoinsSpent pop, corner notes).
+- Merge: 4 boost shops → Pump Shop (one meal x1.5 EXP 10 min, EAT entry by the plate list); Rivals → Story; Run Cards + Talents → one card pick; right-column goal stack → one goal card.
+- Hide until later: locked padlock tiles, Skate/Photo Mode/wardrobe (GS2), Crew, posing invites (GS1, max every 15 min).
+- KEEP: basketball court mode.
+- Server Lift-Off = 3x EXP (not 50x: would be ~8x faster game), #1 crown + x2 10 min, free roll for all who lifted. Worker: dup-systems (next batch).
