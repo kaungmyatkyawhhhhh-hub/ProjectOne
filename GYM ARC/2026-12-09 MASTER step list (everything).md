@@ -55,9 +55,9 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
   - ❌ Physique still shows bars 62% vs "Next: Alter 1 61%" on the same screen (04)
   - ❌ Gift Lift pad hard to find: the panel says "Stand on the pad" but no arrow/beam points to it; couldn't find the pad or the JOIN billboard in ~3 min of walking
   - ❌ Yard: camera goes inside the big candy cane / a Christmas tree when turning (whole screen green) (13)
-  - ⚠️ Coach Lou follower walks inside/against the player all the time (overlap)
-  - ⚠️ Roblox "Favorite GYM ARC?" prompt fires right after the Store's COACH DEX teleport (14)
-  - ⚠️ Store COACH DEX button teleports to the counter instead of opening the screen; 1st E = a quest line, 2nd E opens Dex; coach tip box covers the Dex bottom row (15)
+  - ✅ (ui-polish v3457) Coach Lou follower walks inside/against the player all the time (overlap)
+  - ✅ (ui-polish v3457: only after a PR/Growth Spurt, never within 8 s of a teleport) Roblox "Favorite GYM ARC?" prompt fires right after the Store's COACH DEX teleport (14)
+  - ✅ (ui-polish v3457: button opens his shop, 1st E opens it, tip avoids buttons, SKIP inside the tip) Store COACH DEX button teleports to the counter instead of opening the screen; 1st E = a quest line, 2nd E opens Dex; coach tip box covers the Dex bottom row (15)
   - Not re-checked this run: Crunch/Pull-Up/Flat Bench cameras (the set-camera bug blocks reading them anyway), plate picker on body-weight machines, decor fade, ducts, STOP after the tutorial set (account is past the tutorial)
 - [x] In the same replay: open our Trainers + Coach Dex screens live and compare them with Gym League's trainers (16): ours = "OWNED 1/400", one card in an empty grid, no locked trainers shown, so nothing to chase (Gym League: "Collection x/27" with every locked trainer as a big render + its boost). SKIP button sits on top of EVOLUTIONS; coach tip covers UNEQUIP/EVOLVE; tutorial tips still show to a 6'0" veteran. → step 3 "Trainers as a collection"
 - [x] In the same replay: record ~3 min of sound per game (ours + the 5), loopback (`Brain/Skills/play-roblox/rec_loop.py`), compare with `Audio/sound_table_2026-12-08.md`: music (any? style, volume, per area), rep sounds (clank, grunt, pitch climbing in a set), reward sounds (PR, level, rebirth, coins), UI clicks, store, event countdowns
