@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 9 Dec 2026: North Star display body gets the players' widths (north-star, v3495)
+- **Decision:** the North Star stand's fixed showcase body (`Gym.NorthStarStand.Mannequin`, also cloned by the shop preview) now goes through `BodyShape.ApplyWidths` like every player, with BodyService.WidthFactors' own formula on its own build (s 1.5, p 1.000, m 0.905): shoulders 1.516, hips 1.528, arms 1.432, legs 1.356, depth 1.428 (attribute `WidthFactors`), + FrameWidth/WaistWidth. Joints solved in Edit; feet unchanged.
+- **Reason:** owner, preview: "the guy here dont have correct width". The body had the proportions and x1.1 but never the widths: torso 2.20 wide = 1.67x head (a live player: 2.42x), so the chest was narrow and the arms sat outside the delts.
+- **Where:** Edit data only (no script change). Vault: `GYM ARC/Art/NorthStar/display_width_9dec/` (plan, before/after front + 3/4, preview after).
+- **Checked:** Play: torso part 3.33 = 2.53x head; the arms hang from the shoulders on the stand and in the shop preview; gauntlets follow.
+- **Don't:** re-place or re-scale the Mannequin by hand; if its build changes, recompute the factors with the WidthFactors formula. Visible delt span (tee + monster arm meshes) is wider than 2.5x head and the visible waist is ~66% of the shoulders: the same as a player at this tier.
+
 ## 9 Dec 2026: Winter Yard readable at night (step 0) (v3433)
 - **Decision:** inside the Winter Yard at night only, a soft screen lift (new LocalScript `StarterPlayerScripts.YardNightClient`: its own ColorCorrection "YardNight", Brightness 0.07 / Contrast 0.06 / Saturation 0.08 / tint #F4F1FF, scaled by DayNight.NightAmount and fading in over the last 12 studs of the yard box). Plus warm real light: the 6 yard lamps 0.8/14 -> 1.6/24, a warm NightFill PointLight (#FFDCA8, 1.3, range 30) in LiftRig.SignBoard, and 19 StringGlow PointLights (#FFC680, 0.7, range 12) on the fence's neon bulbs (every 4th section). The yard box is attributes YardBoxCFrame/YardBoxSize on Gym.StarterGym.Xmas.Yard. No owner piece moved.
 - **Reason:** owner MASTER list step 0: "Night in the Winter Yard very dark on screen" (live shot gym_games_play_2026-12-09/gym_arc/ga_gift_timer_frames.jpg).
