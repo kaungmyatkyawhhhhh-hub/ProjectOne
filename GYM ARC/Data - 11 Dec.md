@@ -79,3 +79,21 @@ The date range starts at the latest step change (v3506, 9 Dec), plus 7-8 Dec on 
 - D1 for the 8-10 Dec cohorts.
 - 5-min stay for 9-10 Dec.
 - Acquisition for 9 Dec: where the 1,430 came from.
+
+## DNA token sales by week (read 10 Dec, Creator Hub > Developer products > Analytics, custom ranges)
+Robux = the page's "Robux Spent" column (what we get after Roblox's cut). Data runs to 9 Dec; 10 Dec isn't in yet.
+
+| Week | DNA Token (99) sales | DNA Tokens x3 (249) sales | Tokens sold | Robux | All dev product sales that week | Publishes that week |
+|---|---|---|---|---|---|---|
+| 1-7 Nov | 13 | 6 | 31 | 1,911 | 151 | |
+| 8-14 Nov | 0 | 7 | 21 | 1,225 | 143 | |
+| 15-21 Nov | 1 | 1 | 4 | 245 | 50 | |
+| 22-28 Nov | 0 | 1 | 3 | 175 | 42 | |
+| 29 Nov-5 Dec | 0 | 0 | 0 | 0 | 27 | UI overhaul + Store rebuild built 30 Nov (v2330); first live with the launch publishes 5 Dec (v2527-v2617) |
+| 6-9 Dec | 0 | 0 | 0 | 0 | 3 | v3244 Christmas update + v3291 (8 Dec, has the side column order / MENU drawer, v3271); v3506 (9 Dec) |
+
+What it says:
+- DNA token sales fell off on **15 Nov**, two weeks BEFORE the overhaul and the Store rebuild. The cleanup did not start the drop.
+- All dev product sales fell the same way (151 → 143 → 50 → 42 → 27), so most of the drop is fewer buyers in the game (ad weekends ended), not only DNA.
+- But DNA fell harder: from 13% of all sales (wk 1) to 0 since 29 Nov, while coins, stamina and Premium Pack still sell. So after the cleanup there is probably no good place left where a player wants a token (see the buy-points audit, cbd76f4f).
+- Not sure: overhaul publish date. No publish is logged between 28 Nov and 5 Dec, so I read the 30 Nov build as going live on 5 Dec.
