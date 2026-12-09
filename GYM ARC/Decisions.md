@@ -6,6 +6,19 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: batch-2 hold #6, small UI fixes + 3 live error loops (ui-polish, v3579)
+- **Decision:**
+  - **Physique shows your real character:** no ViewportFrame (owner rule: laggy, bad light). Opening the window swings the camera to a front 3/4 view of you (35 degrees, aimed so you stand on the left). The window slides to the right edge. No dim / vignette / blur over you, and the drawn grey figure hides. All restored on close. Not on a machine or during a cutscene. Reduced Motion: no camera swing tween.
+  - **STATS labels:** one size step bigger (name Small→Body, number Body→Large), and a darker backing (75%→42% transparent), so they read as labels over the world, not text on the machines behind.
+  - **Swap:** MUSCLES is a side button (ColumnIds + HudIcons order 4), STATS moves into the MENU drawer (order 5). The side button count stays the same. Tutorial: the "Tap Muscles" step now points at the side button directly; the STATS step points at MENU with "Open Menu, tap Stats".
+  - **Two MENU drawer tiles:** PLATE SHOP goes to Coach Dex's desk (his shop opens on PLATES). PUMP SHOP goes to the boost shop entrance; it is locked, with a toast, until the shop is open for you. Both use the existing 10 s teleports, because the server sells only at the counter.
+  - **Growth Spurt "needs" rows:** the red Kit.Tag group label is now plain outlined text in the group's own colour (HudIcons.MuscleGroups).
+  - **Live error loops** (~539 + ~539 + ~600 a day): Theme.Overlay fit, the PlateRack refit, the Kit gift-tile size, the Kit modal fitTitle, and the StatsLabels fitAll now run in the Layout step (once per frame, depth 0), not inside size events or chained task.defer.
+- **Reason:** MASTER list step 2 (owner), owner swap request, the zero-sales check's client error list.
+- **Where:** StatsClient, StatsLabelsClient, SideMenu (ColumnIds), Config.HudIcons (Muscles 4, Stats 5, PlateShop), TutorialClient, PumpShopClient (tiles), ProgressClient (needs rows), Theme (Overlay), Kit (tile, fitTitle), PlateRack (refit). Backups: ServerStorage.Batch2UI6_Before10Dec.
+- **Checked:** compile check (loadstring) on every script. No Play (owner rule).
+- **Don't:** use a ViewportFrame for the physique; write sizes inside a size / TextBounds event (use Layout.Dirty).
+
 ## 10 Dec 2026: front-loaded muscle look + the pump after sets (north-star, v3568)
 - **Decision:**
   - (1) `Muscles.LookCurve` = the drawn look at each stage END: GS1 22, GS2 30, GS3 37, GS4 43, GS5 49, 6'0" 55, A5 68, A10 80, A15 89, A20 95, A25 100% (a fresh body 10%).
