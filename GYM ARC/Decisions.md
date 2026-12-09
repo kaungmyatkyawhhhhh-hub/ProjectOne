@@ -5360,3 +5360,59 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Decision:** the MENU tiles PLATE SHOP / PUMP SHOP open the shop windows in place (no teleport); the server drops only the at-the-counter distance check (price, coins, unlock and rate checks stay). World counters keep working.
 - **Reason:** owner: teleporting across the map on a menu tap feels jarring; "let those shops sell from anywhere".
 - **Where:** ui-polish, batch-3 hold #2.
+
+## 10 Dec 2026: batch-2 #9 (cut list #5, #6) + batch-3 #1 gene core (dup-systems, saved v3584, NOT published)
+- **#5 event spacing.**
+  - Posing show every 15 min (Config.PosingComp.Interval 300 -> 900). Runway invites were already GS1+ (UnlockSpurts = 1).
+  - Legend visits: arrival/leave calls only for Alter 1+ (data.alter.highest). A newer player who talks to one gets "Come find me after your first Body Alter" (LegendService.fromAlter1). The NPC still walks in.
+  - Strongman showdown:
+    - its call/banner goes only to players with the Yard (Strongman.Unlocked or stats.yardUnlocked);
+    - a round never starts while a Mega Gift Lift (LiftState join/lift/done) or a Blizzard (BlizzardEnds) is on, within 60 s after one, or when one starts before this round + 60 s is over (LiftEnds while idle, BlizzardNext). It is pushed back and warned again.
+    - With today's timers (Mega every 600 s from 120, Blizzard every 600 s from 420) about 60 s of each 10 min is free, so it still runs.
+  - Rush Hour: Enabled = false, and nothing sets RushHourEnds, so no client can show its pill (checked).
+- **#6 one meal.**
+  - New Boosts item `GymMeal` "Gym Meal": x1.5 EXP 10 min, max 30 min (eating again adds time).
+  - Price = 2 minutes of coins at your stage (PumpShop.Supplements `{ id = "GymMeal", minutes = 2 }`: 110 at GS0, 655 from GS6). This is an exception to the 30 Oct fixed-price rule, for this item only (founder).
+  - Sold at Coach Dex (first), the Pump Shop shelf, and the beach stand. The stand (shop "Coconut") now opens as "Pump Shop": GymMeal, Coconut Water and the Pump specials.
+  - Art: the old Chicken & Rice bowl.
+  - No clash with "Protein Shake" (Boosts.Shake).
+  - No EAT HUD entry (owner rule: no net new HUD piece).
+  - The old Smoothie Bar / carts have been gone since 22 Oct; MealService only restores old meal boosts.
+- **#7** skipped (founder: done since 1 Nov; Dante's squat card opens only after his story match). **#9 court, #13 Seasons, CoinsSpent float: KEEP** (owner/founder).
+- **Backups:**
+  - the old second `Config.Machines` copy (no `ownedOf` 10 Dec rule; every require resolved to the first, newer one);
+  - the stray `Config.MusclesTest` (0 references in script_grep).
+  - Both are in `ServerStorage.Backups` (`Machines_OldCopy_10Dec`, `MusclesTest_10Dec`).
+- **Gene core (batch-3 #1; names = the Contract in `2026-12-10 Gene rework - study + design.md`).**
+  - **Config.Genetics:**
+    - Genes (16), GeneById, Rarities, RarityRank, Pity {Legendary 60, Mythic 200};
+    - GeneOf, GeneGroupMult, GeneAverage, RollGene(rng, pity) -> gene, pity, pityHit;
+    - FromGene(id), Convert(old);
+    - GetMultiplier reads the gene when `genetics.gene` is set;
+    - Starter() = Baseline.
+    - Old Grades/Frames/BodyTypes kept for old readers.
+  - **Conversion (PlayerData load, once):** the gene whose six-group average is the closest one not below the old (grade x frame x body) average. Checked: starter -> Baseline, all B/Average/Balanced -> Fast-Twitch, all A/Wide/Stocky -> Freak Density, all S -> Myostatin.
+    - `data.geneticsOld` keeps the old table, `data.freeReroll = true` (the NEW GENES roll), `data.genesConverted` = time.
+    - `data.genePity = {leg, myth}`.
+  - **Roll (PlayerData.RerollGenetics):**
+    - free roll first, else 1 DNA token; old per-grade locks gone;
+    - pity counters;
+    - the paid Gene Lock pass keeps your gene when the roll is a lower rarity (the roll still counts for pity);
+    - player attribute `Gene` set (Baseline = nil), also on join;
+    - analytics Gene_Rolled / Gene_PityHit;
+    - Legendary+ -> PlayerEvent "GeneChat" to all -> new `GeneChatClient` puts ONE line in RBXGeneral in the rarity colour.
+    - ActionService "Rerolled" now carries { gene, rarity, kept, pityHit, pity } for ui-polish's spin.
+  - Sim of 200,000 rolls with pity: Common 54.5 / Uncommon 24.6 / Rare 12.7 / Epic 5.4 / Legendary 2.1 / Mythic 0.7% (pity lifts the top two).
+  - **Prices:** DNA.CoinPrice 25,000 -> 8,000. New product `DnaTokenPack10` (10 rolls, 699 R$), listed at Coach Dex and in the DNA Lab, hidden while its id is nil.
+- **PENDING:** the product ids. Fill them in from `GYM ARC/Assets/2026-12-10 ... product ids.md` (not written yet at save time):
+  - Config.Monetization `XPass_Premium` / `XPass_Skip1` / `XPass_Skip5` (Christmas Pass, id = nil = can't be bought);
+  - `DnaTokenPack10`.
+- **Not done here (other workers, same publish):**
+  - the Genetics screen/spin and GET ROLLS card (ui-polish). Until then the old screen shows all-B grades for converted saves;
+  - body offsets (north-star); the gene line on the tag (post-hof); 5 STARTER DNA after GS1 (playtime).
+- **Checked:** compile (loadstring) on all 11 changed scripts; the configs required in Edit; the gene roll/convert sim above. No Play test (owner tests himself).
+- **Don't:**
+  - multiply a gene's `all` with its group value;
+  - delete `geneticsOld` or the old grade tables (undo);
+  - give the meal a fixed price;
+  - put the stand back on a Coconut-only shelf.
