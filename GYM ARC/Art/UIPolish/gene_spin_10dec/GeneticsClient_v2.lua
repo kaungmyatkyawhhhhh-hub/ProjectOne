@@ -127,7 +127,7 @@ local BUY = { DNA = require(Config.DNA) }
 for _, product in ipairs(require(Config.Monetization).Products) do
 	if product.key == "DnaToken" then BUY.one = product end
 	if product.key == "DnaTokenPack" then BUY.three = product end
-	if product.key == "DnaToken10" then BUY.ten = product end -- (dup-systems' 10-pack; key checked at build)
+	if product.key == "DnaTokenPack10" then BUY.ten = product end -- (dup-systems: the 10-pack, hidden until its id is set)
 end
 local getCard = Kit.Card({ Name = "GetRolls", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CARD_W - 20, 236),
 	Visible = false, ZIndex = 20, Parent = card })
@@ -146,7 +146,7 @@ end
 BUY.coins = Kit.Button("Gold", "1 roll  " .. Kit.Format(coinPrice()), { Name = "Coins", LayoutOrder = 1, ZIndex = 22, Parent = getList },
 	{ width = CARD_W - 44, height = 36, textSize = 15, icon = "coin" })
 local function robuxButton(order: number, product, count: number)
-	if not product then return nil end
+	if not product or type(product.id) ~= "number" or product.id <= 0 then return nil end -- (a product without its id yet stays hidden)
 	local b, label = Kit.Button("Red", count .. (if count == 1 then " roll  R$ " else " rolls  R$ ") .. Kit.Format(product.price or 0),
 		{ Name = "Robux" .. count, LayoutOrder = order, ZIndex = 22, Parent = getList }, { width = CARD_W - 44, height = 36, textSize = 15 })
 	b.Activated:Connect(function()
