@@ -45,7 +45,7 @@ def fade_dim(L):
     w = 1.0 if L <= 150 else 0.0 if L >= 346 else 1 - (L - 150) / 196
     return now + (soft - now) * w
 
-def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=None, minutes=480, dt=0.05, dim_fn=None):
+def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=None, minutes=480, dt=0.05, dim_fn=None, trace=None):
     gs_levels = gs_levels or [g for g, _ in GS]
     alter_levels = alter_levels or ALTERS
     L, t, spurts, alters = 0.0, 0.0, 0, 0
@@ -60,6 +60,7 @@ def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=Non
         for m in marks:
             if m not in samples and t >= m:
                 samples[m] = dict(L=L, spurts=spurts, alters=alters, xp_rep=xp_rep, exp=N_MUSCLES * xp_to(L) * EXP_PER_XP, coins=coins)
+        if trace is not None: trace.append((t, L, alters))
         gain = xp_rep * frac * REPS_MIN * dt   # typical muscle's xp this slice
         cap = gs_levels[spurts] if spurts < len(gs_levels) else math.inf
         # level from xp
