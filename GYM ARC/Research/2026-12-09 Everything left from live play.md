@@ -39,7 +39,7 @@ HUD / numbers
 - [ ] Free gift timer hits 0:00 and pays a few coins silently: no popup, no sound (ROUTED as wave 2, ui-polish)
 Store
 - [ ] Every tab shows the same item twice (left detail panel + big centre card)
-- [ ] Code-drawn pills: "1ST BUY +2 ROLLS", "0/6 SET", "DAILY DEAL · 16h 27m" (banned look)
+- [ ] Code-drawn pills: "1ST BUY +2 ROLLS", "0/6 SET", "DAILY DEAL · 16h 27m" (banned look). 9 Dec r7: 1ST BUY and DEAL are Kit.SlantTag kit art since slot 16e (v3499 checked); 0/6 SET still open (on hold)
 - [ ] "Separately 347/498" with no strikethrough or saving shown
 - [ ] A green arrow under VIP points at nothing
 - [ ] Skins show a texture in a thin-ring circle, not a body wearing it (banned look)
@@ -66,3 +66,4 @@ Physique / rebirth
 - [ ] Store conversion: 91 opens → 1 buy tap per week; the Plate Shop 72 buy taps → 1 plate (bug or price wall: test a buy by hand)
 - [ ] Invite card 0.9% taps
 - [ ] Later: genes as a rolled prestige layer (GENES tab locked), a server event with JOIN for everyone
+- [x] Store COINS tab showed only HUGE COINS, twice; BOOSTS showed almost nothing (owner, v3491). Fixed in v3499 (store-pass-hero r7): policy re-list + retry, every pack once, details panel, last row centred, honest BEST VALUE. Owner call open: HUGE gives 12x less per Robux than Large mid-game.

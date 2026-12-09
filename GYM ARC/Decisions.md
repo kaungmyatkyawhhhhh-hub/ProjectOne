@@ -4732,3 +4732,34 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** a phone / touch drag (same camera-direction path as the mouse, not tested on a device); MCP mouse drags barely turn the Studio camera, so the orbit was driven by script.
 - **Don't:** frame the lift by moving CameraOffset sideways again.
 
+
+## 2026-12-09 Store COINS tab: every pack shown, honest BEST VALUE (store-pass-hero r7, v3499, not published)
+- **Decision:**
+  - StoreClient builds a card for every coin pack, DNA token, Starter and Premium Pack. A paid random card is hidden only while `Monetization.Restricted()`, and the Store follows the `PaidRandomRestricted` answer when it arrives: it refreshes, and a tab with nothing left hides.
+  - The server asks PolicyService up to 3 times (2 s and 4 s apart) before treating a player as restricted.
+  - CoinsHuge is now in `Monetization.PaidRandom`.
+  - COINS / BOOSTS: the picked card lights, and the left panel shows details instead of the same picture again: the real amount in big gold numbers with the kit coin, a caption, the name, and "N coins per Robux".
+  - The short last row beside or under the FEATURE card is centred (every tab but PASSES).
+  - BEST VALUE goes on the pack with the most coins per Robux for THIS player (PackCoins), worked out each refresh.
+- **Reason:**
+  - Owner on live v3491: "i only see huge coins and this in the boosts". The list was built once after an 8 s policy wait, so a late or failed answer dropped Small, Medium, Large, DNA, Starter and Premium for the whole session. Huge was the only pack missing from PaidRandom, so it stayed, and it was shown twice.
+  - Huge pays a fixed 80,000 coins, while Small, Medium and Large grow with the coin rate (`PackMinutes`). At Growth Spurt 6 (rate 1,870), Large = 337,000 coins for 249 R$ (1,353 per R$) against Huge = 80,000 for 699 (114 per R$). Huge carried "BEST VALUE" and the text "The most coins per Robux": both untrue.
+- **Where:**
+  - StoreClient: `consider()` and the r7 block at the end of the script.
+  - Monetization.PaidRandom.
+  - MonetizationService `checkPolicy`.
+- **Checked (Play):**
+  - PC 1354x801 and 844x390, all 5 tabs.
+  - Restricted: the COINS tab is hidden, BOOSTS = deal + Server Boost.
+  - Flipping the attribute true/false hides and brings back COINS live.
+  - Starter Pack's 5 lines fit.
+  - Shots: Screenshots/2026-12-09 store real renders/r7_coins/.
+- **Not checked:**
+  - 667x375.
+  - A real late PolicyService answer on live (simulated by setting the attribute).
+- **Owner-gated (not changed):**
+  - HUGE's amount: no PackMinutes entry, so it is 12x worse value than Large for a mid-game player, and it is still the big FEATURE card (FEATURE.Coins).
+  - Fixing this needs an owner call: give Huge PackMinutes (about 500+ to beat Large), or drop it from FEATURE.
+- **Don't:**
+  - Build the Store list only once from a policy answer.
+  - Set `best` from the fixed `coins` amounts.

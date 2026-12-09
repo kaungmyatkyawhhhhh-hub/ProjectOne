@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: store-pass-hero (Coins tab: every coin pack + boost once, policy re-list, 1ST BUY art) | Since: 2026-12-09 16:11 UTC | Status: WORKING | Doing: StoreClient + Monetization.PaidRandom
+Holder: store-pass-hero (Coins tab: every coin pack + boost once, policy re-list, 1ST BUY art) | Since: 2026-12-09 16:11 UTC | Status: DONE (~16:24 UTC) (lock free, go: ui-polish) | Did: saved v3499, Edit, Test* cleared, not published
 Holder: north-star (North Star display body width, owner) | Since: 2026-12-09 16:07 UTC | Status: DONE (~16:25 UTC) v3495 saved, Edit, Test* cleared, cameras Classic/Classic, NOT published; lock free, go: gym-arc-store-pass-hero | Did: stand Mannequin + shop preview get the players' BodyShape widths (torso 2.53x head, arms on the shoulders)
 Holder: rom-scale (camera pivot fix, owner v3491) | Since: 2026-12-09 16:03 UTC | Status: DONE | Doing: saved v3494 (camera pivot stays on the lifter; Flat Bench start 3/4 from feet checked), Edit, Test* cleared, NOT published; lock free, go: north-star | Chain after: north-star -> gym-arc-store-pass-hero (Coins tab) -> ui-polish (HUD patch + Mock C, sets ready to publish, reports to founder)
 Holder: rom-scale (camera pivot moves when turning on a machine, owner v3491) | Since: 2026-12-09 14:51 UTC | Status: DONE (paused, waiting) | Doing: Studio has been in a Play no session started since ~14:52 (an account with 515k coins: likely the owner); nothing changed, still v3491; camera-pivot patch ready; when Studio is back in Edit the lock order is rom-scale (pivot) then gym-arc-store-pass-hero
