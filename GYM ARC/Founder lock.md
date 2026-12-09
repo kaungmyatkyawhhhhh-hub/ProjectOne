@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (PL bottom-left card + Reps/LB text + LOAD BEST in list + Remove no-wrap) | Since: 2026-12-09 18:39 UTC | Status: WORKING | Doing: HUD card like Power Lifters | Then: ready to publish
+Holder: ui-polish (PL bottom-left card + Reps/LB text + LOAD BEST in list + Remove no-wrap) | Since: 2026-12-09 18:48 UTC | Status: DONE | Saved v3523, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes)
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 18:38 UTC | Status: DONE (~19:20 UTC) v3521 saved, Edit, Test* cleared, not published; lock free, go: ui-polish (one-line text fix, then it sets ready to publish) | Doing: did: Holly removed + music normalised
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 18:32 UTC | Status: WORKING | Doing: remove Holly (Winter Yard Cane Shop NPC) + music loudness normalise
 Holder: store-pass-hero (ribbon text size flicker fix in Kit.Slab + Store footer links removed) | Since: 2026-12-09 18:22 UTC | Status: DONE | Doing: saved v3519 (Kit.Slab fits once per box/words, no per-frame resize: MOST BOUGHT, 1ST BUY, EXCLUSIVE and every tag 0 changes in 10 s, PC + 844; OTHER SHOPS footer gone, PC shelf cards squeezed so nothing cut), Edit, Test* cleared, camera Classic/Classic, LiftCamera untouched, NOT published; lock free, go: winter-gyms (it sets ready to publish)
