@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: the player list opens while seated (ui-polish, v3564)
+- **Decision:** Leaderboard is out of GuiGuard's LIFT_ASIDE. Sitting on a machine closes the list once (LeaderboardClient watches OnMachine); after that, Tab and the top-bar Players pill open and close it as usual, over the weight picker if it's there.
+- **Reason:** owner: "i cant open leaderstats when im in an exercise". Cause: GuiGuard's lift rule put the Leaderboard screen aside while OnMachine and its Enabled watcher switched it straight back off every time Tab or the pill turned it on.
+- **Where:** ReplicatedFirst.GuiGuard (LIFT_ASIDE), StarterPlayerScripts.LeaderboardClient (OnMachine → setOpen(false)). Backup: ServerStorage.PlayerListSeated_Before10Dec.
+- **Checked:** compile check only (no Play, owner rule). The rest of LIFT_ASIDE is unchanged.
+- **Don't:** put a toggle window the player opens on purpose back into LIFT_ASIDE.
+
 ## 10 Dec 2026: Store AURAS tab: the red square becomes the red "!" chip (ui-polish, v3559)
 - **Decision:** The small red square between the flame icon and AURAS was the "a LIMITED aura is on sale" marker: a 10 px kit tile in the red gradient, parented to the icon. Replaced with the game's red "!" chip (the side menu / NEWS one: filled red circle, dark rim, white "!", 15 px) on the tab's top-right corner, in a Folder so the tab layout ignores it. It shows only while a limited aura is on sale and not yet owned, as before. No other Store tab had one.
 - **Reason:** owner: "remove this red thing in the store". A bare red square reads as a bug, not a notice.
