@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gym-arc-make-the-plates (owner: premium plates outer lip black, not white) | Since: 2026-12-09 21:57 UTC | Status: WORKING | Doing: forged_* prints gunmetal lip + PlateArt icons; compile-check, save
 Holder: north-star (batch: wide-body k(F)+spurt step, LimitedShop safe exit, stand head 2.1x + face) | Since: 2026-12-10 UTC | Status: DONE | Saved v3554, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: plates (black rim; it sets ready)
 Holder: north-star (URGENT: stand viewer-look OFF, owner stuck as stand body) | Since: 2026-12-10 UTC | Status: DONE | Saved v3552, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | ready to publish
 Holder: funnels (tutorial text fixes: device leave words, honest growth lines, future-you line) | Since: 2026-12-09 20:18 UTC | Status: DONE | Saved v3551 (on north-star v3550), Edit, Test* cleared, compile-checked, not published, not Play-tested (owner rule) | READY TO PUBLISH (founder)
