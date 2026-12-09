@@ -166,6 +166,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] A long goal always on screen: a pedestal at spawn with a title + belt and your own % bar (Power Lifters' Celestial Titan + Titan Belt), a top player training next to it
 - [ ] Rank title ladder over every head, readable by others (Power Lifters: 13 titles, Untrained → Celestial Titan; ours shows only TINY/ROOKIE)
 - [ ] Status on the machine: more plates loaded = visible flex others see (Power Lifters: ~25 plates a side, sparks at the collars)
+- [ ] Upgradeable bars (owner 9 Dec, "like powerlifters"): one global bar, 5 coin tiers (Gold 6K → North Star 600K) sold in a BARS tab of Coach Dex's Plate Shop. A bar gives coins/rep + faster PUMPED + BIG REP chance + a look/VFX, NOT more weight (plates stay the weight ladder). Gold Bar goes into the Starter Pack. Waits for the set-camera fix. See [[2026-12-09 Upgradeable bars - study + proposal]]
 - [ ] Top-tier bodies: shoulders ≈ 2.2-2.5× head width, waist ≤ 60% of shoulders, traps to the jaw, a V/X shape from the front
 - [ ] Per-rep muscle glow (if not done in step 1)
 **Collection / trainers (Gym League)**
