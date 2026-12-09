@@ -24,7 +24,10 @@ def level_of(exp): x = exp / EXP_PER_XP; return (-19 + math.sqrt(361 + 4 * x)) /
 
 TOP_GAINS, FROM_LEVEL, STEPS = 153.9, 346, 13
 M = 4.8 * 2.5 * 4.0 * 1.4
-REPS = 45
+# (9 Dec, rom hold 3) full-range reps take 1.15 s, not 1.05 s (MachineClient FEEL.Press 0.35 -> 0.45): fewer reps a minute,
+# and Config/Gains.TempoScale (1.15 / 1.05) pays each rep that much more, so EXP a minute is the same as before
+TEMPO = 1.15 / 1.05
+REPS = 45 / TEMPO
 NAMES = ["100", "120", "140", "160", "180", "200", "220", "240"]
 GATES_NOW = [250e6, 700e6, 1.9e9, 5.3e9, 14.5e9, 40e9, 110e9, 300e9]
 
@@ -47,7 +50,7 @@ def run(gates, G, label):
     while k < len(gates):
         while i < len(st) and L >= st[i][0]:   # lift the heaviest unlocked step
             gains = st[i][1]; i += 1
-        xp_rep = 34 * gains * M / (1 + L / 50)
+        xp_rep = 34 * gains * M / (1 + L / 50) * TEMPO
         dL = 1.0
         reps = (2 * L + 20) / xp_rep
         t += reps / REPS; L += dL
@@ -62,7 +65,7 @@ def run(gates, G, label):
     return rows
 
 if __name__ == "__main__":
-    print(f"start: level {FROM_LEVEL} = {shown(FROM_LEVEL):.3g} EXP a muscle (Gem Mine top), multiplier {M:.0f}, {REPS} reps/min")
+    print(f"start: level {FROM_LEVEL} = {shown(FROM_LEVEL):.3g} EXP a muscle (Gem Mine top), multiplier {M:.0f}, {REPS:.1f} reps/min (x{TEMPO:.3f} EXP a rep)")
     before = run(GATES_NOW, 1.0, "BEFORE (live): gates x2.75 a tier, plate gains flat")
     GATES_NEW = [250e6, 500e6, 1e9, 2e9, 4e9, 8e9, 16e9, 32e9]
     after = run(GATES_NEW, 1.9, "AFTER: gates x2 a tier (250M, 500M, 1B, 2B ... 32B), plate gains x1.9 a tier")
