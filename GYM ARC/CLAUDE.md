@@ -10,6 +10,9 @@ Before ANY Studio action (edit, Play, save) a session writes `GYM ARC/Founder lo
 ## Never open your own Studio (owner, 7 Dec 2026: "stop opening ur own roblox studio")
 Never launch or open a Roblox Studio yourself (no `open_application "Roblox Studio"`, no new window, no opening a place file). Use only the GYM ARC Studio that is already open, through MCP: `list_roblox_studios`, then pick "GYM ARC (placeId 80031260599632)". If it isn't listed, stop and report it. Take screenshots with `screen_capture`. Pass this rule on to every worker you start.
 
+## No PC control, no testing (owner, 10 Dec 2026)
+Never request computer-use control of the owner's PC (it waits on an approval and stalls everything). Never Play-test, live-join or screenshot the game: compile-check, save, and report what the owner should test.
+
 ## Map placement (owner, 7 Nov 2026; source: [[Map placement rules (every game)]])
 Every map change follows the process below: a layout table first, placed by code (PivotTo + CFrame.lookAt, pivots at bottom-centre), MapAudit (`Roblox Playbook/Tools/MapAudit.lua`, in the place as `ServerStorage.Tools.MapAudit`) until clean, then player-eye screenshots.
 
