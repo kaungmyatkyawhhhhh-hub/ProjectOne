@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale (HOTFIX: camera drift at CRITICAL/PUMPED + yard trees, founder order) | Since: 2026-12-09 13:18 UTC | Status: WORKING | Doing: finding camera writes
 Holder: rom-scale (step 1 hold B: cameras every machine, full ROM, 0.75 s reps same pay/min, squat bar on shoulders, muscle flash, grind) | Since: 2026-12-09 12:08 UTC | Status: DONE | Doing: saved v3474 (step 1 hold B), NOT published; next: post-hof
 Holder: founder (step 0 published) | Since: 2026-12-09 12:00 UTC | Status: DONE owner published v3465; lock free, go: gym-arc-rework-the-old-a (step 1 hold B) | Next: post-hof -> north-star -> ui-polish -> winter-gyms -> dup-systems
 Holder: loading-screen (step 0 last hold: loading start frame) | Since: 2026-12-09 12:01 UTC | Status: DONE (~12:04 UTC) step 0 done, ready to publish | Did: saved v3465, Edit, Test* cleared, not published; loading start frame: solid picture-blue, logo+art preload together, 0.25 s fades, no typed wordmark
