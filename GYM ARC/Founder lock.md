@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rom-scale (batch 2 last: yard camera in cane/tree, camera + STOP re-checks, Plate Shop phone + popup gate, 844x390 UI checks, final sweep) | Since: 2026-12-09 11:42 UTC | Status: WORKING | Doing: yard camera
+Holder: rom-scale (batch 2 last: yard camera, re-checks, Plate Shop, 844x390, final sweep) | Since: 2026-12-09 11:42 UTC | Status: DONE (~12:01 UTC) v3463 saved, Edit, Test* cleared, device sim default, not published; lock free, go: loading-screen (loading-picture fix, then it sets 'ready to publish')
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 11:42 UTC | Status: DONE (~12:20 UTC) v3460 saved, Edit, Test* cleared, not published; lock free, go: gym-arc-rework-the-old-a | Doing: did: sound job
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 11:32 UTC | Status: WORKING | Doing: apply sound patch, check gaps + title in Play, save
 Holder: ui-polish (batch 2: Coach Lou distance, favorite timing, COACH DEX button/tip/SKIP, Physique subtitle) | Since: 2026-12-09 11:24 UTC | Status: DONE (~11:32 UTC) v3457 saved, Edit, Test*/FreshPlayer cleared, not published; lock free, go: winter-gyms

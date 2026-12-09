@@ -23,7 +23,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Name tags cover the CHRISTMAS STRONGMAN banner at spawn (v3421: tags hide over BigBoard banners)
 - [x] Plate picker shows on body-weight machines (Crunch, Pull-Up) (v3421: BW machines keep - / +, no plate strip)
 - [x] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs (v3421 panel within 45 studs; v3429 kit JOIN GIFT LIFT prompt, 9 studs, 22 studs out on the path, E puts you on the pad, off while on the pad)
-- [ ] STOP button stuck on screen after the tutorial set (founder found)
+- [x] STOP button stuck on screen after the tutorial set (founder found) (re-checked v3463, fresh save: set ends, auto-leave, STOP hides, ABS pick seats you, STOP back on the Crunch)
 - [x] GUI flash on join (worst after SKIP): HUD/windows show for ~1 s before/between the loading screen and the title, or images pop in blank (owner, 9 Dec live). Fix: every game ScreenGui hidden until the loading screen hands off; the cover stays until the HUD is built + kit images preloaded, then one fade (v3453: cover holds until the HUD is built + icons in, HUD switched on under the picture after a SKIP, ONE fade; Roblox list/toolbar/chat off under the cover; strip Research/join_flash_2026-12-09/)
 - [ ] Loading screen's own first second: the night gradient + snow (reads as a starfield) and the typed wordmark, then the picture + 3D logo pop in at ~1 s → solid picture-blue frame, logo + art preloaded side by side, each fades in once loaded (0.25 s), wordmark only after 3 s missing (patch ready, last hold of step 0)
 - [x] Thin Christmas decor pushing the camera (v3424: 120 thin StarterGym.Xmas parts CanQuery off)
@@ -209,3 +209,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 
 ## Why (for the record): our CCU
 CCU ≈ players per day × minutes each ÷ 1440 → ~1,300 × 7 ÷ 1440 ≈ 6-9. Roblox gives free traffic to games that keep players (D1 7-9% vs top 15%, 5-min stay 37.5%, likes 68%). The ads pointed at the old build v3291. Their games are years old and have long idle sessions.
+
+- [x] (v3463, rom-scale) Winter Yard walking camera inside the candy cane / pines: trees, pines and canes (big ones too) fade on your screen when the lens is in them, and go see-through (0.7) while between the camera and you (DecorLensFade)
+- [ ] (found v3463 final sweep) Coach Dex shop GEAR tour tip at 844x390 / 667x375 covers 3 locked plate cards + the requirements panel ("least covered" spot; no clear spot on phone) -> ui-polish / TourClient
+- [ ] (found v3463) Coach Dex's "Beat BENNY" line at 844x390 overlaps the TODAY'S QUEST card's left edge (top right)
