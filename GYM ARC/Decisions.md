@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: front-loaded muscle look + the pump after sets (north-star, v3568)
+- **Decision:**
+  - (1) `Muscles.LookCurve` = the drawn look at each stage END: GS1 22, GS2 30, GS3 37, GS4 43, GS5 49, 6'0" 55, A5 68, A10 80, A15 89, A20 95, A25 100% (a fresh body 10%).
+    - Each stage's slice is climbed by its own EXP share. The spurt step (StepKeep 0.98) only guards the 2% dip.
+    - The frame stays k(F) (thin / lanky).
+  - (2) THE PUMP (`MuscleRig`):
+    - every rep adds 1/10 of a +6% swell to the trained muscles (helpers half), each step rising in 0.3 s;
+    - it holds while on the machine (SetTraining) and fades over 45 s after;
+    - applied like TITAN's size (`currentShown`);
+    - every client sees it: it rides Flash / SetTraining.
+- **Reason:** owner: "the muscles grow super super slowly"; the founder chose the numbers.
+- **Checked in Studio (fresh Config copy):** the in-stage climb is most of each slice (GS1 10->22, GS2 24->30 ... A10 78->80). Widths <= the old max build at all 31. Worst after/before at a spurt: shoulders 0.985, depth 0.980, arms 0.968, legs 0.971. Compiles. NOT Play-tested (owner rule).
+- **Don't:** make the pump a stat, or replicate a new attribute for it: the rep pulse already reaches every client.
+
 ## 10 Dec 2026: The top bar stays on during story arm-wrestle matches (v3566)
 - **Decision:** During a story match, StoryClient's `hideHud` now leaves these on:
   - TopbarPlus's `Topbar*` screens (EXP pill, music);
