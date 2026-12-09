@@ -5338,3 +5338,11 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Where:** StoreClient: separatelyLine, dealSeparately, PASS_SELL placeholders, MoreCue12, CollectionChip, FEATURE.Boosts, last `do` block (TabInfo + orderBoosts).
 - **Checked:** compile check (loadstring) only; no Play test (owner tests himself). Backup ServerStorage.StoreBatch2_Before10Dec.
 - **Don't:** no price or product changed; don't bring back a crossed-out price.
+
+## 10 Dec: like / favourite ask after a NEW PR or Growth Spurt (funnels, batch-2 #7, saved v3580, NOT published)
+- **Decision:** one small ask a session on the kit reward toast (Notify.Reward, key "likeask", 7 s): "ENJOYING GYM ARC? FAVOURITE it: +1,000 coins. Tap!" opens the existing FAVOURITE window (LikeReward). Once that reward is claimed: "Give it a LIKE on the game page!" with no reward.
+- **When:** after UIBus.PersonalRecord or a growthSpurts increase; only 10+ min into the session, not in the tutorial or quiet start (to GS2), never while a window is open, through UIBus.MomentFree("LikeAsk") after a 4 s wait (the PR banner / spurt plays first). If the screen stays busy 60 s, it waits for the next PR / spurt. Max once a session.
+- **Reason:** MASTER step 4 (founder): ask at a happy moment, never at the start; reuse the one existing favourite reward, no second system. Like ratio 68.3% and 6,570 favourites as the baseline (Data - 11 Dec).
+- **Where:** LikeRewardClient (block after the AfterTutorial line), LikeRewardService (AskShown / AskTapped / AskSkipped → Analytics LikeAsk_Shown / _Tapped / _Skipped, own Guard limit 3 per 10 s).
+- **Checked:** both scripts compile (loadstring in Edit); UIBus.TutorialRunning / InQuietStart exist. Not Play-tested (owner rule).
+- **Don't:** add a second like reward or show it before 10 min / during the tutorial.
