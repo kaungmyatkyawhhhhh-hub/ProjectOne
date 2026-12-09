@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: dup-systems (B7b name tag over spawn banner) | Since: 2026-12-09 10:45 UTC | Status: WORKING | Doing: NameplateClient cover check + OverheadTitleClient, test, save
 Holder: rom-scale (HOTFIX: set camera leaves the player after weight-up/PR) | Since: 2026-12-09 10:35 UTC | Status: DONE (~10:45 UTC) v3443 saved, Edit, Test* cleared, not published; lock free, go: dup-systems (name tag) -> machine-weight-card -> publish | Did: LiftFramingClient offset leak fixed + focus guard (wall/floor) every frame; 5 machines x 10 reps clean
 Holder: post-hof (step 1 Numbers + plate fix A/B + tutorial 03/09/12) | Since: 2026-12-09 10:21 UTC | Status: DONE | Doing: saved v3441, Edit, Test* cleared, not published. lock free, go: rom-scale (hold B)
 Holder: rom-scale step 1 hold A (PLAY glide + clank pitch) | Since: 2026-12-09 09:59 UTC | Status: DONE (~10:20 UTC) v3437 saved, Edit, Test* cleared, not published; lock free, go: post-hof. rom-scale hold B (cameras, ROM, tempo, squat bar, muscle flash, grind) wants the lock back after post-hof | Did: PLAY push-in plays from the live menu view (no wall, 1.3 s), clank + rep tick climb through every set
