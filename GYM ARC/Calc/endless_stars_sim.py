@@ -42,3 +42,17 @@ for n in (12, 15, 20, 30, 50, 75, 100, 101, 150):
         n, S.fmt(p), S.fmt(c), h, ch, ch / FREE_DAY, h / TOP, ch / TOP / TOP_DAY, 1 + legend_bonus_now(n), 1 + legend_bonus_new(n)))
 print("old reset saves keep their floor: ★100 x%.1f, ★150 x%.1f (PerksV1)" % (1 + v1(100), 1 + v1(150)))
 print("★101 for a ★100 top player: %.1f h of play (%.1f days at %d h/day); free: %.0f h" % (hours(101) / TOP, hours(101) / TOP / TOP_DAY, TOP_DAY, hours(101)))
+
+# ---- v2 (10 Dec, owner: "if the 100 star player gets 1 star slower than the 1 star player, they will lose motivation") ----
+# TIME per star flat: points count WITH your star bonus; star N+1 needs BASE x your star multiplier (1 + ExpOf), so the bonus
+# cancels exactly (no snowball). Plates / alters / passes are NOT in the requirement: getting stronger or paying = faster.
+HOURS = 2.5
+BASE = HOURS * R0
+PAY_2X, TOP2 = 2.0, 2.0 * 1.15 * 1.2
+print("\nv2 flat time: BASE = %.2fM star points (%.1f h of Alter-15 free pace) x your star multiplier" % (BASE / 1e6, HOURS))
+print("star | your star mult (new) | requirement | free h | 2x pass h | top h (2x+Pumped+boosts) | free total from ★11 | top total")
+for n in (12, 15, 20, 30, 50, 75, 100, 101, 150):
+    m = 1 + legend_bonus_new(n - 1)
+    print("%4d | x%.2f | %7s | %.1f | %.2f | %.2f | %4.0f h | %4.0f h" % (n, m, S.fmt(BASE * m), HOURS, HOURS / PAY_2X, HOURS / TOP2, (n - 11) * HOURS, (n - 11) * HOURS / TOP2))
+m_old = 1 + v1(100)
+print("old ★100 save (floor x%.1f): ★101 needs %s, still %.1f h free / %.2f h top" % (m_old, S.fmt(BASE * m_old), HOURS, HOURS / TOP2))

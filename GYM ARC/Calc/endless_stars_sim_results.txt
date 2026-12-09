@@ -11,3 +11,16 @@ star | points for this star | cum points | free h this star | free cum h | free 
  150 |        19.6M |         1.4B |   32.8 |    2401 |   1601 |   11.9 |    217 | x16.9 -> x10.4
 old reset saves keep their floor: ★100 x18.0, ★150 x25.5 (PerksV1)
 ★101 for a ★100 top player: 7.8 h of play (2.0 days at 4 h/day); free: 22 h
+
+v2 flat time: BASE = 1.49M star points (2.5 h of Alter-15 free pace) x your star multiplier
+star | your star mult (new) | requirement | free h | 2x pass h | top h (2x+Pumped+boosts) | free total from ★11 | top total
+  12 | x3.00 |    4.5M | 2.5 | 1.25 | 0.91 |    2 h |    1 h
+  15 | x3.30 |    4.9M | 2.5 | 1.25 | 0.91 |   10 h |    4 h
+  20 | x3.80 |    5.7M | 2.5 | 1.25 | 0.91 |   22 h |    8 h
+  30 | x4.35 |    6.5M | 2.5 | 1.25 | 0.91 |   48 h |   17 h
+  50 | x5.35 |    8.0M | 2.5 | 1.25 | 0.91 |   98 h |   35 h
+  75 | x6.60 |    9.9M | 2.5 | 1.25 | 0.91 |  160 h |   58 h
+ 100 | x7.85 |   11.7M | 2.5 | 1.25 | 0.91 |  222 h |   81 h
+ 101 | x7.90 |   11.8M | 2.5 | 1.25 | 0.91 |  225 h |   82 h
+ 150 | x10.35 |   15.5M | 2.5 | 1.25 | 0.91 |  348 h |  126 h
+old ★100 save (floor x18.0): ★101 needs 26.9M, still 2.5 h free / 0.91 h top
