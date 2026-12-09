@@ -25,3 +25,6 @@ fires "Go" (server moves you in front of the rig). After the move: the gold path
 - Idle <= 3:00: the card shows "Starts in m:ss" + GO TO LIFT; tap -> moved in front, path + marker.
 - Walk away 60 studs during join: path + marker show; walk up: JOIN prompt at 9 studs (KitPrompt) + the bar panel.
 - No path while the tutorial owns it.
+
+## Applied 9 Dec (v3455)
+Applied as planned, plus: beam dim level 0.78/0.48 (was 0.86/0.62, too faint in daylight), and the automatic path waits for `UIBus.TutorialRunning()` to be false (a card tap still shows it).
