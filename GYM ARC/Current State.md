@@ -6,6 +6,10 @@ updated: 2026-12-08
 
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
+
+## BLOCKER 9 Dec ~03:10 UTC: Roblox account moderated
+An image upload (store art round 3, real avatar renders) returned 403 "User is moderated" and Studio dropped the GYM ARC place. No uploads and no Studio until the owner checks the account's moderation notice and the founder says go. Last save v3342 (serpent on shoulders), live still v3291, nothing published. Round-3 re-apply list: Art/StoreRenders/ids.md "Round 3" (~10 min once the account is OK).
+
 ## Now (8 Dec ~19:22 UTC): PUBLISHED v3291
 9 Dec: owner spent $20 on ads -> peak 31 CCU for ~3 min, then back to ~8. Blockout thumbnail live as #2 + in a 5-thumbnail home test (read after ~7 days). To read: Ads Manager plays / cost per play / CTR for this run, and that cohort's session length + D1. Update: after ~7 h only $6 of $20 spent, CTR 4.6% (good) -> delivery is limited by the bid/targeting, not the creative.
 Live since v3244: plates-only weights (LOAD BEST = real plate combos, no "Train X to lift 341"), award pills over heads removed, idle bars on PlateLook.Best, EXP/plate pace (gates x2 per tier, plate EXP x1.9 per tier: 2-26 min per tier, no 1B->2B wall), one-tap Store buy, Starter/Premium side card with X + new Premium art, arm-wrestle camera capped + wall/floor clamp for every opponent + GO TO waits for streaming, new-player pass (no auto-moves, GO buttons, Coral/Dex no overlap, TRAIN in current gym, locked-gate messages, no Dex timer lines, ROLL NOW once, one popup at a time, GENETICS tip -> MENU), gym entry banner (name + xN GAINS), admin panel (6 tabs, player picker, logged), side column fixed SHOP/TRAINERS/ITEMS/STATS/MENU, North Star round 2 (curved serpent, fixed max-build mannequin float pose, 1-slant rainbow, live stock), HUD uniform scaling (leaderboard + banner).
