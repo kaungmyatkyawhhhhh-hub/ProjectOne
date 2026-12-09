@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: post-hof (endless stars v2 build: training stars, bonus +1% past 20, Star Track bar) | Since: 2026-12-09 19:29 UTC | Status: WORKING | Doing: HallOfFame + PlayerData + MachineService + StarTrackClient (no testing, owner rule)
 Holder: ui-polish (top bar stays while seated, POSING STAGE top-bar button removed) | Since: 2026-12-09 19:26 UTC | Status: DONE | Saved v3531, Edit, not published | lock free, go: post-hof (endless-stars build; it sets ready to publish)
 Holder: gym-arc-leaderboards (leaderboards sometimes don't load: Loading... until data, progressive publish, cache, board rebuilt if its gui is lost) | Since: 2026-12-09 19:23 UTC | Status: DONE | Saved v3530, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: boards never blank (Loading... until first good read, per-board publish, cache only when complete, gui rebuilt if lost); compile-checked, no Play test (owner rule)
 Holder: gym-arc-loading (join one fade + windows built on first open) | Since: 2026-12-10 UTC | Status: DONE | Saved v3529, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: HUD one fade with the cover + icons preloaded, windows build on first open, toasts after HUD, bar never goes back (compile-checked, no Play test, owner rule)
