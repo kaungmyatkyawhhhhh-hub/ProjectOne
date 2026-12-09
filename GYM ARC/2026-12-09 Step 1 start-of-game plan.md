@@ -68,3 +68,4 @@ Tests:
 - Gold chevrons are OK (gold is our guide colour).
 - The step bar must use kit art only (no code-drawn bar) and hide after GS1.
 - Tick the two "Start of the game" items in the MASTER list when built. Build in the step-1 lock turn.
+- **Step bar art (prep):** 6 segments, each an ImageLabel of kit `bar5_body` (77405234312948, 9-slice 300,127,724,129). Done segments are tinted gold, todo segments dark ink. The current segment is gold with `bar5v2_bands` (114997840255635) over it. A "FIRST WORKOUT 2/6" kit Text sits beside it. No Frame+UIGradient bar (Kit.Bar is code-drawn, so it's not used here).
