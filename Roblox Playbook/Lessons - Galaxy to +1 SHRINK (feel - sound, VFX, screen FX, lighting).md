@@ -1269,3 +1269,11 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** the float (1.9 studs up) was tuned for the pose alone, never measured against the header text. The preview cloned the player avatar (rookies look weak), had no idle between flexes, and the camera fit only the bare body.
 - **Fix:** float 1.2 and the header plate 1 stud higher (BillboardGui StudsOffset; the owner's anchor stays). The mannequin gets DragonCeilY so the serpent's surge rounds off under the price. The preview uses the stand's showcase body, a grounded power stance (breathing, sway, fist clench) with an eased double-biceps beat + serpent surge every 5.5 s, framing for body + float + serpent + aura, and a darker podium.
 - **Rule:** measure every moving display body against the text above it at the top and bottom of its motion, at 3 distances, and include its FX. A product preview shows the item's showcase body, is never still, and keeps the face clear (no raised fist in front of it).
+
+### GYM ARC lift HUD v3365 rejected: "this is so bad. we should put stop button at left side and check other game designs" (9 Dec 2026)
+- **What went wrong:** I took "all on the right" literally. I stacked every piece there at full size and docked a tall rack column beside it. The result was a glass wall in the middle-right of the view and a dense right third. Pieces touched the right edge at the owner's window size, and STOP sat next to REP, where a thumb can hit it by mistake. My overlap check only tested pieces against each other, never against the screen edge, and never at the owner's real window size.
+- **Rule:**
+  - A leave/stop button never sits next to the main tap button. Put it far away (top-left / left).
+  - Every HUD piece keeps >= 16 px from every screen edge (plus the safe area). Test at the owner's real window size, not just presets.
+  - Never put a tall panel in the middle of the view; plates go in a compact row or strip near the weight card.
+  - A layout change starts from a comparison sheet of real on-machine screens from top games, then a mock, and only then a build.
