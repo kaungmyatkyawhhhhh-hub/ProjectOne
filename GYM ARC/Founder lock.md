@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: plates-vip (plate gate = top-bar total EXP, prices x1.5, PLATE SHOP card only when both met) | Since: 2026-12-09 19:59 UTC | Status: WORKING | Doing: PlateTiers/Machines/MachineService/shop UI patch, compile-check, save
+Holder: plates-vip (plate gate = top-bar total EXP, prices x1.5, PLATE SHOP card only when both met) | Since: 2026-12-09 19:59 UTC | Status: DONE | Saved v3543, Edit, compile-checked, not published, not Play-tested | lock free, go: ui-polish
 Holder: gym-arc-make-the-plates (owner: 100-240 plates = the 5-45 design, premium finish) | Since: 2026-12-09 19:47 UTC | Status: DONE, saved v3541 (Edit, Test* clear, not published; next: plates-too-heavy) | Doing: forged_* meshes -> bumper profile, premium prints (candy metal + chrome lip), icons; compile-check, save
 Holder: machines (Shift Lock facing on a machine + jump-only leave + phone STOP) | Since: 2026-12-10 19:44 UTC | Status: DONE (~19:46 UTC) v3537 saved, Edit, not published, compile-checked, not Play-tested (owner rule); lock free, go: plates | Did: Shift Lock facing lock on machines, jump-only leave, phone-only red STOP in AUTO TRAIN row
 Holder: ui-polish (one GUI scale for every resolution + AUTO TRAIN above the stamina card) | Since: 2026-12-09 19:39 UTC | Status: DONE | Saved v3536, Edit, not published | lock free, go: machine rework (it sets ready to publish)

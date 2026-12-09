@@ -98,6 +98,22 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play at TestClock 0. At Studio's max quality the yard did NOT look dark; at QualityLevel 4 (phones / auto graphics) it matched the live shot. Before|after at low quality on PC and on iPhone 14: GYM ARC/Art/WinterLegend/yard_night/. Grade on in the yard at midnight (0.07), off outside the yard, off at noon in the yard; no console errors.
 - **Don't:** judge night lighting at Studio's default max quality: drop `settings().Rendering.QualityLevel` to Level04 in Play for the player's view, then put it back (Level21). Never raise global exposure/bloom for this (whites glow).
 
+## 2026-12-10 Plate requirement = the top bar's total EXP; prices x1.5 a tier; PLATE SHOP card only when both are met (plates-vip, v3543)
+**Decision:**
+- Buying plate k needs the coins + `Muscles.ShownTotalExp` (the top bar's number) >= `PlateTiers.TotalGate[k]`: 140K, 210K, 860K, 2M, 3.2M, 4.1M, 5.2M, 6.4M (top-bar units).
+- Prices: free, 100K, 150K, 225K, 340K, 510K, 760K, 1.14M (were x2 a tier, up to 6.4M).
+- Using: an owned tier's 13 steps open as the total climbs from its gate to the next (`PlateTiers.StepNeedExp`), OR the old main-muscle level rule, OR a step lifted once. Nobody loses a step.
+- The top-right PLATE SHOP card / GO TO PLATE SHOP shows only when both the coins and the EXP for the next plate are met.
+**Reason:** owner: "make the plate requirements the strength exp and not just mid chest, and i also think the plate requimrent for exp is too low since the coin requimrent is so high"; owner: the PLATE SHOP card only when both are met. The sim (Calc/plate_gate_total_exp.py) sets each gate at 0.85 x the top-bar EXP of a normal free player when the new coin price arrives. EXP comes 3-24% before the coins (was 0-2,000+ min before).
+**Where:**
+- `Config.PlateTiers`: prices, TotalGate, TotalOf, BuyNeedExp, StepNeedExp, Access, CanBuy (an owned tier always passes).
+- `Config.Machines`: `plates` may be `PlateTiers.Access(data)` = { owned, total }; MaxStep's total rule.
+- Callers that now pass Access: MachineService, Gains, MaxOut, MachineClient (inline, it's at the 200-local limit), PlateRack, ProgressClient, MachineSignsClient, PlateForgeUI.
+- Shop texts: PumpShopClient, PlayerData, PlateForgeUI.
+- NextGoalClient: the card.
+**Checked:** compile check (loadstring) on every script that reads PlateTiers or Machines: 0 errors. No Play test (owner rule, 10 Dec).
+**Don't:** gate plates on one muscle again. Don't re-check a tier the player owns. Players who already paid aren't refunded.
+
 ## 2026-12-09 Lift HUD v3: STOP top-left, plates in one bottom strip, offers bottom-left (ui-polish, v3383)
 **Decision:** while lifting, STOP (Kit "Quiet" button, still says STOP) + EXERCISE sit top-left under the top bar; Space / ButtonB also leave (same Leave remote, jump sunk only while seated). REP / PUMP / weight card / RECORD LIFT stay bottom-right at today's sizes, 16 px from the edges. The plate rack is ONE strip on REP's bottom line: REMOVE at its left end, 62-unit plate chips, sideways scroll (a cut chip at the end + the gold scrollbar say there's more), a small pop on tap, the kit x-count tag, the locked "need" tag shrinks to the chip. AUTO REP + the 2X EXP slab sit bottom-left (they're part of the machine HUD, so only while seated: never on the thumbstick). The low-stamina bar rises above the strip; the tutorial's GO button clears it (CoachDialog.BottomClear); the camera nudge is 12% (the strip isn't a wall).
 **Reason:** owner rejected v3365 ("this is so bad. we should put stop button at left side and check other game designs"). The study of 6 top gym games (`Research/2026-12-09 On-machine HUD study (right column).md` + gym-games-study's real-play sheet) showed: nobody puts stop next to the tap spot, plates are one strip (bottom row or edge column), no tall panel mid-view, the centre ~40% stays clear. Founder approved the v3 mock + option 1b (no loud red stop, Space to leave).

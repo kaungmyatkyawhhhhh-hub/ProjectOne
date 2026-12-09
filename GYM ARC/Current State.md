@@ -14,6 +14,7 @@ Every session: read this first; at the end, rewrite it (short). Why things are t
 Plan = [[2026-12-09 MASTER step list (everything)]], one step at a time, owner says continue.
 In v3506: set camera fixed (Classic camera mode, shakes return to base, orbit pivot stays on the lifter), other players' tags hide over the spawn banner, Physique one number, Trainers/Coach Dex fixes, music right after PLAY + volume slider, Gift Lift (LIFT! visible, taps count, payout), step-1 hold B (cameras every machine, full ROM, faster reps, squat bar on shoulders, muscle flash, grind), North Star display body widths, Store Coins tab lists all 4 packs, on-machine HUD = Mock C (slim right plate list, stamina always on, REPS·LB, seated declutter, toasts wait until STOP, HUD off on every stand-up).
 Running: gym-games-study live replay of v3506 (results go into the MASTER list).
+- 10 Dec, v3543 (plates-vip): plate requirement = top-bar total EXP (140K..6.4M), prices x1.5 a tier (100K..1.14M), PLATE SHOP card only when EXP + coins are both met. Compile-checked, saved, not published, not Play-tested.
 Next: replay fixes, then step 1 continues (post-hof numbers/tutorial, north-star body grows per set, winter-gyms map, dup-systems step bar + chevrons). Bars (load cap + bend, [[2026-12-09 Upgradeable bars - study + proposal]]) = step 3.
 Owner calls open: Iron Bar in the 49 R$ Starter Pack; Huge Coins gives ~12x fewer coins per Robux than Large mid-game (re-price?). Small: North Star display waist ~66% of shoulders (goal 60%).
 
