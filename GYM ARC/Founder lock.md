@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale step 1 (PLAY glide, machine cameras, ROM, reps 0.75 s, muscle flash, grind, clank) | Since: 2026-12-09 09:59 UTC | Status: WORKING | Doing: hold A: PLAY glide + camera sweep
 Holder: founder (PUBLISH step 0) | Since: 2026-12-09 09:55 UTC | Status: DONE (~10:05 UTC) owner published v3433 (step 0); lock free, go: gym-arc-rework-the-old-a (step 1) | Did: final check (0 compile errors, Test* clear)
 Holder: machines (step 0 small details) | Since: 2026-12-09 09:36 UTC | Status: DONE (~09:42 UTC) v3431 saved, Edit, Test* cleared, not published (lock free, go: great-xmas-event) | Did: GO TO near target, back line 20 s once, lifter tags hidden, first-rep bonus text, Physique % = strip; overlap + plate strip not bugs
 Holder: dup-systems (step 0: JOIN GIFT LIFT prompt, Plate Shop buy check, floating slab) | Since: 2026-12-09 09:20 UTC | Status: DONE (v3429 saved, Edit, not published; lock free, go: machine-weight-card) | Did: kit JOIN prompt, plate buy tested (EXP wall, not a bug), ducts flush to ceiling
