@@ -110,7 +110,7 @@ Remotes:WaitForChild("PlayerEvent").OnClientEvent:Connect(function(kind, info)
 	local rolls = tonumber(info.rolls) or 0
 	local rollText = if rolls == 1 then "+1 FREE trainer roll" elseif rolls > 1 then "+" .. rolls .. " FREE trainer rolls" else "Lift 10+ reps next time for a FREE roll"
 	if info.rank == 1 and rolls > 0 then
-		Notify.Reward("YOU WON THE LIFT-OFF!", rollText .. " · Crown for 10 min", "trophy", GOLD, "QuestClaim", "liftoff")
+		Notify.Reward("YOU WON THE LIFT-OFF!", rollText .. " · Crown + 2x EXP for 10 min", "trophy", GOLD, "QuestClaim", "liftoff")
 	elseif rolls > 0 and info.rank <= 3 then
 		Notify.Reward("#" .. info.rank .. " IN THE LIFT-OFF!", rollText, "trophy", GOLD, "QuestClaim", "liftoff")
 	else

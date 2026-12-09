@@ -27,9 +27,12 @@ local reps = {} -- [player] = reps this Lift-Off (only while it's on)
 local function now() return Workspace:GetServerTimeNow() end
 local function fast(): boolean return RunService:IsStudio() and Workspace:GetAttribute("FastEvents") == true end
 local function cfg()
-	local B = Advent.Blizzard
+	-- (10 Dec, founder) Advent.LiftOff = { Gains = 3, MinReps = 10, Rolls = { 3, 2, 1 }, CrownSeconds = 600, CrownGains = 2 }
+	-- on top of Advent.Blizzard's timing (Length 90) and canes (Mult)
+	local B = table.clone(Advent.Blizzard)
+	for k, v in pairs(Advent.LiftOff or {}) do B[k] = v end
 	if fast() then
-		local c = table.clone(B)
+		local c = B
 		c.Every, c.FirstAfter, c.Length = 90, 20, 30
 		return c
 	end
@@ -95,7 +98,13 @@ local function finish()
 		local took = e.reps >= (c.MinReps or 10)
 		local rolls = if not took then 0 elseif i == 1 then c.Rolls[1] elseif i <= 3 then c.Rolls[2] else c.Rolls[3]
 		if rolls > 0 and okT then pcall(TrainerService.AddFreeRolls, player, rolls) end
-		if i == 1 and took then player:SetAttribute("LiftOffCrownUntil", now() + (c.CrownSeconds or 600)) end
+		if i == 1 and took then
+			local untilTime = now() + (c.CrownSeconds or 600)
+			player:SetAttribute("LiftOffCrownUntil", untilTime)
+			pcall(function() -- the crown's x2 EXP for 10 min (shows in the boost pills like any player boost)
+				require(script.Parent.BoostService).SetPlayer(player, "LiftOffCrown", { gains = c.CrownGains or 2, untilTime = untilTime })
+			end)
+		end
 		pcall(function()
 			ReplicatedStorage.Remotes.PlayerEvent:FireClient(player, "LiftOffResult", { rank = i, reps = e.reps, rolls = rolls, players = #list })
 		end)
