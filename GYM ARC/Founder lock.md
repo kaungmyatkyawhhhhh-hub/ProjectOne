@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: ui-polish (RECORD LIFT removal + HUD: card/stamina bottom-left, no STOP, side buttons on + plate-row mocks) | Since: 2026-12-09 17:41 UTC | Status: WORKING | Doing: remove MaxOut, HUD layout, mock sheet
-Holder: rom-scale (OWNER: plain Roblox camera on machines, remove lift camera system) | Since: 2026-12-09 17:41 UTC | Status: WAITING (ui-polish holds the lock; it passes it back to rom-scale) | Doing: preparing the patch, no Studio edits | Then: ui-polish
+Holder: rom-scale (OWNER: plain Roblox camera on machines, remove lift camera system) | Since: 2026-12-09 17:41 UTC | Status: WAITING (ui-polish holds the lock; it passes it back to rom-scale) | Doing: preparing the patch, no Studio edits | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
 Holder: rom-scale (camera horizon tilts when looking down on a machine, owner live v3506) | Since: 2026-12-09 17:34 UTC | Status: DONE | Doing: saved v3507 (level horizon at every pitch + 60 deg look-down limit on machines; 10 machines PC + phone sim checked), Edit, Test* cleared, device Default, NOT published; lock free, go: ui-polish | Then: ui-polish
 Holder: ui-polish (MOCK C phone slim rows + one top card + chooser stand-up) | Since: 2026-12-09 | Status: DONE (~16:59 UTC) ready to publish | Doing: saved v3506, Edit, Test*/FreshPlayer cleared; phone list 88 px, plate disc, plain toasts wait while seated, HUD off on every stand-up
 Holder: ui-polish (MOCK C on-machine HUD build + 6-item fix) | Since: 2026-12-09 16:25 UTC | Status: DONE (~16:52 UTC) ready to publish | Doing: saved v3505, Edit, Test*/FreshPlayer cleared; right column + slim plate list, PUMP badge on REP, seated declutter; shots GYM ARC/Art/UIPolish/mock_c_build_9dec
