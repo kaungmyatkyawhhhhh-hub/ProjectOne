@@ -40,8 +40,8 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 - [ ] The serpent follows smoothly, no fast up-down jumps.
 - [ ] The display stand shows YOUR own avatar in the North Star look.
 
-## PL GUI details (if approved)
-- [ ] Plate list, stamina/coins card, Reps/LB readout: small details look hand-made and clean, nothing cluttered.
+## PL GUI details (v3549)
+- [ ] Seated, PC + phone: every plate picture readable on its row (5 and 10 especially); x2 clear of 'LB'; star on Best; soft shine on the stamina bar; coins and LB count up; gold NEW PR after a record. Clean, not cluttered.
 
 ## Tutorial (if the fixes make it in)
 - [ ] A fresh save: the tutorial says tap anywhere to rep, Space/STOP to leave; no REP/STOP/Record Lift text.
