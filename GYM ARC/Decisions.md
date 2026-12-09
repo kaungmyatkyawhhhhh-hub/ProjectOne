@@ -4833,3 +4833,36 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** ReplicatedStorage.Shared.UI.Kit (Kit.Slab `shrink`), StoreClient `refreshPumpLink` + collection shelf `layoutCards` wrapper.
 - **Checked:** 10 s per Store tab in Play: every tag 0 Scale / 0 TextSize changes (MOST BOUGHT, 1ST BUY, EXCLUSIVE, timer, BEST VALUE, +1 SLOT, 4TH SLOT), also the HUD tags (2X EXP 15 MIN, PREMIUM, +1/+5 LVL, JOIN GROUP, FREE); 844x390 with TestTextCap: 14 tags, 0 changes. Shots of all 5 tabs at PC + 844: `Screenshots/2026-12-09 store real renders/r8_ribbons_footer/`.
 - **Don't:** re-fit a Kit tag on AbsoluteContentSize changes; animate a tag's size except via a UIScale on the whole ribbon.
+
+## 10 Dec ~18:32-19:20 UTC (worker: winter-gyms, saved v3521)
+### Holly removed (Winter Yard Cane Shop NPC)
+- **Decision:** the static shopkeeper Holly is out of the Winter Yard Cane Shop booth (Workspace.Gym.StarterGym.Xmas.Yard.CaneShop.Holly: pink LavanderHair, Santa hat, green sweater, arms crossed). She was moved, not deleted, to ServerStorage.Removed_10Dec.Holly (attribute WasAt).
+- **Reason:** owner on live v3506: "remove this npc".
+- **Checked:**
+  - No script uses her; she has no spawner or route, and there is no other copy in the place.
+  - The Cane Shop prompt is on CaneShop.PromptSpot.ShopPrompt (AdventService), so the shop still works.
+- **Don't:** put her back without the owner.
+
+### Music levels normalised (owner: "most of the music are so low in volume. i didnt even know the music was playing")
+- **Decision:**
+  - All 80 music tracks re-measured in Play and levelled to the same loudness:
+    - covers phonk, title, every area and every Christmas list;
+    - MusicGain = 200 / measured, kept within 0.35-2.5.
+  - Radio.volume 0.22 → 1. The "phonk is 2-3x louder" guess was wrong: phonk measures 123-531, like the area tracks, and the factor put the default station ~13 dB under the area music.
+  - Music group 0.10 → 0.48; the title track (MENU_MUSIC_VOLUME) is at the same level.
+  - The default slider (100%) = this level; saved slider values stay.
+- **Reason:**
+  - At v3506 an average track reached only 1.9-6.4 "effective" on the phonk station and 2.7-14 on the area lists. Effective = PlaybackLoudness × Volume × group.
+  - A rep clank peaks at ~111 effective (raw ~560 × 0.22 × Gameplay 0.9).
+  - Founder's check: music ≈ 60-70% of a rep SFX peak. Now ~67 (60%).
+- **Where:**
+  - ReplicatedStorage.Shared.Config.Sounds (MusicGain, Radio.volume);
+  - Shared.Audio (GROUP_VOLUME.Music, MENU_MUSIC_VOLUME).
+  - Backups: ServerStorage.Sound_Before9Dec (Sounds_v3519, Audio_v3519).
+  - Numbers: GYM ARC/Audio/music_levels_2026-12-10/ (measured.csv, table.md).
+- **Checked:**
+  - PlaybackLoudness does not depend on Volume (the same track at 1 and 0.25 read 157 and 157).
+  - In Play after PLAY: NIGHT DRIFT Volume 1.14, group 0.48, raw 120 → 66 effective.
+  - Not checked by a real ear or on a live server.
+- **Known:** two Gem Mine tracks stay quiet even at gain 2.5: 9043371032 (~32) and 9042513808 (~58). Swap them if the Gem Mine sounds soft.
+- **Don't:** go back to a per-station factor; level new tracks through MusicGain (measure the same way).
