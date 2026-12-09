@@ -311,7 +311,7 @@ local function recheck(player)
 	if back then
 		Analytics.Event(player, "Legend_Restored_" .. back.how, back.before)
 		remote:FireClient(player, "LegendBack", { how = back.how, raised = back.raised, stars = back.stars })
-		pcall(BodyService.Rebuild, player)
+		pcall(function() require(script.Parent.BodyService).Rebuild(player) end)
 	end
 	local new, old = PlayerData.RaiseStars(player)
 	if not new and not back then return end
@@ -348,6 +348,13 @@ function HallOfFameService.Start()]] },
 			end
 		end
 	end)]] },
+})
+
+------------------------------------------------------------------------
+-- 5b) MaxOut: legends gain many more stars now; the star part of MAX OUT power stays the reset era's (max 10 stars)
+------------------------------------------------------------------------
+patch(C.MaxOut, {
+	{ [[return 1 + MaxOut.PowerPerAlter * alter + MaxOut.PowerPerStar * fame]], [[return 1 + MaxOut.PowerPerAlter * alter + MaxOut.PowerPerStar * math.min(fame, 10) -- (9 Dec, LEGEND: progress stars don't inflate MAX OUT)]] },
 })
 
 ------------------------------------------------------------------------
