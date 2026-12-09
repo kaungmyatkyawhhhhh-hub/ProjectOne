@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (MOCK C phone slim rows + one top card + chooser stand-up) | Since: 2026-12-09 16:53 UTC | Status: WORKING | Doing: phone list <=96/90 px, plate art outline, toasts wait while seated, HUD off on every stand-up
+Holder: ui-polish (MOCK C phone slim rows + one top card + chooser stand-up) | Since: 2026-12-09 | Status: DONE (~16:59 UTC) ready to publish | Doing: saved v3506, Edit, Test*/FreshPlayer cleared; phone list 88 px, plate disc, plain toasts wait while seated, HUD off on every stand-up
 Holder: ui-polish (MOCK C on-machine HUD build + 6-item fix) | Since: 2026-12-09 16:25 UTC | Status: DONE (~16:52 UTC) ready to publish | Doing: saved v3505, Edit, Test*/FreshPlayer cleared; right column + slim plate list, PUMP badge on REP, seated declutter; shots GYM ARC/Art/UIPolish/mock_c_build_9dec
 Holder: store-pass-hero (Coins tab: every coin pack + boost once, policy re-list, 1ST BUY art) | Since: 2026-12-09 16:11 UTC | Status: DONE (~16:24 UTC) (lock free, go: ui-polish) | Did: saved v3499, Edit, Test* cleared, not published
 Holder: north-star (North Star display body width, owner) | Since: 2026-12-09 16:07 UTC | Status: DONE (~16:25 UTC) v3495 saved, Edit, Test* cleared, cameras Classic/Classic, NOT published; lock free, go: gym-arc-store-pass-hero | Did: stand Mannequin + shop preview get the players' BodyShape widths (torso 2.53x head, arms on the shoulders)
