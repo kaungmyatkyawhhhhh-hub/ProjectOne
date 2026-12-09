@@ -4891,3 +4891,6 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 ## 10 Dec: owner tests on his own
 - Decision: workers no longer Play-test, screenshot or live-replay. They apply, compile-check in Edit, save, pass the lock, and report what changed + what the owner should look at.
 - Reason: owner: "stop letting them test, ill just test on my own".
+
+## 2026-12-10 numbers 1M+ always short (post-hof, saved v3528, NOT published, not Play-tested by owner rule)
+- **Decision:** every shown number >= 1,000,000 uses the one short form, Muscles.FormatExpShort(n, 3) (1.0M -> "1M", 2.5B, 1T, 1.2Qa); under a million commas stay. **Reason:** owner: "in stats instead of 1T its like 1,000,000,000,000". **Where:** the shared comma formatters Muscles.FormatExp + Kit.Format, and the local copies in StatsLabelsClient, PlateForgeUI, MaxOutClient, MaxOutWorldClient, StandV6Client, Config.Leaderboards, Powerlifting.FormatWeight, LiftRanks.Commas, CodeService. **Don't:** add a new comma formatter; call Kit.Format / Muscles.FormatExp. Leaderstats stays a NumberValue (Roblox's player list sorts and formats it itself).
