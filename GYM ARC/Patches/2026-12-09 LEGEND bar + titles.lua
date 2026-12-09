@@ -144,6 +144,50 @@ patch(SV.PlayerData, {
 			if workspace:GetAttribute("TestQuiet") == true then pcall(PlayerData.MarkOpenGuidesSeen, data) end]] },
 })
 
+-- 7) StarTrackClient: the title ladder on top (founder approved 9 Dec, from Power Lifters' title ladder): ★1 HALL OF
+-- FAME · ★5 LEGEND · ★10 ICON · ★20 IMMORTAL in tier colours (outlined kit text), each with the kit's Kit.Bar: reached
+-- = full, the next one = your stars toward it, later = empty + dimmed. The window grows by the ladder's height.
+patch(SPS.StarTrackClient, {
+	{ [[local W, H = 770, 290]], [[local LADDER_H = 40 -- (9 Dec) the title ladder above the track
+local W, H = 770, 290 + LADDER_H]] },
+	{ [[Size = UDim2.new(1, 0, 1, -(STRIP_H + 4)),]], [[Position = UDim2.fromOffset(0, LADDER_H), Size = UDim2.new(1, 0, 1, -(STRIP_H + 4 + LADDER_H)),]] },
+	{ "-- the tiles\n", [[-- the title ladder (9 Dec)
+------------------------------------------------------------------------
+local LADDER = { { from = 1, text = "HALL OF FAME" } }
+for _, s in ipairs(HallOfFame.TitleSteps or {}) do table.insert(LADDER, s) end
+local ladder = New("Frame", { Name = "Ladder", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, LADDER_H - 4), Parent = modal.body }, {
+	New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center }),
+})
+local rungs = {}
+for k, step in ipairs(LADDER) do
+	local color = HallOfFame.TierOf(step.from).color
+	local cell = New("Frame", { Name = "Step" .. k, LayoutOrder = k, BackgroundTransparency = 1, Size = UDim2.new(1 / #LADDER, -10, 1, 0), Parent = ladder })
+	local word = Kit.Text({ Name = "Word", Text = HallOfFame.StarText(step.from) .. " " .. step.text, Font = "Chunky", TextSize = 15, TextColor3 = color,
+		Size = UDim2.new(1, 0, 0, 19), Parent = cell })
+	word:SetAttribute("KeepColor", true)
+	Kit.Fit(word, 15, 9)
+	local bar, set = Kit.Bar(color, { Name = "Bar", Position = UDim2.fromOffset(6, 23), Size = UDim2.new(1, -12, 0, 10), Parent = cell }, { outline = 1.5 })
+	rungs[k] = { from = step.from, color = color, word = word, bar = bar, set = set }
+end
+local function paintLadder(stars: number)
+	local prev = 0
+	for k, r in ipairs(rungs) do
+		local reached = stars >= r.from
+		local isNext = not reached and (k == 1 or stars >= rungs[k - 1].from)
+		r.word.TextColor3 = if reached or isNext then r.color else Color3.fromHex(MUTED_HEX)
+		r.word.TextTransparency = if reached or isNext then 0 else 0.3
+		r.set(if reached then 1 elseif isNext then math.clamp((stars - prev) / math.max(1, r.from - prev), 0, 1) else 0)
+		prev = r.from
+	end
+end
+
+------------------------------------------------------------------------
+-- the tiles
+]] },
+	{ "local stars = HallOfFame.StarsOf(data)\n\tfor n, entry in ipairs(tiles) do", "local stars = HallOfFame.StarsOf(data)\n\tpaintLadder(stars)\n\tfor n, entry in ipairs(tiles) do" },
+})
+
 for scr, src in pairs(edits) do
 	local fn, err = loadstring(src)
 	assert(fn, scr.Name .. " does not compile: " .. tostring(err))
