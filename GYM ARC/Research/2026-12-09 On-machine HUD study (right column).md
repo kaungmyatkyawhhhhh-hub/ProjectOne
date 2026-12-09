@@ -106,3 +106,9 @@ Mock files: `Art/UIPolish/machine_column_9dec/`. They are cut from real kit scre
 - The centre stays clear. Stamina shows only under 30%, at the bottom centre.
 
 Files: `11_v3_mock_pc_1343x791.jpg`, `12_v3_mock_phone_844x390.jpg`, `13_v3_mock_with_study.jpg`. The mock background is the bench shot with the old HUD painted out, so there's a smear on the left.
+
+### v3 build decisions (founder, 9 Dec, after gym-games-study's real-play sheet `Research/gym_games_play_2026-12-09/on_machine_sheet.jpg`)
+- STOP: the Quiet (dark) kit button top-left, still reading "STOP" (the owner's word); Space / ButtonB also leave while seated, with the same Leave request as the button. No loud red button.
+- The weight card stays as it is; a big "REPS · KG" readout is out of scope.
+- **Later job (approved idea, not built):** the 2-3 worked muscles as kit icons with % right under the player, with a "+" lifting off the icon on each rep (Power Lifters / Gym League).
+- No set-summary popup on leaving (another popup; the owner hates stacked popups).
