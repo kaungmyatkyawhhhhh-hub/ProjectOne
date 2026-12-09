@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines (Shift Lock facing on a machine + jump-only leave + phone STOP) | Since: 2026-12-10 19:44 UTC | Status: WORKING | Doing: SeatFacingClient (new), MachineClient leave, MachineHud STOP; compile-check, save
 Holder: ui-polish (one GUI scale for every resolution + AUTO TRAIN above the stamina card) | Since: 2026-12-09 19:39 UTC | Status: DONE | Saved v3536, Edit, not published | lock free, go: machine rework (it sets ready to publish)
 Holder: north-star (slower muscle look v4: proportion curve, visual only) | Since: 2026-12-09 19:38 UTC | Status: DONE | Saved v3535 (on v3534), Edit, not published, compile-checked, not Play-tested (owner rule) | not ready (founder: ui-polish -> machine rework sets ready) | Did: drawn look follows GS1 10% ... Alter 25 100% (today), widths keep proportions at every spurt
 Holder: post-hof (job 2 after endless stars v3532: EXP never resets at Growth Spurt / Alter, cumulative goals) | Since: 2026-12-09 19:33 UTC | Status: DONE | Saved v3534 (stars v3532 + EXP never drops), Edit, Test* cleared, not published, not Play-tested (owner rule) | lock free, go: north-star (slower muscle look; it sets ready to publish)
