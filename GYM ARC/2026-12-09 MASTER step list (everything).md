@@ -77,14 +77,14 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] After PLAY: the camera glides into the gym (now it cuts straight to a busy HUD) (v3437: from the live menu view the camera pulls back under the fade and pushes in to behind you over 1.3 s, HUD fades in at 70%; sampled every 0.1 s, nothing between camera and head, lens never inside a part)
 - [ ] Optional: a short "why" intro like Gym League's story (bullied kid → gym), skippable
 - [ ] Coach NPC with a step bar + green chevrons on the floor for the first steps (Power Lifters' Garry Wheels), skippable
-- [ ] Worst tutorial steps: 03 walk to the bench (9% lost), 09 2nd muscle (10.4%), 12 GS1 step (9%)
+- [x] Worst tutorial steps: 03 walk to the bench (9% lost), 09 2nd muscle (10.4%), 12 GS1 step (9%) (v3441: 03 new players start 7 studs in front of the Flat Bench, facing it (old spot faced an empty corner after the 8 Dec layout); 09/12 the three picked muscles are 3 reps each, were 5. Full removal of the 3rd muscle left as a follow-up: it touches the pick-order logic. Fresh-save start spot not seen in Play (test save stayed existing))
 **Numbers (owner: "in other games the number changes slowly at start. for us its opposite")**
-- [ ] Small real units per rep: "+1 STR" / "+0.2 cm chest", rising off the worked muscle (Winter Arc "+0.69 cm LATS", Gym League "+1")
-- [ ] Display-first, so saves don't break
-- [ ] Soften the diminish factor in the gain formula
-- [ ] Each Growth Spurt / plate tier / aura shows its multiplier ("gains x3!") so numbers speed up
-- [ ] Height in the top pill must move (it stayed 4'0" for 9 min)
-- [ ] Economy check first (Calc pace, plate prices)
+- [x] Small real units per rep: "+1 STR" / "+0.2 cm chest", rising off the worked muscle (Winter Arc "+0.69 cm LATS", Gym League "+1") (v3441: one small number per rep (main muscle only; first rep = +1), every EXP display in small units (Muscles.FormatSmall), set end says "+N CHEST · +X cm taller")
+- [x] Display-first, so saves don't break (v3441: saves keep big EXP; only shown numbers are divided; quest goals left in big units on purpose)
+- [x] Soften the diminish factor in the gain formula (v3441: FADE from Growth Spurt 6 until Alter 2 only, blends 1/(1+L/100) back to live by L346; GS1-6 unchanged so no goal retune; sim GS6->A1 25->15 min, A1->A2 82->57)
+- [x] Each Growth Spurt / plate tier / aura shows its multiplier ("gains x3!") so numbers speed up (v3441: plain outlined line under STOP: GROWTH / GYM / ALTER / BOOST / PLATE xN; a part that grows flashes gold + bounces)
+- [x] Height in the top pill must move (it stayed 4'0" for 9 min) (v3441: GrowthSpurts.LiveHeight creeps 40% of the next spurt's gap with your progress, 0.4" steps; avatar follows)
+- [x] Economy check first (Calc pace, plate prices) (Calc/number_curve_sim, number_curve_kidsim, plate_wall_check, fixb_gate. v3441 plate wall: Fix A buy = one main muscle at the tier's first step (old total rule still counts), shop shows "Chest a / b EXP" + "NN% THERE"; Fix B plates on the alter ladder 346..880 at x1.07 a tier, a step still pays the old x1.9 once a muscle meets its old gate. Gate: no level pays less, Alter 15 -12.4%)
 **Body**
 - [ ] Your body grows a little after every set (muscles scale with their %); the height jump stays for the Growth Spurt
 - [ ] Starter body looks clearly weak (theirs: stick figure, chubby belly), so growth reads

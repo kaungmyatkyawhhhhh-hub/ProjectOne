@@ -4498,3 +4498,11 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** phone (pose math is screen-independent); the pull-back is short in the spawn hall (the wall behind stops it at ~4 studs), it still reads as a push-in.
 - **Where / backups:** ServerStorage.MenuClient_Before9DecSwoop, ServerStorage.Step1_Before9Dec (MachineClient, Audio).
 - **Don't:** gate the PLAY push-in on MenuFlyover.Running() again; test PLAY with the TestSkipMenu hook (it gives up after 40 s and blocks the real path); press Space on a machine to rep (it is Leave). Reps in Studio: real mouse down/up on the REP button works.
+
+## 2026-12-09 step 1 Numbers (post-hof, saved v3441, NOT published)
+- **Decision:** shown numbers in small units (Muscles.Small = EXP / (RepUnitXp x ExpPerXp), a first rep = +1); one pop per rep (main muscle); set end "+N GROUP · +X cm taller". **Reason:** owner: other games' numbers move slowly at start, ours the opposite; kid sim 15-min stay 12% -> 17%. **Where:** Config.Muscles FormatSmall + every display site. **Don't:** change saved EXP or quest goals (they stay big units).
+- **Decision:** FADE diminish only from Growth Spurt 6 until Alter 2. **Reason:** fixes the GS6->A1/A1->A2 plateaus without retuning GS goals or saves. **Where:** Config.Gains.Diminish.
+- **Decision:** top pill height = GrowthSpurts.LiveHeight (40% of the next spurt's gap by progress). **Reason:** height stayed 4'0" for 9 min. **Don't:** move it past the next spurt's real height.
+- **Decision:** multiplier line = plain outlined text under STOP (not by REP: the plate strip covers it). **Reason:** founder: no pills; bottom row is full.
+- **Decision:** plate Fix A (buy = main muscle at the tier's first step, OR old total rule; shop shows a / b + %) and Fix B (plates on the alter ladder 346..880, x1.07 a tier; a step pays the old x1.9 once the muscle meets its old gate). **Reason:** 100 LB was useless ~2.5 h after buying, 120 LB+ never opened. **Checked:** Calc/fixb_gate.py: no level pays less, Alter 15 -12.4% (x1.10 failed at -16.2%). **Don't:** drop oldGains/oldLevel (legends' pay).
+- **Decision:** tutorial: start 7 studs in front of the Flat Bench; the three picked muscles 3 reps each. **Reason:** funnel steps 03/09/12. **Don't:** delete tutorial steps (saved step numbers).
