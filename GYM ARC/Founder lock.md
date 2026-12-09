@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: store-pass-hero (batch-2 #5: Store items once, 0/6 SET text, Worth X · SAVE Y, no arrow under VIP, DNA x3 order) | Since: 2026-12-09 23:27 UTC | Status: WORKING | Doing: StoreClient
 Holder: progress-bars (batch-2 #4: daily quests fix #5: Lift N LB quest, day 7 Epic trainer, streak tiles kit-clean) | Since: 2026-12-09 23:25 UTC | Status: DONE (NOT ready: one publish for batch 1+2, founder) | lock free, go: store-pass-hero | saved v3575, Edit, Test* clear, compile-checked (6 scripts: Config.DailyQuests, Config.Economy, DailyService, DailyClient, TrainerService, TrainerClient), not published, not Play-tested (owner rule). Backups ServerStorage.Backup_Daily10Dec
 Holder: playtime (batch-2 #3: GYM BUDDY x1.5 + invite card fix) | Since: 2026-12-09 23:23 UTC | Status: DONE (NOT ready: one publish for batch 1+2, founder) | lock free, go: progress-bars | saved v3574, Edit, Test* clear, compile-checked (6 scripts: Config.Social, FriendService, ActionService, Analytics, FriendClient, ActiveBoostsClient), not published, not Play-tested (owner rule)
 Holder: great-xmas-event (batch 2: Blizzard bells 4 -> 0.8 + Rush Hour check) | Since: 2026-12-09 23:17 UTC | Status: DONE (NOT ready: one publish for batch 1+2) | Saved v3572, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: coachdex-prompt
