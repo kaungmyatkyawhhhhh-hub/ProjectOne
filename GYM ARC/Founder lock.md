@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gym-arc-make-the-plates (owner: 100-240 plates = the 5-45 design, premium finish) | Since: 2026-12-09 19:47 UTC | Status: WORKING | Doing: forged_* meshes -> bumper profile, premium prints (candy metal + chrome lip), icons; compile-check, save
+Holder: gym-arc-make-the-plates (owner: 100-240 plates = the 5-45 design, premium finish) | Since: 2026-12-09 19:47 UTC | Status: DONE, saved v3541 (Edit, Test* clear, not published; next: plates-too-heavy) | Doing: forged_* meshes -> bumper profile, premium prints (candy metal + chrome lip), icons; compile-check, save
 Holder: machines (Shift Lock facing on a machine + jump-only leave + phone STOP) | Since: 2026-12-10 19:44 UTC | Status: DONE (~19:46 UTC) v3537 saved, Edit, not published, compile-checked, not Play-tested (owner rule); lock free, go: plates | Did: Shift Lock facing lock on machines, jump-only leave, phone-only red STOP in AUTO TRAIN row
 Holder: ui-polish (one GUI scale for every resolution + AUTO TRAIN above the stamina card) | Since: 2026-12-09 19:39 UTC | Status: DONE | Saved v3536, Edit, not published | lock free, go: machine rework (it sets ready to publish)
 Holder: north-star (slower muscle look v4: proportion curve, visual only) | Since: 2026-12-09 19:38 UTC | Status: DONE | Saved v3535 (on v3534), Edit, not published, compile-checked, not Play-tested (owner rule) | not ready (founder: ui-polish -> machine rework sets ready) | Did: drawn look follows GS1 10% ... Alter 25 100% (today), widths keep proportions at every spurt

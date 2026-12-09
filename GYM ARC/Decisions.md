@@ -4949,3 +4949,23 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** StarterPlayerScripts.SeatFacingClient (new), MachineClient (walk-away block removed), MachineHud (exitButton + placePanel row). Backup ServerStorage.Leave_Before10Dec.
 - **Checked:** compile-checked, saved; not Play-tested (owner rule).
 - **Don't:** bring back leaving by walking or clicking; never show STOP on PC / console; never a code-drawn STOP.
+
+## 2026-12-10 100-240 LB plates = the 5-45 design, premium finish (gym-arc-make-the-plates, saved v3541, NOT published)
+- **Decision:** The 100-240 plates are now the same moulded shape as the 5-45 bumpers: rim lip, lettering band, raised centre with the step ring, V groove, steel insert, raised GYM-ARC and weight letters, built by `plate_mesh_v2.py` "p<lb>" at each tier's own size. They wear the 5-45 print (white GYM-ARC and weight; a dark edge on the light 120 silver and 140 gold). What makes them premium is the finish only:
+  - each tier's own colour (100 copper-orange, 120 silver, 140 gold, 160 blue, 180 red, 200 ice blue, 220 violet, 240 olive) as polished candy metal (metalness 0.85, roughness 0.06);
+  - a chrome lip ring round the face edge and a chrome insert;
+  - letters as white paint.
+  The fleck / swirl / speckle / camo patterns are gone. The 5-45 plates are untouched.
+- **Reason:** owner: "i think the weight 100-200lb weight plate should have same design as the weight 5-45, just with superior colorings and reflection, making it look premium". This replaces the 8 Dec rubber photo-match look.
+- **Where:**
+  - GymAssets.PlateMeshes.forged_<lb>: new meshes; the old ids are in the `PhotoMesh_8dec` attribute.
+  - GymAssets.PlatePrints.forged_<lb>: new maps; the old colour map is in `RubberColorMap_8dec`.
+  - Shared.PlateLook: steel = Metal, was Rubber.
+  - Shared.UI.PlateArt: tier1-8 icons re-rendered.
+  - Vault: `Art/Plates` plate_mesh_v2.py, plate_tex.py "premium", plate_icons_v2.py, premium_ids.json, `check/icons_premium_10dec.png`.
+- **Checked:**
+  - PlateLook compiles, and `Build({tier=4})` gives the new mesh with the Metal material and the new print.
+  - PlateArt compiles.
+  - No world copies of the old plate meshes or prints.
+  - No Play test (owner rule, 10 Dec).
+- **Don't:** don't put the weight-band patterns back on 100+; don't use Rubber for 100+.
