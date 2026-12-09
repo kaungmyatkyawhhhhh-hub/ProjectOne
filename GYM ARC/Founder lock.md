@@ -379,3 +379,16 @@ After machines (batch 1 last hold, NOT ready) the lock goes, in this order, each
 8. north-star (local_25834997): pump veins from GS3
 9. dup-systems (local_d10ced77): merges + event spacing → sets 'READY TO PUBLISH'
 No Play tests. Patch, compile-check, save, Decisions entry, pass on.
+
+## Founder order 10 Dec late (owner): batch 1 + 2 + 3 = ONE publish
+dup-systems does NOT set ready after its batch-2 hold: it continues straight into batch-3 hold #1. Batch 3 chain (each passes 'lock free, go' to the next):
+1. dup-systems (local_d10ced77): GENE config (16 genes, odds, pity 60/200), save conversion (+1 free NEW GENES roll), server roll/pity/chat line, coin roll 8,000, 10-pack id
+2. ui-polish (local_b9a052ed): Genetics screen as a spin on the own body + GET ROLLS card (Genetics screen only)
+3. north-star (local_25834997): gene body offsets in MuscleRig
+4. post-hof (local_e02176f7): gene name on the overhead tag
+5. playtime (local_13f79145): STARTER DNA 5 rolls after GS1 via the moment gate, +1 roll every alter
+6. lift-vfx (local_1e680c1a): perfect rep + needed muscle
+7. plates-too-heavy (local_c864c4a7): PR attempt
+8. progress-bars (local_02e5f890): next small win (Blizzard) + daily quests all-3 = +1 roll
+9. posing-runway (local_fe09eaab): flex moment → sets 'READY TO PUBLISH'
+Kid-sim gate: an item the sims fail is cut by the founder before its hold. Design: 'GYM ARC/2026-12-10 Gene rework - study + design.md'. No Play tests.
