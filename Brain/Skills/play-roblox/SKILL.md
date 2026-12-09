@@ -60,3 +60,9 @@ Example (PowerShell): `& "C:\Users\kaung\.claude\skills\play-roblox\rbx.exe" "ke
 
 ## Game notes
 Per-game controls live in the vault, e.g. `Celestial Incremental/Research/2026-11-01 Regrowth Incremental - play log and how to play.md` (HOW TO PLAY section). Read it before playing that game, and add what you learn.
+
+## Recording game sound (9 Dec 2026)
+rbx.exe only takes pictures. To hear a game, record what the PC speakers play (WASAPI loopback):
+- one-time: `python -m pip install pyaudiowpatch` (this PC has no Stereo Mix, so ffmpeg dshow can't do it)
+- `python rec_loop.py OUT.wav SECONDS` (script in this folder) records the default output device. Run it in the background while rbx.exe plays, ~3 min per game.
+- The Roblox volume must be up, and nothing else (music, videos) should play at the same time.
