@@ -35,7 +35,13 @@ def step_gains(L):
 def gym(L): return 2.5 if L >= 280 else 1.5 if L >= 200 else 1.25 if L >= 100 else 1.0
 def xp_to(L): return L * L + 19 * L
 
-def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=None, minutes=480, dt=0.05):
+def fade_dim(L):
+    """FADE: half speed at L100 (not 50) up to L150, then back to the live curve by L346 (plates unchanged)"""
+    now, soft = 1 / (1 + L / 50), 1 / (1 + L / 100)
+    w = 1.0 if L <= 150 else 0.0 if L >= 346 else 1 - (L - 150) / 196
+    return now + (soft - now) * w
+
+def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=None, minutes=480, dt=0.05, dim_fn=None):
     gs_levels = gs_levels or [g for g, _ in GS]
     alter_levels = alter_levels or ALTERS
     L, t, spurts, alters = 0.0, 0.0, 0, 0
@@ -44,7 +50,7 @@ def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=Non
     while t <= minutes + 1e-9:
         bonus = GS[spurts - 1][1] if spurts else 1.0
         total = 1 + (bonus - 1) + 0.3
-        dim = 1 / (1 + L / dim_level) ** dim_pow
+        dim = dim_fn(L) if dim_fn else 1 / (1 + L / dim_level) ** dim_pow
         xp_rep = 34 * TEMPO * step_gains(L) * total * Q * gym(L) * alter_bonus(alters) * dim
         for m in marks:
             if m not in samples and t >= m:
@@ -118,3 +124,27 @@ if __name__ == "__main__":
         r = s2[m]
         stage = ("Alter %d" % r["alters"]) if r["alters"] else ("GS%d" % r["spurts"])
         print("  %6.2f  %6.1f  %-8s  %12s  %10.1f" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / first2))
+
+    print("\n--- FADE: softer only below L150, live curve again by L346; GS goals retuned to the same minutes ---")
+    def tune_fade():
+        gs = [g for g, _ in GS]
+        for k in range(len(gs)):
+            lo, hi = (gs[k - 1] if k else 1), 400
+            for _ in range(30):
+                mid = (lo + hi) / 2
+                trial = gs[:k] + [mid] + [max(mid + 1, g) for g in gs[k + 1:]]
+                _, e = run(dim_fn=fade_dim, gs_levels=trial, frac=F, minutes=90)
+                if dict(e).get("GS%d" % (k + 1), 999) < targets["GS%d" % (k + 1)]: lo = mid
+                else: hi = mid
+            gs[k] = (lo + hi) / 2
+            gs[k + 1:] = [max(gs[k] + 1, g) for g in gs[k + 1:]]
+        return gs
+    gs3 = tune_fade()
+    s3, ev3 = run(dim_fn=fade_dim, gs_levels=gs3, frac=F)
+    print("GS goals FADE", [round(g) for g in gs3])
+    print("milestones FADE:", ", ".join("%s %.1f min" % e for e in ev3[:8]), "... Alter 15 %.0f min (NOW %.0f)" % (dict(ev3).get("Alter 15", -1), dict(ev).get("Alter 15", -1)))
+    for m in sorted(s3):
+        r = s3[m]
+        stage = ("Alter %d" % r["alters"]) if r["alters"] else ("GS%d" % r["spurts"])
+        print("  %6.2f  %6.1f  %-8s  %12s  %10.1f   (NOW %s)" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / s3[0.05]["xp_rep"], fmt(s[m]["xp_rep"] * EXP_PER_XP)))
+    print("dim at L346: NOW %.4f FADE %.4f (plates start here: identical)" % (1 / (1 + 346 / 50), fade_dim(346)))
