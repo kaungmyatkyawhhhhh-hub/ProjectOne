@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: North Star serpent rides a smoothed anchor; the stand wears YOUR look (north-star, v3550)
+- **Decision:**
+  - DragonAura places the coil on a smoothed root anchor (Y tau 0.25 s, XZ 0.05 s, yaw 0.12 s; snaps on show / spawn / > 12 studs) instead of the root's raw frame.
+  - The FixedBody stand Mannequin is dressed on each client as the viewer: their skin (body and muscle style), face decal and head accessories (hair, hats, face items), scaled by the head ratio. It is rebuilt on appearance, skin or accessory changes. The fixed max build stays.
+  - The stand's hips factor goes 1.528 -> 1.390 (waist ~60% of the shoulders).
+- **Reason:** owner: "north star serpent ... sometimes goes up and down very quickly". The coil lives in root space, so every quick root move (rep / seat snap, jump, landing, replicated root) moved it in one frame. Owner: "the display character should use the player's character so client sided". Founder: waist 66% -> 60%.
+- **Where:**
+  - `Shared.VFX.DragonAura` (anchorCF, place(r, h), setVisible resets the anchor).
+  - `StarterPlayerScripts.AuraStandClient` (viewerSkin, dressViewer, DressedSkin rebuild, redress hooks).
+  - `workspace.Gym.NorthStarStand.Mannequin` widths.
+  - Vault: `GYM ARC/Art/NorthStar/serpent_and_stand_10dec/`.
+- **Checked:** both scripts compile. The LowerTorso is 2.777 -> 2.526 wide with the feet unchanged. NOT Play-tested (owner rule).
+- **Don't:** go back to placing the coil with the raw root frame. Don't let the stand copy body (WrapLayer) items or the viewer's height: the build stays fixed.
+
 ## 10 Dec 2026: Power-Lifters-style seated HUD details (ui-polish, v3549)
 - **Decision:** One small hand-made detail per piece, built from the founder-approved mock (Art/UIPolish/pl_details_10dec/) with its 3 fixes.
   - **Plate rows:** a small real plate picture at the left (PlateArt.ImageFor, our own render). It has a clear edge so it never melts into a same-colour row: a darker copy of the same picture just behind it (the rim) and a tight dark shadow. The weight is centred in the room left. "x2" has its own fixed slot at the right edge, 30% of the row vs the weight's 42%. Locked rows show the kit lock and one plain "need" line (as before) instead of the picture. BAR FULL greys the picture.
