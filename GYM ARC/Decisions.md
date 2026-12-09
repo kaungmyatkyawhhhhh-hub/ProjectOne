@@ -4716,3 +4716,12 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Decision: upgradeable bars = proposal v2 (`2026-12-09 Upgradeable bars - study + proposal.md`): Steel free → Iron 15K → Titanium 30K → Ember 45K → Frost Prism 60K, each a load cap, visible bend from 60% of cap, barbell lifts only, BARS tab in the Plate Shop. Built in step 3 after the price check.
 - Open (owner-gated, product): Iron Bar in the 49 R$ Starter Pack.
 - Don't: make bars a multiplier; bend that breaks the bar; bar limits on stack/dumbbell machines.
+
+## 2026-12-09: HOTFIX camera pivot stays on the lifter (rom-scale, saved v3494, NOT published)
+- **Decision:** LiftFramingClient no longer moves the camera's focus (Humanoid.CameraOffset). The focus stays on the lifter; the "lifter left of the HUD panel / above the plate strip" framing is a small lens turn (yaw/pitch by the angle for the same screen share), added after the camera scripts (Camera+2) and taken off before them next frame (Camera-2). It's only undone if the camera still holds the frame it wrote, so a cutscene or frameCamera write wins.
+- **Reason:** owner on v3491, Flat Bench: "when i turn my camera around, my camera pivot changes". The CameraOffset was along the camera's right, so the orbit centre sat ~2.6 studs beside the body and moved as you turned.
+- **Where:** StarterPlayerScripts.LiftFramingClient (backup ServerStorage.Hotfix_Before9DecCam.LiftFramingClient).
+- **Checked (Play, PC, Flat Bench):** start = 3/4 from the feet end (29 deg off the feet line, lifter at x 0.38), not behind the head. Orbit 8 x 45 deg: focus moved 0.00 studs, CameraOffset 0, back to the same yaw after 360; lifter stays in view left of the panel at every angle (chest x 0.34-0.46, the lying chest sits off the pivot). Off the machine and re-seated: yaw unchanged over 2-3 s. No console errors.
+- **Not checked:** a phone / touch drag (same camera-direction path as the mouse, not tested on a device); MCP mouse drags barely turn the Studio camera, so the orbit was driven by script.
+- **Don't:** frame the lift by moving CameraOffset sideways again.
+
