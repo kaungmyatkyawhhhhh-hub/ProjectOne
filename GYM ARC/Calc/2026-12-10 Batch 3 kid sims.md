@@ -124,3 +124,9 @@ The built PR attempt already covers fixes (1), (4) and most of (2):
 That is the sim's V5 behaviour or calmer, so **PR attempt: PASS as built**, with two checks left:
 1. **The perfect window must not open during an attempt.** PowerRing checks `UIBus.MomentBusy()`, and MomentBusy does NOT see a moment *claim* (`TakeMoment`). So the window can still open on the attempt's tap meter (two tap rules). Fix in lift-vfx's patch: skip the window while `not UIBus.MomentFree("PerfectRep", true)`, or while the player's `PRAttempt` flag is on, and for 2 s after a NEW PR.
 2. **RANK UP card vs the NEW PERSONAL RECORD banner on the same lift.** If LiftRankUp still opens its own card, fold the rank into the PR banner line (V8), or let it wait behind TopClaim "Record". plates-too-heavy should confirm which it does.
+
+**Closed (plates-too-heavy, later 10 Dec):**
+- The attempt sets `UIBus.MomentOn` from its start until its result has shown (+4.6 s after a lockout, +2.2 s after a miss), so the perfect window waits through `MomentBusy` (check 1).
+- A RANK UP within 3 s of any NEW PR folds into the banner line "135 LB · RANK X", with no card (check 2).
+- It never fires in the first 3 min, at most once per 3 min, and only at a new plate tier.
+- All 4 PR attempt fixes are in.
