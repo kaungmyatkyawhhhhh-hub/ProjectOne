@@ -17,9 +17,9 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Pull-up seen through a window/wall, player tiny (v3412: camera stops at the Pro Gym glass; sweep: pull-up 14-15/15 body parts seen, no blocker; size = hold-3 body-fit zoom. Re-check live after the publish)
 - [x] Title screen camera half facing a brick wall (v3412: Shot1_XmasTree moved out to the yard; PLAY push-in patch = step 1)
 - [x] Stuck against a window after leaving a machine (v3412: MachineService freeExit = nearest free floor spot; live case not reproduced exactly)
-- [ ] Walking past a machine seats you (it put me on the Pull-Up Bar on the way to the Winter Yard)
+- [ ] Walking past a machine seats you (it put me on the Pull-Up Bar on the way to the Winter Yard) (10 Dec: v3537 machines no longer leave on walking; re-check seating-on-walk-past live)
 - [x] "What will you train next?" auto-picks in 5 s with no way out → add "Walk around", no auto-pick (v3421: picker closes with no pick; PICK A MUSCLE button + glowing machines)
-- [ ] Store › Skins: TRY ON covers the Buy price
+- [x] Store › Skins: TRY ON covers the Buy price (✅ live replay v3433)
 - [x] Name tags cover the CHRISTMAS STRONGMAN banner at spawn (v3421: tags hide over BigBoard banners)
 - [x] Plate picker shows on body-weight machines (Crunch, Pull-Up) (v3421: BW machines keep - / +, no plate strip)
 - [x] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs (v3421 panel within 45 studs; v3429 kit JOIN GIFT LIFT prompt, 9 studs, 22 studs out on the path, E puts you on the pad, off while on the pad)
@@ -41,7 +41,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 **Money bug**
 - [x] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall? (v3429: PRICE/EXP WALL, not a bug. Bought 100 LB by hand in Play; the next tier shows a grey "NEED 237M MORE EXP" button. Pump Shop strip BUY also now says "Needs X EXP" instead of a green button)
 **Release + verify**
-- [ ] Owner OKs the publish → the founder publishes
+- [x] Owner OKs the publish → the founder publishes (owner publishes himself; v3506, v3532 published 10 Dec)
 - [x] Replay live (game-study session): tick every bug above with screenshots (9 Dec, server PlaceVersion 3433 checked in console; shots `Research/gym_games_play_2026-12-09/replay_v3433/`)
   **Live replay v3433 results**
   - ✅ Title screen: avatar in the gym, no wall (01)
@@ -98,7 +98,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 **Start of the game**
 - [x] After PLAY: the camera glides into the gym (now it cuts straight to a busy HUD) (v3437: from the live menu view the camera pulls back under the fade and pushes in to behind you over 1.3 s, HUD fades in at 70%; sampled every 0.1 s, nothing between camera and head, lens never inside a part)
 - [ ] Optional: a short "why" intro like Gym League's story (bullied kid → gym), skippable
-- [ ] Coach NPC with a step bar + green chevrons on the floor for the first steps (Power Lifters' Garry Wheels), skippable
+- [ ] Coach NPC with a step bar + green chevrons on the floor for the first steps (Power Lifters' Garry Wheels), skippable (STILL OPEN; now teach: tap anywhere to rep, Space/STOP to leave)
 - [x] Worst tutorial steps: 03 walk to the bench (9% lost), 09 2nd muscle (10.4%), 12 GS1 step (9%) (v3441: 03 new players start 7 studs in front of the Flat Bench, facing it (old spot faced an empty corner after the 8 Dec layout); 09/12 the three picked muscles are 3 reps each, were 5. Full removal of the 3rd muscle left as a follow-up: it touches the pick-order logic. Fresh-save start spot not seen in Play (test save stayed existing))
 **Numbers (owner: "in other games the number changes slowly at start. for us its opposite")**
 - [x] Small real units per rep: "+1 STR" / "+0.2 cm chest", rising off the worked muscle (Winter Arc "+0.69 cm LATS", Gym League "+1") (v3441: one small number per rep (main muscle only; first rep = +1), every EXP display in small units (Muscles.FormatSmall), set end says "+N CHEST · +X cm taller")
@@ -108,10 +108,10 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Height in the top pill must move (it stayed 4'0" for 9 min) (v3441: GrowthSpurts.LiveHeight creeps 40% of the next spurt's gap with your progress, 0.4" steps; avatar follows)
 - [x] Economy check first (Calc pace, plate prices) (Calc/number_curve_sim, number_curve_kidsim, plate_wall_check, fixb_gate. v3441 plate wall: Fix A buy = one main muscle at the tier's first step (old total rule still counts), shop shows "Chest a / b EXP" + "NN% THERE"; Fix B plates on the alter ladder 346..880 at x1.07 a tier, a step still pays the old x1.9 once a muscle meets its old gate. Gate: no level pays less, Alter 15 -12.4%)
 **Body**
-- [ ] Your body grows a little after every set (muscles scale with their %); the height jump stays for the Growth Spurt
-- [ ] Starter body looks clearly weak (theirs: stick figure, chubby belly), so growth reads
+- [ ] Your body grows a little after every set (muscles scale with their %); the height jump stays for the Growth Spurt (10 Dec: slower look v3535 grows with every set by proportions; check live)
+- [x] Starter body looks clearly weak (theirs: stick figure, chubby belly), so growth reads (v3535: starts at 10% of the full look, owner check)
 **Animations + cameras (all lifts)**
-- [x] One side 3/4 camera per machine; the player fills ~40% of the screen; never inside geometry (v3474 rom-scale step 1B: standing lifts pick the clear angle closest to 30° off the face, back views and bars pointing at the lens cost points; Incline now framed as lying; sweeps: starter gym 4'0" + Pro/PL gyms 6'0", every bar ≥61° across the view, 12-15/15 body parts seen)
+- [x] One side 3/4 camera per machine; the player fills ~40% of the screen; never inside geometry (v3474 rom-scale step 1B: standing lifts pick the clear angle closest to 30° off the face, back views and bars pointing at the lens cost points; Incline now framed as lying; sweeps: starter gym 4'0" + Pro/PL gyms 6'0", every bar ≥61° across the view, 12-15/15 body parts seen) ⛔ DROPPED 10 Dec: owner removed machine cameras (dizzy); plain Classic camera, roll 0
 - [x] Full range of motion on every lift (4 of 5 games do it): bench chest → lockout, squat full depth, deadlift crouch → stand (body drops ~40%), pull-up hanging → chin over bar, curl hanging → shoulder (v3474: squat ~parallel, deadlift bar 29% of height, pull-up chin to the bar (30% body travel at 4'0"), leg press feet 25%)
 - [x] Rep time ~0.6-0.8 s (v3474: 0.75 s; XP/rep, stamina/rep, AUTO REP gap and quest counts scaled so pay a minute is unchanged; EXP display unit follows so a first rep still shows 1)
 - [x] Squat bar across the shoulders, not pointing at the camera (v3474: bar 67° across the view at 4'0")
@@ -119,12 +119,12 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Heavy lifts: a grind phase ("BRACE… GRIND IT UP!… LOCKED OUT!", Winter Arc) so heavy feels heavy (v3474: first rep of a heavy-tier or non-green weight: +1.5 s press, BRACE → GRIND IT UP! → LOCKED OUT!)
 - [x] Clank pitch climbs a little per rep in a set (check it's live) (v3437: it was tutorial-only. Now your clank and rep tick climb +1.5% a rep through every set (reset each set), with a smaller random spread; Play: clank 0.97 → 1.055, tick 1.00 → 1.10 over 8 reps)
 **On-machine HUD (ours is already strong, keep it)**
-- [ ] Keep the centre ~40% clear for the body
-- [ ] Hide the left menu stack while lifting (Winter Arc) (check)
-- [ ] One big "REPS · KG" readout in a corner (Power Lifters)
-- [ ] The 2-3 worked muscles with % under the player, a "+" lifting off each rep
-- [ ] Weight picker in one strip, the selected weight lit (kit art)
-- [ ] Stop = Space + a small kit Leave button
+- [ ] Keep the centre ~40% clear for the body (PL layout v3514-3524: plate list right, card bottom-left; check centre on phone)
+- [-] ~~Hide the left menu stack while lifting~~ ⛔ owner 10 Dec: side buttons and the WHOLE top bar stay while seated (v3531)
+- [x] One big "REPS · KG" readout in a corner (Power Lifters) (✅ '8 Reps' + 'xxx LB' bottom-right, v3514)
+- [ ] The 2-3 worked muscles with % under the player, a "+" lifting off each rep (open; not built)
+- [x] Weight picker in one strip, the selected weight lit (kit art) (✅ PL-style plate list, v3514; premium 100 LB+ plates = same design, better finish, building)
+- [x] Stop = Space + a small kit Leave button (✅ v3537: only Space/jump leaves; phones get a red kit STOP; no REP button, tap anywhere)
 **Map (within the owner's layout)**
 - [ ] Fewer ceiling decorations / more camera room
 - [ ] A calmer palette around machines (now everything glows: string lights, garlands, rainbow plates, red brick)
@@ -145,7 +145,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Set summary on leaving a machine ("+3 lb · 4 reps · Chest 81% → 86%")
 **Growth Spurt (rebirth)**
 - [ ] Shows the prize: your body now vs after, height gain, Beach Gym card
-- [ ] KEEP vs RESET columns + 4 "what's new" cards (Winter Arc)
+- [ ] KEEP vs RESET columns + 4 "what's new" cards (Winter Arc) → 10 Dec: NOTHING resets now (EXP bank v3534, LEGEND): show what you GAIN instead of KEEP vs RESET
 - [ ] Requirements as real lifts (+ a boss, like Winter Arc's Shades Gary)
 - [ ] A 3-s cutscene (Muscle Legends: orbit camera, gold burst, "REBIRTH!", new multiplier, gems fly in)
 - [ ] Something new to do right away (a new area, plate or skin)
@@ -159,15 +159,15 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 ---
 
 ## STEP 3: longer sessions (session 7 min → what makes CCU)
-- [ ] AUTO TRAIN / idle training so kids can leave it running
+- [x] AUTO TRAIN / idle training so kids can leave it running (✅ AUTO TRAIN exists; v3536 sits above the stamina card)
 - [ ] A server event every 10-15 min that everyone sees: ring timer + JOIN + "x/20 lanes" (Power Lifters Sled Push)
 - [ ] Gift Lift full event: a letterboxed fly-over intro with 4 captions, a HUD meter + timer, a payout popup, a brighter night yard
 - [ ] Free gift payout popup + sound (now silent: a few coins, timer reset)
-- [ ] A long goal always on screen: a pedestal at spawn with a title + belt and your own % bar (Power Lifters' Celestial Titan + Titan Belt), a top player training next to it
-- [ ] Rank title ladder over every head, readable by others (Power Lifters: 13 titles, Untrained → Celestial Titan; ours shows only TINY/ROOKIE)
+- [ ] A long goal always on screen: a pedestal at spawn with a title + belt and your own % bar (Power Lifters' Celestial Titan + Titan Belt), a top player training next to it → with endless stars: show your next star + the ★ ladder (LEGEND/ICON/IMMORTAL) at spawn
+- [ ] Rank title ladder over every head, readable by others (Power Lifters: 13 titles, Untrained → Celestial Titan; ours shows only TINY/ROOKIE) (partly: ★ tier colours + LEGEND/ICON/IMMORTAL from ★5/10/20, v3389)
 - [ ] Status on the machine: more plates loaded = visible flex others see (Power Lifters: ~25 plates a side, sparks at the collars)
-- [ ] Upgradeable bars (owner 9 Dec, his design: the bar is a LOAD LIMIT that bends near its limit). Barbell lifts only. Steel (free, ≤45 LB, 8 a side) → Iron 15K (≤140 LB, at the 100 LB plate ~124 min) → Titanium 30K (≤180, ~196 min) → Ember 45K (≤220, ~243 min) → Frost Prism 60K (240 LB, 10 a side, ~259 min) → existing LEGEND BAR at ★1. Bend = load ÷ cap from 60%, with a spring whip on each rep (sleeves rotated by CFrame; no new mesh). At the cap the plate chip locks with "needs Iron Bar"; never a break; separate from TOO HEAVY. BARS tab in Coach Dex's Plate Shop; a look + BIG REP mesh VFX per tier. Iron Bar in the Starter Pack = owner option. Check plate + bar coin prices first. Waits for the set-camera fix. See [[2026-12-09 Upgradeable bars - study + proposal]]
-- [ ] Top-tier bodies: shoulders ≈ 2.2-2.5× head width, waist ≤ 60% of shoulders, traps to the jaw, a V/X shape from the front
+- [ ] Upgradeable bars (owner 9 Dec, his design: the bar is a LOAD LIMIT that bends near its limit). Barbell lifts only. Steel (free, ≤45 LB, 8 a side) → Iron 15K (≤140 LB, at the 100 LB plate ~124 min) → Titanium 30K (≤180, ~196 min) → Ember 45K (≤220, ~243 min) → Frost Prism 60K (240 LB, 10 a side, ~259 min) → existing LEGEND BAR at ★1. Bend = load ÷ cap from 60%, with a spring whip on each rep (sleeves rotated by CFrame; no new mesh). At the cap the plate chip locks with "needs Iron Bar"; never a break; separate from TOO HEAVY. BARS tab in Coach Dex's Plate Shop; a look + BIG REP mesh VFX per tier. Iron Bar in the Starter Pack = owner option. Check plate + bar coin prices first. Waits for the set-camera fix. See [[2026-12-09 Upgradeable bars - study + proposal]] → re-check Iron/Steel bar prices against the NEW plate prices (x1.5 a tier, 10 Dec)
+- [ ] Top-tier bodies: shoulders ≈ 2.2-2.5× head width, waist ≤ 60% of shoulders, traps to the jaw, a V/X shape from the front (slower look keeps Alter 25 = today's look; waist ~66% still open)
 - [ ] Per-rep muscle glow (if not done in step 1)
 **Collection / trainers (Gym League)**
 - [ ] Trainers as a collection: "Collection x/27 (0%)", locked ones visible as big muscular renders on coloured tiles, a clear boost number on each (Diamond 5x)
@@ -180,8 +180,8 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] A loading screen silhouette that fills up as it loads (Gym Star)
 - [x] An in-game music player (Power Lifters) — ours already has one (top bar); volume slider added in Settings 9 Dec (v3460), skip already in the pill + Settings
 - [ ] A guide path to the goal (Gym Star purple path)
-- [ ] A Top 100 rebirth board (Gym League)
-- [ ] An upgrade tree from rebirth tokens (Gym League: Muscle Memory, Prize Money, Endurance)
+- [ ] A Top 100 rebirth board (Gym League) → our Star board is the real version now (endless stars, ~10 min a star)
+- [-] ~~An upgrade tree from rebirth tokens~~ ⛔ no rebirth/reset in GYM ARC any more (10 Dec); if wanted later, base it on stars
 
 ---
 
@@ -191,8 +191,8 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] No code-drawn pills: "1ST BUY +2 ROLLS", "0/6 SET", "DAILY DEAL · 16h 27m" → kit art
 - [ ] "Separately 347/498" with a strikethrough / the saving shown
 - [ ] Remove the stray green arrow under VIP
-- [ ] Skins shown on a body, not a texture in a thin-ring circle
-- [ ] Open on PASSES, not BOOSTS
+- [x] Skins shown on a body, not a texture in a thin-ring circle (✅ replay v3433)
+- [x] Open on PASSES, not BOOSTS (✅ replay v3433)
 - [ ] Top 2 passes as hero cards with a lit character render on a sunburst (Winter Arc VIP 249 / 2X Strength 199, BEST VALUE / POPULAR), the rest as one row of medallion cards
 - [ ] Gift on every pass (we have it, keep it)
 - [ ] One pass also buyable with in-game cash (Power Lifters' Auto Lift: 450 R$ OR $450,000)
@@ -201,7 +201,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] More rolls for sale once free rolls are used (when a roll layer exists)
 **HUD: reasons to tap (they have many, we have Shop/Stats/Menu)**
 - [ ] Daily Reward, Quests, Codes, Rewards/Spin, Friends buttons, each with a red "!" dot when something's new
-- [ ] Coach Dex / Pump Shop reachable from the HUD, not only inside the store
+- [ ] Coach Dex / Pump Shop reachable from the HUD, not only inside the store ⚠️ URGENT 10 Dec: the Store footer links were REMOVED (owner) → check both are still reachable (HUD/menu/world)
 - [ ] A "what's new" popup on join (Muscle Legends' Updates)
 - [ ] Your key muscle stats always visible (Gym Star top bar)
 - [ ] Keep the screen centre clear: the objective banner (top-centre) and GO TO (bottom-centre) sit where they keep it empty
@@ -214,8 +214,21 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 
 ---
 
+
+## Added 10 Dec (owner session): new systems + what to check
+- [x] Endless stars: a star every ~10 min of training at any count (v3532, published)
+- [x] EXP never drops at a Growth Spurt/Alter: EXP bank (v3534, not published)
+- [x] Slower muscle look by proportions, 100% at Alter 25, a spurt never thins the body (v3535)
+- [x] One GUI scale on every PC screen (laptop = PC look); AUTO TRAIN above the stamina card (v3536)
+- [x] Shift Lock never turns a seated lifter; only Space/jump leaves; phone STOP (v3537)
+- [ ] Premium 100 LB+ plates: same design as 5-45 LB, better colours + reflection (plates session, building)
+- [ ] Plate gates = total strength EXP (top-bar number); prices x1.5 a tier from 120 LB (plates-too-heavy, building)
+- [ ] Test place "GYM ARC [TEST]" for the new Tester (owner sets it up; optional Tester-only test tools)
+- [ ] Owner tests the next version on PC + laptop + phone (workers no longer Play-test)
+- [ ] Tutorial/guide text: still mentions REP / STOP / Record Lift anywhere? (check after the publish)
+
 ## STEP 5: ads (only after D1 ≥ 10% and 5-min stay ≥ 45%)
-- [ ] Data read 10-11 Dec: D1 of the 7-9 Dec cohorts, 5-min stay per day, funnels for new players only
+- [ ] Data read 10-11 Dec: D1 of the 7-9 Dec cohorts, 5-min stay per day, funnels for new players only (due now)
 - [ ] The $20 run: peak 31 CCU for ~3 min; only $6 delivered in 7 h, CTR 4.6% (good) → fix bid/targeting
 - [ ] Read the thumbnail home test after ~7 days
 - [ ] Only then spend again
