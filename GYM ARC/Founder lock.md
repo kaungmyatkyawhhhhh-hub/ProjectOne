@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gym-arc-loading (join one fade + windows built on first open) | Since: 2026-12-10 UTC | Status: WORKING | Doing: apply patch on v3528, compile-check, save
 Holder: post-hof (number format: >= 1M always short 1.0M/2.5B/1T/1.2Qa) | Since: 2026-12-09 19:15 UTC | Status: DONE | Saved v3528, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: every comma formatter -> Muscles.FormatExpShort(n, 3) at 1M+ (no Play test, owner rule)
 Holder: ui-polish (seated HUD details: reps pop, low-stamina pulse, plate pick click+nudge) | Since: 2026-12-09 19:14 UTC | Status: DONE | Saved v3527, Edit, Test* cleared, not published | lock free, go: post-hof (then gym-arc-loading, which sets ready to publish)
 Holder: ui-polish (phones: plate list whole rows, Reps/LB space, all side buttons, big coins) | Since: 2026-12-09 18:57 UTC | Status: DONE | Saved v3524, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes)
