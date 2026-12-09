@@ -35,7 +35,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] First-rep card says "+100 coins" while the pops show +3.5K/+3.7K (v3431: "Bonus: +100 coins! Every rep gives EXP." The pops are EXP, the card's coins a separate gift)
 - [x] Physique 38% vs Growth Spurt 37% for the same goal (v3431: StatsClient uses the strip's sum, Muscles.Shown, so both show one value)
 - [x] 3rd plate (yellow, "x1") cut off at the bottom of the plate picker (v3431 check at 667x375: the v3 bottom strip shows 5/10/25/45/100 whole; the next plate's edge is the scroll hint. Fixed by the strip, no change)
-- [ ] Night in the Winter Yard very dark on screen
+- [x] Night in the Winter Yard very dark on screen (great-xmas-event, v3433: YardNightClient night grade inside the yard + 6 lamps 1.6/24 + gift-lift NightFill + 19 fence StringGlows; shots Art/WinterLegend/yard_night/)
 **Money bug**
 - [x] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall? (v3429: PRICE/EXP WALL, not a bug. Bought 100 LB by hand in Play; the next tier shows a grey "NEED 237M MORE EXP" button. Pump Shop strip BUY also now says "Needs X EXP" instead of a green button)
 **Release + verify**

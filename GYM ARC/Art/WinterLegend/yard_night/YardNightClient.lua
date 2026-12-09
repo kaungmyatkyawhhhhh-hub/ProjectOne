@@ -1,7 +1,8 @@
 -- YardNightClient (9 Dec, founder: "the Winter Yard at night reads very dark on screen"): inside the Winter Yard at night
 -- your screen gets a soft lift (its own ColorCorrection "YardNight", faded in by DayNight.NightAmount), so the path, the
--- gift lift and the players read on a phone while the sky stays night. Day: nothing. The yard's warm lamp / string /
--- gift-lift fill lights are real Lights tagged NightLight (NightLightService switches them at dusk).
+-- gift lift and the players read on a phone while the sky stays night. Day: nothing. With it (same day, Edit): the yard's
+-- 6 lamps 0.8/14 -> 1.6/24, a warm NightFill PointLight in LiftRig.SignBoard, 19 StringGlow PointLights on the fence's
+-- neon bulbs (every 4th section). They are Starter Gym lights, so GymLightsClient culls them away from the gym.
 -- The yard box: attributes YardBoxCFrame / YardBoxSize on Gym.StarterGym.Xmas.Yard (measured once in Edit; no parts moved).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
