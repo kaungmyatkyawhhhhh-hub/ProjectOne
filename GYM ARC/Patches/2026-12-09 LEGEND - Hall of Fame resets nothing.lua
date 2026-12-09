@@ -249,7 +249,8 @@ function PlayerData.MakeLegend(player)
 	if alter > before.alter then
 		local bought = table.clone(type(state.bought) == "table" and state.bought or {})
 		for n = 1, alter do bought[tostring(n)] = true end
-		data.alter = alterWith(data, { highest = alter, bought = bought, goalsV = Alters.GoalsVersion })
+		local equipped = if (tonumber(state.equipped) or 0) > 0 then state.equipped else alter -- (a reset save wore nothing: its top alter)
+		data.alter = alterWith(data, { highest = alter, equipped = equipped, bought = bought, goalsV = Alters.GoalsVersion })
 	end
 	fame.peak = peakOf(data, fame.peak)
 	fame.restored = { at = os.time(), how = how, spurts = data.growthSpurts, alter = math.max(alter, before.alter), avgBefore = before.avg, avgAfter = after }
