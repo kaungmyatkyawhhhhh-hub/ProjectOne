@@ -9,7 +9,7 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 ## EXP and growth
 - [ ] EXP never drops at a Growth Spurt or Alter; STATS rows add up to the total.
 - [ ] Muscles grow slower: a new player looks thin; a spurt never makes you look thinner; Alter 25 looks as huge as before.
-- [ ] The top-left Growth Spurt / Alter card with "NEXT: ..." is back (walking and seated).
+- [ ] The top-left "NEXT: <alter> · %" card is back, seated and walking, with SHOP/STATS/MENU under it, no overlap (PC + phone); never two NEXT cards at once.
 
 ## Machines
 - [ ] PC: only Space leaves; WASD/arrows/clicks don't.
