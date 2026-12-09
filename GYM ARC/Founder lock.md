@@ -1,7 +1,8 @@
-﻿---
+---
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: store-pass-hero (store art r4: upload set + swap ids + card fill) | Since: 2026-12-09 05:56 UTC | Status: WORKING | Doing: upload 21 pieces from alt, patch Config.UI/StoreClient, phone+PC shots; next: post-hof
 Holder: ui-polish (lift HUD v3: STOP top-left, bottom plate strip, Kit 1131) | Since: 2026-12-09 05:43 UTC | Status: DONE (~05:56 UTC) (lock free, go: store-pass-hero) | Did: STOP (Quiet kit) + EXERCISE top-left, Space/ButtonB leave, AUTO REP + 2X EXP bottom-left, plates = one bottom strip (REMOVE left, 62 chips, sideways scroll, tap pop, need tag fits), stamina rises above strip, tutorial GO above strip, Kit TextStroke x2 fixed; tested bench/squat/leg press/dumbbell/treadmill PC + 844 + 667, fresh + late (12 plates); saved v3383 (not published), Edit, Test*/FreshPlayer cleared
 Holder: north-star (founder: showcase shoulders V-taper + serpent smoothness) | Since: 2026-12-09 05:28 UTC | Status: DONE (~05:42 UTC) | Did: big-body shoulder flare (BodyStages), serpent smooth (every frame near, live tip, eased measure, path fresh at rest), saved v3380, next: ui-polish
 Holder: rom-scale | Since: 2026-12-09 05:02 UTC | Status: DONE | Doing: ROM scales with body, saved v3377 (not published)
