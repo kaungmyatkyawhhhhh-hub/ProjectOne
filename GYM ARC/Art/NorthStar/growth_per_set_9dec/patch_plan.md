@@ -49,3 +49,12 @@ Ready to apply in one Studio hold. Nothing is in Studio yet.
 - Clothing shows no stretch.
 - 20 test players: FPS (MicroProfiler, DragonAura-style StepMs).
 - LimbStages (forearms, calves) still step: a follow-up if needed.
+
+## 6. Starter body clearly weak (MASTER step 1, Body item 2)
+- Reference: Gym League's starters (`gl_bodies`) are soft and round. They have a small belly, narrow, sloped shoulders, thin arms, and the belly sticks out past the chest.
+- In fitOf, a `weak` share = clamp(1 - look / 0.3, 0, 1), so it is only there at the very start and fades out as the region grows (this also makes the first sets read as growth):
+  - Torso: X × (1 − 0.12w), Z × (1 − 0.05w)
+  - Arms: X, Z × (1 − 0.18w)
+  - Legs: X, Z × (1 − 0.10w)
+  - Waist (belly): X × (1 + 0.06w), Z × (1 + 0.16w)
+- Check: a fresh save before | after, front + side, next to `gl_bodies`.
