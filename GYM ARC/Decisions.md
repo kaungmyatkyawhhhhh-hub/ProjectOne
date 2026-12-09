@@ -4444,3 +4444,14 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Reason: owner, 9 Dec, via gym-games-study chat ("lets do step 0 ... ill say when to continue"). Full research: Research/2026-12-09 Everything left from live play.md + Why their games work and what we lack.md.
 - Where: all GYM ARC work; workers hold prepared patches offline until the owner's go.
 - Don't: start a step before the owner says continue; publish without the owner's OK.
+
+## 2026-12-09 step 0: flat bench camera + decor vs camera (saved v3424, NOT published)
+- **Decision (MachineClient frameCamera, lying lifts that face away from the room):** the angles are now 40 / 55 / 25 degrees off the feet line (open room first). Camera offset is 8.7 out / 5 up, about a 30 degree look-down at chest height; it was 6 / 9, a 56 degree top-down view. The zoom now uses the body-fit zoom (as standing lifts do) instead of the fixed push to 11. The cover-test ray grid is widened to 90% of the half screen width, so a neighbour's bar sleeve at the screen edge counts.
+- **Reason:** the live study found the Flat Bench read top-down, so the bar path didn't read.
+- **Decision (decor vs camera):**
+  - 120 thin, non-solid yard decor parts in StarterGym.Xmas (under 6 studs across, no prompt or click) are now CanQuery off, so the camera stops popping in front of them. The list is in ServerStorage.DecorQuery_Before9Dec.
+  - The other gyms' decor was already CanQuery off, so the camera passed through it and a bauble could sit on the lens. A new StarterPlayerScripts.DecorLensFade hides a decor part (Xmas / WallDecor / GymWallDecor / Decor, not solid, under 6 studs) on your screen while it's within 2.2 studs of the lens. It uses an 8-stud grid of parts (spatial queries skip CanQuery-off parts) and checks 10x a second.
+  - Looks are unchanged.
+- **Checked (Play, 4'0"):** both flat benches use the new view: 30 degree look-down, 7.7 studs out, 13 of 15 body parts visible. In the bar-up and bar-down shots the bar path reads. The incline (front view) is unchanged. The fade: a part 1 stud from the lens is hidden and comes back when the camera leaves; no other parts are faded. Console: 0 errors. Sheet: Research/gym_games_play_2026-12-09/flat_bench_camera_v3424.jpg. Backup: ServerStorage.BenchCam_Before9Dec.
+- **Not checked:** 7'0" in Play. The test save can't reach 7'0" (settings.height is capped at your real height; RecordingMode has no player data, so it can't train; execute_luau's require gets its own module copies, so server patches don't reach the game). The angle is a fixed 30 degrees and the distance scales with the body-fit zoom, so 7'0" sees the same view from farther out.
+- **Don't:** put the lying-lift camera high above the feet again; turn CanQuery back on for thin decor.
