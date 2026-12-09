@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: store-pass-hero (r5: phone pass crop, TRY ON vs price, Boosts check) | Since: 2026-12-09 08:22 UTC | Status: WORKING | Doing: StoreClient crop bands + TRY ON layout, Play phone/PC shots, save
 Holder: rom-scale cameras (B1 B3 B5 B9 B10) | Since: 2026-12-09 07:54 UTC | Status: DONE | Doing: v3412 saved (not published), Edit, Test* cleared, ZZ_CamTest removed
 Holder: ui-polish (Kit stuck-window heal + PlateRack refit loop) | Since: 2026-12-09 07:48 UTC | Status: DONE (~07:52 UTC) (lock free) | Did: saved v3407, Edit, Test*/FreshPlayer cleared, not published | Doing: Kit modal counter self-heal, PlateRack refit re-entrancy guard, test, save
 Holder: rom-scale hold 3 | Since: 2026-12-09 07:21 UTC | Status: DONE | Doing: v3405 saved (not published), Edit mode, Test* cleared, ZZ_RomTest removed
