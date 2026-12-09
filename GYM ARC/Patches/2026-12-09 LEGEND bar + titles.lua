@@ -136,7 +136,6 @@ patch(SV.PlayerData, {
 				data.fame = { stars = math.floor(stars), runs = math.floor(stars), enteredAt = os.time() - 3600,
 					peak = { spurts = data.growthSpurts, alter = 15, equipped = 15, muscles = peak } }
 				for id in pairs(data.muscles) do data.muscles[id] = { level = 60, xp = 0 } end
-				data.stats.levelBase = level * math.floor(stars)
 				data.growthSpurts = 3
 				data.alter = { highest = 2, equipped = 15 }
 			end
