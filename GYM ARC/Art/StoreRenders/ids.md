@@ -64,3 +64,18 @@ Config.UI.ShopIcons (new <- old = revert): pass_bundle_auto_2x 102640125832023 <
 StoreClient SKIN_CARD (new <- old): Inferno 82900521369571 <- 88713320421005; Frostbite 105146418553543 <- 94184797320773; BlackMarble 119758193320827 <- 94438614621194; Patina 114046142107958 <- 80689958082760; RoseGold 125446867907753 <- 119886043020810; Zombie 74796674771690 <- 121907904962144.
 StoreClient dressPass12: RENDER12 = {AutoGainsPack, AutoLift, Pumped, DoubleGains, DoubleCoins, AuraPack} shows Name12 (outlined kit text) because the renders have no baked title. Holiday Pass and VIP keep their painted art (the two images refused on 9 Dec: looked at, nothing unsafe in them, skipped this round).
 Not verified: in Play every image (old live ones too) failed to load with HTTP 502, so no after shots yet. Check the Store before publishing.
+
+## Round 3c (slot 16c, 9 Dec, alt account): lit re-renders, wired + saved v3351, seen in Play (PC + phone)
+cards_v12.py (rim light + radial glow in pass colour, real props/VFX, own pose, ~85% height, edges fade to alpha so the art melts into the card face). Raw shots in raw7/P2_*, cards in out7/.
+
+| ShopIcons key | new | old (revert) |
+|---|---|---|
+| pass_auto_rep | 101333850733142 | 118322981429415 |
+| pass_2x_exp | 109570324106639 | 70933601519994 |
+| pass_pumped | 91117017749770 | 97439673282842 |
+| pass_2x_coins | 126749215852750 | 80981569092933 |
+| pass_bundle_auto_2x | 99257718595144 | 102640125832023 |
+| product_starter_pack | 138123627123979 | 80711846745949 |
+
+First upload of the same cards (opaque square, unused): 124852022301475, 72637161844197, 101238035569982, 110891221339892, 105113132960673, 73197491399227.
+Play check tip: workspace TestExisting = true skips the tutorial's Store lock (the client UIBus override from execute_luau does NOT reach game scripts: separate sandbox). TestPhoneSize must be a Vector2 (844, 390).
