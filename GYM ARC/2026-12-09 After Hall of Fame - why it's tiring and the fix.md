@@ -112,3 +112,20 @@ Rival rebirth screens (played 9 Dec, [[2026-12-09 Gym games played - HUD, reps, 
 2. **Status everyone sees.** Power Lifters shows a rank plate over every head (Untrained → … → The Apex). We show ★N by the name; a Legend title plate step at ★5 / ★10 / ★20 would make it read from across the gym.
 Not built; for the founder to pick.
 Update (same day, Power Lifters, research commit caa9270b; Strongman dropped by the owner, ignore its point): Power Lifters puts the END goal on show at spawn: a pedestal "REACH CELESTIAL TITAN TO EARN" a title + a gold belt, with your own % bar under it. For LEGEND the same idea would be a spawn pedestal "REACH ★20 IMMORTAL" with the next-star % under it. Not built; founder's pick. (Genes = their 2nd prestige layer; we already have Genetics.)
+
+## Next step (design only, founder 9 Dec): the LEGEND ladder + an end goal at spawn
+From Power Lifters: the top title + a showpiece on a pedestal at spawn, with YOUR % bar to it, and a clear title ladder.
+
+**1. The ladder on the Star Track screen.** A strip across the top of the Star Track: 4 steps left to right, each = the word + its star in the tier colour, the reached ones lit, the next one with a thin progress bar under it (stars now / stars needed):
+`★1 HALL OF FAME (bronze)  ·  ★5 LEGEND (gold)  ·  ★10 ICON (diamond)  ·  ★20 IMMORTAL (diamond, glow)`
+Kit pieces only (outlined text + the kit's bar fill; no code-drawn pill). Height 44 px PC / 36 px phone, above the track tiles.
+
+**2. The end-goal pedestal near spawn** (Starter Gym, one new piece; nothing owner-placed moves). Spot checked in Edit 9 Dec: a free 6x8x6 box, floor y 0.15, clear sight line from the spawn eye (6, 5, -26), 20.6 studs away, Benny 8.6 studs off, nearest prompt (Barbell Row) 8.0 studs off.
+
+| zone | object | position (x, z) | ground y | facing target | size (studs) | why here |
+|---|---|---|---|---|---|---|
+| Starter Gym, left of the spawn view | LegendGoal base (black + gold trim) | (-13, -34) | 0.15 | spawn (6, -26) | 4 x 1.2 x 4 | edge of the open floor, in the spawn's first look (spawn faces -Z, 15° left) |
+| same | showpiece: the LEGEND BAR on two gold J-hooks, slowly turning | (-13, -34) | 1.35 (on base) | spawn | bar 5 long, hooks 0.4 x 2.2 | shows the thing star 1 gives, at hand height |
+| same | board (BoardPlacer): "REACH ★20 IMMORTAL" + your next title + % bar | (-13, -34.6) | centre y 7 | spawn | 6 x 3.4, words ≥ 0.8 tall (20.6 studs / 30 = 0.7) | readable from spawn; the % is YOURS (client-drawn: "★3 → ★5 LEGEND 60%") |
+
+Rules to meet when it's built: lookAt the spawn, Y-only rotation, MapAudit clean, 4x4 standing spot in front, no prompt on it (it's a sign, tap = nothing), phone-shot from spawn. Not built.
