@@ -1,0 +1,11 @@
+cap check: max per group {'Chest': 1.5, 'Back': 1.5, 'Shoulders': 1.5, 'Arms': 1.5, 'Legs': 1.5, 'Core': 1.5}
+new EV per group {'Chest': 1.044, 'Back': 1.032, 'Shoulders': 1.039, 'Arms': 1.039, 'Legs': 1.048, 'Core': 1.032} avg 1.039
+old EV per group {'Chest': 1.058, 'Back': 1.164, 'Shoulders': 1.084, 'Arms': 1.084, 'Legs': 1.137, 'Core': 1.058} avg 1.097
+old max per group (all-S, best frame/body) 1.897  old all-S floor 1.5
+Common     55.00%  expected rolls to hit ~   1.8
+Uncommon   25.00%  expected rolls to hit ~   4.0
+Rare       13.00%  expected rolls to hit ~   7.7
+Epic        5.50%  expected rolls to hit ~  18.2
+Legendary   1.30%  expected rolls to hit ~  76.9
+Mythic      0.20%  expected rolls to hit ~ 500.0
+first Mythic roll: median 200.0 p10 53 max 200
