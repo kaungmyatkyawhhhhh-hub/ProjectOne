@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-09 Christmas Pass capstones show the item, not a stat icon
+- **Decision:** Frost Grip (free lvl 40) and Christmas Crown (premium lvl 40) each get their own item icon: a frosted gym glove gripping a dumbbell (ice blue) and a gold crown with a fur band, holly and ornament tips (warm gold). Before, they showed a bicep and a trophy.
+- **Reason:** owner, 9 Dec: the bicep and trophy are generic stat icons and don't show the item. A named reward should show its item.
+- **Where:** `XmasPassClient` rewardArt (GRIP_IMAGE 81239316871661, CROWN_IMAGE 102485338284122). Art in `Art/PassCapIcons` (Gemini, styled on the coins, DNA and shakes art, same fade cut). Uploaded from the alt. Saved v3347, not published.
+- **Checked:** both load in Play at the 844x390 phone size (`Screenshots/2026-12-09 christmas pass/after_capstone_icons_phone_844x390.jpg`). Every other pass reward already uses its own item or product art.
+- **Don't:** use Icon3D stat icons for a named reward. Don't make the crown a plain gold crown (it would read as the VIP crown).
+
 ## 9 Dec 2026: Pass polish (no label plates, tight track) + top tiles step aside by rank into MENU (v3338, payer-conversion slot 14)
 - **Decision:**
   - **Pass reward tiles:**

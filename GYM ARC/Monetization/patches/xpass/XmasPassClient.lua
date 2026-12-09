@@ -34,7 +34,7 @@ local GOLD = Color3.fromHex("#F2B51F")
 local XMAS_RED, XMAS_GREEN = Color3.fromHex("#D7263A"), Color3.fromHex("#1E9E4C")
 local CANE_IMAGE = "rbxassetid://106741575929115"
 -- (9 Dec) the lvl 40 capstones show the item itself, not a stat icon: Art/PassCapIcons
-local GRIP_IMAGE, CROWN_IMAGE = "rbxassetid://124274620747384", "rbxassetid://85366464382450"
+local GRIP_IMAGE, CROWN_IMAGE = "rbxassetid://81239316871661", "rbxassetid://102485338284122"
 local ICON3D = UIConfig.Icon3D or {}
 
 local function xp()
