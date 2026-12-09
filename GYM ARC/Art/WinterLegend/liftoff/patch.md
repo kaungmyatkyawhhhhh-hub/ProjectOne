@@ -50,6 +50,11 @@ Before applying, check:
 - that `Theme.Panel` and `Kit.UnderTopbar` take these args;
 - that the board doesn't overlap the right-side HUD (rings, the boost pills) on a phone.
 
+## 5b. Rush Hour stays off (founder, 10 Dec: Lift-Off replaces it)
+- `Economy.RushHour.Enabled` is already `false` in the live place (cut list, 29 Oct), so the timed x2 coins and its pill don't run.
+- When applying, check that it is still `false`, and that no client shows a Rush Hour pill when Enabled is false: grep `RushHour` in the client scripts.
+- No code is deleted.
+
 ## 6. Other text
 These still say "BLIZZARD = 3x":
 - `WinterLiftsClient` row 2;
