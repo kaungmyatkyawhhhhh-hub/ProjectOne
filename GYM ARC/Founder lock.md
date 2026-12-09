@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: great-xmas-event (Gift Lift hotfix after live v3465: LIFT! clear of HUD, taps count, result+payout+sound) | Since: 2026-12-09 14:03 UTC | Status: WORKING | Doing: ~25 min: MegaLiftClient/Service + HotbarClient, Play test, save; then gym-arc-rework-the-old-a
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 14:02 UTC | Status: DONE (~14:40 UTC) v3487 saved, Edit, Test* cleared, not published; lock free, go: great-xmas-event | Doing: did: sound 2
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 13:55 UTC | Status: WORKING | Doing: sound 2: music within 1 s of PLAY (preload + crossfade), volume slider in the music player
 Holder: ui-polish (hotfix wave v3465) | Since: 2026-12-09 13:42 UTC | Status: DONE (~13:55 UTC) v3484 saved, Edit, Test*/FreshPlayer cleared, not published; lock free, go: winter-gyms
