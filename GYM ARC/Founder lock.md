@@ -3,6 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: great-xmas-event (batch 2: Blizzard bells 4 -> 0.8 + Rush Hour check) | Since: 2026-12-09 23:17 UTC | Status: DONE (NOT ready: one publish for batch 1+2) | Saved v3572, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: coachdex-prompt
+Holder: coachdex-prompt / dex-shop (batch-2 #2: trainer rolls from best agency, roll heartbeat) | Since: 2026-12-09 23:18 UTC | Status: WORKING | Doing: apply GYM ARC/Systems/RollHeartbeat/apply_rollheartbeat.luau, compile-check, save (~10 min)
 Holder: machines (bodyweight 3-plate picker + walk-past seat fix) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: one publish for batch 1+2, founder) | lock free, go: great-xmas-event | saved v3571, Edit, Test* clear, compile-checked, not published, not Play-tested (owner rule) | 15 body-weight stations: plate picker max 3 + chest/hip stack; sign E key needs a clean tap; dip belt mesh not imported yet
 Holder: post-hof (star gifts + tag colour steps; UsableTier already fixed) | Since: 2026-12-09 23:10 UTC | Status: DONE | Saved v3569, Edit, Test* cleared, not published, not Play-tested (owner rule) | lock free, go: machines (bodyweight plate picker; it sets ready to publish)
 Holder: north-star (front-loaded muscle curve + pump swell after sets) | Since: 2026-12-10 UTC | Status: DONE | Saved v3568, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: post-hof (it sets ready)
