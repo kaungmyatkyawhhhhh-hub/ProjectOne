@@ -4217,3 +4217,8 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** ReplicatedStorage.Shared.VFX.DragonAura (drapePath / sampleDrape / place blend; r.active, r.mix, r.dr from measure()). Rides UpperTorso, so it follows walking and benches. Saved v3342.
 - **Checked:** Play front / back / 3-4 shots + video rest -> rep -> rest (Screenshots/2026-12-09 serpent shoulders/). First try had the head over the face (too high, turned in): neck lowered to the shoulder edge, head turned ~25 deg out.
 - **Don't:** put the head higher than the player's chin or turned toward the face; don't make it fly around when idle.
+
+## 9 Dec: work from the owner's alt account while the main account's appeal runs
+- **Decision:** the owner says the main account was flagged wrongly and appealed. Until it clears, Studio runs on the owner's alt (the owner signs in; group role with edit rights), and uploads are allowed from it too (owner's choice, told the risk: Roblox bans alts used to get around moderation).
+- **Where:** all GYM ARC Studio + upload work. Uploads go to the group as creator, as before.
+- **Don't:** re-upload the exact images that were refused (Holiday Pass, VIP) without a look at them first; never sign in for the owner.
