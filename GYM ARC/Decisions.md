@@ -5441,3 +5441,16 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 
 ## 2026-12-10 gene name on the overhead tag (post-hof, batch-3 #4, saved v3587, NOT published, not Play-tested)
 - **Decision:** the overhead tag gets a 4th line under "ALTER n · crew": "<GENE NAME> GENE" in the gene's Theme.RarityColor, plain outlined text (no plate), seen by everyone. Baseline, no gene or an unknown id = no line. The plate grows by 0.4 studs; its bottom edge stays put. **Reason:** gene rework step 5 (study: Power Lifters shows the gene under the rank title; status that others see). **Where:** NameplateClient (refresh, build, watch "Gene"); reads the "Gene" player attribute (set by dup-systems in PlayerData) and Config.Genetics.GeneById. **Checked:** compile only. **Don't:** draw a pill or badge behind it (owner UI rule).
+
+## 10 Dec: STARTER DNA (5 free rolls at GS1) + 1 DNA every alter (batch-3 #5, playtime)
+- **Decision:** at Growth Spurt 1 the server gives 5 DNA tokens once (`data.starterDna`). The roll is offered on a MiniOffer tap card "STARTER DNA!" (no timer): it shows only at a calm moment after the tutorial + chapter, with Genetics unlocked and OFF a machine; it hides when the kid gets on a machine, and the X means not this visit. ROLL! sets the attribute `StarterDnaRolls` and opens Genetics: the first roll spins, then ROLL N MORE / LATER (ui-polish #8b). Every alter gives +1 token (a skip gives one per alter passed); the tier tokens stay on top; the alter card shows "+N DNA".
+- **Reason:** gene study section 6 #1/#2 (rolls were too rare). The kid sims failed a 2.4 s line (missed by most kids 7 and under) and a forced screen (~40% wanted to lift).
+- **Where:**
+  - Config.DNA: StarterTokens, PerAlter;
+  - ActionService: GrowthSpurt, Alter, StarterDnaSeen;
+  - AlterFX: the alter card line;
+  - StarterPlayerScripts.StarterDnaClient (new);
+  - Analytics OFFERS: StarterDna;
+  - events: StarterDna_Opened, OfferShown / OfferTapped "StarterDna".
+- **Checked:** compile-checked, saved v3588, no Play test (the owner tests). Genetics unlocks at GS2, so the card shows from then on.
+- **Don't:** players already past GS1 get no starter gift. Don't put the card back on a timer or force the screen open.
