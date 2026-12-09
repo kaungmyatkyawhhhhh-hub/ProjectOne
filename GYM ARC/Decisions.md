@@ -4393,3 +4393,18 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** Config.Gains, MachineService, AdventService, Config.Quests, Config.DailyQuests, MachineClient (legpress pose + frameCamera), LiftFramingClient. Backups: ServerStorage.RomScale3_Before9Dec.
 - **Checked (Play):** 6 server reps paid 21-22 coins (carry works, no errors); plate_pace_sim unchanged; phone 4'0" body 38% front view above the strip; frame sheet rom_frames_v3405.jpg.
 - **Don't:** change rep timing again without changing TempoScale; push the leg press knee past 130 deg (knees hit the chest); short quests were left on purpose.
+
+## 9 Dec 2026: Stuck-window self-heal in Kit + PlateRack refit loop guard (ui-polish, saved v3407, NOT published)
+- **Decision:** Kit checks every 0.5 s, outside cutscenes (scripted camera, roll/story/intro screens, loading/menu):
+  - A window that counts as open but whose screen has been off for 2 s is closed properly.
+  - An open count higher than the windows really open (+ full-screen holds) for 2 s is set back. WindowOpen, the blur and ProximityPromptService then return.
+  - Each heal warns `[Kit] heal: ...` with the window's name.
+  - Also: PlateRack's need-tag refit runs once at a time and writes only a real change (>0.01).
+- **Reason:**
+  - rework-the-old-a, v3401: after the trainer roll / FREE ROLL card, WindowOpen stayed true, the blur stayed at 28 and prompts stayed off with no window on screen, so no machine prompt worked. Seen once; no root cause found by reading. Kit.Modal open/close is balanced, TakeScreen isn't used there, and the moment gate never opens or counts windows. Likely suspect: a window whose screen a scene switched off.
+  - Also "Maximum event re-entrancy depth" in PlateRack.refit / Theme.fit when the device switched mid-Play.
+- **Where:** ReplicatedStorage.Shared.UI.Kit (after Kit.FreeScreen), PlateRack (refit).
+- **Checked:**
+  - Play: a window opened, then its screen switched off. 2.5 s later it was closed, WindowOpen false, prompts on, blur 0, and the warn was in the log.
+  - On the bench, 5 device switches (PC / 844 / 667): no re-entrancy errors, console clean.
+- **Don't:** turn the heal off; if `[Kit] heal:` shows in a log, fix the window it names.
