@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: Store AURAS tab: the red square becomes the red "!" chip (ui-polish, v3559)
+- **Decision:** The small red square between the flame icon and AURAS was the "a LIMITED aura is on sale" marker: a 10 px kit tile in the red gradient, parented to the icon. Replaced with the game's red "!" chip (the side menu / NEWS one: filled red circle, dark rim, white "!", 15 px) on the tab's top-right corner, in a Folder so the tab layout ignores it. It shows only while a limited aura is on sale and not yet owned, as before. No other Store tab had one.
+- **Reason:** owner: "remove this red thing in the store". A bare red square reads as a bug, not a notice.
+- **Where:** StarterPlayerScripts.StoreClient (tab icons block, LimitedDot). Backup: ServerStorage.StoreRedSquare_Before10Dec.
+- **Checked:** compile check only (no Play, owner rule).
+- **Don't:** draw a notice dot as a plain tile/square, or put it between a tab's icon and its word.
+
 ## 10 Dec 2026: stand head 1.4x (serpent size pinned), North Star path ring off, serpent turns slowly (north-star, v3558)
 - **Decision:**
   - (1) Stand Mannequin head is x1.4 of the original (1.842 wide; was x2.109), with Pal Hair and the ClassicHead (Know-It-All Grin) refitted.
