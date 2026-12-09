@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines (bodyweight 3-plate picker + walk-past seat fix) | Since: 2026-12-10 UTC | Status: WORKING | Doing: patch, compile-check, save; sets ready to publish
 Holder: post-hof (star gifts + tag colour steps; UsableTier already fixed) | Since: 2026-12-09 23:10 UTC | Status: DONE | Saved v3569, Edit, Test* cleared, not published, not Play-tested (owner rule) | lock free, go: machines (bodyweight plate picker; it sets ready to publish)
 Holder: north-star (front-loaded muscle curve + pump swell after sets) | Since: 2026-12-10 UTC | Status: DONE | Saved v3568, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: post-hof (it sets ready)
 Holder: funnels (JOIN GROUP always on + shorter chapter 1: beach CORE/LEGS/BACK auto-finished) | Since: 2026-12-09 23:06 UTC | Status: DONE | Saved v3567, Edit, Test* cleared, compile-checked, not published, not Play-tested (owner rule) | not ready (founder): lock free, go: north-star (muscle-curve change; it sets ready)
