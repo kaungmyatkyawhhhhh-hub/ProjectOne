@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: post-hof (batch-3 #4: gene name line on the overhead tag) | Since: 2026-12-09 23:53 UTC | Status: WORKING | Doing: NameplateClient only, compile-check, save; then lock free, go: playtime
+Holder: post-hof (batch-3 #4: gene name line on the overhead tag) | Since: 2026-12-09 23:53 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3587, Edit, Test* clear, compile-checked, not published, not Play-tested (owner rule) | lock free, go: playtime
 Holder: north-star (batch-3 #3: gene body offsets in MuscleRig) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3586, Edit, Test* cleared, not published, compiles, not Play-tested | lock free, go: post-hof
 Holder: ui-polish (batch-3 #2: Genetics spin screen + GET ROLLS; shops sell from anywhere) | Since: 2026-12-09 23:47 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3585: Genetics spin screen + GET ROLLS card; shops sell from anywhere | Next: north-star
 Holder: dup-systems (batch-2 #9: #5 event spacing + showdown, #6 one meal, Machines/MusclesTest backups, XPass ids; then batch-3 #1 gene core) | Since: 2026-12-09 23:39 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | saved v3584, Edit, Test* clear, compile-checked, not published, not Play-tested | PENDING: XPass + DnaTokenPack10 product ids (note not written yet) | lock free, go: ui-polish

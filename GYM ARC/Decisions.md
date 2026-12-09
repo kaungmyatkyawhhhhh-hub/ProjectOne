@@ -5438,3 +5438,6 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
   - delete `geneticsOld` or the old grade tables (undo);
   - give the meal a fixed price;
   - put the stand back on a Coconut-only shelf.
+
+## 2026-12-10 gene name on the overhead tag (post-hof, batch-3 #4, saved v3587, NOT published, not Play-tested)
+- **Decision:** the overhead tag gets a 4th line under "ALTER n · crew": "<GENE NAME> GENE" in the gene's Theme.RarityColor, plain outlined text (no plate), seen by everyone. Baseline, no gene or an unknown id = no line. The plate grows by 0.4 studs; its bottom edge stays put. **Reason:** gene rework step 5 (study: Power Lifters shows the gene under the rank title; status that others see). **Where:** NameplateClient (refresh, build, watch "Gene"); reads the "Gene" player attribute (set by dup-systems in PlayerData) and Config.Genetics.GeneById. **Checked:** compile only. **Don't:** draw a pill or badge behind it (owner UI rule).
