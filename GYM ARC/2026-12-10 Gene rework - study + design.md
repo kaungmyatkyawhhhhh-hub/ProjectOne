@@ -208,5 +208,5 @@ The new list is a bit less generous on average and never punishes. Every pace si
 **Remotes / events:**
 - Rolling stays the existing Genetics reroll action (PlayerData.RerollGenetics). Its result adds `gene`, `rarity` and `pity` for ui-polish's spin.
 - Legendary+: one server chat line, sent to all clients as PlayerEvent `"GeneChat"` with `{ name = player.DisplayName, gene = id }`; the client shows it in RBXSystem.
-- Player attribute `"Gene"`: set by post-hof from `data.genetics.gene`.
+- Player attribute `"Gene"`: set by the SERVER (dup-systems, batch-3 #1) = `data.genetics.gene` on join, after conversion and after every roll. Baseline or missing clears it (nil). north-star's body offsets and post-hof's tag both read it.
 - Analytics: `Gene_Rolled` (field = rarity), `Gene_PityHit` (field = "Legendary" | "Mythic").
