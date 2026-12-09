@@ -17,9 +17,10 @@ PLATES = {
     "lb75": ("bumper", "#19B3A6", 2.42, 0.18, 75), "lb100": ("bumper", "#26272C", 2.42, 0.192, 100),
     # (7 Dec, owner: 5-45 approved, 100+ "ugly") the forged plates are the moulded family now (plate_mesh_v2.py "f<lb>",
     # tex/forged_<lb>.png): solid rich colours, metal-flake finish, thicker each tier
-    "tier1": ("forged", "#C2501A", 2.5, 0.192, 100), "tier2": ("forged", "#C9D0DA", 2.58, 0.1992, 120), "tier3": ("forged", "#E8A80F", 2.66, 0.2064, 140),
-    "tier4": ("forged", "#1F55D6", 2.74, 0.2136, 160), "tier5": ("forged", "#C8102E", 2.82, 0.2208, 180), "tier6": ("forged", "#0FA3E0", 2.9, 0.228, 200),
-    "tier7": ("forged", "#6A2FE0", 2.98, 0.2352, 220), "tier8": ("forged", "#5A7A22", 3.06, 0.2424, 240),
+    # (10 Dec, owner: same design as 5-45, premium colours + reflection) kind "premium": GymArcPremium_<lb> + tex/premium_<lb>.png
+    "tier1": ("premium", "#C2501A", 2.5, 0.192, 100), "tier2": ("premium", "#C9D0DA", 2.58, 0.1992, 120), "tier3": ("premium", "#E8A80F", 2.66, 0.2064, 140),
+    "tier4": ("premium", "#1F55D6", 2.74, 0.2136, 160), "tier5": ("premium", "#C8102E", 2.82, 0.2208, 180), "tier6": ("premium", "#0FA3E0", 2.9, 0.228, 200),
+    "tier7": ("premium", "#6A2FE0", 2.98, 0.2352, 220), "tier8": ("premium", "#5A7A22", 3.06, 0.2424, 240),
 }
 DMIN, DMAX = 0.95, 3.06
 
@@ -41,7 +42,7 @@ def render(key):
     sc.view_settings.view_transform = "Filmic"
     sc.view_settings.look = "High Contrast"
     # (6 Dec v4) the bumpers are the moulded per-weight meshes (plate_mesh_v2.py: raised letters, lip, boss), built at real aspect
-    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else (f"GymArcForged_{weight}.fbx" if kind == "forged" else f"GymArcPlate_{weight}.fbx")
+    fbx = "GymArcPlateGrip.fbx" if kind == "grip" else (f"GymArcForged_{weight}.fbx" if kind == "forged" else (f"GymArcPremium_{weight}.fbx" if kind == "premium" else f"GymArcPlate_{weight}.fbx"))
     bpy.ops.import_scene.fbx(filepath=os.path.join(D, "mesh", fbx))
     ob = bpy.context.selected_objects[0]
     bpy.context.view_layer.objects.active = ob
@@ -68,12 +69,12 @@ def render(key):
     nt.links.new(mix.outputs[0], b.inputs["Base Color"])
     rmax = nt.nodes.new("ShaderNodeMath")
     rmax.operation = "MAXIMUM"
-    rmax.inputs[1].default_value = 0.2  # (v3) a softer sheen for the small UI picture
+    rmax.inputs[1].default_value = 0.12 if kind == "premium" else 0.2  # (10 Dec) premium shows a crisper reflection; (v3) a softer sheen for the small UI picture
     nt.links.new(tex(kind + "_rough.png", True).outputs[0], rmax.inputs[0])
     nt.links.new(rmax.outputs[0], b.inputs["Roughness"])
     nt.links.new(tex(kind + "_metal.png", True).outputs[0], b.inputs["Metallic"])
     if "Clearcoat" in b.inputs:
-        b.inputs["Clearcoat"].default_value = 0.6 if kind == "bumper" else 0.0  # (8 Dec) forged = matte rubber
+        b.inputs["Clearcoat"].default_value = 0.6 if kind in ("bumper", "premium") else 0.0  # (8 Dec) forged = matte rubber; (10 Dec) premium = polished
         b.inputs["Clearcoat Roughness"].default_value = 0.03
     ob.data.materials.clear()
     ob.data.materials.append(m)
