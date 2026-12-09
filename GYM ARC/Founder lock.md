@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: machines (step 0 small details: GO TO at target, back-on nag, first-rep card, lifter tags, 38/37%, plate strip 667) | Since: 2026-12-09 09:36 UTC | Status: WORKING | Doing: patch TutorialClient/GuidePath/NameplateClient/StatsClient, shots, save
+Holder: machines (step 0 small details) | Since: 2026-12-09 09:36 UTC | Status: DONE (~09:42 UTC) v3431 saved, Edit, Test* cleared, not published (lock free, go: great-xmas-event) | Did: GO TO near target, back line 20 s once, lifter tags hidden, first-rep bonus text, Physique % = strip; overlap + plate strip not bugs
 Holder: dup-systems (step 0: JOIN GIFT LIFT prompt, Plate Shop buy check, floating slab) | Since: 2026-12-09 09:20 UTC | Status: DONE (v3429 saved, Edit, not published; lock free, go: machine-weight-card) | Did: kit JOIN prompt, plate buy tested (EXP wall, not a bug), ducts flush to ceiling
 Holder: rom-scale step 0b (tutorial auto-leave: STOP stays, next prompt) | Since: 2026-12-09 09:09 UTC | Status: DONE (~09:19 UTC) step 0 done, ready to publish (lock free, go: dup-systems) | Did: saved v3427, Edit, Test*/FreshPlayer cleared, not published
 Holder: rom-scale step 0 (flat bench camera + decor vs camera) | Since: 2026-12-09 08:55 UTC | Status: DONE (~09:09 UTC) step 0 done, ready to publish | Did: saved v3424, Edit, Test* cleared, ZZ_CamTest removed, not published

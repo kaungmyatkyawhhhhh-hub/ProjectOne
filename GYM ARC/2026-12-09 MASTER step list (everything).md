@@ -28,13 +28,13 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 **Small live details**
 - [x] A floating black diamond-plate slab in the air near the crunch/pull-up corner (v3429: it was a ceiling duct seen from a camera at ceiling height, hanging 0.6 below the ceiling; all 6 ducts now flush, straps re-banded, MapAudit Structure/Showroom clean)
 - [x] Ornaments / pendant lights clip into the camera near walls (v3424: DecorLensFade hides decor within 2.2 studs of the lens; pendants: PendantCameraFade)
-- [ ] Other players' name tags float inside the squat rack, over the bar
-- [ ] Two players overlapping on one bench
-- [ ] "GO TO SQUAT RACK" button still showing while you stand at the rack
-- [ ] "Get back on the X and finish your reps!" banner nags while you walk away
-- [ ] First-rep card says "+100 coins" while the pops show +3.5K/+3.7K
-- [ ] Physique 38% vs Growth Spurt 37% for the same goal
-- [ ] 3rd plate (yellow, "x1") cut off at the bottom of the plate picker
+- [x] Other players' name tags float inside the squat rack, over the bar (v3431: another player's plate hides while they're on a machine, player attribute OnMachine; code-checked, needs a 2-player live look)
+- [x] Two players overlapping on one bench (v3431 check: not a bug. MachineService already refuses a taken machine (prompt off + occupant check); the shot was a 2nd player posing on the floor beside the bench)
+- [x] "GO TO SQUAT RACK" button still showing while you stand at the rack (v3431: hidden within 12 studs of the target's standing spot, back when you walk away; tested in Play at the Flat Bench)
+- [x] "Get back on the X and finish your reps!" banner nags while you walk away (v3431: shows once, 20 s after leaving; arrow/marker/GO TO still lead back meanwhile; code-checked)
+- [x] First-rep card says "+100 coins" while the pops show +3.5K/+3.7K (v3431: "Bonus: +100 coins! Every rep gives EXP." The pops are EXP, the card's coins a separate gift)
+- [x] Physique 38% vs Growth Spurt 37% for the same goal (v3431: StatsClient uses the strip's sum, Muscles.Shown, so both show one value)
+- [x] 3rd plate (yellow, "x1") cut off at the bottom of the plate picker (v3431 check at 667x375: the v3 bottom strip shows 5/10/25/45/100 whole; the next plate's edge is the scroll hint. Fixed by the strip, no change)
 - [ ] Night in the Winter Yard very dark on screen
 **Money bug**
 - [x] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall? (v3429: PRICE/EXP WALL, not a bug. Bought 100 LB by hand in Play; the next tier shows a grey "NEED 237M MORE EXP" button. Pump Shop strip BUY also now says "Needs X EXP" instead of a green button)

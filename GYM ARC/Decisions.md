@@ -4474,3 +4474,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Decision:** The "floating slab" was the ceiling duct seen from a camera at ceiling height (it hung 0.6 below the ceiling). All 6 ducts (Shell + BackHall.Structure, placed by code in v8, not owner pieces) now sit flush with the ceiling (AuditNote); the 3 Shell DuctStraps are now bands round them.
 - **Checked:** MapAudit BackHall.Structure + Showroom CLEAN; Shell's only duct lines are the straps wrapping the ducts (by design, there before). Console clean.
 - **Don't:** test admin EXP above the next Growth Spurt goal: it auto-spurts and resets EXP, so a buy then fails correctly.
+
+## 2026-12-09 (machines, STEP 0 small live details, v3431)
+- **Decision:** GO TO hides when you're within 12 studs of the target's standing spot (GuidePath.Near) and comes back when you walk away; the "Get back on the X" line waits 20 s after you leave the machine and shows once (no 10 s repeat); another player's name plate hides while they're on a machine (OnMachine attribute); first-rep card says "Bonus: +100 coins! Every rep gives EXP."; Physique's goal % uses the Growth Spurt strip's Muscles.Shown sum.
+- **Reason:** owner live play 9 Dec: GO TO SQUAT RACK at the rack, a nagging back line, tags inside the squat rack, "+100 coins" next to +3.7K pops, 38% vs 37%.
+- **Where:** TutorialClient (refreshStep, timed loop, MachineState Exit, first-rep card), Shared/UI/GuidePath (Near), NameplateClient (refresh + watch), StatsClient (goal card). Backups: ServerStorage.Machines7_Before9Dec.
+- **Checked:** Play 667x375 FreshPlayer: GO TO hidden beside the Flat Bench, shown 30 studs away, hidden again on return; plate strip shows 5 plates whole; console clean. Back line, lifter tags, rep card and % are code-checked only (Studio input sim registers no reps): look at them in the next live play.
+- **Don't:** two players on one bench and height at 4'0" are not bugs (server refuses a taken machine; height changes only at a Growth Spurt).
