@@ -4788,3 +4788,4 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Reason: owner: "remove the camera tilt and camera machine system cuz powerlifters dont have it too. it just makes the game feel dizzy".
 - Decision: no STOP button; jump or walk away to leave. Weight card + stamina go bottom-left; side buttons stay visible while seated; right side = plate list + REP.
 - Don't: bring back machine camera framing (step 1 'cameras on every machine' is dropped); hide the side buttons on machines.
+- 10 Dec, owner picked the plate list look = Power Lifters' ("look good while being clean"): dark rounded container + thin scrollbar, solid flat-colour rows, centred upright bold white text with a thin stroke, locked rows dark with a lock, a small solid red Remove Weight above. Lesson: clean = flat solid colour + plain upright text + one container; gloss, italics and per-row frames read as ugly.
