@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: the top bar stays while seated; POSING SHOW tile removed from the top bar (ui-polish, v3531)
+- **Decision:** While seated the whole top bar stays as when walking: EXP/strength pill, music, TOP, XMAS, PASS, DAILY, SETTINGS. Only the coins pill hides (the seated card shows coins). The POSING SHOW ("posing stage") tile is gone from the top bar for good. The stage in the world stays; players join by standing on it (the server enters everyone on the stage when a show starts).
+- **Reason:** owner: "when i go on a machine ... my topbar ... disappear. also we should remove posing stage from the topbar".
+- **Where:** ReplicatedFirst.GuiGuard (TopTiles out of LIFT_ASIDE), TopBarClient (no level:setEnabled(not seated)), MusicPlayerClient (no seated hide), PosingCompClient (showTile = stand-in, no TopBar.AddPill). Backups: ServerStorage.TopBarSeated_Before10Dec.
+- **Checked:** compile check (loadstring) on all 4, console clean. No Play test (owner rule).
+- **Lost with the tile:** the far-away tap-to-join teleport and the next-show countdown / "your posing stats" toast. Walking onto the stage still enters you.
+- **Don't:** add seated hides to the top bar again (undoes the 9 Dec Mock B/C removal).
+
 ## 10 Dec 2026: seated HUD feel: reps pop, low-stamina red pulse + empty shake, plate pick tick + nudge (ui-polish, v3527)
 - **Decision:** (1) Each new rep pops "N Reps" (UIScale 1 -> 1.15 -> 1, 0.04 + 0.08 s, ease out). The label is anchored at its right edge, so nothing shifts, and a new rep cancels and restarts the pop (never stacks or drifts). (2) Stamina under 25% (or recovering) tweens the bar fill from cyan to red (#E8463C) and pulses its transparency 0-0.32 at 1 Hz; above 25% it's cyan again. Running out shakes the card once (±3 px, 0.2 s). It fires when the server starts recovering (it refuses a rep under its cost, so the bar can stop just above 0) or on a real 0. Text sizes never change. (3) A plate pick plays the kit's TabTick at 60% volume and nudges the row (UIScale 1 -> 1.06 -> 1 plus a 3 px slide left and back, ~0.1 s, restartable). The row's dark base is now a child ("Base") because the list layout owns the row's own Position; the children slide. Reduced Motion (Theme.ReducedMotion): no pop, pulse, shake or nudge (colours and sound stay). Also: the Remove / Best words use one fixed TextSize (TextScaled drew "Best" smaller).
 - **Reason:** owner: "yes yes i want these" (founder's 3 details).
