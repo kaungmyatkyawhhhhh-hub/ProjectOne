@@ -4993,3 +4993,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - No world copies of the old plate meshes or prints.
   - No Play test (owner rule, 10 Dec).
 - **Don't:** don't put the weight-band patterns back on 100+; don't use Rubber for 100+.
+
+## 2026-12-10 leaderboards show EXP, not LB (gym-arc-leaderboards, saved v3546, NOT published, not Play-tested by owner rule)
+- **Decision:** the TOP window (player list) ranks by and shows each player's total EXP, the top bar's number (Muscles.Small(Muscles.ShownTotalExp), never drops; leaderstats.Strength), short like the top bar: "742 EXP", "1.2M EXP", "7.4Qa EXP". It was the lift TOTAL in LB. The lift rank's emblem and word stay. The STRONGEST LIFTER world board ranks the same number in a fresh store LB2_Strongest_Shown (was LB2_Strongest_Exp, the best lifetime EXP). Its subtitle "Best ever" is now "Total EXP" on all 4 panels (starter, pro, town, intro set). The board cache moved to LeaderboardCacheV2, so no server shows the old numbers. "Loading..." and the retry/cache from 6 + 10 Dec stay. The Most stars board stays stars.
+- **Reason:** owner: "in leaderboard, dont display the LBs and instead display exp".
+- **Note:** the new Strongest store starts empty. It fills as players join: every player in a server is written each refresh. The MaxOut podium / record toasts still say LB (MaxOut* scripts are not this worker's to edit). The RANKS ladder stays in LB (it is the lift-rank system itself).
+- **Where:** StarterPlayerScripts.LeaderboardClient (expText, sort), Config/Leaderboards (Strongest sub, Format, StoreName), Server.LeaderboardService (valueOf Strongest, CACHE_STORE). Backup: ServerStorage.ExpBoards_Before10Dec.

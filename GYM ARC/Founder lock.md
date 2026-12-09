@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gym-arc-leaderboards (owner: leaderboards show EXP, not LB) | Since: 2026-12-09 20:07 UTC | Status: WORKING | Doing: TOP window + Strongest board -> shown total EXP on v3544
+Holder: gym-arc-leaderboards (owner: leaderboards show EXP, not LB) | Since: 2026-12-09 20:07 UTC | Status: DONE | Saved v3546, Edit, Test* cleared, not published, compile-checked, not Play-tested (owner rule) | lock free, go: create-products | Did: TOP window + STRONGEST board show total EXP (1.2M EXP), not LB
 Holder: ui-polish (missing top-left NEXT: Growth Spurt/Alter card + top-bar coins opens Store Coins) | Since: 2026-12-09 20:03 UTC | Status: DONE | Saved v3544, Edit, not published | lock free, go: gym-arc-loading
 Holder: plates-vip (plate gate = top-bar total EXP, prices x1.5, PLATE SHOP card only when both met) | Since: 2026-12-09 19:59 UTC | Status: DONE | Saved v3543, Edit, compile-checked, not published, not Play-tested | lock free, go: ui-polish
 Holder: gym-arc-make-the-plates (owner: 100-240 plates = the 5-45 design, premium finish) | Since: 2026-12-09 19:47 UTC | Status: DONE, saved v3541 (Edit, Test* clear, not published; next: plates-too-heavy) | Doing: forged_* meshes -> bumper profile, premium prints (candy metal + chrome lip), icons; compile-check, save
