@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines (62/61% fix: one goal % source, floor) | Since: 2026-12-09 10:51 UTC | Status: WORKING | Doing: StatsClient/ProgressClient/RoadClient/GrowthBarClient/TourClient/TutorialClient %, check, save
 Holder: dup-systems (B7b name tag over spawn banner) | Since: 2026-12-09 10:45 UTC | Status: DONE (v3445 saved, Edit, Test* cleared, not published; lock free, go: machine-weight-card) | Did: NameplateClient owns Enabled (OwnHidden/CloseHidden flags), overlap test without depth, lenient sight
 Holder: rom-scale (HOTFIX: set camera leaves the player after weight-up/PR) | Since: 2026-12-09 10:35 UTC | Status: DONE (~10:45 UTC) v3443 saved, Edit, Test* cleared, not published; lock free, go: dup-systems (name tag) -> machine-weight-card -> publish | Did: LiftFramingClient offset leak fixed + focus guard (wall/floor) every frame; 5 machines x 10 reps clean
 Holder: post-hof (step 1 Numbers + plate fix A/B + tutorial 03/09/12) | Since: 2026-12-09 10:21 UTC | Status: DONE | Doing: saved v3441, Edit, Test* cleared, not published. lock free, go: rom-scale (hold B)
