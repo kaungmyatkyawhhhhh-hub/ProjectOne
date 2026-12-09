@@ -104,3 +104,10 @@ Rules kept: no Robux skip for any rank or star; nothing earned is taken away (ow
 
 **Not changing:** coins, trainers, passes, auras, owned stars and their bonus, TOTAL, alter skins.
 **Save safety:** no field removed; players mid-run (already reset) just continue and earn plate stars from here on. Old `fame.runs` / `weekBest` stay readable.
+
+## Built + what rival rebirths add (9 Dec, after the build)
+Built as Option A ("LEGEND"), saved v3372, not published: see [[Decisions]] 9 Dec LEGEND.
+Rival rebirth screens (played 9 Dec, [[2026-12-09 Gym games played - HUD, reps, bodies, store, rebirth]] section 5) agree with the direction and point at two gaps LEGEND still has:
+1. **Something new right away.** Muscle Legends hands gems → first pet → a new gym seconds after the rebirth; Winter Arc's rebirth cards list a new bar (to 1000-5000 kg), 500/1000 kg plates and new shops. LEGEND's ★1 gives x2 EXP + statue + title, but no new THING to use that minute. Candidate: a Legend-only plate or bar look at ★1, or the star gear (now ★4) at ★1.
+2. **Status everyone sees.** Power Lifters shows a rank plate over every head (Untrained → … → The Apex). We show ★N by the name; a Legend title plate step at ★5 / ★10 / ★20 would make it read from across the gym.
+Not built; for the founder to pick.
