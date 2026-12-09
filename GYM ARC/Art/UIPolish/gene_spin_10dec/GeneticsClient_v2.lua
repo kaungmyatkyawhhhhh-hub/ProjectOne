@@ -325,7 +325,7 @@ local function spinTo(gene, rarityRank: number)
 	landPop()
 	Theme.Fade(details, true, 0.25)
 	paintPity()
-	Audio.PlayUI(if rarityRank >= 5 then "Reward" else "Click")
+	Audio.PlayUI(if rarityRank >= 5 then "GeneticsBlessed" else "GeneticsPop")
 	if rarityRank >= 5 then
 		-- Legendary+: a soft glow on the card in the rarity colour for a moment (outline + glow, kit)
 		pcall(function() Theme.SetGlow(card, rarityColor(gene.rarity), 0.35, 14) end)
