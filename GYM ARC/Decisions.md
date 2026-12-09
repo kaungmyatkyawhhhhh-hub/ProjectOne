@@ -5287,3 +5287,8 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
 - **Where:** Config.GrowthSpurts.MilestoneRolls; Config.Trainers Heartbeat*; Server.TrainerService (bestPool/heartbeatPool/AddSpotRolls, roll mode "spot"); SpurtMilestoneService; RollNowClient; TrainerClient (duplicate coins, Starter desk line); PumpShopClient. Script: `Systems/RollHeartbeat/apply_rollheartbeat.luau`. Backups: ServerStorage.ScriptBackups.RollHeartbeat_10Dec.
 - **Checked:** dry run + apply: all 7 scripts compile. Not Play-tested (owner tests): a free roll at each quarter, a HoF player gets HoF trainers, "+1 Roll" price, the Coach title fits on a phone.
 - **Don't:** price spot rolls below their pool's desk; never let free rolls fall back to the Starter pool for players who have a higher agency.
+
+## 10 Dec (late): Gene rework (owner yes, batch 3 first item)
+- **Decision:** Genetics becomes one named gene per roll with a rarity (Common..Mythic): a muscle multiplier + a visible body change (MuscleRig), a ~2.5 s spin on the player's own body, a pity bar, a server chat line for Legendary+, the gene name under the title, the first free roll after Growth Spurt 1. One moment-of-need buy (out of rolls). No new HUD piece; Genetics stays in MENU. Study first (gym-games-study), then kid sims + revenue sim, then build.
+- **Reason:** owner: nobody knows Genetics; ours is less interesting than Power Lifters; DNA token sales were high before the cleanup. Our edge over Power Lifters: genes change the body you see.
+- **Don't:** gene slots, combining, a gene book (later, only if data shows heavy rolling); change roll prices without the owner.
