@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: dup-systems (B4 B6 B7 B8: no yank, gift lift approach, tag vs board, no plates on BW) | Since: 2026-12-09 08:40 UTC | Status: WORKING | Doing: patch TutorialClient/MegaLiftClient/NameplateClient/PlateRack, test, save
 Holder: store-pass-hero (r5: phone pass crop, TRY ON vs price, Boosts check) | Since: 2026-12-09 08:22 UTC | Status: DONE (~08:39 UTC) (lock free, go: dup-systems) | Did: phone pass crop bands, Starter/Premium art above name, left panel ticks + skin TRY ON no overlap, Studio policy test fix; phone 844 + 667 + PC shots of all tabs; saved v3417, Edit, Test* cleared, not published
 Holder: rom-scale cameras (B1 B3 B5 B9 B10) | Since: 2026-12-09 07:54 UTC | Status: DONE | Doing: v3412 saved (not published), Edit, Test* cleared, ZZ_CamTest removed
 Holder: ui-polish (Kit stuck-window heal + PlateRack refit loop) | Since: 2026-12-09 07:48 UTC | Status: DONE (~07:52 UTC) (lock free) | Did: saved v3407, Edit, Test*/FreshPlayer cleared, not published | Doing: Kit modal counter self-heal, PlateRack refit re-entrancy guard, test, save
