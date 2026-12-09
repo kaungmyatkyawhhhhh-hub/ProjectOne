@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale cameras (B1 B3 B5 B9 B10) | Since: 2026-12-09 07:54 UTC | Status: WORKING | Doing: lift camera angle + occlusion, leave spot, title camera
 Holder: ui-polish (Kit stuck-window heal + PlateRack refit loop) | Since: 2026-12-09 07:48 UTC | Status: DONE (~07:52 UTC) (lock free) | Did: saved v3407, Edit, Test*/FreshPlayer cleared, not published | Doing: Kit modal counter self-heal, PlateRack refit re-entrancy guard, test, save
 Holder: rom-scale hold 3 | Since: 2026-12-09 07:21 UTC | Status: DONE | Doing: v3405 saved (not published), Edit mode, Test* cleared, ZZ_RomTest removed
 Holder: post-hof (nameplate 3 lines + legend rank floor) | Since: 2026-12-09 07:17 UTC | Status: DONE | Doing: saved v3401, Edit, Test* cleared, not published. Next: gym-arc-rework-the-old-a
