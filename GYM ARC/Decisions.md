@@ -5038,3 +5038,22 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **AURAS (TitlesClient):** tiles are Kit.Card (dark wash of the aura's colour, 3 px rarity edge, like the ITEMS tiles); picked = gold edge + soft gold UIShadow glow; detail panel is a Kit.Card. Removed: the thin-ring "???" circle + spinning spark loop, the round colour dot (now a small sparkles icon in the worn colour), the outlined benefit pill (now plain outlined text in the aura's colour).
 - **EXCLUSIVE:** `exclusive = true` on the 3 skins in Alters.Variants (rarity kept: it picks the card face). SkinsPanel (Inventory SKINS + Coach Dex): the kit's red Kit.SlantTag "EXCLUSIVE" replaces the rarity word; the locked bottom line says "Christmas event" / "Halloween event", no "LIMITED" line. Store: hero tag "EXCLUSIVE", red tag on their tiles, foot words "EVENT ONLY" (none of the 3 is on sale now).
 - **Don't:** show EXCLUSIVE twice on one card; bring back drawn rings/pills on aura tiles.
+
+### 10 Dec 2026: Tutorial text matches the 9-10 Dec changes (funnels, v3551)
+- **Decision:** text only, no step renumbered.
+  - The "on another machine" lines and the end-of-tutorial line say how THIS device leaves, through a `{LEAVE}` token that TutorialClient's `leaveWords` swaps:
+    - phone: "Tap STOP";
+    - PC: "Press SPACE to leave";
+    - gamepad: "Press A to leave".
+  - The three "is growing" steps now promise what shows: "+EXP every rep! Do 3 LEG reps." / "Watch the +EXP pop! Do 3 CORE reps." / "Last one! 3 BACK reps fill your bar."
+  - The "future you" intro says "...IF YOU KEEP LIFTING" (was "...IN A FEW HOURS").
+- **Reason:** owner "do we need to change the early game or tutorial with these changes", then the founder-approved audit ([[2026-12-10 Tutorial audit vs 9-10 Dec changes]]).
+  - Phones leave only with the red STOP (v3537), so "Jump to leave" was a dead instruction there.
+  - The slower muscle look (v3535) moves the drawn body about 1% a 3-rep set (0 -> 0.10 by Growth Spurt 1).
+  - The max build is now Alter 25, not hours away.
+- **Where:**
+  - `Config.Onboarding`: steps GoBench, GoSquat, GoCrunch, GoPullUp, GoBeach, plus FinishedText, SquatLift, CrunchLift and PullUpLift. StepsV2 history is untouched.
+  - `TutorialClient`: `leaveWords`, used on the step line and the finish toast.
+  - `VFX.FutureYouIntro`: `Lines.second`.
+- **Checked:** each find unique, all three compile, saved v3551 (on north-star v3550), Test* clear. Not Play-tested (owner rule). Owner to check one "{LEAVE}" line on a phone and on PC.
+- **Don't:** write "Jump" or "STOP" into a tutorial line directly (use `{LEAVE}`), or promise visible muscle growth in the first minutes.

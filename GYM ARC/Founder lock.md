@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: funnels (tutorial text fixes: device leave words, honest growth lines, future-you line) | Since: 2026-12-09 20:18 UTC | Status: WORKING | Doing: text patch on v3550 (Onboarding, TutorialClient, FutureYouIntro), compile-check, save
+Holder: funnels (tutorial text fixes: device leave words, honest growth lines, future-you line) | Since: 2026-12-09 20:18 UTC | Status: DONE | Saved v3551 (on north-star v3550), Edit, Test* cleared, compile-checked, not published, not Play-tested (owner rule) | READY TO PUBLISH (founder)
 Holder: north-star (serpent up/down smoothing + stand shows your avatar, waist 60%) | Since: 2026-12-10 UTC | Status: DONE | Saved v3550, Edit, Test* cleared, not published, compile-checked, not Play-tested (owner rule) | not ready: lock free, go: funnels (tutorial text; it sets ready)
 Holder: ui-polish (PL seated HUD details: plate pictures, x2 slot, Best star, bar shine, NEW PR, count-ups) | Since: 2026-12-09 20:12 UTC | Status: DONE | Saved v3549, Edit, not published | lock free, go: north-star (it sets ready to publish)
 Holder: creator-hub-ids / create-products (coin packs: HUGE scales like the others, BEST VALUE on HUGE) | Since: 2026-12-09 20:09 UTC | Status: DONE | Saved v3547, Edit, not published, compile-checked, not Play-tested (owner rule) | lock free, go: winter-items-inv (founder: it sets ready to publish) | Did: Monetization.PackMinutes CoinsHuge = 580 (HUGE had none, so it stayed a fixed 80K)
