@@ -37,8 +37,9 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 - [ ] Gingerbread, Frost Titan, Zombie show EXCLUSIVE (Items, Store, Coach Dex).
 
 ## North Star
-- [ ] The serpent follows smoothly, no fast up-down jumps.
-- [ ] The display stand shows YOUR own avatar in the North Star look.
+- [ ] Lift, jump and sit with the serpent: no fast up-down jerks, no lag when walking.
+- [ ] The stand + shop preview wear YOUR hair / hats / face / skin on the big body and change after a swap; an animated head keeps the stand's face.
+- [ ] The stand's waist looks slimmer (~60% of the shoulders).
 
 ## PL GUI details (v3549)
 - [ ] Seated, PC + phone: every plate picture readable on its row (5 and 10 especially); x2 clear of 'LB'; star on Best; soft shine on the stamina bar; coins and LB count up; gold NEW PR after a record. Clean, not cluttered.
