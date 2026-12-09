@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: playtime (batch-3 #5: STARTER DNA 5 rolls after GS1 + 1 roll every alter) | Since: 2026-12-09 23:55 UTC | Status: WORKING | Doing: apply offline patch (Config.DNA, ActionService, AlterFX, new StarterDnaClient), compile-check, save; no Play test
 Holder: post-hof (batch-3 #4: gene name line on the overhead tag) | Since: 2026-12-09 23:53 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3587, Edit, Test* clear, compile-checked, not published, not Play-tested (owner rule) | lock free, go: playtime
 Holder: north-star (batch-3 #3: gene body offsets in MuscleRig) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3586, Edit, Test* cleared, not published, compiles, not Play-tested | lock free, go: post-hof
 Holder: ui-polish (batch-3 #2: Genetics spin screen + GET ROLLS; shops sell from anywhere) | Since: 2026-12-09 23:47 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3585: Genetics spin screen + GET ROLLS card; shops sell from anywhere | Next: north-star
