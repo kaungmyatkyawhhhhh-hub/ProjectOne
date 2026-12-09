@@ -4700,3 +4700,12 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** a real 2-player server (the Studio tools only run a single-player Play). The success burst and the paid toast weren't run because the test save is real (5+ lifts pay canes). The live JOIN prompt is only checked from its settings: screen captures don't draw floating labels.
 - **Don't:** don't let the event panel hold the top of the screen at priority 2+ outside the lift: it blocks every toast.
 - **Open (for ui-polish):** for a chapter-1 player, Dex's "Beat BENNY" box drew over the event panel until tapped, and toasts wait while that box is up.
+
+## 2026-12-09: HOTFIX camera shakes return to base (rom-scale, saved v3491, NOT published)
+- **Decision:** new ReplicatedStorage.Shared.VFX.CameraShake.Run(name, seconds, offset, stop): adds the shake turn after the camera scripts (Camera+1) and takes it back out before them next frame (Camera-1). TooHeavyShake (MachineClient), MaxOutClient record-lift shake, TitanMode activation shake and FrostFX.Shake (Gift Lift) now use it.
+- **Reason:** each did camera.CFrame *= Angles every frame and never undid it; Roblox's Custom camera keeps the direction it finds, so every shake left the view a few degrees turned and repeats walked it off.
+- **Where:** those 4 scripts + the new module (backups ServerStorage.Hotfix_Before9DecCam).
+- **Checked:** Play, Custom camera: during max 0.50 / 1.11 / 0.13 / 0.86 deg, after 0.000 deg on all 4 (real FrostFX.Shake call; the other 3 via the same offset functions); the old way left 0.62 deg. No console errors.
+- **Not checked:** each shake fired from its real in-game moment; a phone.
+- **Don't:** write camera.CFrame *= rotation from RenderStepped again; use CameraShake.Run.
+
