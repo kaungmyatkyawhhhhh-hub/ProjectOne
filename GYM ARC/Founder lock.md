@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (stand head 1.4x + serpent size pinned, North Star gold path ring off, serpent yaw smoothing) | Since: 2026-12-10 UTC | Status: WORKING | Doing: Mannequin head, NorthStarFX, DragonAura (no Play, owner rule)
 Holder: gym-arc-make-the-plates (owner: premium plates no outline, lip = plate colour) | Since: 2026-12-09 22:03 UTC | Status: DONE (paused, waiting for renders; no Studio change) | Doing: premium prints without lip ring + icons; compile-check, save, ready
 Holder: north-star (look curve: spurt steps allow a 2% torso dip) | Since: 2026-12-10 UTC | Status: DONE | Saved v3557, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | ready to publish
 Holder: gym-arc-make-the-plates (owner: premium plates outer lip black, not white) | Since: 2026-12-09 21:57 UTC | Status: DONE, saved v3555 (Edit, Test* clear, not published; next: winter-items-inv sets ready) | Doing: forged_* prints gunmetal lip + PlateArt icons; compile-check, save
