@@ -135,3 +135,46 @@ The new list is a bit less generous on average and never punishes. Every pace si
 **Order:** 1 → 2 → 4 → 3 → 5 → 6. The screen can ship with the name, the multipliers and the width changes first; the shape offsets follow.
 
 **Not doing:** gene slots, combining, a gene book (Decision: later, only if data shows heavy rolling).
+
+## 6. Free-roll income (founder add-on, 10 Dec; proposal only, nothing changed)
+**The problem** ([[Calc/2026-12-10 DNA token sources]]):
+- Free tokens fell from ~12-45 an hour (the 400-coin desk era, to 14 Oct) to ~0.8 an hour at Alters (now).
+- A kid who rolls once every ~75 min never learns to love rolling, so the buy offer has nothing to stand on.
+- The owner's memory "DNA sales were high when tokens were plenty" fits: the habit comes first, the sales follow.
+
+**Target:** like Power Lifters' 5 free rolls, a burst at the start, then a steady ~3 rolls an hour while lifting. That's enough to feel the pity bar move, but not enough to reach Legendary pity (60) for free in one sitting.
+
+| Stage (typical free player) | Now (live) | Proposed | Where from |
+|---|---|---|---|
+| First roll moment (right after GS1) | 1 free reroll | **5 free rolls** (one "STARTER DNA" gift) | new, one-time |
+| GS1-6 (~30 min) | ~12/h (+1 per spurt) | ~12/h, unchanged | +1 per Growth Spurt (keep) |
+| Alters 1-15 (~8 h) | ~0.8/h | **~3/h** | +1 every alter (~1.9/h) instead of tiers only, + coin roll at 10,000 (~1/h for kids who spend coins), + daily quests ALL 3 = +1, + login days 4/7 |
+| LEGEND / stars | ~0.3/h (login); ~1.5/h with the unpublished ★5 token | **~3/h** | ★5 token (built v3569) + coin roll at 10,000 + daily quests + login |
+
+**What that gives a free kid** (odds from section 2; Legendary+ 1.5%, Epic+ 7%, Rare+ 20% a roll):
+
+| Free rolls | When | Rare+ at least once | Epic+ | Legendary+ |
+|---|---|---|---|---|
+| 5 | the GS1 burst | 67% | 30% | 7% |
+| 16 | by the end of GS6 (~30 min) | 97% | 69% | 21% |
+| 28 | ~4 h into Alters | ~100% | 87% | 35% |
+| 45 | ~10 h | ~100% | 96% | 49% |
+
+- **Free kids** get a real gene (Rare/Epic) in their first half hour and a Legendary chance through the Alters.
+- **Mythic** (pity 200) stays a long chase: ~55-60 h free. That's where bundles have value.
+- **The buy offer** (section 4) then meets kids who already roll several times an hour and can see "Legendary in N rolls".
+
+**Which existing sources to tune** (smallest first; all are one number or one line):
+
+| # | Change | Now | Proposed | Why |
+|---|---|---|---|---|
+| 1 | One-time STARTER DNA at the first roll moment | 1 free reroll | 5 free rolls | Power Lifters' 5; ~2/3 of kids see a Rare+ in the first burst |
+| 2 | Alter reward (`Alters.TierRewards`) | +1 at Alter 5/10, +2 at 15/20, +3 at 25/30 | **+1 every alter**; keep the tier bonus on top at 5/10/15… | biggest stretch (~8 h) goes from ~0.5/h to ~1.9/h |
+| 3 | Coin price (`DNA` shop price) | 25,000 | **10,000** | at Alter coin rates (179-328/min) a roll = 30-55 min of coins, not 75-140. Also the coin sink the boredom study asked for. Not 400 again (that let kids roll freely and made a gene worthless) |
+| 4 | Daily quests: ALL 3 done | (no DNA) | +1 roll a day | a daily reason (boredom fix #5) |
+| 5 | Keep as is | +1 per spurt, login days 4/7, ★5 token, Christmas sources | n/a | n/a |
+
+**Revenue check before building:**
+- Run the revenue sim (robux-revenue-sim) with free supply ~3/h against today's ~0.8/h.
+- A pure "more free = fewer sales" read would cut sales. The 14 Oct history says the opposite (sales were high when rolls were plenty).
+- If the sim disagrees, cut #3 to 15,000 first. Keep #1 and #2: they are the habit.
