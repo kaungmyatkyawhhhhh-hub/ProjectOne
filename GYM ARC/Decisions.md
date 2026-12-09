@@ -4818,3 +4818,11 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** a real phone / touch drag; the other gyms' machines (same script).
 - **Don't:** turn the camera with cam.CFrame * CFrame.Angles(yaw) when it can pitch; rebuild with world up.
 
+## 2026-12-10: plain Roblox camera on machines, lift camera system off (rom-scale, saved v3516, NOT published)
+- **Decision:** one switch, ReplicatedStorage attribute `LiftCamera` (unset/false = off, true = the old system back). Off: no LiftFramingClient framing / lens turn / 60 deg look-down limit (it also takes its old CameraOffset part out), no frameCamera angle or zoom-fit on sit (MachineClient), no fovPunch (every rep, PUMPED, CRITICAL, record), no too-heavy shake, no muscle-up camera bob, no LiftFX cameraKick, no "You grew" / Growth Spurt milestone FOV punch (ProgressClient), no drink FOV kick (DrinkFX). Kept: Classic camera mode, Roblox's own wall / occlusion handling, LiftViewClear part fading, Space = leave, all hold B animations.
+- **Reason:** owner, 10 Dec: "remove the camera tilt and camera machine system cuz powerlifters dont have it too. it just makes the game feel dizzy".
+- **Where:** StarterPlayerScripts LiftFramingClient, MachineClient (switch read inline: MachineClient is at Luau's 200-local limit, a new top-level local breaks it), ProgressClient; Shared.VFX LiftFX, DrinkFX. Backups ServerStorage.PlainCam_Before10Dec.
+- **Checked (Play, PC, CRITICAL forced, PUMPED fired, 15 clicked reps each):** Flat Bench, Squat Rack, Deadlift, Incline Bench, Barbell Row: sit and stand turn the camera 0.00 deg, FOV 70 -> 70; during the set the camera moved 0.00 deg (Incline 0.02 = rounding) / 0.00 studs, FOV change 0.00, CameraOffset 0; 360 orbit: pivot moved 0.00; looking down 75 deg stays 75 (Roblox's own limit, no clamp of ours), roll 0, no drift. The first Incline run showed a 1.96 deg FOV change = ProgressClient's grow punch, then gated and re-run clean. No console errors.
+- **Not checked:** a phone / touch; the Gift Lift FrostFX shake and Titan Serum shake stay (not machine lifting); GrowthFX GROW cutscene stays (pressed by the player, not during a set); the Winter Yard lane walk still follows the body like walking.
+- **Don't:** add camera moves on lifting moments without the switch; add top-level locals to MachineClient (at the 200 limit).
+

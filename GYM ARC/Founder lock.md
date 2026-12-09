@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rom-scale (OWNER: plain Roblox camera on machines) | Since: 2026-12-09 18:06 UTC | Status: WORKING | Doing: one LiftCamera switch off + 5-machine test | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
+Holder: rom-scale (OWNER: plain Roblox camera on machines) | Since: 2026-12-09 18:06 UTC | Status: DONE | Doing: saved v3516 (plain Roblox camera on machines, one switch ReplicatedStorage.LiftCamera off; 5 machines checked), Edit, Test* cleared, NOT published; lock free, go: gym-arc-store-pass-hero | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
 Holder: ui-polish (PL-style plate list + no REP button, tap anywhere) | Since: 2026-12-09 17:54 UTC | Status: DONE (~18:06 UTC) | Doing: saved v3514 (PL plate list + no REP, tap anywhere), Edit, Test*/FreshPlayer cleared; lock passed to gym-arc-rework-the-old-a (it sets ready to publish)
 Holder: ui-polish (RECORD LIFT removal + HUD: card/stamina bottom-left, no STOP, side buttons on + plate-row mocks) | Since: 2026-12-09 17:41 UTC | Status: DONE (~17:53 UTC) ready to publish | Doing: saved v3511, Edit, Test*/FreshPlayer cleared; RECORD LIFT + LIFT-OFF removed, HUD box bottom-left, no STOP (jump/walk leaves), side buttons on; plate-row mocks sheet for owner pick
 Holder: rom-scale (OWNER: plain Roblox camera on machines, remove lift camera system) | Since: 2026-12-09 17:41 UTC | Status: WAITING (ui-polish holds the lock; it passes it back to rom-scale) | Doing: preparing the patch, no Studio edits | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
