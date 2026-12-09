@@ -1,11 +1,11 @@
--- apply PR ATTEMPT (batch 3 #7). DRY = true: checks anchors + compiles, changes nothing.
+-- apply PR ATTEMPT (batch 3 #7, with the batch-3 kid-sim fixes). DRY = true: checks anchors + compiles, changes nothing.
 local DRY = true -- set false to apply
 local SES = game:GetService("ScriptEditorService")
 local RS, SSS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerScriptService"), game:GetService("ServerStorage")
 local SPS = game:GetService("StarterPlayer").StarterPlayerScripts
 local out = {}
-local function src(s) return SES:GetEditorSource(s) end
 local function compile(name, code) local f, e = loadstring(code) table.insert(out, name .. (if f then " compiles" else " COMPILE ERROR " .. tostring(e))) return f ~= nil end
+local function once(s, a, label) local i = string.find(s, a, 1, true) assert(i and not string.find(s, a, i + 1, true), label .. ": anchor missing or not unique") return i end
 local MOD = [==[-- PRAttempt (ReplicatedStorage.Shared.UI.PRAttempt), 10 Dec 2026, owner-approved feature, batch 3 #7.
 -- The PR ATTEMPT moment: the first MANUAL lift of a weight in a plate tier this player has never attempted (a newly owned
 -- plate) on ANY machine. The camera eases in, then a 5 s "LOCK IT OUT!": every tap (the same tap that lifts) pushes the
@@ -41,6 +41,8 @@ PRAttempt.SessionStart = 180 -- nothing in the first 3 min of a session
 PRAttempt.ZoomFov = 0.84     -- the camera eases in to this share of its FOV
 
 local active = nil           -- the running attempt
+local lastAttemptAt = -math.huge -- (kid sims V5) at most one per 3 min
+PRAttempt.Gap = 180
 local doneLocal = {}         -- tiers fired this session (the server saves them; ClientData may lag a moment)
 
 local function tierKey(k: number): string return tostring(k) end
@@ -111,6 +113,8 @@ local function finish(run, ok: boolean)
 	local line = readoutLine()
 	if line then line.Text = if ok then "LOCKED OUT!" else "So close!" end
 	if not ok then pcall(Audio.PlayUI, "Denied") end
+	-- the gate stays held through the result: the camera back on a miss; on a lift, the real rep's NEW PR banner (~2.6 s)
+	UIBus.OwnMomentUntil = os.clock() + (if ok then 0.55 + 0.9 + 3.2 else 1.4 + 0.8)
 	task.delay(if ok then 0.55 else 1.4, function()
 		zoom(false, run.fov)
 		if line and run.lineText then line.Text = run.lineText end
@@ -139,11 +143,16 @@ function PRAttempt.Hook(cur, tierIndex: number, FEEL, repState, again, autoOn: b
 	if autoOn or player:GetAttribute("AutoLiftOn") == true then return false end
 	if time() < PRAttempt.SessionStart then return false end
 	if (UIBus.TutorialRunning and UIBus.TutorialRunning()) or (UIBus.InTutorial and UIBus.InTutorial()) then return false end
+	if os.clock() - lastAttemptAt < PRAttempt.Gap then return false end
 	if not cur or not cur.model or repState[cur.model] then return false end
 	local k = attemptTier(cur, tierIndex)
 	if not k then return false end
 	if not UIBus.MomentFree("PRAttempt", true) then return false end -- another moment holds the screen: a plain lift, stays armed
 	UIBus.TakeMoment("PRAttempt")
+	-- (batch 3 kid sims: "it isn't a moment") an own-action MOMENT: UIBus.MomentOn / MomentBusy are true until its result
+	-- has shown, so RANK UP, the perfect window, toasts and cards wait (UIBus.OwnMomentUntil, patched into MomentOn)
+	UIBus.OwnMomentUntil = os.clock() + 15
+	lastAttemptAt = os.clock()
 	for i = 2, k do doneLocal[i] = true end -- (the server marks the lower tiers too: a veteran gets one, not a flurry)
 	pcall(function() ReplicatedStorage.Remotes.MachineAction:FireServer("PRAttempt", k) end) -- saves it; tells people nearby (tier 4+)
 
@@ -242,44 +251,67 @@ local ACT = [==[	-- (10 Dec, batch 3 #7, owner-approved PR ATTEMPT: Shared.UI.PR
 ]==]
 local HOOK = [==[	if not auto and require(Shared.UI.PRAttempt).Hook(current, liftTier(current.machine), FEEL, repState, beginRep, autoTrialOn() or (player:GetAttribute("Pass_AutoLift") == true and player:GetAttribute("AutoLiftOn") == true)) then return end -- (10 Dec, batch 3 #7) PR ATTEMPT: once per plate tier per player
 ]==]
+local UIB = [==[	if (UIBus.OwnMomentUntil or 0) > os.clock() then return true end -- (10 Dec, batch 3 #7) an own-action moment (PR ATTEMPT) holds the gate until its result has shown
+]==]
+local FOLD = [==[-- (10 Dec, batch 3 #7 + kid sims V8: "RANK UP alone is missed by 88% of kids 7 and under") a rank up that comes with a
+-- NEW PR lift folds into the PR banner's line ("135 LB · RANK GOLD III"): no separate RANK UP card on that lift. The
+-- first rank ("YOUR RANK") and rank ups without a fresh PR banner keep the card.
+local lastPRAt = -math.huge
+UIBus.PersonalRecord.Event:Connect(function() lastPRAt = os.clock() end)
+local function foldIntoPR(): boolean
+	local t0 = os.clock()
+	while os.clock() - t0 < 1.2 and os.clock() - lastPRAt > 3 do task.wait(0.1) end
+	if not waitingUp or waitingUp.first or os.clock() - lastPRAt > 3 then return false end
+	local banner = playerGui:FindFirstChild("PersonalRecord", true)
+	local info = banner and banner:IsA("GuiObject") and banner.Visible and banner:FindFirstChild("Info")
+	if not (info and info:IsA("TextLabel")) then return false end
+	local rank = LiftRanks.Get(waitingUp.to)
+	local weight = string.match(info.Text, "^(.-)%s*·") or info.Text
+	info.Text = weight .. " · RANK " .. string.upper(tostring(rank.name))
+	waitingUp = nil
+	return true
+end
+
+]==]
 local mc, ms, dt = SPS.MachineClient, SSS.Server.MachineService, SSS.Server.DataTemplate
+local ub, lr = RS.Shared.UI.UIBus, SPS.LiftRankClient
+local new = {}
 -- MachineClient: one line after the stamina check in beginRep
-local a1 = "		if not auto then outOfStamina() end
-		return
-	end
-	local now = os.clock()
-	if current.lastLockout"
-local s1 = src(mc)
-local i1 = string.find(s1, a1, 1, true)
-assert(i1 and not string.find(s1, a1, i1 + 1, true), "MachineClient anchor not unique/found")
-assert(not string.find(s1, "PRAttempt", 1, true), "MachineClient already patched")
-local cut = i1 + #"		if not auto then outOfStamina() end
-		return
-	end
-" - 1
-local n1 = string.sub(s1, 1, cut) .. HOOK .. string.sub(s1, cut + 1)
--- MachineService: the action, before the Loadout action
-local a2 = "	-- (owner, 6 Dec: \"completely remove that old system\") the lifter's own plates"
-local s2 = src(ms)
-local i2 = string.find(s2, a2, 1, true)
-assert(i2 and not string.find(s2, a2, i2 + 1, true), "MachineService anchor")
-assert(not string.find(s2, "PRAttempt", 1, true), "MachineService already patched")
-local n2 = string.sub(s2, 1, i2 - 1) .. ACT .. string.sub(s2, i2)
--- DataTemplate: the saved tiers
-local a3 = "		machines = {}, -- machineId"
-local s3 = src(dt)
-local i3 = string.find(s3, a3, 1, true)
-assert(i3, "DataTemplate anchor")
-local n3 = string.sub(s3, 1, i3 - 1) .. "		prAttemptTiers = {}, -- (10 Dec, batch 3 #7) plate tier (\"2\"..\"8\") -> true: its PR ATTEMPT moment has run (Shared.UI.PRAttempt)
-" .. string.sub(s3, i3)
-local ok = compile("MachineClient", n1) and compile("MachineService", n2) and compile("DataTemplate", n3) and compile("PRAttempt", MOD) and compile("PRAttemptAlertClient", ALERT)
-if DRY or not ok then table.insert(out, if ok then "DRY RUN OK" else "NOT APPLIED") return table.concat(out, "
-") end
+do local s = SES:GetEditorSource(mc) assert(not string.find(s, "PRAttempt", 1, true), "MachineClient already patched")
+	local head = "\t\tif not auto then outOfStamina() end\n\t\treturn\n\tend\n"
+	local i = once(s, head .. "\tlocal now = os.clock()\n\tif current.lastLockout", "MachineClient")
+	local cut = i + #head - 1
+	new[mc] = string.sub(s, 1, cut) .. HOOK .. string.sub(s, cut + 1) end
+-- MachineService: the action, before Loadout
+do local s = SES:GetEditorSource(ms) assert(not string.find(s, "PRAttempt", 1, true), "MachineService already patched")
+	local i = once(s, "\t-- (owner, 6 Dec: \"completely remove that old system\") the lifter's own plates", "MachineService")
+	new[ms] = string.sub(s, 1, i - 1) .. ACT .. string.sub(s, i) end
+-- DataTemplate
+do local s = SES:GetEditorSource(dt) assert(not string.find(s, "prAttemptTiers", 1, true), "DataTemplate already patched")
+	local i = once(s, "\t\tmachines = {}, -- machineId", "DataTemplate")
+	new[dt] = string.sub(s, 1, i - 1) .. "\t\tprAttemptTiers = {}, -- (10 Dec, batch 3 #7) plate tier (\"2\"..\"8\") -> true: its PR ATTEMPT moment has run (Shared.UI.PRAttempt)\n" .. string.sub(s, i) end
+-- UIBus.MomentOn: the own-action moment
+do local s = SES:GetEditorSource(ub) assert(not string.find(s, "OwnMomentUntil", 1, true), "UIBus already patched")
+	local a = "function UIBus.MomentOn(): boolean\n\tif UIBus.MenuOpen then return true end\n"
+	local i = once(s, a, "UIBus")
+	new[ub] = string.sub(s, 1, i + #a - 1) .. UIB .. string.sub(s, i + #a) end
+-- LiftRankClient: fold RANK UP into the NEW PR line
+do local s = SES:GetEditorSource(lr) assert(not string.find(s, "foldIntoPR", 1, true), "LiftRankClient already patched")
+	local a = "Remotes.PlayerEvent.OnClientEvent:Connect(function(kind, info)\n\tif kind == \"LiftRankUp\""
+	local i = once(s, a, "LiftRankClient")
+	s = string.sub(s, 1, i - 1) .. FOLD .. string.sub(s, i)
+	local b = "\t\t\twaitingUp = { to = tonumber(info.to) or 1, first = (waitingUp and waitingUp.first) or info.first == true }\n\t\tend\n\t\ttask.spawn(showRankUp)\n"
+	local j = once(s, b, "LiftRankClient spawn")
+	local nb = string.gsub(b, "\t\ttask%.spawn%(showRankUp%)\n$", "\t\ttask.spawn(function() if not foldIntoPR() then showRankUp() end end) -- (10 Dec, kid sims V8)\n")
+	new[lr] = string.sub(s, 1, j - 1) .. nb .. string.sub(s, j + #b) end
+local ok = true
+for inst, code in pairs(new) do ok = compile(inst.Name, code) and ok end
+ok = compile("PRAttempt", MOD) and ok
+ok = compile("PRAttemptAlertClient", ALERT) and ok
+if DRY or not ok then table.insert(out, if ok then "DRY RUN OK" else "NOT APPLIED") return table.concat(out, "\n") end
 local backup = Instance.new("Folder") backup.Name = "PRAttempt_Before10Dec" backup.Parent = SS
-for _, s in ipairs({ mc, ms, dt }) do s:Clone().Parent = backup end
-SES:UpdateSourceAsync(mc, function() return n1 end)
-SES:UpdateSourceAsync(ms, function() return n2 end)
-SES:UpdateSourceAsync(dt, function() return n3 end)
+for inst in pairs(new) do inst:Clone().Parent = backup end
+for inst, code in pairs(new) do SES:UpdateSourceAsync(inst, function() return code end) end
 local m = RS.Shared.UI:FindFirstChild("PRAttempt") or Instance.new("ModuleScript")
 m.Name = "PRAttempt" m.Parent = RS.Shared.UI
 SES:UpdateSourceAsync(m, function() return MOD end)
@@ -287,5 +319,4 @@ local l = SPS:FindFirstChild("PRAttemptAlertClient") or Instance.new("LocalScrip
 l.Name = "PRAttemptAlertClient" l.Parent = SPS
 SES:UpdateSourceAsync(l, function() return ALERT end)
 table.insert(out, "APPLIED")
-return table.concat(out, "
-")
+return table.concat(out, "\n")

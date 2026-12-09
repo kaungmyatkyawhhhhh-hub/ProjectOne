@@ -33,6 +33,8 @@ PRAttempt.SessionStart = 180 -- nothing in the first 3 min of a session
 PRAttempt.ZoomFov = 0.84     -- the camera eases in to this share of its FOV
 
 local active = nil           -- the running attempt
+local lastAttemptAt = -math.huge -- (kid sims V5) at most one per 3 min
+PRAttempt.Gap = 180
 local doneLocal = {}         -- tiers fired this session (the server saves them; ClientData may lag a moment)
 
 local function tierKey(k: number): string return tostring(k) end
@@ -103,6 +105,8 @@ local function finish(run, ok: boolean)
 	local line = readoutLine()
 	if line then line.Text = if ok then "LOCKED OUT!" else "So close!" end
 	if not ok then pcall(Audio.PlayUI, "Denied") end
+	-- the gate stays held through the result: the camera back on a miss; on a lift, the real rep's NEW PR banner (~2.6 s)
+	UIBus.OwnMomentUntil = os.clock() + (if ok then 0.55 + 0.9 + 3.2 else 1.4 + 0.8)
 	task.delay(if ok then 0.55 else 1.4, function()
 		zoom(false, run.fov)
 		if line and run.lineText then line.Text = run.lineText end
@@ -131,11 +135,16 @@ function PRAttempt.Hook(cur, tierIndex: number, FEEL, repState, again, autoOn: b
 	if autoOn or player:GetAttribute("AutoLiftOn") == true then return false end
 	if time() < PRAttempt.SessionStart then return false end
 	if (UIBus.TutorialRunning and UIBus.TutorialRunning()) or (UIBus.InTutorial and UIBus.InTutorial()) then return false end
+	if os.clock() - lastAttemptAt < PRAttempt.Gap then return false end
 	if not cur or not cur.model or repState[cur.model] then return false end
 	local k = attemptTier(cur, tierIndex)
 	if not k then return false end
 	if not UIBus.MomentFree("PRAttempt", true) then return false end -- another moment holds the screen: a plain lift, stays armed
 	UIBus.TakeMoment("PRAttempt")
+	-- (batch 3 kid sims: "it isn't a moment") an own-action MOMENT: UIBus.MomentOn / MomentBusy are true until its result
+	-- has shown, so RANK UP, the perfect window, toasts and cards wait (UIBus.OwnMomentUntil, patched into MomentOn)
+	UIBus.OwnMomentUntil = os.clock() + 15
+	lastAttemptAt = os.clock()
 	for i = 2, k do doneLocal[i] = true end -- (the server marks the lower tiers too: a veteran gets one, not a flurry)
 	pcall(function() ReplicatedStorage.Remotes.MachineAction:FireServer("PRAttempt", k) end) -- saves it; tells people nearby (tier 4+)
 
