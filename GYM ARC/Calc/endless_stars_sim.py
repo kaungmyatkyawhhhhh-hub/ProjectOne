@@ -18,7 +18,7 @@ per_muscle_hour = xp_rep * F * S.REPS_MIN * 60 / REP_UNIT
 R0 = per_muscle_hour * S.N_MUSCLES    # raw star points an hour, all 18 muscles (free, no star bonus)
 
 # hours of NORMAL play (free player, Alter-15 pace) from star N-1 to star N
-A, P = 0.15, 1.13
+A, P = 0.17, 1.05
 def hours(n): return A * n ** P
 def need(n): return hours(n) * R0         # star points for star n
 
