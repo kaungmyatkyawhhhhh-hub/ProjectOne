@@ -260,3 +260,9 @@ Study: [[2026-12-10 Boredom + 1k CCU study]]. Long grind stays. Next batch (afte
 Covered by batches: Benny wall = logging artifact (no fix needed); PR moment = batch 3 PR ATTEMPT; Growth Spurt prize/cutscene = batch 3 FLEX MOMENT; server event = batch 2 Lift-Off (Blizzard); trainer collection x/23 + more rolls = batch 2 roll heartbeat; 7-day daily = batch 2 daily quests streak; friend boost + invite card = batch 2 gym buddy; group join = batch 1 JOIN GROUP; per-set body growth = batch 1 muscle curve + pump.
 Routed to batch 2 (polish/fixes): Store items (once, kit pills, saving shown, stray arrow, fair tags) → store-pass-hero; Physique own avatar, STATS labels, GYM MENU, CORE tag, HUD entry for Coach Dex/Pump Shop → ui-polish; like prompt after PR/GS → gym-arc-funnels.
 Still open (held, owner's no-overstimulation rule): set summary card, pedestal/star ladder at spawn, rank titles over heads, upgradeable bars, Gift Lift full intro, loading silhouette, guide path, what's-new popup, rewarded ads, cash-buyable pass, hero pass cards.
+
+## 10 Dec late: full pass, STEP 0, 1, 5, 6 routing (founder)
+- STEP 0 'walking past a machine seats you' → machines session, end-of-chain hold (seat only via prompt).
+- STEP 1 'body grows each set' → batch 1 muscle curve + pump. 'Keep centre ~40% clear on phone' → owner test list. Held (no-overstimulation rule / owner's map): 'why' intro, coach + floor chevrons, worked-muscle % under the player, all Map items (owner hand layout is truth; owner decides).
+- STEP 5 data read 10-11 Dec → gym-arc-funnels (baseline for batch 2). Ads/thumbnail test/spend: owner, after targets.
+- STEP 6: server event = Lift-Off (batch 2). Held: random-reward prestige layer, gyms gated by rebirths.
