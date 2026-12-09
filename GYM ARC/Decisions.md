@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: Genetics = a spin on your own body; shops sell from anywhere (batch-3 #2, ui-polish, v3585)
+- **Decision:** GeneticsClient rewritten (v2).
+  - The camera goes to a front 3/4 view of the real character, with no stage and no ViewportFrame. One kit card on the right shows the gene name in its rarity colour, rarity · chance, what the gene gives, the LEGENDARY+ n/60 and MYTHIC n/200 pity bars, the odds, and ROLL / DONE.
+  - ROLL is a ~2.5 s name flash that slows down and lands with a pop. Tap or Space skips it; Reduced Motion turns it into a fade.
+  - At 0 rolls, ROLL turns into GET ROLLS. Its card shows 1 roll for 8,000 coins and 1 / 3 / 10 for R$, plus "Legendary in N rolls" when 10 or fewer are left. The 10-pack (DnaTokenPack10) stays hidden until it has an id.
+  - Shops: the PLATE SHOP / PUMP SHOP MENU tiles open the window in place. PumpShopService.buy no longer checks the counter for the Pump / Coach / Forge shops.
+- **Reason:** founder batch-3 #2 and the gene Contract. Owner: "let those shops sell from anywhere".
+- **Where:** StarterPlayerScripts.GeneticsClient (vault source: Art/UIPolish/gene_spin_10dec/GeneticsClient_v2.lua), ServerScriptService.Server.PumpShopService.buy, PumpShopClient drawer tiles. Backups: ServerStorage.GeneScreen_Before10Dec.
+- **Checked:** compile-checked (loadstring); every Kit/Theme/UIBus/sound name checked to exist. No Play test (owner tests).
+- **Don't:** add a ViewportFrame or a 3D stage back. Don't remove the IsOpen / spurt gates, prices, coin checks or rate limit (only the distance check went). The Coconut and Boosts stands still need you at the counter. The Store's teleport links stay.
+
 ## 10 Dec 2026: the pump shows veins from Growth Spurt 3 (north-star, batch-2 #8, v3581)
 - **Decision:** `MuscleRig.veinFor` also takes the pump's veins:
   - strength = 0.35 x that muscle's pump (0..1: +1/10 per rep, helpers half, fades over 45 s) x a ramp (half at drawn look 30% = the start of GS3, full at 55% = 6'0");
