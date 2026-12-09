@@ -4652,3 +4652,31 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** StarterPlayerScripts TourClient / GuideClient / MenuClient, Shared.UI.CoachDialog / TrainersPanel. Backups ServerStorage.UIPolishHotfix_Before9Dec. Shots `GYM ARC/Art/UIPolish/hotfix_v3465_9dec/`.
 - **Checked:** fresh save (FreshPlayer) + admin late save, PC 1354x801: tutorial box shows the photo; Coach Dex PLATES tip under the cards (clear of cards, requirements, BUY), GEAR tip bottom-left clear; Trainers tip off EVOLUTIONS/UNEQUIP with SKIP inside; LV formula 1/2/6/20 = 12 / 12.1 / 12.3 / 13.2%; guide box right edge measured 26 px clear of the column. Console clean. NOT checked: phone sizes (844x390 / 667x375), the Beat BENNY line live (computed, not seen), Lou LV6 in the panel (server data not reachable from the tool; formula checked).
 - **Don't:** put any 2D image inside a ViewportFrame; size things off RightColumn.Width when the real edge can be measured; make a tour step place its box only when it has a button.
+
+## 9 Dec ~13:55-14:40 UTC (worker: winter-gyms, sound job 2 after live v3465, saved v3487)
+- **Decision:**
+  - **Music right after PLAY:**
+    - Audio.StopMenuMusic keeps the title track playing until the first gym track is loaded and playing (at most 20 s). Then the two crossfade (1.2 s) and the Music group drops from 0.22 to 0.10.
+    - The first tracks a new player can start on (Radio[1], the Starter list's first, Music[1]) download while the title screen is up.
+    - The first track after PLAY starts at its drop: INTRO_SKIP in StartMusic, NIGHT DRIFT 85735197482652 → 12.5 s.
+  - **Volume in the music player:** opening the top-bar pill shows a kit card right under it: VOLUME, the kit slider with the gold kit handle, the percent.
+    - ScreenGui MusicVolume: DisplayOrder 58 (over Coach Dex's box), not IgnoreGuiInset, card BackgroundTransparency 0.05.
+    - It uses the same saved "music" setting as Settings and PAUSE.
+    - On a phone the pill stays hidden; the Settings slider is the phone's control.
+- **Reason:** founder, live v3465:
+  - "(6) the music player shows only prev/pause/next/genre, no volume slider";
+  - "(9) after PLAY ~17 s of total silence, then ~30 s near-silent".
+  - Measured in Play: the first gym track took ~2 s to load even in Studio (cached), so it takes longer live. NIGHT DRIFT's first 12.5 s sit ~8 dB under the rest (PlaybackLoudness ~45 vs ~130).
+- **Where:**
+  - ReplicatedStorage.Shared.Audio (StopMenuMusic, StartMusic INTRO_SKIP, end-of-module preload);
+  - StarterPlayerScripts.MusicPlayerClient (volume card block before the TrackChanged hookup).
+  - Backups: ServerStorage.Sound_Before9Dec (Audio_v3465, MusicPlayerClient_v3465).
+- **Checked (Studio Play):**
+  - PLAY → title track holds → gym track plays 0.6 s later at 12.5 s, crossfaded; group 0.22 → 0.10.
+  - In the card, a click on the bar went to 50% and a drag from the handle back to 100%.
+  - Shot: Screenshots/2026-12-09 sound job/music player volume card pc.jpg.
+  - Not checked on a live server.
+- **Don't:**
+  - make the volume card IgnoreGuiInset (the Studio mouse tool and the pill's AbsolutePosition use the inset space);
+  - put it under DisplayOrder 56 (Coach Dex's box covers it);
+  - fade the title track before the gym track plays.
