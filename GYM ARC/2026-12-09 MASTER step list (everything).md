@@ -10,13 +10,13 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 
 ## STEP 0: fix the live bugs, publish, verify
 **Bugs (from live play)**
-- [ ] Crunch Bench camera inside the wall/ceiling, player invisible
-- [ ] Camera goes through the roof near walls (pull-up, crunch)
-- [ ] Squat Rack: camera behind the posts; the bar points at the camera instead of across the shoulders
-- [ ] Flat Bench camera straight top-down (rep can't be read)
-- [ ] Pull-up seen through a window/wall, player tiny
-- [ ] Title screen camera half facing a brick wall
-- [ ] Stuck against a window after leaving a machine
+- [x] Crunch Bench camera inside the wall/ceiling, player invisible (v3412: cover test + frame boxes; v3427: crunch focus never under the floor, no 20-stud offset)
+- [x] Camera goes through the roof near walls (pull-up, crunch) (v3412: RoofCameraClient also stops at big walls / glass; ceiling had no holes)
+- [x] Squat Rack: camera behind the posts; the bar points at the camera instead of across the shoulders (v3412: front view from the open room, bar across)
+- [x] Flat Bench camera straight top-down (rep can't be read) (v3424: 3/4 at chest height, 30° down, body-fit zoom; 4'0" checked, 7'0" not)
+- [x] Pull-up seen through a window/wall, player tiny (v3412: camera stops at the Pro Gym glass; sweep: pull-up 14-15/15 body parts seen, no blocker; size = hold-3 body-fit zoom. Re-check live after the publish)
+- [x] Title screen camera half facing a brick wall (v3412: Shot1_XmasTree moved out to the yard; PLAY push-in patch = step 1)
+- [x] Stuck against a window after leaving a machine (v3412: MachineService freeExit = nearest free floor spot; live case not reproduced exactly)
 - [ ] Walking past a machine seats you (it put me on the Pull-Up Bar on the way to the Winter Yard)
 - [ ] "What will you train next?" auto-picks in 5 s with no way out → add "Walk around", no auto-pick
 - [ ] Store › Skins: TRY ON covers the Buy price
@@ -24,10 +24,10 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Plate picker shows on body-weight machines (Crunch, Pull-Up)
 - [ ] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs
 - [ ] STOP button stuck on screen after the tutorial set (founder found)
-- [ ] Thin Christmas decor pushing the camera
+- [x] Thin Christmas decor pushing the camera (v3424: 120 thin StarterGym.Xmas parts CanQuery off)
 **Small live details**
 - [ ] A floating black diamond-plate slab in the air near the crunch/pull-up corner
-- [ ] Ornaments / pendant lights clip into the camera near walls
+- [x] Ornaments / pendant lights clip into the camera near walls (v3424: DecorLensFade hides decor within 2.2 studs of the lens; pendants: PendantCameraFade)
 - [ ] Other players' name tags float inside the squat rack, over the bar
 - [ ] Two players overlapping on one bench
 - [ ] "GO TO SQUAT RACK" button still showing while you stand at the rack
