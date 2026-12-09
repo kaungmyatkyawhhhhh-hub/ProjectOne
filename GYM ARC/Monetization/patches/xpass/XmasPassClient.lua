@@ -55,7 +55,7 @@ end
 -- a reward's picture (our real items) and its short words
 local function rewardArt(r): (string, string)
 	if not r then return "", "" end
-	if r.cap then return (if r.cap == "premium" then CROWN_IMAGE else GRIP_IMAGE),(if r.cap == "premium" then "+20%" else "+10%") end -- (the tile is small: the full line is in the tip)
+	if r.cap then return (if r.cap == "premium" then CROWN_IMAGE else GRIP_IMAGE), (if r.cap == "premium" then "+20%" else "+10%") end -- (the tile is small: the full line is in the tip)
 	if r.unlock then
 		local item = Advent.ShopById[r.unlock]
 		return item and item.image or "", item and item.name or r.unlock
