@@ -1,0 +1,14 @@
+{
+ "source": "Gemini, 10 Dec 2026, from dipbelt_sheet.jpeg (studs, hip box 2.0 x 1.0; +X right, +Y up, -Z front)",
+ "triangleBudget": { "max": 3000, "target": 1840 },
+ "palette": { "pad": "#232325", "rim": "#141416", "stitch": "#D4AF37", "dring": "#E5BE46", "steel": "#B8C0C8", "steelDark": "#7E8790" },
+ "waistPad": { "outerWidth": 2.36, "outerDepth": 1.36, "frontOpening": 0.92, "backHeight": 0.86, "tabHeight": 0.56, "thickness": 0.06,
+   "rim": { "height": 0.045, "thickness": 0.075 }, "stitch": { "insetY": 0.095, "insetTabX": 0.07, "dash": 0.06, "gap": 0.04 } },
+ "tabPlates": { "width": 0.34, "height": 0.36, "thickness": 0.025, "xPatch": { "width": 0.20, "height": 0.22, "line": 0.015 } },
+ "dRing": { "width": 0.22, "height": 0.34, "bar": 0.055, "pitch": -8, "yaw": 12, "pos": [0.57, -0.02, -0.58] },
+ "chain": { "linksPerSide": 5, "bottomLinks": 1, "linkLength": 0.24, "linkWidth": 0.13, "wire": 0.042, "lowest": [0.0, -1.0, -0.76] },
+ "carabiner": { "length": 0.28, "width": 0.16, "wire": 0.04, "pos": [0.0, -1.08, -0.76] },
+ "platePin": { "length": 0.42, "diameter": 0.065, "eye": 0.11, "pos": [0.0, -1.24, -0.76] },
+ "plateCentre": [0.0, -1.38, -0.76],
+ "objects": ["WaistPad_Main", "WaistPad_EdgeRim", "WaistPad_GoldStitch", "TabPlate_L", "TabPlate_R", "XStitch", "DRing_L", "DRing_R", "Chain", "Carabiner", "PlatePin"]
+}
