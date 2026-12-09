@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: North Star stand viewer look switched OFF (north-star, v3552, URGENT)
+- **Decision:** `AuraStandClient` has the flag `VIEWER_LOOK = false`. With it off, the stand doesn't dress as the viewer and doesn't hook the viewer's character or attributes. The fixed body is back to its own hair, skin and face. The serpent smoothing and the 60% waist (v3550) stay.
+- **Reason:** owner on v3551: "found a bug, im stuck as this guy" (his hair on the giant stand body, can't get out).
+- **Cause (offline read, not Play-confirmed):**
+  - The 10 Dec code only cloned accessories ONTO the stand Mannequin; it never moved, welded or re-parented anything on the player.
+  - BUT the stand's prompt opens the Store, and `LimitedShop.avatarCopy` clones that Mannequin (now wearing the viewer's hair) as the preview body.
+  - The preview then takes over the camera (Scriptable, framed on the copy, dark studio lighting).
+  - So "me as the big black-shirt guy, can't get out" fits the preview stage that did not close or restore its camera. The likely trigger is an error in showOnStage / frameCamera / the RenderStepped pose on the new body: the copy has the viewer's accessories with double welds (our WeldConstraint + the Humanoid's auto AccessoryWeld).
+- **Where:** `StarterPlayerScripts.AuraStandClient` (VIEWER_LOOK), `Shared.UI.LimitedShop` (avatarCopy line 200, showOnStage 786, restoreCamera 859).
+- **Checked:** compiles; saved v3552. NOT Play-tested (owner rule).
+- **Don't:**
+  - Turn VIEWER_LOOK on again as it is. Rebuild it as a pure appearance-data clone made in its own model, and keep the shop preview's source separate from the stand.
+  - Leave a camera takeover without a pcall-protected restore.
+
 ## 10 Dec 2026: North Star serpent rides a smoothed anchor; the stand wears YOUR look (north-star, v3550)
 - **Decision:**
   - DragonAura places the coil on a smoothed root anchor (Y tau 0.25 s, XZ 0.05 s, yaw 0.12 s; snaps on show / spawn / > 12 studs) instead of the root's raw frame.
