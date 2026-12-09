@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale (founder: bench>=23 row>=20 curl>=22 deadlift>=26, tempo) | Since: 2026-12-09 06:19 UTC | Status: WORKING | Doing: patch rep range + measure 4'0"/7'0" + frame strips
 Holder: post-hof (LEGEND bar + titles + ladder) | Since: 2026-12-09 06:04 UTC | Status: DONE | Doing: saved v3389, Edit, Test* cleared, pedestal mock removed, not published. Next: gym-arc-rework-the-old-a
 Holder: store-pass-hero (store art r4: upload set + swap ids + card fill) | Since: 2026-12-09 05:56 UTC | Status: DONE (~06:03 UTC) (lock free, go: post-hof) | Did: 21 round-4 pieces uploaded from alt (no 403), ids swapped (ShopIcons, AURA_CARD/ANIME/ANIME9G, SKIN_CARD), render passes fill their cards + big left panel; Play-checked PC + phone, saved v3385, Edit, Test* cleared, not published
 Holder: ui-polish (lift HUD v3: STOP top-left, bottom plate strip, Kit 1131) | Since: 2026-12-09 05:43 UTC | Status: DONE (~05:56 UTC) (lock free, go: store-pass-hero) | Did: STOP (Quiet kit) + EXERCISE top-left, Space/ButtonB leave, AUTO REP + 2X EXP bottom-left, plates = one bottom strip (REMOVE left, 62 chips, sideways scroll, tap pop, need tag fits), stamina rises above strip, tutorial GO above strip, Kit TextStroke x2 fixed; tested bench/squat/leg press/dumbbell/treadmill PC + 844 + 667, fresh + late (12 plates); saved v3383 (not published), Edit, Test*/FreshPlayer cleared
