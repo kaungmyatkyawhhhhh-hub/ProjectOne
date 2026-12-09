@@ -1,4 +1,4 @@
-# 2026-12-09 Gym games played: HUD, reps, bodies, store, rebirth
+﻿# 2026-12-09 Gym games played: HUD, reps, bodies, store, rebirth
 
 Played in the Roblox PLAYER (not Studio) with the play-roblox skill, frame by frame (bursts of 15-30 frames for loading screens, cutscenes and reps).
 Shots: `gym_games_play_2026-12-09/<game>/`. Contact sheets, one per topic, in the same folder:
@@ -110,6 +110,7 @@ Muscle Legends' rebirth cutscene (~3 s): orbit camera, gold aura burst, "REBIRTH
 Played in the Roblox player as a returning player: 4'0", 0→172K EXP, Growth Spurt 1 went 0% → 41%. Shots are in `gym_games_play_2026-12-09/gym_arc/`; the side-by-side sheets are `vs_1_on_machine.jpg` … `vs_6_feel.jpg` (ours on top, the best competitor below).
 
 ### Bugs found (fix first)
+> **Update, same day:** the live game was v3291, an old build. B1 B3 B5 B9 B10 are fixed in v3412 and B2 in v3417 (both saved, not published). dup-systems is patching B4 B6 B7 B8. The flat bench top-down camera is still open. Replay live after the next publish.
 | # | Bug | Shot |
 |---|---|---|
 | B1 | **Crunch Bench camera is inside the wall/ceiling:** you see the roof and the void, and your player is invisible. After zooming in, plate racks still hide the body. | `ga_crunch_cam_bug`, `ga_crunch_cam_zoomin` |
