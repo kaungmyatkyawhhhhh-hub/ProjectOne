@@ -6,6 +6,19 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: Power-Lifters-style seated HUD details (ui-polish, v3549)
+- **Decision:** One small hand-made detail per piece, built from the founder-approved mock (Art/UIPolish/pl_details_10dec/) with its 3 fixes.
+  - **Plate rows:** a small real plate picture at the left (PlateArt.ImageFor, our own render). It has a clear edge so it never melts into a same-colour row: a darker copy of the same picture just behind it (the rim) and a tight dark shadow. The weight is centred in the room left. "x2" has its own fixed slot at the right edge, 30% of the row vs the weight's 42%. Locked rows show the kit lock and one plain "need" line (as before) instead of the picture. BAR FULL greys the picture.
+  - **Best:** the kit's star in front of the word, centred as one group, dropped if it doesn't fit.
+  - **Stamina bar:** the kit gloss overlay as a soft top shine (no notches: founder, they read as a ruler on phones).
+  - **Coins:** a rise counts up over 0.3 s with a quiet TabTick (35%).
+  - **Readout:** adding plates counts the LB up (0.25 s); a personal record (UIBus.PersonalRecord) shows a gold "NEW PR" in front of the LB for 2 s (TOO HEAVY keeps its red word otherwise; one word at a time).
+  - **Reduced Motion:** no count-ups (the numbers jump).
+- **Reason:** owner: "add some details to make the GUIs that we took from powerlifters look better ... make sure it doesnt look ai generated or awful".
+- **Where:** ReplicatedStorage.Shared.UI.PlateRack (makeRow: Art / ArtRim / ArtShadow, relabel layout, count slot, nudge homes re-read at rest; LoadBestRow star), MachineHud (readout lbState: count-up + NEW PR; LiftCard: gloss overlay, coin count-up). Backups: ServerStorage.PLDetails_Before10Dec.
+- **Checked:** compile check (loadstring) on both. No Play (owner rule).
+- **Don't:** add the 10% notches back; put "x2" back inside the weight's text box; draw rings around the plate picture.
+
 ## 10 Dec 2026: the top-left NEXT card is back (seated + walking); the top-bar coins pill opens the Store on COINS (ui-polish, v3544)
 - **Decision:** The top-left Growth Spurt / Alter card ("NEXT: IRON · 62%", its bar and "Needs ...") shows again. Seated: always (as before 9 Dec). Walking: whenever the right column isn't showing the same goal card, so there's always one NEXT card on screen and never two. The side buttons start under it (SideMenu: walking and seated). The top-bar coins pill is a button now: TopbarPlus' own hover / press / gamepad selection, a click, and the Store opens on its COINS tab (like the stamina card's green +).
 - **Reason:** owner (live v3532): "the top left growth spurt or alter thing that says like NEXT: IRON thing is not there"; "make it so that when they click on coins on topbar, it leads them to the store coins section".
