@@ -360,3 +360,16 @@ Holder: worker real-materials (every gym) | Since: 2026-12-06 21:40 UTC | Status
 Holder: funnels-fork live checks | Since: 2026-12-08 19:19 UTC | Status: DONE (~19:52 UTC) | Did: 5 live checks, fixed ROLL NOW over gold button + CANDY CANES order/overlap; saved v3296 (not published), Studio in Edit, Test* cleared; next: north-star
 
 Holder: worker dex-words (Dex words = real labels) | Since: 2026-12-06 22:54 UTC | Status: DONE | Doing: saved v2884 (words only); Studio in Edit; Test attrs clear; not published
+
+## Founder order 10 Dec late (owner): batch 1 + batch 2 = ONE publish
+After machines (batch 1 last hold, NOT ready) the lock goes, in this order, each passing 'lock free, go' to the next:
+1. great-xmas-event (local_15c2b566): Blizzard bells 0.8, Rush Hour off check
+2. coachdex-prompt (local_f47c4d08): trainer rolls from your best agency
+3. playtime (local_13f79145): gym buddy 1.5x + invite fix, daily quests + 7-day streak
+4. progress-bars (local_02e5f890): its batch-2 hold (if none, pass on)
+5. store-pass-hero (local_c1fb8e87): Store items once, '0/6 SET' text, 'Worth X · SAVE Y', VIP arrow, fair tags
+6. ui-polish (local_b9a052ed): Physique camera, STATS labels, PLATE SHOP + PUMP SHOP tiles, CORE tag
+7. gym-arc-funnels (local_0dfc9272): like prompt after PR / Growth Spurt
+8. north-star (local_25834997): pump veins from GS3
+9. dup-systems (local_d10ced77): merges + event spacing → sets 'READY TO PUBLISH'
+No Play tests. Patch, compile-check, save, Decisions entry, pass on.
