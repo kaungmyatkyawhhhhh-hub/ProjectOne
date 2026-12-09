@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (batch 2: Coach Lou distance, favorite timing, COACH DEX button/tip/SKIP, Physique subtitle) | Since: 2026-12-09 11:24 UTC | Status: WORKING | Doing: apply 5 patches, test, save
 Holder: great-xmas-event / christmas-saturday (founder step 0 batch 2: Gift Lift findable) | Since: 2026-12-09 11:14 UTC | Status: DONE (~11:30 UTC) v3455 saved, Edit, Test*/FastEvents cleared, not published; lock free, go: ui-polish | Did: gold beam on the pad, gold path + MEGA GIFT LIFT marker in join/lift (not during the tutorial), card 'Starts in m:ss' from 3:00 before, card tap = path for 2 min; JOIN prompt checked live
 Holder: loading-screen (batch 2: join GUI flash + SKIP cover) | Since: 2026-12-09 11:04 UTC | Status: DONE (~11:13 UTC) v3453 saved, Edit, Test* cleared, probe removed, not published; lock free, go: great-xmas-event | Did: cover waits for UI ready + HUD under the picture after SKIP, one fade; Roblox list/toolbar/chat off under the cover
 Holder: post-hof (pre-publish check of step 1 on v3447) | Since: 2026-12-09 10:56 UTC | Status: DONE | Doing: v3450 saved, Edit, Test* cleared, not published. Fixed blocker: new players' taps eaten by MenuBackground after the intro (REP did nothing). lock free, go: loading-screen (batch 2)
