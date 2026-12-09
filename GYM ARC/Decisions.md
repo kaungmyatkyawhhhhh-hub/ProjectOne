@@ -6,6 +6,31 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: wide early body fixed (k by F + spurt steps), Store safe exit, stand head 2.1x + classic face (north-star, v3554)
+- **Decision:**
+  - (1) `BodyService.WidthFactors` for players before Alter 25: f = 1 + k(F)(s - 1) + the monster part. k is blended Skinny -> Maxed by the drawn share F = `Muscles.DrawShare(x)`.
+    - F follows `Muscles.DrawKnots`: at each spurt / alter, F steps up just enough that the TORSO's visible girth / height (frame x stage-mesh girth / height; shoulders + chest depth) is not lower right after than right before.
+    - Within a stage F climbs at least half the curve's own climb. A25 = 1.
+    - The drawn muscle looks use the same DrawShare.
+  - (2) `LimitedShop` safe exit (11 edits, `Art/LimitedShop/safe_exit_10dec`).
+  - (3) Stand Mannequin:
+    - the head is x2.109 (1.316 -> 2.775 wide), so the shoulder span (6.66, muscle meshes on) is 2.4x the head;
+    - head attachments, OriginalSize and Pal Hair (re-fitted by HairAttachment) scaled with it;
+    - a `ClassicHead` (SpecialMesh Head) with the Roblox "Know-It-All Grin" face (rbxassetid://26424652) is welded over the hidden dynamic head (NpcService.ClassicFace's way).
+- **Reason:**
+  - Owner: "why am i so wide while i have 29.3k xp only". v3535's s x R / M from the 4'0" ratio widened every region with the full height.
+  - Founder: no ratio dip at a spurt.
+  - Owner: "im stuck as this guy" (the preview held the camera).
+  - Owner: "the guy face should be another face ... or is his head just small?" (shoulders were 5.06x the head).
+- **Where:** `Config.Muscles` (MeshGirth, FrameWidth, GirthRatio, StageHeights, StepRegions, DrawKnots, DrawShare), `BodyService.WidthFactors`, `Shared.UI.LimitedShop`, `workspace.Gym.NorthStarStand.Mannequin` (Head, ClassicHead, Pal Hair, attribute HeadFit).
+- **Checked:**
+  - All 4 scripts compile. DrawShare runs from a fresh Config copy.
+  - Widths <= the old max build at all 31 stages.
+  - Worst ratio after/before at a spurt: shoulders 0.9992, depth 0.9962 (only once F is capped at 1, A17+), arms 0.9825, legs 0.9946.
+  - NOT Play-tested (owner rule).
+- **Cost of the steps:** the drawn look runs ahead of the founder's curve: GS1 23% (10%), 6'0" 54% (25%), A5 66% (40%), A10 81% (60%); full look by ~A17 instead of A25. `Muscles.StepRegions = {}` turns the steps off (curve exact, 3-7% ratio dips at spurts).
+- **Don't:** go back to s x R / M. Don't hold the limbs' ratio with F steps: it pushes the full look to ~A12.
+
 ## 10 Dec 2026: North Star stand viewer look switched OFF (north-star, v3552, URGENT)
 - **Decision:** `AuraStandClient` has the flag `VIEWER_LOOK = false`. With it off, the stand doesn't dress as the viewer and doesn't hook the viewer's character or attributes. The fixed body is back to its own hair, skin and face. The serpent smoothing and the 60% waist (v3550) stay.
 - **Reason:** owner on v3551: "found a bug, im stuck as this guy" (his hair on the giant stand body, can't get out).

@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: north-star (batch: wide-body k(F)+spurt step, LimitedShop safe exit, stand head scale + face) | Since: 2026-12-10 UTC | Status: WORKING | Doing: Muscles/BodyService/LimitedShop/Mannequin (no Play, owner rule)
+Holder: north-star (batch: wide-body k(F)+spurt step, LimitedShop safe exit, stand head 2.1x + face) | Since: 2026-12-10 UTC | Status: DONE | Saved v3554, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: plates (black rim; it sets ready)
 Holder: north-star (URGENT: stand viewer-look OFF, owner stuck as stand body) | Since: 2026-12-10 UTC | Status: DONE | Saved v3552, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | ready to publish
 Holder: funnels (tutorial text fixes: device leave words, honest growth lines, future-you line) | Since: 2026-12-09 20:18 UTC | Status: DONE | Saved v3551 (on north-star v3550), Edit, Test* cleared, compile-checked, not published, not Play-tested (owner rule) | READY TO PUBLISH (founder)
 Holder: north-star (serpent up/down smoothing + stand shows your avatar, waist 60%) | Since: 2026-12-10 UTC | Status: DONE | Saved v3550, Edit, Test* cleared, not published, compile-checked, not Play-tested (owner rule) | not ready: lock free, go: funnels (tutorial text; it sets ready)
