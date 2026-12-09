@@ -4999,3 +4999,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Reason:** owner: "in leaderboard, dont display the LBs and instead display exp".
 - **Note:** the new Strongest store starts empty. It fills as players join: every player in a server is written each refresh. The MaxOut podium / record toasts still say LB (MaxOut* scripts are not this worker's to edit). The RANKS ladder stays in LB (it is the lift-rank system itself).
 - **Where:** StarterPlayerScripts.LeaderboardClient (expText, sort), Config/Leaderboards (Strongest sub, Format, StoreName), Server.LeaderboardService (valueOf Strongest, CACHE_STORE). Backup: ServerStorage.ExpBoards_Before10Dec.
+
+## 10 Dec 2026: HUGE coin pack scales like the others (v3547, creator-hub-ids)
+- **Decision:** `Monetization.PackMinutes.CoinsHuge = 580`. Every coin pack = its minutes x the buyer's CoinRate (coins EARNED a minute while playing; Robux packs, admin gifts, codes and offline rewards don't count; never the balance), with its fixed `coins` as the minimum. Minutes per Robux: Small 0.60, Medium 0.67, Large 0.72, Huge 0.83, so amount and coins per Robux both rise with size, and BEST VALUE (StoreClient honestBest, the real rate) lands on HUGE.
+- **Reason:** owner bug on live v3532: Small 252K, Medium 1.1M, Large 3.03M, Huge 80K with no BEST VALUE. HUGE was missing from PackMinutes, so it fell back to its fixed 80,000.
+- **Table (coins):** new (~60/min, floors) 2,000 / 9,000 / 25,000 / 80,000; mid (~1,500/min) 22,500 / 99,000 / 270,000 / 870,000; late/admin (~16,800/min) 252,000 / 1,110,000 / 3,020,000 / 9,740,000.
+- **Don't:** change Robux prices (owner's call), or add a coin pack without a PackMinutes entry.
