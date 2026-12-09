@@ -58,3 +58,19 @@ Phone 667x375: 7 bars or meters at once (growth, stamina, pump, talent, the weig
 - Phone 844x390: the column ends at y 320, and REP sits at 326-380.
 
 Mock files: `Art/UIPolish/machine_column_9dec/`. They are cut from real kit screenshots; the mock pieces carry some background at their edges, which the build won't have.
+
+## v2 (owner: "so many things became compact and it look so bad"): NOTHING SHRINKS
+![[Art/UIPolish/machine_column_9dec/01_v2_before_after_same_size.jpg]]
+- Pieces by importance on a machine:
+  1. REP;
+  2. weight card;
+  3. PUMP;
+  4. STOP;
+  5. plates (behind one tap);
+  6. AUTO REP;
+  7. RECORD LIFT (only when a record is possible).
+- Leave the lift screen: NEXT: PEAK card, STAMINA bar, Growth Spurt tile, TALENT, boosts row, Top Lifters, top tiles, BodyMap (phone).
+- Right stack at today's exact size, top to bottom: RECORD LIFT, weight card, AUTO REP, PUMP, REP (bottom-right thumb).
+- STOP + PLATES (a kit Blue button, STOP's size) sit left of REP, on REP's line.
+- PLATES opens today's rack (same size, same cards, REMOVE kept) left of the stack; tap again to close.
+- Fits: PC column top y 328 of 801. Phone 844x390 column top y 89 (limit 40), so everything fits at full size.
