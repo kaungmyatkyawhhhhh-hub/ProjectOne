@@ -34,5 +34,12 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 - [ ] Auras tab uses the new card design.
 - [ ] Gingerbread, Frost Titan, Zombie show EXCLUSIVE (Items, Store, Coach Dex).
 
+## North Star
+- [ ] The serpent follows smoothly, no fast up-down jumps.
+- [ ] The display stand shows YOUR own avatar in the North Star look.
+
+## PL GUI details (if approved)
+- [ ] Plate list, stamina/coins card, Reps/LB readout: small details look hand-made and clean, nothing cluttered.
+
 ## Tutorial (if the fixes make it in)
 - [ ] A fresh save: the tutorial says tap anywhere to rep, Space/STOP to leave; no REP/STOP/Record Lift text.
