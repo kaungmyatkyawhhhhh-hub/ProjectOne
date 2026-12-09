@@ -1,4 +1,6 @@
-# What to test in v3551 (READY TO PUBLISH)
+# What to test in v3552 (READY TO PUBLISH)
+
+**v3552 = v3551 + hotfix: North Star stand no longer touches your character (viewer look OFF, owner got stuck as the stand body).**
 
 **Publish v3551 (the Studio's current save), then shut down all servers.** Everything since the live v3532 is in it: v3534 EXP bank, v3535 slower look, v3536 one GUI scale, v3537 machines, v3541 premium plates, v3543 plate gates, v3544 NEXT card + coins→Store, v3546 EXP leaderboards, v3547 coin packs, v3548 auras + EXCLUSIVE, v3549 PL details, v3550 North Star, v3551 tutorial text.
 
@@ -40,7 +42,7 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 
 ## North Star
 - [ ] Lift, jump and sit with the serpent: no fast up-down jerks, no lag when walking.
-- [ ] The stand + shop preview wear YOUR hair / hats / face / skin on the big body and change after a swap; an animated head keeps the stand's face.
+- [ ] Walk to the North Star stand: you stay yourself; the stand shows its own hair/skin (viewer look is off for now).
 - [ ] The stand's waist looks slimmer (~60% of the shoulders).
 
 ## PL GUI details (v3549)
