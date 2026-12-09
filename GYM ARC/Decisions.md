@@ -4345,3 +4345,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Checked (Play):** ★5 save: tag "★5 LEGEND" gold; Flat Bench: gold shaft / black sleeves / gold caps; Bicep Curl: handle #E3B341, heads #24242A; Star Track ladder PC + TestPhoneSize 844x390 (fits, bars right); ceremony card text seen live. ★1 reset save: server + client 7'0" / Alter 15 / 880, bronze "★1", LegendBack card after the trainer roll. 0 script errors. Shots: `Screenshots/2026-12-09 LEGEND bar titles ladder/`.
 - **Spawn pedestal:** HELD (Starter Gym = owner hand layout). Mock placed at (-13, -34) only for shots, then removed; not in the place. Finding: it is NOT in the spawn's default view (spawn faces -Z, it sits ~60° left), and Benny stands in the sight line.
 - **Don't:** put a code-drawn plate behind the title words; paint dumbbell heads gold; drop early DataChanged events in ClientData again.
+
+## 9 Dec 2026: Full-range reps at every size, hold 2 (rom-scale, saved v3394, NOT published)
+- **Decision:** bench lockout over the shoulders, bar to the bottom of the pecs; row 75 -> 50 deg back angle; kid barbell (scale/1.4)^1.3 x 0.88; drive 0.45 s; lift camera ~2.1 body heights; LiftFramingClient also moves the lifter UP above the bottom plate strip (cap 0.18 of the screen).
+- **Reason:** founder: bench >= 23, row >= 20, curl >= 22, deadlift >= 26% of height at every size; 5 of 6 top gym games do full reps in ~0.6 s. The new plate strip hid a 4'0" deadlift bar.
+- **Where:** MachineClient (FEEL.Press, bars.kitScale, BenchPress, BarbellRow, lift camera fit), LiftFramingClient (freeBottom / currentUp). Backup: ServerStorage.RomScale2_Before9Dec.
+- **Checked:** Play 4'0" / 7'0": bench 23/24, deadlift 27/27, row 21/27, curl 29/32, squat 25/25, OHP 29/31. Frame sheet GYM ARC/Research/rom_2026-12-09/rom_frames_v3394.jpg.
+- **Don't:** shrink the bench bar clearance further (it touches the chest now); raise the drive past ~0.5 s without the economy check (each 0.1 s = ~9% fewer reps a minute).

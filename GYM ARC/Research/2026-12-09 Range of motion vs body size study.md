@@ -71,3 +71,19 @@ Remaining gap: bench at 4'0" (18%) and row (11%) are still a few points under 7'
 
 ### Top gym games (play study, 9 Dec)
 [[2026-12-09 Gym games played - HUD, reps, bodies, store, rebirth]] section 2: 5 of 6 top gym games show FULL range (bench chest → lockout, deadlift ~40% body drop, curl hang → shoulder, pull-up dead hang → chin over bar); only Muscle Legends is as small, hidden behind big popups. ~0.6-0.8 s per rep. So our next step is pushing every lift up to the real targets above (we're 3-7 points short at every size), not only matching sizes.
+
+## Hold 2 (9 Dec, v3394): full reps like the top gym games
+Founder targets at every size: bench >= 23%, row >= 20%, curl >= 22%, deadlift >= 26%, tempo up ~0.5 s / down ~0.6 s.
+
+| Lift | 4'0" v3377 | 4'0" v3394 | 7'0" v3377 | 7'0" v3394 |
+|---|---|---|---|---|
+| Bench | 18% | **23%** | 22% | **24%** |
+| Deadlift | 23% | **27%** | 25% | **27%** |
+| Barbell row | 11% | **21%** | 14% | **27%** (16% straight up, the rest toward the body) |
+| Dumbbell curl | - | **29%** | - | **32%** |
+| Squat | 25% | 25% | 25% | 25% |
+| Overhead press | 29% | 29% | 31% | 31% |
+| Leg press (feet) | - | 13% | - | 15% (joint angles 6 -> 102 deg knee; real sled travel ~25%: NOT fixed) |
+
+Changes: bench locks out straight over the shoulders, touches the bottom of the pecs; row back 75 deg (bottom) -> 50 deg (top); kid barbell `kitScale = (scale/1.4)^1.3 * 0.88` (min 0.4: 7'0" plates 88%, 4'0" 43%); the drive half 0.35 -> 0.45 s (a rep ~1.05 -> ~1.15 s: about 9% fewer reps a minute); the lift camera fits ~2.1 body heights (min 8) and LiftFramingClient lifts the lifter above the bottom plate strip (up to 18% of the screen on a phone).
+Frames: [[rom_frames_v3394.jpg]] (rom_2026-12-09/, PC + phone, bottom | top).
