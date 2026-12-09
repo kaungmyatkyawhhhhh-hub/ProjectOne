@@ -5005,3 +5005,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Reason:** owner bug on live v3532: Small 252K, Medium 1.1M, Large 3.03M, Huge 80K with no BEST VALUE. HUGE was missing from PackMinutes, so it fell back to its fixed 80,000.
 - **Table (coins):** new (~60/min, floors) 2,000 / 9,000 / 25,000 / 80,000; mid (~1,500/min) 22,500 / 99,000 / 270,000 / 870,000; late/admin (~16,800/min) 252,000 / 1,110,000 / 3,020,000 / 9,740,000.
 - **Don't:** change Robux prices (owner's call), or add a coin pack without a PackMinutes entry.
+
+## 2026-12-10 - AURAS tab on the kit card + Gingerbread / Frost Titan / Zombie EXCLUSIVE (v3548)
+- **Owner (live v3532):** "in items, the auras still use the old design. and also gingerbread should be EXCLUSIVE and frost titan should be EXCLUSIVE and zombie should be EXCLUSIVE".
+- **AURAS (TitlesClient):** tiles are Kit.Card (dark wash of the aura's colour, 3 px rarity edge, like the ITEMS tiles); picked = gold edge + soft gold UIShadow glow; detail panel is a Kit.Card. Removed: the thin-ring "???" circle + spinning spark loop, the round colour dot (now a small sparkles icon in the worn colour), the outlined benefit pill (now plain outlined text in the aura's colour).
+- **EXCLUSIVE:** `exclusive = true` on the 3 skins in Alters.Variants (rarity kept: it picks the card face). SkinsPanel (Inventory SKINS + Coach Dex): the kit's red Kit.SlantTag "EXCLUSIVE" replaces the rarity word; the locked bottom line says "Christmas event" / "Halloween event", no "LIMITED" line. Store: hero tag "EXCLUSIVE", red tag on their tiles, foot words "EVENT ONLY" (none of the 3 is on sale now).
+- **Don't:** show EXCLUSIVE twice on one card; bring back drawn rings/pills on aura tiles.

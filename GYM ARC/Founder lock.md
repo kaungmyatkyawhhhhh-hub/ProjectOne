@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: creator-hub-ids / create-products (coin packs: HUGE scales like the others, BEST VALUE on HUGE) | Since: 2026-12-09 20:09 UTC | Status: DONE | Saved v3547, Edit, not published, compile-checked, not Play-tested (owner rule) | lock free, go: winter-items-inv (founder: it sets ready to publish) | Did: Monetization.PackMinutes CoinsHuge = 580 (HUGE had none, so it stayed a fixed 80K)
-Holder: winter-items-inv (owner: AURAS tab new design + Gingerbread / Frost Titan / Zombie EXCLUSIVE) | Since: 2026-12-10 20:10 UTC | Status: WORKING | Doing: aura cards on the kit card, red EXCLUSIVE tag on the 3 skins
+Holder: winter-items-inv (owner: AURAS tab new design + Gingerbread / Frost Titan / Zombie EXCLUSIVE) | Since: 2026-12-10 20:10 UTC | Status: DONE, saved v3548 (Edit, Test* clear, not published, compile-checked, not Play-tested; next: ui-polish PL-GUI pass, it sets ready) | Done: aura cards on the kit card, red EXCLUSIVE tag on the 3 skins
 Holder: gym-arc-leaderboards (owner: leaderboards show EXP, not LB) | Since: 2026-12-09 20:07 UTC | Status: DONE | Saved v3546, Edit, Test* cleared, not published, compile-checked, not Play-tested (owner rule) | lock free, go: create-products | Did: TOP window + STRONGEST board show total EXP (1.2M EXP), not LB
 Holder: ui-polish (missing top-left NEXT: Growth Spurt/Alter card + top-bar coins opens Store Coins) | Since: 2026-12-09 20:03 UTC | Status: DONE | Saved v3544, Edit, not published | lock free, go: gym-arc-loading
 Holder: plates-vip (plate gate = top-bar total EXP, prices x1.5, PLATE SHOP card only when both met) | Since: 2026-12-09 19:59 UTC | Status: DONE | Saved v3543, Edit, compile-checked, not published, not Play-tested | lock free, go: ui-polish
