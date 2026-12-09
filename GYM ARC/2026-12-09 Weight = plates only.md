@@ -30,7 +30,7 @@ Every machine has one ladder of steps (`machine.tiers`, Config.Machines). The ba
 | 14 | MAX OUT / RECORD LIFT | Config.MaxOut (~108) | uses `UsableTier` for "YOUR MAX". |
 | 15 | Signs, Progress, Plate Forge screens | MachineSignsClient, ProgressClient, PlateForgeUI | read `UsableTier` for "can lift heavier" / previews. |
 
-## The fix (one rule, at the source)
+## The fix (one rule, at the source) — DONE v3359, tested in Play
 `Machines.IsReal(machine, index)` in Config.Machines:
 - **Barbells / sleds** (plates on sleeves): bar + pairs of plates, so (weight − bar) is a multiple of 10. The weight shown is always the plate total (PlateRack).
 - **Dumbbells:** real dumbbell sizes on a rack, multiples of 5 (100, 105, 110 ...).

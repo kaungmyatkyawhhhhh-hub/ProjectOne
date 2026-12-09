@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: worker plates-vip (owner: weight = plates only, no 101-104 lb steps) | Since: 2026-12-09 03:50 UTC | Status: WORKING | Doing: Machines.IsReal/RealTier, server rejects non-real picks, - / + off on bars, play test
+Holder: worker plates-vip (owner: weight = plates only, no 101-104 lb steps) | Since: 2026-12-09 03:50 UTC | Status: DONE | Doing: saved v3359 (real weights only, tested); next north-star
 Holder: dup-systems (talents removal, #12) | Since: 2026-12-09 03:44 UTC | Status: DONE (lock free, go: plates-too-heavy) | Did: talents removed, saved v3356, Edit, Test*/FreshPlayer cleared, not published
 Holder: store-pass-hero (slot 16e: Store tags -> kit art) | Since: 2026-12-09 03:30 UTC | Status: DONE (lock free, no successor) | Did: Store tags (DAILY DEAL -> 'DEAL · timer', 1ST BUY +2 ROLLS, MOST BOUGHT, +1 SLOT, BEST VALUE) now Kit.SlantTag flat kit art instead of code-drawn plates; code only, no upload; phone + PC checked; saved v3354, Edit, Test* cleared, not published
 Holder: store-pass-hero (slot 16d: revert round 3c pass art) | Since: 2026-12-09 03:29 UTC | Status: DONE (lock free, no successor) | Did: owner called the 3c render style ugly; 5 passes + Starter back to round 3b ids, saved v3352, Edit, Test* clear, not published
