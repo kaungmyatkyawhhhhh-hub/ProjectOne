@@ -156,6 +156,76 @@ Each one is one change to the loop. They reuse what we already have.
 - **Realistic timing:** fixes 1-5 are about 1-2 weeks of work. Read the numbers 3-5 days after each publish. If D1 and playtime don't move, more features won't help, and the next step is the first 3 minutes again.
 - **1k by Christmas is unlikely.** 1k in January is possible only if the numbers above are hit.
 
+## 6. Food and filming (owner add-on, 10 Dec)
+Owner: "winter arc have filming, food and we dont have those". He also described Power Lifters' and Winter Arc's calorie system (bulk over maintenance, fat gain, cutting). Then the founder (for the owner): **too complicated. Rank only the simplest food.**
+
+**How this was found:**
+- The vault has Winter Arc's food and filming from the 9 Dec playtest and the owner's shots.
+- The vault has nothing on Power Lifters' food. A web search found nothing either: public guides cover only the real-life Winter Arc trend and Gym League's food shop.
+- I did not join Power Lifters, because workers don't live-join now. Its system below is the owner's own description, not played.
+
+### a) Their food systems
+**Winter Arc (seen 9 Dec):**
+- **HUD:** two bars on the player card, FUEL (kcal, green) and PROTEIN (g, blue), plus a Stamina button. Buff chips sit at the bottom centre with timers, e.g. "Carb Loaded -10% stamina per rep 9:54".
+- **Drain:** every rep drains FUEL and PROTEIN.
+- **Penalty when low:** "Low protein - muscle growth 75% slower".
+- **Tutorial:** sends you to a café counter ("You need FOOD. Go to TONY") at minute ~3, and gives a free Whey into the hotbar.
+- **Robux items:** Chef's Meal 4 R$, Stamina Refill 2 R$, Physio Session 2 R$.
+- **Body:** body weight in kg rises per rep (60.8 → 61.7).
+- **Not seen in 4 min of play:** maintenance numbers, fat visuals, cutting.
+
+**Power Lifters (owner's description, not played):**
+- Above maintenance calories = bulk: faster muscle.
+- A big bulk also adds fat over time.
+- Under maintenance = you lose fat and some muscle.
+
+**For comparison, Silver's Gym (played 30 Nov):** a FAT 28% stat on the player card and "Body fat %" on its Stats screen.
+
+**How often you eat:** Winter Arc drains per rep, so a kid eats every few minutes of lifting. That's a constant chore (Winter Arc's tutorial "forces a long food detour by minute 3").
+
+### b) Their filming (Winter Arc FlexTok)
+- **On screen:** a big red REC button by the right thumb, a "REC 00:02" overlay while you lift, then "POST TO FLEXTOK".
+- **Followers:** a FOLLOWERS 0/100 bar top right is your first goal. The follower count shows on your name tag ("4,699 followers").
+- **Shop:** a Viral Boost (9 R$) is sold.
+- **What it gives the player:**
+  - a fantasy (gym influencer);
+  - a second number that only goes up;
+  - status others can see on your name tag;
+  - a reason to do heavy lifts in front of other players.
+- It's an in-game feed only: nothing leaves Roblox.
+
+### c) Simple GYM ARC versions (our rules: EXP and muscle never drop; one meter at most; simple)
+**Food: one EAT button = a timed growth buff.**
+- **Where:** an EAT button by the plate list on the machine HUD.
+- **What it does:** one tap buys a meal for coins → x1.5 EXP for 10 min, with a timer chip in the existing boost row. Eating again adds time, up to a 30-min cap.
+- **Price:** scales with your level (e.g. ~2 min of your current coin income), so it stays a coin sink at every stage.
+- **No calories:** no maintenance, fat, cutting or drain.
+- **We already have this as code:** `Config/Meals` has Protein Shake (60 coins, x1.2, 300 s), Chicken & Rice (90, x1.1 + regen, 600 s), Energy Smoothie and Coconut Water, sold at the Smoothie Bar and carts. So the change is:
+  1. put it where you lift;
+  2. one meal instead of four;
+  3. x1.5 for 10 min;
+  4. scale the price.
+- **Watch out:** the 16-item boosts inventory and the meals share names ("Protein Shake" is both), which the 4 Dec rework already flagged. Keep ONE food item.
+- **Impact guess:** coin sink + a small session nudge. CCU: ~0 by itself. **Cost S.**
+
+**Rejected: too complex (owner, 10 Dec).** The full calorie version: a calorie meter, a maintenance line, bulk speed, a fat layer on the body that grows on a big bulk, and cutting to remove fat (muscle never lost). It's realistic, but it means a second meter, a chore every few minutes, and a new body layer to model. Not built.
+
+**Filming: SHARE MY LIFT.**
+- **When:** at the moments worth showing (GROW, a new record lift, an alter, a Lift-Off win), a small SHARE button shows for ~8 s.
+- **What it does:** `CaptureService:CaptureScreenshot` takes the moment, then `CaptureService:PromptShareCapture` opens Roblox's own share sheet. The share carries launch data, so a friend who joins through it lands in your server.
+- **Gift:** both players get a gift: the sharer once a day, the friend on first join.
+- **No followers system, no in-game feed.**
+- **Optional later:** count successful shares as "fans" on the name tag (one number, only goes up). Only if share data says kids use it.
+- **Measure:** events `Share_Shown`, `Share_Tapped`, `Share_Joined`.
+- **Check before building:** which capture types `PromptShareCapture` accepts, and whether launch data works on all platforms.
+- **Impact guess:** brings new players from outside Home + co-play (a friend joining you). A small DAU gain (+1-3%) only if ≥2% of moments get shared. **Cost M.**
+
+**Where they rank** (added to the section 4 table as 6b and 7b):
+- Both sit below the top 5.
+- Filming helps more than food, because it brings in friends.
+- Food is the cheapest coin sink.
+- Neither is a minute 5-20 boredom fix by itself; the Lift-Off and the roll heartbeat are.
+
 ## Sources
 - Roblox, "Optimizing discovery" (June 2026): https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox
 - Roblox Discovery docs: https://create.roblox.com/docs/discovery and FAQ: https://create.roblox.com/docs/discovery-faq
