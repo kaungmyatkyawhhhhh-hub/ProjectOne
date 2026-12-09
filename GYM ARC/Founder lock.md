@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gym-arc-leaderboards (leaderboards sometimes don't load: Loading... until data, progressive publish, cache, board rebuilt if its gui is lost) | Since: 2026-12-09 19:23 UTC | Status: WORKING | Doing: patch LeaderboardService + WorldBoardsClient on v3529
+Holder: gym-arc-leaderboards (leaderboards sometimes don't load: Loading... until data, progressive publish, cache, board rebuilt if its gui is lost) | Since: 2026-12-09 19:23 UTC | Status: DONE | Saved v3530, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: boards never blank (Loading... until first good read, per-board publish, cache only when complete, gui rebuilt if lost); compile-checked, no Play test (owner rule)
 Holder: gym-arc-loading (join one fade + windows built on first open) | Since: 2026-12-10 UTC | Status: DONE | Saved v3529, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: HUD one fade with the cover + icons preloaded, windows build on first open, toasts after HUD, bar never goes back (compile-checked, no Play test, owner rule)
 Holder: post-hof (number format: >= 1M always short 1.0M/2.5B/1T/1.2Qa) | Since: 2026-12-09 19:15 UTC | Status: DONE | Saved v3528, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: every comma formatter -> Muscles.FormatExpShort(n, 3) at 1M+ (no Play test, owner rule)
 Holder: ui-polish (seated HUD details: reps pop, low-stamina pulse, plate pick click+nudge) | Since: 2026-12-09 19:14 UTC | Status: DONE | Saved v3527, Edit, Test* cleared, not published | lock free, go: post-hof (then gym-arc-loading, which sets ready to publish)
