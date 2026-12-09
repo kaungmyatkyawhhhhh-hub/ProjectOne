@@ -30,7 +30,7 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 ## Store, top bar, leaderboards
 - [ ] Clicking the top-bar coins opens Store > Coins.
 - [ ] Coin packs: Small < Medium < Large < Huge, Huge = BEST VALUE and the best coins per Robux.
-- [ ] Leaderboards show EXP (short, like 7.4Qa), not LB; they fill within ~30 s.
+- [ ] TOP (Tab) shows each player's top-bar EXP, highest first. STRONGEST boards say "Total EXP", show Loading... then players (new board starts empty and fills as players join). MaxOut podium + RANKS ladder still say LB on purpose.
 
 ## Items
 - [ ] Auras tab uses the new card design.
