@@ -113,3 +113,14 @@ The first and third are batch 1+2 issues, not batch 3.
   - the RANK UP card (3.5 s, 5 words) is missed by 88% of kids aged 7 and under: V8 fixes it;
   - the login streak card at join lands on the tutorial;
   - the tutorial guide arrow stays up during the GS1 cutscene.
+
+## Update: PR attempt real spec (plates-too-heavy, 10 Dec; code `GYM ARC/Patches/PRAttempt/PRAttempt.luau`)
+The built PR attempt already covers fixes (1), (4) and most of (2):
+- It starts only if `UIBus.MomentFree("PRAttempt", true)`, and it holds `TakeMoment` every frame while it runs.
+- It adds no new piece: the card's Reps line reads "LOCK IT OUT! N%".
+- It never fires in the first 3 min, the tutorial, or under Auto. It fires once per new plate tier, so at most 7 in the whole game (about 0-1 per 10 min).
+- A success leads to the existing NEW PERSONAL RECORD banner (TopClaim "Record"). At most 2 stings in 2 s and 1 flash.
+
+That is the sim's V5 behaviour or calmer, so **PR attempt: PASS as built**, with two checks left:
+1. **The perfect window must not open during an attempt.** PowerRing checks `UIBus.MomentBusy()`, and MomentBusy does NOT see a moment *claim* (`TakeMoment`). So the window can still open on the attempt's tap meter (two tap rules). Fix in lift-vfx's patch: skip the window while `not UIBus.MomentFree("PerfectRep", true)`, or while the player's `PRAttempt` flag is on, and for 2 s after a NEW PR.
+2. **RANK UP card vs the NEW PERSONAL RECORD banner on the same lift.** If LiftRankUp still opens its own card, fold the rank into the PR banner line (V8), or let it wait behind TopClaim "Record". plates-too-heavy should confirm which it does.
