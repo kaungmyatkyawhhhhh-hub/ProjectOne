@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (MOCK C on-machine HUD build + 6-item fix) | Since: 2026-12-09 16:25 UTC | Status: WORKING | Doing: right column plate list, pump badge, declutter; PC/844/667 shots
+Holder: ui-polish (MOCK C on-machine HUD build + 6-item fix) | Since: 2026-12-09 16:25 UTC | Status: DONE (~16:52 UTC) ready to publish | Doing: saved v3505, Edit, Test*/FreshPlayer cleared; right column + slim plate list, PUMP badge on REP, seated declutter; shots GYM ARC/Art/UIPolish/mock_c_build_9dec
 Holder: store-pass-hero (Coins tab: every coin pack + boost once, policy re-list, 1ST BUY art) | Since: 2026-12-09 16:11 UTC | Status: DONE (~16:24 UTC) (lock free, go: ui-polish) | Did: saved v3499, Edit, Test* cleared, not published
 Holder: north-star (North Star display body width, owner) | Since: 2026-12-09 16:07 UTC | Status: DONE (~16:25 UTC) v3495 saved, Edit, Test* cleared, cameras Classic/Classic, NOT published; lock free, go: gym-arc-store-pass-hero | Did: stand Mannequin + shop preview get the players' BodyShape widths (torso 2.53x head, arms on the shoulders)
 Holder: rom-scale (camera pivot fix, owner v3491) | Since: 2026-12-09 16:03 UTC | Status: DONE | Doing: saved v3494 (camera pivot stays on the lifter; Flat Bench start 3/4 from feet checked), Edit, Test* cleared, NOT published; lock free, go: north-star | Chain after: north-star -> gym-arc-store-pass-hero (Coins tab) -> ui-polish (HUD patch + Mock C, sets ready to publish, reports to founder)
