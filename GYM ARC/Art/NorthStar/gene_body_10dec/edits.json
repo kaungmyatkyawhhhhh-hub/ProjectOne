@@ -1,0 +1,18 @@
+[
+ {
+  "old_string": "local PUMPED = 1.04\n",
+  "new_string": "local PUMPED = 1.04\n-- (10 Dec, batch 3: gene rework, Contract in 'GYM ARC/2026-12-10 Gene rework - study + design.md') a gene's body: Genetics\n-- GeneById[id].body = { [group] = 0..1 } -> that group's muscles up to GENE_BODY bigger, times a fill ramp on the muscle's\n-- drawn look (barely at GS1, ~70% by GS4, full from 6'0\"); veins / goldVeins / sheen from GS4 (drawn look >= GENE_FROM)\nlocal GENE_BODY, GENE_RAMP0, GENE_RAMP1, GENE_FROM = 0.12, 0.10, 0.55, 0.38\nlocal GENE_VEIN, GENE_GOLD_VEIN, GENE_SHEEN = 0.25, 0.30, 0.12\nlocal Genetics = require(script.Parent.Config.Genetics)\nlocal function geneOf(self): any\n\tlocal id = self.style and self.style.gene\n\treturn if type(id) == \"string\" then Genetics.GeneById and Genetics.GeneById[id] else nil\nend\n"
+ },
+ {
+  "old_string": "\ttitan *= 1 + PUMP_SIZE * (if self.pumpAmt then (self.pumpAmt[id] or 0) else 0) -- (10 Dec: the pump, same way)\n",
+  "new_string": "\ttitan *= 1 + PUMP_SIZE * (if self.pumpAmt then (self.pumpAmt[id] or 0) else 0) -- (10 Dec: the pump, same way)\n\tlocal gene = geneOf(self) -- (10 Dec, batch 3) the gene's shape offset on this muscle's group, by fill\n\tlocal gb = gene and gene.body and muscle and gene.body[muscle.group]\n\tif type(gb) == \"number\" and gb > 0 then\n\t\ttitan *= 1 + GENE_BODY * gb * math.clamp((math.min(g, 1) - GENE_RAMP0) / (GENE_RAMP1 - GENE_RAMP0), 0, 1)\n\tend\n"
+ },
+ {
+  "old_string": "\treturn math.max(monsterT(id, g), if self.pumped and g >= 1 then VEIN_PUMPED else 0, pv)\n",
+  "new_string": "\tlocal gene = geneOf(self) -- (10 Dec, batch 3) Freak Density / the Mythics: veins from GS4\n\tlocal gv = if gene and gene.veins and math.min(g, 1) >= GENE_FROM then (if gene.goldVeins then GENE_GOLD_VEIN else GENE_VEIN) else 0\n\treturn math.max(monsterT(id, g), if self.pumped and g >= 1 then VEIN_PUMPED else 0, pv, gv)\n"
+ },
+ {
+  "old_string": "\t\tovergrow = source:GetAttribute(\"Overgrow\"), -- (5 Nov: LOPSIDED LEGEND, TalentService) the group that grows past max\n\t}\n",
+  "new_string": "\t\tovergrow = source:GetAttribute(\"Overgrow\"), -- (5 Nov: LOPSIDED LEGEND, TalentService) the group that grows past max\n\t\tgene = source:GetAttribute(\"Gene\"), -- (10 Dec, batch 3) the gene id (server, dup-systems); nil = Baseline\n\t}\n"
+ }
+]

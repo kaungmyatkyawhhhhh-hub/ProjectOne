@@ -33,3 +33,11 @@ Source: `GYM ARC/2026-12-10 Gene rework - study + design.md` section 2. Applied 
 | Celestial Genome | all +6% | shoulders x1.10 | sheen: skin 12% toward #FFF1C9 from GS4 |
 
 Monster veins stay up to 1.0, PUMPED 0.4, pump veins 0.35, so gene veins never top them.
+
+## Update after the Contract (c0548e02): built on its exact fields
+- `style.gene` = Player attribute `Gene` (server). `Genetics.GeneById[id].body[group]` (0..1) x GENE_BODY 0.12 x fill ramp (drawn look 0.10 -> 0.55) multiplies the size in `currentShown`. Strength 1 = +12%.
+- `veins` -> 0.25 from GS4 (drawn look >= 0.38); `goldVeins` -> 0.30 (still skin-coloured: the vein channel is geometry only).
+- `sheen` -> skin 12% toward warm white-gold from GS4: done at the hold through the skin repaint (`skinKey = nil`), after checking how StyleFrom refreshes on a `Gene` change.
+- Width: nothing for north-star. The gene's `frame` goes through the existing `Genetics.ShoulderWidth(frame)` in BodyService (dup-systems sets `genetics.frame`).
+- The per-gene table above is replaced by the Contract's `body` values.
+- Draft edits: `edits.json` (applies after the batch-2 pump veins).
