@@ -178,3 +178,35 @@ The new list is a bit less generous on average and never punishes. Every pace si
 - Run the revenue sim (robux-revenue-sim) with free supply ~3/h against today's ~0.8/h.
 - A pure "more free = fewer sales" read would cut sales. The 14 Oct history says the opposite (sales were high when rolls were plenty).
 - If the sim disagrees, raise ONLY the coin roll price (#3) above 8,000. The coin-pack sizes are fixed (owner rule, 29 Oct: "make the coins fixed values") and never change; the packs then simply buy fewer rolls, which is fine. Keep #1 and #2: they are the habit.
+
+## Contract (dup-systems, 10 Dec; every batch-3 step builds on these exact names)
+**Save (server, `data`):**
+- `data.genetics.gene`: gene id string, e.g. `"TitanFrame"`. Always set after load: new players get `"Baseline"`, old saves are converted once.
+- `data.genetics.grades / frame / bodyType / overall`: kept for old readers. After conversion: grades all `"B"`, `frame` = the gene's `frame`, `bodyType = "Standard"`, `overall = "B"`. Don't build new UI on them.
+- `data.geneticsOld`: the pre-rework genetics table (undo / support). Never read in gameplay.
+- `data.genePity = { leg = n, myth = n }`: rolls since the last Legendary+ / Mythic, reset on a hit (a Mythic resets both). Replicated like other data keys.
+- `data.freeReroll = true` after conversion: the one free NEW GENES roll.
+- `data.dnaTokens`: unchanged. 1 token = 1 roll.
+
+**Config (`ReplicatedStorage.Shared.Config.Genetics`):**
+- `Genetics.Genes`: list in display order (Common first).
+- `Genetics.GeneById[id]` = {
+  - `id` (string), `name` ("Titan Frame"), `rarity` (a `Theme.RarityColor` key: Common / Uncommon / Rare / Epic / Legendary / Mythic);
+  - `chance` (percent, e.g. 0.65; all 16 sum to 100);
+  - `mult = { all = number?, groups = { [groupId] = number } }`. Muscles.Groups ids: Chest, Back, Shoulders, Arms, Core, Legs. A listed group uses its own value, others use `all`, else 1. Never multiplied together;
+  - `frame` (`"Standard"` | `"Wide"` | `"VTaper"`): shoulder width through the existing `Genetics.ShoulderWidth(frame)` (1.0 / 1.05 / 1.10);
+  - `body = { [groupId] = 0..1 }`: north-star's per-group shape offset strength (multiplied by that group's fill);
+  - `veins` (bool): visible veins from GS4 (Freak Density, Mythics);
+  - `sheen` (bool): gold-white skin sheen from GS4 (Celestial Genome; Myostatin gets faint gold veins = `veins` + `goldVeins = true`);
+  - `line` (short text for the card: "Chest x1.15") }
+- `Genetics.Rarities`: list `{ id, chance }` (totals: Common 55, Uncommon 25, Rare 13, Epic 5.5, Legendary 1.3, Mythic 0.2).
+- `Genetics.Pity = { Legendary = 60, Mythic = 200 }`: Legendary+ is guaranteed on roll 60, Mythic on roll 200.
+- `Genetics.GeneOf(genetics) -> gene` (Baseline if missing); `Genetics.GetMultiplier(genetics, muscleId)` reads the gene when `genetics.gene` is set.
+
+**Gene ids (exact):** Baseline, DenseChest, SturdyLegs, PeakBiceps, WideClavicles, Washboard, WideLats, TreeTrunks, BarrelChest, FastTwitch, Silverback, Mesomorph, TitanFrame, FreakDensity, Myostatin, CelestialGenome.
+
+**Remotes / events:**
+- Rolling stays the existing Genetics reroll action (PlayerData.RerollGenetics). Its result adds `gene`, `rarity` and `pity` for ui-polish's spin.
+- Legendary+: one server chat line, sent to all clients as PlayerEvent `"GeneChat"` with `{ name = player.DisplayName, gene = id }`; the client shows it in RBXSystem.
+- Player attribute `"Gene"`: set by post-hof from `data.genetics.gene`.
+- Analytics: `Gene_Rolled` (field = rarity), `Gene_PityHit` (field = "Legendary" | "Mythic").
