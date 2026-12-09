@@ -81,3 +81,32 @@ First upload of the same cards (opaque square, unused): 124852022301475, 7263716
 Play check tip: workspace TestExisting = true skips the tutorial's Store lock (the client UIBus override from execute_luau does NOT reach game scripts: separate sandbox). TestPhoneSize must be a Vector2 (844, 390).
 
 **REVERTED 9 Dec (v3352):** owner: "these type of style look ugly" (the 3c lit/floating-bar style). All 6 keys are back to the round 3b ids (the 'old' column above). Don't use the 3c style again.
+
+## Round 4 (9 Dec, gemini_s2 set on the 2X EXP look; saved v3385, not published)
+Owner/founder: "2X EXP (blue glow, flex, big in the card) is the target look ... full set, same style". Uploaded from the alt, no 403.
+
+| key | new | old (revert) |
+|---|---|---|
+| pass_auto_rep | 97462444899433 | 118322981429415 |
+| pass_2x_exp | 131067214200921 | 70933601519994 |
+| pass_pumped | 74973146557667 | 97439673282842 |
+| pass_2x_coins | 110070667032617 | 80981569092933 |
+| pass_bundle_auto_2x | 86351772534492 | 102640125832023 |
+| pass_aura_pack | 127509317959628 | 91967748494138 |
+| product_starter_pack (512) | 71329045373275 | 80711846745949 |
+| product_premium_pack (512) | 117880388062619 | 107902506720399 |
+| aura Inferno | 122851464439927 | 115523417007247 |
+| aura BloodMoon | 95395430910260 | 129593926840948 |
+| aura Void | 122517848509733 | 89903993132727 |
+| aura Neon | 101587918420739 | 72562123305539 |
+| aura Galaxy | 137420632449963 | 131671386536705 |
+| aura Royal | 87293738535628 | 137698215042060 |
+| aura NorthStar | 78949783980427 | 93607477259432 |
+| skin Inferno | 100983068841764 | 82900521369571 |
+| skin Frostbite | 79280639481520 | 105146418553543 |
+| skin BlackMarble | 116392075663245 | 119758193320827 |
+| skin Patina | 94926936639269 | 114046142107958 |
+| skin RoseGold | 136761011803019 | 125446867907753 |
+| skin Zombie | 85255997212449 | 74796674771690 |
+
+Code (StoreClient): dressPass12 `fill4` = the 6 RENDER12 passes fill the card width from the top down to the name rows (top-anchored crop of the 1024 art, no words over the art); the old card Art is hidden on those (it overflowed 9 px above the card); `BLEED4` = those passes get heroBleed (big left panel), Starter/Premium get fullBleed. Aura ids swapped in AURA_CARD / ANIME / ANIME9G (x3 each), skins in SKIN_CARD. Patch: gemini_s2/patch_r4.lua.
