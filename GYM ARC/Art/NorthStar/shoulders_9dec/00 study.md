@@ -27,3 +27,9 @@ Founder read of the shot: the black-shirt torso is narrow at the top and the arm
 - **Order:** DragonAura steps on RenderStepped, as do StandV6Client and the LimitedShop preview that pose the body. The order is undefined, so the shoulder drape can trail the torso by one frame (jitter on a floating / bobbing body).
 - **Not the cause:** the drape idle terms are slow (0.13-0.37 Hz) and every rate uses dt.
 - **Plan:** near rigs every frame while LOAD allows (phone budget kept); low-pass the head target (~14/s) so a re-measure eases in; run the step after the posing scripts (BindToRenderStep late priority, checked in Play); 60 fps clips before | after (rest, surge in/out, walking, on a machine).
+
+## Game references measured (top-games play session, 9 Dec; `GYM ARC/Research/gym_games_play_2026-12-09/`)
+- **Gym League Diamond** (`gym_league/gl_diamond_z.jpg`): delts ≈ 2.3× the head width each side-to-side span. The traps rise straight to the jaw (no neck shows), waist ≈ 60% of shoulder width (shoulder:waist ≈ 1.7). The delt is a big round cap that hangs OVER the arm top: the outline goes head, trap slope, delt dome, then the arm drops from under the dome. No step anywhere.
+- **Gym Star "Rock":** traps up to the ears, arms wider than the head.
+- **Power Lifters LIMITLESS:** a very wide body with muscle bumps everywhere.
+- **Targets for our max body:** the trap line reaches the jaw corners; delt caps overhang the arm (the arm starts under the cap); bi-delt span ≥ 3.2 head widths; shoulder:waist 1.7-2.0.
