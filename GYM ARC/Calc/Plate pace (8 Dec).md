@@ -100,3 +100,30 @@ Source: `plate_reward_gaps.py` and its `_results.txt`.
 - A visible reward comes at least every 0.2–2.4 min.
 - A new plate comes every 2–26 min.
 - In the early game, GS1–6 come every 2–5 min, with a weight unlock about every 35 s.
+
+## 9 Dec: real weights only (plates-too-heavy, v3359), what it costs in EXP
+Read-only check on v3359's Config: `Machines.IsReal` / `RealTier` over all 113 lifting machines. I compared the EXP a rep at the real step you lift with the EXP at your max step, averaged over all steps.
+
+**First 30 min and Growth Spurts: no change (0%).**
+- Every pre-plate step is already a real weight on 111 of 113 machines.
+- The only exceptions are the strongman **KegToss** (15 of 26 base steps odd, 15–120 lb) and **StoneRearFly** (14 of 26, 24–150). On those two, a lifter between real weights gets about 20% less EXP a rep.
+- Both machines open late, after GS5, and are 2 of about 15 machines a muscle group can use. So GS1–GS6 and the first 30 minutes are unchanged.
+
+**Plate phase: about 13% slower on average, up to 36%. That's over 5%, so a fix is needed.**
+- Plate EXP now climbs ×1.9 a tier, about +5% a step, so dropping 1–4 steps to the real weight below costs 5–20%.
+- Average EXP share is 0.867. Gem one-stack machines (GemHipThrust, GemLegCurl, GemTricepPushdown …) sit at 0.64–0.65; PL dumbbells at 0.77.
+- In the sim, that turns the 76 min to 240 LB into about 90 min (≈ +18%; the share compounds through the level slow-down).
+
+### Proposal: EXP a rep follows the weight on the bar, not the step index
+When the server lifts real step `r` below your max step `u` (r < u):
+
+`gains = tiers[u].gains × tiers[r].weight / tiers[u].weight`
+
+In words: you earn the EXP of your strength level, scaled by how much of your max is actually on the bar (100 / 103 = 97%).
+
+- **Result:** plate-phase share goes from 0.867 to **0.981** on average (worst 0.926 GemHipThrust). The pace is back within ~2% of the table above.
+- **The same rule fixes KegToss / StoneRearFly**, because it applies to every step.
+- **Lighter loads still give less.** A player who loads less than their max on purpose gets proportionally less, so heavier still means more EXP. A load that is real but heavier than any unlocked step can't happen (`UsableTier` caps it).
+- **Where:** one place, the server rep (MachineService lift → `Gains.PerRep(data, machine, tierIndex, …)`). Pass the max step `u` (from `UsableTier` before the `RealTier` snap) and swap `tier.gains` for the line above. The client preview (MachineClient ~3653, ProgressClient ~333) should do the same so the shown +EXP matches.
+- **Saves:** no save field changes.
+- **Not done:** Studio not touched (lock). Owner of the change: plates-too-heavy (MachineService) or me, whichever the founder picks.
