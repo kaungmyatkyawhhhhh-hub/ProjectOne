@@ -4438,3 +4438,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - **Decision:** only Bar machines get the plate strip. Stack machines (body-weight and stack) keep BW with - / +.
   - **Checked:** in Play, the Crunch Bench showed BW with - / + and no strip.
 - **Seen, not fixed:** after the tutorial's auto-leave from the bench (with reps fired by MCP), the machine HUD's STOP stayed on screen and the next machine prompt didn't take. This may be a test artifact; check it with real taps.
+
+## 9 Dec: owner's step order after live play (one step at a time, owner says continue)
+- Decision: Step 0 = finish the live-play bug wave, publish, gym-games-study replays live. Step 1 = first 5 min (bench cam, no auto-seat, PLAY camera move, number curve, body grows each set). Step 2 = middle game (Benny wall logging, PR moment + set summary, Growth Spurt prize + own avatar in Physique). Step 3 = session length (auto-train, server event 10-15 min, Gift Lift intro/meter/payout + brighter night yard, long goal on display, muscle glow per rep). Step 4 = money + likes (Plate Shop buy, store clean-up, like prompt after PR/GS, invite). Step 5 = ads only after D1 >= 10% and 5-min >= 45%. Step 6 = genes/random layer + big join event.
+- Reason: owner, 9 Dec, via gym-games-study chat ("lets do step 0 ... ill say when to continue"). Full research: Research/2026-12-09 Everything left from live play.md + Why their games work and what we lack.md.
+- Where: all GYM ARC work; workers hold prepared patches offline until the owner's go.
+- Don't: start a step before the owner says continue; publish without the owner's OK.
