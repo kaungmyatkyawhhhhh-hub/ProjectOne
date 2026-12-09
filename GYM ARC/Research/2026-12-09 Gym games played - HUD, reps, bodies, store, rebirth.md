@@ -103,3 +103,45 @@ Muscle Legends' rebirth cutscene (~3 s): orbit camera, gold aura burst, "REBIRTH
 3. **The rebirth screen à la Winter Arc** (real lifts + a boss, 4 "what's new" cards, KEEP vs RESET), then a 3-s cutscene and something new right away (Muscle Legends).
 4. **Status others can see:** rank title plates over heads (Power Lifters LIMITLESS), the plates loaded on your bar, top bodies with shoulders ≈ 2.3× head and waist ≤ 60% of shoulders.
 5. **While lifting, the screen is the body:** hide the left menus, one big REPS · KG readout, muscles + % under the player, a weight picker in one strip. In the store: 2 hero render cards + a row of medallion cards, Gift on every pass.
+
+---
+
+## GYM ARC played the same way (live game, 14:00:03-14:08:44, ~9 min)
+Played in the Roblox player as a returning player: 4'0", 0→172K EXP, Growth Spurt 1 went 0% → 41%. Shots are in `gym_games_play_2026-12-09/gym_arc/`; the side-by-side sheets are `vs_1_on_machine.jpg` … `vs_6_feel.jpg` (ours on top, the best competitor below).
+
+### Bugs found (fix first)
+| # | Bug | Shot |
+|---|---|---|
+| B1 | **Crunch Bench camera is inside the wall/ceiling:** you see the roof and the void, and your player is invisible. After zooming in, plate racks still hide the body. | `ga_crunch_cam_bug`, `ga_crunch_cam_zoomin` |
+| B2 | **Store › Skins: the TRY ON button covers the Buy price** ("Buy ⏣ 1…"). | `ga_store_skins_tryon_bug` |
+| B3 | **The camera goes through the roof** when zoomed out near walls (pull-up bar, crunch area): you see the roof's underside and wall tops. | `ga_cam_roof`, `ga_pullup_cam` |
+| B4 | **You get yanked onto machines:** walking toward the Winter Yard door put me on the Pull-Up Bar, and after a full set the "What will you train next?" picker auto-picks in 5 s. A kid who wants to explore or see the event can't. | `ga_stop_picker_frames`, `ga_pullup_cam` |
+| B5 | **The Squat Rack stands against the wall, camera behind the rack:** the rack's posts cover the body; the bar points at the camera instead of lying across the shoulders. | `ga_squat_hud`, `ga_squat_rep_crop` |
+| B6 | **Mega Gift Lift (the Christmas showpiece) shows no prompt, timer or meter** when you walk up to it from the path. | `ga_gift_lift_noprompt` |
+| B7 | **Name tags hide the event banner at spawn** ("Swagger" sits on "CHRISTMAS STRONGMAN"). | `ga_spawn_hud` |
+| B8 | **Body-weight machines (Crunch, Pull-Up) still show the 45/25 LB plate picker.** | `ga_crunch_cam_bug` |
+| B9 | The character stayed stuck against a window after leaving a machine until I jumped. | `ga_floating_slab` |
+| B10 | The title screen camera looks half at a brick wall. | `ga_title_wall` |
+
+### Topic by topic: us vs them
+| Topic | GYM ARC now | Best competitor | Gap |
+|---|---|---|---|
+| 1 On-machine HUD | Plate picker on the left, machine card (45 LB, "Train CHEST to lift 65 LB"), Pump bar, stamina, big REP with xN combo, a set bar "0/5 REPS" on top. The side menus hide. **Strong, as good as or better than the others.** | Gym League: REPS · KG in one line, muscles under the player | The camera on 3 of 4 machines is bad (top-down bench, behind the rack, inside the wall). The HUD is fine; the **camera** is the problem. |
+| 2 Rep range | Bench: top-down, so the movement is hard to see. Squat: real depth (frames 1-2 go down) but behind the rack posts. Pull-up: real chin-to-bar, but tiny and seen through a window. | Gym League / Power Lifters: side camera, full bar path | Fix the camera per machine (side 3/4 view, the player fills ~40% of the screen) before touching the anims. |
+| 3 Big bodies | My 4'0" body stays small and glowing; the only big body on screen was the Benny NPC. Physique shows grey mannequins, not your avatar. | Gym Star / Gym League: huge players walk around; you see your own body in the menus | Show your OWN body in Physique (a viewport) and give a "before → after" height. |
+| 4 Store | Richest store of the 6 games: Passes/Auras/Skins/Boosts/Coins, render cards, Gift on every card, "Separately 498", MOST BOUGHT, daily deal. | Winter Arc hero card; Power Lifters gene rolls | The same item is shown twice (detail panel + big centre card). Code-drawn pills ("1ST BUY +2 ROLLS", "0/6 SET", "DAILY DEAL"). Skins show a texture circle (thin-ring circle) instead of a body wearing it. B2. |
+| 5 Rebirth (Growth Spurt) | A nice idea: train all 6 muscles to 100% (the Physique S/A/C/D grades). The Growth Spurt panel only lists "Core: Crunch Bench GO". | Winter Arc: what you KEEP vs RESET plus 4 "what's new" cards; Power Lifters: the gene roll | The panel shows **no reward**: no height gain, no Beach Gym preview, no cutscene promise. Two different %s (38% physique vs 37% spurt) confuse. |
+| 6 Feel | "FIRST REP! YOU GOT STRONGER", coin burst, +EXP numbers, CRITICAL x3, "Great set!" with golden swirl, Pump x2. Good juice per rep. | Power Lifters: event fly-over + JOIN; Gym League: rebirth cutscene | No intro after PLAY (it cuts straight to a busy HUD). The free gift timer hit 0 and paid out silently (a few coins, timer reset to 4:52, no popup). The event has no live HUD. Night in the yard is very dark. |
+
+### What we already do better
+- On-machine HUD and per-rep juice (combo, critical, pump, coins, EXP), better than Muscle Legends and Gym Star.
+- Store breadth and art quality (render cards, Gift, anchoring).
+- Physique grades (S/A/C/D per muscle) are a clearer goal than any competitor's stats screen.
+- The map is the most decorated (Christmas gym, Winter Yard).
+
+### Top 5 for GYM ARC from this comparison
+1. **Machine cameras** (B1, B3, B5 + the bench top-down): one side 3/4 camera per machine that never enters walls. This blocks "rep range" work, since you can't see the reps.
+2. **Stop forcing machines** (B4): the picker gets a "Walk around" choice and no auto-pick; walking never seats you.
+3. **Growth Spurt shows the prize:** your body now vs after (height +x"), the Beach Gym card, and what you keep. Use your own avatar in Physique.
+4. **Event you can see:** the Mega Gift Lift needs a prompt + meter + timer on the HUD, like the Power Lifters Sled Push ring.
+5. **Store clean-up:** one hero item (not twice), kit art instead of pills, skins shown on a body, fix the TRY ON overlap (B2).
