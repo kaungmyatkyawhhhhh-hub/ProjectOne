@@ -4826,3 +4826,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** a phone / touch; the Gift Lift FrostFX shake and Titan Serum shake stay (not machine lifting); GrowthFX GROW cutscene stays (pressed by the player, not during a set); the Winter Yard lane walk still follows the body like walking.
 - **Don't:** add camera moves on lifting moments without the switch; add top-level locals to MachineClient (at the 200 limit).
 
+
+## 2026-12-10: Store ribbons no longer flicker + OTHER SHOPS footer removed (store-pass-hero, saved v3519, NOT published)
+- **Decision:** Kit.Slab's fit (UIScale "Fit12" on the tag's words) now measures ONCE at scale 1, a frame after the box / words / text size change, then holds the scale. Its own scale change never starts another fit. The Store footer (OTHER SHOPS + COACH DEX › + PUMP SHOP ›) is off (`refreshPumpLink`: `on = false`); the shops themselves are unchanged. When the taller PC grid turns the COLLECTION shelf on, the cards are squeezed into the height under it (they used to be only pushed down, which cut the bottom row in half).
+- **Reason:** owner: "this most bought text size keep changing very fast", "this text too" (1ST BUY +2 ROLLS), EXCLUSIVE red ribbon too; "we should remove coach dex and pump shop in store". Cause: the fit re-ran on every content-size change, and its new scale changed the content size, read a frame stale, so overflowing tags saw-toothed between ~0.92 and 0.96 (1ST BUY 79 changes in 10 s, MOST BOUGHT 30 in 4 s).
+- **Where:** ReplicatedStorage.Shared.UI.Kit (Kit.Slab `shrink`), StoreClient `refreshPumpLink` + collection shelf `layoutCards` wrapper.
+- **Checked:** 10 s per Store tab in Play: every tag 0 Scale / 0 TextSize changes (MOST BOUGHT, 1ST BUY, EXCLUSIVE, timer, BEST VALUE, +1 SLOT, 4TH SLOT), also the HUD tags (2X EXP 15 MIN, PREMIUM, +1/+5 LVL, JOIN GROUP, FREE); 844x390 with TestTextCap: 14 tags, 0 changes. Shots of all 5 tabs at PC + 844: `Screenshots/2026-12-09 store real renders/r8_ribbons_footer/`.
+- **Don't:** re-fit a Kit tag on AbsoluteContentSize changes; animate a tag's size except via a UIScale on the whole ribbon.
