@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: WORKING | Doing: apply LEGEND patch, save, Play-test 3 saves
 Holder: dup-systems (talents re-test: pick screen + one rep) | Since: 2026-12-09 04:43 UTC | Status: DONE (lock free, go: post-hof) | Did: MachineService talents() leftover fixed (reps errored), pick screen + reps verified in Play, saved v3368, Edit, Test*/FreshPlayer cleared, not published
 Holder: worker plates-vip (owner: brown held dumbbells; plate EXP share fix) | Since: 2026-12-09 04:27 UTC | Status: DONE (saved v3367, Edit, Test* cleared) | Did: held dumbbell heads black steel + tier ring; EXP = max gains x weight share; play tested
 Holder: ui-polish (lift HUD right stack v2-A + goal-line fix) | Since: 2026-12-09 04:14 UTC | Status: DONE (~05:20 UTC) | Did: STOP left of REP, rack docked left of the stack (today's size), side screens step aside while lifting and come back after, stamina shows under 30% until full, camera slides the lifter into the free left area, refreshTier goal line; saved v3365 (not published), Edit, Test*/FreshPlayer cleared; next: plates-too-heavy
