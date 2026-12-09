@@ -1,0 +1,45 @@
+
+#### (a) never entered: no star
+plate | min this tier | total min | stars after
+  100 |      2.2 |      2.2 | 0
+  120 |      2.4 |      4.6 | 0
+  140 |      3.6 |      8.2 | 0
+  160 |      5.3 |     13.5 | 0
+  180 |      7.9 |     21.3 | 0
+  200 |     11.7 |     33.0 | 0
+  220 |     17.4 |     50.4 | 0
+  240 |     25.8 |     76.2 | 0
+
+#### (b) LEGEND from Alter 15: star 1 x2, +1 star a plate tier
+plate | min this tier | total min | stars after
+  100 |      1.1 |      1.1 | 2
+  120 |      1.1 |      2.2 | 3
+  140 |      1.6 |      3.9 | 4
+  160 |      2.3 |      6.2 | 5
+  180 |      3.3 |      9.4 | 6
+  200 |      4.7 |     14.1 | 7
+  220 |      6.7 |     20.8 | 8
+  240 |      9.6 |     30.3 | 9
+
+#### (c) old reset save, ★5 floor exp 2.0 (x3) + progress stars
+plate | min this tier | total min | stars after
+  100 |      0.7 |      0.7 | 6
+  120 |      0.8 |      1.5 | 7
+  140 |      1.2 |      2.7 | 8
+  160 |      1.8 |      4.5 | 9
+  180 |      2.6 |      7.1 | 10
+  200 |      3.9 |     11.0 | 11
+  220 |      5.8 |     16.8 | 12
+  240 |      8.3 |     25.1 | 13
+
+side by side (minutes per tier):  none | legend | old ★5
+  100 LB      2.2 |    1.1 |    0.7
+  120 LB      2.4 |    1.1 |    0.8
+  140 LB      3.6 |    1.6 |    1.2
+  160 LB      5.3 |    2.3 |    1.8
+  180 LB      7.9 |    3.3 |    2.6
+  200 LB     11.7 |    4.7 |    3.9
+  220 LB     17.4 |    6.7 |    5.8
+  240 LB     25.8 |    9.6 |    8.3
+
+total: none 76 min, legend 30 min, old ★5 25 min
