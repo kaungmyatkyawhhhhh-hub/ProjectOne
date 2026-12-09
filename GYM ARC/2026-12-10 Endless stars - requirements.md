@@ -6,7 +6,17 @@ updated: 2026-12-10
 
 Owner picked an endless star ladder from training, with no resets: "it must not be ez. what is the requirements?"
 **The problem today:** a new Legend tops out at ★11 (★1, plus 8 plate tiers, plus Alters 20 and 25), while the board's top players have 100+ stars from the old resets. Nobody can catch them, so the board is frozen.
-**Status:** design only, nothing built. v2 the same day: flat time per star; the v1 rising curve was dropped on the owner's rule. Live config read on 10 Dec (read-only): `Config/HallOfFame` (Legend Perks, PerksV1).
+**Status:** BUILT 10 Dec, saved v3532 (not published, compile-checked, not Play-tested by owner rule). Same-day changes: v2 made the time per star flat; then the owner pointed out the old resets gave a top player a star every ~4.5 min, so the founder set it to **~10 min of free play a star (~5 min with 2x EXP)** and the star bonus to +1% a star past ★20. The 2.5 h tables below are the earlier versions, kept for the record.
+
+## As built (v3532)
+- **Cost:** a star needs `HallOfFame.StarPointsBase` 80,000 × Pace. Pace = best lifted step's pay × Alter bonus ÷ (1 + average level / 50), divided by 46.2 (a fresh Legend), never below 1. You can tune the base live in Creator Hub Configs as `Stars_PointsBase`.
+- **How long a star takes, at any star count (sim v3):** free 10 min, 2x pass 5 min, top (2x + Pumped + boosts) 3.6 min.
+- **Points:** a rep's raw EXP ÷ (1 + star bonus) ÷ RepUnitXp, ×0.5 for Auto Rep. They split into six group parts, and each part stops at cost ÷ 6. When all six are full, `fame.trainStars` goes up by 1, the parts reset, and the next star's cost is read once.
+- **Stars:** `HallOfFame.TargetStars` = base + plate/Alter stars + trainStars. The existing Hall of Fame check raises the count and shows the reward card.
+- **Bonus:** +10% a star up to ★20 (×3.9), then +1% a star: ★50 ×4.2, ★100 ×4.7, ★200 ×5.7. Old saves keep their bigger floor.
+- **Logging:** the `StarTrainMinutes` event records wall-clock minutes per training star.
+- **Star Track:** the right column (now 240 px) shows "★23 → ★24", a kit bar with %, six group words in plain outlined text that turn gold when full, and "Train EVERY muscle group to earn stars. Stars never reset."
+- **Code:** Config/HallOfFame (StarPace, StarCost, TrainProgress, TrainGroups, Perks), PlayerData.AddStarPoints, MachineService (rep hook; Lift's 3rd argument is the auto flag), MachineClient (sends the AutoLiftOn flag), StarTrackClient. Live config read on 10 Dec (read-only): `Config/HallOfFame` (Legend Perks, PerksV1).
 **Sim:** [[Calc/endless_stars_sim.py]], results in `Calc/endless_stars_sim_results.txt`. It is built on the calibrated [[2026-12-09 Number curve - start slow, speed up|number curve]] and the 9 Dec plate ladder.
 
 ## 1. What drives it: STAR POINTS
