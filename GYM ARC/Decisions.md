@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: slower muscle look, proportions kept at every spurt (north-star, v3535)
+- **Decision:** a player's DRAWN look follows the whole journey: x = stages done (GS1..6, then 6 + alters) + this stage's EXP / goal. F(x) runs 0 / GS1 10% / GS5 20% / GS6 25% / A5 40% / A10 60% / A15 80% / A20 90% / A25 100%; past a goal, F x LookG (monster as before); Alter 25+ done = today's look exactly. Widths are proportions: girth/height R(x) = 1 + (R_top - 1) F(x), width = s x R / M(g) (M = stage mesh girth from Config.BodyStages) + today's monster widening. At Alter 25 the widths are today's exactly.
+- **Reason:** owner: "rn people muscles look very jacked quickly" (every stage ended at the full aesthetic look, with a 0.65 floor forever after 6'0"), and "height can make ur muscles look longer = look smaller" (widths 1 + k(s-1), k < 1, made every spurt thinner: shoulders 1.34 -> 1.18 at GS2).
+- **Where:** Config.Muscles (LookCurve, CurveShare, StagesDone, CurveX, DrawLooksFromLevels); BodyService.PublishData (Players only) + WidthFactors (girthAt; NPCs with fullLegs keep today's); MuscleClient.myTargets. Stats, posing, arm wrestling and boards untouched. Plan + tables: `GYM ARC/2026-12-10 Slower muscle look.md`.
+- **Checked:** all three compile; Muscles numbers in Studio: GS1 goal 0.100, GS6 0.250, A5 0.400, A25 past goal 2.083 = today. Ratio after a spurt = before, width up, on all 31 steps (script). NOT Play-tested (owner rule).
+- **Don't:** use DrawLooksFromLevels for stats; re-add a look floor to the drawing (x never goes back, so a spurt can't shrink the body).
+
 ## 10 Dec 2026: the top bar stays while seated; POSING SHOW tile removed from the top bar (ui-polish, v3531)
 - **Decision:** While seated the whole top bar stays as when walking: EXP/strength pill, music, TOP, XMAS, PASS, DAILY, SETTINGS. Only the coins pill hides (the seated card shows coins). The POSING SHOW ("posing stage") tile is gone from the top bar for good. The stage in the world stays; players join by standing on it (the server enters everyone on the stage when a show starts).
 - **Reason:** owner: "when i go on a machine ... my topbar ... disappear. also we should remove posing stage from the topbar".
