@@ -212,3 +212,45 @@ Items from the MASTER list STEP 1 "Numbers", plus the three worst tutorial steps
 4. N3 FADE + gsGoalsV last.
 
 Each part: patch-file check → Play on a fresh save and on a GS6 save → phone screenshots next to the Store → tick in MASTER with the version.
+
+## Plate Shop wall check (9 Dec, founder: "72 taps → 1 plate", "NEED 237M MORE EXP")
+**The cause: two different measures.** Read from Config/PlateTiers and PlayerData.BuyPlateTier, v3401.
+- **BUY tier k** checks the **top-bar total**: all 18 muscles added up, against 12.4M / 250M / 500M / 1B / 2B / 4B / 8B / 16B.
+- **USE a step** checks **one muscle's level** (the machine's main muscle): tier 1 step 1 = L390; tier 2 step 1 = L1631; up to L13,111.
+- An Alter keeps 25% of every muscle's EXP, and the Alter goals stop at L880 (Alter 15). So a muscle never gets near L1631 while a player is altering.
+
+**Sim** (`Calc/plate_wall_check.py`; normal free player, 10 h of lifting):
+
+| Plate | can BUY at | can USE step 1 at | wait |
+|---|---|---|---|
+| 100 LB | 39 min (before Alter 1) | 184 min (Alter 3) | **145 min of owning a plate that does nothing** |
+| 120 LB | 161 min (Alter 2) | **never in 10 h** (needs L1631) | – |
+| 140 / 160 / 180 LB | Alter 7 / 13 / 15 | never | – |
+| 200-240 LB | never in 10 h | never | – |
+
+- "NEED 237M MORE" is the 120 LB buy check (250M total) seen by a player at about 13M: 2-3 hours away, with nothing on the button to say so.
+- FADE moves each of these about 35 minutes earlier, but doesn't fix the mismatch.
+
+### Fix A: honest shop (small, safe, in my step-1 hold)
+- **One measure for buying:** the shop and the server check your **best machine's main-muscle level** against **that tier's step 1** (the same thing the machines check). The top-bar total is no longer used. "Bought" then always means "usable".
+- **The button shows how far, not a big number.** A kit bar (Kit.Bar) shows the muscle's EXP toward step 1, with "~25 MIN" from your EXP per minute over the last 5 minutes. A tier past the alter cycle reads "OPENS AFTER ALTER 15" in plain text, with no BUY tap.
+- **No save loses anything.** Owned tiers stay owned. A save whose top-bar total already met the old buy check keeps that tier buyable (grandfathered).
+
+### Fix B: plates on the alter ladder (the "one session at each stage" ask; owner's call, because it moves the 4 Nov / 8 Dec plate gates)
+**The ladder.** Tier k's 13 steps run between Alter goals: 100 LB 346→380, 120 LB →426, 140 →473, 160 →534, 180 →581, 200 →632, 220 →767, 240 →880. So every tier opens in the Alter climb you're on. A step once lifted stays usable after an Alter (MaxStep keeps progress.best, 9 Dec).
+
+**Tier open times (NOW / FADE):** 100 LB 159 / 124 min, 120 LB 182 / 147, 140 LB 201 / 166, 160 LB 231 / 196, 180 LB 253 / 219, 200 LB 278 / 243, 220 LB 290 / 255, 240 LB 294 / 259. That is one tier every 1-2 Alters (20-45 min), so the next plate is always within one session.
+
+**EXP a tier must be small here, or the Alters collapse:**
+
+| Gains a tier | Alter 8 | Alter 12 | Alter 15 |
+|---|---|---|---|
+| ×1.9 (live rule, smoothed per level) | −31 | −80 | **−179 min** |
+| ×1.15 | −13 | −36 | −93 |
+| **×1.10 (pick)** | −9 | −26 | **−70 min (−15%)** |
+| ×1.05 | −5 | −15 | −41 |
+
+- With ×1.10, 240 LB pays ×1.95 a rep. It shows in the multiplier line as `PLATE x1.9`, and each tier flashes "GAINS x1.1!".
+- **Legends keep what they own.** Above L880, a plate step pays the max of the new ladder and the live 8 Dec formula (×1.9 a tier at its old gates). So a Hall of Fame / LEGEND save on big plates never gets less EXP a rep.
+
+**Order.** Fix A goes in my step-1 hold. Fix B waits for the owner's OK on the gates, then a full plate + alter pace re-sim (`plate_pace_sim.py` + this file) before building.
