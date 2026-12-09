@@ -68,3 +68,6 @@ Screen size: at 4'0" the body was 102 px tall on PC (the camera kept a 7'0" lift
 - Lift camera: standing lifts pull the zoom in to fit the body once; you can zoom back out.
 
 Remaining gap: bench at 4'0" (18%) and row (11%) are still a few points under 7'0": the kid avatar's torso is thicker relative to its height (muscle widths don't scale with height), so the chest/ribs end point sits higher. All lifts are still under the real target by 3-7 points at every size (shared, not size-related).
+
+### Top gym games (play study, 9 Dec)
+[[2026-12-09 Gym games played - HUD, reps, bodies, store, rebirth]] section 2: 5 of 6 top gym games show FULL range (bench chest → lockout, deadlift ~40% body drop, curl hang → shoulder, pull-up dead hang → chin over bar); only Muscle Legends is as small, hidden behind big popups. ~0.6-0.8 s per rep. So our next step is pushing every lift up to the real targets above (we're 3-7 points short at every size), not only matching sizes.
