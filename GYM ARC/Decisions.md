@@ -5292,3 +5292,13 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
 - **Decision:** Genetics becomes one named gene per roll with a rarity (Common..Mythic): a muscle multiplier + a visible body change (MuscleRig), a ~2.5 s spin on the player's own body, a pity bar, a server chat line for Legendary+, the gene name under the title, the first free roll after Growth Spurt 1. One moment-of-need buy (out of rolls). No new HUD piece; Genetics stays in MENU. Study first (gym-games-study), then kid sims + revenue sim, then build.
 - **Reason:** owner: nobody knows Genetics; ours is less interesting than Power Lifters; DNA token sales were high before the cleanup. Our edge over Power Lifters: genes change the body you see.
 - **Don't:** gene slots, combining, a gene book (later, only if data shows heavy rolling); change roll prices without the owner.
+
+## 10 Dec: GYM BUDDY x1.5 + invite card fix (batch-2 #3, worker playtime, saved v3574, NOT published)
+Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
+- **Decision:** a Roblox friend in your server is your GYM BUDDY: x1.5 EXP for both while both are online (Config.Social.Friends GainsPer 0.5, Max 1; was +25% per friend up to 3). FriendService sets player attribute `GymBuddyId`; the BOOSTS row gets a "Gym Buddy" tile with the buddy's Roblox headshot (no ring), "x1.5" under it, tap = "Training with <name>". Friend-arrived toast: "<name> is your GYM BUDDY!".
+  **Reason:** co-play is a Home ranking signal; Gym Monster's top line is "invite your gym buddy".
+- **Decision:** the invite toast ("PLAY WITH FRIENDS", 4.5 s top lane) is now the MiniOffer kit card "GYM BUDDY X1.5" (Crew tile art, green INVITE, 14 s), shown once a session at 7+ min, only off a machine on a calm screen; Shown logged when drawn (offer `GymBuddy`). Text names both rewards (x1.5 for both; a friend who joins = +10% for 30 min).
+  **Reason:** shows 300-450/day, taps 6 then ~0/day: at minute 7 kids are tapping REP on a machine and the toast flashed by (1.4 s when others wait); Shown was counted at queue time.
+- **Decision:** new events Invite_Opened, Invite_Sent (value = friends invited, from SocialService.GameInvitePromptClosed), Invite_Joined (FriendService when an invite counts). ActionService handler `InviteEvent` (3 s throttle).
+  **Checked:** compile-checked all 6 scripts; anchors matched once; not Play-tested (owner rule).
+  **Don't:** put the card back in the top toast lane or show it on a machine. Read after publish: Offer_Shown/Tapped_GymBuddy, Invite_Opened/Sent/Joined, co-play days.
