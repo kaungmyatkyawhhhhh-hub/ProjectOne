@@ -146,3 +146,17 @@ Played in the Roblox player as a returning player: 4'0", 0→172K EXP, Growth Sp
 3. **Growth Spurt shows the prize:** your body now vs after (height +x"), the Beach Gym card, and what you keep. Use your own avatar in Physique.
 4. **Event you can see:** the Mega Gift Lift needs a prompt + meter + timer on the HUD, like the Power Lifters Sled Push ring.
 5. **Store clean-up:** one hero item (not twice), kit art instead of pills, skins shown on a body, fix the TRY ON overlap (B2).
+
+## Owner findings after the comparison (9 Dec, sent to founder)
+**Finding 1, the number curve is backwards (owner: "in other games the number changes slowly at start. for us its opposite").**
+- Ours: the first rep showed +3.7K, I had 128K EXP after one set and 172K after 9 min, and started with 5,551 coins. The gain formula (`Calc/Plate pace (8 Dec).md`) has a diminish factor, so gains shrink over time.
+- Theirs: "+1 STR", "+1.51 cm chest" (Winter Arc), +77 Strength later (Power Lifters); multipliers later make numbers speed up.
+- So ours feels slower the longer you play. This matches GS2→GS3 losing 71% with no single wall.
+- Fix: (a) show small real units per rep (+1 STR / +0.2 cm chest, rising from the muscle), mostly display so saves don't break; (b) flip the curve by softening the diminish factor and giving each Growth Spurt, plate tier and aura a visible multiplier ("gains x3!"). Do an economy check first (plate prices, Calc pace).
+
+**Core loop: 4 steps, one change per publish, measured on the 5-min stay and funnel step 09:**
+1. The body grows a little after every set (muscles scale with their %); the height jump stays at the Growth Spurt. In 9 min live I saw no change at 4'0".
+2. A new PR is a moment: a 2-s camera swing, a "NEW PR: 95 LB" card + sound, and a set summary on leaving ("+3 lb, Chest 81% → 86%").
+3. The Growth Spurt shows the prize: your body now vs after, height gain, a Beach Gym card, what you keep.
+4. Each rep lights up the worked muscle (Gym Star style).
+Copy the timing from the competitor frames in `gym_games_play_2026-12-09/`; run the impatient-kid and overstimulated-kid checks before shipping.
