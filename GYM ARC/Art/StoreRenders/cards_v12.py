@@ -35,7 +35,7 @@ def card(name, col, fill=0.85):
     x0, y0, x1, y1 = bbox(band)
     h = y1 - y0
     side = int(h / fill)
-    cx, cy = mid, (y0 + y1) // 2 + int(side * 0.02)
+    cx, cy = mid, (y0 + y1) // 2 - int(side * 0.015)
     big = Image.new("RGBA", (fig.width + 2 * side, fig.height + 2 * side), (0, 0, 0, 0))
     big.paste(fig, (side, side))
     fig = big.crop((cx + side - side // 2, cy + side - side // 2, cx + side + side // 2, cy + side + side // 2)).resize((S, S), Image.LANCZOS)
