@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: worker plates-vip (owner: brown held dumbbells; plate EXP share fix) | Since: 2026-12-09 04:27 UTC | Status: WORKING | Doing: held dumbbell look (no skin-like heads), EXP = max gains x weight share, play test
+Holder: worker plates-vip (owner: brown held dumbbells; plate EXP share fix) | Since: 2026-12-09 04:27 UTC | Status: DONE (saved v3367, Edit, Test* cleared) | Did: held dumbbell heads black steel + tier ring; EXP = max gains x weight share; play tested
 Holder: ui-polish (lift HUD right stack v2-A + goal-line fix) | Since: 2026-12-09 04:14 UTC | Status: DONE (~05:20 UTC) | Did: STOP left of REP, rack docked left of the stack (today's size), side screens step aside while lifting and come back after, stamina shows under 30% until full, camera slides the lifter into the free left area, refreshTier goal line; saved v3365 (not published), Edit, Test*/FreshPlayer cleared; next: plates-too-heavy
 Holder: north-star (founder: NS stand price vs floating head + Store preview look/anim) | Since: 2026-12-09 03:58 UTC | Status: DONE (~04:45 UTC) | Did: stand price clear (float 1.2, header +1, serpent ceiling), preview = showcase body + power idle + biceps beat + framing; saved v3362 (not published), Studio in Edit, Test* cleared; next: ui-polish
 Holder: worker plates-vip (owner: weight = plates only, no 101-104 lb steps) | Since: 2026-12-09 03:50 UTC | Status: DONE | Doing: saved v3359 (real weights only, tested); next north-star

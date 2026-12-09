@@ -6,6 +6,15 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 2026-12-09 Held dumbbells never skin-coloured; EXP follows the weight on the bar (plates-vip, v3367)
+**Decision 1:** a held dumbbell's heads are always polished black steel (Metal + GA_Chrome). A plate-tier weight shows its tier only on a wider coloured ring (0.07) and the number's ink, never on the whole head.
+**Reason:** owner: "dumbbells randomly become brown when i train alot". Cause (checked in Edit): MachineService `dumbbellModel` painted both heads in the plate tier's colour. Bronze (101-113 lb) is tan, so on a tan arm it read as skin; it showed up once growth unlocked the forged steps. The skin/tint code (MuscleRig skinPass, LimbStages tint) never touches held items.
+**Decision 2:** a rep at the real weight just under your max step pays the max step's EXP x weight / max weight (make-the-plates' c304aac4 proposal).
+**Reason:** after real-weights-only (v3359) the plate phase paid 13% less on average (up to 36%).
+**Where:** `ServerScriptService.Server.MachineService` dumbbellModel; `Config.Machines` new `MaxStep` (UsableTier = RealTier(MaxStep)); `Config.Gains.PerRep` (stepGains). The client previews call the same PerRep.
+**Checked:** in Play: held 100 lb and 110 lb (Bronze), three tier-ups (muscle 20M / 80M / 300M), reps, then a respawn: heads 24242a Metal every time, ring bronze. EXP share over all 113 machines: all steps 0.889 to 0.984, plate steps 0.867 to 0.981. DB curl max 103 lifting 100 went from 0.862 to 0.971. Worst: KegToss@23 0.652, which is its real weight share. No errors in the log.
+**Don't:** paint a whole held dumbbell head in a tier colour again. Don't pay a light load picked on purpose the max step's EXP (only the snap gap gets the share).
+
 ## 2026-12-09 — Weights are real weights only: no 101 / 102 / 103 lb steps (v3359)
 - **Decision:** One rule decides a real weight: `Machines.IsReal` / `Machines.RealTier` (Config.Machines). Bars and sleds = bar + plate pairs ((weight − bar) a multiple of 10). Dumbbells, stacks, belt plates and strongman = multiples of 5. Treadmill = all speeds. `UsableTier`, `OverTier` and `LiftTier` return only real steps. The server's `selectTier` rejects non-real steps. A client SelectTier on a bar is ignored: plates (Loadout) set a bar's weight, snapped to a real step. Old saves with an odd pick or record snap down on enter. Client: - / + do nothing on bars; elsewhere they jump between real weights. The viewed weight and the goal line ("Train X to lift N") are always real. PlateRack `snap` / `StepOf` are real too.
 - **Reason:** Owner (9 Dec): "the old system of the weight is still there, i can still go to 101,102,103,104 lbs. i told u to remove it completely". The plate-tier steps (+1.25%: 101, 102 ... / bars 459, 463 ...) were pickable with - / + and SelectTier.
