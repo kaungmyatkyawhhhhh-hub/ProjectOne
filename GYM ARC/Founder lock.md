@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: creator-hub-ids / create-products (coin packs: HUGE scales like the others, BEST VALUE on HUGE) | Since: 2026-12-09 20:09 UTC | Status: WORKING | Doing: Monetization.PackMinutes add CoinsHuge = 580; compile-check, save
 Holder: gym-arc-leaderboards (owner: leaderboards show EXP, not LB) | Since: 2026-12-09 20:07 UTC | Status: DONE | Saved v3546, Edit, Test* cleared, not published, compile-checked, not Play-tested (owner rule) | lock free, go: create-products | Did: TOP window + STRONGEST board show total EXP (1.2M EXP), not LB
 Holder: ui-polish (missing top-left NEXT: Growth Spurt/Alter card + top-bar coins opens Store Coins) | Since: 2026-12-09 20:03 UTC | Status: DONE | Saved v3544, Edit, not published | lock free, go: gym-arc-loading
 Holder: plates-vip (plate gate = top-bar total EXP, prices x1.5, PLATE SHOP card only when both met) | Since: 2026-12-09 19:59 UTC | Status: DONE | Saved v3543, Edit, compile-checked, not published, not Play-tested | lock free, go: ui-polish
