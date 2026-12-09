@@ -4529,3 +4529,8 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** StatsClient (rows, big number, NEXT card), ProgressClient.spurtProgress, RoadClient.percentTo, GrowthBarClient caption, TourClient lines, TutorialClient rep card group %. Backups: ServerStorage.Pct_Before10Dec.
 - **Checked:** Play, TestSpurts 6: even save -> big 28 = NEXT: ALTER 1 28% = rows 28 = GrowthBar 28% = HUD card; mixed save (Core 42, Legs 22, rest 0) -> big 10 = NEXT 10% = GrowthBar 10% = HUD 10%. Console clean.
 - **Don't:** add +0.5 to any goal %. Use GrowthSpurts.Share for any new goal % (not your own have/need loop).
+
+## 2026-12-09 pre-publish check of step 1 (post-hof, saved v3450, NOT published)
+- **Found (blocker):** on a fresh save REP did nothing. The intro ("THIS IS YOU", FutureYouIntro / IntroCutscene) hides every enabled ScreenGui and re-enables them after; it caught MenuBackground mid-fade and turned it back on, and its full-screen Active "Back" frame (DisplayOrder 19) ate every tap.
+- **Decision:** MenuClient: after PLAY, Back.Active = false and the menu's two screens are kept off (Enabled-changed guard while MenuOpen is false); IntroCutscene also skips MenuBackground/MenuScreen. **Checked:** fresh save in Play: start at the Flat Bench, TRAIN prompt at once, reps count (2/8, small EXP). **Don't:** add new hide-all/restore-all code that can re-enable the menu.
+- **Checked:** no plate machine pays less a rep at L346..20000 (1,476 machine/level pairs, 0 worse, 738 better); old save Alter 3 + 3 plates keeps them, diminish = live past Alter 2, plate 4 buyable by the new rule. **Not seen:** the plate shop at 844x390 / 667x375 (popups queued in front of it).
