@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: loading-screen (step 0 last hold: loading start frame) | Since: 2026-12-09 12:01 UTC | Status: WORKING | Doing: solid picture-blue start, logo+art preload together, 0.25 s fades
+Holder: loading-screen (step 0 last hold: loading start frame) | Since: 2026-12-09 12:01 UTC | Status: DONE (~12:04 UTC) step 0 done, ready to publish | Did: saved v3465, Edit, Test* cleared, not published; loading start frame: solid picture-blue, logo+art preload together, 0.25 s fades, no typed wordmark
 Holder: rom-scale (batch 2 last: yard camera, re-checks, Plate Shop, 844x390, final sweep) | Since: 2026-12-09 11:42 UTC | Status: DONE (~12:01 UTC) v3463 saved, Edit, Test* cleared, device sim default, not published; lock free, go: loading-screen (loading-picture fix, then it sets 'ready to publish')
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 11:42 UTC | Status: DONE (~12:20 UTC) v3460 saved, Edit, Test* cleared, not published; lock free, go: gym-arc-rework-the-old-a | Doing: did: sound job
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 11:32 UTC | Status: WORKING | Doing: apply sound patch, check gaps + title in Play, save

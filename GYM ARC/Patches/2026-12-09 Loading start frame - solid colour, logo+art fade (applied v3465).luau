@@ -8,6 +8,8 @@
 --   * the logo slams in only once it IS loaded (was: after at most 0.6 s, loaded or not), fading in over 0.25 s; the first
 --     picture fades in over 0.25 s once all its tiles are in.
 -- Backup: ServerStorage.LoadingScreen_Before9DecStart.
+-- Applied v3465 with one change: the typed wordmark fallback is never shown (founder: no text fallback visible); in Studio
+-- the first frame comes ~5 s after the script starts, so the 3 s fallback was already on screen.
 local SES = game:GetService("ScriptEditorService")
 local scr = game.ReplicatedFirst.LoadingScreen
 local src = SES:GetEditorSource(scr)

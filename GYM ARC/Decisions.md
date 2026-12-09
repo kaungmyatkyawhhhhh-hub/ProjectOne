@@ -4596,3 +4596,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** Trainers tour SKIP vs EVOLUTIONS (the tour only runs once per new player); taps at phone size (MCP clicks don't reach the game while the device simulator is on; StudioDeviceSimulatorService:SetDeviceAsync("default") returns to PC).
 - **Where / backup:** StarterPlayerScripts.DecorLensFade; ServerStorage.Hotfix_Before9Dec.DecorLensFade.
 - **Don't:** fade the Gift Lift rig or flat snow sheets; leave the device simulator on a phone when releasing the lock.
+
+## 2026-12-09: loading screen's first second (v3465)
+- **Decision:** the loading screen starts on one solid colour, the picture's own snowy blue #3075A8. The logo and the picture preload side by side at the very start. The logo slams in (0.25 s fade) only once it is loaded, and the first picture fades in over 0.25 s once all its tiles are in. The snow appears with the picture, and the typed GYM ARC wordmark is never shown.
+- **Reason:** founder/owner STEP 0: things popping in at the start. The night gradient + snow read as a starfield with a typed logo, and at ~1 s the picture and the 3D logo popped over them.
+- **Where:** ReplicatedFirst.LoadingScreen (preload block, Back, snow, wordmark, logo slam, showArt first fade). Backup: ServerStorage.LoadingScreen_Before9DecStart.
+- **Checked:** two Studio captures. Cold: solid blue → logo → picture fades in, no typed text after the fix. Warm: the picture + logo from frame 1. 0 errors. Shots: Research/join_flash_2026-12-09/start_frame_v3465_cold.jpg / _warm.jpg.
+- **Don't:** bring back the typed wordmark or a dark gradient under the picture. If the loading picture changes, re-sample its main colour for Back.
