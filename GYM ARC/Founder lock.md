@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale (HOTFIX: set camera leaves the player after weight-up/PR; yard decor camera) | Since: 2026-12-09 10:35 UTC | Status: WORKING | Doing: repro + fix LiftFramingClient offset, floor/wall clamp
 Holder: post-hof (step 1 Numbers + plate fix A/B + tutorial 03/09/12) | Since: 2026-12-09 10:21 UTC | Status: DONE | Doing: saved v3441, Edit, Test* cleared, not published. lock free, go: rom-scale (hold B)
 Holder: rom-scale step 1 hold A (PLAY glide + clank pitch) | Since: 2026-12-09 09:59 UTC | Status: DONE (~10:20 UTC) v3437 saved, Edit, Test* cleared, not published; lock free, go: post-hof. rom-scale hold B (cameras, ROM, tempo, squat bar, muscle flash, grind) wants the lock back after post-hof | Did: PLAY push-in plays from the live menu view (no wall, 1.3 s), clank + rep tick climb through every set
 Holder: founder (PUBLISH step 0) | Since: 2026-12-09 09:55 UTC | Status: DONE (~10:05 UTC) owner published v3433 (step 0); lock free, go: gym-arc-rework-the-old-a (step 1) | Did: final check (0 compile errors, Test* clear)
