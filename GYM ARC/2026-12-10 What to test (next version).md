@@ -1,4 +1,6 @@
-# What to test in v3557 (READY TO PUBLISH)
+# What to test in v3560 (READY TO PUBLISH)
+
+**v3560 = v3557 + v3558 North Star (head x1.4, ring off, smooth serpent turns), v3559 Store red square → '!' chip, v3560 no-outline plates.**
 
 **v3557 = v3552 + v3554 wide-body fix, Store safe exit, stand head/face; v3555 black plate rim; v3556 Frost Titan accessories; v3557 2% spurt step. Do NOT publish v3552.**
 
