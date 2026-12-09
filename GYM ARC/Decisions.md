@@ -5205,3 +5205,21 @@ Owner: "new features = not always good. it can complicate the player or overstim
 - **Don't:**
   - give arm-wrestle tables a diamond (owner, 14 Oct);
   - put the corner pieces of the lines in one plane (flicker).
+
+### 10 Dec 2026: JOIN GROUP always on + shorter chapter 1 (funnels, v3567)
+- **Decision, JOIN GROUP:** the existing JoinGroupClient button (kit green Slab, drawn gift icon, gold FREE tag) now shows for every non-member all the time: tutorial, lifting, event cards. Only an open window hides it.
+  - It sits centred just under Roblox's top bar.
+  - While it shows, the top-centre lane moves down under it through `Kit.TopReserve`. `Kit.UnderTopbar` adds the reserve for the guis in `Kit.TopLaneGuis`; BlizzardClient and MegaLiftClient add `Kit.TopReservePx()` to their own y.
+  - Side columns, the NEXT card and the top bar pills don't move. GuiGuard no longer hides it while lifting.
+- **Reason, JOIN GROUP:** owner: "it doesnt even show the join group ... in the winter arc, it shows JOIN GROUP the entire time". Why it was missing:
+  1. The owner's account is a group member, so it is hidden for him by design.
+  2. For everyone else it stepped aside whenever anything was at the top centre (Blizzard card, hint band, captions), which was nearly always.
+  3. It was hidden in the tutorial and on machines.
+- **Decision, chapter 1:** BeachCore / BeachLegs / BeachBack (steps 24-26, funnel names 25-27) are auto-finished like GoAgency. They have no line and no target, so no arrow points at them, and step numbers are kept (28 steps).
+  - The Stats beat says "Great chest! Now fill your GROWTH SPURT bar!", and then FillSpurt2 + GO TRAIN lead to Growth Spurt 2.
+  - The old steps are kept as a block comment in Onboarding.
+- **Reason, chapter 1:** [[2026-12-09 Growth levers - data check]] (forced beach lessons after Benny) + founder 10 Dec.
+- **Checked:** each find unique, every script compiles, saved v3567, Test* clear. Not Play-tested (owner rule).
+  - Owner to test: a non-member account on phone + PC (button under the top bar, nothing under it, stays on a machine).
+  - Owner to test: a fresh save past Benny (CHEST, then straight to the spurt bar).
+- **Don't:** make the button step aside again (move the lane instead); put a forced lesson back between CHEST and Growth Spurt 2 without funnel data.
