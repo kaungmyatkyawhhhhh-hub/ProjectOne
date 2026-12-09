@@ -111,3 +111,42 @@ Checked for all 31 steps (GS1..6, Alter 1..25): ratio after >= ratio before, abs
 - `BodyService`: MuscleG publish uses the drawn looks; WidthFactors uses the proportion rule above (width = s x R(x) / M(g)).
 - Same in the save-built rigs (mirror, statue, Future You).
 - Then compile-check and save. No Play tests (owner rule).
+
+## Bug on v3552 (owner, 10 Dec): "why am i so wide while i have 29.3k xp only"
+**Cause (offline math):** the proportion rule's start ratio R = 1 is the 4'0" starter avatar. So the width factor is f = s x R / M. With the drawn look low early, M ~ 1 and R ~ 1.01-1.05, so f ~ s: every region widens fully with height (k ~ 1).
+
+The old rule widened with k = Skinny 0.06-0.4, so a taller beginner got lanky. Now arms and legs get as thick as the height grows, and the box parts carry the width instead of the muscle meshes: wide and blocky.
+
+Ruled out:
+- (1) No double count: Roblox's height scale only makes the body taller, and f is the whole width.
+- (2) M doesn't blow up: M ~ 1 early.
+- (3) x reads the internal per-stage EXP, not the shown bank.
+- (4) The 0.65 floor is gone on the new path.
+
+**Numbers, width factor vs the 4'0" body.**
+- Shoulders v3535 values come from this note's table.
+- The arms / legs v3535 values are s x R with M ~ 1, to be confirmed against the BodyStages meshes in Studio.
+- "Before" is the range before v3535, from Skinny to Maxed by muscle progress.
+- "Fix" is 1 + k(F)(s - 1), with k(F) = Skinny + (Maxed - Skinny) x F.
+
+| stage | F | shoulders v3535 / before / fix | arms v3535 / before / fix | legs v3535 / before / fix |
+|---|---|---|---|---|
+| GS1 4'4" | 0.10 | 1.07 / 1.03-1.07 / 1.04 | ~1.09 / 1.01-1.04 / 1.01 | ~1.09 / 1.00-1.04 / 1.01 |
+| GS2 4'8" | 0.12 | 1.15 / 1.07-1.14 / 1.08 | ~1.18 / 1.01-1.08 / 1.02 | ~1.18 / 1.01-1.08 / 1.02 |
+| GS3 5'0" | 0.15 | 1.23 / 1.10-1.21 / 1.12 | ~1.26 / 1.02-1.12 / 1.04 | ~1.27 / 1.01-1.12 / 1.03 |
+| GS4 5'4" | 0.18 | 1.31 / 1.13-1.28 / 1.16 | ~1.35 / 1.03-1.17 / 1.05 | ~1.36 / 1.02-1.17 / 1.05 |
+| GS5 5'8" | 0.20 | 1.39 / 1.17-1.35 / 1.20 | ~1.43 / 1.03-1.21 / 1.07 | ~1.45 / 1.02-1.21 / 1.06 |
+| GS6 6'0" | 0.25 | 1.47 / 1.20-1.43 / 1.26 | ~1.52 / 1.04-1.25 / 1.09 | ~1.54 / 1.03-1.25 / 1.08 |
+| A5 6'4" | 0.40 | 1.53 / 1.23-1.50 / 1.34 | | / 1.03-1.29 / 1.14 |
+| A10 6'8" | 0.60 | 1.59 / 1.27-1.57 / 1.45 | | / 1.04-1.33 / 1.22 |
+| A15 7'0" | 0.80 | 1.65 / 1.30-1.64 / 1.57 | | / 1.04-1.38 / 1.31 |
+| A20 7'4" | 0.90 | 1.71 / 1.33-1.71 / 1.67 | | / 1.05-1.42 / 1.38 |
+| A25 7'8" | 1.00 | 1.779 / today / 1.779 | today / 1.458 | today / 1.458 |
+
+**Fix (prepared, apply on the founder's go):**
+- In `BodyService.WidthFactors`, replace `s x R / M` with today's frame formula, but with k blended by the curve share F instead of the muscle progress p: `f = 1 + k(F) (s - 1) + (kMon - k) (s - 1)`.
+- The muscle look stays the monotonic F (no reset at a spurt), so early players are thin and lanky, and the bulk comes in slowly.
+- It is never wider than before below Alter 25, and A25 is today's look exactly.
+- `girthAt` / `rTop` are no longer used.
+
+**Trade-off (the founder decides):** at a spurt the muscles keep their size and the frame grows by k < 1, so the frame's girth / height ratio dips 3-7% for a moment, then training brings it back. The old -12% at a spurt came from the look reset to the 0.65 floor, and that stays gone. Keeping the ratio exactly flat at a spurt would mean starting everyone at the 4'0" proportions, which is the wide look the owner rejected.
