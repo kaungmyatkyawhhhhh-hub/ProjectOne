@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: dup-systems (step 0: JOIN GIFT LIFT prompt, Plate Shop buy check, floating slab) | Since: 2026-12-09 09:20 UTC | Status: WORKING | Doing: MegaLiftService prompt, PumpShopClient plate button, slab, save
+Holder: dup-systems (step 0: JOIN GIFT LIFT prompt, Plate Shop buy check, floating slab) | Since: 2026-12-09 09:20 UTC | Status: DONE (v3429 saved, Edit, not published; lock free, go: machine-weight-card) | Did: kit JOIN prompt, plate buy tested (EXP wall, not a bug), ducts flush to ceiling
 Holder: rom-scale step 0b (tutorial auto-leave: STOP stays, next prompt) | Since: 2026-12-09 09:09 UTC | Status: DONE (~09:19 UTC) step 0 done, ready to publish (lock free, go: dup-systems) | Did: saved v3427, Edit, Test*/FreshPlayer cleared, not published
 Holder: rom-scale step 0 (flat bench camera + decor vs camera) | Since: 2026-12-09 08:55 UTC | Status: DONE (~09:09 UTC) step 0 done, ready to publish | Did: saved v3424, Edit, Test* cleared, ZZ_CamTest removed, not published
 Holder: machines (live-play details: GO TO at target, back-on nag, first-rep card, overhead tag on lifters, 38/37%, plate strip 667) | Since: 2026-12-09 09:05 UTC | Status: DONE (on HOLD, founder: publish first; nothing touched in Studio) | Doing: plan in shared notes 'machines - 7 live-play details plan.md'

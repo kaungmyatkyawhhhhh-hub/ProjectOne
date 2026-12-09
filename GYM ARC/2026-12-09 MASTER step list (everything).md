@@ -18,15 +18,15 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Title screen camera half facing a brick wall (v3412: Shot1_XmasTree moved out to the yard; PLAY push-in patch = step 1)
 - [x] Stuck against a window after leaving a machine (v3412: MachineService freeExit = nearest free floor spot; live case not reproduced exactly)
 - [ ] Walking past a machine seats you (it put me on the Pull-Up Bar on the way to the Winter Yard)
-- [ ] "What will you train next?" auto-picks in 5 s with no way out → add "Walk around", no auto-pick
+- [x] "What will you train next?" auto-picks in 5 s with no way out → add "Walk around", no auto-pick (v3421: picker closes with no pick; PICK A MUSCLE button + glowing machines)
 - [ ] Store › Skins: TRY ON covers the Buy price
-- [ ] Name tags cover the CHRISTMAS STRONGMAN banner at spawn
-- [ ] Plate picker shows on body-weight machines (Crunch, Pull-Up)
-- [ ] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs
+- [x] Name tags cover the CHRISTMAS STRONGMAN banner at spawn (v3421: tags hide over BigBoard banners)
+- [x] Plate picker shows on body-weight machines (Crunch, Pull-Up) (v3421: BW machines keep - / +, no plate strip)
+- [x] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs (v3421 panel within 45 studs; v3429 kit JOIN GIFT LIFT prompt, 9 studs, 22 studs out on the path, E puts you on the pad, off while on the pad)
 - [ ] STOP button stuck on screen after the tutorial set (founder found)
 - [x] Thin Christmas decor pushing the camera (v3424: 120 thin StarterGym.Xmas parts CanQuery off)
 **Small live details**
-- [ ] A floating black diamond-plate slab in the air near the crunch/pull-up corner
+- [x] A floating black diamond-plate slab in the air near the crunch/pull-up corner (v3429: it was a ceiling duct seen from a camera at ceiling height, hanging 0.6 below the ceiling; all 6 ducts now flush, straps re-banded, MapAudit Structure/Showroom clean)
 - [x] Ornaments / pendant lights clip into the camera near walls (v3424: DecorLensFade hides decor within 2.2 studs of the lens; pendants: PendantCameraFade)
 - [ ] Other players' name tags float inside the squat rack, over the bar
 - [ ] Two players overlapping on one bench
@@ -37,7 +37,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] 3rd plate (yellow, "x1") cut off at the bottom of the plate picker
 - [ ] Night in the Winter Yard very dark on screen
 **Money bug**
-- [ ] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall?
+- [x] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall? (v3429: PRICE/EXP WALL, not a bug. Bought 100 LB by hand in Play; the next tier shows a grey "NEED 237M MORE EXP" button. Pump Shop strip BUY also now says "Needs X EXP" instead of a green button)
 **Release + verify**
 - [ ] Owner OKs the publish → the founder publishes
 - [ ] Replay live (game-study session): tick every bug above with screenshots

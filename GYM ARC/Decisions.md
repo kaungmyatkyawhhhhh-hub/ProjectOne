@@ -4466,3 +4466,11 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - Now the distance used is capped at 14, the offset at 4 studs, and the offset starts clean whenever OnMachine changes.
 - **Checked after:** crunch view shows the lifter (offset 2 studs, zoom 8.9), and the offset is 0 after leaving. Shots: Research/gym_games_play_2026-12-09/crunch_camera_before_v3427.jpg and crunch_camera_after_v3427.jpg. Backups: ServerStorage.BenchCam_Before9Dec (LiftFramingClient, TutorialClient). Console: 0 errors.
 - **Don't:** count hidden GUI pieces as screen blockers; size any camera offset from an uncapped camera distance.
+
+## 9 Dec: step 0 hold 2 (dup-systems, v3429)
+- **Decision:** Mega Gift Lift gets a kit JOIN GIFT LIFT prompt (MegaLiftService builds a hidden `LiftRig.JoinSpot` 22 studs out from the pad toward its sign, on the path; ProximityPrompt Custom + KitPrompt, 9 studs). E or a tap puts you on the pad at any time (between rounds you wait there). MegaLiftClient turns it off for you while you're on the pad.
+- **Reason:** B6 live bug: walking up showed nothing to press. The 4x4 spot in front is clear path stone; no other prompt within 14 studs.
+- **Decision:** Plate Shop "72 taps, 1 plate" is a price/EXP wall, not a broken buy path. Tested by hand in Play: 100 LB bought with 13M EXP; the next tier shows a grey "NEED 237M MORE EXP" button. The PumpShopClient strip's plate BUY (used outside Coach Dex's plate tab) now shows "Needs X EXP" when short of EXP instead of a green BUY.
+- **Decision:** The "floating slab" was the ceiling duct seen from a camera at ceiling height (it hung 0.6 below the ceiling). All 6 ducts (Shell + BackHall.Structure, placed by code in v8, not owner pieces) now sit flush with the ceiling (AuditNote); the 3 Shell DuctStraps are now bands round them.
+- **Checked:** MapAudit BackHall.Structure + Showroom CLEAN; Shell's only duct lines are the straps wrapping the ducts (by design, there before). Console clean.
+- **Don't:** test admin EXP above the next Growth Spurt goal: it auto-spurts and resets EXP, so a buy then fails correctly.
