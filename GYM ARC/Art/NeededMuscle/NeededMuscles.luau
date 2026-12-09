@@ -13,6 +13,7 @@ local Machines = require(Config.Machines)
 local GrowthSpurts = require(Config.GrowthSpurts)
 local Alters = require(Config.Alters)
 local HallOfFame = require(Config.HallOfFame)
+local Onboarding = require(Config.Onboarding)
 
 local NeededMuscles = {}
 NeededMuscles.Bonus = 1.25        -- x EXP on a machine that trains a needed group
@@ -45,10 +46,16 @@ local function missingGroups(progress)
 	return list
 end
 
--- the needed group ids, furthest behind first ({} = none named)
+-- (kid sims, 10 Dec: a second pointer next to the tutorial's guide arrow) off until the tutorial is done
+function NeededMuscles.TutorialDone(data): boolean
+	local step = type(data) == "table" and type(data.onboarding) == "table" and tonumber(data.onboarding.tutorialStep) or Onboarding.Done
+	return step >= Onboarding.Done
+end
+
+-- the needed group ids, furthest behind first ({} = none named; none in the tutorial)
 function NeededMuscles.Groups(data): { string }
 	local out = {}
-	if type(data) ~= "table" or type(data.muscles) ~= "table" then return out end
+	if type(data) ~= "table" or type(data.muscles) ~= "table" or not NeededMuscles.TutorialDone(data) then return out end
 	local ok, progress = pcall(spurtProgress, data)
 	if not ok or type(progress) ~= "table" then return out end
 	local hallReady = HallOfFame.CanEnter(data) and progress.alter and progress.maxed

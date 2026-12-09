@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local NeededMuscles = require(Shared:WaitForChild("NeededMuscles"))
+local UIBus = require(Shared:WaitForChild("UI"):WaitForChild("UIBus"))
 
 local player = Players.LocalPlayer
 local FILL = Color3.fromRGB(255, 226, 150)    -- pale warm gold (lighter than the pump glow's orange-gold)
@@ -96,9 +97,11 @@ local function step(dt: number)
 		lastScan = now
 		parts = pieces(character)
 	end
-	local want = #regions > 0 and not pumping(character)
+	-- (kid sims, 10 Dec) never in the tutorial (a second pointer next to the guide arrow); the loop idles until it ends
+	local tutorial = UIBus.InTutorial()
+	local want = #regions > 0 and not tutorial and not pumping(character)
 	amount = if want then math.min(1, amount + dt / FADE) else math.max(0, amount - dt / FADE)
-	if amount <= 0 and not want then stop() return end
+	if amount <= 0 and not want and not (tutorial and #regions > 0) then stop() return end
 	local fill, line = FILL_T, LINE_T
 	for i = 1, MAX_LIGHTS do
 		local part = parts[i]

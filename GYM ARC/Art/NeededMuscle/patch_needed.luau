@@ -50,7 +50,7 @@ local needLabel = stroked(scaledText({ Position = UDim2.fromScale(0.1, 0.02), Si
 	if drawn.model == model and drawn.lock == lockNow then return end
 	drawn.model, drawn.lock = model, lockNow]==],
 	  [==[	local lockNow = if machine.armWrestle then nil else lockText(machine, model)
-	local needNow = not machine.armWrestle and lockNow == nil and machine.trains ~= "Stamina"
+	local needNow = not machine.armWrestle and lockNow == nil and machine.trains ~= "Stamina" and not UIBus.InTutorial() -- (kid sims: off in the tutorial)
 		and NeededMuscles.Helps(machine, NeededMuscles.FromText(player:GetAttribute("SpurtNeeds")))
 	setNeedTint(needNow)
 	if drawn.model == model and drawn.lock == lockNow and drawn.need == needNow then return end

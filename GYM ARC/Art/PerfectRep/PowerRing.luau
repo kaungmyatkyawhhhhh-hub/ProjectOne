@@ -41,6 +41,7 @@ local repsSince = 0   -- reps since the last window
 local nextAt = 0      -- this many reps start the next window
 local stepConn = nil
 local lastTap = 0     -- os.clock() of the last tap outside a window (the READY pause)
+local lastPR = -math.huge -- (kid sims, 10 Dec) os.clock() of the last NEW PERSONAL RECORD banner
 
 local function roll()
 	nextAt = math.random(CFG.PerfectEveryMin, CFG.PerfectEveryMax)
@@ -120,6 +121,15 @@ local function allowed(): (boolean, any)
 	if s.machine.trains == "Stamina" or s.machine.strongman then return false end
 	if s.auto then return false end
 	if UIBus.TutorialRunning() then return false end
+	-- (kid sims, 10 Dec: the PR is its own moment) never on a PR attempt (a weight over your best on this machine) or in a
+	-- RECORD LIFT, nor for PerfectAfterPR s after a NEW PERSONAL RECORD
+	if s.prAttempt then return false end
+	if os.clock() - lastPR < CFG.PerfectAfterPR then return false end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	for _, name in ipairs({ "MaxOut", "MaxOutRings" }) do
+		local g = pg and pg:FindFirstChild(name)
+		if g and g:IsA("ScreenGui") and g.Enabled then return false end
+	end
 	return true, s
 end
 
@@ -158,6 +168,11 @@ local function open(): boolean
 	end)
 	return true
 end
+
+UIBus.PersonalRecord.Event:Connect(function()
+	lastPR = os.clock()
+	if active and not active.done then finish(active, "MISS") end -- (a window already up gives way to the PR)
+end)
 
 ------------------------------------------------------------------------ MachineClient's calls
 function PowerRing.Bind(context)

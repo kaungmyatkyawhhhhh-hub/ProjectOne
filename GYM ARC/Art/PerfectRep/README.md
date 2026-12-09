@@ -32,6 +32,7 @@ All find texts were dry-run against the live scripts on 10 Dec, and every one ma
   - **Moment gate:** it never opens while a moment, top card or popup is up (`UIBus.MomentBusy`, non-blocking: it tries again at the next lockout).
   - **The server can't see taps**, only Lifts. It limits the damage instead: at most one claim per 6 reps, Lift gap 0.2-7 s. The pause is enforced on the client.
 - **Never during:** Auto Rep / AUTO TRAIN, the tutorial, the treadmill, or Strongman stations. Auto never hits a perfect.
+- **Kid sims (10 Dec, `GYM ARC/Calc/2026-12-10 Batch 3 kid sims.md`):** no window on a PR attempt (the weight you're lifting is above your best on that machine), and none while a RECORD LIFT screen is open. No window for 2 s after a NEW PERSONAL RECORD (`PerfectAfterPR`), and a window already up gives way when the PR banner fires.
 - **Dropped:** SECOND WIND and the set-end x3 stay off. They had been dead since the REP button left, and the owner wants one timing rule.
 - **Studio test:** set the Workspace attribute `TestPerfectRep = true`, which auto-hits halfway through the window.
 
@@ -48,6 +49,7 @@ All find texts were dry-run against the live scripts on 10 Dec, and every one ma
   - a faint, steady pale warm-gold Highlight (fill 0.93, outline 0.7, no pulsing), on the needed regions of YOUR body, using the PumpGlow regions/pieces, at most 4;
   - off while you lift, because PumpGlow owns your body then;
   - it fades when the group is no longer needed.
+- **Kid sims (10 Dec):** fully OFF until the tutorial is done (it put a second pointer next to the guide arrow). This covers the server bonus (`NeededMuscles.TutorialDone`), the gold marker and the body glow.
 - **Keep in step:** if ProgressClient's needsText rule changes, change NeededMuscles too.
 
 Batch 3 ships one or two features at a time, after batch 2's data and the founder's kid sims. Not Play-tested, per the owner rule. The owner should test:

@@ -11,6 +11,7 @@ job(RS.Shared.Config.Gains, {
 	{ [==[	Mult = { PERFECT = 3, GOOD = 1.5 },]==], [==[	Mult = { PERFECT = 1.5, GOOD = 1.5 }, -- (10 Dec, PERFECT REP: +50% EXP for that rep; GOOD is no longer sent)
 	PerfectEveryMin = 6, PerfectEveryMax = 10, -- (10 Dec, PERFECT REP) a window every 6-10 reps, random
 	PerfectWindow = 0.8,    -- s the glow shows; a tap inside it = PERFECT
+	PerfectAfterPR = 2,     -- (kid sims) no window for this long after a NEW PERSONAL RECORD (nor on a PR attempt)
 	PerfectReady = 0.35,    -- (founder: anti-spam) no tap this long before the window, or it doesn't open (a masher never sees it)
 	PerfectMinGap = 0.2,    -- server: s between the window's rep's Lift and the PERFECT Lift (fast RepSpeed reps)]==] },
 })
@@ -51,6 +52,9 @@ do require(Shared.UI.PowerRing).Bind({ anchor = function()
 		return part and part.Position
 	end,
 	say = function(text) if player.Character and current then gainPopup(player.Character, text, 1.2, current.model, Color3.new(1, 1, 1)) end end,]==] },
+	{ [==[		return { machine = current.machine, afford = canAffordRep(current.machine),]==],
+	  [==[		return { machine = current.machine, afford = canAffordRep(current.machine),
+			prAttempt = liftTier(current.machine) > (((ClientData.Get().machines or {})[current.machine.id] or {}).best or 1), -- (kid sims: no PERFECT on a PR attempt)]==] },
 	{ [==[	if current.reps % FEEL.SetSize == FEEL.SetSize - 1 and require(Shared.UI.PowerRing).StartSet() then current.queued = false end]==],
 	  [==[	-- (10 Dec, PERFECT REP) every 6-10 reps (random) a window at this lockout; a tap queued before it doesn't start the rep
 	if require(Shared.UI.PowerRing).Lockout() then current.queued = false end]==] },
