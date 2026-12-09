@@ -4638,3 +4638,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - facing away: shown.
 - **Not checked:** two real players (solo Play only; the same loop runs every player's plate); phone.
 - **Don't:** filter sight by Players only again; build a Nameplate without clearing the old ones.
+
+## 2026-12-09 (machines, live v3465: Physique showed 89% big, NEXT: ALTER 1 95%, "Needs 100%: Core 74%", v3481)
+- **Decision:** one number on the Physique screen: the big number and the NEXT card are both floor(GrowthSpurts.Share(goal)); the requirement line names the weakest groups with no % ("Train next: Core, Back +N more"). The six bars keep their own per-group % (that's each group, not the goal).
+- **Reason:** the v3465 shot's numbers are the pre-v3447 code (89 = the rounded mean of CumXp rows; 95 = the Shown share): the replayed server ran code from before the v3447 one-source fix, or v3447 did not reach the publish. The needs line added a 3rd %.
+- **Where:** StatsClient NEXT card (goalMissing). Backup ServerStorage.Pct_Before10Dec.StatsClient_v3465.
+- **Checked:** Play TestSpurts 6: big 4 = NEXT: ALTER 1 4%, line "Train next: Chest, Arms +4 more", subtitle "% = READY FOR YOUR NEXT ALTER". Console clean.
+- **Don't:** put a % on the needs line again; after the next publish, re-check big = NEXT on a NEW live server (old servers keep old code).
