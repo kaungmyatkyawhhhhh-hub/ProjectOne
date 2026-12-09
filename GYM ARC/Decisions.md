@@ -4290,3 +4290,40 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** MachineClient `bars.kitScale`, `bars.setKit`, `bars.floorGap` (before POSE_ANIMS.Deadlift), Deadlift/BarbellRow/BenchPress poses, trackPlate, the leave reset, the lift camera's end. Backup: ServerStorage.RomScale_Before9Dec.
 - **Checked:** Play at 4'0": deadlift 23% (was 9%), row 11%, bench 18%, squat 25%, OHP 29%; 7'0" unchanged except row 14% (was 11%). Kid plates sit on the platform (no clipping), bar below the knee; plates back to full size after leaving. Shots on PC only; the phone view wasn't checked.
 - **Don't:** go back to fixed-stud plate sizes or bar clearances for poses; don't let the kit scale the plates' length along the bar (they'd slide off the sleeve).
+
+## 9 Dec 2026: big bodies' shoulders (V-taper) + North Star serpent smoothness (north-star, v3380)
+- **Decision 1 (shoulders):** the owner said of the North Star showcase body: "he look like he have narrow clavicles". The fix is in BodyStages, so every big body as others see it gets it: other players, NPCs, the stand mannequin and the Store preview. The UpperTorso stage pieces (front + back) get a FLARE:
+  - x1.2 wider, x1.08 taller, x1.04 deeper;
+  - raised 5.5% of the torso height;
+  - FLARE runs from 0 at g 0.5 up to full at g 2 (the mass monster). At g100 it is 0.33, at g060 0.07.
+  
+  The collar now slopes up toward the jaw (traps) and the shirt reaches under the delt caps. The waist (LowerTorso) is not touched, so the V-taper gets stronger. The drape serpent re-measures the torso stage and widens with it.
+- **Decision 2 (serpent):** owner: "the north star serpent doesnt move smoothly". Fixes in DragonAura:
+  - (a) Near rigs (the stand, the preview, players under 30 studs) update EVERY frame while LOAD ≥ 0.8. Before, they updated at 30 Hz, so the serpent moved every other frame.
+  - (b) A new path point closer than 0.08 studs used to be DROPPED, so the head moved in 0.08-stud steps. Now the live tip moves.
+  - (c) Re-measures (every 2-5 s) ease in at 5/s instead of jumping.
+  - (d) The coil path keeps turning (35% speed) while the serpent rests. On the next rep the head used to jump from the stale end of the path.
+  - (e) MIX_TIME 0.55 → 0.8, because the settle onto the shoulders stopped hard.
+  
+  The vault copy `Art/NorthStarDragon/DragonAura.luau` is refreshed. It was pre-v6.
+- **Reason:** ratios from Gym League's Diamond body (`Research/gym_games_play_2026-12-09/`):
+  - traps rise to the jaw;
+  - the delts overhang the arm;
+  - shoulders are ~1.7x the waist and ≥3.2 head widths.
+  
+  Our gmon torso stage was a box with a flat collar at chin height, and the shirt ended inside the delts.
+- **Where:**
+  - `ReplicatedStorage.Shared.BodyStages`: FLARE, flareSize, offsetOf lift, place;
+  - `ReplicatedStorage.Shared.VFX.DragonAura`: SMOOTH_LOAD, MEASURE_EASE, measure/easeMeasure, push, theta, MIX_TIME.
+  
+  Shots are in `Art/NorthStar/shoulders_9dec/` (shoulders_before_after.jpg front / 3-4 / back + ref, stand_before/after, after_showcase_and_coachdex.jpg).
+- **Checked:**
+  - Play: showcase torso stage 3.21 → 3.86 wide, front / 3-4 / back before | after. Coach Dex (gmon, outfit) also looks right.
+  - The stand: the gauntlets sit unchanged, and the price stays readable with the serpent (video strip).
+  - Serpent head speed per frame: rest 0.1-0.4 studs/s, smooth. The surge-in is now a smooth ramp (4→9→13→19→37→31→25 studs/s) and no longer pops from a stale path.
+  - No new console errors.
+- **Not checked:**
+  - Studio here ran at 15 fps, so no real 60 fps clip; it needs a phone / PC play check.
+  - The g060/g100 bodies (Luna, Marcus) only get a small flare (+1.4% / +6.6% width). They draw plain past ~80 studs and were not looked at close up.
+  - Your OWN body (live EditableMesh muscles, MuscleRig) does NOT get the flare: you see your own shoulders as before.
+- **Don't:** widen the arms or move the arm sockets for this; the delt caps already overhang. Don't flare small stages (g<0.5): their torso already fits.

@@ -1,4 +1,4 @@
----
+﻿---
 tags: [brain, index]
 created: 2026-11-09
 ---
@@ -93,3 +93,6 @@ Use the method when its trigger fits. Each one lists its steps, its tools and an
 - New repeatable way of thinking from the owner → a new method note from [[Brain/Method template]], add it to the table, and offer to make it a skill.
 - Keep this index short: details live in the method notes.
 - **Skills live in the vault too:** every new or updated skill is copied to [[Brain/Skills/00 Skills index|Brain/Skills]] (`<name>/SKILL.md`) in the same turn, and the index is updated (owner, 13 Nov 2026).
+
+- 9 Dec (owner: "narrow clavicles" on the max body): judge a big body's SILHOUETTE against a top game's top body (traps to the jaw, delt caps over the arm, shirt reaching the delts), not only its widths. Our torso stage was wide enough in numbers but read narrow: a flat collar at chin height. Fix the shape (stage flare), check front / 3-4 / back.
+- 9 Dec (owner: serpent "doesnt move smoothly"): a path-follower must move its LIVE TIP every frame (never drop sub-threshold points), keep the path fresh while hidden or blended out, ease re-measures, and update near copies every frame. Measure per-frame speed for spikes before calling motion smooth.

@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: north-star (founder: showcase shoulders V-taper + serpent smoothness) | Since: 2026-12-09 05:28 UTC | Status: WORKING | Doing: before shots/clips, shoulder + serpent fixes, 3 sizes
+Holder: north-star (founder: showcase shoulders V-taper + serpent smoothness) | Since: 2026-12-09 05:28 UTC | Status: DONE (~05:42 UTC) | Did: big-body shoulder flare (BodyStages), serpent smooth (every frame near, live tip, eased measure, path fresh at rest), saved v3380, next: ui-polish
 Holder: rom-scale | Since: 2026-12-09 05:02 UTC | Status: DONE | Doing: ROM scales with body, saved v3377 (not published)
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: DONE (lock free) | Did: LEGEND patch in 13 scripts + 3 save tests, saved v3372, not published, Studio in Edit, Test* cleared
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: WORKING | Doing: apply LEGEND patch, save, Play-test 3 saves
