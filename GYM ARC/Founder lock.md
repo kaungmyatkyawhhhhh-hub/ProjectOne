@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines (Physique one number: big = NEXT, needs line without a 2nd %) | Since: 2026-12-09 13:40 UTC | Status: WORKING | Doing: StatsClient patch, Play check, save
 Holder: dup-systems (B7c: other players' tags over spawn banner) | Since: 2026-12-09 13:37 UTC | Status: DONE | Doing: saved v3480 (B7c other players' tags hidden over the banner), NOT published; lock free, go: machine-weight-card (62/61%)
 Holder: rom-scale (HOTFIX: camera drift at CRITICAL/PUMPED + yard trees, founder order) | Since: 2026-12-09 13:18 UTC | Status: DONE | Doing: saved v3479 (hotfix camera Follow->Classic + yard sign gui; includes step 1 hold B), NOT published; lock free, go: dup-systems
 Holder: rom-scale (step 1 hold B: cameras every machine, full ROM, 0.75 s reps same pay/min, squat bar on shoulders, muscle flash, grind) | Since: 2026-12-09 12:08 UTC | Status: DONE | Doing: saved v3474 (step 1 hold B), NOT published; next: post-hof
