@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines (live-play details: GO TO at target, back-on nag, first-rep card, overhead tag on lifters, 38/37%, plate strip 667) | Since: 2026-12-09 09:05 UTC | Status: WAITING (after north-star; then ui-polish) | Doing: read-only prep done; patch TutorialClient/NameplateClient/StatsClient (+PlateRack if needed) on fresh source
 Holder: play-swoop (B10 part 2: PLAY push-in from a wide spawn view, HUD lands with it; MenuClient only) | Since: 2026-12-09 08:47 UTC | Status: DONE (stood down, founder: B10 owned by gym-arc-rework) | Doing: nothing touched in Studio
 Holder: dup-systems (B4 B6 B7 B8: no yank, gift lift approach, tag vs board, no plates on BW) | Since: 2026-12-09 08:40 UTC | Status: WORKING | Doing: patch TutorialClient/MegaLiftClient/NameplateClient/PlateRack, test, save
 Holder: store-pass-hero (r5: phone pass crop, TRY ON vs price, Boosts check) | Since: 2026-12-09 08:22 UTC | Status: DONE (~08:39 UTC) (lock free, go: dup-systems) | Did: phone pass crop bands, Starter/Premium art above name, left panel ticks + skin TRY ON no overlap, Studio policy test fix; phone 844 + 667 + PC shots of all tabs; saved v3417, Edit, Test* cleared, not published
