@@ -5275,3 +5275,15 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
 - **Decision:** BlizzardClient plays XmasBells at opts.volume 0.2, so 0.8 (was 4, the loudest sound in the game). The def stays 4. Rush Hour was checked: Economy.RushHour.Enabled = false, so no timer, pill or toast can show.
 - **Reason:** founder, after the giant present sound fix.
 - **Checked:** compile only.
+
+### 2026-12-10 Trainer roll heartbeat + rolls from the best agency (worker dex-shop / coachdex-prompt, v3573)
+- **Decision:**
+  - A free trainer roll at every quarter of a stage bar (25/50/75%).
+  - Every free roll, plus a "+1 Roll" spot roll on the ROLL NOW card (one per quarter, max 3 a session), draws from the player's BEST open agency, with a 5% chance of the agency above.
+  - The spot roll costs that agency's fixed desk price (150 / 2,500 / 6,000 / 15,000).
+  - An auto-deleted heartbeat duplicate pays 5 min of coins; other duplicates still count toward evolution.
+  - "N / 23 collected" shows on the card and on the Coach Dex window.
+- **Reason:** Boredom study fix #2 (minutes 5-20 have no reward). Owner: "trainers roll are useless rn cuz no one is using starter gym trainers as a hall of fame trainer unlocked". Founder: the fixed desk prices stay, so the desks keep their value.
+- **Where:** Config.GrowthSpurts.MilestoneRolls; Config.Trainers Heartbeat*; Server.TrainerService (bestPool/heartbeatPool/AddSpotRolls, roll mode "spot"); SpurtMilestoneService; RollNowClient; TrainerClient (duplicate coins, Starter desk line); PumpShopClient. Script: `Systems/RollHeartbeat/apply_rollheartbeat.luau`. Backups: ServerStorage.ScriptBackups.RollHeartbeat_10Dec.
+- **Checked:** dry run + apply: all 7 scripts compile. Not Play-tested (owner tests): a free roll at each quarter, a HoF player gets HoF trainers, "+1 Roll" price, the Coach title fits on a phone.
+- **Don't:** price spot rolls below their pool's desk; never let free rolls fall back to the Starter pool for players who have a higher agency.
