@@ -5256,3 +5256,16 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
 - **Reason:** owner: veins were only visible past an Alter goal; a visible reward per set at every stage, reusing the vein geometry already in the meshes (no new mesh, no HUD).
 - **Where:** MuscleRig (north-star worker), batch 2.
 - **Don't:** show pump veins on GS1-2 bodies (too thin); let pump veins match or beat monster veins.
+
+## 2026-12-10 body-weight stations get the plate picker (3 plates max) + walking past a machine no longer seats you (machines, saved v3571, NOT published, not Play-tested)
+- **Decision:** the 15 body-weight stations use the same right-side plate list as the bars, one plate each, with at most 3 plates (a 4th says "3 PLATES MAX"). The stations: PullUpBar, ProPullUpBar, PLPullUp, GemPullUp, Dips, GemDips, HangingLegRaise, GemHangingLegRaise, PushUps, PlanchePushUp, MuscleUp, CrunchBench, ProCrunchBench, PLCrunch, GemCrunch. The rule is `Machines.PlateCap` (Center layout, no bar, a 0 lb first step, never Strongman, dumbbells or cardio). - / + is gone there, like the bars.
+- **Weight:** bodyweight (0 lb step) + the plates, snapped to the heaviest real step. The server (MachineService "Loadout") keeps 3 plates and picks that step, so TOO HEAVY, reps and EXP run on the existing tier maths.
+- **Drawing (PlateClient):** the lifter's 2-3 plates are laid face to face (PlateLook.Lay spacing) where the single plate was: on the chest for crunches, at the Load point for the others. They stack outward from the lifter's root.
+- **Walk-past seat:** machines have no Seats and no Touched handlers. The sign's tappable E key (a MachineSignsClient BillboardGui button) fired on any touch or click released over it, including camera swipes, so it now needs a clean tap (<0.3 s, <12 px). E and gamepad are unchanged.
+- **Not done:** the dip belt mesh (`Art/DipBelt/DipBelt.glb`, built) is not in the game yet. It needs the 3D Importer (an owner step, or a later hold); until then the plates hang at the Load point with no belt. Push-up and planche placement (back plate vs belt) is still open.
+- **Backups:** ServerStorage.BodyPlates_Before10Dec (Machines, MachineService, PlateRack, PlateClient) and WalkSeat_Before10Dec (MachineSignsClient).
+- **Owner checks:**
+  - On the Pull-Up Bar, add 3 plates; a 4th says 3 PLATES MAX. The weight = the plates' sum.
+  - On the Crunch Bench, 2-3 plates stack on the chest.
+  - Swipe the camera across a machine's E key while walking past: it must not seat you.
+- **Don't:** give body-weight stations the bar's sleeve rule (PlateLook.Fits); count them as pairs.
