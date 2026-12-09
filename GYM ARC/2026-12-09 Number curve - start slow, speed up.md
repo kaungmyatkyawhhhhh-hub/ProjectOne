@@ -104,3 +104,111 @@ Formula (Config/Gains.PerRep): EXP per rep = 34 × 1.095 × step gains × (1 + s
 - Build notes for then:
   - the multiplier line is plain outlined text (no pills);
   - "+STR" replaces the EXP rep pop: ONE number on screen per rep, never both. Test that they don't clash.
+
+## STEP 1 build plan (9 Dec, owner GO; applies after the step-0 publish)
+Items from the MASTER list STEP 1 "Numbers", plus the three worst tutorial steps. I'm 2nd in the step-1 Studio chain. Everything below is ready to apply.
+
+### N1. Small numbers per rep, display only (MASTER: "+1 STR", "display-first")
+**The unit.**
+- One rep on the first weight = **1**. Add `Muscles.RepUnitXp = 37`: the first rep's raw xp, 34 × 1.095.
+- Add `Muscles.Small(exp)` = shown EXP ÷ (37 × 98.04 = 3,627).
+- Add `Muscles.FormatSmall(exp, digits)` = `FormatExpShort(Small(exp))`. It never shows "+0" on a rep: a main rep below 1 shows as "+1".
+
+**The word is EXP, not STR.**
+- The baked store art sells "2X EXP" (DoubleGains, AutoGainsPack, VIP tiles), and about 40 boost texts say "+% EXP".
+- Rescaling the NUMBER keeps every one of them true. Renaming the unit would leave baked art saying EXP next to a STR number.
+- The real unit comes from the cm pop (N2).
+- If the founder or owner wants the word STR, it is one more pass over the strings, but the art would need a redo.
+
+**Saves, the economy, gates, coins and the stored leaderboard values stay as they are.** Only the formatting call changes, at these display sites (Studio v3401 lines):
+
+| Where | Now | After |
+|---|---|---|
+| MachineClient 2828 per-muscle rep pop | `FormatExpShort(amount)` | `FormatSmall(amount)`. **Main muscle only per rep**, so one number is on screen; helpers show their cm at set end (N2). Founder: one number only. |
+| MachineClient 3743-3756 set / BIG / fallback popups | `FormatExp(shown)`, set total `FormatExpShort(setGain)` | `FormatSmall`; set end: "+12 CHEST · +0.4 cm" |
+| MachineClient 3123-3128 goal line, 3424 levelFlash | EXP | small |
+| TopBarClient 168 top pill | `FormatExpShort(TotalExp)` | `FormatSmall(TotalExp)` |
+| TutorialTapsClient 134 | "+EXP" | "+1" (real value) |
+| BodyMapClient 305, StatsLabelsClient, ProfileClient, CrewClient 234, NextGoalClient, ProgressClient, RoadClient, HallChoiceClient | EXP values | small |
+| PlateForgeUI 121/307/325, PlateRack 379, AltersPanel 554, PumpShopClient 780 (gates and goals) | EXP values | small. The same divisor, so "needs 69K" matches the pill |
+| Titles 19, Quests 15/25 (text), Leaderboards 62, ShowOffService 142, HallOfFameService 369, PlayerData 973 | EXP values | small (display only; the stored numbers don't change) |
+| AdminService / AdminPanel | raw EXP | **unchanged** (an admin tool, raw units) |
+
+### N2. "+0.4 cm CHEST" once per set
+- At set end (MachineClient setDone), the cm come from the change in that muscle's body scale. Read it from the same Body module BodyService applies, before and after the set, so it is the avatar's true change.
+- It shows as plain outlined text next to the set total.
+
+### N3. Soften the diminish (FADE)
+**The formula, in Config/Gains.PerRep, only while `alter.highest < 2`:**
+- diminish = live × (1 − w) + soft × w
+  - live = 1 / (1 + L/50)
+  - soft = 1 / (1 + L/100)
+  - w = 1 up to L150, falling to 0 at L346.
+- The plates (L ≥ 346) and everything from Alter 2 on are identical to live.
+
+**GS goals:** 9 / 20 / 31 / 34 / 41 / 47 become **9 / 22 / 34 / 38 / 47 / 54**, so GS1-GS6 keep their minutes.
+
+**Grandfathering:** add `data.gsGoalsV = 2` for new saves. An old save keeps the OLD goal for any spurt whose old goal it already meets (like Alters.GoalsVersion). Nobody loses a spurt or waits longer.
+
+**Sim with the alter reset (KeepShare 25%) modelled** (`Calc/number_curve_sim.py`):
+
+| | NOW | FADE (until Alter 2) |
+|---|---|---|
+| GS1-GS6 | 5 / 12 / 19 / 21 / 24 / 27 min | same |
+| GS6 → Alter 1 | 25 min | **15 min** |
+| Alter 1 → Alter 2 | 82 min | **57 min** |
+| Alter 2 → 3 … 14 → 15 gaps | 21-54 min | **identical** (everything is just 35 min earlier) |
+| rep at 45 / 60 min (small units) | +9 / +12 | +16 / +26 |
+| coins earned by 1 h / 2 h / 8 h | 19.0K / 59.6K / 504K | 20.4K (+7%) / 72.6K (+22%) / 529K (+5%) |
+| plate pace | live | identical (the plate sim is unchanged; diminish at L346 = 0.1263 in both) |
+
+**Economy check:**
+- **Alters cost no coins** (Config/Alters: SkinsForCoins = false; goals only), so there is no alter-coin price to move.
+- **Coin prices are fixed and coin income is per rep (step coins 2 → 30).** FADE gives up to +22% coins around the 2-hour mark, because players reach heavier steps sooner. It is +5-7% at 1 h and 8 h.
+- That brings the Pump Shop, trainer rolls and plates about 35 minutes earlier, with no price change needed.
+
+### N4. Show the speed-ups (MASTER: "gains x3!")
+**The line:** one line of plain outlined text (Kit.Text, no pill) under the rep number on the machine HUD: `GROWTH x4.3 · GYM x2.5 · ALTER x1.3 · BOOST x2`.
+- **Its parts are read from what PerRep already uses:**
+  - GrowthSpurts.GetBonus;
+  - the machine gym's gainScale;
+  - Alters.Bonus × (1 + HallOfFame.ExpOf);
+  - the GainsBoost attribute.
+- A part at x1 isn't shown.
+- A new part (or a bigger one) flashes once: scale bounce plus gold.
+
+**The GROW moment:** the first rep after a Growth Spurt, a new gym, a plate tier or an aura shows "GAINS x3!" once, centre-high, through `UIBus.ClaimMoment`, so it never stacks on another popup.
+
+### N5. The height in the top pill moves (MASTER: "stayed 4'0" for 9 min")
+- Add `GrowthSpurts.LiveHeight(data)` = the spurt height + **40% of the gap to the next spurt × that spurt's bar share** (GrowthSpurts.Progress/Share).
+- The pill shows it to one decimal: 4'0" → 4'0.4" → … → 4'1.6". At the spurt, the remaining 2.4" still jumps, so the spurt keeps its big moment.
+- The pill and the avatar use the same value (BodyService height from LiveHeight at set end), so the number is true to the body. Settings' fixed heights are unchanged.
+- At 6'0" or more (alters) it's unchanged.
+
+### N6. Worst tutorial steps (from the data check: 03 = 20-24 points lost since 8 Dec; 09 = 8.9%; 10-12 = 4.8-8.7)
+
+| Step | Fix |
+|---|---|
+| **03 walk to the Flat Bench** | A brand-new player's character spawns AT the Flat Bench: Onboarding.TutorialSpot, a CFrame in front of the bench seat, facing it. Placed by code from the bench's pivot; the owner's layout is not touched. The first step becomes "Tap TRAIN". This is placing the spawn, not a move during play (keeps the owner's 8 Dec "the game never moves you"). |
+| **09 2nd muscle (Crunch)** | 5 → 3 reps, like the squat. The GO TO CRUNCH BENCH button shows at once (the "Tap STOP, then…" line goes). N2's "+cm CORE" at the end of the set is its reward. |
+| **10-12 3rd muscle + goal** | The Pull-Up leaves the tutorial. Its 5 reps go into GO TRAIN, so the goal comes one walk sooner. The GS1 bar share at the goal stays about 62-73% (the same reps, on the lowest group). |
+
+**Kid sim** (`Calc/number_curve_kidsim.py` on the calibrated earlygame model; output in `number_curve_kidsim_results.txt`):
+
+| Version | 1 min | 5 min | 15 min | mean |
+|---|---|---|---|---|
+| live 8 Dec (walk to the bench yourself) | 68% | 52% | 12% | 6.7 min |
+| + numbers (N1/N2/N5) | 67% | 52% | 17% | 6.9 min |
+| + F03 start at the bench | 92% | 71% | 19% | 9.1 min |
+| + F09 + F12 | 93% | 72% | 19% | 9.1 min |
+
+- **F03 is the big one** (+21 points at 5 minutes alone). The numbers help later (+5 at 15 minutes). F09 and F12 are about +1 each.
+- This is a model with guessed weights. The truth is the funnel steps 03 / 09 / 10-12 a week after the publish.
+
+### Order inside the hold
+1. N1 + N2 + N5 (display).
+2. N4 (the line).
+3. F03 / F09 / F12.
+4. N3 FADE + gsGoalsV last.
+
+Each part: patch-file check → Play on a fresh save and on a GS6 save → phone screenshots next to the Store → tick in MASTER with the version.
