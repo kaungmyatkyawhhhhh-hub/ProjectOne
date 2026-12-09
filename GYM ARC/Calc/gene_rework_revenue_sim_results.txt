@@ -1,0 +1,26 @@
+new players/day 562 -> steady DAU ~1314
+
+== calibration (today, mid habit K=10) ==
+  dau               1292.9 (1288-1303)
+  robux_day           19.8 (0-50)
+  offers_day          36.6 (32-39)
+  coin_rolls_day      21.4 (20-24)
+  paid_rolls_day       0.2 (0-1)
+  free_rolls_day    4231.9 (4191-4276)
+  rolls_day         3368.5 (3285-3439)
+  targets at 1,314 DAU: DNA R$/day ~17-35; DnaNeed offers ~25-35/day; coin tokens ~15-20/day
+
+== today vs after (DNA Robux/day, median (p10-p90)) ==
+  weak habit K=30    today     0.0 (0-20)  after    19.8 (0-50)  | offers 25 -> 44 | rolls/day 3316 -> 5918 | coin rolls 19 -> 381 | paid rolls 0 -> 0
+  mid habit K=10     today    19.8 (0-50)  after    59.7 (0-119)  | offers 37 -> 82 | rolls/day 3368 -> 6155 | coin rolls 21 -> 442 | paid rolls 0 -> 1
+  strong habit K=4   today    24.9 (0-70)  after    79.5 (20-209)  | offers 49 -> 118 | rolls/day 3393 -> 6313 | coin rolls 24 -> 476 | paid rolls 0 -> 1
+
+== coin roll price sweep (after, everything else the same) ==
+  K=30  8k:  19.8   12k:  19.8   16k:   0.0   25k:  19.8
+  K=10  8k:  59.7   12k:  44.7   16k:  39.6   25k:  69.6
+  K= 4  8k:  79.5   12k:  54.6   16k:  89.4   25k:  69.6
+
+== offer-only check: today's free supply + the 10-pack (no other change) ==
+  K=30  R$/day     0.0 (0-20)
+  K=10  R$/day    19.8 (0-50)
+  K= 4  R$/day    24.9 (0-149)
