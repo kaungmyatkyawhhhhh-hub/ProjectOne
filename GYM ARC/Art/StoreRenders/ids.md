@@ -79,3 +79,5 @@ cards_v12.py (rim light + radial glow in pass colour, real props/VFX, own pose, 
 
 First upload of the same cards (opaque square, unused): 124852022301475, 72637161844197, 101238035569982, 110891221339892, 105113132960673, 73197491399227.
 Play check tip: workspace TestExisting = true skips the tutorial's Store lock (the client UIBus override from execute_luau does NOT reach game scripts: separate sandbox). TestPhoneSize must be a Vector2 (844, 390).
+
+**REVERTED 9 Dec (v3352):** owner: "these type of style look ugly" (the 3c lit/floating-bar style). All 6 keys are back to the round 3b ids (the 'old' column above). Don't use the 3c style again.
