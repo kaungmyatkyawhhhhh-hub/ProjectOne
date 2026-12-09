@@ -323,8 +323,8 @@ def colour_map(kind, lb, hexcol):
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
-    if kind == "premium":
-        lip_ring(col)
+    # (10 Dec, owner: "its still ugly with black outline, how bout no outline") no lip ring: the lip is the plate's own
+    # candy-metal colour, one continuous disc like the 5-45 plates (lip_ring kept below, unused)
     if kind in ("bumper", "forged", "premium"):
         # (6 Dec v5, owner: "5-45 lb plate is not just a flat plate") the bumpers' ring, brand and weight are MODELLED now
         # (plate_mesh_v2.py traces the letters from this ink mask, so the ink lands on the raised letters); the painted
@@ -361,8 +361,7 @@ def shared_maps(kind):
         inkm = ink.filter(ImageFilter.MaxFilter(odd(5)))
         rough.paste(60, mask=inkm)
         metal.paste(0, mask=inkm)
-        rough.paste(56, mask=lip)    # (10 Dec) gunmetal lip: metal, roughness 0.22 (soft sheen, not a mirror)
-        metal.paste(255, mask=lip)
+        # (10 Dec, "no outline") the lip keeps the body finish (no separate band)
     if kind == "forged":   # the gold letters are paint, not metal flake (else they read dark): union of the ink masks
         import glob
         ink = Image.new("L", (S, S), 0)
