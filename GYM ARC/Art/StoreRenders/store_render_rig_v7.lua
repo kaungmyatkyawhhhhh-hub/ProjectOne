@@ -246,6 +246,63 @@ function R.done()
 	return "done"
 end
 
+
+-- (9 Dec, round 3) PROPS: the game's own models (copied into ReplicatedStorage._StoreProps by the server in Play:
+-- HeldItems shakes/tubs, the Coach Dex dumbbell, the Santa hat, the aura-charm candy cane) placed on the rig.
+--   R.prop(name, at, cf, scale)  at = a body part name ("RightHand", "LeftHand", "Head") or nil (= the rig's feet);
+--                                cf = offset CFrame from that part; scale = Model:ScaleTo factor. Returns the clone.
+--   R.coins(n, at)               a pile of n real-looking gold coins (cylinders, the game's coin gold) at the feet
+--   R.clearProps()
+R.props = R.props or {}
+function R.clearProps()
+	for _, p in ipairs(R.props) do pcall(function() p:Destroy() end) end
+	R.props = {}
+end
+function R.prop(name, at, cf, scale)
+	local src = RS:FindFirstChild("_StoreProps") and RS._StoreProps:FindFirstChild(name)
+	if not src then return nil end
+	local c = src:Clone()
+	if c:IsA("Accessory") then
+		local h = c:FindFirstChild("Handle")
+		local mdl = Instance.new("Model"); mdl.Name = name
+		for _, d in ipairs(c:GetChildren()) do d.Parent = mdl end
+		c:Destroy(); c = mdl
+		if h then c.PrimaryPart = h end
+	end
+	for _, d in ipairs(c:GetDescendants()) do
+		if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false
+		elseif d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Attachment") and false then d:Destroy() end
+	end
+	if c:IsA("Model") and scale and scale ~= 1 then pcall(function() c:ScaleTo(scale) end) end
+	local base = if at and m:FindFirstChild(at) then m[at].CFrame else (R.pivot * CFrame.new(0, -m:GetExtentsSize().Y / 2, 0))
+	c.Parent = m
+	c:PivotTo(base * (cf or CFrame.new()))
+	table.insert(R.props, c)
+	return c
+end
+function R.coins(n, at, spread, size)
+	local base = (at or (R.pivot * CFrame.new(0, -m:GetExtentsSize().Y / 2, 0)))
+	local mdl = Instance.new("Model"); mdl.Name = "CoinPile"; mdl.Parent = m
+	local rnd = Random.new(7)
+	size = size or 1.1
+	spread = spread or 2.2
+	for i = 1, n do
+		local r = spread * math.sqrt(rnd:NextNumber())
+		local a = rnd:NextNumber() * math.pi * 2
+		local h = (1 - r / spread) * spread * 0.55 + rnd:NextNumber() * 0.15
+		local p = Instance.new("Part"); p.Shape = Enum.PartType.Cylinder; p.Size = Vector3.new(size * 0.14, size, size)
+		p.Material = Enum.Material.Metal; p.Color = Color3.fromRGB(255, 196, 46); p.Reflectance = 0.15
+		p.Anchored = true; p.CanCollide = false
+		p.CFrame = base * CFrame.new(math.cos(a) * r, h, math.sin(a) * r) * CFrame.Angles(rnd:NextNumber() * 0.9 - 0.45, rnd:NextNumber() * 6.28, math.rad(90) + rnd:NextNumber() * 0.9 - 0.45)
+		p.Parent = mdl
+		local rim = Instance.new("Part"); rim.Shape = Enum.PartType.Cylinder; rim.Size = Vector3.new(size * 0.15, size * 0.72, size * 0.72)
+		rim.Material = Enum.Material.Metal; rim.Color = Color3.fromRGB(230, 160, 20); rim.Anchored = true; rim.CanCollide = false
+		rim.CFrame = p.CFrame; rim.Parent = mdl
+	end
+	table.insert(R.props, mdl)
+	return mdl
+end
+
 local poses = {}
 for k in pairs(PoseData) do table.insert(poses, k) end
 return "ready centre=" .. tostring(c) .. " poses=" .. table.concat(poses, ",")
