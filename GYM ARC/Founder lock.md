@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale (step 1 hold B: cameras every machine, full ROM, 0.75 s reps same pay/min, squat bar on shoulders, muscle flash, grind) | Since: 2026-12-09 12:08 UTC | Status: WORKING | Doing: reading code
 Holder: founder (step 0 published) | Since: 2026-12-09 12:00 UTC | Status: DONE owner published v3465; lock free, go: gym-arc-rework-the-old-a (step 1 hold B) | Next: post-hof -> north-star -> ui-polish -> winter-gyms -> dup-systems
 Holder: loading-screen (step 0 last hold: loading start frame) | Since: 2026-12-09 12:01 UTC | Status: DONE (~12:04 UTC) step 0 done, ready to publish | Did: saved v3465, Edit, Test* cleared, not published; loading start frame: solid picture-blue, logo+art preload together, 0.25 s fades, no typed wordmark
 Holder: rom-scale (batch 2 last: yard camera, re-checks, Plate Shop, 844x390, final sweep) | Since: 2026-12-09 11:42 UTC | Status: DONE (~12:01 UTC) v3463 saved, Edit, Test* cleared, device sim default, not published; lock free, go: loading-screen (loading-picture fix, then it sets 'ready to publish')
