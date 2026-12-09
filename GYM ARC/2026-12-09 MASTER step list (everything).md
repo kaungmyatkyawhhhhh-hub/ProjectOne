@@ -201,7 +201,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] More rolls for sale once free rolls are used (when a roll layer exists)
 **HUD: reasons to tap (they have many, we have Shop/Stats/Menu)**
 - [ ] Daily Reward, Quests, Codes, Rewards/Spin, Friends buttons, each with a red "!" dot when something's new
-- [ ] Coach Dex / Pump Shop reachable from the HUD, not only inside the store ⚠️ URGENT 10 Dec: the Store footer links were REMOVED (owner) → check both are still reachable (HUD/menu/world)
+- [ ] Coach Dex / Pump Shop reachable from the HUD, not only inside the store (10 Dec: Store footer links removed by owner; both shops still open from their world counters + the Coach Dex objective card; a HUD/MENU entry is still open)
 - [ ] A "what's new" popup on join (Muscle Legends' Updates)
 - [ ] Your key muscle stats always visible (Gym Star top bar)
 - [ ] Keep the screen centre clear: the objective banner (top-centre) and GO TO (bottom-centre) sit where they keep it empty
