@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: north-star (founder: NS stand price vs floating head + Store preview look/anim) | Since: 2026-12-09 03:58 UTC | Status: WORKING | Doing: stand float/price shots + fix, preview idle/light/framing
+Holder: north-star (founder: NS stand price vs floating head + Store preview look/anim) | Since: 2026-12-09 03:58 UTC | Status: DONE (~04:45 UTC) | Did: stand price clear (float 1.2, header +1, serpent ceiling), preview = showcase body + power idle + biceps beat + framing; saved v3362 (not published), Studio in Edit, Test* cleared; next: ui-polish
 Holder: worker plates-vip (owner: weight = plates only, no 101-104 lb steps) | Since: 2026-12-09 03:50 UTC | Status: DONE | Doing: saved v3359 (real weights only, tested); next north-star
 Holder: dup-systems (talents removal, #12) | Since: 2026-12-09 03:44 UTC | Status: DONE (lock free, go: plates-too-heavy) | Did: talents removed, saved v3356, Edit, Test*/FreshPlayer cleared, not published
 Holder: store-pass-hero (slot 16e: Store tags -> kit art) | Since: 2026-12-09 03:30 UTC | Status: DONE (lock free, no successor) | Did: Store tags (DAILY DEAL -> 'DEAL · timer', 1ST BUY +2 ROLLS, MOST BOUGHT, +1 SLOT, BEST VALUE) now Kit.SlantTag flat kit art instead of code-drawn plates; code only, no upload; phone + PC checked; saved v3354, Edit, Test* cleared, not published
