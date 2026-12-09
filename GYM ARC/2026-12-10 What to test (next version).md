@@ -12,7 +12,9 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 
 ## EXP and growth
 - [ ] EXP never drops at a Growth Spurt or Alter; STATS rows add up to the total.
-- [ ] Muscles grow slower: a new player looks thin; a spurt never makes you look thinner; Alter 25 looks as huge as before.
+- [ ] Muscles grow slower: an early save is thin and lanky (not wide/blocky); a spurt never makes you look thinner; Alter 25 looks as huge as before.
+- [ ] Plates 100 LB+: outer rim is black (dark metal), not white.
+- [ ] Frost Titan skin shows all its armour pieces.
 - [ ] The top-left "NEXT: <alter> · %" card is back, seated and walking, with SHOP/STATS/MENU under it, no overlap (PC + phone); never two NEXT cards at once.
 
 ## Machines
@@ -42,7 +44,8 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 
 ## North Star
 - [ ] Lift, jump and sit with the serpent: no fast up-down jerks, no lag when walking.
-- [ ] Walk to the North Star stand: you stay yourself; the stand shows its own hair/skin (viewer look is off for now).
+- [ ] Walk to the North Star stand: you stay yourself. Stand + shop preview: bigger head with the smirk face, hair sitting right.
+- [ ] Store from the stand: X, Esc, gamepad B and the Roblox menu each give you back yourself and the normal camera.
 - [ ] The stand's waist looks slimmer (~60% of the shoulders).
 
 ## PL GUI details (v3549)
