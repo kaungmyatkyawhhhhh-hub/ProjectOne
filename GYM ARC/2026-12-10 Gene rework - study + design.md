@@ -112,7 +112,7 @@ The new list is a bit less generous on average and never punishes. Every pace si
 | Option | What's in it | Note |
 |---|---|---|
 | A | 1 roll: coins (today 25,000) or Robux (today 99) | today's two-button choice, kept |
-| B | 3 rolls (today 249 R$) / 10 rolls | a 10-pack is the usual "best value" middle |
+| B | 3 rolls (249 R$) / 10 rolls (**699 R$, owner OK'd 10 Dec**) | a 10-pack is the usual "best value" middle |
 | C | A big Roll Bundle anchor (e.g. 50-75 rolls + coins, limited-time) | Power Lifters sells 75 rolls + $125K for 2599 R$ with "ENDS IN" + "2 LEFT!". Lower our count so it stays under ~60% of the pity-to-Mythic (200) |
 | D | Coin price for 1 roll lowered (e.g. 25,000 → ~5,000) | gives free players a steady trickle; the DNA audit found the 60x price rise is why "lots of tokens" stopped |
 
@@ -148,8 +148,8 @@ The new list is a bit less generous on average and never punishes. Every pace si
 |---|---|---|---|
 | First roll moment (right after GS1) | 1 free reroll | **5 free rolls** (one "STARTER DNA" gift) | new, one-time |
 | GS1-6 (~30 min) | ~12/h (+1 per spurt) | ~12/h, unchanged | +1 per Growth Spurt (keep) |
-| Alters 1-15 (~8 h) | ~0.8/h | **~3/h** | +1 every alter (~1.9/h) instead of tiers only, + coin roll at 10,000 (~1/h for kids who spend coins), + daily quests ALL 3 = +1, + login days 4/7 |
-| LEGEND / stars | ~0.3/h (login); ~1.5/h with the unpublished ★5 token | **~3/h** | ★5 token (built v3569) + coin roll at 10,000 + daily quests + login |
+| Alters 1-15 (~8 h) | ~0.8/h | **~3/h** | +1 every alter (~1.9/h) instead of tiers only, + coin roll at 8,000 (~1/h for kids who spend coins), + daily quests ALL 3 = +1, + login days 4/7 |
+| LEGEND / stars | ~0.3/h (login); ~1.5/h with the unpublished ★5 token | **~3/h** | ★5 token (built v3569) + coin roll at 8,000 + daily quests + login |
 
 **What that gives a free kid** (odds from section 2; Legendary+ 1.5%, Epic+ 7%, Rare+ 20% a roll):
 
@@ -170,11 +170,11 @@ The new list is a bit less generous on average and never punishes. Every pace si
 |---|---|---|---|---|
 | 1 | One-time STARTER DNA at the first roll moment | 1 free reroll | 5 free rolls | Power Lifters' 5; ~2/3 of kids see a Rare+ in the first burst |
 | 2 | Alter reward (`Alters.TierRewards`) | +1 at Alter 5/10, +2 at 15/20, +3 at 25/30 | **+1 every alter**; keep the tier bonus on top at 5/10/15… | biggest stretch (~8 h) goes from ~0.5/h to ~1.9/h |
-| 3 | Coin price (`DNA` shop price) | 25,000 | **10,000** | at Alter coin rates (179-328/min) a roll = 30-55 min of coins, not 75-140. Also the coin sink the boredom study asked for. Not 400 again (that let kids roll freely and made a gene worthless) |
+| 3 | Coin price (`DNA` shop price) | 25,000 | **8,000** (founder 10 Dec; waits for the owner's final word) | **Same price either way:** the coin packs work out to the same as the roll packs. Huge 80,000 coins = 10 rolls = the 10-pack at 699 R$ (owner OK'd); Large 25,000 = ~3 rolls = the 3-pack at 249. So neither path is a cheaper way to buy rolls. At Alter coin rates (179-328/min) a roll = ~24-45 min of coins, not 75-140. It is also the coin sink the boredom study asked for. Not 400 again (that let kids roll freely and made a gene worthless) |
 | 4 | Daily quests: ALL 3 done | (no DNA) | +1 roll a day | a daily reason (boredom fix #5) |
 | 5 | Keep as is | +1 per spurt, login days 4/7, ★5 token, Christmas sources | n/a | n/a |
 
 **Revenue check before building:**
 - Run the revenue sim (robux-revenue-sim) with free supply ~3/h against today's ~0.8/h.
 - A pure "more free = fewer sales" read would cut sales. The 14 Oct history says the opposite (sales were high when rolls were plenty).
-- If the sim disagrees, cut #3 to 15,000 first. Keep #1 and #2: they are the habit.
+- If the sim disagrees, first raise #3 above 8,000 together with the coin-pack sizes (keep the parity). Keep #1 and #2: they are the habit.
