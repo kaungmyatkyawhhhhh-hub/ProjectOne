@@ -136,7 +136,7 @@ function PRAttempt.Hook(cur, tierIndex: number, FEEL, repState, again, autoOn: b
 	if not k then return false end
 	if not UIBus.MomentFree("PRAttempt", true) then return false end -- another moment holds the screen: a plain lift, stays armed
 	UIBus.TakeMoment("PRAttempt")
-	doneLocal[k] = true
+	for i = 2, k do doneLocal[i] = true end -- (the server marks the lower tiers too: a veteran gets one, not a flurry)
 	pcall(function() ReplicatedStorage.Remotes.MachineAction:FireServer("PRAttempt", k) end) -- saves it; tells people nearby (tier 4+)
 
 	wrapDepth(FEEL)
