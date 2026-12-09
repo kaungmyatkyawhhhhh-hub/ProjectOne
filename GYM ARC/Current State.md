@@ -1,3 +1,7 @@
+## Now (10 Dec): PUBLISHED v3532
+In it since v3506: plain machine camera, tap-anywhere reps (no STOP/REP), PL plate list + bottom-left card, reps pop / low-stamina pulse / plate click, Record Lift + Holly + Store links removed, ribbon flicker fixed, music normalised, short numbers (1T), join one-fade + windows built on first open, leaderboards never blank, full top bar while seated + no Posing Stage tile, endless stars (~10 min a star at any count).
+Next (building): EXP never resets (post-hof, EXP bank) -> slower muscle look by proportions, 100% at Alter 25 (north-star). Workers no longer Play-test; owner tests.
+
 ---
 tags: [gymarc, handoff]
 updated: 2026-12-09
