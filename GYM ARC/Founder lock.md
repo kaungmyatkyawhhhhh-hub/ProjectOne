@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: store-pass-hero (slot 16e: Store tags -> kit art) | Since: 2026-12-09 03:30 UTC | Status: WORKING | Doing: DAILY DEAL / 1ST BUY / MOST BOUGHT code pills -> kit slab art, code only, phone + PC shots
 Holder: store-pass-hero (slot 16d: revert round 3c pass art) | Since: 2026-12-09 03:29 UTC | Status: DONE (lock free, no successor) | Did: owner called the 3c render style ugly; 5 passes + Starter back to round 3b ids, saved v3352, Edit, Test* clear, not published
 Holder: store-pass-hero (slot 16c: pass re-renders, lit + VFX) | Since: 2026-12-09 03:12 UTC | Status: DONE (lock free, no successor) | Did: 5 passes + Starter re-shot (rim light in pass colour, glow, real props/VFX, own pose, edge fade), 6 uploads from alt (no 403), ids swapped in Config.UI ShopIcons, seen in Play on PC + phone (images load, no 502), saved v3351, Edit, Test* cleared, not published
 Holder: payer-conversion (Pass capstone icons: Frost Grip + Christmas Crown) | Since: 2026-12-09 03:10 UTC | Status: DONE (lock free, no successor) | Did: Frost Grip + Christmas Crown icons uploaded from alt (no 403) + wired; saved v3347, Edit, Test* cleared, not published
