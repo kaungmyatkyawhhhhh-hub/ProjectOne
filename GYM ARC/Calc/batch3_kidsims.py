@@ -74,6 +74,12 @@ VERSIONS = [
     ("V7 + STARTER DNA line 4 s (was 2.4 s: 5 words, a 7-year-old needs ~3.8 s)",
      ver(batch3=True, pr_gated=True, pr_merge_rank=True, perfect_in_pr=False, allq_card=False, spin_fast=True, spin_flash=False,
          pr_cap=True, pr_early=False, needed_in_tut=False, starter_long=True)),
+    ("V8 + RANK UP folds into EVERY new PR (one line: NEW PR! 135 LB - RANK 12), not a 3.5 s card",
+     ver(batch3=True, pr_gated=True, pr_merge_rank=True, perfect_in_pr=False, allq_card=False, spin_fast=True, spin_flash=False,
+         pr_cap=True, pr_early=False, needed_in_tut=False, starter_long=True, rank_fold_all=True)),
+    ("V9 + no PERFECT window for 2 s after a NEW PR (the word owns the machine readout)",
+     ver(batch3=True, pr_gated=True, pr_merge_rank=True, perfect_in_pr=False, allq_card=False, spin_fast=True, spin_flash=False,
+         pr_cap=True, pr_early=False, needed_in_tut=False, starter_long=True, rank_fold_all=True, no_perfect_on_pr=True)),
 ]
 
 # ---------------------------------------------------------------- the kid's 10 minutes
@@ -139,9 +145,9 @@ def timeline(scene, v, rng):
     for p in pr_times:
         if v["batch3"]:
             if v["pr_cap"] and (p - last_pr < 180 or rng.random() < 0.35):  # not a new tier: plain NEW PR word
-                req.append((p, "new_pr_word", None)); req.append((p, "rank_up", None)); continue
+                req.append((p, "new_pr_word", None)); req.append((p, "RANK_PLAIN", None)); continue
             if not v["pr_early"] and scene == "early" and p < 180:
-                req.append((p, "new_pr_word", None)); req.append((p, "rank_up", None)); continue
+                req.append((p, "new_pr_word", None)); req.append((p, "RANK_PLAIN", None)); continue
             req.append((p, "PR_ATTEMPT", None)); last_pr = p
         else:
             req.append((p, "new_pr_word", None))
@@ -196,6 +202,7 @@ def run_kid(scene, v, rng):
             blocked_wait += 4.0; blocks.append(4.0)
             if v["batch3"]:
                 s2, e2 = show(e + 0.5, "flex", 1.6 if rng.random() > 0.4 else 0.6, gated=False)  # 40% tap-skip
+                gate_free_at = max(gate_free_at, e2 + 1.5)  # FlexMoment is in UIBus's moment list
                 blocked_wait += e2 - s2; blocks[-1] += e2 - s2
             else:
                 show(e, "gs_banner")
@@ -206,6 +213,7 @@ def run_kid(scene, v, rng):
             blocked_wait += 8.0; blocks.append(8.0)
             if v["batch3"]:
                 s2, e2 = show(e + 0.5, "flex", 1.6 if rng.random() > 0.4 else 0.6, gated=False)
+                gate_free_at = max(gate_free_at, e2 + 1.5)
                 blocked_wait += e2 - s2; blocks[-1] += e2 - s2
             continue
         if name == "STARTER":
@@ -216,6 +224,7 @@ def run_kid(scene, v, rng):
             roll_time = first + rest * (spins - 1) + spins * 1.2  # tap ROLL + read the gene name
             if v["spin_fast"] and rng.random() < 0.5: roll_time -= 2.0  # taps skip
             s2, e2 = show(e, "genetics_open", roll_time, gated=False)
+            gate_free_at = max(gate_free_at, e2 + 1.5)  # a window is open: popups and the like ask wait
             tt = s2
             for i in range(spins):
                 d = first if i == 0 else rest
@@ -249,6 +258,10 @@ def run_kid(scene, v, rng):
             show(t, "allquests_roll", None if v["allq_card"] else 4.0)
             if v["allq_card"]:
                 show(t, "roll_card")
+            continue
+        if name == "RANK_PLAIN":
+            if not v.get("rank_fold_all"): show(t, "rank_up")
+            pr_until = max(pr_until, t + 2.0) if v.get("no_perfect_on_pr") else pr_until
             continue
         if name == "like_prompt_once":
             if not like_done:
