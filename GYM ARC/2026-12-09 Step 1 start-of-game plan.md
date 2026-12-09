@@ -61,3 +61,10 @@ Tests:
 ## Questions for the founder
 1. Is A's single caption enough for the "why", or do you want a separate story scene? I recommend the caption.
 2. Is it OK to keep gold chevrons instead of green (the brand colour)?
+
+## Founder answers (9 Dec)
+- A-D are approved; D is included.
+- The caption + Dex's line is enough for the why. Benny's scene stays skippable as it is.
+- Gold chevrons are OK (gold is our guide colour).
+- The step bar must use kit art only (no code-drawn bar) and hide after GS1.
+- Tick the two "Start of the game" items in the MASTER list when built. Build in the step-1 lock turn.
