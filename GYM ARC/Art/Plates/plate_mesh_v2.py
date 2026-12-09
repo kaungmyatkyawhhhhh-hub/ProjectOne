@@ -30,6 +30,12 @@ for _k, (_lb, _d) in enumerate(((100, 2.5), (120, 2.58), (140, 2.66), (160, 2.74
 # (in game: PlateLook.Thick 2.4 -> 2.52)
 THICK_X = 1.05
 SIZES = {k: (d, round(t * THICK_X, 4)) for k, (d, t) in SIZES.items()}
+# (10 Dec, owner: "the weight 100-200lb weight plate should have same design as the weight 5-45, just with superior colorings
+# and reflection, making it look premium") PREMIUM plates "p100" ... "p240": the 5-45 bumper profile (front_profile: rim lip,
+# lettering band, raised boss, V groove, steel insert) and the bumper UVs, at the forged plates' size and letters (f<lb>
+# glyphs = the same print layout). Exported as GymArcPremium_<lb>; tex premium_<lb>.png (plate_tex.py) is the finish.
+for _lb in (100, 120, 140, 160, 180, 200, 220, 240):
+    SIZES["p%d" % _lb] = SIZES["f%d" % _lb]
 SEG_IN, SEG_OUT = 32, 48   # the hub and centre at 32 sides, the rim (the silhouette you see) at 48; the band bridges them
 OUTER_FROM = 8             # front-profile index where the 48-sided part starts (the band's outer edge)
 
@@ -145,7 +151,8 @@ def letters(bm, glyphs, LET_TOP=LET_TOP, LET_BASE=LET_BASE):
 
 def build(lb):
     d, t = SIZES[lb]
-    ext = G["extent"][str(lb)]
+    gkey = "f" + str(lb)[1:] if str(lb).startswith("p") else str(lb)
+    ext = G["extent"][gkey]
     step = min(0.245, ext[0] - 0.014)       # the sheet's ring (0.244), always inside the weight numbers' inner edge
     lip_in = max(0.44, ext[1] + 0.012)      # outside the brand's outer edge
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -160,11 +167,11 @@ def build(lb):
     lathe(bm, prof, segs)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    nglyph = letters(bm, G["glyphs"][str(lb)], *((F_LET_TOP, F_LET_BASE) if forged else (LET_TOP, LET_BASE)))
+    nglyph = letters(bm, G["glyphs"][gkey], *((F_LET_TOP, F_LET_BASE) if forged else (LET_TOP, LET_BASE)))
     # real aspect: x (thickness) scaled to t / d of the diameter
     for v in bm.verts:
         v.co.x *= t / d
-    name = f"GymArcForged_{str(lb)[1:]}" if str(lb).startswith("f") else f"GymArcPlate_{lb}"
+    name = f"GymArcForged_{str(lb)[1:]}" if str(lb).startswith("f") else (f"GymArcPremium_{str(lb)[1:]}" if str(lb).startswith("p") else f"GymArcPlate_{lb}")
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -222,6 +229,6 @@ def build(lb):
     print("BUILT", lb, "tris", tris, "glyphs", nglyph, "step %.3f lip %.3f" % (step, lip_in))
     return tris
 
-for lb in ([a if a.startswith("f") else int(a) for a in argv] or list(SIZES)):
+for lb in ([a if a[0] in "fp" else int(a) for a in argv] or list(SIZES)):
     build(lb)
 print("DONE", OUT)

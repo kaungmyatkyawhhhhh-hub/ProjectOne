@@ -44,6 +44,11 @@ FORGED = {100: "#C2501A", 120: "#C9D0DA", 140: "#E8A80F", 160: "#1F55D6", 180: "
 # BLACK base with ONE colour (the tier's body colour showing through): the print is opaque black where the base is and
 # see-through where the colour shows, about 55 % black like the photo. The weight bands stay: 100 crumb FLECK (blobs
 # 0.02-0.05 of the diameter, jagged), 120-160 marbled SWIRL veins, 180-220 SPECKLE, 240 CAMO blobs.
+# (10 Dec, owner: "the weight 100-200lb weight plate should have same design as the weight 5-45, just with superior colorings
+# and reflection, making it look premium") kind "premium": the 5-45 bumper print (solid colour, white GYM-ARC + weight with
+# the dark edge on the light 120 silver / 140 gold) on the tier colours, a CHROME lip ring round the face edge, the chrome
+# insert; finish = polished candy metal (metalness 0.85, roughness 0.06), white letters as paint. No fleck / swirl / camo.
+PREMIUM = dict(FORGED)
 BLACK = (13, 13, 15)
 def _field(seed, bases):
     import numpy as np
@@ -249,6 +254,16 @@ def chrome(d, r_ins=0.125):
     hole = R(0.056)
     d.ellipse((C - hole, C - hole, C + hole, C + hole), fill=(16, 17, 21, 255))
 
+def lip_ring(d):
+    """(10 Dec) the premium plates' chrome lip: the face ring outside the lettering band (r 0.447 -> 0.5, the mesh's lip wall
+    and top), polished steel with a soft light band, a thin dark line where it meets the colour"""
+    r0, r1 = R(0.5), R(0.447)
+    for i in range(int(r0), int(r1), -1):
+        t = (i - r1) / (r0 - r1)
+        g = int(214 + 30 * math.sin(t * math.pi))
+        d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 2, g + 5, 255))
+    d.ellipse((C - r1, C - r1, C + r1, C + r1), outline=(70, 74, 82, 255), width=int(2 * K))
+
 def weight_stack(img, lb, ink, x):
     """the weight, stacked: number over LB (the reference plates), centred at (x, C)"""
     num = str(lb)
@@ -259,7 +274,7 @@ def weight_stack(img, lb, ink, x):
 
 def colour_map(kind, lb, hexcol):
     col = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    b = "solid" if kind == "forged" else band(lb)
+    b = "solid" if kind in ("forged", "premium") else band(lb)
     ink = ink_for(hexcol)
     if kind == "forged":
         ink = (247, 248, 250, 255) if lb == 140 else (255, 210, 63, 255)   # (8 Dec: white on the gold 140, like the photo)
@@ -280,11 +295,11 @@ def colour_map(kind, lb, hexcol):
         col.alpha_composite(woodland(lb))
         ink = (247, 248, 250, 255)
     # (8 Dec, owner: "the weight plate texts should be white and not yellow") every bumper / forged print is WHITE, like the photo
-    if kind in ("bumper", "forged"):
+    if kind in ("bumper", "forged", "premium"):
         ink = (247, 248, 250, 255)
     # the print layer (top brand + left weight), then the same turned 180 degrees = bottom brand + right weight
     half = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    if kind in ("bumper", "forged"):
+    if kind in ("bumper", "forged", "premium"):
         arc_top(half, "GYM-ARC", R(0.392), 62, ink)
         weight_stack(half, lb, ink, C - R(0.34))
     else:
@@ -294,14 +309,16 @@ def colour_map(kind, lb, hexcol):
     light_ink = sum(ink[:3]) / 3 > 128
     # (8 Dec) white text everywhere: a solid dark edge on the light plates (5 grey-white, 25 yellow, 120 white fleck, 140 yellow
     # fleck) so it still reads; a softer dark edge on the rest
-    light_plate = (kind == "bumper" and lb in (5, 25)) or (kind == "forged" and lb in (120, 140))
+    light_plate = (kind == "bumper" and lb in (5, 25)) or (kind in ("forged", "premium") and lb in (120, 140))
     shadow = Image.new("RGBA", (S, S), (10, 10, 12, 0) if light_ink else (245, 245, 245, 0))
     edge, alpha = (7, 1.0) if light_plate else ((5 if not light_ink else 4), (0.85 if not light_ink else 0.75))
     shadow.putalpha(text.split()[3].filter(ImageFilter.MaxFilter(odd(edge))).point(lambda v: int(v * alpha)))
     col.alpha_composite(shadow)
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
-    if kind in ("bumper", "forged"):
+    if kind == "premium":
+        lip_ring(d)
+    if kind in ("bumper", "forged", "premium"):
         # (6 Dec v5, owner: "5-45 lb plate is not just a flat plate") the bumpers' ring, brand and weight are MODELLED now
         # (plate_mesh_v2.py traces the letters from this ink mask, so the ink lands on the raised letters); the painted
         # moulding ring is gone, the mesh's stepped centre is the ring
@@ -325,9 +342,18 @@ def colour_map(kind, lb, hexcol):
 def shared_maps(kind):
     # (8 Dec, founder: "the photo is matte rubber: rich saturated colour, no reflectance on the rubber; only the steel hub
     # is metal") forged rubber = roughness 0.78, metalness 0; letters 0.55 paint; the hub stays chrome
-    rough = Image.new("L", (S, S), 200 if kind == "forged" else 6)   # paint 0.025 (bumpers)
-    metal = Image.new("L", (S, S), 0 if kind == "forged" else 140)  # (v3: the grip plates are painted too now)
+    rough = Image.new("L", (S, S), 200 if kind == "forged" else (15 if kind == "premium" else 6))   # paint 0.025 (bumpers)
+    metal = Image.new("L", (S, S), 0 if kind == "forged" else (215 if kind == "premium" else 140))  # premium: candy metal 0.85
     steel = disc_mask(0.098 if kind == "forged" else 0.128)
+    if kind == "premium":   # the chrome lip (0.447 -> 0.5) + insert are steel; the white letters are paint (metal reads them grey)
+        steel = ImageChops.lighter(steel, disc_mask(0.5, 0.447))
+        import glob
+        ink = Image.new("L", (S, S), 0)
+        for fn in glob.glob(os.path.join(OUT, "ink", "premium_*_ink.png")):
+            ink = ImageChops.lighter(ink, Image.open(fn).convert("L").resize((S, S)))
+        inkm = ink.filter(ImageFilter.MaxFilter(odd(5)))
+        rough.paste(60, mask=inkm)
+        metal.paste(0, mask=inkm)
     if kind == "forged":   # the gold letters are paint, not metal flake (else they read dark): union of the ink masks
         import glob
         ink = Image.new("L", (S, S), 0)
@@ -343,7 +369,7 @@ def shared_maps(kind):
 
 import sys
 ONLY = sys.argv[1:]  # e.g. "grip" to rebuild one kind
-for kind, table in (("bumper", BUMPERS), ("grip", GRIPS), ("forged", FORGED)):
+for kind, table in (("bumper", BUMPERS), ("grip", GRIPS), ("forged", FORGED), ("premium", PREMIUM)):
     if ONLY and kind not in ONLY: continue
     for lb, c in table.items():
         colour_map(kind, lb, c)
