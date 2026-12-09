@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 18:32 UTC | Status: WORKING | Doing: remove Holly (Winter Yard Cane Shop NPC) + music loudness normalise
 Holder: store-pass-hero (ribbon text size flicker fix in Kit.Slab + Store footer links removed) | Since: 2026-12-09 18:22 UTC | Status: DONE | Doing: saved v3519 (Kit.Slab fits once per box/words, no per-frame resize: MOST BOUGHT, 1ST BUY, EXCLUSIVE and every tag 0 changes in 10 s, PC + 844; OTHER SHOPS footer gone, PC shelf cards squeezed so nothing cut), Edit, Test* cleared, camera Classic/Classic, LiftCamera untouched, NOT published; lock free, go: winter-gyms (it sets ready to publish)
 Holder: rom-scale (OWNER: plain Roblox camera on machines) | Since: 2026-12-09 18:06 UTC | Status: DONE | Doing: saved v3516 (plain Roblox camera on machines, one switch ReplicatedStorage.LiftCamera off; 5 machines checked), Edit, Test* cleared, NOT published; lock free, go: gym-arc-store-pass-hero | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
 Holder: ui-polish (PL-style plate list + no REP button, tap anywhere) | Since: 2026-12-09 17:54 UTC | Status: DONE (~18:06 UTC) | Doing: saved v3514 (PL plate list + no REP, tap anywhere), Edit, Test*/FreshPlayer cleared; lock passed to gym-arc-rework-the-old-a (it sets ready to publish)
