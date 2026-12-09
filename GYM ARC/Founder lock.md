@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: armwrestle-ui (owner: top bar hides while arm wrestling) | Since: 2026-12-09 22:40 UTC | Status: WORKING | Doing: StoryClient hideHud keeps the top bar; compile-check, save; next: gym-arc-funnels
+Holder: armwrestle-ui (owner: top bar hides while arm wrestling) | Since: 2026-12-09 22:40 UTC | Status: DONE (not marked ready: founder passes to gym-arc-funnels, which sets ready) | Did: StoryClient hideHud keeps Topbar*/TopTiles in story matches; compile-checked, saved v3566, Edit, Test* clear, not published; next: gym-arc-funnels (lock free, go)
 Holder: lift-fx (station markers on ALL machines + double glowing white outline, floor + diamond) | Since: 2026-12-09 23:01 UTC | Status: DONE | Saved v3565, Edit, Test* clear, compile-checked, not Play-tested (owner rule), not published | lock free, go: armwrestle-ui (it sets ready to publish)
 Holder: ui-polish (player list opens while seated) | Since: 2026-12-09 23:00 UTC | Status: DONE | Saved v3564, Edit, not published | lock free, go: lift-vfx (it sets ready to publish)
 Holder: great-xmas-event (giant present celebration too loud) | Since: 2026-12-09 22:58 UTC | Status: DONE | Saved v3563, Edit, Test* clear, compiles, not Play-tested (owner rule), not published | lock free, go: ui-polish (leaderstats fix; it sets ready)

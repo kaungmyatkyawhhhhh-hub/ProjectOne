@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: The top bar stays on during story arm-wrestle matches (v3566)
+- **Decision:** During a story match, StoryClient's `hideHud` now leaves these on:
+  - TopbarPlus's `Topbar*` screens (EXP pill, music);
+  - our `TopTiles` row (TOP, PASS, DAILY, SETTINGS).
+
+  This uses a new `TopBar = true` keep flag. The rest of the HUD still steps away for the match, as on a machine.
+- **Reason:** Owner: "while arm wrestling, the top bar shouldnt disappear". The match's `hideHud` (StoryClient startMatch) switched off every ScreenGui except the match's own. Normal table matches (SocialClient) hide no screens.
+- **Where:** StarterPlayerScripts.StoryClient, `hideHud` (the TopBar flag) and the startMatch call.
+- **Checked:** Compile check only. Owner tests himself; no Play test.
+- **Don't:** Never give a full-screen hide sweep that can run during gameplay without the TopBar keep flag.
+
 ## 10 Dec 2026: the player list opens while seated (ui-polish, v3564)
 - **Decision:** Leaderboard is out of GuiGuard's LIFT_ASIDE. Sitting on a machine closes the list once (LeaderboardClient watches OnMachine); after that, Tab and the top-bar Players pill open and close it as usual, over the weight picker if it's there.
 - **Reason:** owner: "i cant open leaderstats when im in an exercise". Cause: GuiGuard's lift rule put the Leaderboard screen aside while OnMachine and its Enabled watcher switched it straight back off every time Tab or the pill turned it on.
