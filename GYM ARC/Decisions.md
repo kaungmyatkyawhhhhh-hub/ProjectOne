@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: spurt steps allow a 2% torso dip (founder: middle way) (north-star, v3557)
+- **Decision:** `Muscles.StepKeep = 0.98`. The F step at a spurt / alter keeps the torso's girth / height at >= 98% of before; the limbs are not held.
+- **Reason:** with no dip allowed (v3554) the full look came at ~A17, and the owner's first complaint was "looks very jacked quickly".
+- **Checked in Studio:**
+  - The drawn look at stage start: GS1 16% (curve 10%), 6'0" 28% (25%), A5 40%, A10 60%, A15 80%, A20 90%, full at A25.
+  - Widths <= the old max build at all 31 stages.
+  - Worst after/before at a spurt: shoulders 0.985, depth 0.980, arms 0.967, legs 0.971.
+  - Compiles. Not Play-tested (owner rule).
+  - 3% would give the curve exactly (GS1 10%).
+- **Don't:** set StepKeep back to 1 (full look at A17).
+
 ## 10 Dec 2026: wide early body fixed (k by F + spurt steps), Store safe exit, stand head 2.1x + classic face (north-star, v3554)
 - **Decision:**
   - (1) `BodyService.WidthFactors` for players before Alter 25: f = 1 + k(F)(s - 1) + the monster part. k is blended Skinny -> Maxed by the drawn share F = `Muscles.DrawShare(x)`.
