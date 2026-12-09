@@ -4622,3 +4622,19 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Follow-ups:** four shakes rotate the Custom camera each frame and never undo it, so the turn stays (MachineClient TooHeavyShake, MaxOutClient record lift, TitanMode activation, FrostFX.Shake on the Gift Lift): a few degrees each time, not the reported bug. Make them undo before the camera module next frame.
 - **Don't:** set the camera movement modes back to UserChoice while lift framing uses CameraOffset; put a SurfaceGui on decor that fades without this.
 
+
+## 9 Dec: B7c other players' tags over the spawn banner (dup-systems, v3480)
+- **Decision:** the NameplateClient banner check now covers other players' tags too. Three gaps closed:
+  - the sight rays ignore non-solid parts (RespectCanCollide) and any model with a Humanoid (NPC, a legend's follower), so they no longer make the banner look "out of sight";
+  - building a plate destroys every older Nameplate in the character and the previous plate for that player (one plate per player, always the one the check sees);
+  - the plate is rebuilt when the muscle body swaps the Head part (character.ChildAdded "Head"), like TopRankClient.
+- **Reason:** live v3465: a nearby player's full tag (★5 LEGEND / WORLD BREAKER) was drawn opaque over STRONGMAN. B7b only proved the check on my own plate.
+- **Where:** StarterPlayerScripts.NameplateClient (build, watch, rect/seen).
+- **Checked (Play, v3480):**
+  - head swap: 1 plate, on the new head;
+  - tag over the banner: hidden;
+  - a 40x30 wall with a Humanoid between the camera and the banner: still hidden;
+  - the same wall without the Humanoid: shown (real walls still count);
+  - facing away: shown.
+- **Not checked:** two real players (solo Play only; the same loop runs every player's plate); phone.
+- **Don't:** filter sight by Players only again; build a Nameplate without clearing the old ones.
