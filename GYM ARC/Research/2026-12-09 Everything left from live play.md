@@ -1,5 +1,8 @@
-# GYM ARC: everything left from the 9 Dec live play + comparison
+﻿# GYM ARC: everything left from the 9 Dec live play + comparison
 Status: FIXED = saved, not published · DOING = a session is on it · ROUTED = founder has it, not started · NEW = not sent to anyone before this note.
+
+## Order (owner, 9 Dec): one step at a time; the owner says when to continue
+Step 0 publish + verify · Step 1 first 5 min (bench cam, no auto-seat, PLAY move, number curve, body grows per set) · Step 2 middle game (Benny, PR moment, Growth Spurt prize) · Step 3 session length (auto-train, server event/Gift Lift, long goal, muscle glow) · Step 4 money + likes (Plate Shop test, store clean-up, like prompt, invite) · Step 5 ads after D1 ≥ 10% and 5-min ≥ 45% · Step 6 genes + big event. **Step 0 started 9 Dec.**
 
 ## A. Release + verify
 - [ ] Publish the saved fixes (founder only). The live build is still v3291.
