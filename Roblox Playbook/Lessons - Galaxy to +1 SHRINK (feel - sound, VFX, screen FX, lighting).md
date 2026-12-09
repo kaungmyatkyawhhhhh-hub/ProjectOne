@@ -1277,3 +1277,5 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Every HUD piece keeps >= 16 px from every screen edge (plus the safe area). Test at the owner's real window size, not just presets.
   - Never put a tall panel in the middle of the view; plates go in a compact row or strip near the weight card.
   - A layout change starts from a comparison sheet of real on-machine screens from top games, then a mock, and only then a build.
+
+- **2026-12-09 GYM ARC: tiny reps at small sizes.** Anything fixed in studs (plate radius, bar clearance, camera zoom) takes a bigger share of a small avatar. A 4'0" deadlift moved 9% of body height because 7'0" plates held the bar above the kid's hands. Measure ROM as % of height at the smallest and biggest size, and scale props (kid-size barbell) and camera to the body.

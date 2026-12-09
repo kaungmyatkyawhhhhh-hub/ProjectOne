@@ -43,3 +43,28 @@ Sources:
 - A 4'0" kid (BodyHeightScale 0.8) and a 7'0" giant (1.4) should both show the same SHARE of their height on every rep.
 - Anything fixed in studs breaks this, because it is the same distance at every size: bench height, rack hooks, plate radius (it sets the bar's floor height), camera distance and the depth curve.
 - Ours: findings and the measured % table are under "Measured" below.
+
+## Measured (9 Dec, Studio Play, TestPoseDepth 0 vs 1, hand-midpoint travel / standing height)
+
+| Lift | 4'0" before | 4'0" after | 7'0" before | 7'0" after | Real target |
+|---|---|---|---|---|---|
+| Bench | 15% | 18% | 22% | 22% | 24-28% |
+| Squat | 25% | 25% | 25% | 25% | 26-30% |
+| Deadlift | **9%** | **23%** | 25% | 25% | 28-31% |
+| Barbell row | 10% | 11% | 11% | 14% | 16-20% |
+| Overhead press | 29% | 29% | 31% | 31% | 36-40% |
+
+Screen size: at 4'0" the body was 102 px tall on PC (the camera kept a 7'0" lifter's distance, 12.4 studs); standing lifts now pull the zoom in to ~1.75 body heights (8.1 studs at 4'0", 4'0" body 120-220 px).
+
+### Why the 4'0" reps looked tiny
+1. **Fixed-size plates** (the main one). The bar can't sink below its plates, and the plates are 7'0" plates: radius 1.15 studs = 27% of a 4'0" body. A kid's hands hang only just above where the bar rests, so the deadlift moved 0.37 studs (9%). The row had a "pull at least 0.4" clamp for the same reason.
+2. **Camera**: the same zoom at every size, so a 4'0" body filled half the pixels and every rep looked half as big.
+3. Fixed-stud bar clearance on the bench (0.28) and row (0.3): bigger share of a small body.
+
+### Fix (MachineClient, v3377)
+- `bars.kitScale` / `bars.setKit`: on deadlift and row, the plates and bar get thinner and smaller across the bar (radius × height/7'0", min 0.55), keep their length along it, and are back to full size when the lifter leaves. The floor point sinks by gap × (1 − k), so the bar still touches the platform: checked 4'0": plate 1.31, plate bottom 0.27 over floor 0.15, bar 0.93 below knee 1.24.
+- Plates added mid-set re-apply the kit (trackPlate marks it dirty).
+- Bench/row bar clearance × kitScale. Row back angle 42-48° → 54-60° (a real bent-over row).
+- Lift camera: standing lifts pull the zoom in to fit the body once; you can zoom back out.
+
+Remaining gap: bench at 4'0" (18%) and row (11%) are still a few points under 7'0": the kid avatar's torso is thicker relative to its height (muscle widths don't scale with height), so the chest/ribs end point sits higher. All lifts are still under the real target by 3-7 points at every size (shared, not size-related).

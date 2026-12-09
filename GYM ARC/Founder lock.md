@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rom-scale (owner: 4'0" reps look tiny; ROM = same share of height) | Since: 2026-12-09 05:02 UTC | Status: WORKING | Doing: measure ROM at 4'0"-7'0" in Play, fix scaling
+Holder: rom-scale | Since: 2026-12-09 05:02 UTC | Status: DONE | Doing: ROM scales with body, saved v3377 (not published)
 Holder: north-star (founder: showcase shoulders V-taper + serpent smoothness) | Since: 2026-12-09 05:03 UTC | Status: WAITING (rom-scale took the lock at 05:02, 1 min earlier; next after it) | Doing: before shots/clips, shoulder + serpent fixes, 3 sizes
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: DONE (lock free) | Did: LEGEND patch in 13 scripts + 3 save tests, saved v3372, not published, Studio in Edit, Test* cleared
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: WORKING | Doing: apply LEGEND patch, save, Play-test 3 saves
