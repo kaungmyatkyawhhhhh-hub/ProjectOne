@@ -24,6 +24,8 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 - [ ] 100 LB and up: same shape as the 5-45 LB plates, metal/reflective, tier colours; shop/forge icons match.
 - [ ] Buying a plate needs top-bar EXP + coins ("Needs 1.3M EXP"); new prices 100K, 150K, 225K, 340K, 510K, 760K, 1.14M.
 - [ ] PLATE SHOP card / GO TO PLATE SHOP shows only when both EXP and coins are met.
+- [ ] Coach Dex Plate Shop: EXP line reads "Total X / Y EXP" (no "Mid Chest"); button shows "% THERE" until met. Pump Shop row: "Needs … total EXP (you have …)".
+- [ ] On a bar with a plate owned: LOAD BEST and the rack go up to the step your total EXP allows.
 
 ## Store, top bar, leaderboards
 - [ ] Clicking the top-bar coins opens Store > Coins.
