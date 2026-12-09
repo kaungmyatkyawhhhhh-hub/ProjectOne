@@ -36,3 +36,9 @@ The dry run passed on all 7 scripts (10 Dec).
 - A HoF player's free roll gives a HoF trainer.
 - "+1 Roll 150" shows after a bar quarter, costs 150 and rolls from the best pool.
 - A duplicate set to auto-delete shows the 5-min coins.
+
+## Update 10 Dec (founder, approved): spot price = desk price
+- The "+1 Roll" spot roll costs the fixed desk price of the player's best pool: Starter 150, Powerlifting 2,500, Golden Era 6,000, Hall of Fame 15,000 (`Trainers.AgencyPrice`). The card's button shows that price. Free rolls stay free from the best pool.
+- At the Starter desk, when a free roll is waiting, the pity line reads "FREE ROLLS DRAW FROM YOUR BEST AGENCY".
+- Dry run: anchors found and compile OK.
+- Status: approved, waiting for the batch-2 lock order.

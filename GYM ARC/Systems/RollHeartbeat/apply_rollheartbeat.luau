@@ -8,7 +8,8 @@
 --      the agency roll's 150 under the owner's fixed-price rule).
 --   4. PumpShopClient: Coach Dex's window shows "N / 23 COLLECTED" next to its title (plain kit text, gold, no pill).
 --   5. (owner 10 Dec: "trainers roll are useless rn cuz no one is using starter gym trainers as a hall of fame trainer unlocked")
---      HEARTBEAT ROLLS = every free roll + the card's "+1 Roll" spot roll (150, one per bar quarter): drawn from the player's
+--      HEARTBEAT ROLLS = every free roll (free) + the card's "+1 Roll" spot roll (one per bar quarter, at the fixed DESK price
+--      of the player's best pool: 150 / 2,500 / 6,000 / 15,000; founder 10 Dec): drawn from the player's
 --      BEST open agency (Starter -> Powerlifting -> GoldenEra -> HallOfFame), 5% one agency above, never below. A duplicate still
 --      counts toward evolving him (3 copies = next stage); one that is auto-deleted / quick-sold pays 5 min of the player's coins
 --      ("DUPLICATE: +X COINS" on the reveal, real number from the server). Desk rolls keep their own agency.
@@ -134,6 +135,8 @@ patch(SSS.Server.TrainerService, "local function heartbeatPool(", {
 	  .. "\tlocal heartbeat = count == 1 and not gymAgency and (state.freeRolls > 0 or spot)\n"
 	  .. "\tlocal pool, poolUp = agencyId, false\n"
 	  .. "\tif heartbeat then pool, poolUp = heartbeatPool(player) end\n"
+	  .. "\t-- (10 Dec, founder: a 150 Hall of Fame roll would kill the desks) a spot roll costs the fixed desk price of your best pool\n"
+	  .. "\tif spot and state.freeRolls <= 0 then each = Trainers.AgencyPrice(bestPool(player)) end\n"
 	  .. "\tif count == 1 and state.freeRolls > 0 and not gymAgency then\n"
 	  .. "\t\tspot = false -- (a free roll goes first; the spot credit stays)" },
 	{ "local slots = slotsOf(player)\n\tlocal results, refund = {}, 0",
@@ -163,6 +166,10 @@ patch(SSS.Server.TrainerService, "local function heartbeatPool(", {
 patch(SPS.TrainerClient, "tonumber(result.coins) or math.floor(price()", {
 	{ "Kit.Format(math.floor(price() * Trainers.AutoDeleteRefund))",
 	  "Kit.Format(tonumber(result.coins) or math.floor(price() * Trainers.AutoDeleteRefund))" },
+	{ "setPity(pityNow / stage.rolls)",
+	  "setPity(pityNow / stage.rolls)\n"
+	  .. "\t-- (10 Dec, founder) a free roll here draws from your best agency (TrainerService heartbeat rolls): say so on the Starter desk\n"
+	  .. "\tif not gymAgency() and freeRolls() > 0 then pity.Text = \"FREE ROLLS DRAW FROM YOUR BEST AGENCY\" end" },
 })
 
 -- 3. RollNowClient
@@ -190,9 +197,12 @@ patch(SPS.RollNowClient, "local function collected(", {
 	  .. "\t\tpcall(function() Remotes.Trainers:FireServer(\"Roll\", 1, false, \"Starter\", \"spot\") end)\n"
 	  .. "\tend },\n} })" },
 	{ "UIBus.TakeMoment(\"RollNow\")",
-	  "-- (10 Dec) the +1 button only with a spot roll banked (a bar quarter) and the coins for it\n"
+	  "-- (10 Dec) the +1 button: its price = the fixed desk price of your best pool; only with a spot roll banked (a bar quarter)\n"
+	  .. "\t-- and the coins for it\n"
 	  .. "\tif card.buttons and card.buttons[2] then\n"
-	  .. "\t\tcard.buttons[2].Visible = (tonumber(player:GetAttribute(\"SpotRolls\")) or 0) > 0 and (tonumber(data.coins) or 0) >= Trainers.RollCost\n"
+	  .. "\t\tlocal spotPrice = Trainers.AgencyPrice(tostring(player:GetAttribute(\"RollPool\") or \"Starter\"))\n"
+	  .. "\t\tcard.SetButton(2, \"+1 Roll \" .. Kit.Format(spotPrice))\n"
+	  .. "\t\tcard.buttons[2].Visible = (tonumber(player:GetAttribute(\"SpotRolls\")) or 0) > 0 and (tonumber(data.coins) or 0) >= spotPrice\n"
 	  .. "\tend\n"
 	  .. "\tUIBus.TakeMoment(\"RollNow\")" },
 	{ "card.SetText(\"You have \" .. Kit.Format(tonumber(data and data.coins) or 0) .. \" coins. A roll is \" .. Kit.Format(Trainers.RollCost) .. \".\")",
