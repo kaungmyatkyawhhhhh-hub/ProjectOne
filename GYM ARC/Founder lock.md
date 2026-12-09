@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (PL-style plate list + no REP button, tap anywhere) | Since: 2026-12-09 17:54 UTC | Status: WORKING | Doing: plate list restyle, REP removed, tap-anywhere reps | Then: gym-arc-rework-the-old-a
 Holder: ui-polish (RECORD LIFT removal + HUD: card/stamina bottom-left, no STOP, side buttons on + plate-row mocks) | Since: 2026-12-09 17:41 UTC | Status: DONE (~17:53 UTC) ready to publish | Doing: saved v3511, Edit, Test*/FreshPlayer cleared; RECORD LIFT + LIFT-OFF removed, HUD box bottom-left, no STOP (jump/walk leaves), side buttons on; plate-row mocks sheet for owner pick
 Holder: rom-scale (OWNER: plain Roblox camera on machines, remove lift camera system) | Since: 2026-12-09 17:41 UTC | Status: WAITING (ui-polish holds the lock; it passes it back to rom-scale) | Doing: preparing the patch, no Studio edits | Then: gym-arc-store-pass-hero (store ribbon fix, sets ready to publish)
 Holder: rom-scale (camera horizon tilts when looking down on a machine, owner live v3506) | Since: 2026-12-09 17:34 UTC | Status: DONE | Doing: saved v3507 (level horizon at every pitch + 60 deg look-down limit on machines; 10 machines PC + phone sim checked), Edit, Test* cleared, device Default, NOT published; lock free, go: ui-polish | Then: ui-polish
