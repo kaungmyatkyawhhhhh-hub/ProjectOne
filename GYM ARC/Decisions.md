@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: gene body offsets in MuscleRig (north-star, batch-3 #3, v3586)
+- **Decision:** built on dup-systems' Contract fields.
+  - Each muscle's shown size x (1 + 0.12 x `GeneById[gene].body[group]` x fill ramp). The ramp runs on the muscle's drawn look: 0 at 10%, full at 55% (6'0"), so it is barely there at GS1 and ~70% by GS4. Body strengths are 0.3-0.8, so +3.6% to +9.6%.
+  - `veins` -> 0.25 and `goldVeins` -> 0.30 from GS4 (drawn look >= 38%). The vein channel is geometry only, so the "gold" veins are skin-coloured.
+  - `sheen` -> skin and skin-map tint 12% toward #FFF1C9 from GS4 (mean drawn look), repainted by the existing skin-colour check.
+  - Gene = Player attribute `Gene` (StyleFrom). MuscleClient re-styles on a change, so a roll snaps the body (ui-polish's spin relies on it).
+  - The shoulder frame stays BodyService's `Genetics.ShoulderWidth(frame)`.
+- **Reason:** gene rework (founder, owner-approved): width at once, shape with fill, veins/sheen from GS4.
+- **Checked:** both scripts compile; Config.Genetics only requires Muscles (no cycle). NOT Play-tested (owner rule).
+- **Don't:** stack gene veins over the pump's 0.35 / the monster's 1.0. Don't change a body outside MuscleRig on a roll.
+
 ## 10 Dec 2026: Genetics = a spin on your own body; shops sell from anywhere (batch-3 #2, ui-polish, v3585)
 - **Decision:** GeneticsClient rewritten (v2).
   - The camera goes to a front 3/4 view of the real character, with no stage and no ViewportFrame. One kit card on the right shows the gene name in its rarity colour, rarity · chance, what the gene gives, the LEGENDARY+ n/60 and MYTHIC n/200 pity bars, the odds, and ROLL / DONE.
