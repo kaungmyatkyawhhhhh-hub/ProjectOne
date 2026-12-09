@@ -5355,3 +5355,8 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Where:** LikeRewardClient (block after the AfterTutorial line), LikeRewardService (AskShown / AskTapped / AskSkipped → Analytics LikeAsk_Shown / _Tapped / _Skipped, own Guard limit 3 per 10 s).
 - **Checked:** both scripts compile (loadstring in Edit); UIBus.TutorialRunning / InQuietStart exist. Not Play-tested (owner rule).
 - **Don't:** add a second like reward or show it before 10 min / during the tutorial.
+
+## 10 Dec (late): Plate Shop + Pump Shop sell from anywhere (owner)
+- **Decision:** the MENU tiles PLATE SHOP / PUMP SHOP open the shop windows in place (no teleport); the server drops only the at-the-counter distance check (price, coins, unlock and rate checks stay). World counters keep working.
+- **Reason:** owner: teleporting across the map on a menu tap feels jarring; "let those shops sell from anywhere".
+- **Where:** ui-polish, batch-3 hold #2.
