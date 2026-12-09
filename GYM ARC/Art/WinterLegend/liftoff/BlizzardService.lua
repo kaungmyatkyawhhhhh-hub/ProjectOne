@@ -1,3 +1,4 @@
+-- DROPPED 10 Dec (founder/owner: Blizzard stays as it is). Not applied; kept for the record.
 -- BlizzardService (6 Dec, WINTER LIFTS phase 1; study: "GYM ARC/2026-12-06 GYM ARC - Great Christmas event study"):
 -- the BLIZZARD, the event's timed server moment where you already train (Grow a Garden's snow weather, Adopt Me's train).
 -- (10 Dec, SERVER LIFT-OFF; study "GYM ARC/2026-12-10 Boredom + 1k CCU study" fix #1) the Blizzard is now the whole

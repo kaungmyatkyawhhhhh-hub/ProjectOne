@@ -1,3 +1,9 @@
+> **DROPPED 10 Dec (founder + owner):** the owner said "theres already blizzard", and the old 10-min LIFT-OFF contest + crown were removed with RECORD LIFT (v3511). Don't apply the Lift-Off. BlizzardService.lua and LiftOffClient.lua in this folder are kept only for the record.
+>
+> **Batch-2 hold keeps only:**
+> 1. BlizzardClient: `Audio.PlayUI("XmasBells")` becomes `Audio.PlayUI("XmasBells", { volume = 0.2 })` (4 → 0.8; the def stays at 4).
+> 2. Rush Hour stays off: `Economy.RushHour.Enabled = false`. Check that no client shows its pill.
+
 # SERVER LIFT-OFF: patch to apply (prepared offline 10 Dec, great-xmas-event)
 
 Founder order (10 Dec), from the study's fix #1, `2026-12-10 Boredom + 1k CCU study.md`. The Blizzard becomes a 90 s whole-server LIFT-OFF every 10 min.

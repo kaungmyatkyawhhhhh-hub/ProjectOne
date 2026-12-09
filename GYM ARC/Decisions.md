@@ -5240,3 +5240,10 @@ Owner: "new features = not always good. it can complicate the player or overstim
 
 ## 10 Dec (late): Server Lift-Off DROPPED (owner)
 Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-min LIFT-OFF contest + crown was removed earlier today with RECORD LIFT (v3511, owner). Re-adding a top-3/crown contest = the same thing back. Blizzard stays as it is (1.5x EXP, 3x canes); only its bells go 4 → 0.8. Study fix #1 not built; co-play comes from gym buddy (batch 2).
+
+
+## Server Lift-Off dropped (10 Dec)
+- **Decision:** the Blizzard is not upgraded: no top 3, no crown, no 3x, no length change. Only its bells go 4 → 0.8 at play time, and Rush Hour stays off.
+- **Reason:** owner: "theres already blizzard". The 10-min LIFT-OFF contest + crown was already removed with RECORD LIFT (v3511).
+- **Where:** `Art/WinterLegend/liftoff/` (archived, marked dropped).
+- **Don't:** bring back a server-wide top-3/crown contest on the Blizzard without the owner asking.

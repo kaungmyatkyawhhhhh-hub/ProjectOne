@@ -1,3 +1,4 @@
+-- DROPPED 10 Dec (founder/owner: Blizzard stays as it is). Not applied; kept for the record.
 -- LiftOffClient (10 Dec, SERVER LIFT-OFF; study "GYM ARC/2026-12-10 Boredom + 1k CCU study" fix #1). BlizzardService runs it;
 -- BlizzardClient keeps the countdown chip (now LIFT-OFF, always on). This script:
 --  * TOP 3 board while it's on (and 8 s after): a kit hud_box under the chip, 3 rows "1  Rong  42" + YOUR line "You #5 · 18".
