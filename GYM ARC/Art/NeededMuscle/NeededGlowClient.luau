@@ -1,6 +1,6 @@
 -- NeededGlowClient (10 Dec 2026, NEEDED MUSCLE; worker lift-fx). StarterPlayer.StarterPlayerScripts, LocalScript.
 -- The NEXT card's needed groups ("NEEDS CORE, SHOULDERS" = the player attribute SpurtNeeds that ProgressClient sets) glow
--- softly on YOUR body: a pale warm-gold Highlight on those body regions, a slow breath, only you see it (a client Highlight on
+-- softly on YOUR body: a faint steady pale warm-gold Highlight on those body regions (no pulsing), only you see it (a client Highlight on
 -- your own character). Off while you lift (the PUMP glow, VFX/PumpGlow, owns your body then: never two glows on one part),
 -- fades when the group stops being needed. At most MAX_LIGHTS Highlights (Roblox draws ~31; tagged PumpGlow so
 -- HighlightBudgetClient never turns them off). One RenderStepped only while something glows.
@@ -15,9 +15,9 @@ local NeededMuscles = require(Shared:WaitForChild("NeededMuscles"))
 local player = Players.LocalPlayer
 local FILL = Color3.fromRGB(255, 226, 150)    -- pale warm gold (lighter than the pump glow's orange-gold)
 local OUTLINE = Color3.fromRGB(255, 214, 120)
-local FILL_LOW, FILL_HIGH = 0.95, 0.88        -- FillTransparency through a breath (light: a strong fill muddies dark skin)
-local LINE_LOW, LINE_HIGH = 0.75, 0.5         -- OutlineTransparency
-local BREATH = 2.4                            -- seconds a breath
+-- (founder, 10 Dec: "subtle, fill transparency high, no pulsing") a steady faint glow
+local FILL_T = 0.93                           -- FillTransparency (light: a strong fill muddies dark skin)
+local LINE_T = 0.7                            -- OutlineTransparency
 local FADE = 0.6
 local MAX_LIGHTS = 4
 
@@ -99,9 +99,7 @@ local function step(dt: number)
 	local want = #regions > 0 and not pumping(character)
 	amount = if want then math.min(1, amount + dt / FADE) else math.max(0, amount - dt / FADE)
 	if amount <= 0 and not want then stop() return end
-	local b = 0.5 - 0.5 * math.cos(now / BREATH * math.pi * 2) -- 0..1
-	local fill = FILL_LOW + (FILL_HIGH - FILL_LOW) * b
-	local line = LINE_LOW + (LINE_HIGH - LINE_LOW) * b
+	local fill, line = FILL_T, LINE_T
 	for i = 1, MAX_LIGHTS do
 		local part = parts[i]
 		if part then

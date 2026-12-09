@@ -21,12 +21,16 @@ All find texts were dry-run against the live scripts on 10 Dec, and every one ma
 - **Hitting it:**
   - Any tap, click, E/Space or R2 inside the window counts; with no REP button, the whole screen is the hit area.
   - The tap starts the next rep with the claim "PERFECT".
-  - Feedback: the glow blooms and fades, "PERFECT!" in the kit's Title font, a Clank + GoodLift ding, and a chalk puff.
+  - Feedback: the glow blooms and fades, "PERFECT!" through MachineClient's existing gain pop (the "BIG REP!" pop, so no new HUD piece), a Clank + GoodLift ding, and a chalk puff.
 - **Missing:** the glow fades, with no words and no sound.
 - **Server (PowerRingService.OnLift):**
   - it accepts a claim only after more than 6 reps since the last one, with a Lift gap of 0.2-7 s;
   - a PERFECT rep pays x1.5 (`Gains.PowerRing.Mult.PERFECT`);
   - a cheater can get at most one x1.5 rep per 6 reps.
+- **Founder rules (10 Dec, owner: "new features ... can overstimulate them"):**
+  - **Anti-spam:** the window opens only after a READY pause (no tap for 0.35 s, `PerfectReady`), so a masher never sees it; the first tap inside it is the one judged.
+  - **Moment gate:** it never opens while a moment, top card or popup is up (`UIBus.MomentBusy`, non-blocking: it tries again at the next lockout).
+  - **The server can't see taps**, only Lifts. It limits the damage instead: at most one claim per 6 reps, Lift gap 0.2-7 s. The pause is enforced on the client.
 - **Never during:** Auto Rep / AUTO TRAIN, the tutorial, the treadmill, or Strongman stations. Auto never hits a perfect.
 - **Dropped:** SECOND WIND and the set-end x3 stay off. They had been dead since the REP button left, and the owner wants one timing rule.
 - **Studio test:** set the Workspace attribute `TestPerfectRep = true`, which auto-hits halfway through the window.
@@ -41,12 +45,12 @@ All find texts were dry-run against the live scripts on 10 Dec, and every one ma
   - the diamond shows "+25% NEEDED" in plain outlined kit-gold text at the top, with the body figure shrunk a little to make room;
   - the client reads the card's own `SpurtNeeds` attribute.
 - **Body glow (`NeededGlowClient`, new):**
-  - a pale warm-gold Highlight, slowly breathing, on the needed regions of YOUR body, using the PumpGlow regions/pieces, at most 4;
+  - a faint, steady pale warm-gold Highlight (fill 0.93, outline 0.7, no pulsing), on the needed regions of YOUR body, using the PumpGlow regions/pieces, at most 4;
   - off while you lift, because PumpGlow owns your body then;
   - it fades when the group is no longer needed.
 - **Keep in step:** if ProgressClient's needsText rule changes, change NeededMuscles too.
 
-Not Play-tested, per the owner rule. The owner should test:
+Batch 3 ships one or two features at a time, after batch 2's data and the founder's kid sims. Not Play-tested, per the owner rule. The owner should test:
 - a window every 6-10 reps;
 - that tapping inside it gives a bigger gain number;
 - a gold marker on machines for the NEEDS groups;

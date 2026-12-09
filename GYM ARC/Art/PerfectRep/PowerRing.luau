@@ -8,6 +8,9 @@
 -- that rep x Gains.PowerRing.Mult.PERFECT (PowerRingService checks it), white flash, "PERFECT!", crunch + ding, chalk burst.
 -- Missing costs nothing (no words, no sound). Off in the tutorial, on the treadmill / Strongman stations, and while Auto Rep /
 -- AUTO TRAIN lifts (auto never hits perfects). No bar on every rep, no new screen.
+-- (10 Dec, founder: owner "new features ... can overstimulate them") no new HUD piece: the words go through MachineClient's
+-- own gain pop (ctx.say, the "BIG REP!" pop); the window never opens over a moment (UIBus.MomentBusy). Anti-spam: it opens
+-- only after a READY pause (no tap for PerfectReady s before it), so a masher never sees it; the first tap inside it is judged.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -18,7 +21,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Gains = require(Shared.Config.Gains)
 local UIConfig = require(Shared.Config.UI)
 local Theme = require(Shared.UI.Theme)
-local Kit = require(Shared.UI.Kit)
 local Audio = require(Shared.Audio)
 local UIBus = require(Shared.UI.UIBus)
 local New = Theme.New
@@ -31,14 +33,14 @@ local GLOW_SIZE = 230     -- px, the glow round the lift (phone: about a third o
 local SLICE_EDGE = 84     -- ReadyGlow's soft edge in source px (Config/UI, Kit.ReadyGlow)
 
 local player = Players.LocalPlayer
-local ctx = nil       -- MachineClient: { state = fn -> { machine, auto, afford } or nil, anchor = fn -> Vector3?, puff = fn }
-local ui = nil        -- { gui, holder, glow, glowScale, burst, judge, judgeScale }
+local ctx = nil       -- MachineClient: { state = fn -> { machine, auto, afford } or nil, anchor = fn -> Vector3?, puff = fn, say = fn(text) }
+local ui = nil        -- { gui, holder, glow, glowScale, burst }
 local active = nil    -- { t0, done, result }
 local pending = nil   -- "PERFECT" / "MISS" for the next rep's Lift
 local repsSince = 0   -- reps since the last window
 local nextAt = 0      -- this many reps start the next window
 local stepConn = nil
-local judgeToken = 0
+local lastTap = 0     -- os.clock() of the last tap outside a window (the READY pause)
 
 local function roll()
 	nextAt = math.random(CFG.PerfectEveryMin, CFG.PerfectEveryMax)
@@ -62,10 +64,6 @@ local function build()
 	ui.glow = glowImage("Glow", 2)
 	ui.glowScale = New("UIScale", { Parent = ui.glow })
 	ui.burst = glowImage("Burst", 3)
-	-- the words above the glow, the kit's display font
-	ui.judge = Kit.Title({ Name = "Judge", Text = "PERFECT!", TextSize = 34, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -6),
-		Size = UDim2.fromOffset(260, 44), TextColor3 = WHITE, Visible = false, ZIndex = 4, Parent = holder })
-	ui.judgeScale = New("UIScale", { Parent = ui.judge })
 end
 
 -- the glow sits on your chest (screen point of ctx.anchor), every frame while it shows
@@ -89,22 +87,6 @@ local function hide()
 	if ui then ui.holder.Visible = false end
 end
 
-local function showWords()
-	if not ui then return end
-	judgeToken += 1
-	local token = judgeToken
-	ui.judge.TextTransparency = 0
-	ui.judge.Visible = true
-	if not Theme.ReducedMotion() then
-		ui.judgeScale.Scale = 1.4
-		TweenService:Create(ui.judgeScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	end
-	task.delay(0.8, function()
-		if token ~= judgeToken or not ui then return end
-		TweenService:Create(ui.judge, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
-	end)
-end
-
 local function finish(a, result: string)
 	if a.done then return end
 	a.done, a.result = true, result
@@ -118,7 +100,7 @@ local function finish(a, result: string)
 		local grow = if Theme.ReducedMotion() then 1 else 1.7
 		TweenService:Create(ui.burst, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{ Size = UDim2.fromScale(grow, grow), ImageTransparency = 1 }):Play()
-		showWords()
+		if ctx and ctx.say then pcall(ctx.say, "PERFECT!") end -- (the existing gain pop: no new HUD piece)
 		Audio.Play2D("Clank", { volume = 0.9 })
 		Audio.Play2D("GoodLift")
 		if ctx and ctx.puff then pcall(ctx.puff) end
@@ -149,7 +131,6 @@ local function open(): boolean
 	a.testAt = if RunService:IsStudio() and Workspace:GetAttribute("TestPerfectRep") == true then CFG.PerfectWindow / 2 else nil
 	active = a
 	ui.burst.ImageTransparency = 1
-	ui.judge.Visible = false
 	ui.glow.ImageTransparency = 1
 	ui.glowScale.Scale = 0.85
 	ui.holder.Visible = place()
@@ -190,6 +171,8 @@ function PowerRing.Lockout(): boolean
 	if not ok then return false end
 	repsSince += 1
 	if repsSince < nextAt or not s.afford then return false end
+	-- (founder: guard against spam) only after a READY pause, and never over a moment / popup; it tries again next lockout
+	if os.clock() - lastTap < CFG.PerfectReady or UIBus.MomentBusy() then return false end
 	repsSince = 0
 	roll()
 	pending = nil
@@ -200,7 +183,10 @@ PowerRing.StartSet = PowerRing.Lockout -- (the old name)
 -- a tap (from tryLift). Inside the window: a PERFECT REP, and the tap goes on to start that rep (false = carry on).
 function PowerRing.Tap(): boolean
 	local a = active
-	if not a or a.done then return false end
+	if not a or a.done then
+		lastTap = os.clock()
+		return false
+	end
 	pending = "PERFECT"
 	finish(a, "PERFECT")
 	return false
