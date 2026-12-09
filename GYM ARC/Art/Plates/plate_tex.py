@@ -262,9 +262,11 @@ def lip_ring(col):
     d = ImageDraw.Draw(layer)
     for i in range(int(r0), int(r1), -2):   # filled discs, largest first, cut to the ring below
         t = (i - r1) / (r0 - r1)
-        g = int(214 + 30 * math.sin(t * math.pi))
-        d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 2, g + 5, 255))
-    d.ellipse((C - r1, C - r1, C + r1, C + r1), outline=(70, 74, 82, 255), width=int(2 * K))
+        # (10 Dec, owner on the bar: "i think the white outline should be black") dark GUNMETAL, not chrome: near-black
+        # steel with a soft lighter band across the lip top (still metal, a little reflective = premium, not flat black)
+        g = int(24 + 22 * math.sin(t * math.pi))
+        d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 1, g + 4, 255))
+    d.ellipse((C - r1, C - r1, C + r1, C + r1), outline=(10, 10, 12, 255), width=int(2 * K))
     a = layer.split()[3]
     layer.putalpha(ImageChops.multiply(a, disc_mask(0.5, 0.447 - 2.5 * K / S)))
     col.alpha_composite(layer)
@@ -351,7 +353,7 @@ def shared_maps(kind):
     metal = Image.new("L", (S, S), 0 if kind == "forged" else (215 if kind == "premium" else 140))  # premium: candy metal 0.85
     steel = disc_mask(0.098 if kind == "forged" else 0.128)
     if kind == "premium":   # the chrome lip (0.447 -> 0.5) + insert are steel; the white letters are paint (metal reads them grey)
-        steel = ImageChops.lighter(steel, disc_mask(0.5, 0.447))
+        lip = disc_mask(0.5, 0.447)
         import glob
         ink = Image.new("L", (S, S), 0)
         for fn in glob.glob(os.path.join(OUT, "ink", "premium_*_ink.png")):
@@ -359,6 +361,8 @@ def shared_maps(kind):
         inkm = ink.filter(ImageFilter.MaxFilter(odd(5)))
         rough.paste(60, mask=inkm)
         metal.paste(0, mask=inkm)
+        rough.paste(56, mask=lip)    # (10 Dec) gunmetal lip: metal, roughness 0.22 (soft sheen, not a mirror)
+        metal.paste(255, mask=lip)
     if kind == "forged":   # the gold letters are paint, not metal flake (else they read dark): union of the ink masks
         import glob
         ink = Image.new("L", (S, S), 0)
