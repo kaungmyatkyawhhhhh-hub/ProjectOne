@@ -1,0 +1,38 @@
+# What to test in the next version (after v3532)
+
+Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fills in the version number when the last worker sets "ready to publish". Test on PC, laptop and phone.
+
+## Join
+- [ ] The HUD comes in with one fade, nothing pops in one by one, no blank icons. (live since v3532)
+- [ ] Older save: the EXP number jumps up once on join (EXP bank).
+
+## EXP and growth
+- [ ] EXP never drops at a Growth Spurt or Alter; STATS rows add up to the total.
+- [ ] Muscles grow slower: a new player looks thin; a spurt never makes you look thinner; Alter 25 looks as huge as before.
+- [ ] The top-left Growth Spurt / Alter card with "NEXT: ..." is back (walking and seated).
+
+## Machines
+- [ ] PC: only Space leaves; WASD/arrows/clicks don't.
+- [ ] Phone: the red STOP at the right of the AUTO TRAIN row leaves; the joystick doesn't.
+- [ ] Shift Lock on, turn the camera, Shift Lock off: the lifter still faces the machine.
+- [ ] AUTO TRAIN sits above the stamina card.
+
+## GUI size
+- [ ] PC looks as before; on the laptop the HUD covers the same share of the screen (smaller than before).
+
+## Plates
+- [ ] 100 LB and up: same shape as the 5-45 LB plates, metal/reflective, tier colours; shop/forge icons match.
+- [ ] Buying a plate needs top-bar EXP + coins ("Needs 1.3M EXP"); new prices 100K, 150K, 225K, 340K, 510K, 760K, 1.14M.
+- [ ] PLATE SHOP card / GO TO PLATE SHOP shows only when both EXP and coins are met.
+
+## Store, top bar, leaderboards
+- [ ] Clicking the top-bar coins opens Store > Coins.
+- [ ] Coin packs: Small < Medium < Large < Huge, Huge = BEST VALUE and the best coins per Robux.
+- [ ] Leaderboards show EXP (short, like 7.4Qa), not LB; they fill within ~30 s.
+
+## Items
+- [ ] Auras tab uses the new card design.
+- [ ] Gingerbread, Frost Titan, Zombie show EXCLUSIVE (Items, Store, Coach Dex).
+
+## Tutorial (if the fixes make it in)
+- [ ] A fresh save: the tutorial says tap anywhere to rep, Space/STOP to leave; no REP/STOP/Record Lift text.
