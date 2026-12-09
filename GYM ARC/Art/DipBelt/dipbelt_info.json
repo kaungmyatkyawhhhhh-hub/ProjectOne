@@ -1,0 +1,12 @@
+{
+ "plateCentreRoblox": [
+  0.0,
+  -1.38,
+  -0.76
+ ],
+ "pinAxis": "Roblox Z (front-back), plates stack toward -Z (front)",
+ "pinBackZ": -0.6399999904632568,
+ "pinFrontZ": -1.2599999904632568,
+ "shaft": 0.62,
+ "tris": 2284
+}
