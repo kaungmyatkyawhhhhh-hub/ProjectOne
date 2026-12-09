@@ -33,6 +33,8 @@ local COL_W, TILE = 92, 84 -- (9 Dec, slot 14, Owner eye: bigger tiles, the two 
 local GOLD = Color3.fromHex("#F2B51F")
 local XMAS_RED, XMAS_GREEN = Color3.fromHex("#D7263A"), Color3.fromHex("#1E9E4C")
 local CANE_IMAGE = "rbxassetid://106741575929115"
+-- (9 Dec) the lvl 40 capstones show the item itself, not a stat icon: Art/PassCapIcons
+local GRIP_IMAGE, CROWN_IMAGE = "rbxassetid://124274620747384", "rbxassetid://85366464382450"
 local ICON3D = UIConfig.Icon3D or {}
 
 local function xp()
@@ -53,7 +55,7 @@ end
 -- a reward's picture (our real items) and its short words
 local function rewardArt(r): (string, string)
 	if not r then return "", "" end
-	if r.cap then return (if r.cap == "premium" then ICON3D.trophy else ICON3D["biceps-flexed"]) or "", (if r.cap == "premium" then "+20%" else "+10%") end -- (the tile is small: the full line is in the tip)
+	if r.cap then return (if r.cap == "premium" then CROWN_IMAGE else GRIP_IMAGE),(if r.cap == "premium" then "+20%" else "+10%") end -- (the tile is small: the full line is in the tip)
 	if r.unlock then
 		local item = Advent.ShopById[r.unlock]
 		return item and item.image or "", item and item.name or r.unlock
