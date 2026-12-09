@@ -30,8 +30,8 @@ E = {
     "quest_claim":    (0.5, 2.5, "toast", False, 4, False, 0, False),
     "blizzard_warn":  (0.5, 15.0, "corner", False, 3, False, 0, False),
     "blizzard_start": (1.0, 4.0, "top", True, 4, True, 1, True),
-    "alter_card":     (2.0, 6.0, "full", True, 8, True, 1, True),
-    "login_streak":   (2.0, 4.0, "full", True, 10, True, 0, True),
+    "alter_card":     (2.0, 8.0, "full", True, 8, True, 1, True),
+    "login_streak":   (2.0, 8.0, "full", True, 10, True, 0, True),
     "buddy_toast":    (0.5, 3.0, "toast", False, 6, False, 0, False),
     "gain_pop":       (0.25, 0.8, "machine", False, 0, False, 0, False),
     # batch 3
@@ -71,6 +71,9 @@ VERSIONS = [
     ("V6 + needed-muscle marker/glow off in the tutorial (the guide arrow owns it)",
      ver(batch3=True, pr_gated=True, pr_merge_rank=True, perfect_in_pr=False, allq_card=False, spin_fast=True, spin_flash=False,
          pr_cap=True, pr_early=False, needed_in_tut=False)),
+    ("V7 + STARTER DNA line 4 s (was 2.4 s: 5 words, a 7-year-old needs ~3.8 s)",
+     ver(batch3=True, pr_gated=True, pr_merge_rank=True, perfect_in_pr=False, allq_card=False, spin_fast=True, spin_flash=False,
+         pr_cap=True, pr_early=False, needed_in_tut=False, starter_long=True)),
 ]
 
 # ---------------------------------------------------------------- the kid's 10 minutes
@@ -158,6 +161,7 @@ def run_kid(scene, v, rng):
     like_done = False
     pr_until = -1
     blocked_wait = 0.0  # un-asked seconds the kid couldn't play
+    blocks = []
     annoyed = 0
     gene_flash_times = []
 
@@ -189,23 +193,23 @@ def run_kid(scene, v, rng):
             continue
         if name == "GROW":
             s, e = show(t, "grow_cutscene")
-            blocked_wait += 4.0
+            blocked_wait += 4.0; blocks.append(4.0)
             if v["batch3"]:
                 s2, e2 = show(e + 0.5, "flex", 1.6 if rng.random() > 0.4 else 0.6, gated=False)  # 40% tap-skip
-                blocked_wait += e2 - s2
+                blocked_wait += e2 - s2; blocks[-1] += e2 - s2
             else:
                 show(e, "gs_banner")
             show(e + 2.0, "dna_toast")
             continue
         if name == "ALTER":
             s, e = show(t, "alter_card")
-            blocked_wait += 6.0
+            blocked_wait += 8.0; blocks.append(8.0)
             if v["batch3"]:
                 s2, e2 = show(e + 0.5, "flex", 1.6 if rng.random() > 0.4 else 0.6, gated=False)
-                blocked_wait += e2 - s2
+                blocked_wait += e2 - s2; blocks[-1] += e2 - s2
             continue
         if name == "STARTER":
-            s, e = show(t, "starter_line")
+            s, e = show(t, "starter_line", 4.0 if v.get("starter_long") else None)
             spins = 5
             first = 2.5
             rest = 1.0 if v["spin_fast"] else 2.5
@@ -222,7 +226,8 @@ def run_kid(scene, v, rng):
                     for k in range(n): gene_flash_times.append(tt + d * k / n)
                 tt += d + 1.2
             if v["starter_forced"]:
-                blocked_wait += 0.0 if rng.random() < 0.6 else roll_time  # 60% of kids WANT the rolls (fun)
+                if rng.random() >= 0.6:  # 60% of kids WANT the rolls (fun); the rest wanted to lift
+                    blocked_wait += roll_time; blocks.append(roll_time)
             continue
         if name == "PR_ATTEMPT":
             if v["pr_gated"]:
@@ -241,7 +246,7 @@ def run_kid(scene, v, rng):
             show(t - 15, "blizzard_warn"); show(t, "blizzard_start")
             continue
         if name == "ALLQ":
-            show(t, "allquests_roll")
+            show(t, "allquests_roll", None if v["allq_card"] else 4.0)
             if v["allq_card"]:
                 show(t, "roll_card")
             continue
@@ -266,7 +271,7 @@ def run_kid(scene, v, rng):
         base = name if name in E else "needed_marker"
         w = E[base][0] if name != "needed_marker_tut" else 0.75  # a 2nd pointer competing with the guide arrow
         reg = E[base][2]
-        for k in range(max(0, int(s / DT)), min(n, int(e / DT) + 1)):
+        for k in range(max(0, int(s / DT)), min(n, int(e / DT))):
             load[k] += w
             regions[k][reg].append(name)
     over = 0.0; run_ = 0
@@ -287,6 +292,7 @@ def run_kid(scene, v, rng):
     for k in range(n):
         for reg, names in regions[k].items():
             u = sorted(set(x for x in names if x not in ("gain_pop", "tutorial_guide")))
+            if "genetics_open" in u and "gene_spin" in u: u.remove("gene_spin")
             if len(u) >= 2 and reg not in ("toast",):
                 for i in range(len(u)):
                     for j in range(i + 1, len(u)):
@@ -307,16 +313,25 @@ def run_kid(scene, v, rng):
         k0, k1 = max(0, int(s / DT)), min(n - 1, int(e / DT))
         if k1 <= k0: continue
         calm = sum(1 for k in range(k0, k1 + 1) if not over_k[k]) * DT
-        covered = any(len(set(regions[k][E[name][2]])) > 1 for k in range(k0, min(k1 + 1, k0 + int(need / DT))))
-        if (e - s) < need and E[name][1] > 0 or calm < need or covered:
+        reg = E[name][2]
+        def others(k):
+            o = set(regions[k][reg]) - {name, "gain_pop", "tutorial_guide"}
+            if name == "genetics_open": o.discard("gene_spin")
+            return o
+        covered = reg != "toast" and any(others(k) for k in range(k0, min(k1, k0 + int(need / DT))))
+        if (e - s) < need or calm < need or covered:
             missed[name] += 1
     stings = sorted(s for s, e, name in shown if name in E and E[name][5])
     noise = sum(1 for i in range(len(stings)) if i + 3 < len(stings) and stings[i + 3] - stings[i] <= 2.0)
     flashes = sorted([s for s, e, name in shown if name in E and E[name][6] > 0] + gene_flash_times)
     flash_fail = any(i + 3 < len(flashes) and flashes[i + 3] - flashes[i] <= 1.0 for i in range(len(flashes)))
-    annoyed = 1 if blocked_wait > 0 and any(True for _ in [0]) and blocked_wait / max(1, len([x for x in shown if x[2] in ("grow_cutscene", "alter_card", "genetics_open", "flex")])) > patience else 0
+    annoyed = sum(1 for b in blocks if b > patience)
+    news = sorted(s for s, e, nm in shown if nm not in ("gain_pop", "tutorial_guide", "needed_marker_tut", "perfect_glow", "blizzard_warn"))
+    news = [x for x in news if 0 <= x <= T]
+    gaps = [b - a for a, b in zip([0.0] + news, news + [T])]
+    dead = max(gaps) if gaps else T
     return dict(age=age, over=over, missed=missed, keys=keys, coll=collisions, noise=noise, flash=flash_fail,
-                blocked=blocked_wait, annoyed=annoyed)
+                blocked=blocked_wait, annoyed=annoyed, dead=dead)
 
 
 def _job(args):
@@ -341,7 +356,8 @@ def summarise(label, v, N=2000, seed=11, pool=None):
                           per={x: (m[x] / k[x]) for x in k}, per7={x: (m7[x] / max(1, k7[x])) for x in k7},
                           coll=coll.most_common(6), noise=sum(r["noise"] for r in res) / N,
                           flash=sum(r["flash"] for r in res) / N, blocked=sum(r["blocked"] for r in res) / N,
-                          annoyed=sum(r["annoyed"] for r in res) / N)
+                          annoyed=sum(r["annoyed"] for r in res) / N,
+                          dead=sum(r["dead"] for r in res) / N, dead60=sum(1 for r in res if r["dead"] > 60) / N)
     return out
 
 
@@ -352,11 +368,11 @@ if __name__ == "__main__":
         for label, v in VERSIONS:
             rows.append((label, summarise(label, v, pool=pool)))
             print("done", label[:40], flush=True)
-    print("version | scene | overload s/10min | KEY missed all | KEY missed age<=7 | noise bursts | flash-fail kids | blocked s | annoyed")
+    print("version | scene | overload s/10min | KEY missed all | KEY missed age<=7 | noise bursts | flash-fail kids | un-asked block s | blocks > patience /kid | longest gap s | kids with a >60 s gap")
     for label, o in rows:
         for sc in ("early", "mid"):
             x = o[sc]
-            print(f"{label[:60]:60s} | {sc:5s} | {x['over']:5.1f} | {x['miss']*100:5.1f}% | {x['miss7']*100:5.1f}% | {x['noise']:4.2f} | {x['flash']*100:5.1f}% | {x['blocked']:5.1f} | {x['annoyed']*100:4.1f}%")
+            print(f"{label[:60]:60s} | {sc:5s} | {x['over']:5.1f} | {x['miss']*100:5.1f}% | {x['miss7']*100:5.1f}% | {x['noise']:4.2f} | {x['flash']*100:5.1f}% | {x['blocked']:5.1f} | {x['annoyed']:4.2f} | {x['dead']:5.1f} | {x['dead60']*100:4.1f}%")
     for label, o in rows:
         print("\n==", label)
         for sc in ("early", "mid"):
