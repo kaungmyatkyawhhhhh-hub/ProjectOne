@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: post-hof (job 2 after endless stars v3532: EXP never resets at Growth Spurt / Alter, cumulative goals) | Since: 2026-12-09 19:33 UTC | Status: WORKING | Doing: plan to founder, then build; then lock free, go: north-star
+Holder: post-hof (job 2 after endless stars v3532: EXP never resets at Growth Spurt / Alter, cumulative goals) | Since: 2026-12-09 19:33 UTC | Status: DONE | Saved v3534 (stars v3532 + EXP never drops), Edit, Test* cleared, not published, not Play-tested (owner rule) | lock free, go: north-star (slower muscle look; it sets ready to publish)
 Holder: post-hof (endless stars v2 build: training stars, bonus +1% past 20, Star Track bar) | Since: 2026-12-09 19:29 UTC | Status: DONE | Saved v3532, Edit, Test* cleared, not published | (founder: not ready yet, north-star next) | Did: training stars (~10 min free / ~5 min 2x a star at any count), star bonus +1% past 20, Star Track bar + 6 group marks; compile-checked, not Play-tested (owner rule)
 Holder: ui-polish (top bar stays while seated, POSING STAGE top-bar button removed) | Since: 2026-12-09 19:26 UTC | Status: DONE | Saved v3531, Edit, not published | lock free, go: post-hof (endless-stars build; it sets ready to publish)
 Holder: gym-arc-leaderboards (leaderboards sometimes don't load: Loading... until data, progressive publish, cache, board rebuilt if its gui is lost) | Since: 2026-12-09 19:23 UTC | Status: DONE | Saved v3530, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes) | Did: boards never blank (Loading... until first good read, per-board publish, cache only when complete, gui rebuilt if lost); compile-checked, no Play test (owner rule)
