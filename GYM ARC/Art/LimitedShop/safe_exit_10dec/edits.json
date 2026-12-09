@@ -1,0 +1,46 @@
+[
+ {
+  "old_string": "\tUserInputService.InputBegan:Connect(function(input, processed)\n\t\tif not open then return end\n\t\tif input.KeyCode == Enum.KeyCode.ButtonB or (input.KeyCode == Enum.KeyCode.Escape and not processed) then LimitedShop.Close() end\n\tend)\n",
+  "new_string": "\t-- (10 Dec, URGENT \"im stuck as this guy\") an exit that always works: Esc (even when the Roblox menu took it), Backspace,\n\t-- gamepad B, and the Roblox menu opening all close the window AND give the camera back\n\tUserInputService.InputBegan:Connect(function(input, processed)\n\t\tif not open then return end\n\t\tlocal k = input.KeyCode\n\t\tif k == Enum.KeyCode.ButtonB or k == Enum.KeyCode.Escape or (k == Enum.KeyCode.Backspace and not processed) then LimitedShop.Close() end\n\tend)\n\tpcall(function()\n\t\tgame:GetService(\"GuiService\").MenuOpened:Connect(function() if open then LimitedShop.Close() end end)\n\tend)\n"
+ },
+ {
+  "old_string": "---------------------------------------------------------------------------------------------------------------- stage\nlocal function stopStage()\n",
+  "new_string": "---------------------------------------------------------------------------------------------------------------- stage\nlocal releaseStage -- (10 Dec) stop the stage + give the camera / lighting back, whatever state the window is in (below)\nlocal function stopStage()\n"
+ },
+ {
+  "old_string": "\tRunService:BindToRenderStep(\"LimitedShopCam\", Enum.RenderPriority.Camera.Value + 2, function()\n\t\tlocal c = Workspace.CurrentCamera\n\t\tif not stage.camCF then return end\n",
+  "new_string": "\tRunService:BindToRenderStep(\"LimitedShopCam\", Enum.RenderPriority.Camera.Value + 2, function()\n\t\tlocal c = Workspace.CurrentCamera\n\t\tif not stage.camCF then return end\n\t\t-- (10 Dec, URGENT) never hold the camera without the window on screen and a body on the podium\n\t\tif not open or not (gui and gui.Enabled) or not (stage.body and stage.body.Parent) then\n\t\t\tstage.camCF = nil\n\t\t\ttask.defer(function() if open then LimitedShop.Close() else releaseStage() end end)\n\t\t\treturn\n\t\tend\n"
+ },
+ {
+  "old_string": "\tstage.conn = RunService.RenderStepped:Connect(function(dt)\n\t\tif not (stage.body and stage.body.Parent) then return end\n\t\tlocal calm = Theme.ReducedMotion()\n",
+  "new_string": "\tlocal function poseStep(dt)\n\t\tif not (stage.body and stage.body.Parent) then return end\n\t\tlocal calm = Theme.ReducedMotion()\n"
+ },
+ {
+  "old_string": "\t\tif base then hrp.CFrame = base + Vector3.new(0, FLOAT_UP + FLOAT_AMP * math.sin(animT * 2 * math.pi / FLOAT_PERIOD), 0) end\n\t\tidlePose(joints, animT, kB)\n\tend)\nend\n",
+  "new_string": "\t\tif base then hrp.CFrame = base + Vector3.new(0, FLOAT_UP + FLOAT_AMP * math.sin(animT * 2 * math.pi / FLOAT_PERIOD), 0) end\n\t\tidlePose(joints, animT, kB)\n\tend\n\tstage.conn = RunService.RenderStepped:Connect(function(dt)\n\t\tlocal ok, err = pcall(poseStep, dt)\n\t\tif not ok then\n\t\t\twarn(\"[LimitedShop] pose: \" .. tostring(err))\n\t\t\tif stage.conn then stage.conn:Disconnect() stage.conn = nil end\n\t\tend\n\tend)\nend\n"
+ },
+ {
+  "old_string": "\tlocal s = stage.cam\n\tif not s then return end\n\tcam.FieldOfView = s.fov\n",
+  "new_string": "\tlocal s = stage.cam\n\tif not s then\n\t\tif cam.CameraType == Enum.CameraType.Scriptable then -- (10 Dec) nothing saved: back to the normal camera\n\t\t\tcam.CameraType = Enum.CameraType.Custom\n\t\t\tlocal h = player.Character and player.Character:FindFirstChildOfClass(\"Humanoid\")\n\t\t\tif h then cam.CameraSubject = h end\n\t\tend\n\t\treturn\n\tend\n\tcam.FieldOfView = s.fov\n"
+ },
+ {
+  "old_string": "\tcam.CameraSubject = hum or s.subject\n\tstage.cam = nil\nend\n",
+  "new_string": "\tcam.CameraSubject = hum or s.subject\n\tstage.cam = nil\nend\nreleaseStage = function()\n\tlocal okStop, errStop = pcall(stopStage)\n\tif not okStop then\n\t\twarn(\"[LimitedShop] stop: \" .. tostring(errStop))\n\t\tstage.camCF = nil\n\t\tpcall(function() RunService:UnbindFromRenderStep(\"LimitedShopCam\") end)\n\t\tif stage.conn then stage.conn:Disconnect() stage.conn = nil end\n\t\tif stage.body then pcall(stage.body.Destroy, stage.body) stage.body = nil end\n\tend\n\tlocal okCam, errCam = pcall(restoreCamera)\n\tif not okCam then\n\t\twarn(\"[LimitedShop] camera: \" .. tostring(errCam))\n\t\tstage.cam = nil\n\t\tlocal cam = Workspace.CurrentCamera\n\t\tcam.CameraType = Enum.CameraType.Custom\n\t\tlocal h = player.Character and player.Character:FindFirstChildOfClass(\"Humanoid\")\n\t\tif h then cam.CameraSubject = h end\n\t\tplayer:SetAttribute(\"HideWorldSnow\", nil)\n\tend\nend\n"
+ },
+ {
+  "old_string": "\t-- the preview\n\tshowOnStage(it)\nend\n",
+  "new_string": "\t-- the preview ((10 Dec, URGENT) any error = close the window, camera and lighting back)\n\tlocal okStage, errStage = pcall(showOnStage, it)\n\tif not okStage then\n\t\twarn(\"[LimitedShop] preview stage: \" .. tostring(errStage))\n\t\ttask.defer(LimitedShop.Close)\n\tend\nend\n"
+ },
+ {
+  "old_string": "\tstage.forKey = nil\n\tpaintAll()\n",
+  "new_string": "\tstage.forKey = nil\n\tlocal okPaint, errPaint = pcall(paintAll)\n\tif not okPaint then\n\t\twarn(\"[LimitedShop] open: \" .. tostring(errPaint))\n\t\tLimitedShop.Close()\n\t\treturn false\n\tend\n"
+ },
+ {
+  "old_string": "function LimitedShop.Close()\n\tif not open then return end\n\topen = false\n\tKit.FreeScreen(modalHandle)\n\tstopStage()\n\trestoreCamera()\n\tif gui then gui.Enabled = false end\nend\n",
+  "new_string": "function LimitedShop.Close()\n\tif not open then\n\t\tif stage.camCF or stage.body or stage.cam then releaseStage() end -- (10 Dec) a leftover hold is let go\n\t\treturn\n\tend\n\topen = false\n\tpcall(Kit.FreeScreen, modalHandle)\n\treleaseStage()\n\tif gui then gui.Enabled = false end\nend\n"
+ },
+ {
+  "old_string": "\t\ttask.wait(1)\n\t\tif open then paintTiles() end\n",
+  "new_string": "\t\ttask.wait(1)\n\t\tif open and not (gui and gui.Enabled) then pcall(LimitedShop.Close) end -- (10 Dec) hidden from outside: close it\n\t\tif not open and (stage.camCF or stage.body) then pcall(releaseStage) end\n\t\tif open then pcall(paintTiles) end\n"
+ }
+]
