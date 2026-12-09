@@ -5152,3 +5152,8 @@ From [[2026-12-09 Cut list]]. Owner: "yes remove completely except basketball co
 - Hide until later: locked padlock tiles, Skate/Photo Mode/wardrobe (GS2), Crew, posing invites (GS1, max every 15 min).
 - KEEP: basketball court mode.
 - Server Lift-Off = 3x EXP (not 50x: would be ~8x faster game), #1 crown + x2 10 min, free roll for all who lifted. Worker: dup-systems (next batch).
+
+## 10 Dec (late): new features are not always good (owner rule)
+Owner: "new features = not always good. it can complicate the player or overstimulate them".
+- Rule: every new feature must fit an existing piece or replace one (no net new HUD piece without removing one); all popups go through the one moment/toast gate; nothing new in the first 3 min.
+- Batch 2 (Lift-Off, rolls, buddy, daily quests, merges) ships first; then 2-3 days of data (5-min stay, D1, playtime). Batch 3 (perfect rep, PR attempt, next small win, needed muscle, flex moment) goes out one or two at a time, each after an overstimulated-kid + impatient-kid sim pass; cut whatever doesn't move the numbers.
