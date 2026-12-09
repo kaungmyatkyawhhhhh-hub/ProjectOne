@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: post-hof (step 1 Numbers + plate fix A/B + tutorial 03/09/12) | Since: 2026-12-09 10:21 UTC | Status: WORKING | Doing: small rep numbers, cm per set, live height, multiplier line, FADE, plate shop, tutorial start at bench
 Holder: rom-scale step 1 hold A (PLAY glide + clank pitch) | Since: 2026-12-09 09:59 UTC | Status: DONE (~10:20 UTC) v3437 saved, Edit, Test* cleared, not published; lock free, go: post-hof. rom-scale hold B (cameras, ROM, tempo, squat bar, muscle flash, grind) wants the lock back after post-hof | Did: PLAY push-in plays from the live menu view (no wall, 1.3 s), clank + rep tick climb through every set
 Holder: founder (PUBLISH step 0) | Since: 2026-12-09 09:55 UTC | Status: DONE (~10:05 UTC) owner published v3433 (step 0); lock free, go: gym-arc-rework-the-old-a (step 1) | Did: final check (0 compile errors, Test* clear)
 Holder: machines (step 0 small details) | Since: 2026-12-09 09:36 UTC | Status: DONE (~09:42 UTC) v3431 saved, Edit, Test* cleared, not published (lock free, go: great-xmas-event) | Did: GO TO near target, back line 20 s once, lifter tags hidden, first-rep bonus text, Physique % = strip; overlap + plate strip not bugs
