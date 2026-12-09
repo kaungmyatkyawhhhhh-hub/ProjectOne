@@ -37,7 +37,8 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local New, Colors = Theme.New, Theme.Colors
 
-local SPIN_TIME = 2.5
+local SPIN_FIRST, SPIN_AGAIN = 2.5, 1.0 -- (kid sims 10 Dec: the first spin ~2.5 s, every one after it 1.0 s)
+local spinsDone = 0
 local CARD_W, CARD_H = 300, 330
 local PITY_CLOSE = 10 -- "Legendary in N rolls" on the GET ROLLS card when N is this or less
 
@@ -223,8 +224,12 @@ local function paintButtons()
 	local data = ClientData.Get()
 	local n = rolls(data)
 	rollsLabel.Text = n .. (if n == 1 then " ROLL" else " ROLLS")
+	local starter = tonumber(player:GetAttribute("StarterDnaRolls")) or 0
 	if spinning then
 		Kit.SetButton(rollButton, "Quiet", "Rolling…")
+	elseif starter > 0 and n > 0 and spinsDone > 0 then
+		-- (playtime's STARTER DNA: after the gift's first roll) ROLL N MORE / LATER
+		Kit.SetButton(rollButton, "Red", "Roll " .. math.min(starter, n) .. " more")
 	elseif data.freeReroll then
 		Kit.SetButton(rollButton, "Red", "Roll · free")
 	elseif n > 0 then
@@ -234,6 +239,7 @@ local function paintButtons()
 	end
 	rollButton.Active = not spinning
 	doneButton.Visible = not spinning
+	Kit.SetButton(doneButton, nil, if starter > 0 and spinsDone > 0 then "Later" else "Done")
 end
 
 ------------------------------------------------------------------------
@@ -305,32 +311,32 @@ local function spinTo(gene, rarityRank: number)
 	lineLabel.Text = ""
 	rarityLabel.Text = ""
 	if not (Theme.ReducedMotion and Theme.ReducedMotion()) then
+		-- (kid sims 10 Dec, HARD FAIL fixed: rarity-coloured names were >3 flashes/s) the names change in ONE steady colour on
+		-- a steady card; the only colour is the final gene's. A tick at most every 0.15 s.
+		local duration = if spinsDone == 0 then SPIN_FIRST else SPIN_AGAIN
 		local list = Genetics.Genes
-		local t, step = 0, 0.05
-		local last = nil
-		while t < SPIN_TIME - 0.25 and not skipping and isOpen do
-			-- weighted toward the common names, with a rare one now and then (the tease)
+		local t, last, lastTick = 0, nil, -1
+		nameLabel.TextColor3 = Colors.Text
+		while t < duration - 0.2 and not skipping and isOpen do
 			local pick = list[math.random(1, #list)]
 			if pick == last then pick = list[(table.find(list, pick) % #list) + 1] end
 			last = pick
 			nameLabel.Text = string.upper(pick.name)
-			nameLabel.TextColor3 = rarityColor(pick.rarity)
-			Audio.PlayUI("TabTick")
+			if t - lastTick >= 0.15 then Audio.PlayUI("TabTick") lastTick = t end
+			local step = 0.04 + 0.2 * (t / duration) ^ 2 -- (slows down toward the end)
 			task.wait(step)
 			t += step
-			step = math.min(0.28, step * 1.14)
 		end
 	end
+	spinsDone += 1
 	paintGene(gene)
 	landPop()
 	Theme.Fade(details, true, 0.25)
 	paintPity()
 	Audio.PlayUI(if rarityRank >= 5 then "GeneticsBlessed" else "GeneticsPop")
-	if rarityRank >= 5 then
-		-- Legendary+: a soft glow on the card in the rarity colour for a moment (outline + glow, kit)
-		pcall(function() Theme.SetGlow(card, rarityColor(gene.rarity), 0.35, 14) end)
-		task.delay(1.6, function() pcall(function() Theme.SetGlow(card, nil, nil, 14) end) end)
-	end
+	-- ONE colour bloom, on the final gene only (outline + soft glow in its rarity colour; stronger for Legendary+)
+	pcall(function() Theme.SetGlow(card, rarityColor(gene.rarity), if rarityRank >= 5 then 0.35 else 0.6, 14) end)
+	task.delay(if rarityRank >= 5 then 1.6 else 0.9, function() pcall(function() Theme.SetGlow(card, nil, nil, 14) end) end)
 	spinning = false
 	paintButtons()
 end
@@ -395,6 +401,7 @@ end
 local menuButton = SideMenu.Add("Genetics", "Genetics", Icons.DNA, 3)
 local geneScreen = {}
 local function freeze() return Enum.ContextActionResult.Sink end
+local doRoll -- (set below, with the ROLL button)
 local function open()
 	if isOpen then return end
 	isOpen = true
@@ -417,6 +424,11 @@ local function open()
 	Theme.Fade(card, true, 0.2)
 	startCamera()
 	task.delay(0.5, function() if isOpen then GeneTutorial.step() end end)
+	-- (playtime's STARTER DNA: its ROLL! sets "StarterDnaRolls" and opens this screen) the gift's first roll spins by itself
+	if (tonumber(player:GetAttribute("StarterDnaRolls")) or 0) > 0 and not GeneTutorial.on() then
+		spinsDone = 0
+		task.delay(0.6, function() if isOpen then doRoll() end end)
+	end
 end
 local function close()
 	if not isOpen then return end
@@ -430,6 +442,7 @@ local function close()
 	UIBus.GeneticsVisible:Fire(false)
 	Kit.FreeScreen(geneScreen)
 	gui.Enabled = false
+	player:SetAttribute("StarterDnaRolls", nil) -- (LATER / close: the gift's rolls stay as tokens on the Genetics button)
 end
 geneScreen.close = function() task.spawn(close) end
 geneScreen.isOpen = function() return isOpen end
@@ -446,7 +459,7 @@ doneButton.Activated:Connect(done)
 
 -- ROLL: the server rolls (pity, token / free roll, chat line); "Rerolled" carries gene, rarity, pity
 local pending = false
-rollButton.Activated:Connect(function()
+function doRoll()
 	if spinning or pending or not isOpen then return end
 	local data = ClientData.Get()
 	if rolls(data) <= 0 then openGet() return end
@@ -461,7 +474,8 @@ rollButton.Activated:Connect(function()
 	task.delay(6, function() -- (no answer: give the button back)
 		if pending then pending, spinning = false, false paintButtons() end
 	end)
-end)
+end
+rollButton.Activated:Connect(doRoll)
 skipCatcher.Activated:Connect(function() if spinning and not GeneTutorial.on() then skipping = true end end)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or not isOpen or not spinning or GeneTutorial.on() then return end
@@ -479,6 +493,8 @@ Remotes.PlayerEvent.OnClientEvent:Connect(function(kind, info)
 			return
 		end
 		local gene = (info.gene and Genetics.GeneById[info.gene]) or geneOf(ClientData.Get())
+		local starter = tonumber(player:GetAttribute("StarterDnaRolls")) or 0
+		if starter > 0 then player:SetAttribute("StarterDnaRolls", if starter > 1 then starter - 1 else nil) end
 		task.spawn(function()
 			spinTo(gene, Theme.RarityRank[gene.rarity] or 1)
 			if isOpen and GeneTutorial.on() then GeneTutorial.step() end
