@@ -4887,3 +4887,7 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - Not checked by a real ear or on a live server.
 - **Known:** two Gem Mine tracks stay quiet even at gain 2.5: 9043371032 (~32) and 9042513808 (~58). Swap them if the Gem Mine sounds soft.
 - **Don't:** go back to a per-station factor; level new tracks through MusicGain (measure the same way).
+
+## 10 Dec: owner tests on his own
+- Decision: workers no longer Play-test, screenshot or live-replay. They apply, compile-check in Edit, save, pass the lock, and report what changed + what the owner should look at.
+- Reason: owner: "stop letting them test, ill just test on my own".
