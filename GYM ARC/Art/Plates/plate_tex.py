@@ -254,15 +254,20 @@ def chrome(d, r_ins=0.125):
     hole = R(0.056)
     d.ellipse((C - hole, C - hole, C + hole, C + hole), fill=(16, 17, 21, 255))
 
-def lip_ring(d):
+def lip_ring(col):
     """(10 Dec) the premium plates' chrome lip: the face ring outside the lettering band (r 0.447 -> 0.5, the mesh's lip wall
     and top), polished steel with a soft light band, a thin dark line where it meets the colour"""
     r0, r1 = R(0.5), R(0.447)
-    for i in range(int(r0), int(r1), -1):
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i in range(int(r0), int(r1), -2):   # filled discs, largest first, cut to the ring below
         t = (i - r1) / (r0 - r1)
         g = int(214 + 30 * math.sin(t * math.pi))
         d.ellipse((C - i, C - i, C + i, C + i), fill=(g, g + 2, g + 5, 255))
     d.ellipse((C - r1, C - r1, C + r1, C + r1), outline=(70, 74, 82, 255), width=int(2 * K))
+    a = layer.split()[3]
+    layer.putalpha(ImageChops.multiply(a, disc_mask(0.5, 0.447 - 2.5 * K / S)))
+    col.alpha_composite(layer)
 
 def weight_stack(img, lb, ink, x):
     """the weight, stacked: number over LB (the reference plates), centred at (x, C)"""
@@ -317,7 +322,7 @@ def colour_map(kind, lb, hexcol):
     col.alpha_composite(text)
     d = ImageDraw.Draw(col)
     if kind == "premium":
-        lip_ring(d)
+        lip_ring(col)
     if kind in ("bumper", "forged", "premium"):
         # (6 Dec v5, owner: "5-45 lb plate is not just a flat plate") the bumpers' ring, brand and weight are MODELLED now
         # (plate_mesh_v2.py traces the letters from this ink mask, so the ink lands on the raised letters); the painted
