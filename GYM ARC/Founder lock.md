@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rom-scale (owner: 4'0" reps look tiny; ROM = same share of height) | Since: 2026-12-09 05:02 UTC | Status: WORKING | Doing: measure ROM at 4'0"-7'0" in Play, fix scaling
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: DONE (lock free) | Did: LEGEND patch in 13 scripts + 3 save tests, saved v3372, not published, Studio in Edit, Test* cleared
 Holder: post-hof (LEGEND, Hall of Fame resets nothing) | Since: 2026-12-09 04:48 UTC | Status: WORKING | Doing: apply LEGEND patch, save, Play-test 3 saves
 Holder: dup-systems (talents re-test: pick screen + one rep) | Since: 2026-12-09 04:43 UTC | Status: DONE (lock free, go: post-hof) | Did: MachineService talents() leftover fixed (reps errored), pick screen + reps verified in Play, saved v3368, Edit, Test*/FreshPlayer cleared, not published
