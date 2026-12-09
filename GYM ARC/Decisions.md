@@ -6,6 +6,24 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: stand head 1.4x (serpent size pinned), North Star path ring off, serpent turns slowly (north-star, v3558)
+- **Decision:**
+  - (1) Stand Mannequin head is x1.4 of the original (1.842 wide; was x2.109), with Pal Hair and the ClassicHead (Know-It-All Grin) refitted.
+    - The serpent sizes itself from the head height, so the Head carries `DragonHeadH` = 2.791 (the old height) and DragonAura's measure reads it.
+    - The stand/preview serpent stays exactly as big as the owner liked it.
+  - (2) `NorthStarFX.ShowPath = false`: the PATH ring (16 beams with the stardust ribbon + gold core line, tilted round the head) is not built: stand, preview, wearers. Stars, star trails, spiral, sparkles, serpent and gauntlets stay.
+  - (3) DragonAura's anchor yaw:
+    - tau 0.12 -> 0.5 s, at most 180 deg/s, shortest way round;
+    - yawOf has a band (lying in < 0.3, out > 0.45);
+    - the camera dip uses the anchor's yaw.
+- **Reason:**
+  - Owner: "he have giant head now"; "i like how big the north star serpent is now".
+  - Owner circled the band: "that thing that goes around the character look ugly".
+  - Owner: "the serpent dragon is turning like 45 degrees everytime and maybe even 3 times in a single second": Roblox snaps the facing in 45-degree steps on key changes and the coil followed in 0.12 s.
+- **Where:** `workspace.Gym.NorthStarStand.Mannequin` (Head, ClassicHead, Pal Hair, HeadFit), `Shared.VFX.NorthStarFX`, `Shared.VFX.DragonAura`.
+- **Checked:** compiles; the feet are unchanged. NOT Play-tested (owner rule).
+- **Don't:** size the serpent from a stand head without pinning DragonHeadH. Don't turn the path ring back on without the owner.
+
 ## 10 Dec 2026: spurt steps allow a 2% torso dip (founder: middle way) (north-star, v3557)
 - **Decision:** `Muscles.StepKeep = 0.98`. The F step at a spurt / alter keeps the torso's girth / height at >= 98% of before; the limbs are not held.
 - **Reason:** with no dip allowed (v3554) the full look came at ~A17, and the owner's first complaint was "looks very jacked quickly".
