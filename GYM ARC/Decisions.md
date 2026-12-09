@@ -4709,3 +4709,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** each shake fired from its real in-game moment; a phone.
 - **Don't:** write camera.CFrame *= rotation from RenderStepped again; use CameraShake.Run.
 
+
+## 9 Dec: on-machine HUD = Mock C; bars = load cap + bend (founder picks, owner deferred: "idk what is the best?")
+- Decision: on-machine HUD = Mock C (`Art/UIPolish/plate_column_mock_9dec/20_mock_C_sheet.jpg`): B's 8 removals + one slim plate list on the right, no panels; on phones REP far bottom-right, list inside it, bottom safe margin.
+- Reason: owner "powerlifter gui is clean"; C is closest to that and keeps the lifter clear.
+- Decision: upgradeable bars = proposal v2 (`2026-12-09 Upgradeable bars - study + proposal.md`): Steel free → Iron 15K → Titanium 30K → Ember 45K → Frost Prism 60K, each a load cap, visible bend from 60% of cap, barbell lifts only, BARS tab in the Plate Shop. Built in step 3 after the price check.
+- Open (owner-gated, product): Iron Bar in the 49 R$ Starter Pack.
+- Don't: make bars a multiplier; bend that breaks the bar; bar limits on stack/dumbbell machines.
