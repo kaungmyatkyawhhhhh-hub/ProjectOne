@@ -104,3 +104,12 @@ Frames: [[rom_frames_v3394.jpg]] (rom_2026-12-09/, PC + phone, bottom | top).
 - **Phone results (FOV 70):** 4'0" deadlift body 38% of the screen height at lockout, front view, above the strip; 7'0" 42%.
 - **Found:** the camera FOV stayed 38 after the intro cutscene (IntroCutscene fov 38) in one run: everything looked 2x zoomed. Not fixed here (reported). Leg press phone camera puts a plate in front of the lifter (follow-up).
 Frames: [[rom_frames_v3405.jpg]].
+
+## Hold B results (9 Dec, v3474)
+| Lift | Before | After |
+|---|---|---|
+| Pull-up | chin 0.54 under the bar (6'0") | chin 0.03 over at 4'0" (rise 0.85 × arm), body travel 30% |
+| Leg press | feet 22% of height | 25% (knee 140°) |
+| Deadlift | bar travel <26% | 29% |
+| Squat | shallow | ~parallel, bar 67° across the view |
+

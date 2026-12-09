@@ -108,12 +108,12 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Your body grows a little after every set (muscles scale with their %); the height jump stays for the Growth Spurt
 - [ ] Starter body looks clearly weak (theirs: stick figure, chubby belly), so growth reads
 **Animations + cameras (all lifts)**
-- [ ] One side 3/4 camera per machine; the player fills ~40% of the screen; never inside geometry
-- [ ] Full range of motion on every lift (4 of 5 games do it): bench chest → lockout, squat full depth, deadlift crouch → stand (body drops ~40%), pull-up hanging → chin over bar, curl hanging → shoulder
-- [ ] Rep time ~0.6-0.8 s
-- [ ] Squat bar across the shoulders, not pointing at the camera
-- [ ] One clear per-rep body signal: the worked muscle flashes/glows for a beat (Gym Star white flash) or a "+cm" chip
-- [ ] Heavy lifts: a grind phase ("BRACE… GRIND IT UP!… LOCKED OUT!", Winter Arc) so heavy feels heavy
+- [x] One side 3/4 camera per machine; the player fills ~40% of the screen; never inside geometry (v3474 rom-scale step 1B: standing lifts pick the clear angle closest to 30° off the face, back views and bars pointing at the lens cost points; Incline now framed as lying; sweeps: starter gym 4'0" + Pro/PL gyms 6'0", every bar ≥61° across the view, 12-15/15 body parts seen)
+- [x] Full range of motion on every lift (4 of 5 games do it): bench chest → lockout, squat full depth, deadlift crouch → stand (body drops ~40%), pull-up hanging → chin over bar, curl hanging → shoulder (v3474: squat ~parallel, deadlift bar 29% of height, pull-up chin to the bar (30% body travel at 4'0"), leg press feet 25%)
+- [x] Rep time ~0.6-0.8 s (v3474: 0.75 s; XP/rep, stamina/rep, AUTO REP gap and quest counts scaled so pay a minute is unchanged; EXP display unit follows so a first rep still shows 1)
+- [x] Squat bar across the shoulders, not pointing at the camera (v3474: bar 67° across the view at 4'0")
+- [x] One clear per-rep body signal: the worked muscle flashes/glows for a beat (Gym Star white flash) or a "+cm" chip (v3474: warm-white Highlight flash on the pumped parts at lockout, 0.15 s, pooled, no number)
+- [x] Heavy lifts: a grind phase ("BRACE… GRIND IT UP!… LOCKED OUT!", Winter Arc) so heavy feels heavy (v3474: first rep of a heavy-tier or non-green weight: +1.5 s press, BRACE → GRIND IT UP! → LOCKED OUT!)
 - [x] Clank pitch climbs a little per rep in a set (check it's live) (v3437: it was tutorial-only. Now your clank and rep tick climb +1.5% a rep through every set (reset each set), with a smaller random spread; Play: clank 0.97 → 1.055, tick 1.00 → 1.10 over 8 reps)
 **On-machine HUD (ours is already strong, keep it)**
 - [ ] Keep the centre ~40% clear for the body
