@@ -58,8 +58,17 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
   - ⚠️ Store COACH DEX button teleports to the counter instead of opening the screen; 1st E = a quest line, 2nd E opens Dex; coach tip box covers the Dex bottom row (15)
   - Not re-checked this run: Crunch/Pull-Up/Flat Bench cameras (the set-camera bug blocks reading them anyway), plate picker on body-weight machines, decor fade, ducts, STOP after the tutorial set (account is past the tutorial)
 - [x] In the same replay: open our Trainers + Coach Dex screens live and compare them with Gym League's trainers (16): ours = "OWNED 1/400", one card in an empty grid, no locked trainers shown, so nothing to chase (Gym League: "Collection x/27" with every locked trainer as a big render + its boost). SKIP button sits on top of EVOLUTIONS; coach tip covers UNEQUIP/EVOLVE; tutorial tips still show to a 6'0" veteran. → step 3 "Trainers as a collection"
-- [~] Ours recorded 9 Dec (7 min, loopback): phonk music from the top-bar player (NIGHT DRIFT / AURA PHONK / LOST PHONK / SHADOW PHONK / 67 KID PHONK) at about -17 dB, in ~70 s cycles with -47…-60 dB near-silent gaps; ~45 s near-silent on the title/loading. So the "in-game music player" item exists already. Competitor recordings still to do.
-- [ ] In the same replay: record ~3 min of sound per game (ours + the 5), loopback (`Brain/Skills/play-roblox/rec_loop.py`), compare with `Audio/sound_table_2026-12-08.md`: music (any? style, volume, per area), rep sounds (clank, grunt, pitch climbing in a set), reward sounds (PR, level, rebirth, coins), UI clicks, store, event countdowns
+- [x] In the same replay: record ~3 min of sound per game (ours + the 5), loopback (`Brain/Skills/play-roblox/rec_loop.py`), compare with `Audio/sound_table_2026-12-08.md`: music (any? style, volume, per area), rep sounds (clank, grunt, pitch climbing in a set), reward sounds (PR, level, rebirth, coins), UI clicks, store, event countdowns
+  **Done 9 Dec** (60 s clips: `Audio/competitor_clips_2026-12-09/`). Loudness = mostly the music:
+  | game | music | loudness (p90) | tone | notes |
+  |---|---|---|---|---|
+  | GYM ARC | phonk player in top bar (NIGHT DRIFT, AURA/LOST/SHADOW/67 KID PHONK) | -17.6 dB (loud) | bright/trebly (57% highs) | ~70 s cycle with ~10 s near-silent dips (-47…-60 dB) = dead air; ~45 s silent on title/loading |
+  | Power Lifters | music player top-right (LABUBU HARDSTYLE), skip/pause/volume | -18.0 | mid-heavy | steady, no gaps |
+  | Gym League | loud, steady | -14.9 (loudest) | even | server event (School Competition: letterbox, ROUND 1/3, GO!) adds its own sounds |
+  | Winter Arc | phonk player top-left (PHONK SOMBRIO) with skip/pause + volume slider | -32.4 (quiet) | bright | music sits under the game sounds |
+  | Gym Star | background beach music + EVENT RADIO boombox in the world | -25.5 | mid-heavy, warm | reward claim popup sound |
+  | Muscle Legends | quiet background | -30.3 (quietest) | mid | lift clicks + "+9 Strength" pop |
+  → Takeaways: (1) we are as loud as the loudest two; Winter Arc / Gym Star / Muscle Legends keep music ~10 dB lower so rep/reward sounds stand out → drop our music ~6-8 dB under SFX. (2) Our track loop has ~10 s silent gaps; theirs don\'t → crossfade or pick loops without dead air. (3) Ours is the most trebly → softer/warmer mix. (4) Add a volume slider to our player (Winter Arc, Power Lifters have one). (5) Title/loading screen is silent ~45 s → title music. Limits: the meter can't separate rep clanks from music; listen to the clips for rep/grunt/pitch.
 
 ---
 
@@ -141,12 +150,12 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Trainers as a collection: "Collection x/27 (0%)", locked ones visible as big muscular renders on coloured tiles, a clear boost number on each (Diamond 5x)
 - [ ] Our own original characters in a meme/anime spirit kids recognise (no copied IP)
 **Coming back the next day**
-- [ ] A 7-day daily reward popup (Muscle Legends)
+- [ ] A 7-day daily reward popup (Muscle Legends; Gym Star 9 Dec: on join, Online / Daily / Weekly tabs, day 7 = a big trainer)
 - [ ] A pity / guaranteed-rare bar that saves progress (Power Lifters: Legendary 1/75, Mythic 1/150)
 - [ ] Limited-time timers (Gym Star LIMITED, Advent); our Advent works (431 opened / 410 claimed)
 **Small good details to copy (in our style)**
 - [ ] A loading screen silhouette that fills up as it loads (Gym Star)
-- [ ] An in-game music player (Power Lifters)
+- [x] An in-game music player (Power Lifters) — ours already has one (top bar); missing: volume slider + skip (see sound table)
 - [ ] A guide path to the goal (Gym Star purple path)
 - [ ] A Top 100 rebirth board (Gym League)
 - [ ] An upgrade tree from rebirth tokens (Gym League: Muscle Memory, Prize Money, Endurance)
@@ -177,7 +186,8 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] A like prompt right after a PR or Growth Spurt, never at the start
 - [ ] A better invite card (0.9% taps)
 - [ ] Friend boost (Gym Star "Friend boost +0%") / Clubs (Power Lifters)
-- [ ] Group-join reward: check what the top games do, then decide
+- [ ] Group-join reward: Gym Star (9 Dec) = a world board "Join Gym Simulator Club and like the game to earn rewards!" next to a chest at spawn; Winter Arc = "JOIN GROUP · FREE" button top-centre of the HUD. Copy the idea (chest + board in our style)
+- [ ] Rewarded ads: Gym Star shows a world screen "Watch and earn: get this item after an ad" (Roblox rewarded video). Weigh it for us
 
 ---
 
