@@ -1,0 +1,10 @@
++0.15/tap drain 0.03/s lazy    51.3%  median 3.6s
++0.15/tap drain 0.03/s normal  94.5%  median 2.3s
++0.15/tap drain 0.03/s hype   100.0%  median 1.2s
++0.18/tap drain 0.03/s lazy    64.9%  median 2.9s
++0.18/tap drain 0.03/s normal  97.0%  median 1.7s
++0.18/tap drain 0.03/s hype   100.0%  median 1.0s
++0.2/tap drain 0.02/s lazy    76.5%  median 2.9s
++0.2/tap drain 0.02/s normal  98.6%  median 1.8s
++0.2/tap drain 0.02/s hype   100.0%  median 1.0s
+{2: '19.6% overloaded', 3: '0.0% overloaded', 3.5: '0.0% overloaded'}
