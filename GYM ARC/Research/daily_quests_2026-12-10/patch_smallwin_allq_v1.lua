@@ -307,6 +307,10 @@ local srcC = patch(cli, {
 	{ [==[¦bonusReward:FindFirstChild("Amount").Text = "+" .. Kit.Format(DailyQuests.BonusFor(spurtsNow())) -- (prompt 61)]==],
 	  [==[¦bonusReward:FindFirstChild("Amount").Text = "+" .. Kit.Format(DailyQuests.BonusFor(spurtsNow())) -- (prompt 61)
 ¦¦.. (if (DailyQuests.BonusDna or 0) > 0 then " +" .. DailyQuests.BonusDna .. " DNA" else "") -- (10 Dec, Batch 3 small win hold #8)]==] },
+	-- (founder 10 Dec, kid sims) the streak card already waits for the tutorial + chapter; now also for the moment gate (never
+	-- with a grow / flex / PR attempt / roll card on screen)
+	{ [==[and not Players.LocalPlayer:GetAttribute("CourtMatch") and UIBus.TopClaim("Streak", 2) then]==],
+	  [==[and not Players.LocalPlayer:GetAttribute("CourtMatch") and UIBus.MomentFree("Streak") and UIBus.TopClaim("Streak", 2) then]==] },
 })
 
 ------------------------------------------------------------------------

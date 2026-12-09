@@ -130,3 +130,5 @@ That is the sim's V5 behaviour or calmer, so **PR attempt: PASS as built**, with
 - A RANK UP within 3 s of any NEW PR folds into the banner line "135 LB · RANK X", with no card (check 2).
 - It never fires in the first 3 min, at most once per 3 min, and only at a new plate tier.
 - All 4 PR attempt fixes are in.
+
+**Login streak card (correction):** the live card already waits for the tutorial and its chapter to end, then 3 s off the machine (DailyClient ~l.924). The sim put it at join, so its 64% miss is a model artifact. Hold #8 adds `UIBus.MomentFree("Streak")` to its condition, so it also waits for the moment gate.
