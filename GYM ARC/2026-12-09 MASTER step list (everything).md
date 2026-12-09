@@ -249,7 +249,7 @@ CCU ≈ players per day × minutes each ÷ 1440 → ~1,300 × 7 ÷ 1440 ≈ 6-9.
 
 ## Added 10 Dec late: boredom + 1k CCU study (founder routed)
 Study: [[2026-12-10 Boredom + 1k CCU study]]. Long grind stays. Next batch (after the current fixes are published):
-- [ ] #1 Server Lift-Off every 10 min (Blizzard → 90 s server event, top 3, crown, rolls) → great-xmas-event
+- [-] ~~#1 Server Lift-Off~~ DROPPED 10 Dec (owner: Blizzard already; old LIFT-OFF removed in v3511)
 - [ ] #2 Trainer roll heartbeat (free roll every quarter bar, coin rolls, Coach Dex %) → coachdex-prompt
 - [ ] #3 First 3 minutes (bench start live? beach lessons cut, one hint at a time) → gym-arc-funnels (current batch)
 - [ ] #4 Gym buddy x1.5 + invite card fix → playtime

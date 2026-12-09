@@ -5237,3 +5237,6 @@ Owner: "new features = not always good. it can complicate the player or overstim
   - Owner to test: a non-member account on phone + PC (button under the top bar, nothing under it, stays on a machine).
   - Owner to test: a fresh save past Benny (CHEST, then straight to the spurt bar).
 - **Don't:** make the button step aside again (move the lane instead); put a forced lesson back between CHEST and Growth Spurt 2 without funnel data.
+
+## 10 Dec (late): Server Lift-Off DROPPED (owner)
+Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-min LIFT-OFF contest + crown was removed earlier today with RECORD LIFT (v3511, owner). Re-adding a top-3/crown contest = the same thing back. Blizzard stays as it is (1.5x EXP, 3x canes); only its bells go 4 → 0.8. Study fix #1 not built; co-play comes from gym buddy (batch 2).
