@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (batch-2 #8: pump veins from GS3) | Since: 2026-12-10 UTC | Status: WORKING | Doing: MuscleRig veinFor (no Play, owner rule); then lock free, go: dup-systems
 Holder: funnels (batch-2 #7: like/favourite ask after a NEW PR or Growth Spurt) | Since: 2026-12-09 23:36 UTC | Status: DONE (NOT ready: one publish for batch 1+2, founder) | Saved v3580, Edit, Test* clear, compiles (LikeRewardClient, LikeRewardService), not Play-tested (owner rule) | lock free, go: north-star
 Holder: lift-fx (batch-3 #6: PERFECT REP + NEEDED MUSCLE) | Since: - | Status: WAITING (after playtime's batch-3 'lock free, go'; then I pass to plates-too-heavy; one publish for batch 1+2+3) | Doing: ~15 min: run Art/PerfectRep/patch_perfectrep.luau + Art/NeededMuscle/patch_needed.luau (re-dry-run first, compile-checked), save; no Play test
 Holder: ui-polish (batch-2 #6: Physique camera, STATS labels, MUSCLES/STATS swap, PLATE SHOP + PUMP SHOP tiles, CORE tag, 3 re-entrancy loops) | Since: 2026-12-09 23:32 UTC | Status: DONE | Saved v3579, Edit, not published, compiles, not Play-tested | lock free, go: gym-arc-funnels (batch 1+2 = one publish)
