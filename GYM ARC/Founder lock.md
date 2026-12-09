@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (lift HUD right stack v2-A + goal-line fix) | Since: 2026-12-09 04:14 UTC | Status: WORKING | Doing: rack docked left of the right stack, HUD steps aside on a machine, stamina under 30%, refreshTier goal line; next: plates-too-heavy
+Holder: ui-polish (lift HUD right stack v2-A + goal-line fix) | Since: 2026-12-09 04:14 UTC | Status: DONE (~05:20 UTC) | Did: STOP left of REP, rack docked left of the stack (today's size), side screens step aside while lifting and come back after, stamina shows under 30% until full, camera slides the lifter into the free left area, refreshTier goal line; saved v3365 (not published), Edit, Test*/FreshPlayer cleared; next: plates-too-heavy
 Holder: north-star (founder: NS stand price vs floating head + Store preview look/anim) | Since: 2026-12-09 03:58 UTC | Status: DONE (~04:45 UTC) | Did: stand price clear (float 1.2, header +1, serpent ceiling), preview = showcase body + power idle + biceps beat + framing; saved v3362 (not published), Studio in Edit, Test* cleared; next: ui-polish
 Holder: worker plates-vip (owner: weight = plates only, no 101-104 lb steps) | Since: 2026-12-09 03:50 UTC | Status: DONE | Doing: saved v3359 (real weights only, tested); next north-star
 Holder: dup-systems (talents removal, #12) | Since: 2026-12-09 03:44 UTC | Status: DONE (lock free, go: plates-too-heavy) | Did: talents removed, saved v3356, Edit, Test*/FreshPlayer cleared, not published
