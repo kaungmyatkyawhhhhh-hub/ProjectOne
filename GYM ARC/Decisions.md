@@ -5250,3 +5250,9 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
 
 ## 2026-12-10 every new star gives a gift + tag colour every 5 stars (post-hof, saved v3569, NOT published, not Play-tested)
 - **Decision:** each NEW star gives a coin pouch of 10 min of the player's own coin rate (the coin packs' rule; fallback PumpShop.Rate). Every 5th star also gives +1 DNA token (a Genetics roll). Both show on the existing Star card ("· +1.79K coins · +1 Genetics roll"). From ★15 the tag takes a new colour every 5 stars (Emerald, Ruby, Amethyst, Sun, Ice, Rose, cycling); colour only, no new art. Stars a save already had give nothing (fame.giftedTo), and one check pays at most 10 stars. **Reason:** 9 Dec note check: stars 7-9 / 11+ were "only a bigger number", and endless stars now come every ~10 min. **Where:** Config/HallOfFame (TagSteps, TierOf, StarGiftMinutes, StarGiftRollEvery), HallOfFameService recheck. **Checked:** compile + a TierOf pure check. Plate re-lock after an alter was already fixed (PlateTiers.TotalOf = ShownTotalExp; lifted steps stay via progress.best), so no change. **Don't:** gift retroactively for stars already owned.
+
+## 10 Dec (late): pump veins at every stage (owner OK, batch 2)
+- **Decision:** the pump also raises the existing MuscleRig vein layer on the worked muscles from Growth Spurt 3 up, scaled with the pump and fading with it (45 s); capped below the mass-monster vein level.
+- **Reason:** owner: veins were only visible past an Alter goal; a visible reward per set at every stage, reusing the vein geometry already in the meshes (no new mesh, no HUD).
+- **Where:** MuscleRig (north-star worker), batch 2.
+- **Don't:** show pump veins on GS1-2 bodies (too thin); let pump veins match or beat monster veins.
