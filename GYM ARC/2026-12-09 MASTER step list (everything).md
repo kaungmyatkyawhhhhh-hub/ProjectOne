@@ -40,8 +40,25 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall? (v3429: PRICE/EXP WALL, not a bug. Bought 100 LB by hand in Play; the next tier shows a grey "NEED 237M MORE EXP" button. Pump Shop strip BUY also now says "Needs X EXP" instead of a green button)
 **Release + verify**
 - [ ] Owner OKs the publish → the founder publishes
-- [ ] Replay live (game-study session): tick every bug above with screenshots
-- [ ] In the same replay: open our Trainers + Coach Dex screens live and compare them with Gym League's trainers
+- [x] Replay live (game-study session): tick every bug above with screenshots (9 Dec, server PlaceVersion 3433 checked in console; shots `Research/gym_games_play_2026-12-09/replay_v3433/`)
+  **Live replay v3433 results**
+  - ✅ Title screen: avatar in the gym, no wall (01)
+  - ✅ Walking past the squat racks / deadlift did NOT seat me
+  - ✅ STOP: button goes away, no "What will you train next?" auto-pick (09)
+  - ✅ Store › Skins: TRY ON no longer covers the price; skin shown on a body (10). Store opens on PASSES (11)
+  - ✅ Gift Lift walk-up panel: "Lift the giant present! Stand on the pad · starts in 4:36" (12). Yard bright in daytime
+  - ✅ Gym Menu now 8 items (17); BLIZZARD server event live with timer (18)
+  - ❌ **NEW #1 BUG: set camera leaves the player on every machine** (Squat, Deadlift, Incline). Idle on a machine = stable; after a rep the weight auto-jumps (275→315, 365→405→455) and the camera swings ~90° and keeps moving: through the brick wall into the yard (Incline) or under the gym floor (Squat/Deadlift, screen shows sand/brick terrain). Happens with slow and fast reps, by rep 2-4 of every set (05-08). Reported to founder.
+  - ⚠️ Name tag still drawn over "CHRISTMAS STRONGMAN" from some angles (faded, not hidden) (03)
+  - ❌ Physique still shows bars 62% vs "Next: Alter 1 61%" on the same screen (04)
+  - ❌ Gift Lift pad hard to find: the panel says "Stand on the pad" but no arrow/beam points to it; couldn't find the pad or the JOIN billboard in ~3 min of walking
+  - ❌ Yard: camera goes inside the big candy cane / a Christmas tree when turning (whole screen green) (13)
+  - ⚠️ Coach Lou follower walks inside/against the player all the time (overlap)
+  - ⚠️ Roblox "Favorite GYM ARC?" prompt fires right after the Store's COACH DEX teleport (14)
+  - ⚠️ Store COACH DEX button teleports to the counter instead of opening the screen; 1st E = a quest line, 2nd E opens Dex; coach tip box covers the Dex bottom row (15)
+  - Not re-checked this run: Crunch/Pull-Up/Flat Bench cameras (the set-camera bug blocks reading them anyway), plate picker on body-weight machines, decor fade, ducts, STOP after the tutorial set (account is past the tutorial)
+- [x] In the same replay: open our Trainers + Coach Dex screens live and compare them with Gym League's trainers (16): ours = "OWNED 1/400", one card in an empty grid, no locked trainers shown, so nothing to chase (Gym League: "Collection x/27" with every locked trainer as a big render + its boost). SKIP button sits on top of EVOLUTIONS; coach tip covers UNEQUIP/EVOLVE; tutorial tips still show to a 6'0" veteran. → step 3 "Trainers as a collection"
+- [~] Ours recorded 9 Dec (7 min, loopback): phonk music from the top-bar player (NIGHT DRIFT / AURA PHONK / LOST PHONK / SHADOW PHONK / 67 KID PHONK) at about -17 dB, in ~70 s cycles with -47…-60 dB near-silent gaps; ~45 s near-silent on the title/loading. So the "in-game music player" item exists already. Competitor recordings still to do.
 - [ ] In the same replay: record ~3 min of sound per game (ours + the 5), loopback (`Brain/Skills/play-roblox/rec_loop.py`), compare with `Audio/sound_table_2026-12-08.md`: music (any? style, volume, per area), rep sounds (clank, grunt, pitch climbing in a set), reward sounds (PR, level, rebirth, coins), UI clicks, store, event countdowns
 
 ---
