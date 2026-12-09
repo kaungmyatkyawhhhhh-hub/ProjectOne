@@ -11,7 +11,6 @@ Advent.LiftOff = { Gains = 3, MinReps = 10, Rolls = { 3, 2, 1 }, CrownSeconds = 
 ```
 Gains = 3 means x3 (BoostService adds +200%). It replaces the Blizzard's 1.5 while a Lift-Off is on.
 - **FirstAfter:** consider 240 (at 4 min, in the minute 5-20 hole).
-- **Gains:** the EXP is added (additive in BoostService). Gains 50 means +4900%.
 
 ## 2. Server: `ServerScriptService.Server.BlizzardService`
 Replace it with `BlizzardService.lua` (this folder). What it does:
