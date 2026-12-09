@@ -29,7 +29,7 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 
 ## Store, top bar, leaderboards
 - [ ] Clicking the top-bar coins opens Store > Coins.
-- [ ] Coin packs: Small < Medium < Large < Huge, Huge = BEST VALUE and the best coins per Robux.
+- [ ] Coin packs: Small < Medium < Large < Huge, Huge = BEST VALUE and the best coins per Robux. On your save expect ~252K / 1.11M / 3.02M / 9.74M (packs follow coins earned per minute, not your balance).
 - [ ] TOP (Tab) shows each player's top-bar EXP, highest first. STRONGEST boards say "Total EXP", show Loading... then players (new board starts empty and fills as players join). MaxOut podium + RANKS ladder still say LB on purpose.
 
 ## Items
