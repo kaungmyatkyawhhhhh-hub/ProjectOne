@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rom-scale (camera pivot moves when turning on a machine, owner v3491) | Since: 2026-12-09 14:51 UTC | Status: WORKING | Doing: LiftFraming pivot
+Holder: rom-scale (camera pivot moves when turning on a machine, owner v3491) | Since: 2026-12-09 14:51 UTC | Status: DONE (paused, waiting) | Doing: Studio has been in a Play no session started since ~14:52 (an account with 515k coins: likely the owner); nothing changed, still v3491; camera-pivot patch ready; when Studio is back in Edit the lock order is rom-scale (pivot) then gym-arc-store-pass-hero
 Holder: ui-polish (stamina bar check, owner on v3491) | Since: 2026-12-09 14:38 UTC | Status: DONE (~14:47 UTC) no change: PC 1354x801 nothing covers the bar (idle + mid-rep); phone sizes NOT checked (no device-emulator access); still v3491, ready to publish; lock free
 Holder: rom-scale (hotfix wave last: 4 camera shakes return to base) | Since: 2026-12-09 14:11 UTC | Status: DONE | Doing: hotfix wave ready to publish: saved v3491 (4 camera shakes return to base), Edit, Test* cleared, NOT published; lock free
 Holder: great-xmas-event (Gift Lift hotfix after live v3465) | Since: 2026-12-09 14:2x UTC | Status: DONE v3490 saved, Edit, Test*/FastEvents cleared, not published; lock free, go: gym-arc-rework-the-old-a (camera-tilt fix) | Did: LIFT! clear (GO TO buttons + item bar hide while lifting), taps anywhere count, result toast for everyone on the pad (0 lifts too) + CrowdOoh, result toast no longer held back at the rig, path for chapter-1 players
