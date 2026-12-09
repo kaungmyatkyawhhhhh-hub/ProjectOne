@@ -32,6 +32,7 @@ def step_gains(L):
         if L >= lv: g = gg
     if L > 95: g = 8.2 * 1.15 ** min((L - 95) / 12, (346 - 95) / 12)
     return g
+FADE_UNTIL = 2  # FADE runs until Alter 2 (the 100 -> 320 goal jump is the biggest wall)
 KEEP = 0.25  # Config/Alters.KeepShare: an alter keeps 25% of each muscle's EXP (read 9 Dec)
 def coin_step(L):
     return 2 + sum(1 for lv, _ in STARTER[2:] if L >= lv) + (max(0, int((min(L, 346) - 95) // 12)) if L > 95 else 0)
@@ -54,7 +55,7 @@ def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=Non
     while t <= minutes + 1e-9:
         bonus = GS[spurts - 1][1] if spurts else 1.0
         total = 1 + (bonus - 1) + 0.3
-        dim = dim_fn(L) if dim_fn and alters == 0 else 1 / (1 + L / dim_level) ** dim_pow
+        dim = dim_fn(L) if dim_fn and alters < FADE_UNTIL else 1 / (1 + L / dim_level) ** dim_pow
         xp_rep = 34 * TEMPO * step_gains(L) * total * Q * gym(best) * alter_bonus(alters) * dim
         for m in marks:
             if m not in samples and t >= m:
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         stage = ("Alter %d" % r["alters"]) if r["alters"] else ("GS%d" % r["spurts"])
         print("  %6.2f  %6.1f  %-8s  %12s  %10.1f" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / first2))
 
-    print("\n--- FADE (before Alter 1 only): softer below L150, live curve by L346; GS goals retuned to the same minutes ---")
+    print("\n--- FADE (until Alter 2): softer below L150, live curve by L346; GS goals retuned to the same minutes ---")
     def tune_fade():
         gs = [g for g, _ in GS]
         for k in range(len(gs)):

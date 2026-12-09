@@ -1,0 +1,53 @@
+FRAC (typical muscle's share of a rep, calibrated to GS6 = 27 min): 0.015
+milestones NOW: GS1 5.3 min, GS2 11.9 min, GS3 18.7 min, GS4 20.5 min, GS5 24.3 min, GS6 27.0 min, Alter 1 51.6 min, Alter 2 133.8 min, Alter 3 162.0 min, Alter 4 187.0 min, Alter 5 208.9 min, Alter 6 230.1 min
+
+ NOW  min   level  stage        EXP shown/rep  STR/rep (=xp/first)   HUD EXP    rep as %% of HUD total
+    0.05     0.1  GS0               6.4K         1.0            3.6K    179.401%
+    1.00     1.9  GS0               6.2K         1.0           70.0K      8.821%
+    2.00     3.6  GS0               7.8K         1.2          143.7K      5.409%
+    5.00     8.5  GS0               9.0K         1.4          415.2K      2.174%
+   10.00    17.0  GS1              12.5K         2.0            1.1M      1.158%
+   20.00    33.1  GS3              25.3K         4.0            3.0M      0.830%
+   30.00    54.9  GS6              55.1K         8.6            7.2M      0.770%
+   45.00    88.0  GS6              57.5K         9.0           16.6M      0.346%
+   60.00    75.1  Alter 1          78.2K        12.2           12.5M      0.628%
+  120.00   242.4  Alter 1         305.3K        47.8          111.8M      0.273%
+  240.00   366.8  Alter 6           2.0M       308.2          249.7M      0.789%
+  480.00   549.0  Alter 15          2.3M       366.9          550.3M      0.426%
+
+ minutes between milestones (NOW): GS1 +5.3, GS2 +6.6, GS3 +6.8, GS4 +1.8, GS5 +3.8, GS6 +2.8, Alter 1 +24.6, Alter 2 +82.1, Alter 3 +28.2, Alter 4 +25.0, Alter 5 +21.9, Alter 6 +21.2, Alter 7 +22.0, Alter 8 +21.5, Alter 9 +20.5, Alter 10 +20.7, Alter 11 +20.6, Alter 12 +22.3, Alter 13 +22.6, Alter 14 +38.9, Alter 15 +54.0
+
+--- TUNED: diminish half at L100, goals retuned to the same minutes ---
+GS goals NOW [9, 20, 31, 34, 41, 47] -> TUNED [9, 22, 34, 38, 47, 54]
+milestones TUNED: GS1 5.2 min, GS2 11.9 min, GS3 18.7 min, GS4 20.5 min, GS5 24.2 min, GS6 27.0 min, Alter 1 42.3 min, Alter 2 94.1 min, Alter 3 110.7 min, Alter 4 125.1 min, Alter 5 137.6 min, Alter 6 149.5 min
+    0.05     0.1  GS0               6.4K         1.0
+    1.00     1.9  GS0               6.3K         1.0
+    2.00     3.7  GS0               8.0K         1.3
+    5.00     8.9  GS0               9.7K         1.5
+   10.00    18.1  GS1              17.3K         2.7
+   20.00    37.1  GS3              30.7K         4.8
+   30.00    64.0  GS6              82.9K        13.0
+   45.00    59.7  Alter 1         104.1K        16.3
+   60.00   121.8  Alter 1         164.6K        25.7
+  120.00   319.3  Alter 3           2.2M       342.3
+  240.00   549.8  Alter 13          3.9M       613.3
+  480.00  1696.3  Alter 15          1.6M       244.4
+
+--- FADE (until Alter 2): softer below L150, live curve by L346; GS goals retuned to the same minutes ---
+GS goals FADE [9, 22, 34, 38, 47, 54]
+milestones FADE: GS1 5.2 min, GS2 11.9 min, GS3 18.7 min, GS4 20.5 min, GS5 24.2 min, GS6 27.0 min, Alter 1 42.3 min, Alter 2 98.9 min ... Alter 15 438 min (NOW 473)
+alters NOW : Alter 1 52, Alter 2 134, Alter 3 162, Alter 4 187, Alter 5 209, Alter 6 230, Alter 7 252, Alter 8 274, Alter 9 294, Alter 10 315, Alter 11 335, Alter 12 358, Alter 13 380, Alter 14 419, Alter 15 473
+alters FADE: Alter 1 42, Alter 2 99, Alter 3 127, Alter 4 152, Alter 5 174, Alter 6 195, Alter 7 217, Alter 8 239, Alter 9 259, Alter 10 280, Alter 11 300, Alter 12 323, Alter 13 345, Alter 14 384, Alter 15 438
+    0.05     0.1  GS0               6.4K         1.0   (NOW 6.4K)  coins 4.1 (NOW 4.1)
+    1.00     1.9  GS0               6.3K         1.0   (NOW 6.2K)  coins 82.0 (NOW 82.0)
+    2.00     3.7  GS0               8.0K         1.3   (NOW 7.8K)  coins 164.0 (NOW 164.0)
+    5.00     8.9  GS0               9.7K         1.5   (NOW 9.0K)  coins 459.2 (NOW 453.0)
+   10.00    18.1  GS1              17.3K         2.7   (NOW 12.5K)  coins 1.2K (NOW 1.2K)
+   20.00    37.1  GS3              30.7K         4.8   (NOW 25.3K)  coins 3.6K (NOW 3.4K)
+   30.00    64.0  GS6              82.9K        13.0   (NOW 55.1K)  coins 6.9K (NOW 6.5K)
+   45.00    59.7  Alter 1         104.1K        16.3   (NOW 57.5K)  coins 13.3K (NOW 12.8K)
+   60.00   121.8  Alter 1         164.6K        25.7   (NOW 78.2K)  coins 20.4K (NOW 19.0K)
+  120.00   300.8  Alter 2         946.5K       147.9   (NOW 305.3K)  coins 72.6K (NOW 59.6K)
+  240.00   280.5  Alter 8           1.3M       209.6   (NOW 2.0M)  coins 215.8K (NOW 192.5K)
+  480.00   840.0  Alter 15          1.6M       246.6   (NOW 2.3M)  coins 529.0K (NOW 504.3K)
+dim at L346: NOW 0.1263 FADE 0.1263 (plates start here: identical)

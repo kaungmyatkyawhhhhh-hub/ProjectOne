@@ -1,0 +1,19 @@
+calibrated: patience median 14 s
+version (cumulative)                                       30s    1m    3m    5m   10m   15m   mean
+4 Dec build + F1-F12 (the base the sim knows)              95%   92%   82%   72%   52%   14%   8.8m
+LIVE 8 Dec: walk to the bench yourself                     92%   68%   60%   52%   37%   12%   6.7m
++ NUMS (STR per rep, +cm and height tick per set)          92%   67%   60%   52%   38%   17%   6.9m
++ F03 start at the Flat Bench                              95%   92%   82%   71%   53%   19%   9.1m
++ F09 crunch 3 reps                                        96%   92%   81%   71%   53%   19%   9.1m
++ F12 pull-up out of the tutorial                          96%   93%   82%   72%   54%   19%   9.1m
+
+each change ALONE on LIVE 8 Dec (5-min stay / 15-min stay / mean):
+  NUMS   5m   +0  15m   +5  mean +0.20 min
+  F03    5m  +21  15m   +1  mean +2.20 min
+  F09    5m   +1  15m   +0  mean +0.04 min
+  F12    5m   +1  15m   +0  mean +0.08 min
+
+NUMS sensitivity (boredom factor 1.0 = only the per-set reward counts):
+  x1.00: 5m 51%  15m 14%  mean 6.7m   (vs live8 5m 52%  15m 12%)
+  x0.85: 5m 52%  15m 17%  mean 6.9m   (vs live8 5m 52%  15m 12%)
+  x0.70: 5m 51%  15m 17%  mean 6.7m   (vs live8 5m 52%  15m 12%)
