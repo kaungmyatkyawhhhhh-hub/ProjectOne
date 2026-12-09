@@ -65,7 +65,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 
 ## STEP 1: the first 5 minutes (5-min stay 37.5% → 45%)
 **Start of the game**
-- [ ] After PLAY: the camera glides into the gym (now it cuts straight to a busy HUD)
+- [x] After PLAY: the camera glides into the gym (now it cuts straight to a busy HUD) (v3437: from the live menu view the camera pulls back under the fade and pushes in to behind you over 1.3 s, HUD fades in at 70%; sampled every 0.1 s, nothing between camera and head, lens never inside a part)
 - [ ] Optional: a short "why" intro like Gym League's story (bullied kid → gym), skippable
 - [ ] Coach NPC with a step bar + green chevrons on the floor for the first steps (Power Lifters' Garry Wheels), skippable
 - [ ] Worst tutorial steps: 03 walk to the bench (9% lost), 09 2nd muscle (10.4%), 12 GS1 step (9%)
@@ -86,7 +86,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Squat bar across the shoulders, not pointing at the camera
 - [ ] One clear per-rep body signal: the worked muscle flashes/glows for a beat (Gym Star white flash) or a "+cm" chip
 - [ ] Heavy lifts: a grind phase ("BRACE… GRIND IT UP!… LOCKED OUT!", Winter Arc) so heavy feels heavy
-- [ ] Clank pitch climbs a little per rep in a set (check it's live)
+- [x] Clank pitch climbs a little per rep in a set (check it's live) (v3437: it was tutorial-only. Now your clank and rep tick climb +1.5% a rep through every set (reset each set), with a smaller random spread; Play: clank 0.97 → 1.055, tick 1.00 → 1.10 over 8 reps)
 **On-machine HUD (ours is already strong, keep it)**
 - [ ] Keep the centre ~40% clear for the body
 - [ ] Hide the left menu stack while lifting (Winter Arc) (check)

@@ -4488,3 +4488,13 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** TutorialClient (refreshStep, timed loop, MachineState Exit, first-rep card), Shared/UI/GuidePath (Near), NameplateClient (refresh + watch), StatsClient (goal card). Backups: ServerStorage.Machines7_Before9Dec.
 - **Checked:** Play 667x375 FreshPlayer: GO TO hidden beside the Flat Bench, shown 30 studs away, hidden again on return; plate strip shows 5 plates whole; console clean. Back line, lifter tags, rep card and % are code-checked only (Studio input sim registers no reps): look at them in the next live play.
 - **Don't:** two players on one bench and height at 4'0" are not bugs (server refuses a taken machine; height changes only at a Growth Spurt).
+
+
+## 2026-12-09 step 1 hold A (rom-scale): PLAY glide + clank pitch (saved v3437, NOT published)
+- **Decision (MenuClient play):** the push-in after PLAY now always plays (it used to need the old flyover running; the menu is a live view of your character now, so it never ran and PLAY cut). Under the menu fade the camera jumps to a wide pose (14 back, 5 up, stopped 1.5 studs before any wall), then eases in over 1.3 s; the HUD fades in at 70%. The wide pose is in a pcall so a half-loaded character can never stop PLAY.
+- **Reason:** owner/live study: "now it cuts straight to a busy HUD".
+- **Decision (MachineClient + Shared Audio):** your own clank and the rep tick climb +1.5% a rep through each set of 10 (resets every set), in every set, not only the tutorial; Audio takes `opts.spread`, and your own clank / tick use ±1.5% instead of ±5% random pitch so the climb is heard. Other lifters' clanks are unchanged.
+- **Checked (Play, PC 1354x801):** PLAY via Enter on the loading screen: camera samples every 0.1 s, distance 15.5 → 11.9, no hit between lens and head, no part within 0.4 of the lens, Custom at 1.4 s. Leg press, 8 real reps: clank 0.975, 0.966, 0.986, 0.999, 1.030, 1.044, 1.053, 1.055; tick 1.003 → 1.103. Console clean.
+- **Not checked:** phone (pose math is screen-independent); the pull-back is short in the spawn hall (the wall behind stops it at ~4 studs), it still reads as a push-in.
+- **Where / backups:** ServerStorage.MenuClient_Before9DecSwoop, ServerStorage.Step1_Before9Dec (MachineClient, Audio).
+- **Don't:** gate the PLAY push-in on MenuFlyover.Running() again; test PLAY with the TestSkipMenu hook (it gives up after 40 s and blocks the real path); press Space on a machine to rep (it is Leave). Reps in Studio: real mouse down/up on the REP button works.
