@@ -1,0 +1,181 @@
+---
+tags: [gymarc, founder, plan]
+created: 2026-12-09
+---
+# GYM ARC master step list: everything from the 9 Dec study + owner conversation
+Owner rule: **one step at a time; the owner says when to continue.** Every item below came from the 9 Dec play study (5 top gym games + live GYM ARC v3291) or the owner's questions. Sources: `Research/2026-12-09 Gym games played - HUD, reps, bodies, store, rebirth.md`, `Research/2026-12-09 Why their games work and what we lack.md`, `Research/2026-12-09 Everything left from live play.md`, sheets `Research/gym_games_play_2026-12-09/vs_1…vs_7`.
+UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circles; copy their structure, never their look. Map rule: never move the owner's hand-placed pieces.
+
+---
+
+## STEP 0: fix the live bugs, publish, verify
+**Bugs (from live play)**
+- [ ] Crunch Bench camera inside the wall/ceiling, player invisible
+- [ ] Camera goes through the roof near walls (pull-up, crunch)
+- [ ] Squat Rack: camera behind the posts; the bar points at the camera instead of across the shoulders
+- [ ] Flat Bench camera straight top-down (rep can't be read)
+- [ ] Pull-up seen through a window/wall, player tiny
+- [ ] Title screen camera half facing a brick wall
+- [ ] Stuck against a window after leaving a machine
+- [ ] Walking past a machine seats you (it put me on the Pull-Up Bar on the way to the Winter Yard)
+- [ ] "What will you train next?" auto-picks in 5 s with no way out → add "Walk around", no auto-pick
+- [ ] Store › Skins: TRY ON covers the Buy price
+- [ ] Name tags cover the CHRISTMAS STRONGMAN banner at spawn
+- [ ] Plate picker shows on body-weight machines (Crunch, Pull-Up)
+- [ ] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs
+- [ ] STOP button stuck on screen after the tutorial set (founder found)
+- [ ] Thin Christmas decor pushing the camera
+**Small live details**
+- [ ] A floating black diamond-plate slab in the air near the crunch/pull-up corner
+- [ ] Ornaments / pendant lights clip into the camera near walls
+- [ ] Other players' name tags float inside the squat rack, over the bar
+- [ ] Two players overlapping on one bench
+- [ ] "GO TO SQUAT RACK" button still showing while you stand at the rack
+- [ ] "Get back on the X and finish your reps!" banner nags while you walk away
+- [ ] First-rep card says "+100 coins" while the pops show +3.5K/+3.7K
+- [ ] Physique 38% vs Growth Spurt 37% for the same goal
+- [ ] 3rd plate (yellow, "x1") cut off at the bottom of the plate picker
+- [ ] Night in the Winter Yard very dark on screen
+**Money bug**
+- [ ] Plate Shop: 72 buy taps → 1 plate bought in a week. Buy one by hand: bug or price wall?
+**Release + verify**
+- [ ] Owner OKs the publish → the founder publishes
+- [ ] Replay live (game-study session): tick every bug above with screenshots
+- [ ] In the same replay: open our Trainers + Coach Dex screens live and compare them with Gym League's trainers
+- [ ] In the same replay: record ~3 min of sound per game (ours + the 5), loopback (`Brain/Skills/play-roblox/rec_loop.py`), compare with `Audio/sound_table_2026-12-08.md`: music (any? style, volume, per area), rep sounds (clank, grunt, pitch climbing in a set), reward sounds (PR, level, rebirth, coins), UI clicks, store, event countdowns
+
+---
+
+## STEP 1: the first 5 minutes (5-min stay 37.5% → 45%)
+**Start of the game**
+- [ ] After PLAY: the camera glides into the gym (now it cuts straight to a busy HUD)
+- [ ] Optional: a short "why" intro like Gym League's story (bullied kid → gym), skippable
+- [ ] Coach NPC with a step bar + green chevrons on the floor for the first steps (Power Lifters' Garry Wheels), skippable
+- [ ] Worst tutorial steps: 03 walk to the bench (9% lost), 09 2nd muscle (10.4%), 12 GS1 step (9%)
+**Numbers (owner: "in other games the number changes slowly at start. for us its opposite")**
+- [ ] Small real units per rep: "+1 STR" / "+0.2 cm chest", rising off the worked muscle (Winter Arc "+0.69 cm LATS", Gym League "+1")
+- [ ] Display-first, so saves don't break
+- [ ] Soften the diminish factor in the gain formula
+- [ ] Each Growth Spurt / plate tier / aura shows its multiplier ("gains x3!") so numbers speed up
+- [ ] Height in the top pill must move (it stayed 4'0" for 9 min)
+- [ ] Economy check first (Calc pace, plate prices)
+**Body**
+- [ ] Your body grows a little after every set (muscles scale with their %); the height jump stays for the Growth Spurt
+- [ ] Starter body looks clearly weak (theirs: stick figure, chubby belly), so growth reads
+**Animations + cameras (all lifts)**
+- [ ] One side 3/4 camera per machine; the player fills ~40% of the screen; never inside geometry
+- [ ] Full range of motion on every lift (4 of 5 games do it): bench chest → lockout, squat full depth, deadlift crouch → stand (body drops ~40%), pull-up hanging → chin over bar, curl hanging → shoulder
+- [ ] Rep time ~0.6-0.8 s
+- [ ] Squat bar across the shoulders, not pointing at the camera
+- [ ] One clear per-rep body signal: the worked muscle flashes/glows for a beat (Gym Star white flash) or a "+cm" chip
+- [ ] Heavy lifts: a grind phase ("BRACE… GRIND IT UP!… LOCKED OUT!", Winter Arc) so heavy feels heavy
+- [ ] Clank pitch climbs a little per rep in a set (check it's live)
+**On-machine HUD (ours is already strong, keep it)**
+- [ ] Keep the centre ~40% clear for the body
+- [ ] Hide the left menu stack while lifting (Winter Arc) (check)
+- [ ] One big "REPS · KG" readout in a corner (Power Lifters)
+- [ ] The 2-3 worked muscles with % under the player, a "+" lifting off each rep
+- [ ] Weight picker in one strip, the selected weight lit (kit art)
+- [ ] Stop = Space + a small kit Leave button
+**Map (within the owner's layout)**
+- [ ] Fewer ceiling decorations / more camera room
+- [ ] A calmer palette around machines (now everything glows: string lights, garlands, rainbow plates, red brick)
+- [ ] Only the next machine glows + floor chevrons (instead of the big GO TO button)
+- [ ] One clear aisle kept free of objects
+- [ ] Machines read as rows with an aisle, not scattered
+- [ ] 1-2 big landmarks visible from spawn
+- [ ] Short, open walks; you see where to go from spawn
+
+---
+
+## STEP 2: the middle game (where players who stay leave)
+- [ ] Benny wall: 65% never beat Benny after GS1. Check the logging first (two funnels disagree), then fix
+- [ ] GS2 → GS3 loses 71% with no single wall → re-check after the number curve
+**PR moment**
+- [ ] A 2-s camera swing to the side, "NEW PR: 95 LB" card + sound (Winter Arc: viewfinder + REC, camera push, "LOCK IT OUT!" mash bar, "NEW PR! 170 KG")
+- [ ] "NEW PR REACHED! Incline Bench • 20KG" toast style (Power Lifters)
+- [ ] Set summary on leaving a machine ("+3 lb · 4 reps · Chest 81% → 86%")
+**Growth Spurt (rebirth)**
+- [ ] Shows the prize: your body now vs after, height gain, Beach Gym card
+- [ ] KEEP vs RESET columns + 4 "what's new" cards (Winter Arc)
+- [ ] Requirements as real lifts (+ a boss, like Winter Arc's Shades Gary)
+- [ ] A 3-s cutscene (Muscle Legends: orbit camera, gold burst, "REBIRTH!", new multiplier, gems fly in)
+- [ ] Something new to do right away (a new area, plate or skin)
+- [ ] One percentage, not 38% vs 37%
+- [ ] Rows: replace the plain red "CORE" text tag with kit art
+**Physique / stats**
+- [ ] Physique shows your own avatar, not grey mannequins
+- [ ] STATS view: bigger labels that don't sit on world objects
+- [ ] GYM MENU with only 1 item (MUSCLES) → fold it or fill it
+
+---
+
+## STEP 3: longer sessions (session 7 min → what makes CCU)
+- [ ] AUTO TRAIN / idle training so kids can leave it running
+- [ ] A server event every 10-15 min that everyone sees: ring timer + JOIN + "x/20 lanes" (Power Lifters Sled Push)
+- [ ] Gift Lift full event: a letterboxed fly-over intro with 4 captions, a HUD meter + timer, a payout popup, a brighter night yard
+- [ ] Free gift payout popup + sound (now silent: a few coins, timer reset)
+- [ ] A long goal always on screen: a pedestal at spawn with a title + belt and your own % bar (Power Lifters' Celestial Titan + Titan Belt), a top player training next to it
+- [ ] Rank title ladder over every head, readable by others (Power Lifters: 13 titles, Untrained → Celestial Titan; ours shows only TINY/ROOKIE)
+- [ ] Status on the machine: more plates loaded = visible flex others see (Power Lifters: ~25 plates a side, sparks at the collars)
+- [ ] Top-tier bodies: shoulders ≈ 2.2-2.5× head width, waist ≤ 60% of shoulders, traps to the jaw, a V/X shape from the front
+- [ ] Per-rep muscle glow (if not done in step 1)
+**Collection / trainers (Gym League)**
+- [ ] Trainers as a collection: "Collection x/27 (0%)", locked ones visible as big muscular renders on coloured tiles, a clear boost number on each (Diamond 5x)
+- [ ] Our own original characters in a meme/anime spirit kids recognise (no copied IP)
+**Coming back the next day**
+- [ ] A 7-day daily reward popup (Muscle Legends)
+- [ ] A pity / guaranteed-rare bar that saves progress (Power Lifters: Legendary 1/75, Mythic 1/150)
+- [ ] Limited-time timers (Gym Star LIMITED, Advent); our Advent works (431 opened / 410 claimed)
+**Small good details to copy (in our style)**
+- [ ] A loading screen silhouette that fills up as it loads (Gym Star)
+- [ ] An in-game music player (Power Lifters)
+- [ ] A guide path to the goal (Gym Star purple path)
+- [ ] A Top 100 rebirth board (Gym League)
+- [ ] An upgrade tree from rebirth tokens (Gym League: Muscle Memory, Prize Money, Endurance)
+
+---
+
+## STEP 4: money, likes, social
+**Store (91 opens → 1 buy tap a week; payer rate 0.21%, median 0.35%)**
+- [ ] Each item shown once (now the left panel + big centre card repeat it on every tab)
+- [ ] No code-drawn pills: "1ST BUY +2 ROLLS", "0/6 SET", "DAILY DEAL · 16h 27m" → kit art
+- [ ] "Separately 347/498" with a strikethrough / the saving shown
+- [ ] Remove the stray green arrow under VIP
+- [ ] Skins shown on a body, not a texture in a thin-ring circle
+- [ ] Open on PASSES, not BOOSTS
+- [ ] Top 2 passes as hero cards with a lit character render on a sunburst (Winter Arc VIP 249 / 2X Strength 199, BEST VALUE / POPULAR), the rest as one row of medallion cards
+- [ ] Gift on every pass (we have it, keep it)
+- [ ] One pass also buyable with in-game cash (Power Lifters' Auto Lift: 450 R$ OR $450,000)
+- [ ] Offers at the moment of need as tap cards (Gym Star shows Auto Train after a few reps). Never auto-open a Robux prompt (Strongman did)
+- [ ] Fair pressure tags in kit art: LIMITED timers, "x LEFT", BEST DEAL
+- [ ] More rolls for sale once free rolls are used (when a roll layer exists)
+**HUD: reasons to tap (they have many, we have Shop/Stats/Menu)**
+- [ ] Daily Reward, Quests, Codes, Rewards/Spin, Friends buttons, each with a red "!" dot when something's new
+- [ ] Coach Dex / Pump Shop reachable from the HUD, not only inside the store
+- [ ] A "what's new" popup on join (Muscle Legends' Updates)
+- [ ] Your key muscle stats always visible (Gym Star top bar)
+- [ ] Keep the screen centre clear: the objective banner (top-centre) and GO TO (bottom-centre) sit where they keep it empty
+**Likes and social (likes 68% vs their 83-97%)**
+- [ ] A like prompt right after a PR or Growth Spurt, never at the start
+- [ ] A better invite card (0.9% taps)
+- [ ] Friend boost (Gym Star "Friend boost +0%") / Clubs (Power Lifters)
+- [ ] Group-join reward: check what the top games do, then decide
+
+---
+
+## STEP 5: ads (only after D1 ≥ 10% and 5-min stay ≥ 45%)
+- [ ] Data read 10-11 Dec: D1 of the 7-9 Dec cohorts, 5-min stay per day, funnels for new players only
+- [ ] The $20 run: peak 31 CCU for ~3 min; only $6 delivered in 7 h, CTR 4.6% (good) → fix bid/targeting
+- [ ] Read the thumbnail home test after ~7 days
+- [ ] Only then spend again
+
+## STEP 6: later
+- [ ] A random-reward prestige layer (our GENES tab is locked): a rarity table, a 2.5-s spin through rare names, a pity bar, a BODY effect, the name shown under your title (Power Lifters)
+- [ ] A big server event everyone joins with JOIN
+- [ ] Muscle Legends-style gyms gated by rebirths / pets or eggs (weigh it)
+
+---
+
+## Why (for the record): our CCU
+CCU ≈ players per day × minutes each ÷ 1440 → ~1,300 × 7 ÷ 1440 ≈ 6-9. Roblox gives free traffic to games that keep players (D1 7-9% vs top 15%, 5-min stay 37.5%, likes 68%). The ads pointed at the old build v3291. Their games are years old and have long idle sessions.
