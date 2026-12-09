@@ -399,3 +399,6 @@ dup-systems does NOT set ready after its batch-2 hold: it continues straight int
 8. progress-bars (local_02e5f890): next small win (Blizzard) + daily quests all-3 = +1 roll
 9. posing-runway (local_fe09eaab): flex moment → sets 'READY TO PUBLISH'
 Kid-sim gate: an item the sims fail is cut by the founder before its hold. Design: 'GYM ARC/2026-12-10 Gene rework - study + design.md'. No Play tests.
+
+## Founder order change 10 Dec late: ui-polish fix hold #8b
+progress-bars (#8) → ui-polish (#8b: gene spin kid-sim fix, Genetics moment, 4 product ids, STARTER DNA hook) → posing-runway (#9, sets READY).
