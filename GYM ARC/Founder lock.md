@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: dup-systems (batch-2 #9: #5 event spacing + showdown, #6 one meal, Machines/MusclesTest backups, XPass ids; then batch-3 #1 gene core) | Since: 2026-12-09 23:39 UTC | Status: WORKING | Doing: patch, compile-check, save; then lock free, go: ui-polish
 Holder: north-star (batch-2 #8: pump veins from GS3) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3581, Edit, Test* cleared, not published, compiles, not Play-tested | lock free, go: dup-systems
 Holder: funnels (batch-2 #7: like/favourite ask after a NEW PR or Growth Spurt) | Since: 2026-12-09 23:36 UTC | Status: DONE (NOT ready: one publish for batch 1+2, founder) | Saved v3580, Edit, Test* clear, compiles (LikeRewardClient, LikeRewardService), not Play-tested (owner rule) | lock free, go: north-star
 Holder: lift-fx (batch-3 #6: PERFECT REP + NEEDED MUSCLE) | Since: - | Status: WAITING (after playtime's batch-3 'lock free, go'; then I pass to plates-too-heavy; one publish for batch 1+2+3) | Doing: ~15 min: run Art/PerfectRep/patch_perfectrep.luau + Art/NeededMuscle/patch_needed.luau (re-dry-run first, compile-checked), save; no Play test
