@@ -4789,3 +4789,12 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Decision: no STOP button; jump or walk away to leave. Weight card + stamina go bottom-left; side buttons stay visible while seated; right side = plate list + REP.
 - Don't: bring back machine camera framing (step 1 'cameras on every machine' is dropped); hide the side buttons on machines.
 - 10 Dec, owner picked the plate list look = Power Lifters' ("look good while being clean"): dark rounded container + thin scrollbar, solid flat-colour rows, centred upright bold white text with a thin stroke, locked rows dark with a lock, a small solid red Remove Weight above. Lesson: clean = flat solid colour + plain upright text + one container; gloss, italics and per-row frames read as ugly.
+
+## 2026-12-10: HOTFIX level horizon on machines + 60 deg look-down limit (rom-scale, saved v3507, NOT published)
+- **Decision:** LiftFramingClient's lens turn is made round the WORLD up axis and the view is rebuilt with CFrame.lookAt(pos, pos + look, Vector3.yAxis): zero roll at every pitch. While seated on a machine the look is held at most 60 deg below level (written into the camera's own direction, so it acts like a normal limit).
+- **Reason:** owner on live v3506, Deadlift, camera pointed down: "the camera becomes slanted when i look below". The v3494 turn used the camera's own up axis; looking down that axis leans, so the side turn became a roll (measured: 11.1 deg roll at 60 deg down with the Deadlift's 12.8 deg side turn).
+- **Where:** StarterPlayerScripts.LiftFramingClient (backup ServerStorage.Hotfix_Before9DecCam.LiftFramingClient_v3494).
+- **Checked (Play):** all 10 starter-gym machines, PC 1354x801: camera set 0/30/60/85 deg down -> 0/30/60/60, roll 0.00 deg, orbit 8 x 45 deg at 45 deg down: roll 0.00, focus moved 0.00, CameraOffset 0. Phone size (Galaxy A06 sim, 705x338): Squat Rack, Flat Bench, Deadlift the same; screenshots level, lifter left of the panel. No errors.
+- **Not checked:** a real phone / touch drag; the other gyms' machines (same script).
+- **Don't:** turn the camera with cam.CFrame * CFrame.Angles(yaw) when it can pitch; rebuild with world up.
+
