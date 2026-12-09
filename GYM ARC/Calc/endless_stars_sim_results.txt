@@ -24,3 +24,15 @@ star | your star mult (new) | requirement | free h | 2x pass h | top h (2x+Pumpe
  101 | x7.90 |   11.8M | 2.5 | 1.25 | 0.91 |  225 h |   82 h
  150 | x10.35 |   15.5M | 2.5 | 1.25 | 0.91 |  348 h |  126 h
 old ★100 save (floor x18.0): ★101 needs 26.9M, still 2.5 h free / 0.91 h top
+
+v3: live Alter-15 pace 478796 star points an hour -> base 79799 points a star (10 min free)
+Pace P0 (gains x alter / (1 + L/50)) = 46.20
+  free                   10.0 min a star at any star count
+  2x pass                5.0 min a star at any star count
+  top 2x+Pumped+boosts   3.6 min a star at any star count
+  ★12 bonus x3.10
+  ★20 bonus x3.90
+  ★50 bonus x4.20
+  ★101 bonus x4.71
+  ★150 bonus x5.20
+  ★200 bonus x5.70

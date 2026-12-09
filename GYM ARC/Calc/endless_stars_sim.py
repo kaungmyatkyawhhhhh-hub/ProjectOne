@@ -56,3 +56,16 @@ for n in (12, 15, 20, 30, 50, 75, 100, 101, 150):
     print("%4d | x%.2f | %7s | %.1f | %.2f | %.2f | %4.0f h | %4.0f h" % (n, m, S.fmt(BASE * m), HOURS, HOURS / PAY_2X, HOURS / TOP2, (n - 11) * HOURS, (n - 11) * HOURS / TOP2))
 m_old = 1 + v1(100)
 print("old ★100 save (floor x%.1f): ★101 needs %s, still %.1f h free / %.2f h top" % (m_old, S.fmt(BASE * m_old), HOURS, HOURS / TOP2))
+
+# ---- v3 BUILD (10 Dec, owner: old system gave a top player ~4.5 min a star; founder: ~10 min free, ~5 min top) ----
+# Live best plate step at L880 on the x1.07 ladder = 153.9 x 1.07^8 = 264.4 (the v1/v2 rows above used the x1.10 329.9).
+G880 = 153.9 * 1.07 ** 8
+R_live = R0 * G880 / 329.9
+MIN = 10
+BASE3 = R_live * MIN / 60
+print("\nv3: live Alter-15 pace %.0f star points an hour -> base %.0f points a star (%d min free)" % (R_live, BASE3, MIN))
+print("Pace P0 (gains x alter / (1 + L/50)) = %.2f" % (G880 * 3.25 / (1 + 880 / 50)))
+for label, mult in (("free", 1), ("2x pass", 2.0), ("top 2x+Pumped+boosts", TOP2)):
+    print("  %-22s %.1f min a star at any star count" % (label, MIN / mult))
+for n in (12, 20, 50, 101, 150, 200):
+    print("  ★%d bonus x%.2f" % (n, 1 + (1.0 + 0.10 * (min(n, 20) - 1) + 0.01 * max(0, n - 20))))
