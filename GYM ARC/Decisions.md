@@ -4941,3 +4941,11 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Owner: "the resolution is different so the GUI looks different. i told u to make every GUI look same even on different resolutions". On a ~1080p laptop the seated plate list, bottom-left card and Reps/LB text were far bigger than on his PC.
 - Lesson: every GUI scales from ONE reference resolution with one UIScale, so it covers the same share of the screen everywhere; check PC + laptop + phone sizes before calling UI done.
 - Also: Auto Train sits above the stamina card; Shift Lock must never turn a seated character (facing locked to the machine).
+
+## 2026-12-10 (machines, owner on live v3532: Shift Lock turned the lifter; only Space leaves; phones need STOP, v3537)
+- **Decision:** on a machine the lifter's facing is locked to the machine: new SeatFacingClient turns Humanoid.AutoRotate off for the whole seat and, every frame after the camera, keeps the root's seated rotation (the server-anchored pose). Camera orbits freely; Shift Lock itself is never touched; AutoRotate comes back on Exit / respawn.
+- **Decision:** leaving = ONLY a jump press (Space, gamepad A). The walk-away leave (WASD / thumbstick held 0.2 s) is removed. Phones (TouchEnabled, no keyboard) get the kit's red STOP (Kit.Button Red, 84 x AutoHeight, x icon) at the right end of AUTO TRAIN's row above the stamina card; AUTO TRAIN shrinks to the rest of the card width. PC / console never see STOP.
+- **Reason:** the server anchors the root but the client's Shift Lock rotation still turned it locally and it stayed turned. Phones have no jump button while seated (JumpButtonClient hides it), so STOP is their only exit.
+- **Where:** StarterPlayerScripts.SeatFacingClient (new), MachineClient (walk-away block removed), MachineHud (exitButton + placePanel row). Backup ServerStorage.Leave_Before10Dec.
+- **Checked:** compile-checked, saved; not Play-tested (owner rule).
+- **Don't:** bring back leaving by walking or clicking; never show STOP on PC / console; never a code-drawn STOP.
