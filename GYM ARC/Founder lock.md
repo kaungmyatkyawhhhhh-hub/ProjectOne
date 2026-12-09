@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rom-scale step 0b (tutorial auto-leave: STOP stays, next prompt) | Since: 2026-12-09 09:09 UTC | Status: WORKING | Doing: repro on a fresh save, fix if real
+Holder: rom-scale step 0b (tutorial auto-leave: STOP stays, next prompt) | Since: 2026-12-09 09:09 UTC | Status: DONE (~09:19 UTC) step 0 done, ready to publish (lock free, go: dup-systems) | Did: saved v3427, Edit, Test*/FreshPlayer cleared, not published
 Holder: rom-scale step 0 (flat bench camera + decor vs camera) | Since: 2026-12-09 08:55 UTC | Status: DONE (~09:09 UTC) step 0 done, ready to publish | Did: saved v3424, Edit, Test* cleared, ZZ_CamTest removed, not published
 Holder: machines (live-play details: GO TO at target, back-on nag, first-rep card, overhead tag on lifters, 38/37%, plate strip 667) | Since: 2026-12-09 09:05 UTC | Status: DONE (on HOLD, founder: publish first; nothing touched in Studio) | Doing: plan in shared notes 'machines - 7 live-play details plan.md'
 Holder: play-swoop (B10 part 2: PLAY push-in from a wide spawn view, HUD lands with it; MenuClient only) | Since: 2026-12-09 08:47 UTC | Status: DONE (stood down, founder: B10 owned by gym-arc-rework) | Doing: nothing touched in Studio
