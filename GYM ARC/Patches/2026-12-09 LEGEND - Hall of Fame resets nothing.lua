@@ -411,9 +411,9 @@ patch(SPS.HallOfFameClient, {
 		local d = data()
 		local nexts = if d then HallOfFame.NextSources(d, 1) else {}
 		local nextLine = if nexts[1] then " · Next: " .. nexts[1].text else ""
-		Notify.Reward(HallOfFame.StarText(tonumber(info.stars) or 1) .. " LEGEND STAR", tostring(info.text or "") .. nextLine, "trophy", GOLD, "TitleUnlocked", "legendstar")
+		Notify.Reward(HallOfFame.StarText(tonumber(info.stars) or 1) .. " LEGEND STAR", tostring(info.text or "") .. nextLine, "trophy", Colors.Gold, "TitleUnlocked", "legendstar")
 	elseif kind == "LegendBack" then -- (9 Dec, LEGEND) a save that reset before gets its body back, once
-		Notify.Reward("YOUR LEGEND BODY IS BACK", "The Hall of Fame doesn't reset anything now. Your stars stay; plates and Alters 20 / 25 give more.", "trophy", GOLD, "TitleUnlocked", "legendback")
+		Notify.Reward("YOUR LEGEND BODY IS BACK", "The Hall of Fame doesn't reset anything now. Your stars stay; plates and Alters 20 / 25 give more.", "trophy", Colors.Gold, "TitleUnlocked", "legendback")
 	elseif kind == "StarGear" then -- (3 Nov: star 4's looks)]] },
 })
 
