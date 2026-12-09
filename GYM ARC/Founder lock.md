@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: great-xmas-event (giant present celebration too loud) | Since: 2026-12-09 22:58 UTC | Status: WORKING | Doing: MegaLiftClient burst sounds down + positional; compile-check, save
+Holder: great-xmas-event (giant present celebration too loud) | Since: 2026-12-09 22:58 UTC | Status: DONE | Saved v3563, Edit, Test* clear, compiles, not Play-tested (owner rule), not published | lock free, go: ui-polish (leaderstats fix; it sets ready)
 Holder: machines (deadlift + barbell row look like pushing: make them a pull) | Since: 2026-12-09 22:18 UTC | Status: DONE (~22:57 UTC) v3562 saved, Edit, not published, compile-checked, not Play-tested (owner rule); lock free, go: great-xmas-event | Did: deadlift/row pull, bar never fades, picker equipped highlight + x1, AUTO TRAIN back, premium plate metal
 Holder: gym-arc-make-the-plates (owner: premium plates no outline) | Since: 2026-12-09 22:12 UTC | Status: DONE, ready to publish, saved v3560 (Edit, Test* clear, not published) | Doing: premium prints without lip ring + icons; save, ready to publish
 Holder: ui-polish (Store: red square by the AURAS tab) | Since: 2026-12-09 22:09 UTC | Status: DONE | Saved v3559, Edit, not published | lock free, go: plates (it sets ready to publish)

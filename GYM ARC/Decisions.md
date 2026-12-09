@@ -5166,3 +5166,11 @@ Owner: "new features = not always good. it can complicate the player or overstim
 - **Premium plates grey/white on the bar (unverified guess):** premium print SAs (PlatePrints.forged_*) used a candy-metal map (metal 0.84) that likely reflected the bright Yard sky. They now use the bumpers' metal map (same UV layout); the old id is kept in attribute PreMetal10Dec. Owner check: 100 LB in the Yard.
 - **Where:** Poses, LiftViewClear, PlateRack, MachineHud, GymAssets.PlatePrints. Backup ServerStorage.Hold_Before10Dec. Compile-checked, saved; not Play-tested (owner rule).
 - **Next (own hold, end of chain):** bodyweight 3-plate picker (plan in shared notes).
+
+
+## Giant present celebration sound quieter (v3563, 10 Dec)
+- **Decision:** on a Gift Lift success, lifters on the pad hear HofBoom 0.6 + XmasBells at 0.8 (was 4). Everyone else hears only the bells at the present, positional (InverseTapered, 15-60 studs). The 12 s HofFanfare (1.7) was removed. The "GIFT LIFTED!" toast is silent, and QuestComplete plays 1.2 s later at ~0.6 (was 1.88).
+- **Reason:** owner said "the celebration sound after lifting the giant present is so loud". Four sounds played flat, on top of each other, for everyone within 140 studs.
+- **Where:** MegaLiftClient burst() and the Paid handler.
+- **Checked:** compile only (no Play test, owner rule).
+- **Don't:** raise the XmasBells def (4). The Blizzard uses it too; scale it per call with opts.volume.
