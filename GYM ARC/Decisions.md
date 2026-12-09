@@ -5157,3 +5157,12 @@ From [[2026-12-09 Cut list]]. Owner: "yes remove completely except basketball co
 Owner: "new features = not always good. it can complicate the player or overstimulate them".
 - Rule: every new feature must fit an existing piece or replace one (no net new HUD piece without removing one); all popups go through the one moment/toast gate; nothing new in the first 3 min.
 - Batch 2 (Lift-Off, rolls, buddy, daily quests, merges) ships first; then 2-3 days of data (5-min stay, D1, playtime). Batch 3 (perfect rep, PR attempt, next small win, needed muscle, flex moment) goes out one or two at a time, each after an overstimulated-kid + impatient-kid sim pass; cut whatever doesn't move the numbers.
+
+## 2026-12-10 (machines hold, owner items on live v3560, saved v3562)
+- **Deadlift + Barbell Row looked like pushing:** both were top-start poses, so a rep opened with the slow move AWAY from the body. Now `contract = true` (Config.Poses), like DB_Row: rest at the bottom, the quick drive is the pull up to the body, then the slow way down. Same rep timing; VFX drive keys follow the contract phases. Side effects: rest between reps is at the bottom; the trainer watches instead of sinking with the deadlift.
+- **Bar vanished near the camera:** LiftViewClear hid (FADE 1) any machine part between the camera and you; plates were exempt, the bar wasn't. Now a bar machine's `Bar` and `Rides` never fade (sleds / carriages still do).
+- **Plate picker:** every plate on the bar shows xN (x1 too) and an EQUIPPED gold outline + glow; the last one added keeps the white outline + glow (wins when both). The counts already follow the bar (LOAD BEST included): the x1 was hidden on purpose (9 Dec MOCK C).
+- **AUTO TRAIN missing:** the 9 Dec MOCK C rule hid the locked AUTO REP offer while seated (no button at all without the pass). Removed: it shows above the stamina card on every machine; the phone STOP centres on that row.
+- **Premium plates grey/white on the bar (unverified guess):** premium print SAs (PlatePrints.forged_*) used a candy-metal map (metal 0.84) that likely reflected the bright Yard sky. They now use the bumpers' metal map (same UV layout); the old id is kept in attribute PreMetal10Dec. Owner check: 100 LB in the Yard.
+- **Where:** Poses, LiftViewClear, PlateRack, MachineHud, GymAssets.PlatePrints. Backup ServerStorage.Hold_Before10Dec. Compile-checked, saved; not Play-tested (owner rule).
+- **Next (own hold, end of chain):** bodyweight 3-plate picker (plan in shared notes).

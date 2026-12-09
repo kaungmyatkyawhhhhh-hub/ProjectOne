@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: machines (deadlift + barbell row look like pushing: make them a pull) | Since: 2026-12-09 22:18 UTC | Status: WORKING | Doing: pose/bar path fix; compile-check, save
+Holder: machines (deadlift + barbell row look like pushing: make them a pull) | Since: 2026-12-09 22:18 UTC | Status: DONE (~22:57 UTC) v3562 saved, Edit, not published, compile-checked, not Play-tested (owner rule); lock free, go: great-xmas-event | Did: deadlift/row pull, bar never fades, picker equipped highlight + x1, AUTO TRAIN back, premium plate metal
 Holder: gym-arc-make-the-plates (owner: premium plates no outline) | Since: 2026-12-09 22:12 UTC | Status: DONE, ready to publish, saved v3560 (Edit, Test* clear, not published) | Doing: premium prints without lip ring + icons; save, ready to publish
 Holder: ui-polish (Store: red square by the AURAS tab) | Since: 2026-12-09 22:09 UTC | Status: DONE | Saved v3559, Edit, not published | lock free, go: plates (it sets ready to publish)
 Holder: north-star (stand head 1.4x + serpent size pinned, North Star path ring off, serpent yaw smoothing) | Since: 2026-12-10 UTC | Status: DONE | Saved v3558, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: ui-polish (it sets ready)
