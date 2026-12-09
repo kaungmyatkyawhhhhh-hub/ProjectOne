@@ -5269,3 +5269,9 @@ Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-m
   - On the Crunch Bench, 2-3 plates stack on the chest.
   - Swipe the camera across a machine's E key while walking past: it must not seat you.
 - **Don't:** give body-weight stations the bar's sleeve rule (PlateLook.Fits); count them as pairs.
+
+
+## Blizzard bells quieter (v3572, 10 Dec)
+- **Decision:** BlizzardClient plays XmasBells at opts.volume 0.2, so 0.8 (was 4, the loudest sound in the game). The def stays 4. Rush Hour was checked: Economy.RushHour.Enabled = false, so no timer, pill or toast can show.
+- **Reason:** founder, after the giant present sound fix.
+- **Checked:** compile only.
