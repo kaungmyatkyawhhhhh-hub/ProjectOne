@@ -16,7 +16,7 @@ Live since v3244: plates-only weights (LOAD BEST = real plate combos, no "Train 
 Not seen live yet: full-machine hint, ROLL NOW once, canes popup order, stray SKIP gone, NS with 2 clients/phone, 7 fixed-pixel popups, ultrawide roll overlap.
 - 9 Dec, v3367 (plates-vip): held dumbbells are black steel with the tier only on the ring (no more "brown" heads). Plate-phase EXP follows the weight on the bar (share 0.867 to 0.981). Saved, not published.
 - 9 Dec (v3359): weights are real weights only (no 101-104 lb steps anywhere; bars = plates only, - / + off on bars, server rejects odd picks); not published.
-- 9 Dec: owner "tired of training after Hall of Fame" -> diagnosis + fix proposal (pick: LEGEND, nothing resets, a star per plate tier): [[2026-12-09 After Hall of Fame - why it's tiring and the fix]]. Not built; founder decides.
+- 9 Dec (v3372, post-hof): LEGEND built (founder approved): Hall of Fame resets nothing; stars = entry + each plate tier LIFTED + Alter 20/25; old reset saves get their peak body back once (no peak: Alter 15 + 7'0" + level-880 muscles) and keep their old EXP/coin bonus as a floor; Fastest Run board = Most stars; MAX OUT star part capped at 10. 3 saves tested in Play. Not seen: Star Track screen itself (onboarding cards blocked it), phone size. Saved, NOT published. [[2026-12-09 After Hall of Fame - why it's tiring and the fix]]
 Next: live check on phone; read numbers 10-11 Dec before the 12-13 Dec ads; 5-75 LB bumpers matte? (owner, unanswered).
 
 ## Earlier (8 Dec ~14:20 UTC): PUBLISHED v3244, the full Christmas update
