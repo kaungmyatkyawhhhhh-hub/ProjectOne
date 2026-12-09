@@ -33,6 +33,7 @@ Check: the tutorial's reps shouldn't count. It's fine: Advent is off in the tuto
 - **Sub line while it's on:** "LIFT NOW! Most reps wins · +X% EXP". The full text is used only when it fits.
 - **Always on:** when it's not on, not soon and not over, show the **mini** chip (snowflake + clock "4:32"). Don't claim the top for it: no TopClaim, the lane stays free. It is placed **right of centre**: `AnchorPoint (0,0)`, `Position (0.5, 76, 0, y)`, so it never sits on JOIN GROUP (132 px wide, centred, ±66). A tap opens a toast "LIFT-OFF every 10 min: most reps wins a crown + rolls".
 - Keep the X fold as it is.
+- **Sound (founder, 10 Dec):** the start's `Audio.PlayUI("XmasBells")` becomes `Audio.PlayUI("XmasBells", { volume = 0.2 })`, which is 0.8 (the def stays at 4). The Whoosh stays as it is.
 - **Make it feel big (founder):**
   - at the start, a big "3X LIFT-OFF!" banner. Use the kit's moment/title card (the same one as GROWTH SPURT), not a drawn plate; it shows for 2 s.
   - while it's on, each rep pops a "+1" by the chip and the board row bumps (UIScale 1 → 1.15 → 1).
