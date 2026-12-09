@@ -4522,3 +4522,10 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Decision:** The board-cover test is a plain on-screen box overlap over the plate's full width, with no depth test. A board counts if its centre or any of 6 face points is in sight; a hit on a see-through part or on the board's own parent counts as in sight. The parent is NOT the top model, because ProGym's whole model made walls count.
 - **Reason:** in the v3433 replay "TINY" sat on CHRISTMAS. OwnTagClient switched the own plate back on after a moment, past "covered"; the depth test failed at angles; and one ray to the centre missed boards behind a garland.
 - **Checked:** Play: 13 spots round the banner with the camera behind the player, banner overlapping: plate hidden 13/13. 5 clear views: plate back 5/5. Console clean. Shot: banner clear at spawn.
+
+## 2026-12-09 (machines, live v3433 hotfix: Physique 62% vs NEXT: ALTER 1 61%, v3447)
+- **Decision:** one % for the Growth Spurt / Alter goal everywhere: GrowthSpurts.Share(goal) (Shown levels; a full group counts up to 1.2x for spurts, like Progress.ready), goal = the next spurt, or the next alter at 6'0". Every goal % is math.floor, never rounded up. Physique rows = each group's Shown share of that goal (floored); the big number and NEXT card = Share.
+- **Reason:** at 6'0" the rows and big number measured the end-game LOOK (LookG) with +0.5 rounding while the NEXT card measured the next alter's goal with floor; the HUD strip / Road capped groups at the goal while the game's ready check counts overflow; GrowthBar + Tour rounded half up.
+- **Where:** StatsClient (rows, big number, NEXT card), ProgressClient.spurtProgress, RoadClient.percentTo, GrowthBarClient caption, TourClient lines, TutorialClient rep card group %. Backups: ServerStorage.Pct_Before10Dec.
+- **Checked:** Play, TestSpurts 6: even save -> big 28 = NEXT: ALTER 1 28% = rows 28 = GrowthBar 28% = HUD card; mixed save (Core 42, Legs 22, rest 0) -> big 10 = NEXT 10% = GrowthBar 10% = HUD 10%. Console clean.
+- **Don't:** add +0.5 to any goal %. Use GrowthSpurts.Share for any new goal % (not your own have/need loop).
