@@ -246,3 +246,12 @@ CCU ≈ players per day × minutes each ÷ 1440 → ~1,300 × 7 ÷ 1440 ≈ 6-9.
 - [x] (v3463, rom-scale) Winter Yard walking camera inside the candy cane / pines: trees, pines and canes (big ones too) fade on your screen when the lens is in them, and go see-through (0.7) while between the camera and you (DecorLensFade)
 - [x] (v3484: clear spot at 100/85/72% size, else least covered; PC checked, shots 02-03; phone not yet re-shot) (found v3463 final sweep) Coach Dex shop GEAR tour tip at 844x390 / 667x375 covers 3 locked plate cards + the requirements panel ("least covered" spot; no clear spot on phone) -> ui-polish / TourClient
 - [x] (v3484: the guide box measures the right column's real left edge and stays 16 units clear; PC measured, phone not re-shot) (found v3463) Coach Dex's "Beat BENNY" line at 844x390 overlaps the TODAY'S QUEST card's left edge (top right)
+
+## Added 10 Dec late: boredom + 1k CCU study (founder routed)
+Study: [[2026-12-10 Boredom + 1k CCU study]]. Long grind stays. Next batch (after the current fixes are published):
+- [ ] #1 Server Lift-Off every 10 min (Blizzard → 90 s server event, top 3, crown, rolls) → great-xmas-event
+- [ ] #2 Trainer roll heartbeat (free roll every quarter bar, coin rolls, Coach Dex %) → coachdex-prompt
+- [ ] #3 First 3 minutes (bench start live? beach lessons cut, one hint at a time) → gym-arc-funnels (current batch)
+- [ ] #4 Gym buddy x1.5 + invite card fix → playtime
+- [ ] #5 3 daily quests + swap + 7-day streak (trainer day 7) → progress-bars
+- Food: only a simple meal buff if ever; full calorie system rejected (owner: too complex). Filming: later.
