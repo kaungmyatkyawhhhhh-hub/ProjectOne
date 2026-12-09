@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (hotfix wave v3465: Trainers tour box/SKIP, Lou level boost, Dex portrait, 3 leftovers) | Since: 2026-12-09 13:42 UTC | Status: WORKING | Doing: backup + apply
 Holder: machines (Physique one number: big = NEXT, needs line without a 2nd %) | Since: 2026-12-09 13:40 UTC | Status: DONE (~13:42 UTC) v3481 saved, Edit, Test* cleared, not published; lock free, go: ui-polish | Did: Physique one number (big = NEXT = Share), needs line names groups without a %
 Holder: dup-systems (B7c: other players' tags over spawn banner) | Since: 2026-12-09 13:37 UTC | Status: DONE | Doing: saved v3480 (B7c other players' tags hidden over the banner), NOT published; lock free, go: machine-weight-card (62/61%)
 Holder: rom-scale (HOTFIX: camera drift at CRITICAL/PUMPED + yard trees, founder order) | Since: 2026-12-09 13:18 UTC | Status: DONE | Doing: saved v3479 (hotfix camera Follow->Classic + yard sign gui; includes step 1 hold B), NOT published; lock free, go: dup-systems
