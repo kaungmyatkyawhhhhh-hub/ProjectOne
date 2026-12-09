@@ -1256,3 +1256,10 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Cause:** the plate mesh pointed every rim face at one texel of the print, so only the faces carried the design.
 - **Fix:** the rim UVs sample the print's plain pattern ring on the boss, twice round (true scale, no seam); every plate x1.05 thick (PlateLook.Thick 2.52, meshes rebuilt).
 - **Rule:** a patterned object is patterned on every visible surface. Close-up check the edges against a real photo before calling a model done.
+
+
+### GYM ARC lift HUD: "move it to the right" became "shrink it to fit" (9 Dec 2026)
+- **What felt bad:** owner, next to today's big DEADLIFT 455 LB card and my right-column mock: "i dont like that design. so many things became compact and it look so bad".
+- **Cause:** I met "all machine UI on the right side" by squeezing every piece into one narrow column (plates, bars and text all scaled down), not by choosing what to keep.
+- **Fix:** nothing shrinks. Pieces move whole, at today's size. What doesn't fit leaves the lift screen or goes behind one tap. The mock shows today's crops next to the new pieces at the same zoom.
+- **Rule:** a re-layout keeps every approved piece at its current size and look. Make room by cutting or hiding pieces (by importance), never by scaling down. Prove it with a same-zoom old|new strip in the mock.
