@@ -97,3 +97,10 @@ Formula (Config/Gains.PerRep): EXP per rep = 34 × 1.095 × step gains × (1 + s
 1. STR display plus the multiplier line (display only, reversible).
 2. FADE plus the retuned GS goals with the goalsV grandfather rule, after the alter-coin check.
 3. The cm-per-set summary, together with the set summary of the core-loop note.
+
+## Status (9 Dec, founder)
+- Plan and order approved: STR display + multiplier line first; FADE after the alter-coin check + impatient-kid sim.
+- PARKED: the owner said nothing goes in until they say continue (bug wave + publish first). The founder will send the go.
+- Build notes for then:
+  - the multiplier line is plain outlined text (no pills);
+  - "+STR" replaces the EXP rep pop: ONE number on screen per rep, never both. Test that they don't clash.
