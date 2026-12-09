@@ -4680,3 +4680,23 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - make the volume card IgnoreGuiInset (the Studio mouse tool and the pill's AbsolutePosition use the inset space);
   - put it under DisplayOrder 56 (Coach Dex's box covers it);
   - fade the title track before the gym track plays.
+
+## 2026-12-09: Gift Lift hotfix after live v3465 (great-xmas-event, v3490, NOT published)
+- **Decision:**
+  - While you're on the pad in a round (player attribute MegaLifting), the GO TO buttons (Tutorial, Guide, CoralTrainers) and the item bar hide. A Visible hook keeps them hidden with no flicker, and each goes back to what its owner last asked for.
+  - Any screen tap or click that isn't on a button counts as a LIFT. The line under the button reads "N LIFTS · TAP ANYWHERE!".
+  - The server sends a result to everyone on the pad, 0 lifts included ("TIME'S UP!").
+  - A failed round plays CrowdOoh.
+  - The event panel claims the top of the screen at priority 3 only during the lift, and at 1 otherwise. Before, it kept 3 while you stood at the rig, so the result toast never showed.
+  - During the result, the panel moves down to y=150, under the toast.
+  - The automatic path is blocked only by the core tutorial (UIBus.InTutorial), so chapter-1 players get it.
+- **Reason:** live replay v3465 (`Research/gym_games_play_2026-12-09/replay_v3465/14-16`): LIFT! sat under GO TO BENNY and the hotbar, taps counted 0/90, and the round ended with nothing.
+- **Where:** MegaLiftClient, HotbarClient (gui.Enabled), MegaLiftService.pay. Notes: `Art/WinterLegend/giftlift_find/hotfix_v3465.md`.
+- **Checked:** Play with FastEvents, 3 rounds:
+  - LIFT! is clear and taps count (3/90).
+  - "LIFT 5+ TIMES" and "TIME'S UP!" toasts show with the panel under them, plus the CrowdOoh sound.
+  - GO TO and the item bar come back in idle.
+  - The beam shows from the yard; the path shows for a chapter-1 save (81 path pieces); the card reads "Lifting now!".
+- **Not checked:** a real 2-player server (the Studio tools only run a single-player Play). The success burst and the paid toast weren't run because the test save is real (5+ lifts pay canes). The live JOIN prompt is only checked from its settings: screen captures don't draw floating labels.
+- **Don't:** don't let the event panel hold the top of the screen at priority 2+ outside the lift: it blocks every toast.
+- **Open (for ui-polish):** for a chapter-1 player, Dex's "Beat BENNY" box drew over the event panel until tapped, and toasts wait while that box is up.
