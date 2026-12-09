@@ -1279,3 +1279,6 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - A layout change starts from a comparison sheet of real on-machine screens from top games, then a mock, and only then a build.
 
 - **2026-12-09 GYM ARC: tiny reps at small sizes.** Anything fixed in studs (plate radius, bar clearance, camera zoom) takes a bigger share of a small avatar. A 4'0" deadlift moved 9% of body height because 7'0" plates held the bar above the kid's hands. Measure ROM as % of height at the smallest and biggest size, and scale props (kid-size barbell) and camera to the body.
+
+- **2026-12-09 GYM ARC: a `--` comment before `end` broke the whole server script again.** I added `-- (9 Dec: TempoScale)` mid-line before `end` in MachineService; the script failed to load ("Expected 'end'"). Rule: comments inside a line use `--[[ ]]`; after every Source patch, `loadstring`-check (Edit) or `pcall(require)` the script before Play.
+- **2026-12-09 GYM ARC: judge camera framing at the real FOV.** A phone shot looked fine/zoomed because the camera FOV was stuck at 38 (a cutscene value). Rule: before measuring how big a body reads, log `camera.FieldOfView` and compare with the default 70.

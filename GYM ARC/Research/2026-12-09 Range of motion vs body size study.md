@@ -87,3 +87,20 @@ Founder targets at every size: bench >= 23%, row >= 20%, curl >= 22%, deadlift >
 
 Changes: bench locks out straight over the shoulders, touches the bottom of the pecs; row back 75 deg (bottom) -> 50 deg (top); kid barbell `kitScale = (scale/1.4)^1.3 * 0.88` (min 0.4: 7'0" plates 88%, 4'0" 43%); the drive half 0.35 -> 0.45 s (a rep ~1.05 -> ~1.15 s: about 9% fewer reps a minute); the lift camera fits ~2.1 body heights (min 8) and LiftFramingClient lifts the lifter above the bottom plate strip (up to 18% of the screen on a phone).
 Frames: [[rom_frames_v3394.jpg]] (rom_2026-12-09/, PC + phone, bottom | top).
+
+## Hold 3 (founder decisions on v3394; saved v3405, NOT published)
+| Lift | Target | 4'0" | 7'0" |
+|---|---|---|---|
+| Bench | >= 23% | 23% | 27% |
+| Deadlift | >= 26% | 27% | 27% |
+| Row | >= 20% | 21% | 34% (vertical ~15%) |
+| Curl | >= 22% | 29% | 32% |
+| Squat | as now | 25% | 25% |
+| OHP | as now | 29% | 31% |
+| Leg press | ~25% | ~23% | 24% (knee 130 deg; 135 deg = 25%, knees too tight to the chest, kept 130) |
+
+- **Tempo pay:** `Gains.TempoScale = 1.15 / 1.05` (x1.095) on EXP per rep, coins per rep (with a carry so small coin values don't round away), trainer gains, candy-cane rep count. Long rep quests cut by ~1/1.095 (120->110, 200->180, 100->90 daily). Short quests (5-50), tutorial counts, Legend quests and 500/1000 rep titles left as they are. plate_pace_sim tables identical.
+- **Camera:** zoom = standing height (0.89 + 4.21 x BodyHeightScale) x 2.1 (phone 1.8), clamped 6-14, held 0.6 s with a token; front-first angle order (the camera picks the open angle most in front of the lifter). Phone: the plate strip now counts from 72% of the screen height (it floats above the bottom), so the lifter rises over it.
+- **Phone results (FOV 70):** 4'0" deadlift body 38% of the screen height at lockout, front view, above the strip; 7'0" 42%.
+- **Found:** the camera FOV stayed 38 after the intro cutscene (IntroCutscene fov 38) in one run: everything looked 2x zoomed. Not fixed here (reported). Leg press phone camera puts a plate in front of the lifter (follow-up).
+Frames: [[rom_frames_v3405.jpg]].

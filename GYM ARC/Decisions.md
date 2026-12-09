@@ -4384,3 +4384,12 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Decision 2:** the overhead plate is three lines with gaps: name + ★ title (0.63 studs) / rank wordmark (0.76) / ALTER n · crew (0.4); plate 9 x 1.97, bottom edge unchanged. Before, the rank art and ALTER shared one row and covered each other.
 - **Checked (Play):** ★5 save: LiftRank 4 with TOTAL 0, rows measured at y 0-16 / 18-38 / 41-51 px (no overlap, the rank art stays in its row); ★1 reset save: bronze ★1 / HEAVY HITTER / ALTER 15. Shots at ~6, 7, 16 and 35 studs: `Screenshots/2026-12-09 LEGEND bar titles ladder/10-13`. 0 errors.
 - **Don't:** put the rank art and the ALTER text on one row again.
+
+## 2026-12-09 rom-scale hold 3: slower reps pay the same per minute, deeper leg press, body-sized lift camera (saved v3405, NOT published)
+- **Decision:** rep = 0.45 up / 0.6 down / 0.1 hold (1.15 s); everything paid per rep x `Gains.TempoScale` (1.15/1.05): EXP (Gains.PerRep), coins (MachineService, with coinCarry), TrainerService.OnRep gains, Advent repsToCane. Long rep quests 120->110, 200->180, daily 100->90.
+- **Decision:** leg press knee bend 130 deg at the bottom (MachineClient; Studio tune attribute TestLegKnee) = 24% of height.
+- **Decision:** lift camera zoom from standing height x 2.1 (phone 1.8), 6-14 studs, held via a token; front-first angle sort; LiftFramingClient counts the phone plate strip from 72% height.
+- **Reason:** founder: the slower tempo must not cost progress per minute; 13-15% leg press read as a twitch; a 4'0" lifter was 16% of a phone screen and seen from behind.
+- **Where:** Config.Gains, MachineService, AdventService, Config.Quests, Config.DailyQuests, MachineClient (legpress pose + frameCamera), LiftFramingClient. Backups: ServerStorage.RomScale3_Before9Dec.
+- **Checked (Play):** 6 server reps paid 21-22 coins (carry works, no errors); plate_pace_sim unchanged; phone 4'0" body 38% front view above the strip; frame sheet rom_frames_v3405.jpg.
+- **Don't:** change rep timing again without changing TempoScale; push the leg press knee past 130 deg (knees hit the chest); short quests were left on purpose.
