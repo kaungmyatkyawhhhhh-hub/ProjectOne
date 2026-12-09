@@ -1,3 +1,6 @@
+## Now (10 Dec night): v3551 READY TO PUBLISH (owner away, publishes on return)
+Live = v3532. v3551 adds: EXP bank, slower look by proportions, one GUI scale, Shift Lock/Space-only/phone STOP, premium plates, plate gates = total EXP + x1.5 prices, NEXT card back, coins→Store, EXP leaderboards, coin packs fixed, auras restyle + EXCLUSIVE, PL details, North Star serpent/stand, tutorial text. Test list: [[2026-12-10 What to test (next version)]]. Rules: nobody Play-tests; no PC-control requests.
+
 ## Now (10 Dec): PUBLISHED v3532
 In it since v3506: plain machine camera, tap-anywhere reps (no STOP/REP), PL plate list + bottom-left card, reps pop / low-stamina pulse / plate click, Record Lift + Holly + Store links removed, ribbon flicker fixed, music normalised, short numbers (1T), join one-fade + windows built on first open, leaderboards never blank, full top bar while seated + no Posing Stage tile, endless stars (~10 min a star at any count).
 Next (building): EXP never resets (post-hof, EXP bank) -> slower muscle look by proportions, 100% at Alter 25 (north-star). Workers no longer Play-test; owner tests.

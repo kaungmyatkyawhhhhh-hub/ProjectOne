@@ -1,4 +1,6 @@
-# What to test in the next version (after v3532)
+# What to test in v3551 (READY TO PUBLISH)
+
+**Publish v3551 (the Studio's current save), then shut down all servers.** Everything since the live v3532 is in it: v3534 EXP bank, v3535 slower look, v3536 one GUI scale, v3537 machines, v3541 premium plates, v3543 plate gates, v3544 NEXT card + coins→Store, v3546 EXP leaderboards, v3547 coin packs, v3548 auras + EXCLUSIVE, v3549 PL details, v3550 North Star, v3551 tutorial text.
 
 Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fills in the version number when the last worker sets "ready to publish". Test on PC, laptop and phone.
 
@@ -44,5 +46,5 @@ Owner tests; workers and founder never Play-test (owner, 10 Dec). The founder fi
 ## PL GUI details (v3549)
 - [ ] Seated, PC + phone: every plate picture readable on its row (5 and 10 especially); x2 clear of 'LB'; star on Best; soft shine on the stamina bar; coins and LB count up; gold NEW PR after a record. Clean, not cluttered.
 
-## Tutorial (if the fixes make it in)
-- [ ] A fresh save: the tutorial says tap anywhere to rep, Space/STOP to leave; no REP/STOP/Record Lift text.
+## Tutorial (v3551)
+- [ ] A fresh save: tap anywhere to rep; the leave line says "press Space" on PC and "tap STOP" on phone; no REP / Record Lift text; growth lines point at height / rep flash / + numbers.
