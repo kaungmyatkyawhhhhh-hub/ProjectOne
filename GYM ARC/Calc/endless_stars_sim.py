@@ -1,0 +1,44 @@
+"""Endless LEGEND stars (10 Dec 2026, founder brief, design only). Owner: "it must not be ez. what is the requirements?"
+Driver: STAR POINTS = EXP you lift on machines AFTER becoming a Legend, counted WITHOUT your star bonus (so stars can't
+snowball stars), in the small shown unit (Muscles.Small), split into 6 equal group parts (Chest / Back / Arms /
+Shoulders / Core / Legs): a group's part only fills from that group's reps, so one cheap machine can't do it.
+Pace base = the calibrated number_curve_sim at Alter 15 (all muscles ~L880, plates owned on the 9 Dec alter ladder,
+best step 329.9 gains, Growth Spurt bonus 4.3 + trainers 0.3, quality 1.35, Gem Mine x2.5, alter x3.25,
+diminish 1/(1+L/50)). Assumption: the raw pace stays ~flat after Alter 15 (more plates / alters 16-25 up, diminish down).
+Run: python endless_stars_sim.py
+"""
+import math
+import number_curve_sim as S
+
+F = S.calibrate()
+L = 880
+xp_rep = 34 * S.TEMPO * 329.9 * (1 + (4.3 - 1) + 0.3) * S.Q * 2.5 * S.alter_bonus(15) / (1 + L / 50)
+REP_UNIT = 34 * S.TEMPO          # Muscles.RepUnitXp (same tempo as the sim) -> small unit
+per_muscle_hour = xp_rep * F * S.REPS_MIN * 60 / REP_UNIT
+R0 = per_muscle_hour * S.N_MUSCLES    # raw star points an hour, all 18 muscles (free, no star bonus)
+
+# hours of NORMAL play (free player, Alter-15 pace) from star N-1 to star N
+A, P = 0.15, 1.13
+def hours(n): return A * n ** P
+def need(n): return hours(n) * R0         # star points for star n
+
+TOP = 2.0 * 1.15 * 1.2   # 2x EXP pass, Pumped +15% forever, boosts ~1.2 part time (top player, counts: not a star bonus)
+FREE_DAY, TOP_DAY = 1.5, 4.0  # hours played a day
+def legend_bonus_new(n):  # proposed: +0.10 a star to 20, then +0.05
+    return 0 if n == 0 else 1.0 + 0.10 * (min(n, 20) - 1) + 0.05 * max(0, n - 20)
+def legend_bonus_now(n): return 0 if n == 0 else 1.0 + 0.10 * (n - 1)
+def v1(n): return 3.5 + 0.15 * (n - 10) if n >= 10 else None  # old reset-era floor
+
+print("Alter-15 pace: %.0f small EXP an hour per muscle, %.0f star points an hour (18 muscles, free)" % (per_muscle_hour, R0))
+print("star | points for this star | cum points | free h this star | free cum h | free days | top h this star | top cum days | bonus now -> new")
+cum, cumh = 0, 0
+rows = {}
+for n in range(12, 151):
+    cum += need(n); cumh += hours(n)
+    rows[n] = (need(n), cum, hours(n), cumh)
+for n in (12, 15, 20, 30, 50, 75, 100, 101, 150):
+    p, c, h, ch = rows[n]
+    print("%4d | %12s | %12s | %6.1f | %7.0f | %6.0f | %6.1f | %6.0f | x%.1f -> x%.1f" % (
+        n, S.fmt(p), S.fmt(c), h, ch, ch / FREE_DAY, h / TOP, ch / TOP / TOP_DAY, 1 + legend_bonus_now(n), 1 + legend_bonus_new(n)))
+print("old reset saves keep their floor: ★100 x%.1f, ★150 x%.1f (PerksV1)" % (1 + v1(100), 1 + v1(150)))
+print("★101 for a ★100 top player: %.1f h of play (%.1f days at %d h/day); free: %.0f h" % (hours(101) / TOP, hours(101) / TOP / TOP_DAY, TOP_DAY, hours(101)))
