@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (Store: red square by the AURAS tab) | Since: 2026-12-09 22:09 UTC | Status: WORKING | Doing: find + remove the Store red square | Then: lock free, go: plates
 Holder: north-star (stand head 1.4x + serpent size pinned, North Star path ring off, serpent yaw smoothing) | Since: 2026-12-10 UTC | Status: DONE | Saved v3558, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | lock free, go: ui-polish (it sets ready)
 Holder: gym-arc-make-the-plates (owner: premium plates no outline, lip = plate colour) | Since: 2026-12-09 22:03 UTC | Status: DONE (paused, waiting for renders; no Studio change) | Doing: premium prints without lip ring + icons; compile-check, save, ready
 Holder: north-star (look curve: spurt steps allow a 2% torso dip) | Since: 2026-12-10 UTC | Status: DONE | Saved v3557, Edit, Test* cleared, not published, compiles, not Play-tested (owner rule) | ready to publish
