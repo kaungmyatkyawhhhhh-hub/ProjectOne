@@ -1,0 +1,9 @@
+tier | coin price | old gate (main muscle EXP, top-bar units) | old gate met (min) | coins there (min) | NEW gate (top-bar total EXP)
+100 LB |         0 |    5.29K (L349) |    124 |    124 | 160K
+120 LB |      100K |    6.37K (L384) |    148 |    145 | 240K
+140 LB |      200K |    7.95K (L430) |    172 |    288 | 1.3M
+160 LB |      400K |    9.78K (L478) |    214 |    530 | 3.4M
+180 LB |      800K |    12.3K (L538) |    258 |    978 | 5.3M
+200 LB |      1.6M |    14.5K (L585) |    320 |   1819 | 7.7M
+220 LB |      3.2M |    17.5K (L643) |    367 |   3403 | 11M
+240 LB |      6.4M |    25.4K (L776) |    420 | never in 4000 min | -
