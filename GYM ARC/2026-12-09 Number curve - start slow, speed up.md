@@ -254,3 +254,28 @@ Each part: patch-file check → Play on a fresh save and on a GS6 save → phone
 - **Legends keep what they own.** Above L880, a plate step pays the max of the new ladder and the live 8 Dec formula (×1.9 a tier at its old gates). So a Hall of Fame / LEGEND save on big plates never gets less EXP a rep.
 
 **Order.** Fix A goes in my step-1 hold. Fix B waits for the owner's OK on the gates, then a full plate + alter pace re-sim (`plate_pace_sim.py` + this file) before building.
+
+### Fix B gate (founder approved Fix B at ×1.10, with the gate: no EXP/min or owned plate gets worse, and Alter 15 moves ≤ 15%)
+Source: `Calc/fixb_gate.py`; output in `fixb_gate_results.txt`.
+
+**The pay rule per step.** Step i pays the live 8 Dec gains (×1.9 a tier) once the muscle meets its OLD gate. Below that it pays the new ladder's gains, and it is usable from the NEW (lower) gate. The best liftable step is never under live.
+
+**Checks 1 and 2: no EXP/min or owned plate gets worse.**
+- **Every level 346-20,000, all tiers owned: new < old nowhere.**
+- Players in the alter cycle gain: ×1.10 at L380, ×1.36 at L600, ×1.52 at L880, ×1.02 at L1,700.
+- At L2,500 and above it is identical to live: ×1.00 at L5,000 / 13,111 / 18,058.
+- Owning fewer tiers: each step is usable from the lower of the two gates and pays the better of the met rules, so it is never worse.
+
+**`plate_pace_sim.py` re-run:** live (8 Dec AFTER: 240 LB in 76 min for the late player) is unchanged above L1,700. Below that the new ladder only adds. So that player is the same or faster.
+
+**Check 3: Alter 15 against TODAY** (live with the free 100 LB owned: Alter 15 at 440 min; no plates: 473 min). FADE ships in the same step, so it counts.
+
+| Gains a tier | Fix B only | FADE + Fix B |
+|---|---|---|
+| ×1.10 | −8.3% | **−16.2% ✗ (over 15%)** |
+| **×1.07** | −4.5% | **−12.4% ✓** |
+| ×1.05 | −1.7% | −9.6% |
+
+**→ Build ×1.07 a tier, not ×1.10.** ×1.10 only passes without FADE. 240 LB pays ×1.72 a rep on the ladder; legends keep ×1.9 a tier.
+
+The multiplier line shows `PLATE x1.7`, and each new tier flashes "GAINS x1.07!" (shown as "+7%").

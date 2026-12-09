@@ -43,7 +43,14 @@ print("  owning fewer tiers: each step's usable-from level is min(new, old) and 
 
 print("\n(3) Alter 15 vs today's live curve (FADE + Fix B together):")
 F = S.calibrate()
-base = dict(S.run(frac=F, minutes=700)[1])
+def run_old():   # TODAY: plate steps at their old gates with x1.9 (a save owning the tiers; Bronze is free)
+    old = S.step_gains
+    S.step_gains = lambda L, _o=old: _o(L) if L <= 346 else best_gains(L, 1.9, "old")
+    try: return dict(S.run(frac=F, minutes=700)[1])
+    finally: S.step_gains = old
+base = run_old()
+flat = dict(S.run(frac=F, minutes=700)[1])
+print("  live with plates owned: Alter 15 at %.0f min (no plates: %.0f)" % (base["Alter 15"], flat["Alter 15"]))
 def run_with(G, kw):
     old = S.step_gains
     S.step_gains = lambda L, _o=old: _o(L) if L <= 346 else best_gains(L, G, "new")

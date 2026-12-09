@@ -1,0 +1,25 @@
+(1)+(2) EXP a rep of the best liftable step, all tiers owned, old vs new (G = 1.10):
+  L346    old    153.9  new    153.9  x1.00
+  L380    old    153.9  new    169.3  x1.10
+  L450    old    169.9  new    194.6  x1.15
+  L600    old    187.5  new    255.2  x1.36
+  L880    old    217.4  new    329.9  x1.52
+  L1200   old    252.2  new    329.9  x1.31
+  L1700   old    322.8  new    329.9  x1.02
+  L2500   old    644.3  new    644.3  x1.00
+  L5000   old   2325.8  new   2325.8  x1.00
+  L13111  old  14452.9  new  14452.9  x1.00
+  L18058  old  26137.7  new  26137.7  x1.00
+  levels where new < old: none (346..20000)
+  owning fewer tiers: each step's usable-from level is min(new, old) and its pay max over the met gates -> never worse
+
+(3) Alter 15 vs today's live curve (FADE + Fix B together):
+  live with plates owned: Alter 15 at 440 min (no plates: 473)
+  x1.10 Fix B only    Alter 15  404 min (live  440):  -8.3%   Alter 1 52, Alter 2 134
+  x1.10 FADE + Fix B  Alter 15  369 min (live  440): -16.2%   Alter 1 42, Alter 2 99
+  x1.07 Fix B only    Alter 15  420 min (live  440):  -4.5%   Alter 1 52, Alter 2 134
+  x1.07 FADE + Fix B  Alter 15  385 min (live  440): -12.4%   Alter 1 42, Alter 2 99
+  x1.05 Fix B only    Alter 15  433 min (live  440):  -1.7%   Alter 1 52, Alter 2 134
+  x1.05 FADE + Fix B  Alter 15  398 min (live  440):  -9.6%   Alter 1 42, Alter 2 99
+  x1.00 Fix B only    Alter 15  440 min (live  440):  +0.0%   Alter 1 52, Alter 2 134
+  x1.00 FADE + Fix B  Alter 15  405 min (live  440):  -7.9%   Alter 1 42, Alter 2 99
