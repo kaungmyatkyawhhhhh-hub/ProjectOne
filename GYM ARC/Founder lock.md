@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (seated HUD details: reps pop, low-stamina pulse, plate pick click+nudge) | Since: 2026-12-09 19:14 UTC | Status: DONE | Saved v3527, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes)
+Holder: ui-polish (seated HUD details: reps pop, low-stamina pulse, plate pick click+nudge) | Since: 2026-12-09 19:14 UTC | Status: DONE | Saved v3527, Edit, Test* cleared, not published | lock free, go: gym-arc-loading (join-flash fix; it sets ready to publish)
 Holder: ui-polish (phones: plate list whole rows, Reps/LB space, all side buttons, big coins) | Since: 2026-12-09 18:57 UTC | Status: DONE | Saved v3524, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes)
 Holder: ui-polish (PL bottom-left card + Reps/LB text + LOAD BEST in list + Remove no-wrap) | Since: 2026-12-09 18:48 UTC | Status: DONE | Saved v3523, Edit, Test* cleared, not published | READY TO PUBLISH (founder publishes)
 Holder: winter-gyms (sound job: music -7 dB, warm EQ, dead-air guard, volume slider, title music) | Since: 2026-12-09 18:38 UTC | Status: DONE (~19:20 UTC) v3521 saved, Edit, Test* cleared, not published; lock free, go: ui-polish (one-line text fix, then it sets ready to publish) | Doing: did: Holly removed + music normalised
