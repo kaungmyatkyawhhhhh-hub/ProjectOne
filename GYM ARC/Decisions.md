@@ -4910,3 +4910,8 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Reason:** a tester said "sometimes the leaderboard doesnt load". The 6 Dec fix (retry 8/16/32/64 s, cache at server start, stream-in refill, 3 s safety loop) was still in place. The remaining blank cases were: a failed first read published `{}`, which looked "loaded but empty"; and a lost PlayerGui folder left a board with no gui for good.
 - **Checked:** live join on the published version: every Starter Gym board was filled within about 10 s. The new code is compile-checked only (owner rule: no worker Play tests). Founder's Play pass to do: join, check every board within 30 s, rejoin 3 times.
 - **Where:** ServerScriptService.Server.LeaderboardService (refresh, publishCache, lastDay); StarterPlayerScripts.WorldBoardsClient (ensureHolder, template, "Be the first!"). Backup: ServerStorage.Leaderboards_Before10Dec.
+
+## 10 Dec: EXP never resets at a Growth Spurt or Alter (owner idea, to build)
+- Decision: EXP keeps counting; each Growth Spurt / Alter goal becomes a cumulative total. Same time per stage as today; old saves converted on load. Built by post-hof after endless stars (plan first).
+- Reason: owner: "instead of reseting player exp when growth spurt, we should not reset and just make the next spurt goal higher and same with alters".
+- Also 10 Dec: endless stars at ~10 min a star (flat time at every count); slower muscle look, 100% only at Alter 25 (max alter is 25).
