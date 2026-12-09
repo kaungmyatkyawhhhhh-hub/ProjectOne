@@ -41,10 +41,16 @@ def card(name, col, fill=0.85):
     fig = big.crop((cx + side - side // 2, cy + side - side // 2, cx + side + side // 2, cy + side + side // 2)).resize((S, S), Image.LANCZOS)
     a = np.asarray(fig).astype(np.float32)[..., 3] / 255
     out = background(col)
+    # (round 3c) the glow fades out toward the edges (alpha), so the render melts into the card's own face colour
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32) / S
+    d = np.hypot((xx - 0.5) / 0.5, (yy - 0.47) / 0.53)
+    fade = np.clip((1.0 - d) / 0.45, 0, 1) ** 1.4
+    o = np.asarray(out).astype(np.float32); o[..., 3] = fade * 255
+    out = Image.fromarray(o.astype(np.uint8), "RGBA")
     halo = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(34))).astype(np.float32) / 255 * 0.55
     out = Image.alpha_composite(out, Image.fromarray(np.dstack([np.broadcast_to(np.array(col, np.float32), (S, S, 3)), halo * 255]).astype(np.uint8), "RGBA"))
     out = Image.alpha_composite(out, fig)
-    return out.convert("RGB")
+    return out
 
 if __name__ == "__main__":
     keys = sys.argv[1:] or list(COL)
