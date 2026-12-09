@@ -5313,3 +5313,8 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Where:** Config.DailyQuests, Config.Economy, DailyService, DailyClient, TrainerService (`Gift` `source` argument), TrainerClient (Gift toast). Backups are in `ServerStorage.Backup_Daily10Dec`.
 - **Checked:** anchors matched once, all 6 compile, and the self-check reads "Lift 500 LB total" / "Lift 45,000 LB total". Not Play-tested (owner rule).
 - **Don't:** add a separate quest panel or HUD chip (the right-column tracker already does this), or fix the day 7 trainer to one id (the rotation is the weekly reason to come back).
+
+## 10 Dec (late): gene roll prices (owner OK)
+- **Decision:** 1 roll 99 R$ / 3 rolls 249 R$ (unchanged), NEW 10 rolls 699 R$, coin roll 25,000 → 8,000 coins (parity: Huge 80,000 = 10 rolls, Large 25,000 ≈ 3). Coin-pack sizes stay fixed (29 Oct rule); if the revenue sim says sales drop, only the coin roll price goes up. Free rolls: 5 STARTER DNA after GS1, +1 every alter, +1 for all 3 daily quests.
+- **Reason:** owner: "arent people just gonna buy coin packs" → parity so neither path is cheaper per roll.
+- **Where:** gene rework, batch 3 (study: 2026-12-10 Gene rework - study + design.md).
