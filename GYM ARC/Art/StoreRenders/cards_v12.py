@@ -25,14 +25,17 @@ def bbox(a, thr=60):
 
 def card(name, col, fill=0.85):
     fig = cut(name)
-    A = np.asarray(fig)[..., 3]
-    body = A
-    if os.path.exists(f"{RAW}/{name}_bb.jpg") and os.path.exists(f"{RAW}/{name}_bb_solid"):
-        pass
-    x0, y0, x1, y1 = bbox(body)
-    h, w = y1 - y0, x1 - x0
-    side = int(max(h / fill, w / 0.96))
-    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2 + int(side * 0.02)
+    from cards_v8 import layer_body
+    solid = np.asarray(layer_body(name))[..., 3].copy()
+    solid[:HUD] = 0
+    # the subject's height from a centre band (side orbs / coins flying wide don't shrink him), ~85% of the card
+    W0 = solid.shape[1]; xs = np.where(solid.max(axis=0) > 60)[0]
+    mid = int(np.median(np.where(solid > 60)[1]))
+    band = solid.copy(); band[:, :max(0, mid - 190)] = 0; band[:, mid + 190:] = 0
+    x0, y0, x1, y1 = bbox(band)
+    h = y1 - y0
+    side = int(h / fill)
+    cx, cy = mid, (y0 + y1) // 2 + int(side * 0.02)
     big = Image.new("RGBA", (fig.width + 2 * side, fig.height + 2 * side), (0, 0, 0, 0))
     big.paste(fig, (side, side))
     fig = big.crop((cx + side - side // 2, cy + side - side // 2, cx + side + side // 2, cy + side + side // 2)).resize((S, S), Image.LANCZOS)
