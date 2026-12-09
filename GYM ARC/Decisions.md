@@ -4516,3 +4516,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Not checked:** 4'0" / 7'0" (the test save can't change height); the yard candy cane / tree camera is a different code path (free-walk camera), so it's left for after the publish.
 - **Where / backup:** StarterPlayerScripts.LiftFramingClient; ServerStorage.Hotfix_Before9Dec.LiftFramingClient.
 - **Don't:** compare a script's own last CameraOffset write with an exact 1e-4 match and then treat the whole value as another script's.
+
+## 9 Dec: B7b name tag over the spawn banner (dup-systems, v3445)
+- **Decision:** NameplateClient alone decides whether a plate shows. OwnTagClient (moments/cards/tag overlap) and OverheadTitleClient (close to camera) now only set the flags `OwnHidden` / `CloseHidden` on the plate, and NameplateClient reads them. Any other script that switches a plate on (e.g. the SocialClient arm-wrestle restore) gets the rules re-applied at once.
+- **Decision:** The board-cover test is a plain on-screen box overlap over the plate's full width, with no depth test. A board counts if its centre or any of 6 face points is in sight; a hit on a see-through part or on the board's own parent counts as in sight. The parent is NOT the top model, because ProGym's whole model made walls count.
+- **Reason:** in the v3433 replay "TINY" sat on CHRISTMAS. OwnTagClient switched the own plate back on after a moment, past "covered"; the depth test failed at angles; and one ray to the centre missed boards behind a garland.
+- **Checked:** Play: 13 spots round the banner with the camera behind the player, banner overlapping: plate hidden 13/13. 5 clear views: plate back 5/5. Console clean. Shot: banner clear at spawn.
