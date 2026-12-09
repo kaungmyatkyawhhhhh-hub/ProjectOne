@@ -4418,3 +4418,23 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **B3 roof itself:** the 7 Dec RoofCameraClient already holds the camera under the ceiling (y 13.4 under 16). A grid scan found no roof holes inside the gym.
 - **Don't:** test cover with the projected-corner box method again; give machine frame pieces names outside that list without adding the name.
 - **Left:** OHP (against the wall) is seen from the side with one rack post at the left edge; the leg press phone camera (plate in front) is still open.
+
+## 9 Dec: live bugs B4, B6, B7, B8 (dup-systems, v3421, not published)
+- **B4, players yanked onto machines (TutorialClient):**
+  - **Decision:** nothing moves a player unless they tap. The tutorial's slot steps no longer dash you there by themselves. The old last-slot dash put a kid walking to the Winter Yard on the Pull-Up Bar.
+  - **The picker:** "What will you train next?" no longer picks. After 15 s it closes ("Closes in Ns"). The machines still on offer glow, the GO button reads PICK A MUSCLE and opens it again, and sitting on a glowing machine yourself counts as the pick. A tapped card still dashes you there. The go step's 90 s timeout waits while the muscle is unpicked: it used to choose LEGS for the player.
+  - **Reason:** owner rule, "you only sit on a machine by your own tap".
+  - **Checked (Play, FreshPlayer):** the picker closed with no pick, the player moved 0 studs, and the line and button showed.
+  - **Not checked:** sitting on a glowing machine as the pick. MCP-fired reps left the client machine state stale, so the self-sit test couldn't run.
+- **B6, Mega Gift Lift approach (MegaLiftClient):**
+  - **Decision:** within 45 studs of the pad, while it waits (idle / join / lifting without you), the LIFT THE GIANT PRESENT panel shows STAND ON THE PAD and STARTS IN m:ss (idle time + Join). There's no LIFT button until it starts. It also shows in the quiet start, because the player walked up themselves.
+  - **Checked:** in Play, from the path.
+- **B7, name tags on the spawn banner (NameplateClient + tag BigBoard):**
+  - **Decision:** an overhead plate whose screen box touches a board tagged BigBoard is hidden until it's clear. The board must be within 80 studs and in line of sight (a raycast), and nearer than the plate.
+  - **Tagged:** 22 sign/banner boards that are 12+ studs wide. Containers, murals and painted walls are not tagged.
+  - **Don't:** tag wall-sized art: players stand in front of it all the time.
+  - **Checked:** in Play at the spawn, the CHRISTMAS STRONGMAN banner was clear.
+- **B8, plates on body-weight machines (PlateRack.perPlate):**
+  - **Decision:** only Bar machines get the plate strip. Stack machines (body-weight and stack) keep BW with - / +.
+  - **Checked:** in Play, the Crunch Bench showed BW with - / + and no strip.
+- **Seen, not fixed:** after the tutorial's auto-leave from the bench (with reps fired by MCP), the machine HUD's STOP stayed on screen and the next machine prompt didn't take. This may be a test artifact; check it with real taps.
