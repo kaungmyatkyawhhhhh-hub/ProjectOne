@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: lift-fx (station markers on ALL machines + double glowing white outline, floor + diamond) | Since: 2026-12-09 23:01 UTC | Status: WORKING | Doing: run Art/StationMarkers/patch_markers.luau in Edit, compile-check, save; then lock free, go: armwrestle-ui (it sets ready)
+Holder: lift-fx (station markers on ALL machines + double glowing white outline, floor + diamond) | Since: 2026-12-09 23:01 UTC | Status: DONE | Saved v3565, Edit, Test* clear, compile-checked, not Play-tested (owner rule), not published | lock free, go: armwrestle-ui (it sets ready to publish)
 Holder: ui-polish (player list opens while seated) | Since: 2026-12-09 23:00 UTC | Status: DONE | Saved v3564, Edit, not published | lock free, go: lift-vfx (it sets ready to publish)
 Holder: great-xmas-event (giant present celebration too loud) | Since: 2026-12-09 22:58 UTC | Status: DONE | Saved v3563, Edit, Test* clear, compiles, not Play-tested (owner rule), not published | lock free, go: ui-polish (leaderstats fix; it sets ready)
 Holder: machines (deadlift + barbell row look like pushing: make them a pull) | Since: 2026-12-09 22:18 UTC | Status: DONE (~22:57 UTC) v3562 saved, Edit, not published, compile-checked, not Play-tested (owner rule); lock free, go: great-xmas-event | Did: deadlift/row pull, bar never fades, picker equipped highlight + x1, AUTO TRAIN back, premium plate metal

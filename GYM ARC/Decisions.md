@@ -5181,3 +5181,16 @@ Owner: "new features = not always good. it can complicate the player or overstim
 - **Where:** MegaLiftClient burst() and the Paid handler.
 - **Checked:** compile only (no Play test, owner rule).
 - **Don't:** raise the XmasBells def (4). The Blizzard uses it too; scale it per call with opts.volume.
+
+## 2026-12-10: Station markers on every station + double glowing outline (lift-fx, v3565)
+- **Decision:**
+  - all 36 dumbbell spots get the full diamond (their main muscle), still DUMBBELLS / TRAIN;
+  - the HUD-band rule hides only the machine NAME; the diamond hides only when its own centre is in the band;
+  - the floor outline lies on the top visible surface (not the collidable floor);
+  - both markers are double white lines (inner 0.15, outer 0.6 transparency) plus a soft glow (diamond: the kit's ReadyGlow 9-slice; floor: a white fade band between the lines).
+- **Reason:** owner at the Incline Bench: "on some machines or exercises, it doesnt show up ... double white outline ... they have to glow too".
+- **Where:** StarterPlayerScripts.MachineSignsClient (patch: Art/StationMarkers/patch_markers.luau; diagnosis: Art/StationMarkers/README.md).
+- **Checked:** compile-checked in Edit; not Play-tested (owner rule).
+- **Don't:**
+  - give arm-wrestle tables a diamond (owner, 14 Oct);
+  - put the corner pieces of the lines in one plane (flicker).
