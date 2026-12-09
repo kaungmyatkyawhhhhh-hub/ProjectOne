@@ -179,8 +179,7 @@ rep([==[	if shown.alpha ~= before then setAlpha(shown.alpha) end]==], [==[	if sh
 
 -- compile check BEFORE writing: a temp ModuleScript that parses the whole patched source and returns at once
 local probe = Instance.new("ModuleScript")
-probe.Source = "do return {} end
-" .. s
+probe.Source = "do return {} end" .. string.char(10) .. s
 local okReq, err = pcall(require, probe)
 probe:Destroy()
 assert(okReq, "compile failed: " .. tostring(err))
