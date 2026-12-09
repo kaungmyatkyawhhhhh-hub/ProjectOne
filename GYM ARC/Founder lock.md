@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (serpent up/down smoothing + stand shows your avatar, waist 60%) | Since: 2026-12-10 UTC | Status: WORKING | Doing: DragonAura anchor smoothing, AuraStandClient viewer look, Mannequin hips (no Play, owner rule)
 Holder: ui-polish (PL seated HUD details: plate pictures, x2 slot, Best star, bar shine, NEW PR, count-ups) | Since: 2026-12-09 20:12 UTC | Status: DONE | Saved v3549, Edit, not published | lock free, go: north-star (it sets ready to publish)
 Holder: creator-hub-ids / create-products (coin packs: HUGE scales like the others, BEST VALUE on HUGE) | Since: 2026-12-09 20:09 UTC | Status: DONE | Saved v3547, Edit, not published, compile-checked, not Play-tested (owner rule) | lock free, go: winter-items-inv (founder: it sets ready to publish) | Did: Monetization.PackMinutes CoinsHuge = 580 (HUGE had none, so it stayed a fixed 80K)
 Holder: winter-items-inv (owner: AURAS tab new design + Gingerbread / Frost Titan / Zombie EXCLUSIVE) | Since: 2026-12-10 20:10 UTC | Status: DONE, saved v3548 (Edit, Test* clear, not published, compile-checked, not Play-tested; next: ui-polish PL-GUI pass, it sets ready) | Done: aura cards on the kit card, red EXCLUSIVE tag on the 3 skins
