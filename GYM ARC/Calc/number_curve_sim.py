@@ -32,6 +32,9 @@ def step_gains(L):
         if L >= lv: g = gg
     if L > 95: g = 8.2 * 1.15 ** min((L - 95) / 12, (346 - 95) / 12)
     return g
+KEEP = 0.25  # Config/Alters.KeepShare: an alter keeps 25% of each muscle's EXP (read 9 Dec)
+def coin_step(L):
+    return 2 + sum(1 for lv, _ in STARTER[2:] if L >= lv) + (max(0, int((min(L, 346) - 95) // 12)) if L > 95 else 0)
 def gym(L): return 2.5 if L >= 280 else 1.5 if L >= 200 else 1.25 if L >= 100 else 1.0
 def xp_to(L): return L * L + 19 * L
 
@@ -45,16 +48,17 @@ def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=Non
     gs_levels = gs_levels or [g for g, _ in GS]
     alter_levels = alter_levels or ALTERS
     L, t, spurts, alters = 0.0, 0.0, 0, 0
+    best, coins = 0.0, 0.0
     events, samples = [], {}
     marks = [0.05, 1, 2, 5, 10, 20, 30, 45, 60, 120, 240, 480]
     while t <= minutes + 1e-9:
         bonus = GS[spurts - 1][1] if spurts else 1.0
         total = 1 + (bonus - 1) + 0.3
-        dim = dim_fn(L) if dim_fn else 1 / (1 + L / dim_level) ** dim_pow
-        xp_rep = 34 * TEMPO * step_gains(L) * total * Q * gym(L) * alter_bonus(alters) * dim
+        dim = dim_fn(L) if dim_fn and alters == 0 else 1 / (1 + L / dim_level) ** dim_pow
+        xp_rep = 34 * TEMPO * step_gains(L) * total * Q * gym(best) * alter_bonus(alters) * dim
         for m in marks:
             if m not in samples and t >= m:
-                samples[m] = dict(L=L, spurts=spurts, alters=alters, xp_rep=xp_rep, exp=N_MUSCLES * xp_to(L) * EXP_PER_XP)
+                samples[m] = dict(L=L, spurts=spurts, alters=alters, xp_rep=xp_rep, exp=N_MUSCLES * xp_to(L) * EXP_PER_XP, coins=coins)
         gain = xp_rep * frac * REPS_MIN * dt   # typical muscle's xp this slice
         cap = gs_levels[spurts] if spurts < len(gs_levels) else math.inf
         # level from xp
@@ -62,8 +66,10 @@ def run(dim_level=50.0, dim_pow=1.0, gs_levels=None, alter_levels=None, frac=Non
         L = min((-19 + math.sqrt(361 + 4 * x)) / 2, cap)
         if spurts < len(gs_levels) and L >= gs_levels[spurts]:
             spurts += 1; events.append(("GS%d" % spurts, t))
-        while alters < len(alter_levels) and spurts == len(gs_levels) and L >= alter_levels[alters]:
+        best = max(best, L); coins += coin_step(L) * REPS_MIN * dt
+        if alters < len(alter_levels) and spurts == len(gs_levels) and L >= alter_levels[alters]:
             alters += 1; events.append(("Alter %d" % alters, t))
+            L = (-19 + math.sqrt(361 + 4 * KEEP * xp_to(L))) / 2   # the alter reset
         t += dt
     return samples, events
 
@@ -125,7 +131,7 @@ if __name__ == "__main__":
         stage = ("Alter %d" % r["alters"]) if r["alters"] else ("GS%d" % r["spurts"])
         print("  %6.2f  %6.1f  %-8s  %12s  %10.1f" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / first2))
 
-    print("\n--- FADE: softer only below L150, live curve again by L346; GS goals retuned to the same minutes ---")
+    print("\n--- FADE (before Alter 1 only): softer below L150, live curve by L346; GS goals retuned to the same minutes ---")
     def tune_fade():
         gs = [g for g, _ in GS]
         for k in range(len(gs)):
@@ -143,8 +149,10 @@ if __name__ == "__main__":
     s3, ev3 = run(dim_fn=fade_dim, gs_levels=gs3, frac=F)
     print("GS goals FADE", [round(g) for g in gs3])
     print("milestones FADE:", ", ".join("%s %.1f min" % e for e in ev3[:8]), "... Alter 15 %.0f min (NOW %.0f)" % (dict(ev3).get("Alter 15", -1), dict(ev).get("Alter 15", -1)))
+    print("alters NOW :", ", ".join("%s %.0f" % e for e in ev if e[0].startswith("Alter")))
+    print("alters FADE:", ", ".join("%s %.0f" % e for e in ev3 if e[0].startswith("Alter")))
     for m in sorted(s3):
         r = s3[m]
         stage = ("Alter %d" % r["alters"]) if r["alters"] else ("GS%d" % r["spurts"])
-        print("  %6.2f  %6.1f  %-8s  %12s  %10.1f   (NOW %s)" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / s3[0.05]["xp_rep"], fmt(s[m]["xp_rep"] * EXP_PER_XP)))
+        print("  %6.2f  %6.1f  %-8s  %12s  %10.1f   (NOW %s)  coins %s (NOW %s)" % (m, r["L"], stage, fmt(r["xp_rep"] * EXP_PER_XP), r["xp_rep"] / s3[0.05]["xp_rep"], fmt(s[m]["xp_rep"] * EXP_PER_XP), fmt(r["coins"]), fmt(s[m]["coins"])))
     print("dim at L346: NOW %.4f FADE %.4f (plates start here: identical)" % (1 / (1 + 346 / 50), fade_dim(346)))
