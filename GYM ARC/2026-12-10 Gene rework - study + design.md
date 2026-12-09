@@ -177,4 +177,4 @@ The new list is a bit less generous on average and never punishes. Every pace si
 **Revenue check before building:**
 - Run the revenue sim (robux-revenue-sim) with free supply ~3/h against today's ~0.8/h.
 - A pure "more free = fewer sales" read would cut sales. The 14 Oct history says the opposite (sales were high when rolls were plenty).
-- If the sim disagrees, first raise #3 above 8,000 together with the coin-pack sizes (keep the parity). Keep #1 and #2: they are the habit.
+- If the sim disagrees, raise ONLY the coin roll price (#3) above 8,000. The coin-pack sizes are fixed (owner rule, 29 Oct: "make the coins fixed values") and never change; the packs then simply buy fewer rolls, which is fine. Keep #1 and #2: they are the habit.
