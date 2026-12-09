@@ -4352,3 +4352,29 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** MachineClient (FEEL.Press, bars.kitScale, BenchPress, BarbellRow, lift camera fit), LiftFramingClient (freeBottom / currentUp). Backup: ServerStorage.RomScale2_Before9Dec.
 - **Checked:** Play 4'0" / 7'0": bench 23/24, deadlift 27/27, row 21/27, curl 29/32, squat 25/25, OHP 29/31. Frame sheet GYM ARC/Research/rom_2026-12-09/rom_frames_v3394.jpg.
 - **Don't:** shrink the bench bar clearance further (it touches the chest now); raise the drive past ~0.5 s without the economy check (each 0.1 s = ~9% fewer reps a minute).
+
+## 9 Dec 2026: One popup at a time, the shared moment gate + DUMBBELLS sign + phone strip glass (ui-polish, saved v3399, NOT published)
+- **Decision:** every popup that opens by itself takes a turn in `UIBus.ClaimMoment` / `MomentFree`. That means one at a time, 1.5 s after the screen goes calm, and never from a sit until the first rep (+2 s after rep 1 of each set).
+  - Wired in: CANDY CANES!, the trainer gifts' roll, BODY ALTER READY, FREE ROLL, the chapter tip arrow, RANK UP, Dex's guide box, and THE RUNWAY / streak / gym banner (their first show).
+  - A small kit card, a Dex tip, a gated top card or the RANK UP screen counts as busy.
+  - After its 120 s cap a popup still never opens over another one, and never skips the gap.
+  - Also: the dumbbell / arm-wrestle world label is plain outlined gold words (no pill), smaller, 2 studs higher, with a 0.75 s fade. On phone the plate strip's glass is lighter and 8 px shorter (chips unchanged).
+- **Reason:**
+  - Founder (shot 14): the trainer roll + CANDY CANES + BODY ALTER opened together.
+  - The overstimulated-kid run on a late save found more: THE RUNWAY beside the tip arrow, RANK UP 0.3 s after the alter, and a 7 s pile-up (roll + Benny + Dex + CANDY CANES) when an old 120 s cap ran out.
+  - The DUMBBELLS pill broke the kit rule. The phone strip covered the lifter's legs.
+- **Where:**
+  - UIBus (end of module + TopClaim)
+  - AdventClient, TrainerClient, ProgressClient, RollNowClient, ChapterTipsClient, LiftRankClient, GuideClient
+  - MachineSignsClient, PlateRack
+  - Studio-only player attribute `GateWhy`
+  - Note: GYM ARC/Research/2026-12-09 Overstimulated-kid check - moment gate (late save).md
+- **Checked:**
+  - 4 Play runs, phone 844, late save (AFK kid and reading kid). The last run had nothing stacked.
+  - Kid model: overload 6.2 s → 0 s per kid; KEY popups missed 100% → 0% (RANK UP 12% for the slowest readers).
+  - Console clean. Shots in Art/UIPolish/moment_gate_9dec.
+- **Don't:**
+  - Open a new self-opening popup without `UIBus.ClaimMoment` (or `MomentFree` + `TakeMoment`).
+  - Put a long-lived card (a countdown, an event chip) in `UIBus.GatedTop`: it would hold the gate shut.
+  - Bring back a pill plate behind world labels.
+- **Open (toast lane):** KEY toasts are too short for 7-year-olds. "FILL EVERY MUSCLE GROUP TO GROW" shows 1.2 s and "CHAPTER 1 · Beat Benny…" 1.9 s.

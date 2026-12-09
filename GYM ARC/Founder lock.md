@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ui-polish (popup moment gate, DUMBBELLS sign, phone strip glass) | Since: 2026-12-09 06:40 UTC | Status: WORKING | Doing: patch UIBus/Advent/Trainer/Progress/MachineSigns/PlateRack, test, overstimulated-kid check late save
+Holder: ui-polish (popup moment gate, DUMBBELLS sign, phone strip glass) | Since: 2026-12-09 06:40 UTC | Status: DONE (~07:17 UTC) (lock free, go: post-hof) | Did: saved v3399, Edit mode, Test*/FreshPlayer cleared, not published | patch UIBus/Advent/Trainer/Progress/MachineSigns/PlateRack, test, overstimulated-kid check late save
 Holder: rom-scale (founder: bench>=23 row>=20 curl>=22 deadlift>=26, tempo) | Since: 2026-12-09 06:19 UTC | Status: DONE (~06:45 UTC) (lock free, go: ui-polish) | Did: full-range reps at every size, saved v3394, Edit, Test* cleared, not published
 Holder: post-hof (LEGEND bar + titles + ladder) | Since: 2026-12-09 06:04 UTC | Status: DONE | Doing: saved v3389, Edit, Test* cleared, pedestal mock removed, not published. Next: gym-arc-rework-the-old-a
 Holder: store-pass-hero (store art r4: upload set + swap ids + card fill) | Since: 2026-12-09 05:56 UTC | Status: DONE (~06:03 UTC) (lock free, go: post-hof) | Did: 21 round-4 pieces uploaded from alt (no 403), ids swapped (ShopIcons, AURA_CARD/ANIME/ANIME9G, SKIN_CARD), render passes fill their cards + big left panel; Play-checked PC + phone, saved v3385, Edit, Test* cleared, not published
