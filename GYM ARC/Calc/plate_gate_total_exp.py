@@ -18,7 +18,10 @@ import math
 import number_curve_sim as N
 
 UNIT_BIG = (34 * 0.75 / 1.05) * 98.04        # big EXP per shown (small) EXP
-PRICES = [0, 100e3, 200e3, 400e3, 800e3, 1.6e6, 3.2e6, 6.4e6]
+PRICES_OLD = [0, 100e3, 200e3, 400e3, 800e3, 1.6e6, 3.2e6, 6.4e6]
+# (10 Dec, founder) x1.5 a tier from 120 LB; gates = the top-bar EXP when the coins arrive, x0.85 (coins the sim leaves out)
+PRICES = [0, 100e3, 150e3, 225e3, 340e3, 510e3, 760e3, 1.14e6]
+GATE_SHARE = 0.85
 NAMES = ["100", "120", "140", "160", "180", "200", "220", "240"]
 LADDER = [346, 380, 426, 473, 534, 581, 632, 767, 880]
 def gate_level(k):   # PlateTiers.Gate(k, 1), k = 1..8
@@ -79,6 +82,6 @@ if __name__ == "__main__":
     for k in range(1, 9):
         o = old_t.get(k); c = coin_t.get(k)
         og = small(shown(gate_level(k)))
-        new = nice(c[1]) if c else float("nan")
+        new = nice(c[1] * GATE_SHARE) if c else float("nan")
         print("%3s LB | %9s | %8s (L%d) | %6.0f | %6s | %s" % (NAMES[k - 1], fmt(PRICES[k - 1]), fmt(og), gate_level(k),
               o[0] if o else -1, ("%.0f" % c[0]) if c else "never in 4000 min", fmt(new) if c else "-"))
