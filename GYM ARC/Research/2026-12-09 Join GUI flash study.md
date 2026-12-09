@@ -3,7 +3,7 @@ tags: [gymarc, bug, loading]
 created: 2026-12-09
 ---
 # Join GUI flash (owner live, 9 Dec): "at the start, all the GUI's load for like a second"
-Status: code study done offline; the capture and fix run in batch 2 (founder lock order). MASTER list STEP 0 item.
+Status: **fixed in v3453** (saved, not published). Before/after strip: `Research/join_flash_2026-12-09/before_after_strip.jpg`.
 
 ## What can draw before the hand-off (from the code, v34xx)
 1. **Roblox's own player list, toolbar and chat over our loading screen (main suspect).** CoreGui draws above every PlayerGui screen, our cover (DisplayOrder 100) included. The player list is switched off only in `LeaderboardClient` and the toolbar only in `HotbarClient`, *after* each has required Theme / Kit / TopBar / HudBottom (the biggest modules). Until then, on PC, Roblox's player list (top right), toolbar (bottom) and chat (top left) sit on top of the cover. On a phone the chat icon and toolbar show. Nothing switches them off from ReplicatedFirst.
@@ -14,5 +14,29 @@ Status: code study done offline; the capture and fix run in batch 2 (founder loc
 ## Batch 2 plan (founder lock order)
 1. Lock. Run `Patches/2026-12-09 Join flash probe (Studio-only logger).luau` (adds ReplicatedFirst.JoinFlashProbe: per-frame change log `[JoinProbe] t=`, covering every ScreenGui, the CoreGui types, the cover, and the join attributes).
 2. BEFORE: Play at 844x390 (TestPhoneSize) and at PC size, pressing SKIP + PLAY at 0.5 s, 1 s and 3 s. `video_capture` the first ~6 s, then read the `[JoinProbe]` log. Build a frame strip.
-3. Apply `Patches/2026-12-09 Join GUI flash - CoreGui off under the cover (untested).luau` (backup ServerStorage.LoadingScreen_Before9DecFlash). If the probe shows #2: GuiGuard waits ~0.6 s after the join before releasing, so a join window gets the screen first.
+3. Apply `Patches/2026-12-09 Join GUI flash + SKIP cover (applied v3453).luau` (backup ServerStorage.LoadingScreen_Before9DecFlash). If the probe shows #2: GuiGuard waits ~0.6 s after the join before releasing, so a join window gets the screen first.
 4. AFTER: same captures, then a before|after strip. Remove the probe, clear Test* attributes, Edit, save, release. The founder publishes.
+
+## Batch 2 result (9 Dec, v3450 → v3453)
+**BEFORE (v3450, SKIP+PLAY at 0.5 s, probe log + video):**
+- The cover faded at MenuReady + 0.1 s. Then ~0.2-0.5 s of bare world.
+- Then the HUD came on area by area (top bar 0.5 s after the rest), GO TO BENNY jumped down, the Coach Dex icon was a blank blue square, and the boost slots were empty.
+- The HUD icons (HudIconsLoaded) arrived ~4 s AFTER the HUD showed.
+- SKIP's kit button face stayed as a blank blue rectangle while its word faded (fadeOut didn't fade ImageButtons).
+- Studio can't show the CoreGui flash (its first frame comes after all scripts load), but the code shows it for live joins.
+
+**Fix (LoadingScreen + GuiGuard):**
+- Player list and toolbar off from frame 1; chat and emotes off under the cover (probe: Chat/Emotes false at the first frame, back at LoadingDone).
+- `fadeOut` waits for `uiReady()`, max 6 s, with "GETTING THE GYM READY..." on the step line.
+- After a SKIP the picture stays (no separate reveal). `HudUnderCover` lets GuiGuard release the HUD under the picture, and after ~0.65 s ONE fade shows the world and the finished HUD.
+- ImageButtons fade with the cover.
+
+**AFTER (v3453):**
+| case | cover held after PLAY (LoadUiWait) | result |
+|---|---|---|
+| SKIP+PLAY at 0.5 s, PC | 4.5 s | picture → one fade → full HUD, icons in |
+| SKIP+PLAY at 3 s, phone 844x390 | 3.9 s | "GETTING THE GYM READY..." → one fade |
+| normal PLAY after the live map, PC | 1.8 s | unchanged path (MenuClient swoop + ease), icons in; Chat back, PlayerList off, MenuScreen/MenuBackground stay off (post-hof guard kept) |
+
+1 s wasn't run separately: in Studio, 0.5 / 1 / 3 s all land before MenuReady (~5.5 s after the first frame), so they take the same path.
+Watch live: the LoadUiWait values (Studio's icon load is slow; a live phone may be faster or slower, capped at 6 s).

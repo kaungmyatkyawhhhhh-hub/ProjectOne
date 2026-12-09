@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: loading-screen (batch 2: join GUI flash + SKIP cover) | Since: 2026-12-09 11:04 UTC | Status: WORKING | Doing: probe + before/after captures, patch LoadingScreen (CoreGui off under cover, cover waits for UI ready)
+Holder: loading-screen (batch 2: join GUI flash + SKIP cover) | Since: 2026-12-09 11:04 UTC | Status: DONE (~11:13 UTC) v3453 saved, Edit, Test* cleared, probe removed, not published; lock free, go: great-xmas-event | Did: cover waits for UI ready + HUD under the picture after SKIP, one fade; Roblox list/toolbar/chat off under the cover
 Holder: post-hof (pre-publish check of step 1 on v3447) | Since: 2026-12-09 10:56 UTC | Status: DONE | Doing: v3450 saved, Edit, Test* cleared, not published. Fixed blocker: new players' taps eaten by MenuBackground after the intro (REP did nothing). lock free, go: loading-screen (batch 2)
 Holder: machines (62/61% fix: one goal % source, floor) | Since: 2026-12-09 10:51 UTC | Status: DONE (~10:56 UTC) v3447 saved, Edit, Test* cleared, not published; hotfix in, lock free, go: post-hof (pre-publish check) | Did: one goal % source (GrowthSpurts.Share), floor everywhere: Physique rows/big/NEXT, HUD strip, Road, GrowthBar, Tour, tutorial card
 Holder: dup-systems (B7b name tag over spawn banner) | Since: 2026-12-09 10:45 UTC | Status: DONE (v3445 saved, Edit, Test* cleared, not published; lock free, go: machine-weight-card) | Did: NameplateClient owns Enabled (OwnHidden/CloseHidden flags), overlap test without depth, lenient sight

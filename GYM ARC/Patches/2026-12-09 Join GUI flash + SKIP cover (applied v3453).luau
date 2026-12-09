@@ -85,20 +85,64 @@ end
 local function fadeOut()
 	if done then return end
 	done = true
-	if not uiReady() then
-		for _, item in ipairs(gui:GetDescendants()) do
-			if item.Name == "Play" or item.Name == "Skip" then
-				if item:IsA("GuiObject") then item.Visible = false end
-			end
+	for _, item in ipairs(gui:GetDescendants()) do
+		if item.Name == "Play" or item.Name == "Skip" then
+			if item:IsA("GuiObject") then item.Visible = false end
 		end
+	end
+	if not uiReady() then
+		-- (the wait can be seconds on a slow phone: the step line says so, so the picture never looks frozen)
+		lineOverride = "GETTING THE GYM READY..."
+		local statusLine = root:FindFirstChild("Status")
+		if statusLine then statusLine.Visible = true end
 		local waitStart = os.clock()
 		while gui.Parent and not uiReady() and os.clock() - waitStart < UI_WAIT do task.wait(0.05) end
 		player:SetAttribute("LoadUiWait", os.clock() - waitStart) -- (timing check: how long the cover held after PLAY)
 	end
+	-- (9 Dec batch 2 capture: after an early SKIP the HUD came on 0.2-0.5 s AFTER the cover had gone, area by area, a
+	-- button jumping, the icons blank) when the picture still covers the screen (PLAY before the live map was shown) the
+	-- HUD is switched on UNDER it (GuiGuard: HudUnderCover), gets ~0.65 s to ease in and lay out, then the picture and
+	-- the HUD's finished screen meet in ONE fade
+	if not worldShown and gui.Parent then
+		player:SetAttribute("HudUnderCover", true)
+		local hudWait = os.clock()
+		while gui.Parent and os.clock() - hudWait < 1 do
+			local mainHud = playerGui:FindFirstChild("MainHud")
+			if mainHud and mainHud:IsA("ScreenGui") and mainHud.Enabled then break end
+			task.wait(0.05)
+		end
+		task.wait(0.65)
+	end
 	player:SetAttribute("LoadingDone", true)
 	coreGiveBack() -- (9 Dec) the chat / emote menu back as the cover fades
 ]===])
+-- PLAY pressed before the live map was ready (a SKIP): the picture stays until fadeOut, no separate reveal
+rep([===[function revealWorld()
+	if worldShown then return end
+]===], [===[function revealWorld()
+	if worldShown then return end
+	if player:GetAttribute("PlayPressed") then return end -- (9 Dec: after a SKIP the picture stays and goes in fadeOut's one fade)
+]===])
+-- the kit SKIP / PLAY are ImageButtons: they fade too (9 Dec capture: SKIP's blue face stayed after its word had gone)
+rep([===[		elseif item:IsA("ImageLabel") then
+			TweenService:Create(item, info, { ImageTransparency = 1 }):Play()
+		elseif item:IsA("Frame") and item.BackgroundTransparency < 1 then]===], [===[		elseif item:IsA("ImageLabel") or item:IsA("ImageButton") then
+			TweenService:Create(item, info, { ImageTransparency = 1, BackgroundTransparency = 1 }):Play()
+		elseif item:IsA("Frame") and item.BackgroundTransparency < 1 then]===])
 local fn, err = loadstring(src)
 assert(fn, "compile: " .. tostring(err))
 SES:UpdateSourceAsync(scr, function() return src end)
+-- ReplicatedFirst.GuiGuard: the join counts as finished while the cover is still up once it says HudUnderCover
+local gg = game.ReplicatedFirst.GuiGuard
+local gsrc = SES:GetEditorSource(gg)
+if not game:GetService("ServerStorage"):FindFirstChild("GuiGuard_Before9DecFlash") then
+	local b = Instance.new("StringValue") b.Name = "GuiGuard_Before9DecFlash" b.Value = gsrc b.Parent = game:GetService("ServerStorage")
+end
+local o = [=[	if introPending == nil or on("LoadingScreen") then return false end]=]
+local a1, b1 = string.find(gsrc, o, 1, true)
+assert(a1 and not string.find(gsrc, o, b1 + 1, true), "GuiGuard anchor")
+gsrc = string.sub(gsrc, 1, a1 - 1) .. [=[	-- (9 Dec) after a SKIP the loading screen keeps its picture up while the HUD comes on under it (HudUnderCover)
+	if introPending == nil or (on("LoadingScreen") and not player:GetAttribute("HudUnderCover")) then return false end]=] .. string.sub(gsrc, b1 + 1)
+assert(loadstring(gsrc), "GuiGuard compile")
+SES:UpdateSourceAsync(gg, function() return gsrc end)
 print("patch_flash applied")

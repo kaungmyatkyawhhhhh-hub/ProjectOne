@@ -24,7 +24,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [x] Plate picker shows on body-weight machines (Crunch, Pull-Up) (v3421: BW machines keep - / +, no plate strip)
 - [x] Mega Gift Lift: no prompt/timer/meter on walk-up → walk-up panel + a ProximityPrompt at 8-10 studs (v3421 panel within 45 studs; v3429 kit JOIN GIFT LIFT prompt, 9 studs, 22 studs out on the path, E puts you on the pad, off while on the pad)
 - [ ] STOP button stuck on screen after the tutorial set (founder found)
-- [ ] GUI flash on join (worst after SKIP): HUD/windows show for ~1 s before/between the loading screen and the title, or images pop in blank (owner, 9 Dec live). Fix: every game ScreenGui hidden until the loading screen hands off; the cover stays until the HUD is built + kit images preloaded, then one fade (loading-screen worker, batch 2)
+- [x] GUI flash on join (worst after SKIP): HUD/windows show for ~1 s before/between the loading screen and the title, or images pop in blank (owner, 9 Dec live). Fix: every game ScreenGui hidden until the loading screen hands off; the cover stays until the HUD is built + kit images preloaded, then one fade (v3453: cover holds until the HUD is built + icons in, HUD switched on under the picture after a SKIP, ONE fade; Roblox list/toolbar/chat off under the cover; strip Research/join_flash_2026-12-09/)
 - [x] Thin Christmas decor pushing the camera (v3424: 120 thin StarterGym.Xmas parts CanQuery off)
 **Small live details**
 - [x] A floating black diamond-plate slab in the air near the crunch/pull-up corner (v3429: it was a ceiling duct seen from a camera at ceiling height, hanging 0.6 below the ceiling; all 6 ducts now flush, straps re-banded, MapAudit Structure/Showroom clean)
