@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: post-hof (nameplate 3 lines + legend rank floor) | Since: 2026-12-09 07:17 UTC | Status: WORKING | Doing: apply nameplate patch, test 3 distances, save
+Holder: post-hof (nameplate 3 lines + legend rank floor) | Since: 2026-12-09 07:17 UTC | Status: DONE | Doing: saved v3401, Edit, Test* cleared, not published. Next: gym-arc-rework-the-old-a
 Holder: ui-polish (popup moment gate, DUMBBELLS sign, phone strip glass) | Since: 2026-12-09 06:40 UTC | Status: DONE (~07:17 UTC) (lock free, go: post-hof) | Did: saved v3399, Edit mode, Test*/FreshPlayer cleared, not published | patch UIBus/Advent/Trainer/Progress/MachineSigns/PlateRack, test, overstimulated-kid check late save
 Holder: rom-scale (founder: bench>=23 row>=20 curl>=22 deadlift>=26, tempo) | Since: 2026-12-09 06:19 UTC | Status: DONE (~06:45 UTC) (lock free, go: ui-polish) | Did: full-range reps at every size, saved v3394, Edit, Test* cleared, not published
 Holder: post-hof (LEGEND bar + titles + ladder) | Since: 2026-12-09 06:04 UTC | Status: DONE | Doing: saved v3389, Edit, Test* cleared, pedestal mock removed, not published. Next: gym-arc-rework-the-old-a

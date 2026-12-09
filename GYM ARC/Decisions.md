@@ -4378,3 +4378,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - Put a long-lived card (a countdown, an event chip) in `UIBus.GatedTop`: it would hold the gate shut.
   - Bring back a pill plate behind world labels.
 - **Open (toast lane):** KEY toasts are too short for 7-year-olds. "FILL EVERY MUSCLE GROUP TO GROW" shows 1.2 s and "CHAPTER 1 · Beat Benny…" 1.9 s.
+
+## 2026-12-09 post-hof: overhead tag in 3 lines + a LEGEND never reads TINY (founder, on v3389 shot 2; saved v3401, NOT published)
+- **Decision 1:** a save with a Hall of Fame star shows at least lift rank 4, HEAVY HITTER (HallOfFame.LegendRankFloor; 755 lb = what the 7'0" body takes), in LiftRankService.publish (the rank and its buff). TINY on the v3389 shot was the Studio test save having no lift records; a real reset save kept its records (EnterHallOfFameV1 never touched data.machines), so nothing else needed restoring.
+- **Decision 2:** the overhead plate is three lines with gaps: name + ★ title (0.63 studs) / rank wordmark (0.76) / ALTER n · crew (0.4); plate 9 x 1.97, bottom edge unchanged. Before, the rank art and ALTER shared one row and covered each other.
+- **Checked (Play):** ★5 save: LiftRank 4 with TOTAL 0, rows measured at y 0-16 / 18-38 / 41-51 px (no overlap, the rank art stays in its row); ★1 reset save: bronze ★1 / HEAVY HITTER / ALTER 15. Shots at ~6, 7, 16 and 35 studs: `Screenshots/2026-12-09 LEGEND bar titles ladder/10-13`. 0 errors.
+- **Don't:** put the rank art and the ALTER text on one row again.
