@@ -5302,3 +5302,14 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Decision:** new events Invite_Opened, Invite_Sent (value = friends invited, from SocialService.GameInvitePromptClosed), Invite_Joined (FriendService when an invite counts). ActionService handler `InviteEvent` (3 s throttle).
   **Checked:** compile-checked all 6 scripts; anchors matched once; not Play-tested (owner rule).
   **Don't:** put the card back in the top toast lane or show it on a machine. Read after publish: Offer_Shown/Tapped_GymBuddy, Invite_Opened/Sent/Joined, co-play days.
+
+## 10 Dec: Daily quests + day 7 trainer (Boredom study fix #5), saved v3575, not published
+- **Decision:** extend the existing daily quests and 7-day login streak; no second system, no new panel, no new popup in the first 3 min.
+  - New quest "Lift N LB total" (type `liftLb`: rep weight added up). Its target is ~13x the Ranks TOTAL, 2 significant digits, at least 500 LB, saved per entry (`entry.target`).
+  - Day 7 also gives an EPIC trainer, a new one each week: Coach Rex, Carla Chalk, Sunny Marino, Champ Marcus in turn by `stats.loginWeeks` (`Economy.WeekTrainer`). It goes through `TrainerService.Gift(..., "Streak")`, whose toast says "DAY 7 TRAINER!".
+  - The day 7 tile shows that trainer's portrait. The rules line reads "DAY 7: A NEW EPIC TRAINER EVERY WEEK!".
+  - The streak tiles lose their code-drawn pieces (owner UI rule): the DNA "+1" pill and the TODAY plate become outlined text, and the check circle becomes the check icon alone.
+- **Reason:** D1 and days 2-7 are the ranking signals (study fix #5). A fixed LB goal would take 2 reps for a late player and 400 for a new one. A trainer is the reward kids care about most.
+- **Where:** Config.DailyQuests, Config.Economy, DailyService, DailyClient, TrainerService (`Gift` `source` argument), TrainerClient (Gift toast). Backups are in `ServerStorage.Backup_Daily10Dec`.
+- **Checked:** anchors matched once, all 6 compile, and the self-check reads "Lift 500 LB total" / "Lift 45,000 LB total". Not Play-tested (owner rule).
+- **Don't:** add a separate quest panel or HUD chip (the right-column tracker already does this), or fix the day 7 trainer to one id (the rotation is the weekly reason to come back).

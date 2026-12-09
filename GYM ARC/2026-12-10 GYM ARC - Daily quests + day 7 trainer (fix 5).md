@@ -1,7 +1,7 @@
 ---
 date: 2026-12-10
 tags: [gymarc, retention, quests, founder]
-status: patch ready offline, not applied (waits for the Founder's batch order)
+status: applied, saved v3575 (batch 2), not published
 ---
 # Daily quests + day 7 trainer (Boredom study fix #5)
 
