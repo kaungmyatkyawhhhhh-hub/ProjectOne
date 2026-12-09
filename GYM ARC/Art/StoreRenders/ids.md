@@ -48,3 +48,11 @@ Code (StoreClient): skin items carry `heroBleed`, so the tapped panel shows the 
 
 Revert: put the anime ids (third column of the first table) back in ANIME / ANIME9G / AURA_CARD.
 Shots: `Screenshots/2026-12-09 store real renders/sheet_r2_auras_pc.jpg`, `sheet_r2_skins_pc.jpg`, `sheet_r2_phone.jpg`, `r2_*_phone_844x390.jpg`.
+
+## Round 3 (slot 16, 9 Dec): STOPPED, account moderated mid-upload, nothing saved
+At ~03:10 UTC an upload returned 403 "User is moderated" and Studio dropped the GYM ARC place (MCP: no place open). The edits below were made in Studio but NOT saved (v3342 is the last save, by the founder):
+- StoreClient: AURA_CARD / ANIME / ANIME9G -> the v10 tight crops (Inferno 115523417007247, BloodMoon 129593926840948, Void 89903993132727, Neon 72562123305539, Galaxy 131671386536705, Royal 137698215042060, NorthStar 93607477259432). Revert = the round-2 ids above.
+- StoreClient: unsold skin foot "SOON" -> "EXCLUSIVE", panel button "Soon" -> "Exclusive".
+- SkinsPanel: ruleOf "Coming soon" -> "EXCLUSIVE"; whereOf -> "Exclusive to the Christmas event: get it with Candy Canes." (unlock Xmas) / "Exclusive to the <event> event." / "Exclusive: not sold in the store."
+Uploaded, not wired yet (Config.UI.ShopIcons, old ids there = revert): pass_bundle_auto_2x 102640125832023 (old 115559130513358), pass_auto_rep 118322981429415 (old 136706206556784), pass_pumped 97439673282842 (old 102915509520376), pass_2x_exp 70933601519994 (old 83274598928869), pass_2x_coins 80981569092933 (old 126275603398375), pass_aura_pack 91967748494138 (old 104612747206941).
+Not uploaded (moderation): pass11_HolidayPass, pass11_VIP, boost11_StarterPack, boost11_PremiumPack, card11_skin_* (all in out7/, made by cards_v11.py from raw7/P_*, B_*, S10_*).
