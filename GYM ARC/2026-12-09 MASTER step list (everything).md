@@ -66,8 +66,10 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
   - ✅ Loading: starts on our loading screen (height bar 4'0"→7'0", "LOADING THE GYM…"), SKIP appears at ~38%; SKIP at 92% = clean cut to the title, no flash; loading→title without SKIP = crossfade, no flash (01-03). Before it: ~2 s of Roblox's own join card (not ours)
   - ⚠️ PLAY → gameplay is a cut, not a glide (step 1 item)
   - ❌ NEW: the Coach Dex objective card shows a flat blue square where the coach portrait should be (image missing) (09)
+  - ✅ FIXED v3484 (ui-polish): the photo sat inside the portrait's ViewportFrame, where Roblox no longer draws 2D images; it now sits on top of the frame (3D Dex copy as fallback). Shots `Art/UIPolish/hotfix_v3465_9dec/` 00-01
   - ✅ COACH DEX: one E opens the screen now; no favorite prompt after the teleport this time. ⚠️ the coach tip box still covers the bottom row / buy area (10)
   - ❌ Trainers: SKIP still sits on EVOLUTIONS, tip covers UNEQUIP/EVOLVE; Coach Lou LV6 shows the same +12% EXP / +8% stamina as LV2 (leveling shows no gain) (11)
+  - ✅ FIXED v3484 (ui-polish, PC 1354x801 fresh save): SKIP inside Dex's box, box clear of every button (placer now runs for every step); boost lines show one decimal (LV6 = +12.3% EXP / +8.2% stamina; a level adds only MaxLevelBonus 10% at LV20). Shot 04
   - ✅ Coach Lou fades (see-through) when he's inside the player (12)
   - ✅ (v3479: black block = Titan sign's SurfaceGui left drawn when its plate faded, now hidden with it; pines fade checked in Play) ~~Yard camera still goes inside trees; a black block fills a corner when turning near them (13)~~
   - ⚠️ Gift Lift: booth visible from the door, "Stand on the pad" panel works, "You're on the pad!" works; NO beam/path and no JOIN prompt seen on the walk in (14)
@@ -227,5 +229,5 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 CCU ≈ players per day × minutes each ÷ 1440 → ~1,300 × 7 ÷ 1440 ≈ 6-9. Roblox gives free traffic to games that keep players (D1 7-9% vs top 15%, 5-min stay 37.5%, likes 68%). The ads pointed at the old build v3291. Their games are years old and have long idle sessions.
 
 - [x] (v3463, rom-scale) Winter Yard walking camera inside the candy cane / pines: trees, pines and canes (big ones too) fade on your screen when the lens is in them, and go see-through (0.7) while between the camera and you (DecorLensFade)
-- [ ] (found v3463 final sweep) Coach Dex shop GEAR tour tip at 844x390 / 667x375 covers 3 locked plate cards + the requirements panel ("least covered" spot; no clear spot on phone) -> ui-polish / TourClient
-- [ ] (found v3463) Coach Dex's "Beat BENNY" line at 844x390 overlaps the TODAY'S QUEST card's left edge (top right)
+- [x] (v3484: clear spot at 100/85/72% size, else least covered; PC checked, shots 02-03; phone not yet re-shot) (found v3463 final sweep) Coach Dex shop GEAR tour tip at 844x390 / 667x375 covers 3 locked plate cards + the requirements panel ("least covered" spot; no clear spot on phone) -> ui-polish / TourClient
+- [x] (v3484: the guide box measures the right column's real left edge and stays 16 units clear; PC measured, phone not re-shot) (found v3463) Coach Dex's "Beat BENNY" line at 844x390 overlaps the TODAY'S QUEST card's left edge (top right)
