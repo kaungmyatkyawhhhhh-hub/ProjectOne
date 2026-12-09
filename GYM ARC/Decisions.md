@@ -4782,3 +4782,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - Decision: RECORD LIFT feature removed (owner: "we should remove record lift feature").
 - Lesson (owner eye): full-colour plate slabs with heavy italic text = "so ugly". Plate buttons need less colour, upright text, quiet REMOVE. 3 options mocked before building.
 - Bug: the lens-turn framing (v3494) rolls the horizon when the camera points down. Rule: camera roll is always 0; no framing in camera space.
+
+## 10 Dec: owner: no machine cameras, no STOP, HUD bottom-left (like Power Lifters)
+- Decision: on machines the camera is the plain Roblox camera (Classic mode stays). No per-machine angles, framing, FOV/zoom, push-ins or lifting shakes.
+- Reason: owner: "remove the camera tilt and camera machine system cuz powerlifters dont have it too. it just makes the game feel dizzy".
+- Decision: no STOP button; jump or walk away to leave. Weight card + stamina go bottom-left; side buttons stay visible while seated; right side = plate list + REP.
+- Don't: bring back machine camera framing (step 1 'cameras on every machine' is dropped); hide the side buttons on machines.
