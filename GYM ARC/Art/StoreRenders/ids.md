@@ -110,3 +110,10 @@ Owner/founder: "2X EXP (blue glow, flex, big in the card) is the target look ...
 | skin Zombie | 85255997212449 | 74796674771690 |
 
 Code (StoreClient): dressPass12 `fill4` = the 6 RENDER12 passes fill the card width from the top down to the name rows (top-anchored crop of the 1024 art, no words over the art); the old card Art is hidden on those (it overflowed 9 px above the card); `BLEED4` = those passes get heroBleed (big left panel), Starter/Premium get fullBleed. Aura ids swapped in AURA_CARD / ANIME / ANIME9G (x3 each), skins in SKIN_CARD. Patch: gemini_s2/patch_r4.lua.
+
+## Round 5 (9 Dec, code only, no uploads; saved v3417)
+- Pass cards: `FOCUS5` band per render (head to waist + item). A wide phone card shows the whole band; its sides are the picture's own edge column stretched (Aura Pack: flat corner colour, its edges have light streaks).
+- Starter / Premium Boosts cards: `PACK_BAND6`. The picture stops above the name (no fade, no words over the art) and keeps its shakes/coins.
+- Left panel (big-picture items): pass ticks and skin text + TRY ON move under the name, and the picture shrinks (min 72) on short windows. This was B2: TRY ON covered the skin words on PC.
+- Studio only: `TestDealCard = "Starter"` shows the Starter card; with `TestPaidRandomRestricted` set, MonetizationService skips the slow PolicyService call (paid random cards were missing in about half the test runs).
+- Shots: `Screenshots/2026-12-09 store real renders/r5/`
