@@ -4555,3 +4555,34 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Where:** StarterPlayerScripts TrainerFollowClient (targetOf follow spot + step push-out), FavoriteClient (rewritten), TourClient (box placement loop + setOrder), PumpShopClient (hint removed), StatsClient (refreshScreen Meaning); Shared.UI.SkipPill (TourSkip in the box); ServerScriptService.Server PumpShopService.teleportCoach, QuestService.talk. Backups: ServerStorage.UIPolishB2_Before9Dec.
 - **Checked:** Play, FreshPlayer + 6 spurts, PC 1343x791: Lou min 4.8 studs centre-to-centre while backing into him; Physique says NEXT ALTER; COACH DEX opens his shop with the Gear tour tip off the GEAR tab and SKIP inside; Trainers tour tip on the preview, UNEQUIP/EVOLVE/EVOLUTIONS clear; no errors. Shots: Art/UIPolish/batch2_9dec. NOT checked: phone sizes, the Favorite prompt firing live (needs 10 min of play), the first-E shop open.
 - **Don't:** don't put the tour SKIP back at the top-right (it sits over window headers); on Coach Dex's full-screen shop no spot is fully clear, so the tip takes the least-covered spot (edge of 2 locked plate tiles): don't force it to the bottom centre.
+
+## 9 Dec ~11:32-12:20 UTC (worker: winter-gyms, sound job, saved v3460)
+- **Decision:**
+  - Music sits ~7 dB under the game sounds: Music group 0.22 → 0.10. The title/menu track keeps 0.22 while it plays, because there are no game sounds to sit under there.
+  - Warm EQ "Warm" on the Music group: High -6, Low +1. The Muffle EQ stays separate.
+  - Gapless music:
+    - the next track of the list preloads while one plays;
+    - a dead-air guard: PlaybackLoudness under 6 for 2.5 s → Audio.Skip(1). Config.Sounds.MusicQuiet / MusicDeadSeconds override it.
+  - Settings Music row = a volume slider (Kit.Slider, 0-100%, "Off" at 0, saved as music 0..1). The handle is a small gold kit button (Kit.Slider KitKnob option, Interactable false so a drag can start on it).
+  - LoadingScreen creates and plays MenuMusic at the very top of the script, the first download.
+- **Reason:**
+  - gym-games-study (MASTER step 0 sound table): we were as loud as the loudest and the most trebly, had ~10 s near-silent dips, a ~45 s silent title, and no volume control.
+  - Scanned all 10 radio tracks + the menu track at 4x speed in Play: none has a silent stretch inside, only the last second.
+  - So the dips are the next track downloading after Ended (live only; Studio has it cached), and the title silence is the menu track queued behind the logo/art/icon downloads.
+- **Where:**
+  - ReplicatedStorage.Shared.Audio (GROUP_VOLUME, MENU_MUSIC_VOLUME/menuOn, getGroup Warm EQ, preloadTrack, StartMusic guard, Adopt/StopMenuMusic);
+  - Shared.UI.Kit (Slider KitKnob);
+  - StarterPlayerScripts.SettingsClient (music row);
+  - ReplicatedFirst.LoadingScreen (top block).
+  - Backups: ServerStorage.Sound_Before9Dec.
+- **Checked (Studio Play):**
+  - menu track playing at t 1.4 s;
+  - group 0.22 on the title → 0.10 in the gym;
+  - NIGHT DRIFT playing, no false skips;
+  - a slider drag from the handle to 50% → group 0.05, back to 100%.
+  - Shots: Screenshots/2026-12-09 sound job/ (PC + phone 844x390).
+  - Not checked on a live server (download timing).
+- **Don't:**
+  - require Shared.Audio from an execute_luau test: it makes a second copy that resets every group volume on load.
+  - make the slider handle a round Frame with UIStroke (thin-ring rule).
+  - raise the Music group back over ~0.12.

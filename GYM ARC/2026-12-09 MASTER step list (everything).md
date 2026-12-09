@@ -71,6 +71,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
   | Gym Star | background beach music + EVENT RADIO boombox in the world | -25.5 | mid-heavy, warm | reward claim popup sound |
   | Muscle Legends | quiet background | -30.3 (quietest) | mid | lift clicks + "+9 Strength" pop |
   → Takeaways: (1) we are as loud as the loudest two; Winter Arc / Gym Star / Muscle Legends keep music ~10 dB lower so rep/reward sounds stand out → drop our music ~6-8 dB under SFX. (2) Our track loop has ~10 s silent gaps; theirs don\'t → crossfade or pick loops without dead air. (3) Ours is the most trebly → softer/warmer mix. (4) Add a volume slider to our player (Winter Arc, Power Lifters have one). (5) Title/loading screen is silent ~45 s → title music. Limits: the meter can't separate rep clanks from music; listen to the clips for rep/grunt/pitch.
+  **Sound fixes done 9 Dec (v3460, winter-gyms):** [x] music -7 dB under SFX (Music group 0.22→0.10; title stays 0.22) · [x] dead air: no silent stretch inside any radio track (scanned at 4x); cause = the next track only downloading when the last ended → next track preloaded + a dead-air guard (2.5 s near-silent → next track) · [x] warm EQ (Music group High -6, Low +1) · [x] volume slider (Settings Music row, kit bar + gold kit handle, PC + phone; skip already existed) · [x] title music: the menu track is now the first download (was queued behind the logo/art/icons); plays at t 1.4 s in Studio. Not checked on a live server.
 
 ---
 
@@ -157,7 +158,7 @@ UI rule for every item: our kit only, never code-drawn pills/tags/thin-ring circ
 - [ ] Limited-time timers (Gym Star LIMITED, Advent); our Advent works (431 opened / 410 claimed)
 **Small good details to copy (in our style)**
 - [ ] A loading screen silhouette that fills up as it loads (Gym Star)
-- [x] An in-game music player (Power Lifters) — ours already has one (top bar); missing: volume slider + skip (see sound table)
+- [x] An in-game music player (Power Lifters) — ours already has one (top bar); volume slider added in Settings 9 Dec (v3460), skip already in the pill + Settings
 - [ ] A guide path to the goal (Gym Star purple path)
 - [ ] A Top 100 rebirth board (Gym League)
 - [ ] An upgrade tree from rebirth tokens (Gym League: Muscle Memory, Prize Money, Endurance)
