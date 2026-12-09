@@ -1,0 +1,53 @@
+# Perfect Rep + Needed Muscle (10 Dec 2026, worker lift-fx; owner-approved core-loop features)
+
+Both are prepared offline and not yet in Studio. They apply in batch 3, in one Studio hold, in this order:
+1. `Art/StationMarkers/patch_markers.luau` (the double outline; Needed Muscle builds on it).
+2. `Art/PerfectRep/patch_perfectrep.luau`: first set `_G.LIFTFX_NEW_POWERRING` = the text of `Art/PerfectRep/PowerRing.luau`.
+3. `Art/NeededMuscle/patch_needed.luau`: first set `_G.LIFTFX_NEEDED_MODULE` = `NeededMuscles.luau` and `_G.LIFTFX_NEEDED_GLOW` = `NeededGlowClient.luau`.
+
+Each patch:
+- runs a find/replace where every old text must match exactly once;
+- compile-checks every changed script before it writes anything.
+
+All find texts were dry-run against the live scripts on 10 Dec, and every one matched exactly once.
+
+## PERFECT REP
+- **Built on the old POWER RING.**
+  - The 4 Dec POWER RING (`Shared/UI/PowerRing` + `Server/PowerRingService`) had been dormant since the REP button was removed on 10 Dec (`MachineClient` used `if false then ...Bind`).
+  - The module is rewritten in place with the same API, so MachineClient needs 2 edits and no new locals (it is at the 200-local limit).
+- **When it shows:**
+  - a window opens every 6-10 reps (random), at a rep's lockout;
+  - the kit's **ReadyGlow** 9-slice is a soft white glow on your chest, 230 px, projected every frame, lasting 0.8 s.
+- **Hitting it:**
+  - Any tap, click, E/Space or R2 inside the window counts; with no REP button, the whole screen is the hit area.
+  - The tap starts the next rep with the claim "PERFECT".
+  - Feedback: the glow blooms and fades, "PERFECT!" in the kit's Title font, a Clank + GoodLift ding, and a chalk puff.
+- **Missing:** the glow fades, with no words and no sound.
+- **Server (PowerRingService.OnLift):**
+  - it accepts a claim only after more than 6 reps since the last one, with a Lift gap of 0.2-7 s;
+  - a PERFECT rep pays x1.5 (`Gains.PowerRing.Mult.PERFECT`);
+  - a cheater can get at most one x1.5 rep per 6 reps.
+- **Never during:** Auto Rep / AUTO TRAIN, the tutorial, the treadmill, or Strongman stations. Auto never hits a perfect.
+- **Dropped:** SECOND WIND and the set-end x3 stay off. They had been dead since the REP button left, and the owner wants one timing rule.
+- **Studio test:** set the Workspace attribute `TestPerfectRep = true`, which auto-hits halfway through the window.
+
+## NEEDED MUSCLE
+- **The rule** lives in `Shared/NeededMuscles` (new). It is the same as the NEXT card's (ProgressClient `refresh`):
+  - progress comes from the Growth Spurt, Alter or Hall of Fame goal;
+  - at most 2 groups are named, each ≥15% behind the best group, ties kept in group order.
+- **Server:** MachineService multiplies the rep's EXP by 1.25 when the machine trains a needed group. That means the main muscle or a secondary with share ≥ `Machines.GoalShare`, the Train-next window's rule. The treadmill is excluded. MachineClient's shown gain includes it.
+- **Station marker on needed machines:**
+  - the double outline (diamond + floor, glow included) turns warm gold #FFCD5F;
+  - the diamond shows "+25% NEEDED" in plain outlined kit-gold text at the top, with the body figure shrunk a little to make room;
+  - the client reads the card's own `SpurtNeeds` attribute.
+- **Body glow (`NeededGlowClient`, new):**
+  - a pale warm-gold Highlight, slowly breathing, on the needed regions of YOUR body, using the PumpGlow regions/pieces, at most 4;
+  - off while you lift, because PumpGlow owns your body then;
+  - it fades when the group is no longer needed.
+- **Keep in step:** if ProgressClient's needsText rule changes, change NeededMuscles too.
+
+Not Play-tested, per the owner rule. The owner should test:
+- a window every 6-10 reps;
+- that tapping inside it gives a bigger gain number;
+- a gold marker on machines for the NEEDS groups;
+- the body glow while walking.
