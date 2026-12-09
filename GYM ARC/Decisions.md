@@ -4229,3 +4229,9 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
 - **Decision:** the owner says the main account was flagged wrongly and appealed. Until it clears, Studio runs on the owner's alt (the owner signs in; group role with edit rights), and uploads are allowed from it too (owner's choice, told the risk: Roblox bans alts used to get around moderation).
 - **Where:** all GYM ARC Studio + upload work. Uploads go to the group as creator, as before.
 - **Don't:** re-upload the exact images that were refused (Holiday Pass, VIP) without a look at them first; never sign in for the owner.
+
+## 9 Dec: remove talents, keep Run Cards
+- **Decision:** the 15 talent cards (Run Cards v2) and everything they add to lifting (TALENT bar, timing ring, hold reps, shards, BOND prompts, screen edges, TALENT POWER) go. Run Cards stay as plain boost cards. Held talents become a Legendary boost card of about the same value (one time, with a toast); old save keys stay readable for revert.
+- **Reason:** owner: "ok lets remove the talents" after the cut list review (#12): talents made a second "pick a power" layer and cluttered the lift screen; Run Cards themselves are simple and give each Body Alter its reward moment.
+- **Where:** worker dup-systems, after the store art hold. Plan in `2026-12-09 Cut list.md` #12.
+- **Don't:** take earned boosts away; remove the Run Card pick itself.
