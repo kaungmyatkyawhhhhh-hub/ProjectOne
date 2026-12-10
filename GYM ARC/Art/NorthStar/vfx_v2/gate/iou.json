@@ -1,0 +1,42 @@
+{
+ "STAR": {
+  "iou": 0.918,
+  "aspect_model": 1.0,
+  "aspect_sheet": 1.0
+ },
+ "CORE": {
+  "iou": 0.986,
+  "aspect_model": 1.0,
+  "aspect_sheet": 0.993
+ },
+ "RING_A": {
+  "iou": 0.854,
+  "aspect_model": 1.0,
+  "aspect_sheet": 1.006
+ },
+ "RING_B": {
+  "iou": 0.911,
+  "aspect_model": 1.0,
+  "aspect_sheet": 1.0
+ },
+ "SHARD": {
+  "iou": 0.952,
+  "aspect_model": 0.468,
+  "aspect_sheet": 0.468
+ },
+ "SIGIL": {
+  "iou": 0.877,
+  "aspect_model": 1.0,
+  "aspect_sheet": 1.0
+ },
+ "STAR_SIDE": {
+  "iou": 0.886,
+  "aspect_model": 0.183,
+  "aspect_sheet": 0.183
+ },
+ "SHARD_SIDE": {
+  "iou": 0.871,
+  "aspect_model": 0.252,
+  "aspect_sheet": 0.233
+ }
+}
