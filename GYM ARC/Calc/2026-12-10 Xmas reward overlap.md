@@ -66,8 +66,8 @@
 | Advent day 21 | Santa Hat + 60 canes | **2 DNA + 60 CANDY CANES** (big day) | hat 40 ≈ 1 DNA* | done v3601 |
 | Shop | Santa Hat (40) | out of the Shop (Advent.Retired; owners keep, not buyable) | | done v3601 |
 | Shop | Gingerbread (200) | out of the Shop (Advent.Retired) | | done v3601 |
-| Climb step 1 | Frost Scarf (400) | a NEW item (winter-items-inv) | 400 | stays until the new item lands |
-| Saturday 12 Dec | Candy Cane Aura (800) | a NEW item (winter-items-inv) | 800 | stays until it lands, URGENT |
+| Climb step 1 | Frost Scarf (400) | **Blizzard Board** (back item, +4% EXP) | 400 | done v3604 |
+| Saturday 12 Dec | Candy Cane Aura (800) | **Fairy Lights Aura** (+5% EXP) | 800 | done v3604 |
 
 \* **DNA vs canes:** in the Frost Present (100 canes), DNA comes 1 time in 10. A hat worth 40 canes is less than 1 DNA token, so 2 DNA is generous; that's fine for a "big" day.
 
@@ -84,3 +84,4 @@ So a buy slot can't be swapped for "another item" without new art. A buy slot al
 - The Shop now has Frost Titan only. A single card is a centred 46% card; no divide by 0.
 - Texts: the Gingerbread skin card says "Christmas Pass"; the update notes no longer list the Santa hat or Gingerbread as shop items.
 - Not changed: Frost Titan is still in both the Shop (750) and Advent day 24. It's not a Pass item, and anyone who already owns it gets the 750 canes back on day 24 (by design).
+- v3605: the 'how to get' texts for the Santa Hat, Frost Scarf and Candy Cane Aura now say Christmas Pass (premium level 10 / 15 / 25). **Every overlap is closed.**
