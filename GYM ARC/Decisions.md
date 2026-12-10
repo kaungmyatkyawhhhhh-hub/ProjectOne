@@ -5693,3 +5693,11 @@ Where: loading-screen → progress-bars → great-xmas-event → plates-too-heav
 Decision: each bar has a max weight (Power Lifters style), bends visibly as the load nears it, and refuses a plate past it (creak + strain look + 'GET A STRONGER BAR' → Plate Shop). Never destroys an owned bar/plate. Bars also give a small rep speed so they help the moment you buy. Ladder: Iron ~10-15 min, Titanium ~45 min, Ember ~2 h, Frost Prism ~5 h.
 Reason: owner: "the bar will take long to progress on", "add the bar bending effect like powerlifters. make bars handle only a specific amount of weight ... or it breaks". Replaces the earlier 'no gate' and '+1 plate slot' calls.
 Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owned item.
+
+## 10 Dec: UPGRADEABLE BARS part 1 = rep speed + shop + look (plates-too-heavy, v3615, not published)
+- **Decision:** 4 coin bars on top of the free Steel bar: Iron 15K +5%, Titanium 60K +10%, Ember 150K +15%, Frost Prism 350K +20% rep speed. The best owned counts. Sold one at a time, in order, once 0 / 3 / 5 / 7 plates are owned.
+- **How:** BoostService source "Bar" with `repSpeed` (multiplies with Pre-Workout like every rep speed source; there is no ceiling, so a paid boost never shrinks). MachineService's rep guard already scales with BoostService.RepSpeed; MachineClient animates from the RepSpeed attribute.
+- **Where:** Config/Bars (new); DataTemplate `bar`; PlayerData.ApplyBar (on join + after a buy) / BuyBar; PumpShopService section "Bars"; PlateForgeUI BARS row (kit card under the plates, one Kit.Button); NextGoalClient PLATE SHOP card "Buy the IRON BAR: faster reps!" (only when a plate isn't next); PlateClient: the lifter's bar colours the shaft (+ material), sleeves, collars, caps (LEGEND BAR wins). Backup: ServerStorage.Bars_Before10Dec. Patch: `Patches/Bars/`.
+- **Economy:** `Calc/bars_economy_nogate.py`: plates arrive between 2.8% earlier and 5.5% later than without bars.
+- **Not done yet:** the 10 Dec late owner call above (weight limit + bend + refuse past the limit, faster ladder) arrived after the founder's "no gate" approval. Waiting for the founder on prices/limits before part 2.
+- **Checked:** compile only. Owner should test: BARS row in the Plate Shop, buying Iron makes reps faster and the shaft dark, the card hint, Pre-Workout still stacks.

@@ -1,0 +1,12 @@
+  BAR Iron        bought min      49
+  BAR Titanium    bought min     291
+  BAR Ember       bought min     660
+  BAR Frost Prism bought min    1362
+  100 LB plate: no bars     120 min | with bars     117 min | -2.8%
+  120 LB plate: no bars     145 min | with bars     152 min | +4.9%
+  140 LB plate: no bars     254 min | with bars     255 min | +0.4%
+  160 LB plate: no bars     393 min | with bars     415 min | +5.5%
+  180 LB plate: no bars     584 min | with bars     588 min | +0.7%
+  200 LB plate: no bars     852 min | with bars     893 min | +4.8%
+  220 LB plate: no bars    1228 min | with bars    1220 min | -0.7%
+  240 LB plate: no bars    1761 min | with bars    1806 min | +2.6%
