@@ -5508,3 +5508,13 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
   - show two small wins, or add a card or popup for it;
   - pay the all-3 roll as `freeRolls`;
   - let the small win override "LEGS FULL" or walking "Needs".
+
+## 2026-12-10 FLEX MOMENT after a Growth Spurt / Alter + guide arrow hidden in the grow cutscene (v3593)
+- **Decision:** after the grow cutscene (StatsClient) and after an Alter (ProgressClient onDone), `Shared.UI.FlexMoment` swings the camera to a 3/4 front shot (0.45 s) and the character flexes (FrontDoubleBiceps for a spurt, MostMuscular for an alter) for ~1.6 s, with the gold burst and a shutter sound. A tap skips it. It is in `UIBus.MomentGuis` (MomentBusy while it plays). It waits for StoryBusy/moments/machine/runway/tutorial for up to 4 s, else it is dropped. The tutorial guide marker (GuidePath) and Spotlight pointer hide while the "GrowthTransform" or "FlexMoment" gui is on (`UIBus.GrowMomentOn`) and come back after.
+- **Reason:** owner-approved batch-3 #9. Kid sims (overstimulated + impatient): a BEFORE/AFTER height card would repeat the cutscene's height, so v1 has NO card. A card shows only with `info.look = {from,to}` once north-star's look % is exposed. `FlexMoment.OnShare` is the hook for a later SHARE button.
+- **Where:** ReplicatedStorage.Shared.UI.FlexMoment (new), StatsClient, ProgressClient, UIBus, GuidePath, Spotlight.
+- **Checked:** compile-checked only, not Play-tested (owner rule 10 Dec). Owner to test: GS1 in the tutorial (the arrow is gone in the cutscene and back after; the flex plays after Benny's call-out or is dropped), an Alter, a tap to skip, a phone camera.
+- **Don't:**
+  - add a height card (same value twice);
+  - let the flex run over a story call-out or another moment;
+  - gate the guide arrow on every moment (the tutorial points at buttons inside moment screens).
