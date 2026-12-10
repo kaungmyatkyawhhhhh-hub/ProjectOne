@@ -1,3 +1,51 @@
+# What to test in v3593 (READY TO PUBLISH: batch 1 + 2 + 3 in one)
+Publish v3593, then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+
+## FIRST: purchases (Studio Play, test purchases are free)
+- [ ] Buy one Store pass, one coin pack, the Starter Pack: each gives the item (0 sales since 9 Dec; this proves buying works)
+- [ ] Christmas Pass: PREMIUM button now shows and buys (new product)
+- [ ] Genetics at 0 rolls: GET ROLLS shows 8,000 coins + 1 / 3 / 10 rolls (10 = new 699 product)
+
+## Batch 1 (your test fixes)
+- [ ] Deadlift + row PULL the bar; the bar never vanishes near the camera
+- [ ] Plate list: xN counts on every plate, gold glow = equipped, white = latest; auto-best plates show their counts
+- [ ] AUTO TRAIN sits above stamina
+- [ ] Bodyweight stations (pull-up, crunch, dips): plate list up to 3 plates (dip belt / chest stack)
+- [ ] Walking past a machine never seats you (only E / tap)
+- [ ] Giant present celebration is quieter
+- [ ] Leaderstats (Tab) open while on a machine
+- [ ] Station floor: double white glowing outline + diamond on EVERY machine
+- [ ] Arm wrestling: top bar stays
+- [ ] JOIN GROUP button always top-middle under the top bar; chapter 1 is shorter
+- [ ] Muscles grow while lifting (fresh save visibly bigger after the first sets); worked muscle swells in a set, settles ~45 s after leaving
+- [ ] Legend save: a new star gives coins on the star card; every 5th star +1 Genetics roll; ★15+ tag changes colour every 5 stars
+
+## Batch 2
+- [ ] Blizzard start bells quieter; no Rush Hour pill anywhere
+- [ ] Trainer rolls come from your best agency
+- [ ] Gym buddy x1.5 + invite card
+- [ ] Daily quests (3) + streak; all 3 done = +1 DNA on the claim line
+- [ ] Store: each item once, "0/6 SET" plain text, bundles "Worth X · SAVE Y", no arrow under VIP, DNA x3 right after Starter/Premium
+- [ ] MUSCLES is a side button, STATS is in MENU; MENU has PLATE SHOP + PUMP SHOP that open in place (buy from far away works)
+- [ ] Physique: camera swings to your real body
+- [ ] Like/favourite ask only after a PR / Growth Spurt, never in the first 10 min
+- [ ] Pump veins on worked muscles from GS3
+- [ ] Gym Meal in the Pump Shop (x1.5 EXP 10 min); beach stand opens the Pump Shop
+- [ ] Showdown call only with the Yard, never right next to the present / Blizzard
+
+## Batch 3
+- [ ] GENES: old save converted to a named gene + a free NEW GENES roll; roll spin 2.5 s then 1 s, white names, one colour burst at the end, tap skips; pity bars n/60 and n/200
+- [ ] Your gene changes your body (shoulders from GS1, shapes by GS4); gene name under your title for others
+- [ ] Fresh save: after GS1 (off a machine) a card offers 5 free rolls; first roll spins by itself, then ROLL 4 MORE / LATER
+- [ ] Perfect rep: works on lifts; not during a PR attempt; no glow arrows in the tutorial
+- [ ] PR attempt (after 3+ min, first PR on a new plate tier): LOCK IT OUT! ~5 taps → NEW PR, rank inside the line, no RANK UP card; never with Auto Train
+- [ ] Next small win line: "BLIZZARD IN 2:10 → 3x CANES" under 3 min
+- [ ] Flex moment ~2 s after a Growth Spurt / Alter, tap skips; guide arrow hidden during the GS1 cutscene
+- [ ] Phone: nothing overlaps, centre stays clear
+
+---
+(older notes below)
+
 # What to test in v3560 (READY TO PUBLISH)
 
 **v3560 = v3557 + v3558 North Star (head x1.4, ring off, smooth serpent turns), v3559 Store red square → '!' chip, v3560 no-outline plates.**
