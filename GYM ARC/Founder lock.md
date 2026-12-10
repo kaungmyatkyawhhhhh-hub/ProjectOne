@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (serpent bobbing + animation: flat orbit, segment-follow, S-wave) | Since: 2026-12-10 UTC | Status: WORKING | Doing: DragonAura motion pass (no Play, owner rule); then READY TO PUBLISH
 Holder: north-star (serpent too high when lifting: cap height) | Since: 2026-12-10 UTC | Status: DONE | READY TO PUBLISH v3599 (supersedes v3598; v3598 + serpent height cap) | Did: DragonAura: top = head/torso only (raised arms / held items lifted the coil), rear peak capped 2.6 studs over head, crit during a rear no longer re-holds the peak. Compile OK, saved, no Play (owner tests). | lock free
 Holder: ui-polish (phone music pill: glyph-only on narrow screens) | Since: 2026-12-10 06:14 UTC | Status: DONE | READY TO PUBLISH v3598 (batch 1+2+3 + live fixes; ui-polish set it last per the founder) | Saved v3598: phone music pill back as glyph-only
 Holder: armwrestle-ui (owner: red match bar stays after arm wrestling) | Since: 2026-12-10 UTC | Status: DONE (not ready; ui-polish sets READY last) | Did: SocialClient one teardown + 0.5 s safety + CharacterAdded; compile-checked, saved v3597, Edit, Test* clear, not published; next: ui-polish (lock free, go)
