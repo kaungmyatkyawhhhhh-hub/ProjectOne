@@ -20,6 +20,7 @@ Running: gym-games-study live replay of v3506 (results go into the MASTER list).
 - 10 Dec, v3543 (plates-vip): plate requirement = top-bar total EXP (140K..6.4M), prices x1.5 a tier (100K..1.14M), PLATE SHOP card only when EXP + coins are both met. Compile-checked, saved, not published, not Play-tested.
 - 10 Dec, v3615 (plates-too-heavy): UPGRADEABLE BARS part 1: 4 coin bars (15K..350K) = +5..20% rep speed, BARS row in the Plate Shop, card hint, bar colours on the barbell. Compile-checked, saved, not published. Part 2 (weight limit + bend, owner's late call) waits for founder numbers.
 - 10 Dec late, v3616 READY TO PUBLISH (plates-too-heavy): BARS part 2: max load per bar on barbells (creak + strain + 'IRON BAR MAX 591 LB · GET A STRONGER BAR'), bend + whip, prices 1.5K/12K/50K/120K (bought ~11/44/104/249 min), old saves get their bar free. Compile-checked, not Play-tested.
+- 10 Dec late, v3617 READY TO PUBLISH: bars renamed GYM / POWER / BLACK IRON / TITAN / JUGGERNAUT (realistic finishes), slower ladder 3.6K/44K/110K/320K (~20 min / 1.5 h / 4 h / 10 h).
 Next: replay fixes, then step 1 continues (post-hof numbers/tutorial, north-star body grows per set, winter-gyms map, dup-systems step bar + chevrons). Bars (load cap + bend, [[2026-12-09 Upgradeable bars - study + proposal]]) = step 3.
 Owner calls open: Iron Bar in the 49 R$ Starter Pack; Huge Coins gives ~12x fewer coins per Robux than Large mid-game (re-price?). Small: North Star display waist ~66% of shoulders (goal 60%).
 

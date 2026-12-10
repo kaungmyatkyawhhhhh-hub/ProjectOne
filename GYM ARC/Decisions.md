@@ -5712,3 +5712,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config/Bars, PlayerData.ApplyBar, MachineService selectTier + Loadout, Shared/UI/PlateRack (state + change), PlateClient, MachineClient placeBar, PlateForgeUI, NextGoalClient. Backup ServerStorage.Bars2_Before10Dec. Patch `Patches/Bars/edits2.py` → `apply_bars2.luau`.
 - **Checked:** compile only. Owner should test: adding a plate past the max on a squat rack with the Steel bar (creak, red line, toast opens BARS row), the droop near the max, the whip on a heavy rep, LOAD BEST stops at the max, an old save with 160s gets Titanium.
 - **Don't:** destroy an owned bar or plate; show kg anywhere.
+
+## 10 Dec late: bar names + slower ladder (plates-too-heavy, v3617, READY TO PUBLISH)
+- **Decision (owner: "make the names sound tuff and realistic. also i think that progression of bar is fast now"):** GYM BAR (free, plain chrome) → POWER BAR (black zinc shaft, DiamondPlate as knurl, steel sleeves) → BLACK IRON BAR (raw black, dark sleeves) → TITAN BAR (gunmetal, brass collars) → JUGGERNAUT BAR (black shaft, gold sleeves/collars). No brands, no neon or glass. Every player text comes from Config/Bars names (BARS row, card hint, toast, "POWER BAR MAX 591 LB · GET A STRONGER BAR").
+- **Prices:** 3,600 / 44,000 / 110,000 / 320,000 coins (speed +5/10/15/20% kept). Bought at ~20 / 90 / 242 / 602 min (`Calc/bars_ladder_v2_results.txt`). Each needed bar comes long before its plate (Power 20 min vs the 120s at 172; Black Iron 90 vs the 160s at 446; Titan 242 vs the 200s at 984; Juggernaut 602 vs the 240s at 1,742). Plates arrive -5% to +30% later; nothing is faster overall, so the speeds stay.
+- **Where:** Config/Bars only (ids Iron/Titanium/Ember/Frost kept so saves and buy ids don't change). Backup ServerStorage.BarsNames_Before10Dec.
+- **Checked:** compile only.
