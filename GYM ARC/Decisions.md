@@ -5582,3 +5582,14 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 - **Where:** ReplicatedStorage.Shared.VFX.DragonAura (constants ORBIT_*, WAVE_*, HEAD_*; headTarget; place()).
 - **Checked:** compiles; saved v3600. Not Play-tested (owner rule). The shoulder drape (rest) is unchanged.
 - **Don't:** put the S-curve back into the head's height; snap the head's facing.
+
+
+## Christmas items: one home each (v3601, 10 Dec)
+- **Decision:** the Christmas Pass keeps its 4 cosmetics. The rest of the game stops giving or selling them:
+  - Advent day 14 (Gingerbread) became 250 canes;
+  - Advent day 21 (Santa Hat) became 2 DNA + 60 canes;
+  - the Shop's Santa Hat and Gingerbread moved to `Advent.Retired` (owners keep).
+  - Climb step 1 (Frost Scarf) and Saturday 12 Dec (Candy Cane Aura) stay until winter-items-inv's new items land.
+- **Reason:** owner: "some items in christmas rewards, climb, present, saturday are same as the ones in pass".
+- **Where:** Config/Advent, AdventService buy(), AdventClient (shop share), Alters, UI, LiveEvents. Table: `Calc/2026-12-10 Xmas reward overlap.md`.
+- **Don't:** list a Pass item in another source again. Retired items stay in ShopById; never delete them.
