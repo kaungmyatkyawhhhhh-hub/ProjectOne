@@ -1,7 +1,8 @@
-# What to test in v3605 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
-Publish v3605 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+# What to test in v3607 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
+Publish v3607 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
 
-## Live-test fixes (v3595-v3605)
+## Live-test fixes (v3595-v3607)
+- [ ] North Star aura (v3607): Polaris Compass on the back (no 2 spinning stars); glow + trails + sparkles while lifting; unleash every ~2.5 s (flash, ring, shards, floor sigil); crit = bigger flash + halo, head still visible; meshes show in Play (not boxes)
 - [ ] Christmas (v3604-3605): Saturday 12 Dec item = FAIRY LIGHTS aura, Climb step 1 = BLIZZARD BOARD (back slot, crown stays on); both meshes show in Play (not boxes); Santa Hat / Frost Scarf / Candy Cane Aura say 'Christmas Pass'
 - [ ] Serpent mesh (v3602): FIRST check in Play that the serpent shows at all (new mesh uploaded via Open Cloud; once before such meshes showed as boxes in Play). Then orbit the camera at rest and while lifting: no see-through neck, spikes or whiskers
 - [ ] Christmas (v3601): Advent day 14 = 250 canes, day 21 = 2 DNA + 60 canes; Shop shows only Frost Titan, centred; owners still have Santa Hat / Gingerbread
