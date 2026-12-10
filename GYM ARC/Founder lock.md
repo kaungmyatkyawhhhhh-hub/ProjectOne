@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: armwrestle-ui (owner: red match bar stays after arm wrestling) | Since: 2026-12-10 UTC | Status: WORKING | Doing: SocialClient one teardown + safety check; compile-check, save; next: ui-polish
+Holder: armwrestle-ui (owner: red match bar stays after arm wrestling) | Since: 2026-12-10 UTC | Status: DONE (not ready; ui-polish sets READY last) | Did: SocialClient one teardown + 0.5 s safety + CharacterAdded; compile-checked, saved v3597, Edit, Test* clear, not published; next: ui-polish (lock free, go)
 Holder: gym-arc-leaderboards (doubled REPS + POSING board rows; Meals.MaxStack unlimited) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: ui-polish sets READY last) | Saved v3596, Edit, Test* clear, compile-checked (WorldBoardsClient, Config.Meals, MealClient, MealService), not published, not Play-tested (owner rule). Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit | lock free, go: armwrestle-ui
 Holder: north-star (serpent: unleash while lifting + no snap to rest on spam reps) | Since: 2026-12-10 UTC | Status: DONE (NOT ready, founder change: gym-arc-leaderboards sets ready) | Saved v3595, Edit, Test* cleared, compiles, not Play-tested (owner rule) | lock free, go: gym-arc-leaderboards
 Holder: posing-runway (FLEX MOMENT, batch-3 #9, last) | Since: 2026-12-10 00:07 UTC | Status: READY TO PUBLISH v3593 (batch 1+2+3 as one publish) | Saved v3593, Edit, compile-checked (6 scripts), not published, not Play-tested (owner rule). New Shared.UI.FlexMoment; StatsClient spurt hook, ProgressClient alter hook, UIBus MomentGuis + GrowMomentOn, GuidePath marker + Spotlight hide during grow cutscene/flex

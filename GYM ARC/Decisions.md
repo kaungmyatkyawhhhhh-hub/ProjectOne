@@ -6,6 +6,23 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: The arm-wrestle match bar always goes away after a match (v3597)
+- **Decision:** SocialClient has ONE `teardown()`: live off, TAP / wait / result hidden, the result timer cancelled, the screen off. Three things call it:
+  - **A safety check every 0.5 s while the screen is on.** It tears the bar down when:
+    - the last State is idle or result and the 4 s result window is over;
+    - a countdown or live state got no server update for MaxTime + 15 s;
+    - the state is "waiting" for over 3 s while you aren't seated.
+  - **CharacterAdded** (reset, death, respawn).
+  - The existing result/idle paths, which are unchanged.
+- **Reason:** Owner (live, phone): the red YOU / RUBY bar stayed up in the Gem Mine after a match. Two ways a match ends left it on:
+  1. **Reset or death mid-match:** ArmWrestleService's CharacterRemoving does `leaveAll(player, true)`, a silent leave with no "idle" sent.
+  2. **A story match:** GuiGuard holds the screen during the DEFEATED scene. SocialClient's 4 s timer then set `Enabled = false` on a screen that was already off, which fires nothing. GuiGuard then switched it back on with the stale bar when the scene ended.
+
+  The stuck screen also kept ProximityPrompts off and the camera's min zoom forced.
+- **Where:** StarterPlayerScripts.SocialClient: `teardown`, `curState` / `curAt`, the safety loop, CharacterAdded. The server is unchanged.
+- **Checked:** Compile check only. Owner tests; no Play test.
+- **Don't:** Never trust a single server message to close a HUD screen. Any screen that GuiGuard can hold needs its own "is this still true?" check.
+
 ## 10 Dec 2026: the serpent unleashes while lifting, and spam reps never snap it to rest (north-star, v3595)
 - **Decision (`Shared.VFX.DragonAura`):**
   - (1) While reps keep coming (one in the last 1.5 s), the serpent stays powered up:
