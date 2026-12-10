@@ -74,11 +74,11 @@
  "NSC_RingB": {
   "tris": 192,
   "open_edges": 0,
-  "signed_volume": 1.4708,
+  "signed_volume": 0.7015,
   "size_xyz": [
-   4.462,
-   0.32,
-   4.462
+   4.37,
+   0.22,
+   4.37
   ],
   "colour": "#FFC94D",
   "neon": false
@@ -86,11 +86,11 @@
  "NSC_RingBNotch": {
   "tris": 384,
   "open_edges": 0,
-  "signed_volume": 0.739,
+  "signed_volume": 0.3393,
   "size_xyz": [
-   4.577,
-   0.378,
-   4.577
+   4.439,
+   0.26,
+   4.439
   ],
   "colour": "#E0263A",
   "neon": false

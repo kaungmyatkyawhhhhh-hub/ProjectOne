@@ -5608,3 +5608,22 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 - **Checked:** every touched script compiles; fresh-require of Auras / Advent / Seasonal / AuraPrestige ok; the board's 9 parts sit where Blender put them (the glTF import turned the model 180° about Y, so its BodyBackAttachment is turned back). Saved v3604. Not Play-tested (owner rule).
 - **Don't:** take an aura card screenshot as a worker: build it from the approved raw6 captures like fairy_capture.py. Don't give a back item `neck`; use `back`.
 - **Update (10 Dec, founder):** the bulb was 5.2k tris and smooth; aura charms are PROPS, so the low-poly rule applies, and many bulbs times many players is lag. It is now a faceted 270-tri bulb (8-sided glass, 6-sided core, staggered rings, flat shaded; IoU 0.912; model 138670981935328). The board stays smooth because it is a worn item (owner, 6 Dec), but is cut from 10,048 to 2,530 tris (model 122291894916298). Both glbs pass `Art/NorthStarDragon/check_backfaces.py` (0 flagged). Saved v3606. **Don't:** build a charm smooth or over 300 tris; upload a glb without the backface check.
+
+## 10 Dec 2026: v3607 North Star Polaris Compass replaces the 2 spinning stars (worker north-star)
+- **Decision:** the North Star back piece is the Polaris Compass (Blender mesh, asset 111077248736863 -> GymAssets.PolarisCompass, normalised: star at the origin, front gem = -Z) built by the new module Shared.VFX.PolarisCompass, called from NorthStarFX v6. Star A / Star B (the sprite stars), their trails, their light and the collide burst are no longer built (the code stays as a fallback when the compass is missing). NorthStarFX:Burst() fires the compass unleash.
+  - **Placement:** the compass sits 1.9 studs off the back and 0.4 below the shoulder line. Ring B is thinner (band 0.80-0.95, depth 0.22) and sits 0.3 studs behind the star.
+  - **Layers:** a glow card (brighter at idle), a top-ray glint, ray-tip trails while lifting, wisps round ring A, and 4-point dust (texture 109841205107860).
+  - **Unleash** (every 2.5 s while lifting): a flash and a streak (110206968658556), a shockwave of 2.2x, and shards flying 1.8 studs.
+  - **Crit:** a halo at 60% see-through, a ring of 2.5x gone in 0.3 s, and a floor sigil.
+  - **Serpent:** a crit wisp spirals up the body, and the roar burst comes through the DragonAura.OnRoar hook.
+- **Reason:** the founder approved the Blade Ball mock (vfx_v2/02 Blade Ball study.md). The owner asked for "vfx like blade ball skins".
+- **Where:** ReplicatedStorage.Shared.VFX.PolarisCompass and NorthStarFX; GymAssets.PolarisCompass; vault Art/NorthStar/vfx_v2 (build_polaris.py, PolarisCompass.luau, tex/).
+- **Checked:**
+  - Both modules compile.
+  - A static Edit build on a rig put the compass behind the back, ring B behind the star and the gem facing out.
+  - Not Play-tested (the owner tests).
+- **Don't:**
+  - Don't add SurfaceAppearance to the compass.
+  - Don't put the 2 sprite stars back.
+  - Don't move the compass closer than 1.9 studs: the serpent crossed the star's face.
+  - Others get 40% particles; low graphics halves the particles and drops the wisps.

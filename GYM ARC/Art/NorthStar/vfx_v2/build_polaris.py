@@ -152,13 +152,13 @@ merge_solids('NSC_RingANotch', [pyramid(math.radians(45 * i), RA * 0.90, RA * 1.
              + [pyramid(math.radians(45 * i), RA * 0.79, RA * 0.67, 0.14, DA * 0.4) for i in range(8)], 'light')
 
 RB = 4.6 / 2
-DB = 0.32
-make('NSC_RingB', *band(RB, 0.75, 0.97, DB, 16), 'main')
+DB = 0.22  # (founder 10 Dec, Studio hold) thinner: band 0.80-0.95, depth 0.32 -> 0.22, so its red notches stop crossing the star
+make('NSC_RingB', *band(RB, 0.80, 0.95, DB, 16), 'main')
 blocks = []
 for i in range(12):  # candy-red bands wrapped round the ring (sheet: 12)
     a = math.radians(30 * i)
     w = math.radians(5)
-    blocks.append(band(RB * 1.0, 0.72, 0.995, DB * 1.18, 2, a - w, a + w, closed=False))
+    blocks.append(band(RB * 1.0, 0.785, 0.965, DB * 1.18, 2, a - w, a + w, closed=False))
 merge_solids('NSC_RingBNotch', blocks, 'red')
 
 # ---------------- SHARD: kite blade (sheet: widest at 78% down), gold body + white Neon core poking out front --------
