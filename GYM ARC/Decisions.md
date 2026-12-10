@@ -6,6 +6,17 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: PR ATTEMPT moment (plates-vip, batch-3 #7, v3590)
+- **Decision:** the first manual PR lift at a newly owned plate tier (2..8) becomes a moment. The camera eases in (FOV x0.84). The card's Reps line reads "LOCK IT OUT! N%". Each tap pushes the bar up in the hands: +0.20 per tap, -0.02/s drain, a 5 s window from the first tap. Full = lockout, then the real rep (the existing NEW PERSONAL RECORD banner, sound, sparkle). Not full = the existing TOO HEAVY drop and "So close!", then a plain lift; nothing is lost.
+- **Limits:** once per tier per player (data.prAttemptTiers, lower tiers marked too: at most 7 in the game). At most 1 per 3 min. Never in the first 3 min, under Auto Train / Auto Rep, or in the tutorial. It starts only when UIBus.MomentFree; otherwise it's a plain lift and stays armed.
+- **Gate:** UIBus.MomentOn is true while it runs and through its result (UIBus.OwnMomentUntil), so RANK UP, the perfect window, toasts and cards wait.
+- **RANK UP fold (kid sims V8):** a rank-up within 3 s of any NEW PR goes into the banner line ("135 LB · RANK X"), with no card and no toast. A first rank keeps the card.
+- **Others:** plate tier 4+ sets the lifter's "PRAttempt" attribute. PRAttemptAlertClient toasts "Name is attempting 875 LB!" within 40 studs, at most 1 per 5 min per viewer.
+- **Reason:** owner-approved feature. Owner rule 10 Dec, "new features = not always good": no new HUD piece, the one moment gate, staged. The batch-3 kid sims failed the first spec (ungated, RANK UP stacked on it, 71% missed by kids 7 and under) and passed with these fixes. Sim: Calc/pr_attempt_sim.py (98.6% of normal tappers lift it).
+- **Where:** new Shared.UI.PRAttempt and StarterPlayerScripts.PRAttemptAlertClient. MachineClient beginRep (1 inline line; it is at the 200-local limit). MachineService action PRAttempt, DataTemplate prAttemptTiers, UIBus.MomentOn (1 line), LiftRankClient foldIntoPR. Patch: Patches/PRAttempt/apply_prattempt.luau. Backup: ServerStorage.PRAttempt_Before10Dec.
+- **Checked:** all 7 scripts compile (loadstring); saved v3590. Not Play-tested (owner rule), not published.
+- **Don't:** add a meter/bar GUI for it; let it fire on every PR; make a miss cost anything.
+
 ## 10 Dec 2026: gene body offsets in MuscleRig (north-star, batch-3 #3, v3586)
 - **Decision:** built on dup-systems' Contract fields.
   - Each muscle's shown size x (1 + 0.12 x `GeneById[gene].body[group]` x fill ramp). The ramp runs on the muscle's drawn look: 0 at 10%, full at 55% (6'0"), so it is barely there at GS1 and ~70% by GS4. Body strengths are 0.3-0.8, so +3.6% to +9.6%.
