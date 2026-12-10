@@ -3,12 +3,15 @@
 -- (Polaris gold / ice-white / candy-red). CLIENT ONLY. Layers, all low-poly Blender MESH pieces (GymAssets.NSGauntletFX_R / _L):
 --   * Energy core: NSGV_Core (ice gem on the back-of-hand star), NSGV_CoreHalo (gold 4-point), NSGV_KnuckleSeam. Breathes idle,
 --     brighter while lifting, flares on the unleash beat (every UNLEASH_EVERY s while lifting, same constants as DragonAura).
---   * Wrist wisps: NSGV_WispA (ice) + NSGV_WispB (gold), helix ribbons that spin round the wrist (2x while lifting).
---   * Fist trails: 2 Trails (gold wide + ice narrow) across the fist, on only while lifting.
---   * Sparkle dust: pooled NSGV_Dust 4-point shards drifting off the knuckles while lifting; bursts on hits.
---   * Rep hit: NSGV_Flash -> NSGV_Shock ring (0.6 -> 1.1, founder 10 Dec) -> lingering dust. Flash + ring skipped if the
---     last one was under FLASH_GAP s ago (never more than 3 flashes a second).
---   * Crit: bigger flash + NSGV_Shock2 gold ring + 8 NSGV_Shard red blades. Fired by MachineClient on the same frame as
+--   (numbers from north-star's "02 Blade Ball study", 10 Dec: trail, wisps, dust rates, the unleash burst)
+--   * Wrist wisps: NSGV_WispA (ice) + NSGV_WispB (gold), thin helix ribbons, 1.5 s a lap; 1 at idle, 2 while lifting,
+--     none on low graphics.
+--   * Fist trail: 1 Trail per fist, gold -> white -> transparent, 0.35 s, 0.25 studs wide -> 0, only while lifting.
+--   * Sparkle dust: pooled NSGV_Dust thin 4-point lens stars; idle 2.5/s, lifting 4/s (others 40%, low graphics half).
+--   * Rep hit: NSGV_Flash -> NSGV_Shock ring (0.6 -> 1.1, founder 10 Dec) -> dust.
+--   * Unleash (every 2.5 s while lifting): 0.3 s glow build, flash + NSGV_Streak lens streak 0.12 s, NSGV_Shock2 gold
+--     ring 0 -> 2.2x in 0.35 s, sparks out, dust lingers 0.8 s. All flashes share one cap (never more than 3 a second).
+--   * Crit: flash + streak + gold ring 2.5x + halo flare + 8 NSGV_Shard red blades. Fired by MachineClient on the same frame as
 --     LiftFX.Critical, which is what drives the aura's crit (NorthStarBig.FireCrit -> DragonAura.Crit), so they hit together.
 -- API (MachineClient):  GauntletFX.Rep(character)   every rep's drive     GauntletFX.Crit(character)   a critical lockout
 -- LOD: yours = all; others < NEAR: core + wisps + trail, half dust, no rings; others < FAR: core only; past FAR: hidden.
@@ -86,14 +89,14 @@ local anims: { Anim } = {}
 local ATTACHED = { "NSGV_Core", "NSGV_CoreHalo", "NSGV_KnuckleSeam", "NSGV_WispA", "NSGV_WispB" }
 local CUFFED = { NSGV_WispA = true, NSGV_WispB = true } -- (they follow the cuff's scale c, the rest the fist's k / L)
 
-local function makeTrail(r: Rig, name: string, width: number, color: Color3, lifetime: number, t0: number)
+local function makeTrail(r: Rig, name: string, width: number, color: ColorSequence, lifetime: number, t0: number)
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Name, a1.Name = name .. "0", name .. "1"
 	a0.Parent, a1.Parent = r.shell, r.shell
 	local tr = Instance.new("Trail")
 	tr.Name = name
 	tr.Attachment0, tr.Attachment1 = a0, a1
-	tr.Color = ColorSequence.new(color)
+	tr.Color = color
 	tr.LightEmission, tr.LightInfluence = 1, 0
 	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(1, 1) })
 	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
@@ -143,8 +146,8 @@ local function rigOf(gear: Model): Rig?
 			rr.att[name] = { part = p, rel = (tRef :: BasePart).CFrame:ToObjectSpace(src.CFrame), size = src.Size, cuff = CUFFED[name] == true, base = src.Transparency }
 		end
 	end
-	makeTrail(rr, "NSGV_TrailGold", 0.52, GOLD, 0.18, 0.35)
-	makeTrail(rr, "NSGV_TrailIce", 0.22, WHITE, 0.15, 0.05)
+	-- (north-star Blade Ball study 10 Dec: gold -> white -> transparent, 0.35 s, 0.25 studs wide -> 0)
+	makeTrail(rr, "NSGV_Trail", 0.125, ColorSequence.new(GOLD, WHITE), 0.35, 0)
 	folder.Parent = gear
 	rigs[gear] = rr
 	gear.Destroying:Connect(function() rigs[gear] = nil end)
@@ -207,7 +210,7 @@ local function play(r: Rig, name: string, dur: number, kind: string, at: Vector3
 		offset = tonumber(src:GetAttribute("Offset")) } :: any)
 end
 
-local function dust(r: Rig, n: number, at: Vector3, speed: number, s: number, colors: { Color3 })
+local function dust(r: Rig, n: number, at: Vector3, speed: number, s: number, colors: { Color3 }, life: number?)
 	if quality() <= LOW_QUALITY then n = math.ceil(n / 2) end
 	for _ = 1, n do
 		local d = Vector3.new(math.random() - 0.5, math.random() - 0.3, math.random() - 0.5)
@@ -217,51 +220,58 @@ local function dust(r: Rig, n: number, at: Vector3, speed: number, s: number, co
 		p.Color = colors[math.random(1, #colors)]
 		local src = r.tpl:FindFirstChild("NSGV_Dust") :: BasePart
 		local sz = s * (0.6 + math.random() * 0.8)
-		table.insert(anims, { part = p, t = 0, dur = 0.3 + math.random() * 0.25, kind = "dust", at = at + d * 0.2 * s, normal = d,
+		table.insert(anims, { part = p, t = 0, dur = (life or 0.45) * (0.75 + math.random() * 0.5), kind = "dust", at = at + d * 0.2 * s, normal = d,
 			size = src.Size, s0 = sz, s1 = sz * 0.3, vel = d * speed * s, rot = CFrame.Angles(0, 0, math.random() * 6.28), rig = r } :: any)
 	end
 end
 
 -- ---------- events ----------
-local function hit(r: Rig, crit: boolean)
+-- kind: "rep" (every rep: small, founder-approved: flash + ring 0.6 -> 1.1), "unleash" (the 2.5 s beat, north-star study:
+-- flash + lens streak 0.12 s, gold ring 0 -> 2.2x in 0.35 s, sparks out, dust lingers 0.8 s), "crit" (ring 2.5x + flash +
+-- halo flare + the red blades). Flashes share one cap: never more than 3 a second.
+local function hit(r: Rig, kind: string)
 	if r.tier >= 3 then return end -- hidden far away
 	local _, s = scales(r)
 	local at, punch = knuckleFront(r, s)
 	local now = os.clock()
-	r.liftUntil = now + LIFT_HOLD
-	r.flare = 1
 	local mine = r.isLocal
-	if crit or now - r.lastFlash >= FLASH_GAP then
+	local crit, unleash = kind == "crit", kind == "unleash"
+	if kind == "rep" then r.liftUntil = now + LIFT_HOLD end
+	r.flare = 1
+	local flash = crit or now - r.lastFlash >= FLASH_GAP
+	if flash and (mine or r.tier == 1 or crit) then
 		r.lastFlash = now
-		if mine or r.tier == 1 or crit then
-			play(r, "NSGV_Flash", crit and 0.14 or 0.08, "flash", at, punch, (crit and 1.5 or 1.0) * s, (crit and 0.6 or 0.4) * s)
-		end
-		if mine or crit then -- (others near: no rings on plain reps)
-			play(r, "NSGV_Shock", 0.25, "ring", at, punch, (crit and 1.0 or 0.6) * s, (crit and 1.9 or 1.1) * s)
-		end
+		play(r, "NSGV_Flash", crit and 0.15 or (unleash and 0.12 or 0.08), "flash", at, punch, (crit and 1.5 or (unleash and 1.2 or 1.0)) * s, (crit and 0.6 or 0.4) * s)
+		if crit or unleash then play(r, "NSGV_Streak", crit and 0.15 or 0.12, "flash", at, punch, (crit and 1.6 or 1.2) * s, 0.5 * s) end
+	end
+	if kind == "rep" and flash and mine then -- (others near: no rings on plain reps)
+		play(r, "NSGV_Shock", 0.25, "ring", at, punch, 0.6 * s, 1.1 * s)
+	end
+	if unleash or crit then
+		play(r, "NSGV_Shock2", 0.35, "ring", at - punch * 0.1 * s, punch, 0.05 * s, (crit and 2.5 or 2.2) * s)
 	end
 	if crit then
-		play(r, "NSGV_Shock2", 0.32, "ring", at - punch * 0.1 * s, punch, 1.2 * s, 2.4 * s)
+		play(r, "NSGV_Shock", 0.25, "ring", at, punch, 1.0 * s, 1.9 * s)
 		for k = 0, 7 do
 			play(r, "NSGV_Shard", 0.3, "shard", at, punch, (k % 2 == 0 and 1 or 0.62) * s, 0, nil, CFrame.Angles(0, 0, k * math.pi / 4 + 0.2))
 		end
 	end
-	local n = crit and 12 or 8
-	if not mine then n = math.ceil(n / 2) end
-	dust(r, n, at, crit and 7 or 5, 0.09 * s, crit and { GOLD, WHITE, RED } or { GOLD, WHITE })
+	local n = crit and 12 or (unleash and 10 or 6)
+	if not mine then n = math.ceil(n * 0.4) end
+	dust(r, n, at, (crit or unleash) and 7 or 5, 0.09 * s, crit and { GOLD, WHITE, RED } or { GOLD, WHITE, ICE }, (crit or unleash) and 0.8 or 0.45)
 end
 
 function GauntletFX.Rep(character: Model?)
 	for _, gear in gauntletsOf(character) do
 		local r = rigOf(gear)
-		if r then hit(r, false) end
+		if r then hit(r, "rep") end
 	end
 end
 
 function GauntletFX.Crit(character: Model?)
 	for _, gear in gauntletsOf(character) do
 		local r = rigOf(gear)
-		if r then hit(r, true) end
+		if r then hit(r, "crit") end
 	end
 end
 
@@ -291,7 +301,6 @@ local function step(dt: number)
 			r.tier = tier
 			for name, a in r.att do
 				local show = tier == 0 or (tier == 1) or (tier == 2 and (name == "NSGV_Core" or name == "NSGV_CoreHalo"))
-				if name == "NSGV_WispB" and q <= LOW_QUALITY then show = false end
 				a.part.LocalTransparencyModifier = show and 0 or 1
 			end
 		end
@@ -299,14 +308,21 @@ local function step(dt: number)
 		if tier >= 3 then continue end
 		local S, s, c = scales(r)
 		-- unleash beat while lifting (same rule as the serpent: first at 0.4 s into a set, then every 2.5 s)
+		local build = 0
 		if lifting then
 			r.unleashT -= dt
-			if r.unleashT <= 0 then r.unleashT = UNLEASH_EVERY; r.flare = 1 end
+			if r.unleashT <= 0 then
+				r.unleashT = UNLEASH_EVERY
+				hit(r, "unleash")
+			elseif r.unleashT < 0.3 then
+				build = 1 - r.unleashT / 0.3 -- anticipation: the core's glow builds for 0.3 s
+			end
 		else
 			r.unleashT = UNLEASH_FIRST
 		end
 		r.flare = math.max(0, r.flare - dt * 3)
-		r.spin += dt * (lifting and 2 * math.pi / 2 or 2 * math.pi / 4)
+		local glow = math.max(r.flare, build)
+		r.spin += dt * 2 * math.pi / 1.5 -- (study: about 1.5 s per lap)
 		local breathe = 0.5 + 0.5 * math.sin(t0 * 2.1)
 		local F, G = frames(r, S, c)
 		for name, a in r.att do
@@ -318,12 +334,14 @@ local function step(dt: number)
 				-- spin round the cuff's axis (the frame's Y through x = z = 0), B the other way
 				local ang = name == "NSGV_WispA" and r.spin or -r.spin * 0.8
 				cf = G * CFrame.Angles(0, ang, 0) * G:ToObjectSpace(cf)
-				a.part.Transparency = lifting and 0.05 or 0.45
+				-- (study: 1 wisp at idle, 2 while lifting, none on low graphics)
+				local on = q > LOW_QUALITY and (name == "NSGV_WispA" or lifting)
+				a.part.Transparency = on and (lifting and 0.05 or 0.3) or 1
 			elseif name == "NSGV_CoreHalo" then
-				k *= 1 + 0.12 * r.flare + (lifting and 0.08 or 0)
-				a.part.Transparency = math.clamp((lifting and 0.12 or 0.4 - 0.2 * breathe) - 0.3 * r.flare, 0, 1)
+				k *= 1 + 0.12 * glow + (lifting and 0.08 or 0)
+				a.part.Transparency = math.clamp((lifting and 0.12 or 0.4 - 0.2 * breathe) - 0.3 * glow, 0, 1)
 			elseif name == "NSGV_Core" then
-				k *= 1 + 0.35 * r.flare
+				k *= 1 + 0.35 * glow
 			end
 			a.part.Size = a.size * k
 			table.insert(parts, a.part)
@@ -333,13 +351,13 @@ local function step(dt: number)
 		for _, at in r.trailAt do
 			at.Position = Vector3.new(0, 0, (at:GetAttribute("W") :: number) * S.Z) -- across the knuckle row (the fit's Z)
 		end
-		-- sparkle dust while lifting (yours full, others half)
-		if lifting and tier <= 1 then
-			r.dustAcc += dt * (r.isLocal and 5 or 2.5) * (q <= LOW_QUALITY and 0.5 or 1)
+		-- sparkle dust (study: idle 2.5/s, lifting 4/s on yours; others 40%; low graphics halves)
+		if tier <= 1 then
+			r.dustAcc += dt * (lifting and 4 or 2.5) * (r.isLocal and 1 or 0.4) * (q <= LOW_QUALITY and 0.5 or 1)
 			if r.dustAcc >= 1 then
 				r.dustAcc -= 1
 				local at = knuckleFront(r, s)
-				dust(r, 1, at - (at - r.shell.Position) * 0.6, 1.2, 0.07 * s, { GOLD, WHITE, GOLD })
+				dust(r, 1, at - (at - r.shell.Position) * 0.6, 1.2, 0.07 * s, { GOLD, WHITE, ICE })
 			end
 		end
 	end

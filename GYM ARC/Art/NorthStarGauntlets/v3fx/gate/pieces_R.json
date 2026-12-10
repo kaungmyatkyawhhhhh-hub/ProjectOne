@@ -50,7 +50,7 @@
   "NSGV_Dust": {
    "tris": 16,
    "size_blender": [
-    0.11,
+    0.2,
     0.004,
     0.2
    ]
@@ -58,7 +58,7 @@
   "NSGV_Flash": {
    "tris": 16,
    "size_blender": [
-    0.8,
+    1.0,
     0.004,
     1.4
    ]
@@ -95,6 +95,14 @@
     1.691
    ]
   },
+  "NSGV_Streak": {
+   "tris": 16,
+   "size_blender": [
+    1.7,
+    0.004,
+    0.1
+   ]
+  },
   "NSGV_WispA": {
    "tris": 156,
    "size_blender": [
@@ -107,10 +115,10 @@
    "tris": 156,
    "size_blender": [
     1.18,
-    1.136,
+    1.135,
     0.89
    ]
   }
  },
- "tris_vfx": 764
+ "tris_vfx": 780
 }

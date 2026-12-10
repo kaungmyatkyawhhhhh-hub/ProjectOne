@@ -8,7 +8,7 @@ bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'mesh', 'NSGauntletFX_%s.g
 new = [o for o in bpy.data.objects if o not in before]
 for o in new:
     if o.type != 'MESH': continue
-    if o.name.startswith('NSG_') or o.name.split('.')[0] in ('NSGV_Flash', 'NSGV_Shock', 'NSGV_Shock2', 'NSGV_Shard', 'NSGV_Dust'):
+    if o.name.startswith('NSG_') or o.name.split('.')[0] in ('NSGV_Flash', 'NSGV_Streak', 'NSGV_Shock', 'NSGV_Shock2', 'NSGV_Shard', 'NSGV_Dust'):
         o.hide_render = True; continue
     m = bpy.data.materials.new('e'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')

@@ -18,7 +18,7 @@ os.makedirs(os.path.join(HERE, 'mesh'), exist_ok=True); os.makedirs(os.path.join
 # ---- style knobs (to match north-star's Blade Ball study; founder 10 Dec) ----
 P = json.load(open(os.path.join(HERE, 'style.json'))) if os.path.exists(os.path.join(HERE, 'style.json')) else {}
 WISP_TURNS = P.get('wisp_turns', 1.15)
-WISP_W = P.get('wisp_width', 0.10)
+WISP_W = P.get('wisp_width', 0.06) # (study: thin)
 HALO_LONG, HALO_SHORT = P.get('halo_long', 0.52), P.get('halo_short', 0.33)
 RING_D = P.get('ring_diameter', 1.4)     # the rep ring's template outer diameter (code: 0.6 -> 1.1 of it)
 RING_W = P.get('ring_width', 0.07)
@@ -129,12 +129,15 @@ wisp('NSGV_WispA', 0.0, WISP_TURNS, WISP_W, cz0, cz1, cr * 1.38, cr * 1.22)
 wisp('NSGV_WispB', math.pi, WISP_TURNS * 0.87, WISP_W * 0.9, cz0 + 0.05, cz1, cr * 1.3, cr * 1.14)
 # ---- world pieces (far from the gauntlet; position does not matter, size does) ----
 off = Vector((6, 0, 0))
-f = star4('NSGV_Flash', off, Vector((0, -1, 0)), Vector((0, 0, 1)), 0.7, 0.4, inner=0.16)
+# (study: sparkles / flashes are 4-point LENS stars, thin waist ~0.15, never round dots)
+f = star4('NSGV_Flash', off, Vector((0, -1, 0)), Vector((0, 0, 1)), 0.7, 0.5, inner=0.15)
+# the horizontal lens streak of the unleash / crit flash (Roblox X = screen horizontal when it faces the camera)
+star4('NSGV_Streak', off * 6, Vector((0, -1, 0)), Vector((0, 0, 1)), 0.05, 0.85, inner=0.04)
 ring('NSGV_Shock', RING_D / 2, RING_W, 8).location = off * 2
 ring('NSGV_Shock2', RING_D / 2, RING_W * 0.8, 16).location = off * 3
 SHARD_BASE = 0.55
 shard('NSGV_Shard', SHARD_BASE, SHARD_LEN, 0.07).location = off * 4
-star4('NSGV_Dust', off * 5, Vector((0, -1, 0)), Vector((0, 0, 1)), 0.1, 0.055, inner=0.2)
+star4('NSGV_Dust', off * 5, Vector((0, -1, 0)), Vector((0, 0, 1)), 0.1, 0.1, inner=0.15)
 
 # keep only: NSG_Ref + the anchors + the NSGV pieces
 for ob in list(O):

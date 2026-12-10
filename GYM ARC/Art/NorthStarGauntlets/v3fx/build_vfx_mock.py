@@ -10,9 +10,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'gate'); os.makedirs(OUT, exist_ok=True)
 random.seed(7)
 
-GOLD = (1.0, 0.827, 0.416)      # #FFD36A Polaris gold (the gauntlet's own glow colour)
-ICE = (0.918, 0.965, 1.0)       # #EAF6FF ice-white
-RED = (0.91, 0.141, 0.235)      # #E8243C candy-red
+GOLD = (1.0, 0.788, 0.302)      # #FFC94D Polaris gold main (north-star spec)
+ICE = (0.812, 0.937, 1.0)       # #CFEFFF ice
+WHITE = (1.0, 1.0, 1.0)
+RED = (0.878, 0.149, 0.227)     # #E0263A candy red
 BG = (0.012, 0.018, 0.05)       # night navy, like the game's evening sky
 
 sc = bpy.context.scene
@@ -158,7 +159,7 @@ def dust(n, spread, centre, base, colors, strength):
         p = centre + d.normalized() * random.uniform(0.35, 1.0) * spread
         s = base * random.uniform(0.6, 1.4)
         c = random.choice(colors)
-        out.append(star4('NSGV_Dust%02d' % i, p, -CAMDIR, Vector((0, 0, 1)).lerp(Vector((random.uniform(-1, 1), 0, 0)), 0.3), s, s * 0.55, mat(c, strength)))
+        out.append(star4('NSGV_Dust%02d' % i, p, -CAMDIR, Vector((0, 0, 1)).lerp(Vector((random.uniform(-1, 1), 0, 0)), 0.3), s, s, mat(c, strength), inner=0.15))
     return out
 
 def shards(n, centre, normal, length, m, w=0.07):
@@ -184,38 +185,46 @@ PUNCH = Vector((0, 0, -1))
 
 def build(state):
     for o in list(COLL.objects): bpy.data.objects.remove(o)
-    lift = state in ('lifting', 'rep', 'crit')
-    hot = {'idle': 1.0, 'lifting': 1.8, 'rep': 2.6, 'crit': 4.0}[state]
+    lift = state in ('lifting', 'rep', 'unleash', 'crit')
+    hot = {'idle': 1.0, 'lifting': 1.8, 'rep': 2.6, 'unleash': 3.2, 'crit': 4.0}[state]
     pieces = []
     # 1) energy core: ice-white gem on the star + gold 4-point halo behind it + the knuckle seam
-    pieces.append(gem('NSGV_Core', STAR_C + Vector((0.05, 0, 0)), 0.12, mat(ICE, 3.4 * hot)))
+    pieces.append(gem('NSGV_Core', STAR_C + Vector((0.05, 0, 0)), 0.12, mat(WHITE, 3.4 * hot)))
     pieces.append(star4('NSGV_CoreHalo', STAR_C, Vector((1, 0, 0)), Vector((0, 0, -1)), 0.48 + 0.08 * lift, 0.30 + 0.05 * lift, mat(GOLD, 1.6 * hot, 0.95), thick=0.03))
-    pieces.append(knuckle_bar('NSGV_KnuckleSeam', mat(ICE, 2.0 * hot)))
+    pieces.append(knuckle_bar('NSGV_KnuckleSeam', mat(WHITE, 2.0 * hot)))
     # 2) wrist wisps: 2 counter-phase ribbons (idle: faint and slow; lifting: bright, wider)
-    pieces.append(wisp('NSGV_WispA', 0.0, ICE, 2.2 * hot, w=0.07 + 0.03 * lift, alpha=0.55 if not lift else 0.95))
-    pieces.append(wisp('NSGV_WispB', math.pi, GOLD, 1.8 * hot, w=0.06 + 0.03 * lift, alpha=0.45 if not lift else 0.9, turns=1.0, r0=0.62, r1=0.54))
+    pieces.append(wisp('NSGV_WispA', 0.0, ICE, 2.2 * hot, w=0.05, alpha=0.7 if not lift else 0.95))
+    if lift: pieces.append(wisp('NSGV_WispB', math.pi, GOLD, 1.8 * hot, w=0.045, alpha=0.9, turns=1.0, r0=0.62, r1=0.54))
     if lift:
         # 3) fist trail: gold outer + ice inner (in game: 2 Trails on the fist attachments, FaceCamera, Lifetime 0.18)
-        pieces.append(trail('NSGV_TrailOuter', GOLD, 2.0, 1.05, 2.9, 0.85))
-        pieces.append(trail('NSGV_TrailInner', ICE, 2.2, 0.45, 2.5, 0.95, bend=0.75))
-        # 4) sparkle dust drifting off the knuckles
-        pieces += dust(9 if state == 'lifting' else 6, 1.0, Vector((0.2, 0, -0.1)), 0.075, (GOLD, ICE, GOLD), 4.0)
+        # study: ONE trail, gold -> white -> transparent, 0.25 studs wide
+        pieces.append(trail('NSGV_Trail', GOLD, 2.4, 0.25, 2.6, 0.95))
+        pieces.append(trail('NSGV_TrailCore', WHITE, 2.6, 0.12, 1.6, 0.9))
+        # 4) sparkle dust (thin lens stars)
+        pieces += dust(7 if state == 'lifting' else 5, 1.0, Vector((0.2, 0, -0.1)), 0.075, (GOLD, WHITE, ICE), 4.0)
+    if state == 'unleash':
+        # study burst: flash + horizontal lens streak, gold ring to 2.2x, sparks out, lingering dust
+        pieces.append(star4('NSGV_Flash', KNUCK, -CAMDIR, Vector((0, 1, 0.3)), 0.85, 0.6, mat(WHITE, 9.0), inner=0.15))
+        pieces.append(star4('NSGV_Streak', KNUCK, -CAMDIR, Vector((0, 1, 0)), 0.07, 1.1, mat(WHITE, 7.0), inner=0.04))
+        pieces.append(ring('NSGV_Shock2', KNUCK + Vector((0, 0, -0.1)), PUNCH.lerp(-CAMDIR, 0.55), 1.48, 1.54, mat(GOLD, 3.6, 0.9), segs=32, ticks=16))
+        pieces += dust(12, 1.6, KNUCK, 0.085, (GOLD, WHITE, ICE), 5.0)
     if state in ('rep', 'crit'):
         big = state == 'crit'
         # 5) hit burst: flash (4-point, faces the camera) -> shockwave ring (with bezel ticks) -> lingering dust
-        pieces.append(star4('NSGV_Flash', KNUCK, -CAMDIR, Vector((0, 1, 0.3)), 1.05 if big else 0.7, 0.62 if big else 0.4, mat(ICE, 9.0), thick=0.0, inner=0.16))
+        pieces.append(star4('NSGV_Flash', KNUCK, -CAMDIR, Vector((0, 1, 0.3)), 1.05 if big else 0.7, 0.75 if big else 0.5, mat(WHITE, 9.0), thick=0.0, inner=0.15))
         pieces.append(ring('NSGV_Shock', KNUCK + Vector((0, 0, -0.05)), PUNCH.lerp(-CAMDIR, 0.55), 0.92 if big else 0.72, 1.0 if big else 0.78, mat(ICE, 4.0, 0.9)))
+        if big: pieces.append(star4('NSGV_Streak', KNUCK, -CAMDIR, Vector((0, 1, 0)), 0.08, 1.4, mat(WHITE, 7.0), inner=0.04))
         pieces += dust(12 if big else 8, 1.7 if big else 1.3, KNUCK, 0.085, (GOLD, ICE, RED) if big else (GOLD, ICE), 5.0)
         if big:
             # crit: candy-red blades + a second gold ring + a gold flash behind = the aura's unleash colours
-            pieces.append(ring('NSGV_Shock2', KNUCK + Vector((0, 0, -0.15)), PUNCH.lerp(-CAMDIR, 0.45), 1.32, 1.38, mat(GOLD, 3.5, 0.8), segs=32, ticks=16))
+            pieces.append(ring('NSGV_Shock2', KNUCK + Vector((0, 0, -0.15)), PUNCH.lerp(-CAMDIR, 0.45), 1.68, 1.75, mat(GOLD, 3.5, 0.85), segs=32, ticks=16))
             pieces += shards(8, KNUCK, PUNCH.lerp(-CAMDIR, 0.5), 1.35, mat(RED, 1.7))
             pieces.append(star4('NSGV_FlashGold', KNUCK + CAMDIR * 0.05, -CAMDIR, Vector((0.7, 0.7, 0)), 1.25, 1.25, mat(GOLD, 2.2, 0.4), inner=0.12))
     return sum(tris_of(p) for p in pieces), [p.name for p in pieces]
 
 import json
 report = {}
-for st in ('idle', 'lifting', 'rep', 'crit'):
+for st in ('idle', 'lifting', 'rep', 'unleash', 'crit'):
     tris, names = build(st)
     report[st] = {'vfx_tris': tris, 'pieces': len(names)}
     sc.render.filepath = os.path.join(OUT, 'state_%s.png' % st)

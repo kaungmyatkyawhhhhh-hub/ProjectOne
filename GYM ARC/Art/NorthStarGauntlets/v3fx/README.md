@@ -50,4 +50,12 @@ Founder, for the owner: the gauntlets get the same Blade-Ball-skin VFX as north-
   - the unleash beat is 2.5 s, first at 0.4 s;
   - dust = small 4-point star meshes, the same as the serpent's sparks.
   - Still to come from its Blade Ball study: trail / wisp / dust widths and lifetimes (knobs in `style.json` and the code's makeTrail).
+- **Aligned with north-star's `02 Blade Ball study` (10 Dec):**
+  - trail: 1 per fist, gold > white > transparent, 0.35 s, 0.25 studs wide;
+  - wisps: thin, 1.5 s a lap; 1 at idle, 2 while lifting, none on low graphics;
+  - sparkles: thin 4-point lens stars (waist 0.15); idle 2.5/s, lifting 4/s, others 40%, low graphics half;
+  - NEW unleash burst on the 2.5 s beat: a 0.3 s glow build, flash + `NSGV_Streak` horizontal lens streak 0.12 s, gold ring 0 > 2.2x in 0.35 s, sparks out, dust lingers 0.8 s;
+  - crit: gold ring 2.5x + flash + streak + halo flare + the approved red blades;
+  - the approved small rep hit stays (ring 0.6 > 1.1). One flash cap across all of them.
+  - Sheet: `gate/vfx_v3_aligned_sheet.png`. Pieces rebuilt: 780 VFX tris per side.
 
