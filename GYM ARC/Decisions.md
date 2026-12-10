@@ -5593,3 +5593,10 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 - **Reason:** owner: "some items in christmas rewards, climb, present, saturday are same as the ones in pass".
 - **Where:** Config/Advent, AdventService buy(), AdventClient (shop share), Alters, UI, LiveEvents. Table: `Calc/2026-12-10 Xmas reward overlap.md`.
 - **Don't:** list a Pass item in another source again. Retired items stay in ShopById; never delete them.
+
+## v3602: serpent one-sided parts fixed at the mesh (10 Dec 2026)
+- **Decision:** re-built the serpent meshes as v5b (`Art/NorthStarDragon/fix_backfaces.py`) and ApplyMesh'd them onto GymAssets.NorthStarDragon, keeping Size, CFrame, TextureID, colour, material and attributes. Open Cloud model asset 111991786631003 (group 33151111). Backup: ServerStorage.Backups.NorthStarDragon_v5_onesided.
+- **Reason:** owner: "some parts only show one sided and not double sided in north star serpent". The backface gate (6-angle render, back faces magenta, `gate/backface/v5_sheet.png`) showed Seg01-Seg04 fully INSIDE OUT (the neck/upper body; you saw the far inner wall), the dorsal spike shells half-flipped (Seg02, 05, 06, 09, 10, 11), open side frills on every segment, 14 open head shells (whiskers / mane plates), 2 open Head_Glow whisker tips and 4 zero-thickness head plates. MeshPart.DoubleSided is not scriptable, so the mesh itself was fixed.
+- **Where:** `Art/NorthStarDragon/check_backfaces.py`, `render_backfaces.py`, `fix_backfaces.py`, `mesh/NorthStarDragon_v5b.glb`, after: `gate/backface/v5b_sheet.png` (0 inside-out / open shells; a few pixels of magenta left).
+- **Checked:** sizes identical to the live parts; no other MeshPart used the old ids; the Polaris Compass glb passes the same check (0/0). Saved v3602. Not Play-tested (owner rule).
+- **Don't:** ship a glb without running check_backfaces.py on the exported file.
