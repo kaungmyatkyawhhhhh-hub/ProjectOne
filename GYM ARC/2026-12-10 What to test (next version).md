@@ -1,7 +1,8 @@
-# What to test in v3598 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
-Publish v3598 (NOT v3593 / v3595), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+# What to test in v3600 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
+Publish v3600 (NOT v3593 / v3595 / v3598 / v3599), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
 
-## Live-test fixes (v3595-v3598)
+## Live-test fixes (v3595-v3600)
+- [ ] Serpent (v3599-3600): overhead lift + crit spam → stays level at the neck line, body swims, head never flips; rear-up short and only a little above the head
 - [ ] Serpent: spam reps → stays up circling, no drop to the shoulders; glow + soft unleash every ~2.5 s while lifting; settles ~3 s after the last rep
 - [ ] Leaderboards: walk away from REPS / POSING and back → one list, no doubled rows
 - [ ] Coach Dex: buy the same boost 4+ times → keeps stacking
