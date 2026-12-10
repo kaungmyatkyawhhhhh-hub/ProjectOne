@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: plates-too-heavy (chain #4: BARS part 2) | Since: 2026-12-10 08:06 UTC | Status: WORKING | Doing: bar max load + bend + creak refusal + new prices + old-save bars, compile-check, save, READY TO PUBLISH
 Holder: plates-too-heavy (chain #4: UPGRADEABLE BARS) | Since: 2026-12-10 07:59 UTC | Status: DONE | Saved v3615 (bars part 1: rep speed + BARS row + card hint + bar look), Edit, Test* clear, compiles, not Play-tested, not published | paused: waiting for founder on bars part 2 (weight limit + bend) | lock free
 Holder: great-xmas-event (chain #3: GIFT LIFT full event: fly-over intro + HUD off at burst + toast after flash) | Since: 2026-12-10 07:56 UTC | Status: DONE | Saved v3614, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: plates-too-heavy
 Holder: progress-bars (chain #2: SET SUMMARY card, MachineClient only) | Since: 2026-12-10 07:55 UTC | Status: DONE | lock free, go: great-xmas-event | saved v3613, Edit, Test* clear, compile-checked (MachineClient), not published, not Play-tested (owner rule). Backup ServerStorage.Backup_SetSummary10Dec
