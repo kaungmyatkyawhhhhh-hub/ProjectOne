@@ -1,0 +1,41 @@
+{
+  "source": "Gemini (owner's account), 10 Dec 2026, chat 'Polaris Compass VFX', written from polaris_sheet_gemini_v1.jpg + polaris_assembled_gemini_v1.jpg (transcribed exactly)",
+  "project": "POLARIS COMPASS VFX",
+  "units": "Roblox studs",
+  "tris_max_total": 1450,
+  "parts": {
+    "STAR": {"size": [4.2, 4.2, 0.5], "rays": {"north": 0.55, "south": 0.45, "east_west": 0.45, "diagonals": 0.225, "unit": "share of star height, from centre"}, "facets_per_ray": 6, "hub_sides": 8, "tris": 192,
+      "colours": {"highlight": "#FFF3C4", "main": "#FFC94D", "deep": "#8A5A12"}, "material": "SmoothPlastic", "pivot": "centre hub"},
+    "CORE": {"size": [1.0, 1.0, 1.0], "shape": "8-sided bipyramid gem, 3 rings", "tris": 96, "colours": {"highlight": "#FFFFFF (Neon)", "body": "#CFEFFF"}, "pivot": "centre"},
+    "RING_A": {"diameter": 5.5, "band_width": 0.18, "thickness": 0.12, "segments": 16, "notches": {"count": 8, "size": [0.15, 0.25, 0.18]}, "tris": 320,
+      "colours": {"main": "#FFC94D", "notches": "#FFF3C4", "under": "#8A5A12"}, "pivot": "centre"},
+    "RING_B": {"diameter": 4.6, "band_width": 0.15, "thickness": 0.10, "segments": 16, "notches": {"count": 8, "size": [0.12, 0.22, 0.15]}, "tris": 320,
+      "colours": {"band": "#FFC94D", "notches": "#E0263A", "under": "#8A5A12"}, "pivot": "centre"},
+    "SHARD": {"size": [0.35, 1.2, 0.25], "sides": 6, "segments": 2, "tris": 24, "instances": 8, "colours": {"core": "#FFFFFF (Neon)", "edge_tip": "#FFC94D"}, "pivot": "base centre (0,-0.6,0)"},
+    "SIGIL": {"diameter": 6.0, "thickness": 0.08, "segments": 24, "ticks": 8, "north_letter_height": 0.5, "tris": 256,
+      "colours": {"N": "#FFF3C4 (Neon)", "ring_ticks": "#FFC94D", "inscribed": "#8A5A12"}, "pivot": "centre, floor plane"}
+  },
+  "assembly": {
+    "anchor": "UpperTorso",
+    "star_offset_up_back": [0.35, 0.9],
+    "star_scale_vs_shoulder_width": 1.6,
+    "ring_a": {"tilt_deg": [70, 15, 0], "radius_ratio_to_star": 1.31},
+    "ring_b": {"tilt_deg": [110, -15, 0], "radius_ratio_to_star": 1.10},
+    "shards_dock": "ray tips, 2.1 from centre, angles 0,45..315",
+    "sigil": "floor under HumanoidRootPart, flat",
+    "serpent": "draped on the shoulders: head right, tail left"
+  },
+  "timing_keys": {
+    "max_flashes_per_s": 3,
+    "IDLE":     {"t": 0.0,  "STAR": {"scale": 1.0, "rot_dps": 25}, "RING_A": {"rot_dps": 0}, "RING_B": {"rot_dps": 0}, "SHARD": {"scale": 0, "alpha": 1}, "SIGIL": {"scale": 0, "alpha": 1}},
+    "LIFTING":  {"t": 0.2,  "STAR": {"scale": [1.15, 1.15, 1.0], "rot_dps": 90}, "CORE": {"scale": 1.15}, "RING_A": {"rot_dps": 360}, "RING_B": {"rot_dps": -360}, "SHARD": {"scale": 0.6, "alpha": 0.3, "travel": 0.1}, "SIGIL": {"scale": [0.4, 0, 0.4], "alpha": 0.6, "rot_dps": 45}},
+    "UNLEASH":  {"t": 0.35, "STAR": {"scale": [1.25, 1.25, 1.0], "rot_dps": 240}, "CORE": {"scale": 1.25}, "RING_A": {"scale": 1.15, "alpha": 0.1, "rot_dps": 720}, "RING_B": {"scale": 1.15, "alpha": 0.1, "rot_dps": -720}, "SHARD": {"scale": 1.0, "alpha": 0, "travel": 4.5}, "SIGIL": {"scale": 1.0, "alpha": 0, "rot_dps": 90}},
+    "CRITICAL": {"t": 0.5,  "STAR": {"scale": [1.35, 1.35, 1.2], "rot_dps": 480}, "CORE": {"scale": 1.4}, "RING_A": {"scale": 1.3, "rot_dps": 960, "flat_halo": true}, "RING_B": {"scale": 1.2, "rot_dps": 960, "flat_halo": true}, "SHARD": {"scale": 0, "alpha": 1, "travel": 12}, "SIGIL": {"scale": 1.2, "alpha": 0.2, "rot_dps": 120}}
+  },
+  "claude_notes": [
+    "Gemini's spin speeds are too fast for our rules: idle 25 dps star is OK; LIFTING rings 360 dps and UNLEASH 720 / CRIT 960 would read as a blur. Cap in code: rings 90 dps lifting, 240 dps peak, eased; star 25 -> 60 dps.",
+    "LIFTING sigil (half-visible on the floor all the time) is dropped: the sigil only stamps on UNLEASH / CRIT (one flash each).",
+    "The sheet's star is 4-way symmetric; the spec makes N 55% vs 45%: follow the spec (north reads as the North Star).",
+    "Star 4.2 tall at 1.6x shoulder width: scale in code by the measured shoulder width (k = 1.6 * shoulders / 4.2)."
+  ]
+}
