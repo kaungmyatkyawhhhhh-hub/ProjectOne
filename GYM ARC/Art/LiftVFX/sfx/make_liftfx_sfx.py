@@ -70,6 +70,11 @@ def finish(x, lufs, tail=.02, lp=None, hp=70):
     cur = meter.integrated_loudness(pad)
     x = x * 10 ** ((lufs - cur) / 20)
     pk = np.max(np.abs(x)); lim = 10 ** (-1 / 20)
+    for _ in range(4):  # (a transient spike capped the loudness: soft-limit it, then reach the target)
+        if np.max(np.abs(x)) <= lim: break
+        x = lim * np.tanh(x / lim)
+        x = x * 10 ** ((lufs - meter.integrated_loudness(np.concatenate([x, np.zeros(int(SR * .5))]))) / 20)
+    pk = np.max(np.abs(x))
     if pk > lim: x = x * lim / pk
     return x
 
@@ -124,6 +129,110 @@ for k, n in enumerate(["A5", "E6", "A6"]):
     place(x, glass(NOTE[n], .7, decay=4) * .7, .35 + .04 * k)
 add("AbsoluteZero", "equip", x, -18, tail=.3, lp=6500)
 
+# ================================================================ the other paid kits (10 Dec, after the owner's "sure good sound")
+def crackle(d, rate, band=(1200, 3200), amp=1.0):  # ember pops: sparse clicks through a band
+    t = T(d); x = noise(d) * (rng.random(len(t)) > 1 - rate)
+    return filt(x, "band", list(band), 2) * amp
+
+def growl(d, f=28):  # slow AM for fire / rumble
+    t = T(d); return 0.6 + 0.4 * np.sin(2 * np.pi * f * t + rng.random() * 6)
+
+def glide(f0, f1, d, amp=1.0, decay=4.0):  # a pure tone gliding f0 -> f1 (zaps, warps, bloops)
+    t = T(d); f = f1 + (f0 - f1) * np.exp(-t * 14)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return amp * (np.sin(ph) + .2 * np.sin(2 * ph)) * np.exp(-t * decay) * np.minimum(1, t / .003)
+
+def metal(f, d, decay=6.0):  # coin / gong: inharmonic metal ratios
+    return bell(f, d, decay, parts=((1, 1, 1), (2.32, .45, 1.4), (4.25, .2, 2.0), (6.1, .08, 2.8)))
+
+# ---------------------------------------------------------------- INFERNO (fire: embers, roar, sizzle)
+for i, n in enumerate(["G4", "C5", "D5"], 1):
+    d = .3
+    body = filt(noise(d), "low", 1000) * np.exp(-T(d) * 18) * 1.0         # the soft "fwump"
+    x = body + crackle(d, .004, amp=.6) + bell(NOTE[n], d, decay=14, bright=.4) * .7
+    add("Inferno", f"rep_{i}", x, -26, tail=.06, lp=4500)
+x = np.zeros(int(SR * 1.35))
+place(x, thump(.45, 110, 45, 1.3), 0)
+roar = noise(1.0); env = np.minimum(1, T(1.0) / .04) * np.exp(-T(1.0) * 2.6)
+place(x, whoosh(1.0, 350, 2600, 1.0, q=.6) * growl(1.0) * 1.2 + filt(roar, "low", 900) * env * growl(1.0, 22) * .6, 0)
+place(x, crackle(1.1, .006, (1500, 4200), .7) * np.exp(-T(1.1) * 1.5), .15)
+for k, n in enumerate(["C5", "G5"]):
+    place(x, bell(NOTE[n], .8, decay=3.5, bright=.5) * .45, .04 + .03 * k)
+add("Inferno", "crit", x, -16, tail=.3, lp=6000)
+x = np.zeros(int(SR * 1.15))
+place(x, filt(noise(.09), "band", [2000, 5000], 2) * np.exp(-T(.09) * 25) * .9, 0)         # match strike
+place(x, whoosh(.8, 250, 1800, .9, q=.6) * growl(.8, 18), .06)                              # flame swell
+for k, n in enumerate(["C5", "G5", "C6"]):
+    place(x, bell(NOTE[n], .6, decay=3.5, bright=.5) * .5, .45 + .04 * k)
+add("Inferno", "equip", x, -18, tail=.3, lp=6000)
+
+# ---------------------------------------------------------------- THUNDER (electric: tick, crack + rumble, charge-up)
+for i, n in enumerate(["E5", "G5", "A5"], 1):
+    d = .26
+    z = glide(NOTE[n] * 2.2, NOTE[n], d, amp=1, decay=22)
+    zz = np.sign(z) * np.abs(z) ** .6 * .5                                   # a little buzz, then softened below
+    x = z * .6 + filt(zz, "low", 3500) * .5 + noise(d) * np.exp(-T(d) * 300) * .08
+    add("Thunder", f"rep_{i}", x, -26, tail=.05, lp=4500)
+x = np.zeros(int(SR * 1.5))
+place(x, filt(noise(.06), "high", 800, 2) * np.exp(-T(.06) * 60) * .45, 0)                    # the crack (soft: a loud spike caps the sting)
+place(x, thump(.4, 130, 45, 1.2), 0)
+rum = filt(noise(1.4), "low", 320) * growl(1.4, 7) * np.exp(-T(1.4) * 2.2) * np.minimum(1, T(1.4) / .05)
+place(x, rum * 1.6, .03)
+place(x, glide(3000, 600, .35, .6, decay=7), .01)                                              # the zap chirp
+for k, n in enumerate(["E6", "A5"]):
+    place(x, bell(NOTE[n], .6, decay=4, bright=.5) * .3, .08 + .05 * k)
+add("Thunder", "crit", x, -16, tail=.35, lp=6500)
+x = np.zeros(int(SR * 1.15))
+t = T(.75); f = 300 + 900 * (t / .75) ** 2
+place(x, np.sin(2 * np.pi * np.cumsum(f) / SR) * (t / .75) * .5 + whoosh(.75, 600, 3600, .5, q=.3), 0)   # charge-up
+place(x, filt(noise(.05), "high", 1500, 2) * np.exp(-T(.05) * 70) * .9, .74)                             # spark
+for k, n in enumerate(["A5", "E6"]):
+    place(x, bell(NOTE[n], .4, decay=5, bright=.5) * .5, .76 + .03 * k)
+add("Thunder", "equip", x, -18, tail=.25, lp=6500)
+
+# ---------------------------------------------------------------- GALAXY (cosmic: bloop, reverse shimmer, warp)
+for i, n in enumerate(["C6", "D6", "E6"], 1):
+    d = .28
+    x = glide(NOTE[n] * 1.25, NOTE[n], d, amp=1, decay=11) + .3 * glide(NOTE[n] * 2.5, NOTE[n] * 2, d, amp=1, decay=16)
+    add("Galaxy", f"rep_{i}", x, -26, tail=.06, lp=5000)
+x = np.zeros(int(SR * 1.5))
+cl = np.zeros(int(SR * .6))
+for k, n in enumerate(["C6", "E6", "G6", "A6"]):
+    place(cl, bell(NOTE[n], .5, decay=4), .02 * k)
+place(x, cl[::-1] * .6, 0)                                                   # reverse shimmer sucks IN
+place(x, whoosh(.6, 400, 3000, .6, q=.4), .05)
+place(x, thump(.4, 100, 45, 1.0), .58)
+for k, n in enumerate(["C5", "E5", "G5", "A5", "C6"]):
+    place(x, bell(NOTE[n], .85, decay=2.6, bright=.5) * .55, .6 + .025 * k)  # the chord at the hit
+add("Galaxy", "crit", x, -16, tail=.35, lp=6500)
+x = np.zeros(int(SR * 1.2))
+place(x, whoosh(.7, 200, 3000, .6, q=.35), 0)
+place(x, glide(260, 1046, .7, .35, decay=1.5), 0)                            # warp glide up
+for k in range(6):
+    place(x, bell(rng.choice([NOTE["G6"], NOTE["A6"], NOTE["E6"]]), .35, decay=9) * .3, .55 + .07 * k)
+add("Galaxy", "equip", x, -18, tail=.3, lp=6500)
+
+# ---------------------------------------------------------------- GOLD (treasure: coin ting, gong + coin shower, chime)
+for i, n in enumerate(["D5", "E5", "G5"], 1):
+    d = .3
+    x = metal(NOTE[n] * 2, d, decay=10) * np.minimum(1, T(d) / .004)          # soft attack (no click)
+    add("Gold", f"rep_{i}", x, -26, tail=.06, lp=3600)  # (nothing bright on every rep)
+x = np.zeros(int(SR * 1.6))
+place(x, thump(.4, 110, 45, 1.0), 0)
+place(x, metal(261.6, 1.5, decay=1.6) * 1.0, 0)                               # the gong (C4: phones lose < 250 Hz)
+place(x, metal(523.3, 1.2, decay=2.2) * .45, .005)
+for k in range(14):
+    place(x, metal(rng.choice([NOTE["C6"], NOTE["D6"], NOTE["E6"], NOTE["G6"]]), .3, decay=12) * rng.uniform(.25, .5),
+          .15 + rng.random() * .8)                                            # coin shower
+add("Gold", "crit", x, -16, tail=.35, lp=6500)
+x = np.zeros(int(SR * 1.15))
+for k, n in enumerate(["C6", "E6", "G6", "C7"]):
+    place(x, metal(NOTE[n], .7, decay=4) * (.6 - .08 * k), .04 + .08 * k)
+place(x, whoosh(.5, 1500, 4000, .25, q=.3), .3)
+add("Gold", "equip", x, -18, tail=.3, lp=6500)
+
+KITS = ["NorthStar", "AbsoluteZero", "Inferno", "Thunder", "Galaxy", "Gold"]
+
 # ---------------------------------------------------------------- write + previews
 def write(name, x):
     w = os.path.join(OUT, name + ".wav")
@@ -140,7 +249,7 @@ for name, x in SOUNDS.items():
 
 # preview: 10 reps every 0.7 s (rep hit), CRITICAL on rep 6, set sting on rep 10; then the same as ANOTHER player
 # (x0.25 volume = -12 dB, duller: low-pass 2.5 kHz, like a 3D sound 25 studs away)
-for kit in ("NorthStar", "AbsoluteZero"):
+for kit in KITS:
     seq = np.zeros(int(SR * 8.5))
     place(seq, SOUNDS[f"{kit}_equip"], 0)
     for r in range(10):
@@ -154,7 +263,7 @@ for kit in ("NorthStar", "AbsoluteZero"):
     write(f"preview_{kit}", full)
 
 rows = "".join(f"<tr><td>{n}</td><td>{d}</td><td>{l}</td><td>{p}</td><td><audio controls src='{n}.ogg'></audio></td></tr>" for n, d, l, p in table)
-prev = "".join(f"<p><b>{k}</b>: equip, 10 reps (CRITICAL on rep 6, set sting on rep 10), then the same from another player<br><audio controls src='preview_{k}.ogg'></audio></p>" for k in ("NorthStar", "AbsoluteZero"))
+prev = "".join(f"<p><b>{k}</b>: equip, 10 reps (CRITICAL on rep 6, set sting on rep 10), then the same from another player<br><audio controls src='preview_{k}.ogg'></audio></p>" for k in KITS)
 open(os.path.join(OUT, "listen.html"), "w", encoding="utf-8").write(
     f"<html><body style='font-family:sans-serif'><h2>GYM ARC lift VFX sounds (10 Dec)</h2>{prev}<table border=1 cellpadding=4>"
     f"<tr><th>sound</th><th>s</th><th>LUFS</th><th>peak dB</th><th></th></tr>{rows}</table></body></html>")

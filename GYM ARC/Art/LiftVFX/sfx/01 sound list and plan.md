@@ -3,7 +3,7 @@ tags: [gymarc, sound, liftfx, plan]
 ---
 # Lift VFX sounds: sound list + plan (10 Dec 2026, worker lift-fx)
 
-Study: [[00 study]]. This is for the NEXT update. Status: sounds made offline; **not uploaded, nothing in Studio** until the founder OKs this list.
+Study: [[00 study]]. This is for the NEXT update. Status: owner approved ("sure good sound"). North Star + ABSOLUTE ZERO uploaded and wired in v3611 (ids.json); the other 4 kits made offline.
 
 ## How it works (Valorant rule: base = today's sound)
 - **No limited aura or a normal aura:** today's sounds, unchanged (Clank / PlateKnock / RepTick per rep, BigRep on a CRITICAL, SetComplete every 10 reps).
@@ -34,14 +34,21 @@ All notes are in C major pentatonic, like the game's UI sounds. Files are in `ou
 - equip, then 10 reps every 0.7 s, with a CRITICAL on rep 6 and the set sting on rep 10;
 - then the same sequence as heard from **another player**: -12 dB and dulled by a 2.5 kHz low-pass.
 
-## Designed, made when their limited is scheduled (same synth script)
-| Kit | rep hit | sting | equip |
+## Made 10 Dec, after the owner's OK (not uploaded: each goes in when its limited aura is scheduled)
+Same rules: rep -26 LUFS, sting -16 LUFS, equip -18 LUFS; a soft limiter keeps every peak under -1 dBFS.
+Previews: `out/preview_<Kit>.ogg`. Every sound: `out/listen.html`.
+
+| Kit | rep hit (x3) | sting | equip |
 |---|---|---|---|
-| INFERNO | ember crackle + soft low "fwump" | fire roar burst + lava sizzle | match strike + flame swell |
-| THUNDER | electric tick (soft zap, low-passed) | thunder crack + rumble tail | static charge-up + spark |
-| GALAXY | soft synth "bloop" in pentatonic | cosmic whoosh + reverse shimmer + chord | warp swell + star twinkles |
-| GOLD | coin-like ting (no sharp attack) | big gong + coin shower | treasure chime + shine |
-| FROST / FROST TITAN | same family as ABSOLUTE ZERO, plainer (no shatter cluster) | | |
+| INFERNO | soft "fwump" + ember crackle + a warm tone (G4/C5/D5) | fire roar burst with growl + crackle sizzle + C/G power tone | match strike + flame swell + C-G-C chime |
+| THUNDER | soft electric tick (gliding tone + a little buzz, E5/G5/A5) | soft crack + rumble + zap chirp + 2 bells | static charge-up + spark + A/E bells |
+| GALAXY | soft synth bloop (pitch-drop, C6/D6/E6) | reverse shimmer sucks in, then a whoosh, a thump and a C pentatonic chord | warp glide up + star twinkles |
+| GOLD | coin ting with a soft attack (D5/E5/G5, nothing bright) | gong (C4) + coin shower | treasure chime C-E-G-C + shine |
+| FROST / FROST TITAN | use the ABSOLUTE ZERO family | | |
+
+**Checked by numbers:** the reps centre at 0.4-2 kHz, with at most 0.6% of their energy above 4 kHz. The Gold sting was moved up an octave (phones lose < 250 Hz). The Thunder sting's crack was softened (its spike capped the loudness).
+
+**Wiring a new kit:** upload its 5 oggs, add `LiftKit<Kit>Rep/Sting/StingFar/Equip` to Config.Sounds (copy the North Star rows), and add `<Kit> = "LiftKit<Kit>"` to Config.LiftFX.Sfx. No code change.
 
 ## Rules (overstimulated-kid and Riot's noise lesson)
 - **Your own reps** play 2D at normal volume.
