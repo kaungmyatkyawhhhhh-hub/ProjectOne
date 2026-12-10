@@ -5688,3 +5688,8 @@ Where: loading-screen → progress-bars → great-xmas-event → plates-too-heav
 - **Where:** MegaLiftClient. Patch copy: `Art/WinterLegend/giftlift_event/intro_patch.lua`.
 - **Checked:** compile only. The owner should check the camera shots frame the yard, pad and present well.
 - **Don't:** play the intro every round, or add new captions longer than 2-3 words.
+
+## 10 Dec late: upgradeable bars = weight limit + bend (owner)
+Decision: each bar has a max weight (Power Lifters style), bends visibly as the load nears it, and refuses a plate past it (creak + strain look + 'GET A STRONGER BAR' → Plate Shop). Never destroys an owned bar/plate. Bars also give a small rep speed so they help the moment you buy. Ladder: Iron ~10-15 min, Titanium ~45 min, Ember ~2 h, Frost Prism ~5 h.
+Reason: owner: "the bar will take long to progress on", "add the bar bending effect like powerlifters. make bars handle only a specific amount of weight ... or it breaks". Replaces the earlier 'no gate' and '+1 plate slot' calls.
+Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owned item.
