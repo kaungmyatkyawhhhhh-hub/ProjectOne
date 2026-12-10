@@ -266,3 +266,11 @@ Still open (held, owner's no-overstimulation rule): set summary card, pedestal/s
 - STEP 1 'body grows each set' → batch 1 muscle curve + pump. 'Keep centre ~40% clear on phone' → owner test list. Held (no-overstimulation rule / owner's map): 'why' intro, coach + floor chevrons, worked-muscle % under the player, all Map items (owner hand layout is truth; owner decides).
 - STEP 5 data read 10-11 Dec → gym-arc-funnels (baseline for batch 2). Ads/thumbnail test/spend: owner, after targets.
 - STEP 6: server event = Lift-Off (batch 2). Held: random-reward prestige layer, gyms gated by rebirths.
+
+## Added 10 Dec late (owner live test)
+- [ ] North Star VFX v2: the 2 spinning stars "look so bad", needs WAY better VFX → study + Blender mesh VFX, next update (north-star)
+- [ ] Serpent: aura while lifting + no snap to rest on rep spam (north-star, this publish)
+- [ ] Leaderboards: REPS + POSING boards draw rows twice (gym-arc-leaderboards, this publish)
+- [ ] Coach Dex boost stacking limit removed (Meals.MaxStack, this publish)
+- [ ] Arm wrestle red bar stays after a match (armwrestle-ui, this publish)
+- [ ] Music player missing on phone top bar (ui-polish, this publish)
