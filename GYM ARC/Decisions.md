@@ -5641,3 +5641,8 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 - **Reason:** owner: "in valorant, one of the reason people buy skins is for the sfx"; study `Art/LiftVFX/sfx/00 study.md` (base skin = base sound, store preview sells, others' skin sounds are the noise problem). Owner listened: "sure good sound".
 - **Where:** Config.Sounds LiftKit<Kit>Rep/Sting/StingFar/Equip (ids `Art/LiftVFX/sfx/ids.json`), Config.LiftFX.Sfx + SfxRepGap/SfxStingGap, Shared.VFX.LiftFX (kitSound, LiftFX.Sting, Preview withSound), MachineClient (4 lines), Shared.UI.LimitedShop (sfxOnce), StarterPlayerScripts.LiftKitEquipClient. Patch: `Art/LiftVFX/sfx/patch_sfx.luau`; backups ServerStorage.LiftSfx_Before10Dec. Vault AbsoluteZeroKit drops its own tink/shatter (no doubles when installed).
 - **Don't:** play a kit sound on every rep for others, or loop the Store sound with the preview beat.
+
+## 10 Dec late: held features, owner picks
+Decision: build Gift Lift full event (intro, meter, result, LIFT button fix, path to pad), set summary card, upgradeable bars (design first), loading silhouette. Dropped: guide path (the guide arrow exists), what's-new popup (one more popup on join). Still held: star pedestal, full rank title ladder, rewarded ads, cash-buyable pass, hero pass cards.
+Reason: owner: "we just need gift lift intro, set summary, upgradeable bars, loading silhouette".
+Where: loading-screen → progress-bars → great-xmas-event → plates-too-heavy (bars after design OK, sets READY).

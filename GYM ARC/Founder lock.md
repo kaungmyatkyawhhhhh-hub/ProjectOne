@@ -430,3 +430,6 @@ Updated order: north-star (serpent) → gym-arc-leaderboards (doubled boards + C
 north-star marked READY v3595 by mistake. Chain continues: gym-arc-leaderboards → armwrestle-ui → ui-polish, which sets the real READY TO PUBLISH.
 
 ## Founder 10 Dec late: v3598 superseded by north-star's serpent-height hold (it sets READY)
+
+## Founder order 10 Dec late (after v3611)
+loading-screen (loading silhouette) → progress-bars (set summary) → great-xmas-event (Gift Lift full event) → plates-too-heavy (upgradeable bars, after design OK) → plates-too-heavy sets READY. Edit mode only.
