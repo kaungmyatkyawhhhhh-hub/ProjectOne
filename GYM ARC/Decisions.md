@@ -5563,3 +5563,10 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Where:** StarterPlayerScripts.WorldBoardsClient (guiOf, makeScroll, fill, safety loop); ReplicatedStorage.Shared.Config.Meals line 12. Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit.
 - **Checked:** compile only (owner tests): Meals.CanBuy true with 10 h left; Extend/restore min() stay finite. Not touched: Economy.CoinBoostCap, Trainers.BoostCap, gains cap / MAX BOOST pill.
 - **Don't:** put a board's gui back under its panel while a moved copy exists; look rows up with a recursive FindFirstChild across the whole gui.
+
+## v3599: serpent never far above the head while lifting (10 Dec 2026)
+- **Decision:** DragonAura measures the body top from the Head / ClassicHead / UpperTorso only (min with the full-body top); the rear-up peak is capped at the head top + 2.6 studs (REAR_MAX); a Crit while it already rears only extends the awake time (no re-hold at the peak).
+- **Reason:** owner: "sometimes, the serpent is just so high up when i lift". The top was the highest of ALL body parts, so arms up on an overhead lift (and held items) raised the coil and the rear; the rear peak sat CLEAR 2 + 1.2 x scale + 0.6 over that; v3595's crit-continue re-held the peak on every crit, so a crit streak kept it high.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measureRaw, the rear upY, DragonAura.Crit).
+- **Checked:** compiles; saved v3599. Not Play-tested (owner rule).
+- **Don't:** measure the coil height from the arms or anything held; re-arm the rear clock while it is already rearing.
