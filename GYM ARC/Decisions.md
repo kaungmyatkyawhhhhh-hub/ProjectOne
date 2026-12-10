@@ -6,6 +6,16 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: Gene spin passes the kid-sim flash rule; STARTER DNA hook; pass + 10-roll ids (fix #8b, ui-polish, v3592)
+- **Decision:** the spin's names change in ONE steady white; the only colour is one rarity bloom (Theme.SetGlow) on the final gene.
+  - Spin 1 = 2.5 s, spins 2+ = 1.0 s, tick at most every 0.15 s, tap skips.
+  - GeneticsClient reads the player attribute StarterDnaRolls (playtime): the first roll auto-spins, then ROLL N MORE / LATER; close clears it.
+  - Monetization ids set: XPass_Premium, XPass_Skip1, XPass_Skip5, DnaTokenPack10 (id only).
+- **Reason:** kid sims hard-failed rarity-coloured names (>3 flashes/s); founder fix hold #8b.
+- **Where:** StarterPlayerScripts.GeneticsClient (vault Art/UIPolish/gene_spin_10dec/GeneticsClient_v2.lua), Config.Monetization. Backups: ServerStorage.GeneScreen_Before10Dec (GeneticsClient_v3585, Monetization_before8b).
+- **Checked:** compile-checked; no Play test. Moment: Genetics sets the camera to Scriptable, and UIBus.MomentOn already counts that (MomentBusy calls it), so no new code.
+- **Don't:** colour the spinning names per rarity again. Don't set WindowOpen by hand (Kit counts it).
+
 ## 10 Dec 2026: PR ATTEMPT moment (plates-vip, batch-3 #7, v3590)
 - **Decision:** the first manual PR lift at a newly owned plate tier (2..8) becomes a moment. The camera eases in (FOV x0.84). The card's Reps line reads "LOCK IT OUT! N%". Each tap pushes the bar up in the hands: +0.20 per tap, -0.02/s drain, a 5 s window from the first tap. Full = lockout, then the real rep (the existing NEW PERSONAL RECORD banner, sound, sparkle). Not full = the existing TOO HEAVY drop and "So close!", then a plain lift; nothing is lost.
 - **Limits:** once per tier per player (data.prAttemptTiers, lower tiers marked too: at most 7 in the game). At most 1 per 3 min. Never in the first 3 min, under Auto Train / Auto Rep, or in the tutorial. It starts only when UIBus.MomentFree; otherwise it's a plain lift and stays armed.
