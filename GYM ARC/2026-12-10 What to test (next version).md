@@ -1,7 +1,8 @@
-# What to test in v3609 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
-Publish v3609 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+# What to test in v3611 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
+Publish v3611 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
 
-## Live-test fixes (v3595-v3609)
+## Live-test fixes (v3595-v3611)
+- [ ] North Star sounds (v3611, phone): equip sound when the aura goes on; soft kit sound under each rep; sting on a CRITICAL and set end; a 2nd player's sting quiet; Store pick plays the set once. Silent = sounds still in moderation (wait, not a bug)
 - [ ] North Star gauntlets (v3609): knuckle core + wrist wisps at idle; fist trails + sparkles while lifting; small hit flash per rep, bigger crit burst in time with the aura; meshes show in Play
 - [ ] North Star aura (v3607): Polaris Compass on the back (no 2 spinning stars); glow + trails + sparkles while lifting; unleash every ~2.5 s (flash, ring, shards, floor sigil); crit = bigger flash + halo, head still visible; meshes show in Play (not boxes)
 - [ ] Christmas (v3604-3605): Saturday 12 Dec item = FAIRY LIGHTS aura, Climb step 1 = BLIZZARD BOARD (back slot, crown stays on); both meshes show in Play (not boxes); Santa Hat / Frost Scarf / Candy Cane Aura say 'Christmas Pass'
