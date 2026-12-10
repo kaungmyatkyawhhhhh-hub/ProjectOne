@@ -5471,3 +5471,30 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - NEEDED MUSCLE: the NEXT card's needed groups (SpurtNeeds) give x1.25 EXP on machines that train them (server + shown gain), gold double outline + "+25% NEEDED" on those stations, faint steady body glow (fill 0.93, no pulse). Fully off until the tutorial is done (kid sims).
 - No new HUD piece. Not published: batch 1+2+3 ship as ONE publish.
 - Lesson: Script.Source over 200k chars (MachineClient ~270k) can't be set from execute_luau; use ScriptEditorService:UpdateSourceAsync (probe ModuleScripts must be parented first).
+
+## 10 Dec: NEXT SMALL WIN + all 3 quests = +1 DNA + streak card on the gate (batch 3 #8), saved v3591, not published
+- **Decision: NEXT SMALL WIN.** The NEXT card's second line (ProgressClient `stripNeeds`) sometimes names the nearest reward, in kit gold text:
+  - "12 REPS: FREE ROLL", "30 REPS: NEW PLATE", "8 REPS: QUEST DONE" or "BLIZZARD IN 2:10";
+  - only the soonest, and only if it is ≤ 3 min away at the player's own measured pace (reps per reward, rep time);
+  - a pick holds ≥ 20 s and its number counts down live;
+  - never in the tutorial or the first 3 min of a session, and hidden while `UIBus.MomentBusy()`;
+  - walking, "Needs X" wins; on a machine that trains what's needed (or with nothing needed) the small win shows; "LEGS FULL · TRAIN" always wins.
+  - It lives in a new module `Shared.UI.SmallWin`.
+- **Decision: all 3 quests.** Claiming all 3 daily quests also gives +1 DNA token (`DailyQuests.BonusDna`, `AddDnaTokens "Gameplay:DailyBonus"`). This applies to yesterday's leftover bonus too.
+  - It shows on the same claim toast ("+1,000 coins · +1 DNA") and on the ALL 3 BONUS card.
+  - It is never trainer `freeRolls`, so no FREE ROLL card opens.
+- **Decision: streak card.** The login streak card also waits on `UIBus.MomentFree("Streak")`. It already waited for the tutorial, the chapter and 3 s off the machine.
+- **Reason:** the batch-3 kid sims (`Calc/2026-12-10 Batch 3 kid sims.md`).
+  - Small win: text only, no weight, no collisions; it gives the impatient kid a goal in view.
+  - The all-3 roll as a card + toast was missed by 77% of kids aged 7 and under; as one claim line it passes.
+  - Gene rework section 6 #4 asked for +1 roll a day.
+  - Owner rule: no new HUD piece, nothing new in the first 3 min.
+- **Where:** Shared.UI.SmallWin (new), ProgressClient (require, `SmallWin.Attach(stripNeeds)`, 2 lines before `stripTheme` in `refresh`), Config.DailyQuests, DailyService (`payLeftovers`, `claimBonus`), DailyClient ("Claimed" toast, bonus amount, streak gate). The vault copies are `Research/daily_quests_2026-12-10/patch_smallwin_allq_v1.lua` and `SmallWin.luau`. Backups are in `ServerStorage.Backup_SmallWin10Dec`.
+- **Checked:** every anchor matched once, all 5 compile. Not Play-tested (owner rule).
+- **Owner should test:**
+  - after 3 min, on a machine for a needed group, the line under the NEXT bar counts reps down to a free roll or plate;
+  - claiming all 3 quests gives +1 DNA.
+- **Don't:**
+  - show two small wins, or add a card or popup for it;
+  - pay the all-3 roll as `freeRolls`;
+  - let the small win override "LEGS FULL" or walking "Needs".
