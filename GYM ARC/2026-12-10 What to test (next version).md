@@ -1,5 +1,12 @@
-# What to test in v3593 (READY TO PUBLISH: batch 1 + 2 + 3 in one)
-Publish v3593, then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+# What to test in v3598 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
+Publish v3598 (NOT v3593 / v3595), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+
+## Live-test fixes (v3595-v3598)
+- [ ] Serpent: spam reps → stays up circling, no drop to the shoulders; glow + soft unleash every ~2.5 s while lifting; settles ~3 s after the last rep
+- [ ] Leaderboards: walk away from REPS / POSING and back → one list, no doubled rows
+- [ ] Coach Dex: buy the same boost 4+ times → keeps stacking
+- [ ] Arm wrestling: red bar gone after every match end (win, lose, walk away, opponent leaves)
+- [ ] Phone: speaker pill on the top bar opens the music player + volume
 
 ## FIRST: purchases (Studio Play, test purchases are free)
 - [ ] Buy one Store pass, one coin pack, the Starter Pack: each gives the item (0 sales since 9 Dec; this proves buying works)
