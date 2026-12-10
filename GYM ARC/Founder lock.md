@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ui-polish (phone music pill: glyph-only on narrow screens) | Since: 2026-12-10 06:14 UTC | Status: WORKING | Then: READY TO PUBLISH
 Holder: armwrestle-ui (owner: red match bar stays after arm wrestling) | Since: 2026-12-10 UTC | Status: DONE (not ready; ui-polish sets READY last) | Did: SocialClient one teardown + 0.5 s safety + CharacterAdded; compile-checked, saved v3597, Edit, Test* clear, not published; next: ui-polish (lock free, go)
 Holder: gym-arc-leaderboards (doubled REPS + POSING board rows; Meals.MaxStack unlimited) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: ui-polish sets READY last) | Saved v3596, Edit, Test* clear, compile-checked (WorldBoardsClient, Config.Meals, MealClient, MealService), not published, not Play-tested (owner rule). Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit | lock free, go: armwrestle-ui
 Holder: north-star (serpent: unleash while lifting + no snap to rest on spam reps) | Since: 2026-12-10 UTC | Status: DONE (NOT ready, founder change: gym-arc-leaderboards sets ready) | Saved v3595, Edit, Test* cleared, compiles, not Play-tested (owner rule) | lock free, go: gym-arc-leaderboards
