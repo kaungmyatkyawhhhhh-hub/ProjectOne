@@ -1,7 +1,8 @@
-# What to test in v3602 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
-Publish v3602 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
+# What to test in v3605 (READY TO PUBLISH: batch 1 + 2 + 3 + live fixes)
+Publish v3605 (NOT any older version), then shut down all servers. Test on PC + phone. Everything below was compile-checked only (no Play tests).
 
-## Live-test fixes (v3595-v3602)
+## Live-test fixes (v3595-v3605)
+- [ ] Christmas (v3604-3605): Saturday 12 Dec item = FAIRY LIGHTS aura, Climb step 1 = BLIZZARD BOARD (back slot, crown stays on); both meshes show in Play (not boxes); Santa Hat / Frost Scarf / Candy Cane Aura say 'Christmas Pass'
 - [ ] Serpent mesh (v3602): FIRST check in Play that the serpent shows at all (new mesh uploaded via Open Cloud; once before such meshes showed as boxes in Play). Then orbit the camera at rest and while lifting: no see-through neck, spikes or whiskers
 - [ ] Christmas (v3601): Advent day 14 = 250 canes, day 21 = 2 DNA + 60 canes; Shop shows only Frost Titan, centred; owners still have Santa Hat / Gingerbread
 - [ ] Serpent (v3599-3600): overhead lift + crit spam → stays level at the neck line, body swims, head never flips; rear-up short and only a little above the head
