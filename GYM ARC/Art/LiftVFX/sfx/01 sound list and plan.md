@@ -34,7 +34,8 @@ All notes are in C major pentatonic, like the game's UI sounds. Files are in `ou
 - equip, then 10 reps every 0.7 s, with a CRITICAL on rep 6 and the set sting on rep 10;
 - then the same sequence as heard from **another player**: -12 dB and dulled by a 2.5 kHz low-pass.
 
-## Made 10 Dec, after the owner's OK (not uploaded: each goes in when its limited aura is scheduled)
+## PARKED (10 Dec, owner: "what is inferno thunder galaxy gold?": not in the game). Files kept; don't upload or wire unless a paid lifting VFX with that theme exists or is scheduled
+### Made 10 Dec (offline only)
 Same rules: rep -26 LUFS, sting -16 LUFS, equip -18 LUFS; a soft limiter keeps every peak under -1 dBFS.
 Previews: `out/preview_<Kit>.ogg`. Every sound: `out/listen.html`.
 
