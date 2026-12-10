@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: The music player is back on phones, glyph only (ui-polish, v3598)
+- **Decision:** on narrow screens (under 1000 px) the MUSIC pill shows only its glyph (speaker / mute, label ""), instead of hiding. A tap opens the same player and VOLUME card.
+- **Reason:** owner live phone bug: no music player on mobile. The 9 Dec hide (`setEnabled(not narrow())`) was our own check, not TopbarPlus.
+- **Where:** StarterPlayerScripts.MusicPlayerClient (refresh + the volume card). Backup: ServerStorage.MusicPhone_Before10Dec.
+- **Checked:** compile-checked; no Play test. TopBar.makeRoom keeps the left pills and the tile row apart (it moves TOP / XMAS / SHOW / PASS into MENU; DAILY and SETTINGS never move).
+- **Don't:** hide the music pill on phones again. If the row is too full, a ranked tile steps aside into MENU instead.
+
 ## 10 Dec 2026: The arm-wrestle match bar always goes away after a match (v3597)
 - **Decision:** SocialClient has ONE `teardown()`: live off, TAP / wait / result hidden, the result timer cancelled, the screen off. Three things call it:
   - **A safety check every 0.5 s while the screen is on.** It tears the bar down when:
