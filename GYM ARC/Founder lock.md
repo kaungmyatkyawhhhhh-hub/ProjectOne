@@ -418,3 +418,5 @@ Updated order: north-star (serpent) → gym-arc-leaderboards (doubled boards + C
 
 ## Founder: v3595 is NOT the final version (10 Dec late)
 north-star marked READY v3595 by mistake. Chain continues: gym-arc-leaderboards → armwrestle-ui → ui-polish, which sets the real READY TO PUBLISH.
+
+## Founder 10 Dec late: v3598 superseded by north-star's serpent-height hold (it sets READY)
