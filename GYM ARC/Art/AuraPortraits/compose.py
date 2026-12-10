@@ -2,7 +2,7 @@
 # soft glow in the aura's own colour behind the body (Gym League "more light on dark").
 import sys, numpy as np
 from PIL import Image, ImageFilter
-COL = {"Ember":(255,138,43),"Frost":(143,216,255),"Storm":(156,200,255),"Golden":(255,201,60),
+COL = {"FairyLightsAura":(255,176,60),"Ember":(255,138,43),"Frost":(143,216,255),"Storm":(156,200,255),"Golden":(255,201,60),
 "Titan":(232,52,60),"AlterHuman":(255,179,107),"AlterStone":(150,140,128),"AlterMetal":(120,170,255),
 "AlterGem":(150,80,255),"AlterElements":(255,100,30),"AlterLegend":(255,211,107),"StarSilver":(150,210,255),
 "StarGold":(255,180,50),"StarDiamond":(170,120,255),"Inferno":(255,59,31),"BloodMoon":(220,20,40),
