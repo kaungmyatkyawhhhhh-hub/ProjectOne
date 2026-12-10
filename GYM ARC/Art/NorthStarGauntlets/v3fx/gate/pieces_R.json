@@ -1,0 +1,116 @@
+{
+ "side": "R",
+ "ref": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "shard_offset": 1.225,
+ "pieces": {
+  "NSG_Cuff": {
+   "tris": 12,
+   "size_blender": [
+    0.93,
+    0.93,
+    0.34
+   ]
+  },
+  "NSG_Ref": {
+   "tris": 12,
+   "size_blender": [
+    0.02,
+    0.02,
+    0.02
+   ]
+  },
+  "NSG_Shell": {
+   "tris": 12,
+   "size_blender": [
+    0.85,
+    1.0,
+    0.78
+   ]
+  },
+  "NSGV_Core": {
+   "tris": 20,
+   "size_blender": [
+    0.215,
+    0.204,
+    0.24
+   ]
+  },
+  "NSGV_CoreHalo": {
+   "tris": 16,
+   "size_blender": [
+    0.06,
+    0.66,
+    1.04
+   ]
+  },
+  "NSGV_Dust": {
+   "tris": 16,
+   "size_blender": [
+    0.11,
+    0.004,
+    0.2
+   ]
+  },
+  "NSGV_Flash": {
+   "tris": 16,
+   "size_blender": [
+    0.8,
+    0.004,
+    1.4
+   ]
+  },
+  "NSGV_KnuckleSeam": {
+   "tris": 104,
+   "size_blender": [
+    0.089,
+    0.623,
+    0.077
+   ]
+  },
+  "NSGV_Shard": {
+   "tris": 8,
+   "size_blender": [
+    0.14,
+    0.084,
+    1.35
+   ]
+  },
+  "NSGV_Shock": {
+   "tris": 128,
+   "size_blender": [
+    1.764,
+    0.004,
+    1.764
+   ]
+  },
+  "NSGV_Shock2": {
+   "tris": 144,
+   "size_blender": [
+    1.691,
+    0.004,
+    1.691
+   ]
+  },
+  "NSGV_WispA": {
+   "tris": 156,
+   "size_blender": [
+    1.271,
+    1.229,
+    0.94
+   ]
+  },
+  "NSGV_WispB": {
+   "tris": 156,
+   "size_blender": [
+    1.18,
+    1.136,
+    0.89
+   ]
+  }
+ },
+ "tris_vfx": 764
+}
