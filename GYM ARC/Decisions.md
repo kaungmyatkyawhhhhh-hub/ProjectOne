@@ -5532,3 +5532,10 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
   - add a height card (same value twice);
   - let the flex run over a story call-out or another moment;
   - gate the guide arrow on every moment (the tutorial points at buttons inside moment screens).
+
+## 10 Dec (worker: leaderboards) Doubled board rows + no boost buy limit (v3596)
+- **Decision:** (1) each world board keeps exactly ONE SurfaceGui. WorldBoardsClient `dedupe(panel, keep)` removes any other `Board` gui under the panel and any other gui in PlayerGui.WorldBoards aimed at it; rows are read only from the board's `List`; stray Row frames outside the List are removed; the 3 s safety net re-fills a panel whose Board came back. (2) `Config.Meals.MaxStack = math.huge`: every shake/meal purchase adds its full time, the FULL button never shows.
+- **Reason:** owner (v3593 test): REPS (Today) and POSING WINS boards drew two row sets on top of each other. The map is clean (one panel, one gui each, checked in Edit), so it is runtime: the boards' guis move into PlayerGui to get input, and a panel that streams back in gets its server Board gui again while the moved copy still draws on the same face (10-row original + the 25-row scrolled List = two sizes, ranks 11-22 over 1-10). Owner: "remove coach dex boost limit" = the 3-purchase stack cap.
+- **Where:** StarterPlayerScripts.WorldBoardsClient (guiOf, makeScroll, fill, safety loop); ReplicatedStorage.Shared.Config.Meals line 12. Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit.
+- **Checked:** compile only (owner tests): Meals.CanBuy true with 10 h left; Extend/restore min() stay finite. Not touched: Economy.CoinBoostCap, Trainers.BoostCap, gains cap / MAX BOOST pill.
+- **Don't:** put a board's gui back under its panel while a moved copy exists; look rows up with a recursive FindFirstChild across the whole gui.
