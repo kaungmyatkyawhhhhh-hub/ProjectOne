@@ -4,9 +4,10 @@
 -- templates ReplicatedStorage.GymAssets.NSGauntletFX_R / _L (old ones kept in ServerStorage.Backups).
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
-local GOLD, ICE, RED = Color3.fromHex("#FFD36A"), Color3.fromHex("#EAF6FF"), Color3.fromHex("#E8243C")
-local COLOR = { NSGV_Core = ICE, NSGV_CoreHalo = GOLD, NSGV_KnuckleSeam = ICE, NSGV_WispA = ICE, NSGV_WispB = GOLD,
-	NSGV_Flash = ICE, NSGV_Shock = ICE, NSGV_Shock2 = GOLD, NSGV_Shard = RED, NSGV_Dust = GOLD }
+-- palette = north-star's Polaris compass (vfx_v2/sheet/build_spec.json): gold main, ice, white Neon cores, candy red
+local GOLD, ICE, WHITE, RED = Color3.fromHex("#FFC94D"), Color3.fromHex("#CFEFFF"), Color3.fromHex("#FFFFFF"), Color3.fromHex("#E0263A")
+local COLOR = { NSGV_Core = WHITE, NSGV_CoreHalo = GOLD, NSGV_KnuckleSeam = WHITE, NSGV_WispA = ICE, NSGV_WispB = GOLD,
+	NSGV_Flash = WHITE, NSGV_Shock = ICE, NSGV_Shock2 = GOLD, NSGV_Shard = RED, NSGV_Dust = GOLD }
 local SHARD_OFFSET = 1.225 -- gate/pieces_R.json shard_offset (base 0.55 + length 1.35 / 2), template studs
 local assets = RS:FindFirstChild("GymAssets")
 local backups = SS:FindFirstChild("Backups") or Instance.new("Folder")

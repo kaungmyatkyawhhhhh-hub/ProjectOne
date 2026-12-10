@@ -23,11 +23,14 @@ local UserSettings_ = UserSettings()
 local GauntletFX = {}
 GauntletFX.StepMs = 0
 
-local GOLD = Color3.fromHex("#FFD36A")
-local ICE = Color3.fromHex("#EAF6FF")
-local RED = Color3.fromHex("#E8243C")
+-- palette = north-star's Polaris compass spec (vfx_v2/sheet/build_spec.json, 10 Dec): gold main, ice, white (the Neon cores),
+-- candy red (the serpent's stripes)
+local GOLD = Color3.fromHex("#FFC94D")
+local ICE = Color3.fromHex("#CFEFFF")
+local WHITE = Color3.fromHex("#FFFFFF")
+local RED = Color3.fromHex("#E0263A")
 local NEAR, FAR = 30, 60
-local LIFT_HOLD = 1.6 -- the "lifting" state lasts this long after the last rep
+local LIFT_HOLD = 1.5 -- the "lifting" state lasts this long after the last rep (= DragonAura UNLEASH_LIFT)
 local UNLEASH_EVERY, UNLEASH_FIRST = 2.5, 0.4 -- DragonAura's soft unleash beat while lifting
 local FLASH_GAP = 0.34
 local DUST_MAX = 24
@@ -141,7 +144,7 @@ local function rigOf(gear: Model): Rig?
 		end
 	end
 	makeTrail(rr, "NSGV_TrailGold", 0.52, GOLD, 0.18, 0.35)
-	makeTrail(rr, "NSGV_TrailIce", 0.22, ICE, 0.15, 0.05)
+	makeTrail(rr, "NSGV_TrailIce", 0.22, WHITE, 0.15, 0.05)
 	folder.Parent = gear
 	rigs[gear] = rr
 	gear.Destroying:Connect(function() rigs[gear] = nil end)
@@ -245,7 +248,7 @@ local function hit(r: Rig, crit: boolean)
 	end
 	local n = crit and 12 or 8
 	if not mine then n = math.ceil(n / 2) end
-	dust(r, n, at, crit and 7 or 5, 0.09 * s, crit and { GOLD, ICE, RED } or { GOLD, ICE })
+	dust(r, n, at, crit and 7 or 5, 0.09 * s, crit and { GOLD, WHITE, RED } or { GOLD, WHITE })
 end
 
 function GauntletFX.Rep(character: Model?)
@@ -336,7 +339,7 @@ local function step(dt: number)
 			if r.dustAcc >= 1 then
 				r.dustAcc -= 1
 				local at = knuckleFront(r, s)
-				dust(r, 1, at - (at - r.shell.Position) * 0.6, 1.2, 0.07 * s, { GOLD, ICE, GOLD })
+				dust(r, 1, at - (at - r.shell.Position) * 0.6, 1.2, 0.07 * s, { GOLD, WHITE, GOLD })
 			end
 		end
 	end

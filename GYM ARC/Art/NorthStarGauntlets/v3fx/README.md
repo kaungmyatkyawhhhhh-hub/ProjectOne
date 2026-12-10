@@ -44,4 +44,10 @@ Founder, for the owner: the gauntlets get the same Blade-Ball-skin VFX as north-
   - Crit comes from MachineClient on LiftFX.Critical's frame. The unleash beat (2.5 s, first at 0.4 s) uses the serpent's constants.
   - LOD tiers: yours / near 30 / far 60 / hidden.
 - `install_fx.lua` plus `studio_hold.md`: the Studio steps. Not compile-checked yet: no local Luau, and Studio waits for the hold.
+- **Aligned with north-star (10 Dec reply):**
+  - palette = the Polaris spec: gold #FFC94D, ice #CFEFFF, white #FFFFFF Neon cores, candy red #E0263A;
+  - the lifting window is 1.5 s (DragonAura UNLEASH_LIFT);
+  - the unleash beat is 2.5 s, first at 0.4 s;
+  - dust = small 4-point star meshes, the same as the serpent's sparks.
+  - Still to come from its Blade Ball study: trail / wisp / dust widths and lifetimes (knobs in `style.json` and the code's makeTrail).
 
