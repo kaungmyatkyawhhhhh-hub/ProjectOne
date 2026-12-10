@@ -407,3 +407,6 @@ Kid-sim gate: an item the sims fail is cut by the founder before its hold. Desig
 
 ## Founder order change 10 Dec late: ui-polish fix hold #8b
 progress-bars (#8) → ui-polish (#8b: gene spin kid-sim fix, Genetics moment, 4 product ids, STARTER DNA hook) → posing-runway (#9, sets READY).
+
+## Founder order 10 Dec late: v3593 superseded
+north-star (serpent: aura while lifting + no snap to rest on rep spam) → gym-arc-leaderboards (doubled rows on REPS + POSING boards) → leaderboards sets READY TO PUBLISH. Studio edits only in Edit mode (owner may be testing).
