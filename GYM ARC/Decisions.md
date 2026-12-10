@@ -5454,3 +5454,9 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
   - events: StarterDna_Opened, OfferShown / OfferTapped "StarterDna".
 - **Checked:** compile-checked, saved v3588, no Play test (the owner tests). Genetics unlocks at GS2, so the card shows from then on.
 - **Don't:** players already past GS1 get no starter gift. Don't put the card back on a timer or force the screen open.
+
+## 2026-12-10: PERFECT REP + NEEDED MUSCLE applied (batch-3 #6, lift-fx, v3589)
+- PERFECT REP: every 6-10 reps (random) a soft white kit ReadyGlow flashes on your chest for 0.8 s; a tap inside = +50% EXP for that rep, "PERFECT!" via the existing gain pop, crunch + ding. Miss costs nothing. Off in tutorial, Stamina/Strongman, auto, on PR attempts / RECORD LIFT and for 2 s after a new PR (kid sims). Anti-spam: opens only after a 0.35 s no-tap pause and never over a moment; server caps it at one x1.5 per 6 reps.
+- NEEDED MUSCLE: the NEXT card's needed groups (SpurtNeeds) give x1.25 EXP on machines that train them (server + shown gain), gold double outline + "+25% NEEDED" on those stations, faint steady body glow (fill 0.93, no pulse). Fully off until the tutorial is done (kid sims).
+- No new HUD piece. Not published: batch 1+2+3 ship as ONE publish.
+- Lesson: Script.Source over 200k chars (MachineClient ~270k) can't be set from execute_luau; use ScriptEditorService:UpdateSourceAsync (probe ModuleScripts must be parented first).
