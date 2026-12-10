@@ -1,8 +1,7 @@
 # GYM ARC FAIRY LIGHTS aura (Saturday wave 1, 12 Dec 2026): the C9 Christmas bulb charms.
 # Skill: roblox-3d-model-from-sheet. Sheet: sheet_bulbs_gemini.jpg (Gemini). Profile measured from the sheet's RED bulb
 # (max glass width 129 px = 1 stud): glass 1.35 tall, screw cap 0.43 tall x 0.54 wide (lip 0.59), loop 0.32.
-# Smooth premium look (owner 6 Dec: worn cosmetics are not low-poly): 64 sides, smooth shading, 8 SOFT ridges on the glass
-# (the sheet's top view), 4 screw ribs on the cap. Pieces (= Roblox MeshParts, coloured in Studio):
+# LOW-POLY faceted (founder 10 Dec: charms are props; owner rule 28 Nov), <= 300 tris a bulb. Pieces (= Roblox MeshParts, coloured in Studio):
 #   Shell (glass, see-through colour), Core (hot filament glow, Neon), Cap (brushed gold), Loop (gold ring).
 # Run: "C:\Program Files\Blender Foundation\Blender 3.6\blender.exe" --background --factory-startup --python build_bulbs.py -- <outdir>
 # Frame: 1 unit = 1 stud, Blender Z up, origin = the bulb's centre (the charm pivot).
@@ -20,68 +19,59 @@ GLASS = [(244, 74), (252, 87), (260, 100), (268, 109), (276, 119), (284, 121), (
 TOP_Y, TIP_Y = 148, 418
 CY = (TOP_Y + TIP_Y) / 2            # the bulb's centre = origin
 def z_of(y): return (CY - y) / PX
-N = 36
 
-def lathe(name, prof, ridges=0, depth=0.0, cap_top=True, cap_bot=True, n=None):
-    N_ = n or N
-    """prof: [(z, r)] top -> bottom. ridges: soft lobes around (radius x (1 + depth*cos))"""
-    bm = bmesh.new()
+import random
+random.seed(9)
+# (10 Dec, founder: the bulbs are aura CHARMS = props, so the owner's LOW-POLY rule (28 Nov) applies, and many bulbs x many
+# players = lag) faceted paper-craft build: 8-sided glass, 6-sided core, rings about a diameter apart, alternate rings
+# turned half a step (triangle facets), flat shaded, ~5% seeded jitter, closed apexes (no open shells). <= 300 tris a bulb.
+def strip(bm, prof, sides, apex_top=None, apex_bot=None, jitter=0.05, cap_top=False, cap_bot=False):
     rings = []
-    for z, r in prof:
+    for k, (z, r) in enumerate(prof):
+        off = (k % 2) * 0.5
         ring = []
-        for i in range(N_):
-            a = 2 * math.pi * i / N_
-            rr = r * (1 + depth * math.cos(ridges * a)) if ridges else r
+        for i in range(sides):
+            a = 2 * math.pi * (i + off) / sides
+            rr = r * (1 + random.uniform(-jitter, jitter))
             ring.append(bm.verts.new((rr * math.cos(a), rr * math.sin(a), z)))
         rings.append(ring)
     for k in range(len(rings) - 1):
-        for i in range(N_):
-            j = (i + 1) % N_
-            bm.faces.new((rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]))
-    if cap_top: bm.faces.new(list(reversed(rings[0])))
-    if cap_bot: bm.faces.new(rings[-1])
+        A, B = rings[k], rings[k + 1]
+        for i in range(sides):
+            j = (i + 1) % sides
+            if k % 2 == 0:   # B is turned +half: B[i] sits between A[i] and A[j]
+                bm.faces.new((A[i], A[j], B[i])); bm.faces.new((A[j], B[j], B[i]))
+            else:            # A is turned +half: A[i] sits between B[i] and B[j]
+                bm.faces.new((A[i], B[j], B[i])); bm.faces.new((A[i], A[j], B[j]))
+    if apex_top is not None:
+        t = bm.verts.new((0, 0, apex_top)); R = rings[0]
+        for i in range(sides): bm.faces.new((t, R[(i + 1) % sides], R[i]))
+    elif cap_top: bm.faces.new(list(reversed(rings[0])))
+    if apex_bot is not None:
+        b = bm.verts.new((0, 0, apex_bot)); R = rings[-1]
+        for i in range(sides): bm.faces.new((b, R[i], R[(i + 1) % sides]))
+    elif cap_bot: bm.faces.new(rings[-1])
+def mk(name, fn):
+    bm = bmesh.new(); fn(bm)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
-    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob)
-    return ob
-
-def smooth_profile(points, steps=2):
-    out = []
-    for k in range(len(points) - 1):
-        (y0, d0), (y1, d1) = points[k], points[k + 1]
-        for s in range(steps):
-            t = s / steps
-            out.append((y0 + (y1 - y0) * t, d0 + (d1 - d0) * t))
-    out.append(points[-1])
-    return out
-
-# ---- Shell: the glass, 8 soft ridges, a round tip (last rings ease in so it isn't a spike) ----
-prof = [(z_of(y), max(d, 0.0) / PX / 2) for y, d in smooth_profile(GLASS)]
-prof[-1] = (prof[-1][0], 0.0)
-tip = prof[-2]
-prof[-1] = (tip[0] - 0.02, 0.0)
-shell = lathe("Shell", prof[:-1] + [(prof[-1][0], 0.0001)], ridges=8, depth=0.035, cap_top=True, cap_bot=False)
-# ---- Core: a hot glowing teardrop inside (about 45% of the glass) ----
-CORE = [(268, 30), (276, 50), (288, 62), (300, 66), (316, 62), (332, 50), (346, 30), (354, 0)]   # a small soft glow, upper middle (the sheet's hot spot)
-core_prof = [(z_of(y), d / PX / 2) for y, d in smooth_profile(CORE)]
-core = lathe("Core", core_prof[:-1] + [(core_prof[-1][0], 0.0001)], cap_top=True, cap_bot=False, n=16)
-# ---- Cap: screw base y 188..244, 4 rounded threads, a lip at the bottom ----
-cap = []
-for k in range(25):
-    y = 188 + (244 - 188) * k / 24
-    th = 0.5 + 0.5 * math.cos(2 * math.pi * 4 * (y - 196) / (236 - 196)) if 196 <= y <= 236 else 0.0
-    d = 70 + 5 * th
-    if y > 236: d = 76
-    if y < 192: d = 62 + (y - 188) * 2
-    cap.append((z_of(y), d / PX / 2))
-capo = lathe("Cap", cap, n=28)
-# ---- Loop: a ring standing on the cap ----
-bpy.ops.mesh.primitive_torus_add(major_radius=0.105, minor_radius=0.032, major_segments=20, minor_segments=8,
+    for p in me.polygons: p.use_smooth = False
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); return ob
+P = lambda pts: [(z_of(y), d / PX / 2) for y, d in pts]
+# Shell: rings from the sheet profile (top 244 .. tip 418)
+shell = mk("Shell", lambda bm: strip(bm, P([(244, 76), (262, 106), (290, 128), (322, 128), (354, 110), (386, 74)]), 8,
+                                      apex_bot=z_of(418), cap_top=True))
+# Core: the hot spot, upper middle
+core = mk("Core", lambda bm: strip(bm, P([(278, 52), (302, 66), (330, 50)]), 6, apex_top=z_of(266), apex_bot=z_of(352), jitter=0.0))
+# Cap: screw base as whole bands (narrow / wide / narrow / wide)
+capo = mk("Cap", lambda bm: strip(bm, P([(188, 60), (198, 72), (212, 77), (226, 70), (238, 77), (246, 77)]), 8,
+                                     cap_top=True, cap_bot=True, jitter=0.03))
+# Loop: a 6 x 4 faceted ring on the cap
+bpy.ops.mesh.primitive_torus_add(major_radius=0.105, minor_radius=0.034, major_segments=6, minor_segments=4,
                                  location=(0, 0, z_of(167)), rotation=(math.pi / 2, 0, 0))
 loop = bpy.context.active_object; loop.name = "Loop"
-for p in loop.data.polygons: p.use_smooth = True
-
+for p in loop.data.polygons: p.use_smooth = False
 parts = [shell, core, capo, loop]
 tris = 0
 for o in parts:

@@ -37,7 +37,7 @@ def lift(x):
     s = (u - (1 - KICK0)) / KICK0
     return KICK * s * s if s > 0 else 0.0
 
-NX, NY = 72, 14
+NX, NY = 26, 4
 def board_surface(z_off, flip):
     pass
 
@@ -71,7 +71,7 @@ wall(top[0], bot[0]); wall(bot[-1], top[-1])
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 board = mesh_obj("Board", bm)
 
-def outline(inset=0.0, n=160):
+def outline(inset=0.0, n=56):
     """points round the board outline (top view), inset inward"""
     pts = []
     for k in range(n):
@@ -103,7 +103,7 @@ def tube(name, path, radius, sides=10, closed=True, rfun=None):
 
 # ---- Edge: a frosted silver rim round the outline, half sunk into the board's side ----
 edge_path = [(x, y, lift(x)) for x, y in outline(0.0)]
-edge = tube("Edge", edge_path, T * 0.5, sides=8)
+edge = tube("Edge", edge_path, T * 0.5, sides=6)
 
 # ---- Snowflake: a raised 6-arm inlay in the middle of the top sheet (built from convex bars + a hex hub) ----
 bm = bmesh.new()
@@ -141,29 +141,29 @@ for sx_ in (-1, 1):
     for v in hb:
         if v.co.z > T / 2 + 0.2: v.co.x += sx_ * 0.06
     for yy in (-0.16, 0.16):                                                  # ankle + toe straps (arched)
-        path = [(cx - 0.17 + 0.34 * t / 8 + 0 * yy, yy * (1 if True else 1), T / 2 + 0.05 + 0.16 * math.sin(math.pi * t / 8)) for t in range(9)]
-        path = [(cx + yy * 1.2 * sx_, -0.30 + 0.60 * t / 8, T / 2 + 0.05 + 0.15 * math.sin(math.pi * t / 8)) for t in range(9)]
-        tmp = tube("tmp", path, 0.045, sides=8, closed=False)
+        path = [(cx - 0.17 + 0.34 * t / 5 + 0 * yy, yy * (1 if True else 1), T / 2 + 0.05 + 0.16 * math.sin(math.pi * t / 8)) for t in range(6)]
+        path = [(cx + yy * 1.2 * sx_, -0.30 + 0.60 * t / 5, T / 2 + 0.05 + 0.15 * math.sin(math.pi * t / 5)) for t in range(6)]
+        tmp = tube("tmp", path, 0.045, sides=6, closed=False)
         bmS.from_mesh(tmp.data); bpy.data.objects.remove(tmp, do_unlink=True)
 bmesh.ops.recalc_face_normals(bmB, faces=bmB.faces)
 bind = mesh_obj("Bindings", bmB)
 bstr = mesh_obj("BindingStraps", bmS)
-bevel = bind.modifiers.new("b", "BEVEL"); bevel.width = 0.025; bevel.segments = 3
+bevel = bind.modifiers.new("b", "BEVEL"); bevel.width = 0.025; bevel.segments = 1
 bpy.context.view_layer.objects.active = bind; bpy.ops.object.modifier_apply(modifier="b")
 for p in bind.data.polygons: p.use_smooth = True
 
 # ---- Snow crust + icicles along the lower long edge (y = -W/2) ----
 snow_path = []
-for k in range(41):
-    x = -L / 2 * 0.86 + L * 0.86 * k / 40
+for k in range(17):
+    x = -L / 2 * 0.86 + L * 0.86 * k / 16
     snow_path.append((x, -half_w(x) + 0.03, lift(x) + T / 2 + 0.01))
-snow = tube("Snow", snow_path, 0.06, sides=10, closed=False, rfun=lambda t: 0.035 + 0.045 * (0.5 + 0.5 * math.sin(t * 37)) * math.sin(math.pi * t) ** 0.4)
+snow = tube("Snow", snow_path, 0.06, sides=6, closed=False, rfun=lambda t: 0.035 + 0.045 * (0.5 + 0.5 * math.sin(t * 37)) * math.sin(math.pi * t) ** 0.4)
 bmI = bmesh.new()
 for k in range(9):
     x = -L * 0.36 + L * 0.72 * k / 8 + random.uniform(-0.05, 0.05)
     y0 = -half_w(x) - 0.01; z0 = lift(x)
     ln = random.uniform(0.12, 0.26)
-    ret = bmesh.ops.create_cone(bmI, cap_ends=True, cap_tris=True, segments=8, radius1=0.045, radius2=0.0, depth=ln)
+    ret = bmesh.ops.create_cone(bmI, cap_ends=True, cap_tris=True, segments=5, radius1=0.045, radius2=0.0, depth=ln)
     for v in ret["verts"]:
         v.co = Matrix.Rotation(math.radians(90), 3, "X") @ v.co
         v.co += Vector((x, y0 - ln / 2, z0))
@@ -178,7 +178,7 @@ for o in board_parts:
     o.data.transform(M)
 
 # ---- Straps: the X harness: from the board's two upper corners to the opposite shoulders, flat padded bands ----
-def band(name_bm, p0, p1, p2, w=0.16, t=0.05, n=16):
+def band(name_bm, p0, p1, p2, w=0.16, t=0.05, n=8):
     """a flat strap along a quadratic curve p0 -> p2 (via p1), its width across +-X-ish, thickness toward the body"""
     pts = [(1 - s) ** 2 * Vector(p0) + 2 * (1 - s) * s * Vector(p1) + s * s * Vector(p2) for s in [k / n for k in range(n + 1)]]
     rings = []
@@ -204,7 +204,7 @@ for sgn in (-1, 1):
 bmesh.ops.recalc_face_normals(bmT, faces=bmT.faces)
 straps = mesh_obj("Straps", bmT)
 buck = mesh_obj("Buckles", bmK)
-bv = buck.modifiers.new("b", "BEVEL"); bv.width = 0.02; bv.segments = 2
+bv = buck.modifiers.new("b", "BEVEL"); bv.width = 0.02; bv.segments = 1
 bpy.context.view_layer.objects.active = buck; bpy.ops.object.modifier_apply(modifier="b")
 for p in buck.data.polygons: p.use_smooth = True
 
