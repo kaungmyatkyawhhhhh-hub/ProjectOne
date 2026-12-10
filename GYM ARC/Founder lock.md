@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: great-xmas-event (chain #3: GIFT LIFT full event: fly-over intro + HUD off at burst + toast after flash) | Since: 2026-12-10 07:56 UTC | Status: WORKING | Doing: MegaLiftClient patch, compile-check, save
+Holder: great-xmas-event (chain #3: GIFT LIFT full event: fly-over intro + HUD off at burst + toast after flash) | Since: 2026-12-10 07:56 UTC | Status: DONE | Saved v3614, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: plates-too-heavy
 Holder: progress-bars (chain #2: SET SUMMARY card, MachineClient only) | Since: 2026-12-10 07:55 UTC | Status: DONE | lock free, go: great-xmas-event | saved v3613, Edit, Test* clear, compile-checked (MachineClient), not published, not Play-tested (owner rule). Backup ServerStorage.Backup_SetSummary10Dec
 Holder: gym-arc-loading (loading silhouette: your avatar on the loading screen) | Since: 2026-12-10 UTC | Status: DONE | Saved v3612, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: progress-bars
 Holder: lift-fx (founder-approved lift VFX sound sets: North Star + ABSOLUTE ZERO) | Since: 2026-12-10 07:21 UTC | Status: DONE | READY TO PUBLISH v3611 (supersedes v3609; Edit, Test* clear, compiles, not Play-tested) | Lift kit sounds: Config.Sounds LiftKit* (10 ids, group 33151111), Config.LiftFX.Sfx, VFX.LiftFX kitSound/Sting/Preview(withSound), MachineClient BigRep/SetComplete -> kit sting, LimitedShop sound once per pick, new LiftKitEquipClient. Backups ServerStorage.LiftSfx_Before10Dec

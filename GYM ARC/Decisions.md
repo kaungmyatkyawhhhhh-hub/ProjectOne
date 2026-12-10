@@ -5669,3 +5669,22 @@ Where: loading-screen → progress-bars → great-xmas-event → plates-too-heav
   - show the PR line while the PR banner is up;
   - show it on top of a moment;
   - add a top-level local to MachineClient.
+
+
+## Gift Lift full event (v3614, 10 Dec)
+- **Decision:** checked items 1-5 against the code. 2-5 were already in since v3490:
+  - (2) a meter + timer panel only while the event runs;
+  - (3) LIFT! clear of GO TO and the hotbar, and screen taps count;
+  - (4) a result + payout toast with sound;
+  - (5) the gold beam + guide path.
+- **Added:** (1) a FLY-OVER INTRO when a round opens:
+  - 6 s, Cine letterbox + warm grade, 3 shots (the yard from high, the pad + beam, the present close);
+  - captions "GIANT GIFT!" / "STAND HERE!" / "TAP TOGETHER!", tap anywhere to skip;
+  - ONCE a session, through the moment gate. Not in the tutorial or the quiet start, not when seated or already within 40 studs.
+- **Also added:** the countdown card waits for the intro, the meter hides when the present bursts, and the result toast comes 0.8 s after the burst flash.
+- **Reason:** owner approved the full event; overstimulated-kid sim (`Calc/giftlift_overstim_sim.py`):
+  - intro every round: 11 s of overload per 30 min, 40% of 7-year-olds miss a key line;
+  - this version: 0.4 s and 6%.
+- **Where:** MegaLiftClient. Patch copy: `Art/WinterLegend/giftlift_event/intro_patch.lua`.
+- **Checked:** compile only. The owner should check the camera shots frame the yard, pad and present well.
+- **Don't:** play the intro every round, or add new captions longer than 2-3 words.
