@@ -5646,3 +5646,5 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 Decision: build Gift Lift full event (intro, meter, result, LIFT button fix, path to pad), set summary card, upgradeable bars (design first), loading silhouette. Dropped: guide path (the guide arrow exists), what's-new popup (one more popup on join). Still held: star pedestal, full rank title ladder, rewarded ads, cash-buyable pass, hero pass cards.
 Reason: owner: "we just need gift lift intro, set summary, upgradeable bars, loading silhouette".
 Where: loading-screen → progress-bars → great-xmas-event → plates-too-heavy (bars after design OK, sets READY).
+
+- 2026-12-10: loading silhouette (v3612). Owner approved showing the player's avatar on the loading screen. It sits right side, above the %. A dark silhouette fills with colour and grows as the bar fills. Shows only once its rbxthumb picture is loaded, so it never slows the load. Goes with the picture at revealWorld. Backup: ServerStorage.LoadingScreen_BeforeSilhouette10Dec. Study: Research/2026-12-10 Loading silhouette study.md (no confirmed top-game example found).
