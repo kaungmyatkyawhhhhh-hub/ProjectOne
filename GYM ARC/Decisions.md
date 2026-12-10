@@ -5575,3 +5575,10 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 Decision: each paid lifting VFX gets its own themed sound set (rep hit, crit/set sting, equip); the free one keeps today's sound; the Store preview plays the sound.
 Reason: owner: in Valorant the SFX is one of the main reasons people buy skins. Our VFX sell on look only.
 Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤ every 0.35 s, others' sounds quiet + range-limited). Don't: loud sounds on other players' reps.
+
+## v3600: serpent motion pass: flat orbit + swimming body (10 Dec 2026)
+- **Decision:** the coil's head path is ONE flat orbit at the neck/shoulder line (top - 0.9 x head height) with only a slow +-0.25 stud sway at 0.5 Hz; the old 2-wave height curve (+-1.5 studs over the hip-to-head span, 4x faster in a surge) and the camera-side dip are gone. The S-shape moved into the body: a travelling side-to-side wave (0.28 studs x scale, 1.5 waves per body, 0.6 Hz, 0 at the head ramping to full by 20% of the length), with each piece turned along the wave. Head: nose within +-15 deg of level, facing eased (tau 0.1 s), a slow look left/right while circling. Rear-up: one eased climb (no wave on the way), hold 0.45 -> 0.3 s, settle 1.8 -> 1.4 s.
+- **Reason:** owner live: "the serpent keep turning up and down so much and also the animations arent that good". Top serpent pets/auras swim: the head leads level, the body follows the head's past path, and a wave travels down the body. Ours already did segment-follow (every piece sits on the head's path history); the up/down came from the head path itself.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (constants ORBIT_*, WAVE_*, HEAD_*; headTarget; place()).
+- **Checked:** compiles; saved v3600. Not Play-tested (owner rule). The shoulder drape (rest) is unchanged.
+- **Don't:** put the S-curve back into the head's height; snap the head's facing.
