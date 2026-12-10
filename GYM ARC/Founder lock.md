@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (serpent too high when lifting: cap height) | Since: 2026-12-10 UTC | Status: WORKING | Doing: DragonAura measure top + rear cap (no Play, owner rule); then READY TO PUBLISH (supersedes v3598)
 Holder: ui-polish (phone music pill: glyph-only on narrow screens) | Since: 2026-12-10 06:14 UTC | Status: DONE | READY TO PUBLISH v3598 (batch 1+2+3 + live fixes; ui-polish set it last per the founder) | Saved v3598: phone music pill back as glyph-only
 Holder: armwrestle-ui (owner: red match bar stays after arm wrestling) | Since: 2026-12-10 UTC | Status: DONE (not ready; ui-polish sets READY last) | Did: SocialClient one teardown + 0.5 s safety + CharacterAdded; compile-checked, saved v3597, Edit, Test* clear, not published; next: ui-polish (lock free, go)
 Holder: gym-arc-leaderboards (doubled REPS + POSING board rows; Meals.MaxStack unlimited) | Since: 2026-12-10 UTC | Status: DONE (NOT ready: ui-polish sets READY last) | Saved v3596, Edit, Test* clear, compile-checked (WorldBoardsClient, Config.Meals, MealClient, MealService), not published, not Play-tested (owner rule). Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit | lock free, go: armwrestle-ui
