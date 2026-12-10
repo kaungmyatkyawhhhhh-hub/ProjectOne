@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: great-xmas-event (Xmas reward overlap: 2 Advent swaps + Shop delist + 1-card layout) | Since: 2026-12-10 06:36 UTC | Status: WORKING | Doing: Config/Advent + AdventClient, compile-check, save
 Holder: north-star (serpent bobbing + animation) | Since: 2026-12-10 UTC | Status: DONE | READY TO PUBLISH v3600 (supersedes v3599/v3598) | Did: DragonAura motion pass: one flat orbit at the neck line (+-0.25 stud sway, 0.5 Hz), travelling S-wave down the body, head pitch clamp 15 deg + eased turn, short eased rear (hold 0.3, settle 1.4). Compile OK, saved, no Play (owner tests). | lock free
 Holder: north-star (serpent too high when lifting: cap height) | Since: 2026-12-10 UTC | Status: DONE | READY TO PUBLISH v3599 (supersedes v3598; v3598 + serpent height cap) | Did: DragonAura: top = head/torso only (raised arms / held items lifted the coil), rear peak capped 2.6 studs over head, crit during a rear no longer re-holds the peak. Compile OK, saved, no Play (owner tests). | lock free
 Holder: ui-polish (phone music pill: glyph-only on narrow screens) | Since: 2026-12-10 06:14 UTC | Status: DONE | READY TO PUBLISH v3598 (batch 1+2+3 + live fixes; ui-polish set it last per the founder) | Saved v3598: phone music pill back as glyph-only
