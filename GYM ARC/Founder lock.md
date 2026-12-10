@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: north-star (serpent one-sided parts: mesh v5b swap) | Since: 2026-12-10 UTC | Status: WORKING | Doing: ApplyMesh fixed serpent meshes onto GymAssets.NorthStarDragon (no Play, owner rule); then READY TO PUBLISH
 Holder: great-xmas-event (Xmas reward overlap: 2 Advent swaps + Shop delist + 1-card layout) | Since: 2026-12-10 06:36 UTC | Status: DONE | READY TO PUBLISH v3601 (Edit, Test* clear, compiles, not Play-tested, not published) | Did: Advent day 14 -> 250 canes, day 21 -> 2 DNA + 60 canes, Santa Hat + Gingerbread out of the Shop (Advent.Retired, owners keep), 1-card shop layout, texts. Climb step 1 + Saturday 12 Dec wait for winter-items-inv's new items
 Holder: north-star (serpent bobbing + animation) | Since: 2026-12-10 UTC | Status: DONE | READY TO PUBLISH v3600 (supersedes v3599/v3598) | Did: DragonAura motion pass: one flat orbit at the neck line (+-0.25 stud sway, 0.5 Hz), travelling S-wave down the body, head pitch clamp 15 deg + eased turn, short eased rear (hold 0.3, settle 1.4). Compile OK, saved, no Play (owner tests). | lock free
 Holder: north-star (serpent too high when lifting: cap height) | Since: 2026-12-10 UTC | Status: DONE | READY TO PUBLISH v3599 (supersedes v3598; v3598 + serpent height cap) | Did: DragonAura: top = head/torso only (raised arms / held items lifted the coil), rear peak capped 2.6 studs over head, crit during a rear no longer re-holds the peak. Compile OK, saved, no Play (owner tests). | lock free
