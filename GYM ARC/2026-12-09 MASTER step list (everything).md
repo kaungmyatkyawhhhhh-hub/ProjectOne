@@ -274,3 +274,4 @@ Still open (held, owner's no-overstimulation rule): set summary card, pedestal/s
 - [ ] Coach Dex boost stacking limit removed (Meals.MaxStack, this publish)
 - [ ] Arm wrestle red bar stays after a match (armwrestle-ui, this publish)
 - [ ] Music player missing on phone top bar (ui-polish, this publish)
+- [ ] Custom lifting VFX get their own sound sets (rep hit, crit/set sting, equip), Valorant-skin style; Store preview plays them; others' sounds quiet (lift-vfx, next update)

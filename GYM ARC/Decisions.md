@@ -5570,3 +5570,8 @@ Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
 - **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measureRaw, the rear upY, DragonAura.Crit).
 - **Checked:** compiles; saved v3599. Not Play-tested (owner rule).
 - **Don't:** measure the coil height from the arms or anything held; re-arm the rear clock while it is already rearing.
+
+## 10 Dec late: every sold lifting VFX gets its own sounds
+Decision: each paid lifting VFX gets its own themed sound set (rep hit, crit/set sting, equip); the free one keeps today's sound; the Store preview plays the sound.
+Reason: owner: in Valorant the SFX is one of the main reasons people buy skins. Our VFX sell on look only.
+Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤ every 0.35 s, others' sounds quiet + range-limited). Don't: loud sounds on other players' reps.
