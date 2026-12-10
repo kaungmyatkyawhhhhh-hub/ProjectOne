@@ -410,3 +410,4 @@ progress-bars (#8) → ui-polish (#8b: gene spin kid-sim fix, Genetics moment, 4
 
 ## Founder order 10 Dec late: v3593 superseded
 north-star (serpent: aura while lifting + no snap to rest on rep spam) → gym-arc-leaderboards (doubled rows on REPS + POSING boards) → leaderboards sets READY TO PUBLISH. Studio edits only in Edit mode (owner may be testing).
+Updated order: north-star (serpent) → gym-arc-leaderboards (doubled boards + Coach Dex boost limit off) → armwrestle-ui (stuck red bar) → ui-polish (music player on phone) → ui-polish sets READY. Studio id now 4a55cfa2-ef7c-4fd4-ae4d-0c2d1e60bc4f.
