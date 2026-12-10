@@ -5648,3 +5648,24 @@ Reason: owner: "we just need gift lift intro, set summary, upgradeable bars, loa
 Where: loading-screen → progress-bars → great-xmas-event → plates-too-heavy (bars after design OK, sets READY).
 
 - 2026-12-10: loading silhouette (v3612). Owner approved showing the player's avatar on the loading screen. It sits right side, above the %. A dark silhouette fills with colour and grows as the bar fills. Shows only once its rbxthumb picture is loaded, so it never slows the load. Goes with the picture at revealWorld. Backup: ServerStorage.LoadingScreen_BeforeSilhouette10Dec. Study: Research/2026-12-10 Loading silhouette study.md (no confirmed top-game example found).
+
+## 10 Dec: SET SUMMARY (owner-approved), saved v3613, not published
+- **Decision:** the existing set-done line (every 10 reps, beside REP) becomes a small kit card (`hud_box`) for 2.4 s plus a 0.7 s fade, in the same spot:
+  - "+12 CHEST" big;
+  - "10 REPS · +1 CM TALLER" small;
+  - "NEW PR! 135 LB" in gold, only when the set had a PR and the PR banner isn't on screen.
+  - It shows only when `UIBus.MomentFree("SetSummary", true)`, and holds the gate while up. On a PR attempt, flex, Growth Spurt or popup nothing is added.
+  - Tutorial and Auto Train keep the old one line.
+- **Reason:**
+  - **Study:** no gym game puts a centre card at set end. Power Lifters summarises on leaving with gains first; Silver's Gym uses one line.
+  - **Kid sim** (`Calc/setsummary_kidsim.py`):
+    - the old 1.5 s line was read by 14% of kids; the card is read by 89%;
+    - overload 4.3 → 3.6 s per 100 set ends; never on a moment.
+    - A naive 3-line card with the title first was read by 0% and repeated the PR banner's value.
+- **Where:** MachineClient only: `POPUP.SetSummary` (after showPersonalRecord), the set-done call site, `current.setPR` (set in the result handler, cleared in the new-set block). No new top-level local (199/200). Study note: `2026-12-10 GYM ARC - Set summary (study + plan).md`. Backup: `ServerStorage.Backup_SetSummary10Dec`.
+- **Checked:** the 4 anchors matched once, it compiles, the definition comes before its use. Not Play-tested (owner rule).
+- **Don't:**
+  - put a title line ("SET DONE") first;
+  - show the PR line while the PR banner is up;
+  - show it on top of a moment;
+  - add a top-level local to MachineClient.

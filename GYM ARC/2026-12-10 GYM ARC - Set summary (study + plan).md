@@ -2,7 +2,7 @@
 date: 2026-12-10
 type: study + plan
 game: GYM ARC
-status: patch ready offline (lock chain #2, after loading-screen)
+status: built, saved v3613 (not published)
 ---
 # SET SUMMARY: study + the smallest version
 
