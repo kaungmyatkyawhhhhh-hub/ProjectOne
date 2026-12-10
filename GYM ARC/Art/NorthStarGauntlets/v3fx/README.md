@@ -59,3 +59,4 @@ Founder, for the owner: the gauntlets get the same Blade-Ball-skin VFX as north-
   - the approved small rep hit stays (ring 0.6 > 1.1). One flash cap across all of them.
   - Sheet: `gate/vfx_v3_aligned_sheet.png`. Pieces rebuilt: 780 VFX tris per side.
 
+- **Installed 10 Dec, v3609** (READY TO PUBLISH, not Play-tested): assets R 120237038081153 / L 118105685847791 → `GymAssets.NSGauntletFX_R/_L` (box anchors renamed NSG_ShellBox/CuffBox → NSG_Shell/NSG_Cuff), `Shared.VFX.GauntletFX` = v3 (backup `ServerStorage.Backups.GauntletFX_v2`), MachineClient crit line added. Backface check clean (flat pieces are now 0.02-stud closed shells; 1,516 tris per template, attached pieces under 700).

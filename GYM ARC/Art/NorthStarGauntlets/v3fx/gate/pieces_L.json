@@ -48,18 +48,18 @@
    ]
   },
   "NSGV_Dust": {
-   "tris": 16,
+   "tris": 32,
    "size_blender": [
     0.2,
-    0.004,
+    0.02,
     0.2
    ]
   },
   "NSGV_Flash": {
-   "tris": 16,
+   "tris": 32,
    "size_blender": [
     1.0,
-    0.004,
+    0.02,
     1.4
    ]
   },
@@ -80,31 +80,31 @@
    ]
   },
   "NSGV_Shock": {
-   "tris": 128,
+   "tris": 288,
    "size_blender": [
     1.764,
-    0.004,
+    0.02,
     1.764
    ]
   },
   "NSGV_Shock2": {
-   "tris": 144,
+   "tris": 352,
    "size_blender": [
     1.691,
-    0.004,
+    0.02,
     1.691
    ]
   },
   "NSGV_Streak": {
-   "tris": 16,
+   "tris": 32,
    "size_blender": [
     1.7,
-    0.004,
+    0.02,
     0.1
    ]
   },
   "NSGV_WispA": {
-   "tris": 156,
+   "tris": 316,
    "size_blender": [
     1.271,
     1.229,
@@ -112,7 +112,7 @@
    ]
   },
   "NSGV_WispB": {
-   "tris": 156,
+   "tris": 316,
    "size_blender": [
     1.18,
     1.135,
@@ -120,5 +120,5 @@
    ]
   }
  },
- "tris_vfx": 780
+ "tris_vfx": 1516
 }

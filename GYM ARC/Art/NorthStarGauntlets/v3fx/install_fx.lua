@@ -26,6 +26,7 @@ for _, side in ipairs({ "R", "L" }) do
 		if not (string.sub(name, 1, 4) == "NSG_" or COLOR[name]) then continue end
 		local p = d:Clone()
 		p:ClearAllChildren()
+		if name == "NSG_ShellBox" then name = "NSG_Shell" elseif name == "NSG_CuffBox" then name = "NSG_Cuff" end -- (box anchors)
 		p.Name = name
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, false, true
 		if string.sub(name, 1, 4) == "NSG_" then

@@ -15,7 +15,7 @@
 --     LiftFX.Critical, which is what drives the aura's crit (NorthStarBig.FireCrit -> DragonAura.Crit), so they hit together.
 -- API (MachineClient):  GauntletFX.Rep(character)   every rep's drive     GauntletFX.Crit(character)   a critical lockout
 -- LOD: yours = all; others < NEAR: core + wisps + trail, half dust, no rings; others < FAR: core only; past FAR: hidden.
--- Low graphics (SavedQualityLevel 1-3): dust halved, one wisp. Parts are pooled (no Clone/Destroy per hit: the 8 Dec dragon
+-- Low graphics (SavedQualityLevel 1-3): dust halved, no wisps. Parts are pooled (no Clone/Destroy per hit: the 8 Dec dragon
 -- bench showed Clone + Destroy per spark was most of the CPU). Piece frames: every NSGV_* piece of the FX template sits in the
 -- gauntlet's own frame next to anchor copies NSG_Ref / NSG_Shell / NSG_Cuff, so the live fit (k wide, L long, c cuff) maps it.
 local Players = game:GetService("Players")

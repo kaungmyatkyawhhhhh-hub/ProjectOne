@@ -5627,3 +5627,11 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
   - Don't put the 2 sprite stars back.
   - Don't move the compass closer than 1.9 studs: the serpent crossed the star's face.
   - Others get 40% particles; low graphics halves the particles and drops the wisps.
+
+## 10 Dec 2026: North Star gauntlet VFX v3 (Blade Ball style) in game, v3609
+- **Decision:** the gauntlets get mesh VFX layers: core + halo + knuckle seam, wrist wisps, one gold>white trail, lens-star sparkles, a small rep hit, an unleash burst on the serpent's 2.5 s beat, and a crit burst (gold ring 2.5x + red blades) fired on the same frame as the aura's crit.
+- **Reason:** founder asked for "like Blade Ball skins" in north-star's colours; numbers from north-star's `02 Blade Ball study` so the gauntlets, aura and serpent read as one set.
+- **Where:** `ReplicatedStorage.Shared.VFX.GauntletFX` (source `Art/NorthStarGauntlets/v3fx/GauntletFX_v3.luau`), templates `GymAssets.NSGauntletFX_R/_L`, MachineClient crit line (~4035). Backup `ServerStorage.Backups.GauntletFX_v2`.
+- **Checked:** check_backfaces clean on both glbs (flat pieces are 0.02 closed shells), module + MachineClient compile, saved v3609. NOT Play-tested.
+- **Don't:** add rings to other players' plain reps or raise the flash cap above 3/s; per-rep ring stays small (0.6 > 1.1, founder).
+

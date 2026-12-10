@@ -41,15 +41,29 @@ HAND = 1 if SIDE == 'R' else -1
 
 NEW = []
 def obj(name, bm, double=False):
-    if double: # back side: a copy of every face, opposite winding, 0.004 studs behind (own verts: bmesh refuses a
-        # reversed face on the same verts, and a zero-thick mesh would give a 0-thick MeshPart)
-        bm.normal_update(); copy = {}
+    # (check_backfaces 10 Dec) flat pieces become thin CLOSED shells: a back copy 0.02 behind (the check's minimum
+    # thickness) with opposite winding + rim walls on the open edges, so no open edges and no zero-thick MeshPart;
+    # every closed piece is then turned outward by its signed volume
+    if double:
+        bm.normal_update()
+        rims = []
+        for e in bm.edges:
+            if e.is_boundary:
+                f = e.link_faces[0]
+                l = next(l for l in f.loops if l.edge == e)
+                rims.append((l.vert, l.link_loop_next.vert))
+        copy = {}
+        def cp(v):
+            if v not in copy: copy[v] = bm.verts.new(v.co - v.normal * 0.02)
+            return copy[v]
         for f in list(bm.faces):
-            vs = []
-            for v in f.verts:
-                if v not in copy: copy[v] = bm.verts.new(v.co - v.normal * 0.004)
-                vs.append(copy[v])
-            bm.faces.new(list(reversed(vs)))
+            bm.faces.new([cp(v) for v in reversed(f.verts)])
+        for v1, v2 in rims:
+            bm.faces.new((v2, v1, cp(v1), cp(v2)))
+    bm.normal_update()
+    if not any(e.is_boundary for e in bm.edges):
+        vol = sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in bm.faces)
+        if vol < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); NEW.append(o); return o
