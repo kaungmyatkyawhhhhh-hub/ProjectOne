@@ -438,3 +438,6 @@ north-star marked READY v3595 by mistake. Chain continues: gym-arc-leaderboards 
 
 ## Founder order 10 Dec late (after v3611)
 loading-screen (loading silhouette) → progress-bars (set summary) → great-xmas-event (Gift Lift full event) → plates-too-heavy (upgradeable bars, after design OK) → plates-too-heavy sets READY. Edit mode only.
+
+## Founder: v3616 is NOT final (10 Dec late)
+plates-too-heavy still has the owner's rename (GYM / POWER / BLACK IRON / TITAN / JUGGERNAUT BAR, realistic looks) + slower ladder (~20 min / 1.5 h / 4 h / 10 h) queued. It sets the real READY after that hold.
