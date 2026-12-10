@@ -5635,3 +5635,9 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 - **Checked:** check_backfaces clean on both glbs (flat pieces are 0.02 closed shells), module + MachineClient compile, saved v3609. NOT Play-tested.
 - **Don't:** add rings to other players' plain reps or raise the flash cap above 3/s; per-rep ring stays small (0.6 > 1.1, founder).
 
+
+## 2026-12-10: Lift kit SOUNDS (owner-approved, lift-fx, v3611)
+- **Decision:** a limited aura's lift kit has its own sounds (our own synth): a soft rep layer under the clank (yours only, at most every 0.35 s), a sting that replaces BigRep on a CRITICAL and SetComplete (at 80%) on a set end (one per 1.5 s), and an equip sound (you put the aura on; LiftKitEquipClient, not on join). Others hear only the sting, 3D, volume 0.13, 40 studs, through Shared.Audio (its others cap and "Other Players' Sounds" setting). The Store (LimitedShop) plays equip + rep + sting once when you pick the aura; the North Star stand stays silent. Kits without sounds keep today's sounds. North Star + ABSOLUTE ZERO now; others when their limited is scheduled.
+- **Reason:** owner: "in valorant, one of the reason people buy skins is for the sfx"; study `Art/LiftVFX/sfx/00 study.md` (base skin = base sound, store preview sells, others' skin sounds are the noise problem). Owner listened: "sure good sound".
+- **Where:** Config.Sounds LiftKit<Kit>Rep/Sting/StingFar/Equip (ids `Art/LiftVFX/sfx/ids.json`), Config.LiftFX.Sfx + SfxRepGap/SfxStingGap, Shared.VFX.LiftFX (kitSound, LiftFX.Sting, Preview withSound), MachineClient (4 lines), Shared.UI.LimitedShop (sfxOnce), StarterPlayerScripts.LiftKitEquipClient. Patch: `Art/LiftVFX/sfx/patch_sfx.luau`; backups ServerStorage.LiftSfx_Before10Dec. Vault AbsoluteZeroKit drops its own tink/shatter (no doubles when installed).
+- **Don't:** play a kit sound on every rep for others, or loop the Store sound with the preview beat.

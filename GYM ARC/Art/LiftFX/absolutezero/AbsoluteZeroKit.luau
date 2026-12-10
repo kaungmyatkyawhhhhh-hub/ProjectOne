@@ -188,7 +188,7 @@ function Kit.Rep(character, set, api)
 			img.Rotation = t * 140
 			img.ImageTransparency = 1 - math.clamp(g, 0, 1) * (calm and 0.6 or 0.95)
 		end })
-		if api.isMine(character) then sound(ID.tink, at, 0.35) end
+		-- (10 Dec) the kit's rep sound now comes from Shared.VFX.LiftFX (Config.LiftFX.Sfx: LiftKitAbsoluteZeroRep)
 	end
 	return true
 end
@@ -301,8 +301,7 @@ function Kit.Critical(character, set, api, isLocal)
 		end })
 	end
 	if mine then
-		task.delay(burst / speed, function() sound(ID.shatter, chest, 0.45) end)
-		sound(ID.tink, chest, 0.4)
+		-- (10 Dec) the sting (frost whomp + shatter) now comes from Shared.VFX.LiftFX (LiftKitAbsoluteZeroSting)
 		api.cameraKick(0.8)
 	end
 	return true
