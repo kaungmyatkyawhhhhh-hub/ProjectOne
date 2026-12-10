@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: the serpent unleashes while lifting, and spam reps never snap it to rest (north-star, v3595)
+- **Decision (`Shared.VFX.DragonAura`):**
+  - (1) While reps keep coming (one in the last 1.5 s), the serpent stays powered up:
+    - steady light glow (3);
+    - every 2.5 s a soft unleash: one gold star flash + a ring of 10 star sparks (4 for others near you), never while rearing. That is 0.4 flashes/s.
+    - The rep crackle is at most every 0.35 s.
+  - (2) Spam fix:
+    - `Crit` continues the rear from its current height (it restarted at 0: one-frame drop to the coil + a fast spin back up);
+    - `Rep` turns a falling surge back to the same speed instead of restarting it;
+    - the awake time only extends. Rest still comes 3 s after the last rep, eased over 0.8 s (MIX_TIME).
+- **Reason:** owner's v3593 test: "serpent dragon should unleash aura when player is lifting too"; "when i spam lift on exercise, the serpent dragon teleports back to the resting position then spins again in like 100 millisecond".
+- **Checked:** compiles. NOT Play-tested (owner rule).
+- **Don't:** reset rearT / surge to their start while one is running. Don't make the unleash per rep (flash rule).
+
 ## 10 Dec 2026: Gene spin passes the kid-sim flash rule; STARTER DNA hook; pass + 10-roll ids (fix #8b, ui-polish, v3592)
 - **Decision:** the spin's names change in ONE steady white; the only colour is one rarity bloom (Theme.SetGlow) on the final gene.
   - Spin 1 = 2.5 s, spins 2+ = 1.0 s, tick at most every 0.15 s, tap skips.

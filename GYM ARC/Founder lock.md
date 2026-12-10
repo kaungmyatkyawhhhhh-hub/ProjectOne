@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: north-star (serpent: unleash while lifting + no snap to rest on spam reps) | Since: 2026-12-10 UTC | Status: WORKING | Doing: DragonAura Rep/Crit/step (no Play, owner rule); then READY TO PUBLISH (supersedes v3593)
+Holder: north-star (serpent: unleash while lifting + no snap to rest on spam reps) | Since: 2026-12-10 UTC | Status: READY TO PUBLISH v3595 (supersedes v3593: batch 1+2+3 + serpent fixes) | Saved v3595, Edit, Test* cleared, compiles, not Play-tested (owner rule)
 Holder: posing-runway (FLEX MOMENT, batch-3 #9, last) | Since: 2026-12-10 00:07 UTC | Status: READY TO PUBLISH v3593 (batch 1+2+3 as one publish) | Saved v3593, Edit, compile-checked (6 scripts), not published, not Play-tested (owner rule). New Shared.UI.FlexMoment; StatsClient spurt hook, ProgressClient alter hook, UIBus MomentGuis + GrowMomentOn, GuidePath marker + Spotlight hide during grow cutscene/flex
 Holder: ui-polish (fix #8b: steady gene spin, starter DNA hook, 4 product ids) | Since: 2026-12-10 00:05 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | Saved v3592: steady gene spin + one bloom, spin 2+ = 1 s, STARTER DNA hook, 4 product ids | Next: posing-runway
 Holder: progress-bars (batch-3 #8: NEXT SMALL WIN + all-3 quests = +1 DNA + streak card waits on the gate) | Since: 2026-12-10 00:04 UTC | Status: DONE (NOT ready: one publish for batch 1+2+3) | lock free, go: ui-polish (8b) | saved v3591, Edit, Test* clear, compile-checked (new Shared.UI.SmallWin + ProgressClient, Config.DailyQuests, DailyService, DailyClient), not published, not Play-tested (owner rule). Backups ServerStorage.Backup_SmallWin10Dec
