@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: progress-bars (chain #2: SET SUMMARY card, MachineClient only) | Since: 2026-12-10 07:55 UTC | Status: WORKING | Doing: apply patch_setsummary_v1, compile-check, save; then lock free, go: great-xmas-event
 Holder: gym-arc-loading (loading silhouette: your avatar on the loading screen) | Since: 2026-12-10 UTC | Status: DONE | Saved v3612, Edit, Test* clear, compiles, not Play-tested, not published | lock free, go: progress-bars
 Holder: lift-fx (founder-approved lift VFX sound sets: North Star + ABSOLUTE ZERO) | Since: 2026-12-10 07:21 UTC | Status: DONE | READY TO PUBLISH v3611 (supersedes v3609; Edit, Test* clear, compiles, not Play-tested) | Lift kit sounds: Config.Sounds LiftKit* (10 ids, group 33151111), Config.LiftFX.Sfx, VFX.LiftFX kitSound/Sting/Preview(withSound), MachineClient BigRep/SetComplete -> kit sting, LimitedShop sound once per pick, new LiftKitEquipClient. Backups ServerStorage.LiftSfx_Before10Dec
 Holder: ns-gauntlets (founder: North Star gauntlet VFX v3 install) | Since: 2026-12-10 07:00 UTC | Status: DONE | READY TO PUBLISH v3609 (supersedes v3607; Edit, Test* clear, compiles, not Play-tested, not published) | Did: GymAssets.NSGauntletFX_R/_L templates (assets 120237038081153 / 118105685847791, backface check clean), Shared.VFX.GauntletFX = v3 (backup ServerStorage.Backups.GauntletFX_v2), MachineClient: GauntletFX.Crit on the crit frame. | lock free
