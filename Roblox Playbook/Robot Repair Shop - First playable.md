@@ -74,3 +74,31 @@ Show each bottleneck before spending. For the second route, forecast deliveries 
 **Owner observation:** In Build an AI, passive earnings depend on the player's training and the AI model they've reached. Training builds earning power. Hardware helps the player reach the next model.
 
 **Repair shop proposal:** The lift test certifies the first bot for paid light-parcel deliveries. Completed deliveries pay automatically. Better certifications open better-paying contracts, while each bot's actual delivery rate determines how often it earns. Preview expected income as payout per delivery × deliveries per hour. Keep the current certified bot working while the player rests or works on a different bot. When a bot needs bench time, show whether its route will pause before it is recalled. First playable: demonstrate one automatic payout and preview the next certification. Offline earnings remain an open design choice.
+
+### Shop expansion
+
+**Owner observation:** Build an AI also scales the player's property. It starts with a tiny house with one garage-sized room and grows to a warehouse as the operation expands.
+
+| Proposed property | What the new space makes possible |
+|---|---|
+| Tiny home workshop | One repair bench, one test dock, and one bot earning on a short delivery route. |
+| Small repair shop | A second charging dock lets one bot earn on its route while another is on the bench. |
+| Service yard | A kitted-out test lane and multiple dispatch points let bots take different routes in parallel. |
+| Warehouse depot | Loading bays and a charging bank handle larger parcels and outbound fleet traffic. |
+
+Show the next property's practical benefit before purchase. Keep existing bots, tools, and route assignments through the move so income resumes automatically. The first playable needs only the tiny workshop and a preview of the second dock.
+
+## Monetization ideas
+
+**Owner observation from Build an AI:** Base skins, a Robux crate for rolling parts, 2× cash, 2× training speed, 2× stamina, and additional products.
+
+| Reference offer | Repair shop proposal |
+|---|---|
+| Base skins | Sell selectable workshop themes for walls, floors, signs, benches, and bay finishes. Keep a purchased theme usable after moving to a larger property. |
+| Robux parts crate | Candidate for later review. Compare random cosmetic part variants with direct-purchase packs that show exactly what the player gets. Keep functional repair parts available through play. Review current platform rules if paid random rewards enter scope. |
+| 2× cash | Possible boost once the unboosted economy is tested. Show which earnings it multiplies, how long it lasts, and its effect on route payouts before purchase. |
+| 2× training speed | Closest equivalent would be faster automated calibration once calibration becomes a real mechanic. Leave the first hands-on diagnosis and verification intact. |
+| 2× stamina | Hold this idea until there is a clear gameplay reason for stamina. Rest is already supported by passive route income. |
+| Additional products | Consider direct-purchase delivery-bot shells, shop signs, or themed workbench sets. |
+
+The first playable remains focused on the free repair-to-income loop. Validate the pace of the first repair, recurring earnings, and next property goal before deciding prices or boost values.
