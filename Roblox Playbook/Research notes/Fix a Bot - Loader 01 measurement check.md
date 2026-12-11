@@ -28,3 +28,9 @@ Use Gemini's sheets as design references. Build to the verified numeric dimensio
 ![[Fix a Bot - Loader 01 exploded view and cutaway.jpeg]]
 
 ![[Fix a Bot - Loader 01 correction sheet.jpeg]]
+
+## Blender and Studio preview
+
+Approved group asset: 87526225743755, group 113349183. Inserted in Fix a Bot as Workspace.Loader 01 Preview, separate from the current Loader. It rendered in Studio Play with six mesh pieces and the embedded material texture. The upload initially imported at 0.28 of design scale. The preview was uniformly scaled by approximately 3.5714. Wheel diameter is now 1.03 studs and width 0.47. Overall dimensions 2.83 wide × 1.775 high × 4.186 long. It rests on the workshop floor at Y=0.5, and the fork faces +Z like the current Loader.
+
+Swap blocker: at that facing, the imported hatch is on +X and the existing battery interaction is on -X. Either produce a mirrored export with corrected normals and repeat the clearance checks, or deliberately move the interaction and routing to +X. The current Loader and controls were kept intact. The Blender source has a 0.09-stud recessed pack and 2,045 sampled mesh-pair checks with zero intersections. The source was modeled through Blender's background runtime because no Blender MCP tool was exposed. The saved file is open in a separate Blender window alongside the user's original unsaved scene.
