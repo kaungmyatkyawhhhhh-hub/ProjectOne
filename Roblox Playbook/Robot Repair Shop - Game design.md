@@ -143,3 +143,15 @@ Validate rush dispatch first with two bot roles, one charger, and readable parce
 **Repair shop proposal:** Give each fleet contract a standings board of clearly labeled fictional rival shops. Each board uses the same rival roster, test conditions, and benchmark scores across servers. Show the player's personal best and the next rival above it. A first deployment posts the verified result. Replays let the player improve on the same conditions. Start with a small fixed roster. Add rotating contract variants later if they offer genuinely different constraints while remaining consistent across servers.
 
 For the starter route compare successful completion and route time. For warehouse Rush Dispatch compare on-time parcels and charging delay under a shared fleet budget. Let the player see which result cost them the rank. Keep the display personal, but validate earned ranks and rewards on the server. Rival scores are fictional benchmarks. A real player leaderboard is a separate later option.
+
+## Polish checks
+
+**Owner observation:** Build an AI felt polished throughout the observed experience. UI and systems felt coherent, and the owner did not encounter obvious bugs.
+
+Before adding content, finish one complete route from spawn through repair, proof, deployment and the first payment. Every action gets immediate feedback and a readable result. A failed action explains how to recover. Context prompts show only valid actions. Check the whole flow on mouse and touch, with audio off, and at gameplay camera distance.
+
+- Miss a battery placement, interact rapidly twice, and walk away mid-action. Verify the player can recover and the physical state agrees with the UI.
+- Leave and rejoin during calibration and after a reward. Verify the saved state, ready status, route assignment and exact balance. Repeated claims or inputs must not pay twice.
+- Skip the deployment scene. Verify the same contract and route result as watching it.
+- On adjacent plots, verify ownership and independent earnings. Inspect on a low-end phone before calling a large content slice ready.
+- Before expanding, fix blockers, misleading prompts, unreadable controls, lost progress, duplicate payouts, and broken recovery in the tested path. Record remaining issues and do not claim untested cases are clean.
