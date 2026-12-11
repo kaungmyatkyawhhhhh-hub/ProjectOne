@@ -225,3 +225,35 @@ Main risks: too many milestone screens, reuse of the same highlighted part swap,
 | Release and feedback | Use a small human test, then a limited release. Expand after the free loop, economy, purchases and persistence behave as intended and feedback is reviewed. Record what was tested, what failed, and how it was fixed. |
 
 Sequence: prove the repair and first payout, verify the unboosted economy through the warehouse, test offline and monetization against that baseline, and validate the complete game under realistic device and server load. Keep the attention budget from the core design. Define numeric launch targets from actual cohort evidence as it becomes available.
+
+## Numeric economy simulation
+
+Deterministic design test in in-game cash, not measured player behavior. Finish means open the warehouse and complete the first proof contract. Each row buys at entry, queues any calibration, earns assigned-route cash during play, pays the one-time reward at completion, then switches the route rate. A shortage waits for route income, rounded up to a minute. No repeat job rewards or optional income are assumed.
+
+| Step | Cost | One-time payout | Hands-on min | Calibration min | Cash/min after |
+|---|---:|---:|---:|---:|---:|
+| Starter battery repair | 0 | 420 | 12 | 0 | 12 |
+| Range upgrade | 320 | 240 | 12 | 0 | 18 |
+| Small shop with dock | 550 | 0 | 6 | 0 | 18 |
+| Second bot wheel repair | 180 | 320 | 18 | 0 | 28 |
+| Wet-route certification | 570 | 180 | 15 | 28 | 40 |
+| Service yard | 1,320 | 0 | 8 | 0 | 40 |
+| Bulky freight | 800 | 440 | 18 | 38 | 61 |
+| Parallel dispatch | 300 | 620 | 20 | 0 | 77 |
+| Warehouse | 2,520 | 0 | 10 | 0 | 77 |
+| Warehouse proof contract | 460 | 850 | 16 | 20 | 90 |
+
+During the three calibrations, the affected route accounts for 8, 12, and 15 cash/min respectively and stays paused during the modeled absence until deployment. In the offline scenario, take a four-hour break at each calibration, with up to one hour of baseline eligible route income per break. Test 2× online route cash, 2× calibration speed, zero direct progression effect for stamina and skins, and an optional separately purchased 2× claim. Fixed job payouts do not multiply. No stacking online cash with the offline multiplier. Online time includes repairs, online calibration, and cash waits. Calendar duration adds the twelve absent hours in the offline scenarios.
+
+| Revised path | Online min to warehouse proof | Cash-only wait min | Total offline cash | Final cash |
+|---|---:|---:|---:|---:|
+| Free online | 243 | 22 | 0 | 4,876 |
+| Free with three breaks | 143 | 8 | 6,600 | 8,052 |
+| All passes online | 178 | 0 | 0 | 9,430 |
+| All passes with three breaks | 135 | 0 | 6,600 | 13,166 |
+| All passes with double claims on three breaks | 135 | 0 | 13,200 | 19,766 |
+| Free online, income -30% and costs +20% | 319 | 98 | 0 | 2,622 |
+
+The initial draft with a 120 range payout and 1,040 bulky freight cost forced 35 minutes of cash waits in free online play, including 11 before the shop and 18 before freight. Increasing the range payout to 240 and reducing the freight cost to 800 removed 13 minutes of cash waiting, but the revised path still waits 12 minutes before freight. An extreme failure test with route income disabled and prices 50% higher blocks the range pack outright, because the starter payout is 420 and the pack costs 480. Supply the first essential part or use a guaranteed recoverable fallback. A 90-minute cap with both offline multipliers stacked created 50,240 offline cash in the initial stress run. Even with an isolated one-hour claim, the double claim adds 6,600 cash and saves no online time in the tested paid path. Keep the paid claim out of launch scope until it offers value without flooding the economy.
+
+Next tuning decisions: remove forced waiting immediately after a move or make earnings available through engaging optional work; keep room for a next action in the post-purchase wallet; validate the price and yield sensitivity with real time-on-task. The revised central result is 4h03 online free and 2h58 online with passes, faster than the earlier 6h/4h design target. Let the measured content set duration. Expand distinct work only if players want more of it.
