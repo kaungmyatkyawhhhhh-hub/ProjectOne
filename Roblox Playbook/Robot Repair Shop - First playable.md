@@ -133,3 +133,11 @@ Consolidated brief for review → [[Robot Repair Shop - Game design]].
 After the second repair proof, two world buttons unlock at the garage door. Try Local sends two bots with one parcel each and marks both drops delivered. Try Wet Slope shows stock tires slip and a loaner rain kit climb the same slope. Both tests are free. Players can choose local for free or make a separate purchase for $480 in repair cash after seeing the wet result. The route choice and kit ownership last for the play session. The wet comparison uses scripted motion, and the runs award no route income.
 
 Verified with virtual mouse clicks and Galaxy A06 landscape touch in Roblox Studio. The first two repairs leave $720. Both fleet trials preserve $720. Buying the kit leaves $240, and switching routes and reselecting the kit leaves $240. The roller monitor can block the spare drive from a straight-on camera angle, so the mobile playtest approached it from the side.
+
+## Live fleet routes and first-person repair
+
+The fleet trial now leads to live routes. Local delivers every 30 seconds for $9. Trying the wet slope is free. A separate $480 rain kit purchase starts 12 minutes of calibration and starts the local bot if it is idle. Local keeps paying during calibration. Rain automatically begins paying $11 per 30-second delivery when ready, bringing both routes to $40 per minute. Route state and cash are session-only in this prototype.
+
+The player is locked in first person. One click lifts the battery or spare drive into a floating carry pose. Mouse aim moves it without holding the mouse button. Click clear workshop floor to set it down and pick it up again when needed. Click a compatible slot to seat it. On touch, tap to pick up or drop, drag the view to aim, then tap the slot to preview and again to snap.
+
+Verified cursor motion, floor drop, re-pickup, fit and paid delivery on desktop. Verified the touch repair and both recurring routes on a Galaxy A06 simulator. With accelerated test timing, both input modes showed a local payout during calibration and a rain payout after it, with no duplicate kit charge. Playtest timing overrides were temporary.
