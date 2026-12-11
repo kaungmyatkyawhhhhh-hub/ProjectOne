@@ -165,3 +165,9 @@ On desktop, aim at a floor preview and click to place. On touch, tap floor to st
 ## Floating part rotation
 
 While floating the battery or spare drive, press R on desktop or tap Rotate on mobile to turn it 90 degrees around the vertical axis. The floating part eases into the turn, and the floor preview shows the resulting footprint. A staged touch placement keeps its selected spot if the rotated part fits. The server checks clearance at the requested angle and preserves that angle on placement.
+
+## Fitting previews and insertion
+
+Use the actual carried mesh for the translucent seated preview. At an actionable slot, align the floating part to the entrance and show two thin guides along its travel axis. The client preview and server insertion derive from the same seat transform. The original battery rail and left drive axle stay as the approach axes, with a smooth ease in and out on placement. Desktop aim shows the preview before the click. Mobile uses a preview tap followed by a confirmation tap.
+
+Keep the spare drive visible throughout the insertion. Its edit-time part is hidden until the wheel job, so use its authored service transparency while sliding it. Swap to the identical installed wheel mesh only at the seated position.
