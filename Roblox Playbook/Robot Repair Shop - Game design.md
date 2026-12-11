@@ -280,3 +280,35 @@ Base free path purchases the small shop at minute 24 with 34 cash left and opens
 Our free dry run reaches the first warehouse dispatch goal in 3h49m online or 2h15m online across three four-hour absences. That measures the first working warehouse, while the reference's fourth base and full endpoint remain unmeasured. Keep the warehouse as a major unlock and plan a distinct fleet mastery arc beyond it. Test whether players voluntarily return for a different contract before extending the total duration. Track calendar time to milestones, hands-on versus online idle time, the session duration distribution, and clearly defined D1/D7 return by cohort. Longer progress should come from new diagnoses, bot roles and dispatch decisions rather than extended idle waits.
 
 **Base timing clarification:** Owner recalls approximately 30 minutes of active play plus offline progress for the first base change, one hour plus offline progress for the second, and three hours plus offline progress for the third. Fourth change not yet reached. Keep these as reported estimates. Whether the active times were cumulative or per tier and the duration of each offline interval are unresolved. Use the clear early benchmark to test a first meaningful property move around 30 active minutes, with an online-only path and offline progress helping. Compare later tiers after the timing basis is clear.
+
+### Base move timing rerun
+
+Used the revised economy and measured the purchase instant, before move/setup. Kept the owner's 30/60/180 minute active estimates as reference points. Their cumulative versus per-move interpretation and offline durations are unknown. The model below shows cumulative online minutes with cumulative hands-on in parentheses. An offline path takes a four-hour break before the first purchase and during each of two later calibrations. That gives 4/8/12 cumulative hours away at the three moves. The final warehouse proof is online. No route rates or prices changed.
+
+| Path | Small shop | Service yard | Warehouse | Offline cash through move three |
+|---|---:|---:|---:|---:|
+| Free online | 24 (24) | 91 (63) | 183 (117) | 0 |
+| Free + offline, 60 min eligible per break | 24 (24) | 63 (63) | 109 (109) | 3,960 |
+| All passes online | 24 (24) | 77 (63) | 142 (109) | 0 |
+| All passes + offline, 60 min eligible | 24 (24) | 63 (63) | 109 (109) | 3,960 |
+| All passes + offline + double claims | 24 (24) | 63 (63) | 109 (109) | 7,920 |
+| Free + offline, 30 min eligible per break | 24 (24) | 63 (63) | 109 (109) | 1,980 |
+| Free + only first break, 30 min eligible | 24 (24) | 91 (63) | 175 (109) | 540 |
+
+Free offline hands-on time between moves is 24, 39 and 46 minutes. Against a cumulative interpretation, the first two moves are close to the reference and the third is 71 hands-on minutes earlier. A per-move interpretation would make both later reference milestones much longer. Do not add idle timers to close either gap. Keep the first move as a test target around 25–30 hands-on minutes. If the warehouse arrives too soon in human play, add one distinct dispatch or specialization milestone between the yard and warehouse. Compare time since the previous move separately from cumulative time.
+
+With identical breaks, both passes paths get each property at the same online time as free. The passes-online path still saves 41 online minutes on the warehouse move. The 30-minute offline cap test cut credited cash in half with unchanged move timing, and the paid double claim added currency without speeding up any move. Test the smaller cap and keep the paid double claim outside launch baseline. A single early break produces a result closer to the free continuous path, so the three-break example is not a prediction of a typical player.
+
+## D1 and session-length targets
+
+Owner targets: 50% or higher retention, interpreted here as Roblox D1 for new-player cohorts, and 80 minutes average session time. These are ambitious goals to validate. A simulation cannot establish either. Track Roblox session mean alongside median, first-session survival, real hands-on activity, cash stalls, and new versus returning session lengths so idle time or a small group of long sessions do not drive design decisions. Roblox definitions: [Retention](https://create.roblox.com/docs/production/analytics/retention) and [Engagement](https://create.roblox.com/docs/production/analytics/engagement).
+
+Proposed early experience plan to test:
+
+- By roughly 10 minutes: reproduce the fault, fix it, prove it and watch the first payout. The last economy simulation budgeted 12 minutes for starter work; shortening onboarding means reducing steps and retesting the pace.
+- Around 25–30 active minutes: buy the small shop and immediately use its included dock and wheel kit. Preserve the continuous free path. Give a slow route a paid bench recovery task instead of a cash-only stop.
+- Around 30–55: wheel diagnosis and choosing two bot assignments. Give players their first meaningful setup choice, such as light freight versus range. It should change what the bot does.
+- Around 55–80: prepare a distinct yard contract or try a fleet challenge. The player can advance or park a pending calibration and leave with an obvious next job. Do not block immediate job access behind calibration. Avoid adding systems solely to fill these minutes.
+- Return: one screen for free cash claim and ready equipment, then one click into the queued proof test or next job. Test a reason to return beyond claiming, using the existing bot and a different challenge.
+
+Instrument first fault test, repair passed, first paid delivery, move purchase, second job opened/completed, cash blocked, calibration queued, offline claim, and post-return proof started. Compare by device and acquisition cohort. Test one change at a time. Prioritize first repair and payout drop-off, then the small-shop drop and next-session opt-in. Do not tune prices or paid offers to cover a weak free experience.
