@@ -177,3 +177,5 @@ Keep the spare drive visible throughout the insertion. Its edit-time part is hid
 The property board by the garage door shows the battery repair, wheel repair, and $450 cash requirement. The current playable pays $420 and $300 for those two repairs, so an unspent balance leaves $270 after the move. This is the unlock for the current playable, which has the wheel job in the garage.
 
 Buying once moves the player and the existing workshop to the small shop plot, opens a covered service dock, and leaves the old garage exterior behind. Existing bots are moved with the workshop. Route assignments, next delivery times, and ongoing rain calibration keep their state and use the relocated routes. The player record saves the purchased property tier with the rest of the workshop progress.
+
+Resolve the replacement battery across both locations when initializing the interaction client. On a restored repair it is a child of the loader, while on a new job it starts in the workshop. Waiting for one parent blocks the entire interaction script on return.
