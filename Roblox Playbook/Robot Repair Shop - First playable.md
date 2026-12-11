@@ -41,3 +41,30 @@ The tutorial names the next action at the relevant object. It lets the player se
 - Which beat feels most satisfying, and which feels like following orders?
 
 Design only. Validate the loop and the testing step before commissioning sheets, modeling assets, or editing the Studio place.
+
+## Downtime and shop income
+
+**Owner feedback:** Players can tire of consecutive hands-on repairs. Give them a way to rest and earn.
+
+**Proposed loop:** Take a repair job when ready → diagnose and restore the machine → collect the job payout → optionally let the restored machine run a service route for smaller recurring payments while the player is in the shop. The player chooses when to accept the next repair. Resting is optional and the bench remains available.
+
+**First job change:** Make the first delivery bot a shop-owned machine. Restoring it pays a one-time recommissioning reward. After the proof lift, switch it to a visible local delivery route. Its first parcel delivery demonstrates the recurring payout. One compact status line shows the next delivery or earnings rate. Future customer repairs can still end in a handoff and a job payment.
+
+**First playable:** One route, one recurring payment, and no upkeep or required collection. Let the player watch the bot, browse work orders, or step away from the bench while it earns. Prototype the pay rate after measuring actual job duration. Active repair should give a larger immediate reward, while downtime should still produce visible progress. Offline earnings, fleets and automation upgrades are later design questions.
+
+**Playtest:** After the first repair, can players tell how the shop keeps earning and choose when to take another job? Do they want to repair something else after a break? Check whether active work feels fairly paid and whether the recurring payout is noticeable.
+
+## Progression through harder delivery contracts
+
+**Owner observation from Build an AI:** A model upgrade makes the next training run take longer. Upgrading a PC brings the duration back down. Eventually the player builds another PC, then moves to servers and upgrades those. Each tier introduces a new bottleneck, earlier investments keep working, and the way the player expands changes over time. See [[Build an AI - Reference study]].
+
+**Repair shop proposal:** Restore a bot → put it on a route → earn while it works → unlock a contract with a new bottleneck → improve one bot or add another → run the new contract. The old route remains available and keeps paying while the player decides whether to return to the bench.
+
+| Stage | Contract pressure | Player response |
+|---|---|---|
+| First bot | A small parcel needs a working lift. | Diagnose the failing battery, restore the bot, and start a short recurring route. |
+| Longer route | The current battery needs a charging stop to finish, reducing deliveries per hour. | Keep the old route or fit a higher-capacity pack and prove the upgrade on a test route. |
+| Parallel routes | One bot can serve either customer, and both routes pay. | Restore a second bot and assign one per route. The first bot stays useful. |
+| Fleet | Several bots queue at the same charger and lose working time. | Expand the dock with a second charging bay, then add capacity as route volume grows. |
+
+Show each bottleneck before spending. For the second route, forecast deliveries per hour with and without the extra charge stop. Keep the first playable to one repair and one earning route, then preview the longer contract to test whether players understand what they could work toward next.
