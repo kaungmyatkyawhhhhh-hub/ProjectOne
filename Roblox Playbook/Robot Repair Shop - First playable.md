@@ -127,3 +127,9 @@ Design exercise with six fictional approaches. These are scripted scenarios, not
 First design to prototype: let the player trigger both tests, show a persistent IDLE / LIFT comparison with a labeled power threshold, and offer graduated hints. Repeat the same lift after repair and show the reversal. Let the first delivery land before the next job is pushed. Human playtest: ask what failed, which clue helped, and whether they would open the next ticket before seeing its payout.
 
 Consolidated brief for review → [[Robot Repair Shop - Game design]].
+
+## Fleet choice playtest
+
+After the second repair proof, two world buttons unlock at the garage door. Try Local sends two bots with one parcel each and marks both drops delivered. Try Wet Slope shows stock tires slip and a loaner rain kit climb the same slope. Both tests are free. Players can choose local for free or make a separate purchase for $480 in repair cash after seeing the wet result. The route choice and kit ownership last for the play session. The wet comparison uses scripted motion, and the runs award no route income.
+
+Verified with virtual mouse clicks and Galaxy A06 landscape touch in Roblox Studio. The first two repairs leave $720. Both fleet trials preserve $720. Buying the kit leaves $240, and switching routes and reselecting the kit leaves $240. The roller monitor can block the spare drive from a straight-on camera angle, so the mobile playtest approached it from the side.
