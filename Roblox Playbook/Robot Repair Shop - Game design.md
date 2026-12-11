@@ -446,3 +446,5 @@ Recommended working title for testing: **Fix a Bot**. It communicates the first 
 Built the greybox in Place1: work order, failed lift with 24 V idle and 13 V under load, carry and tray return, battery seat, successful proof lift, dispatch and a one-time 420 cash payout. Ran the server action handlers with a Play avatar, tested out-of-order dispatch and duplicate payout, and verified the client work order displayed the cleared delivery and balance. Studio returned to Edit. The new place requires a first save dialog. An installer was preserved in the chat outputs. This slice uses temporary Studio geometry and session-only cash. The measured Blender art, audio, mobile interaction test and publication remain future work.
 
 **Owner confirmed title: Fix a Bot.** Reconnected after the Studio restart and verified the saved RepairWorkshop model in the cloud-backed place 81447796850021 (universe 10784644174).
+
+Loader 01 Gemini reference sheets and verified greybox measurements → [[Fix a Bot - Loader 01 measurement check]]. Use the written check for the wheel count, axis dimensions, and proposed battery pocket before Blender.
