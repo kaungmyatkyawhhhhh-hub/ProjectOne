@@ -257,3 +257,24 @@ During the three calibrations, the affected route accounts for 8, 12, and 15 cas
 The initial draft with a 120 range payout and 1,040 bulky freight cost forced 35 minutes of cash waits in free online play, including 11 before the shop and 18 before freight. Increasing the range payout to 240 and reducing the freight cost to 800 removed 13 minutes of cash waiting, but the revised path still waits 12 minutes before freight. An extreme failure test with route income disabled and prices 50% higher blocks the range pack outright, because the starter payout is 420 and the pack costs 480. Supply the first essential part or use a guaranteed recoverable fallback. A 90-minute cap with both offline multipliers stacked created 50,240 offline cash in the initial stress run. Even with an isolated one-hour claim, the double claim adds 6,600 cash and saves no online time in the tested paid path. Keep the paid claim out of launch scope until it offers value without flooding the economy.
 
 Next tuning decisions: remove forced waiting immediately after a move or make earnings available through engaging optional work; keep room for a next action in the post-purchase wallet; validate the price and yield sensitivity with real time-on-task. The revised central result is 4h03 online free and 2h58 online with passes, faster than the earlier 6h/4h design target. Let the measured content set duration. Expand distinct work only if players want more of it.
+
+### Cash-flow fixes and rerun
+
+This revised dry run supersedes the previous numerical prices where specified. The small shop now costs 450 (was 550) and includes the second dock and the first wheel repair kit (was a separate 180). The service yard costs 1,200 (was 1,320). If short of the 800 bulky freight part, offer a one-time eight-minute load test using the existing bot, for 260 fixed cash plus concurrent normal route earnings. The free online player reaches the yard with 496 after the move and its opening tasks, earns 320 from existing routes during the test, and receives the 260 reward, entering the upgrade with 1,076. A starter range pack fallback is tested when route income fails and the player cannot afford the pack. Other inputs are unchanged. All passes are 2x online route cash and 2x calibration speed. Cosmetics and stamina have no modeled progression effect.
+
+| Path | Online time to warehouse proof | Cash-only idle | Offline cash | Finish balance |
+|---|---:|---:|---:|---:|
+| Free online | 229 min | 0 | 0 | 5,152 |
+| Free with three four-hour breaks | 135 min | 0 | 6,600 | 8,308 |
+| All passes online | 178 min | 0 | 0 | 9,830 |
+| All passes with three four-hour breaks | 135 min | 0 | 6,600 | 13,566 |
+| All passes and three double claims | 135 min | 0 | 13,200 | 20,166 |
+| Free, income -30% and costs +20% | 280 min | 51 min | 0 | 2,619 |
+
+Base free path purchases the small shop at minute 24 with 34 cash left and opens the wheel job immediately. Yard load test replaces the previous passive wait with a distinct optional diagnostic. Both baseline free and paid paths clear all cash gates. The downside run still has 13 minutes to the small shop, 20 to the yard, 9 after its paid test, and 9 across the other gates. At zero route income and 50% higher prices, the range pack fallback works and the small shop is the next hard block. Before shipping, verify route settlement and test a repeatable earnings recovery path or guarantee essential milestone funding if routes fail. The paid double claim adds 6,600 cash with no modeled time benefit. Keep it out of the launch baseline. The all-passes offline path adds 5,258 finishing cash versus free offline at the same time, so test its effect on the later fleet economy before finalizing pass scope.
+
+### Reference completion and retention
+
+**Owner observation:** Finishing Build an AI took roughly one calendar week, including offline progress, at around two hours played per day (roughly 14 hours online if played on all seven days). The owner also reported an 80+ minute average session and estimated 60%+ retention. The source, cohort, period, and day or definition of that retention metric are unverified. Treat the session and retention figures as hypotheses, not comparable targets.
+
+Our free dry run reaches the first warehouse dispatch goal in 3h49m online or 2h15m online across three four-hour absences. That measures the first working warehouse, while the owner's week describes the reference's full game. Keep the warehouse as a major unlock and plan a distinct fleet mastery arc beyond it. Test whether players voluntarily return for a different contract before extending the total duration. Track calendar time to milestones, hands-on versus online idle time, the session duration distribution, and clearly defined D1/D7 return by cohort. Longer progress should come from new diagnoses, bot roles and dispatch decisions rather than extended idle waits.
