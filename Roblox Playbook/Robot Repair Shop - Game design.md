@@ -24,6 +24,12 @@ Customer jobs pay once and return the machine. Shop-owned restorations and upgra
 
 **Repair shop design:** Assigned bots keep earning offline. A bot queued for automated calibration makes progress while the player is away. A bot occupies one assignment at a time. Manual repairs, diagnostics, and proof tests resume at the bench. When calibration completes, the result waits for the player to review and verify. On return, show earnings by route and calibration status with one free Claim button. Store the last settled time and make each offline payout collectable once. Set any offline earnings cap after testing the economy. A paid double claim is a later monetization candidate, with price and value undecided. Offline progress belongs in the complete design and follows validation of the first live delivery loop.
 
+
+### Calibration and deployment
+
+**Owner observation from Build an AI:** Start training, then the process runs in the background. It can complete offline. When it finishes, the player chooses Publish Model and a cutscene plays.
+
+**Repair shop proposal:** Start Calibration → work elsewhere, rest, or leave → Ready to Deploy → choose Deploy Bot. Deployment runs a short demonstration of the capability and activates the new contract once its proof test passes. For a range upgrade, show the bot taking the hill and completing the route without its old charging stop. Leave the ready result available until the player acts. Use a short skippable scene for first deployments and major certifications. Routine repeat dispatches use a quick in-world cue. Skipping the scene changes presentation only. The starter lift repair teaches proof testing immediately, and the second bot is where longer background calibration becomes a meaningful parallel activity.
 ## First session
 
 1. **Restore the starter bot.** Its fork starts lifting a parcel, the motor stutters, and power cuts out. The bench tester holds an idle-versus-lift reading. Let players infer the battery fault, then offer two hints if needed. Open the hatch, place the old pack on a tray, and latch the supplied replacement. The same lift succeeds. Correct early swaps still qualify through the proof test. Tests and retries are free.
@@ -117,3 +123,23 @@ Start with a target of six players and six plots, three on each side of the stre
 Define completion as opening the warehouse and meeting its first multi-route dispatch target. Central pacing estimate: small shop at 60 minutes standard / 48 boosted, service yard at 180 / 128, working warehouse at 360 / 240. Use four to six short sessions as a possible scheduling pattern, with offline work able to cover some wait time.
 
 Illustrative model after allowing for concurrent work: 120 minutes of hands-on tasks, 170 minutes of remaining cash-related delay, and 70 minutes of remaining calibration delay. Boosted example assumes both 2× cash on qualifying earnings and 2× automated calibration speed. It halves the modeled delays and leaves the hands-on time intact. Cosmetics do not affect progression. Sprint stamina savings are excluded as minor and unmeasured. Prices, boost effects, and offline cap are proposals. These are targets before a playtest, not measured times or a promise of real calendar time.
+
+## Warehouse endgame
+
+The warehouse unlocks fleet contracts. Pick a job, read its constraints, choose and refit bots, use a short trial dispatch, and improve the plan using a visible result. Regular routes and offline income continue with the bots assigned to them. Contract challenges start when the player is ready, with free retries and a clear scoring breakdown.
+
+**First challenge: Rush dispatch.** Deliver one bulky crate and several small parcels with two bots and one charging bay. A heavy bot handles the crate but uses more charge. A light bot can clear small parcels quickly. Choose route assignments and stagger departures to avoid a charger queue. The first run shows when parcels arrived and where bots lost time. A better plan can improve the score with the same fleet.
+
+**More contract types:** Rough-road pickup rewards traction and range; limited-power jobs reward efficient routes and charger scheduling; delicate freight rewards a steady grip and a smoother route. Unlock earned sidegrades that give bots different strengths, such as grippers, battery packs, and wheel sets. Use the existing yard and fixtures. Add only constraints the player can see, understand, and respond to.
+
+**Reasons to return:** Permanent contracts with personal bests, optional rotating variants with the constraints shown up front, and a fleet collection with earned liveries, signs, and display pieces. Use one first-clear reward per contract and improvement goals. Keep old bots viable through specialization. Avoid mandatory upkeep, longer repair timers, and stat inflation. Keep any paid economy boost out of scored trial rules.
+
+Validate rush dispatch first with two bot roles, one charger, and readable parcel deadlines. Ask whether players voluntarily retry with a different plan after seeing their first result. Add variants once this challenge supports multiple plausible solutions.
+
+## Rival standings
+
+**Owner observation from Build an AI:** The leaderboard includes fictional competitors, looks the same across servers, and gives the player's trained model other models to beat. How the reference handles the client and server is unverified.
+
+**Repair shop proposal:** Give each fleet contract a standings board of clearly labeled fictional rival shops. Each board uses the same rival roster, test conditions, and benchmark scores across servers. Show the player's personal best and the next rival above it. A first deployment posts the verified result. Replays let the player improve on the same conditions. Start with a small fixed roster. Add rotating contract variants later if they offer genuinely different constraints while remaining consistent across servers.
+
+For the starter route compare successful completion and route time. For warehouse Rush Dispatch compare on-time parcels and charging delay under a shared fleet budget. Let the player see which result cost them the rank. Keep the display personal, but validate earned ranks and rewards on the server. Rival scores are fictional benchmarks. A real player leaderboard is a separate later option.
