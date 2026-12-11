@@ -155,3 +155,9 @@ Verified the limit and calibration boundaries using fixed timestamps. Exercised 
 Mark the active object in the room with an outline and a short action label, such as Test lift, Fit battery, or Open wheel job. Show both markers only when both actions are valid, such as unread wheel rollers or the two fleet trials. Remove each marker as its action completes. The desktop aim dot changes color over an in-range action. Touch uses the same object markers and labels the first slot tap as a preview before offering a second tap to fit.
 
 With a part floating, a click away from the slot only sets the part down on a valid clear floor spot. Clicking unrelated fixtures leaves it floating. Keep the world cue and the input handler driven by the same phase so the game never points to an inactive control.
+
+## Smooth carry and floor preview
+
+The first-person carry and put-down outline observed in the Build an AI walkthrough informed this treatment. Fix a Bot preserves click-to-carry and gives the battery and spare drive a damped follow motion. The part eases toward the aim every frame and tucks in near surfaces. A separate preview shows the resting orientation and footprint on reachable, clear workshop floor. The client uses the same placement checks as the server, and the server settles the real part onto the validated pose.
+
+On desktop, aim at a floor preview and click to place. On touch, tap floor to stage the exact spot, then tap that preview to place. Slot fitting still has its own preview, with no competing floor ghost when fitting the part.
