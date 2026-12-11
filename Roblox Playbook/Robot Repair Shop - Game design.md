@@ -393,3 +393,30 @@ Proposed destination for the campaign: restore enough capability to run the dist
 **Payoff:** One brief skippable scene shows the player's fleet crossing its routes and the last delivery reaching the district depot. The board changes to District Certified and grants a permanent shop sign and livery. Keep the restored fleet, shop, and routes. Continue with optional fleet contracts and rival benchmarks, so finishing the story resolves the first goal and opens a place to use the fleet.
 
 **Motivation test:** Can a player who has finished the first delivery explain what they are working toward and name the next capability that helps? Near the warehouse, do they attempt the final shift before seeing its reward? Use this as a proposed campaign endpoint. Studio was inspected and remains unedited at the time of this note.
+
+### Show the rivals in the world
+
+Keep the existing fictional rival standings and present them at the shared depot. One physical board shows the next rival, the player's personal best, and the gap. Give recurring fictional shops distinct silhouettes and liveries that reflect their strengths. An optional floor-level rival replay shows a verified benchmark on the same lane or charging bay, using a subtle outline and name label. Reuse the dispatch scene and board. Use a local replay or split-time markers so rival traffic does not interfere. Do not present computer benchmarks as real users.
+
+Example: Switchback Works runs the hill in 41 seconds versus the player's 48. The board attributes six seconds to waiting at the charger. Let the player watch the rival launch staggered from the depot or see its split times reduced-motion. Replaying the benchmark is optional. The final shift is won by meeting the published district requirements; beating the top fictional shop is a distinct optional mastery result. If real-player competition is later requested, a separate weekly standard-fleet board can compare the same loadout and contract, if it adds value. Keep the first playable focused on the battery repair and one optional visual target rather than building the full board.
+
+## Badges and achievements
+
+Proposed initial set. Badges mark moments the player can explain, and use events that exist in the core design.
+
+| Badge | Trigger |
+|---|---|
+| Back in Service | The starter bot completes its first paid delivery after the repair and proof lift. |
+| Open for Business | The player makes the first property move and launches a route from the new shop. |
+| District Certified | The player's fleet completes the final district shift. Grant the existing campaign sign and livery at the same milestone. |
+| Beat the Benchmark | Optional mastery badge for beating the top named rival in the standard final contract after that feature is validated. Common rules and no paid scoring advantage. |
+
+Launch with the three campaign badges. Add the optional mastery badge if the rival board ships. Keep the depot's existing contract board and shop sign as the visible record in the world. No separate achievement currency, required checklist, permanent badge HUD, or daily badge streak. Use a single low-key confirmation at each milestone and combine it with existing presentation. During the first playable, verify the first paid delivery feels complete before adding the badge UI.
+
+## Gifting
+
+Proposed after direct purchases are verified. Add a single Gift action to eligible store items. Start with one cosmetic theme and a bot shell. Choose a recipient, show item and price, and confirm. Use a developer-product purchase to credit one item-specific gift to the buyer from the verified receipt, keyed by purchase ID. Then deliver the gift through the game's saved inbox with retryable, once-only fulfillment. If the person leaves or becomes ineligible, keep the paid gift safe for later delivery or another eligible recipient. Check owned or already-pending gifts before purchase and again on delivery. Test buyer disconnect, recipient offline, duplicate receipts, save failure, and concurrent gifting.
+
+Normal game passes use Roblox ownership. The documented pass purchase prompt takes the purchaser and pass ID and does not expose a separate gifting recipient. A later gift version can unlock the same in-game perk through a separate game-owned grant. Label it accordingly and display it beside live platform pass ownership. Keep random crates and cash boosts outside the first gift catalog pending balance. Use the shop and one inbox notice, without a permanent gift HUD.
+
+Sources: [Roblox MarketplaceService](https://create.roblox.com/docs/reference/engine/classes/MarketplaceService), [Roblox developer products](https://create.roblox.com/docs/production/monetization/developer-products), [Roblox passes](https://create.roblox.com/docs/production/monetization/passes).
