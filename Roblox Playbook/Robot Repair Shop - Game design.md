@@ -155,3 +155,16 @@ Before adding content, finish one complete route from spawn through repair, proo
 - Skip the deployment scene. Verify the same contract and route result as watching it.
 - On adjacent plots, verify ownership and independent earnings. Inspect on a low-end phone before calling a large content slice ready.
 - Before expanding, fix blockers, misleading prompts, unreadable controls, lost progress, duplicate payouts, and broken recovery in the tested path. Record remaining issues and do not claim untested cases are clean.
+
+## Lighting direction
+
+**Lighting reference approved by owner:** [[Build an AI - Reference study|Build an AI]]. Compare our early lighting pass to the garage bench around 0:15 and 4:50 in the walkthrough. Study the visible overhead fixture, warm wood, concrete shadows, and readable parts. Take matched views from bench height, inside the battery bay, and from the doorway. Use the footage to judge warmth and contrast by eye. Exact exposure and Roblox Lighting settings are unverified.
+
+Use [[Brain/Skills/roblox-game-lighting/SKILL|Roblox Game Lighting]] when applying and testing. Proposed look: fixed soft late-afternoon daylight, with a warm key and cool shadow fill. Keep the shared street bright and use a warmer interior so the workshop feels inviting. Save distinct colors for diagnostics, supported by icons and labels.
+
+- **Starter workshop:** Daylight through the roller door provides soft fill. A warm overhead work light makes the bench the focal point. Use a neutral task light at the tester and service hatch so port labels, battery orientation, and finish colors are readable. Keep side walls quieter.
+- **Street and yard:** Make the door, bot lane, hill, and parcel drop readable from the bench. Light the test area evenly so wheel contact and climbing behavior remain visible. Use the same daylight for every plot.
+- **Warehouse:** Soft light from above and warm pools over dispatch bays. The floor lanes, charging queue, and bay numbers stay visible from the entrance. Use status lights on busy hardware and reserve subtle bloom for actual emitters.
+- **Deployment:** Show the bot crossing from the workshop into daylight on its first successful run. Keep any cinematic lighting local to the presentation and preserve clear gameplay exposure after it ends or is skipped.
+
+Verify in Play at spawn, looking into the open battery bay, from inside toward the bright street, and facing the busiest warehouse bays. Compare lower mobile graphics and desktop and check full graphics for glare and bloom. First pass: one bench light and soft door fill. Set exact values after reviewing the actual materials and camera.
