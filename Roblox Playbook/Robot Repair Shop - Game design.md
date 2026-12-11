@@ -86,3 +86,34 @@ Findings before build:
 5. Give the warehouse a payoff beyond floor area. The first warehouse objective is to meet a multi-route dispatch target while coordinating shared charging. End that milestone with visible outbound activity and a measured change in completed deliveries.
 
 Prototype approval should cover the first repair, the first distinct follow-up case, the route-versus-calibration choice, and the warehouse objective as paper designs. The first Studio build should still be one bench, one fault, one paid route, and a preview of the distinct second case.
+
+## Map and property layout
+
+**Proposed setting:** A compact repair district around a short service road. The player's plot opens toward a parcel depot across the road. An uphill delivery spur previews longer contracts. Larger plots introduce an adjoining test yard and a warehouse loading loop. Keep the routes readable from the shop doorway and automate completed deliveries.
+
+**Starter floor plan:** Spawn at the entrance facing the docked robot. Put the bench and tester together, a parts tray within reach, and the work order by the test controls. The roller door leads to a dispatch pad with a clear view of the first handoff. Keep walkways clear of bot traffic and give the departing bot a dedicated lane. Review from the player's camera on mouse and touch.
+
+| Property | Spatial change | Gameplay payoff |
+|---|---|---|
+| Home workshop | One garage-sized room opening onto the service road. | Teach repair, proof testing, and route income within sight of the bench. |
+| Small shop | Keep the familiar bench near the entrance. Add an adjacent service dock and dispatch lane. | One bot works the route while another is being serviced. |
+| Service yard | Open a marked outdoor test lane with a slope and a bulky load station. | Diagnose traction and grip where those capabilities matter. |
+| Warehouse | Add numbered outgoing bays, a short return loop, and a clearly visible charging bank. | Watch and solve dispatch and charger congestion. |
+
+The default proposal is to expand or replace the building on the same plot so the street, camera orientation, and handoff point stay familiar. Stage the art changes to make each property feel visibly larger. Evaluate sprint at yard scale and keep travel brief for frequently repeated bench tasks. Build the smallest slice first: one room, one dispatch pad, one short visible route, and one handoff. Future neighborhood dressing, plot visits, and city roads remain optional.
+
+### Player plots
+
+Use a shared street with one personal plot per player. Assign an available lot on join and load the player's saved property tier, theme, tools and bots into it. In the current session the same lot expands from workshop to warehouse. The physical slot may change on rejoin. Reserve room for each plot's warehouse footprint to keep upgrades within its boundary and clear of the shared road.
+
+Give each lot an owner sign, clear entrance and separated bot lane. Visitors can see each other's workshops and bots in motion. Only the owner can change their repairs, assignments, and earnings by default. Each player's deliveries and offline earnings settle independently. Prototype with one lot and one shared-style delivery destination, then test neighboring plots before scaling the street.
+
+### Server size
+
+Start with a target of six players and six plots, three on each side of the street, with a shared depot at one end. The street and depot should still work with one player. Validate a neighboring pair first, then test six warehouse-tier plots with active bots and a low-end phone. Use four at launch if the full street is crowded or misses performance targets. Six is a design target to test, not a measured capacity.
+
+### Progression time targets
+
+Define completion as opening the warehouse and meeting its first multi-route dispatch target. Central pacing estimate: small shop at 60 minutes standard / 48 boosted, service yard at 180 / 128, working warehouse at 360 / 240. Use four to six short sessions as a possible scheduling pattern, with offline work able to cover some wait time.
+
+Illustrative model after allowing for concurrent work: 120 minutes of hands-on tasks, 170 minutes of remaining cash-related delay, and 70 minutes of remaining calibration delay. Boosted example assumes both 2× cash on qualifying earnings and 2× automated calibration speed. It halves the modeled delays and leaves the hands-on time intact. Cosmetics do not affect progression. Sprint stamina savings are excluded as minor and unmeasured. Prices, boost effects, and offline cap are proposals. These are targets before a playtest, not measured times or a promise of real calendar time.
