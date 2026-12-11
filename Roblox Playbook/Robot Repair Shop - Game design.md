@@ -62,3 +62,27 @@ Build only after this design is approved. First test one bench, the lift failure
 Run a small human playtest. Proposed minimum: four of five newcomers complete the repair without moderator coaching, three explain the battery clue, four understand that the bot earns while they take a break, and three choose to inspect the next ticket before seeing its payout. These are decision thresholds for a small test, not forecasts. If completion fails, improve the interaction or hint. If completion succeeds but curiosity fails, improve the diagnosis or second-job hook before expanding.
 
 Next milestone after passing: add the second distinct fault, a capability upgrade, and the first property move. Validate the two-to-three-loop cadence before building the yard or warehouse.
+
+## Full progression simulation
+
+Scripted economy and experience dry run. All currency, timers and payouts are illustrative. This is a test of dependencies and variety, not a human playtest or balance forecast.
+
+| Stage | Scenario | Example balance |
+|---|---|---:|
+| Starter workshop | Prove battery sag under lift, fix it, verify the lift, and see the first paying delivery. Buy the range pack. | 25 |
+| First return | The sole bot was assigned to calibration. Work completed offline, route earnings were zero. Verify the upgrade and complete two deliveries. | 80 |
+| First move | Complete a second bot's wheel diagnosis and qualify it for service. The second dock opens with the small shop. Pay 150. | 5 |
+| Second return | Bot A delivered while B calibrated. At 10 per 10 minutes with a two-hour test cap, an eight-hour absence yields 120 offline cash. Claim once and proof-test B. | 125 before proof |
+| Service yard | Qualify B for the wet route and run two routes without overlapping dock use. Buy the yard for 140. | 60 |
+| Warehouse move | Prove a wider gripper on bulky parcels and dispatch bots with different load and range roles. Buy the warehouse for 205. | 35 |
+| Warehouse payoff | A charging queue slows dispatch. Stagger routes first, then add a bay when volume warrants it. Compare throughput before and after. | 110 after illustrative payouts and costs |
+
+Findings before build:
+
+1. Do not require an overnight wait or unpaid downtime on the first bot. Teach the basic repair and first route with a short proof test. Introduce meaningful offline calibration when two bots let players earn with one while the other is away from service. During assignment, show the lost route income and next availability. At return show cash and calibration separately, with current status and the exact claimable amount.
+2. Change what the player reasons about at each phase. First compare idle and load readings, then compare left and right wheel behavior, then test grip under load, then solve dispatch and charging congestion. Avoid repeating symptom → highlighted part swap as the only repair. Give at least one fix that adjusts a setting or routing without buying a part.
+3. Give bots lasting roles. A gripper variant can earn more on bulky routes. A lighter or longer-range configuration stays useful elsewhere. Keep older profitable routes and show throughput and expected payouts so a new tier creates a choice.
+4. Moving almost emptied the sample wallet. Include the basic new dock in the move and keep existing routes earning. Provide a first paid dispatch using the new capability. Test a no-overnight-claim run before settling prices. The sample cannot establish pacing or balance.
+5. Give the warehouse a payoff beyond floor area. The first warehouse objective is to meet a multi-route dispatch target while coordinating shared charging. End that milestone with visible outbound activity and a measured change in completed deliveries.
+
+Prototype approval should cover the first repair, the first distinct follow-up case, the route-versus-calibration choice, and the warehouse objective as paper designs. The first Studio build should still be one bench, one fault, one paid route, and a preview of the distinct second case.
