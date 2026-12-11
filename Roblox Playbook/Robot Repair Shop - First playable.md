@@ -110,3 +110,20 @@ The first playable remains focused on the free repair-to-income loop. Validate t
 **Owner observation:** Build an AI lets players sprint and has stamina. This gives the previously recorded 2× stamina offer a traversal mechanic to modify. Drain rate, recovery behavior, and input bindings remain unverified.
 
 **Repair shop proposal:** Let players sprint between the bench, pickup area, and loading bays. Spend stamina only while sprinting and recover it automatically when walking or standing. At zero stamina, fall back to walking. Repairs, tool use, and passive route income remain available. Show the meter while sprinting or recovering, and include a touch control if sprint is enabled on mobile. Tune it at service-yard scale, where travel can matter. Keep the first repair focused on the bench and evaluate 2× stamina only after normal traversal feels good.
+
+## First-job tabletop simulation
+
+Design exercise with six fictional approaches. These are scripted scenarios, not human playtest results or probability estimates. Compared immediate battery instructions with clue-first guidance.
+
+| Player approach | Clue-first scenario | Change to test |
+|---|---|---|
+| Curious | Compares idle and lift readings and identifies the battery. | Allow the player to open the hatch after seeing the clue. |
+| Goal-focused | Tries swapping the battery early. | Accept a correct early swap and still require a proof lift. |
+| New to diagnostics | Guesses the fork is jammed. | On request or when stuck, first point out that power drops only on lift. Give the battery answer as a second hint. |
+| Touch | Taps a neighboring target. | Separate hit areas and keep a missed placement recoverable. |
+| Returning | Recognizes the battery pattern immediately. | Preview a second job with a different symptom and test, such as a bot drifting under load that needs a left/right wheel test. |
+| Taking a break | Completes the lift and steps away. | Start the route visibly and credit the first delivery automatically. |
+
+First design to prototype: let the player trigger both tests, show a persistent IDLE / LIFT comparison with a labeled power threshold, and offer graduated hints. Repeat the same lift after repair and show the reversal. Let the first delivery land before the next job is pushed. Human playtest: ask what failed, which clue helped, and whether they would open the next ticket before seeing its payout.
+
+Consolidated brief for review → [[Robot Repair Shop - Game design]].
