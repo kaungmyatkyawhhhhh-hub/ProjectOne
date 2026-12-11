@@ -126,6 +126,8 @@ Illustrative model after allowing for concurrent work: 120 minutes of hands-on t
 
 ## Warehouse endgame
 
+**Warehouse visual reference:** The [Build an AI walkthrough](https://www.youtube.com/watch?v=zXQOIaiLmcA&t=405s) shows the larger warehouse and rack-style equipment around 6:45–7:47. Study the step up from one garage bench to repeated equipment and visible capacity. Our equivalent is a row of active charging docks and numbered loading bays with bots coming and going. Reveal that operation from the entrance and use actual dispatch activity so the scale is readable in play.
+
 The warehouse unlocks fleet contracts. Pick a job, read its constraints, choose and refit bots, use a short trial dispatch, and improve the plan using a visible result. Regular routes and offline income continue with the bots assigned to them. Contract challenges start when the player is ready, with free retries and a clear scoring breakdown.
 
 **First challenge: Rush dispatch.** Deliver one bulky crate and several small parcels with two bots and one charging bay. A heavy bot handles the crate but uses more charge. A light bot can clear small parcels quickly. Choose route assignments and stagger departures to avoid a charger queue. The first run shows when parcels arrived and where bots lost time. A better plan can improve the score with the same fleet.
