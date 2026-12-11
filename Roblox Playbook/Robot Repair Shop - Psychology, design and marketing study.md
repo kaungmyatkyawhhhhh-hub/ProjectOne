@@ -67,3 +67,16 @@ Scripted presentation and economy walk-through, not human play. Existing economy
 5. **Passes.** On the unchanged two-break schedule, free rain finishes at 164 online minutes and 5,068 cash; 1.5x online cash plus 2x calibration finishes at 154 and 7,317; 2x both finishes at 154 and 10,186. Avoid using these outcome estimates as pricing evidence. Keep all offline claims at the baseline rate. Weak routes/high prices still pass the warehouse at 222 online minutes with two commissioning jobs, and the zero-route local stress version at 236 with vouchers. These cases remain implementation tests.
 
 Suggested prototype changes: first calibration fits the rescue job, one clue at a time, confirm placement in world and on the tester, and offer a clear paid-vs-earned cosmetic preview after the player sees the shop work. Optional placement of that preview must not delay the starter sequence. Verify with new players who arrive with each storefront expectation, especially touch players, then track whether they open the second job voluntarily.
+
+## 8. Creator filming test
+
+Build shareable story beats into the existing game, with an immediate visual problem, a player decision, and a visible result. No creator-only progression is needed.
+
+| Format | Honest clip prompt | Existing setup |
+|---|---|---|
+| Quick diagnosis | Why does the robot shut off only when it lifts this parcel? | Fork fails, tester comparison, latch, same parcel delivered. |
+| Challenge | Can two bots finish Rush Dispatch with one charger? | A visible missed parcel and a queue on the first attempt, then a different departure plan and the result. |
+| Progression story | Can the first bot still help on the final shift? | Show the original bot leaving the garage, then the same bot working alongside a fleet. |
+| Community spotlight | How did this player build a recognizable fleet? | Tour an actual plot and show its earned livery, theme and role assignments, with permission if featuring another player's footage. |
+
+Before outreach, give an unscripted new player the controls and watch whether they explain their decision and voluntarily attempt the next contract or a second dispatch. Check whether a muted capture communicates the conflict and result. If a creator can only film a purchase, timer, or menu, improve the on-screen decision or consequence rather than adding systems. A simple creator kit can contain public game link, accurate short gameplay capture, one-line pitch, challenge suggestions, and an explicit sponsorship disclosure reminder if paid. Start with creators whose recent audience watched hands-on sims or challenge runs. Track referred players, first repair completion and next-day return where attribution is available, with views as context. No creator contact or spend is authorized by this design. Sources: [Roblox creator strategy](https://create.roblox.com/docs/get-started/strategies), [FTC disclosure guidance](https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers).
