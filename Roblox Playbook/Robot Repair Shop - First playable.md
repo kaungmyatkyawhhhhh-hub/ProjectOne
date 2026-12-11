@@ -161,3 +161,7 @@ With a part floating, a click away from the slot only sets the part down on a va
 The first-person carry and put-down outline observed in the Build an AI walkthrough informed this treatment. Fix a Bot preserves click-to-carry and gives the battery and spare drive a damped follow motion. The part eases toward the aim every frame and tucks in near surfaces. A separate preview shows the resting orientation and footprint on reachable, clear workshop floor. The client uses the same placement checks as the server, and the server settles the real part onto the validated pose.
 
 On desktop, aim at a floor preview and click to place. On touch, tap floor to stage the exact spot, then tap that preview to place. Slot fitting still has its own preview, with no competing floor ghost when fitting the part.
+
+## Floating part rotation
+
+While floating the battery or spare drive, press R on desktop or tap Rotate on mobile to turn it 90 degrees around the vertical axis. The floating part eases into the turn, and the floor preview shows the resulting footprint. A staged touch placement keeps its selected spot if the rotated part fits. The server checks clearance at the requested angle and preserves that angle on placement.
