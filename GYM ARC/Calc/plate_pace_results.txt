@@ -1,0 +1,33 @@
+start: level 346 = 1.24e+07 EXP a muscle (Gem Mine top), multiplier 67, 45 reps/min
+
+#### BEFORE (live): gates x2.75 a tier, plate gains flat
+plate | gate EXP | min for this tier | total min | EXP/min there | EXP/rep gains x
+  100 |   2.5e+08 |      3.5 |      3.5 |   4.74e+07 |    1.0
+  120 |     7e+08 |     12.9 |     16.4 |   2.86e+07 |    1.0
+  140 |   1.9e+09 |     56.4 |     72.8 |   1.75e+07 |    1.0
+  160 |   5.3e+09 |    264.9 |    337.7 |   1.05e+07 |    1.0
+  180 |  1.45e+10 |   1185.3 |   1523.1 |   6.36e+06 |    1.0
+  200 |     4e+10 |   5442.3 |   6965.4 |   3.83e+06 |    1.0
+  220 |   1.1e+11 |  24760.5 |  31725.9 |   2.31e+06 |    1.0
+  240 |     3e+11 | 111064.0 | 142790.0 |    1.4e+06 |    1.0
+
+#### AFTER: gates x2 a tier (250M, 500M, 1B, 2B ... 32B), plate gains x1.9 a tier
+plate | gate EXP | min for this tier | total min | EXP/min there | EXP/rep gains x
+  100 |   2.5e+08 |      2.2 |      2.2 |   8.57e+07 |    1.8
+  120 |     5e+08 |      2.4 |      4.6 |   1.16e+08 |    3.4
+  140 |     1e+09 |      3.6 |      8.2 |   1.57e+08 |    6.5
+  160 |     2e+09 |      5.3 |     13.5 |   2.11e+08 |   12.4
+  180 |     4e+09 |      7.9 |     21.3 |   2.84e+08 |   23.6
+  200 |     8e+09 |     11.7 |     33.0 |   3.83e+08 |   44.8
+  220 |   1.6e+10 |     17.4 |     50.4 |   5.15e+08 |   85.1
+  240 |   3.2e+10 |     25.8 |     76.2 |   6.92e+08 |  161.7
+
+side by side (minutes for each tier):
+  100 LB  before      3.5  after    2.2
+  120 LB  before     12.9  after    2.4
+  140 LB  before     56.4  after    3.6
+  160 LB  before    264.9  after    5.3
+  180 LB  before   1185.3  after    7.9
+  200 LB  before   5442.3  after   11.7
+  220 LB  before  24760.5  after   17.4
+  240 LB  before 111064.0  after   25.8

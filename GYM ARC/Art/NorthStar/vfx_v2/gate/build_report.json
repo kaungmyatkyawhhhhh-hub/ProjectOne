@@ -1,0 +1,147 @@
+{
+ "NSC_StarLight": {
+  "tris": 32,
+  "open_edges": 0,
+  "signed_volume": 0.6693,
+  "size_xyz": [
+   4.2,
+   0.769,
+   4.2
+  ],
+  "colour": "#FFF3C4",
+  "neon": false
+ },
+ "NSC_StarMain": {
+  "tris": 32,
+  "open_edges": 0,
+  "signed_volume": 0.6693,
+  "size_xyz": [
+   4.2,
+   0.769,
+   4.2
+  ],
+  "colour": "#FFC94D",
+  "neon": false
+ },
+ "NSC_Core": {
+  "tris": 30,
+  "open_edges": 0,
+  "signed_volume": 0.2093,
+  "size_xyz": [
+   1.0,
+   0.6,
+   1.0
+  ],
+  "colour": "#CFEFFF",
+  "neon": false
+ },
+ "NSC_CoreGlow": {
+  "tris": 28,
+  "open_edges": 0,
+  "signed_volume": 0.0125,
+  "size_xyz": [
+   0.588,
+   0.051,
+   0.588
+  ],
+  "colour": "#FFFFFF",
+  "neon": true
+ },
+ "NSC_RingA": {
+  "tris": 192,
+  "open_edges": 0,
+  "signed_volume": 1.9515,
+  "size_xyz": [
+   5.17,
+   0.35,
+   5.17
+  ],
+  "colour": "#FFC94D",
+  "neon": false
+ },
+ "NSC_RingANotch": {
+  "tris": 96,
+  "open_edges": 0,
+  "signed_volume": 0.125,
+  "size_xyz": [
+   5.5,
+   0.294,
+   5.5
+  ],
+  "colour": "#FFF3C4",
+  "neon": false
+ },
+ "NSC_RingB": {
+  "tris": 192,
+  "open_edges": 0,
+  "signed_volume": 0.7015,
+  "size_xyz": [
+   4.37,
+   0.22,
+   4.37
+  ],
+  "colour": "#FFC94D",
+  "neon": false
+ },
+ "NSC_RingBNotch": {
+  "tris": 384,
+  "open_edges": 0,
+  "signed_volume": 0.3393,
+  "size_xyz": [
+   4.439,
+   0.26,
+   4.439
+  ],
+  "colour": "#E0263A",
+  "neon": false
+ },
+ "NSC_Shard": {
+  "tris": 8,
+  "open_edges": 0,
+  "signed_volume": 0.0314,
+  "size_xyz": [
+   0.562,
+   0.28,
+   1.2
+  ],
+  "colour": "#FFC94D",
+  "neon": false
+ },
+ "NSC_ShardCore": {
+  "tris": 8,
+  "open_edges": 0,
+  "signed_volume": 0.013,
+  "size_xyz": [
+   0.348,
+   0.302,
+   0.744
+  ],
+  "colour": "#FFFFFF",
+  "neon": true
+ },
+ "NSC_Sigil": {
+  "tris": 248,
+  "open_edges": 0,
+  "signed_volume": 0.8983,
+  "size_xyz": [
+   5.88,
+   5.88,
+   0.112
+  ],
+  "colour": "#FFC94D",
+  "neon": false
+ },
+ "NSC_SigilN": {
+  "tris": 36,
+  "open_edges": 0,
+  "signed_volume": 0.0507,
+  "size_xyz": [
+   0.77,
+   0.695,
+   0.144
+  ],
+  "colour": "#FFFFFF",
+  "neon": true
+ },
+ "_total_tris": 1286
+}

@@ -1,0 +1,66 @@
+bars ['15K', '60K', '150K', '350K'] EXP bonus [0.05, 0.1, 0.15, 0.2]
+  Iron        bought min      98
+  Titanium    bought min     303
+  Ember       bought min     708
+  Frost Prism bought min    1516
+  100 LB plate: no bars     120 min | with bars     120 min | -0%
+  120 LB plate: no bars     145 min | with bars     157 min | +8%
+  140 LB plate: no bars     254 min | with bars     265 min | +4%
+  160 LB plate: no bars     393 min | with bars     439 min | +12%
+  180 LB plate: no bars     584 min | with bars     629 min | +8%
+  200 LB plate: no bars     852 min | with bars     976 min | +15%
+  220 LB plate: no bars    1228 min | with bars    1352 min | +10%
+  240 LB plate: no bars    1761 min | with bars    2049 min | +16%
+bars ['15K', '60K', '150K', '350K'] REP SPEED bonus [0.05, 0.1, 0.15, 0.2]
+  Iron        bought min      98
+  Titanium    bought min     294
+  Ember       bought min     662
+  Frost Prism bought min    1364
+  100 LB plate: no bars     120 min | with bars     119 min | -1%
+  120 LB plate: no bars     145 min | with bars     154 min | +6%
+  140 LB plate: no bars     254 min | with bars     258 min | +1%
+  160 LB plate: no bars     393 min | with bars     417 min | +6%
+  180 LB plate: no bars     584 min | with bars     590 min | +1%
+  200 LB plate: no bars     852 min | with bars     895 min | +5%
+  220 LB plate: no bars    1228 min | with bars    1222 min | -0%
+  240 LB plate: no bars    1761 min | with bars    1809 min | +3%
+bars ['25K', '80K', '200K', '450K'] REP SPEED bonus [0.05, 0.1, 0.15, 0.2]
+  Iron        bought min      98
+  Titanium    bought min     311
+  Ember       bought min     703
+  Frost Prism bought min    1447
+  100 LB plate: no bars     120 min | with bars     119 min | -1%
+  120 LB plate: no bars     145 min | with bars     163 min | +12%
+  140 LB plate: no bars     254 min | with bars     264 min | +4%
+  160 LB plate: no bars     393 min | with bars     435 min | +11%
+  180 LB plate: no bars     584 min | with bars     608 min | +4%
+  200 LB plate: no bars     852 min | with bars     937 min | +10%
+  220 LB plate: no bars    1228 min | with bars    1264 min | +3%
+  240 LB plate: no bars    1761 min | with bars    1891 min | +7%
+bars ['25K', '80K', '200K', '450K'] REP SPEED bonus [0.05, 0.08, 0.11, 0.15]
+  Iron        bought min      98
+  Titanium    bought min     311
+  Ember       bought min     711
+  Frost Prism bought min    1481
+  100 LB plate: no bars     120 min | with bars     119 min | -1%
+  120 LB plate: no bars     145 min | with bars     163 min | +12%
+  140 LB plate: no bars     254 min | with bars     264 min | +4%
+  160 LB plate: no bars     393 min | with bars     437 min | +11%
+  180 LB plate: no bars     584 min | with bars     613 min | +5%
+  200 LB plate: no bars     852 min | with bars     952 min | +12%
+  220 LB plate: no bars    1228 min | with bars    1291 min | +5%
+  240 LB plate: no bars    1761 min | with bars    1944 min | +10%
+events 1.5h-30h  no bars: 8 longest gap 533 min | with bars: 11 longest gap 327 min
+kids who hit a gap longer than their patience: no bars 88% | with bars 40%
+      98 min  BAR Iron
+     119 min  plate 100
+     154 min  plate 120
+     258 min  plate 140
+     294 min  BAR Titanium
+     417 min  plate 160
+     590 min  plate 180
+     662 min  BAR Ember
+     895 min  plate 200
+    1222 min  plate 220
+    1364 min  BAR Frost Prism
+    1809 min  plate 240

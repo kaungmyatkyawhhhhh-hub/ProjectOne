@@ -1,12 +1,60 @@
+## Now (10 Dec night): v3551 READY TO PUBLISH (owner away, publishes on return)
+Live = v3532. v3551 adds: EXP bank, slower look by proportions, one GUI scale, Shift Lock/Space-only/phone STOP, premium plates, plate gates = total EXP + x1.5 prices, NEXT card back, coins→Store, EXP leaderboards, coin packs fixed, auras restyle + EXCLUSIVE, PL details, North Star serpent/stand, tutorial text. Test list: [[2026-12-10 What to test (next version)]]. Rules: nobody Play-tests; no PC-control requests.
+
+## Now (10 Dec): PUBLISHED v3532
+In it since v3506: plain machine camera, tap-anywhere reps (no STOP/REP), PL plate list + bottom-left card, reps pop / low-stamina pulse / plate click, Record Lift + Holly + Store links removed, ribbon flicker fixed, music normalised, short numbers (1T), join one-fade + windows built on first open, leaderboards never blank, full top bar while seated + no Posing Stage tile, endless stars (~10 min a star at any count).
+Next (building): EXP never resets (post-hof, EXP bank) -> slower muscle look by proportions, 100% at Alter 25 (north-star). Workers no longer Play-test; owner tests.
+
 ---
 tags: [gymarc, handoff]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # GYM ARC: current state (read first, update last)
 
 Every session: read this first; at the end, rewrite it (short). Why things are the way they are: [[Decisions]].
 
-## Goal right now
+## Now (9 Dec ~17:15 UTC): PUBLISHED v3506 by the owner (step 0 hotfix wave + part of step 1)
+Plan = [[2026-12-09 MASTER step list (everything)]], one step at a time, owner says continue.
+In v3506: set camera fixed (Classic camera mode, shakes return to base, orbit pivot stays on the lifter), other players' tags hide over the spawn banner, Physique one number, Trainers/Coach Dex fixes, music right after PLAY + volume slider, Gift Lift (LIFT! visible, taps count, payout), step-1 hold B (cameras every machine, full ROM, faster reps, squat bar on shoulders, muscle flash, grind), North Star display body widths, Store Coins tab lists all 4 packs, on-machine HUD = Mock C (slim right plate list, stamina always on, REPS·LB, seated declutter, toasts wait until STOP, HUD off on every stand-up).
+Running: gym-games-study live replay of v3506 (results go into the MASTER list).
+- 10 Dec, v3543 (plates-vip): plate requirement = top-bar total EXP (140K..6.4M), prices x1.5 a tier (100K..1.14M), PLATE SHOP card only when EXP + coins are both met. Compile-checked, saved, not published, not Play-tested.
+- 10 Dec, v3615 (plates-too-heavy): UPGRADEABLE BARS part 1: 4 coin bars (15K..350K) = +5..20% rep speed, BARS row in the Plate Shop, card hint, bar colours on the barbell. Compile-checked, saved, not published. Part 2 (weight limit + bend, owner's late call) waits for founder numbers.
+- 10 Dec late, v3616 READY TO PUBLISH (plates-too-heavy): BARS part 2: max load per bar on barbells (creak + strain + 'IRON BAR MAX 591 LB · GET A STRONGER BAR'), bend + whip, prices 1.5K/12K/50K/120K (bought ~11/44/104/249 min), old saves get their bar free. Compile-checked, not Play-tested.
+- 10 Dec late, v3617 READY TO PUBLISH: bars renamed GYM / POWER / BLACK IRON / TITAN / JUGGERNAUT (realistic finishes), slower ladder 3.6K/44K/110K/320K (~20 min / 1.5 h / 4 h / 10 h).
+Next: replay fixes, then step 1 continues (post-hof numbers/tutorial, north-star body grows per set, winter-gyms map, dup-systems step bar + chevrons). Bars (load cap + bend, [[2026-12-09 Upgradeable bars - study + proposal]]) = step 3.
+Owner calls open: Iron Bar in the 49 R$ Starter Pack; Huge Coins gives ~12x fewer coins per Robux than Large mid-game (re-price?). Small: North Star display waist ~66% of shoulders (goal 60%).
+
+
+## BLOCKER 9 Dec ~03:10 UTC: Roblox account moderated
+An image upload (store art round 3, real avatar renders) returned 403 "User is moderated" and Studio dropped the GYM ARC place. No uploads and no Studio until the owner checks the account's moderation notice and the founder says go. Last save v3342 (serpent on shoulders), live still v3291, nothing published. Round-3 re-apply list: Art/StoreRenders/ids.md "Round 3" (~10 min once the account is OK).
+
+## Now (8 Dec ~19:22 UTC): PUBLISHED v3291
+9 Dec: owner spent $20 on ads -> peak 31 CCU for ~3 min, then back to ~8. Blockout thumbnail live as #2 + in a 5-thumbnail home test (read after ~7 days). To read: Ads Manager plays / cost per play / CTR for this run, and that cohort's session length + D1. Update: after ~7 h only $6 of $20 spent, CTR 4.6% (good) -> delivery is limited by the bid/targeting, not the creative.
+Live since v3244: plates-only weights (LOAD BEST = real plate combos, no "Train X to lift 341"), award pills over heads removed, idle bars on PlateLook.Best, EXP/plate pace (gates x2 per tier, plate EXP x1.9 per tier: 2-26 min per tier, no 1B->2B wall), one-tap Store buy, Starter/Premium side card with X + new Premium art, arm-wrestle camera capped + wall/floor clamp for every opponent + GO TO waits for streaming, new-player pass (no auto-moves, GO buttons, Coral/Dex no overlap, TRAIN in current gym, locked-gate messages, no Dex timer lines, ROLL NOW once, one popup at a time, GENETICS tip -> MENU), gym entry banner (name + xN GAINS), admin panel (6 tabs, player picker, logged), side column fixed SHOP/TRAINERS/ITEMS/STATS/MENU, North Star round 2 (curved serpent, fixed max-build mannequin float pose, 1-slant rainbow, live stock), HUD uniform scaling (leaderboard + banner).
+Not seen live yet: full-machine hint, ROLL NOW once, canes popup order, stray SKIP gone, NS with 2 clients/phone, 7 fixed-pixel popups, ultrawide roll overlap.
+- 9 Dec, v3401 (post-hof): overhead tag in 3 lines (name+★title / rank / ALTER); a legend shows at least HEAVY HITTER. Saved, not published.
+- 9 Dec, v3389 (post-hof): LEGEND BAR (gold bar / gold dumbbell handle from ★1), titles ★5 LEGEND / ★10 ICON / ★20 IMMORTAL over the head, Star Track title ladder, ClientData join-race fix. Spawn pedestal held for the owner (shots only). Saved, not published.
+- 9 Dec, v3367 (plates-vip): held dumbbells are black steel with the tier only on the ring (no more "brown" heads). Plate-phase EXP follows the weight on the bar (share 0.867 to 0.981). Saved, not published.
+- 9 Dec (v3359): weights are real weights only (no 101-104 lb steps anywhere; bars = plates only, - / + off on bars, server rejects odd picks); not published.
+- 9 Dec (v3372, post-hof): LEGEND built (founder approved): Hall of Fame resets nothing; stars = entry + each plate tier LIFTED + Alter 20/25; old reset saves get their peak body back once (no peak: Alter 15 + 7'0" + level-880 muscles) and keep their old EXP/coin bonus as a floor; Fastest Run board = Most stars; MAX OUT star part capped at 10. 3 saves tested in Play. Not seen: Star Track screen itself (onboarding cards blocked it), phone size. Saved, NOT published. [[2026-12-09 After Hall of Fame - why it's tiring and the fix]]
+- 9 Dec, v3441 (post-hof, STEP 1 Numbers): small per-rep numbers everywhere (+1 first rep), +cm taller per set, live height in the pill, multiplier line under STOP, FADE diminish GS6->Alter 2, plate shop Fix A/B (alter ladder x1.07), tutorial start at the bench + 3 reps per muscle. Saved, NOT published. Not seen: fresh-save start spot, phone check of the plate shop %.
+Next: live check on phone; read numbers 10-11 Dec before the 12-13 Dec ads; 5-75 LB bumpers matte? (owner, unanswered).
+
+## Earlier (8 Dec ~14:20 UTC): PUBLISHED v3244, the full Christmas update
+Live: North Star limited stand (GL-style header, grey stock, white price, red Robux icon, sharp icons, "North Star Aura" with a Gemini figure icon), North Star Aura + Gauntlets as EXCLUSIVE and shown in Items, serpent dragon v5 (no limbs, thick body), Coach Dex big shop (detail pass, fixed 3D sign), owner hand layout, Santa hats on NPCs (refit loop fixed = the FPS/network fix), lighting box over the back hall, 28 SFX re-levelled + treadmill SFX, leaderstats +10%, hotbar max 9, Genetics hides the HUD + one multiplier size, Leg Press camera, STATS labels above the hotbar. North Star items end Sun 27 Dec 08:00 UTC.
+**Next:**
+1. Live check: join live, confirm v3244, no new errors, real phone FPS, treadmill volume by ear (owner).
+2. Read numbers 10-11 Dec (D1, 5-min stay) before the 12-13 Dec ads.
+3. Owed: dragon coil passes through bench plates on the flat bench; dragon body slimmer than the sheet near the tail.
+4. Unpark absolute-zero (19 Dec limited) when the owner asks.
+**Founder shift schedule is PAUSED (owner 8 Dec: usage).** Work only on owner asks; park idle workers.
+- 9 Dec (v3277): award pills over heads removed (LIFT-OFF CHAMP, TITAN); name + one title kept; idle bars use PlateLook.Best; barbells live-checked; not published.
+- 8 Dec (v3265): barbell weights are plate loads only (LOAD BEST = best owned plate combo, MAX/goal numbers plate-made, server step from plates); not published.
+- 8 Dec (v3262): empty barbells now always show sleeves/collars/end caps (PlateClient); not published.
+
+## Older notes (before the v3244 publish)
+**8 Dec lighting + sound pass (saved v3226, not published):** back hall now lit like the gym (GymMoodClient box), 28 SFX outliers re-levelled, treadmill sounds added (in Roblox review), Ambience SoundGroup. See [[Lighting + sound pass 2026-12-08]]. Publish blocker cleared on this side.
+
 **8 Dec ~04:00 UTC numbers read: the ads gate is NOT met; hold the ads.** D1 8.74% (5 Dec cohort, the newest readable; Roblox analytics is late, so v2780's own D1 isn't in), 5-min stay 37.5% (gate 45%), 0 new errors. Biggest problems: the first 5 minutes (39% leave before the tutorial ends), GS2 -> GS3 (71% lost), nobody shops or invites (91 Store opens a week, invite card 0.9% taps, Plate Shop 72 buy taps -> 1 plate). [[Founder queue]] re-ranked: first 5 minutes on top. Next read 10-11 Dec. See [[Data - 8 Dec (after v2780)]].
 
 **8 Dec 02:00 UTC founder shift (2nd): Studio STILL HUNG** (get_studio_state times out; Claude may not restart it). Owner: end RobloxStudioBeta in Task Manager and reopen GYM ARC. Done without Studio: Saturday wave 3 is now the **Aurora skin** (Frost Giant would have been the 4th ice-blue skin); maps ready in `Art/SkinTextures/maps/skin_aurora_*`, study in [[2026-12-08 GYM ARC - Live data read + Saturday waves 3-4]]. First Studio steps once it's back: v6g + `patch_v12q_snow_title.lua` on v3121, then publish, then Aurora + Sparkler Dumbbells config.
@@ -243,3 +291,4 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
 - store-design DONE 7 Dec (v2942): Store v4. v2 Gym League-style card art wired (20 keys + DNA x3); bundle 2 VIP + 2X COINS card + art; DAILY DEAL card (real countdown); owner-count line; NEXT chip on owned passes; GIFT button + player picker; COLLECTION shelf (PC only). Not published. Waiting on Creator Hub ids: VipCoinsPack, CoinsHuge, Deal_* x4, Gift_* x5.
 - store-design DONE 7 Dec (v2998): Store v9. Aura cards: anime art, painted rarity frames/badges, Display names, name + price under the art (perk on tap). Not published. Open: hero panel still shows the old aura portrait; SKINS cards have tiny icons.
 - 8 Dec (north-star): NorthStarFX v5 LIGHT (light, not parts) + stand v6d pack layout (PackMode=false; flip after ns-gauntlets' keys are live), neon darker, per-drop stand (AZ 19 Dec). Saved v3104.
+- 10 Dec, v3590 (plates-vip, batch-3 #7): PR ATTEMPT moment (new plate tier, tap to LOCK IT OUT, holds the moment gate, max 7 per player and 1 per 3 min) + RANK UP folds into the NEW PR line. Compile-checked, saved, not published, not Play-tested.

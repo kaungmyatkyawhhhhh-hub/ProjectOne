@@ -1,0 +1,22 @@
+{
+ "idle": {
+  "vfx_tris": 210,
+  "pieces": 4
+ },
+ "lifting": {
+  "vfx_tris": 516,
+  "pieces": 14
+ },
+ "rep": {
+  "vfx_tris": 692,
+  "pieces": 22
+ },
+ "unleash": {
+  "vfx_tris": 788,
+  "pieces": 27
+ },
+ "crit": {
+  "vfx_tris": 932,
+  "pieces": 37
+ }
+}

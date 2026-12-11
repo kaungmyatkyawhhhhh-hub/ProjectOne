@@ -1250,3 +1250,35 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Tried side by side at night in Edit (3 settings x 3 cars) before choosing.
 - **Rule:** a light source reads real as "small bright core + soft bloom", never as a large flat emissive surface. Compare settings side by side at night before picking one.
 
+
+### GYM ARC plates: plain rims under a patterned face (8 Dec 2026)
+- **What felt bad:** owner: real flecked/camo bumper plates have the pattern on the side and are thick; ours had a plain solid band on the rim.
+- **Cause:** the plate mesh pointed every rim face at one texel of the print, so only the faces carried the design.
+- **Fix:** the rim UVs sample the print's plain pattern ring on the boss, twice round (true scale, no seam); every plate x1.05 thick (PlateLook.Thick 2.52, meshes rebuilt).
+- **Rule:** a patterned object is patterned on every visible surface. Close-up check the edges against a real photo before calling a model done.
+
+
+### GYM ARC lift HUD: "move it to the right" became "shrink it to fit" (9 Dec 2026)
+- **What felt bad:** owner, next to today's big DEADLIFT 455 LB card and my right-column mock: "i dont like that design. so many things became compact and it look so bad".
+- **Cause:** I met "all machine UI on the right side" by squeezing every piece into one narrow column (plates, bars and text all scaled down), not by choosing what to keep.
+- **Fix:** nothing shrinks. Pieces move whole, at today's size. What doesn't fit leaves the lift screen or goes behind one tap. The mock shows today's crops next to the new pieces at the same zoom.
+- **Rule:** a re-layout keeps every approved piece at its current size and look. Make room by cutting or hiding pieces (by importance), never by scaling down. Prove it with a same-zoom old|new strip in the mock.
+
+## 9 Dec 2026, GYM ARC: floating display body covered the price; the Store preview looked bad
+- **What felt bad:** the NORTH STAR PACK stand's floating mannequin had his head over the header's stock and price. The Store preview showed the player's own 4'0" avatar as a stiff statue that snapped into a flex every 4 s, with gauntlets like buckets on thin arms, the serpent off-frame and a washed grey podium.
+- **Cause:** the float (1.9 studs up) was tuned for the pose alone, never measured against the header text. The preview cloned the player avatar (rookies look weak), had no idle between flexes, and the camera fit only the bare body.
+- **Fix:** float 1.2 and the header plate 1 stud higher (BillboardGui StudsOffset; the owner's anchor stays). The mannequin gets DragonCeilY so the serpent's surge rounds off under the price. The preview uses the stand's showcase body, a grounded power stance (breathing, sway, fist clench) with an eased double-biceps beat + serpent surge every 5.5 s, framing for body + float + serpent + aura, and a darker podium.
+- **Rule:** measure every moving display body against the text above it at the top and bottom of its motion, at 3 distances, and include its FX. A product preview shows the item's showcase body, is never still, and keeps the face clear (no raised fist in front of it).
+
+### GYM ARC lift HUD v3365 rejected: "this is so bad. we should put stop button at left side and check other game designs" (9 Dec 2026)
+- **What went wrong:** I took "all on the right" literally. I stacked every piece there at full size and docked a tall rack column beside it. The result was a glass wall in the middle-right of the view and a dense right third. Pieces touched the right edge at the owner's window size, and STOP sat next to REP, where a thumb can hit it by mistake. My overlap check only tested pieces against each other, never against the screen edge, and never at the owner's real window size.
+- **Rule:**
+  - A leave/stop button never sits next to the main tap button. Put it far away (top-left / left).
+  - Every HUD piece keeps >= 16 px from every screen edge (plus the safe area). Test at the owner's real window size, not just presets.
+  - Never put a tall panel in the middle of the view; plates go in a compact row or strip near the weight card.
+  - A layout change starts from a comparison sheet of real on-machine screens from top games, then a mock, and only then a build.
+
+- **2026-12-09 GYM ARC: tiny reps at small sizes.** Anything fixed in studs (plate radius, bar clearance, camera zoom) takes a bigger share of a small avatar. A 4'0" deadlift moved 9% of body height because 7'0" plates held the bar above the kid's hands. Measure ROM as % of height at the smallest and biggest size, and scale props (kid-size barbell) and camera to the body.
+
+- **2026-12-09 GYM ARC: a `--` comment before `end` broke the whole server script again.** I added `-- (9 Dec: TempoScale)` mid-line before `end` in MachineService; the script failed to load ("Expected 'end'"). Rule: comments inside a line use `--[[ ]]`; after every Source patch, `loadstring`-check (Edit) or `pcall(require)` the script before Play.
+- **2026-12-09 GYM ARC: judge camera framing at the real FOV.** A phone shot looked fine/zoomed because the camera FOV was stuck at 38 (a cutscene value). Rule: before measuring how big a body reads, log `camera.FieldOfView` and compare with the default 70.

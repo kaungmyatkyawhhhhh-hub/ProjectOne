@@ -137,3 +137,4 @@ Back to [[00 GYM ARC Home|GYM ARC Home]]
 - [[GYM ARC - Bug - Mirror and statue bodies too narrow]] (fixed, 19 Oct)
 - [[GYM ARC - Bug - Two crews with the same tag]] (fixed, 19 Oct)
 - [[GYM ARC - Bug - Upper traps never grew]] (back again 19 Oct: your body fixed, other bodies wait for the torso import)
+- [[GYM ARC - Bug - FPS lag 8 Dec|FPS lag 8 Dec (Santa hat refit loop)]] - 2026-12-08

@@ -1,0 +1,19 @@
+
+#### BEFORE (live)
+tier reached | min since last tier | longest wait for ANY reward in it | EXP a rep shown (x vs 100 LB)
+  100 LB   |       3.5 |     1.0 |  1.05e+06 (x1.0)
+  120 LB   |      12.9 |     1.8 |  6.36e+05 (x0.6)
+  140 LB   |      56.4 |     7.9 |  3.88e+05 (x0.4)
+  160 LB   |     264.9 |    33.4 |  2.33e+05 (x0.2)
+  180 LB   |    1185.3 |   166.5 |  1.41e+05 (x0.1)
+
+#### AFTER
+tier reached | min since last tier | longest wait for ANY reward in it | EXP a rep shown (x vs 100 LB)
+  100 LB   |       2.2 |     0.6 |   1.9e+06 (x1.0)
+  120 LB   |       2.4 |     0.2 |  2.58e+06 (x1.4)
+  140 LB   |       3.6 |     0.3 |  3.48e+06 (x1.8)
+  160 LB   |       5.3 |     0.5 |  4.69e+06 (x2.5)
+  180 LB   |       7.9 |     0.7 |  6.32e+06 (x3.3)
+  200 LB   |      11.7 |     1.1 |  8.51e+06 (x4.5)
+  220 LB   |      17.4 |     1.6 |  1.14e+07 (x6.0)
+  240 LB   |      25.8 |     2.4 |  1.54e+07 (x8.1)

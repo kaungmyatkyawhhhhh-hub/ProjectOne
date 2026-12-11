@@ -1,0 +1,35 @@
+
+NOW (10 h of lifting)
+plate   can BUY at       stage   | can USE step 1 at   stage   | buy->use wait
+100 LB      39 min  Alter  0 |    184 min  Alter  3 |   145 min
+120 LB     161 min  Alter  2 |    never in 10 h   |   -
+140 LB     272 min  Alter  7 |    never in 10 h   |   -
+160 LB     415 min  Alter 13 |    never in 10 h   |   -
+180 LB     562 min  Alter 15 |    never in 10 h   |   -
+200 LB     never in 10 h   |    never in 10 h   |   -
+220 LB     never in 10 h   |    never in 10 h   |   -
+240 LB     never in 10 h   |    never in 10 h   |   -
+top bar peak in 10 h: 2.5B ; highest muscle level 1184
+
+FADE (10 h of lifting)
+plate   can BUY at       stage   | can USE step 1 at   stage   | buy->use wait
+100 LB      33 min  Alter  0 |    149 min  Alter  3 |   115 min
+120 LB     126 min  Alter  2 |    never in 10 h   |   -
+140 LB     238 min  Alter  7 |    never in 10 h   |   -
+160 LB     381 min  Alter 13 |    never in 10 h   |   -
+180 LB     527 min  Alter 15 |    never in 10 h   |   -
+200 LB     never in 10 h   |    never in 10 h   |   -
+220 LB     never in 10 h   |    never in 10 h   |   -
+240 LB     never in 10 h   |    never in 10 h   |   -
+top bar peak in 10 h: 2.9B ; highest muscle level 1281
+
+FIX B: plate steps on the alter ladder, gains +15% / 12 levels past L346 (the weight ladder continued)
+ NOW  alters (min): A3 162->161, A5 209->202, A8 274->243, A10 315->263, A12 358->278, A15 473->294
+   tier opens (min): 100 LB 159, 120 LB 182, 140 LB 201, 160 LB 231, 180 LB 253, 200 LB 278, 220 LB 290, 240 LB 294
+ FADE  alters (min): A3 127->127, A5 174->167, A8 239->209, A10 280->228, A12 323->243, A15 438->259
+   tier opens (min): 100 LB 124, 120 LB 147, 140 LB 166, 160 LB 196, 180 LB 219, 200 LB 243, 220 LB 255, 240 LB 259
+FIX B gains per plate TIER (smooth over its 13 steps) vs alter pace, NOW curve:
+  x1.00 a tier: A5 209 (-0), A8 273 (-0), A10 314 (-1), A12 357 (-1), A15 471 (-2)
+  x1.05 a tier: A5 208 (-1), A8 268 (-5), A10 305 (-10), A12 343 (-15), A15 432 (-41)
+  x1.10 a tier: A5 207 (-2), A8 264 (-9), A10 298 (-17), A12 331 (-26), A15 403 (-70)
+  x1.15 a tier: A5 206 (-3), A8 261 (-13), A10 292 (-23), A12 322 (-36), A15 380 (-93)

@@ -1,0 +1,93 @@
+{
+ "STAR": {
+  "w_px": 169,
+  "h_px": 169,
+  "aspect_w_over_h": 1.0,
+  "fill": 0.297,
+  "centroid": [
+   0.498,
+   0.498
+  ],
+  "ray_len_over_halfH": {
+   "0": 0.988,
+   "45": 0.803,
+   "90": 1.0,
+   "135": 0.82,
+   "180": 1.0,
+   "225": 0.803,
+   "270": 0.988,
+   "315": 0.795
+  },
+  "ray_halfwidth_at_hub": 1.0
+ },
+ "CORE": {
+  "w_px": 140,
+  "h_px": 141,
+  "aspect_w_over_h": 0.993,
+  "fill": 0.718,
+  "centroid": [
+   0.497,
+   0.495
+  ]
+ },
+ "RING_A": {
+  "w_px": 170,
+  "h_px": 169,
+  "aspect_w_over_h": 1.006,
+  "fill": 0.287,
+  "centroid": [
+   0.499,
+   0.497
+  ]
+ },
+ "RING_B": {
+  "w_px": 149,
+  "h_px": 149,
+  "aspect_w_over_h": 1.0,
+  "fill": 0.326,
+  "centroid": [
+   0.496,
+   0.498
+  ]
+ },
+ "SHARD": {
+  "w_px": 74,
+  "h_px": 158,
+  "aspect_w_over_h": 0.468,
+  "fill": 0.523,
+  "centroid": [
+   0.494,
+   0.589
+  ]
+ },
+ "SIGIL": {
+  "w_px": 162,
+  "h_px": 162,
+  "aspect_w_over_h": 1.0,
+  "fill": 0.342,
+  "centroid": [
+   0.499,
+   0.489
+  ]
+ },
+ "STAR_SIDE": {
+  "w_px": 31,
+  "h_px": 169,
+  "aspect_w_over_h": 0.183,
+  "fill": 0.572,
+  "centroid": [
+   0.48,
+   0.498
+  ]
+ },
+ "SHARD_SIDE": {
+  "w_px": 37,
+  "h_px": 159,
+  "aspect_w_over_h": 0.233,
+  "fill": 0.561,
+  "centroid": [
+   0.49,
+   0.571
+  ]
+ }
+}

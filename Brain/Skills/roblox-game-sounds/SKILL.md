@@ -74,3 +74,7 @@ Key sound events to animation frames with AnimationEvents/markers (e.g. Bite: "G
 - A `Sounds` ModuleScript in ReplicatedStorage: name -> { ids = {...}, volume, speedJitter, is3D, rolloffMax, group }. One helper `PlaySound(name, parent)` with pooling (no new Sound per event).
 - Vault: a sound table note in the game folder (event | asset ID | file | Fish Audio prompt | licence | volume | speed | variants), the processed files in `<Game>\Audio\`, plus a Claude Code prompt for wiring if the build is in another chat.
 - Check on a phone speaker (not headphones) before calling it done.
+## Lesson (8 Dec 2026, GYM ARC): measure levels in Studio Play, one clip at a time
+- `Sound.PlaybackLoudness` sampled every frame while a clip plays alone (preload first, wait IsLoaded) gives a usable peak; level = peak x Volume x SoundGroup volume. Playing 10 clips at once gave zeros and wrong numbers (load delays), so never batch.
+- Judge each sound against the median of its kind (big moment / feedback / per-rep / UI / world) and only move outliers (> 4 dB under, > 6 dB over).
+- Fish Audio Free tier = non-commercial: for simple mechanical sounds (treadmill belt loop, footfalls) synthesise our own in Python instead (`GYM ARC/Audio/treadmill_2026-12-08/make_treadmill.py`).

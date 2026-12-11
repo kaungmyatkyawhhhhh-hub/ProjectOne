@@ -1,0 +1,91 @@
+done V0 batch 1+2 only (baseline)
+done V1 + batch 3 as specced
+done V2 + PR attempt is one beat: through the
+done V3 + all-3 quests roll = '+1 ROLL' on th
+done V4 + gene spin: names change on a steady
+done V5 + PR attempt: never in the first 3 mi
+done V6 + needed-muscle marker/glow off in th
+done V7 + STARTER DNA line 4 s (was 2.4 s: 5 
+done V8 + RANK UP folds into EVERY new PR (on
+done V9 + no PERFECT window for 2 s after a N
+version | scene | overload s/10min | KEY missed all | KEY missed age<=7 | noise bursts | flash-fail kids | un-asked block s | blocks > patience /kid | longest gap s | kids with a >60 s gap
+V0 batch 1+2 only (baseline)                                 | early |   7.8 |  13.8% |  35.4% | 0.00 |   0.0% |  16.0 | 0.00 | 102.6 | 100.0%
+V0 batch 1+2 only (baseline)                                 | mid   |   0.7 |  10.5% |  31.7% | 0.00 |   0.0% |  16.0 | 0.67 | 136.4 | 100.0%
+V1 + batch 3 as specced                                      | early |  30.7 |  38.0% |  52.5% | 0.09 | 100.0% |  28.1 | 0.65 | 103.1 | 100.0%
+V1 + batch 3 as specced                                      | mid   |   4.0 |  21.1% |  41.8% | 0.03 |   0.0% |  18.4 | 0.89 |  75.2 | 76.5%
+V2 + PR attempt is one beat: through the gate, RANK UP folds | early |  24.2 |  22.1% |  33.1% | 0.00 | 100.0% |  28.1 | 0.66 | 103.0 | 100.0%
+V2 + PR attempt is one beat: through the gate, RANK UP folds | mid   |   1.1 |   6.2% |  16.9% | 0.00 |   0.0% |  18.4 | 0.89 |  75.2 | 76.2%
+V3 + all-3 quests roll = '+1 ROLL' on the claim line, no FRE | early |  24.2 |  22.1% |  33.1% | 0.00 | 100.0% |  28.1 | 0.66 | 103.0 | 100.0%
+V3 + all-3 quests roll = '+1 ROLL' on the claim line, no FRE | mid   |   1.1 |   4.9% |  12.0% | 0.00 |   0.0% |  18.4 | 0.90 |  75.5 | 78.1%
+V4 + gene spin: names change on a steady backdrop (no colour | early |  23.5 |  21.8% |  32.7% | 0.00 |   0.0% |  25.4 | 0.51 | 102.3 | 100.0%
+V4 + gene spin: names change on a steady backdrop (no colour | mid   |   1.1 |   4.9% |  12.0% | 0.00 |   0.0% |  18.4 | 0.90 |  75.5 | 78.1%
+V5 + PR attempt: never in the first 3 min, at most 1 per 3 m | early |  20.1 |  24.1% |  40.2% | 0.00 |   0.0% |  25.5 | 0.55 | 103.3 | 100.0%
+V5 + PR attempt: never in the first 3 min, at most 1 per 3 m | mid   |   0.8 |   6.9% |  20.6% | 0.00 |   0.0% |  18.4 | 0.91 |  75.0 | 77.7%
+V6 + needed-muscle marker/glow off in the tutorial (the guid | early |   6.9 |  13.6% |  31.9% | 0.00 |   0.0% |  25.5 | 0.55 | 103.3 | 100.0%
+V6 + needed-muscle marker/glow off in the tutorial (the guid | mid   |   0.8 |   6.9% |  20.6% | 0.00 |   0.0% |  18.4 | 0.91 |  75.0 | 77.7%
+V7 + STARTER DNA line 4 s (was 2.4 s: 5 words, a 7-year-old  | early |   6.7 |  11.0% |  30.4% | 0.00 |   0.0% |  25.3 | 0.50 | 102.7 | 100.0%
+V7 + STARTER DNA line 4 s (was 2.4 s: 5 words, a 7-year-old  | mid   |   0.8 |   6.9% |  20.6% | 0.00 |   0.0% |  18.4 | 0.91 |  75.0 | 77.7%
+V8 + RANK UP folds into EVERY new PR (one line: NEW PR! 135  | early |   6.1 |   6.7% |  19.4% | 0.00 |   0.0% |  25.4 | 0.54 | 103.1 | 100.0%
+V8 + RANK UP folds into EVERY new PR (one line: NEW PR! 135  | mid   |   0.7 |   3.7% |  10.8% | 0.00 |   0.0% |  18.4 | 0.89 |  75.6 | 78.3%
+V9 + no PERFECT window for 2 s after a NEW PR (the word owns | early |   6.0 |   6.8% |  19.4% | 0.00 |   0.0% |  25.4 | 0.49 | 102.8 | 100.0%
+V9 + no PERFECT window for 2 s after a NEW PR (the word owns | mid   |   0.7 |   3.6% |  10.3% | 0.00 |   0.0% |  18.4 | 0.89 |  75.2 | 78.0%
+
+== V0 batch 1+2 only (baseline)
+  early: missed (age<=7) by KEY: rank_up 88%, login_streak 65%, grow_cutscene 31%, blizzard_start 15%, roll_card 10%, tutorial_guide 0%
+  early: top collisions /2000 kids: gs_banner x rank_up 555; blizzard_start x gs_banner 37
+  mid: missed (age<=7) by KEY: rank_up 85%, alter_card 22%, blizzard_start 10%, roll_card 0%
+  mid: top collisions /2000 kids: 
+
+== V1 + batch 3 as specced
+  early: missed (age<=7) by KEY: starter_line 100%, rank_up 97%, pr_attempt 71%, login_streak 64%, grow_cutscene 43%, roll_card 29%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 725; pr_attempt meter x perfect window (two tap rules) 652; new_pr_word x perfect_pop 395; perfect_pop x pr_attempt 333; rank_up x starter_line 151; blizzard_start x rank_up 110
+  mid: missed (age<=7) by KEY: rank_up 96%, allquests_roll 77%, pr_attempt 54%, alter_card 28%, blizzard_start 15%, roll_card 5%
+  mid: top collisions /2000 kids: pr_attempt meter x perfect window (two tap rules) 500; new_pr_word x perfect_pop 318; perfect_pop x pr_attempt 226; new_pr_word x pr_attempt 142; blizzard_start x rank_up 78
+
+== V2 + PR attempt is one beat: through the gate, RANK UP folds into its result, no perfect window during it
+  early: missed (age<=7) by KEY: starter_line 100%, login_streak 65%, grow_cutscene 40%, pr_attempt 35%, roll_card 26%, blizzard_start 15%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 752; new_pr_word x perfect_pop 263; pr_attempt meter x perfect window (two tap rules) 206; perfect_pop x pr_attempt 112
+  mid: missed (age<=7) by KEY: allquests_roll 80%, alter_card 26%, blizzard_start 11%, pr_attempt 10%, roll_card 3%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 218; pr_attempt meter x perfect window (two tap rules) 153; new_pr_word x pr_attempt 115; perfect_pop x pr_attempt 82
+
+== V3 + all-3 quests roll = '+1 ROLL' on the claim line, no FREE ROLL card for it
+  early: missed (age<=7) by KEY: starter_line 100%, login_streak 65%, grow_cutscene 40%, pr_attempt 35%, roll_card 26%, blizzard_start 15%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 752; new_pr_word x perfect_pop 263; pr_attempt meter x perfect window (two tap rules) 206; perfect_pop x pr_attempt 112
+  mid: missed (age<=7) by KEY: alter_card 30%, allquests_roll 16%, blizzard_start 13%, pr_attempt 8%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 214; pr_attempt meter x perfect window (two tap rules) 139; new_pr_word x pr_attempt 116; perfect_pop x pr_attempt 78
+
+== V4 + gene spin: names change on a steady backdrop (no colour flashes), spins 2-5 at 1.0 s, tap skips
+  early: missed (age<=7) by KEY: starter_line 100%, login_streak 62%, grow_cutscene 41%, pr_attempt 33%, roll_card 25%, blizzard_start 16%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 772; new_pr_word x perfect_pop 274; pr_attempt meter x perfect window (two tap rules) 186; perfect_pop x pr_attempt 99
+  mid: missed (age<=7) by KEY: alter_card 30%, allquests_roll 16%, blizzard_start 13%, pr_attempt 8%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 214; pr_attempt meter x perfect window (two tap rules) 139; new_pr_word x pr_attempt 116; perfect_pop x pr_attempt 78
+
+== V5 + PR attempt: never in the first 3 min, at most 1 per 3 min, only a new plate TIER
+  early: missed (age<=7) by KEY: starter_line 100%, rank_up 89%, login_streak 63%, grow_cutscene 41%, roll_card 25%, pr_attempt 16%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 187; new_pr_word x perfect_pop 166; pr_attempt meter x perfect window (two tap rules) 92; perfect_pop x pr_attempt 53
+  mid: missed (age<=7) by KEY: rank_up 86%, alter_card 24%, allquests_roll 15%, blizzard_start 10%, pr_attempt 7%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 143; pr_attempt meter x perfect window (two tap rules) 85; new_pr_word x pr_attempt 67; perfect_pop x pr_attempt 49
+
+== V6 + needed-muscle marker/glow off in the tutorial (the guide arrow owns it)
+  early: missed (age<=7) by KEY: starter_line 100%, rank_up 87%, login_streak 63%, grow_cutscene 30%, pr_attempt 16%, blizzard_start 16%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 187; new_pr_word x perfect_pop 166; pr_attempt meter x perfect window (two tap rules) 92; perfect_pop x pr_attempt 53
+  mid: missed (age<=7) by KEY: rank_up 86%, alter_card 24%, allquests_roll 15%, blizzard_start 10%, pr_attempt 7%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 143; pr_attempt meter x perfect window (two tap rules) 85; new_pr_word x pr_attempt 67; perfect_pop x pr_attempt 49
+
+== V7 + STARTER DNA line 4 s (was 2.4 s: 5 words, a 7-year-old needs ~3.8 s)
+  early: missed (age<=7) by KEY: rank_up 86%, login_streak 62%, starter_line 58%, grow_cutscene 31%, pr_attempt 19%, blizzard_start 15%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 180; new_pr_word x perfect_pop 166; pr_attempt meter x perfect window (two tap rules) 80; perfect_pop x pr_attempt 45
+  mid: missed (age<=7) by KEY: rank_up 86%, alter_card 24%, allquests_roll 15%, blizzard_start 10%, pr_attempt 7%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 143; pr_attempt meter x perfect window (two tap rules) 85; new_pr_word x pr_attempt 67; perfect_pop x pr_attempt 49
+
+== V8 + RANK UP folds into EVERY new PR (one line: NEW PR! 135 LB - RANK 12), not a 3.5 s card
+  early: missed (age<=7) by KEY: login_streak 64%, starter_line 58%, grow_cutscene 30%, pr_attempt 16%, blizzard_start 12%, roll_card 10%
+  early: top collisions /2000 kids: new_pr_word x perfect_pop 395; new_pr_word x pr_attempt 208; pr_attempt meter x perfect window (two tap rules) 64; perfect_pop x pr_attempt 34
+  mid: missed (age<=7) by KEY: alter_card 25%, allquests_roll 15%, blizzard_start 11%, pr_attempt 9%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 251; pr_attempt meter x perfect window (two tap rules) 76; new_pr_word x pr_attempt 51; perfect_pop x pr_attempt 44
+
+== V9 + no PERFECT window for 2 s after a NEW PR (the word owns the machine readout)
+  early: missed (age<=7) by KEY: login_streak 64%, starter_line 58%, grow_cutscene 31%, pr_attempt 17%, blizzard_start 14%, roll_card 10%
+  early: top collisions /2000 kids: new_pr_word x pr_attempt 200; new_pr_word x perfect_pop 194; pr_attempt meter x perfect window (two tap rules) 69; perfect_pop x pr_attempt 32
+  mid: missed (age<=7) by KEY: alter_card 24%, allquests_roll 14%, blizzard_start 11%, pr_attempt 7%, roll_card 1%
+  mid: top collisions /2000 kids: new_pr_word x perfect_pop 152; pr_attempt meter x perfect window (two tap rules) 82; perfect_pop x pr_attempt 55; new_pr_word x pr_attempt 55

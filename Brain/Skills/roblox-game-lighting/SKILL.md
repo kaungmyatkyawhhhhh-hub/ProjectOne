@@ -113,3 +113,8 @@ Owner: "the lighting in the gem mine has to not be cozy or chill because thats w
 - Never raise bloom or exposure for an event mood. Get the season from colour (ColorCorrection tint, warm/cool lights), not brightness.
 - When whites glow, check these before anything else: EnvironmentSpecularScale (white smooth parts mirror the bright sky), per-zone exposure that scripts add at runtime (GYM ARC: GymMoodClient adds +0.30 to +0.55 in some gyms), Neon parts and auras, and the Bloom threshold. Compare the runtime values in Play, not the saved Lighting values.
 - Ask which place, which device, and live game or Studio, plus a screenshot, before re-tuning. The owner has asked both "brighter" (13 Nov) and "too bright" (29 Nov).
+
+## Lesson (owner, 8 Dec 2026, GYM ARC): "fix the game lighting" = a new room outside the mood box
+- The new back hall (North Star stand, dumbbell windows) was built past the Starter Gym's hard-coded GymMoodClient box, so it got the town's look: 0.55 less exposure and the full outdoor haze (milky windows, brown and dim). Nothing in Lighting was wrong.
+- Whenever the map grows, check every per-zone box in lighting scripts covers the new rooms: stand in each room in Play and print the runtime ExposureCompensation / Atmosphere.Density. Different numbers in two rooms of one building = a box gap.
+- Indoors, thin the Atmosphere (Density ~0.2, Haze ~0.6) so windows show the outside clearly; outdoor haze through glass reads as fog.

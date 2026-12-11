@@ -1,0 +1,15 @@
+CHOSEN prices [1500, 12000, 50000, 120000] speed [0.05, 0.1, 0.15, 0.2]
+  BAR Iron        bought min     11
+  BAR Titanium    bought min     44
+  BAR Ember       bought min    104
+  BAR Frost Prism bought min    249
+  100 LB plate: no bars    120 | with bars    112 | -7.3%
+  120 LB plate: no bars    145 | with bars    177 | +21.9% | needs bar 1: bought 11 min, OK
+  140 LB plate: no bars    254 | with bars    332 | +30.4%
+  160 LB plate: no bars    393 | with bars    444 | +13.0% | needs bar 2: bought 44 min, OK
+  180 LB plate: no bars    584 | with bars    603 | +3.3%
+  200 LB plate: no bars    852 | with bars    827 | -3.0%
+  220 LB plate: no bars   1228 | with bars   1140 | -7.2% | needs bar 4: bought 249 min, OK
+  240 LB plate: no bars   1761 | with bars   1584 | -10.0%
+Limits (bar + both sides, max that fits the sleeve per plate band): <=100s 1445, 120s 1535, 140s 1745, 160s 1965, 180s 2205, 200s 2445, 220s/240s 2525
+Bar max: Steel 1450, Iron 1750, Titanium 2250, Ember 2450, Frost Prism 2550

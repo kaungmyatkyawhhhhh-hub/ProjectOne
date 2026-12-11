@@ -1,0 +1,4 @@
+version | overload s per 100 set ends | sets with the piece | gains line read | PR shown twice per 100 sets | piece on a moment per 100 sets | PR sets with a PR line | PR line read
+V0 |   4.3 |  100% |   14% |  0.0 |  8.0 |    0% |    0%
+V1 |  12.3 |  100% |    0% | 12.8 |  8.0 |  100% |    0%
+V2 |   3.6 |   92% |   89% |  0.4 |  0.0 |   29% |   25%

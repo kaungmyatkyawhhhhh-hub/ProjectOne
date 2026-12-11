@@ -1,0 +1,104 @@
+{
+ "Head": {
+  "closed": 14,
+  "thickened": 4,
+  "flipped": 0,
+  "flipped_faces": 0
+ },
+ "Head_Glow": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 0,
+  "flipped_faces": 0
+ },
+ "Head_Edge": {
+  "closed": 0,
+  "thickened": 0,
+  "flipped": 0,
+  "flipped_faces": 0
+ },
+ "Seg01": {
+  "closed": 0,
+  "thickened": 0,
+  "flipped": 2,
+  "flipped_faces": 77
+ },
+ "Seg02": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 2,
+  "flipped_faces": 78
+ },
+ "Seg03": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 2,
+  "flipped_faces": 77
+ },
+ "Seg04": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 2,
+  "flipped_faces": 77
+ },
+ "Seg05": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 2
+ },
+ "Seg06": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 2
+ },
+ "Seg07": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 1
+ },
+ "Seg08": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 1
+ },
+ "Seg09": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 2
+ },
+ "Seg10": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 2
+ },
+ "Seg11": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 2
+ },
+ "Seg12": {
+  "closed": 2,
+  "thickened": 0,
+  "flipped": 1,
+  "flipped_faces": 1
+ },
+ "Tail": {
+  "closed": 0,
+  "thickened": 0,
+  "flipped": 0,
+  "flipped_faces": 0
+ },
+ "Tail_Glow": {
+  "closed": 0,
+  "thickened": 0,
+  "flipped": 0,
+  "flipped_faces": 0
+ }
+}

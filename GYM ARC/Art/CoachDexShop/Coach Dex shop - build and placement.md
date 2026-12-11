@@ -85,3 +85,13 @@ Causes found:
    - New gate in the build: a 361×61 grid of rays from the front must hit no back-facing face (11,895 hits, 0 back).
 
 Old version kept: `letters/build_dexsign_v1_fontfill.py`, `letters/DexSign_v1_fontfill.glb`, `ServerStorage.RemodelBackup.DexShop_8Dec.Sign_v1_fontfill`.
+
+## Detail pass (8 Dec, owner on the counter close-up: "there no details here"; saved v3228)
+- Gemini 12-prop sheet `detail/propsheet_gemini.png` -> `detail/build_dexdetail.py` (8,049 tris, 75 meshes, every prop 0 back-facing on the front-ray gate) -> pack v2 asset 73642644306510. Silhouette IoU vs sheet: TipJar .94, ChalkBucket .82, DisplayCase .75, SampleTray .72, PegboardGear .68, Gloves .68, Scoop .65, Scale .60 (KickPlate/MenuBoard slot-sized, PegHook view differs).
+- Shelves: mixed Mo jars (2 sizes, some turned) + held tubs + GYM ARC boxes, one gap, kit price tags on a modelled rail per shelf. Bottom shelf = boxes (counter hides it).
+- Fridge: modelled COLD DRINKS sign + mixed drinks. Back wall: chalk menu board (image 84259245333891, prices from Config.PumpShop; `detail/make_menu.py`).
+- Counter: GYM ARC logo plate, diamond kick plate, glass case with mini jars (X -4.85, clear of the owner's SignIn clipboard), sample cups + scoop, tip jar, scale, shakers.
+- Gear: pegboard (bands, gloves, LiftBelt) on two GYM ARC boxes at shop X -8.1/-6.62, Y -1.1 (x>26.5 world is a window opening: nothing there). Kettlebells on the floor. Plates: pegboard with 25/10/35/5 rails.
+- Dex name tag (baked NameTag on Workspace.NPCs.Coach Dex.Head) disabled: it sat on the shelf jars; the big COACH DEX sign names him. Santa hat on in Play.
+- Shots: `shots/detail_before_owner.png`, `detail_after_owner_edit.jpg`, `detail_play_close/15/30.jpg`, `detail_gear_wall.jpg`.
+- Don't: put the "grey blocks behind Dex" on the list again: that is Dex's Edit-mode body (red shirt in Play). Don't re-run place_dexdetail.luau whole: the gear wall / case moves above were fixed in Studio after it.

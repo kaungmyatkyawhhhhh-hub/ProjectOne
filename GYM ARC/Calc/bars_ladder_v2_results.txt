@@ -1,0 +1,13 @@
+v2 ladder (owner: slower, ~20 min / 1.5 h / 4 h / 10 h), prices [3600, 44000, 110000, 320000] speed +5/10/15/20%
+  POWER BAR       bought min    20
+  BLACK IRON BAR  bought min    90
+  TITAN BAR       bought min   242
+  JUGGERNAUT BAR  bought min   602
+  100 LB plate: no bars   120 | with bars   114 | -5%
+  120 LB plate: no bars   145 | with bars   172 | +19% | needs POWER BAR (bought 20) OK
+  140 LB plate: no bars   254 | with bars   329 | +29%
+  160 LB plate: no bars   393 | with bars   446 | +13% | needs BLACK IRON BAR (bought 90) OK
+  180 LB plate: no bars   584 | with bars   761 | +30%
+  200 LB plate: no bars   852 | with bars   984 | +16% | needs TITAN BAR (bought 242) OK
+  220 LB plate: no bars  1228 | with bars  1298 | +6%
+  240 LB plate: no bars  1761 | with bars  1742 | -1% | needs JUGGERNAUT BAR (bought 602) OK

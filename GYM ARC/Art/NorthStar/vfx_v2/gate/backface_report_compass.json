@@ -1,0 +1,405 @@
+{
+ "all": {
+  "NSC_StarLight": [
+   {
+    "faces": 32,
+    "vol": 0.66931,
+    "open": 0,
+    "nonman": 1,
+    "flip_edges": 0,
+    "min_ext": 0.7686
+   }
+  ],
+  "NSC_StarMain": [
+   {
+    "faces": 32,
+    "vol": 0.66931,
+    "open": 0,
+    "nonman": 1,
+    "flip_edges": 0,
+    "min_ext": 0.7686
+   }
+  ],
+  "NSC_Core": [
+   {
+    "faces": 30,
+    "vol": 0.2093,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.6
+   }
+  ],
+  "NSC_CoreGlow": [
+   {
+    "faces": 28,
+    "vol": 0.01247,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.051
+   }
+  ],
+  "NSC_RingA": [
+   {
+    "faces": 192,
+    "vol": 1.95148,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.35
+   }
+  ],
+  "NSC_RingANotch": [
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.26
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2864
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.26
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2864
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.26
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2864
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.26
+   },
+   {
+    "faces": 6,
+    "vol": 0.00701,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2864
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   },
+   {
+    "faces": 6,
+    "vol": 0.00862,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.28
+   }
+  ],
+  "NSC_RingB": [
+   {
+    "faces": 192,
+    "vol": 1.47078,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.32
+   }
+  ],
+  "NSC_RingBNotch": [
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   },
+   {
+    "faces": 32,
+    "vol": 0.06158,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.3776
+   }
+  ],
+  "NSC_Shard": [
+   {
+    "faces": 8,
+    "vol": 0.0314,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2796
+   }
+  ],
+  "NSC_ShardCore": [
+   {
+    "faces": 8,
+    "vol": 0.01304,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.302
+   }
+  ],
+  "NSC_Sigil": [
+   {
+    "faces": 192,
+    "vol": 0.8218,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.08
+   },
+   {
+    "faces": 8,
+    "vol": 0.00702,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.01613,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.00702,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.01613,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.00702,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.01613,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   },
+   {
+    "faces": 8,
+    "vol": 0.00702,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.112
+   }
+  ],
+  "NSC_SigilN": [
+   {
+    "faces": 12,
+    "vol": 0.01521,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.144
+   },
+   {
+    "faces": 12,
+    "vol": 0.01521,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.144
+   },
+   {
+    "faces": 12,
+    "vol": 0.02024,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.144
+   }
+  ]
+ },
+ "flagged": {}
+}

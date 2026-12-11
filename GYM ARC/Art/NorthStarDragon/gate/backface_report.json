@@ -1,0 +1,337 @@
+{
+ "all": {
+  "NSG_Ref": [
+   {
+    "faces": 12,
+    "vol": 1e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ],
+  "NSG_Shell": [
+   {
+    "faces": 12,
+    "vol": 0.663,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.78
+   }
+  ],
+  "NSG_Cuff": [
+   {
+    "faces": 12,
+    "vol": 0.29407,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.34
+   }
+  ],
+  "NSGV_Core": [
+   {
+    "faces": 20,
+    "vol": 0.00438,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.2042
+   }
+  ],
+  "NSGV_CoreHalo": [
+   {
+    "faces": 16,
+    "vol": 0.0025,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.06
+   }
+  ],
+  "NSGV_KnuckleSeam": [
+   {
+    "faces": 104,
+    "vol": 0.00168,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.0766
+   }
+  ],
+  "NSGV_WispA": [
+   {
+    "faces": 316,
+    "vol": 0.00365,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.9402
+   }
+  ],
+  "NSGV_WispB": [
+   {
+    "faces": 316,
+    "vol": 0.00271,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.8902
+   }
+  ],
+  "NSGV_Flash": [
+   {
+    "faces": 32,
+    "vol": 0.00356,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ],
+  "NSGV_Streak": [
+   {
+    "faces": 32,
+    "vol": 0.00087,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ],
+  "NSGV_Shock": [
+   {
+    "faces": 224,
+    "vol": 0.0058,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.00015,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 9e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.00015,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 9e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.00015,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 9e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.00015,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 9e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ],
+  "NSGV_Shock2": [
+   {
+    "faces": 224,
+    "vol": 0.00469,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 0.0001,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   },
+   {
+    "faces": 8,
+    "vol": 6e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ],
+  "NSGV_Shard": [
+   {
+    "faces": 8,
+    "vol": 0.00265,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.084
+   }
+  ],
+  "NSGV_Dust": [
+   {
+    "faces": 32,
+    "vol": 8e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.02
+   }
+  ]
+ },
+ "flagged": {}
+}

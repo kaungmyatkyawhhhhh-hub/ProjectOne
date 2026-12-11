@@ -6,6 +6,511 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 10 Dec 2026: The music player is back on phones, glyph only (ui-polish, v3598)
+- **Decision:** on narrow screens (under 1000 px) the MUSIC pill shows only its glyph (speaker / mute, label ""), instead of hiding. A tap opens the same player and VOLUME card.
+- **Reason:** owner live phone bug: no music player on mobile. The 9 Dec hide (`setEnabled(not narrow())`) was our own check, not TopbarPlus.
+- **Where:** StarterPlayerScripts.MusicPlayerClient (refresh + the volume card). Backup: ServerStorage.MusicPhone_Before10Dec.
+- **Checked:** compile-checked; no Play test. TopBar.makeRoom keeps the left pills and the tile row apart (it moves TOP / XMAS / SHOW / PASS into MENU; DAILY and SETTINGS never move).
+- **Don't:** hide the music pill on phones again. If the row is too full, a ranked tile steps aside into MENU instead.
+
+## 10 Dec 2026: The arm-wrestle match bar always goes away after a match (v3597)
+- **Decision:** SocialClient has ONE `teardown()`: live off, TAP / wait / result hidden, the result timer cancelled, the screen off. Three things call it:
+  - **A safety check every 0.5 s while the screen is on.** It tears the bar down when:
+    - the last State is idle or result and the 4 s result window is over;
+    - a countdown or live state got no server update for MaxTime + 15 s;
+    - the state is "waiting" for over 3 s while you aren't seated.
+  - **CharacterAdded** (reset, death, respawn).
+  - The existing result/idle paths, which are unchanged.
+- **Reason:** Owner (live, phone): the red YOU / RUBY bar stayed up in the Gem Mine after a match. Two ways a match ends left it on:
+  1. **Reset or death mid-match:** ArmWrestleService's CharacterRemoving does `leaveAll(player, true)`, a silent leave with no "idle" sent.
+  2. **A story match:** GuiGuard holds the screen during the DEFEATED scene. SocialClient's 4 s timer then set `Enabled = false` on a screen that was already off, which fires nothing. GuiGuard then switched it back on with the stale bar when the scene ended.
+
+  The stuck screen also kept ProximityPrompts off and the camera's min zoom forced.
+- **Where:** StarterPlayerScripts.SocialClient: `teardown`, `curState` / `curAt`, the safety loop, CharacterAdded. The server is unchanged.
+- **Checked:** Compile check only. Owner tests; no Play test.
+- **Don't:** Never trust a single server message to close a HUD screen. Any screen that GuiGuard can hold needs its own "is this still true?" check.
+
+## 10 Dec 2026: the serpent unleashes while lifting, and spam reps never snap it to rest (north-star, v3595)
+- **Decision (`Shared.VFX.DragonAura`):**
+  - (1) While reps keep coming (one in the last 1.5 s), the serpent stays powered up:
+    - steady light glow (3);
+    - every 2.5 s a soft unleash: one gold star flash + a ring of 10 star sparks (4 for others near you), never while rearing. That is 0.4 flashes/s.
+    - The rep crackle is at most every 0.35 s.
+  - (2) Spam fix:
+    - `Crit` continues the rear from its current height (it restarted at 0: one-frame drop to the coil + a fast spin back up);
+    - `Rep` turns a falling surge back to the same speed instead of restarting it;
+    - the awake time only extends. Rest still comes 3 s after the last rep, eased over 0.8 s (MIX_TIME).
+- **Reason:** owner's v3593 test: "serpent dragon should unleash aura when player is lifting too"; "when i spam lift on exercise, the serpent dragon teleports back to the resting position then spins again in like 100 millisecond".
+- **Checked:** compiles. NOT Play-tested (owner rule).
+- **Don't:** reset rearT / surge to their start while one is running. Don't make the unleash per rep (flash rule).
+
+## 10 Dec 2026: Gene spin passes the kid-sim flash rule; STARTER DNA hook; pass + 10-roll ids (fix #8b, ui-polish, v3592)
+- **Decision:** the spin's names change in ONE steady white; the only colour is one rarity bloom (Theme.SetGlow) on the final gene.
+  - Spin 1 = 2.5 s, spins 2+ = 1.0 s, tick at most every 0.15 s, tap skips.
+  - GeneticsClient reads the player attribute StarterDnaRolls (playtime): the first roll auto-spins, then ROLL N MORE / LATER; close clears it.
+  - Monetization ids set: XPass_Premium, XPass_Skip1, XPass_Skip5, DnaTokenPack10 (id only).
+- **Reason:** kid sims hard-failed rarity-coloured names (>3 flashes/s); founder fix hold #8b.
+- **Where:** StarterPlayerScripts.GeneticsClient (vault Art/UIPolish/gene_spin_10dec/GeneticsClient_v2.lua), Config.Monetization. Backups: ServerStorage.GeneScreen_Before10Dec (GeneticsClient_v3585, Monetization_before8b).
+- **Checked:** compile-checked; no Play test. Moment: Genetics sets the camera to Scriptable, and UIBus.MomentOn already counts that (MomentBusy calls it), so no new code.
+- **Don't:** colour the spinning names per rarity again. Don't set WindowOpen by hand (Kit counts it).
+
+## 10 Dec 2026: PR ATTEMPT moment (plates-vip, batch-3 #7, v3590)
+- **Decision:** the first manual PR lift at a newly owned plate tier (2..8) becomes a moment. The camera eases in (FOV x0.84). The card's Reps line reads "LOCK IT OUT! N%". Each tap pushes the bar up in the hands: +0.20 per tap, -0.02/s drain, a 5 s window from the first tap. Full = lockout, then the real rep (the existing NEW PERSONAL RECORD banner, sound, sparkle). Not full = the existing TOO HEAVY drop and "So close!", then a plain lift; nothing is lost.
+- **Limits:** once per tier per player (data.prAttemptTiers, lower tiers marked too: at most 7 in the game). At most 1 per 3 min. Never in the first 3 min, under Auto Train / Auto Rep, or in the tutorial. It starts only when UIBus.MomentFree; otherwise it's a plain lift and stays armed.
+- **Gate:** UIBus.MomentOn is true while it runs and through its result (UIBus.OwnMomentUntil), so RANK UP, the perfect window, toasts and cards wait.
+- **RANK UP fold (kid sims V8):** a rank-up within 3 s of any NEW PR goes into the banner line ("135 LB · RANK X"), with no card and no toast. A first rank keeps the card.
+- **Others:** plate tier 4+ sets the lifter's "PRAttempt" attribute. PRAttemptAlertClient toasts "Name is attempting 875 LB!" within 40 studs, at most 1 per 5 min per viewer.
+- **Reason:** owner-approved feature. Owner rule 10 Dec, "new features = not always good": no new HUD piece, the one moment gate, staged. The batch-3 kid sims failed the first spec (ungated, RANK UP stacked on it, 71% missed by kids 7 and under) and passed with these fixes. Sim: Calc/pr_attempt_sim.py (98.6% of normal tappers lift it).
+- **Where:** new Shared.UI.PRAttempt and StarterPlayerScripts.PRAttemptAlertClient. MachineClient beginRep (1 inline line; it is at the 200-local limit). MachineService action PRAttempt, DataTemplate prAttemptTiers, UIBus.MomentOn (1 line), LiftRankClient foldIntoPR. Patch: Patches/PRAttempt/apply_prattempt.luau. Backup: ServerStorage.PRAttempt_Before10Dec.
+- **Checked:** all 7 scripts compile (loadstring); saved v3590. Not Play-tested (owner rule), not published.
+- **Don't:** add a meter/bar GUI for it; let it fire on every PR; make a miss cost anything.
+
+## 10 Dec 2026: gene body offsets in MuscleRig (north-star, batch-3 #3, v3586)
+- **Decision:** built on dup-systems' Contract fields.
+  - Each muscle's shown size x (1 + 0.12 x `GeneById[gene].body[group]` x fill ramp). The ramp runs on the muscle's drawn look: 0 at 10%, full at 55% (6'0"), so it is barely there at GS1 and ~70% by GS4. Body strengths are 0.3-0.8, so +3.6% to +9.6%.
+  - `veins` -> 0.25 and `goldVeins` -> 0.30 from GS4 (drawn look >= 38%). The vein channel is geometry only, so the "gold" veins are skin-coloured.
+  - `sheen` -> skin and skin-map tint 12% toward #FFF1C9 from GS4 (mean drawn look), repainted by the existing skin-colour check.
+  - Gene = Player attribute `Gene` (StyleFrom). MuscleClient re-styles on a change, so a roll snaps the body (ui-polish's spin relies on it).
+  - The shoulder frame stays BodyService's `Genetics.ShoulderWidth(frame)`.
+- **Reason:** gene rework (founder, owner-approved): width at once, shape with fill, veins/sheen from GS4.
+- **Checked:** both scripts compile; Config.Genetics only requires Muscles (no cycle). NOT Play-tested (owner rule).
+- **Don't:** stack gene veins over the pump's 0.35 / the monster's 1.0. Don't change a body outside MuscleRig on a roll.
+
+## 10 Dec 2026: Genetics = a spin on your own body; shops sell from anywhere (batch-3 #2, ui-polish, v3585)
+- **Decision:** GeneticsClient rewritten (v2).
+  - The camera goes to a front 3/4 view of the real character, with no stage and no ViewportFrame. One kit card on the right shows the gene name in its rarity colour, rarity · chance, what the gene gives, the LEGENDARY+ n/60 and MYTHIC n/200 pity bars, the odds, and ROLL / DONE.
+  - ROLL is a ~2.5 s name flash that slows down and lands with a pop. Tap or Space skips it; Reduced Motion turns it into a fade.
+  - At 0 rolls, ROLL turns into GET ROLLS. Its card shows 1 roll for 8,000 coins and 1 / 3 / 10 for R$, plus "Legendary in N rolls" when 10 or fewer are left. The 10-pack (DnaTokenPack10) stays hidden until it has an id.
+  - Shops: the PLATE SHOP / PUMP SHOP MENU tiles open the window in place. PumpShopService.buy no longer checks the counter for the Pump / Coach / Forge shops.
+- **Reason:** founder batch-3 #2 and the gene Contract. Owner: "let those shops sell from anywhere".
+- **Where:** StarterPlayerScripts.GeneticsClient (vault source: Art/UIPolish/gene_spin_10dec/GeneticsClient_v2.lua), ServerScriptService.Server.PumpShopService.buy, PumpShopClient drawer tiles. Backups: ServerStorage.GeneScreen_Before10Dec.
+- **Checked:** compile-checked (loadstring); every Kit/Theme/UIBus/sound name checked to exist. No Play test (owner tests).
+- **Don't:** add a ViewportFrame or a 3D stage back. Don't remove the IsOpen / spurt gates, prices, coin checks or rate limit (only the distance check went). The Coconut and Boosts stands still need you at the counter. The Store's teleport links stay.
+
+## 10 Dec 2026: the pump shows veins from Growth Spurt 3 (north-star, batch-2 #8, v3581)
+- **Decision:** `MuscleRig.veinFor` also takes the pump's veins:
+  - strength = 0.35 x that muscle's pump (0..1: +1/10 per rep, helpers half, fades over 45 s) x a ramp (half at drawn look 30% = the start of GS3, full at 55% = 6'0");
+  - none below 30% (GS1-2 bodies are too thin).
+  - It is the same vein channel as the mass monster: no new meshes, no attribute.
+- **Reason:** owner approved (founder, batch 2).
+- **Checked:** compiles. The cap 0.35 is under PUMPED's 0.4 and the monster's 1.0. NOT Play-tested (owner rule).
+- **Don't:** raise PUMP_VEIN over VEIN_PUMPED: late-game monster veins must read as more.
+
+## 10 Dec 2026: batch-2 hold #6, small UI fixes + 3 live error loops (ui-polish, v3579)
+- **Decision:**
+  - **Physique shows your real character:** no ViewportFrame (owner rule: laggy, bad light). Opening the window swings the camera to a front 3/4 view of you (35 degrees, aimed so you stand on the left). The window slides to the right edge. No dim / vignette / blur over you, and the drawn grey figure hides. All restored on close. Not on a machine or during a cutscene. Reduced Motion: no camera swing tween.
+  - **STATS labels:** one size step bigger (name Small→Body, number Body→Large), and a darker backing (75%→42% transparent), so they read as labels over the world, not text on the machines behind.
+  - **Swap:** MUSCLES is a side button (ColumnIds + HudIcons order 4), STATS moves into the MENU drawer (order 5). The side button count stays the same. Tutorial: the "Tap Muscles" step now points at the side button directly; the STATS step points at MENU with "Open Menu, tap Stats".
+  - **Two MENU drawer tiles:** PLATE SHOP goes to Coach Dex's desk (his shop opens on PLATES). PUMP SHOP goes to the boost shop entrance; it is locked, with a toast, until the shop is open for you. Both use the existing 10 s teleports, because the server sells only at the counter.
+  - **Growth Spurt "needs" rows:** the red Kit.Tag group label is now plain outlined text in the group's own colour (HudIcons.MuscleGroups).
+  - **Live error loops** (~539 + ~539 + ~600 a day): Theme.Overlay fit, the PlateRack refit, the Kit gift-tile size, the Kit modal fitTitle, and the StatsLabels fitAll now run in the Layout step (once per frame, depth 0), not inside size events or chained task.defer.
+- **Reason:** MASTER list step 2 (owner), owner swap request, the zero-sales check's client error list.
+- **Where:** StatsClient, StatsLabelsClient, SideMenu (ColumnIds), Config.HudIcons (Muscles 4, Stats 5, PlateShop), TutorialClient, PumpShopClient (tiles), ProgressClient (needs rows), Theme (Overlay), Kit (tile, fitTitle), PlateRack (refit). Backups: ServerStorage.Batch2UI6_Before10Dec.
+- **Checked:** compile check (loadstring) on every script. No Play (owner rule).
+- **Don't:** use a ViewportFrame for the physique; write sizes inside a size / TextBounds event (use Layout.Dirty).
+
+## 10 Dec 2026: front-loaded muscle look + the pump after sets (north-star, v3568)
+- **Decision:**
+  - (1) `Muscles.LookCurve` = the drawn look at each stage END: GS1 22, GS2 30, GS3 37, GS4 43, GS5 49, 6'0" 55, A5 68, A10 80, A15 89, A20 95, A25 100% (a fresh body 10%).
+    - Each stage's slice is climbed by its own EXP share. The spurt step (StepKeep 0.98) only guards the 2% dip.
+    - The frame stays k(F) (thin / lanky).
+  - (2) THE PUMP (`MuscleRig`):
+    - every rep adds 1/10 of a +6% swell to the trained muscles (helpers half), each step rising in 0.3 s;
+    - it holds while on the machine (SetTraining) and fades over 45 s after;
+    - applied like TITAN's size (`currentShown`);
+    - every client sees it: it rides Flash / SetTraining.
+- **Reason:** owner: "the muscles grow super super slowly"; the founder chose the numbers.
+- **Checked in Studio (fresh Config copy):** the in-stage climb is most of each slice (GS1 10->22, GS2 24->30 ... A10 78->80). Widths <= the old max build at all 31. Worst after/before at a spurt: shoulders 0.985, depth 0.980, arms 0.968, legs 0.971. Compiles. NOT Play-tested (owner rule).
+- **Don't:** make the pump a stat, or replicate a new attribute for it: the rep pulse already reaches every client.
+
+## 10 Dec 2026: The top bar stays on during story arm-wrestle matches (v3566)
+- **Decision:** During a story match, StoryClient's `hideHud` now leaves these on:
+  - TopbarPlus's `Topbar*` screens (EXP pill, music);
+  - our `TopTiles` row (TOP, PASS, DAILY, SETTINGS).
+
+  This uses a new `TopBar = true` keep flag. The rest of the HUD still steps away for the match, as on a machine.
+- **Reason:** Owner: "while arm wrestling, the top bar shouldnt disappear". The match's `hideHud` (StoryClient startMatch) switched off every ScreenGui except the match's own. Normal table matches (SocialClient) hide no screens.
+- **Where:** StarterPlayerScripts.StoryClient, `hideHud` (the TopBar flag) and the startMatch call.
+- **Checked:** Compile check only. Owner tests himself; no Play test.
+- **Don't:** Never give a full-screen hide sweep that can run during gameplay without the TopBar keep flag.
+
+## 10 Dec 2026: the player list opens while seated (ui-polish, v3564)
+- **Decision:** Leaderboard is out of GuiGuard's LIFT_ASIDE. Sitting on a machine closes the list once (LeaderboardClient watches OnMachine); after that, Tab and the top-bar Players pill open and close it as usual, over the weight picker if it's there.
+- **Reason:** owner: "i cant open leaderstats when im in an exercise". Cause: GuiGuard's lift rule put the Leaderboard screen aside while OnMachine and its Enabled watcher switched it straight back off every time Tab or the pill turned it on.
+- **Where:** ReplicatedFirst.GuiGuard (LIFT_ASIDE), StarterPlayerScripts.LeaderboardClient (OnMachine → setOpen(false)). Backup: ServerStorage.PlayerListSeated_Before10Dec.
+- **Checked:** compile check only (no Play, owner rule). The rest of LIFT_ASIDE is unchanged.
+- **Don't:** put a toggle window the player opens on purpose back into LIFT_ASIDE.
+
+## 10 Dec 2026: Store AURAS tab: the red square becomes the red "!" chip (ui-polish, v3559)
+- **Decision:** The small red square between the flame icon and AURAS was the "a LIMITED aura is on sale" marker: a 10 px kit tile in the red gradient, parented to the icon. Replaced with the game's red "!" chip (the side menu / NEWS one: filled red circle, dark rim, white "!", 15 px) on the tab's top-right corner, in a Folder so the tab layout ignores it. It shows only while a limited aura is on sale and not yet owned, as before. No other Store tab had one.
+- **Reason:** owner: "remove this red thing in the store". A bare red square reads as a bug, not a notice.
+- **Where:** StarterPlayerScripts.StoreClient (tab icons block, LimitedDot). Backup: ServerStorage.StoreRedSquare_Before10Dec.
+- **Checked:** compile check only (no Play, owner rule).
+- **Don't:** draw a notice dot as a plain tile/square, or put it between a tab's icon and its word.
+
+## 10 Dec 2026: stand head 1.4x (serpent size pinned), North Star path ring off, serpent turns slowly (north-star, v3558)
+- **Decision:**
+  - (1) Stand Mannequin head is x1.4 of the original (1.842 wide; was x2.109), with Pal Hair and the ClassicHead (Know-It-All Grin) refitted.
+    - The serpent sizes itself from the head height, so the Head carries `DragonHeadH` = 2.791 (the old height) and DragonAura's measure reads it.
+    - The stand/preview serpent stays exactly as big as the owner liked it.
+  - (2) `NorthStarFX.ShowPath = false`: the PATH ring (16 beams with the stardust ribbon + gold core line, tilted round the head) is not built: stand, preview, wearers. Stars, star trails, spiral, sparkles, serpent and gauntlets stay.
+  - (3) DragonAura's anchor yaw:
+    - tau 0.12 -> 0.5 s, at most 180 deg/s, shortest way round;
+    - yawOf has a band (lying in < 0.3, out > 0.45);
+    - the camera dip uses the anchor's yaw.
+- **Reason:**
+  - Owner: "he have giant head now"; "i like how big the north star serpent is now".
+  - Owner circled the band: "that thing that goes around the character look ugly".
+  - Owner: "the serpent dragon is turning like 45 degrees everytime and maybe even 3 times in a single second": Roblox snaps the facing in 45-degree steps on key changes and the coil followed in 0.12 s.
+- **Where:** `workspace.Gym.NorthStarStand.Mannequin` (Head, ClassicHead, Pal Hair, HeadFit), `Shared.VFX.NorthStarFX`, `Shared.VFX.DragonAura`.
+- **Checked:** compiles; the feet are unchanged. NOT Play-tested (owner rule).
+- **Don't:** size the serpent from a stand head without pinning DragonHeadH. Don't turn the path ring back on without the owner.
+
+## 10 Dec 2026: spurt steps allow a 2% torso dip (founder: middle way) (north-star, v3557)
+- **Decision:** `Muscles.StepKeep = 0.98`. The F step at a spurt / alter keeps the torso's girth / height at >= 98% of before; the limbs are not held.
+- **Reason:** with no dip allowed (v3554) the full look came at ~A17, and the owner's first complaint was "looks very jacked quickly".
+- **Checked in Studio:**
+  - The drawn look at stage start: GS1 16% (curve 10%), 6'0" 28% (25%), A5 40%, A10 60%, A15 80%, A20 90%, full at A25.
+  - Widths <= the old max build at all 31 stages.
+  - Worst after/before at a spurt: shoulders 0.985, depth 0.980, arms 0.967, legs 0.971.
+  - Compiles. Not Play-tested (owner rule).
+  - 3% would give the curve exactly (GS1 10%).
+- **Don't:** set StepKeep back to 1 (full look at A17).
+
+## 10 Dec 2026: wide early body fixed (k by F + spurt steps), Store safe exit, stand head 2.1x + classic face (north-star, v3554)
+- **Decision:**
+  - (1) `BodyService.WidthFactors` for players before Alter 25: f = 1 + k(F)(s - 1) + the monster part. k is blended Skinny -> Maxed by the drawn share F = `Muscles.DrawShare(x)`.
+    - F follows `Muscles.DrawKnots`: at each spurt / alter, F steps up just enough that the TORSO's visible girth / height (frame x stage-mesh girth / height; shoulders + chest depth) is not lower right after than right before.
+    - Within a stage F climbs at least half the curve's own climb. A25 = 1.
+    - The drawn muscle looks use the same DrawShare.
+  - (2) `LimitedShop` safe exit (11 edits, `Art/LimitedShop/safe_exit_10dec`).
+  - (3) Stand Mannequin:
+    - the head is x2.109 (1.316 -> 2.775 wide), so the shoulder span (6.66, muscle meshes on) is 2.4x the head;
+    - head attachments, OriginalSize and Pal Hair (re-fitted by HairAttachment) scaled with it;
+    - a `ClassicHead` (SpecialMesh Head) with the Roblox "Know-It-All Grin" face (rbxassetid://26424652) is welded over the hidden dynamic head (NpcService.ClassicFace's way).
+- **Reason:**
+  - Owner: "why am i so wide while i have 29.3k xp only". v3535's s x R / M from the 4'0" ratio widened every region with the full height.
+  - Founder: no ratio dip at a spurt.
+  - Owner: "im stuck as this guy" (the preview held the camera).
+  - Owner: "the guy face should be another face ... or is his head just small?" (shoulders were 5.06x the head).
+- **Where:** `Config.Muscles` (MeshGirth, FrameWidth, GirthRatio, StageHeights, StepRegions, DrawKnots, DrawShare), `BodyService.WidthFactors`, `Shared.UI.LimitedShop`, `workspace.Gym.NorthStarStand.Mannequin` (Head, ClassicHead, Pal Hair, attribute HeadFit).
+- **Checked:**
+  - All 4 scripts compile. DrawShare runs from a fresh Config copy.
+  - Widths <= the old max build at all 31 stages.
+  - Worst ratio after/before at a spurt: shoulders 0.9992, depth 0.9962 (only once F is capped at 1, A17+), arms 0.9825, legs 0.9946.
+  - NOT Play-tested (owner rule).
+- **Cost of the steps:** the drawn look runs ahead of the founder's curve: GS1 23% (10%), 6'0" 54% (25%), A5 66% (40%), A10 81% (60%); full look by ~A17 instead of A25. `Muscles.StepRegions = {}` turns the steps off (curve exact, 3-7% ratio dips at spurts).
+- **Don't:** go back to s x R / M. Don't hold the limbs' ratio with F steps: it pushes the full look to ~A12.
+
+## 10 Dec 2026: North Star stand viewer look switched OFF (north-star, v3552, URGENT)
+- **Decision:** `AuraStandClient` has the flag `VIEWER_LOOK = false`. With it off, the stand doesn't dress as the viewer and doesn't hook the viewer's character or attributes. The fixed body is back to its own hair, skin and face. The serpent smoothing and the 60% waist (v3550) stay.
+- **Reason:** owner on v3551: "found a bug, im stuck as this guy" (his hair on the giant stand body, can't get out).
+- **Cause (offline read, not Play-confirmed):**
+  - The 10 Dec code only cloned accessories ONTO the stand Mannequin; it never moved, welded or re-parented anything on the player.
+  - BUT the stand's prompt opens the Store, and `LimitedShop.avatarCopy` clones that Mannequin (now wearing the viewer's hair) as the preview body.
+  - The preview then takes over the camera (Scriptable, framed on the copy, dark studio lighting).
+  - So "me as the big black-shirt guy, can't get out" fits the preview stage that did not close or restore its camera. The likely trigger is an error in showOnStage / frameCamera / the RenderStepped pose on the new body: the copy has the viewer's accessories with double welds (our WeldConstraint + the Humanoid's auto AccessoryWeld).
+- **Where:** `StarterPlayerScripts.AuraStandClient` (VIEWER_LOOK), `Shared.UI.LimitedShop` (avatarCopy line 200, showOnStage 786, restoreCamera 859).
+- **Checked:** compiles; saved v3552. NOT Play-tested (owner rule).
+- **Don't:**
+  - Turn VIEWER_LOOK on again as it is. Rebuild it as a pure appearance-data clone made in its own model, and keep the shop preview's source separate from the stand.
+  - Leave a camera takeover without a pcall-protected restore.
+
+## 10 Dec 2026: North Star serpent rides a smoothed anchor; the stand wears YOUR look (north-star, v3550)
+- **Decision:**
+  - DragonAura places the coil on a smoothed root anchor (Y tau 0.25 s, XZ 0.05 s, yaw 0.12 s; snaps on show / spawn / > 12 studs) instead of the root's raw frame.
+  - The FixedBody stand Mannequin is dressed on each client as the viewer: their skin (body and muscle style), face decal and head accessories (hair, hats, face items), scaled by the head ratio. It is rebuilt on appearance, skin or accessory changes. The fixed max build stays.
+  - The stand's hips factor goes 1.528 -> 1.390 (waist ~60% of the shoulders).
+- **Reason:** owner: "north star serpent ... sometimes goes up and down very quickly". The coil lives in root space, so every quick root move (rep / seat snap, jump, landing, replicated root) moved it in one frame. Owner: "the display character should use the player's character so client sided". Founder: waist 66% -> 60%.
+- **Where:**
+  - `Shared.VFX.DragonAura` (anchorCF, place(r, h), setVisible resets the anchor).
+  - `StarterPlayerScripts.AuraStandClient` (viewerSkin, dressViewer, DressedSkin rebuild, redress hooks).
+  - `workspace.Gym.NorthStarStand.Mannequin` widths.
+  - Vault: `GYM ARC/Art/NorthStar/serpent_and_stand_10dec/`.
+- **Checked:** both scripts compile. The LowerTorso is 2.777 -> 2.526 wide with the feet unchanged. NOT Play-tested (owner rule).
+- **Don't:** go back to placing the coil with the raw root frame. Don't let the stand copy body (WrapLayer) items or the viewer's height: the build stays fixed.
+
+## 10 Dec 2026: Power-Lifters-style seated HUD details (ui-polish, v3549)
+- **Decision:** One small hand-made detail per piece, built from the founder-approved mock (Art/UIPolish/pl_details_10dec/) with its 3 fixes.
+  - **Plate rows:** a small real plate picture at the left (PlateArt.ImageFor, our own render). It has a clear edge so it never melts into a same-colour row: a darker copy of the same picture just behind it (the rim) and a tight dark shadow. The weight is centred in the room left. "x2" has its own fixed slot at the right edge, 30% of the row vs the weight's 42%. Locked rows show the kit lock and one plain "need" line (as before) instead of the picture. BAR FULL greys the picture.
+  - **Best:** the kit's star in front of the word, centred as one group, dropped if it doesn't fit.
+  - **Stamina bar:** the kit gloss overlay as a soft top shine (no notches: founder, they read as a ruler on phones).
+  - **Coins:** a rise counts up over 0.3 s with a quiet TabTick (35%).
+  - **Readout:** adding plates counts the LB up (0.25 s); a personal record (UIBus.PersonalRecord) shows a gold "NEW PR" in front of the LB for 2 s (TOO HEAVY keeps its red word otherwise; one word at a time).
+  - **Reduced Motion:** no count-ups (the numbers jump).
+- **Reason:** owner: "add some details to make the GUIs that we took from powerlifters look better ... make sure it doesnt look ai generated or awful".
+- **Where:** ReplicatedStorage.Shared.UI.PlateRack (makeRow: Art / ArtRim / ArtShadow, relabel layout, count slot, nudge homes re-read at rest; LoadBestRow star), MachineHud (readout lbState: count-up + NEW PR; LiftCard: gloss overlay, coin count-up). Backups: ServerStorage.PLDetails_Before10Dec.
+- **Checked:** compile check (loadstring) on both. No Play (owner rule).
+- **Don't:** add the 10% notches back; put "x2" back inside the weight's text box; draw rings around the plate picture.
+
+## 10 Dec 2026: the top-left NEXT card is back (seated + walking); the top-bar coins pill opens the Store on COINS (ui-polish, v3544)
+- **Decision:** The top-left Growth Spurt / Alter card ("NEXT: IRON · 62%", its bar and "Needs ...") shows again. Seated: always (as before 9 Dec). Walking: whenever the right column isn't showing the same goal card, so there's always one NEXT card on screen and never two. The side buttons start under it (SideMenu: walking and seated). The top-bar coins pill is a button now: TopbarPlus' own hover / press / gamepad selection, a click, and the Store opens on its COINS tab (like the stamina card's green +).
+- **Reason:** owner (live v3532): "the top left growth spurt or alter thing that says like NEXT: IRON thing is not there"; "make it so that when they click on coins on topbar, it leads them to the store coins section".
+- **Cause:** 9 Dec v2-A (GuiGuard LIFT_ASIDE, "machine UI right side only") put SpurtStrip in the list of screens hidden while lifting. The strip only ever turns on while seated, so it never showed. Walking, the same goal lives in the right column, which shows one card at a time, and Grow has the lowest priority (10, under Daily 50 / Coach 20 / Legend 40), so walking it was outranked most of the time.
+- **Where:** ReplicatedFirst.GuiGuard (SpurtStrip out of LIFT_ASIDE), ProgressClient (stripGui.Enabled: seated or right card not showing; refresh on the slot / gui changes), SideMenu (topLimit under the strip + relayout on its Enabled), TopBarClient (coins unlock + selected -> UIBus.OpenShop "Coins"). Backups: ServerStorage.NextCard_Before10Dec.
+- **Checked:** compile check (loadstring) on all 4. No Play (owner rule). The strip shows % and needs, no EXP number, so the EXP-bank total doesn't apply there.
+- **Don't:** put SpurtStrip back in LIFT_ASIDE; show the strip AND the right-column Grow card at once.
+
+## 10 Dec 2026: ONE GUI scale for every resolution (owner's PC = reference) + AUTO TRAIN above the stamina card (ui-polish, v3536)
+- **Decision:** Kit.ScaleFor is the one rule every Kit.Root screen, window (Kit.Modal), FitPopup and the leaderboard use. PC-size screens (short side 700+) draw at the owner's PC look: 600 kit units on the short side, 1067 across (2560x1440 = 2.4, 1080p = 1.8, 4K = 3.6). Phones (short side under 500, the phone layout) keep the phone pass (390 / 844 units); 500..700 blends the two. The old 2.4 cap is gone. Popups and the leaderboard use a fixed reference (Kit.OldPc1080) instead of "ScaleFor(1920x1080)", so they follow the same rule. AUTO TRAIN now sits right above the bottom-left stamina card at the card's width (a kit Quiet button). The side column reserves room for it. Its right side is left free for the machine rework's phone STOP.
+- **Reason:** owner on a laptop: "the resolution is different so the GUI looks different. i told u to make every GUI look same even on different resolutions" + "i think autotrain should be on top of the stamina frame". Cause: the 2.4 cap. The owner's 2560x1440 PC was capped (HUD = 79% of the width), while a 1080p laptop drew at 2.275 (100% of the width), so everything looked about a quarter bigger there.
+- **Where:** ReplicatedStorage.Shared.UI.Kit (ScaleFor, PcShort/PcWide/PhoneShort/BlendTo, OldPc1080, PopupRef), LeaderboardClient (REF), MachineHud (placePanel: AUTO TRAIN above the card, SetReserve). Backups: ServerStorage.OneScale_Before10Dec.
+- **Checked:** compile check (loadstring) on all 3. ScaleFor table: 844x390 1.00 (as before), 667x375 0.80, 1280x720 1.20, 1920x1080 1.80, 2560x1440 2.40, 3840x2160 3.60; every 16:9 PC = 1067 units across. No Play test (owner rule).
+- **Not covered:** Roblox's own top bar (and TopbarPlus pills) stay Roblox's fixed size; our tile row only fits its height. Older screens with their own raw-px UIScales outside Kit.Root were not all audited one by one. The Studio window (1354x801) now draws the HUD at 1.27 (was 1.60), i.e. as on the owner's full-screen PC.
+- **Don't:** clamp the scale at a max again (it brings back the laptop-vs-PC difference); base a size on ScaleFor(1920x1080).
+
+## 10 Dec 2026: slower muscle look, proportions kept at every spurt (north-star, v3535)
+- **Decision:** a player's DRAWN look follows the whole journey: x = stages done (GS1..6, then 6 + alters) + this stage's EXP / goal. F(x) runs 0 / GS1 10% / GS5 20% / GS6 25% / A5 40% / A10 60% / A15 80% / A20 90% / A25 100%; past a goal, F x LookG (monster as before); Alter 25+ done = today's look exactly. Widths are proportions: girth/height R(x) = 1 + (R_top - 1) F(x), width = s x R / M(g) (M = stage mesh girth from Config.BodyStages) + today's monster widening. At Alter 25 the widths are today's exactly.
+- **Reason:** owner: "rn people muscles look very jacked quickly" (every stage ended at the full aesthetic look, with a 0.65 floor forever after 6'0"), and "height can make ur muscles look longer = look smaller" (widths 1 + k(s-1), k < 1, made every spurt thinner: shoulders 1.34 -> 1.18 at GS2).
+- **Where:** Config.Muscles (LookCurve, CurveShare, StagesDone, CurveX, DrawLooksFromLevels); BodyService.PublishData (Players only) + WidthFactors (girthAt; NPCs with fullLegs keep today's); MuscleClient.myTargets. Stats, posing, arm wrestling and boards untouched. Plan + tables: `GYM ARC/2026-12-10 Slower muscle look.md`.
+- **Checked:** all three compile; Muscles numbers in Studio: GS1 goal 0.100, GS6 0.250, A5 0.400, A25 past goal 2.083 = today. Ratio after a spurt = before, width up, on all 31 steps (script). NOT Play-tested (owner rule).
+- **Don't:** use DrawLooksFromLevels for stats; re-add a look floor to the drawing (x never goes back, so a spurt can't shrink the body).
+
+## 10 Dec 2026: the top bar stays while seated; POSING SHOW tile removed from the top bar (ui-polish, v3531)
+- **Decision:** While seated the whole top bar stays as when walking: EXP/strength pill, music, TOP, XMAS, PASS, DAILY, SETTINGS. Only the coins pill hides (the seated card shows coins). The POSING SHOW ("posing stage") tile is gone from the top bar for good. The stage in the world stays; players join by standing on it (the server enters everyone on the stage when a show starts).
+- **Reason:** owner: "when i go on a machine ... my topbar ... disappear. also we should remove posing stage from the topbar".
+- **Where:** ReplicatedFirst.GuiGuard (TopTiles out of LIFT_ASIDE), TopBarClient (no level:setEnabled(not seated)), MusicPlayerClient (no seated hide), PosingCompClient (showTile = stand-in, no TopBar.AddPill). Backups: ServerStorage.TopBarSeated_Before10Dec.
+- **Checked:** compile check (loadstring) on all 4, console clean. No Play test (owner rule).
+- **Lost with the tile:** the far-away tap-to-join teleport and the next-show countdown / "your posing stats" toast. Walking onto the stage still enters you.
+- **Don't:** add seated hides to the top bar again (undoes the 9 Dec Mock B/C removal).
+
+## 10 Dec 2026: seated HUD feel: reps pop, low-stamina red pulse + empty shake, plate pick tick + nudge (ui-polish, v3527)
+- **Decision:** (1) Each new rep pops "N Reps" (UIScale 1 -> 1.15 -> 1, 0.04 + 0.08 s, ease out). The label is anchored at its right edge, so nothing shifts, and a new rep cancels and restarts the pop (never stacks or drifts). (2) Stamina under 25% (or recovering) tweens the bar fill from cyan to red (#E8463C) and pulses its transparency 0-0.32 at 1 Hz; above 25% it's cyan again. Running out shakes the card once (±3 px, 0.2 s). It fires when the server starts recovering (it refuses a rep under its cost, so the bar can stop just above 0) or on a real 0. Text sizes never change. (3) A plate pick plays the kit's TabTick at 60% volume and nudges the row (UIScale 1 -> 1.06 -> 1 plus a 3 px slide left and back, ~0.1 s, restartable). The row's dark base is now a child ("Base") because the list layout owns the row's own Position; the children slide. Reduced Motion (Theme.ReducedMotion): no pop, pulse, shake or nudge (colours and sound stay). Also: the Remove / Best words use one fixed TextSize (TextScaled drew "Best" smaller).
+- **Reason:** owner: "yes yes i want these" (founder's 3 details).
+- **Where:** ReplicatedStorage.Shared.UI MachineHud (readout pop, LiftCard FX + Heartbeat pulse), PlateRack (makeRow: Base child, doNudge; change(): TabTick volume 0.6; setLabel). Backups: ServerStorage.HudDetails_Before10Dec.
+- **Checked:** Play, fresh temp profile, PC: 20 fast clicks (100 ms) peaked at 1.15 and returned to 1, right edge and centre Y unchanged; low stamina (client-side max 600) = red + pulse 0..0.32; recovering on = shake + red, back to cyan once full; 5 / 10 / 25 / 45 each nudged 1.06 / -3 px and settled at 0 / 1; plate taps never rep; LOAD BEST ("Best") seen live for the first time and works (loads 45 LB, hides, Remove reads "Remove Weight" again). 844x390 layout OK. No console errors. Shots: `Art/UIPolish/pl_bottom_card_10dec/v3_*.jpg`. Not tested: real touch, a real drain to 0 (the command bar can't reach the live stamina; the shake was triggered via StaminaRecovering).
+- **Don't:** animate the row's own Position (the list layout overrides it); pop the reps from a left/top anchor (it shifts).
+
+## 10 Dec 2026: seated HUD on phones: whole plate rows, Reps/LB own space, side buttons 2-wide at full size (ui-polish, v3524)
+- **Decision:** (1) The plate list never shows a half row. The box holds whole rows only, and the rest scroll. Its bottom pad = the row gap, so the next row starts exactly at the edge. Phone rows go down to 36 px, with 8 px padding and 7 px gaps. On phones the list starts right under Roblox's top bar: 4 rows at 844x390 and 780x360, 5 at 667x375, 5 on PC. (2) "0 Reps / 315 LB" has its own space 12 px under the list, a bit smaller on phones (23 vs 27). (3) While seated, if the side column would have to shrink above the card, it becomes a 2-wide grid (SHOP TRAINERS / ITEMS STATS / MENU) at its normal size. SHOP's DEAL tag sits centred on its tile's top edge there, so it never covers TRAINERS, and the MENU drawer opens beside the grid. (4) The coins on the card are big (TextScaled, 27 high).
+- **Reason:** founder on the v3523 sheet: plate rows cut mid-text on phones, the readout on the list's edge, side buttons tiny/overlapping, coins tiny. Also: Studio's TestPhoneSize draws the phone as the TOP part of the window (844x390 = top 625 px of 1354x801; 667x375 = top 761 px). Judge phone shots only inside that frame.
+- **Where:** ReplicatedStorage.Shared.UI PlateRack (PL block in place()), MachineHud (readout size by LayoutMode), SideMenu (layout(): 2-wide grid while seated, DealTag, drawer X).
+- **Checked:** Play with a full save (all 5 side tiles) at PC, 844x390, 667x375 and 780x360: whole rows only, nothing overlaps, ≥ 8 px gaps. 3 clicks = 3 reps, stamina and coins live, no console errors. Sheet: `Art/UIPolish/pl_bottom_card_10dec/01_phone_fixes_before_after.jpg`. A fresh player still sees only SHOP / STATS / MENU (SideMenu.HideLocked, decided earlier). Real touch not tested.
+- **Don't:** bring back the peeking half row; shrink the side tiles below their normal size while a 2-wide grid fits.
+
+## 10 Dec 2026: seated HUD = Power Lifters' bottom-left card + "0 Reps / 85 LB" text + LOAD BEST in the plate list (ui-polish, v3523)
+- **Decision:** while seated, ONE dark rounded card bottom-left (`MachineHud` LiftCard 204x104: "Stamina" caption, thick cyan bar with a bolt and "108 / 108" inside, coin + big gold amount + green "+" that opens Shop > Coins). The old weight card (machine name, BOOST, LOAD BEST, TOO HEAVY) and the bottom stamina panel are hidden while seated (`HudBottom.SetBarHidden`), and so is the top-bar coins pill (TopBarClient). Reps and weight are plain big white text bottom-right under the plate list ("0 Reps" over "45 LB", a small red TOO HEAVY beside the LB only when true). LOAD BEST is a green button beside Remove at the top of the plate list (only when a better weight is ready). The Remove text never wraps ("Remove Weight", or "Remove" when it doesn't fit). The side column keeps room above the card (`SideMenu.SetReserve`, scales evenly if short). The PUMP line sits on top of the card.
+- **Reason:** owner on the v3514 phone shot ("crowded" bottom-left), then: "do like power lifters bottom left card".
+- **Where:** ReplicatedStorage.Shared.UI MachineHud, PlateRack, SideMenu, HudBottom; StarterPlayerScripts.TopBarClient. Backups: ServerStorage.PLCard_Before10Dec.
+- **Checked:** Play on PC, 844x390, 667x375 and 780x360: column, card and list never touch; a click reps (readout counts), coins update live, "+" opens the Coins tab without a rep, no console errors. Sheet: `Art/UIPolish/pl_bottom_card_10dec/00_before_after_vs_PL.jpg`. Real touch taps not tested (Studio sends mouse clicks). LOAD BEST in the list not seen live (a fresh player has no better weight).
+- **Don't:** bring back the machine name, BOOST line or LOAD BEST on the card; don't show coins twice while seated.
+
+## 10 Dec 2026: plate list like Power Lifters + NO REP BUTTON (tap anywhere) (ui-polish, v3514)
+- **Decision:** (1) The seated right side = a short plain red "Remove Weight" button, a 10 px gap, then ONE dark container (#141414 at 85%, 10 px corners, thin dark edge, 3 px grey scrollbar, 11 px padding, 9 px row gaps). Rows: flat plate colours (5 LB #D9D9D9 with dark text, 10 #1FA34A, 25 #E8C51A, 45 #1E6FD9, dark plates #3A3A3A), 6 px corners, a faint top-to-bottom shade (top +8%, bottom -10%) and a darker 2 px bottom edge, no gloss or shine band, no plate art; the weight centred in upright Montserrat ExtraBold white with a thin dark stroke, "x2" small at the right edge. Locked = #262626 + small gold lock + muted gold "100 LB / 5.29K EXP". Selected = white 2 px outline + three faint white rings (soft glow), NOT Theme.SetGlow (its 4 px half-clear stroke read as a thick grey double frame). Rows ~20% taller (53 PC, never under 40 real px on phones); Remove Weight text ~80% of the row text (two lines on a narrow phone). (2) The REP button is gone (hidden, kept as the unseen anchor for placing): a click / tap on open screen is a rep; HUD taps are processed and never rep; touch reps on release only when under 0.25 s and 12 px (drags turn the camera, a held finger never repeats); a full PUMP bar makes the next tap PUMPED; "TAP TO PUMP!" / "PUMPED x2 · Ns" + the thin gold bar sit right above the bottom-left box and the box glows. Space no longer pumps (Space = leave). The POWER RING is off (it closed onto REP). Tutorial / hints say "Tap anywhere to lift!"; the tutorial tap hand taps the lifter. On phones the list's bottom-right is REP's old spot = right above Roblox's jump button.
+- **Reason:** owner via founder: Power Lifters' list "look good while being clean"; ours "compact and ugly ... gets mixed up with the plates and remove button ... colors arent good"; "i dont think we need rep button ... u dont need to directly press the rep button". Founder checked the before/after crops and asked for the 4 tweaks (no grey ring, subtle shade + bottom edge, bigger Remove text, x2 off-centre fix).
+- **Where:** ReplicatedStorage.Shared.UI.PlateRack (PL table, build, makeRow, place), UI.MachineHud (REP hidden, pump line on the box), StarterPlayerScripts.MachineClient (tap input, PowerRing not bound, Space off the pump), TutorialTapsClient, Config.Onboarding. Backups: ServerStorage.NoRep_Before10Dec. Shots: `GYM ARC/Art/UIPolish/pl_plate_list_10dec/`.
+- **Checked:** Play PC: 8 tutorial reps by clicking floor; a plate click changes weight, 0 reps; full bar + one click = PUMPED x2 7s; PC / 844 / 667 layouts; no console errors. NOT checked: real touch taps / drags (Studio sends mouse clicks in phone emulation).
+- **Don't:** bring back a REP button or a code-drawn glossy plate pill; use Theme.SetGlow on these rows; let Space pump; put the plate list over the jump button.
+
+## 10 Dec 2026: RECORD LIFT removed; on-machine HUD like Power Lifters: box bottom-left, no STOP, side buttons on (ui-polish, v3511)
+- **Decision:** (1) RECORD LIFT (MAX OUT) is gone with the LIFT-OFF event it ran: MaxOutService no longer starts (Main), MaxOutClient + MaxOutWorldClient are disabled, no "+% RECORD LIFT" on the TITAN boost text or the alter card. Saved maxOut records stay (LiftRanks still counts them). Christmas Pass quests keep their ids: LiftOff1 = "Win 2 arm wrestles", LiftOffTop3 = "Do 1,000 reps". The NEW PR banner and the Powerlifting Gym records are separate and stay. (2) Seated HUD: weight card + stamina bar = one box BOTTOM-LEFT (card on top), under the side buttons; when the side column leaves no room (phones), right beside it, bottom on the screen edge. STOP is gone: jump (Space / the touch jump button) or walking (joystick / WASD held 0.2 s, not in the first 0.8 s) leaves; the joystick and the jump button stay on while seated (JumpButtonClient disabled, JoystickClient keeps controls on); REP sits just above a shown jump button. Side buttons stay while seated (SideMenu.folded = window only; lifting still counts as busy for pop-ups). Tutorial "Tap STOP, then ..." lines now say "Jump to leave, then ...", no STOP arrow. Right side = plate list (+ REMOVE) + REP only; on PC the list runs from under the top bar down to REP. On phones the card lets touches through (Interactable off) so it never catches the joystick.
+- **Reason:** owner live v3506: "we should remove record lift feature"; owner HUD list via the founder: card + stamina bottom-left like Power Lifters' stamina/cash box, remove STOP (jump / walk away like Power Lifters), keep the side buttons while seated.
+- **Where:** ServerScriptService.Main; StarterPlayerScripts: MaxOutClient, MaxOutWorldClient (disabled), JumpButtonClient (disabled), JoystickClient, MachineClient (walk-away leave), TutorialClient, ProgressClient, OfferClient untouched; ReplicatedStorage.Shared: UI.MachineHud (placePanel box, measure REP above jump, STOP hidden, PanelHidden left), UI.PlateRack (PC listTop), UI.SideMenu, Config.Onboarding, Config.XmasPass, Config.Boosts. Backups: ServerStorage.RecordLift_Before10Dec, ServerStorage.HudLeft_Before10Dec. Shots: `GYM ARC/Art/UIPolish/hud_left_10dec/` (00_hud_left_sheet.jpg).
+- **Checked:** Play, FreshPlayer, Flat Bench: PC 1354x801 box under MENU, 20 px off the bottom; 844x390 + 667x375 box beside the side buttons, bottom on the edge, clear of the lifter's body; W held leaves, Space leaves; no RECORD LIFT button, no console errors. Not checked on a real phone: the jump button + joystick showing while seated (Studio's TestPhoneSize draws no touch controls).
+- **Don't:** bring back STOP or hide the joystick / jump button on machines (overrules the 4 Dec + 6 Dec owner rules in JumpButtonClient / JoystickClient); re-enable MaxOutService without the owner; on a phone, put the box over the lifter (it goes beside the side column instead).
+
+## 10 Dec 2026: plate-row look: 3 mocks for the owner (ui-polish, not built)
+- **Decision:** none yet: owner picks from `GYM ARC/Art/UIPolish/plate_rows_mocks_10dec/00_plate_rows_options_sheet.jpg` (1 plate discs, 2 dark glass rows with a thin plate-colour edge, 3 Power Lifters flat rows), all upright text at today's size, REMOVE as a quiet glass button.
+- **Reason:** owner live v3506: "the plate buttons are so ugly".
+- **Where:** mocks were drawn client-side in Play (nothing saved); the builder is in the session scratchpad.
+- **Don't:** build one before the owner picks.
+
+## 9 Dec 2026: MOCK C phone pass: slim plate list, one top card while lifting, HUD off on every stand-up (ui-polish, v3506)
+- **Decision:** on phones the plate list is 88 real px wide (was REP-wide slabs); the plate art is smaller (74% of the row) and sits on a dark inset disc on every row (PC too); a phone row's "x2" sits under the plate's corner so the weight keeps its size. While lifting, only rewards / answers to your own tap / lock reasons / the tutorial's own toasts show; plain news (an NPC arriving, "X is in the gym") waits in line until you get off. No toast while the hint band shows (unless it answers your tap). MachineClient turns its HUD off whenever something turns it on while you are not on a machine.
+- **Reason:** founder on the v3505 sheet: phone rows covered the bar's right sleeve and the lifter's arm (limit 96 px at 844, 90 at 667); plate art faint on its own colour; 844 showed the REP hint + "BRODY PUMPKINS IS IN THE GYM" at once. The chooser oddity: the tutorial's "What will you train next?" pick hides every gui and on close turns back on every one that was showing, the seated HUD too, after the set had already stood you up.
+- **Where:** ReplicatedStorage.Shared.UI.PlateRack (makeRow Disc, place: phone rowW + row inner sizes), Notify (run loop gate), StarterPlayerScripts.MachineClient (gui Enabled guard). Shots: `GYM ARC/Art/UIPolish/mock_c_build_9dec/phone_pass/` (00_before_after_phone_pass.jpg).
+- **Checked:** Play, FreshPlayer, NO forced tutorial: real first bench set (8 REP taps) > chooser > timed out: HUD off, pills + side menu back. 844: list 88 px, right sleeve visible. 667: rows 88 x 38.4 px, 24 px under the last row. Server-fired LegendArrived while seated: no toast; after STOP it showed.
+- **Don't:** widen the phone list back to REP's width; let a plain toast in while seated; enable MachineHud from outside MachineClient without `current`. Off a machine the toast still stacks under the next-step line (pre-existing design, not changed).
+
+## 9 Dec 2026: On-machine HUD = MOCK C, one right column + slim plate list (ui-polish, v3505)
+- **Decision:** while lifting, ONE right column: weight card ("12 REPS · 565 LB" + the GROWTH/BOOST line, no goal line, no muscle tag) > stamina bar (always on while seated, docked in the column: `HudBottom.Dock`) > REP at the bottom right. Plates = one slim list of kit rows (Theme.Button "Gem" in the plate's colour, plate art left, weight big, "x2" only at 2+, the outer plate lit gold outline + glow, REMOVE on top, locked rows dim with "100 LB / 5.29K EXP"); PC: in the column between stamina and REP; phone: just inside REP's column, bottoms lined up. Rows shrink so every owned plate shows (never under 38 real px). PUMP card gone: a thin gold bar on REP + "TAP REP TO PUMP!" / "PUMPED x2 · Ns" line above it, REP glows, a REP tap pumps. Hidden while seated: 2X EXP slab, locked AUTO REP offer, every GoTo button, the EXP + music pills, your trainer (Coach Lou). TAP STOP arrow only in the core tutorial. Toast lane + hint band slide left so they end before the column.
+- **Reason:** owner chose MOCK C ("powerlifter gui is clean", "we should remove some too", "move the plate menu to right side like the other games"); founder's 2 fixes: REP far bottom-right under the thumb on phones with the list inside it, >= 12 px under the last row on 667x375.
+- **Where:** ReplicatedStorage.Shared.UI: MachineHud, PlateRack, HudBottom, Notify; StarterPlayerScripts: MachineClient (REP pumps, hint text), TutorialClient, GuideClient, TopBarClient, MusicPlayerClient, TrainerCameraFade (seated = HideOwn path). Backups: ServerStorage.MockC_Before9Dec. Shots: `GYM ARC/Art/UIPolish/mock_c_build_9dec/` (00_before_after_sheet.jpg).
+- **Checked:** Play, FreshPlayer, Flat Bench at PC 1354x801, 844x390, 667x375 (TestPhoneSize): 667 rows 38.4 px, 24 px under the last row, 19 px under REP; plate tap lights the outer plate + x2; REPS count; PUMP ready badge + REP glow (meter forced by server attribute); STOP brings the pills back. Not seen live: PUMPED countdown text, a late save with 8+ plates (scroll), the floating +EXP numbers (ExpPops already shows one number per rep; unchanged).
+- **Don't:** bring back the bottom plate strip or the PUMP card; let the list scroll owned plates away (HintCard scrolls only when the row is out of view); clamp row height under 38 real px. (Overrules the v3383 "don't make the plates a tall column": the owner chose the column.)
+
+## 9 Dec 2026: North Star display body gets the players' widths (north-star, v3495)
+- **Decision:** the North Star stand's fixed showcase body (`Gym.NorthStarStand.Mannequin`, also cloned by the shop preview) now goes through `BodyShape.ApplyWidths` like every player, with BodyService.WidthFactors' own formula on its own build (s 1.5, p 1.000, m 0.905): shoulders 1.516, hips 1.528, arms 1.432, legs 1.356, depth 1.428 (attribute `WidthFactors`), + FrameWidth/WaistWidth. Joints solved in Edit; feet unchanged.
+- **Reason:** owner, preview: "the guy here dont have correct width". The body had the proportions and x1.1 but never the widths: torso 2.20 wide = 1.67x head (a live player: 2.42x), so the chest was narrow and the arms sat outside the delts.
+- **Where:** Edit data only (no script change). Vault: `GYM ARC/Art/NorthStar/display_width_9dec/` (plan, before/after front + 3/4, preview after).
+- **Checked:** Play: torso part 3.33 = 2.53x head; the arms hang from the shoulders on the stand and in the shop preview; gauntlets follow.
+- **Don't:** re-place or re-scale the Mannequin by hand; if its build changes, recompute the factors with the WidthFactors formula. Visible delt span (tee + monster arm meshes) is wider than 2.5x head and the visible waist is ~66% of the shoulders: the same as a player at this tier.
+
+## 9 Dec 2026: Winter Yard readable at night (step 0) (v3433)
+- **Decision:** inside the Winter Yard at night only, a soft screen lift (new LocalScript `StarterPlayerScripts.YardNightClient`: its own ColorCorrection "YardNight", Brightness 0.07 / Contrast 0.06 / Saturation 0.08 / tint #F4F1FF, scaled by DayNight.NightAmount and fading in over the last 12 studs of the yard box). Plus warm real light: the 6 yard lamps 0.8/14 -> 1.6/24, a warm NightFill PointLight (#FFDCA8, 1.3, range 30) in LiftRig.SignBoard, and 19 StringGlow PointLights (#FFC680, 0.7, range 12) on the fence's neon bulbs (every 4th section). The yard box is attributes YardBoxCFrame/YardBoxSize on Gym.StarterGym.Xmas.Yard. No owner piece moved.
+- **Reason:** owner MASTER list step 0: "Night in the Winter Yard very dark on screen" (live shot gym_games_play_2026-12-09/gym_arc/ga_gift_timer_frames.jpg).
+- **Where:** Gym.StarterGym.Xmas.Yard (lights, attributes), StarterPlayerScripts.YardNightClient.
+- **Checked:** Play at TestClock 0. At Studio's max quality the yard did NOT look dark; at QualityLevel 4 (phones / auto graphics) it matched the live shot. Before|after at low quality on PC and on iPhone 14: GYM ARC/Art/WinterLegend/yard_night/. Grade on in the yard at midnight (0.07), off outside the yard, off at noon in the yard; no console errors.
+- **Don't:** judge night lighting at Studio's default max quality: drop `settings().Rendering.QualityLevel` to Level04 in Play for the player's view, then put it back (Level21). Never raise global exposure/bloom for this (whites glow).
+
+## 2026-12-10 Plate requirement = the top bar's total EXP; prices x1.5 a tier; PLATE SHOP card only when both are met (plates-vip, v3543)
+**Decision:**
+- Buying plate k needs the coins + `Muscles.ShownTotalExp` (the top bar's number) >= `PlateTiers.TotalGate[k]`: 140K, 210K, 860K, 2M, 3.2M, 4.1M, 5.2M, 6.4M (top-bar units).
+- Prices: free, 100K, 150K, 225K, 340K, 510K, 760K, 1.14M (were x2 a tier, up to 6.4M).
+- Using: an owned tier's 13 steps open as the total climbs from its gate to the next (`PlateTiers.StepNeedExp`), OR the old main-muscle level rule, OR a step lifted once. Nobody loses a step.
+- The top-right PLATE SHOP card / GO TO PLATE SHOP shows only when both the coins and the EXP for the next plate are met.
+**Reason:** owner: "make the plate requirements the strength exp and not just mid chest, and i also think the plate requimrent for exp is too low since the coin requimrent is so high"; owner: the PLATE SHOP card only when both are met. The sim (Calc/plate_gate_total_exp.py) sets each gate at 0.85 x the top-bar EXP of a normal free player when the new coin price arrives. EXP comes 3-24% before the coins (was 0-2,000+ min before).
+**Where:**
+- `Config.PlateTiers`: prices, TotalGate, TotalOf, BuyNeedExp, StepNeedExp, Access, CanBuy (an owned tier always passes).
+- `Config.Machines`: `plates` may be `PlateTiers.Access(data)` = { owned, total }; MaxStep's total rule.
+- Callers that now pass Access: MachineService, Gains, MaxOut, MachineClient (inline, it's at the 200-local limit), PlateRack, ProgressClient, MachineSignsClient, PlateForgeUI.
+- Shop texts: PumpShopClient, PlayerData, PlateForgeUI.
+- NextGoalClient: the card.
+**Checked:** compile check (loadstring) on every script that reads PlateTiers or Machines: 0 errors. No Play test (owner rule, 10 Dec).
+**Don't:** gate plates on one muscle again. Don't re-check a tier the player owns. Players who already paid aren't refunded.
+
+## 2026-12-09 Lift HUD v3: STOP top-left, plates in one bottom strip, offers bottom-left (ui-polish, v3383)
+**Decision:** while lifting, STOP (Kit "Quiet" button, still says STOP) + EXERCISE sit top-left under the top bar; Space / ButtonB also leave (same Leave remote, jump sunk only while seated). REP / PUMP / weight card / RECORD LIFT stay bottom-right at today's sizes, 16 px from the edges. The plate rack is ONE strip on REP's bottom line: REMOVE at its left end, 62-unit plate chips, sideways scroll (a cut chip at the end + the gold scrollbar say there's more), a small pop on tap, the kit x-count tag, the locked "need" tag shrinks to the chip. AUTO REP + the 2X EXP slab sit bottom-left (they're part of the machine HUD, so only while seated: never on the thumbstick). The low-stamina bar rises above the strip; the tutorial's GO button clears it (CoachDialog.BottomClear); the camera nudge is 12% (the strip isn't a wall).
+**Reason:** owner rejected v3365 ("this is so bad. we should put stop button at left side and check other game designs"). The study of 6 top gym games (`Research/2026-12-09 On-machine HUD study (right column).md` + gym-games-study's real-play sheet) showed: nobody puts stop next to the tap spot, plates are one strip (bottom row or edge column), no tall panel mid-view, the centre ~40% stays clear. Founder approved the v3 mock + option 1b (no loud red stop, Space to leave).
+**Where:** ReplicatedStorage.Shared.UI.MachineHud (measure edge, placePanel places STOP/EXERCISE/AUTO/boost), PlateRack (strip build + place + HintCard on X), HudBottom (raise), CoachDialog.BottomClear, StarterPlayerScripts.LiftFramingClient (Space/ButtonB leave, MAX_SHARE 0.12), Kit size() (TextStroke nil-check x2: flat slabs drop it, so size() used to stop and the 2X EXP slab was mis-laid).
+**Checked:** Play, FreshPlayer: bench, squat rack, leg press, dumbbell curl, treadmill on PC 1354x801; bench at 844x390 + 667x375 (phone layout); fresh save and a late save (8 tiers = 12 plates, strip scrolled to 240 LB); Space leaves cleanly and jumps again after; no overlaps (script check), console clean. Shots: `Art/UIPolish/machine_column_9dec/built_v3/`.
+**Note:** Kit "Quiet" is the game's blue secondary button (no dark variant exists; unknown names fall back to blue).
+**Don't:** put STOP next to REP again; make the plates a tall column; put new pieces in the bottom strip's band or the top-left STOP spot without moving them; add a set-summary popup on leaving (founder: no, stacked popups).
+
+## 2026-12-09 Held dumbbells never skin-coloured; EXP follows the weight on the bar (plates-vip, v3367)
+**Decision 1:** a held dumbbell's heads are always polished black steel (Metal + GA_Chrome). A plate-tier weight shows its tier only on a wider coloured ring (0.07) and the number's ink, never on the whole head.
+**Reason:** owner: "dumbbells randomly become brown when i train alot". Cause (checked in Edit): MachineService `dumbbellModel` painted both heads in the plate tier's colour. Bronze (101-113 lb) is tan, so on a tan arm it read as skin; it showed up once growth unlocked the forged steps. The skin/tint code (MuscleRig skinPass, LimbStages tint) never touches held items.
+**Decision 2:** a rep at the real weight just under your max step pays the max step's EXP x weight / max weight (make-the-plates' c304aac4 proposal).
+**Reason:** after real-weights-only (v3359) the plate phase paid 13% less on average (up to 36%).
+**Where:** `ServerScriptService.Server.MachineService` dumbbellModel; `Config.Machines` new `MaxStep` (UsableTier = RealTier(MaxStep)); `Config.Gains.PerRep` (stepGains). The client previews call the same PerRep.
+**Checked:** in Play: held 100 lb and 110 lb (Bronze), three tier-ups (muscle 20M / 80M / 300M), reps, then a respawn: heads 24242a Metal every time, ring bronze. EXP share over all 113 machines: all steps 0.889 to 0.984, plate steps 0.867 to 0.981. DB curl max 103 lifting 100 went from 0.862 to 0.971. Worst: KegToss@23 0.652, which is its real weight share. No errors in the log.
+**Don't:** paint a whole held dumbbell head in a tier colour again. Don't pay a light load picked on purpose the max step's EXP (only the snap gap gets the share).
+
+## 2026-12-09 — Weights are real weights only: no 101 / 102 / 103 lb steps (v3359)
+- **Decision:** One rule decides a real weight: `Machines.IsReal` / `Machines.RealTier` (Config.Machines). Bars and sleds = bar + plate pairs ((weight − bar) a multiple of 10). Dumbbells, stacks, belt plates and strongman = multiples of 5. Treadmill = all speeds. `UsableTier`, `OverTier` and `LiftTier` return only real steps. The server's `selectTier` rejects non-real steps. A client SelectTier on a bar is ignored: plates (Loadout) set a bar's weight, snapped to a real step. Old saves with an odd pick or record snap down on enter. Client: - / + do nothing on bars; elsewhere they jump between real weights. The viewed weight and the goal line ("Train X to lift N") are always real. PlateRack `snap` / `StepOf` are real too.
+- **Reason:** Owner (9 Dec): "the old system of the weight is still there, i can still go to 101,102,103,104 lbs. i told u to remove it completely". The plate-tier steps (+1.25%: 101, 102 ... / bars 459, 463 ...) were pickable with - / + and SelectTier.
+- **Where:** ReplicatedStorage.Shared.Config.Machines, ServerScriptService.Server.MachineService (selectTier, SelectTier action, Loadout, enter), ReplicatedStorage.Shared.UI.PlateRack, StarterPlayerScripts.MachineClient (stepTier, select, refreshTier). Map of all 15 paths: `2026-12-09 Weight = plates only.md`.
+- **Checked:** Play (phone HUD layout). Dumbbell curl: + goes 100 → 105 → 110; firing SelectTier for 101-104 is rejected (stays 105), 100 is accepted. Flat bench / squat / leg press: - / + hidden; SelectTier for 317-321 / 459-471 and MaxWeight stay at the plate load (315 / 455 / 455); LOAD BEST 315, goal 325. Pull-up bar: SelectTier for +101-104 rejected, goal "lift 105". Shots: `Screenshots/2026-12-09 weight plates only/`.
+- **Don't:** add a weight step that isn't IsReal to any picker, goal or toast. The plate-tier steps stay only as EXP steps (their EXP numbers belong to gym-arc-make-the-plates). Between two real weights you lift the lower one, so gains are a little lower in that gap.
+
+## 2026-12-09 Christmas Pass capstones show the item, not a stat icon
+- **Decision:** Frost Grip (free lvl 40) and Christmas Crown (premium lvl 40) each get their own item icon: a frosted gym glove gripping a dumbbell (ice blue) and a gold crown with a fur band, holly and ornament tips (warm gold). Before, they showed a bicep and a trophy.
+- **Reason:** owner, 9 Dec: the bicep and trophy are generic stat icons and don't show the item. A named reward should show its item.
+- **Where:** `XmasPassClient` rewardArt (GRIP_IMAGE 81239316871661, CROWN_IMAGE 102485338284122). Art in `Art/PassCapIcons` (Gemini, styled on the coins, DNA and shakes art, same fade cut). Uploaded from the alt. Saved v3347, not published.
+- **Checked:** both load in Play at the 844x390 phone size (`Screenshots/2026-12-09 christmas pass/after_capstone_icons_phone_844x390.jpg`). Every other pass reward already uses its own item or product art.
+- **Don't:** use Icon3D stat icons for a named reward. Don't make the crown a plain gold crown (it would read as the VIP crown).
+
+## 9 Dec 2026: Pass polish (no label plates, tight track) + top tiles step aside by rank into MENU (v3338, payer-conversion slot 14)
+- **Decision:**
+  - **Pass reward tiles:**
+    - Kit.RewardTile's white "Pill" plate is destroyed in the Pass (it was code-drawn and always showed, empty or not).
+    - The count or name is plain white text with a dark outline over the tile bottom (TextScaled, max 20; names wrap over two lines, max 14).
+    - Tiles are 84 px (were 62) and columns 92 px.
+    - FREE sits at the top of the track and PREMIUM just above the scroll bar, with the spine centred between them, so there is no empty band.
+  - **Top tiles:**
+    - Tiles step aside by rank (PILLS `aside`): TOP 1, XMAS 2, SHOW 3, PASS 4. DAILY and SETTINGS never step aside.
+    - TOP, XMAS and PASS get a copy in the MENU drawer (`More<id>`, SideMenu.Add, the same tap, the same dot), shown only while the top tile is aside.
+    - makeRoom re-hides a stepped-aside tile if its own script shows it again. XmasPassClient's 1 s loop was undoing the step-aside.
+- **Reason:** founder slots 12b and 14 (Owner eye: white tabs are banned label plates, the gap under FREE, "Gingerbre..."; PASS must keep its slot on small phones).
+- **Where:**
+  - StarterPlayerScripts.XmasPassClient, ReplicatedStorage.Shared.UI.TopBar.
+  - Patches: `Monetization/patches/xpass/XmasPassClient.lua` (apply files rebuilt), `2026-12-09 topbar tiles into menu.lua`.
+- **Checked:**
+  - Play PC and TestPhoneSize 844x390 shots, with "Gingerbread" whole.
+  - Tile row squeezed to the right edge of an 844 and a 667 screen against the real left pills (music pill hidden at 667, as a phone does). At 844: TOP and XMAS aside, both in MENU, and the MENU TOP opens the Leaderboard. At 667: PASS, DAILY and SETTINGS are clear of the EXP pill.
+  - PASS visible in 0/60 samples while aside (no flicker).
+  - Shots: `Screenshots/2026-12-09 christmas pass/` (before_* / after_*).
+- **Not checked:**
+  - Real 1920x1080 or ultrawide: the Studio viewport is 1354 wide. Wider screens only add room, so nothing steps aside there (same as the 1354 shot).
+  - Studio's device emulator was not used.
+  - The XMAS window is gated during a fresh player's tutorial, so XMAS from MENU wasn't opened; TOP was.
+- **Don't:**
+  - Bring back the RewardTile plate in the Pass.
+  - Hide PASS before TOP or XMAS.
+  - Set a top tile's Visible without checking `SteppedAside`.
+
+## 9 Dec 2026: pass quests tested for real; GO TRAIN under windows; top tiles step aside on phone (v3333, payer-conversion slot 12)
+- **Decision:**
+  - **Quest rollover test:** Studio-only hooks in XmasPassService (`TestXPassQuest` puts a quest in a slot, `TestXPassEvent` fires the real GameEvents / AdventService.AddCanes inside the game). Every quest kind (reps, group reps, 2 groups, canes, arm wrestle, posing, LIFT-OFF, LIFT-OFF top 3) finished, paid once and was replaced. The daily x2 (present + 150 reps) paid +50 once; reps after that paid nothing.
+  - **GO TRAIN:** on a machine its gui is DisplayOrder 30 (over the machine HUD). It now drops to 5 while `Kit.ModalOpen()` (checked every frame), so it sits under every window (ProgressClient).
+  - **Top tiles:** TopBar makeRoom let only 2 tiles step aside; with PASS the row is 5-6 tiles, so on a 667 px phone TOP/PASS drew under the EXP pill. Now any tile left of DAILY may step aside, leftmost first. Tile LayoutOrder = order x10 (PASS's 1.5 was cut to 1 and tied with XMAS).
+- **Reason:** founder slot 12; clean-vibey's a06 phone shot (`Screenshots/2026-12-09 clean and vibey/s11_BUG_tiles_under_exp_phone.jpg`).
+- **Where:** Server.XmasPassService (hooks), StarterPlayerScripts.ProgressClient, ReplicatedStorage.Shared.UI.TopBar. Patches: `Monetization/patches/2026-12-09 gotrain under windows.lua`, `2026-12-09 topbar tiles step aside.lua`, `xpass/` (apply file rebuilt with the hooks).
+- **Checked:** Play: quest log above (end 195.5 points, all correct). GO TRAIN under the Pass and Quests windows while on a machine (shots). Store and Trainers are Kit.Modals too, so the same check covers them (the menu bar slides off-screen on a machine, so they couldn't be clicked there). Row squeezed next to the left pills: TOP and XMAS stepped aside, PASS/DAILY/SETTINGS clear. Shots in `Screenshots/2026-12-09 christmas pass/`.
+- **Don't:** don't raise GO TRAIN over windows again; don't cap the stepped-aside tiles at a number (the row grows with events); the "module copy" seen from MCP is the tool's own VM, not a live bug: test with workspace attributes, not by firing modules from MCP.
+
+## 9 Dec 2026: CHRISTMAS PASS, 40 levels from playing, Premium 399 with the Holiday Pass folded in (v3326, payer-conversion)
+- **Decision:** The owner said "Yes, build it". This is a season pass for the Christmas event (Config/XmasPass, Server.XmasPassService, StarterPlayerScripts.XmasPassClient).
+  - **Levels and points:** 40 levels, cost 33 +3.3 per level (3,734 points in all). Points come only from play: 4 rolling quests from our own systems (reps, muscle groups, candy canes, arm wrestling, LIFT-OFF, posing), one free SWAP every 10 min, a daily x2 challenge (open today's present + 150 reps = 50 points), and 1 point per 10 canes earned (not canes from the pass, purchases or refunds).
+  - **Rows:** the free row is worth having on its own: coins, supplements, canes, DNA, Shakes, the Gingerbread skin at 20, and FROST GRIP (+10% EXP forever) at 40. The premium row has more of each plus the Santa Hat, Frost Scarf and Candy Cane Aura, and the CHRISTMAS CROWN (+20% EXP forever) at 40.
+  - **Robux:** Premium 399, and Holiday Pass owners have it automatically. Skips: +1 level 49, +5 levels 199. No titles, no crates, no paid swaps.
+  - **Dates and entry:** it ends with the event (Advent.EndsAt); levels you reached stay claimable after. The only entry is the green PASS tile on the top bar (dot when something is ready). It never opens by itself.
+- **Reason:** It's the Winter Arc pattern adapted to our game, as the owner approved. The pace comes from `Calc/revenue/xpass_pace_sim.py`: a daily ~20 min player finishes on about day 22 of 28 for free.
+- **Where:**
+  - Config/XmasPass;
+  - XmasPassService;
+  - XmasPassClient;
+  - Main (OPTIONAL_SERVICES);
+  - Config/Monetization: XPass_Premium / XPass_Skip1 / XPass_Skip5, with id nil, so their buttons stay hidden until the ids are filled in;
+  - MonetizationService (`product.xpass` -> Grant);
+  - AdventService: fires "Canes" and "AdventOpened" (not for restored days), and exports PayReward;
+  - MaxOutService: fires "LiftOffPlaced" with the place;
+  - TopBar PILLS XPass.
+  - Patch and one-shot installer: `Monetization/patches/xpass/` (`make_apply.py` builds `apply_xpass.lua`, which checks every anchor and compiles before it writes).
+- **Checked (Play, TestExisting temp data):**
+  - real reps: daily reps counted, canes moved both cane quests (+0.5 points per 5 canes), and a "30 reps on BACK" quest ignored chest reps;
+  - SWAP replaced a quest and started the 10:00 timer;
+  - TestReceipt key=XPass_Skip1 / Skip5 took the player to levels 2 and 7 (248 points = the exact level-7 total);
+  - CLAIM ALL on the free row paid exactly (+1,500 coins, +35 canes, Shake x2, Gains, Stamina) and its canes gave no points;
+  - the Pass_HolidayPass attribute gave PREMIUM ON with the locks gone, and the premium row paid exactly;
+  - at level 40 both rows claimed, all 4 shop items unlocked, and XPassCap = +30%;
+  - PC and phone 844x390 shots look clean.
+  - **Not checked:** quest completion and rollover. The code is written (it pays and rolls the slot); real canes come slowly, and a server-context GameEvents.Fire goes to a separate module copy. No side-by-side with the Store either, because a new test player can't open it; it uses the same Kit.Modal.
+- **Don't:**
+  - Don't sell points or swaps.
+  - Don't add random rewards.
+  - Don't fix a slow pace by selling skips: lower `XmasPass.Cost`.
+  - The modal height includes its header (body = H - 60). The track scroll waits for the open tween.
+
+## 9 Dec 2026: LIFT BOOST, 2X EXP 15 MIN for 15 R$ on the lift panel (v3312, payer-conversion)
+- **Decision:** A gold kit slab "2X EXP 15 MIN (R$15)" sits between AUTO REP and PUMP while lifting (MachineHud `LiftBoost`, logic in MachineClient). Dev product `LiftBoost2x` id 3741764895 starts the existing Whey Isolate boost (+100% EXP, 15 min). A second buy adds 15 min, capped at 60 (Boosts.Max). While it runs, the slab shows the time left ("2X EXP 27:08"); at the cap it shows only the time, with no price, and a tap does nothing. It is hidden in the tutorial and in a new player's first 3 min (`Monetization.LiftBoost.hideFirstSeconds`). It's only this button: never a popup or card.
+- **Reason:** The owner, via the founder, asked for a "cheap boost on the lift panel" (Winter Arc sells MEGA PUMP 9 R$ on its plate panel). The price comes from `Calc/revenue/lift_boost_sim.py`: 15 lands near 25's Robux and takes less from the 25 R$ Gains Supplement, while 9 converts only slightly better.
+- **Where:** Config/Monetization (product + `Monetization.LiftBoost`), UI/MachineHud (slab, `BoostHeight` 34, its room in pumpTop), MachineClient (show rules, text, tap). Patch: `Monetization/patches/2026-12-09 lift boost.lua`.
+- **Checked:** Play (TestExisting = temp data):
+  - hidden at 27 s and while lifting in the first 3 min, then shown;
+  - TestReceipt id 3741764895: Item_WheyIsolate = +15:00, a second buy = +30:00 (exactly +900 s), 4 buys = 57 min with the price gone;
+  - the boosts row counts down with the slab;
+  - PC and phone 844x390 shots: clear gaps above and below.
+  - The real Roblox purchase dialog was not opened, but receipts go through the real processReceipt.
+- **Don't:** Don't put the slab in the first minutes or the tutorial. Don't add a popup for it. MachineClient has no top-level `Monetization` local, so the block requires its own copy (the first apply crashed with "index nil with 'LiftBoost'").
+
+## 9 Dec 2026: Boss challenge card v3: lit live bust, YOU vs HIM, red kit button + X (v3307)
+- **Decision:** The call-out card that opens when a boss comes to you (StoryClient `StoryChallenge`) is rebuilt as a rival card.
+  - **Portrait:** the boss's own body, live in a ViewportFrame. Warm key light from the upper left, cool fill, a cool rim from a flat white silhouette copy just behind it (tinted #8FE6FF), and a warm SoftGlow behind his head. A 3/4 hero angle that sways slowly. He sits in the kit "well" and leans out of the card's top. Framing is based on the head size, so giant bosses still read as a bust.
+  - **Text:** "CHAPTER n · TITLE" in plain text, then the name big, then his line in gold. Benny's line is "Big now? Prove it!"; other bosses use their prematch line.
+  - **Power row:** YOU vs HIM numbers. The server's own Card reply is fetched quietly (`quietCardFor`), so they match his StoryCard. You show green when ahead.
+  - **Buttons:** ONE red `Kit.Button` "ARM WRESTLE", 166 wide, with our drawn arm-wrestle art (`UI.BoostIcons.arm_wrestle`). The kit's red `Kit.CloseButton` says no: he walks back, no match, and his table card still opens later.
+  - **Taps and gamepad:** any tap outside the X still means yes, as before. Gamepad: B means no.
+  - **Studio test hook:** `Workspace.TestCallout = <boss id>`.
+- **Reason:** Owner, 9 Dec: "this look ugly btw". The old card had a flat unlit default-avatar tile in a plain square, a code-drawn CHALLENGE pill over it, a stretched gold slab with an emoji-like biceps, and a big empty dark area.
+- **Where:** StarterPlayerScripts.StoryClient: the call-out block (setBust, setChallenger, setChallengePowers), the bennyComesToYou wait loop, the Card reply branch, and the TestCallout hook. Shots are in `Research/challenge_card_v3_2026-12-09/` (old_vs_new.jpg, new_benny_pc/phone, new_coral_pc).
+- **Checked:** Play with a fresh profile.
+  - Benny on PC and on phone (844x390): numbers 60 vs 18.
+  - Coral: 60 vs 37, her own body and chapter.
+  - The X closes the card with no match and the camera comes back.
+  - ARM WRESTLE starts the match.
+- **Don't:** Never go back to the drawn flat tile or a code-drawn tag on this card. Never use an emoji or a biceps icon on the main action. Never let the button stretch to the card's edge.
+
+## 8 Dec 2026: Arm-wrestle camera stays close, above the floor and inside the room for every opponent; GO TO waits for the floor (v3281)
+- **Decision:** The story arm-wrestle cameras (Benny's walk-up, the call-out shot, the match camera) aim at the opponent's upper chest. Each one casts a ray from the target to the camera and stops 1.2 studs in front of any wall or floor it hits. It never goes below the table top or below the floor (+1.5). Boss height is capped at 4 to 14 studs. NPC accessory handles with no weld are welded to the head when the boss spawns. Normal tables (SocialClient) cap the zoom at 22 instead of 40. `GuidePath.Teleport` (every GO TO, boss and TRAIN teleports) anchors the body and calls `RequestStreamAroundAsync`. It waits up to 4 s for a floor under the player before letting go.
+- **Reason:** Owner: the camera pointed at the ground at "ARM WRESTLE BENNY". It flew outside the building in the Benny and Coral matches, and went underground at BEAT CORAL with the Beach Gym not loaded. Root cause: Benny's MessyHair was not welded and fell, so `GetExtentsSize` read 134 studs. Every camera was sized from that number.
+- **Where:** StoryClient (bennyComesToYou, startMatch `inside()` + floor clamp, shot() `above()`, spawnBully accessory weld), SocialClient (zoom cap 22), ReplicatedStorage.Shared.UI.GuidePath (Teleport stream wait). Shots are in `Research/armwrestle_camera_2026-12-08/`.
+- **Checked:** Fresh profile in Play, real flow (GO TO, then the card, then the ARM WRESTLE button). Furthest the camera got from the table, and lowest it got above the table top:
+  - Benny: 18.6 studs, 4.3 above.
+  - Coral: 19.7 studs, 2.3 above. The Beach Gym was loaded after GO TO from the Starter Gym, and the body did not fall.
+  - Dante: 17.4 studs, 4.2 above, phone UI.
+  - Hank and the bosses after him use the same startMatch code and the height cap. They were not played.
+  - Normal tables and player vs player: zoom capped at 22 by code, not measured (player vs player needs two players).
+- **Don't:** Never size a camera from `GetExtentsSize` without a clamp. Never move a story camera without the wall/floor ray. Never teleport without waiting for the floor to stream in.
+- **Follow-ups (not fixed):** A free trainer roll can open during a story match: its card is hidden, but `Lighting.RollBlur` blurs the whole match. Coral's card says "His strength".
+
+## 8 Dec 2026: North Star aura + gauntlets are EXCLUSIVE, and owned limiteds show in ITEMS (v3232)
+- Owner: "make NORTH STAR aura EXCLUSIVE and also NORTH STAR GAUNTLETS to EXCLUSIVE and also i cant see them in items."
+- New rarity **Exclusive** (Theme.RarityColor, peppermint red #FF4A5C), ranked above Mythic (Theme.RarityRank). Only for numbered limiteds: Config/Limiteds `rarity`, Config/Auras NorthStar rarity + short.
+- Store: the badge, hero tag, feature-card tag and status word read EXCLUSIVE (the art pieces are unchanged; the old stand board reads EXCLUSIVE AURA). "Only a set number" lines still say LIMITED, because that is how scarce it is, not its rarity.
+- ITEMS > GEAR now starts with the limiteds you own (GearPanel limitedCard: icon, name, EXCLUSIVE #copy, perk). The aura card has EQUIP / TAKE OFF. The gauntlets card has a SHOW toggle (settings.show<key>; PlayerData accepts it for each `gear` limited; CosmeticService rebuilds the body). Icons: aura 89193051116794, gauntlets 107958933394412.
+- Studio-only test hook ServerStorage.LimitedTest (grant / clear). It refuses real saves and never spends Robux.
+
 ## 8 Dec 2026: Season titles only inside their own window; Snow Plow tied to the Christmas event (v3193)
 - **Decision:** a season title and its Roblox badge are only earnable inside that season's window (`Config.Seasons.TitleOpen`). Pumpkin Spice = 15 Oct - 2 Nov, Beach Ready = 15 Jun - 31 Aug, Snow Plow = the Christmas event's window (`Config.Advent.Active`: 5 Dec 15:00 UTC - 7 Jan). Reps count for every open season (`SeasonService.OnRep`), not only the decor season; the join backfill (`TitleService.badgesOf`) skips a season badge outside its window. Badges already given are kept.
 - **Reason:** owner, 8 Dec: "and also snow plow badge too. and rn people still getting the pumpkin spice badge". The Halloween badge was made 4 Nov (after Halloween) and the join backfill handed it to every October lifter who came back, so it was still being awarded in December. The Snow Plow badge already exists and is enabled (3688527356350291); nothing was created.
@@ -53,6 +558,27 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Where:** StarterPlayerScripts MachineSignsClient, OverheadTitleClient, LiftRankClient, OwnTagClient, BoostsClient, TrainerFollowClient; Server MirrorService; Shared.UI UIBus, TitanPreview; ServerStorage. Full list: [[2026-12-07 Overlapping systems audit]].
 - **Checked:** Play: join, gym, Leg Press reps, Store, street, 0 game errors; 715 scripts compile; saved v3056, not published. Phone size not checked (MCP can't fake touch).
 - **Don't:** keep backups of whole systems in ServerStorage longer than a few days (delete after the change is approved). Don't build a UI piece and hide it under a newer one: remove the old one. A hidden sign/billboard must not let go of its target each frame.
+
+## 2026-12-09 — No award pills over heads; idle bars on Best (v3277)
+- **Decision:** Removed the LIFT-OFF CHAMP pill (MaxOutWorldClient `updateCrown` + the server's `LiftOffCrown` attribute) and the TITAN pill (`TitanMode.Tag` now returns nil and clears old ones). Kept: NameTag, Nameplate (name), RankTag "OLYMPIAN · TOP n" (the one title line, plain outlined text), TopRankCrown (3D), RivalTag on NPCs, MaxOutPop (short LIFTED!/FAILED! pop, goes with the RECORD LIFT removal later). OverheadTitleClient restacks only the tags that exist, so no gaps. Idle barbells draw their plates with `PlateLook.Best` (PlateClient), not `Split`.
+- **Reason:** Owner (9 Dec): "remove things like LIFT OFF CHAMP"; the title line + name is enough. Idle bars must show the same plate maths as the live card.
+- **Where:** ServerScriptService.Server.MaxOutService, StarterPlayerScripts.MaxOutWorldClient, ReplicatedStorage.Shared.VFX.TitanMode, StarterPlayerScripts.PlateClient.
+- **Checked:** Live (tutorial-done profile, phone HUD): LOAD BEST squat 455 / deadlift 455 / row 315 / OHP 315, all plate-made, goal = next plate total. Forced 565 on OHP through the server Loadout: "Too heavy! Max 405 LB, take plates off". LIFT-OFF win sent with LiftOffCrown set: head shows only name + ROOKIE title. LIFT-OFF prizes code unchanged. Shots: `Screenshots/2026-12-09 barbells live/`. Only one player in solo Play, so the heads shot shows one player beside an NPC.
+- **Don't:** bring back any pill/plate over heads for awards; use a toast or the podium card.
+
+## 2026-12-08 — Barbell weights = plates only (v3265)
+- **Decision:** on barbells every number is a load your own plates make. `PlateLook.Best(bar, cap, owned)` (biggest owned plate first, both sides equal, sleeve fit) is the one rule: LOAD BEST loads it for your working max (PlateRack.ApplyBest), the zone MAX, the TOO HEAVY "Max N" and the goal line ("Train CHEST to lift <next load plates make> LB") use it, the NEW WEIGHT popup only fires when your plates make a heavier load. The server's Loadout handler drops unowned forged plates and sets the lifting step to the heaviest step <= the plates' total (the old 116-step ladder only picks gains under the hood).
+- **Reason:** owner on live: LOAD BEST gave 337 with no plates; "Train CHEST to lift 341 lb" — old continuous ladder mixed with the plate system.
+- **Where:** Shared.PlateLook (Best, TotalOf), Shared.UI.PlateRack (fromWeight, ApplyBest, BestTotal/BestStep/StepOf, MAX), MachineClient (bars.rack/bars.plateWeight in `bars`: the script is at Luau's 200-local limit), MachineService Loadout.
+- **Checked:** fresh player 45 LB, goal 65; bronze player max 341 -> LOAD BEST 335 (100+45/side), goal 345; REMOVE x3 -> 245 then LOAD BEST -> back; 12,654 logic checks (all barbell machines x plate tiers x steps: plate-made, fits, <= max); 0 errors. Not live-tested on squat/deadlift (fresh Studio profile was in its tutorial) and TOO HEAVY text not forced live.
+- **Don't:** show `tiers[i].weight` for a barbell anywhere; add top-level locals to MachineClient (200 limit).
+
+## 2026-12-08 — Empty barbell keeps its sleeves (v3262)
+- **Decision:** sleeves, collars and end caps are part of the bar: PlateClient draws them on every barbell even with no plates (`wanted()` keeps an empty list for plateKind "Bar"; far LOD = plain `FarSleeve`; no clamp on an empty bar).
+- **Reason:** owner on live v3244: an empty bar had no sleeve ends; they only appeared after one plate.
+- **Where:** StarterPlayerScripts.PlateClient (wanted + build). MachineClient still carries the whole Plates folder in reps.
+- **Checked:** empty / 1 plate / 12 plates / back to empty live on VIP FlatBench; empty Golden Era Deadlift rests on its blocks; all 76 barbells in range keep sleeves when empty; 0 warnings. Shots: `Screenshots/2026-12-08 empty bar sleeves/`.
+- **Don't:** go back to `if #list == 0 then return nil end` for bars.
 
 ## 2026-12-08 PLATES tab cards: one weight label (the title), no pill; requirement rows get drawn icons (v3141)
 - **Decision:** the plate cards and the big preview draw the plate without the "45 LB" pill (`PlateArt.Draw(..., { number = false })`); card plates 42 -> 48 px. The plate rack keeps its pill (its only weight label), but the pill lost its hand-rolled UIStroke (Kit.Badge is the frame; it was a double outline). REQUIREMENTS rows: the font "✓" / "•" glyphs became drawn kit icons (green check when met, grey lock when not).
@@ -3657,3 +4183,1538 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
 - **Where:** Art/NorthStarStand/icons_gl/aura_gemini_v1.png (1024) + icon_aura_512_v2.png. Gemini refused when the other game's images and name were attached; it worked with only our own refs.
 - **Checked:** Edit close-up `Art/NorthStarStand/play/gl_icons_8dec/`. Saved v3223.
 - **Don't:** attach the other game's art to Gemini prompts (refusal).
+
+## 2026-12-08 Lighting + sound pass (worker lighting-sound, saved v3226, NOT published)
+- **Decision 1 (lighting):** GymMoodClient's Starter Gym box now runs to z -126 (was -89), so the back hall (North Star stand, dumbbell windows, showroom) gets the gym's look. Inside the Starter Gym + back hall: haze thinned (Atmosphere Density 0.2 / Haze 0.6, as in the Pro Gym), contrast +0.06, saturation +0.06, tint #FBFCFF, indoor fill (Ambient) 149,157,179. Exposure unchanged (+0.55 mood). Nothing in the Lighting service changed. Outdoor zones, Pro, Powerlifting, Strongman untouched.
+- **Reason:** owner: "fix the game lighting". Measured in Play: the back hall had exposure -0.25 vs +0.30 in the front hall and the town's full haze (density 0.37, haze 1.4), so it read dim/brown and its windows looked foggy (owner shot dumbbell_window_fog). Gym League's stand reads because the room is bright and neutral and the stand's own colour light pops; ours sat in a dim warm room.
+- **Where:** StarterPlayerScripts.GymMoodClient (backup ServerStorage.LightingBackups.GymMoodClient_preBackHall_2026-12-08). Shots: `Screenshots/lighting_2026-12-08/` (pair_*.jpg).
+- **Checked:** Play: back hall exposure 0.30, density 0.20, haze 0.60; phone grade (PhoneGrade) 0.15; before/after at spawn hall, North Star stand, back hall dumbbells, Coach Dex; 0 script errors.
+- **Don't:** build a new room past a mood box without growing the box; raise exposure for this (owner 29 Nov "too bright").
+- **Decision 2 (sound levels):** 28 outliers re-levelled in Config.Sounds (10 too loud lowered: Clank, PlateDrop, GeneticsClank, CourtDunk/Shot/Swoosh, HofFirework, HofSoulDive/Wind, StoneThud; 18 too quiet raised: AirHorn, HofFanfare/Cheer/Choir/DrumRoll/Riser, StoryVictory, GeneticsDrumRoll, PlateSlide, CourtBlock/Cheer/Whistle/Ooh, HofSoulBreath/Shimmer, SkateGrind, SpotPayout, MirrorOpen).
+- **Reason:** owner: "some things have sfx but too quiet or too loud". Measured in Play one clip at a time (PlaybackLoudness peak x Volume x group), judged against the median of its kind.
+- **Where:** ReplicatedStorage.Shared.Config.Sounds (backup ServerStorage.SoundBackups.Sounds_pre8Dec); table `Audio/sound_table_2026-12-08.md`.
+- **Decision 3 (one volume system):** Shared.Audio GROUP_VOLUME is the one mix table: Gameplay (SFX) 0.9, UI 0.55, Music 0.22, Ambience 0.75 (new), AlterFX 0.9. The Gem Mine room loops + cart wheels moved to SoundService.Ambience (volume x1.2, same level).
+- **Decision 4 (missing SFX):** the treadmill was silent (TreadmillLoop / TreadmillStep empty). Filled with our own synthesised clips (belt whir loop 81851406992524; footfalls 120528244186806, 117988766608861, 84848465976663; group 33151111; `Audio/treadmill_2026-12-08/make_treadmill.py`). Fish Audio not used: the account is Free tier (non-commercial).
+- **Checked:** Config.Sounds requires fine in Play, Ambience group live, 0 script errors. Treadmill clips were still in Roblox review at save time (they play once approved).
+- **Don't:** re-level a sound by guess; batch-measure clips at once (wrong numbers).
+
+### 2026-12-08 Coach Dex shop detail pass (worker dex-shop, v3228)
+- **Decision:** fill the shop with modelled detail (Gemini sheet + Blender pack) and our own assets: mixed shelves + price rails, COLD DRINKS sign, menu board with real Config prices, counter logo/kick plate/case/clutter, gear pegboard, plate pegboard with weight rails, kettlebells. Dex's floating name tag turned off.
+- **Reason:** owner on the close-up: "there no details here". The tag overlapped the jars and the COACH DEX sign already names him.
+- **Where:** Workspace...CoachDexShop.Stock (Detail, JarWall, PriceTags, CounterTop, Gear, Plates); backup RemodelBackup.DexShop_8Dec; files `Art/CoachDexShop/detail/`.
+- **Checked:** Play at the owner's angle, 15 and 30 studs (Santa hat on, no overlap, menu loads); front-ray gate 0 back-facing; silhouette gate.
+- **Don't:** place anything at world x>26.5 behind the counter (window opening) or on the counter's left end (owner's SignIn clipboard).
+
+### 2026-12-08 Leaderstats +10%, hotbar max 9 slots (worker ui-polish, v3230)
+- **Decision:** (1) the player list (LeaderboardClient) scales everything by 1.1 after the phone floor: phone 0.93 -> 1.03 (382 px wide), PC 1354x801 0.78 -> 0.86. (2) The hotbar (HotbarClient) shows at most 9 slots, keys 1-9. The rule for which 9: the shake first, then the order you equipped them. The item in your hand always shows: when it is past 9 it takes slot 9 while held, and slot 9 goes back after. Extras stay in the Backpack and in Inventory > Boosts (USE / UNEQUIP there), so nothing is lost. The row's width and the keys count only the slots that show.
+- **Reason:** owner, 8 Dec: "the leaderstats should be 10% bigger. there should be only 9 items in the toolbar" (the shot showed 11 slots).
+- **Where:** LeaderboardClient scaleNow (`return s * 1.1`); HotbarClient MAX_SLOTS / `shown` in render, fitRow, the 1-9 keys.
+- **Checked:** Play with 12 boost tools: 9 visible, keys 1-9; holding the 10th shows it in slot 9, and after you put it away slot 9 returns to the 9th item. The panel at 844x390 touch, 1024x768 and PC, plus a live resize: the panel starts under TopBar.Bottom (58) + 6, the right column hides while it is open, nothing collides. Shots in `Art/UIPolish/shots_8dec_hotbar_lb/`. The "before" is the owner's shot `Art/CoachDexShop/shots/sign_v3_play_5studs.jpg`.
+- **Don't:** raise MAX_SLOTS or reorder by "last held" (keys would shift under the thumb). If Inventory should refuse a 10th EQUIP instead, do it in BoostsPanel (not done).
+
+### 2026-12-08 North Star dragon v5: thick, limbless, tough (worker north-star; asset 85722314303572, installed, saved v3237, NOT published)
+- **Decision:** rebuild the serpent from a new Gemini sheet (`Art/NorthStarDragon/sheet/turnaround_v5.png`).
+  - Body: no limbs; lofted from the sheet's measured side and top profiles, 1.8-1.9x v3's thickness at the neck, with a chest keel swell.
+  - Back and colour: 12 dark-red blade spikes; red bands darken on their lower half; cream belly plates; a gold flame blade tail.
+  - Head: a heavy brow, narrow slanted glowing eyes, an open jaw with fangs, cheek spikes, long swept horns, no whiskers.
+  - v4, which had legs, was dropped.
+- **Reason:**
+  - Owner on v3: "serpent body is too thin and looks like skinny bone ... no shape ... head of an old dragon".
+  - Owner on v4: "dont put legs and hands on the dragon. he still dont look cool or tough".
+- **Where:** `Art/NorthStarDragon/build_dragon_v5.py`, profile_v5.py, run_v5_headless.py, gate/GATE_v5.md; glb `mesh/NorthStarDragon_v5.glb`.
+- **Checked:** IoU vs the sheet: side 0.919 and top 0.902 (v3: 0.69 / 0.55). Renders `gate/v5/r_*.png`; before/after `gate/v5/before_after_side.jpg`. Play shots `gate/v5/play/` (idle, rep, crit). 3,028 tris, 17 parts. v3 backup is ServerStorage.Backups.NorthStarDragon_v3.
+- **Don't:**
+  - add legs, arms or claws;
+  - re-run the v4 legs build;
+  - make the crest a ball (it read as a beach ball);
+  - trust a Gemini sheet's top view without checking it against its side view first (v4's top-view legs sat in another place than its side view's).
+
+### 2026-12-08 Genetics: HUD steps aside + cell numbers one size (worker ui-polish, v3234)
+- **Decision:** (1) The Genetics stage takes the kit's one-window slot (`Kit.TakeScreen` / `Kit.FreeScreen`, like LimitedShop). WindowOpen goes on, so the boost row, hotbar, right column, bottom bar and talent bar step aside (Kit.HudAside) and world prompts hide. All come back on close. (2) The six group cells' words are fixed kit sizes (multiplier 14, group name 12, change 11; the multiplier box is 48x20), with `AllowSmall` on and TextScaled off. They scale only with the screen's UI scale, like the cell.
+- **Reason:** owner, 8 Dec: "when i go to genetics, the boosts frame is still on my screen". The stage is see-through (3D), so lower HUD guis showed through, and Genetics was the only full screen that never set WindowOpen. Owner, same day: "the multiplier texts are small on some resolutions in genetics and big on some resolutions". The kit's text fallback (Kit enforce: under MinTextSize or not fitting turns into TextScaled with a UITextSizeConstraint cap measured ONCE, at whatever screen size it first ran) gave a different size per resolution.
+- **Where:** GeneticsClient `geneScreen` (before open), TakeScreen after `GeneticsVisible:Fire(true)`, FreeScreen after `:Fire(false)`, the size lock after `LOCK.make(group.id, ...)`.
+- **Checked:** Play: Genetics open = WindowOpen true and ActiveBoosts off; KEEP = everything back (boosts, HudBottom, RightColumn roots). Store open = boosts off. Store, Pump Shop / Coach Dex, Trainers, Physique, Items (Inventory) and Christmas are Kit.Modal, and North Star (LimitedShop) is TakeScreen: all on the same lever. Multiplier / name height against the cell at 667x375, 844x390, 1024x768, 1280x720, 1366x768, 1920x1080 and 2560x1440, switched live: 0.24 / 0.21 at every size, never TextScaled. Overall word (Kit.Fit) and DNA token pill unchanged. Test unlock (Guides Genetics need spurts 0) reverted before the save. Shots in `Art/UIPolish/shots_8dec_genetics/`.
+- **Don't:** open a full-screen, non-modal screen without Kit.TakeScreen. Never leave small numbers to the kit fallback inside a scaled card: give them a fixed kit size + AllowSmall.
+
+## 2026-12-08 FPS pass 4: Santa hat refit loop, hidden pulses, decor grid, resting hats (worker fps-lag, saved v3236, NOT published)
+- **Decision:** (1) `NpcSantaHats.fit` marks the hat it swaps out (`Refitting` attribute) and its ChildRemoved watcher ignores that hat. The swap had re-triggered itself every 0.5 s, so the server rebuilt the 8 StoryBullies template hats forever: 176 new instances a second, 10-15 KB/s to every player. (2) `Theme.Pulse` only tweens while the button's screen really shows (every parent Visible + ScreenGui Enabled). (3) `LiftViewClear` checks lens decor by a 16-stud grid around the camera, not all ~2,400 decor parts 10 times a second. (4) `HatWiggleClient` skips bone writes for a hat at rest (idle sway < 0.6°).
+- **Reason:** owner 8 Dec: "players are still lagging in fps". The leak was new with the Christmas hats (v3192). Measured (solo Play): net 9-15 → 0.5-3 KB/s at 8 spots, client heartbeat 2.8 → 2.3 ms, server send 14 → 1.2 kbps, RS re-adds 528/3 s → 0. Table: [[Bugs/GYM ARC - Bug - FPS lag 8 Dec]].
+- **Where:** those 4 scripts (comments "8 Dec, fps pass 4"); backups `ServerStorage.PerfPass_Before8Dec`; vault copy `Art/SantaHat/NpcSantaHats.server.lua` updated.
+- **Checked:** all 4 compile; Play: 0 hat re-adds in 5 s, every bully keeps 1 hat, 16 workspace NPC hats, no console errors; 8 spots before/after; hiding decor/NPCs/UI/particles/post effects each within ±0.5 ms render CPU (ruled out). North Star dragon: 31 MeshParts, ~3.4k tris, 0.18 ms idle / 0.58 rep / 0.42 crit.
+- **Don't:** destroy-and-recreate in a watcher that listens for the same removal without a guard; tween anything every frame without checking the screen shows; scan a whole decor/part list per tick when a grid or distance bucket can do it. Phones already lose world + light shadows (MobilePerfClient / LightShadowsClient): don't spend owner-visible PC shadows for "phone FPS".
+- 2026-12-08 prepublish-playthrough (v3241, not published): new + mid player, 844x390 and 1920x1080, live resize. Fixed: RollNowClient hides the FREE ROLL card once the trainer-roll reveal or a window opens (it sat on top of the reveal); Store CollectionChip moved top-left (it covered the 1ST BUY seal). Open for others: Leg Press camera sits inside the machine frame; STATS body labels draw under the 9-slot hotbar on phone.
+
+## 2026-12-08 Stats labels stay above the bottom HUD; Leg Press camera from the side (ui-polish, saved v3244, NOT published)
+- **Decision:** StatsLabelsClient place(): the labels' bottom limit is the top of every bottom-half HUD piece that shows (Hotbar slots, HudBottom pieces such as the stamina bar; a CanvasGroup faded past 0.95 counts as hidden), scanned 4x a second (place runs every frame). MachineClient frameCamera: pose "LegPress" (LegPress, GemLegPress, ProLegPress) is framed from the side, 35° behind the seat, on the open-room side, out 8 / up 5; turns of 15/30° go toward the back, never toward the sled posts.
+- **Reason:** founder's pre-publish phone playthrough (v3241): the STATS labels drew under the new 9-slot hotbar, and the Leg Press camera sat past the sled looking back through the rails and posts (the machine's own parts are left out of the ray test, so the old pick never saw them).
+- **Where:** StarterPlayerScripts.StatsLabelsClient (place, bottomLimit); StarterPlayerScripts.MachineClient (frameCamera, `legPress`).
+- **Checked:** labels' lowest bottom vs hotbar top at 667x375, 844x390, 1024x768, 1280x720, 1366x768, 1920x1080, 2560x1440, at zoom 5 and 8, plus a forced low-body camera: all clear (e.g. 844x390: 458 vs 541). Leg Press on phone and PC: you, the sled and the plates show, no frame in front. Shots: `GYM ARC/Art/UIPolish/shots_8dec_statslabels_legpress/`.
+- **Don't:** don't add the machine's own parts back to the camera ray test (your own pads always hit); don't put the HUD scan back in every frame. The thin leader lines may still run to a body point behind the hotbar (the labels themselves never do).
+
+## 8 Dec ~14:19 UTC: PUBLISHED v3244 (full Christmas update, main founder session)
+- **Decision:** published v3244 after the pre-publish playthrough (new + mid player, phone 844x390 + PC, live resize) and its two follow-up fixes. Contains every save since v3197 (owner layout) through v3244: stand GL header + icons + EXCLUSIVE + Items, dragon v5, Coach Dex shop + sign, lighting/sound, FPS (Santa hat refit loop), leaderstats +10%, hotbar 9, Genetics HUD hide + text size, Leg Press camera.
+- **Reason:** owner chose "wait for full update"; ads 12-13 Dec need it live first.
+- **Checked:** Studio output "Published ... v3244"; Edit, Test* clear, Xmas switch nil (default).
+- **Don't:** use computer-use `open_application "Roblox Studio"` to focus Studio: it launches a SECOND Studio (start page). Click the existing window instead.
+- **Not done:** no server restart (servers update as they cycle). Founder shift schedule paused by the owner (usage).
+
+## 2026-12-08 Tutorial teaches the plate system (owner: "does the tutorial teach players how to use plate system?")
+- Before: no step taught plates. The server moved the bench up by itself, and a plate tap in the tutorial was silently refused (the deny text sat on a hidden line).
+- Now (v3247, one beat, no new step, Onboarding.Steps untouched): on the Flat Bench during FillBar the Spotlight points at the heaviest plate that fits what you can lift (10 LB at first). The rep card line turns gold: "Add a PLATE: heavier = bigger gains!". It ends when they add a plate, or after 6 s it loads the best weight for them (no added waiting).
+- MachineService: no auto move-up on the tutorial Flat Bench (steps 1-3) only; elsewhere unchanged. TOO HEAVY never fires in the tutorial (noZones).
+- A tutorial plate tap past the max toasts "TOO HEAVY FOR NOW". "Tap +" lines in CoachNotes and Guides now say add a plate.
+- A one-time-a-session toast "NEW PLATES: <name> · get them at Coach Dex's PLATE SHOP" fires when the next plate's EXP gate and price are met (NextGoalClient).
+
+## 2026-12-08 Plates: pattern wraps the rim, x1.05 thick, black + one colour, 100+ photo profile (worker plates, saved v3249, NOT published)
+- **Decision:** All 17 plate meshes (bumper 5-100, forged 100-240) rebuilt: the rim samples the print's pattern ring (twice around, no stretch). Thickness x1.05 (`PlateLook.Thick` 2.4 -> 2.52). Forged prints = black base + ONE colour (gold ink, white on 140). Forged 100+ use the photo profile measured by Gemini (`Art/Plates/bumper_measure_8dec.md`): flat face, groove at r 0.25, thin lip, small steel hub.
+- **Reason:** Owner 8 Dec: real plates have texture on the sides and are thicker; designs are always black + one colour; 100+ models were wrong.
+- **Where:** GymAssets.PlateMeshes, PlatePrints forged_*, PlateLook.Thick; 396 workspace props + 16 in DexShop backup swapped by ApplyMesh. Source: `Art/Plates/plate_mesh_v2.py`, `plate_tex.py`, `patch_rim_thick.lua`, ids in `rim_ids.json`.
+- **Checked:** Blender gates on all 17; photo side-by-side `check/photo_vs_ours.png`; Play: Flat Bench holds 7 x 100 per side (14), rim pattern visible (`check/play_bar_full_8dec.jpg`, `check/play_rim_close_8dec.jpg`). No paid (Robux) designs: forged plates are bought with EXP.
+- **Don't:** use the photo's 0.16 D thickness (it would halve plates per sleeve); don't fold the rim UV through the lip ring (mirrored butterflies).
+
+## 2026-12-08 Forged plates: photo-scale crisp flecks + matte rubber (worker plates, saved v3250, NOT published)
+- **Decision:** Every forged print (100-240) is the photo's crumb fleck: chips ~0.025 D, jagged 1-2 px edges, 50/50 black (180-220 62 % black, 240 slightly coarser chips). Rubber is matte: roughness 0.78, metalness 0; letters 0.55 paint; only the steel hub is chrome. `PlateLook.V6Color` saturated: #C2501A #C9D0DA #E8A80F #1F55D6 #C8102E #0FA3E0 #6A2FE0 #5A7A22.
+- **Reason:** Founder side-by-side vs the owner's Rogue photo: ours were big blotchy camo shapes and glossy/washed; the photo is small dense chips on matte rubber.
+- **Where:** `Art/Plates/plate_tex.py` forged_pattern + shared_maps; PlatePrints forged_* (ids in `rim_ids.json` "v2"); PlateLook.V6Color.
+- **Checked:** `check/photo_vs_ours.png` (same angle), Play `check/play_fleck_close_8dec.jpg`, `check/play_fleck_bar_8dec.jpg`.
+- **Don't:** go back to metal-flake gloss on forged rubber; don't scale flecks up past ~0.04 D.
+
+## 2026-12-08 Plate icons re-rendered from the new models (worker plates, saved v3252, NOT published)
+- **Decision:** All 14 plate pictures (PlateArt.Images: lb5-lb100, tier1-8) re-rendered with plate_icons_v2.py (same camera + lights) from the rim-pattern x1.05 meshes, new fleck prints, matte forged (clearcoat 0), saturated colours. Ids in `Art/Plates/forged_ids.json` "icons" (old kept as "icons_prev_7dec").
+- **Reason:** Founder: the rack must show what goes on the bar.
+- **Where:** ReplicatedStorage.Shared.UI.PlateArt (used by PlateRack, PlateForgeUI, NextGoalClient); no other ImageLabel used the old ids.
+- **Checked:** `check/icons_8dec.png`; phone layout (TestPhoneSize 844x390) `check/phone_rack_8dec.jpg`.
+
+## 2026-12-08 120/140 plates: high-contrast print (worker plates, saved v3253, NOT published)
+- **Decision:** forged 120 (white fleck) = black text with a thick white edge; 140 (yellow fleck) = white text with a solid dark edge. Model print + rack icon. Other plates keep gold ink with a dark edge.
+- **Reason:** Founder: the yellow GYM-ARC and weight vanished into the 120/140 patterns.
+- **Where:** `Art/Plates/plate_tex.py` colour_map (hc branch); PlatePrints forged_120/140; PlateArt tier2/tier3.
+- **Checked:** `check/icons_120_140_8dec.png`. At rack-card size (~72 px) the on-plate weight number is too small on every plate; the card's own weight title carries it.
+
+## 2026-12-08 All plate text WHITE; 100+ plates are rubber (worker plates, saved v3257, NOT published)
+- **Decision:** Every plate print (bumper 5-100, 100-240) has WHITE GYM-ARC + weight + LB, like the photo; a solid dark edge on the light plates (5, 25, 120, 140), a softer dark edge on the rest. The 100-240 plates are rubber bumpers: Material Rubber, no metal variant, matte print (roughness 0.78, metal 0); only the steel hub is chrome. All 14 rack icons re-rendered. 412 world prop plates (old per-prop print copies) now use the current PlatePrints.
+- **Reason:** Owner 8 Dec: "the weight plate texts should be white and not yellow"; "also the 100+ lbs plates are rubber". Replaces the 120/140 black-text note.
+- **Where:** `Art/Plates/plate_tex.py` (ink + light_plate edge); PlatePrints bumper_*/forged_*; PlateLook material line; PlateMeshes forged_* templates; PlateArt.Images. Ids: `Art/Plates/forged_ids.json` "icons", "prints_white_8dec".
+- **Checked:** `check/icons_white_8dec.png` (full + ~72 px card size), Play `check/play_white_rubber_8dec.jpg`. Player text: no string calls the plates metal; "Plate Forge" name and its hammer/red-hot animation kept (system name).
+- **Don't:** go back to gold/yellow plate ink.
+
+### 8 Dec 2026: North Star stand boards levitate + face the camera; mannequin power-up idle (north-star)
+- **Decision:** StandV6Client now lists the 3 boards (BoardHero, BoardLift, Stats) BY NAME as float + face-camera pieces. The lift runs 0 to 0.6 studs ABOVE the owner's pivot (1-cos, 4.6 s, one shared phase). The yaw-only turn toward the local camera is smoothed and clamped to ±65° from the owner's facing, and skipped when off-screen. Nothing runs past 120 studs. The mannequin's 5 s double-biceps flex is replaced by a power-up idle (owner refs `Screenshots/owner_2026-12-08/mannequin_pose_ref_a/_b`, pose only): it floats 0.9 ±0.2 studs (3 s), toes down, knees soft; right hand up at the face, left arm low; breathing plus a wrist flex. Every 8-10 s a power beat: both arms down and out, chest out, fists clench, LiftFX.Preview, DragonAura.Rep.
+- **Reason:** Owner on v3244: "the 3 boards are not levitating slowly or facing my camera ... client sided" and "the poses of the display character ... bad ... not just a statue". Root cause: the boards had lost their Float/FaceCam attributes in the hand layout, so the client loop had nothing to move. It was never server-side.
+- **Where:** StarterPlayerScripts.StandV6Client (addMover/BOARDS, render loop, animBody/POSE_A/POSE_B). Video: `Art/NorthStarStand/v6/boards_anim_8dec/`.
+- **Checked:** Play: the client moves the boards and turns them to its camera, and the server's pivots stay unchanged (client only). Owner pivots unchanged in Edit. Side view: floats with toes down. Saved v3258.
+- **Don't:** don't move the boards' base pivots (owner layout), don't add a server loop, don't phase-offset the boards (owner 7 Dec: "all of them should float the same"). Not tested with 2 Studio clients (MCP runs a solo Play only); it's per-client by construction.
+
+## 2026-12-08 HUD boosts frame folds to one chip (ui-polish, saved v3260, NOT published)
+- **Decision:** Tapping the BOOSTS tab folds the tray. A gold kit chevron sits on the tab (‹ open, › folded). Folded, ONE tile card is left: the longest boost's icon plus the count of running boosts in gold on the timer pill (e.g. "5"). Tapping the chip or the tab opens it again. The tray width slides (0.22 s Quad Out), the tiles or chip pop 0.85→1, a Click sound plays. The choice is saved as `settings.boostsCollapsed` (server whitelist added in PlayerData).
+- **Reason:** Owner: "also make it so that u can expand and close the boosts frame". This copies the fold pattern of the Starter Pack and right-column drawers, using only kit pieces (hud_box card, well tray, Pieces chevron); no code-drawn pill.
+- **Where:** StarterPlayerScripts.ActiveBoostsClient (foldChevron/foldHit after the BOOSTS tab, makeFoldChip, step() folded branch, setFolded + the saved-setting load; TRAY_MIN 72→86). ServerScriptService.Server.PlayerData SetSettings: `boostsCollapsed`. Shots: `Art/UIPolish/shots_8dec_boostsfold/`.
+- **Checked:** Phone 844x390, Touch: fold and open work; the setting saved and came back after a Play restart (loaded folded); opening the Store still hides the frame (WindowOpen). Rect test vs every enabled HUD gui (Hotbar, MainHud, StatsLabels with STATS on, HudBottom, TopTiles, RightColumn) at 844x390, 667x375, 932x430, 1024x768, 1280x800, 1920x1080, 740x360 with live resize, folded and open: no overlap. Tap areas: the whole tab (~300x33 px) and the chip (≥32 px), bottom-left, in thumb reach. No console errors.
+- **Don't:** don't add a separate code-drawn toggle button; don't hide the BOOST/+ slot when no boost runs (the chevron is hidden then).
+
+## 2026-12-08 Plate pace: plate gains grow x1.9 a tier, gates x2 a tier (plates-pace worker, NOT published)
+- **Decision:** Plate step gains = top weight's gains × `PlateTiers.GainsPerTier` (1.9) ^ ((tier−1) + step/13), so every heavier plate gives clearly more EXP per rep (240 LB = ×162). `gateExp` 250M/700M/1.9B/5.3B/14.5B/40B/110B/300B → 250M/500M/1B/2B/4B/8B/16B/32B (×2 a tier). Prices and Growth Spurts unchanged.
+- **Reason:** Owner: "1B to 2B is so hard ... people almost never use the big plates". Plate steps copied the top weight's gains (flat) while gates grew ×2.75, so each tier took ~4.6× the one before (140 LB 56 min, 160 LB 4.4 h, 240 LB ~77 days) and EXP/min fell as you went up. Sim `Calc/plate_pace_sim.py` → now 2.2, 2.4, 3.6, 5.3, 7.9, 11.7, 17.4, 25.8 min a tier (76 min to 240 for a free late player; 256 min for a weak one). Note: `Calc/Plate pace (8 Dec).md`.
+- **Where:** ReplicatedStorage.Shared.Config.PlateTiers (GainsPerTier, gateExp, header line), Config.Machines plate step builder (`gains = top.gains * ...`). PlateForgeUI/NeedExp read gateExp, no change needed.
+- **Checked:** Play (saved v3275): config loads (gates 250M..32B, FlatBench pre-plate ladder 1.00..8.20 unchanged, so fresh saves are untouched); on the Studio late save (6 spurts, 3 plates owned) Gains.PerRep at each tier's first step: 100 LB 269k EXP/rep -> 240 LB 2.18M (x8.1, same as the sim); plate shop needs 12.4M/250M/500M/1B/2B/4B/8B/16B; no console errors. Not tested: a live rep at a plate gate level (no save that high).
+- **Don't:** don't set plate gains flat again; don't go back to ×2.75 gates without GainsPerTier ≥ 2.3 (sim). This replaces the owner's 4 Nov gate list on purpose (owner's own complaint, 8 Dec).
+
+### 8 Dec 2026: North Star body ring = one soft trail; serpent never lies on the floor (north-star)
+- **Decision:**
+  - **NorthStarFX body:** ONE spiral trail instead of 2. It is thin (half-width 0.11 × height scale, sized by height only), has a warm gold-to-red colour and a tapered width.
+  - **New soft texture:** every Trail now uses the new `ns5_ribbon_soft` (rbxassetid://129568927174344), which fades to 0 alpha at all edges. The Wrap path ring keeps the tiling `ns5_ribbon`.
+  - **DragonAura v5b:** measure() and place() use an upright frame with a stable yaw (yawOf; a body lying down uses its head direction). A floor ray clamps the head path to floor + 0.5 + the body's thickness, with a height span of at least 2.5 studs. The path is re-rolled whenever the scale changes and is always long enough for the whole body.
+- **Reason:**
+  - Owner: "this aura that circles around the body ... like a square with background", "multiple trails instead of one trail", plus the shot `Screenshots/owner_2026-12-08/serpent_lying_on_floor.png`.
+  - The ribbon is a tiling strip (alpha 255 at both ends), so a Stretch trail drew a hard square head. It was also sized by WIDTH, so muscle bodies got 1.3-stud pale bands, and there were 2 of them.
+  - The dragon's path got shorter than its body when the scale grew after Attach (the head loads late), so sample() extrapolated a straight tail. On benches, measure() worked in the tilted root frame.
+- **Where:** ReplicatedStorage.Shared.VFX.NorthStarFX (Images.ribbonSoft, spirals), Shared.VFX.DragonAura (yawOf/uprightCF, measure floor, preroll, headTarget clamp). Texture: `Art/NorthStar/textures/ns5_ribbon_soft.png`. Before/after videos: `Art/NorthStar/ring_fix_8dec/`.
+- **Checked:**
+  - Play, Flat Bench, back view: the pale bands are gone, and the dragon coils above the lying body with its lowest piece 2.8 studs above the bench.
+  - Standing at the stand: the lowest piece is 3.8 studs above the floor, with the head at head height.
+  - Saved v3266.
+- **Don't:** never use the tiling ribbon on a Stretch Trail. Never size body trails by the width scale (kb). Don't remove preroll-on-scale.
+- **Not checked:** walking (the test avatar stayed locked to the machine), phone size, and 2 clients.
+
+## 8 Dec ~17:00-17:20 UTC (worker: gym-banner) Gym entry banner: "PRO GYM / x1.25 GAINS" (saved v3267, NOT published)
+- **Decision:** a new client script, `StarterPlayerScripts.GymBannerClient`. When you walk into a different gym it shows two lines for ~2 s, upper-middle: the gym name (big, white, Display font, black outline) and "x<mult> GAINS" under it (gold gradient, dark outline). The lines fade and slide in, hold, then fade out. There's nothing behind the text: no plate, pill or ring.
+- **Reason:** owner, 8 Dec: "give hints that the gyms has exp mulitpliers like when u enter another area, display for like 2 seconds like STARTER GYM / x1 GAINS and PRO GYM / (MULTIPLIER)x GAINS".
+- **Where / how:**
+  - **Which gym:** the existing `Lighting` attribute `GymInside`, written by GymLightsClient from the Config/GymLighting Zone boxes. There's no second zone check, and no zone title existed before.
+  - **The number comes from config every time**, never a typed copy:
+    - Starter / Beach: x1.
+    - Pro / Powerlifting: `Machines.GymGains`.
+    - Golden Era / Gem Mine: Powerlifting × `GoldenEra.Gains` / `GemMine.Gains` (x2 / x2.5).
+    - Members / VIP: `Members.ClubGains` (your best gym × 1.1 / 1.2).
+    - If the EXP curve worker changes these, the banner follows. The Hall of Fame has no gains, so no banner.
+  - **When it shows:**
+    - Never on join (the first gym is only remembered).
+    - Never in the tutorial (`UIBus.InTutorial`) or on the menu.
+    - Only when the gym really changes: street → same gym shows nothing, and a new gym must hold 0.5 s, so a border can't flicker.
+    - It takes the top of the screen with `UIBus.TopClaim("GymBanner", 2, quiet)`, so a moment, an open window or another top card wins. If it can't get the top within 2 s it's dropped.
+- **Checked (Play):**
+  - Pro → Starter showed "STARTER GYM / x1 GAINS"; Starter → Pro showed "PRO GYM / x1.25 GAINS". Screenshots: `Art/UI/refs/2026-12-08 gym banner - starter pc.jpg`, `... - pro pc.jpg`.
+  - It stayed hidden while the menu screen was up.
+  - Phone: the banner was drawn inside an 844×390 frame with the longest name ("POWERLIFTING GYM / x1.5 GAINS"): 36 px name, 24 px gains, clear of the top HUD (`... - phone 844x390 sim.jpg`).
+  - The gold line's outline was made thicker (3.5, #1A1204) after the first shot was faint over a bright floor.
+  - **Not checked:** a real phone or Studio's device emulator; Members / VIP / Golden Era / Gem Mine entries in Play.
+- **Don't:**
+  - Don't type a multiplier into the banner. Add a gym to `NAMES` and to `gains()` only if it reads a config value.
+  - Don't give it a plate or pill.
+  - Don't make it show on every zone flicker.
+
+## 2026-12-08 Admin panel rebuilt + updated; side column fixed order (ui-polish, saved v3271, NOT published)
+- **Decision (admin panel):** the admin panel (MENU drawer > ADMIN) is rebuilt in the kit: Kit.Modal with area tabs PLAYER / ECONOMY / ITEMS / EVENTS / WORLD / SERVER, a player picker with search and an EVERYONE row on the left, and command tabs, choice chips (live from the server), value boxes and an output well on the right. Dangerous commands (kick, ban, restart, anything on EVERYONE) use a red 1 s HOLD button instead of RUN.
+- **New live tools:** plate tiers; North Star limiteds (give / take back the Aura, Gauntlets or Pack, plus a stock view with left / sold / end time); dragon aura on/off; Christmas kill switch plus the cane multiplier; candy canes; advent day; timed boosts (1-60 min, no item used); items and shakes; DNA tokens; free trainer rolls; tutorial reset; LiveConfig flags; live events; a filtered server announcement; restart (saves everyone and moves them to a new server); teleport / bring / go to any gym or zone; kick; ban / unban (owner only); and an action log.
+- **Removed:** the dead gem mine commands.
+- **Reason:** owner: "also make admin panel better and make it updated".
+- **Where:** ServerScriptService.Server.AdminService (TOOL_COMMANDS, panelOptions, logAction to the DataStore "AdminPanel"/"Log"; last 200 entries, live only); ItemService.AdminStart; LimitedService.AdminGive/AdminTake; ShutdownService.AdminRestart; LiveConfig Defaults Xmas_Enabled; RetentionClient AdminAnnounce toast; VFX NorthStarBig/DragonAura read ReplicatedStorage DragonAuraOff; StarterPlayerScripts.AdminPanelClient (width 760, Kit scales it on phone).
+- **Bug fixed on the way:** LiveConfig had no Xmas_Enabled default, so the Creator Hub Christmas kill switch never applied. Each server now logs one harmless "Config value not found" line until the key is set in Creator Hub.
+- **Safety:** every command is checked on the server (AdminPanel users only; ban/unban and admin add/remove are owner only). Text is filtered by TextService. Each action is logged with who did it.
+- **Decision (side column):** the side column is always SHOP, TRAINERS, ITEMS, STATS, MENU, in that order. GENETICS, POSES, MUSCLES and CREW always live in the MENU drawer. Root cause: SideMenu.split() put new (isNew) or guide-pinned tiles first in the column, so GENETICS and POSES pushed SHOP and STATS into the drawer after the tutorial. It now uses the fixed SideMenu.ColumnIds set. SideMenu.Button(id) returns the MENU button for drawer tiles, so guides point at MENU.
+- **Checked:** fresh profile, phone 844x390 and PC: during the tutorial (SHOP, STATS, MENU; locked tiles hidden), after the tutorial, after the POSES reveal, and in a second Play session (rejoin). Ran coins, boost, canes, rolls, dna, stock, xmas, dragon, announce, tp, limited give/take, plates, flag, tutorial and log through the remote: all OK. No client errors. Shots are in `Art/UIPolish/shots_8dec_adminpanel/`.
+- **Don't:** never let unlock order or "NEW" tiles decide column slots again. Never run admin commands on a Studio session that loaded a real save.
+
+## 2026-12-09 No auto-moves for new players; lock toasts always speak; one popup at a time (funnels-fork, saved v3284, NOT published)
+- **Decision:** `Onboarding.AutoMove = false`.
+  - The game never moves a player by itself: each step shows a line, the arrow and a gold GO button, and you move only when you tap GO.
+  - The PICK card is the only auto-move.
+  - A full machine says once which group is next.
+  - GoBeach's GO lands at Coral, so her meet scene plays.
+- **Lock toasts:** icon "lock" always shows, goes first, and is never held by a moment or the Dex box.
+- **Dex:** the come-back promise no longer runs on a minutes timer; it's a gift toast after the Growth Spurt 2 milestone.
+- **ROLL NOW:** the coin card shows once a session, and a dismissed card means no more this session.
+- **Popup order:** PR → ALTER → CANDY CANES. LIFT-OFF waits for Dex and guides.
+- **Text and buttons:** SKIP hides with the guide. The GENETICS tip says "Open MENU" and spotlights MENU. The "Taking you to..." texts now say "Tap GO TO ...".
+- **Reason:** the owner's new-account playtest, 8 Dec: random teleports, Coral over Dex, TRAIN LEGS leaving the Beach, a silent Hall of Fame lock, Dex on a timer, ROLL NOW spam. Also plates-vip's and ui-polish's popup-stack shots.
+- **Where:** see `Research/2026-12-09 New-player pass - no auto-moves, one popup at a time.md` (16 scripts).
+- **Checked:** live on a fresh profile; shots are in `Screenshots/2026-12-09 new-player pass/`. Not checked live: the full-machine hint after 10+ min, the GENETICS tip, ROLL NOW once-a-session, the canes order, LIFT-OFF, SKIP.
+- **Don't:**
+  - Don't turn AutoMove back on. Don't add a step that teleports without a GO tap (the PICK card is the exception).
+  - Don't drop a lock toast in the tutorial: a reject sound alone is a bug.
+  - Don't put Dex lines on a clock.
+
+## 2026-12-09 · North Star round 2 (north-star, v3289)
+- **Decision:**
+  - **Serpent always curved (DragonAura v5c).**
+    - The coil is tighter: R = torsoR + 1.6 + 0.6 × scale.
+    - It makes 1.6 S-bends per body length.
+    - The camera-side dip lowers the wave's centre instead of clamping it (a clamped run is a flat bar).
+    - The rear (power beat) rises, holds and settles as ONE helix with extra spin. It used to lerp to a point spinning at 2.2× the angle, which cut a straight chord on the way down.
+    - Rise 0.5 s, settle 1.8 s.
+  - **Mannequin = fixed build.**
+    - The stand attribute `FixedBody` means no viewer copy.
+    - The placed Mannequin is the AlterShowcase_00 body × 1.1, with its max-level MuscleG, dressed by MuscleRig on every client.
+    - Black tee and black shorts are set in AuraStandClient; tan skin; the hair (Pal Hair) is made black.
+    - The old mannequin is kept in `ServerStorage.NSMannequin_Before9Dec`.
+  - **Pose v2 (StandV6Client).**
+    - It floats 1.9 up; the right knee is pulled high and the toes point down.
+    - Ref a: the right fist is up beside the face and the left arm is low and out.
+    - The beat (ref b) throws both arms down and wide.
+  - **Kit.RainbowEdge** picks its mask from the body's Flat12/FlatBar attributes:
+    - one-slant slab 135683637703429;
+    - bar 89212954896526;
+    - old parallelogram 115966604512097 for non-flat bodies.
+  - **LimitedShop header:** "GONE IN ⏱ 18d 13h · 100/100 LEFT".
+    - It shows the live stock of the picked item (a pack shows the scarcest of its parts).
+    - The picked tile hides its own count.
+    - The Store feature card's fallback no longer invents "100 / 100 LEFT" before the live number lands.
+- **Reason:**
+  - **Founder review of v3266:**
+    - frames 5-8 showed the serpent as a straight bar;
+    - the mannequin read as a normal standing avatar.
+  - **Owner:**
+    - "a gauntlet on a 4 foot person looks weird";
+    - "the rainbow effect is on the old style with 2 slanted and not the 1 slanted version";
+    - "also display the stock too, not just GONE IN {days}".
+- **Where:**
+  - ReplicatedStorage.Shared.VFX.DragonAura;
+  - StarterPlayerScripts.AuraStandClient;
+  - StarterPlayerScripts.StandV6Client;
+  - workspace.Gym.NorthStarStand.Mannequin;
+  - Shared.UI.Kit;
+  - Shared.UI.LimitedShop;
+  - StoreClient.
+  - Shots and sheets: `GYM ARC/Art/NorthStar/ns_round2_9dec/`.
+- **Checked:**
+  - **Serpent curvature, measured in Play.** Chord ÷ arc over 30 s with two power beats:
+    - player dragon 0.43–0.74, never above 0.80;
+    - stand dragon: the loop stays ≤ 0.80; the worst is 0.89 for about 0.5 s during each rear, as a helix (it was 0.98).
+  - 12-frame front and side sheets.
+  - Mannequin front and 3/4 shots next to a player, side by side with the refs.
+  - Buy screen on PC:
+    - rainbow edge zoom: slanted left, straight right;
+    - stock in the header.
+  - Phone 844 px: the header row fits.
+  - **Not checked:**
+    - the full phone layout (the fake resize breaks the shop's own layout);
+    - 2 clients (MCP Play is one client; the build no longer depends on the viewer).
+- **Don't:**
+  - Don't copy the viewer onto a FixedBody stand.
+  - Don't lerp the dragon's head between two differently spinning paths: always one angle.
+  - Don't put a hand-copied rainbow edge on a flat slab: Kit.RainbowEdge picks the right one.
+
+## 2026-12-09 HUD scales with the screen, one uniform scale per piece (ui-polish, saved v3291, NOT published)
+- **Decision:** the leaderboard (TOP LIFTERS) and the gym entry banner now scale with the screen through ONE uniform UIScale. It follows the HUD's own screen scale (Kit.Scale), and the PC look the owner approved (1920x1080) is the reference size. No piece is sized as separate X and Y fractions of the screen.
+- **Leaderboard:** it was fixed screen px (about 380 px wide on every device: about 57% of a phone's width, 19% of a PC's). It is now Kit.Scale x (1.0 / Kit.ScaleFor(1920x1080)), with a floor so its smallest word (15) never shows under 10 device px. Result: PC unchanged (372 px); phone 667x375 is 37% of the width, readable. The panel hangs under the top-right tile row (measured from the TOP tile), and it re-lays when the screen changes.
+- **Gym banner:** it was UDim2.fromScale(0.8, 0.16), which changed shape with the aspect ratio (against the owner's rule). It is now a fixed 560x44 shape plus a Kit.OnScale UIScale; PC words stay about 58 / 40 px.
+- **Reason:** owner: "on phone, the leaderboard is so big ... we should scale ui's depending on the resolution?" and "dont make the mistake of a square button becoming rectangle in some resoloution and rectangle button becoming square in some resolution".
+- **Where:** StarterPlayerScripts.LeaderboardClient (scaleNow, anchorNow, Kit.OnScale re-layout); StarterPlayerScripts.GymBannerClient (holder size + UIScale).
+- **Checked:** a client probe measured the AbsoluteSize width/height ratio of every visible HUD button, tile, icon and card at phone 667x375, tablet 1024x768, PC 1920x1080 and ultrawide 2560x1080 (Studio TestPhoneSize). Both runs were clean (80 pieces off a machine, 134 on a machine); the only one that changed by more than 2% was MachineHud PlateRackPanel. That is a scrolling list whose height fills the screen (it shows more plates on tall screens), and the plates and buttons inside it keep their shape. Most HUD ScreenGuis already sit under a Kit.Root with a uniform UIScale. TopbarPlus (coins/EXP pills) and the top tiles follow Roblox's fixed topbar, which is the same size on every device by design. StatsLabels switches to its Compact size set on phones and short screens. No console errors. Shots: `Art/UIPolish/shots_9dec_hudscale/`.
+- **Not fixed (fixed px, no screen scale; popups, not the always-on HUD):** PoseName (260), RivalCard (380), RivalWin (360), StoryCard (380), Wardrobe (280), GoToEdge arrow (88), TapHint hand (54). They keep their shape but don't follow the screen size.
+- **Not reproduced:** the trainer roll's bottom bar sat over the card at ultrawide, but only after the test size was switched in the middle of a reveal (the card layout is measured once, when the reveal starts). A fresh roll at each size still needs checking.
+- **Don't:** never size a HUD piece as separate Scale X / Scale Y fractions of the screen; never size an always-on HUD panel in raw screen px. Use offsets under a Kit.Root, or a UIScale from Kit.OnScale. Judge every UI size change at phone, tablet and PC side by side.
+
+## 8 Dec ~19:22 UTC: PUBLISHED v3291
+- Decision: published the owner-ask batch v3245-v3291 (plates-only weights, EXP/plate pace, new-player no-auto-move pass, arm-wrestle camera, Store one-tap buy, admin panel, NS round 2, HUD scaling).
+- Reason: owner "Yes, publish". Re-test: Play from the menu, console clean (only the old Xmas_Enabled config notice), Test* clear.
+- Where: File > Publish in the open GYM ARC Studio (computer-use click, no open_application).
+- Checked: Output "Published new changes" / v3291.
+- Don't: auto-move new players without a tap; time-driven Coach Dex lines; fixed-pixel HUD sizes or separate X/Y screen fractions (shapes must keep their ratio).
+
+## 2026-12-09 Small cards and big cards never share the screen
+- **Decision:** while any MiniOffer card (ROLL NOW, offers) is up, the gold GO/FULL button hides; the first CANDY CANES card waits 1.2 s, then for ALTER/GROW, a PR (2.5 s) and any MiniOffer; CaneIntro counts as a UIBus moment.
+- **Reason:** live check: ROLL A TRAINER drew over FULL! NEXT; CANDY CANES opened on the same frame as BODY ALTER READY and on top of the TITAN offer card.
+- **Where:** Shared/UI/MiniOffer (AnyShowing), ProgressClient otherGuideUp, AdventClient busyForCanes + caneIntro, UIBus.MomentGuis.
+- **Checked:** Studio Play v3296, shots in Screenshots/2026-12-09 new-player pass/live checks.
+- **Don't:** add a bottom card or a modal that skips MiniOffer.AnyShowing / UIBus.MomentOn.
+
+## 9 Dec: Christmas Pass approved (owner: "Yes, build it")
+- **Decision:** build our own season pass, following the payer-conversion proposal:
+  - 40 levels; points only from playing (rolling quests from our systems, a daily x2 challenge, canes);
+  - a free row worth having on its own;
+  - Premium 399 (Holiday Pass folded in), +1 level 49, +5 levels 199;
+  - level-40 capstones: free +10% EXP, premium +20% EXP, forever;
+  - it ends 6 Jan with the event.
+- **Reason:** Winter Arc's pass is steady, honest season revenue; the sim showed about +30% at 399. Our Christmas event gives it content.
+- **Where:** `GYM ARC/Monetization/2026-12-09 Proposal - Store patterns + Christmas Pass (from Winter Arc).md`. Built by payer-conversion.
+- **Don't:**
+  - sell points or a paid swap;
+  - add titles or crates without odds;
+  - copy Winter Arc's pass look;
+  - let a daily player miss the free row.
+
+## 9 Dec 2026: "2X EXP 15 Min" dev product created (creator-hub-ids)
+- **Decision:** dev product "2X EXP 15 Min" = **3741764895**, 15 Robux, managed pricing OFF. Description: "Double training EXP for 15 minutes. Buying again adds 15 more minutes (up to 60)." Config key (added by payer-conversion under the Studio lock): LiftBoost2x.
+- **Reason:** owner said "Yes, create it". It's a cheap boost button on the lift panel for payer conversion.
+- **Where:** Creator Hub, universe 10769199336. Icon = the in-game Whey Isolate image (rbxassetid://116352481754144, a white tub with a cyan band), saved as `GYM ARC/Assets/item_icons/WheyIsolate_ingame_116352481754144.png`.
+- **Don't:** use `Assets/item_icons/WheyIsolate.png` for it; that is an older bottle art that doesn't match the in-game boost row.
+
+## 9 Dec 2026: North Star unverified checks (north-star, v3297, not published)
+- **Decision:** (1) 2-player test PASS, no change: the stand boards (BoardLift, BoardHero, Stats) turn to each client's own camera (dot 1.00 on both, different yaws), both clients see the same fixed mannequin (139 parts) with its loop moving, and each client has exactly 2 dragons (1 on the wearer, 1 on the mannequin), so no stacking. (2) Phone 667x375 + 844x390: the compact SAVE badge covered the PACK card name (on PC too). Moved it to the tile's bottom-right (LimitedShop sizeTiles). Now PASS. (3) Dragon coil vs Coach Dex Comp Bench: segments were up to 0.42 studs inside the bar (18/80 frames). DragonAura.measure now finds the machine's top under a lying player (r.clear), and headTarget/rear keep the coil above it. Now PASS: 0/120 frames.
+- **Reason:** founder asked to verify these open items before the next publish.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measure r.clear, headTarget lowY, rear upY), ReplicatedStorage.Shared.UI.LimitedShop (sizeTiles save badge). Shots in `GYM ARC/Art/NorthStar/checks_9dec/`.
+- **Checked:** Studio Server+Clients test with 2 players (Player1 wearing NorthStar, Player2 watching), TestPhoneSize at both sizes, bench join with a box-distance test over 120 frames.
+- **Don't:** use GetPartsInPart for coil-overlap tests (most machine parts have CanQuery off). Leave the Studio test client count at 0 and the mode on "Test" after a multi-client test.
+
+## 9 Dec 2026: popups use one uniform screen scale (Kit.FitPopup) (ui-polish, v3301)
+- **Decision:** the 7 fixed-px popups now scale as one piece:
+  - `Kit.FitPopup(frame, min=0.75)` adds a "ScreenFit" UIScale = Kit.Scale × (1 / the PC 1920x1080 scale). PC looks exactly as before, it never drops below 0.75, and it is capped at 92% of the screen.
+  - Applied to RivalCard, RivalWin, StoryCard (Benny challenge), PoseName and the GuidePath GoToEdge arrow.
+  - The tutorial tap hand gets a UIScale = Kit.Scale, so it matches the REP button (43 px on phone, 123 px on PC; it was 54 px everywhere).
+  - The pose name stays 8 px above the GO TRAIN goal button while it shows (checked every frame only while posing). It used to cover the button.
+  - Wardrobe: N/A (Features.Wardrobe is off).
+  - Ultrawide roll: a fresh roll at 2560x1080 is clean (card ends at y 405, bar starts at 434), so no code change. The overlap seen earlier came only from switching TestPhoneSize in the middle of a roll.
+- **Reason:** owner: one uniform scale per screen, and shapes must never change. On phone the RivalCard was 90% of the screen height and the StoryCard 81%; on PC the hand was tiny next to REP.
+- **Where:** ReplicatedStorage.Shared.UI.Kit (FitPopup, PopupRef), RivalClient, StoryClient, PoseClient (FitPopup + liftOverGoal), GuidePath ensureEdge, TutorialTapsClient (hand UIScale). Shots in `GYM ARC/Art/UIPolish/shots_9dec_popups/` (00_contact_sheet_popups.jpg).
+- **Checked:** device px at 667x375, 1024x768, 1920x1080 and 2560x1080. The w/h ratio stays the same within 0.03 at every size. Phone: RivalCard is 43% wide and 68% tall, StoryCard 43% and 61%, nothing clips. No console errors.
+- **Don't:** measure non-Kit guis under TestPhoneSize without dividing by blow = min(window/phone). Don't read a ScreenGui's AbsoluteSize while it turns on (it reads 800x600). Don't switch TestPhoneSize during a trainer roll and call the result a layout bug.
+
+## 2026-12-09 After the tutorial: one next step at a time (NextStepClient)
+- **Decision:** after the tutorial, one line of plain outlined text, "(press <BUTTON>)", plus a small bobbing arrow at the real button: the gold GO button, or the NEXT BOSS card's button. Everything else (Dex guides, chapter tips, ROLL NOW, hints, top cards) waits while it shows.
+- **Reason:** owner, from the Winter Arc study: "after tutorial its just this clean text saying to click lift offs". Our post-tutorial screen showed 3-4 things at once and nothing pointed at the next step.
+- **Where:**
+  - `StarterPlayerScripts.NextStepClient`;
+  - gates in UIBus (TopClaim, TopBusy, GuideUp), GuideClient BUSY_GUIS, ChapterTipsClient, RollNowClient and Notify.Hint.
+  - Saved v3304, not published.
+- **Checked:** PC + phone 844x390, a tap hides it, the queued toast shows after. Shots in `GYM ARC/Screenshots/2026-12-09 new-player pass/next-step hint/`.
+- **Don't:**
+  - give it a plate or pill;
+  - let it hold the floor longer than SHOW_MAX (15 s), or Dex's guides starve;
+  - size it from the camera viewport (use `Kit.Scale()`: TestPhoneSize and the real HUD agree).
+
+## 9 Dec: clean-vibey (lighting moods, LED slots, gold inlays, music pill, JOIN GROUP)
+- **Decision:**
+  - warmer, less saturated gym moods;
+  - one bulb colour;
+  - slim LED ceiling slots;
+  - matte gold floor inlays round machine zones;
+  - a PHONK/AREA music pill in the top bar (PC only);
+  - an always-on JOIN GROUP kit slab for non-members.
+- **Reason:** the owner wants "clean and vibey" like Winter Arc, but principles only, not a copy ("their style is just clean but has placeholders").
+- **Where:**
+  - `GymMoodClient` MOODS;
+  - `StarterGym.CleanVibey` (CeilingPanels, FloorOutlines);
+  - `MusicPlayerClient`, `JoinGroupClient`;
+  - `Config.Sounds.Radio`, `Config.UI.Glyphs` music_*;
+  - `Shared.Audio` station/Skip.
+  - Vault: `GYM ARC/2026-12-09 Clean and vibey pass.md`.
+- **Checked:** PC + phone sim shots, MapAudit clean, FPS, member/non-member, toast lane.
+- **Don't:**
+  - glow the inlays (neon = their look);
+  - name a glyph plainly (it overrides icons elsewhere);
+  - put the music pill back on phone without a home (it pushes the ADVENT tile out);
+  - raise Radio.volume above ~0.25 (phonk masters are 2–3x louder).
+
+## 8-9 Dec 2026: passes given the instant Roblox confirms; VIP deal never shown to VIP owners (saved v3318)
+- **Decision:**
+  - **Passes:** MonetizationService gives a pass as soon as `PromptGamePassPurchaseFinished` fires with `purchased == true`. It no longer waits for `UserOwnsGamePassAsync`. Joins and rejoins still use `UserOwnsGamePassAsync` (`checkPasses`) as the source of truth.
+  - **VIP deal:** StarterPackClient `timeLeft("Vip")` returns false for anyone who owns VIP or VIPDeal, and until `PassesChecked` is true. This covers the deal window, the DEAL tag and the open-after-Starter popup.
+- **Reason:**
+  - **Purchase check (founder, "no sales since v3291"):** Studio TEST purchases ran OK through the Store card (Auto Rep pass and Starter product) and the deal window (VIP prompt). ProcessReceipt is set once, and every id is live and for sale.
+  - **The Auto Rep "delay":** it was Roblox firing the event only when the "Purchase completed" dialog is closed. The grant now lands 0.04 s after that.
+  - **Trusting the purchase flag:** the event is server-side, so a client can't fake it.
+  - **VIP deal:** it popped up for an account that already owns VIP.
+- **Where:** ServerScriptService.Server.MonetizationService (the PromptGamePassPurchaseFinished handler) and StarterPlayerScripts.StarterPackClient (`timeLeft`).
+- **Checked:** Studio: Auto Rep test buy gave `Pass_AutoLift` + "Purchased" 0.04 s after the event. A fired StarterPack event with VIP owned gave no VIP window after 10 s, and the Premium card showed.
+- **Don't:**
+  - Don't go back to asking `UserOwnsGamePassAsync` after a purchase.
+  - Studio Play writes the REAL save (`IsPersistent`). For test purchases, set Workspace `TestMuscleExp` (saving off for the session).
+  - The 8 Dec Starter test grant on rongstrix was taken back with the owner's OK (`Art/StoreRenders/undo_starter_test_rongstrix.lua`).
+
+## 2026-12-09 First join: "future you" intro before Benny (FutureYouIntro, funnels-fork, saved v3323, NOT published)
+- **Decision:** a brand-new save first sees ITS OWN avatar at the max build (North Star mannequin's MuscleG, top height) on the Golden Era Gym floor under spotlights, with 6 town NPCs cheering round it. "THIS IS YOU..." → TAP TO LIFT (auto after 3 s) → bar from the back to lockout, CRITICAL lift VFX, flash, cheer, gold "NEW RECORD!" → "...IN A FEW HOURS" → white snap to black → Benny's intro (its old vision shot left out) → tutorial. PLAY (kit gold button) from second 1 skips this AND Benny's intro.
+- **Reason:** owner "Yes, build it": show the kid the payoff in the first 10 s so the skinny start reads as "the start of my arc", not "I am weak".
+- **Where:** `ReplicatedStorage.Shared.VFX.FutureYouIntro` (vault copy `Research/2026-12-09 FutureYouIntro (Studio v3323).luau`); `TutorialClient` (Prefetch before the menu, Play when savedStep == 1); `IntroCutscene` (vision wrapped in `if not UIBus.FutureYouShown`); `StoryService` BEATS + `future`; `MirrorService` IntroPotential uses the North Star MuscleG.
+- **Rules kept:** once per save (Story key `Benny:future`; a save that saw `Benny:intro` never gets it); body asked for while the menu is up (`Prefetch`), scene dropped if body or gym isn't ready in 2 s; ScreenGui named `IntroCutscene` so GuiGuard/UIBus hold the HUD and every popup; plain outlined text only; Reduced Motion = no shake, soft flash.
+- **Checked (Studio, FreshPlayer, 9 Dec):** run 7 watched (ready 0.14 s, crowd 6, head faces camera 0.95), run 8 PLAY at ~2.5 s → `skipped`, Benny skipped, tutorial "GO TO FLAT BENCH" at gt 8.4 s; run 9 phone emulator 844x390 watched; run 10 timing: future-you 2.8→11.5 s (8.7 s), Benny 11.8→24.7 s, tutorial 25.4 s → adds ~9 s before the first rep (limit 20 s). Shots + video: `Screenshots/2026-12-09 new-player pass/future-you intro/`.
+- **Don't:**
+  - Don't face the body with `-FACE`: measured, the rig's root front IS its face; the cameras sit on +FACE.
+  - Don't stand it inside `HallStatues` (the statue code turns it round); it lives in its own `FutureYouSet` folder.
+  - Don't fire IntroPotential twice within 30 s (MirrorService rate limit): Play reuses the Prefetch rig.
+  - The phone emulator (`TestPhoneSize`) shows TAP TO LIFT over the chest only because `Kit.Root` is a phone-sized box at the top-left while the letterbox bars fill the window; on a real phone the root is the full screen.
+  - Risk to watch (impatient kids): ~22 s of cutscene before control if they never press PLAY (8.7 s ours + 12.9 s Benny's). If the onboarding funnel drops at "intro", shorten Benny's intro after a watched future-you first.
+
+## 9 Dec 2026: cut list round 1 (dup-systems, saved v3328, NOT published)
+Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut list.md`.
+- **#4 BETA badge off.** Decision: `Config.Titles.BETA_BADGE_ENABLED = false`. Reason: the beta is over; the toast was noise on join. Where: Config.Titles. Checked: compiles, no errors. Don't: turn it back on; the badge itself is kept for players who have it.
+- **#10 PlateForgeClient deleted.** Reason: its booth (Town.GemMineGym.PlateForge) is gone, the script did nothing. Where: StarterPlayerScripts. Don't: delete PlateForgeUI, it is Coach Dex's PLATES tab (PumpShopClient).
+- **#2 one quiet lane for nice-to-know notes.** Decision: new `Notify.Passive(text, key)`: max 1 per 20 s, only if no toast in the last 20 s, none waiting, no `UIBus.NextStepUp`, no story scene; otherwise dropped (not queued). Rerack +coins, rush hour, season on and offline coins now use it. The Pro Gym welcome toast is cut (GymBannerClient names the gym). Growth Spurt 25% / 75% coin-only toasts are cut (the body pulse and the coins stay); the 50% one with the free roll still shows. Where: Shared.UI.Notify, RetentionClient, ProgressClient. Don't: route tutorial, reward, purchase or lock toasts through Passive.
+- **#2 kept: CoinsSpent "-341 · Trainer roll" under the coin counter.** Reason: it was the owner's own fix (10 Nov: "coins dropped ... with no message"); it's a small float, not a toast.
+- **#11 SKATE waits for Growth Spurt 2; #14 PHOTO too.** Where: SkateClient refresh(), PhotoModeClient heartbeat. Don't: hide SKATE while the player is already skating. Wardrobe was already off (`Features.Wardrobe = false`).
+- **#3 hide locked tiles:** already on (`SideMenu.HideLocked = true`). **#13 Seasons kept:** Winter carries the Sled Pull, +25% coins and the Snow Plow badge. **#16 Fame kept:** it is the Hall of Fame record. **#9 court kept:** no analytics event counts court matches, so there's no number to cut on; add one (CourtService) if we want to judge it later. **#1 goal stack:** the right column already shows one card; nothing goal-like outside it showed in the fresh run.
+- Checked: fresh-profile Play before and after (intro → tutorial → Flat Bench): 0 toasts, 1 card, no Output errors in both. The tutorial already drops plain toasts, so the cuts show after the tutorial; REP taps can't be sent through MCP, so the after-tutorial minutes weren't played. Phone (TestPhoneSize) and PC shots: layout unchanged. Side note: the GrowthSpurt card blinks on/off 3 times in the first ~10 s (intro → HUD), before and after.
+
+## 9 Dec: North Star serpent rests on the shoulders, moves only when lifting
+- **Decision:** DragonAura v6. At rest the serpent drapes over the shoulders like a stole: head on the right shoulder looking forward-out, body behind the neck, tail over the left shoulder hanging down the front. Idle = breathing, head sway + slow look-around, tail flick. A rep (or crit) wakes it into the old coil/surge/rear for 3 s (ACTIVE_HOLD), blend 0.55 s (MIX_TIME), then it settles back.
+- **Reason:** owner (screenshot of the NORTH STAR PACK with circles on both shoulders): "only make the serpent dragon move when the player lifts ... the circle is its head and the other one on the other shoulder is its tail ... must have idle animation".
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (drapePath / sampleDrape / place blend; r.active, r.mix, r.dr from measure()). Rides UpperTorso, so it follows walking and benches. Saved v3342.
+- **Checked:** Play front / back / 3-4 shots + video rest -> rep -> rest (Screenshots/2026-12-09 serpent shoulders/). First try had the head over the face (too high, turned in): neck lowered to the shoulder edge, head turned ~25 deg out.
+- **Don't:** put the head higher than the player's chin or turned toward the face; don't make it fly around when idle.
+
+## 9 Dec: work from the owner's alt account while the main account's appeal runs
+- **Decision:** the owner says the main account was flagged wrongly and appealed. Until it clears, Studio runs on the owner's alt (the owner signs in; group role with edit rights), and uploads are allowed from it too (owner's choice, told the risk: Roblox bans alts used to get around moderation).
+- **Where:** all GYM ARC Studio + upload work. Uploads go to the group as creator, as before.
+- **Don't:** re-upload the exact images that were refused (Holiday Pass, VIP) without a look at them first; never sign in for the owner.
+
+## 9 Dec: remove talents, keep Run Cards
+- **Decision:** the 15 talent cards (Run Cards v2) and everything they add to lifting (TALENT bar, timing ring, hold reps, shards, BOND prompts, screen edges, TALENT POWER) go. Run Cards stay as plain boost cards. Held talents become a Legendary boost card of about the same value (one time, with a toast); old save keys stay readable for revert.
+- **Reason:** owner: "ok lets remove the talents" after the cut list review (#12): talents made a second "pick a power" layer and cluttered the lift screen; Run Cards themselves are simple and give each Body Alter its reward moment.
+- **Where:** worker dup-systems, after the store art hold. Plan in `2026-12-09 Cut list.md` #12.
+- **Don't:** take earned boosts away; remove the Run Card pick itself.
+
+## 9 Dec 2026: talents removed, Run Cards stay (cut list #12, dup-systems, saved v3356, NOT published)
+- **Decision:** the 18 Run Card talents are off (owner: "ok lets remove the talents"). Run Cards stay as boost cards. `RunCards.TalentsOn = false`; Rare / Legendary pick slots give the stat cards of that rarity (odds unchanged: checked over 3,000 offers, 65 / 28 / 7%, 0 talents). Rare/Legendary stat cards are no longer labelled CLASSIC (only Epic is).
+- **Reason:** the talents doubled the late-game lift HUD (TALENT bar, soft timing ring, hold reps, shards, BOND, screen edges) and its rules; the game should feel clean. Only 1 of 50 sampled live saves held a talent.
+- **Where:** TalentService + TalentClient moved (disabled) to `ServerStorage.Removed_9Dec_Talents`; `Main` no longer starts TalentService (MachineService / ActionService calls were already guarded, so reps run as with no talents). `RunCardService.ConvertTalents` (on join, once): each held talent (run, legacy active, legacy stored) becomes a Legendary card per `RunCards.TalentBecomes` (EXP talents -> All, stamina -> Stamina, Spotter's Call / Iron Bond -> Trainers, Lucky Plate / Golden Hour -> Coins); an offer with a talent in it is rolled again; originals kept in `runCards.talentsBefore`, flag `runCards.talentsConverted`. Toast via PlayerEvent "TalentsConverted" (RetentionClient, Notify.Reward). MY BUILD hides the TALENT POWER card. Studio test hook: Workspace `TestTalents` ("run ids|legacy ids", FreshPlayer only).
+- **Checked:** fresh save: no change, no errors from this. Test save with 3 talents: converted to Trainers/Coins/Stamina Legendary, offer rolled again, toast shows (kit style), lift screen has no TALENT bar, stamina 108 -> 157 (+45% card works). PC + phone-size shots. The pick screen itself was not opened in Play (the tutorial blocks it); the offers were checked in code.
+- **Don't:** delete the talent table in Config.RunCards or `talentsBefore` (old saves, undo). Don't remove the POWER RING: it isn't a talent (owner, 4 Dec).
+
+## 9 Dec 2026: North Star stand price readable + Store preview redone (north-star, v3362, not published)
+- **Decision (stand):** the stand mannequin floats 1.2 studs up (was 1.9; StandV6Client FLOAT_UP) and the header plate sits 1 stud higher (HeaderGui.StudsOffset 0,1,0; the owner's HeaderAnchor stays). The mannequin has DragonCeilY = 8.4: DragonAura eases the serpent's head path under that height with a tanh knee (no flat clamped bar), so the surge passes beside him, not over the price. Before: the head top swung 9.44-10.0 over the price text at 9.0-10.0, and the serpent was in front of the stock/price in 32/160 frames. After: head top peaks 9.42 under the price at 9.98+; the serpent is 0.05 stud into the text box's bottom padding in ~3% of frames (glyphs clear).
+- **Decision (preview):** LimitedShop's booth body is the stand's showcase mannequin (max build, black top), with the player avatar as fallback. It is aimed by its root part (the mannequin's pivot faces away). The idle is a grounded power stance (breathing, sway, fist clench). Every 5.5 s an eased double-biceps beat (fists beside the head) plays LiftFX.Preview + DragonAura.Rep. The preview body has its own DragonCeilY (head + 1) so the surge stays in shot. Camera: body + float measured before the FX, x1.3 height, width + 3 for the coil. Podium #0A0B0F, reflectance 0.02.
+- **Reason:** owner: "his head kind of blocks the price tag. and also in the preview, the character look so bad and animations are so bad too".
+- **Where:** StandV6Client (FLOAT_UP), Gym.NorthStarStandV6.Header.HeaderAnchor.HeaderGui (StudsOffset), Gym.NorthStarStand.Mannequin (DragonCeilY), Shared.VFX.DragonAura (measure r.ceil, headTarget soft ceiling), Shared.UI.LimitedShop (showcaseSource, IDLE_A/B, allJoints, idlePose, showOnStage, frameCamera, podium). Shots + side-by-side with Blade Ball: `GYM ARC/Art/NorthStar/preview_fix_9dec/`.
+- **Checked:** Play: stand from the approach at 12/20/30 studs, top and bottom of the float, plus a serpent surge. Preview opened through the real stand prompt (a plugin-side require of LimitedShop has no Gauntlets preview hook) on phone 844x390 and PC, idle and beat.
+- **Don't:** raise the float or the coil again without re-measuring against the header text. Put a raised fist in front of the preview face. Test the preview by requiring LimitedShop from a plugin/command (it misses the registered previews).
+
+## 2026-12-09 - Lift HUD all on the right (v2 + option A), saved v3365
+- **Decision:** On a machine everything sits on the right at today's sizes. From the top: RECORD LIFT, the weight card, AUTO REP, (2X EXP), PUMP, then REP at the right thumb. STOP sits left of REP on its line, and EXERCISE sits above STOP. The plate rack is always open, docked just left of the stack (scale 1 on PC, 0.9 on phone), with REMOVE kept. While lifting, SpurtStrip, GrowthBar, TalentBar/Edges, ActiveBoosts, TopTiles, Leaderboard, JoinGroup, GymBanner and SpurtNeeds step aside (GuiGuard lift hold, keyed on OnMachine). They come back after STOP with whatever their own scripts asked for meanwhile. The stamina bar shows only under 30% and stays until full. A new LiftFramingClient slides the camera focus (CameraOffset) so the lifter sits in the free left area, and the bar's plates stay in view.
+- **Reason:** Owner: "on other games, when u go on a machine, the machine UI is all on right side only". Owner rejected v1 ("so many things became compact"), so nothing shrinks. Founder chose A: the owner's 5/6 Dec words say the rack is always open, with no PLATES button.
+- **Where:** MachineHud apply (STOP/EXERCISE), PlateRack place (dock), HudBottom (LowShow latch, avoids STOP/rack), ReplicatedFirst.GuiGuard (LIFT_ASIDE/liftHeld), StarterPlayerScripts.LiftFramingClient (new). Also the MachineClient refreshTier goal line (plates-vip): looking past your max, the goal names the weight you're looking at.
+- **Checked:** Bench, squat rack, leg press, hack squat, dumbbells (picker + EXERCISE) and treadmill. Sizes: PC 1354x801, 844x390, 667x375, 740x360, 1024x768, 1280x720, 2560x1080, plus a live resize. No overlaps between rack, card, AUTO, boost, PUMP, REP, STOP and EXERCISE at any size. Hidden screens came back after Leave, Leaderboard included. Stamina stays hidden at full while lifting. Fresh-save tutorial: bench, tap hand on REP and rack open all work. The console shows no errors from these scripts. Shots: `Art/UIPolish/machine_column_9dec/built_v3365/`.
+- **Not checked live:** the plate-beat HintCard (it only fires after reps raise your cap; I couldn't tap REP in this Studio because synthetic clicks don't register). The DB curl goal line at max 100 (needs a high-level save). The stamina bar actually dropping under 30%.
+- **Don't:** Never shrink these pieces to make room. Never bring back a PLATES button or the left-edge rack.
+- **Correction (9 Dec, talents removal):** "MachineService calls were already guarded" was WRONG. `pcall(require, script.Parent.TalentService)` at MachineService line 709 threw on every REP once the module was gone (0 EXP). plates-too-heavy patched it in its hold. Every other leftover reference was checked and is safe (list sent to plates-too-heavy). Lesson in Brain/00 BRAIN.md.
+- **Re-test (9 Dec, saved v3368):** the MachineService `talents()` lookup was still unpatched at v3367 (every REP errored). It's now `local function talents() return nil end`, and ActionService's two TalentService lines are gone. Checked in Play (FreshPlayer + TestTalents with 3 talents): conversion to Trainers/Coins/Stamina Legendary, second run converts 0 (the toast only fires once), the Run Card pick opens (Studio hook `TestOpenRunCards`) with only boost cards (Common, then Rare +8%/+20% and Legendary +60% after the reroll, no CLASSIC tag), odds panel 65/28/7. Its rule line no longer says "a Legendary only comes once you hold the card it needs". Picking a card works. 4 real reps through MachineAction "Lift" count (3/8, EXP 0 -> 36.7K) with no errors; the lift HUD has no talent pieces. PC + phone-size shots.
+
+## 9 Dec 2026: LEGEND, the Hall of Fame resets nothing (post-hof, saved v3372, NOT published)
+**Decision:** entering the Hall of Fame (Alter 15) keeps everything: body, height, muscles, weights, plates, alters, Run Cards. The ceremony, statue, star 1 and title stay; the ARE YOU SURE popup, the Legacy card pick and the "START OVER" text are gone. After star 1, a legend earns +1 star for each plate tier LIFTED (a plate step as a machine's best) and one at Alter 20 and Alter 25. Star 1 = x2 EXP, +10% EXP each star after; +10% coins at star 3, +20% at star 5. Saves that reset before 9 Dec become legends on load: they keep their stars, their old (bigger) EXP/coin bonus stays as a floor (fame.expFloor/coinsFloor), and they get back the higher of now vs peak (fame.peak, alter.best) once, with a "YOUR LEGEND BODY IS BACK" card; a save with no peak data gets Alter 15 + 7'0" + every muscle at the Alter 15 goal (880). Their LVL stays the same (levelBase lowered by what the muscles gained). The Hall's Fastest Run board shows Most stars (new store LB2_HofStars). MAX OUT counts at most 10 stars. A plate step you lifted never locks again after an alter. Legends' HUD strip reads "★N LEGEND · NEXT STAR" and opens the Star Track, whose right side shows the next plate tier or star alter.
+**Reason:** owner, 9 Dec: "i get tired of training after i hall of fame". Run 2 started at 5'0" with light weights and plates locked, nothing new, ~4 h replay, TOTAL frozen (vault note [[2026-12-09 After Hall of Fame - why it's tiring and the fix]], Option A, founder approved). Never take away what players earned.
+**Where:** Config/HallOfFame (Legend, Perks/PerksV1, ExpOf, CoinsOf, StarSources, TargetStars, NextSources), Config/Gains, Config/Machines.UsableTier, Config/MaxOut, Config/Leaderboards, PlayerData (EnterHallOfFame / V1, MakeLegend, RaiseStars), HallOfFameService (recheck on join + every 5 s, Star / LegendBack cards), ActionService, LeaderboardService, HallOfFameClient, HallChoiceClient, ProgressClient, StarTrackClient. Backup of the old scripts: ServerStorage.Legend_Before9Dec. Switch off: HallOfFame.Legend = false (the reset version is still there as V1). Patch: Patches/2026-12-09 LEGEND - Hall of Fame resets nothing.lua.
+**Checked:** Play on temp data: Alter 15 star 0 -> Enter: no popup, ceremony, star 1, nothing reset (7'0", Alter 15, same muscles + LVL); lift a 100 LB plate -> star 2 within 5 s; star 3 card "x2.2 EXP · +10% coins". A star-1 reset save (5'0", Alter 2, muscles 60) -> 7'0", Alter 15, muscles 880, LVL same. A star-12 save with no peak -> floor grant, star 14 (12 + 2 lifted tiers), EXP stays x4.8 (old floor). Pace: Calc/legend_pace_sim.py: the plate phase is ~2.5x faster for a legend (76 -> 30 min in the sim player); tier-to-tier shape unchanged; Creator Hub HallOfFame_EXPScale tunes it.
+**Don't:** reset a legend's body for any reason; give stars for coins alone (plates must be LIFTED); remove the floor fields (old saves would lose bonus); make MAX OUT count more than 10 stars without re-checking the ranks.
+
+## 9 Dec 2026: Reps cover the same share of the body at any size (rom-scale, saved v3377, NOT published)
+- **Decision:** deadlift and row use a kid-size barbell (plate radius and bar thickness × height/7'0", min 0.55; length kept; full size again on leave). Bench/row bar clearance scales the same way. Row back angle 54-60°. Standing lifts pull the camera in to ~1.75 body heights once.
+- **Reason:** owner: "when im 4'0 ... the tiniest range of motion". Measured: 4'0" deadlift 9% of height (7'0": 25%), because the 7'0" plates hold the bar above a kid's hanging hands; the camera kept a 7'0" zoom so a kid filled half the pixels.
+- **Where:** MachineClient `bars.kitScale`, `bars.setKit`, `bars.floorGap` (before POSE_ANIMS.Deadlift), Deadlift/BarbellRow/BenchPress poses, trackPlate, the leave reset, the lift camera's end. Backup: ServerStorage.RomScale_Before9Dec.
+- **Checked:** Play at 4'0": deadlift 23% (was 9%), row 11%, bench 18%, squat 25%, OHP 29%; 7'0" unchanged except row 14% (was 11%). Kid plates sit on the platform (no clipping), bar below the knee; plates back to full size after leaving. Shots on PC only; the phone view wasn't checked.
+- **Don't:** go back to fixed-stud plate sizes or bar clearances for poses; don't let the kit scale the plates' length along the bar (they'd slide off the sleeve).
+
+## 9 Dec 2026: big bodies' shoulders (V-taper) + North Star serpent smoothness (north-star, v3380)
+- **Decision 1 (shoulders):** the owner said of the North Star showcase body: "he look like he have narrow clavicles". The fix is in BodyStages, so every big body as others see it gets it: other players, NPCs, the stand mannequin and the Store preview. The UpperTorso stage pieces (front + back) get a FLARE:
+  - x1.2 wider, x1.08 taller, x1.04 deeper;
+  - raised 5.5% of the torso height;
+  - FLARE runs from 0 at g 0.5 up to full at g 2 (the mass monster). At g100 it is 0.33, at g060 0.07.
+  
+  The collar now slopes up toward the jaw (traps) and the shirt reaches under the delt caps. The waist (LowerTorso) is not touched, so the V-taper gets stronger. The drape serpent re-measures the torso stage and widens with it.
+- **Decision 2 (serpent):** owner: "the north star serpent doesnt move smoothly". Fixes in DragonAura:
+  - (a) Near rigs (the stand, the preview, players under 30 studs) update EVERY frame while LOAD ≥ 0.8. Before, they updated at 30 Hz, so the serpent moved every other frame.
+  - (b) A new path point closer than 0.08 studs used to be DROPPED, so the head moved in 0.08-stud steps. Now the live tip moves.
+  - (c) Re-measures (every 2-5 s) ease in at 5/s instead of jumping.
+  - (d) The coil path keeps turning (35% speed) while the serpent rests. On the next rep the head used to jump from the stale end of the path.
+  - (e) MIX_TIME 0.55 → 0.8, because the settle onto the shoulders stopped hard.
+  
+  The vault copy `Art/NorthStarDragon/DragonAura.luau` is refreshed. It was pre-v6.
+- **Reason:** ratios from Gym League's Diamond body (`Research/gym_games_play_2026-12-09/`):
+  - traps rise to the jaw;
+  - the delts overhang the arm;
+  - shoulders are ~1.7x the waist and ≥3.2 head widths.
+  
+  Our gmon torso stage was a box with a flat collar at chin height, and the shirt ended inside the delts.
+- **Where:**
+  - `ReplicatedStorage.Shared.BodyStages`: FLARE, flareSize, offsetOf lift, place;
+  - `ReplicatedStorage.Shared.VFX.DragonAura`: SMOOTH_LOAD, MEASURE_EASE, measure/easeMeasure, push, theta, MIX_TIME.
+  
+  Shots are in `Art/NorthStar/shoulders_9dec/` (shoulders_before_after.jpg front / 3-4 / back + ref, stand_before/after, after_showcase_and_coachdex.jpg).
+- **Checked:**
+  - Play: showcase torso stage 3.21 → 3.86 wide, front / 3-4 / back before | after. Coach Dex (gmon, outfit) also looks right.
+  - The stand: the gauntlets sit unchanged, and the price stays readable with the serpent (video strip).
+  - Serpent head speed per frame: rest 0.1-0.4 studs/s, smooth. The surge-in is now a smooth ramp (4→9→13→19→37→31→25 studs/s) and no longer pops from a stale path.
+  - No new console errors.
+- **Not checked:**
+  - Studio here ran at 15 fps, so no real 60 fps clip; it needs a phone / PC play check.
+  - The g060/g100 bodies (Luna, Marcus) only get a small flare (+1.4% / +6.6% width). They draw plain past ~80 studs and were not looked at close up.
+  - Your OWN body (live EditableMesh muscles, MuscleRig) does NOT get the flare: you see your own shoulders as before.
+- **Don't:** widen the arms or move the arm sockets for this; the delt caps already overhang. Don't flare small stages (g<0.5): their torso already fits.
+
+## 2026-12-09 post-hof: LEGEND BAR + legend titles + Star Track title ladder (founder picks, saved v3389, NOT published)
+- **Decision 1 (LEGEND BAR, ★1):** a legend's bar (the lifter on the machine has FameStars ≥ 1) has a gold shaft (#E3B341), black steel sleeves (#1E1F24) and gold collars / end caps (PlateClient recolours its own parts + the machine's shaft part, colour kept in PreLegendColor; no new parts). A legend's held dumbbells get a gold handle; heads stay polished black steel (owner 9 Dec). The ceremony card adds "NEW: LEGEND BAR (gold bars + handles)"; Star Track ★1 lists it. Config: HallOfFame.LegendBar / LegendBarStars.
+- **Decision 2 (titles):** over the head the ★ is in its tier colour (bronze 1, silver 2-4, gold 5-9, diamond 10+) and from ★5 a word follows: LEGEND (5), ICON (10), IMMORTAL (20), plain outlined rich text in line 1 (HallOfFame.TitleSteps / TitleOf). No plate.
+- **Decision 3 (ladder, founder approved):** a strip on top of the Star Track: ★1 HALL OF FAME · ★5 LEGEND · ★10 ICON · ★20 IMMORTAL in tier colours with Kit.Bar under each (reached = full, next = your stars toward it). Window +40 px.
+- **Decision 4 (bug fixes found in the test):** (a) ClientData dropped every change that reached the client before its first copy of the save, so an old reset save's restored legend body (and other join changes) never showed on screen (HUD said 6'1.6" / 8.4M while the server had 7'0" / 880). Early changes are now kept and replayed in order on top of the copy. (b) HallOfFameService waits for `DataSent` (set when the client got its copy) before MakeLegend. (c) The "YOUR LEGEND BODY IS BACK" card waited for nothing and fired under the join story scene: it now waits for gameplay + the story scene.
+- **Studio test hooks:** `TestResetPeak` (with TestHallOfFame + TestStars: a save that reset before LEGEND), `TestQuiet` (guides seen).
+- **Checked (Play):** ★5 save: tag "★5 LEGEND" gold; Flat Bench: gold shaft / black sleeves / gold caps; Bicep Curl: handle #E3B341, heads #24242A; Star Track ladder PC + TestPhoneSize 844x390 (fits, bars right); ceremony card text seen live. ★1 reset save: server + client 7'0" / Alter 15 / 880, bronze "★1", LegendBack card after the trainer roll. 0 script errors. Shots: `Screenshots/2026-12-09 LEGEND bar titles ladder/`.
+- **Spawn pedestal:** HELD (Starter Gym = owner hand layout). Mock placed at (-13, -34) only for shots, then removed; not in the place. Finding: it is NOT in the spawn's default view (spawn faces -Z, it sits ~60° left), and Benny stands in the sight line.
+- **Don't:** put a code-drawn plate behind the title words; paint dumbbell heads gold; drop early DataChanged events in ClientData again.
+
+## 9 Dec 2026: Full-range reps at every size, hold 2 (rom-scale, saved v3394, NOT published)
+- **Decision:** bench lockout over the shoulders, bar to the bottom of the pecs; row 75 -> 50 deg back angle; kid barbell (scale/1.4)^1.3 x 0.88; drive 0.45 s; lift camera ~2.1 body heights; LiftFramingClient also moves the lifter UP above the bottom plate strip (cap 0.18 of the screen).
+- **Reason:** founder: bench >= 23, row >= 20, curl >= 22, deadlift >= 26% of height at every size; 5 of 6 top gym games do full reps in ~0.6 s. The new plate strip hid a 4'0" deadlift bar.
+- **Where:** MachineClient (FEEL.Press, bars.kitScale, BenchPress, BarbellRow, lift camera fit), LiftFramingClient (freeBottom / currentUp). Backup: ServerStorage.RomScale2_Before9Dec.
+- **Checked:** Play 4'0" / 7'0": bench 23/24, deadlift 27/27, row 21/27, curl 29/32, squat 25/25, OHP 29/31. Frame sheet GYM ARC/Research/rom_2026-12-09/rom_frames_v3394.jpg.
+- **Don't:** shrink the bench bar clearance further (it touches the chest now); raise the drive past ~0.5 s without the economy check (each 0.1 s = ~9% fewer reps a minute).
+
+## 9 Dec 2026: One popup at a time, the shared moment gate + DUMBBELLS sign + phone strip glass (ui-polish, saved v3399, NOT published)
+- **Decision:** every popup that opens by itself takes a turn in `UIBus.ClaimMoment` / `MomentFree`. That means one at a time, 1.5 s after the screen goes calm, and never from a sit until the first rep (+2 s after rep 1 of each set).
+  - Wired in: CANDY CANES!, the trainer gifts' roll, BODY ALTER READY, FREE ROLL, the chapter tip arrow, RANK UP, Dex's guide box, and THE RUNWAY / streak / gym banner (their first show).
+  - A small kit card, a Dex tip, a gated top card or the RANK UP screen counts as busy.
+  - After its 120 s cap a popup still never opens over another one, and never skips the gap.
+  - Also: the dumbbell / arm-wrestle world label is plain outlined gold words (no pill), smaller, 2 studs higher, with a 0.75 s fade. On phone the plate strip's glass is lighter and 8 px shorter (chips unchanged).
+- **Reason:**
+  - Founder (shot 14): the trainer roll + CANDY CANES + BODY ALTER opened together.
+  - The overstimulated-kid run on a late save found more: THE RUNWAY beside the tip arrow, RANK UP 0.3 s after the alter, and a 7 s pile-up (roll + Benny + Dex + CANDY CANES) when an old 120 s cap ran out.
+  - The DUMBBELLS pill broke the kit rule. The phone strip covered the lifter's legs.
+- **Where:**
+  - UIBus (end of module + TopClaim)
+  - AdventClient, TrainerClient, ProgressClient, RollNowClient, ChapterTipsClient, LiftRankClient, GuideClient
+  - MachineSignsClient, PlateRack
+  - Studio-only player attribute `GateWhy`
+  - Note: GYM ARC/Research/2026-12-09 Overstimulated-kid check - moment gate (late save).md
+- **Checked:**
+  - 4 Play runs, phone 844, late save (AFK kid and reading kid). The last run had nothing stacked.
+  - Kid model: overload 6.2 s → 0 s per kid; KEY popups missed 100% → 0% (RANK UP 12% for the slowest readers).
+  - Console clean. Shots in Art/UIPolish/moment_gate_9dec.
+- **Don't:**
+  - Open a new self-opening popup without `UIBus.ClaimMoment` (or `MomentFree` + `TakeMoment`).
+  - Put a long-lived card (a countdown, an event chip) in `UIBus.GatedTop`: it would hold the gate shut.
+  - Bring back a pill plate behind world labels.
+- **Open (toast lane):** KEY toasts are too short for 7-year-olds. "FILL EVERY MUSCLE GROUP TO GROW" shows 1.2 s and "CHAPTER 1 · Beat Benny…" 1.9 s.
+
+## 2026-12-09 post-hof: overhead tag in 3 lines + a LEGEND never reads TINY (founder, on v3389 shot 2; saved v3401, NOT published)
+- **Decision 1:** a save with a Hall of Fame star shows at least lift rank 4, HEAVY HITTER (HallOfFame.LegendRankFloor; 755 lb = what the 7'0" body takes), in LiftRankService.publish (the rank and its buff). TINY on the v3389 shot was the Studio test save having no lift records; a real reset save kept its records (EnterHallOfFameV1 never touched data.machines), so nothing else needed restoring.
+- **Decision 2:** the overhead plate is three lines with gaps: name + ★ title (0.63 studs) / rank wordmark (0.76) / ALTER n · crew (0.4); plate 9 x 1.97, bottom edge unchanged. Before, the rank art and ALTER shared one row and covered each other.
+- **Checked (Play):** ★5 save: LiftRank 4 with TOTAL 0, rows measured at y 0-16 / 18-38 / 41-51 px (no overlap, the rank art stays in its row); ★1 reset save: bronze ★1 / HEAVY HITTER / ALTER 15. Shots at ~6, 7, 16 and 35 studs: `Screenshots/2026-12-09 LEGEND bar titles ladder/10-13`. 0 errors.
+- **Don't:** put the rank art and the ALTER text on one row again.
+
+## 2026-12-09 rom-scale hold 3: slower reps pay the same per minute, deeper leg press, body-sized lift camera (saved v3405, NOT published)
+- **Decision:** rep = 0.45 up / 0.6 down / 0.1 hold (1.15 s); everything paid per rep x `Gains.TempoScale` (1.15/1.05): EXP (Gains.PerRep), coins (MachineService, with coinCarry), TrainerService.OnRep gains, Advent repsToCane. Long rep quests 120->110, 200->180, daily 100->90.
+- **Decision:** leg press knee bend 130 deg at the bottom (MachineClient; Studio tune attribute TestLegKnee) = 24% of height.
+- **Decision:** lift camera zoom from standing height x 2.1 (phone 1.8), 6-14 studs, held via a token; front-first angle sort; LiftFramingClient counts the phone plate strip from 72% height.
+- **Reason:** founder: the slower tempo must not cost progress per minute; 13-15% leg press read as a twitch; a 4'0" lifter was 16% of a phone screen and seen from behind.
+- **Where:** Config.Gains, MachineService, AdventService, Config.Quests, Config.DailyQuests, MachineClient (legpress pose + frameCamera), LiftFramingClient. Backups: ServerStorage.RomScale3_Before9Dec.
+- **Checked (Play):** 6 server reps paid 21-22 coins (carry works, no errors); plate_pace_sim unchanged; phone 4'0" body 38% front view above the strip; frame sheet rom_frames_v3405.jpg.
+- **Don't:** change rep timing again without changing TempoScale; push the leg press knee past 130 deg (knees hit the chest); short quests were left on purpose.
+
+## 9 Dec 2026: Stuck-window self-heal in Kit + PlateRack refit loop guard (ui-polish, saved v3407, NOT published)
+- **Decision:** Kit checks every 0.5 s, outside cutscenes (scripted camera, roll/story/intro screens, loading/menu):
+  - A window that counts as open but whose screen has been off for 2 s is closed properly.
+  - An open count higher than the windows really open (+ full-screen holds) for 2 s is set back. WindowOpen, the blur and ProximityPromptService then return.
+  - Each heal warns `[Kit] heal: ...` with the window's name.
+  - Also: PlateRack's need-tag refit runs once at a time and writes only a real change (>0.01).
+- **Reason:**
+  - rework-the-old-a, v3401: after the trainer roll / FREE ROLL card, WindowOpen stayed true, the blur stayed at 28 and prompts stayed off with no window on screen, so no machine prompt worked. Seen once; no root cause found by reading. Kit.Modal open/close is balanced, TakeScreen isn't used there, and the moment gate never opens or counts windows. Likely suspect: a window whose screen a scene switched off.
+  - Also "Maximum event re-entrancy depth" in PlateRack.refit / Theme.fit when the device switched mid-Play.
+- **Where:** ReplicatedStorage.Shared.UI.Kit (after Kit.FreeScreen), PlateRack (refit).
+- **Checked:**
+  - Play: a window opened, then its screen switched off. 2.5 s later it was closed, WindowOpen false, prompts on, blur 0, and the warn was in the log.
+  - On the bench, 5 device switches (PC / 844 / 667): no re-entrancy errors, console clean.
+- **Don't:** turn the heal off; if `[Kit] heal:` shows in a log, fix the window it names.
+
+## 2026-12-09 cameras + leave spot (live study bugs B1 B3 B5 B9 B10; saved v3412, NOT published)
+- **Decision (B1/B5, MachineClient frameCamera):** the screen-cover test is now 5x5 rays over the middle of the screen against each nearby machine box. Before, a box with one corner behind the lens counted as a full cover, so every angle lost near a row of machines and the fallback was a bad one. Also: a lens within 1.5 studs of another machine costs 0.5. On standing lifts the machine's own frame pieces (Post / Rail / TopBar / TopSide / Brace / Upright / Frame; CanQuery off) join as boxes. Candidate angles now include ±90 and ±120. There are 3 more test lines close to the body.
+- **Decision (B3, RoofCameraClient):** a big solid wall (CanCollide, face ≥ 4x4 studs, not a machine or body) between the focus and the camera stops the camera 0.7 studs in front of it, glass included. Roblox's camera ignores the 72%-transparent Pro Gym glass.
+- **Decision (B9, MachineService leave):** freeExit tries the pose's exit spot, then spots every 45° round the machine at 1x / 1.4x / 1.8x the distance. A spot needs a free 2.4x4.4x2.4 box (own pads count), floor under it and no wall between it and the machine.
+- **Decision (B10, MenuCameraPath.Shot1_XmasTree):** Start/End moved out into the yard (14,4.3,-130 → 19,4.8,-133.5, looking at the tree). Before, it sat inside the back hall looking through the window wall. Only the camera marker parts moved; no owner pieces.
+- **Checked (Play):** crunch 35/27, squat -60/-31, hack squat 12/20, deadlift, row, OHP and pull-up all see 14-15 of 15 body parts, with no blocker and the ceiling above. A temporary wall on the crunch exit gave exit (31.5,-71.2), no overlap; the other exits are unchanged. Pull-up zoom-out stops at the glass. Title shot shows the tree from the yard. Console: 0 errors. Sheet: Research/gym_games_play_2026-12-09/camera_fixes_v3412.jpg. Backups: ServerStorage.CamFix_Before9Dec.
+- **B3 roof itself:** the 7 Dec RoofCameraClient already holds the camera under the ceiling (y 13.4 under 16). A grid scan found no roof holes inside the gym.
+- **Don't:** test cover with the projected-corner box method again; give machine frame pieces names outside that list without adding the name.
+- **Left:** OHP (against the wall) is seen from the side with one rack post at the left edge; the leg press phone camera (plate in front) is still open.
+
+## 9 Dec: live bugs B4, B6, B7, B8 (dup-systems, v3421, not published)
+- **B4, players yanked onto machines (TutorialClient):**
+  - **Decision:** nothing moves a player unless they tap. The tutorial's slot steps no longer dash you there by themselves. The old last-slot dash put a kid walking to the Winter Yard on the Pull-Up Bar.
+  - **The picker:** "What will you train next?" no longer picks. After 15 s it closes ("Closes in Ns"). The machines still on offer glow, the GO button reads PICK A MUSCLE and opens it again, and sitting on a glowing machine yourself counts as the pick. A tapped card still dashes you there. The go step's 90 s timeout waits while the muscle is unpicked: it used to choose LEGS for the player.
+  - **Reason:** owner rule, "you only sit on a machine by your own tap".
+  - **Checked (Play, FreshPlayer):** the picker closed with no pick, the player moved 0 studs, and the line and button showed.
+  - **Not checked:** sitting on a glowing machine as the pick. MCP-fired reps left the client machine state stale, so the self-sit test couldn't run.
+- **B6, Mega Gift Lift approach (MegaLiftClient):**
+  - **Decision:** within 45 studs of the pad, while it waits (idle / join / lifting without you), the LIFT THE GIANT PRESENT panel shows STAND ON THE PAD and STARTS IN m:ss (idle time + Join). There's no LIFT button until it starts. It also shows in the quiet start, because the player walked up themselves.
+  - **Checked:** in Play, from the path.
+- **B7, name tags on the spawn banner (NameplateClient + tag BigBoard):**
+  - **Decision:** an overhead plate whose screen box touches a board tagged BigBoard is hidden until it's clear. The board must be within 80 studs and in line of sight (a raycast), and nearer than the plate.
+  - **Tagged:** 22 sign/banner boards that are 12+ studs wide. Containers, murals and painted walls are not tagged.
+  - **Don't:** tag wall-sized art: players stand in front of it all the time.
+  - **Checked:** in Play at the spawn, the CHRISTMAS STRONGMAN banner was clear.
+- **B8, plates on body-weight machines (PlateRack.perPlate):**
+  - **Decision:** only Bar machines get the plate strip. Stack machines (body-weight and stack) keep BW with - / +.
+  - **Checked:** in Play, the Crunch Bench showed BW with - / + and no strip.
+- **Seen, not fixed:** after the tutorial's auto-leave from the bench (with reps fired by MCP), the machine HUD's STOP stayed on screen and the next machine prompt didn't take. This may be a test artifact; check it with real taps.
+
+## 9 Dec: owner's step order after live play (one step at a time, owner says continue)
+- Decision: Step 0 = finish the live-play bug wave, publish, gym-games-study replays live. Step 1 = first 5 min (bench cam, no auto-seat, PLAY camera move, number curve, body grows each set). Step 2 = middle game (Benny wall logging, PR moment + set summary, Growth Spurt prize + own avatar in Physique). Step 3 = session length (auto-train, server event 10-15 min, Gift Lift intro/meter/payout + brighter night yard, long goal on display, muscle glow per rep). Step 4 = money + likes (Plate Shop buy, store clean-up, like prompt after PR/GS, invite). Step 5 = ads only after D1 >= 10% and 5-min >= 45%. Step 6 = genes/random layer + big join event.
+- Reason: owner, 9 Dec, via gym-games-study chat ("lets do step 0 ... ill say when to continue"). Full research: Research/2026-12-09 Everything left from live play.md + Why their games work and what we lack.md.
+- Where: all GYM ARC work; workers hold prepared patches offline until the owner's go.
+- Don't: start a step before the owner says continue; publish without the owner's OK.
+
+## 2026-12-09 step 0: flat bench camera + decor vs camera (saved v3424, NOT published)
+- **Decision (MachineClient frameCamera, lying lifts that face away from the room):** the angles are now 40 / 55 / 25 degrees off the feet line (open room first). Camera offset is 8.7 out / 5 up, about a 30 degree look-down at chest height; it was 6 / 9, a 56 degree top-down view. The zoom now uses the body-fit zoom (as standing lifts do) instead of the fixed push to 11. The cover-test ray grid is widened to 90% of the half screen width, so a neighbour's bar sleeve at the screen edge counts.
+- **Reason:** the live study found the Flat Bench read top-down, so the bar path didn't read.
+- **Decision (decor vs camera):**
+  - 120 thin, non-solid yard decor parts in StarterGym.Xmas (under 6 studs across, no prompt or click) are now CanQuery off, so the camera stops popping in front of them. The list is in ServerStorage.DecorQuery_Before9Dec.
+  - The other gyms' decor was already CanQuery off, so the camera passed through it and a bauble could sit on the lens. A new StarterPlayerScripts.DecorLensFade hides a decor part (Xmas / WallDecor / GymWallDecor / Decor, not solid, under 6 studs) on your screen while it's within 2.2 studs of the lens. It uses an 8-stud grid of parts (spatial queries skip CanQuery-off parts) and checks 10x a second.
+  - Looks are unchanged.
+- **Checked (Play, 4'0"):** both flat benches use the new view: 30 degree look-down, 7.7 studs out, 13 of 15 body parts visible. In the bar-up and bar-down shots the bar path reads. The incline (front view) is unchanged. The fade: a part 1 stud from the lens is hidden and comes back when the camera leaves; no other parts are faded. Console: 0 errors. Sheet: Research/gym_games_play_2026-12-09/flat_bench_camera_v3424.jpg. Backup: ServerStorage.BenchCam_Before9Dec.
+- **Not checked:** 7'0" in Play. The test save can't reach 7'0" (settings.height is capped at your real height; RecordingMode has no player data, so it can't train; execute_luau's require gets its own module copies, so server patches don't reach the game). The angle is a fixed 30 degrees and the distance scales with the body-fit zoom, so 7'0" sees the same view from farther out.
+- **Don't:** put the lying-lift camera high above the feet again; turn CanQuery back on for thin decor.
+
+## 2026-12-09 step 0b: tutorial auto-leave + crunch camera under the floor (saved v3427, NOT published)
+- **Checked (dup-systems' v3421 report: STOP stayed after the tutorial set, the next prompt didn't take):** NOT reproduced. On a FreshPlayer save, the flat bench tutorial set ends, the auto-leave fires, the server sends Exit, STOP hides, the body is freed, and the next machine picked in "What will you train next?" (Crunch Bench) seats you. Tested twice. MCP mouse clicks don't reach the game's input, so the reps were sent as the Lift action (the same message a tap sends).
+- **Decision (TutorialClient autoLeave):** the auto-leave now asks again every second (up to 4 times) while you're still on, as the STOP button does; before, it was one Leave with no retry. **Reason:** one lost message would leave STOP up.
+- **Found and fixed on the way (LiftFramingClient), on a fresh save's crunch bench (BW):**
+  - The view showed the underside of the ground: the camera was at y -1 with zoom 0. "Lift the body above the plate strip" counted the plate rack even though its panel is hidden on a bodyweight machine, so the focus went down. The lying body is low, so the focus went under the floor and Roblox's camera collapsed onto it.
+  - Now a piece counts only if every frame above it is shown, and the downward shift stops 0.5 studs above the floor under the body.
+  - Second bug: once the offset reached -20.6 / -10.8 studs, the view sat far to the side. During GO TO the camera was far away for a frame, the offset is sized by that distance, and the script then kept the big offset as "another script's".
+  - Now the distance used is capped at 14, the offset at 4 studs, and the offset starts clean whenever OnMachine changes.
+- **Checked after:** crunch view shows the lifter (offset 2 studs, zoom 8.9), and the offset is 0 after leaving. Shots: Research/gym_games_play_2026-12-09/crunch_camera_before_v3427.jpg and crunch_camera_after_v3427.jpg. Backups: ServerStorage.BenchCam_Before9Dec (LiftFramingClient, TutorialClient). Console: 0 errors.
+- **Don't:** count hidden GUI pieces as screen blockers; size any camera offset from an uncapped camera distance.
+
+## 9 Dec: step 0 hold 2 (dup-systems, v3429)
+- **Decision:** Mega Gift Lift gets a kit JOIN GIFT LIFT prompt (MegaLiftService builds a hidden `LiftRig.JoinSpot` 22 studs out from the pad toward its sign, on the path; ProximityPrompt Custom + KitPrompt, 9 studs). E or a tap puts you on the pad at any time (between rounds you wait there). MegaLiftClient turns it off for you while you're on the pad.
+- **Reason:** B6 live bug: walking up showed nothing to press. The 4x4 spot in front is clear path stone; no other prompt within 14 studs.
+- **Decision:** Plate Shop "72 taps, 1 plate" is a price/EXP wall, not a broken buy path. Tested by hand in Play: 100 LB bought with 13M EXP; the next tier shows a grey "NEED 237M MORE EXP" button. The PumpShopClient strip's plate BUY (used outside Coach Dex's plate tab) now shows "Needs X EXP" when short of EXP instead of a green BUY.
+- **Decision:** The "floating slab" was the ceiling duct seen from a camera at ceiling height (it hung 0.6 below the ceiling). All 6 ducts (Shell + BackHall.Structure, placed by code in v8, not owner pieces) now sit flush with the ceiling (AuditNote); the 3 Shell DuctStraps are now bands round them.
+- **Checked:** MapAudit BackHall.Structure + Showroom CLEAN; Shell's only duct lines are the straps wrapping the ducts (by design, there before). Console clean.
+- **Don't:** test admin EXP above the next Growth Spurt goal: it auto-spurts and resets EXP, so a buy then fails correctly.
+
+## 2026-12-09 (machines, STEP 0 small live details, v3431)
+- **Decision:** GO TO hides when you're within 12 studs of the target's standing spot (GuidePath.Near) and comes back when you walk away; the "Get back on the X" line waits 20 s after you leave the machine and shows once (no 10 s repeat); another player's name plate hides while they're on a machine (OnMachine attribute); first-rep card says "Bonus: +100 coins! Every rep gives EXP."; Physique's goal % uses the Growth Spurt strip's Muscles.Shown sum.
+- **Reason:** owner live play 9 Dec: GO TO SQUAT RACK at the rack, a nagging back line, tags inside the squat rack, "+100 coins" next to +3.7K pops, 38% vs 37%.
+- **Where:** TutorialClient (refreshStep, timed loop, MachineState Exit, first-rep card), Shared/UI/GuidePath (Near), NameplateClient (refresh + watch), StatsClient (goal card). Backups: ServerStorage.Machines7_Before9Dec.
+- **Checked:** Play 667x375 FreshPlayer: GO TO hidden beside the Flat Bench, shown 30 studs away, hidden again on return; plate strip shows 5 plates whole; console clean. Back line, lifter tags, rep card and % are code-checked only (Studio input sim registers no reps): look at them in the next live play.
+- **Don't:** two players on one bench and height at 4'0" are not bugs (server refuses a taken machine; height changes only at a Growth Spurt).
+
+
+## 2026-12-09 step 1 hold A (rom-scale): PLAY glide + clank pitch (saved v3437, NOT published)
+- **Decision (MenuClient play):** the push-in after PLAY now always plays (it used to need the old flyover running; the menu is a live view of your character now, so it never ran and PLAY cut). Under the menu fade the camera jumps to a wide pose (14 back, 5 up, stopped 1.5 studs before any wall), then eases in over 1.3 s; the HUD fades in at 70%. The wide pose is in a pcall so a half-loaded character can never stop PLAY.
+- **Reason:** owner/live study: "now it cuts straight to a busy HUD".
+- **Decision (MachineClient + Shared Audio):** your own clank and the rep tick climb +1.5% a rep through each set of 10 (resets every set), in every set, not only the tutorial; Audio takes `opts.spread`, and your own clank / tick use ±1.5% instead of ±5% random pitch so the climb is heard. Other lifters' clanks are unchanged.
+- **Checked (Play, PC 1354x801):** PLAY via Enter on the loading screen: camera samples every 0.1 s, distance 15.5 → 11.9, no hit between lens and head, no part within 0.4 of the lens, Custom at 1.4 s. Leg press, 8 real reps: clank 0.975, 0.966, 0.986, 0.999, 1.030, 1.044, 1.053, 1.055; tick 1.003 → 1.103. Console clean.
+- **Not checked:** phone (pose math is screen-independent); the pull-back is short in the spawn hall (the wall behind stops it at ~4 studs), it still reads as a push-in.
+- **Where / backups:** ServerStorage.MenuClient_Before9DecSwoop, ServerStorage.Step1_Before9Dec (MachineClient, Audio).
+- **Don't:** gate the PLAY push-in on MenuFlyover.Running() again; test PLAY with the TestSkipMenu hook (it gives up after 40 s and blocks the real path); press Space on a machine to rep (it is Leave). Reps in Studio: real mouse down/up on the REP button works.
+
+## 2026-12-09 step 1 Numbers (post-hof, saved v3441, NOT published)
+- **Decision:** shown numbers in small units (Muscles.Small = EXP / (RepUnitXp x ExpPerXp), a first rep = +1); one pop per rep (main muscle); set end "+N GROUP · +X cm taller". **Reason:** owner: other games' numbers move slowly at start, ours the opposite; kid sim 15-min stay 12% -> 17%. **Where:** Config.Muscles FormatSmall + every display site. **Don't:** change saved EXP or quest goals (they stay big units).
+- **Decision:** FADE diminish only from Growth Spurt 6 until Alter 2. **Reason:** fixes the GS6->A1/A1->A2 plateaus without retuning GS goals or saves. **Where:** Config.Gains.Diminish.
+- **Decision:** top pill height = GrowthSpurts.LiveHeight (40% of the next spurt's gap by progress). **Reason:** height stayed 4'0" for 9 min. **Don't:** move it past the next spurt's real height.
+- **Decision:** multiplier line = plain outlined text under STOP (not by REP: the plate strip covers it). **Reason:** founder: no pills; bottom row is full.
+- **Decision:** plate Fix A (buy = main muscle at the tier's first step, OR old total rule; shop shows a / b + %) and Fix B (plates on the alter ladder 346..880, x1.07 a tier; a step pays the old x1.9 once the muscle meets its old gate). **Reason:** 100 LB was useless ~2.5 h after buying, 120 LB+ never opened. **Checked:** Calc/fixb_gate.py: no level pays less, Alter 15 -12.4% (x1.10 failed at -16.2%). **Don't:** drop oldGains/oldLevel (legends' pay).
+- **Decision:** tutorial: start 7 studs in front of the Flat Bench; the three picked muscles 3 reps each. **Reason:** funnel steps 03/09/12. **Don't:** delete tutorial steps (saved step numbers).
+
+
+## 2026-12-09 HOTFIX (rom-scale): set camera leaves the player after a weight-up / PR / critical (saved v3443, NOT published)
+- **Live bug (v3433, every machine):** rep 1 fine, then after the weight auto-ups / a PR / a x3 critical the camera swings off and drifts through the brick wall or under the floor, for the rest of the set.
+- **Cause (measured in Play):** LiftFramingClient's share of Humanoid.CameraOffset (the side/up shift that keeps you clear of the machine HUD) leaked. When the offset in a frame didn't match its last write by 1e-4, it treated the WHOLE value, its own share included, as "another script's" and added its share on top. Near-identical re-writes come in bursts around those moments, so the offset grew by exactly its share each time: 3.6 → 11 → 20 → 38 studs. The focus ended up behind the wall / under the floor, and Roblox's camera can't pull in past a focus inside geometry. The angle (frameCamera) is chosen once at sit and was not the cause.
+- **Decision:** (1) a value within 0.25 studs of its own last write is still its own (no re-count); (2) while lifting, an "others" part that no script keeps writing is dropped after 0.25 s (the lane walk and muscle-up write theirs every frame, shakes end at zero); (3) every frame the focus is checked: if the line from the body to the focus hits anything solid, or the focus would go within 2 studs of the floor, the other part is dropped and its own share is shortened until clear.
+- **Checked (Play, 6'0", no mouse look, REP taps):** Squat Rack (7 reps + weight change + a forced doubled write), Deadlift 10, Incline Bench 10 (from the sit), Leg Press 10, Overhead Press 10 (+ a simulated burst of 15 near-identical writes + MaxWeight). Max offset 3.1-3.9 studs everywhere (the 4-stud cap), the camera ≥4.9 studs above the floor, the head never hidden by a solid part. Before the fix the same squat test put the camera at y -1 (under the floor).
+- **Not checked:** 4'0" / 7'0" (the test save can't change height); the yard candy cane / tree camera is a different code path (free-walk camera), so it's left for after the publish.
+- **Where / backup:** StarterPlayerScripts.LiftFramingClient; ServerStorage.Hotfix_Before9Dec.LiftFramingClient.
+- **Don't:** compare a script's own last CameraOffset write with an exact 1e-4 match and then treat the whole value as another script's.
+
+## 9 Dec: B7b name tag over the spawn banner (dup-systems, v3445)
+- **Decision:** NameplateClient alone decides whether a plate shows. OwnTagClient (moments/cards/tag overlap) and OverheadTitleClient (close to camera) now only set the flags `OwnHidden` / `CloseHidden` on the plate, and NameplateClient reads them. Any other script that switches a plate on (e.g. the SocialClient arm-wrestle restore) gets the rules re-applied at once.
+- **Decision:** The board-cover test is a plain on-screen box overlap over the plate's full width, with no depth test. A board counts if its centre or any of 6 face points is in sight; a hit on a see-through part or on the board's own parent counts as in sight. The parent is NOT the top model, because ProGym's whole model made walls count.
+- **Reason:** in the v3433 replay "TINY" sat on CHRISTMAS. OwnTagClient switched the own plate back on after a moment, past "covered"; the depth test failed at angles; and one ray to the centre missed boards behind a garland.
+- **Checked:** Play: 13 spots round the banner with the camera behind the player, banner overlapping: plate hidden 13/13. 5 clear views: plate back 5/5. Console clean. Shot: banner clear at spawn.
+
+## 2026-12-09 (machines, live v3433 hotfix: Physique 62% vs NEXT: ALTER 1 61%, v3447)
+- **Decision:** one % for the Growth Spurt / Alter goal everywhere: GrowthSpurts.Share(goal) (Shown levels; a full group counts up to 1.2x for spurts, like Progress.ready), goal = the next spurt, or the next alter at 6'0". Every goal % is math.floor, never rounded up. Physique rows = each group's Shown share of that goal (floored); the big number and NEXT card = Share.
+- **Reason:** at 6'0" the rows and big number measured the end-game LOOK (LookG) with +0.5 rounding while the NEXT card measured the next alter's goal with floor; the HUD strip / Road capped groups at the goal while the game's ready check counts overflow; GrowthBar + Tour rounded half up.
+- **Where:** StatsClient (rows, big number, NEXT card), ProgressClient.spurtProgress, RoadClient.percentTo, GrowthBarClient caption, TourClient lines, TutorialClient rep card group %. Backups: ServerStorage.Pct_Before10Dec.
+- **Checked:** Play, TestSpurts 6: even save -> big 28 = NEXT: ALTER 1 28% = rows 28 = GrowthBar 28% = HUD card; mixed save (Core 42, Legs 22, rest 0) -> big 10 = NEXT 10% = GrowthBar 10% = HUD 10%. Console clean.
+- **Don't:** add +0.5 to any goal %. Use GrowthSpurts.Share for any new goal % (not your own have/need loop).
+
+## 2026-12-09 pre-publish check of step 1 (post-hof, saved v3450, NOT published)
+- **Found (blocker):** on a fresh save REP did nothing. The intro ("THIS IS YOU", FutureYouIntro / IntroCutscene) hides every enabled ScreenGui and re-enables them after; it caught MenuBackground mid-fade and turned it back on, and its full-screen Active "Back" frame (DisplayOrder 19) ate every tap.
+- **Decision:** MenuClient: after PLAY, Back.Active = false and the menu's two screens are kept off (Enabled-changed guard while MenuOpen is false); IntroCutscene also skips MenuBackground/MenuScreen. **Checked:** fresh save in Play: start at the Flat Bench, TRAIN prompt at once, reps count (2/8, small EXP). **Don't:** add new hide-all/restore-all code that can re-enable the menu.
+- **Checked:** no plate machine pays less a rep at L346..20000 (1,476 machine/level pairs, 0 worse, 738 better); old save Alter 3 + 3 plates keeps them, diminish = live past Alter 2, plate 4 buyable by the new rule. **Not seen:** the plate shop at 844x390 / 667x375 (popups queued in front of it).
+
+## 2026-12-09: join GUI flash + SKIP cover (v3453)
+- **Decision:** the loading cover leaves only when the game's UI is ready. That means MenuReady, the HUD icons preloaded, MainHud/RightColumn/HudBottom built, and no new screen for 0.5 s (max 6 s, step line "GETTING THE GYM READY..."). After a SKIP the picture stays, the HUD is switched on under it (player attribute HudUnderCover, read by GuiGuard), then ONE fade. Roblox's player list and toolbar are off from the loading screen's first frame; chat and emotes are off under the cover and come back as it fades. The kit SKIP/PLAY ImageButtons fade with the cover.
+- **Reason:** owner live: "at the start, all the GUI's load for like a second", worst after SKIP. The capture showed the cover fading before the HUD scripts had built anything: bare world, then the HUD popping in area by area with blank icons (icons ~4 s late), plus a leftover blue SKIP face. CoreGui draws over every PlayerGui screen and was switched off only after the big UI modules had loaded.
+- **Where:** ReplicatedFirst.LoadingScreen (fadeOut/uiReady, revealWorld, the CoreGui block after RemoveDefaultLoadingScreen) and ReplicatedFirst.GuiGuard (joinFinished). Backups: ServerStorage.LoadingScreen_Before9DecFlash, GuiGuard_Before9DecFlash. Patch: Patches/2026-12-09 Join GUI flash + SKIP cover (applied v3453).luau.
+- **Checked:** probe log + video before/after: SKIP at 0.5 s PC, 3 s phone 844x390, normal PLAY. 0 errors. post-hof's MenuBackground guard kept. Strip: Research/join_flash_2026-12-09/before_after_strip.jpg.
+- **Don't:** fade the cover on MenuPlayed alone, or reveal the live map behind a pressed PLAY. Don't let any client script turn the Roblox player list/backpack back on.
+
+## 2026-12-09: Gift Lift findable (great-xmas-event, v3455, NOT published)
+- **Decision:** MegaLiftClient: a gold light beam (2 Beams + PointLight, client-made `LiftBeam`) on the pad, dim between rounds, full from 3:00 before the start through the lift; the gold GuidePath + "MEGA GIFT LIFT" marker to the JoinSpot during join/lift (owner "MegaLift", never takes the path from the tutorial or a guide, not from >320 studs, not while any tutorial step is left); the objective card shows "Starts in m:ss" from 3:00 before; tapping the card (NextGoalClient) sets MegaLiftGuide = path for 2 min.
+- **Reason:** live replay: a tester looked ~3 min and never found the pad.
+- **Where:** StarterPlayerScripts.MegaLiftClient (after APPROACH, and the MegaLiftCard block in Heartbeat), NextGoalClient card.Activated lift branch. Copy: `GYM ARC/Art/WinterLegend/giftlift_find/`.
+- **Checked:** Play (FastEvents): beam visible over the rig from the yard entrance; path + marker from spawn (80 chevrons); JoinPrompt enabled, 5.9 studs, its KitPrompt billboard on and on screen per WorldToViewportPoint ("MEGA GIFT LIFT / JOIN GIFT LIFT"). Studio's screen_capture doesn't draw ANY BillboardGui (a magenta test billboard didn't show either), so the prompt is confirmed by state, not by picture: check it by eye in the live game.
+- **Don't:** don't raise the beam's dim level above 0.78/0.48 transparency (it is a Beam, not mesh VFX; owner prefers Blender mesh VFX: a mesh light pillar is a later upgrade). Don't set the test save's tutorial step: rongstrix/rongshop is a persistent real save.
+
+## 2026-12-09: step 0 batch 2 (ui-polish, v3457)
+- **Decision:** 6) Coach Lou keeps at least 4 studs + body widths from your centre and is pushed out of your body circle each step while following. 7) Roblox's Favorite prompt: the 10-min timer only arms it; it asks 12 s after the next NEW PR or Growth Spurt (Spurt 2 as before), only when calm (off machine, no window/guide, no teleport or window in the last 8 s), else waits for the next win. 8) Store COACH DEX link teleports AND opens his shop (PLATES); the first E at his counter opens the shop too once his lesson is done; tour tip box picks the spot covering none of the window's buttons (5 heights x 3 x; least covered if none clear); the tour's SKIP sits inside the tip box. 9) Physique subtitle says "% = READY FOR YOUR NEXT ALTER" once Growth Spurts are maxed.
+- **Reason:** founder live replay v3433 (shots 14-16): Lou inside the player, Favorite right after a teleport, button didn't open the screen, tip covered UNEQUIP/EVOLVE and the Dex row, SKIP on EVOLUTIONS; subtitle wrong at 6'0".
+- **Where:** StarterPlayerScripts TrainerFollowClient (targetOf follow spot + step push-out), FavoriteClient (rewritten), TourClient (box placement loop + setOrder), PumpShopClient (hint removed), StatsClient (refreshScreen Meaning); Shared.UI.SkipPill (TourSkip in the box); ServerScriptService.Server PumpShopService.teleportCoach, QuestService.talk. Backups: ServerStorage.UIPolishB2_Before9Dec.
+- **Checked:** Play, FreshPlayer + 6 spurts, PC 1343x791: Lou min 4.8 studs centre-to-centre while backing into him; Physique says NEXT ALTER; COACH DEX opens his shop with the Gear tour tip off the GEAR tab and SKIP inside; Trainers tour tip on the preview, UNEQUIP/EVOLVE/EVOLUTIONS clear; no errors. Shots: Art/UIPolish/batch2_9dec. NOT checked: phone sizes, the Favorite prompt firing live (needs 10 min of play), the first-E shop open.
+- **Don't:** don't put the tour SKIP back at the top-right (it sits over window headers); on Coach Dex's full-screen shop no spot is fully clear, so the tip takes the least-covered spot (edge of 2 locked plate tiles): don't force it to the bottom centre.
+
+## 9 Dec ~11:32-12:20 UTC (worker: winter-gyms, sound job, saved v3460)
+- **Decision:**
+  - Music sits ~7 dB under the game sounds: Music group 0.22 → 0.10. The title/menu track keeps 0.22 while it plays, because there are no game sounds to sit under there.
+  - Warm EQ "Warm" on the Music group: High -6, Low +1. The Muffle EQ stays separate.
+  - Gapless music:
+    - the next track of the list preloads while one plays;
+    - a dead-air guard: PlaybackLoudness under 6 for 2.5 s → Audio.Skip(1). Config.Sounds.MusicQuiet / MusicDeadSeconds override it.
+  - Settings Music row = a volume slider (Kit.Slider, 0-100%, "Off" at 0, saved as music 0..1). The handle is a small gold kit button (Kit.Slider KitKnob option, Interactable false so a drag can start on it).
+  - LoadingScreen creates and plays MenuMusic at the very top of the script, the first download.
+- **Reason:**
+  - gym-games-study (MASTER step 0 sound table): we were as loud as the loudest and the most trebly, had ~10 s near-silent dips, a ~45 s silent title, and no volume control.
+  - Scanned all 10 radio tracks + the menu track at 4x speed in Play: none has a silent stretch inside, only the last second.
+  - So the dips are the next track downloading after Ended (live only; Studio has it cached), and the title silence is the menu track queued behind the logo/art/icon downloads.
+- **Where:**
+  - ReplicatedStorage.Shared.Audio (GROUP_VOLUME, MENU_MUSIC_VOLUME/menuOn, getGroup Warm EQ, preloadTrack, StartMusic guard, Adopt/StopMenuMusic);
+  - Shared.UI.Kit (Slider KitKnob);
+  - StarterPlayerScripts.SettingsClient (music row);
+  - ReplicatedFirst.LoadingScreen (top block).
+  - Backups: ServerStorage.Sound_Before9Dec.
+- **Checked (Studio Play):**
+  - menu track playing at t 1.4 s;
+  - group 0.22 on the title → 0.10 in the gym;
+  - NIGHT DRIFT playing, no false skips;
+  - a slider drag from the handle to 50% → group 0.05, back to 100%.
+  - Shots: Screenshots/2026-12-09 sound job/ (PC + phone 844x390).
+  - Not checked on a live server (download timing).
+- **Don't:**
+  - require Shared.Audio from an execute_luau test: it makes a second copy that resets every group volume on load.
+  - make the slider handle a round Frame with UIStroke (thin-ring rule).
+  - raise the Music group back over ~0.12.
+
+
+## 2026-12-09 batch 2 last (rom-scale): yard camera + step-0 final sweep (saved v3463, NOT published)
+- **Decision (yard camera):** DecorLensFade also covers the Yard and Pines folders. A part under a Tree / Cane / Pine model (big ones too, not flat sheets under 1 stud, not the Gift Lift rig, arches or snow) fades on YOUR screen while the lens is inside it or within 1 stud of its box. Any tree / cane (solid ones too) that the camera-to-head ray hits goes see-through (0.7) as a whole model until it's out of the way.
+- **Reason:** founder: the yard free-walk camera went inside the candy cane / trees. The pines are CanCollide off and the gyms' Xmas trees CanQuery off, so Roblox's camera can't stop at them; the giant cane is solid but thin, and it stood between the camera and you.
+- **Checked (Play, PC):** camera behind the giant cane: the whole cane goes see-through, the player is visible (before: the red/white stripes covered the body); a yard pine between the camera and you: ghosted. Cost: ~300 parts at 10x/s, 10 raycasts = 0.16 ms.
+- **Final sweep checks:** Crunch / Pull-Up / Flat Bench cameras good, no plate strip on Crunch / Pull-Up (the - / + card), plate strip on Flat Bench. Fresh save tutorial: 10 bench reps -> auto-leave -> STOP hides -> pick ABS -> seated on the Crunch. The funnel label bug reproduced: step 07 "got on the Squat Rack" is a fixed name in ServerScriptService.Server.Analytics for any pick (left for post-hof: renaming splits the funnel history). Plate Shop: GoForge -> shop open in 0.13 s; nothing in its path waits for the moment gate, and while it's open WindowOpen holds the popups back; DisplayOrder 25 is under Tour 29 / Celebration 30 / TrainerRoll 52. 844x390 + 667x375: shop fits, no clipping; the GEAR tour tip covers 3 locked cards + the requirements. 844x390: Coach Lou 6.2 studs while walking; Store COACH DEX link opens his shop; Gift Lift walk-up panel + timer show; JOIN GIFT LIFT prompt is up and on screen at 8 studs by data (screen_capture does not draw PlayerGui BillboardGuis: a magenta test billboard didn't show either); LiftBeam Wide/Core on. 0 game errors in the console.
+- **Not checked:** Trainers tour SKIP vs EVOLUTIONS (the tour only runs once per new player); taps at phone size (MCP clicks don't reach the game while the device simulator is on; StudioDeviceSimulatorService:SetDeviceAsync("default") returns to PC).
+- **Where / backup:** StarterPlayerScripts.DecorLensFade; ServerStorage.Hotfix_Before9Dec.DecorLensFade.
+- **Don't:** fade the Gift Lift rig or flat snow sheets; leave the device simulator on a phone when releasing the lock.
+
+## 2026-12-09: loading screen's first second (v3465)
+- **Decision:** the loading screen starts on one solid colour, the picture's own snowy blue #3075A8. The logo and the picture preload side by side at the very start. The logo slams in (0.25 s fade) only once it is loaded, and the first picture fades in over 0.25 s once all its tiles are in. The snow appears with the picture, and the typed GYM ARC wordmark is never shown.
+- **Reason:** founder/owner STEP 0: things popping in at the start. The night gradient + snow read as a starfield with a typed logo, and at ~1 s the picture and the 3D logo popped over them.
+- **Where:** ReplicatedFirst.LoadingScreen (preload block, Back, snow, wordmark, logo slam, showArt first fade). Backup: ServerStorage.LoadingScreen_Before9DecStart.
+- **Checked:** two Studio captures. Cold: solid blue → logo → picture fades in, no typed text after the fix. Warm: the picture + logo from frame 1. 0 errors. Shots: Research/join_flash_2026-12-09/start_frame_v3465_cold.jpg / _warm.jpg.
+- **Don't:** bring back the typed wordmark or a dark gradient under the picture. If the loading picture changes, re-sample its main colour for Back.
+
+## 2026-12-09: step 1 hold B, lift feel (rom-scale, saved v3474, NOT published)
+- **Decision:** reps take 0.75 s (was 1.15) with pay per minute unchanged: Gains.RepSeconds 0.75, TempoScale and StaminaTempo scale XP and stamina per rep (fractional stamina carried), AUTO REP gap 0.52 (was 0.8), MaxRepsPerSecond 2.1, quests ThreeTitles 170 / Grind 280 / DailyGrind 140, Muscles.RepUnitXp follows so a first rep still shows "1". Cameras: standing lifts try 18 angles sorted by closeness to 30° off the face; a back view or a bar pointing at the lens costs 25; Incline, LegCurl, HipThrust and push-ups count as lying. Full ROM: pull-up rises 0.85 of the arm (chin to the bar), leg press knee 140° (feet travel 25% of height), leg press lens out 7 / up 5.5. Muscle flash: pooled warm-white Highlight on the pumped parts at lockout (0.15 s, no number). Grind: first rep of a heavy-tier or non-green weight gets +1.5 s press with BRACE → GRIND IT UP! → LOCKED OUT!.
+- **Reason:** founder STEP 1 hold B (MASTER list "Animations + cameras"): top games do 0.6-0.8 s reps, full ROM, a clear per-rep body signal and a heavy grind.
+- **Where:** StarterPlayerScripts.MachineClient (FEEL, frameCamera, POSE_ANIMS.PullUp/LegPress), ServerScriptService.Server.MachineService, Config.Gains / Quests / Muscles. Backups: ServerStorage.Step1B_Before9Dec.
+- **Checked (Play, PC):** camera sweep starter gym at 4'0" (10 machines, all bars ≥61° across, 12-15/15 parts seen; Incline shins behind the seat only) and Pro/PL gyms at 6'0"; pull-up chin 0.03 over the bar at 4'0"; leg press feet 25%; deadlift bar 29%; squat ~parallel; flash on 8 parts; grind words shown; server accepted 0.75 s reps. Pay per minute checked by math only (PlayerData not readable from execute_luau).
+- **Not checked:** 7'0" cameras; phone size; live server.
+- **Follow-ups:** Coach Lou stands close and can block machine views; menu can stick if Return is pressed during load; HangingLegRaise lens sits at the wall (popper handles it).
+- **Don't:** change Gains.RepSeconds without RepUnitXp and the quest counts; lower the pull-up rise below 0.85 (4'0" chin stays under the bar).
+
+## 2026-12-09: HOTFIX set camera leaves the player (Follow mode) + yard black block (rom-scale, saved v3479, NOT published)
+- **Decision:** StarterPlayer.DevComputerCameraMovementMode = Classic and DevTouchCameraMovementMode = Classic (were UserChoice). DecorLensFade switches a faded part's SurfaceGuis off with it and back on with it.
+- **Reason:** live v3465 replay: on the bench / curl / incline the set camera swung away at rep 4-6 and kept moving until STOP. In Studio, CRITICAL forced + PUMPED + 30 reps on 4 benches held the camera still (yaw/distance unchanged every 0.4 s), because Studio uses Classic. Roblox's FOLLOW camera mode (the default on touch screens, a player choice on PC) turns the camera each frame to aim at the character itself; on a machine LiftFramingClient shifts the focus sideways (CameraOffset), so Follow kept turning toward a point the camera never looks at. Reproduced in Studio with Follow: the framed view (yaw -156) swung to -173/-176 behind the bench at the wall/window. With Classic the framed angle holds on all 4 benches. A LocalScript can't set Player.DevComputerCameraMode (RobloxScript capability), so it is the game setting. Every script that writes the camera on CRITICAL / PUMPED already returns to base: fovPunch tweens back to baseFov, LiftFX cameraKick is a position-only nudge (the camera module drops it next frame), LiftFramingClient takes its own offset back.
+- **Yard (#13):** the pines fade (lens inside: hidden; tree between camera and you: see-through), checked in Play. The black block = the Titan sign's dark-navy SurfaceGui panel: its TextPlate faded at the lens but the SurfaceGui kept drawing in mid-air (dark at night). Now off with the part (Play: lens at the plate -> LTM 1, gui off; lens away -> LTM 0, gui on).
+- **Where:** StarterPlayer properties; StarterPlayerScripts.DecorLensFade (backup ServerStorage.Hotfix_Before9DecCam.DecorLensFade). v3479 also carries step 1 hold B (v3474, tested).
+- **Not checked:** a real phone; the live game.
+- **Follow-ups:** four shakes rotate the Custom camera each frame and never undo it, so the turn stays (MachineClient TooHeavyShake, MaxOutClient record lift, TitanMode activation, FrostFX.Shake on the Gift Lift): a few degrees each time, not the reported bug. Make them undo before the camera module next frame.
+- **Don't:** set the camera movement modes back to UserChoice while lift framing uses CameraOffset; put a SurfaceGui on decor that fades without this.
+
+
+## 9 Dec: B7c other players' tags over the spawn banner (dup-systems, v3480)
+- **Decision:** the NameplateClient banner check now covers other players' tags too. Three gaps closed:
+  - the sight rays ignore non-solid parts (RespectCanCollide) and any model with a Humanoid (NPC, a legend's follower), so they no longer make the banner look "out of sight";
+  - building a plate destroys every older Nameplate in the character and the previous plate for that player (one plate per player, always the one the check sees);
+  - the plate is rebuilt when the muscle body swaps the Head part (character.ChildAdded "Head"), like TopRankClient.
+- **Reason:** live v3465: a nearby player's full tag (★5 LEGEND / WORLD BREAKER) was drawn opaque over STRONGMAN. B7b only proved the check on my own plate.
+- **Where:** StarterPlayerScripts.NameplateClient (build, watch, rect/seen).
+- **Checked (Play, v3480):**
+  - head swap: 1 plate, on the new head;
+  - tag over the banner: hidden;
+  - a 40x30 wall with a Humanoid between the camera and the banner: still hidden;
+  - the same wall without the Humanoid: shown (real walls still count);
+  - facing away: shown.
+- **Not checked:** two real players (solo Play only; the same loop runs every player's plate); phone.
+- **Don't:** filter sight by Players only again; build a Nameplate without clearing the old ones.
+
+## 2026-12-09 (machines, live v3465: Physique showed 89% big, NEXT: ALTER 1 95%, "Needs 100%: Core 74%", v3481)
+- **Decision:** one number on the Physique screen: the big number and the NEXT card are both floor(GrowthSpurts.Share(goal)); the requirement line names the weakest groups with no % ("Train next: Core, Back +N more"). The six bars keep their own per-group % (that's each group, not the goal).
+- **Reason:** the v3465 shot's numbers are the pre-v3447 code (89 = the rounded mean of CumXp rows; 95 = the Shown share): the replayed server ran code from before the v3447 one-source fix, or v3447 did not reach the publish. The needs line added a 3rd %.
+- **Where:** StatsClient NEXT card (goalMissing). Backup ServerStorage.Pct_Before10Dec.StatsClient_v3465.
+- **Checked:** Play TestSpurts 6: big 4 = NEXT: ALTER 1 4%, line "Train next: Chest, Arms +4 more", subtitle "% = READY FOR YOUR NEXT ALTER". Console clean.
+- **Don't:** put a % on the needs line again; after the next publish, re-check big = NEXT on a NEW live server (old servers keep old code).
+
+## 2026-12-09 (ui-polish hotfix wave after live v3465: tour boxes, Lou level boost, Dex portrait, 3 leftovers; v3484)
+- **Decision:** (1) TourClient: one `placeBox` places Dex's box for EVERY step (with or without a button): asked spot, then top / middle / bottom × centre / sides / quarters, at 100%, 85%, 72% (CoachDialog `SetFit`, pops scale with it); first spot clear of all the window's buttons wins (the step's button + arrow room ×5), else the least-covered full-size spot. SKIP stays inside the box (batch 2). (2) TrainersPanel boost lines show one decimal (LV6 Lou = +12.3% EXP / +8.2% stamina). (3) CoachDialog: the Dex photo is a sibling ON TOP of the portrait ViewportFrame, not inside it; the 3D copy inside is the fallback (retried every 2 s until Dex is ready); the frame is dark #2A3140, never flat blue. (4) GuideClient: top box slides left to 16 units before the right column's measured left edge. (5) MenuClient: PLAY's word starts 120 px wide (no plate-only first frame).
+- **Reason:** live v3465 showed SKIP on EVOLUTIONS and the tip on UNEQUIP (the placement only ran when the step had a button); a level adds only `Trainers.MaxLevelBonus` (10% of the boost at LV20), so whole-% rounding hid it; Roblox no longer draws a 2D ImageLabel inside a ViewportFrame (the photo asset loads fine elsewhere: IsLoaded true in a plain ImageLabel, false inside the viewport) = the blue square; RightColumn.Width (164) is ~33 units narrower than the column's real cards. Dex photo re-uploaded as 81196176676058 (spare, not wired; the old 132759597126957 works).
+- **Where:** StarterPlayerScripts TourClient / GuideClient / MenuClient, Shared.UI.CoachDialog / TrainersPanel. Backups ServerStorage.UIPolishHotfix_Before9Dec. Shots `GYM ARC/Art/UIPolish/hotfix_v3465_9dec/`.
+- **Checked:** fresh save (FreshPlayer) + admin late save, PC 1354x801: tutorial box shows the photo; Coach Dex PLATES tip under the cards (clear of cards, requirements, BUY), GEAR tip bottom-left clear; Trainers tip off EVOLUTIONS/UNEQUIP with SKIP inside; LV formula 1/2/6/20 = 12 / 12.1 / 12.3 / 13.2%; guide box right edge measured 26 px clear of the column. Console clean. NOT checked: phone sizes (844x390 / 667x375), the Beat BENNY line live (computed, not seen), Lou LV6 in the panel (server data not reachable from the tool; formula checked).
+- **Don't:** put any 2D image inside a ViewportFrame; size things off RightColumn.Width when the real edge can be measured; make a tour step place its box only when it has a button.
+
+## 9 Dec ~13:55-14:40 UTC (worker: winter-gyms, sound job 2 after live v3465, saved v3487)
+- **Decision:**
+  - **Music right after PLAY:**
+    - Audio.StopMenuMusic keeps the title track playing until the first gym track is loaded and playing (at most 20 s). Then the two crossfade (1.2 s) and the Music group drops from 0.22 to 0.10.
+    - The first tracks a new player can start on (Radio[1], the Starter list's first, Music[1]) download while the title screen is up.
+    - The first track after PLAY starts at its drop: INTRO_SKIP in StartMusic, NIGHT DRIFT 85735197482652 → 12.5 s.
+  - **Volume in the music player:** opening the top-bar pill shows a kit card right under it: VOLUME, the kit slider with the gold kit handle, the percent.
+    - ScreenGui MusicVolume: DisplayOrder 58 (over Coach Dex's box), not IgnoreGuiInset, card BackgroundTransparency 0.05.
+    - It uses the same saved "music" setting as Settings and PAUSE.
+    - On a phone the pill stays hidden; the Settings slider is the phone's control.
+- **Reason:** founder, live v3465:
+  - "(6) the music player shows only prev/pause/next/genre, no volume slider";
+  - "(9) after PLAY ~17 s of total silence, then ~30 s near-silent".
+  - Measured in Play: the first gym track took ~2 s to load even in Studio (cached), so it takes longer live. NIGHT DRIFT's first 12.5 s sit ~8 dB under the rest (PlaybackLoudness ~45 vs ~130).
+- **Where:**
+  - ReplicatedStorage.Shared.Audio (StopMenuMusic, StartMusic INTRO_SKIP, end-of-module preload);
+  - StarterPlayerScripts.MusicPlayerClient (volume card block before the TrackChanged hookup).
+  - Backups: ServerStorage.Sound_Before9Dec (Audio_v3465, MusicPlayerClient_v3465).
+- **Checked (Studio Play):**
+  - PLAY → title track holds → gym track plays 0.6 s later at 12.5 s, crossfaded; group 0.22 → 0.10.
+  - In the card, a click on the bar went to 50% and a drag from the handle back to 100%.
+  - Shot: Screenshots/2026-12-09 sound job/music player volume card pc.jpg.
+  - Not checked on a live server.
+- **Don't:**
+  - make the volume card IgnoreGuiInset (the Studio mouse tool and the pill's AbsolutePosition use the inset space);
+  - put it under DisplayOrder 56 (Coach Dex's box covers it);
+  - fade the title track before the gym track plays.
+
+## 2026-12-09: Gift Lift hotfix after live v3465 (great-xmas-event, v3490, NOT published)
+- **Decision:**
+  - While you're on the pad in a round (player attribute MegaLifting), the GO TO buttons (Tutorial, Guide, CoralTrainers) and the item bar hide. A Visible hook keeps them hidden with no flicker, and each goes back to what its owner last asked for.
+  - Any screen tap or click that isn't on a button counts as a LIFT. The line under the button reads "N LIFTS · TAP ANYWHERE!".
+  - The server sends a result to everyone on the pad, 0 lifts included ("TIME'S UP!").
+  - A failed round plays CrowdOoh.
+  - The event panel claims the top of the screen at priority 3 only during the lift, and at 1 otherwise. Before, it kept 3 while you stood at the rig, so the result toast never showed.
+  - During the result, the panel moves down to y=150, under the toast.
+  - The automatic path is blocked only by the core tutorial (UIBus.InTutorial), so chapter-1 players get it.
+- **Reason:** live replay v3465 (`Research/gym_games_play_2026-12-09/replay_v3465/14-16`): LIFT! sat under GO TO BENNY and the hotbar, taps counted 0/90, and the round ended with nothing.
+- **Where:** MegaLiftClient, HotbarClient (gui.Enabled), MegaLiftService.pay. Notes: `Art/WinterLegend/giftlift_find/hotfix_v3465.md`.
+- **Checked:** Play with FastEvents, 3 rounds:
+  - LIFT! is clear and taps count (3/90).
+  - "LIFT 5+ TIMES" and "TIME'S UP!" toasts show with the panel under them, plus the CrowdOoh sound.
+  - GO TO and the item bar come back in idle.
+  - The beam shows from the yard; the path shows for a chapter-1 save (81 path pieces); the card reads "Lifting now!".
+- **Not checked:** a real 2-player server (the Studio tools only run a single-player Play). The success burst and the paid toast weren't run because the test save is real (5+ lifts pay canes). The live JOIN prompt is only checked from its settings: screen captures don't draw floating labels.
+- **Don't:** don't let the event panel hold the top of the screen at priority 2+ outside the lift: it blocks every toast.
+- **Open (for ui-polish):** for a chapter-1 player, Dex's "Beat BENNY" box drew over the event panel until tapped, and toasts wait while that box is up.
+
+## 2026-12-09: HOTFIX camera shakes return to base (rom-scale, saved v3491, NOT published)
+- **Decision:** new ReplicatedStorage.Shared.VFX.CameraShake.Run(name, seconds, offset, stop): adds the shake turn after the camera scripts (Camera+1) and takes it back out before them next frame (Camera-1). TooHeavyShake (MachineClient), MaxOutClient record-lift shake, TitanMode activation shake and FrostFX.Shake (Gift Lift) now use it.
+- **Reason:** each did camera.CFrame *= Angles every frame and never undid it; Roblox's Custom camera keeps the direction it finds, so every shake left the view a few degrees turned and repeats walked it off.
+- **Where:** those 4 scripts + the new module (backups ServerStorage.Hotfix_Before9DecCam).
+- **Checked:** Play, Custom camera: during max 0.50 / 1.11 / 0.13 / 0.86 deg, after 0.000 deg on all 4 (real FrostFX.Shake call; the other 3 via the same offset functions); the old way left 0.62 deg. No console errors.
+- **Not checked:** each shake fired from its real in-game moment; a phone.
+- **Don't:** write camera.CFrame *= rotation from RenderStepped again; use CameraShake.Run.
+
+
+## 9 Dec: on-machine HUD = Mock C; bars = load cap + bend (founder picks, owner deferred: "idk what is the best?")
+- Decision: on-machine HUD = Mock C (`Art/UIPolish/plate_column_mock_9dec/20_mock_C_sheet.jpg`): B's 8 removals + one slim plate list on the right, no panels; on phones REP far bottom-right, list inside it, bottom safe margin.
+- Reason: owner "powerlifter gui is clean"; C is closest to that and keeps the lifter clear.
+- Decision: upgradeable bars = proposal v2 (`2026-12-09 Upgradeable bars - study + proposal.md`): Steel free → Iron 15K → Titanium 30K → Ember 45K → Frost Prism 60K, each a load cap, visible bend from 60% of cap, barbell lifts only, BARS tab in the Plate Shop. Built in step 3 after the price check.
+- Open (owner-gated, product): Iron Bar in the 49 R$ Starter Pack.
+- Don't: make bars a multiplier; bend that breaks the bar; bar limits on stack/dumbbell machines.
+
+## 2026-12-09: HOTFIX camera pivot stays on the lifter (rom-scale, saved v3494, NOT published)
+- **Decision:** LiftFramingClient no longer moves the camera's focus (Humanoid.CameraOffset). The focus stays on the lifter; the "lifter left of the HUD panel / above the plate strip" framing is a small lens turn (yaw/pitch by the angle for the same screen share), added after the camera scripts (Camera+2) and taken off before them next frame (Camera-2). It's only undone if the camera still holds the frame it wrote, so a cutscene or frameCamera write wins.
+- **Reason:** owner on v3491, Flat Bench: "when i turn my camera around, my camera pivot changes". The CameraOffset was along the camera's right, so the orbit centre sat ~2.6 studs beside the body and moved as you turned.
+- **Where:** StarterPlayerScripts.LiftFramingClient (backup ServerStorage.Hotfix_Before9DecCam.LiftFramingClient).
+- **Checked (Play, PC, Flat Bench):** start = 3/4 from the feet end (29 deg off the feet line, lifter at x 0.38), not behind the head. Orbit 8 x 45 deg: focus moved 0.00 studs, CameraOffset 0, back to the same yaw after 360; lifter stays in view left of the panel at every angle (chest x 0.34-0.46, the lying chest sits off the pivot). Off the machine and re-seated: yaw unchanged over 2-3 s. No console errors.
+- **Not checked:** a phone / touch drag (same camera-direction path as the mouse, not tested on a device); MCP mouse drags barely turn the Studio camera, so the orbit was driven by script.
+- **Don't:** frame the lift by moving CameraOffset sideways again.
+
+
+## 2026-12-09 Store COINS tab: every pack shown, honest BEST VALUE (store-pass-hero r7, v3499, not published)
+- **Decision:**
+  - StoreClient builds a card for every coin pack, DNA token, Starter and Premium Pack. A paid random card is hidden only while `Monetization.Restricted()`, and the Store follows the `PaidRandomRestricted` answer when it arrives: it refreshes, and a tab with nothing left hides.
+  - The server asks PolicyService up to 3 times (2 s and 4 s apart) before treating a player as restricted.
+  - CoinsHuge is now in `Monetization.PaidRandom`.
+  - COINS / BOOSTS: the picked card lights, and the left panel shows details instead of the same picture again: the real amount in big gold numbers with the kit coin, a caption, the name, and "N coins per Robux".
+  - The short last row beside or under the FEATURE card is centred (every tab but PASSES).
+  - BEST VALUE goes on the pack with the most coins per Robux for THIS player (PackCoins), worked out each refresh.
+- **Reason:**
+  - Owner on live v3491: "i only see huge coins and this in the boosts". The list was built once after an 8 s policy wait, so a late or failed answer dropped Small, Medium, Large, DNA, Starter and Premium for the whole session. Huge was the only pack missing from PaidRandom, so it stayed, and it was shown twice.
+  - Huge pays a fixed 80,000 coins, while Small, Medium and Large grow with the coin rate (`PackMinutes`). At Growth Spurt 6 (rate 1,870), Large = 337,000 coins for 249 R$ (1,353 per R$) against Huge = 80,000 for 699 (114 per R$). Huge carried "BEST VALUE" and the text "The most coins per Robux": both untrue.
+- **Where:**
+  - StoreClient: `consider()` and the r7 block at the end of the script.
+  - Monetization.PaidRandom.
+  - MonetizationService `checkPolicy`.
+- **Checked (Play):**
+  - PC 1354x801 and 844x390, all 5 tabs.
+  - Restricted: the COINS tab is hidden, BOOSTS = deal + Server Boost.
+  - Flipping the attribute true/false hides and brings back COINS live.
+  - Starter Pack's 5 lines fit.
+  - Shots: Screenshots/2026-12-09 store real renders/r7_coins/.
+- **Not checked:**
+  - 667x375.
+  - A real late PolicyService answer on live (simulated by setting the attribute).
+- **Owner-gated (not changed):**
+  - HUGE's amount: no PackMinutes entry, so it is 12x worse value than Large for a mid-game player, and it is still the big FEATURE card (FEATURE.Coins).
+  - Fixing this needs an owner call: give Huge PackMinutes (about 500+ to beat Large), or drop it from FEATURE.
+- **Don't:**
+  - Build the Store list only once from a policy answer.
+  - Set `best` from the fixed `coins` amounts.
+
+## 10 Dec: owner on live v3506: remove RECORD LIFT; plate rows ugly; camera slants looking down
+- Decision: RECORD LIFT feature removed (owner: "we should remove record lift feature").
+- Lesson (owner eye): full-colour plate slabs with heavy italic text = "so ugly". Plate buttons need less colour, upright text, quiet REMOVE. 3 options mocked before building.
+- Bug: the lens-turn framing (v3494) rolls the horizon when the camera points down. Rule: camera roll is always 0; no framing in camera space.
+
+## 10 Dec: owner: no machine cameras, no STOP, HUD bottom-left (like Power Lifters)
+- Decision: on machines the camera is the plain Roblox camera (Classic mode stays). No per-machine angles, framing, FOV/zoom, push-ins or lifting shakes.
+- Reason: owner: "remove the camera tilt and camera machine system cuz powerlifters dont have it too. it just makes the game feel dizzy".
+- Decision: no STOP button; jump or walk away to leave. Weight card + stamina go bottom-left; side buttons stay visible while seated; right side = plate list + REP.
+- Don't: bring back machine camera framing (step 1 'cameras on every machine' is dropped); hide the side buttons on machines.
+- 10 Dec, owner picked the plate list look = Power Lifters' ("look good while being clean"): dark rounded container + thin scrollbar, solid flat-colour rows, centred upright bold white text with a thin stroke, locked rows dark with a lock, a small solid red Remove Weight above. Lesson: clean = flat solid colour + plain upright text + one container; gloss, italics and per-row frames read as ugly.
+
+## 2026-12-10: HOTFIX level horizon on machines + 60 deg look-down limit (rom-scale, saved v3507, NOT published)
+- **Decision:** LiftFramingClient's lens turn is made round the WORLD up axis and the view is rebuilt with CFrame.lookAt(pos, pos + look, Vector3.yAxis): zero roll at every pitch. While seated on a machine the look is held at most 60 deg below level (written into the camera's own direction, so it acts like a normal limit).
+- **Reason:** owner on live v3506, Deadlift, camera pointed down: "the camera becomes slanted when i look below". The v3494 turn used the camera's own up axis; looking down that axis leans, so the side turn became a roll (measured: 11.1 deg roll at 60 deg down with the Deadlift's 12.8 deg side turn).
+- **Where:** StarterPlayerScripts.LiftFramingClient (backup ServerStorage.Hotfix_Before9DecCam.LiftFramingClient_v3494).
+- **Checked (Play):** all 10 starter-gym machines, PC 1354x801: camera set 0/30/60/85 deg down -> 0/30/60/60, roll 0.00 deg, orbit 8 x 45 deg at 45 deg down: roll 0.00, focus moved 0.00, CameraOffset 0. Phone size (Galaxy A06 sim, 705x338): Squat Rack, Flat Bench, Deadlift the same; screenshots level, lifter left of the panel. No errors.
+- **Not checked:** a real phone / touch drag; the other gyms' machines (same script).
+- **Don't:** turn the camera with cam.CFrame * CFrame.Angles(yaw) when it can pitch; rebuild with world up.
+
+## 2026-12-10: plain Roblox camera on machines, lift camera system off (rom-scale, saved v3516, NOT published)
+- **Decision:** one switch, ReplicatedStorage attribute `LiftCamera` (unset/false = off, true = the old system back). Off: no LiftFramingClient framing / lens turn / 60 deg look-down limit (it also takes its old CameraOffset part out), no frameCamera angle or zoom-fit on sit (MachineClient), no fovPunch (every rep, PUMPED, CRITICAL, record), no too-heavy shake, no muscle-up camera bob, no LiftFX cameraKick, no "You grew" / Growth Spurt milestone FOV punch (ProgressClient), no drink FOV kick (DrinkFX). Kept: Classic camera mode, Roblox's own wall / occlusion handling, LiftViewClear part fading, Space = leave, all hold B animations.
+- **Reason:** owner, 10 Dec: "remove the camera tilt and camera machine system cuz powerlifters dont have it too. it just makes the game feel dizzy".
+- **Where:** StarterPlayerScripts LiftFramingClient, MachineClient (switch read inline: MachineClient is at Luau's 200-local limit, a new top-level local breaks it), ProgressClient; Shared.VFX LiftFX, DrinkFX. Backups ServerStorage.PlainCam_Before10Dec.
+- **Checked (Play, PC, CRITICAL forced, PUMPED fired, 15 clicked reps each):** Flat Bench, Squat Rack, Deadlift, Incline Bench, Barbell Row: sit and stand turn the camera 0.00 deg, FOV 70 -> 70; during the set the camera moved 0.00 deg (Incline 0.02 = rounding) / 0.00 studs, FOV change 0.00, CameraOffset 0; 360 orbit: pivot moved 0.00; looking down 75 deg stays 75 (Roblox's own limit, no clamp of ours), roll 0, no drift. The first Incline run showed a 1.96 deg FOV change = ProgressClient's grow punch, then gated and re-run clean. No console errors.
+- **Not checked:** a phone / touch; the Gift Lift FrostFX shake and Titan Serum shake stay (not machine lifting); GrowthFX GROW cutscene stays (pressed by the player, not during a set); the Winter Yard lane walk still follows the body like walking.
+- **Don't:** add camera moves on lifting moments without the switch; add top-level locals to MachineClient (at the 200 limit).
+
+
+## 2026-12-10: Store ribbons no longer flicker + OTHER SHOPS footer removed (store-pass-hero, saved v3519, NOT published)
+- **Decision:** Kit.Slab's fit (UIScale "Fit12" on the tag's words) now measures ONCE at scale 1, a frame after the box / words / text size change, then holds the scale. Its own scale change never starts another fit. The Store footer (OTHER SHOPS + COACH DEX › + PUMP SHOP ›) is off (`refreshPumpLink`: `on = false`); the shops themselves are unchanged. When the taller PC grid turns the COLLECTION shelf on, the cards are squeezed into the height under it (they used to be only pushed down, which cut the bottom row in half).
+- **Reason:** owner: "this most bought text size keep changing very fast", "this text too" (1ST BUY +2 ROLLS), EXCLUSIVE red ribbon too; "we should remove coach dex and pump shop in store". Cause: the fit re-ran on every content-size change, and its new scale changed the content size, read a frame stale, so overflowing tags saw-toothed between ~0.92 and 0.96 (1ST BUY 79 changes in 10 s, MOST BOUGHT 30 in 4 s).
+- **Where:** ReplicatedStorage.Shared.UI.Kit (Kit.Slab `shrink`), StoreClient `refreshPumpLink` + collection shelf `layoutCards` wrapper.
+- **Checked:** 10 s per Store tab in Play: every tag 0 Scale / 0 TextSize changes (MOST BOUGHT, 1ST BUY, EXCLUSIVE, timer, BEST VALUE, +1 SLOT, 4TH SLOT), also the HUD tags (2X EXP 15 MIN, PREMIUM, +1/+5 LVL, JOIN GROUP, FREE); 844x390 with TestTextCap: 14 tags, 0 changes. Shots of all 5 tabs at PC + 844: `Screenshots/2026-12-09 store real renders/r8_ribbons_footer/`.
+- **Don't:** re-fit a Kit tag on AbsoluteContentSize changes; animate a tag's size except via a UIScale on the whole ribbon.
+
+## 10 Dec ~18:32-19:20 UTC (worker: winter-gyms, saved v3521)
+### Holly removed (Winter Yard Cane Shop NPC)
+- **Decision:** the static shopkeeper Holly is out of the Winter Yard Cane Shop booth (Workspace.Gym.StarterGym.Xmas.Yard.CaneShop.Holly: pink LavanderHair, Santa hat, green sweater, arms crossed). She was moved, not deleted, to ServerStorage.Removed_10Dec.Holly (attribute WasAt).
+- **Reason:** owner on live v3506: "remove this npc".
+- **Checked:**
+  - No script uses her; she has no spawner or route, and there is no other copy in the place.
+  - The Cane Shop prompt is on CaneShop.PromptSpot.ShopPrompt (AdventService), so the shop still works.
+- **Don't:** put her back without the owner.
+
+### Music levels normalised (owner: "most of the music are so low in volume. i didnt even know the music was playing")
+- **Decision:**
+  - All 80 music tracks re-measured in Play and levelled to the same loudness:
+    - covers phonk, title, every area and every Christmas list;
+    - MusicGain = 200 / measured, kept within 0.35-2.5.
+  - Radio.volume 0.22 → 1. The "phonk is 2-3x louder" guess was wrong: phonk measures 123-531, like the area tracks, and the factor put the default station ~13 dB under the area music.
+  - Music group 0.10 → 0.48; the title track (MENU_MUSIC_VOLUME) is at the same level.
+  - The default slider (100%) = this level; saved slider values stay.
+- **Reason:**
+  - At v3506 an average track reached only 1.9-6.4 "effective" on the phonk station and 2.7-14 on the area lists. Effective = PlaybackLoudness × Volume × group.
+  - A rep clank peaks at ~111 effective (raw ~560 × 0.22 × Gameplay 0.9).
+  - Founder's check: music ≈ 60-70% of a rep SFX peak. Now ~67 (60%).
+- **Where:**
+  - ReplicatedStorage.Shared.Config.Sounds (MusicGain, Radio.volume);
+  - Shared.Audio (GROUP_VOLUME.Music, MENU_MUSIC_VOLUME).
+  - Backups: ServerStorage.Sound_Before9Dec (Sounds_v3519, Audio_v3519).
+  - Numbers: GYM ARC/Audio/music_levels_2026-12-10/ (measured.csv, table.md).
+- **Checked:**
+  - PlaybackLoudness does not depend on Volume (the same track at 1 and 0.25 read 157 and 157).
+  - In Play after PLAY: NIGHT DRIFT Volume 1.14, group 0.48, raw 120 → 66 effective.
+  - Not checked by a real ear or on a live server.
+- **Known:** two Gem Mine tracks stay quiet even at gain 2.5: 9043371032 (~32) and 9042513808 (~58). Swap them if the Gem Mine sounds soft.
+- **Don't:** go back to a per-station factor; level new tracks through MusicGain (measure the same way).
+
+## 10 Dec: owner tests on his own
+- Decision: workers no longer Play-test, screenshot or live-replay. They apply, compile-check in Edit, save, pass the lock, and report what changed + what the owner should look at.
+- Reason: owner: "stop letting them test, ill just test on my own".
+
+## 2026-12-10 numbers 1M+ always short (post-hof, saved v3528, NOT published, not Play-tested by owner rule)
+- **Decision:** every shown number >= 1,000,000 uses the one short form, Muscles.FormatExpShort(n, 3) (1.0M -> "1M", 2.5B, 1T, 1.2Qa); under a million commas stay. **Reason:** owner: "in stats instead of 1T its like 1,000,000,000,000". **Where:** the shared comma formatters Muscles.FormatExp + Kit.Format, and the local copies in StatsLabelsClient, PlateForgeUI, MaxOutClient, MaxOutWorldClient, StandV6Client, Config.Leaderboards, Powerlifting.FormatWeight, LiftRanks.Commas, CodeService. **Don't:** add a new comma formatter; call Kit.Format / Muscles.FormatExp. Leaderstats stays a NumberValue (Roblox's player list sorts and formats it itself).
+
+- 2026-12-10: join GUI v2 + windows built on first open (v3529). Owner on live v3506: 'we still have the GUI loading when i first join'; owner: 'load them when they first open the GUI'. Live recordings (Research/join_flash_2026-12-10) showed a bare frame after PLAY, the HUD area by area with blank icons, toasts/DAY 1 chip 2-3.5 s later, Daily Quests flashing over the loading screen (window pre-draw), bar going backwards. Fix: GuiGuard lets the HUD on as the cover starts fading (LoadingDone), all screens same frame + one 0.3 s fade, waits <=1.5 s for HUD pictures (preloaded while menu is up), late HUD screens (10 s) fade in; no window drawn/built at join, content builds on first open (Kit.Modal), window pictures download quietly 4 s after the fade; toasts wait 1.2 s after HUD, streak card 2.5 s; bar never goes back. Window ScreenGui shells are still created hidden at start, so no WaitForChild can hang. Backups: ServerStorage.JoinLazy_Before10Dec.
+
+## 2026-12-10 leaderboards never show a blank board (gym-arc-leaderboards, saved v3530, NOT published, not Play-tested by owner rule)
+- **Decision:** a board that has never read fine on this server is left out of LeaderboardData (it was published as an empty list), so the client shows "Loading..." instead of a blank board with "Your rank: 100+". Each missing board is published the moment its read lands (one slow or skipped read no longer holds back the rest). A board that read fine but has no rows shows "Be the first!". The cache (LeaderboardCacheV1) is saved only when every board has a real list; on a new UTC day yesterday's RepsToday is dropped, not shown. On the client, the WorldBoards folder is rebuilt if anything removes it, and each board's SurfaceGui is rebuilt from a clean copy of the panel's board if it was lost.
+- **Reason:** a tester said "sometimes the leaderboard doesnt load". The 6 Dec fix (retry 8/16/32/64 s, cache at server start, stream-in refill, 3 s safety loop) was still in place. The remaining blank cases were: a failed first read published `{}`, which looked "loaded but empty"; and a lost PlayerGui folder left a board with no gui for good.
+- **Checked:** live join on the published version: every Starter Gym board was filled within about 10 s. The new code is compile-checked only (owner rule: no worker Play tests). Founder's Play pass to do: join, check every board within 30 s, rejoin 3 times.
+- **Where:** ServerScriptService.Server.LeaderboardService (refresh, publishCache, lastDay); StarterPlayerScripts.WorldBoardsClient (ensureHolder, template, "Be the first!"). Backup: ServerStorage.Leaderboards_Before10Dec.
+
+## 10 Dec: EXP never resets at a Growth Spurt or Alter (owner idea, to build)
+- Decision: EXP keeps counting; each Growth Spurt / Alter goal becomes a cumulative total. Same time per stage as today; old saves converted on load. Built by post-hof after endless stars (plan first).
+- Reason: owner: "instead of reseting player exp when growth spurt, we should not reset and just make the next spurt goal higher and same with alters".
+- Also 10 Dec: endless stars at ~10 min a star (flat time at every count); slower muscle look, 100% only at Alter 25 (max alter is 25).
+
+## 2026-12-10 endless LEGEND stars built (post-hof, saved v3532, NOT published, not Play-tested by owner rule)
+- **Decision:** training stars: a star every ~10 min of free play (~5 min with 2x EXP), the same time at every star count. Cost = 80,000 star points × Pace (earning power from the save, floor 1). Points = rep EXP without the star bonus, six group parts, Auto Rep half. Star bonus is +10% a star up to ★20, then +1% a star. Plate and Alter 20/25 stars stay on top. **Reason:** owner: "it must not be ez", "if the 100 star player gets 1 star slower than the 1 star player, they will lose motivation", and the old resets gave a top player a star every ~4.5 min, so the old 100+ star board was frozen. **Where:** Config/HallOfFame TRAINING STARS, PlayerData.AddStarPoints, MachineService lift, MachineClient Lift flag, StarTrackClient. **Checked:** Calc/endless_stars_sim.py v3; compile only. **Don't:** count the star bonus in points (it would snowball), or let the cost depend on a measured rate (playing slowly would make stars cheap). Tune with Stars_PointsBase and the StarTrainMinutes event.
+
+## 2026-12-10 EXP never drops at Growth Spurt / Alter (post-hof, saved v3534, NOT published, not Play-tested)
+- **Decision:** a per-muscle EXP bank (data.stats.expBank). A spurt banks all of a muscle's EXP and an alter banks the 75% it takes; shown EXP = bank + current. Muscles still restart inside, so gains, goals, gates and pace are unchanged, and the goal bars keep showing last→next %. Old saves get the bank once on load from the stages passed (each spurt's required level + each alter's lost share). **Reason:** owner idea "instead of reseting player exp when growth spurt, we should not reset and just make the next spurt goal higher and same with alters"; founder approved. **Where:** Config/Muscles (BankOf, ShownMuscleExp, ShownGroupExp, ShownTotalExp, StrengthText), PlayerData (backfill after levelBase, GrowthSpurt, Alter, leaderstats), TopBarClient, StatsLabelsClient, BodyMapClient, CrewService levelOf. **Checked:** compile + a pure-function check; Calc/exp_no_reset_table.py (GS2 578→764, A15 586K→2.74M). **Don't:** feed shown EXP into gates (plate gates, Forge, MAX OUT, LiftRanks, quests, look curve, star points all stay on internal EXP; pace would change). Pre-LEGEND reset runs aren't in the bank.
+
+## 10 Dec: same GUI on every resolution (owner correction, laptop test of v3532)
+- Owner: "the resolution is different so the GUI looks different. i told u to make every GUI look same even on different resolutions". On a ~1080p laptop the seated plate list, bottom-left card and Reps/LB text were far bigger than on his PC.
+- Lesson: every GUI scales from ONE reference resolution with one UIScale, so it covers the same share of the screen everywhere; check PC + laptop + phone sizes before calling UI done.
+- Also: Auto Train sits above the stamina card; Shift Lock must never turn a seated character (facing locked to the machine).
+
+## 2026-12-10 (machines, owner on live v3532: Shift Lock turned the lifter; only Space leaves; phones need STOP, v3537)
+- **Decision:** on a machine the lifter's facing is locked to the machine: new SeatFacingClient turns Humanoid.AutoRotate off for the whole seat and, every frame after the camera, keeps the root's seated rotation (the server-anchored pose). Camera orbits freely; Shift Lock itself is never touched; AutoRotate comes back on Exit / respawn.
+- **Decision:** leaving = ONLY a jump press (Space, gamepad A). The walk-away leave (WASD / thumbstick held 0.2 s) is removed. Phones (TouchEnabled, no keyboard) get the kit's red STOP (Kit.Button Red, 84 x AutoHeight, x icon) at the right end of AUTO TRAIN's row above the stamina card; AUTO TRAIN shrinks to the rest of the card width. PC / console never see STOP.
+- **Reason:** the server anchors the root but the client's Shift Lock rotation still turned it locally and it stayed turned. Phones have no jump button while seated (JumpButtonClient hides it), so STOP is their only exit.
+- **Where:** StarterPlayerScripts.SeatFacingClient (new), MachineClient (walk-away block removed), MachineHud (exitButton + placePanel row). Backup ServerStorage.Leave_Before10Dec.
+- **Checked:** compile-checked, saved; not Play-tested (owner rule).
+- **Don't:** bring back leaving by walking or clicking; never show STOP on PC / console; never a code-drawn STOP.
+
+## 2026-12-10 100-240 LB plates = the 5-45 design, premium finish (gym-arc-make-the-plates, saved v3541, NOT published)
+- **Decision:** The 100-240 plates are now the same moulded shape as the 5-45 bumpers: rim lip, lettering band, raised centre with the step ring, V groove, steel insert, raised GYM-ARC and weight letters, built by `plate_mesh_v2.py` "p<lb>" at each tier's own size. They wear the 5-45 print (white GYM-ARC and weight; a dark edge on the light 120 silver and 140 gold). What makes them premium is the finish only:
+  - each tier's own colour (100 copper-orange, 120 silver, 140 gold, 160 blue, 180 red, 200 ice blue, 220 violet, 240 olive) as polished candy metal (metalness 0.85, roughness 0.06);
+  - a chrome lip ring round the face edge and a chrome insert;
+  - letters as white paint.
+  The fleck / swirl / speckle / camo patterns are gone. The 5-45 plates are untouched.
+- **Reason:** owner: "i think the weight 100-200lb weight plate should have same design as the weight 5-45, just with superior colorings and reflection, making it look premium". This replaces the 8 Dec rubber photo-match look.
+- **Where:**
+  - GymAssets.PlateMeshes.forged_<lb>: new meshes; the old ids are in the `PhotoMesh_8dec` attribute.
+  - GymAssets.PlatePrints.forged_<lb>: new maps; the old colour map is in `RubberColorMap_8dec`.
+  - Shared.PlateLook: steel = Metal, was Rubber.
+  - Shared.UI.PlateArt: tier1-8 icons re-rendered.
+  - Vault: `Art/Plates` plate_mesh_v2.py, plate_tex.py "premium", plate_icons_v2.py, premium_ids.json, `check/icons_premium_10dec.png`.
+- **Checked:**
+  - PlateLook compiles, and `Build({tier=4})` gives the new mesh with the Metal material and the new print.
+  - PlateArt compiles.
+  - No world copies of the old plate meshes or prints.
+  - No Play test (owner rule, 10 Dec).
+- **Don't:** don't put the weight-band patterns back on 100+; don't use Rubber for 100+.
+
+## 2026-12-10 leaderboards show EXP, not LB (gym-arc-leaderboards, saved v3546, NOT published, not Play-tested by owner rule)
+- **Decision:** the TOP window (player list) ranks by and shows each player's total EXP, the top bar's number (Muscles.Small(Muscles.ShownTotalExp), never drops; leaderstats.Strength), short like the top bar: "742 EXP", "1.2M EXP", "7.4Qa EXP". It was the lift TOTAL in LB. The lift rank's emblem and word stay. The STRONGEST LIFTER world board ranks the same number in a fresh store LB2_Strongest_Shown (was LB2_Strongest_Exp, the best lifetime EXP). Its subtitle "Best ever" is now "Total EXP" on all 4 panels (starter, pro, town, intro set). The board cache moved to LeaderboardCacheV2, so no server shows the old numbers. "Loading..." and the retry/cache from 6 + 10 Dec stay. The Most stars board stays stars.
+- **Reason:** owner: "in leaderboard, dont display the LBs and instead display exp".
+- **Note:** the new Strongest store starts empty. It fills as players join: every player in a server is written each refresh. The MaxOut podium / record toasts still say LB (MaxOut* scripts are not this worker's to edit). The RANKS ladder stays in LB (it is the lift-rank system itself).
+- **Where:** StarterPlayerScripts.LeaderboardClient (expText, sort), Config/Leaderboards (Strongest sub, Format, StoreName), Server.LeaderboardService (valueOf Strongest, CACHE_STORE). Backup: ServerStorage.ExpBoards_Before10Dec.
+
+## 10 Dec 2026: HUGE coin pack scales like the others (v3547, creator-hub-ids)
+- **Decision:** `Monetization.PackMinutes.CoinsHuge = 580`. Every coin pack = its minutes x the buyer's CoinRate (coins EARNED a minute while playing; Robux packs, admin gifts, codes and offline rewards don't count; never the balance), with its fixed `coins` as the minimum. Minutes per Robux: Small 0.60, Medium 0.67, Large 0.72, Huge 0.83, so amount and coins per Robux both rise with size, and BEST VALUE (StoreClient honestBest, the real rate) lands on HUGE.
+- **Reason:** owner bug on live v3532: Small 252K, Medium 1.1M, Large 3.03M, Huge 80K with no BEST VALUE. HUGE was missing from PackMinutes, so it fell back to its fixed 80,000.
+- **Table (coins):** new (~60/min, floors) 2,000 / 9,000 / 25,000 / 80,000; mid (~1,500/min) 22,500 / 99,000 / 270,000 / 870,000; late/admin (~16,800/min) 252,000 / 1,110,000 / 3,020,000 / 9,740,000.
+- **Don't:** change Robux prices (owner's call), or add a coin pack without a PackMinutes entry.
+
+## 2026-12-10 - AURAS tab on the kit card + Gingerbread / Frost Titan / Zombie EXCLUSIVE (v3548)
+- **Owner (live v3532):** "in items, the auras still use the old design. and also gingerbread should be EXCLUSIVE and frost titan should be EXCLUSIVE and zombie should be EXCLUSIVE".
+- **AURAS (TitlesClient):** tiles are Kit.Card (dark wash of the aura's colour, 3 px rarity edge, like the ITEMS tiles); picked = gold edge + soft gold UIShadow glow; detail panel is a Kit.Card. Removed: the thin-ring "???" circle + spinning spark loop, the round colour dot (now a small sparkles icon in the worn colour), the outlined benefit pill (now plain outlined text in the aura's colour).
+- **EXCLUSIVE:** `exclusive = true` on the 3 skins in Alters.Variants (rarity kept: it picks the card face). SkinsPanel (Inventory SKINS + Coach Dex): the kit's red Kit.SlantTag "EXCLUSIVE" replaces the rarity word; the locked bottom line says "Christmas event" / "Halloween event", no "LIMITED" line. Store: hero tag "EXCLUSIVE", red tag on their tiles, foot words "EVENT ONLY" (none of the 3 is on sale now).
+- **Don't:** show EXCLUSIVE twice on one card; bring back drawn rings/pills on aura tiles.
+
+### 10 Dec 2026: Tutorial text matches the 9-10 Dec changes (funnels, v3551)
+- **Decision:** text only, no step renumbered.
+  - The "on another machine" lines and the end-of-tutorial line say how THIS device leaves, through a `{LEAVE}` token that TutorialClient's `leaveWords` swaps:
+    - phone: "Tap STOP";
+    - PC: "Press SPACE to leave";
+    - gamepad: "Press A to leave".
+  - The three "is growing" steps now promise what shows: "+EXP every rep! Do 3 LEG reps." / "Watch the +EXP pop! Do 3 CORE reps." / "Last one! 3 BACK reps fill your bar."
+  - The "future you" intro says "...IF YOU KEEP LIFTING" (was "...IN A FEW HOURS").
+- **Reason:** owner "do we need to change the early game or tutorial with these changes", then the founder-approved audit ([[2026-12-10 Tutorial audit vs 9-10 Dec changes]]).
+  - Phones leave only with the red STOP (v3537), so "Jump to leave" was a dead instruction there.
+  - The slower muscle look (v3535) moves the drawn body about 1% a 3-rep set (0 -> 0.10 by Growth Spurt 1).
+  - The max build is now Alter 25, not hours away.
+- **Where:**
+  - `Config.Onboarding`: steps GoBench, GoSquat, GoCrunch, GoPullUp, GoBeach, plus FinishedText, SquatLift, CrunchLift and PullUpLift. StepsV2 history is untouched.
+  - `TutorialClient`: `leaveWords`, used on the step line and the finish toast.
+  - `VFX.FutureYouIntro`: `Lines.second`.
+- **Checked:** each find unique, all three compile, saved v3551 (on north-star v3550), Test* clear. Not Play-tested (owner rule). Owner to check one "{LEAVE}" line on a phone and on PC.
+- **Don't:** write "Jump" or "STOP" into a tutorial line directly (use `{LEAVE}`), or promise visible muscle growth in the first minutes.
+- **10 Dec update (saved v3555):** owner on the bar: "i think the white outline should be black". The premium plates' outer lip is now dark GUNMETAL (near-black metal, roughness 0.22: a soft sheen, not flat) instead of chrome, on all 8 tiers. The chrome hub and the white letters stay. Prints `PlatePrints.forged_<lb>` have new maps (the chrome-lip ids are kept in the `ChromeLipColorMap_10dec` attribute); the PlateArt tier1-8 icons are re-rendered (`Art/Plates/check/icons_premium_gunmetal_10dec.png`, ids in premium_ids.json `gunmetal_10dec`). Compile-checked (PlateArt, PlateLook Build), no Play test.
+
+## 2026-12-10 - Frost Titan skin wears its ice armour (v3556)
+- **Owner (Studio test):** "the frost titan skin dont have the frost titan accessories".
+- **Cause:** the 27 Nov Blender armour (PauldronL/R, BracerL/R, IceCrown + a Neon Glow piece each) was only ever welded on the Winter Yard statue (FrostArmour folder). No code put it on a player; the shop card is a shot of the statue. Not a regression (v3535 widths / v3548 EXCLUSIVE didn't touch it).
+- **Fix:** ServerStorage.FrostTitanArmourKit (the 10 pieces copied from the statue, with Bone / Offset / RefSize / BaseSize attributes) + Script ServerScriptService.FrostTitanArmour: every character whose player has Alter = Alter_FrostTitan gets the set, Weld-ed to its arm parts and head, offsets and size scaled by the body part's size over the statue's. Server-side, so others see it. Re-fits on respawn, skin change and every 2 s (body rebuild / spurt). Crown hides under a worn Santa Hat / Blizzard Crown; own hats hide under the crown (hair stays).
+- **Don't:** edit the statue's FrostArmour without rebuilding the kit (copy it again with the same attributes).
+- **10 Dec update 2 (saved v3560, ready to publish):** owner: "its still ugly with black outline, how bout no outline". The premium plates have NO lip ring now: the lip is the plate's own candy-metal colour and finish, one continuous disc like the 5-45 plates (the lip stays as geometry). The chrome hub and white letters stay. New maps on `PlatePrints.forged_<lb>` (the gunmetal ids are kept in the `GunmetalLipColorMap_10dec` attribute) and PlateArt icons (`Art/Plates/check/icons_premium_nolip_10dec.png`, premium_ids.json `nolip_10dec`). **Don't:** add a contrasting rim band to these plates again (chrome and black were both rejected).
+
+## 10 Dec (late): muscle look too slow -> front-loaded + grows while lifting + pump
+Owner: after v3557 "muscles grow super super slowly". Decision (founder): look at stage end GS1 22%, GS6 55%, A5 68%, A10 80%, A15 89%, A20 95%, A25 100% (A25 = before). Growth comes from EXP progress inside each stage (not a jump at spurts; spurt step only guards the 2% dip). Thin/lanky early frame kept. New PUMP: worked muscle +6% after a set, fades over 45 s (visual only). Late content: last 11% + monster part/definition.
+
+## 10 Dec (late): what systems to remove (owner)
+From [[2026-12-09 Cut list]]. Owner: "yes remove completely except basketball court".
+- Correction: Seasons KEPT (it runs the Winter season: Sled Pull, +25% coins, Snow Plow badge). Plate Forge leftovers, BETA badge, small popups were already removed in v3328.
+- Remove: (see correction) small reward popups (spurt 25/50/75 coins paid quietly, CoinsSpent pop, corner notes).
+- Merge: 4 boost shops → Pump Shop (one meal x1.5 EXP 10 min, EAT entry by the plate list); Rivals → Story; Run Cards + Talents → one card pick; right-column goal stack → one goal card.
+- Hide until later: locked padlock tiles, Skate/Photo Mode/wardrobe (GS2), Crew, posing invites (GS1, max every 15 min).
+- KEEP: basketball court mode.
+- Server Lift-Off = 3x EXP (not 50x: would be ~8x faster game), #1 crown + x2 10 min, free roll for all who lifted. Worker: dup-systems (next batch).
+
+## 10 Dec (late): new features are not always good (owner rule)
+Owner: "new features = not always good. it can complicate the player or overstimulate them".
+- Rule: every new feature must fit an existing piece or replace one (no net new HUD piece without removing one); all popups go through the one moment/toast gate; nothing new in the first 3 min.
+- Batch 2 (Lift-Off, rolls, buddy, daily quests, merges) ships first; then 2-3 days of data (5-min stay, D1, playtime). Batch 3 (perfect rep, PR attempt, next small win, needed muscle, flex moment) goes out one or two at a time, each after an overstimulated-kid + impatient-kid sim pass; cut whatever doesn't move the numbers.
+
+## 2026-12-10 (machines hold, owner items on live v3560, saved v3562)
+- **Deadlift + Barbell Row looked like pushing:** both were top-start poses, so a rep opened with the slow move AWAY from the body. Now `contract = true` (Config.Poses), like DB_Row: rest at the bottom, the quick drive is the pull up to the body, then the slow way down. Same rep timing; VFX drive keys follow the contract phases. Side effects: rest between reps is at the bottom; the trainer watches instead of sinking with the deadlift.
+- **Bar vanished near the camera:** LiftViewClear hid (FADE 1) any machine part between the camera and you; plates were exempt, the bar wasn't. Now a bar machine's `Bar` and `Rides` never fade (sleds / carriages still do).
+- **Plate picker:** every plate on the bar shows xN (x1 too) and an EQUIPPED gold outline + glow; the last one added keeps the white outline + glow (wins when both). The counts already follow the bar (LOAD BEST included): the x1 was hidden on purpose (9 Dec MOCK C).
+- **AUTO TRAIN missing:** the 9 Dec MOCK C rule hid the locked AUTO REP offer while seated (no button at all without the pass). Removed: it shows above the stamina card on every machine; the phone STOP centres on that row.
+- **Premium plates grey/white on the bar (unverified guess):** premium print SAs (PlatePrints.forged_*) used a candy-metal map (metal 0.84) that likely reflected the bright Yard sky. They now use the bumpers' metal map (same UV layout); the old id is kept in attribute PreMetal10Dec. Owner check: 100 LB in the Yard.
+- **Where:** Poses, LiftViewClear, PlateRack, MachineHud, GymAssets.PlatePrints. Backup ServerStorage.Hold_Before10Dec. Compile-checked, saved; not Play-tested (owner rule).
+- **Next (own hold, end of chain):** bodyweight 3-plate picker (plan in shared notes).
+
+
+## Giant present celebration sound quieter (v3563, 10 Dec)
+- **Decision:** on a Gift Lift success, lifters on the pad hear HofBoom 0.6 + XmasBells at 0.8 (was 4). Everyone else hears only the bells at the present, positional (InverseTapered, 15-60 studs). The 12 s HofFanfare (1.7) was removed. The "GIFT LIFTED!" toast is silent, and QuestComplete plays 1.2 s later at ~0.6 (was 1.88).
+- **Reason:** owner said "the celebration sound after lifting the giant present is so loud". Four sounds played flat, on top of each other, for everyone within 140 studs.
+- **Where:** MegaLiftClient burst() and the Paid handler.
+- **Checked:** compile only (no Play test, owner rule).
+- **Don't:** raise the XmasBells def (4). The Blizzard uses it too; scale it per call with opts.volume.
+
+## 2026-12-10: Station markers on every station + double glowing outline (lift-fx, v3565)
+- **Decision:**
+  - all 36 dumbbell spots get the full diamond (their main muscle), still DUMBBELLS / TRAIN;
+  - the HUD-band rule hides only the machine NAME; the diamond hides only when its own centre is in the band;
+  - the floor outline lies on the top visible surface (not the collidable floor);
+  - both markers are double white lines (inner 0.15, outer 0.6 transparency) plus a soft glow (diamond: the kit's ReadyGlow 9-slice; floor: a white fade band between the lines).
+- **Reason:** owner at the Incline Bench: "on some machines or exercises, it doesnt show up ... double white outline ... they have to glow too".
+- **Where:** StarterPlayerScripts.MachineSignsClient (patch: Art/StationMarkers/patch_markers.luau; diagnosis: Art/StationMarkers/README.md).
+- **Checked:** compile-checked in Edit; not Play-tested (owner rule).
+- **Don't:**
+  - give arm-wrestle tables a diamond (owner, 14 Oct);
+  - put the corner pieces of the lines in one plane (flicker).
+
+### 10 Dec 2026: JOIN GROUP always on + shorter chapter 1 (funnels, v3567)
+- **Decision, JOIN GROUP:** the existing JoinGroupClient button (kit green Slab, drawn gift icon, gold FREE tag) now shows for every non-member all the time: tutorial, lifting, event cards. Only an open window hides it.
+  - It sits centred just under Roblox's top bar.
+  - While it shows, the top-centre lane moves down under it through `Kit.TopReserve`. `Kit.UnderTopbar` adds the reserve for the guis in `Kit.TopLaneGuis`; BlizzardClient and MegaLiftClient add `Kit.TopReservePx()` to their own y.
+  - Side columns, the NEXT card and the top bar pills don't move. GuiGuard no longer hides it while lifting.
+- **Reason, JOIN GROUP:** owner: "it doesnt even show the join group ... in the winter arc, it shows JOIN GROUP the entire time". Why it was missing:
+  1. The owner's account is a group member, so it is hidden for him by design.
+  2. For everyone else it stepped aside whenever anything was at the top centre (Blizzard card, hint band, captions), which was nearly always.
+  3. It was hidden in the tutorial and on machines.
+- **Decision, chapter 1:** BeachCore / BeachLegs / BeachBack (steps 24-26, funnel names 25-27) are auto-finished like GoAgency. They have no line and no target, so no arrow points at them, and step numbers are kept (28 steps).
+  - The Stats beat says "Great chest! Now fill your GROWTH SPURT bar!", and then FillSpurt2 + GO TRAIN lead to Growth Spurt 2.
+  - The old steps are kept as a block comment in Onboarding.
+- **Reason, chapter 1:** [[2026-12-09 Growth levers - data check]] (forced beach lessons after Benny) + founder 10 Dec.
+- **Checked:** each find unique, every script compiles, saved v3567, Test* clear. Not Play-tested (owner rule).
+  - Owner to test: a non-member account on phone + PC (button under the top bar, nothing under it, stays on a machine).
+  - Owner to test: a fresh save past Benny (CHEST, then straight to the spurt bar).
+- **Don't:** make the button step aside again (move the lane instead); put a forced lesson back between CHEST and Growth Spurt 2 without funnel data.
+
+## 10 Dec (late): Server Lift-Off DROPPED (owner)
+Owner: "u sure we need lift-off? theres already blizzard lift off". The old 10-min LIFT-OFF contest + crown was removed earlier today with RECORD LIFT (v3511, owner). Re-adding a top-3/crown contest = the same thing back. Blizzard stays as it is (1.5x EXP, 3x canes); only its bells go 4 → 0.8. Study fix #1 not built; co-play comes from gym buddy (batch 2).
+
+
+## Server Lift-Off dropped (10 Dec)
+- **Decision:** the Blizzard is not upgraded: no top 3, no crown, no 3x, no length change. Only its bells go 4 → 0.8 at play time, and Rush Hour stays off.
+- **Reason:** owner: "theres already blizzard". The 10-min LIFT-OFF contest + crown was already removed with RECORD LIFT (v3511).
+- **Where:** `Art/WinterLegend/liftoff/` (archived, marked dropped).
+- **Don't:** bring back a server-wide top-3/crown contest on the Blizzard without the owner asking.
+
+## 2026-12-10 every new star gives a gift + tag colour every 5 stars (post-hof, saved v3569, NOT published, not Play-tested)
+- **Decision:** each NEW star gives a coin pouch of 10 min of the player's own coin rate (the coin packs' rule; fallback PumpShop.Rate). Every 5th star also gives +1 DNA token (a Genetics roll). Both show on the existing Star card ("· +1.79K coins · +1 Genetics roll"). From ★15 the tag takes a new colour every 5 stars (Emerald, Ruby, Amethyst, Sun, Ice, Rose, cycling); colour only, no new art. Stars a save already had give nothing (fame.giftedTo), and one check pays at most 10 stars. **Reason:** 9 Dec note check: stars 7-9 / 11+ were "only a bigger number", and endless stars now come every ~10 min. **Where:** Config/HallOfFame (TagSteps, TierOf, StarGiftMinutes, StarGiftRollEvery), HallOfFameService recheck. **Checked:** compile + a TierOf pure check. Plate re-lock after an alter was already fixed (PlateTiers.TotalOf = ShownTotalExp; lifted steps stay via progress.best), so no change. **Don't:** gift retroactively for stars already owned.
+
+## 10 Dec (late): pump veins at every stage (owner OK, batch 2)
+- **Decision:** the pump also raises the existing MuscleRig vein layer on the worked muscles from Growth Spurt 3 up, scaled with the pump and fading with it (45 s); capped below the mass-monster vein level.
+- **Reason:** owner: veins were only visible past an Alter goal; a visible reward per set at every stage, reusing the vein geometry already in the meshes (no new mesh, no HUD).
+- **Where:** MuscleRig (north-star worker), batch 2.
+- **Don't:** show pump veins on GS1-2 bodies (too thin); let pump veins match or beat monster veins.
+
+## 2026-12-10 body-weight stations get the plate picker (3 plates max) + walking past a machine no longer seats you (machines, saved v3571, NOT published, not Play-tested)
+- **Decision:** the 15 body-weight stations use the same right-side plate list as the bars, one plate each, with at most 3 plates (a 4th says "3 PLATES MAX"). The stations: PullUpBar, ProPullUpBar, PLPullUp, GemPullUp, Dips, GemDips, HangingLegRaise, GemHangingLegRaise, PushUps, PlanchePushUp, MuscleUp, CrunchBench, ProCrunchBench, PLCrunch, GemCrunch. The rule is `Machines.PlateCap` (Center layout, no bar, a 0 lb first step, never Strongman, dumbbells or cardio). - / + is gone there, like the bars.
+- **Weight:** bodyweight (0 lb step) + the plates, snapped to the heaviest real step. The server (MachineService "Loadout") keeps 3 plates and picks that step, so TOO HEAVY, reps and EXP run on the existing tier maths.
+- **Drawing (PlateClient):** the lifter's 2-3 plates are laid face to face (PlateLook.Lay spacing) where the single plate was: on the chest for crunches, at the Load point for the others. They stack outward from the lifter's root.
+- **Walk-past seat:** machines have no Seats and no Touched handlers. The sign's tappable E key (a MachineSignsClient BillboardGui button) fired on any touch or click released over it, including camera swipes, so it now needs a clean tap (<0.3 s, <12 px). E and gamepad are unchanged.
+- **Not done:** the dip belt mesh (`Art/DipBelt/DipBelt.glb`, built) is not in the game yet. It needs the 3D Importer (an owner step, or a later hold); until then the plates hang at the Load point with no belt. Push-up and planche placement (back plate vs belt) is still open.
+- **Backups:** ServerStorage.BodyPlates_Before10Dec (Machines, MachineService, PlateRack, PlateClient) and WalkSeat_Before10Dec (MachineSignsClient).
+- **Owner checks:**
+  - On the Pull-Up Bar, add 3 plates; a 4th says 3 PLATES MAX. The weight = the plates' sum.
+  - On the Crunch Bench, 2-3 plates stack on the chest.
+  - Swipe the camera across a machine's E key while walking past: it must not seat you.
+- **Don't:** give body-weight stations the bar's sleeve rule (PlateLook.Fits); count them as pairs.
+
+
+## Blizzard bells quieter (v3572, 10 Dec)
+- **Decision:** BlizzardClient plays XmasBells at opts.volume 0.2, so 0.8 (was 4, the loudest sound in the game). The def stays 4. Rush Hour was checked: Economy.RushHour.Enabled = false, so no timer, pill or toast can show.
+- **Reason:** founder, after the giant present sound fix.
+- **Checked:** compile only.
+
+### 2026-12-10 Trainer roll heartbeat + rolls from the best agency (worker dex-shop / coachdex-prompt, v3573)
+- **Decision:**
+  - A free trainer roll at every quarter of a stage bar (25/50/75%).
+  - Every free roll, plus a "+1 Roll" spot roll on the ROLL NOW card (one per quarter, max 3 a session), draws from the player's BEST open agency, with a 5% chance of the agency above.
+  - The spot roll costs that agency's fixed desk price (150 / 2,500 / 6,000 / 15,000).
+  - An auto-deleted heartbeat duplicate pays 5 min of coins; other duplicates still count toward evolution.
+  - "N / 23 collected" shows on the card and on the Coach Dex window.
+- **Reason:** Boredom study fix #2 (minutes 5-20 have no reward). Owner: "trainers roll are useless rn cuz no one is using starter gym trainers as a hall of fame trainer unlocked". Founder: the fixed desk prices stay, so the desks keep their value.
+- **Where:** Config.GrowthSpurts.MilestoneRolls; Config.Trainers Heartbeat*; Server.TrainerService (bestPool/heartbeatPool/AddSpotRolls, roll mode "spot"); SpurtMilestoneService; RollNowClient; TrainerClient (duplicate coins, Starter desk line); PumpShopClient. Script: `Systems/RollHeartbeat/apply_rollheartbeat.luau`. Backups: ServerStorage.ScriptBackups.RollHeartbeat_10Dec.
+- **Checked:** dry run + apply: all 7 scripts compile. Not Play-tested (owner tests): a free roll at each quarter, a HoF player gets HoF trainers, "+1 Roll" price, the Coach title fits on a phone.
+- **Don't:** price spot rolls below their pool's desk; never let free rolls fall back to the Starter pool for players who have a higher agency.
+
+## 10 Dec (late): Gene rework (owner yes, batch 3 first item)
+- **Decision:** Genetics becomes one named gene per roll with a rarity (Common..Mythic): a muscle multiplier + a visible body change (MuscleRig), a ~2.5 s spin on the player's own body, a pity bar, a server chat line for Legendary+, the gene name under the title, the first free roll after Growth Spurt 1. One moment-of-need buy (out of rolls). No new HUD piece; Genetics stays in MENU. Study first (gym-games-study), then kid sims + revenue sim, then build.
+- **Reason:** owner: nobody knows Genetics; ours is less interesting than Power Lifters; DNA token sales were high before the cleanup. Our edge over Power Lifters: genes change the body you see.
+- **Don't:** gene slots, combining, a gene book (later, only if data shows heavy rolling); change roll prices without the owner.
+
+## 10 Dec: GYM BUDDY x1.5 + invite card fix (batch-2 #3, worker playtime, saved v3574, NOT published)
+Study: [[2026-12-10 Boredom + 1k CCU study]] fix #4.
+- **Decision:** a Roblox friend in your server is your GYM BUDDY: x1.5 EXP for both while both are online (Config.Social.Friends GainsPer 0.5, Max 1; was +25% per friend up to 3). FriendService sets player attribute `GymBuddyId`; the BOOSTS row gets a "Gym Buddy" tile with the buddy's Roblox headshot (no ring), "x1.5" under it, tap = "Training with <name>". Friend-arrived toast: "<name> is your GYM BUDDY!".
+  **Reason:** co-play is a Home ranking signal; Gym Monster's top line is "invite your gym buddy".
+- **Decision:** the invite toast ("PLAY WITH FRIENDS", 4.5 s top lane) is now the MiniOffer kit card "GYM BUDDY X1.5" (Crew tile art, green INVITE, 14 s), shown once a session at 7+ min, only off a machine on a calm screen; Shown logged when drawn (offer `GymBuddy`). Text names both rewards (x1.5 for both; a friend who joins = +10% for 30 min).
+  **Reason:** shows 300-450/day, taps 6 then ~0/day: at minute 7 kids are tapping REP on a machine and the toast flashed by (1.4 s when others wait); Shown was counted at queue time.
+- **Decision:** new events Invite_Opened, Invite_Sent (value = friends invited, from SocialService.GameInvitePromptClosed), Invite_Joined (FriendService when an invite counts). ActionService handler `InviteEvent` (3 s throttle).
+  **Checked:** compile-checked all 6 scripts; anchors matched once; not Play-tested (owner rule).
+  **Don't:** put the card back in the top toast lane or show it on a machine. Read after publish: Offer_Shown/Tapped_GymBuddy, Invite_Opened/Sent/Joined, co-play days.
+
+## 10 Dec: Daily quests + day 7 trainer (Boredom study fix #5), saved v3575, not published
+- **Decision:** extend the existing daily quests and 7-day login streak; no second system, no new panel, no new popup in the first 3 min.
+  - New quest "Lift N LB total" (type `liftLb`: rep weight added up). Its target is ~13x the Ranks TOTAL, 2 significant digits, at least 500 LB, saved per entry (`entry.target`).
+  - Day 7 also gives an EPIC trainer, a new one each week: Coach Rex, Carla Chalk, Sunny Marino, Champ Marcus in turn by `stats.loginWeeks` (`Economy.WeekTrainer`). It goes through `TrainerService.Gift(..., "Streak")`, whose toast says "DAY 7 TRAINER!".
+  - The day 7 tile shows that trainer's portrait. The rules line reads "DAY 7: A NEW EPIC TRAINER EVERY WEEK!".
+  - The streak tiles lose their code-drawn pieces (owner UI rule): the DNA "+1" pill and the TODAY plate become outlined text, and the check circle becomes the check icon alone.
+- **Reason:** D1 and days 2-7 are the ranking signals (study fix #5). A fixed LB goal would take 2 reps for a late player and 400 for a new one. A trainer is the reward kids care about most.
+- **Where:** Config.DailyQuests, Config.Economy, DailyService, DailyClient, TrainerService (`Gift` `source` argument), TrainerClient (Gift toast). Backups are in `ServerStorage.Backup_Daily10Dec`.
+- **Checked:** anchors matched once, all 6 compile, and the self-check reads "Lift 500 LB total" / "Lift 45,000 LB total". Not Play-tested (owner rule).
+- **Don't:** add a separate quest panel or HUD chip (the right-column tracker already does this), or fix the day 7 trainer to one id (the rotation is the weekly reason to come back).
+
+## 10 Dec (late): gene roll prices (owner OK)
+- **Decision:** 1 roll 99 R$ / 3 rolls 249 R$ (unchanged), NEW 10 rolls 699 R$, coin roll 25,000 → 8,000 coins (parity: Huge 80,000 = 10 rolls, Large 25,000 ≈ 3). Coin-pack sizes stay fixed (29 Oct rule); if the revenue sim says sales drop, only the coin roll price goes up. Free rolls: 5 STARTER DNA after GS1, +1 every alter, +1 for all 3 daily quests.
+- **Reason:** owner: "arent people just gonna buy coin packs" → parity so neither path is cheaper per roll.
+- **Where:** gene rework, batch 3 (study: 2026-12-10 Gene rework - study + design.md).
+
+## 2026-12-10: Store batch 2: each item once, no pill chip, saving shown, no arrow, DNA x3 order (store-pass-hero, saved v3577, NOT published)
+- **Decision:** (1) On PASSES / SKINS / BOOSTS / COINS the left panel, until a card is tapped, is an overview (TabInfo, built like AURA BOOSTS): every item on the tab with what it gives, YOU OWN x / y on Passes and Skins, "Tap a card to see it." It only shows while the hero's own pick is a card in the grid, so it never repeats a card (the Passes Starter/Premium deal, not in the grid, still shows there). (2) "0/6 SET" is plain outlined gold words + check glyph, still tappable (was a gold Kit.Button). "1ST BUY +2 ROLLS" and "DEAL · timer" stay: they are kit-art ribbons (Kit.SlantTag). (3) Bundles and the Daily Deal read "Worth 498 · SAVE 149": the live sum of the parts and the saving against the item's own live price; no strikethrough (the "no crossed-out price" rule stands). (4) The bobbing "more below" arrow under the grid (under VIP) is gone; the dark fade stays. (5) Fair tags unchanged: LIMITED timer only on North Star and the Daily Deal (real ends), BEST VALUE only via honestBest(). (6) BOOSTS order: Starter, Premium, DNA x3, then the rest.
+- **Reason:** MASTER list STEP 4 Store items (founder batch 2), founder: "Worth X · SAVE Y", DNA x3 right after Starter / Premium.
+- **Where:** StoreClient: separatelyLine, dealSeparately, PASS_SELL placeholders, MoreCue12, CollectionChip, FEATURE.Boosts, last `do` block (TabInfo + orderBoosts).
+- **Checked:** compile check (loadstring) only; no Play test (owner tests himself). Backup ServerStorage.StoreBatch2_Before10Dec.
+- **Don't:** no price or product changed; don't bring back a crossed-out price.
+
+## 10 Dec: like / favourite ask after a NEW PR or Growth Spurt (funnels, batch-2 #7, saved v3580, NOT published)
+- **Decision:** one small ask a session on the kit reward toast (Notify.Reward, key "likeask", 7 s): "ENJOYING GYM ARC? FAVOURITE it: +1,000 coins. Tap!" opens the existing FAVOURITE window (LikeReward). Once that reward is claimed: "Give it a LIKE on the game page!" with no reward.
+- **When:** after UIBus.PersonalRecord or a growthSpurts increase; only 10+ min into the session, not in the tutorial or quiet start (to GS2), never while a window is open, through UIBus.MomentFree("LikeAsk") after a 4 s wait (the PR banner / spurt plays first). If the screen stays busy 60 s, it waits for the next PR / spurt. Max once a session.
+- **Reason:** MASTER step 4 (founder): ask at a happy moment, never at the start; reuse the one existing favourite reward, no second system. Like ratio 68.3% and 6,570 favourites as the baseline (Data - 11 Dec).
+- **Where:** LikeRewardClient (block after the AfterTutorial line), LikeRewardService (AskShown / AskTapped / AskSkipped → Analytics LikeAsk_Shown / _Tapped / _Skipped, own Guard limit 3 per 10 s).
+- **Checked:** both scripts compile (loadstring in Edit); UIBus.TutorialRunning / InQuietStart exist. Not Play-tested (owner rule).
+- **Don't:** add a second like reward or show it before 10 min / during the tutorial.
+
+## 10 Dec (late): Plate Shop + Pump Shop sell from anywhere (owner)
+- **Decision:** the MENU tiles PLATE SHOP / PUMP SHOP open the shop windows in place (no teleport); the server drops only the at-the-counter distance check (price, coins, unlock and rate checks stay). World counters keep working.
+- **Reason:** owner: teleporting across the map on a menu tap feels jarring; "let those shops sell from anywhere".
+- **Where:** ui-polish, batch-3 hold #2.
+
+## 10 Dec 2026: batch-2 #9 (cut list #5, #6) + batch-3 #1 gene core (dup-systems, saved v3584, NOT published)
+- **#5 event spacing.**
+  - Posing show every 15 min (Config.PosingComp.Interval 300 -> 900). Runway invites were already GS1+ (UnlockSpurts = 1).
+  - Legend visits: arrival/leave calls only for Alter 1+ (data.alter.highest). A newer player who talks to one gets "Come find me after your first Body Alter" (LegendService.fromAlter1). The NPC still walks in.
+  - Strongman showdown:
+    - its call/banner goes only to players with the Yard (Strongman.Unlocked or stats.yardUnlocked);
+    - a round never starts while a Mega Gift Lift (LiftState join/lift/done) or a Blizzard (BlizzardEnds) is on, within 60 s after one, or when one starts before this round + 60 s is over (LiftEnds while idle, BlizzardNext). It is pushed back and warned again.
+    - With today's timers (Mega every 600 s from 120, Blizzard every 600 s from 420) about 60 s of each 10 min is free, so it still runs.
+  - Rush Hour: Enabled = false, and nothing sets RushHourEnds, so no client can show its pill (checked).
+- **#6 one meal.**
+  - New Boosts item `GymMeal` "Gym Meal": x1.5 EXP 10 min, max 30 min (eating again adds time).
+  - Price = 2 minutes of coins at your stage (PumpShop.Supplements `{ id = "GymMeal", minutes = 2 }`: 110 at GS0, 655 from GS6). This is an exception to the 30 Oct fixed-price rule, for this item only (founder).
+  - Sold at Coach Dex (first), the Pump Shop shelf, and the beach stand. The stand (shop "Coconut") now opens as "Pump Shop": GymMeal, Coconut Water and the Pump specials.
+  - Art: the old Chicken & Rice bowl.
+  - No clash with "Protein Shake" (Boosts.Shake).
+  - No EAT HUD entry (owner rule: no net new HUD piece).
+  - The old Smoothie Bar / carts have been gone since 22 Oct; MealService only restores old meal boosts.
+- **#7** skipped (founder: done since 1 Nov; Dante's squat card opens only after his story match). **#9 court, #13 Seasons, CoinsSpent float: KEEP** (owner/founder).
+- **Backups:**
+  - the old second `Config.Machines` copy (no `ownedOf` 10 Dec rule; every require resolved to the first, newer one);
+  - the stray `Config.MusclesTest` (0 references in script_grep).
+  - Both are in `ServerStorage.Backups` (`Machines_OldCopy_10Dec`, `MusclesTest_10Dec`).
+- **Gene core (batch-3 #1; names = the Contract in `2026-12-10 Gene rework - study + design.md`).**
+  - **Config.Genetics:**
+    - Genes (16), GeneById, Rarities, RarityRank, Pity {Legendary 60, Mythic 200};
+    - GeneOf, GeneGroupMult, GeneAverage, RollGene(rng, pity) -> gene, pity, pityHit;
+    - FromGene(id), Convert(old);
+    - GetMultiplier reads the gene when `genetics.gene` is set;
+    - Starter() = Baseline.
+    - Old Grades/Frames/BodyTypes kept for old readers.
+  - **Conversion (PlayerData load, once):** the gene whose six-group average is the closest one not below the old (grade x frame x body) average. Checked: starter -> Baseline, all B/Average/Balanced -> Fast-Twitch, all A/Wide/Stocky -> Freak Density, all S -> Myostatin.
+    - `data.geneticsOld` keeps the old table, `data.freeReroll = true` (the NEW GENES roll), `data.genesConverted` = time.
+    - `data.genePity = {leg, myth}`.
+  - **Roll (PlayerData.RerollGenetics):**
+    - free roll first, else 1 DNA token; old per-grade locks gone;
+    - pity counters;
+    - the paid Gene Lock pass keeps your gene when the roll is a lower rarity (the roll still counts for pity);
+    - player attribute `Gene` set (Baseline = nil), also on join;
+    - analytics Gene_Rolled / Gene_PityHit;
+    - Legendary+ -> PlayerEvent "GeneChat" to all -> new `GeneChatClient` puts ONE line in RBXGeneral in the rarity colour.
+    - ActionService "Rerolled" now carries { gene, rarity, kept, pityHit, pity } for ui-polish's spin.
+  - Sim of 200,000 rolls with pity: Common 54.5 / Uncommon 24.6 / Rare 12.7 / Epic 5.4 / Legendary 2.1 / Mythic 0.7% (pity lifts the top two).
+  - **Prices:** DNA.CoinPrice 25,000 -> 8,000. New product `DnaTokenPack10` (10 rolls, 699 R$), listed at Coach Dex and in the DNA Lab, hidden while its id is nil.
+- **PENDING:** the product ids. Fill them in from `GYM ARC/Assets/2026-12-10 ... product ids.md` (not written yet at save time):
+  - Config.Monetization `XPass_Premium` / `XPass_Skip1` / `XPass_Skip5` (Christmas Pass, id = nil = can't be bought);
+  - `DnaTokenPack10`.
+- **Not done here (other workers, same publish):**
+  - the Genetics screen/spin and GET ROLLS card (ui-polish). Until then the old screen shows all-B grades for converted saves;
+  - body offsets (north-star); the gene line on the tag (post-hof); 5 STARTER DNA after GS1 (playtime).
+- **Checked:** compile (loadstring) on all 11 changed scripts; the configs required in Edit; the gene roll/convert sim above. No Play test (owner tests himself).
+- **Don't:**
+  - multiply a gene's `all` with its group value;
+  - delete `geneticsOld` or the old grade tables (undo);
+  - give the meal a fixed price;
+  - put the stand back on a Coconut-only shelf.
+
+## 2026-12-10 gene name on the overhead tag (post-hof, batch-3 #4, saved v3587, NOT published, not Play-tested)
+- **Decision:** the overhead tag gets a 4th line under "ALTER n · crew": "<GENE NAME> GENE" in the gene's Theme.RarityColor, plain outlined text (no plate), seen by everyone. Baseline, no gene or an unknown id = no line. The plate grows by 0.4 studs; its bottom edge stays put. **Reason:** gene rework step 5 (study: Power Lifters shows the gene under the rank title; status that others see). **Where:** NameplateClient (refresh, build, watch "Gene"); reads the "Gene" player attribute (set by dup-systems in PlayerData) and Config.Genetics.GeneById. **Checked:** compile only. **Don't:** draw a pill or badge behind it (owner UI rule).
+
+## 10 Dec: STARTER DNA (5 free rolls at GS1) + 1 DNA every alter (batch-3 #5, playtime)
+- **Decision:** at Growth Spurt 1 the server gives 5 DNA tokens once (`data.starterDna`). The roll is offered on a MiniOffer tap card "STARTER DNA!" (no timer): it shows only at a calm moment after the tutorial + chapter, with Genetics unlocked and OFF a machine; it hides when the kid gets on a machine, and the X means not this visit. ROLL! sets the attribute `StarterDnaRolls` and opens Genetics: the first roll spins, then ROLL N MORE / LATER (ui-polish #8b). Every alter gives +1 token (a skip gives one per alter passed); the tier tokens stay on top; the alter card shows "+N DNA".
+- **Reason:** gene study section 6 #1/#2 (rolls were too rare). The kid sims failed a 2.4 s line (missed by most kids 7 and under) and a forced screen (~40% wanted to lift).
+- **Where:**
+  - Config.DNA: StarterTokens, PerAlter;
+  - ActionService: GrowthSpurt, Alter, StarterDnaSeen;
+  - AlterFX: the alter card line;
+  - StarterPlayerScripts.StarterDnaClient (new);
+  - Analytics OFFERS: StarterDna;
+  - events: StarterDna_Opened, OfferShown / OfferTapped "StarterDna".
+- **Checked:** compile-checked, saved v3588, no Play test (the owner tests). Genetics unlocks at GS2, so the card shows from then on.
+- **Don't:** players already past GS1 get no starter gift. Don't put the card back on a timer or force the screen open.
+
+## 2026-12-10: PERFECT REP + NEEDED MUSCLE applied (batch-3 #6, lift-fx, v3589)
+- PERFECT REP: every 6-10 reps (random) a soft white kit ReadyGlow flashes on your chest for 0.8 s; a tap inside = +50% EXP for that rep, "PERFECT!" via the existing gain pop, crunch + ding. Miss costs nothing. Off in tutorial, Stamina/Strongman, auto, on PR attempts / RECORD LIFT and for 2 s after a new PR (kid sims). Anti-spam: opens only after a 0.35 s no-tap pause and never over a moment; server caps it at one x1.5 per 6 reps.
+- NEEDED MUSCLE: the NEXT card's needed groups (SpurtNeeds) give x1.25 EXP on machines that train them (server + shown gain), gold double outline + "+25% NEEDED" on those stations, faint steady body glow (fill 0.93, no pulse). Fully off until the tutorial is done (kid sims).
+- No new HUD piece. Not published: batch 1+2+3 ship as ONE publish.
+- Lesson: Script.Source over 200k chars (MachineClient ~270k) can't be set from execute_luau; use ScriptEditorService:UpdateSourceAsync (probe ModuleScripts must be parented first).
+
+## 10 Dec: NEXT SMALL WIN + all 3 quests = +1 DNA + streak card on the gate (batch 3 #8), saved v3591, not published
+- **Decision: NEXT SMALL WIN.** The NEXT card's second line (ProgressClient `stripNeeds`) sometimes names the nearest reward, in kit gold text:
+  - "12 REPS: FREE ROLL", "30 REPS: NEW PLATE", "8 REPS: QUEST DONE" or "BLIZZARD IN 2:10";
+  - only the soonest, and only if it is ≤ 3 min away at the player's own measured pace (reps per reward, rep time);
+  - a pick holds ≥ 20 s and its number counts down live;
+  - never in the tutorial or the first 3 min of a session, and hidden while `UIBus.MomentBusy()`;
+  - walking, "Needs X" wins; on a machine that trains what's needed (or with nothing needed) the small win shows; "LEGS FULL · TRAIN" always wins.
+  - It lives in a new module `Shared.UI.SmallWin`.
+- **Decision: all 3 quests.** Claiming all 3 daily quests also gives +1 DNA token (`DailyQuests.BonusDna`, `AddDnaTokens "Gameplay:DailyBonus"`). This applies to yesterday's leftover bonus too.
+  - It shows on the same claim toast ("+1,000 coins · +1 DNA") and on the ALL 3 BONUS card.
+  - It is never trainer `freeRolls`, so no FREE ROLL card opens.
+- **Decision: streak card.** The login streak card also waits on `UIBus.MomentFree("Streak")`. It already waited for the tutorial, the chapter and 3 s off the machine.
+- **Reason:** the batch-3 kid sims (`Calc/2026-12-10 Batch 3 kid sims.md`).
+  - Small win: text only, no weight, no collisions; it gives the impatient kid a goal in view.
+  - The all-3 roll as a card + toast was missed by 77% of kids aged 7 and under; as one claim line it passes.
+  - Gene rework section 6 #4 asked for +1 roll a day.
+  - Owner rule: no new HUD piece, nothing new in the first 3 min.
+- **Where:** Shared.UI.SmallWin (new), ProgressClient (require, `SmallWin.Attach(stripNeeds)`, 2 lines before `stripTheme` in `refresh`), Config.DailyQuests, DailyService (`payLeftovers`, `claimBonus`), DailyClient ("Claimed" toast, bonus amount, streak gate). The vault copies are `Research/daily_quests_2026-12-10/patch_smallwin_allq_v1.lua` and `SmallWin.luau`. Backups are in `ServerStorage.Backup_SmallWin10Dec`.
+- **Checked:** every anchor matched once, all 5 compile. Not Play-tested (owner rule).
+- **Owner should test:**
+  - after 3 min, on a machine for a needed group, the line under the NEXT bar counts reps down to a free roll or plate;
+  - claiming all 3 quests gives +1 DNA.
+- **Don't:**
+  - show two small wins, or add a card or popup for it;
+  - pay the all-3 roll as `freeRolls`;
+  - let the small win override "LEGS FULL" or walking "Needs".
+
+## 2026-12-10 FLEX MOMENT after a Growth Spurt / Alter + guide arrow hidden in the grow cutscene (v3593)
+- **Decision:** after the grow cutscene (StatsClient) and after an Alter (ProgressClient onDone), `Shared.UI.FlexMoment` swings the camera to a 3/4 front shot (0.45 s) and the character flexes (FrontDoubleBiceps for a spurt, MostMuscular for an alter) for ~1.6 s, with the gold burst and a shutter sound. A tap skips it. It is in `UIBus.MomentGuis` (MomentBusy while it plays). It waits for StoryBusy/moments/machine/runway/tutorial for up to 4 s, else it is dropped. The tutorial guide marker (GuidePath) and Spotlight pointer hide while the "GrowthTransform" or "FlexMoment" gui is on (`UIBus.GrowMomentOn`) and come back after.
+- **Reason:** owner-approved batch-3 #9. Kid sims (overstimulated + impatient): a BEFORE/AFTER height card would repeat the cutscene's height, so v1 has NO card. A card shows only with `info.look = {from,to}` once north-star's look % is exposed. `FlexMoment.OnShare` is the hook for a later SHARE button.
+- **Where:** ReplicatedStorage.Shared.UI.FlexMoment (new), StatsClient, ProgressClient, UIBus, GuidePath, Spotlight.
+- **Checked:** compile-checked only, not Play-tested (owner rule 10 Dec). Owner to test: GS1 in the tutorial (the arrow is gone in the cutscene and back after; the flex plays after Benny's call-out or is dropped), an Alter, a tap to skip, a phone camera.
+- **Don't:**
+  - add a height card (same value twice);
+  - let the flex run over a story call-out or another moment;
+  - gate the guide arrow on every moment (the tutorial points at buttons inside moment screens).
+
+## 10 Dec (worker: leaderboards) Doubled board rows + no boost buy limit (v3596)
+- **Decision:** (1) each world board keeps exactly ONE SurfaceGui. WorldBoardsClient `dedupe(panel, keep)` removes any other `Board` gui under the panel and any other gui in PlayerGui.WorldBoards aimed at it; rows are read only from the board's `List`; stray Row frames outside the List are removed; the 3 s safety net re-fills a panel whose Board came back. (2) `Config.Meals.MaxStack = math.huge`: every shake/meal purchase adds its full time, the FULL button never shows.
+- **Reason:** owner (v3593 test): REPS (Today) and POSING WINS boards drew two row sets on top of each other. The map is clean (one panel, one gui each, checked in Edit), so it is runtime: the boards' guis move into PlayerGui to get input, and a panel that streams back in gets its server Board gui again while the moved copy still draws on the same face (10-row original + the 25-row scrolled List = two sizes, ranks 11-22 over 1-10). Owner: "remove coach dex boost limit" = the 3-purchase stack cap.
+- **Where:** StarterPlayerScripts.WorldBoardsClient (guiOf, makeScroll, fill, safety loop); ReplicatedStorage.Shared.Config.Meals line 12. Backups ServerStorage.Leaderboards_Before10DecDup, Meals_Before10DecNoLimit.
+- **Checked:** compile only (owner tests): Meals.CanBuy true with 10 h left; Extend/restore min() stay finite. Not touched: Economy.CoinBoostCap, Trainers.BoostCap, gains cap / MAX BOOST pill.
+- **Don't:** put a board's gui back under its panel while a moved copy exists; look rows up with a recursive FindFirstChild across the whole gui.
+
+## v3599: serpent never far above the head while lifting (10 Dec 2026)
+- **Decision:** DragonAura measures the body top from the Head / ClassicHead / UpperTorso only (min with the full-body top); the rear-up peak is capped at the head top + 2.6 studs (REAR_MAX); a Crit while it already rears only extends the awake time (no re-hold at the peak).
+- **Reason:** owner: "sometimes, the serpent is just so high up when i lift". The top was the highest of ALL body parts, so arms up on an overhead lift (and held items) raised the coil and the rear; the rear peak sat CLEAR 2 + 1.2 x scale + 0.6 over that; v3595's crit-continue re-held the peak on every crit, so a crit streak kept it high.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (measureRaw, the rear upY, DragonAura.Crit).
+- **Checked:** compiles; saved v3599. Not Play-tested (owner rule).
+- **Don't:** measure the coil height from the arms or anything held; re-arm the rear clock while it is already rearing.
+
+## 10 Dec late: every sold lifting VFX gets its own sounds
+Decision: each paid lifting VFX gets its own themed sound set (rep hit, crit/set sting, equip); the free one keeps today's sound; the Store preview plays the sound.
+Reason: owner: in Valorant the SFX is one of the main reasons people buy skins. Our VFX sell on look only.
+Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤ every 0.35 s, others' sounds quiet + range-limited). Don't: loud sounds on other players' reps.
+
+## v3600: serpent motion pass: flat orbit + swimming body (10 Dec 2026)
+- **Decision:** the coil's head path is ONE flat orbit at the neck/shoulder line (top - 0.9 x head height) with only a slow +-0.25 stud sway at 0.5 Hz; the old 2-wave height curve (+-1.5 studs over the hip-to-head span, 4x faster in a surge) and the camera-side dip are gone. The S-shape moved into the body: a travelling side-to-side wave (0.28 studs x scale, 1.5 waves per body, 0.6 Hz, 0 at the head ramping to full by 20% of the length), with each piece turned along the wave. Head: nose within +-15 deg of level, facing eased (tau 0.1 s), a slow look left/right while circling. Rear-up: one eased climb (no wave on the way), hold 0.45 -> 0.3 s, settle 1.8 -> 1.4 s.
+- **Reason:** owner live: "the serpent keep turning up and down so much and also the animations arent that good". Top serpent pets/auras swim: the head leads level, the body follows the head's past path, and a wave travels down the body. Ours already did segment-follow (every piece sits on the head's path history); the up/down came from the head path itself.
+- **Where:** ReplicatedStorage.Shared.VFX.DragonAura (constants ORBIT_*, WAVE_*, HEAD_*; headTarget; place()).
+- **Checked:** compiles; saved v3600. Not Play-tested (owner rule). The shoulder drape (rest) is unchanged.
+- **Don't:** put the S-curve back into the head's height; snap the head's facing.
+
+
+## Christmas items: one home each (v3601, 10 Dec)
+- **Decision:** the Christmas Pass keeps its 4 cosmetics. The rest of the game stops giving or selling them:
+  - Advent day 14 (Gingerbread) became 250 canes;
+  - Advent day 21 (Santa Hat) became 2 DNA + 60 canes;
+  - the Shop's Santa Hat and Gingerbread moved to `Advent.Retired` (owners keep).
+  - Climb step 1 (Frost Scarf) and Saturday 12 Dec (Candy Cane Aura) stay until winter-items-inv's new items land.
+- **Reason:** owner: "some items in christmas rewards, climb, present, saturday are same as the ones in pass".
+- **Where:** Config/Advent, AdventService buy(), AdventClient (shop share), Alters, UI, LiveEvents. Table: `Calc/2026-12-10 Xmas reward overlap.md`.
+- **Don't:** list a Pass item in another source again. Retired items stay in ShopById; never delete them.
+
+## v3602: serpent one-sided parts fixed at the mesh (10 Dec 2026)
+- **Decision:** re-built the serpent meshes as v5b (`Art/NorthStarDragon/fix_backfaces.py`) and ApplyMesh'd them onto GymAssets.NorthStarDragon, keeping Size, CFrame, TextureID, colour, material and attributes. Open Cloud model asset 111991786631003 (group 33151111). Backup: ServerStorage.Backups.NorthStarDragon_v5_onesided.
+- **Reason:** owner: "some parts only show one sided and not double sided in north star serpent". The backface gate (6-angle render, back faces magenta, `gate/backface/v5_sheet.png`) showed Seg01-Seg04 fully INSIDE OUT (the neck/upper body; you saw the far inner wall), the dorsal spike shells half-flipped (Seg02, 05, 06, 09, 10, 11), open side frills on every segment, 14 open head shells (whiskers / mane plates), 2 open Head_Glow whisker tips and 4 zero-thickness head plates. MeshPart.DoubleSided is not scriptable, so the mesh itself was fixed.
+- **Where:** `Art/NorthStarDragon/check_backfaces.py`, `render_backfaces.py`, `fix_backfaces.py`, `mesh/NorthStarDragon_v5b.glb`, after: `gate/backface/v5b_sheet.png` (0 inside-out / open shells; a few pixels of magenta left).
+- **Checked:** sizes identical to the live parts; no other MeshPart used the old ids; the Polaris Compass glb passes the same check (0/0). Saved v3602. Not Play-tested (owner rule).
+- **Don't:** ship a glb without running check_backfaces.py on the exported file.
+
+## 10 Dec 2026: new Saturday + Climb items (FAIRY LIGHTS aura, BLIZZARD BOARD)
+- **Decision:** Advent.Saturday[1] = FairyLightsAura (Epic, 800 canes, +5% EXP, tier 3, look "fairy_lights": four Blender C9 bulbs orbiting as AuraCharms BulbRed/Green/Gold/White, evergreen + gold light-string ribbons, red/green/gold/white sparks). Advent.Climb[1] = BlizzardBoard (Epic, 400 canes, +4% EXP, Seasonal `back = true`, Accessory ReplicatedStorage.XmasItems.BlizzardBoard on BodyBackAttachment). Candy Cane Aura and Frost Scarf moved to Advent.Retired (Christmas Pass keeps them).
+- **Reason:** founder: 4 Pass items were also sold elsewhere; the Pass keeps them, so both buy slots needed NEW items that look like nothing we have (study: `Research/2026-12-10 New Christmas cosmetics study.md`). Warm multicolour lights can't be mistaken for Candy Cane (red/white), Blizzard / Absolute Zero (ice) or North Star (gold star). A back item never fights the Crown or Santa Hat.
+- **Where:** `Art/FairyLights/` (build_bulbs.py, FairyBulb.glb = model 98993100936714, IoU 0.946, 5.2k tris), `Art/BlizzardBoard/` (build_board.py, BlizzardBoard.glb = model 76188039527718, 10k tris, smooth worn item), card + icon: `Art/AuraPortraits/fairy_capture.py` (card 123363983388064, icon 80538989875036), board card 117094709749229. Code: AdventService + FrostTitanArmour treat `back` like `neck` (stacks with head items).
+- **Checked:** every touched script compiles; fresh-require of Auras / Advent / Seasonal / AuraPrestige ok; the board's 9 parts sit where Blender put them (the glTF import turned the model 180° about Y, so its BodyBackAttachment is turned back). Saved v3604. Not Play-tested (owner rule).
+- **Don't:** take an aura card screenshot as a worker: build it from the approved raw6 captures like fairy_capture.py. Don't give a back item `neck`; use `back`.
+- **Update (10 Dec, founder):** the bulb was 5.2k tris and smooth; aura charms are PROPS, so the low-poly rule applies, and many bulbs times many players is lag. It is now a faceted 270-tri bulb (8-sided glass, 6-sided core, staggered rings, flat shaded; IoU 0.912; model 138670981935328). The board stays smooth because it is a worn item (owner, 6 Dec), but is cut from 10,048 to 2,530 tris (model 122291894916298). Both glbs pass `Art/NorthStarDragon/check_backfaces.py` (0 flagged). Saved v3606. **Don't:** build a charm smooth or over 300 tris; upload a glb without the backface check.
+
+## 10 Dec 2026: v3607 North Star Polaris Compass replaces the 2 spinning stars (worker north-star)
+- **Decision:** the North Star back piece is the Polaris Compass (Blender mesh, asset 111077248736863 -> GymAssets.PolarisCompass, normalised: star at the origin, front gem = -Z) built by the new module Shared.VFX.PolarisCompass, called from NorthStarFX v6. Star A / Star B (the sprite stars), their trails, their light and the collide burst are no longer built (the code stays as a fallback when the compass is missing). NorthStarFX:Burst() fires the compass unleash.
+  - **Placement:** the compass sits 1.9 studs off the back and 0.4 below the shoulder line. Ring B is thinner (band 0.80-0.95, depth 0.22) and sits 0.3 studs behind the star.
+  - **Layers:** a glow card (brighter at idle), a top-ray glint, ray-tip trails while lifting, wisps round ring A, and 4-point dust (texture 109841205107860).
+  - **Unleash** (every 2.5 s while lifting): a flash and a streak (110206968658556), a shockwave of 2.2x, and shards flying 1.8 studs.
+  - **Crit:** a halo at 60% see-through, a ring of 2.5x gone in 0.3 s, and a floor sigil.
+  - **Serpent:** a crit wisp spirals up the body, and the roar burst comes through the DragonAura.OnRoar hook.
+- **Reason:** the founder approved the Blade Ball mock (vfx_v2/02 Blade Ball study.md). The owner asked for "vfx like blade ball skins".
+- **Where:** ReplicatedStorage.Shared.VFX.PolarisCompass and NorthStarFX; GymAssets.PolarisCompass; vault Art/NorthStar/vfx_v2 (build_polaris.py, PolarisCompass.luau, tex/).
+- **Checked:**
+  - Both modules compile.
+  - A static Edit build on a rig put the compass behind the back, ring B behind the star and the gem facing out.
+  - Not Play-tested (the owner tests).
+- **Don't:**
+  - Don't add SurfaceAppearance to the compass.
+  - Don't put the 2 sprite stars back.
+  - Don't move the compass closer than 1.9 studs: the serpent crossed the star's face.
+  - Others get 40% particles; low graphics halves the particles and drops the wisps.
+
+## 10 Dec 2026: North Star gauntlet VFX v3 (Blade Ball style) in game, v3609
+- **Decision:** the gauntlets get mesh VFX layers: core + halo + knuckle seam, wrist wisps, one gold>white trail, lens-star sparkles, a small rep hit, an unleash burst on the serpent's 2.5 s beat, and a crit burst (gold ring 2.5x + red blades) fired on the same frame as the aura's crit.
+- **Reason:** founder asked for "like Blade Ball skins" in north-star's colours; numbers from north-star's `02 Blade Ball study` so the gauntlets, aura and serpent read as one set.
+- **Where:** `ReplicatedStorage.Shared.VFX.GauntletFX` (source `Art/NorthStarGauntlets/v3fx/GauntletFX_v3.luau`), templates `GymAssets.NSGauntletFX_R/_L`, MachineClient crit line (~4035). Backup `ServerStorage.Backups.GauntletFX_v2`.
+- **Checked:** check_backfaces clean on both glbs (flat pieces are 0.02 closed shells), module + MachineClient compile, saved v3609. NOT Play-tested.
+- **Don't:** add rings to other players' plain reps or raise the flash cap above 3/s; per-rep ring stays small (0.6 > 1.1, founder).
+
+
+## 2026-12-10: Lift kit SOUNDS (owner-approved, lift-fx, v3611)
+- **Decision:** a limited aura's lift kit has its own sounds (our own synth): a soft rep layer under the clank (yours only, at most every 0.35 s), a sting that replaces BigRep on a CRITICAL and SetComplete (at 80%) on a set end (one per 1.5 s), and an equip sound (you put the aura on; LiftKitEquipClient, not on join). Others hear only the sting, 3D, volume 0.13, 40 studs, through Shared.Audio (its others cap and "Other Players' Sounds" setting). The Store (LimitedShop) plays equip + rep + sting once when you pick the aura; the North Star stand stays silent. Kits without sounds keep today's sounds. North Star + ABSOLUTE ZERO now; others when their limited is scheduled.
+- **Reason:** owner: "in valorant, one of the reason people buy skins is for the sfx"; study `Art/LiftVFX/sfx/00 study.md` (base skin = base sound, store preview sells, others' skin sounds are the noise problem). Owner listened: "sure good sound".
+- **Where:** Config.Sounds LiftKit<Kit>Rep/Sting/StingFar/Equip (ids `Art/LiftVFX/sfx/ids.json`), Config.LiftFX.Sfx + SfxRepGap/SfxStingGap, Shared.VFX.LiftFX (kitSound, LiftFX.Sting, Preview withSound), MachineClient (4 lines), Shared.UI.LimitedShop (sfxOnce), StarterPlayerScripts.LiftKitEquipClient. Patch: `Art/LiftVFX/sfx/patch_sfx.luau`; backups ServerStorage.LiftSfx_Before10Dec. Vault AbsoluteZeroKit drops its own tink/shatter (no doubles when installed).
+- **Don't:** play a kit sound on every rep for others, or loop the Store sound with the preview beat.
+
+## 10 Dec late: held features, owner picks
+Decision: build Gift Lift full event (intro, meter, result, LIFT button fix, path to pad), set summary card, upgradeable bars (design first), loading silhouette. Dropped: guide path (the guide arrow exists), what's-new popup (one more popup on join). Still held: star pedestal, full rank title ladder, rewarded ads, cash-buyable pass, hero pass cards.
+Reason: owner: "we just need gift lift intro, set summary, upgradeable bars, loading silhouette".
+Where: loading-screen → progress-bars → great-xmas-event → plates-too-heavy (bars after design OK, sets READY).
+
+- 2026-12-10: loading silhouette (v3612). Owner approved showing the player's avatar on the loading screen. It sits right side, above the %. A dark silhouette fills with colour and grows as the bar fills. Shows only once its rbxthumb picture is loaded, so it never slows the load. Goes with the picture at revealWorld. Backup: ServerStorage.LoadingScreen_BeforeSilhouette10Dec. Study: Research/2026-12-10 Loading silhouette study.md (no confirmed top-game example found).
+
+## 10 Dec: SET SUMMARY (owner-approved), saved v3613, not published
+- **Decision:** the existing set-done line (every 10 reps, beside REP) becomes a small kit card (`hud_box`) for 2.4 s plus a 0.7 s fade, in the same spot:
+  - "+12 CHEST" big;
+  - "10 REPS · +1 CM TALLER" small;
+  - "NEW PR! 135 LB" in gold, only when the set had a PR and the PR banner isn't on screen.
+  - It shows only when `UIBus.MomentFree("SetSummary", true)`, and holds the gate while up. On a PR attempt, flex, Growth Spurt or popup nothing is added.
+  - Tutorial and Auto Train keep the old one line.
+- **Reason:**
+  - **Study:** no gym game puts a centre card at set end. Power Lifters summarises on leaving with gains first; Silver's Gym uses one line.
+  - **Kid sim** (`Calc/setsummary_kidsim.py`):
+    - the old 1.5 s line was read by 14% of kids; the card is read by 89%;
+    - overload 4.3 → 3.6 s per 100 set ends; never on a moment.
+    - A naive 3-line card with the title first was read by 0% and repeated the PR banner's value.
+- **Where:** MachineClient only: `POPUP.SetSummary` (after showPersonalRecord), the set-done call site, `current.setPR` (set in the result handler, cleared in the new-set block). No new top-level local (199/200). Study note: `2026-12-10 GYM ARC - Set summary (study + plan).md`. Backup: `ServerStorage.Backup_SetSummary10Dec`.
+- **Checked:** the 4 anchors matched once, it compiles, the definition comes before its use. Not Play-tested (owner rule).
+- **Don't:**
+  - put a title line ("SET DONE") first;
+  - show the PR line while the PR banner is up;
+  - show it on top of a moment;
+  - add a top-level local to MachineClient.
+
+
+## Gift Lift full event (v3614, 10 Dec)
+- **Decision:** checked items 1-5 against the code. 2-5 were already in since v3490:
+  - (2) a meter + timer panel only while the event runs;
+  - (3) LIFT! clear of GO TO and the hotbar, and screen taps count;
+  - (4) a result + payout toast with sound;
+  - (5) the gold beam + guide path.
+- **Added:** (1) a FLY-OVER INTRO when a round opens:
+  - 6 s, Cine letterbox + warm grade, 3 shots (the yard from high, the pad + beam, the present close);
+  - captions "GIANT GIFT!" / "STAND HERE!" / "TAP TOGETHER!", tap anywhere to skip;
+  - ONCE a session, through the moment gate. Not in the tutorial or the quiet start, not when seated or already within 40 studs.
+- **Also added:** the countdown card waits for the intro, the meter hides when the present bursts, and the result toast comes 0.8 s after the burst flash.
+- **Reason:** owner approved the full event; overstimulated-kid sim (`Calc/giftlift_overstim_sim.py`):
+  - intro every round: 11 s of overload per 30 min, 40% of 7-year-olds miss a key line;
+  - this version: 0.4 s and 6%.
+- **Where:** MegaLiftClient. Patch copy: `Art/WinterLegend/giftlift_event/intro_patch.lua`.
+- **Checked:** compile only. The owner should check the camera shots frame the yard, pad and present well.
+- **Don't:** play the intro every round, or add new captions longer than 2-3 words.
+
+## 10 Dec late: upgradeable bars = weight limit + bend (owner)
+Decision: each bar has a max weight (Power Lifters style), bends visibly as the load nears it, and refuses a plate past it (creak + strain look + 'GET A STRONGER BAR' → Plate Shop). Never destroys an owned bar/plate. Bars also give a small rep speed so they help the moment you buy. Ladder: Iron ~10-15 min, Titanium ~45 min, Ember ~2 h, Frost Prism ~5 h.
+Reason: owner: "the bar will take long to progress on", "add the bar bending effect like powerlifters. make bars handle only a specific amount of weight ... or it breaks". Replaces the earlier 'no gate' and '+1 plate slot' calls.
+Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owned item.
+
+## 10 Dec: UPGRADEABLE BARS part 1 = rep speed + shop + look (plates-too-heavy, v3615, not published)
+- **Decision:** 4 coin bars on top of the free Steel bar: Iron 15K +5%, Titanium 60K +10%, Ember 150K +15%, Frost Prism 350K +20% rep speed. The best owned counts. Sold one at a time, in order, once 0 / 3 / 5 / 7 plates are owned.
+- **How:** BoostService source "Bar" with `repSpeed` (multiplies with Pre-Workout like every rep speed source; there is no ceiling, so a paid boost never shrinks). MachineService's rep guard already scales with BoostService.RepSpeed; MachineClient animates from the RepSpeed attribute.
+- **Where:** Config/Bars (new); DataTemplate `bar`; PlayerData.ApplyBar (on join + after a buy) / BuyBar; PumpShopService section "Bars"; PlateForgeUI BARS row (kit card under the plates, one Kit.Button); NextGoalClient PLATE SHOP card "Buy the IRON BAR: faster reps!" (only when a plate isn't next); PlateClient: the lifter's bar colours the shaft (+ material), sleeves, collars, caps (LEGEND BAR wins). Backup: ServerStorage.Bars_Before10Dec. Patch: `Patches/Bars/`.
+- **Economy:** `Calc/bars_economy_nogate.py`: plates arrive between 2.8% earlier and 5.5% later than without bars.
+- **Not done yet:** the 10 Dec late owner call above (weight limit + bend + refuse past the limit, faster ladder) arrived after the founder's "no gate" approval. Waiting for the founder on prices/limits before part 2.
+- **Checked:** compile only. Owner should test: BARS row in the Plate Shop, buying Iron makes reps faster and the shaft dark, the card hint, Pre-Workout still stacks.
+
+## 10 Dec late: UPGRADEABLE BARS part 2 = max load + bend + faster ladder (plates-too-heavy, v3616, READY TO PUBLISH)
+- **Decision (owner via founder):** each bar has a MAX LOAD on barbells (bench/squat/deadlift/press/row and the sled machines; dumbbells and body-weight stations have none). Max = that machine's own top weight step for the heaviest plate band the bar is made for: Steel the 100s, Iron up to the 140s, Titanium the 180s, Ember the 220s, Frost Prism no limit. Examples: Squat Rack 513 / 591 / 695 / 773 / none LB; Gem Squat 1,189 / 1,423 / 1,631 / 1,839 / none.
+- **Past the max:** the plate stays off, a creak (TruckCreak), the shaft flashes hot for 0.18 s, the rack line "IRON BAR MAX 591 LB · GET A STRONGER BAR" and one tap-able toast that opens the Plate Shop. Nothing ever breaks. LOAD BEST and the server (selectTier, Loadout) stop at the max too. TOO HEAVY is unchanged (strength vs bar).
+- **Bend:** each side droops from its collar up to ~3.5 degrees as load / max goes to 1 (PlateClient, baked into the plate parts), and above 55% of the max it whips at the turn of each rep (MachineClient placeBar: decaying swing ~0.6 s, BarFlex attribute).
+- **Prices:** 1,500 / 12,000 / 50,000 / 120,000 coins, +5/10/15/20% rep speed kept. Sold from the start, in order. Bought at ~11 / 44 / 104 / 249 min (`Calc/bars_ladder.py`). Every needed bar comes long before its plate. Cost: the 120s/140s/160s arrive +22/+30/+13% later (bar coins compete with 100K+ plates), the 200s/220s/240s -3/-7/-10% earlier.
+- **Old saves:** once (data.barGrant), a save gets the bar its owned plates need, free (120/140 → Iron, 160/180 → Titanium, 200/220 → Ember, 240 → Frost).
+- **Words:** BARS row "Heavier loads · reps +5%"; card "Buy the IRON BAR: heavier loads!". All in LB.
+- **Where:** Config/Bars, PlayerData.ApplyBar, MachineService selectTier + Loadout, Shared/UI/PlateRack (state + change), PlateClient, MachineClient placeBar, PlateForgeUI, NextGoalClient. Backup ServerStorage.Bars2_Before10Dec. Patch `Patches/Bars/edits2.py` → `apply_bars2.luau`.
+- **Checked:** compile only. Owner should test: adding a plate past the max on a squat rack with the Steel bar (creak, red line, toast opens BARS row), the droop near the max, the whip on a heavy rep, LOAD BEST stops at the max, an old save with 160s gets Titanium.
+- **Don't:** destroy an owned bar or plate; show kg anywhere.
+
+## 10 Dec late: bar names + slower ladder (plates-too-heavy, v3617, READY TO PUBLISH)
+- **Decision (owner: "make the names sound tuff and realistic. also i think that progression of bar is fast now"):** GYM BAR (free, plain chrome) → POWER BAR (black zinc shaft, DiamondPlate as knurl, steel sleeves) → BLACK IRON BAR (raw black, dark sleeves) → TITAN BAR (gunmetal, brass collars) → JUGGERNAUT BAR (black shaft, gold sleeves/collars). No brands, no neon or glass. Every player text comes from Config/Bars names (BARS row, card hint, toast, "POWER BAR MAX 591 LB · GET A STRONGER BAR").
+- **Prices:** 3,600 / 44,000 / 110,000 / 320,000 coins (speed +5/10/15/20% kept). Bought at ~20 / 90 / 242 / 602 min (`Calc/bars_ladder_v2_results.txt`). Each needed bar comes long before its plate (Power 20 min vs the 120s at 172; Black Iron 90 vs the 160s at 446; Titan 242 vs the 200s at 984; Juggernaut 602 vs the 240s at 1,742). Plates arrive -5% to +30% later; nothing is faster overall, so the speeds stay.
+- **Where:** Config/Bars only (ids Iron/Titanium/Ember/Frost kept so saves and buy ids don't change). Backup ServerStorage.BarsNames_Before10Dec.
+- **Checked:** compile only.
