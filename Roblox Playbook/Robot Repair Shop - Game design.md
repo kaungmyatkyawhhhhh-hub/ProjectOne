@@ -448,3 +448,9 @@ Built the greybox in Place1: work order, failed lift with 24 V idle and 13 V und
 **Owner confirmed title: Fix a Bot.** Reconnected after the Studio restart and verified the saved RepairWorkshop model in the cloud-backed place 81447796850021 (universe 10784644174).
 
 Loader 01 Gemini reference sheets and verified greybox measurements → [[Fix a Bot - Loader 01 measurement check]]. Use the written check for the wheel count, axis dimensions, and proposed battery pocket before Blender.
+
+## Second repair playable
+
+After the first 420-cash depot delivery, the work order previews a bot that pulls left with a parcel. Accept at the workshop to reveal the second Loader and its service lane. The same lane control runs an empty pass and a loaded pass. Empty travel is straight while the unrepaired loaded path moves 1.35 studs left. Two bench controls let the player read the loaded rollers in either order. Left reads 42 RPM and right reads 120 RPM. Pick up the supplied drive assembly and snap it into the left bay using the existing mouse or two-tap fit preview. Repeat the lane test. The loaded path now stays straight and the repair pays 300 once.
+
+Studio validation: desktop mouse played both jobs, tested right first and verified actual movement during the fault and proof. Galaxy A06 touch emulation played both jobs, tested left first, verified preview before the snap and zero loaded lateral drift after the fix. Repeated input after proof left the balance at 720. The touch spare pickup needed one retry after automated repositioning. Phone layout fit in the tested landscape viewport. Save recovery snapshot is ServerStorage.RepairBeforeWheelJob.
