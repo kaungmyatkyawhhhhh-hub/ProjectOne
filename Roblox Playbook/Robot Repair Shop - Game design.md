@@ -353,3 +353,31 @@ This numbered first-session proposal supersedes the earlier wheel, wet calibrati
 In the free next-day example the player leaves with 654 cash at minute 56. Calibration completes four minutes into the break. A 30-minute cap settles 540 offline cash on the ongoing 18/min route, and the claim opens at 1,194. The player can immediately run the six-minute proof, then take a ten-minute two-route job. Ten or sixteen minutes of return play should be tested as content, not required wait.
 
 Failure cases: the stress runs need one optional parcel test before the small shop, and one or two paid recovery jobs before the yard. At zero recurring income the rain kit becomes unaffordable. The local path still reaches the yard in 96 minutes but repeats four recovery jobs. Before launch, surface a visible route retry and test a durable recovery loop. The normal online wet path still has a four-minute seam after the rescue job, so verify that real players find useful action there or adjust the calibration to fit the job. The two hands-on choices can reach the yard at different times while remaining valid. Test whether players see why the rain kit is useful later instead of treating local dispatch as the sole best option.
+
+## Full economy rerun after first-session redesign
+
+This dry run extends the redesigned 66-minute local or 76-minute rain path to warehouse proof. All times, prices, earnings, and fallback values are design inputs or computed outputs. Maintained the earlier warehouse price of 2,520 and final proof setup of 460. Both offline paths use one overnight return during early rain calibration and one later break during freight calibration. Each cap credits at most 30 minutes of the unpaused route, without online boost. At baseline this credits 540 + 840. Stamina and cosmetics have zero modeled impact. Double claims are a comparison only.
+
+1. **Fix free-player freight blockage.** At yard setup completion the free local player has 368 and the free rain player has 404. A separate 800 starter freight fixture stops both paths. Include basic freight tooling in the 1,450 yard purchase, then progress to a paid freight proof. Preserve a separate expansion choice for optional specialized fixtures later.
+2. **Fix property shortfalls.** Before an unaffordable required purchase, use an eight-minute paid commissioning job at an existing station, for 480 plus regular eligible route cash. Do not require the job for a funded player. The modeled 30 percent yield drop and 20 percent cost inflation adds one before the small shop and one before the yard on the continuous rain path. Distinguish the jobs by existing mechanics instead of repeating identical filler.
+3. **Preserve progression on verified route failure.** Surface a route retry. In the zero-income stress test, a one-time paid existing-facility task covers a required milestone's exact remaining amount with a purchase-only voucher tied to that milestone. The model uses eight minutes for small gates and twelve for large ones. It adds no spendable cash and cannot repeat for the same gate. Validate stopped routes and the funding rule separately in implementation. A user choosing to park a healthy route is separate from the outage test.
+4. **Defer paid double claims.** In this run the paid double adds 1,380 cash and does not accelerate the warehouse purchase or proof. Test a 1.5x online cash proposal separately from 2x calibration. At the tested gates it reaches the same milestones as 2x cash but finishes with less cash. These are different product choices and no offer or price is committed.
+
+| Path | Yard minute | Warehouse purchase minute | Warehouse proof minute | Cash at proof |
+|---|---:|---:|---:|---:|
+| Free local online | 66 | 150 | 196 | 4,116 |
+| Free rain online | 76 | 160 | 206 | 4,824 |
+| Free rain with two offline breaks | 72 | 118 | 164 | 5,068 |
+| Both 2x passes online, rain | 72 | 137 | 173 | 9,870 |
+| Both 2x passes + two offline breaks, rain | 72 | 118 | 154 | 10,186 |
+| Both 2x passes + breaks + double claim | 72 | 118 | 154 | 11,566 |
+| Free rain, 30% lower yield and 20% higher prices | 92 | 176 | 222 | 2,664 |
+| Free local with zero route income and targeted outage vouchers | 86 | 182 | 236 | 850 |
+
+All table times are cumulative online. Offline calendar time depends on when the player returns and is additional. The outage rain path also completes in the model at 254 with five gated commissioning tasks, including the optional rain path; prefer recommending local when the route is down. With 1.5x cash and 2x calibration, paid online proof stays at 173 and finishing cash is 6,735 rather than 9,870. Paid offline proof stays at 154 and finishes at 7,317 rather than 10,186. Benchmark warehouse power separately because the first proof defines this run's finish. Before pricing passes, measure hands-on durations, verify settlement and recovery behavior, and test whether surplus skips subsequent fleet purchases.
+
+### Reference warehouse prices
+
+**Owner observation from Build an AI:** The small warehouse cost 750,000 in-game cash and the big warehouse was approximately 35,000,000. This is about a 46.7x price jump. The income rates and intermediate economic milestones are unverified. Raw prices alone cannot establish affordability or time to buy.
+
+Our working warehouse currently costs 2,520 in the sample model. Treat that as the first warehouse tier. If we add a larger depot later, first test whether additional bots, stronger contracts, and power/dispatch improvements provide meaningful throughput gains. Compare the free-player cash gap after reserves to sustainable route income and the number of distinct milestones available while saving. A literal 46.7x multiple would cost 117,600, equivalent to about 21h47m to earn from zero at the sample post-proof rate of 90/min before any new revenue. That illustrates why the ratio needs a separate endgame economy model. No big-depot price is set.
