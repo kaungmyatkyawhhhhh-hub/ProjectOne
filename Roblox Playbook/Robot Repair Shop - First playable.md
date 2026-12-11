@@ -141,3 +141,11 @@ The fleet trial now leads to live routes. Local delivers every 30 seconds for $9
 The player is locked in first person. One click lifts the battery or spare drive into a floating carry pose. Mouse aim moves it without holding the mouse button. Click clear workshop floor to set it down and pick it up again when needed. Click a compatible slot to seat it. On touch, tap to pick up or drop, drag the view to aim, then tap the slot to preview and again to snap.
 
 Verified cursor motion, floor drop, re-pickup, fit and paid delivery on desktop. Verified the touch repair and both recurring routes on a Galaxy A06 simulator. With accelerated test timing, both input modes showed a local payout during calibration and a rain payout after it, with no duplicate kit charge. Playtest timing overrides were temporary.
+
+## Saved progress and offline claim
+
+The player record persists repair checkpoints, cash, trials, assignments, kit ownership, route deadlines, and pending claims. In-progress bench actions resume at a stable checkpoint. The prototype still has one workshop per server, so another player waits for the workshop while their own saved progress remains separate.
+
+Each absence credits up to 30 minutes of deliveries. Local starts at its next scheduled delivery. Rain starts at its first scheduled delivery after calibration, and the calibration clock keeps running through the absence. One free return screen shows the route breakdown and calibration result. The original route cadence resumes, and a collected claim stays collected on the next rejoin.
+
+Verified the limit and calibration boundaries using fixed timestamps. Exercised the exit-save and rejoin flow in desktop Studio and Galaxy A06 landscape using isolated serialized records because Studio API access for this place is disabled. Both input modes collected the claim once and restored fleet progress. Live cloud writes were unavailable in this Studio test.
