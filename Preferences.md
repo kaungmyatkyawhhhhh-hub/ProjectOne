@@ -35,3 +35,9 @@ _When I ask Claude to chat in it through Claude in Chrome._
 ## Taste
 - Quality matters: I don't want anything that looks cheap or "slop".
 - For games: realistic visuals in the style of top Roblox games (e.g. Highway Legends).
+
+## Working memory across chats
+
+- Study first, then do it. Check the reference and relevant vault notes before building.
+- Always store newly learned important things in Obsidian so future chats can retrieve them. Save durable findings, decisions, corrections, and preferences in the appropriate note, with links or sources where useful.
+- For game design, start from [[Minimalistic Modern]].

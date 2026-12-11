@@ -54,3 +54,7 @@ How to make Roblox games better in every way, researched 28 Oct 2026 for GYM ARC
 
 ## For Claude Code
 When planning a feature, launch or update for any game, read the matching section of [[Roblox Playbook - Making games better]] (strategy) or [[Roblox Playbook - Game craft deep dive]] (sound, VFX, UI, performance, quality, loops, incrementals) first (search inside it, don't read it all).
+
+## Game design templates
+
+- [[Minimalistic Modern]] — reusable game design template and reference-study checklist.
