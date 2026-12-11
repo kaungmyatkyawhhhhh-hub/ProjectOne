@@ -86,6 +86,8 @@ Show each bottleneck before spending. For the second route, forecast deliveries 
 | Service yard | A kitted-out test lane and multiple dispatch points let bots take different routes in parallel. |
 | Warehouse depot | Loading bays and a charging bank handle larger parcels and outbound fleet traffic. |
 
+**Owner pacing observation:** In the reference, a property upgrade comes about every 2–3 core progression loops. For the repair shop, use that as a playtest target. Count a loop when a completed repair or capability upgrade puts a bot on a paying route or unlocks a better contract. Individual delivery payouts continue between loops. Preview the next property at the first paying route and make it attainable around the second or third progression milestone. Passive income helps fund the move, so players can spread those milestones across sessions.
+
 Show the next property's practical benefit before purchase. Keep existing bots, tools, and route assignments through the move so income resumes automatically. The first playable needs only the tiny workshop and a preview of the second dock.
 
 ## Monetization ideas
@@ -102,3 +104,9 @@ Show the next property's practical benefit before purchase. Keep existing bots, 
 | Additional products | Consider direct-purchase delivery-bot shells, shop signs, or themed workbench sets. |
 
 The first playable remains focused on the free repair-to-income loop. Validate the pace of the first repair, recurring earnings, and next property goal before deciding prices or boost values.
+
+## Sprint and stamina
+
+**Owner observation:** Build an AI lets players sprint and has stamina. This gives the previously recorded 2× stamina offer a traversal mechanic to modify. Drain rate, recovery behavior, and input bindings remain unverified.
+
+**Repair shop proposal:** Let players sprint between the bench, pickup area, and loading bays. Spend stamina only while sprinting and recover it automatically when walking or standing. At zero stamina, fall back to walking. Repairs, tool use, and passive route income remain available. Show the meter while sprinting or recovering, and include a touch control if sprint is enabled on mobile. Tune it at service-yard scale, where travel can matter. Keep the first repair focused on the bench and evaluate 2× stamina only after normal traversal feels good.
