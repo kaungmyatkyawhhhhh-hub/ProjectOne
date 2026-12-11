@@ -170,3 +170,20 @@ Use [[Brain/Skills/roblox-game-lighting/SKILL|Roblox Game Lighting]] when applyi
 - **Deployment:** Show the bot crossing from the workshop into daylight on its first successful run. Keep any cinematic lighting local to the presentation and preserve clear gameplay exposure after it ends or is skipped.
 
 Verify in Play at spawn, looking into the open battery bay, from inside toward the bright street, and facing the busiest warehouse bays. Compare lower mobile graphics and desktop and check full graphics for glare and bloom. First pass: one bench light and soft door fill. Set exact values after reviewing the actual materials and camera.
+
+### Warehouse power and electrician
+
+**Owner observation from Build an AI:** The small warehouse starts with four accessible ports and four unavailable ports. Hire an electrician to increase watt capacity first. Each additional port requires enough upgraded watt capacity, takes roughly three minutes to install, and has visible electrician animations. The expansion tops out at eight ports. These numbers describe the reference.
+
+**Repair shop proposal:** The warehouse has two limits. Powered dock connections determine how many chargers or test stations can be plugged in. Electrical service capacity determines how much equipment can draw power at the same time. Show connected stations, live draw versus capacity, and the minimum service capacity needed to unlock the next dock. Hire the electrician to upgrade service, then commission the next dock. Keep existing routes running during the work and show the affected bay, estimated finish, and a visible progress state. The electrician checks the panel, routes cable, fits the connector, and tests the line. The station status changes visibly when work completes.
+
+Give the player an immediate low-cost option such as staggering departures or slowing charging, and a permanent option through service and dock upgrades. If the draw would exceed capacity, queue the new charge and explain why. Place this system after players encounter a real charging bottleneck. Port counts, service ratings and durations for our version remain tuning decisions. Prototype one locked dock and the prerequisite at warehouse scale before committing to a full upgrade ladder.
+
+## Simple actions, detailed feedback
+
+**Owner observation:** Build an AI looks simple and still feels detailed. Apply this as the project's Minimalistic Modern rule: make the next action obvious and concentrate craft on the object, motion and consequence the player is about to see. Reveal deeper rules when a visible problem makes them relevant.
+
+- **Battery:** One obvious placement action. The object supplies the guide rails, keyed connector, latch movement, click and clear status. The repeat lift proves that the detail had a purpose.
+- **Electrician:** One hire action. The panel shows the prerequisite, then the character inspects, installs, and tests at the affected dock. Live status communicates the result during and after the work.
+- **Warehouse:** A clear route and a small number of readable bays near the entrance. Interest comes from bots moving, queued charging and parcels leaving. Keep detail on the hardware players inspect. Expose a concise dispatch view as needed.
+- **Interface and onboarding:** Show the immediate action and current outcome. Reveal diagnostics at the tester and load information at the panel. Retain plain language, readable labels and accessible feedback.
