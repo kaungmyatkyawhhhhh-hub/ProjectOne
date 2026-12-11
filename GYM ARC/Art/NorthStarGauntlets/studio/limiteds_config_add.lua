@@ -5,8 +5,8 @@
 		price = 799, stock = 100, gear = { "NSGauntletR", "NSGauntletL" }, hides = { "Wrists" }, name = "North Star Gauntlets", kind = "Gauntlets", drop = "NorthStar",
 		art = "rbxassetid://107814008314385", Icon = "rbxassetid://107814008314385", -- (Decal 139250695130984; vault Art/NorthStarGauntlets/icons)
 		lines = { { "Max Stamina", "+50%" }, { "Auto Rep Speed", "+35%" }, { "Boost Duration", "+50%" }, { "Rep Glow + Lift FX", "Custom" } },
-		text = "Christmas gauntlets: +50% Max Stamina, +35% Auto Rep Speed, Boosts +50% longer. At most 100 will ever exist, and they are never sold again after 19 Dec.",
-		startsAt = 0, endsAt = 1797638400 },
+		text = "Christmas gauntlets: +50% Max Stamina, +35% Auto Rep Speed, Boosts +50% longer. At most 100 will ever exist, and they are never sold again after {ends}.",
+		startsAt = 0, endsAt = 1798358400 },
 	-- NORTH STAR PACK: both for 1,299 (1,598 apart: SAVE 299). No stock of its own: one pack takes one numbered copy of EACH
 	-- (LimitedService), shows the smaller "left", is "on" only while both are, and is only for a player who owns neither
 	-- (an owner of one is offered the other at 799: "complete the set"). Never sets a Limited_NorthStarPack player attribute.
@@ -15,4 +15,4 @@
 		art = "rbxassetid://86403344265046", Icon = "rbxassetid://86403344265046", -- (Decal 94172924910158)
 		name = "North Star Pack", kind = "Pack",
 		text = "The North Star aura + the North Star Gauntlets together (1,598 R$ apart, save 299). Takes one numbered copy of each.",
-		startsAt = 0, endsAt = 1797638400 },
+		startsAt = 0, endsAt = 1798358400 },

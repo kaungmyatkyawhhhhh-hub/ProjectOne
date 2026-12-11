@@ -3,7 +3,8 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 
-Holder: worker north-star (founder: Gemini aura icon swap + moderation check) | Since: 2026-12-08 12:29 UTC | Status: WORKING | Doing: swap header aura icon to the Gemini one, check price backing + peppermint images (~5 min)
+Holder: lighting-sound (worker: game lighting + SFX levels pass) | Since: 2026-12-08 12:31 UTC | Status: WORKING | Doing: Play shots per zone, lighting fix (GymMoodClient boxes), sound measure + SoundGroups
+Holder: worker north-star (founder: Gemini aura icon swap + moderation check) | Since: 2026-12-08 12:29 UTC | Status: DONE, saved v3223 (Edit, Test* clear, not published) | Done: header aura tiles = Gemini icon 89193051116794 (muscled avatar + peppermint dragon + star); price backing 74433208632690 + peppermint 127689007012551 approved. Next: free.
 Holder: founder-shift (scheduled) | Since: 2026-12-08 11:58 UTC | Status: DONE (stopped by owner request, Play stopped, shift schedule paused) | Doing: top queue item, first 5 minutes (tutorial steps 03/05/09/12) at 844x390
 Holder: worker north-star (founder: set the 2 new GL icons on the stand header) | Since: 2026-12-08 11:33 UTC | Status: DONE, saved v3216 (Edit, Test* clear, not published) | Done: GL-style icons on Pack/Single tiles (gauntlets 107958933394412, aura 82767817976062), feathered price backing 74433208632690 (pending moderation, blank in Edit). Next: free.
 Holder: worker dex-shop (founder URGENT: Coach Dex sign letters broken) | Since: 2026-12-08 11:52 UTC | Status: DONE, saved v3215 (Edit, Test* clear, not published) | Done: sign mesh v3 (asset 110251039196407): clean watertight letters, closed backer (front was back-facing), all sign MeshParts RenderFidelity Precise; Play-checked 5/15/30 studs + side. Next: free.

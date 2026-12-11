@@ -1,0 +1,62 @@
+{
+ "PegboardGear": {
+  "sheet_aspect": 0.93,
+  "model_aspect": 0.64,
+  "iou": 0.68
+ },
+ "PegHook": {
+  "sheet_aspect": 1.33,
+  "model_aspect": 0.47,
+  "iou": 0.1
+ },
+ "Bands": {
+  "sheet_aspect": 1.13,
+  "model_aspect": 1.22,
+  "iou": 0.43
+ },
+ "Gloves": {
+  "sheet_aspect": 1.7,
+  "model_aspect": 1.45,
+  "iou": 0.68
+ },
+ "ChalkBucket": {
+  "sheet_aspect": 0.95,
+  "model_aspect": 0.88,
+  "iou": 0.82
+ },
+ "Scoop": {
+  "sheet_aspect": 1.49,
+  "model_aspect": 1.65,
+  "iou": 0.65
+ },
+ "SampleTray": {
+  "sheet_aspect": 1.67,
+  "model_aspect": 1.85,
+  "iou": 0.72
+ },
+ "TipJar": {
+  "sheet_aspect": 0.7,
+  "model_aspect": 0.68,
+  "iou": 0.94
+ },
+ "Scale": {
+  "sheet_aspect": 1.36,
+  "model_aspect": 1.43,
+  "iou": 0.6
+ },
+ "DisplayCase": {
+  "sheet_aspect": 1.19,
+  "model_aspect": 1.62,
+  "iou": 0.75
+ },
+ "KickPlate": {
+  "sheet_aspect": 1.62,
+  "model_aspect": 28.86,
+  "iou": 0.09
+ },
+ "MenuBoard": {
+  "sheet_aspect": 1.04,
+  "model_aspect": 3.17,
+  "iou": 0.33
+ }
+}
