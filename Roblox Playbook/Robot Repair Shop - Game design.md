@@ -327,3 +327,29 @@ Scripted free-player dry run with the current cash inputs. This does not estimat
 Likely exit moments: before the first payoff if the tutorial dictates too many steps; at the first move if setup is admin rather than instantly usable; during an 18-minute wheel job if it repeats the battery sequence without a readable new clue; at the fleet screen if both choices are presented simply as higher/lower rates; after queueing calibration if there is no optional activity; immediately after offline cash if the return screen cannot take the player straight to the next job or proof.
 
 Recommended pre-build changes: hands-on wheel test starts immediately at the new shop. Prototype a short left/right comparison and an early visible straight-line proof rather than targeting 18 minutes just because the economy model budgets it. Make local dispatch and specialization two legible goals, with a quick route-planning trial using existing tools. Let players take a break after assigning calibration. On return, combine claim and readiness in one view and put the proof at the bench in one action. Measure time to first payout, voluntary second ticket opens, actions after calibration queues, and starts and completions of the first post-return task. Rerun the economy against measured timings before treating any duration as a target.
+
+## Redesigned first session
+
+This numbered first-session proposal supersedes the earlier wheel, wet calibration and yard inputs in the first-session dry runs. The full warehouse economy has not been rerun against these changes. Times and cash are design inputs and simulation results, not human data.
+
+1. **0–24 min, garage.** First repair gives 420 fixed cash and starts a 12/min route at minute 10. Range pack costs 320 and proof rewards 240 and increases route income to 18/min. Small shop costs 450. It includes the second dock and wheel kit.
+2. **24–42 min, setup and wheel repair.** Six minutes to settle into the shop, then a 12-minute second repair budget. The bot steers straight empty but drifts left with a parcel. The player clicks two roller tests and compares their speeds before fitting the included drive module. The same marked path proves the fix. Pay 300, and the second bot raises combined local earnings to 28/min.
+3. **42–48 min, immediate fleet trial.** Use the same dispatch station and two bots to try a short local split and a sample of the wet slope. Show small parcels per route and what happens to traction on the slope. Both assignments must be understandable from the visible deliveries. Trials require no purchase and have no stakes.
+4. **48–66 min, local choice.** Use both bots to clear two pickup windows, watch a queue form if they arrive together, and stagger one departure. Two phases take 10 and 8 minutes and award 140 and 100 fixed cash. Retain the 28/min route pair. Qualify the yard through successful parallel dispatch.
+5. **48–76 min, wet choice.** Rain kit costs 480. Calibration takes 12 minutes while the untouched local route earns 18/min. Offer an eight-minute depot rescue job using that bot for 140, then allow reassigning or a route trial during the last four minutes. The six-minute wet proof pays 180 and increases combined route income to 40/min. A ten-minute two-route contract rewards 120 and qualifies the yard. Allow pausing after the rescue and keep the ready bot available on return.
+6. **Yard costs 1,450.** Both dispatch paths qualify it. If cash is short, offer an optional paid six-minute job for 220 plus ordinary assigned-route income. Model this as a fallback at both property gates. Do not build repetitive recovery jobs as the normal path. Paid boosts apply to online route income or calibration only. Fixed payouts, offline settlement and scored trials keep the same rules for free and paid players.
+
+| Simulated path | Online minutes to yard | Cash just after purchase |
+|---|---:|---:|
+| Free local | 66 | 144 |
+| Free wet, continuous | 76 | 84 |
+| Free wet, leave at 56 and return next day | 72 | 552 |
+| 2x online cash and 2x calibration, wet continuous | 72 | 1,324 |
+| Both boosts, wet next-day return | 72 | 1,864 |
+| Free local, income -30% and prices +20% | 84 | 321 |
+| Free wet, income -30% and prices +20% | 94 | 200 |
+| Free wet, same stress with a next-day return | 84 | 140 |
+
+In the free next-day example the player leaves with 654 cash at minute 56. Calibration completes four minutes into the break. A 30-minute cap settles 540 offline cash on the ongoing 18/min route, and the claim opens at 1,194. The player can immediately run the six-minute proof, then take a ten-minute two-route job. Ten or sixteen minutes of return play should be tested as content, not required wait.
+
+Failure cases: the stress runs need one optional parcel test before the small shop, and one or two paid recovery jobs before the yard. At zero recurring income the rain kit becomes unaffordable. The local path still reaches the yard in 96 minutes but repeats four recovery jobs. Before launch, surface a visible route retry and test a durable recovery loop. The normal online wet path still has a four-minute seam after the rescue job, so verify that real players find useful action there or adjust the calibration to fit the job. The two hands-on choices can reach the yard at different times while remaining valid. Test whether players see why the rain kit is useful later instead of treating local dispatch as the sole best option.
