@@ -210,3 +210,18 @@ Latest dry run supersedes the earlier sample economy. Scripted and illustrative.
 - **Monetization:** Both sample paths progressed without a purchase. Show cosmetics outside repair steps. Treat boosts and the reference 99 Robux double claim as separate tuning ideas; no boost changes common scored trial conditions.
 
 Main risks: too many milestone screens, reuse of the same highlighted part swap, and wait stacking across calibration and electrician jobs. Consolidate return into one view with free claim and readiness, show rivals on deployment results, and allow independent work to overlap while routes pay. For electrician timing, measure whether players have something useful to do during installation; the three-minute reference is not our target. Keep hands-on diagnosis, route planning, and electrical capacity as three distinct decisions. Prototype one polished repair, one visible paid delivery, and one substantially different next ticket before building later systems. Rival benchmarks are optional later.
+
+## Commercial launch standard
+
+**Owner goal:** Ship a complete, polished commercial game with sustainable monetization and the ambition to earn millions of Robux per day. Treat this as an ambition. No audience or revenue forecast has been validated. The first playable is an internal validation milestone on the path to a complete game.
+
+| Area | Evidence before wider rollout |
+|---|---|
+| Economy and progression | Model and playtest free active-only, free returning, and paid paths separately. Track where income comes from, what each upgrade costs, rolling balances, time between meaningful choices, and property affordability. Stress-test missed claims, idle accumulation, fast progress, and boost combinations. Preserve a reasonable free route to the warehouse. |
+| Retention and depth | Observe first repair completion and understanding, second-ticket curiosity, first return behavior, progress between properties, and voluntary warehouse replays. Interview players where behavior alone cannot explain why they leave. |
+| Player-facing quality | Check all core inputs, accessibility cues, tutorial recovery, deployment skip, lighting and audio, mobile performance, and full-load neighboring plots. Validate prompts, saved progress, and payouts through complete sessions. |
+| Monetization | Validate purchase descriptions and delivery, theme persistence, and the free experience before tuning progression boosts. Keep scored challenges comparable. Review applicable platform requirements when the offer is defined. |
+| Reliability and operations | Exercise save failures, reconnects, repeated requests and purchases, offline settlement, and server restarts. Instrument key events and economy changes. Prepare ways to disable a broken offer or system, pause rollout, and restore a known working configuration. |
+| Release and feedback | Use a small human test, then a limited release. Expand after the free loop, economy, purchases and persistence behave as intended and feedback is reviewed. Record what was tested, what failed, and how it was fixed. |
+
+Sequence: prove the repair and first payout, verify the unboosted economy through the warehouse, test offline and monetization against that baseline, and validate the complete game under realistic device and server load. Keep the attention budget from the core design. Define numeric launch targets from actual cohort evidence as it becomes available.
