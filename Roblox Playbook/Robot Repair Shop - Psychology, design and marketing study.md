@@ -55,3 +55,15 @@ Defer random parts crates and doubled offline claims. The warehouse simulation f
 4. Test cosmetic previews and purchase clarity after the free path demonstrates value. Compare new and returning cohorts against the 50% D1 and 80-minute goals when enough observations exist.
 
 No new gameplay feature is required for the research pass. No price, acquisition spend, benchmark or conversion forecast is assumed.
+
+## 7. Research-informed simulation
+
+Scripted presentation and economy walk-through, not human play. Existing economy and contract assumptions held fixed except in an isolated early calibration test. The new craft and marketing hypotheses have no measured impact on retention.
+
+1. **Diagnosis creative.** The first failure, idle/load comparison, physical latch, identical proof lift, and first route are in the first ten modeled minutes. Check that the symptom appears soon after spawn and that the first hint points to the reading. In a muted touch walkthrough, the player needs a visible seat state and a recovery tray. Marketing should show this real sequence.
+2. **Progression creative.** The first upgrade exists at minute 24 and wheel proof at 42. A thumbnail showing the big depot alone risks promising a first-session scene the player cannot reach. Use the working garage as the main frame and show the depot as the goal. Track first payout and second ticket open by variant as well as clicks. No thumbnails were tested.
+3. **Early fleet seam.** The paid eight-minute rescue job ends at 56, while 12-minute calibration finishes at 60. Tested eight-minute first calibration so both end at 56. Free rain proof moved from minute 66 to 62, warehouse purchase from 160 to 156, warehouse proof from 206 to 202, and finish cash from 4,824 to 4,752. Both versions clear every purchase on the base path. Reserve longer calibrations for later if useful parallel work is available.
+4. **Return.** On the same offline schedule, free rain player leaves at 56 with 654 and returns to 540 claimable and Ready to Deploy. Claim makes 1,194; proof at cumulative online minute 62 yields 1,482. Put Deploy next to the free claim. Keep the paid storefront outside the return flow.
+5. **Passes.** On the unchanged two-break schedule, free rain finishes at 164 online minutes and 5,068 cash; 1.5x online cash plus 2x calibration finishes at 154 and 7,317; 2x both finishes at 154 and 10,186. Avoid using these outcome estimates as pricing evidence. Keep all offline claims at the baseline rate. Weak routes/high prices still pass the warehouse at 222 online minutes with two commissioning jobs, and the zero-route local stress version at 236 with vouchers. These cases remain implementation tests.
+
+Suggested prototype changes: first calibration fits the rescue job, one clue at a time, confirm placement in world and on the tester, and offer a clear paid-vs-earned cosmetic preview after the player sees the shop work. Optional placement of that preview must not delay the starter sequence. Verify with new players who arrive with each storefront expectation, especially touch players, then track whether they open the second job voluntarily.

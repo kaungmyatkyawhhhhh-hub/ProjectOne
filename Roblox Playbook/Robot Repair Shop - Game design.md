@@ -383,3 +383,13 @@ All table times are cumulative online. Offline calendar time depends on when the
 Our working warehouse currently costs 2,520 in the sample model. Treat that as the first warehouse tier. If we add a larger depot later, first test whether additional bots, stronger contracts, and power/dispatch improvements provide meaningful throughput gains. Compare the free-player cash gap after reserves to sustainable route income and the number of distinct milestones available while saving. A literal 46.7x multiple would cost 117,600, equivalent to about 21h47m to earn from zero at the sample post-proof rate of 90/min before any new revenue. That illustrates why the ratio needs a separate endgame economy model. No big-depot price is set.
 
 See [[Robot Repair Shop - Psychology, design and marketing study]] for motivation research, presentation rules, acquisition tests, and monetization.
+
+## Campaign goal and finale
+
+Proposed destination for the campaign: restore enough capability to run the district's biggest delivery shift. A recognizable dispatch board at the shared depot previews this goal during the first paid delivery. It shows the working starter route and three pending delivery capabilities, such as tight-street deliveries, bulky freight, and wet-slope deliveries. Each is demonstrated by a real contract along the property path. Buying a warehouse opens the final shift; completing the shift ends the campaign.
+
+**Final shift proposal:** One freight delivery, one wet-slope delivery, and a set of small depot parcels share a charger and a dispatch window. The player selects their own bots and handles assignments and departure order. The starter bot can still run the small parcels. On failure, show the specific late parcel or queue and allow an immediate retry. Reuse existing mechanics and add no final-only puzzle, mandatory wait, purchase, or paid score advantage.
+
+**Payoff:** One brief skippable scene shows the player's fleet crossing its routes and the last delivery reaching the district depot. The board changes to District Certified and grants a permanent shop sign and livery. Keep the restored fleet, shop, and routes. Continue with optional fleet contracts and rival benchmarks, so finishing the story resolves the first goal and opens a place to use the fleet.
+
+**Motivation test:** Can a player who has finished the first delivery explain what they are working toward and name the next capability that helps? Near the warehouse, do they attempt the final shift before seeing its reward? Use this as a proposed campaign endpoint. Studio was inspected and remains unedited at the time of this note.
