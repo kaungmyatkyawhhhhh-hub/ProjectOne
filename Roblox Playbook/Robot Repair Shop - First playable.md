@@ -68,3 +68,9 @@ Design only. Validate the loop and the testing step before commissioning sheets,
 | Fleet | Several bots queue at the same charger and lose working time. | Expand the dock with a second charging bay, then add capacity as route volume grows. |
 
 Show each bottleneck before spending. For the second route, forecast deliveries per hour with and without the extra charge stop. Keep the first playable to one repair and one earning route, then preview the longer contract to test whether players understand what they could work toward next.
+
+### Passive income and certification
+
+**Owner observation:** In Build an AI, passive earnings depend on the player's training and the AI model they've reached. Training builds earning power. Hardware helps the player reach the next model.
+
+**Repair shop proposal:** The lift test certifies the first bot for paid light-parcel deliveries. Completed deliveries pay automatically. Better certifications open better-paying contracts, while each bot's actual delivery rate determines how often it earns. Preview expected income as payout per delivery × deliveries per hour. Keep the current certified bot working while the player rests or works on a different bot. When a bot needs bench time, show whether its route will pause before it is recalled. First playable: demonstrate one automatic payout and preview the next certification. Offline earnings remain an open design choice.
