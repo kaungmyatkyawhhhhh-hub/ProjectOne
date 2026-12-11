@@ -149,3 +149,9 @@ The player record persists repair checkpoints, cash, trials, assignments, kit ow
 Each absence credits up to 30 minutes of deliveries. Local starts at its next scheduled delivery. Rain starts at its first scheduled delivery after calibration, and the calibration clock keeps running through the absence. One free return screen shows the route breakdown and calibration result. The original route cadence resumes, and a collected claim stays collected on the next rejoin.
 
 Verified the limit and calibration boundaries using fixed timestamps. Exercised the exit-save and rejoin flow in desktop Studio and Galaxy A06 landscape using isolated serialized records because Studio API access for this place is disabled. Both input modes collected the claim once and restored fleet progress. Live cloud writes were unavailable in this Studio test.
+
+## Show the next interaction
+
+Mark the active object in the room with an outline and a short action label, such as Test lift, Fit battery, or Open wheel job. Show both markers only when both actions are valid, such as unread wheel rollers or the two fleet trials. Remove each marker as its action completes. The desktop aim dot changes color over an in-range action. Touch uses the same object markers and labels the first slot tap as a preview before offering a second tap to fit.
+
+With a part floating, a click away from the slot only sets the part down on a valid clear floor spot. Clicking unrelated fixtures leaves it floating. Keep the world cue and the input handler driven by the same phase so the game never points to an inactive control.
