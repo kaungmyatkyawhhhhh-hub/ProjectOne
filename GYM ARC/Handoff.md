@@ -3,6 +3,9 @@ date: 2026-10-21
 tags: [gymarc, handoff]
 ---
 # GYM ARC Handoff (21 Oct)
+
+Current Studio work and next checks are in [[2026-12-13 GYM ARC - Studio handoff]].
+
 Back to [[00 GYM ARC Home|GYM ARC Home]] - details: [[2026-10-21 GYM ARC Audit follow-ups]]
 - **Fully done (21 Oct):** 25, 26 (later cancelled), 11, 34 (+ ripped clothes, portrait export), audit of all prompts, lift screams (Monetization task 3), NPC-on-machine test, Performance part 2 leftovers, Town music, 9 (fuller chest), 15 (traps/back: imported with the chestfix set), 29 (trainer follower lag), 32 (old starter gym restored: [[2026-10-21 GYM ARC Old starter gym restored]]), 28 + 28b (UI cleanup, boosts like tools: [[2026-10-21 GYM ARC UI cleanup]]), 38 + 38b (alter textures, bronze Tanned / Peak, head color follows the alter: [[2026-10-21 GYM ARC Alter textures fix]]; hotbar hides on machines), 12 (developer product offers + shop analytics; SKIP TUTORIAL after 5 s: [[2026-10-22 GYM ARC Developer product sales]]), 27 trimmed (Agency grid + reveal + one PT desk: [[2026-10-22 GYM ARC Trainer Agency redesign]]). 30: skipped (owner: already in the game).
 - **In progress:** none. Studio is saved state = git (branch claude/eloquent-darwin-b4srob, last code commit for 39).
