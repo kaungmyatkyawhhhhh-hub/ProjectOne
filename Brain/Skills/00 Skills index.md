@@ -229,3 +229,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 10 Dec 2026: roblox-3d-model-from-sheet: founder correction: aura charms are props (faceted, ≤300 tris); run check_backfaces.py before every upload; the glTF import turns models 180° about Y. (Vault copy edited; the installed plugin copy needs a re-upload.)
 - 2026-12-14: roblox-3d-model-from-sheet: avatar bodies start from the exact R15 Blocky and grow by smooth displacement fields (owner: Silver's Gym grows in blobs). Vault copy only: re-upload the plugin.
 - 2026-12-14: roblox-3d-model-from-sheet: bodies smooth-shaded (never faceted) + anatomy detail as a baked normal map (cage > detail height). Vault copy only: re-upload the plugin.
+- 2026-12-14: roblox-3d-model-from-sheet: bodies = separate muscle volumes (not box displacement), exploded sheet mandatory for bodies, split by the game's muscle stats (uneven training), one generator script instead of forks.

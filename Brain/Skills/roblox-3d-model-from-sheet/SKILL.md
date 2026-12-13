@@ -9,6 +9,20 @@ description: "Use when making a 3D model (shark, fish, creature, prop) for a Rob
 
 **Avatar BODIES (GYM ARC, owner 14 Dec 2026): start from the exact default R15 Blocky and grow by smooth fields.** Read the real Blocky sizes from Studio (`Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), R15)`, read and destroy, don't parent). Each part = that box on a grid (`create_cube` + `subdivide_edges` cuts 3-6), SMOOTH-shaded (crisp only at joint-end rims; owner: faceted bodies "look low poly", the low-poly rule is props only); muscles = wide overlapping Gaussian displacement fields along the box normal x growth g (g = 0 must be the plain Blocky), joint ends held flat. Rejected the same day: an organic loft (lost the Blocky identity) and convex muscle hulls stuck on the boxes (the Silver's Gym "grows in blobs" flaw). A voxel union + decimate of hulls gives noisy facets. Small anatomy (every small muscle, grooves, fibre striations; owner wants Silver's Gym / Codex-level detail) goes in a NORMAL MAP baked from a dense copy (cage extrusion must exceed the detail height, 0.16, or the bake leaves flat blotches). Examples: `GYM ARC/Art/BodyMid/build_body_morph.py` (4,228 tris), `build_body_detail.py` (bake).
 
+**Avatar bodies, update (owner 14 Dec 2026, later).**
+- **Displacement on a box cannot make the big stages.**
+  - The 25-spurt ladder built that way turned into flat stacked slabs from GS11 on.
+  - Silver's Gym looks better with far fewer tris because every muscle is its OWN rounded volume overlapping its neighbours. That gives deep creases with undercuts, and a heightfield can never make an undercut.
+- **Build each muscle as a separate volume.**
+  - Union them by voxel remesh, then decimate.
+  - The owner allows 10-15k tris per body; the old live mesh was 122k.
+- **ALWAYS make the EXPLODED-VIEW sheet (step 1a) for bodies too, before modelling.** Skipping it and guessing muscle shapes gave legs like stacked donuts.
+- **Split the body exactly into the game's muscle stats.** Players train muscles unevenly, so each one must grow on its own value.
+  - GYM ARC has 18 muscles: UpperChest, MidChest, FrontDelts, SideDelts, RearDelts, Lats, Traps, Rhomboids, LowerBack, Biceps, Triceps, Forearms, Quads, Hamstrings, Glutes, Calves, Abs, Obliques.
+  - They sit on a neutral core body.
+- **Efficiency (owner):** one generator script for all stages beats forked sessions. A fork re-reads the whole long conversation.
+
+
 **Import with Studio's 3D Importer, not the Open Cloud Model upload (27 Nov, GYM ARC Frost Titan armour).** An FBX uploaded through Open Cloud (`/assets/v1/assets`, assetType Model) gave Mesh assets that drew in Edit but failed in Play ("Asset type does not match requested type"), so every piece showed as a box in game. Re-importing the same FBX with the 3D Importer (open it with `open_plugin` MeshImporter, then pick the file in the dialog; creator = the game's group) fixed it. To swap meshes onto pieces already fitted, use `part:ApplyMesh(imported)` and restore `Size` (MeshId can't be written by script). Always check the model in **Play**, not only Edit.
 
 **No PBR SurfaceAppearance on faceted toon props (29 Nov, GYM ARC held items).** We gave the 14 held items box-projected UVs (`Art/HeldItems/build_helditems_uv.py`, 1 UV = 1 stud; per-item glbs via Open Cloud DID load in Play) and tiled metal/gold/plastic PBR maps tinted with `SurfaceAppearance.Color`. In Edit it looked richer; in **Play** side by side with the originals it lost: glossy/metal facets each reflect one patch of the warm city, so faceted low-poly turns into a blotchy brown checker (with or without a normal map, and with fine maps), while matte SmoothPlastic flat colour bands read clean and on-style. Reverted. For this style keep flat colour + SmoothPlastic and get "richness" from geometry (trims, bevel bands), glow and VFX. Only try SurfaceAppearance on smooth-shaded meshes, and always judge it in Play next to the old version.
