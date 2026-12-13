@@ -93,3 +93,17 @@ Owner: "silver gym muscles look smooth and actually good but in our one, its lik
 - Build each muscle as an overlapping smooth volume (union, voxel remesh, decimate to 10-15k), keeping the Blocky head, hands, feet and the R15 joints.
 - Growth = scaling and moving the volumes between the key stages (smooth, never pop-in).
 - The baked normal map keeps the small anatomy.
+
+## 14 Dec: body ladder design sheets (ChatGPT, owner's choice)
+
+- Location: `Art/BodyMid/sheets/`.
+- Chat: "Create Roblox Bodybuilder Sheet" (ChatGPT, owner's account).
+- References attached:
+  - `ref_blocky_gs0.png`: our exact R15 Blocky render;
+  - `ref_giants.jpg`: Silver's Gym giants.
+- Sheets:
+  - `gymarc_body_front_v1.png`: 6 stages. Blocky → lean → fit → big → huge → giant (about 4× as wide, about 2× as tall). The head, square hands, square feet and grey shorts stay the same. Smooth overlapping clay volumes. **Good.**
+  - `gymarc_body_back_v1.png`: same sizes and spacing. Traps, lats V-taper, erectors, glutes, hamstrings, calves. **Good.**
+  - `gymarc_body_side_v1.png`: depth reference only. The arms hang in front of the torso and the read is muddled. Use it for chest/back and leg depth, not for the arms.
+- Stage map: sheet figures 1–6 = GS0, 5, 10, 15, 20, 25. The meshes in between morph between neighbouring key stages.
+- Measuring: `sheets/measure_sheet.py` (widths per 5% height band, in head widths). Figures 5 and 6 touch on the front sheet, so split them at the gap column before measuring.
