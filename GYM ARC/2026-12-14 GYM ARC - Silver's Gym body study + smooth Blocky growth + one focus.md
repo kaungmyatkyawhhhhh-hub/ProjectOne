@@ -65,3 +65,31 @@ Owner: "silver gym muscles look smooth and actually good but in our one, its lik
   - all of it is baked to a 512 px tangent normal map per part (`normal_<Part>.png`).
   - Renders: `Art/BodyMid/detail_v9_pair.png`. In Roblox it goes on SurfaceAppearance.NormalMap; this is a smooth mesh, so the props PBR lesson doesn't apply. Judge it in Play.
 - To do: stronger pec/delt/lat mass at Mid, a growth-scaled map (bake per stage, or blend two maps), skin colour/cavity, then Studio (lock, new asset IDs).
+
+## 14 Dec (late): 25-spurt ladder test, triangle audit, why Silver's Gym muscles look better
+
+**The in-game triangle counts today (read from Studio, MuscleData.Index + BodyStages/LimbStages):**
+- **Your own character** (live EditableMesh morphs): UpperTorso 39,900. Each UpperArm 13,728. Each LowerArm 8,256. Each LowerLeg 8,256. Each UpperLeg about 11,200 (quads, hamstrings, glutes, plus the shorts copies). That is about **122,700 tris**.
+- **Every other player** (static stage meshes): torso front+back 9,972, arms 6,864, legs 6,700, forearms+calves 7,264, waist 158. That is about **31,000 tris**.
+- Every stage (g000…g100, monster) has the same count, because they are morphs of one mesh.
+- Owner's decision (14 Dec): **the new body may use 10-15k tris**, not 4k.
+
+**Ladder test** (`Art/BodyMid/lineup_25.py`):
+- What it does: the v9 detail body. Muscle definition saturates at about 1.8, then the cross-section is scaled per spurt (width + depth, V-taper on the torso).
+- Results: `lineup25_{front,three4,back}_grid.png` (GS 0, 2, 5 … 25).
+- **Verdict: rejected by me.**
+  - GS0–GS8 read fine.
+  - From GS11 on, the parts turn into wide flat stacked slabs ("pancakes"). There is no taper, no round masses, and it reads nothing like a giant.
+  - Scaling a displaced box cannot make the late stages.
+
+**Why Silver's Gym muscles look better with far fewer tris** (from the key frames of the 00-09-36 clip):
+1. **Each muscle is its own full round volume** (ellipsoid / clay lump) that overlaps its neighbours. Where two volumes meet there is a **deep crease with an undercut**, and the light and the shadows make the separation. Our muscles are a displaced grid (a heightfield on a box). A heightfield can never undercut, so every separation is a shallow slope, however many tris it has. **That is the whole difference: form, not tri count.**
+2. **Smooth normals, matte, moody light.** Dark gym, top lights, high roughness. Round forms get a big soft highlight plus a dark core shadow. No fine fibres: the forms are big and readable.
+3. **The giants are sculpted bodies made of a few huge rounded masses** (delts, traps, pecs, lats, arms, quads), overhanging each other and exaggerated. They are not boxes scaled up.
+4. Their flaw (owner): the player's lumps are stuck-on blobs that pop in. We keep our smooth growth and take their volume method.
+
+**Next build (per the roblox-3d-model-from-sheet skill, design first):**
+- Gemini turnaround sheets for 6 key stages (GS0, 5, 10, 15, 20, 25) of the Blocky avatar growing into a giant, then measure them.
+- Build each muscle as an overlapping smooth volume (union, voxel remesh, decimate to 10-15k), keeping the Blocky head, hands, feet and the R15 joints.
+- Growth = scaling and moving the volumes between the key stages (smooth, never pop-in).
+- The baked normal map keeps the small anatomy.
