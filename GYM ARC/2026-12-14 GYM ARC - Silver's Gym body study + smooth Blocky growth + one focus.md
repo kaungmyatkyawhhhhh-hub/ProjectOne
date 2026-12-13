@@ -55,3 +55,13 @@ The filter for every system: **keep it only if it makes you lift, makes you grow
 
   One place, one mood: the Pro gym as the home, giants inside it.
 - The body is the reward the player sees every second, so the body work above is the first piece of the focus, not a side task.
+
+## Later the same day: smooth shading + full anatomy detail (v9)
+Owner: "silver gym muscles look smooth and actually good but in our one, its like low poly" and "their muscles has tons of details ... even the tiniest muscles in human anatomy showing and almost every muscle fibre".
+- v8 is now **smooth-shaded** (crisp only at joint-end rims). The grid is a bit denser and the shorts hem is a clean cut: **4,228 tris**. Faceted low-poly stays a props-only rule.
+- **v9 detail = a baked normal map**, because detail at that level would need roughly 40K tris on the mesh (like the current torso). [[Art/BodyMid/build_body_detail.py]]:
+  - a dense copy of each part gets every small muscle: three delt heads, biceps long/short, triceps long/lateral plus the tendon flat, brachialis, brachioradialis, forearm extensor/flexor strips, pec clavicular/sternal, serratus fingers, obliques, abs, sternum and linea alba grooves, traps, rhomboids, infraspinatus, teres, lats, erector columns, the four quad parts with the teardrop, adductors, two hamstrings, two calf heads, soleus, tibialis;
+  - the grooves between them, plus fibre striations along each muscle;
+  - all of it is baked to a 512 px tangent normal map per part (`normal_<Part>.png`).
+  - Renders: `Art/BodyMid/detail_v9_pair.png`. In Roblox it goes on SurfaceAppearance.NormalMap; this is a smooth mesh, so the props PBR lesson doesn't apply. Judge it in Play.
+- To do: stronger pec/delt/lat mass at Mid, a growth-scaled map (bake per stage, or blend two maps), skin colour/cavity, then Studio (lock, new asset IDs).

@@ -67,7 +67,9 @@ def part_kind(name):
     for k in ('UpperTorso', 'LowerTorso', 'UpperArm', 'LowerArm', 'UpperLeg', 'LowerLeg', 'Hand', 'Foot', 'Head'):
         if name.endswith(k): return k
 
-CUTS = {'UpperTorso': 5, 'LowerTorso': 3, 'UpperArm': 3, 'LowerArm': 3, 'UpperLeg': 3, 'LowerLeg': 3}
+CUTS = {'UpperTorso': 6, 'LowerTorso': 2, 'UpperArm': 4, 'LowerArm': 3, 'UpperLeg': 4, 'LowerLeg': 3}
+# owner 14 Dec: bodies are SMOOTH-shaded like Silver's Gym muscles (faceted low-poly is for props only)
+SMOOTH_ANGLE = math.radians(60)  # joint-end rims (90 deg) stay crisp, muscle surfaces smooth
 
 COL = {'Skin': (0.80, 0.50, 0.32), 'Shorts': (0.18, 0.14, 0.12), 'Tank': (0.10, 0.27, 0.27)}
 MATS = {}
@@ -75,7 +77,7 @@ def mat(n):
     if n in MATS: return MATS[n]
     m = bpy.data.materials.new(n); m.use_nodes = True
     b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
-    b.inputs['Base Color'].default_value = (*COL[n], 1); b.inputs['Roughness'].default_value = 0.85
+    b.inputs['Base Color'].default_value = (*COL[n], 1); b.inputs['Roughness'].default_value = 0.55
     MATS[n] = m; return m
 
 def smooth01(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -117,14 +119,24 @@ def build(name, g):
         on_end = abs(y) > hy - 0.01
         if on_end: n = Vector((n.x, 0, n.z)); n = n.normalized() if n.length > 1e-6 else n
         v.co += Vector((n.x, -n.z, n.y)) * disp
+    if kind == 'UpperLeg':
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector((0, 0, hy - 0.45)), plane_no=Vector((0, 0, 1)))
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     me = bpy.data.meshes.new(f'{name}'); bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     for m in ('Skin', 'Shorts', 'Tank'): me.materials.append(mat(m))
     for p in me.polygons:
-        p.use_smooth = False
+        p.use_smooth = True
         c = p.center; yy = c.z
-        if kind == 'LowerTorso' or (kind == 'UpperLeg' and yy > hy - 0.45): p.material_index = 1
+        if kind == 'LowerTorso' or (kind == 'UpperLeg' and yy > hy - 0.45 + 1e-3): p.material_index = 1
+    # crisp only where the angle is sharp (joint-end rims); everything else smooth
+    for e in me.edges:
+        pass
+    bm2 = bmesh.new(); bm2.from_mesh(me)
+    for e in bm2.edges:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0) > SMOOTH_ANGLE: e.smooth = False
+    bm2.to_mesh(me); bm2.free()
     return ob
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
