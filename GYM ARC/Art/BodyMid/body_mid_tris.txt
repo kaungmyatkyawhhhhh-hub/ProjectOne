@@ -1,0 +1,16 @@
+total 3384
+Head 108
+LeftFoot 88
+LeftHand 130
+LeftLowerArm 230
+LeftLowerLeg 190
+LeftUpperArm 280
+LeftUpperLeg 260
+LowerTorso 160
+RightFoot 88
+RightHand 130
+RightLowerArm 230
+RightLowerLeg 190
+RightUpperArm 280
+RightUpperLeg 260
+UpperTorso 760

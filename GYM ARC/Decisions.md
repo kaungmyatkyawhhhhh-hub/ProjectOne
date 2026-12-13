@@ -5718,3 +5718,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Prices:** 3,600 / 44,000 / 110,000 / 320,000 coins (speed +5/10/15/20% kept). Bought at ~20 / 90 / 242 / 602 min (`Calc/bars_ladder_v2_results.txt`). Each needed bar comes long before its plate (Power 20 min vs the 120s at 172; Black Iron 90 vs the 160s at 446; Titan 242 vs the 200s at 984; Juggernaut 602 vs the 240s at 1,742). Plates arrive -5% to +30% later; nothing is faster overall, so the speeds stay.
 - **Where:** Config/Bars only (ids Iron/Titanium/Ember/Frost kept so saves and buy ids don't change). Backup ServerStorage.BarsNames_Before10Dec.
 - **Checked:** compile only.
+
+- **14 Dec (body-blender):** bodies start as the exact default R15 Blocky and grow by smooth displacement fields on the box surface (v8), not stuck-on muscle hulls (Silver's Gym blob flaw, owner) and not an organic loft (lost the Blocky identity). Joint ends stay flat. Proposed one-focus sentence: Lift -> Blocky avatar grows smoothly -> beat the next giant. See [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]].

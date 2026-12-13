@@ -1,3 +1,6 @@
+## 14 Dec: body work (Blender, no Studio change)
+Owner: the starter is the default R15 Blocky; Silver's Gym grows in blobs; the game needs ONE focus. Built **v8 smooth Blocky growth**: exact Blocky boxes + smooth muscle fields x growth g (0 = plain Blocky), 3,532 tris, `Art/BodyMid/build_body_morph.py`, glbs g000/050/100/170. Study + focus proposal ("Lift -> your Blocky avatar grows smoothly -> beat the next giant"): [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]]. Next: owner picks the focus; then v8 into Studio (Founder lock, new asset IDs, MuscleRig base + per-muscle disp).
+
 ## Now (10 Dec night): v3551 READY TO PUBLISH (owner away, publishes on return)
 Live = v3532. v3551 adds: EXP bank, slower look by proportions, one GUI scale, Shift Lock/Space-only/phone STOP, premium plates, plate gates = total EXP + x1.5 prices, NEXT card back, coins→Store, EXP leaderboards, coin packs fixed, auras restyle + EXCLUSIVE, PL details, North Star serpent/stand, tutorial text. Test list: [[2026-12-10 What to test (next version)]]. Rules: nobody Play-tests; no PC-control requests.
 
