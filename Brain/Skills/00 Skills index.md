@@ -227,3 +227,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-09: play-roblox: added game-sound recording (pyaudiowpatch loopback, rec_loop.py).
 - 10 Dec 2026: roblox-3d-model-from-sheet: backface gate runs on the exported glb (merge first, per-island volume/open/thin), DoubleSided is not scriptable; GYM ARC serpent one-sided fix (vault copy edited; re-upload the plugin skill).
 - 10 Dec 2026: roblox-3d-model-from-sheet: founder correction: aura charms are props (faceted, ≤300 tris); run check_backfaces.py before every upload; the glTF import turns models 180° about Y. (Vault copy edited; the installed plugin copy needs a re-upload.)
+- 2026-12-14: roblox-3d-model-from-sheet: avatar bodies start from the exact R15 Blocky and grow by smooth displacement fields (owner: Silver's Gym grows in blobs). Vault copy only: re-upload the plugin.
