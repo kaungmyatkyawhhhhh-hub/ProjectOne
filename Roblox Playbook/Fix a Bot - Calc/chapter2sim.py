@@ -103,7 +103,7 @@ def report_pace():
 # ---------- B) busy screen, minutes 40-50 of a late save (Big Garage + most of the list) ----------
 def busy(v, age, rng, T=600):
     """v0 = live: every cash jump >= $40 pops (centre-high). v1 = passive income (drones, drone line, routes)
-    does not pop: it only ticks the cash number. v2 = also no HUD pop for pay the world already shows
+    does not pop: it only ticks the cash number. v3 = the rival pop waits for a phone message to finish. v2 = also no HUD pop for pay the world already shows
     (the test card on a line fix, the +$ billboard on an arm job): one value shown once. Giant jobs, rivals still pop."""
     slots = 3 if age < 10 else 3.5
     wps = 1.5 if age < 9 else 3.0
@@ -128,6 +128,12 @@ def busy(v, age, rng, T=600):
         nonlocal pop_free
         t0 = max(t0, pop_free); dur = max(1.8, words / 1.5 + .5); pop_free = t0 + dur
         shown.append((t0, t0 + dur, "centre", 1.5, key, words, name))
+    phone = [(t0, t0 + 6) for t0, k in ev if k == "bigdone"]
+    def after_phone(t0):  # v3: the rival pop waits while a phone message is up (one KEY at a time)
+        if v < 3: return t0
+        for a, b in phone:
+            if a - 2.5 < t0 < b: t0 = b + .3
+        return t0
     for t0, k in ev:
         if k == "fix":
             if v < 2: shown.append((t0, t0 + 1.5, "centrehigh", 1, False, 1, "+$ own fix"))
@@ -137,7 +143,7 @@ def busy(v, age, rng, T=600):
             shown.append((t0, t0 + 2, "world", 0.5, False, 0, "+$ billboard"))
         elif k == "drone":
             if v == 0: shown.append((t0, t0 + 1.5, "centrehigh", 1, False, 1, "+$ drone"))
-        elif k == "rank": centre(t0, 3, "You passed X", True)
+        elif k == "rank": centre(after_phone(t0), 3, "You passed X", True)
         elif k == "box": shown.append((t0, t0 + 8, "corner", 0.5, True, 4, "box at your door"))
         elif k == "bigdone": shown.append((t0, t0 + 6, "corner", 1, True, 8, "phone: big job done"))
     base = 2.0  # pill, rival line, arrow, hover
@@ -164,12 +170,12 @@ def busy(v, age, rng, T=600):
 
 
 def report_busy():
-    print("\n== BUSY SCREEN, min 40-50 of a late save (400 kids per row)")
+    print("\n== BUSY SCREEN, min 40-50 of a late save (250 kids per row)")
     for v, label in ((0, "v0 live: every cash jump >= $40 pops"), (1, "v1 passive income does not pop"),
-                     (2, "v2 + no HUD pop when the world shows $")):
+                     (2, "v2 + no HUD pop when the world shows $"), (3, "v3 + rival pop waits for the phone")):
         for age in (7, 10):
             rng = random.Random(7 + v * 10 + age)
-            r = [busy(v, age, rng) for _ in range(400)]
+            r = [busy(v, age, rng) for _ in range(250)]
             print(f"  {label:42} age {age:2}: overload {st.mean(x[0] for x in r):5.1f} s/10 min, "
                   f"KEY missed {100 * st.mean(x[1] for x in r):4.1f}%, '+$' pops overlapping {st.mean(x[2] for x in r):5.1f}")
 

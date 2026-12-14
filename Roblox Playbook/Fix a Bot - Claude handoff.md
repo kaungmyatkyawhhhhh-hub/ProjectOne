@@ -240,3 +240,7 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 ## Update 14 Dec: chapter 2 kid sims, v79 (Claude)
 - Pacing: a buy, rival or giant job every 5-8 min until the last buy (~min 93-108). The gap after the robot washer is for the Factory (next update).
 - Busy screen: passive and already-shown pay no longer makes a HUD "+$" pop (player attribute `QuietCash`). Overload for 7-year-olds went from 78 s to 4 s per 10 min, missed key messages from 14% to 1%. See "2026-12-14 Fix a Bot - Chapter 2 kid sims". Saved v79, not published.
+
+## Update 14 Dec: busy screen v3, v80 (Claude)
+- The rival "You passed X!" pop now waits while the phone or computer is up (max 12 s). The phone's "Big job done" text waits for a centre pop to finish (player attribute `CentrePopUntil`). Sim: key messages missed by 7-year-olds 0.9% → 0.3%; overload 3.5 s per 10 min. Play test: the rival pop held while the phone was up and showed 0.1 s after it closed. Saved v80, not published.
+- Next: the Factory update plan, see "2026-12-14 Fix a Bot - Factory update plan".
