@@ -72,3 +72,10 @@ Backups: `ServerStorage.Backup_GUICalm14Dec` (Theme, Kit, Pieces, GlassClient).
 6. Leaderboard (Tab key / TOP tile) and Wardrobe look like the windows.
 
 Not done here: per-window layout simplification of the biggest screens (Trainers, Pump Shop, Christmas) beyond the shared pass; that needs a Play look the owner rules don't allow workers to take.
+
+## Fix v3772: "check your Growth Spurt goal" with no card on screen
+Owner (screenshot, end of tutorial, TINY, 34 EXP): the band said "Check your Growth Spurt goal to see what to train next." but no Growth Spurt card was on the right.
+- `TutorialClient`: the last step (GrowthSpurt1) now names what to train itself, read from the card's own "Needs ..." line ("Train CHEST, LEGS to fill your Growth Spurt!"); it says "(top right)" only when the card is really on screen. The earlier bench line "{LEAVE}, then check your Growth Spurt goal." is now "{LEAVE} to keep going." (the card isn't shown at that step).
+- `RightColumn`: a window's screen hides the column only while that Kit window is really open (a screen left enabled after closing, or one being pre-drawn, no longer hides the Growth Spurt card).
+- Root cause NOT confirmed (no Play allowed): by the code the card should show at this step. If it is still missing, the column was hidden by something else (menu flag, Genetics flag, a non-Kit cover screen left on); a Play check with this save would tell.
+- Test: fresh save to the last tutorial step: band names the muscles; the GROWTH SPURT card is top right; open + close Physique and the card stays.

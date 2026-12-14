@@ -1,3 +1,5 @@
+- 14 Dec, v3772 (gui-consistency): end-of-tutorial line names what to train (no more pointing at a missing Growth Spurt card); a closed window no longer hides the right column. Root cause of the missing card not confirmed (no Play). See [[2026-12-14 GYM ARC - GUI calm pass (every window)]].
+
 ## 14 Dec: GUI calm pass, Studio v3771 (saved, not published, not Play-tested)
 Every window now uses the calm charcoal HUD look Codex made in v3767, through the shared kit (Theme surfaces/colours/buttons, Kit.Calm on every Kit.Modal open, GlassClient CALM, new CalmScreensClient for non-modal windows; lone tabs hidden). Big moments stay loud. Per-window list + test list: [[2026-12-14 GYM ARC - GUI calm pass (every window)]]. Backups: ServerStorage.Backup_GUICalm14Dec. Note: Codex had left Studio in Play (idle iPhone sim); stopped it. ThumbnailRigBuilder.RestoreTemplates errors (Config.StageMeshBackup missing); the 14 arm templates were checked intact by hand.
 
