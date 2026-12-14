@@ -22,6 +22,13 @@ description: "Use when making a 3D model (shark, fish, creature, prop) for a Rob
   - They sit on a neutral core body.
 - **Efficiency (owner):** one generator script for all stages beats forked sessions. A fork re-reads the whole long conversation.
 
+**Avatar bodies, final stage (owner 14 Dec 2026: v7 big rounded masses = "super trash for final stage").** What fixed it (v8, `GYM ARC/Art/BodyMid/sdf/build_paintover_v8.py`):
+- **ChatGPT paints over OUR render first** (attach our render + the benchmark: "paintover of OUR body, same T-pose, same Blocky head/hands/feet/briefs"). Measure the paintover's half-width per height row and build to those numbers; compare with `compare_paintover.py` (paintover | ours, front and back) each round.
+- **Masses must OVERLAP, not sit side by side**: ~44 superellipsoid eggs per side (p 2.3, crisp smooth-min k 0.04-0.08, rotation per egg), soft cores (k 0.15-0.3) underneath. Side-by-side boxes with equal grooves read as quilted pillows.
+- **Top-heavy**: traps + delts + arms one continuous wing ~3 studs tall, pecs that overhang the abs, waist about +-1.4, legs a step smaller than the upper body.
+- **Warm saturated skin** (linear 0.62, 0.19, 0.06) and **shadows from SDF ambient occlusion** (march the field along the normal at 0.08/0.18/0.32/0.5 studs; occluded where field < 0.78 x step). Painted crease LINES read as stitching; mass-distance creases alone shade only ~5% of the surface, the paintover needs ~25%.
+- Bake: Cycles selected-to-active DIFFUSE colour + NORMAL to 2048 maps on a 22k decimated smart-UV copy; it looks the same as the 635k high-res.
+
 
 **Import with Studio's 3D Importer, not the Open Cloud Model upload (27 Nov, GYM ARC Frost Titan armour).** An FBX uploaded through Open Cloud (`/assets/v1/assets`, assetType Model) gave Mesh assets that drew in Edit but failed in Play ("Asset type does not match requested type"), so every piece showed as a box in game. Re-importing the same FBX with the 3D Importer (open it with `open_plugin` MeshImporter, then pick the file in the dialog; creator = the game's group) fixed it. To swap meshes onto pieces already fitted, use `part:ApplyMesh(imported)` and restore `Size` (MeshId can't be written by script). Always check the model in **Play**, not only Edit.
 

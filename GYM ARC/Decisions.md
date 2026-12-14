@@ -5764,3 +5764,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Reason:** owner: "the beach and gem mine too". The pastel floors also went black at graphics 1 (crumb variant).
 - **Where:** MapStyle14Dec.BeachGem / All5 (undo: MS_Color / MS_Mat / MS_MV).
 - **Checked:** Edit shots + graphics 1. Not Play-tested.
+
+- 2026-12-14 Bodies: final-stage giant is built to a ChatGPT paintover of our own render (Silver's Gym Mammoth/Silver benchmark): overlapping muscle eggs, top-heavy, warm skin, real AO shadows. Big side-by-side masses (v7) rejected by the owner.
