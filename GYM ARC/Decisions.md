@@ -5879,3 +5879,11 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
     - put props or stations in the main aisle, the promenade or the club walkway;
     - mix facings within a row;
     - bring back the yellow outlines or the candy canes.
+
+- 2026-12-14 **One machine design** (owner: "keep one design only").
+  - **Decision:** all stations use the Pro design: matte black, chrome, one brass accent; no PRO badges or glow strips. Club machines match the hall.
+  - **Where:** [[Progress/2026-12-14 One machine design, wall hole, exterior]]; backup ServerStorage.MachineDesign_Before14Dec.
+  - **Don't:** give machines per-tier colours again; rarity and tier go in the UI, not the frame.
+- 2026-12-14 **Exterior = one glass storefront** (owner: "make the exterior look good too").
+  - **Decision:** the whole frontage (hall + club) shares one mullion rhythm, one dark spandrel band, ONE brass line at y 18, and warm uplights. No yellow neon lines.
+  - **Where:** Workspace.Gym.Exterior14; stored pieces in ServerStorage.Exterior14Dec_Stored.
