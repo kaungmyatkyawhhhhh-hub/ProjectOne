@@ -97,3 +97,9 @@ Screenshots: `GYM ARC/Screenshots/facility_2026-12-15/` (aerial_before, aerial_a
 - Still open:
   - The floors don't match: the Starter floor is #292929, while Pro and the wing are 86827c (the lighting session's tone).
   - Ceilings and the back hall brick have no high-detail sets of their own yet.
+
+
+## v3909: dumbbell wall (owner: "dumbbell area should have a dumbbell rack, and why the pads so seperate and scattered around so far")
+- All 14 dumbbell stations now stand in one tight row, 4 studs apart, along the left wall (x -154.5, z -62..-10), facing into the gym.
+- Behind them, in `Gym.Facility.DumbbellWall`: 4 cloned DumbbellRacks against the wall, a dark rubber strip with a gold edge, and a mirror above the racks with a gold frame.
+- The 5 Starter wall washers at x -44 that now pointed at open space are stashed in the backup (the lighting session asked for this).
