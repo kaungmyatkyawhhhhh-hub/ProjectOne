@@ -312,3 +312,22 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - Clicking the battery from 15 studs: the character walks over and picks it up. The battery is clearly in front of you, and fitting still works.
   - Shelf wheel: held 1.4 studs in front, glowing.
   - No errors. Saved v89, not published.
+
+## Update 14 Dec: two-handed carry pose, v91 (Claude)
+- **Owner's ask:** "the roblox character hand holds the item and not just floating item".
+- **New `StarterPlayerScripts.CarryPose` (LocalScript):**
+  - Who it poses: any character with a `CarriedSpare` / `CarriedGear` / `CarriedPart` child, or the local tutorial carry (phase carrying / wheel_carry).
+  - Each frame (Stepped) it overrides the arm joints' `Transform`: shoulders raised 88° and turned inward, elbows bent 12°, eased in and out. Legs keep walking.
+  - It runs on every client for every character, so other players see the pose too.
+  - The rigs use **AnimationConstraint** joints (avatar joint upgrade), not Motor6D. The script accepts both.
+  - The inward turn is nudged every frame until the hands touch the part's sides (it measures the part's width across the shoulders).
+  - The camera is LockFirstPerson, which hides your own body, so the arms get `LocalTransparencyModifier = 0` while you hold something (bound right after the camera's render step).
+- **Where the part sits:**
+  - Server parts (RepairQueue, ArmJob, BeltJob): welded at `UpperTorso * (0, 1.05, -1.55)`, which is between the hands.
+  - Thin parts are turned 90° so the hands grip their wide side.
+  - Tutorial battery / drive: they follow the midpoint of the two hands.
+- **Play test:**
+  - Tutorial battery: both hands grip it in the first-person view.
+  - Shelf battery and wheel: the hands close in on the part.
+  - Putting a part back: the arms drop and hide again.
+  - No errors. Saved v91, not published.
