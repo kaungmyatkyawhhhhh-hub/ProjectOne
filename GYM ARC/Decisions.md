@@ -5720,3 +5720,11 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Checked:** compile only.
 
 - **14 Dec (body-blender):** bodies start as the exact default R15 Blocky and grow by smooth displacement fields on the box surface (v8), not stuck-on muscle hulls (Silver's Gym blob flaw, owner) and not an organic loft (lost the Blocky identity). Joint ends stay flat. Proposed one-focus sentence: Lift -> Blocky avatar grows smoothly -> beat the next giant. See [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]].
+
+
+## 14 Dec: whole-game GUI = the calm charcoal HUD look (v3771)
+- **Decision:** every window and card uses the v3767 HUD's calm charcoal (#1C1F22 / #24282B, warm #D5CCC0 hairline), set once in Theme.Surfaces / Theme.Colors; quiet buttons warm slate, no CTA shine streak, slower pulse; GlassClient no longer makes frames see-through glass; Kit.Calm normalises each window on open; a lone tab is hidden.
+- **Reason:** owner: some GUIs good, some complicated and bad; wants all consistent and calmer. The HUD was done first by Codex.
+- **Where:** Shared.UI.Theme, Shared.UI.Kit (Kit.Calm, Kit.Modal), StarterPlayerScripts.GlassClient (CALM), StarterPlayerScripts.CalmScreensClient.
+- **Checked:** compile + Edit-mode runs of SetPiece/Button/Kit.Calm on test frames. Not Play-tested (owner rule).
+- **Don't:** bring back glass rims, cyan quiet buttons or thick 3 px frame rims on windows; big moments (ceremonies, reveals) are exempt; opt a frame out with KeepLook = true, a window with spec.keepLook.

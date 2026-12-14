@@ -1,3 +1,6 @@
+## 14 Dec: GUI calm pass, Studio v3771 (saved, not published, not Play-tested)
+Every window now uses the calm charcoal HUD look Codex made in v3767, through the shared kit (Theme surfaces/colours/buttons, Kit.Calm on every Kit.Modal open, GlassClient CALM, new CalmScreensClient for non-modal windows; lone tabs hidden). Big moments stay loud. Per-window list + test list: [[2026-12-14 GYM ARC - GUI calm pass (every window)]]. Backups: ServerStorage.Backup_GUICalm14Dec. Note: Codex had left Studio in Play (idle iPhone sim); stopped it. ThumbnailRigBuilder.RestoreTemplates errors (Config.StageMeshBackup missing); the 14 arm templates were checked intact by hand.
+
 ## 14 Dec: body work (Blender, no Studio change)
 Owner: the starter is the default R15 Blocky; Silver's Gym grows in blobs; the game needs ONE focus. Built **v8 smooth Blocky growth**: exact Blocky boxes + smooth muscle fields x growth g (0 = plain Blocky), 3,532 tris, `Art/BodyMid/build_body_morph.py`, glbs g000/050/100/170. Study + focus proposal ("Lift -> your Blocky avatar grows smoothly -> beat the next giant"): [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]]. Next: owner picks the focus; then v8 into Studio (Founder lock, new asset IDs, MuscleRig base + per-muscle disp).
 

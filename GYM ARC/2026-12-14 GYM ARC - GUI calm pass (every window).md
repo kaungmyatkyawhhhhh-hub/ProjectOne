@@ -1,0 +1,74 @@
+---
+tags: [gymarc, ui, overhaul]
+created: 2026-12-14
+---
+# GYM ARC: GUI calm pass, every window (14 Dec, Studio v3771)
+
+Owner: some GUIs are good, some are complicated and bad; make them all consistent and calmer. Codex restyled the HUD in v3767 (charcoal) and ran out of usage. This pass carries that HUD look into every window through the shared kit. Saved v3771, **not published, not Play-tested** (owner rule).
+
+## The calm look (from Codex's HUD)
+Charcoal `#1C1F22` surfaces, `#24282B` cards, `#292D30` header plate, a warm `#D5CCC0` hairline edge, warm white text `#F4EFE5` / `#D8D1C6`. Kit buttons stay finished plates (gloss art). One colour per job: red close, gold active tab / CTA, green GO.
+
+## Shared levers changed (each reaches every window)
+| Where | Change |
+|---|---|
+| `Theme.Colors` + new `Theme.Calm` | every neutral is the HUD charcoal (was blue-black `#0E0F13` / `#15171C`) |
+| `Theme.Surfaces` | panel, hud_box, card, card_selected, card_gold, well, chip, pill, banner_gold = calm charcoal + warm hairline; no glass rim art, no gold inner line, no hex mesh. Old recipes kept as `<name>_old` |
+| `Theme.Gradients.Quiet` | warm slate `#4C5257 -> #2E3236` (was a bright cyan-blue that shouted next to the CTA) |
+| `Theme.Gradients.Flat`, `ButtonText.Flat` | inactive tabs charcoal with warm grey words |
+| `Theme.SetButtonStyle` | no diagonal shine streak on CTAs; button words get a thin edge (size/16, was size/11) |
+| `Theme.Pulse` | the main CTA breathes 1.015 every ~3.4 s (was 1.03 every 1.6 s) |
+| `Theme.HexAlpha` | 0.95 (the mesh is a faint texture now, was 0.82) |
+| `Kit.Button` | white words: thin dark edge (textSize x 0.07, was 0.13) |
+| `Kit.Modal` | a single tab is built but hidden (it only repeated the title); runs `Kit.Calm(panel)` on every open (`spec.keepLook = true` opts out) |
+| `Kit.Calm(root)` (new) | inside a window: frame outlines over 2 px -> 1.5, painted glass rims on cards hidden, hex mesh faint, leftover navy faces -> charcoal. Skips kit buttons and anything with attribute `KeepLook = true` |
+| `GlassClient` | `CALM = true`: dark frames keep their solid face, no see-through glass + painted rim; a heavy dark outline goes soft. `CALM = false` brings the 30 Nov glass back |
+| `CalmScreensClient` (new LocalScript) | runs `Kit.Calm` on the windows that are not Kit.Modal (list below) |
+
+Backups: `ServerStorage.Backup_GUICalm14Dec` (Theme, Kit, Pieces, GlassClient).
+
+## Per window
+| Window (ScreenGui) | Script | What it gets |
+|---|---|---|
+| HUD: top bar, side buttons, More drawer, hotbar, stamina, objective + quest cards | Codex, v3767 | already calm (untouched here) |
+| Store | StoreClient | calm frame + Kit.Calm; product art, glows and sales layout kept (approved sales look) |
+| Items / Inventory | TitlesClient | calm frame, calm cards, slate quiet buttons |
+| Trainers | TrainerClient | calm frame + Kit.Calm (thin outlines, no glass rims) |
+| Physique (Muscles / Lifts / Genes) | StatsClient | calm frame + Kit.Calm |
+| Genetics screen + coach | GeneticsClient | Kit.Calm via CalmScreensClient |
+| Settings | SettingsClient | calm frame, slate toggles/buttons |
+| Pump Shop / Coach Dex / Plate Shop | PumpShopClient | calm frame + Kit.Calm |
+| Quests (Daily / Streak / Goals) | DailyClient | calm frame + Kit.Calm |
+| Christmas calendar | AdventClient | calm frame + Kit.Calm |
+| Christmas pass | XmasPassClient | calm frame + Kit.Calm |
+| Winter Lifts | WinterLiftsClient | calm frame + Kit.Calm |
+| Star Track | StarTrackClient | calm frame + Kit.Calm |
+| Your Road | RoadClient | calm frame + Kit.Calm |
+| Ranks | LiftRankClient | calm frame + Kit.Calm |
+| Record Lift | MaxOutClient | calm frame + Kit.Calm |
+| Train next (SpurtNeeds) | ProgressClient | calm frame + Kit.Calm |
+| Run cards / My build / Keep 1 card | RunCardsClient | calm frame + Kit.Calm |
+| Hall of Fame choice, New Alters 16-20 | HallChoiceClient | calm frame + Kit.Calm |
+| Hall of Fame Agency | AgencyClient | calm frame + Kit.Calm |
+| Hall of Fame info | LiveEventClient | calm frame + Kit.Calm |
+| Starter Pack | StarterPackClient | calm frame + Kit.Calm (offer art kept) |
+| Crew | CrewClient | calm frame + Kit.Calm |
+| Profile | ProfileClient | calm frame; lone tab hidden |
+| Codes | CodesClient | calm frame; lone tab hidden |
+| Favourite (like reward) | LikeRewardClient | calm frame; lone tab hidden |
+| Emotes | EmoteClient | calm frame; lone tab hidden |
+| Smoothie Bar | MealClient | calm frame; lone tab hidden |
+| Updates | MenuClient | calm frame; lone tab hidden |
+| Admin | AdminPanelClient | calm frame + Kit.Calm |
+| Leaderboard, Wardrobe, Clothing store, Offer, Come-back / Gym-buddy / Join-friend offers, Music volume, Coral trainers, Profile challenge, Tank Top, Rival card + win, Story card, Pump Shop afford, Arm wrestle, Pose name, Tour, skip pills, auto-roll stop | own scripts | Kit.Calm via CalmScreensClient + GlassClient calm |
+| Big moments: Hall of Fame ceremony, Trainer roll, Launch cinematic + count, Posing round + judges, Celebration, Max-out rings, Forge moment, Growth/alter reveals | own scripts | **kept loud on purpose** (moments, not windows) |
+
+## What the owner should test (phone + PC)
+1. Open every window above once: frames charcoal with a thin warm edge, no glass shine, nothing see-through over the world, text readable.
+2. Buttons: quiet buttons are slate (not blue); GO green, close red, active tab gold; no shine streak; words readable with the thinner edge.
+3. Windows with a lone tab (Codes, Profile, Favourite, Emotes, Smoothie Bar, Updates): content still shows with the tab hidden.
+4. Store and Starter Pack still feel tempting (product art and glows kept).
+5. Selected cards (Store, Items, Trainers): gold outline + soft glow still clear with the thinner outline.
+6. Leaderboard (Tab key / TOP tile) and Wardrobe look like the windows.
+
+Not done here: per-window layout simplification of the biggest screens (Trainers, Pump Shop, Christmas) beyond the shared pass; that needs a Play look the owner rules don't allow workers to take.
