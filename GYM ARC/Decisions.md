@@ -5752,3 +5752,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Checked:** raycast scan from inside every gym (6 heights, every 2 deg, 5 origins) lists no wall in an old tone; Edit shots of the owner's views (Screenshots/map_style_2026-12-14/walls_*). Not Play-tested.
 - **Don't:** pick map parts to restyle by folder name only; check by raycast what the player actually sees.
 - Owner, 14 Dec: "we can change entire map too btw, im reworking the entire game".
+
+## 14 Dec: map style part 4 = the town is one city (map-one-style, v3788)
+- **Decision:** town facades/pavers/props/backdrops use a small city set from the gym palette: light `#C3C6CB`, mid `#8A8F96`, slate `#4A4F56`, charcoal `#3E4247`, oxblood brick `#6B2A2E`, grey pavers `#A3A8AE`/`#7E838A`, props charcoal, awnings red, neon red. Hall of Fame (white+gold landmark), Beach, Gem Mine, wood, greenery and Xmas kept.
+- **Reason:** owner: "we can change entire map too btw, im reworking the entire game", then "Yes, do the town". The pastel cartoon town did not match the charcoal/red gyms and UI.
+- **Where:** ServerStorage.Tools.MapStyle14Dec.Town / All4 (undo via MS_Color / MS_Mat, `UndoAll()`).
+- **Checked:** Edit shots overview/street/plaza/court/pump shop/skate park + graphics 1. Not Play-tested.

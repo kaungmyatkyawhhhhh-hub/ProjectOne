@@ -1,3 +1,5 @@
+- 14 Dec, v3788 (map-one-style part 4): the town is one city (pastel facades -> greys + oxblood brick, grey pavers, charcoal props, red neon); Hall of Fame, beach, Gem Mine kept. Not Play-tested by Claude.
+
 - 14 Dec, v3787 (map-one-style part 3): every gym wall one tone (glass-wall headers, window units, entrance walls, street front were old blue-grey / grey / cream), street-front signs charcoal. Owner: the whole map may change (reworking the entire game). Not Play-tested by Claude.
 
 - 14 Dec, v3786 (map-one-style part 2): checked at graphics 1: floor lightened to mid grey, black crumb mats -> plain grey rubber, Powerlifting brick -> charcoal brick, navy/gold signs -> charcoal + red edge, VIP racks white. Not Play-tested by Claude.

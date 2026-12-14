@@ -63,7 +63,22 @@ Owner: "do u not see the wall color differences". Wall pieces OUTSIDE the gym sh
 - Tool: `MapStyle14Dec.WallSweep()` (in `All3()`).
 - Owner, 14 Dec: "we can change entire map too, im reworking the entire game": the whole map (town included) may be restyled to this guide.
 
+## Part 4 (v3788): the town is one city
+Owner said yes to restyling the town. The town was a pastel cartoon town (yellow, coral, mint, sky-blue facades, beige pavers, blue backdrop towers) next to charcoal/red gyms. Now one city set:
+| Job | Colour |
+|---|---|
+| Light facades (was cream, yellow, coral, pastel) | `#C3C6CB` (= gym wall) |
+| Mid facades (was mint/green, pale blue) | `#8A8F96` |
+| Dark facades / backdrop towers (was blue) | `#4A4F56` slate, `#3E4247` charcoal |
+| Brick (every red/orange brick or coral plaster) | `#6B2A2E` oxblood (red family = the accent) |
+| Paving (was beige/sand pavers) | `#A3A8AE` light, `#7E838A` dark (keeps the pattern) |
+| Small props (bins, carts, signpost tips, doors, court) | `#24282B` charcoal; awnings red `#C42332`; court `#3E4247` |
+| Coloured neon | red `#E8283C` |
+Kept on purpose: Hall of Fame (white + gold landmark, gold = UI CTA, rarer looks better), Beach + Beach Gym (themed: sand, wood, blue canopies), Gem Mine, wood (benches, runway, sauna), trees and grass, white vertex-coloured meshes (lamps), textured umbrellas, Xmas decor, Pump Shop's own sign/DNA lab.
+- Tool: `MapStyle14Dec.Town()` (in `All4()`), old colours in `MS_Color`. 1,478 + 169 parts.
+- Checked at graphics 1 (`g1_town_after.jpg`): reads clean, nothing goes black.
+- Shots: `town_*_before/after.jpg`.
+
 ## Not done (judged not needed now)
 - Pro yellow foot plates and Members red frames: kept (yellow = the UI's gold action colour, red = the accent).
-- Town exteriors (gym fronts, Pump Shop, street): kept in daylight town style; cosmetic only from the street, no gameplay read.
 - Beach Gym (outdoor wood) and Gem Mine rock stay themed; only their accents follow the guide.
