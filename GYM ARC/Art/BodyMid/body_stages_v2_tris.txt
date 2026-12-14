@@ -1,0 +1,6 @@
+stage 0: 1316 tris
+stage 1: 12154 tris
+stage 2: 12188 tris
+stage 3: 12198 tris
+stage 4: 12142 tris
+stage 5: 12162 tris
