@@ -138,4 +138,5 @@ Source: [[2026-12-15 ChatGPT - why we look worse than Silver's Gym]] (sections 3
 - **Depth, not more machines:** concrete pillars, a dark brick accent wall, mirrors, thick ceiling beams, weight racks, raised platforms for the champion NPCs, clearer zone edges.
 - **Palette:** walls #26282C, accent #393B40, ceiling #11151B, equipment #202226, floor #292929, metal #777D85, gold #C49A48 (fits the late-night premium spec; the gold is the one accent).
 - **Equipment scale:** frames +30-50%, bench cushions +40%, bars +20%, advanced plates +50%, bases +20%; bevels, bolts, pins. New or rebuilt models go through the Blender skill (roblox-3d-model-from-sheet), never Part assemblies.
+- **Ask for details:** the owner's ChatGPT chat that made the comparison: https://chatgpt.com/c/6b2050e8-35c0-83ec-a211-4aa589e05c39 (Claude in Chrome). Ask for a paintover of our own screenshot plus exact layout/sizes to build to. The bodies session uses the same chat: take turns, never type at the same time.
 - Keep: the one-big-gym layout, the clear centre aisle (breathable space). Bigger frames need re-checked spacing between stations.
