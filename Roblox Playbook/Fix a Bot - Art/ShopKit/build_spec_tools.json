@@ -1,0 +1,238 @@
+{
+  "asset_set": "WORKSHOP_REPAIR_TOOLS",
+  "units": "Roblox studs",
+  "style": "Low-poly, flat shaded, chunky toy proportions",
+  "dimensions_order": ["width", "height", "length"],
+  "feature_pct_rule": "Percentages relative to the corresponding part dimension",
+  "dimension_source": "Supplied dimensions fixed; remaining dimensions, colours and counts estimated from reference sheet",
+  "mesh_rules": {
+    "max_triangles_per_part": 400,
+    "round_piece_sides": [6, 8, 10, 12],
+    "smooth_shading": false,
+    "apply_transforms": true,
+    "model_black_outlines": false,
+    "use_textures_for_micro_details": true
+  },
+  "tools": {
+    "FLOOR_JACK": {
+      "assembled_size_without_handle": [0.35, 0.30, 0.55],
+      "parts": {
+        "BASE": {
+          "shape": "Bevelled elongated chassis with raised rear pivot",
+          "size": [0.35, 0.12, 0.55],
+          "features_pct": {"bevel": 8, "rear_mount_length": 22, "front_taper_length": 15},
+          "colour": "#E52B30",
+          "triangles": 96
+        },
+        "CASTER": {
+          "count": 4,
+          "wheel_diameter": 0.085,
+          "wheel_width": 0.045,
+          "bracket_size": [0.055, 0.035, 0.055],
+          "features_pct": {"axle_diameter_of_wheel": 25, "hub_diameter_of_wheel": 45},
+          "colour": {"wheel": "#34363B", "hub": "#92979D", "bracket": "#B7BBC0"},
+          "sides": 10,
+          "triangles_each": 100
+        },
+        "LIFT_ARM": {
+          "shape": "Tapered rectangular pivot arm",
+          "size": [0.10, 0.065, 0.34],
+          "features_pct": {"tip_width": 65, "pivot_hole_diameter_of_height": 38, "bevel": 10},
+          "colour": "#A7ADB5",
+          "pivot_hole_sides": 8,
+          "triangles": 80
+        },
+        "SADDLE": {
+          "shape": "Bevelled circular lifting plate",
+          "diameter": 0.18,
+          "thickness": 0.035,
+          "features_pct": {"rim_width_of_diameter": 8, "bevel_of_thickness": 20},
+          "colour": "#44474D",
+          "sides": 12,
+          "triangles": 68
+        },
+        "PUMP_HANDLE": {
+          "shape": "Straight cylindrical rod",
+          "diameter": 0.035,
+          "length": 0.90,
+          "features_pct": {"grip_coverage": 20, "pivot_insertion": 5},
+          "colour": "#292B30",
+          "sides": 8,
+          "triangles": 28
+        },
+        "HANDLE_GRIP": {
+          "shape": "Ribbed cylindrical rubber sleeve",
+          "diameter": 0.060,
+          "length": 0.18,
+          "features_pct": {"rib_width_of_length": 12, "groove_depth_of_diameter": 5},
+          "rib_count": 5,
+          "colour": "#484B50",
+          "sides": 8,
+          "triangles": 220
+        }
+      },
+      "assembly": {"caster_positions_pct_XZ": [[-38,-38],[38,-38],[-38,38],[38,38]], "lift_arm_angle_deg": 18, "handle_angle_deg": 55}
+    },
+    "BRAKE_DISC": {
+      "diameter": 0.68,
+      "thickness": 0.05,
+      "axis": "Z",
+      "parts": {
+        "ROTOR_FACE": {
+          "count": 2,
+          "diameter": 0.68,
+          "thickness": 0.015,
+          "centre_hole_diameter": 0.14,
+          "features_pct": {"centre_hole_of_diameter": 20.59, "hub_zone_diameter": 48, "drill_hole_diameter": 2.5},
+          "drilled_hole_count_each": 20,
+          "physical_drilled_holes": 10,
+          "textured_drilled_holes": 10,
+          "textured_hub_bolt_holes": 4,
+          "drill_ring_radii": [0.235, 0.285],
+          "colour": "#B9BDC2",
+          "outer_sides": 12,
+          "hole_sides": 6,
+          "triangles_each": 376
+        },
+        "VENT_VANES_CORE": {
+          "diameter": 0.65,
+          "thickness": 0.020,
+          "vane_count": 12,
+          "vane_size_radial_tangent_axial": [0.16, 0.022, 0.020],
+          "features_pct": {"vane_radial_length_of_diameter": 24.62, "angular_spacing_deg": 30},
+          "colour": "#565960",
+          "triangles": 144
+        }
+      },
+      "stack_Z": ["ROTOR_FACE", "VENT_VANES_CORE", "ROTOR_FACE"]
+    },
+    "BRAKE_CALIPER": {
+      "assembled_size": [0.24, 0.20, 0.26],
+      "parts": {
+        "CALIPER_BODY": {
+          "shape": "Chunky bevelled C-shaped housing with mounting ears",
+          "size": [0.24, 0.175, 0.235],
+          "opening_size": [0.13, 0.065, 0.16],
+          "features_pct": {"opening_width": 54.17, "opening_height": 37.14, "bevel": 8, "ear_diameter_of_height": 28},
+          "mounting_ear_count": 2,
+          "mounting_hole_diameter": 0.028,
+          "colour": "#E62E35",
+          "hole_sides": 8,
+          "triangles": 180
+        },
+        "BOLT": {
+          "count": 2,
+          "length": 0.10,
+          "shaft_diameter": 0.025,
+          "head_across_flats": 0.040,
+          "features_pct": {"head_length": 22, "threaded_length": 78},
+          "colour": "#BBC0C5",
+          "head_sides": 6,
+          "shaft_sides": 8,
+          "triangles_each": 52
+        },
+        "BLEED_NIPPLE": {
+          "diameter": 0.030,
+          "height": 0.040,
+          "features_pct": {"hex_base_height": 40, "neck_height": 35, "tip_height": 25},
+          "colour": "#B6BCC3",
+          "sides": 6,
+          "triangles": 60
+        },
+        "PISTON": {
+          "diameter": 0.12,
+          "length": 0.07,
+          "features_pct": {"edge_bevel_of_length": 8, "recess_diameter": 65},
+          "colour": "#C1C6CC",
+          "sides": 12,
+          "triangles": 88
+        }
+      }
+    },
+    "BRAKE_PADS": {
+      "parts": {
+        "WORN_PAD": {
+          "size": [0.025, 0.16, 0.20],
+          "backing_thickness": 0.020,
+          "friction_thickness": 0.005,
+          "features_pct": {"backing_thickness": 80, "friction_thickness": 20, "friction_face_length": 90, "friction_face_height": 65},
+          "ear_count": 2,
+          "hole_count": 2,
+          "hole_diameter": 0.022,
+          "colour": {"backing": "#AD683C", "friction": "#51423A", "rust": "#754027"},
+          "hole_sides": 8,
+          "triangles": 144
+        },
+        "NEW_PAD": {
+          "size": [0.045, 0.16, 0.20],
+          "backing_thickness": 0.015,
+          "friction_thickness": 0.030,
+          "features_pct": {"backing_thickness": 33.33, "friction_thickness": 66.67, "friction_face_length": 90, "friction_face_height": 65},
+          "ear_count": 2,
+          "hole_count": 2,
+          "hole_diameter": 0.022,
+          "colour": {"backing": "#BFC3C8", "friction": "#383A3F"},
+          "hole_sides": 8,
+          "triangles": 144
+        }
+      }
+    },
+    "CALIPER_HOOK": {
+      "parts": {
+        "S_HOOK": {
+          "shape": "S-shaped swept round wire",
+          "size": [0.16, 0.32, 0.028],
+          "wire_diameter": 0.028,
+          "bend_radius": 0.060,
+          "features_pct": {"wire_diameter_of_height": 8.75, "bend_radius_of_height": 18.75},
+          "hook_count": 2,
+          "bend_segments_each": 10,
+          "colour": "#B5BBC1",
+          "sides": 8,
+          "triangles": 352
+        }
+      }
+    },
+    "BRAKE_LEVER": {
+      "assembled_length": 0.40,
+      "parts": {
+        "LEVER_SHAFT": {"size": [0.045, 0.065, 0.35], "shape": "Tapered lever with pivot eye", "pivot_hole_diameter": 0.025, "features_pct": {"pivot_eye_height": 100, "shaft_tip_height": 50, "hole_diameter_of_height": 38.46}, "colour": "#A6ACB3", "hole_sides": 8, "triangles": 92},
+        "BALL_KNOB": {"diameter": 0.14, "shaft_overlap": 0.02, "features_pct": {"insertion_depth_of_diameter": 14.29}, "colour": "#F32D36", "sides": 12, "latitude_segments": 6, "triangles": 120}
+      }
+    },
+    "MOTOR": {
+      "axis": "Z",
+      "parts": {
+        "HOUSING_FINNED": {"diameter": 0.82, "length": 0.28, "core_diameter": 0.70, "bearing_seat_diameter": 0.38, "fin_count": 12, "fin_size_radial_tangent_axial": [0.06, 0.035, 0.23], "foot_count": 2, "foot_size": [0.15, 0.06, 0.20], "features_pct": {"core_diameter": 85.37, "fin_height_of_diameter": 7.32, "fin_length": 82.14, "bearing_seat_diameter": 46.34}, "colour": {"body": "#777C83", "fins": "#92979D", "interior": "#414449"}, "sides": 12, "triangles": 320},
+        "COVER_PLATE": {"diameter_including_ears": 0.88, "main_disc_diameter": 0.75, "thickness": 0.06, "bolt_ear_count": 4, "ear_diameter": 0.14, "bolt_circle_diameter": 0.74, "bolt_hole_diameter": 0.045, "features_pct": {"main_disc_diameter": 85.23, "ear_diameter": 15.91, "bolt_circle_diameter": 84.09, "edge_bevel_of_thickness": 15}, "colour": "#A9AEB5", "sides": 12, "hole_sides": 6, "triangles": 280},
+        "COVER_BOLT": {"count": 4, "length": 0.09, "shaft_diameter": 0.040, "head_across_flats": 0.065, "features_pct": {"head_length": 25, "threaded_length": 75}, "colour": "#BFC4C9", "head_sides": 6, "shaft_sides": 8, "triangles_each": 52},
+        "GASKET_RING": {"diameter_including_ears": 0.86, "main_ring_diameter": 0.75, "inner_diameter": 0.60, "thickness": 0.02, "bolt_hole_count": 4, "bolt_hole_diameter": 0.048, "bolt_circle_diameter": 0.74, "ear_diameter": 0.12, "features_pct": {"inner_diameter": 69.77, "main_ring_diameter": 87.21, "ear_diameter": 13.95, "bolt_hole_diameter": 5.58}, "colour": "#EF8733", "sides": 12, "hole_sides": 6, "triangles": 288},
+        "BALL_BEARING_WORN": {"outer_diameter": 0.38, "bore_diameter": 0.16, "thickness": 0.075, "ball_count": 10, "ball_diameter": 0.065, "ball_pitch_diameter": 0.27, "race_radial_width": 0.025, "features_pct": {"bore_diameter": 42.11, "ball_diameter": 17.11, "ball_pitch_diameter": 71.05, "race_width_of_outer_diameter": 6.58}, "colour": {"outer_race": "#675044", "inner_race": "#80573E", "balls": "#AB7142", "rust": "#934D2A"}, "race_sides": 10, "ball_sides": 6, "ball_latitude_segments": 3, "triangles": 400},
+        "BALL_BEARING_NEW": {"outer_diameter": 0.38, "bore_diameter": 0.16, "thickness": 0.075, "ball_count": 10, "ball_diameter": 0.065, "ball_pitch_diameter": 0.27, "race_radial_width": 0.025, "features_pct": {"bore_diameter": 42.11, "ball_diameter": 17.11, "ball_pitch_diameter": 71.05, "race_width_of_outer_diameter": 6.58}, "colour": {"outer_race": "#929BA4", "inner_race": "#B9C2CB", "balls": "#DFE5EA"}, "race_sides": 10, "ball_sides": 6, "ball_latitude_segments": 3, "triangles": 400},
+        "DRAIN_PLUG": {"shape": "Hex-head plug", "across_flats": 0.11, "head_outer_diameter": 0.127, "length": 0.085, "shaft_diameter": 0.065, "features_pct": {"head_length": 40, "shaft_length": 60}, "colour": "#92999F", "head_sides": 6, "shaft_sides": 8, "triangles": 56},
+        "WASHER": {"outer_diameter": 0.12, "inner_diameter": 0.067, "thickness": 0.012, "features_pct": {"inner_diameter": 55.83, "thickness_of_outer_diameter": 10}, "colour": "#BCC2C8", "sides": 12, "triangles": 96},
+        "FILL_CAP": {"diameter": 0.16, "height": 0.085, "shaft_diameter": 0.09, "rib_count": 12, "rib_depth": 0.008, "features_pct": {"grip_height": 70, "shaft_height": 30, "rib_depth_of_diameter": 5}, "colour": "#FFD323", "sides": 12, "triangles": 216}
+      },
+      "assembly": {"front_stack_outward": ["BEARING_SEAT", "BALL_BEARING", "GASKET_RING", "COVER_PLATE", "COVER_BOLT"], "bearing_installed_count": 1, "bearing_variants": ["WORN", "NEW"], "fill_cap_position": "Top", "drain_plug_position": "Lower rear", "washer_position": "Under drain plug head"}
+    },
+    "OIL_PAN": {
+      "parts": {
+        "PAN_BODY": {"diameter": 0.62, "height": 0.10, "inner_diameter": 0.55, "base_thickness": 0.020, "rim_thickness": 0.015, "features_pct": {"inner_diameter": 88.71, "base_height": 20, "rim_height": 15}, "colour": {"body": "#292B2F", "interior": "#404247", "rim": "#56595E"}, "sides": 12, "triangles": 144},
+        "SPOUT": {"shape": "Open tapered pouring channel", "size": [0.10, 0.035, 0.13], "overlap": 0.035, "features_pct": {"tip_width": 55, "channel_width": 70, "wall_height": 85}, "colour": "#303237", "triangles": 40}
+      }
+    },
+    "OIL_CAN": {
+      "assembled_size": [0.16, 0.26, 0.40],
+      "parts": {
+        "CAN_BODY": {"shape": "Squat cylindrical reservoir with tapered shoulder", "size": [0.16, 0.145, 0.16], "neck_diameter": 0.060, "features_pct": {"reservoir_height": 65, "shoulder_height": 20, "neck_height": 15, "neck_diameter_of_width": 37.5}, "colour": "#FFD21B", "sides": 12, "triangles": 116},
+        "HANDLE": {"shape": "Squared C-shaped grip", "size": [0.025, 0.115, 0.065], "features_pct": {"grip_thickness_of_height": 18, "corner_bevel": 12}, "colour": "#414449", "triangles": 64},
+        "SPOUT": {"shape": "Bent hollow metal tube with hex connector", "length": 0.23, "diameter": 0.022, "tip_diameter": 0.016, "connector_diameter": 0.045, "features_pct": {"connector_length": 15, "angled_section_length": 70, "tip_length": 15, "tip_diameter": 72.73}, "bend_angle_deg": 28, "bend_count": 2, "colour": "#BFC5CB", "tube_sides": 8, "connector_sides": 6, "triangles": 148}
+      }
+    },
+    "PARTS_TRAY": {
+      "parts": {
+        "MAGNETIC_TRAY": {"shape": "Shallow circular bowl with rolled rim", "diameter": 0.55, "height": 0.06, "inner_diameter": 0.49, "base_thickness": 0.015, "rim_thickness": 0.012, "features_pct": {"inner_diameter": 89.09, "base_height": 25, "rim_height": 20, "magnet_diameter": 60}, "magnet_count": 1, "colour": {"outer": "#45484D", "interior": "#92969C", "rim": "#747980", "magnet": "#292B30"}, "sides": 12, "triangles": 192}
+      }
+    }
+  }
+}

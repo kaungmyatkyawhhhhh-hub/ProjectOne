@@ -1,0 +1,43 @@
+{
+ "RightWheel": {
+  "tris": 744,
+  "size_roblox": [
+   0.44,
+   1.004,
+   1.004
+  ]
+ },
+ "SpentBattery": {
+  "tris": 1252,
+  "size_roblox": [
+   0.96,
+   0.61,
+   1.5
+  ]
+ },
+ "ServiceHatch": {
+  "tris": 872,
+  "size_roblox": [
+   0.106,
+   0.67,
+   1.68
+  ]
+ },
+ "Carriage": {
+  "tris": 848,
+  "size_roblox": [
+   1.9,
+   0.305,
+   1.43
+  ]
+ },
+ "LeftWheel": {
+  "tris": 744,
+  "size_roblox": [
+   0.44,
+   1.004,
+   1.004
+  ]
+ },
+ "_total_tris": 4460
+}

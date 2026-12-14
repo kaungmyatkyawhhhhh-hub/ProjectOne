@@ -1,0 +1,1173 @@
+{
+  "specification": "DELIVERY ROBOT - SERVICE PARTS",
+  "version": "1.0",
+  "target_engine": "Roblox Studio",
+  "units": "studs",
+  "reference": "Delivery Robot Service Parts exploded-view sheet",
+  "measurement_accuracy": {
+    "overall_dimensions": "Exact user-supplied dimensions",
+    "individual_components": "Estimated proportions from the illustrated reference sheet, adjusted for practical 3D assembly",
+    "triangle_counts": "Maximum planned allocations, not measured exported mesh counts",
+    "dimension_precision": 0.001
+  },
+  "coordinate_system": {
+    "X": "Length or horizontal width",
+    "Y": "Vertical height",
+    "Z": "Depth or front-facing direction",
+    "positive_Y": "Up",
+    "positive_Z": "Front",
+    "origin": "Center of each assembled service part",
+    "size_order": ["X", "Y", "Z"],
+    "position_order": ["X", "Y", "Z"],
+    "rotation_order": ["X", "Y", "Z"],
+    "rotation_units": "degrees",
+    "percentage_definition": "Feature bounding-box dimensions divided by the corresponding assembled parent dimensions, multiplied by 100",
+    "percentage_rounding": 1
+  },
+  "global_modeling_rules": {
+    "style": "Chunky kid-friendly Roblox low-poly industrial toy",
+    "flat_shading": true,
+    "minimum_radial_sides": 6,
+    "maximum_radial_sides": 12,
+    "preferred_radial_sides": 8,
+    "maximum_bevel_segments": 1,
+    "default_bevel_studs": 0.012,
+    "maximum_colours_per_component": 4,
+    "black_outline_geometry": false,
+    "painted_mechanical_details": false,
+    "model_recesses_as_geometry": true,
+    "model_tread_as_geometry": true,
+    "model_fasteners_as_geometry": true,
+    "model_vents_as_geometry": true,
+    "remove_hidden_internal_faces": true,
+    "apply_transforms_before_export": true,
+    "triangle_budget_per_service_part": 600,
+    "total_triangle_budget": 3000
+  },
+  "parts": [
+    {
+      "id": "SERVICE_WHEEL",
+      "name": "WHEEL",
+      "assembled_size_studs": [0.47, 1.03, 1.03],
+      "diameter_studs": 1.03,
+      "width_studs": 0.47,
+      "outer_radius_studs": 0.515,
+      "axle_axis": "X",
+      "front_face_direction": "+X",
+      "triangle_budget": 600,
+      "planned_triangles": 592,
+      "counts": {
+        "tyres": 1,
+        "tread_blocks": 12,
+        "sidewall_lips": 2,
+        "rims": 1,
+        "spokes": 4,
+        "hub_caps": 1,
+        "lug_nuts": 4,
+        "central_hubs": 1
+      },
+      "components": [
+        {
+          "id": "TYRE",
+          "name": "Black rubber tyre",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 1,
+          "shape": "Hollow lathed rubber tyre with integrated sidewall lips",
+          "size_studs": [0.44, 0.92, 0.92],
+          "size_percent_of_parent": [93.6, 89.3, 89.3],
+          "position_studs": [0, 0, 0],
+          "outer_radius_studs": 0.46,
+          "inner_radius_studs": 0.32,
+          "radial_wall_thickness_studs": 0.14,
+          "radial_sides": 12,
+          "lathe_profile_format": ["X", "radius"],
+          "lathe_profile_studs": [
+            [-0.22, 0.32],
+            [-0.22, 0.425],
+            [-0.17, 0.46],
+            [0.17, 0.46],
+            [0.22, 0.425],
+            [0.22, 0.32]
+          ],
+          "close_profile": true,
+          "sidewall_lips": {
+            "quantity": 2,
+            "integrated_into_lathe_profile": true,
+            "outer_radius_studs": 0.425,
+            "inner_radius_studs": 0.32,
+            "axial_depth_studs": 0.05,
+            "outer_diameter_percent_of_wheel": 82.5
+          },
+          "colours": {
+            "main_rubber": "#25282C",
+            "sidewall": "#34383D",
+            "inner_rubber": "#191B1E"
+          },
+          "roblox_material": "Rubber",
+          "triangles": 144
+        },
+        {
+          "id": "TREAD_BLOCK",
+          "name": "Chunky tyre tread block",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 12,
+          "shape": "Trapezoidal annular-sector block",
+          "size_studs": [0.43, 0.073, 0.22],
+          "size_percent_of_parent": [91.5, 7.1, 21.4],
+          "local_size_axes": ["axial", "radial", "tangential"],
+          "inner_radius_studs": 0.442,
+          "outer_radius_studs": 0.515,
+          "visible_tread_height_studs": 0.055,
+          "embedded_overlap_studs": 0.018,
+          "angular_width_degrees": 24,
+          "angular_spacing_degrees": 30,
+          "gap_degrees": 6,
+          "placement": {
+            "axis": "X",
+            "center_X_studs": 0,
+            "center_radius_studs": 0.4785,
+            "angles_degrees": [
+              0, 30, 60, 90, 120, 150,
+              180, 210, 240, 270, 300, 330
+            ],
+            "position_formula": "[0, radius*cos(angle), radius*sin(angle)]",
+            "orientation_formula": "Rotate each tread block about X by its placement angle",
+            "maximum_vertex_radius_studs": 0.515
+          },
+          "colours": {
+            "tread_face": "#303338",
+            "tread_side": "#23262A"
+          },
+          "roblox_material": "Rubber",
+          "triangles_per_instance": 12,
+          "triangles": 144
+        },
+        {
+          "id": "STEEL_RIM",
+          "name": "Steel rim outer barrel",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 1,
+          "shape": "Hollow cylindrical ring",
+          "size_studs": [0.32, 0.66, 0.66],
+          "size_percent_of_parent": [68.1, 64.1, 64.1],
+          "position_studs": [0, 0, 0],
+          "outer_radius_studs": 0.33,
+          "inner_radius_studs": 0.275,
+          "radial_thickness_studs": 0.055,
+          "radial_sides": 12,
+          "tyre_overlap_studs": 0.01,
+          "lathe_profile_studs": [
+            [-0.16, 0.275],
+            [-0.16, 0.33],
+            [0.16, 0.33],
+            [0.16, 0.275]
+          ],
+          "close_profile": true,
+          "colours": {
+            "front_lip": "#C5CDD2",
+            "barrel": "#959FA8",
+            "inner_wall": "#6E7982"
+          },
+          "roblox_material": "Metal",
+          "triangles": 96
+        },
+        {
+          "id": "RIM_SPOKE",
+          "name": "Chunky steel spoke",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 4,
+          "shape": "Tapered rectangular prism",
+          "size_studs": [0.12, 0.22, 0.095],
+          "size_percent_of_parent": [25.5, 21.4, 9.2],
+          "inner_radius_studs": 0.105,
+          "outer_radius_studs": 0.325,
+          "inner_width_studs": 0.105,
+          "outer_width_studs": 0.085,
+          "placement": {
+            "axis": "X",
+            "center_X_studs": 0.1,
+            "center_radius_studs": 0.215,
+            "angles_degrees": [0, 90, 180, 270],
+            "positions_studs": [
+              [0.1, 0.215, 0],
+              [0.1, 0, 0.215],
+              [0.1, -0.215, 0],
+              [0.1, 0, -0.215]
+            ]
+          },
+          "rim_overlap_studs": 0.05,
+          "colours": {
+            "front_face": "#BFC8CF",
+            "side_faces": "#89949E"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 12,
+          "triangles": 48
+        },
+        {
+          "id": "CENTRAL_HUB",
+          "name": "Central mounting hub",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 1,
+          "shape": "Low-poly solid cylinder",
+          "size_studs": [0.36, 0.38, 0.38],
+          "size_percent_of_parent": [76.6, 36.9, 36.9],
+          "position_studs": [0.025, 0, 0],
+          "radius_studs": 0.19,
+          "radial_sides": 10,
+          "axis": "X",
+          "colours": {
+            "main": "#838E96",
+            "front": "#A2ADB5"
+          },
+          "roblox_material": "Metal",
+          "triangles": 40
+        },
+        {
+          "id": "HUB_CAP",
+          "name": "Center hub cap",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 1,
+          "shape": "Flattened beveled cylinder",
+          "size_studs": [0.04, 0.234, 0.234],
+          "size_percent_of_parent": [8.5, 22.7, 22.7],
+          "position_studs": [0.215, 0, 0],
+          "radius_studs": 0.117,
+          "radial_sides": 8,
+          "bevel_studs": 0.008,
+          "axis": "X",
+          "hub_overlap_studs": 0.01,
+          "colours": {
+            "front": "#D0D7DB",
+            "bevel": "#B7C0C7",
+            "side": "#8C969F"
+          },
+          "roblox_material": "Metal",
+          "triangles": 40
+        },
+        {
+          "id": "LUG_NUT",
+          "name": "Hexagonal lug nut",
+          "parent": "SERVICE_WHEEL",
+          "quantity": 4,
+          "shape": "Hexagonal prism",
+          "size_studs": [0.045, 0.064, 0.064],
+          "size_percent_of_parent": [9.6, 6.2, 6.2],
+          "across_corners_studs": 0.064,
+          "across_flats_studs": 0.0554,
+          "radial_sides": 6,
+          "bolt_circle_diameter_studs": 0.29,
+          "bolt_circle_radius_studs": 0.145,
+          "placement": {
+            "axis": "X",
+            "center_X_studs": 0.2025,
+            "angles_degrees": [45, 135, 225, 315],
+            "positions_studs": [
+              [0.2025, 0.1025, 0.1025],
+              [0.2025, -0.1025, 0.1025],
+              [0.2025, -0.1025, -0.1025],
+              [0.2025, 0.1025, -0.1025]
+            ]
+          },
+          "colours": {
+            "front": "#DCE1E4",
+            "side": "#919CA5"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 20,
+          "triangles": 80
+        }
+      ],
+      "assembly_order": [
+        "Mount CENTRAL_HUB inside STEEL_RIM",
+        "Connect four RIM_SPOKE pieces between the central hub and rim",
+        "Fit STEEL_RIM inside TYRE",
+        "Attach twelve TREAD_BLOCK pieces around TYRE",
+        "Attach four LUG_NUT pieces to CENTRAL_HUB",
+        "Attach HUB_CAP to the outward center face"
+      ],
+      "roblox_setup": {
+        "pivot_studs": [0, 0, 0],
+        "rotation_axis": "X",
+        "collision_shape": "Cylinder",
+        "collision_size_studs": [0.47, 1.03, 1.03],
+        "separate_visual_mesh_from_collision": true
+      }
+    },
+    {
+      "id": "SERVICE_BATTERY",
+      "name": "BATTERY PACK",
+      "assembled_size_without_handle_studs": [1.5, 0.6, 0.96],
+      "assembled_size_with_handle_studs": [1.5, 0.78, 0.96],
+      "width_studs": 0.96,
+      "length_studs": 1.5,
+      "height_without_handle_studs": 0.6,
+      "front_face_direction": "+Z",
+      "percentage_reference_size_studs": [1.5, 0.6, 0.96],
+      "triangle_budget": 600,
+      "planned_triangles": 584,
+      "counts": {
+        "cases": 1,
+        "lids": 1,
+        "carry_handles": 1,
+        "positive_terminals": 1,
+        "negative_terminals": 1,
+        "corner_bumpers": 4,
+        "vent_slots": 3,
+        "charge_meter_frames": 1,
+        "charge_meter_bars": 4,
+        "lid_fastener_recesses": 4
+      },
+      "components": [
+        {
+          "id": "BATTERY_CASE",
+          "name": "Rugged dark-grey battery case",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "Hollow chamfered rectangular box",
+          "size_studs": [1.42, 0.43, 0.88],
+          "size_percent_of_parent": [94.7, 71.7, 91.7],
+          "position_studs": [0, -0.065, 0],
+          "wall_thickness_studs": 0.045,
+          "bottom_thickness_studs": 0.055,
+          "corner_chamfer_studs": 0.025,
+          "top_opening_studs": [1.33, 0.79],
+          "colours": {
+            "main_case": "#3B3E43",
+            "front_face": "#45494E",
+            "chamfer": "#555A60",
+            "interior": "#24272B"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 144,
+          "features": [
+            {
+              "name": "VENT_SLOT",
+              "quantity": 3,
+              "shape": "Horizontal rectangular recessed slot",
+              "size_studs": [0.33, 0.035, 0.025],
+              "size_percent_of_parent": [22.0, 5.8, 2.6],
+              "size_percent_of_case": [23.2, 8.1, 2.8],
+              "positions_relative_to_battery_studs": [
+                [-0.35, 0.04, 0.4275],
+                [-0.35, -0.035, 0.4275],
+                [-0.35, -0.11, 0.4275]
+              ],
+              "vertical_spacing_studs": 0.075,
+              "corner_chamfer_studs": 0.008,
+              "colour": "#17191C",
+              "geometry": "Recessed into front case wall",
+              "additional_triangles": 0,
+              "triangle_cost_included_in": "BATTERY_CASE"
+            }
+          ]
+        },
+        {
+          "id": "BATTERY_LID",
+          "name": "Lid cover",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "Chamfered rectangular slab",
+          "size_studs": [1.46, 0.08, 0.92],
+          "size_percent_of_parent": [97.3, 13.3, 95.8],
+          "position_studs": [0, 0.15, 0],
+          "corner_chamfer_studs": 0.025,
+          "case_overlap_studs": 0.04,
+          "colours": {
+            "top": "#60656C",
+            "side": "#41454A",
+            "chamfer": "#747A80"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 48,
+          "features": [
+            {
+              "name": "LID_FASTENER_RECESS",
+              "quantity": 4,
+              "shape": "Shallow hexagonal recess",
+              "diameter_studs": 0.065,
+              "depth_studs": 0.012,
+              "size_studs": [0.065, 0.012, 0.065],
+              "size_percent_of_parent": [4.3, 2.0, 6.8],
+              "size_percent_of_lid": [4.5, 15.0, 7.1],
+              "radial_sides": 6,
+              "positions_relative_to_battery_studs": [
+                [-0.58, 0.184, -0.34],
+                [-0.58, 0.184, 0.34],
+                [0.58, 0.184, -0.34],
+                [0.58, 0.184, 0.34]
+              ],
+              "colour": "#292C30",
+              "triangle_cost_included_in": "BATTERY_LID"
+            }
+          ]
+        },
+        {
+          "id": "BATTERY_HANDLE",
+          "name": "Carry handle",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "One-piece chunky inverted U-shaped handle",
+          "size_studs": [0.72, 0.31, 0.16],
+          "size_percent_of_parent": [48.0, 51.7, 16.7],
+          "position_studs": [0, 0.325, -0.13],
+          "inner_opening_studs": [0.52, 0.2],
+          "grip_thickness_studs": 0.11,
+          "leg_width_studs": 0.1,
+          "corner_chamfer_studs": 0.025,
+          "lid_overlap_studs": 0.02,
+          "colours": {
+            "main": "#303338",
+            "grip_face": "#41454A",
+            "bevel": "#555A60"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 60
+        },
+        {
+          "id": "POSITIVE_TERMINAL",
+          "name": "Red positive terminal post",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "Stepped cylindrical terminal post",
+          "size_studs": [0.18, 0.12, 0.18],
+          "size_percent_of_parent": [12.0, 20.0, 18.8],
+          "position_studs": [-0.53, 0.24, 0.21],
+          "axis": "Y",
+          "radial_sides": 8,
+          "base_radius_studs": 0.09,
+          "post_radius_studs": 0.065,
+          "base_height_studs": 0.035,
+          "post_height_studs": 0.085,
+          "lid_overlap_studs": 0.01,
+          "colours": {
+            "main": "#E7383C",
+            "top": "#FF5356",
+            "base": "#AE2429"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 40
+        },
+        {
+          "id": "NEGATIVE_TERMINAL",
+          "name": "Black negative terminal post",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "Stepped cylindrical terminal post",
+          "size_studs": [0.18, 0.12, 0.18],
+          "size_percent_of_parent": [12.0, 20.0, 18.8],
+          "position_studs": [0.53, 0.24, 0.21],
+          "axis": "Y",
+          "radial_sides": 8,
+          "base_radius_studs": 0.09,
+          "post_radius_studs": 0.065,
+          "base_height_studs": 0.035,
+          "post_height_studs": 0.085,
+          "lid_overlap_studs": 0.01,
+          "colours": {
+            "main": "#25282C",
+            "top": "#42464C",
+            "base": "#17191C"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 40
+        },
+        {
+          "id": "TERMINAL_SYMBOLS",
+          "name": "Raised positive and negative symbols",
+          "parent": "SERVICE_BATTERY",
+          "shape": "Thin rectangular raised bars",
+          "colour": "#F4F6F7",
+          "positive_symbol": {
+            "quantity": 2,
+            "horizontal_bar_size_studs": [0.075, 0.018, 0.004],
+            "horizontal_bar_size_percent_of_parent": [5.0, 3.0, 0.4],
+            "vertical_bar_size_studs": [0.018, 0.07, 0.004],
+            "vertical_bar_size_percent_of_parent": [1.2, 11.7, 0.4],
+            "position_studs": [-0.53, 0.257, 0.275]
+          },
+          "negative_symbol": {
+            "quantity": 1,
+            "size_studs": [0.075, 0.018, 0.004],
+            "size_percent_of_parent": [5.0, 3.0, 0.4],
+            "position_studs": [0.53, 0.257, 0.275]
+          },
+          "triangles": 36
+        },
+        {
+          "id": "CORNER_BUMPER",
+          "name": "Orange protective corner bumper",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 4,
+          "shape": "L-shaped protective corner shell with bottom wrap",
+          "size_studs": [0.18, 0.47, 0.18],
+          "size_percent_of_parent": [12.0, 78.3, 18.8],
+          "wall_thickness_studs": 0.055,
+          "bottom_wrap_thickness_studs": 0.06,
+          "corner_chamfer_studs": 0.025,
+          "positions_studs": [
+            [-0.66, -0.065, -0.39],
+            [-0.66, -0.065, 0.39],
+            [0.66, -0.065, -0.39],
+            [0.66, -0.065, 0.39]
+          ],
+          "rotation_Y_degrees": [180, 270, 90, 0],
+          "colours": {
+            "main": "#F58B28",
+            "front": "#FFAA42",
+            "side": "#CF641B"
+          },
+          "roblox_material": "Rubber",
+          "triangles_per_instance": 32,
+          "triangles": 128
+        },
+        {
+          "id": "CHARGE_METER_FRAME",
+          "name": "Battery charge meter housing",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 1,
+          "shape": "Hollow chamfered rectangular frame",
+          "size_studs": [0.45, 0.18, 0.024],
+          "size_percent_of_parent": [30.0, 30.0, 2.5],
+          "position_studs": [0.32, -0.04, 0.45],
+          "inner_opening_studs": [0.37, 0.12],
+          "horizontal_border_studs": 0.04,
+          "vertical_border_studs": 0.03,
+          "corner_chamfer_studs": 0.015,
+          "colours": {
+            "frame": "#727C83",
+            "inner_wall": "#1D2024",
+            "bevel": "#929BA2"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 40
+        },
+        {
+          "id": "CHARGE_METER_BAR",
+          "name": "Green battery charge segment",
+          "parent": "SERVICE_BATTERY",
+          "quantity": 4,
+          "shape": "Rectangular illuminated segment",
+          "size_studs": [0.08, 0.1, 0.012],
+          "size_percent_of_parent": [5.3, 16.7, 1.3],
+          "size_percent_of_meter_frame": [17.8, 55.6, 50.0],
+          "gap_studs": 0.012,
+          "positions_studs": [
+            [0.182, -0.04, 0.45],
+            [0.274, -0.04, 0.45],
+            [0.366, -0.04, 0.45],
+            [0.458, -0.04, 0.45]
+          ],
+          "colours": {
+            "charged": "#80FF32",
+            "discharged": "#253B20"
+          },
+          "roblox_material": "Neon",
+          "triangles_per_instance": 12,
+          "triangles": 48
+        }
+      ],
+      "assembly_order": [
+        "Install four CORNER_BUMPER pieces around BATTERY_CASE",
+        "Install CHARGE_METER_FRAME on front case wall",
+        "Install four CHARGE_METER_BAR pieces inside meter frame",
+        "Fit BATTERY_LID over BATTERY_CASE",
+        "Install POSITIVE_TERMINAL and NEGATIVE_TERMINAL",
+        "Attach TERMINAL_SYMBOLS",
+        "Install BATTERY_HANDLE on the top lid"
+      ],
+      "roblox_setup": {
+        "pivot_studs": [0, 0, 0],
+        "carry_attachment_studs": [0, 0.445, -0.13],
+        "collision_shape": "Box",
+        "collision_size_studs": [1.5, 0.6, 0.96],
+        "individually_controlled_meter_bars": true,
+        "meter_states": {
+          "empty": 0,
+          "quarter": 1,
+          "half": 2,
+          "three_quarters": 3,
+          "full": 4
+        }
+      }
+    },
+    {
+      "id": "SERVICE_HATCH",
+      "name": "SERVICE HATCH",
+      "assembled_size_studs": [1.68, 0.67, 0.1],
+      "length_studs": 1.68,
+      "height_studs": 0.67,
+      "thickness_studs": 0.1,
+      "front_face_direction": "+Z",
+      "triangle_budget": 600,
+      "planned_triangles": 560,
+      "counts": {
+        "hatch_panels": 1,
+        "hinge_assemblies": 2,
+        "knuckles_per_hinge": 3,
+        "total_hinge_knuckles": 6,
+        "hinge_pins": 2,
+        "screws": 4,
+        "recessed_handles": 1,
+        "warning_stickers": 1
+      },
+      "components": [
+        {
+          "id": "HATCH_PANEL",
+          "name": "Teal service hatch panel",
+          "parent": "SERVICE_HATCH",
+          "quantity": 1,
+          "shape": "Chamfered rectangular panel with actual recessed handle opening",
+          "size_studs": [1.68, 0.6, 0.072],
+          "size_percent_of_parent": [100.0, 89.6, 72.0],
+          "position_studs": [0, -0.035, -0.008],
+          "corner_chamfer_studs": 0.028,
+          "edge_bevel_studs": 0.008,
+          "handle_cutout_size_studs": [0.43, 0.135, 0.055],
+          "handle_cutout_size_percent_of_parent": [25.6, 20.1, 55.0],
+          "handle_cutout_position_studs": [0, -0.025, 0.0005],
+          "screw_hole_diameter_studs": 0.056,
+          "screw_hole_sides": 6,
+          "screw_hole_positions_studs": [
+            [-0.7, 0.19, -0.008],
+            [0.7, 0.19, -0.008],
+            [-0.7, -0.25, -0.008],
+            [0.7, -0.25, -0.008]
+          ],
+          "colours": {
+            "front": "#399DA7",
+            "edge": "#287C88",
+            "bevel": "#51B5BE",
+            "rear": "#246672"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 144
+        },
+        {
+          "id": "HATCH_HINGE",
+          "name": "Three-knuckle barrel hinge",
+          "parent": "SERVICE_HATCH",
+          "quantity": 2,
+          "shape": "Segmented cylinder hinge with mounting leaf",
+          "size_studs": [0.32, 0.13, 0.09],
+          "size_percent_of_parent": [19.0, 19.4, 90.0],
+          "positions_studs": [
+            [-0.49, 0.27, 0],
+            [0.49, 0.27, 0]
+          ],
+          "axis": "X",
+          "knuckle_radius_studs": 0.045,
+          "knuckle_diameter_studs": 0.09,
+          "knuckle_count": 3,
+          "knuckle_length_studs": 0.1,
+          "knuckle_gap_studs": 0.01,
+          "knuckle_radial_sides": 8,
+          "knuckle_center_Y_studs": 0.29,
+          "knuckle_offsets_relative_to_hinge_studs": [
+            [-0.11, 0.02, 0],
+            [0, 0.02, 0],
+            [0.11, 0.02, 0]
+          ],
+          "hinge_pin": {
+            "quantity_per_hinge": 1,
+            "radius_studs": 0.018,
+            "length_studs": 0.32,
+            "size_studs": [0.32, 0.036, 0.036],
+            "size_percent_of_parent": [19.0, 5.4, 36.0],
+            "radial_sides": 6,
+            "colour": "#59656D",
+            "geometry": "Visible end faces and exposed sections between knuckles"
+          },
+          "mounting_leaf": {
+            "size_studs": [0.32, 0.055, 0.018],
+            "size_percent_of_parent": [19.0, 8.2, 18.0],
+            "position_relative_to_hinge_studs": [0, -0.0375, -0.025],
+            "colour": "#8D989F"
+          },
+          "colours": {
+            "main": "#A7B2BA",
+            "highlight": "#D2DADF",
+            "recess": "#5D6972"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 84,
+          "triangles": 168
+        },
+        {
+          "id": "HATCH_SCREW",
+          "name": "Cross-head panel screw",
+          "parent": "SERVICE_HATCH",
+          "quantity": 4,
+          "shape": "Low-poly stepped screw with recessed cross head",
+          "size_studs": [0.068, 0.068, 0.044],
+          "size_percent_of_parent": [4.0, 10.1, 44.0],
+          "positions_studs": [
+            [-0.7, 0.19, 0.023],
+            [0.7, 0.19, 0.023],
+            [-0.7, -0.25, 0.023],
+            [0.7, -0.25, 0.023]
+          ],
+          "axis": "Z",
+          "head_diameter_studs": 0.068,
+          "head_thickness_studs": 0.016,
+          "shaft_diameter_studs": 0.035,
+          "shaft_length_studs": 0.028,
+          "radial_sides": 8,
+          "cross_recess": {
+            "length_studs": 0.04,
+            "width_studs": 0.01,
+            "depth_studs": 0.006,
+            "length_percent_of_head_diameter": 58.8,
+            "width_percent_of_head_diameter": 14.7,
+            "colour": "#46515A"
+          },
+          "thread_geometry": "Omit concealed helical threading",
+          "colours": {
+            "head": "#C7D0D6",
+            "shaft": "#8F9AA2"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 40,
+          "triangles": 160
+        },
+        {
+          "id": "RECESSED_HANDLE",
+          "name": "Recessed pull handle",
+          "parent": "SERVICE_HATCH",
+          "quantity": 1,
+          "shape": "Rectangular recessed pull cup with beveled border",
+          "size_studs": [0.47, 0.17, 0.06],
+          "size_percent_of_parent": [28.0, 25.4, 60.0],
+          "position_studs": [0, -0.025, -0.005],
+          "opening_size_studs": [0.37, 0.105],
+          "recess_depth_studs": 0.045,
+          "border_X_thickness_studs": 0.05,
+          "border_Y_thickness_studs": 0.0325,
+          "corner_chamfer_studs": 0.015,
+          "colours": {
+            "border": "#B1BCC4",
+            "inner_wall": "#747F88",
+            "recess_floor": "#444D55",
+            "lower_grip": "#D0D7DC"
+          },
+          "roblox_material": "Metal",
+          "triangles": 64
+        },
+        {
+          "id": "WARNING_STICKER",
+          "name": "Yellow warning label",
+          "parent": "SERVICE_HATCH",
+          "quantity": 1,
+          "shape": "Thin rectangular label",
+          "size_studs": [0.22, 0.19, 0.004],
+          "size_percent_of_parent": [13.1, 28.4, 4.0],
+          "position_studs": [0.54, -0.065, 0.03],
+          "colour": "#FFD83D",
+          "roblox_material": "SmoothPlastic",
+          "triangles": 12
+        },
+        {
+          "id": "WARNING_SYMBOL",
+          "name": "Black triangular warning icon",
+          "parent": "SERVICE_HATCH",
+          "quantity": 1,
+          "shape": "Flat triangle outline and exclamation mark",
+          "size_studs": [0.145, 0.135, 0.002],
+          "size_percent_of_parent": [8.6, 20.1, 2.0],
+          "size_percent_of_sticker": [65.9, 71.1, 50.0],
+          "position_studs": [0.54, -0.065, 0.033],
+          "colour": "#242629",
+          "triangles": 12
+        }
+      ],
+      "assembly_order": [
+        "Insert RECESSED_HANDLE into HATCH_PANEL",
+        "Mount two HATCH_HINGE assemblies along upper edge",
+        "Insert four HATCH_SCREW pieces into the panel corner holes",
+        "Attach WARNING_STICKER to the right-hand side",
+        "Attach WARNING_SYMBOL onto the sticker"
+      ],
+      "roblox_setup": {
+        "pivot_type": "Hinge axis",
+        "pivot_studs": [0, 0.29, 0],
+        "rotation_axis": "X",
+        "closed_angle_degrees": 0,
+        "open_angle_degrees": -105,
+        "collision_shape": "Box",
+        "collision_size_studs": [1.68, 0.6, 0.072],
+        "animate_hatch_separately": true
+      }
+    },
+    {
+      "id": "SERVICE_CARGO_CARRIAGE",
+      "name": "CARGO CARRIAGE",
+      "assembled_size_studs": [1.9, 0.3, 1.43],
+      "length_studs": 1.9,
+      "height_studs": 0.3,
+      "width_studs": 1.43,
+      "triangle_budget": 600,
+      "planned_triangles": 368,
+      "counts": {
+        "tray_bases": 1,
+        "side_rails": 2,
+        "tie_down_hooks": 4,
+        "hooks_per_rail": 2
+      },
+      "components": [
+        {
+          "id": "CARGO_TRAY_BASE",
+          "name": "Low cargo tray",
+          "parent": "SERVICE_CARGO_CARRIAGE",
+          "quantity": 1,
+          "shape": "Shallow rectangular cargo tray with recessed floor and raised perimeter",
+          "size_studs": [1.9, 0.14, 1.43],
+          "size_percent_of_parent": [100.0, 46.7, 100.0],
+          "position_studs": [0, -0.08, 0],
+          "floor_thickness_studs": 0.065,
+          "floor_thickness_percent_of_parent_height": 21.7,
+          "perimeter_wall_thickness_studs": 0.08,
+          "perimeter_wall_height_studs": 0.075,
+          "corner_chamfer_studs": 0.025,
+          "usable_inner_floor_studs": [1.74, 1.27],
+          "usable_inner_floor_percent": [91.6, 88.8],
+          "floor_surface_Y_studs": -0.085,
+          "colours": {
+            "outer_tray": "#399DA7",
+            "outer_edge": "#287C88",
+            "inner_floor": "#89949D",
+            "inner_wall": "#606B75"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 96
+        },
+        {
+          "id": "CARGO_SIDE_RAIL",
+          "name": "Raised teal side rail",
+          "parent": "SERVICE_CARGO_CARRIAGE",
+          "quantity": 2,
+          "shape": "Chamfered rectangular rail",
+          "size_studs": [1.82, 0.12, 0.09],
+          "size_percent_of_parent": [95.8, 40.0, 6.3],
+          "positions_studs": [
+            [0, 0.025, -0.67],
+            [0, 0.025, 0.67]
+          ],
+          "corner_chamfer_studs": 0.012,
+          "base_overlap_studs": 0.025,
+          "colours": {
+            "main": "#399DA7",
+            "upper_face": "#51B5BE",
+            "inner_face": "#287C88"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles_per_instance": 24,
+          "triangles": 48
+        },
+        {
+          "id": "CARGO_TIE_DOWN_HOOK",
+          "name": "Metal tie-down loop",
+          "parent": "SERVICE_CARGO_CARRIAGE",
+          "quantity": 4,
+          "shape": "Inverted U-shaped metal loop with rectangular mounting foot",
+          "size_studs": [0.16, 0.12, 0.06],
+          "size_percent_of_parent": [8.4, 40.0, 4.2],
+          "positions_studs": [
+            [-0.68, 0.09, -0.67],
+            [-0.68, 0.09, 0.67],
+            [0.68, 0.09, -0.67],
+            [0.68, 0.09, 0.67]
+          ],
+          "rotation_degrees": [0, 0, 0],
+          "loop_outer_radius_studs": 0.07,
+          "loop_inner_radius_studs": 0.044,
+          "loop_wall_thickness_studs": 0.026,
+          "loop_radial_sides": 8,
+          "loop_arc_degrees": 180,
+          "loop_arc_segments": 4,
+          "loop_depth_studs": 0.035,
+          "inner_opening_width_studs": 0.088,
+          "mounting_foot_size_studs": [0.16, 0.025, 0.06],
+          "mounting_foot_size_percent_of_parent": [8.4, 8.3, 4.2],
+          "rail_overlap_studs": 0.055,
+          "colours": {
+            "main": "#B7C1C8",
+            "front_face": "#D2DAE0",
+            "side_face": "#78858F"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 56,
+          "triangles": 224
+        }
+      ],
+      "assembly_order": [
+        "Position CARGO_TRAY_BASE",
+        "Mount two CARGO_SIDE_RAIL pieces along the long sides",
+        "Install two CARGO_TIE_DOWN_HOOK pieces on each rail"
+      ],
+      "roblox_setup": {
+        "pivot_studs": [0, -0.15, 0],
+        "cargo_attachment_studs": [0, -0.085, 0],
+        "collision_boxes": [
+          {
+            "name": "Tray floor",
+            "size_studs": [1.9, 0.065, 1.43],
+            "position_studs": [0, -0.1175, 0]
+          },
+          {
+            "name": "Left rail",
+            "size_studs": [1.82, 0.165, 0.09],
+            "position_studs": [0, 0.0025, -0.67]
+          },
+          {
+            "name": "Right rail",
+            "size_studs": [1.82, 0.165, 0.09],
+            "position_studs": [0, 0.0025, 0.67]
+          }
+        ],
+        "hook_collision_enabled": false
+      }
+    },
+    {
+      "id": "SERVICE_STATE_LIGHT",
+      "name": "STATE LIGHT",
+      "assembled_size_studs": [0.12, 0.12, 0.09],
+      "outer_diameter_studs": 0.12,
+      "outer_radius_studs": 0.06,
+      "total_depth_studs": 0.09,
+      "axis": "Z",
+      "front_face_direction": "+Z",
+      "triangle_budget": 600,
+      "planned_triangles": 264,
+      "counts": {
+        "bezels": 1,
+        "coloured_lenses": 1,
+        "rear_housings": 1,
+        "connector_pins": 2
+      },
+      "components": [
+        {
+          "id": "STATE_LIGHT_BEZEL",
+          "name": "Dark outer bezel",
+          "parent": "SERVICE_STATE_LIGHT",
+          "quantity": 1,
+          "shape": "Hollow beveled cylindrical ring",
+          "size_studs": [0.12, 0.12, 0.025],
+          "size_percent_of_parent": [100.0, 100.0, 27.8],
+          "position_studs": [0, 0, 0.02],
+          "outer_radius_studs": 0.06,
+          "inner_radius_studs": 0.045,
+          "radial_thickness_studs": 0.015,
+          "outer_diameter_percent": 100.0,
+          "inner_diameter_percent": 75.0,
+          "radial_sides": 12,
+          "edge_bevel_studs": 0.003,
+          "lathe_profile_format": ["Z", "radius"],
+          "lathe_profile_studs": [
+            [-0.0125, 0.045],
+            [-0.0125, 0.06],
+            [0.0095, 0.06],
+            [0.0125, 0.057],
+            [0.0125, 0.045]
+          ],
+          "close_profile": true,
+          "colours": {
+            "main": "#30343A",
+            "outer_edge": "#454B52",
+            "inner_wall": "#1B1E22"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 96
+        },
+        {
+          "id": "STATE_LIGHT_LENS",
+          "name": "Coloured circular lens",
+          "parent": "SERVICE_STATE_LIGHT",
+          "quantity": 1,
+          "shape": "Shallow convex lathed disc",
+          "size_studs": [0.09, 0.09, 0.025],
+          "size_percent_of_parent": [75.0, 75.0, 27.8],
+          "position_studs": [0, 0, 0.0325],
+          "radius_studs": 0.045,
+          "radial_sides": 12,
+          "visible_protrusion_studs": 0.0125,
+          "lathe_profile_studs": [
+            [-0.0125, 0],
+            [-0.0125, 0.045],
+            [0.0045, 0.045],
+            [0.0105, 0.036],
+            [0.0125, 0]
+          ],
+          "colours": {
+            "default_red": "#FF3038",
+            "red_edge": "#BD222A",
+            "red_highlight": "#FF6267"
+          },
+          "roblox_material": "Neon",
+          "triangles": 72,
+          "state_colour_variants": {
+            "off": "#394047",
+            "ready": "#59E83C",
+            "working": "#36C8FF",
+            "warning": "#FFB52D",
+            "fault": "#FF3038"
+          }
+        },
+        {
+          "id": "STATE_LIGHT_REAR_HOUSING",
+          "name": "Rear electrical housing",
+          "parent": "SERVICE_STATE_LIGHT",
+          "quantity": 1,
+          "shape": "Stepped cylindrical housing",
+          "size_studs": [0.095, 0.095, 0.035],
+          "size_percent_of_parent": [79.2, 79.2, 38.9],
+          "position_studs": [0, 0, -0.0075],
+          "outer_radius_studs": 0.0475,
+          "rear_radius_studs": 0.04,
+          "radial_sides": 8,
+          "bezel_overlap_studs": 0.0025,
+          "colours": {
+            "main": "#383D43",
+            "front": "#494F55",
+            "rear": "#272B30"
+          },
+          "roblox_material": "SmoothPlastic",
+          "triangles": 72
+        },
+        {
+          "id": "STATE_LIGHT_CONNECTOR",
+          "name": "Rear connector pin",
+          "parent": "SERVICE_STATE_LIGHT",
+          "quantity": 2,
+          "shape": "Rectangular metal terminal tab",
+          "size_studs": [0.014, 0.019, 0.02],
+          "size_percent_of_parent": [11.7, 15.8, 22.2],
+          "positions_studs": [
+            [0, 0.019, -0.035],
+            [0, -0.019, -0.035]
+          ],
+          "center_spacing_studs": 0.038,
+          "colours": {
+            "main": "#B5BFC6",
+            "edge": "#828E97"
+          },
+          "roblox_material": "Metal",
+          "triangles_per_instance": 12,
+          "triangles": 24
+        }
+      ],
+      "assembly_order_from_robot_interior_outward": [
+        "STATE_LIGHT_CONNECTOR",
+        "STATE_LIGHT_REAR_HOUSING",
+        "STATE_LIGHT_BEZEL",
+        "STATE_LIGHT_LENS"
+      ],
+      "panel_mounting": {
+        "recommended_hole_diameter_studs": 0.098,
+        "recommended_hole_radius_studs": 0.049,
+        "panel_face_Z_studs": 0.0075,
+        "visible_depth_above_panel_studs": 0.0375,
+        "depth_behind_panel_studs": 0.0525,
+        "visible_outer_diameter_studs": 0.12
+      },
+      "roblox_setup": {
+        "pivot_studs": [0, 0, 0.0075],
+        "collision_enabled": false,
+        "lens_separate_mesh": true,
+        "dynamic_colour_enabled": true,
+        "point_light_enabled_by_default": false,
+        "optional_point_light_range_studs": 0.35,
+        "optional_point_light_brightness": 0.2
+      }
+    }
+  ],
+  "shared_colour_palette": {
+    "robot_teal": "#399DA7",
+    "robot_teal_dark": "#287C88",
+    "robot_teal_highlight": "#51B5BE",
+    "robot_teal_recess": "#246672",
+    "dark_plastic": "#303338",
+    "dark_plastic_highlight": "#45494E",
+    "rubber": "#25282C",
+    "rubber_highlight": "#34383D",
+    "steel": "#BFC8CF",
+    "steel_dark": "#89949E",
+    "steel_highlight": "#D2DAE0",
+    "protective_orange": "#F58B28",
+    "positive_red": "#E7383C",
+    "charge_green": "#80FF32",
+    "warning_yellow": "#FFD83D",
+    "warning_black": "#242629"
+  },
+  "triangle_budget_summary": {
+    "wheel": {
+      "allocated": 600,
+      "planned": 592,
+      "remaining": 8
+    },
+    "battery_pack": {
+      "allocated": 600,
+      "planned": 584,
+      "remaining": 16
+    },
+    "service_hatch": {
+      "allocated": 600,
+      "planned": 560,
+      "remaining": 40
+    },
+    "cargo_carriage": {
+      "allocated": 600,
+      "planned": 368,
+      "remaining": 232
+    },
+    "state_light": {
+      "allocated": 600,
+      "planned": 264,
+      "remaining": 336
+    },
+    "total_allocated": 3000,
+    "total_planned": 2368,
+    "total_remaining": 632,
+    "budget_utilization_percent": 78.9,
+    "under_budget": true,
+    "budget_scope": "One instance of each complete service part",
+    "extra_wheel_triangle_cost_per_instance": 592,
+    "collision_proxy_triangles_excluded": true
+  },
+  "export_requirements": {
+    "preferred_format": "FBX",
+    "alternative_format": "OBJ",
+    "preserve_individual_component_names": true,
+    "apply_scale": true,
+    "apply_rotation": true,
+    "triangulate_before_export": true,
+    "validate_final_triangle_counts": true,
+    "recalculate_outward_normals": true,
+    "smooth_shading": false,
+    "weighted_normals": false,
+    "use_material_colour_atlas": true,
+    "suggested_shared_atlas_resolution": [128, 128],
+    "texture_filtering": "Nearest where supported",
+    "normal_maps": false,
+    "roughness_maps": false,
+    "baked_shadows": false,
+    "baked_black_outlines": false,
+    "magenta_reference_background_in_model": false,
+    "merge_static_components_when_possible": true,
+    "preserve_separate_interactive_components": [
+      "SERVICE_WHEEL",
+      "SERVICE_BATTERY",
+      "CHARGE_METER_BAR",
+      "SERVICE_HATCH",
+      "HATCH_SCREW",
+      "SERVICE_CARGO_CARRIAGE",
+      "STATE_LIGHT_LENS"
+    ],
+    "roblox_meshpart_settings": {
+      "RenderFidelity": "Automatic",
+      "CollisionFidelity": "Box",
+      "DoubleSided": false,
+      "CastShadow": true,
+      "Massless": true
+    }
+  }
+}

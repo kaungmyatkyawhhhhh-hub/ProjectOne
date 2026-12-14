@@ -465,3 +465,29 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - The temporary test-only line (brakes and motor only) was removed before saving.
 - Placeholder art: the disc, caliper, pads, hook, lever, housing, cover, pan, oil can. They need the sheet pass.
 - Seed removed, saved v118, not published.
+
+## Update 14 Dec: bot parts art pass (sheet pipeline), v121 (Claude)
+- Owner: "only the robot base looks good rn, the parts of it dont look good, for example the battery pack, the wheels and more".
+- Rebuilt with the roblox-3d-model-from-sheet skill: wheel (L and R), battery pack, service hatch, cargo carriage. Files are in `Fix a Bot - Art/ShopKit/`:
+  - `sheet_botparts_v1.png`: ChatGPT exploded sheet (Gemini was at its limit).
+  - `build_spec_botparts.json`: ChatGPT's numeric spec.
+  - `build_botparts.py` (Blender, headless) → `botparts.glb`.
+  - `gate_botparts.py` → `gate/`.
+- **Each part is ONE textured MeshPart** (a flat colour palette texture). It is swapped onto the old part with `ApplyMesh` + `TextureID` + the old Size/CFrame, so every script (rigs, clone, fade, the red FaultGlow) keeps working.
+  - Applied to every copy in the game: 4 bots, the loaders, ServiceBot, the spare wheel and the replacement battery.
+  - The originals are in `ServerStorage.RemodelBackup.BotPartsV0`. The import is in `RemodelBackup.BotPartsV1Meshes` (asset 134191451665462).
+  - `ServerStorage.Loader01GreyboxBackup` was left as it was.
+- **On purpose, unlike the sheet (the game decides):**
+  - The battery posts are on the hatch-side face, because the battery job clips the cables on sideways. The black − is at -Z and the red + at +Z, the same as the rig.
+  - The battery handle folds flat, so the part keeps its 0.6 height.
+  - The hatch hinges are on the -Z end, where it swings.
+  - The small sheet hub won over the spec's big hub.
+- **Gate:**
+  - Wheel front IoU 0.903, wheel side 0.847.
+  - The battery, hatch and carriage scored 0.71-0.85. That's because the game fixes their proportions (the hatch is 1.68 x 0.67, not the sheet's shape), so they were judged by eye in Studio.
+  - No backface problems. 4,460 triangles in all.
+- **Gotchas:**
+  - Studio's glb import turns the model 180° about Y (build with blender = (-x, z, y)).
+  - `screen_capture` returned a stale frame right after ApplyMesh: take a second angle.
+- **Play:** the wheel job runs with the new meshes (old wheel on the floor, new wheel glowing green, the next bot's broken wheel red). No errors. Seed removed. Saved v121, not published.
+- **Next:** the repair tools (jack, brake disc, caliper, pads, hook, lever, motor parts, oil pan, oil can, tray). The sheet `sheet_tools_v1.png` and spec `build_spec_tools.json` are ready.

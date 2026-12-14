@@ -1,0 +1,26 @@
+{
+ "wheel_front": {
+  "iou": 0.903,
+  "width_ratio_render_over_sheet": 1.025
+ },
+ "wheel_side": {
+  "iou": 0.847,
+  "width_ratio_render_over_sheet": 0.967
+ },
+ "battery_front": {
+  "iou": 0.791,
+  "width_ratio_render_over_sheet": 1.061
+ },
+ "battery_side": {
+  "iou": 0.708,
+  "width_ratio_render_over_sheet": 1.076
+ },
+ "hatch_front": {
+  "iou": 0.851,
+  "width_ratio_render_over_sheet": 1.045
+ },
+ "carriage_side": {
+  "iou": 0.782,
+  "width_ratio_render_over_sheet": 1.055
+ }
+}
