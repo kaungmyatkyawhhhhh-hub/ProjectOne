@@ -76,13 +76,16 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | Beach | closed; Gift Lift / Blizzard / posing run in the main gym | events shouldn't split 4-11 players |
 | Strongman Yard | closed; **World 2-3 seed** (strongman events later) | its stations are unique, not "a better gym" |
 | Golden Era | **World 2 seed** (reuse its build) | a whole themed gym ready for later |
-| Gem Mine | its 7 gem weights become the main gym's top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
+| Gem Mine | gem plates join the Plate Shop (Flint); the building = **World 3 seed** | the weights are the only unique thing a player trains for |
 
 - **No more machine swapping (owner, 14 Dec: "we can just give them more strength multiplier"):** today MachineService `bestMainVersion` swaps a machine to your best copy of that lift (Starter -> Pro -> Powerlifting copies) to give heavier weights and more gains. That goes. Every machine in the main gym is just itself, and progress comes from:
   - **the boss multiplier** (Q2 table), and
   - **plates** for heavier weights (plates already are the only weights: Plate Shop, total-EXP gates; [[2026-12-09 Weight = plates only]]).
   So closing the Powerlifting room breaks nothing, and a kid only has to understand "beat the boss = stronger".
-- **World 2** is not built before Christmas. It opens when World 1 is finished and CCU is steady at about 150 (the one-gym study's number). It is one gym again, opened by beating World 1's last boss at GS25, with its own boss ladder.
+- **Owner, 14 Dec: Powerlifting, Golden Era and Gem Mine are not needed in World 1; they can come back in future worlds, which won't be added for about 3 months.** So:
+  - they come **out of Workspace** and are stored whole in `ServerStorage.FutureWorlds` (Powerlifting, GoldenEra, GemMine; Strongman Yard and Beach too). They're not just closed: stored, they cost no memory, streaming or FPS, which matters on phones during the ads;
+  - nothing is deleted, so each one can be put back as a world's main gym later.
+- **World 2: about 3 months out (around mid-March 2027)**, not before. Until then every update goes into World 1 (bosses, body stages, Members / VIP gyms, events). World 2 = one main gym (Golden Era or Powerlifting rebuilt), its own Members + VIP gym, its own boss ladder, opened by beating Onyx at GS25.
 
 ## Question 2: the bosses with one gym
 **What merging the gyms broke:**
@@ -166,8 +169,8 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | 5 | Hall: boss corner (9 tables), meet platform + bell, NEXT BOSS board (layout table, MapAudit, BoardPlacer) | M, map | yes |
 | 5b | New, bigger World 1 Members gym and VIP gym off the main gym, glass fronts (layout table, low-poly props, MapAudit) | L, map | yes, if time before the ads; else the old rooms stay open until it's done |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
-| 7 | Close every other place (Powerlifting, the old Members / VIP rooms once 5b is built, Beach, Yard, Golden Era, Gem Mine): entrances, teleports, guides, GymMood boxes; keep the builds as World 2/3 seeds | M, map | yes (after 5) |
-| 8 | World 2 (one gym, own bosses) once CCU is steady at ~150 | L | after |
+| 7 | Move every other place out of Workspace into `ServerStorage.FutureWorlds` (Powerlifting, Beach, Yard, Golden Era, Gem Mine; the old Members / VIP rooms once 5b is built). Remove their entrances, teleports, guides, GymMood boxes and NPC spots; check the town has no holes | M, map | yes (after 5) |
+| 8 | World 2 (one main gym + Members + VIP, own bosses), about 3 months out | L | ~March 2027 |
 
 **Must not break:** Members / VIP pass value, saves (`gymAccess`, `story.open`, `alter.highest` are read by the migration and never deleted), Hall of Fame stars, plate gates.
 
