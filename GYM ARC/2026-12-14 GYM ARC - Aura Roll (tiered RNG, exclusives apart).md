@@ -109,8 +109,10 @@ Roller of random aura names (no near-miss tease) -> lands with a pop and a tier 
 6. Grow a spurt: you get +1 free roll.
 7. With no coins: the window line says "Not enough coins".
 
-### Founder to-do
-- Create dev products **AuraRolls3** (49 R$) and **AuraRolls10** (149 R$), and the game pass **LuckyAuras** (199 R$). Paste their ids into `Config.Monetization`. The Robux row stays hidden until then.
+### Robux items (created 14 Dec, saved v3869)
+- Dev product **3 Aura Rolls**, 49 R$, id 3745792405; dev product **10 Aura Rolls**, 149 R$, id 3745792646; game pass **Lucky Auras**, 199 R$, id 2120725740. All are on sale with managed (regional) pricing OFF: turning it on makes Roblox ask the owner to confirm the game blocks trading and gifting exploits, and that answer is the owner's to give.
+- The ids are in `Config.Monetization`. The roll window's Robux row now shows wherever paid random items are allowed.
+- To do: there are no custom icons yet (the products use the default icon). Lucky Auras still has the default pass art.
 
 ### Follow-ups (not done)
 - There is no AURAS roll entry in the Store yet (the roll opens from ITEMS > AURAS).
