@@ -1,0 +1,997 @@
+ChatGPT said:
+1. What is wrong with the current 3D model?
+Looking closely at the comparison, your Blender build actually gets the overall size progression reasonably close. The biggest problem is the construction of the individual muscles, how they connect, and how the lighting exposes those connections.
+The top row looks like an intentionally sculpted, stylized bodybuilder. The bottom row looks like inflated ellipsoids that have been fused together.
+You should change your muscle construction method before spending more time adjusting lighting, polygon counts or the growth system.
+Problems ranked by importance
+Priority
+Problem
+Design reference (top)
+Current Blender build (bottom)
+1
+Muscle construction
+Deliberately shaped, smooth muscle volumes
+Inflated ellipsoids with visible fusion artifacts
+2
+Chest
+Two large, full, rounded pectorals
+Four small horizontal cushions with a hollow underneath
+3
+Torso
+Powerful V-taper with developed lats and obliques
+Hollow upper torso and protruding lower abdomen
+4
+Muscle separation
+Clean, continuous, deep creases
+Uneven dents, intersections and melted boundaries
+5
+Arms
+Distinct spherical biceps and tapered forearms
+Long upper-arm balloons and stacked forearm rings
+6
+Abs
+Structured, rounded rectangular six-pack
+Small irregular bumps embedded in the stomach
+7
+Legs
+Large quad sweep, compact knees and shaped calves
+Inflated thighs, oversized knee transition and oval calves
+8
+Shoulders
+Round delts integrated with chest and traps
+Relatively indistinct shoulder caps
+9
+Silhouette
+Broad upper body, tight waist, powerful legs
+Wide arms and legs but less convincing torso mass
+10
+Shading
+Smooth, uninterrupted surfaces
+Pinching, uneven highlights and visible surface irregularities
+11
+Lighting
+Broad, soft studio illumination
+Harsh shadows, especially underneath the chest
+12
+Material
+Warm, matte sculpting clay
+Pale, slightly waxy-looking material
+Specific anatomical and stylistic mistakes
+Chest — the biggest visual difference
+Your upper chest and mid chest are being treated as four independently visible horizontal muscles. In the reference, these are visually combined into two enormous pectorals.
+Each pectoral should resemble a rounded, slightly squared shield, with a wide upper region, a full lower region and a relatively flat inner edge. It should not resemble two sausages stacked horizontally.
+The large dark area underneath your chest needs to be eliminated through better geometry and softer lighting. The pectorals should transition naturally into the rib cage, serratus and upper abdominal region.
+Shoulders and traps
+The reference has broad shoulder caps that connect smoothly with the traps and upper chest. Your shoulders do not have enough independent roundness or separation from the elongated biceps.
+The traps should slope upward toward the head, making the head appear nestled between the shoulders rather than sitting on an exposed rectangular neck.
+Arms
+The reference uses three dominant masses: shoulder, upper arm and forearm.
+Your biceps are too elongated, and your forearms look like two or three inflated rings stacked vertically. The reference forearm is primarily one large tapered volume, broad near the elbow and narrower near the wrist.
+Abs and obliques
+The reference six-pack is constructed from six substantial, rounded rectangular volumes arranged in three pairs. The rows are clearly separated, but all six belong to the same abdominal wall.
+Your abs appear as irregular bumps surrounded by too much smooth belly volume. The uppermost pair also protrudes awkwardly into the hollow chest area.
+Your obliques need diagonal, elongated shapes that connect the rib cage to the pelvis and visually tighten the waist.
+Legs
+The reference thighs have a pronounced outward quad sweep and a long, full central muscle mass. Your thighs look more like large oval primitives with smaller pieces fused near the knees.
+The knees should be compact transition structures, not an additional prominent muscle tier.
+The calves should be broad in their upper half and taper toward a short ankle above the square Roblox feet. Your calves are too evenly oval.
+Muscle growth across the six stages
+Your stages are mostly scaled versions of the same muscle construction. The reference progression also changes the character's proportions and relative muscle development. At the higher stages, the traps, chest, shoulders and lats should grow disproportionately to the waist, head, wrists and ankles.
+The base Roblox identity should remain recognizable through the head, hands, feet and underlying joint structure.
+2. Change your Blender construction method
+Your current pipeline:
+Ellipsoids → Join → Voxel Remesh → Smooth → Decimate
+Recommended pipeline:
+Custom muscle primitives → Shape individually → Controlled overlap → Local blending → Retopology → Rigging → Growth shapes
+Do not globally voxel-remesh all 36 muscles together. That is likely contributing significantly to the loss of muscle definition.
+You can still use ellipsoids as starting geometry, but they should almost never be the finished muscle shape.
+A. Establish the proportions
+Build Stage 5 first. Once that looks correct, use it as the master model for the other muscular stages.
+All the following measurements use H = head width = 1 Blender unit.
+These are reconstructed modeling targets based on the design sheet. The original reference was AI-generated, not rendered from an actual Blender scene, so there are no original mesh coordinates or lighting settings to recover. Depth measurements in particular are estimates informed by the side-view sheet.
+Stage 5 proportions
+Measurement
+Target
+Total character height
+7.90 H
+Maximum character width
+5.85 H
+Shoulder width
+5.20 H
+Chest width, excluding arms
+3.30 H
+Waist width
+2.20 H
+Pelvis width
+2.65 H
+Combined thigh width
+3.25 H
+Combined calf width
+3.10 H
+Maximum torso depth
+2.20 H
+Head height
+1.00 H
+Head depth
+0.95 H
+Hand width
+0.90 H
+Hand height
+0.65 H
+Foot width
+1.10 H
+Foot height
+0.45 H
+Foot depth
+1.05 H
+Important proportional targets:
+Shoulder-to-waist ratio: approximately 2.36:1.
+Chest-to-waist ratio: 1.50:1.
+Head height: approximately 12.7% of total height.
+No prominent visible neck.
+Inner thighs should almost touch.
+Ankles and wrists should remain substantially narrower than the muscles above them.
+B. Coordinate system
+Use the following coordinate system for the entire model:
+X: horizontal, positive toward the character's left.
+Y: depth, negative toward the chest.
+Z: vertical, ground at Z = 0.
+All dimensions are full dimensions, not radii.
+All bilateral muscles below describe the positive-X side. Mirror across X = 0.
+Rotation values in the tables describe the main vertical axis of the shape in front view. Positive means its upper end tilts outward. Depth curvature should be sculpted separately.
+Core body
+The core should be an internal support structure, not another prominent visible muscle layer.
+Core part
+Dimensions X/Y/Z
+Centre X/Y/Z
+Head
+1.00 / 0.95 / 1.00
+0 / 0 / 7.40
+Neck
+0.65 / 0.70 / 0.65
+0 / 0 / 6.80
+Rib cage
+2.80 / 1.50 / 2.35
+0 / 0 / 5.65
+Waist
+1.80 / 1.15 / 1.55
+0 / 0 / 4.40
+Pelvis
+2.35 / 1.50 / 0.95
+0 / 0 / 3.65
+Upper arm core
+0.80 / 0.80 / 1.60
+2.05 / 0 / 5.15
+Forearm core
+0.65 / 0.70 / 1.25
+2.20 / 0 / 3.95
+Hand
+0.90 / 0.80 / 0.65
+2.20 / 0 / 3.30
+Thigh core
+0.90 / 0.95 / 1.90
+0.82 / 0 / 2.65
+Shin core
+0.65 / 0.70 / 1.35
+0.80 / 0 / 1.00
+Foot
+1.10 / 1.05 / 0.45
+0.78 / -0.13 / 0.225
+Use rounded cubes for the head, hands and feet. Use tapered capsules and custom rounded forms for the core.
+The core should not visibly protrude through the muscle layers, particularly between the chest and abs.
+3. Exact muscle construction specifications
+A. Chest and shoulders
+Muscle
+Primitive shape
+Dimensions X/Y/Z
+Centre X/Y/Z
+Tilt
+Upper chest
+Flattened rounded wedge
+1.55 / 1.15 / 0.85
+0.80 / -0.70 / 6.40
+0°
+Mid chest
+Rounded shield
+1.65 / 1.40 / 1.40
+0.82 / -0.75 / 5.98
+0°
+Front delt
+Rounded teardrop
+1.05 / 1.10 / 1.20
+1.92 / -0.42 / 6.12
+-15°
+Side delt
+Broad rounded dome
+1.40 / 1.45 / 1.40
+2.02 / 0.00 / 6.18
+0°
+Rear delt
+Curved teardrop
+1.10 / 1.15 / 1.20
+1.95 / 0.48 / 6.12
+-15°
+Traps
+Curved triangular wedge
+1.55 / 1.35 / 0.90
+0.85 / 0.22 / 6.80
+-40°
+Pectoral construction — critical
+Instead of making the pectorals out of stacked ellipsoids, start with a rounded cube or a subdivided custom cage.
+Shape each pectoral to have:
+A relatively flat vertical inner edge.
+A broad upper edge.
+A rounded, convex lower edge.
+A curved outer edge that narrows into the shoulder.
+A strongly convex front surface.
+A relatively flat rear attachment surface.
+Recommended upper chest to mid chest overlap: 60–75% of the smaller volume's height.
+Blend these two pieces locally until they read as one dominant pectoral. The original exploded diagram is useful for identifying muscle regions, but you should not preserve a deep external crease between upper and mid chest.
+The final chest should look like two large masses, not four.
+Recommended chest centre crease:
+Property
+Value
+Visible crease opening
+0.015–0.025 H
+Crease depth relative to adjacent surface
+0.08–0.12 H
+Lower pectoral crease depth
+0.06–0.10 H
+Edge rounding
+0.04–0.08 H
+Maximum front projection beyond rib cage
+0.65–0.75 H
+Deltoid construction
+The three deltoid heads should collectively resemble one shoulder cap.
+Use the side delt as the dominant volume. Front and rear delts should blend into it rather than looking like three balls sitting next to each other.
+Recommended overlap between deltoid heads: 35–50% of the smaller volume along their connection direction.
+Preserve a much stronger separation between the shoulder cap and biceps than between the three deltoid heads.
+B. Back muscles
+Muscle
+Primitive shape
+Dimensions X/Y/Z
+Centre X/Y/Z
+Tilt
+Lats
+Curved triangular shield
+1.40 / 1.15 / 2.10
+1.05 / 0.52 / 5.30
++23°
+Rhomboids
+Flattened diamond
+0.85 / 0.65 / 1.30
+0.48 / 0.78 / 5.95
++20°
+Lower back
+Long tapered capsule
+0.55 / 0.65 / 1.65
+0.38 / 0.60 / 4.60
++5°
+Lats
+Do not use a simple vertical ellipsoid.
+The upper portion should be approximately 1.40 H wide and the lower portion should narrow to approximately 0.40 H.
+The lat shape should curve around the rib cage sufficiently to be visible from the front underneath the arms.
+This is essential for creating the powerful V-taper missing in your current model.
+Lower back
+Use two elongated forms running beside the spine, mostly integrated into the core.
+Keep the central spinal valley shallow. It should not resemble two disconnected cylindrical rods.
+Recommended spinal crease depth: 0.04–0.07 H.
+C. Arms
+Muscle
+Primitive shape
+Dimensions X/Y/Z
+Centre X/Y/Z
+Tilt
+Biceps
+Rounded egg
+1.25 / 1.45 / 1.45
+1.87 / -0.35 / 4.85
+-8°
+Triceps
+Curved elongated egg
+1.20 / 1.35 / 1.60
+2.05 / 0.38 / 5.00
+-8°
+Forearm
+Asymmetric tapered pear
+1.48 / 1.40 / 1.65
+2.18 / -0.02 / 4.00
+-5°
+Biceps
+Your existing biceps are too long.
+Use a comparatively short, full, egg-shaped volume with its widest point near the middle. Flatten the upper attachment slightly where it sits beneath the front delt.
+Avoid making two extremely distinct biceps heads. At Roblox character scale, a single dominant shape is more attractive and easier to read.
+Triceps
+Make the rear of the upper arm approximately as substantial as the front. Sculpt a shallow horseshoe division if desired, but do not create three separate visible balls.
+Forearm
+This muscle needs to be rebuilt almost completely.
+Create a single tapered mesh with the following horizontal cross-sections:
+Height from wrist
+Width
+Depth
+0% — wrist
+0.86 H
+0.78 H
+20%
+1.08 H
+0.95 H
+45%
+1.38 H
+1.25 H
+65%
+1.48 H
+1.40 H
+85%
+1.32 H
+1.24 H
+100% — elbow
+0.94 H
+0.95 H
+Build this from six mesh rings connected by quads, then subdivide twice.
+Add a shallow diagonal groove on the outside of the forearm if more definition is needed.
+Do not build the forearm by stacking horizontal ellipsoids. That produces the segmented appearance seen in your current build.
+D. Abs, obliques and serratus
+Muscle
+Primitive shape
+Dimensions X/Y/Z
+Centre X/Y/Z
+Tilt
+Upper ab
+Rounded rectangular block
+0.73 / 0.60 / 0.50
+0.38 / -0.72 / 5.13
++8°
+Middle ab
+Rounded rectangular block
+0.72 / 0.60 / 0.48
+0.37 / -0.73 / 4.68
+0°
+Lower ab
+Rounded rectangular block
+0.65 / 0.55 / 0.45
+0.34 / -0.69 / 4.24
+-5°
+Obliques
+Curved tapered wedge
+0.60 / 0.75 / 1.40
+0.85 / -0.33 / 4.48
++23°
+Serratus
+Three overlapping tapered wedges
+0.48 / 0.55 / 0.35 each
+See below
++30°
+Six-pack construction
+Use bevelled cubes or quad-based superellipsoids, not spheres.
+For a procedural superellipsoid, start with cross-section exponents around 0.65–0.80, where 1.0 produces a conventional ellipsoid and smaller values produce squarer forms.
+The target is approximately 70% rounded rectangle and 30% organic muscle.
+Property
+Value
+Horizontal centre crease
+0.02–0.035 H
+Vertical row overlap
+0.015–0.045 H
+Horizontal crease depth
+0.04–0.07 H
+Corner rounding
+0.10–0.15 H
+Projection beyond abdominal wall
+0.15–0.25 H
+Keep all six ab segments attached to one underlying abdominal surface.
+The centre crease should form one continuous vertical line. Avoid randomly rotating individual ab segments.
+Serratus
+This is one muscle group I would add to your original 18-muscle system because it contributes significantly to the reference's torso appearance.
+Suggested centres for three serratus segments on each side:
+Segment
+X
+Y
+Z
+Upper
+1.17
+-0.43
+5.43
+Middle
+1.08
+-0.48
+5.13
+Lower
+0.99
+-0.48
+4.83
+Overlap neighbouring serratus pieces by approximately 25–35% of their height.
+They should be subtle and partially hidden underneath the chest and lats. They are not another six-pack on the sides of the body.
+E. Legs
+Muscle
+Primitive shape
+Dimensions X/Y/Z
+Centre X/Y/Z
+Tilt
+Central quad
+Long tapered teardrop
+0.95 / 1.30 / 1.85
+0.70 / -0.35 / 2.68
++5°
+Outer quad
+Curved elongated egg
+0.95 / 1.20 / 1.80
+1.12 / -0.15 / 2.75
++12°
+Inner quad
+Short teardrop
+0.60 / 0.80 / 0.80
+0.48 / -0.30 / 2.05
+-10°
+Hamstrings
+Long paired teardrops
+1.15 / 1.10 / 1.80
+0.85 / 0.37 / 2.65
++3°
+Glutes
+Rounded squared egg
+1.25 / 1.20 / 1.00
+0.68 / 0.53 / 3.40
+0°
+Knee
+Flattened rounded oval
+0.75 / 0.60 / 0.65
+0.80 / -0.28 / 1.65
+0°
+Outer calf
+Tapered pear
+0.85 / 1.00 / 1.35
+1.03 / 0.12 / 1.13
++5°
+Inner calf
+Tapered pear
+0.85 / 1.05 / 1.40
+0.57 / 0.15 / 1.15
+-5°
+Quadriceps
+The thigh should consist of three contributing volumes that read primarily as one large muscular thigh.
+The outer quad creates the outward sweep. The central quad creates the main front mass. The inner quad creates a smaller teardrop near the knee.
+Overlap the main quad volumes by 30–45% of their smaller width. Preserve shallow elongated valleys rather than deep spherical divisions.
+Your current legs have an abrupt change from thigh to knee to calf. Reduce the size of the knee mass and make the main thigh volume taper into it.
+Calves
+The two calf heads should blend into one dominant silhouette, with a shallow central groove visible from behind.
+Calf width progression:
+Height from ankle
+Combined width per leg
+0%
+0.85 H
+25%
+1.10 H
+50%
+1.45 H
+70%
+1.55 H
+90%
+1.25 H
+100%
+0.90 H
+The calf must narrow toward the foot. Avoid a spherical calf sitting directly on a rectangular foot.
+4. How to create the correct muscle shapes in Blender
+Method 1 — Custom subdivision cages (recommended)
+This is the method I would use for the actual production models of GYM ARC.
+Recommended modifier stack
+01
+Custom quad-based muscle cage
+02
+Mirror modifier
+03
+Subdivision Surface — Level 2
+04
+Optional sculpting or shape refinement
+05
+Retopology / controlled polygon reduction
+06
+Armature modifier
+For every muscle, use a low-resolution cage with approximately:
+Setting
+Recommended
+Cross-section vertices
+12–16
+Lengthwise rings
+6–10
+Subdivision viewport
+2
+Subdivision render
+2–3
+Symmetry
+X-axis
+Shading
+Smooth
+Object scale
+Applied
+Move and scale individual cross-section rings to create asymmetric shapes.
+A muscle should generally have a broad belly, tapering attachments, a convex outer surface and a flatter inner surface.
+That asymmetry is what your ellipsoids are currently missing.
+Method 2 — Local voxel remeshing
+Voxel remeshing is still useful when combining the components of a single muscle group.
+For example, you can combine the two chest components into one pectoral, or the three delt components into one shoulder cap.
+Blender's voxel remesher reconstructs a surface from a three-dimensional grid. This makes it useful for sculpting, but a whole-body remesh can remove the boundaries you want to preserve. 
+Blender 4.4 Manual
++1
+Setting
+Recommended starting value
+Rough blockout voxel size
+0.030 H
+Detailed local voxel size
+0.010–0.015 H
+Final high-resolution sculpt voxel size
+0.006–0.010 H
+Adaptivity
+0
+Preserve Volume
+On, where available
+Smooth shading
+On
+Corrective Smooth factor
+0.15–0.25
+Corrective Smooth iterations
+2–4
+Apply object scale before remeshing.
+The important distinction is which pieces you remesh together, not simply how fine your voxel resolution is.
+Method 3 — Metaballs
+I would not recommend metaballs for the finished character.
+They are good for generating a rough organic mass, but their natural tendency is to blend nearby forms into one soft surface. That is almost the opposite of the strong, readable muscle separations you need.
+Method
+Suitability
+Plain ellipsoids
+Rough blockout only
+Metaballs
+Organic blockout
+Global voxel remesh
+Poor for this style unless followed by substantial sculpting
+Local voxel remesh
+Good for individual muscle groups
+Custom subdivision cages
+Excellent
+Hand-sculpted high-poly master
+Excellent
+Retopologized sculpt with shape keys
+Best suited to the final growth system
+5. How to achieve the soft clay look with deep, clean creases
+The reference works because the large surfaces are extremely smooth, but the boundaries between major muscles remain distinct.
+Your smoothing should not be uniform across the entire character.
+Muscle overlap rules
+Percentages below refer to the approximate penetration distance relative to the smaller muscle's dimension along the direction of connection.
+Connection
+Overlap
+Blend
+Upper chest → mid chest
+60–75%
+Almost complete
+Front delt → side delt
+35–50%
+Strong
+Rear delt → side delt
+35–50%
+Strong
+Chest → shoulder
+15–25%
+Moderate
+Shoulder → biceps
+10–20%
+Minimal
+Biceps → triceps
+25–40%
+Moderate
+Forearm → upper arm
+15–25%
+Moderate
+Ab segments → core
+35–55%
+Strong attachment
+Quad components
+30–45%
+Moderate
+Calf components
+35–50%
+Moderate
+Traps → neck and core
+40–55%
+Strong
+Lats → rib cage
+30–45%
+Strong
+Make sure every muscle attaches sufficiently to the underlying body, so that the creases are recessed skin surfaces rather than open holes.
+Sculpting brush settings
+These are starting values for a sufficiently dense sculpt.
+Brush
+Strength
+Radius relative to H
+Purpose
+Grab
+0.30–0.50
+0.60–1.20
+Main silhouette
+Inflate
+0.15–0.25
+0.30–0.60
+Muscle belly
+Clay Strips
+0.15–0.25
+0.20–0.40
+Build transition mass
+Smooth
+0.10–0.20
+0.20–0.40
+Remove irregularities
+Crease
+0.20–0.35
+0.04–0.10
+Muscle separation
+Pinch
+0.10–0.20
+0.04–0.08
+Tighten valleys
+Scrape/Flatten
+0.10–0.20
+0.20–0.35
+Shape attachments and abs
+Use the crease brush after the major forms are established. Smooth the shoulders of each crease without smoothing directly across the entire valley.
+Crease hierarchy
+Not every muscle needs an equally deep line.
+Crease
+Suggested depth
+Between pectorals
+0.08–0.12 H
+Under pectorals
+0.06–0.10 H
+Shoulder to upper arm
+0.06–0.10 H
+Biceps to forearm
+0.04–0.07 H
+Between abs
+0.04–0.07 H
+Between quad components
+0.03–0.05 H
+Between calf heads
+0.025–0.04 H
+Between deltoid heads
+0.02–0.04 H
+Spine
+0.04–0.07 H
+Avoid adding creases simply to make the character look more muscular. Excessive small creases will make the surface noisy.
+6. Material settings
+The reference has a warm, matte clay appearance. It does not have realistic pores, prominent subsurface scattering, oily highlights or visible skin textures.
+Create a single Principled BSDF material for all exposed body parts.
+Warm sculpting clay
+Target base colour
+#E5B08D
+Soft matte finish · broad highlights
+Metallic
+0.00
+Roughness
+0.72
+IOR
+1.45
+Specular IOR Level
+0.25
+Subsurface Weight
+0.00–0.025
+Coat Weight
+0.00
+Sheen Weight
+0.00
+Transmission
+0.00
+Normal / Bump
+None
+Enter the hex colour through Blender's colour picker as sRGB. If you are setting shader values through Python, convert it to scene-linear RGB first.
+For the shorts:
+Setting
+Value
+Base colour
+#494744
+Roughness
+0.82
+Metallic
+0
+Specular IOR Level
+0.20
+Bump
+None
+Do not introduce separate skin colours for each muscle. The definition should come from geometry and soft self-shadowing.
+7. Lighting and rendering settings
+Remove your three Sun lights for the comparison render.
+They are creating strong cast shadows underneath the muscles, particularly the chest. The target needs large soft light sources that illuminate the rounded surfaces and preserve subtle valleys.
+Area lights produce softer shadow edges than small directional sources, which is why they are better suited to this studio-style character render. 
+Blender 5.3 Manual
+Recommended four-light studio rig
+The following values assume a character height of 7.90 Blender units, with H = 1 unit and a scene scale of 1 metre per unit. Light power needs adjustment if you change scene scale.
+Top-down positioning diagram. The top/rear light is elevated above the character.
+Light
+Position X/Y/Z
+Size
+Power
+Main key
+-6 / -8 / 11
+7 × 7 H
+1800 W
+Fill
+6 / -7 / 8
+7 × 7 H
+1200 W
+Top/rear
+0 / 4 / 12
+6 × 6 H
+800 W
+Front softbox
+0 / -9 / 4.5
+6 × 4 H
+450 W
+Aim all lights toward (0, 0, 4.5).
+Additional setting
+Value
+Light colour
+Neutral white
+World colour
+Neutral grey
+World strength
+0.35
+Render engine
+Cycles
+Render samples
+128
+Denoising
+On
+View transform
+AgX
+Look
+Medium Low Contrast
+Exposure
+0.0 initially
+Gamma
+1.0
+Depth of field
+Off
+The frontal fill is particularly important. It prevents the region underneath the chest and arms from becoming extremely dark.
+Ambient occlusion and cavity
+Use these subtly.
+For a Cycles material preview, optionally mix a small amount of Ambient Occlusion into the skin colour:
+AO distance: 0.10–0.15 H.
+AO samples: 16–32, where applicable.
+Maximum AO darkening: approximately 10–15%.
+No pure black cavity colour.
+For Workbench sculpting previews, start with cavity type Both, world ridge/valley values around 0.8/1.0, and screen-space ridge/valley values around 0.5/0.7.
+Do not mistake aggressive cavity shading for good muscle modeling.
+Camera
+Setting
+Value
+Type
+Orthographic
+Front position
+0 / -20 / 3.95
+Side position
+20 / 0 / 3.95
+Back position
+0 / 20 / 3.95
+Target
+0 / 0 / 3.95
+Orthographic scale for a square single-character render
+9.0
+Single-character resolution
+1024 × 1024
+Render with a transparent background, then composite onto pure #FF00FF after colour management. This prevents magenta light contamination and ensures the background remains exactly the correct colour.
+8. How the six growth stages should work
+Do not generate all six stages by uniformly scaling the finished muscle meshes.
+The reference changes muscle distribution as the character grows. The torso becomes disproportionately wider and the extremities appear relatively smaller.
+The following overall dimensions approximate the reference sheet using a common unit equal to Stage 5's head width.
+Stage
+Height
+Overall width
+1 — Blocky
+4.20 H
+2.98 H
+2 — Athletic
+4.96 H
+3.06 H
+3 — Fit
+5.84 H
+3.73 H
+4 — Bodybuilder
+6.78 H
+4.78 H
+5 — Huge
+7.90 H
+5.85 H
+6 — Giant
+9.35 H
+7.88 H
+These reflect the visible design sheet rather than the original requested 4× width ratio. The generated sheet also has some variation in absolute head size. For production, I would enforce your original requirement of a constant head size instead.
+Relative muscle development
+Stage 5 muscle thickness is the baseline of 1.00.
+These multipliers control muscle bulge and outward projection, not uniform XYZ scale. Attachment points must move independently with the changing skeleton proportions.
+Muscle group
+Stage 2
+Stage 3
+Stage 4
+Stage 5
+Stage 6
+Chest
+0.36
+0.53
+0.75
+1.00
+1.35
+Delts
+0.30
+0.48
+0.73
+1.00
+1.40
+Traps
+0.20
+0.38
+0.65
+1.00
+1.50
+Lats
+0.25
+0.45
+0.72
+1.00
+1.40
+Biceps
+0.35
+0.52
+0.76
+1.00
+1.35
+Triceps
+0.32
+0.50
+0.75
+1.00
+1.35
+Forearms
+0.40
+0.58
+0.80
+1.00
+1.25
+Abs
+0.50
+0.70
+0.87
+1.00
+1.15
+Obliques
+0.40
+0.60
+0.80
+1.00
+1.12
+Quads
+0.40
+0.58
+0.80
+1.00
+1.30
+Hamstrings
+0.38
+0.57
+0.80
+1.00
+1.30
+Calves
+0.42
+0.62
+0.82
+1.00
+1.25
+Hands
+1.00
+1.00
+1.00
+1.00
+1.00
+Feet
+1.00
+1.00
+1.00
+1.00
+1.00
+Head
+1.00
+1.00
+1.00
+1.00
+1.00
+The traps, chest, lats and shoulders should have the most aggressive late-stage growth.
+The abs should become fuller, but they should never grow enough to destroy the narrow waist.
+9. Topology and optimization for Roblox
+Your target of 12,000 triangles is not inherently a problem. The issue is reaching that number through indiscriminate decimation.
+Decimation may remove polygons from the exact areas where your muscle curvature and narrow creases need them most.
+For your mobile-first game, I would use the following as initial triangle budgets, subject to testing with multiple players visible at once.
+Body region
+High-quality game mesh budget
+Head
+400
+Torso and chest
+2,200
+Back
+1,800
+Both shoulders
+1,000
+Both upper arms
+1,200
+Both forearms
+1,000
+Both hands
+400
+Both thighs
+1,600
+Both calves
+1,200
+Both feet
+400
+Shorts
+800
+Total
+12,000
+Suggested LOD targets:
+High detail
+12,000 tris
+Local player or close-up character
+Medium detail
+6,500 tris
+Nearby players
+Low detail
+3,000 tris
+Distant players or crowded gyms
+Very low detail
+1,200 tris
+Far-away characters
+Keep polygon density higher around the pectoral edges, deltoid boundaries, elbow transitions, abdominal valleys, quad separation and ankle transitions.
+For your independent muscle-growth system, maintain consistent topology between muscular stages wherever possible. Use Blender shape keys to develop and inspect growth variations, then export the required mesh variants or implement the runtime deformation through your supported Roblox mesh workflow. Do not assume Blender shape keys will automatically become functional runtime Roblox morph targets.
+10. The order I would rebuild everything
+Do not rebuild all six characters immediately. Get Stage 5 approved first.
+Character rebuild checklist
+0 / 15
+Replace the existing lighting with soft studio area lights.
+Keep the current model as a proportion reference.
+Rebuild the core rib cage, waist and pelvis.
+Rebuild the chest as two dominant pectoral masses.
+Rebuild the traps and three-part shoulder caps.
+Rebuild the lats to create the V-taper.
+Replace the elongated biceps and ring-shaped forearms.
+Rebuild the six-pack using rounded rectangular forms.
+Rebuild the quads, compact knees and tapered calves.
+Refine the back muscles and side silhouette.
+Add controlled creases without global smoothing.
+Compare Stage 5 in front, side and back orthographic views.
+Get owner approval on Stage 5.
+Retopologize, rig and create the other growth stages.
+Test animations, mesh intersections and mobile performance.
+Copy rebuild checklist
+11. What to prioritize if you are automating the modeling
+If you're generating these characters through Blender Python, you don't necessarily need to abandon procedural generation. You need better procedural primitives.
+Create a reusable library of these eight shapes:
+Primitive
+Main uses
+Rounded shield
+Pectorals
+Tapered pear
+Forearms, calves
+Rounded wedge
+Traps, obliques
+Asymmetric egg
+Biceps, triceps
+Curved teardrop
+Delts, quads
+Rounded rectangular block
+Abs
+Curved triangular shield
+Lats
+Rounded cube
+Head, hands, feet
+Each primitive should support independent dimensions, taper, belly position, curvature, attachment flattening, asymmetry, rotation, corner rounding and subdivision level.
+That will give you much more control than generating one to four ellipsoids per muscle.
+My strongest recommendation: stop treating the muscles as collections of spheres. Treat each muscle as an individually designed piece of sculpture with a specific silhouette, attachment surface and relationship to neighbouring muscles.
+Your current model is not fundamentally wrong in size. It is wrong in its surface language. Fixing the chest, forearms, torso taper and muscle boundaries alone should bring it substantially closer to the design sheet, even before changing the triangle count.
+ChatGPT can make mistakes. Check important info.
+Latest response
+Your answer was cut off after the triceps. Continue from there with the same table format: forearm, abs, obliques, glutes, quads, hamstrings, calves, then the crease/blending method in Blender (exact modifiers or sculpt steps, since I build by Python script headless with no hand sculpting), then material and lighting numbers. Text only.
+High
