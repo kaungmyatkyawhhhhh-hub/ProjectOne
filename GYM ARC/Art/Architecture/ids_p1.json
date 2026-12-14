@@ -1,0 +1,14 @@
+{
+ "uploaded": "2026-12-15 via Studio MCP upload_image, maps from arch_textures_p1.py",
+ "powder_coat":     {"variant": "GA_PowderCoat",     "base": "Metal",    "studs": 4,   "mean": 0.800, "color": 130658575580506, "normal": 124266816225841, "roughness": 96215288184597, "metalness": 117192172601947},
+ "ceiling_matte":   {"variant": "GA_CeilingMatte",   "base": "Concrete", "studs": 8,   "mean": 0.780, "color": 79380490984945, "normal": 111617309764252, "roughness": 81635799812223},
+ "galvanized":      {"variant": "GA_Galvanized",     "base": "Metal",    "studs": 3,   "mean": 0.798, "color": 100393143710661, "normal": 116461503408924, "roughness": 71372415960003, "metalness": 130832971314162},
+ "fan_grille":      {"variant": "GA_FanGrille",      "base": "Metal",    "studs": 1,   "mean": 0.550, "color": 74973604035472, "normal": 104344566084943, "roughness": 117553961633125, "metalness": 139331429700322},
+ "tread_plate":     {"variant": "GA_TreadPlate",     "base": "Metal",    "studs": 1,   "mean": 0.782, "color": 87550632242121, "normal": 71223020080128, "roughness": 113415854417170, "metalness": 97188629313974},
+ "antislip_rubber": {"variant": "GA_AntiSlipRubber", "base": "Rubber",   "studs": 2,   "mean": 0.745, "color": 124543181759507, "normal": 77586163283349, "roughness": 96317949576702},
+ "groove_rubber":   {"variant": "GA_GrooveRubber",   "base": "Rubber",   "studs": 2,   "mean": 0.693, "color": 123394500171568, "normal": 73488460094716, "roughness": 115618216805194},
+ "woven_mat":       {"variant": "GA_WovenMat",       "base": "Fabric",   "studs": 2,   "mean": 0.740, "color": 82868700523021, "normal": 89968705431367, "roughness": 122114325192324},
+ "composite_panel": {"variant": "GA_CompositePanel", "base": "Metal",    "studs": 4,   "mean": 0.798, "color": 75939325791498, "normal": 102521957443600, "roughness": 92017860725094, "metalness": 121700257245955},
+ "terry":           {"variant": "GA_Terry",          "base": "Fabric",   "studs": 0.5, "mean": 0.800, "color": 94414249106117, "normal": 74311514140079, "roughness": 79103105329536},
+ "bench_timber":    {"variant": "GA_BenchTimber",    "base": "Wood",     "studs": 6,   "mean": 0.698, "color": 139889532238393, "normal": 131850095562553, "roughness": 93594783750908}
+}

@@ -172,3 +172,13 @@ ChatGPT's specs are in `Progress/2026-12-15 ChatGPT exterior + entrance + walls 
   - The machine remodel is still to come.
   - The dumbbell mirrors look pale in Edit screenshots; this needs a runtime check.
 - **Not checked:** not Play-tested. RestoreTemplates fails with the known StageMeshBackup error.
+
+## v3923 — declutter, new floors, murals (15 Dec)
+Owner: "map so bad rn. everything is messy" + "does the current textures like floor textures even fit? i dont think it does".
+- **Front hall declutter:** the floating wall decor on the old Starter front-wall line (posters, speakers, WallTVs), Lockers, SignIn, the loose plants/bags/bins/benches/fountain/towel rack and the mirror mullions were stashed to `ServerStorage.Backup_Facility15Dec` (FAC_OrigParent). The Coach Dex shop moved to the front-left retail spot (moved by -47, 0, +20.7; FAC_OrigPivot). `Quests.CoachSpot` was updated to (-26.5, 0.15, 13.3). The trainer desk moved -10 X, the Xmas tree moved +37 X out of the avenue, the Muscle of the Day board is on its own steel stand, and the clock is over the entrance.
+- **Floors:** the walkways use the new GA_PorcelainTile (4x4-stud large-format tile, #86827C, `Art/Architecture/floor_tile.py`, ids 118192761903631 / 83261457442278 / 86798853100255), replacing the blotchy GA_GymFloorTile. The Starter hall's black floor is now tile too. The training islands (FreeWeights, Power, Machines, Cardio and the dumbbell mat) use the new GA_TrainingRubber (#2B2D31, `training_rubber.py`, ids 116676327518583 / 89192386675433 / 117404349938612). The old values are kept in OldVariant/OldColor/OldMaterial.
+- **Murals (ChatGPT, `Art/Murals/`):**
+  - west wall front double biceps, 11x8.8 (97934327887666);
+  - back-hall side chest "BUILT THROUGH DISCIPLINE" above the #1/#2 podiums (74635361837918);
+  - 4 VIP prints (back double biceps, most muscular, deadlift, OHP) on the walnut band, with frame, gold lip and picture lights (100449917992771, 133377492466989, 124820258369517, 121418784735742).
+- Not done: the T93 monogram and the T17/T18 crests (the VIP crest exists); the Gemini refine pass; a Play-mode check under runtime lighting.
