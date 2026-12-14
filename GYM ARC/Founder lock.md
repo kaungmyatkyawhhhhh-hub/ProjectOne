@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: hall-lights (town-cleanup session: line up hall pendants + Pro lamps over the new rows/aisles; lights only, no machines or walls) | Since: 2026-12-14 UTC | Status: WORKING | lock held for Workspace.Gym.StarterGym.Pendants/LightingPass + ProGym.Makeover/Lights58
+Holder: hall-lights (town-cleanup session: line up hall pendants + Pro lamps over the new rows/aisles; lights only, no machines or walls) | Since: 2026-12-14 UTC | Status: DONE v3843 | lock free
 Holder: machines-one-design (one Pro design for all 100 machines, Pro back-wall hole closed, gym exterior storefront) | Since: 2026-12-14 UTC | Status: DONE | Saved v3837-v3839, Edit, MapAudit as before, not Play-tested, not published | lock free
 Holder: town-cleanup (leftovers, empty lots, ONE big skate park, runway beside it, Beach Road cleared, cars off pavements; town only) | Since: 2026-12-14 11:30 UTC | Status: DONE | Saved v3829-v3838 (last v3838), Edit, MapAudit clean (only cars-on-bays), all scripts compile, Test* clear, FreshPlayer true, not Play-tested, not published | lock free
 Holder: main-hall-layout (organized zones, arena in the back hall) | Since: 2026-12-14 UTC | Status: DONE | Saved v3830-v3831, Edit, MapAudit + paths checked, configs compile, not Play-tested, not published | lock free

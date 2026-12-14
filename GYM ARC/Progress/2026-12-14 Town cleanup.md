@@ -110,3 +110,12 @@ The owner's words:
   - The originals are in `TownLeftovers14Dec` (`*_WithDivider`). 5 leftover divider posts and panels are stored there too.
 - **Note:** the old rails are graphite in the mesh. They only look navy at night from the sky reflection.
 - **MapAudit:** BeachExtension clean.
+
+## Part 4: hall pendants and Pro lamps lined up (v3843)
+- Light lines run between the machine rows (rows at z -28/-42/-56/-70/-83): z -22, -35, -49, -63, -76.5.
+- **Starter hall:** 25 pendants in a 5x5 grid at x -30/-15/0/15/30. The 0 column is centred over the main aisle (x -6..6). 22 are existing pendants, moved, and 3 are copies.
+  - The moved pendants carry a `Was14DecPos` attribute.
+  - The copies carry `Added14Dec`.
+- **Pro hall:** 30 Makeover lamps in a 6x5 grid at x 58/70/90/102/124/144, kept clear of the light bars at x 79/114/134.
+  - The 3 spare lamps are in `ServerStorage.HallLights14Dec_Spare`.
+- No overlaps with beams or walls. Light brightness, colours and the peer's low-graphics changes (v3841) are untouched; only positions changed.
