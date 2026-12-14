@@ -1,0 +1,13 @@
+{
+ "Car": 0.0,
+ "Bays": 60.0,
+ "Lamp": 120.0,
+ "Planter": 180.0,
+ "Bench": 240.0,
+ "Bowl": 300.0,
+ "QuarterPipe": 360.0,
+ "Funbox": 420.0,
+ "Rail": 480.0,
+ "Ledge": 540.0,
+ "Fence": 600.0
+}

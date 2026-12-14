@@ -1,0 +1,62 @@
+---
+tags: [gymarc, progress, map]
+---
+# 14 Dec: Town cleanup (leftovers, empty lots, skate park on the beach)
+
+Owner correction (14 Dec): after step 7 (FutureWorlds stored) the map wasn't finished. The Gem Mine's cave rock still stood by the street, the old gym sites were bare dirt with floating wreaths, and the beach was an empty sand strip. Saved **v3829, v3833, v3834, v3835** (Edit, Team Create). Not published, not Play-tested.
+
+## What changed
+**1. Leftovers cleared (v3829, v3833)**
+- **Gem Mine cave rock:** Rock, Basalt, Salt and Slate terrain (x 96..206, z 78..162, up to y 34) cleared to Air. The ground is now flat paving at street level.
+- **Dirt lots:**
+  - the Golden Era lot, the old Powerlifting yard west of the club wing, and the strip in front of the VIP wing: Ground/Mud changed to Pavement;
+  - all of them re-levelled to y 0 (a first fill left them 2 studs high).
+- **Snow hills** west of the Winter Yard (x -330..-112): Snow changed to LeafyGrass. The Yard itself keeps its snow, because it is Christmas content.
+- **Moved to `ServerStorage.TownLeftovers14Dec`**, each with a `StoredFrom` attribute:
+  - 7 wreaths with no wall behind them, from StarterGym.Xmas.TownWreaths;
+  - 6 path lamps inside the new lots;
+  - 7 flower/bush clumps in the Golden Era lot.
+- **Whole-map check:** I searched every Workspace part named gem / mine / golden / beachgym / strongman / powerlift / cave. The hits were the Winter Yard ice crystals, the Hall of Fame pedestal and the VIP plate tree, all of which belong where they are. I found no orphaned rock meshes.
+
+**2. Empty lots filled with city (`Workspace.Town.LotFill`, v3833)**
+- **GoldenEraLot:** an asphalt car park with 2×6 bays and 7 parked cars (black, graphite, navy, silver, one white), 3 lamps, and a small plaza by the Pump Shop with planters and benches.
+- **BeachCarPark** (the old Gem Mine site): two asphalt car parks with 4×6 bays and 14 cars, plus a seaside row of planters, benches and lamps along the sand.
+- **WestPark** (the old Powerlifting yard): a pocket park of 12 planter trees, 6 benches and 6 lamps, with one clear walk down the middle.
+- Nothing in these lots is walk-in.
+
+**3. Skate park grows onto the beach (`Workspace.Town.SkatePark.BeachExtension`, v3834-v3835)**
+- A concrete pad from the sidewalk to z 206, x -78..44, laid as terrain Concrete. Sand and the water's edge (z 206..265) stay.
+- West end: a skate bowl (an above-ground berm with its mouth toward the walk) and benches.
+- The walk to the sauna (x -54..-42) is left clear, with lamps on both sides.
+- Middle: a funbox with a rail, a flat rail and a ledge.
+- East end: a mini ramp (two quarter pipes facing each other), a funbox, ledges and a long rail. Benches face the lines.
+- A low black fence on the beach side, with a gap at the sauna walk.
+- It is a hangout and clip spot with no machines, so it does not become a second gym.
+
+## Kit
+- **Blender:** `Art/TownFill/build_townfill.py` builds TownFillKit.glb (1680 tris, low-poly). It contains car, bays, lamp (amber neon lens + warm SpotLight #FFC07A), planter, bench, bowl, quarter pipe, funbox, rail, ledge and fence.
+- **Roblox:** asset 103446948970656 (group). The clean kit is in `ServerStorage.TownFillKit`, one Model per prop, with a `Base` pivot at the bottom centre.
+- **Palette:** charcoal concrete #5A5C60, black steel #1C1E21, dark oak #6B4A32, one amber accent.
+- **Collision:** the bowl, quarter pipe and funbox concrete use PreciseConvexDecomposition.
+- **Lesson:** after `insert_asset` the glb parts came in yawed -45.5° from the model's bounding box, so every placed prop sat diagonally. I straightened the kit and all placed copies by rotating the parts about `Base`. Next time, check part rotation against the pivot right after import.
+
+## MapAudit (ServerStorage.Tools.MapAudit, all = true)
+- WestPark and BeachExtension: clean.
+- GoldenEraLot and BeachCarPark: 1 OVERLAP each, "Bays inside Car". That is the parked cars standing on the bay lines, which is intended.
+
+## Before / after (Edit, same cameras)
+| Spot | Before | After |
+|---|---|---|
+| 1 Gem Mine rock | ![[Art/TownFill/shots/Before_1_GemMine.jpg]] | ![[Art/TownFill/shots/After_1_GemMine.jpg]] |
+| 2 Beach | ![[Art/TownFill/shots/Before_2_Beach.jpg]] | ![[Art/TownFill/shots/After_2_Beach.jpg]] |
+| 2b Skate plaza (closer) | | ![[Art/TownFill/shots/After_2b_SkatePlaza.jpg]] |
+| 3 West lot | ![[Art/TownFill/shots/Before_3_WestLot.jpg]] | ![[Art/TownFill/shots/After_3_WestLot.jpg]] |
+| 4 Golden Era lot | ![[Art/TownFill/shots/Before_4_GoldenEraLot.jpg]] | ![[Art/TownFill/shots/After_4_GoldenEraLot.jpg]] |
+
+## Not done / to check
+- I have not Play-tested any of this. Still to check in Play:
+  - skating and walking on the bowl and ramps;
+  - lamp glow at night.
+- Most of the west park sits behind the VIP wing in shot 3. It shows from the street but not from that camera.
+- The Winter Yard's snow hills (east of x -110) were kept on purpose as Christmas content.
+- Undo: delete `Town.LotFill` and `Town.SkatePark.BeachExtension`, and put the `TownLeftovers14Dec` items back where their `StoredFrom` attribute says. The terrain changes have no automatic undo.
