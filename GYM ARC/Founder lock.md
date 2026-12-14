@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: one-main-gym (step 3 fix: wide Starter-Powerlifting opening) | Since: 2026-12-14 08:20 UTC | Status: WORKING | Doing: owner said the doorways aren't breathable and don't fit
 Holder: one-main-gym (step 3: open the walls between Starter, Pro, Powerlifting) | Since: 2026-12-14 07:45 UTC | Status: DONE | Saved v3792 (one walkable hall), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 2: spawn + meet + boards in the main building) | Since: 2026-12-14 07:20 UTC | Status: DONE | Saved v3791 (meet server-wide, +20% on the main floor), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 1: machines scale to the player anywhere + minutes per gym) | Since: 2026-12-14 06:45 UTC | Status: DONE | Saved v3790 (main floor = best copy + best boost, GymMinute analytics), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
