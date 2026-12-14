@@ -110,3 +110,8 @@ Owner: "remove the plates becoming like this, because i found out that the muscl
   - `Theme`: Disabled button face #26292C -> #3A3E42 (it vanished on #24282B cards), text #B4AC9F. Every grey button in the game is readable again.
   - `PlateForgeUI` PLATES tab: hero card = the plate picture (the forge's white plate still tinted to its colour on its tinted ring of light) + gold NEXT PLATE UPGRADE line, white title, reach line, TO UNLOCK rows (coins row hidden when free), one wide button ("Keep lifting · 0%", "Get free", "Buy · 1,234"). YOUR BAR card with a rule and a NEXT BAR line and a full-width button; "All plates · n / 9 owned" link. ALL PLATES grid tiles show the plate picture (coloured when owned / next, grey silhouette when locked).
 - Not looked at in Play by Claude (no screenshots allowed): check spacing at 844x390 and 1920x1080.
+
+## v3780: Xmas cone trees + Sled Pull removed, real plate pictures in Coach Dex
+- Owner: "remove this thing and sled pull" (the 3-tier green cone tree with a yellow star on a snow disc). `ServerStorage.SeasonDecor.Winter` emptied (4 cone trees + the Sled Pull model, 21 instances); `Config/Machines` SledPull entry deleted. Winter Lifts keeps its coin bonus and title; SeasonService just clones an empty folder. The "1.12x strength" text seen next to the tree is still not in any script (see v3774 note).
+- Owner, on the new Plates tab: "what is this??" (a tiny flat disc inside a big orange ring). I had used the forge's anvil still, which is a plate lying flat. Now each plate shows its own front render (`PlateArt.Images`: lb45, tier1-8) in its real colours, 92% of the art box; locked = dark silhouette; same in the All plates grid.
+- Not Play-tested by Claude.
