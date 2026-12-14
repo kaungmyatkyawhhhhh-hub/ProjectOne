@@ -138,3 +138,9 @@ No brands, logos, copyrighted characters or baked text. Never buy, type password
 - For in-game cards drawn in code (steel card, no frame in the art), ship a second output: the same render with a soft superellipse vignette to transparent + the wordmark (`v2/cutout.py`). rembg failed on full-bleed glow renders (it ate the body).
 - The page queue stalls when the ChatGPT tab is in the background (timer throttling), and one JS call over ~35 s drops the Chrome link: drive one image per call with a short `step()` (wait at most ~20 s, download if ready, send the next). The send button sometimes isn't there 2 s after inserting the text: retry finding it for up to ~15 s.
 - Upload 44 images: an injected `<input multiple>` + file_upload in batches under 10 MB, then a page loop. Delivery checks on assetdelivery hit 429 when run 44 in parallel: check them one at a time.
+
+## Lessons (15 Dec, GYM ARC parody posters: Roblox moderated the owner's account)
+- A "PUMPIN' STEEL" retro poster showed a bodybuilder in posing trunks only. Uploading it got a **moderation warning on the account** (sexual content), and the next upload returned HTTP 403 "User is moderated".
+- Rule: every image of a person or character that goes to Roblox shows them **clothed**: a tank top or tee, plus shorts. Never shirtless, trunks, thongs or "beach posing" outfits, even for bodybuilding art; a muscular build is fine. Write "fully clothed: tank top / t-shirt and shorts" into every prompt with a body in it, and check the result before uploading.
+- Read every image before upload against Roblox's community standards, not only for looks. When unsure, use text signs or silhouettes instead.
+- After a 403 "User is moderated": stop all uploads in every session, delete the flagged files so nobody re-uploads them, and wait for the owner to clear the account.

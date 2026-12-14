@@ -35,6 +35,8 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-15 roblox-game-lighting: round 2: bright+even is flat; build light pools/wall glows as decals for graphics 1, dim fills, darken shell; check g1 in Edit with lamps off; FixedClock for same day/night; per-player outlines.
+- 2026-12-15 roblox-game-lighting: owner "lighting absolutely sucks" at graphics 1: multiply the whole grade stack (total tint/contrast), OutdoorAmbient lights indoors when shadows are off, never darken low end; vault copy synced from the installed copy + lesson (installed plugin copy needs a re-upload).
 - 2026-12-14 roblox-game-sounds: owner correction: activity sounds only from real lifters/NPCs (set-end hooks), never phantom timers.
 - 2026-12-14 roblox-3d-model-from-sheet: muscle pads round 2: limb pads as ellipsoid bellies (not slabs, not spikes), back-loaded growth so max reads biggest, cloth brightness floor on black.
 - 2026-12-14 roblox-3d-model-from-sheet: muscle bodies = stock Blocky R15 + welded muscle pads + atlas, never whole custom body meshes (owner rejected custom hands/feet); per-frame contact flattening, skip hollow meshes whose box wraps the lifter.
@@ -246,3 +248,9 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-14 roblox-3d-model-from-sheet: small parts are not exempt (owner redid the wire kit through the skill); trace rows -> lathe, end-ellipse trim, gate masks without dashed lines, hue colour test, ChatGPT when Gemini's limit is hit. Owner must re-upload the plugin.
 - 2026-12-14 roblox-game-lighting: lesson - graphics 1 needs light surfaces, not lamps; Studio slider doesn't change SavedQualityLevel (GYM ARC owner).
 - 2026-12-14: roblox-3d-model-from-sheet: owner correction (Fix a Bot bot parts looked bad): an art pass covers every part, palette-texture ApplyMesh swap, game-fit changes, stale screenshot gotcha. Plugin copy needs re-upload.
+- 2026-12-14 roblox-3d-model-from-sheet: owner correction round 3: no pads or blobs. Smooth stage meshes on the 10 body parts only, with stock head, hands and feet; neutral maps tinted to the skin; check the max silhouette against the paintover. Owner must re-upload the plugin.
+- 2026-12-14 roblox-3d-model-from-sheet: owner correction round 4: stock Blocky stays untouched; smooth SDF-morph muscle shells welded on top; per-part bake; normals outward; re-fit on rebuild. Owner must re-upload the plugin.
+- 2026-12-14 roblox-3d-model-from-sheet: owner correction 4b: taller = bigger in every direction (W=D=H scale), verify through the real growth path; no proportion/width scripts on plain Blocky. Owner must re-upload the plugin.
+- 2026-12-15 roblox-3d-model-from-sheet: owner corrections rounds 5-6: copy the reference style (ChatGPT unbiased mass list), volumes-inward build, limb masses along the limb, wider-than-deep limbs, no striation, golden-tan skin + RoughnessMap, squash ignores moving props. Owner must re-upload the plugin.
+- 2026-12-15 roblox-3d-model-from-sheet: owner corrections rounds 7-9: ask ChatGPT (unbiased) for the modelling METHOD and tips, not just numbers; state hard constraints first; clay-test one arm before the body. Owner must re-upload the plugin.
+- 2026-12-15: roblox-chatgpt-art-pipeline: lesson added: people in Roblox images must be clothed (account moderated over a trunks-only poster); re-upload the plugin
