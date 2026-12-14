@@ -41,6 +41,10 @@ ChatGPT plan (my chat, Masterplan Rev02): [[2026-12-15 ChatGPT facility masterpl
   - moved models carry `FAC_OrigPivot`;
   - script backups are there too: Machines_ProLock, Story_Arena, GymMoodClient_pre.
 
+## v3904: in step with the lighting session
+- The new walls are now 4a4846 and the new floor tiles 86827c, the hall tones from the lighting session (Was15DecColor set).
+- 29 light pools (the lighting session's decal) sit under the new ceiling bars and the arena spot, in `Gym.Facility.LightPools`. There is no fill light in the new rooms.
+
 ## Not done / open
 - Not Play-tested: I didn't take the shared Play slot. Machine prompts after the moves, the arena flow with the new `Story.Stage`, and runtime lighting in the new spaces are all unchecked.
 - Some leftover "Pro" names may still show (zone signs, music areas).
