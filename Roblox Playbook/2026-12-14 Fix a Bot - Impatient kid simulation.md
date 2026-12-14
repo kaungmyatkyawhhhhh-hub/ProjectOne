@@ -68,3 +68,20 @@ Where kids quit now (11 s): open wheel job 5.7%, pick battery 5.3%, fit wheel 4.
 4. BotMart "Helper bot · Fixes bots while you're busy": clear. "Turbo routes · Bot A and Bot B pay double": a noob may not know Bot A/B by name (they saw "LOCAL" and "RAIN" signs). Left for the art pass.
 
 **What it says:** the first job and phone fixes are worth +10 points at 10 min. The next gain is not one more big item but many small new things: a new unlock about every 3 fixes (new part type, a new bot look, a new tool, a cosmetic for the shop).
+
+## v57 run (14 Dec): a new customer every 3 fixes
+Built: 12 customer kinds (Pizza, Ice cream, Police, Mail, Farm, Taxi, Party, Chef, Fire, Music, Rocket, King bot). Every 3 fixes, one unlocks, a "NEW CUSTOMER: Pizza bot!" pop shows, and that bot joins the line next.
+
+| Kids | Patience | v55 at 5 / 10 min | v57 at 5 / 10 min |
+|---|---|---|---|
+| Normal | 11 s | 39% / 39% | 39% / 39% (no change) |
+| Tired | 11 s | 17% / 0% | 22% / 1% |
+| Tired | 16 s | 40% / 4% | 45% / 7% |
+
+Size and spacing check (tired kids, 16 s, at 10 min):
+- Pop every 3 fixes: 7%.
+- Pop every 2 fixes: 10%.
+- A big moment every 3 fixes: 15%.
+- A big moment every 2 fixes: 26%.
+
+**What it says:** the unlocks help kids who get bored of repeats (+5 points at 5 min) but don't change the normal case. Normal kids who reach the queue already stay. The earlier "$100 = 20%" sweep counted each unlock as a big moment, and a pop alone is smaller. The biggest lever is still the first 3 minutes: the wheel job, picking the battery, fitting the wheel.

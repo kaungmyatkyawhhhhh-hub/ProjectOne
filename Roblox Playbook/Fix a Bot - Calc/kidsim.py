@@ -99,7 +99,7 @@ RIVALS = [900, 2500, 6000, 15000]
 
 
 def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon=600, graded=False, breakdown=None,
-        ladder=None, rivals=None):
+        ladder=None, rivals=None, unlock_every=None, unlock_max=12):
     """Returns the second the kid quits (or horizon)."""
     t = 0.0
     bored = 0.0
@@ -108,6 +108,7 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
     route_start = None
     charge_end = None
     lifetime, since_rain, rival_i, ladder_i, turbo = 0, None, 0, 0, 1
+    fixes = 0
 
     def earn(amount):
         nonlocal lifetime, since_rain, rival_i
@@ -174,6 +175,9 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
                 return t
             reward("new" if rng.random() < .5 else "cash", pay)  # a different broken part each time
             earn(pay)
+            fixes += 1
+            if unlock_every and fixes % unlock_every == 0 and fixes // unlock_every <= unlock_max:
+                reward("new")  # v57: "NEW CUSTOMER: Pizza bot!" and that bot joins the line
             if ladder and ladder_i < len(ladder) and since_rain is not None and since_rain >= ladder[ladder_i][0]:
                 where[0] = f"buying ladder item {ladder_i + 1}"
                 if not tick(ladder[ladder_i][2], 0.0):  # walk to the computer, order, wait for the box, open it
