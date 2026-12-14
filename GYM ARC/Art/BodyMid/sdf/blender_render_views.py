@@ -25,9 +25,11 @@ for nm, rot, loc, en in (('CmpKey', (math.radians(55), 0, math.radians(-25)), (-
         L = bpy.data.objects.new(nm, bpy.data.lights.new(nm, 'SUN')); sc.collection.objects.link(L)
     L.data.energy = en; L.rotation_euler = rot; L.location = loc
 outs = []
-for view, ang in (('front', 0), ('back', 180)):
+VIEWS = globals().get('VIEWS', (('front', 0, 0), ('back', 180, 0)))
+for view, ang, elev in VIEWS:
     a = math.radians(ang)
-    cam.location = (30 * math.sin(a), -30 * math.cos(a), 5.4); cam.rotation_euler = (math.radians(90), 0, a)
+    e = math.radians(elev)
+    cam.location = (30 * math.sin(a) * math.cos(e), -30 * math.cos(a) * math.cos(e), 5.4 + 30 * math.sin(e)); cam.rotation_euler = (math.radians(90) - e, 0, a)
     k = bpy.data.objects['CmpKey']; k.rotation_euler = (math.radians(55), 0, math.radians(-25 + ang))
     f = bpy.data.objects['CmpFill']; f.rotation_euler = (math.radians(70), 0, math.radians(150 + ang))
     r.filepath = os.path.join(OUT, f'_cmp_{view}.png'); bpy.ops.render.render(write_still=True); outs.append(r.filepath)

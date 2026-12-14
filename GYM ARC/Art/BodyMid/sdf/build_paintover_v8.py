@@ -58,13 +58,14 @@ def egg(name, ids, c, h, p=2.3, k=0.035, r=(0, 0, 0), mirror=True, tp=None):
 
 # ---- cores (soft) ----
 egg('Ribcage', ['Core'], (0, .25, 7.7), (1.95, 1.4, 1.45), 2.6, .25, mirror=False)
+egg('UpperBackDome', ['Traps', 'Rhomboids', 'Lats'], (0, .95, 8.0), (1.65, .95, 1.15), 2.4, .25, mirror=False)   # back as thick as the chest
 egg('Waist', ['Obliques'], (0, .05, 5.55), (1.45, 1.05, 1.0), 2.6, .3, mirror=False)
 egg('Pelvis', ['Glutes'], (0, .1, 4.5), (1.8, 1.15, .62), 2.8, .25, mirror=False)
 egg('Neck', ['Traps'], (0, .3, 9.4), (.75, .6, .65), 2.4, .2, mirror=False)
 # ---- traps: rise to the ears, diamond down the back ----
-egg('TrapUpper', ['Traps'], (1.15, .45, 9.25), (1.45, .95, .62), 2.3, .14, (0, -14, 0))
-egg('TrapMid', ['Traps', 'Rhomboids'], (.6, 1.4, 8.3), (.8, .38, 1.15), 2.6, .06, (0, 6, 0), tp=(0, 2, .3))   # flat diamond half
-egg('TrapLower', ['Traps'], (.38, 1.3, 6.8), (.48, .32, 1.05), 2.6, .06, (0, 8, 0), tp=(0, 2, .45))   # triangle pointing down
+egg('TrapUpper', ['Traps'], (1.1, .6, 9.2), (1.4, 1.0, .7), 2.0, .18, (0, -16, 0))   # rounded hump, no flat ledge
+egg('TrapMid', ['Traps', 'Rhomboids'], (.6, 1.68, 8.3), (.8, .46, 1.15), 2.5, .07, (0, 6, 0), tp=(0, 2, .3))   # flat diamond half
+egg('TrapLower', ['Traps'], (.38, 1.52, 6.85), (.48, .4, 1.05), 2.5, .07, (0, 8, 0), tp=(0, 2, .45))   # triangle pointing down
 # ---- chest: two shields that overhang the abs ----
 egg('PecUpper', ['UpperChest'], (1.25, -1.05, 8.4), (1.3, .72, .65), 2.3, .08, (0, 8, 0))
 egg('Pec', ['MidChest'], (1.35, -1.2, 7.8), (1.42, .8, 1.08), 2.25, .05, (0, -6, 0))
@@ -75,11 +76,11 @@ egg('Oblique', ['Obliques'], (1.3, -.3, 5.6), (.45, .85, .8), 2.5, .12, (0, 10, 
 for i, z in enumerate((7.05, 6.65, 6.25)):
     egg(f'Serratus{i}', ['Obliques'], (1.75 - .1 * i, -.6, z), (.3, .38, .2), 2.4, .06, (0, 20, 0))
 # ---- back ----
-egg('Lat', ['Lats'], (1.85, .72, 6.7), (.72, .5, 1.25), 2.5, .07, (0, 12, 0), tp=(0, 2, .5))   # triangle: wide under armpit, point at waist   # long fan armpit -> waist
-egg('LatLower', ['Lats'], (1.25, .95, 5.95), (.5, .34, .85), 2.5, .08, (0, 18, 0))
-egg('Infraspinatus', ['Rhomboids', 'RearDelts'], (1.6, 1.22, 7.9), (.75, .36, .55), 2.5, .04, (0, -25, 0))
-egg('TeresMajor', ['Lats'], (2.05, 1.05, 7.55), (.65, .34, .34), 2.5, .04, (0, 30, 0))
-egg('Erector', ['LowerBack'], (.42, 1.0, 5.7), (.36, .32, 1.3), 2.6, .05)
+egg('Lat', ['Lats'], (1.9, .85, 6.75), (.78, .62, 1.3), 2.4, .07, (0, 12, 0), tp=(0, 2, .5))   # triangle: wide under armpit, point at waist
+egg('LatLower', ['Lats'], (1.25, 1.12, 5.95), (.52, .42, .9), 2.5, .08, (0, 18, 0))
+egg('Infraspinatus', ['Rhomboids', 'RearDelts'], (1.6, 1.5, 7.9), (.75, .45, .58), 2.4, .05, (0, -25, 0))
+egg('TeresMajor', ['Lats'], (2.1, 1.25, 7.5), (.65, .42, .36), 2.4, .05, (0, 30, 0))
+egg('Erector', ['LowerBack'], (.42, 1.15, 5.7), (.38, .42, 1.3), 2.5, .06)
 # ---- delts: three boulders ----
 egg('DeltSide', ['SideDelts'], (2.95, .05, 8.6), (1.1, 1.0, 1.0), 2.3, .05)
 egg('DeltFront', ['FrontDelts'], (2.4, -.75, 8.45), (.9, .65, .92), 2.3, .05, (0, -10, 0))

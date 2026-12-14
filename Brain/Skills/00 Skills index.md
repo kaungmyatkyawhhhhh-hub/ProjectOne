@@ -233,3 +233,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-14: roblox-3d-model-from-sheet: avatar bodies = SDF muscle eggs (full sub-muscle list, outward thickness, briefs as own shell), never shading-emboss (owner: choppy).
 - 2026-12-14 roblox-3d-model-from-sheet: final-stage body v8 - ChatGPT paints over OUR render first, overlapping superellipsoid eggs (not side-by-side boxes), top-heavy proportions measured from the paintover, warm skin + SDF ambient-occlusion shadows (painted lines read as stitching). Owner must re-upload the plugin.
 - 2026-12-14 roblox-3d-model-from-sheet: bodies get the exploded muscle sheet too; back muscles long + flat with tapers (lat/lower trap triangles), not round eggs. Owner must re-upload the plugin.
+- 2026-12-14 roblox-3d-model-from-sheet: judge bodies from side + 3/4 views; back needs a thickness core (owner: back flat from above). Owner must re-upload the plugin.
