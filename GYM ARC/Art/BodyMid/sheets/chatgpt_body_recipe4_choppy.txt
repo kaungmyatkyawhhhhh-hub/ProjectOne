@@ -1,0 +1,2243 @@
+Here is our 3D model built from your T-pose sheet (attached: a close-up of the obliques/abs area and 4 views). Method: per-row rounded cross-sections from the front width and side depth, marching cubes on a voxel grid (~0.04 stud voxels), then each vertex pushed along its normal by a band-passed luminance of your sheet (gaussian 1.7 px minus 9 px), then a corrective smooth. Problem: the surface looks CHOPPY and crinkly: jagged shards, spiky triangles, stair-step ridges, pitted dots, and the arms are plain tubes. It reads as wrinkled noise, not clean sculpted muscle. TEXT ONLY please: 1) exactly what causes each artefact (shards, spikes, stair-steps, pits), 2) the fix for each, 3) a better overall method in Blender Python (no hand sculpting) to get clean, crisp, Silver's-Gym-like muscle forms with real creases, for a 10.6-stud giant at up to 30k triangles, with exact numbers (voxel size, smoothing iterations, displacement scale, remesh/decimate settings, normals).
+Worked for 46s
+Analyzed
+ChatGPT said:
+1. Why your current model looks choppy
+
+Looking at both screenshots, the underlying silhouette is significantly closer to the T-pose reference than your earlier models. However, the surface quality has deteriorated considerably.
+
+The biggest problem is converting image luminance into actual muscle geometry.
+
+Your current pipeline is:
+
+Front/side silhouettes → Rounded cross-sections → Marching cubes → Image luminance displacement → Corrective Smooth
+
+The first three steps can produce a reasonable base body. The fourth step is very likely responsible for most of the surface damage.
+
+The reference image contains several different kinds of information combined into a single colour value:
+
+Actual muscle curvature.
+
+Shadows cast by neighbouring muscles.
+
+Ambient occlusion inside creases.
+
+Surface highlights.
+
+Lighting gradients.
+
+Image antialiasing and small rendering imperfections.
+
+Your algorithm interprets all of these as changes in physical surface height. That is why the model looks like wrinkled, damaged clay rather than a clean sculpture.
+
+A difference-of-Gaussians filter (1.7 px minus 9 px) does not separate actual geometry from lighting. It emphasizes local contrast, including the bright and dark bands around every muscle boundary.
+
+Exactly what is causing each artifact
+
+Without inspecting your Python source or mesh topology, I cannot confirm every individual defect, but the screenshots and your described pipeline strongly suggest the following causes.
+
+Artifact
+
+Likely technical cause
+
+Correct fix
+
+Jagged shards
+
+Abrupt displacement changes between neighbouring vertices, potentially causing folded or intersecting triangles
+
+Remove image displacement; use smooth analytical muscle geometry
+
+Spiky triangles
+
+High displacement gradients, unstable normals and skinny marching-cubes triangles
+
+Regularize the mesh before any displacement; avoid high-frequency normal offsets
+
+Stair-step ridges
+
+Discrete image rows, voxel sampling and insufficient interpolation between cross-sections
+
+Use continuous spline interpolation and a finer signed-distance field
+
+Pitted dots
+
+Small dark image features being interpreted as inward surface displacement
+
+Remove pixel-derived geometric detail entirely
+
+Crinkled abs
+
+Highlight and shadow bands around each ab being reconstructed as multiple surface ridges
+
+Build six actual rounded abdominal volumes
+
+Wrinkled obliques
+
+Dark diagonal shadows being displaced inward, with adjacent highlights pushed outward
+
+Build curved oblique and serratus volumes with deliberate valleys
+
+Rough muscle boundaries
+
+Excessively sharp displacement changes around image edges and seams between projected views
+
+Use continuous 3D crease functions
+
+Tubular arms
+
+The cross-section reconstruction has no explicit biceps, triceps or forearm anatomy
+
+Generate each arm muscle independently in 3D
+
+Horizontal banding
+
+Each image row controls the cross-section, carrying raster quantization into the geometry
+
+Interpolate shape profiles using cubic splines
+
+Dirty shading
+
+Irregular triangulation, surface folds and rapidly changing vertex normals
+
+Clean geometry first, then recalculate normals and smooth shade
+
+Why Corrective Smooth is not fixing it
+
+Corrective Smooth cannot reliably repair intersecting faces, folded triangles, damaged topology or incorrectly reconstructed muscle shapes.
+
+Increasing its strength may reduce some noise, but it also destroys the muscle definition you are trying to preserve.
+
+You should not need aggressive smoothing to make a newly generated procedural muscle look clean. The geometry should already be smooth before the modifier is applied.
+
+2. The correct approach: procedural anatomical SDF modeling
+
+For your specific workflow, I recommend Signed Distance Fields (SDFs) with controlled smooth unions.
+
+You already have marching cubes working, so you do not need to abandon your entire system. You need to change what generates the voxel field.
+
+Current method
+
+Replacement
+
+Image rows define the entire body
+
+Image silhouettes define the target proportions
+
+Luminance defines muscle depth
+
+Mathematical 3D muscle primitives define depth
+
+Normal displacement creates creases
+
+Controlled SDF blending creates creases
+
+Corrective Smooth repairs noise
+
+Continuous geometry prevents noise
+
+Arms generated from cross-sections of the whole body
+
+Individual delts, biceps, triceps and forearms
+
+Uniform resolution reduction
+
+Curvature-sensitive mesh simplification
+
+Your new pipeline should be:
+
+Plain text
+REFERENCE MEASUREMENTS
+        ↓
+SKELETON AND JOINT POSITIONS
+        ↓
+ANATOMICAL CORE VOLUMES
+        ↓
+CUSTOM 3D MUSCLE PRIMITIVES
+        ↓
+CONTROLLED SDF SMOOTH UNIONS
+        ↓
+ANALYTICAL CREASE REFINEMENT
+        ↓
+MARCHING CUBES
+        ↓
+LIGHT TAUBIN SMOOTHING
+        ↓
+DECIMATION / RETOPOLOGY
+        ↓
+NORMALS + RIGGING
+        ↓
+FINAL 30K TRIANGLE MODEL
+
+This generates actual three-dimensional muscles rather than embossing a two-dimensional picture onto a body.
+
+3. Master generation settings
+
+These are the starting values I would use for your 10.6-stud Stage 6 giant.
+
+They are proposed engineering settings, not values extracted from an original 3D model. The generated T-pose reference does not have underlying mesh data.
+
+Parameter
+
+Current
+
+Recommended
+
+Character height
+
+10.6
+
+10.6
+
+Preview voxel size
+
+0.040
+
+0.040
+
+Production voxel size
+
+0.040
+
+0.020
+
+Optional detailed torso voxel size
+
+—
+
+0.015
+
+Voxel field
+
+Cross-section reconstruction
+
+Continuous signed field
+
+Field precision
+
+—
+
+Float32
+
+Marching cubes step size
+
+—
+
+1
+
+Marching cubes level
+
+—
+
+0.0
+
+Field Gaussian smoothing sigma
+
+—
+
+0.5–0.65 voxels
+
+Image luminance displacement
+
+Enabled
+
+0.000 studs
+
+Procedural surface noise
+
+—
+
+0.000
+
+Taubin smoothing
+
+—
+
+3–4 iterations
+
+Taubin lambda
+
+—
+
+0.45
+
+Taubin mu
+
+—
+
+-0.47
+
+Corrective Smooth during modeling
+
+Enabled
+
+Disabled
+
+Subdivision after marching cubes
+
+—
+
+0
+
+Final global voxel remesh
+
+—
+
+Disabled
+
+Final triangle target
+
+Up to 30,000
+
+28,200–30,000
+
+Weighted Normal modifier on skin
+
+—
+
+Disabled
+
+Smooth shading
+
+Enabled
+
+Enabled
+
+All dimensional values below use 1 Blender unit = 1 Roblox stud during generation.
+
+If your export pipeline uses a different conversion, apply it consistently at export rather than changing individual geometry settings.
+
+Why 0.020-stud voxels?
+
+At your current resolution:
+
+A 0.04-stud crease spans approximately one voxel.
+
+A 0.08-stud crease spans approximately two voxels.
+
+A 0.12-stud crease spans approximately three voxels.
+
+This is insufficient to represent some of your smaller muscle transitions cleanly.
+
+At 0.020-stud resolution, a 0.12-stud feature spans six voxels, providing more samples across the curvature.
+
+However, reducing voxel size alone will not fix the luminance-displacement artifacts.
+
+A dense 12.5 × 5 × 11-stud bounding box at 0.020 resolution contains approximately 86 million samples. One float32 field consumes around 344 MB before temporary arrays. Evaluate your field in slabs or bounded regions to control memory.
+
+4. Build anatomically correct muscle primitives
+
+You should create a reusable procedural library with these seven shapes.
+
+Primitive
+
+Shape characteristics
+
+Used for
+
+Superellipsoid
+
+Rounded box, adjustable squareness
+
+Pectorals, abs
+
+Asymmetric egg
+
+One dominant rounded belly
+
+Biceps, triceps
+
+Tapered pear
+
+Broad at one end, narrow at the other
+
+Forearms, calves
+
+Curved wedge
+
+Thick outer edge, tapered attachment
+
+Traps, obliques
+
+Rounded triangular shield
+
+Broad top, narrow curved bottom
+
+Lats
+
+Curved teardrop
+
+Long belly with tapered attachment
+
+Quads, hamstrings
+
+Rounded box
+
+Flat faces with rounded edges
+
+Head, hands, feet
+
+Do not construct every muscle using the same spherical field with different scale values.
+
+That creates inflated balloons rather than stylized anatomical forms.
+
+Superellipsoid field
+
+For rounded rectangular muscles, use a superellipsoid rather than a normal ellipsoid.
+
+Python
+Run
+import numpy as np
+
+def superellipsoid_field(x, y, z, radii, p=2.0):
+    rx, ry, rz = radii
+
+    q = (
+        np.abs(x / rx) ** p +
+        np.abs(y / ry) ** p +
+        np.abs(z / rz) ** p
+    ) ** (1.0 / p)
+
+    return (q - 1.0) * min(rx, ry, rz)
+
+This is a distance-like implicit field, not an exact Euclidean SDF. For consistent blend widths across differently stretched shapes, use more accurate distance approximations or locally normalize the field gradient.
+
+Exponent p
+
+Result
+
+2.0
+
+Standard ellipsoid
+
+2.2
+
+Slightly fuller rounded shape
+
+2.6
+
+Rounded muscle shield
+
+3.0
+
+Rounded rectangular block
+
+4.0
+
+More visibly squared shape
+
+6.0
+
+Rounded cube
+
+Recommended starting exponents:
+
+Body part
+
+Exponent
+
+Pectorals
+
+2.4–2.8
+
+Biceps
+
+2.0–2.2
+
+Triceps
+
+2.0–2.2
+
+Abs
+
+2.8–3.2
+
+Glutes
+
+2.3–2.6
+
+Quads
+
+2.0–2.3
+
+Head
+
+4.5–5.5
+
+Hands
+
+5.0–6.0
+
+Feet
+
+5.0–6.0
+
+Use independent axis tapering, curvature and offset functions in addition to the exponent.
+
+5. Exact T-pose proportions for the 10.6-stud giant
+
+Your arms currently look like horizontal tubes because you reconstructed their outer envelope without constructing the individual muscle masses inside it.
+
+Use the following coordinate convention:
+
+X = horizontal.
+
+Y = depth; negative is forward.
+
+Z = height.
+
+Ground = Z 0.
+
+Generate positive X and mirror across the centre.
+
+All dimensions are full widths, depths and heights, not radii.
+
+Main body measurements
+
+Measurement
+
+Target in studs
+
+Total height
+
+10.60
+
+Total T-pose wingspan
+
+12.15
+
+Head width
+
+1.40
+
+Head height
+
+1.35
+
+Head depth
+
+1.30
+
+Maximum chest width
+
+4.70
+
+Maximum upper torso depth
+
+4.35
+
+Waist width
+
+3.35
+
+Pelvis width
+
+3.65
+
+Arm centre height
+
+7.95
+
+Shoulder joint X
+
+±2.55
+
+Elbow joint X
+
+±4.00
+
+Wrist joint X
+
+±5.10
+
+Hip joint Z
+
+4.75
+
+Knee joint Z
+
+2.45
+
+Ankle joint Z
+
+0.70
+
+These approximately reproduce the generated T-pose proportions. Adjust the internal geometry against the front, side and back reference rather than treating the numbers as exact anatomical measurements.
+
+Core volumes
+
+Core part
+
+Dimensions X/Y/Z
+
+Centre X/Y/Z
+
+Head
+
+1.40 / 1.30 / 1.35
+
+0 / 0 / 9.925
+
+Neck
+
+0.95 / 1.00 / 0.85
+
+0 / 0 / 9.15
+
+Rib cage
+
+3.85 / 2.75 / 3.10
+
+0 / 0 / 7.35
+
+Waist
+
+2.65 / 1.95 / 1.75
+
+0 / 0 / 5.65
+
+Pelvis
+
+3.30 / 2.50 / 1.35
+
+0 / 0 / 4.75
+
+Upper arm
+
+1.75 / 1.20 / 1.25
+
+3.20 / 0 / 7.95
+
+Forearm
+
+1.55 / 0.95 / 0.95
+
+4.55 / 0 / 7.95
+
+Thigh
+
+1.45 / 1.55 / 2.45
+
+1.15 / 0 / 3.65
+
+Shin
+
+1.20 / 1.25 / 1.80
+
+1.15 / 0 / 1.50
+
+Hand
+
+1.00 / 1.10 / 1.20
+
+5.575 / 0 / 7.95
+
+Foot
+
+1.85 / 2.15 / 0.70
+
+1.35 / -0.20 / 0.35
+
+The core is a scaffold. It should not protrude through the finished muscle shapes or fill their intended valleys.
+
+6. Individual muscle geometry
+Upper body
+
+The following values are for one side of the body. Mirror all appropriate parts.
+
+Muscle
+
+Dimensions X/Y/Z
+
+Centre X/Y/Z
+
+Primitive
+
+Pectoral
+
+2.45 / 2.30 / 2.05
+
+1.17 / -1.05 / 8.05
+
+Rounded shield
+
+Trapezius
+
+2.00 / 1.85 / 1.20
+
+1.05 / 0.35 / 8.95
+
+Curved wedge
+
+Front delt
+
+1.65 / 1.45 / 1.65
+
+2.45 / -0.65 / 8.10
+
+Curved egg
+
+Side delt
+
+1.85 / 1.95 / 2.00
+
+2.65 / 0 / 8.20
+
+Rounded dome
+
+Rear delt
+
+1.65 / 1.50 / 1.65
+
+2.45 / 0.70 / 8.05
+
+Curved egg
+
+Biceps
+
+1.90 / 1.65 / 1.60
+
+3.45 / -0.45 / 7.80
+
+Horizontal egg
+
+Triceps
+
+2.00 / 1.70 / 1.65
+
+3.45 / 0.45 / 7.80
+
+Horizontal egg
+
+Forearm
+
+1.65 / 1.65 / 1.65
+
+4.45 / 0 / 7.95
+
+Horizontal tapered pear
+
+Lats
+
+1.90 / 1.70 / 2.60
+
+1.50 / 0.95 / 7.05
+
+Curved shield
+
+Rhomboids
+
+1.25 / 0.90 / 1.75
+
+0.75 / 1.30 / 8.00
+
+Flattened diamond
+
+Lower back
+
+0.85 / 0.85 / 1.75
+
+0.50 / 0.85 / 6.10
+
+Tapered capsule
+
+Important chest correction
+
+Use one dominant pectoral on each side, rather than two independent visible horizontal lumps.
+
+If you need upper and mid chest as separately trainable muscle regions for the game, you can keep separate deformation parameters internally while blending them into one continuous visible shape.
+
+For the visible pectoral:
+
+Inner edge: relatively straight and rounded.
+
+Bottom edge: strongly curved.
+
+Front surface: convex.
+
+Outer attachment: tapered toward shoulder.
+
+Back surface: flatter against rib cage.
+
+Maximum thickness: approximately 2.30 studs.
+
+Important arm correction
+
+For T-pose arms, the longitudinal muscle axis must run along X, not Z.
+
+A common procedural mistake is constructing standing-pose muscles and rotating only their positions, without rotating their local taper and curvature axes.
+
+The biceps and triceps should project on opposite sides of the upper-arm core. The shoulder cap should be visibly larger than the upper-arm attachment.
+
+Arm cross-section profiles
+
+Generate the forearm as a tapered, curved sweep using the following stations.
+
+Distances are normalized from elbow to wrist.
+
+Position
+
+Width across arm depth
+
+Vertical thickness
+
+0.00 — elbow
+
+1.10
+
+1.10
+
+0.15
+
+1.45
+
+1.45
+
+0.35
+
+1.65
+
+1.65
+
+0.55
+
+1.50
+
+1.50
+
+0.75
+
+1.25
+
+1.25
+
+1.00 — wrist
+
+1.05
+
+1.10
+
+Interpolate the radii using a monotonic cubic interpolator such as SciPy's PchipInterpolator.
+
+Do not linearly interpolate between image rows.
+
+You should produce one large, flowing forearm volume instead of three smaller stacked volumes.
+
+Abdomen and side torso
+
+Muscle
+
+Dimensions X/Y/Z
+
+Centre X/Y/Z
+
+Upper abs
+
+1.10 / 0.85 / 0.70
+
+0.57 / -1.22 / 7.02
+
+Middle abs
+
+1.08 / 0.85 / 0.68
+
+0.56 / -1.20 / 6.39
+
+Lower abs
+
+0.98 / 0.80 / 0.65
+
+0.51 / -1.12 / 5.78
+
+Upper serratus
+
+0.80 / 0.90 / 0.55
+
+1.72 / -0.82 / 7.22
+
+Middle serratus
+
+0.75 / 0.85 / 0.50
+
+1.58 / -0.85 / 6.82
+
+Lower serratus
+
+0.65 / 0.80 / 0.48
+
+1.43 / -0.82 / 6.42
+
+Obliques
+
+1.00 / 1.35 / 1.85
+
+1.25 / -0.30 / 6.00
+
+Abs use rounded superellipsoids. Serratus and obliques use curved wedges.
+
+The six abdominal volumes should have a continuous backing surface.
+
+Do not carve horizontal stripes all the way around the waist. That is what produces the layered, wrinkled appearance visible in your side-view screenshot.
+
+The side torso needs a separate construction method:
+
+Serratus: three short diagonal ridges.
+
+Obliques: one long curved mass on each side.
+
+Lats: one wide descending shield on each side.
+
+Lower back: elongated volumes running alongside the spine.
+
+Each region must flow into the next without becoming horizontal rings.
+
+Lower body
+
+Muscle
+
+Dimensions X/Y/Z
+
+Centre X/Y/Z
+
+Primitive
+
+Glute
+
+1.95 / 1.70 / 1.45
+
+0.95 / 0.80 / 4.60
+
+Rounded egg
+
+Central quad
+
+1.35 / 1.65 / 2.20
+
+1.05 / -0.75 / 3.65
+
+Teardrop
+
+Outer quad
+
+1.40 / 1.65 / 2.25
+
+1.55 / -0.35 / 3.75
+
+Curved egg
+
+Inner quad
+
+0.95 / 1.05 / 1.30
+
+0.65 / -0.60 / 3.00
+
+Teardrop
+
+Hamstrings
+
+1.65 / 1.60 / 2.20
+
+1.20 / 0.65 / 3.65
+
+Long teardrop
+
+Knee transition
+
+1.15 / 1.15 / 0.80
+
+1.15 / -0.40 / 2.45
+
+Flattened oval
+
+Inner calf
+
+1.15 / 1.55 / 1.90
+
+0.87 / 0.45 / 1.60
+
+Tapered pear
+
+Outer calf
+
+1.20 / 1.55 / 1.85
+
+1.55 / 0.40 / 1.55
+
+Tapered pear
+
+Keep the thighs large, but avoid making the knees look like another layer of muscle.
+
+The glutes must protrude toward the back, the quads toward the front, and the calves primarily toward the rear. A single symmetrical ellipsoid around the leg axis cannot reproduce those depth differences.
+
+7. The most important algorithm: controlled smooth union
+
+You need a different blend amount for each neighbouring muscle pair.
+
+A hard Boolean-style union produces sharp intersections. An excessively soft union erases muscle definition.
+
+Use a polynomial smooth minimum between distance fields.
+
+Python
+Run
+def smooth_union(a, b, k):
+    if k <= 0.0:
+        return np.minimum(a, b)
+
+    h = np.maximum(k - np.abs(a - b), 0.0) / k
+
+    return np.minimum(a, b) - h * h * k * 0.25
+
+Here:
+
+Negative values represent the interior.
+
+Positive values represent the exterior.
+
+Zero represents the surface.
+
+k controls the blending distance.
+
+A smaller k preserves a stronger valley. A larger k produces a broader, softer transition.
+
+This function is much more useful than applying one smoothing strength to the entire character.
+
+Exact blend distances
+
+Muscle connection
+
+Smooth union k
+
+Desired appearance
+
+Core rib cage → waist
+
+0.30
+
+Continuous torso
+
+Upper chest → mid chest
+
+0.28
+
+Almost completely blended
+
+Left pec → right pec
+
+0.045
+
+Deep central crease
+
+Pectoral → rib cage
+
+0.12
+
+Strong lower chest definition
+
+Pectoral → front delt
+
+0.075
+
+Clear muscle boundary
+
+Front delt → side delt
+
+0.18
+
+Continuous shoulder cap
+
+Rear delt → side delt
+
+0.18
+
+Continuous shoulder cap
+
+Traps → neck
+
+0.22
+
+Soft attachment
+
+Deltoid → biceps
+
+0.065
+
+Strong boundary
+
+Deltoid → triceps
+
+0.075
+
+Strong boundary
+
+Biceps → triceps
+
+0.12
+
+Rounded upper arm
+
+Upper arm → forearm
+
+0.14
+
+Natural elbow
+
+Abs → abdominal core
+
+0.085
+
+Attached muscle mass
+
+Abs → neighbouring abs
+
+0.045
+
+Clean six-pack divisions
+
+Serratus → serratus
+
+0.060
+
+Readable diagonal ridges
+
+Serratus → lats
+
+0.12
+
+Soft side transition
+
+Obliques → abdominal core
+
+0.16
+
+Integrated waist
+
+Lats → back core
+
+0.17
+
+Full V-taper
+
+Rhomboids → traps
+
+0.14
+
+Soft back anatomy
+
+Glutes → pelvis
+
+0.20
+
+Continuous hips
+
+Central quad → outer quad
+
+0.10
+
+Long muscle valley
+
+Central quad → inner quad
+
+0.09
+
+Defined lower thigh
+
+Quads → hamstrings
+
+0.14
+
+Unified leg
+
+Thigh → knee
+
+0.17
+
+Soft joint transition
+
+Calf heads → each other
+
+0.13
+
+Subtle calf division
+
+Calf → shin
+
+0.16
+
+Continuous lower leg
+
+These distances assume the fields are reasonably normalized in stud units.
+
+Critical implementation detail
+
+Smooth union is not fully associative. The order in which you combine muscle fields affects the final shape.
+
+Build the regional groups first:
+
+Python
+Run
+shoulder = smooth_union(
+    front_delt, side_delt, 0.18
+)
+shoulder = smooth_union(
+    shoulder, rear_delt, 0.18
+)
+
+upper_arm = smooth_union(
+    biceps, triceps, 0.12
+)
+
+arm = smooth_union(
+    shoulder, upper_arm, 0.065
+)
+arm = smooth_union(
+    arm, forearm, 0.14
+)
+
+Do the same for the chest, abdominal wall, legs and back.
+
+Then combine the regional groups using controlled blend widths. Avoid repeatedly blending the complete accumulated field with every individual muscle using the same value.
+
+You do not need another global remesh after extracting the final combined field.
+
+8. How to create real, clean creases procedurally
+
+The smooth unions should create most of the muscle definition naturally.
+
+Only reinforce the major creases when the geometry does not produce sufficient separation.
+
+Do this inside the implicit field before marching cubes, instead of pushing already-triangulated vertices along their normals.
+
+Crease profile
+
+Define each crease using a 3D spline path.
+
+For every nearby field sample, calculate:
+
+Distance to the spline.
+
+Desired crease depth.
+
+Falloff radius.
+
+Fade toward the ends of the spline.
+
+A directional mask limiting the crease to the intended surface.
+
+Python
+Run
+def crease_field(distance, radius, depth):
+    t = np.clip(distance / radius, 0.0, 1.0)
+
+    return depth * (1.0 - t * t) ** 2
+
+Add this positive offset to the negative-inside body field:
+
+Python
+Run
+body_field += (
+    crease_field(distance, radius, depth)
+    * endpoint_fade
+    * surface_mask
+)
+
+Unlike image displacement, this produces a controlled inward change to the isosurface.
+
+The crease path should follow the uncut surface, and the mask should prevent it from affecting other nearby surfaces. For example, a chest crease must not cut through the back or across an arm.
+
+Recommended crease settings
+
+Crease
+
+Falloff radius
+
+Maximum field offset
+
+Central chest
+
+0.13
+
+0.085
+
+Lower pectoral
+
+0.17
+
+0.075
+
+Shoulder → upper arm
+
+0.14
+
+0.065
+
+Biceps boundary
+
+0.11
+
+0.045
+
+Triceps separation
+
+0.12
+
+0.045
+
+Central abdominal line
+
+0.085
+
+0.055
+
+Horizontal ab separations
+
+0.10
+
+0.045
+
+Serratus diagonal grooves
+
+0.10
+
+0.035
+
+Oblique boundary
+
+0.13
+
+0.045
+
+Back spinal groove
+
+0.12
+
+0.060
+
+Lower lat boundary
+
+0.15
+
+0.055
+
+Quad separation
+
+0.13
+
+0.045
+
+Hamstring separation
+
+0.12
+
+0.035
+
+Calf separation
+
+0.11
+
+0.030
+
+These are initial field offsets. The actual geometric indentation will depend on the local field gradient.
+
+Crease rules
+
+Use smooth cubic spline paths.
+
+Resample the spline every 0.015–0.020 studs.
+
+Fade both endpoints over approximately 15% of the curve length.
+
+Never terminate a full-depth groove abruptly.
+
+Avoid cutting through joints.
+
+Do not add a crease where an existing smooth union already provides sufficient separation.
+
+A crease should look like the valley between two rounded forms, not a knife cut through clay.
+
+9. Marching cubes settings
+
+Continue using marching cubes, but extract the surface from your new smooth implicit field.
+
+Python
+Run
+from scipy.ndimage import gaussian_filter
+from skimage.measure import marching_cubes
+
+VOXEL = 0.020
+
+field = gaussian_filter(
+    field.astype(np.float32),
+    sigma=0.55,
+    mode="nearest"
+)
+
+verts, faces, normals, values = marching_cubes(
+    field,
+    level=0.0,
+    spacing=(VOXEL, VOXEL, VOXEL),
+    gradient_direction="ascent",
+    step_size=1,
+    allow_degenerate=False,
+    method="lewiner"
+)
+
+verts += np.asarray(grid_origin)
+
+This assumes your array axes are ordered X/Y/Z and that the interior is negative. If your array order differs, transform the output coordinates accordingly.
+
+Ensure the field has at least 0.20 studs of exterior padding beyond the intended surface.
+
+The Lewiner implementation supports physical voxel spacing, removal of degenerate triangles and explicit isosurface selection. 
+skimage 0.26.0 documentation
+
+Settings to avoid
+
+Setting
+
+Why
+
+Binary occupied/unoccupied field
+
+Encourages stair-stepping
+
+Nearest-neighbour row interpolation
+
+Produces horizontal bands
+
+Marching cubes step size 2 or greater
+
+Can lose smaller muscle features
+
+Gaussian sigma 2–4 voxels
+
+Can erase the intended creases
+
+Multiple repeated marching-cubes/remesh passes
+
+Introduces unnecessary surface reconstruction
+
+Post-extraction high-frequency displacement
+
+Reintroduces spikes and folds
+
+10. Eliminate the luminance displacement completely
+
+Your current difference-of-Gaussians calculation is approximately:
+
+Python
+Run
+detail = (
+    gaussian_filter(luminance, 1.7)
+    - gaussian_filter(luminance, 9.0)
+)
+
+verts += normals * detail[:, None] * strength
+
+Remove this operation from the production pipeline.
+
+Displacement settings
+
+Displacement type
+
+Recommended strength
+
+Image luminance displacement
+
+0.000 studs
+
+Procedural random noise
+
+0.000 studs
+
+Image-derived pore detail
+
+0.000 studs
+
+Image-derived crease displacement
+
+0.000 studs
+
+Analytical SDF creases
+
+0.030–0.085 studs
+
+If you absolutely need to experiment with image-derived corrections, test them only on a duplicate mesh after the anatomical model already looks correct:
+
+Experimental setting
+
+Maximum recommended
+
+Absolute displacement
+
+±0.008 studs
+
+Gaussian prefilter
+
+6–10 px
+
+Minimum feature wavelength
+
+0.20 studs
+
+Displacement gradient along surface
+
+0.10 stud per stud
+
+Displacement near silhouettes
+
+0
+
+Displacement near view seams
+
+0
+
+Even that should be considered experimental rather than a necessary part of the character.
+
+The goal is to recreate the sculpture, not the brightness patterns in the reference.
+
+11. Exact smoothing method
+
+Use Taubin smoothing rather than relying on repeated ordinary Laplacian smoothing or Corrective Smooth during generation.
+
+Taubin smoothing alternates smoothing and expansion passes to help limit volume loss.
+
+Setting
+
+Value
+
+Lambda
+
+0.45
+
+Mu
+
+-0.47
+
+Iterations
+
+3
+
+Maximum iterations
+
+6
+
+Neighbour weighting
+
+Uniform initially
+
+Preserve crease mask
+
+On
+
+Smooth head/hands/feet with body
+
+No
+
+One iteration consists of one lambda pass and one mu pass.
+
+Conceptual implementation:
+
+Python
+Run
+def laplacian_step(vertices, adjacency, strength):
+    result = vertices.copy()
+
+    for i, neighbors in enumerate(adjacency):
+        if len(neighbors) == 0:
+            continue
+
+        mean = vertices[neighbors].mean(axis=0)
+
+        result[i] = (
+            vertices[i]
+            + strength * (mean - vertices[i])
+        )
+
+    return result
+
+def taubin_smooth(vertices, adjacency, iterations=3):
+    for _ in range(iterations):
+        vertices = laplacian_step(
+            vertices, adjacency, 0.45
+        )
+
+        vertices = laplacian_step(
+            vertices, adjacency, -0.47
+        )
+
+    return vertices
+
+For large meshes, implement this with sparse matrices rather than Python loops.
+
+Do not smooth every region equally.
+
+Region
+
+Smoothing weight
+
+Broad muscle surface
+
+1.00
+
+Near a muscle valley
+
+0.35–0.50
+
+Centre of an important crease
+
+0.15–0.25
+
+Wrists and ankles
+
+0.50
+
+Blocky hands and feet
+
+0.00
+
+Head
+
+0.00
+
+Apply the same weights during both Taubin passes.
+
+Corrective Smooth can still be useful later, after the armature modifier, to reduce deformation artifacts during animation. It is not my preferred tool for generating the base muscle anatomy. 
+Blender 4.4 Manual
+
+12. Mesh cleanup, decimation and normals
+Blender Python cleanup
+
+After importing the marching-cubes result into Blender:
+
+Python
+Run
+import bpy
+import bmesh
+
+def clean_mesh(obj):
+    mesh = obj.data
+
+    mesh.validate(verbose=False)
+    mesh.update()
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+
+    bmesh.ops.remove_doubles(
+        bm,
+        verts=list(bm.verts),
+        dist=0.0005
+    )
+
+    bmesh.ops.dissolve_degenerate(
+        bm,
+        edges=list(bm.edges),
+        dist=0.0001
+    )
+
+    bmesh.ops.recalc_face_normals(
+        bm,
+        faces=list(bm.faces)
+    )
+
+    if (
+        all(e.is_manifold for e in bm.edges)
+        and bm.calc_volume(signed=True) < 0
+    ):
+        bmesh.ops.reverse_faces(
+            bm, faces=list(bm.faces)
+        )
+
+Blender's BMesh API provides geometry cleanup and face-normal recalculation operations suitable for scripted workflows. 
+Blender Python API
+
+If Blender voxel remeshing is necessary
+
+Only use it if you need to repair geometry that cannot be corrected at the field-generation stage.
+
+Remesh setting
+
+Value
+
+Mode
+
+VOXEL
+
+Voxel size
+
+0.020
+
+Adaptivity
+
+0.0
+
+Smooth shading
+
+True
+
+Remesh passes
+
+1 maximum
+
+Python
+Run
+remesh = obj.modifiers.new(
+    "RepairVoxel", "REMESH"
+)
+
+remesh.mode = "VOXEL"
+remesh.voxel_size = 0.020
+remesh.adaptivity = 0.0
+remesh.use_smooth_shade = True
+
+The modifier settings are available in Blender's documented Python API. 
+Blender Python API
+
+Normally, your new marching-cubes mesh should not require this additional step.
+
+Decimation
+
+Do not use a fixed decimation ratio for every model. Calculate it from the actual triangle count.
+
+Python
+Run
+def triangle_count(obj):
+    obj.data.calc_loop_triangles()
+    return len(obj.data.loop_triangles)
+
+def decimate_to_target(obj, target):
+    current = triangle_count(obj)
+
+    if current <= target:
+        return
+
+    dec = obj.modifiers.new(
+        "ProductionDecimation",
+        "DECIMATE"
+    )
+
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = target / current
+    dec.use_collapse_triangulate = True
+    dec.use_symmetry = True
+    dec.symmetry_axis = "X"
+
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+
+    bpy.ops.object.modifier_apply(
+        modifier=dec.name
+    )
+
+Blender's Collapse decimation mode supports a triangle-based reduction ratio and symmetry preservation. 
+Blender Python API
+
+Apply this in Object Mode on a duplicate of your approved high-resolution master. Measure the resulting triangle count rather than assuming the target was achieved exactly.
+
+Recommended mesh budget
+
+Region
+
+Triangles
+
+Front and back torso
+
+8,500
+
+Both shoulders
+
+3,200
+
+Both upper arms
+
+2,800
+
+Both forearms
+
+2,400
+
+Both thighs
+
+4,000
+
+Both calves
+
+3,000
+
+Head
+
+700
+
+Both hands
+
+700
+
+Both feet
+
+900
+
+Shorts
+
+2,000
+
+Total
+
+28,200
+
+Remaining budget
+
+1,800
+
+The remaining triangles can be allocated to difficult shoulder, elbow, hip and knee deformation areas.
+
+For rigged production characters, consistent joint topology is more important than achieving an exact triangle count. Automatic remeshing and decimation do not guarantee deformation-friendly edge flow. 
+Blender 4.5 LTS Manual
+
+Normals
+
+Your muscular skin should use continuous smooth vertex normals.
+
+Setting
+
+Recommendation
+
+Shade Smooth
+
+On
+
+Recalculate normals
+
+Outward
+
+Edge Split modifier
+
+Off
+
+Weighted Normal modifier
+
+Off
+
+Harden Normals
+
+Off
+
+Custom split normals
+
+None initially
+
+Skin normal map
+
+None initially
+
+Bump map
+
+None
+
+Sharp edges on organic muscles
+
+None
+
+Weighted normals are useful for certain hard-surface meshes, but they are unnecessary for the organic muscle surfaces you are trying to achieve.
+
+Keep the head, square hands and square feet separate so that their beveled blocky appearance is not destroyed by the body remeshing or smoothing process.
+
+13. Material and lighting for inspecting the new geometry
+
+Your current viewport shading exaggerates the damaged geometry. You should use a neutral studio render to evaluate the rebuild.
+
+Skin material
+
+Principled BSDF setting
+
+Value
+
+Base Color
+
+#E5B08D
+
+Metallic
+
+0.00
+
+Roughness
+
+0.72
+
+IOR
+
+1.45
+
+Specular IOR Level
+
+0.25
+
+Subsurface Weight
+
+0.00
+
+Coat Weight
+
+0.00
+
+Sheen Weight
+
+0.00
+
+Normal
+
+None
+
+Bump
+
+None
+
+Displacement
+
+None
+
+Use a single uniform skin material.
+
+Do not introduce procedural noise until the geometry itself has been approved. Ideally, this particular clay-style character does not need any.
+
+Studio lighting
+
+For the 10.6-unit character, start with this setup.
+
+Light
+
+Position X/Y/Z
+
+Area size
+
+Power
+
+Key
+
+-8 / -10 / 14
+
+9 × 9
+
+3,000 W
+
+Fill
+
+8 / -9 / 11
+
+9 × 9
+
+2,000 W
+
+Top/rear
+
+0 / 6 / 15
+
+8 × 8
+
+1,300 W
+
+Front fill
+
+0 / -12 / 6
+
+8 × 6
+
+800 W
+
+Aim all lights toward (0, 0, 5.5).
+
+Scene setting
+
+Value
+
+Engine
+
+Cycles
+
+Samples
+
+128
+
+Denoising
+
+On
+
+World strength
+
+0.35
+
+Light colour
+
+Neutral white
+
+View transform
+
+AgX
+
+Look
+
+Medium Low Contrast
+
+Exposure
+
+0.0 initially
+
+Ambient occlusion texture
+
+Off
+
+Film Transparent
+
+On
+
+Composite the transparent render onto pure #FF00FF afterwards.
+
+Blender viewport settings for debugging
+
+Setting
+
+Value
+
+Shading
+
+Solid
+
+Lighting
+
+Studio
+
+Cavity
+
+Off
+
+Shadows
+
+Off initially
+
+X-Ray
+
+Off
+
+Wireframe overlay
+
+Off initially
+
+Material colour
+
+Uniform neutral clay
+
+Turning cavity off is particularly important when diagnosing your current problem. Otherwise, the viewport can exaggerate every microscopic dent and triangulation defect.
+
+14. Test the next version in four passes
+
+Do not generate another complete model with every operation enabled and then try to figure out which operation broke it.
+
+Version
+
+Enabled operations
+
+Expected result
+
+V6-A
+
+Current cross-sections + marching cubes only
+
+Smooth but anatomically simplified body
+
+V6-B
+
+Anatomical primitives + SDF smooth unions
+
+Defined, rounded muscle forms
+
+V6-C
+
+V6-B + analytical creases + light Taubin smoothing
+
+Clean sculpted muscle definition
+
+V6-D
+
+V6-C + decimation + final normals
+
+Production-ready geometry candidate
+
+For each version, save the high-resolution mesh and front, back, side and three-quarter renders.
+
+Acceptance criteria
+
+Check
+
+Target
+
+Total character height
+
+10.60 ± 0.02 studs
+
+Left/right symmetry deviation in T-pose
+
+Below 0.005 studs
+
+Degenerate triangles
+
+0
+
+Unexpected disconnected skin components
+
+0
+
+Non-manifold edges on closed skin mesh
+
+0
+
+Self-intersections on skin
+
+0
+
+Pitted dots
+
+0
+
+Stair-step ridges
+
+None visible
+
+Image luminance displacement
+
+0
+
+Triangle count
+
+At or below 30,000
+
+Typical surface deviation after decimation
+
+Below 0.015 studs
+
+Maximum deviation in important silhouette regions
+
+Preferably below 0.04 studs
+
+Also test shoulder rotation, elbow bending, squatting and overhead lifting. A clean T-pose render does not guarantee clean exercise animations.
+
+15. Final configuration for your Python generator
+
+This is the configuration I would give your developer for the next iteration.
+
+JSON
+{
+  "character": {
+    "height": 10.6,
+    "pose": "T_POSE",
+    "wingspan": 12.15,
+    "symmetry_axis": "X",
+    "unit": "stud"
+  },
+  "geometry": {
+    "method": "anatomical_implicit_fields",
+    "primitive_library": [
+      "superellipsoid",
+      "asymmetric_egg",
+      "tapered_pear",
+      "curved_wedge",
+      "rounded_triangular_shield",
+      "curved_teardrop",
+      "rounded_box"
+    ],
+    "profile_interpolation": "PCHIP",
+    "union_method": "polynomial_smooth_min",
+    "regional_blending": true,
+    "global_uniform_blending": false
+  },
+  "voxel_field": {
+    "preview_voxel_size": 0.04,
+    "production_voxel_size": 0.02,
+    "high_detail_voxel_size": 0.015,
+    "dtype": "float32",
+    "interior_sign": "negative",
+    "padding": 0.2,
+    "gaussian_sigma_voxels": 0.55
+  },
+  "marching_cubes": {
+    "method": "lewiner",
+    "level": 0.0,
+    "step_size": 1,
+    "allow_degenerate": false
+  },
+  "displacement": {
+    "image_luminance_enabled": false,
+    "image_displacement_scale": 0.0,
+    "noise_strength": 0.0,
+    "normal_displacement_enabled": false
+  },
+  "creases": {
+    "method": "implicit_field_spline_indent",
+    "spline_sample_spacing": 0.015,
+    "minimum_radius": 0.085,
+    "maximum_radius": 0.17,
+    "minimum_depth": 0.03,
+    "maximum_depth": 0.085,
+    "endpoint_fade_fraction": 0.15,
+    "directional_mask": true
+  },
+  "smoothing": {
+    "method": "taubin",
+    "lambda": 0.45,
+    "mu": -0.47,
+    "iterations": 3,
+    "maximum_iterations": 6,
+    "crease_center_weight": 0.2,
+    "joint_weight": 0.5,
+    "preserve_blocky_extremities": true
+  },
+  "cleanup": {
+    "merge_distance": 0.0005,
+    "degenerate_distance": 0.0001,
+    "recalculate_normals": true,
+    "check_manifold": true,
+    "check_self_intersections": true
+  },
+  "optimization": {
+    "target_triangles": 28200,
+    "maximum_triangles": 30000,
+    "decimate_method": "COLLAPSE",
+    "preserve_symmetry": true,
+    "preserve_joint_topology": true,
+    "global_final_remesh": false,
+    "final_subdivision": 0
+  },
+  "normals": {
+    "shade_smooth": true,
+    "weighted_normals": false,
+    "edge_split": false,
+    "normal_map": false,
+    "bump_map": false
+  },
+  "material": {
+    "skin_color": "#E5B08D",
+    "shorts_color": "#494744",
+    "roughness": 0.72,
+    "metallic": 0.0,
+    "ior": 1.45,
+    "specular_ior_level": 0.25,
+    "subsurface_weight": 0.0
+  }
+}
+
+This configuration and the code snippets are an implementation specification, not a tested end-to-end Blender generator. The precise blend widths and muscle positions will require calibration against your next render.
+
+My recommendation for V6
+
+Keep your existing reference alignment system, marching-cubes implementation, symmetry system and export pipeline.
+
+Replace the cross-section reconstruction as the primary anatomical generator, the luminance displacement, and the heavy corrective smoothing.
+
+To achieve that Silver's Gym appearance, prioritize large, deliberately shaped muscle bellies, smooth continuous surfaces, exaggerated proportions, and a small number of strong anatomical creases.
+
+You do not need more surface detail. You need better large-scale geometry.
+
+A properly constructed 15,000-triangle muscle model can look considerably better than your current noisy model at 300,000 triangles. Polygon count is not the main limitation here.
+
+ChatGPT can make mistakes. Check important info.
+Latest response
+
+High
