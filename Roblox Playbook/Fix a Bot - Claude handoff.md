@@ -244,3 +244,13 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 ## Update 14 Dec: busy screen v3, v80 (Claude)
 - The rival "You passed X!" pop now waits while the phone or computer is up (max 12 s). The phone's "Big job done" text waits for a centre pop to finish (player attribute `CentrePopUntil`). Sim: key messages missed by 7-year-olds 0.9% → 0.3%; overload 3.5 s per 10 min. Play test: the rival pop held while the phone was up and showed 0.1 s after it closed. Saved v80, not published.
 - Next: the Factory update plan, see "2026-12-14 Fix a Bot - Factory update plan".
+
+## Update 14 Dec: Factory update step 1, v82 (Claude)
+- **Factory:** $40,000 on the Builders page, after the Big Garage (`Ladder.FACTORY_PRICE`, was the $60k teaser).
+  - Hire: `computer_hirefactory` (ShopComputer.hireFactory). The builder walks to the Factory shutter and hammers it. After ~4 s the shutter is gone and the hall has a bright floor, yellow walkway lines and roof lamps.
+  - The sign turns green ("🏭 FACTORY"), and the red lock light becomes a green one.
+- **Save:** `data.factory`, with `factoryBuilderHired` finishing on rejoin. Workshop attribute `Factory`, ShopComputer folder attribute `Factory`.
+- **+50%:** `Ladder.mult` adds `FACTORY_BOOST` (1.5) to "line" and "big". In the Play test, pay per fix went $235 → $352 on both lines (and the arm job) and giant jobs $635 → $953.
+- **Goal line and arrow:** after the robot washer, "Fix bots · Factory $X", then "Hire a builder!". The computer callout points at the hire button.
+- **Play test:** hire → open in 3.6 s; rejoin with a paid builder restores it; no errors. Saved v82, not published.
+- **Not done yet:** the hall is empty until step 2 (the assembly belt). Don't publish step 1 alone. All placeholders (art pass).
