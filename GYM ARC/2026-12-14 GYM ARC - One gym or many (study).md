@@ -55,3 +55,13 @@ Keep progression and the themed spaces, but make **everyone train on one floor**
 5. Measure: % of play-minutes in the main hall, D1, minutes per player, like ratio. Compare with the week before.
 
 Not measured: real per-gym play-minutes (we have no zone analytics). Adding a "minutes per gym" event is worth doing in step 1 so the effect can be read.
+
+## Step 1 done (v3790, 14 Dec): the main floor scales to the player
+Owner: "Yes, start step 1".
+- **What changed:** every machine in the Starter, Pro and Powerlifting gyms (not the Members/VIP/Golden Era/Gem Mine club machines, dumbbell spots or strongman stations) becomes **your best open copy of that same lift** while you're on it. Same pose, most weights: Starter → Pro → Powerlifting. It pays **your best open gym's boost** (`Members.BestGymGains`: Pro x1.25, Powerlifting x1.5, Golden Era / Gem Mine higher). So a strong player gets the same on a Starter bench as in their best gym. The machine goes back to its own id when free.
+- **Kept:** gym locks (a Pro machine still needs Growth Spurt 3); Members x1.1 and VIP x1.2 on top of the best boost (pass value unchanged); the Gem Mine's 7 heavier gem weights (still only there); quests and saves (per machine id, as before).
+- **Checked (Edit):** the pick for every main-floor lift at gym levels 0/3/5, e.g. a GS5 player on a Starter FlatBench → PLBench, SquatRack → PLSquat (never a Monolift or Block Pull: same pose only). Compiles. **Not Play-tested.**
+- **Banner:** entering the Starter/Pro/Powerlifting gym now shows your best boost (GymBannerClient).
+- **Analytics:** custom event `GymMinute` (value 1, field 1 = gym) once a minute for every player on a machine. Read it in Creator Dashboard > Analytics > Custom events, split by Custom Field 1, to see where training minutes go before/after.
+- **Code:** `ServerScriptService.Server.MachineService` (`mainFloor`, `bestMainVersion`, the swap in `enter`, the reset on exit, the gains line, the GymMinute loop), `StarterPlayerScripts.GymBannerClient`. Backups: `ServerStorage.Backup_OneGym14Dec`.
+- **Test:** with a high save, sit on a Starter Gym bench: the card should show your Powerlifting weights and the same EXP per rep as in the Powerlifting Gym. Get up, then a new player sits there: the starter weights. A pre-GS3 player on a Pro machine still gets "locked".

@@ -5766,3 +5766,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Checked:** Edit shots + graphics 1. Not Play-tested.
 
 - 2026-12-14 Bodies: final-stage giant is built to a ChatGPT paintover of our own render (Silver's Gym Mammoth/Silver benchmark): overlapping muscle eggs, top-heavy, warm skin, real AO shadows. Big side-by-side masses (v7) rejected by the owner.
+
+## 14 Dec: one main gym, step 1 = main-floor machines scale to the player (one-main-gym, v3790)
+- **Decision:** Starter/Pro/Powerlifting machines become the player's best open copy (same pose) and pay their best open gym's boost; the club gyms keep their +10/20% on top; the Gem Mine keeps its extra weights; gym locks kept. A `GymMinute` analytics event logs where training minutes go.
+- **Reason:** owner: "is having too many gyms ruining our game? ... all of them train together". At 4-11 CCU over ~9 training places, rooms are empty; strong players left the Starter floor for their newest gym. Study: [[2026-12-14 GYM ARC - One gym or many (study)]].
+- **Next steps (not done):** spawn + meet + boards in the main building; open the walls between Starter/Pro/Powerlifting; Golden Era/Gem Mine as wings; Beach/Yard as event spaces. After the Christmas ad push for the map moves.

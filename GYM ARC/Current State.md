@@ -1,3 +1,5 @@
+- 14 Dec, v3790 (one-main-gym step 1): Starter/Pro/Powerlifting machines give your best weights + best gym boost (train with everyone, lose nothing); GymMinute analytics event. Not Play-tested by Claude.
+
 - 14 Dec, v3789 (map-one-style part 5): beach + Beach Gym (grey floors, red/light shades) and Gem Mine (brown dirt -> slate) in the one map style. Not Play-tested by Claude.
 
 - 14 Dec, v3788 (map-one-style part 4): the town is one city (pastel facades -> greys + oxblood brick, grey pavers, charcoal props, red neon); Hall of Fame, beach, Gem Mine kept. Not Play-tested by Claude.
