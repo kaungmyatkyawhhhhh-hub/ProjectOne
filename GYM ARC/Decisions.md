@@ -5800,3 +5800,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - 2026-12-14 Trainers use the Blocky R15 body like players (outfit = torso/leg colours); heads scale with height on Blocky bodies.
 - 2026-12-14 Every NPC is Blocky R15 too while players are; the camera distance scales with body height.
 - 2026-12-14 Muscles on Blocky come from the growth-stage overlay (players, NPCs, trainers); plain Blocky stays the body underneath. Compare joint CFrames with a tolerance (AnimationConstraint attachments lose precision).
+- 2026-12-14 Owner: 25 Growth Spurts (one per body stage), Body Alters removed (complex, ugly textures). Spurt size per step: see the progression replan.
