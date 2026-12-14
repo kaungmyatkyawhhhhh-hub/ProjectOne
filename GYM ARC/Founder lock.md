@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-consistency (owner: tutorial stuck after bench, no goal card) | Since: 2026-12-14 UTC | Status: WORKING | Doing: server tutorial step check + Theme sheen fix
 Holder: gui-consistency (owner: 'check your Growth Spurt goal' hint but no goal card) | Since: 2026-12-14 00:24 UTC | Status: DONE | Saved v3772 (tutorial goal line + right column cover check), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (whole-game GUI charcoal pass after Codex HUD v3767) | Since: 2026-12-13 23:53 UTC | Status: DONE | Saved v3771 (GUI calm pass, every window), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: plates-too-heavy (chain #4: BARS names + slower ladder) | Since: 2026-12-10 08:11 UTC | Status: DONE | READY TO PUBLISH v3617 (bar names + realistic looks + slower ladder), Edit, Test* clear, compiles, not Play-tested, not published | lock free
