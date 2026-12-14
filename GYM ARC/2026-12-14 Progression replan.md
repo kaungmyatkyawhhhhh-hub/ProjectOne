@@ -113,7 +113,7 @@ The top is **7'0"**, not 8'0". The machines and lift poses (MachineClient: ROM, 
 | GS23, GS24, GS25 | +1 each | **7'0" (MAX)** |
 - The size change you *see* comes from the body stage, not the inches: GS25 is the giant, so the last spurts still feel the biggest (rarer = better) even though they add 1 inch each.
 - `MaxHeightInches` 72 -> 84 and `TopHeightInches` 96 -> 84. Once `Stages` has 25 rows, `MaxSpurts()` returns 25 without further changes. The early hook gets smaller (GS1-GS6 now add 9 in, was 24), but it is quicker to see because the body stage changes every spurt.
-- **Saves already above 7'0"** (alter players up to 8'0"): keep their old height as a fixed `legacyHeight` (they already play at it live, so the machines handle it). The top bar says 7'0" MAX for everyone else. Nobody gets shorter.
+- **Every save follows the new table, no exceptions** (owner, 14 Dec: "dont keep their height, just change it according to the new system"). Your height = the height of your new Growth Spurt. Alter players now at 7'1"-8'0" drop to 7'0" at most, so 7'0" is the MAX for everyone. No old height is kept.
 
 ### Pace (a target to tune with tests/pacing and the impatient-kid sim)
 | Spurts | Minutes each | Running total |
@@ -138,8 +138,8 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | alter skins (30) | **skins stay**: skin n unlocks at the mapped GS (the 25 tier 1-5 skins); the 5 Legend skins (26-30) come with Hall of Fame stars 1-5. Perks (`Alters.SkinPerks`) unchanged |
 
 ### Old saves (must not lose anything)
-- New GS = max(their spurts, 6 + mapped alter.highest). Height = the new table's height, or `legacyHeight` if their old height was taller (see Height). Bosses beaten, skins, bars, auras, titles and stars are all kept.
-- A one-time card: "Your alters became Growth Spurts. You're GS 17!" Nothing is taken away.
+- New GS = max(their spurts, 6 + mapped alter.highest). Height = the new table's height for that spurt (no old height kept). Bosses beaten, skins, bars, auras, titles and stars are all kept; height is the only thing that can go down.
+- A one-time card: "Your alters became Growth Spurts. You're GS 17!" Height isn't mentioned on the card; the body stage (the bigger body) is the reward they see.
 
 ---
 
@@ -147,7 +147,7 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | # | Step | Size | Before Christmas ads? |
 |---|---|---|---|
 | 1 | Story / guide / lock texts: "Pro Gym" -> "Pro weights"; Coral's line "The Pro weights are yours" | S, text | yes |
-| 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` / `TopHeightInches` 84, `legacyHeight`, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
+| 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` / `TopHeightInches` 84, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
 | 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, gains into `LadderGains` | M, code | yes |
 | 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), Yard / Golden Era / Gem Mine on boss gates, alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
 | 5 | Arena: 9 boss tables in the Powerlifting room, NEXT BOSS board in the hall (layout table, MapAudit, BoardPlacer) | M, map | yes |
