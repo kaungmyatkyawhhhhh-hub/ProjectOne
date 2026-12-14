@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: map-one-style (part 2: leftovers + graphics level 1) | Since: 2026-12-14 01:48 UTC | Status: WORKING | Doing: Powerlifting brick, zone signs, low-graphics check
+Holder: map-one-style (part 2: leftovers + graphics level 1) | Since: 2026-12-14 01:48 UTC | Status: DONE | Saved v3786 (graphics-1 floor/mats fix, Powerlifting brick, signs, VIP racks), Edit, Test* clear, FreshPlayer true, quality back to 21, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: map-one-style | Since: 2026-12-14 01:20 UTC | Status: DONE | Saved v3784 (map one style: light panels, black ceiling, dark floor, red neon accent + station outlines, one gym grade), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (Config.StageMeshBackup missing, pre-existing), not Play-tested, not published | lock free
 Holder: gui-consistency | Since: 2026-12-14 UTC | Status: DONE | Saved v3780 (cone trees + Sled Pull removed, real plate renders in Coach Dex), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: remove plate swap to cylinders + FOV after growth) | Since: 2026-12-14 UTC | Status: DONE | Saved v3776 (plate stand-ins removed: MobilePerfClient + PlateClient far/loading cylinders; FlexMoment FOV restore), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free

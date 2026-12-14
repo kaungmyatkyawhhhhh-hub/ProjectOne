@@ -17,7 +17,9 @@ Our UI is now the calm charcoal kit ([[2026-12-14 GYM ARC - GUI calm pass (every
 | Walls (big panels) | `#C3C6CB` light grey | Concrete | every gym's inner walls (was grey concrete, navy-grey, red brick, cream plaster) |
 | Structure (steel walls, columns, beams) | `#24282B` charcoal = UI card | Metal | dark wall cladding, columns |
 | Ceiling | `#17191C` near-black | keeps Concrete/Metal | every gym ceiling (wood ceilings -> Concrete) |
-| Floor | `#2F3338` dark charcoal | Rubber (or Concrete if it was) | every gym floor (was grey rubber, wood planks, pavement) |
+| Floor | `#6E737A` mid grey (part 2; `#2F3338` went black at graphics 1) | Rubber (or Concrete if it was) | every gym floor (was grey rubber, wood planks, pavement) |
+| Zone mats | `#4E545B` plain Rubber (no rubber-crumb variant: it renders black at graphics 1) | Rubber | big station/zone mats |
+| Sign plates | `#1C1F22` panel, red `#E8283C` outline, charcoal metal frame | SurfaceGui | zone signs, perk boards, desks, wall TVs (were navy + gold) |
 | Small trims, window frames | `#1C1F22` = UI surface | Metal / SmoothPlastic | mullions, skirting, frames |
 | **Accent (the one neon)** | `#E8283C` = UI red | Neon | wall lines, window-base lines, floor strips (was white, cyan, violet, gold) |
 | **Station outlines** | `#C42332` matte red | SmoothPlastic | floor outlines round every machine (was gold, yellow, white) |
@@ -42,8 +44,20 @@ Kept on purpose (they are content, not map): machines and their colours, plates,
 ## Before / after (Edit mode, no runtime grade)
 `Screenshots/map_style_2026-12-14/`: starter, pro, power, golden, gem `_before` / `_after`, plus members_after, vip_after.
 
-## Not done yet (next passes)
-- Zone signs and boards that are navy + gold plates (Pro "LEGS" signs, "+20% GAINS" boards): restyle to charcoal + red edge with the UI kit art.
-- Machine accent colours (yellow foot plates in Pro, light-blue VIP frames, red Members frames): unify to black + red trims, through the machine builders.
-- Town exteriors (gym fronts, Pump Shop, street): a red line + charcoal sign band on every gym entrance.
+## Graphics level 1 (most players) — checked 14 Dec, part 2
+Edit quality Level01 + the LowGraphicsLights light cut (point x0.15, spot/surface x0.4) + each gym's runtime exposure/fill. Findings and fixes:
+- The `#2F3338` floor went near-black and black machines vanished into it -> floor `#6E737A`.
+- Zone mats with `GA_RubberCrumb` rendered black whatever their colour -> plain Rubber `#4E545B` (22 mats; old variant in attribute `MS_MV`).
+- Rule: **judge every map colour at graphics 1 with the low-graphics light cut.** Black props need a mid-grey floor under them; textured MaterialVariants darken a lot at low graphics.
+Shots: `Screenshots/map_style_2026-12-14/g1_*`.
+
+## Part 2 done (v3786)
+- Powerlifting front facade brick -> dark charcoal brick `#3E4247` (was red brick inside the new white-panel room).
+- 96 navy sign/desk/screen panels -> charcoal with red outline; 7 gold sign frames -> charcoal metal.
+- VIP machines: pale-blue frames -> white `#E6E8EB`, navy platforms/pads -> charcoal (plates and bars untouched).
+- Tool: `MapStyle14Dec.All2()` re-runs everything; `UndoAll()` + `UndoSigns()` revert.
+
+## Not done (judged not needed now)
+- Pro yellow foot plates and Members red frames: kept (yellow = the UI's gold action colour, red = the accent).
+- Town exteriors (gym fronts, Pump Shop, street): kept in daylight town style; cosmetic only from the street, no gameplay read.
 - Beach Gym (outdoor wood) and Gem Mine rock stay themed; only their accents follow the guide.
