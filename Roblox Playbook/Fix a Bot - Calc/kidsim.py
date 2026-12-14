@@ -113,6 +113,24 @@ def v58(steps):
     return out
 
 
+def v59(steps):
+    """v59: computer desk moved from the far left wall to the front-right corner (by the fleet signs).
+    Measured: wheel job -> computer 27 -> 14 studs, wet slope sign -> computer 24 -> 5,
+    queue pad -> computer 41 -> 21; computer -> delivery pad 9 -> 20 (pad not moved: it is also
+    the old walk-on shop pad)."""
+    out = []
+    for s in v58(steps):
+        name = s[0]
+        if name == "walk to computer":
+            s = (name, 12, s[2], s[3], s[4], s[5])
+        elif name == "walk to computer 2":
+            s = (name, 5, s[2], s[3], s[4], s[5])
+        elif name == "delivery wait":
+            s = (name, 20, s[2], s[3], s[4], s[5])
+        out.append(s)
+    return out
+
+
 # after the rain kit: (cash earned since the rain kit, reward kind, seconds spent on it)
 # helper bot $900, turbo $1,800 (both via computer + delivery box), rival passes by lifetime cash
 LADDER = [(900, "tier", 20), (2700, "tier", 20)]

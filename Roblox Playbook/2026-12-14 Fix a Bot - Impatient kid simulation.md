@@ -101,3 +101,16 @@ Changes:
 | 16 s | 82% / 66% / 66% | 86% / 71% / 71% |
 
 Quit spots now (11 s): walk to the computer 5.1%, test lift 3.9%, delivery wait 3.8%, wet trial 3.4%, pick battery 3.4%.
+
+## v59 run (14 Dec): computer moved closer
+The desk moved from the far left wall to the front-right corner, by the fleet signs.
+
+Walks:
+- Wheel job → computer: 27 → 14 studs.
+- Wet slope → computer: 24 → 5 studs.
+- Repair line → computer: 41 → 21 studs.
+- Computer → delivery pad: 9 → 20 studs. The pad was not moved because it is also the old walk-on "SMALL SHOP $450" pad; next to the computer, kids would step on it and skip the builder.
+
+Sim: almost no change (11 s: 66% → 68% at 60 s, 45% at 10 min). Each walk saves about 1 s. Kids quit at "walk to computer" because of where it falls in the run (patience runs out around then) and not knowing what the computer is, not because of the distance.
+
+**Note (owner, 14 Dec): Build an AI averages 90 min sessions.** This sim can't explain that. It only has kids who quit when bored, and kids who leave the game running don't exist in it. Build an AI's training keeps going while you're away, the room monitor counts down, and every run ends in a test, a grade and a rank. So kids leave it running and come back, and all of that counts as session time. Fix a Bot has no long timer worth leaving the game open for.
