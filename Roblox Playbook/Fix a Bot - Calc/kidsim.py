@@ -41,7 +41,35 @@ CHARGE_LEFT_AFTER = 12 * 60  # rain kit charge, starts at "rain kit pad"
 ROUTE_EVERY, ROUTE_PAY = 30, 9  # Bot A after the local trial
 
 
-def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon=600):
+# v50: the shop and the rain kit are bought on the shop computer (screen opens, tiles, orange callout)
+COMPUTER_SHOP = [
+    ("walk to computer", 24, 0.5, ("step", 0),  .20, "'Hire a builder!' arrow on the computer monitor, 'Use'"),
+    ("builders tile",     0, 0.8, ("new", 0),   .10, "desktop, orange 'Open me!' over Builders"),
+    ("hire button",       0, 0.5, ("step", 0),  .10, "website, orange 'Hire the builder!' over the green button"),
+    ("watch builder",    10, 7.5, ("tier", 0),  .05, "builder walks in, hammers the wall, SHOP OPEN"),
+]
+COMPUTER_RAIN = [
+    ("walk to computer 2", 12, 0.5, ("step", 0), .15, "'Order the rain kit' arrow on the computer"),
+    ("botmart tile",       0, 0.8, ("new", 0),  .10, "'Open me!' over BotMart"),
+    ("order button",       0, 0.5, ("step", 0), .10, "'Order it!' over the rain kit card"),
+    ("delivery wait",     10, 8.0, ("step", 0), .05, "tracker counts 8 s, box bounces onto the pad"),
+    ("open box",           2, 0.6, ("new", 0),  .05, "'Open the delivery', charging bar appears"),
+]
+
+
+def with_computer(steps):
+    out = []
+    for s in steps:
+        if s[0] == "buy shop pad":
+            out += COMPUTER_SHOP
+        elif s[0] == "rain kit pad":
+            out += COMPUTER_RAIN
+        else:
+            out.append(s)
+    return out
+
+
+def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon=600, graded=False, breakdown=None):
     """Returns the second the kid quits (or horizon)."""
     t = 0.0
     bored = 0.0
@@ -101,6 +129,14 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
             if not tick(work, 0.0):
                 return t
             reward("new" if rng.random() < .5 else "cash", pay)  # a different broken part each time
+            if graded:  # 3-tick test + star grade reveal after each fix
+                if not tick(2.0, 0.0):
+                    return t
+                reward("step")
+            if breakdown and rng.random() < 17 / breakdown:  # a route bot stops and smokes: a fresh errand
+                if not tick(rng.uniform(4, 8), 0.0):
+                    return t
+                reward("new")
         else:
             if not tick(1, 1.4 if (charge_end is None or charge_end - t > 30) else 0.7):
                 return t
@@ -150,6 +186,11 @@ if __name__ == "__main__":
         ("G repeat jobs as a queue (next bot already waiting)", phone_storm, {"repeat_job": (17, 15, 40)}),
         ("H + clearer cues on the 4 confusing steps", clear, {"repeat_job": (17, 15, 40)}),
         ("I + shorter storm shuttle 12s -> 6s", short_storm, {"repeat_job": (17, 15, 40)}),
+        ("J live v50 (queue + shop computer)", with_computer(LIVE), {"repeat_job": (17, 15, 40)}),
+        ("K + graded repairs", with_computer(LIVE), {"repeat_job": (17, 15, 40), "graded": True}),
+        ("L + route breakdowns every ~90s", with_computer(LIVE), {"repeat_job": (17, 15, 40), "graded": True, "breakdown": 90}),
+        ("M + shuttle 6s, charge 12 -> 4 min", [s if not s[0].startswith("storm lever") else (s[0], s[1], 6.0, s[3], s[4], s[5]) for s in with_computer(LIVE)],
+         {"repeat_job": (17, 15, 40), "graded": True, "breakdown": 90, "charge": 240}),
     ]
     print(f"scripted content ends around {content_end(LIVE):.0f}s for a kid who never hesitates\n")
     print(f"{'version':58} " + " ".join(f"{m:>5}s" for m in [15, 30, 60, 120, 180, 300, 600]) + "  median quit")
