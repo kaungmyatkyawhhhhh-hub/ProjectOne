@@ -38,3 +38,10 @@ Owner, on the gold TRAIN button: "some of the UI such as these dont fit our styl
 - Checked in Play: 0 Custom prompts left; at the main squat rack Roblox picks the squat rack's prompt; E seats you on it.
 - Not checked: a phone tap on the prompt. Studio's MCP clicks don't reach 3D billboard buttons (even a PC mouse click didn't), and Studio screen captures don't draw AlwaysOnTop billboards, so the prompt can't be seen in captures. Tapping Roblox's default prompt is standard on phones; test on a real phone.
 - Known: Roblox shows the one prompt nearest the screen centre within reach, so with the camera turned away it can still pick a machine behind a thin wall (Pro Gym barbell row behind the main squat racks).
+
+## v3888: our own key, made unbreakable (owner: "on mobile i cant see the E to train ... use our own custom one but make sure it never breaks")
+- v3883's Roblox default prompts undone: machine / arm-wrestle / dumbbell prompts (and Dex, Mega Lift) are Custom again.
+- NEW `StarterPlayerScripts.MachineKeyClient` draws THE key on every device: every 0.1 s it picks one prompt (in reach, ranked like the sign by machine centre, first one in line of sight), sets every other machine prompt's reach to 0 on this device (so E / Roblox can only use the key's machine), and shows a flat screen key over that machine inside the safe middle of the screen (E on PC, X on gamepad, a bigger breathing tap dot on phones, TRAIN / WRESTLE, OCCUPIED in red). Tap / click -> PlayerAction "MachineKey" (GoToService) -> `Guard.TriggerFor` (the prompt's own guarded handler).
+- MachineSignsClient's billboard key is off (sign, name and floor outline stay).
+- Checked: phone sim at the flat bench shows the tap key + TRAIN; the server path seats you. A simulated click on the key didn't land in Studio (the device simulator shifts click x), so the tap itself still needs a real-phone try.
+- Studio restarted once mid-test and lost the unsaved script; reinstalled and saved v3888.
