@@ -4,6 +4,9 @@ created: 2026-12-14
 ---
 # GYM ARC: map style guide (one style for every gym)
 
+> **Superseded in part (14 Dec, owner):** the map look is now the "late-night premium gym": charcoal concrete, dark oak, matte black steel and chrome, ONE warm amber/brass accent, red only on the logo; no white walls, yellow floor lines, green zones or red carpet; warm 3000K pools of light; real counters, not cartoon stalls; Christmas = one tree plus one warm light wall, gone 27 Dec. The red neon accent line and the white walls below no longer apply. Spec: "The look of World 1" in [[2026-12-14 Progression replan]]. The ONE BIG GYM layout (v3796) stays; only its finish changes.
+
+
 Owner, 14 Dec: "we gotta work on changing our map to one style too so that it actually fits our game".
 Benchmark: Silver's Gym. Its underground gym (white wall panels, black ceiling and columns, red neon lines, white strip lights) and its Genes screen use one palette, so the map and the UI read as one world ([[2026-12-14 GYM ARC - Silver's Gym body study (YouTube)]], Genes screen section).
 Our UI is now the calm charcoal kit ([[2026-12-14 GYM ARC - GUI calm pass (every window)]]): charcoal `#1C1F22` / `#24282B`, warm-white text, red close, gold active/CTA, green GO. The map takes the same base and ONE neon accent.
