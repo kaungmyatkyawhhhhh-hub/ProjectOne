@@ -5781,3 +5781,6 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Decision:** Starter and Pro share an open 65-stud band. Starter and Powerlifting join through doorways and a covered crossing. Locked players may walk in (no teleport); only the machines stay locked. Keep the hall breathable: wide openings, clear doorways.
 - **Reason:** owner: "do step 3 too" and "remember people want breathable space"; study [[2026-12-14 GYM ARC - One gym or many (study)]].
 - **Where:** ProGym.GlassWall (parts removed), Gym.MainHallLink, ProGymService/PowerliftingService check(), GymMoodClient crossing box.
+
+## 14 Dec: hall-sized openings; direction is ONE big gym (v3794)
+- Doorways between gyms must be hall-sized (the 8-wide ones were rejected). Owner: "why connect all gyms ... in silvers gym its just one big gym": the target is one big gym, not linked rooms. 234 machines in 9 gyms were mostly duplicates. Plan in [[2026-12-14 GYM ARC - One gym or many (study)]].

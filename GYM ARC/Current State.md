@@ -1,3 +1,5 @@
+- 14 Dec, v3794: Starter<->Powerlifting link is now 28 wide (racks moved, column removed). Owner wants ONE big gym like Silver's instead of linked rooms: plan in the one-gym study note. Not Play-tested.
+
 - 14 Dec, v3792 (one-main-gym step 3): Starter/Pro/Powerlifting open into one walkable hall; locked players can walk in, machines stay locked. Not Play-tested by Claude.
 
 - 14 Dec, v3791 (one-main-gym step 2): the 10-min meet is told to everyone and pays +20% on every main-floor machine. Not Play-tested by Claude.

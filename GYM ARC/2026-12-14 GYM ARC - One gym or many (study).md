@@ -88,3 +88,22 @@ Owner: "do step 3 too", and mid-way: "remember people want breathable space".
 - **Undo:** removed parts are in `ServerStorage.Backup_OneGym14Dec.RemovedParts` (OrigPath attribute). Script backups: `ProGymService_Step3`, `PowerliftingService_Step3`, `GymMoodClient_Step3`. The moved poster has an OrigPivot attribute.
 - Compiles. **Not Play-tested.** Graphics level 1 not checked (Edit captures only).
 - **Test:** on a new player (Growth Spurt 0), walk from Starter into Pro through the open band and through the crossing into Powerlifting: you should stay inside with no teleport. Sit on a Pro machine: "opens at Growth Spurt 3".
+
+## Step 3 fix (v3794, 14 Dec): the doorway became a 28-wide hall link
+Owner: "the doors arent breathable space and i dont think they even fit".
+- The 8-wide doorways are gone (walls restored from backup and cut again). Both walls now have one opening at z -54..-26, 28 wide and 12 high.
+- `Gym.MainHallLink` is now an indoor link: the Starter tile floor and cast-concrete ceiling, 3 light strips, red neon edges, and glass sides on the alley, each with a 10-wide doorway so the alley still reaches the Strongman Yard. Signs sit on the lintels.
+- Moved out of the opening: the Starter OverheadPress and SquatRack went to the free back-left corner (OrigPivot attribute on each). The Powerlifting middle column at z -40 was removed (backup in RemovedParts). The PL wreath, the in-room WallPaint and the alley Mural were moved or resized (Orig* attributes).
+- The GymMoodClient link box now covers z -54..-26.
+- Version: the place jumped 3792 -> 3794 (3793 was another save).
+
+## Owner, 14 Dec: "why connect all gyms?" -> ONE big gym (next)
+Owner: "why do we need to connect all gyms? all machines are same too, in silvers gym its just one big gym and our one looks like 5 small gyms combined together".
+- Count today: **234 machines in 9 gyms** (Starter 30, Pro 39, Powerlifting 46, Gem Mine 28, Beach 27, VIP 16, Golden Era 15, Members 8, North Deck 5). The same machines repeat everywhere: DBCurl x38, Deadlift x13, SquatRack x11, FlatBench x9.
+- Since step 1 (v3790) every main-floor machine already gives the player their best gym's weights and boost, so the Pro / Powerlifting copies of a machine add nothing new.
+- Recommended next: rebuild Starter + Pro (one shell, x -44..154, about 200 x 87) as ONE big gym like Silver's Gym:
+  - remove the header beam and the Pro door/sign;
+  - one clean layout zoned by muscle (chest, back, legs, arms, cardio, platforms), with each machine type 2-4 times by how popular it is;
+  - wide aisles;
+  - Powerlifting keeps only what is unique (strongman events, meet platform, bell).
+  - After that: retire gyms whose only difference is a multiplier, moving that multiplier into progression.
