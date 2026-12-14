@@ -7,12 +7,14 @@ status: for owner approval
 
 **Owner asked:** should there be one gym per world? Does that ruin the bosses? Is it 25 Growth Spurts now that alters are gone? Replan everything.
 
+**Owner decision (14 Dec):** 25 Growth Spurts, one per body stage (GS1-GS25). Body Alters are out: their textures looked bad and were hard to make. Skins stay.
+
 **This is a plan only.** Nothing was changed in Studio or the game files. The numbers below were read live (place 80031260599632, Edit, read-only) on save v3809.
 
 ## The answer in four lines
 1. **Yes: one gym per world.** World 1 = the GYM ARC hall. The other buildings stop being "better gyms".
 2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight in one Arena room.
-3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 8'0".** Every alter reward moves to a Growth Spurt.
+3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 7'0".** Every alter reward moves to a Growth Spurt. (7'0" because every machine and lift pose was tuned for 4'0"-7'0" lifters.)
 4. **Do World 1 first** (before the Christmas ads). World 2 comes after, also as one gym.
 
 ## What the live game does today (read from Studio)
@@ -103,15 +105,15 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 ## Question 3: growth after alters
 **Yes, 25 Growth Spurts, one per body stage.** The body you see = your Growth Spurt number. No hidden "mean look" maths. Kids understand "GS12 = body 12".
 
-### Height
-The goal is to keep 8'0" as the top (the same as Alter 30 today, so no old save shrinks) and make the late spurts *feel* bigger (rarer = better):
+### Height: 4'0" -> 7'0" in whole inches (updated 14 Dec)
+The top is **7'0"**, not 8'0". The machines and lift poses (MachineClient: ROM, bench feet, kid-size bar where 7'0" = full size) and the loading-screen ruler (4'0" -> 7'0") are all built for 4'0"-7'0" lifters, so 8'0" would mean re-checking every machine before the ads. 36 inches over 25 spurts, alternating +2 / +1:
 | Spurts | Inches each | Height after |
 |---|---|---|
-| GS1-GS6 | 4 | 6'0" (as live) |
-| GS7-GS22 | 1 | 7'4" |
-| GS23-GS24 | 2 | 7'8" |
-| GS25 | 4 | **8'0" (MAX)** |
-- `MaxHeightInches` 72 -> 96, so `MaxSpurts()` gives 25 by itself once `Stages` has 25 rows.
+| GS1-GS22 | +2 on odd spurts, +1 on even (11 x 2 + 11 x 1 = 33) | 6'9" |
+| GS23, GS24, GS25 | +1 each | **7'0" (MAX)** |
+- The size change you *see* comes from the body stage, not the inches: GS25 is the giant, so the last spurts still feel the biggest (rarer = better) even though they add 1 inch each.
+- `MaxHeightInches` 72 -> 84 and `TopHeightInches` 96 -> 84. Once `Stages` has 25 rows, `MaxSpurts()` returns 25 without further changes. The early hook gets smaller (GS1-GS6 now add 9 in, was 24), but it is quicker to see because the body stage changes every spurt.
+- **Saves already above 7'0"** (alter players up to 8'0"): keep their old height as a fixed `legacyHeight` (they already play at it live, so the machines handle it). The top bar says 7'0" MAX for everyone else. Nobody gets shorter.
 
 ### Pace (a target to tune with tests/pacing and the impatient-kid sim)
 | Spurts | Minutes each | Running total |
@@ -132,10 +134,11 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | `BarMilestones` Alter 5/10/15/20 | free bar at **GS10 / 14 / 17 / 21** |
 | Hall of Fame at Alter 15, stars at 20/25 | Hall of Fame at **GS17**, stars at **GS21 / GS25** |
 | `LookCurve` x 0-31 | x = Growth Spurt, 0 -> 25 (0.10 -> 1.0); one point per stage |
+| Strongman Yard / Golden Era / Gem Mine unlock (`Alters.Progress` >= `UnlockAlter` 2 / 8 / 15; lock text "Grow to 6'0", then BODY ALTER to get in") | **the boss gate**: Yard = beat Hank (GS8), Golden Era = beat Magnus (GS11), Gem Mine = beat Flint (GS17). `Unlocked(data)` = `Story.Beaten(data, boss)`; lock text "Beat Hank at arm wrestling (GS8)". This holds until step 7 turns them into event spaces / World 2-3 seeds |
 | alter skins (30) | **skins stay**: skin n unlocks at the mapped GS (the 25 tier 1-5 skins); the 5 Legend skins (26-30) come with Hall of Fame stars 1-5. Perks (`Alters.SkinPerks`) unchanged |
 
 ### Old saves (must not lose anything)
-- New GS = max(their spurts, 6 + mapped alter.highest). Height = the higher of old and new. Bosses beaten, skins, bars, auras, titles and stars are all kept.
+- New GS = max(their spurts, 6 + mapped alter.highest). Height = the new table's height, or `legacyHeight` if their old height was taller (see Height). Bosses beaten, skins, bars, auras, titles and stars are all kept.
 - A one-time card: "Your alters became Growth Spurts. You're GS 17!" Nothing is taken away.
 
 ---
@@ -144,9 +147,9 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | # | Step | Size | Before Christmas ads? |
 |---|---|---|---|
 | 1 | Story / guide / lock texts: "Pro Gym" -> "Pro weights"; Coral's line "The Pro weights are yours" | S, text | yes |
-| 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` 96, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
+| 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` / `TopHeightInches` 84, `legacyHeight`, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
 | 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, gains into `LadderGains` | M, code | yes |
-| 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
+| 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), Yard / Golden Era / Gem Mine on boss gates, alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
 | 5 | Arena: 9 boss tables in the Powerlifting room, NEXT BOSS board in the hall (layout table, MapAudit, BoardPlacer) | M, map | yes |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
 | 7 | Old places: Beach / Yard = event spaces; Golden Era / Gem Mine closed off as World 2/3 seeds | M, map | after |
