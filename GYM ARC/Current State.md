@@ -1,3 +1,5 @@
+- 14 Dec evening, v3852: club rooms opened (glass band to the main gym, VIP street window, lit like the hall, THE CLUB sign); RECORD LIFT client disabled again (was re-enabled). Not Play-tested. [[Progress/2026-12-14 Club rooms opened + Record Lift off again]]
+
 - 14 Dec evening, v3845-v3847: PR Bell doorway cleared; HALL RELIT FOR GRAPHICS 1: light concrete floors + lighter walls for everyone (Silver's Gym benchmark), low-end lift retuned. Not Play-tested. [[2026-12-14 GYM ARC - Silver's Gym at graphics 1 (lighting, space)]]
 
 - 14 Dec, v3840-v3841: front-corner wall hole closed (x 43.5..46.2 above y16); GRAPHICS 1 LOOK: low-end devices now get a bright warm fill + exposure +0.33 inside the gym instead of being darkened (GymMoodClient phoneAmbient, PhoneGrade warmer, hall night fill warm). Not Play-tested. [[Progress/2026-12-14 Front corner hole + graphics 1 look]]
