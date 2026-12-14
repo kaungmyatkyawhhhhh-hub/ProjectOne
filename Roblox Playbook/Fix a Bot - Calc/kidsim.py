@@ -69,7 +69,37 @@ def with_computer(steps):
     return out
 
 
-def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon=600, graded=False, breakdown=None):
+def v55(steps):
+    """v55: send drive 6 s -> 2.4 s, battery outline always in the slot while carrying,
+    storm on a phone (rings only when it is the goal, two picture buttons), shuttle ~3 s,
+    computer opens on the right page."""
+    out = []
+    for s in steps:
+        name = s[0]
+        if name in ("builders tile", "botmart tile"):
+            continue
+        if name == "send":
+            s = ("send", 11, 3.1, ("cash", 420), .10, s[5])
+        elif name == "fit battery":
+            s = (name, s[1], s[2], s[3], .08, "pulsing see-through battery in the slot")
+        elif name == "storm offer":
+            s = ("storm offer", 0, 2.0, ("new", 0), .12, "phone rings: Dispatch is calling, Answer; MEDICINE / TV picture buttons")
+        elif name == "storm 2nd":
+            s = ("storm 2nd", 0, 1.5, ("step", 0), .08, "phone: One more parcel! SEND IT / SKIP")
+        elif name.startswith("storm lever"):
+            s = (name, s[1], 3.0, s[3], s[4], s[5])
+        out.append(s)
+    return out
+
+
+# after the rain kit: (cash earned since the rain kit, reward kind, seconds spent on it)
+# helper bot $900, turbo $1,800 (both via computer + delivery box), rival passes by lifetime cash
+LADDER = [(900, "tier", 20), (2700, "tier", 20)]
+RIVALS = [900, 2500, 6000, 15000]
+
+
+def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon=600, graded=False, breakdown=None,
+        ladder=None, rivals=None):
     """Returns the second the kid quits (or horizon)."""
     t = 0.0
     bored = 0.0
@@ -77,6 +107,16 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
     events = []  # (time, kind) for route pops
     route_start = None
     charge_end = None
+    lifetime, since_rain, rival_i, ladder_i, turbo = 0, None, 0, 0, 1
+
+    def earn(amount):
+        nonlocal lifetime, since_rain, rival_i
+        lifetime += amount
+        if since_rain is not None:
+            since_rain += amount
+        while rivals and rival_i < len(rivals) and lifetime >= rivals[rival_i]:
+            reward("new")  # "You passed Rusty Repairs!" pop + rank change
+            rival_i += 1
 
     def tick(seconds, rate):
         nonlocal t, bored
@@ -85,6 +125,7 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
             # route pops land while the kid is busy too
             if route_start is not None and int((t + dt - route_start) // ROUTE_EVERY) > int((t - route_start) // ROUTE_EVERY):
                 reward("route")
+                earn(ROUTE_PAY * turbo)
             if charge_end is not None and t < charge_end <= t + dt:
                 reward("tier")
             bored += dt * rate
@@ -115,10 +156,13 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
         if not tick(wait, 0.0 if wait < 4 else 0.7):  # watching something move
             return t
         reward(kind, cash)
+        if kind == "cash":
+            earn(cash)
         if label == "local trial":
             route_start = t
-        if label == "rain kit pad":
+        if label in ("rain kit pad", "open box"):  # "open box" = rain kit via the computer (fixed 14 Dec)
             charge_end = t + charge
+            since_rain = 0
     # after the scripted content: only route pops and the charging bar (or a repeat job)
     where[0] = "after content (waiting on charge)"
     while t < horizon:
@@ -129,6 +173,16 @@ def kid(steps, patience, rng, repeat_job=None, charge=CHARGE_LEFT_AFTER, horizon
             if not tick(work, 0.0):
                 return t
             reward("new" if rng.random() < .5 else "cash", pay)  # a different broken part each time
+            earn(pay)
+            if ladder and ladder_i < len(ladder) and since_rain is not None and since_rain >= ladder[ladder_i][0]:
+                where[0] = f"buying ladder item {ladder_i + 1}"
+                if not tick(ladder[ladder_i][2], 0.0):  # walk to the computer, order, wait for the box, open it
+                    return t
+                reward(ladder[ladder_i][1])
+                if ladder_i == 1:
+                    turbo = 2
+                ladder_i += 1
+                where[0] = "after content (waiting on charge)"
             if graded:  # 3-tick test + star grade reveal after each fix
                 if not tick(2.0, 0.0):
                     return t

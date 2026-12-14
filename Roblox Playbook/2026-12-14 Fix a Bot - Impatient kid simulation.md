@@ -43,3 +43,28 @@ Patience 7 s / 16 s for I: 23% / 71% at 10 min (live: 0% / 0%).
 2. Something to save for while repairing: the shop computer (parts website, hire a builder) from the owner's idea.
 3. Ghost-outline cues on the 4 confusing steps.
 4. Storm shuttle 12 → 6 s.
+
+## v55 run (14 Dec, after first job + phone + helper/turbo)
+Sim fix: the computer versions never started the rain-kit charge timer. Fixed, and v52 re-run with the fix.
+
+Share still playing (3,000 kids each):
+
+| Patience | Version | 60 s | 3 min | 10 min |
+|---|---|---|---|---|
+| 11 s | v52 | 57% | 29% | 29% |
+| 11 s | v55 (first job + phone) | 59% | 39% | 39% |
+| 11 s | v55 + helper/turbo + rivals | 60% | 39% | 39% |
+| 7 s | v52 → v55 | 30% → 31% | 11% → 15% | 11% → 15% |
+| 16 s | v52 → v55 | 78% → 81% | 52% → 66% | 52% → 66% |
+
+Where kids quit now (11 s): open wheel job 5.7%, pick battery 5.3%, fit wheel 4.4%, watch builder 4.4%, trim 3.6%, test lift 3.5%, walk to computer 3.4%, send 3.1%.
+
+**Tired-kid test** (rewards wear off 4x faster, a repeat fix is only a small step): nobody is left at 10 min in any version. Helper ($900) and turbo ($1,800) come too rarely to matter. Sweep of "something new every $X earned": $600 = no change, $300 = small, $150 = 7% at 10 min, **$100 (about every 3 fixes) = 20%** (16 s kids: 44%).
+
+**Blind noob walk-through (on-screen text only):**
+1. Phone rings, "Dispatch is calling…", green Answer: clear. Medicine/TV pictures with one line each: clear.
+2. "Fix bots: $700 to go": a noob doesn't know what the $700 is for. Fixed to "Helper bot: $700 to go".
+3. "Gearhead Garage is $3000 ahead": reads like a fact, not a goal. Fixed to "Beat Gearhead Garage: $3000 more".
+4. BotMart "Helper bot · Fixes bots while you're busy": clear. "Turbo routes · Bot A and Bot B pay double": a noob may not know Bot A/B by name (they saw "LOCAL" and "RAIN" signs). Left for the art pass.
+
+**What it says:** the first job and phone fixes are worth +10 points at 10 min. The next gain is not one more big item but many small new things: a new unlock about every 3 fixes (new part type, a new bot look, a new tool, a cosmetic for the shop).
