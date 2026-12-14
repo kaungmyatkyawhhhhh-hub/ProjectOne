@@ -5776,3 +5776,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Decision:** the 10-minute Powerlifting meet is announced to every player and pays +20% on every Starter/Pro/Powerlifting machine, not only the platform. Spawn and leaderboards were already in the main building, so they were kept.
 - **Reason:** owner: "do step 2 too" (study [[2026-12-14 GYM ARC - One gym or many (study)]]): a regular moment that pulls the whole server onto one floor.
 - **Where:** PowerliftingService.tellAll / ExpBonus, PowerliftingClient texts.
+
+## 14 Dec: one main gym, step 3 = the walls are open, rooms walk-in, machines locked (one-main-gym, v3792)
+- **Decision:** Starter and Pro share an open 65-stud band. Starter and Powerlifting join through doorways and a covered crossing. Locked players may walk in (no teleport); only the machines stay locked. Keep the hall breathable: wide openings, clear doorways.
+- **Reason:** owner: "do step 3 too" and "remember people want breathable space"; study [[2026-12-14 GYM ARC - One gym or many (study)]].
+- **Where:** ProGym.GlassWall (parts removed), Gym.MainHallLink, ProGymService/PowerliftingService check(), GymMoodClient crossing box.

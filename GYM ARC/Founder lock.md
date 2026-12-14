@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: one-main-gym (step 3: open the walls between Starter, Pro, Powerlifting) | Since: 2026-12-14 07:45 UTC | Status: WORKING | Doing: one hall, room locks off (machines keep their locks)
+Holder: one-main-gym (step 3: open the walls between Starter, Pro, Powerlifting) | Since: 2026-12-14 07:45 UTC | Status: DONE | Saved v3792 (one walkable hall), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 2: spawn + meet + boards in the main building) | Since: 2026-12-14 07:20 UTC | Status: DONE | Saved v3791 (meet server-wide, +20% on the main floor), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 1: machines scale to the player anywhere + minutes per gym) | Since: 2026-12-14 06:45 UTC | Status: DONE | Saved v3790 (main floor = best copy + best boost, GymMinute analytics), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: map-one-style (part 5: beach + Gem Mine) | Since: 2026-12-14 06:20 UTC | Status: DONE | Saved v3789 (beach + Gem Mine one style), Edit, Test* clear, FreshPlayer true, quality back to 21, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free

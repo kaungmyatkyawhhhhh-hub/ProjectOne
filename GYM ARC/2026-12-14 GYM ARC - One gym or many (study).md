@@ -77,3 +77,14 @@ Owner: "do step 2 too".
 - **Kept in the Powerlifting room:** the PR bell, the judge lights and countdown, and the record board.
 - **Code:** `ServerScriptService.Server.PowerliftingService` (`tellAll`, `ExpBonus` main-floor line), `StarterPlayerScripts.PowerliftingClient` (texts). Backups in `ServerStorage.Backup_OneGym14Dec`. Compiles; **not Play-tested.**
 - **Test:** in Studio Play set the Workspace attribute `TestMeet = true`. Anywhere on the map you should get the 15 s warning and then the toast. A rep on a Starter Gym machine during the minute should give +20% EXP.
+
+## Step 3 done (v3792, 14 Dec): Starter, Pro and Powerlifting are one walkable hall
+Owner: "do step 3 too", and mid-way: "remember people want breathable space".
+- **Starter <-> Pro:** the 65-stud glass band in the shared wall is gone (glass, mullions, sills). The header above stays, so it reads as one big hall split by a beam. Pro's glass door is still there beside it.
+- **Starter <-> Powerlifting:** 8-wide, 10-high doorways cut into both walls at z -43..-35. The alley between them gets a covered crossing (`Workspace.Gym.MainHallLink`): charcoal canopy, red neon edges, light, rubber walkway, and signs "POWERLIFTING GYM" / "STARTER GYM". The crossing is open at the sides, so the alley still leads to the Strongman Yard.
+- **Breathable space:** the doorways and their approach are kept clear. The "CHALK UP" poster that hung where the wall was cut moved to z -24.7. 8 studs is as wide as the Starter doorway can go without moving the machines beside it.
+- **Locks:** walking in is free now. ProGymService and PowerliftingService no longer teleport locked players out and no longer toast. The machines stay locked: sitting on one says "opens at Growth Spurt N" (MachineService GymLocked).
+- **Lighting:** Starter (0.37) and Pro (0.39) already matched. The crossing gets its own GymMoodClient box with the Starter look, so it doesn't flash the town haze. Powerlifting keeps its own mood (0.1).
+- **Undo:** removed parts are in `ServerStorage.Backup_OneGym14Dec.RemovedParts` (OrigPath attribute). Script backups: `ProGymService_Step3`, `PowerliftingService_Step3`, `GymMoodClient_Step3`. The moved poster has an OrigPivot attribute.
+- Compiles. **Not Play-tested.** Graphics level 1 not checked (Edit captures only).
+- **Test:** on a new player (Growth Spurt 0), walk from Starter into Pro through the open band and through the crossing into Powerlifting: you should stay inside with no teleport. Sit on a Pro machine: "opens at Growth Spurt 3".

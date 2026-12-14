@@ -1,3 +1,5 @@
+- 14 Dec, v3792 (one-main-gym step 3): Starter/Pro/Powerlifting open into one walkable hall; locked players can walk in, machines stay locked. Not Play-tested by Claude.
+
 - 14 Dec, v3791 (one-main-gym step 2): the 10-min meet is told to everyone and pays +20% on every main-floor machine. Not Play-tested by Claude.
 
 - 14 Dec, v3790 (one-main-gym step 1): Starter/Pro/Powerlifting machines give your best weights + best gym boost (train with everyone, lose nothing); GymMinute analytics event. Not Play-tested by Claude.
