@@ -77,3 +77,23 @@ Screenshots: `GYM ARC/Screenshots/facility_2026-12-15/` (aerial_before, aerial_a
   - snow terrain no longer pokes through the wing floor;
   - the wing has one floor and ceiling, plus 20 LED bars with light pools.
 - **Not checked:** not Play-tested. Door locks, prompts and the arena flow are still unchecked. RestoreTemplates fails with the known StageMeshBackup error.
+
+
+## v3908: textures on every plain surface (owner: "we need full maximum detail on everything to make our game look premium")
+- 332 architecture parts that had no texture now use our existing GA_ textures:
+
+  | Material | Texture | Parts |
+  |---|---|---|
+  | Concrete | GA_CastConcrete | 23 |
+  | Big rubber mats | GA_GymRubberTile | 2 |
+  | Small rubber | GA_RubberCrumb | 15 |
+  | Gold and small metal | GA_BrushedMetal | 117 |
+  | Other metal | GA_PaintedSteel | 119 |
+  | Wood | GA_PlatformOak | 6 |
+  | Fabric | GA_Canvas | 50 |
+
+  Undo: each part's `OldVariant` attribute.
+- Machines were left alone on purpose. They get full detail in the remodel as Blender meshes with baked PBR textures (SurfaceAppearance: colour, normal, roughness, metalness).
+- Still open:
+  - The floors don't match: the Starter floor is #292929, while Pro and the wing are 86827c (the lighting session's tone).
+  - Ceilings and the back hall brick have no high-detail sets of their own yet.
