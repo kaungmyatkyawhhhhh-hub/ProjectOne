@@ -220,6 +220,17 @@ Owner: "our gym rn doesnt look good ... some are white, some are black, some are
 **Order:** this is a map + lighting pass on the main gym (M-L). It comes before the ads (the ad must show this look), right after the gyms are stored away (step 7). It replaces the red-neon accent from the 14 Dec map-style guide.
 
 ## Order of work
+
+**Build status (14 Dec, from the build session, [[Progress/2026-12-14 Replan build]]):** steps 1-5c and 7 are built in Studio, saved v3811-v3818. Not published and not Play-tested.
+- Bosses roam as gym regulars and fight at ONE stage: Benny's old table by the spawn. That replaces "edge of the centre aisle"; fine while it keeps the spawn view clear.
+- The other places are in `ServerStorage.FutureWorlds`. The strongest-lifter statue is removed (owner, v3816).
+- **Still open:**
+  - the Power Lifters-style match + 30-rung ladder;
+  - the raised stage (Blender);
+  - **the meet platform + PR bell** (they went into storage with the Powerlifting gym, so the daily meet has no platform in the main gym yet);
+  - the new Members / VIP gyms (5b);
+  - 5d, the late-night look;
+  - 6, the pace check.
 | # | Step | Size | Before Christmas ads? |
 |---|---|---|---|
 | 1 | Story / guide / lock texts: no "Pro Gym" anywhere; Coral's line "You've got grip. You're stronger now: x1.25!" | S, text | yes |
