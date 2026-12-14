@@ -5797,3 +5797,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - 2026-12-14 Players are on the default Blocky R15 body under the stage rigs (owner). Character joints are AnimationConstraints now (avatar joint upgrade): body code must handle them as well as Motor6Ds. Skins (no alters) = SkinStages templates cloned onto the stage pieces.
 - 2026-12-14 Owner saw the stage overlay break his character: players are plain Roblox Blocky R15 parts, no stage meshes on top (Body.StageOverlay = false; flip to true to bring them back).
 - 2026-12-14 No body stretching on Blocky players: no per-part widening; the whole body scales evenly with height.
+- 2026-12-14 Trainers use the Blocky R15 body like players (outfit = torso/leg colours); heads scale with height on Blocky bodies.

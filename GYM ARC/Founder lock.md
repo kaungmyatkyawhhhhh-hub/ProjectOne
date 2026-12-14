@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-r15-hookup (v6: Blocky trainers, head scale, vanish probe) | Since: 2026-12-14 UTC | Status: DONE | Saved v3805, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v5: no stretching) | Since: 2026-12-14 UTC | Status: DONE | Saved v3804, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v4: overlay off, plain Blocky R15) | Since: 2026-12-14 UTC | Status: DONE | Saved v3803, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v3: joints fix, Blocky R15, skins) | Since: 2026-12-14 UTC | Status: DONE | Saved v3802 (StageBodyClient v3, BodyService Blocky), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
