@@ -5784,3 +5784,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 
 ## 14 Dec: hall-sized openings; direction is ONE big gym (v3794)
 - Doorways between gyms must be hall-sized (the 8-wide ones were rejected). Owner: "why connect all gyms ... in silvers gym its just one big gym": the target is one big gym, not linked rooms. 234 machines in 9 gyms were mostly duplicates. Plan in [[2026-12-14 GYM ARC - One gym or many (study)]].
+- 2026-12-14 Bodies: one ladder GS0 (exact Blocky) -> GS25 (approved giant) from the same muscle eggs; height 5.18 -> 9.17 studs with the head kept Blocky size; muscles grow out of the body as domes, never pop on.

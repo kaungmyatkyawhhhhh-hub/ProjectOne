@@ -235,3 +235,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-14 roblox-3d-model-from-sheet: bodies get the exploded muscle sheet too; back muscles long + flat with tapers (lat/lower trap triangles), not round eggs. Owner must re-upload the plugin.
 - 2026-12-14 roblox-3d-model-from-sheet: judge bodies from side + 3/4 views; back needs a thickness core (owner: back flat from above). Owner must re-upload the plugin.
 - 2026-12-14 roblox-3d-model-from-sheet: limb cores small, muscle heads 0.3+ studs proud (owner: legs flat from 3/4). Owner must re-upload the plugin.
+- 2026-12-14 roblox-3d-model-from-sheet: growth ladder = final eggs mapped onto a Blocky->giant skeleton, grown from sunk broad domes (not centre-inflated pills). Owner must re-upload the plugin.
