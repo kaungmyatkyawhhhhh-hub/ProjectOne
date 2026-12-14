@@ -5903,3 +5903,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Replaces:** the matte black floor/walls of the late-night look. Hall floors b9b5ae, walls 6b6a67, mats 4f4d4a, ceiling 34363a; machines stay black.
   - **Why:** graphics 1 (most players) draws no lamps, so the room must read from its surfaces.
   - **Where:** [[2026-12-14 GYM ARC - Silver's Gym at graphics 1 (lighting, space)]]
+
+## 15 Dec: map depth = ChatGPT recipe, one zone first (v3898)
+- **Decision:** build the Starter half to ChatGPT's stud recipe (pillars on walls only, thick beams between light rows, brick only on the back feature wall + behind champions, mirrors, champion stage), then roll out after the owner sees it.
+- **Reason:** owner "start?" on the Silver's comparison plan.
+- **Rule learned:** Roblox Brick at #393B40 reads tan under warm wall washers; use ~#1B1C20.

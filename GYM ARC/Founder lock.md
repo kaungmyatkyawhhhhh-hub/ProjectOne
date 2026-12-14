@@ -2,7 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: one-main-gym (WEST ZONE PASS: owner "start?" on the ChatGPT-vs-Silver's map plan) | Since: 2026-12-15 | Status: WORKING | Doing: west power zone: palette, pillars, brick accent, beams, racks, champion platforms
+Holder: lighting-g1 part 2 (Silver's mood: MoodPass15Dec decals, hall wall/floor tones, GymMoodClient/GymLighting/DayNight/bloom, PlayerOutlineClient NEW) | Since: 2026-12-15 UTC | Status: DONE | Saved v3895, Edit, checked in Edit (PC + g1 lamps-off), owner Play-tests, not published | lock free
+Holder: one-main-gym (WEST ZONE PASS: owner "start?" on the ChatGPT-vs-Silver's map plan) | Since: 2026-12-15 | Status: DONE | Saved v3898 (west zone pass), Edit, FreshPlayer true, Test* clear, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: lift-heavy (Silver's-style slow full-range press + holds, one-colour bigger plates, bench bar off torso; LiftMotion/Poses, MachineClient FEEL timing, plate visuals only; no muscle shells, no map, no lighting) | Since: 2026-12-15 UTC | Status: DONE | Saved v3892, Edit, Test* clear, FreshPlayer true, 6 changed scripts compile, Studio Play checked on PC (bench rep timing + clearance measured, no errors), phone not re-checked, not published | lock free
 Holder: one-main-gym (wall fix: owner "there is no wall", hall open onto the winter yard) | Since: 2026-12-15 | Status: DONE | Saved v3887, Edit, back wall + mirror in place, FreshPlayer true, Test* clear, RestoreTemplates errors (pre-existing), not published | lock free
 Holder: lighting-g1 (owner 15 Dec phone: "the lighting absolutely sucks!"; Lighting service + GymMoodClient/MobilePerfClient PhoneGrade/DayNightClient base tables only; no prompts, no MachineSignsClient) | Since: 2026-12-15 UTC | Status: DONE | Saved v3885, Edit, Studio Play checked (phone sim g1 + PC g1/high, hall/Pro/club/street), not published | lock free
