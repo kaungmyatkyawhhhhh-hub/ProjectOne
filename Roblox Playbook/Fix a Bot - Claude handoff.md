@@ -236,3 +236,7 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Computer: 17 cards in the BotMart list; goal line, auto-open and arrow follow the list in order.
 - Play test: all 10 bought and opened; pay per fix $108 → $235; giant job $300 → $635; offline routes 20 runs → $1,244 + $1,521 (2x night shift etc., matches the math); rejoin restores all props; no errors. Fixed in test: the giant job screen kept the old price (BigJob.refresh), the Factory sign faced the wall. Saved v78. Not published.
 - Placeholders: all new props and the Factory (art pass).
+
+## Update 14 Dec: chapter 2 kid sims, v79 (Claude)
+- Pacing: a buy, rival or giant job every 5-8 min until the last buy (~min 93-108). The gap after the robot washer is for the Factory (next update).
+- Busy screen: passive and already-shown pay no longer makes a HUD "+$" pop (player attribute `QuietCash`). Overload for 7-year-olds went from 78 s to 4 s per 10 min, missed key messages from 14% to 1%. See "2026-12-14 Fix a Bot - Chapter 2 kid sims". Saved v79, not published.
