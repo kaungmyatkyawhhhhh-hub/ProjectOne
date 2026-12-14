@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: one-main-gym (FACILITY FOOTPRINT: owner sketch, one big connected building, walls all round) | Since: 2026-12-15 | Status: WORKING | Doing: fill gaps between left wing / main hall / right hall, new exterior wall to the sketch outline
 Holder: lighting-g1 part 2 (Silver's mood: MoodPass15Dec decals, hall wall/floor tones, GymMoodClient/GymLighting/DayNight/bloom, PlayerOutlineClient NEW) | Since: 2026-12-15 UTC | Status: DONE | Saved v3895, Edit, checked in Edit (PC + g1 lamps-off), owner Play-tests, not published | lock free
 Holder: one-main-gym (WEST ZONE PASS: owner "start?" on the ChatGPT-vs-Silver's map plan) | Since: 2026-12-15 | Status: DONE | Saved v3898 (west zone pass), Edit, FreshPlayer true, Test* clear, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: lift-heavy (Silver's-style slow full-range press + holds, one-colour bigger plates, bench bar off torso; LiftMotion/Poses, MachineClient FEEL timing, plate visuals only; no muscle shells, no map, no lighting) | Since: 2026-12-15 UTC | Status: DONE | Saved v3892, Edit, Test* clear, FreshPlayer true, 6 changed scripts compile, Studio Play checked on PC (bench rep timing + clearance measured, no errors), phone not re-checked, not published | lock free
