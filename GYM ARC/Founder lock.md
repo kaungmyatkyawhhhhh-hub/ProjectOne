@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-consistency (owner: 'check your Growth Spurt goal' hint but no goal card) | Since: 2026-12-14 00:24 UTC | Status: WORKING | Doing: fix the hint/goal card
 Holder: gui-consistency (whole-game GUI charcoal pass after Codex HUD v3767) | Since: 2026-12-13 23:53 UTC | Status: DONE | Saved v3771 (GUI calm pass, every window), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: plates-too-heavy (chain #4: BARS names + slower ladder) | Since: 2026-12-10 08:11 UTC | Status: DONE | READY TO PUBLISH v3617 (bar names + realistic looks + slower ladder), Edit, Test* clear, compiles, not Play-tested, not published | lock free
 Holder: plates-too-heavy (chain #4: BARS part 2) | Since: 2026-12-10 08:06 UTC | Status: DONE | READY TO PUBLISH v3616 (bars part 2: max load, bend + whip, creak refusal, new prices, old-save bars), Edit, Test* clear, compiles, not Play-tested, not published | lock free

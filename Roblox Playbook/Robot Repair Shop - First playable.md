@@ -179,3 +179,15 @@ The property board by the garage door shows the battery repair, wheel repair, an
 Buying once moves the player and the existing workshop to the small shop plot, opens a covered service dock, and leaves the old garage exterior behind. Existing bots are moved with the workshop. Route assignments, next delivery times, and ongoing rain calibration keep their state and use the relocated routes. The player record saves the purchased property tier with the rest of the workshop progress.
 
 Resolve the replacement battery across both locations when initializing the interaction client. On a restored repair it is a child of the loader, while on a new job it starts in the workshop. Waiting for one parent blocks the entire interaction script on return.
+
+## Small-shop sensor job
+
+The new service dock unlocks a parcel sensor repair after the move. Run a parcel through the test lane to show the miss. Adjust the beam onto the center mark and rerun the same parcel. The successful test pays $180 once. The current diagnosis, alignment, and completion save with the workshop. Both delivery routes keep their normal payout schedules during the job.
+
+## 2D shop terminal
+
+After the wheel proof, open the terminal with T on PC or the Terminal button on touch. Bot A has the local lane and Bot B has the rain lane. Each route can be assigned or paused independently. The panel shows cash and delivery earnings for the visit. Try the wet slope first, then pay $480 and start background calibration in the terminal. The rain route dispatches automatically after calibration. Pausing local does not stop rain calibration or delivery. The existing profile saves assignments and calibration timestamps for offline settlement.
+
+## Rain kit cash wait adjustment
+
+The current sensor job pays $210. After earning $720 across both garage repairs and spending $450 on the small shop, the sensor proof brings $270 to exactly $480 even with routes idle. The terminal directs players to the sensor job if they are short. Latest charge and job-state tests were run on PC. See the [[Fix a Bot - Claude handoff]] for the full build state and the next pacing decision.
