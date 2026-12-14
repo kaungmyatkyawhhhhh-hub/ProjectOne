@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: main-hall-layout (owner: 'layout so unorganized ... u can expand the gym and change anything') | Since: 2026-12-14 11:14 UTC | Status: WORKING | Doing: main hall (Starter+Pro+BackHall) re-layout into organized zones, may expand the shell
 Holder: replan-owner-build (pace retune, one agency, club wing) | Since: 2026-12-14 10:37 UTC | Status: DONE | Saved v3822-v3826 (last v3826), Edit, all changed scripts compile, MapAudit clean, not Play-tested, not published | lock free
 Holder: replan-build (Study clips go: 25 spurts, 6 roaming bosses, FutureWorlds) | Since: 2026-12-14 UTC | Status: DONE | Saved v3811-v3818 (last v3818), Edit, Test* clear, FreshPlayer true, all scripts compile, not Play-tested, not published | lock free
 Holder: outdated-7ft-cleanup | Since: 2026-12-14 UTC | Status: DONE | Saved v3810 (7'0" -> 6'0" text + comments, alter tips removed), Edit, Test* clear, FreshPlayer true, all scripts compile, not published | lock free
