@@ -1,0 +1,159 @@
+---
+tags: [gymarc, progression, design, plan, bosses, growth]
+created: 2026-12-14
+status: for owner approval
+---
+# Progression replan: one gym, 9 bosses, 25 Growth Spurts (14 Dec 2026)
+
+**Owner asked:** should there be one gym per world? Does that ruin the bosses? Is it 25 Growth Spurts now that alters are gone? Replan everything.
+
+**This is a plan only.** Nothing was changed in Studio or the game files. The numbers below were read live (place 80031260599632, Edit, read-only) on save v3809.
+
+## The answer in four lines
+1. **Yes: one gym per world.** World 1 = the GYM ARC hall. The other buildings stop being "better gyms".
+2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight in one Arena room.
+3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 8'0".** Every alter reward moves to a Growth Spurt.
+4. **Do World 1 first** (before the Christmas ads). World 2 comes after, also as one gym.
+
+## What the live game does today (read from Studio)
+| Thing | Live value | Where |
+|---|---|---|
+| Growth Spurts | **6**: 4'0" -> 6'0" (48 -> 72 in, 4 in each), ~2 + 5x5 = **~27 min** | `Config.GrowthSpurts.Stages`, `Targets {2,5,5,5,5,5}`, `MaxSpurts()` = 6 |
+| Height cap | 6'0" from spurts (`MaxHeightInches` 72). The "7'0"" in some code comments is old (changed 26 Oct) | `GrowthSpurts` |
+| Alters | 30 alters (6 tiers x 5), +0.8 in each, so **8'0"** (`TopHeightInches` 96). Pace 75-115 min an alter | `Alters.TargetMinutes {75,115}`, `AlterInches` 0.8 |
+| Muscle look | `Muscles.LookCurve` x = spurts + alters: x0 = 0.10 ... x6 (GS6) = 0.55, then x11/16/21/26/31 = alters 5/10/15/20/25 -> **1.0 at Alter 25** | `Config.Muscles` |
+| Body stages | 26 R15 rigs GS0-GS25. StageBodyClient maps the look (0.10 -> 1.0) onto them | `ReplicatedStorage.BodyStagesR15` |
+| Alter tier rewards | title + aura + DNA tokens per tier (1,1,2,2,3,3) | `Alters.TierRewards` |
+| Bar milestones | free bars at Alter 5 / 10 / 15 / 20 | `Alters.BarMilestones` |
+| Hall of Fame | opens at **Alter 15**; extra stars at Alter 20 and 25 | `HallOfFame.RequiredAlter`, `StarAlters` |
+| Gyms by alter | Strongman Yard Alter 2, Golden Era Alter 8 (x1.33 of PL = x2.0), Gem Mine Alter 15 (x1.67 = x2.5) | `Config.Strongman/GoldenEra/GemMine.UnlockAlter` |
+| Gym gains | Starter/Beach x1, Pro x1.25 (GS3), Powerlifting x1.5 (GS5), then the two above | `Machines.GymUnlock`, `Members.BestGymGains` |
+| Code that reads alters | **60 live scripts** (not counting backups) | grep `alter.highest` / `Alters.` |
+
+### The 9 bosses today
+| # | Boss | Needs | Stands in | Win opens | Coins |
+|---|---|---|---|---|---|
+| 1 | Benny | GS1 | Starter | Beach Gym | 900 |
+| 2 | Coral | GS3 | Beach | Pro Gym | 1,450 |
+| 3 | Dante | GS5 | Pro | Powerlifting Gym | 2,150 |
+| 4 | Hank | Alter 2 | Powerlifting | Strongman Yard | 4,000 |
+| 5 | Magnus | Alter 8 | Strongman Yard | Golden Era Gym | 8,000 |
+| 6 | Vince (finale) | Alter 12 | Golden Era | (end of story part 1) | 15,000 |
+| 7 | Flint | Alter 15 | Gem Mine (event `GemAlters`) | the Gem Mine | 25,000 |
+| 8 | Ruby | Alter 17 | Gem Mine | Ruby Wraps | 40,000 |
+| 9 | Onyx (finale) | Alter 19 | Gem Mine | Gem Champion | 60,000 |
+
+How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped by `Story.GymCap` just below the first gym whose boss still stands. So **"Pro weights at GS3" really needs GS3 + Benny + Coral beaten.**
+
+---
+
+## Question 1: one gym per world?
+| Option | Good | Bad | Verdict |
+|---|---|---|---|
+| A. Many gyms in World 1 (as before) | themed places | with 4-11 players, each room has under 1 player; new players never see big players; 234 machines that repeat | no |
+| **B. One gym per world (chosen)** | everyone trains together; a new player sees the giants; one place to polish for the ads; Silver's Gym works this way | fewer "new place" moments, so the bosses and the body must carry the progress | **yes** |
+| C. One gym for the whole game, no worlds | least to build | nothing big to come back for later | later, maybe |
+
+**Recommendation: B.** One world = **one gym + one boss ladder + one weight ladder + one body ladder.**
+- **World 1 = the GYM ARC hall** (Starter + Pro, v3796) plus two rooms off it:
+  - the **Powerlifting room becomes the ARENA**: meet platform, PR bell, and the boss tables (see Q2);
+  - **Members / VIP** stay as glass-front paid rooms (pass value unchanged).
+- The old far places stop being training gyms. They hold no multiplier any more (it moves into progression, Q2):
+
+| Old place | New job | Why |
+|---|---|---|
+| Beach | outdoor event space (Gift Lift, Blizzard, posing) | keeps the summer look for events without splitting players |
+| Strongman Yard | strongman events, Showdown | its stations are unique, not "a better gym" |
+| Golden Era | **World 2 seed** (reuse its build) | a whole themed gym ready for later |
+| Gem Mine | its 7 gem weights move to the hall as the top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
+
+- **World 2** is not built before Christmas. It opens when World 1 is finished and CCU is steady at about 150 (the one-gym study's number). It is one gym again, opened by beating World 1's last boss at GS25, with its own boss ladder.
+
+## Question 2: the bosses with one gym
+**What merging the gyms broke:**
+| Broken | Today | Effect |
+|---|---|---|
+| Coral's prize | "The Pro Gym is yours" | the Pro Gym no longer exists; her win only opens the Pro weights, which nobody sees |
+| Boss homes | Coral on the Beach, Hank in Powerlifting, Magnus in the Yard, Vince in Golden Era, 3 in the Gem Mine | players must leave the hall to fight, which is what we just stopped |
+| Story / guide texts | Story ch.3, Guides "GO TO PRO GYM", spurt reward list "PRO GYM", NextGoal, IntroCutscene, lock texts | they point to a place that is gone |
+| **Bosses 4-9 need alters** | `need = {alter = 2/8/12/15/17/19}` | **with alters removed, 6 of 9 bosses can never be fought**, and the Yard, Golden Era, Gem Mine and Hall of Fame never open |
+
+**Recommendation: a boss opens the next weights + gains step, and every boss fights in the Arena.**
+- **One rule a kid can say:** *"Beat the boss -> heavier weights -> grow faster."*
+- **Where:** all 9 tables in the Arena (the Powerlifting room), one row along the wall, with clear aisles. The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow. The hall shows the Arena door and the "NEXT BOSS" board.
+- **Needs: Growth Spurts only**, about one boss every 3 spurts:
+
+| # | Boss | Needs (new) | Win gives | Gains (moved from the gyms) | Was |
+|---|---|---|---|---|---|
+| 1 | Benny | GS1 | first trainer + Beach events | x1.00 | Beach Gym |
+| 2 | Coral | GS3 | **Pro weights** | x1.25 | Pro Gym |
+| 3 | Dante | GS5 | **Power weights** (PL versions) | x1.50 | Powerlifting Gym |
+| 4 | Hank | GS8 | Strongman events + Hank's bar finish | x1.75 | Strongman Yard |
+| 5 | Magnus | GS11 | Golden weights (chrome set) | x2.00 | Golden Era x2.0 |
+| 6 | Vince | GS14 | gold aura + title | x2.25 | finale part 1 |
+| 7 | Flint | GS17 | **Gem weights** (the Gem Mine's 7) | x2.50 | Gem Mine x2.5 |
+| 8 | Ruby | GS20 | Ruby Wraps | x2.75 | wraps |
+| 9 | Onyx | GS23 | Gem Champion crown | x3.00 | finale |
+| - | (World 2 boss) | GS25 + Onyx | World 2's door | - | new |
+
+- Coins stay as today (900 ... 60,000). Boss height (78 -> 120) still climbs, so the next boss always looks bigger than you.
+- **Rarer is stronger and better-looking:** each later win gives a heavier, shinier weight set and a rarer cosmetic.
+- Code: `Story.Bullies[n].need = {spurts = N}`, drop `event = GemAlters` from the Gem bosses, and `Story.SpurtGyms` becomes the 9 steps. `GymCap` keeps working as it is: it caps the weights level just under the first standing boss. Gains move from `Members.BestGymGains` into one `Machines.LadderGains[step]` table.
+
+## Question 3: growth after alters
+**Yes, 25 Growth Spurts, one per body stage.** The body you see = your Growth Spurt number. No hidden "mean look" maths. Kids understand "GS12 = body 12".
+
+### Height
+The goal is to keep 8'0" as the top (the same as Alter 30 today, so no old save shrinks) and make the late spurts *feel* bigger (rarer = better):
+| Spurts | Inches each | Height after |
+|---|---|---|
+| GS1-GS6 | 4 | 6'0" (as live) |
+| GS7-GS22 | 1 | 7'4" |
+| GS23-GS24 | 2 | 7'8" |
+| GS25 | 4 | **8'0" (MAX)** |
+- `MaxHeightInches` 72 -> 96, so `MaxSpurts()` gives 25 by itself once `Stages` has 25 rows.
+
+### Pace (a target to tune with tests/pacing and the impatient-kid sim)
+| Spurts | Minutes each | Running total |
+|---|---|---|
+| GS1-GS6 | 2, then 5 (as live) | ~27 min |
+| GS7-GS12 | 20-40 | ~3.5 h |
+| GS13-GS18 | 60-90 | ~11 h |
+| GS19-GS25 | 120-180 | **~28 h** |
+Today Alter 25 takes ~31-48 h (25 x 75-115 min), so the new top comes a little sooner and no step feels endless. Plates (total-EXP gates) and Hall of Fame stars (~10 min each, endless) keep running past GS25.
+
+### What replaces each alter reward
+One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x 19 / 25))**. So Alter 2 -> GS8, Alter 5 -> GS10, 10 -> GS14, 15 -> GS17, 20 -> GS21, 25 -> GS25.
+| Alter thing | Replaced by |
+|---|---|
+| +0.8 in per alter | the height table above |
+| alter EXP bonus | the spurt `bonus` grows on (`ExtraPerStage` +0.72 a spurt; retune with tests/pacing so GS25 roughly equals today's Alter-25 speed) |
+| 6 alter tiers (title + aura + DNA tokens) | **5 body ranks** at GS5 / 10 / 15 / 20 / 25: same titles, auras and tokens, named for the body (e.g. ROOKIE, ATHLETE, PRO, TITAN, GIANT) |
+| `BarMilestones` Alter 5/10/15/20 | free bar at **GS10 / 14 / 17 / 21** |
+| Hall of Fame at Alter 15, stars at 20/25 | Hall of Fame at **GS17**, stars at **GS21 / GS25** |
+| `LookCurve` x 0-31 | x = Growth Spurt, 0 -> 25 (0.10 -> 1.0); one point per stage |
+| alter skins (30) | **skins stay**: skin n unlocks at the mapped GS (the 25 tier 1-5 skins); the 5 Legend skins (26-30) come with Hall of Fame stars 1-5. Perks (`Alters.SkinPerks`) unchanged |
+
+### Old saves (must not lose anything)
+- New GS = max(their spurts, 6 + mapped alter.highest). Height = the higher of old and new. Bosses beaten, skins, bars, auras, titles and stars are all kept.
+- A one-time card: "Your alters became Growth Spurts. You're GS 17!" Nothing is taken away.
+
+---
+
+## Order of work
+| # | Step | Size | Before Christmas ads? |
+|---|---|---|---|
+| 1 | Story / guide / lock texts: "Pro Gym" -> "Pro weights"; Coral's line "The Pro weights are yours" | S, text | yes |
+| 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` 96, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
+| 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, gains into `LadderGains` | M, code | yes |
+| 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
+| 5 | Arena: 9 boss tables in the Powerlifting room, NEXT BOSS board in the hall (layout table, MapAudit, BoardPlacer) | M, map | yes |
+| 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
+| 7 | Old places: Beach / Yard = event spaces; Golden Era / Gem Mine closed off as World 2/3 seeds | M, map | after |
+| 8 | World 2 (one gym, own bosses) once CCU is steady at ~150 | L | after |
+
+**Must not break:** Members / VIP pass value, saves (`gymAccess`, `story.open`, `alter.highest` are read by the migration and never deleted), Hall of Fame stars, plate gates.
+
+Not checked: real play-minutes per spurt (needs the `GymMinute` / funnel data after publish); the pace numbers are targets until tests/pacing runs on the new table.
+
+Related: [[2026-12-14 GYM ARC - One gym or many (study)]], [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]], [[2026-11-30 GYM ARC - Late game map from code]], [[Decisions]], [[Current State]].
