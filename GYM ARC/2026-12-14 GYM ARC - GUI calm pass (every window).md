@@ -115,3 +115,6 @@ Owner: "remove the plates becoming like this, because i found out that the muscl
 - Owner: "remove this thing and sled pull" (the 3-tier green cone tree with a yellow star on a snow disc). `ServerStorage.SeasonDecor.Winter` emptied (4 cone trees + the Sled Pull model, 21 instances); `Config/Machines` SledPull entry deleted. Winter Lifts keeps its coin bonus and title; SeasonService just clones an empty folder. The "1.12x strength" text seen next to the tree is still not in any script (see v3774 note).
 - Owner, on the new Plates tab: "what is this??" (a tiny flat disc inside a big orange ring). I had used the forge's anvil still, which is a plate lying flat. Now each plate shows its own front render (`PlateArt.Images`: lb45, tier1-8) in its real colours, 92% of the art box; locked = dark silhouette; same in the All plates grid.
 - Not Play-tested by Claude.
+
+## v3781: free-plate line
+- Owner: "i thought there is only 45 and 100, not plates in between?" The shop sells 45 (free) then 100-240 only. The free STANDARD set also has 55/65/75 (used by itself once a side needs more than 13 x 45) and 35/25/10/5 change plates (PlateTiers.Main / Change / StandardStack). The 45 card text said "45, 25, 10 and 5 lb plates, and 75s"; now it lists them all. Nothing removed (owner did not ask).
