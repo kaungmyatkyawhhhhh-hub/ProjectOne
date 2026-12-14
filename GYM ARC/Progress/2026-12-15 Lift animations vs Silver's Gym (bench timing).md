@@ -41,6 +41,34 @@ Our side comes from `Shared.LiftMotion`, `MachineClient` FEEL, and the 14 Dec sc
 6. **Champion NPCs lifting all the time**, with a name plate, total, LOCKED bar and a "Lift-off" prompt. This is the parent session's progression plan (ChatGPT, point 5).
 7. **Camera.** Theirs is close and low. Ours stays the plain Roblox camera (owner decision; `LiftCamera` off). Don't change it without the owner.
 
+## BUILT (15 Dec, v3892, saved, not published)
+Parent session go-ahead: owner on autopilot, "make our lifts match Silver's". Backups: `ServerStorage.LiftHeavy_Before15Dec`.
+- **Slow heavy rep.**
+  - `MachineClient` FEEL: Lower 0.45 / Press 0.75 / Hold 0.2. A rep is 1.4 s (was 0.75 s).
+  - `Gains.RepSeconds` is 1.4, so `TempoScale` follows and pays each rep more. **EXP, coins and canes a minute are unchanged.**
+  - `AutoRepGap` 0.52 → 0.97 (same rep-to-rest ratio, so Auto Rep pays the same a minute).
+  - `Muscles.RepUnitXp` uses 1.4, so a first-weight rep still shows "1".
+- **The press shape** (`LiftMotion.Depth`): a 14% pause with the weight at the bottom, then a steady drive. It used to be an explosive out3 start; it is now half out2, half smoothstep, and keeps the slow sticking point. CRITICAL reps still explode.
+- **Measured in Play** (hand height over the torso front, every 0.1 s):
+  - down 0.4 s → pause on the chest about 0.2 s → press about 0.85 s, with a visible slow-down at the sticking point → lockout hold;
+  - the whole rep took about 1.5 s;
+  - no console errors.
+- **Bench bar off the torso.** The bottom point moved toward the chest (-0.22 → -0.14 of torso height) and higher (+0.2 → +0.3 × kit scale). At the bottom, the hands sit 0.14 studs off the torso front. Before, the bar sank 0.03–0.06 into the abs.
+- **Plates.**
+  - Every free bumper (10–75 lb) is full size, diameter 2.7–2.82 (25 lb was 1.6, 10 lb was 1.3), in ONE deep iron colour, `PlateLook.StandardColor` #2B2E35. The weight print stays.
+  - Forged tiers are +0.5 bigger (3.00 → 3.56), so they are still bigger and coloured: rarer looks better.
+  - Thickness is **not** changed. It sets how many plates fit the sleeve (the server's Loadout rule), so thicker plates would cut players' max loads.
+- **Rep effects stay quiet** (v3862): no shell on heavy reps; a CRITICAL gets one ring + the crack.
+
+![[refs_2026-12-15_silvers_anims/ours_after_seated_lockout.jpg]]
+![[refs_2026-12-15_silvers_anims/ours_after_bench_bottom.jpg]]
+
+**Follow-ups:**
+- Phone not re-checked. The changes are timing and plates only, with no layout change.
+- The storage-horn props on the racks are still blue/green/yellow (map models): map session.
+- The change-weight plate icons keep their per-weight colours on purpose, so weights stay easy to tell apart.
+- Rep-count goals (quests, spurts, "10 reps") now take about 1.9× as long in time, though pay a minute is the same. Watch retention.
+
 ## Not checked
 - Silver's exact rep sound. The 0.1 s frames can't show it.
 - Silver's deadlift rep from the floor. Only lockout holds are visible.
