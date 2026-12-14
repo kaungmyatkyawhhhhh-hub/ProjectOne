@@ -5785,3 +5785,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 ## 14 Dec: hall-sized openings; direction is ONE big gym (v3794)
 - Doorways between gyms must be hall-sized (the 8-wide ones were rejected). Owner: "why connect all gyms ... in silvers gym its just one big gym": the target is one big gym, not linked rooms. 234 machines in 9 gyms were mostly duplicates. Plan in [[2026-12-14 GYM ARC - One gym or many (study)]].
 - 2026-12-14 Bodies: one ladder GS0 (exact Blocky) -> GS25 (approved giant) from the same muscle eggs; height 5.18 -> 9.17 studs with the head kept Blocky size; muscles grow out of the body as domes, never pop on.
+
+## 14 Dec: ONE BIG GYM: Starter + Pro are one hall, machines grouped by type, all open (v3796)
+- **Decision:** remove the Starter/Pro divider. Lay the machines out in zones by type (power west, benches/legs/pull-ups middle, cables east, cardio at the windows). Every main-floor machine is open from the start and scales to the player. The hall is named "GYM ARC".
+- **Reason:** owner: "in silvers gym its just one big gym and our one looks like 5 small gyms combined together" -> "Yes, build it".
+- **Open:** the story still sells a "Pro Gym" at Growth Spurt 3 (Dante chapter, guide, rewards): reword it as a Pro weights level.

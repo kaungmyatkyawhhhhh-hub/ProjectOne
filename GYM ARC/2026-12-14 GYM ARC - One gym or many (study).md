@@ -107,3 +107,23 @@ Owner: "why do we need to connect all gyms? all machines are same too, in silver
   - wide aisles;
   - Powerlifting keeps only what is unique (strongman events, meet platform, bell).
   - After that: retire gyms whose only difference is a multiplier, moving that multiplier into progression.
+
+## ONE BIG GYM built (v3796, 14 Dec)
+Owner: "Yes, build it". The Starter and Pro halls are now one gym, "GYM ARC": about 200 x 87 studs, x -44..154.
+- **Divider gone:** `ProGym.GlassWall` (header, piers, glass door, lock sign) and the "GYM ARC PRO" sign moved to `ServerStorage.Backup_OneGym14Dec.OneBigGym`. A steel `ProGym.JoinBeam` covers the step where the two ceilings meet (26 vs 28.5). The street sign "PRO GYM" now reads "GYM ARC" (OrigText attribute).
+- **One floor:** the Pro floors use the Starter tile (GA_GymFloorTile). Their 68 TileSeam lines are in the backup.
+- **Zones, Silver's style (machines grouped by type):**
+  - West = power: the Starter racks on the west wall, plus a new rack row at z -73 (3 Pro squat racks + Pro overhead press) and a platform row at z -52 (2 Pro deadlifts + Pro barbell row), next to the Starter platforms.
+  - Middle = a pull-up row along the mirror (3) and crunch benches (3) at z -70; a bench row at z -55 (Pro flat x2, Pro incline, plus the Starter flat and incline); a leg row at z -33 (hack squat x4, leg press x4).
+  - East = the 11 cable machines (unchanged).
+  - Front = two cardio rows: the Pro treadmills at the window, then the Starter treadmills x3, bikes x2 and rower.
+  - Centre aisle x 32..50 left clear.
+- 25 machines moved (OrigPivot attribute on each). The Starter floor outlines were redrawn for the new spots (old set in the backup). The Pro floor mats and red lines were refitted to the new rows (OrigCF/OrigSize). Plate trees were moved.
+- **Every machine opens from the start:** the 31 Pro machines have `Gym = Starter` (WasGym = Pro). The dumbbells are unchanged (already open).
+  - MachineService `bestMainVersion` now picks only among versions the player has open, so a new player on a Pro copy gets the Starter ladder.
+  - Growth Spurt 3 still gives the Pro weights and x1.25 (BestGymGains).
+- **One name and one look:** GymBannerClient calls both halves "GYM ARC" and shows no banner when walking between them. GymMoodClient gives the Pro half the Starter look.
+- **Still says "Pro Gym" (story, so a separate job):** the Story chapter 3 (Dante, "The Pro Gym is yours"), the Guides "PRO GYM is open! Tap GO TO PRO GYM", the GrowthSpurts reward list "PRO GYM", NextGoal, IntroCutscene, RetentionClient/ProGymClient lock texts. These should become a "PRO weights" level.
+- Backups: `ServerStorage.Backup_OneGym14Dec` (`MachineService_BigGym`, `GymBannerClient_BigGym`, `GymMoodClient_BigGym`, the `OneBigGym` folder). Compiles. **Not Play-tested.** v3795 was another session's save.
+- Shots: `Screenshots/map_style_2026-12-14/biggym_*.jpg`.
+- **Test:** on a new player, sit on a Pro machine (e.g. a Pro squat rack in the west row): it should open, with Starter weights. Walk the hall end to end: no "PRO GYM" banner, no lighting jump.
