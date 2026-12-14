@@ -254,3 +254,19 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - **Goal line and arrow:** after the robot washer, "Fix bots · Factory $X", then "Hire a builder!". The computer callout points at the hire button.
 - **Play test:** hire → open in 3.6 s; rejoin with a paid builder restores it; no errors. Saved v82, not published.
 - **Not done yet:** the hall is empty until step 2 (the assembly belt). Don't publish step 1 alone. All placeholders (art pass).
+
+## Update 14 Dec: Factory step 2, v84 (Claude): assembly belt + one big factory
+- **Owner idea, built:** the Factory replaces the whole garage. With `data.factory`, LadderProps:
+  - hides the old roofs, the inside walls, the front beams and lintels, and the shop / Big Garage marquees;
+  - saves each part's look first and puts it back if the Factory is ever reset;
+  - builds one tall building (x -17.7..84.7 from the main floor, 22 high): back wall, side walls, roof, a front band with a yellow stripe, pillars, roof lamps, three smokestacks, and a 40-stud sign ("FIX A BOT FACTORY" / "<NAME>'S FACTORY" with neon).
+  - The Big Garage and the belt hall are one open floor now. The Big Garage neon marquee name moved to the factory sign.
+- **Belt job** (`ServerScriptService.BeltJob`, folder `BeltJob`):
+  - A belt runs along the hall's back half, with tunnels at both ends, chevrons showing the way, and 3 bins in front (arm, wheel, head).
+  - One bot at a time rides at 1.3 studs/s, with one part missing: its empty spot is red + smoke. The matching bin glows green.
+  - `belt_grab` puts the part in the kid's hand, and the spot on the bot turns green. `belt_fit` snaps it on: the light turns green, it pays 3 × line pay (quiet cash, "+$" billboard), and the bot zooms off as the next one rolls in.
+  - A missed bot loops through the tunnels.
+- **Goal line and arrow:** "Fix the belt bot!" once, then normal. The arrow works the same way as the arm job (near the belt first; the first time, anywhere).
+- **Play test:** 3 belt bots fixed at $1,056 each (line pay $352 × 3); a missed bot looped (x 159 → 137); no errors. Saved v84, not published.
+- **Fixed in test:** the belt chevrons pointed backwards.
+- **Next:** step 3 (Factory buy list + props + 4 rivals), then step 4 (sims). All placeholders (art pass).

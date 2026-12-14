@@ -11,6 +11,14 @@ Plan only; nothing is built yet. The Factory teaser (closed building, "Coming in
 ## The problem
 After the robot washer (the last Big Garage buy, about minute 92 for an active kid and 106 for a casual one), there is nothing left to buy. The only new things are giant jobs, every ~15 min. That's the gap the Factory has to fill.
 
+## Owner decision (14 Dec): the Factory replaces the whole garage
+Owner: "shouldnt we replace the entire garage with a factory that is bigger than the garage".
+Built in v84 like this:
+- When the Factory is bought, the old roofs, front beams, signs and inside walls go.
+- One tall factory building goes up over all of it: the main shop, the small shop, the Big Garage and the new belt hall.
+- Everything kids bought stays where it is, inside, and keeps working. Nobody loses anything.
+- The big sign says "FIX A BOT FACTORY", or "<NAME>'S FACTORY" with the neon sign.
+
 ## The plan: the Factory = the third place + one new job + one more buy list
 Same loop the kids already know: earn → hire the builder on the computer → the wall comes down → a new room with a new job.
 
