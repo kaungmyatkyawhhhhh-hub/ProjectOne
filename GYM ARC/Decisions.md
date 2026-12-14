@@ -5813,3 +5813,20 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Where:** `Calc/revenue/replan_*.json` + `replan_sim.txt`, `Calc/retention/day2to7_kidsim.py` + `.txt`.
   - **Checked:** sims only; nothing built.
   - **Don't:** spend on an untested build; raise prices during the ad push.
+- 2026-12-14 **Arm wrestling = Power Lifters style** (owner: "make the arm wrestling system like powerlifters arm wrestling").
+  - **Decision:** a 30-rung ladder with every 5th rung a boss (Benny ... Onyx), and small NPC opponents in between. The card shows your arm power vs theirs and the chance to win. Each ~15 s match = tap for power + closing timing circles (PC SPACE, phone tap the circle) + a PIN ZONE (taps x0.5, perfect circle x1.5). VS PLAYER at the stage. First win = big reward, repeats small. A loss costs nothing.
+  - **Reason:** the owner's reference clip (Videos/Captures 14 Dec 00-13-16, 2:30-3:07); skill + power both matter, and every match is a show at the one stage.
+  - **Where:** [[2026-12-14 Progression replan]] Q2; `Research/2026-12-14 Power Lifters arm wrestling/`.
+  - **Checked:** plan only.
+  - **Don't:** copy their opponent names or art.
+- 2026-12-14 **World 1 look = the late-night premium gym** (owner: "realistic premium experience while having fun and chill").
+  - **Decision:**
+    - charcoal concrete, dark oak, matte black steel and chrome, ONE warm amber/brass accent (red only on the logo);
+    - warm 3000K pools of light, night city windows;
+    - real counters instead of cartoon stalls;
+    - Christmas tasteful only and gone on 27 Dec;
+    - chill music by default.
+  - **Reason:** the owner sees white/black/red/green mixed with Christmas lights and childish shops; Silver's Gym fits one place.
+  - **Where:** [[2026-12-14 Progression replan]] "The look of World 1".
+  - **Checked:** plan only.
+  - **Don't:** bring back white walls, yellow floor lines, green zones, toy-bright plates or the red neon accent line (it replaces that part of the 14 Dec map-style guide).

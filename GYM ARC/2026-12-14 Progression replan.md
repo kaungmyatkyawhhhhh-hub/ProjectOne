@@ -118,8 +118,42 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 - **Never in the way (breathable space):** walk paths stay in the aisles; never stops in the 10-stud centre aisle; leaves a machine if a player waits beside it for 3 s; avoids groups of 3+ players; only one boss on a machine row at a time.
 - **Readable on a phone:** a name + title tag over the head. The **next boss for you glows** (soft outline in their colour + "NEXT BOSS" chip). Bosses you beat show a **crown** on their tag. Bosses you can't fight yet are normal, with a lock chip "GS10".
 - **Personality:** 3-4 idle lines each (from their old taunts), a signature lift, a flex pose, a win line and a lose line (`defeat` / `taunts` already in `Story.Bullies`). They react when a player beats a big PR near them (clap or nod).
-- **Challenge:** walk up -> prompt "ARM WRESTLE" (only when you meet the need; else their `early` line, e.g. "Come back at Growth Spurt 10"). The boss then **walks with you to the ARM-WRESTLE STAGE**: one raised table at the edge of the centre aisle, seen from the spawn. One fixed table reads clearest on a phone: a known camera (the story table cameras already handle it), fixed light, and everyone nearby watches. If it's busy, the boss says "After this one" and you're next.
+- **Challenge:** walk up -> prompt "ARM WRESTLE" (only when you meet the need; else their `early` line, e.g. "Come back at Growth Spurt 10"). The match is the Power Lifters-style one below. The boss then **walks with you to the ARM-WRESTLE STAGE**: one raised table at the edge of the centre aisle, seen from the spawn. One fixed table reads clearest on a phone: a known camera (the story table cameras already handle it), fixed light, and everyone nearby watches. If it's busy, the boss says "After this one" and you're next.
 - **Animations:** walk / idle / rest / drink / flex / reaction to Silver's level; lifts use the existing per-family setup -> idle -> rep -> strain hold. Bodies = the smooth growth-stage rigs (StageBodyClient already dresses Blocky NPCs).
+
+### Arm wrestling, Power Lifters style (owner, 14 Dec: "make the arm wrestling system like powerlifters arm wrestling")
+Studied from the owner's recording (`Videos/Captures/Roblox 2026-12-14 00-13-16.mp4`, 2:30-3:07). Frames: `Research/2026-12-14 Power Lifters arm wrestling/aw_sheet.jpg`.
+
+**What Power Lifters does:**
+- An ARM WRESTLING window with a **ladder**: Tier 1 "The Warm-Up", opponents 1-50, "beat every 10th to face an S rank". Opponents are small named NPCs (Noodle Arms, Couch Potato, Gym Tourist, Spaghetti Wrists, The Regular, Weekend Warrior, Protein Pete).
+- Each opponent card shows:
+  - your power vs theirs (219 vs 30) on one bar;
+  - "YOUR CHANCE TO WIN 100%";
+  - rewards: every win, a first win (+$210), and a first-win bonus.
+- Two buttons: **WRESTLE** and **VS PLAYER**.
+- The match, about 15 s at the table, side camera:
+  - a 3-2-1 countdown;
+  - a tug bar at the bottom, "You VS ★1 NOODLE ARMS", blue against red, with "6/7 CPS · TIMING 75% · PIN TO WIN";
+  - **tap anywhere for power** (a big round button: READY -> MAX! -> POWER);
+  - **timing circles** pop up around the arms with a closing ring: press as it closes for "PERFECT!" ("green = next");
+  - near the end, the **PIN ZONE** (x1.5): taps are weak there and the gold circles decide it. "FINISH THEM!" shows;
+  - YOU WIN card: "+6.9 Upper Body Strength, +$210 Cash, FIRST WIN!" with confetti.
+
+**Ours (same system, our bosses on top):**
+| Part | GYM ARC version |
+|---|---|
+| Where | the ARM-WRESTLE STAGE in the main gym (one raised table at the edge of the centre aisle). Its prompt opens the ladder window; a roaming boss's prompt jumps straight to his rung |
+| Ladder | **30 rungs, every 5th is a boss**: 4 small NPC opponents (our own names, e.g. Twig, Snack Break, Gym Tourist, Mirror Guy), then Benny; 4 more, then Coral; ... up to Onyx at rung 30. Small opponents need only arm power; a boss also needs his Growth Spurt (GS1/5/10/15/20/25) |
+| Power | **your arm power** = your arm + forearm muscle levels (what you train) x your boss multiplier, vs the opponent's fixed power. The card shows "YOUR CHANCE TO WIN 85%" before you start, so a kid knows whether to train first |
+| Match (~15 s) | 3-2-1, then **tap for power** (PC: click / any key; phone: tap anywhere) plus **timing circles** (PC: SPACE; phone: tap the circle itself, so a tap on a circle counts as timing and anywhere else as power). The last 30% of the bar is the **PIN ZONE**: taps count half, a perfect circle counts x1.5. "FINISH THEM!" |
+| Bar | bottom of the screen: "YOU vs ★5 BENNY", blue vs red, "CPS 6/7 · TIMING 80% · PIN TO WIN". Kept small and calm (the calm GUI kit) |
+| Win | YOU WIN card: "+ARM STRENGTH" (arm muscle EXP), coins, and for a boss the new multiplier ("STRENGTH x1.50!") + crown on his tag. First win of a rung = big reward; repeat wins = small coins (worth replaying, not farmable) |
+| Lose | "SO CLOSE! Train arms and come back" + GO TRAIN (forearms / curls). No cost to retry |
+| VS PLAYER | challenge any player standing at the stage (both accept); the same match, tug bar between two players' powers. The crowd watches (one gym = always people) |
+| Camera / feel | side shot at the table, both bodies in view, a small shake on PERFECT, slam + dust + table thud on the pin (layered VFX, roblox-vfx-reveal), a crowd "ohh" |
+
+**What changes in code:** the arm-wrestle match today is a short tap race (SocialClient / StoryService). It becomes the tap + timing-circle + pin-zone match, with a ladder window (`Config.ArmLadder`: 30 rungs; bosses = `Story.Bullies`). Replan step 5c covers it.
+
 
 - Code: `Story.Bullies` keeps 6 rows (Benny, Coral, Dante, Hank, Magnus, Onyx) with `need = {spurts = 1/5/10/15/20/25}`, no `event`, a `zone`, a `signature` machine and a `stage`; a new BossRoamService drives them (GymGoerService / TrainerMotion as the base). The multiplier = `Machines.LadderGains[bosses beaten]` (one table), used by MachineService for every machine; `bestMainVersion` and the per-gym `GymGains` / `GymCap` weight levels are removed. Members / VIP = that x1.10 / x1.20.
 
@@ -164,6 +198,27 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 
 ---
 
+## The look of World 1: realistic, premium, chill (owner, 14 Dec)
+Owner: "our gym rn doesnt look good ... some are white, some are black, some are red, some are green and theres like some christmas lights and shop that look too childish ... most of our audiences are gonna be kids and gym-goers so they want a realistic premium experience while having fun and chill, yeah people wanna chill". Benchmark: Silver's Gym's underground gym, where the lighting and every prop fit one place (frames: `Research/2026-12-14 Power Lifters arm wrestling/silvers_gym_sheet.jpg`; ours today: `gymarc_now_sheet.jpg`).
+
+**Today:** white walls, blue plates, yellow floor lines, a red carpet, green zones, Christmas trees and string lights, and cartoon shop stalls, all under one bright flat light. It reads as a kids' play gym, not a real gym. (The 14 Dec map-style pass made the walls one grey and added one red neon line, but the mix of colours and the toy props are still there.)
+
+**One direction: "the late-night premium gym".** A real high-end gym after dark, our own place, not a copy of Silver's underground:
+| Part | Rule |
+|---|---|
+| Palette | charcoal concrete + dark oak + matte black steel + brushed chrome; ONE warm accent (amber/brass) for signs and our logo. No white walls, no yellow lines, no green, no red carpet. Red only on the brand logo |
+| Light | warm 3000K pendants over each station, soft pools of light, darker aisles between them (calm contrast, no flat brightness). Low bloom, a little atmosphere haze. Big windows with a night city outside. One lighting preset for the whole gym (roblox-game-lighting skill), checked at graphics 1 and 10 |
+| Floor | dark rubber tiles, oak lifting platforms, chalk marks; no painted lines except thin white platform edges |
+| Machines + plates | matte black frames, chrome bars; plates black with a coloured rim only for weight (real gyms), never toy-bright |
+| Shops / desks | real counters: a supplement bar (fridge, shaker shelf), a pro shop with glass shelves, Coach Dex's desk in oak. No cartoon stalls, no balloons |
+| Christmas | tasteful only: one real tree at the entrance and warm string lights along one wall. Everything goes on 27 Dec |
+| Chill | lo-fi / chill gym music (calm by default, hype only in the meet and boss matches), seating spots (bench by the window, a smoothie bar), fewer pop-ups (calm GUI) |
+| Members / VIP | the same style, richer: Members = warmer oak, VIP = black marble + brass, its own posing spot |
+
+**How to check it:** low-poly style props stay faceted (house rule), but the colours and light become realistic. Use quality-nerd-kid-sim + the reviewers (ChatGPT / Gemini to 10/10, with a paintover) on screenshots from the spawn, the bench row and the arm-wrestle stage. A "kid + gym-goer" panel must call it "a real gym I'd hang out in".
+
+**Order:** this is a map + lighting pass on the main gym (M-L). It comes before the ads (the ad must show this look), right after the gyms are stored away (step 7). It replaces the red-neon accent from the 14 Dec map-style guide.
+
 ## Order of work
 | # | Step | Size | Before Christmas ads? |
 |---|---|---|---|
@@ -174,6 +229,7 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | 5 | Main gym: arm-wrestle stage, meet platform + bell (layout table, MapAudit, BoardPlacer) | M, map | yes |
 | 5c | 6 roaming bosses: BossRoamService (zones, sets, flex, rest, aisle rules), glow / crown tags, walk-to-stage challenge, animations to Silver's level | L, code + anim | yes: the main new thing players see |
 | 5b | New, bigger World 1 Members gym and VIP gym off the main gym, glass fronts (layout table, low-poly props, MapAudit) | L, map | yes, if time before the ads; else the old rooms stay open until it's done |
+| 5d | **The look:** late-night premium gym (palette, warm light, real counters, tasteful Christmas, chill music), reviewed to 10/10 | M-L, map + lighting | yes: the ads must show it |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
 | 7 | Move every other place out of Workspace into `ServerStorage.FutureWorlds` (Powerlifting, Beach, Yard, Golden Era, Gem Mine; the old Members / VIP rooms once 5b is built). Remove their entrances, teleports, guides, GymMood boxes and NPC spots; check the town has no holes | M, map | yes (after 5) |
 | 8 | World 2 (one main gym + Members + VIP, own bosses), about 3 months out | L | ~March 2027 |
