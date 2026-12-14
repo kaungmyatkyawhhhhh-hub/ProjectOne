@@ -132,3 +132,10 @@ Owner: "Yes, build it". The Starter and Pro halls are now one gym, "GYM ARC": ab
 - Owner saw the hall open onto the winter yard with only the black beam on top. Cause: during a Studio Play test that another session left running, `ProGym.Shell.BackWall` (69.5x18 concrete, x 44.5..114, z -89.5) and `ProGym.Props.MirrorPanel` were sitting loose in ServerStorage, not in the map. No script moves them (grep), so it was a manual edit in that session's working copy.
 - After Studio was reopened, both were back in place (BackWall at 79.25, 9, -89.5; mirror on it). A raycast sweep of every side of the hall at y 3..27 found no gaps except the CanQuery=false Lights58 headers (solid to the eye). Saved as v3887 so the closed wall is the latest version. Shot: `Screenshots/map_style_2026-12-14/wallcheck_pro_back_v3887.jpg`.
 - **If it shows up again:** check `ServerStorage` for `BackWall` / `MirrorPanel` and move them back to `ProGym.Shell` / `ProGym.Props`. The live game only gets this after a publish.
+
+## Next map pass (ChatGPT vs Silver's Gym, 15 Dec): not started
+Source: [[2026-12-15 ChatGPT - why we look worse than Silver's Gym]] (sections 3, 4, 6). Do ONE full zone first (the west power zone is the best candidate: racks + platforms already grouped), get the owner's OK, then roll out.
+- **Depth, not more machines:** concrete pillars, a dark brick accent wall, mirrors, thick ceiling beams, weight racks, raised platforms for the champion NPCs, clearer zone edges.
+- **Palette:** walls #26282C, accent #393B40, ceiling #11151B, equipment #202226, floor #292929, metal #777D85, gold #C49A48 (fits the late-night premium spec; the gold is the one accent).
+- **Equipment scale:** frames +30-50%, bench cushions +40%, bars +20%, advanced plates +50%, bases +20%; bevels, bolts, pins. New or rebuilt models go through the Blender skill (roblox-3d-model-from-sheet), never Part assemblies.
+- Keep: the one-big-gym layout, the clear centre aisle (breathable space). Bigger frames need re-checked spacing between stations.
