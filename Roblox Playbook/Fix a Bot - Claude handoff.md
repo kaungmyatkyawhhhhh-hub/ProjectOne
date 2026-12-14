@@ -372,3 +372,18 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - Shelf wheel: face-on, with a hand on each side.
   - Tutorial battery: its back half is in the hands.
 - Saved v95, not published.
+
+## Update 14 Dec: no floating arms looking down + one job at a time, v99 (Claude)
+- **Owner's report 1:** "my arms look like theyre floating when i look down".
+  - Cause: the first-person eye sits behind the shoulders, so looking down you saw the tops of your upper arms with no body.
+  - Fix: while carrying, `CarryPose` slides the camera forward with `Humanoid.CameraOffset`. The new knob `LookDownCamForward` = 0.8 studs is full at 40° down and zero looking straight ahead. Now the arms come in from the bottom corners of the screen.
+  - `MyArmDown` = 1.6 (your own arms, looking down). Held parts follow the posed hands every frame (`HoldWeld` + `HoldSpot.inHands`).
+- **Owner's report 2:** "i got teleported to the robot fixing place after i deliver first order and i didnt even get to deliver 2nd order ... phone is ringing at same time".
+  - Cause: during the storm delivery, Bot A could break down between parcel 1 and parcel 2. The goal line put "Bot A broke down! Fix it" ahead of the storm, so the arrow and click-to-walk pulled you to the repair spot while the phone rang for parcel 2.
+  - Fixes:
+    - `objective()`: once a storm job has started (Lever / Running / Between), it owns the goal until both parcels are done.
+    - `FleetTrial`: Bot A never breaks down while a storm job is running.
+    - `Phone`: the "Big job done" text never buzzes during a storm job.
+  - Test: forced a breakdown in the middle of the storm, and the goal stayed on "Answer the phone!".
+  - The early tutorial (battery → delivery → wheel) was replayed and checked: one step at a time, no jumps, no phone.
+- Saved v99, not published.
