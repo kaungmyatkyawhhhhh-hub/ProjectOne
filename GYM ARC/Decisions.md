@@ -5744,3 +5744,11 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** ServerStorage.Tools.MapStyle14Dec (PAL.floor, CrumbMats, PowerFacade, Signs, VipMachines, All2, UndoSigns). Shots Screenshots/map_style_2026-12-14/g1_*.
 - **Checked:** Edit captures at EditQualityLevel 1 with light brightness x0.15/x0.4 and runtime exposure/fill, all restored after (776 lights, quality back to 21). Not Play-tested on a real phone.
 - **Don't:** judge a map colour only at max graphics; use dark MaterialVariants (GA_RubberCrumb) on big floor areas under black machines. Pro yellow foot plates and town exteriors kept on purpose.
+
+## 14 Dec: map style part 3 = every wall one tone (map-one-style, v3787)
+- **Decision:** every wall surface a player sees in a gym = #C3C6CB Concrete, no MaterialVariant. Fixed: Pro GlassWall headers/piers + Windows.ProPanelTop (#68727B), Starter/VIP GlassWall + Starter Xmas.Windows wall units (#908C82/#68727B), Members/Starter Entrance walls, Town.GymFront fronts (cream -> wall tone, terracotta parapet + gold trims -> charcoal), Golden Era exterior ornaments -> charcoal #3E4247, street sign plates navy -> charcoal + red edge.
+- **Reason:** owner showed 4 shots: "do u not see the wall color differences, that is what i was showing". Part 1 only styled folders named Shell/Makeover; walls living in GlassWall, Windows, Xmas, Entrance and GymFront kept their old tones, and leftover MaterialVariants gave the same colour different textures.
+- **Where:** ServerStorage.Tools.MapStyle14Dec.WallSweep / All3 (old values in MS_Color / MS_Mat / MS_MV).
+- **Checked:** raycast scan from inside every gym (6 heights, every 2 deg, 5 origins) lists no wall in an old tone; Edit shots of the owner's views (Screenshots/map_style_2026-12-14/walls_*). Not Play-tested.
+- **Don't:** pick map parts to restyle by folder name only; check by raycast what the player actually sees.
+- Owner, 14 Dec: "we can change entire map too btw, im reworking the entire game".

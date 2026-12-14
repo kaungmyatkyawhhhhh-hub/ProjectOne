@@ -57,6 +57,12 @@ Shots: `Screenshots/map_style_2026-12-14/g1_*`.
 - VIP machines: pale-blue frames -> white `#E6E8EB`, navy platforms/pads -> charcoal (plates and bars untouched).
 - Tool: `MapStyle14Dec.All2()` re-runs everything; `UndoAll()` + `UndoSigns()` revert.
 
+## Part 3 (v3787): every wall one tone
+Owner: "do u not see the wall color differences". Wall pieces OUTSIDE the gym shells had kept old tones: Pro glass-wall headers/piers + the ProPanelTop band (blue-grey #68727B), Starter/VIP glass-wall headers + piers and the Starter window units inside `Xmas.Windows` (old grey #908C82 / #68727B), Members entrance walls, the street front `Town.GymFront` (terracotta parapet, cream fronts, gold trims), plus mixed MaterialVariants on walls. Now all `#C3C6CB` Concrete with no variant; Golden Era corner stones/dentils/lintels charcoal; street-front sign plates charcoal + red edge.
+- Rule: find walls by **what the player sees** (raycasts from inside every room at several heights), never by folder names: decor folders (Xmas, Windows, GlassWall) hold walls too.
+- Tool: `MapStyle14Dec.WallSweep()` (in `All3()`).
+- Owner, 14 Dec: "we can change entire map too, im reworking the entire game": the whole map (town included) may be restyled to this guide.
+
 ## Not done (judged not needed now)
 - Pro yellow foot plates and Members red frames: kept (yellow = the UI's gold action colour, red = the accent).
 - Town exteriors (gym fronts, Pump Shop, street): kept in daylight town style; cosmetic only from the street, no gameplay read.
