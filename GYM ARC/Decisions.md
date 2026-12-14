@@ -5892,3 +5892,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Decision:** graphics 1-3 / phones draw almost no lamps, so the low-end look *brightens* the fill (warm 235,214,188) and the exposure (+0.33) inside the gym.
   - **Don't:** darken the fill or desaturate on low end again; judge any lighting change at graphics 1 too.
   - **Where:** [[Progress/2026-12-14 Front corner hole + graphics 1 look]]; backup ServerStorage.LowGfx_Before14Dec.
+
+- 2026-12-14 evening **Light floors, dark machines** (owner: "i feel suffocated ... the entire gym has no lighting ... silvers gym one is really good").
+  - **Replaces:** the matte black floor/walls of the late-night look. Hall floors b9b5ae, walls 6b6a67, mats 4f4d4a, ceiling 34363a; machines stay black.
+  - **Why:** graphics 1 (most players) draws no lamps, so the room must read from its surfaces.
+  - **Where:** [[2026-12-14 GYM ARC - Silver's Gym at graphics 1 (lighting, space)]]

@@ -1,3 +1,5 @@
+- 14 Dec evening, v3845-v3847: PR Bell doorway cleared; HALL RELIT FOR GRAPHICS 1: light concrete floors + lighter walls for everyone (Silver's Gym benchmark), low-end lift retuned. Not Play-tested. [[2026-12-14 GYM ARC - Silver's Gym at graphics 1 (lighting, space)]]
+
 - 14 Dec, v3840-v3841: front-corner wall hole closed (x 43.5..46.2 above y16); GRAPHICS 1 LOOK: low-end devices now get a bright warm fill + exposure +0.33 inside the gym instead of being darkened (GymMoodClient phoneAmbient, PhoneGrade warmer, hall night fill warm). Not Play-tested. [[Progress/2026-12-14 Front corner hole + graphics 1 look]]
 
 - 14 Dec, v3837-v3839 (ONE MACHINE DESIGN + WALL HOLE + EXTERIOR): every machine (hall + club) is the Pro design in matte black/chrome/brass, PRO badges gone; the open strip above the Pro back wall is closed; the street front is one glass storefront with a brass line and warm uplights, PRO GYM sign -> OPEN 24/7, club wing has its own storefront + THE CLUB sign. Not published, not Play-tested. [[Progress/2026-12-14 One machine design, wall hole, exterior]]
