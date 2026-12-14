@@ -437,3 +437,31 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - No errors.
 - Not checked: the BotMart card on screen and buying it through the box, and the phone view.
 - Seed removed, saved v115, not published.
+
+## Update 14 Dec: harder bots, brakes and motor rebuild, v118 (Claude)
+- Two new queue jobs in `RepairRigs`. They unlock in `RepairQueue.NEW_FAULTS`: brakes at 10 fixes, motor at 14.
+- **Brakes** (pays 2.6x, FAST under 75 s):
+  1. Wheel off (the same steps as the wheel job).
+  2. Caliper bolts out into a second tray.
+  3. Hang the caliper on a hook (its hose is a real rope).
+  4. Worn pads out.
+  5. Push the piston back (new pads are thicker).
+  6. New pads in, caliper on, bolts in.
+  7. The SAME wheel back on, lower, star-tighten.
+  8. Pump the brake lever 3x.
+  - The red caliper shows through the wheel (Highlight AlwaysOnTop) with smoke, so kids see what's broken.
+- **Motor rebuild** (pays 2.3x, FAST under 60 s), on the back panel:
+  1. Drain the oil into a pan (oil stream, the pan fills), then the drain plug back in.
+  2. Unbolt the cover (bolts into the tray), cover off.
+  3. Worn bearing out (glows red), new bearing pressed on.
+  4. Scrape the old gasket, lay the new one.
+  5. Cover on, bolts in a STAR pattern (a wrong order sparks).
+  6. Fill new oil from the can.
+- The impact wrench and the Fast lift shorten both jobs, and the helper drone does both step by step.
+- Fix: the floor tools and spares only show for the bot on the pad (`Rigs.showFloor`). The waiting bots used to drag them along.
+- **Play test:**
+  - Both jobs were run to the end through the real remote: motor 2 stars (a wrong bolt was caught), brakes 3 stars.
+  - The floor kit is hidden on waiting bots. No errors.
+  - The temporary test-only line (brakes and motor only) was removed before saving.
+- Placeholder art: the disc, caliper, pads, hook, lever, housing, cover, pan, oil can. They need the sheet pass.
+- Seed removed, saved v118, not published.

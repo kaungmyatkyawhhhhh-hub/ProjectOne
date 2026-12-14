@@ -39,7 +39,7 @@ Owner: "make our game has the highest realism ... realistic processes like irl m
    - Battery tester: shows the old battery as dead (needle in the red) before the job.
    - Tire machine: the old tire comes off the rim (a new job stage).
 3. **Workers:** ~~helpers do the real steps~~ DONE v115 (the drone flies to each next part and does the same procedure, picking up where you left off). Still to do: turn the helper drones into hired mechanics. Each one takes a bay and does a whole procedure, step by step and visibly, at its own speed, and gets paid per job. Hire more, faster, better.
-4. **Harder bots, more steps:**
+4. **Harder bots, more steps:** motor rebuild and brakes DONE v118 (see the handoff). Still to do: tire machine, paint prep.
    - Motor rebuild: drain the oil, unbolt the cover, swap the bearing, new gasket, bolts in a star pattern.
    - Brake pads: caliper off, pads out, push the piston back, new pads, caliper on, pump the pedal.
    - Paint: sand, primer, paint coats, clear coat (the paint booth already exists).
