@@ -5771,3 +5771,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Decision:** Starter/Pro/Powerlifting machines become the player's best open copy (same pose) and pay their best open gym's boost; the club gyms keep their +10/20% on top; the Gem Mine keeps its extra weights; gym locks kept. A `GymMinute` analytics event logs where training minutes go.
 - **Reason:** owner: "is having too many gyms ruining our game? ... all of them train together". At 4-11 CCU over ~9 training places, rooms are empty; strong players left the Starter floor for their newest gym. Study: [[2026-12-14 GYM ARC - One gym or many (study)]].
 - **Next steps (not done):** spawn + meet + boards in the main building; open the walls between Starter/Pro/Powerlifting; Golden Era/Gem Mine as wings; Beach/Yard as event spaces. After the Christmas ad push for the map moves.
+
+## 14 Dec: one main gym, step 2 = the meet is server-wide on the whole main floor (one-main-gym, v3791)
+- **Decision:** the 10-minute Powerlifting meet is announced to every player and pays +20% on every Starter/Pro/Powerlifting machine, not only the platform. Spawn and leaderboards were already in the main building, so they were kept.
+- **Reason:** owner: "do step 2 too" (study [[2026-12-14 GYM ARC - One gym or many (study)]]): a regular moment that pulls the whole server onto one floor.
+- **Where:** PowerliftingService.tellAll / ExpBonus, PowerliftingClient texts.

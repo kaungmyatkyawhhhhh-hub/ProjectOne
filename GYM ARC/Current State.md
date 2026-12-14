@@ -1,3 +1,5 @@
+- 14 Dec, v3791 (one-main-gym step 2): the 10-min meet is told to everyone and pays +20% on every main-floor machine. Not Play-tested by Claude.
+
 - 14 Dec, v3790 (one-main-gym step 1): Starter/Pro/Powerlifting machines give your best weights + best gym boost (train with everyone, lose nothing); GymMinute analytics event. Not Play-tested by Claude.
 
 - 14 Dec, v3789 (map-one-style part 5): beach + Beach Gym (grey floors, red/light shades) and Gem Mine (brown dirt -> slate) in the one map style. Not Play-tested by Claude.

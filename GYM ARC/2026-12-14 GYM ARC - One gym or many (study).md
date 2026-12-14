@@ -65,3 +65,15 @@ Owner: "Yes, start step 1".
 - **Analytics:** custom event `GymMinute` (value 1, field 1 = gym) once a minute for every player on a machine. Read it in Creator Dashboard > Analytics > Custom events, split by Custom Field 1, to see where training minutes go before/after.
 - **Code:** `ServerScriptService.Server.MachineService` (`mainFloor`, `bestMainVersion`, the swap in `enter`, the reset on exit, the gains line, the GymMinute loop), `StarterPlayerScripts.GymBannerClient`. Backups: `ServerStorage.Backup_OneGym14Dec`.
 - **Test:** with a high save, sit on a Starter Gym bench: the card should show your Powerlifting weights and the same EXP per rep as in the Powerlifting Gym. Get up, then a new player sits there: the starter weights. A pre-GS3 player on a Pro machine still gets "locked".
+
+## Step 2 done (v3791, 14 Dec): the meet is the whole main gym's
+Owner: "do step 2 too".
+- **Spawn:** already on the Starter floor, in the middle of the main building (`Workspace.SpawnLocation` 6,0,-26). Kept.
+- **Boards:** the leaderboard walls are already in the main building (Starter and Pro front walls), plus the town stand. Kept.
+- **Meet (the change):** the Powerlifting meet, every 10 min for 60 s, used to be told only to players inside the Powerlifting Gym and paid +20% only on its competition platform. Now:
+  - its countdown, start and end go to **everyone in the server** ("A MEET starts in 15 s: train in the main gym for +20% EXP!", "THE MEET IS ON · Every machine in the main gym: +20% EXP");
+  - **every Starter / Pro / Powerlifting machine pays +20%** while it runs (the platform still does too).
+  - So every 10 minutes the whole server has a reason to be on the main floor together.
+- **Kept in the Powerlifting room:** the PR bell, the judge lights and countdown, and the record board.
+- **Code:** `ServerScriptService.Server.PowerliftingService` (`tellAll`, `ExpBonus` main-floor line), `StarterPlayerScripts.PowerliftingClient` (texts). Backups in `ServerStorage.Backup_OneGym14Dec`. Compiles; **not Play-tested.**
+- **Test:** in Studio Play set the Workspace attribute `TestMeet = true`. Anywhere on the map you should get the 15 s warning and then the toast. A rep on a Starter Gym machine during the minute should give +20% EXP.
