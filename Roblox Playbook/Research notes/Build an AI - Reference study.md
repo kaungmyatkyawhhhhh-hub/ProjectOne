@@ -19,6 +19,18 @@ Assemble the computer, including processor, cooler, RAM and GPU. Open deliveries
 | 4:11–5:38 | Extra circuits support more hardware. A loose connection needs attention. The monitor shows the final seconds, then reports score, grade and progression. |
 | 6:20–7:52 | The workshop whiteboard diagrams network and circuit limits. At 6:26 the board reads **1,800 W per circuit**, and the HUD shows **3,600 W total**. The caption missed the leading digit. Later spaces show larger installations and rack-style hardware. |
 
+## Claude's study (14 Dec 2026): the computer, store and deliveries
+Watched the same walkthrough (8:04, uploaded 9 Dec 2026) as frame sheets plus sharp frames. The audio is the YouTuber talking; it wasn't transcribed.
+
+- **The computer is a real object.** It sits on the desk; aim at the screen and press E ("Use computer"). The HUD also has left-side shortcut buttons: Shop (G), Terminal (T), Browser (B).
+- **Desktop home** looks like a phone or tablet home screen: big coloured app icons with a one-line caption under each (Terminal, Browser, Property, Electrician, My rigs, Top models, Access, Interiors), plus a clock, cash and $/min on the right.
+- **Store = a fake website** ("RIGSTOCK, Parts for people who build", URL bar `rigstock.shop/graphics-cards`, "Delivered to your door in 20 to 60 s", balance top right). There are category tabs with counts and product cards: picture, name, type, grey stat chips, yellow requirement chips ("needs 8 GB RAM"), red price, then an Order button with a quantity, or "Locked" with the reason ("Unlocks at Gen 1", "Unlocks in the apartment"). The first card is tagged STARTER PICK. A side panel shows "Deliveries, 1 on the way" with a progress bar from ORDERED to AT THE DOOR and a countdown, plus a "Your garage" summary.
+- **Tutorial inside the UI:** big orange callout boxes with arrows, e.g. "Your order lands on the driveway →" and "Ordered. Leave the computer and meet it at the driveway →" pointing at Close. A sticky-note checklist sits top right ("1 of 2: Your graphics card is on the way. It lands on the pad in the driveway").
+- **Delivery:** the HUD top right shows "ON THE WAY, Varro Pulse 4, 23 s" with a bar. The box lands on a marked pad by the garage door. Open it and the part comes out. The empty box gets flattened (E) and dropped in a recycling bin.
+- **Property app = a real-estate listing site** ("LINTEL, Homes worth moving for"). It shows a photo, price, "One payment. The movers are included." and a "Buy and move in" button, blocked with a reason while training runs. There's a "What you get" checklist and a "Compared with your garage, Now / There" table (power, outlets, room for rigs). Paid cosmetic fit-outs (99 R$) sit under the photo.
+- **Electrician app = a contractor site** ("Brightwire Electric", van photo) with services as cards: Extra outlet $300, Third circuit $2,500, Heavy circuit $6,000.
+- **Takeaway for Fix a Bot:** every purchase is shopping on a believable website, then something physical arrives and you handle it. Menus look like real sites/apps kids know, never a plain list. Locks always say why. The next step is pointed at with a big arrow callout.
+
 ## Craft details
 
 - **Physics and controls** — Targeted first-person pickup, visible carrying, put-down preview, rotate, distinct open action, and visible cables. The footage does not verify collision rules, loose-object physics, cable simulation, or mobile controls.

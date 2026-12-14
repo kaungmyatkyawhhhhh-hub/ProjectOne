@@ -1,0 +1,157 @@
+# Fix a Bot handoff
+
+## Working preferences
+
+Study the reference and existing scripts before changing the game. Then build, test through the normal interaction on PC and mobile, and record important findings in Obsidian. Use [[Minimalistic Modern]] for graphics, lighting, GUI, sound, animation, tutorial and simplicity. Prefer keeping momentum through reversible work. Ask when a design decision materially changes the scope.
+
+## Current playable
+
+| Stage | Built and tested |
+|---|---|
+| Garage battery job | Inspect idle and load, replace the battery, prove the lift, then send the loader for the first $420 delivery. |
+| Wheel job | Reproduce the pull under load, compare both wheels, replace the left drive, and rerun the same lane for $300. |
+| Part handling | First-person click or tap to float a part, smooth follow, clear-floor preview, 90-degree rotation, guided fitting with an actual seated ghost and a visible slide. Touch confirms preview before fitting or placing. |
+| Fleet trials | Try two local drops and compare stock tires with the loaner rain kit on the same wet slope. |
+| 2D terminal | Press T or tap Terminal after the wheel proof. Bot A handles local and Bot B handles rain. Assign or pause either route. See cash and session route earnings. The wet trial qualifies the $480 rain kit. Start calibration in the terminal and close it. |
+| Background work | Local pays $9 per 30 seconds. Rain calibration takes 12 minutes and automatically dispatches the rain bot, which pays $11 per 30 seconds. Delivery and calibration can continue offline. Offline earnings are payable once and capped at 30 minutes per absence. |
+| Small shop | Board near the garage door shows both repair requirements and the $450 price. The move brings the player and bots to the expanded property, preserves routes and calibration, and opens the second service dock. |
+| Small shop sensor job | Run a parcel, see the beam miss, trim it onto the center mark, then rerun the same test. Both routes can earn during the job. It pays $210 once in the current build. |
+
+Cash benchmark for the ordinary shop-first path is $420 + $300 − $450 + $210 = $480. The sensor job now funds the rain kit without waiting for either route to pay. The terminal points underfunded players to the sensor job. The previous $180 payout left the player $30 short. Older saves that already collected $180 still use the balance they earned.
+
+## Design direction
+
+The player's latest feedback is that a long session should be long because there is fun work to do. They found waiting for the rain kit boring. Treat the $480 gap fix as a specific pacing correction, then playtest what players actually do during the 12-minute calibration. Build an AI uses physical building and upgrading plus a 2D terminal that starts background work. Keep physical diagnosis and placement in 3D, and route assignment, timing, and revenue checks in the terminal. The next design decision is what distinct activity runs alongside calibration. Study that segment before adding more systems.
+
+The garage and shop layout, dock props, and presentation are prototype art. Loader 01 is already a custom modeled asset. The game systems above work as the current playable. Use the free trial and clear unlock cues to explain new mechanics. The prototype uses one shared workshop per server with separate player progress.
+
+## Technical resume
+
+Roblox place ID 81447796850021. Studio saves may be unpublished. Authoritative files are in the Studio place and the working copies under the Codex workspace work directory. Start with loader01_controller.luau, loader01_aim_client.luau, fleet_trial.luau, fleet_terminal_client.luau, workshop_property.luau, dock_sensor_job.luau, and workshop_progress.luau. sensor_dock_studio.luau and small_shop_studio.luau author world geometry.
+
+PC and Galaxy A06 simulator passed the sensor job and terminal flows. Both routes paid while the sensor job was open. A Studio save round trip restored the completed sensor job. The calibration tests used short timers and restored 12 minutes before saving. The $270 to $480 no-wait path and terminal purchase were verified on PC with both routes idle. Rejoin tests used isolated Studio records because live DataStore API access in Studio was disabled. Live cloud persistence awaits a published-session test.
+
+Related notes: [[Robot Repair Shop - First playable]], [[Robot Repair Shop - Game design]], [[Robot Repair Shop - Psychology, design and marketing study]], [[Minimalistic Modern]].
+
+## Stop point and save status
+
+Version 29 is the confirmed Team Create save. The reopened Fix a Bot place already retained the $210 reward and terminal guidance. The temporary StudioProgressSeed was still present, so it was removed before saving version 29. Prior PC playtesting verified the $270 to $480 path. Storm Dispatch is a design proposal.
+
+## Update 14 Dec: first fixes 1 and 2 (Claude)
+
+Saved as Team Create version 31 (StudioProgressSeed was in ServerStorage again, removed before saving; its value was smallShop, cash 480, stage 9).
+- **Objective HUD:** `RepairWorkshopController.objective()` sets the Instruction text from state once both repairs are done. Garage: "Move to the small shop: $450" or "Earn $X more". Small shop: sensor job, then wet slope, then rain calibration ($480). It refreshes on cash, tier, WetTried, RainKitOwned and the dock Phase.
+- **Cost warning:** in the garage, the terminal's rain row says "Leaves $N. Small shop needs $450" when buying the kit would put the move out of reach.
+- **Wet slope waypoint:** the rain row button "Trial needed" became "Show me". It closes the terminal and pulses a mint highlight and a "Click/Tap here: wet slope" tag on `FleetTrials.WetControl`, cleared when WetTried flips true (FleetTerminal LocalScript).
+- **Verified:** server Instruction text on the sensor-job state, terminal row text and button color. **Not verified:** the Show me click itself (the test tool can't click), and the other objective texts. Needs a real PC and touch pass.
+
+## Update 14 Dec: Storm Dispatch built (Claude, first pass, needs playtest)
+
+Offered once rain calibration has started (`FleetTrials.RainKitOwned`). Props are in `Workspace.RepairWorkshop.StormDispatch` (west half of the apron, moves with the workshop). Logic: `ServerScriptService.StormDispatch`; card: `FleetTerminal` LocalScript; lever target: AimInteraction (`storm_lever`).
+- **Rules (deterministic, not dependent on how fast the player walks):** first lever flip starts the clock. Bypass trip 4 s, covered trip 8 s, return 2 s. Covered lane floods at 5 s. Medicine deadline 12 s. Medicine first: bypass, on time (+$60); Electronics second is forced onto the wet bypass (+$20). Electronics first: covered, dry (+$60); Medicine second is late (+$20). Skipping the second parcel is allowed. One-time, saved in `stormStage / stormFirst / stormSummary`.
+- **Why that design:** every order costs the other parcel, so the card choice matters and the world shows why (flood puddle, lane colors, rain, lever lean, crate on the drop pad).
+- **Verify next:** blind PC and touch playtest; check rain streak look, canopy and sign readability, card fit on a 360 px tall phone, rejoin mid-job (resumes at the right step).
+
+**Decision (owner, 14 Dec):** placeholder art (garage, shop, dock, Storm Dispatch props, coded GUI, sounds) is fixed at the END of the game build. Until then keep building systems with plain blocks; don't spend time on art polish. Saved as Team Create version 33.
+
+## Update 14 Dec: show, don't tell pass (owner: "just a text reading game of interactions")
+
+Owner direction: use mechanics players already know from other games and everyday life, so they figure it out alone; tutorial super simple; no reading. Saved as Team Create version 37.
+- **Follow the arrow:** `GuideArrow` LocalScript puts a bobbing mint chevron plus a 1-word verb (Test, Grab, Fit, Buy, Flip) over the next target. AimInteraction publishes `GuideTarget`/`GuideVerb`. Ground line only when the target is more than 22 studs away.
+- **Broken looks broken:** `BrokenFX` makes the dead battery and the bad left wheel blink red with smoke and sparks; new parts pulse green. The tester shows a battery icon (full, then red LOW, then OK) instead of voltage numbers; the roller monitor shows speed bars.
+- **Tycoon buy pad:** step on the green `ShopBuyPad` ("SMALL SHOP $450") in front of the board to buy the shop. It is grey with $X / $450 until ready, and the arrow points at it when ready.
+- **HUD:** a small top-center pill with 2-4 words plus cash. All server goal lines were shortened ("Test the bot", "Dead battery! Swap it", "Buy the small shop!").
+- **Five fixes:** spawn faces the tester; L/R letters on the rollers and the bot; bullseye on the dock stop mark; first-carry cue shows once for 3 s; "SHOP OPEN" pop on arrival.
+- **Checked in Play:** start screen, the battery LOW icon, the green spare, the red bad wheel, the buy pad (bought, $720 to $270) and the arrow target. **Not seen:** the arrow itself (Studio screenshots don't draw BillboardGuis), the phone size, the dock bullseye, the SHOP OPEN pop.
+
+**Wheel job simplified (14 Dec):** test drive (with parcel, veers left) → the bad left wheel smokes red → grab the glowing new wheel → fit → test drive again → +$300. The empty run and both roller comparisons were removed (`WheelRepair`). Old saves at stage 6 resume at the swap. Checked end to end in Play, no errors. The two rollers and their code were removed (version 39); the bay screen now says "FIXED!" after the retest.
+
+**Terminal removed for routes (14 Dec, version 40):** Bot A starts earning right after the local trial and never pauses. The rain kit is a green tycoon pad (`RainKitPad`, $480) that appears in the small shop after the wet slope trial; the garage can no longer buy it (this removes the "spent the move money" trap). Calibration shows as a ⚡ charging bar over Bot B (`RouteFX`), and each route payout pops "+$9" / "+$11" over its bot. The terminal is now only the "Bonus job" button for an unfinished Storm Dispatch. Checked in Play: auto-run, arrow to the pad, the pad buy, the charging bar, the button appearing. Not seen: the +$ pop on screen.
+
+**Payouts + dock picture (14 Dec, version 42):** every cash gain bumps the HUD cash counter; gains of $50+ (jobs) also show a big centred "+$X" with the DepotConfirm chime (HUD `LocalScript`). Route payouts stay as small pops over the bot. The dock readout (`DockFX`) is now a bullseye with a laser dot: red and off to the side until centred, mint when lined up, a big check when the job is done. The trim buttons show big ◀ ▶ arrows. The wheel bay screen says "FIXED!" after the retest. The terminal panel and button now start hidden so they can't flash while the world streams in. Checked in Play: trim → mint dot → test → +$210 with the pop; screenshot of the dock looks clear.
+
+**Owner decision (14 Dec): stay 3D.** Borrow the idle loop (bots earn in the background) but keep actions in the world. Owner idea: any menu should be an in-game phone (like the GTA phone), not a plain menu button. First use: the "Bonus job" button becomes the shop phone, and Storm Dispatch arrives as a call or text.
+
+**Owner idea (14 Dec): shop computer.** A real computer on a desk in the shop. Walk up and the screen fills the view. On it: a parts website (order a part → a box arrives at the door to carry in and unpack, like Build an AI deliveries) and hiring a builder to upgrade the property (an original builder NPC arrives and visibly builds over a few minutes, like the Build an AI electrician). Split: the computer is for things you go out and buy or hire; the phone is for things that come to you (calls, bonus jobs).
+
+**Repair queue (14 Dec, from the kid sim):** `ServerScriptService.RepairQueue`. In the small shop, a repair pad sits in front of the back bench with 2 more bots waiting beside it. Each bot has a random fault (dead battery or bad left wheel) shown as a red glow plus smoke; the side hatch is hidden on battery bots so the battery shows. A spare battery and a spare wheel (green glow) sit on the bench. Grab the matching spare (shown in hand), click the bot, +$40 with the big pop. The fixed bot drives out the door and the line moves up, so a bot is always waiting. A wrong part makes the bot shake and the arrow points back to the right spare. The arrow guides the queue only when no other goal is open; the goal text says "Fix bots: $X to go" before the rain kit and "Fix the next bot" after. The queue isn't saved (it rebuilds on join). Checked in Play: the wrong part is refused, 3 bots fixed ($100 → $229 incl. a route pop), no errors. Rejected: legacy Sparkles on the broken part (filled the room). Next: more fault types, and something to spend on (shop computer).
+
+**Shop computer (14 Dec, version 50):** everything you buy now goes through the computer on the desk (`ShopComputerDesk`, click it: "Use"). Server: `ServerScriptService.ShopComputer`, commands `computer_hire` / `computer_rainkit` / `computer_toolkit` through `FleetTerminalCommand`, box opening through `RepairInteraction` ("box_open"). Client: `StarterPlayerScripts.ComputerUI` (desktop with 2 app tiles, BotMart parts site, Hammer & Co builders site, a deliveries panel, one orange callout at a time pointing at the next thing to press, and a HUD delivery tracker under the cash).
+- **Hire a builder ($450)** replaces the SMALL SHOP buy pad: a hard-hat builder walks in the front door to the right wall, hammers 6 times (the wall shakes), then the shop opens as before. Goal text: "Hire a builder!" → "The builder is working".
+- **BotMart:** Rain kit $480 (needs the shop and the wet slope trial; replaces the RainKitPad, which stays hidden) and Pro toolkit $300 (repair queue pays $60 instead of $40). One delivery at a time: the box drops onto the DELIVERIES pad after 8 s with a bounce; click it ("Open") to fit the part. Goal: "Delivery on the way" → "Open the delivery".
+- **Saved:** a paid builder finishes at once on rejoin; paid-but-unopened orders wait on the pad (`data.orders`); `data.toolkit`.
+- **Checked in Play:** desktop callout → Builders page → hire → builder at the wall → shop opens; order rain kit → tracker counts 8 s → box on the pad → open → rain kit owned and charging; toolkit → pay $60. No errors. **Not checked:** rejoin with an unopened box, phone size of the computer screen, a real mouse click on the Hire/Order buttons (clicked the tiles by mouse, fired the buy commands directly).
+
+**Placeholder list for the art pass (14 Dec):** the computer screen (emoji icons, plain cards), the block builder, the cardboard box, the guide arrow (verb label + chevron bars, `GuideArrow`), the thin mint target outlines (`RepairTargetOutline` Highlights), the green spare glows, the ⚡ charging bar, the +$ pop text, the dock bullseye rings, the buy-pad SurfaceGui text, and the repair-queue bots (recoloured BotA clones).
+
+**Owner observation (14 Dec):** since Claude started influencing Roblox devs, lots of new games look like 2D mobile idle simulators (menus instead of a world). Fix a Bot should stay a 3D hands-on game: do things in the world, keep 2D screens rare.
+
+## Next prototype: Storm Dispatch (original proposal)
+
+Design proposal. Prototype this before adding more jobs or lengthening any timer.
+
+When rain calibration starts, the terminal offers an optional Storm Dispatch job. A short shower cuts off the front pickup lane and two parcels are waiting. The sealed medicine parcel is urgent and can take the fast exposed bypass. The electronics parcel must stay dry and can take the slower covered detour. The temporary junction can open one lane at a time. Running medicine first meets its deadline. Running electronics first guarantees it stays dry while the roofed lane is still clear. Show those tradeoffs before the choice, then explain the outcome on arrival. Put the two parcel tags and the two paths on a single terminal card. Players choose which parcel to send first, then walk to the apron and flip one marked junction lever to open the path they picked. They can watch the dock shuttle follow their decision and see why the result happened. Use the dock shuttle for the job. Leave both fleet bots on their normal schedules.
+
+Aim for a first run of 3–5 active minutes with one route decision and one meaningful physical interaction. Offer the remaining parcel as an optional second delivery, using the changed lane so the player applies what they just learned. Let players leave early, return later, or skip the job outright. Aim for a distinct first rain-route delivery once calibration finishes: show the real route crossing the slope and the first payout. Keep the job reward modest and one-time in the first prototype. Set it after an economy run.
+
+The terminal can offer one card under the calibration countdown: Storm Dispatch, a one-line reason to act, and a Start button. The map is a small two-route diagram with clear blocked/open states. The road carries the same two route labels and the junction glows only when it is the next meaningful action. Support touch with full-size choices and report the parcel outcome on the same card. The screen makes the decision legible; the world shows its consequence.
+
+Playtest without coaching. Ask players what choice they made, what changed because of it, and what they did when the job ended. Watch for misclicks, time spent waiting with nothing wanted to do, and whether the route decision is obvious from the first screen. If players take the interesting actions and still wait around, shorten calibration based on that playtest instead of adding filler.
+
+## Creativity and UI guidance for Claude
+
+Use [[Minimalistic Modern]] and treat each screen as a tool the player uses at a specific moment. Start from the decision and the emotion. Sketch three different ways to express it before choosing a layout. For Storm Dispatch, consider a dispatch ticket, a tiny route card, and a map over the full screen. Prefer the small route card if a newcomer can explain the tradeoff in one glance.
+
+Give each screen one visual focal point and one primary action. Show a consequence beside the choice that creates it. Reuse the workshop's dark surfaces and mint action color, and reserve amber for a real obstruction. Animate a thing only when something changes, such as a lane reopening or a parcel arriving. For loading, provide one honest progress cue and an immediate handoff into a scene with a visible first action. For mobile, try the smallest supported landscape viewport first and test with touch input. Remove any element that fails to help the player decide, act, or understand the result.
+
+
+
+
+## Visual references
+
+### Actual game — Garage screenshot
+
+Captured from the playable Fix a Bot build in Roblox Studio.
+
+![[Fix a Bot - Garage reference.jpg]]
+
+### Storm Dispatch — GUI mockup
+
+Concept for the proposed terminal screen.
+
+![[Fix a Bot - Storm Dispatch concept.png]]
+
+## Familiar mechanics, new decisions
+
+Start with interactions players already understand from widely played games or everyday life. Reuse conventions such as aim and click, tap to select, ghost previews, marked sockets, and levers that visibly open gates. Teach the first use through one visible cue and an immediate response. Put the originality in the decision and what happens afterward. In Storm Dispatch, opening a lane with a lever is familiar. Deciding which parcel gets the first trip is the new challenge. Test with a newcomer and watch where they click before offering help.
+
+## First-time player simulation
+
+Desk simulation of the current Studio scripts and the proposed Storm Dispatch flow. These are predicted confusion points, not observed player results. The entries below are design changes for Claude to prototype.
+
+| Moment | What could confuse a new player | Use a familiar cue or interaction |
+|---|---|---|
+| First look and lift test | The player sees a bot, bench, tester and parcel but may click the bot first. The voltage reading may look like the objective is already complete. | Spawn facing the marked tester. Start with one verb, Test lift. After the stutter, show a healthy idle bar and a load bar under the minimum. Point the next marker at the spare battery. |
+| Battery pickup and fit | A mouse player may hold the button. A touch player may think the first tap on the slot failed. The floor ghost and slot ghost can look like competing targets. | On first pickup, briefly say Click once to carry or Tap once to carry. At the slot, show only the seated silhouette and rails. On touch, change Preview to Tap again to fit as soon as the ghost appears. Keep the first lift retest on the same marked tester. |
+| First paid delivery | The player may follow the bot and miss the new wheel ticket, or think they have to click the depot again. | Let the arrival sound and the +$420 receipt confirm payment, then give the wheel ticket a New job marker that remains until accepted. |
+| Wheel job and proof | Left is ambiguous when viewed from the front. Two RPM values alone can feel like a math problem. | Mark each roller and its matching wheel with L or R, then pair the readings with Slow and Normal. After fitting, point back to the same lane control and say Retest under load. |
+| Both repairs done | Three new destinations compete for attention: property board, fleet controls and terminal. Starting the rain kit in the garage can spend the money intended for the move. | Give the main objective a quest-style checklist: two repairs checked, $450 ready, then Move to small shop. Make the terminal a secondary option. Before a garage rain purchase, show the post-purchase balance and what remains for the move. |
+| Small shop arrival | The player lands in a bigger room with little evidence that their fleet transferred. The dock may look decorative. | On arrival, show a brief delivery-style receipt: Shop open, fleet moved, new dock job. Put one persistent work-order marker at the dock. Keep route status visible in the terminal. |
+| Sensor job | Trim can read as adjust randomly until green. It may be unclear what the beam should hit. | Put a visible bullseye on the stop mark. After the miss, hold the beam in place and label it Beam is right of center. The left/right controls behave like familiar arrow nudges. When centered, point to the same Parcel test button. |
+| Rain kit prerequisite | The player can have $480 yet still see Trial needed, with no obvious way to find the trial. They may also think closing the terminal stops calibration. | Make Try wet slope a single actionable waypoint that closes the terminal and marks the physical test. After the test, return the focus to Start calibration. Once started, show Runs in background and an optional Storm Dispatch card in the same panel. |
+| Storm Dispatch choice and lever | If the evidence only says fast versus slow, the player may not understand what each parcel risks. After choosing, they may expect dispatch to happen automatically. | Label the parcels Urgent and Keep dry with icon plus text. Show a one-line consequence per choice. The chosen route becomes a familiar waypoint. Mark exactly one lever with Open bypass or Open covered lane, then make the gate move and the shuttle follow that route. |
+| Storm Dispatch result | The outcome may feel arbitrary, or the player may finish early and wait out the timer. | Show the promised consequence in an arrival receipt, then offer the other delivery only if it changes the decision. Let players leave and return freely. If an unprompted playtest shows idle time after the job, measure it and shorten the 12-minute calibration before adding filler. |
+
+### Branches to simulate and playtest
+
+- Shop first, no passive payouts. The two repairs yield $720. The $450 move leaves $270 and the $210 sensor proof reaches $480. Confirm the route stays clear even with zero earned passive cash. If the wet trial is incomplete, the terminal should explain the prerequisite and point directly to it.
+- Rain first in the garage. Spending $480 leaves $240, which is $210 short of the move. Local alone needs 24 deliveries at $9 every 30 seconds to cover the gap. Warn before committing; keep that branch available for players who deliberately want it.
+- Touch-first and returning. Tap once to preview and check that the next tap has clear feedback. Return during calibration and check that claiming offline earnings leads directly to one current objective. If calibration finished while away, treat Storm Dispatch as optional, with no loss for skipping it.
+
+### First fixes to prototype
+
+1. Give the wheel-proof-to-small-shop handoff one primary objective and make the purchase tradeoff visible.
+2. Replace the rain trial dead-end label with a waypoint to the physical slope.
+3. Carry the Storm Dispatch choice from the 2D card to one labeled lever, then show its consequence in the world.
+
+Use a blind PC and touch playtest. For each step record the first click, whether the player found the next action without coaching, and what they thought would happen. Watch for pauses spent searching or doing nothing. Long play should come from making decisions and seeing results.
