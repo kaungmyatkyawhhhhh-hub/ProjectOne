@@ -2,7 +2,9 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: blocky-r15-muscles round 2 (max bigger, leg/arm pad shapes; RS.BlockyMusclePads + BlockyMuscleClient only, one Play run) | Since: 2026-12-14 UTC | Status: WORKING
+Holder: hall-ambience v2 (owner: gym sounds come from real lifters: set-end sounds on NPC/player machines, NPC chatter, crowd-scaled murmur; HallAmbienceClient + Config.HallAmbience + Config.Sounds Amb* only; no map) | Since: 2026-12-14 15:03 UTC | Status: WORKING
+Holder: blocky-r15-muscles round 3 (owner rejected pads: smooth BodyStagesR15 stages on body parts only, stock head/hands/feet; StageBodyClient, BlockyMuscleClient, Config.Body, BodyStagesR15 only, no map/HUD/lift camera) | Since: 2026-12-14 UTC | Status: WORKING
+Holder: blocky-r15-muscles round 2 (max bigger, leg/arm pad shapes; RS.BlockyMusclePads + BlockyMuscleClient only) | Since: 2026-12-14 UTC | Status: DONE | Saved v3864, Edit, 2 Play runs (lineup low/mid/max front+back, max bench), phone size not captured, not published | lock free
 Holder: lift-presentation (part 2: aura LOOKS by roll tier + lift VFX cleanup; Shared.VFX.AuraVFX/AuraPrestige/LiftFX + MachineClient VFX calls only; Edit previews on temp rigs, no Play, no Config.Auras, no map) | Since: 2026-12-14 12:24 UTC | Status: DONE | Saved v3862, Edit, Test* clear, FreshPlayer true, AuraVFX/LiftFX/MachineClient compile, Edit preview on temp rigs (removed), not Play-tested, not published | lock free
 Holder: hall-ambience (main hall ambient sound: murmur bed + gym one-shots; NEW Config.HallAmbience + HallAmbienceClient, Config.Sounds Amb* entries, Audio Duck/Muffle +Ambience; no map) | Since: 2026-12-14 12:13 UTC | Status: DONE | Saved v3853 + v3855, Edit, Test* clear, 4 scripts compile, Studio Play checked (sounds load + fire, levels measured), not published | lock free
 Holder: aura-roll (auras -> tiered RNG roll: Config.Auras, AuraService, new AuraRoll config/client, Store/Items aura lists; no map, no VFX art) | Since: 2026-12-14 12:10 UTC | Status: DONE | Saved v3863, Edit, scripts compile, not Play-tested, not published | lock free
