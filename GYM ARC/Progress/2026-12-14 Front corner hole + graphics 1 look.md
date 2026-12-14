@@ -23,3 +23,11 @@
 - **Backups:** ServerStorage.LowGfx_Before14Dec (the 3 scripts).
 - **Risk:** phones that run a higher graphics level also count as low end. They still draw nearby lamps, so they may look a bit brighter than PC.
 - **Owner to check:** Play at graphics 1 in the hall and in the club rooms. The club rooms (Members/VIP) have no mood box yet, so they keep the base fill.
+
+## Retuned at real Studio graphics 1 (owner set Studio to graphics 1)
+The first fill (warm 235,214,188) read brighter but turned the black machines muddy brown. Final values, chosen by comparing the same two views (hall + Pro machines):
+- `phoneAmbient` 218,214,210 (near-neutral), `phoneExposure` +0.48.
+- PhoneGrade: contrast 0.14, saturation 0.14, brightness 0.02, tint 255,250,244.
+- Hall night outdoor fill on low end: 110,110,116.
+- **New: on low end only, the gym floors get a step lighter.** That's parts with MaterialVariant GA_GymFloorTile plus the ZoneMats, ×1.3 +0.03, with the original kept in the `MobileFloor` attribute. With no lamp pools, the near-black floor and the black machines merged; this made the biggest difference. PC keeps the matte black floor.
+- Scripts run only in Play, so these were tested by applying the same values in Edit at graphics 1. Edit lighting and floor colours were restored after.
