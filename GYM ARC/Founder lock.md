@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: replan-owner-build (owner build: pace, agency merge, stage, Members/VIP, look) | Since: 2026-12-14 10:37 UTC | Status: WORKING | Doing: (agency merge saved v3824) new bigger Members + VIP gyms west of the main hall (Town.MembersGym / VipGym rebuilt, old rooms -> ServerStorage.OldClubRooms_14Dec)
+Holder: replan-owner-build (pace retune, one agency, club wing) | Since: 2026-12-14 10:37 UTC | Status: DONE | Saved v3822-v3826 (last v3826), Edit, all changed scripts compile, MapAudit clean, not Play-tested, not published | lock free
 Holder: replan-build (Study clips go: 25 spurts, 6 roaming bosses, FutureWorlds) | Since: 2026-12-14 UTC | Status: DONE | Saved v3811-v3818 (last v3818), Edit, Test* clear, FreshPlayer true, all scripts compile, not Play-tested, not published | lock free
 Holder: outdated-7ft-cleanup | Since: 2026-12-14 UTC | Status: DONE | Saved v3810 (7'0" -> 6'0" text + comments, alter tips removed), Edit, Test* clear, FreshPlayer true, all scripts compile, not published | lock free
 Holder: body-r15-hookup (v9: overlay fit fixed, NPC/trainer stages) | Since: 2026-12-14 UTC | Status: DONE | Saved v3809, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free

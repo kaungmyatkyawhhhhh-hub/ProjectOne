@@ -5836,3 +5836,29 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Where:** [[Progress/2026-12-14 Replan build]].
   - **Checked:** compile only, not Play-tested.
   - **Don't:** bring the statue back without the owner; put the stored places back in World 1.
+
+- 2026-12-14 **ONE Trainer Agency with a pool picker** (owner: "combine all the trainer agency to the hall agency and they can select which agencys to choose but dont use the name powerlifters gym and golden era gym ... no starter gym agency name").
+  - **Decision:** one agency, one desk in the main gym. Its window has a picker with four pools:
+    - ROOKIE (always open);
+    - IRON (GS5);
+    - ELITE (GS10);
+    - HALL OF FAME (GS17).
+
+    The saved ids (Starter, Powerlifting, GoldenEra, HallOfFame) stay, so saves keep working. Prices, pity and odds are unchanged. The Town Hall of Fame desk is stored.
+  - **Where:**
+    - Config.Trainers, TrainerService, TrainerClient (`modal.pool`), HallOfFameClient;
+    - AgencyClient is off;
+    - backup: ServerStorage.AgencyMerge_Before14Dec.
+  - **Checked:** compile only, not Play-tested.
+  - **Don't:**
+    - show gym names on pools;
+    - add new top-level locals to TrainerClient (it is at the 200 limit).
+- 2026-12-14 **Pace retune GS7-25** (pace check).
+  - **Decision:** requiredLevel 115..1512 instead of the +18 rule (65..389), so each spurt takes its Targets minutes of normal play (GS25 ~28 h).
+  - **Where:** Config.GrowthSpurts; backup: ServerStorage.PaceRetune_Before14Dec.
+  - **Checked:** a sim with the real gains formula + boss multipliers, calibrated on GS1-6 = 27 min.
+- 2026-12-14 **New bigger Members + VIP gyms = the club wing** (owner: "for every world ... members and vip gym ... like a bigger one").
+  - **Decision:** the main hall's west doorway opens into a club lobby. Members (74x45) is to the north, VIP (87x57) to the west. Both have glass fronts with brass, warm pendants, an oak (Members) or black marble + brass (VIP) look, and 12 / 19 machines. Same child names, so the locks and perks are unchanged. The old front rooms are stored.
+  - **Where:** Town.MembersGym, Town.VipGym, Gym.ClubLobby, Config.Town; old rooms: ServerStorage.OldClubRooms_14Dec.
+  - **Checked:** MapAudit clean; not Play-tested.
+  - **Don't:** put the clubs back at the front; crowd the open strip by each door.
