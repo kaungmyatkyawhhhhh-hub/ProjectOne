@@ -5864,3 +5864,18 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Don't:** put the clubs back at the front; crowd the open strip by each door.
 
 - 14 Dec (replan 5d, Claude on autopilot): the late-night look keeps overall exposure (owner 13 Nov: dark = sleepy) and gets its mood from a warm 3000K grade, warm light pools and a night sky inside the hall; interior Christmas = one tree + one light run, auto-removed 27 Dec 00:00 UTC by XmasInteriorEnd (the Winter Yard goes with the next update); main-hall music = chill lo-fi, Pro shares the Starter list. VIP pass text = "VIP gym in every world (x1.2 on your strength)".
+
+- 2026-12-14 **Main hall layout = organized zones** (owner: "our layout and map is so unorganized ... u can expand the gym and change layout and anything").
+  - **Decision:**
+    - FREE WEIGHTS west, POWER in the middle, MACHINES east, in straight rows facing the arena;
+    - cardio along the street windows;
+    - a promenade aisle across the hall and a main aisle from the door to the arm-wrestle ARENA in the back hall;
+    - a clear walkway to the club;
+    - one dark mat with a brass edge per zone.
+  - **Reason:** gym games group equipment by type in rows with clear aisles; ours had mixed mats, facings and a stage in the middle of the floor.
+  - **Where:** [[Progress/2026-12-14 Main hall layout]]; Workspace.Gym.Zones; ServerStorage.Tools.Layout14Dec (Undo), ServerStorage.Layout14Dec_Stored.
+  - **Checked:** MapAudit, collision sweep and pathfinding; not Play-tested.
+  - **Don't:**
+    - put props or stations in the main aisle, the promenade or the club walkway;
+    - mix facings within a row;
+    - bring back the yellow outlines or the candy canes.
