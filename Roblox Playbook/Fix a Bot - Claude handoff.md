@@ -270,3 +270,31 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - **Play test:** 3 belt bots fixed at $1,056 each (line pay $352 × 3); a missed bot looped (x 159 → 137); no errors. Saved v84, not published.
 - **Fixed in test:** the belt chevrons pointed backwards.
 - **Next:** step 3 (Factory buy list + props + 4 rivals), then step 4 (sims). All placeholders (art pass).
+
+## Update 14 Dec: Factory step 3, v86 (Claude): Factory buy list, props, rivals
+- **Buy list:** `Ladder.FACTORY_ITEMS` has 12 items that unlock with the Factory: belt speed $30k, part sorter $33.5k, welding arm $37.5k, big conveyor $42k, paint robot $47k, mega crane $53k, second belt $59k, spare-part shop $66.5k, boss office $74.5k, rocket test pad $83k, factory lights $93k, golden factory $104.5k.
+  - New effect `belt` (belt pay, `BeltJob.setUpgrades`). The others use `line` / `big` / `routes`.
+  - `Ladder.mult` covers both lists.
+  - ShopComputer orders them with `afterFactory`, and nextBuy continues through them after the Factory.
+- **Belt items in BeltJob:**
+  - belt speed: 1.7 studs/s, and the chevrons glow yellow;
+  - welding arm: sparks over the belt;
+  - paint robot: a pink arch, and fixed bots leave a random colour;
+  - second belt: a decorative belt behind the first, with 3 bots riding on looping tweens.
+- **Hall props in LadderProps** (factory branch):
+  - a sorter with a chute to the bins;
+  - a sky conveyor along the whole factory with tweening crates;
+  - a gantry crane over the giant lift;
+  - part shelves on the hall's right wall;
+  - a glass boss office up on the back wall ("BOSS: NAME");
+  - a rocket pad front-right, with smoke;
+  - party lights across the roof;
+  - gold trim: stripe, edge, sign frame, pillars, stack bands, and the sign text turns gold.
+  - New props use `fpart(name, size, colour, cf)`, because LadderProps' own `part` takes the CFrame first. That mix-up broke the first test.
+- **Computer:** 29 cards (15 rows). The factory cards need the "Factory" attribute ("Unlocks with the factory"). The arrow and goal line follow the list.
+- **Rivals:** Mech Empire $180k, Gigabolt $260k, Steel Giants $360k, Bot Lord $500k.
+- **Play test:**
+  - All 12 bought and opened.
+  - Pay per fix $352 → $840, giant job $953 → $1,498, belt bot $1,056 → $5,267, all matching the math. No errors.
+  - Saved v86, not published.
+- **Next:** step 4, re-run the kid sims on the Factory chapter. All placeholders (art pass).
