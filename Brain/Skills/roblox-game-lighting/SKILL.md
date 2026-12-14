@@ -76,6 +76,7 @@ Do not save the place, publish, or spend Robux without the owner's OK. Play sess
 - **Glass hides particles:** windows that must show rain, snow or VFX outside use SmoothPlastic with Transparency 0.85+ and Reflectance 0.1–0.15, not Glass.
 - **Light warm-up after joining** is engine-side (all Lighting values stay constant; the room is black for ~10–14 s in Studio). Fixes: fewer lights, Persistent streaming for the play area, a short branded loading screen, and the owner trying `Lighting.Technology = ShadowMap` (not script-writable).
 
+- **Graphics 1 is what most players see; build for it with surfaces, not lamps** (GYM ARC, 14 Dec: owner "the entire gym has no lighting ... i feel suffocated"). At quality 1-3 local lights and shadows hardly render, so a dark-surface "lamp pools" look turns into a black box. Raising Ambient/exposure on low end was not enough: near-black floors stay black (MaterialVariant textures multiply the colour down, so a dark tile texture needs a light base colour like b9b5ae). Fix = light floor + mid walls, dark props on top (Silver's Gym). Studio's graphics slider does NOT change `UserGameSettings.SavedQualityLevel` (stays 10), so a low-end script never runs in the owner's Studio Play: test by setting Studio to graphics 1 and judging Edit/Play screenshots there.
 - **Do** keep the Atmosphere Offset at 0 and the Density ≤ 0.45 on land maps: higher turns the horizon into a grey wall and hides the world you built.
 - **Do** raise contrast before saturation. Saturation > 0.5 looks cheap fast, especially on green grass and red parts.
 - **Do** give shadows a colour (blue-ish `Ambient` for day, purple-blue for night). Black shadows look unfinished.
@@ -97,24 +98,3 @@ Do not save the place, publish, or spend Robux without the owner's OK. Play sess
 - `apply_preset` stylized_day: applied with a backup of 18 properties + 6 objects. Restore put every value back on the same objects and removed an added extra effect.
 - `random_textures`: 528 parts / 3,168 textures, the video's 4 IDs load, and UNDO restored all 528 colours.
 - `retro_highlight`: an Occluded outline on the player's fish, visible in the screenshot.
-
-
-## Owner lesson (30 Nov 2026, GYM ARC Gem Mine): energy, not cozy, where players grind
-Owner: "the lighting in the gem mine has to not be cozy or chill because thats what makes players feel sleepy or bored".
-- A training / grinding room is lit like a sports arena, not a lounge: bright neutral-white key light on the machines and the players (white SpotLights over the aisle in front of the stations, so faces and plates are lit), cool-white fixtures, saturated accent colour from the theme (crystals), glowing interactables, a strong coloured landmark.
-- What made it sleepy: a darker fill, warm amber pools, slow flicker, dim pads, low saturation. Two AI reviewers rated that version higher; the owner's rule wins.
-- Numbers that worked (inside one gym only, through the per-gym mood script): Ambient #8995C2, exposure +0.16 over the cozy version, contrast 0.12, saturation 0.18; key spots #F2F7FF 2.4 range 26 angle 110; lanterns #D5EDFF 1.5; accents cyan #24DFFF 1.8 / magenta #EB38FF 1.4 / violet #8054FF 1.2, range 11 to 14, beside a cluster, about 12 in a 140-stud room; landmark core 3.2.
-- Movement gives energy: accent lights breathe 12% in a wave along the room every 2.4 s. Never a strobe; off with `GuiService.ReducedMotionEnabled`.
-- Neon violet with a lot of red blooms pink (#7A3DF0): use a bluer violet (#6A2FE0).
-- To see whether lights cost frames, measure fps with them on and off in the same Play run; here it made no difference.
-- Get the target first: ask ChatGPT for a lighting-only paintover of our own screenshot, then its recipe in numbers.
-
-## Lesson (owner, 6 Dec 2026, GYM ARC): "everything white color is glowing"
-- Never raise bloom or exposure for an event mood. Get the season from colour (ColorCorrection tint, warm/cool lights), not brightness.
-- When whites glow, check these before anything else: EnvironmentSpecularScale (white smooth parts mirror the bright sky), per-zone exposure that scripts add at runtime (GYM ARC: GymMoodClient adds +0.30 to +0.55 in some gyms), Neon parts and auras, and the Bloom threshold. Compare the runtime values in Play, not the saved Lighting values.
-- Ask which place, which device, and live game or Studio, plus a screenshot, before re-tuning. The owner has asked both "brighter" (13 Nov) and "too bright" (29 Nov).
-
-## Lesson (owner, 8 Dec 2026, GYM ARC): "fix the game lighting" = a new room outside the mood box
-- The new back hall (North Star stand, dumbbell windows) was built past the Starter Gym's hard-coded GymMoodClient box, so it got the town's look: 0.55 less exposure and the full outdoor haze (milky windows, brown and dim). Nothing in Lighting was wrong.
-- Whenever the map grows, check every per-zone box in lighting scripts covers the new rooms: stand in each room in Play and print the runtime ExposureCompensation / Atmosphere.Density. Different numbers in two rooms of one building = a box gap.
-- Indoors, thin the Atmosphere (Density ~0.2, Haze ~0.6) so windows show the outside clearly; outdoor haze through glass reads as fog.
