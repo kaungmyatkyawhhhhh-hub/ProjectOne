@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: aura-roll (auras -> tiered RNG roll: Config.Auras, AuraService, new AuraRoll config/client, Store/Items aura lists; no map, no VFX art) | Since: 2026-12-14 12:40 UTC | Status: WORKING
+Holder: blocky-r15-muscles (stock Roblox Blocky R15 body + muscles, no custom hands/feet, lift clipping; StageBodyClient/MuscleClient/body meshes + Config.Body only, no map, no lift camera/HUD) | Since: 2026-12-14 UTC | Status: WORKING
 Holder: club-rooms-open (club rooms lit for graphics 1, glass views to the main gym, club signposting; club wing + lobby map only) | Since: 2026-12-14 UTC | Status: WORKING
 Holder: lift-presentation (Silver's-style clean lift: camera, lift HUD, pop text, muscle flash) | Since: 2026-12-14 12:01 UTC | Status: WORKING | Doing: lift client scripts + lift HUD only, no map
 Holder: hall-lights (town-cleanup session: line up hall pendants + Pro lamps over the new rows/aisles; lights only, no machines or walls) | Since: 2026-12-14 UTC | Status: DONE v3843 | lock free
