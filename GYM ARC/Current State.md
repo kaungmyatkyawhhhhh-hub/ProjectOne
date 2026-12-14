@@ -1,3 +1,5 @@
+- 14 Dec, v3784 (map-one-style): the map is one style matched to the UI: every gym = light grey wall panels, black ceiling/steel, dark rubber floor, ONE red neon accent line, red station outlines; one shared colour grade for every gym (each keeps its brightness). Guide: [[2026-12-14 GYM ARC - Map style guide (one style)]]. Undo: ServerStorage.Tools.MapStyle14Dec.UndoAll(). Not Play-tested by Claude.
+
 - 14 Dec, v3780 (gui-consistency): winter cone trees + Sled Pull machine removed; Coach Dex plate pictures are the real plate renders. Not Play-tested by Claude.
 
 - 14 Dec, v3779 (gui-consistency): FOV safety net (NormalFovClient + StoryClient give-back); Coach Dex PLATES tab rebuilt with plate pictures; grey (Disabled) buttons visible again everywhere. Not Play-tested by Claude.
