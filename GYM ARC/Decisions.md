@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: the building exterior follows ChatGPT's flagship spec (one-main-gym, v3917)
+- Owner: the exterior was "a flat black box". ChatGPT's spec sets the look: architectural concrete pilasters, glass bays, dark standing-seam upper cladding, a raised entrance crown at x -22..22, and a parapet roof with equipment.
+- One roof height everywhere (top y 30.6) instead of ChatGPT's 29.5/30 split, so the parapet is one clean line.
+- The canopy stops at z 24 and there is no street furniture: the sidewalk is only 4.5 deep, and ChatGPT said not to build into the road.
+- Architecture textures are our own procedural maps (Art/Architecture). Machines are left for the Blender remodel.
+
 ## 14 Dec 2026: Auras are a tiered RNG roll; exclusives stay apart (aura-roll)
 - **Decision:** 10 rollable auras in 5 tiers: Common 60% (Ember, Frost), Rare 26% (Storm, Toxic), Epic 11% (Shadow, Golden), Legendary 2.5% (Metal, Gem), Mythic 0.5% (Elements, Legend). A roll costs 1,000 coins, or 5,000 for x5. Free rolls: 3 to start, +1 per Growth Spurt, and up to 10 back-filled for veterans. Pity: Legendary+ by roll 50, Mythic by roll 300. A dupe pays coins back. Pass, event, limited and leaderboard auras are exclusive and not in the roll. 4 old auras (Human, Stone, Star Silver, Star Gold) are legacy: owners keep them, nobody else sees them. Robux: +3 rolls 49, +10 rolls 149, LUCKY AURAS pass (x2 Legendary/Mythic) 199. These only show where PolicyService allows paid random items.
 - **Reason:** owner, 14 Dec: there were far too many auras ("soo sooo much auras"), and the owner asked for an RNG roll with exclusives kept apart. A roll is also a repeatable reward for every spurt. The prices come from the robux-revenue-sim sweep, and the free-roll pacing from the impatient/overstimulated kid sims (94-99.8% of kids finish the free rolls).

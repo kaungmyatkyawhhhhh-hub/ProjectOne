@@ -103,3 +103,72 @@ Screenshots: `GYM ARC/Screenshots/facility_2026-12-15/` (aerial_before, aerial_a
 - All 14 dumbbell stations now stand in one tight row, 4 studs apart, along the left wall (x -154.5, z -62..-10), facing into the gym.
 - Behind them, in `Gym.Facility.DumbbellWall`: 4 cloned DumbbellRacks against the wall, a dark rubber strip with a gold edge, and a mirror above the racks with a gold frame.
 - The 5 Starter wall washers at x -44 that now pointed at open space are stashed in the backup (the lighting session asked for this).
+
+
+## v3917: exterior, entrance, roof, public walls, ceiling spine + architecture textures (owner: "also the gyms exterior too and also the entrance and walls and every full detailed texture possible in the gym")
+ChatGPT's specs are in `Progress/2026-12-15 ChatGPT exterior + entrance + walls spec (raw).md` and `Progress/2026-12-15 ChatGPT ceilings + textures T21+ spec (raw).md`. Built to them in Studio:
+
+- **Front façade** (`Gym.Facility.Facade`); the old `Storefront` is stashed in the backup:
+  - 12 concrete pilasters on stone bases with metal caps;
+  - 12 storefront bays, each with:
+    - a stone plinth and glass (transparency 0.7);
+    - mullions at about 7 studs and a transom;
+    - a steel lintel;
+    - standing-seam cladding from y 20.5 to 29.5;
+    - a parapet up to 32.6;
+    - a warm band light;
+  - 18 vertical fins in 6 groups;
+  - 6 pilaster sconces, lit up and down.
+- **Entrance crown:**
+  - stone piers at x ±19 rising to 34.5, with a gold reveal and edge diffusers;
+  - a metal fascia with a big silver "GYM ARC" and gold "BODYBUILDING CLUB";
+  - a 24 × 14.5 open portal with gold reveals;
+  - a cantilevered canopy with 2 arms and no posts, 6 downlights and an edge glow. It was shortened to z 24 because the sidewalk is only 4.5 deep;
+  - TRAIN / BECOME banners;
+  - an interior logo mat and an exterior scraper mat;
+  - the old vestibule walls, doors and ceiling, plus the 2 pillars and 2 door frames in the avenue, are stashed.
+- **Roof** (`Gym.Facility.Roof`); `Town.GymRoofs` (old solar panels, AC units and skylights) and the ProGymEast seams are stashed:
+  - one membrane at top y 30.6 over the whole footprint, including the rear-right setback at z -90 / x 45;
+  - a perimeter parapet with a cap;
+  - 5 HVAC units with fans and louvred 3-sided screens;
+  - 3 closed skylight modules at x 0, z -28/-52/-76 (the ceiling below is solid);
+  - 6 drains, 2 hatches, 4 vent stacks;
+  - paver walkways.
+- **Side and rear walls** (`Gym.Facility.Exterior`):
+  - a stone plinth along each wall;
+  - standing-seam cladding from y 19.5 to the roof. On the rear centre and the setback this also closes the open slot between the 26-high hall walls and the roof;
+  - concrete pilasters per ChatGPT's spacing;
+  - 12 up/down wall lights.
+- **Public interior walls** (`Gym.Facility.PublicWalls`):
+  - west wall: skirting, wainscot, steel cap, graphic band, perforated acoustic panels above the mirrors, pilasters, 2 wall washers;
+  - rear brick hall: "HALL OF CHAMPIONS" with a gold underline, plus 4 wall washers;
+  - rear-right wall: acoustic band and 4 washers;
+  - storefront inside: "TRAIN WITH PURPOSE" and "EARN YOUR STRENGTH";
+  - a steel trim on the VIP/Members header.
+- **Ceiling spine** (`Gym.Facility.CeilingSpine`):
+  - side beams at x ±11.5 with a reveal;
+  - 12 paired linear lights at x ±8.5 leading to the Hall of Champions;
+  - a transverse frame at z -40;
+  - the entrance slat ceiling: 12 slats and 4 light strips.
+  - The 5 old centre pendants at x 0 are stashed.
+- **New textures**, from `Art/Architecture/arch_textures.py` (procedural, seeded, 1024 px):
+
+  | Texture | Base material | Studs per tile |
+  |---|---|---|
+  | GA_ArchConcrete | Concrete | 12 |
+  | GA_StandingSeam | Metal | 8 |
+  | GA_CharcoalStone | Slate | 8 |
+  | GA_RoofMembrane | Slate | 12 |
+  | GA_DarkBrick | Brick | 7.2 |
+  | GA_AcousticPerf | Metal | 1.2 |
+  | GA_Walnut | Wood | 4 |
+
+  - Ids are in `Art/Architecture/ids.json`. `ArchApply.luau` applied them to 216 parts and can undo it. Both the back-hall brick and the Members rear wall now use GA_DarkBrick.
+  - Checked in Edit screenshots: brick, concrete and cladding all load; no 502 errors.
+- **Not done yet:**
+  - The east wall (x 154) is glass, so ChatGPT's east mirrors and graphics were skipped. The sidewalk is 4.5 deep, so planters, benches and bins were skipped.
+  - The P1/P2 textures (T32–T100) are not made, and neither are the murals (T89, T95) or the crest art (T17, T18).
+  - Props from the specs (VIP lounge, lockers, cabinets, plants) are not built; they will be Blender meshes.
+  - The machine remodel is still to come.
+  - The dumbbell mirrors look pale in Edit screenshots; this needs a runtime check.
+- **Not checked:** not Play-tested. RestoreTemplates fails with the known StageMeshBackup error.
