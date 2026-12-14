@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: map-one-style (part 5: beach + Gem Mine) | Since: 2026-12-14 06:20 UTC | Status: WORKING | Doing: beach, Beach Gym, Gem Mine to the map palette
+Holder: map-one-style (part 5: beach + Gem Mine) | Since: 2026-12-14 06:20 UTC | Status: DONE | Saved v3789 (beach + Gem Mine one style), Edit, Test* clear, FreshPlayer true, quality back to 21, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: map-one-style (part 4: town restyle) | Since: 2026-12-14 05:58 UTC | Status: DONE | Saved v3788 (town one city palette), Edit, Test* clear, FreshPlayer true, quality back to 21, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: map-one-style (part 3: wall colours one tone) | Since: 2026-12-14 01:55 UTC | Status: DONE | Saved v3787 (every wall one tone, street front + signs), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: map-one-style (part 2: leftovers + graphics level 1) | Since: 2026-12-14 01:48 UTC | Status: DONE | Saved v3786 (graphics-1 floor/mats fix, Powerlifting brick, signs, VIP racks), Edit, Test* clear, FreshPlayer true, quality back to 21, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free

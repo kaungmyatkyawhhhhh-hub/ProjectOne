@@ -1,3 +1,5 @@
+- 14 Dec, v3789 (map-one-style part 5): beach + Beach Gym (grey floors, red/light shades) and Gem Mine (brown dirt -> slate) in the one map style. Not Play-tested by Claude.
+
 - 14 Dec, v3788 (map-one-style part 4): the town is one city (pastel facades -> greys + oxblood brick, grey pavers, charcoal props, red neon); Hall of Fame, beach, Gem Mine kept. Not Play-tested by Claude.
 
 - 14 Dec, v3787 (map-one-style part 3): every gym wall one tone (glass-wall headers, window units, entrance walls, street front were old blue-grey / grey / cream), street-front signs charcoal. Owner: the whole map may change (reworking the entire game). Not Play-tested by Claude.

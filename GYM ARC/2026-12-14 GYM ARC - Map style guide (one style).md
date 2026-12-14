@@ -79,6 +79,13 @@ Kept on purpose: Hall of Fame (white + gold landmark, gold = UI CTA, rarer looks
 - Checked at graphics 1 (`g1_town_after.jpg`): reads clean, nothing goes black.
 - Shots: `town_*_before/after.jpg`.
 
+## Part 5 (v3789): beach + Gem Mine
+Owner: "the beach and gem mine too".
+- Beach Gym floors: pale blue / peach rubber-crumb (crumb goes black at graphics 1) -> plain Rubber `#6E737A` floor and `#4E545B` mats. Peach canvas shades -> red `#C42332`, cream canvas -> `#E6E8EB`.
+- Beach props: coral umbrellas/chairs/surfboards -> red, blue -> charcoal, yellow -> light.
+- Gem Mine: brown dirt tones in the rock dressing -> slate greys (`#2F3135`, `#3E4247`, `#4A4F56`), so the cave is one grey rock with red mat lines and the crystals as the only colour.
+- Kept: sand, water, palms, wood decks/fences/timber, crystals, machines, Xmas.
+- Tool: `MapStyle14Dec.BeachGem()` (in `All5()`). Shots `beach_*`, `gem_inside_after`, `g1_beach_after`.
+
 ## Not done (judged not needed now)
 - Pro yellow foot plates and Members red frames: kept (yellow = the UI's gold action colour, red = the accent).
-- Beach Gym (outdoor wood) and Gem Mine rock stay themed; only their accents follow the guide.

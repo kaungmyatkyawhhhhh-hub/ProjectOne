@@ -5758,3 +5758,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Reason:** owner: "we can change entire map too btw, im reworking the entire game", then "Yes, do the town". The pastel cartoon town did not match the charcoal/red gyms and UI.
 - **Where:** ServerStorage.Tools.MapStyle14Dec.Town / All4 (undo via MS_Color / MS_Mat, `UndoAll()`).
 - **Checked:** Edit shots overview/street/plaza/court/pump shop/skate park + graphics 1. Not Play-tested.
+
+## 14 Dec: map style part 5 = beach + Gem Mine (map-one-style, v3789)
+- **Decision:** Beach Gym floors grey plain Rubber (no crumb), shades red + light, beach props red/light/charcoal; Gem Mine brown dirt -> slate grey. Sand, water, palms, wood, crystals kept.
+- **Reason:** owner: "the beach and gem mine too". The pastel floors also went black at graphics 1 (crumb variant).
+- **Where:** MapStyle14Dec.BeachGem / All5 (undo: MS_Color / MS_Mat / MS_MV).
+- **Checked:** Edit shots + graphics 1. Not Play-tested.
