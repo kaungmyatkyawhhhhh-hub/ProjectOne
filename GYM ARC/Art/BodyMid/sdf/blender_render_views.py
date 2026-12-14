@@ -8,7 +8,7 @@ if cam is None:
 cam.data.type = 'ORTHO'; cam.data.ortho_scale = 14.5
 sc.camera = cam
 r = sc.render; r.resolution_x, r.resolution_y = 1024, 1024; r.film_transparent = True
-KEEP = ('V8_body', 'V8_briefs', 'SDF_head', 'SDF_hand_L', 'SDF_hand_R', 'SDF_foot_L', 'SDF_foot_R', 'CmpCam', 'CmpKey', 'CmpFill')
+KEEP = globals().get('KEEP') or ('V8_body', 'V8_briefs', 'SDF_head', 'SDF_hand_L', 'SDF_hand_R', 'SDF_foot_L', 'SDF_foot_R', 'CmpCam', 'CmpKey', 'CmpFill')
 for o in sc.objects:
     o.hide_render = o.name not in KEEP
 try: r.engine = 'BLENDER_EEVEE_NEXT'

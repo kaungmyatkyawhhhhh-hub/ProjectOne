@@ -1,0 +1,4 @@
+*.obj
+*.npy
+_build.log
+_cmp_*.png

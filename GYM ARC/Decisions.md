@@ -5790,3 +5790,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Decision:** remove the Starter/Pro divider. Lay the machines out in zones by type (power west, benches/legs/pull-ups middle, cables east, cardio at the windows). Every main-floor machine is open from the start and scales to the player. The hall is named "GYM ARC".
 - **Reason:** owner: "in silvers gym its just one big gym and our one looks like 5 small gyms combined together" -> "Yes, build it".
 - **Open:** the story still sells a "Pro Gym" at Growth Spurt 3 (Dante chapter, guide, rewards): reword it as a Pro weights level.
+- 2026-12-14 Bodies R15: each growth stage = its own R15 rig (15 MeshParts, SurfaceAppearance per stage, Motor6Ds at the stage's joints) under ReplicatedStorage.BodyStagesR15; arms hang in the Roblox rest pose, giants 14 deg out so the arms clear the lats. Not wired into MuscleRig yet (per-muscle growth needs its own design).
