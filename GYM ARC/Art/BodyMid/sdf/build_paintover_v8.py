@@ -98,19 +98,20 @@ egg('ForearmCore', ['Forearms'], (4.7, 0, 7.65), (.6, .72, .85), 2.6, .15)
 egg('Wrist', ['Forearms'], (5.0, 0, 7.95), (.25, .55, .55), 2.6, .15)
 # ---- hips / thighs ----
 egg('Glute', ['Glutes'], (.85, .95, 4.35), (.9, .65, .75), 2.3, .05)
-egg('ThighCore', ['Quads', 'Hamstrings'], (1.2, 0, 3.6), (1.12, 1.05, 1.1), 2.5, .2)
-egg('VastusLat', ['Quads'], (1.85, -.15, 3.4), (.62, .88, 1.0), 2.3, .07, (0, 6, 0))
-egg('RectusFem', ['Quads'], (1.2, -.6, 3.65), (.68, .58, 1.05), 2.3, .07)
-egg('VastusMed', ['Quads'], (.72, -.45, 2.95), (.5, .52, .6), 2.3, .04, tp=(0, 2, -.6))   # teardrop: fat at the knee
-egg('Adductor', ['Quads'], (.55, .1, 3.75), (.45, .6, .8), 2.4, .1, tp=(0, 2, .7))
-egg('BicepsFemoris', ['Hamstrings'], (1.62, .72, 3.4), (.5, .5, 1.12), 2.4, .05, (0, 6, 0))
-egg('Semitendinosus', ['Hamstrings'], (.9, .72, 3.4), (.48, .5, 1.1), 2.4, .05, (0, -4, 0))
-egg('Knee', ['Quads'], (1.22, -.1, 2.5), (.92, .88, .45), 2.8, .2)
+egg('ThighCore', ['Quads', 'Hamstrings'], (1.2, 0, 3.6), (.82, .78, 1.0), 2.5, .2)   # small core: heads must stand proud
+egg('VastusLat', ['Quads'], (1.9, -.15, 3.45), (.62, .82, 1.05), 2.3, .06, (0, 6, 0))
+egg('RectusFem', ['Quads'], (1.15, -.72, 3.7), (.62, .6, 1.05), 2.3, .06)
+egg('VastusMed', ['Quads'], (.7, -.6, 2.95), (.52, .55, .6), 2.3, .04, tp=(0, 2, -.6))   # teardrop: fat at the knee
+egg('Adductor', ['Quads'], (.55, .05, 3.75), (.5, .65, .85), 2.4, .08, tp=(0, 2, .6))
+egg('BicepsFemoris', ['Hamstrings'], (1.62, .85, 3.4), (.52, .55, 1.1), 2.4, .05, (0, 6, 0))
+egg('Semitendinosus', ['Hamstrings'], (.9, .85, 3.4), (.5, .55, 1.1), 2.4, .05, (0, -4, 0))
+egg('Knee', ['Quads'], (1.22, -.1, 2.5), (.78, .78, .42), 2.8, .18)
 # ---- calves ----
-egg('ShinCore', ['Calves'], (1.22, 0, 1.45), (.9, .82, .95), 2.6, .2)
-egg('GastrocLat', ['Calves'], (1.72, .42, 1.95), (.5, .55, .78), 2.3, .04, (0, 8, 0))
-egg('GastrocMed', ['Calves'], (.8, .42, 1.95), (.56, .6, .82), 2.3, .04, (0, -8, 0))
-egg('Tibialis', ['Calves'], (1.45, -.55, 1.65), (.35, .35, .72), 2.4, .04)
+egg('ShinCore', ['Calves'], (1.22, 0, 1.45), (.82, .72, .95), 2.6, .18)
+egg('GastrocLat', ['Calves'], (1.85, .45, 1.95), (.55, .62, .8), 2.3, .04, (0, 8, 0))
+egg('Peroneus', ['Calves'], (1.95, -.2, 1.6), (.3, .36, .7), 2.4, .05)
+egg('GastrocMed', ['Calves'], (.7, .45, 1.95), (.6, .66, .85), 2.3, .04, (0, -8, 0))
+egg('Tibialis', ['Calves'], (1.5, -.62, 1.65), (.36, .38, .75), 2.4, .04)
 egg('Ankle', ['Calves'], (1.25, 0, .7), (.72, .72, .35), 2.8, .2)
 print('grid', nx, ny, nz, 'masses', len(MASSES))
 
