@@ -118,3 +118,6 @@ Owner: "remove the plates becoming like this, because i found out that the muscl
 
 ## v3781: free-plate line
 - Owner: "i thought there is only 45 and 100, not plates in between?" The shop sells 45 (free) then 100-240 only. The free STANDARD set also has 55/65/75 (used by itself once a side needs more than 13 x 45) and 35/25/10/5 change plates (PlateTiers.Main / Change / StandardStack). The 45 card text said "45, 25, 10 and 5 lb plates, and 75s"; now it lists them all. Nothing removed (owner did not ask).
+
+## v3782: 45 then 100, no 55/65/75 anywhere
+- Owner: "this is old one. i think we should keep it being 45 then 100" (the old lineup render with 55/65/75 main plates). `PlateTiers.Main = { 45 }`; `StandardStack` = 45s + change (35/25/10/5) only. `Config/Machines`: `Machines._No557565` turns every 55/65/75 in a tier row (bodyweight belts, cables, Pro / PL / Gem rows incl. 150+55 Gem rows) into 45s + change of the same weight; checked: 0 rows left with 55/65/75, weights add up. Barbells were already only 45s + change. Coach Dex 45 card: "45 lb plates, with 35, 25, 10 and 5 to make up the rest. Next: 100 LB." Not Play-tested.

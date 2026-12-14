@@ -5728,3 +5728,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Shared.UI.Theme, Shared.UI.Kit (Kit.Calm, Kit.Modal), StarterPlayerScripts.GlassClient (CALM), StarterPlayerScripts.CalmScreensClient.
 - **Checked:** compile + Edit-mode runs of SetPiece/Button/Kit.Calm on test frames. Not Play-tested (owner rule).
 - **Don't:** bring back glass rims, cyan quiet buttons or thick 3 px frame rims on windows; big moments (ceremonies, reveals) are exempt; opt a frame out with KeepLook = true, a window with spec.keepLook.
+
+- **14 Dec 2026 - Plates are 45 then 100.** Owner: "keep it being 45 then 100". The free set is 45s + 35/25/10/5 change plates; no 55/65/75 main plates on any machine; the next main plate is the 100 LB tier. Where: PlateTiers.Main/StandardStack, Machines._No557565.
