@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: machines-one-design (owner: 'make all machines have same machine designs ... one design only', 'hole in one of the walls', 'make the exterior look good too') | Since: 2026-12-14 UTC | Status: WORKING | Doing: main hall + club machines to one design, wall hole, the gym building's own exterior (Workspace.Gym shell/facade only; Town stays with town-cleanup)
 Holder: town-cleanup (leftovers of the moved areas, fill empty lots, skate park onto the beach; town only, not the main hall) | Since: 2026-12-14 11:30 UTC | Status: WORKING | lock held for Workspace.Town + Terrain outside the gym
 Holder: main-hall-layout (organized zones, arena in the back hall) | Since: 2026-12-14 UTC | Status: DONE | Saved v3830-v3831, Edit, MapAudit + paths checked, configs compile, not Play-tested, not published | lock free
 Holder: replan-build (part 2: arm wrestle ladder, stage, late-night look, VIP text) | Since: 2026-12-14 UTC | Status: DONE | Saved v3820-v3827 (last v3827), Edit, Test* clear, FreshPlayer true, all scripts compile, not Play-tested, not published | lock free
