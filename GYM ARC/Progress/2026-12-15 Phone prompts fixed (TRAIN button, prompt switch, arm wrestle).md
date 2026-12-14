@@ -29,3 +29,12 @@ Saved **v3882** (not published). Backups: `ServerStorage.TouchPrompt_Before15Dec
 ## Notes / follow-ups
 - During the tutorial the "GO TO FLAT BENCH" button sits over the arm-wrestle picker's bottom (where STAND UP is).
 - Studio MCP `execute_luau` resets the camera to Scriptable when the game changed it during a call: that looked like a frozen camera in tests; it is the tool, not the game.
+
+## v3883: Roblox's own prompts (owner: TRAIN button off-style, "just use ... the roblox's one")
+Owner, on the gold TRAIN button: "some of the UI such as these dont fit our style", then "just use a proximityprompt, the roblox's one and not our custom one because our custom one sometimes mostly breaks".
+- Every Custom-style prompt is now Roblox's Default prompt: MachineService (machines + dumbbell spots), ArmWrestleService, QuestService (Coach Dex), MegaLiftService, 20 prompts placed in the map, 18 in ServerStorage.FutureWorlds. MachineSignsClient / KitPromptClient only draw for Custom prompts, so they stay quiet (the machine signs themselves still show).
+- TRAIN button removed (`TouchPromptButton` disabled in `ServerStorage.TouchPrompt_Before15Dec` as `TouchPromptButton_Removed15Dec`); its `Guard.TriggerFor` + GoToService "TouchPrompt" action removed. PromptGate (prompts stuck off) and the arm-wrestle fix stay.
+- RequiresLineOfSight stays off: on, it also hides the machine's own prompt (the prompt sits on the floor plate, the floor blocks the ray).
+- Checked in Play: 0 Custom prompts left; at the main squat rack Roblox picks the squat rack's prompt; E seats you on it.
+- Not checked: a phone tap on the prompt. Studio's MCP clicks don't reach 3D billboard buttons (even a PC mouse click didn't), and Studio screen captures don't draw AlwaysOnTop billboards, so the prompt can't be seen in captures. Tapping Roblox's default prompt is standard on phones; test on a real phone.
+- Known: Roblox shows the one prompt nearest the screen centre within reach, so with the camera turned away it can still pick a machine behind a thin wall (Pro Gym barbell row behind the main squat racks).
