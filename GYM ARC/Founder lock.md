@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: hall-ambience (main hall ambient sound: murmur bed + gym one-shots; NEW Config.HallAmbience + HallAmbienceClient, Config.Sounds Amb* entries, Audio Duck/Muffle +Ambience; no map) | Since: 2026-12-14 12:13 UTC | Status: WORKING
 Holder: aura-roll (auras -> tiered RNG roll: Config.Auras, AuraService, new AuraRoll config/client, Store/Items aura lists; no map, no VFX art) | Since: 2026-12-14 12:40 UTC | Status: WORKING
 Holder: blocky-r15-muscles (stock Roblox Blocky R15 body + muscles, no custom hands/feet, lift clipping; StageBodyClient/MuscleClient/body meshes + Config.Body only, no map, no lift camera/HUD) | Since: 2026-12-14 UTC | Status: WORKING
 Holder: club-rooms-open (club rooms lit for graphics 1, glass views to the main gym, club signposting; club wing + lobby map only) | Since: 2026-12-14 UTC | Status: WORKING
