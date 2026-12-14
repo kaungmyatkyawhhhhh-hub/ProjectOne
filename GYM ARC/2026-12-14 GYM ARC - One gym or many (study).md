@@ -127,3 +127,8 @@ Owner: "Yes, build it". The Starter and Pro halls are now one gym, "GYM ARC": ab
 - Backups: `ServerStorage.Backup_OneGym14Dec` (`MachineService_BigGym`, `GymBannerClient_BigGym`, `GymMoodClient_BigGym`, the `OneBigGym` folder). Compiles. **Not Play-tested.** v3795 was another session's save.
 - Shots: `Screenshots/map_style_2026-12-14/biggym_*.jpg`.
 - **Test:** on a new player, sit on a Pro machine (e.g. a Pro squat rack in the west row): it should open, with Starter weights. Walk the hall end to end: no "PRO GYM" banner, no lighting jump.
+
+## 15 Dec: "there is no wall" (v3887)
+- Owner saw the hall open onto the winter yard with only the black beam on top. Cause: during a Studio Play test that another session left running, `ProGym.Shell.BackWall` (69.5x18 concrete, x 44.5..114, z -89.5) and `ProGym.Props.MirrorPanel` were sitting loose in ServerStorage, not in the map. No script moves them (grep), so it was a manual edit in that session's working copy.
+- After Studio was reopened, both were back in place (BackWall at 79.25, 9, -89.5; mirror on it). A raycast sweep of every side of the hall at y 3..27 found no gaps except the CanQuery=false Lights58 headers (solid to the eye). Saved as v3887 so the closed wall is the latest version. Shot: `Screenshots/map_style_2026-12-14/wallcheck_pro_back_v3887.jpg`.
+- **If it shows up again:** check `ServerStorage` for `BackWall` / `MirrorPanel` and move them back to `ProGym.Shell` / `ProGym.Props`. The live game only gets this after a publish.

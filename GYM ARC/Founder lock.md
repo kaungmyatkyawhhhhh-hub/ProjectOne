@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: one-main-gym (wall fix: owner "there is no wall", hall open onto the winter yard) | Since: 2026-12-15 | Status: WORKING | Doing: close the open wall side to match the hall
+Holder: one-main-gym (wall fix: owner "there is no wall", hall open onto the winter yard) | Since: 2026-12-15 | Status: DONE | Saved v3887, Edit, back wall + mirror in place, FreshPlayer true, Test* clear, RestoreTemplates errors (pre-existing), not published | lock free
 Holder: lighting-g1 (owner 15 Dec phone: "the lighting absolutely sucks!"; Lighting service + GymMoodClient/MobilePerfClient PhoneGrade/DayNightClient base tables only; no prompts, no MachineSignsClient) | Since: 2026-12-15 UTC | Status: DONE | Saved v3885, Edit, Studio Play checked (phone sim g1 + PC g1/high, hall/Pro/club/street), not published | lock free
 Holder: touch-prompts (owner 15 Dec: mobile players can't use the machine prompts; TouchPromptButton NEW, PromptGate NEW, Guard.TriggerFor + GoToService TouchPrompt action, MachineSignsClient touch key, 7 prompt on/off writers -> PromptGate, ArmWrestleService strengthOf nil) | Since: 2026-12-15 UTC | Status: DONE | Saved v3882, Edit, all changed scripts compile, Studio Play on phone sim (bench, squat rack, arm-wrestle table tap -> seated on the right one, no errors), not published | lock free
 Holder: blocky-r15-muscles round 5 (owner: shells follow the arm on bench, chest/abs vanish at some angles, blobby fat look, delts stick out, lats 2 blobs; MuscleShellClient + RS.MuscleShells + sdf pipeline only) | Since: 2026-12-15 UTC | Status: WORKING
