@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-consistency (owner: remove height bar + stop repeating card line) | Since: 2026-12-14 UTC | Status: WORKING | Doing: GrowthBarClient removed, TutorialClient line once
 Holder: gui-consistency (owner: tutorial stuck after bench, no goal card) | Since: 2026-12-14 UTC | Status: DONE | Saved v3773 (server tutorial step jump + Theme sheen fix), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: 'check your Growth Spurt goal' hint but no goal card) | Since: 2026-12-14 00:24 UTC | Status: DONE | Saved v3772 (tutorial goal line + right column cover check), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (whole-game GUI charcoal pass after Codex HUD v3767) | Since: 2026-12-13 23:53 UTC | Status: DONE | Saved v3771 (GUI calm pass, every window), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
