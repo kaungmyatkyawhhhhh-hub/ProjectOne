@@ -242,3 +242,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-14 roblox-3d-model-from-sheet: R15 split fixed: don't turn glbs 180 deg (Studio's importer does), Open Cloud models insert as packages (clone parts out), require a module clone only once parented.
 - 2026-12-14 roblox-3d-model-from-sheet: small parts are not exempt (owner redid the wire kit through the skill); trace rows -> lathe, end-ellipse trim, gate masks without dashed lines, hue colour test, ChatGPT when Gemini's limit is hit. Owner must re-upload the plugin.
 - 2026-12-14 roblox-game-lighting: lesson - graphics 1 needs light surfaces, not lamps; Studio slider doesn't change SavedQualityLevel (GYM ARC owner).
+- 2026-12-14: roblox-3d-model-from-sheet: owner correction (Fix a Bot bot parts looked bad): an art pass covers every part, palette-texture ApplyMesh swap, game-fit changes, stale screenshot gotcha. Plugin copy needs re-upload.
