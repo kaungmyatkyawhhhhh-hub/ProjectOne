@@ -79,3 +79,10 @@ Owner (screenshot, end of tutorial, TINY, 34 EXP): the band said "Check your Gro
 - `RightColumn`: a window's screen hides the column only while that Kit window is really open (a screen left enabled after closing, or one being pre-drawn, no longer hides the Growth Spurt card).
 - Root cause NOT confirmed (no Play allowed): by the code the card should show at this step. If it is still missing, the column was hidden by something else (menu flag, Genetics flag, a non-Kit cover screen left on); a Play check with this save would tell.
 - Test: fresh save to the last tutorial step: band names the muscles; the GROWTH SPURT card is top right; open + close Physique and the card stays.
+
+## Fix v3773: tutorial stuck after the bench (real cause of the missing card)
+Owner playtest: after "leave the machine" the line said "Keep training to fill your Growth Spurt..." and the tutorial stayed stuck; no card on the right.
+- Cause: `Onboarding.NextStep` jumps StopBench (4) straight to GrowthSpurt1 (14), but `PlayerData.SetTutorialStep` only accepted current+1, so the server refused and the save stayed at 4. The client showed step 14 while every HUD check (card from StripFromStep 14) read step 4.
+- Fix: `PlayerData.SetTutorialStep` also accepts `Onboarding.NextStep(current, growthSpurts)` (4 -> 14, and 14 -> Done once Growth Spurt 1 is in).
+- Calm-pass bugs from the same run, fixed in `Theme.SetPiece`: StatsClient:123 (Physique body card had no Sheen gradient on calm surfaces, script crashed) and AdventClient ("Enabled is not a valid member of Frame Day7.Sheen": a screen's own Frame named Sheen was taken for the gradient). Every surface now keeps a UIGradient Sheen (plain white on calm surfaces); only a UIGradient counts.
+- Test: fresh save, bench, leave: the card shows top right, the line names the muscles, the tutorial finishes at Growth Spurt 1. Open MUSCLES (Physique) and the Christmas calendar: no errors.

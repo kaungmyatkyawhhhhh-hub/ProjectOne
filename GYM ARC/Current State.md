@@ -1,3 +1,5 @@
+- 14 Dec, v3773 (gui-consistency): tutorial no longer stuck after the bench (server refused the StopBench -> GrowthSpurt1 jump, so the save stayed at step 4 and the goal card never showed); Physique + advent calendar errors from the calm pass fixed (Theme.SetPiece sheen). Not Play-tested by Claude.
+
 - 14 Dec, v3772 (gui-consistency): end-of-tutorial line names what to train (no more pointing at a missing Growth Spurt card); a closed window no longer hides the right column. Root cause of the missing card not confirmed (no Play). See [[2026-12-14 GYM ARC - GUI calm pass (every window)]].
 
 ## 14 Dec: GUI calm pass, Studio v3771 (saved, not published, not Play-tested)
