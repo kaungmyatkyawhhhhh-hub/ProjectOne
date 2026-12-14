@@ -12,8 +12,8 @@ status: for owner approval
 **This is a plan only.** Nothing was changed in Studio or the game files. The numbers below were read live (place 80031260599632, Edit, read-only) on save v3809.
 
 ## The answer in four lines
-1. **Yes: one gym per world, plus that world's own Members gym and VIP gym.** World 1 = the GYM ARC hall (Starter + Pro combined) + a new, bigger Members gym + a new, bigger VIP gym. Every other building leaves World 1.
-2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight at one boss corner inside the hall.
+1. **Yes: one gym per world, plus that world's own Members gym and VIP gym.** World 1 = the GYM ARC main gym (Starter + Pro combined) + a new, bigger Members gym + a new, bigger VIP gym. Every other building leaves World 1.
+2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight at one boss corner inside the main gym.
 3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 7'0".** Every alter reward moves to a Growth Spurt. (7'0" because every machine and lift pose was tuned for 4'0"-7'0" lifters.)
 4. **Do World 1 first** (before the Christmas ads). World 2 comes after, also as one gym.
 
@@ -57,28 +57,28 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | C. One gym for the whole game, no worlds | least to build | nothing big to come back for later | later, maybe |
 
 **Recommendation: B.** One world = **one main gym + its own Members gym + its own VIP gym + one boss ladder + one weight ladder + one body ladder.**
-- **World 1 = the GYM ARC hall** (Starter + Pro combined, v3796) **+ a World 1 Members gym + a World 1 VIP gym.** Owner, 14 Dec: World 1's main gym is just Starter + Pro made into one; and "for every world there should be members and vip gym but not the same room as the one rn, like a bigger one".
-- Everything World 1 needs lives inside the hall:
+- **World 1 = the GYM ARC main gym** (Starter + Pro combined, v3796) **+ a World 1 Members gym + a World 1 VIP gym.** Owner, 14 Dec: World 1's main gym is just Starter + Pro made into one; and "for every world there should be members and vip gym but not the same room as the one rn, like a bigger one".
+- Everything World 1 needs lives inside the main gym:
   - **boss corner:** the 9 arm-wrestle tables (Q2);
   - **meet platform + PR bell** (from the Powerlifting room) in the west power zone, so the 10-minute meet still pulls everyone together;
 - **Members gym + VIP gym, rebuilt bigger, in every world:**
-  - **New builds, not the old rooms** (Members today: 8 machines, VIP: 16). Each is a big gym of its own, opening straight off the main hall with a **glass front**, so everyone sees what the pass gets you (the best-converting look in the one-gym study). Breathable space, and the world's look with a richer finish (VIP richest: rarer = better-looking).
-  - **Size target:** Members about half the main hall with every machine type once; VIP about the same size with every type twice, the best plates on show and its own posing spot. Layout table first, as every map change.
+  - **New builds, not the old rooms** (Members today: 8 machines, VIP: 16). Each is a big gym of its own, opening straight off the main gym with a **glass front**, so everyone sees what the pass gets you (the best-converting look in the one-gym study). Breathable space, and the world's look with a richer finish (VIP richest: rarer = better-looking).
+  - **Size target:** Members about half the main gym with every machine type once; VIP about the same size with every type twice, the best plates on show and its own posing spot. Layout table first, as every map change.
   - **Perk unchanged:** your best boost x1.10 (Members) / x1.20 (VIP) on their machines (`Members.Gains` / `VipGains`, `BestGymGains`), so pass value is unchanged. They follow the boss ladder: a Members machine gives your best open weights.
   - **One pass = every world's room:** a Members or VIP pass opens that gym in World 1 and in every later world. Buyers never pay again.
-  - Bosses, the meet and the boss corner stay in the main hall, so free and paid players still meet there.
+  - Bosses, the meet and the boss corner stay in the main gym, so free and paid players still meet there.
 - Every other place is closed off from World 1 (kept in the place file, not deleted). Their multipliers move into the boss ladder (Q2):
 
 | Old place | New job | Why |
 |---|---|---|
-| Powerlifting | meet platform + bell move into the hall; the room = **World 2 seed** | the hall needs the meet, not the room |
-| Members / VIP rooms (old, small) | replaced by the new, bigger World 1 Members and VIP gyms off the hall | owner wants a Members + VIP gym in every world, bigger than now |
-| Beach | closed; Gift Lift / Blizzard / posing run in the hall | events shouldn't split 4-11 players |
+| Powerlifting | meet platform + bell move into the main gym; the room = **World 2 seed** | the main gym needs the meet, not the room |
+| Members / VIP rooms (old, small) | replaced by the new, bigger World 1 Members and VIP gyms off the main gym | owner wants a Members + VIP gym in every world, bigger than now |
+| Beach | closed; Gift Lift / Blizzard / posing run in the main gym | events shouldn't split 4-11 players |
 | Strongman Yard | closed; **World 2-3 seed** (strongman events later) | its stations are unique, not "a better gym" |
 | Golden Era | **World 2 seed** (reuse its build) | a whole themed gym ready for later |
-| Gem Mine | its 7 gem weights become the hall's top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
+| Gem Mine | its 7 gem weights become the main gym's top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
 
-- **Check before closing Powerlifting:** MachineService `bestMainVersion` swaps a hall machine to "your best copy of that lift" (Starter -> Pro -> Powerlifting). The Powerlifting copies must keep working with that room closed (their machine data stays; only the room is shut).
+- **Check before closing Powerlifting:** MachineService `bestMainVersion` swaps a main-gym machine to "your best copy of that lift" (Starter -> Pro -> Powerlifting). The Powerlifting copies must keep working with that room closed (their machine data stays; only the room is shut).
 - **World 2** is not built before Christmas. It opens when World 1 is finished and CCU is steady at about 150 (the one-gym study's number). It is one gym again, opened by beating World 1's last boss at GS25, with its own boss ladder.
 
 ## Question 2: the bosses with one gym
@@ -86,13 +86,13 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | Broken | Today | Effect |
 |---|---|---|
 | Coral's prize | "The Pro Gym is yours" | the Pro Gym no longer exists; her win only opens the Pro weights, which nobody sees |
-| Boss homes | Coral on the Beach, Hank in Powerlifting, Magnus in the Yard, Vince in Golden Era, 3 in the Gem Mine | players must leave the hall to fight, which is what we just stopped |
+| Boss homes | Coral on the Beach, Hank in Powerlifting, Magnus in the Yard, Vince in Golden Era, 3 in the Gem Mine | players must leave the main gym to fight, which is what we just stopped |
 | Story / guide texts | Story ch.3, Guides "GO TO PRO GYM", spurt reward list "PRO GYM", NextGoal, IntroCutscene, lock texts | they point to a place that is gone |
 | **Bosses 4-9 need alters** | `need = {alter = 2/8/12/15/17/19}` | **with alters removed, 6 of 9 bosses can never be fought**, and the Yard, Golden Era, Gem Mine and Hall of Fame never open |
 
-**Recommendation: a boss opens the next weights + gains step, and every boss fights in the hall.**
+**Recommendation: a boss opens the next weights + gains step, and every boss fights in the main gym.**
 - **One rule a kid can say:** *"Beat the boss -> heavier weights -> grow faster."*
-- **Where:** a **boss corner inside the hall**: 9 arm-wrestle tables in one row along a wall, out of the walk paths (breathable space: at least 10-stud aisles, 6 studs between tables). The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow, so a new player sees the whole ladder from the spawn. A "NEXT BOSS" board hangs above the row.
+- **Where:** a **boss corner inside the main gym**: 9 arm-wrestle tables in one row along a wall, out of the walk paths (breathable space: at least 10-stud aisles, 6 studs between tables). The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow, so a new player sees the whole ladder from the spawn. A "NEXT BOSS" board hangs above the row.
 - **Needs: Growth Spurts only**, about one boss every 3 spurts:
 
 | # | Boss | Needs (new) | Win gives | Gains (moved from the gyms) | Was |
@@ -161,7 +161,7 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, gains into `LadderGains` | M, code | yes |
 | 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), Yard / Golden Era / Gem Mine on boss gates, alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
 | 5 | Hall: boss corner (9 tables), meet platform + bell, NEXT BOSS board (layout table, MapAudit, BoardPlacer) | M, map | yes |
-| 5b | New, bigger World 1 Members gym and VIP gym off the hall, glass fronts (layout table, low-poly props, MapAudit) | L, map | yes, if time before the ads; else the old rooms stay open until it's done |
+| 5b | New, bigger World 1 Members gym and VIP gym off the main gym, glass fronts (layout table, low-poly props, MapAudit) | L, map | yes, if time before the ads; else the old rooms stay open until it's done |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
 | 7 | Close every other place (Powerlifting, the old Members / VIP rooms once 5b is built, Beach, Yard, Golden Era, Gem Mine): entrances, teleports, guides, GymMood boxes; keep the builds as World 2/3 seeds | M, map | yes (after 5) |
 | 8 | World 2 (one gym, own bosses) once CCU is steady at ~150 | L | after |
