@@ -5887,3 +5887,8 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - 2026-12-14 **Exterior = one glass storefront** (owner: "make the exterior look good too").
   - **Decision:** the whole frontage (hall + club) shares one mullion rhythm, one dark spandrel band, ONE brass line at y 18, and warm uplights. No yellow neon lines.
   - **Where:** Workspace.Gym.Exterior14; stored pieces in ServerStorage.Exterior14Dec_Stored.
+
+- 2026-12-14 **Low graphics never darkens the gym** (owner: "almost every player ... uses graphics 1 ... looked so bad").
+  - **Decision:** graphics 1-3 / phones draw almost no lamps, so the low-end look *brightens* the fill (warm 235,214,188) and the exposure (+0.33) inside the gym.
+  - **Don't:** darken the fill or desaturate on low end again; judge any lighting change at graphics 1 too.
+  - **Where:** [[Progress/2026-12-14 Front corner hole + graphics 1 look]]; backup ServerStorage.LowGfx_Before14Dec.
