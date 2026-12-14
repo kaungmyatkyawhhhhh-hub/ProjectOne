@@ -1,0 +1,16 @@
+version | finish all free rolls % | median rolls | longest no-new reveal s | rolls with 3+ layers %
+A naive            pat  7s |   0.3 |  6.0 |  3.2 | 100.0
+A naive            pat 11s |   2.1 |  7.0 |  3.6 | 100.0
+A naive            pat 16s |   8.9 |  9.0 |  3.6 | 100.0
+B no toast/popup   pat  7s |   0.3 |  6.0 |  3.2 |   0.0
+B no toast/popup   pat 11s |   2.1 |  7.0 |  3.6 |   0.0
+B no toast/popup   pat 16s |   8.9 |  9.0 |  3.6 |   0.0
+C short commons    pat  7s |   4.1 |  8.0 |  2.5 |   0.0
+C short commons    pat 11s |  15.5 | 10.0 |  2.5 |   0.0
+C short commons    pat 16s |  37.9 | 12.0 |  2.5 |   0.0
+D +quick after 3   pat  7s |  25.0 | 10.0 |  2.2 |   0.0
+D +quick after 3   pat 11s |  53.8 | 13.0 |  2.2 |   0.0
+D +quick after 3   pat 16s |  74.7 | 13.0 |  2.2 |   0.0
+E +ROLL x5         pat  7s |  94.2 | 13.0 |  1.6 |   0.0
+E +ROLL x5         pat 11s |  99.4 | 13.0 |  1.6 |   0.0
+E +ROLL x5         pat 16s |  99.8 | 13.0 |  1.6 |   0.0

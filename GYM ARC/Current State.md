@@ -1,3 +1,5 @@
+- 14 Dec evening, v3860 (BLOCKY R15 MUSCLES): bodies are now Roblox's own Blocky R15 (stock head/hands/feet/joints) with smooth muscle pads that grow every set; the old custom stage bodies are off (Config.Body.StageOverlay=false, BlockyPads=true). Pads flatten against benches/bars/racks each frame so lifts don't clip. Play-checked on PC (idle low/mid/max, bench, squat); phone layout not emulated. Not published. [[2026-12-14 GYM ARC - Blocky R15 muscle pads]]
+
 - 14 Dec evening, v3852: club rooms opened (glass band to the main gym, VIP street window, lit like the hall, THE CLUB sign); RECORD LIFT client disabled again (was re-enabled). Not Play-tested. [[Progress/2026-12-14 Club rooms opened + Record Lift off again]]
 
 - 14 Dec evening, v3845-v3847: PR Bell doorway cleared; HALL RELIT FOR GRAPHICS 1: light concrete floors + lighter walls for everyone (Silver's Gym benchmark), low-end lift retuned. Not Play-tested. [[2026-12-14 GYM ARC - Silver's Gym at graphics 1 (lighting, space)]]

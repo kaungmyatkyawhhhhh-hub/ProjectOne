@@ -1,0 +1,93 @@
+== BASE (replan)
+30-day forecast, 120 runs
+players        p10       78,000  p50       78,000  p90       78,000
+dau_avg        p10        3,188  p50        3,208  p90        3,224
+spend_robux    p10       63,840  p50       83,450  p90      106,970
+earned_robux   p10       44,979  p50       58,716  p90       75,164
+premium_robux  p10          265  p50          279  p90          291
+usd            p10          174  p50          228  p90          292
+payer_rate     p10        0.45%  p50        0.54%  p90        0.67%
+arppu          p10          167  p50          198  p90          236
+arpdau_robux   p10         0.66  p50         0.87  p90         1.11
+
+spend by offer (p50 Robux):
+  Starter Pack 29             4,350
+  PUMPED 39                   3,510
+  Auto Rep pass              12,450
+  VIP pass                   11,960
+  2x EXP pass                 9,960
+  2x Coins pass               4,470
+  Extra Trainer pass          2,970
+  DNA Tokens x3               9,960
+  Supplements (25-149)        5,940
+  Coins packs                 3,960
+  Big bundles (179-549)            0
+  Auto + 2X EXP 349           6,980
+  VIP + 2X Coins 329          3,290
+
+== WITH AURA ROLL OFFERS
+30-day forecast, 120 runs
+players        p10       78,000  p50       78,000  p90       78,000
+dau_avg        p10        3,192  p50        3,209  p90        3,223
+spend_robux    p10       74,400  p50       93,800  p90      122,100
+earned_robux   p10       52,340  p50       65,931  p90       85,750
+premium_robux  p10          263  p50          279  p90          293
+usd            p10          203  p50          256  p90          333
+payer_rate     p10        0.47%  p50        0.58%  p90        0.68%
+arppu          p10          179  p50          205  p90          239
+arpdau_robux   p10         0.77  p50         0.97  p90         1.27
+
+spend by offer (p50 Robux):
+  Starter Pack 29             4,350
+  PUMPED 39                   3,120
+  Auto Rep pass              14,940
+  VIP pass                   11,960
+  2x EXP pass                 9,960
+  2x Coins pass               4,470
+  Extra Trainer pass          1,980
+  DNA Tokens x3               9,960
+  Supplements (25-149)        5,940
+  Coins packs                 2,970
+  Big bundles (179-549)            0
+  Auto + 2X EXP 349           6,980
+  VIP + 2X Coins 329          3,290
+  Aura Rolls x3               2,450
+  Aura Rolls x10                  0
+  Lucky Auras pass            3,980
+
+== sweep Aura Rolls x3
+price sweep: Aura Rolls x3 (value 0.7, impulse 0.05)
+      12 R$  ->  total USD p50        253
+      24 R$  ->  total USD p50        253
+      37 R$  ->  total USD p50        255
+      49 R$  ->  total USD p50        257
+      61 R$  ->  total USD p50        259
+      74 R$  ->  total USD p50        260
+      98 R$  ->  total USD p50        262
+     147 R$  ->  total USD p50        264
+best: 147 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+
+== sweep Aura Rolls x10
+price sweep: Aura Rolls x10 (value 0.8, impulse 0.025)
+      37 R$  ->  total USD p50        255
+      74 R$  ->  total USD p50        255
+     112 R$  ->  total USD p50        256
+     149 R$  ->  total USD p50        257
+     186 R$  ->  total USD p50        258
+     224 R$  ->  total USD p50        259
+     298 R$  ->  total USD p50        261
+     447 R$  ->  total USD p50        256
+best: 298 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+
+== sweep Lucky Auras pass
+price sweep: Lucky Auras pass (value 1.2, impulse 0.03)
+      50 R$  ->  total USD p50        260
+     100 R$  ->  total USD p50        257
+     149 R$  ->  total USD p50        252
+     199 R$  ->  total USD p50        257
+     249 R$  ->  total USD p50        257
+     298 R$  ->  total USD p50        257
+     398 R$  ->  total USD p50        257
+     597 R$  ->  total USD p50        257
+best: 50 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+

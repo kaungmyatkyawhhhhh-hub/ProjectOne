@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 14 Dec 2026: Auras are a tiered RNG roll; exclusives stay apart (aura-roll)
+- **Decision:** 10 rollable auras in 5 tiers: Common 60% (Ember, Frost), Rare 26% (Storm, Toxic), Epic 11% (Shadow, Golden), Legendary 2.5% (Metal, Gem), Mythic 0.5% (Elements, Legend). A roll costs 1,000 coins, or 5,000 for x5. Free rolls: 3 to start, +1 per Growth Spurt, and up to 10 back-filled for veterans. Pity: Legendary+ by roll 50, Mythic by roll 300. A dupe pays coins back. Pass, event, limited and leaderboard auras are exclusive and not in the roll. 4 old auras (Human, Stone, Star Silver, Star Gold) are legacy: owners keep them, nobody else sees them. Robux: +3 rolls 49, +10 rolls 149, LUCKY AURAS pass (x2 Legendary/Mythic) 199. These only show where PolicyService allows paid random items.
+- **Reason:** owner, 14 Dec: there were far too many auras ("soo sooo much auras"), and the owner asked for an RNG roll with exclusives kept apart. A roll is also a repeatable reward for every spurt. The prices come from the robux-revenue-sim sweep, and the free-roll pacing from the impatient/overstimulated kid sims (94-99.8% of kids finish the free rolls).
+- **Where:** Config.Auras (RollTiers/Roll/Legacy/RollPick), AuraService (AuraRoll action, AddRolls), MonetizationService + Config.Monetization, StarterPlayerScripts.AuraRollClient, TitlesClient (ITEMS > AURAS: ROLL button). Note: [[2026-12-14 GYM ARC - Aura Roll (tiered RNG, exclusives apart)]].
+- **How it was checked:** RollPick was run 200k times in a server copy: 59.7/25.5/10.9/3.26/0.64%, and pity always hit at 50/300. All scripts compile in Edit. Not Play-tested.
+
 ## 10 Dec 2026: The music player is back on phones, glyph only (ui-polish, v3598)
 - **Decision:** on narrow screens (under 1000 px) the MUSIC pill shows only its glyph (speaker / mute, label ""), instead of hiding. A tap opens the same player and VOLUME card.
 - **Reason:** owner live phone bug: no music player on mobile. The 9 Dec hide (`setEnabled(not narrow())`) was our own check, not TopbarPlus.
