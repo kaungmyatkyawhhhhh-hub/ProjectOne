@@ -1,0 +1,24 @@
+{
+ "_source": "sheet_exploded_v1.png (ChatGPT, 14 Dec 2026; Gemini image limit used up). Sizes measured from the sheet with trace.py, not invented. Plug parts: side-view outlines -> lathe profiles. Jack radii: the TOP VIEW panel (assembled). Thicknesses the sheet does not show side-on (nut, washer, collar) use the collar 3/4 drawing's depth ratio (~0.45 x diameter) and standard nut proportions.",
+ "sides": 10,
+ "rdp_px": 1.5,
+ "plug": {
+  "stud_per_px": 0.0021,
+  "_scale_why": "boot 140 px wide -> 0.29 studs (chunky kid-size plug, cable 52 px -> 0.11 studs = the rope width)",
+  "boot":   {"trim_top": 22, "trim_bot": 10, "colour": "wire colour (tinted in Roblox)", "grip_rings": 3},
+  "relief": {"trim_top": 14, "trim_bot": 6, "sink": 0.01, "colour": "#2A2D33", "ribs": 5},
+  "pin":    {"trim_top": 14, "collar_top_px": 530, "colour": "#C9CED6"},
+  "stack": "pin collar top at the boot bottom (z=0), pin shank inside the boot, strain relief on the boot top, cable out of the relief top"
+ },
+ "jack": {
+  "stud_per_px_topview": 0.001554,
+  "nut_flats": 0.30, "nut_t": 0.075, "nut_chamfer": 0.012,
+  "washer_od": 0.275, "washer_id": 0.104, "washer_t": 0.025,
+  "collar_od": 0.241, "collar_id": 0.120, "collar_h": 0.11, "collar_round": 0.03,
+  "hole_d": 0.096, "insert_recess": 0.02, "hole_depth": 0.06,
+  "stack": "panel face (z=0) -> washer -> hex nut -> collar (wire colour) -> black contact insert recessed inside the collar"
+ },
+ "grommet": {"od": 0.42, "id": 0.235, "t": 0.07},
+ "cable": {"sides": 10, "diameter_studs": 0.11},
+ "tri_budget": {"total": 2500, "per_part": 600}
+}

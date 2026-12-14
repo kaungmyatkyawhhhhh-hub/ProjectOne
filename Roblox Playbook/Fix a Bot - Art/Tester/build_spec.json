@@ -1,0 +1,162 @@
+{
+ "_note": "Measured by Claude from sheet_turnaround_v1.jpeg (front scale 4.2/510 px, side scale 2.32/266 px). Gemini's own spec request did not return. Roblox studs, origin = bottom centre of the cabinet, +Z = screen side.",
+ "cabinet": {
+  "size": [
+   4.2,
+   2.32,
+   2.0
+  ],
+  "chamfer": 0.18,
+  "color": "#5E949C"
+ },
+ "back_plate": {
+  "size": [
+   3.5,
+   1.5,
+   0.12
+  ],
+  "centre": [
+   0,
+   1.25,
+   -1.06
+  ],
+  "color": "#466A73"
+ },
+ "bezel": {
+  "outer": [
+   2.87,
+   1.75
+  ],
+  "inner": [
+   2.5,
+   1.42
+  ],
+  "proud": 0.17,
+  "centre": [
+   -0.37,
+   1.16
+  ],
+  "color": "#44626C"
+ },
+ "screen": {
+  "size": [
+   2.4,
+   1.29
+  ],
+  "recess_from_bezel_front": 0.22,
+  "color": "#263A43",
+  "_note": "glass sits 0.03 in front of the cabinet face; recess comes from bezel + lip"
+ },
+ "button": {
+  "centre": [
+   1.5,
+   0.7
+  ],
+  "radius": 0.2,
+  "proud": 0.18,
+  "color": "#5AAD69",
+  "ring_radius": 0.27,
+  "ring_proud": 0.07,
+  "ring_color": "#818B8D"
+ },
+ "lamps": [
+  {
+   "centre": [
+    1.33,
+    1.7
+   ],
+   "color": "#EF9346"
+  },
+  {
+   "centre": [
+    1.67,
+    1.7
+   ],
+   "color": "#EF9346"
+  },
+  {
+   "centre": [
+    1.33,
+    1.37
+   ],
+   "color": "#56A35D"
+  }
+ ],
+ "lamp_radius": 0.075,
+ "lamp_ring_radius": 0.11,
+ "handle": {
+  "span": 2.16,
+  "top_above_cabinet": 0.55,
+  "bar": 0.22,
+  "depth": 0.3,
+  "z": -0.1,
+  "color": "#2E4952"
+ },
+ "handle_mounts": {
+  "x": [
+   -0.95,
+   0.95
+  ],
+  "size": [
+   0.5,
+   0.12,
+   0.45
+  ],
+  "color": "#3D4E58"
+ },
+ "hooks": {
+  "x": 2.1,
+  "y": [
+   1.75,
+   2.08
+  ],
+  "z": 0.0,
+  "color": "#69A2A9"
+ },
+ "coils": {
+  "centre_y": 1.2,
+  "ry": 0.74,
+  "rz": 0.5,
+  "turns": 3,
+  "cable_r": 0.05,
+  "color": "#2B2F33"
+ },
+ "clamps": {
+  "length": 1.0,
+  "sleeve_len": 0.4,
+  "sleeve_r": 0.12,
+  "red": "#D95350",
+  "black": "#46494E",
+  "jaw": "#9AA0A4"
+ },
+ "feet": {
+  "x": 1.58,
+  "z": 0.7,
+  "radius": 0.19,
+  "height": 0.13,
+  "color": "#3D4E58"
+ },
+ "vents": {
+  "rows_y": [
+   1.97,
+   1.84,
+   1.71
+  ],
+  "groups_z": [
+   0.38,
+   -0.49
+  ],
+  "slot": [
+   0.45,
+   0.05
+  ],
+  "color": "#2E4952"
+ },
+ "screws_top": {
+  "x": 1.85,
+  "z": 0.75,
+  "r": 0.07,
+  "color": "#44626C"
+ },
+ "tri_budget": 3000
+}

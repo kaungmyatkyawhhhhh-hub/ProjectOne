@@ -387,3 +387,28 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - Test: forced a breakdown in the middle of the storm, and the goal stayed on "Answer the phone!".
   - The early tutorial (battery → delivery → wheel) was replayed and checked: one step at a time, no jumps, no phone.
 - Saved v99, not published.
+
+## Update 14 Dec: hands-on repairs, Tester clips, wire kit from a sheet, v101-v111 (Claude)
+- **Tester art (v101):** Blender Tester from its own sheets (`Fix a Bot - Art/Tester/`, asset 121647826828906). The old Part is an invisible hitbox, the meshes sit in `Tester.Art`. Old copy: `ServerStorage.RemodelBackup.TesterOld`.
+- **Clip the cables first (v103, owner: "it connects to nothing and it still runs?"):** `ServerScriptService.TesterClamps`. Grab the red clip, clip it on the red post on the loader, same for black; the Test only runs with both on. The clips go back on their hooks after the test.
+- **Real cable physics (owner: "realistic physics"):** `StarterPlayerScripts.CableRope` draws every Beam tagged `RopeCable` as a client verlet rope. Beam attributes: RopeLength, RopeWidth, and ClampKey (Tester only). Rope pieces use the `WireKit.CableSeg` mesh.
+- **Three new hands-on repairs (owner: "wheels and battery is so boring", "use mechanics from popular games"):** `ServerScriptService.RepairRigs`, used by `RepairQueue` (`NEW_FAULTS`).
+  - **Bolts** (from fix 1): tap each sticking-out bolt to spin it in.
+  - **Wires** (from fix 4): plug each colour into its jack (Among Us wiring). A wrong jack zaps.
+  - **Wash** (from fix 7): hold the click and sweep the jet over the mud (PowerWash).
+  - All three were played to the end in Play: paid, graded, and the bot drives out.
+- **Wire kit v2 (owner: "always use the skill roblox-3d-model-from-sheet, so redo ur wire model"):**
+  - Made from the ChatGPT exploded sheet `WireKit/sheet_exploded_v1.png` (Gemini's image limit was used up).
+  - Pipeline: `trace.py` → `trace.json`, then `build_spec.json`, then `build_wirekit_v2.py` (lathes straight from the traced outlines), then `gate_v2.py`.
+  - Gate (`gate/`):
+    - Silhouettes: boot 0.957, relief 0.916, pin 0.941, jack top 0.951, grommet 0.938.
+    - Red collar region: 0.864.
+    - Backfaces: none.
+    - 1,518 triangles in all.
+  - Asset 125241125557889 is in `ReplicatedStorage.WireKit`. v1 is in `ServerStorage.RemodelBackup.WireKitV1`.
+- **Wash click bug found and fixed (AimInteraction `uiTookClick`):** once the Dispatch phone screen had shown, every mouse click came back "processed", so world clicks did nothing.
+  - Now a click only belongs to the UI when a button, text box or active frame is under the cursor (the camera is LockFirstPerson).
+  - Tested with a real held click: the jet sprays and the mud washes off.
+- Also fixed: CableRope crashed on a cable whose ends were gone.
+- Seed removed. Saved v111, not published.
+- **Not done:** the bolts rig and the Tester clamps are still code-built parts. They should get the sheet pipeline next, like the wire kit.

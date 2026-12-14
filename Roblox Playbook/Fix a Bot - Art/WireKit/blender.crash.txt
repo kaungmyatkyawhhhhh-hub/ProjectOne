@@ -1,0 +1,82 @@
+
+# backtrace
+Exception Record:
+
+ExceptionCode         : Microsoft C++ Exception (0xe06d7363)
+Exception Address     : 0x00007FFBA87656CA
+Exception Module      : KERNELBASE.dll
+Exception Flags       : 0x00000081
+Exception Parameters  : 0x4
+	Parameters[0] : 0x0000000019930520
+	Parameters[1] : 0x00000004BBBFF950
+	Parameters[2] : 0x00007FF7F42D8F88
+	Parameters[3] : 0x00007FF7EE4E0000
+
+
+Stack trace:
+KERNELBASE.dll      :0x00007FFBA8765640  RaiseException
+VCRUNTIME140.dll    :0x00007FFB8CB952C7  Symbols not available
+
+
+Loaded Modules :
+0x00007FF7EE4E0000 5.2.2.0              blender.exe
+0x00007FFBAB250000 10.0.26100.10248     ntdll.dll  
+0x00007FFBA9B20000 10.0.26100.10248     KERNEL32.DLL  
+0x00007FFBA86A0000 10.0.26100.10248     KERNELBASE.dll  
+0x00007FFBA42D0000 10.0.26100.10248     apphelp.dll  
+0x00007FFBAA580000 10.0.26100.10248     SHELL32.dll  
+0x00007FFB9BDE0000                      blender_cpu_check.dll  
+0x00007FFBA8490000 10.0.26100.10248     msvcp_win.dll  
+0x00007FFB90A10000 2022.3.0.0           tbbmalloc.dll  
+0x00007FFBA8C40000 10.0.26100.10248     ucrtbase.dll  
+0x00007FFBA9930000 10.0.26100.10248     USER32.dll  
+0x00007FFBA8670000 10.0.26100.10248     win32u.dll  
+0x00007FFBA9900000 10.0.26100.8328      GDI32.dll  
+0x00007FFBA8540000 10.0.26100.10248     gdi32full.dll  
+0x00007FFB8CB90000 14.44.35211.0        VCRUNTIME140.dll  
+0x00007FFB9BD50000 14.44.35211.0        VCRUNTIME140_1.dll  
+0x00007FFBA90A0000 10.0.26100.10248     ole32.dll  
+0x00007FFBAA190000 10.0.26100.10248     combase.dll  
+0x00007FFBA9530000 10.0.26100.10248     RPCRT4.dll  
+0x00007FFB9BD00000 2022.3.0.0           tbbmalloc_proxy.dll  
+0x00007FFB41FC0000                      gmp-10.dll  
+0x00007FFBAB030000 10.0.26100.10248     SHLWAPI.dll  
+0x00007FFB788A0000 14.44.35211.0        MSVCP140.dll  
+0x00007FFB41990000 3.1.13.0             OpenImageIO_Util.dll  
+0x00007FFBA92C0000 10.0.26100.10068     ADVAPI32.dll  
+0x00007FFB78750000 2022.3.0.0           tbb12.dll  
+0x00007FFBA9840000 7.0.26100.10248      msvcrt.dll  
+0x00007FFBA8EF0000 10.0.26100.10248     sechost.dll  
+0x00007FFB1EAD0000 13.0.0.0             openvdb.dll  
+0x00007FFBAA090000 10.0.26100.10248     shcore.dll  
+0x00007FFBA9450000 10.0.26100.9974      OLEAUT32.dll  
+0x00007FFBAAF10000 10.0.26100.9818      IMM32.dll  
+0x00007FFBA5720000 10.0.26100.9818      dbghelp.dll  
+0x00007FFBA1570000 10.0.26100.1150      VERSION.dll  
+0x00007FFB8ACE0000 6.10.26100.10248     COMCTL32.dll  
+0x00007FFB73260000                      Imath.dll  
+0x00007FFB752F0000                      epoxy-0.dll  
+0x00007FFBA5C20000 10.0.26100.10248     dxgi.dll  
+0x00007FFB21190000 60.26.100.0          avutil-60.dll  
+0x00007FFB00050000 62.12.100.0          avformat-62.dll  
+0x00007FFBA8AB0000 10.0.26100.10248     CRYPT32.dll  
+0x00007FFAAC120000 62.28.100.0          avcodec-62.dll  
+0x00007FFB89410000 62.3.100.0           avdevice-62.dll  
+0x00007FFBAAE80000 10.0.26100.10248     WS2_32.dll  
+0x00007FFAEFD20000 3.13.13150.1013      python313.dll  
+0x00007FFAF5B80000                      OpenColorIO_2_5.dll  
+0x00007FFB442E0000 1.39.4.0             MaterialXCore.dll  
+0x00007FFB87690000 1.39.4.0             MaterialXFormat.dll  
+0x00007FFAEA370000                      shaderc_shared.dll  
+0x00007FFB738D0000 1.4.341.0            vulkan-1.dll  
+0x00007FFB028C0000 9.5.100.0            swscale-9.dll  
+0x00007FFA842D0000                      usd_ms.dll  
+0x00007FFB40BF0000                      OpenEXR.dll  
+0x00007FFB7F620000                      Iex.dll  
+0x00007FFAFC190000 1.23.1.0             OpenAL32.dll  
+0x00007FFB7F430000 2.5.0.0              OpenImageDenoise.dll  
+0x00007FFAE3920000 3.1.13.0             OpenImageIO.dll  
+0x00007FFBA4570000 10.0.26100.10068     dwmapi.dll  
+0x00007FFB8D0F0000 10.0.26100.9974      MPR.dll  
+
+# Python backtrace
