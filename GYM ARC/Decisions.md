@@ -5862,3 +5862,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Where:** Town.MembersGym, Town.VipGym, Gym.ClubLobby, Config.Town; old rooms: ServerStorage.OldClubRooms_14Dec.
   - **Checked:** MapAudit clean; not Play-tested.
   - **Don't:** put the clubs back at the front; crowd the open strip by each door.
+
+- 14 Dec (replan 5d, Claude on autopilot): the late-night look keeps overall exposure (owner 13 Nov: dark = sleepy) and gets its mood from a warm 3000K grade, warm light pools and a night sky inside the hall; interior Christmas = one tree + one light run, auto-removed 27 Dec 00:00 UTC by XmasInteriorEnd (the Winter Yard goes with the next update); main-hall music = chill lo-fi, Pro shares the Starter list. VIP pass text = "VIP gym in every world (x1.2 on your strength)".
