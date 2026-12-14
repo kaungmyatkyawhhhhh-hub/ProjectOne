@@ -356,3 +356,19 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - The real first-person camera sits at root + (0, 1.5, 0.5).
   - Hiding the upper arms in first person made the forearms look like stumps, so the full arms stay visible.
 - Saved v93, not published.
+
+## Update 14 Dec: hands hold the part, not the forearms, v95 (Claude)
+- **Owner's report:** "it looks like we are holding item with the side of our fore arms and not our hand".
+- **Forearms:**
+  - `CarryPose` now turns the elbows back out: `ElbowOut` = 0.8 × the shoulder's inward turn.
+  - The forearms run almost straight ahead: 9° inward, before about 40°.
+- **New `ReplicatedStorage.HoldSpot`:**
+  - It puts the wide side of a part across, and places the part forward so its back half sits in the hands. The hands are at UpperTorso (0, 1.05, -1.6) and the part's back face goes 0.15 behind the hand centre.
+  - RepairQueue, ArmJob and BeltJob all use `HoldSpot.cframe(part, torso)`.
+  - The tutorial battery / drive in `AimInteraction` uses the same rule.
+- **Bug found while testing:** in first person, Roblox hides everything inside your own character, so the welded shelf spares, gears and belt parts were **invisible to the person holding them**. `CarryPose` now un-hides them (LTM 0), like the arms.
+- **Play test:**
+  - Shelf battery: both hands hold its ends and the battery icon is visible.
+  - Shelf wheel: face-on, with a hand on each side.
+  - Tutorial battery: its back half is in the hands.
+- Saved v95, not published.
