@@ -86,3 +86,11 @@ Owner playtest: after "leave the machine" the line said "Keep training to fill y
 - Fix: `PlayerData.SetTutorialStep` also accepts `Onboarding.NextStep(current, growthSpurts)` (4 -> 14, and 14 -> Done once Growth Spurt 1 is in).
 - Calm-pass bugs from the same run, fixed in `Theme.SetPiece`: StatsClient:123 (Physique body card had no Sheen gradient on calm surfaces, script crashed) and AdventClient ("Enabled is not a valid member of Frame Day7.Sheen": a screen's own Frame named Sheen was taken for the gradient). Every surface now keeps a UIGradient Sheen (plain white on calm surfaces); only a UIGradient counts.
 - Test: fresh save, bench, leave: the card shows top right, the line names the muscles, the tutorial finishes at Growth Spurt 1. Open MUSCLES (Physique) and the Christmas calendar: no errors.
+
+## v3774-3775: height bar removed, tutorial says each thing once
+- Owner: "remove this thing completely, its from an removed system" (the bottom-centre HEIGHT 4'0" / NEXT 4'4" / "38% to Growth Spurt 1" bar). `GrowthBarClient` moved, disabled, to `ServerStorage.Removed_GrowthBar14Dec`. The "1.12x strength 2.25x cash" text on top of it is in NO script (searched every container): if it still shows, it is not from our code (a plugin or a Studio overlay).
+- Owner: "why does it keep repeating ... almost every line" (leave the bench, tap the card, back on the bench, then what the card means):
+  - `TutorialClient.setLine`: each line shows in the band once; same words again (back on a machine) don't bring it back; the 10 s reminder (`lineAgain`) is off. GO button and arrow still lead.
+  - GrowthSpurt1 line names the card "(top right)" only the first time and changes only when the needed muscles change. It also reads "NEEDS LEGS" now (the card writes it in capitals, so the old check fell to "Keep training...").
+  - `GuideClient.free` and `TourClient` wait for the whole tutorial (`UIBus.TutorialRunning`), including the open last step, so no guide or window tour explains the card after the tutorial already did.
+- Test: fresh save to the end of the tutorial: no bottom height bar; each line once; no guide or tour pop-up before Growth Spurt 1.
