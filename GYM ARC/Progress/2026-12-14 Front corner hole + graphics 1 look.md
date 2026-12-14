@@ -31,3 +31,7 @@ The first fill (warm 235,214,188) read brighter but turned the black machines mu
 - Hall night outdoor fill on low end: 110,110,116.
 - **New: on low end only, the gym floors get a step lighter.** That's parts with MaterialVariant GA_GymFloorTile plus the ZoneMats, ×1.3 +0.03, with the original kept in the `MobileFloor` attribute. With no lamp pools, the near-black floor and the black machines merged; this made the biggest difference. PC keeps the matte black floor.
 - Scripts run only in Play, so these were tested by applying the same values in Edit at graphics 1. Edit lighting and floor colours were restored after.
+
+## PR Bell doorway unblocked (owner: "this thing is blocking the pathways")
+- Two mirror panels and a poster from the old Starter west wall (x -43.9, `StarterGym.WallDecor`) were still standing in the hall-link opening (z -53..-27) under the PR Bell, after that wall was opened.
+- Moved to `ServerStorage.HallLinkDecor14Dec_Stored`, each with StoredFrom/StoredWhy attributes. The mirror and poster still on solid wall (z -23.6 / -20) stay.
