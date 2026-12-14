@@ -1,3 +1,4 @@
+Holder: replan-build (Study clips go: 25 spurts, 6 roaming bosses, FutureWorlds) | Since: 2026-12-14 UTC | Status: WORKING | Studio place 80031260599632, saving after each step
 Holder: outdated-7ft-cleanup | Since: 2026-12-14 UTC | Status: DONE | Saved v3810 (7'0" -> 6'0" text + comments, alter tips removed), Edit, Test* clear, FreshPlayer true, all scripts compile, not published | lock free
 ---
 tags: [gymarc, founder]
