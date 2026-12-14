@@ -202,3 +202,12 @@ Desk simulation of the current Studio scripts and the proposed Storm Dispatch fl
 3. Carry the Storm Dispatch choice from the 2D card to one labeled lever, then show its consequence in the world.
 
 Use a blind PC and touch playtest. For each step record the first click, whether the player found the next action without coaching, and what they thought would happen. Watch for pauses spent searching or doing nothing. Long play should come from making decisions and seeing results.
+
+## Update 14 Dec: Big Garage chapter step 1, v72 (Claude)
+Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMart items after the rain kit (ShopComputer ITEMS fastlift/paint/helper2, saved as data.fastlift/paint/helper2; RepairQueue.setUpgrades):
+- Fast lift $1,200: the line moves 2x faster, fixes +20%; a yellow lift plate with black edges appears under the pad.
+- Paint booth $2,600: fixes +25%; a blue arch with paint lamps on the exit path, and bots driving through come out with a colour shine + sparkles.
+- Second helper $3,600 (needs the helper): an orange second drone, the drones take turns, help comes after 10 s idle instead of 20; fixes +20%.
+- Buy order (goal line, guide arrow, orange callout): helper, fast lift, turbo, paint, second helper. BotMart is now a scrolling 2-wide list of 7 cards and jumps to the next card. The "8 s" delivery text was fixed to 3 s.
+- Play test: all three ordered and opened; pay per fix $60 → $108; a real 2-star fix paid $119 and the bot was painted 1.2 s later; the helper drones fixed 12 bots while idle; no new errors. Seed removed, saved v72. Not published.
+- Placeholders (art pass): lift plate, paint arch, drone 2. The arch stands over the edge of the Service 02 floor (no collision).
