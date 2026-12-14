@@ -331,3 +331,28 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - Shelf battery and wheel: the hands close in on the part.
   - Putting a part back: the arms drop and hide again.
   - No errors. Saved v91, not published.
+
+## Update 14 Dec: body bends with the camera, v93 (Claude)
+- **Owner's ask:** "my character bends when i move my camera up and down so that my hands also move together".
+- **`CarryPose` now also bends the body with the camera's up/down angle (pitch, max ±70°):**
+  - It turns the **Waist** and **Neck** joints all the time.
+  - While holding, the arms take an extra share, so the hands and the part follow your look.
+- **Bend shares**, tuned in Play by measuring where the held part sits in the view. Each is a fraction of the camera angle; script attributes with the same names override them live:
+
+  | Joint | Looking down | Looking up |
+  |---|---|---|
+  | Waist | 0.65 | 0.1 |
+  | Arms | 1.15 | 0.6 |
+  | Neck | 0.35 | 0.35 |
+
+  - Looking down, the part stays about 10-15° below the view centre.
+  - Looking up, it sinks to the bottom of the view. Following fully filled the screen with the battery.
+- **Other players see the bend:**
+  - New `ServerScriptService.LookPitch` makes the `ReplicatedStorage.LookPitch` RemoteEvent.
+  - The client sends its pitch at most about every 0.12 s, only when it changed by more than 2°.
+  - The server checks it and sets the player attribute `LookPitch`, and every client bends that character.
+- **Tutorial battery:** it now takes the UpperTorso's rotation, so it tilts with the bend.
+- **Test notes:**
+  - The real first-person camera sits at root + (0, 1.5, 0.5).
+  - Hiding the upper arms in first person made the forearms look like stumps, so the full arms stay visible.
+- Saved v93, not published.
