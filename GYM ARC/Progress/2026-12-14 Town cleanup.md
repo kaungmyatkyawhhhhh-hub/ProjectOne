@@ -60,3 +60,41 @@ Owner correction (14 Dec): after step 7 (FutureWorlds stored) the map wasn't fin
 - Most of the west park sits behind the VIP wing in shot 3. It shows from the street but not from that camera.
 - The Winter Yard's snow hills (east of x -110) were kept on purpose as Christmas content.
 - Undo: delete `Town.LotFill` and `Town.SkatePark.BeachExtension`, and put the `TownLeftovers14Dec` items back where their `StoredFrom` attribute says. The terrain changes have no automatic undo.
+
+## Part 2: owner's town requests (relayed by the replan session), saved v3838
+The owner's words:
+1. "just connect those 2 skateparks together, its supose to be one skatepark but a big one, u can move that little wooden house too"
+2. "put the gym arc runway closer to the skatepark"
+3. "continue the road near posing show too cuz it got blocked off by sand"
+4. "the cars are on the pavements"
+
+**What changed**
+- **One big skate park** (x -164..44, z 170..256):
+  - The old park's east fence (16 pieces) is stored in TownLeftovers14Dec.
+  - The old slab is cloned across the beach half (`SkatePark.SlabBeach`, same top y 0.3). The beach-half props are raised onto it.
+  - The new north half has a second bowl, a funbox, quarter pipes at both ends, two rails, a ledge, lamps and benches.
+  - One beach-side fence line runs at z 256.
+  - The sauna hut moved off the park to the open sand at x ~150.
+- **Runway** moved 42 studs west (x 92..132 to 50..90), right beside the park. The code that uses its position moved with it (backups are in `Replan_Before14Dec`):
+  - `Config.Town.Stage` centre X 112 to 70;
+  - the posing-stage boardwalk entries;
+  - the GoTo fallback (70, 0, 178);
+  - `Config.Town.SkatePark`, set to the merged box.
+- **Beach Road:** the sand terrain lay up to 2 studs over the road and both sidewalks from x 95 to 214. It is cleared, so the road runs through to the east edge again.
+- **Cars off the pavements:**
+  - The beach car park's bays reached over the side street's sidewalk (z 88..92). I rebuilt it inside the lot (z 92..145): bays at z 100 and 128 with a drive aisle between, lamps in the aisle, and the planter and bench row at z 140.
+  - The terrain over that side street is cleared too.
+  - The town has no other car models.
+- **West park:** half of it sat past the town wall (`Town.Bounds` MinX -176). I rebuilt it between the wall and the club wing, with the walk at x ~-165.
+- **Skating in the new lots:** `Town.IsOutdoors` no longer excludes the stored Golden Era and Gem Mine gym boxes, so skating works in the new car parks.
+- **MapAudit:** BeachExtension and WestPark are clean. BeachCarPark only reports the cars on their bays, which is intended.
+
+![[Art/TownFill/shots/After_5_OneSkatePark.jpg]]
+![[Art/TownFill/shots/After_6_TopDown.jpg]]
+
+## Arm-wrestle walk check (asked by the replan session after the hall layout)
+- **The problem:** `StoryClient.walkToStage` walks you to the stage for at most 5 s at WalkSpeed 16, which is about 80 studs. The farthest machine rows (x ~151, z -28..-83) are 146–162 studs from the stage spot, and the hall's west and front edges are 85–88 studs. From the far rows you stopped ~70 studs short. That is outside the server's `WRESTLE_RANGE` of 40 around the stage spot and around the boss (+8), so ARM WRESTLE silently did nothing.
+- **The fix:** the 5 s cap stays. If you are still more than 8 studs away at the end, you step straight to your side of his table (a client PivotTo) before the match is asked for.
+- **Backup:** `Replan_Before14Dec.StoryClient_WalkSnap`.
+- **Not done:** I did not line up the hall pendants and Pro lamps. The main hall is under the machines-one-design lock now.
+- Not Play-tested.
