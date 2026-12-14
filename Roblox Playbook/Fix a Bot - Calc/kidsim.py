@@ -92,6 +92,27 @@ def v55(steps):
     return out
 
 
+def v58(steps):
+    """v58: wheel job opens by itself 1.5 s after the payout (no ticket click), 'Dead battery! Grab the
+    new one', wheel slot outline (already in v55, sim was stale), builder 7.5 s -> 3.7 s, dock goal says
+    'Move the dot onto the target' and the arrow points only at the right trim button."""
+    out = []
+    for s in v55(steps):
+        name = s[0]
+        if name == "open wheel job":
+            s = (name, 0, 1.5, ("new", 0), 0.0, "next job opens by itself")
+        elif name == "pick battery":
+            s = (name, s[1], s[2], s[3], .08, "'Dead battery! Grab the new one', green battery")
+        elif name == "fit wheel":
+            s = (name, s[1], s[2], s[3], .08, "pulsing see-through wheel in the slot")
+        elif name == "watch builder":
+            s = (name, s[1], 3.7, s[3], s[4], s[5])
+        elif name == "trim":
+            s = (name, s[1], s[2], s[3], .10, "'Move the dot onto the target', arrow on one button")
+        out.append(s)
+    return out
+
+
 # after the rain kit: (cash earned since the rain kit, reward kind, seconds spent on it)
 # helper bot $900, turbo $1,800 (both via computer + delivery box), rival passes by lifetime cash
 LADDER = [(900, "tier", 20), (2700, "tier", 20)]

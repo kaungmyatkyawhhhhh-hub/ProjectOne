@@ -85,3 +85,19 @@ Size and spacing check (tired kids, 16 s, at 10 min):
 - A big moment every 2 fixes: 26%.
 
 **What it says:** the unlocks help kids who get bored of repeats (+5 points at 5 min) but don't change the normal case. Normal kids who reach the queue already stay. The earlier "$100 = 20%" sweep counted each unlock as a big moment, and a pop alone is smaller. The biggest lever is still the first 3 minutes: the wheel job, picking the battery, fitting the wheel.
+
+## v58 run (14 Dec): the early quit spots
+Changes:
+1. The wheel job opens by itself 1.5 s after the first payout (no ticket click).
+2. The goal reads "Dead battery! Grab the new one" (was "Swap it").
+3. The builder takes 3.7 s instead of 7.5 s.
+4. Dock: the goal says "Move the dot onto the target", and the arrow points only at the button that helps.
+5. The wheel slot outline was already in v55; the sim had it wrong.
+
+| Patience | v57 at 60 s / 3 min / 10 min | v58 |
+|---|---|---|
+| 7 s | 32% / 15% / 15% | 44% / 18% / 18% |
+| 11 s | 60% / 41% / 41% | 66% / 45% / 45% |
+| 16 s | 82% / 66% / 66% | 86% / 71% / 71% |
+
+Quit spots now (11 s): walk to the computer 5.1%, test lift 3.9%, delivery wait 3.8%, wet trial 3.4%, pick battery 3.4%.
