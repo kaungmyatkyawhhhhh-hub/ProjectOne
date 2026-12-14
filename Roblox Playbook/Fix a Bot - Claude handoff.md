@@ -227,3 +227,12 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Controller: allowed/target/matches/act for arm_*, `armJob` forward-declared. Goal "Fix the stuck arm!" until the first arm job is done. Aim: within 18 studs of the bay (or holding a gear) the arrow points at the arm job; the first time it also sends the kid there from anywhere.
 - Play test: pull → grab → fit worked, paid $216, the next bot came in Stuck; no errors. Saved v75. Not published.
 - Placeholders: arm, claw, gears, rack.
+
+## Update 14 Dec: Big Garage chapter step 4, v78 (Claude) — chapter 2 plan built
+- **Buy list:** `ReplicatedStorage.Ladder` (shared by server and computer screen) has 10 items that unlock with the Big Garage: gear press $5k, bigger lift $6.5k, charging wall $8k, arm bench $9.5k, pro paint $11.5k, drone boost $14k, crane $17k, neon sign $20k, night shift $24k, robot washer $28k. Effects multiply: `line` (pay per fix, both lines + arm job), `big` (giant jobs, BigJob.setPayMult), `routes` (FleetTrial.setRouteMult), `offline` (WorkshopProgress.settle). Drone boost halves helper/drone-line wait.
+- **Room props** (`ServerScriptService.LadderProps`, rebuilt on each purchase): press, arm bench, chargers on the back wall, striped base under the giant lift, crane over the giant bot, flames on the paint booths, moon lamp over the Big Garage door, wash arch on the drone line exit, neon sign with the player's name ("RONGSHOP'S BIG GARAGE").
+- **Factory teaser:** a closed building right of the Big Garage (shutter, red lock light, smokestacks, "🔒 FACTORY" sign). Builders page shows "Factory $60,000 · Coming in the next update", button "🔒 Coming soon". Not buyable.
+- **Rivals:** Cog City $25k, Titan Tech $45k, Robo Kings $75k, Omega Works $120k (lifetime earnings).
+- Computer: 17 cards in the BotMart list; goal line, auto-open and arrow follow the list in order.
+- Play test: all 10 bought and opened; pay per fix $108 → $235; giant job $300 → $635; offline routes 20 runs → $1,244 + $1,521 (2x night shift etc., matches the math); rejoin restores all props; no errors. Fixed in test: the giant job screen kept the old price (BigJob.refresh), the Factory sign faced the wall. Saved v78. Not published.
+- Placeholders: all new props and the Factory (art pass).
