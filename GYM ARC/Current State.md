@@ -1,3 +1,5 @@
+- 14 Dec, v3811-v3818 (REPLAN BUILD): 25 spurts to 7'0, 6 bosses on GS1-25 with one strength multiplier, alters off (rewards on spurts, old saves migrated), strongest lifter statue removed, one arm-wrestle stage + 6 roaming bosses with NEXT BOSS / BEATEN / GS tags, Beach / Powerlifting / Strongman / Golden Era / Gem Mine stored in ServerStorage.FutureWorlds (tutorial no longer goes to the Beach). Not published, not Play-tested. [[Progress/2026-12-14 Replan build]]
+
 - 14 Dec, v3796 (ONE BIG GYM): Starter + Pro are one hall named GYM ARC, machines grouped by type, all open from the start. Story/guide texts still say Pro Gym. Not Play-tested by Claude.
 
 - 14 Dec, v3794: Starter<->Powerlifting link is now 28 wide (racks moved, column removed). Owner wants ONE big gym like Silver's instead of linked rooms: plan in the one-gym study note. Not Play-tested.

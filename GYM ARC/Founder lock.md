@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: replan-build (Study clips go: 25 spurts, 6 roaming bosses, FutureWorlds) | Since: 2026-12-14 UTC | Status: WORKING | Studio place 80031260599632, saving after each step
+Holder: replan-build (Study clips go: 25 spurts, 6 roaming bosses, FutureWorlds) | Since: 2026-12-14 UTC | Status: DONE | Saved v3811-v3818 (last v3818), Edit, Test* clear, FreshPlayer true, all scripts compile, not Play-tested, not published | lock free
 Holder: outdated-7ft-cleanup | Since: 2026-12-14 UTC | Status: DONE | Saved v3810 (7'0" -> 6'0" text + comments, alter tips removed), Edit, Test* clear, FreshPlayer true, all scripts compile, not published | lock free
 Holder: body-r15-hookup (v9: overlay fit fixed, NPC/trainer stages) | Since: 2026-12-14 UTC | Status: DONE | Saved v3809, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v8: trainer clothes) | Since: 2026-12-14 UTC | Status: DONE | Saved v3807, Edit, compiles, not Play-tested, not published | lock free

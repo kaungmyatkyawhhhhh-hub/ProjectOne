@@ -5830,3 +5830,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Where:** [[2026-12-14 Progression replan]] "The look of World 1".
   - **Checked:** plan only.
   - **Don't:** bring back white walls, yellow floor lines, green zones, toy-bright plates or the red neon accent line (it replaces that part of the 14 Dec map-style guide).
+
+- 2026-12-14 **Replan built (v3811-v3818)** and **strongest lifter statue removed** (owner: "remove strongest lifter statue").
+  - **Decision:** bosses roam as gym regulars (BossRoam) and fight at ONE stage (Benny's old table by the spawn); the next boss waits at the stage on your screen. Other places stored in ServerStorage.FutureWorlds; the main gym's west doorway closed. Tutorial Beach steps auto-finish.
+  - **Where:** [[Progress/2026-12-14 Replan build]].
+  - **Checked:** compile only, not Play-tested.
+  - **Don't:** bring the statue back without the owner; put the stored places back in World 1.
