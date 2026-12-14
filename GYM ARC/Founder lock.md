@@ -1,6 +1,7 @@
 ---
 tags: [gymarc, founder]
 ---
+Holder: map-one-style | Since: 2026-12-14 01:20 UTC | Status: WORKING | Doing: map one style (charcoal + red neon, UI palette) zone by zone + lighting
 # Founder lock
 Holder: gui-consistency | Since: 2026-12-14 UTC | Status: DONE | Saved v3780 (cone trees + Sled Pull removed, real plate renders in Coach Dex), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: remove plate swap to cylinders + FOV after growth) | Since: 2026-12-14 UTC | Status: DONE | Saved v3776 (plate stand-ins removed: MobilePerfClient + PlateClient far/loading cylinders; FlexMoment FOV restore), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
