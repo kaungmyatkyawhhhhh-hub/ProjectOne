@@ -211,3 +211,11 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Buy order (goal line, guide arrow, orange callout): helper, fast lift, turbo, paint, second helper. BotMart is now a scrolling 2-wide list of 7 cards and jumps to the next card. The "8 s" delivery text was fixed to 3 s.
 - Play test: all three ordered and opened; pay per fix $60 → $108; a real 2-star fix paid $119 and the bot was painted 1.2 s later; the helper drones fixed 12 bots while idle; no new errors. Seed removed, saved v72. Not published.
 - Placeholders (art pass): lift plate, paint arch, drone 2. The arch stands over the edge of the Service 02 floor (no collision).
+
+## Update 14 Dec: Big Garage chapter step 2, v74 (Claude)
+- **Big Garage $5,500** on the computer's Builders page (shown after the small shop, needs the rain kit). The builder walks to the small shop's side wall, hammers 3 times, the wall disappears and the new room opens. The shop sign says "FIX A BOT / BIG GARAGE".
+- New model `RepairWorkshop.BigGarageAnnex` (20 x 32 room right of the small shop, Edit x 33-53; hidden with Layout* attributes like SmallShopAnnex). WorkshopProperty.applyBig / isBig; workshop attribute BigGarage; saved as data.bigGarage (also bigBuilderHired while the builder works).
+- **Drone line** in the new room: a second RepairQueue in auto mode (`RepairQueue2`, opts {worktop, name, auto}). Its own two drones fix a bot every 15 s and pay half a fix (with all step 1 items: $54 per bot = about $216/min). Lift plate and paint arch appear there too. Customer kinds follow the main line.
+- Goal line: after the second helper it says "Fix bots · Big garage $X", then "Hire a builder!" (the computer opens on walk-up, on the Builders page).
+- Play test: hire → room open in 4.5 s, 3 bots waiting, 2 fixes in 32 s, pay $108 on both lines; the save holds bigGarage and a rejoin restores the room and line; no new errors. Seed removed, saved v74. Not published.
+- The big empty front half of the room is for step 3 (stuck-arms job). Placeholders: the room itself (copied annex parts), the sign.
