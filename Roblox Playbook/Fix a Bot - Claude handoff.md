@@ -298,3 +298,17 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
   - Pay per fix $352 → $840, giant job $953 → $1,498, belt bot $1,056 → $5,267, all matching the math. No errors.
   - Saved v86, not published.
 - **Next:** step 4, re-run the kid sims on the Factory chapter. All placeholders (art pass).
+
+## Update 14 Dec: click-to-walk + held parts, v89 (Claude)
+- **Owner's report:** "it says fix but idk how to fix", and you couldn't tell a battery or wheel was being held.
+- **Clicking from far away:**
+  - Cause: a click on the arrow's target from more than 9 studs away did nothing.
+  - Fix in `AimInteraction`: `resolve(..., allowFar)` + `activate` walk the character there with `Humanoid:MoveTo`, then do the action after `MoveToFinished`.
+  - The action has to wait for the walk to end, because a grab fired mid-run was rejected by the server's 9-stud check.
+- **Holding parts:**
+  - Tutorial battery and spare drive: they now sit at `root * (0, 0.6, -2.1)` with a green Highlight `HeldGlow`. Before, they floated at the mouse pointer.
+  - RepairQueue spares, ArmJob gear and BeltJob parts: now welded to the UpperTorso 1.3-1.4 studs in front, with a green glow. Before, they hung off the right hand.
+- **Play test:**
+  - Clicking the battery from 15 studs: the character walks over and picks it up. The battery is clearly in front of you, and fitting still works.
+  - Shelf wheel: held 1.4 studs in front, glowing.
+  - No errors. Saved v89, not published.
