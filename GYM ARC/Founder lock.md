@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lift-presentation (part 2: aura LOOKS by roll tier + lift VFX cleanup; Shared.VFX.AuraVFX/AuraPrestige/LiftFX + MachineClient VFX calls only; Edit previews on temp rigs, no Play, no Config.Auras, no map) | Since: 2026-12-14 12:24 UTC | Status: WORKING
 Holder: hall-ambience (main hall ambient sound: murmur bed + gym one-shots; NEW Config.HallAmbience + HallAmbienceClient, Config.Sounds Amb* entries, Audio Duck/Muffle +Ambience; no map) | Since: 2026-12-14 12:13 UTC | Status: WORKING
 Holder: aura-roll (auras -> tiered RNG roll: Config.Auras, AuraService, new AuraRoll config/client, Store/Items aura lists; no map, no VFX art) | Since: 2026-12-14 12:40 UTC | Status: WORKING
 Holder: blocky-r15-muscles (stock Roblox Blocky R15 body + muscles, no custom hands/feet, lift clipping; StageBodyClient/MuscleClient/body meshes + Config.Body only, no map, no lift camera/HUD) | Since: 2026-12-14 UTC | Status: WORKING
