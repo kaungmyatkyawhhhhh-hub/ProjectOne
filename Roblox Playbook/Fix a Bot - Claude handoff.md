@@ -219,3 +219,11 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Goal line: after the second helper it says "Fix bots · Big garage $X", then "Hire a builder!" (the computer opens on walk-up, on the Builders page).
 - Play test: hire → room open in 4.5 s, 3 bots waiting, 2 fixes in 32 s, pay $108 on both lines; the save holds bigGarage and a rejoin restores the room and line; no new errors. Seed removed, saved v74. Not published.
 - The big empty front half of the room is for step 3 (stuck-arms job). Placeholders: the room itself (copied annex parts), the sign.
+
+## Update 14 Dec: Big Garage chapter step 3, v75 (Claude)
+- **Stuck-arms job** (new ModuleScript `ServerScriptService.ArmJob`, folder `RepairWorkshop.ArmJob`) in the front half of the Big Garage, right side (Edit x 47, z 7; gear rack by the side wall).
+- A bot rolls in with a yellow arm stuck straight up, glowing red and smoking, with a red gear at the shoulder. 1) Click the arm (`arm_pull`): it swings down and the broken gear pops out onto the floor. 2) Grab a gear from the green rack (`arm_grab`): carried in hand, a green ghost gear shows at the shoulder. 3) Click the shoulder (`arm_fit`): the arm waves twice, "+$X" pops up, the bot drives out the front, the next one rolls in. No text to read.
+- Pay = 2 line fixes (2 x RepairQueue Pay; $216 with all step 1 items). About the same per minute as the line: it's a new thing to do, not a better one.
+- Controller: allowed/target/matches/act for arm_*, `armJob` forward-declared. Goal "Fix the stuck arm!" until the first arm job is done. Aim: within 18 studs of the bay (or holding a gear) the arrow points at the arm job; the first time it also sends the kid there from anywhere.
+- Play test: pull → grab → fit worked, paid $216, the next bot came in Stuck; no errors. Saved v75. Not published.
+- Placeholders: arm, claw, gears, rack.
