@@ -182,3 +182,16 @@ Owner: "map so bad rn. everything is messy" + "does the current textures like fl
   - back-hall side chest "BUILT THROUGH DISCIPLINE" above the #1/#2 podiums (74635361837918);
   - 4 VIP prints (back double biceps, most muscular, deadlift, OHP) on the walnut band, with frame, gold lip and picture lights (100449917992771, 133377492466989, 124820258369517, 121418784735742).
 - Not done: the T93 monogram and the T17/T18 crests (the VIP crest exists); the Gemini refine pass; a Play-mode check under runtime lighting.
+
+## After v3923: floors to the lighting guide, gym-bro nods; the account is MODERATED (15 Dec)
+- Floors moved to the lighting session's Silver's guide: walkways GA_PorcelainTile at an effective #55524D, the 4 ZoneMats and the dumbbell mat on GA_GuideRubberCrumb #666058. Not saved.
+- Gym-bro nods (Workspace.Gym.Facility.GymBroNods, text SurfaceGuis, no images). Not saved.
+  - "WE'RE ALL GONNA MAKE IT" on the west wall band above the mural;
+  - "NEVER SKIP LEG DAY" on the west band at z -59.5;
+  - "MIRIN'?" between the VIP prints;
+  - floor stencils "DO YOU EVEN LIFT?" (entrance) and "CHALK ZONE" (power platforms).
+- Parody posters made in ChatGPT (`Art/Murals/poster_*.png`: PUMPIN' STEEL / ZAZZ / METROFLEKS / BARRY WHEELZ).
+  - 3 uploaded (78245921554696, 111115647010142, 94339640315936). The 4th upload returned **HTTP 403 "User is moderated"**, and Studio then disconnected (the place unloaded).
+  - Upload stopped; none of these posters are placed.
+  - Suspects: shirtless / thong bodybuilder images (ZAZZ, PUMPIN' STEEL) or the VIP prints.
+- **Do not upload anything else until the owner checks the account's moderation notice.**
