@@ -26,20 +26,31 @@ def rot(r):
     return (Rz @ Ry @ Rx).T
 
 
-def egg(name, ids, c, h, p=2.3, k=0.035, r=(0, 0, 0), mirror=True):
+def sdist(L, H, p, tp, side):
+    """superellipsoid distance in local coords L (3,...); tp = (a, b, t): half-size of axis a scaled by
+    1 + t * (local axis b / H[b]) -> triangles/wedges (exploded sheet: lat, traps)."""
+    Hs = [np.full(L[0].shape, H[i]) for i in range(3)]
+    if tp:
+        ax, bx, t = tp
+        drv = np.clip(L[bx] / H[bx] * (side if bx == 0 else 1), -1, 1)
+        Hs[ax] = H[ax] * np.maximum(1 + t * drv, .12)
+    n = (np.abs(L[0] / Hs[0]) ** p + np.abs(L[1] / Hs[1]) ** p + np.abs(L[2] / Hs[2]) ** p) ** (1 / p)
+    return (n - 1) * H.min()
+
+
+def egg(name, ids, c, h, p=2.3, k=0.035, r=(0, 0, 0), mirror=True, tp=None):
     """superellipsoid muscle mass; k = smooth-min radius (small = crisp overlap crease)."""
     s = float(np.mean([SIZE.get(i, 1.0) for i in ids]))
     for side in ((1, -1) if mirror else (1,)):
         C = np.array(c, float) * [side, 1, 1]; H = np.array(h, float) * s
         R = rot((r[0], -r[1], -r[2]) if side < 0 else r)
-        MASSES.append((f'{name}_{"L" if side > 0 else "R"}' if mirror else name, ids, C, H, p, R))
-        ext = np.abs(np.linalg.inv(R)) @ H
+        MASSES.append((f'{name}_{"L" if side > 0 else "R"}' if mirror else name, ids, C, H, p, R, tp, side))
+        ext = np.abs(np.linalg.inv(R)) @ (H * (1 + (abs(tp[2]) if tp else 0)))
         lo, hi = C - ext - k - 2 * VOX, C + ext + k + 2 * VOX
         sl = [slice(*np.clip(np.searchsorted(g, [l, u]), 0, len(g))) for g, l, u in zip((gx, gy, gz), lo, hi)]
         X, Y, Z = np.meshgrid(gx[sl[0]] - C[0], gy[sl[1]] - C[1], gz[sl[2]] - C[2], indexing='ij')
         L = np.einsum('ij,jxyz->ixyz', R, np.stack([X, Y, Z]))
-        n = (np.abs(L[0] / H[0]) ** p + np.abs(L[1] / H[1]) ** p + np.abs(L[2] / H[2]) ** p) ** (1 / p)
-        d = ((n - 1) * H.min()).astype(np.float32)
+        d = sdist(L, H, p, tp, side).astype(np.float32)
         f = FIELD[sl[0], sl[1], sl[2]]
         hh = np.clip(0.5 + 0.5 * (f - d) / k, 0, 1)
         FIELD[sl[0], sl[1], sl[2]] = f * (1 - hh) + d * hh - k * hh * (1 - hh)
@@ -52,8 +63,8 @@ egg('Pelvis', ['Glutes'], (0, .1, 4.5), (1.8, 1.15, .62), 2.8, .25, mirror=False
 egg('Neck', ['Traps'], (0, .3, 9.4), (.75, .6, .65), 2.4, .2, mirror=False)
 # ---- traps: rise to the ears, diamond down the back ----
 egg('TrapUpper', ['Traps'], (1.15, .45, 9.25), (1.45, .95, .62), 2.3, .14, (0, -14, 0))
-egg('TrapMid', ['Traps', 'Rhomboids'], (.6, 1.2, 8.35), (.8, .55, 1.1), 2.3, .07, (0, -12, 0))
-egg('TrapLower', ['Traps'], (.45, 1.1, 7.1), (.58, .4, .95), 2.3, .08, (0, -18, 0))
+egg('TrapMid', ['Traps', 'Rhomboids'], (.6, 1.4, 8.3), (.8, .38, 1.15), 2.6, .06, (0, 6, 0), tp=(0, 2, .3))   # flat diamond half
+egg('TrapLower', ['Traps'], (.38, 1.3, 6.8), (.48, .32, 1.05), 2.6, .06, (0, 8, 0), tp=(0, 2, .45))   # triangle pointing down
 # ---- chest: two shields that overhang the abs ----
 egg('PecUpper', ['UpperChest'], (1.25, -1.05, 8.4), (1.3, .72, .65), 2.3, .08, (0, 8, 0))
 egg('Pec', ['MidChest'], (1.35, -1.2, 7.8), (1.42, .8, 1.08), 2.25, .05, (0, -6, 0))
@@ -64,10 +75,11 @@ egg('Oblique', ['Obliques'], (1.3, -.3, 5.6), (.45, .85, .8), 2.5, .12, (0, 10, 
 for i, z in enumerate((7.05, 6.65, 6.25)):
     egg(f'Serratus{i}', ['Obliques'], (1.75 - .1 * i, -.6, z), (.3, .38, .2), 2.4, .06, (0, 20, 0))
 # ---- back ----
-egg('Lat', ['Lats'], (1.85, .7, 7.0), (1.0, .75, 1.5), 2.3, .08, (0, 24, 0))
-egg('Infraspinatus', ['Rhomboids', 'RearDelts'], (1.35, 1.15, 8.15), (.75, .45, .62), 2.3, .04)
-egg('TeresMajor', ['Lats'], (2.0, .95, 7.65), (.6, .45, .4), 2.3, .04, (0, 15, 0))
-egg('Erector', ['LowerBack'], (.45, .88, 5.7), (.4, .38, 1.15), 2.4, .06)
+egg('Lat', ['Lats'], (1.85, .72, 6.7), (.72, .5, 1.25), 2.5, .07, (0, 12, 0), tp=(0, 2, .5))   # triangle: wide under armpit, point at waist   # long fan armpit -> waist
+egg('LatLower', ['Lats'], (1.25, .95, 5.95), (.5, .34, .85), 2.5, .08, (0, 18, 0))
+egg('Infraspinatus', ['Rhomboids', 'RearDelts'], (1.6, 1.22, 7.9), (.75, .36, .55), 2.5, .04, (0, -25, 0))
+egg('TeresMajor', ['Lats'], (2.05, 1.05, 7.55), (.65, .34, .34), 2.5, .04, (0, 30, 0))
+egg('Erector', ['LowerBack'], (.42, 1.0, 5.7), (.36, .32, 1.3), 2.6, .05)
 # ---- delts: three boulders ----
 egg('DeltSide', ['SideDelts'], (2.95, .05, 8.6), (1.1, 1.0, 1.0), 2.3, .05)
 egg('DeltFront', ['FrontDelts'], (2.4, -.75, 8.45), (.9, .65, .92), 2.3, .05, (0, -10, 0))
@@ -88,14 +100,15 @@ egg('Glute', ['Glutes'], (.85, .95, 4.35), (.9, .65, .75), 2.3, .05)
 egg('ThighCore', ['Quads', 'Hamstrings'], (1.2, 0, 3.6), (1.12, 1.05, 1.1), 2.5, .2)
 egg('VastusLat', ['Quads'], (1.85, -.15, 3.4), (.62, .88, 1.0), 2.3, .07, (0, 6, 0))
 egg('RectusFem', ['Quads'], (1.2, -.6, 3.65), (.68, .58, 1.05), 2.3, .07)
-egg('VastusMed', ['Quads'], (.72, -.45, 2.95), (.48, .52, .55), 2.3, .04)
-egg('Adductor', ['Quads'], (.55, .1, 3.75), (.45, .6, .8), 2.4, .1)
-egg('Hamstring', ['Hamstrings'], (1.25, .62, 3.45), (.9, .62, .95), 2.3, .05)
+egg('VastusMed', ['Quads'], (.72, -.45, 2.95), (.5, .52, .6), 2.3, .04, tp=(0, 2, -.6))   # teardrop: fat at the knee
+egg('Adductor', ['Quads'], (.55, .1, 3.75), (.45, .6, .8), 2.4, .1, tp=(0, 2, .7))
+egg('BicepsFemoris', ['Hamstrings'], (1.62, .72, 3.4), (.5, .5, 1.12), 2.4, .05, (0, 6, 0))
+egg('Semitendinosus', ['Hamstrings'], (.9, .72, 3.4), (.48, .5, 1.1), 2.4, .05, (0, -4, 0))
 egg('Knee', ['Quads'], (1.22, -.1, 2.5), (.92, .88, .45), 2.8, .2)
 # ---- calves ----
 egg('ShinCore', ['Calves'], (1.22, 0, 1.45), (.9, .82, .95), 2.6, .2)
-egg('GastrocLat', ['Calves'], (1.8, .35, 1.85), (.6, .62, .65), 2.3, .04)
-egg('GastrocMed', ['Calves'], (.75, .35, 1.85), (.62, .68, .7), 2.3, .04)
+egg('GastrocLat', ['Calves'], (1.72, .42, 1.95), (.5, .55, .78), 2.3, .04, (0, 8, 0))
+egg('GastrocMed', ['Calves'], (.8, .42, 1.95), (.56, .6, .82), 2.3, .04, (0, -8, 0))
 egg('Tibialis', ['Calves'], (1.45, -.55, 1.65), (.35, .35, .72), 2.4, .04)
 egg('Ankle', ['Calves'], (1.25, 0, .7), (.72, .72, .35), 2.8, .2)
 print('grid', nx, ny, nz, 'masses', len(MASSES))
@@ -123,7 +136,7 @@ for it in range(24):
         cav += np.einsum('ij,ij->i', x - v, vn) * (1.0 if it == 3 else .6 if it == 9 else .35)
 cav = np.clip(cav / 0.03, 0, 1) ** 1.2
 # 2) mass creases: two masses almost equally close (seams where eggs overlap)
-dm = np.stack([((np.abs((v - C) @ R.T / H) ** p).sum(1) ** (1 / p) - 1) * H.min() for _, _, C, H, p, R in MASSES], 1)
+dm = np.stack([sdist(((v - C) @ R.T).T, H, p, tp, sd) for _, _, C, H, p, R, tp, sd in MASSES], 1)
 ds = np.sort(dm, 1)
 crease = np.clip(1 - (ds[:, 1] - ds[:, 0]) / 0.12, 0, 1) ** 1.5
 owner = np.argmin(dm, 1)
@@ -131,7 +144,7 @@ owner = np.argmin(dm, 1)
 belly = np.clip(-ds[:, 0] / 0.25, 0, 1)
 # 4) fibres: soft stripes across each mass's short axis, faint
 fib = np.zeros(n)
-for i, (_, _, C, H, p, R) in enumerate(MASSES):
+for i, (_, _, C, H, p, R, tp, sd) in enumerate(MASSES):
     m = owner == i
     if not m.any(): continue
     L = (v[m] - C) @ R.T
