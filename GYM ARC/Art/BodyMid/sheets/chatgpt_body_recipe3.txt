@@ -1,0 +1,454 @@
+Continuing from triceps, and I’m treating your message as a text-only continuation request. You also included an image-generation prompt in the middle, but because you ended with “Text only”, I did not generate an image and instead continued the Blender recipe below.
+Remaining muscle table
+All sizes are in H = head width units, matching the earlier tables.
+MusclePrimitive shapeDimensions X/Y/ZCentre X/Y/ZTilt
+ForearmAsymmetric tapered pear1.48 / 1.40 / 1.652.18 / -0.02 / 4.00-5°
+Abs (whole six-pack mass)3 stacked rounded-rect pairs on one abdominal slab1.55 / 0.32 / 1.38 total visible block0.00 / -0.73 / 4.700°
+ObliquesCurved tapered wedge0.60 / 0.75 / 1.400.85 / -0.33 / 4.48+23°
+GlutesRounded squared egg1.25 / 1.20 / 1.000.68 / 0.53 / 3.400°
+Quads3-part front thigh group: central teardrop + outer sweep + inner teardrop1.55 / 1.25 / 1.95 total envelope0.82 / -0.24 / 2.62+6°
+HamstringsLong paired teardrops1.15 / 1.10 / 1.800.85 / 0.37 / 2.65+3°
+CalvesTwin tapered pears, blended into one calf mass1.45 / 1.05 / 1.42 total envelope0.80 / 0.15 / 1.150°
+Forearm
+ParameterValue
+Primary primitive6-ring tapered custom capsule / pear
+Width at wrist0.86 H
+Width at max bulge1.48 H
+Depth at max bulge1.40 H
+Height1.65 H
+Wrist-end flatten amount18%
+Elbow-end flatten amount12%
+Belly position62% up from wrist
+Radial outward bias+0.12 H
+Forward bias-0.04 H
+Forearm shape recipe
+The forearm should not be a stack of blobs. Build it as one single tapered form:
+Cross-section widths by height from wrist to elbow
+0%: 0.86 H
+20%: 1.08 H
+45%: 1.38 H
+65%: 1.48 H
+85%: 1.32 H
+100%: 0.94 H
+Cross-section depths
+0%: 0.78 H
+20%: 0.95 H
+45%: 1.25 H
+65%: 1.40 H
+85%: 1.24 H
+100%: 0.95 H
+Use slight asymmetry:
+outer side fuller by 8–10%
+inner side flatter by 6–8%
+This gives the clean “one big forearm mass” seen in the sheet.
+Abs
+ParameterValue
+Primitive6 beveled rounded-rect blocks on one underlying slab
+Whole visible six-pack width1.55 H
+Whole visible six-pack height1.38 H
+Block depth projection0.18–0.24 H beyond ab wall
+Vertical centreZ = 4.70
+Upper row centreZ = 5.10
+Mid row centreZ = 4.68
+Lower row centreZ = 4.25
+Horizontal half-spacing from centre line0.24 H
+Row gap0.07 H visible
+Centre-line gap0.04 H visible
+Individual ab block size
+RowWidthDepthHeight
+Upper0.73 H0.60 H0.50 H
+Middle0.72 H0.60 H0.48 H
+Lower0.65 H0.55 H0.45 H
+Ab notes
+Do not treat abs as six separate free-floating beans.
+They sit on a single abdominal wall slab:
+slab width: 1.70 H
+slab height: 1.55 H
+slab depth: 0.22 H
+Each ab block should sink into that slab by 35–45% of its depth so it feels attached, not pasted on.
+Corner roundness:
+bevel radius: 0.08–0.11 H
+Obliques
+ParameterValue
+PrimitiveCurved tapered wedge
+Width0.60 H
+Depth0.75 H
+Height1.40 H
+Centre(0.85, -0.33, 4.48)
+Tilt+23°
+Twist10° inward toward lower pelvis
+Rib-side thickness0.42 H
+Pelvis-side thickness0.30 H
+Oblique role
+These are important for the hourglass / V-taper transition.
+They should:
+start just under lower chest / serratus
+taper into pelvis
+remain visible from front and side
+create a pinched waist
+They should overlap into the core by 40–50% of their depth.
+Glutes
+ParameterValue
+PrimitiveRounded squared egg
+Width1.25 H
+Depth1.20 H
+Height1.00 H
+Centre(0.68, 0.53, 3.40)
+Overlap into pelvis core0.32 H
+Visible centre crease0.04–0.06 H
+Lower glute fold depth0.05–0.08 H
+Glute notes
+The glutes should not look like two perfect spheres.
+Shape them as:
+wider near top
+slightly tapering near bottom
+flatter near inner seam
+fuller toward outer rear quadrant
+From side view, the glute should project behind pelvis by 0.42–0.52 H.
+Quads
+Treat quads as one grouped front-thigh mass built from three major forms:
+Quad components
+ComponentPrimitiveDimensions X/Y/ZCentre X/Y/ZTilt
+Central quadLong tapered teardrop0.95 / 1.30 / 1.850.70 / -0.35 / 2.68+5°
+Outer quadCurved elongated egg0.95 / 1.20 / 1.801.12 / -0.15 / 2.75+12°
+Inner quadShort teardrop0.60 / 0.80 / 0.800.48 / -0.30 / 2.05-10°
+Quad blend targets
+central ↔ outer overlap: 38%
+central ↔ inner overlap: 30%
+all quad forms into thigh core: 40–48%
+Quad silhouette
+The final outer contour should:
+bow outward strongly at upper-middle thigh
+tighten near knee
+preserve a distinct inner-thigh taper
+The current Blender build likely makes the knee region too bulky.
+Keep visible knee transition envelope to approx:
+width: 0.82 H
+depth: 0.62 H
+height: 0.50 H
+Hamstrings
+ParameterValue
+PrimitiveLong paired teardrops
+Width1.15 H
+Depth1.10 H
+Height1.80 H
+Centre(0.85, 0.37, 2.65)
+Tilt+3°
+Top fullness100%
+Bottom fullness68%
+Inward taper14%
+Hamstring notes
+These should read as a rear-thigh curtain:
+full high under glutes
+narrowing toward knee
+softer division than quads
+Visible separation between left/right hamstrings should be subtle:
+centre valley depth: 0.03–0.05 H
+Do not carve them like two balloons.
+Calves
+Use two heads, but they must read as one main calf mass.
+ComponentPrimitiveDimensions X/Y/ZCentre X/Y/ZTilt
+Inner calfTapered pear0.85 / 1.05 / 1.400.57 / 0.15 / 1.15-5°
+Outer calfTapered pear0.85 / 1.00 / 1.351.03 / 0.12 / 1.13+5°
+Calf envelope
+Height from ankleCombined width
+0%0.85 H
+25%1.10 H
+50%1.45 H
+70%1.55 H
+90%1.25 H
+100%0.90 H
+Calf notes
+The main difference from your build:
+maximum volume should sit in upper-middle calf
+ankle region must narrow clearly
+back view should show a shallow central groove
+side view should show a strong rear bulge and thinner shin front
+Exact crease / blending method for a Python-scripted, headless Blender build
+Since you are building this procedurally and without hand sculpting, I would not rely on manual sculpt tools at all. I would use a controlled mesh-generation pipeline.
+Recommended pipeline
+For each side of the body:
+Generate core body meshes
+Generate custom muscle primitives, not UV spheres
+Convert each muscle primitive to clean quad-ish mesh
+Boolean union only within local groups
+Voxel remesh per local group, not whole body
+Apply Corrective Smooth
+Apply Weighted Normal
+Add supporting crease geometry by procedural inward cuts / shrink regions
+Merge final groups to body
+Final light remesh or quad remesh if needed
+Decimate only at the very end, lightly
+Grouping rule
+Do not merge the entire body into one voxel remesh pass.
+Use these local groups:
+GroupMuscles included
+Chest groupupper chest + mid chest
+Shoulder groupfront delt + side delt + rear delt + traps
+Arm upper groupbiceps + triceps
+Forearm groupforearm only
+Ab groupsix abs + abdominal slab
+Side torso groupobliques + serratus + visible lat edge
+Back upper grouplats + rhomboids + traps
+Lower back grouplower back only
+Glute groupglutes
+Quad groupcentral/outer/inner quad
+Ham grouphamstrings
+Calf groupinner + outer calf
+This preserves readable anatomy.
+Mesh construction method for each muscle primitive
+Best primitive base
+Instead of ellipsoids, use one of these:
+rounded cube (good for abs, chest blocks)
+capsule / UV sphere stretched and custom ring-scaled (good for arms, calves)
+lathed teardrop profile or manually built 8-ring mesh (good for quads, delts)
+beveled wedge (good for obliques, traps)
+Minimum procedural mesh resolution
+For each muscle before modifiers:
+radial segments: 16
+vertical rings: 8 for short muscles
+vertical rings: 12 for long muscles
+use quads where possible
+Shape deformation by scripted ring scaling
+For each primitive:
+create ring list along local Z
+scale X and Y per ring using predefined curve arrays
+shift selected rings in local X/Y for asymmetry
+flatten attachment rings by multiplying one axis by 0.82–0.92
+This is better than starting from ellipsoids.
+Procedural blending / crease recipe
+Option A — best headless method
+For each local group:
+Join local group meshes
+Add Voxel Remesh modifier
+voxel size:
+blockout: 0.035
+detail pass: 0.014
+final pass: 0.009
+adaptivity: 0
+smooth normals: on
+Add Smooth modifier
+factor: 0.18
+iterations: 8
+Add Corrective Smooth
+factor: 0.22
+iterations: 6
+only smooth: off
+scale: 1.0
+Add Subdivision Surface
+viewport: 1
+render: 2
+Add Weighted Normal
+keep sharp: on
+weight: 50
+Shade smooth
+This gets the clay blending.
+How to restore creases after blending
+The remesh pass will soften too much unless you reintroduce valleys.
+Do this procedurally:
+Method
+For each intended crease:
+Define a curve path or polyline in body space
+Find vertices within a falloff radius of that path
+Push vertices inward along averaged surface normal or along a fixed crease direction
+Apply 2-pass smoothing to surrounding shoulder region but not the centre of crease
+Good starting values
+CreaseRadiusMax inward offset
+Chest centre line0.10 H0.10 H
+Under chest0.16 H0.08 H
+Shoulder-arm separation0.14 H0.07 H
+Ab row separations0.08 H0.05 H
+Ab centre line0.05 H0.06 H
+Quad groove0.12 H0.04 H
+Calf split0.10 H0.03 H
+Spine groove0.08 H0.05 H
+Glute split0.08 H0.04 H
+Use a smooth falloff like:
+𝑜
+𝑓
+𝑓
+𝑠
+𝑒
+𝑡
+=
+𝑑
+𝑚
+𝑎
+𝑥
+(
+1
+−
+(
+𝑟
+/
+𝑅
+)
+2
+)
+2
+offset=d
+max
+​
+(1−(r/R)
+2
+)
+2
+for vertices where 
+𝑟
+<
+𝑅
+r<R.
+That gives a soft, sculpted crease instead of a cut.
+Alternative non-voxel method (cleaner for production)
+If you want more control than remeshing:
+Keep muscles as separate meshes
+Use Surface Deform or Shrinkwrap onto a core body
+For overlap, allow penetration between muscle meshes
+Create a final “skin shell” by:
+duplicating the core body
+adding Shrinkwrap to muscles
+then Smooth, Corrective Smooth, and Subdivision
+Use procedural crease masks to indent the shell
+This gives the best “skin over forms” result, but it is more code.
+If you want the exact look of the sheet, this method is closer than raw voxel fusion.
+Modifier stack I recommend per final body
+For the final visible body mesh:
+Mirror
+Subdivision Surface
+level 1 viewport
+level 2 render
+Corrective Smooth
+factor 0.18
+iterations 4
+Weighted Normal
+Triangulate (export stage only)
+Decimate (if needed)
+collapse ratio only enough to hit target, usually 0.82–0.92
+do not aggressively decimate before final silhouette approval
+If you use a remeshed body as source, swap the order to:
+Mirror
+Remesh / Voxel Remesh
+Smooth
+Corrective Smooth
+Subdivision
+Weighted Normal
+Triangulate
+Decimate
+Material numbers
+Skin / clay material
+Use Principled BSDF
+SettingValue
+Base Color#E5B08D
+Subsurface0.00
+Metallic0.00
+Specular IOR Level0.22
+Roughness0.78
+Sheen0.00
+Coat0.00
+Coat Roughness0.03
+Transmission0.00
+Emission0.00
+Normalnone
+Bumpnone
+Optional slight colour variation:
+multiply base colour by a very low-scale noise
+strength only 0.015–0.025
+almost invisible
+But honestly, for this style, flat clean colour is better.
+Shorts material
+SettingValue
+Base Color#4B4947
+Metallic0.00
+Specular IOR Level0.20
+Roughness0.82
+Sheen0.00
+Coat0.00
+No fabric normal map needed.
+Lighting numbers
+Your 3 sun lights are part of the problem.
+Use large area lights for soft studio form reading.
+Scene settings
+SettingValue
+EngineCycles
+Samples128
+DenoiseOn
+Color ManagementAgX
+LookMedium Low Contrast
+Exposure0.0
+Gamma1.0
+World Color#6E6E6E
+World Strength0.35
+Lights
+Assuming Stage 5/6 character centred near origin and around 8–9 units tall:
+Key light
+SettingValue
+TypeArea
+Position(-6, -8, 11)
+Rotation target(0, 0, 4.5)
+Size7.0 × 7.0
+Power1800 W
+Colorwhite
+Fill light
+SettingValue
+TypeArea
+Position(6, -7, 8)
+Rotation target(0, 0, 4.5)
+Size7.0 × 7.0
+Power1200 W
+Colorwhite
+Top / rear light
+SettingValue
+TypeArea
+Position(0, 4, 12)
+Rotation target(0, 0, 4.5)
+Size6.0 × 6.0
+Power800 W
+Colorwhite
+Front softbox
+SettingValue
+TypeArea
+Position(0, -9, 4.5)
+Rotation target(0, 0, 4.5)
+Size6.0 × 4.0
+Power450 W
+Colorwhite
+This front softbox is what stops the heavy black hollows under chest and arms.
+Camera numbers
+SettingValue
+Camera TypeOrthographic
+Front camera position(0, -20, 3.95)
+Side camera position(20, 0, 3.95)
+Back camera position(0, 20, 3.95)
+Target(0, 0, 3.95)
+Ortho Scale single character9.0
+For a six-figure line-up, you scale this up based on total composition width.
+Short practical recipe for your Python script
+If I had to rewrite your procedural system, I would do this:
+Build a neutral core body
+Generate custom muscle primitives from ring-scaled capsule / wedge / rounded-box templates
+Position each muscle with the coordinates above
+Mirror to other side
+Fuse only local groups
+Voxel remesh each group at 0.014
+Smooth + Corrective Smooth
+Reapply major crease indents by scripted falloff curves
+Merge groups to core body
+Global final smoothing pass, very light
+Apply clay material
+Render with 4 area lights, not suns
+Most important fixes if you only do five things
+Rebuild the chest as two dominant pecs, not stacked puffs
+Rebuild the forearm as one tapered mass
+Tighten the waist and widen the lats for a stronger V-taper
+Use local group remeshing instead of whole-body fusion
+Replace 3 suns with large area lights
+If you want, next I can turn all of this into a direct Blender Python layout spec with:
+a per-muscle JSON table
+primitive type
+dimensions
+transforms
+overlap depth
+and modifier settings ready to script.
+ChatGPT can make mistakes. Check important info.
+Latest response
+High
