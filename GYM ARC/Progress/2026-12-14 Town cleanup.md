@@ -98,3 +98,15 @@ The owner's words:
 - **Backup:** `Replan_Before14Dec.StoryClient_WalkSnap`.
 - **Not done:** I did not line up the hall pendants and Pro lamps. The main hall is under the machines-one-design lock now.
 - Not Play-tested.
+
+## Part 3: "the skatepark colors are different" (owner), saved v3842
+- **Cause:** the beach half used the late-night kit palette (charcoal ramps, black steel, black kit fence). The old half is light concrete (#A6A29A / #A8A49C), with graphite posts (#2B2C2F), slate lamp poles (#3E4247) and see-through mesh-panel fences with a top rail.
+- **Fix:**
+  - The beach half is recoloured to the old park's palette: ramps, bowls and ledges #A6A29A, rails and coping #C9CCD2, posts #2B2C2F, lamp poles #3E4247. Each changed part has a `Was14Dec` attribute.
+  - Its fence is rebuilt like the old one (`BeachExtension.ParkFence`: cloned FenceMesh panels and FencePosts every 4 studs, plus a graphite top rail), with a gap at z 198..216 toward the Runway.
+- **Divider rail:** the old dividing fence's top rail was baked into two merged meshes, `Remodel_mtown253` and `NorthExtension.FlatRail.Remodel_mtown255`.
+  - I cut it out: the meshes were read in Studio, the 14 + 24 divider faces dropped, and the rest rebuilt in Blender with their vertex colours (`Art/TownFill/SkateParkRails/`).
+  - The rebuilt meshes are uploaded as assets 116016594520295 and 133964690275158, applied to the same parts, and turned 180° to fix the import's flip. The probe vertex lands on its old spot (0.000 miss).
+  - The originals are in `TownLeftovers14Dec` (`*_WithDivider`). 5 leftover divider posts and panels are stored there too.
+- **Note:** the old rails are graphite in the mesh. They only look navy at night from the sky reflection.
+- **MapAudit:** BeachExtension clean.
