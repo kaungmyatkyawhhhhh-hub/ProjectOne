@@ -94,3 +94,12 @@ Owner playtest: after "leave the machine" the line said "Keep training to fill y
   - GrowthSpurt1 line names the card "(top right)" only the first time and changes only when the needed muscles change. It also reads "NEEDS LEGS" now (the card writes it in capitals, so the old check fell to "Keep training...").
   - `GuideClient.free` and `TourClient` wait for the whole tutorial (`UIBus.TutorialRunning`), including the open last step, so no guide or window tour explains the card after the tutorial already did.
 - Test: fresh save to the end of the tutorial: no bottom height bar; each line once; no guide or tour pop-up before Growth Spurt 1.
+
+## v3776: plate stand-ins removed completely, FOV after Growth Spurt
+Owner: "remove the plates becoming like this, because i found out that the muscles are the real problem of fps loss. remove that system completely, dont even leave a single bit" (far plates as blue discs) and "when i load the plates, all my plate stacks on my bar becomes white and merged, remove that system completely".
+- `MobilePerfClient`: the far plate / tire swap to plain cylinders (MobilePlateProxy / MobileTireProxy, 30 / 44 studs) and the hidden starter-rack plate faces are deleted. The rest (shadows, sign distance, particles, lights, MobileMicroDetail) stays.
+- `PlateClient`: the FAR / loading stand-in (one cylinder per side: "FarPlate" / "FarPlates") is deleted, with NEAR / NEAR_EXIT, the mesh-ready gate (meshReady / detailTemplates / detailReady) and the FarPlate pool. Every bar within 320 studs always draws its real plates. The starter plate meshes are still preloaded at join.
+- `PlateLook`: the FarPlate rim exception and comment removed. No FarPlate / proxy parts were left in the map.
+- Lesson: the FPS cost is the muscles, not plates (owner, 14 Dec). Don't bring back plate LOD.
+- `FlexMoment` (the flex shot after a Growth Spurt / Body Alter): owner "my fov changed after i growth spurt". FOV was left at the shot's 55. It now restores a sane FOV (the saved one if 65-80, else 70), and once more next frame.
+- Test: load plates on a bar and walk away: the stack stays real plates, never white or merged; far machines show real plates; grow a Growth Spurt: FOV is back to normal after the flex shot.

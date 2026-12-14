@@ -1,3 +1,5 @@
+- 14 Dec, v3776 (gui-consistency): plate stand-ins removed completely (MobilePerfClient far plate/tire cylinders, PlateClient far / loading merged cylinder); owner: FPS cost is the muscles, never bring back plate LOD. FOV restored after the post-grow flex shot. Not Play-tested by Claude.
+
 - 14 Dec, v3775 (gui-consistency): bottom height bar (GrowthBarClient) removed; tutorial lines show once (no 10 s repeats); guides and window tours wait for the whole tutorial. Not Play-tested by Claude.
 
 - 14 Dec, v3773 (gui-consistency): tutorial no longer stuck after the bench (server refused the StopBench -> GrowthSpurt1 jump, so the save stayed at step 4 and the goal card never showed); Physique + advent calendar errors from the calm pass fixed (Theme.SetPiece sheen). Not Play-tested by Claude.
