@@ -1,3 +1,5 @@
+- 14 Dec, v3863 (AURA ROLL): auras are now a tiered RNG roll (10 auras, Common 60% .. Mythic 0.5%, 1,000 coins/roll, 3 welcome + 1 per spurt free, pity 50/300); exclusives stay apart; 4 legacy auras are hidden unless owned. Robux products still need ids. Not Play-tested. [[2026-12-14 GYM ARC - Aura Roll (tiered RNG, exclusives apart)]]
+
 - 14 Dec evening, v3860 (BLOCKY R15 MUSCLES): bodies are now Roblox's own Blocky R15 (stock head/hands/feet/joints) with smooth muscle pads that grow every set; the old custom stage bodies are off (Config.Body.StageOverlay=false, BlockyPads=true). Pads flatten against benches/bars/racks each frame so lifts don't clip. Play-checked on PC (idle low/mid/max, bench, squat); phone layout not emulated. Not published. [[2026-12-14 GYM ARC - Blocky R15 muscle pads]]
 
 - 14 Dec evening, v3852: club rooms opened (glass band to the main gym, VIP street window, lit like the hall, THE CLUB sign); RECORD LIFT client disabled again (was re-enabled). Not Play-tested. [[Progress/2026-12-14 Club rooms opened + Record Lift off again]]

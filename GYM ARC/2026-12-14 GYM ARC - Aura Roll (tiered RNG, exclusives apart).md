@@ -95,5 +95,23 @@ Roller of random aura names (no near-miss tease) -> lands with a pop and a tier 
 - `ReplicatedStorage.Shared.Config.Monetization`: `AuraRolls3`, `AuraRolls10`, pass `LuckyAuras`, PaidRandom.
 - `StarterPlayerScripts.AuraRollClient` (window + reveal), `Shared.UI.UIBus.OpenAuraRoll`, `TitlesClient` (ITEMS > AURAS: ROLL button and tiles say ROLL, legacy hidden unless owned).
 
-## Status
-See the bottom of this note for what was saved and checked.
+## Status (14 Dec)
+- **Saved v3863** (TeamCreate save, NOT published). Every changed script compiles in Edit. The new modules load and RollPick works.
+- **Not Play-tested** (vault rule: no Play-tests here). The roll math was checked over 200k rolls in a server copy: 59.7 / 25.5 / 10.9 / 3.26 / 0.64%. With pity, Legendary+ comes about 3.3% of rolls and Mythic about 0.64%. Pity always hits by roll 50 (Legendary+) and roll 300 (Mythic).
+- **Looks:** lift-visuals' AuraVFX v7 reads `aura.tier` through `Auras.ByLook`. Every rolled aura's tier is now its roll tier (Common 1 ... Mythic 5); exclusives keep their own tiers. So the visual ladder (glow -> shell -> smoke -> ribbons + rim -> 3 ribbons + glints) follows the roll.
+
+### Owner: please test
+1. ITEMS > AURAS: legacy auras you don't own are gone. The top-right button says **Free roll x3** (or more if you have spurts).
+2. Press it. The window shows the 5 odds rows, the two pity bars, ROLL and ROLL x5.
+3. ROLL: names spin, land, then a card shows NEW! or +coins. A tap skips the spin. After 3 rolls the spin is half as long.
+4. ROLL x5: 5 cards, with the best one big in the middle. A Legendary or Mythic gets the wash and bursts; Mythic also gets the dark "Something rare is waking up..." beat first.
+5. A new, better aura is put on by itself. Then check the aura on your body.
+6. Grow a spurt: you get +1 free roll.
+7. With no coins: the window line says "Not enough coins".
+
+### Founder to-do
+- Create dev products **AuraRolls3** (49 R$) and **AuraRolls10** (149 R$), and the game pass **LuckyAuras** (199 R$). Paste their ids into `Config.Monetization`. The Robux row stays hidden until then.
+
+### Follow-ups (not done)
+- There is no AURAS roll entry in the Store yet (the roll opens from ITEMS > AURAS).
+- Free-roll notifications are muted (calm pass). Only the button text tells players about free rolls.
