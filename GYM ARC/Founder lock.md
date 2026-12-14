@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: hall-ambience v2 (owner: gym sounds come from real lifters: set-end sounds on NPC/player machines, NPC chatter, crowd-scaled murmur; HallAmbienceClient + Config.HallAmbience + Config.Sounds Amb* only; no map) | Since: 2026-12-14 15:03 UTC | Status: WORKING
+Holder: hall-ambience v2 (owner: gym sounds come from real lifters: set-end sounds on NPC/player machines, NPC chatter, crowd-scaled murmur; HallAmbienceClient + Config.HallAmbience + Config.Sounds Amb* only; no map) | Since: 2026-12-14 15:03 UTC | Status: DONE | Saved v3866, Edit, scripts compile, Studio Play checked (set-end sounds from NPC lifters, NPC chatter), not published | lock free
 Holder: blocky-r15-muscles round 3 (owner rejected pads: smooth BodyStagesR15 stages on body parts only, stock head/hands/feet; StageBodyClient, BlockyMuscleClient, Config.Body, BodyStagesR15 only, no map/HUD/lift camera) | Since: 2026-12-14 UTC | Status: WORKING
 Holder: blocky-r15-muscles round 2 (max bigger, leg/arm pad shapes; RS.BlockyMusclePads + BlockyMuscleClient only) | Since: 2026-12-14 UTC | Status: DONE | Saved v3864, Edit, 2 Play runs (lineup low/mid/max front+back, max bench), phone size not captured, not published | lock free
 Holder: lift-presentation (part 2: aura LOOKS by roll tier + lift VFX cleanup; Shared.VFX.AuraVFX/AuraPrestige/LiftFX + MachineClient VFX calls only; Edit previews on temp rigs, no Play, no Config.Auras, no map) | Since: 2026-12-14 12:24 UTC | Status: DONE | Saved v3862, Edit, Test* clear, FreshPlayer true, AuraVFX/LiftFX/MachineClient compile, Edit preview on temp rigs (removed), not Play-tested, not published | lock free

@@ -1,29 +1,35 @@
 -- Config.HallAmbience (14 Dec 2026, owner: Silver's Gym "sounds making the gym feel alive", "not the screaming sounds")
--- The main hall's ambience: a murmur bed + random one-shots placed at real machines (found by name, so it follows any
--- layout change). Sounds are Config.Sounds Amb* (our own: synth foley + Kokoro voices, vault GYM ARC/Audio/hall_ambience_2026-12-14),
--- all in the Ambience SoundGroup (Audio GROUP_VOLUME, follows the effects slider). Played by HallAmbienceClient.
+-- (14 Dec v2, owner: the clanks, dumbbells, barbell drops, cable stacks and treadmill "are from npcs and players that are
+-- lifting and exercising") every gym sound comes from someone actually training: when a lifter's set ends (an NPC
+-- regular or another player), their weight goes back down with the sound of that kind of machine; the spotter chatter
+-- comes from NPC regulars standing by someone lifting or chatting together; the murmur bed swells with how many people
+-- are in the hall. Nothing plays from an empty machine. Sounds: Config.Sounds Amb* (our own, vault
+-- GYM ARC/Audio/hall_ambience_2026-12-14), all in the Ambience SoundGroup. Played by HallAmbienceClient.
 local HallAmbience = {}
 
--- The hall (Starter + Pro = one room). Ambience runs while the camera is inside Area (padded) and stops outside.
+-- The hall (Starter + Pro = one room). Ambience runs while the camera is inside Area and stops outside.
 HallAmbience.Area = { min = Vector3.new(-45, -10, -95), max = Vector3.new(160, 45, 2) }
 HallAmbience.Folders = { "Gym.Machines", "ProGym.ProMachines", "ProGym.Machines" } -- under workspace
 
--- Two murmur loops cover the room (each its own random start, so they never phase)
+-- Murmur bed: two loops cover the room; volume = def volume x (Base + PerPerson x people in the hall), at most 1
 HallAmbience.Beds = { Vector3.new(8, 9, -55), Vector3.new(112, 9, -50) }
+HallAmbience.Crowd = { Base = 0.3, PerPerson = 0.07 }
 
--- Cardio: one quiet treadmill belt that someone else is running on (the treadmills' own loop is louder when used)
-HallAmbience.Treadmill = Vector3.new(75.5, 2, -13)
-
--- One-shots. match = machine-name patterns (lowercase) to pick a spot from; gap = seconds between plays (random);
--- the spot is skipped when any player stands within Clear studs (no phantom sounds on your own machine)
-HallAmbience.Clear = 9
-HallAmbience.Kinds = {
-	{ sound = "AmbPlateClank", gap = { 2.5, 6 }, match = { "squatrack", "deadlift", "barbellrow", "overheadpress", "flatbench", "inclinebench", "hipthrust" } },
-	{ sound = "AmbDumbbellRack", gap = { 3, 8 }, match = { "dumbbell" } },
-	{ sound = "AmbBarbellDrop", gap = { 9, 20 }, match = { "deadlift", "squatrack", "barbellrow" } },
-	{ sound = "AmbCableStack", gap = { 4, 9 }, match = { "tricep", "woodchop", "lateralraise", "reversefly", "bicepcurl", "legcurl", "legpress", "hacksquat", "shrugs", "calfraise", "pullup" } },
-	-- spotter / floor chatter: calm, never shouted
-	{ sound = "AmbChatter", gap = { 9, 20 }, match = { "" } },
+-- Set end: a lifter with at least MinReps reps and no new rep for SetGap seconds (or who steps off) puts the weight down.
+HallAmbience.SetGap = 2.6
+HallAmbience.MinReps = 3
+-- machine pose -> the sound of its weight going back (poses not listed make none: pull-up, dip, leg raise, crunch, run)
+HallAmbience.SetEnd = {
+	Deadlift = "AmbBarbellDrop", BarbellRow = "AmbBarbellDrop", -- bar set down on the rubber platform
+	Squat = "AmbPlateClank", BenchPress = "AmbPlateClank", InclinePress = "AmbPlateClank", OverheadPress = "AmbPlateClank",
+	HipThrust = "AmbPlateClank", Shrug = "AmbPlateClank", HackSquat = "AmbPlateClank", LegPress = "AmbPlateClank", -- racked, plates knock
+	DB_Curl = "AmbDumbbellRack", -- dumbbells back in the rack
+	TricepPushdown = "AmbCableStack", BicepCurl = "AmbCableStack", ReverseFly = "AmbCableStack", LateralRaise = "AmbCableStack",
+	LegCurl = "AmbCableStack", CalfRaise = "AmbCableStack", Woodchop = "AmbCableStack", -- the pin stack settles
 }
+
+-- Spotter / floor chatter from an NPC regular who stands near someone lifting (Near studs) or near another regular
+-- (Pair studs); calm, never shouted. Gap = seconds between lines (random).
+HallAmbience.Chatter = { Gap = { 9, 20 }, Near = 14, Pair = 6 }
 
 return HallAmbience

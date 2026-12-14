@@ -35,6 +35,9 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-14 roblox-game-sounds: owner correction: activity sounds only from real lifters/NPCs (set-end hooks), never phantom timers.
+- 2026-12-14 roblox-3d-model-from-sheet: muscle pads round 2: limb pads as ellipsoid bellies (not slabs, not spikes), back-loaded growth so max reads biggest, cloth brightness floor on black.
+- 2026-12-14 roblox-3d-model-from-sheet: muscle bodies = stock Blocky R15 + welded muscle pads + atlas, never whole custom body meshes (owner rejected custom hands/feet); per-frame contact flattening, skip hollow meshes whose box wraps the lifter.
 - 2026-12-14 roblox-game-sounds: room ambience recipe (Kokoro murmur bed, synth gym foley), Open Cloud audio upload through Studio MCP (no Chrome), Vorbis long-write crash, ambience levels.
 - 2026-12-14 roblox-3d-model-from-sheet: extensions copy the neighbouring area's palette (owner: skate park colours differed); cutting a piece out of a merged vertex-coloured mesh via EditableMesh -> Blender -> Open Cloud, 180° yaw fix.
 - 2026-11-30 roblox-ui-pro: bubbly pill buttons rejected (solid plates with 8 px corners and a hard lip instead); dialogues are glass too; compile patched modules before Play.

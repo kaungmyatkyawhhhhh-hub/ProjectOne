@@ -10,7 +10,6 @@ Owner, after a Silver's Gym video: "their sounds are so great too but not the sc
 | Layer | Config.Sounds | Where | How often | Source |
 |---|---|---|---|---|
 | Murmur bed (many calm voices blurred into the room + air/light hum) | AmbHallBed (137906976748700), loop 48 s | 2 emitters, (8,9,-55) and (112,9,-50), range 55/170 | always while in the hall | our own: 40 Kokoro-82M small-talk lines over 11 streams, low-passed 1.3 kHz so no word reads (Whisper reads nothing), circular reverb so the loop has no seam |
-| Far treadmill | AmbTreadmill (81851406992524, the 8 Dec belt loop) | (75.5,2,-13), range 5/35 | always | our own (8 Dec) |
 | Plate clanks while loading | AmbPlateClank x5 | squat racks, deadlifts, rows, presses, benches, hip thrust | every 2.5-6 s | our own synth (modal plate partials + transient, 2-3 hits) |
 | Dumbbell racking | AmbDumbbellRack x4 | dumbbell spots/racks | every 3-8 s | our own synth (rubber-head thud + steel cradle clack) |
 | Barbell set down on rubber | AmbBarbellDrop x4 | deadlifts, squat racks, rows | every 9-20 s | our own synth (deep thud, 2 bounces, sleeve ring) |
@@ -43,6 +42,17 @@ Uploads: Studio MCP open_cloud_invoke POST /assets/v1/assets as group 33151111 (
 | AmbTreadmill (average) | 98 | 0.16 -> 12 | same |
 
 One-shots are ~6-9 dB under your own rep clank at their nearest, then fade with distance. In 40 s of Play: 30 one-shots (11 plate, 8 dumbbell, 5 cable, 3 drop, 3 chatter), 11-93 studs from the camera: a busy gym at a chill level.
+
+
+## v2 (14 Dec, owner correction): sounds come from people training
+Owner: the plate clanks, dumbbells, barbell drops, cable stacks and treadmill "are from npcs and players that are lifting and exercising". v1 played them at random empty machines and ran a fake treadmill: **removed**.
+- **Set end** (HallAmbienceClient watches every hall machine's `Reps` attribute, which MachineService bumps for NPC regulars and players alike): a lifter with 3+ reps and no rep for 2.6 s, or who steps off, puts the weight down. The sound depends on the machine: deadlift/row = AmbBarbellDrop; squat, bench, incline, overhead press, hip thrust, shrugs, hack squat, leg press = AmbPlateClank; dumbbell spots = AmbDumbbellRack; stack/cable machines = AmbCableStack. Pull-up, dip, leg raise, crunch and treadmill = nothing new. Your own machine keeps MachineClient's sounds.
+- Every rep's clank (and the treadmill belt and steps) was already played for every lifter by MachineClient; unchanged.
+- **Chatter** comes from an NPC regular's head, only when he stands within 14 studs of someone lifting or within 6 of another regular (talking), every 9-20 s. Never from a player.
+- **Murmur bed** volume = 0.7 x (0.3 + 0.07 x people in the hall), so an empty hall is quiet and a full one buzzes.
+- Config.Sounds AmbTreadmill removed. Backup of v1: ServerStorage.SoundBackups.HallAmbience_v1.
+- Studio Play (v3866), 60 s with 5 NPCs on machines: 8 set-end plate clanks at the bench, squat rack and hack squat they were using; 2 chatter lines from Onyx beside a lifter; bed at 0.65 (12 people). No errors from these scripts.
+- How busy it sounds now depends on how many regulars are training. If the hall still feels empty, add NPC regulars or shorten their rests; don't add fake sounds.
 
 ## Status
 - Saved v3853 (install) and v3855 (levels). Studio Play checked: all 30 ids load, the loops start in the hall, one-shots fire at machines, no errors. Not published.
