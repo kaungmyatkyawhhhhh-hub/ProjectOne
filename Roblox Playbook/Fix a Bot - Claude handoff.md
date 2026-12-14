@@ -412,3 +412,14 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Also fixed: CableRope crashed on a cable whose ends were gone.
 - Seed removed. Saved v111, not published.
 - **Not done:** the bolts rig and the Tester clamps are still code-built parts. They should get the sheet pipeline next, like the wire kit.
+
+## Update 14 Dec: realism, real wheel and battery procedures, v113 (Claude)
+- Owner: "make our game has the highest realism" (like Build a REAL House / Ground UP! / Fix It Up!). Plan and next steps: [[2026-12-14 Fix a Bot - Realism plan]].
+- The repair queue's wheel and battery jobs are now real step-by-step procedures (`RepairRigs` Wheel / Battery):
+  - Wheel: lug nuts loosened on the ground, then the jack, the nuts into a tray, the wheel swap, lowering, and star-pattern tightening.
+  - Battery: black off first, strap, swap, red on first.
+  - Out-of-order clicks spark and cost the FIRST TRY tick.
+  - The Fast lift upgrade replaces the jack (fewer steps).
+- Both were played to the end in Play through the real remote (wrong-order tries included). Wheel: 2 stars after one wrong nut. Battery: paid, next bot rolled in. No errors.
+- Not verified: real mouse clicks on these two (the remote path was used), the phone view, and the helper-drone abort path.
+- Seed removed, saved v113, not published.
