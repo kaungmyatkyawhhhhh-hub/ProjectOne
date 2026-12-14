@@ -53,3 +53,27 @@ ChatGPT plan (my chat, Masterplan Rev02): [[2026-12-15 ChatGPT facility masterpl
 - Next, in this session: remodel every machine as a detailed Blender mesh (the owner asked for it after the layout).
 
 Screenshots: `GYM ARC/Screenshots/facility_2026-12-15/` (aerial_before, aerial_after, plan_top_roofs_hidden, entrance_view, boss_stages, arena, cardio_front, core_zone).
+
+
+## v3906: rebuilt to the ChatGPT plan + bug fixes (owner: "the layout rn is completely different from the chatgpt's one", "there is so many bugs")
+- **VIP and Members are now new glass-front rooms** at the back of the left wing, front wall at z -68:
+  - VIP is at x -160..-103.5, door at x -131, with 19 machines in 4 rows.
+  - Members is at x -103..-45, door at x -74, with 12 machines. Its east glass wall faces the showroom.
+  - The old room shells and DoorFrames, the Club lobby and the Club sign are stashed in `ServerStorage.Backup_Facility15Dec`.
+  - The Door, ExitSpot (z -61) and Zone parts moved, and `Config.Town` was updated. `Config.GymLighting` lists VIP and Members before Starter, because their Zones now sit inside the Starter Gym's Zone.
+- **Public machines are moved into the ChatGPT districts:**
+  - dumbbell rows and benches in the left wing;
+  - deadlift, overhead press and barbell row along z -23;
+  - 6 squat racks on the back wall at z -82.5;
+  - the cable/accessory row and the leg machines on the right side;
+  - pull-up bars, dips and crunch benches in the front-left strip;
+  - 7 treadmills behind the front glass on the right.
+- **Arena:** the stage and table are front-left at (-132, 7.5), and `Story.Stage` is now (-127, 0.95, 10.9). The ARENA sign hangs above it.
+- **Back wall:** both leaderboards and the PR bell now hang on the back wall behind the squat racks, at about x 58, 85 and 109.
+- **Bugs fixed:**
+  - the freestanding brick feature walls, the old Pro canopy, the OPEN 24/7 sign and the parapet are gone;
+  - 20 old front curtain mullions are stashed;
+  - the Starter west wall and the back hall west wall are stashed;
+  - snow terrain no longer pokes through the wing floor;
+  - the wing has one floor and ceiling, plus 20 LED bars with light pools.
+- **Not checked:** not Play-tested. Door locks, prompts and the arena flow are still unchecked. RestoreTemplates fails with the known StageMeshBackup error.

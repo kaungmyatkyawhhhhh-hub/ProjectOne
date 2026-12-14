@@ -5909,3 +5909,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Reason:** owner "start?" on the Silver's comparison plan.
 - **Rule learned:** Roblox Brick at #393B40 reads tan under warm wall washers; use ~#1B1C20.
 - 15 Dec: ONE FACILITY. The gym is one building to the owner's sketch. No Pro Gym: Machines.GymUnlock.Pro = 0, everyone uses the whole gym (owner). VIP and Members stay gated rooms where they are (ChatGPT's smaller slots didn't fit them). Centre path street door -> Winter Yard stays clear; arm-wrestle arena lives in the back-left hall; North Star right of the entrance; 2 boss stages on the back hall east wall. Machine remodel comes after the layout (owner).
+
+- 15 Dec: the owner said the facility was 'completely different from ChatGPT's' plan, so it was rebuilt to it. VIP and Members stay locked rooms (now at the back of the left wing, x -160..-45), and everything else is open to all players.
