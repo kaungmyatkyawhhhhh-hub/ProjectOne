@@ -3,7 +3,7 @@ tags: [gymarc, progression, design, plan, bosses, growth]
 created: 2026-12-14
 status: for owner approval
 ---
-# Progression replan: one gym, 9 bosses, 25 Growth Spurts (14 Dec 2026)
+# Progression replan: one gym, 6 roaming bosses, 25 Growth Spurts (14 Dec 2026)
 
 **Owner asked:** should there be one gym per world? Does that ruin the bosses? Is it 25 Growth Spurts now that alters are gone? Replan everything.
 
@@ -13,7 +13,7 @@ status: for owner approval
 
 ## The answer in four lines
 1. **Yes: one gym per world, plus that world's own Members gym and VIP gym.** World 1 = the GYM ARC main gym (Starter + Pro combined) + a new, bigger Members gym + a new, bigger VIP gym. Every other building leaves World 1.
-2. **The bosses stay.** They stop opening buildings. Each win gives a **bigger strength multiplier** (owner's idea, 14 Dec). They all fight at one boss corner inside the main gym.
+2. **Fewer bosses: 9 -> 6, one every 5 Growth Spurts, and they are living NPCs** that roam the main gym, train, flex and rest like Silver's Gym's big guys. Each win gives a **bigger strength multiplier** (owner, 14 Dec).
 3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 7'0".** Every alter reward moves to a Growth Spurt. (7'0" because every machine and lift pose was tuned for 4'0"-7'0" lifters.)
 4. **Do World 1 first** (before the Christmas ads). World 2 comes after, also as one gym.
 
@@ -59,14 +59,14 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 **Recommendation: B.** One world = **one main gym + its own Members gym + its own VIP gym + one boss ladder + one weight ladder + one body ladder.**
 - **World 1 = the GYM ARC main gym** (Starter + Pro combined, v3796) **+ a World 1 Members gym + a World 1 VIP gym.** Owner, 14 Dec: World 1's main gym is just Starter + Pro made into one; and "for every world there should be members and vip gym but not the same room as the one rn, like a bigger one".
 - Everything World 1 needs lives inside the main gym:
-  - **boss corner:** the 9 arm-wrestle tables (Q2);
+  - **the 6 bosses roam it** (Q2), plus **one arm-wrestle stage** where every boss fight happens;
   - **meet platform + PR bell** (from the Powerlifting room) in the west power zone, so the 10-minute meet still pulls everyone together;
 - **Members gym + VIP gym, rebuilt bigger, in every world:**
   - **New builds, not the old rooms** (Members today: 8 machines, VIP: 16). Each is a big gym of its own, opening straight off the main gym with a **glass front**, so everyone sees what the pass gets you (the best-converting look in the one-gym study). Breathable space, and the world's look with a richer finish (VIP richest: rarer = better-looking).
   - **Size target:** Members about half the main gym with every machine type once; VIP about the same size with every type twice, the best plates on show and its own posing spot. Layout table first, as every map change.
   - **Perk unchanged:** your best boost x1.10 (Members) / x1.20 (VIP) on their machines (`Members.Gains` / `VipGains`, `BestGymGains`), so pass value is unchanged. It multiplies your boss multiplier, so it stays worth it all game.
   - **One pass = every world's room:** a Members or VIP pass opens that gym in World 1 and in every later world. Buyers never pay again.
-  - Bosses, the meet and the boss corner stay in the main gym, so free and paid players still meet there.
+  - Bosses, the meet and the arm-wrestle stage stay in the main gym, so free and paid players still meet there.
 - Every other place is closed off from World 1 (kept in the place file, not deleted). Their multipliers move into the boss ladder (Q2):
 
 | Old place | New job | Why |
@@ -76,7 +76,7 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | Beach | closed; Gift Lift / Blizzard / posing run in the main gym | events shouldn't split 4-11 players |
 | Strongman Yard | closed; **World 2-3 seed** (strongman events later) | its stations are unique, not "a better gym" |
 | Golden Era | **World 2 seed** (reuse its build) | a whole themed gym ready for later |
-| Gem Mine | gem plates join the Plate Shop (Flint); the building = **World 3 seed** | the weights are the only unique thing a player trains for |
+| Gem Mine | gem plates join the Plate Shop (Onyx); the building = **World 3 seed** | the weights are the only unique thing a player trains for |
 
 - **No more machine swapping (owner, 14 Dec: "we can just give them more strength multiplier"):** today MachineService `bestMainVersion` swaps a machine to your best copy of that lift (Starter -> Pro -> Powerlifting copies) to give heavier weights and more gains. That goes. Every machine in the main gym is just itself, and progress comes from:
   - **the boss multiplier** (Q2 table), and
@@ -96,27 +96,32 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | Story / guide texts | Story ch.3, Guides "GO TO PRO GYM", spurt reward list "PRO GYM", NextGoal, IntroCutscene, lock texts | they point to a place that is gone |
 | **Bosses 4-9 need alters** | `need = {alter = 2/8/12/15/17/19}` | **with alters removed, 6 of 9 bosses can never be fought**, and the Yard, Golden Era, Gem Mine and Hall of Fame never open |
 
-**Recommendation: a boss opens the next weights + gains step, and every boss fights in the main gym.**
+**Recommendation (owner, 14 Dec: "should we lower amount of bosses too, and also i think the bosses should be npcs that goes around gym and trains and flexes like the silver's gym bosses"): 6 bosses, living NPCs in the main gym, each win = a bigger strength multiplier.**
 - **One rule a kid can say:** *"Beat the boss -> stronger multiplier -> grow faster."*
-- **Where:** a **boss corner inside the main gym**: 9 arm-wrestle tables in one row along a wall, out of the walk paths (breathable space: at least 10-stud aisles, 6 studs between tables). The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow, so a new player sees the whole ladder from the spawn. A "NEXT BOSS" board hangs above the row.
-- **Needs: Growth Spurts only**, about one boss every 3 spurts:
+- **Why 6:** one boss every 5 Growth Spurts (GS1, 5, 10, 15, 20, 25) is a clear rhythm, and 6 NPCs fit the main gym without crowding it. With 9 there was a boss every 2-3 spurts, too many to tell apart. The multiplier curve is kept: it still ends at x3.00, and each step is bigger, so each win feels bigger.
 
-| # | Boss | Needs (new) | Strength multiplier after the win | Also gives | Was |
-|---|---|---|---|---|---|
-| 1 | Benny | GS1 | x1.10 | first trainer | Beach Gym |
-| 2 | Coral | GS3 | x1.25 | - | Pro Gym x1.25 |
-| 3 | Dante | GS5 | x1.50 | - | Powerlifting x1.5 |
-| 4 | Hank | GS8 | x1.75 | Hank's bar finish | Strongman Yard |
-| 5 | Magnus | GS11 | x2.00 | gold bar finish | Golden Era x2.0 |
-| 6 | Vince | GS14 | x2.25 | gold aura + title | finale part 1 |
-| 7 | Flint | GS17 | x2.50 | gem plates join the Plate Shop | Gem Mine x2.5 |
-| 8 | Ruby | GS20 | x2.75 | Ruby Wraps | wraps |
-| 9 | Onyx | GS23 | x3.00 | Gem Champion crown | finale |
-| - | (World 2 boss) | GS25 + Onyx | World 2's door | - | new |
+| # | Boss | Needs | Multiplier after the win | Old curve at that GS | Body (smooth stage) / height | Roams | Signature lift | Also gives |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Benny** "THE NEW KID" | GS1 | x1.10 | x1.10 | GS4 stage, 6'6" | middle bench row | Flat Bench | first trainer |
+| 2 | **Coral** "THE BEACH" | GS5 | x1.50 | x1.50 | GS9, 7'0" | east cables + pull-up row | Pull-Ups (grip) | - |
+| 3 | **Dante** "THE PRO" | GS10 | x1.90 | ~x1.90 | GS14, 8'0" | west rack row | Squat | Dante's bar finish |
+| 4 | **Hank** "DEX'S SECRET" | GS15 | x2.30 | ~x2.35 | GS19, 8'6" | west platforms | Deadlift | Hank's chalk hands + title |
+| 5 | **Magnus** "THE MOUNTAIN" | GS20 | x2.70 | x2.75 | GS23, 9'0" | west platforms + front | Overhead Press | gold bar finish + gold aura |
+| 6 | **Onyx** "THE CRYSTAL KING" (finale) | GS25 | x3.00 | x3.00 | GS25 giant + crystal skin, 10'0" | whole gym, walks the centre aisle | Leg Press (most plates in the game) | Gem Champion crown, gem plates join the Plate Shop, **World 2's door** (later) |
 
-- Coins stay as today (900 ... 60,000). Boss height (78 -> 120) still climbs, so the next boss always looks bigger than you.
-- **Rarer is stronger and better-looking:** each later win gives a heavier, shinier weight set and a rarer cosmetic.
-- Code: `Story.Bullies[n].need = {spurts = N}`, drop `event = GemAlters` from the Gem bosses, and `Story.SpurtGyms` becomes the 9 steps. The multiplier = `Machines.LadderGains[bosses beaten]` (one table), used by MachineService for every machine; `bestMainVersion` and the per-gym `GymGains` / `GymCap` weight levels are removed. Members / VIP = that x1.10 / x1.20.
+- **Cut:** Vince, Flint, Ruby. Their best rewards move: Vince's gold aura -> Magnus; Flint's gem plates -> Onyx. Players who own Ruby Wraps or beat them keep everything. Their voice lines and story chapters are retired; the story is re-cut to 6 chapters.
+- **Old saves:** a boss counts as beaten if that same boss was beaten. Anyone who beat Onyx has beaten all 6.
+- **Bosses are always bigger than you** when you can fight them (body stage = need + 3 or 4), so the next one is a visible goal across the gym. Rarer = later = bigger, better skin, better finish.
+
+### How a living boss works (Silver's Gym standard)
+- **Daily loop:** walks to a machine in their zone -> does a real set on it with real plates (`Shared.LiftMotion` families, real plate loads from PlateLook) -> flexes (their own pose) -> rests or drinks -> walks on. Their signature lift comes up most often, with their heaviest plates.
+- **Never in the way (breathable space):** walk paths stay in the aisles; never stops in the 10-stud centre aisle; leaves a machine if a player waits beside it for 3 s; avoids groups of 3+ players; only one boss on a machine row at a time.
+- **Readable on a phone:** a name + title tag over the head. The **next boss for you glows** (soft outline in their colour + "NEXT BOSS" chip). Bosses you beat show a **crown** on their tag. Bosses you can't fight yet are normal, with a lock chip "GS10".
+- **Personality:** 3-4 idle lines each (from their old taunts), a signature lift, a flex pose, a win line and a lose line (`defeat` / `taunts` already in `Story.Bullies`). They react when a player beats a big PR near them (clap or nod).
+- **Challenge:** walk up -> prompt "ARM WRESTLE" (only when you meet the need; else their `early` line, e.g. "Come back at Growth Spurt 10"). The boss then **walks with you to the ARM-WRESTLE STAGE**: one raised table at the edge of the centre aisle, seen from the spawn. One fixed table reads clearest on a phone: a known camera (the story table cameras already handle it), fixed light, and everyone nearby watches. If it's busy, the boss says "After this one" and you're next.
+- **Animations:** walk / idle / rest / drink / flex / reaction to Silver's level; lifts use the existing per-family setup -> idle -> rep -> strain hold. Bodies = the smooth growth-stage rigs (StageBodyClient already dresses Blocky NPCs).
+
+- Code: `Story.Bullies` keeps 6 rows (Benny, Coral, Dante, Hank, Magnus, Onyx) with `need = {spurts = 1/5/10/15/20/25}`, no `event`, a `zone`, a `signature` machine and a `stage`; a new BossRoamService drives them (GymGoerService / TrainerMotion as the base). The multiplier = `Machines.LadderGains[bosses beaten]` (one table), used by MachineService for every machine; `bestMainVersion` and the per-gym `GymGains` / `GymCap` weight levels are removed. Members / VIP = that x1.10 / x1.20.
 
 ## Question 3: growth after alters
 **Yes, 25 Growth Spurts, one per body stage.** The body you see = your Growth Spurt number. No hidden "mean look" maths. Kids understand "GS12 = body 12".
@@ -150,7 +155,7 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | `BarMilestones` Alter 5/10/15/20 | free bar at **GS10 / 14 / 17 / 21** |
 | Hall of Fame at Alter 15, stars at 20/25 | Hall of Fame at **GS17**, stars at **GS21 / GS25** |
 | `LookCurve` x 0-31 | x = Growth Spurt, 0 -> 25 (0.10 -> 1.0); one point per stage |
-| Strongman Yard / Golden Era / Gem Mine unlock (`Alters.Progress` >= `UnlockAlter` 2 / 8 / 15; lock text "Grow to 6'0", then BODY ALTER to get in") | **no unlock: they are not in World 1.** Their entrances close, `Unlocked(data)` returns false, and their teleports, guides and lock texts come out. Their prizes move to the bosses: Yard -> Hank (GS8), Golden Era's x2.0 -> Magnus (GS11), Gem Mine's x2.5 + gem weights -> Flint (GS17). |
+| Strongman Yard / Golden Era / Gem Mine unlock (`Alters.Progress` >= `UnlockAlter` 2 / 8 / 15; lock text "Grow to 6'0", then BODY ALTER to get in") | **no unlock: they are not in World 1.** Their entrances close, `Unlocked(data)` returns false, and their teleports, guides and lock texts come out. Their gains live in the boss multiplier curve (x1.50 -> x3.00, Q2); the gem plates come with Onyx (GS25). |
 | alter skins (30) | **skins stay**: skin n unlocks at the mapped GS (the 25 tier 1-5 skins); the 5 Legend skins (26-30) come with Hall of Fame stars 1-5. Perks (`Alters.SkinPerks`) unchanged |
 
 ### Old saves (must not lose anything)
@@ -166,7 +171,8 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` / `TopHeightInches` 84, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
 | 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, one `LadderGains` multiplier, machine swapping removed | M, code | yes |
 | 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), Yard / Golden Era / Gem Mine on boss gates, alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
-| 5 | Hall: boss corner (9 tables), meet platform + bell, NEXT BOSS board (layout table, MapAudit, BoardPlacer) | M, map | yes |
+| 5 | Main gym: arm-wrestle stage, meet platform + bell (layout table, MapAudit, BoardPlacer) | M, map | yes |
+| 5c | 6 roaming bosses: BossRoamService (zones, sets, flex, rest, aisle rules), glow / crown tags, walk-to-stage challenge, animations to Silver's level | L, code + anim | yes: the main new thing players see |
 | 5b | New, bigger World 1 Members gym and VIP gym off the main gym, glass fronts (layout table, low-poly props, MapAudit) | L, map | yes, if time before the ads; else the old rooms stay open until it's done |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
 | 7 | Move every other place out of Workspace into `ServerStorage.FutureWorlds` (Powerlifting, Beach, Yard, Golden Era, Gem Mine; the old Members / VIP rooms once 5b is built). Remove their entrances, teleports, guides, GymMood boxes and NPC spots; check the town has no holes | M, map | yes (after 5) |
