@@ -1,0 +1,7 @@
+version | D1 | D2 | D3 | D4 | D5 | D6 | D7  (% of day-0 kids back on that day (D1..D7, may skip days); calibrated: A ~ live D1 7%, D7 ~1.4%)
+A live (6 spurts, alters ~75-115 min each) | 6.7 | 4.6 | 3.3 | 2.5 | 2.0 | 2.1 | 1.3
+B 25 spurts (GS7-12 = 20-40 min: ~1 a session) | 10.8 | 8.3 | 6.6 | 5.5 | 4.7 | 4.7 | 3.6
+C B + next roaming boss in reach (every 5 GS) | 13.1 | 10.3 | 8.5 | 7.4 | 6.6 | 6.0 | 4.6
+D C + daily meet highlight | 14.2 | 11.5 | 9.7 | 8.7 | 7.7 | 7.1 | 5.6
+E D + weekly boss rematch / board reset | 14.2 | 11.5 | 9.7 | 8.7 | 8.5 | 8.0 | 6.7
+F E without the streak (sensitivity) | 12.2 | 9.5 | 7.8 | 6.6 | 6.5 | 5.5 | 4.7

@@ -1,0 +1,85 @@
+== replan_base
+30-day forecast, 120 runs
+players        p10       78,000  p50       78,000  p90       78,000
+dau_avg        p10        3,188  p50        3,208  p90        3,224
+spend_robux    p10       63,840  p50       83,450  p90      106,970
+earned_robux   p10       44,979  p50       58,716  p90       75,164
+premium_robux  p10          265  p50          279  p90          291
+usd            p10          174  p50          228  p90          292
+payer_rate     p10        0.45%  p50        0.54%  p90        0.67%
+arppu          p10          167  p50          198  p90          236
+arpdau_robux   p10         0.66  p50         0.87  p90         1.11
+
+spend by offer (p50 Robux):
+  Starter Pack 29             4,350
+  PUMPED 39                   3,510
+  Auto Rep pass              12,450
+  VIP pass                   11,960
+  2x EXP pass                 9,960
+  2x Coins pass               4,470
+  Extra Trainer pass          2,970
+  DNA Tokens x3               9,960
+  Supplements (25-149)        5,940
+  Coins packs                 3,960
+  Big bundles (179-549)            0
+  Auto + 2X EXP 349           6,980
+  VIP + 2X Coins 329          3,290
+== replan_vip_glass
+30-day forecast, 120 runs
+players        p10       78,000  p50       78,000  p90       78,000
+dau_avg        p10        3,191  p50        3,207  p90        3,228
+spend_robux    p10       67,420  p50       90,650  p90      115,560
+earned_robux   p10       47,443  p50       63,713  p90       81,179
+premium_robux  p10          261  p50          278  p90          293
+usd            p10          184  p50          247  p90          315
+payer_rate     p10        0.45%  p50        0.58%  p90        0.68%
+arppu          p10          172  p50          203  p90          245
+arpdau_robux   p10         0.70  p50         0.94  p90         1.20
+
+spend by offer (p50 Robux):
+  Starter Pack 29             4,350
+  PUMPED 39                   3,120
+  Auto Rep pass              12,450
+  VIP pass                   17,940
+  2x EXP pass                 9,960
+  2x Coins pass               4,470
+  Extra Trainer pass          2,970
+  DNA Tokens x3               9,960
+  Supplements (25-149)        5,940
+  Coins packs                 3,960
+  Big bundles (179-549)            0
+  Auto + 2X EXP 349           6,980
+  VIP + 2X Coins 329          3,290
+== sweep VIP pass
+price sweep: VIP pass (value 1.5, impulse 0.05600000000000001)
+      75 R$  ->  total USD p50        201
+     150 R$  ->  total USD p50        218
+     224 R$  ->  total USD p50        226
+     299 R$  ->  total USD p50        228
+     374 R$  ->  total USD p50        230
+     448 R$  ->  total USD p50        243
+     598 R$  ->  total USD p50        253
+     897 R$  ->  total USD p50        263
+best: 897 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+== sweep 2x EXP pass
+price sweep: 2x EXP pass (value 1.4, impulse 0.0512)
+      62 R$  ->  total USD p50        213
+     124 R$  ->  total USD p50        222
+     187 R$  ->  total USD p50        223
+     249 R$  ->  total USD p50        228
+     311 R$  ->  total USD p50        236
+     374 R$  ->  total USD p50        243
+     498 R$  ->  total USD p50        257
+     747 R$  ->  total USD p50        232
+best: 498 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)
+== sweep 2x Coins pass
+price sweep: 2x Coins pass (value 1.1, impulse 0.032)
+      37 R$  ->  total USD p50        221
+      74 R$  ->  total USD p50        226
+     112 R$  ->  total USD p50        228
+     149 R$  ->  total USD p50        228
+     186 R$  ->  total USD p50        236
+     224 R$  ->  total USD p50        238
+     298 R$  ->  total USD p50        234
+     447 R$  ->  total USD p50        237
+best: 224 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)

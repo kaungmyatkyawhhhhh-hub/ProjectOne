@@ -182,4 +182,6 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 
 Not checked: real play-minutes per spurt (needs the `GymMinute` / funnel data after publish); the pace numbers are targets until tests/pacing runs on the new table.
 
+**Next plans (owner said yes):** [[2026-12-14 Launch plan - test, ads, days 2-7, calendar, money]] (test pass, ads, days 2-7, update calendar to World 2, money).
+
 Related: [[2026-12-14 GYM ARC - One gym or many (study)]], [[2026-12-14 GYM ARC - Silver's Gym body study + smooth Blocky growth + one focus]], [[2026-11-30 GYM ARC - Late game map from code]], [[Decisions]], [[Current State]].

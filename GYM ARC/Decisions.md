@@ -5807,3 +5807,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - **Where:** [[2026-12-14 Progression replan]] Q2. Code later: `Story.Bullies` (6 rows, need.spurts, zone, signature), new BossRoamService, `Machines.LadderGains`.
   - **Checked:** plan only; nothing built.
   - **Don't:** put bosses in the centre aisle or on a machine a player is waiting for; bring back a row of boss tables.
+- 2026-12-14 **Launch plan** (owner said yes to 5 plans): [[2026-12-14 Launch plan - test, ads, days 2-7, calendar, money]].
+  - **Decision:** the owner runs one test pass (12 must-work lines, phone + PC) and then there is one publish on Tue 22 Dec, with the version live before it as the rollback. Ads run Wed 23 Dec - Sun 3 Jan ($150 creative test, then $850 on the best 3-4), behind a gate (5-min >= 45%, D1 >= 10%, no new top error) with daily stop rules (like ratio -3 pts in 2 days = pause). Drop the 2 alter creatives and add "bosses walk the gym" and "GS0 -> GS25 line-up". Days 2-7 add a daily 18:00 UTC big meet, a weekly boss rematch and a weekly board on top of the live quests and streak. A weekly update calendar runs to World 2 on Fri 19 Mar 2027. No price changes during the ads. VIP text becomes "VIP gym in every world (x1.2 on your strength)", then price tests after the ads. Never sell a boss or spurt skip.
+  - **Reason:** about 250 saves are untested. The last ad peak died in 3 weeks without updates. The revenue sim gives VIP-visible +8% (p50 $228 -> $247 / 30 d). The return model points to short spurts + a visible next boss as the biggest D1/D7 levers.
+  - **Where:** `Calc/revenue/replan_*.json` + `replan_sim.txt`, `Calc/retention/day2to7_kidsim.py` + `.txt`.
+  - **Checked:** sims only; nothing built.
+  - **Don't:** spend on an untested build; raise prices during the ad push.
