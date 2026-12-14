@@ -118,6 +118,17 @@ Owner direction: use mechanics players already know from other games and everyda
 - **On since version 68:** `MESSAGE_ID` = `a7af89bd-1085-3a40-9f3a-4b4b8e0170d3` (owner, 14 Dec). A test send from Studio reached Roblox and came back with 400 FAILED_PRECONDITION, "not opted in" (the owner's account never turned notifications on), so the API path works.
 - Roblox limits: only opted-in players aged 13+, 1 per day per player, 100+ visits, delivery not guaranteed, and a game server must be running when the job finishes. The claim/queue logic was tested in Play with a test map; the real send can't be tested in Studio.
 
+**First 2 minutes fix (14 Dec, version 70; sim `Fix a Bot - Calc/first2min.py` + `wherequit.py`):**
+- Before: no single big hole. Each step before the rain kit lost 3-5% of kids, the worst being the walk to the computer, the delivery wait, the first test, the wet slope and the send-out. Kids who reached the rain kit stayed.
+- Built:
+  1. Walking within 9 studs of the computer while the goal is on it ("Hire a builder!" / "Order the …") opens it (`ComputerUI.autoOpen`). Closing it only re-arms after walking 12+ studs away.
+  2. Delivery 8 s → 3 s (`ShopComputer.DELIVERY_SECONDS`). This also speeds up the later computer buys.
+  3. Wet-slope slip 5.7 s → 3.2 s (`FleetTrial.wetTrial`).
+  4. The "Start the big job!" goal now comes after the rain kit. It had been jumping ahead of the dock, the wet slope and the rain kit as soon as the shop opened.
+- Tried and dropped (no gain in the sim): landing the box next to the computer, and moving the dock job after the rain kit.
+- Sim, typical kid (patience 11 s): still playing at 1 min 67% → 70%, at 2 min 45% → 52%, at 10 min 44% → 51%. Very impatient (7 s): at 2 min 18% → 26%.
+- Checked in Play: the computer opens by walking up (1 s), the wet slope takes 3.3 s, the box lands in 3.1 s. No console errors from our code.
+
 **Placeholder list for the art pass (14 Dec):** the giant bot, lift, robot arms and big-job wall screen, the 12 customer roof props (plain parts), the phone (emoji, plain frames), the helper drone (a teal ball), the grade card, the computer screen (emoji icons, plain cards), the block builder, the cardboard box, the guide arrow (verb label + chevron bars, `GuideArrow`), the thin mint target outlines (`RepairTargetOutline` Highlights), the green spare glows, the ⚡ charging bar, the +$ pop text, the dock bullseye rings, the buy-pad SurfaceGui text, and the repair-queue bots (recoloured BotA clones).
 
 **Owner observation (14 Dec):** since Claude started influencing Roblox devs, lots of new games look like 2D mobile idle simulators (menus instead of a world). Fix a Bot should stay a 3D hands-on game: do things in the world, keep 2D screens rare.
