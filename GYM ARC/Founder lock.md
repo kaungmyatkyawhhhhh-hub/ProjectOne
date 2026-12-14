@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-r15-hookup (v4: overlay off, plain Blocky R15) | Since: 2026-12-14 UTC | Status: DONE | Saved v3803, Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v3: joints fix, Blocky R15, skins) | Since: 2026-12-14 UTC | Status: DONE | Saved v3802 (StageBodyClient v3, BodyService Blocky), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: body-r15-hookup (v2: training glow + gym fits on stage bodies) | Since: 2026-12-14 UTC | Status: DONE | Saved v3800 (StageBodyClient v2, MuscleRig.OnFlash, PumpGlow stage pieces), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: body-r15-hookup (player body = the BodyStagesR15 rig of their growth stage) | Since: 2026-12-14 UTC | Status: DONE | Saved v3799 (StageBodyClient + Config.Body.StageRigs + MuscleClient skip), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
