@@ -33,3 +33,23 @@ Same rule: sound-alike parodies, and no real photos, faces or logos. They're bui
   - BARRY WHEELZ: an arm-wrestle table and chalk bowl.
 - **Gym-meme signs:** "NEVER SKIP LEG DAY" (at the squat racks), "DO YOU EVEN LIFT?" (at the entrance), "MIRIN'?" (on the mirror wall), "WE'RE ALL GONNA MAKE IT" (big wall line), "LIGHTWEIGHT?!" (on the heaviest rack, worded our own way), a "CHALK ZONE" floor stencil.
 - **Small Easter eggs:** a pre-workout fridge, a protein-shaker shelf, a scale with "BULK SEASON", a whiteboard PR list.
+
+## 15 Dec: account warning, posters cancelled
+Roblox flagged the uploaded PUMPIN' STEEL poster (asset 78245921554696, a bodybuilder in posing trunks) as "sexual content" and put a warning on the owner's account. Studio closed, and the account had to be re-activated.
+- All 4 parody posters are cancelled; the files are being deleted.
+- **Rule:** no uploaded image may show a shirtless or near-naked figure. Figures wear a tank top or tee and shorts; otherwise use text signs or silhouettes.
+- No uploads until the owner says the account is clear. The text meme signs stay.
+
+## Boss corners built (v3928, 15 Dec, facility session)
+- **Kit:** 7 faceted low-poly Blender props, 3,288 tris, from a Gemini exploded sheet + numeric spec: `GYM ARC/Art/BossCorners/` (kit_sheet_gemini.png, build_spec.json, build_bosscorners.py, BossCorners.glb, gate/).
+  - Props: heavy hex-dumbbell rack, chalk bowl, record board, garage shelf, meal prep + egg crate, golden-era bench + vintage dumbbell stand, mirror light bar.
+  - Uploaded as Model 79850482862756 (group). Library: `ServerStorage.GymAssets.BossCorners`; placed in `Workspace.Gym.Facility.BossCorners`.
+- **RONNIE COLDMAN:** 2 heavy racks (x1.1) under the dumbbell-wall mirrors at x -158, z -28 / -20, with a "METROFLEKS / RONNIE COLDMAN'S HEAVY END" banner above at y 16.
+- **ZAZZ:** a mirror (VIP mirror finish) with 2 LED light bars (Neon + PointLights) in the west wall bay next to the front-double-biceps mural, and a "ZAZZ · AESTHETICS" plate.
+- **SAM SULKY:** a 1.3x garage shelf on the west wall at z 13, meal prep + egg crates on two levels, "SAM SULKY'S PANTRY" plate.
+- **BARRY WHEELZ:** a record board ("BIGGEST PULL / 1,000 LB / ARM-WRESTLE THE TABLE. CHALK UP FIRST.") behind the arm-wrestle tables at the front glass, and a chalk bowl beside it.
+- **ARNIE STRONGEGGER:** golden-era bench + vintage dumbbell stand and a "PUMPIN' STEEL / THE GOLDEN ERA" board, back hall west end (x -35, z -120).
+- Text-only signs from earlier: WE'RE ALL GONNA MAKE IT, NEVER SKIP LEG DAY, MIRIN'?, DO YOU EVEN LIFT? and CHALK ZONE stencils.
+- No images of people were uploaded (clothed-only rule).
+- Not done: Play check under runtime lighting; boss NPCs standing in their corners (the bosses' own work).
+- Gotcha: setting TextWrapped=false on TextScaled labels turned TextScaled off. Rebuild the SurfaceGui (clone) to refresh.
