@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: one-main-gym (wall fix: owner "there is no wall", hall open onto the winter yard) | Since: 2026-12-15 | Status: WORKING | Doing: close the open wall side to match the hall
+Holder: lighting-g1 (owner 15 Dec phone: "the lighting absolutely sucks!"; Lighting service + GymMoodClient/MobilePerfClient PhoneGrade/DayNightClient base tables only; no prompts, no MachineSignsClient) | Since: 2026-12-15 UTC | Status: DONE | Saved v3885, Edit, Studio Play checked (phone sim g1 + PC g1/high, hall/Pro/club/street), not published | lock free
 Holder: touch-prompts (owner 15 Dec: mobile players can't use the machine prompts; TouchPromptButton NEW, PromptGate NEW, Guard.TriggerFor + GoToService TouchPrompt action, MachineSignsClient touch key, 7 prompt on/off writers -> PromptGate, ArmWrestleService strengthOf nil) | Since: 2026-12-15 UTC | Status: DONE | Saved v3882, Edit, all changed scripts compile, Studio Play on phone sim (bench, squat rack, arm-wrestle table tap -> seated on the right one, no errors), not published | lock free
 Holder: blocky-r15-muscles round 5 (owner: shells follow the arm on bench, chest/abs vanish at some angles, blobby fat look, delts stick out, lats 2 blobs; MuscleShellClient + RS.MuscleShells + sdf pipeline only) | Since: 2026-12-15 UTC | Status: WORKING
 Holder: blocky-r15-muscles round 4+4b (even W/D/H scaling via BlockyBody on players, v3873; muscle shells welded over the untouched stock Blocky R15, 7 SDF stages, inside-out + bench fit fixed) | Since: 2026-12-14 UTC | Status: DONE | Saved v3873, Edit, Play checked (stock/GS0/low/mid/max lineup front+back at graphics 1, bench at max no clip), not published | lock free
