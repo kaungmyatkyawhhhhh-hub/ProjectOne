@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-r15 (26 growth-stage R15 rigs -> ReplicatedStorage.BodyStagesR15) | Since: 2026-12-14 08:18 UTC | Status: DONE (saved v3798, not published)
 Holder: one-main-gym (ONE big gym: Starter + Pro rebuilt as one hall) | Since: 2026-12-14 08:50 UTC | Status: DONE | Saved v3796 (one big gym), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 3 fix: wide Starter-Powerlifting opening) | Since: 2026-12-14 08:20 UTC | Status: DONE | Saved v3794 (28-wide link), Edit, Test* clear, FreshPlayer true, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
 Holder: one-main-gym (step 3: open the walls between Starter, Pro, Powerlifting) | Since: 2026-12-14 07:45 UTC | Status: DONE | Saved v3792 (one walkable hall), Edit, Test* clear, FreshPlayer true, compiles, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free

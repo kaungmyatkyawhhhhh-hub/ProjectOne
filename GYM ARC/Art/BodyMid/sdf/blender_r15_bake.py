@@ -2,8 +2,8 @@
 #  * high-res pieces with paint + briefs (shorts colour) + hands/feet (Blocky pieces, hand turned down with the arm),
 #  * game copies decimated (body 8k -> 22k tris, briefs 1k -> 2k), joined, smart UV, ONE colour + normal bake per stage
 #    (1024 to GS12, 2048 after) -> sdf/r15/gsXX_{color,normal}.png,
-#  * split back into the R15 parts, turned 180 deg about Z (Roblox faces -Z), names = Roblox sides
-#    (build +x = 'P' = Roblox Left after the turn), plus KitRef / KitRefX markers -> sdf/r15/gsXX_r15.glb
+#  * split back into the R15 parts, names = Roblox sides (build +x = 'P' = Roblox Left after the importer's own
+#    180 deg turn; parts arrive with identity orientation), plus KitRef / KitRefX markers -> sdf/r15/gsXX_r15.glb
 #  * collection "R15Game" keeps the game parts (hidden).
 import bpy, bmesh, numpy as np, os, json
 from mathutils import Matrix
@@ -126,7 +126,7 @@ for gs in STAGES:
     nt.links.new(nodes['normal'].outputs['Color'], nm_node.inputs['Color']); nt.links.new(nm_node.outputs['Normal'], bs.inputs['Normal'])
     bpy.data.objects.remove(H)
     # turn to Roblox facing, split per part
-    G.data.transform(Matrix.Rotation(np.pi, 4, 'Z')); G.data.update()
+    # no turn here: Roblox's glb import turns the scene 180 deg about Y itself (front -y -> Roblox -Z)
     bm = bmesh.new(); bm.from_mesh(G.data); lay = bm.faces.layers.int.get('pidx')
     parts = []
     for i, p in enumerate(order):
@@ -139,7 +139,7 @@ for gs in STAGES:
     # head (plain skin colour in Roblox, no texture)
     V, Fc = piece('SDF_head', *P['head']); V = V * [-1, -1, 1]
     hd = mk(f'{tag}_Head', V, Fc); hd.data.materials.clear(); hd.data.materials.append(bpy.data.materials['GA_Skin']); parts.append(hd)
-    for nm, x in (('KitRef', 0), ('KitRefX', 100)):
+    for nm, x in (('KitRef', 0), ('KitRefX', -100)):   # lands at Roblox (0,-30,0) / (+100,-30,0)
         bmk = bmesh.new(); bmesh.ops.create_cube(bmk, size=.3); me = bpy.data.meshes.new(nm); bmk.to_mesh(me); bmk.free()
         ob = bpy.data.objects.new(f'{tag}_{nm}', me); ob.location = (x, 0, -30); gcol.objects.link(ob); parts.append(ob)
     # export glb (names without the stage tag)

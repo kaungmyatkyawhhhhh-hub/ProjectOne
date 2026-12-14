@@ -237,3 +237,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-14 roblox-3d-model-from-sheet: limb cores small, muscle heads 0.3+ studs proud (owner: legs flat from 3/4). Owner must re-upload the plugin.
 - 2026-12-14 roblox-3d-model-from-sheet: growth ladder = final eggs mapped onto a Blocky->giant skeleton, grown from sunk broad domes (not centre-inflated pills). Owner must re-upload the plugin.
 - 2026-12-14 roblox-3d-model-from-sheet: R15 split of SDF bodies (field half-space cuts with overlap, arm meshed alone then hung on the torso shoulder line, one bake per stage, 180 deg turn, KitRef) + upload folders must be approved. Owner must re-upload the plugin.
+- 2026-12-14 roblox-3d-model-from-sheet: R15 split fixed: don't turn glbs 180 deg (Studio's importer does), Open Cloud models insert as packages (clone parts out), require a module clone only once parented.

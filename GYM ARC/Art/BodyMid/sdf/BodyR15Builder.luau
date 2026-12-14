@@ -1,7 +1,8 @@
 --[[ GYM ARC body growth stages as R15 rigs (v10, Blender: sdf/build_stages_r15.py + blender_r15_bake.py).
 	Each stage glb (Open Cloud Model) holds 14 textured MeshParts + Head + KitRef / KitRefX markers, built facing -Z
 	with the feet at Y = 0. Paste this as ServerStorage.ClaudeTools.BodyR15Builder and BodyR15Data next to it, then:
-	  local B = require(game.ServerStorage.ClaudeTools.BodyR15Builder:Clone())
+	  local c = game.ServerStorage.ClaudeTools.BodyR15Builder:Clone(); c.Parent = game.ServerStorage.ClaudeTools -- needs a parent for script.Parent
+	  local B = require(c); c:Destroy()
 	  B.build(gs, insertedModel) -> ReplicatedStorage.BodyStagesR15["GS" .. gs] (Model: Humanoid R15, HumanoidRootPart,
 	    15 parts, Motor6Ds + RigAttachments at the stage's joints, one SurfaceAppearance per textured part)
 	The inserted model is destroyed afterwards. Nothing else in the game reads BodyStagesR15 yet.
@@ -39,7 +40,7 @@ function B.build(gs, inserted)
 	local D = DATA[gs]; assert(D, "no data for stage " .. tostring(gs))
 	local k0, kx = find(inserted, "KitRef"), find(inserted, "KitRefX")
 	assert(k0 and kx, "KitRef markers missing")
-	-- markers: Blender (0, 0, -30) / (100, 0, -30), added after the 180 deg turn = Roblox (0, -30, 0) / (100, -30, 0)
+	-- markers: Blender (0, 0, -30) / (-100, 0, -30); the glb importer turns 180 deg about Y = Roblox (0, -30, 0) / (100, -30, 0)
 	local dx = kx.Position - k0.Position
 	local th = math.atan2(-dx.Z, dx.X) -- 0 when the import kept the build frame
 	local origin = CFrame.new(k0.Position) * CFrame.Angles(0, th, 0) * CFrame.new(0, 30, 0)
