@@ -423,3 +423,17 @@ Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMa
 - Both were played to the end in Play through the real remote (wrong-order tries included). Wheel: 2 stars after one wrong nut. Battery: paid, next bot rolled in. No errors.
 - Not verified: real mouse clicks on these two (the remote path was used), the phone view, and the helper-drone abort path.
 - Seed removed, saved v113, not published.
+
+## Update 14 Dec: impact wrench + helpers do the real procedure, v115 (Claude)
+- **Impact wrench** (`ShopComputer` ITEMS.impact, $600, no rain kit needed; BotMart card 3, the other cards moved down one slot):
+  - Wheel job: loosen, unscrew and tighten are one click each for all 4 nuts. The gun goes nut to nut, tightening in star order.
+  - Bolts job: every bolt in one click.
+  - Saved as `data.impact`; reaches the rigs through `RepairQueue` up.impact.
+- **Helpers do the real procedure** (`RepairQueue.helperFix`): the drone flies to each next part (`Rigs.next`) and does the same step a player does (`Rigs.act` with no click point). It picks up a half-done job where the player left it. A step that fails falls back to `Rigs.abort`.
+- **Play test** (seed: impact + helper):
+  - The helper finished bolts, wash, wheel and battery jobs on its own.
+  - On the wheel, Loosen went straight to Jack up in one step (the impact wrench worked).
+  - Screenshot: the drone over the new battery, with the old one on the floor and the clamps hanging.
+  - No errors.
+- Not checked: the BotMart card on screen and buying it through the box, and the phone view.
+- Seed removed, saved v115, not published.

@@ -35,10 +35,10 @@ Owner: "make our game has the highest realism ... realistic processes like irl m
 ## Next, in order
 1. **Art through the sheet skill:** the floor jack, lug nuts, battery strap and terminal posts are placeholder blocks or reused wire-kit parts (same backlog as bolts and the Tester clamps).
 2. **Machines that remove steps:**
-   - Impact wrench: each nut stage is one click for all 4 nuts.
+   - ~~Impact wrench~~ DONE v115 ($600 on BotMart, open in the small shop): each nut stage and the bolts job take one click for all nuts, star order done by the gun.
    - Battery tester: shows the old battery as dead (needle in the red) before the job.
    - Tire machine: the old tire comes off the rim (a new job stage).
-3. **Workers:** turn the helper drones into hired mechanics. Each one takes a bay and does a whole procedure, step by step and visibly, at its own speed, and gets paid per job. Hire more, faster, better.
+3. **Workers:** ~~helpers do the real steps~~ DONE v115 (the drone flies to each next part and does the same procedure, picking up where you left off). Still to do: turn the helper drones into hired mechanics. Each one takes a bay and does a whole procedure, step by step and visibly, at its own speed, and gets paid per job. Hire more, faster, better.
 4. **Harder bots, more steps:**
    - Motor rebuild: drain the oil, unbolt the cover, swap the bearing, new gasket, bolts in a star pattern.
    - Brake pads: caliper off, pads out, push the piston back, new pads, caliper on, pump the pedal.
