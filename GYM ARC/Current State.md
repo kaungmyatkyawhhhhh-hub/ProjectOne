@@ -1,3 +1,5 @@
+- 14 Dec, v3778 (gui-consistency): FOV safety net (NormalFovClient + StoryClient give-back); Coach Dex PLATES tab rebuilt with plate pictures; grey (Disabled) buttons visible again everywhere. Not Play-tested by Claude.
+
 - 14 Dec, v3776 (gui-consistency): plate stand-ins removed completely (MobilePerfClient far plate/tire cylinders, PlateClient far / loading merged cylinder); owner: FPS cost is the muscles, never bring back plate LOD. FOV restored after the post-grow flex shot. Not Play-tested by Claude.
 
 - 14 Dec, v3775 (gui-consistency): bottom height bar (GrowthBarClient) removed; tutorial lines show once (no 10 s repeats); guides and window tours wait for the whole tutorial. Not Play-tested by Claude.

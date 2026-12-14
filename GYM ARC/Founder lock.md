@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-consistency (owner: FOV still 55 after Growth Spurt) | Since: 2026-12-14 UTC | Status: WORKING | Doing: StoryClient FOV restore + normal-FOV guard
+Holder: gui-consistency (owner: FOV still 55 after Growth Spurt) | Since: 2026-12-14 UTC | Status: DONE | Saved v3778 (FOV safety net, Coach Dex PLATES tab rebuilt, Disabled buttons visible), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: remove plate swap to cylinders + FOV after growth) | Since: 2026-12-14 UTC | Status: DONE | Saved v3776 (plate stand-ins removed: MobilePerfClient + PlateClient far/loading cylinders; FlexMoment FOV restore), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: remove height bar + stop repeating card line) | Since: 2026-12-14 UTC | Status: DONE | Saved v3775 (height bar removed, tutorial lines once, guides/tours wait for whole tutorial), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free
 Holder: gui-consistency (owner: tutorial stuck after bench, no goal card) | Since: 2026-12-14 UTC | Status: DONE | Saved v3773 (server tutorial step jump + Theme sheen fix), Edit, Test* clear, FreshPlayer true, compiles, not Play-tested, not published | lock free

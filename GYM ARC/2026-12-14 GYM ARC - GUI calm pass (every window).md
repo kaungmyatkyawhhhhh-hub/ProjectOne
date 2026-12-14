@@ -103,3 +103,10 @@ Owner: "remove the plates becoming like this, because i found out that the muscl
 - Lesson: the FPS cost is the muscles, not plates (owner, 14 Dec). Don't bring back plate LOD.
 - `FlexMoment` (the flex shot after a Growth Spurt / Body Alter): owner "my fov changed after i growth spurt". FOV was left at the shot's 55. It now restores a sane FOV (the saved one if 65-80, else 70), and once more next frame.
 - Test: load plates on a bar and walk away: the stack stays real plates, never white or merged; far machines show real plates; grow a Growth Spurt: FOV is back to normal after the flex shot.
+
+## v3777-3778: FOV for good, Coach Dex PLATES tab rebuilt, visible grey buttons
+- FOV, owner: "the fov bug still happens". Live check: FOV 55 after Growth Spurt 1, nothing forcing it (set to 70, it stayed), so a one-time give-back of a wrong value. Shots save the FOV when they start and give it back at the end; one that starts under another shot (story shot after the grow flex) gave back 55. Fixed: `StoryClient` gives back only a normal FOV (65-80, else 70), and new `NormalFovClient` is the safety net: normal camera (Custom), no moment / window / cover / menu, FOV still off 70 for 1 s -> eases back to 70.
+- Owner: "coach dex shop looks really bad" (PLATES tab: text-only cards, big empty card, orange italic title, invisible grey buttons).
+  - `Theme`: Disabled button face #26292C -> #3A3E42 (it vanished on #24282B cards), text #B4AC9F. Every grey button in the game is readable again.
+  - `PlateForgeUI` PLATES tab: hero card = the plate picture (the forge's white plate still tinted to its colour on its tinted ring of light) + gold NEXT PLATE UPGRADE line, white title, reach line, TO UNLOCK rows (coins row hidden when free), one wide button ("Keep lifting · 0%", "Get free", "Buy · 1,234"). YOUR BAR card with a rule and a NEXT BAR line and a full-width button; "All plates · n / 9 owned" link. ALL PLATES grid tiles show the plate picture (coloured when owned / next, grey silhouette when locked).
+- Not looked at in Play by Claude (no screenshots allowed): check spacing at 844x390 and 1920x1080.
