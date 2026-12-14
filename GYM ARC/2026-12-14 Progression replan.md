@@ -12,8 +12,8 @@ status: for owner approval
 **This is a plan only.** Nothing was changed in Studio or the game files. The numbers below were read live (place 80031260599632, Edit, read-only) on save v3809.
 
 ## The answer in four lines
-1. **Yes: one gym per world.** World 1 = the GYM ARC hall. The other buildings stop being "better gyms".
-2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight in one Arena room.
+1. **Yes: one gym per world.** World 1 = **only** the GYM ARC hall (Starter + Pro combined). Every other building leaves World 1.
+2. **The bosses stay.** They stop opening buildings and open **heavier weights + bigger gains** inside the one gym. They all fight at one boss corner inside the hall.
 3. **Yes: 25 Growth Spurts, one per body stage (GS0-GS25), 4'0" to 7'0".** Every alter reward moves to a Growth Spurt. (7'0" because every machine and lift pose was tuned for 4'0"-7'0" lifters.)
 4. **Do World 1 first** (before the Christmas ads). World 2 comes after, also as one gym.
 
@@ -57,18 +57,23 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | C. One gym for the whole game, no worlds | least to build | nothing big to come back for later | later, maybe |
 
 **Recommendation: B.** One world = **one gym + one boss ladder + one weight ladder + one body ladder.**
-- **World 1 = the GYM ARC hall** (Starter + Pro, v3796) plus two rooms off it:
-  - the **Powerlifting room becomes the ARENA**: meet platform, PR bell, and the boss tables (see Q2);
-  - **Members / VIP** stay as glass-front paid rooms (pass value unchanged).
-- The old far places stop being training gyms. They hold no multiplier any more (it moves into progression, Q2):
+- **World 1 = the GYM ARC hall only** (Starter + Pro combined, v3796). Owner, 14 Dec: World 1 is just Starter + Pro made into one gym. No side rooms.
+- Everything World 1 needs lives inside the hall:
+  - **boss corner:** the 9 arm-wrestle tables (Q2);
+  - **meet platform + PR bell** (from the Powerlifting room) in the west power zone, so the 10-minute meet still pulls everyone together;
+  - **Members / VIP:** the passes stay and keep their value, but the perk becomes **x1.10 / x1.20 on every machine in the hall** (today it only pays in their own rooms). Their rooms close. The Store text changes to "+10% / +20% gains on every machine".
+- Every other place is closed off from World 1 (kept in the place file, not deleted). Their multipliers move into the boss ladder (Q2):
 
 | Old place | New job | Why |
 |---|---|---|
-| Beach | outdoor event space (Gift Lift, Blizzard, posing) | keeps the summer look for events without splitting players |
-| Strongman Yard | strongman events, Showdown | its stations are unique, not "a better gym" |
+| Powerlifting | meet platform + bell move into the hall; the room = **World 2 seed** | the hall needs the meet, not the room |
+| Members / VIP rooms | closed; the perk works in the hall | pass value unchanged, players stay together |
+| Beach | closed; Gift Lift / Blizzard / posing run in the hall | events shouldn't split 4-11 players |
+| Strongman Yard | closed; **World 2-3 seed** (strongman events later) | its stations are unique, not "a better gym" |
 | Golden Era | **World 2 seed** (reuse its build) | a whole themed gym ready for later |
-| Gem Mine | its 7 gem weights move to the hall as the top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
+| Gem Mine | its 7 gem weights become the hall's top weight set; the building = **World 3 seed** | the weights are the only unique thing a player trains for |
 
+- **Check before closing Powerlifting:** MachineService `bestMainVersion` swaps a hall machine to "your best copy of that lift" (Starter -> Pro -> Powerlifting). The Powerlifting copies must keep working with that room closed (their machine data stays; only the room is shut).
 - **World 2** is not built before Christmas. It opens when World 1 is finished and CCU is steady at about 150 (the one-gym study's number). It is one gym again, opened by beating World 1's last boss at GS25, with its own boss ladder.
 
 ## Question 2: the bosses with one gym
@@ -80,17 +85,17 @@ How the gate works: `Machines.GymLevel(data)` = your Growth Spurts, but capped b
 | Story / guide texts | Story ch.3, Guides "GO TO PRO GYM", spurt reward list "PRO GYM", NextGoal, IntroCutscene, lock texts | they point to a place that is gone |
 | **Bosses 4-9 need alters** | `need = {alter = 2/8/12/15/17/19}` | **with alters removed, 6 of 9 bosses can never be fought**, and the Yard, Golden Era, Gem Mine and Hall of Fame never open |
 
-**Recommendation: a boss opens the next weights + gains step, and every boss fights in the Arena.**
+**Recommendation: a boss opens the next weights + gains step, and every boss fights in the hall.**
 - **One rule a kid can say:** *"Beat the boss -> heavier weights -> grow faster."*
-- **Where:** all 9 tables in the Arena (the Powerlifting room), one row along the wall, with clear aisles. The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow. The hall shows the Arena door and the "NEXT BOSS" board.
+- **Where:** a **boss corner inside the hall**: 9 arm-wrestle tables in one row along a wall, out of the walk paths (breathable space: at least 10-stud aisles, 6 studs between tables). The next boss is lit, the beaten ones show a trophy, and the far ones are in shadow, so a new player sees the whole ladder from the spawn. A "NEXT BOSS" board hangs above the row.
 - **Needs: Growth Spurts only**, about one boss every 3 spurts:
 
 | # | Boss | Needs (new) | Win gives | Gains (moved from the gyms) | Was |
 |---|---|---|---|---|---|
-| 1 | Benny | GS1 | first trainer + Beach events | x1.00 | Beach Gym |
+| 1 | Benny | GS1 | first trainer | x1.00 | Beach Gym |
 | 2 | Coral | GS3 | **Pro weights** | x1.25 | Pro Gym |
 | 3 | Dante | GS5 | **Power weights** (PL versions) | x1.50 | Powerlifting Gym |
-| 4 | Hank | GS8 | Strongman events + Hank's bar finish | x1.75 | Strongman Yard |
+| 4 | Hank | GS8 | Hank's bar finish | x1.75 | Strongman Yard |
 | 5 | Magnus | GS11 | Golden weights (chrome set) | x2.00 | Golden Era x2.0 |
 | 6 | Vince | GS14 | gold aura + title | x2.25 | finale part 1 |
 | 7 | Flint | GS17 | **Gem weights** (the Gem Mine's 7) | x2.50 | Gem Mine x2.5 |
@@ -134,7 +139,7 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | `BarMilestones` Alter 5/10/15/20 | free bar at **GS10 / 14 / 17 / 21** |
 | Hall of Fame at Alter 15, stars at 20/25 | Hall of Fame at **GS17**, stars at **GS21 / GS25** |
 | `LookCurve` x 0-31 | x = Growth Spurt, 0 -> 25 (0.10 -> 1.0); one point per stage |
-| Strongman Yard / Golden Era / Gem Mine unlock (`Alters.Progress` >= `UnlockAlter` 2 / 8 / 15; lock text "Grow to 6'0", then BODY ALTER to get in") | **the boss gate**: Yard = beat Hank (GS8), Golden Era = beat Magnus (GS11), Gem Mine = beat Flint (GS17). `Unlocked(data)` = `Story.Beaten(data, boss)`; lock text "Beat Hank at arm wrestling (GS8)". This holds until step 7 turns them into event spaces / World 2-3 seeds |
+| Strongman Yard / Golden Era / Gem Mine unlock (`Alters.Progress` >= `UnlockAlter` 2 / 8 / 15; lock text "Grow to 6'0", then BODY ALTER to get in") | **no unlock: they are not in World 1.** Their entrances close, `Unlocked(data)` returns false, and their teleports, guides and lock texts come out. Their prizes move to the bosses: Yard -> Hank (GS8), Golden Era's x2.0 -> Magnus (GS11), Gem Mine's x2.5 + gem weights -> Flint (GS17). |
 | alter skins (30) | **skins stay**: skin n unlocks at the mapped GS (the 25 tier 1-5 skins); the 5 Legend skins (26-30) come with Hall of Fame stars 1-5. Perks (`Alters.SkinPerks`) unchanged |
 
 ### Old saves (must not lose anything)
@@ -150,9 +155,9 @@ One rule for everything that waited for an alter: **Alter a -> GS (6 + round(a x
 | 2 | 25 spurts: `Stages` 25 rows, height table, `MaxHeightInches` / `TopHeightInches` 84, `LookCurve` by GS, StageBodyClient stage = GS | M, code | yes |
 | 3 | Bosses on spurts (table in Q2), Gem bosses out of the event, gains into `LadderGains` | M, code | yes |
 | 4 | Alter rewards moved (body ranks, bars, Hall of Fame, skins), Yard / Golden Era / Gem Mine on boss gates, alter UI hidden behind a switch, save migration | L, 60 scripts | yes, the biggest risk: back up first, keep a switch to turn it off |
-| 5 | Arena: 9 boss tables in the Powerlifting room, NEXT BOSS board in the hall (layout table, MapAudit, BoardPlacer) | M, map | yes |
+| 5 | Hall: boss corner (9 tables), meet platform + bell, NEXT BOSS board; Members / VIP perk on every hall machine (layout table, MapAudit, BoardPlacer) | M, map + code | yes |
 | 6 | Pace check: tests/pacing + impatient-kid sim on GS1-GS25; owner Play-tests (Claude doesn't) | M | yes |
-| 7 | Old places: Beach / Yard = event spaces; Golden Era / Gem Mine closed off as World 2/3 seeds | M, map | after |
+| 7 | Close every other place (Powerlifting, Members, VIP, Beach, Yard, Golden Era, Gem Mine): entrances, teleports, guides, GymMood boxes; keep the builds as World 2/3 seeds | M, map | yes (after 5) |
 | 8 | World 2 (one gym, own bosses) once CCU is steady at ~150 | L | after |
 
 **Must not break:** Members / VIP pass value, saves (`gymAccess`, `story.open`, `alter.highest` are read by the migration and never deleted), Hall of Fame stars, plate gates.
