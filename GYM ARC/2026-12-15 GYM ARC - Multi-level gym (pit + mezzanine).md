@@ -76,3 +76,9 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
     - 2 locker banks on the front wall, 8 sconces with up/down spots.
   - **New kit**: `Art/Levels/build_arena.py` → `ArenaKit.glb` (8,772 tris), asset 97885484929590.
   - The back-hall brick tint from v4126 is reverted.
+- **Phone arm tables + PhoneMidtone fix (v4131, 16 Dec)**:
+  - **Bug fixed:** MobilePerfClient set `Color3.fromHex(PhoneMidtone)`, but 865 of 2,438 PhoneMidtone attributes are Color3 values, so on low-end devices it would throw and skip the rest of the phone setup. It now accepts both.
+  - **Phone tables:** 203 SurfaceAppearance parts on 15 arm tables (hall, Pro, stage, StoryTables) are marked `PhoneDropSA`. On low-end only, the client destroys their SurfaceAppearance and turns Metal into SmoothPlastic, so the PhoneMidtone shows instead of black metal. PC is unchanged.
+  - Backup: `Backup_Levels15Dec.MobilePerfClient_prePhoneTables16Dec`.
+  - The two leftover skirting boards are moved to the backup.
+  - Not play-tested at graphics 1.
