@@ -100,3 +100,33 @@ Phone HUD: at most 5 buttons. "Don't turn a gym simulator into a menu simulator.
 - Cash from cleaning (the owner chose this, as in Powerlifters).
 - Lifting pays no cash.
 These stay as the owner decided unless the owner says otherwise.
+
+## Follow-up 2: how to raise every score (owner's question, with our 3 decisions stated)
+Ordered build list, cheapest high-impact first:
+1. Rebalance the first 10 minutes: instant lifting, early spurts, starter quest, first PR, first win, affordable upgrade (low effort).
+2. Unlock features gradually: one contextual hint, a limited HUD, genes at 30 min, no early purchase popups (low).
+3. Rebalance cash and stamina: optional cleaning, meaningful PR cash, affordable gear, short recovery (low).
+4. Polish lifting with 3 intensities: automatic weights, synced feedback, visible muscle pump (medium).
+5. Finish the PR system: optional hard timing meter, record tracking, PR bell, cash rewards (medium).
+6. Rework progression rewards: front-load the 25 spurts, automatic ranks, next-goal previews, a distinct role for each multiplier (low–medium).
+7. Polish the opponent ladder: 5 timing styles, boss phases, rival dialogue, first-clear rewards (medium).
+8. Fix competitive fairness: power divisions, timing skill that matters, anti-farming, normalized skill events (medium).
+9. Connect daily quests, events and cosmetics: automatic quest tracking, achievement auras, rotating existing activities (low–medium).
+10. Signature physique experience and playtest: distinct muscle distributions, before/after transformation comparisons, mobile testing (medium–high).
+
+**Expected after:**
+- first session 6.5 → 9.5; core 6 → 9.2; variety 6.5 → 9.0;
+- progression 7 → 9.3; retention 6 → 9.0; fairness 5 → 9.0;
+- originality 4 → 8.5; content 8.5 → 9.5;
+- **overall 6.1 → 9.1** (needs real mobile playtests and D1/D7 data to confirm).
+
+**Do NOT build now:**
+- another currency or RNG;
+- more permanent HUD buttons;
+- rebirths that reset the body;
+- more trainer pools, genes or aura tiers;
+- another 50 opponents;
+- nutrition, sleep or body-fat sim;
+- hard timing on every rep.
+
+Items 1–3 → onboarding-pace + money sessions; 4–5 → lifting visuals (queued); 7–8 → arm ladder; 9 → money/onboarding; 10 → bodies.
