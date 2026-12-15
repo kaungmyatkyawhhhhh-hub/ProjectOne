@@ -36,3 +36,20 @@ Chat: https://chatgpt.com/c/6b20ae43-b2f4-83ec-b353-4d568c1ab4f4
 **Fill the gaps:** a PR chance every 5–15 min, a milestone every 15–30 min, and a bigger unlock (gear, physique change, arm-wrestle boss) every 2–6 h. Never fill gaps with forced chores or more tapping.
 
 **Calibrate before release:** the totals are provisional until the new bars and plates and the real gains rates exist. Players keep ranks they've already earned (rank-by-id save, `LiftRanks.SeenOf`).
+
+## Applied, calibrated (15 Dec, v3986)
+Owner: "yes apply the new rank totals". Calibrated against the real game before applying:
+- **Ceiling:** the heavy plates (v3981, PlateTiers tiers 9-13) top out at about 47,000 lb (S+B+D, every plate on the JUGGERNAUT bar). ChatGPT's 64,200 / 100,000 can't be reached.
+- **Time:** the pacing sim (`Calc/plate_gate_total_exp.py` run to 250 h) puts the shown total EXP at 8M ≈ 32 h, 10M ≈ 48 h, 12.5M ≈ 70 h, 15.6M ≈ 100 h, 19.5M ≈ 150 h. So the lifting session's TotalGate already opens tiers 9-13 on the hour targets. No gate change needed. Caveat: the sim leaves out the heavy plates' extra EXP per rep, so real times may run shorter.
+- **Ranks 1-11 unchanged** (0 … GOLIATH 4,659): their old live-measured hours fit the early game.
+
+| Rank | Old | New | ~Hours |
+|---|---|---|---|
+| WORLD BREAKER | 5,200 | 6,500 | 36 (300 LB plates) |
+| LEVIATHAN | 5,800 | 10,500 | 54 (400 LB) |
+| GYM GOD | 6,600 | 17,000 | 80 (500 LB) |
+| GODSLAYER | 7,600 | 27,500 | 120 (750 LB) |
+| THE UNKILLABLE | 8,700 | 45,000 | 180 (1,000 LB) |
+| secret BLOODIRON / GRAVEBORN / HOLLOW KING / THE NAMELESS | 138K / 180K / 230K / 290K | 62K / 81K / 104K / 130K | need the LV5-7 bars and more plate tiers |
+
+Earned ranks are kept (LiftRankService uses the higher of the saved rank and the total's rank), so there are no drops and no false rank-ups. Backup: `ServerStorage.SecretRanks_Before15Dec.LiftRanks_BeforeTotals`.

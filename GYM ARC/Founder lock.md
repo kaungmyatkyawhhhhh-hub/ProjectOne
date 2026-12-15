@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rank-totals (calibrated lift-rank totals for the heavy plates: Config.LiftRanks) | Since: 2026-12-15 03:47 UTC | Status: WORKING
+Holder: rank-totals (calibrated lift-rank totals for the heavy plates: Config.LiftRanks) | Since: 2026-12-15 03:47 UTC | Status: DONE (saved v3986; lock free)
 Holder: money-system part 2 (clean pose + pop, quest-giver NPC, MOST WINS daily prizes, PR payout hook, new plate prices; NEW PrRewards/ArmDailyPrizes/ChoreFxClient, PoseData ChoreBend, ChoreService, DailyQuests/DailyService/DailyClient, PlateTiers prices, ArmWrestleService 1 line (arm-ladder OK), Main list, 1 NPC) | Since: 2026-12-15 03:42 UTC | Status: DONE (saved v3984, Edit, Test* clear, 11 scripts compile, MapAudit clean for Riley; not Play-tested, not published) | lock free
 Holder: heavy-plates (PlateTiers: 5 new plate tiers 300/400/500/750/1000 LB gated by bar, geometric machine steps past 240 LB, gates; Machines ladder grows; no map) | Since: 2026-12-15 03:34 UTC | Status: DONE (saved v3981: PlateTiers 9-13 = 300/400/500/750/1,000 LB, needBar 2/2/3/4/4, HeavyGrowth 1.62 (PLSquat top 17,569), Ladder + TotalGate extended, PlayerData + PlateForgeUI bar gate; backup ServerStorage.HeavyPlates_Before15Dec)
 Holder: backup-cleanup (owner: remove old useless ServerStorage backups; only *_Before/Removed/old copies dated before 15 Dec that no script names; no scripts, no map) | Since: 2026-12-15 UTC | Status: DONE (saved v3977: 99 old backups removed, 8458 instances; kept all 15 Dec backups, anything a script names, assets and 14 Dec stored map pieces; v3976 still has everything) | lock free
