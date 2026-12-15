@@ -180,3 +180,6 @@ Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmWrestleService_beforePart5.
 - Training partners + crew weekly goal: Server.PartnerService, PartnerClient, Shared.UI.PartnerPanel (in the Crew window's My Crew page). Numbers in Decisions.
 - Boss multipliers audited: no stacking, no fix.
 - Owner should test (2 players): Train together prompt -> invite -> 100 reps -> reward; Find partner; crew goal line in Crew; lose a ladder match -> tip; legend at a hall table -> "Main stage only".
+
+## Part 7: hall moved (map-restyle v4119)
+- ArmLadderNpcClient's DOOR now reads ArmRoom.EntranceGantry's position at runtime (was hard-coded at the old room, -105, 7.3). Next opponents now stand at ArmTable_02 and ArmTable_01. Nothing else in the arm, partner or crew code hard-codes the old room.
