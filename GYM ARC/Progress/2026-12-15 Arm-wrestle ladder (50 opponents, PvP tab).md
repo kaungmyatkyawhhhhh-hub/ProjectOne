@@ -147,3 +147,15 @@ Both phase changes pop a red word in the middle of the screen.
 - Nothing is Play-tested. The owner should test every style, a legend's 3 phases, a faked/late circle, the streak hold, and FIND MATCH with 2 players.
 
 Backups: ServerStorage.ArmLadder_Before15Dec_part3.
+
+
+## Part 4 (v3996, 15 Dec): the window moves to LOADLINE
+The owner rejected Silver's look as a copy, so the ARM WRESTLING window now uses `Shared.UI.Loadline`, GYM ARC's own look:
+- carbon cards with one clipped corner;
+- ember on the ONE main action per panel (Wrestle, Find match), secondary for VS player and the row Challenge buttons;
+- brass only on cash (Every win / First win / Tier clear);
+- a green bar for power;
+- a selected row is a tinted card (`UI.Select`), with no glow or outline;
+- sentence case for labels and names (tier names and the BEATEN / HARD tags stay caps).
+
+Checked in Edit with the preview harness (PC); the preview's header is a stand-in. No other script was changed, and nothing outside Silver.lua calls Shared.UI.Silver now. Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmLadderClient_SilverV3964.
