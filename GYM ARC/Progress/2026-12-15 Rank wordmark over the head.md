@@ -47,6 +47,9 @@ The old ids are kept, and 6 new ones sit between them.
 - **New ranks borrow the emblem of the rank below** in the RANKS window and player list (no new art yet; uploads are allowed again).
 - **The RANKS window** (LiftRankClient) uses the same fonts and finishes; the old drawn wordmark images aren't used for ranks any more.
 
+## v3943: goal pedestal screen
+- GoalBoardsClient (the map session's NEXT RANK screen) now counts from the rank the player wears (`LiftRank`, which keeps a rank already reached), so an old GYM GOD isn't told the next rank is GOLIATH. The rank word uses its RankStyle font and finish. Backup in the same ServerStorage folder.
+
 ## Not done
 - **Secret ranks with buffs** (Powerlifters' "?? SECRET ??"): they need unlock rules (what earns each one). Left for a design decision.
 - Not Play-tested (owner rule). The check was done in Edit: the real NameplateClient code ran on 5 cloned NPCs per batch, covering all 16 ranks and genes of every rarity, at 7, 14 and 30 studs on PC. The phone size wasn't emulated.
