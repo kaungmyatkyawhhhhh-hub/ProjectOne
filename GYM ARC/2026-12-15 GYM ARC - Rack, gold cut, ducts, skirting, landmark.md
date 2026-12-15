@@ -57,3 +57,7 @@ Map restyle steps 1-3 toward the late-night premium look ([[2026-12-14 Progressi
 ## Floor tone (lighting session: a blind review flagged brown in the wide floor shots)
 - The 4 ZoneMats and the dumbbell-zone RubberMat went from warm brown #34322f to neutral #313338 on GA_TrainingRubber (old values are in `MP15G_Color` / `MP15_*`).
 - The oak floors (arm room, showroom, rack platforms) stay brown on purpose.
+
+## Floor warm shift (lighting session, v4033)
+- The lighting session warmed 111 hall floor parts to match Silver's lighting, including the ZoneMats and RubberMat I neutralised: red +5.5%, blue -9%, same brightness. Old values are in `S1_Color` / `S1_PhoneMidtone`.
+- **Rule:** any later floor recolour gets the same small warm shift, so the floors don't drift back to cool grey.
