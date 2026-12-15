@@ -50,6 +50,26 @@ The old ids are kept, and 6 new ones sit between them.
 ## v3943: goal pedestal screen
 - GoalBoardsClient (the map session's NEXT RANK screen) now counts from the rank the player wears (`LiftRank`, which keeps a rank already reached), so an old GYM GOD isn't told the next rank is GOLIATH. The rank word uses its RankStyle font and finish. Backup in the same ServerStorage folder.
 
+## Part 3: ChatGPT wordmark images for the mid and top ranks
+Owner: "in both silver gym and powerlifters, they use chatgpt for their rank fonts". UNTRAINED, BEGINNER, REGULAR, GYM RAT and LIFTER stay as font text (RankStyle). HEAVY HITTER and up are drawn wordmarks made in ChatGPT: a transparent PNG with a solid dark outline in a premium palette (steel, bronze, ice, deep red, gold, bone white). No people in the images.
+Files: `GYM ARC/Art/RankWordmarks/` (`raw/` = the ChatGPT sheets, `cut.py` = key + cut, `out/` = final PNGs, all 1024 wide).
+
+| Rank | Asset id | Size (px) | Aspect |
+|---|---|---|---|
+| HEAVY HITTER | 136226813685161 | 1024x143 | 7.16 |
+| POWERHOUSE | 127857037448899 | 1024x166 | 6.17 |
+| JUGGERNAUT | 97256606506111 | 1024x139 | 7.37 |
+| IRON BEAST | 94063238309332 | 1024x140 | 7.31 |
+| BAR BENDER | 75192849297487 | 1024x187 | 5.48 |
+| GOLIATH | 87112224750209 | 1024x172 | 5.95 |
+| WORLD BREAKER | 95363740525358 | 1024x159 | 6.44 |
+| LEVIATHAN | 98115953398381 | 1024x172 | 5.95 |
+| GYM GOD | 98391379373283 | 1024x220 | 4.65 |
+| GODSLAYER | 118758156118990 | 1024x196 | 5.22 |
+| THE UNKILLABLE | 86720977876343 | 1024x314 | 3.26 |
+
+Used in: `Shared.UI.Wordmark` (rank art; the old 4 Dec candy rank art was removed), over the head (NameplateClient), the RANKS window (LiftRankClient) and the goal pedestal screen (GoalBoardsClient). A rank without an image falls back to its RankStyle font. **v3955:** a picture only replaces the letters once it has loaded on that client (`Wordmark.Ready` / `Wordmark.OnReady`), so an upload still in review or a failed fetch shows the font, never a blank rank. On 15 Dec the thumbnails still said Pending. Over the head the picture is 1.3x the font's height (up to 1.5x more for squarer art such as THE UNKILLABLE), with a soft drop shadow and no crest, glow or shine (the art has its own). Backups: `ServerStorage.RankWordmark_Before15Dec/*_part3`.
+
 ## Not done
 - **Secret ranks with buffs** (Powerlifters' "?? SECRET ??"): they need unlock rules (what earns each one). Left for a design decision.
 - Not Play-tested (owner rule). The check was done in Edit: the real NameplateClient code ran on 5 cloned NPCs per batch, covering all 16 ranks and genes of every rarity, at 7, 14 and 30 studs on PC. The phone size wasn't emulated.

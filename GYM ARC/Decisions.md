@@ -5945,3 +5945,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** [[Progress/2026-12-15 Rank wordmark over the head]]; backup ServerStorage.RankWordmark_Before15Dec.
 - **Checked:** every changed script compiles; all 16 ranks seen in Edit on cloned NPCs at 7 / 14 / 30 studs (PC); not Play-tested; phone size not emulated.
 - **Don't:** put a Frame / pill / badge behind the wordmark; use candy colours or Bangers / LuckiestGuy on the mid or top ranks; read `liftRank.seen` as an index without `LiftRanks.SeenOf`.
+
+## Rank wordmarks as ChatGPT images (15 Dec, v3955)
+- **Decision:** HEAVY HITTER to THE UNKILLABLE are drawn ChatGPT wordmarks (Shared.UI.Wordmark.Art.rank). UNTRAINED to LIFTER stay as RankStyle font text.
+- **Reason:** owner: "in both silver gym and powerlifters, they use chatgpt for their rank fonts". Low ranks stay plain, so the art marks progress.
+- **Where:** Wordmark (Ready/OnReady), NameplateClient, LiftRankClient, GoalBoardsClient.
+- **Checked:** compiles in Edit; every one of the 11 names maps to art. Not Play-tested.
+- **Don't:** hide the letters before the picture has loaded (a blank rank if moderation is slow or rejects it); add the crest, glow or shine over the picture.
