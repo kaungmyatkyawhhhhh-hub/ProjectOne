@@ -6087,3 +6087,20 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - VIP "exclusive equipment look + lift animation" needs art and an animation (not built);
   - triggers not wired yet: Aura Pack (first free aura), coin packs (first equipment buy), Christmas Premium (first event reward), North Star (Winter Yard visit), Server Boost, EXP boosts.
 - **Don't:** give perks to `cosmetic` records; bring back the blocked fail and loss cards.
+
+## Offer trigger table complete (15 Dec, v4027, money-system part 6)
+- **Decision:** the last 6 rows of the review's trigger table are passive cards in OfferClient.
+  - AURA PACK: 12 s after your first earned aura (PlayerEvent "AuraUnlocked").
+  - COINS 45K: 10 s after your first gear buy (PumpShop "Bought", section Gear).
+  - CHRISTMAS PREMIUM: after you claim a free pass reward (XPass "Claimed"), only while the pass is live and you don't own Premium.
+  - NORTH STAR: when you walk into the Winter Yard (Xmas.Yard YardBoxCFrame/Size) while the limited is on sale and you don't own it. Its button opens the limited shop, never a direct prompt; the text says "Cosmetic".
+  - 2X EXP 15 MIN: after 15 min in a session.
+  - SERVER BOOST: after 30 min in a session.
+- **Rules (same as every card):**
+  - once a session, 8 min apart;
+  - never on a first visit, in the tutorial, or over a window;
+  - not for restricted players (ForSale).
+- **VIP text:** VIP now shows only what it gives: +25% coins, +10% EXP, the lounge gym, the gold chat tag and the Royal aura. The exclusive equipment look and lift animation go to the lifting session.
+- **Where:** StarterPlayerScripts.OfferClient. Backup ServerStorage.Money_Part5_Before15Dec.OfferClient (from before part 5).
+- **Checked:** compiles. Not Play-tested, not published.
+- **Don't:** prompt the North Star directly from a card (stock lives in the limited shop).
