@@ -130,7 +130,7 @@ for i, s in ipairs(SPOTS) do
 	local vis = Instance.new("Model"); vis.Name = "Visual"; vis.Parent = m
 	local parts = place("Table", cf, vis)
 	parts.Top.Name = "TopMesh"
-	place("Mat_", cf, vis, nil)
+	place("Mat_", cf, vis, 0.88)
 	for _, sx in ipairs({ -1, 1 }) do
 		local st = Instance.new("Model"); st.Name = sx < 0 and "StoolMeshA" or "StoolMeshB"; st.Parent = vis
 		local sp = place("Stool_", cf * CFrame.new(sx * 2.2, 0, 0), st)
