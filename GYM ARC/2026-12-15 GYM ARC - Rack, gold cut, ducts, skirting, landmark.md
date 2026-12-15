@@ -53,3 +53,7 @@ Map restyle steps 1-3 toward the late-night premium look ([[2026-12-14 Progressi
   - frames #34373C: bench + rack `Frame`, and the 633 machine frames from the gold-cut step (were #26282C);
   - pads #2A2C30.
 - 678 parts plus the kits.
+
+## Floor tone (lighting session: a blind review flagged brown in the wide floor shots)
+- The 4 ZoneMats and the dumbbell-zone RubberMat went from warm brown #34322f to neutral #313338 on GA_TrainingRubber (old values are in `MP15G_Color` / `MP15_*`).
+- The oak floors (arm room, showroom, rack platforms) stay brown on purpose.
