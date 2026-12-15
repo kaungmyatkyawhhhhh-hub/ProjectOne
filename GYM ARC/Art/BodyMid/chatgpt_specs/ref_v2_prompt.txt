@@ -1,0 +1,40 @@
+Generate ONE high-resolution technical 3D modelling reference sheet of an isolated RIGHT ARM sculpture, in the exaggerated, chunky muscle style of popular Roblox gym simulator games (stylized, inflated, cartoon-heroic).
+This is a completely new arm design. It is not realistic human anatomy and must not resemble a realistic long human arm.
+LAYOUT
+Four views in one horizontal row:
+FRONT | OUTER SIDE | BACK | FRONT-OUTER 45°
+All four views depict the SAME three-dimensional sculpture rotated around its vertical axis. Identical scale, identical height, orthographic cameras, no perspective distortion. The diagonal view must genuinely show the sculpture rotated by 45 degrees, not repeat the front view.
+Isolated arm only. No torso, head, person, accessories or background objects. Include the original stock blocky Roblox hand at the bottom.
+EXACT SHORT ROBLOX PROPORTIONS
+Measure the visible arm from the highest shoulder crown to the wrist, excluding the hand:
+- Crown: 0% of total height.
+- Stock shoulder line: 8.1% down.
+- Elbow joint: 67.0% down.
+- Wrist: 100% down.
+- Stock blocky hand below the wrist.
+Actual dimensions: shoulder crown Z 4.40, stock shoulder Z 4.24, elbow Z 3.08, wrist Z 2.43.
+The stock upper arm is 1.16 studs long. The forearm is 0.65 stud long. The upper arm is only 1.78 times as long as the forearm.
+Place thin horizontal alignment ticks at these heights. Keep the wrist directly below the elbow.
+MUSCLE SHAPE LANGUAGE — MOST IMPORTANT
+Create extremely exaggerated, heavy, inflated bodybuilding muscles in a stylized Roblox gym simulator style.
+The arm must have substantial continuous muscular bulk connecting all major muscle groups. Individual muscle bellies are clearly recognizable, but they belong to one organically connected surface.
+DELTOID: enormous thick rounded triangular shoulder dome, with full anterior, lateral and posterior surfaces. The lower attachment tapers downward into the upper arm. Its outer surface is convex and substantial. It must NOT have a long thin diagonal lip, an overhanging helmet shape, a mushroom cap, or a shelf covering the biceps.
+BICEPS: enormous forward-facing asymmetric ovoid belly with full volume, a broad upper attachment and a narrower lower insertion. The belly is not a detached sphere or egg. It merges organically into the underlying arm while retaining a strong readable convex surface.
+TRICEPS: heavy, thick rear-facing muscle, comparable in visual mass to the biceps or slightly larger. Broad upper origin, asymmetric elongated belly and tapered lower attachment. Clearly visible from the rear and outer-side views.
+FOREARM: short, thick, muscular wedge. Full proximal volume near the elbow, asymmetric front and rear muscle contours, gradual taper toward the stock hand. No horizontal cuff, disc or pear-shaped detached balloon.
+ELBOW: compact and supported by surrounding muscle volume. No deep circumferential constriction, disconnected balls, or artificial diagonal cuts.
+SURFACE CHARACTER
+Large convex muscle bellies separated by selected natural rounded valleys. The valleys should be clearly visible under studio lighting but must not be engraved grooves.
+Vary surface curvature: broad rounded muscle peaks, faster transitions near muscle attachments, smooth connections between adjacent muscles.
+Avoid:
+- Mushroom shoulders and helmet caps.
+- Separate stacked spheres or balloons.
+- Horizontal rings or circumferential ridges.
+- Long overhanging muscle shelves.
+- Flat rectangular muscle surfaces.
+- Deep artificial cuts or pinched dents.
+- Excessive anatomical detail, tendons, veins or fibres.
+- Long realistic human limb proportions.
+Neutral matte grey clay sculpture, broad soft studio lighting, gentle fill light, plain medium-grey background, no textures, no skin colour, no decorative elements.
+The result must look like a professionally sculpted, extremely muscular short Roblox arm, not procedurally stacked geometric primitives.
+This is a technical reference for numerical 3D cage fitting. Prioritize accurate consistent silhouettes and recognizable muscle volumes over artistic presentation.

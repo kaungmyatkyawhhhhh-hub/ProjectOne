@@ -410,3 +410,9 @@ The owner rejected whole custom body meshes welded over the R15 parts. They gave
   - thick erector columns hugging the lower spine, each with a U crease.
 
   The lower-trap V is a subtle flat band, never separate prong fingers. Mirror each lump's surface wobble too (multiply local x by side), or the left and right traps look asymmetrical.
+- **v22 bodies into Studio (16 Dec):**
+  - **Winding:** the r22 marching-cubes meshes came out inside-out (signed volume < 0). In Roblox they drew as hollow boxes: you saw the inner back faces. Always compute the signed volume of the closed source mesh before export, and flip the faces when it is negative. Check one stage in Studio before uploading all of them. That cost one wasted round of 26 uploads.
+  - **Volume check:** the backface checker's volume sign is meaningless on open cut pieces (hands, lower torso).
+  - **Faster pipeline:** split an already-hanging-arm build into R15 parts by z-planes with a 0.06-stud overlap (`sdf/v22_to_r15.py`). It feeds the v10 bake and builder unchanged.
+  - **Inserting in bulk:** `InsertService:LoadAsset(id)` works in Edit for the group's own models, so all 26 stages build in one Luau loop. No `insert_asset` call per stage.
+  - **Module cache:** `require` caches a ModuleScript instance. After you change a data module's Source, recreate the instance (clone it, then destroy the old one), or the old table comes back.
