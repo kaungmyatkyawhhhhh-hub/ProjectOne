@@ -159,3 +159,14 @@ The owner rejected Silver's look as a copy, so the ARM WRESTLING window now uses
 - sentence case for labels and names (tier names and the BEATEN / HARD tags stay caps).
 
 Checked in Edit with the preview harness (PC); the preview's header is a stand-in. No other script was changed, and nothing outside Silver.lua calls Shared.UI.Silver now. Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmLadderClient_SilverV3964.
+
+
+## Part 5 (v4015, 15 Dec): money review (owner approved)
+- **Ranked PvP:** FIND MATCH marks the pair, and their next match within 3 min is RANKED. Both sides get equal strength, so paid boosts and gear can't decide it; taps (max 9/s) and server-judged circles do. A "Ranked match" line shows at GO.
+- **Casual PvP:** challenges and walk-ups keep real power.
+- **MOST WINS:** `ArmWrestleWon` sends `fair = false` for every non-ranked PvP win (and `ranked = true` for ranked ones), so only ranked PvP wins and fair NPC wins count.
+- **Coin boost:** 2x Coins / VIP no longer boost PvP wins (plain amount); NPC wins keep `BoostService.Coins`.
+- The PLAYERS tab line under FIND MATCH says it's ranked with equal strength.
+- **Honest gap:** a FIND MATCH challenge someone declines leaves the mark for 3 min. If that same pair then meets by walking up within 3 min, the match counts as ranked.
+
+Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmWrestleService_beforePart5. Compiles. Not Play-tested.

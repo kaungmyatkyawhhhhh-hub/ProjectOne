@@ -32,6 +32,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** 4 scripts compile; window drawn in Edit at PC and 844x390. Not Play-tested.
 - **Don't:** put shop tiles, running boosts or "???" teasers back into the inventory; add filters; show a value twice on a card; rebuild the ALTERS/SKINS tabs unless those features come back on.
 
+## 15 Dec 2026: ranked PvP = FIND MATCH at equal strength; no coin boost on PvP (arm-ladder part 5, v4015)
+- **Decision:** FIND MATCH matches are ranked (both strengths = 1); only ranked PvP + fair NPC wins count for MOST WINS; 2x Coins / VIP boost NPC wins only.
+- **Reason:** owner-approved monetization review (money session): paid boosts must not decide PvP or daily prizes.
+- **Where:** ArmWrestleService (rankedPairs, startMatch, finish coins + ArmWrestleWon payload, FindMatch), ArmLadderClient FIND MATCH line.
+- **Don't:** apply BoostService.Coins to PvP; count casual PvP for MOST WINS.
+
 ## 15 Dec 2026: arm wrestling = power + timing, judged by the server; no win % (arm-ladder part 3, v3964)
 - **Decision:** opponent styles shape the NPC push (same average); legends have 3 phases; the server grades circles (client can only lower); taps x0.6, max 9/s; the window shows MATCH-UP words, not a %; FIND MATCH within +-1 division; the streak grows only vs >= 0.7x power and not the same PvP player within 30 min.
 - **Reason:** owner-approved mechanics plan items 7-8 (fairness 5 -> 9): faked circles and autoclickers decided matches, the % didn't match a dice-free match, and the bar just slid one way.
