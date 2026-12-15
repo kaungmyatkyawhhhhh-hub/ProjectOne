@@ -6007,3 +6007,21 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config.DailyQuests (ExtraEvery/ExtraMax/ExtraShare, CoinsFor(quest, spurts, entry), TextOf), DailyService (Start loop, claim, payLeftovers, claimBonus), DailyClient (row amount). Backup ServerStorage.Money_Part3_Before15Dec.
 - **Checked:** compiles in Edit; extra LiftTotal shows 2,500 and no item. Not Play-tested.
 - **Don't:** give extras full pay or items (doubles grinder income); spawn extras before the daily bonus.
+
+## Monetization review applied (15 Dec, after v4008, money-system)
+- **Decision:** ChatGPT monetization review, owner approved except two points. Aura roll products stay (the odds ladder with % is already shown before buying, and Monetization.Allowed gates it). DNA tokens stay on sale (they are earnable: daily bonus + Coach Dex Genes tab). Applied:
+  - **Retired (off sale):** Lucky Auras, VIP 24h deal, Extra Trainer 1+2, Holiday Pass, 3K coins, Endless/Instant Stamina, paid Quest Reroll, Candy Cane packs, Advent restore, Titan Serum x1/x3, Monster Mix, Beast Formula, Gym Rat + Titan bundles, daily Deals, Christmas pass skips, Create Crew, and their gifts. Done with `Monetization.Retired`: the client clears their ids, so every shop hides them. The server keeps the ids, so owners keep passes and late receipts still grant.
+  - **VIP is prestige only:** Members.VipGains 1.2 -> 1.0, texts changed ("VIP lounge gym").
+  - **Coin boosts add up:** BoostService.Coins = min(raw, cap) + (pass - 1), so VIP + 2x = 2.25x (was 2.5x). Daily quests and the bonus are now x coin boost.
+  - **Free now:** crew create, Advent catch-up (tap a missed present). The paid quest reroll is gone; free rerolls and old credits still work.
+  - **Earnable:** trainer slots 3 and 4 at Growth Spurt 8 and 14 (Trainers.EarnedSlotsAt). Slot-pass owners keep +1 each, max 4.
+  - **Holiday Pass merged** into Christmas Premium: Premium gives x2 canes.
+  - **Starter Pack:** 10K coins, 3 shakes, 30 min 2x EXP, STARTER title. No rolls, DNA or rush, no "worth" price.
+  - **New codes:** WINTERARC 100 canes, GYMARCFREE 5,000 coins, FROSTLIFT 2 shakes, CHRISTMAS 150 canes (25 Dec UTC only, new `starts` field), THANKYOU 15 min 2x EXP (WheyIsolate).
+  - **Fallback prices:** Aura Pack 149, Auto+2x EXP 399, VIP+2x Coins 349, coins 49/129/349, Starter 79, Premium 249, Xmas Premium 299, supplements 19 / 5 for 79, North Star 499 / gauntlets 399 / pack 699.
+- **Reason:** remove pay-to-win and pressure offers. Keep nothing anyone bought from being lost.
+- **Where:** Config Monetization, Members, Trainers, Codes, Limiteds; BoostService, DailyService, CrewService, AdventService, CodeService; StoreClient, MembersClient, AdventClient. Backup ServerStorage.Monetize_Before15Dec.
+- **Checked:** all compile in Edit; slots 1/2/3/4 at GS0/4/8/14. Not Play-tested (owner rule), not published.
+- **Owner must do at publish:** set the real Robux prices on Creator Hub (config prices are only fallbacks): Aura Pack 149, Auto+2x EXP 399, VIP+2x Coins 349 (and their gifts), Coins 15K 49 / 45K 129 / 150K 349, Starter 79, Premium 249, Christmas Premium 299, supplements 19 / 79, North Star 499 / 399 / 699.
+- **Not done yet (phase B):** supplements down to 3 types, training milestone coins, North Star perks off for new buyers, the offer trigger table, the 4-tab Store (inventory session), PvP stat normalisation + MOST WINS ranked-only + no 2x Coins on PvP (arm-ladder session).
+- **Don't:** delete retired product ids (late receipts); bring back x1.2 VIP strength; multiply coin passes again.
