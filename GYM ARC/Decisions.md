@@ -5917,3 +5917,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - 15 Dec: ONE FACILITY. The gym is one building to the owner's sketch. No Pro Gym: Machines.GymUnlock.Pro = 0, everyone uses the whole gym (owner). VIP and Members stay gated rooms where they are (ChatGPT's smaller slots didn't fit them). Centre path street door -> Winter Yard stays clear; arm-wrestle arena lives in the back-left hall; North Star right of the entrance; 2 boss stages on the back hall east wall. Machine remodel comes after the layout (owner).
 
 - 15 Dec: the owner said the facility was 'completely different from ChatGPT's' plan, so it was rebuilt to it. VIP and Members stay locked rooms (now at the back of the left wing, x -160..-45), and everything else is open to all players.
+
+## 15 Dec: lift rank = big premium wordmark over the head; 16-rank grindy ladder (v3940)
+- **Decision:** NameplateClient order: crest (top ranks), rank wordmark (biggest), gold hairline, gene line, name. Each rank gets its own built-in font and a metal / fire / ice UIGradient (Shared/UI/RankStyle). Low ranks are plain bold italic, the top ranks are logo-like. There is no plate behind the text. Ladder: 16 ranks (6 new ids between the old ones). Thresholds: GOLIATH = today's heaviest plates (~GS25), and WORLD BREAKER .. THE UNKILLABLE (5,200 .. 8,700) take MAX OUT records + Hall of Fame stars. Saves convert `liftRank.seen` by rank id (v = 2).
+- **Reason:** the owner wants the Powerlifters system (rank as a big logo over the head, gene under it, tough names, grindy ranks) in Silver's premium look, not Powerlifters' candy look.
+- **Where:** [[Progress/2026-12-15 Rank wordmark over the head]]; backup ServerStorage.RankWordmark_Before15Dec.
+- **Checked:** every changed script compiles; all 16 ranks seen in Edit on cloned NPCs at 7 / 14 / 30 studs (PC); not Play-tested; phone size not emulated.
+- **Don't:** put a Frame / pill / badge behind the wordmark; use candy colours or Bangers / LuckiestGuy on the mid or top ranks; read `liftRank.seen` as an index without `LiftRanks.SeenOf`.
