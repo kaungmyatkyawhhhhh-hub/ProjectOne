@@ -53,3 +53,10 @@ Owner: "yes apply the new rank totals". Calibrated against the real game before 
 | secret BLOODIRON / GRAVEBORN / HOLLOW KING / THE NAMELESS | 138K / 180K / 230K / 290K | 62K / 81K / 104K / 130K | need the LV5-7 bars and more plate tiers |
 
 Earned ranks are kept (LiftRankService uses the higher of the saved rank and the total's rank), so there are no drops and no false rank-ups. Backup: `ServerStorage.SecretRanks_Before15Dec.LiftRanks_BeforeTotals`.
+
+## Re-scaled (v3991)
+The lifting session lowered HeavyGrowth from 1.62 to 1.59 (v3990: the JUGGERNAUT sleeve holds at most 16,045 lb in 1,000s), so the plate ceiling drops to about 43K. The new totals are about 95% of each heavy tier's new top:
+- WORLD BREAKER 6,300 / LEVIATHAN 10,100 / GYM GOD 16,000 / GODSLAYER 25,500 / THE UNKILLABLE 41,000.
+- Secret ranks: 56K / 74K / 95K / 118K.
+
+The hours are unchanged (the gates didn't move).
