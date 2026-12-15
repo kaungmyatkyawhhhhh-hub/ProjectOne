@@ -46,3 +46,10 @@ Map restyle steps 1-3 toward the late-night premium look ([[2026-12-14 Progressi
 - No outside review of the rack and halo (Chrome kept disconnecting).
 - No graphics-1 check in Play, and no phone check.
 - The white barbell (the live Bar) was left to the lifting-visuals session.
+
+## Phone colour lift (v4016, lighting session request)
+- The lighting session saw near-black silhouettes on phones at graphics 1.
+- The benches have no SurfaceAppearance (MaterialVariant meshes coloured by the part), so I lifted the part colours to the phone-safe targets:
+  - frames #34373C: bench + rack `Frame`, and the 633 machine frames from the gold-cut step (were #26282C);
+  - pads #2A2C30.
+- 678 parts plus the kits.
