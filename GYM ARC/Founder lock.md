@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: simplify-inventory part 6 (inventory polish: Locker line, chalk puff on equip, plate clinks; Loadline/InvCards/InventoryClient/Sounds; ~20 min) | Since: 2026-12-15 05:03 UTC | Status: WORKING
+Holder: simplify-inventory part 6 (inventory polish: Locker line, chalk puff on equip, plate clinks; Loadline/InvCards/InventoryClient/Sounds; ~20 min) | Since: 2026-12-15 05:03 UTC | Status: DONE | Saved v4007, Edit, Test* clear, Loadline/InvCards/Sounds/InventoryClient/Theme/Kit compile, preview checked in Edit and removed (ShowDevelopmentGui left false as found), not Play-tested, not published | lock free
 Holder: simplify-inventory part 5 (IRON CULTURE look from ChatGPT paintover: Loadline plate rings / rarity plates / tape / knurl grip / tab pin / ARC watermark; InvCards + inventory window; delete retired Silver; ~25 min) | Since: 2026-12-15 04:33 UTC | Status: DONE | Saved v4000, Edit, Test* clear, Loadline/InvCards/InventoryClient/Theme/Kit/ArmLadderClient compile, Silver deleted (0 live refs), preview checked in Edit (removed; ShowDevelopmentGui left false as found), not Play-tested, not published | lock free
 Holder: money-system part 3 (extra quests: a new half-pay quest every 20 min after the daily bonus, max 8/day; DailyQuests, DailyService, DailyClient 1 line) | Since: 2026-12-15 04:40 UTC | Status: DONE (saved v3997, Edit, Test* clear, 3 scripts compile; not Play-tested, not published) | lock free
 Holder: arm-ladder part 4 (ArmLadderClient Silver -> LOADLINE, the last Silver caller; ArmLadderClient only, ~10 min) | Since: 2026-12-15 04:24 UTC | Status: DONE | Saved v3996, Edit, Test* clear, ArmLadderClient compiles, previewed in Edit and removed, not published | lock free

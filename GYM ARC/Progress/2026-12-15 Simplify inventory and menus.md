@@ -165,3 +165,14 @@ Owner, 15 Dec: "this GUI looks good but it has no creativity in it". Built to th
 - the gauge beside the buttons (the inventory has no bottom row).
 
 **Note:** Studio's `ShowDevelopmentGui` was found off and left off, as found.
+
+## 8. Inventory polish: the Locker line, chalk puff, plate clinks (v4007, saved, not published)
+- **Locker line** under the title: "Locker 07 · 5 items". The number comes from the player's UserId (1–99, fixed per player); the count is what they own on the open tab. Built as `Loadline.Subtitle(modal, text)`.
+- **Chalk puff** (`Loadline.ChalkPuff(gui)`): 7 soft chalk sprites burst out of the item's picture and fade in about 0.6 s. Skipped with reduced motion. Art: `Art/UIKit/loadline_15dec/chalk_puff.png` (rbxassetid://101754638594552), made by `make_chalk.py`.
+- **Sounds** (Config.Sounds):
+  - `PlateClink`: a metal plate knock, pitched up; plays when something is put on.
+  - `InvChalk`: the existing powder sound, short.
+  - `PlateRack`: the same knock, lower and softer; plays when something is taken off.
+- **Which buttons:** InvCards picks by the button's word. Wear / Equip / Use / Show / On = clink + puff; Take off / Hide / Unequip / Off = rack; anything else = the normal click. A button can override it with `equip = true/false`.
+- **Not tested in Play:** the sounds and the moving puff were not heard or seen moving. Only a still frame of the puff was checked (`polish_v4007.jpg`).
+- **Owner to check:** wear an item, take it off, flip through the tabs.
