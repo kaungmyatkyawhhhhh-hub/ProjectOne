@@ -1,0 +1,28 @@
+{
+ "tris": {
+  "Frame": 852,
+  "Steel": 2132,
+  "Rubber": 876,
+  "Hole": 240,
+  "Perf": 324,
+  "Brass": 216,
+  "Housing": 1464,
+  "Accent": 200,
+  "Label": 132,
+  "Rail": 108
+ },
+ "palette": {
+  "Frame": "#303236",
+  "Steel": "#A8B0BA",
+  "Rubber": "#141619",
+  "Hole": "#0B0C0E",
+  "Perf": "#30343A",
+  "Brass": "#C49A48",
+  "Housing": "#454B53",
+  "Accent": "#D6AA42",
+  "Label": "#C9CCD0",
+  "Rail": "#777D83",
+  "Ref": "#FF0000"
+ },
+ "frame": "X=x, Y=z-2.8, Z=y; front -Y"
+}
