@@ -144,3 +144,18 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
     - LOADLINE style: matte carbon plate, brushed-gold frame instead of glowing yellow, Montserrat Heavy Italic gold-gradient title, a gauge line with an ember cap, a spaced "ELITE · NO LIMITS" tagline, and ember ticks.
     - The cartoon font and clip-art icons are gone.
     - PixelsPerStud is 18 because TextScaled caps at 100 px.
+- **Coach Dex shop in LOADLINE style (v4151, 16 Dec)**: owner: "redesign coach dex shop to match our new style". `StarterGym.Props.CoachDexShop`; the whole old shop is in `Backup_Levels15Dec.CoachDexShop_pre16Dec`.
+  - **Frame meshes:**
+    - Wood frame → matte carbon (#1C1E22, GA_PowderCoat).
+    - Shelves → oak (GA_PlatformOak).
+    - Awning stripes → carbon tones.
+    - Gold → brushed gold.
+    - Bulbs → warm white.
+    - Pegboard and metal → powder-coat dark.
+    - PhoneMidtones set.
+  - **Cartoon header removed:** the CoachDexSign red target plate and yellow LuckiestGuy letters. New `HeaderSign16Dec`: carbon plate, gold neon edges, ember tick, "COACH DEX" in Montserrat Heavy Italic gold gradient, and a spaced "SUPPLEMENTS · PLATES · GEAR" line.
+  - **LuckiestGuy labels** (GYM ARC, COLD DRINKS, LB rails) are now Montserrat ExtraBold Italic.
+  - **Counter logo:** the red disc is carbon with gold.
+  - **Detail:** yellow pegboards/rails are carbon and gold trims. The green menu board is carbon.
+  - **Kept:** the product jars, plates and boxes (the merchandise).
+  - **Still cartoon-shaped:** the scalloped awning is now dark but keeps its shape. A full Blender rebuild of the booth would be the next step if wanted.
