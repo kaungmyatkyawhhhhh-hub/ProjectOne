@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lift-stacks (Powerlifters-style long plate stacks: PlateClient bar drawing + PlateLook stretch/collar only; fit rules, loads, bars, map untouched; no uploads) | Since: 2026-12-15 UTC | Status: WORKING
+Holder: lighting-silvers-guide (owner "Yes, build it": ChatGPT Silver's lighting guide; light pools/washes/contact shadows decals, floor line colour, ceiling beams + fixture housings, floor tones, grade; no prompts, no machines' scripts, no muscle shells) | Since: 2026-12-15 UTC | Status: DONE (15 Dec, saved via Team Create; stronger bake waits on account clear)
 Holder: one-main-gym (FACILITY FOOTPRINT: owner sketch, one big connected building, walls all round) | Since: 2026-12-15 | Status: DONE | Doing: done v3903 (facility layout); machine remodel next
 Holder: lighting-g1 part 2 (Silver's mood: MoodPass15Dec decals, hall wall/floor tones, GymMoodClient/GymLighting/DayNight/bloom, PlayerOutlineClient NEW) | Since: 2026-12-15 UTC | Status: DONE | Saved v3895, Edit, checked in Edit (PC + g1 lamps-off), owner Play-tests, not published | lock free
 Holder: one-main-gym (WEST ZONE PASS: owner "start?" on the ChatGPT-vs-Silver's map plan) | Since: 2026-12-15 | Status: DONE | Saved v3898 (west zone pass), Edit, FreshPlayer true, Test* clear, RestoreTemplates errors (pre-existing), not Play-tested, not published | lock free
