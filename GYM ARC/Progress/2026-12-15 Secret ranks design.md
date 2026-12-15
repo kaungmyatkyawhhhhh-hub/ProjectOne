@@ -1,29 +1,37 @@
 # Secret ranks: design (15 Dec, ON HOLD, not built)
 
-Owner, 15 Dec: "hold the secret ranks for now, also i think in powerlifters, the secret ranks are just ranks with hidden lbs requirement and not like quests". This replaces the first draft (playstyle quests with riddles), which is dropped.
+Owner, 15 Dec:
+- "hold the secret ranks for now"
+- "the secret ranks are just ranks with hidden lbs requirement and not like quests"
+- "secret ranks are just normal ranks but higher strength requirements than all the normal ranks. Its just hidden like SECRET and then will be revealed later when ur still progressing the rank behind the secret rank"
 
-## The idea
-Secret ranks are normal lift-total ranks whose required total is hidden. Nothing else is special: no riddles, no quests, no extra unlock rules.
+This replaces both earlier drafts (the playstyle quests, then the hidden ranks between main ranks).
 
 ## Rules
-- **They sit in the ladder by lift total**, like any rank: three in gaps between main ranks, one above THE UNKILLABLE.
-- **In the RANKS list:** a dark row reading "???", with no total, no buff and no progress bar, until the player reaches it.
-- **Reaching it:** a big reveal moment (the wordmark burns in, a sting, a server shout), then the row shows normally.
-- **Goal pedestal screen:** the "next rank" skips locked secret ranks and aims at the next visible rank, so the bar never gives the hidden total away. Passing a secret rank on the way is the surprise.
-- **Buffs:** like any rank, between its neighbours, so the ladder still goes up evenly.
-- **Saves:** the ranks are new entries in `Config.LiftRanks`. `SeenOf` already maps the old index → id → new index. Bump `SeenVersion` to 3 so saved indexes move to the new order. Existing ranks never drop.
-- **Look:** each gets a ChatGPT wordmark (same pipeline as `Art/RankWordmarks`) in a dark off-ladder colour (blood-black, bone, deep violet), so it reads as different from the main ranks.
+- **Above the top:** secret ranks are normal lift-total ranks, all above THE UNKILLABLE (8,700). They never sit between main ranks.
+- **Locked:** in the RANKS list each shows as a dark "SECRET" row, with no name, wordmark, total or buff.
+- **Revealed:** a secret rank's name, wordmark and total appear once it is the player's next rank. For example, after reaching THE UNKILLABLE the first secret rank is revealed. Only the next one ever shows; the ones after stay SECRET. The reveal gets a short moment (the wordmark fades in, "SECRET RANK REVEALED").
+- **Ground like any rank:** after the reveal, the goal pedestal screen and the progress bar treat it as the normal next rank. Reaching it is a normal rank-up with a server shout.
+- **Buffs:** they keep climbing past THE UNKILLABLE (+75% gains, +60% coins).
+- **Saves:** appended to the end of `Config.LiftRanks`, so saved indexes don't move and no `SeenVersion` bump is needed.
+- **Look:** ChatGPT wordmarks (same pipeline as `Art/RankWordmarks`) in dark colours no main rank uses (blood-black, bone, deep violet), so they read as different.
 
-## The 4 secret ranks
+## The 4 secret ranks (totals are placeholders)
+The final totals come from ChatGPT's ladder review, which the replan session is running.
 
-| Name | Hidden total | Sits between | ~Time | Gains | Coins |
-|---|---|---|---|---|---|
-| BLOODIRON | 2,600 | POWERHOUSE (2,345) and JUGGERNAUT (2,905) | ~9.5 h | +12% | +9% |
-| GRAVEBORN | 4,500 | BAR BENDER (4,370) and GOLIATH (4,659) | ~26 h | +22% | +17% |
-| HOLLOW KING | 7,100 | GYM GOD (6,600) and GODSLAYER (7,600) | ~130 h | +55% | +45% |
-| THE NAMELESS | 10,000 | above THE UNKILLABLE (8,700) | months | +90% | +75% |
+| # | Name | Total (placeholder) | Gains | Coins |
+|---|---|---|---|---|
+| 17 | BLOODIRON | 9,800 | +85% | +70% |
+| 18 | GRAVEBORN | 11,000 | +95% | +80% |
+| 19 | HOLLOW KING | 12,400 | +110% | +90% |
+| 20 | THE NAMELESS | 14,000 | +125% | +100% |
 
-Check before building: can a total of 10,000 be reached at all with today's plates, MAX OUT and Hall of Fame stars? If 8,700 is the real ceiling, THE NAMELESS waits for new content (a new world or heavier plates), or its total drops to what is reachable.
+Check before building: can a total above 8,700 be reached with today's plates, MAX OUT and Hall of Fame stars? THE UNKILLABLE already needs about 10 stars and a perfect MAX OUT. If 8,700 is the real ceiling, the secret ranks need a source of more lift total first (heavier plates or a new world).
 
 ## When it's built
-`Config.LiftRanks` (4 entries with `secret = true`, SeenVersion 3), the inventory RANKS tab (the "???" row), GoalBoardsClient (skip locked secret ranks), and the reveal VFX. NameplateClient needs nothing new, because a secret rank is worn like any rank.
+- `Config.LiftRanks`: 4 entries appended, with `secret = true`.
+- Inventory RANKS tab: the SECRET row, revealed when the rank is next.
+- GoalBoardsClient: shows the revealed next rank as normal.
+- Reveal moment: the wordmark fades in with "SECRET RANK REVEALED".
+- RankStyle and Wordmark entries for each.
+- NameplateClient needs nothing new.
