@@ -205,3 +205,14 @@ Owner, 15 Dec: "make sure theres motion effects too, ask chatgpt for help in mak
 - wear and take off an item;
 - switch tabs both ways;
 - tap the locked Auras tab.
+
+
+## 10. Store in 4 tabs (v4020, money session's request from the owner-approved monetization review)
+- Tabs: Passes / Cosmetics / Boosts / Bundles. StoreClient keeps its internal ids: Skins and Auras entries go to "Auras" (shown as COSMETICS), Coins to "Boosts", Starter + Premium Pack to "Bundles".
+- Boosts sections: Coins / Boosts (DNA, Server Boost) / Aura Rolls. Two link cards with no product of their own: **Aura Rolls** (opens AuraRollClient, so the odds ladder shows before any buy; hidden where paid random items are restricted) and **Supplements** (opens the PUMP SHOP boost window; supplements are store=false products). Their buy button says "See odds" / "Open shelf".
+- Bundles: Christmas Premium = the XPass_Premium product (art: the CHRISTMAS CROWN, Config.UI.ShopIcons.xpass_premium), shown only while XmasPass.Live() and you don't have premium / the Holiday Pass. Config price is 399; the card shows Roblox's real price (GetProductInfo). The money note says 299: check the product's price on the dashboard.
+- Gift: the Gift12 tiles on cards and the feature card are hidden; the product page (hero) gift stays.
+- Failure pop-ups: the only one left was OfferClient's TOO HEAVY pass card (after a failed lift): its connect is commented out. Stamina-out shows only when the player taps for stamina options (UIBus.StaminaOptions); nothing fires on a lost arm wrestle or can't-afford.
+- Off-sale products have no id on the client and never reach the Store.
+- StoreClient is 231k chars: write it with ScriptEditorService:UpdateSourceAsync (the Source property caps at 200k).
+- To check in Play (owner): each tab, the two link cards, Christmas Premium buy, OpenShop from the coin + button (should land on Boosts) and the aura stand (Cosmetics).
