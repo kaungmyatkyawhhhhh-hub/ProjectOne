@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: mech-review A (head look; Config.Intensity; MachineService intensity + active-rep judge + 60 s pump attr; Shared.UI.ActiveRep + MachineClient hooks; PowerRing perfect off; ~25 min) | Since: 2026-12-15 14:00 UTC | Status: WORKING
+Holder: mech-review A (head look; Config.Intensity; MachineService intensity + active-rep judge + 60 s pump attr; Shared.UI.ActiveRep + MachineClient hooks; PowerRing perfect off; ~25 min) | Since: 2026-12-15 14:00 UTC | Status: DONE (v4071: head look, intensity server, active-rep judge, 60 s pump look)
 Holder: arm-ladder part 6 (mechanics review: loss tips, rematch prompt, visible opponent push, next-up readiness + ARM WRESTLING HALL wiring: legends on stage, In use text, hall NPCs; ArmWrestleService, ArmLadderClient, ArmLadderNpcClient, SocialClient arm part; ~20 min) | Since: 2026-12-15 13:54 UTC | Status: DONE (saved v4067; Edit, 10 scripts parse, + PartnerService/PartnerClient/PartnerPanel, crew weekly goal; not published)
 Holder: unlock-pacing part 5 (mechanics review: daily workout + weekly goal, trainer focus, gene specs, goal card line; ~40 min) | Since: 2026-12-15 13:47 UTC | Status: DONE (saved v4065; Edit, Test* clear, 8 scripts parse, Trainers/DailyQuests/Story/Guides/Gains require; not Play-tested, not published; backup ServerStorage.MechReview_Before15Dec) | lock free
 Holder: vip-finish (PlateClient + GymAssets.PlatePrints.vip_<lb>: VIP lifters get satin charcoal/gold plates + black-chrome/gold gym bar; ~20 min) | Since: 2026-12-15 13:42 UTC | Status: DONE (saved v4062: VIP plates PlatePrints.vip_<lb> + black-chrome/gold gym bar in PlateClient, VipFlourishClient gold glint per rep; not published)
