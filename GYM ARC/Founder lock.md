@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: rack-tilt (MachineClient: FEEL.StartRack/RackDepth/RackBar/Tilt/Glide, barbell racking on leave + struggle tilt; ~20 min) | Since: 2026-12-15 12:31 UTC | Status: WORKING
+Holder: r16 muscle bodies part 2 (upload 7 stage glbs + 21 maps, rebuild BodyStagesR16 S1-S7, swap ReplicatedStorage.BodyStagesR15 GS0-GS25 to the r16 stages; backup ServerStorage.BodyStagesR15_Before15Dec; ~30 min) | Since: 2026-12-15 12:25 UTC | Status: DONE 12:30 UTC, saved v4055, not published
 Holder: unlock-pacing part 4 (workout card reorder for money v4049 + Silver plate goal, save for a version; ~10 min) | Since: 2026-12-15 12:07 UTC | Status: DONE (saved v4051: parts 2-4 checked present; Edit, Test* clear, NextGoalClient parse; not Play-tested, not published) | lock free
 Holder: money-system part 8 (P0 economy: NEW SetPay (coins per finished 10-rep set, load-scaled, anti-farm) + PR pay wired in MachineService, Silver plate 6K, stamina GS2/GS4 rows, MachineClient set card coins; ~30 min) | Since: 2026-12-15 12:02 UTC | Status: DONE (saved v4049, Edit, Test* clear, all compile; backup ServerStorage.Money_Part8_Before15Dec)
 Holder: unlock-pacing part 3 (first 15 min mini game: workout contract card, short tutorial, unlock schedule, funnel steps; ~25 min) | Since: 2026-12-15 11:57 UTC | Status: DONE (Team Create: edits committed live, save_place 'no unsaved changes'; Edit, Test* clear, Guides require + lock table, NextGoalClient + Analytics parse; not Play-tested (owner rule), not published; backup ServerStorage.UnlockPacing3_Before15Dec) | lock free
