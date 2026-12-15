@@ -6129,3 +6129,27 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** NextGoalClient (workoutGoal), Config.Guides, Config.GrowthSpurts, Server.Analytics. Backup ServerStorage.UnlockPacing3_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
 - **Checked:** Guides lock table GS0-4 on fake saves, scripts parse. Not Play-tested (owner rule), not published.
 - **Don't:** make the contract something to accept or claim; store it in the save (it's read from the save); lengthen the forced tutorial again.
+
+## P0 economy: training pays through sets and PRs (15 Dec, v4049, money-system part 8)
+- **Decision:**
+  - **No pay per rep:** lifting still pays no coins per rep (owner's Money v2).
+  - **Set pay (new Config.SetPay + Server.SetPay):**
+    - every 10 valid reps on one machine (the existing "set done" beat) pays 6 coins per rep × the load factor × the coin boost;
+    - load factor: under 60% of your working max ×0.5, 90% or more ×1.3;
+    - anti-farm: auto reps count half; failed reps, reps on empty stamina and treadmill reps pay 0; the count resets when you leave the machine; after 25,000 set coins in a UTC day, sets pay half;
+    - the set card shows "· +N COINS".
+  - **PR pay:** every new top weight on a machine now pays through PrRewards (first 500, then 250, at most 10 a day). Until now no PR ever called it. DailyQuests.PrLive = true.
+  - **Silver plate:** 10,000 → 6,000.
+  - **Stamina:** Growth Spurt 2 row costScale 0.6 → 0.45 (~50 reps), Growth Spurt 4 row 0.8 → 0.55 (~45 reps). Refills stay 6 / 8 / 10 s, and stamina already refills 10 a second off the machine.
+- **Reason:** ChatGPT mechanics review 2 (economy 3/10, "disconnected from lifting"), P0 via replan. Kid sim Calc/set_pay_kidsim.py:
+  - 6 per rep gives ~370 set coins per active minute (review band 300-450);
+  - with milestones, PRs and the arm-win bonus, the first bar (600) is at ~1.5 min (target 5-7 min is a ceiling, met);
+  - the Silver plate at 6,000 is at ~12.7 min (at 10,000 it would take ~19 min even at 8 per rep);
+  - stay % in the model is flat at 99/97/96 (5/10/15 min): its boredom model is too coarse to rank these options, so the real check is the funnel.
+- **Where:** Config.SetPay, Server.SetPay, Main, MachineService (lift: workWeight, PR + set pay, RepResult setCoins/prCoins; leave: reset), MachineClient (set card), Config.PlateTiers, Config.Stamina, Config.DailyQuests. Backup ServerStorage.Money_Part8_Before15Dec.
+- **Checked:** all compile. Not Play-tested, not published. No Robux prices changed, so the revenue sim was not re-run. Coins now come faster, so a coin pack buys fewer minutes of play (15K ≈ 40 min of lifting): re-run robux-revenue-sim with real data after launch.
+- **Owner to test:** "+N COINS" on the set card every 10 reps; the PR toast adds coins; stamina from Growth Spurt 2 lasts ~50 reps.
+- **Don't:**
+  - pay per rep;
+  - remove the auto-rep half or the daily half-pay (AFK farm);
+  - raise PerRep without re-running the sim.
