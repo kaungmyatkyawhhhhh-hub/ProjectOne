@@ -54,3 +54,7 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Arnie's corner moved to the old room. Every moved thing keeps `LV15From`.
 - **Old arm room is now a Stretch & Recovery zone**: 5 stretch mats, 3 foam rollers, a plyo box set (30/24/18 in) and 2 wall bars. They come from `Art/Levels/build_recovery.py`, `RecoveryKit.glb` (3,160 tris), asset 109449229684644, and live in Gym.Facility.ArmRoom.Recovery15Dec. The arm leaderboards on the FeatureWall stay where they are.
 - Lighting session: the fake contact-shadow pools (Gym.BakedLighting.StationPools) still sit under the old positions.
+- **VIP prints swapped (v4121)**: Gym.Facility.Murals.VipPrint1-4 showed shirtless lifters (account warning risk), so they now show equipment-only art.
+  - Images: boulder, farmer's handles, rack and plates, cropped from Item15/src into `Art/Murals/vip_print_*_v2.png`.
+  - Asset ids: 133073160677782, 106984407547216, 92713660461583, 111191371652124.
+  - The old ids are in each Decal's OldTexture attribute. Ids 2-4 were still in moderation review at save time.
