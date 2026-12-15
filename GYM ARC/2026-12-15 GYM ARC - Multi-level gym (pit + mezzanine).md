@@ -28,3 +28,16 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
 - The arm-wrestling row at z -57 sits about 2.7 studs from the pit rail.
 - NPC walk paths may cross the pit.
 - Pre-save RestoreTemplates still fails on StageMeshBackup (reported, not fixed).
+
+## Follow-up fixes (v4111)
+- **Boss arena:** GymGoerService (backup `ServerStorage.Backup_Levels15Dec.GymGoerService_preLevels15Dec`).
+  - In their free time, roaming bosses (BossRoam) stand at 4 new `Gym.NpcSpots` "Arena" spots on and around the PR stage (for both Starter and Pro), and pose half the time.
+  - When their signature machine is taken, they pick a pit machine instead.
+  - Boss tags and taunts are untouched.
+- **Stair routes:** `StairRoute_Pit` and `StairRoute_Mez` (tag StairRoute, Order 1 = foot). The stair-route picker now only uses a flight that spans both heights.
+- **Aisle:** the ProGym cable rows moved from z -57/-43/-29 to -50/-38/-26. That leaves 6.1 studs of clear aisle at the pit rail and 5 studs between rows.
+- **Light decals:** the baked floor-light decals and the chalk stencil over the pit were lowered 9 studs.
+- **RestoreTemplates:** Config.StageMeshBackup is gone, but all 14 arm templates are healthy. It now returns 0 and errors only if a template actually lost its mesh (backup `ThumbnailRigBuilder_preLevels15Dec`).
+- **Edit checks:**
+  - Ramps are 30-31 deg against a max slope of 89, collide, and run flush at both ends; the step meshes don't collide, so no jump is needed.
+  - None of the 149 prompts sits under a rail or floor (the 8 pit lift prompts sit on their own bases as before; LOS is off on all).
