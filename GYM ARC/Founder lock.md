@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, LiftRanks BEGINNER 90, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 06:17 UTC | Status: WORKING
+Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, LiftRanks BEGINNER 90, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 06:17 UTC | Status: DONE (saved v4028, Edit, Test* clear, Guides/LiftRanks/UIBus require, Analytics + NextChallengeClient parse; not Play-tested (owner rule), not published; backup ServerStorage.UnlockPacing2_Before15Dec) | lock free
 Holder: money-system part 6 (the 6 remaining offer triggers in OfferClient: Aura Pack, coin packs, Christmas Premium, North Star, Server Boost, EXP boosts; ~20 min) | Since: 2026-12-15 06:06 UTC | Status: DONE (saved v4027, Edit, Test* clear, OfferClient compiles; backup ServerStorage.Money_Part5_Before15Dec.OfferClient)
 Holder: money-system part 5 (rest of the monetization review: supplements to 3 types, North Star cosmetic-only for new buyers, offer timing triggers, VIP prestige look; ~40 min) | Since: 2026-12-15 06:00 UTC | Status: DONE (saved v4026, Edit, Test* clear, all compile; backup ServerStorage.Money_Part5_Before15Dec)
 Holder: money-system part 4 (ChatGPT re-rate: NEW Milestones coins service + Config.Milestones, paid-random safeguards: no near-miss aura colours, keep-old-gene, odds open by default, CoinOffer off; ~25 min) | Since: 2026-12-15 05:57 UTC | Status: DONE (saved v4025, Edit, Test* clear, all compile; backup ServerStorage.Money_Part4_Before15Dec)
