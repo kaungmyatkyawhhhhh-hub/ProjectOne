@@ -155,3 +155,18 @@ Where: Config.Genetics (end block), PlayerData.RollGenes / AnswerGenePending / S
 **Owner should test**: roll each tab; a worse roll shows Keep / Take; AUTO stops at the chosen rarity; locks block rolls; buy slot 2; the Epic+ banner; a Body roll widens a Blocky avatar; the tutorial's free roll.
 
 **v4092 (money session's answer):** slot 2 at 25,000 coins OK (~65 min of lifting). The weekly strength goal also pays **1 LUCKY gene roll** (3 DNA tokens; `DailyQuests.Weekly.luckyRolls`), named in its toast. No paid slots 3-4 in the store (6 passes only, v4072); if slots 3-4 come, the money session wants them earned (e.g. slot 3 ~150,000 coins or a Growth Spurt gate), or a plain LOCKED line with no Robux price. Not built yet: needs the owner's call.
+
+
+## Part 7: Run Cards removed (15 Dec, saved v4105; owner: "lets remove runcards completely")
+Not Play-tested, not published. Backups: ServerStorage.Removed_15Dec_RunCards (RunCardService, RunCardsClient, RunCardTip + CallersBefore = every edited caller as it was).
+
+**Gone:** the CHOOSE A CARD pick after an alter (ActionService no longer grants picks), the "RUN CARDS · N picks" right-column card, MY BUILD (Physique), the Hall of Fame Legacy-card pick and its texts (HallChoiceClient chip, "+1 extra card", "Run Cards" under RESETS), the service in Main, UIBus / OwnTag / Story moment lists, the admin resend, and Run Card mentions in the Gem update texts (LiveEvents, launch cutscene). Config.RunCards stays (its art feeds Skins and the tutorial's muscle cards, and it adds the cards players already hold).
+
+**Earned value kept** (ServerScriptService.RunCardsSunset, once per save on join, `runCards.sunset`):
+- cards already WORKING (this run's cards + active Legacy cards) keep their boosts (EXP, stamina, coins per rep, trainer power). LEGEND mode never clears them, so they don't expire;
+- every pick still waiting (runCards.pending + Hall of Fame legacy picks) = **25,000 coins** (RunCards.EmptyPoolCoins, the game's own price of a pick with no card left);
+- every switched-off (stored) Legacy card, and any card id that no longer exists (old talents) = **1 LUCKY gene roll** (3 DNA tokens).
+
+**The alter moment** keeps its cutscene and title card, which already says what it gave ("ALTER n: NAME · Gains xN · +DNA"); it now ends there instead of opening the pick. No new popup (gameplay notifications are muted, owner rule), so the conversion is silent too: the coins / DNA counters go up.
+
+**Owner should test:** an alter ends on its title card with no pick; an old save with waiting picks gets the coins / DNA once; the Hall of Fame screen has no Legacy-card lines.

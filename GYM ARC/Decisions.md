@@ -6234,3 +6234,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Don't:**
   - give the shake a lower cost than 0;
   - stack free reps with Auto Rep AFK. A shake lasts only 30 s, so leave it.
+
+## 15 Dec 2026: Run Cards removed (owner: "lets remove runcards completely"), v4105
+- **Decision:** no CHOOSE A CARD pick, no Run Card UI, no RunCardService. Overrides 9 Dec "Run Cards stay as plain boost cards". Cards already working keep working; waiting picks = 25,000 coins each, stored Legacy cards / dead card ids = 1 lucky gene roll each, once on join (RunCardsSunset).
+- **Reason:** owner's words above.
+- **Where:** ServerScriptService.RunCardsSunset; callers in ActionService, AdminService, HallOfFameService, Main, UIBus, RightColumn, OwnTagClient, StoryClient, StatsClient, HallChoiceClient, LiveEvents, LaunchCutscenes. Backup ServerStorage.Removed_15Dec_RunCards. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
+- **Checked:** 788 scripts compile, edited modules require. Not Play-tested, not published.
+- **Don't:** bring back a card pick after alters or GROW; delete Config.RunCards (held cards and Skins art read it); clear held cards (earned value).
