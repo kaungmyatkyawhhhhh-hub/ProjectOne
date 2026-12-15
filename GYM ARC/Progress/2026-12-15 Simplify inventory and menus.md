@@ -94,3 +94,29 @@ Owner, 15 Dec: "this UI style doesnt fit our game anymore" and "in my laptop res
   - the HUD restyle to Silver's layout (cash and Shop top-right, BOOSTS list on the left, level and stamina bottom-left, players list with rank names);
   - the Stats screen rebuild (Silver's profile tiles, rank bar, muscle grid, rep maxes, boosts, arm ladder);
   - the other menus.
+
+## 5. Old style removed at the source (v3961, saved, not published)
+Owner, 15 Dec: "remove the old styles because sometimes it just uses the old one".
+
+**Why Theme and Kit stay:** about 130 scripts require Theme and about 86 require Kit. Deleting them would break every screen. Instead, their look functions now draw Silver's style, so no code path can make the old look any more.
+
+**What changed:**
+- **Theme:** SILVER_LEVER at the end of the module.
+  - `SetPiece`: every panel, card and hud_box is grey brushed metal, near-solid, square corners, a faint white edge and corner brackets. The old gloss, rim, hex mesh, gold line and glow layers are hidden.
+  - `SetButtonStyle`: every button is one flat dark bar. Its kind shows only in the text colour and an accent line (gold = main action, muted red = danger, grey = quiet, dim = disabled).
+  - `Overlay`: the painted 9-slice art is always empty. Even if a script sets the image back, it is cleared.
+  - `Theme.Colors`: navy is now Silver's greys.
+- **UIFonts:** every role is Titillium Web.
+- **Kit.Bar and Kit.IconTile:** flat and sharp.
+- **Loud failure:** if Silver fails to load, Theme and Kit warn instead of falling back in silence. Silver warns on an unknown tone.
+- **UIBus.SetHudShown(id, shown):** a per-button show/hide hook for the unlock owner, covering the left-menu and top-right tiles. A hidden tile leaves no gap.
+- **RANKS tab:** the text stays until the wordmark image has loaded (Wordmark.Ready / OnReady).
+
+**Other details:**
+- **Backups:** `ServerStorage.OldUI_Backup_15Dec` holds Theme, Kit, UIFonts, InvCards, Silver, UIBus, SideMenu and TopBar.
+- **Templates:** there were no UI templates in StarterGui or ReplicatedStorage to remove.
+- **Not covered:**
+  - PremiumKit (the store's own look, 4 scripts, money session);
+  - code that draws its own frames without Theme or Kit;
+  - the phone limit of 5 HUD buttons (HUD layout pass).
+- **Owner to check in Play:** every window and the HUD. Look for any rounded navy or glossy piece that is left, and tell me where it is.

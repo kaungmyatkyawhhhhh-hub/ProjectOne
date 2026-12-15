@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: the old UI style is removed by changing Theme/Kit's look functions, not by deleting them (simplify-inventory, v3961)
+- **Decision:** Theme.SetPiece / SetButtonStyle / Overlay, Theme.Colors, UIFonts, Kit.Bar / IconTile draw Silver's look (SILVER_LEVER / SILVER_FONTS / SILVER_KIT blocks at the end of each module). Painted overlay art is forced empty. Silver failing to load warns loudly.
+- **Reason:** owner: "remove the old styles because sometimes it just uses the old one". Theme (~130 users) and Kit (~86) can't be deleted without breaking every screen; changing the few look functions turns every screen at once.
+- **Where:** RS.Shared.UI Theme, Kit, UIFonts, Silver; hook UIBus.SetHudShown in UIBus/SideMenu/TopBar. Backup ServerStorage.OldUI_Backup_15Dec.
+- **Checked:** all compile; Theme panels + 4 button kinds previewed in Edit. Not Play-tested.
+- **Don't:** remove the SILVER_* blocks; add new painted overlays or rounded glossy pieces; build UI that bypasses Silver / Theme.
+
 ## 15 Dec 2026: Silver's UI style for every screen; one HUD size rule (simplify-inventory, v3956)
 - **Decision:** every GYM ARC screen uses Shared.UI.Silver (sharp brushed-metal panels, thin white corner brackets, Titillium Web caps, flat bar buttons with an accent line, grey/white text, gold only for cash/highlights, calm motion). Windows are a Kit.Modal + Silver.SkinModal. Every HUD piece has one UIScale = Kit.HudScale(ref, smallestTextSize) (smallest word >= 13 px PC/tablet, 10 px phone).
 - **Reason:** owner 15 Dec: "this UI style doesnt fit our game anymore, we need to stick to a different one" (Silver's Gym refs) and "in my laptop resolution, my leaderstats are so small" (the player list shrank itself twice: 12/10 px on laptops).
