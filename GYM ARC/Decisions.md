@@ -6241,3 +6241,26 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** ServerScriptService.RunCardsSunset; callers in ActionService, AdminService, HallOfFameService, Main, UIBus, RightColumn, OwnTagClient, StoryClient, StatsClient, HallChoiceClient, LiveEvents, LaunchCutscenes. Backup ServerStorage.Removed_15Dec_RunCards. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
 - **Checked:** 788 scripts compile, edited modules require. Not Play-tested, not published.
 - **Don't:** bring back a card pick after alters or GROW; delete Config.RunCards (held cards and Skins art read it); clear held cards (earned value).
+
+## Retired boosts swept out (15 Dec, v4110, money-system part 12)
+- **Owner (15 Dec):** "Remove any boosts or things that we already removed because rn some people still have boosts of the removed stuff".
+- **Decision:**
+  - **Run Cards: gone completely.** Config.RunCards.Retired = true: Working() and HeldSet() return nothing, so held and active Legacy cards add no EXP, coins, stamina or trainer power. This overrides v4105's "held cards keep working"; the onboarding session was told.
+  - **Retired boost items** (Config.Boosts.Retired): Whey Isolate → Gains Supplement, Mass Gainer → Gains Supplement, BCAA Recovery → Recovery Supplement.
+  - **Never again:** BoostService ignores any `Item_` boost of a retired or unknown id; ItemService never runs one; PlayerData.AddItem hands out the live item instead. The codes STRONGMAN and THANKYOU now give a Gains Supplement.
+  - **One-time migration** (Server.RetiredSweep, data.retiredSweep = 1, on join):
+    - retired stacks become the live item 1 for 1, and a running one becomes 1 more. This was paid stock (25 R$ each → a 19 R$ item with more time), so it is never just deleted;
+    - held and active Run Cards are cleared, with a flat 5,000 coins if the player had any (free stock; a small gift to avoid dislikes);
+    - old data.talents is cleared (talents removed 9 Dec);
+    - toast: "Old boosts retired · +N Gains Supplement · +5000 coins".
+  - **Nothing to convert:**
+    - Power Hour only ever started live boosts (Gains + Recovery);
+    - the bundle passes grant live passes, which owners keep;
+    - "Silver" was a UI module, not save data.
+  - **Kept on purpose:** Titan Serum, Monster Mix and Beast Formula. Only their Robux sale was retired; they are live Christmas Pass and Advent rewards.
+- **Checked:**
+  - dry run on 5 sample saves: payer, free, clean, already swept, broken; a second run is a no-op;
+  - RunCards.ExpFor with held cards = 0;
+  - 85 Config modules load, and every script compiles.
+  - Not Play-tested, not published.
+- **Don't:** re-add a retired id to a reward; add it to Boosts.Retired with its live replacement instead.
