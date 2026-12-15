@@ -13,6 +13,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** 4 scripts compile; window drawn in Edit at PC and 844x390. Not Play-tested.
 - **Don't:** put shop tiles, running boosts or "???" teasers back into the inventory; add filters; show a value twice on a card; rebuild the ALTERS/SKINS tabs unless those features come back on.
 
+## 15 Dec 2026: arm-wrestle pay is flat by tier, x coin boost (arm-ladder part 2, v3954)
+- **Decision:** every win 100 + 10 x ceil(rung/5); first win 10x; legend first win 20x; story bosses keep their story coins; all x BoostService.Coins. Room plates: flat dark panel + side tab + state + power bar.
+- **Reason:** the money session removed lift cash, so arm wins carry the economy; owner ref Silver's "Rookie Rico" plates.
+- **Where:** Config.ArmLadder (every/first/scale), ArmWrestleService finish, ArmLadderNpcClient makePlate/paintPlate.
+- **Checked:** Edit only (plates previewed, removed), 6 scripts compile. Not Play-tested.
+- **Don't:** go back to the curved 1.085^rung first wins; don't add a gradient or outline to the plate.
+
 ## 15 Dec 2026: arm-wrestle ladder = 50 opponents, 5 tiers, story boss ★9 + legend ★10 (arm-ladder, v3950)
 - **Decision:** Config.ArmLadder is 50 rungs in 5 tiers of 10: 8 regulars, the tier's story boss at ★9 (Benny ★3), a legend homage at ★10 (ZAZZ, SAM SULKY, ARNIE STRONGEGGER, RONNIE COLDMAN, BARRY WHEELZ last). Fixed coins: every win 15+3×rung, first win 200×1.085^(rung-1) (legend ×4). Progress in stats.armLadderV2 + stats.armLegends; old stats.armLadder mapped by Growth Spurt (+1 step). The ARM WRESTLING window (ArmLadderClient) replaces the small table picker; PLAYERS tab challenges go through ProfileService.SendArmChallenge (the profile card's ACCEPT popup). Each player's next 2 opponents stand at the arm room's tables (client-only, ArmLadderNpcClient).
 - **Reason:** owner 15 Dec "also make the arm wrestle ladder like powerlifters"; legends from the owner's gym-bro boss idea; every-win coins stay under the training rate so the ladder isn't a farm.

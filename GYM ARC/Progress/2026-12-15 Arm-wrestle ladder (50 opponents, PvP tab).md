@@ -22,10 +22,11 @@ All names are ours. "Gym Tourist" (a Powerlifters name in the old ladder) is gon
 - A legend's power = 1.15 × a boss at the tier's top Growth Spurt: 6.4, 11.6, 16.9, 22.2, 27.5.
 - Legends push harder too: 6.2 taps a second, against 5.5 for a regular.
 
-**Rewards** (fixed coins, owner's 30 Oct rule):
-- **Every win:** 15 + 3 × rung, so 18 at ★1 and 165 at ★50. A match takes about 20 s, so this is below the training coin rate at every stage and farming doesn't pay.
-- **First win:** 200 × 1.085^(rung−1). That's 200 at ★1, about 1,000 at ★21 and 9,250 at ★48. A legend's first win pays ×4: ZAZZ 1,700 … BARRY 43,600, below Onyx's 60,000.
-  - Tier 1's first wins add up to about 2,200 coins, roughly 10 minutes of coins at GS3.
+**Rewards** (part 2, v3954: money rework with the money session, lifting no longer pays cash, so arm wins are a main cash source):
+- **Every win:** 100 + 10 × tier, with tiers of 5 rungs: 110 at ★1–5 … 200 at ★46–50.
+- **First win:** 10× that (1,100 … 2,000). A legend's first win pays 20× (ZAZZ 2,400 … BARRY WHEELZ 4,000).
+- Everything is × the player's coin boost (`BoostService.Coins`: 2x Coins pass, VIP, events), paid through `PlayerData.AddCoins(..., "Gameplay:ArmWrestle")`.
+- (The first version used 15 + 3 × rung and 200 × 1.085^(rung−1); replaced.)
 - **Arm XP:** a first win gives ×3 arm XP.
 - **Story bosses** keep their own story coins and strength multiplier. The card shows them as "STRENGTH x1.10" and so on.
 
@@ -57,7 +58,7 @@ All names are ours. "Gym Tourist" (a Powerlifters name in the old ladder) is gon
 (The first shot is before the fix for "4 vs 4" (power now shows one decimal, "4.2") and the gap above WRESTLE. The red X shows without its icon only in the Edit preview.)
 
 ## Opponents in the room (StarterPlayerScripts.ArmLadderNpcClient, new)
-Each player sees **their own** next two opponents standing at the ARM WRESTLING room's two tables. Story bosses are skipped, since they roam and have the stage. Each opponent has a plate: the name (gold for a legend) and "★8 · DAY ONE · NEXT UP / LOCKED / BEATEN", in plain outlined text with no pill.
+Each player sees **their own** next two opponents standing at the ARM WRESTLING room's two tables. Story bosses are skipped, since they roam and have the stage. Each opponent has a plate (part 2, owner ref: Silver's "Rookie Rico"): a flat dark panel with a coloured side tab (gold = legend, green otherwise), the name (gold for a legend), "★8 · DAY ONE", the state on the right (READY · 42% WIN / LOCKED · 2.3 TO GO / LOCKED · BEAT ★N FIRST / BEATEN) and a thin bar of your power against theirs (green when you're stronger, red when not). Flat on purpose: no gradient, no outline. Opponents get 3% taller per tier, and legends a bit more, so the low tiers stay ordinary guys.
 - While a match runs at a table, its standing opponent hides, because the server seats the real one.
 - The looks are built once per rung on request by the server (NpcService, no label) into `ReplicatedStorage.ArmLadderLooks`. Legends have their own colours and are 1.04× height (under 6'0").
 - Nothing is placed in the map: they're client-only models in `Workspace.ArmLadderOpponents`.
