@@ -56,3 +56,12 @@ These totals depend on the new bars and plates: with today's content the lift to
 - **Today:** THE UNKILLABLE is still at 8,700 until the 16 normal totals are recalibrated for the heavy bars, so the secret ranks can't be reached yet. A player at THE UNKILLABLE already sees BLOODIRON revealed, at 138,000.
 - **Backups:** `ServerStorage.SecretRanks_Before15Dec`.
 - Not Play-tested (owner rule). Checked in Edit: all 6 scripts compile, there are 20 ranks, and the reveal rule is correct for ranks 15 and 16.
+
+## Part 2 (v4039): reachable thresholds + the look climbs (owner lifted the hold)
+- **Real top total:** 16,009 squat + 13,435 Gem bench + 16,009 deadlift = **45,453** (heavier squat and deadlift steps don't fit the JUGGERNAUT sleeve). The earlier 56K-118K couldn't be reached.
+- **Thresholds:** BLOODIRON **42,000** / GRAVEBORN **43,000** / HOLLOW KING **44,000** / THE NAMELESS **45,000**, just above THE UNKILLABLE (41,000). These are the last heavy-plate steps; THE NAMELESS needs nearly every top step. Buffs are unchanged. Each rank has `secretTier` 1-4.
+- **Over the head:** a soft aura in the rank's tone behind the drawn word (the kit's SoftGlow). It is bigger and brighter at each tier, breathes from tier 2 (faster the rarer), and the word is 5% taller per tier.
+- **Rank-up moment (LiftRankClient):** reaching a secret rank dims the screen, and the drawn word rises out of a glow in its tone with "SECRET RANK ◆…" (one ◆ per tier) and the buff. The dim gets deeper, the glow wider and the hold longer at each tier (3.6 s → 5.4 s). The "SECRET RANK REVEALED" toast is unchanged.
+- **LOADLINE:** the inventory RANKS tab (LOADLINE look, the inventory session's) keeps the SECRET cards.
+- **Backups:** `ServerStorage.SecretRanks_Before15Dec/*_part2`.
+- **Checked:** compiles in Edit. Not Play-tested and not screenshotted (owner rule).
