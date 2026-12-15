@@ -41,3 +41,16 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
 - **Edit checks:**
   - Ramps are 30-31 deg against a max slope of 89, collide, and run flush at both ends; the step meshes don't collide, so no jump is needed.
   - None of the 149 prompts sits under a rail or floor (the 8 pit lift prompts sit on their own bases as before; LOS is off on all).
+
+## v2 (v4114 -> v4119)
+- **Pit v2** (owner: "tight and compact"): pit x 8..66, z -88.5..-50, floor -8.9; stair at z -56.5; racks at z -57.5; deadlift platforms at z -71; PR stage at (55, -85.3). Cable machines in 2 rows (z -27 / -39). Mezzanine slimmed to a balcony (x 66..149, z -2..17, top 10.1) with cardio in one row at z 9.3.
+- **Grass / terrain**: LeafyGrass under the hall was replaced with Ground (x -164..156, z -128..20). The terrain inside the pit is cleared to Air.
+- **Flicker**: 478 coplanar parts were raised 0.02 (`LV15ZFix` attribute). NPC and arm-table parts were reverted.
+- **Arm wrestling moved to the back hall (Hall of Champions)**:
+  - The stage (Gym.ArmWrestleStage + StageRail/Lamps/Sign, workspace.ArmWrestleTable) is at x -2, z -111.5, turned 180.
+  - The 7 hall tables and ArmWrestleTablePro sit on a grid at x -37/-27/-17, z -96/-107/-118, each with a TableMat (Hall15Dec.ArenaMats15Dec). The showroom wood floor was extended to x -43.6.
+  - The ARM WRESTLING gantry is now the hall entrance arch at (-27, -90.2).
+  - Story.Stage changed from (-127, 0.95, 10.9) to (-6.9, 0.95, -106), in both the RS and SS Config.Story. The RS.StoryTables templates are moved to the stage plus (4.9, 1.85, 0).
+  - Arnie's corner moved to the old room. Every moved thing keeps `LV15From`.
+- **Old arm room is now a Stretch & Recovery zone**: 5 stretch mats, 3 foam rollers, a plyo box set (30/24/18 in) and 2 wall bars. They come from `Art/Levels/build_recovery.py`, `RecoveryKit.glb` (3,160 tris), asset 109449229684644, and live in Gym.Facility.ArmRoom.Recovery15Dec. The arm leaderboards on the FeatureWall stay where they are.
+- Lighting session: the fake contact-shadow pools (Gym.BakedLighting.StationPools) still sit under the old positions.
