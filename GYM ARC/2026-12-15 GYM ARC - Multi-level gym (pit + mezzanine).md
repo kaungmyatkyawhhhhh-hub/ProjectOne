@@ -216,3 +216,16 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - TrainerPoint at (-38.25, 3.6, 10.6).
   - Paths from spawn succeed.
 - Not checked: Coach Dex's full runtime size behind the bar (his back may touch the shelves), Play, and phone.
+
+## 16 Dec - Rank podium moved, storefronts detailed (saved v4165)
+- Owner: "move the next rank sign and podium away from the entrance. and also coach dex and trainer agency looks good but way too basic".
+- `Gym.Facility.GoalPedestal` (podium and NEXT RANK screen) moved from the entrance (-11.2, 5.7) to the leaderboard wall at (75, -84.5), facing into the room. GoalBoardsClient finds it by name, so it still works. Backup: `Backup_Levels15Dec.GoalPedestal_preMove16Dec`. Path from spawn: OK.
+- Storefronts v3: `Art/CoachDexShop/alcoves/build_storefronts_v3.py`, asset 116844524647240, 4,420 tris. Same open layout, with more detail:
+  - fluted oak panels in carbon frames, and fluted oak wainscot;
+  - brass pendants on cords (2 over the bar, 1 over the desk) with warm spotlights;
+  - a brass picture light over each portrait;
+  - on the shop: a gold GYM ARC plaque on the bar, a warm glow along the kick, a menu screen over the fridge, and a riser with an Elite tub;
+  - on the desk: a tablet ("ROLL") and a brass trophy;
+  - 3 tall plants.
+- Backup: `Backup_Levels15Dec.Storefronts16Dec_v2_basic`. The hooks are unchanged since v4162.
+- Not checked: Play, phone.
