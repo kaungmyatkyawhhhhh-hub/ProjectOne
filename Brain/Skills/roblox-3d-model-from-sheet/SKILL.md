@@ -333,3 +333,45 @@ The owner rejected whole custom body meshes welded over the R15 parts. They gave
   - Example: `GYM ARC/Art/BodyMid/sdf/build_shells.py` (round 6 block) and `shells_neutral.py`. The ChatGPT sheets are in `Art/BodyMid/round5_shots/`.
 
 **Lessons (15 Dec 2026, GYM ARC bars).** (1) `insert_asset` drops an Open Cloud Model package at the camera with the WHOLE model turned: take every piece's CFrame relative to one reference piece (`ref.CFrame:ToObjectSpace(p.CFrame)`), never world X. (2) Render and build into a scratch folder (env var for the output dir), not the vault: other sessions' git operations swapped tracked files mid-build, and the Read tool caches same-name images, so give every round's renders a new name. (3) Metal SurfaceAppearance in a dark interior reads matte beige; polished parts need a low roughness map (~0.1-0.18), so check it in Play.
+
+**Lessons (15 Dec 2026, GYM ARC torso v2 + legs; relief-patch generator in `GYM ARC/Art/BodyMid/r16/`).**
+(1) **Thin patches.** A rotated thin patch, or one with a high peak on a small footprint, comes out as a claw, fang or spike. Skew instead of rotating, keep the aspect at 2:1 or less, and keep the peak in proportion to the footprint.
+(2) **Normal-map bake.**
+  - Apply the high-poly's modifiers (convert to mesh) BEFORE copying it to the low-poly. A live remesh modifier wipes the UVs ("No UV map found").
+  - Then: decimate the copy, smart UV project it, and carve only the high-poly.
+  - Bake in Cycles, selected-to-active, with cage .08 and max ray .2.
+  - Grooves are Gaussian, wide and shallow, and they curve. Thin straight ones read as panel lines.
+(3) **Loader variables.** A loader exec'd by a render script shares its namespace, so never name a variable `out` (or anything else the caller uses).
+(4) **Shorts on a leg mesh.** Make ONE closed mesh. The shorts are a material index above the hem, plus a vertex group that drives:
+  - cloth smoothing (Laplacian, volume-preserving);
+  - fold displacement (band-noise WOOD texture);
+  - a raised hem band.
+
+  Bisecting into two meshes and smoothing the open edge gives hem spikes.
+(5) **Reviews.** Near-identical models swing about ±1 point between fresh reviews, so keep the best version's files snapshotted before you iterate.
+
+**Muscle bodies, owner rejection 15 Dec 2026 (r16 "looks very bad").** Relief patches carved onto the stock boxes gave a cauliflower pile of small lumps, arms glued to the torso, box walls still showing and dripping calves. What works instead (r17, `GYM ARC/Art/BodyMid/r16/gen_m2.py` + `export_m2.py`):
+- Build each region (torso, each arm, each leg) from about 6–15 BIG ellipsoids in a signed-distance field, with a smooth union inside the region (k .14 → .22) and a near-hard union between regions (k .035). This gives Silver's balloon masses, and the arms hang apart from the torso with a crease. Marching cubes (skimage) at .03, then remove doubles + make normals consistent (otherwise black specks).
+- Grow smoothly by lerping the SDF from the exact stock box (stage 1) to the muscle field; don't switch the box off at a stage (that pops).
+- Game parts: one closed mesh per R15 part. Each upper part runs .06 past the joint plane; each lower part is inset .012 in the overlap so it doesn't z-fight. No open cuts, so no jagged teeth.
+- Big, not wide: stretch the height per stage (×1.0 → ×1.3) and add mass forward and up (pecs, traps, arm depth), not sideways.
+- Delts belong to the torso region so they blend into the traps.
+- **Owner, 15 Dec 2026 (later): the r17 "big smooth balloons" bodies = "why is it so ugly".** That build broke this skill's own rules: a wide smooth-min (k .14-.22) with ~15 round eggs per region gives inflated pool-toy sausages, with no paintover reference, no exploded sheet, flat skin and no AO. Never shortcut a body with a quick procedural field. Start from the approved v8 paintover body (`GYM ARC/Art/BodyMid/sdf/build_paintover_v8.py`: ~44 overlapping superellipsoid eggs per side, crisp k .04-.08, warm skin, SDF AO), its v9 per-muscle ladder and its v10 R15 split, and fix only what the owner named.
+
+**LESSONS (15 Dec 2026, GYM ARC arm wrestling table, 8 blind Gemini rounds: 5.5, 4.5, 5.5, 5.5, 4.5, 5.5, 5, 5.5; target was 8).**
+- **The sheet beats the spec**, and real proportions stay compact: a slab that's too wide reads as a desk.
+- **Never convex-hull a rim or ring.** The r2 amber "Accent" hull filled the whole tabletop orange. Use `loop_tube` rings.
+- **Bright chrome and neon amber read cheap.** Dark gunmetal, near-black satin leather, thin muted amber (#7A5016-#A86A1A) and dark seams read premium. Neon piping got called "glowing painted stripes" every round.
+- **MaterialVariants don't render in Studio screen captures**, so the parts look like plain plastic there. Judge looks only from captures.
+- **Tiled 1024 PBR SurfaceAppearances (1 UV = 1 stud) render as camo blotches**, because Studio samples a low mip. Studio also makes a TexturePack upload for every new SurfaceAppearance combination, which hits HTTP 429 "Rate limit exceeded for TexturePack". Until a pack uploads, the part falls back to its built-in Leather/Rubber texture, blown up through the mesh UVs. `SurfaceAppearance.Color` tint showed no change.
+- **What worked:** one BAKED colour + AO atlas per prop group, e.g. table / stool / mat (`ATBAKE=1` in `GYM ARC/Art/ArmTable/build_armtable.py`).
+  - Multi-object `smart_project` into one atlas.
+  - Cycles DIFFUSE bake (direct + indirect + colour) under a white world.
+  - One SurfaceAppearance ColorMap per group, cloned to every part, so only 3 texture packs are needed.
+  - The low-frequency AO survives low mips and made the props read as finished.
+- **Plain Metal without a variant is very non-linear in Studio.** #16181C renders black, #3A3E45 renders light grey, and up-facing faces under a lamp read near white. Use SmoothPlastic for parts that face up, or bake the colour into the atlas.
+- **Package-insert KitRef nodes:** the inserted model has `KitRef`/`KitRefX` Model nodes. Destroy the PackageLink, rename the inner part to the node name and the node to `<name>_Node`.
+- **When blind scores plateau, ask the reviewer for a paintover of OUR screenshot and build to it.**
+  - Gemini's r6 paintover kept our geometry almost exactly and changed only the finish.
+  - Reviewers keep asking for detail that already exists (gussets, levelling feet, knurled grips) when flat shading hides it. That is a shading/material problem, not a geometry one.
+- **A Studio-capture ceiling remains.** r8 (baked atlas) scored 5.5 even though it matched the paintover closely. The next lever is a baked NORMAL atlas (bevels, stitching, leather grain at low frequency), plus judging in Play at max graphics.

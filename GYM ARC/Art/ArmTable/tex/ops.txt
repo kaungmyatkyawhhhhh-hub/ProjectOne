@@ -1,0 +1,14 @@
+kit_r5 f45eab05-73c6-4f27-843f-ba86aa64ea4d
+vinyl_n 106c93af-ff9d-4836-a090-607c8e2a87a4
+vinyl_r 4c945c2c-4a5f-4edd-ad7d-33b68514239c
+vinyl_c b3c20b22-2b86-442e-8eb0-cc3c3af81aac
+powder_n 5d035ead-6a4f-4216-8df7-66b8bafb9f8f
+powder_r 639e36c8-a68d-4382-b47a-323570cb89fd
+powder_c 3235cd54-7343-4a73-893a-d2d08ac40645
+powder_m 3efb00b0-21a1-46f3-b5e6-29d313ed0251
+rubber_n 9e527316-e763-4f20-ab67-3c99e87fa991
+rubber_r 3c63d65d-ce14-44b1-991e-01985823540d
+rubber_c 8308e779-3e2e-4e3b-bd7f-d6a85cec6516
+knurl_n 071f4ed6-8368-42f5-9cd9-229152a855b4
+knurl_r 57174439-ea85-4510-b1ac-70e8d1d74ab6
+knurl_m 86b931fc-7f0b-43cd-b54b-cd57e4ffb436

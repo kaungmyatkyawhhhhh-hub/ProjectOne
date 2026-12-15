@@ -6,6 +6,9 @@
 local CS = game:GetService("CollectionService")
 local imp = workspace:FindFirstChild("ArmTableKitImport")
 assert(imp, "insert the kit first")
+-- Open Cloud Model inserts come as a package with each mesh under a *_Node Model: drop the link, free the KitRef names
+local pl = imp:FindFirstChildWhichIsA("PackageLink"); if pl then pl:Destroy() end
+for _, c in ipairs(imp:GetChildren()) do if c:IsA("Model") and (c.Name == "KitRef" or c.Name == "KitRefX") then local p = c:FindFirstChildWhichIsA("BasePart"); if p then p.Name = c.Name end; c.Name = c.Name .. "_Node" end end
 local ref, refx = imp:FindFirstChild("KitRef", true), imp:FindFirstChild("KitRefX", true)
 local dx = refx.Position - ref.Position
 local th = math.atan2(-dx.Z, dx.X)
@@ -28,25 +31,32 @@ end
 local MS = game:GetService("MaterialService")
 local function mv(n) return MS:FindFirstChild(n, true) and n or "" end
 local LOOK = {
-	Top = { Enum.Material.SmoothPlastic, "#141415", "" },
-	Trim = { Enum.Material.Rubber, "#0B0B0C", mv("GA_RubberGrain") },
-	Accent = { Enum.Material.SmoothPlastic, "#E8541A", "" },
-	Pad = { Enum.Material.Leather, "#232427", mv("GA_Vinyl") },
-	Seat = { Enum.Material.Leather, "#232427", mv("GA_Vinyl") },
-	Piping = { Enum.Material.Leather, "#3A3C40", mv("GA_Vinyl") },
-	Stitch = { Enum.Material.SmoothPlastic, "#6E7177", "" },
-	Frame = { Enum.Material.Metal, "#1E1F22", mv("GA_PowderCoat") },
-	Steel = { Enum.Material.Metal, "#464B53", mv("GA_ChromeGloss") },
-	Rubber = { Enum.Material.Rubber, "#121315", mv("GA_RubberGrain") },
-	Plate = { Enum.Material.Metal, "#7C8088", mv("GA_BrushedMetal") },
-	Mat = { Enum.Material.Rubber, "#1A1B1D", mv("GA_RubberGrain") },
-	MatEdge = { Enum.Material.SmoothPlastic, "#C9481A", "" },
+	Top = { Enum.Material.SmoothPlastic, "#16171A", "" },
+	Mount = { Enum.Material.SmoothPlastic, "#202328", "" },
+	Grip = { Enum.Material.Rubber, "#1A1C20", "" },
+	Bolt = { Enum.Material.Metal, "#24272C", "" },
+	Badge = { Enum.Material.SmoothPlastic, "#141619", "" },
+	Welt = { Enum.Material.SmoothPlastic, "#141518", "" },
+	Trim = { Enum.Material.Metal, "#16181B", "" },
+	Accent = { Enum.Material.Metal, "#7A5016", "" },
+	Pad = { Enum.Material.SmoothPlastic, "#1E2024", "" },
+	Seat = { Enum.Material.SmoothPlastic, "#1E2024", "" },
+	Piping = { Enum.Material.SmoothPlastic, "#141518", "" },
+	Stitch = { Enum.Material.SmoothPlastic, "#2E3034", "" },
+	Frame = { Enum.Material.Metal, "#23262B", "" },
+	Steel = { Enum.Material.Metal, "#2E3238", mv("GA_BrushedMetal") },
+	Rubber = { Enum.Material.Rubber, "#121315", "" },
+	Plate = { Enum.Material.SmoothPlastic, "#2A2E35", "" },
+	Mat = { Enum.Material.Rubber, "#18191C", "" },
+	MatEdge = { Enum.Material.SmoothPlastic, "#5E4318", "" },
 	Shade = { Enum.Material.Metal, "#1E1F22", mv("GA_PowderCoat") },
 	Glow = { Enum.Material.Neon, "#FFD9A8", "" },
 	LampSteel = { Enum.Material.Metal, "#3A3C40", mv("GA_PowderCoat") },
 	RailPost = { Enum.Material.Metal, "#1E1F22", mv("GA_PowderCoat") },
 	RailBar = { Enum.Material.Metal, "#464B53", mv("GA_ChromeGloss") },
 }
+-- r5 tried tiled PBR SurfaceAppearances (tex/): Studio drew them at a low mip as camo blotches, so r6 uses plain materials.
+local ATLAS = { Table = "rbxassetid://138047693569263", Stool_ = "rbxassetid://97519263095130", Mat_ = "rbxassetid://113944017607860" }
 local function place(g, cf, parent, scale)
 	local out = {}
 	for _, e in ipairs(kit[g]) do
@@ -63,7 +73,11 @@ local function place(g, cf, parent, scale)
 		c.CanTouch = false
 		c.CastShadow = not (e.name == "Glow" or e.name == "Stitch" or e.name == "Mat" or e.name == "MatEdge")
 		local lk = LOOK[e.name]
+		if g == "Stool_" and e.name == "Steel" then lk = { Enum.Material.Metal, "#22252B", mv("GA_PowderCoat") } end
 		if lk then c.Material = lk[1]; c.Color = Color3.fromHex(lk[2]); c.MaterialVariant = lk[3] end
+		-- r7: one baked colour+AO atlas per group (tex/atlas_*.png, kit UVs are the atlas); lamp/rail keep plain materials.
+		local atlas = ATLAS[g]
+		if atlas then local sa = Instance.new("SurfaceAppearance"); sa.ColorMap = atlas; sa.Parent = c end
 		c.Parent = parent
 		out[e.name] = c
 	end
@@ -130,7 +144,12 @@ for i, s in ipairs(SPOTS) do
 	local vis = Instance.new("Model"); vis.Name = "Visual"; vis.Parent = m
 	local parts = place("Table", cf, vis)
 	parts.Top.Name = "TopMesh"
-	place("Mat_", cf, vis, 0.88)
+	-- low-contrast branded deck markings (SurfaceGui, no mesh text)
+	for _, sz in ipairs({ -1, 1 }) do
+		local h = host("DeckMark", cf * CFrame.new(0, 3.207, sz * 0.95) * CFrame.Angles(-math.pi / 2, 0, sz > 0 and math.pi or 0), Vector3.new(1.3, 0.28, 0.002), vis)
+		label(h, Enum.NormalId.Front, "GYM ARC", Color3.fromHex("#3A3D43"), 120)
+	end
+	place("Mat_", cf, vis, 0.88)   -- r2 mat is 0.1 thick with a bevel
 	for _, sx in ipairs({ -1, 1 }) do
 		local st = Instance.new("Model"); st.Name = sx < 0 and "StoolMeshA" or "StoolMeshB"; st.Parent = vis
 		local sp = place("Stool_", cf * CFrame.new(sx * 2.2, 0, 0), st)
@@ -139,11 +158,11 @@ for i, s in ipairs(SPOTS) do
 	local lamp = Instance.new("Model"); lamp.Name = "Lamp"; lamp.Parent = vis
 	local lp = place("Lamp_", cf * CFrame.new(0, LAMP_Y, 0), lamp)
 	local sl = Instance.new("SpotLight"); sl.Face = Enum.NormalId.Bottom; sl.Color = Color3.fromHex("#FFE2B8")
-	sl.Brightness = 1.6; sl.Range = 12; sl.Angle = 85; sl.Shadows = true; sl.Parent = lp.Glow
+	sl.Brightness = 0.9; sl.Range = 12; sl.Angle = 85; sl.Shadows = true; sl.Parent = lp.Glow
 	-- number plates (SurfaceGui text, both long sides)
 	for _, sx in ipairs({ -1, 1 }) do
-		local h = host("NumberHost", cf * CFrame.new(sx * 1.432, 2.84, 0) * CFrame.Angles(0, sx > 0 and -math.pi / 2 or math.pi / 2, 0), Vector3.new(0.46, 0.17, 0.02), vis)
-		label(h, Enum.NormalId.Front, string.format("%02d", i), Color3.fromHex("#16171A"), 160)
+		local h = host("NumberHost", cf * CFrame.new(sx * 1.2765, 2.845, 0) * CFrame.Angles(0, sx > 0 and -math.pi / 2 or math.pi / 2, 0), Vector3.new(0.5, 0.18, 0.002), vis)
+		label(h, Enum.NormalId.Front, string.format("%02d", i), Color3.fromHex("#F59E0B"), 160)
 	end
 	m:SetAttribute("ArmTable", true); m:SetAttribute("HallTable", true); m:SetAttribute("TableId", i)
 	CS:AddTag(m, "ArmWrestleTable"); CS:AddTag(m, "ArmHallTable")
@@ -170,5 +189,7 @@ end
 local riser = host("StageSign", CFrame.new((mn.X + mx.X) / 2, mn.Y + (mx.Y - mn.Y) / 2, mn.Z - 0.02), Vector3.new(mx.X - mn.X - 2, mx.Y - mn.Y - 0.1, 0.02), hall)
 label(riser, Enum.NormalId.Front, "MAIN STAGE", Color3.fromHex("#E8A33A"), 60)
 
-imp:Destroy()
+local store = game.ServerStorage:FindFirstChild("GymAssets") or game.ServerStorage
+local oldKit = store:FindFirstChild("ArmHallKit"); if oldKit then oldKit:Destroy() end
+imp.Parent = store; imp.Name = "ArmHallKit"
 return "tables " .. #SPOTS .. " floorY " .. FY

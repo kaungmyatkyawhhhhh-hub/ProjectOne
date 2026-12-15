@@ -29,3 +29,22 @@ Checked in Edit only. Not published.
 - **Arm-ladder contract:** every table is a copy of `Workspace.ArmWrestleTable` (Top, Stool1/Stool2 + ArmWrestlePrompt, tag ArmWrestleTable) with ArmTable / HallTable / TableId and the ArmHallTable tag. The stage table has `Stage = true`.
 - **Undo:** destroy `Hall15Dec` and remove `Stage` from `Workspace.ArmWrestleTable`.
 - **Space:** the ArmRoom is small, so aisles are about 2-3 studs. A bigger room would allow 8-12 tables.
+
+## Arm table 8/10 loop (15 Dec, saved v4088)
+Owner: "we need 8/10 target for table". Each round was a blind Gemini review in a fresh temporary chat, rating in-Studio shots only (`Art/ArmTable/gate/studio_r*_hero/close.jpg`).
+
+| Round | Change | Score |
+|---|---|---|
+| r1-r4 | geometry passes (sheet shape, rings not hulls, darker amber) | 5.5 / 4.5 / 5.5 / 5.5 |
+| r5 | rounded 2-segment bevels, thin piping; tiled PBR SurfaceAppearance failed (camo, TexturePack 429), so plain materials | 4.5 |
+| r6 | slimmer legs and braces, hourglass knurled grips, thicker dished stool seat, dark seams, lamp 1.6 -> 0.9 | 5.5 |
+| r7 | Gemini paintover (`gate/gemini_paintover_r6.png`) colours: black satin pads, gunmetal frame | 5 |
+| r8 | baked colour + AO atlas per group (`tex/atlas_table/stool/mat.png`), one SurfaceAppearance each | 5.5 |
+
+- **Result:** NOT at 8. Blind scores plateaued at 4.5-5.5. r8 is clearly the best and is saved (v4088).
+- **Asset ids:**
+  - kit r7: 75031922391401
+  - atlases: table 138047693569263, stool 97519263095130, mat 113944017607860
+- **Contract re-checked:** 7 hall tables OK; the stage table has Stage=true and no BullyTable tag. 0 MainBase.
+- **Pre-save:** RestoreTemplates returned false ("StageMeshBackup is not a valid member of ReplicatedStorage.Shared.Config"). Reported, not fixed.
+- **Not done:** a baked normal atlas (bevels, stitches, leather grain), and judging in Play at max graphics. Lessons are in the skill.
