@@ -20,7 +20,7 @@ All 699 image ids in StarterGui, ReplicatedStorage and StarterPlayer (ImageLabel
 | ShowOff BackDoubleBiceps | 116446819897442 | 71358706399693 |
 | ShowOff HighFive | 126077445555039 | 135067519427712 |
 | ShowOff VictoryWave | 118243993332945 | 136500907944196 |
-| RunCards lopsided_legend (no-person: two arms, one huge) | 101098604596337 | 84383998158699 |
+| RunCards lopsided_legend | 101098604596337 | 128971404732916 (avatar front double biceps; v4108) |
 | Trainer AtlasCoach (Duke Ironside) icon / art | 119463367552625 / 79742447995436 | 119455883656665 / 114156353961913 |
 | Trainer AeonCoach (marble) icon / art | 78669611530685 / 80184899472119 | 121933038272898 / 133619871554047 |
 | Trainer SolarCoach icon (= crop of its clothed art) | 73488322971985 | 87141728960019 |
@@ -34,3 +34,6 @@ All in group 33151111, moderation Approved (Solar and Titan icons were "Reviewin
 First try re-dressed the old flat cartoon pose icons (blank-face tan figure in a tick ring) in a charcoal tee. Owner: "never use these icons again, theyre very ugly and doesnt fit our game". That style is banned; the pose icons are now our real avatar render (black tee + shorts, coloured energy glow) like the 2X EXP / aura cards. Rejected sheet kept in `Art/ClothedFix_15dec/rejected/`.
 
 Files: `GYM ARC/Art/ClothedFix_15dec/` (orig, sheets, out). Made in ChatGPT (image edit with the old image or avatar renders attached). Not Play-tested; owner should check the Show Off emote wheel, Trainers and the Golden Era photo wall.
+
+## Second correction (v4108)
+The first replacement for the lopsided run card (84383998158699, two cream arms in a gold tick ring) got "i told u to never use these type of icons ever". The whole tick-ring glyph family is banned. Swapped to the avatar double-biceps art; 84383998158699 is unused (art in `rejected/`). Run Cards were removed in v4105, so the other ~25 per-card ring icons in Config.RunCards (ids #471-491 of the scan) are not shown in the live game; they stay in the dead config only. The muscle-group emblems (Art.Types, #466-470) are still used by StatsClient tiles: they're a similar look, so the owner may want them redone.
