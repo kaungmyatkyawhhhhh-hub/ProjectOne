@@ -91,3 +91,17 @@ Dashboard: playtime 7.0 min (genre median 12.3), D1 4.98%, 95% of new players do
 **Next challenge card** (new NextChallengeClient): when the Roblox menu opens (where Leave is) or after 40 s standing still off a machine, 4+ min into a visit, from GS1: a LOADLINE card "Next challenge" with the next arm opponent (tier place x/10, bar) and the next bar (coins / price, bar). Once per 10 min, moment gate, tap closes, 8 s.
 
 Not Play-tested (owner rule 10 Dec: no Play tests), not published. Backup ServerStorage.UnlockPacing2_Before15Dec.
+
+
+## Part 3: first 15 min = a mini whole game (ChatGPT review 2, 15 Dec)
+Review 2 rated the first session 4.5/10: no full train-earn-upgrade-challenge cycle. The tutorial already ends at Growth Spurt 1 (since the 14 Dec replan, `Onboarding.NextStep` jumps GrowthSpurt1 -> Done), so it stays short; what comes after is now guided by a contract card, not forced steps.
+
+**Changes (Studio Team Create, backup ServerStorage.UnlockPacing3_Before15Dec):**
+- **TODAY'S WORKOUT card** (NextGoalClient, the existing right-column goal card): from GS1, seven goals in order, auto-checked from the save, nothing to accept: Beat Benny -> Buy the POWER BAR (coins / 600) -> Growth Spurt 2 -> Free trainer roll -> Win 3 arm wrestles (x/3) -> Growth Spurt 3 -> Growth Spurt 4. Title "TODAY'S WORKOUT n/7", the bar = workout done, the button = that goal's existing GO (boss card, plate shop, agency, arm table, what to train). When finished this visit: "Workout done! A new workout tomorrow: daily quests" for 90 s.
+- **Unlocks (new saves; old saves keep their legacy gates):** supplements + Pump Shop GS1 (was 7), trainers GS2 (was 3), genetics + auras GS3 (was 7), events GS3 (part 2). Free first samples already exist: genetics `freeReroll`, auras 3 welcome rolls.
+- **Spurts:** GS5 level 49 -> 55 (~19 min), GS6 60 -> 70 (~25 min); GS1-4 unchanged (2:30 / 5:20 / 9.5 / 14 min); GS7 115 unchanged.
+- **FirstSession funnel** now 15 steps in time order: + 09 first arm wrestle (wins + losses), 11 first purchase (coins went down), 13 10 min, 15 15 min (Christmas reward is 14).
+
+**Kid sim** (`Calc/unlock_pacing_kidsim.py`, version D3 = this plan; still playing %, median patience): 2 min 99, 5 min 79, 7 min 78, 10 min 38, 15 min 17 (v4028: 99 / 77 / 77 / 49 / 11; live v3958: 97 / 64 / 59 / 8 / 0). It helps 15 min most (11 -> 17%). The 7-10 min dip stays: GS3 comes at 9 min with ladder wins around it; the real funnel will say more.
+
+Not done: GS1 at 2:00 (kept 2:30: the sim was better with it, and the review's own timeline says 2:30); daily quests are not merged into the contract yet (the done card points at them). Not Play-tested (owner rule), not published.

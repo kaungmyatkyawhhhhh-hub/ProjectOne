@@ -6122,3 +6122,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Don't:** make auras or limited accessories cosmetic-only, or make crew create free, unless the owner asks.
 
 - 2026-12-15 North Star lift VFX v2 (owner: overstimulating, bad quality): 3 layers only (idle / 0.25 s gold floor ring per rep that builds over the set / 0.7 s release with ice sigil at set end + crit); no compass/serpent/wings on reps, no idle auto-burst. v4045. Blind 6.5/10; next = own 8-point star texture. Note: [[2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)]]
+
+## Unlock pacing part 3: first 15 min mini game + workout contract (15 Dec)
+- **Decision:** a TODAY'S WORKOUT contract on the goal card from GS1 (7 auto-checked goals: Benny, POWER BAR, GS2, free trainer, 3 arm wins, GS3, GS4); supplements GS1, trainers GS2, genetics + auras GS3; GS5/6 levels 55/70; FirstSession funnel 15 steps.
+- **Reason:** ChatGPT review 2 (first session 4.5/10: no full train-earn-upgrade-challenge loop; "optional guided goals, not a forced tutorial"); kid sim D3: 15 min 11% -> 17%.
+- **Where:** NextGoalClient (workoutGoal), Config.Guides, Config.GrowthSpurts, Server.Analytics. Backup ServerStorage.UnlockPacing3_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
+- **Checked:** Guides lock table GS0-4 on fake saves, scripts parse. Not Play-tested (owner rule), not published.
+- **Don't:** make the contract something to accept or claim; store it in the save (it's read from the save); lengthen the forced tutorial again.

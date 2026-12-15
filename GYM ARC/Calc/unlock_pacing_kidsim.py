@@ -46,6 +46,34 @@ def shifted(events, after, by):
 NEW_B = shifted(NEW, 370, 60)
 NEW_WAIT = [(0, 150, 0.0), (150, 378, 0.06), (378, 612, 0.10), (612, 900, 0.14)]
 
+# version C = v4028 live in Studio: B + first rank BEGINNER at ~1:15 (total 90) + Christmas events at GS3
+NEW_C = sorted(NEW_B + [(75, "new", "first rank BEGINNER + coins"), (560, "small", "Advent day claim (Christmas reward)")])
+# version D = ChatGPT review 2 "first 15 min = mini whole game" (15 Dec): short tutorial (ends after Benny), then the
+# WORKOUT contract card guides (auto-progress); GS1-6 ~2 / 5.5 / 9 / 14 / 19 / 25 min; supplements GS1, trainers GS2,
+# genetics + auras GS3 with a free sample; money milestones (10 reps 50, set 100, rank 150, GS1 250, 3 exercises 200)
+NEW_D = [
+    (15, "small", "first rep"), (25, "small", "first set (+100)"), (45, "small", "10 reps (+50)"),
+    (75, "new", "first PR + rank BEGINNER (+150)"), (100, "small", "squat"), (125, "small", "3 exercises (+200)"),
+    (120, "grow", "GS1 (+250)"), (126, "new", "NEW: poses, arm wrestling, supplements"),
+    (195, "win", "Benny (guided, x1.10, +1,100)"), (205, "new", "WORKOUT card (contract 5/10)"),
+    (240, "small", "milestone 25%"), (285, "new", "POWER BAR bought"), (300, "small", "milestone 50%"),
+    (330, "grow", "GS2"), (336, "new", "NEW: items, gear, trainers"), (420, "new", "free trainer roll"),
+    (480, "win", "ladder win 1"), (540, "grow", "GS3"), (546, "new", "NEW: events, genetics, auras"),
+    (570, "small", "Advent day claim"), (600, "win", "ladder win 2"), (640, "new", "free aura roll"),
+    (690, "win", "ladder win 3"), (720, "small", "milestone"), (780, "small", "milestone"),
+    (840, "grow", "GS4"), (846, "new", "contract done: tomorrow's workout (daily quests)"), (900, "small", "milestone"),
+]
+# D2: D with the 5-9 min stretch tightened: the trainer roll right after GS2 (the card points there), the first ladder
+# opponent a minute after it, a 2nd small coin pop before GS2
+NEW_D2 = sorted([e for e in NEW_D if e[2] not in ("free trainer roll", "ladder win 1")] + [
+    (350, "new", "free trainer roll (card right after GS2)"), (405, "win", "ladder win 1"), (450, "small", "ladder coins / milestone"),
+    (510, "small", "milestone 75%")])
+# D3: D2 but GS1 stays at ~2:30 (LVL 8, the review's own timeline) and Benny ~3:35, like v4028
+D3_MOVE = {"GS1 (+250)": 150, "NEW: poses, arm wrestling, supplements": 156, "Benny (guided, x1.10, +1,100)": 215,
+    "WORKOUT card (contract 5/10)": 225, "3 exercises (+200)": 130}
+NEW_D3 = sorted([(D3_MOVE.get(l, t), k, l) for t, k, l in NEW_D2])
+NEW_D_WAIT = [(0, 120, 0.0), (120, 330, 0.05), (330, 540, 0.08), (540, 900, 0.12)]
+
 K = 0.32  # boredom a second; calibrated in main() so LIVE keeps the funnel's 64% at Growth Spurt 1
 VALUE = {"grow": 28, "new": 18, "win": 22, "small": 6, "popup": 2, "offer": -2}
 
@@ -108,14 +136,17 @@ def main():
     calibrate()
     random.seed(7)
     print("stay %          2 min  5 min  7 min 10 min 15 min  mean min")
-    for name, ev, w in (("LIVE v3958", LIVE, LIVE_WAIT), ("UNLOCK PACING", NEW, NEW_WAIT), ("B: + GS2 sooner", NEW_B, NEW_WAIT)):
+    for name, ev, w in (("LIVE v3958", LIVE, LIVE_WAIT), ("UNLOCK PACING", NEW, NEW_WAIT), ("B: + GS2 sooner", NEW_B, NEW_WAIT),
+                         ("C: v4028", NEW_C, NEW_WAIT), ("D: mini game", NEW_D, NEW_D_WAIT),
+                         ("D2: tightened", NEW_D2, NEW_D_WAIT),
+                         ("D3: GS1 2:30", NEW_D3, NEW_D_WAIT)):
         for med in (7.0, 11.0, 16.0):
             s, mean = stay(ev, w, med)
             print(f"{name:14} p{int(med):>2}  " + "  ".join(f"{x*100:5.0f}" for x in s) + f"  {mean:6.1f}")
     print()
-    print("first 10 minutes, version B (shipped):")
-    for t, kind, label in NEW_B:
-        if t <= 600:
+    print("first 15 minutes, version D3 (shipped plan: mini whole game, GS1 2:30):")
+    for t, kind, label in NEW_D3:
+        if t <= 900:
             print(f"  {t//60}:{t%60:02d}  {kind:6} {label}")
 
 
