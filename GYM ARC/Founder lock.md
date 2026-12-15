@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: simplify-inventory part 10 (Silver study items 12+14: diegetic HOME menu = new HomeClient + Units/UnitsClient; Settings rows Units LB/KG, Body Glow, Graphics High/Low, Watch Intro, Replay Tutorial, saved line; PlayerData/ActionService replay + 2 setting keys; Config.UI PatchNotes; ~30 min) | Since: 2026-12-15 15:28 UTC | Status: WORKING
 Holder: silvers-tiers-bosses (muscle colour tiers + Physique GLOW tab, BODY GLOW outline, boss TOTAL tags/taunts, rival Noodle Ned, server banner; ~30 min) | Since: 2026-12-15 15:23 UTC | Status: DONE (v4094: muscle colour tiers + Physique GLOW tab, BODY GLOW outline, boss TOTAL gates/tags/taunts, rival Noodle Ned, BossBanner; Edit, compile OK; backup ServerStorage.SilversTiersBosses_Before15Dec)
 Holder: unlock-pacing weekly lucky roll (Config.DailyQuests.Weekly only, ~5 min) | Since: 2026-12-15 15:23 UTC | Status: DONE (saved v4092; DailyService parses, DailyQuests requires; not published) | lock free
 Holder: unlock-pacing genes (Silver's study item 9: trait/height/body roll, pity, auto, slot locks, keep/take; Config.Genetics, PlayerData genes, ActionService, GeneticsClient, GeneSpecRegen) | Since: 2026-12-15 15:14 UTC | Status: DONE (saved v4091; Edit, Test* clear, 4 scripts parse, Genetics require + 20k-roll check; not Play-tested, not published; backup ServerStorage.Genes_Before15Dec) | lock free
