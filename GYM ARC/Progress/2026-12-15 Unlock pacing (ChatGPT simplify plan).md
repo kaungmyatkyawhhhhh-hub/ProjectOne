@@ -153,3 +153,5 @@ Backup ServerStorage.Genes_Before15Dec. Not Play-tested (owner rule), not publis
 Where: Config.Genetics (end block), PlayerData.RollGenes / AnswerGenePending / SetGeneLock / UnlockGeneSlot2, ActionService (Reroll takes {kind, slot, lucky, auto}; GenePending, GeneLock, GeneSlot2), GeneticsClient (card rewritten, 340x360), GeneSpecRegen (negative regen + body width).
 
 **Owner should test**: roll each tab; a worse roll shows Keep / Take; AUTO stops at the chosen rarity; locks block rolls; buy slot 2; the Epic+ banner; a Body roll widens a Blocky avatar; the tutorial's free roll.
+
+**v4092 (money session's answer):** slot 2 at 25,000 coins OK (~65 min of lifting). The weekly strength goal also pays **1 LUCKY gene roll** (3 DNA tokens; `DailyQuests.Weekly.luckyRolls`), named in its toast. No paid slots 3-4 in the store (6 passes only, v4072); if slots 3-4 come, the money session wants them earned (e.g. slot 3 ~150,000 coins or a Growth Spurt gate), or a plain LOCKED line with no Robux price. Not built yet: needs the owner's call.
