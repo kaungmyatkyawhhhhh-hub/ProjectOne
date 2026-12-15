@@ -70,3 +70,24 @@ GS25 lands at ~26 h of play (about day 26 at 1 h a day), so the top-end grind st
 - **Daily players are fine** because the 4 daily quests are what fills the late gaps; late spurts take 1-3 h each and ladder rungs come every ~half spurt.
 - **Long-session players hit a 2 h dead stretch by day 14** once the 4 quests are done. **Fixed by the money session in v3997:** after the daily bonus, an extra quest every 20 min (up to 8 a day, half coins). Re-run (`python layered_goals_sim.py 3 extras`): 3 h/day longest gap day 3 = 19 min, day 14 = 20 min (were 36 / 126). 1 h/day unchanged (14 min).
 - **"Something pops every 1-3 min" isn't met after the first hour**: only the progress bars move. That needs a per-set pop such as PR / new heaviest weight (money session's queued PR payout hook) or rank % ticks.
+
+
+## Part 2: first session (ChatGPT re-rate with the real dashboard, v4028)
+Dashboard: playtime 7.0 min (genre median 12.3), D1 4.98%, 95% of new players don't return. Fix 1 (first 5 minutes), fix 2's funnel, fix 4's next-challenge card.
+| Target | Now |
+|---|---|
+| 0-5 s spawn facing a bench | not changed (map; spawn placement is the map session's, owner's hand placements win) |
+| 5-15 s first rep, big REP button | Roblox prompt (owner's v3883 choice); not changed |
+| 45-90 s first rank + coins | **BEGINNER total 250 -> 90**: the tutorial's bench 45 + squat 45, ~1:15; money session pays 150 for it |
+| 2-3 min growth | GS1 ~2.5 min (part 1) |
+| 4-5 min first upgrade | first bar 600; money milestones (50/100/150/250/200/400) pay ~750 by 5 min |
+| 5-7 min first arm win | Benny in the tutorial ~3.5 min |
+| 7-10 min Christmas reward | **Events (Advent, Mega Lift, Blizzard, pass) open at GS3 (~9.5 min)**, was GS6 |
+| Genes hidden to ~30 min | GS7 ~33 min (part 1) |
+| Zero purchase prompts first session | **UIBus.CalmOffers true for the whole first visit** (meta.sessions <= 1), plus the 10-min floor |
+
+**Funnel "FirstSession"** (Server.Analytics, new saves only, once each ever, data.analytics.fs): 01 Joined, 02 Character loaded, 03 First machine, 04 First rep, 05 First set (10 reps), 06 1 min played, 07 First rank, 08 First Growth Spurt, 09 First upgrade (bar), 10 First arm win, 11 First Christmas reward (Advent day claimed). Custom event **Exit_BeforeFirstRep** (value = seconds, field 1 = furthest of 01-03). The old "FirstGrowthSpurt" funnel is retired to free the slot (Roblox shows 10). Still at 3/5/10 min: the "Session" funnel. Targets: first rep 95%, 1/3/5/10 min 85/70/55/40%, first rank 75%. "First arm match" isn't a step (no match field in the save without editing ArmWrestleService); first arm WIN is.
+
+**Next challenge card** (new NextChallengeClient): when the Roblox menu opens (where Leave is) or after 40 s standing still off a machine, 4+ min into a visit, from GS1: a LOADLINE card "Next challenge" with the next arm opponent (tier place x/10, bar) and the next bar (coins / price, bar). Once per 10 min, moment gate, tap closes, 8 s.
+
+Not Play-tested (owner rule 10 Dec: no Play tests), not published. Backup ServerStorage.UnlockPacing2_Before15Dec.

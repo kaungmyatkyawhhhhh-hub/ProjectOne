@@ -6104,3 +6104,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** StarterPlayerScripts.OfferClient. Backup ServerStorage.Money_Part5_Before15Dec.OfferClient (from before part 5).
 - **Checked:** compiles. Not Play-tested, not published.
 - **Don't:** prompt the North Star directly from a card (stock lives in the limited shop).
+
+## Unlock pacing part 2: first session to the dashboard (15 Dec, v4028)
+- **Decision:** first rank BEGINNER at 90 total (was 250); Events open at GS3 (was GS6); no paid offers anywhere in the first visit (UIBus.CalmOffers, meta.sessions <= 1); new "FirstSession" funnel + Exit_BeforeFirstRep event in Server.Analytics (FirstGrowthSpurt funnel retired for the slot); new NextChallengeClient card at session end.
+- **Reason:** real dashboard 15 Dec: playtime 7.0 min vs 12.3 median, D1 4.98%; ChatGPT re-rate: first rank at 45-90 s, Christmas reward at 7-10 min, zero purchase prompts in the first session, a funnel per first moment, a next-challenge card as the reason to return.
+- **Where:** Config.LiftRanks, Config.Guides, Shared.UI.UIBus, Server.Analytics, StarterPlayerScripts.NextChallengeClient. Backup ServerStorage.UnlockPacing2_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
+- **Checked:** modules require in Edit (Events GS3, BEGINNER 90), Analytics and the card parse. Not Play-tested (owner rule), not published.
+- **Don't:** add an 11th funnel (Roblox shows 10: retire one first); show the card before GS1 or more than once per 10 min; put offers back into the first visit.
