@@ -139,3 +139,29 @@ Owner, 15 Dec: "this is too close to silver's gym one, it will look like we are 
 **Backups:** in `ServerStorage.OldUI_Backup_15Dec`, the `*_Silver15Dec` copies.
 
 **Preview:** `Art/UIKit/loadline_15dec/loadline_preview_v3993.jpg`.
+
+## 7. IRON CULTURE: the ChatGPT paintover built in (v4000, saved, not published)
+Owner, 15 Dec: "this GUI looks good but it has no creativity in it". Built to the paintover in `Art/UIKit/loadline_15dec/chatgpt_paintover_iron.jpg`; the Studio result is `iron_built_v4000.jpg`.
+
+**New in Loadline:**
+- `Loadline.Well` (a plate-ring art well), `PlateTag` (a mini plate and a word), `Tape` (athletic tape), `Knurl`, `TabPin` and `PlateColor`.
+- **Tier colours (IPF plates):** tier 1 white, 2 green, 3 yellow, 4 blue, 5 red.
+- **Every Loadline window:**
+  - `Strip` (the ID strip) is now a knurled grip;
+  - tabs are slabs (charcoal, chalk when open), with a weight-stack pin rail that slides with a click;
+  - `SkinModal` adds a big cropped italic ARC mark in the header.
+
+**Inventory cards (InvCards):**
+- **Layout:** the picture sits in a carbon well on a plate ring in its tier or item colour; a tier plate and word (top-left), then the item name in capitals under the well; worn items get athletic tape plus the tinted card and strip.
+- **Tiers:** gear and bars show `InvCards.Tier(level)`; limited items show their rarity plate.
+- **Tape words:** "Worn" for gear, "In use" for bars, "On" for auras, "Shown" for limited items.
+
+**Silver:** deleted. No live references are left; the backup is `OldUI_Backup_15Dec.Silver_Silver15Dec`. The pre-IRON backups are the `*_Before_Iron` copies in the same folder.
+
+**Not done:**
+- the "Locker 07 · 12 items" subtitle;
+- the chalk puff on equip;
+- plate-clink sounds;
+- the gauge beside the buttons (the inventory has no bottom row).
+
+**Note:** Studio's `ShowDevelopmentGui` was found off and left off, as found.
