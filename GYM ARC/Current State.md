@@ -1,3 +1,4 @@
+- 16 Dec (after v4168): orange button fill visible again (v4168 had hidden it); GO TO FLAT BENCH seen correct in Play.
 - 16 Dec, v4168 (owner: "the text is bugged"): orange button words are back inside the slab (the LOADLINE fill was laid out in the words' row and pushed them out); GO TO buttons grow for long machine names. Edit-checked on all 130 goal labels.
 - 16 Dec, v4134 (owner): no MEGA GIFT fly-over cutscene, no gold arrow/path to it, no Gift Lift takeover of the goal card; the lift still works and pays in the Winter Yard. Edit-checked only.
 - 15 Dec, v4110 (RETIRED BOOSTS SWEPT, owner): Run Cards stop working entirely (RunCards.Retired); Whey/Mass Gainer -> Gains Supp, BCAA -> Recovery Supp 1:1 (RetiredSweep migration, once per save; retired/unknown boost ids ignored forever); held cards cleared + 5,000 coins; old talents data cleared. Not published.

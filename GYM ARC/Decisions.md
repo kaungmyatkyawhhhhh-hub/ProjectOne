@@ -6278,3 +6278,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Shared.UI.Theme (clipOn / clipOff, layersHome, findFill), Shared.UI.Loadline (clear also removes LoadlineLayers), Shared.UI.Kit (opts.minWidth), TutorialClient / GuideClient / CoralTrainersClient GO TO buttons. Backup ServerStorage.Backup_16Dec_GoalBarText.
 - **Checked:** Edit render test of all 130 goal labels ("Go to <machine>", Coach, Pick a muscle, Benny, Plate Shop, Trainer Agency): 0 outside the orange, smallest margin 12 px, widest button 301 px (GO TO OVERHEAD TRICEP EXTENSION; fits a phone), short buttons unchanged (240 btn / 216 orange); dark carbon words (#101214) on the orange. 779 scripts compile, Kit / Theme / Loadline require. Not Play-tested, not published.
 - **Don't:** parent decoration layers (fill, edge, lit line) straight into a frame that has a UIListLayout / UIGridLayout; give a GO TO button a fixed width.
+
+## 16 Dec 2026 (after v4168): the orange fill shows again (owner: "the gui just look like this now")
+- **Decision:** v4168 moved the primary-button fill into a `LoadlineLayers` Folder, and Theme's hideOldLayers (built to hide the old Silver art) makes every image in ANY folder of a button transparent, so the fill vanished and only the words were left. hideOldLayers now skips `LoadlineLayers`, and clipOn sets the fill's ImageTransparency to 0 itself.
+- **Where:** Shared.UI.Theme (hideOldLayers, clipOn). Backup ServerStorage.Backup_16Dec_GoalBarText.Theme_v4168.
+- **Checked:** in a Play session someone else had open: the tutorial GO TO FLAT BENCH shows the orange cut-corner slab with dark words inside (screenshot); 186 LoadlineFills visible, the 4 transparent ones were all on closed screens (start menu, pose name, story bubble). Not published.
+- **Lesson:** checking label bounds is not a visual check. After any kit change, look at a real screenshot.
