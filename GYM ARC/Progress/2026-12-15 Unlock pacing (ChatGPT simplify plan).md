@@ -133,3 +133,23 @@ Backup ServerStorage.MechReview_Before15Dec. Not Play-tested (owner rule), not p
 **Kid sim** (first 15 min, median patience, % at 2/5/7/10/15 min): E1 v4051 99/78/76/76/48 -> F (this) 99/80/77/77/48: no harm, as expected (the daily workout opens at GS4, ~14 min; the rest is mid/long-term).
 
 **Watch / follow-ups:** the money session should check the weekly 10,000 coins against its curve; the trainer focus x3 per-group cap is 3x the old flat cap (a team of 3 same-focus trainers stacks one pair of groups); Coach Dex's chain quests are still separate from the workout.
+
+
+## Part 6: GENES like Silver's, fixed (15 Dec, saved v4091; Silver's study item 9)
+Backup ServerStorage.Genes_Before15Dec. Not Play-tested (owner rule), not published.
+
+**One DNA token rolls the tab you're on** (Genetics screen, LOADLINE kit: Kit.Tabs / Kit.Button / Kit.Text):
+- **TRAITS**: our genes + 4 new trade-off traits (Easy Gainer: all x1.12, stamina regen -15% · Glass Cannon: arm power +25%, all x0.95 · Iron Lungs: regen +35%, all x0.95 · Gym Rat: all x1.3, arm power -10%) + a new **SECRET** rarity (0.004%: Divine Physique all x1.95, Titan Blood all x1.75 + arm power +60%). Old gene ids and values untouched (only the old genes' chances inside their rarity shrank a little to make room; every rarity total is the same). Trade-offs show in red.
+- **2 trait slots**, both count (multiply). Slot 2 = 25,000 coins (two taps). Slots 3-4 not shown: no new Robux products (asked the money session; no answer yet).
+- **HEIGHT** class: Short x0.95 / Average x1.00 / Tall x1.06 / Very Tall x1.12 / Giant x1.20 / Titan x1.30 muscle EXP every rep; normal 30/45/17/6/1.6/0.4%, LUCKY 0/35/38/18/7/2% (lucky never lands Short). No inches: the height you see stays your Growth Spurt (owner 14 Dec; 5'0" to 6'6").
+- **BODY** shape (looks only): Classic / Wide / V-Taper / Mass Monster = Blocky body width x1 / 1.06 / 1.09 / 1.14 (GeneSpecRegen applies it every 3 s; attribute BodyShape).
+- **LUCKY** = 3 tokens, better odds (shown next to the normal odds on every tab).
+- **Pity line**: "EPIC+ IN n · LEGENDARY IN n" (new Epic+ pity at 15; Legendary+ 60, Mythic 200 as before).
+- **AUTO** rolls until "Auto stops at Epic+ / Legendary+ / Mythic+" (tap to change), no rolls, or 100 rolls; 0.5 s flicks.
+- **LOCK** per trait slot, and for height / body.
+- **Silver's bad part fixed**: only a BETTER result replaces what you have. Equal or lower waits for **Keep <old> / Take <new>** (saved in data.genePending, survives a rejoin); AUTO and the Gene Lock pass keep the old one. The tutorial's free roll from Baseline always takes.
+- **Reveal**: ~1.5 s name reel, then a rarity banner (TIER!, [ NAME ], 1 in N for Epic+) on the roblox-vfx-reveal ladder: Rare + glow, Epic + big banner + card shake, Legendary + flash, Mythic/Secret stronger. Reduced Motion: banner only.
+
+Where: Config.Genetics (end block), PlayerData.RollGenes / AnswerGenePending / SetGeneLock / UnlockGeneSlot2, ActionService (Reroll takes {kind, slot, lucky, auto}; GenePending, GeneLock, GeneSlot2), GeneticsClient (card rewritten, 340x360), GeneSpecRegen (negative regen + body width).
+
+**Owner should test**: roll each tab; a worse roll shows Keep / Take; AUTO stops at the chosen rarity; locks block rolls; buy slot 2; the Epic+ banner; a Body roll widens a Blocky avatar; the tutorial's free roll.

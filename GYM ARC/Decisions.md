@@ -6187,3 +6187,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Don't:**
   - put a retired bundle back without re-running the sim;
   - delete passes (retire them).
+
+## Genes: trait / height / body on one DNA token, never a silent downgrade (15 Dec, v4091)
+- **Decision:** the Genetics screen rolls TRAITS (2 slots, slot 2 = 25,000 coins), HEIGHT (EXP multiplier class, lucky never Short) or BODY (looks only), with LUCKY (3 tokens), an Epic+/Legendary+ pity line, AUTO with "stops at", a LOCK per slot, and Keep old / Take new whenever a roll is not better. New trade-off traits and a SECRET rarity; old genes unchanged.
+- **Reason:** Silver's Gym study item 9 (owner: "do the silver's gym changes in our game"), minus its worst part (a roll silently replaced a better trait).
+- **Where:** Config.Genetics, PlayerData (RollGenes...), ActionService, GeneticsClient, GeneSpecRegen. Backup ServerStorage.Genes_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
+- **Checked:** scripts parse; Genetics require; 20,000 test rolls (rarity totals equal, no 15-roll run without Epic+, lucky height never Short). Not Play-tested, not published.
+- **Don't:** let a roll replace a better or equal item without asking; show inches on height classes (height on screen = Growth Spurt); add paid slots 3-4 unless the money session sells them.
