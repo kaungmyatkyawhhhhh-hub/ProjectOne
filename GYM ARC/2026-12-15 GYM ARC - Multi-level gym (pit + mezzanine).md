@@ -100,3 +100,15 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
     - Gold dust motes drift up in front of the wall (LV16Dust, 7/s).
     - SurfaceGui Brightness is 2.2, so the text blooms.
   - **Fern:** it poked through the east wall and then onto the stage. Moved to the front-east corner (6.2, -93.6); its old spot is kept in LV15From.
+- **Open arena entrance + Winter Yard path (v4138, 16 Dec)**:
+  - **Arena entrance.** Owner: "no breathing space when theres a huge sign covering almost the entire doorway".
+    - Moved to `Backup_Levels15Dec.GantryBoard16Dec`: the big marble ARM WRESTLING board (MarbleFascia, NeonLetters, Neon, Vein, Cap, GoldSide, TextHost, NeonGlow) and the room's DoorHead.
+    - The opening is now clear to y 14.1 (about 2.5x player height), 19 wide between the gantry posts.
+    - New slim LOADLINE strip `EntranceGantry.SignStrip16Dec`, 1.7 tall (about 1/4 of the old board) on the header beam. It has a carbon plate, gold neon edges and an ember tick, and reads "ARM WRESTLING" in Montserrat Heavy Italic with a gold gradient.
+    - The gantry's WorldPivot is unchanged, so ArmLadderNpcClient's DOOR stays the same.
+  - **Winter Yard.** Owner: "people cant go to winter yard any more".
+    - The arena room's NE corner (FrontWallE end at x 8.7 against the pit-rail corner) left about a 2-stud diagonal gap into the corridor to the yard arch.
+    - Cut the corner: FrontWallE now ends at x 2.4, EastWall starts at z -96.55, and a new `CornerWall16Dec` runs at 45 degrees.
+    - The corner sconces and red strip moved to `Backup_Levels15Dec.ArenaCorner16Dec`. The fern is also there now.
+    - The yard is reachable with a 7-stud-wide agent (radius 3.5), with no jump. YardDoorFill was removed for the test, as AdventService does while the event is on.
+  - **Walk-path check (PathfindingService from spawn, no jump):** Winter Yard arch and middle, arena door and stage, recovery zone, and all 40 Gym prompts reached. Prompts inside a machine or stool were checked from 3 studs away.
