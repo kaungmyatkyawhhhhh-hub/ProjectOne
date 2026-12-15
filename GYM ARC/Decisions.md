@@ -6271,3 +6271,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** StarterPlayerScripts.MegaLiftClient (intro call, setGuide, MegaLiftCard). Backup ServerStorage.Removed_16Dec_MegaGift. Onboarding / tours / guides never pointed at it (checked).
 - **Checked:** 778 scripts compile; Advent / UIBus / GuidePath require. Not Play-tested, not published.
 - **Don't:** bring back a forced camera, an auto path or a goal-card takeover for the Gift Lift.
+
+## 16 Dec 2026: button words always inside the orange slab (owner: "the text is bugged"), v4168
+- **Decision:** the LOADLINE orange fill of a primary Kit.Button lives in a Folder (`LoadlineLayers`) when the button has a list / grid layout, so it is drawn but never laid out. Before, it took the first slot of the button's word row and pushed "GO TO FLAT BENCH" out to the right of an empty orange bar, in dark text over the world. New `Kit.Button` option `minWidth`: at least that wide, wider for long words, 12 px of slab each side. Tutorial / Guide / Coral GO TO buttons use it.
+- **Reason:** owner's screenshot (via the replan session). Every primary Kit.Button and every LOADLINE panel with a layout had the same fault, not only the goal button.
+- **Where:** Shared.UI.Theme (clipOn / clipOff, layersHome, findFill), Shared.UI.Loadline (clear also removes LoadlineLayers), Shared.UI.Kit (opts.minWidth), TutorialClient / GuideClient / CoralTrainersClient GO TO buttons. Backup ServerStorage.Backup_16Dec_GoalBarText.
+- **Checked:** Edit render test of all 130 goal labels ("Go to <machine>", Coach, Pick a muscle, Benny, Plate Shop, Trainer Agency): 0 outside the orange, smallest margin 12 px, widest button 301 px (GO TO OVERHEAD TRICEP EXTENSION; fits a phone), short buttons unchanged (240 btn / 216 orange); dark carbon words (#101214) on the orange. 779 scripts compile, Kit / Theme / Loadline require. Not Play-tested, not published.
+- **Don't:** parent decoration layers (fill, edge, lit line) straight into a frame that has a UIListLayout / UIGridLayout; give a GO TO button a fixed width.
