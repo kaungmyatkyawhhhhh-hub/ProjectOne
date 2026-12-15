@@ -39,3 +39,38 @@ Asked in a fresh chat: https://chatgpt.com/c/6b20ab29-6554-83ec-926a-a256d517ae9
 - every element angular (clipped corners only on major windows and primary buttons);
 - going futuristic (no holograms, scanlines or cyan circuitry: "a gym, not a spaceship");
 - overusing orange (it marks the ACTION only).
+
+## Round 2: creativity (owner, 15 Dec: "this GUI looks good but it has no creativity in it")
+Asked in the same ChatGPT chat. ChatGPT's verdict: "LOADLINE needs a signature, not more decoration". The inventory should feel like "your personal equipment locker". It names this LOADLINE / IRON CULTURE: borrow from the objects the game is about, not from other Roblox games.
+
+**References, with the one detail worth borrowing from each:**
+- Eleiko competition plates: weight-coded plate colours, used for rarity.
+- Life Fitness Insignia: the weight-stack selector pin.
+- Rogue Ohio Power Bar: knurling, in small grip zones only.
+- Nike Metcon: smooth matte surfaces with small textured functional zones.
+- Strong app: numbers dominate the descriptions.
+- EA FC Ultimate Team: collectible item cards.
+- RIVALS: the item art is the hero, not its frame.
+- Persona 5: menus with expressive motion.
+
+**ChatGPT's top 3:**
+1. a plate-ring backing behind item art, plus plate rarity markers;
+2. a stamped heading with a big cropped ARC watermark;
+3. a weight-stack selector pin on the tabs.
+
+**Also suggested:**
+- knurled grip zones (3–5% of the UI at most);
+- athletic tape for the worn state;
+- rack and locker numbering (only when it's real data);
+- a chalk-puff stamp on equip;
+- the ARC Gauge for collection progress;
+- plate-loading motion and sounds.
+
+**Never add:** chains, decorative dumbbells, bolts or rivets, chrome, scratches, hazard stripes, glowing rarity borders, flames.
+
+**Paintover:** not made. ChatGPT's upload control would not take our screenshot.
+
+**Built as an Edit preview (not in the game yet):**
+- **What it has:** all of the above except the numbering, the chalk puff and the motion/sound (plate ring, plate marker, knurl strip, selector pin, tape, cropped ARC watermark).
+- **Rarity colours (IPF plates):** red = legendary, blue = rare, green = uncommon, white = common.
+- **Files:** pieces in `Art/UIKit/loadline_15dec/` (`make_iron.py`, ids in `ids.md`); preview in `iron_culture_preview.jpg`.
