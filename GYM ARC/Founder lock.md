@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: silvers-tiers-bosses (muscle colour tiers + Stats GLOW tab, BODY GLOW + Settings toggle, boss TOTAL tags/taunts, rival Noodle Ned, server banner; ~30 min) | Since: 2026-12-15 15:14 UTC | Status: WORKING
-Holder: money-system part 10 (Silver's economy gaps: quest difficulty colours, 60-min playtime gift, Codes like-goal banner, plate shop next-price-only + ON BAR; ~20 min) | Since: 2026-12-15 15:13 UTC | Status: WORKING
+Holder: money-system part 10 (Silver's economy gaps: quest difficulty colours, 60-min playtime gift, Codes like-goal banner, plate shop next-price-only + ON BAR; ~20 min) | Since: 2026-12-15 15:13 UTC | Status: DONE (not started: lost the race to silvers-tiers-bosses)
 Holder: opt-in events (Silver's study item 6: invite card, pick-your-weight, timing-bar Boulder Drag / Farmer's Walk in the starter Yard, result card; new EventService, EventClient, Config.Events, Yard event lane props only) | Since: 2026-12-15 UTC | Status: DONE (v4087: PUSH meter RepFeel, pre-set numbers, PUMP per rep 1.5x, fatigue, 3 s rack refill; backup ServerStorage.Silvers_Before15Dec)
 Holder: silvers-core (PUSH meter + rep flash/smear, pre-set 1RM/reps/recommended, PUMP per rep 1.5x + fatigue + 3 s refill; MachineService/MachineClient/Gains/IntensityClient; ~30 min) | Since: 2026-12-15 15:07 UTC | Status: DONE (v4087: PUSH meter RepFeel, pre-set numbers, PUMP per rep 1.5x, fatigue, 3 s rack refill; backup ServerStorage.Silvers_Before15Dec)
 Holder: mech-review B (IntensityClient picker; PlateRack.ApplyTarget/Ratio/CanPR; PRAttempt timing + Arm; ActiveRep.Cue; MachineService PRArm + bar budget base; ~20 min) | Since: 2026-12-15 14:15 UTC | Status: DONE (v4076: intensity picker + REPEAT, PR attempt timing, PRArm)
