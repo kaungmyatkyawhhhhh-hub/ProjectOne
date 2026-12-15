@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: billboard-distance (owner: "titles only display when ur close"; boss/rival tags + all BillboardGuis; StoryClient, BossGateClient, RivalClient, NameplateClient, static tags) | Since: 2026-12-16 20:56 UTC | Status: WORKING (body-stages v23 line below is stale: 85 min old, later saves v4177/v4181 by others, replan says all idle)
+Holder: billboard-distance (owner: "titles only display when ur close") | Since: 2026-12-16 20:56 UTC | Status: DONE | saved v4185, 791 scripts compile, not published | lock free
 Holder: body-stages v23 + heights (owner: muscle-suit fix + "5'0 should look like stock Roblox, npcs look huge"; Config.Body, StageBodyClient, BodyStagesR15, BodyService/NpcService scale, NPC templates) | Since: 2026-12-15 19:29 UTC | Status: WORKING
 Holder: npc-santa-hats-off (owner: remove the santa hat from all npcs; ServerScriptService.NpcSantaHats only) | Since: 2026-12-16 UTC | Status: DONE | NpcSantaHats disabled (it hatted every NPC + TrainerModels/StoryBullies templates at runtime; 0 hats were baked into the place). Players' own Santa hat untouched. Saved v4171, not published | lock free
 Holder: unlock-pacing button fill (v4168 fill hidden by hideOldLayers; Theme only) | Since: 2026-12-15 19:23 UTC | Status: DONE (Theme fix in the place, Team Create had nothing unsaved after v4168; seen working in a Play session someone else started) | lock free
