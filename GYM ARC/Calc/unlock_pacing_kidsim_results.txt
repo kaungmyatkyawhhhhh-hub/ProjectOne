@@ -1,0 +1,33 @@
+calibrated K = 0.240 boredom/s (LIVE: 64% still playing at its Growth Spurt 1, 3:18, real funnel 7-8 Dec)
+stay %          2 min  5 min  7 min 10 min 15 min  mean min
+LIVE v3958     p 7     82     28     24      1      0     3.9
+LIVE v3958     p11     97     64     59      8      0     6.1
+LIVE v3958     p16    100     87     85     28      3     8.2
+UNLOCK PACING  p 7     89     38     12     12      1     5.0
+UNLOCK PACING  p11     99     76     42     42     11     8.6
+UNLOCK PACING  p16    100     93     73     72     33    11.7
+B: + GS2 sooner p 7     89     39     39     15      1     5.7
+B: + GS2 sooner p11     99     76     76     47     11     9.3
+B: + GS2 sooner p16    100     93     93     78     35    12.1
+
+first 10 minutes, version B (shipped):
+  0:15  small  first rep
+  0:40  small  bench set
+  1:15  small  squat
+  1:45  small  crunch
+  2:10  small  pull-up
+  2:30  grow   GS1
+  2:36  new    NEW: POSES + ARM WRESTLING
+  3:35  win    Benny (tutorial)
+  4:10  small  milestone 25%
+  5:00  small  milestone 50%
+  5:40  small  milestone 75%
+  5:18  grow   GS2
+  5:24  new    NEW: ITEMS + GEAR
+  6:00  new    NEXT OPPONENT card (ladder rung 1)
+  6:50  win    Twig (ladder rung 1)
+  7:40  small  rank tick
+  8:30  small  milestone
+  8:30  new    first bar (if price fits)
+  9:12  grow   GS3
+  9:18  new    NEW: TRAINERS (free roll)

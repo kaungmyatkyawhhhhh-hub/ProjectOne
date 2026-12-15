@@ -1,0 +1,16 @@
+spurt real minutes: [2, 5, 10, 14, 17, 21, 33, 48, 69, 97, 144, 192, 246, 304, 368, 435, 507, 588, 696, 813, 939, 1074, 1218, 1371, 1533]
+GS25 at 25.6 h of play (~day 26 at 1 h/day)
+window            longest gap: medium  any-pop   (goal: medium <= 20 min, pop <= 3 min)
+player: 1.0 h a day
+first 10 min            2        1
+first hour              6        5
+day 3                  14       12
+day 14                 14       14
+spurt real minutes: [2, 5, 10, 14, 17, 21, 33, 48, 69, 97, 144, 192, 246, 304, 368, 435, 507, 588, 696, 813, 939, 1074, 1218, 1371, 1533]
+GS25 at 25.6 h of play (~day 26 at 1 h/day)
+window            longest gap: medium  any-pop   (goal: medium <= 20 min, pop <= 3 min)
+player: 3.0 h a day
+first 10 min            2        1
+first hour              6        5
+day 3                  36       20
+day 14                126      126
