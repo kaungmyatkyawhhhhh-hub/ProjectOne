@@ -36,4 +36,19 @@ First try re-dressed the old flat cartoon pose icons (blank-face tan figure in a
 Files: `GYM ARC/Art/ClothedFix_15dec/` (orig, sheets, out). Made in ChatGPT (image edit with the old image or avatar renders attached). Not Play-tested; owner should check the Show Off emote wheel, Trainers and the Golden Era photo wall.
 
 ## Second correction (v4108)
-The first replacement for the lopsided run card (84383998158699, two cream arms in a gold tick ring) got "i told u to never use these type of icons ever". The whole tick-ring glyph family is banned. Swapped to the avatar double-biceps art; 84383998158699 is unused (art in `rejected/`). Run Cards were removed in v4105, so the other ~25 per-card ring icons in Config.RunCards (ids #471-491 of the scan) are not shown in the live game; they stay in the dead config only. The muscle-group emblems (Art.Types, #466-470) are still used by StatsClient tiles: they're a similar look, so the owner may want them redone.
+The first replacement for the lopsided run card (84383998158699, two cream arms in a gold tick ring) got "i told u to never use these type of icons ever". The whole tick-ring glyph family is banned. Swapped to the avatar double-biceps art; 84383998158699 is unused (art in `rejected/`). Run Cards were removed in v4105, so the other ~25 per-card ring icons in Config.RunCards (ids #471-491 of the scan) are not shown in the live game; they stay in the dead config only. 
+
+## Part 3 (v4117): muscle-group emblems redone (owner: "Yes, redo them")
+The old emblems (cream glyph in a coloured tick ring, same banned family) were RunCards.Art.Types, used by the Stats > Lifts tiles (30 px), and the Arms one was also UI's game-wide "biceps-flexed" art (store, emotes, daily, top bar, next goal...). Now our avatar (black tee + shorts) cropped on the worked muscle, in the group colour. One ChatGPT sheet (`emblems/muscle_icons_sheet.png`, the avatar renders attached), 512 px cuts in `emblems/out/`.
+
+| group | old | new |
+|---|---|---|
+| Chest (red, fists pressed) | 91440989366664 | 91607504368351 |
+| Shoulders (orange, overhead press) | 134801909612812 | 128411630082230 |
+| Back (purple, from behind) | 135324963479780 | 103168884645720 |
+| Arms = biceps-flexed (crimson, one flexed arm) | 115090108614964 | 114546433284588 |
+| Legs (blue, squat) | 95922603330447 | 78376381392496 |
+| Core (gold, lifting belt) | 111752824405672 | 126616965470953 |
+| All (gold, double biceps) | 134724855022220 | 120162566981444 |
+
+All Approved (group 33151111) and load in Studio. Swapped by gsub everywhere (Config.RunCards, Config.UI, ServerStorage copies). Spare re-upload of All: 136451481238240 (unused; Edit PreloadAsync said Failure but the ImageLabel loads, so PreloadAsync in Edit is not a valid check).
