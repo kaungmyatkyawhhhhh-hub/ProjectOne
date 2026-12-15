@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: unlock-pacing button fill (v4168 fill hidden by hideOldLayers; Theme only) | Since: 2026-12-15 19:23 UTC | Status: WORKING
 Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:16 UTC | Status: DONE (reverted: owner says it reads as a muscle suit; StageOverlay back to false, nothing saved) | lock free
 Holder: unlock-pacing goal bar text (Theme clipOn: orange fill pushed button words out of the bar) | Since: 2026-12-15 19:11 UTC | Status: DONE (saved v4168; 779 scripts compile; not published) | lock free
 Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:12 UTC | Status: DONE (yielded to unlock-pacing, will retake)
