@@ -420,3 +420,4 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
 - 2026-12-15: Silver's mood pass v3931 (dark concrete walkways, warm bay lamps reaching the floor, cool dim fill, no indoor sky light): Progress/2026-12-15 Silver's guide build (lighting).md
 
 - 2026-12-15 v4045: North Star lifting VFX cut to 3 layers (see North Star lift VFX v2 note). Not published, not Play-tested.
+- v4106 (15 Dec): clothed-figures safety pass: 17 shirtless UI images replaced (Show Off pose icons now avatar renders in black tee, 6 trainer icons/arts, lopsided run card). The old flat cartoon pose-icon style is banned. Note: Progress/2026-12-15 Clothed figures safety pass.

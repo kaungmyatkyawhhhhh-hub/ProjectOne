@@ -35,6 +35,8 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-15: roblox-chatgpt-art-pipeline: lesson, cartoon pose-icon style banned; re-dress in the accepted avatar render style (owner must re-upload the plugin skill).
+- 2026-12-15 roblox-3d-model-from-sheet: avatar ladders: arms hang straight down against the body (no outward spread); height only from the game rule (5'0" to 6'6"), stock head (owner correction; vault copy only, re-upload the plugin).
 - 2026-12-15: roblox-ui-pro (vault copy) + Bland lesson: lit faces, slab depth, colour in the content's light, UIShadow for shadows/lips/glows (LOADLINE 2.0). Plugin skill: re-upload to apply.
 - 2026-12-15 roblox-3d-model-from-sheet: arm table r9 (owner accepted): plateau = change method (ChatGPT recipe + paintover), full PBR atlas bake, darken recipe palette x0.5 for warm indoor lamps (vault copy only; re-upload the plugin).
 - 2026-12-15 roblox-custom-textures: owner "silvers gym chrome bars": indoor metal renders cream-white; chrome = dielectric SA + baked reflection bands on lathe UVs; satin-steel fallback for tiled variants (vault copy only; re-upload the plugin).

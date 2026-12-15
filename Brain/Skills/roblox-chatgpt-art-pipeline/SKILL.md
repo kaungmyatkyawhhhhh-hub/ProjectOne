@@ -144,3 +144,7 @@ No brands, logos, copyrighted characters or baked text. Never buy, type password
 - Rule: every image of a person or character that goes to Roblox shows them **clothed**: a tank top or tee, plus shorts. Never shirtless, trunks, thongs or "beach posing" outfits, even for bodybuilding art; a muscular build is fine. Write "fully clothed: tank top / t-shirt and shorts" into every prompt with a body in it, and check the result before uploading.
 - Read every image before upload against Roblox's community standards, not only for looks. When unsure, use text signs or silhouettes instead.
 - After a 403 "User is moderated": stop all uploads in every session, delete the flagged files so nobody re-uploads them, and wait for the owner to clear the account.
+
+## Lessons (15 Dec, GYM ARC clothed-figures fix: owner "never use these icons again, theyre very ugly and doesnt fit our game")
+- The Show Off pose icons (flat cartoon blank-faced tan figure in a glowing tick-ring on black) are BANNED in GYM ARC, in any outfit. Editing them to add a tee kept the ugly style. When a figure must be fixed, never re-dress a rejected style: redraw in the game's accepted character style (GYM ARC: our real avatar render, messy black hair, black tee + black shorts, coloured energy glow, as in the 2X EXP / aura cards), with that render attached as IMAGE 1.
+- Safety rule (owner's account warned for "sexual content"): every person in UI art wears a tee or tank + shorts. No bare chest, no trunks/posing briefs.
