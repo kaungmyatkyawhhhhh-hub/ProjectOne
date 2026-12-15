@@ -6031,3 +6031,34 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Owner must do at publish:** set the real Robux prices on Creator Hub (config prices are only fallbacks): Aura Pack 149, Auto+2x EXP 399, VIP+2x Coins 349 (and their gifts), Coins 15K 49 / 45K 129 / 150K 349, Starter 79, Premium 249, Christmas Premium 299, supplements 19 / 79, North Star 499 / 399 / 699.
 - **Not done yet (phase B):** supplements down to 3 types, training milestone coins, North Star perks off for new buyers, the offer trigger table, the 4-tab Store (inventory session), PvP stat normalisation + MOST WINS ranked-only + no 2x Coins on PvP (arm-ladder session).
 - **Don't:** delete retired product ids (late receipts); bring back x1.2 VIP strength; multiply coin passes again.
+
+## Milestone coins + paid-random safeguards (15 Dec, v4025, money-system part 4)
+- **Decision:**
+  - **Milestone coins:** a new player gets one-time coins (Config.Milestones, Server.Milestones), not boosted:
+    - first 10 reps: 50
+    - first set (20 reps in a row on one machine): 100
+    - first rank-up: 150
+    - first Growth Spurt: 250
+    - 3 different exercises: 200
+    - first arm win: 400
+  - Saves that already have a spurt get no milestone pay.
+  - **Aura roll:** the roller names spin in one plain colour; only the result is coloured, so there is no rare-colour near-miss.
+  - **Genes:**
+    - the odds panel is open by default when the screen opens;
+    - after a roll the new gene shows on your body, and a KEEP <OLD> button puts your previous gene back once (PlayerData.KeepGene, ActionService "KeepGene").
+  - **Policy:** for PolicyService-restricted players, the client also strips the ids of every paid-random product (belt and braces on top of Monetization.Allowed).
+  - **Coin popup off:** the "can't afford" coin popup (Shared.UI.CoinOffer.Show) is off.
+  - **Freeze:** no new products.
+- **Reason:** ChatGPT re-rate with dashboard data (owner approved via replan). Paid-random safeguards; first upgrade costs ~80% of a free player's first 5 min (5-min pay without the arm win = 750, first bar 600, agreed with unlock-pacing). Never an offer on can't-afford.
+- **Where:** Config.Milestones, Server.Milestones, Main (OPTIONAL_SERVICES), AuraRollClient, GeneticsClient, PlayerData, ActionService, UI.CoinOffer, Config.Monetization. Vault: Scripts/Milestones.luau, Scripts/Config.Milestones.luau. Backup ServerStorage.Money_Part4_Before15Dec.
+- **Checked:** compiles in Edit. Not Play-tested (owner rule), not published.
+- **Owner to test:**
+  - milestone toasts in the first minutes;
+  - KEEP <OLD> after a gene roll;
+  - the aura roller shows no rarity colours before the result.
+- **Don't:**
+  - boost milestone pay (it breaks the 80% tuning);
+  - bring back rarity-coloured spinning names;
+  - pop a coin offer when a player can't afford something.
+- **Gene Lock pass:** it still auto-keeps a lower gene; everyone can now keep by hand.
+- **First-session offers:** the block is unlock-pacing's (v4017+).
