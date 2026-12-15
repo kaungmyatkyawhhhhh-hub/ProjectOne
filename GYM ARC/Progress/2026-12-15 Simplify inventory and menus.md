@@ -120,3 +120,22 @@ Owner, 15 Dec: "remove the old styles because sometimes it just uses the old one
   - code that draws its own frames without Theme or Kit;
   - the phone limit of 5 HUD buttons (HUD layout pass).
 - **Owner to check in Play:** every window and the HUD. Look for any rounded navy or glossy piece that is left, and tell me where it is.
+
+## 6. LOADLINE replaces Silver's look (v3993, saved, not published)
+Owner, 15 Dec: "this is too close to silver's gym one, it will look like we are copycat". This builds the spec in [[2026-12-15 Original UI identity - LOADLINE (ChatGPT)]].
+
+**New module `Shared.UI.Loadline`:**
+- **Surfaces and type:** matte graphite surfaces with dark 1 px seams; one cut bottom-right corner on main windows and the main button only (9-slice art in `Art/UIKit/loadline_15dec/`, ids.md); a vertical ID strip beside headings; Montserrat for headings and numbers, Builder Sans for body text; sentence case.
+- **Buttons, tabs, cards:** an ember slab for the main action, raised charcoal for secondary buttons; the selected tab is a solid chalk slab; a worn or selected card gets a tinted surface and a chalk strip.
+- **Bars and gauge:** bars fill one segment at a time, and the ARC Gauge is 9 plates on a semicircle (`Loadline.Gauge`).
+- **Layering:** the cut-corner layer places itself under the content in both Sibling and Global ScreenGuis.
+
+**Every screen switches at once:** Theme, Kit and UIFonts now draw LOADLINE (the LOADLINE_LEVER, LOADLINE_KIT and LOADLINE_FONTS blocks, replacing the SILVER_* ones). They warn if Loadline fails to load. Kit.Bar returns all three values again (track, set, fill): v3961 dropped the fill and crashed HudBottom in Play.
+
+**Inventory:** InvCards and InventoryClient are on Loadline. Card buttons are secondary; only Plate shop is ember.
+
+**Silver:** `Shared.UI.Silver` is now a retired stand-in. It draws LOADLINE and warns with the name of the calling script. The only caller left is ArmLadderClient (arm-ladder session). Delete the stand-in once nothing calls it.
+
+**Backups:** in `ServerStorage.OldUI_Backup_15Dec`, the `*_Silver15Dec` copies.
+
+**Preview:** `Art/UIKit/loadline_15dec/loadline_preview_v3993.jpg`.

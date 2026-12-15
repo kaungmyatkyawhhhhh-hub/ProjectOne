@@ -6,6 +6,11 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: GYM ARC's UI look is LOADLINE, not Silver's (simplify-inventory, v3993)
+- **Decision:** Shared.UI.Loadline is the one UI module (matte graphite, one cut corner on main windows and buttons, ID strip, Montserrat + Builder Sans, ember = the one action, brass = cash only). Theme/Kit/UIFonts draw it. Silver is a retired stand-in that warns.
+- **Reason:** owner: "this is too close to silver's gym one, it will look like we are copycat". Spec: Progress/2026-12-15 Original UI identity - LOADLINE (ChatGPT).
+- **Don't:** use white L-brackets, smoky metal, white outlines, an all-caps condensed font or underlined tabs; use more than one ember button per panel; put cut corners on everything.
+
 ## 15 Dec 2026: the old UI style is removed by changing Theme/Kit's look functions, not by deleting them (simplify-inventory, v3961)
 - **Decision:** Theme.SetPiece / SetButtonStyle / Overlay, Theme.Colors, UIFonts, Kit.Bar / IconTile draw Silver's look (SILVER_LEVER / SILVER_FONTS / SILVER_KIT blocks at the end of each module). Painted overlay art is forced empty. Silver failing to load warns loudly.
 - **Reason:** owner: "remove the old styles because sometimes it just uses the old one". Theme (~130 users) and Kit (~86) can't be deleted without breaking every screen; changing the few look functions turns every screen at once.
