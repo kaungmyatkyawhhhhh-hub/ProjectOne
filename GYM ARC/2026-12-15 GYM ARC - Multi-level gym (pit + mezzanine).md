@@ -129,3 +129,18 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
     - The 4 south-rim rails moved forward to its pit edge (z -82.5), with a new 6-stud return rail at x 24.1.
     - West walkway rails at x 7.7 for z -80 to -88.6 moved to `Backup_Levels15Dec.PitRailLane16Dec`, with a short rail kept for z -80.1 to -82.6. The walkway now opens straight onto the lane, about 7.7 studs wide.
   - **Pathfinding (no jump, yard wall removed like AdventService does):** spawn to the lane centre to the yard succeeds with a 7-stud-wide agent and never enters the pit (min y 1.0). Before, only about a 3-stud agent got through.
+- **Winter Yard stairwell dug into the deck + arena east wall + GYM ARC sign (v4147, 16 Dec)**:
+  - **Stairwell.** Owner: "no, i meant make like dig like a hole for the stairway". The v4143 lane is removed and its rails restored.
+    - **Hole:** x 10.3-23.7, z -88.5 to -103.6, cut into the deck.
+    - **Split around the hole** (originals in `Backup_Levels15Dec.Stairwell16Dec`, pieces tagged `Stairwell16Dec`): HallFloorN, ShowroomFloor and GoldEdge, BayThreshold(+Base), Shell.Floor/Slab, pit WallS, WainscotS, RimGlowS and EdgeS.
+    - **Stair:** `Levels15Dec.Pit.YardStairwell16Dec`, the pit stair kit + 30-degree ramp running from the pit floor up to deck level at z -103.5. It has concrete trench walls, an end wall, yellow deck-edge strips, and guard rails on both deck edges. Pit rim rails x 14/18/22 are removed and x 10 is shortened.
+    - **Hidden blockers cleared:** the Winter Yard Path_Stone meshes ran under the hall, so their north edge is trimmed to z -104.2 (old size/CFrame in SW16OldSize/SW16OldCF). Snow terrain inside the hole was cleared: it showed as a white patch and blocked the way. The Cheek collision is off.
+    - **Pathfinding (Edit):** pit to arch and spawn to arch succeed. A straight up-the-stair query still breaks between z -96 and -98, but every other segment, the reverse direction, and both lanes beside the centre route succeed; it looks like an Edit navmesh tile seam, and nothing collidable was found there. **Walk it once in Play.**
+  - **Bland arena east wall** (owner: "it look bland here"): `ArenaRoom15Dec.EastFace16Dec`, all flat, because the walkway beside it is narrow.
+    - Dark wainscot with a gold cap line, and a gold top line.
+    - Three framed light-box prints (VIP gym photos, no people) with brushed-gold frames and picture-light spots.
+    - Two red accent strips.
+  - **GYM ARC sign** (owner: "the gym arc sign look bad"): `ProGym.Makeover.Mural`, old copy in `Backup_Levels15Dec.GymArcSign16Dec`.
+    - LOADLINE style: matte carbon plate, brushed-gold frame instead of glowing yellow, Montserrat Heavy Italic gold-gradient title, a gauge line with an ember cap, a spaced "ELITE · NO LIMITS" tagline, and ember ticks.
+    - The cartoon font and clip-art icons are gone.
+    - PixelsPerStud is 18 because TextScaled caps at 100 px.
