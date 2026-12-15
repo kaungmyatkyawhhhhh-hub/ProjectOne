@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: simplify-inventory part 4 (LOADLINE look: new Shared.UI.Loadline, Theme/Kit/UIFonts lever Silver->Loadline, InvCards + InventoryClient on Loadline, Silver becomes a warning shim, Kit.Bar returns fill again; ~15 min) | Since: 2026-12-15 04:11 UTC | Status: WORKING
 Holder: rank-totals fix (re-scale lift-rank totals to the 43K plate ceiling: Config.LiftRanks) | Since: 2026-12-15 04:01 UTC | Status: DONE (saved v3991; lock free)
 Holder: heavy-plate-models (GymAssets.PlateMeshes/PlatePrints forged_300..1000 new meshes + SAs; PlateTiers.HeavyGrowth 1.62->1.59 so the top step fits the sleeve; PlateLook Fx) | Since: 2026-12-15 03:57 UTC | Status: DONE (saved v3990: PlateMeshes/PlatePrints forged_300..1000 = new machined grip plates (Art/Plates/heavy, RenderFidelity Precise), PlateLook.Fx forged300..1000, HeavyGrowth 1.59 (PLSquat top 16,009 fits bar 4), 750/1000 inset removed)
 Holder: rank-totals (calibrated lift-rank totals for the heavy plates: Config.LiftRanks) | Since: 2026-12-15 03:47 UTC | Status: DONE (saved v3986; lock free)
