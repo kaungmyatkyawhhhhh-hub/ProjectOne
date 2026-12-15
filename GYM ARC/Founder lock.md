@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: arm-ladder part 4 (ArmLadderClient Silver -> LOADLINE, the last Silver caller; ArmLadderClient only, ~10 min) | Since: 2026-12-15 04:24 UTC | Status: WORKING
 Holder: unlock-pacing (early GrowthSpurts levels, Stamina early pacing, Guides locks + legacy, UIBus.FeatureLocked + no offers first 10 min, TopBar pill gate, NEW UnlockGateClient, NextGoalClient/DailyClient/event clients small hooks, Bars.List[1] 600, LiftBoost 600 s; ~25 min) | Since: 2026-12-15 04:17 UTC | Status: DONE (saved v3995, Edit, Test* clear, 17 scripts compile + UnlockGateClient new, lock rules checked on fake new/old saves in Edit; not Play-tested, not published; backup ServerStorage.UnlockPacing_Before15Dec) | lock free
 Holder: simplify-inventory part 4 (LOADLINE look: new Shared.UI.Loadline, Theme/Kit/UIFonts lever Silver->Loadline, InvCards + InventoryClient on Loadline, Silver becomes a warning shim, Kit.Bar returns fill again; ~15 min) | Since: 2026-12-15 04:11 UTC | Status: DONE | Saved v3993, Edit, Test* clear, Loadline/Silver-shim/Theme/Kit/UIFonts/InvCards/InventoryClient compile, preview checked in Edit (removed), not Play-tested, not published | lock free
 Holder: rank-totals fix (re-scale lift-rank totals to the 43K plate ceiling: Config.LiftRanks) | Since: 2026-12-15 04:01 UTC | Status: DONE (saved v3991; lock free)
