@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: arm-ladder part 7 (ArmLadderNpcClient DOOR follows the moved ArmRoom.EntranceGantry; ~5 min) | Since: 2026-12-15 17:03 UTC | Status: WORKING
 Holder: clothed-figures part 3 (muscle-group emblems -> avatar-style icons, id swap; ~10 min) | Since: 2026-12-15 16:52 UTC | Status: DONE (saved v4117; Edit, RunCards + UI require OK, new icons load; not Play-tested, not published) | lock free
 Holder: money-system part 12 (retired boosts sweep: Run Cards off, Whey/BCAA/Mass Gainer -> live supps, BoostService/ItemService/AddItem filters, RetiredSweep migration; ~25 min) | Since: 2026-12-15 16:14 UTC | Status: DONE (saved v4110, Edit, Test* clear, 85 config modules require OK, all compile, RetiredSweep dry-run on 5 sample saves; backup ServerStorage.Money_Part12_Before15Dec)
 Holder: clothed-figures fix 2 (drop the new tick-ring run card icon, owner banned that style) | Since: 2026-12-15 16:13 UTC | Status: DONE (saved v4108; Edit, RunCards compiles, 0 refs to the dropped id; not Play-tested, not published) | lock free
