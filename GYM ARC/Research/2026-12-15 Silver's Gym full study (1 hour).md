@@ -395,11 +395,20 @@ Ranked by size of effect on our like ratio and retention.
 **Where they are weak** (our chance to beat them):
 - no PR moment at all (we already planned a PR attempt with fanfare: keep it);
 - a gene roll silently replaces a better trait;
-- the boss "Lift-off" did nothing visible when locked;
+- the boss "Lift-off" duel gives no hint when you are too weak (nothing visible happened for me);
 - they reuse one event (Boulder Pull twice in 30 min);
 - events with 1 player don't start;
 - the camera often clips into hair or plates on machines;
 - the stairwell lets you get stuck (I had to reset).
+
+
+## 12. Last 15 minutes (idle screenshots every 30 s, 21:17-21:33)
+- **The F "Lift-off" is a duel.** A gold banner went to the whole server: "AAC_CLAN BEAT CHUBBY IN A LIFT-OFF!"
+  - Every rival or boss win is announced to the server.
+  - Chubby is the easy first duel.
+  - Copy for GYM ARC: our boss and rival wins should get a server-wide banner.
+- **Playtime cash while idle:** +$1,000 (93,397 to 94,397) from a playtime reward.
+- **The Boulder Pull invite came again** around 21:30, about every 15 min this time. It is the only event I saw in the hour.
 
 ## Time log
 - 20:33 start
