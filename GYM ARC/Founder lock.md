@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: unlock-pacing goal bar text (Theme clipOn: orange fill pushed button words out of the bar) | Since: 2026-12-15 19:11 UTC | Status: WORKING
-Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:12 UTC | Status: WORKING
+Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:12 UTC | Status: DONE (yielded to unlock-pacing, will retake)
 Holder: unlock-pacing goal bar text (owner: 'the text is bugged', label outside the orange goal bar) | Since: 2026-12-15 19:08 UTC | Status: DONE (yielded to silvers-tiers-bosses, will retake)
 Holder: body-stages v22 (import 26 stage rigs to ReplicatedStorage.BodyStagesR15) | Since: 2026-12-15 18:34 UTC | Status: DONE (saved v4164; RS.BodyStagesR15 GS0-25 = v22, old v10 in ServerStorage.BodyStagesR15_v10_Before16Dec; StageOverlay untouched = false) | lock free
 Holder: silvers-core 55lb sweep (rack storage Plate55 -> Plate45 in Workspace + FutureWorlds; Plate55 templates to backup; ~10 min) | Since: 2026-12-15 17:58 UTC | Status: DONE (v4141: 19 Plate55 -> Plate45; templates to ServerStorage.Plate55Sweep_Before16Dec)
