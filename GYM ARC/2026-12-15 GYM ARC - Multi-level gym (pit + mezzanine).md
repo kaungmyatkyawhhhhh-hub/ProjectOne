@@ -179,3 +179,24 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - The TrainerDesk model now holds only TrainerPoint, moved to (-28.4, 3.6, -21). The old desk is in `Backup_Levels15Dec.TrainerDesk_pre16DecHub`.
   - The coming-soon BoardStand and the MuscleOfTheDayBoard moved to (-12.5, -36.5).
 - Not checked: the in-hand look with the real ItemService grip (I tested with a stand-in tool), and the phone view of the hub.
+
+## 16 Dec - Shop + agency moved off the floor into window-line alcoves (saved v4158)
+- Owner on the v4157 island: "it still looks bad when its expanded and it has no creativity and it take up so much area and ruins player experience".
+- The island (`Hub16Dec`) is now `Backup_Levels15Dec.Hub16Dec_island_rejected`, and the v5 booth is `Backup_Levels15Dec.CoachDexShop_v5booth_pre16DecAlcove`. The floor at x -46..-14, z -33..8 is a clear aisle again.
+- New: `workspace.Gym.StarterGym.Alcoves16Dec`. Script: `Art/CoachDexShop/alcoves/build_alcoves.py`, asset 117991710171403, 2,376 tris.
+  - Layout: two 9-deep alcoves along the front window line, x -46.6..-13.2, z 7.6..16.6, under a carbon soffit with a gold lip at y 10.2-11.4. The glass above stays clear.
+  - **COACH DEX SUPPLY:**
+    - floating oak shelves with warm strips, holding 12 v2 tubs;
+    - a backlit glass fridge with 12 shakers and bottles;
+    - a dark stone bar with an oak slat front, a blender, a shaker and a tub;
+    - a chalkboard menu.
+  - **TRAINER AGENCY:**
+    - a slim gold-edged gallery of 9 frames: Sam, Nia, Lou, Rex, Duke and Volta, plus The Shadow, Atlas and Solaris as frosted LOCKED frames;
+    - an oak and carbon desk with a brass lamp, a clipboard and a chair.
+  - One sign on each fascia, warm downlight pools (SpotLights, no shadows) and no neon frames.
+- Hooks moved, logic untouched:
+  - Dex's plate-shop Counter (tag PlateForgeCounter) is now at (-22.3, 1.9, 11.5).
+  - Quests.CoachSpot is (-22.3, 0.15, 13.7) in all 3 Quests copies.
+  - TrainerPoint is at (-38.2, 3.6, 9.4).
+  - Path from spawn: bar 32 studs, desk 44 studs, both straight.
+- Not checked: the portraits and menu text were still loading in my Edit screenshots; Play on a phone; the lighting session's phone fallback.

@@ -35,6 +35,16 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-16: roblox-3d-model-from-sheet: feature builds = storefront alcoves at the room edge, not floor islands (shop + agency v4158). Plugin copy needs re-upload.
+- 2026-12-16: roblox-3d-model-from-sheet: back target from owner photo; mirror the surface wobble (fixes asymmetric traps).
+- 2026-12-16: roblox-3d-model-from-sheet: lower back = U-cupped mass per side; traps exaggerated.
+- 2026-12-16: roblox-3d-model-from-sheet: trapezius = one kite on the back (owner diagram).
+- 2026-12-16: roblox-3d-model-from-sheet: traps lesson (top-face lumps grow upward; neck-edge mass, capped rise).
+- 2026-12-16: roblox-3d-model-from-sheet: quilt construction for limbs/back; compare each body part separately.
+- 2026-12-16: roblox-3d-model-from-sheet: use all refs as numbered contact sheets; ab pad aspect; pec centre drift; shorts hem below thigh lumps.
+- 2026-12-15 roblox-3d-model-from-sheet: never use old-version refs (Silver's pillow arms); quarantine them in OLD_..._DO_NOT_USE (vault copy only, re-upload the plugin).
+- 2026-12-15 roblox-3d-model-from-sheet: compare each stage against references at its own level (newbie/mid/high player/boss), not newbies only; cushion lump shape (vault copy only, re-upload the plugin).
+- 2026-12-15 roblox-3d-model-from-sheet: 1:1 copying: study the construction method first (pieces vs sculpt, hard vs blended joins), build one part first, camera-matched comparisons; Silver's = unchanged boxes + hard-intersecting pebble lumps (owner rejected v11-v17; vault copy only, re-upload the plugin).
 - 2026-12-15: roblox-chatgpt-art-pipeline: the whole tick-ring glyph icon family is banned, not only figures (re-upload the plugin skill).
 - 2026-12-15: roblox-chatgpt-art-pipeline: lesson, cartoon pose-icon style banned; re-dress in the accepted avatar render style (owner must re-upload the plugin skill).
 - 2026-12-15 roblox-3d-model-from-sheet: avatar ladders: arms hang straight down against the body (no outward spread); height only from the game rule (5'0" to 6'6"), stock head (owner correction; vault copy only, re-upload the plugin).
