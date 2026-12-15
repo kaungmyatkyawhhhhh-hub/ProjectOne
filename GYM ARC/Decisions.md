@@ -6001,3 +6001,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Checked:** all scripts compile in Edit; the lock table on fake new saves (GS0-9) and old saves (GS0/2/3) opens what's planned. Not Play-tested (banner look, prompts hidden, pills hidden).
 - **Don't:** gate by playtime alone (spurts are the milestones); drop the `legacy` rules (old players would lose features); show a store popup before 10 min; add a second unlock toast (GuideClient plays the sound, UnlockGateClient the banner); cut genetics (owner).
 
+## Extra daily quests for long sessions (15 Dec, v3997)
+- **Decision:** after the daily bonus, every 20 min (DailyQuests.ExtraEvery) the oldest claimed row is replaced by a new EXTRA quest (entry.extra), max 8 a day; extras pay 50% coins (ExtraShare) and no boost item.
+- **Reason:** unlock-pacing's layered-goal sim: 3 h/day players used up the 4 daily quests and had ~2 h dead stretches by day 14. Half pay keeps the money curve (Calc/money_v2_pacing.py) close for grinders.
+- **Where:** Config.DailyQuests (ExtraEvery/ExtraMax/ExtraShare, CoinsFor(quest, spurts, entry), TextOf), DailyService (Start loop, claim, payLeftovers, claimBonus), DailyClient (row amount). Backup ServerStorage.Money_Part3_Before15Dec.
+- **Checked:** compiles in Edit; extra LiftTotal shows 2,500 and no item. Not Play-tested.
+- **Don't:** give extras full pay or items (doubles grinder income); spawn extras before the daily bonus.
