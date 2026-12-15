@@ -60,8 +60,7 @@ local function onRep(player, amount, info)
 	end
 	s.machine, s.lastRep = machine, now
 	if machine and machine ~= "Test" then s.used[machine] = true end
-	local total = (tonumber(data.stats and data.stats.reps) or 0)
-	if not m.reps10 and (s.reps >= Config.Reps or total >= Config.Reps) then pay(player, "reps10") end
+	if not m.reps10 and s.reps >= Config.Reps then pay(player, "reps10") end
 	if not m.set and s.streak >= Config.SetReps then pay(player, "set") end
 	if not m.growth and (data.growthSpurts or 0) >= 1 then pay(player, "growth") end
 	if not m.exercises then
