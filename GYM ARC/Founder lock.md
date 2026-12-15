@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: simplify-inventory part 7 (IRON CULTURE motion from ChatGPT spec: Loadline/InvCards/InventoryClient; ~30 min) | Since: 2026-12-15 05:38 UTC | Status: WORKING
 Holder: money-system monetization review (cut/retire products, VIP prestige, 2x Coins scope, codes, crew free, quest reroll free-only; Config.Monetization + MonetizationService + small client gates) | Since: 2026-12-15 05:05 UTC | Status: DONE (saved via Team Create, Edit, Test* clear, all compile; backups ServerStorage.Monetize_Before15Dec) 
 Holder: plates-no-55-65-75 (Config.PlateTiers.Sizes, Machines.Plates/PlateOrder, GymAssets bumper_55/65/75, PumpShopClient strip text) | Since: 2026-12-15 05:08 UTC | Status: DONE (saved v4008: 55/65/75 gone from PlateTiers.Sizes, Machines.Plates/PlateOrder, GymAssets bumper_55/65/75 (backup ServerStorage.Plates557565_Before15Dec), PumpShop strip text; no load or save used them, max load unchanged)
 Holder: simplify-inventory part 6 (inventory polish: Locker line, chalk puff on equip, plate clinks; Loadline/InvCards/InventoryClient/Sounds; ~20 min) | Since: 2026-12-15 05:03 UTC | Status: DONE | Saved v4007, Edit, Test* clear, Loadline/InvCards/Sounds/InventoryClient/Theme/Kit compile, preview checked in Edit and removed (ShowDevelopmentGui left false as found), not Play-tested, not published | lock free
