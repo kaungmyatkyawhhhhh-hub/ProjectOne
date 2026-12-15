@@ -68,5 +68,5 @@ Code: `Calc/layered_goals_sim.py` (run with play hours a day), results `Calc/lay
 | day 14 | 14 / 14 | **126 / 126** |
 GS25 lands at ~26 h of play (about day 26 at 1 h a day), so the top-end grind stays weeks long.
 - **Daily players are fine** because the 4 daily quests are what fills the late gaps; late spurts take 1-3 h each and ladder rungs come every ~half spurt.
-- **Long-session players hit a 2 h dead stretch by day 14** once the 4 quests are done. Fix (quests are the money session's files): a fresh quest every ~20 min of play after the daily 4 (or an hourly refill), plus ladder rungs closer together late.
+- **Long-session players hit a 2 h dead stretch by day 14** once the 4 quests are done. **Fixed by the money session in v3997:** after the daily bonus, an extra quest every 20 min (up to 8 a day, half coins). Re-run (`python layered_goals_sim.py 3 extras`): 3 h/day longest gap day 3 = 19 min, day 14 = 20 min (were 36 / 126). 1 h/day unchanged (14 min).
 - **"Something pops every 1-3 min" isn't met after the first hour**: only the progress bars move. That needs a per-set pop such as PR / new heaviest weight (money session's queued PR payout hook) or rank % ticks.

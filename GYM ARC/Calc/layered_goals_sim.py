@@ -34,9 +34,15 @@ for k in range(1,51):
 # daily quests: 4 a day, spread over the day's hour (day 1: at 15/30/45/60 min)
 import sys
 HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0   # play hours a day
+EXTRAS = len(sys.argv) > 2 and sys.argv[2] == "extras"
 for day in range(60):
     for q in range(4):
         events.append((day*60*HOURS + 12 + q*14, "quest", "medium"))
+    # (money v3997) after the daily bonus: an extra quest every 20 min, up to 8 a day (DailyQuests.ExtraEvery/ExtraMax)
+    if EXTRAS:
+        for e in range(8):
+            t = day*60*HOURS + 12 + 3*14 + 20*(e+1)
+            if t < (day+1)*60*HOURS: events.append((t, "extra quest", "medium"))
 events.sort()
 
 def worst_gap(lo, hi, sizes):
@@ -48,6 +54,6 @@ print("spurt real minutes:", [round(t) for t in spurt_t])
 print(f"GS25 at {spurt_t[-1]/60:.1f} h of play (~day {spurt_t[-1]/60:.0f} at 1 h/day)")
 print("window            longest gap: medium  any-pop   (goal: medium <= 20 min, pop <= 3 min)")
 D = 60*HOURS
-print(f"player: {HOURS} h a day")
+print(f"player: {HOURS} h a day" + (" + extra quests (v3997)" if EXTRAS else ""))
 for name, lo, hi in [("first 10 min",0,10),("first hour",0,60),("day 3",2*D,3*D),("day 14",13*D,14*D)]:
     print(f"{name:18} {worst_gap(lo,hi,{'medium'}):6.0f}   {worst_gap(lo,hi,{'medium','small'}):6.0f}")
