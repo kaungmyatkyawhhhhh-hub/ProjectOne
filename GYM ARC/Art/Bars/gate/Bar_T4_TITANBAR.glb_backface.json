@@ -1,0 +1,201 @@
+{
+ "all": {
+  "T4_Clip": [
+   {
+    "faces": 1068,
+    "vol": 0.002564147756405871,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.1555
+   }
+  ],
+  "T4_ClipGrip": [
+   {
+    "faces": 44,
+    "vol": 0.0003383198444505888,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.068
+   },
+   {
+    "faces": 44,
+    "vol": 0.00033836452148211846,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.068
+   }
+  ],
+  "T4_Collar": [
+   {
+    "faces": 1600,
+    "vol": 0.030844967520267344,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.154
+   }
+  ],
+  "T4_EndCap": [
+   {
+    "faces": 320,
+    "vol": 0.0035041044691570392,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.05
+   }
+  ],
+  "T4_EndCapInlay": [
+   {
+    "faces": 132,
+    "vol": 1.0946951404183719e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 172,
+    "vol": 1.4544814129110618e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 44,
+    "vol": 1.233320596450848e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 48,
+    "vol": 1.8918162283471066e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 32,
+    "vol": 8.865307600391307e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 164,
+    "vol": 1.4040300778634991e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.01
+   },
+   {
+    "faces": 256,
+    "vol": 1.4918961480551138e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.004
+   },
+   {
+    "faces": 256,
+    "vol": 1.3172720777800462e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.004
+   },
+   {
+    "faces": 48,
+    "vol": 7.287422537053982e-07,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.003
+   },
+   {
+    "faces": 48,
+    "vol": 7.28936900251063e-07,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.003
+   }
+  ],
+  "T4_Joint": [
+   {
+    "faces": 384,
+    "vol": 0.0012929372722304327,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.016
+   }
+  ],
+  "T4_JointBushing": [
+   {
+    "faces": 384,
+    "vol": 0.002155235382563273,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.03
+   }
+  ],
+  "T4_Shaft": [
+   {
+    "faces": 1280,
+    "vol": 0.2262875810229452,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.22
+   }
+  ],
+  "T4_ShaftKnurl": [
+   {
+    "faces": 256,
+    "vol": 0.01761161765586017,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.224
+   },
+   {
+    "faces": 256,
+    "vol": 0.05935129496623596,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.224
+   },
+   {
+    "faces": 256,
+    "vol": 0.05935129133177509,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.224
+   }
+  ],
+  "T4_Sleeve": [
+   {
+    "faces": 704,
+    "vol": 0.1092390824227567,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.41
+   }
+  ]
+ },
+ "flagged": {}
+}

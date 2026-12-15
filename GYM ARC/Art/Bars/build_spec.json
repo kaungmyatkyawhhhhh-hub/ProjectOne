@@ -1,0 +1,395 @@
+{
+  "spec_metadata": {
+    "target_engine": "Roblox (via Blender FBX/GLB export)",
+    "coordinate_system": {
+      "long_axis": "+X / -X (bar center at X = 0.000 studs)",
+      "radial_plane": "YZ",
+      "unit": "studs",
+      "blender_to_roblox_scale": "1 Blender unit = 1 stud (apply scale and rotation prior to export)"
+    },
+    "reference_images": [
+      "exploded_view_gym_arc_barbell",
+      "six_bar_lineup_left_half",
+      "detail_sheet_caps_collars_half_section"
+    ],
+    "maker_mark_text": "GYM ARC",
+    "no_brand_names": true
+  },
+  "fixed_dimensions_studs": {
+    "shaft_length_between_inner_collars": 6.0,
+    "shaft_x_range": [-3.0, 3.0],
+    "shaft_diameter": 0.22,
+    "shaft_radius": 0.11,
+    "sleeve_diameter": 0.34,
+    "sleeve_radius": 0.17,
+    "sleeve_length": 1.81,
+    "sleeve_start_from_center": 3.0,
+    "left_sleeve_x_range": [-4.81, -3.0],
+    "right_sleeve_x_range": [3.0, 4.81]
+  },
+  "geometry_specification_per_side": {
+    "shaft_and_knurling": {
+      "main_shaft_segment": {
+        "x_range_half_bar": [0.0, 3.0],
+        "length": 3.0,
+        "diameter": 0.22,
+        "chamfer_width": 0.005,
+        "chamfer_depth": 0.004
+      },
+      "sleeve_spindle_extension": {
+        "description": "Stepped reduced-diameter shaft spindle running inside the sleeve bore",
+        "x_range_half_bar": [3.0, 4.76],
+        "length": 1.76,
+        "diameter": 0.15,
+        "step_depth_from_shaft": 0.035,
+        "chamfer_width": 0.004,
+        "chamfer_depth": 0.003
+      },
+      "centre_knurl_band": {
+        "x_range_half_bar": [0.0, 0.45],
+        "length": 0.45,
+        "outer_diameter": 0.224,
+        "diamond_pitch_axial": 0.015,
+        "diamond_pitch_circumferential_deg": 15.0,
+        "diamond_pyramid_height": 0.003,
+        "chamfer_width": 0.003,
+        "chamfer_depth": 0.002
+      },
+      "smooth_section_1": {
+        "x_range_half_bar": [0.45, 1.05],
+        "length": 0.6,
+        "diameter": 0.22
+      },
+      "knurl_mark_ring_inner": {
+        "x_center_half_bar": 1.06,
+        "width": 0.012,
+        "groove_depth": 0.004,
+        "chamfer_width": 0.002,
+        "chamfer_depth": 0.002
+      },
+      "main_knurling_band": {
+        "x_range_half_bar": [1.072, 2.588],
+        "length": 1.516,
+        "outer_diameter": 0.224,
+        "diamond_pitch_axial": 0.014,
+        "diamond_pitch_circumferential_deg": 12.0,
+        "diamond_pyramid_height": 0.0035,
+        "chamfer_width": 0.003,
+        "chamfer_depth": 0.002
+      },
+      "knurl_mark_ring_outer": {
+        "x_center_half_bar": 2.6,
+        "width": 0.012,
+        "groove_depth": 0.004,
+        "chamfer_width": 0.002,
+        "chamfer_depth": 0.002
+      },
+      "smooth_collar_approach_section": {
+        "x_range_half_bar": [2.612, 3.0],
+        "length": 0.388,
+        "diameter": 0.22
+      }
+    },
+    "snap_ring": {
+      "x_range_half_bar": [4.725, 4.745],
+      "axial_thickness": 0.02,
+      "outer_diameter": 0.29,
+      "inner_diameter": 0.23,
+      "radial_wall_thickness": 0.03,
+      "groove_seat_depth": 0.008,
+      "chamfer_width": 0.002,
+      "chamfer_depth": 0.002
+    },
+    "bronze_bushing": {
+      "inner_bushing": {
+        "x_range_half_bar": [3.16, 3.31],
+        "axial_length": 0.15,
+        "outer_diameter": 0.305,
+        "inner_diameter": 0.154,
+        "radial_wall_thickness": 0.0755,
+        "chamfer_width": 0.005,
+        "chamfer_depth": 0.004
+      },
+      "outer_bushing": {
+        "x_range_half_bar": [4.56, 4.71],
+        "axial_length": 0.15,
+        "outer_diameter": 0.305,
+        "inner_diameter": 0.154,
+        "radial_wall_thickness": 0.0755,
+        "chamfer_width": 0.005,
+        "chamfer_depth": 0.004
+      }
+    },
+    "inner_collar": {
+      "x_range_half_bar": [2.85, 3.0],
+      "axial_thickness": 0.15,
+      "outer_diameter": 0.56,
+      "shaft_bore_diameter": 0.222,
+      "step_from_shaft_radius": 0.17,
+      "step_from_sleeve_radius": 0.11,
+      "chamfer_width": 0.012,
+      "chamfer_depth": 0.01
+    },
+    "sleeve_with_grooves": {
+      "x_range_half_bar": [3.0, 4.81],
+      "length": 1.81,
+      "outer_diameter": 0.34,
+      "inner_bore_diameter": 0.306,
+      "wall_thickness": 0.017,
+      "machined_grooves": {
+        "count": 36,
+        "groove_width_axial": 0.014,
+        "groove_pitch_axial": 0.045,
+        "groove_depth_radial": 0.005,
+        "first_groove_x_offset_from_sleeve_start": 0.06,
+        "chamfer_width": 0.002,
+        "chamfer_depth": 0.002
+      },
+      "end_chamfer_width": 0.008,
+      "end_chamfer_depth": 0.006
+    },
+    "end_cap": {
+      "x_range_half_bar": [4.76, 4.81],
+      "axial_thickness": 0.05,
+      "outer_diameter": 0.336,
+      "inner_recess_diameter": 0.27,
+      "recess_depth": 0.012,
+      "retention_bolt_head_diameter": 0.08,
+      "retention_bolt_protrusion": 0.006,
+      "chamfer_width": 0.006,
+      "chamfer_depth": 0.005
+    },
+    "spring_clip_locking_collar": {
+      "position_state": "detached_or_mounted_at_sleeve_end",
+      "x_range_detached_half_bar": [4.95, 5.07],
+      "axial_width": 0.12,
+      "coil_outer_diameter": 0.42,
+      "wire_diameter": 0.036,
+      "lever_arm_length": 0.26,
+      "lever_pad_width": 0.055,
+      "chamfer_width": 0.003,
+      "chamfer_depth": 0.002
+    }
+  },
+  "six_bar_tiers": [
+    {
+      "tier_id": 1,
+      "name": "1 GYM BAR",
+      "parts": {
+        "shaft": { "hex": "#B8BDC2", "roughness": 0.34, "metalness": 0.92 },
+        "sleeve": { "hex": "#E2E6EA", "roughness": 0.14, "metalness": 0.98 },
+        "inner_collar": { "hex": "#D5DADF", "roughness": 0.22, "metalness": 0.96 },
+        "end_cap": { "hex": "#D8DDE2", "roughness": 0.2, "metalness": 0.96 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.36, "metalness": 0.9 },
+        "snap_ring": { "hex": "#7A7F85", "roughness": 0.32, "metalness": 0.92 },
+        "spring_clip": { "hex": "#C8CDD2", "roughness": 0.25, "metalness": 0.95 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "end_cap",
+          "type": "stamped_text_and_rim",
+          "shape": "GYM ARC text + concentric circular step",
+          "count": 1,
+          "depth": 0.003,
+          "width": 0.012
+        }
+      ]
+    },
+    {
+      "tier_id": 2,
+      "name": "2 POWER BAR",
+      "parts": {
+        "shaft": { "hex": "#232528", "roughness": 0.38, "metalness": 0.9 },
+        "sleeve": { "hex": "#E5E9ED", "roughness": 0.12, "metalness": 0.98 },
+        "inner_collar": { "hex": "#282B2F", "roughness": 0.35, "metalness": 0.91 },
+        "end_cap": { "hex": "#CFD4D9", "roughness": 0.18, "metalness": 0.97 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.36, "metalness": 0.9 },
+        "snap_ring": { "hex": "#6E7378", "roughness": 0.32, "metalness": 0.92 },
+        "spring_clip": { "hex": "#B5BAC0", "roughness": 0.28, "metalness": 0.94 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "shaft",
+          "type": "aggressive_diamond_knurl",
+          "shape": "deep diamond pyramids",
+          "count": 1,
+          "depth": 0.0045,
+          "width": 0.014
+        },
+        {
+          "part": "end_cap",
+          "type": "stamped_text_and_pins",
+          "shape": "GYM ARC text + 2 small fastener dimples",
+          "count": 2,
+          "depth": 0.003,
+          "width": 0.01
+        }
+      ]
+    },
+    {
+      "tier_id": 3,
+      "name": "3 BLACK IRON BAR",
+      "parts": {
+        "shaft": { "hex": "#2A2A2C", "roughness": 0.56, "metalness": 0.85 },
+        "sleeve": { "hex": "#323336", "roughness": 0.52, "metalness": 0.86 },
+        "inner_collar": { "hex": "#38393C", "roughness": 0.62, "metalness": 0.84 },
+        "end_cap": { "hex": "#343538", "roughness": 0.54, "metalness": 0.86 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.38, "metalness": 0.9 },
+        "snap_ring": { "hex": "#5B5E62", "roughness": 0.4, "metalness": 0.89 },
+        "spring_clip": { "hex": "#4A4D52", "roughness": 0.45, "metalness": 0.88 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "inner_collar",
+          "type": "forged_hammered_facets",
+          "shape": "irregular hammered indentations",
+          "count": 24,
+          "depth": 0.008,
+          "width": 0.045
+        },
+        {
+          "part": "end_cap",
+          "type": "stamped_text",
+          "shape": "GYM ARC text in raw black oxide",
+          "count": 1,
+          "depth": 0.003,
+          "width": 0.012
+        }
+      ]
+    },
+    {
+      "tier_id": 4,
+      "name": "4 TITAN BAR",
+      "parts": {
+        "shaft": { "hex": "#585D63", "roughness": 0.3, "metalness": 0.93 },
+        "sleeve": { "hex": "#62676E", "roughness": 0.28, "metalness": 0.94 },
+        "inner_collar": { "hex": "#C99A46", "roughness": 0.26, "metalness": 0.95 },
+        "end_cap": { "hex": "#C99A46", "roughness": 0.25, "metalness": 0.95 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.34, "metalness": 0.91 },
+        "snap_ring": { "hex": "#767B82", "roughness": 0.3, "metalness": 0.92 },
+        "spring_clip": { "hex": "#8B9199", "roughness": 0.28, "metalness": 0.93 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "inner_collar",
+          "type": "engraved_rings",
+          "shape": "concentric machined ring grooves",
+          "count": 3,
+          "depth": 0.004,
+          "width": 0.01
+        },
+        {
+          "part": "end_cap",
+          "type": "engraved_ring_and_text",
+          "shape": "concentric ring channel + GYM ARC text",
+          "count": 2,
+          "depth": 0.0035,
+          "width": 0.01
+        }
+      ]
+    },
+    {
+      "tier_id": 5,
+      "name": "5 JUGGERNAUT BAR",
+      "parts": {
+        "shaft": { "hex": "#161719", "roughness": 0.32, "metalness": 0.92 },
+        "sleeve": { "hex": "#D4A349", "roughness": 0.24, "metalness": 0.96 },
+        "inner_collar": { "hex": "#D8A84E", "roughness": 0.22, "metalness": 0.96 },
+        "end_cap_body": { "hex": "#18191C", "roughness": 0.3, "metalness": 0.93 },
+        "end_cap_inlay": { "hex": "#E0B358", "roughness": 0.18, "metalness": 0.98 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.34, "metalness": 0.91 },
+        "snap_ring": { "hex": "#7A7E85", "roughness": 0.3, "metalness": 0.92 },
+        "spring_clip": { "hex": "#2A2C30", "roughness": 0.32, "metalness": 0.92 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "inner_collar",
+          "type": "engraved_chevrons",
+          "shape": "directional V-chevrons around flange",
+          "count": 24,
+          "depth": 0.0045,
+          "width": 0.014
+        },
+        {
+          "part": "end_cap",
+          "type": "gold_inlay_ring_and_text",
+          "shape": "inlaid gold ring + GYM ARC text",
+          "count": 1,
+          "depth": 0.003,
+          "width": 0.015
+        }
+      ]
+    },
+    {
+      "tier_id": 6,
+      "name": "6 LEGEND BAR",
+      "parts": {
+        "shaft_and_knurl": { "hex": "#D9A94E", "roughness": 0.16, "metalness": 0.98 },
+        "sleeve": { "hex": "#17181B", "roughness": 0.26, "metalness": 0.94 },
+        "sleeve_gold_inlay": { "hex": "#E2B55A", "roughness": 0.15, "metalness": 0.98 },
+        "inner_collar": { "hex": "#1B1C20", "roughness": 0.28, "metalness": 0.94 },
+        "laurel_and_inlays": { "hex": "#E2B55A", "roughness": 0.16, "metalness": 0.98 },
+        "end_cap_body": { "hex": "#17181B", "roughness": 0.26, "metalness": 0.94 },
+        "bushing": { "hex": "#B8843F", "roughness": 0.34, "metalness": 0.91 },
+        "snap_ring": { "hex": "#7A7E85", "roughness": 0.3, "metalness": 0.92 },
+        "spring_clip": { "hex": "#1E2024", "roughness": 0.28, "metalness": 0.94 }
+      },
+      "engravings_and_inlays": [
+        {
+          "part": "sleeve",
+          "type": "gold_inlay_line",
+          "shape": "circumferential inlay band near mid-sleeve",
+          "count": 1,
+          "depth": 0.003,
+          "width": 0.018
+        },
+        {
+          "part": "inner_collar",
+          "type": "engraved_laurel_band",
+          "shape": "paired laurel leaves encircling collar",
+          "count": 28,
+          "depth": 0.0045,
+          "width": 0.016
+        },
+        {
+          "part": "end_cap",
+          "type": "gold_star_inlay_and_accents",
+          "shape": "5-point star inlay + small accent stars + GYM ARC mark",
+          "count": 4,
+          "depth": 0.0035,
+          "width": 0.02
+        }
+      ]
+    }
+  ],
+  "triangle_budget": {
+    "target_per_bar": 6416,
+    "per_part_triangles": {
+      "Shaft_Core_And_Collars": 640,
+      "Knurl_Bands_And_Centre_Knurl": 2400,
+      "Knurl_Mark_Rings": 192,
+      "Shaft_To_Sleeve_Joint_Assembly": 576,
+      "Inner_Collar": 480,
+      "Sleeve_Body_And_Grooves": 1248,
+      "End_Cap": 320,
+      "Spring_Clip_Locking_Collar": 560
+    },
+    "scene_scale_notes": {
+      "estimated_bars_across_60_machines": 60,
+      "total_tris_60_bars": 384960,
+      "total_tris_120_bars_if_two_per_station": 769920,
+      "lod_recommendation": "Use LOD0 (6,416 tris) within 25 studs, LOD1 (~2,200 tris, baked knurl/grooves) beyond 25 studs"
+    }
+  },
+  "object_list_in_build_order": [
+    "01_Shaft_Core_And_Collars",
+    "02_Knurl_Bands_And_Centre_Knurl",
+    "03_Knurl_Mark_Rings",
+    "04_Bronze_Bushings",
+    "05_Snap_Rings",
+    "06_Inner_Collars",
+    "07_Sleeves_And_Grooves",
+    "08_End_Caps_And_Inlays",
+    "09_Spring_Clips_Locking_Collars"
+  ]
+}
