@@ -6160,3 +6160,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config.DailyQuests, Server.DailyService, DailyClient, Config.Guides; Config.Trainers, TrainerService, Config.Gains, TrainersPanel, TrainerClient; Config.Genetics, Config.Story, GeneticsClient, ServerScriptService.GeneSpecRegen; NextGoalClient. Backup ServerStorage.MechReview_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
 - **Checked:** all scripts parse; Trainers.Bonus / TotalLines / perk text, weekly targets, Story.PowerOf with a gene, Guides / Gains require in Edit. Not Play-tested, not published.
 - **Don't:** bring back claim buttons; give trainers a flat EXP again; change gene ids (saves keep them); start the weekly goal before GS4.
+
+### 15 Dec: arm wrestling = the strength test; training partners + crew weekly goal (v4067)
+- **Decision:** loss tips + rematch prompt + visible opponent push + Next up; legends only at the hall's Stage table; training partners (100 shared reps, 600 coins + 1.1x gains 10 min) and one crew weekly co-op goal (5,000 reps, 150 personal minimum, 3,000 coins).
+- **Reason:** ChatGPT whole-game mechanics review (owner-approved via Replan): make arm wrestling the main readout of training, add social co-op that stays modest so solo players aren't behind.
+- **Where:** Server.ArmWrestleService (lossTip, rematchCheck, push in info, Stage check), ArmLadderClient, ArmLadderNpcClient (hall tables, UseSign), SocialClient (Push label); new Server.PartnerService (DataStore CrewWeeklyV1), PartnerClient, Shared.UI.PartnerPanel; CrewService.CrewIdOf; CrewClient builds the section; Main starts PartnerService. Backups ServerStorage.ArmLadder_Before15Dec_part6.
+- **Checked:** all 10 scripts parse; PartnerPanel builds in Edit. Boss multiplier audit: Story.Multiplier is a max, used once (no fix). Not Play-tested, not published.
+- **Don't:** stack boss multipliers; pay partner rewards without the 25-rep share / pair cooldown / daily cap; let legends fight off the stage table.

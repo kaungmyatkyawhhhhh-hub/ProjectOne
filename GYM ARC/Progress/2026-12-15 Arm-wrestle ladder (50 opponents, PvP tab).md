@@ -170,3 +170,13 @@ Checked in Edit with the preview harness (PC); the preview's header is a stand-i
 - **Honest gap:** a FIND MATCH challenge someone declines leaves the mark for 3 min. If that same pair then meets by walking up within 3 min, the match counts as ranked.
 
 Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmWrestleService_beforePart5. Compiles. Not Play-tested.
+
+## Part 6 (v4067): mechanics review + hall wiring + training partners
+- Loss tip after a ladder loss (Notify): weaker of Biceps/Forearms while below the look cap ("Train FOREARMS: Hammer Curls or Farmer's Walk"), else the next unbeaten boss ("Beat X for xN strength"), else the next Growth Spurt.
+- Rematch: stats.armLostAt = { r, p }; every 20 s, when strength >= p x1.12 (not seated) a Notify "You're stronger now (+N%). Rematch NAME: <odds>". Cleared when the rung is cleared.
+- Visible style: info.push (the opponent's StyleFactor right now); SocialClient shows "Pushing hard!" (>=1.3, ember) / "Tiring..." (<=0.75, green).
+- Window: "Next up" on the next rung's sub line; legends read "Main stage only" when seated at a hall table (server refuses too).
+- Hall: ArmLadderNpcClient puts the 2 next opponents at the 2 HallTable tables nearest the entrance; "In use" / "1 waiting · sit to wrestle" LOADLINE text billboards over hall + stage tables (AwState).
+- Training partners + crew weekly goal: Server.PartnerService, PartnerClient, Shared.UI.PartnerPanel (in the Crew window's My Crew page). Numbers in Decisions.
+- Boss multipliers audited: no stacking, no fix.
+- Owner should test (2 players): Train together prompt -> invite -> 100 reps -> reward; Find partner; crew goal line in Crew; lose a ladder match -> tip; legend at a hall table -> "Main stage only".
