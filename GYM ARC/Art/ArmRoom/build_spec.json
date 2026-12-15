@@ -1,0 +1,15 @@
+{
+ "source": "kit_sheet_gemini.png (Gemini, 15 Dec 2026). Gemini's own JSON could not be saved (download blocked), so these numbers are measured from its sheet and its partial belt spec, in studs. x = width, y = depth (-y = front), z = up, floor at z 0.",
+ "owner_direction": "Silver's Gym realism over Powerlifters' clean look: muted real colours, glossy gold metal, walnut, a backlit LED edge instead of carnival marquee bulbs.",
+ "props": {
+  "TitleBelt": {"shape": "open upright ring like the sheet's 3/4 view", "ring_radius": 0.95, "arc_deg": 300, "strap_height_end": 0.6, "strap_height_centre": 1.1, "strap_thickness": 0.08,
+                "centre_plate": {"sides": 8, "across": 1.3, "rim_across": 1.05, "gem_across": 0.45, "proud": 0.16},
+                "side_plates": {"count_each_side": 2, "sides": 8, "across": [0.62, 0.5], "angles_deg": [30, 55]},
+                "clasps": {"size": [0.15, 0.1, 0.5]}},
+  "GoalPlinth": {"sides": 8, "tiers": [{"r": 1.75, "h": 0.6}, {"r": 1.4, "h": 0.5}, {"r": 1.05, "h": 0.45}], "led_groove": {"z": 0.32, "h": 0.08}, "gold_band": {"z": 1.1, "h": 0.06},
+                 "neck": {"r": 0.45, "h": 0.5}, "top": {"r": 1.15, "h": 0.18}},
+  "SnakePlant": {"pot": {"sides": 8, "r_top": 0.75, "r_bottom": 0.62, "h": 1.6, "gold_rim_h": 0.12}, "leaves": {"count": 7, "height": [2.2, 3.4], "width": 0.36}},
+  "FernPlant": {"bowl": {"sides": 8, "r_top": 1.1, "r_bottom": 0.55, "h": 0.9, "foot_r": 0.5, "foot_h": 0.15}, "blades": {"count": 12, "length": 1.6, "width": 0.32}},
+  "SignFrame": {"size": [18, 4.5, 0.6], "corner_chamfer": 0.9, "gold_bezel": 0.22, "inner_face_recess": 0.12, "led_edge": "warm white tube 0.12 thick inside the bezel (replaces the sheet's bulbs)"}
+ }
+}

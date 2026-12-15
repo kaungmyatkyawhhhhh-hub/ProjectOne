@@ -195,3 +195,30 @@ Owner: "map so bad rn. everything is messy" + "does the current textures like fl
   - Upload stopped; none of these posters are placed.
   - Suspects: shirtless / thong bodybuilder images (ZAZZ, PUMPIN' STEEL) or the VIP prints.
 - **Do not upload anything else until the owner checks the account's moderation notice.**
+
+## Arm-wrestling room, goal pedestal, event board (v3937, 15 Dec)
+Peer brief from the owner's Powerlifters screenshots (refs 39-42), finished to the owner's rule the same day: "Powerlifters gym is clean. Silver's gym is premium and more gym-bros likeable and longer lasting and more realistic." Systems from Powerlifters, look from Silver's Gym.
+- **Kit:** `Art/ArmRoom/` holds the Gemini sheet (`kit_sheet_gemini.png`), `build_spec.json` (measured from the sheet; Gemini's own JSON could not be downloaded), `build_armroom.py` (2,148 tris) and `sheet_vs_render.png`. Asset 75204726268061; the props are in `ServerStorage.GymAssets.ArmRoom`:
+  - TitleBelt;
+  - GoalPlinth (LED groove);
+  - SnakePlant;
+  - FernPlant;
+  - SignFrame (a gold bezel with an LED edge in place of the sheet's carnival bulbs).
+- **Arm-wrestling room** (`Gym.Facility.ArmRoom`, west end of the front hall, x -158 to -107):
+  - walnut WoodPlanks floor;
+  - black rubber mat with gold tape under the second table;
+  - gantry at x -106.6 with a backlit "ARM WRESTLING" sign facing the main hall (SurfaceLight);
+  - 2 snake plants by the posts and 2 ferns along the glass.
+  - Barry Wheelz's record board, Zazz's mirror and Sam's shelf now sit inside the room.
+- **Goal pedestal** (`Gym.Facility.GoalPedestal`, left of the doorway at x -11, z 6): plinth ×1.3 with the belt on top, and a screen behind it.
+  - `StarterPlayerScripts.GoalBoardsClient` fills the screen per player from Config/LiftRanks and the LiftTotal attribute: NEXT RANK, the rank's buff, a progress bar and "x / y LB TOTAL".
+  - At the top rank it reads TOP RANK REACHED.
+  - No made-up reward: the belt is the trophy, and the buff is the real reward.
+- **Event board** (`Gym.Facility.EventBoard`, right of the doorway at x 11): the same script reads Config/LiveEvents.
+  - A countdown shows COMING SOON with the clock; a launch within 30 days shows LIVE NOW; otherwise MORE EVENTS SOON.
+  - Checked in Play: it showed "LIVE NOW / CHRISTMAS".
+- **Leaderboard wall:** already exists (`StarterGym.Feature_Leaderboards.LeaderboardWall`, x 58, z -88), so I didn't add another.
+- **Not done:**
+  - the arm-wrestle NPC ladder (a system, not map work);
+  - a lighting pass on the new sign and screens (lighting session).
+- `RestoreTemplates` still errors on StageMeshBackup (reported, not fixed).

@@ -1,0 +1,45 @@
+{
+ "step": 24,
+ "props": [
+  "TitleBelt",
+  "GoalPlinth",
+  "SnakePlant",
+  "FernPlant",
+  "SignFrame"
+ ],
+ "tris": {
+  "TitleBelt": 624,
+  "GoalPlinth": 280,
+  "SnakePlant": 388,
+  "FernPlant": 544,
+  "SignFrame": 312
+ },
+ "palette": {
+  "CharL": "#46484C",
+  "Char": "#2B2D2F",
+  "CharD": "#1A1B1D",
+  "BlkL": "#2E2E33",
+  "Blk": "#161618",
+  "BlkD": "#0C0C0E",
+  "GoldL": "#E8C77E",
+  "Gold": "#C9A04E",
+  "GoldD": "#8C6A2C",
+  "LeaL": "#2A2A2D",
+  "Lea": "#19191B",
+  "LeaD": "#0E0E10",
+  "LeafL": "#6E8F52",
+  "Leaf": "#3E5F34",
+  "LeafD": "#26402A",
+  "EdgeL": "#8FA25E",
+  "Edge": "#6D8149",
+  "EdgeD": "#4B5A33",
+  "FernL": "#5E8A46",
+  "Fern": "#3F6B33",
+  "FernD": "#2A4C24",
+  "Soil": "#2A2019",
+  "LED": "#FFF4D6",
+  "Gem": "#E9F2FF",
+  "Ref": "#FF00FF"
+ },
+ "plinth_top": 2.54
+}
