@@ -8,7 +8,7 @@ Owner, 15 Dec:
 This replaces both earlier drafts (the playstyle quests, then the hidden ranks between main ranks).
 
 ## Rules
-- **Above the top:** secret ranks are normal lift-total ranks, all above THE UNKILLABLE (8,700). They never sit between main ranks.
+- **Above the top:** secret ranks are normal lift-total ranks, all above THE UNKILLABLE (8,700 today; 100,000 in the ladder review). They never sit between main ranks.
 - **Locked:** in the RANKS list each shows as a dark "SECRET" row, with no name, wordmark, total or buff.
 - **Revealed:** a secret rank's name, wordmark and total appear once it is the player's next rank. For example, after reaching THE UNKILLABLE the first secret rank is revealed. Only the next one ever shows; the ones after stay SECRET. The reveal gets a short moment (the wordmark fades in, "SECRET RANK REVEALED").
 - **Ground like any rank:** after the reveal, the goal pedestal screen and the progress bar treat it as the normal next rank. Reaching it is a normal rank-up with a server shout.
