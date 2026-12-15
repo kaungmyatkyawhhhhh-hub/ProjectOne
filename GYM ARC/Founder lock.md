@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: silvers-tiers-bosses (muscle colour tiers + Physique GLOW tab, BODY GLOW outline, boss TOTAL tags/taunts, rival Noodle Ned, server banner; ~30 min) | Since: 2026-12-15 15:23 UTC | Status: WORKING
 Holder: unlock-pacing weekly lucky roll (Config.DailyQuests.Weekly only, ~5 min) | Since: 2026-12-15 15:23 UTC | Status: WORKING
 Holder: unlock-pacing genes (Silver's study item 9: trait/height/body roll, pity, auto, slot locks, keep/take; Config.Genetics, PlayerData genes, ActionService, GeneticsClient, GeneSpecRegen) | Since: 2026-12-15 15:14 UTC | Status: DONE (saved v4091; Edit, Test* clear, 4 scripts parse, Genetics require + 20k-roll check; not Play-tested, not published; backup ServerStorage.Genes_Before15Dec) | lock free
 Holder: money-system part 10 (Silver's economy gaps: quest difficulty colours, 60-min playtime gift, Codes like-goal banner, plate shop next-price-only + ON BAR; ~20 min) | Since: 2026-12-15 15:13 UTC | Status: DONE (not started: lost the race to silvers-tiers-bosses)
