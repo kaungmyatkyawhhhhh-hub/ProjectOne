@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: arm-ladder part 2 (flat arm payout x BoostService.Coins per money session; Silver's-style flat plates on the arm-room opponents; ArmLadder, ArmWrestleService, ArmLadderNpcClient/ArmLadderClient only) | Since: 2026-12-15 UTC | Status: WORKING
 Holder: rank-wordmark part 3 (install ChatGPT rank wordmark images: Shared.UI.Wordmark, NameplateClient, LiftRankClient, GoalBoardsClient) | Since: 2026-12-15 02:28 UTC | Status: WORKING
 Holder: simplify-inventory (owner: Powerlifters-simple INVENTORY: new InventoryClient + Shared.UI.InvCards replace TitlesClient (backup ServerStorage), PlayerData inventoryTab names; then menu trims; no map, 6 bar images uploaded) | Since: 2026-12-15 02:19 UTC | Status: DONE | Saved v3953, Edit, Test* clear, InventoryClient + InvCards + StatsClient + PlayerData compile, checked in Edit (preview PC + 844x390, preview removed), not Play-tested, not published | lock free
 Holder: rank-wordmark part 3 (ChatGPT rank wordmark images: Shared.UI.Wordmark rank art, NameplateClient, LiftRankClient, GoalBoardsClient) | Since: 2026-12-15 UTC | Status: DONE (paused, waiting for arm-ladder; Studio untouched)
