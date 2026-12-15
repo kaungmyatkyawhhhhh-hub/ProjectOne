@@ -176,3 +176,32 @@ Owner, 15 Dec: "this GUI looks good but it has no creativity in it". Built to th
 - **Which buttons:** InvCards picks by the button's word. Wear / Equip / Use / Show / On = clink + puff; Take off / Hide / Unequip / Off = rack; anything else = the normal click. A button can override it with `equip = true/false`.
 - **Not tested in Play:** the sounds and the moving puff were not heard or seen moving. Only a still frame of the puff was checked (`polish_v4007.jpg`).
 - **Owner to check:** wear an item, take it off, flip through the tabs.
+
+## 9. Motion: ChatGPT's IRON CULTURE motion spec built (v4013, saved, not published)
+Owner, 15 Dec: "make sure theres motion effects too, ask chatgpt for help in making the best motion effects like interactionables and interactions and more". The spec (with timings and reasons) is in `Art/UIKit/loadline_15dec/motion_spec_chatgpt.md`. The rule: heavy iron, not candy. Input answers in 50–80 ms, moves take 120–220 ms, overshoot is 1–2 %, and there's no Elastic or Bounce.
+
+**Cards:**
+- **Structure:** each card is now a grid cell (never moved) plus an inner `Lift` frame that does the moving.
+- **Hover and press:** hover lifts the card 3 px and 1.8 % and brightens its ring; a press sinks it 2 px to 98 %.
+- **Cards load in:** on open, cards rise 12 px in turn (0.035 s apart, capped at 0.14 s). On a tab switch the new tab's content slides 14 px in from the side you moved towards, its cards rise 8 px in turn, and the ARC mark nudges 4 px.
+- **Equip:** the card seats (98.5 %, 2 px). If the item will get tape, the rebuilt card slaps the tape on (from above-right, tilted, 114 %), and the clink, the chalk (smaller now: 4 sprites, 0.3–0.42 s) and a ring flash all land on that one beat. If the card doesn't come back within 0.6 s, the effects play anyway. "Use" plays them straight away.
+- **Take off:** a copy of the tape peels and flies off with the rack clink, and the ring dims. If the server says no, the tape comes back after 1.5 s.
+- **Idle:** only the worn item's ring breathes (2.4 s, Sine), plus a glint across the knurl on open and every 12 s while the window is open.
+- **Counter:** a number change (x3 → x2) rolls over like a mechanical counter.
+- **Tooltip:** comes up after a 0.32 s hover on PC, 98 % → 100 % and 5 px into place.
+
+**Buttons and tabs:**
+- **Buttons:** hover 101.5 %, press 97 %, release locks back at 101.2 % then settles.
+- **Locked tab:** three small knocks sideways plus a faint red flash.
+- **Tab pin:** squashes to 90 % while it slides, seats at 108 %, then settles.
+
+**Reduced motion:** every move is skipped, or becomes a short fade (tape), or keeps only the flash (denied). Sounds stay.
+
+**Not tested in Play:** checked in Edit only. Every motion was called once with no errors and the tweens move (entry 12 → 2 → 0 px; the slap hit its contact beat once). Hover, press and tooltip input weren't fired for real.
+
+**Owner to check:**
+- open the inventory;
+- hover the cards;
+- wear and take off an item;
+- switch tabs both ways;
+- tap the locked Auras tab.
