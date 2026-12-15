@@ -229,3 +229,17 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - 3 tall plants.
 - Backup: `Backup_Levels15Dec.Storefronts16Dec_v2_basic`. The hooks are unchanged since v4162.
 - Not checked: Play, phone.
+
+## 16 Dec - North Star pack stand v7 (premium showcase)
+- Owner: "this looks very outdated now" (red swirl floor, neon rings, swirls, tilted posters, stock mannequin).
+- Removed from `Gym.NorthStarStandV6`: SwirlL/R, AFrame, BoardHero, BoardLift, FeetRing, Platform, Stats, Header, and the BuyPad step and name plate. Backups: `Backup_Levels15Dec.NorthStarStandV6_preV7_16Dec` and `NorthStarStand_preV7_16Dec`.
+- New `NorthStarStandV6.V7`: `Art/NorthStarStand/v7/build_stand_v7.py`, asset 115434737027700, 232 tris.
+  - A low dark-stone plinth (top at 0.9) with a thin gold lip, a red ribbon line and a warm under-glow.
+  - One slim carbon sign with a clipped corner, gold edges and an ember tick.
+  - One warm SpotLight from above.
+- Hooks kept, only moved:
+  - The sign carries a SurfaceGui named `HeaderGui` (Single/Pack > Title/Count/Ends/Price), so StandV6Client still writes live stock and the end time. It also shows 3 perk lines.
+  - `BuyPad.BuyScreen` (BuyGui + PromptAt.BuyPrompt) is now the sign's lower screen.
+  - Play check: prompt enabled, Count 100/100, the mannequin wears the real gauntlets with the North Star aura.
+- Mannequin: faceless graphite figure with a black tee and charcoal shorts (no hair). It is the only AuraStand in the place.
+- Save: my save returned "no unsaved changes" (a Team Create save had already included my edits).
