@@ -1,4 +1,4 @@
-# Secret ranks: design (15 Dec, ON HOLD, not built)
+# Secret ranks (15 Dec, BUILT in v3973)
 
 Owner, 15 Dec:
 - "hold the secret ranks for now"
@@ -37,3 +37,22 @@ These totals depend on the new bars and plates: with today's content the lift to
 - Reveal moment: the wordmark fades in with "SECRET RANK REVEALED".
 - RankStyle and Wordmark entries for each.
 - NameplateClient needs nothing new.
+
+## Built (v3973, owner: "build the secret ranks too")
+- **Config.LiftRanks:** 4 entries added at the end (ids Bloodiron, Graveborn, HollowKing, Nameless; `secret = true`; totals 138k / 180k / 230k / 290k; gains +85 / 95 / 110 / 125%, coins +70 / 80 / 90 / 100%). Also `LiftRanks.Revealed(index, mine)`: true for a normal rank, or for a secret rank once it is the next one. Saves are unchanged, because the entries are added after the old ones.
+- **Wordmarks:** ChatGPT sheet D (green key), `raw/gymarc_secretranks_D.png` → `out/`:
+
+| Rank | Asset id | Size |
+|---|---|---|
+| BLOODIRON | 79037479657525 | 1024x166 |
+| GRAVEBORN | 72158737070256 | 1024x158 |
+| HOLLOW KING | 122505110588942 | 1024x221 |
+| THE NAMELESS | 97921321243866 | 1000x189 |
+
+- **RankStyle:** fallback fonts for the 4 ranks (used until the art loads).
+- **RANKS window (LiftRankClient) and inventory RANKS tab (InventoryClient):** a hidden rank shows as "SECRET", "TOTAL ???", "HIDDEN", with no emblem. The YOUR RANK panel says "SECRET RANK: <name>" once it's next. A toast reads "SECRET RANK REVEALED: <name>" 4 s after the rank-up that makes it next.
+- **Goal pedestal:** its head reads "SECRET RANK REVEALED" when the next rank is secret.
+- **Over the head:** no change needed; a secret rank is worn like any other rank.
+- **Today:** THE UNKILLABLE is still at 8,700 until the 16 normal totals are recalibrated for the heavy bars, so the secret ranks can't be reached yet. A player at THE UNKILLABLE already sees BLOODIRON revealed, at 138,000.
+- **Backups:** `ServerStorage.SecretRanks_Before15Dec`.
+- Not Play-tested (owner rule). Checked in Edit: all 6 scripts compile, there are 20 ranks, and the reveal rule is correct for ranks 15 and 16.
