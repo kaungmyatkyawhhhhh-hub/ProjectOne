@@ -76,7 +76,6 @@ Do not save the place, publish, or spend Robux without the owner's OK. Play sess
 - **Glass hides particles:** windows that must show rain, snow or VFX outside use SmoothPlastic with Transparency 0.85+ and Reflectance 0.1–0.15, not Glass.
 - **Light warm-up after joining** is engine-side (all Lighting values stay constant; the room is black for ~10–14 s in Studio). Fixes: fewer lights, Persistent streaming for the play area, a short branded loading screen, and the owner trying `Lighting.Technology = ShadowMap` (not script-writable).
 
-- **Graphics 1 is what most players see; build for it with surfaces, not lamps** (GYM ARC, 14 Dec: owner "the entire gym has no lighting ... i feel suffocated"). At quality 1-3 local lights and shadows hardly render, so a dark-surface "lamp pools" look turns into a black box. Raising Ambient/exposure on low end was not enough: near-black floors stay black (MaterialVariant textures multiply the colour down, so a dark tile texture needs a light base colour like b9b5ae). Fix = light floor + mid walls, dark props on top (Silver's Gym). Studio's graphics slider does NOT change `UserGameSettings.SavedQualityLevel` (stays 10), so a low-end script never runs in the owner's Studio Play: test by setting Studio to graphics 1 and judging Edit/Play screenshots there.
 - **Do** keep the Atmosphere Offset at 0 and the Density ≤ 0.45 on land maps: higher turns the horizon into a grey wall and hides the world you built.
 - **Do** raise contrast before saturation. Saturation > 0.5 looks cheap fast, especially on green grass and red parts.
 - **Do** give shadows a colour (blue-ish `Ambient` for day, purple-blue for night). Black shadows look unfinished.
@@ -98,3 +97,54 @@ Do not save the place, publish, or spend Robux without the owner's OK. Play sess
 - `apply_preset` stylized_day: applied with a backup of 18 properties + 6 objects. Restore put every value back on the same objects and removed an added extra effect.
 - `random_textures`: 528 parts / 3,168 textures, the video's 4 IDs load, and UNDO restored all 528 colours.
 - `retro_highlight`: an Occluded outline on the player's fish, visible in the screenshot.
+
+
+## Owner lesson (30 Nov 2026, GYM ARC Gem Mine): energy, not cozy, where players grind
+Owner: "the lighting in the gem mine has to not be cozy or chill because thats what makes players feel sleepy or bored".
+- A training / grinding room is lit like a sports arena, not a lounge: bright neutral-white key light on the machines and the players (white SpotLights over the aisle in front of the stations, so faces and plates are lit), cool-white fixtures, saturated accent colour from the theme (crystals), glowing interactables, a strong coloured landmark.
+- What made it sleepy: a darker fill, warm amber pools, slow flicker, dim pads, low saturation. Two AI reviewers rated that version higher; the owner's rule wins.
+- Numbers that worked (inside one gym only, through the per-gym mood script): Ambient #8995C2, exposure +0.16 over the cozy version, contrast 0.12, saturation 0.18; key spots #F2F7FF 2.4 range 26 angle 110; lanterns #D5EDFF 1.5; accents cyan #24DFFF 1.8 / magenta #EB38FF 1.4 / violet #8054FF 1.2, range 11 to 14, beside a cluster, about 12 in a 140-stud room; landmark core 3.2.
+- Movement gives energy: accent lights breathe 12% in a wave along the room every 2.4 s. Never a strobe; off with `GuiService.ReducedMotionEnabled`.
+- Neon violet with a lot of red blooms pink (#7A3DF0): use a bluer violet (#6A2FE0).
+- To see whether lights cost frames, measure fps with them on and off in the same Play run; here it made no difference.
+- Get the target first: ask ChatGPT for a lighting-only paintover of our own screenshot, then its recipe in numbers.
+
+## Lesson (owner, 6 Dec 2026, GYM ARC): "everything white color is glowing"
+- Never raise bloom or exposure for an event mood. Get the season from colour (ColorCorrection tint, warm/cool lights), not brightness.
+- When whites glow, check these before anything else: EnvironmentSpecularScale (white smooth parts mirror the bright sky), per-zone exposure that scripts add at runtime (GYM ARC: GymMoodClient adds +0.30 to +0.55 in some gyms), Neon parts and auras, and the Bloom threshold. Compare the runtime values in Play, not the saved Lighting values.
+- Ask which place, which device, and live game or Studio, plus a screenshot, before re-tuning. The owner has asked both "brighter" (13 Nov) and "too bright" (29 Nov).
+
+## Lesson (owner, 8 Dec 2026, GYM ARC): "fix the game lighting" = a new room outside the mood box
+- The new back hall (North Star stand, dumbbell windows) was built past the Starter Gym's hard-coded GymMoodClient box, so it got the town's look: 0.55 less exposure and the full outdoor haze (milky windows, brown and dim). Nothing in Lighting was wrong.
+- Whenever the map grows, check every per-zone box in lighting scripts covers the new rooms: stand in each room in Play and print the runtime ExposureCompensation / Atmosphere.Density. Different numbers in two rooms of one building = a box gap.
+- Indoors, thin the Atmosphere (Density ~0.2, Haze ~0.6) so windows show the outside clearly; outdoor haze through glass reads as fog.
+## Lesson (owner, 15 Dec 2026, GYM ARC on a phone): "the lighting absolutely sucks!" at graphics 1
+- **Multiply every grade in the stack before you judge one.** Three ColorCorrections were each only "slightly warm": the base grade 255,243,230, the per-gym grade #FFF0E0 and the phone grade 255,252,248. Together they made an amber cast that turned grey concrete brown and white strips orange. Their contrasts also add up (0.05 + 0.14 + 0.12 = 0.31), which crushed black machines and a black ceiling into one mass. Keep the **total** tint near 255,246,236 and the **total** contrast around 0.2 at graphics 1. Put the warmth in one grade only; the phone grade stays neutral.
+- **With GlobalShadows off (low end), OutdoorAmbient lights indoor surfaces too.** A navy or dark night outdoor fill darkens a lit gym on phones. Tested: OutdoorAmbient set to red turned the whole hall red.
+- **Never darken low end "for shape".** Phone exposure -0.15 and a fill ×0.72 made the street dim and brown. At graphics 1 there are no lamp pools, so the fill and exposure ARE the lighting. What worked inside: phone exposure total about +0.45, Ambient 206,204,204, outdoor fill 124,124,130.
+- **Test values live in Play before baking them in:** set the Lighting attribute the mood scripts pause on (GYM ARC: `PreviewLighting`), then write the values on the client and capture. Force ClockTime with `BindToRenderStep(..., Last)`.
+- **Studio gotchas:** setting `settings().Rendering.QualityLevel` from a Play client changes Studio's own graphics level, so set it back. The Studio MCP `multi_edit` `replace_all` reported success but changed nothing, so verify with script_grep. `ScriptEditorService:UpdateSourceAsync` + gsub worked.
+
+## Lesson (owner, 15 Dec 2026, GYM ARC, round 2): "not vibey, moody and it has no creativity"
+- **Bright and even is not "fixed".** Lifting the whole room evenly (fill 206, exposure +0.45) made it readable but flat: walls and floor as bright as the lamps, nothing pulls the eye. The owner wants low-key (Silver's Gym): black ceiling, dark walls, bright white panels, pools of light, deep shadow between them.
+- **At graphics 1, build the light into the map.** Roblox draws almost no lamps there, so pools and wall glows have to be gradient decals: a white radial PNG on a thin invisible part over the floor under each downlight, and a cone "scallop" PNG on the wall at each wall washer. Make the PNGs with PIL, serve them with `python -m http.server`, upload with the Studio MCP `upload_image` (http://127.0.0.1 URLs work). Then dim the even fill lights and darken walls and floor a step, so the pools read on PC too.
+- **Check graphics 1 in Edit** by turning every hall light off (store and restore), setting the phone values, GlobalShadows off and bloom off. The Edit viewport still draws lamps at quality Level01, so the quality setting alone proves nothing.
+- **"Same at night and day":** pin one clock (`FixedClock`) in the shared day/night module that the server lamp switcher uses too, not only the client sky, and turn off any first-session daylight hold.
+- **Players read in a dark room by outlines:** one Highlight per player (fill off, thin outline, a colour per player, yours white and AlwaysOnTop), never on NPCs (31 Highlights max).
+- **When the owner says they will test, stop Play-testing:** check in Edit and hand it over.
+
+## Lessons: baked floor light for graphics 1 (15 Dec 2026, GYM ARC)
+- Graphics 1 draws almost no Lights, shadows or bloom, so bake light pools and machine contact shadows into RGBA Decals on invisible carrier parts above each floor (tiles of 40 studs or less, 256 px). A Top-face decal on an unrotated part puts image row 0 at the +Z edge; bake with X flipped.
+- **Z-fighting:** a carrier 0.025 studs above the floor flickered into hard bands and triangles at a distance wherever it ran under a raised mat. Mask every tile to alpha 0 where a higher floor covers it, and keep carriers at least 0.1 studs above their own floor.
+- **A MaterialVariant ColorMap multiplies Part.Color.** A near-black variant map renders black at graphics 1 whatever the Color is. Check the map's mean colour.
+- **Never run a graphics-1 test (all Lights off, night values) without restoring in the same call chain.** Team Create keeps the state if Studio drops, and nothing records which lights were already off. Before the test, save the list of lights that were already off to an attribute.
+- **Uploads:** an image of a near-naked person got the account moderated, and Studio closed. Never upload such images, and keep any person in an image clothed.
+- Check the other sessions with list_sessions before editing map parts that another session may be changing.
+
+## Lessons: making a dark "Silver's Gym" mood (15 Dec 2026, GYM ARC)
+- **A light's Range must reach the floor.** A ceiling SurfaceLight or SpotLight with Range less than or equal to its height lights almost nothing below it. Check `Range > height + 6` before tuning Brightness.
+- **Lit bays, dark aisle:** lights above the walkway (spine diffusers) flatten the room. Dim them to about 0.3 and put the strong warm light in the equipment-bay lamps.
+- **Indoors, cut the sky light:** EnvironmentDiffuseScale and EnvironmentSpecularScale at 0.65 / 1 leak daytime sky into the hall and turn dark walls navy. Use per-zone values of about 0.12 / 0.3, plus a cool dim Ambient (about 46,47,54) for the shadows and warm lamps (#FFE2BC) for the light.
+- **Baked-light decals are only for low-end devices.** On PC they paint a cream layer over the floor and erase the real lamp pools. Save them hidden and show them from the low-end client script.
+- **Floor value order:** aisle darkest, the lit equipment floor lighter only through light. A light porcelain walkway rendered lighter than the lit mats and killed the mood. Use dark cast concrete for the walkway and plain dark rubber for the mats (a high-contrast crumb texture reads as sand).
+- **Debug a flat room with an A/B:** switch off every Light (tagged so they can be restored), then only one group, and screenshot each, to find which lights actually make the floor light.
