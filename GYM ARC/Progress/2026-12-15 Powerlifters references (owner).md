@@ -49,3 +49,20 @@ Lock holder: lift-stacks. Backups: `ServerStorage.LiftStacks_Before15Dec` (Plate
 - Powerlifters has **no cap**: 20+ plates a side. Ours still stops at the sleeve-fit rule (8 × 45 a side on the free bar). Lifting that cap is a gameplay and economy change, for the planner.
 - Mixed loads (forged + free) still show two colours; that is a true picture of the load.
 - Phone not re-checked; there is no layout change.
+
+## CHANGED: Silver's look, not Powerlifters' (15 Dec, saved v3935)
+Owner: Powerlifters looks "cashgrab"; Silver's is the premium game. From Powerlifters we keep only the idea that the stack grows long with the weight.
+- **No glowing collars:** every stack ends in a plain dark steel spring collar.
+- **Forged plates on bars** are deep, dark metal with only a hint of the tier hue (`PlateLook.WorldTone`), slightly glossy:
+  - Bronze #3E2214, Silver #5E646D, Gold #5E4714, Platinum #151D2C,
+  - Ruby #3A0D15, Diamond #0F232B, Onyx #1B1426, Titan #21291A.
+- **No neon:** the Ruby and Diamond neon insets are now a steel hub (#8E959F).
+- **UI unchanged:** forge screen, rack icons and plate art keep the bright `V6Color`, so tiers are still easy to tell apart in menus.
+- **Free plates** stay #2B2E35.
+- **Long stacks (1.5× drawn length) and the slow press** both stay.
+- Backups of v3932 (the glowing version): `ServerStorage.LiftStacks_Before15Dec/*_v3932`.
+- Play-tested on PC: 6 × Diamond stack, 0 errors.
+
+![[refs_2026-12-15_powerlifters/ours_stack_dark_diamond.jpg]]
+
+Watch: rarer plates now stand out by their deep hue and gloss, not by brightness. If the owner wants more tier pop, raise `WorldTone` brightness a little rather than bringing back neon.
