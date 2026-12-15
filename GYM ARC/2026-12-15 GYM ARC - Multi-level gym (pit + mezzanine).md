@@ -112,3 +112,11 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
     - The corner sconces and red strip moved to `Backup_Levels15Dec.ArenaCorner16Dec`. The fern is also there now.
     - The yard is reachable with a 7-stud-wide agent (radius 3.5), with no jump. YardDoorFill was removed for the test, as AdventService does while the event is on.
   - **Walk-path check (PathfindingService from spawn, no jump):** Winter Yard arch and middle, arena door and stage, recovery zone, and all 40 Gym prompts reached. Prompts inside a machine or stool were checked from 3 studs away.
+- **Pit to Winter Yard stairway (v4139, 16 Dec)**: owner drew the path: "revert the cut corner and make the path like this, the stairway from the pit to the winter yard".
+  - **Corner cut reverted:** FrontWallE and EastWall restored from the clones. CornerWall16Dec deleted. The sconces, red strip and fern are back in place.
+  - **Stairway:** `Levels15Dec.Pit.YardStair16Dec` is a clone of the pit's own stair kit (treads, yellow nosing, concrete cheeks, steel rails) plus its walkable 30-degree StairRamp.
+    - It is turned to run straight up the pit's south wall to the deck in front of the WINTER YARD arch.
+    - Pivot is at (17, -3.1, -81), so the lane is x 10.4-23.6: about the arch's width, with no racks or platforms in it.
+  - **Rail gap:** PRails x 14/18/22 moved to `Backup_Levels15Dec.PitRailYard16Dec`. PRail x 10 was shortened to x 8-10.3 (original copy in the same backup). The stair's own rails are the handrails on both sides.
+  - **Pathfinding, no jump:** spawn to pit, pit to arch over the stair, pit to yard with a 6-wide agent, and spawn to arch all succeed.
+  - No StairRoute tag was added, so GymGoer NPCs don't use the new stair.
