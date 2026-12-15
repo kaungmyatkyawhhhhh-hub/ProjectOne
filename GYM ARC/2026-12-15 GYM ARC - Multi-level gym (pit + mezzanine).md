@@ -200,3 +200,19 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - TrainerPoint is at (-38.2, 3.6, 9.4).
   - Path from spawn: bar 32 studs, desk 44 studs, both straight.
 - Not checked: the portraits and menu text were still loading in my Edit screenshots; Play on a phone; the lighting session's phone fallback.
+
+## 16 Dec - Storefronts opened up (saved v4162)
+- Owner on the v4158 alcoves: "it look kinda messy and not spacious now, people want a breathable space".
+- `Alcoves16Dec` is now `Backup_Levels15Dec.Alcoves16Dec_v1_messy`.
+- New: `workspace.Gym.StarterGym.Storefronts16Dec`. Script: `Art/CoachDexShop/alcoves/build_storefronts_v2.py`, asset 110701468008653, 1,432 tris.
+  - No side walls, no soffit, no floor inlays: two low back panels against the glass (shop x -29.5..-16.5, agency x -45..-31.5) with the window showing between and above them.
+  - Each panel has one slim carbon/gold sign plate.
+  - Fixtures pushed back: the bar and desk fronts are at z 11.8.
+  - Sparse props: 2 shelves of 3 tubs, 6 shakers in the fridge, one shaker on the bar, and one gallery row (Sam, Nia, Lou, Rex plus a frosted "RARER COACHES / ROLL TO FIND").
+  - Two warm ceiling SpotLights.
+- Hooks moved:
+  - Counter (PlateForgeCounter) at (-22.85, 1.9, 12.6).
+  - CoachSpot at (-24.6, 0.15, 14.6), in all 3 Quests copies.
+  - TrainerPoint at (-38.25, 3.6, 10.6).
+  - Paths from spawn succeed.
+- Not checked: Coach Dex's full runtime size behind the bar (his back may touch the shelves), Play, and phone.
