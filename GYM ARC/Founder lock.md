@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: clothed-figures safety (swap shirtless UI images: Show Off pose icons, 6 trainer icons/arts, lopsided run card; ~15 min) | Since: 2026-12-15 16:09 UTC | Status: WORKING
 Holder: unlock-pacing remove Run Cards (owner: 'lets remove runcards completely'; RunCardService/RunCardsClient to ServerStorage, callers, one-time conversion, alter reward line) | Since: 2026-12-15 16:03 UTC | Status: DONE (saved v4105; Edit, Test* clear, 788 scripts compile, edited modules require; not Play-tested, not published) | lock free
 Holder: simplify-inventory part 12 (LOADLINE 2.0 from ChatGPT's creative UI guide: kit colours, layered panels, slab buttons with depth, bigger type, rarity glow, HOME re-layout; ~40 min) | Since: 2026-12-15 15:47 UTC | Status: DONE | Saved v4101 (Loadline 2.0 kit: colours, lit 3-stop faces, depth, slab buttons, type scale, header plate, rarity glow; HomeClient re-layout; InvCards names 15) | lock free
 Holder: money-system part 11 (Recovery Supplement + shakes get in-set perks (rep cost), Diamond gear tier +30% with new icons; ~20 min) | Since: 2026-12-15 15:43 UTC | Status: DONE (saved v4098, Edit, Test* clear, 85 config modules require OK, all compile; backup ServerStorage.Money_Part11_Before15Dec)
