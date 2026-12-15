@@ -84,14 +84,15 @@ def ribbon(key, path, yv, w=0.012):
     loop_tube(key, path, yv, max(w, 0.008), 4)       # closed thin welt (no one-sided strips)
 
 def cushion(key, cx, cz, hw, hl, y0, t, r, crown=0.03):
-    """stitched vinyl pad: rounded, crowned body + piping welt + top stitch (pad sits on y0, thickness t)"""
-    rings = [(y0, 0.02), (y0 + 0.02, 0.0), (y0 + t * 0.62, 0.0), (y0 + t * 0.78, 0.01), (y0 + t * 0.9, 0.03), (y0 + t - crown * 0.5, 0.06), (y0 + t, 0.12)]
+    """r9 (ChatGPT recipe): inflated stitched vinyl pad: sidewalls bulge OUT past the footprint, rounded shoulder,
+    crowned top, piping welt on the seam at 70% height, top stitch ring. (r1-r8 read as 'stacked rounded plastic blocks')"""
+    rings = [(y0, 0.03), (y0 + t * 0.12, 0.0), (y0 + t * 0.4, -0.022), (y0 + t * 0.62, -0.012), (y0 + t * 0.8, 0.025), (y0 + t * 0.92, 0.075), (y0 + t - crown * 0.3, 0.13), (y0 + t, 0.2)]
     pts = []
     for (y, ins) in rings:
-        for (x, z) in rrect(hw - ins, hl - ins, max(0.02, r - ins), 4): pts.append((cx + x, y, cz + z))
+        for (x, z) in rrect(hw - ins, hl - ins, max(0.02, r - ins), 5): pts.append((cx + x, y, cz + z))
     hull(key, pts)
-    loop_tube("Piping", [(cx + x, cz + z) for (x, z) in rrect(hw + 0.002, hl + 0.002, r, 6)], y0 + t * 0.78, 0.009, 6)
-    ribbon("Stitch", [(cx + x, cz + z) for (x, z) in rrect(hw - 0.07, hl - 0.07, max(0.02, r - 0.06), 3)], y0 + t - crown * 0.4 + 0.003, 0.006)
+    loop_tube("Piping", [(cx + x, cz + z) for (x, z) in rrect(hw + 0.006, hl + 0.006, r + 0.01, 6)], y0 + t * 0.66, 0.011, 6)
+    ribbon("Stitch", [(cx + x, cz + z) for (x, z) in rrect(hw - 0.11, hl - 0.11, max(0.02, r - 0.09), 3)], y0 + t - crown * 0.25 + 0.002, 0.006)
 
 def lathe(key, prof, n=24, cx=0.0, cz=0.0):
     bm = bmk(key); rings = []
@@ -103,72 +104,61 @@ def lathe(key, prof, n=24, cx=0.0, cz=0.0):
         elif len(C) == 1: [bm.faces.new((A[k], A[(k + 1) % n], C[0])) for k in range(n)]
         else: [bm.faces.new((A[k], A[(k + 1) % n], C[(k + 1) % n], C[k])) for k in range(n)]
 
-# ============================================================ TABLE (sheet-measured: 86.25 px/stud, floor y417, top surface y141)
+# ============================================================ TABLE r9: rebuilt to ChatGPT's WAF-style recipe (ratios of the peg-axis length 3.9)
+# elbow pads 0.76 sq x 0.22, touch pads 1.08 x 0.29 x 0.43 (2x the elbow pads), straight rubber pegs d 0.11 x 0.65 with
+# silver collars, thin silver mount plates (no fasteners round the pads), legs 0.21, braces 0.14, triangular gussets,
+# square rubber feet, top 0.15 with a separate side skirt, thin muted amber line. Material breaks come from the baked
+# normal / roughness / metalness maps (ATBAKE), not from geometry colour alone.
 PRE, OX = "T", 0.0
-W, L = 2.6, 3.9; TOPY = 3.2; TT = 0.2      # r3: compact real-table proportions (r2 2.96 x 5.14 read as a desk slab)
+W, L = 2.6, 3.9; TOPY = 3.2; TT = 0.15
 hull("Trim", [(x, y, z) for (y, o) in ((TOPY - TT, 0.0), (TOPY - TT + 0.02, 0.02), (TOPY - 0.03, 0.02), (TOPY - 0.004, 0.0)) for (x, z) in rrect(W / 2 + o, L / 2 + o, 0.12 + o, 5)])
-hull("Top", [(x, y, z) for y in (TOPY - 0.05, TOPY + 0.006) for (x, z) in rrect(W / 2 - 0.06, L / 2 - 0.06, 0.08, 5)])
-loop_tube("Accent", rrect(W / 2 + 0.021, L / 2 + 0.021, 0.14, 5), TOPY - 0.1, 0.014, 6)      # slim orange inlay in the dark edge lip (a ring, never a hull)
-# elbow pads (low, 0.83 square, diagonal) + hand pads (tall 0.46, across X, beside the pegs)
-EP = ((-0.66, -0.52), (0.66, 0.52)); HZ = 1.28
-for (cx, cz) in EP: cushion("Pad", cx, cz, 0.36, 0.36, TOPY + 0.06, 0.16, 0.16, crown=0.05)
-for sz in (-1, 1): cushion("Pad", 0.0, sz * HZ, 0.55, 0.14, TOPY + 0.06, 0.27, 0.12, crown=0.05)
-for (cx, cz, hw, hl) in ((EP[0][0], EP[0][1], 0.39, 0.39), (EP[1][0], EP[1][1], 0.39, 0.39), (0, -HZ, 0.59, 0.18), (0, HZ, 0.59, 0.18)):
-    hull("Mount", [(cx + x, y, cz + z) for (y, o) in ((TOPY - 0.004, 0.0), (TOPY + 0.045, 0.0), (TOPY + 0.062, 0.018)) for (x, z) in rrect(hw + 0.03 - o, hl + 0.03 - o, 0.14, 5)])   # gunmetal base plate, chamfered
-    for (bx, bz) in ((hw - 0.005, hl - 0.005), (-(hw - 0.005), hl - 0.005), (hw - 0.005, -(hl - 0.005)), (-(hw - 0.005), -(hl - 0.005))):
-        if hw > 0.3 or abs(bz) > 0.1: cyl("Bolt", (cx + bx, TOPY + 0.055, cz + bz), (cx + bx, TOPY + 0.078, cz + bz), 0.026, 6)      # hex fasteners
-# grip pegs at the Z ends: flange + bolts + shaft + grip rings + domed cap (dia 0.16, 0.65 tall)
-for s in (-1, 1):
-    z = s * 1.7
-    lathe("Mount", [(0, TOPY - 0.004), (0.17, TOPY - 0.004), (0.17, TOPY + 0.02), (0.15, TOPY + 0.032), (0, TOPY + 0.032)], 28, cz=z)
-    for a in range(4):
-        t = math.pi / 4 + a * math.pi / 2; cyl("Bolt", (0.125 * math.cos(t), TOPY + 0.025, z + 0.125 * math.sin(t)), (0.125 * math.cos(t), TOPY + 0.05, z + 0.125 * math.sin(t)), 0.022, 6)
-    T0 = TOPY + 0.03
-    lathe("Mount", [(0, T0), (0.1, T0), (0.1, T0 + 0.03), (0.082, T0 + 0.07), (0.076, T0 + 0.12), (0.076, T0 + 0.135), (0, T0 + 0.135)], 24, cz=z)          # flared lower collar
-    lathe("Grip", [(0, T0 + 0.15)] + [((0.086 if k % 2 == 0 else 0.08) - 0.014 * math.sin(math.pi * k / 20), T0 + 0.15 + k * 0.0175) for k in range(21)] + [(0, T0 + 0.5)], 24, cz=z)    # knurled ridges
-    lathe("Mount", [(0, T0 + 0.135), (0.088, T0 + 0.135), (0.09, T0 + 0.142), (0.088, T0 + 0.15), (0, T0 + 0.15)], 24, cz=z)
-    lathe("Mount", [(0, T0 + 0.5), (0.088, T0 + 0.5), (0.09, T0 + 0.507), (0.088, T0 + 0.514), (0, T0 + 0.514)], 24, cz=z)
-    lathe("Mount", [(0, T0 + 0.514), (0.074, T0 + 0.514), (0.074, T0 + 0.535), (0, T0 + 0.535)], 24, cz=z)   # contoured rubber grip
-    lathe("Mount", [(0, T0 + 0.535), (0.074, T0 + 0.535), (0.1, T0 + 0.56), (0.105, T0 + 0.6), (0.09, T0 + 0.63), (0.05, T0 + 0.655), (0, T0 + 0.66)], 24, cz=z)                 # flared domed cap
-box("Steel", (0, TOPY - 0.004, 0), (W - 0.3, 0.02, 0.03), 0.006)                       # centre line
-# apron 2.69 .. underside of top
-AY0, AY1 = 2.69, TOPY - TT
-LX, LZ, LW = W / 2 - 0.25, L / 2 - 0.27, 0.27        # r6: 0.36 legs read "squat scaffolding" (blind r5)
-for sx in (-1, 1): box("Frame", (sx * (W / 2 - 0.12), (AY0 + AY1) / 2, 0), (0.1, AY1 - AY0, L - 0.3), 0.015)
-for sz in (-1, 1): box("Frame", (0, (AY0 + AY1) / 2, sz * (L / 2 - 0.12)), (W - 0.3, AY1 - AY0, 0.1), 0.015)
-# number plates on the long-side aprons (sheet front view; text = SurfaceGui in Studio)
+hull("Top", [(x, y, z) for (y, o) in ((TOPY - 0.05, 0.0), (TOPY - 0.004, 0.0), (TOPY + 0.01, 0.02)) for (x, z) in rrect(W / 2 - 0.05 - o, L / 2 - 0.05 - o, 0.08, 5)])
+loop_tube("Accent", rrect(W / 2 + 0.021, L / 2 + 0.021, 0.14, 5), TOPY - 0.085, 0.008, 6)      # thin muted amber line
+EP = ((-0.66, -0.52), (0.66, 0.52)); HZ = 1.28; PY = TOPY + 0.026
+for (cx, cz, hw, hl) in ((EP[0][0], EP[0][1], 0.4, 0.4), (EP[1][0], EP[1][1], 0.4, 0.4), (0, -HZ, 0.58, 0.17), (0, HZ, 0.58, 0.17)):
+    hull("Mount", [(cx + x, y, cz + z) for (y, o) in ((TOPY - 0.004, 0.0), (PY - 0.006, 0.0), (PY, 0.008)) for (x, z) in rrect(hw - o, hl - o, 0.1, 5)])
+for (cx, cz) in EP: cushion("Pad", cx, cz, 0.37, 0.37, PY, 0.22, 0.15, crown=0.06)
+for sz in (-1, 1): cushion("Pad", 0.0, sz * HZ, 0.54, 0.145, PY, 0.43, 0.13, crown=0.06)
+for s_ in (-1, 1):                                       # straight pegs: flange + collar + rubber grip + steel cap
+    z = s_ * 1.7
+    lathe("Mount", [(0, TOPY - 0.004), (0.15, TOPY - 0.004), (0.15, TOPY + 0.014), (0.14, TOPY + 0.022), (0, TOPY + 0.022)], 28, cz=z)
+    for a_ in range(4):
+        t = math.pi / 4 + a_ * math.pi / 2; cyl("Bolt", (0.11 * math.cos(t), TOPY + 0.018, z + 0.11 * math.sin(t)), (0.11 * math.cos(t), TOPY + 0.032, z + 0.11 * math.sin(t)), 0.016, 6)
+    T0 = TOPY + 0.022
+    lathe("Collar", [(0, T0), (0.08, T0), (0.082, T0 + 0.01), (0.082, T0 + 0.05), (0.07, T0 + 0.062), (0, T0 + 0.062)], 24, cz=z)
+    lathe("Grip", [(0, T0 + 0.062), (0.057, T0 + 0.062), (0.058, T0 + 0.08), (0.058, T0 + 0.57), (0.057, T0 + 0.585), (0, T0 + 0.585)], 24, cz=z)
+    lathe("Collar", [(0, T0 + 0.585), (0.064, T0 + 0.585), (0.066, T0 + 0.6), (0.064, T0 + 0.635), (0.045, T0 + 0.65), (0, T0 + 0.652)], 24, cz=z)
+box("Steel", (0, TOPY + 0.011, 0), (W - 0.3, 0.006, 0.03), 0.002)                       # grey centre line on the vinyl
+AY0, AY1 = 2.72, TOPY - TT
+LX, LZ, LW = W / 2 - 0.24, L / 2 - 0.26, 0.21
+for sx in (-1, 1): box("Frame", (sx * (W / 2 - 0.11), (AY0 + AY1) / 2, 0), (0.08, AY1 - AY0, L - 0.28), 0.014)
+for sz in (-1, 1): box("Frame", (0, (AY0 + AY1) / 2, sz * (L / 2 - 0.11)), (W - 0.28, AY1 - AY0, 0.08), 0.014)
 for sx in (-1, 1):
     x = sx * (W / 2 - 0.07 + 0.008)
-    box("Plate", (x + sx * 0.012, (AY0 + AY1) / 2, 0), (0.035, 0.27, 0.62), 0.012)                    # brushed bezel
-    box("Badge", (x + sx * 0.022, (AY0 + AY1) / 2, 0), (0.03, 0.2, 0.52), 0.008)                      # dark badge (text = SurfaceGui)
-# legs: 0.34 square tubes, collar under the apron, levelling foot (narrower, 0.14 tall)
+    box("Plate", (x + sx * 0.012, (AY0 + AY1) / 2, 0), (0.03, 0.24, 0.62), 0.01)
+    box("Badge", (x + sx * 0.02, (AY0 + AY1) / 2, 0), (0.026, 0.18, 0.52), 0.007)
+def gusset(x, y, z, dy, dz, th=0.025):
+    pts = []
+    for dx in (-th / 2, th / 2):
+        for (yy, zz) in ((y, z), (y + dy, z), (y, z + dz)): pts.append((x + dx, yy, zz))
+    hull("Frame", pts)
 for sx in (-1, 1):
     for sz in (-1, 1):
         x, z = sx * LX, sz * LZ
-        box("Frame", (x, (0.14 + AY1) / 2, z), (LW, AY1 - 0.14, LW), 0.045)
-        box("Frame", (x, AY0 - 0.03, z), (LW + 0.04, 0.05, LW + 0.04), 0.012)
-        box("Frame", (x, 0.17, z), (LW + 0.03, 0.06, LW + 0.03), 0.012)
-        cyl("Steel", (x, 0.1, z), (x, 0.14, z), 0.05, 8)
-        cyl("Rubber", (x, 0.0, z), (x, 0.1, z), 0.13, 16)
-# long sides: foot rail (y 0.65) + V braces from the leg tops down to the rail near the centre
-RY = 0.65
+        box("Frame", (x, (0.1 + AY1) / 2, z), (LW, AY1 - 0.1, LW), 0.03)
+        box("Rubber", (x, 0.05, z), (LW + 0.06, 0.1, LW + 0.06), 0.02)                     # square rubber foot
+        gusset(x, AY0, z - sz * LW / 2, -0.32, -sz * 0.32)                                     # leg / apron (long side)
+RY = 0.62
 for sx in (-1, 1):
     x = sx * LX
-    tube("Frame", (x, RY, -LZ + LW / 2), (x, RY, LZ - LW / 2), 0.11, 0.02)
-    for sz in (-1, 1): tube("Frame", (x, RY + 0.08, sz * 0.3), (x, AY0 - 0.02, sz * (LZ - LW / 2 + 0.02)), 0.15, 0.02, h=0.1)
+    tube("Frame", (x, RY, -LZ + LW / 2), (x, RY, LZ - LW / 2), 0.12, 0.02)
     for sz in (-1, 1):
-        for (gy, gz) in ((RY + 0.1, sz * 0.3), (AY0 - 0.2, sz * (LZ - LW / 2 - 0.12))):       # gusset plates + 2 bolts each
-            box("Frame", (x + sx * 0.06, gy, gz), (0.03, 0.28, 0.36), 0.01)
-            for dz in (-0.11, 0.11): cyl("Bolt", (x + sx * 0.07, gy, gz + dz), (x + sx * 0.1, gy, gz + dz), 0.024, 6)
-# short ends: low rail across X + centre post (apron to rail), as the sheet's side view
+        tube("Frame", (x, RY + 0.06, sz * 0.3), (x, AY0 - 0.02, sz * (LZ - LW / 2 + 0.02)), 0.14, 0.02, h=0.09)
+        gusset(x, RY + 0.06, sz * (LZ - LW / 2), 0.26, -sz * 0.26)                             # leg / foot rail
 for sz in (-1, 1):
     z = sz * LZ
-    tube("Frame", (-LX + LW / 2, RY, z), (LX - LW / 2, RY, z), 0.11, 0.02)
-    tube("Frame", (0, RY + 0.07, z), (0, AY0, z), 0.12, 0.02)
-# bolts on the apron corners
-for sx in (-1, 1):
-    for sz in (-1, 1):
-        for dy in (0.07, -0.07): cyl("Bolt", (sx * (W / 2 - 0.065), (AY0 + AY1) / 2 + dy, sz * (L / 2 - 0.45)), (sx * (W / 2 - 0.035), (AY0 + AY1) / 2 + dy, sz * (L / 2 - 0.45)), 0.022, 6)
+    tube("Frame", (-LX + LW / 2, RY, z), (LX - LW / 2, RY, z), 0.12, 0.02)
+    tube("Frame", (0, RY + 0.06, z), (0, AY0, z), 0.11, 0.02)
 
 # ============================================================ HALL KIT: floor mat (per table), pendant lamp, crowd rail segment
 PRE, OX = "M", 0.0
@@ -246,11 +236,47 @@ print("tris", tris); [print(p, sum(v for k, v in tris.items() if (k.startswith(p
 # Why: 7 blind reviews (4.5-5.5) kept calling the props "flat"; tiled 1024 maps drew at a low mip as camo, so bake the
 # LOW-frequency shading (contact AO, cavity darkening) into one atlas per group: survives low mips, 3 texture packs total.
 # Colours = the r7 in-Studio look (gemini_paintover_r6.png target). Lamp/Rail keep box UVs and plain materials.
-BAKECOL = {"Top": "#1E1F22", "Trim": "#202226", "Accent": "#A86A1A", "Pad": "#1D1E21", "Piping": "#0B0C0D", "Stitch": "#4A4C52",
-           "Frame": "#34373D", "Steel": "#5A5E66", "Rubber": "#101112", "Plate": "#30333A", "Badge": "#0E0F11", "Mount": "#2A2C31",
-           "Grip": "#26282C", "Bolt": "#4E535B", "Welt": "#0B0C0D", "Seat": "#1D1E21", "Mat": "#1A1B1E", "MatEdge": "#8A5E1C"}
-STOOLCOL = {"Steel": "#24262A", "Frame": "#26292E"}
+# r9: PBR atlases per group (colour+AO, normal, roughness, metalness) from per-part values (ChatGPT recipe palette).
+# key: (colour, roughness, metalness, bump) ; bump = None | "vinyl" | "knurl" | "stipple" | "powder"
+PBR = {"Top": ("#282A2D", 0.62, 0, "vinyl"), "Trim": ("#2C2F33", 0.58, 0, "powder"), "Accent": ("#B07C2C", 0.45, 0, None),
+       "Pad": ("#303237", 0.45, 0, "vinyl"), "Piping": ("#1E1F22", 0.5, 0, None), "Stitch": ("#777B80", 0.8, 0, None),
+       "Mount": ("#60656B", 0.42, 1, None), "Bolt": ("#92989E", 0.38, 1, None), "Collar": ("#858C94", 0.3, 1, None),
+       "Grip": ("#202225", 0.78, 0, "knurl"), "Rubber": ("#17191B", 0.88, 0, "stipple"), "Frame": ("#41464C", 0.62, 0, "powder"),
+       "Steel": ("#82868B", 0.65, 0, None), "Plate": ("#60656B", 0.42, 1, None), "Badge": ("#121315", 0.6, 0, None),
+       "Mat": ("#1A1B1E", 0.9, 0, "stipple"), "MatEdge": ("#8A5E1C", 0.5, 0, None)}
+STOOLPBR = {"Seat": ("#303237", 0.45, 0, "vinyl"), "Welt": ("#1E1F22", 0.5, 0, None), "Stitch": ("#777B80", 0.8, 0, None),
+            "Steel": ("#92989E", 0.3, 1, None), "Frame": ("#41464C", 0.62, 0, "powder"), "Rubber": ("#17191B", 0.88, 0, "stipple")}
 def lin(h): return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)) + (1,)
+def pbr_mat(name, spec, img):
+    col, rough, metal, bump = spec
+    mt = bpy.data.materials.new(name); mt.use_nodes = True; nt = mt.node_tree
+    bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    bs.inputs["Roughness"].default_value = rough; bs.inputs["Metallic"].default_value = 0.0      # metal only via the metal map
+    # base colour with a large soft tone variation (no flat fill) and the bump detail
+    tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.6
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = 0.18
+    mix.inputs[6].default_value = lin(col); nt.links.new(nz.outputs["Color"], mix.inputs[7])
+    br = nt.nodes.new("ShaderNodeBrightContrast"); br.inputs["Bright"].default_value = 0.06
+    nt.links.new(mix.outputs[2], br.inputs["Color"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+    if bump:
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 0.02
+        if bump == "knurl":
+            w1 = nt.nodes.new("ShaderNodeTexWave"); w1.inputs["Scale"].default_value = 26; w1.bands_direction = "DIAGONAL"
+            w2 = nt.nodes.new("ShaderNodeTexWave"); w2.inputs["Scale"].default_value = 26; w2.bands_direction = "DIAGONAL"
+            mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(90))
+            nt.links.new(tc.outputs["Object"], w1.inputs["Vector"]); nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], w2.inputs["Vector"])
+            mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; nt.links.new(w1.outputs["Fac"], mm.inputs[0]); nt.links.new(w2.outputs["Fac"], mm.inputs[1])
+            nt.links.new(mm.outputs[0], bp.inputs["Height"]); bp.inputs["Strength"].default_value = 0.6
+        else:
+            n2 = nt.nodes.new("ShaderNodeTexNoise"); nt.links.new(tc.outputs["Object"], n2.inputs["Vector"])
+            n2.inputs["Scale"].default_value = {"vinyl": 90, "stipple": 140, "powder": 220}[bump]; n2.inputs["Detail"].default_value = 4
+            nt.links.new(n2.outputs["Fac"], bp.inputs["Height"]); bp.inputs["Strength"].default_value = {"vinyl": 0.28, "stipple": 0.35, "powder": 0.12}[bump]
+        nt.links.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    # metal value as emission (baked with EMIT)
+    bs.inputs["Emission Color"].default_value = (metal, metal, metal, 1); bs.inputs["Emission Strength"].default_value = 1.0
+    tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img; nt.nodes.active = tn
+    return mt, bs
 if os.environ.get("ATBAKE") == "1":
     sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.device = "CPU"
     w = bpy.data.worlds.new("W"); w.use_nodes = True; sc.world = w
@@ -265,17 +291,24 @@ if os.environ.get("ATBAKE") == "1":
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.003, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode="OBJECT")
-        img = bpy.data.images.new("atlas_" + gname, res, res); img.colorspace_settings.name = "sRGB"
-        keep = {}
+        imgs = {}
+        for kind in ("color", "normal", "rough", "metal"):
+            im = bpy.data.images.new("atlas_" + gname + "_" + kind, res, res); im.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"; imgs[kind] = im
+        keep = {}; bsd = {}
         for o in objs:
             key = o.name.split("_", 1)[1] if gname != "table" else o.name
-            col = (STOOLCOL.get(key) if gname == "stool" else None) or BAKECOL.get(key, "#303030")
-            mt = bpy.data.materials.new("B_" + o.name); mt.use_nodes = True
-            bs = next(n for n in mt.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); bs.inputs["Base Color"].default_value = lin(col)
-            tn = mt.node_tree.nodes.new("ShaderNodeTexImage"); tn.image = img; mt.node_tree.nodes.active = tn
+            spec = (STOOLPBR.get(key) if gname == "stool" else None) or PBR.get(key, ("#303030", 0.6, 0, None))
+            mt, bs = pbr_mat("B_" + o.name, spec, imgs["color"]); bsd[o.name] = (mt, bs)
             keep[o.name] = list(o.data.materials); o.data.materials.clear(); o.data.materials.append(mt)
-        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT", "COLOR"}, margin=6, use_clear=True)
-        img.filepath_raw = os.path.join(HERE, "tex", "atlas_" + gname + ".png"); img.file_format = "PNG"; img.save()
+        def target(kind):
+            for o in objs:
+                mt, bs = bsd[o.name]; bs.inputs["Emission Strength"].default_value = 1.0 if kind == "metal" else 0.0; tn = next(n for n in mt.node_tree.nodes if n.type == "TEX_IMAGE"); tn.image = imgs[kind]; mt.node_tree.nodes.active = tn
+        target("color"); bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT", "COLOR"}, margin=6, use_clear=True)
+        target("normal"); bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", margin=6, use_clear=True)
+        target("rough"); bpy.ops.object.bake(type="ROUGHNESS", margin=6, use_clear=True)
+        target("metal"); bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True)
+        for kind, im in imgs.items():
+            im.filepath_raw = os.path.join(HERE, "tex", "atlas_" + gname + ("" if kind == "color" else "_" + kind) + ".png"); im.file_format = "PNG"; im.save()
         for o in objs:
             o.data.materials.clear()
             for m in keep[o.name]: o.data.materials.append(m)

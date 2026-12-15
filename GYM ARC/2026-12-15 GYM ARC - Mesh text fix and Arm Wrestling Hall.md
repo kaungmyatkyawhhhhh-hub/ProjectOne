@@ -40,6 +40,7 @@ Owner: "we need 8/10 target for table". Each round was a blind Gemini review in 
 | r6 | slimmer legs and braces, hourglass knurled grips, thicker dished stool seat, dark seams, lamp 1.6 -> 0.9 | 5.5 |
 | r7 | Gemini paintover (`gate/gemini_paintover_r6.png`) colours: black satin pads, gunmetal frame | 5 |
 | r8 | baked colour + AO atlas per group (`tex/atlas_table/stool/mat.png`), one SurfaceAppearance each | 5.5 |
+| r9 | NEW APPROACH (Replan): ChatGPT recipe (WAF ratios, palette, roughness) + paintover (gate/chatgpt_paintover_r9 in chat "Design Guide"); inflated bulging pads with seam welt, touch pads 2x elbow pad height, straight rubber pegs + silver collars, thin silver mount plates, triangular gussets, square rubber feet; baked colour+normal+roughness+metal atlases; colour x0.5 | 5.5 (owner: "thats good enough") |
 
 - **Result:** NOT at 8. Blind scores plateaued at 4.5-5.5. r8 is clearly the best and is saved (v4088).
 - **Asset ids:**
@@ -48,3 +49,8 @@ Owner: "we need 8/10 target for table". Each round was a blind Gemini review in 
 - **Contract re-checked:** 7 hall tables OK; the stage table has Stage=true and no BullyTable tag. 0 MainBase.
 - **Pre-save:** RestoreTemplates returned false ("StageMeshBackup is not a valid member of ReplicatedStorage.Shared.Config"). Reported, not fixed.
 - **Not done:** a baked normal atlas (bevels, stitches, leather grain), and judging in Play at max graphics. Lessons are in the skill.
+
+## 15 Dec, r9 accepted
+- Owner accepted r9 ("thats good enough") after blind Gemini 5.5. Saved v4100. Kit asset 118821867318722 (ServerStorage.GymAssets.ArmHallKit), hall rebuilt by `Art/ArmTable/ArmHallBuild.luau`.
+- Gemini r9 top asks: grained matte top + recessed brass perimeter trim; firmer tailored pad walls with twin stitch, bolted mount plates; stools read detached and low-effort.
+- Lesson: the recipe palette (#30-#41) rendered light beige under the warm hall lamps; the colour atlas needed x0.5 (silver parts too) to read as the paintover. Judge colours in the target room, not from hex.

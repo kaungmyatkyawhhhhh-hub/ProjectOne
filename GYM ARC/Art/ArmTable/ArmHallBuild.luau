@@ -31,19 +31,20 @@ end
 local MS = game:GetService("MaterialService")
 local function mv(n) return MS:FindFirstChild(n, true) and n or "" end
 local LOOK = {
-	Top = { Enum.Material.SmoothPlastic, "#16171A", "" },
-	Mount = { Enum.Material.SmoothPlastic, "#202328", "" },
+	Top = { Enum.Material.SmoothPlastic, "#282A2D", "" },
+	Mount = { Enum.Material.Metal, "#60656B", "" },
+	Collar = { Enum.Material.Metal, "#858C94", "" },
 	Grip = { Enum.Material.Rubber, "#1A1C20", "" },
-	Bolt = { Enum.Material.Metal, "#24272C", "" },
+	Bolt = { Enum.Material.Metal, "#92989E", "" },
 	Badge = { Enum.Material.SmoothPlastic, "#141619", "" },
 	Welt = { Enum.Material.SmoothPlastic, "#141518", "" },
 	Trim = { Enum.Material.Metal, "#16181B", "" },
-	Accent = { Enum.Material.Metal, "#7A5016", "" },
-	Pad = { Enum.Material.SmoothPlastic, "#1E2024", "" },
+	Accent = { Enum.Material.SmoothPlastic, "#B07C2C", "" },
+	Pad = { Enum.Material.SmoothPlastic, "#303237", "" },
 	Seat = { Enum.Material.SmoothPlastic, "#1E2024", "" },
 	Piping = { Enum.Material.SmoothPlastic, "#141518", "" },
 	Stitch = { Enum.Material.SmoothPlastic, "#2E3034", "" },
-	Frame = { Enum.Material.Metal, "#23262B", "" },
+	Frame = { Enum.Material.Metal, "#41464C", "" },
 	Steel = { Enum.Material.Metal, "#2E3238", mv("GA_BrushedMetal") },
 	Rubber = { Enum.Material.Rubber, "#121315", "" },
 	Plate = { Enum.Material.SmoothPlastic, "#2A2E35", "" },
@@ -56,7 +57,16 @@ local LOOK = {
 	RailBar = { Enum.Material.Metal, "#464B53", mv("GA_ChromeGloss") },
 }
 -- r5 tried tiled PBR SurfaceAppearances (tex/): Studio drew them at a low mip as camo blotches, so r6 uses plain materials.
-local ATLAS = { Table = "rbxassetid://138047693569263", Stool_ = "rbxassetid://97519263095130", Mat_ = "rbxassetid://113944017607860" }
+-- r9: one PBR atlas set per group (tex/atlas_<group>[_normal|_rough|_metal].png); ONE prototype SurfaceAppearance per group,
+-- colour maps = atlas_*_d2 / atlas_mat_d (x0.5 of the bake: the recipe palette #30-#41 read beige under the warm hall lamps).
+-- cloned onto every part (each unique SA makes Studio upload a TexturePack: many unique ones hit HTTP 429).
+local ATLAS = {
+	Table = { ColorMap = "rbxassetid://127197856672423", NormalMap = "rbxassetid://122326382972489", RoughnessMap = "rbxassetid://79698510816984", MetalnessMap = "rbxassetid://93542216496723" },
+	Stool_ = { ColorMap = "rbxassetid://75919797299708", NormalMap = "rbxassetid://101074944052496", RoughnessMap = "rbxassetid://80412524962144", MetalnessMap = "rbxassetid://132387953636563" },
+	Mat_ = { ColorMap = "rbxassetid://81386729198978", NormalMap = "rbxassetid://70699732073476", RoughnessMap = "rbxassetid://93892007409018" },
+}
+local PROTO = {}
+for g, maps in pairs(ATLAS) do local sa = Instance.new("SurfaceAppearance"); for k, v in pairs(maps) do sa[k] = v end; PROTO[g] = sa end
 local function place(g, cf, parent, scale)
 	local out = {}
 	for _, e in ipairs(kit[g]) do
@@ -76,8 +86,7 @@ local function place(g, cf, parent, scale)
 		if g == "Stool_" and e.name == "Steel" then lk = { Enum.Material.Metal, "#22252B", mv("GA_PowderCoat") } end
 		if lk then c.Material = lk[1]; c.Color = Color3.fromHex(lk[2]); c.MaterialVariant = lk[3] end
 		-- r7: one baked colour+AO atlas per group (tex/atlas_*.png, kit UVs are the atlas); lamp/rail keep plain materials.
-		local atlas = ATLAS[g]
-		if atlas then local sa = Instance.new("SurfaceAppearance"); sa.ColorMap = atlas; sa.Parent = c end
+		if PROTO[g] then PROTO[g]:Clone().Parent = c end
 		c.Parent = parent
 		out[e.name] = c
 	end
@@ -146,7 +155,7 @@ for i, s in ipairs(SPOTS) do
 	parts.Top.Name = "TopMesh"
 	-- low-contrast branded deck markings (SurfaceGui, no mesh text)
 	for _, sz in ipairs({ -1, 1 }) do
-		local h = host("DeckMark", cf * CFrame.new(0, 3.207, sz * 0.95) * CFrame.Angles(-math.pi / 2, 0, sz > 0 and math.pi or 0), Vector3.new(1.3, 0.28, 0.002), vis)
+		local h = host("DeckMark", cf * CFrame.new(0, 3.214, sz * 0.99) * CFrame.Angles(-math.pi / 2, 0, sz > 0 and math.pi or 0), Vector3.new(1.0, 0.2, 0.002), vis)
 		label(h, Enum.NormalId.Front, "GYM ARC", Color3.fromHex("#3A3D43"), 120)
 	end
 	place("Mat_", cf, vis, 0.88)   -- r2 mat is 0.1 thick with a bevel
@@ -161,7 +170,7 @@ for i, s in ipairs(SPOTS) do
 	sl.Brightness = 0.9; sl.Range = 12; sl.Angle = 85; sl.Shadows = true; sl.Parent = lp.Glow
 	-- number plates (SurfaceGui text, both long sides)
 	for _, sx in ipairs({ -1, 1 }) do
-		local h = host("NumberHost", cf * CFrame.new(sx * 1.2765, 2.845, 0) * CFrame.Angles(0, sx > 0 and -math.pi / 2 or math.pi / 2, 0), Vector3.new(0.5, 0.18, 0.002), vis)
+		local h = host("NumberHost", cf * CFrame.new(sx * 1.2715, 2.885, 0) * CFrame.Angles(0, sx > 0 and -math.pi / 2 or math.pi / 2, 0), Vector3.new(0.5, 0.18, 0.002), vis)
 		label(h, Enum.NormalId.Front, string.format("%02d", i), Color3.fromHex("#F59E0B"), 160)
 	end
 	m:SetAttribute("ArmTable", true); m:SetAttribute("HallTable", true); m:SetAttribute("TableId", i)

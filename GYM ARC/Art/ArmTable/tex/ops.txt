@@ -12,3 +12,15 @@ rubber_c 8308e779-3e2e-4e3b-bd7f-d6a85cec6516
 knurl_n 071f4ed6-8368-42f5-9cd9-229152a855b4
 knurl_r 57174439-ea85-4510-b1ac-70e8d1d74ab6
 knurl_m 86b931fc-7f0b-43cd-b54b-cd57e4ffb436
+r9 kit 67704b31-e228-41ff-90b9-8d539d69d903
+r9 table_color e20dea00-3ec5-4ba5-b413-2d49555a803d
+r9 table_normal 01a6bcdb-c0f2-4d98-ad5d-4659b462fac6
+r9 table_rough ed0faea6-46a3-451f-b124-9d7a960ad8b4
+r9 table_metal b1895f34-ad56-441e-9501-6164a7731f67
+r9 stool_color 9d7c8561-3754-47c6-83d6-91d2e8488892
+r9 stool_normal 55759886-5400-431e-a8ca-911b8c388e9b
+r9 stool_rough aede6b1d-bea7-43fb-81fb-5bcdfe627953
+r9 stool_metal 97e979b5-457e-4f16-94e2-e5918ed7140f
+r9 mat_color 765dbed6-fe58-49b5-8248-dc60c9ed97be
+r9 mat_normal 2e8e16f0-6947-490a-8222-f4054a81251b
+r9 mat_rough a0db2ebf-0eca-4f0c-9db8-2ec47c775f40
