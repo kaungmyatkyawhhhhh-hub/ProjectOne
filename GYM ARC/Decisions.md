@@ -6264,3 +6264,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - 85 Config modules load, and every script compiles.
   - Not Play-tested, not published.
 - **Don't:** re-add a retired id to a reward; add it to Boosts.Retired with its live replacement instead.
+
+## 16 Dec 2026: no MEGA GIFT cutscene, no arrow to it (owner: "we should remove the MEGA GIFT cutscene and the arrow that leads to mega gift since it bothers players"), v4134
+- **Decision:** the Gift Lift's 6 s fly-over intro is off, the gold guide path + marker to its JOIN spot is off, and the goal card no longer turns into the Gift Lift countdown / GO. The lift itself stays in the Winter Yard and pays as before (canes, 2x EXP); its gold light beam on the pad stays as a quiet landmark.
+- **Reason:** owner's words above. Nothing is taken away: the reward is still there for anyone who walks up.
+- **Where:** StarterPlayerScripts.MegaLiftClient (intro call, setGuide, MegaLiftCard). Backup ServerStorage.Removed_16Dec_MegaGift. Onboarding / tours / guides never pointed at it (checked).
+- **Checked:** 778 scripts compile; Advent / UIBus / GuidePath require. Not Play-tested, not published.
+- **Don't:** bring back a forced camera, an auto path or a goal-card takeover for the Gift Lift.
