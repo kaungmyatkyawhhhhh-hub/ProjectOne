@@ -27,6 +27,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** 4 scripts compile; window drawn in Edit at PC and 844x390. Not Play-tested.
 - **Don't:** put shop tiles, running boosts or "???" teasers back into the inventory; add filters; show a value twice on a card; rebuild the ALTERS/SKINS tabs unless those features come back on.
 
+## 15 Dec 2026: arm wrestling = power + timing, judged by the server; no win % (arm-ladder part 3, v3964)
+- **Decision:** opponent styles shape the NPC push (same average); legends have 3 phases; the server grades circles (client can only lower); taps x0.6, max 9/s; the window shows MATCH-UP words, not a %; FIND MATCH within +-1 division; the streak grows only vs >= 0.7x power and not the same PvP player within 30 min.
+- **Reason:** owner-approved mechanics plan items 7-8 (fairness 5 -> 9): faked circles and autoclickers decided matches, the % didn't match a dice-free match, and the bar just slid one way.
+- **Where:** Config.ArmLadder (Styles, StyleFactor, Lines, Odds, Division, TierClearX), ArmWrestleService (PL, hit, tap, startMatch, finish), SocialClient ("Line"), ArmLadderClient (Silver), ArmLadderNpcClient.
+- **Checked:** sim of every style x power ratio x tapping; 5 scripts compile; window previewed in Edit. Not Play-tested.
+- **Don't:** trust the client's circle grade again; show a win % again; let the streak grow off much weaker players.
+
 ## 15 Dec 2026: arm-wrestle pay is flat by tier, x coin boost (arm-ladder part 2, v3954)
 - **Decision:** every win 100 + 10 x ceil(rung/5); first win 10x; legend first win 20x; story bosses keep their story coins; all x BoostService.Coins. Room plates: flat dark panel + side tab + state + power bar.
 - **Reason:** the money session removed lift cash, so arm wins carry the economy; owner ref Silver's "Rookie Rico" plates.

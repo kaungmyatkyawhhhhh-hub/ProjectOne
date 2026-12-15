@@ -88,3 +88,62 @@ Each player sees **their own** next two opponents standing at the ARM WRESTLING 
 - The room opponents stand still (no idle animation), with the default face. Legends have no special physiques yet: they wait for the body session's boss presets (AESTHETIC / QUIET BULK / GOLDEN OAK / MASS / IRON WHEELER).
 - No new wall boards. The room already has MOST WINS and WIN STREAK boards (map session).
 - Not Play-tested (owner rule).
+
+
+## Part 3 (v3964, 15 Dec): mechanics plan items 7–8 (owner approved)
+**Opponent styles** (Config.ArmLadder `Styles`, `StyleFactor`). Each style averages about a normal push, so power still means the same; only the shape changes.
+
+| Style | His push | How to beat him |
+|---|---|---|
+| BEGINNER (★1–2) | slow and steady (×0.8) | anything works |
+| SPEED | ×1.3 for 4 s, then ×0.85 | hold on, he tires |
+| ENDURANCE | starts ×0.75, +5% a second | pin him early |
+| TECHNICIAN | pulses ×1.45 / ×0.6 on a changing beat | push in his soft beats |
+| POWER | ×0.6 with a ×2.4 SHOVE every ~1.8 s | hit circles between shoves |
+
+The regulars cycle through the last four styles. Story bosses keep their own story tug.
+
+**Legend phases (the tier capstones):**
+1. Power style.
+2. When you first reach the pin zone: SECOND WIND. He shoves the bar 0.3 back and switches to technician ×1.1.
+3. From 9 s: LAST STAND, power ×1.2.
+
+Both phase changes pop a red word in the middle of the screen.
+
+**Rival lines:** a short line under the bar at GO, when you win and when you lose (SocialClient's "Line" event, about 2.6 s). There are 1–2 lines per style.
+
+**Tier clear:** the first time all 10 rungs of a tier are beaten, that win pays a bonus of the tier's every-win coins × 15 (1,650 … 3,000), × coin boost. It's saved in `stats.armTierClears`.
+- Honest gap: if the story boss is the tier's LAST rung you beat, the bonus only comes with the next ladder first win in that tier. There may be none, because the story flow pays the boss.
+
+**Fairness:**
+- **Taps:** they count ×0.6, at most 9 a second (was 12, which an autoclicker always hits).
+- **Circles:** PERFECT = 4.5 taps (was 4). The server judges every circle from its own clock minus the player's round trip (PERFECT within 0.17 s, GOOD within 0.35 s), and the client's grade can only lower it, so a faked "perfect" does nothing.
+- **First 3 s:** ladder matches hold the bar at ±0.9, so nobody gets pinned in the opening seconds.
+- **Sim (15 Dec), all styles:**
+  - at 0.75–0.9× power, 6 taps/s + perfect circles wins;
+  - at even power, tapping alone loses;
+  - at 0.6× power, he's too strong unless you tap 9/s and hit every circle perfectly.
+- **No more fake win %.** The window and the plates show a MATCH-UP word from power vs power (`ArmLadder.Odds`):
+  - EASY "YOU'RE STRONGER" (1.25×+);
+  - EVEN "TIMING DECIDES" (0.9×+);
+  - HARD "NEEDS PERFECT TIMING" (0.72×+);
+  - BRUTAL "TOO STRONG · TRAIN FIRST".
+- **PvP divisions** (`ArmLadder.Division`, named after the tiers: ROOKIE / DAY ONE … TABLE KINGS):
+  - shown on the PLAYERS list and on your card;
+  - FIND MATCH only picks your division or the next one;
+  - direct challenges still go to anyone.
+- **Streak anti-farm:** the streak only grows against someone at ≥ 0.7× your power and, in PvP, not the same player again within 30 min. Otherwise it holds, with a "STREAK HELD" line. Wins and coins still count.
+
+**Window:**
+- Silver's style (Silver.SkinModal + Skin tiles + Silver buttons/bar, Titillium, names in caps).
+- The mechanics row is now STYLE / HOW TO BEAT HIM / PIN ZONE.
+- Rewards now show TIER CLEAR instead of TRAINS.
+- The PLAYERS tab has `lock = "ArmWrestle/PvP"` for the unlock-pacing session.
+- Checked in Edit with the preview harness (PC); the preview's header is a stand-in, since SkinModal draws the real one in game.
+
+**Not done:**
+- Silver has no toggle yet, so the TAKE CHALLENGES toggle is still Kit.Toggle.
+- Incoming challenge popups while PvP is locked belong in ProfileClient (told the unlock session).
+- Nothing is Play-tested. The owner should test every style, a legend's 3 phases, a faked/late circle, the streak hold, and FIND MATCH with 2 players.
+
+Backups: ServerStorage.ArmLadder_Before15Dec_part3.
