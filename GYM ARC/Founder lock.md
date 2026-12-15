@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: money-system part 9 (P2 store consolidation: retire 2 bundle passes + gifts, Whey/BCAA/Mass Gainer, Power Hour; Store featured passes; VIP copy; SetPay on Config.Intensity; ~25 min) | Since: 2026-12-15 14:12 UTC | Status: WORKING
 Holder: mech-review A (head look; Config.Intensity; MachineService intensity + active-rep judge + 60 s pump attr; Shared.UI.ActiveRep + MachineClient hooks; PowerRing perfect off; ~25 min) | Since: 2026-12-15 14:00 UTC | Status: DONE (v4071: head look, intensity server, active-rep judge, 60 s pump look)
 Holder: arm-ladder part 6 (mechanics review: loss tips, rematch prompt, visible opponent push, next-up readiness + ARM WRESTLING HALL wiring: legends on stage, In use text, hall NPCs; ArmWrestleService, ArmLadderClient, ArmLadderNpcClient, SocialClient arm part; ~20 min) | Since: 2026-12-15 13:54 UTC | Status: DONE (saved v4067; Edit, 10 scripts parse, + PartnerService/PartnerClient/PartnerPanel, crew weekly goal; not published)
 Holder: unlock-pacing part 5 (mechanics review: daily workout + weekly goal, trainer focus, gene specs, goal card line; ~40 min) | Since: 2026-12-15 13:47 UTC | Status: DONE (saved v4065; Edit, Test* clear, 8 scripts parse, Trainers/DailyQuests/Story/Guides/Gains require; not Play-tested, not published; backup ServerStorage.MechReview_Before15Dec) | lock free
