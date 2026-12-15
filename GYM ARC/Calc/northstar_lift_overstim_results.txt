@@ -1,0 +1,2 @@
+v1 {'overload_s_per_set_median': 2.5, 'overload_s_per_set_age5_6_worst': 7.6, 'max_flashes_in_1s': 5, 'flash_fail': True, 'max_stings_in_2s': 3, 'noise_fail': False}
+v2 {'overload_s_per_set_median': 0.0, 'overload_s_per_set_age5_6_worst': 0.8, 'max_flashes_in_1s': 2, 'flash_fail': False, 'max_stings_in_2s': 3, 'noise_fail': False}

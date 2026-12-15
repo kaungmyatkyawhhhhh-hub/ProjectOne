@@ -6120,3 +6120,5 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Reason:** owner: "i think create crew should be with robux" / "north star shouldnt be cosmetic only, i thought auras and accessories are suppose to give perks?". These override the ChatGPT review.
 - **Where:** Config.Monetization, Config.Limiteds, Config.Auras, OfferClient, CrewService (comment).
 - **Don't:** make auras or limited accessories cosmetic-only, or make crew create free, unless the owner asks.
+
+- 2026-12-15 North Star lift VFX v2 (owner: overstimulating, bad quality): 3 layers only (idle / 0.25 s gold floor ring per rep that builds over the set / 0.7 s release with ice sigil at set end + crit); no compass/serpent/wings on reps, no idle auto-burst. v4045. Blind 6.5/10; next = own 8-point star texture. Note: [[2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)]]

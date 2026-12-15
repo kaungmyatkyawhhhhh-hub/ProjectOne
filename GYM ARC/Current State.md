@@ -404,3 +404,5 @@ Christmas update is LIVE. **Founder mode (owner away from 5 Dec):** Claude runs 
 - 15 Dec, v3921: player height cap 6'6" (owner: "our height cap should be 6'6" and not 7'0""). GrowthSpurts.MaxHeightInches 84 -> 78; the 25 spurt heights are re-spread 4'0" -> 6'6" (49..78, about +1.2 in each); requiredLevel and bonus unchanged. Also the leaderboard's seed Tallest is 78 and the admin text says 25 = 6'6". Backups: ServerStorage.Height66_Before15Dec. Saves above 78 clamp on load through GetHeight. Bosses stay under 6'0", Coach Dex 7'0". Not Play-tested.
 - 2026-12-15: Silver's guide lighting build: see Progress/2026-12-15 Silver's guide build (lighting).md (saved v3924; Studio closed mid-test, check restore list)
 - 2026-12-15: Silver's mood pass v3931 (dark concrete walkways, warm bay lamps reaching the floor, cool dim fill, no indoor sky light): Progress/2026-12-15 Silver's guide build (lighting).md
+
+- 2026-12-15 v4045: North Star lifting VFX cut to 3 layers (see North Star lift VFX v2 note). Not published, not Play-tested.
