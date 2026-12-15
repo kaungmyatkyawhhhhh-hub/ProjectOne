@@ -170,13 +170,21 @@ local function spawnOne()
 	prompt.MaxActivationDistance = 7
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = model.PrimaryPart
+	-- (15 Dec) bend down while holding (PoseController on every client blends Pose = "ChoreBend")
+	local function setPose(player, on)
+		local char = player and player.Character
+		if char then char:SetAttribute("Pose", if on then "ChoreBend" else "") end
+	end
+	prompt.PromptButtonHoldBegan:Connect(function(player) setPose(player, true) end)
+	prompt.PromptButtonHoldEnded:Connect(function(player) setPose(player, false) end)
 	local claimed = false
 	Guard.OnTriggered(prompt, function(player)
+		task.delay(0.15, setPose, player, false)
 		if claimed or not PlayerData.Get(player) or not canClaim(player) then return end
 		claimed = true
 		local coins = math.floor(kind.coins * boost(player) + 0.5)
 		PlayerData.AddCoins(player, coins, "Gameplay:Chores")
-		Remotes.PlayerEvent:FireClient(player, "Reracked", { coins = coins, kind = kind.id, text = kind.done })
+		Remotes.PlayerEvent:FireClient(player, "Reracked", { coins = coins, kind = kind.id, text = kind.done, pos = model:GetPivot().Position })
 		GameEvents.Fire("Chore", player, 1, { kind = kind.id })
 		live[model] = nil
 		model:Destroy()

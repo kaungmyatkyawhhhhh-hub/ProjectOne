@@ -36,7 +36,9 @@ Owner: lifting pays no cash; money comes from chores, daily quests, arm wins and
 7. **Coin packs** are fixed amounts (3K / 15K / 45K / 150K; Starter 10K, Premium 50K). The `coinRate` inflation bug is gone with them. Revenue sim p50 $54 -> $60 (noise), `Calc/money_rev_results.txt`.
 8. Saves: nothing taken away. Rich old saves keep their coins (they already own most things).
 
-Not done yet: clean animation (only the hold ring), a quest-giver NPC, MOST WINS daily prizes, a PR quest/event, full Silver restyle of the shop, bar capacities (lifting session).
+Part 2 (v3984): clean pose + pop, Riley the quest giver at (-8, -8) facing the spawn, MOST WINS daily prizes (fair wins only), PrRewards.OnPR (500 first PR, 250 after, 10/day; lifting session calls it, then sets DailyQuests.PrLive), heavy plates 210K-780K, first bar 600 (onboarding session).
+
+Riley layout: zone front hall | Riley (quest NPC, clone of Kira's look) | (-8, -8) | floor 0.15 | faces the spawn (0, -14), Y -45 | 5.9 tall | open floor left of the spawn, off the spawn-to-Coach-Dex line, 28 studs from the nearest prompt. MapAudit: clean.
 
 ## Old v1 fix (dropped)
 See Decisions "15 Dec MONEY SYSTEM". Short:
