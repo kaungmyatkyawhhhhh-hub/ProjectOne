@@ -59,3 +59,11 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Asset ids: 133073160677782, 106984407547216, 92713660461583, 111191371652124.
   - The old ids are in each Decal's OldTexture attribute. Ids 2-4 were still in moderation review at save time.
 - **Keep the EntranceGantry** (Gym.Facility.ArmRoom.EntranceGantry) at the arena entrance. ArmLadderNpcClient reads its position at runtime to pick the 2 hall tables nearest the entrance for ladder opponents (arm-ladder commit 3d6b6ecf7).
+- **Powerlifters-style arena + leftovers (v4126)**, owner: "arm wrestling place and lighting should look like powerlifters". Reference: `Research/2026-12-14 Power Lifters arm wrestling/aw_sheet.jpg` (red walls, black-gold leaderboard wall behind the tables, gold neon sign, warm spots, plants).
+  - The FeatureWall (marble wall with the MOST WINS / WIN STREAK boards and the Item15 posters on its back) moved from the old room to the arena's west side at (-43.3, -107). The boards face the tables.
+  - The table columns moved to x -36.3 / -26.9 / -17.5.
+  - The back and east hall walls are now red brick (#86302A on GA_DarkBrick; old colours are in `LV15OldColor`). A new red brick wall plus a wood wainscot sits inside the Members east glass (Hall15Dec.ArenaWestWall15Dec).
+  - `Hall15Dec.ArenaLights15Dec`: a warm spotlight over each table and the stage, 4 warm wash lights, and a gold wash on the boards. GoldGlow15Dec PointLight on the gantry neon.
+  - Plants moved into the arena. The old room's hanging ARENA sign now says RECOVERY, and its wall bars stand at the facade.
+  - Treadmills: the 2 Starter treadmills were repainted to the Pro (black/gold) look, part by part. Backups are in Backup_Levels15Dec.Treadmill_preRepaint*.
+  - Lighting session to do: re-bake the graphics-1 FloorLight tiles f16_0_0 / f16_1_0 (old wall shadow strips) and the arena tiles.
