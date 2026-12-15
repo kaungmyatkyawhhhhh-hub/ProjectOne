@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: money-system part 4 (ChatGPT re-rate: NEW Milestones coins service + Config.Milestones, paid-random safeguards: no near-miss aura colours, keep-old-gene, odds open by default, CoinOffer off; ~25 min) | Since: 2026-12-15 05:57 UTC | Status: WORKING
 Holder: simplify-inventory part 8 (money review: Store in 4 tabs Passes/Cosmetics/Boosts/Bundles, gift only on the product page, no too-heavy offer card; StoreClient + OfferClient + Config.UI 1 line; ~30 min) | Since: 2026-12-15 05:32 UTC | Status: DONE | Saved v4020 (Store 4 tabs, link cards, gift only on product page, too-heavy card off) | lock free
 Holder: free-plates (GymAssets.PlateMeshes/PlatePrints bumper_5/10/25/35/45/100 new meshes + SAs; world Plate5..45 rack plates ApplyMesh; PlateLook.Thickness thinner 35/25/10) | Since: 2026-12-15 05:28 UTC | Status: DONE (saved v4018: bumper_5/10/25/35/45/100 = new realistic free set (Art/Plates/free), 182 world rack plates swapped, PlateLook.FreeThin 35/25/10; old meshes+prints in ServerStorage.FreePlates_Before15Dec)
 Holder: arm-ladder part 5 (money review: ranked PvP = FIND MATCH with equal strength, MOST WINS only ranked PvP + fair NPC wins, no coin boost on PvP; ArmWrestleService only, ~10 min) | Since: 2026-12-15 05:27 UTC | Status: DONE | Saved v4015, Edit, Test* clear, ArmWrestleService + ArmLadderClient compile, not published | lock free
