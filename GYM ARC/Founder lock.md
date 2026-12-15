@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: simplify-inventory part 9 (delete leftover Silver style module ServerStorage.Shared.UI.Silver; ~5 min) | Since: 2026-12-15 11:50 UTC | Status: DONE | Saved v4041 (ServerStorage.Shared.UI.Silver x2 deleted, backups OldUI_Backup_15Dec.Silver_Deleted15Dec_1/2) | lock free
-Holder: north-star-lift (North Star lifting VFX to 3 layers: LiftKits.NorthStar, LiftFX kit Finish hook, NorthStarFX trims; ~40 min) | Since: 2026-12-15 UTC | Status: QUEUED (after secret-ranks / r16 / map / inventory)
+Holder: north-star-lift (North Star lifting VFX to 3 layers: LiftKits.NorthStar, LiftFX kit Finish hook, NorthStarFX trims; ~40 min) | Since: 2026-12-15 11:52 UTC | Status: WORKING
 Holder: secret-ranks part 2 (reachable thresholds + escalating look: LiftRanks, NameplateClient, LiftRankClient) | Since: 2026-12-15 11:46 UTC | Status: DONE (saved v4039; lock free)
 Holder: r16 muscle bodies (upload 7 stage glbs + maps, rebuild ReplicatedStorage.BodyStagesR15 GS0-GS25 from the 7 r16 stages via ClaudeTools.BodyR16Builder; backup ServerStorage.BodyStagesR15_Before15Dec; ~60 min) | Since: 2026-12-15 11:35 UTC | Status: PAUSED 11:46 UTC (Blender re-export running; nothing swapped: ReplicatedStorage.BodyStagesR16 S1/S2/S7 test rigs + ServerStorage.BodyStagesR15_Before15Dec backup + ClaudeTools.BodyR16Builder are in the place, game unchanged) | lock free
 Holder: money-system part 7 (owner: Create Crew back to Robux; North Star keeps its perks for new buyers; Config.Monetization/Limiteds + OfferClient text; ~10 min) | Since: 2026-12-15 11:21 UTC | Status: DONE (saved v4032, Edit, Test* clear, compiles)
