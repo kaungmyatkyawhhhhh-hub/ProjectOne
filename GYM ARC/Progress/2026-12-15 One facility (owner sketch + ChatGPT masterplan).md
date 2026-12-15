@@ -222,3 +222,25 @@ Peer brief from the owner's Powerlifters screenshots (refs 39-42), finished to t
   - the arm-wrestle NPC ladder (a system, not map work);
   - a lighting pass on the new sign and screens (lighting session).
 - `RestoreTemplates` still errors on StageMeshBackup (reported, not fixed).
+
+## Arm-wrestling room, part 2: gold neon on black marble, win boards (v3942, 15 Dec)
+This follows the peer's description of the owner's further Powerlifters shots (no image files were saved): a huge gold neon sign on black marble with gold veins, and MOST WINS / WIN STREAK boards. Finished in Silver's style: muted warm gold, glossy black.
+- **Kit:** `Art/ArmRoom/build_neon_marble.py` builds:
+  - NeonLetters: Bahnschrift "ARM / WRESTLING" channel letters, Neon face #8A6634 over brushed-gold returns;
+  - MarbleFascia: 20.6 × 6.6;
+  - MarbleWall: 14 × 9;
+  - 1,868 tris in total, asset 136425420919334.
+  - The black stone is SmoothPlastic #111113: Roblox's own Marble material drew a busy white crackle. The veins are gold Metal strips laid in loose diagonals.
+  - Vein faces must wind outward (-Y on the front) or they only show from behind; the first upload had this bug.
+- **Gate:** the marble fascia sits on the gantry, with the neon letters and a warm SurfaceLight (#FFC978, range 14) washing the floor in front.
+  - The old boxed sign is in `ServerStorage.ArmRoom_SignBefore15Dec`.
+- **Feature wall:** on the room's south edge (x -123 to -109, z -2.35), facing into the room, with two LeaderboardPanel clones (×1.45, pps 48) under gold plaques:
+  - MOST WINS (board ArmWins);
+  - WIN STREAK (new board ArmStreak).
+- **New stat:**
+  - ArmWrestleService counts `stats.armStreak` up on each win, resets it to 0 on a loss (a draw keeps it), and keeps the best in `stats.armBestStreak`. Both are added to the DataTemplate.
+  - Config/Leaderboards has the board `ArmStreak` ("Win streak", "N in a row"), and LeaderboardService ranks armBestStreak.
+  - Backups of the 4 scripts are in `ServerStorage.ArmStreak_Before15Dec`.
+  - All 4 compile; not play-tested (the owner asked for no playtests).
+  - The board fills as players win in a row; it starts empty.
+- The walnut floor is darkened to #3A281C to sit with the lighting session's dark concrete.

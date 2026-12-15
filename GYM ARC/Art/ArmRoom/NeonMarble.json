@@ -1,0 +1,23 @@
+{
+ "step": 30,
+ "props": [
+  "NeonLetters",
+  "MarbleFascia",
+  "MarbleWall"
+ ],
+ "tris": {
+  "NeonLetters": 1448,
+  "MarbleFascia": 176,
+  "MarbleWall": 244
+ },
+ "palette": {
+  "Marble": "#141416",
+  "Vein": "#B8924A",
+  "GoldSide": "#8C6A2C",
+  "Neon": "#F2C46A",
+  "Cap": "#C9A04E",
+  "Ref": "#FF00FF"
+ },
+ "text_w": 15.081356048583984,
+ "text_h": 5.325908303260803
+}
