@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: arm-wrestle ladder = 50 opponents, 5 tiers, story boss ★9 + legend ★10 (arm-ladder, v3950)
+- **Decision:** Config.ArmLadder is 50 rungs in 5 tiers of 10: 8 regulars, the tier's story boss at ★9 (Benny ★3), a legend homage at ★10 (ZAZZ, SAM SULKY, ARNIE STRONGEGGER, RONNIE COLDMAN, BARRY WHEELZ last). Fixed coins: every win 15+3×rung, first win 200×1.085^(rung-1) (legend ×4). Progress in stats.armLadderV2 + stats.armLegends; old stats.armLadder mapped by Growth Spurt (+1 step). The ARM WRESTLING window (ArmLadderClient) replaces the small table picker; PLAYERS tab challenges go through ProfileService.SendArmChallenge (the profile card's ACCEPT popup). Each player's next 2 opponents stand at the arm room's tables (client-only, ArmLadderNpcClient).
+- **Reason:** owner 15 Dec "also make the arm wrestle ladder like powerlifters"; legends from the owner's gym-bro boss idea; every-win coins stay under the training rate so the ladder isn't a farm.
+- **Where:** RS.Shared.Config.ArmLadder; Server.ArmWrestleService (ladder wins, legends, armLosses, Remotes.ArmLadder, Challenge seats the other player at your table); Server.ProfileService (SendArmChallenge); StarterPlayerScripts ArmLadderClient (new), ArmLadderNpcClient (new), SocialClient (small picker hidden for the ladder). Backup: ServerStorage.ArmLadder50_Before15Dec. Preview tool: ServerStorage.Tools.ArmLadderPreview.
+- **Checked:** all 6 scripts compile; window drawn in Edit from its own code at PC and 844x390; room opponents placed in Edit (NpcService looks) and removed. Not Play-tested.
+- **Don't:** give legends away in migration (they're new content); make FIND MATCH claim "any server" until cross-server matchmaking exists; use Powerlifters' opponent names.
+
 ## 15 Dec 2026: the building exterior follows ChatGPT's flagship spec (one-main-gym, v3917)
 - Owner: the exterior was "a flat black box". ChatGPT's spec sets the look: architectural concrete pilasters, glass bays, dark standing-seam upper cladding, a raised entrance crown at x -22..22, and a parapet roof with equipment.
 - One roof height everywhere (top y 30.6) instead of ChatGPT's 29.5/30 split, so the parapet is one clean line.
