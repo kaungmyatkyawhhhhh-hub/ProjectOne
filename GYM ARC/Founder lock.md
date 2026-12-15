@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: bar-capacity (Config.Bars capacity per lift: 1,000/2,500/5,000/10,000/18,000 LB; PlateLook.Fits adds the load cap; InventoryClient/NextGoalClient bar card text; no map) | Since: 2026-12-15 UTC | Status: QUEUED (after simplify-inventory + money-system)
 Holder: bar-redesign swap (6 modelled bar glbs uploaded; PlateClient bar/sleeve/collar/cap/clamp drawing swaps to the meshes; Bar parts hidden; no map, no other scripts) | Since: 2026-12-15 03:03 UTC | Status: DONE (saved v3966: GymAssets.BarMeshes T1-T6 + Shared.BarMesh + PlateClient mesh bars; backup ServerStorage.BarMesh_Before15Dec)
 Holder: simplify-inventory part 4 (LOADLINE look: new Shared.UI.Loadline, Theme/Kit/UIFonts lever swap Silver->Loadline, InvCards + InventoryClient on Loadline, Silver becomes a warning shim; ~15 min) | Since: 2026-12-15 03:03 UTC | Status: QUEUED
 Holder: money-system part 2 (clean anim + sound/pop, quest-giver NPC + Silver quest window, MOST WINS daily prizes, PR payout hook; NEW ChoreFx/PrRewards/ArmDailyPrizes modules, DailyQuests/DailyService/DailyClient, ChoreService; not ArmWrestleService) | Since: 2026-12-15 02:58 UTC | Status: QUEUED (after bar-redesign, unlock-pacing)
