@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: free-plates (GymAssets.PlateMeshes/PlatePrints bumper_5/10/25/35/45/100 new meshes + SAs; world Plate5..45 rack plates ApplyMesh; PlateLook.Thickness thinner 35/25/10) | Since: 2026-12-15 05:28 UTC | Status: WORKING
+Holder: free-plates (GymAssets.PlateMeshes/PlatePrints bumper_5/10/25/35/45/100 new meshes + SAs; world Plate5..45 rack plates ApplyMesh; PlateLook.Thickness thinner 35/25/10) | Since: 2026-12-15 05:28 UTC | Status: DONE (saved v4018: bumper_5/10/25/35/45/100 = new realistic free set (Art/Plates/free), 182 world rack plates swapped, PlateLook.FreeThin 35/25/10; old meshes+prints in ServerStorage.FreePlates_Before15Dec)
 Holder: arm-ladder part 5 (money review: ranked PvP = FIND MATCH with equal strength, MOST WINS only ranked PvP + fair NPC wins, no coin boost on PvP; ArmWrestleService only, ~10 min) | Since: 2026-12-15 05:27 UTC | Status: DONE | Saved v4015, Edit, Test* clear, ArmWrestleService + ArmLadderClient compile, not published | lock free
 Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 05:26 UTC | Status: QUEUED (after simplify-inventory part 7)
 Holder: simplify-inventory part 7 (IRON CULTURE motion from ChatGPT spec: Loadline/InvCards/InventoryClient; ~30 min) | Since: 2026-12-15 05:38 UTC | Status: DONE | Saved v4013, Edit, Test* clear, Loadline/InvCards/InventoryClient/Theme/Kit/ArmLadderClient compile, every motion called once in an Edit preview (no errors, tweens move), preview removed, not Play-tested, not published | lock free
