@@ -1,0 +1,38 @@
+== before
+spend_robux    p10       10,780  p50       18,070  p90       28,260
+usd            p10           34  p50           54  p90           82
+payer_rate     p10        0.33%  p50        0.48%  p90        0.64%
+arppu          p10           75  p50          119  p90          167
+spend by offer (p50 Robux):
+  Starter Pack                2,900
+  Auto Rep                    7,470
+  VIP                         2,990
+  2x Coins                    1,490
+  Coins Small                   500
+  Coins Medium                  990
+  Coins Large                     0
+  Coins Huge                      0
+== after
+spend_robux    p10       10,820  p50       20,190  p90       30,440
+usd            p10           34  p50           60  p90           88
+payer_rate     p10        0.36%  p50        0.52%  p90        0.70%
+arppu          p10           77  p50          119  p90          164
+spend by offer (p50 Robux):
+  Starter Pack                2,900
+  Auto Rep                    4,980
+  VIP                         2,990
+  2x Coins                    2,980
+  Coins Small                   750
+  Coins Medium                1,980
+  Coins Large                     0
+  Coins Huge                      0
+price sweep: Coins Large (value 0.62, impulse 0.026)
+      62 R$  ->  total USD p50         56
+     124 R$  ->  total USD p50         56
+     187 R$  ->  total USD p50         57
+     249 R$  ->  total USD p50         58
+     311 R$  ->  total USD p50         57
+     374 R$  ->  total USD p50         58
+     498 R$  ->  total USD p50         57
+     747 R$  ->  total USD p50         57
+best: 374 R$ (only as good as the wtp/value inputs: confirm with a Roblox price test)

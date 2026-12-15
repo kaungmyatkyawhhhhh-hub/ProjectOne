@@ -5959,3 +5959,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Wordmark (Ready/OnReady), NameplateClient, LiftRankClient, GoalBoardsClient.
 - **Checked:** compiles in Edit; every one of the 11 names maps to art. Not Play-tested.
 - **Don't:** hide the letters before the picture has loaded (a blank rank if moderation is slow or rejects it); add the crest, glow or shine over the picture.
+
+## Money v2: chores + quests, no rep cash (15 Dec, v3958)
+- **Decision:** reps pay no coins (`Economy.RepCoins=false`). Coins come from chores (ChoreService), 4 daily quests one per slot (flat coins + a boost item), arm wins and events. Flat prices, all cash items in Coach Dex, coin packs fixed amounts, gene roll max 10 a week.
+- **Reason:** owner: "in their game, u dont get money from lifting and instead u get money from cleaning puddles, collecting trash and doing quests" + "their shop is so simple". Rep cash plus stage scaling had inflated saves to 100B coins; packs scaled with an inflatable `coinRate`.
+- **Where:** Config.Economy (RepCoins, Chores), MachineService, ChoreService + ServerStorage.ChoreProps, Config.DailyQuests (Slots), DailyService, DailyClient, RetentionClient, Config.PumpShop/Bars/PlateTiers/DNA/Monetization, ActionService (DNA cap), Main. Backups ServerStorage.Money_Before15Dec. [[Progress/2026-12-15 Money system audit]], Calc/money_v2_pacing.py.
+- **Checked:** every changed script compiles in Edit; quest picks give 4 slots with the right pay. Not Play-tested (chore spawning, prompts, toasts unseen).
+- **Don't:** turn rep coins back on or scale quest pay with stage (inflation returns); make coin packs depend on a rate again; spawn chores on walkways or let the client say what it cleaned.

@@ -1,0 +1,44 @@
+GS  start_min  rate/min  dailyQuest(600)  min-of-income  bonus(2500) min
+ 0         0        55          600       10.9       2500   45.5
+ 3        12        85          913       10.8       3802   44.9
+ 6        27       131         1388       10.6       5783   44.3
+10       137       232         2427       10.4      10114   43.5
+15       412       478         4882       10.2      20343   42.6
+20       907       982         9820       10.0      40916   41.7
+25      1707      2018        19751        9.8      82297   40.8
+
+no dailies:
+    0.6 h (GS6)  bar POWER
+    4.0 h (GS12)  bar BLACK IRON
+    8.1 h (GS16)  plate 120
+   11.1 h (GS18)  bar TITAN
+   14.3 h (GS19)  plate 140
+   18.1 h (GS21)  plate 160
+   22.5 h (GS22)  bar JUGGERNAUT
+   26.1 h (GS24)  plate 180
+   29.7 h (GS25)  gear ELITE belt
+   33.0 h (GS25)  gear ELITE wraps
+   37.2 h (GS25)  plate 200
+   43.5 h (GS25)  plate 220
+   52.9 h (GS25)  plate 240
+   66.2 h (GS25)  gear CHAMPION belt
+   79.4 h (GS25)  gear CHAMPION wraps
+  longest gap between buys: 13.2 h
+
++ daily quests 4+bonus each 2h of play:
+    0.6 h (GS6)  bar POWER
+    3.0 h (GS11)  bar BLACK IRON
+    6.0 h (GS14)  plate 120
+    8.0 h (GS15)  bar TITAN
+   10.6 h (GS17)  plate 140
+   14.0 h (GS19)  plate 160
+   17.2 h (GS20)  bar JUGGERNAUT
+   20.0 h (GS22)  plate 180
+   23.1 h (GS23)  gear ELITE belt
+   26.0 h (GS24)  gear ELITE wraps
+   28.2 h (GS24)  plate 200
+   32.0 h (GS25)  plate 220
+   38.0 h (GS25)  plate 240
+   46.0 h (GS25)  gear CHAMPION belt
+   54.0 h (GS25)  gear CHAMPION wraps
+  longest gap between buys: 8.0 h

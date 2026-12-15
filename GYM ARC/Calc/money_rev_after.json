@@ -1,0 +1,87 @@
+{
+ "days": 30,
+ "new_players_per_day": 1100,
+ "retention": {
+  "d1": 0.2,
+  "d7": 0.06,
+  "d30": 0.02
+ },
+ "minutes_per_day_active": 28,
+ "premium_share": 0.12,
+ "premium_robux_per_premium_minute": 0.005,
+ "us_adult_share_of_spend": 0.1,
+ "devex_usd": 0.0038,
+ "devex_usd_us_adult": 0.0054,
+ "creator_share": 0.7,
+ "payer_potential": 0.012,
+ "wtp_median": 300,
+ "wtp_sigma": 1.2,
+ "runs": 200,
+ "seed": 1,
+ "offers": [
+  {
+   "name": "Starter Pack",
+   "kind": "product_once",
+   "price": 29,
+   "value": 2.0,
+   "impulse": 0.15,
+   "seen_from_day": 0
+  },
+  {
+   "name": "Auto Rep",
+   "kind": "pass",
+   "price": 249,
+   "value": 1.6,
+   "impulse": 0.05,
+   "seen_from_day": 0
+  },
+  {
+   "name": "VIP",
+   "kind": "pass",
+   "price": 299,
+   "value": 1.4,
+   "impulse": 0.03,
+   "seen_from_day": 0
+  },
+  {
+   "name": "2x Coins",
+   "kind": "pass",
+   "price": 149,
+   "value": 1.2,
+   "impulse": 0.035,
+   "seen_from_day": 0
+  },
+  {
+   "name": "Coins Small",
+   "kind": "product_repeat",
+   "price": 25,
+   "value": 0.5,
+   "impulse": 0.039,
+   "seen_from_day": 0
+  },
+  {
+   "name": "Coins Medium",
+   "kind": "product_repeat",
+   "price": 99,
+   "value": 0.56,
+   "impulse": 0.039,
+   "seen_from_day": 0
+  },
+  {
+   "name": "Coins Large",
+   "kind": "product_repeat",
+   "price": 249,
+   "value": 0.62,
+   "impulse": 0.026,
+   "seen_from_day": 1
+  },
+  {
+   "name": "Coins Huge",
+   "kind": "product_repeat",
+   "price": 699,
+   "value": 0.69,
+   "impulse": 0.013,
+   "seen_from_day": 2
+  }
+ ]
+}
