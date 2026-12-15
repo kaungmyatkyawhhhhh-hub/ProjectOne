@@ -6153,3 +6153,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - pay per rep;
   - remove the auto-rep half or the daily half-pay (AFK farm);
   - raise PerRep without re-running the sim.
+
+## Mechanics review 2: workout contracts, trainer focus, gene types, goal card (15 Dec, v4065)
+- **Decision:** daily quests + 20-min extras = the DAILY WORKOUT (auto-pays, nothing to claim) + a WEEKLY STRENGTH GOAL (lift total +12%, 10k coins + supplements + DNA, from GS4); trainers get a focus (x3 EXP on 2 groups or Recovery = regen); genes get POWER / ENDURANCE / HYPERTROPHY perks on top of their old multipliers; the goal card shows next boss / rank / body step.
+- **Reason:** ChatGPT whole-game mechanics review 2 (cut/merge: one contract system with three timescales; trainers = exercise specialisation; genetics = specialisation, not interchangeable flat %); owner: do the review changes, keep every owned item and its perks.
+- **Where:** Config.DailyQuests, Server.DailyService, DailyClient, Config.Guides; Config.Trainers, TrainerService, Config.Gains, TrainersPanel, TrainerClient; Config.Genetics, Config.Story, GeneticsClient, ServerScriptService.GeneSpecRegen; NextGoalClient. Backup ServerStorage.MechReview_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
+- **Checked:** all scripts parse; Trainers.Bonus / TotalLines / perk text, weekly targets, Story.PowerOf with a gene, Guides / Gains require in Edit. Not Play-tested, not published.
+- **Don't:** bring back claim buttons; give trainers a flat EXP again; change gene ids (saves keep them); start the weekly goal before GS4.

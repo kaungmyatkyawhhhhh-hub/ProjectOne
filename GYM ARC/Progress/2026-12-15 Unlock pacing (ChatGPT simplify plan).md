@@ -113,3 +113,23 @@ Money v4049: set pay ~370 coins / active min, PR pay 500 then 250, the POWER BAR
 - **The 7-10 min dip:** kid sim (median patience, % still playing at 2/5/7/10/15 min): D3 shipped 100/79/77/38/17; E = money v4049 alone 99/78/76/41/41; **E1 = second ladder win by ~7:50 (the card sends you to the ladder right after the trainer roll) 99/78/76/76/48** (picked); E2 + a tier-2 preview 76/46 and E3 + a body step 76/43 add nothing on top. The payoff in that window is the arm-wrestle wins; the Silver plates are the 12-13 min payoff.
 - Watch in the funnel: whether rungs 4-5 (Mirror Guy, Resolution Ray) are winnable at GS2-3 by ~8 min; if not, the dip comes back (the sim assumes it).
 - All part 2-4 edits checked present in Studio before the save (workout card, Guides part 3, GS levels, FirstSession 15 steps, NextChallengeClient, BEGINNER 90). Not Play-tested (owner rule), not published.
+
+
+## Part 5: mechanics review 2 changes (15 Dec, saved v4065; owner: "do the mechanics review changes")
+Backup ServerStorage.MechReview_Before15Dec. Not Play-tested (owner rule), not published.
+
+**1. Workout contracts, three timescales, one system.**
+- TODAY'S WORKOUT (first session, NextGoalClient, parts 3-4).
+- **DAILY WORKOUT** = the 4 daily goals (one per slot: Lift / Chores / Strength / Compete) + the 20-min BONUS SETS after them. **Nothing to claim any more**: a finished goal pays itself (`DailyQuests.AutoPay`, DailyService.autoPay), then the all-done bonus (3,000 + DNA). Same coins and boost items as before. Window title "Daily workout", HUD pill + side tile "Workout", right-column tracker "Daily workout", toasts "Workout goal done" / "Daily workout done!", Guides lock label "Daily workout". Riley's prompt reads "Daily Workout" and opens it.
+- **WEEKLY STRENGTH GOAL** (`DailyQuests.Weekly`, data.weeklyGoal): raise your lift total (best squat + bench + deadlift) from Monday's total by 12% (at least +40 lb, rounded to 5). Pays itself: 10,000 coins (x coin boosts), 2 Gains + 1 Pump supplement, 1 DNA token. Starts only once the Daily lock is open (GS4), so it never pays in the first session. Shown under the daily bonus and on the tracker when the day is done.
+
+**2. Collections with roles (every owned item keeps its perks).**
+- **Trainers = exercise specialists** (`Trainers.Focus`, `FocusById`): Chest & Arms / Legs & Core / Back & Shoulders / Recovery. A trainer's EXP perk counts x3 on his two groups and 0 on the other four (same six-group average as the old flat EXP); Recovery trainers (Nia, Lou, Carla, Sunny) turn their EXP perk into stamina regen. Coins / progress / stamina perks unchanged. Gains adds `data.trainers.bonus.groupGains[group]` in the same adding as other boosts; the flat trainer EXP source is 0. Panel, roll card and odds lines say "+15% Chest & Arms EXP".
+- **Genetics = specialisation**: every gene is POWER (arm power, Story.PowerOf), ENDURANCE (stamina regen, new Script ServerScriptService.GeneSpecRegen -> BoostService "GeneSpec") or HYPERTROPHY (its group EXP + body, as before); Epic+ are combos, Mythics all three. Same gene ids and the old multipliers stay, the type perk is on top; Hypertrophy-only genes +0.05 on their group. So the migration is identity at equal or better value (no save change). The gene card shows the type and its perks.
+- Supplements unchanged (GAINS / RECOVERY / PUMP).
+
+**3. Goal card**: three lines above GO: Boss <next story boss>, Rank <next rank> <total>/<needed> lb, Body <next height> at Growth Spurt n.
+
+**Kid sim** (first 15 min, median patience, % at 2/5/7/10/15 min): E1 v4051 99/78/76/76/48 -> F (this) 99/80/77/77/48: no harm, as expected (the daily workout opens at GS4, ~14 min; the rest is mid/long-term).
+
+**Watch / follow-ups:** the money session should check the weekly 10,000 coins against its curve; the trainer focus x3 per-group cap is 3x the old flat cap (a team of 3 same-focus trainers stacks one pair of groups); Coach Dex's chain quests are still separate from the workout.
