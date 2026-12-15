@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: clothed-figures part 3 (muscle-group emblems -> avatar-style icons, id swap; ~10 min) | Since: 2026-12-15 16:52 UTC | Status: WORKING
 Holder: money-system part 12 (retired boosts sweep: Run Cards off, Whey/BCAA/Mass Gainer -> live supps, BoostService/ItemService/AddItem filters, RetiredSweep migration; ~25 min) | Since: 2026-12-15 16:14 UTC | Status: DONE (saved v4110, Edit, Test* clear, 85 config modules require OK, all compile, RetiredSweep dry-run on 5 sample saves; backup ServerStorage.Money_Part12_Before15Dec)
 Holder: clothed-figures fix 2 (drop the new tick-ring run card icon, owner banned that style) | Since: 2026-12-15 16:13 UTC | Status: DONE (saved v4108; Edit, RunCards compiles, 0 refs to the dropped id; not Play-tested, not published) | lock free
 Holder: clothed-figures safety (swap shirtless UI images: Show Off pose icons, 6 trainer icons/arts, lopsided run card; ~15 min) | Since: 2026-12-15 16:09 UTC | Status: DONE (saved v4106; Edit, no Test* set, configs compile/require, 0 old ids left; not Play-tested, not published) | lock free
