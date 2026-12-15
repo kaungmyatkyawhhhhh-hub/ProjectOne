@@ -20,7 +20,11 @@ import bpy, bmesh, math, os, sys, json, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = json.load(open(os.path.join(HERE, "build_spec.json")))
+SRC = HERE
+# outputs go outside the vault's git tree while building (other sessions' git commands swap tracked files mid-build);
+# copy them back into the vault when a round is done
+HERE = os.environ.get("BARS_OUT", HERE)
+SPEC = json.load(open(os.path.join(SRC, "build_spec.json")))
 MODE = (sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 1 else "all")
 
 SEG = 32          # round parts (smooth-shaded, so 32 reads round at game distance)
@@ -249,7 +253,8 @@ SLEEVE_X1 = SLEEVE_X0 - SLEEVE_LEN
 
 def build_shaft(tier, coll):
     """Shaft across the whole bar (-3..3): smooth body, mark-ring grooves, shoulders; knurl bands as their own mesh."""
-    knurl = [(-0.225, 0.225), (-2.588, -1.415), (-1.385, -1.265), (-1.235, -1.072), (1.072, 1.235), (1.265, 1.385), (1.415, 2.588)]   # centre + grip bands, split by smooth grip-mark rings at +-1.25 / +-1.40
+    knurl = ([(-0.225, 0.225)] if tier in (2, 4, 5, 6) else []) + [(-2.588, -1.415),   # v5: centre knurl only on the power-style tiers
+              (-1.385, -1.265), (-1.235, -1.072), (1.072, 1.235), (1.265, 1.385), (1.415, 2.588)]   # centre + grip bands, split by smooth grip-mark rings at +-1.25 / +-1.40
     marks = [-2.6, -1.06, 1.06, 2.6]
     r, rk, gw, gd = SHAFT_R, SHAFT_R + 0.002, 0.016, 0.006
     # smooth body profile with grooves; knurl regions are dropped to r - 0.001 under the knurl sleeve mesh
@@ -268,7 +273,18 @@ def build_shaft(tier, coll):
         lathe(bm, [(a, 0.0), (a, r - 0.001), (a + 0.004, rk), (b - 0.004, rk), (b, r - 0.001), (b, 0.0)], SEG)
     p = dict(part(tier, "shaft", "shaft_and_knurl")); p["roughness"] = p["roughness"] + 0.12
     kn = new_obj(f"T{tier}_ShaftKnurl", bm, mat_from(f"T{tier}_knurl", p, "bar_knurl_n", "bar_knurl_ao", 1.0 if tier != 2 else 1.6, "bar_knurl_r"), coll=coll)
-    return [shaft, kn]
+    out = [shaft, kn]
+    # v5 shaft signature (stays visible with plates loaded): coloured rings in the smooth grip-mark gaps, pinstripes by the collars
+    ring_col = {3: part(3, "snap_ring"), 4: part(4, "inner_collar"), 5: part(5, "inner_collar"), 6: {"hex": "#202226", "roughness": 0.35, "metalness": 0.9}}
+    if tier in ring_col:
+        bm = bmesh.new()
+        for xc in (-1.40, -1.25, 1.25, 1.40):
+            add_bm(bm, ring_solid(xc - 0.011, xc + 0.011, r - 0.004, r + 0.0016, 0.0008, SEG))
+        if tier >= 5:
+            for xc in (-2.8, -2.75, 2.75, 2.8):
+                add_bm(bm, ring_solid(xc - 0.007, xc + 0.007, r - 0.004, r + 0.0016, 0.0006, SEG))
+        out.append(new_obj(f"T{tier}_ShaftInlay", bm, mat_from(f"T{tier}_shaftinlay", ring_col[tier]), coll=coll))
+    return out
 
 def collar_generic(H=0.15, seam=True):
     """v2: stepped hub on the lifter side, recessed face, seam groove round the rim, 0.02 bevels, small plate-side hub."""
@@ -343,15 +359,14 @@ def build_collar(tier, coll):
     # inlays
     if tier == 5:   # chevrons engraved round the rim: dark engraved floors sunk into the gold rim
         bm = bmesh.new()
-        n = 24; w = abs(COLLAR_X1 - COLLAR_X0) * 0.7; xm = (COLLAR_X0 + COLLAR_X1) / 2
+        n = 36; w = abs(COLLAR_X1 - COLLAR_X0) * 0.7; xm = (COLLAR_X0 + COLLAR_X1) / 2   # v5: slanted notches (zigzag read as trim)
         for i in range(n):
             a = 2 * math.pi * i / n
-            for side in (-1, 1):
+            for side in (1,):
                 # each chevron arm: a thin box on the rim, angled 40 deg
                 s = bmesh.new(); bmesh.ops.create_cube(s, size=1.0)
-                bmesh.ops.scale(s, vec=(w * 0.62, 0.016, 0.008), verts=s.verts)
-                bmesh.ops.rotate(s, verts=s.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(side * math.radians(40), 3, "Z"))
-                bmesh.ops.translate(s, verts=s.verts, vec=(0, side * w * 0.19, 0))
+                bmesh.ops.scale(s, vec=(w * 1.05, 0.011, 0.008), verts=s.verts)
+                bmesh.ops.rotate(s, verts=s.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(35), 3, "Z"))
                 # local box: X = along the bar, Y = around the rim, Z = radial (sunk 0.002 into the gold rim)
                 m = Matrix.Rotation(a, 4, "X") @ Matrix.Translation((xm, 0, COLLAR_R - 0.0015))
                 add_bm(bm, s, m)
@@ -382,6 +397,7 @@ def build_collar(tier, coll):
                 s_ = bmesh.new(); bmesh.ops.create_cone(s_, cap_ends=True, segments=6, radius1=0.004, radius2=0.004, depth=(p1 - p0).length)
                 d = (p1 - p0).normalized(); m = Matrix.Translation((p0 + p1) / 2) @ d.to_track_quat("Z", "X").to_matrix().to_4x4()
                 add_bm(bm, s_, m)
+        add_bm(bm, ring_solid(COLLAR_X0 - COLLAR_REC - 0.001, COLLAR_X0 - COLLAR_REC + 0.003, 0.233, 0.239, 0, SEG_HI))   # pinstripe
         out.append(new_obj(f"T{tier}_CollarInlay", bm, mat_from(f"T{tier}_gold", part(tier, "laurel_and_inlays")), smooth=False, coll=coll))
     return out
 
@@ -394,16 +410,18 @@ def build_joint(tier, coll):
     return out
 
 def build_sleeve(tier, coll):
-    p = part(tier, "sleeve"); R, x0, x1 = SLEEVE_R, SLEEVE_X0, SLEEVE_X1
+    p = {3: {"hex": "#4A4F57", "roughness": 0.36, "metalness": 0.95}, 4: {"hex": "#989FA9", "roughness": 0.32, "metalness": 1.0}}.get(tier) or part(tier, "sleeve")
+    R, x0, x1 = SLEEVE_R, SLEEVE_X0, SLEEVE_X1
     fl = 0.205   # inner flange (sheet: sleeve's thick inner ring)
     prof = [(x0, 0.10), (x0, fl - 0.008), (x0 - 0.008, fl), (x0 - 0.06, fl), (x0 - 0.068, R + 0.012), (x0 - 0.13, R + 0.012), (x0 - 0.136, R),
             (x1 + 0.066, R), (x1 + 0.06, R + 0.006), (x1 + 0.006, R + 0.006), (x1, R - 0.004), (x1, 0.157), (x1 + 0.014, 0.157), (x1 + 0.014, 0.10)]
     bm = bmesh.new(); lathe(bm, prof + [(x0, 0.10)], SEG)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
-    out = [new_obj(f"T{tier}_Sleeve", bm, mat_from(f"T{tier}_sleeve", p, "bar_groove_n", None, 0.35), coll=coll)]
+    out = [new_obj(f"T{tier}_Sleeve", bm, mat_from(f"T{tier}_sleeve", p, "bar_groove_n", None, 0.15), coll=coll)]
     if tier == 6:
         xa = x0 - 0.42
         bm = ring_solid(xa, xa - 0.022, R - 0.004, R + 0.0025, 0.001, SEG)
+        add_bm(bm, ring_solid(x1 + 0.13, x1 + 0.142, R - 0.004, R + 0.0025, 0.001, SEG))   # v5: second band by the sleeve end
         out.append(new_obj(f"T{tier}_SleeveInlay", bm, mat_from(f"T{tier}_gold", part(tier, "sleeve_gold_inlay")), coll=coll))
     return out
 
@@ -452,8 +470,8 @@ def build_endcap(tier, coll):
     import colorsys
     hx = tone(body)["hex"].lstrip("#"); lum = colorsys.rgb_to_hls(*(int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)))[1]
     # letters must contrast with the cap: gold inlay (5, 6), black enamel on a light cap, light metal on a dark one
-    mp = {"hex": "#E6C27A", "roughness": 0.28, "metalness": 1.0} if tier in (5, 6) else (INFILL if lum > 0.4 else
-         ({"hex": "#E6C27A", "roughness": 0.3, "metalness": 1.0} if tier == 4 else {"hex": "#CFCFC8", "roughness": 0.5, "metalness": 0.0}))   # light paint fill on dark iron
+    mp = {"hex": "#E6C27A", "roughness": 0.4, "metalness": 0.4} if tier in (5, 6) else (INFILL if lum > 0.4 else
+         ({"hex": "#E6C27A", "roughness": 0.4, "metalness": 0.4} if tier == 4 else {"hex": "#CFCFC8", "roughness": 0.5, "metalness": 0.0}))   # light paint fill on dark iron
     out.append(new_obj(f"T{tier}_EndCapInlay" if tier in (5, 6) else f"T{tier}_EndCapMark", bm, mat_from(f"T{tier}_capmark", mp), smooth=False, coll=coll))
     bm = arc_solid(x - 0.004, x, 0.137, 0.151, math.radians(-80), math.radians(260), 40, 0.0012)   # split circlip, gap at the bottom
     for a in (math.radians(-80), math.radians(260)):   # its two eyelet lugs at the gap

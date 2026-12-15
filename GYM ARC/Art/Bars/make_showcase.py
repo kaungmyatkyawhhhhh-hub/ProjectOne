@@ -1,5 +1,5 @@
 from PIL import Image, ImageDraw, ImageFont
-import os, sys; SUF = sys.argv[1] if len(sys.argv) > 1 else ""; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "render"))
+import os, sys; SUF = sys.argv[1] if len(sys.argv) > 1 else ""; os.chdir(os.path.join(os.environ.get("BARS_OUT", os.path.dirname(os.path.abspath(__file__))), "render"))
 f = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 30); fs = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 22)
 names = ["GYM BAR", "POWER BAR", "BLACK IRON BAR", "TITAN BAR", "JUGGERNAUT BAR", "LEGEND BAR"]
 s = Image.new("RGB", (2100, 1320), (18, 18, 20)); d = ImageDraw.Draw(s)

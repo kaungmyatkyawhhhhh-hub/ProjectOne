@@ -1,0 +1,439 @@
+{
+ "T1": {
+  "Shaft": {
+   "hex": "#B8BDC2",
+   "roughness": 0.34,
+   "metalness": 0.92
+  },
+  "ShaftKnurl": {
+   "hex": "#B8BDC2",
+   "roughness": 0.46,
+   "metalness": 0.92
+  },
+  "Collar": {
+   "hex": "#D5DADF",
+   "roughness": 0.26,
+   "metalness": 0.96
+  },
+  "Joint": {
+   "hex": "#7A7F85",
+   "roughness": 0.32,
+   "metalness": 0.92
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.36,
+   "metalness": 0.9
+  },
+  "Sleeve": {
+   "hex": "#E2E6EA",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "EndCap": {
+   "hex": "#D8DDE2",
+   "roughness": 0.38,
+   "metalness": 0.96
+  },
+  "Bushing": {
+   "hex": "#A98A61",
+   "roughness": 0.36,
+   "metalness": 0.9
+  },
+  "EndCapMark": {
+   "hex": "#121316",
+   "roughness": 0.6,
+   "metalness": 0.0
+  },
+  "EndCapRing": {
+   "hex": "#7A7F85",
+   "roughness": 0.32,
+   "metalness": 0.92
+  },
+  "Clip": {
+   "hex": "#1B1C1F",
+   "roughness": 0.55,
+   "metalness": 0.0
+  },
+  "ClipLever": {
+   "hex": "#3A3D43",
+   "roughness": 0.5,
+   "metalness": 0.0
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ },
+ "T2": {
+  "Shaft": {
+   "hex": "#373A3F",
+   "roughness": 0.38,
+   "metalness": 0.9
+  },
+  "ShaftKnurl": {
+   "hex": "#373A3F",
+   "roughness": 0.5,
+   "metalness": 0.9
+  },
+  "Collar": {
+   "hex": "#363A3F",
+   "roughness": 0.35,
+   "metalness": 0.91
+  },
+  "Joint": {
+   "hex": "#6E7378",
+   "roughness": 0.32,
+   "metalness": 0.92
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.36,
+   "metalness": 0.9
+  },
+  "Sleeve": {
+   "hex": "#E5E9ED",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "EndCap": {
+   "hex": "#CFD4D9",
+   "roughness": 0.38,
+   "metalness": 0.97
+  },
+  "Bushing": {
+   "hex": "#A98A61",
+   "roughness": 0.36,
+   "metalness": 0.9
+  },
+  "EndCapMark": {
+   "hex": "#121316",
+   "roughness": 0.6,
+   "metalness": 0.0
+  },
+  "EndCapRing": {
+   "hex": "#6E7378",
+   "roughness": 0.32,
+   "metalness": 0.92
+  },
+  "Clip": {
+   "hex": "#363840",
+   "roughness": 0.38,
+   "metalness": 0.75
+  },
+  "ClipLever": {
+   "hex": "#E5E9ED",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ },
+ "T3": {
+  "Shaft": {
+   "hex": "#39393C",
+   "roughness": 0.56,
+   "metalness": 0.85
+  },
+  "ShaftKnurl": {
+   "hex": "#39393C",
+   "roughness": 0.68,
+   "metalness": 0.85
+  },
+  "ShaftInlay": {
+   "hex": "#5B5E62",
+   "roughness": 0.4,
+   "metalness": 0.89
+  },
+  "Collar": {
+   "hex": "#393A3D",
+   "roughness": 0.62,
+   "metalness": 0.84
+  },
+  "CollarInlay": {
+   "hex": "#5B5E62",
+   "roughness": 0.4,
+   "metalness": 0.89
+  },
+  "Joint": {
+   "hex": "#5B5E62",
+   "roughness": 0.4,
+   "metalness": 0.89
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.38,
+   "metalness": 0.9
+  },
+  "Sleeve": {
+   "hex": "#4A4F57",
+   "roughness": 0.36,
+   "metalness": 0.95
+  },
+  "EndCap": {
+   "hex": "#383A3D",
+   "roughness": 0.54,
+   "metalness": 0.86
+  },
+  "Bushing": {
+   "hex": "#A98A61",
+   "roughness": 0.38,
+   "metalness": 0.9
+  },
+  "EndCapMark": {
+   "hex": "#CFCFC8",
+   "roughness": 0.5,
+   "metalness": 0.0
+  },
+  "EndCapRing": {
+   "hex": "#5B5E62",
+   "roughness": 0.4,
+   "metalness": 0.89
+  },
+  "Clip": {
+   "hex": "#393A3D",
+   "roughness": 0.62,
+   "metalness": 0.84
+  },
+  "ClipLever": {
+   "hex": "#5B5E62",
+   "roughness": 0.4,
+   "metalness": 0.89
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ },
+ "T4": {
+  "Shaft": {
+   "hex": "#585D63",
+   "roughness": 0.3,
+   "metalness": 0.93
+  },
+  "ShaftKnurl": {
+   "hex": "#585D63",
+   "roughness": 0.42,
+   "metalness": 0.93
+  },
+  "ShaftInlay": {
+   "hex": "#AF9360",
+   "roughness": 0.26,
+   "metalness": 0.95
+  },
+  "Collar": {
+   "hex": "#AF9360",
+   "roughness": 0.26,
+   "metalness": 0.95
+  },
+  "Joint": {
+   "hex": "#767B82",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.34,
+   "metalness": 0.91
+  },
+  "Sleeve": {
+   "hex": "#989FA9",
+   "roughness": 0.32,
+   "metalness": 1.0
+  },
+  "EndCap": {
+   "hex": "#AF9360",
+   "roughness": 0.38,
+   "metalness": 0.95
+  },
+  "Bushing": {
+   "hex": "#A98A61",
+   "roughness": 0.34,
+   "metalness": 0.91
+  },
+  "EndCapMark": {
+   "hex": "#121316",
+   "roughness": 0.6,
+   "metalness": 0.0
+  },
+  "EndCapRing": {
+   "hex": "#767B82",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "Clip": {
+   "hex": "#AF9360",
+   "roughness": 0.26,
+   "metalness": 0.95
+  },
+  "ClipLever": {
+   "hex": "#363940",
+   "roughness": 0.35,
+   "metalness": 0.8
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ },
+ "T5": {
+  "Shaft": {
+   "hex": "#37393E",
+   "roughness": 0.32,
+   "metalness": 0.92
+  },
+  "ShaftKnurl": {
+   "hex": "#37393E",
+   "roughness": 0.44,
+   "metalness": 0.92
+  },
+  "ShaftInlay": {
+   "hex": "#BCA06A",
+   "roughness": 0.26,
+   "metalness": 0.96
+  },
+  "Collar": {
+   "hex": "#393C42",
+   "roughness": 0.36,
+   "metalness": 0.95
+  },
+  "CollarInlay": {
+   "hex": "#BCA06A",
+   "roughness": 0.26,
+   "metalness": 0.96
+  },
+  "Joint": {
+   "hex": "#7A7E85",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.34,
+   "metalness": 0.91
+  },
+  "Sleeve": {
+   "hex": "#B89B65",
+   "roughness": 0.26,
+   "metalness": 0.96
+  },
+  "EndCap": {
+   "hex": "#36383F",
+   "roughness": 0.3,
+   "metalness": 0.93
+  },
+  "Bushing": {
+   "hex": "#A98A61",
+   "roughness": 0.34,
+   "metalness": 0.91
+  },
+  "EndCapInlay": {
+   "hex": "#E6C27A",
+   "roughness": 0.4,
+   "metalness": 0.4
+  },
+  "EndCapRing": {
+   "hex": "#7A7E85",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "Clip": {
+   "hex": "#363940",
+   "roughness": 0.35,
+   "metalness": 0.8
+  },
+  "ClipLever": {
+   "hex": "#BCA06A",
+   "roughness": 0.26,
+   "metalness": 0.96
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ },
+ "T6": {
+  "Shaft": {
+   "hex": "#BDA06A",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "ShaftKnurl": {
+   "hex": "#BDA06A",
+   "roughness": 0.28,
+   "metalness": 0.98
+  },
+  "ShaftInlay": {
+   "hex": "#363940",
+   "roughness": 0.35,
+   "metalness": 0.9
+  },
+  "Collar": {
+   "hex": "#363840",
+   "roughness": 0.28,
+   "metalness": 0.94
+  },
+  "CollarInlay": {
+   "hex": "#C7AC75",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "Joint": {
+   "hex": "#7A7E85",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "JointBushing": {
+   "hex": "#A98A61",
+   "roughness": 0.34,
+   "metalness": 0.91
+  },
+  "Sleeve": {
+   "hex": "#36383F",
+   "roughness": 0.26,
+   "metalness": 0.94
+  },
+  "SleeveInlay": {
+   "hex": "#C7AC75",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "EndCap": {
+   "hex": "#36383F",
+   "roughness": 0.26,
+   "metalness": 0.94
+  },
+  "EndCapInlay": {
+   "hex": "#E6C27A",
+   "roughness": 0.4,
+   "metalness": 0.4
+  },
+  "EndCapRing": {
+   "hex": "#7A7E85",
+   "roughness": 0.3,
+   "metalness": 0.92
+  },
+  "Clip": {
+   "hex": "#363940",
+   "roughness": 0.35,
+   "metalness": 0.8
+  },
+  "ClipLever": {
+   "hex": "#C7AC75",
+   "roughness": 0.26,
+   "metalness": 0.98
+  },
+  "ClipGrip": {
+   "hex": "#141416",
+   "roughness": 0.8,
+   "metalness": 0.0
+  }
+ }
+}

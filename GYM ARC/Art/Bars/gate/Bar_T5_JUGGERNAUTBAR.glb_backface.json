@@ -1,433 +1,373 @@
 {
  "all": {
-  "T5_Clip": [
+  "T5_Bushing": [
    {
-    "faces": 1068,
-    "vol": 0.002564147756405871,
+    "faces": 384,
+    "vol": 2.2365795455058803e-05,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.1555
+    "min_ext": 0.003
+   }
+  ],
+  "T5_Clip": [
+   {
+    "faces": 536,
+    "vol": 0.009394936953977156,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.13
+   },
+   {
+    "faces": 80,
+    "vol": 0.0006137103703863893,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.0467
    }
   ],
   "T5_ClipGrip": [
    {
-    "faces": 44,
-    "vol": 0.0003383198444505888,
+    "faces": 256,
+    "vol": 0.0010974703279573656,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.068
+    "min_ext": 0.14
+   }
+  ],
+  "T5_ClipLever": [
+   {
+    "faces": 152,
+    "vol": 0.0005242851865798683,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.094
    },
    {
     "faces": 44,
-    "vol": 0.00033836452148211846,
+    "vol": 0.00023740950602024722,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.068
+    "min_ext": 0.0624
+   },
+   {
+    "faces": 44,
+    "vol": 7.605022707424793e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.026
    }
   ],
   "T5_Collar": [
    {
-    "faces": 768,
-    "vol": 0.030498033057014633,
+    "faces": 1632,
+    "vol": 0.030385253109241145,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.15
+    "min_ext": 0.168
    }
   ],
   "T5_CollarInlay": [
    {
     "faces": 12,
-    "vol": 5.07963155169662e-06,
+    "vol": 9.702108841395547e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.008
    },
    {
     "faces": 12,
-    "vol": 5.079642747992535e-06,
+    "vol": 9.700059217481835e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.074814309222066e-06,
+    "vol": 9.702561033155246e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.079137229144571e-06,
+    "vol": 9.70091139726396e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.08054085777024e-06,
+    "vol": 9.706881974705315e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.078374673656411e-06,
+    "vol": 9.70173268911939e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.078132504220802e-06,
+    "vol": 9.697349653869369e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.077295825798e-06,
+    "vol": 9.70591429768988e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.080019511266661e-06,
+    "vol": 9.702235517448205e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.080137137916984e-06,
+    "vol": 9.701377819066386e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.008
    },
    {
     "faces": 12,
-    "vol": 5.077989483506096e-06,
+    "vol": 9.702248586454838e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.077037365421387e-06,
+    "vol": 9.701286085679215e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.07724023269939e-06,
+    "vol": 9.699291004713773e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.078634941618957e-06,
+    "vol": 9.701938311726602e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.0753507137007215e-06,
+    "vol": 9.706728604776362e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.078732670002051e-06,
+    "vol": 9.701940385450444e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.078489224577967e-06,
+    "vol": 9.698034567503022e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.079980946155387e-06,
+    "vol": 9.702093855463862e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.078061570948615e-06,
+    "vol": 9.702091165637495e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.008
    },
    {
     "faces": 12,
-    "vol": 5.081862245801357e-06,
+    "vol": 9.70263596630005e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.079469424957633e-06,
+    "vol": 9.702735030962166e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.082712720004301e-06,
+    "vol": 9.697387191131703e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.080614146986574e-06,
+    "vol": 9.706562478636806e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.075589125842006e-06,
+    "vol": 9.701916098068134e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.079622602761426e-06,
+    "vol": 9.70216307084312e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.079651918751066e-06,
+    "vol": 9.704799317674712e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.006
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.075103604639707e-06,
+    "vol": 9.70137626402421e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.079245470883846e-06,
+    "vol": 9.701471477790392e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.008
    },
    {
     "faces": 12,
-    "vol": 5.077112724976287e-06,
+    "vol": 9.70115357409682e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0204
    },
    {
     "faces": 12,
-    "vol": 5.079404298501842e-06,
+    "vol": 9.701342818562011e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.078767549063157e-06,
+    "vol": 9.70430892494787e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.078531218557441e-06,
+    "vol": 9.702147632541677e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0409
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.079759987292378e-06,
+    "vol": 9.703166685253204e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0526
    },
    {
     "faces": 12,
-    "vol": 5.0800336748385334e-06,
+    "vol": 9.698556331447992e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0311
+    "min_ext": 0.0431
    },
    {
     "faces": 12,
-    "vol": 5.077071461698733e-06,
+    "vol": 9.697990756903099e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0322
    },
    {
     "faces": 12,
-    "vol": 5.076556650611057e-06,
+    "vol": 9.70143881150509e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.0192
-   },
-   {
-    "faces": 12,
-    "vol": 5.077243234166646e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.006
-   },
-   {
-    "faces": 12,
-    "vol": 5.078638953179115e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.006
-   },
-   {
-    "faces": 12,
-    "vol": 5.076237464786978e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0192
-   },
-   {
-    "faces": 12,
-    "vol": 5.077878702610399e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0192
-   },
-   {
-    "faces": 12,
-    "vol": 5.0786072628285e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0311
-   },
-   {
-    "faces": 12,
-    "vol": 5.080236071349538e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0311
-   },
-   {
-    "faces": 12,
-    "vol": 5.077294154755803e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0409
-   },
-   {
-    "faces": 12,
-    "vol": 5.08081296324451e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0409
-   },
-   {
-    "faces": 12,
-    "vol": 5.07887878473718e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0311
-   },
-   {
-    "faces": 12,
-    "vol": 5.084196114091138e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0311
-   },
-   {
-    "faces": 12,
-    "vol": 5.080461487067291e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0192
-   },
-   {
-    "faces": 12,
-    "vol": 5.075696095815295e-06,
-    "open": 0,
-    "nonman": 0,
-    "flip_edges": 0,
-    "min_ext": 0.0192
+    "min_ext": 0.0204
    }
   ],
   "T5_EndCap": [
    {
-    "faces": 320,
-    "vol": 0.0035041044691570392,
+    "faces": 480,
+    "vol": 0.0036145578833985392,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
@@ -436,82 +376,164 @@
   ],
   "T5_EndCapInlay": [
    {
-    "faces": 132,
-    "vol": 1.0946951404183719e-05,
+    "faces": 156,
+    "vol": 1.9029687594100807e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
     "faces": 172,
-    "vol": 1.4544814129110618e-05,
+    "vol": 2.419658924206102e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
     "faces": 44,
-    "vol": 1.233320596450848e-05,
+    "vol": 2.060404044267565e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
     "faces": 48,
-    "vol": 1.8918162283471066e-05,
+    "vol": 2.9885997330642744e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
     "faces": 32,
-    "vol": 8.865307600391307e-06,
+    "vol": 1.5872846104207358e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
-    "faces": 164,
-    "vol": 1.4040300778634991e-05,
+    "faces": 172,
+    "vol": 2.2986049553781856e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.01
+    "min_ext": 0.008
    },
    {
-    "faces": 256,
-    "vol": 1.4421602886192959e-05,
+    "faces": 28,
+    "vol": 8.167795617200239e-07,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 124,
+    "vol": 1.1401370009643746e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 44,
+    "vol": 1.0672001458012234e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 36,
+    "vol": 1.3173568879385833e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 172,
+    "vol": 1.2532817941292328e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 44,
+    "vol": 1.1237876061868827e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 172,
+    "vol": 1.1905739424606157e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 172,
+    "vol": 1.1905985688861508e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 124,
+    "vol": 1.1400763592968533e-06,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   },
+   {
+    "faces": 100,
+    "vol": 7.398700576981173e-07,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.008
+   }
+  ],
+  "T5_EndCapRing": [
+   {
+    "faces": 488,
+    "vol": 4.639460654174043e-05,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
     "min_ext": 0.004
    },
    {
-    "faces": 48,
-    "vol": 7.287422537053982e-07,
+    "faces": 144,
+    "vol": 1.4125607968899556e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.003
+    "min_ext": 0.005
    },
    {
-    "faces": 48,
-    "vol": 7.28936900251063e-07,
+    "faces": 144,
+    "vol": 1.4125336892686638e-06,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
-    "min_ext": 0.003
+    "min_ext": 0.005
    }
   ],
   "T5_Joint": [
    {
     "faces": 384,
-    "vol": 0.0012929372722304327,
+    "vol": 0.0006459504242375669,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
@@ -521,7 +543,7 @@
   "T5_JointBushing": [
    {
     "faces": 384,
-    "vol": 0.002155235382563273,
+    "vol": 0.001451892718780307,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
@@ -538,6 +560,72 @@
     "min_ext": 0.22
    }
   ],
+  "T5_ShaftInlay": [
+   {
+    "faces": 384,
+    "vol": 8.323570136224821e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.022
+   },
+   {
+    "faces": 384,
+    "vol": 8.323609562420384e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.022
+   },
+   {
+    "faces": 384,
+    "vol": 8.32360554657178e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.022
+   },
+   {
+    "faces": 384,
+    "vol": 8.323543709905278e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.022
+   },
+   {
+    "faces": 384,
+    "vol": 5.300766131928718e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.014
+   },
+   {
+    "faces": 384,
+    "vol": 5.3002795968778544e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.014
+   },
+   {
+    "faces": 384,
+    "vol": 5.300185974641563e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.014
+   },
+   {
+    "faces": 384,
+    "vol": 5.3006698690627754e-05,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.014
+   }
+  ],
   "T5_ShaftKnurl": [
    {
     "faces": 256,
@@ -549,7 +637,7 @@
    },
    {
     "faces": 256,
-    "vol": 0.05935129496623596,
+    "vol": 0.04592099278182635,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
@@ -557,7 +645,39 @@
    },
    {
     "faces": 256,
-    "vol": 0.05935129133177509,
+    "vol": 0.004690330182367318,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.12
+   },
+   {
+    "faces": 256,
+    "vol": 0.006374016547600677,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.163
+   },
+   {
+    "faces": 256,
+    "vol": 0.0063740164014360065,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.163
+   },
+   {
+    "faces": 256,
+    "vol": 0.00469033152536838,
+    "open": 0,
+    "nonman": 0,
+    "flip_edges": 0,
+    "min_ext": 0.12
+   },
+   {
+    "faces": 256,
+    "vol": 0.04592098909190647,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
@@ -566,8 +686,8 @@
   ],
   "T5_Sleeve": [
    {
-    "faces": 704,
-    "vol": 0.1092390824227567,
+    "faces": 896,
+    "vol": 0.11000592891628948,
     "open": 0,
     "nonman": 0,
     "flip_edges": 0,
