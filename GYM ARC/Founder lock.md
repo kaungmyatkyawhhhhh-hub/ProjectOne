@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: simplify-inventory part 2 (Silver's UI style: NEW Shared.UI.Silver, InvCards + InventoryClient restyle, Kit.HudScale rule + LeaderboardClient scale line; no map, no uploads) | Since: 2026-12-15 02:37 UTC | Status: WORKING
+Holder: simplify-inventory part 2 (Silver's UI style: NEW Shared.UI.Silver, InvCards + InventoryClient restyle, Kit.HudScale rule + LeaderboardClient scale line; no map, no uploads) | Since: 2026-12-15 02:37 UTC | Status: DONE | Saved v3956, Edit, Test* clear, Silver + InvCards + Kit + InventoryClient + LeaderboardClient compile, checked in Edit (preview PC + phone proportion, removed), not Play-tested, not published | lock free
 Holder: money-system (owner: lifting pays no cash; chores + 4 daily quests; flat prices; one Coach Dex cash shop; Config.Economy/PumpShop/Bars prices/PlateTiers prices/DNA/DailyQuests/Monetization pack coins, MachineService 1 line, DailyService, DailyClient, RetentionClient, ActionService DNA cap, Main list, NEW ChoreService + ServerStorage.ChoreProps) | Since: 2026-12-15 02:36 UTC | Status: QUEUED (next after simplify-inventory part 2)
 Holder: rank-wordmark part 3 (install ChatGPT rank wordmark images: Shared.UI.Wordmark, NameplateClient, LiftRankClient, GoalBoardsClient) | Since: 2026-12-15 02:33 UTC | Status: DONE (saved v3955, Edit, compiles; lock free)
 Holder: arm-ladder part 2 (flat arm payout x BoostService.Coins per money session; Silver's-style flat plates on the arm-room opponents; ArmLadder, ArmWrestleService, ArmLadderNpcClient/ArmLadderClient only) | Since: 2026-12-15 UTC | Status: DONE | Saved v3954, Edit, Test* clear, 6 scripts compile, plates previewed in Edit and removed, not Play-tested, not published | lock free
