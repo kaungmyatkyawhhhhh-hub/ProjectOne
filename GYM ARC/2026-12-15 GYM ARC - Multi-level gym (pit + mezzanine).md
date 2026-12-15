@@ -58,3 +58,4 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Images: boulder, farmer's handles, rack and plates, cropped from Item15/src into `Art/Murals/vip_print_*_v2.png`.
   - Asset ids: 133073160677782, 106984407547216, 92713660461583, 111191371652124.
   - The old ids are in each Decal's OldTexture attribute. Ids 2-4 were still in moderation review at save time.
+- **Keep the EntranceGantry** (Gym.Facility.ArmRoom.EntranceGantry) at the arena entrance. ArmLadderNpcClient reads its position at runtime to pick the 2 hall tables nearest the entrance for ladder opponents (arm-ladder commit 3d6b6ecf7).
