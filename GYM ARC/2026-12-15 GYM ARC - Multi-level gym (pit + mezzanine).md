@@ -91,3 +91,12 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - **Phone:** parts carry PhoneMidtone + PhoneDropSA. Client-made parts aren't streamed out.
   - The street facade has no other open entrance (ray probe x -170..170).
   - Not playtested.
+- **Arena logo wall: glow and flicker fix (v4136, 16 Dec)**:
+  - Owner: "should have the effects like in powerlifters and glow too and also its flickering and overlapping".
+  - **Flicker cause:** the logo wall's Back and Glow meshes sat inside or coplanar with the BackPanel face (z -123.5). The whole LogoWall moved +0.5 z (attribute LV16Moved).
+  - **Effects added:**
+    - Glow neon is warmer (#FFAA3C), with a SurfaceLight LV16Light (2.2, range 14).
+    - Two floor uplights graze the slats.
+    - Gold dust motes drift up in front of the wall (LV16Dust, 7/s).
+    - SurfaceGui Brightness is 2.2, so the text blooms.
+  - **Fern:** it poked through the east wall and then onto the stage. Moved to the front-east corner (6.2, -93.6); its old spot is kept in LV15From.
