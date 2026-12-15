@@ -6194,3 +6194,23 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config.Genetics, PlayerData (RollGenes...), ActionService, GeneticsClient, GeneSpecRegen. Backup ServerStorage.Genes_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
 - **Checked:** scripts parse; Genetics require; 20,000 test rolls (rarity totals equal, no 15-roll run without Epic+, lucky height never Short). Not Play-tested, not published.
 - **Don't:** let a roll replace a better or equal item without asking; show inches on height classes (height on screen = Growth Spurt); add paid slots 3-4 unless the money session sells them.
+
+## Silver's Gym economy + daily gaps (15 Dec, v4097, money-system part 10)
+- **Decision:** checked Silver's study (sections 3, 5 and 7; items 4, 8, 10, 11 and 13) against what we have, and built only the gaps.
+- **Already had (unchanged):**
+  - Fuel Bar: Coach Dex supplements (Creatine / Protein Powder +25% for 10 min, Pre-Workout), food that refills stamina (Gym Meal, Shake, Coconut Water), Belt/Wraps gear +5/10/15/20% at 1.5K-50K coins.
+  - Plates: coloured tiers bought in order with coins, a cap on how much you can lift.
+  - Playtime gifts that reset each UTC day; the 7-day streak (day 7 = an Epic trainer with perks + 5,000 coins); 4 daily quests including Chores, with 2 free rerolls a day.
+  - The Auto Rep upsell chip on the machine screen.
+- **Built:**
+  - Quest rows show their difficulty as plain outlined text, and the bar takes the same colour: Chores EASY green, Lift MEDIUM blue, Strength and Compete HARD purple (DailyQuests.Difficulty).
+  - The 60-min playtime gift is the big one: 6,000 coins + a trainer roll (was 1,800 + roll).
+  - The Codes panel has a community like goal: "LIKE THE GAME · NEXT CODE AT 300 LIKES" plus "the code is for everyone, in the next update" (Codes.LikeGoal; 248 likes on 15 Dec). Never a reward for one player's like.
+  - Fixed: the Codes result line's own "--" note had commented out its text, font and colour.
+  - Plate shop: only the NEXT tier shows a coin price; later tiers show LOCKED. Your best tier reads ON BAR, lower ones OWNED. The tier list and prices are unchanged (agreed with the lifting session).
+- **Not built:**
+  - a 5th gear tier (+30%): it needs new Belt/Wraps icons from the art pipeline, not a placeholder;
+  - body fat food: we have no body fat stat.
+- **Watch:** the lifting session's 3 s stamina refill off the machine (v4087) makes the Recovery Supplement and the Shake Bundle worth less; review their prices or effects with real sales.
+- **Checked:** 85 Config modules load (required), and every script compiles. Not Play-tested, not published.
+- **Don't:** word the like goal as a reward for liking; raise LikeGoal past ~1.5x the current likes.

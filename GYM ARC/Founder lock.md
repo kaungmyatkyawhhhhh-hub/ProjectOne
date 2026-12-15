@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: money-system part 10 (Silver's economy gaps: quest difficulty colours, 60-min playtime gift, Codes like-goal banner, plate shop next-price-only + ON BAR; ~20 min) | Since: 2026-12-15 15:33 UTC | Status: WORKING
+Holder: money-system part 10 (Silver's economy gaps: quest difficulty colours, 60-min playtime gift, Codes like-goal banner, plate shop next-price-only + ON BAR; ~20 min) | Since: 2026-12-15 15:33 UTC | Status: DONE (saved v4097, Edit, Test* clear, 85 config modules require OK, all compile; backup ServerStorage.Money_Part10_Before15Dec)
 Holder: simplify-inventory part 10 (Silver study items 12+14: diegetic HOME menu = new HomeClient + Units/UnitsClient; Settings rows Units LB/KG, Body Glow, Graphics High/Low, Watch Intro, Replay Tutorial, saved line; PlayerData/ActionService replay + 2 setting keys; Config.UI PatchNotes; ~30 min) | Since: 2026-12-15 15:28 UTC | Status: DONE | Saved v4095 (HomeClient, Units + UnitsClient, Settings rows, PlayerData/ActionService ReplayTutorial + units/bodyGlow, Config.UI.PatchNotes) | lock free
 Holder: silvers-tiers-bosses (muscle colour tiers + Physique GLOW tab, BODY GLOW outline, boss TOTAL tags/taunts, rival Noodle Ned, server banner; ~30 min) | Since: 2026-12-15 15:23 UTC | Status: DONE (v4094: muscle colour tiers + Physique GLOW tab, BODY GLOW outline, boss TOTAL gates/tags/taunts, rival Noodle Ned, BossBanner; Edit, compile OK; backup ServerStorage.SilversTiersBosses_Before15Dec)
 Holder: unlock-pacing weekly lucky roll (Config.DailyQuests.Weekly only, ~5 min) | Since: 2026-12-15 15:23 UTC | Status: DONE (saved v4092; DailyService parses, DailyQuests requires; not published) | lock free
