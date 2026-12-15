@@ -74,3 +74,5 @@ Asked in the same ChatGPT chat. ChatGPT's verdict: "LOADLINE needs a signature, 
 - **What it has:** all of the above except the numbering, the chalk puff and the motion/sound (plate ring, plate marker, knurl strip, selector pin, tape, cropped ARC watermark).
 - **Rarity colours (IPF plates):** red = legendary, blue = rare, green = uncommon, white = common.
 - **Files:** pieces in `Art/UIKit/loadline_15dec/` (`make_iron.py`, ids in `ids.md`); preview in `iron_culture_preview.jpg`.
+
+**Paintover (round 2):** `Art/UIKit/loadline_15dec/chatgpt_paintover_iron.jpg`. It was made from a text description of the window because the attachment limit was hit. Compared with our preview it has: real item photos with an ARC logo on the plate rings, UPPERCASE item names, the ARC watermark visible behind the header and on the gym wall, the knurl strip beside the title, tabs as small slabs, the gauge beside the buttons with a divider, and a chalk tick on the selector pin.
