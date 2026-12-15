@@ -120,3 +120,12 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - **Rail gap:** PRails x 14/18/22 moved to `Backup_Levels15Dec.PitRailYard16Dec`. PRail x 10 was shortened to x 8-10.3 (original copy in the same backup). The stair's own rails are the handrails on both sides.
   - **Pathfinding, no jump:** spawn to pit, pit to arch over the stair, pit to yard with a 6-wide agent, and spawn to arch all succeed.
   - No StairRoute tag was added, so GymGoer NPCs don't use the new stair.
+- **Winter Yard lane in the owner's red zone (v4143, 16 Dec)**:
+  - Owner: "dont put the stairway in the pit, i colored with red to show where the stairway should be".
+  - **Removed:** the v4139 pit stair. All rails were restored first.
+  - **Finding:** the deck in front of the arch is the SAME level as the main floor (wood top 0.37 vs 0.2), so no stair is needed. It looked cut off because the only way from the west walkway onto it was a ~1.5-stud slot between the pit's NW corner rail and the arena front wall.
+  - **Fix:** `Levels15Dec.Pit.YardLane16Dec` is a solid bump-out that fills the pit's back strip, x 8-24 and z -82.5 to -88.5, up to deck level.
+    - Pit-wall concrete body, GA_PlatformOak deck top, yellow edge strips, rubber wainscot and rim glow on its pit faces.
+    - The 4 south-rim rails moved forward to its pit edge (z -82.5), with a new 6-stud return rail at x 24.1.
+    - West walkway rails at x 7.7 for z -80 to -88.6 moved to `Backup_Levels15Dec.PitRailLane16Dec`, with a short rail kept for z -80.1 to -82.6. The walkway now opens straight onto the lane, about 7.7 studs wide.
+  - **Pathfinding (no jump, yard wall removed like AdventService does):** spawn to the lane centre to the yard succeeds with a 7-stud-wide agent and never enters the pit (min y 1.0). Before, only about a 3-stud agent got through.
