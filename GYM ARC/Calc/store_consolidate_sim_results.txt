@@ -1,0 +1,9 @@
+
+== every offer seen daily (stock skill model)
+  before (41 offers): Robux/30d p10 52,760  p50 58,778  p90 67,634 | USD p50 167 | payers 0.78%
+  after  (32 offers): Robux/30d p10 43,643  p50 49,812  p90 54,100 | USD p50 142 | payers 0.75%
+
+== attention: 8 offers a day
+  before (41 offers): Robux/30d p10 12,739  p50 15,048  p90 17,769 | USD p50 46 | payers 0.34%
+  after  (32 offers): Robux/30d p10 16,152  p50 18,451  p90 21,885 | USD p50 56 | payers 0.43%
+    top offers (p50 R$): Starter Pack 3,594, Auto Rep 2,988, 2x EXP 1,992, VIP 1,794, 2x Coins 1,192, Premium Pack 747, Pumped 741, Coins Medium 539

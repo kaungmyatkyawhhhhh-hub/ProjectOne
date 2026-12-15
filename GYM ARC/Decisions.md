@@ -6167,3 +6167,23 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Server.ArmWrestleService (lossTip, rematchCheck, push in info, Stage check), ArmLadderClient, ArmLadderNpcClient (hall tables, UseSign), SocialClient (Push label); new Server.PartnerService (DataStore CrewWeeklyV1), PartnerClient, Shared.UI.PartnerPanel; CrewService.CrewIdOf; CrewClient builds the section; Main starts PartnerService. Backups ServerStorage.ArmLadder_Before15Dec_part6.
 - **Checked:** all 10 scripts parse; PartnerPanel builds in Edit. Boss multiplier audit: Story.Multiplier is a max, used once (no fix). Not Play-tested, not published.
 - **Don't:** stack boss multipliers; pay partner rewards without the 25-rep share / pair cooldown / daily cap; let legends fight off the stage table.
+
+## P2 store consolidation + SetPay on Config.Intensity (15 Dec, v4072, money-system part 9)
+- **Decision:**
+  - Off sale (Monetization.Retired; owners keep everything, and the server still reads the real ids):
+    - the bundle passes AUTO + 2X EXP and VIP + 2X COINS, and their gift versions (each duplicates two passes already sold);
+    - Whey Isolate x1/x5 (= 2X EXP 15 Min), BCAA x1/x5 (= Recovery Supplement), Mass Gainer x1/x5, Power Hour (= Gains + Recovery). These were already on no shelf.
+  - **What's on sale now:**
+    - 6 passes, one benefit each: 2x EXP, 2x Coins, VIP, Auto Rep, Pumped, Aura Pack;
+    - 31 dev products, which come to about 22 offers when sizes, skins and the North Star items are each counted once: coins x3, shakes, DNA x1/x3/x10, Server Boost, Starter, Premium, aura rolls 75/199/799, Gains/Recovery/Pump supplements x1/x5, 2X EXP 15 Min, Christmas Pass, Create Crew 99, skins, North Star.
+    - The "69 products / 17 passes" count included the items retired earlier.
+  - **Store:** featured passes are VIP then Auto Rep. The VIP card gets the line "VIP gold barbell + rep glint" (the lifting session's v4062 VIP bar), and the VIP pass text mentions it.
+  - **SetPay:** the load factor is now Config.Intensity.Coins(lifted/working, PR attempt): Light 0.5, Working 1, Heavy 1.3, PR 1.3. SetPay's own light/heavy numbers are gone, so nothing is counted twice. MachineService passes `pr = session.prAttempt`.
+- **Reason:** ChatGPT mechanics review 2, P2 via replan (owner said do the review changes). Calc/store_consolidate_sim.py, 30 days, 1,100 new players a day:
+  - stock skill model (every payer sees every offer every day): 58.8K → 49.8K Robux p50. This model counts a bundle sale on top of its parts, so a cut can only look like a loss;
+  - with overlap and attention (each payer looks at ~8 offers a day): 15.0K → 18.5K Robux p50 (+23%), payers 0.34% → 0.43%. This one is close to the earlier calibrated ~20K.
+- **Kept on purpose (owner):** aura rolls 75/199/799, aura and accessory perks, North Star perks, Create Crew 99, prices above the sim anchors.
+- **Checked:** every Config module loads (required, not only compiled) and every script compiles. Not Play-tested, not published.
+- **Don't:**
+  - put a retired bundle back without re-running the sim;
+  - delete passes (retire them).
