@@ -82,3 +82,12 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Backup: `Backup_Levels15Dec.MobilePerfClient_prePhoneTables16Dec`.
   - The two leftover skirting boards are moved to the backup.
   - Not play-tested at graphics 1.
+- **Automatic entrance doors (v4133, 16 Dec)**:
+  - **Model:** Blender kit `Art/Levels/build_autodoor.py` → `AutoDoorKit.glb` (1,532 tris, FLAGGED {}, asset 139939230129618). It has a door leaf (powder-coat frame, smoked glass at 0.85 SmoothPlastic, gold leading edge, seal) and a track header with gold lines and red sensor eyes.
+  - **Client only:** the template is `ReplicatedStorage.AutoDoors.Template` and the spot is `AutoDoors.Spots.MainEntrance` (0, 0, 18.5). The LocalScript `StarterPlayerScripts.AutoDoorClient` builds each player's own door in `workspace.LocalAutoDoors`.
+    - It opens when the LOCAL character is within 11 studs or inside the doorway, and closes 1 s after they leave.
+    - The 0.5 s Quad-out tween moves the leaves ±5.8 studs; the swoosh sound is 138779541423133.
+    - Sliding leaves never collide. Side panels collide for that client only. The server has nothing in the doorway.
+  - **Phone:** parts carry PhoneMidtone + PhoneDropSA. Client-made parts aren't streamed out.
+  - The street facade has no other open entrance (ray probe x -170..170).
+  - Not playtested.
