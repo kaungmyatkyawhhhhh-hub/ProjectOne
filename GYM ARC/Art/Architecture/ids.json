@@ -1,10 +1,81 @@
 {
  "uploaded": "2026-12-15 via Studio MCP upload_image (Edit), maps from arch_textures.py",
- "arch_concrete":  {"variant": "GA_ArchConcrete",  "base": "Concrete", "studs": 12,  "mean": 0.746, "color": 94898874814211, "normal": 81998804094767, "roughness": 106931580560918},
- "standing_seam":  {"variant": "GA_StandingSeam",  "base": "Metal",    "studs": 8,   "mean": 0.782, "color": 112661465848902, "normal": 139332418682887, "roughness": 106786208459016, "metalness": 127880240774355},
- "charcoal_stone": {"variant": "GA_CharcoalStone", "base": "Slate",    "studs": 8,   "mean": 0.717, "color": 88085255848689, "normal": 128509769746124, "roughness": 128057432315316},
- "roof_membrane":  {"variant": "GA_RoofMembrane",  "base": "Slate",    "studs": 12,  "mean": 0.751, "color": 114683511933049, "normal": 118870948832586, "roughness": 111035241189093},
- "dark_brick":     {"variant": "GA_DarkBrick",     "base": "Brick",    "studs": 7.2, "mean": 0.622, "color": 106759012264386, "normal": 113782236196642, "roughness": 132433600146294},
- "acoustic_perf":  {"variant": "GA_AcousticPerf",  "base": "Metal",    "studs": 1.2, "mean": 0.732, "color": 116366598971282, "normal": 118133558135243, "roughness": 108104770974458, "metalness": 132601151831548},
- "walnut":         {"variant": "GA_Walnut",        "base": "Wood",     "studs": 4,   "mean": 0.576, "color": 90419132229529, "normal": 99243610255238, "roughness": 137586790969806}
+ "arch_concrete": {
+  "variant": "GA_ArchConcrete",
+  "base": "Concrete",
+  "studs": 12,
+  "mean": 0.746,
+  "color": 94898874814211,
+  "normal": 81998804094767,
+  "roughness": 106931580560918
+ },
+ "standing_seam": {
+  "variant": "GA_StandingSeam",
+  "base": "Metal",
+  "studs": 8,
+  "mean": 0.782,
+  "color": 112661465848902,
+  "normal": 139332418682887,
+  "roughness": 106786208459016,
+  "metalness": 127880240774355
+ },
+ "charcoal_stone": {
+  "variant": "GA_CharcoalStone",
+  "base": "Slate",
+  "studs": 8,
+  "mean": 0.717,
+  "color": 88085255848689,
+  "normal": 128509769746124,
+  "roughness": 128057432315316
+ },
+ "roof_membrane": {
+  "variant": "GA_RoofMembrane",
+  "base": "Slate",
+  "studs": 12,
+  "mean": 0.751,
+  "color": 114683511933049,
+  "normal": 118870948832586,
+  "roughness": 111035241189093
+ },
+ "dark_brick": {
+  "variant": "GA_DarkBrick",
+  "base": "Brick",
+  "studs": 7.2,
+  "mean": 0.622,
+  "color": 106759012264386,
+  "normal": 113782236196642,
+  "roughness": 132433600146294
+ },
+ "acoustic_perf": {
+  "variant": "GA_AcousticPerf",
+  "base": "Metal",
+  "studs": 1.2,
+  "mean": 0.732,
+  "color": 116366598971282,
+  "normal": 118133558135243,
+  "roughness": 108104770974458,
+  "metalness": 132601151831548
+ },
+ "walnut": {
+  "variant": "GA_Walnut",
+  "base": "Wood",
+  "studs": 4,
+  "mean": 0.576,
+  "color": 90419132229529,
+  "normal": 99243610255238,
+  "roughness": 137586790969806
+ },
+ "grit_15dec": {
+  "GA_CharcoalBrick": {
+   "color": 84702802239128,
+   "normal": 99231258286997,
+   "rough": 90002574086066,
+   "studsPerTile": 8,
+   "mean": 0.675
+  },
+  "GA_GrimeWall": 139311015160373,
+  "GA_GrimeMat": 95361288543134,
+  "GA_GrimeChalk": 102459909141040,
+  "GA_GrimeEdges": 81391231528204
+ }
 }

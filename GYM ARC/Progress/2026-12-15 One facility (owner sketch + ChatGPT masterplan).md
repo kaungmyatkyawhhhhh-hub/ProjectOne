@@ -244,3 +244,17 @@ This follows the peer's description of the owner's further Powerlifters shots (n
   - All 4 compile; not play-tested (the owner asked for no playtests).
   - The board fills as players win in a row; it starts empty.
 - The walnut floor is darkened to #3A281C to sit with the lighting session's dark concrete.
+
+## Grit pass: charcoal brick and grime (v3944, 15 Dec)
+This is the owner's request relayed by the lighting session: Silver's gritty late-night look, still premium.
+- **Brick:** new MaterialVariant `GA_CharcoalBrick` (Brick base, 8 studs a tile, procedural maps from `Art/Architecture/grit_textures.py`: running bond, low-contrast mortar, rough, no shine). It is on the Facility LeftWall, BackLeftWall and RightReturn, and on both Pro Gym BackWalls, with Part.Color #4A4744.
+  - The mean-corrected #49443F read tan under the warm lamps.
+  - The bare concrete columns between the bays are left as they were.
+- **Grime:** Texture overlays only (no parts), every one tagged `GritPass`, alpha ≤ 0.28:
+  - wall foot dust and faint water streaks on the 5 brick walls;
+  - foot wear on 7 zone mats (#34322F);
+  - chalk on 9 platforms;
+  - edge wear on 17 walkways (BakeFloorId).
+- **Undo:** `GritApply.luau` with `MODE = "UNDO"`. The old wall values are in the OldGrit* attributes.
+- **Ids:** listed in `ids.json` under `grit_15dec`.
+- **Shots:** before and after in `Art/Architecture/grit_shots/`. Checked in Edit only (the owner said no playtests). Ceiling ducts were not added.
