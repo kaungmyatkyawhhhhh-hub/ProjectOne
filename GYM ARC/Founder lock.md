@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: r16 muscle bodies (upload 7 stage glbs + maps, rebuild ReplicatedStorage.BodyStagesR15 GS0-GS25 from the 7 r16 stages via ClaudeTools.BodyR16Builder; backup ServerStorage.BodyStagesR15_Before15Dec; ~60 min) | Since: 2026-12-15 11:35 UTC | Status: IN PROGRESS
 Holder: money-system part 7 (owner: Create Crew back to Robux; North Star keeps its perks for new buyers; Config.Monetization/Limiteds + OfferClient text; ~10 min) | Since: 2026-12-15 11:21 UTC | Status: DONE (saved v4032, Edit, Test* clear, compiles)
 Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, LiftRanks BEGINNER 90, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 06:17 UTC | Status: DONE (saved v4028, Edit, Test* clear, Guides/LiftRanks/UIBus require, Analytics + NextChallengeClient parse; not Play-tested (owner rule), not published; backup ServerStorage.UnlockPacing2_Before15Dec) | lock free
 Holder: money-system part 6 (the 6 remaining offer triggers in OfferClient: Aura Pack, coin packs, Christmas Premium, North Star, Server Boost, EXP boosts; ~20 min) | Since: 2026-12-15 06:06 UTC | Status: DONE (saved v4027, Edit, Test* clear, OfferClient compiles; backup ServerStorage.Money_Part5_Before15Dec.OfferClient)
