@@ -76,3 +76,21 @@ Scripts: new `StarterPlayerScripts.InventoryClient` + `ReplicatedStorage.Shared.
 5. BARS: Use switches the bar on the machine; Shop opens the shop on its Bars tab.
 6. Tooltip: hover on PC, tap on phone (tap again or another card hides it).
 7. Physique: only MUSCLES / LIFTS; Genetics still opens from the drawer.
+
+## 4. Silver's UI style + one HUD size rule (v3956, saved, not published)
+Owner, 15 Dec: "this UI style doesnt fit our game anymore" and "in my laptop resolution, my leaderstats are so small".
+
+- **New `Shared.UI.Silver`.** One style module for every screen: sharp brushed-metal panels with corner brackets, Titillium Web in caps, flat bar buttons with an accent line, grey/white text, gold only for highlights. It provides Panel, Button, Tabs, Bar, Tile, Section, Close and SkinModal (a Kit.Modal in Silver's dress). The API is in the shared notes and in the module header.
+- **Inventory in Silver's style.** InvCards and InventoryClient are rebuilt on Silver.
+  - The two owner complaints are fixed: every card now has a picture (a drawn icon, or a monogram when there is none), and a small button never stands alone (it sits beside the main one).
+  - BARS: the next bar's button reads PLATE SHOP and sends you to Coach Dex (PumpShop "GoForge", like GO TO PLATE SHOP). Owned bars are never equipped: the best one is used.
+  - RANKS uses the rank wordmark art when it has loaded (Wordmark.Apply).
+- **HUD rule `Kit.HudScale(ref, smallestTextSize)`.** One UIScale per HUD piece = Kit.Scale × ref, never letting its smallest word go under 13 px on PC/tablet or 10 px on a phone. LeaderboardClient now uses it.
+  - Before, it shrank twice (×0.44), so laptop names were 12 px and rank words 10 px.
+  - Now they are 15.6 / 13 px at 1280×720 to 1920×1080, unchanged on phones and at 2560×1440.
+- **Backups:** ServerStorage.Backup_Silver15Dec (InvCards, Kit, InventoryClient, LeaderboardClient).
+- **Checked:** an Edit preview at PC and phone proportion, then removed. Not Play-tested.
+- **Not done yet:**
+  - the HUD restyle to Silver's layout (cash and Shop top-right, BOOSTS list on the left, level and stamina bottom-left, players list with rank names);
+  - the Stats screen rebuild (Silver's profile tiles, rank bar, muscle grid, rep maxes, boosts, arm ladder);
+  - the other menus.

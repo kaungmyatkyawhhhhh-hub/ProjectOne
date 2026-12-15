@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: Silver's UI style for every screen; one HUD size rule (simplify-inventory, v3956)
+- **Decision:** every GYM ARC screen uses Shared.UI.Silver (sharp brushed-metal panels, thin white corner brackets, Titillium Web caps, flat bar buttons with an accent line, grey/white text, gold only for cash/highlights, calm motion). Windows are a Kit.Modal + Silver.SkinModal. Every HUD piece has one UIScale = Kit.HudScale(ref, smallestTextSize) (smallest word >= 13 px PC/tablet, 10 px phone).
+- **Reason:** owner 15 Dec: "this UI style doesnt fit our game anymore, we need to stick to a different one" (Silver's Gym refs) and "in my laptop resolution, my leaderstats are so small" (the player list shrank itself twice: 12/10 px on laptops).
+- **Where:** RS.Shared.UI.Silver (new), InvCards, InventoryClient, Kit (HudScale at the end), LeaderboardClient scaleNow. Backup ServerStorage.Backup_Silver15Dec.
+- **Checked:** all compile; Edit preview at PC + phone proportion. Not Play-tested.
+- **Don't:** build new rounded glass / glossy pill UI; give a HUD piece its own extra shrink factor without the HudScale floor; style a button that isn't Silver.Button.
+
 ## 15 Dec 2026: the inventory shows only what you own, 4 tabs, one button per card (simplify-inventory, v3953)
 - **Decision:** INVENTORY = ITEMS / AURAS / BARS / RANKS. Cards: name, picture, one main button, a HIDE/SHOW chip where it applies; a hover/tap tooltip with at most 3 stat bars. No filters, counters, empty slots, prices or unowned tiles. Physique has no GENES tab.
 - **Reason:** owner 15 Dec, Powerlifters: "their inventory is simple too, they dont have so many things like our one". The old ITEMS tab mixed 3 lists; AURAS was a shop and collection book; ALTERS/SKINS were dead.
