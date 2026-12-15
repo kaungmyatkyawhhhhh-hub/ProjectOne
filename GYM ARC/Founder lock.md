@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: rank-wordmark part 3 (ChatGPT rank wordmark images: Shared.UI.Wordmark rank art, NameplateClient, LiftRankClient, GoalBoardsClient) | Since: 2026-12-15 UTC | Status: WORKING
+Holder: rank-wordmark part 3 (ChatGPT rank wordmark images: Shared.UI.Wordmark rank art, NameplateClient, LiftRankClient, GoalBoardsClient) | Since: 2026-12-15 UTC | Status: DONE (paused, waiting for arm-ladder; Studio untouched)
 Holder: arm-ladder (owner: arm-wrestle LADDER like Powerlifters: Config.ArmLadder 50 rungs, ArmWrestleService ladder/PvP remotes, ProfileService challenge helper, NEW ArmLadderClient window, SocialClient wait panel, room NPC plates; no map parts, no uploads) | Since: 2026-12-15 02:10 UTC | Status: WORKING
 Holder: rank-wordmark part 2 (GoalBoardsClient next rank uses the held rank + RankStyle font; then ChatGPT rank wordmark images) | Since: 2026-12-15 UTC | Status: DONE (paused: GoalBoardsClient fixed + saved v3943, Edit, compiles; next: ChatGPT wordmark images, will take the lock again to install) | lock free
 Holder: rank-wordmark (owner: lift rank as the big premium wordmark over the head + new rank names ladder; NameplateClient, OverheadTitleClient restack, Config.LiftRanks names/colours/new ranks, LiftRankService save migration, HallOfFame.LegendRankFloor, LiftRankClient/LeaderboardClient image fallback; no map, no uploads) | Since: 2026-12-15 02:00 UTC | Status: DONE | Saved v3940, Edit, Test* clear, preview NPCs removed, 7 scripts compile, checked in Edit (cloned NPCs, PC), not Play-tested, not published | lock free
