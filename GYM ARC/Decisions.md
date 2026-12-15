@@ -6111,3 +6111,12 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config.LiftRanks, Config.Guides, Shared.UI.UIBus, Server.Analytics, StarterPlayerScripts.NextChallengeClient. Backup ServerStorage.UnlockPacing2_Before15Dec. [[Progress/2026-12-15 Unlock pacing (ChatGPT simplify plan)]]
 - **Checked:** modules require in Edit (Events GS3, BEGINNER 90), Analytics and the card parse. Not Play-tested (owner rule), not published.
 - **Don't:** add an 11th funnel (Roblox shows 10: retire one first); show the card before GS1 or more than once per 10 min; put offers back into the first visit.
+
+## Owner overrides: Create Crew stays Robux, North Star keeps its perks (15 Dec, v4032)
+- **Decision:**
+  - Create Crew is a Robux product again (99): taken out of Monetization.Retired, so CrewService prompts it as before.
+  - North Star (aura, gauntlets, pack) gives its perks to every buyer: Limiteds.NewSalesCosmetic = {} and Auras.CosmeticFrom = {}. The code stays, but empty lists do nothing, and the shop shows the real perk lines.
+  - The Winter Yard offer card says "with its own perks".
+- **Reason:** owner: "i think create crew should be with robux" / "north star shouldnt be cosmetic only, i thought auras and accessories are suppose to give perks?". These override the ChatGPT review.
+- **Where:** Config.Monetization, Config.Limiteds, Config.Auras, OfferClient, CrewService (comment).
+- **Don't:** make auras or limited accessories cosmetic-only, or make crew create free, unless the owner asks.
