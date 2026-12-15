@@ -1,0 +1,3 @@
+v4072 (old refill)       total p50 18,451 R$ (p10 16,152, p90 21,885) | the 2 items 702 R$ | Recovery Supp x1 152, Recovery Supp x5 158, Shake Bundle 392
+3 s refill, no rework    total p50 18,346 R$ (p10 16,016, p90 21,689) | the 2 items 634 R$ | Recovery Supp x1 133, Recovery Supp x5 158, Shake Bundle 343
+rework (in-set perks)    total p50 18,500 R$ (p10 16,152, p90 21,885) | the 2 items 702 R$ | Recovery Supp x1 152, Recovery Supp x5 158, Shake Bundle 392

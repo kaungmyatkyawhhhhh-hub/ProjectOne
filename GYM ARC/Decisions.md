@@ -6214,3 +6214,23 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Watch:** the lifting session's 3 s stamina refill off the machine (v4087) makes the Recovery Supplement and the Shake Bundle worth less; review their prices or effects with real sales.
 - **Checked:** 85 Config modules load (required), and every script compiles. Not Play-tested, not published.
 - **Don't:** word the like goal as a reward for liking; raise LikeGoal past ~1.5x the current likes.
+
+## Stamina items get in-set perks + Diamond gear tier (15 Dec, v4098, money-system part 11)
+- **Decision:**
+  - The 3 s refill off the machine stays (Silver's feel, replan).
+  - **Recovery Supplement** (Robux 19/79, also a quest reward): it used to give full stamina and a +60% refill. It now gives full stamina, then every rep costs 35% less stamina for 30 min (effects.staminaCost 0.65).
+  - **Shakes:** full stamina, +50% EXP and FREE reps for 30 s (Stamina.Shake.StaminaCost 0). Shake Bundle text: "3 shakes: free reps and +50% EXP for 30 s each." Prices unchanged.
+  - **Code:** new BoostService.StaminaCost (product of every staminaCost source); MachineService multiplies each rep's stamina cost by it.
+  - **New 5th gear tier DIAMOND:** +30%, 150,000 coins, colour #5CE1FF, sold at Coach Dex after Champion. Icons are ChatGPT renders matched to the old set (`Art/GearT5`).
+- **Reason:** replan relayed the owner's "do the Silver's gym changes in our game"; Silver's top gear is +30%. Sim `Calc/stamina_items_sim.py`, attention model; the item values are judgement, not data:
+  - with the 3 s refill and no rework, the two items earn 634 R$ a month;
+  - after the rework, 702 R$ (back to the v4072 level);
+  - the store total stays ~18.5K R$.
+- **Checked:** 85 Config modules load (required) and every script compiles. Not Play-tested, not published.
+- **Owner to test:**
+  - a shake gives 30 s of reps with no stamina drop;
+  - with the Recovery Supplement, a set lasts ~50% longer;
+  - Coach Dex's Gear tab shows the Diamond belt and wraps after Champion.
+- **Don't:**
+  - give the shake a lower cost than 0;
+  - stack free reps with Auto Rep AFK. A shake lasts only 30 s, so leave it.
