@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: mech-review B (IntensityClient picker; PlateRack.ApplyTarget/Ratio/CanPR; PRAttempt timing + Arm; ActiveRep.Cue; MachineService PRArm + bar budget base; ~20 min) | Since: 2026-12-15 14:15 UTC | Status: WORKING
+Holder: mech-review B (IntensityClient picker; PlateRack.ApplyTarget/Ratio/CanPR; PRAttempt timing + Arm; ActiveRep.Cue; MachineService PRArm + bar budget base; ~20 min) | Since: 2026-12-15 14:15 UTC | Status: DONE (v4076: intensity picker + REPEAT, PR attempt timing, PRArm)
 Holder: money-system part 9 (P2 store consolidation: retire 2 bundle passes + gifts, Whey/BCAA/Mass Gainer, Power Hour; Store featured passes; VIP copy; SetPay on Config.Intensity; ~25 min) | Since: 2026-12-15 14:12 UTC | Status: DONE (saved v4072, Edit, Test* clear, 83 config modules require OK, all compile; backup ServerStorage.Money_Part9_Before15Dec)
 Holder: mech-review A (head look; Config.Intensity; MachineService intensity + active-rep judge + 60 s pump attr; Shared.UI.ActiveRep + MachineClient hooks; PowerRing perfect off; ~25 min) | Since: 2026-12-15 14:00 UTC | Status: DONE (v4071: head look, intensity server, active-rep judge, 60 s pump look)
 Holder: arm-ladder part 6 (mechanics review: loss tips, rematch prompt, visible opponent push, next-up readiness + ARM WRESTLING HALL wiring: legends on stage, In use text, hall NPCs; ArmWrestleService, ArmLadderClient, ArmLadderNpcClient, SocialClient arm part; ~20 min) | Since: 2026-12-15 13:54 UTC | Status: DONE (saved v4067; Edit, 10 scripts parse, + PartnerService/PartnerClient/PartnerPanel, crew weekly goal; not published)
