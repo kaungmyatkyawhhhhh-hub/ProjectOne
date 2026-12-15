@@ -119,3 +119,94 @@ Add training milestone coin rewards. Target income share: milestones/PRs 35%, qu
 Add no new trainer tier, currency, supplement, pass or mechanic until these are done.
 
 **Note:** this conflicts with owner rules: the owner prices higher than sim anchors (aura rolls 75/199/799, big bulk pack). ChatGPT wants lower prices and no paid rolls. The owner decides.
+
+## Follow-up: re-rated with our real Creator Dashboard numbers (15 Dec)
+**Owner decisions:** agree with everything except: keep paid aura rolls (75/199/799), and keep DNA Token products (tokens are earnable in play too).
+
+**Dashboard, 7-day averages:**
+| Metric | GYM ARC | Sim genre p50 | p90 | Our percentile |
+|---|---|---|---|---|
+| Playtime | 7.0 min (−20% WoW) | 12.3 | 30.6 | 33rd |
+| D1 | 4.98% (−27%) | 8.05 | 14.71 | 42nd |
+| D7 | 1.34% (−34%) | 0.74 | 2.54 | 70th |
+| Payer conversion | 0.09% (−41%) | 0.35 | 1.69 | 28th |
+| ARPPU | 385 R$ (+34%) | 62.5 | 259 | 92nd |
+| Play-through | 4.72% | 2.37 | 4.56 | 90th |
+
+- **Live:** FPS 36, crash 0%; "session time by place" 0.73 min (verify).
+- **Week Dec 7–13:** revenue +34%, DAU +69%.
+- **Robux spent:** 3,182 total: products 1,841, passes 1,091 (+125%), subscription 250.
+- **30-day R$ per new user by source:** Home Rec 2.11, Search 1.18, Other 0.57, Friends 0.35, **Sponsored Ads 0.07** (31× worse than Home).
+
+**Verdict:** an engagement/retention problem, not monetization or acquisition. The icon and thumbnail already convert at p90. 95% of new players don't come back the next day.
+
+| Score | Before | With real data | After fixes |
+|---|---|---|---|
+| Monetization overall | 5.6 | 4.8 | 8.3 |
+| First session | 6.5 | 3.0 | 8.0 |
+| Retention | 6.0 | 3.5 | 8.0 |
+| Growth health | | 3.5 | 8.0 |
+| Ad readiness | 3.5 | 1.5 | 7.5 |
+| Marketing assets | | 9.0 | 9.0 |
+
+**Ads:** do NOT spend the $1000 now. At current sponsored value it recovers about 0.9%.
+| Step | Spend | Only if |
+|---|---|---|
+| After the fixes: test | $50 | D1 ≥ 8%, playtime ≥ 12 min |
+| Second test | $100 | D1 ≥ 10%, playtime ≥ 15 min |
+| Scale | $250 | D1 ≥ 14.7%, playtime ≥ 20 min |
+| Keep in reserve | $600 | |
+
+Also check why the per-source new-user totals (124,889) don't match the 2,242 new users with plays.
+
+**Top 5 fixes (impact on D1 and playtime):**
+1. **First 5 minutes:**
+
+   | Time | Moment |
+   |---|---|
+   | 0–5 s | spawn facing a bench |
+   | 5–15 s | first rep (big REP button) |
+   | 15–45 s | visible pump |
+   | 45–90 s | first rank-up + coins |
+   | 2–3 min | growth milestone |
+   | 4–5 min | first upgrade |
+   | 5–7 min | first arm win |
+   | 7–10 min | Christmas reward |
+
+   Genes stay hidden until ~30 min. Funnel targets: first rep 95%, still playing at 1/3/5/10 min = 85/70/55/40%, first rank 75%.
+2. **Early coins from training milestones:**
+
+   | Milestone | Coins |
+   |---|---|
+   | first 10 reps | 250 |
+   | first set | 500 |
+   | first rank | 750 |
+   | first growth | 1,000 |
+   | first arm win | 1,500 |
+   | 3 exercises | 1,000 |
+
+   The first upgrade costs 70–90% of 5 min of earnings. No required cleaning, no stamina wall.
+3. **Make lifting fun:** LIGHT/MODERATE/HEAVY at 1.0/1.2/1.5×, a PR chance within 3 min, sets of 20–35 s, pump in the first set. (Auto Rep being the best seller may mean manual lifting is tedious.)
+4. **A reason to return:** an end-of-session "next challenge" card (the next arm opponent with a progress bar), one quest you can finish in the first minutes back. No punishing streaks.
+5. **Phones:** stable 30+ FPS on low-end; REP button ≥ 64 px; at most 5 HUD buttons; 1 tutorial prompt at a time; zero purchase prompts in the first session.
+
+**Christmas targets:** playtime 15 min, D1 12%, D7 2%, payers 0.35%, FPS 45.
+
+**Aura roll safeguards:**
+- cosmetic only, all odds shown;
+- enforce `PolicyService` `ArePaidRandomItemsRestricted` (also for DNA tokens);
+- preview the gene and allow keeping the current one;
+- no near-miss animations;
+- normalise PvP.
+
+**Freeze:** no new products, no more prompts, de-prioritise expensive product art.
+
+**Development time split:**
+| Area | Share |
+|---|---|
+| First session | 35% |
+| Core lifting + early economy | 25% |
+| Mobile performance | 15% |
+| Return + event | 15% |
+| Analytics funnel | 5% |
+| Store/marketing | 5% |
