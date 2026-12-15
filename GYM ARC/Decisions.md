@@ -6062,3 +6062,28 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - pop a coin offer when a player can't afford something.
 - **Gene Lock pass:** it still auto-keeps a lower gene; everyone can now keep by hand.
 - **First-session offers:** the block is unlock-pacing's (v4017+).
+
+## Monetization review, rest (15 Dec, v4026, money-system part 5)
+- **Decision:**
+  - **Supplements, 3 types:**
+    - GAINS (GainsSupp), RECOVERY (StaminaSupp, renamed) and PUMP (the ElitePreWorkout product, now "Pump Supplement": +30% rep speed for 30 min, was +50% for 10).
+    - Fallback prices 19 / 5 for 79.
+    - The Pump Shop and Boosts shelves list only these 3 (featured GAINS).
+    - Earnable: daily quests now give them (Lift = PUMP, Strength = GAINS, Compete = RECOVERY; were Pre-Workout / Creatine / Protein).
+  - **North Star cosmetic only for new buyers:**
+    - a limited bought after this change gets `cosmetic = true` in its save record and attribute `LimitedCosmetic_<key>`;
+    - Auras.Perk(aura, key, who) and Limiteds.Perk then give 0, and there are no NorthStarCoins or Starlight;
+    - earlier owners keep everything;
+    - the shop and stand show "Cosmetic only" lines to non-owners.
+  - **Offer timing:**
+    - OfferClient.show blocks the stamina-out, shake-out, after-PR, after-spurt coins, too-heavy, MAX OUT "so close", lift-off, Titan and "your boost ends" cards.
+    - New passive cards from the trigger table: PUMPED after a rank-up, 2X COINS after a bar change, VIP after 20 min, PREMIUM PACK after 60 min.
+    - The existing need rules still apply: not on a first visit, not in the tutorial, once a session, 8 min apart.
+- **Reason:** the rest of the owner-approved ChatGPT review: no pay-to-win sales, no pressure offers, everything paid also earnable.
+- **Where:** Config Boosts, PumpShop, Monetization, DailyQuests, Auras, Limiteds, GrowthSpurts; LimitedService, AuraService, RetentionService, PosingCompService; PumpShopClient, OfferClient, StandV6Client, UI.LimitedShop. Backup ServerStorage.Money_Part5_Before15Dec.
+- **Checked:** all compile; Auras.Perk("NorthStar") = 1 for an old owner, 0 for a cosmetic record. Not Play-tested, not published.
+- **Owner at publish (Creator Hub):** Pump Supplement products (ids 3721357276 / 3721357343) renamed and priced 19 / 79; Recovery Supplement renamed.
+- **Still open:**
+  - VIP "exclusive equipment look + lift animation" needs art and an animation (not built);
+  - triggers not wired yet: Aura Pack (first free aura), coin packs (first equipment buy), Christmas Premium (first event reward), North Star (Winter Yard visit), Server Boost, EXP boosts.
+- **Don't:** give perks to `cosmetic` records; bring back the blocked fail and loss cards.

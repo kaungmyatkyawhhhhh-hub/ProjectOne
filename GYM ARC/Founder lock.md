@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: money-system part 5 (rest of the monetization review: supplements to 3 types, North Star cosmetic-only for new buyers, offer timing triggers, VIP prestige look; ~40 min) | Since: 2026-12-15 06:00 UTC | Status: WORKING
+Holder: money-system part 5 (rest of the monetization review: supplements to 3 types, North Star cosmetic-only for new buyers, offer timing triggers, VIP prestige look; ~40 min) | Since: 2026-12-15 06:00 UTC | Status: DONE (saved v4026, Edit, Test* clear, all compile; backup ServerStorage.Money_Part5_Before15Dec)
 Holder: money-system part 4 (ChatGPT re-rate: NEW Milestones coins service + Config.Milestones, paid-random safeguards: no near-miss aura colours, keep-old-gene, odds open by default, CoinOffer off; ~25 min) | Since: 2026-12-15 05:57 UTC | Status: DONE (saved v4025, Edit, Test* clear, all compile; backup ServerStorage.Money_Part4_Before15Dec)
 Holder: simplify-inventory part 8 (money review: Store in 4 tabs Passes/Cosmetics/Boosts/Bundles, gift only on the product page, no too-heavy offer card; StoreClient + OfferClient + Config.UI 1 line; ~30 min) | Since: 2026-12-15 05:32 UTC | Status: DONE | Saved v4020 (Store 4 tabs, link cards, gift only on product page, too-heavy card off) | lock free
 Holder: free-plates (GymAssets.PlateMeshes/PlatePrints bumper_5/10/25/35/45/100 new meshes + SAs; world Plate5..45 rack plates ApplyMesh; PlateLook.Thickness thinner 35/25/10) | Since: 2026-12-15 05:28 UTC | Status: DONE (saved v4018: bumper_5/10/25/35/45/100 = new realistic free set (Art/Plates/free), 182 world rack plates swapped, PlateLook.FreeThin 35/25/10; old meshes+prints in ServerStorage.FreePlates_Before15Dec)
