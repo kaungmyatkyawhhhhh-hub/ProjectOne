@@ -216,3 +216,17 @@ Owner, 15 Dec: "make sure theres motion effects too, ask chatgpt for help in mak
 - Off-sale products have no id on the client and never reach the Store.
 - StoreClient is 231k chars: write it with ScriptEditorService:UpdateSourceAsync (the Source property caps at 200k).
 - To check in Play (owner): each tab, the two link cards, Christmas Premium buy, OpenShop from the coin + button (should land on Boosts) and the aura stand (Cosmetics).
+
+
+## 11. HOME menu + settings from Silver's study (v4095, items 12 and 14)
+- **HOME (HomeClient, new):** a HOME pill on the top bar. The camera swings (0.45 s) to frame you in a FrontDoubleBiceps pose beside a board in the world (a client-only Part + SurfaceGui, 9.6 x 5.6 studs, scaled to your body). The board goes on the side with room. Name + rank card top-left, X top-right, "Move to close". Moving, jumping, Esc or the X closes it. It never opens on a machine, in the tutorial, a cutscene or the menu.
+  - Tabs HOME / GENES / STYLE / SHOP: the last three close it and open Genetics / Inventory / Store.
+  - UPDATES + PATCH NOTES: `Config.UI.PatchNotes` (7 lines, NEW green / FIXED ember). Edit it there for each update.
+  - LIMITED OFFERS: slides every 4.5 s; only what is on sale for you (Christmas Premium while live and not owned, Starter Pack while open, 2X EXP if not owned, Aura Rolls unless restricted), SEE IT opens the right store tab or the roll window.
+  - CAREER: growth spurt, rank, height, total; See your stats. CODES: like goal + ENTER A CODE.
+  - Lighting: a warm key light on the board and a cool fill in front of you (client-only), so dark corners still show you lit. No ViewportFrame (owner, 26 Nov).
+  - The board was checked flat in an Edit preview (screenshot), not in the world: check the camera framing, the side choice by walls, and text size on a phone in Play.
+- **Settings:** Graphics now reads High / Low (same lowGraphics setting); Show Tips is now Gym Tips; new Units (LB / KG), Body Glow, Watch Intro (plays the intro film again), Replay Tutorial (tap twice; the server sets the tutorial back to step 1 with onboarding.replay so no step gifts or analytics repeat, then rejoins the player; in Studio it only resets the step); "Your settings are saved." under the rows. Music on/off, now playing and skip were already there.
+- **LB / KG:** `Shared.UI.Units` + `UnitsClient` rewrite every "N LB" text in PlayerGui to KG while KG is on, and put them back when you switch to LB. World plate prints stay LB.
+- **Body Glow:** agreed with the ranks session: settings.bodyGlow On/Off (whitelisted in PlayerData), mirrored to the LocalPlayer attribute `BodyGlowOff`; their PlayerOutlineClient hides glows while it is true.
+- Backups: ServerStorage.OldUI_Backup_15Dec.*_Before_Home (SettingsClient, PlayerData, ActionService, UI).
