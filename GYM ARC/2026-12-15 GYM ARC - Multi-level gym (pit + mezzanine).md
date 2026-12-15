@@ -159,3 +159,23 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - **Detail:** yellow pegboards/rails are carbon and gold trims. The green menu board is carbon.
   - **Kept:** the product jars, plates and boxes (the merchandise).
   - **Still cartoon-shaped:** the scalloped awning is now dark but keeps its shape. A full Blender rebuild of the booth would be the next step if wanted.
+
+## 16 Dec - Coach Dex booth v5, held items v2 + animations, shop + agency hub (saved v4152, v4157)
+- **Booth v5** (owner: "take reference from powerlifters shop"): `Art/CoachDexShop/v5/build_dexshop_v5.py`, asset 93905949642051. It has an open counter with a chain-link front, an ember plinth glow, steel uprights with LED shelves and a black fridge. Old meshes are in `Backup_Levels15Dec.DexMeshes_v4_pre16Dec`.
+- **Held items v2** (owner: "remodel our items too cuz they look bad"): `Art/HeldItems/v2/build_items_v2.py` + `make_labels.py`, model asset 84246772012041.
+  - 13 items: charcoal tubs with ridged coloured lids and wrap labels (Montserrat, GYM ARC), a shaker, an aluminium coconut-water bottle, and the Titan / Beast / Monster serums.
+  - Label images: the v2 fitted labels. ElitePreWorkout keeps its first label (78389936385763) while the second one is in moderation.
+  - Old templates: `Backup_Levels15Dec.HeldItemModels_v1_pre16Dec`.
+- **Item animations**: `StarterPlayerScripts.HeldItemAnimClient` (vault copy `Art/HeldItems/v2/HeldItemAnimClient.lua`). It uses procedural Motor6D Transforms in Stepped:
+  - equip 0.5 s: hand to the hip, then up into the hold with an overshoot;
+  - hold: a relaxed carry with a breathing sway;
+  - use, while DrinkUntil runs: drinks are a chug, tubs are a lid twist then a dry scoop;
+  - unequip 0.4 s.
+  - EmoteClient now skips its own Chug while a boost item is held (backup `EmoteClient_preHeldAnim16Dec`).
+- **Shop + Trainer Agency hub** (owner: "it should be spacious, big area ... looks too much like a side decoration"): `Art/CoachDexShop/hub/build_hub.py`, asset 78753396888295, `workspace.Gym.StarterGym.Hub16Dec`.
+  - It covers a 32 x 50 stud zone at x -46..-14, z -33..17.
+  - Shop: a dark floor with an ember edge; a "COACH DEX SUPPLY" portal; a west shelving wall ("STACK YOUR GAINS") stocked with 30 of the v2 products at 1.7 scale.
+  - Agency: its own floor with a gold edge; a "TRAINER AGENCY" portal facing the entrance walkway; "THE ROSTER" wall with 8 lit portraits (Sam to Rex plus Duke and Volta; The Shadow and Atlas are silhouettes); a reception desk ("PERSONAL TRAINERS / ROLL FOR A COACH HERE"); and a lounge.
+  - The TrainerDesk model now holds only TrainerPoint, moved to (-28.4, 3.6, -21). The old desk is in `Backup_Levels15Dec.TrainerDesk_pre16DecHub`.
+  - The coming-soon BoardStand and the MuscleOfTheDayBoard moved to (-12.5, -36.5).
+- Not checked: the in-hand look with the real ItemService grip (I tested with a stand-in tool), and the phone view of the hub.
