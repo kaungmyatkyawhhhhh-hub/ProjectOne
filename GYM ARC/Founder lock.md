@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: npc-santa-hats-off (owner: remove the santa hat from all npcs; ServerScriptService.NpcSantaHats only) | Since: 2026-12-16 UTC | Status: DONE | NpcSantaHats disabled (it hatted every NPC + TrainerModels/StoryBullies templates at runtime; 0 hats were baked into the place). Players' own Santa hat untouched. Saved v4171, not published | lock free
 Holder: unlock-pacing button fill (v4168 fill hidden by hideOldLayers; Theme only) | Since: 2026-12-15 19:23 UTC | Status: WORKING
 Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:16 UTC | Status: DONE (reverted: owner says it reads as a muscle suit; StageOverlay back to false, nothing saved) | lock free
 Holder: unlock-pacing goal bar text (Theme clipOn: orange fill pushed button words out of the bar) | Since: 2026-12-15 19:11 UTC | Status: DONE (saved v4168; 779 scripts compile; not published) | lock free
