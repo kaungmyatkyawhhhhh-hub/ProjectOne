@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: money-system part 3 (extra quests: a new half-pay quest every 20 min after the daily bonus, max 8/day; DailyQuests, DailyService, DailyClient 1 line) | Since: 2026-12-15 04:26 UTC | Status: QUEUED (after arm-ladder part 4)
+Holder: money-system part 3 (extra quests: a new half-pay quest every 20 min after the daily bonus, max 8/day; DailyQuests, DailyService, DailyClient 1 line) | Since: 2026-12-15 04:40 UTC | Status: WORKING (~15 min)
 Holder: arm-ladder part 4 (ArmLadderClient Silver -> LOADLINE, the last Silver caller; ArmLadderClient only, ~10 min) | Since: 2026-12-15 04:24 UTC | Status: DONE | Saved v3996, Edit, Test* clear, ArmLadderClient compiles, previewed in Edit and removed, not published | lock free
 Holder: unlock-pacing (early GrowthSpurts levels, Stamina early pacing, Guides locks + legacy, UIBus.FeatureLocked + no offers first 10 min, TopBar pill gate, NEW UnlockGateClient, NextGoalClient/DailyClient/event clients small hooks, Bars.List[1] 600, LiftBoost 600 s; ~25 min) | Since: 2026-12-15 04:17 UTC | Status: DONE (saved v3995, Edit, Test* clear, 17 scripts compile + UnlockGateClient new, lock rules checked on fake new/old saves in Edit; not Play-tested, not published; backup ServerStorage.UnlockPacing_Before15Dec) | lock free
 Holder: simplify-inventory part 4 (LOADLINE look: new Shared.UI.Loadline, Theme/Kit/UIFonts lever Silver->Loadline, InvCards + InventoryClient on Loadline, Silver becomes a warning shim, Kit.Bar returns fill again; ~15 min) | Since: 2026-12-15 04:11 UTC | Status: DONE | Saved v3993, Edit, Test* clear, Loadline/Silver-shim/Theme/Kit/UIFonts/InvCards/InventoryClient compile, preview checked in Edit (removed), not Play-tested, not published | lock free
