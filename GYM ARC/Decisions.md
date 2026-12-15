@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 15 Dec 2026: the inventory shows only what you own, 4 tabs, one button per card (simplify-inventory, v3953)
+- **Decision:** INVENTORY = ITEMS / AURAS / BARS / RANKS. Cards: name, picture, one main button, a HIDE/SHOW chip where it applies; a hover/tap tooltip with at most 3 stat bars. No filters, counters, empty slots, prices or unowned tiles. Physique has no GENES tab.
+- **Reason:** owner 15 Dec, Powerlifters: "their inventory is simple too, they dont have so many things like our one". The old ITEMS tab mixed 3 lists; AURAS was a shop and collection book; ALTERS/SKINS were dead.
+- **Where:** StarterPlayerScripts.InventoryClient (new, replaces TitlesClient), RS.Shared.UI.InvCards, PlayerData INVENTORY_TABS (+Bars, Ranks), StatsClient tabs. Backup: ServerStorage.Backup_InventorySimple15Dec.
+- **Checked:** 4 scripts compile; window drawn in Edit at PC and 844x390. Not Play-tested.
+- **Don't:** put shop tiles, running boosts or "???" teasers back into the inventory; add filters; show a value twice on a card; rebuild the ALTERS/SKINS tabs unless those features come back on.
+
 ## 15 Dec 2026: arm-wrestle ladder = 50 opponents, 5 tiers, story boss ★9 + legend ★10 (arm-ladder, v3950)
 - **Decision:** Config.ArmLadder is 50 rungs in 5 tiers of 10: 8 regulars, the tier's story boss at ★9 (Benny ★3), a legend homage at ★10 (ZAZZ, SAM SULKY, ARNIE STRONGEGGER, RONNIE COLDMAN, BARRY WHEELZ last). Fixed coins: every win 15+3×rung, first win 200×1.085^(rung-1) (legend ×4). Progress in stats.armLadderV2 + stats.armLegends; old stats.armLadder mapped by Growth Spurt (+1 step). The ARM WRESTLING window (ArmLadderClient) replaces the small table picker; PLAYERS tab challenges go through ProfileService.SendArmChallenge (the profile card's ACCEPT popup). Each player's next 2 opponents stand at the arm room's tables (client-only, ArmLadderNpcClient).
 - **Reason:** owner 15 Dec "also make the arm wrestle ladder like powerlifters"; legends from the owner's gym-bro boss idea; every-win coins stay under the training rate so the ladder isn't a farm.

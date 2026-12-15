@@ -1,0 +1,78 @@
+---
+tags: [gymarc, ui, inventory]
+---
+# Simplify inventory and menus (15 Dec)
+
+Owner, 15 Dec: "their inventory is simple too, they dont have so many things like our one" (Powerlifters, refs `refs_2026-12-15_powerlifters/inv_59-62`). Earlier: "their shop is so simple too" (the shop is the money session's job).
+
+Target (Powerlifters): one "Your Inventory" window, 3 tabs (Items / Ranks / Bars). Items = owned gear only. Each card: name, the item picture, Equip/Unequip, HIDE/SHOW. Hovering a card shows a small tooltip, "<Item> · Lvl II", with 2 stat bars. Nothing else.
+
+## 1. Audit: our inventory today (Studio v3944, `StarterPlayerScripts.TitlesClient`, 831 lines)
+
+One window (`Kit.Modal "Inventory"`, 840 x 290-380) with **4 tabs: ITEMS / AURAS / ALTERS / SKINS**.
+
+| Tab | What it shows | Buttons, filters, numbers | Problem |
+|---|---|---|---|
+| ITEMS (BoostsPanel) | 10+ empty dark slots; boost items you hold (19 kinds, "x3"); DNA Tokens; every boost running now (2x EXP pass, 2x Coins, VIP, Endless Stamina, Shake, Server Boost, Top 3 boost, 12 timed items, every Meal) with timers; then a **GEAR section** (GearPanel) under it | Detail panel on the right: big icon, name, gold "YOU HAVE n" pill, text, duration, time left, USE, EQUIP/UNEQUIP; DNA = GENETICS button; gear cards: WEAR / TAKE OFF / GET AT COACH DEX / SHOW switch / LIMITED + year / EXCLUSIVE #serial / effect line | Three lists in one tab (items, running boosts, gear). Running boosts repeat the HUD boost row. DNA tokens repeat the Genetics screen. Empty placeholder slots. Gear is below the fold. |
+| AURAS | header "AURAS x / y DISCOVERED", ROLL AURAS button, a grid of **every** aura (owned, "teased" with price/how-to, "???" undiscovered, a gold flip reveal), a 196 px detail panel (moving backdrop, orb, glow, benefit, "RARE · AURA", how to get, STYLE colour swatches, EQUIP / price / VIP / Aura Pack / Roll / LOCKED, SHOW EFFECT switch + "Boost stays active when hidden.") | rarity colours, discovery dots, style chips, try-on preview on your character | A shop and a collection book inside the inventory. Most tiles are things you don't own. |
+| ALTERS (AltersPanel) | the Body Alter skins | | **Dead**: alters are off since the 14 Dec replan (`Config.Alters.Enabled = false`). |
+| SKINS (SkinsPanel) | skins worn over an alter, "x / y OWNED" | | **Dead on screen**: skins only draw on the old stage / MuscleRig bodies (`Config.Body.StageOverlay = false`; players are Blocky R15 + muscle shells now). |
+
+Also in the script: the old TITLES grid (built every join, never shown since 7 Dec), the `_oldTitlesRefresh` function, the LOOKS frame, red-dot discovery logic for 3 tabs, a count label, a 0.5 s refresh loop for timers.
+
+**Redundant / dead:** ALTERS tab, SKINS tab, hidden TITLES grid, running-boost tiles (HUD shows them), DNA tile (Genetics shows it), "DISCOVERED" counters and "???" tiles, empty slots, aura prices / pass buttons (the Store sells them), STYLE colour swatches (off sale; what you wear stays worn).
+
+**Missing vs Powerlifters:** no BARS tab (your bar is only seen in the shop), no RANKS tab (a separate RANKS window), no stat tooltip, no HIDE/SHOW on most cards (only a switch on the worn belt/wraps).
+
+## 1b. Audit: the other menus
+
+Left column: SHOP, INVENTORY, MUSCLES + a MENU drawer with STATS, GENETICS, POSES, CREW, QUESTS, TRAINERS, RANKS (+ WARDROBE, hidden) and footer rows INVITE / CODES / ADMIN / ROLL / FREE / PLUS. Top bar: Settings.
+
+| Menu | Today | Clutter |
+|---|---|---|
+| PHYSIQUE (StatsClient, MUSCLES tile) | tabs MUSCLES / LIFTS / GENES; a stats-labels eye button | GENES repeats the Genetics screen (which has the roll) |
+| STATS tile (drawer) | only toggles the floating stat labels around you | the same switch is the eye button inside Physique |
+| RANKS tile + window (LiftRankClient) | your TOTAL and the rank ladder | becomes the inventory's RANKS tab (Powerlifters) |
+| GENETICS (own screen) | gene spin, pity bars, odds, ROLL | fine (one job) |
+| QUESTS (DailyClient) | DAILY / STREAK / GOALS | being changed by the money session (quests pay cash): not touched |
+| TRAINERS | AGENCY / MY TRAINERS | fine |
+| SETTINGS | 2 columns, ~15 rows (Music, Sounds, Others' Sounds, Low Graphics, Show Tips, Gain Numbers, Rep Flash, EXP Popups, Spot Requests, Others' Auras, Lifting Voices, Trainers Near You, Height, Codes, Profile) | long, but each row is a real switch players use; Codes / Profile are links |
+| SHOP | money session (one 4-tab shop) | not touched |
+
+## 2. What was built (v3953, saved, not published)
+
+One INVENTORY window, 4 tabs, simple cards (name, picture, one main button, a HIDE/SHOW chip where it applies). Hover (PC) or tap (phone) a card for a tooltip: "<Item> · Lvl N" + at most 3 stat bars. No filters, no counters, no empty slots.
+
+| Tab | Cards | Main button | Chip | Tooltip bars |
+|---|---|---|---|---|
+| ITEMS | owned gear (belt, wraps: best level), limited gear, seasonal wearables, supplements you hold, apparel | Equip / Unequip (gear), Use (supplements), Hide / Show (limiteds) | HIDE/SHOW (gear), EQUIP (hotbar, supplements) | gear bonus vs max level; supplement effects |
+| AURAS | owned + limited auras, an AURA ROLL card (free rolls shown) | Equip / Unequip | HIDE/SHOW (aura look; boost stays) | the aura's perk rows |
+| BARS | Steel + the 4 shop bars (+ Legend at 1 Hall of Fame star): In use / Owned / Shop / Locked | Use / Shop (opens the shop's Bars tab) | | rep speed, plate room |
+| RANKS | your total + next rank bar, all 16 ranks in their own rank wordmark font; current gold, higher dim | | | EXP, coins |
+
+Scripts: new `StarterPlayerScripts.InventoryClient` + `ReplicatedStorage.Shared.UI.InvCards` (card + tooltip, reusable). `TitlesClient` removed (backup: `ServerStorage.Backup_InventorySimple15Dec`, with PlayerData, StatsClient, SideMenu, SettingsClient, HudIcons). `PlayerData` accepts the saved tab names Bars / Ranks. Old tab names (Boosts, Gear, Titles, Looks, Alters, Skins) open ITEMS, so old buttons and saves still land somewhere. Same remotes as before (EquipCosmetic, SetSettings show<id>/myAura, UseItem/DrinkShake, EquipItem, AuraEquip, Advent): no save change. Bar pictures: `Art/UIKit/inventory_15dec/` (ids.md).
+
+## 3. What moved where
+
+| Was | Now |
+|---|---|
+| Running boosts list inside ITEMS | HUD boost row only (it already showed them) |
+| DNA tokens tile | Genetics screen |
+| Aura shop tiles, prices, "???" tiles, DISCOVERED counter | Store / Aura Roll (the AURA ROLL card opens it) |
+| Aura STYLE colour swatches | dropped from the inventory (off sale; the worn colour stays worn) |
+| ALTERS tab, SKINS tab | removed (alters off, skins don't draw on the R15 body); data untouched |
+| Hidden TITLES grid, LOOKS frame | removed |
+| Physique GENES tab | removed; asking for Genes/Genetics opens the Genetics screen |
+| RANKS window only | also the inventory's RANKS tab (the overhead-rank session owns LiftRankClient; suggested pointing its tile here) |
+| Your bar (shop only) | new BARS tab |
+| Settings | left as is: every row is a switch players use; Codes/Profile are 2 short links |
+| STATS drawer tile | kept: the onboarding step "OpenStats" points at it |
+
+## Owner: test in Play
+1. Each tab opens; reopening remembers the last tab.
+2. Belt/wraps Equip ↔ Unequip, HIDE ↔ SHOW (boost stays).
+3. Supplement Use (count drops), its EQUIP chip puts it on the hotbar.
+4. Aura Equip/Unequip, HIDE/SHOW; AURA ROLL card opens the roll.
+5. BARS: Use switches the bar on the machine; Shop opens the shop on its Bars tab.
+6. Tooltip: hover on PC, tap on phone (tap again or another card hides it).
+7. Physique: only MUSCLES / LIFTS; Genetics still opens from the drawer.
