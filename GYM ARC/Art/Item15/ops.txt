@@ -1,0 +1,10 @@
+kit b0b06877-a66f-4f9c-a1da-a896f1cccfb9
+atlas_board 4bdb58ba-8867-4ad4-9f3e-0a2912e0656f
+atlas_poster 2c8d37e2-64f2-4add-beb0-e5a735f02add
+atlas_door bcbd1853-8e78-4be2-baa3-19bb926f4008
+atlas_alley cbf28184-7a8d-44c8-abe7-fbf7b25066f6
+alley 519d9354-b749-470c-aea5-25d501644ef9
+poster_boulder df2510bf-1ee8-46b9-a2ea-e407f19cb5a6
+poster_farmers d8bf834c-a0ca-4faf-8565-7d43dfe10bef
+poster_bosses 3457df8a-66b6-4e8a-8dfe-b6f374ff49eb
+poster_arm 586c595f-e7e0-4186-b5c0-cea8da04fdbf

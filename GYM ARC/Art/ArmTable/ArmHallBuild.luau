@@ -123,7 +123,7 @@ local SPOTS = {
 	{ -152.5, -6.5 }, { -145.0, -6.5 },
 	{ -152.5, 2.0 }, { -145.0, 2.0 },
 	{ -152.5, 10.5 }, { -145.0, 10.5 },
-	{ -119.5, 1.5 },
+	{ -116.5, 12.5 }, -- (item 15: moved off the feature wall, was -119.5, 1.5)
 }
 local LAMP_Y = 7.6
 for i, s in ipairs(SPOTS) do
