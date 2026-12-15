@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: vip-finish (PlateClient + GymAssets.PlatePrints.vip_<lb>: VIP lifters get satin charcoal/gold plates + black-chrome/gold gym bar; ~20 min) | Since: 2026-12-15 13:42 UTC | Status: WORKING
+Holder: vip-finish (PlateClient + GymAssets.PlatePrints.vip_<lb>: VIP lifters get satin charcoal/gold plates + black-chrome/gold gym bar; ~20 min) | Since: 2026-12-15 13:42 UTC | Status: DONE (saved v4062: VIP plates PlatePrints.vip_<lb> + black-chrome/gold gym bar in PlateClient, VipFlourishClient gold glint per rep; not published)
 Holder: r16 revert (owner rejected the r16 bodies: restore ReplicatedStorage.BodyStagesR15 GS0-GS25 from ServerStorage.BodyStagesR15_Before15Dec; ~3 min) | Since: 2026-12-15 12:38 UTC | Status: DONE 12:38 UTC
 Holder: rack-tilt (MachineClient: FEEL.StartRack/RackDepth/RackBar/Tilt/Glide, barbell racking on leave + struggle tilt; ~20 min) | Since: 2026-12-15 12:31 UTC | Status: DONE (saved v4056: barbell rack on leave + struggle tilt in MachineClient; ALSO fixed a game-breaking PlateTiers line 88 (Silver's fields were inside a -- comment from the money edit, every module failed to load))
 Holder: r16 muscle bodies part 2 (upload 7 stage glbs + 21 maps, rebuild BodyStagesR16 S1-S7, swap ReplicatedStorage.BodyStagesR15 GS0-GS25 to the r16 stages; backup ServerStorage.BodyStagesR15_Before15Dec; ~30 min) | Since: 2026-12-15 12:25 UTC | Status: DONE 12:30 UTC, saved v4055, not published
