@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: backup-cleanup (owner: remove old useless ServerStorage backups; only *_Before/Removed/old copies dated before 15 Dec that no script names; no scripts, no map) | Since: 2026-12-15 UTC | Status: DONE (saved v3977: 99 old backups removed, 8458 instances; kept all 15 Dec backups, anything a script names, assets and 14 Dec stored map pieces; v3976 still has everything) | lock free
 Holder: bar-capacity (Config.Bars capacity per lift: 1,000/2,500/5,000/10,000/18,000 LB; PlateLook.Fits adds the load cap; InventoryClient/NextGoalClient bar card text; no map) | Since: 2026-12-15 03:24 UTC | Status: DONE (saved v3976: Bars.Capacity 1,000/2,500/5,000/10,000/18,000 per lift, PlateLook.Fits load cap, bar card + next-goal text; hotfix HudBottom nil fill guard; backup ServerStorage.Capacity_Before15Dec)
 Holder: secret-ranks (owner: build the 4 secret ranks: LiftRanks, RankStyle, LiftRankClient, Wordmark) | Since: 2026-12-15 03:21 UTC | Status: DONE (saved v3973, Edit, compiles; lock free)
 Holder: bar-redesign swap (6 modelled bar glbs uploaded; PlateClient bar/sleeve/collar/cap/clamp drawing swaps to the meshes; Bar parts hidden; no map, no other scripts) | Since: 2026-12-15 03:03 UTC | Status: DONE (saved v3966: GymAssets.BarMeshes T1-T6 + Shared.BarMesh + PlateClient mesh bars; backup ServerStorage.BarMesh_Before15Dec)
