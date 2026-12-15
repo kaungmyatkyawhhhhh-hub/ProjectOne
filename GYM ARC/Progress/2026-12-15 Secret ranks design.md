@@ -16,17 +16,19 @@ This replaces both earlier drafts (the playstyle quests, then the hidden ranks b
 - **Saves:** appended to the end of `Config.LiftRanks`, so saved indexes don't move and no `SeenVersion` bump is needed.
 - **Look:** ChatGPT wordmarks (same pipeline as `Art/RankWordmarks`) in dark colours no main rank uses (blood-black, bone, deep violet), so they read as different.
 
-## The 4 secret ranks (totals are placeholders)
-The final totals come from ChatGPT's ladder review, which the replan session is running.
+## The 4 secret ranks (totals from ChatGPT's ladder review, not yet approved by the owner)
+Source: `Progress/2026-12-15 Rank ladder review (ChatGPT).md`. The 16 normal ranks get new totals for the coming heavy bars and plates (THE UNKILLABLE at 100,000 lb, about 180 h). Nothing is applied to `Config.LiftRanks` until the owner approves.
 
-| # | Name | Total (placeholder) | Gains | Coins |
+| # | Name | Total | Step | ~Time |
 |---|---|---|---|---|
-| 17 | BLOODIRON | 9,800 | +85% | +70% |
-| 18 | GRAVEBORN | 11,000 | +95% | +80% |
-| 19 | HOLLOW KING | 12,400 | +110% | +90% |
-| 20 | THE NAMELESS | 14,000 | +125% | +100% |
+| 17 | BLOODIRON | 138,000 | +38,000 | 240 h |
+| 18 | GRAVEBORN | 180,000 | +42,000 | 305 h |
+| 19 | HOLLOW KING | 230,000 | +50,000 | 380 h |
+| 20 | THE NAMELESS | 290,000 | +60,000 | 470 h (about 16 months at 1 h a day) |
 
-Check before building: can a total above 8,700 be reached with today's plates, MAX OUT and Hall of Fame stars? THE UNKILLABLE already needs about 10 stars and a perfect MAX OUT. If 8,700 is the real ceiling, the secret ranks need a source of more lift total first (heavier plates or a new world).
+The time between ranks grows gently (+60, 65, 75, 90 h) instead of following the 1.5x curve, which would put THE NAMELESS at about 911 h. Buffs keep climbing past THE UNKILLABLE's; the exact numbers get set together with the approved totals.
+
+These totals depend on the new bars and plates: with today's content the lift total tops out near the old 8,700 ladder. Calibrate against real gain rates before release.
 
 ## When it's built
 - `Config.LiftRanks`: 4 entries appended, with `secret = true`.
