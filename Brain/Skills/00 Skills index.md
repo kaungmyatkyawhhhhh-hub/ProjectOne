@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-15 roblox-custom-textures: owner "silvers gym chrome bars": indoor metal renders cream-white; chrome = dielectric SA + baked reflection bands on lathe UVs; satin-steel fallback for tiled variants (vault copy only; re-upload the plugin).
 - 2026-12-15 roblox-game-lighting: round 2: bright+even is flat; build light pools/wall glows as decals for graphics 1, dim fills, darken shell; check g1 in Edit with lamps off; FixedClock for same day/night; per-player outlines.
 - 2026-12-15 roblox-game-lighting: owner "lighting absolutely sucks" at graphics 1: multiply the whole grade stack (total tint/contrast), OutdoorAmbient lights indoors when shadows are off, never darken low end; vault copy synced from the installed copy + lesson (installed plugin copy needs a re-upload).
 - 2026-12-14 roblox-game-sounds: owner correction: activity sounds only from real lifters/NPCs (set-end hooks), never phantom timers.
@@ -258,3 +259,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-15: roblox-game-lighting: lessons from the Silver's-mood pass (Range must reach the floor, dark aisle, cut indoor sky light, baked decals for low end only, floor value order, A/B lights) (vault copy only; re-upload the plugin)
 - 2026-12-15: roblox-custom-textures: blurry-concrete lesson (crisp grain + joints, how to audit px/stud, warm-up part) (vault copy only; re-upload the plugin)
 - 2026-12-15: roblox-3d-model-from-sheet: insert_asset turns the package (use reference-relative CFrames), render out of the vault, low roughness for polished metal (GYM ARC bars).
+- 2026-12-15: roblox-3d-model-from-sheet: torso/leg lessons (no rotated thin patches, apply modifiers before a normal bake, no `out` var in loaders, shorts = material + vertex-group smoothing, snapshot the best version) (vault copy only; re-upload the plugin)
