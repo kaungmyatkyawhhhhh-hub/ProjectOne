@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:16 UTC | Status: WORKING
 Holder: unlock-pacing goal bar text (Theme clipOn: orange fill pushed button words out of the bar) | Since: 2026-12-15 19:11 UTC | Status: DONE (saved v4168; 779 scripts compile; not published) | lock free
 Holder: body-stages v22 ON (owner: "Yes, switch them on"; Config.Body StageOverlay on + MuscleShells off + Play-check; Config.Body/StageBodyClient only) | Since: 2026-12-15 19:12 UTC | Status: DONE (yielded to unlock-pacing, will retake)
 Holder: unlock-pacing goal bar text (owner: 'the text is bugged', label outside the orange goal bar) | Since: 2026-12-15 19:08 UTC | Status: DONE (yielded to silvers-tiers-bosses, will retake)
