@@ -10,7 +10,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 for ob in list(bpy.data.objects): bpy.data.objects.remove(ob, do_unlink=True)
 sc = bpy.context.scene
-PAL = {"Frame": "#303338", "Rubber": "#1E2023", "Steel": "#9DA3AA", "Label": "#4A4F57", "Ref": "#FF0000"}
+PAL = {"Frame": "#303338", "Rubber": "#1E2023", "Steel": "#B5BBC2", "Label": "#4A4F57", "Ref": "#FF0000"}
 OBJS = {}
 
 def P(x, z_local, y_up): return Vector((x, -z_local, y_up))   # rack-local -> blender
@@ -84,11 +84,31 @@ def rack(ox, half, xs, posts):
         tube("Frame", P(x, 0.95, 0.55), P(x, 0.075, 1.2), 0.08)
         for (z, y) in ((-0.80, 1.69), (0.95, 2.51)):
             cyl("Steel", P(x - 0.09, z, y - 0.1 - W / 2), P(x + 0.09, z, y - 0.1 - W / 2), 0.035, 6)
-    # gussets: small triangles at the foot-post joints
+    # gussets: thick triangles at the foot-post joints (side view)
     for px in posts:
         for z in (-0.80, 0.95, 0.075):
-            for s in (-1, 1):
-                hull("Frame", [P(ox + px + dx, z, 0.15) for dx in (-0.01, 0.01)] + [P(ox + px + dx, z + s * 0.3, 0.15) for dx in (-0.01, 0.01)] + [P(ox + px + dx, z, 0.45) for dx in (-0.01, 0.01)])
+            for sg in (-1, 1):
+                hull("Frame", [P(ox + px + dx, z, 0.16) for dx in (-0.04, 0.04)] + [P(ox + px + dx, z + sg * 0.42, 0.16) for dx in (-0.04, 0.04)] + [P(ox + px + dx, z, 0.6) for dx in (-0.04, 0.04)])
+    # front-facing gusset plates where each rail meets a post, with hex bolts + washers (read from the aisle)
+    def hexbolt(cx, z, y, face):   # face = +1 bolt points to rack front (-z local), -1 to back
+        zz = z - face * (W / 2 + 0.035)
+        cyl("Steel", P(cx, zz + face * 0.0, y), P(cx, zz - face * 0.012, y), 0.062, 12)        # washer
+        cyl("Steel", P(cx, zz - face * 0.012, y), P(cx, zz - face * 0.05, y), 0.045, 6)        # hex head
+    for px in posts:
+        x = ox + px
+        for (zf, yf), (zb, yb) in TIERS:
+            for (z, y) in ((zf, yf), (zb, yb)):
+                face = 1 if z < 0.5 and (z, y) == (zf, yf) else -1
+                ry = y - 0.1 - W / 2
+                for zs in (z - W / 2 - 0.035, z + W / 2):            # plates on both faces of the rail
+                    for sxg in (-1, 1):
+                        if abs(px + sxg * 0.4) > (7.0 if half == 7.0 else 6.0): continue
+                        hull("Frame", [P(x + sxg * dxp, zs + dz, yy) for dz in (0.0, 0.035) for (dxp, yy) in ((0.1, ry + W / 2), (0.42, ry + W / 2), (0.1, ry - 0.36))])
+                hexbolt(x - 0.2, z, ry, face); hexbolt(x + 0.2, z, ry, face)
+                hexbolt(x, z, ry - 0.22, face)
+        for zb_ in (-0.8, 0.95, 0.075):   # foot bolts
+            for sx in (-0.09, 0.09):
+                cyl("Steel", P(x + sx, zb_ + 0.2, 0.16), P(x + sx, zb_ + 0.2, 0.2), 0.05, 6)
 
 XS14 = [-6.45 + 1.1 * i for i in range(12)]
 XS12 = [-5.45 + 1.1 * i for i in range(10)]

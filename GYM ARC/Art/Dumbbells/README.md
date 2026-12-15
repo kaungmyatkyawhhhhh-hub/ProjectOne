@@ -16,6 +16,12 @@ Owner order (via Replan): hex rubber heads, embossed numbers, knurled chrome han
 ## Files
 `build_dumbbell.py` (r3; r1/r2 copies), `build_rack.py` (r2; r1 copy), `make_maps.py`, `maps/`, `gate/` (Blender views + Studio shots per round).
 
-## Left on the table (reviewer's r3 list)
+## Round 4 (owner: "ok do these", 15 Dec) - saved v3998
+- Knurl: one continuous knurl band (no chrome centre strip), SurfaceAppearance `KnurlSA` with a diamond colour map (93981137105706), knurl normal/rough, metal map 74002690813430, tint #767B83; chrome collars #7E848C. Dumbbell mesh r4 75612263536701.
+- Matched pairs, heavy on the lower shelf: each rack's dumbbells sorted by size, paired, the smaller head scaled up to its mate, light half on the upper shelf and heavy half on the lower, both ascending along the rack; caps relabelled 5 LB steps per pair (5-60, Starter rack 5-50). HexDumbbells carry `Paired=true`.
+- Rack r3 106588539858054: front gusset plates at every rail-post joint, 3 hex bolts with washers each, thick side gussets, foot bolts; steel #8A9098. `build_rack.py` r3 (r2 copy kept), close render `gate/rack_close_r3.png`.
+- Not re-reviewed by ChatGPT; held dumbbell builder not retested in Play.
+
+## Left on the table (reviewer's r3 list, before round 4)
 Knurl band still reads as a lighter stripe; heavier pairs on the lower tier; matched pairs; double concentric cap border; rack gussets/bolts at joints more visible.
 Swap trick: kit pieces must be stored kit-local (`origin:ToObjectSpace`) or ApplyMesh re-placement throws dumbbells off the racks.

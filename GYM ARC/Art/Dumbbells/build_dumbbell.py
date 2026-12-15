@@ -62,10 +62,8 @@ PARTS["DB_Head_Steel"].append(bpy.context.active_object)
 H = 0.5
 lathe("DB_Handle_Chrome", [(-0.5, 0.0), (-0.5, 0.6), (-0.47, 0.6), (-0.44, 0.5), (-0.36, 0.47), (-0.34, 0.0)], 32)
 lathe("DB_Handle_Chrome", [(0.34, 0.0), (0.36, 0.47), (0.44, 0.5), (0.47, 0.6), (0.5, 0.6), (0.5, 0.0)], 32)
-lathe("DB_Handle_Chrome", [(-0.06, 0.0), (-0.06, 0.53), (0.06, 0.53), (0.06, 0.0)], 32)
-for a, b in ((-0.34, -0.06), (0.06, 0.34)):
-    m = 1 if a < 0 else -1
-    lathe("DB_Handle_Knurl", [(a, 0.0), (a, 0.48), (a + (b - a) * 0.5, 0.51 if True else 0.5), (b, 0.525), (b, 0.0)] if a < 0 else [(a, 0.0), (a, 0.525), (a + (b - a) * 0.5, 0.51), (b, 0.48), (b, 0.0)], 32)
+# one continuous knurled grip (no chrome centre band), slight centre bulge
+lathe("DB_Handle_Knurl", [(-0.34, 0.0), (-0.34, 0.48), (-0.17, 0.51), (0.0, 0.525), (0.17, 0.51), (0.34, 0.48), (0.34, 0.0)], 32)
 
 mats = {}
 out = {}
