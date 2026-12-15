@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: unlock-pacing part 3 (first 15 min mini game: workout contract card, short tutorial, unlock schedule, funnel steps; ~25 min) | Since: 2026-12-15 11:57 UTC | Status: WORKING
 Holder: simplify-inventory part 9 (delete leftover Silver style module ServerStorage.Shared.UI.Silver; ~5 min) | Since: 2026-12-15 11:50 UTC | Status: DONE | Saved v4041 (ServerStorage.Shared.UI.Silver x2 deleted, backups OldUI_Backup_15Dec.Silver_Deleted15Dec_1/2) | lock free
 Holder: north-star-lift (North Star lifting VFX to 3 layers: LiftKits.NorthStar, LiftFX kit Finish hook, NorthStarFX trims; ~40 min) | Since: 2026-12-15 11:52 UTC | Status: WORKING
 Holder: secret-ranks part 2 (reachable thresholds + escalating look: LiftRanks, NameplateClient, LiftRankClient) | Since: 2026-12-15 11:46 UTC | Status: DONE (saved v4039; lock free)
