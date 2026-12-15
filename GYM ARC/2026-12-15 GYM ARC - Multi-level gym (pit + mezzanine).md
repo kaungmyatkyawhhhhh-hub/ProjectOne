@@ -67,3 +67,12 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Plants moved into the arena. The old room's hanging ARENA sign now says RECOVERY, and its wall bars stand at the facade.
   - Treadmills: the 2 Starter treadmills were repainted to the Pro (black/gold) look, part by part. Backups are in Backup_Levels15Dec.Treadmill_preRepaint*.
   - Lighting session to do: re-bake the graphics-1 FloorLight tiles f16_0_0 / f16_1_0 (old wall shadow strips) and the arena tiles.
+- **Arena v2: an enclosed Powerlifters-style room (v4128, 16 Dec)**. The owner said v4126 (an open hall, all red brick) was "not like powerlifters". I studied the full-size frames of the owner's recording (`Videos/Captures/Roblox 2026-12-14 00-13-16.mp4`, 2:20-2:40).
+  - **Powerlifters' room**: enclosed, with a doorway. A big gold ARM WRESTLING logo in a gold A-frame on amber-backlit wood slats. Dark grey walls with red strips, red brick only behind the MOST WINS board. A light stone walkway grid with a black mat per table. Lockers, plants, warm up/down sconces.
+  - **Ours**: `Hall15Dec.ArenaRoom15Dec`.
+    - Grey walls (16 tall): back panel, east wall at x 8.4 (keeps the Winter Yard arch outside), front walls with the doorway under the ARM WRESTLING gantry.
+    - Red strips, red brick insets behind the boards and on the east wall.
+    - Stone floor under the table grid. A slat logo wall behind the stage with a gold SurfaceGui logo and a SurfaceLight.
+    - 2 locker banks on the front wall, 8 sconces with up/down spots.
+  - **New kit**: `Art/Levels/build_arena.py` → `ArenaKit.glb` (8,772 tris), asset 97885484929590.
+  - The back-hall brick tint from v4126 is reverted.
