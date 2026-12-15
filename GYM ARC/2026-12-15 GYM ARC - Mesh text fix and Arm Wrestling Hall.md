@@ -54,3 +54,20 @@ Owner: "we need 8/10 target for table". Each round was a blind Gemini review in 
 - Owner accepted r9 ("thats good enough") after blind Gemini 5.5. Saved v4100. Kit asset 118821867318722 (ServerStorage.GymAssets.ArmHallKit), hall rebuilt by `Art/ArmTable/ArmHallBuild.luau`.
 - Gemini r9 top asks: grained matte top + recessed brass perimeter trim; firmer tailored pad walls with twin stitch, bolted mount plates; stools read detached and low-effort.
 - Lesson: the recipe palette (#30-#41) rendered light beige under the warm hall lamps; the colour atlas needed x0.5 (silver parts too) to read as the paintover. Judge colours in the target room, not from hex.
+
+## 16 Dec - Table z-fighting fixed (saved v4172)
+- Owner: "the arm wrestling tables have overlapping /flickering parts".
+- Cause: faces within 0.004-0.016 studs of the tabletop:
+  - mount plates 0.016 above the top;
+  - peg flanges 0.004-0.012;
+  - the grey centre line 0.004;
+  - the side badge 0.005 proud of its plate.
+- Fix on all 7 hall tables (`Hall15Dec.ArmTable_0x.Visual`) and on `GymAssets.ArmHallKit`:
+  - Mount grows 0.04 upward (now 0.056 proud);
+  - Pad/Piping/Stitch/Collar/Grip/Bolt +0.04;
+  - the centre line is a 0.03 raised strip;
+  - Plate narrowed 0.03 so the Badge stands 0.02 proud.
+- `build_armtable.py` carries the same offsets for the next rebuild.
+- Unchanged: the HallTable/Top contract parts, TopMesh and the gantry.
+- Backups: `Backup_Levels15Dec.ArmHallKit_preZfix16Dec` and `Hall15Dec_preZfix16Dec`.
+- The BullyTable story tables are not r9 meshes and were not touched.

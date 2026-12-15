@@ -114,28 +114,28 @@ W, L = 2.6, 3.9; TOPY = 3.2; TT = 0.15
 hull("Trim", [(x, y, z) for (y, o) in ((TOPY - TT, 0.0), (TOPY - TT + 0.02, 0.02), (TOPY - 0.03, 0.02), (TOPY - 0.004, 0.0)) for (x, z) in rrect(W / 2 + o, L / 2 + o, 0.12 + o, 5)])
 hull("Top", [(x, y, z) for (y, o) in ((TOPY - 0.05, 0.0), (TOPY - 0.004, 0.0), (TOPY + 0.01, 0.02)) for (x, z) in rrect(W / 2 - 0.05 - o, L / 2 - 0.05 - o, 0.08, 5)])
 loop_tube("Accent", rrect(W / 2 + 0.021, L / 2 + 0.021, 0.14, 5), TOPY - 0.085, 0.008, 6)      # thin muted amber line
-EP = ((-0.66, -0.52), (0.66, 0.52)); HZ = 1.28; PY = TOPY + 0.026
+EP = ((-0.66, -0.52), (0.66, 0.52)); HZ = 1.28; PY = TOPY + 0.066  # 16 Dec z-fight fix: mount plates 0.056 proud of the top (was 0.016)
 for (cx, cz, hw, hl) in ((EP[0][0], EP[0][1], 0.4, 0.4), (EP[1][0], EP[1][1], 0.4, 0.4), (0, -HZ, 0.58, 0.17), (0, HZ, 0.58, 0.17)):
     hull("Mount", [(cx + x, y, cz + z) for (y, o) in ((TOPY - 0.004, 0.0), (PY - 0.006, 0.0), (PY, 0.008)) for (x, z) in rrect(hw - o, hl - o, 0.1, 5)])
 for (cx, cz) in EP: cushion("Pad", cx, cz, 0.37, 0.37, PY, 0.22, 0.15, crown=0.06)
 for sz in (-1, 1): cushion("Pad", 0.0, sz * HZ, 0.54, 0.145, PY, 0.43, 0.13, crown=0.06)
 for s_ in (-1, 1):                                       # straight pegs: flange + collar + rubber grip + steel cap
     z = s_ * 1.7
-    lathe("Mount", [(0, TOPY - 0.004), (0.15, TOPY - 0.004), (0.15, TOPY + 0.014), (0.14, TOPY + 0.022), (0, TOPY + 0.022)], 28, cz=z)
+    lathe("Mount", [(0, TOPY - 0.004), (0.15, TOPY - 0.004), (0.15, TOPY + 0.054), (0.14, TOPY + 0.062), (0, TOPY + 0.062)], 28, cz=z)
     for a_ in range(4):
-        t = math.pi / 4 + a_ * math.pi / 2; cyl("Bolt", (0.11 * math.cos(t), TOPY + 0.018, z + 0.11 * math.sin(t)), (0.11 * math.cos(t), TOPY + 0.032, z + 0.11 * math.sin(t)), 0.016, 6)
-    T0 = TOPY + 0.022
+        t = math.pi / 4 + a_ * math.pi / 2; cyl("Bolt", (0.11 * math.cos(t), TOPY + 0.058, z + 0.11 * math.sin(t)), (0.11 * math.cos(t), TOPY + 0.072, z + 0.11 * math.sin(t)), 0.016, 6)
+    T0 = TOPY + 0.062
     lathe("Collar", [(0, T0), (0.08, T0), (0.082, T0 + 0.01), (0.082, T0 + 0.05), (0.07, T0 + 0.062), (0, T0 + 0.062)], 24, cz=z)
     lathe("Grip", [(0, T0 + 0.062), (0.057, T0 + 0.062), (0.058, T0 + 0.08), (0.058, T0 + 0.57), (0.057, T0 + 0.585), (0, T0 + 0.585)], 24, cz=z)
     lathe("Collar", [(0, T0 + 0.585), (0.064, T0 + 0.585), (0.066, T0 + 0.6), (0.064, T0 + 0.635), (0.045, T0 + 0.65), (0, T0 + 0.652)], 24, cz=z)
-box("Steel", (0, TOPY + 0.011, 0), (W - 0.3, 0.006, 0.03), 0.002)                       # grey centre line on the vinyl
+box("Steel", (0, TOPY + 0.025, 0), (W - 0.3, 0.03, 0.03), 0.002)                       # grey centre line on the vinyl
 AY0, AY1 = 2.72, TOPY - TT
 LX, LZ, LW = W / 2 - 0.24, L / 2 - 0.26, 0.21
 for sx in (-1, 1): box("Frame", (sx * (W / 2 - 0.11), (AY0 + AY1) / 2, 0), (0.08, AY1 - AY0, L - 0.28), 0.014)
 for sz in (-1, 1): box("Frame", (0, (AY0 + AY1) / 2, sz * (L / 2 - 0.11)), (W - 0.28, AY1 - AY0, 0.08), 0.014)
 for sx in (-1, 1):
     x = sx * (W / 2 - 0.07 + 0.008)
-    box("Plate", (x + sx * 0.012, (AY0 + AY1) / 2, 0), (0.03, 0.24, 0.62), 0.01)
+    box("Plate", (x - sx * 0.003, (AY0 + AY1) / 2, 0), (0.03, 0.24, 0.62), 0.01)
     box("Badge", (x + sx * 0.02, (AY0 + AY1) / 2, 0), (0.026, 0.18, 0.52), 0.007)
 def gusset(x, y, z, dy, dz, th=0.025):
     pts = []
