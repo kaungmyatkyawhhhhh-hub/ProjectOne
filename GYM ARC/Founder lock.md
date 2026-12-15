@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: silvers-core 55lb sweep (rack storage Plate55 -> Plate45 in Workspace + FutureWorlds; Plate55 templates to backup; ~10 min) | Since: 2026-12-15 17:58 UTC | Status: WORKING
 Holder: unlock-pacing mega gift (owner: remove the MEGA GIFT cutscene + arrow; MegaLiftClient only) | Since: 2026-12-15 17:42 UTC | Status: DONE (saved v4134; 778 scripts compile; not published) | lock free
 Holder: arm-ladder part 7 (ArmLadderNpcClient DOOR follows the moved ArmRoom.EntranceGantry; ~5 min) | Since: 2026-12-15 17:03 UTC | Status: DONE (ArmLadderNpcClient parses; saved with a concurrent save; not published)
 Holder: clothed-figures part 3 (muscle-group emblems -> avatar-style icons, id swap; ~10 min) | Since: 2026-12-15 16:52 UTC | Status: DONE (saved v4117; Edit, RunCards + UI require OK, new icons load; not Play-tested, not published) | lock free
