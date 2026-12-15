@@ -72,6 +72,15 @@ NEW_D2 = sorted([e for e in NEW_D if e[2] not in ("free trainer roll", "ladder w
 D3_MOVE = {"GS1 (+250)": 150, "NEW: poses, arm wrestling, supplements": 156, "Benny (guided, x1.10, +1,100)": 215,
     "WORKOUT card (contract 5/10)": 225, "3 exercises (+200)": 130}
 NEW_D3 = sorted([(D3_MOVE.get(l, t), k, l) for t, k, l in NEW_D2])
+# E1 (15 Dec part 4, saved v4051): money v4049 (bar at 1:35, PR 500 / 250, Silver plates at 12:42) + the workout card
+# reordered (bar first, arm wins right after the trainer roll: the 2nd ladder win by ~7:50)
+NEW_E1 = [(15,"small","first rep"),(25,"small","first set (+coins)"),(45,"small","10 reps"),(75,"new","first PR + BEGINNER (+500)"),
+    (95,"new","POWER BAR bought"),(130,"small","PR (+250)"),(150,"grow","GS1"),(156,"new","NEW: poses, arm wrestling, supplements"),
+    (215,"win","Benny x1.10"),(250,"small","set coins"),(300,"small","milestone"),(330,"grow","GS2"),(336,"new","NEW: items, gear, trainers"),
+    (350,"new","free trainer roll"),(405,"win","ladder win 1"),(450,"small","milestone"),(470,"win","ladder win 2"),(510,"small","milestone"),
+    (540,"grow","GS3"),(546,"new","NEW: events, genetics, auras"),(570,"small","Advent claim"),(640,"new","free aura roll"),
+    (690,"win","ladder win 3"),(762,"new","120 LB plates bought"),(780,"small","milestone"),(840,"grow","GS4"),
+    (846,"new","workout done: tomorrow"),(900,"small","milestone")]
 NEW_D_WAIT = [(0, 120, 0.0), (120, 330, 0.05), (330, 540, 0.08), (540, 900, 0.12)]
 
 K = 0.32  # boredom a second; calibrated in main() so LIVE keeps the funnel's 64% at Growth Spurt 1
@@ -139,13 +148,14 @@ def main():
     for name, ev, w in (("LIVE v3958", LIVE, LIVE_WAIT), ("UNLOCK PACING", NEW, NEW_WAIT), ("B: + GS2 sooner", NEW_B, NEW_WAIT),
                          ("C: v4028", NEW_C, NEW_WAIT), ("D: mini game", NEW_D, NEW_D_WAIT),
                          ("D2: tightened", NEW_D2, NEW_D_WAIT),
-                         ("D3: GS1 2:30", NEW_D3, NEW_D_WAIT)):
+                         ("D3: GS1 2:30", NEW_D3, NEW_D_WAIT),
+                         ("E1: v4051", NEW_E1, NEW_D_WAIT)):
         for med in (7.0, 11.0, 16.0):
             s, mean = stay(ev, w, med)
             print(f"{name:14} p{int(med):>2}  " + "  ".join(f"{x*100:5.0f}" for x in s) + f"  {mean:6.1f}")
     print()
-    print("first 15 minutes, version D3 (shipped plan: mini whole game, GS1 2:30):")
-    for t, kind, label in NEW_D3:
+    print("first 15 minutes, version E1 (v4051: money v4049 + reordered workout card):")
+    for t, kind, label in NEW_E1:
         if t <= 900:
             print(f"  {t//60}:{t%60:02d}  {kind:6} {label}")
 

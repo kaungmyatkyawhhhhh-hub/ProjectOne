@@ -105,3 +105,11 @@ Review 2 rated the first session 4.5/10: no full train-earn-upgrade-challenge cy
 **Kid sim** (`Calc/unlock_pacing_kidsim.py`, version D3 = this plan; still playing %, median patience): 2 min 99, 5 min 79, 7 min 78, 10 min 38, 15 min 17 (v4028: 99 / 77 / 77 / 49 / 11; live v3958: 97 / 64 / 59 / 8 / 0). It helps 15 min most (11 -> 17%). The 7-10 min dip stays: GS3 comes at 9 min with ladder wins around it; the real funnel will say more.
 
 Not done: GS1 at 2:00 (kept 2:30: the sim was better with it, and the review's own timeline says 2:30); daily quests are not merged into the contract yet (the done card points at them). Not Play-tested (owner rule), not published.
+
+
+## Part 4: workout card on the money v4049 numbers (15 Dec, saved v4051)
+Money v4049: set pay ~370 coins / active min, PR pay 500 then 250, the POWER BAR (600) affordable at ~1.5 min, Silver plates (120 LB, 6,000, plate tier 2) at ~12.7 min.
+- **Workout order now (8):** Buy the POWER BAR -> Beat Benny -> Growth Spurt 2 -> Free trainer roll -> Win 3 arm wrestles -> Growth Spurt 3 -> Buy 120 LB plates (coins / 6,000; GO TO PLATE SHOP once coins + the EXP gate allow) -> Growth Spurt 4.
+- **The 7-10 min dip:** kid sim (median patience, % still playing at 2/5/7/10/15 min): D3 shipped 100/79/77/38/17; E = money v4049 alone 99/78/76/41/41; **E1 = second ladder win by ~7:50 (the card sends you to the ladder right after the trainer roll) 99/78/76/76/48** (picked); E2 + a tier-2 preview 76/46 and E3 + a body step 76/43 add nothing on top. The payoff in that window is the arm-wrestle wins; the Silver plates are the 12-13 min payoff.
+- Watch in the funnel: whether rungs 4-5 (Mirror Guy, Resolution Ray) are winnable at GS2-3 by ~8 min; if not, the dip comes back (the sim assumes it).
+- All part 2-4 edits checked present in Studio before the save (workout card, Guides part 3, GS levels, FirstSession 15 steps, NextChallengeClient, BEGINNER 90). Not Play-tested (owner rule), not published.
