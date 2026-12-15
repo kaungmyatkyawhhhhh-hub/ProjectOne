@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: money-system part 7 (owner: Create Crew back to Robux; North Star keeps its perks for new buyers; Config.Monetization/Limiteds + OfferClient text; ~10 min) | Since: 2026-12-15 11:21 UTC | Status: WORKING
 Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, LiftRanks BEGINNER 90, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 06:17 UTC | Status: DONE (saved v4028, Edit, Test* clear, Guides/LiftRanks/UIBus require, Analytics + NextChallengeClient parse; not Play-tested (owner rule), not published; backup ServerStorage.UnlockPacing2_Before15Dec) | lock free
 Holder: money-system part 6 (the 6 remaining offer triggers in OfferClient: Aura Pack, coin packs, Christmas Premium, North Star, Server Boost, EXP boosts; ~20 min) | Since: 2026-12-15 06:06 UTC | Status: DONE (saved v4027, Edit, Test* clear, OfferClient compiles; backup ServerStorage.Money_Part5_Before15Dec.OfferClient)
 Holder: money-system part 5 (rest of the monetization review: supplements to 3 types, North Star cosmetic-only for new buyers, offer timing triggers, VIP prestige look; ~40 min) | Since: 2026-12-15 06:00 UTC | Status: DONE (saved v4026, Edit, Test* clear, all compile; backup ServerStorage.Money_Part5_Before15Dec)
