@@ -2,7 +2,6 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: head-look (new HeadLookClient + ServerScriptService.HeadLookRelay + ReplicatedStorage.HeadLook remote: Neck/Waist Transform look, 10 Hz; ~15 min) | Since: 2026-12-15 13:49 UTC | Status: WORKING
 Holder: unlock-pacing part 5 (mechanics review: daily workout + weekly goal, trainer focus, gene specs, goal card line; ~40 min) | Since: 2026-12-15 13:47 UTC | Status: WORKING
 Holder: vip-finish (PlateClient + GymAssets.PlatePrints.vip_<lb>: VIP lifters get satin charcoal/gold plates + black-chrome/gold gym bar; ~20 min) | Since: 2026-12-15 13:42 UTC | Status: DONE (saved v4062: VIP plates PlatePrints.vip_<lb> + black-chrome/gold gym bar in PlateClient, VipFlourishClient gold glint per rep; not published)
 Holder: r16 revert (owner rejected the r16 bodies: restore ReplicatedStorage.BodyStagesR15 GS0-GS25 from ServerStorage.BodyStagesR15_Before15Dec; ~3 min) | Since: 2026-12-15 12:38 UTC | Status: DONE 12:38 UTC
