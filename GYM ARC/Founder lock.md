@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: bar-redesign swap (6 modelled bar glbs uploaded; PlateClient bar/sleeve/collar/cap/clamp drawing swaps to the meshes; Bar parts hidden; no map, no other scripts) | Since: 2026-12-15 03:03 UTC | Status: WORKING
+Holder: bar-redesign swap (6 modelled bar glbs uploaded; PlateClient bar/sleeve/collar/cap/clamp drawing swaps to the meshes; Bar parts hidden; no map, no other scripts) | Since: 2026-12-15 03:03 UTC | Status: DONE (saved v3966: GymAssets.BarMeshes T1-T6 + Shared.BarMesh + PlateClient mesh bars; backup ServerStorage.BarMesh_Before15Dec)
 Holder: simplify-inventory part 4 (LOADLINE look: new Shared.UI.Loadline, Theme/Kit/UIFonts lever swap Silver->Loadline, InvCards + InventoryClient on Loadline, Silver becomes a warning shim; ~15 min) | Since: 2026-12-15 03:03 UTC | Status: QUEUED
 Holder: money-system part 2 (clean anim + sound/pop, quest-giver NPC + Silver quest window, MOST WINS daily prizes, PR payout hook; NEW ChoreFx/PrRewards/ArmDailyPrizes modules, DailyQuests/DailyService/DailyClient, ChoreService; not ArmWrestleService) | Since: 2026-12-15 02:58 UTC | Status: QUEUED (after bar-redesign, unlock-pacing)
 Holder: arm-ladder part 3 (mechanics plan items 7-8: opponent styles, legend phases, lines, tier-clear rewards, server-judged circles, honest odds, PvP divisions, streak anti-farm, window on Silver; ArmLadder, ArmWrestleService, ArmLadderClient, ArmLadderNpcClient, SocialClient line) | Since: 2026-12-15 02:54 UTC | Status: DONE | Saved v3964, Edit, Test* clear, 5 scripts compile, window previewed in Edit and removed, not Play-tested, not published | lock free

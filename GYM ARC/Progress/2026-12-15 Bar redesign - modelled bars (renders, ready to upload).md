@@ -63,3 +63,10 @@ Status: **modelled and rendered; NOT uploaded** (account moderation warning toda
 - **Check in Play:** that the glb import turn (180° about Y) puts the left-half pieces on the right side, and mirror them for the right sleeve.
 - **Materials:** Metal + Color per MeshPart, SurfaceAppearance for the knurl and grooves.
 - Then test, save, don't publish.
+
+## Final (15 Dec, v6, in game, saved v3966)
+- Review loop: Gemini 6.5 → 8.2, ChatGPT 7.5 → 8.6 over 5 scored rounds; the owner stopped at v6 ("this is good").
+- Uploaded (group 33151111): models T1 83380095450189, T2 121029578756491, T3 97243990645920, T4 88816672384034, T5 116120420394147, T6 92984098833510; maps in `Art/Bars/mesh/asset_ids.json` (+ bar_gloss_r 127014852597840).
+- Studio: templates `ReplicatedStorage.GymAssets.BarMeshes.T1..T6` (colours + SurfaceAppearance, measured attributes CollarIn / SleeveX0 / SleeveX1 / ClipX), module `Shared.BarMesh`, `PlateClient` draws the shaft + both sides (sleeve stretched to the bar's sleeve length, lock-jaw clip after the last plate), plain Bar part hidden on the client. Tier: LEGEND → T6, bought bar k → T(k+1), else T1. Old cylinders stay as fallback. Backup: `ServerStorage.BarMesh_Before15Dec`.
+- Checked in Play: 84 bar machines, all 6 tiers drawn; no PlateClient errors.
+- Code: `Art/Bars/studio/` (BarMesh.luau, import_templates.luau, colors.luau).
