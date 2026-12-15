@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: unlock-pacing part 2 (first session: Events GS3 for the Christmas reward, no paid offers first visit, FirstSession funnel in Server.Analytics, NEW NextChallengeClient; ~15 min) | Since: 2026-12-15 05:26 UTC | Status: QUEUED (after simplify-inventory part 7)
 Holder: simplify-inventory part 7 (IRON CULTURE motion from ChatGPT spec: Loadline/InvCards/InventoryClient; ~30 min) | Since: 2026-12-15 05:38 UTC | Status: WORKING
 Holder: money-system monetization review (cut/retire products, VIP prestige, 2x Coins scope, codes, crew free, quest reroll free-only; Config.Monetization + MonetizationService + small client gates) | Since: 2026-12-15 05:05 UTC | Status: DONE (saved via Team Create, Edit, Test* clear, all compile; backups ServerStorage.Monetize_Before15Dec) 
 Holder: plates-no-55-65-75 (Config.PlateTiers.Sizes, Machines.Plates/PlateOrder, GymAssets bumper_55/65/75, PumpShopClient strip text) | Since: 2026-12-15 05:08 UTC | Status: DONE (saved v4008: 55/65/75 gone from PlateTiers.Sizes, Machines.Plates/PlateOrder, GymAssets bumper_55/65/75 (backup ServerStorage.Plates557565_Before15Dec), PumpShop strip text; no load or save used them, max load unchanged)
