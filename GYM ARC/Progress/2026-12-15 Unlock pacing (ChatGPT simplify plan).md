@@ -170,3 +170,5 @@ Not Play-tested, not published. Backups: ServerStorage.Removed_15Dec_RunCards (R
 **The alter moment** keeps its cutscene and title card, which already says what it gave ("ALTER n: NAME · Gains xN · +DNA"); it now ends there instead of opening the pick. No new popup (gameplay notifications are muted, owner rule), so the conversion is silent too: the coins / DNA counters go up.
 
 **Owner should test:** an alter ends on its title card with no pick; an old save with waiting picks gets the coins / DNA once; the Hall of Fame screen has no Legacy-card lines.
+
+**Override (owner, via the money session, after v4105):** "Remove any boosts or things that we already removed". Held and active Legacy cards no longer work (Config.RunCards.Retired, Server.RetiredSweep: clears them once, flat 5,000 coins if you had any). RunCardsSunset is unchanged and doesn't clash: it only pays for waiting picks / stored Legacy cards / dead ids, and RetiredSweep clears what's left. Don't add code that reads held cards again.
