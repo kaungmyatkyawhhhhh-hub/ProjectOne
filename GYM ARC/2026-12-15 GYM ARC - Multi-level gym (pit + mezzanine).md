@@ -243,3 +243,28 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Play check: prompt enabled, Count 100/100, the mannequin wears the real gauntlets with the North Star aura.
 - Mannequin: faceless graphite figure with a black tee and charcoal shorts (no hair). It is the only AuraStand in the place.
 - Save: my save returned "no unsaved changes" (a Team Create save had already included my edits).
+
+## 16 Dec - Coach Dex bar headroom + North Star stand v8 (saved v4177)
+- **Dex bar.** Owner: "i dont think coach dex 7'0 can fit in there".
+  - Storefronts v4 (`Art/CoachDexShop/alcoves/build_storefronts_v4.py`, asset 114746943324410):
+    - the bar moved 2.8 studs into the room (front at z 9.0), leaving 4.4 studs clear behind it; the counter top stays at 3.66;
+    - the Trainer Agency desk moved 2.2 (front at z 9.6);
+    - the pendants now hang at bottom y 10.4, above the sign line (at 9.0 they covered the sign text from the front).
+  - Hooks moved:
+    - Counter to (-22.85, 1.9, 9.8);
+    - TrainerPoint to (-38.25, 3.6, 8.4);
+    - CoachSpot to (-24.6, 0.15, 12.6), in all 3 Quests copies, plus the NPC.
+  - Test: a 7.3-stud R15 dummy at the spot fits, with 1.2 clear in front of it, its head 1.2 below the sign, and 3 below the lamps. Backup: `Storefronts16Dec_v3_tightbar`.
+  - CoachSpot is the only Dex spot in scripts.
+- **North Star v8.** Owner: "it look so small now, i think it should be like gym league's".
+  - `Art/NorthStarStand/v7/build_stand_v8.py`, asset 99912412346910:
+    - a two-step plinth with gold lips and warm under-glow, top at 1.8 (footprint 11.6 x 9.5), plus an aura-glow disc;
+    - a 11.2 x 5.2 header panel hung above the figure (HeaderGui: LIMITED DROP, title, stock, ENDS IN, price);
+    - the perks + BUY sign moved to the plinth's east side.
+  - Mannequin ScaleTo x1.35 (9.55 studs, about 1.8x stock).
+  - StandV6Client gets a 24 s turntable on the float pose; backup `StandV6Client_preTurntable16Dec`.
+  - Lights: KeyLight (warm, shadows) and RimLight (gold).
+  - Play: prompt on, 100/100, ENDS IN 11d 12h; the figure flexes and turns with the gauntlets and North Star aura.
+  - Edit view shows the plain base body; the muscles, gauntlets and pose are runtime-only. The Edit gear preview fitted badly at the new scale and was removed.
+  - Backups: `NorthStarStandV6_v7_16Dec`, `NorthStarStand_v7_16Dec`.
+- Not checked: phone, and the lighting session's phone fallback.
