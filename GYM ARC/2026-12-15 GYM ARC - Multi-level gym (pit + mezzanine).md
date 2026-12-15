@@ -268,3 +268,20 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - Edit view shows the plain base body; the muscles, gauntlets and pose are runtime-only. The Edit gear preview fitted badly at the new scale and was removed.
   - Backups: `NorthStarStandV6_v7_16Dec`, `NorthStarStand_v7_16Dec`.
 - Not checked: phone, and the lighting session's phone fallback.
+
+## 16 Dec - Camera-blocking fades removed (saved v4181)
+- Owner: "remove the things / npcs becoming transparent or invisible when its blocking camera".
+- `StarterPlayer.DevCameraOcclusionMode` was already Zoom (no Invisicam). Set it again explicitly.
+- Disabled (LocalScripts, `Disabled = true`):
+  - `PendantCameraFade`: lamps fading;
+  - `LiftViewClear`: machine parts vanishing while lifting;
+  - `DecorLensFade`: Xmas/decor fading at the lens.
+- `TrainerCameraFade`: `block = false` before the fade branches, so your trainer no longer goes 30% see-through or hides when he blocks the camera. Kept: HideOwn (tutorial, 1v1 court), the "trainer hides while you lift" rule, and the menu restore.
+- Kept on purpose:
+  - NoHalfFadeClient: your own body when zoomed in;
+  - NpcCullingClient and WorldLodClient: distance LOD;
+  - RoofCameraClient: moves the camera, hides nothing;
+  - StoryClient's per-shot clearing inside scripted cutscenes.
+- Backups: `Backup_Levels15Dec.<name>_preNoFade16Dec` for all four scripts.
+- Play check: no new errors.
+- Trade-off: with the fades off, a lamp, machine post or ornament can now sit in front of the camera.
