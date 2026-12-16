@@ -69,7 +69,7 @@ def build(part, g):
     for (axn, sg), (ua, va, items) in FACES[part].items():
         i = AX[axn]
         w = np.where(np.sign(P[i] - c[i][0]) == sg, a[i] ** 10, 0.0)
-        Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .22 if axn == 'z' else 1.0)
+        Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .55 if axn == 'z' else 1.0)
         pu = (P[AX[ua]] - ou) * RES; pv = (ov - P[AX[va]]) * RES
         h = ndimage.map_coordinates(Hm, [pv, pu], order=1, mode='nearest')
         Hsum += w * h; Wsum += w
