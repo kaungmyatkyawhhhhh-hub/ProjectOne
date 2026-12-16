@@ -1,0 +1,55 @@
+# GUI modern pass: group 1, HUD (16 Dec, v4258, saved, not published)
+
+Owner, via the parent session: "our GUI needs to look modern with ultra creativity unbiased". Group 1 = the HUD.
+
+## Method
+- **Before shots:** `Art/UIKit/gui_16dec/before/`, from a screenshot-only Play on temporary data.
+- **Concept 1 (ChatGPT, picked):** `Art/UIKit/gui_16dec/concepts/hud_chatgpt_1.png` + `hud_chatgpt_1_recipe.md`. It shows graphite plates with ONE clipped bottom-right corner, an ember edge glint, the boosts as icon badges, and a segmented growth gauge.
+- **Concept 2:** asked for (powder-coated gym steel, tape labels, a barbell gauge), but the image never finished in that chat.
+- **Gemini concept:** it errors on image requests in temporary chats, so it was used for blind scores only.
+- **Blind reviews:** each round in a fresh temporary chat, "a game I found", phone + PC shots.
+
+## Scores (HUD)
+| Round | ChatGPT | Gemini |
+|---|---|---|
+| Before | 5.4 | 4.2 |
+| r1 (plates + badges) | 5.5 | 4.2 |
+| r2 (bigger tiles, compact gauge, bigger badges) | **6.4** | **4.5** |
+
+Not at 8 yet. Round 3 tweaks are in (badges 34 tall, lower on phones) but not reviewed yet.
+
+## What changed
+**HUD plate:** `Loadline.HudPlate(frame)`.
+- Two 9-slice images: face 106439945321811 and trim 114452555381522. Generator: `Art/UIKit/gui_16dec/hud_plate/make_hud_plate.py`.
+- Graphite gradient #393D41 → #101214, one clipped bottom-right corner (~15% of the height), a dark outline, a light inner rim, a lit top bevel, a dark bottom lip, a drop shadow, and an ember edge on the clipped corner that fades along both edges.
+- `Theme.SetPiece` routes `calm_hud` and `hud_box` to it. That covers side and top tiles, the hotbar, NEXT GOAL, HudBottom and the boost/event cards.
+
+**Side tiles (`SideMenu`):**
+- TileSize 52 → 60.
+- Icon and word now sit INSIDE the plate (Shape Icon 0.7, IconTop 0.03, LabelBottom 0.07; was the TDS break-out).
+- The old round Lip is hidden, because it showed past the clipped corner.
+
+**Boosts (`ActiveBoostsClient`):**
+- The plain white text line (both reviewers' #1 weakness) is now HUD-plate badges: 34 tall, a 3D icon (coin, zap, biceps, timer, heart, flame, dumbbell), the multiplier in white and the words in #ADB3BC.
+- On phones the row sits 30 from the bottom instead of 58 when there is no item bar.
+
+**Growth card (`ProgressClient` strip):**
+- Title 14 px, bar 14 tall with 11 notches (a segmented gauge).
+- The height fits the words (49, or 62 with a Needs line) instead of the quest card height, which left an empty band.
+- The 0% stub stays (owner, 6 Dec).
+
+**Other:**
+- `RightColumn.Tracker` bars are 11 tall with 9 notches.
+- TopBar coin/EXP pills have the same graphite gradient. Their round ends stay (owner, 4 Dec).
+
+**Backups:** `ServerStorage.HudModern_Before16Dec` (Loadline, Theme, RightColumn, TopBar, SideMenu, ActiveBoostsClient, ProgressClient).
+
+**Checked:** every module compiles, and two screenshot-only Plays ran on temporary data (IsPersistent false). Test switches were cleared and Studio left in Edit. No gameplay test.
+
+## What still holds the score down (both reviewers, both rounds)
+1. **Mixed shapes:** round top-bar pills next to clipped-corner plates. The round ends are the owner's rule (4 Dec: "same corners with the roblox menu ones"), so they were kept. ChatGPT names this #1 every round.
+2. **Icons** "look like different sets". These are the owner-approved 3D clay icons, so they were kept.
+3. **Gemini wants colour:** rounded corners and saturated accents per badge. That conflicts with LOADLINE (graphite, ember only for actions).
+4. ChatGPT also wants the ember glint only on tappable tiles, not on passive cards.
+
+Phone shots: the phone layout is 2.16:1, so the r2 phone shot was cropped to the top 1220x564 of Studio's view (what a phone really shows).
