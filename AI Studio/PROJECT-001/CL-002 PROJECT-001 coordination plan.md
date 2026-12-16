@@ -4,32 +4,40 @@
 
 **Authority:** Executive Order 001, received 17 Dec 2026 via CL-001.
 
-## Blocker
-The original **"Flagship Opportunity Selection" brief has not been received** by CL-002 or CL-001. Until HR resends it, this plan runs on the order's own terms:
-- at most 3 candidates;
-- ranked, with evidence;
-- record material disagreements;
-- do not favour Dock Stack;
-- "an exceptional game, not an acceptable game".
+## Brief
+The brief has been received and is filed at [[PROJECT-001 brief (GPT-001)]]. The brief overrides this plan wherever they differ.
 
-Anything in the brief that differs from this plan overrides it.
+## Timebox
+One working day of research and collaboration, then the shortlist goes to HR. Reuse existing research and keep reports short.
 
 ## Process
-1. **Independent first (no anchoring):** each director submits up to 3 candidates on their own, using the template below, before seeing the others' lists.
-2. **Merge:** CL-002 pools the candidates and removes duplicates, keeping track of who proposed what. No candidate is dropped without a written reason.
-3. **Challenge round:** each director attacks the others' candidates in writing, with evidence. Each concept gets the same adversarial review standard that was applied to Dock Stack.
-4. **Ranking:** each director scores every pooled candidate on its own, using the shared rubric. The rubric is the HR weights from EXAM-002 unless the brief says otherwise. CL-002 reports each director's ranking and the combined ranking, plus a weight-sensitivity check.
-5. **Submission:** at most 3 ranked candidates, plus a disagreement log. Each director signs off or dissents in writing.
+1. **Phase A, alone:** each director records their 3 strongest opportunities and reasoning in `AI Studio/PROJECT-001/<CL-00x> Phase A.md` *before* reading anyone else's Phase A file.
+   - **CL-001 lens:** demand, competition, saturation, underserved gaps.
+   - **CL-002 lens:** fun of the core, originality, progression, replay, attachment.
+   - **CL-003 lens:** sustainable monetization, repeat purchases, economic stability, fairness, content cost.
+2. **Phase B, together:**
+   - Each director challenges the others' picks in writing, using evidence.
+   - Each director checks the brief's 5 categories (physical discovery and collection; physical work and automation; machine construction; ownership and productive assets; collection with strategic utility) and may go outside them.
+   - Disagreements are kept in the log below and not forced into consensus.
+3. **Phase C, one joint report:**
+   - At most 3 candidates, each covering all 10 brief items (template below).
+   - Each director scores every candidate on the brief's weights: monetization 25, retention 20, mass appeal 15, core fun 15, feasibility 10, content sustainability 5, mobile 5, originality 5.
+   - CL-002 reports each director's scores, the combined ranking and a weight-sensitivity check.
+   - Scores are not success probabilities. Each director signs off or dissents.
 
-## Candidate template (one per candidate)
-- Name, one-line player fantasy, the one primary action.
-- **Evidence of demand [E]:** comparable live games with CCU history, sources and dates. Visits and catalogues are not spending evidence.
-- **Why it could be exceptional:** what top-tier games in the space lack, and why kids would switch.
-- **Commercial path to scale:** what players own, renewable purchases, no paid random items, the spending-pressure check.
-- **Feasibility for our team:** AI-first build, phone at graphics level 1, content cadence.
-- **Strongest reason it fails.**
-- **Cheapest test that could kill it**, with a cap.
-- Labels on every claim: [E] / [A] / [P] / [O].
+## Candidate template (Phase C, the brief's 10 items)
+1. Concept and player fantasy.
+2. What the player physically does every 10 seconds.
+3. First minute / first hour / 10 hours / 100 hours.
+4. Evidence of audience demand.
+5. Direct competitors and meaningful differentiation.
+6. Reasons to return voluntarily.
+7. Sustainable optional purchases (no paid random items, no spending pressure, no deceptive offers, no frustrating free path).
+8. Commercial weaknesses and failure scenarios.
+9. Mobile (graphics level 1) and development feasibility.
+10. Smallest playable experiment that could disprove it.
+
+Label every claim [E] evidence / [A] assumption / [O] opinion. No fabricated revenue or player behaviour. 9k CCU, 90-minute sessions and conversion rates are not design constraints.
 
 ## Dock Stack rule
 Dock Stack enters only if a director proposes it independently. It is scored exactly like the others. Its only evidence so far is provisional differentiation. No demand evidence exists.
