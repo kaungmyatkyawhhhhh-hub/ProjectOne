@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: r6-events-walk (R6 switch list: Server.EventService, StarterPlayerScripts.SkateClient, Animate set, gym-goer idle anims only; rig-aware, no flip) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: r6-ranks (R6 switch: NpcService R6 build behind Config.Rig, BossIdleClient + StatsLabelsClient R6 joints/parts) | Since: 2026-12-16 03:35 UTC | Status: WORKING
 Holder: billboard-distance (owner: "titles only display when ur close") | Since: 2026-12-16 20:56 UTC | Status: DONE | saved v4185, 791 scripts compile, not published | lock free
 Holder: body-stages v23 + heights (owner: muscle-suit fix + "5'0 should look like stock Roblox, npcs look huge"; Config.Body, StageBodyClient, BodyStagesR15, BodyService/NpcService scale, NPC templates) | Since: 2026-12-15 19:29 UTC | Status: DONE (v26 bodies, all 26 GS rigs rebuilt, saved v4188, StageOverlay still false until owner OKs; not published; old v23 in ServerStorage.BodyV23_Before16Dec_v26) | lock free
