@@ -87,15 +87,15 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Area | Session | R6 ready |
 |---|---|---|
 | Bodies, scaling, flip | body stages | no |
-| Lifting | local_86ac8ba1 | no |
+| Lifting | local_86ac8ba1 | **yes** (v4196: Shared.RigCompat, per-body RigType; lifts not play-tested on R6 yet) |
 | Arm ladder | local_8da6947f | no |
 | Inventory | local_a33e3d5e | no |
 | Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
 | Ranks | local_584a106a | yes (in v4194) |
-| Map | local_ddc25762 | no |
+| Map | local_ddc25762 | **yes** (v4198: GymGoerService R6 rebuild, StandV6 poseR6, NorthStarMannequinR6 + NorthStarRigSwap) |
 | Onboarding | local_10dccb89 | no |
 | Auras | local_8192b071 | **yes** (v4197: R6 fallbacks; see Auras note below) |
-| Money | local_bfb7ca03 | no |
+| Money | local_bfb7ca03 | **yes** (v4199: LimitedShop, PumpShopService, RollCinematic) |
 
 ## Notes from owners
 - Ambience/events (16 Dec, v4194): CourtService, StoryClient, IntroCutscene and RunwayClient still read the R15 AnimIds directly. Their owners should switch to `AnimIds.For(model)`. CourtService goes to arm ladder; StoryClient and IntroCutscene to onboarding; RunwayClient to inventory.
@@ -127,3 +127,15 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 - RollCinematic: the stand height uses the leg height on R6; the clothes colours come from Torso and Left Leg.
 - Each change is a fallback that picks the rig it finds, so R15 runs the old code and nothing needs Config.Rig. Not Play-tested.
 - Not mine, still to check: PlateForgeClient swings Brann's arm (it may look for RightShoulder / RightElbow); NpcService.Build makes the rig; MuscleRig on R6.
+
+## Flip checklist (body stages, collected from owner reports)
+- **Flag form:** Map reads Config.Rig as a ModuleScript (string or .Rig), a StringValue, or a "Rig" attribute on the Config folder. Ranks reads "R6", {Type}, {Rig} or Config.Body.Rig. Lifting, auras and money detect the rig per body. Use a ModuleScript returning "R6"; both readers accept it.
+- **Play-check after the flip:**
+  - lifts on R6 bodies (never play-tested);
+  - the compass and serpent aura placement;
+  - NPC heights vs players (R6 NPCs come out about 20% taller at the same scale);
+  - Dex at 7.33;
+  - PlateForgeClient (Brann's arm swing);
+  - NpcService.Build rig type;
+  - MuscleRig on R6 (mine).
+- **Muscles on R6 bodies, the mannequin and NPCs:** mine (the pads bodies, still in progress).
