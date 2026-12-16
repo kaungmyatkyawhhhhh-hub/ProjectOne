@@ -82,3 +82,17 @@ Owner: "U havent done the boss reference changes to like zazz and stuff…", "ri
 - poseNow read AESTHETIC_GIANTS before it was declared, so every regular's pose errored in Play (body-stages session report). It now reads `GymGoerService.Looks`.
 - Owner rule: the head is the same size at every height. makeGiant now passes HeadScale 1, with no HeadScaleFor and no headBoost.
 - Studio save is still failing (Roblox internal server error). The fix is in the Team Create session only.
+
+## Distinct looks round 2 (17 Dec, v4294-v4295, saved)
+- I re-checked after the Team Create restart: the parody pass and the pose/head hotfix were all in the place.
+- Blind "tell them apart" review (fresh subagent, letters only, no names). Round 1 scored **6/10**: the big red/dark guys (RONNIE, MIKE, CHRIS, JAY) blurred together. Fixes:
+  - RONNIE: white Christmas tank with red belt, wraps and knee sleeves;
+  - MIKE: bright red tank, his own long black hair, skin #D9A066, belt and straps (no knee sleeves, those are JAY's), a side-chest pose ("Poser" tag);
+  - CHRIS: silver trim and a white glow, so ARNIE is the only warm one;
+  - ARNIE: plain white wristbands;
+  - CHRIS: a cockier taunt ("Cute arm. Come back with a classic one.");
+  - SAM: green glow (orange tinted his grey toward ARNIE).
+- Round 2 scored **8/10**, which meets the target. Every tank colour now differs: grey, neon teal, black, orange, royal blue, white and red.
+- Left for later (no art or uploads yet): a rice-bowl prop in SAM's hand, a bigger leg mesh for JAY, and one spoken line for MIKE.
+- No lineup screenshot: the owner rule bans screenshots of the game. The owner should look at the lineup in Play.
+- Backups are vault files, per the new rule: `GYM ARC/Backups/2026-12-17/parody-bosses-r2/` (GymGoerService.luau, Story.luau, from before round 2).
