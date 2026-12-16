@@ -2,7 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / group 2 round 2 (growth card %, fold buttons, win X + coin, toast gold line; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 20:28 UTC | Status: WORKING
+Holder: body-ai-stages player uniform (owner: every PLAYER wears tank top 17424992678 + the same shorts, not trainers/NPCs; skin showing at the waist; BodyService/StageBodyClient; ~20 min) | Since: 2026-12-17 21:45 UTC | Status: WAITING (after gui-modern group 2 round 2)
+Holder: gui-modern / group 2 round 2 (growth card %, fold buttons, win X + coin, toast gold line; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 20:28 UTC | Status: DONE (r2: growth % teal, fold tab + pager flush, win X 40 + gold coin number, toast gold line + never above the top bar; saved v4291-4293; Test* cleared, Studio in Edit) | lock free
 Holder: body-ai-stages wobble fix (owner: body parts wobble while lifting; StageBodyClient + lifting code; temp-data Play only; ~20 min) | Since: 2026-12-17 21:10 UTC | Status: DONE (wobble v4288, player Robloxian head v4289), lock free
 Holder: gui-modern / group 2 round 2 (growth card %, fold buttons, win X + coin, toast gold line; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-16 20:22 UTC | Status: DONE (yielded to body-ai-stages wobble fix; Studio not touched) | lock free
 Holder: body-ai-stages round 11b (neck fix + sharper normals: new stage meshes GS6-25 + Bare; matte skin GA_SkinMatte; owner's North Star shape on every stage; StageBodyClient, BodyAIData, BodyProportions, BodyStagesR15; ~25 min) | Since: 2026-12-17 20:40 UTC | Status: DONE (saved v4286), lock free
