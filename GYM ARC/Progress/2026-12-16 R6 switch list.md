@@ -90,7 +90,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Lifting | local_86ac8ba1 | no |
 | Arm ladder | local_8da6947f | no |
 | Inventory | local_a33e3d5e | no |
-| Ambience/events | local_a8f39738 | no |
+| Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
 | Ranks | local_584a106a | no |
 | Map | local_ddc25762 | no |
 | Onboarding | local_10dccb89 | no |
