@@ -17,7 +17,8 @@ Owner, via the parent session: "our GUI needs to look modern with ultra creativi
 | r2 (bigger tiles, compact gauge, bigger badges) | 6.4 | 4.5 |
 | r3 (v4263: ember-free badges, badges 34 tall, full existing-player HUD shown; reviewers told what is kept on purpose) | 7.5 (PC 7.8, phone 7.2) | 5.5 |
 | r4 (v4278: phone badges 30 tall + low, gauge 18 tall + 12 segments + reward arrow, fold tab and pager on the HUD plate, top row gap 10, ! dots on the tile corners) | 7.8 (PC 8.0, phone 7.6) | 5.5 |
-| r5 (v4281: boosts in a right column, owner's call) | **7.4** (PC 7.6, phone 7.2) | **6.2** |
+| r5 (v4281: boosts in a right column, owner's call) | 7.4 (PC 7.6, phone 7.2) | 6.2 |
+| r6 (plate v2: grey outline, crisp ember, lighter face) | **7.7** (PC 7.9, phone 7.5) | **5.4** |
 
 Not at 8 yet.
 
@@ -35,7 +36,7 @@ Not at 8 yet.
 
 **r5 notes:** Gemini went up (5.5 → 6.2) with the boosts off the middle. ChatGPT's 0.4 drop is within run-to-run noise (fresh chat each time); its #1 is still the plate face ("muddy"), not the boost column. Next HUD fix if one more round is wanted: plate face #30353B → #23272C → #191C20, 1 px #444A51 outline, a crisper 1 px ember edge.
 
-**r6 (built, not yet reviewed or saved):** plate v2 (`V2=1 make_hud_plate.py`): a grey 1 px inner outline (#4A5058) inside a thin dark edge, a softer shadow (0.42), a crisper ember (glow blur 5, 0.9), a white top bevel at 16%; trims 76967501397938 (ember) / 120218946588630 (plain); the HUD face gradient #353A40 → #262A2F → #1A1D21. Shots: `after/hud_pc_r6.jpg`, `after/hud_phone_r6.jpg`. save_place failed three times with Roblox "Internal server error" (edits sit in Team Create). The blind review is blocked: the Chrome extension stopped responding.
+**r6 (built, not yet reviewed or saved):** plate v2 (`V2=1 make_hud_plate.py`): a grey 1 px inner outline (#4A5058) inside a thin dark edge, a softer shadow (0.42), a crisper ember (glow blur 5, 0.9), a white top bevel at 16%; trims 76967501397938 (ember) / 120218946588630 (plain); the HUD face gradient #353A40 → #262A2F → #1A1D21. Shots: `after/hud_pc_r6.jpg`, `after/hud_phone_r6.jpg`. save_place failed three times with Roblox "Internal server error" (edits sit in Team Create). Reviewed after Chrome came back: ChatGPT 7.7, Gemini 5.4.
 
 **Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
@@ -74,3 +75,12 @@ Not at 8 yet.
 4. ChatGPT also wants the ember glint only on tappable tiles, not on passive cards.
 
 Phone shots: the phone layout is 2.16:1, so the r2 phone shot was cropped to the top 1220x564 of Studio's view (what a phone really shows).
+
+## HUD closed for now (16 Dec): the gap to 8
+Not at 8 from both after 6 rounds: ChatGPT 5.4 → 7.7 (PC 7.9), Gemini 4.2 → 5.4-6.2 (it swings about 0.8 between fresh chats).
+What stands between us and 8, for when we come back:
+- **Growth card importance** (ChatGPT's #1 in r6, severity 9): it reads like a settings widget. Try a bigger, warmer card: a big % number, the next height as the reward, a short pulse on gains.
+- **Notification dots:** one size and one anchor across the left and top tiles (Gemini).
+- **Gemini misreads:** its r6 #1 (a stray "!") was the yellow quest marker over an NPC in the world, not the HUD. Its EXP · height split clashes with the owner's combined pill.
+- **Save:** the r6 edits are in Team Create; save_place failed with Roblox "Internal server error". The next save from any session carries them.
+Next: group 2 (cards, toasts, the growth-spurt card), then group 3 (windows). Return to the HUD with what those teach.
