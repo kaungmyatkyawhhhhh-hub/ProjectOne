@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit SILVER-STYLE JOIN (loading screen chrome logo + fly-through + title Play; LoadingScreen, MenuClient, new IntroFly path; ~60 min) | Since: 2026-12-16 16:21 UTC | Status: WORKING
 Holder: gui-modern / HUD round 6 (plate v2: grey outline, crisper ember, lighter face; screenshot-only Play on temp data; ~25 min) | Since: 2026-12-16 16:01 UTC | Status: DONE NOT SAVED (plate v2 trims 76967501397938 / 120218946588630 + lighter HUD face in Loadline; save_place fails with Roblox "Internal server error" x3; edits are in Team Create, next save carries them; Test* cleared, Studio in Edit) | lock free
 Holder: gui-modern / boosts to right column (owner; ActiveBoostsClient; screenshot-only Play on temp data; ~25 min) | Since: 2026-12-16 15:42 UTC | Status: DONE v4281 (boosts in a right column under the growth card, phones icon + number; screenshot-only Play on temp data, Test* cleared, saved) | lock free
 Holder: body-ai-stages round 8 (owner: shirt drawn down over the quads: legs start higher, new stage meshes GS6-25; BodyAIData, BodyStagesR15, BodyProportions; ~30 min) | Since: 2026-12-16 16:30 UTC | Status: DONE v4280 | lock free
