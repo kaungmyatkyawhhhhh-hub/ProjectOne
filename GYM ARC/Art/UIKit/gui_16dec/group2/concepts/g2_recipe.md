@@ -1,0 +1,5 @@
+# Group 2 recipe (from g2_concept_chatgpt_1.png, 17 Dec)
+All on the HUD plate (graphite #353A40 → #1A1D21, one clipped bottom-right corner, thin grey outline, ember edge).
+- **Win card (ResultCard):** ~420 wide (PC). The trophy (Icon3D) is ~96 px and breaks out above the card's top edge, with a soft ember glow image behind it (no rays). Title in gold, heavy, ~34 px; the sub line white ~16 px. Rewards: two big tiles side by side (each ~46% width, 60 tall), icon 34 + number 26 px bold; tiles are plain HUD plates. CONTINUE: the kit's ember button, ~70% width, 52 tall. The X top right, kit close. Confetti stays.
+- **Toast (ShowResultCard.Toast):** its own banner, top centre under the top bar (never in the right column). HUD plate ~360 x 58; icon 34 at the left, a thin vertical divider, two lines: title bold 18 ("Rival Riley beaten!"), detail 15 ("+500 coins"). Slides down 0.16 s, holds ~3 s, slides up.
+- **Growth card (ProgressClient strip):** title "GROWTH SPURT 4" (no % in the title); a big teal % (~24 px) at the left of the bar; the segmented bar; the next height at the right end in white bold; a small muted line under it (what it needs). ~80 tall.
