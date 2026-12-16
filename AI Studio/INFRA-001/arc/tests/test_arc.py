@@ -4,6 +4,7 @@ Each test builds: a bare 'remote', a GPT-001 clone that writes inbox files,
 and the shared ARC clone that arc.py works in. Real git push and pull are used.
 Run: python -m unittest -v tests/test_arc.py   (from the arc folder)
 """
+from datetime import datetime, timedelta
 import json, os, shutil, subprocess, sys, tempfile, threading, unittest
 
 ARC = os.path.join(os.path.dirname(__file__), "..", "arc.py")
@@ -100,10 +101,27 @@ class ArcTests(unittest.TestCase):
         e.post("CL-001", "r-1"); e.post("CL-002", "r-2")
         e.arc_("intent", "r-1", "CL-001"); e.arc_("outcome", "r-1", "CL-001", "unreachable", "not live")
         e.arc_("intent", "r-2", "CL-002")  # crash: no outcome recorded
-        acts = {(a["msg_id"], a["to"]): a for a in e.arc_("plan")["actions"]}
+        self.assertNotIn("r-1", [a["msg_id"] for a in e.arc_("plan")["actions"]], "backoff: not retried at once")
+        later = (datetime.fromisoformat(e.now) + timedelta(minutes=16)).isoformat()
+        acts = {(a["msg_id"], a["to"]): a for a in e.arc_("plan", now=later)["actions"]}
         self.assertIn(("r-1", "CL-001"), acts); self.assertEqual(acts[("r-1", "CL-001")]["attempt"], 2)
         self.assertNotIn(("r-2", "CL-002"), acts)
         self.assertIn("error", e.arc_("outcome", "r-9", "CL-002", "failed"), "outcome without intent refused")
+
+    # AT14 offline retries back off: 15, 30, then every 60 minutes (lightweight polling)
+    def test_at14_backoff(self):
+        e = self.e
+        e.post("CL-002", "b-1")
+        t0 = datetime.fromisoformat(e.now)
+        at = lambda m: (t0 + timedelta(minutes=m)).isoformat()
+        def fail(m):
+            e.arc_("intent", "b-1", "CL-002", now=at(m)); e.arc_("outcome", "b-1", "CL-002", "unreachable", "x", now=at(m))
+        due = lambda m: "b-1" in [a["msg_id"] for a in e.arc_("plan", now=at(m))["actions"]]
+        self.assertTrue(due(0)); fail(0)
+        self.assertFalse(due(14)); self.assertTrue(due(15)); fail(15)        # attempt 1 -> wait 15
+        self.assertFalse(due(44)); self.assertTrue(due(45)); fail(45)        # attempt 2 -> wait 30
+        self.assertFalse(due(104)); self.assertTrue(due(105)); fail(105)     # attempt 3 -> wait 60
+        self.assertFalse(due(164)); self.assertTrue(due(165))                # capped at 60
 
     # AT5 receiver-side dedup by message and by task
     def test_at5_receiver_dedup(self):

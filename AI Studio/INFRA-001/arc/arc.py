@@ -230,6 +230,12 @@ def cmd_plan():
                 s = st.get((h["msg_id"], to))
                 if acked:
                     continue
+                if s is not None and s["state"] in RETRYABLE:
+                    # Backoff for definite non-delivery (offline employee): 15, 30, then every 60 min.
+                    base = float(os.environ.get("ARC_RETRY_BASE_MIN", "15"))
+                    wait = timedelta(minutes=min(base * 2 ** (s.get("attempt", 1) - 1), 4 * base))
+                    if now() - datetime.fromisoformat(s["at"]) < wait:
+                        continue
                 if s is None or s["state"] in RETRYABLE:
                     actions.append({"msg_id": h["msg_id"], "to": to, "attempt": (s or {}).get("attempt", 0) + 1})
                 elif s["state"] in ("intent", "sent_unconfirmed"):
