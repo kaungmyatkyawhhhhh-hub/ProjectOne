@@ -6318,3 +6318,40 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Player data keeps** `stats.eventsDone` / `eventWins` / `eventOptIn`, unused; no screen or leaderboard read them.
 - **Not touched (different systems):** the Strongman machines (Tire Flip / Atlas Stones / Farmer's Walk lifts in Config.Machines + StrongmanService), the EventBoard (Live update events), the "Events" feature lock (Advent / Xmas Pass).
 - **Don't:** bring timed opt-in mini-events back without the owner. To restore, move the 3 scripts back to their WasAt paths and add "EventService" to Main's OPTIONAL_SERVICES.
+
+## Offline coins removed (16 Dec, v4231, money-system part 13)
+- **Owner (16 Dec):** "offline coins are bad, remove them".
+- **Decision:**
+  - RetentionService pays no offline coins on join.
+  - RetentionClient's "While you were away" line is off.
+  - Economy.OfflineCoins is no longer called.
+  - Nothing sold offline coins (no pass or product), so nobody needs paying back.
+  - The auras session moved the North Star and Diamond Star offline perks to Spurt Progress.
+- **Checked:** no script reads an "offline" perk any more (Edit grep); every script compiles.
+- **Don't:** bring offline coins back as a perk or a pass.
+
+## Audit money fixes (16 Dec, v4231, money-system part 13)
+- **Quest reroll:**
+  - The QuestReroll product is retired with no id, so after the free reroll the button hides.
+  - The note says "Free reroll in Xh".
+  - If a product ever comes back, its button uses the Quiet style, not Red.
+- **Boost items:** the plan is GAINS / RECOVERY / PUMP (Robux) plus Protein Shake and Gym Meal (coins). Creatine, Protein Powder, Supplements, Pre-Workout and Coconut Water are retired (Config.Boosts.Retired).
+  - **Coach Dex** sells only Gym Meal and Shake.
+  - **Saved stacks and running copies** are paid back once in coins at their shop price (Boosts.RetiredRefund: 1,200 / 1,200 / 900 / 900 / 250), through RetiredSweep v2. Players already swept at v1 get the new pass too.
+  - **Rewards:**
+    - playtime gift 8 is a Gym Meal;
+    - Advent rows: Protein Powder x2 → Gym Meal x2, Pre-Workout x2 → Shake x3, Creatine x2 → Gym Meal x3;
+    - any other old grant becomes its live item (AddItem).
+- **Playtime:** the 40 / 45 min gifts are now 1,250 / 1,350 (they used to go down, 1,450 then 1,300).
+- **Smoothie Bar:** the beach-only Coconut Juice tile is hidden while the Beach is closed.
+- **Pump Shop signs:**
+  - the menu board now says GYM MEAL / PUMP SUPPLEMENT;
+  - the plaques say RECOVERY / GAINS / PUMP SUPPLEMENT, with the live icons;
+  - text and icons only, no parts moved;
+  - the Whey/BCAA board and the Mass Gainer plaque were already removed by another session.
+- **TITAN offer:**
+  - the text no longer mentions RECORD LIFT;
+  - titanReady() needs Supp_TitanSerum_1 to be on sale, and it's retired, so the card never shows.
+- **Monetization.Bundles** is now an empty list: all 3 bundles were retired.
+- **Kept on purpose:** Titan Serum, Monster Mix and Beast Formula, which are live Christmas Pass and Advent rewards.
+- **Checked:** RetiredSweep v2 dry run on 3 sample saves: refunds of 4,500 and 6,000 are right, and an already-swept save is skipped. 85 Config modules load and 777 scripts compile. Not Play-tested, not published.

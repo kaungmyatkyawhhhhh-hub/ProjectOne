@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: money-system audit fixes + offline coins removal (reroll button, Pump Shop board text, Titan text, Bundles, boost items -> 3 supps + shake + meal, RetiredSweep v2, RetentionService offline payout off; ~25 min) | Since: 2026-12-16 06:21 UTC | Status: WORKING
+Holder: money-system audit fixes + offline coins removal (reroll button, Pump Shop board text, Titan text, Bundles, boost items -> 3 supps + shake + meal, RetiredSweep v2, RetentionService offline payout off; ~25 min) | Since: 2026-12-16 06:21 UTC | Status: DONE (saved v4231, Edit, Test* clear, 85 configs require OK, 777 scripts compile, RetiredSweep v2 dry-run; backup ServerStorage.Money_Part13_Before16Dec)
 Holder: events-removal (owner: no opt-in events at all; archive EventService/Config.Events/EventClient, Yard lanes, EventBoard, EventKit, event refs in quests/tips/notes/stats; ~30 min) | Since: 2026-12-16 06:50 UTC | Status: DONE (saved v4229; 777 scripts compile; not published) | lock free
 Holder: auras-10+5 (owner: '5-10 auras and 5 more auras as exclusive'; Config.Auras, Config.Advent, Config.XmasPass, Store/Home texts) | Since: 2026-12-16 06:18 UTC | Status: DONE (saved v4228; lock free)
 Holder: auras-to-8 (owner: 5-10 auras; Config.Auras, AuraService, Config.Advent, Config.XmasPass, Config.Monetization AuraPack/VIP text) | Since: 2026-12-16 06:15 UTC | Status: DONE (saved v4226; lock free)
