@@ -6469,3 +6469,9 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - Backups of the edited scripts (`*_Before16Dec`) are in the same archive.
 - **Kept:** Coach Dex and his shop, the story bosses, Noodle Ned, rivals, the arm-wrestle ladder, and the Hall of Fame "LEGEND" rank (a different system). Daily quests are unchanged.
 - **Unreachable now (auras owner's call):** the old Titan-aura / "finish every Coach Quest" 10-roll reward (AuraService). Players who already have it keep it.
+
+## 16 Dec: active boosts move from the bottom middle to a right-hand column (GUI modern pass)
+- **Decision:** the boost badges stack right-aligned under the growth card (under the fold tab when the column is folded). On phone-size screens they show only the icon and the number (e.g. "2.25x", "2x · 8h"), 28 tall; on PC the full words, 32 tall. When the stack would pass about 2/3 of the screen height, it wraps into a second column to the left.
+- **Reason:** owner, 16 Dec, after HUD round 4 (Gemini had asked for it): "the boosts in middle arent good ... it has to not bother mobile players". In the middle they crossed the character on phones and sat in the thumb area.
+- **Where:** `StarterPlayerScripts.ActiveBoostsClient` (`refresh`, `makeBadge`).
+- **Don't:** put boosts back in the bottom centre or over the character; don't make the phone badges wordy.

@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-16: play-roblox: join hang fix (restart own player, shot before click), decline account prompts, catalogue-first budgeting (CL-001 six-game study).
 - 2026-12-16: roblox-ui-pro: a flat slab is not a button: full finish (lip, lit face, sheen, rim, tinted outline, stroked words, press sink) through the kit lever (GYM ARC v4248). Plugin copy needs re-upload.
 - 2026-12-16: roblox-3d-model-from-sheet: v22 bodies into Studio (inside-out winding check, z-plane R15 split, LoadAsset loop, require cache).
 - 2026-12-16: roblox-3d-model-from-sheet: storefronts open and sparse (no side walls / soffit, few props), v4162. Plugin copy needs re-upload.
@@ -296,3 +297,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-16: roblox-3d-model-from-sheet: lessons from fitting the GYM ARC AI bodies: ChatGPT back views merged into the mesh, single-part fixes by image edit, neck carve without breaking the shoulders or arm joints, wrist search above the crotch.
 - 2026-12-16: roblox-3d-model-from-sheet: owner corrections on in-game bodies: keep the sunk head seat, shrink the body and head instead; big bodies grow with a stock head and longer legs; domed part ends against joint flaps; flat neck cut; per-muscle pieces; classic clothing only on real body parts.
 - 2026-12-16: roblox-3d-model-from-sheet: classic clothing lessons (template re-UV + ApplyMesh, SurfaceAppearance turns clothes off, preload meshes, shorts length mid-thigh).
+- 2026-12-16: roblox-ui-pro (vault copy): lesson - boosts never in the bottom middle; right column under the progress card, phones icon + number only (owner). Plugin copy needs re-upload.
