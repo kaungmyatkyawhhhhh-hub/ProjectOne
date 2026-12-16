@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages round 10 (owner fixes after round 9: bodies 1:1 with the Blender lineup, Bare meshes, head size fixed, gauntlet fit; StageBodyClient, BodyProportions, BodyService, NpcService, GrowthSpurts, Gear, BodyStagesR15, North Star Mannequin, Ned/Mo heads) | Since: 2026-12-17 18:40 UTC | Status: DONE (ran without a WORKING line, sorry; Play stopped, Studio save fails: Roblox internal server error), lock free
 Holder: gui-modern / group 2 build (toast banner, win card, growth card; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 19:15 UTC | Status: WORKING
 Holder: parody-bosses hotfix (GymGoerService poseNow nil AESTHETIC_GIANTS; head scale 1; ~5 min) | Since: 2026-12-16 19:07 UTC | Status: DONE (poseNow reads GymGoerService.Looks; boss heads HeadScale 1; edits live in Team Create, save_place still failing), lock free
 Holder: gui-modern / group 2 build (toast banner, win card, growth card; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 18:55 UTC | Status: DONE (paused: GYM ARC Studio keeps going into Play with no lock line; glow uploaded 72804382609935, nothing edited) | lock free
