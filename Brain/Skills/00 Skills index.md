@@ -292,3 +292,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-16: roblox-3d-model-from-sheet: lesson, size from separate muscles with grooves, not even inflation (owner)
 - 16 Dec 2026: roblox-3d-model-from-sheet: lesson added. For organic bodies, use image-to-3D from the target images; formula muscles and image-shading relief failed.
 - 16 Dec 2026: roblox-3d-model-from-sheet: local Hunyuan3D-2mini image-to-3D route added (owner: 1:1 replica)
+- 2026-12-16: robux-revenue-sim: lesson (HR review): Premium Payouts are gone, replaced by Creator Rewards on 24 Jul 2025. The sim now models Creator Rewards Daily Engagement, benchmarks.md adds Creator Rewards, Roblox Plus and the discovery cap. Rule: check official docs the same day before quoting any payout or policy.

@@ -7,7 +7,7 @@ Usage:
   python revenue_sim.py --selftest
 
 Every number in model.json is an input you should replace with your own Creator Dashboard numbers
-(retention D1/D7/D30, payer conversion, ARPPU, session minutes); tune payer_potential / wtp_median
+(retention D1/D7/D30, payer conversion, ARPPU, session minutes, Creator Rewards earned); tune payer_potential / wtp_median
 until the sim's payer_rate and ARPPU match the dashboard, THEN trust what-if changes. The defaults are public benchmarks,
 not your game. The sim shows ranges (p10/p50/p90 over runs), never one "true" number.
 """
@@ -18,8 +18,8 @@ EXAMPLE = {
     "new_players_per_day": 2000,
     "retention": {"d1": 0.25, "d7": 0.08, "d30": 0.03},
     "minutes_per_day_active": 22,
-    "premium_share": 0.12,
-    "premium_robux_per_premium_minute": 0.005,
+    "active_spender_share": 0.10,
+    "first3_share": 0.5,
     "us_adult_share_of_spend": 0.10,
     "devex_usd": 0.0038,
     "devex_usd_us_adult": 0.0054,
@@ -61,14 +61,16 @@ def simulate(model, price_override=None, rng=None):
     offers = model["offers"]
     gross = {o["name"]: 0.0 for o in offers}
     payers = set()
-    premium_minutes = 0.0
+    reward_days = 0
     dau_total = 0
     pid = 0
     for start in range(days):
         n = model["new_players_per_day"]
         for _ in range(n):
             pid += 1
-            premium = rng.random() < model["premium_share"]
+            # Creator Rewards Daily Engagement (replaced the old engagement payouts on 24 Jul 2025): 5 R$ per Active Spender
+            # play-day with 10+ min, if we are one of the first 3 games they open that day
+            spender = rng.random() < model.get("active_spender_share", 0.10)
             # most players never pay; would-be payers get a lognormal willingness to pay (Robux per purchase)
             wtp = rng.lognormvariate(math.log(model["wtp_median"]), model["wtp_sigma"]) if rng.random() < model["payer_potential"] else 0.0
             owned, subbed, paid = set(), False, False
@@ -76,8 +78,8 @@ def simulate(model, price_override=None, rng=None):
                 if rng.random() >= active(d):
                     continue
                 dau_total += 1
-                if premium:
-                    premium_minutes += model["minutes_per_day_active"]
+                if spender and model["minutes_per_day_active"] >= 10 and rng.random() < model.get("first3_share", 0.5):
+                    reward_days += 1
                 for o in offers:
                     if wtp <= 0:
                         break
@@ -105,16 +107,16 @@ def simulate(model, price_override=None, rng=None):
     share = model["creator_share"]
     spend = sum(gross.values())
     earned_sales = spend * share
-    earned_premium = premium_minutes * model["premium_robux_per_premium_minute"]
+    earned_rewards = reward_days * 5
     usa = model["us_adult_share_of_spend"]
-    usd = earned_sales * (usa * model["devex_usd_us_adult"] + (1 - usa) * model["devex_usd"]) + earned_premium * model["devex_usd"]
+    usd = earned_sales * (usa * model["devex_usd_us_adult"] + (1 - usa) * model["devex_usd"]) + earned_rewards * model["devex_usd"]
     players = pid
     return {
         "players": players,
         "dau_avg": dau_total / days,
         "spend_robux": spend,
-        "earned_robux": earned_sales + earned_premium,
-        "premium_robux": earned_premium,
+        "earned_robux": earned_sales + earned_rewards,
+        "creator_rewards_robux": earned_rewards,
         "usd": usd,
         "payer_rate": len(payers) / players if players else 0,
         "arppu": spend / len(payers) if payers else 0,
@@ -133,7 +135,7 @@ def runs(model, price_override=None):
     out = []
     for _ in range(n):
         r = simulate(small, price_override, rng)
-        for k in ("players", "dau_avg", "spend_robux", "earned_robux", "premium_robux", "usd"):
+        for k in ("players", "dau_avg", "spend_robux", "earned_robux", "creator_rewards_robux", "usd"):
             r[k] *= scale
         r["by_offer"] = {k: v * scale for k, v in r["by_offer"].items()}
         out.append(r)
@@ -149,9 +151,9 @@ def report(model):
     rs = runs(model)
     def row(key, fmt="{:,.0f}"):
         v = [r[key] for r in rs]
-        return f"{key:14} p10 {fmt.format(pct(v, .1)):>12}  p50 {fmt.format(pct(v, .5)):>12}  p90 {fmt.format(pct(v, .9)):>12}"
+        return f"{key:22} p10 {fmt.format(pct(v, .1)):>12}  p50 {fmt.format(pct(v, .5)):>12}  p90 {fmt.format(pct(v, .9)):>12}"
     print(f"{model['days']}-day forecast, {len(rs)} runs")
-    for k in ("players", "dau_avg", "spend_robux", "earned_robux", "premium_robux", "usd"):
+    for k in ("players", "dau_avg", "spend_robux", "earned_robux", "creator_rewards_robux", "usd"):
         print(row(k))
     print(row("payer_rate", "{:.2%}"))
     print(row("arppu", "{:,.0f}"))
