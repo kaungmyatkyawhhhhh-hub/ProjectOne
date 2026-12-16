@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting R6 (Shared.RigCompat; MachineClient setJoint/frames/armIK/legIK + part lookups; RepFeel/LiftFX/Gear/ItemService/MealService/HeldItemAnim/LiftVibe/MachineService R6 parts; R15 untouched; ~40 min) | Since: 2026-12-16 03:38 UTC | Status: WORKING
 Holder: r6-events-walk (R6 switch list: Server.EventService, StarterPlayerScripts.SkateClient, Animate set, gym-goer idle anims only; rig-aware, no flip) | Since: 2026-12-16 UTC | Status: DONE | Saved v4194: EventService grips on hand or whole R6 arm; SkateClient poses on R6's 6 joints (C0-frame conversion, straight legs); AnimIds.R6 (Roblox R6 default set, all load) + AnimIds.For(rig), GymGoerService picks per NPC rig; player Animate = Roblox default per rig (no custom). Edit-checked, not published | lock free
 Holder: r6-ranks (R6 switch: NpcService R6 build behind Config.Rig, BossIdleClient + StatsLabelsClient R6 joints/parts) | Since: 2026-12-16 03:35 UTC | Status: WORKING
 Holder: billboard-distance (owner: "titles only display when ur close") | Since: 2026-12-16 20:56 UTC | Status: DONE | saved v4185, 791 scripts compile, not published | lock free
