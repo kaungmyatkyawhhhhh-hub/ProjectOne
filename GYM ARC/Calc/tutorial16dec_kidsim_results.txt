@@ -1,0 +1,14 @@
+version (cumulative)                                                                           15s   30s   60s    2m    3m    5m  dead
+A  live (start on the pit rail by Magnus; tutorial ends at the grow, the card takes over)      62%   61%   61%   61%   40%   38%   12 s
+B  + start in front of the starter Flat Bench (TRAIN, no walk)                                100%  100%  100%  100%   39%   36%   11 s
+C  + 2 doing-steps after the grow: buy the POWER BAR, beat NOODLE NED; then the card          100%  100%  100%  100%  100%   89%    2 s
+
+sensitivity: patience median, 3 min / 5 min (A live vs C new)
+  patience  7 s: A  10/  9%   C  98/ 60%
+  patience 11 s: A  40/ 38%   C 100/ 89%
+  patience 16 s: A  70/ 67%   C 100/ 98%
+
+overstimulated kid: most things on screen at once / messages missed (3+ up)
+  A : worst 3, missed 2 ['where is the bench? (GO TO FLAT BENCH, Magnus taunt bubble)', 'what now? (goal card: Buy the POWER BAR, GO TO PLATE SHOP)']
+  B : worst 3, missed 1 ['what now? (goal card: Buy the POWER BAR, GO TO PLATE SHOP)']
+  C : worst 2, missed 0 []
