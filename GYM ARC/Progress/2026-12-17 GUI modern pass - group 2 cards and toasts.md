@@ -12,6 +12,7 @@ Backups: `ServerStorage.GuiGroup2_Before17Dec` (ShowResultCard, ResultCard, Prog
 | r2 (v4291-4293) | 7.4 (win 7.7, toast 7.9, growth 7.1 PC / 6.8 phone) | 5.0 (win 5.5, toast 5.0, growth 4.5) |
 | r3 (v4300) | 7.4 (win 7.7, toast 7.9, growth 6.6) | 5.7 (win 6.5, toast 6.0, growth 4.5) |
 | r4 (v4307-4309) | 7.1 (win 7.3, toast 7.4, growth 6.6) | 4.5 (win 5.5, toast 4.5, growth 3.5) |
+| r5 (v4316, card shot at 47%) | 7.5 (win 7.7, toast 7.9, growth 6.8) | 6.2 (win 6.2, toast 6.5, growth 5.8) |
 
 ## r1 (17 Dec)
 - **Toast:** own banner, top centre under the top bar (it sat ON the growth card in the right column, a real bug). HUD plate, 3D trophy, divider, bold Montserrat line + muted line, width from the words (240-440), 0.16 s slide + pop, quiet TopClaim("ResultToast", 2). Drops under the tutorial hint band when the band shows (Notify.BandBottom), added after the phone shot showed the overlap; not yet re-shot.
@@ -66,3 +67,14 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 - The empty 0% track is the new worst thing for both ("looks like an empty placeholder", "barely registers against the dark card").
 - Gemini keeps asking for a gold left accent strip on the toast (the no-coloured-strips rule) and bevelled/gradient tiles; it has never passed 6 on this group.
 - Next, if Replan wants round 5: shoot the growth card mid-spurt (e.g. 45%: a fresh spurt sits at 0% only for a moment), give the empty track a lighter inset (#2A3038 notches on #14181D) so it reads as a gauge, and the next spurt's reward (+height) as text on the card.
+
+## r5 (18 Dec, v4316; Replan: shoot mid-spurt)
+- Growth card track: a lighter steel inset (#14181D -> #20262E -> #343C47, rim #4A5260, notches #0B0E12), this bar only.
+- Shot at a real 47% on temp data with the game's own `TestMuscleShare = 0.45` (no faked UI). Win card unchanged since r4 (r4 shots reused).
+- Both best-ever on this group, still under 8. Growth card 6.8 / 5.8 is still the lowest piece.
+
+## Round 6 list (if wanted)
+1. Win card (both): more bottom room under CONTINUE (18 px padding, 16 px gap; panel +20 px); X a little further in (12 px).
+2. Win card (Gemini): reward icons crisper/bigger (32 px), numbers 20+ px bold.
+3. Growth card (both): "utilitarian": title smaller and grey (#9CA3AF), % stays big teal; fewer, fatter segments (8).
+4. Gemini again asks for an accent bar on the toast (top edge this time). The no-coloured-strips rule stands.
