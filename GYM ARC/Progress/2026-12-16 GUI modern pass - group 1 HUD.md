@@ -35,6 +35,8 @@ Not at 8 yet.
 
 **r5 notes:** Gemini went up (5.5 → 6.2) with the boosts off the middle. ChatGPT's 0.4 drop is within run-to-run noise (fresh chat each time); its #1 is still the plate face ("muddy"), not the boost column. Next HUD fix if one more round is wanted: plate face #30353B → #23272C → #191C20, 1 px #444A51 outline, a crisper 1 px ember edge.
 
+**r6 (built, not yet reviewed or saved):** plate v2 (`V2=1 make_hud_plate.py`): a grey 1 px inner outline (#4A5058) inside a thin dark edge, a softer shadow (0.42), a crisper ember (glow blur 5, 0.9), a white top bevel at 16%; trims 76967501397938 (ember) / 120218946588630 (plain); the HUD face gradient #353A40 → #262A2F → #1A1D21. Shots: `after/hud_pc_r6.jpg`, `after/hud_phone_r6.jpg`. save_place failed three times with Roblox "Internal server error" (edits sit in Team Create). The blind review is blocked: the Chrome extension stopped responding.
+
 **Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
 ## What changed
