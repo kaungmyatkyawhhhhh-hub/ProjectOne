@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 17 Dec 2026: the GYM ARC logo is brushed steel + red, not 80s chrome (tutorial-audit)
+- **Decision:** the wordmark keeps the owner's letterforms, re-made as machined metal: one key light from the top-left, a narrow flat 45-degree chamfer (no pillow bevel, no bright points at inner corners), a satin brushed face with a soft gradient (no hard horizon line), a bright 1-px top edge. GYM = steel, ARC = red #E0201B with a #8A0F0C shaded chamfer. A slightly wider word gap. Asset rbxassetid://85823692034846, shine mask 133936904931895 (group 33151111). Made by `Art/ChromeLogo_16dec/logo_v2.py owner metal`.
+- **Reason:** owner: "we can change our logo style, game is in beta". The blind review of v1 chrome (16 Dec) called it "a stock Photoshop chrome bevel with a hard horizon-line reflection", 3/10. In a blind 4-way comparison (v1 chrome, steel on owner letters, steel on Bahnschrift Condensed, flat white/red), steel on the owner's letters won with 7/10: "reads like plate steel or gym iron, holds up small". Its fixes are in.
+- **Where:** `ReplicatedFirst.LoadingScreen` (LOGO + Shine image ids). The old chrome (98497600412475) is retired.
+- **Don't:** go back to a horizon-band chrome; don't use thin condensed letters (they "go spidery on a phone"); don't use a flat Canva-look white/red (4/10).
+
 ## 16 Dec 2026: the join sequence is Silver's Gym's, with our art (tutorial-audit, NOT SAVED: Team Create save fails)
 - **Decision:** loading = pure black, the chrome GYM ARC wordmark, spaced "L O A D I N G . . ." and a thin white line bar, then "READY!". Returning players get a first-person walk-in (street, crosswalk, front doors, runway; a step dip, sway and roll, the head looking left and right), then stand in the hall: blurred hall, chrome logo, spaced "P L A Y" (gold on hover), a quick black cut into the game. New players (AutoPlay) skip the walk-in, so it never doubles up with their intro. The v4217 bench-press figure is retired.
 - **Reason:** owner: "for loading screen, we should do like silvers gym", then "first person view ... he walks in the gym ... the camera shakes like real life person view when it takes a step and the head looks around too". v4217 was based on Silver's teleport screen, which was the wrong one.
@@ -6509,3 +6515,12 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - rename the slot ids (saves);
   - use a real person's photo, face or trademarked line;
   - put two characters with the same name in the game.
+
+## 17 Dec: body stages v7 + every NPC on Robloxian 2.0 R15 stage bodies
+- Owner drew the torso: a square torso with sternum, lower-pec line, six-pack, obliques and V-lines; no love handles; legs start lower. fit_ai.py now carves those grooves into the body (CARVE) and moves the upper outer legs down with a warp (lower_warp), not a cut (the cut read as "legs cut off"). Torso made 1.1x shorter (SQBOT .235), legs 1.2x longer (BodyProportions.LEG_SHARE .516).
+- Arms hang straight like Robloxian 2.0: arms_in turns them in, capped at 9 degrees (more sank the hands into the thighs).
+- Smooth skin: export_glb welds UV-seam vertices (the split made every triangle show). Matte skin: RoughnessMap 104687159273674 on every stage piece.
+- LowerTorso is a band at the leg line (it was one voxel strip: a bare skin wedge at the crotch). Stage model ids: cloth_models.json / BodyAIData.luau v7.
+- All NPCs (gym-goers, trainers, Coach Dex, Ned, Riley, bosses, judges, Mo, statues, North Star figure) use the R15 Robloxian 2.0 base plus the shared stage meshes; their MuscleG picks each part's stage (bosses' mixes come from GymGoerService, owned by the ranks session). NpcService.DefaultLook gives any NPC without one MuscleG 0.45. Pillow muscles are off while STAGE_RIGS is on. NPCs re-dress before their pieces are built, so shirts show (they showed bare torsos).
+- Cost: about 11.8k tris per body, 16 NPCs on stage bodies, about 190k tris in all.
+- Not converted yet: cutscene and portrait models (TrainerPortrait, CoachPortrait, RollCinematic, TrainerStories, IntroCutscene, FutureYouIntro, AuraStandClient) still on old pillow meshes.

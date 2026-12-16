@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-ai-stages round 9 (owner: square torso + abs, legs 1.2x, arms straight, smooth shading, skin roughness; ALL NPCs on Robloxian 2.0 + stage bodies: NpcService, MuscleClient, StageBodyClient, BodyStagesR15, BodyProportions, Riley/Ned/Mo/judges/statues MuscleG; ~45 min) | Since: 2026-12-16 UTC | Status: QUEUED after parody-bosses (next when it says lock free)
+Holder: body-ai-stages round 9 (owner: square torso + abs, legs 1.2x, arms straight, smooth shading, skin roughness; ALL NPCs on Robloxian 2.0 + stage bodies: NpcService, MuscleClient, StageBodyClient, BodyStagesR15, BodyProportions, Riley/Ned/Mo/judges/statues MuscleG; ~45 min) | Since: 2026-12-17 UTC | Status: DONE (edits live in Team Create; Studio save FAILS: Roblox internal server error, unsaved), lock free
 Holder: gui-modern / group 2 before-shots (toasts, ResultCard, growth card; screenshot-only Play on temp data; save r6 edits; ~25 min) | Since: 2026-12-16 17:02 UTC | Status: DONE (yielded to parody-bosses, which took the lock first; Studio not touched) | lock free for parody-bosses
 Holder: boss-win-feel / parody-bosses (story bosses + Riley -> sound-alike gym-bro parodies, unique looks; Story, Titles, Onboarding, ArmLadder, GymGoerService, StoryClient/Service, NextGoal, IntroCutscene, NPC tags) | Since: 2026-12-16 17:02 UTC | Status: DONE (edits live in Team Create, Studio save failing: Roblox internal server error), lock free
 Holder: tutorial-audit SILVER-STYLE JOIN (loading screen chrome logo + fly-through + title Play; LoadingScreen, MenuClient, new IntroFly path; ~60 min) | Since: 2026-12-16 16:21 UTC | Status: DONE (Edit mode, no Test* attrs; save to Roblox FAILS: Internal server error, edits live in Team Create, unsaved)

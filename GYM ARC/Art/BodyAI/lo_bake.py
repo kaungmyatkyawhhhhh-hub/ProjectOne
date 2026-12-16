@@ -1,8 +1,9 @@
 # blender -b -P lo_bake.py -- STAGEDIR : <Part>_hi.obj -> <Part>_lo.obj (budget, UVs) + <Part>_n.png baked from the full AI mesh (_src.ply)
 import bpy, sys, os, bmesh, math
 D = sys.argv[sys.argv.index('--') + 1]
-BUDGET = {'UpperTorso': 3000, 'LowerTorso': 900, 'RightUpperArm': 900, 'LeftUpperArm': 900, 'RightLowerArm': 650, 'LeftLowerArm': 650,
-          'RightHand': 300, 'LeftHand': 300, 'RightUpperLeg': 900, 'LeftUpperLeg': 900, 'RightLowerLeg': 650, 'LeftLowerLeg': 650,
+# (16 Dec, carved abs) the torso gets more triangles so the grooves survive: +600 UT, +200 LT, from the upper arms and lower legs
+BUDGET = {'UpperTorso': 3600, 'LowerTorso': 1100, 'RightUpperArm': 800, 'LeftUpperArm': 800, 'RightLowerArm': 650, 'LeftLowerArm': 650,
+          'RightHand': 300, 'LeftHand': 300, 'RightUpperLeg': 900, 'LeftUpperLeg': 900, 'RightLowerLeg': 600, 'LeftLowerLeg': 600,
           'RightFoot': 300, 'LeftFoot': 300}
 def imp(path):
     if path.endswith('.ply'): bpy.ops.wm.ply_import(filepath=path, forward_axis='NEGATIVE_Z', up_axis='Y')

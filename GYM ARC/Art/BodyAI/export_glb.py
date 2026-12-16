@@ -11,6 +11,9 @@ for part, (u0, v0, s) in CELLS.items():
     TPL = os.environ.get('TPL') == '1'     # classic-clothing UVs from reuv.py (<part>_tpl.obj), no atlas remap
     bpy.ops.wm.obj_import(filepath=os.path.join(D, part + ('_tpl.obj' if TPL else '_lo.obj')), forward_axis='NEGATIVE_Z', up_axis='Y')
     o = bpy.context.selected_objects[0]; o.name = part; o.data.name = part
+    # (16 Dec, owner: "it shouldnt be low poly like this, it shouldnt show these triangles") reuv/obj split every vertex on a
+    # UV seam, so Roblox shaded each island alone = hard facets. Weld them (UVs are per corner, they stay) -> smooth normals
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(o.data); bm.free()
     uv = o.data.uv_layers.active.data
     if not TPL:
         for l in uv: l.uv = (u0 + l.uv[0] * s, v0 + l.uv[1] * s)
