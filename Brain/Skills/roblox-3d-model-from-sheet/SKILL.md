@@ -509,3 +509,12 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Leg length per stage:** one leg-drop value over-stretches the small stages. Set it per stage (0 for small bodies).
 - **LowerTorso must be a full band at the leg line.** As a single voxel strip, it left a bare skin wedge at the crotch.
 - **NPCs dressed after their pieces are built keep stage SAs on covered parts** (they show bare torsos). Rebuild the pieces whenever the Shirt / Pants template changes.
+
+## Lessons 17 Dec 2026 (later): "they dont match at all" (game body vs the Blender lineup)
+- **Compare the game against the render side by side, in Roblox, before reporting.** Clone the stage rig next to the display figure on a plain grey backdrop, with the camera locked, and put it next to the Blender lineup.
+- **Never stretch parts after Blender.** A Y-only leg stretch in Studio, on top of legs already lengthened in Blender, gave long thin legs and a narrow-looking torso. All proportions belong in the Blender build; Studio parts stay at Size = MeshSize.
+- **Bake normals from the finished hi mesh of each part**, never from the raw AI source. Weld the low mesh before baking, exactly as it is exported.
+- **The classic-clothing template UV is far too small for definition** (about 220 px for the whole torso front). Keep two meshes per part: the template one for parts the clothes cover (their detail = geometry), and the part's own UVs with a 1024 normal atlas for every uncovered part. Keep the template one when a skin is worn.
+- **Don't push normal maps 2× to fake Blender's lighting.** In Roblox it turns the whole body dark.
+- **Gear fitted to a rounded stage mesh:** measure the box width, not the diagonal, and use a small cuff margin (about 1.1×).
+- **Head size is fixed (HeadScale 1) for every stage and height** (owner, 17 Dec).
