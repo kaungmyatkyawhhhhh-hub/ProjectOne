@@ -31,14 +31,12 @@ def pad(part, face, cu, cz, rx, ry, h, rot=0, taper=0, p=2.2, mir=False, m='', g
 T, A, L = 'Torso', 'ArmR', 'LegR'
 # Layout from "2026-12-16 Muscle anatomy for R6 pads.md": max-stage sizes; teardrops taper into bare tendon areas.
 # torso front
-pad(T, 'F', .51, 3.58, .48, .38, .36, rot=8, taper=.15, p=2.3, mir=True, m='Chest')   # one big dome per side (220 refs, frames 12/14)
+pad(T, 'F', .50, 3.50, .48, .32, .36, rot=6, taper=.1, p=2.3, mir=True, m='Chest')    # one big dome per side, runs straight into the abs (no lower chest)
+pad(T, 'F', .50, 3.90, .47, .065, .14, rot=-9, p=2.6, mir=True, m='Chest')            # upper chest: thin band along the top, dips to the sternum (owner's green line)
 for z, h, rx, ry, tp in ((3.10, .24, .19, .13, 0), (2.85, .26, .20, .13, 0), (2.60, .26, .20, .13, 0), (2.35, .22, .19, .13, .3)):
     pad(T, 'F', .23, z, rx, ry, h, p=2.5, taper=tp, mir=True, m='Abs')
-for z in (3.12, 2.90):
-    pad(T, 'F', .80, z, .17, .10, .12, rot=20, mir=True, m='Obliques')                  # stacked side-of-chest pads (refs 12/14)
-pad(T, 'F', .82, 2.50, .18, .25, .15, taper=-.2, mir=True, m='Obliques', g1=.7)
-pad(T, 'F', .82, 2.64, .17, .12, .15, rot=-15, mir=True, m='Obliques', g0=.7)
-pad(T, 'F', .80, 2.36, .18, .12, .15, rot=-20, mir=True, m='Obliques', g0=.7)
+for z in (3.10, 2.85, 2.60, 2.35):                                                    # side columns: obliques in the same rows as the abs
+    pad(T, 'F', .70, z, .24, .13, .20, p=2.5, mir=True, m='Obliques')
 # torso back
 pad(T, 'B', .28, 3.78, .30, .22, .20, rot=25, mir=True, m='Traps')
 pad(T, 'B', .13, 3.25, .13, .32, .15, taper=.7, mir=True, m='Traps')
@@ -56,17 +54,12 @@ for fc in ('O', 'I'):
 pad(T, 'T', .55, .05, .36, .30, .20, mir=True, m='Traps')
 # arm (right, x 1..2): deltoid cap, biceps, brachialis, triceps horseshoe + bare tendon plate, diagonal forearm pads
 pad(A, 'T', 1.50, 0, .47, .47, .22, m='Shoulders')
-pad(A, 'O', 0, 3.66, .48, .33, .32, taper=.6, m='Shoulders', g1=.7)
-pad(A, 'O', -.30, 3.66, .19, .32, .30, rot=-8, taper=.5, m='Shoulders', g0=.7)           # front delt
-pad(A, 'O', 0, 3.64, .20, .34, .33, taper=.6, m='Shoulders', g0=.7)                      # side delt
-pad(A, 'O', .30, 3.66, .19, .32, .30, rot=8, taper=.5, m='Shoulders', g0=.7)             # rear delt
+pad(A, 'O', 0, 3.62, .48, .38, .32, taper=.3, m='Shoulders')
 pad(A, 'O', -.15, 3.17, .15, .17, .14, m='Biceps')
 pad(A, 'O', .28, 3.45, .20, .22, .20, m='Triceps')
 pad(A, 'O', -.08, 2.82, .30, .38, .22, rot=-8, taper=.65, m='Forearms')
 pad(A, 'F', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
-pad(A, 'F', 1.50, 3.33, .32, .29, .32, taper=-.15, m='Biceps', g1=.7)
-pad(A, 'F', 1.66, 3.33, .17, .29, .32, taper=-.15, m='Biceps', g0=.7)                    # long head
-pad(A, 'F', 1.33, 3.30, .16, .27, .30, taper=-.15, m='Biceps', g0=.7)                    # short head
+pad(A, 'F', 1.50, 3.28, .40, .33, .34, m='Biceps')
 pad(A, 'F', 1.30, 2.68, .20, .28, .17, taper=.6, m='Forearms')
 pad(A, 'F', 1.72, 2.85, .20, .33, .20, taper=.6, m='Forearms')
 pad(A, 'B', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
@@ -155,7 +148,7 @@ def face_map(part, face, g):
             if len(sel) < (.05 * RES) ** 2: continue
             m2[sel[:, 0], sel[:, 1]] = True
             d = ndimage.distance_transform_edt(m2) / RES
-            dmax = d.max(); rim = min((.05 if q['m'] == 'Abs' else float(os.environ.get('RIM', '.09'))) if k == 1 else .13, dmax)
+            dmax = d.max(); rim = min((.05 if q['m'] in ('Abs', 'Obliques') else 0.11 if part == 'ArmR' else float(os.environ.get('RIM', '.09'))) if k == 1 else .13, dmax)
             t = np.clip(d / rim, 0, 1)
             var = 1 + (.15 * np.sin(7.3 * j + q['ph'][1]) if k > 1 else 0)
             DOME = float(os.environ.get('DOME', '.3')) + .6 * np.clip((dmax - .08) / .2, 0, 1);   # big muscles dome round, small ones (abs) are flat-top pillows
@@ -163,7 +156,7 @@ def face_map(part, face, g):
             h = q['h'] * hg * var * big * np.sqrt(1 - (1 - t) ** 2) * ((1 - DOME) + DOME * np.clip(d / dmax, 0, 1) ** .5)
             h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
             # aesthetic V-taper: wide side delts + upper lats, tight small waist
-            h *= {'Shoulders': 1.25, 'Lats': 1.2, 'Obliques': .55, 'Abs': 1.1}.get(q['m'], 1.0)
+            h *= {'Shoulders': 1.25, 'Lats': 1.2, 'Obliques': .9, 'Abs': 1.1}.get(q['m'], 1.0) * (1.15 if part == 'ArmR' else 1.0)   # arms: big round cushions (owner drawing)
             # ripped: fine fibre grooves (striations) on delts, chest, triceps, quads at high stages
             STR = float(os.environ.get('STR', '0')) * max(0.0, (g - .6) / .4)
             if STR > 0 and face != 'T' and q['m'] in ('Shoulders', 'Chest', 'Triceps', 'Quads'):
@@ -192,7 +185,7 @@ def build(part, g):
         if ax == 2: U_, V_ = P[0], P[1]; ru, rv = (0, 1)
         else: U_, V_ = (P[1] if ax == 0 else P[0]), P[2]; ru, rv = ((1 if ax == 0 else 0), 2)
         hu = ndimage.map_coordinates(H, [(U_ - u0) * RES, (V_ - v0) * RES], order=1, mode='nearest')
-        ext = (0.0 if face == 'T' else 1.0) * float(os.environ.get('WRAP', '.9')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))
+        ext = (0.0 if face == 'T' else .35 if part.startswith('Arm') else 1.0) * float(os.environ.get('WRAP', '.9')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))
         rect = np.maximum(np.abs(U_ - c[ru]) - e[ru] - ext, np.abs(V_ - c[rv]) - e[rv])   # pads roll sideways over edges, never up over the top (that left pockets)
         slab = np.maximum(np.maximum(t - hu, -t), rect)
         D = np.minimum(D, slab)
