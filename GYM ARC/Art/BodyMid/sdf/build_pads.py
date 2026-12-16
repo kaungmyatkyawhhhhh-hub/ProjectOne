@@ -106,7 +106,14 @@ def face_map(part, face, g):
         f = (np.abs(x / rx) ** q['p'] + np.abs(yn) ** q['p']) ** (1 / q['p'])
         S.append(edge - f); Q.append((q, x, yn, rx))
     if not S: return (u0, v0, nu, nv), H
-    S = np.stack(S); lab = np.argmax(S, 0); inside = S.max(0) > 0
+    S = np.stack(S)
+    wob = np.sin(9.0 * U + 3.0 * np.sin(7.0 * V)) * np.sin(8.0 * V + 2.5 * np.sin(6.0 * U)) + .5 * np.sin(17 * U - 13 * V)
+    lab = np.argmax(S + .12 * wob * np.linspace(.3, 1.0, len(S))[:, None, None] * np.sign(np.arange(len(S)) % 2 - .5)[:, None, None], 0)
+    # high stages: pads spread until they press into their neighbours (owner ref: packed cushions, only hands/feet bare)
+    fill = float(os.environ.get('FILL', '1.6')) * max(0.0, (g - .35) / .65) ** 1.3
+    inside = S.max(0) > -fill
+    if part == 'ArmR' and face != 'T': inside &= V > 2.30
+    if part == 'LegR' and face != 'T': inside &= V > .30
     for i, (q, x, yn, rx) in enumerate(Q):                     # touching pads press together with a crease
         mask = inside & (lab == i)
         if not mask.any(): continue
@@ -116,7 +123,7 @@ def face_map(part, face, g):
         d = ndimage.distance_transform_edt(mask) / RES
         dmax = d.max(); rim = min(.10 * sz + .03, dmax)
         t = np.clip(d / rim, 0, 1)
-        h = q['h'] * hg * np.sqrt(1 - (1 - t) ** 2) * (.78 + .22 * np.clip(d / dmax, 0, 1) ** .7)
+        h = q['h'] * hg * np.sqrt(1 - (1 - t) ** 2) * (.45 + .55 * np.clip(d / dmax, 0, 1) ** .6)
         h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
         H = np.maximum(H, h * mask)
     return (u0, v0, nu, nv), ndimage.gaussian_filter(H, .8)

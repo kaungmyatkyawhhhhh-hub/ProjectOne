@@ -453,3 +453,4 @@ Blind ChatGPT max-stage 6.4 -> 7.2, progression ~8.2 (`GYM ARC/Art/BodyMid/sdf/b
   - Keep only each pad's largest connected piece, or specks appear.
 - Close-up arm references: `silvers_ref_live/my_captures/o1_1, o1_6, b1_15`. Those show the real pad shapes; the contact sheets are too small to read them.
 - Owner 16 Dec (red line on the arm): pads barely stick out past the box; the outline hugs the box. Default HS .45 (max pad about .25 studs), early stages g**.85 so they still show.
+- Owner 16 Dec (high-level Silver's player close-up): at high stages the pads cover the whole box, packed tight with soft wavy creases; only hands and feet stay bare. build_pads: FILL grows each pad's territory from g .35 up; domed tops (.45+.55*(d/dmax)^.6); wavy borders. First try gave flat tiles with straight seams.
