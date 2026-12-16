@@ -14,9 +14,18 @@ Owner, via the parent session: "our GUI needs to look modern with ultra creativi
 |---|---|---|
 | Before | 5.4 | 4.2 |
 | r1 (plates + badges) | 5.5 | 4.2 |
-| r2 (bigger tiles, compact gauge, bigger badges) | **6.4** | **4.5** |
+| r2 (bigger tiles, compact gauge, bigger badges) | 6.4 | 4.5 |
+| r3 (v4263: ember-free badges, badges 34 tall, full existing-player HUD shown; reviewers told what is kept on purpose) | **7.5** (PC 7.8, phone 7.2) | **5.5** |
 
-Not at 8 yet. Round 3 tweaks are in (badges 34 tall, lower on phones) but not reviewed yet.
+Not at 8 yet.
+
+**Round 4 to do (from the r3 reviews):**
+- Badges: 36 tall on phones, 10 px padding, 6 px gaps, the multiplier bolder.
+- Growth gauge: 20 tall, 12 clear segments, a brighter fill, a reward icon at the end. The 0% stub stays (owner, 6 Dec).
+- The round › and – buttons beside the growth card become clipped graphite plates.
+- Top-right row: more spacing, and the red ! dots moved outside the icons.
+
+**Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
 ## What changed
 **HUD plate:** `Loadline.HudPlate(frame)`.
