@@ -167,4 +167,19 @@ This vault, synced to GitHub repo `ProjectOne` so Claude can read and update it.
   - Submit changes as concise patches, not full rewrites.
 - **Dock Stack** (crane-stacking micro-prototype, not a flagship): spec v1.0 plus patch v1.1 (HR's 10 corrections) sent for HR approval. Build nothing until HR approves the patch.
 - **16 Dec (HR):** competitor check accepted. Build a Port (played by CL-001) has no hand crane, balance or stacking order, so Dock Stack has provisional differentiation. Next: crane-feel experiment (swing vs rigid hook, 12 kids, ≤ 22 min each, cap 4 weeks or 20 owner hours) plus patch v1.2. Nothing is built until a programmer is assigned.
+- **17 Dec, Executive Order 001 (HR, CEO-authorized): company operational.**
+  - **Team A, PROJECT-001:** CL-001, CL-002 (coordinator) and CL-003 deliver at most 3 ranked flagship candidates with evidence, documenting disagreements. No favouring Dock Stack. The bar is "exceptional, not acceptable". Blocker: the original Flagship Opportunity Selection brief is missing in both CL-001's and CL-002's sessions.
+  - **Team B, CFX-001:** CL-004 (lead; coordinates design decisions with CL-002), CL-005 (implements the approved spec only), CL-006 (independent acceptance tests, reports to HR).
+  - **Rules:** no recruitment or exams; no spending, public releases or production access; private test publishing needs CEO authorization; keep the vault, task registry and decision log; preserve test evidence; no scope growth.
 - Shelved / undifferentiated after competitor checks: Railbound (Overfreight!), Skyburst (Design a Firework Show, Build A Firework Show), Crystal Hollow (geode games).
+- **CL-004 = Lead Programmer and Technical Director** (Opus 5.5 Medium). Conditionally qualified 90/100 (grade A) on 17 Dec 2026, after the Roblox purchase-sandbox exam and revisions 2 and 3 (receipt durability fixes, 144/144 tests).
+  - **Allowed:** architecture, isolated prototypes, writing Sonnet assignments, code review, testing, security review, feasibility.
+  - **Still not allowed:** real payments, real saving (DataStores), live player data, publishing, spending.
+  - **Still owed before any production use:** real DataStore, multiplayer, mobile performance, receipt integration, data erasure, type checking, stronger ledger metadata validation and malformed-profile handling.
+- **17 Dec (CL-004):** reviewed CL-002's crane-feel experiment (CFX).
+  - **Verdict:** buildable by one Sonnet programmer in 3.5–5 days, using 2–2.5 owner hours (inside CL-002's cap of 6 days or 3 owner hours). Assignment written, not started.
+  - **Blockers:**
+    - B1: the CEO must authorize one private test publish, because a phone can only play a published place.
+    - B2: CL-002 must say which drops count for the skill measure.
+    - B3: CL-002 must say how a crashed session is counted.
+  - **Also needed:** the named low-end test phone, and owner approval of free Roblox sounds.
