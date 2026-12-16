@@ -120,12 +120,35 @@ def face_map(part, face, g):
         cc, n = ndimage.label(mask)                             # keep the pad's main piece only (no specks)
         if n > 1: mask = cc == (1 + np.argmax(ndimage.sum(mask, cc, range(1, n + 1))))
         if mask.sum() < (.06 * RES) ** 2: continue
-        d = ndimage.distance_transform_edt(mask) / RES
-        dmax = d.max(); rim = min(.10 * sz + .03, dmax)
-        t = np.clip(d / rim, 0, 1)
-        h = q['h'] * hg * np.sqrt(1 - (1 - t) ** 2) * (.45 + .55 * np.clip(d / dmax, 0, 1) ** .6)
-        h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
-        H = np.maximum(H, h * mask)
+        # big cells split into several smaller cushions (owner ref: many small packed cushions)
+        CELL = float(os.environ.get('CELL', '.50'))
+        area = mask.sum() / RES ** 2
+        k = 1 if (g < .75 or q['m'] == 'Abs') else max(1, int(round(area / CELL ** 2)))
+        pts = np.argwhere(mask)
+        if k > 1:
+            prng = np.random.default_rng(int(q['ph'][0] * 1000))
+            seeds = [pts[prng.integers(len(pts))]]
+            dmin = np.full(len(pts), np.inf)
+            for _ in range(k - 1):                                 # farthest-point seeds = even cells
+                dmin = np.minimum(dmin, ((pts - seeds[-1]) ** 2).sum(1)); seeds.append(pts[np.argmax(dmin)])
+            seeds = np.array(seeds, float)
+            seeds += prng.uniform(-.25, .25, seeds.shape) * CELL * RES
+            dd = ((pts[:, None, :] - seeds[None]) ** 2).sum(2) ** .5
+            dd += .18 * CELL * RES * np.sin(.11 * pts[:, :1] + np.arange(k)) * np.cos(.09 * pts[:, 1:] - np.arange(k))
+            sub = np.argmin(dd, 1)
+        else:
+            sub = np.zeros(len(pts), int)
+        for j in range(k):
+            m2 = np.zeros_like(mask); sel = pts[sub == j]
+            if len(sel) < (.05 * RES) ** 2: continue
+            m2[sel[:, 0], sel[:, 1]] = True
+            d = ndimage.distance_transform_edt(m2) / RES
+            dmax = d.max(); rim = min((.10 * sz + .03) if k == 1 else .13, dmax)
+            t = np.clip(d / rim, 0, 1)
+            var = 1 + (.15 * np.sin(7.3 * j + q['ph'][1]) if k > 1 else 0)
+            h = q['h'] * hg * var * np.sqrt(1 - (1 - t) ** 2) * (.45 + .55 * np.clip(d / dmax, 0, 1) ** .6)
+            h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
+            H = np.maximum(H, h * m2)
     return (u0, v0, nu, nv), ndimage.gaussian_filter(H, .8)
 
 def build(part, g):
