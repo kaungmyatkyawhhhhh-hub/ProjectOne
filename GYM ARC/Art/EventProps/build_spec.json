@@ -1,0 +1,8 @@
+{
+  "_source": "Gemini 16 Dec 2026 (Strongman Prop Specs) + sheet_gemini.png measurements; the sheet wins: tire width 0.467 D, hole 0.458 D (TOP VIEW 240 px, hole 110 px, SECTION 112 px); platform height 0.43 W (FRONT 242 x 103 px)",
+  "tire": { "outer_diameter": 6.5, "width": 3.0, "hole_diameter": 2.98, "lug_count": 24, "lug_depth": 0.25, "rim_ring_relief": 0.08, "bead_lip": 0.12,
+            "colours": { "rubber": "#26282A", "wear": "#3B3E42", "cavity": "#18191B" }, "tri_budget": 4500 },
+  "stone": { "diameter": 2.2, "colours": { "granite": "#8D9093", "dark": "#4E5154", "light": "#B6B9BC", "chalk": "#EAECEF" }, "tri_budget": 1280 },
+  "platform": { "width": 4.0, "depth": 4.0, "slab_height": 1.55, "mat_height": 0.15, "mat_inset": 0.25, "chamfer": 0.15,
+                "colours": { "concrete": "#A2A4A6", "wear": "#7C7F82", "mat": "#222426" }, "tri_budget": 420 }
+}
