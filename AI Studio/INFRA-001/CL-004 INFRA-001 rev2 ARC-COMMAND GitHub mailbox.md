@@ -144,6 +144,19 @@ No Google services are needed.
 - **Minimal, today:** option C. It costs nothing, and GitHub still provides the mailbox, read path, audit and delivery for everything else.
 - **Direct secure MCP:** possible only with a Business-class ChatGPT plan, and then option A is simpler than our own bridge. Revision 1's own bridge (Cloudflare Tunnel with Access, plus OAuth) stays the fallback, for when GitHub's hosted server won't work with ChatGPT.
 
+
+## Decision update (17 Dec 2026): GPT-001 is on ChatGPT Plus or Pro
+
+Per OpenAI's help article, custom MCP connectors are for Business, Enterprise and Edu. So **option A, and revision 1's own bridge, are not available** on this plan [D]. No secure direct MCP link is possible without a plan change, which would be CEO spending.
+
+**Path now:**
+1. **ARC-COMMAND repo plus dispatcher, as designed.** GPT-001 **reads** through the GitHub app [D: read-only].
+2. **GPT-001 → inbox by option C (manual drop).** GPT-001 writes the complete message file (header and body). The CEO adds it on github.com: *Add file → Create new file*, at `inbox/<CL-00x>/<msg_id>.md` → Commit. That's one paste per message, whatever the number of employees. Everything after that is automatic.
+3. **Option B (Codex) as a trial only**, if Codex Cloud shows up on the CEO's plan. Codex can commit and open PRs [D]. For a PR from Codex, the dispatcher reads the file only after the CEO merges it, so the merge is the CEO's approval and an audit point.
+4. **Two-minute check for the CEO [T]:** OpenAI's developer guide (which lists Plus and Pro) conflicts with the help article (which doesn't). In ChatGPT, open Plugins (or Settings → Apps) and look for **"Add custom MCP server"**. If it appears and accepts write tools, option A becomes possible at no extra cost. If it doesn't, keep option C.
+
+**Cost on this plan:** $0 beyond Claude usage for the dispatcher. Build stays at about 0.5 day.
+
 ## Sources (read 17 Dec 2026)
 - OpenAI, Connecting GitHub to ChatGPT: https://help.openai.com/en/articles/11145903
 - OpenAI, Connecting custom MCP servers in ChatGPT: https://help.openai.com/en/articles/12584461
