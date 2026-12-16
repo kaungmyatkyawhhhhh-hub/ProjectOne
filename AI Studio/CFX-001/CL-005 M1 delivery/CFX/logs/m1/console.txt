@@ -1,0 +1,59 @@
+[PASS] unit           Crane starts at x=-14, v=0, theta=0, L=11 -> x=-14 v=0 theta=0 L=11
+[PASS] unit           setTarget clamps to [-14, 28] -> 28 and -14
+[PASS] unit           trolley reaches target exactly and stops -> arrived in 156 frames (2.600 s)
+[PASS] unit           trolley speed never exceeds 12; reaches 12 on a long move -> max v = 12
+[PASS] unit           trolley acceleration is 20 (a_t record) -> a_t = 20
+[PASS] unit           a_t is (v_new - v_old)/dt every step, snap step included -> a_t matches v differences; stop step recorded
+[PASS] unit           retargeting while moving brakes and turns around without error -> ok
+[PASS] unit           pendulum: accelerating +X swings the container back (theta < 0), braking forward -> theta after 0.5 s = -0.172
+[PASS] unit           pendulum clamp: |theta| <= 0.6 always, outward thetaDot zeroed -> max |theta| seen = 0.2633
+[PASS] unit           clamp rule on a forced state: theta=0.6 with outward thetaDot -> thetaDot 0; inward kept -> clamped steps had no outward velocity
+[PASS] unit           setLength carries theta and thetaDot over unchanged -> carried
+[PASS] unit           setSwingEnabled(false): theta and thetaDot are 0 every step -> always 0
+[PASS] unit           containerCFrame centre = (x + L sin th, 40 - L cos th, 0) -> ok
+[PASS] unit           crane is deterministic: identical runs give identical state -> identical
+[PASS] unit           ship starts level; reset clears M and roll -> reset
+[PASS] unit           balance M = sum of column weights (-2,-1,0,+1,+2) -> -2,-3,-3,-2,0
+[PASS] unit           roll settles to -2.5 degrees per M -> ok
+[PASS] unit           spring overshoot for a 2.5 degree step is about 25% -> peak 3.093 deg, ratio 1.237
+[PASS] unit           bob is +/-0.15 at 0.25 Hz -> max 0.1500 at 1.00 s
+[PASS] unit           warning wobble +/-0.5 deg at 1 Hz only while |M| is 3..4 -> wobble span 1.0 deg at M=3,4
+[PASS] unit           shipCF follows the pose formula -> ok
+[PASS] unit           slotCF = shipCF * (6.5(col-1), 8+4(tier-1), 0), live -> ok
+[PASS] unit           ship is deterministic -> identical
+[PASS] unit           drop timing: phase 1 is 9 steps, total T = sqrt(2 s0 / 120) -> 45 steps (0.750 s)
+[PASS] unit           drop phase 1 keeps world Y constant and moves toward the slot line -> ok
+[PASS] unit           drop ends exactly on the live SlotCF and stays there -> exact
+[PASS] unit           drop never goes below the slot and never has NaN -> ok (including a start at/below the slot)
+[PASS] AT1            same scripted input log twice -> identical drop columns (and landings) -> 26 drops, 41 refused, columns 13322215333435115212544422
+[PASS] AT9/18         targeting boundaries at M = -4 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting boundaries at M = +0 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting boundaries at M = +4 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting is exact at every column edge (-3.25 + 6.5k) -> edges ok
+[PASS] AT9/18         theta 0.25 -> col 3, theta 0.35 -> col 4 over x = 13 (formula with the Crane's L) -> 3 and 4 (state not forced: the API has no theta setter)
+[PASS] AT9/18         while the real crane swings, the container column equals the formula on every frame -> 813 frames where the container's column differed from the trolley's
+[PASS] AT9/18         landed CFrame = live SlotCF within 0.01 (moving, tilted, bobbing hull) -> worst landing error 0.00e+00 studs
+[PASS] AT17           M = +2: col 5 tier 1 slot is lower than col 1 -> col 5 y=6.997, col 1 y=9.263
+[PASS] AT17           M = +5 (topple side): roll target is clockwise (negative); M = -5 counter-clockwise -> clockwise for +5, counter-clockwise for -5
+[PASS] AT28           swing period, rope loaded -> peak-to-peak 3.1039 s, zero-crossing 3.1037 s (3 peaks); free decay after a trolley move
+[PASS] AT28           swing period, rope empty -> peak-to-peak 2.7259 s, zero-crossing 2.7256 s (3 peaks); free decay after a trolley move
+[PASS] AT29           SwingEnabled = false: theta stays 0, shifted drops = 0, trolley timing identical -> off: 20 drops, 0 shifted, max |theta| 0, trolley path identical over 9000 frames; on: 20 drops, 8 shifted
+[PASS] AT31           envelope sweep: carried-container clearance over the worst stack >= 2.0 -> real-dynamics clearance 2.0316 = lowest carried corner 26.902 (theta -0.131) - stack top 24.871 (M=-4 col 5, bob phase 11, wobble phase 0; 1088 runs); spec analytic envelope clearance 2.0248 (stack top 24.877). Margin over 2.0: 0.0316 / 0.0248
+[PASS] AT37           container roll leans toward the rope (theta > 0 -> up-vector X < 0) -> 844 frames theta>0, 850 frames theta<0, all correct
+[NOT RUN] AT4/5/6        Full column refused; balance M and topple; unsafe sail -> not in M1 scope: M2 (needs Machine)
+[NOT RUN] AT10           Retry resets the ship -> not in M1 scope: M2 (Lune) + M3 (Studio)
+[NOT RUN] AT12/16/27/40  Phone layouts, DROP safe area, hotspot -> not in M1 scope: M3 (Studio Device Simulator)
+[NOT RUN] AT17 (Studio)  Topple direction seen on screen -> not in M1 scope: M3 (Studio)
+[NOT RUN] AT30           No banned services / Remotes (static search) -> not in M1 scope: M2
+[NOT RUN] AT32           2,000-drop collision bot (GetPartsInPart) -> not in M1 scope: M3 (Studio)
+[NOT RUN] AT33           Input walker over every state -> not in M1 scope: M2 (needs Machine)
+[NOT RUN] AT34           Cutoff / moderator end / app close in every state -> not in M1 scope: M2 (needs Session)
+[NOT RUN] AT35a-b        FrameStats formulas, 300 ms stall -> not in M1 scope: M2 (needs FrameStats)
+[NOT RUN] AT35c          Backgrounding on a phone -> not in M1 scope: M4 (phone)
+[NOT RUN] AT38           Summary equals independent event log -> not in M1 scope: M2 (needs Recorder)
+[NOT RUN] AT39           Session clocks and 22:00 maximum -> not in M1 scope: M2 (needs Session)
+[NOT RUN] AT41           Tap lands within 0.3 studs of the column -> not in M1 scope: M3 (Device Simulator) + M4 (phone)
+[NOT RUN] AT42           CHOICE screen meets C4 -> not in M1 scope: M4 (phone)
+[NOT RUN] C4             Phone performance, graphics level 1 -> not in M1 scope: M4 (owner phone)
+
+42 passed, 0 failed, 15 not run (19.89 s)
