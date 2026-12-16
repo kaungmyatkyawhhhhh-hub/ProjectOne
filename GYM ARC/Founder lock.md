@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-ai-stages waist re-UV (Replan: lower-stomach faces sample the torso front/back panel centre; BodyStagesR15 UT/LT meshes + Mannequin; Play check 1.0-1.4; ~25 min) | Since: 2026-12-17 22:30 UTC | Status: WAITING (queued after gui-modern r4) | Doing: reuv + uploads offline, nothing in Studio
+Holder: body-ai-stages waist re-UV (Replan: lower-stomach faces sample the torso front/back panel centre; BodyStagesR15 UT/LT meshes + Mannequin; Play check 1.0-1.4; ~25 min) | Since: 2026-12-17 22:30 UTC | Status: DONE (waist + knee fix, tpl v14, saved v4306), lock free
 Holder: parody-bosses no Santa hat on RONNIE (GymGoerService; ~5 min) | Since: 2026-12-16 20:57 UTC | Status: DONE v4303, lock free
 Holder: gui-modern / group 2 round 3 (fold buttons docked, win card backdrop + X inside + trophy plate, toast accent; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 20:50 UTC | Status: DONE (r3: fold tab docked, win card dim backdrop + X inside, toast trophy glow; saved v4300; Test* cleared, Studio in Edit) | lock free
 Holder: parody-bosses distinct-look round 2 (blind review fixes: Ronnie white tank, Mike hair/colour/pose, Chris silver; GymGoerService + Story; ~15 min) | Since: 2026-12-16 20:34 UTC | Status: DONE v4295 (v4294 + glow tweak), lock free

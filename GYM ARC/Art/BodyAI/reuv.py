@@ -49,9 +49,26 @@ for f in sorted(os.listdir(D)):
     for i in np.unique(isl):
         ny = fn[isl == i][:, 1].mean()
         if (name == 'UpperTorso' and ny < -.9) or (name == 'LowerTorso' and ny > .9): ok[isl == i] = False
+    # (17 Dec, owner: black bits of the shorts in the knee crease) the stock UpperLeg's bottom-end faces sit inside a side island:
+    # face-level exclusion of every joint-end face (normal straight down / up) so the knee faces take the leg's side panels
+    if 'UpperLeg' in name or 'UpperArm' in name or name == 'UpperTorso': ok &= fn[:, 1] > -.9
+    if 'LowerLeg' in name or 'LowerArm' in name or name == 'LowerTorso': ok &= fn[:, 1] < .9
+    # (17 Dec, debug template on the display figure) the band of skin above the shorts = LowerTorso faces on its BOTTOM (crotch)
+    # square, which the shorts leave empty: the LowerTorso never takes either end square
+    if name == 'LowerTorso': ok &= np.abs(fn[:, 1]) < .9
     okidx = np.where(ok)[0]
     _, _, fid2 = trimesh.proximity.closest_point(trimesh.Trimesh(SV, SF[okidx], process=False), Vn[F].mean(1))
     fid = okidx[fid2]
+    # (17 Dec, owner: black bits of the shorts in the knee crease) the shorts paint a black band over the TOP rows of the leg
+    # area (stock UpperLeg v < ~.41); the back-of-leg island (1) runs sideways, so knee faces there landed in the band.
+    # Knee zone = bottom 18% of our UpperLeg: main island (0) only, and v kept in its bare bottom rows (>= .42)
+    knee = np.zeros(len(F), bool)
+    if 'UpperLeg' in name:
+        cy = Vn[F].mean(1)[:, 1]; knee = cy < slo[1] + .18 * (shi[1] - slo[1])
+        ok0 = np.where(ok & (isl == 0))[0]
+        _, _, f3 = trimesh.proximity.closest_point(trimesh.Trimesh(SV, SF[ok0], process=False), Vn[F[knee]].mean(1))
+        fid[knee] = ok0[f3]
+    kneev = set(F[knee].ravel().tolist())
     fi = isl[fid]
     out_v, out_uv, out_f, cache = [], [], [], {}
     sub = {i: trimesh.Trimesh(SV, SF[isl == i], process=False) for i in np.unique(fi)}
@@ -65,6 +82,8 @@ for f in sorted(os.listdir(D)):
         # (17 Dec, skin at the waist) faces past the stock box clamp onto the template's UpperTorso/LowerTorso border row,
         # which a tank top leaves bare: keep the torso UVs a few pixels inside their band (template v: UT .273-.626, LT .626-.741)
         if name == 'UpperTorso': uv[:, 1] = np.minimum(uv[:, 1], UTMAX)
+        if kneev and i == 0:
+            kv = np.array([v in kneev for v in vids]); uv[kv, 1] = np.maximum(uv[kv, 1], .42)
         for vid, u in zip(vids, uv):
             cache[(vid, i)] = len(out_v); out_v.append(V[vid]); out_uv.append(u)
         for fsi in fs: out_f.append([cache[(v, i)] for v in F[fsi]])
