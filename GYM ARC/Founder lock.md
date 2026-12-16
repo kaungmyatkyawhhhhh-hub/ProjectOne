@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: legends-dex-quests-removal (owner: remove visiting Legends + Coach Dex quests; LegendService/LegendClient/Config.Legends, QuestService/QuestClient Dex quests, archive + save sweep; ~40 min) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: lifting train prompts (owner: TRAIN button always on the machine; MachineService/MachineClient prompt anchors on machine attachments; ~25 min) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: gui-modern / HUD round 3 (ember-free badge plate, screenshot-only Play on temp data, blind reviews; ~30 min) | Since: 2026-12-16 13:09 UTC | Status: DONE v4263 (ember-free badge plate; screenshot-only Play on temp data, Test* cleared, saved) | lock free
 Holder: body-ai-stages classic clothing (StageBodyClient ApplyMesh onto real parts, BodyAIBuilder normal-only SAs, BodyStagesR15 rebuilt on template-UV meshes, Config.Body SafeClothes + ApplyTo, BodyService EnsureSafeClothes) | Since: 2026-12-16 13:30 UTC | Status: DONE v4267 | lock free
