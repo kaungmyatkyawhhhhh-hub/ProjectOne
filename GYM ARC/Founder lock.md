@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting rep feel (Config.Sounds Clank variants; ActiveRep good-timing hit; new Shared.VFX.LiftMoment PR/tier escalation; MachineClient set-done rack sound + calls; ~30 min) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: tutorial-audit GROW moment (GrowthFX feel) | Since: 2026-12-16 | Status: DONE | saved v4237, 764 scripts compile, Edit-checked, not published
 Holder: ranks-alter-leftovers (audit items: StatsClient maxed goal, Alters board -> live, Hall of Fame entry without alters; Config.HallOfFame/Leaderboards, HallOfFameService/Client, StarTrackClient, LeaderboardService, StatsClient) | Since: 2026-12-16 06:25 UTC | Status: DONE | saved v4232, 777 scripts compile, Edit-checked, not published | lock free
 Holder: money-system audit fixes + offline coins removal (reroll button, Pump Shop board text, Titan text, Bundles, boost items -> 3 supps + shake + meal, RetiredSweep v2, RetentionService offline payout off; ~25 min) | Since: 2026-12-16 06:21 UTC | Status: DONE (saved v4231, Edit, Test* clear, 85 configs require OK, 777 scripts compile, RetiredSweep v2 dry-run; backup ServerStorage.Money_Part13_Before16Dec)
