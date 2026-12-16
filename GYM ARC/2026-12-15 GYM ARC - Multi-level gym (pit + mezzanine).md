@@ -323,3 +323,4 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - parts 20.7K, unchanged apart from the 6 duplicates.
 - Everything removed sits in `ServerStorage.Archive_Audit16Dec` (with `WasAt` attributes).
 - Play check: 0 client errors or infinite yields.
+- (v4222) Skate park duplicate FencePosts archived. 5 extra copies with the same box and mesh went to `Archive_Audit16Dec.DuplicateParts`; one of each stays. The skate park itself stays (owner: "Keep them", logged in Decisions.md).
