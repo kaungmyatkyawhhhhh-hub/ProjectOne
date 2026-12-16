@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: parody-bosses hotfix (GymGoerService poseNow nil AESTHETIC_GIANTS; head scale 1; ~5 min) | Since: 2026-12-16 19:07 UTC | Status: WORKING
 Holder: gui-modern / group 2 build (toast banner, win card, growth card; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 18:55 UTC | Status: DONE (paused: GYM ARC Studio keeps going into Play with no lock line; glow uploaded 72804382609935, nothing edited) | lock free
 Holder: gui-modern / group 2 build (toast banner, win card, growth card title; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 18:45 UTC | Status: DONE (paused, waiting: someone started a Play in GYM ARC Studio without a lock line; nothing edited) | lock free
 Holder: gui-modern / group 2 before-shots (toasts, ResultCard, growth card; screenshot-only Play on temp data; save r6 edits; ~25 min) | Since: 2026-12-16 18:30 UTC | Status: DONE (group 2 before-shots, screenshot-only Play on temp data, Test* cleared, Studio in Edit; save_place still fails, Roblox error; no edits this hold) | lock free
