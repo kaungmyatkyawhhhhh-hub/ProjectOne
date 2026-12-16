@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: legends-dex-quests-removal (owner: remove visiting Legends + Coach Dex quests; LegendService/LegendClient/Config.Legends, QuestService/QuestClient Dex quests, archive + save sweep; ~40 min) | Since: 2026-12-16 UTC | Status: WORKING
+Holder: legends-dex-quests-removal (owner: remove visiting Legends + Coach Dex quests; LegendService/LegendClient/Config.Legends, QuestService/QuestClient Dex quests, archive + save sweep; ~40 min) | Since: 2026-12-16 UTC | Status: DONE (saved v4271; 779 scripts compile; not published) | lock free
 Holder: lifting train prompts (owner: TRAIN button always on the machine; MachineService/MachineClient prompt anchors on machine attachments; ~25 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4269: every machine TRAIN prompt on a PromptAnchor 2.5 studs over its seat/bar, key drawn there | lock free
 Holder: gui-modern / HUD round 3 (ember-free badge plate, screenshot-only Play on temp data, blind reviews; ~30 min) | Since: 2026-12-16 13:09 UTC | Status: DONE v4263 (ember-free badge plate; screenshot-only Play on temp data, Test* cleared, saved) | lock free
 Holder: body-ai-stages Robloxian 2.0 starter (BodyService ApplyTo parts, BodyStagesR15 GS0-5 stock rigs, BodyAIBuilder Box collision, StageBodyClient lift 0) | Since: 2026-12-16 14:10 UTC | Status: DONE v4270 | lock free

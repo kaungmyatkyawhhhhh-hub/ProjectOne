@@ -6429,3 +6429,17 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** `ReplicatedStorage.Shared.UI.TopBar` (`TopBar.Style`: IconCorners radius 1,0, plus the HudFace gradient).
 - **Checked:** v4258, screenshot-only Play on PC and phone.
 - **Don't:** clip or square the top-bar pills to satisfy a reviewer. In blind reviews, say they are kept on purpose.
+
+## 16 Dec 2026, v4271: visiting Legends and Coach Dex quests removed (owner: "remove coach dex quests. Remove Legends that come to the gym like Chad Gainsworth and more")
+- **Legends gone:** no more visits (Lance Lats, Brody Pumpkins, Tank McFlex, Kyle Swole, Ricky Reps, Big Beefington, Tiny Tim Gains, Chad Gainsworth). That means no NPC, arrive/leave notes, challenge tracker, coins or titles.
+  - Archived in `ServerStorage.Archive_Legends16Dec` (with `WasAt`): the original LegendService, LegendClient and Config.Legends.
+  - `LegendService` is now a stub: OnRep does nothing, so MachineService needed no edit. Its Start clears `data.legends.active` once per player; `met` stays as history.
+  - Config.Legends stays in place with `Legends.Retired = true`, because Titles still builds the old legend titles from it. Those titles are now `condition = never`, so the Profile collection no longer counts them.
+- **Coach Dex quests gone:** `Config.Quests.Retired = true`.
+  - Talking to Dex (E) only opens his shop on PLATES. The tutorial's ShopBar step (GO TO SHOP, POWER BAR) is unchanged; no current tutorial step waits on a quest.
+  - QuestService gives, counts and claims nothing.
+  - Once per player, a finished-but-unclaimed quest pays its reward (with a note) and `data.quests.active` is cleared. `data.quests.index` is kept.
+  - Client side: the Coach-quest tracker card, the QUEST DONE / QUEST REWARD toasts, the Quests window's Goals tab (his chain) and the pill badge for a ready coach quest are all off.
+  - Backups of the edited scripts (`*_Before16Dec`) are in the same archive.
+- **Kept:** Coach Dex and his shop, the story bosses, Noodle Ned, rivals, the arm-wrestle ladder, and the Hall of Fame "LEGEND" rank (a different system). Daily quests are unchanged.
+- **Unreachable now (auras owner's call):** the old Titan-aura / "finish every Coach Quest" 10-roll reward (AuraService). Players who already have it keep it.
