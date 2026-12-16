@@ -96,3 +96,5 @@ Owner: "U havent done the boss reference changes to like zazz and stuff…", "ri
 - Left for later (no art or uploads yet): a rice-bowl prop in SAM's hand, a bigger leg mesh for JAY, and one spoken line for MIKE.
 - No lineup screenshot: the owner rule bans screenshots of the game. The owner should look at the lineup in Play.
 - Backups are vault files, per the new rule: `GYM ARC/Backups/2026-12-17/parody-bosses-r2/` (GymGoerService.luau, Story.luau, from before round 2).
+
+- **17 Dec, v4303:** RONNIE COLDMAN no longer wears the Santa hat (owner, v4171: "remove the santa hat from all npcs"). He now has a clean shaved head; the white tank, red belt/wraps/knee sleeves and frosty glow with snow keep his Christmas look.
