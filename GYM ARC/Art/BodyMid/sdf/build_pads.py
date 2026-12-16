@@ -12,7 +12,7 @@ STAGES = [int(s) for s in sys.argv[1].split(',')]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'sdf/rpads'; os.makedirs(OUT, exist_ok=True)
 VOX = float(os.environ.get('VOX', '.02')); RES = 120          # voxel size; face map px per stud
 SKIN = np.array([.86, .86, .86]); SHORTS = np.array([.026, .027, .03])
-HS = float(os.environ.get('HS', '.45'))                        # global pad thickness
+HS = float(os.environ.get('HS', '.5'))                        # global pad thickness
 rng = np.random.default_rng(7)
 
 # ---------- R6 boxes (studs; z up, front = -y) ----------
@@ -80,19 +80,21 @@ pad(A, 'I', -.10, 3.35, .25, .25, .12, m='Biceps')
 pad(A, 'I', .30, 3.25, .15, .15, .10, m='Triceps')
 pad(A, 'I', -.10, 2.70, .25, .25, .13, taper=.5, m='Forearms')
 # leg (right, x 0..1): quads (VL sweep, RF teardrop, VM teardrop), hamstrings, glutes, calf diamond, soleus, tibialis
-pad(L, 'F', .82, 1.50, .18, .48, .22, taper=.3, m='Quads')
-pad(L, 'F', .50, 1.60, .20, .40, .22, taper=.5, m='Quads')
-pad(L, 'F', .25, 1.18, .20, .19, .26, taper=-.4, m='Quads')
-pad(L, 'F', .70, .62, .15, .32, .12, taper=.6, m='Calves')
+pad(L, 'F', .80, 1.45, .20, .50, .24, taper=.3, m='Quads')                                # vastus lateralis sweep
+pad(L, 'F', .50, 1.55, .20, .42, .24, taper=.5, m='Quads')                                # rectus femoris
+pad(L, 'F', .27, 1.15, .22, .20, .30, taper=-.4, m='Quads')                               # vastus medialis teardrop
 pad(L, 'F', .40, 1.45, .05, .42, .12, rot=-28, m='Quads', g0=.7)                          # sartorius strip
-pad(L, 'O', 0, 1.50, .42, .48, .22, m='Quads')
-pad(L, 'O', .20, .55, .22, .17, .12, m='Calves')
-pad(L, 'O', .32, .80, .17, .22, .18, taper=.5, m='Calves')
-pad(L, 'B', .72, 1.50, .17, .40, .20, taper=.3, m='Hamstrings'); pad(L, 'B', .28, 1.50, .17, .40, .20, taper=.3, m='Hamstrings')
+pad(L, 'F', .66, .62, .20, .33, .20, taper=.5, m='Calves')                                # tibialis anterior
+pad(L, 'F', .22, .62, .16, .28, .16, taper=.5, m='Calves')                                # inner calf peeking at the front
+pad(L, 'O', 0, 1.45, .44, .50, .24, m='Quads')
+pad(L, 'O', .25, .72, .22, .27, .24, taper=.5, m='Calves')                                # lateral gastrocnemius
+pad(L, 'O', -.18, .60, .22, .30, .18, taper=.4, m='Calves')                               # peroneus / soleus
+pad(L, 'B', .72, 1.50, .18, .40, .24, taper=.3, m='Hamstrings'); pad(L, 'B', .28, 1.50, .18, .40, .24, taper=.3, m='Hamstrings')
 pad(L, 'B', .50, 1.82, .46, .20, .25, p=2.6, m='Glutes')
-pad(L, 'B', .29, .70, .21, .28, .30, taper=.55, m='Calves'); pad(L, 'B', .72, .78, .20, .22, .26, taper=.55, m='Calves')
-pad(L, 'I', 0, 1.60, .38, .38, .15, m='Quads'); pad(L, 'I', -.20, 1.18, .20, .18, .15, m='Quads')
-pad(L, 'I', .25, .72, .20, .27, .22, taper=.55, m='Calves'); pad(L, 'I', -.05, .50, .20, .15, .10, m='Calves')
+pad(L, 'B', .29, .70, .23, .30, .36, taper=.55, m='Calves'); pad(L, 'B', .72, .76, .21, .25, .32, taper=.55, m='Calves')   # calf diamond
+pad(L, 'B', .50, .42, .40, .12, .14, m='Calves')                                          # soleus under the diamond
+pad(L, 'I', 0, 1.55, .40, .42, .18, m='Quads'); pad(L, 'I', -.20, 1.15, .22, .20, .20, m='Quads')
+pad(L, 'I', .20, .70, .24, .30, .30, taper=.5, m='Calves'); pad(L, 'I', -.18, .50, .20, .20, .14, m='Calves')
 
 def face_rect(part, face):
     lo, hi = BOX[part]; ax, sg = FACES[face]
@@ -123,10 +125,10 @@ def face_map(part, face, g):
     wob = np.sin(9.0 * U + 3.0 * np.sin(7.0 * V)) * np.sin(8.0 * V + 2.5 * np.sin(6.0 * U)) + .5 * np.sin(17 * U - 13 * V)
     lab = np.argmax(S + .12 * wob * np.linspace(.3, 1.0, len(S))[:, None, None] * np.sign(np.arange(len(S)) % 2 - .5)[:, None, None], 0)
     # high stages: pads spread until they press into their neighbours (owner ref: packed cushions, only hands/feet bare)
-    fill = float(os.environ.get('FILL', '1.6')) * max(0.0, (g - .35) / .65) ** 1.3
+    fill = float(os.environ.get('FILL', '3.0')) * max(0.0, (g - .35) / .65) ** 1.3
     inside = S.max(0) > -fill
-    if part == 'ArmR' and face != 'T': inside &= V > 2.30
-    if part == 'LegR' and face != 'T': inside &= V > .30
+    if part == 'ArmR' and face != 'T': inside &= V > 2.14
+    if part == 'LegR' and face != 'T': inside &= V > .14
     for i, (q, x, yn, rx) in enumerate(Q):                     # touching pads press together with a crease
         mask = inside & (lab == i)
         if not mask.any(): continue
@@ -159,7 +161,7 @@ def face_map(part, face, g):
             dmax = d.max(); rim = min(float(os.environ.get('RIM', '.075')) if k == 1 else .13, dmax)
             t = np.clip(d / rim, 0, 1)
             var = 1 + (.15 * np.sin(7.3 * j + q['ph'][1]) if k > 1 else 0)
-            DOME = float(os.environ.get('DOME', '.75')); big = np.clip(.55 + 1.8 * dmax, .7, 1.45)   # bigger bellies stand taller
+            DOME = float(os.environ.get('DOME', '1.0')); big = np.clip(.45 + 2.4 * dmax, .7, 1.6)   # bigger bellies stand taller
             h = q['h'] * hg * var * big * np.sqrt(1 - (1 - t) ** 2) * ((1 - DOME) + DOME * np.clip(d / dmax, 0, 1) ** .5)
             h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
             # aesthetic V-taper: wide side delts + upper lats, tight small waist
@@ -193,10 +195,10 @@ def build(part, g):
         else: U_, V_ = (P[1] if ax == 0 else P[0]), P[2]; ru, rv = ((1 if ax == 0 else 0), 2)
         hu = ndimage.map_coordinates(H, [(U_ - u0) * RES, (V_ - v0) * RES], order=1, mode='nearest')
         rect = np.maximum(np.abs(U_ - c[ru]) - e[ru], np.abs(V_ - c[rv]) - e[rv])
-        rect = rect - float(os.environ.get('WRAP', '.6')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))   # pads roll over the box edge (quarter round)
+        rect = rect - float(os.environ.get('WRAP', '.9')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))   # pads roll over the box edge (quarter round)
         slab = np.maximum(np.maximum(t - hu, -t), rect)
         D = np.minimum(D, slab)
-    D = ndimage.gaussian_filter(D, 1.1)
+    D = ndimage.gaussian_filter(D, float(os.environ.get('SMOOTH', '1.7')))
     v, f, n, _ = measure.marching_cubes(D, 0, spacing=(VOX, VOX, VOX))
     v += np.array([a[0] for a in ax_])
     return v, f
