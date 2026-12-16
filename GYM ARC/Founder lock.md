@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / HUD round 6 (plate v2: grey outline, crisper ember, lighter face; screenshot-only Play on temp data; ~25 min) | Since: 2026-12-16 16:01 UTC | Status: WORKING
 Holder: gui-modern / boosts to right column (owner; ActiveBoostsClient; screenshot-only Play on temp data; ~25 min) | Since: 2026-12-16 15:42 UTC | Status: DONE v4281 (boosts in a right column under the growth card, phones icon + number; screenshot-only Play on temp data, Test* cleared, saved) | lock free
 Holder: body-ai-stages round 8 (owner: shirt drawn down over the quads: legs start higher, new stage meshes GS6-25; BodyAIData, BodyStagesR15, BodyProportions; ~30 min) | Since: 2026-12-16 16:30 UTC | Status: DONE v4280 | lock free
 Holder: gui-modern / HUD round 4 (badges, growth gauge, fold buttons, top-row spacing; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-16 15:30 UTC | Status: DONE v4278 (badges 30 on short screens, gauge 18 + reward arrow, fold tab + pager on HUD plate, top row gap 10, dots on corners; screenshot-only Play on temp data, Test* cleared, saved) | lock free
