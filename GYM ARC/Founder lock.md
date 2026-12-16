@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: inventory loading screen (Silver's look: black, bench-press flipbook, LOADING dots, thin ember bar; LoadingScreen only; ~10 min) | Since: 2026-12-16 06:00 UTC | Status: WORKING
 Holder: tutorial-audit (owner: tutorial simple / not rushed / not long; start spot fix + POWER BAR + Noodle Ned steps; Onboarding, TutorialClient, GoTo, Analytics, PumpShopService; ~10 min) | Since: 2026-12-16 05:58 UTC | Status: DONE (saved v4216; 782 scripts compile, Onboarding + GoTo require; not Play-tested, not published) | lock free
 Holder: inventory loading screen (Silver's look: black, bench-press flipbook, LOADING dots, thin ember bar; LoadingScreen only; ~10 min) | Since: 2026-12-16 05:58 UTC | Status: DONE (not started: tutorial-audit on top; waiting) | lock free
 Holder: body-stages BACK TO R15 (owner: Config.Rig R15, Robloxian 2.0 + old muscle meshes on, then muscle fixes; ~long) | Since: 2026-12-16 05:26 UTC | Status: DONE (lock freed 16 Dec; v4214 saved, R15 back on; muscle rebuild runs offline, will re-take the lock before putting meshes into Studio)
