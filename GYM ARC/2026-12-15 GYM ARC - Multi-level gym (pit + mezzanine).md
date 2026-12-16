@@ -324,3 +324,17 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
 - Everything removed sits in `ServerStorage.Archive_Audit16Dec` (with `WasAt` attributes).
 - Play check: 0 client errors or infinite yields.
 - (v4222) Skate park duplicate FencePosts archived. 5 extra copies with the same box and mesh went to `Archive_Audit16Dec.DuplicateParts`; one of each stays. The skate park itself stays (owner: "Keep them", logged in Decisions.md).
+
+## 16 Dec - Part merge, stage 1 (saved v4234): 20.7K -> 18.3K parts
+- Owner: "how is there so many parts" -> "Yes, merge them".
+- **Dumbbell racks (9).**
+  - Rubber heads, chrome ends and knurl grips are merged into 6 meshes per rack (`Art/Dumbbells/build_rack_merge.py`, asset 122993594992428): rubber is 4 chunks (one rack's 48 heads = 45K tris, over the mesh cap), plus chrome and knurl. Same geometry, UVs, MaterialVariants and KnurlSA; sizes and centres match the old pieces to 0.0001.
+  - The 48 steel caps per rack stay separate, because each carries its weight-number SurfaceGui.
+  - The 85 hidden old pieces per rack (pre-hex Head/Handle/Leg/Foot/Shelf) are archived. The hidden Leg/Foot/Shelf pieces gave the rack its collision, so each rack now has one invisible `RackCollider` box.
+  - 2,097 -> 486 parts.
+  - One real pair is stored as `ServerStorage.EventKit.HexPair` (EventService copied a pair from the rack; that service has since been archived by the ambience session).
+- **Town.EdgeMarkers.** 167 invisible leftovers removed. The 745 visible posts, ropes, buoys and barriers are unioned (GeometryService) per 150-stud cell x material, with colours kept, no collision, as before: 912 -> 31 parts.
+- **Backdrop city windows:** left as they are. They are 2 shared meshes, drawn client-side only near the east side.
+- Archive: `ServerStorage.Archive_Merge16Dec` (racks' old pieces per rack, full EdgeMarkers copy).
+- Not checked: Play / phone.
+- Next: town buildings and runway rebuilt as Blender models from sheets (owner).

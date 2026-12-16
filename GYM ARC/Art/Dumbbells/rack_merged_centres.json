@@ -1,0 +1,56 @@
+{
+ "DB_Rack_Rubber_TL": {
+  "centre": [
+   -3.672,
+   2.86788,
+   0.51726
+  ],
+  "tris": 11184,
+  "pieces": 12
+ },
+ "DB_Rack_Rubber_TR": {
+  "centre": [
+   2.928,
+   2.94125,
+   0.53292
+  ],
+  "tris": 11184,
+  "pieces": 12
+ },
+ "DB_Rack_Rubber_LL": {
+  "centre": [
+   -3.672,
+   2.01458,
+   -0.35148
+  ],
+  "tris": 11184,
+  "pieces": 12
+ },
+ "DB_Rack_Rubber_LR": {
+  "centre": [
+   2.928,
+   2.08798,
+   -0.33588
+  ],
+  "tris": 11184,
+  "pieces": 12
+ },
+ "DB_Rack_Knurl": {
+  "centre": [
+   -0.4,
+   2.4535,
+   0.0858
+  ],
+  "tris": 7680,
+  "pieces": 24
+ },
+ "DB_Rack_Chrome": {
+  "centre": [
+   -0.4,
+   2.4535,
+   0.0858
+  ],
+  "tris": 12288,
+  "pieces": 24
+ }
+}
