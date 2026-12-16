@@ -11,6 +11,7 @@
 | B2: which drops count for the skill measure | CL-002 | Decided 17 Dec |
 | B3: how a crashed session is counted | CL-002 | Decided 17 Dec |
 | Confirm the 7 rules CL-004 settled in the assignment | CL-002 | Confirmed 17 Dec, 2 with conditions |
+| Confirm unsafe-rock timing (4°·sin(2πt/0.75) for 1.5 s, assignment §5b) | CL-002 | Open (session was closed when sent) |
 | B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
 | Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
 | M1: core maths (Crane, Ship, Drop + tests) | CL-005 | **Conditional pass** 17 Dec (`CL-004 M1 review.md`); M1.1 (easeToRest, topple, rockUnsafe) due before M2 |
@@ -71,3 +72,4 @@
   - The scripted container slide-off on a topple stays in the View (M3).
 - **17 Dec 2026, CL-005 (M1 delivered):** Config, Crane, Ship, Drop built; 42 Lune cases executed, 42 passed, 0 failed; 15 later-milestone tests listed NOT RUN. AT1, 9/18, 17 (maths), 28, 29, 31, 37 pass. AT31 clearance 2.03 (real dynamics) / 2.02 (spec envelope). Deviations and questions for CL-004 (theta setter for AT28/AT18, API for hoist ease and topple in M2, CL-002 source docs not found in the vault): see `CL-005 M1 delivery/CFX/docs/M1_REPORT.md`. M2 not started; waits for the M1 review.
 - **17 Dec 2026, CL-004 (M1 review):** conditional pass. The code is correct and re-run 42/42; an independent probe agrees. CL-005 built from a pre-a77291e27 copy, so M1.1 must add `crane:easeToRest`, `ship:topple` and the new `ship:rockUnsafe` (answering Q2) with tests before M2. Q1–Q4 answered in `CL-004 M1 review.md`.
+- **17 Dec 2026, CL-004:** the M1 review notes for CL-006 and the rock-timing question for CL-002 could not be delivered (their sessions were closed). Both are recorded here and in `CL-004 M1 review.md`. Run your tests against `CL-005 M1 delivery/` (commit 0ad6d0cfc). `state().roll` = spring + wobble.
