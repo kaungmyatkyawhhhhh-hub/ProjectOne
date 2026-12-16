@@ -19,7 +19,7 @@ K = float(os.environ.get('K', '1.15')); HCAP = float(os.environ.get('HCAP', '.38
 PAD = 40                                                       # px of edge replication: muscles continue past the box edge
 SKIN = np.array([.86, .86, .86]); SHORTS = np.array([.05, .05, .055])
 BOX = {'Torso': ((-1, -.5, 2), (1, .5, 4)), 'ArmR': ((1, -.5, 2), (2, .5, 4)), 'LegR': ((0, -.5, 0), (1, .5, 2))}
-GAIN = {'delt': 1.15, 'pec': 1.0, 'lat': .9, 'trap': .85, 'abs': 1.5, 'obl': .6, 'ser': .5, 'bi': 1.05, 'tri': 1.0, 'fore': .9,
+GAIN = {'delt': .45, 'pec': 1.0, 'lat': .9, 'trap': .85, 'abs': 1.5, 'obl': .6, 'ser': .5, 'bi': 1.05, 'tri': 1.0, 'fore': .9,
         'brach': .7, 'quad': 1.0, 'ham': .9, 'calf': 1.05, 'glute': .9, 'tib': .7, 'fib': .55, 'add': .7, 'sart': .5, 'cuff': .8, 'ere': .7}
 # face key -> (axis, sign, u-axis, v-axis, map items, u-range, v-range)
 def mirror_items(items): return [((([(-u, v) for u, v in it[0]]),) + tuple(it[1:])) for it in items]
@@ -69,7 +69,7 @@ def build(part, g):
     for (axn, sg), (ua, va, items) in FACES[part].items():
         i = AX[axn]
         w = np.where(np.sign(P[i] - c[i][0]) == sg, a[i] ** 10, 0.0)
-        Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .55 if axn == 'z' else 1.0)
+        Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .0 if axn == 'z' else 1.0)
         pu = (P[AX[ua]] - ou) * RES; pv = (ov - P[AX[va]]) * RES
         h = ndimage.map_coordinates(Hm, [pv, pu], order=1, mode='nearest')
         Hsum += w * h; Wsum += w
@@ -78,6 +78,13 @@ def build(part, g):
             if (axn, sg) in FACES[part]: continue
             i = AX[axn]; Wsum += np.where(np.sign(P[i] - c[i][0]) == sg, a[i] ** 10, 0.0)
     D = Dbox - Hsum / Wsum
+    if part == 'ArmR':                                            # the delt as ONE round ball over the shoulder (owner: rounder shoulders)
+        G = g ** 1.4
+        r = np.array([.50 + .14 * G, .52 + .14 * G, .26 + .20 * G])
+        ctr = np.array([1.56, 0, 4.0 - .2 * r[2]])
+        qq = (P - ctr[:, None, None, None]) / r[:, None, None, None]
+        E = (np.sqrt((qq ** 2).sum(0)) - 1) * r.min()
+        D = np.minimum(D, E)
     D = ndimage.gaussian_filter(D, float(os.environ.get('SMOOTH', '.8')))
     v, f, _, _ = measure.marching_cubes(D, 0, spacing=(VOX, VOX, VOX))
     v = v + np.array([x[0] for x in ax_])
