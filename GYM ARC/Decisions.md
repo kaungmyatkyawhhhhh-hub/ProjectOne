@@ -6,6 +6,34 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: the Growth Spurt is one felt moment that grows with the spurt number (tutorial-audit, v4237)
+- **Decision:** TAP TO GROW runs build-up, impact, grow, then one title card, in ~4 s; a tap skips it only after 1 s.
+  - Build-up: a thin Kit.Bar under the height surges full while a low Riser climbs (with the old heartbeat and swell).
+  - Impact (on the GrowthSpurt action): a bass hit (ImpactSub), a gold impact frame (its own ColorCorrection, destroyed after), gold floor shockwave rings, and a camera punch (FOV kick and a short shake through CameraShake).
+  - Grow: the gold figure grows in its 3 pushes, as before. It is a clone of the body you have now, so it works with today's bodies and the coming new meshes.
+  - Card: "GROWTH SPURT n" in the Display font over one line: 4'4" -> 4'7" · GAINS x1.60 · NEW: (unlock). It replaces the old result line plus the second "NEW:" card.
+- **Escalation (one axis per tier):**
+  - spurts 1-5: a soft gold wash and 1 ring, no shake;
+  - 6-12: + an impact frame and a 0.35 shake;
+  - 13-24: 2 rings and a bigger punch;
+  - the last (MaxSpurts 25): gold then white impact frames, 3 rings, FinaleBoom, "FINAL GROWTH SPURT" and "MAX HEIGHT", held 0.6 s longer.
+- **Reason:** owner, 16 Dec: polish the core loop's feel, with no new features. Before, the moment had no impact beat and showed two result cards one after the other (2 x 2.8 s).
+- **Where:** ReplicatedStorage.Shared.VFX.GrowthFX only. Backup: ServerStorage.Backup_16Dec_Tutorial.GrowthFX.
+- **Throttles:**
+  - Reduced Motion: no shake, no FOV punch, and the impact frame is a 0.1 s soft wash.
+  - The HUD and popups stay hidden for the whole moment, as before.
+  - Phone-safe: the card line wraps to 2 lines, 12-22 px.
+- **Checked (Edit only):**
+  - 764 scripts compile, and a fresh require works;
+  - Kit.Bar was called for real;
+  - 2 half-size screenshots of the card plus rings (desktop and phone width);
+  - no leftover ColorCorrection, Test* attributes cleared.
+  - Not Play-tested, not published.
+- **Don't:**
+  - add a second result card back (the unlock rides on the one line);
+  - let a tap skip before 1 s (it cut the impact);
+  - put a pill or plate behind the title (owner rule).
+
 ## 15 Dec 2026: GYM ARC's UI look is LOADLINE, not Silver's (simplify-inventory, v3993)
 - **Decision:** Shared.UI.Loadline is the one UI module (matte graphite, one cut corner on main windows and buttons, ID strip, Montserrat + Builder Sans, ember = the one action, brass = cash only). Theme/Kit/UIFonts draw it. Silver is a retired stand-in that warns.
 - **Reason:** owner: "this is too close to silver's gym one, it will look like we are copycat". Spec: Progress/2026-12-15 Original UI identity - LOADLINE (ChatGPT).
