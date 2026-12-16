@@ -6,6 +6,23 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: owner's tank + shorts default, longer legs, North Star figure and Coach Dex at 6'0" (body-ai-stages, v4275)
+- **Default clothes (owner-picked):**
+  - Tank top (catalog 17424992678, template 17424992648) and Shorts (catalog 91812183024408, template 97403092995181) replace our tee + shorts in Config.Body.SafeClothes.
+  - They go on players without their own classic clothes and on NPCs without a set.
+  - Config.Body.BareParts lists the parts each template leaves bare: the tank leaves the arms and hands; the shorts end above the knee, leaving the shins and feet. Those parts keep the muscle normal map; covered parts can't, because a SurfaceAppearance turns the clothes off.
+- **Proportions:** owner: "This guy look long necked with short legs".
+  - The AI stages' legs fell from 51% of sole-to-neck (Robloxian 2.0 start) to 40% at the top.
+  - ServerStorage.ClaudeTools.BodyProportions stretches the upper and lower legs to 47% (x1.05 at 0.6 up to x1.33 at 1.4) and sinks the head 0.12-0.18 into the traps.
+  - It is idempotent; re-run it after any BodyAIBuilder rebuild.
+- **North Star figure:** owner: "Fix the north star stand display character using old muscle meshes and make him 6'0".
+  - The Mannequin is now the max stage (GS24) at 6.76 studs, which is 6'0" (a 5'0" player on the max stage = 5.63).
+  - He wears the default tank + shorts, has his classic head, and keeps the stand attributes and gear attachments.
+  - AuraStandClient skips the old MuscleRig dress for a StageBody mannequin.
+  - The old figure is in ServerStorage.ClassicCloth_Before16Dec.
+- **Coach Dex:** owner: "make coach dex 6'0 too". COACH.heightInches 88 -> 72, the same scale as players. He measures 6.94 studs (his classic head is bigger), still fits behind his counter, and his TalkPrompt is on his root.
+- **Idle (preview only):** a Silver's-style idle is in ServerStorage.ClaudeTools.GymArcIdle_SilversStyle_v1, with a clip at Art/Anim/IdleSilvers/idle_v1.mp4. It has two slow breaths per side, weight from hip to hip, a glance to the left, and arms down. It is not wired in until the owner approves; the other animations come after that.
+
 ## 16 Dec 2026: the starter body is stock Robloxian 2.0 (body-ai-stages, v4270)
 - **Decision:** Players now wear the stock Robloxian 2.0 body (Config.Body.Parts) instead of Blocky. BodyService no longer zeroes the body parts for stage rigs.
   - BodyStagesR15 GS0-5 (stage 0.2) are the stock Robloxian 2.0 parts.
