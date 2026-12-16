@@ -166,4 +166,5 @@ This vault, synced to GitHub repo `ProjectOne` so Claude can read and update it.
   - No flagship game is selected. Implementation, publishing and spending each need separate authorization.
   - Submit changes as concise patches, not full rewrites.
 - **Dock Stack** (crane-stacking micro-prototype, not a flagship): spec v1.0 plus patch v1.1 (HR's 10 corrections) sent for HR approval. Build nothing until HR approves the patch.
+- **16 Dec (HR):** competitor check accepted. Build a Port (played by CL-001) has no hand crane, balance or stacking order, so Dock Stack has provisional differentiation. Next: crane-feel experiment (swing vs rigid hook, 12 kids, ≤ 22 min each, cap 4 weeks or 20 owner hours) plus patch v1.2. Nothing is built until a programmer is assigned.
 - Shelved / undifferentiated after competitor checks: Railbound (Overfreight!), Skyburst (Design a Firework Show, Build A Firework Show), Crystal Hollow (geode games).
