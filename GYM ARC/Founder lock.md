@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit goal card (MEGA GIFT branch out of NextGoalClient, maxed fallback names the next rank; NextGoalClient only; ~5 min) | Since: 2026-12-16 06:13 UTC | Status: WORKING
+Holder: tutorial-audit goal card (MEGA GIFT branch out of NextGoalClient, maxed fallback names the next rank; NextGoalClient only; ~5 min) | Since: 2026-12-16 06:13 UTC | Status: DONE (saved v4224; 766 scripts compile; not published) | lock free
 Holder: aura-offline-perks (owner: offline coins removed; NS + Diamond Star perks -> live; Config.Auras, LimitedShop + StoreClient NS lines, NorthStarStandV6 PerksGui) | Since: 2026-12-16 06:10 UTC | Status: DONE (saved v4221; lock free)
 Holder: lifting audit (MachineClient Run Card calls out; Muscle of the Day chip + board; GoldenPlateService + client; MachineService/Main hook; ~25 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4223: Run Card/TalentInput calls out of MachineClient; Muscle of the Day line in ActiveBoosts + board text; GoldenPlateService/Client + Remotes.GoldenPlate, SetPay hook; Edit-checked, not published | lock free
 Holder: aura-perks audit (Diamond Star Mythic perk + Star auras; Config.Auras only; North Star Offline Coins check) | Since: 2026-12-16 06:08 UTC | Status: DONE (saved v4218; lock free)
