@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / group 2 before-shots (toasts, ResultCard, growth card; screenshot-only Play on temp data; save r6 edits; ~25 min) | Since: 2026-12-16 17:02 UTC | Status: WORKING
 Holder: boss-win-feel / parody-bosses (story bosses + Riley -> sound-alike gym-bro parodies, unique looks; Story, Titles, Onboarding, ArmLadder, GymGoerService, StoryClient/Service, NextGoal, IntroCutscene, NPC tags) | Since: 2026-12-16 17:02 UTC | Status: WORKING
 Holder: tutorial-audit SILVER-STYLE JOIN (loading screen chrome logo + fly-through + title Play; LoadingScreen, MenuClient, new IntroFly path; ~60 min) | Since: 2026-12-16 16:21 UTC | Status: DONE (Edit mode, no Test* attrs; save to Roblox FAILS: Internal server error, edits live in Team Create, unsaved)
 Holder: gui-modern / HUD round 6 (plate v2: grey outline, crisper ember, lighter face; screenshot-only Play on temp data; ~25 min) | Since: 2026-12-16 16:01 UTC | Status: DONE NOT SAVED (plate v2 trims 76967501397938 / 120218946588630 + lighter HUD face in Loadline; save_place fails with Roblox "Internal server error" x3; edits are in Team Create, next save carries them; Test* cleared, Studio in Edit) | lock free
