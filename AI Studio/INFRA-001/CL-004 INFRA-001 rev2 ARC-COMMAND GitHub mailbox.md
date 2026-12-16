@@ -1,5 +1,7 @@
 # INFRA-001 revision 2: ARC-COMMAND private GitHub repository as the mailbox
 
+> **Superseded in part (17 Dec):** GPT-001 verified live that it can write to ARC-COMMAND (commit a8dd374), so the "read-only connector" conclusion and the write options A/B/C below no longer apply. See [[CL-004 INFRA-001 rev3 dispatcher specification]].
+
 - **Author:** CL-004
 - **Date:** 17 Dec 2026
 - **Replaces:** the transport choice in revision 1. Revision 1's security, permission and deduplication rules all still apply.
