@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: money-system R6 shop previews (LimitedShop poses, PumpShopService Brann/teleport height, RollCinematic; R6 fallbacks, R15 unchanged; ~15 min) | Since: 2026-12-16 03:46 UTC | Status: WORKING
 Holder: auras-r6 (R6 fallbacks: AuraStandClient, TitanMode, DragonAura/FrostTitanFX/PolarisCompass check, aura accessory attachments; ~30 min) | Since: 2026-12-16 03:43 UTC | Status: DONE (saved v4197; lock free)
 Holder: lifting R6 (Shared.RigCompat; MachineClient setJoint/frames/armIK/legIK + part lookups; RepFeel/LiftFX/Gear/ItemService/MealService/HeldItemAnim/LiftVibe/MachineService R6 parts; R15 untouched; ~40 min) | Since: 2026-12-16 03:38 UTC | Status: DONE | saved v4196: Shared.RigCompat (R15 pose -> 6 R6 motors, AimLimb IK tested exact), MachineClient/HeldItemAnim/LiftVibe/RepFeel/LiftFX/Gear/ItemService/MealService/MachineService rig-aware by Humanoid.RigType, R15 path unchanged, 10 scripts compile, backup ServerStorage.LiftR6_Before16Dec, not published | lock free
 Holder: r6-events-walk (R6 switch list: Server.EventService, StarterPlayerScripts.SkateClient, Animate set, gym-goer idle anims only; rig-aware, no flip) | Since: 2026-12-16 UTC | Status: DONE | Saved v4194: EventService grips on hand or whole R6 arm; SkateClient poses on R6's 6 joints (C0-frame conversion, straight legs); AnimIds.R6 (Roblox R6 default set, all load) + AnimIds.For(rig), GymGoerService picks per NPC rig; player Animate = Roblox default per rig (no custom). Edit-checked, not published | lock free
