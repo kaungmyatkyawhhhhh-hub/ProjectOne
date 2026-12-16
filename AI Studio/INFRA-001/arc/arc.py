@@ -329,6 +329,12 @@ def cmd_status(cl, live, state):
     with Lock():
         sync()
         f = path("status", f"{cl}.json"); os.makedirs(os.path.dirname(f), exist_ok=True)
+        try:
+            old = json.load(open(f))
+            if old.get("live") == (live == "true") and old.get("state") == state:
+                out({"ok": True, "unchanged": True})   # lightweight: no commit when nothing changed
+        except (OSError, ValueError):
+            pass
         json.dump({"employee": cl, "live": live == "true", "state": state, "at": now().isoformat()}, open(f, "w"))
         commit(f"dispatcher: status {cl}", "dispatcher")
     out({"ok": True})
