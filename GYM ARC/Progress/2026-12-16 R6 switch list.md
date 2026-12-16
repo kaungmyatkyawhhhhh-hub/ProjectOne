@@ -86,7 +86,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 ## Status
 | Area | Session | R6 ready |
 |---|---|---|
-| Bodies, scaling, flip | body stages | no |
+| Bodies, scaling, flip | body stages | **flipped in Edit, v4213** (Config.Rig = "R6"; avatar type NOT flipped, see below) |
 | Lifting | local_86ac8ba1 | **yes** (v4196: Shared.RigCompat, per-body RigType; lifts not play-tested on R6 yet) |
 | Arm ladder | local_8da6947f | **yes** (v4200: ArmWrestleClient + CourtClient pose both rigs, CourtService uses AnimIds.For) |
 | Inventory | local_a33e3d5e | **yes** (v4204: PoseController + EmoteClient fold onto R6, statues by Config.Rig, RunwayClient AnimIds.For) |
@@ -169,3 +169,22 @@ Works by each body's own Humanoid.RigType, so R15 runs exactly as before until t
 - **Checked in Edit, no Play:** all 7 PoseData poses on default R6 rigs, compared with R15 copies. Not play-tested.
 - **Backups:** `ServerStorage.R6_Inventory_Before16Dec`.
 
+
+## FLIP done in Edit (body stages, v4213, 16 Dec)
+- **Config.Rig now returns "R6"** (saved, not published).
+- **Avatar type (Game Settings > Avatar) NOT flipped.** It is a universe setting that goes live the moment it is saved, while the live game still runs R15 scripts. **The owner flips it to R6 at the same time as publishing v4213 or later.** Until then Studio Play spawns R15 players; to test R6 in Play, add an R6 `StarterCharacter` on the Server during Play (not in Edit) and `LoadCharacter`.
+- **BodyService (players):** on R6 the height is `Model:ScaleTo(1.038 x height scale)` (stock R6 5.00 studs vs Blocky R15 5.19, so every height is unchanged); growth spurts rescale; the every-second reapply check no longer looks for an UpperTorso mesh on R6. Play test: R6 player 5.17 studs at stock, HUD 5'0", tank + shorts, no errors.
+- **NpcService heights:** Build on R6 now matches the R15 heights: R15 NPCs are 5.19 + 0.78 (s - 1) studs after the proportion pass (scale 1.3: 5.41, was 6.5 on R6). ApplyBody (gym-goers, Coach Dex 88") scales linearly, s x 5.19 / 5, like R15's BodyHeightScale. `NpcService.R6Factor` exposed.
+- **HeightCameraClient:** follows the R6 torso size for the zoom.
+- **Muscle meshes:** Body.StageOverlay stays off (owner OK pending); the new anatomy-map bodies (build_anat.py) go in once the owner approves the look.
+- **Still R15 after the flip (built outside NpcService.Build):** Noodle Ned, Riley, Mo, FrostTitanStatue. Owners: map / ranks / onboarding. The North Star Mannequin is R6 at scale 1.91 (9.55 studs).
+- Backups: ServerStorage.R6Bodies_Before16Dec (BodyService; NpcService after the first height edit).
+
+### Post-flip play-check list for the owner
+1. Arm wrestling: sit at a table, play a match; then a ladder NPC.
+2. Court: a full court match.
+3. Auras: North Star compass and the serpent, placement while standing and lifting.
+4. Lifts: every machine once (never play-tested on R6).
+5. NPC heights: Coach Dex reads about 7'0" next to you; bosses under 6'0".
+6. Onboarding intro, trainers, tutorial (trainer emotes like Clap are R15-only and won't play).
+7. Brann's hammer swing at the plate forge (PlateForgeClient).
