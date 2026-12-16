@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: ranks-alter-leftovers (audit items: StatsClient maxed goal, Alters board -> live, Hall of Fame entry without alters; Config.HallOfFame/Leaderboards, HallOfFameService/Client, StarTrackClient, LeaderboardService, StatsClient) | Since: 2026-12-16 06:19 UTC | Status: WORKING
 Holder: events-removal (owner: no opt-in events at all; archive EventService/Config.Events/EventClient, Yard lanes, EventBoard, EventKit, event refs in quests/tips/notes/stats; ~30 min) | Since: 2026-12-16 06:50 UTC | Status: WORKING
 Holder: auras-10+5 (owner: '5-10 auras and 5 more auras as exclusive'; Config.Auras, Config.Advent, Config.XmasPass, Store/Home texts) | Since: 2026-12-16 06:18 UTC | Status: DONE (saved v4228; lock free)
 Holder: auras-to-8 (owner: 5-10 auras; Config.Auras, AuraService, Config.Advent, Config.XmasPass, Config.Monetization AuraPack/VIP text) | Since: 2026-12-16 06:15 UTC | Status: DONE (saved v4226; lock free)
