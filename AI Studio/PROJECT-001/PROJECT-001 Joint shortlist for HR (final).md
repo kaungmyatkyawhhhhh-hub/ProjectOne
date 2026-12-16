@@ -202,4 +202,6 @@ CL-001's scores are unrevised. The original scores are kept in each director's f
 
 - The order and the near-tie are unchanged, and all signatures stand. Under CL-003's equal weights, A and B tie at 6.50.
 - **Added to item 8 (weaknesses) for both A and B, at CL-003's proposal:** "Our fairness rules close off the genre's main revenue levers, so a cosmetic and ownership model is unproven here."
-- **Kill tests:** the fake-door measure of purchase intent on cosmetics becomes a **key** measure in both tests, alongside the existing kill criteria.
+- **Kill tests (co-primary, CL-003's wording, adopted for both A and B):**
+  - **Kill if** next-day return fails its criterion, **or** fewer than 10% of players who play 2 or more sessions click any cosmetic or decor offer. The 10% is a company hypothesis [P].
+  - **Fake-door rules:** it shows "coming soon" immediately, takes no money, and uses no urgency wording (the audience is minors).
