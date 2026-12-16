@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-ai-stages trainer hands (owner screenshot: Coach Dex's hands look messed up; stage body hands/arms; Play check; ~20 min) | Since: 2026-12-17 23:30 UTC | Status: WORKING
+Holder: body-ai-stages trainer hands (owner screenshot: Coach Dex's hands look messed up; stage body hands/arms; Play check; ~20 min) | Since: 2026-12-17 23:30 UTC | Status: DONE (hands fixed 0.8 + 1.4, saved v4311), lock free
 Holder: tutorial-audit SILVER 1:1 JOIN (ornate chrome logo v3, loading/READY/walk/title layout matched to Silver frames; LoadingScreen, TitleFly; ~40 min) | Since: 2026-12-17 21:25 UTC | Status: WAITING (queued after body-ai-stages trainer hands) | Doing: nothing in Studio
 Holder: gui-modern / group 2 round 4 (growth card: fold inside, no arrow, bigger %, clean 0% track; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 21:17 UTC | Status: DONE (r4: growth card fold glyph + pager inside the card, no arrow, % 26 px, empty track at 0%; saved v4307-4309; Test* cleared, Studio in Edit) | lock free
 Holder: body-ai-stages waist re-UV (Replan: lower-stomach faces sample the torso front/back panel centre; BodyStagesR15 UT/LT meshes + Mannequin; Play check 1.0-1.4; ~25 min) | Since: 2026-12-17 22:30 UTC | Status: DONE (waist + knee fix, tpl v14, saved v4306), lock free
