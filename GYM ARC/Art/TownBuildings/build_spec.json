@@ -1,0 +1,33 @@
+{
+  "source": "Gemini 16 Dec 2026, chat 'Roblox Shop Turnaround', from sheet_turnaround.png + sheet_exploded.png",
+  "reference": {"W": 20, "D": 20, "H": 32},
+  "gemini_metrics": {"ground_floor_share_H": 0.31, "upper_floor_share_H": 0.27, "window_w_share_W": 0.11, "window_h_share_H": 0.14, "window_spacing_share_W": 0.155},
+  "sheet_measured_front_px": {
+    "note": "measured by build script author from sheet_turnaround.png FRONT (wall 495-755 px = W, ground y397, top y36). The sheet wins where Gemini's numbers disagree (window width).",
+    "wall_px": 260, "total_h_px": 361,
+    "parapet": [36, 48], "cornice": [56, 92], "dentil_row_y": 78,
+    "upper_window_glass_h_share_of_floor": 0.62, "window_w_share_W": 0.16, "lintel_h_share_floor": 0.12, "sill_h_share_floor": 0.07,
+    "string_course_px": 6, "sign_band": [280, 296], "awning": [296, 324], "shopfront": [324, 390],
+    "ground_floor_share_H": 0.335, "top_zone_share_H": 0.15
+  },
+  "parts": [
+    {"name": "PLINTH", "h_share": 0.045, "proj": 0.32, "colour": "#CFC7B8", "mat": "stone"},
+    {"name": "WALL BODY", "colour": "#8D8881", "mat": "plaster"},
+    {"name": "CORNER PILASTER", "w_share": 0.055, "proj": 0.25, "count": 4, "colour": "#CFC7B8", "mat": "stone"},
+    {"name": "SHOPFRONT FRAME", "w_share": 0.82, "proj": 0.18, "colour": "#2E3133", "mat": "metal"},
+    {"name": "DISPLAY GLASS", "colour": "#273036", "mat": "glass"},
+    {"name": "DOOR", "w_share": 0.11, "colour": "#2E3133", "mat": "metal"},
+    {"name": "AWNING", "w_share": 0.84, "proj": 2.4, "colour": "#245C40", "mat": "fabric"},
+    {"name": "SIGN BAND", "w_share": 0.84, "proj": 0.15, "colour": "#3B3A38", "mat": "metal"},
+    {"name": "STRING COURSE", "h_share": 0.025, "proj": 0.18, "colour": "#CFC7B8", "mat": "stone"},
+    {"name": "WINDOW FRAME", "proj": 0.1, "colour": "#2E3133", "mat": "metal", "per_floor": {"front": 3, "side": 2}},
+    {"name": "SILL", "proj": 0.18, "colour": "#CFC7B8", "mat": "stone"},
+    {"name": "LINTEL", "proj": 0.2, "colour": "#CFC7B8", "mat": "stone"},
+    {"name": "CORNICE", "h_share": 0.055, "proj": 0.55, "colour": "#D5CEBE", "mat": "stone"},
+    {"name": "PARAPET", "h_share": 0.07, "colour": "#C8C0B0", "mat": "stone"},
+    {"name": "AC UNIT", "colour": "#B5B2AC", "mat": "metal"},
+    {"name": "ROOF HATCH", "colour": "#9E9990", "mat": "metal"}
+  ],
+  "triangle_budget": {"target": 4200, "max": 6500},
+  "build_order": ["plinth + wall body", "pilasters + string courses", "shopfront frame, glass, door", "awning + sign band", "windows + sills + lintels", "cornice + parapet", "AC unit + roof hatch"]
+}

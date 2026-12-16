@@ -338,3 +338,19 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
 - Archive: `ServerStorage.Archive_Merge16Dec` (racks' old pieces per rack, full EdgeMarkers copy).
 - Not checked: Play / phone.
 - Next: town buildings and runway rebuilt as Blender models from sheets (owner).
+
+## 16 Dec - Town buildings + Runway rebuilt as Blender models (saved v4235 / v4236)
+- Owner: "build the buildings as a model not with parts using the turnaround images and exploded diagram references method and the runway too".
+- **Sheets (Gemini, 16 Dec):** `Art/TownBuildings/sheet_turnaround.png` and `sheet_exploded.png` (premium modern-classic shop building: warm grey plaster, cream stone trim, charcoal frames, dark glass, green awning). Numbers are in `build_spec.json`; where the spec and the sheet disagree (window width), the sheet wins. Runway: `Art/Runway/sheet_turnaround.png` (walnut decks, charcoal metal, brass trim, red LED line).
+- **Buildings:** `build_town_buildings.py` builds all 31 (20 street + 11 distant) from each old Body's measured size, floors and shop flag (`buildings_measured.json`). Each building = up to 6 MeshParts (Plaster/Brick, Stone, Metal, Glass, Awning, Roof), 129.5K tris in total (~4.2K a building, Gemini's budget).
+  - Gate (a building at the sheet's own proportions): silhouette IoU front 0.948, side 0.94. Two compare-and-fix runs: proportions, then window surrounds + glazing bars. Backface gate FLAGGED {}. Asset 111215297548733.
+  - Swap: each Body stays as the invisible collider. ShopSigns moved onto the new sign band. Old colours mapped to the muted palette (awnings green / muted red / mustard).
+  - 941 old pieces are in `ServerStorage.Archive_Merge16Dec.TownBuildings_old`.
+  - Town.Buildings: 1,012 -> 204 parts.
+- **Runway:** `Art/Runway/build_runway.py` rebuilds the 103 decorative parts on the live layout (`runway_parts.txt`) as 8 MeshParts, 7.4K tris. Decks get a brass lip and a dark kick band; railings are post-and-rail; the barbell plates have a moulded lip and hub; poles are charcoal with brass bands. Asset 80622818896805.
+  - Kept untouched: Wait1-8, RunwayStart/End, Exit, Entrance, Screen, Podiums, JudgesTable spots/DeskFront, lights, Barriers, Seat planks (re-coloured walnut).
+  - 26 walkable decor parts kept as invisible colliders; 65 archived (`Archive_Merge16Dec.Runway_old`).
+  - Runway: 144 -> 87 parts.
+- Whole map today: 20.7K -> 17.4K parts. Play: no errors from these changes.
+  - Seen in the log, not mine: `[Main] EventService failed to start`. EventService was archived by the ambience session and Main still requires it.
+- Not checked: phone; the owner's eye on the new street.
