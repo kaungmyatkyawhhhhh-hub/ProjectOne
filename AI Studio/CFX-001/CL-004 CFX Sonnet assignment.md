@@ -8,7 +8,7 @@
 >
 > **Start gates:**
 > - **M1:** start now.
-> - **M2:** starts only after CL-004 confirms CL-002's answers to B2 (which drops count) and B3 (crash rule). Until then, §10's drop sequence and §6's summary gesture follow the defaults written here.
+> - **M2:** CL-002 answered B2 and B3 on 17 Dec (decision log), and they are folded into §5, §6, §10 and §11. M2 starts after the M1 review passes.
 > - **M3:** after the M2 review passes.
 > - **M4 (phone feel checkpoints):** needs **separate CEO authorization for one private test publish** (review B1). Nothing may be published before that, privately or publicly.
 >
@@ -89,7 +89,7 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 | Container roll | **`CFrame.Angles(0, 0, θ/2)`**, so the container leans toward the rope (CCW on screen for θ > 0). Test AT37 |
 | Swing switch | `SwingEnabled = false`: θ = θ′ = 0 every step. Trolley motion is identical |
 | Length switch | L = 8.7 at detach, 11 at attach. Carry θ and θ′ over unchanged |
-| Hoist | Before a hoist, ease θ → 0 over 0.2 s. Then down 0.6 s and up 0.4 s (container center 29 ↔ 8) |
+| Hoist | Before a hoist, ease θ → 0 over 0.2 s, then set θ′ = 0. Then down 0.6 s and up 0.4 s (container center 29 ↔ 8) |
 | Targeting (P3) | gx = containerWorldX − O.X. col = floor((gx + 3.25) / 6.5) + 1. Valid only for 1–5 (tilt-independent) |
 | Slot | `SlotCF(col, tier) = ShipCF * CFrame.new(6.5(col−1), 8 + 4(tier−1), 0)`, read live every frame |
 | Ship pose (P2) | `ShipCF = CFrame.new(O) * CFrame.new(13,3,0) * CFrame.Angles(0,0,roll) * CFrame.new(-13,-3,0) * CFrame.new(0,bobY,0)` |
@@ -116,7 +116,7 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 | Containers left | A row of N small squares above the ship. Filled = still to place |
 | Fail panel | One Retry icon |
 | Next ship | One icon after SAIL |
-| Doors (CHOICE) | Two ViewportFrames showing the real crane model looping: one swinging, one rigid. The Swing door's side comes from MOD_SETUP |
+| Doors (CHOICE) | Two ViewportFrames showing the real crane model looping: one swinging, one rigid. The Swing door's side comes from MOD_SETUP. **If CHOICE misses the C4 limits (AT42), render each door once and freeze it** |
 | Faces | 5 emoji faces 😞🙁😐🙂😀 per question. The question is shown as an icon (fun = 😀, crane easy = crane icon, want more = ↻). 0:45 for all three questions; an unanswered question is recorded as *missing* |
 | Final question | The two doors again, "which hook?". 0:30; unanswered = missing |
 | Moderator setup | Tester code T01–T12 (− / + buttons), order (Swing first / Rigid first), Swing door side (left / right), START |
@@ -132,7 +132,7 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 | Faces / final pick | QUESTIONNAIRE / FINAL_QUESTION |
 | Setup fields, START | MOD_SETUP |
 | **Moderator end-session:** two fingers held 3 s inside the hotspot | every state |
-| **Moderator summary:** three fingers held 2 s anywhere | TRANSITION, QUESTIONNAIRE, FINAL_QUESTION, SESSION_END (*if CL-002 accepts B3; otherwise SESSION_END only*) |
+| **Moderator summary:** three fingers held 2 s anywhere | TRANSITION, QUESTIONNAIRE, FINAL_QUESTION, SESSION_END. The SESSION_END photo is authoritative; segment-end photos are used only for lost sessions (CL-002, B3) |
 
 **Steering**
 - A touch that starts on an interactive button doesn't steer. Display-only GUI has `Active = false` and `Interactable = false`, so a touch starting on it does steer (AT27).
@@ -212,7 +212,7 @@ The summary is one scrolling panel the moderator photographs. It shows:
 - **Swing drop sequence:**
   - one character per Swing-mode drop, in order, excluding the tutorial: `x` = shifted, `.` = not shifted;
   - then the "first 8 shifted" and "last 8 shifted" counts, shown only when there are ≥ 16 drops.
-  - *Which drops count is CL-002's decision (B2). Default as written here.*
+  - *Confirmed by CL-002 (B2), 17 Dec.*
 - **Free choice:** door picks per mode, seconds per mode, and door-screen seconds.
 - **Ratings:**
   - Q after condition 1 and after condition 2, each tagged with its mode: fun, crane easy, want more (1–5 or "–");
@@ -244,6 +244,8 @@ The summary is one scrolling panel the moderator photographs. It shows:
 | 35 | (a) formulas on known frame lists (99 × 20 ms + 1 × 100 ms → avg 48.1, 1%-low 10.0); (b) a 300 ms stall with no focus loss is counted; (c) **phone**: backgrounding for 5 s produces focus events and is excluded | Lune / phone |
 | 12, 16, 27, 40 | Phone layouts 896×414, 1334×750, 1920×1080, 2048×1536: DROP inside the safe area; grid and pickup visible; +X on the right; display-only GUI steers, DROP doesn't; hotspot never steers | Studio Device Simulator |
 | 37 | Container roll leans toward the rope (θ > 0 → container up-vector X < 0) | Lune |
+| 41 | A tap at the screen-projected centre of each ship column sets a trolley target within ±0.3 studs of that column's centre X, at all four AT12 resolutions | Device Simulator (M3) + phone (M4) |
+| 42 | The CHOICE screen (live doors) meets C4: average ≥ 30 FPS, 1%-low ≥ 20 FPS. If not, freeze the doors and re-test | phone (M4) |
 | 38 | Scripted full session → every summary field equals a count from an independent event log, including first-8 / last-8 | Lune |
 | 39 | Mocked clock: no NEW_SHIP at or after a limit from any path; free choice including doors ≤ 4:00 before grace; whole session ≤ 22:00; tutorial abandons at exactly 2:00 | Lune |
 | C4 | On the named phone, graphics level 1, ≥ 10 min: avg ≥ 30, 1%-low ≥ 20, memory ≤ 600 MB (all frames and the play group) | phone (owner) |
@@ -254,8 +256,8 @@ The summary is one scrolling panel the moderator photographs. It shows:
 |---|---|---|
 | 1 | Config, Crane, Ship, Drop + AT 1, 9, 17 (maths), 18, 28, 29, 31, 37 | 1 day |
 | 2 | Machine, Session, Recorder, FrameStats + AT 4–6, 10, 30, 33, 34, 35a–b, 38, 39 | 1 day |
-| 3 | Build script, world, camera, input, HUD, FX; Studio + Device Simulator AT 12, 16, 17, 27, 32, 40, with screenshots | 1.5–2 days |
-| 4 | Owner feel checkpoint 1 (crane and swing) and checkpoint 2 (full loop) on the phone, *after the B1 publish*; tuning changes Config only | 0.5–1 day |
+| 3 | Build script, world, camera, input, HUD, FX; Studio + Device Simulator AT 12, 16, 17, 27, 32, 40, 41, with screenshots | 1.5–2 days |
+| 4 | Owner feel checkpoint 1 (crane and swing) and checkpoint 2 (full loop) on the phone, *after the B1 publish*; tuning changes Config only. Phone checks: AT35c, AT41, AT42 | 0.5–1 day |
 
 **Total: 3.5–5 working days.**
 

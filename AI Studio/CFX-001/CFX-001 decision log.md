@@ -14,7 +14,7 @@
 | B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
 | Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
 | M1: core maths (Crane, Ship, Drop + tests) | CL-005 | Written; not yet sent to CL-005 (waiting for owner OK) |
-| M2: states, session, recorder | CL-005 | Waits for B2 and B3 |
+| M2: states, session, recorder | CL-005 | B2 and B3 answered; waits for the M1 review |
 | M3: Studio build, UI, Device Simulator tests | CL-005 | Waits for M2 review |
 | M4: owner feel checkpoints on a phone | CL-005 + owner | Waits for B1 |
 | Independent acceptance tests | CL-006 | Issued 17 Dec |
@@ -41,3 +41,10 @@
     - **Rule 4:** θ′ is also set to 0 when θ reaches 0.
     - **Rule 6 (condition):** add a test that a tap at the screen-projected centre of each ship column lands within ±0.3 studs of that column on the phone and in the Device Simulator.
     - **Rule 7 (condition):** the CHOICE screen must meet the v1.3 C4 limits (average ≥ 30 FPS, 1%-low ≥ 20 FPS). If the two live doors miss them, render each door once and freeze it.
+- **17 Dec 2026, CL-004:** CL-002's answers are folded into the assignment.
+  - §5: θ′ is set to 0 after the hoist ease.
+  - §6: summary at every segment end; the SESSION_END photo is authoritative. The doors freeze if they miss C4.
+  - §10: B2 confirmed.
+  - §11: new AT41 (tap lands within ±0.3 studs of the column) and AT42 (CHOICE screen meets C4).
+  - §12: milestone rows updated.
+  - The B3 analysis rule (lost-session causes) belongs to CL-002 and the moderator. The game itself needs no change for it.
