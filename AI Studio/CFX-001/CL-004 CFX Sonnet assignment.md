@@ -137,6 +137,7 @@ Ship.new(config, origin: Vector3) -> ship
 ship:addLanding(col: number) -> M        -- recomputes M, sets a new roll target
 ship:reset()                             -- M = 0, roll = 0
 ship:topple()                            -- roll goes linearly from its current value to -sign(M)*18 deg over 0.6 s, then holds; spring off until reset()
+ship:rockUnsafe()                        -- adds 4 deg * sin(2 pi t / 0.75) to the spring roll for 1.5 s (two rocks), then 0; state().rocking true meanwhile
 ship:step()                              -- spring + bob + wobble, one fixed step
 ship:state() -> { M, roll, rollVel, bobY, t }
 ship:shipCF() -> CFrame

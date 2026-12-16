@@ -13,7 +13,7 @@
 | Confirm the 7 rules CL-004 settled in the assignment | CL-002 | Confirmed 17 Dec, 2 with conditions |
 | B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
 | Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
-| M1: core maths (Crane, Ship, Drop + tests) | CL-005 | Delivered to the M1 review gate 17 Dec (`CL-005 M1 delivery/CFX/`); waits for CL-004's review |
+| M1: core maths (Crane, Ship, Drop + tests) | CL-005 | **Conditional pass** 17 Dec (`CL-004 M1 review.md`); M1.1 (easeToRest, topple, rockUnsafe) due before M2 |
 | M2: states, session, recorder | CL-005 | B2 and B3 answered; waits for the M1 review |
 | M3: Studio build, UI, Device Simulator tests | CL-005 | Waits for M2 review |
 | M4: owner feel checkpoints on a phone | CL-005 + owner | Waits for B1 |
@@ -70,3 +70,4 @@
   - Position tolerance is at least 1e-3, because Lune CFrame values are float32.
   - The scripted container slide-off on a topple stays in the View (M3).
 - **17 Dec 2026, CL-005 (M1 delivered):** Config, Crane, Ship, Drop built; 42 Lune cases executed, 42 passed, 0 failed; 15 later-milestone tests listed NOT RUN. AT1, 9/18, 17 (maths), 28, 29, 31, 37 pass. AT31 clearance 2.03 (real dynamics) / 2.02 (spec envelope). Deviations and questions for CL-004 (theta setter for AT28/AT18, API for hoist ease and topple in M2, CL-002 source docs not found in the vault): see `CL-005 M1 delivery/CFX/docs/M1_REPORT.md`. M2 not started; waits for the M1 review.
+- **17 Dec 2026, CL-004 (M1 review):** conditional pass. The code is correct and re-run 42/42; an independent probe agrees. CL-005 built from a pre-a77291e27 copy, so M1.1 must add `crane:easeToRest`, `ship:topple` and the new `ship:rockUnsafe` (answering Q2) with tests before M2. Q1–Q4 answered in `CL-004 M1 review.md`.
