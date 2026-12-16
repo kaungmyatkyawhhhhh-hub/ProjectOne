@@ -16,6 +16,10 @@ neck = next(y for y in ys if width(V, y) > 1.5 * hw)           # first slice (fr
 s = 4.0 * K / (neck - V[:, 1].min())
 V = (V - [0, V[:, 1].min(), 0]) * s; neck = (neck - m.vertices[:, 1].min()) * s
 V[:, 0] -= (V[:, 0].max() + V[:, 0].min()) / 2; V[:, 2] -= (V[:, 2].max() + V[:, 2].min()) / 2
+LEG = float(os.environ.get('LEG', '1'))   # (16 Dec, owner: mass monster "looks like his legs are so short") stretch below the hips
+if LEG != 1:
+    yc = .36 * neck; lo = V[:, 1] < yc
+    V[:, 1] = np.where(lo, V[:, 1] * LEG, V[:, 1] + yc * (LEG - 1)); neck += yc * (LEG - 1); print('LEG', LEG, 'neck', round(neck, 3))
 m = trimesh.Trimesh(V, m.faces, process=False)
 P = .02
 def sdf_of(mesh, org=None, shape=None):
@@ -58,7 +62,9 @@ occ = D < 0
 zc = (np.where(occ[:, int((neck - .1 - org[1]) / P), :].any(0))[0].mean()) * P + org[2]
 # only inside the head's own volume (head bottom = neck - .2, head half-width ~.6): the shoulders below stay untouched
 RR = np.sqrt(X ** 2 + (Z - zc) ** 2)
-D = np.where((Y > neck - .22) & (RR < .66), np.maximum(D, RR - .45), D)
+# (16 Dec v4, owner: "the body has a neck model ... the white head thing") the neck is cut FLAT just under the head, inside
+# the neck column and the head's whole footprint: nothing of the body rises into (or pokes out in front of) the stock head
+D = np.where((Y > neck - .22) & ((RR < .66) | ((np.abs(X) < .62) & (np.abs(Z) < .62))), np.maximum(D, .03), D)
 occ = D < 0
 # landmarks from occupancy slices
 def segs(row):
@@ -135,7 +141,9 @@ for i, n in enumerate(names):
     reg = lab == i
     if not (reg & occ).any(): print('EMPTY', n); continue
     rd = ndimage.distance_transform_edt(~reg) * P - ndimage.distance_transform_edt(reg) * P
-    Di = np.maximum(D + .025 * np.clip(rd / .05, 0, 1), rd - .12)
+    # (16 Dec v4, owner: flaps showing when the arm / leg bends) each part's end is a DOME that curves inward under its
+    # neighbour (shrink .02 + 6 rd^2: .08 at .1, .26 at .2, closed by .3), not a flat .12 disc whose rim swung out as a fin
+    Di = np.maximum(D + .02 * np.clip(rd / .03, 0, 1) + 6 * np.clip(rd, 0, None) ** 2, rd - .3)
     Di = ndimage.gaussian_filter(Di, 1.0)
     v, f, _, _ = measure.marching_cubes(Di, 0, spacing=(P, P, P)); v += org
     mi = trimesh.Trimesh(v, f); mi = max(mi.split(only_watertight=False), key=lambda c: len(c.faces))

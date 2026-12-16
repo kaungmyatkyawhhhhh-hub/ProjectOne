@@ -8,7 +8,7 @@ for s in ST:
        r('RightShoulder')[0],r('RightShoulder')[1],r('RightElbow')[0],r('RightElbow')[1],r('RightWrist')[0],r('RightWrist')[1]]
     rows.append('\t["%s"] = {'%s+','.join(str(int(x)) if k in (1,2) else '%.3f'%x for k,x in enumerate(v))+'},')
 gsmap=[min(ST,key=lambda x:abs(float(x)-max(1.4*g/25,.2))) for g in range(26)]
-src='''-- BodyAIData (16 Dec 2026, v2: real backs for 0.2-0.6, smooth knees at 1.0, no neck ledge): GYM ARC body stages made from the
+src='''-- BodyAIData (16 Dec 2026, v4: flat neck cut, domed joint ends, 1.4 legs +25%%, real backs 0.2-0.6, smooth knees 1.0): GYM ARC body stages made from the
 -- owner's ChatGPT bodies -> local Hunyuan3D -> R15 parts (vault GYM ARC/Art/BodyAI, make_data.py). Same table shape as BodyR15Data.
 -- Row: height, model, normal, neckY, waistY, hipX, hipY, kneeX, kneeY, ankleX, ankleY, shX, shY, elX, elY, wrX, wrY (right side; left = -x)
 local COLOR = %d
