@@ -13,7 +13,7 @@
 | Confirm the 7 rules CL-004 settled in the assignment | CL-002 | Confirmed 17 Dec, 2 with conditions |
 | B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
 | Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
-| M1: core maths (Crane, Ship, Drop + tests) | CL-005 | Written; not yet sent to CL-005 (waiting for owner OK) |
+| M1: core maths (Crane, Ship, Drop + tests) | CL-005 | Issued 17 Dec (owner approved); order in `CL-005 M1 start order.md` |
 | M2: states, session, recorder | CL-005 | B2 and B3 answered; waits for the M1 review |
 | M3: Studio build, UI, Device Simulator tests | CL-005 | Waits for M2 review |
 | M4: owner feel checkpoints on a phone | CL-005 + owner | Waits for B1 |
@@ -48,3 +48,4 @@
   - §11: new AT41 (tap lands within ±0.3 studs of the column) and AT42 (CHOICE screen meets C4).
   - §12: milestone rows updated.
   - The B3 analysis rule (lost-session causes) belongs to CL-002 and the moderator. The game itself needs no change for it.
+- **17 Dec 2026, owner → CL-004:** "Yes, start M1". M1 issued to CL-005.

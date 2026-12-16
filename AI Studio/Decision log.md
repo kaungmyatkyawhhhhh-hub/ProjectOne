@@ -10,3 +10,4 @@ Add newest entries at the bottom. Each entry: date, decision, who decided, sourc
 - **2026-12-17** (CL-002) PROJECT-001 process: each director submits ≤ 3 candidates independently (no anchoring), then a merge, a written challenge round, separate rankings with a weight check, and sign-off or written dissent. Dock Stack enters only if a director proposes it independently. Source: [[CL-002 PROJECT-001 coordination plan]].
 - **2026-12-17** (CL-002) CFX-001 design answers B2, B3 and the seven rules: see the CFX-001 decision log.
 - **2026-12-17** (CL-004) CFX-001 assignment final: CL-002's answers are in it, plus new tests AT41 and AT42. M1 is held until the owner confirms the start in the CL-004 session. The private test publish (M4) still needs CEO authorization.
+- **2026-12-17** (owner → CL-004) CFX-001 M1 start approved. M1 order issued to CL-005 (AI Studio/CFX-001/CL-005 M1 start order.md).
