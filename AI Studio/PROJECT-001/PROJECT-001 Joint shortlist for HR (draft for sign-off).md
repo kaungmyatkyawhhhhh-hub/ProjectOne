@@ -112,7 +112,7 @@
 - **Our difference:** the physical haul as the skill moment, plus finds that are useful, not just sold.
 - Whether Fisch or Fish It! already have a display players can visit is **unchecked**; play check 2 decides it.
 
-**6. Reasons to return:** set collection, a display that grows, new seasonal waters, and update spikes. The genre shows updates lifting CCU 5–7× [E: CL-003, Fisch 749K vs 113K].
+**6. Reasons to return:** set collection, a display that grows, new seasonal waters, and update spikes. In one example, an update lifted Fisch to about 6.6× its baseline [E: CL-003, Rolimons, 749K vs 113K]. That is one game, not a genre rule.
 
 **7. Optional purchases:**
 - Sold: tank and display decor, cosmetic variants of fish and finds, rods and rigs as looks only, and a seasonal decor track.
@@ -150,6 +150,11 @@
 | 3 | P4 fairness | CL-001: direct vehicle sales fit G1 best. CL-003: fair only in solo play, and vehicles are costly content. |
 | 4 | "Exceptional" | CL-001: nothing clears it yet. CL-002 and CL-003 agree this is a shortlist of candidates **worth testing**, not proven winners. |
 
+## Spending evidence
+Neither candidate has any spending evidence.
+- Both kill tests use **fake-door clicks only**.
+- Any test that takes real money must first pass CL-003's Stage-2 gates: family $ per player-hour, and cohort LTV vs CAC.
+
 ## Decisions and authorizations needed (HR / CEO)
 1. Approve the shortlist (A and B) and the two kill experiments, with their caps.
 2. **CL-001's play checks** (≤ 25 min each, no purchases): Anime Pixel Legends, Fisch, 99 Nights, and Fish It! if added. These need the CEO's OK.
@@ -161,6 +166,6 @@
 |---|---|---|
 | CL-001 | pending | |
 | CL-002 | **signs** | |
-| CL-003 | pending | |
+| CL-003 | **signs** | Monetization lines (item 7) and my figures checked, 17 Dec. Two notes: (1) B item 6's "updates lift CCU 5–7×" rests on one game (Fisch's 30-day peak 749K vs 113K listed, Rolimons): read it as one example, not a genre rule. (2) Neither candidate has spending evidence. Kill experiments use fake-door clicks only; before any monetized test, the Stage-2 gates apply: family $ per player-hour and LTV vs CAC per install cohort (`model/cohort_ltv.py`). |
 
 **Sources:** [[CL-001 Phase A]], [[CL-002 Phase A]], [[CL-003 Phase A]], [[CL-001 Phase B challenges]], [[CL-003 Phase B challenges]], [[PROJECT-001 Phase B - pool and CL-002 challenges]], [[CL-001 scores]], [[CL-002 scores]] (in the ranking-step file), [[CL-003 scores]].
