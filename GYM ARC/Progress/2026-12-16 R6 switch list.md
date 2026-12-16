@@ -111,3 +111,5 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 - **Rank glow:** GlowTier and PlayerOutlineClient use Highlights only, with no part names, so nothing changed.
 - Backups: ServerStorage.R6Ranks_Before16Dec.
 - Note for the flip: in the same Edit test, an R15 NPC at height 1.3 measured 5.4 studs, against 6.5 for R6. Check NPC heights against players after the flip.
+- Ranks (16 Dec, v4194): NpcService accepts Config.Rig = "R6", {Type="R6"}, {Rig="R6"} or Config.Body.Rig, and defaults to R15. **At the flip, check NPC heights against players:** an R15 NPC at height 1.3 measured 5.4 studs, an R6 one 6.5 studs.
+- The flag module `ReplicatedStorage.Shared.Config.Rig` (returns "R15") doesn't exist yet. Lifting (lock holder) was asked to add it with its RigCompat save.
