@@ -51,3 +51,29 @@ Owner, on a shot of Benny's prompt over the flat bench: "His proximityprompt is 
 - Not changed: Coach Dex (8) and Riley (9). The quests-removal session owns those.
 - Compile check: 780 scripts, 0 failures; the gate loads by require. Backups: `ServerStorage.NpcPromptRange_Before16Dec`. Saved as v4272; not published. No screenshot (owner rule).
 - **Owner should test:** in the tutorial at the flat bench, no boss prompt shows. Walk right up to a boss, then to Ned: the prompt appears only within about 8 studs. Stand by a machine near a rival: the machine prompt shows.
+
+## Parody boss roster + distinct looks (16-17 Dec; Studio save failed, see below)
+Owner: "U havent done the boss reference changes to like zazz and stuff…", "riley should be changed to a reference too", "the bosses have to be different in characteristics like silvers gym bosses".
+
+| Slot id | Now | Look | Pose | Corner |
+|---|---|---|---|---|
+| Benny | SAM SULKY, The Quiet Bulk (5'10") | soft wide bulk, grey tank, pale skin | Relaxed | SamSulky |
+| Coral | ZAZZ, The Aesthetic Prince (5'7") | lean V-taper, neon teal tank, glowing pink cuffs, long hair, pink aura | AbsAndThigh | Zazz |
+| Dante | CHRIS BUMSTEED, The Classic (5'9") | classic tiny waist, black set + gold belt/wraps, slick black hair, gold aura | FrontLatSpread | arena |
+| Hank | ARNIE STRONGEGGER, The Golden Oak (5'10") | Golden Era chest/arms, retro orange tank, red-white wristbands | FrontDoubleBiceps | ArnieStrongegger |
+| Magnus | JAY CUTTER, The Quad Stomper (5'7") | mass with huge legs, blue tank, knee sleeves, blue aura | BackDoubleBiceps | arena |
+| Onyx | RONNIE COLDMAN, The Mass Monarch (5'11", final) | biggest everywhere, Christmas red tank, white belt/wraps, Santa hat, frosty aura + snow | MostMuscular | RonnieColdman |
+| Riley | MIKE O'HURN, friendly titan (daily workout) | red-black set, sleeves + straps | - | - |
+
+- Marcus (ambient) = TOM PLATTZ. Noodle Ned is unchanged. The ladder ★10 legends are KAI GREENLY, DORIAN GATES, FRANK ZAINE, BIG RAMEE and BARRY WHEELZ, so no story boss appears twice.
+- All boss lines were rewritten in our own words (no catchphrases). Cliffs and Dex lines now name the next parody.
+- Name lookups now use the slot id (ProgressClient, NextGoalClient, StoryService). Titles, onboarding, the intro speaker, "SAM IS TIRED!", "Sam gave up!", NameTags and the Riley prompt are updated.
+- Checks:
+  - compile check: 782 scripts, 0 failures;
+  - require check of Story, ArmLadder, Titles, Onboarding and Rivals;
+  - grep of player-facing strings: no old boss names left (analytics step names and save keys keep the ids on purpose).
+- **Not done:**
+  - **Studio save failed twice** ("Internal server error" from Roblox; the tutorial-audit session hit the same failure). The edits are in the open Team Create session; save again when Roblox recovers.
+  - No lineup screenshot (owner rule: no screenshots).
+  - The old story portraits (Config.UI) still show the old art; new ones wait until uploads are allowed again.
+- Owner to test: each boss's look and pose in Play; RONNIE's Santa hat fit; ZAZZ's glow cuffs; corner walks; Mike at the daily-workout spot.

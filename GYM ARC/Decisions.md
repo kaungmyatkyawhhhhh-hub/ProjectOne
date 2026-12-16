@@ -6482,3 +6482,30 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Reason:** owner, 16 Dec, after HUD round 4 (Gemini had asked for it): "the boosts in middle arent good ... it has to not bother mobile players". In the middle they crossed the character on phones and sat in the thumb area.
 - **Where:** `StarterPlayerScripts.ActiveBoostsClient` (`refresh`, `makeBadge`).
 - **Don't:** put boosts back in the bottom centre or over the character; don't make the phone badges wordy.
+
+## 16 Dec: the story bosses and Riley become sound-alike gym-bro parodies (each with his own look)
+- **Decision:** the six story slots keep their ids, gates, coins and gains (saves read beatBenny...beatOnyx), but the characters are parodies:
+  - Benny = SAM SULKY, "The Quiet Bulk";
+  - Coral = ZAZZ, "The Aesthetic Prince";
+  - Dante = CHRIS BUMSTEED, "The Classic";
+  - Hank = ARNIE STRONGEGGER, "The Golden Oak";
+  - Magnus = JAY CUTTER, "The Quad Stomper";
+  - Onyx = RONNIE COLDMAN, "The Mass Monarch" (the final boss).
+
+  Riley (the daily-workout helper) is MIKE O'HURN, the friendly titan. The ambient Marcus is TOM PLATTZ. Noodle Ned stays original. The arm-ladder ★10 legends no longer repeat story bosses: KAI GREENLY, DORIAN GATES, FRANK ZAINE, BIG RAMEE and BARRY WHEELZ (same save ids).
+- **Reason:** owner, 16 Dec: "U havent done the boss reference changes to like zazz and stuff… The bosses are still benny, coral, dante, hank, magnus, marcus, noodlened, onyx, riley"; "no one knows what is riley, riley should be changed to a reference too"; "the bosses have to be different in characteristics like silvers gym bosses".
+- **Rules:**
+  - names are spelled differently and are clearly jokes;
+  - no real faces, photos or catchphrases (all lines are our own);
+  - tank + shorts, never shirtless;
+  - all under 6'0";
+  - each has his own muscle mix, skin, hair, tank colour, gear, soft aura, signature pose and corner.
+- **Where:**
+  - `Shared.Config.Story`;
+  - `GymGoerService` (the PARODY looks, bossAura, cornerStand, the Riley build);
+  - `Config.ArmLadder`, Titles, Onboarding, IntroCutscene, NPC NameTags;
+  - backup in `ServerStorage.ParodyBosses_Before16Dec`.
+- **Don't:**
+  - rename the slot ids (saves);
+  - use a real person's photo, face or trademarked line;
+  - put two characters with the same name in the game.
