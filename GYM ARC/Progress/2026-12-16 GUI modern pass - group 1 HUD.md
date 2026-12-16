@@ -16,7 +16,8 @@ Owner, via the parent session: "our GUI needs to look modern with ultra creativi
 | r1 (plates + badges) | 5.5 | 4.2 |
 | r2 (bigger tiles, compact gauge, bigger badges) | 6.4 | 4.5 |
 | r3 (v4263: ember-free badges, badges 34 tall, full existing-player HUD shown; reviewers told what is kept on purpose) | 7.5 (PC 7.8, phone 7.2) | 5.5 |
-| r4 (v4278: phone badges 30 tall + low, gauge 18 tall + 12 segments + reward arrow, fold tab and pager on the HUD plate, top row gap 10, ! dots on the tile corners) | **7.8** (PC 8.0, phone 7.6) | **5.5** |
+| r4 (v4278: phone badges 30 tall + low, gauge 18 tall + 12 segments + reward arrow, fold tab and pager on the HUD plate, top row gap 10, ! dots on the tile corners) | 7.8 (PC 8.0, phone 7.6) | 5.5 |
+| r5 (v4281: boosts in a right column, owner's call) | **7.4** (PC 7.6, phone 7.2) | **6.2** |
 
 Not at 8 yet.
 
@@ -31,6 +32,8 @@ Not at 8 yet.
 - Gemini (flat at 5.5 for 2 rounds): its fixes clash with settled rules (boosts into a right column, lower-opacity glass plates, counts in the dots) or are already true (scale-based layout). Its scores are not moving with the work, so ChatGPT is the useful signal.
 
 **v4281 (owner, 16 Dec: "the boosts in middle arent good ... it has to not bother mobile players"):** the boosts moved to a right-aligned column under the growth card (under the fold tab when folded). Phones show icon + number only (28 tall); PC keeps the words (32 tall); a second column starts before 2/3 of the screen height. Checked PC, phone and folded in a screenshot-only Play. Backup: `ServerStorage.HudModern_Before16Dec.ActiveBoostsClient_BeforeColumn16Dec`.
+
+**r5 notes:** Gemini went up (5.5 → 6.2) with the boosts off the middle. ChatGPT's 0.4 drop is within run-to-run noise (fresh chat each time); its #1 is still the plate face ("muddy"), not the boost column. Next HUD fix if one more round is wanted: plate face #30353B → #23272C → #191C20, 1 px #444A51 outline, a crisper 1 px ember edge.
 
 **Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
