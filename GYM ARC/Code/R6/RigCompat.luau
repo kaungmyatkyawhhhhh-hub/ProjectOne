@@ -22,6 +22,13 @@ local R6_PART = {
 }
 RigCompat.R6Part = R6_PART
 
+-- the game's chosen rig (Shared.Config.Rig: "R15" until the flip, then "R6"); for code that BUILDS a rig
+local okRig, configRig = pcall(function() return require(script.Parent:WaitForChild("Config"):WaitForChild("Rig", 5)) end)
+RigCompat.Rig = if okRig and (configRig == "R6" or configRig == "R15") then configRig else "R15"
+function RigCompat.RigType(): Enum.HumanoidRigType
+	return if RigCompat.Rig == "R6" then Enum.HumanoidRigType.R6 else Enum.HumanoidRigType.R15
+end
+
 function RigCompat.IsR6(character): boolean
 	local h = character and character:FindFirstChildOfClass("Humanoid")
 	return h ~= nil and h.RigType == Enum.HumanoidRigType.R6
