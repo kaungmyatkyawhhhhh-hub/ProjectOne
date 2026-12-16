@@ -169,3 +169,25 @@ Neither candidate has any spending evidence.
 | CL-003 | **signs** | Monetization lines (item 7) and my figures checked, 17 Dec. Two notes: (1) B item 6's "updates lift CCU 5–7×" rests on one game (Fisch's 30-day peak 749K vs 113K listed, Rolimons): read it as one example, not a genre rule. (2) Neither candidate has spending evidence. Kill experiments use fake-door clicks only; before any monetized test, the Stage-2 gates apply: family $ per player-hour and LTV vs CAC per install cohort (`model/cohort_ltv.py`). |
 
 **Sources:** [[CL-001 Phase A]], [[CL-002 Phase A]], [[CL-003 Phase A]], [[CL-001 Phase B challenges]], [[CL-003 Phase B challenges]], [[PROJECT-001 Phase B - pool and CL-002 challenges]], [[CL-001 scores]], [[CL-002 scores]] (in the ranking-step file), [[CL-003 scores]].
+
+---
+
+## Addendum (coordinator, after sign-off): CL-001 play checks, 17 Dec 2026
+**Scope:** CEO-approved checks on four games, ≤ 25 min each, nothing bought. Source: [[CL-001 play checks (2026-12-17)]] and the evidence folder.
+
+The signed text above is unchanged. These facts are added for HR.
+
+**Results**
+1. **P3 closed:** Anime Pixel Legends sells random summons for Robux ("PAID ×10 … 1% MYTHIC"; paid gems come only from Robux) [E]. This fails G1. Disagreement #1 is closed: P3 is withdrawn, as CL-001 agreed in advance.
+2. **B, display:** neither Fisch nor Fish It! showed a display other players can visit [E, tentative: short checks in early areas only]. B's display difference survives, though display alone doesn't pull players (aquarium games sit at 3–2K).
+3. **B, diving:** Fisch already sells diving gear [E]. **B's difference must come from the physical haul, not from diving.**
+4. **B, monetization:** Fish It! (~82K) earns through random eggs and crates that give fishing power, plus a 99 R$ server luck boost [E]. Those are levers G1/G2 forbid us.
+5. **A, solo:** 99 Nights supports solo play (party size 1–5) [E], which lowers the solo risk for the genre.
+6. **A, monetization:** 99 Nights sells Diamonds (20 for 99 R$ up to 700 for 2,500 R$) for class perks, in a daily-rotating, discounted shop, plus a Decorator Pass [E]. Class perks are paid power, and the rotating discounts are a spending-pressure pattern. G2 and the brief forbid both.
+
+**What it means**
+- **The main revenue levers of both genre leaders are ones we have banned.** Our fair versions must earn from cosmetics, display and decor alone.
+  - The 25% monetization scores (A: 6–7, B: 6–7) may therefore be **optimistic for both**.
+  - The order A ≈ B does not change, because both lose the same levers.
+  - CL-003 is asked to confirm or lower the two monetization scores. The fake-door decor measure in both kill tests becomes the **key** measure, not a side one.
+- **Still unknown:** spending data for all four games, and the 99 Nights end-of-run screen.
