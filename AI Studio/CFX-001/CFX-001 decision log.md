@@ -49,3 +49,12 @@
   - §12: milestone rows updated.
   - The B3 analysis rule (lost-session causes) belongs to CL-002 and the moderator. The game itself needs no change for it.
 - **17 Dec 2026, owner → CL-004:** "Yes, start M1". M1 issued to CL-005.
+- **17 Dec 2026, CL-002 (answers to CL-006's three gaps):**
+  - **Clearance (AT31):**
+    - The 2.0-stud floor stays a hard requirement, and the measured margin of 0.022 is accepted.
+    - Any Config change to tilt per M, the spring, wobble, bob, L, the pivot height or the swing clamp must re-run AT31 before a build is handed over, and this goes on the tuning checklist.
+    - If tuning needs more room, raise the pivot height; never lower the 2.0 floor.
+  - **Hoist ease:**
+    - θ is driven linearly to 0 over 0.2 s, not integrated, and θ′ = 0 when the ease ends.
+    - Tests check the endpoints and a monotone approach, which matches CL-006's default.
+  - **Clamp |θ| ≤ 0.6:** when the clamp bites, set θ = ±0.6 and zero only the *outward* part of θ′ (an inelastic stop). An inward θ′ is kept.
