@@ -438,3 +438,17 @@ Blind ChatGPT max-stage 6.4 -> 7.2, progression ~8.2 (`GYM ARC/Art/BodyMid/sdf/b
 - **Blender bake with foreign objects in the file:** rename same-name objects `__held` during export and restore them after; strip `.001` suffixes when naming parts. Switch the window scene to the body scene first ("ViewLayer does not contain object").
 - **ChatGPT upload limit** (~8 images per round, a few rounds) locks uploads for hours: merge the 6 Silver's refs into one sheet (`REFS6.jpg`) and our front+back into one image, so a rating costs 2 uploads.
 - **R15 vs R6:** stayed R15 (Gym League/Powerlifters use R15; the muscle mesh needs the extra joints). Decided with the peer session, 16 Dec.
+
+## Lessons 16 Dec 2026 (later): GYM ARC switches to R6; the "pads" method replaces the 3D lump SDF
+- Owner: "ok lets do r6". The "stay R15" line above is outdated. R6 bodies are 5 whole boxes: Torso 2x2x1, arms and legs 1x2x1. No elbow or knee splits.
+- Owner on Silver's: "irregular shapes that look rough and they dont stick out ... like muscle flaps put on a body"; "shaped like inflated cushions / padding ... realistic, study human muscle anatomy". The v26-v30 superellipsoid lumps (best blind score 7.2) and ChatGPT's own v30 were all rejected as pills/blobs.
+- Method: `GYM ARC/Art/BodyMid/sdf/build_pads.py`.
+  - Each muscle is a 2D anatomical outline (ellipse/teardrop/cushion-rect with a wobbly edge) on a face of the R6 box.
+  - Overlapping pads are split by argmax, so touching pads press together with a crease.
+  - Each pad is inflated by a cushion profile from its 2D distance transform (round rim, gently domed top, low relief).
+  - The pads become slabs on the box SDF, then marching cubes.
+  - Growth: outline size .6 + .8g, thickness g^1.25 * (1 + .7g).
+- Gotchas:
+  - The voxel margin must exceed the thickest pad (.75), or holes punch through the pad peaks.
+  - Keep only each pad's largest connected piece, or specks appear.
+- Close-up arm references: `silvers_ref_live/my_captures/o1_1, o1_6, b1_15`. Those show the real pad shapes; the contact sheets are too small to read them.

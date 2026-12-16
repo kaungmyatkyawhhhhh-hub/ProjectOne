@@ -283,3 +283,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-15: roblox-custom-textures: tiled SurfaceAppearance on small props fails (low mip camo, TexturePack rate limit); bake an atlas instead (vault copy only; re-upload the plugin)
 - 2026-12-16: roblox-3d-model-from-sheet: v23 'muscle suit' fixes (neutral bake + client SkinTint, rounded limb base, wrist/ankle taper, hip plug, baked shorts end at the knee, SmoothPlastic outfit, one-stage Play test first) (vault copy only; re-upload the plugin)
 - 2026-12-16: roblox-3d-model-from-sheet: v26 Silver's 1:1 lessons (paintover numbers, tip CAP clamp, leg columns, roughness mask by brightness, KitRef rename-hold, merge refs to save ChatGPT uploads, stay R15) (vault copy only; re-upload the plugin)
+- 2026-12-16: roblox-3d-model-from-sheet: GYM ARC R6 + 'pads' muscle method (owner: muscles are cushion pads/flaps, not blobs)
