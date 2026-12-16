@@ -31,14 +31,11 @@ def pad(part, face, cu, cz, rx, ry, h, rot=0, taper=0, p=2.2, mir=False, m='', g
 T, A, L = 'Torso', 'ArmR', 'LegR'
 # Layout from "2026-12-16 Muscle anatomy for R6 pads.md": max-stage sizes; teardrops taper into bare tendon areas.
 # torso front
-pad(T, 'F', .52, 3.60, .48, .35, .32, rot=10, taper=.2, p=2.6, mir=True, m='Chest', g1=.7)
-pad(T, 'F', .54, 3.86, .44, .12, .28, rot=8, p=2.4, mir=True, m='Chest', g0=.7)          # clavicular head
-pad(T, 'F', .50, 3.58, .46, .19, .33, rot=6, p=2.6, mir=True, m='Chest', g0=.7)          # sternal head
-pad(T, 'F', .44, 3.32, .36, .10, .26, rot=-10, p=2.4, mir=True, m='Chest', g0=.7)        # lower (abdominal) head
-for z, h, rx, ry, tp in ((3.12, .14, .13, .12, 0), (2.86, .15, .155, .12, 0), (2.60, .15, .155, .12, 0), (2.37, .12, .15, .13, .5)):
-    pad(T, 'F', .205, z, rx, ry, h, p=3.2, taper=tp, mir=True, m='Abs')
-for z in (3.20, 3.06, 2.92):
-    pad(T, 'F', .78, z, .16, .055, .09, rot=30, mir=True, m='Obliques')
+pad(T, 'F', .51, 3.58, .48, .38, .36, rot=8, taper=.15, p=2.3, mir=True, m='Chest')   # one big dome per side (220 refs, frames 12/14)
+for z, h, rx, ry, tp in ((3.10, .24, .19, .13, 0), (2.85, .26, .20, .13, 0), (2.60, .26, .20, .13, 0), (2.35, .22, .19, .13, .3)):
+    pad(T, 'F', .23, z, rx, ry, h, p=2.5, taper=tp, mir=True, m='Abs')
+for z in (3.12, 2.90):
+    pad(T, 'F', .80, z, .17, .10, .12, rot=20, mir=True, m='Obliques')                  # stacked side-of-chest pads (refs 12/14)
 pad(T, 'F', .82, 2.50, .18, .25, .15, taper=-.2, mir=True, m='Obliques', g1=.7)
 pad(T, 'F', .82, 2.64, .17, .12, .15, rot=-15, mir=True, m='Obliques', g0=.7)
 pad(T, 'F', .80, 2.36, .18, .12, .15, rot=-20, mir=True, m='Obliques', g0=.7)
@@ -158,16 +155,17 @@ def face_map(part, face, g):
             if len(sel) < (.05 * RES) ** 2: continue
             m2[sel[:, 0], sel[:, 1]] = True
             d = ndimage.distance_transform_edt(m2) / RES
-            dmax = d.max(); rim = min(float(os.environ.get('RIM', '.075')) if k == 1 else .13, dmax)
+            dmax = d.max(); rim = min((.05 if q['m'] == 'Abs' else float(os.environ.get('RIM', '.09'))) if k == 1 else .13, dmax)
             t = np.clip(d / rim, 0, 1)
             var = 1 + (.15 * np.sin(7.3 * j + q['ph'][1]) if k > 1 else 0)
-            DOME = float(os.environ.get('DOME', '1.0')); big = np.clip(.45 + 2.4 * dmax, .7, 1.6)   # bigger bellies stand taller
+            DOME = float(os.environ.get('DOME', '.3')) + .6 * np.clip((dmax - .08) / .2, 0, 1);   # big muscles dome round, small ones (abs) are flat-top pillows
+            big = np.clip(.45 + 2.4 * dmax, .7, 1.6)   # bigger bellies stand taller
             h = q['h'] * hg * var * big * np.sqrt(1 - (1 - t) ** 2) * ((1 - DOME) + DOME * np.clip(d / dmax, 0, 1) ** .5)
             h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
             # aesthetic V-taper: wide side delts + upper lats, tight small waist
             h *= {'Shoulders': 1.25, 'Lats': 1.2, 'Obliques': .55, 'Abs': 1.1}.get(q['m'], 1.0)
             # ripped: fine fibre grooves (striations) on delts, chest, triceps, quads at high stages
-            STR = float(os.environ.get('STR', '1.0')) * max(0.0, (g - .6) / .4)
+            STR = float(os.environ.get('STR', '0')) * max(0.0, (g - .6) / .4)
             if STR > 0 and face != 'T' and q['m'] in ('Shoulders', 'Chest', 'Triceps', 'Quads'):
                 along = yn if q['m'] == 'Chest' else x / max(rx.max(), 1e-3)          # pec fibres run to the armpit; others run lengthwise
                 h *= 1 - .22 * STR * (.5 + .5 * np.cos(np.pi * 9 * along + q['ph'][2])) ** 10 * np.clip(d / dmax * 3, 0, 1)
@@ -181,7 +179,7 @@ def face_map(part, face, g):
 
 def build(part, g):
     lo, hi = np.array(BOX[part][0], float), np.array(BOX[part][1], float)
-    pad_ = .75 * HS + 4 * VOX
+    pad_ = 1.1 + 4 * VOX                                         # must exceed the tallest pad + roll, or peaks get clipped into holes
     ax_ = [np.arange(lo[i] - pad_, hi[i] + pad_ + VOX, VOX) for i in range(3)]
     X, Y, Z = np.meshgrid(*ax_, indexing='ij'); P = np.stack([X, Y, Z])
     c = (lo + hi) / 2; e = (hi - lo) / 2
@@ -194,13 +192,27 @@ def build(part, g):
         if ax == 2: U_, V_ = P[0], P[1]; ru, rv = (0, 1)
         else: U_, V_ = (P[1] if ax == 0 else P[0]), P[2]; ru, rv = ((1 if ax == 0 else 0), 2)
         hu = ndimage.map_coordinates(H, [(U_ - u0) * RES, (V_ - v0) * RES], order=1, mode='nearest')
-        rect = np.maximum(np.abs(U_ - c[ru]) - e[ru], np.abs(V_ - c[rv]) - e[rv])
-        rect = rect - float(os.environ.get('WRAP', '.9')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))   # pads roll over the box edge (quarter round)
+        ext = (0.0 if face == 'T' else 1.0) * float(os.environ.get('WRAP', '.9')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))
+        rect = np.maximum(np.abs(U_ - c[ru]) - e[ru] - ext, np.abs(V_ - c[rv]) - e[rv])   # pads roll sideways over edges, never up over the top (that left pockets)
         slab = np.maximum(np.maximum(t - hu, -t), rect)
         D = np.minimum(D, slab)
     D = ndimage.gaussian_filter(D, float(os.environ.get('SMOOTH', '1.7')))
     v, f, n, _ = measure.marching_cubes(D, 0, spacing=(VOX, VOX, VOX))
     v += np.array([a[0] for a in ax_])
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e_ = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    n_, lab_ = connected_components(coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(len(v), len(v))), directed=False)
+    if n_ > 1:                                                    # keep the main surface only: tiny islands render as specks
+        cnt_ = np.bincount(lab_); keep = cnt_[lab_] > .01 * len(v)   # drop only tiny specks
+        f = f[keep[f[:, 0]]]; remap = -np.ones(len(v), int); remap[keep] = np.arange(keep.sum()); v = v[keep]; f = remap[f]
+    from scipy.sparse import csr_matrix                          # Taubin smoothing (no shrink) removes MC specks
+    e2 = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]], f[:, [1, 0]], f[:, [2, 1]], f[:, [0, 2]]])
+    Wm = csr_matrix((np.ones(len(e2)), (e2[:, 0], e2[:, 1])), shape=(len(v), len(v))); Wm.data[:] = 1
+    deg = np.asarray(Wm.sum(1)).ravel(); deg[deg == 0] = 1
+    for _ in range(int(os.environ.get('TAUBIN', '6'))):
+        for lam in (.5, -.53):
+            v = v + lam * (Wm @ v / deg[:, None] - v)
     return v, f
 
 def mirror(v, f):
