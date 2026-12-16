@@ -65,3 +65,22 @@ Studio's save to Roblox fails with "Internal server error" (twice, Team Create).
 - Streaming: the street and the doors are in when the walk starts (TitleFly.Prepare asks while loading).
 - The black cut into the HUD feels quick, and the tutorial / popups come after it as before.
 - Phone: the logo, spaced LOADING and Play sizes; Skip clears the safe area.
+
+## 17 Dec: logo v2 (owner: "we can change our logo style, game is in beta")
+- **Why:** the v1 chrome logo read as "a stock Photoshop chrome bevel with a hard horizon-line reflection" (3/10).
+- **New:** `logo_v2.py`, the owner's letterforms in brushed steel + red: one key light top-left, a narrow flat chamfer, no horizon band, a 1-px top edge. ARC is #E0201B with a #8A0F0C shaded chamfer.
+- **Assets:** 85823692034846 (logo), 133936904931895 (shine mask). Both Approved, group 33151111.
+- **Blind 4-way pick:**
+  | Option | Score |
+  |---|---|
+  | steel on the owner's letters | **7/10** |
+  | steel on Bahnschrift Condensed | 6/10 ("spidery on a phone") |
+  | flat white/red | 4/10 ("Canva") |
+  | v1 chrome | 3/10 |
+  - Its fixes are in (`v2/A2_owner_metal.png`).
+- **In Studio:**
+  - LoadingScreen uses the new ids.
+  - TitleFly.HidePaths also hides `Gym.StarterGym.Feature_Leaderboards` (its top edge drew a stray grey line off "ARC", flagged twice).
+- **Final blind review of the screens:** 7 / 6 / 6.5. The reviewer now calls the logo itself "premium and cinematic". What's left is the hall behind the title (ceiling lights, the red FREE WEIGHTS sign) and a request for a heavier PLAY.
+- **Screens:** `v2/edit_loading_v2.jpg`, `v2/edit_hold_v2.jpg`.
+- **Still not saved:** save to Roblox fails 3 more times (Internal server error, Team Create).
