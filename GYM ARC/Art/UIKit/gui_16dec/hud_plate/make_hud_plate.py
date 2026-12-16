@@ -72,6 +72,10 @@ w_right = np.clip(1 - d_right / FADE, 0, 1)
 ember_w = np.maximum(w_bottom * (yy > H / 2), w_right * (xx > W / 2))
 ember_w = np.where((xx > W / 2) & (yy > H / 2) & (xx + yy > bx + by - CH - 1), 1, ember_w)
 ember_w = ember_w ** 0.8
+import os
+PLAIN = os.environ.get('PLAIN') == '1'  # passive cards: no ember (round 2 review: ember only on tappable plates)
+if PLAIN:
+    ember_w = ember_w * 0
 
 # outline band = shape minus shape inset by 5 px (1.25 px in game)
 in5 = shape_mask(5)
@@ -102,7 +106,7 @@ lip = ((yy > H - M - 17) & (yy <= H - M - 5)).astype(np.float32) * in5
 over(trim, hexc("#08090B"), lip * 0.75 * (1 - ember_w * 0.6))
 
 img = Image.fromarray((np.clip(trim, 0, 1) * 255).astype(np.uint8), "RGBA")
-img.save(OUT / "hud_plate_trim.png")
+img.save(OUT / ("hud_plate_trim_plain.png" if PLAIN else "hud_plate_trim.png"))
 
 # 9-slice check: between the corner slices nothing changes along the edge
 t = np.asarray(img).astype(np.int16)
@@ -163,5 +167,5 @@ for w, h, sc in ((60, 46, 0.2), (188, 48, 0.2), (130, 26, 0.12), (112, 30, 0.14)
     lay.alpha_composite(nine(img, big_w, big_h, sc))
     bg.alpha_composite(lay, (x, 80))
     x += big_w * 4 + 30
-bg.save(OUT / "preview.png")
+bg.save(OUT / ("preview_plain.png" if PLAIN else "preview.png"))
 print("preview saved")
