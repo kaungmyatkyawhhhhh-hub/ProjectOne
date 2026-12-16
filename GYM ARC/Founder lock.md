@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages height ladder (planner: drawn studs = readout, 1 ft = 1.032; bosses <6'0, Dex + North Star 6'0, players 5'0-6'6; BodyStagesR15 BodyScale, NPC heights; Play checks; ~40 min) | Since: 2026-12-18 22:10 UTC | Status: DONE (saved v4325), lock free
 Holder: gui-modern / growth card rebuild (owner: "Growth card is bad"; ChatGPT target: icon, barbell gauge, buttons inside; screenshot-only Play on temp data; ~40 min) | Since: 2026-12-18 21:52 UTC | Status: DONE (growth card rebuilt: 3D icon, barbell gauge, kit buttons inside; saved v4321-4323; Test* cleared, Studio in Edit) | lock free
 Holder: body-ai-stages 5'0" = stock Robloxian (owner: 5'0 player smaller than default Robloxian 2.0; BodyService / BodyStagesR15 / height ladder; Play checks; ~30 min) | Since: 2026-12-18 00:50 UTC | Status: DONE (GS0-8 BodyScale removed; Team Create live), lock free
 Holder: body-ai-stages Robloxian hands (owner: hands still messed up, "supposed to have the robloxian 2.0's hand"; BodyStagesR15 hands + Bare; Play check; ~20 min) | Since: 2026-12-18 00:20 UTC | Status: DONE (Robloxian hands, saved v4319), lock free
