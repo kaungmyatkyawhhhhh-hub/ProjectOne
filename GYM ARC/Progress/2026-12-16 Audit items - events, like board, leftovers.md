@@ -19,3 +19,10 @@ From `2026-12-16 Full detail audit.md` (planning session).
 4. **Leftover scripts**: NpcSantaHats, GoldenEraVisit and GemMineVisit were moved to `ServerStorage.Removed_16Dec_Leftovers`, disabled (this is the backup).
 
 Not done: the Xmas_Enabled key in Creator Hub Configs needs the owner. Not Play-tested (Edit checks only, everything compiles).
+
+**Update (v4230, money session's asks):**
+- The like count's main source is now the Creator Hub Configs key `LikeGoal_Current` (number, added to LiveConfig.Defaults, read from `Live_LikeGoal_Current`), so the owner can set it by hand.
+- roproxy is optional: polled at most every 5 min, only while that key is unset, and a failure keeps the last value.
+- The goal is always `Config.Codes.LikeGoal.likes`.
+- When the count is unknown, the board shows only "NEXT CODE AT <goal> LIKES" (no 0/goal, no bar).
+- The events above were removed later the same day (v4229, see Decisions.md).
