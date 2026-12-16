@@ -77,3 +77,8 @@ Owner: "U havent done the boss reference changes to like zazz and stuff…", "ri
   - No lineup screenshot (owner rule: no screenshots).
   - The old story portraits (Config.UI) still show the old art; new ones wait until uploads are allowed again.
 - Owner to test: each boss's look and pose in Play; RONNIE's Santa hat fit; ZAZZ's glow cuffs; corner walks; Mike at the daily-workout spot.
+
+### Hotfix 17 Dec
+- poseNow read AESTHETIC_GIANTS before it was declared, so every regular's pose errored in Play (body-stages session report). It now reads `GymGoerService.Looks`.
+- Owner rule: the head is the same size at every height. makeGiant now passes HeadScale 1, with no HeadScaleFor and no headBoost.
+- Studio save is still failing (Roblox internal server error). The fix is in the Team Create session only.
