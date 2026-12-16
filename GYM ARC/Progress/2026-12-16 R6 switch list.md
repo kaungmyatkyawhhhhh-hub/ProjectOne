@@ -93,7 +93,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
 | Ranks | local_584a106a | yes (in v4194) |
 | Map | local_ddc25762 | **yes** (v4198: GymGoerService R6 rebuild, StandV6 poseR6, NorthStarMannequinR6 + NorthStarRigSwap) |
-| Onboarding | local_10dccb89 | no |
+| Onboarding | local_10dccb89 | **yes** (v4202) |
 | Auras | local_8192b071 | **yes** (v4197: R6 fallbacks; see Auras note below) |
 | Money | local_bfb7ca03 | **yes** (v4199: LimitedShop, PumpShopService, RollCinematic) |
 
@@ -142,3 +142,13 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
   - an arm table, a ladder NPC and a court match (arm ladder, v4200).
 - **R15 to R6 joint tip (arm ladder):** convert a Transform with q * R * q:Inverse(), q = R6 motor C0.Rotation (not q:Inverse() * R * q).
 - **Muscles on R6 bodies, the mannequin and NPCs:** mine (the pads bodies, still in progress).
+
+## Onboarding R6 (v4202, 16 Dec)
+Works by each body's own Humanoid.RigType, so R15 runs exactly as before until the flip. Trainer / Coach Dex / Benny rigs come from NpcService.Build, which already builds R6 behind Config.Rig.
+- **Shared.PoseApply:** R6 joints (new `PoseApply.Target`). Shoulder = shoulder + half elbow; hip = hip + half knee, less the waist; RootJoint = the waist. This is the inventory session's planned "PoseApply R6 fold", done here (they were told).
+- **Shared.TrainerMotion:** R6 goes through RigCompat.ApplyR6 when idle and ApplyR6Upper when walking. Tested in Edit on an R6 rig: crossed / clipboard / hips / guard stances and a wave while walking.
+- **Posing:** CoachDexClient (lean / point / nod via ApplyR6). TrainerFollowClient: jabs, PoseData flexes via PoseApply.Target, R6 walk / idle / run (AnimIds.For), stand height from the soles (R6 HipHeight is 0).
+- **Cutscenes:** IntroCutscene, FutureYouIntro, TrainerStories, StoryClient use AnimIds.For for walk / idle; sit drops and floor heights use the leg length on R6; feet are planted with the R6 legs; the Future You bar follows the R6 grip points.
+- **Part lookups:** TrainerAura, CoachPortrait, TrainerPortrait, TutorialTapsClient and TrainerService props use RigCompat.Part (hand props sit at the bottom of the R6 arm).
+- **TrainerService paint and marble:** cover Torso / arms / legs (sleeves only when long).
+- **Not R6-ready, left as is:** trainer emote animations (Clap etc.) are R15 ids and won't play on R6; the code poses still work. Backup: ServerStorage.Backup_16Dec_R6_Onboarding. Not Play-tested.
