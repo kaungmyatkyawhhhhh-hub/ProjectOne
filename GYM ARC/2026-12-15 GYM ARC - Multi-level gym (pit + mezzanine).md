@@ -285,3 +285,22 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
 - Backups: `Backup_Levels15Dec.<name>_preNoFade16Dec` for all four scripts.
 - Play check: no new errors.
 - Trade-off: with the fades off, a lamp, machine post or ornament can now sit in front of the camera.
+
+## 16 Dec - R6 switch, map rows ready (saved v4198)
+- Owner: "ok lets do r6". Map rows from `Progress/2026-12-16 R6 switch list.md`: gym-goers, mannequin, stands.
+- Everything sits behind `Config.Rig`. It is read as a `Config.Rig` ModuleScript (a string, or a table with `.Rig`), a StringValue, or a `Rig` attribute on the Config folder; missing = "R15". Nothing is flipped.
+- **GymGoerService:**
+  - `toR6()` runs at Start when Rig is "R6": every R15 `GymNpc` / `Coach` is rebuilt from its own HumanoidDescription as an R6 rig, with clothes, accessories, attributes, tags, prompts and name tags copied, root and soles kept;
+  - paint tables know Torso / Left Arm / Right Leg (legs take the shorts colour);
+  - soles fall back to Left/Right Leg;
+  - CanCollide keeps Torso.
+- **StandV6Client:** an R6 power-up pose (`poseR6`). The body-frame degrees are turned into each R6 joint's C0 frame: right arm up and out, left arm low, the right hip forward, breathing, and the beat throws both arms wide.
+- **NorthStarFX** and **PolarisCompass** already fall back to Right Arm / Torso; no change.
+- **Mannequin:** `ServerStorage.R6Ready.NorthStarMannequinR6` (stock R6 scaled x1.91 to the same 9.55 studs, same attributes and tags). The Script `ServerScriptService.NorthStarRigSwap` swaps it in at server start when Rig is "R6".
+- Test (Rig attribute set to R6 for one Play, then removed):
+  - 30/30 NPCs R6;
+  - Dex 7.33 studs tall, feet on the floor at his spot;
+  - the mannequin is R6, poses and wears the gauntlets;
+  - no related errors on server or client.
+- Not mine, and still R15 on R6: gym-goer animation tracks (ambience row) and NpcService.ApplyBody (ranks row). Muscles on R6 bodies belong to the body-stages session.
+- Backups: `Backup_Levels15Dec.GymGoerService_preR6_16Dec`, `StandV6Client_preR6_16Dec`.
