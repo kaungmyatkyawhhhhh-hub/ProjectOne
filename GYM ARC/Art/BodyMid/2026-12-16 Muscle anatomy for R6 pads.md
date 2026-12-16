@@ -75,3 +75,11 @@ R6 boxes (studs, z up, front = -y):
 - drawingforall.net (arm muscles): https://www.drawingforall.net/?p=22612
 - Robert Marzullo, *Dynamic Anatomy for Artists: Muscles of the Leg* (Skillshare): https://www.skillshare.com/en/classes/dynamic-anatomy-for-artists-muscles-of-the-leg/293358509
 - LibreTexts, *Human Anatomy*, Anatomical Atlas (muscular system): https://med.libretexts.org/Bookshelves/Anatomy_and_Physiology/Human_Anatomy_(Lange_et_al.)/09%3A_Muscular_System/9.08%3A_Anatomical_Atlas_-_Muscular_System
+
+## Aesthetic + ripped (owner, 16 Dec: "we're trying to be aesthetic and ripped")
+- **Aesthetic = V-taper:** shoulders about 1.6x the waist (the classic Reeves/Zane look). The lateral delts and upper lats make the width. The waist stays small and tight; abs defined, obliques NOT thick.
+  - build_pads: Shoulders x1.25, Lats x1.2, Obliques x.55, Abs x1.1.
+- **Ripped = conditioning:** dense full muscles with deep, crisp separations ("tie-ins") between them, plus striations; a soft, watery look loses.
+  - build_pads: RIM .075 (sharper creases) and fibre grooves on delts, chest, triceps and quads from g .6. Pec fibres run to the armpit; the others run lengthwise. No grooves on top faces.
+- **3D, not 2D:** bellies dome to their centre (DOME .75), big bellies stand taller, and pads roll over the box edges (quarter round, WRAP .6). Box corners still peek out (CORNER .16).
+- Sources: coachweb golden-ratio body https://www.coachweb.com/exercises/3329/golden-ratio-body-how-create-classic-physique ; biologyinsights aesthetic physique https://biologyinsights.com/what-makes-an-aesthetic-physique/ ; BarBend how bodybuilding is judged https://barbend.com/how-bodybuilding-is-judged ; Fitness Volt open bodybuilding judging https://fitnessvolt.com/how-open-bodybuilding-competitions-judged/

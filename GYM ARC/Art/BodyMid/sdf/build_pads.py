@@ -156,12 +156,25 @@ def face_map(part, face, g):
             if len(sel) < (.05 * RES) ** 2: continue
             m2[sel[:, 0], sel[:, 1]] = True
             d = ndimage.distance_transform_edt(m2) / RES
-            dmax = d.max(); rim = min((.10 * sz + .03) if k == 1 else .13, dmax)
+            dmax = d.max(); rim = min(float(os.environ.get('RIM', '.075')) if k == 1 else .13, dmax)
             t = np.clip(d / rim, 0, 1)
             var = 1 + (.15 * np.sin(7.3 * j + q['ph'][1]) if k > 1 else 0)
-            h = q['h'] * hg * var * np.sqrt(1 - (1 - t) ** 2) * (.45 + .55 * np.clip(d / dmax, 0, 1) ** .6)
+            DOME = float(os.environ.get('DOME', '.75')); big = np.clip(.55 + 1.8 * dmax, .7, 1.45)   # bigger bellies stand taller
+            h = q['h'] * hg * var * big * np.sqrt(1 - (1 - t) ** 2) * ((1 - DOME) + DOME * np.clip(d / dmax, 0, 1) ** .5)
             h *= 1 + .06 * np.sin(4 * x / max(rx.max(), 1e-3) + q['ph'][3]) * np.sin(3 * yn + q['ph'][0])
+            # aesthetic V-taper: wide side delts + upper lats, tight small waist
+            h *= {'Shoulders': 1.25, 'Lats': 1.2, 'Obliques': .55, 'Abs': 1.1}.get(q['m'], 1.0)
+            # ripped: fine fibre grooves (striations) on delts, chest, triceps, quads at high stages
+            STR = float(os.environ.get('STR', '1.0')) * max(0.0, (g - .6) / .4)
+            if STR > 0 and face != 'T' and q['m'] in ('Shoulders', 'Chest', 'Triceps', 'Quads'):
+                along = yn if q['m'] == 'Chest' else x / max(rx.max(), 1e-3)          # pec fibres run to the armpit; others run lengthwise
+                h *= 1 - .22 * STR * (.5 + .5 * np.cos(np.pi * 9 * along + q['ph'][2])) ** 10 * np.clip(d / dmax * 3, 0, 1)
             H = np.maximum(H, h * m2)
+    # Silver's: pads reach and roll over the edges, but each box corner still peeks out a little
+    dcu = np.minimum(U - u0, u1 - U); dcv = np.minimum(V - v0, v1 - V)
+    CR = float(os.environ.get('CORNER', '.16'))
+    near = (dcu < CR) & (dcv < CR)
+    H *= np.where(near, np.clip(np.hypot(dcu, dcv) / CR, 0, 1) ** .8, 1.0)
     return (u0, v0, nu, nv), ndimage.gaussian_filter(H, .8)
 
 def build(part, g):
@@ -178,8 +191,9 @@ def build(part, g):
         t = sg * (P[ax] - c[ax]) - e[ax]
         if ax == 2: U_, V_ = P[0], P[1]; ru, rv = (0, 1)
         else: U_, V_ = (P[1] if ax == 0 else P[0]), P[2]; ru, rv = ((1 if ax == 0 else 0), 2)
-        hu = ndimage.map_coordinates(H, [(U_ - u0) * RES, (V_ - v0) * RES], order=1, mode='constant', cval=0)
+        hu = ndimage.map_coordinates(H, [(U_ - u0) * RES, (V_ - v0) * RES], order=1, mode='nearest')
         rect = np.maximum(np.abs(U_ - c[ru]) - e[ru], np.abs(V_ - c[rv]) - e[rv])
+        rect = rect - float(os.environ.get('WRAP', '.6')) * np.sqrt(np.maximum(hu ** 2 - np.maximum(t, 0) ** 2, 0))   # pads roll over the box edge (quarter round)
         slab = np.maximum(np.maximum(t - hu, -t), rect)
         D = np.minimum(D, slab)
     D = ndimage.gaussian_filter(D, 1.1)
