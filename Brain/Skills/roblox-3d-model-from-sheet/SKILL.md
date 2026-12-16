@@ -498,3 +498,14 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
     - PreloadAsync the meshes first: an un-cached ApplyMesh blocks, and a gym full of bodies timed the script out.
     - ANY SurfaceAppearance on a body part turns its classic clothes off at runtime. Normal maps go only on parts no Shirt/Pants covers.
     - Default shorts: about the top 20 px of each leg face in the 585x559 template = mid-thigh. Owner: 62 px "covering half of calves" was too long.
+
+## Lessons 17 Dec 2026 (GYM ARC body stages v7, owner drew the torso and legs over a screenshot)
+- **Detail under clothes must be geometry.** A SurfaceAppearance turns classic Shirt / Pants off on that part, so a covered torso can't use a normal map: carve the sternum, lower-pec line, six-pack rows, linea semilunaris, obliques and V-lines into the SDF itself. When the torso gets longer, spread the ab rows over the new length; otherwise the new part reads as blank.
+- **Move body parts with a warp, never a cut.** Moving the upper outer thighs down with a straight-wall trim read as "legs cut off". Remap vertex Y before voxelizing: the band stretches down to the new leg line and everything below it compresses to the ankle. Measure the crotch from the mesh every build, because leg changes move it.
+- **Keep the arms out of any body warp.** Find the arm at each height (the widest empty x gap), give arms weight 0, and force weight 1 below the crotch, or a false "arm" inside the leg leaves a crater.
+- **Arms hang straight like Robloxian 2.0.** Rotate them in about the shoulder by the measured angle, capped at about 9 degrees. The full 12 degrees sank the hands into the thighs.
+- **Smooth shading means welding the UV seams.** Vertices split at UV seams make every triangle show as a facet in Roblox: merge them by distance (1e-4) before export.
+- **Skin needs a RoughnessMap** (matte, about 0.78 with noise). Without one, the skin reads as plastic.
+- **Leg length per stage:** one leg-drop value over-stretches the small stages. Set it per stage (0 for small bodies).
+- **LowerTorso must be a full band at the leg line.** As a single voxel strip, it left a bare skin wedge at the crotch.
+- **NPCs dressed after their pieces are built keep stage SAs on covered parts** (they show bare torsos). Rebuild the pieces whenever the Shirt / Pants template changes.
