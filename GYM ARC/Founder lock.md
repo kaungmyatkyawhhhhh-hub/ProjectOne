@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: arm-ladder feel (match tension, win slam VFX, LOADLINE result card, fair loss line; new VFX.ArmFX, SocialClient arm part, ArmWrestleService result info; ~40 min) | Since: 2026-12-16 08:42 UTC | Status: WORKING
+Holder: arm-ladder feel (match tension, win slam VFX, LOADLINE result card, fair loss line; new VFX.ArmFX, SocialClient arm part, ArmWrestleService result info; ~40 min) | Since: 2026-12-16 08:42 UTC | Status: DONE (saved v4239; ArmFX, SocialClient, ArmWrestleService parse; card checked in Edit; not published)
 Holder: lifting rep feel (Config.Sounds Clank variants; ActiveRep good-timing hit; new Shared.VFX.LiftMoment PR/tier escalation; MachineClient set-done rack sound + calls; ~30 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4238: 4 clank variants, GOOD/PERFECT spark + clink, set-done rack, LiftMoment PR/tier ladder, LOADLINE EXP pops; compiles, halo previewed in Edit, not published | lock free
 Holder: tutorial-audit GROW moment (GrowthFX feel) | Since: 2026-12-16 | Status: DONE | saved v4237, 764 scripts compile, Edit-checked, not published
 Holder: ranks-alter-leftovers (audit items: StatsClient maxed goal, Alters board -> live, Hall of Fame entry without alters; Config.HallOfFame/Leaderboards, HallOfFameService/Client, StarTrackClient, LeaderboardService, StatsClient) | Since: 2026-12-16 06:25 UTC | Status: DONE | saved v4232, 777 scripts compile, Edit-checked, not published | lock free

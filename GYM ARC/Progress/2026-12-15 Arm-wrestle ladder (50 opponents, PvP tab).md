@@ -190,3 +190,20 @@ Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmWrestleService_beforePart5.
 - CourtService bots load AnimIds.For(humanoid) (R6 idle / walk on an R6 bot).
 - Nothing is tied to Config.Rig: both scripts read each character's own rig, so the flip needs nothing more from here. Backups: ServerStorage.ArmLadder_BeforeR6_16Dec.
 - Owner should test after the flip: sit at an arm table (lean, arm meets the opponent's hand, peg hand), a ladder NPC, and a court match.
+
+## Part 9: match feel (v4239, 16 Dec; owner via Replan: polish the core loop, no new features)
+New `ReplicatedStorage.Shared.VFX.ArmFX`, called from SocialClient's arm part.
+
+| Moment | How often | Effects | Length | Sound |
+|---|---|---|---|---|
+| Tension (live) | every match | camera leans in up to 1.4 studs as either hand nears the table (self-undoing CameraShake offset) | whole match | table creak (TruckCreak, >=0.55, every 1.7 s max), strain grunt (LiftGrunt, >=0.35, every 2.4 s max) |
+| Slam, tier 0 (rungs 1-10) | frequent | toon dust puff off the table (DrinkFX inked puff, chalk colour) | 0.7 s | ArmSlam thud (everyone) + small CourtCheer |
+| Slam, tier 1 (11-29, PvP) | common | + shake | 0.4 s | + full CourtCheer |
+| Slam, tier 2 (30+, ranked) | rare | + impact frame 0.07 s (desaturated, wrestlers as black silhouettes) | | RecordCheer |
+| Slam, tier 3 (legends, bosses, king) | rarest | + second impact frame, warm wash, title "Champion pinned" | 0.45 s | HofCheer |
+| Result card | every match | one LOADLINE window card: title, how it ended, reward in brass, first win / tier clear in green, Next up = next ladder rung (main stage for legends); one Continue (ember) | 6 s or Continue (0.6 s tap lock) | |
+| Loss | every loss | "Almost! You had them in the pin zone." / "Close: you were ahead for a moment." / "They were stronger this time." + Next step = the server's tip (weaker arm muscle / next boss / spurt); a crowd ooh on an almost | | CrowdOoh |
+
+- Throttles: Reduced Motion = no camera lean, no shake, no impact frame, the wash is a 0.1 s fade. One card at a time (the old ResultCard is closed; the loss tip no longer comes as a separate toast, it's on the card). Card is never wider than the screen.
+- Server: result info now carries `ladder.tip` on a loss and `ranked`. Backups: ServerStorage.ArmLadder_BeforeFeel_16Dec.
+- Checked: all parse; win and loss cards previewed in Edit (screenshots in this session). Not seen: the slam VFX and camera lean need a real match (Play) - owner should test a low rung, a rung 30+ and a legend, plus one loss.
