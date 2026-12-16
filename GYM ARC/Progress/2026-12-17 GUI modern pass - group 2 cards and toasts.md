@@ -8,7 +8,8 @@ Backups: `ServerStorage.GuiGroup2_Before17Dec` (ShowResultCard, ResultCard, Prog
 | Round | ChatGPT | Gemini |
 |---|---|---|
 | before | 4.5 (win 5.4, toast 4.0/3.5, growth 4.5) | 5.0 (win 6.5, toast 4.0, growth 4.5) |
-| r1 (unsaved) | 6.6 (win 7.3, toast 7.0/5.8, growth 6.4) | 4.8 (win 6.0, toast 4.5, growth 4.0) |
+| r1 (saved after the Team Create restart) | 6.6 (win 7.3, toast 7.0/5.8, growth 6.4) | 4.8 (win 6.0, toast 4.5, growth 4.0) |
+| r2 (v4291-4293) | 7.4 (win 7.7, toast 7.9, growth 7.1 PC / 6.8 phone) | 5.0 (win 5.5, toast 5.0, growth 4.5) |
 
 ## r1 (17 Dec)
 - **Toast:** own banner, top centre under the top bar (it sat ON the growth card in the right column, a real bug). HUD plate, 3D trophy, divider, bold Montserrat line + muted line, width from the words (240-440), 0.16 s slide + pop, quiet TopClaim("ResultToast", 2). Drops under the tutorial hint band when the band shows (Notify.BandBottom), added after the phone shot showed the overlap; not yet re-shot.
@@ -25,3 +26,17 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 ## Studio notes
 - save_place keeps failing ("Saving to Roblox failed", Team Create); the edits are live unsaved, like the HUD r6 edits.
 - Lock lesson: release the lock by matching MY line's text, never "line 5" (another session had put its line above mine).
+
+## r2 (17 Dec, v4291-4293)
+- Growth %: teal kept (KeepColor/KeepFont attributes; a theme pass had turned it white).
+- Fold tab and the card pager moved 4 px to sit flush on the card.
+- Win card: X 32 -> 40; the coin is the 3D coin image, the coin number gold #FFD579.
+- Toast: second line gold #FFD579 (Strong); never above y 58 (on phone BandBottom gave a tiny value and the toast sat on the top bar).
+- Bug I made and fixed in the same hold: KeepColor set on toastDetail before it existed (v4291 toast errored; fixed v4292).
+- Studio note: in a fresh Play the intro cutscene holds the camera Scriptable = a moment, so toasts correctly wait.
+
+## Round 3 list
+1. Fold buttons still read detached (both): dock them on the card's left edge as one strip, or put the fold inside the card.
+2. Win card: a dim backdrop (black ~40%) behind the modal; the X inside the card corner (12 px inset), not on the edge; a backing under the trophy (both suggest a badge plate).
+3. Growth card at 0%: the lit stub reads as "misleading" (ChatGPT). The owner's 6 Dec rule wants a stub so the bar never looks broken: keep, unless the owner says otherwise.
+4. Toast: a thin ember/gold accent so it reads as a win event (no coloured strip: an ember corner glint like the plate trim instead).
