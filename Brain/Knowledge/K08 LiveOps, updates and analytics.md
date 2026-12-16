@@ -28,3 +28,9 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Updates and live ops]], [[Pl
 ## Analytics routine (weekly, night shift on Mondays)
 - D1/D7, 5-minute retention, onboarding funnel (LogOnboardingFunnelStepEvent), session time, payer %, errors, crashes, per-item conversion, A/B halves via custom events with a field.
 - GYM ARC 9 Nov: a UI layout loop caused 110K errors/day after the fonts change: always check the Error Report after a publish.
+
+## AnalyticsService custom events: official limits (read 16 Dec 2026, docs last_updated 2026-12-15)
+- `LogCustomEvent(player, eventName, value?, customFields?)`. Server only, published games only (not the client, not Studio).
+- Custom field keys: only `Enum.AnalyticsCustomFieldKeys.CustomField01/02/03.Name`; other keys are ignored. Values must be strings.
+- Limits: up to 8,000 unique value combinations across the 3 fields per experience; up to 100 custom events per game. The docs give no rate-limit number and no over-limit behaviour, so stay far below the limits.
+- Keep detailed per-player telemetry in our own DataStore; AnalyticsService is only for low-cardinality aggregates.

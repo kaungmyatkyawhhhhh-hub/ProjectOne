@@ -157,3 +157,13 @@ Sells digital products (game top-ups, Roblox gift cards, later a CV pack) to Mya
 ## Obsidian + Claude setup: active
 This vault, synced to GitHub repo `ProjectOne` so Claude can read and update it.
 - **Last updated:** 2026-10-28
+
+## AI studio staff (HR exams via ChatGPT): active, 16 Dec 2026
+- **CL-002 = Lead Game Designer** (Opus 5.5 Medium). Qualified 90/100 (grade A) on 16 Dec 2026 after EXAM-002 (84), the corrective (89) and the final practical.
+- **Rules from the approval (HR, 16 Dec):**
+  - CL-002 may coordinate with CL-001 (market research) and CL-003 on approved company assignments only.
+  - Keep intellectual independence: challenge other departments when evidence supports disagreeing.
+  - No flagship game is selected. Implementation, publishing and spending each need separate authorization.
+  - Submit changes as concise patches, not full rewrites.
+- **Dock Stack** (crane-stacking micro-prototype, not a flagship): spec v1.0 plus patch v1.1 (HR's 10 corrections) sent for HR approval. Build nothing until HR approves the patch.
+- Shelved / undifferentiated after competitor checks: Railbound (Overfreight!), Skyburst (Design a Firework Show, Build A Firework Show), Crystal Hollow (geode games).
