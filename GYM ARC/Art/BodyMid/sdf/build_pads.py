@@ -12,7 +12,7 @@ STAGES = [int(s) for s in sys.argv[1].split(',')]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'sdf/rpads'; os.makedirs(OUT, exist_ok=True)
 VOX = float(os.environ.get('VOX', '.02')); RES = 120          # voxel size; face map px per stud
 SKIN = np.array([.86, .86, .86]); SHORTS = np.array([.026, .027, .03])
-HS = float(os.environ.get('HS', '1.0'))                        # global pad thickness
+HS = float(os.environ.get('HS', '.45'))                        # global pad thickness
 rng = np.random.default_rng(7)
 
 # ---------- R6 boxes (studs; z up, front = -y) ----------
@@ -93,7 +93,7 @@ def face_map(part, face, g):
     U, V = np.meshgrid(np.linspace(u0, u1, nu), np.linspace(v0, v1, nv), indexing='ij')
     H = np.zeros_like(U)
     sz = float(os.environ.get('SZ0', '.55')) + float(os.environ.get('SZG', '.68')) * g
-    hg = HS * g ** 1.25 * (1 + float(os.environ.get('HG', '.7')) * g)
+    hg = HS * g ** .85 * (1 + float(os.environ.get('HG', '.7')) * g)
     S, Q = [], []
     for q in PADS[part]:
         if q['face'] != face: continue

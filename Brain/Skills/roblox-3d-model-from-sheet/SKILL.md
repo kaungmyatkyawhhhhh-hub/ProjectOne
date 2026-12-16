@@ -452,3 +452,4 @@ Blind ChatGPT max-stage 6.4 -> 7.2, progression ~8.2 (`GYM ARC/Art/BodyMid/sdf/b
   - The voxel margin must exceed the thickest pad (.75), or holes punch through the pad peaks.
   - Keep only each pad's largest connected piece, or specks appear.
 - Close-up arm references: `silvers_ref_live/my_captures/o1_1, o1_6, b1_15`. Those show the real pad shapes; the contact sheets are too small to read them.
+- Owner 16 Dec (red line on the arm): pads barely stick out past the box; the outline hugs the box. Default HS .45 (max pad about .25 studs), early stages g**.85 so they still show.
