@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / HUD round 4 (badges, growth gauge, fold buttons, top-row spacing; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-16 15:30 UTC | Status: WORKING
 Holder: body-ai-stages round 7 (owner tank+shorts default, big-body proportions neck/legs, North Star figure 6'0", Coach Dex 6'0", idle preview; StageBodyClient, Config.Body, BodyStagesR15, GymGoerService COACH, NorthStarStand.Mannequin, AuraStandClient; ~45 min) | Since: 2026-12-16 15:40 UTC | Status: DONE v4275 | lock free
 Holder: boss-win-feel / npc-prompt-range (boss/rival/Ned prompts: 8 studs, line of sight, chest attachment, tutorial hide; StoryClient, BossGateClient/Server, RivalService) | Since: 2026-12-16 15:08 UTC | Status: DONE v4272, lock free
 Holder: legends-dex-quests-removal (owner: remove visiting Legends + Coach Dex quests; LegendService/LegendClient/Config.Legends, QuestService/QuestClient Dex quests, archive + save sweep; ~40 min) | Since: 2026-12-16 UTC | Status: DONE (saved v4271; 779 scripts compile; not published) | lock free
