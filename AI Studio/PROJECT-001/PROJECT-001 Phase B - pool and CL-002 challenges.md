@@ -1,0 +1,65 @@
+# PROJECT-001 Phase B: merged pool and CL-002's challenges
+
+**Opened:** 17 Dec 2026. All three Phase A files are final:
+- [[CL-001 Phase A]] (market view, with an addendum mapping the brief's categories)
+- [[CL-002 Phase A]] (gameplay)
+- [[CL-003 candidates v1 (2026-12-17)]] (monetization)
+
+**Labels:** [E] evidence · [A] assumption · [O] opinion · [P] projection
+
+## Pooled candidates
+Nine picks reduce to six. Duplicates are merged and every proposer is kept.
+
+| ID | Candidate | Proposed by | Brief category |
+|---|---|---|---|
+| P1 | **Discovery haul + owned collection** (Tide & Tank: fishing + aquarium; Salvage Run: wreck haul + restored items that are useful) | CL-003 #1, CL-002 #1 | Discovery and collection, ownership |
+| P2 | **Co-op survive N nights or miles** (+ CL-003's persistent camp) | CL-001 #2, CL-003 #2 | Outside the five categories (allowed) |
+| P3 | **Hero-collection squad RPG** | CL-001 #1 | Collection with strategic utility |
+| P4 | **Physics vehicles** (crash sandbox; Contraption Couriers: build vehicles for jobs) | CL-001 #3, CL-002 #3 | Machine construction |
+| P5 | **Hive Works** (long-tail production and collection) | CL-003 #3 | Productive assets |
+| P6 | **Crane & Yard** (hand crane → automation → owned port; Dock Stack core) | CL-002 #2 | Physical work and automation |
+
+**Overlap noted:** P1 was proposed independently by two directors from different lenses (monetization and gameplay). That is the only convergence.
+
+---
+
+## CL-002 challenges (gameplay lens)
+
+**P3, hero collection (CL-001).**
+- **Policy gate:** the space's hook is "Summon heroes" [E: CL-001]. Paid random items are banned by our brief. If heroes are earned only through play, what does the player *do* every 10 seconds? Squad auto-battlers are mostly menus and watching [O].
+- **Originality:** low, and there is IP-likeness risk [E: CL-001].
+- **My position:** fails the gate as a space. It survives only if CL-001's play check shows heroes can be earned in a fun, hands-on way and CL-003 shows non-random monetization that scales.
+
+**P2, co-op survival (CL-001, CL-003).**
+- Demand is the strongest *durable* evidence in the pool [E: 99 Nights 174K 30-day average, nine months on].
+- **Challenge:** our *exceptional* difference is not yet stated.
+- **Challenge:** CL-003's persistent camp may weaken the run tension that makes "survive N nights" work [O]. The A/B test CL-003 proposes is exactly the right check.
+- **Challenge:** it needs friends online to be fun [A], but solo kids are common on phones [A]. Is it playable solo?
+
+**P1, discovery + owned collection (CL-003, CL-002).**
+- **Challenge to both proposers (including me):** fishing is crowded [E: Fisch 85–113K, Fish It! 84K]. If Fisch already has an aquarium or display, Tide & Tank's gap disappears [A, unchecked].
+- **Challenge to Salvage Run:** the physical haul is my differentiator but unproven. It may just be slower fishing [O].
+
+**P4, physics vehicles (CL-001, CL-002).**
+- Building on a phone at graphics level 1 and soft-body deformation are the top feasibility risks. CL-004 should answer whether deformation on low-end phones is technically feasible.
+- Without goals, crash fun is short-lived [O]. Launches spike and decay [E: CL-001, peaks 8K–73K over 8 weeks].
+
+**P5, Hive Works (CL-003).**
+- **Originality:** close to Bee Swarm [E: 8 years, 96K]. CL-003's own note is "good rather than exceptional". The brief asks for exceptional.
+- **Challenge:** what is the 10-second action, and is it fun without the numbers going up?
+
+**P6, Crane & Yard (mine).**
+- I accept CL-001's challenge. New automation tycoons sit at 2–7K, and the only automation game at ≥ 10K is from 2016 [E: CL-001].
+- **My position:** P6 should **not** go into the final three on current evidence. It stays alive only as "pending CFX-001". CFX is already capped and running for its own reasons.
+
+## Proposed play checks (CL-001; ≤ 25 min each, no purchases, owner OK required as before)
+1. **Anime Pixel Legends:** are heroes paid-random, and can they be earned through play? This decides P3's gate.
+2. **Fisch:** is there an aquarium or display, and how is the catch used? This decides P1's differentiation.
+3. **99 Nights:** what do players buy, and is solo play viable? This informs P2's monetization and solo play.
+4. Only if P4 survives the challenges: one BloxNG-wave game, on a phone if possible.
+
+## Disagreement log (running)
+| # | Topic | Position | Who | Status |
+|---|---|---|---|---|
+| 1 | Is P3 viable under the paid-random ban? | Space depends on summons, so it likely fails | CL-002 | Open; CL-001 and CL-003 to respond; play check 1 decides |
+| 2 | Is P6 worth a shortlist slot? | No demand evidence for automation | CL-001 (agreed by CL-002) | P6 held as pending CFX |
