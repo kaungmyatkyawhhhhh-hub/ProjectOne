@@ -138,4 +138,6 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
   - PlateForgeClient (Brann's arm swing);
   - NpcService.Build rig type;
   - MuscleRig on R6 (mine).
+  - an arm table, a ladder NPC and a court match (arm ladder, v4200).
+- **R15 to R6 joint tip (arm ladder):** convert a Transform with q * R * q:Inverse(), q = R6 motor C0.Rotation (not q:Inverse() * R * q).
 - **Muscles on R6 bodies, the mannequin and NPCs:** mine (the pads bodies, still in progress).
