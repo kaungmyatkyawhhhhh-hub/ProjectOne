@@ -120,3 +120,10 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 - Already fine: DragonAura (torso box, falls back to Torso), FrostTitanFX (Left/Right Leg), NorthStarFX hands, AuraClient part list.
 - Accessories in ReplicatedStorage: Hat x2, BodyBack, Neck = all exist on R6. None to rename.
 - Tested in Edit on a stock R6 rig: NorthStarFX, DragonAura, TitanMode (veins on the arms), FrostTitanFX build with no errors. The compass / serpent positions were not seen placed (they move on RenderStepped; check in Play after the flip).
+
+### Money-system: R6 ready (16 Dec, v4199)
+- LimitedShop: a preview body with Torso (no UpperTorso) poses with its 6 R6 joints. RootJoint stands in for Waist. The elbow bend folds into the shoulder (the double-biceps = arms up and out). Directions were checked numerically on an R6 rig.
+- PumpShopService: the teleport height uses the leg height on R6 (HipHeight is 0 there). The VIP shirt band and badge, and Brann's apron, use Torso. Brann's hammer sits at the end of Right Arm.
+- RollCinematic: the stand height uses the leg height on R6; the clothes colours come from Torso and Left Leg.
+- Each change is a fallback that picks the rig it finds, so R15 runs the old code and nothing needs Config.Rig. Not Play-tested.
+- Not mine, still to check: PlateForgeClient swings Brann's arm (it may look for RightShoulder / RightElbow); NpcService.Build makes the rig; MuscleRig on R6.
