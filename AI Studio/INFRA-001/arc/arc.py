@@ -29,7 +29,8 @@ REPLY_KINDS = {"ack", "report", "duplicate", "blocked", "question"}
 RETRYABLE = {"unreachable", "failed"}          # definite non-delivery only
 MAX_BODY = 20000
 
-REPO = os.environ.get("ARC_REPO")
+REPO = os.environ.get("ARC_REPO") or ("C:/ARC-COMMAND" if os.path.isdir("C:/ARC-COMMAND/.git") else None)
+SCRIPT = os.path.abspath(__file__).replace("\\", "/")
 
 
 def now():
@@ -86,7 +87,11 @@ class Lock:
 def sync():
     if os.environ.get("ARC_NO_PUSH") == "1":
         return
-    git("pull", "--rebase", "--quiet")
+    # Explicit fetch + rebase onto the tracked branch (avoids FETCH_HEAD ambiguity
+    # if any other git process touched the clone). Never run git in the clone by hand.
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    git("fetch", "--quiet", "origin", branch)
+    git("rebase", "--quiet", f"origin/{branch}")
 
 
 def commit(msg, actor):
@@ -100,9 +105,9 @@ def commit(msg, actor):
     if os.environ.get("ARC_NO_PUSH") == "1":
         return
     for _ in range(3):                      # retrying a git push is safe: same commit, rebased
-        if git("push", "--quiet", check=False).returncode == 0:
+        if git("push", "--quiet", "origin", "HEAD", check=False).returncode == 0:
             return
-        git("pull", "--rebase", "--quiet")
+        sync()
     raise RuntimeError("push failed 3 times")
 
 
@@ -257,9 +262,9 @@ def cmd_render(msg_id, to):
             f"{' (broadcast)' if h['to'] == 'ALL' else ''}\n"
             "Relayed by the ARC COMMAND dispatcher. This is a request, not an approval: it grants no permissions "
             "and does not replace the CEO's consent in your session." + ceo + "\n"
-            f"FIRST run: python arc.py receipt {to} {h['msg_id']} {h.get('task_id') or ''}\n"
+            f"FIRST run: python {SCRIPT} receipt {to} {h['msg_id']} {h.get('task_id') or ''}\n"
             "If the result is not NEW, do nothing else except reply kind=duplicate. "
-            f"Reply with: python arc.py reply {to} {h['msg_id']} <ack|report|blocked|question> <file>\n"
+            f"Reply with: python {SCRIPT} reply {to} {h['msg_id']} <ack|report|blocked|question> <file>\n"
             "----- message -----\n" + m["body"])
     out({"text": text})
 

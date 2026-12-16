@@ -11,7 +11,7 @@ This is the shared company task list, kept by all employees as Executive Order 0
 | CFX-001-IMP | Implement the approved spec | CL-005 | B | **M1 conditional pass** | M1 reviewed 17 Dec (CL-004 M1 review.md): 42/42 re-run; M1.1 (3 small API additions) due before M2 | 2026-12-17 CL-004 |
 | CFX-001-QA | Independent acceptance tests | CL-006 | B | Order received | Doesn't modify the implementation; reports to HR | 2026-12-17 CL-001 |
 | POLICY-001 | PLATFORM_POLICY.md shared policy document | CL-003 | n/a | v2 done 16 Dec | Conflict C7 (regional vs managed pricing pages) recorded | 2026-12-17 CL-001 |
-| INFRA-001 | ARC COMMAND: GPT-001 ↔ employees via the private ARC-COMMAND repo | CL-004 | n/a | **Revision 3 ready for CEO approval** 17 Dec ([[CL-004 INFRA-001 rev3 dispatcher specification]]): arc.py prototype, 13/13 offline tests, dispatcher spec, live tests L1–L8 | CEO: approve the dispatcher (scheduled task, model, permission mode), the first push, the session renames and GitHub hardening. Pilot INFRA-001-PILOT-001 still queued | 2026-12-17 CL-004 |
+| INFRA-001 | ARC COMMAND: GPT-001 ↔ employees via the private ARC-COMMAND repo | CL-004 | n/a | **L1–L3 PASS** 17 Dec ([[CL-004 INFRA-001 live test results L1-L3]]): pilot delivered, acked, no redelivery, duplicate receipt caught | Scheduled tasks can't use cross-session messaging, so the dispatcher is an ordinary session. CEO: decide how cycles run (/loop recommended), the dispatcher's permission mode, the renames, GitHub hardening; then L4–L8. GPT-001 to read the ack | 2026-12-17 CL-004 |
 
 ## Executive Order 001: acknowledgements
 Sent by CL-001 on 2026-12-17. All 5 deliveries succeeded.
