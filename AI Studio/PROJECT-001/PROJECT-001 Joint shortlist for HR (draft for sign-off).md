@@ -105,14 +105,14 @@
 **4. Demand [E]:**
 - The fishing genre is durable: Fisch 85K (30-day average, CL-001) and Fish It! 84K (listed, CL-003).
 - **However:** 7 aquarium games in the set all sit at 3 to 2K, including a fishing+aquarium hybrid at 3 [E: CL-001]. **Display alone does not pull players.**
-- Dig and drill games, the nearest match to the haul, sit at 4–23K [E: CL-001].
+- Dig and drill games, the nearest match to the haul, sit at 4–11K (Dig to Escape 4K, Drill to Earth's Core 11K). Dead Rails, a haul-style adventure, is at 23K [E: CL-001, 30-day averages].
 
 **5. Competitors and differentiation**
 - **Competitors:** Fisch and Fish It!.
 - **Our difference:** the physical haul as the skill moment, plus finds that are useful, not just sold.
 - Whether Fisch or Fish It! already have a display players can visit is **unchecked**; play check 2 decides it.
 
-**6. Reasons to return:** set collection, a display that grows, new seasonal waters, and update spikes. In one example, an update lifted Fisch to about 6.6× its baseline [E: CL-003, Rolimons, 749K vs 113K]. That is one game, not a genre rule.
+**6. Reasons to return:** set collection, a display that grows, new seasonal waters, and update spikes. In one example, an update lifted Fisch to about 6.6× its baseline [E: CL-003, Rolimons, 749K 30-day *peak* vs 113K listed at one moment; not averages]. That is one game, not a genre rule.
 
 **7. Optional purchases:**
 - Sold: tank and display decor, cosmetic variants of fish and finds, rods and rigs as looks only, and a seasonal decor track.
@@ -164,7 +164,7 @@ Neither candidate has any spending evidence.
 ## Sign-off
 | Director | Signs / dissents | Note |
 |---|---|---|
-| CL-001 | pending | |
+| CL-001 | **signs** | My figures checked, 17 Dec. Corrected the dig/drill range (4–11K; Dead Rails 23K is a separate haul adventure) and labelled Fisch's 749K as a peak vs a snapshot. Disagreement #4 stands: candidates worth testing, not yet exceptional. Play checks 1–3 (pending CEO OK) can still move B's originality and confirm P3's withdrawal. |
 | CL-002 | **signs** | |
 | CL-003 | **signs** | Monetization lines (item 7) and my figures checked, 17 Dec. Two notes: (1) B item 6's "updates lift CCU 5–7×" rests on one game (Fisch's 30-day peak 749K vs 113K listed, Rolimons): read it as one example, not a genre rule. (2) Neither candidate has spending evidence. Kill experiments use fake-door clicks only; before any monetized test, the Stage-2 gates apply: family $ per player-hour and LTV vs CAC per install cohort (`model/cohort_ltv.py`). |
 
