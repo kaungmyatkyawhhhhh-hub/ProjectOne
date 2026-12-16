@@ -16,15 +16,50 @@ neck = next(y for y in ys if width(V, y) > 1.5 * hw)           # first slice (fr
 s = 4.0 * K / (neck - V[:, 1].min())
 V = (V - [0, V[:, 1].min(), 0]) * s; neck = (neck - m.vertices[:, 1].min()) * s
 V[:, 0] -= (V[:, 0].max() + V[:, 0].min()) / 2; V[:, 2] -= (V[:, 2].max() + V[:, 2].min()) / 2
-m = trimesh.Trimesh(V, m.faces, process=False); m.export(os.path.join(out, '_src.ply'))   # bake source: the full-detail AI mesh
+m = trimesh.Trimesh(V, m.faces, process=False)
 P = .02
-vox = trimesh.voxel.creation.voxelize(m, P).fill()
-occ = vox.matrix.copy(); org = vox.transform[:3, 3]
-occ = ndimage.binary_closing(np.pad(occ, 4), iterations=2); org = org - 4 * P
-occ = ndimage.binary_fill_holes(occ)
-D = (ndimage.distance_transform_edt(~occ) - ndimage.distance_transform_edt(occ)) * P
-nx, ny, nz = occ.shape
+def sdf_of(mesh, org=None, shape=None):
+    vox = trimesh.voxel.creation.voxelize(mesh, P).fill()
+    o = vox.matrix.copy(); og = vox.transform[:3, 3]
+    o = ndimage.binary_closing(np.pad(o, 4), iterations=2); og = og - 4 * P
+    o = ndimage.binary_fill_holes(o)
+    d = (ndimage.distance_transform_edt(~o) - ndimage.distance_transform_edt(o)) * P
+    if org is None: return d, og
+    # resample onto the given grid
+    idx = [np.clip(np.round((org[k] + np.arange(shape[k]) * P - og[k]) / P).astype(int), 0, d.shape[k] - 1) for k in range(3)]
+    out_ = d[np.ix_(*idx)]
+    for k in range(3):
+        g = org[k] + np.arange(shape[k]) * P - og[k]; bad = (g < 0) | (g > (d.shape[k] - 1) * P)
+        sl = [slice(None)] * 3; sl[k] = bad; out_[tuple(sl)] = np.maximum(out_[tuple(sl)], .5)
+    return out_
+D, org = sdf_of(m)
+nx, ny, nz = D.shape
 X, Y, Z = np.meshgrid(org[0] + np.arange(nx) * P, org[1] + np.arange(ny) * P, org[2] + np.arange(nz) * P, indexing='ij')
+src_mesh = m
+if len(sys.argv) > 4:
+    # (16 Dec) a second AI mesh made from a BACK-view image: its own front is the body's back. Raw Hunyuan axes already put
+    # that side at +Z (Roblox back) with the character's right at +X. Same scale rule (feet -> neck), same x/z centring.
+    mb = trimesh.load(sys.argv[4], force='mesh'); Vb = mb.vertices.copy()
+    hb = width(Vb, Vb[:, 1].max() - .05); ysb = np.linspace(Vb[:, 1].max() - .01, Vb[:, 1].min(), 800)
+    nb = next(y for y in ysb if width(Vb, y) > 1.5 * hb)
+    Vb = (Vb - [0, Vb[:, 1].min(), 0]) * (4.0 * K / (nb - Vb[:, 1].min()))
+    Vb[:, 0] -= (Vb[:, 0].max() + Vb[:, 0].min()) / 2; Vb[:, 2] -= (Vb[:, 2].max() + Vb[:, 2].min()) / 2
+    mb = trimesh.Trimesh(Vb, mb.faces, process=False)
+    Db = sdf_of(mb, org, D.shape)
+    w = 1 / (1 + np.exp(-Z / .08))                         # 0 = front half (front mesh), 1 = back half (back mesh)
+    D = (1 - w) * D + w * Db
+    cf = m.triangles_center[:, 2] < .06; cb = mb.triangles_center[:, 2] > -.06
+    src_mesh = trimesh.util.concatenate([m.submesh([np.where(cf)[0]], append=True), mb.submesh([np.where(cb)[0]], append=True)])
+    print('BACK merged', sys.argv[4])
+src_mesh.export(os.path.join(out, '_src.ply'))   # bake source: the full-detail AI mesh(es)
+occ = D < 0
+# (16 Dec, neck ring) the AI neck is as wide as the stock head and showed as a ledge under it: above the traps the neck is
+# carved into a cone that ends narrower than the head (head bottom = neck - .2)
+zc = (np.where(occ[:, int((neck - .1 - org[1]) / P), :].any(0))[0].mean()) * P + org[2]
+# only inside the head's own volume (head bottom = neck - .2, head half-width ~.6): the shoulders below stay untouched
+RR = np.sqrt(X ** 2 + (Z - zc) ** 2)
+D = np.where((Y > neck - .22) & (RR < .66), np.maximum(D, RR - .45), D)
+occ = D < 0
 # landmarks from occupancy slices
 def segs(row):
     xs = np.where(row)[0]
@@ -36,22 +71,32 @@ for j in range(ny):
 yv = org[1] + np.arange(ny) * P
 center_empty = [j for j in range(ny) if not occ[np.abs(org[0] + np.arange(nx) * P) < .04, j, :].any() and yv[j] < neck * .6]
 crotch = yv[max(center_empty)]
-three = [j for j in range(ny) if len(prof[j]) >= 3 and crotch < yv[j] < neck]
+three = [j for j in range(ny) if len(prof[j]) >= 3 and crotch < yv[j] < neck - .3]   # (not the carved neck ring)
 armpit = yv[max(three)]
 jg = [j for j in three if yv[j] > armpit - .3]
-gapR = np.median([prof[j][-2][1] + (prof[j][-1][0] - prof[j][-2][1]) / 2 for j in jg])   # +X side = character right
-gapL = np.median([prof[j][0][1] + (prof[j][1][0] - prof[j][0][1]) / 2 for j in jg])
-def arm_comp(m):   # the connected piece hanging from the shoulder (not feet/thighs that also reach past the gap)
-    lb, _ = ndimage.label(m); idx = np.argwhere(m); top = idx[idx[:, 1].argmax()]; return lb == lb[tuple(top)]
-armR = arm_comp(occ & (X > gapR) & (Y > crotch * .3)); armL = arm_comp(occ & (X < gapL) & (Y > crotch * .3))
-armRz = ndimage.distance_transform_edt(~armR) * P < .15; armLz = ndimage.distance_transform_edt(~armL) * P < .15
+def widest_gap(j, sgn):   # (16 Dec) the arm/torso gap = the widest empty run on that side (not a small groove in the torso)
+    sg = prof[j]; gs = [(sg[i][1], sg[i + 1][0]) for i in range(len(sg) - 1)]
+    gs = [g for g in gs if sgn * (g[0] + g[1]) / 2 > .3]
+    return (lambda g: (g[0] + g[1]) / 2)(max(gs, key=lambda g: g[1] - g[0])) if gs else None
+gapR = np.median([g for g in (widest_gap(j, 1) for j in jg) if g is not None])   # +X side = character right
+gapL = np.median([g for g in (widest_gap(j, -1) for j in jg) if g is not None])
+def arm_comp(m, sgn):   # the connected piece hanging from the shoulder: seeded just under the armpit, outside the arm/torso gap
+    lb, _ = ndimage.label(m); j = int(round((armpit - .15 - org[1]) / P))
+    xs, zs = np.where(m[:, j, :])
+    k = np.argmin(sgn * (org[0] + xs * P)) if len(xs) else None   # the occupied voxel nearest the gap (inner edge of the arm)
+    return lb == lb[xs[k], j, zs[k]]
+armR = arm_comp(occ & (X > gapR) & (Y > crotch - .5) & (Y < neck - .1), 1); armL = arm_comp(occ & (X < gapL) & (Y > crotch - .5) & (Y < neck - .1), -1)
 def arm_marks(a):
     jj = np.where(a.any((0, 2)))[0]; bot, top = yv[jj.min()], yv[jj.max()]; L = top - bot
     w = {j: a[:, j, :].any(1).sum() for j in jj}
-    cand = [j for j in jj if bot + .10 * L < yv[j] < bot + .35 * L]
+    # (16 Dec) the wrist is always above the crotch on these bodies: below it a hand resting on the thigh merges with the leg
+    cand = [j for j in jj if max(bot + .10 * L, crotch) < yv[j] < bot + .35 * L] or [j for j in jj if bot + .10 * L < yv[j] < bot + .35 * L]
     wrist = yv[min(cand, key=lambda j: w[j])]; elbow = wrist + .5 * (top - wrist)
     return top, elbow, wrist
 aR = arm_marks(armR); aL = arm_marks(armL)
+aR = aL = tuple((a + b) / 2 for a, b in zip(aR, aL))   # (16 Dec) symmetric bodies: one shoulder/elbow/wrist height for both arms
+armR &= Y > aR[2] - .5; armL &= Y > aL[2] - .5   # one hand length below the wrist (not the thigh it touches)
+armRz = ndimage.distance_transform_edt(~armR) * P < .15; armLz = ndimage.distance_transform_edt(~armL) * P < .15
 # legs: ankle = top of the foot block (where depth drops), knee = halfway crotch..ankle (Roblox upper/lower leg ~ equal)
 dep = {j: (lambda zz: (zz.max() - zz.min()) if len(zz) else 0)(np.where(occ[X[:, 0, 0] > 0][:, j, :].any(0))[0]) for j in range(ny) if yv[j] < crotch}
 dmax = max(dep.values()); ankle = yv[max(j for j in dep if yv[j] < .35 * crotch and dep[j] > .75 * dmax)] + P
@@ -62,7 +107,7 @@ lab = np.full(occ.shape, -1, np.int8)
 names = ['UpperTorso', 'LowerTorso', 'RightUpperArm', 'RightLowerArm', 'RightHand', 'LeftUpperArm', 'LeftLowerArm', 'LeftHand',
          'RightUpperLeg', 'RightLowerLeg', 'RightFoot', 'LeftUpperLeg', 'LeftLowerLeg', 'LeftFoot']
 N = {n: i for i, n in enumerate(names)}
-body = Y < neck + .05
+body = (Y < neck + .05) | (RR > .7)   # (16 Dec) the cut above is only the AI head's own column: shoulders above it stay whole
 lab[body & (Y >= waist)] = N['UpperTorso']; lab[body & (Y < waist)] = N['LowerTorso']
 for side, gx, (top, el, wr), sgn in (('Right', gapR, aR, 1), ('Left', gapL, aL, -1)):
     leg = (Y < crotch) & (sgn * X > 0)
