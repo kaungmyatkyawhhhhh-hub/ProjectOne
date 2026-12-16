@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: aura-offline-perks (owner: offline coins removed; NS + Diamond Star perks -> live; Config.Auras, LimitedShop + StoreClient NS lines, NorthStarStandV6 PerksGui) | Since: 2026-12-16 06:10 UTC | Status: WORKING
+Holder: aura-offline-perks (owner: offline coins removed; NS + Diamond Star perks -> live; Config.Auras, LimitedShop + StoreClient NS lines, NorthStarStandV6 PerksGui) | Since: 2026-12-16 06:10 UTC | Status: DONE (saved v4221; lock free)
 Holder: lifting audit (MachineClient Run Card calls out; Muscle of the Day chip + board; GoldenPlateService + client; MachineService/Main hook; ~25 min) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: aura-perks audit (Diamond Star Mythic perk + Star auras; Config.Auras only; North Star Offline Coins check) | Since: 2026-12-16 06:08 UTC | Status: DONE (saved v4218; lock free)
 Holder: audit-items-ambience (advent catch-up, Tire Flip + Atlas Stones events, like-goal board at spawn, leftover NpcSantaHats/GoldenEraVisit/GemMineVisit off; AdventService/Config.Advent, EventService/Config.Events/EventClient, new LikeGoalBoard, those 3 scripts only) | Since: 2026-12-16 UTC | Status: WORKING
