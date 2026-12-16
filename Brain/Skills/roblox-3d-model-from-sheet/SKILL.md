@@ -518,3 +518,9 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Don't push normal maps 2× to fake Blender's lighting.** In Roblox it turns the whole body dark.
 - **Gear fitted to a rounded stage mesh:** measure the box width, not the diagonal, and use a small cuff margin (about 1.1×).
 - **Head size is fixed (HeadScale 1) for every stage and height** (owner, 17 Dec).
+
+## Lessons 17 Dec 2026 (round 11): "like the 3rd and 4th", throat at the neck, glossy, buggy clothes
+- **When the owner hand-scales a figure in Studio, measure it** (part size / rig size per axis, joint offsets). Turn the result into factors in the build step (BodyProportions.SHAPE) so every stage gets them, then check one stage against the figure (within 2%).
+- **Check the neck seam against the real head:** a torso neck ring in front of the head base reads as a throat. Lower it into a slope under the chin (neckfix.py) before baking.
+- **Parts without a SurfaceAppearance (under classic clothes) are plain SmoothPlastic and look glossy.** Give them, and the head, a matte MaterialVariant (roughness ~0.9). Classic clothing still shows through a MaterialVariant.
+- **Classic clothing on a bulging muscle mesh tears at the hems.** The template panels fit the stock box body; whatever sticks out past the box gets squashed onto the panel edges. Splitting border triangles doesn't fix it. Clothes need their own meshes per stage.
