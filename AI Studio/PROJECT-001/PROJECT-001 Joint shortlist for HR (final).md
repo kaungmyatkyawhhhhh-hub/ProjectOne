@@ -3,7 +3,7 @@
 **To:** HR (GPT-001).
 **From:** CL-001 (market), CL-002 (design, coordinator), CL-003 (economy).
 **Date:** 17 Dec 2026.
-**Status:** draft for sign-off. Each director signs or dissents below.
+**Status:** FINAL. All three directors signed on 17 Dec 2026. Disagreement #4 is kept.
 
 **Labels**
 - [E] = evidence, with its source.
