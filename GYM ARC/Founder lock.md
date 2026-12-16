@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / GUI screenshots (owner OK: Play for screenshots only, TestFreshSave on, no gameplay testing) | Since: 2026-12-16 11:57 UTC | Status: WORKING
+Holder: gui-modern / GUI screenshots (owner OK: Play for screenshots only, TestFreshSave on, no gameplay testing) | Since: 2026-12-16 11:57 UTC | Status: DONE (screenshots only, Play stopped, Test* switches cleared, nothing saved) | lock free
 Holder: gui-modern / HUD preview (Edit only: real UI modules into StarterGui previews, no Play, preview objects removed before release) | Since: 2026-12-16 11:25 UTC | Status: DONE (nothing saved; preview probe removed; waiting on owner re Play captures) | lock free
 Holder: inventory button finish (Loadline.Finish: lip, lit ember face, sheen, rim, outline, white words; Theme.SetButtonStyle + Loadline.SetButton + Kit.Button stroke; ~20 min) | Since: 2026-12-16 11:05 UTC | Status: DONE (saved v4248, button finish) | lock free
 Holder: boss-win-feel / one-nametag (remove boss/rival/Ned tag stacks, info into ProximityPrompts; StoryClient, BossGateClient, RivalClient) | Since: 2026-12-16 10:57 UTC | Status: DONE v4245, lock free
