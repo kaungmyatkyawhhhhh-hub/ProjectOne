@@ -28,7 +28,7 @@ for d, e in (((-1, -1, 2), 3), ((1, -.5, 1), 1.5), ((0, 1, 1), 2)):
     lo.rotation_euler = mathutils.Vector(d).to_track_quat('Z', 'Y').to_euler()
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 cam.type = 'ORTHO'; cam.ortho_scale = r * 2.05
-for name, d in (('front', (0, -1, .05)), ('q34', (.8, -1, .15)), ('side', (1, 0, .05)), ('back', (0, 1, .05))):
+for name, d in (('front', (0, 1, .05)), ('q34', (-.8, 1, .15)), ('side', (1, 0, .05)), ('back', (0, -1, .05))):
     v = mathutils.Vector(d).normalized(); co.location = c + v * r * 4
     co.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = out + '_' + name + '.png'; bpy.ops.render.render(write_still=True)

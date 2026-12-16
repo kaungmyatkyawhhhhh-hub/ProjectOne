@@ -1,0 +1,72 @@
+{
+ "UpperTorso": [
+  0,
+  0,
+  0.5
+ ],
+ "LowerTorso": [
+  0.5,
+  0.0,
+  0.25
+ ],
+ "RightUpperArm": [
+  0.75,
+  0.0,
+  0.25
+ ],
+ "LeftUpperArm": [
+  0.5,
+  0.25,
+  0.25
+ ],
+ "RightLowerArm": [
+  0.75,
+  0.25,
+  0.25
+ ],
+ "LeftLowerArm": [
+  0.0,
+  0.5,
+  0.25
+ ],
+ "RightUpperLeg": [
+  0.25,
+  0.5,
+  0.25
+ ],
+ "LeftUpperLeg": [
+  0.5,
+  0.5,
+  0.25
+ ],
+ "RightLowerLeg": [
+  0.75,
+  0.5,
+  0.25
+ ],
+ "LeftLowerLeg": [
+  0.0,
+  0.75,
+  0.25
+ ],
+ "RightHand": [
+  0.25,
+  0.75,
+  0.125
+ ],
+ "LeftHand": [
+  0.375,
+  0.75,
+  0.125
+ ],
+ "RightFoot": [
+  0.25,
+  0.875,
+  0.125
+ ],
+ "LeftFoot": [
+  0.375,
+  0.875,
+  0.125
+ ]
+}

@@ -7,7 +7,7 @@ from scipy import ndimage
 from skimage import measure
 src, out, K = sys.argv[1], sys.argv[2], float(sys.argv[3]); os.makedirs(out, exist_ok=True)
 m = trimesh.load(src, force='mesh'); V = m.vertices.copy()
-# raw Hunyuan mesh (trimesh load) already faces -Z = Roblox front
+V[:, 0] *= -1; V[:, 2] *= -1   # glTF front +Z -> Roblox front -Z (180 deg about Y): +X = character right
 def width(V, y, h=.004):
     s = V[np.abs(V[:, 1] - y) < h]; return (s[:, 0].max() - s[:, 0].min()) if len(s) else 0
 ys = np.linspace(V[:, 1].max() - .01, V[:, 1].min(), 800)
@@ -73,7 +73,18 @@ for side, gx, (top, el, wr), sgn in (('Right', gapR, aR, 1), ('Left', gapL, aL, 
 # arms beat legs where they overlap in x (hands hang beside the thighs): use the occupied arm component
 for side, a in (('Right', armR), ('Left', armL)):
     pass
-J = {'neck': neck, 'waist': waist, 'crotch': crotch, 'armpit': armpit, 'gapR': gapR, 'gapL': gapL, 'knee': knee, 'ankle': ankle,
+# R15 joint points (Roblox frame: feet y=0, front -Z, right +X), same keys as BodyR15Data
+def cx_at(m, y):
+    j = int(round((y - org[1]) / P)); xs = np.where(m[:, max(j, 0), :].any(1))[0]
+    return float(org[0] + xs.mean() * P) if len(xs) else 0.0
+R15 = {'Neck': [0, neck - .2, 0], 'Waist': [0, waist, 0]}
+for side, a, (top, el, wr) in (('Right', armR, aR), ('Left', armL, aL)):
+    R15[side + 'Shoulder'] = [cx_at(a, top - .4), top - .4, 0]
+    R15[side + 'Elbow'] = [cx_at(a, el), el, 0]; R15[side + 'Wrist'] = [cx_at(a, wr), wr, 0]
+    lg = occ & ((X > 0) if side == 'Right' else (X < 0)) & (Y < crotch)
+    hx = cx_at(lg & ~(armRz if side == "Right" else armLz), crotch - .1)   # (hands hanging below the crotch skewed it)
+    R15[side + 'Hip'] = [hx, crotch, 0]; R15[side + 'Knee'] = [cx_at(lg, knee), knee, 0]; R15[side + 'Ankle'] = [cx_at(lg, ankle), .2 * K, 0]
+J = {'r15': R15, 'height': float(neck - .2 + 1.2), 'neck': neck, 'waist': waist, 'crotch': crotch, 'armpit': armpit, 'gapR': gapR, 'gapL': gapL, 'knee': knee, 'ankle': ankle,
      'armR': aR, 'armL': aL, 'scale': s}
 for i, n in enumerate(names):
     reg = lab == i
@@ -85,5 +96,5 @@ for i, n in enumerate(names):
     mi = trimesh.Trimesh(v, f); mi = max(mi.split(only_watertight=False), key=lambda c: len(c.faces))
     mi.export(os.path.join(out, n + '_hi.obj'))
     print('PART', n, len(mi.faces))
-json.dump({k: (list(map(float, v)) if isinstance(v, tuple) else float(v)) for k, v in J.items()}, open(os.path.join(out, 'joints.json'), 'w'), indent=1)
+json.dump({k: (v if isinstance(v, dict) else list(map(float, v)) if isinstance(v, tuple) else float(v)) for k, v in J.items()}, open(os.path.join(out, 'joints.json'), 'w'), indent=1)
 print(J)

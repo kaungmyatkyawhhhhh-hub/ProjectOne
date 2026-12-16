@@ -3,7 +3,6 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: boss-win-feel / one-nametag (remove boss/rival/Ned tag stacks, info into ProximityPrompts; StoryClient, BossGateClient, RivalClient) | Since: 2026-12-16 10:57 UTC | Status: WORKING
-Holder: body-ai-stages (new AI-made body meshes into ReplicatedStorage.BodyStagesR15 GS0-25 + ServerStorage.ClaudeTools.BodyAIData; backup ServerStorage.BodyStagesR15_Before16DecAI; ~30 min) | Since: 2026-12-16 17:30 UTC | Status: HELD
 Holder: boss-win-feel (core loop feel: boss/rival/Ned win moment + fair loss; new Shared.VFX.WinMoment, StoryClient, StoryService, RivalClient, BossGateClient/Server; no FOV/camera kick) | Since: 2026-12-16 08:46 UTC | Status: DONE v4241, lock free
 Holder: arm-ladder feel (match tension, win slam VFX, LOADLINE result card, fair loss line; new VFX.ArmFX, SocialClient arm part, ArmWrestleService result info; ~40 min) | Since: 2026-12-16 08:42 UTC | Status: DONE (saved v4239; ArmFX, SocialClient, ArmWrestleService parse; card checked in Edit; not published)
 Holder: lifting rep feel (Config.Sounds Clank variants; ActiveRep good-timing hit; new Shared.VFX.LiftMoment PR/tier escalation; MachineClient set-done rack sound + calls; ~30 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4238: 4 clank variants, GOOD/PERFECT spark + clink, set-done rack, LiftMoment PR/tier ladder, LOADLINE EXP pops; compiles, halo previewed in Edit, not published | lock free
