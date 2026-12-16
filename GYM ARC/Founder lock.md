@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages v3 (rebuild BodyStagesR15 GS0-25 from BodyAI v3 + BodyAIData; StageBodyClient shorts pad; before/after shots incl. Coach Dex; ~30 min) | Since: 2026-12-16 12:10 UTC | Status: DONE v4254 (26 rigs v3, NPC Top layer, shorts pad .24) | lock free
 Holder: gui-modern / GUI screenshots (owner OK: Play for screenshots only, TestFreshSave on, no gameplay testing) | Since: 2026-12-16 11:57 UTC | Status: DONE (screenshots only, Play stopped, Test* switches cleared, nothing saved) | lock free
 Holder: gui-modern / HUD preview (Edit only: real UI modules into StarterGui previews, no Play, preview objects removed before release) | Since: 2026-12-16 11:25 UTC | Status: DONE (nothing saved; preview probe removed; waiting on owner re Play captures) | lock free
 Holder: inventory button finish (Loadline.Finish: lip, lit ember face, sheen, rim, outline, white words; Theme.SetButtonStyle + Loadline.SetButton + Kit.Button stroke; ~20 min) | Since: 2026-12-16 11:05 UTC | Status: DONE (saved v4248, button finish) | lock free
