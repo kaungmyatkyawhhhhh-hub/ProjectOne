@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit GROW moment (owner: core-loop feel; GrowthFX only: build-up, impact, title card, escalation by spurt; ~20 min) | Since: 2026-12-16 08:34 UTC | Status: WORKING
 Holder: ranks-alter-leftovers (audit items: StatsClient maxed goal, Alters board -> live, Hall of Fame entry without alters; Config.HallOfFame/Leaderboards, HallOfFameService/Client, StarTrackClient, LeaderboardService, StatsClient) | Since: 2026-12-16 06:25 UTC | Status: DONE | saved v4232, 777 scripts compile, Edit-checked, not published | lock free
 Holder: money-system audit fixes + offline coins removal (reroll button, Pump Shop board text, Titan text, Bundles, boost items -> 3 supps + shake + meal, RetiredSweep v2, RetentionService offline payout off; ~25 min) | Since: 2026-12-16 06:21 UTC | Status: DONE (saved v4231, Edit, Test* clear, 85 configs require OK, 777 scripts compile, RetiredSweep v2 dry-run; backup ServerStorage.Money_Part13_Before16Dec)
 Holder: events-removal (owner: no opt-in events at all; archive EventService/Config.Events/EventClient, Yard lanes, EventBoard, EventKit, event refs in quests/tips/notes/stats; ~30 min) | Since: 2026-12-16 06:50 UTC | Status: DONE (saved v4229; 777 scripts compile; not published) | lock free
