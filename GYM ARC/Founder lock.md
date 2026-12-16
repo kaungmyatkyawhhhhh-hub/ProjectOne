@@ -2,7 +2,6 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: ranks-alter-leftovers (audit items: StatsClient maxed goal, Alters board -> live, Hall of Fame entry without alters; Config.HallOfFame/Leaderboards, HallOfFameService/Client, StarTrackClient, LeaderboardService, StatsClient) | Since: 2026-12-16 06:09 UTC | Status: WORKING
 Holder: aura-perks audit (Diamond Star Mythic perk + Star auras; Config.Auras only; North Star Offline Coins check) | Since: 2026-12-16 06:08 UTC | Status: DONE (saved v4218; lock free)
 Holder: audit-items-ambience (advent catch-up, Tire Flip + Atlas Stones events, like-goal board at spawn, leftover NpcSantaHats/GoldenEraVisit/GemMineVisit off; AdventService/Config.Advent, EventService/Config.Events/EventClient, new LikeGoalBoard, those 3 scripts only) | Since: 2026-12-16 UTC | Status: WORKING
 Holder: inventory loading screen (Silver's look: black, bench-press flipbook, LOADING dots, thin ember bar; LoadingScreen only; ~10 min) | Since: 2026-12-16 06:00 UTC | Status: DONE (saved v4217: LoadingScreen in Silver's look) | lock free
