@@ -84,3 +84,19 @@ Studio's save to Roblox fails with "Internal server error" (twice, Team Create).
 - **Final blind review of the screens:** 7 / 6 / 6.5. The reviewer now calls the logo itself "premium and cinematic". What's left is the hall behind the title (ceiling lights, the red FREE WEIGHTS sign) and a request for a heavier PLAY.
 - **Screens:** `v2/edit_loading_v2.jpg`, `v2/edit_hold_v2.jpg`.
 - **Still not saved:** save to Roblox fails 3 more times (Internal server error, Team Create).
+
+## 17 Dec: Silver 1:1 redo (v4312, v4314)
+Owner: "the loading screen is still not like silvers gym". Everything is now copied from Silver's frames; only the logo and the map are ours.
+
+| Asset | Id | Moderation |
+|---|---|---|
+| v3 ornate chrome logo (1024x810) | 108478921900905 | Approved |
+| v3 mask | 88087012987232 | Approved |
+
+- **Logo prompt (ChatGPT, one try):** a 1536x1024 title logo, "GYM" over "ARC" stacked, ornate tall high-contrast serif capitals with long curling swashes and thorn tendrils (Y2K liquid-chrome tattoo-gothic), a barbell with a four-point star between the lines, polished liquid chrome, GYM silver, ARC deep red chrome, flat magenta #FF00FF background. Keyed with `Art/ChromeLogo_16dec/key_v3.py`.
+- **Measured on Silver's 1920x1080 frames → ours:** logo centre 39% / 46% tall → 39% / 48%; LOADING caps 1.66% at 74.5% → 1.6% (Michroma 14 + 0.8 stroke); bar 15.6% wide at 77.3%, 3.7 px → same, 3 px; letterbox 10.9%; Skip » cream bold serif bottom-right in the bar; Play Merriweather Bold at 80%, underline 22% wide at 83.8% with a running light.
+- **Timing:** READY! → the gym fades in 0.6 s behind the logo, bars + Skip at once, logo/LOADING out 0.25-0.65 s; walk 14 s; title: shade to 0.18, logo fades in 1.2 s, Play after 1.5 s; Play = black cut.
+- **Walk motion (frame evidence):** Silver's camera is flat between steps and jolts ~2x a second (+1, +3, -2 px) with a slight Dutch roll. Ours: a narrow jolt (0.16 studs, 0.45° nod) at each footfall, side/roll swap per foot, 2.5° lean over 9 s, small looks only.
+- **Side-by-side:** `Art/ChromeLogo_16dec/v3/side_by_side.jpg` (Silver's | ours, 5 beats). Pixel check fixed: logo +10% height, LOADING +17%, bar 1 → 3 px, title hall darker.
+- **Backup:** `Backups/2026-12-17 join before Silver 1-1/`.
+- **Not done:** a Play test (the owner should watch it once: timing, the jolt feel on a phone).

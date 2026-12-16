@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 17 Dec 2026: the join sequence copies Silver's Gym 1:1, only our logo and map differ (tutorial-audit)
+- **Decision:** the logo is v3: an ornate liquid-chrome GYM over red-chrome ARC with a barbell and star between the lines (asset 108478921900905, mask 88087012987232). Layout, timing and type copy Silver's frames, measured: logo centred at 39% height, 48% tall; Michroma LOADING caps at 74.5% height; a 3 px white bar 15.6% wide at 77.3%; on READY! the gym fades in behind the logo while the letterbox (10.9%) and a cream serif "Skip »" come in at once, the logo goes 0.25 s later. Walk-in is 14 s with a short JOLT on each footfall (flat between steps), alternating side/roll, a slow 2.5° Dutch lean and small looks only. Title: unblurred hall, shade 0.18, the logo in the same place, "Play" in Merriweather Bold at 80% with a 22%-wide underline and a running light, gold on hover; Play = black cut.
+- **Reason:** owner: "the loading screen is still not like silvers gym". Frame analysis of the owner's clip (20-26 s) shows Silver's camera holds still and jolts about 2 times a second with a slight roll, so the step stays (as a jolt), unlike the parent's "remove bob".
+- **Where:** ReplicatedFirst.LoadingScreen, Shared.UI.TitleFly (PoseAt does the motion), Shared.Config.TitleFly (Step.Jolt, Lean). Sheet: Art/ChromeLogo_16dec/v3/side_by_side.jpg. Backup: Backups/2026-12-17 join before Silver 1-1/.
+- **Checked:** Edit mocks of all 5 beats next to Silver's frames, pixel-measured; all scripts compile; saved v4312, v4314. Not Play-tested.
+- **Don't:** add blur, halos, spaced caps or a sans-serif Play back; no big head turns in the walk.
+
 ## 17 Dec 2026: backups go to the vault as .rbxm/.rbxl, never inside the place (map-restyle, save fix)
 - **Decision:** No more `*_Before*`, `Backup_*`, `Archive_*` or `Removed_*` folders inside the place. Before a risky change, save the piece (right-click > Save to File) or the whole place (File > Save to File As) into `GYM ARC/Backups/<date>/`.
 - **Reason:** Team Create saves failed with "Internal server error" from 16 Dec 16:01 UTC. By then the place had 109K instances and 50 MB of script text, half of both in 126 backup folders in ServerStorage.
