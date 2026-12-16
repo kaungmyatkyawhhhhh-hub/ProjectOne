@@ -26,6 +26,7 @@ Back to [[00 BRAIN]] · Sources: [[Roblox Playbook - Rules for every game]], [[P
 ## Money facts
 - You keep 70% of passes/products. DevEx $0.0038/R$ (min 30,000). Creator Rewards: 5 R$ when an Active Spender plays 10+ min in a day; Audience Expansion 35% of a new player's first $100 via link/search.
 - Subscriptions min 49 R$/month. Managed Pricing: read prices with GetProductInfo, never hard-code.
+  - (16 Dec 2026, official subscriptions page, last_updated 2026-12-15) Two kinds. **Robux-priced:** custom price ≥ 49 R$, regional pricing on, creator gets 70% every month, all platforms and all creators, ~5-day hold, no refunds, price change once per 60 days (increases need 30 days' notice). **Local-currency:** fixed tiers $2.99/$4.99/$7.99/$9.99/$14.99, 70% month 1 then 100% from month 2 (at $0.01 = 1 Robux of base price, after platform fees), needs ID or phone verification, not in 12 countries (incl. India, Indonesia, Japan), Web/App Store/Google Play only, 30-day hold, price can't change. Both pay out in Robux. Max 50 per experience, no tiers, no cross-selling or affiliate fees.
 - Badges: first 5 per experience per 24 h (GMT) free, then 100 R$ each.
 
 ## Calendar
