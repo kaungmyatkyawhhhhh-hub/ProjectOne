@@ -15,6 +15,9 @@ M = 28            # margin round the shape (shadow + glow)
 CH = 40           # the clipped corner, source px (at SliceScale ~0.2 = 8 px)
 S0, S1 = 64, 128  # SliceCenter (the bottom-right corner slice is big: the ember lives there)
 SS = 4            # supersample
+import os
+V2 = os.environ.get('V2') == '1'  # r6 (16 Dec): grey 1 px outline, softer shadow, crisper ember (ChatGPT: 'muddy')
+SUF = '_v2' if V2 else ''
 
 
 def shape_mask(inset=0.0):
@@ -59,7 +62,7 @@ trim = np.zeros((H, W, 4), np.float32)
 outside = 1 - shape
 # drop shadow: shape offset 12 px down (3 px in game), blurred, only outside the plate
 sh = np.roll(shape, 12, axis=0)
-sh = blur(sh, 10) * 0.62 * outside
+sh = blur(sh, 10) * (0.42 if V2 else 0.62) * outside
 over(trim, hexc("#000000"), sh)
 
 # ember weight: 1 on the clipped corner, fading out along the bottom and the right edge inside the corner slices
@@ -85,12 +88,17 @@ in8 = shape_mask(8)
 rim = np.clip(in5 - in8, 0, 1)
 
 # soft ember glow outside the corner
-glow = blur(outline * ember_w, 9) * 1.6
+glow = blur(outline * ember_w, 5 if V2 else 9) * (0.9 if V2 else 1.6)
 glow *= np.clip((xx - S1) / 18, 0, 1) * np.clip((yy - S1) / 18, 0, 1)
 over(trim, hexc("#FF6428"), np.clip(glow, 0, 1) * 0.85 * (outside + 0.25 * shape))
 
 # dark outline (ember where it's lit)
-over(trim, hexc("#08090B"), outline * (1 - ember_w))
+if V2:
+    outer = np.clip(shape - shape_mask(2), 0, 1)
+    over(trim, hexc("#08090B"), outer * (1 - ember_w))
+    over(trim, hexc("#4A5058"), np.clip(outline - outer, 0, 1) * (1 - ember_w))
+else:
+    over(trim, hexc("#08090B"), outline * (1 - ember_w))
 over(trim, hexc("#F17852"), outline * ember_w)
 # hot core on the ember line
 core = np.clip(shape_mask(1.5) - shape_mask(3.5), 0, 1)
@@ -100,13 +108,13 @@ rim_w = np.clip(1.0 - (yy - M) / (S0 - M) * 0.8, 0.2, 1.0)  # bright on top, eve
 over(trim, hexc("#8A8F96"), rim * rim_w * 0.55 * (1 - ember_w))
 # top bevel: a lit 6 px band under the top outline (covers the corner slices + the centre evenly)
 bevel = ((yy >= M + 5) & (yy < M + 11)).astype(np.float32) * in5
-over(trim, hexc("#6C7077"), bevel * 0.5)
+over(trim, hexc("#FFFFFF") if V2 else hexc("#6C7077"), bevel * (0.16 if V2 else 0.5))
 # bottom lip: a dark 12 px band above the bottom outline (3 px in game), not on the clipped part (ember fades there)
 lip = ((yy > H - M - 17) & (yy <= H - M - 5)).astype(np.float32) * in5
 over(trim, hexc("#08090B"), lip * 0.75 * (1 - ember_w * 0.6))
 
 img = Image.fromarray((np.clip(trim, 0, 1) * 255).astype(np.uint8), "RGBA")
-img.save(OUT / ("hud_plate_trim_plain.png" if PLAIN else "hud_plate_trim.png"))
+img.save(OUT / (("hud_plate_trim_plain" if PLAIN else "hud_plate_trim") + SUF + ".png"))
 
 # 9-slice check: between the corner slices nothing changes along the edge
 t = np.asarray(img).astype(np.int16)
@@ -167,5 +175,5 @@ for w, h, sc in ((60, 46, 0.2), (188, 48, 0.2), (130, 26, 0.12), (112, 30, 0.14)
     lay.alpha_composite(nine(img, big_w, big_h, sc))
     bg.alpha_composite(lay, (x, 80))
     x += big_w * 4 + 30
-bg.save(OUT / ("preview_plain.png" if PLAIN else "preview.png"))
+bg.save(OUT / (("preview_plain" if PLAIN else "preview") + SUF + ".png"))
 print("preview saved")
