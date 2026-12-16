@@ -183,3 +183,10 @@ Backup: ServerStorage.ArmLadder_Before15Dec_part3.ArmWrestleService_beforePart5.
 
 ## Part 7: hall moved (map-restyle v4119)
 - ArmLadderNpcClient's DOOR now reads ArmRoom.EntranceGantry's position at runtime (was hard-coded at the old room, -105, 7.3). Next opponents now stand at ArmTable_02 and ArmTable_01. Nothing else in the arm, partner or crew code hard-codes the old room.
+
+## Part 8: R6 ready (v4200, 16 Dec)
+- ArmWrestleClient picks the rig per character (Torso + "Right Shoulder" = R6). R6: the lean turns the RootJoint (no Waist), each one-piece arm aims from its top centre straight at the grip / peg (no elbows), the practice opponent's hips sit with the R6 joint form. R15 path unchanged.
+- CourtClient (basketball court; not the arm ladder's, done anyway): R6 joint names (RootJoint, Neck, Right/Left Shoulder, Right/Left Hip); setJoint turns every move into the R6 joint's axes with q * R * q^-1 (checked on real R15 + R6 rigs: shoulder, hip, root lift and neck land the same); elbows / wrists / knees / waist are skipped on R6; R6 legs keep the jump but not the crouch; the dribble hand falls back to the arm.
+- CourtService bots load AnimIds.For(humanoid) (R6 idle / walk on an R6 bot).
+- Nothing is tied to Config.Rig: both scripts read each character's own rig, so the flip needs nothing more from here. Backups: ServerStorage.ArmLadder_BeforeR6_16Dec.
+- Owner should test after the flip: sit at an arm table (lean, arm meets the opponent's hand, peg hand), a ladder NPC, and a court match.

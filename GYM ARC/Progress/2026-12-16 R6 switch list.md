@@ -88,7 +88,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 |---|---|---|
 | Bodies, scaling, flip | body stages | no |
 | Lifting | local_86ac8ba1 | **yes** (v4196: Shared.RigCompat, per-body RigType; lifts not play-tested on R6 yet) |
-| Arm ladder | local_8da6947f | no |
+| Arm ladder | local_8da6947f | **yes** (v4200: ArmWrestleClient + CourtClient pose both rigs, CourtService uses AnimIds.For) |
 | Inventory | local_a33e3d5e | no |
 | Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
 | Ranks | local_584a106a | yes (in v4194) |

@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: arm-ladder R6 (ArmWrestleClient + CourtClient R6 joint paths, CourtService AnimIds.For; ~15 min) | Since: 2026-12-16 03:48 UTC | Status: WORKING
+Holder: arm-ladder R6 (ArmWrestleClient + CourtClient R6 joint paths, CourtService AnimIds.For; ~15 min) | Since: 2026-12-16 03:48 UTC | Status: DONE (saved v4200; ArmWrestleClient, CourtClient, CourtService parse; R6 math checked on real rigs; not published)
 Holder: money-system R6 shop previews (LimitedShop poses, PumpShopService Brann/teleport height, RollCinematic; R6 fallbacks, R15 unchanged; ~15 min) | Since: 2026-12-16 03:46 UTC | Status: DONE (saved v4199, Edit, Test* clear, 85 configs require OK, 793 scripts compile; backup ServerStorage.Money_R6_Before16Dec)
 Holder: auras-r6 (R6 fallbacks: AuraStandClient, TitanMode, DragonAura/FrostTitanFX/PolarisCompass check, aura accessory attachments; ~30 min) | Since: 2026-12-16 03:43 UTC | Status: DONE (saved v4197; lock free)
 Holder: lifting R6 (Shared.RigCompat; MachineClient setJoint/frames/armIK/legIK + part lookups; RepFeel/LiftFX/Gear/ItemService/MealService/HeldItemAnim/LiftVibe/MachineService R6 parts; R15 untouched; ~40 min) | Since: 2026-12-16 03:38 UTC | Status: DONE | saved v4196: Shared.RigCompat (R15 pose -> 6 R6 motors, AimLimb IK tested exact), MachineClient/HeldItemAnim/LiftVibe/RepFeel/LiftFX/Gear/ItemService/MealService/MachineService rig-aware by Humanoid.RigType, R15 path unchanged, 10 scripts compile, backup ServerStorage.LiftR6_Before16Dec, not published | lock free
