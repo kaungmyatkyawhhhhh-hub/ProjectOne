@@ -31,3 +31,23 @@ Owner, on Benny: "There is 2 nametags texts too, just keep the one in 2nd pic". 
 - **Rivals:** the small "RIVAL" tag (RivalClient) is no longer shown, since their prompt already says "<name> (rival)".
 - Compile check: 780 scripts, 0 failures. Saved as v4245; not published.
 - **Owner should test:** walk up to Benny (one name only; the prompt shows the lock), Ned, and a rival.
+
+## NPC prompts only up close (v4272, 16 Dec)
+Owner, on a shot of Benny's prompt over the flat bench: "His proximityprompt is showing from very far away".
+
+| Prompt | Was | Now |
+|---|---|---|
+| Roaming boss BossPrompt (StoryClient, on his HumanoidRootPart) | 16 studs | 8 studs |
+| Stage boss StoryPrompt (StoryClient) | 10 | 8 |
+| Noodle Ned LiftOffPrompt (BossGateServer + client) | 9 | 8 |
+| Rival RivalPrompt (RivalService) | 8 | 8 (unchanged) |
+
+- New module `ReplicatedStorage.Shared.UI.NpcPromptGate`, client only:
+  - **machines win:** while any other prompt (a machine or station) is in range of you, the boss, rival or Ned prompt hides;
+  - **tutorial:** a locked boss's prompt is hidden entirely while the tutorial runs (`UIBus.TutorialTarget` is set);
+  - it only turns prompts off, and gives back only what it took.
+- The prompts sit on the NPC's own HumanoidRootPart, so distance is measured from the NPC. No chest attachment was needed.
+- Line of sight was left off. These prompts sit inside the NPC's own body, so a sight check could be blocked by his own torso, and I can't verify that without Play. The 8 studs plus machines-win cover the bench case.
+- Not changed: Coach Dex (8) and Riley (9). The quests-removal session owns those.
+- Compile check: 780 scripts, 0 failures; the gate loads by require. Backups: `ServerStorage.NpcPromptRange_Before16Dec`. Saved as v4272; not published. No screenshot (owner rule).
+- **Owner should test:** in the tutorial at the flat bench, no boss prompt shows. Walk right up to a boss, then to Ned: the prompt appears only within about 8 studs. Stand by a machine near a rival: the machine prompt shows.

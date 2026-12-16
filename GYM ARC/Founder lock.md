@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: boss-win-feel / npc-prompt-range (boss/rival/Ned prompts: 8 studs, line of sight, chest attachment, tutorial hide; StoryClient, BossGateClient/Server, RivalService) | Since: 2026-12-16 15:08 UTC | Status: WORKING
+Holder: boss-win-feel / npc-prompt-range (boss/rival/Ned prompts: 8 studs, line of sight, chest attachment, tutorial hide; StoryClient, BossGateClient/Server, RivalService) | Since: 2026-12-16 15:08 UTC | Status: DONE v4272, lock free
 Holder: legends-dex-quests-removal (owner: remove visiting Legends + Coach Dex quests; LegendService/LegendClient/Config.Legends, QuestService/QuestClient Dex quests, archive + save sweep; ~40 min) | Since: 2026-12-16 UTC | Status: DONE (saved v4271; 779 scripts compile; not published) | lock free
 Holder: lifting train prompts (owner: TRAIN button always on the machine; MachineService/MachineClient prompt anchors on machine attachments; ~25 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4269: every machine TRAIN prompt on a PromptAnchor 2.5 studs over its seat/bar, key drawn there | lock free
 Holder: gui-modern / HUD round 3 (ember-free badge plate, screenshot-only Play on temp data, blind reviews; ~30 min) | Since: 2026-12-16 13:09 UTC | Status: DONE v4263 (ember-free badge plate; screenshot-only Play on temp data, Test* cleared, saved) | lock free
