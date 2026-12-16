@@ -16,6 +16,7 @@ neck = next(y for y in ys if width(V, y) > 1.5 * hw)           # first slice (fr
 s = 4.0 * K / (neck - V[:, 1].min())
 V = (V - [0, V[:, 1].min(), 0]) * s; neck = (neck - m.vertices[:, 1].min()) * s
 V[:, 0] -= (V[:, 0].max() + V[:, 0].min()) / 2; V[:, 2] -= (V[:, 2].max() + V[:, 2].min()) / 2
+LEGUP = float(os.environ.get('LEGUP', '0.55'))   # (16 Dec) where the leg pieces start, crotch (0) .. waist (1)
 LEG = float(os.environ.get('LEG', '1'))   # (16 Dec, owner: mass monster "looks like his legs are so short") stretch below the hips
 if LEG != 1:
     yc = .36 * neck; lo = V[:, 1] < yc
@@ -116,7 +117,10 @@ N = {n: i for i, n in enumerate(names)}
 body = (Y < neck + .05) | (RR > .7)   # (16 Dec) the cut above is only the AI head's own column: shoulders above it stay whole
 lab[body & (Y >= waist)] = N['UpperTorso']; lab[body & (Y < waist)] = N['LowerTorso']
 for side, gx, (top, el, wr), sgn in (('Right', gapR, aR, 1), ('Left', gapL, aL, -1)):
-    leg = (Y < crotch) & (sgn * X > 0)
+    # (16 Dec, owner: "the shirts are fitted all the way to below the quads"): on big bodies the thighs touch, so the
+    # crotch gap starts low and the tops of the quads fell into LowerTorso, where the classic SHIRT draws. The legs now
+    # start LEGUP of the way from the crotch to the waist: LowerTorso is a band at the belt, the quads take the Pants.
+    leg = (Y < crotch + LEGUP * (waist - crotch)) & (sgn * X > 0)
     lab[leg & (Y >= knee)] = N[side + 'UpperLeg']; lab[leg & (Y < knee) & (Y >= ankle)] = N[side + 'LowerLeg']; lab[leg & (Y < ankle)] = N[side + 'Foot']
     arm = (sgn * X > sgn * gx) & (armRz if side == 'Right' else armLz)
     a_occ = arm & body

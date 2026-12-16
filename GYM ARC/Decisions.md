@@ -6,6 +6,15 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: the legs start higher, so the shirt stops at the waist (body-ai-stages, v4280)
+- **Decision:** In every AI stage mesh (0.4-1.4, GS6-25), the leg pieces start 55% of the way from the crotch to the waist (fit_ai.py LEGUP). Before, they started at the crotch.
+  - LowerTorso is now a band at the belt, and the tops of the quads belong to the upper legs.
+  - New meshes and 30 normal maps: cloth_models.json / cloth_normals.json (old ids kept in *_before_legup.json).
+  - The BodyAIData v6 rigs were rebuilt, then BodyScale and BodyProportions were re-applied and Box collision set.
+  - The North Star figure was rebuilt from the new GS24.
+- **Reason:** owner, 16 Dec: "it look like the shirts are fitted alll the way to below the quads and pants too". On big bodies the thighs touch, so the crotch gap starts low and the quad tops sat in LowerTorso, where Roblox draws the Shirt over the Pants.
+- **Checked in Play:** the default tank ends at the waist and the shorts cover the hips and quads, front and back, on stages 1.4 and the mid stage. No script errors.
+
 ## 16 Dec 2026: owner's tank + shorts default, longer legs, North Star figure and Coach Dex at 6'0" (body-ai-stages, v4275)
 - **Default clothes (owner-picked):**
   - Tank top (catalog 17424992678, template 17424992648) and Shorts (catalog 91812183024408, template 97403092995181) replace our tee + shorts in Config.Body.SafeClothes.
