@@ -89,7 +89,7 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 | Container roll | **`CFrame.Angles(0, 0, θ/2)`**, so the container leans toward the rope (CCW on screen for θ > 0). Test AT37 |
 | Swing switch | `SwingEnabled = false`: θ = θ′ = 0 every step. Trolley motion is identical |
 | Length switch | L = 8.7 at detach, 11 at attach. Carry θ and θ′ over unchanged |
-| Hoist | Before a hoist, ease θ → 0 over 0.2 s, then set θ′ = 0. Then down 0.6 s and up 0.4 s (container center 29 ↔ 8) |
+| Hoist | Before a hoist, ease θ → 0 over 0.2 s (curve in §5b). Then down 0.6 s and up 0.4 s (container center 29 ↔ 8) |
 | Targeting (P3) | gx = containerWorldX − O.X. col = floor((gx + 3.25) / 6.5) + 1. Valid only for 1–5 (tilt-independent) |
 | Slot | `SlotCF(col, tier) = ShipCF * CFrame.new(6.5(col−1), 8 + 4(tier−1), 0)`, read live every frame |
 | Ship pose (P2) | `ShipCF = CFrame.new(O) * CFrame.new(13,3,0) * CFrame.Angles(0,0,roll) * CFrame.new(-13,-3,0) * CFrame.new(0,bobY,0)` |
@@ -105,6 +105,47 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 3. **Landing:** at the end, snap exactly to the live SlotCF and parent the container to the ship model (WorldPivot = O). From then on the ship moves only via `PivotTo`.
 4. **Refused drop:** a drop off the grid, or into a full column, is refused. Play the buzz, flash the ghost red twice, and the container stays hooked.
 5. **Ghost:** a 0.7-transparency box at the live SlotCF of the target column. White when the drop is allowed, red when the column is full, hidden when not over the grid.
+
+## 5b. Exact definitions and M1 module API (CL-004, 17 Dec, answering CL-006)
+
+**Definitions (binding):**
+- **Container size** 6 × 4 × 5 is X × Y × Z (4 studs tall).
+- **a_t** = (v_new − v_old) / dt of the trolley's world-X velocity, each fixed step (dt = 1/60), the snap step included.
+- **Pendulum clamp:** if |θ| > 0.6 after a step, set θ = sign(θ)·0.6. If θ′ points outward (θ·θ′ > 0), set θ′ = 0.
+- **Hoist ease (0.2 s):** the pendulum is frozen.
+  - θ(t) = θ0 · ½(1 + cos(π t/0.2)).
+  - θ′ = the analytic derivative of that curve.
+  - At the end, θ = θ′ = 0 exactly.
+- **Drop phase 1 (0.15 s):** `CF = startCF:Lerp(target, t/0.15)` (linear), where target = `SlotCF * CFrame.new(0, s0, 0)`, sampled live.
+- **Drop phase 2:** s(t) = s0 − 60t², i.e. s0·(1 − (t/T)²), clamped to ≥ 0, with T = √(2·s0/120). SlotCF is re-read every frame.
+
+**M1 public API (implement exactly these; anything else stays private).** All of it is pure Luau: no Instances, no wait(). Steps are fixed 1/60 s.
+
+```
+Config                                   -- plain table, every §5 value
+
+Crane.new(config) -> crane               -- trolley at x = -14, v = 0, theta = thetaDot = 0, L = config.L_loaded
+crane:setTarget(x: number)               -- clamped to [-14, 28]
+crane:setLength(L: number)               -- carries theta/thetaDot over unchanged
+crane:setSwingEnabled(on: boolean)
+crane:step()                             -- one fixed step
+crane:state() -> { x, v, a_t, theta, thetaDot, L }
+crane:containerCFrame() -> CFrame        -- centre (x + L sin th, 40 - L cos th, 0), roll th/2
+
+Ship.new(config, origin: Vector3) -> ship
+ship:addLanding(col: number) -> M        -- recomputes M, sets a new roll target
+ship:reset()                             -- M = 0, roll = 0
+ship:step()                              -- spring + bob + wobble, one fixed step
+ship:state() -> { M, roll, rollVel, bobY, t }
+ship:shipCF() -> CFrame
+ship:slotCF(col, tier) -> CFrame
+Ship.targetColumn(gx: number) -> number? -- nil when off the grid
+
+Drop.new(startCF: CFrame, col, tier, ship) -> drop
+drop:step() -> (CFrame, done: boolean)   -- reads ship:slotCF live
+```
+
+Tests may set the time and phase fields through `config` (for example the bob phase). Expose no other test hooks.
 
 ## 6. Screen and input
 

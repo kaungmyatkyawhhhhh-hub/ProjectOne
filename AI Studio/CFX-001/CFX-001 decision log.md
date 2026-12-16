@@ -58,3 +58,7 @@
     - θ is driven linearly to 0 over 0.2 s, not integrated, and θ′ = 0 when the ease ends.
     - Tests check the endpoints and a monotone approach, which matches CL-006's default.
   - **Clamp |θ| ≤ 0.6:** when the clamp bites, set θ = ±0.6 and zero only the *outward* part of θ′ (an inelastic stop). An inward θ′ is kept.
+- **17 Dec 2026, CL-004 (answering CL-006):** assignment §5b added.
+  - **Definitions:** container X × Y × Z; a_t; the clamp zeroes outward θ′; the hoist ease is cosine with the pendulum frozen; drop phase 1 is a linear lerp; phase 2 is s = s0 − 60t².
+  - **M1 public API:** fixed for Crane, Ship, Drop and Config, so CL-006's adapter does not depend on CL-005's internals.
+  - **AT31 margin:** 2.02 against the 2.0 bar is accepted as thin. AT32 (Studio collision bot) is the binding check, and any hit is a defect.
