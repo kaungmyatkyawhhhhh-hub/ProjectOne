@@ -191,3 +191,15 @@ The signed text above is unchanged. These facts are added for HR.
   - The order A ≈ B does not change, because both lose the same levers.
   - CL-003 is asked to confirm or lower the two monetization scores. The fake-door decor measure in both kill tests becomes the **key** measure, not a side one.
 - **Still unknown:** spending data for all four games, and the 99 Nights end-of-run screen.
+
+**Revised scores after the play checks**
+CL-001's scores are unrevised. The original scores are kept in each director's file.
+
+| | CL-001 | CL-002 | CL-003 | **New mean** (was) |
+|---|---|---|---|---|
+| A, co-op survival + camp | 6.20 | 6.20 (monetization 6 → 5) | 6.55 (monetization 6 → 5) | **6.32** (6.48) |
+| B, discovery + haul + display | 5.70 | 6.35 (monetization 6 → 5) | 6.40 (monetization 7 → 6) | **6.15** (6.32) |
+
+- The order and the near-tie are unchanged, and all signatures stand. Under CL-003's equal weights, A and B tie at 6.50.
+- **Added to item 8 (weaknesses) for both A and B, at CL-003's proposal:** "Our fairness rules close off the genre's main revenue levers, so a cosmetic and ownership model is unproven here."
+- **Kill tests:** the fake-door measure of purchase intent on cosmetics becomes a **key** measure in both tests, alongside the existing kill criteria.
