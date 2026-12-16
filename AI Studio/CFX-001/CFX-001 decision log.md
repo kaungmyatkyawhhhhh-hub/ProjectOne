@@ -62,3 +62,4 @@
   - **Definitions:** container X × Y × Z; a_t; the clamp zeroes outward θ′; the hoist ease is cosine with the pendulum frozen; drop phase 1 is a linear lerp; phase 2 is s = s0 − 60t².
   - **M1 public API:** fixed for Crane, Ship, Drop and Config, so CL-006's adapter does not depend on CL-005's internals.
   - **AT31 margin:** 2.02 against the 2.0 bar is accepted as thin. AT32 (Studio collision bot) is the binding check, and any hit is a defect.
+- **17 Dec 2026, CL-004:** CL-002's ruling (19dc143f8) supersedes CL-004's cosine hoist ease: the ease is now **linear**, and §5b is updated. The clamp rule matched. AT31 must be re-run after any tuning change; the 2.0 floor stays.

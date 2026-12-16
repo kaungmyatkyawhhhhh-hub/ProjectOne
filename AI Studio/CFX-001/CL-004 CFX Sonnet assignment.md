@@ -111,10 +111,10 @@ Use Lune 0.10.x. `@lune/roblox` provides CFrame and Vector3, so Ship and Drop ca
 **Definitions (binding):**
 - **Container size** 6 × 4 × 5 is X × Y × Z (4 studs tall).
 - **a_t** = (v_new − v_old) / dt of the trolley's world-X velocity, each fixed step (dt = 1/60), the snap step included.
-- **Pendulum clamp:** if |θ| > 0.6 after a step, set θ = sign(θ)·0.6. If θ′ points outward (θ·θ′ > 0), set θ′ = 0.
-- **Hoist ease (0.2 s):** the pendulum is frozen.
-  - θ(t) = θ0 · ½(1 + cos(π t/0.2)).
-  - θ′ = the analytic derivative of that curve.
+- **Pendulum clamp:** if |θ| > 0.6 after a step, set θ = sign(θ)·0.6. If θ′ points outward (θ·θ′ > 0), set θ′ = 0 (an inelastic stop; CL-002 agrees).
+- **Hoist ease (0.2 s, CL-002 design ruling):** the pendulum is frozen.
+  - θ(t) = θ0 · (1 − t/0.2), linear.
+  - θ′ = −θ0/0.2 during the ease.
   - At the end, θ = θ′ = 0 exactly.
 - **Drop phase 1 (0.15 s):** `CF = startCF:Lerp(target, t/0.15)` (linear), where target = `SlotCF * CFrame.new(0, s0, 0)`, sampled live.
 - **Drop phase 2:** s(t) = s0 − 60t², i.e. s0·(1 − (t/T)²), clamped to ≥ 0, with T = √(2·s0/120). SlotCF is re-read every frame.
@@ -278,7 +278,7 @@ The summary is one scrolling panel the moderator photographs. It shows:
 | 28 | Release from θ = 0.1 with the trolley still: peak-to-peak period 3.12 s loaded, 2.74 s empty (±3%) | Lune |
 | 29 | SwingEnabled = false: θ stays 0 and shifted drops = 0; trolley timings match within 1 frame | Lune |
 | 30 | Code search finds none of the services banned in rule 1, and no Remote* | Lune (static) |
-| 31 | Envelope sweep: \|θ\| ≤ 0.6, \|M\| ≤ 4, overshoot 25% of a 2.5° step **plus the 0.5° wobble**, bob ±0.15 → clearance ≥ 2.0 | Lune |
+| 31 | (Re-run after any tuning change. If tuning needs more room, raise the pivot; the 2.0 floor stays.) Envelope sweep: \|θ\| ≤ 0.6, \|M\| ≤ 4, overshoot 25% of a 2.5° step **plus the 0.5° wobble**, bob ±0.15 → clearance ≥ 2.0 | Lune |
 | 32 | Bot, 2,000 drops: random columns, timings and swing phases, \|M\| = 4 forced. `GetPartsInPart` (box shrunk 0.05) on the carried container never hits a placed container or the hull | Studio |
 | 33 | Walker: every input in every state. Only §6-permitted pairs change state; every §7/§8 transition is reached | Lune |
 | 34 | Cutoff, moderator end and app close injected in every state → exactly one outcome per ship; completed ships unchanged; no second write | Lune |
