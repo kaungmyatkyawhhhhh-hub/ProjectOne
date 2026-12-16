@@ -1,0 +1,8 @@
+theta before ease -0.2589451448607513
+after swing off, theta 0 easing true
+max |theta| with swing OFF during remaining ease 0.19420885864556348 easing false
+ease from clamp monotone true end 0 0 false
+roll jump at topple (deg) -0.18712437941952978 rocking false
+held roll deg -18 M 5
+rock after topple ignored true -18
+max per-step roll change during rock (deg) 0.5580517899530032
