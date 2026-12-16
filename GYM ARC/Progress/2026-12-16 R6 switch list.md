@@ -94,7 +94,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Ranks | local_584a106a | yes (in v4194) |
 | Map | local_ddc25762 | no |
 | Onboarding | local_10dccb89 | no |
-| Auras | local_8192b071 | no |
+| Auras | local_8192b071 | **yes** (v4197: R6 fallbacks; see Auras note below) |
 | Money | local_bfb7ca03 | no |
 
 ## Notes from owners
@@ -113,3 +113,10 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 - Note for the flip: in the same Edit test, an R15 NPC at height 1.3 measured 5.4 studs, against 6.5 for R6. Check NPC heights against players after the flip.
 - Ranks (16 Dec, v4194): NpcService accepts Config.Rig = "R6", {Type="R6"}, {Rig="R6"} or Config.Body.Rig, and defaults to R15. **At the flip, check NPC heights against players:** an R15 NPC at height 1.3 measured 5.4 studs, an R6 one 6.5 studs.
 - The flag module `ReplicatedStorage.Shared.Config.Rig` (returns "R15") doesn't exist yet. Lifting (lock holder) was asked to add it with its RigCompat save.
+
+## Auras: R6 notes (16 Dec, v4197)
+- No Config.Rig needed: every lookup tries the R15 name, then the R6 one, so it works on both rigs.
+- Fixed: AuraStandClient (UpperTorso or Torso); TitanMode (torso x2, hand -> Right Arm, gold veins -> Right/Left Arm once each); PolarisCompass (R6 Torso +0.4 so it sits the same distance under the shoulders).
+- Already fine: DragonAura (torso box, falls back to Torso), FrostTitanFX (Left/Right Leg), NorthStarFX hands, AuraClient part list.
+- Accessories in ReplicatedStorage: Hat x2, BodyBack, Neck = all exist on R6. None to rename.
+- Tested in Edit on a stock R6 rig: NorthStarFX, DragonAura, TitanMode (veins on the arms), FrostTitanFX build with no errors. The compass / serpent positions were not seen placed (they move on RenderStepped; check in Play after the flip).
