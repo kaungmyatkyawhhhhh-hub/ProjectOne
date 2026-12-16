@@ -30,6 +30,8 @@ Not at 8 yet.
 - ChatGPT: plate face a touch lighter (#30353B → #191D21) with a 1 px #444A51 outline and a crisper 1 px ember edge; icons at a matched 52% of tile height; a stronger growth card.
 - Gemini (flat at 5.5 for 2 rounds): its fixes clash with settled rules (boosts into a right column, lower-opacity glass plates, counts in the dots) or are already true (scale-based layout). Its scores are not moving with the work, so ChatGPT is the useful signal.
 
+**v4281 (owner, 16 Dec: "the boosts in middle arent good ... it has to not bother mobile players"):** the boosts moved to a right-aligned column under the growth card (under the fold tab when folded). Phones show icon + number only (28 tall); PC keeps the words (32 tall); a second column starts before 2/3 of the screen height. Checked PC, phone and folded in a screenshot-only Play. Backup: `ServerStorage.HudModern_Before16Dec.ActiveBoostsClient_BeforeColumn16Dec`.
+
 **Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
 ## What changed
