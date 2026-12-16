@@ -23,26 +23,33 @@ FACES = {'F': (1, -1), 'B': (1, 1), 'O': (0, 1), 'I': (0, -1), 'T': (2, 1)}
 # ---------- anatomy: pad(face, cu, cz, rx, ry, rot, taper, h, p) in world coords on that face plane ----------
 # taper > 0 = wider at the top, < 0 = wider at the bottom (teardrop); p = outline squareness (2 ellipse, 3+ cushion-rect)
 PADS = {'Torso': [], 'ArmR': [], 'LegR': []}
-def pad(part, face, cu, cz, rx, ry, h, rot=0, taper=0, p=2.2, mir=False, m=''):
-    PADS[part].append(dict(face=face, cu=cu, cz=cz, rx=rx, ry=ry, h=h, rot=rot, taper=taper, p=p, m=m,
+def pad(part, face, cu, cz, rx, ry, h, rot=0, taper=0, p=2.2, mir=False, m='', g0=0.0, g1=9.0):
+    PADS[part].append(dict(face=face, cu=cu, cz=cz, rx=rx, ry=ry, h=h, rot=rot, taper=taper, p=p, m=m, g0=g0, g1=g1,
                            ph=rng.uniform(0, 6.28, 4)))
-    if mir: PADS[part].append(dict(face=face, cu=-cu, cz=cz, rx=rx, ry=ry, h=h, rot=-rot, taper=taper, p=p, m=m,
+    if mir: PADS[part].append(dict(face=face, cu=-cu, cz=cz, rx=rx, ry=ry, h=h, rot=-rot, taper=taper, p=p, m=m, g0=g0, g1=g1,
                                    ph=rng.uniform(0, 6.28, 4)))
 T, A, L = 'Torso', 'ArmR', 'LegR'
 # Layout from "2026-12-16 Muscle anatomy for R6 pads.md": max-stage sizes; teardrops taper into bare tendon areas.
 # torso front
-pad(T, 'F', .52, 3.60, .48, .35, .32, rot=10, taper=.2, p=2.6, mir=True, m='Chest')
+pad(T, 'F', .52, 3.60, .48, .35, .32, rot=10, taper=.2, p=2.6, mir=True, m='Chest', g1=.7)
+pad(T, 'F', .54, 3.86, .44, .12, .28, rot=8, p=2.4, mir=True, m='Chest', g0=.7)          # clavicular head
+pad(T, 'F', .50, 3.58, .46, .19, .33, rot=6, p=2.6, mir=True, m='Chest', g0=.7)          # sternal head
+pad(T, 'F', .44, 3.32, .36, .10, .26, rot=-10, p=2.4, mir=True, m='Chest', g0=.7)        # lower (abdominal) head
 for z, h, rx, ry, tp in ((3.12, .14, .13, .12, 0), (2.86, .15, .155, .12, 0), (2.60, .15, .155, .12, 0), (2.37, .12, .15, .13, .5)):
     pad(T, 'F', .205, z, rx, ry, h, p=3.2, taper=tp, mir=True, m='Abs')
 for z in (3.20, 3.06, 2.92):
     pad(T, 'F', .78, z, .16, .055, .09, rot=30, mir=True, m='Obliques')
-pad(T, 'F', .82, 2.50, .18, .25, .15, taper=-.2, mir=True, m='Obliques')
+pad(T, 'F', .82, 2.50, .18, .25, .15, taper=-.2, mir=True, m='Obliques', g1=.7)
+pad(T, 'F', .82, 2.64, .17, .12, .15, rot=-15, mir=True, m='Obliques', g0=.7)
+pad(T, 'F', .80, 2.36, .18, .12, .15, rot=-20, mir=True, m='Obliques', g0=.7)
 # torso back
 pad(T, 'B', .28, 3.78, .30, .22, .20, rot=25, mir=True, m='Traps')
 pad(T, 'B', .13, 3.25, .13, .32, .15, taper=.7, mir=True, m='Traps')
 pad(T, 'B', .59, 3.45, .19, .20, .20, rot=-10, mir=True, m='Back')
 pad(T, 'B', .84, 3.18, .14, .12, .16, rot=30, mir=True, m='Back')
-pad(T, 'B', .66, 2.86, .34, .43, .24, rot=12, taper=.6, mir=True, m='Lats')
+pad(T, 'B', .66, 2.86, .34, .43, .24, rot=12, taper=.6, mir=True, m='Lats', g1=.7)
+pad(T, 'B', .72, 3.05, .27, .22, .25, rot=18, taper=.3, mir=True, m='Lats', g0=.7)        # upper lat
+pad(T, 'B', .55, 2.66, .26, .26, .22, rot=30, taper=.4, mir=True, m='Lats', g0=.7)        # lower lat sweep
 pad(T, 'B', .155, 2.60, .105, .35, .16, taper=-.4, p=2.6, mir=True, m='LowerBack')
 # torso sides (u = y; both sides, not mirrored) and top
 for fc in ('O', 'I'):
@@ -52,12 +59,17 @@ for fc in ('O', 'I'):
 pad(T, 'T', .55, .05, .36, .30, .20, mir=True, m='Traps')
 # arm (right, x 1..2): deltoid cap, biceps, brachialis, triceps horseshoe + bare tendon plate, diagonal forearm pads
 pad(A, 'T', 1.50, 0, .47, .47, .22, m='Shoulders')
-pad(A, 'O', 0, 3.66, .48, .33, .32, taper=.6, m='Shoulders')
+pad(A, 'O', 0, 3.66, .48, .33, .32, taper=.6, m='Shoulders', g1=.7)
+pad(A, 'O', -.30, 3.66, .19, .32, .30, rot=-8, taper=.5, m='Shoulders', g0=.7)           # front delt
+pad(A, 'O', 0, 3.64, .20, .34, .33, taper=.6, m='Shoulders', g0=.7)                      # side delt
+pad(A, 'O', .30, 3.66, .19, .32, .30, rot=8, taper=.5, m='Shoulders', g0=.7)             # rear delt
 pad(A, 'O', -.15, 3.17, .15, .17, .14, m='Biceps')
 pad(A, 'O', .28, 3.45, .20, .22, .20, m='Triceps')
 pad(A, 'O', -.08, 2.82, .30, .38, .22, rot=-8, taper=.65, m='Forearms')
 pad(A, 'F', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
-pad(A, 'F', 1.50, 3.33, .32, .29, .32, taper=-.15, m='Biceps')
+pad(A, 'F', 1.50, 3.33, .32, .29, .32, taper=-.15, m='Biceps', g1=.7)
+pad(A, 'F', 1.66, 3.33, .17, .29, .32, taper=-.15, m='Biceps', g0=.7)                    # long head
+pad(A, 'F', 1.33, 3.30, .16, .27, .30, taper=-.15, m='Biceps', g0=.7)                    # short head
 pad(A, 'F', 1.30, 2.68, .20, .28, .17, taper=.6, m='Forearms')
 pad(A, 'F', 1.72, 2.85, .20, .33, .20, taper=.6, m='Forearms')
 pad(A, 'B', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
@@ -72,6 +84,7 @@ pad(L, 'F', .82, 1.50, .18, .48, .22, taper=.3, m='Quads')
 pad(L, 'F', .50, 1.60, .20, .40, .22, taper=.5, m='Quads')
 pad(L, 'F', .25, 1.18, .20, .19, .26, taper=-.4, m='Quads')
 pad(L, 'F', .70, .62, .15, .32, .12, taper=.6, m='Calves')
+pad(L, 'F', .40, 1.45, .05, .42, .12, rot=-28, m='Quads', g0=.7)                          # sartorius strip
 pad(L, 'O', 0, 1.50, .42, .48, .22, m='Quads')
 pad(L, 'O', .20, .55, .22, .17, .12, m='Calves')
 pad(L, 'O', .32, .80, .17, .22, .18, taper=.5, m='Calves')
@@ -96,7 +109,7 @@ def face_map(part, face, g):
     hg = HS * g ** .85 * (1 + float(os.environ.get('HG', '.7')) * g)
     S, Q = [], []
     for q in PADS[part]:
-        if q['face'] != face: continue
+        if q['face'] != face or not (q['g0'] <= g < q['g1']): continue
         c, s = math.cos(math.radians(q['rot'])), math.sin(math.radians(q['rot']))
         x = (U - q['cu']) * c + (V - q['cz']) * s; y = -(U - q['cu']) * s + (V - q['cz']) * c
         ry = q['ry'] * sz; yn = y / ry
@@ -123,7 +136,7 @@ def face_map(part, face, g):
         # big cells split into several smaller cushions (owner ref: many small packed cushions)
         CELL = float(os.environ.get('CELL', '.50'))
         area = mask.sum() / RES ** 2
-        k = 1 if (g < .75 or q['m'] == 'Abs') else max(1, int(round(area / CELL ** 2)))
+        k = 1 if (os.environ.get('SPLIT', '0') == '0' or g < .75 or q['m'] == 'Abs') else max(1, int(round(area / CELL ** 2)))
         pts = np.argwhere(mask)
         if k > 1:
             prng = np.random.default_rng(int(q['ph'][0] * 1000))
