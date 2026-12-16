@@ -3,6 +3,9 @@ tags: [gymarc, r6]
 ---
 # R6 switch list (16 Dec 2026)
 
+> **SHELVED (16 Dec, v4214).** Owner: "ok lets go back r15 robloxian 2.0 and use the old muscle meshes but fix them like ALOT, players hate how the muscles look". Config.Rig = "R15", Body.StageRigs = false. All R6 code stays dormant behind the flag.
+
+
 Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay on R15. Silver's Gym is R6; R15 elbow and knee splits break our muscle meshes, and R15 lift animations are harder to make.
 
 **How the switch works:** ONE flip behind a flag.

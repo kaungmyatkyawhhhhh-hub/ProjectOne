@@ -15,7 +15,7 @@ spline = NS['spline']
 STAGES = [int(s) for s in sys.argv[1].split(',')]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'sdf/ranat'; os.makedirs(OUT, exist_ok=True)
 RES = 100; VOX = float(os.environ.get('VOX', '.02'))
-K = float(os.environ.get('K', '1.15')); HCAP = float(os.environ.get('HCAP', '.38'))                         # height = K * inscribed radius (puffiness)
+K = float(os.environ.get('K', '1.15')); MASSK = float(os.environ.get('MASSK', '1.25')); DET = float(os.environ.get('DET', '.45')); HCAP = float(os.environ.get('HCAP', '.38'))                         # height = K * inscribed radius (puffiness)
 PAD = 40                                                       # px of edge replication: muscles continue past the box edge
 SKIN = np.array([.86, .86, .86]); SHORTS = np.array([.05, .05, .055])
 BOX = {'Torso': ((-1, -.5, 2), (1, .5, 4)), 'ArmR': ((1, -.5, 2), (2, .5, 4)), 'LegR': ((0, -.5, 0), (1, .5, 2))}
@@ -29,6 +29,13 @@ FACES = {
           ('z', 1): ('x', 'y', NS['AT'])},
  'LegR': {('y', -1): ('x', 'z', NS['LF']), ('y', 1): ('x', 'z', NS['LB']), ('x', 1): ('y', 'z', NS['LO']), ('x', -1): ('y', 'z', NS['LI'])}}
 AX = {'x': 0, 'y': 1, 'z': 2}
+AMP = float(os.environ.get('AMP', '2.0'))
+_bd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baked')
+BAKED = {}
+if os.environ.get('BAKE', '1') == '1' and os.path.exists(os.path.join(_bd, 'TF.npy')):
+    _ts = np.load(os.path.join(_bd, 'TS.npy')); _ts = _ts * np.clip(np.linspace(-1, 3, _ts.shape[0]), 0, 1)[:, None]   # sides: fade out under the arm
+    BAKED = {('Torso', 'y', -1): np.load(os.path.join(_bd, 'TF.npy')), ('Torso', 'y', 1): np.load(os.path.join(_bd, 'TB.npy')),
+             ('Torso', 'x', 1): _ts, ('Torso', 'x', -1): _ts}
 
 def height_map(part, ua, va, items, g, FACEG=1.0):
     lo, hi = BOX[part][0], BOX[part][1]
@@ -54,7 +61,11 @@ def height_map(part, ua, va, items, g, FACEG=1.0):
         ds = ndimage.gaussian_filter(dist, .45 * dmax * RES) * m       # blur the distance: no ridge on the medial axis -> a round dome
         t = np.clip(ds / max(ds[PAD:PAD + H, PAD:PAD + W].max() if m[PAD:PAD + H, PAD:PAD + W].any() else ds.max(), 1e-4), 0, 1)
         Hm = np.maximum(Hm, hmax * np.sqrt(1 - (1 - t) ** 2))           # circular profile: steep at the border (crease), round top
-    Hm = ndimage.gaussian_filter(Hm, float(os.environ.get('CREASE', '2.2')))   # soft creases, not stitched seams
+    # (owner 16 Dec: "dont look realistic or aesthetic") two layers: the BIG smooth mass (wide blur) carries the volume, the
+    # muscle edges are only shallow lines on it (detail x DET). Equal-height pillows with deep gaps read as inflated bags.
+    Hm = ndimage.gaussian_filter(Hm, float(os.environ.get('CREASE', '2.2')))
+    mass = ndimage.gaussian_filter(Hm, float(os.environ.get('MASS', '9')))
+    Hm = MASSK * mass + {'Torso': DET, 'ArmR': .28, 'LegR': .22}[part] * (Hm - mass)
     return Hm, (u0 - PAD / RES, v1 + PAD / RES)                     # origin of pixel (0,0) in (u, v)
 
 def build(part, g):
@@ -69,7 +80,14 @@ def build(part, g):
     for (axn, sg), (ua, va, items) in FACES[part].items():
         i = AX[axn]
         w = np.where(np.sign(P[i] - c[i][0]) == sg, a[i] ** 10, 0.0)
-        Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .0 if axn == 'z' else 1.0)
+        bk = BAKED.get((part, axn, sg))
+        if bk is not None:                                       # (16 Dec) real anatomy: relief baked from a CC0 statue scan
+            G = .08 + .92 * g ** 1.4
+            Hm = np.pad(np.clip(bk, -.07, None) * AMP * G + .05 * G, PAD, mode='edge')
+            lo_, hi_ = BOX[part][0], BOX[part][1]
+            ou, ov = lo_[AX[ua]] - PAD / RES, hi_[AX[va]] + PAD / RES
+        else:
+          Hm, (ou, ov) = height_map(part, ua, va, items, g, .35 if (part == 'ArmR' and (axn, sg) == ('x', -1)) else .55 if (part == 'Torso' and axn == 'x') else .0 if axn == 'z' else 1.0)
         pu = (P[AX[ua]] - ou) * RES; pv = (ov - P[AX[va]]) * RES
         h = ndimage.map_coordinates(Hm, [pv, pu], order=1, mode='nearest')
         Hsum += w * h; Wsum += w
@@ -77,14 +95,19 @@ def build(part, g):
         for sg in (-1, 1):
             if (axn, sg) in FACES[part]: continue
             i = AX[axn]; Wsum += np.where(np.sign(P[i] - c[i][0]) == sg, a[i] ** 10, 0.0)
-    D = Dbox - Hsum / Wsum
+    Hh = Hsum / Wsum
+    zc = P[2]
+    sh = ((zc < 2.3) if part == 'Torso' else ((zc > 1.2) & (zc < 2.3)) if part == 'LegR' else np.zeros_like(zc, bool)).astype(float)
+    sh = ndimage.gaussian_filter(sh, 3)
+    Hh = Hh * (1 - sh) + (ndimage.gaussian_filter(Hh, 10) * .35 + .03) * sh    # shorts: plain cloth over the shape, no muscle detail
+    D = Dbox - Hh
     if part == 'ArmR':                                            # the delt as ONE round ball over the shoulder (owner: rounder shoulders)
         G = g ** 1.4
-        r = np.array([.50 + .14 * G, .52 + .14 * G, .26 + .20 * G])
+        r = np.array([.48 + .10 * G, .50 + .10 * G, .24 + .16 * G])
         ctr = np.array([1.56, 0, 4.0 - .2 * r[2]])
         qq = (P - ctr[:, None, None, None]) / r[:, None, None, None]
         E = (np.sqrt((qq ** 2).sum(0)) - 1) * r.min()
-        D = np.minimum(D, E)
+        kb = .12; hh = np.clip(.5 + .5 * (E - D) / kb, 0, 1); D = E * (1 - hh) + D * hh - kb * hh * (1 - hh)   # smooth union: the delt flows into the arm
     D = ndimage.gaussian_filter(D, float(os.environ.get('SMOOTH', '.8')))
     v, f, _, _ = measure.marching_cubes(D, 0, spacing=(VOX, VOX, VOX))
     v = v + np.array([x[0] for x in ax_])
