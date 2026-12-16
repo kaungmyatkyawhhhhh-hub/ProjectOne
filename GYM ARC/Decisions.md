@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: the join sequence is Silver's Gym's, with our art (tutorial-audit, NOT SAVED: Team Create save fails)
+- **Decision:** loading = pure black, the chrome GYM ARC wordmark, spaced "L O A D I N G . . ." and a thin white line bar, then "READY!". Returning players get a first-person walk-in (street, crosswalk, front doors, runway; a step dip, sway and roll, the head looking left and right), then stand in the hall: blurred hall, chrome logo, spaced "P L A Y" (gold on hover), a quick black cut into the game. New players (AutoPlay) skip the walk-in, so it never doubles up with their intro. The v4217 bench-press figure is retired.
+- **Reason:** owner: "for loading screen, we should do like silvers gym", then "first person view ... he walks in the gym ... the camera shakes like real life person view when it takes a step and the head looks around too". v4217 was based on Silver's teleport screen, which was the wrong one.
+- **Where:** `ReplicatedFirst.LoadingScreen`, `StarterPlayerScripts.MenuClient` (TitleStage attribute: fly / skip / hold), new `Shared.UI.TitleFly` + `Shared.Config.TitleFly` (path, glances, step numbers, hide list). Chrome logo rbxassetid://98497600412475, shine mask 80531762578389 (group 33151111). Backups: `ServerStorage.Backup_16Dec_JoinSequence`.
+- **Checked:** 769 scripts compile; Edit mock-ups of both screens; 4 blind reviews (5 → 6 → 6.5 → see Progress note). No Play run.
+- **Don't:** put a big kit button or a pill on the title (Silver's minimal "Play" is the target; the reviewer asked for one, refused). Don't let the hall's own GYM ARC halo or NPC name tags show behind the logo (TitleFly.HidePaths / HideNear). Don't change the logo's letterforms here: it is the owner's logo, only made chrome.
+
 ## 16 Dec 2026: the legs start higher, so the shirt stops at the waist (body-ai-stages, v4280)
 - **Decision:** In every AI stage mesh (0.4-1.4, GS6-25), the leg pieces start 55% of the way from the crotch to the waist (fit_ai.py LEGUP). Before, they started at the crotch.
   - LowerTorso is now a band at the belt, and the tops of the quads belong to the upper legs.
