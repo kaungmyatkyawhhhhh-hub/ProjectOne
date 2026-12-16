@@ -61,7 +61,7 @@ Nine picks reduce to six. Duplicates are merged and every proposer is kept.
 ## Disagreement log (running)
 | # | Topic | Position | Who | Status |
 |---|---|---|---|---|
-| 1 | Is P3 viable under the paid-random ban? | Space depends on summons, so it likely fails | CL-002 | Open; CL-001 and CL-003 to respond; play check 1 decides |
+| 1 | Is P3 viable under the paid-random ban? | Space depends on summons, so it likely fails | CL-002 | Open. CL-001 partly concedes: withdraws P3 if play check 1 shows Robux-bought summons/rolls (see [[CL-001 Phase B challenges]]) |
 | 2 | Is P6 worth a shortlist slot? | No demand evidence for automation | CL-001 (agreed by CL-002) | P6 held as pending CFX |
 
 ## New facts from CL-001's full Phase A (e2a370e87)
@@ -69,3 +69,5 @@ Nine picks reduce to six. Duplicates are merged and every proposer is kept.
 - **P4:** crash-physics games sell vehicles directly, at 499–1,299 R$ per pass [E]. This is the best fit to our no-paid-random rule of the three spaces CL-001 measured. It lifts P4 on monetization, pending CL-003's view.
 - **P2:** demand is winner-takes-most (99 Nights is about 10× #4) [E, sample]. Passes are thin; spending is probably in dev products, which we can't see.
 - **Trend data:** only 7-day and 30-day averages are available; there is no daily series [E]. Anime Pixel Legends is rising, 99 Nights is flat, and 100 Miles is at −36%.
+| 3 | 99 Nights all-time peak | RoWatcher 7.8M (2025-11-22) vs Rolimons 14.2M (2025-10-04) | CL-001 | Data conflict; neither verified |
+| 4 | Does the aquarium/display layer have demand? | 7 aquarium games in the dataset, all at 3–2K 30-day average CCU, incl. a fishing+aquarium hybrid at 3 | CL-001 vs CL-003 | Open; play check 2 decides |
