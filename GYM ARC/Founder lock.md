@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages shorter beginners (BodyScale attr on BodyStagesR15 GS0-8 + StageBodyClient scale; owner: make stage 0.2/0.4 bodies shorter; ~15 min) | Since: 2026-12-16 13:05 UTC | Status: DONE v4259 (GS0-5 x0.88, GS6-8 x0.92) | lock free
 Holder: gui-modern / HUD build (HUD plate lever on calm_hud + hud_box, currency pills, growth gauge segments, boost badges; Edit only, compile check; ~40 min) | Since: 2026-12-16 12:16 UTC | Status: DONE v4258 (HUD plates, boost badges, gauge; Play for screenshots only, Test* cleared, saved) | lock free
 Holder: body-ai-stages v3 (rebuild BodyStagesR15 GS0-25 from BodyAI v3 + BodyAIData; StageBodyClient shorts pad; before/after shots incl. Coach Dex; ~30 min) | Since: 2026-12-16 12:10 UTC | Status: DONE v4254 (26 rigs v3, NPC Top layer, shorts pad .24) | lock free
 Holder: gui-modern / GUI screenshots (owner OK: Play for screenshots only, TestFreshSave on, no gameplay testing) | Since: 2026-12-16 11:57 UTC | Status: DONE (screenshots only, Play stopped, Test* switches cleared, nothing saved) | lock free
