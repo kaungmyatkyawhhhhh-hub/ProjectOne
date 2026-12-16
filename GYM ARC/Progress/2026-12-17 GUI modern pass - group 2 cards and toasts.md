@@ -10,6 +10,7 @@ Backups: `ServerStorage.GuiGroup2_Before17Dec` (ShowResultCard, ResultCard, Prog
 | before | 4.5 (win 5.4, toast 4.0/3.5, growth 4.5) | 5.0 (win 6.5, toast 4.0, growth 4.5) |
 | r1 (saved after the Team Create restart) | 6.6 (win 7.3, toast 7.0/5.8, growth 6.4) | 4.8 (win 6.0, toast 4.5, growth 4.0) |
 | r2 (v4291-4293) | 7.4 (win 7.7, toast 7.9, growth 7.1 PC / 6.8 phone) | 5.0 (win 5.5, toast 5.0, growth 4.5) |
+| r3 (v4300) | 7.4 (win 7.7, toast 7.9, growth 6.6) | 5.7 (win 6.5, toast 6.0, growth 4.5) |
 
 ## r1 (17 Dec)
 - **Toast:** own banner, top centre under the top bar (it sat ON the growth card in the right column, a real bug). HUD plate, 3D trophy, divider, bold Montserrat line + muted line, width from the words (240-440), 0.16 s slide + pop, quiet TopClaim("ResultToast", 2). Drops under the tutorial hint band when the band shows (Notify.BandBottom), added after the phone shot showed the overlap; not yet re-shot.
@@ -40,3 +41,16 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 2. Win card: a dim backdrop (black ~40%) behind the modal; the X inside the card corner (12 px inset), not on the edge; a backing under the trophy (both suggest a badge plate).
 3. Growth card at 0%: the lit stub reads as "misleading" (ChatGPT). The owner's 6 Dec rule wants a stub so the bar never looks broken: keep, unless the owner says otherwise.
 4. Toast: a thin ember/gold accent so it reads as a win event (no coloured strip: an ember corner glint like the plate trim instead).
+
+## r3 (17 Dec, v4300)
+- Fold tab and pager docked on the growth card (11 px; the plate art sits ~6 px inside each frame).
+- Win card: dim backdrop (black, 0.55 transparency, fades in 0.2 s); X inside the corner (18/16 px inset).
+- Toast: a warm soft glow (soft_glow.png, #F1A452) behind the trophy as the win accent (no strip).
+- Capture note: the toast's AbsolutePosition reads inside the safe-area root (y ~2 while on screen); check `ResultToast.Enabled`, not the y.
+
+## Round 4 list: the growth card is now the whole gap (ChatGPT 6.6, Gemini 4.5; win/toast are 7.7-7.9 / 6.0-6.5)
+1. Both: the separate `>` and `-` buttons beside the card still read detached. One collapse control INSIDE the card's top-left/top-right corner, or none.
+2. Both: the big green up-arrow reads as a generic upgrade icon. Drop it or make it part of the gauge.
+3. ChatGPT: the lit stub at 0% contradicts "0%". The owner's 6 Dec rule wants a stub so the bar never looks broken: ask the owner, or show the stub only above 0%.
+4. Bigger numbers: % ~24 px, a wider continuous gauge across the card.
+5. Win card (Gemini): trophy halo reads as a dark cutout; reward tiles taller (~88 px) with a bigger number.
