@@ -492,4 +492,9 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
   - **Rigid R15 parts:** end each part in an inward dome (shrink .02 + 6*d^2), not a flat overlap disc. A flat disc's rim swings out as a thin flap when the joint bends. Cut the body's own neck FLAT under the head, over the head's whole footprint; a cone left a stub that poked out under the chin.
   - **Test a maxed body with its real height** (on a non-persistent test save, set growth spurts on the server). A client-only muscle change draws the big body squeezed to beginner height and misleads.
   - **People train unevenly:** each body part takes its own stage from its own muscles. The skeleton stays the whole body's stage; each piece is scaled to that body's height and placed on its own joint.
-  - **Classic Shirt/Pants** draw only on a character's real body parts (a normal-map-only SurfaceAppearance is OK). They do not draw on client-made pieces.
+  - **Classic Shirt/Pants** (owner's call) draw only on a character's real body parts, never on client-made pieces:
+    - Re-UV each mesh to the stock R15 part's template UVs (BodyAI reuv.py).
+    - Put the mesh on the real part with MeshPart:ApplyMesh (it works from a LocalScript).
+    - PreloadAsync the meshes first: an un-cached ApplyMesh blocks, and a gym full of bodies timed the script out.
+    - ANY SurfaceAppearance on a body part turns its classic clothes off at runtime. Normal maps go only on parts no Shirt/Pants covers.
+    - Default shorts: about the top 20 px of each leg face in the 585x559 template = mid-thigh. Owner: 62 px "covering half of calves" was too long.
