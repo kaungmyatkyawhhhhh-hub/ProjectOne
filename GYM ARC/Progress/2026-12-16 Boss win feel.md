@@ -23,3 +23,11 @@ The arm wrestle itself (tension, slam, ladder card) was done in v4239 by the arm
 2. Lose to a boss: the card says how close it was, and the next step.
 3. Ned's first lift-off and a rival win: sparks plus the card.
 4. Hank or later: the gold wash shows under the card. Turn on Reduced Motion and check there's no wash.
+
+## One name tag per NPC (v4245, 16 Dec)
+Owner, on Benny: "There is 2 nametags texts too, just keep the one in 2nd pic". Each boss, rival and Noodle Ned now has only the single italic NameTag (NpcService's).
+- **Story bosses:** the "BENNY / THE NEW KID / LOCKED · …" tag stack (StoryClient) is gone. His state is now on the Arm Wrestle prompt: "Locked · Growth Spurt 5", "Locked · 300 lb to go", or "Arm Wrestle" when open. The taunt bubble is still there within 12 studs, and the next boss's gold outline is unchanged.
+- **Noodle Ned:** his tag stack (BossGateClient) is gone, and he gets a copy of the standard NameTag, "Noodle Ned" (he had none before). The prompt reads "Noodle Ned · always weaker than you" with "Lift-off · free win", or "Rematch" once he's beaten.
+- **Rivals:** the small "RIVAL" tag (RivalClient) is no longer shown, since their prompt already says "<name> (rival)".
+- Compile check: 780 scripts, 0 failures. Saved as v4245; not published.
+- **Owner should test:** walk up to Benny (one name only; the prompt shows the lock), Ned, and a rival.
