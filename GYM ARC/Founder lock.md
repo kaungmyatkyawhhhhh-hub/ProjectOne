@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-stages BACK TO R15 (owner: Config.Rig R15, Robloxian 2.0 + old muscle meshes on, then muscle fixes; ~long) | Since: 2026-12-16 05:26 UTC | Status: IN PROGRESS
+Holder: body-stages BACK TO R15 (owner: Config.Rig R15, Robloxian 2.0 + old muscle meshes on, then muscle fixes; ~long) | Since: 2026-12-16 05:26 UTC | Status: DONE (lock freed 16 Dec; v4214 saved, R15 back on; muscle rebuild runs offline, will re-take the lock before putting meshes into Studio)
 Holder: body-stages R6 (NPC heights on R6, R6 body stage meshes, Config.Rig flip + Edit checks; ~60 min) | Since: 2026-12-16 04:57 UTC | Status: DONE (saved v4213: Config.Rig R6, BodyService R6 scale, NpcService R6 heights, HeightCameraClient; avatar type not flipped; not published) | lock free
 Holder: inventory R6 (PoseApply RootJoint Root fix + R6FromRecord, PoseController, EmoteClient, statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:58 UTC | Status: DONE (saved v4204: PoseApply Root turn + IsR6/R6FromRecord/RigType, PoseController + EmoteClient R6 paths, ShowOff/HallOfFame statues use Config.Rig, RunwayClient AnimIds.For) | lock free
 Holder: r6-onboarding (R6 switch: cutscenes, trainers, tutorial, StoryClient, PoseApply R6 joints; no flip) | Since: 2026-12-16 03:53 UTC | Status: DONE (saved v4202; 782 scripts compile, my modules require, R6 rig test in Edit; Config.Rig not flipped; not published) | lock free
