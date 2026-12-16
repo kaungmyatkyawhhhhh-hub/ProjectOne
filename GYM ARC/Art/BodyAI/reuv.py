@@ -31,6 +31,7 @@ def bary(p, a, b, c):
     den = d00 * d11 - d01 * d01; v = (d11 * d20 - d01 * d21) / den; w = (d00 * d21 - d01 * d20) / den
     return np.stack([1 - v - w, v, w], -1)
 D = sys.argv[1]
+UTMAX = float(os.environ.get('UTMAX', 1))  # (17 Dec: .608 and .52 tried for the waist skin; no effect, off)
 for f in sorted(os.listdir(D)):
     if not f.endswith('_lo.obj'): continue
     name = f[:-7]; sp = os.path.join(R, 'r15stock', name + '.mesh')
@@ -41,7 +42,16 @@ for f in sorted(os.listdir(D)):
     V, F = m.vertices.copy(), m.faces
     lo, hi = V.min(0), V.max(0); slo, shi = SV.min(0), SV.max(0)
     Vn = (V - (lo + hi) / 2) / (hi - lo) * (shi - slo) + (slo + shi) / 2   # our part inside the stock part's box
-    _, _, fid = trimesh.proximity.closest_point(sm, Vn[F].mean(1))
+    # (17 Dec, owner: "the skin is showing" between the tank top and the shorts) our waist faces snapped to the stock torsos'
+    # WAIST caps (UpperTorso bottom, LowerTorso top): template squares no shirt / pants paints, so skin showed in teeth.
+    # Those two caps are never picked: the waist faces take the front / side / back panels (the clothes) instead.
+    fn = sm.face_normals; ok = np.ones(len(SF), bool)
+    for i in np.unique(isl):
+        ny = fn[isl == i][:, 1].mean()
+        if (name == 'UpperTorso' and ny < -.9) or (name == 'LowerTorso' and ny > .9): ok[isl == i] = False
+    okidx = np.where(ok)[0]
+    _, _, fid2 = trimesh.proximity.closest_point(trimesh.Trimesh(SV, SF[okidx], process=False), Vn[F].mean(1))
+    fid = okidx[fid2]
     fi = isl[fid]
     out_v, out_uv, out_f, cache = [], [], [], {}
     sub = {i: trimesh.Trimesh(SV, SF[isl == i], process=False) for i in np.unique(fi)}
@@ -52,6 +62,9 @@ for f in sorted(os.listdir(D)):
         tri = SF[subidx[i][tid]]
         w = bary(cp, SV[tri[:, 0]], SV[tri[:, 1]], SV[tri[:, 2]])
         uv = (w[:, :, None] * SUV[tri]).sum(1)
+        # (17 Dec, skin at the waist) faces past the stock box clamp onto the template's UpperTorso/LowerTorso border row,
+        # which a tank top leaves bare: keep the torso UVs a few pixels inside their band (template v: UT .273-.626, LT .626-.741)
+        if name == 'UpperTorso': uv[:, 1] = np.minimum(uv[:, 1], UTMAX)
         for vid, u in zip(vids, uv):
             cache[(vid, i)] = len(out_v); out_v.append(V[vid]); out_uv.append(u)
         for fsi in fs: out_f.append([cache[(v, i)] for v in F[fsi]])
