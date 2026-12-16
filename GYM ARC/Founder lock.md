@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / group 2 build (toast banner, win card, growth card title; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 18:45 UTC | Status: WORKING
+Holder: gui-modern / group 2 build (toast banner, win card, growth card title; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 18:45 UTC | Status: DONE (paused, waiting: someone started a Play in GYM ARC Studio without a lock line; nothing edited) | lock free
 Holder: gui-modern / group 2 before-shots (toasts, ResultCard, growth card; screenshot-only Play on temp data; save r6 edits; ~25 min) | Since: 2026-12-16 18:30 UTC | Status: DONE (group 2 before-shots, screenshot-only Play on temp data, Test* cleared, Studio in Edit; save_place still fails, Roblox error; no edits this hold) | lock free
 Holder: tutorial-audit LOGO v2 SWAP (steel logo ids in LoadingScreen, Edit screenshot, retry save; ~10 min) | Since: 2026-12-16 18:19 UTC | Status: DONE (Edit mode, no Test* attrs; save FAILS: Roblox internal server error x3, edits live in Team Create, unsaved), lock free
 Holder: body-ai-stages round 9 (owner: square torso + abs, legs 1.2x, arms straight, smooth shading, skin roughness; ALL NPCs on Robloxian 2.0 + stage bodies: NpcService, MuscleClient, StageBodyClient, BodyStagesR15, BodyProportions, Riley/Ned/Mo/judges/statues MuscleG; ~45 min) | Since: 2026-12-17 UTC | Status: DONE (edits live in Team Create; Studio save FAILS: Roblox internal server error, unsaved), lock free
