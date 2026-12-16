@@ -78,3 +78,6 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 2. Win card (Gemini): reward icons crisper/bigger (32 px), numbers 20+ px bold.
 3. Growth card (both): "utilitarian": title smaller and grey (#9CA3AF), % stays big teal; fewer, fatter segments (8).
 4. Gemini again asks for an accent bar on the toast (top edge this time). The no-coloured-strips rule stands.
+
+## 18 Dec: owner "Growth card is bad" -> rebuilt (v4321-4323)
+Review scores were not the owner's eye: five rounds of reviewer-led fixes had stripped the card down (no icon, bare glyphs, battery bar). Rebuilt to a ChatGPT paintover target: 3D arm + up arrow, divider, title, 24 px %, barbell gauge (painted plate caps), fold/next as kit plates inside. Sheet: `GYM ARC/Art/UIKit/gui_16dec/group2/growth_r6/growth_before_after.jpg`. Not yet re-reviewed blind; owner's look first.

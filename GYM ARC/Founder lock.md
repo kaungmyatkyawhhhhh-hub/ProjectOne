@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / growth card rebuild (owner: "Growth card is bad"; ChatGPT target: icon, barbell gauge, buttons inside; screenshot-only Play on temp data; ~40 min) | Since: 2026-12-18 21:52 UTC | Status: WORKING
+Holder: gui-modern / growth card rebuild (owner: "Growth card is bad"; ChatGPT target: icon, barbell gauge, buttons inside; screenshot-only Play on temp data; ~40 min) | Since: 2026-12-18 21:52 UTC | Status: DONE (growth card rebuilt: 3D icon, barbell gauge, kit buttons inside; saved v4321-4323; Test* cleared, Studio in Edit) | lock free
 Holder: body-ai-stages 5'0" = stock Robloxian (owner: 5'0 player smaller than default Robloxian 2.0; BodyService / BodyStagesR15 / height ladder; Play checks; ~30 min) | Since: 2026-12-18 00:50 UTC | Status: DONE (GS0-8 BodyScale removed; Team Create live), lock free
 Holder: body-ai-stages Robloxian hands (owner: hands still messed up, "supposed to have the robloxian 2.0's hand"; BodyStagesR15 hands + Bare; Play check; ~20 min) | Since: 2026-12-18 00:20 UTC | Status: DONE (Robloxian hands, saved v4319), lock free
 Holder: gui-modern / group 2 round 5 (growth card: lighter empty track, shot mid-spurt via TestMuscleShare 0.45; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-18 21:40 UTC | Status: DONE (r5: growth card lighter steel track; shot at 47% via TestMuscleShare; saved v4316; Test* cleared, Studio in Edit) | lock free
