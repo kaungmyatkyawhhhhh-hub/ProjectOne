@@ -284,3 +284,10 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-16: roblox-3d-model-from-sheet: v23 'muscle suit' fixes (neutral bake + client SkinTint, rounded limb base, wrist/ankle taper, hip plug, baked shorts end at the knee, SmoothPlastic outfit, one-stage Play test first) (vault copy only; re-upload the plugin)
 - 2026-12-16: roblox-3d-model-from-sheet: v26 Silver's 1:1 lessons (paintover numbers, tip CAP clamp, leg columns, roughness mask by brightness, KitRef rename-hold, merge refs to save ChatGPT uploads, stay R15) (vault copy only; re-upload the plugin)
 - 2026-12-16: roblox-3d-model-from-sheet: GYM ARC R6 + 'pads' muscle method (owner: muscles are cushion pads/flaps, not blobs)
+- 2026-12-16: roblox-3d-model-from-sheet: lesson, body anatomy from aesthetic physique references, not a statue scan (owner correction)
+- 2026-12-16: roblox-3d-model-from-sheet: lesson, game bodies need Silver's-level exaggeration on top of the aesthetic shapes (owner)
+- 2026-12-16: roblox-3d-model-from-sheet: lesson, one continuous body cut into R15 parts, no joint creases (owner)
+- 2026-12-16: roblox-3d-model-from-sheet: lesson, keep arms off the torso and the legs apart (owner)
+- 2026-12-16: roblox-3d-model-from-sheet: lesson, size from separate muscles with grooves, not even inflation (owner)
+- 16 Dec 2026: roblox-3d-model-from-sheet: lesson added. For organic bodies, use image-to-3D from the target images; formula muscles and image-shading relief failed.
+- 16 Dec 2026: roblox-3d-model-from-sheet: local Hunyuan3D-2mini image-to-3D route added (owner: 1:1 replica)
