@@ -6524,3 +6524,12 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - All NPCs (gym-goers, trainers, Coach Dex, Ned, Riley, bosses, judges, Mo, statues, North Star figure) use the R15 Robloxian 2.0 base plus the shared stage meshes; their MuscleG picks each part's stage (bosses' mixes come from GymGoerService, owned by the ranks session). NpcService.DefaultLook gives any NPC without one MuscleG 0.45. Pillow muscles are off while STAGE_RIGS is on. NPCs re-dress before their pieces are built, so shirts show (they showed bare torsos).
 - Cost: about 11.8k tris per body, 16 NPCs on stage bodies, about 190k tris in all.
 - Not converted yet: cutscene and portrait models (TrainerPortrait, CoachPortrait, RollCinematic, TrainerStories, IntroCutscene, FutureYouIntro, AuraStandClient) still on old pillow meshes.
+
+## 17 Dec (later): in-game bodies now match the Blender lineup 1:1; one head size for everyone
+- Owner: "they dont match at all, even the definition and proportions and width height depth". Three causes, all fixed:
+  1. BodyProportions stretched the legs again in height only (x1.09 to x1.61) on top of the Blender leg length: long thin legs and a narrow-looking torso. LEG_SHARE = 0 now: every stage part is the Blender mesh 1:1 (only the small neck sink stays).
+  2. The classic-clothing normal maps were baked from the raw AI mesh (before the leg warp, arms-in and carved abs), so they smeared. tpl_bake.py now bakes each part from its own finished hi mesh, welded like the export.
+  3. Even fixed, the classic template gives the whole torso front only ~220 px. So every part no clothing covers now wears the lineup's own mesh + 1024 normal atlas (BodyStagesR15.GSx.Bare; ids in bare_models.json). Covered parts keep the template mesh (clothes need its UVs; there the definition is the carved geometry). A worn skin keeps the template mesh (skins are painted for it).
+- Tried 2x stronger normals: too dark in Roblox, reverted.
+- Display figure (North Star) rebuilt from GS24 at 6'0" with the stage's own head; its head copy needed a weld (it fell out of the world).
+- Owner: "head size should stay same throughout the entire progression. a 6'6 guy can have a 5'0 guy's head size." HeadScale 1 for every player stage, height and NPC (BodyService targetHead, NpcService blocky paths, GrowthSpurts.HeadPerAlter 0; Ned and Mo fixed). The Frost Titan statue (a giant monument, whole body x2.1) keeps its size.
