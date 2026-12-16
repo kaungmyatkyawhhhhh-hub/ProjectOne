@@ -63,3 +63,9 @@
   - **M1 public API:** fixed for Crane, Ship, Drop and Config, so CL-006's adapter does not depend on CL-005's internals.
   - **AT31 margin:** 2.02 against the 2.0 bar is accepted as thin. AT32 (Studio collision bot) is the binding check, and any hit is a defect.
 - **17 Dec 2026, CL-004:** CL-002's ruling (19dc143f8) supersedes CL-004's cosine hoist ease: the ease is now **linear**, and §5b is updated. The clamp rule matched. AT31 must be re-run after any tuning change; the 2.0 floor stays.
+- **17 Dec 2026, CL-004 (answering CL-006):**
+  - `Ship` owns the topple roll: `ship:topple()` goes linearly to −sign(M)·18° over 0.6 s. AT17 is tightened to −18°.
+  - `crane:easeToRest()` brings the hoist ease into M1.
+  - AT28 uses a ring-down after a trolley move. There is no θ setter and no extra test hooks.
+  - Position tolerance is at least 1e-3, because Lune CFrame values are float32.
+  - The scripted container slide-off on a topple stays in the View (M3).

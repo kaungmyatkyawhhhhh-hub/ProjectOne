@@ -131,10 +131,12 @@ crane:setSwingEnabled(on: boolean)
 crane:step()                             -- one fixed step
 crane:state() -> { x, v, a_t, theta, thetaDot, L }
 crane:containerCFrame() -> CFrame        -- centre (x + L sin th, 40 - L cos th, 0), roll th/2
+crane:easeToRest()                       -- starts the 0.2 s linear hoist ease; step() advances it; state().easing is true until theta = thetaDot = 0
 
 Ship.new(config, origin: Vector3) -> ship
 ship:addLanding(col: number) -> M        -- recomputes M, sets a new roll target
 ship:reset()                             -- M = 0, roll = 0
+ship:topple()                            -- roll goes linearly from its current value to -sign(M)*18 deg over 0.6 s, then holds; spring off until reset()
 ship:step()                              -- spring + bob + wobble, one fixed step
 ship:state() -> { M, roll, rollVel, bobY, t }
 ship:shipCF() -> CFrame
@@ -146,6 +148,8 @@ drop:step() -> (CFrame, done: boolean)   -- reads ship:slotCF live
 ```
 
 Tests may set the time and phase fields through `config` (for example the bob phase). Expose no other test hooks.
+
+**Tolerances:** Lune CFrame positions are float32. Position assertions use a tolerance of at least 1e-3 studs (AT18 uses 0.01).
 
 ## 6. Screen and input
 
@@ -274,8 +278,8 @@ The summary is one scrolling panel the moderator photographs. It shows:
 | 4, 5, 6 | Full column refused; balance M values and topple; unsafe sail | Lune |
 | 9, 18 | Targeting at gx −3.26 / 3.2499 / 3.25 / 16.5 / 29.25 → off / 1 / 2 / 4 / off for M ∈ {−4, 0, +4}. θ 0.25 → col 3, θ 0.35 → col 4 over x = 13. Landed CFrame = live SlotCF within 0.01 | Lune |
 | 10 | Retry: empty ship, M = 0, same N; no "New ship" icon | Lune + Studio |
-| 17 | M = +2 → col 5 tier 1 slot is lower than col 1. A topple at M = +5 rolls clockwise on screen | Lune + Studio |
-| 28 | Release from θ = 0.1 with the trolley still: peak-to-peak period 3.12 s loaded, 2.74 s empty (±3%) | Lune |
+| 17 | M = +2 → col 5 tier 1 slot is lower than col 1. A topple at M = +5 reaches roll = −18° (clockwise on screen) at 0.6 s and holds | Lune + Studio |
+| 28 | Excite the swing with a short trolley move (no θ setter), then with the trolley still measure the free ring-down: peak-to-peak period 3.12 s loaded, 2.74 s empty (±3%) | Lune |
 | 29 | SwingEnabled = false: θ stays 0 and shifted drops = 0; trolley timings match within 1 frame | Lune |
 | 30 | Code search finds none of the services banned in rule 1, and no Remote* | Lune (static) |
 | 31 | (Re-run after any tuning change. If tuning needs more room, raise the pivot; the 2.0 floor stays.) Envelope sweep: \|θ\| ≤ 0.6, \|M\| ≤ 4, overshoot 25% of a 2.5° step **plus the 0.5° wobble**, bob ±0.15 → clearance ≥ 2.0 | Lune |
