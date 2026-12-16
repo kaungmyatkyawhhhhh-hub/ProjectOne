@@ -524,3 +524,9 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Check the neck seam against the real head:** a torso neck ring in front of the head base reads as a throat. Lower it into a slope under the chin (neckfix.py) before baking.
 - **Parts without a SurfaceAppearance (under classic clothes) are plain SmoothPlastic and look glossy.** Give them, and the head, a matte MaterialVariant (roughness ~0.9). Classic clothing still shows through a MaterialVariant.
 - **Classic clothing on a bulging muscle mesh tears at the hems.** The template panels fit the stock box body; whatever sticks out past the box gets squashed onto the panel edges. Splitting border triangles doesn't fix it. Clothes need their own meshes per stage.
+
+## Lessons (17 Dec, GYM ARC clothing on muscle meshes: owner "the skin is showing" at the waist, "pants in the knee crease")
+- Find which template pixels a face uses with a DEBUG template, not by guessing: one image with every classic panel a different colour plus 16-row stripes, put on the figure's Shirt and Pants in Play. One shot named the culprit (LowerTorso crotch square, back-of-leg island). Four guesses before it (pads, UV clamps) changed nothing.
+- Read a catalog clothing image through the public thumbnail API (thumbnails.roblox.com/v1/assets?assetIds=ID&size=700x700&format=Png); assetdelivery and EditableImage refuse other creators' images.
+- Re-UV rule: no part takes its joint-end squares (the stock end caps are blank in most shirts/shorts). Stock UpperLeg has no separate end island and its back island runs sideways: give the knee zone the main island only, in the rows the shorts leave bare.
+- Stage-body copies outside a character never show clothes: test on the display figure or a real character.
