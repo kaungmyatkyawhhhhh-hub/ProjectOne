@@ -2,10 +2,11 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages round 11b (neck fix + sharper normals: new stage meshes GS6-25 + Bare; matte skin GA_SkinMatte; owner's North Star shape on every stage; StageBodyClient, BodyAIData, BodyProportions, BodyStagesR15; ~25 min) | Since: 2026-12-17 20:40 UTC | Status: DONE (saved v4286), lock free
 Holder: map-restyle SAVE FIX (owner 'go ahead' via Replan: Destroy 123 ServerStorage backup folders + duplicate ServerStorage.Shared; full place backup = Backups/2026-12-17/GYMARC_17Dec_before_cleanup.rbxl; ServerStorage only, does not touch bodies files; ~15 min) | Since: 2026-12-17 UTC | Status: DONE (123 backup folders + duplicate Shared removed, 109K -> 73K instances, 781 scripts compile; save STILL fails: 'Failed to download place file', not size; lock free)
 
 **RULE (17 Dec, save limit hit): backups go to the vault as .rbxm/.rbxl, never inside the place.**
-Holder: body-ai-stages round 11 (owner: copy the hand-edited North Star figure's shape to every stage body: wider arms, flatter chest/legs; BodyStagesR15 GS6-25 + Bare, Play checks; ~20 min) | Since: 2026-12-17 19:30 UTC | Status: WORKING
+Holder: body-ai-stages round 11 (owner: copy the hand-edited North Star figure's shape to every stage body: wider arms, flatter chest/legs; BodyStagesR15 GS6-25 + Bare, Play checks; ~20 min) | Since: 2026-12-17 19:30 UTC | Status: DONE (finished as round 11b)
 Holder: body-ai-stages round 10 (owner fixes after round 9: bodies 1:1 with the Blender lineup, Bare meshes, head size fixed, gauntlet fit; StageBodyClient, BodyProportions, BodyService, NpcService, GrowthSpurts, Gear, BodyStagesR15, North Star Mannequin, Ned/Mo heads) | Since: 2026-12-17 18:40 UTC | Status: DONE (ran without a WORKING line, sorry; Play stopped, Studio save fails: Roblox internal server error), lock free
 Holder: gui-modern / group 2 build (toast banner, win card, growth card; edits + screenshot-only Play on temp data; ~40 min) | Since: 2026-12-16 19:15 UTC | Status: DONE (group 2 r1 built: toast banner, win card, growth card %; Test* cleared, Studio in Edit; save_place still fails (Team Create error), edits live unsaved) | lock free
 Holder: parody-bosses hotfix (GymGoerService poseNow nil AESTHETIC_GIANTS; head scale 1; ~5 min) | Since: 2026-12-16 19:07 UTC | Status: DONE (poseNow reads GymGoerService.Looks; boss heads HeadScale 1; edits live in Team Create, save_place still failing), lock free
