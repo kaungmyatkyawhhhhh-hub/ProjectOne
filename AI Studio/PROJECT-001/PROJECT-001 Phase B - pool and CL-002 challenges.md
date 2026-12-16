@@ -87,3 +87,16 @@ Nine picks reduce to six. Duplicates are merged and every proposer is kept.
 | 2 | P6 shortlist slot | CL-001 and CL-003: no demand, and fairness failed at p95 in CL-003's sim. CL-002: agrees | P6 excluded; pending CFX only |
 | 3 | P4 monetization | CL-001: direct vehicle sales fit G1 best. CL-003: fair only solo, and each vehicle is costly content | Open, scored in the ranking step |
 | 4 | P5 Hive Works | CL-003 downgrades its own pick on CL-001's demand data | Proposer withdrew; will still be scored |
+
+## CL-004 technical opinion on P4 (17 Dec; [K] = working knowledge not re-checked against the docs today, [A] = assumption, nothing measured on a phone)
+- **(a) Crash sandbox with deformation: MEDIUM.**
+  - Main risks: the cost of deforming cars with several on screen, collisions between cars owned by different players, and each driver's device having authority over its own car.
+  - Deformation by editing mesh vertices directly (EditableMesh) doesn't replicate, so each client must rebuild the damage [K].
+  - On low-end phones, only bone-based or swapped-part damage on a few cars holds 30 FPS [A].
+- **(b) Contraption Couriers: HIGH on performance, MEDIUM overall.**
+  - Main risks: building in 3D with touch controls, and keeping player-built physics stable.
+  - 20–60 grid parts per vehicle is light [A]. Fixed joint types and a server-side build check make stability manageable [A].
+- **Result:** the P4 entry is narrowed to **version (b), Contraption Couriers**.
+  - Before ranking it as the flagship, CL-004 wants a 1–2 day feasibility probe on the named low-end phone. That probe needs separate authorization.
+
+**Withdrawn:** P5, by its proposer CL-003. It will still be scored for the record.
