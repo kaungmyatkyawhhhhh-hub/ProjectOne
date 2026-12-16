@@ -416,3 +416,25 @@ The owner rejected whole custom body meshes welded over the R15 parts. They gave
   - **Faster pipeline:** split an already-hanging-arm build into R15 parts by z-planes with a 0.06-stud overlap (`sdf/v22_to_r15.py`). It feeds the v10 bake and builder unchanged.
   - **Inserting in bulk:** `InsertService:LoadAsset(id)` works in Edit for the group's own models, so all 26 stages build in one Luau loop. No `insert_asset` call per stage.
   - **Module cache:** `require` caches a ModuleScript instance. After you change a data module's Source, recreate the instance (clone it, then destroy the old one), or the old table comes back.
+
+## Lessons 16 Dec 2026 (GYM ARC bodies v23, owner in Play: "looks like I'm wearing a muscle suit rather than having muscles")
+Four causes, all fixed in v23 (`GYM ARC/Art/BodyMid/sdf/build_v23.py`, `v23_to_r15.py`):
+- **Skin must match the stock head exactly.** Bake the skin NEUTRAL grey (0.86) and tint it in the client from the head colour (`sa.Color = head.Color / 0.93`). The builder does not set the `SkinTint` attribute on SurfaceAppearances: set it after building every rig, or nothing gets tinted.
+- **Limbs are rounded bodies, not a box with cushions.** Round the base box hard (rounding grows with stage), keep limb lumps shallow (depth ×0.75-0.95) and the creases soft. Flat lumps on a sharp box expose the box faces = suit look.
+- **Taper into the stock hands and feet.** Warp the forearm and calf toward the wrist/ankle (half-width about 0.54 × (1 + 0.3t), smoothstep from mid-limb) plus a small pinch at the elbow and knee. A thick forearm ending in a small stock hand reads as a glove.
+- **Close the hip gap.** Add a hidden plug on each thigh top (the top 0.4 studs copied, raised into the shorts, narrowed to a cone) so no hole opens between shorts and thigh when the leg swings.
+- **Baked shorts must not cross a part boundary that the outfit layer doesn't cover.** The skin tint multiplies the whole SurfaceAppearance, so dark baked shorts on the LowerLeg came out as a brown band under the black outfit shorts. End the baked shorts at the knee (recolour the LowerLeg vertices back to skin) and let the client "Fit" layer be the shorts.
+- **Outfit layers:** use SmoothPlastic. Fabric's knit grain on a muscle mesh reads as a sweater.
+- **Test ONE stage in Play before uploading all 26.** Check the skin against the head, the wrist/ankle, the hip during walking and the outfit edges. Uploaded maps show nothing until moderation approves them, so judge colour only after that.
+- **Play test stage:** the server rewrites `MuscleG` on the player. Set it from the Client datamodel to preview a stage.
+
+## Lessons 16 Dec 2026 (GYM ARC bodies v26, owner: "make it 1:1 to Silver's Gym, except progression must not look like separate pills on a flat box")
+Blind ChatGPT max-stage 6.4 -> 7.2, progression ~8.2 (`GYM ARC/Art/BodyMid/sdf/build_v26.py`, `v26_to_r15.py`, `blender_r15v26_bake.py`, `make_r15v26_compact.py`):
+- **When scores plateau, get a ChatGPT PAINTOVER of our render** (regular chat: temporary chats cannot make images) and copy its numbers: deeper quads/calves (D×1.15-1.25), chunkier 4-row abs, deeper chest/delts/biceps (D×1.12-1.2).
+- **Clamp lump tips, or forearms and calves grow fangs.** `tip = min(tip*DS, CAP*min(rx, rz))`; keep limb lumps below Y+H/2 ≤ .80 (arms) / .86 (legs); remove the knee discs.
+- **Skirt-looking legs:** shift the segment split (`ul .14-.6`, `ll .56-.34`) and cut the outer-face depth (O D×.45, front/back W×.8); the baked shorts hem sits at the R15 knee (`zL + hL*.372`).
+- **Torso V-taper** after smoothing: `x *= 1 - .1*t*clip((-z/h-.1)/.9)`.
+- **Roughness map:** baked colours are display-space, so mask the shorts by brightness (`mean < .45` -> .8), skin .50 + .12 noise. Builder sets `RoughnessMap` when the data row has one.
+- **Blender bake with foreign objects in the file:** rename same-name objects `__held` during export and restore them after; strip `.001` suffixes when naming parts. Switch the window scene to the body scene first ("ViewLayer does not contain object").
+- **ChatGPT upload limit** (~8 images per round, a few rounds) locks uploads for hours: merge the 6 Silver's refs into one sheet (`REFS6.jpg`) and our front+back into one image, so a rating costs 2 uploads.
+- **R15 vs R6:** stayed R15 (Gym League/Powerlifters use R15; the muscle mesh needs the extra joints). Decided with the peer session, 16 Dec.
