@@ -6,6 +6,16 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 17 Dec 2026: backups go to the vault as .rbxm/.rbxl, never inside the place (map-restyle, save fix)
+- **Decision:** No more `*_Before*`, `Backup_*`, `Archive_*` or `Removed_*` folders inside the place. Before a risky change, save the piece (right-click > Save to File) or the whole place (File > Save to File As) into `GYM ARC/Backups/<date>/`.
+- **Reason:** Team Create saves failed with "Internal server error" from 16 Dec 16:01 UTC. By then the place had 109K instances and 50 MB of script text, half of both in 126 backup folders in ServerStorage.
+- **Done 17 Dec:** the owner saved the full place first (`Backups/2026-12-17/GYMARC_17Dec_before_cleanup.rbxl`, 31 MB; every removed folder was checked to be in it).
+  - Removed 123 backup folders and the second, unused `ServerStorage.Shared`: 109,404 -> 73,282 instances, script text 49.7 -> 24.5 MB.
+  - All 781 live scripts compile.
+  - Kept: `Layout14Dec_Stored` (read by `ServerStorage.Tools.Layout14Dec`) and today's two working backups (`BodyStagesR15_v6_Before17Dec`, `GuiGroup2_Before17Dec`), until those sessions finish.
+- **Still broken:** the save failed after the cleanup, and also with FutureWorlds and ThumbnailScene set aside (52K instances; both put back). So size was NOT the cause. The Output says "Failed to download place file. Save failed.", which points at the Team Create server's own copy of the place.
+- **Don't:** put backups back into ServerStorage. Don't destroy FutureWorlds: NextGoalClient and the Machines/Strongman/GoldenEra/Progression configs name it.
+
 ## 17 Dec 2026: the GYM ARC logo is brushed steel + red, not 80s chrome (tutorial-audit)
 - **Decision:** the wordmark keeps the owner's letterforms, re-made as machined metal: one key light from the top-left, a narrow flat 45-degree chamfer (no pillow bevel, no bright points at inner corners), a satin brushed face with a soft gradient (no hard horizon line), a bright 1-px top edge. GYM = steel, ARC = red #E0201B with a #8A0F0C shaded chamfer. A slightly wider word gap. Asset rbxassetid://85823692034846, shine mask 133936904931895 (group 33151111). Made by `Art/ChromeLogo_16dec/logo_v2.py owner metal`.
 - **Reason:** owner: "we can change our logo style, game is in beta". The blind review of v1 chrome (16 Dec) called it "a stock Photoshop chrome bevel with a hard horizon-line reflection", 3/10. In a blind 4-way comparison (v1 chrome, steel on owner letters, steel on Bahnschrift Condensed, flat white/red), steel on the owner's letters won with 7/10: "reads like plate steel or gym iron, holds up small". Its fixes are in.
