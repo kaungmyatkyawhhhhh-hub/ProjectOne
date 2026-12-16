@@ -6383,3 +6383,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Monetization.Bundles** is now an empty list: all 3 bundles were retired.
 - **Kept on purpose:** Titan Serum, Monster Mix and Beast Formula, which are live Christmas Pass and Advent rewards.
 - **Checked:** RetiredSweep v2 dry run on 3 sample saves: refunds of 4,500 and 6,000 are right, and an already-swept save is skipped. 85 Config modules load and 777 scripts compile. Not Play-tested, not published.
+
+## 16 Dec: top-bar coin / EXP pills keep their round ends (GUI modern pass)
+- **Decision:** the TopbarPlus coin and EXP·height pills keep fully round ends. They only take the HUD plates' graphite face. Every other HUD card uses the one-clipped-corner HUD plate (`Loadline.HudPlate`).
+- **Reason:** owner, 16 Dec, asked whether to switch them to the clipped plate after ChatGPT's blind review named "mixed shapes" its #1 HUD weakness: "Keep round ends". This confirms the 4 Dec rule ("same corners with the roblox menu ones").
+- **Where:** `ReplicatedStorage.Shared.UI.TopBar` (`TopBar.Style`: IconCorners radius 1,0, plus the HudFace gradient).
+- **Checked:** v4258, screenshot-only Play on PC and phone.
+- **Don't:** clip or square the top-bar pills to satisfy a reviewer. In blind reviews, say they are kept on purpose.
