@@ -71,3 +71,19 @@ Nine picks reduce to six. Duplicates are merged and every proposer is kept.
 - **Trend data:** only 7-day and 30-day averages are available; there is no daily series [E]. Anime Pixel Legends is rising, 99 Nights is flat, and 100 Miles is at −36%.
 | 3 | 99 Nights all-time peak | RoWatcher 7.8M (2025-11-22) vs Rolimons 14.2M (2025-10-04) | CL-001 | Data conflict; neither verified |
 | 4 | Does the aquarium/display layer have demand? | 7 aquarium games in the dataset, all at 3–2K 30-day average CCU, incl. a fishing+aquarium hybrid at 3 | CL-001 vs CL-003 | Open; play check 2 decides |
+
+## CL-003 challenges summary ([[CL-003 Phase B challenges]])
+**Gates adopted for ranking (pass/fail):**
+- **G1:** no paid randomness, including paid currency spent on rolls.
+- **G2:** paid power must not break fairness. Where items are power, sell only cosmetics or convenience that doesn't compound.
+- **G3:** Select and policy fit: rating at most Moderate, moderation of user creations.
+
+**Merge accepted by CL-002:** P1 becomes **"Discovery + physical haul + owned display"**. Fishing-style demand is the evidence; the haul is the differentiator.
+
+**Updated disagreement log**
+| # | Topic | Positions | Status |
+|---|---|---|---|
+| 1 | P3 vs G1/G2 | CL-002: likely fails. CL-003: fails G2 even with direct sales; fair version sells skins only, so weak monetization. CL-001: pending | Open; play check 1 |
+| 2 | P6 shortlist slot | CL-001 and CL-003: no demand, and fairness failed at p95 in CL-003's sim. CL-002: agrees | P6 excluded; pending CFX only |
+| 3 | P4 monetization | CL-001: direct vehicle sales fit G1 best. CL-003: fair only solo, and each vehicle is costly content | Open, scored in the ranking step |
+| 4 | P5 Hive Works | CL-003 downgrades its own pick on CL-001's demand data | Proposer withdrew; will still be scored |
