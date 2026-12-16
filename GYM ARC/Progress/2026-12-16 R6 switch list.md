@@ -129,6 +129,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 - Not mine, still to check: PlateForgeClient swings Brann's arm (it may look for RightShoulder / RightElbow); NpcService.Build makes the rig; MuscleRig on R6.
 
 ## Flip checklist (body stages, collected from owner reports)
+- **Config.Rig exists (v4201):** ReplicatedStorage.Shared.Config.Rig ModuleScript returns "R15"; the flip = change it to return "R6".
 - **Flag form:** Map reads Config.Rig as a ModuleScript (string or .Rig), a StringValue, or a "Rig" attribute on the Config folder. Ranks reads "R6", {Type}, {Rig} or Config.Body.Rig. Lifting, auras and money detect the rig per body. Use a ModuleScript returning "R6"; both readers accept it.
 - **Play-check after the flip:**
   - lifts on R6 bodies (never play-tested);
