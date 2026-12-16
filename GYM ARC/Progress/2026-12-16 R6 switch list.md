@@ -89,7 +89,7 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Bodies, scaling, flip | body stages | no |
 | Lifting | local_86ac8ba1 | **yes** (v4196: Shared.RigCompat, per-body RigType; lifts not play-tested on R6 yet) |
 | Arm ladder | local_8da6947f | **yes** (v4200: ArmWrestleClient + CourtClient pose both rigs, CourtService uses AnimIds.For) |
-| Inventory | local_a33e3d5e | no |
+| Inventory | local_a33e3d5e | **yes** (v4204: PoseController + EmoteClient fold onto R6, statues by Config.Rig, RunwayClient AnimIds.For) |
 | Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
 | Ranks | local_584a106a | yes (in v4194) |
 | Map | local_ddc25762 | **yes** (v4198: GymGoerService R6 rebuild, StandV6 poseR6, NorthStarMannequinR6 + NorthStarRigSwap) |
@@ -152,3 +152,19 @@ Works by each body's own Humanoid.RigType, so R15 runs exactly as before until t
 - **Part lookups:** TrainerAura, CoachPortrait, TrainerPortrait, TutorialTapsClient and TrainerService props use RigCompat.Part (hand props sit at the bottom of the R6 arm).
 - **TrainerService paint and marble:** cover Torso / arms / legs (sleeves only when long).
 - **Not R6-ready, left as is:** trainer emote animations (Clap etc.) are R15 ids and won't play on R6; the code poses still work. Backup: ServerStorage.Backup_16Dec_R6_Onboarding. Not Play-tested.
+
+## Inventory R6 (v4204, 16 Dec)
+- **Shared.PoseApply** (built on onboarding's v4202 `Target`):
+  - RootJoint now also takes the pose's `Root` turn, so BackDoubleBiceps faces away and SideChest turns.
+  - New `IsR6(model)`.
+  - New `R6FromRecord(model, record)`: the same fold for CFrame records (keys Root, Waist, Neck, RShoulder, RElbow, ...). It gives the same result as `Target`; checked on 4 poses.
+  - New `RigType()`: reads `Config.Rig` and falls back to R15.
+- **PoseController** (Show Off poses and the HOME pose): on an R6 body it collects the angles and blends the 6 R6 motors through `PoseApply.Target`. The R15 path is unchanged.
+- **EmoteClient** (HighFive, Chug, VictoryWave): on R6 the pose's joint writes are collected and folded with `R6FromRecord`. Only the motors the emote moves change, so walking legs stay. Reset is the same.
+- **ShowOffService and HallOfFameService statues** are built with `PoseApply.RigType()`, so they follow `Config.Rig` at the flip.
+- **RunwayClient** uses `AnimIds.For(model).Walk`.
+- **PosingCompService:** no change needed. Its R15 leg colouring finds no parts on R6, which is harmless.
+- **No viewport avatar renders left:** HomeClient, StatsClient and GeneticsClient have none.
+- **Checked in Edit, no Play:** all 7 PoseData poses on default R6 rigs, compared with R15 copies. Not play-tested.
+- **Backups:** `ServerStorage.R6_Inventory_Before16Dec`.
+

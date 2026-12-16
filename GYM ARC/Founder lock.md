@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: inventory R6 (PoseApply RootJoint Root fix + R6FromRecord, PoseController, EmoteClient, statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:58 UTC | Status: WORKING
+Holder: inventory R6 (PoseApply RootJoint Root fix + R6FromRecord, PoseController, EmoteClient, statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:58 UTC | Status: DONE (saved v4204: PoseApply Root turn + IsR6/R6FromRecord/RigType, PoseController + EmoteClient R6 paths, ShowOff/HallOfFame statues use Config.Rig, RunwayClient AnimIds.For) | lock free
 Holder: r6-onboarding (R6 switch: cutscenes, trainers, tutorial, StoryClient, PoseApply R6 joints; no flip) | Since: 2026-12-16 03:53 UTC | Status: DONE (saved v4202; 782 scripts compile, my modules require, R6 rig test in Edit; Config.Rig not flipped; not published) | lock free
 Holder: inventory R6 (PoseApply R6 fold, PoseController, EmoteClient, ShowOff/HallOfFame statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:53 UTC | Status: DONE (not started: r6-onboarding took it first; waiting) | lock free
 Holder: lifting Config.Rig (add Shared.Config.Rig = "R15", RigCompat reads it; ~5 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4201: Shared.Config.Rig returns "R15", RigCompat.Rig / RigCompat.RigType() read it, compiles, not published | lock free
