@@ -29,49 +29,57 @@ def pad(part, face, cu, cz, rx, ry, h, rot=0, taper=0, p=2.2, mir=False, m=''):
     if mir: PADS[part].append(dict(face=face, cu=-cu, cz=cz, rx=rx, ry=ry, h=h, rot=-rot, taper=taper, p=p, m=m,
                                    ph=rng.uniform(0, 6.28, 4)))
 T, A, L = 'Torso', 'ArmR', 'LegR'
-# torso front: pecs, 4 rows of abs, serratus fingers, obliques
-pad(T, 'F', .50, 3.58, .47, .33, .30, rot=-6, taper=.15, p=2.4, mir=True, m='Chest')
-for z, h, ry, tp in ((3.06, .15, .12, 0), (2.79, .14, .12, 0), (2.52, .13, .12, 0), (2.25, .11, .13, -.35)):
-    pad(T, 'F', .19, z, .16, ry, h, p=3.2, taper=tp, mir=True, m='Abs')
-for z in (3.12, 2.94):
-    pad(T, 'F', .80, z, .13, .07, .09, rot=22, mir=True, m='Obliques')
-pad(T, 'F', .80, 2.45, .17, .28, .13, rot=6, taper=.25, mir=True, m='Obliques')
-# torso back: upper traps, mid traps, infraspinatus/teres, lats, erectors
-pad(T, 'B', .26, 3.76, .27, .21, .20, rot=28, mir=True, m='Traps')
-pad(T, 'B', .12, 3.30, .12, .36, .14, taper=.6, mir=True, m='Traps')
-pad(T, 'B', .56, 3.42, .30, .20, .19, rot=-14, mir=True, m='Back')
-pad(T, 'B', .62, 2.86, .34, .50, .22, rot=14, taper=.55, mir=True, m='Lats')
-pad(T, 'B', .14, 2.42, .10, .40, .14, p=2.6, mir=True, m='LowerBack')
-# torso sides (u = y) and top (u = x, z-coord = y)
-pad(T, 'O', .12, 3.00, .30, .50, .15, taper=.4, m='Lats'); pad(T, 'O', -.22, 3.12, .15, .20, .09, m='Obliques')
-pad(T, 'O', -.12, 2.40, .26, .26, .12, m='Obliques')
-pad(T, 'T', .56, .08, .34, .30, .20, mir=True, m='Traps')
-# arm (right arm, x 1..2): delts wrap top/outer/front/back, biceps, triceps horseshoe, forearm pads
-pad(A, 'T', 1.50, 0, .44, .44, .20, m='Shoulders')
-pad(A, 'O', 0, 3.64, .46, .34, .30, taper=.55, m='Shoulders')
-pad(A, 'F', 1.50, 3.70, .41, .27, .22, taper=.45, m='Shoulders')
-pad(A, 'B', 1.50, 3.70, .41, .27, .22, taper=.45, m='Shoulders')
-pad(A, 'F', 1.50, 3.04, .36, .33, .30, p=2.2, m='Biceps')
-pad(A, 'O', -.24, 2.95, .20, .22, .16, m='Biceps')
-pad(A, 'B', 1.31, 3.10, .21, .40, .26, rot=4, taper=.3, m='Triceps')
-pad(A, 'B', 1.70, 3.20, .22, .32, .24, rot=-6, m='Triceps')
-pad(A, 'O', .24, 3.14, .22, .30, .22, m='Triceps')
-pad(A, 'F', 1.62, 2.56, .30, .28, .22, taper=.5, m='Forearms')
-pad(A, 'F', 1.33, 2.48, .19, .28, .16, taper=.4, m='Forearms')
-pad(A, 'O', -.08, 2.56, .32, .30, .20, taper=.5, m='Forearms')
-pad(A, 'B', 1.50, 2.56, .30, .30, .16, taper=.45, m='Forearms')
-pad(A, 'I', .0, 2.95, .25, .3, .10, m='Biceps')
-# leg (right leg, x 0..1): quads teardrops, hamstrings, glutes, calves two heads, tibialis
-pad(L, 'F', .74, 1.36, .25, .45, .25, taper=.3, m='Quads')
-pad(L, 'F', .30, 1.04, .22, .22, .24, taper=-.35, m='Quads')
-pad(L, 'F', .50, 1.56, .20, .34, .20, m='Quads')
-pad(L, 'F', .60, .60, .16, .30, .12, taper=.2, m='Calves')
-pad(L, 'O', -.05, 1.36, .35, .45, .22, m='Quads')
-pad(L, 'O', .26, .66, .22, .30, .20, taper=.5, m='Calves')
-pad(L, 'B', .30, 1.40, .20, .40, .20, m='Hamstrings'); pad(L, 'B', .70, 1.40, .20, .40, .20, m='Hamstrings')
-pad(L, 'B', .50, 1.86, .46, .24, .25, p=2.6, m='Glutes')
-pad(L, 'B', .30, .72, .22, .35, .30, taper=.5, m='Calves'); pad(L, 'B', .70, .76, .20, .30, .26, taper=.5, m='Calves')
-pad(L, 'I', .20, .70, .20, .30, .20, taper=.5, m='Calves'); pad(L, 'I', .0, 1.50, .30, .35, .15, m='Quads')
+# Layout from "2026-12-16 Muscle anatomy for R6 pads.md": max-stage sizes; teardrops taper into bare tendon areas.
+# torso front
+pad(T, 'F', .52, 3.60, .48, .35, .32, rot=10, taper=.2, p=2.6, mir=True, m='Chest')
+for z, h, rx, ry, tp in ((3.12, .14, .13, .12, 0), (2.86, .15, .155, .12, 0), (2.60, .15, .155, .12, 0), (2.37, .12, .15, .13, .5)):
+    pad(T, 'F', .205, z, rx, ry, h, p=3.2, taper=tp, mir=True, m='Abs')
+for z in (3.20, 3.06, 2.92):
+    pad(T, 'F', .78, z, .16, .055, .09, rot=30, mir=True, m='Obliques')
+pad(T, 'F', .82, 2.50, .18, .25, .15, taper=-.2, mir=True, m='Obliques')
+# torso back
+pad(T, 'B', .28, 3.78, .30, .22, .20, rot=25, mir=True, m='Traps')
+pad(T, 'B', .13, 3.25, .13, .32, .15, taper=.7, mir=True, m='Traps')
+pad(T, 'B', .59, 3.45, .19, .20, .20, rot=-10, mir=True, m='Back')
+pad(T, 'B', .84, 3.18, .14, .12, .16, rot=30, mir=True, m='Back')
+pad(T, 'B', .66, 2.86, .34, .43, .24, rot=12, taper=.6, mir=True, m='Lats')
+pad(T, 'B', .155, 2.60, .105, .35, .16, taper=-.4, p=2.6, mir=True, m='LowerBack')
+# torso sides (u = y; both sides, not mirrored) and top
+for fc in ('O', 'I'):
+    pad(T, fc, .20, 2.95, .28, .45, .17, taper=.4, m='Lats')
+    for z in (3.15, 3.0): pad(T, fc, -.30, z, .17, .06, .08, rot=-25, m='Obliques')
+    pad(T, fc, -.20, 2.45, .27, .22, .14, m='Obliques')
+pad(T, 'T', .55, .05, .36, .30, .20, mir=True, m='Traps')
+# arm (right, x 1..2): deltoid cap, biceps, brachialis, triceps horseshoe + bare tendon plate, diagonal forearm pads
+pad(A, 'T', 1.50, 0, .47, .47, .22, m='Shoulders')
+pad(A, 'O', 0, 3.66, .48, .33, .32, taper=.6, m='Shoulders')
+pad(A, 'O', -.15, 3.17, .15, .17, .14, m='Biceps')
+pad(A, 'O', .28, 3.45, .20, .22, .20, m='Triceps')
+pad(A, 'O', -.08, 2.82, .30, .38, .22, rot=-8, taper=.65, m='Forearms')
+pad(A, 'F', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
+pad(A, 'F', 1.50, 3.33, .32, .29, .32, taper=-.15, m='Biceps')
+pad(A, 'F', 1.30, 2.68, .20, .28, .17, taper=.6, m='Forearms')
+pad(A, 'F', 1.72, 2.85, .20, .33, .20, taper=.6, m='Forearms')
+pad(A, 'B', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
+pad(A, 'B', 1.265, 3.50, .185, .35, .26, taper=.3, m='Triceps')
+pad(A, 'B', 1.75, 3.57, .20, .27, .25, m='Triceps')
+pad(A, 'B', 1.50, 2.68, .30, .28, .16, taper=.6, m='Forearms')
+pad(A, 'I', -.10, 3.35, .25, .25, .12, m='Biceps')
+pad(A, 'I', .30, 3.25, .15, .15, .10, m='Triceps')
+pad(A, 'I', -.10, 2.70, .25, .25, .13, taper=.5, m='Forearms')
+# leg (right, x 0..1): quads (VL sweep, RF teardrop, VM teardrop), hamstrings, glutes, calf diamond, soleus, tibialis
+pad(L, 'F', .82, 1.50, .18, .48, .22, taper=.3, m='Quads')
+pad(L, 'F', .50, 1.60, .20, .40, .22, taper=.5, m='Quads')
+pad(L, 'F', .25, 1.18, .20, .19, .26, taper=-.4, m='Quads')
+pad(L, 'F', .70, .62, .15, .32, .12, taper=.6, m='Calves')
+pad(L, 'O', 0, 1.50, .42, .48, .22, m='Quads')
+pad(L, 'O', .20, .55, .22, .17, .12, m='Calves')
+pad(L, 'O', .32, .80, .17, .22, .18, taper=.5, m='Calves')
+pad(L, 'B', .72, 1.50, .17, .40, .20, taper=.3, m='Hamstrings'); pad(L, 'B', .28, 1.50, .17, .40, .20, taper=.3, m='Hamstrings')
+pad(L, 'B', .50, 1.82, .46, .20, .25, p=2.6, m='Glutes')
+pad(L, 'B', .29, .70, .21, .28, .30, taper=.55, m='Calves'); pad(L, 'B', .72, .78, .20, .22, .26, taper=.55, m='Calves')
+pad(L, 'I', 0, 1.60, .38, .38, .15, m='Quads'); pad(L, 'I', -.20, 1.18, .20, .18, .15, m='Quads')
+pad(L, 'I', .25, .72, .20, .27, .22, taper=.55, m='Calves'); pad(L, 'I', -.05, .50, .20, .15, .10, m='Calves')
 
 def face_rect(part, face):
     lo, hi = BOX[part]; ax, sg = FACES[face]
@@ -84,7 +92,7 @@ def face_map(part, face, g):
     nu, nv = int((u1 - u0) * RES) + 1, int((v1 - v0) * RES) + 1
     U, V = np.meshgrid(np.linspace(u0, u1, nu), np.linspace(v0, v1, nv), indexing='ij')
     H = np.zeros_like(U)
-    sz = float(os.environ.get('SZ0', '.6')) + float(os.environ.get('SZG', '.62')) * g
+    sz = float(os.environ.get('SZ0', '.55')) + float(os.environ.get('SZG', '.68')) * g
     hg = HS * g ** 1.25 * (1 + float(os.environ.get('HG', '.7')) * g)
     S, Q = [], []
     for q in PADS[part]:
@@ -92,7 +100,7 @@ def face_map(part, face, g):
         c, s = math.cos(math.radians(q['rot'])), math.sin(math.radians(q['rot']))
         x = (U - q['cu']) * c + (V - q['cz']) * s; y = -(U - q['cu']) * s + (V - q['cz']) * c
         ry = q['ry'] * sz; yn = y / ry
-        rx = q['rx'] * sz * np.clip(1 + q['taper'] * yn, .25, 2)
+        rx = q['rx'] * sz * np.clip(1 + .45 * q['taper'] * yn, .6, 1.6)
         th = np.arctan2(yn, x / rx); ph = q['ph']
         edge = 1 + .07 * np.sin(3 * th + ph[0]) + .04 * np.sin(5 * th + ph[1]) + .025 * np.sin(9 * th + ph[2])
         f = (np.abs(x / rx) ** q['p'] + np.abs(yn) ** q['p']) ** (1 / q['p'])
