@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: parody-bosses distinct-look round 2 (blind review fixes: Ronnie white tank, Mike hair/colour/pose, Chris silver; GymGoerService + Story; ~15 min) | Since: 2026-12-16 20:34 UTC | Status: WORKING
 Holder: body-ai-stages player uniform (owner: every PLAYER wears tank top 17424992678 + the same shorts, not trainers/NPCs; skin showing at the waist; BodyService/StageBodyClient; ~20 min) | Since: 2026-12-17 21:45 UTC | Status: WAITING (after gui-modern group 2 round 2)
 Holder: gui-modern / group 2 round 2 (growth card %, fold buttons, win X + coin, toast gold line; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 20:28 UTC | Status: DONE (r2: growth % teal, fold tab + pager flush, win X 40 + gold coin number, toast gold line + never above the top bar; saved v4291-4293; Test* cleared, Studio in Edit) | lock free
 Holder: body-ai-stages wobble fix (owner: body parts wobble while lifting; StageBodyClient + lifting code; temp-data Play only; ~20 min) | Since: 2026-12-17 21:10 UTC | Status: DONE (wobble v4288, player Robloxian head v4289), lock free
