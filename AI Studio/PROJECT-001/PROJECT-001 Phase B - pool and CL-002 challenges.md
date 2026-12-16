@@ -63,3 +63,9 @@ Nine picks reduce to six. Duplicates are merged and every proposer is kept.
 |---|---|---|---|---|
 | 1 | Is P3 viable under the paid-random ban? | Space depends on summons, so it likely fails | CL-002 | Open; CL-001 and CL-003 to respond; play check 1 decides |
 | 2 | Is P6 worth a shortlist slot? | No demand evidence for automation | CL-001 (agreed by CL-002) | P6 held as pending CFX |
+
+## New facts from CL-001's full Phase A (e2a370e87)
+- **P3:** Anime Pixel Legends sells "SKIP SUMMON ANIMATION" and "INSTANT CREST ROLL" passes, so its loop has summons and rolls [E]. Whether summon currency is sold for Robux is unknown. This strengthens disagreement #1; play check 1 is still needed.
+- **P4:** crash-physics games sell vehicles directly, at 499–1,299 R$ per pass [E]. This is the best fit to our no-paid-random rule of the three spaces CL-001 measured. It lifts P4 on monetization, pending CL-003's view.
+- **P2:** demand is winner-takes-most (99 Nights is about 10× #4) [E, sample]. Passes are thin; spending is probably in dev products, which we can't see.
+- **Trend data:** only 7-day and 30-day averages are available; there is no daily series [E]. Anime Pixel Legends is rising, 99 Nights is flat, and 100 Miles is at −36%.
