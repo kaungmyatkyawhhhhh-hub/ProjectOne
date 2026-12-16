@@ -304,3 +304,22 @@ Owner: "In Silver's gym, the gym isnt one level" -> "start the pit and mezzanine
   - no related errors on server or client.
 - Not mine, and still R15 on R6: gym-goer animation tracks (ambience row) and NpcService.ApplyBody (ranks row). Muscles on R6 bodies belong to the body-stages session.
 - Backups: `Backup_Levels15Dec.GymGoerService_preR6_16Dec`, `StandV6Client_preR6_16Dec`.
+
+## 16 Dec - Full-audit map items (saved v4219)
+- **Duplicate parts.** The audit's 218 "pairs" are mostly not duplicates.
+  - 202 are different meshes from one glb that share a bounding box: the D/L dark+light pieces in BossCorners and the plants, and 166 backdrop Windows chunks. Leave them.
+  - 8 were real copies (same mesh/shape). 6 were moved to the archive: Xmas yard path pieces, Hall of Fame Top_Att/Behind_Att.
+  - The 2 skate-park fence posts are left (owner's call on the skate park).
+- **North Star.** Only v8 exists. `Gym.NorthStarStand` is not an old stand: it holds the v8 figure (Mannequin on the v8 plinth, tag AuraStand). Kept.
+- **Removed:**
+  - GymBannerClient: only MEMBERS / VIP GYM still announce; no more GYM ARC / GOLDEN ERA / GEM MINE / BEACH / POWERLIFTING banners;
+  - Pump Shop BackWall MenuBoard and Plaque (retired items);
+  - empty folders: Gym.Exterior14, ProGym.Feature_Leaderboards / ArmWrestle / Trainers, ProGym.Decor;
+  - 15 dormant client scripts: GoldenEra, GemMine, GemMineLife, HallChoice, Recording, plus the 10 already disabled. No live script references them.
+- **Phone performance:**
+  - shadow-casting lights 112 -> 17. Kept: North Star KeyLight, 10 pit spots, 3 stage spots, 3 Hall of Fame lamps. The others have `ShadowsWas` attributes;
+  - 8 doubled arena sconce spots merged into their twins (brightness added; `MergedInto` attribute): enabled lights 579 -> 571;
+  - plate "LB" SurfaceGuis already have distance caps (432 at 30 studs or less, label-caps session), so unchanged; SurfaceGuis 874 -> 872;
+  - parts 20.7K, unchanged apart from the 6 duplicates.
+- Everything removed sits in `ServerStorage.Archive_Audit16Dec` (with `WasAt` attributes).
+- Play check: 0 client errors or infinite yields.
