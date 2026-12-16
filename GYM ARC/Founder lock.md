@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / HUD round 3 (ember-free badge plate, screenshot-only Play on temp data, blind reviews; ~30 min) | Since: 2026-12-16 13:09 UTC | Status: WORKING
 Holder: body-ai-stages scale pass (owner: mass monster taller body same head; beginner shorter + smaller head + camera; StageBodyClient, BodyStagesR15 attrs, HeightCameraClient, BodyService HeadScale; ~30 min) | Since: 2026-12-16 13:20 UTC | Status: DONE v4262 (v4 meshes: flat neck, domed joints, 1.4 legs +25%; BodyScale .82/.87/1.07/1.15; beginner head .85/.9; per-muscle pieces; camera follows) | lock free
 Holder: body-ai-stages shorter beginners (BodyScale attr on BodyStagesR15 GS0-8 + StageBodyClient scale; owner: make stage 0.2/0.4 bodies shorter; ~15 min) | Since: 2026-12-16 13:05 UTC | Status: DONE v4259 (GS0-5 x0.88, GS6-8 x0.92) | lock free
 Holder: gui-modern / HUD build (HUD plate lever on calm_hud + hud_box, currency pills, growth gauge segments, boost badges; Edit only, compile check; ~40 min) | Since: 2026-12-16 12:16 UTC | Status: DONE v4258 (HUD plates, boost badges, gauge; Play for screenshots only, Test* cleared, saved) | lock free
