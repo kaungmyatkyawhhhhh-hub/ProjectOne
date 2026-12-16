@@ -53,13 +53,15 @@ for fc in ('O', 'I'):
     pad(T, fc, -.20, 2.45, .27, .22, .14, m='Obliques')
 pad(T, 'T', .55, .05, .36, .30, .20, mir=True, m='Traps')
 # arm (right, x 1..2): deltoid cap, biceps, brachialis, triceps horseshoe + bare tendon plate, diagonal forearm pads
-pad(A, 'T', 1.50, 0, .47, .47, .22, m='Shoulders')
+pad(A, 'T', 1.50, 0, .47, .47, .30, m='Shoulders')                                        # cap rolls over the top (owner drawing, back view)
 pad(A, 'O', 0, 3.62, .48, .38, .32, taper=.3, m='Shoulders')
 pad(A, 'O', -.15, 3.17, .15, .17, .14, m='Biceps')
 pad(A, 'O', .28, 3.45, .20, .22, .20, m='Triceps')
 pad(A, 'O', -.08, 2.82, .30, .38, .22, rot=-8, taper=.65, m='Forearms')
-pad(A, 'F', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
-pad(A, 'F', 1.50, 3.28, .40, .33, .34, m='Biceps')
+pad(A, 'F', 1.50, 3.84, .46, .17, .30, m='Shoulders')                                     # top cap, stacked over the front delt (owner drawing, front view)
+pad(A, 'F', 1.47, 3.45, .40, .26, .36, m='Shoulders')                                     # front delt: one big pillow
+pad(A, 'F', 1.93, 3.15, .06, .42, .15, m='Shoulders')                                     # thin strip down the outer edge
+pad(A, 'F', 1.50, 3.00, .38, .22, .30, m='Biceps')
 pad(A, 'F', 1.30, 2.68, .20, .28, .17, taper=.6, m='Forearms')
 pad(A, 'F', 1.72, 2.85, .20, .33, .20, taper=.6, m='Forearms')
 pad(A, 'B', 1.50, 3.78, .42, .22, .22, taper=.5, m='Shoulders')
