@@ -6,6 +6,23 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: the starter body is stock Robloxian 2.0 (body-ai-stages, v4270)
+- **Decision:** Players now wear the stock Robloxian 2.0 body (Config.Body.Parts) instead of Blocky. BodyService no longer zeroes the body parts for stage rigs.
+  - BodyStagesR15 GS0-5 (stage 0.2) are the stock Robloxian 2.0 parts.
+  - From GS6 the AI muscle stages take over, each muscle on its own.
+- **Reason:** owner, 16 Dec: "Can we not just use the robloxian 2.0 as the starter character and put on muscle on it". Muscle stays inside the part meshes, never pieces stuck on top, because the classic clothes draw only on real body parts.
+- **Fixes on the way:**
+  - The stage meshes now use Box collision; precise collision timed the client script out.
+  - The old "stock feet" lift is 0 now, because the stage's own feet are drawn; it floated bodies about 0.8 studs.
+  - Each GS0-5 root sits at its Root joint.
+- **Checked in Play:**
+  - beginner Robloxian 2.0 in the tee + shorts;
+  - arms-only training (big arms on a beginner body);
+  - stages 0.6 and 1.4;
+  - feet on the floor at every stage;
+  - no script errors.
+- Old AI GS0-5 rigs: ServerStorage.ClassicCloth_Before16Dec.
+
 ## 16 Dec 2026: bodies wear classic Shirt + Pants (body-ai-stages, v4267)
 - **Decision:** Players, other players and NPCs wear Roblox classic Shirt + Pants on the muscle body. Skin shows where the clothes don't cover.
   - The player's own classic clothes stay. Body.ApplyTo no longer strips them with stage bodies.
