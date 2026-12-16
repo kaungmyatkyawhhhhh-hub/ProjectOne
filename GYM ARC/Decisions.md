@@ -6,6 +6,28 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 16 Dec 2026: bodies wear classic Shirt + Pants (body-ai-stages, v4267)
+- **Decision:** Players, other players and NPCs wear Roblox classic Shirt + Pants on the muscle body. Skin shows where the clothes don't cover.
+  - The player's own classic clothes stay. Body.ApplyTo no longer strips them with stage bodies.
+  - Players without their own get the GYM ARC default: a carbon tee with an ember stripe, and carbon shorts to mid-thigh (Config.Body.SafeClothes: 102208338846296 / 95378559378596).
+  - NPCs get a set on each client.
+  - The old fabric layers (the tank collar and the baked shorts) are gone.
+- **How it works:**
+  - Every stage mesh is re-UV'd to the stock R15 classic template (vault Art/BodyAI reuv.py, tpl_bake.py, build_tpl.sh).
+  - StageBodyClient puts the stage mesh onto the character's own body parts with MeshPart:ApplyMesh. Before, it welded pieces over hidden parts, and Roblox draws classic clothes only on real body parts.
+  - Each part still follows its own muscles.
+  - Normal maps: 5 per stage (torso, each arm, each leg). Only parts with no clothes on them carry one, because a SurfaceAppearance on a body part turns its clothes off.
+- **Reason:** owner, 16 Dec: "For shirt and pants we should just make the character wear classic shirt and classic pants". Later: "the shorts should be shorter, rn its covering half of calves" (now mid-thigh).
+- **Checked:**
+  - In Edit: a stock shirt and our tee + shorts on stage 1.0, front and back.
+  - In Play:
+    - own clothes on the max body, front and back;
+    - the default set on stages 0.2, 0.6 and 1.4;
+    - 11 NPCs dressed and swapped;
+    - no script errors after the yield fix.
+  - Old client: ServerStorage.ClassicCloth_Before16Dec.
+- **Not done:** NPCs all wear the same default set (no colour variants yet). Skins (Alter) still cover the clothes on the parts they skin.
+
 ## 16 Dec 2026: the Growth Spurt is one felt moment that grows with the spurt number (tutorial-audit, v4237)
 - **Decision:** TAP TO GROW runs build-up, impact, grow, then one title card, in ~4 s; a tap skips it only after 1 s.
   - Build-up: a thin Kit.Bar under the height surges full while a low Riser climbs (with the old heartbeat and swell).

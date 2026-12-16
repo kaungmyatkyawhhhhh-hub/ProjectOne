@@ -8,10 +8,12 @@ J = json.load(open(os.path.join(D, 'joints.json')))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 objs = []
 for part, (u0, v0, s) in CELLS.items():
-    bpy.ops.wm.obj_import(filepath=os.path.join(D, part + '_lo.obj'), forward_axis='NEGATIVE_Z', up_axis='Y')
+    TPL = os.environ.get('TPL') == '1'     # classic-clothing UVs from reuv.py (<part>_tpl.obj), no atlas remap
+    bpy.ops.wm.obj_import(filepath=os.path.join(D, part + ('_tpl.obj' if TPL else '_lo.obj')), forward_axis='NEGATIVE_Z', up_axis='Y')
     o = bpy.context.selected_objects[0]; o.name = part; o.data.name = part
     uv = o.data.uv_layers.active.data
-    for l in uv: l.uv = (u0 + l.uv[0] * s, v0 + l.uv[1] * s)
+    if not TPL:
+        for l in uv: l.uv = (u0 + l.uv[0] * s, v0 + l.uv[1] * s)
     objs.append(o)
 bpy.ops.wm.obj_import(filepath=HEAD, forward_axis='NEGATIVE_Z', up_axis='Y')
 h = bpy.context.selected_objects[0]; h.name = 'Head'; h.data.name = 'Head'; h.location.z += J['neck'] - .2; objs.append(h)
@@ -25,5 +27,5 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in objs: o.select_set(True)
 bpy.context.view_layer.objects.active = objs[0]
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-bpy.ops.export_scene.gltf(filepath=os.path.join(D, 'r15.glb'), export_format='GLB', use_selection=True, export_materials='NONE', export_apply=True)
-print('GLB', os.path.getsize(os.path.join(D, 'r15.glb')))
+bpy.ops.export_scene.gltf(filepath=os.path.join(D, 'r15_tpl.glb' if os.environ.get('TPL') == '1' else 'r15.glb'), export_format='GLB', use_selection=True, export_materials='NONE', export_apply=True)
+print('GLB', os.path.getsize(os.path.join(D, 'r15_tpl.glb' if os.environ.get('TPL') == '1' else 'r15.glb')))
