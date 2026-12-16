@@ -15,15 +15,20 @@ Owner, via the parent session: "our GUI needs to look modern with ultra creativi
 | Before | 5.4 | 4.2 |
 | r1 (plates + badges) | 5.5 | 4.2 |
 | r2 (bigger tiles, compact gauge, bigger badges) | 6.4 | 4.5 |
-| r3 (v4263: ember-free badges, badges 34 tall, full existing-player HUD shown; reviewers told what is kept on purpose) | **7.5** (PC 7.8, phone 7.2) | **5.5** |
+| r3 (v4263: ember-free badges, badges 34 tall, full existing-player HUD shown; reviewers told what is kept on purpose) | 7.5 (PC 7.8, phone 7.2) | 5.5 |
+| r4 (v4278: phone badges 30 tall + low, gauge 18 tall + 12 segments + reward arrow, fold tab and pager on the HUD plate, top row gap 10, ! dots on the tile corners) | **7.8** (PC 8.0, phone 7.6) | **5.5** |
 
 Not at 8 yet.
 
-**Round 4 to do (from the r3 reviews):**
+**Round 4 (done in v4278), from the r3 reviews:**
 - Badges: 36 tall on phones, 10 px padding, 6 px gaps, the multiplier bolder.
 - Growth gauge: 20 tall, 12 clear segments, a brighter fill, a reward icon at the end. The 0% stub stays (owner, 6 Dec).
 - The round › and – buttons beside the growth card become clipped graphite plates.
 - Top-right row: more spacing, and the red ! dots moved outside the icons.
+
+**What r4 reviewers still want:**
+- ChatGPT: plate face a touch lighter (#30353B → #191D21) with a 1 px #444A51 outline and a crisper 1 px ember edge; icons at a matched 52% of tile height; a stronger growth card.
+- Gemini (flat at 5.5 for 2 rounds): its fixes clash with settled rules (boosts into a right column, lower-opacity glass plates, counts in the dots) or are already true (scale-based layout). Its scores are not moving with the work, so ChatGPT is the useful signal.
 
 **Owner, 16 Dec:** keep the round ends on the top-bar pills (Decisions.md).
 
