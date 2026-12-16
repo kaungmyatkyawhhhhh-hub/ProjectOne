@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-ai-stages wobble fix (owner: body parts wobble while lifting; StageBodyClient + lifting code; temp-data Play only; ~20 min) | Since: 2026-12-17 21:10 UTC | Status: WORKING
+Holder: body-ai-stages wobble fix (owner: body parts wobble while lifting; StageBodyClient + lifting code; temp-data Play only; ~20 min) | Since: 2026-12-17 21:10 UTC | Status: DONE (wobble v4288, player Robloxian head v4289), lock free
 Holder: gui-modern / group 2 round 2 (growth card %, fold buttons, win X + coin, toast gold line; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-16 20:22 UTC | Status: DONE (yielded to body-ai-stages wobble fix; Studio not touched) | lock free
 Holder: body-ai-stages round 11b (neck fix + sharper normals: new stage meshes GS6-25 + Bare; matte skin GA_SkinMatte; owner's North Star shape on every stage; StageBodyClient, BodyAIData, BodyProportions, BodyStagesR15; ~25 min) | Since: 2026-12-17 20:40 UTC | Status: DONE (saved v4286), lock free
 Holder: map-restyle SAVE FIX (owner 'go ahead' via Replan: Destroy 123 ServerStorage backup folders + duplicate ServerStorage.Shared; full place backup = Backups/2026-12-17/GYMARC_17Dec_before_cleanup.rbxl; ServerStorage only, does not touch bodies files; ~15 min) | Since: 2026-12-17 UTC | Status: DONE (123 backup folders + duplicate Shared removed, 109K -> 73K instances, 781 scripts compile; save STILL fails: 'Failed to download place file', not size; lock free)
