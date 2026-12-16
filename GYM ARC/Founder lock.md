@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: events-removal (owner: no opt-in events at all; archive EventService/Config.Events/EventClient, Yard lanes, EventBoard, EventKit, event refs in quests/tips/notes/stats; ~30 min) | Since: 2026-12-16 06:50 UTC | Status: WORKING
 Holder: auras-10+5 (owner: '5-10 auras and 5 more auras as exclusive'; Config.Auras, Config.Advent, Config.XmasPass, Store/Home texts) | Since: 2026-12-16 06:18 UTC | Status: DONE (saved v4228; lock free)
 Holder: auras-to-8 (owner: 5-10 auras; Config.Auras, AuraService, Config.Advent, Config.XmasPass, Config.Monetization AuraPack/VIP text) | Since: 2026-12-16 06:15 UTC | Status: DONE (saved v4226; lock free)
 Holder: tutorial-audit goal card (MEGA GIFT branch out of NextGoalClient, maxed fallback names the next rank; NextGoalClient only; ~5 min) | Since: 2026-12-16 06:13 UTC | Status: DONE (saved v4224; 766 scripts compile; not published) | lock free
