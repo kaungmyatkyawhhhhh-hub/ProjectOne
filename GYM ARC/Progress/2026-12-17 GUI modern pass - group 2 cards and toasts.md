@@ -11,6 +11,7 @@ Backups: `ServerStorage.GuiGroup2_Before17Dec` (ShowResultCard, ResultCard, Prog
 | r1 (saved after the Team Create restart) | 6.6 (win 7.3, toast 7.0/5.8, growth 6.4) | 4.8 (win 6.0, toast 4.5, growth 4.0) |
 | r2 (v4291-4293) | 7.4 (win 7.7, toast 7.9, growth 7.1 PC / 6.8 phone) | 5.0 (win 5.5, toast 5.0, growth 4.5) |
 | r3 (v4300) | 7.4 (win 7.7, toast 7.9, growth 6.6) | 5.7 (win 6.5, toast 6.0, growth 4.5) |
+| r4 (v4307-4309) | 7.1 (win 7.3, toast 7.4, growth 6.6) | 4.5 (win 5.5, toast 4.5, growth 3.5) |
 
 ## r1 (17 Dec)
 - **Toast:** own banner, top centre under the top bar (it sat ON the growth card in the right column, a real bug). HUD plate, 3D trophy, divider, bold Montserrat line + muted line, width from the words (240-440), 0.16 s slide + pop, quiet TopClaim("ResultToast", 2). Drops under the tutorial hint band when the band shows (Notify.BandBottom), added after the phone shot showed the overlap; not yet re-shot.
@@ -54,3 +55,14 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 3. ChatGPT: the lit stub at 0% contradicts "0%". The owner's 6 Dec rule wants a stub so the bar never looks broken: ask the owner, or show the stub only above 0%.
 4. Bigger numbers: % ~24 px, a wider continuous gauge across the card.
 5. Win card (Gemini): trophy halo reads as a dark cutout; reward tiles taller (~88 px) with a bigger number.
+
+## r4 (17 Dec, v4307-4309; Replan's decisions)
+- Growth card: the fold `−` is a glyph inside the card's top-right corner (its plate shows only when folded); the pager `›` a glyph in the bottom-right corner (RightColumn: cardHeight from the shown card); the end arrow off; % 26 px; bar (72,30) width (1,-104).
+- At exactly 0%: no stub, the empty outlined track (Replan's middle option for the owner's 6 Dec rule).
+- Trap repeated: a `--` comment at the end of a one-line function swallowed its `end` (compile error, nothing written). Notes go on their own line.
+
+## What r4 shows
+- Both scores fell although the win card and the toast did not change at all (win 7.7 -> 7.3, 6.5 -> 5.5): run-to-run noise is about +-0.5 (ChatGPT) and +-1 (Gemini).
+- The empty 0% track is the new worst thing for both ("looks like an empty placeholder", "barely registers against the dark card").
+- Gemini keeps asking for a gold left accent strip on the toast (the no-coloured-strips rule) and bevelled/gradient tiles; it has never passed 6 on this group.
+- Next, if Replan wants round 5: shoot the growth card mid-spurt (e.g. 45%: a fresh spurt sits at 0% only for a moment), give the empty track a lighter inset (#2A3038 notches on #14181D) so it reads as a gauge, and the next spurt's reward (+height) as text on the card.
