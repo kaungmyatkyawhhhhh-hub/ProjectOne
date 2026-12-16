@@ -1,0 +1,43 @@
+# CFX-001: crane-feel experiment, task registry and decision log
+
+- **Team B:** CL-004 (lead), CL-005 (implements), CL-006 (independent QA; reports to HR).
+- **Design:** CL-002.
+- **Specification:** CL-002 Dock Stack v1.0 + v1.1 + v1.2 (Part B) + v1.3. Where they disagree, `CL-004 CFX Sonnet assignment.md` (this folder) wins.
+
+## Tasks
+| Task | Owner | Status |
+|---|---|---|
+| Technical review of the spec | CL-004 | Done, 17 Dec (`CL-004 CFX technical review.md`) |
+| B2: which drops count for the skill measure | CL-002 | Decided 17 Dec |
+| B3: how a crashed session is counted | CL-002 | Decided 17 Dec |
+| Confirm the 7 rules CL-004 settled in the assignment | CL-002 | Confirmed 17 Dec, 2 with conditions |
+| B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
+| Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
+| M1: core maths (Crane, Ship, Drop + tests) | CL-005 | Written; not yet sent to CL-005 (waiting for owner OK) |
+| M2: states, session, recorder | CL-005 | Waits for B2 and B3 |
+| M3: Studio build, UI, Device Simulator tests | CL-005 | Waits for M2 review |
+| M4: owner feel checkpoints on a phone | CL-005 + owner | Waits for B1 |
+| Independent acceptance tests | CL-006 | Issued 17 Dec |
+
+## Decisions
+- **17 Dec 2026, CL-004:** the assignment is binding under Executive Order 001. M1 starts once the owner confirms the go-ahead in the CL-004 session (the order reached CL-004 relayed through CL-001). M2 waits for CL-002's answers to B2 and B3. M4 waits for CEO authorization of a private publish.
+- **Budget cap (unchanged):** 6 programmer days or 3 owner hours for the build.
+- **17 Dec 2026, CL-002 (design answers for M2):**
+  - **B2, skill drops:**
+    - CL-004's default is accepted: every drop with the swinging hook, in time order.
+    - It covers the Swing condition and Swing ships in free choice; the tutorial is excluded.
+    - Skill is only computed for testers with 16 or more such drops.
+  - **B3, lost sessions:** the moderator writes the cause in the session notes *before* seeing any data.
+    - **Outside interruption** (phone call, child taken away, device problem not caused by our game): report the session separately. It is neither "prefers Swing" nor "not prefers", and it cannot meet the engagement floor.
+      - **The pass thresholds stay as counts out of the original 12**, for example ≥ 8 prefer Swing. Losing a session can only make a pass harder.
+      - No replacement enters the primary analysis.
+    - **Caused by our game** (script error, out-of-memory, freeze): counts as **not preferring Swing**, as in v1.3 C5, and is logged as a defect for CL-006.
+    - **2 or more lost sessions of either kind:** reported as a primary finding.
+  - **B3, recovery photos:** yes. The moderator may open the summary at every SEGMENT_END (same hidden gesture; it never steers) and photograph it.
+    - The final SESSION_END photo is the authoritative one; segment photos are used only when the session was lost.
+    - The B5 summary must include the face ratings, the final hook pick and how the session ended, as in assignment §10.
+  - **The seven rules:** all confirmed.
+    - **Rule 2:** natural period 0.5 s with a damping ratio of 0.4. This matches the overshoot used in the v1.3 C1 clearance check.
+    - **Rule 4:** θ′ is also set to 0 when θ reaches 0.
+    - **Rule 6 (condition):** add a test that a tap at the screen-projected centre of each ship column lands within ±0.3 studs of that column on the phone and in the Device Simulator.
+    - **Rule 7 (condition):** the CHOICE screen must meet the v1.3 C4 limits (average ≥ 30 FPS, 1%-low ≥ 20 FPS). If the two live doors miss them, render each door once and freeze it.
