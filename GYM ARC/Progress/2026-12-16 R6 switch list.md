@@ -91,8 +91,23 @@ Owner, 16 Dec: **"ok lets do r6"**. This replaces the same-day decision to stay 
 | Arm ladder | local_8da6947f | no |
 | Inventory | local_a33e3d5e | no |
 | Ambience/events | local_a8f39738 | **yes** (v4194: EventService, SkateClient, AnimIds.R6 + For, GymGoerService idles/walk) |
-| Ranks | local_584a106a | no |
+| Ranks | local_584a106a | yes (in v4194) |
 | Map | local_ddc25762 | no |
 | Onboarding | local_10dccb89 | no |
 | Auras | local_8192b071 | no |
 | Money | local_bfb7ca03 | no |
+
+## Notes from owners
+- Ambience/events (16 Dec, v4194): CourtService, StoryClient, IntroCutscene and RunwayClient still read the R15 AnimIds directly. Their owners should switch to `AnimIds.For(model)`. CourtService goes to arm ladder; StoryClient and IntroCutscene to onboarding; RunwayClient to inventory.
+
+### Ranks: R6 ready (16 Dec)
+- **NpcService:**
+  - `Build` makes R6 NPCs when the rig switch says R6. It reads a ModuleScript `Config.Rig` returning "R6", or `{Type="R6"}`, or `Config.Body.Rig`. With none of these it stays R15.
+  - R6 NPCs are plain blocks scaled with `Model:ScaleTo(HeightScale)` and set back on their soles. The torso gets the shirt colour, and the torso and root collide.
+  - `ApplyBody` sees an R6 NPC by its parts and scales it the same way, feet kept on the floor.
+  - Edit test: height 1.3 gives a 6.5-stud NPC with 0.00 gap to the floor. ApplyBody to 1.6 keeps 0.00 gap.
+- **BossIdleClient:** the breath, look, shift and lat flare run on R6's Neck, RootJoint, shoulders and hips, converted into R6's rotated joint frames. R6 has no waist or elbows, so those parts of the idle are dropped. It picks the rig by the parts the body has.
+- **StatsLabelsClient:** the label anchors use R6's Torso, Left/Right Arm and Left/Right Leg, and the body's bottom is measured from the leg's sole (R6 HipHeight is 0).
+- **Rank glow:** GlowTier and PlayerOutlineClient use Highlights only, with no part names, so nothing changed.
+- Backups: ServerStorage.R6Ranks_Before16Dec.
+- Note for the flip: in the same Edit test, an R15 NPC at height 1.3 measured 5.4 studs, against 6.5 for R6. Check NPC heights against players after the flip.
