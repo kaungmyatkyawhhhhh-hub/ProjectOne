@@ -6285,3 +6285,7 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Checked:** in a Play session someone else had open: the tutorial GO TO FLAT BENCH shows the orange cut-corner slab with dark words inside (screenshot); 186 LoadlineFills visible, the 4 transparent ones were all on closed screens (start menu, pose name, story bubble). Not published.
 - **Lesson:** checking label bounds is not a visual check. After any kit change, look at a real screenshot.
 - 2026-12-16 Owner: "even when im 5'0, i look like a 4'0 person ... npcs look so huge". The player was already exact stock Roblox size (scale 1, 5.12 studs = 5'0"); the NPCs were the problem. Saved v4174: bosses 5'6"-5'11" (Config.Story heights 66-71 in, were 78-120), GymGoerService Dante giant 68 (was 96), Coach Dex 88 in (reads 7'0", was 90), trainers mapped 56-88 -> 60-78 in (Config.Trainers), Mo the pump-shop clerk 1.2x (was 1.4, map model rescaled). Backups ServerStorage.Heights_Before16Dec. Measured in Play: stock R15 5.18, player 5.12, Kira 5.30, Benny 5.40, Onyx 5.84, Coach Dex 7.23 studs.
+
+## 16 Dec 2026: GYM ARC switches to R6 (owner: "ok lets do r6")
+- Replaces the same-day call to stay on R15. Why: Silver's Gym is R6; R15 elbow/knee splits break our muscle meshes; R15 lift animations are harder to make.
+- How: one flip behind `Config.Rig` (stays "R15" until every area reports R6 ready). Owners and rows: `Progress/2026-12-16 R6 switch list.md`. The body-stages session coordinates and does the StarterPlayer flip, then checks every area in Edit.
