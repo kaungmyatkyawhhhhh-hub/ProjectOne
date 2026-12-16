@@ -3,7 +3,7 @@ tags: [gymarc, founder]
 ---
 # Founder lock
 Holder: r6-onboarding (R6 switch: cutscenes, trainers, tutorial, StoryClient, PoseApply R6 joints; no flip) | Since: 2026-12-16 03:53 UTC | Status: WORKING
-Holder: inventory R6 (PoseApply R6 fold, PoseController, EmoteClient, ShowOff/HallOfFame statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:53 UTC | Status: WORKING
+Holder: inventory R6 (PoseApply R6 fold, PoseController, EmoteClient, ShowOff/HallOfFame statues by Config.Rig, RunwayClient AnimIds.For; R15 untouched; ~10 min) | Since: 2026-12-16 03:53 UTC | Status: DONE (not started: r6-onboarding took it first; waiting) | lock free
 Holder: lifting Config.Rig (add Shared.Config.Rig = "R15", RigCompat reads it; ~5 min) | Since: 2026-12-16 UTC | Status: DONE | saved v4201: Shared.Config.Rig returns "R15", RigCompat.Rig / RigCompat.RigType() read it, compiles, not published | lock free
 Holder: arm-ladder R6 (ArmWrestleClient + CourtClient R6 joint paths, CourtService AnimIds.For; ~15 min) | Since: 2026-12-16 03:48 UTC | Status: DONE (saved v4200; ArmWrestleClient, CourtClient, CourtService parse; R6 math checked on real rigs; not published)
 Holder: money-system R6 shop previews (LimitedShop poses, PumpShopService Brann/teleport height, RollCinematic; R6 fallbacks, R15 unchanged; ~15 min) | Since: 2026-12-16 03:46 UTC | Status: DONE (saved v4199, Edit, Test* clear, 85 configs require OK, 793 scripts compile; backup ServerStorage.Money_R6_Before16Dec)
