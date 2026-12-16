@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / group 2 round 5 (growth card: lighter empty track, shot mid-spurt via TestMuscleShare 0.45; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-18 21:40 UTC | Status: WORKING
 Holder: body-ai-stages Coach Dex pants (owner: make Coach Dex wear pants; NPC clothes only; ~10 min) | Since: 2026-12-17 23:55 UTC | Status: DONE (saved v4315), lock free
 Holder: tutorial-audit SILVER 1:1 JOIN (ornate chrome logo v3, loading/READY/walk/title layout matched to Silver frames; LoadingScreen, TitleFly; ~40 min) | Since: 2026-12-17 21:30 UTC | Status: DONE (saved v4312 + v4314; Test* cleared, Studio in Edit), lock free
 Holder: body-ai-stages trainer hands (owner screenshot: Coach Dex's hands look messed up; stage body hands/arms; Play check; ~20 min) | Since: 2026-12-17 23:30 UTC | Status: DONE (hands fixed 0.8 + 1.4, saved v4311), lock free
