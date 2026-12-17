@@ -6713,3 +6713,17 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Checked: per-slice outline old vs new (only the lump moved, orientation identical); Play: Mike from 4 sides. GS20-23 forearms have no lump; the lower stages measured clean.
 - Save: not saved yet; three tries failed with Roblox 'Internal server error' (Team Create). The swap lives in the Team Create session and goes into the next save.
 - Don't: export these GLBs with trimesh without turning them 180 deg about Y (X and Z negated): the Blender pipeline did that, and the first upload came out mirrored. Don't run insert_asset after a failed call without checking ServerStorage for a duplicate import.
+
+## 19 Dec: NPCs bare while loading + chest training not showing (body-ai-stages, v4406)
+- Owner: "while im loading, the npcs are naked". Cause: StageBodyClient built the skin-coloured stage body first and only added the
+  NPC's Shirt/Pants afterwards (dressNpc, client-side), whose textures still had to download; NPCs that stream in later and the giant
+  "alter" NPCs (server removes their classic shirt) showed bare skin until then. Fix: clothes go on first; a body (NPC or player) is
+  hidden on this client from the moment it arrives until its Shirt/Pants are really fetched (ContentProvider status, not only
+  PreloadAsync), then built; never hidden longer than 15 s. The safe set + players' default tank 17424992678 / shorts
+  91812183024408 preload at start. Play check: every NPC first appears with its shirt loaded; title screen frame clothed.
+- Owner: "even when i train chest so much, my chest havent grow". Cause: the torso stage was the plain mean of 10 muscles (chest = 2),
+  AND the stage meshes only change at GS 6/9/13/17/20/24 (GS0-5 all wear the stock torso), so a part's stage moving inside a tier
+  showed nothing. Fix: a part's stage leans to its most trained muscle (mean + half the gap to the max), and inside a mesh tier each
+  part swells (width + depth, never length) with how far its muscles lead the body: lead x 2.5 + 6% of tier progress, max +30%
+  (torsos: depth full, width x0.6). Play (spurt 3): chest maxed torso depth 1.16 -> 1.30; arms + legs maxed jump to the GS6 pieces.
+- v4406 also carries the 18 Dec Mike-elbow forearm meshes (checked after the Studio restart).
