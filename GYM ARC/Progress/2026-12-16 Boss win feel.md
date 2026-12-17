@@ -98,3 +98,17 @@ Owner: "U havent done the boss reference changes to like zazz and stuff…", "ri
 - Backups are vault files, per the new rule: `GYM ARC/Backups/2026-12-17/parody-bosses-r2/` (GymGoerService.luau, Story.luau, from before round 2).
 
 - **17 Dec, v4303:** RONNIE COLDMAN no longer wears the Santa hat (owner, v4171: "remove the santa hat from all npcs"). He now has a clean shaved head; the white tank, red belt/wraps/knee sleeves and frosty glow with snow keep his Christmas look.
+
+## NPC prompts on F, machines on E (17 Dec, v4361)
+Owner, on Noodle Ned beside a machine: "i cant talk to this guy cuz the machine is there, i think talking to npcs should be F keybind and there can be multiple proximityprompts because of that". This replaces v4272's "machines win".
+- `Shared.UI.NpcPromptGate`: every prompt on an NPC (a Humanoid model that isn't a player), plus the Trainer Agency desk prompt, now gets:
+  - F (gamepad Y) and Exclusivity OnePerButton;
+  - the kit's in-world prompt (WorldPrompt: a gold name pill and the F key, drawn at the chest under the name tag);
+  - the tag "NpcPrompt".
+
+  This covers prompts made now or later, by the server or by any client script, and the style is re-applied every 3 s. The "machine in range hides the NPC prompt" rule is gone. The tutorial-locked boss still hides, and the 8-stud range stays.
+- `Shared.UI.WorldPrompt`: if an NPC prompt would sit on the machine's screen key (MachineKeyClient), it slides a bit more than its own width to the side, so both keys stay visible and tappable on phones.
+- `MachineKeyClient`: the bossNear() workaround (the E key stepped aside for a boss prompt on E) is removed, since bosses are on F now. Machines keep E / TRAIN.
+- No "press E" text for NPCs was found. Compile check: 0 failures.
+- Not checked in Play: the owner rule bans Play tests and screenshots. Owner to test: stand at Noodle Ned beside a machine on PC and phone; E and F should both show, not overlap, and F should talk to Ned.
+- Backups (vault files): `GYM ARC/Backups/2026-12-17/npc-prompts-F/`.
