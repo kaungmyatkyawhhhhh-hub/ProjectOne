@@ -50,19 +50,9 @@ Example (PowerShell): `& "C:\Users\kaung\.claude\skills\play-roblox\rbx.exe" "ke
 - **"Join Error ... HTTP 529"** is Roblox, not the game. Retry once, then pick another game.
 - **Stop at any Play button that also accepts Terms of Service** (Adopt Me): that is the owner's call.
 - Be honest about minutes: log `Get-Date` at each join and leave, and report the real time per game.
-
-## Frame-by-frame study (9 Dec 2026, 6 gym games)
-- **Click-spam loops can open a Robux prompt by themselves.** Strongman Simulator pops "Energy pack" (49 R$) when energy hits 0 mid-loop. Check the currency first and loop only as many clicks as it can pay for. Click at the same spot as the game's own workout area, never where a centred prompt's Buy button would be (centre ~640,420). After any loop, check the last frame for a prompt, and close it with Esc / X.
-- **Rep frames:** loop `click; shot` (3-5 shots per click, no wait) at 1280, then crop the same box from every frame into one grid. The camera often can't zoom while on a machine, so crop instead.
-- **Teleport buttons can kick you** (Gym League error 267, twice). Walk instead.
-- **Paths with spaces** ("GYM ARC") break `shot`. Shoot to the scratchpad, copy into the vault later.
-- Game-page Play button is at ~604,171 on a 1280 shot (Dec 2026 app); clicking a search tile opens that page.
+- **"Waiting for an available server" forever after leaving a game** (16 Dec 2026, 6-game study): stop only the RobloxPlayerBeta you started, start `%LOCALAPPDATA%\Roblox\Versions\<version>\RobloxPlayerBeta.exe` again, wait 15 s, then `shot` at 1280 BEFORE any click (the scale resets). Join from the search page Play (475,417 on a 1280 shot).
+- **Decline every prompt that changes the account** ("Turn on notifications", "Join community"): Cancel / Not Now.
+- **10 minutes per game is hard with this tool in 3D tutorials** (Drill, Steal An Egg): budget shop catalogue first, then gameplay, and report the real minutes from clock.log.
 
 ## Game notes
 Per-game controls live in the vault, e.g. `Celestial Incremental/Research/2026-11-01 Regrowth Incremental - play log and how to play.md` (HOW TO PLAY section). Read it before playing that game, and add what you learn.
-
-## Recording game sound (9 Dec 2026)
-rbx.exe only takes pictures. To hear a game, record what the PC speakers play (WASAPI loopback):
-- one-time: `python -m pip install pyaudiowpatch` (this PC has no Stereo Mix, so ffmpeg dshow can't do it)
-- `python rec_loop.py OUT.wav SECONDS` (script in this folder) records the default output device. Run it in the background while rbx.exe plays, ~3 min per game.
-- The Roblox volume must be up, and nothing else (music, videos) should play at the same time.

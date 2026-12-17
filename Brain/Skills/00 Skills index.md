@@ -305,3 +305,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-18 roblox-ui-pro (vault copy): lesson - reviewer rounds stripped the growth card bare; keep each HUD card's 3D icon, gauges look like the game's own object, rebuild to a paintover when a piece stalls. Plugin copy needs re-upload.
 - 2026-12-18 roblox-ui-pro (vault copy): lesson - tab rows fit against the header's right-side pills (never clipped), picked tab = filled action-colour face + white words. Plugin copy needs re-upload.
 - 2026-12-19: roblox-3d-model-from-sheet: lessons on rebuilding badly cut AI limbs and placing joints at the new mesh's real end (owner: trainer hand floating).
+- 2026-12-19: roblox-3d-model-from-sheet: calf taper lesson (owner: trainer's legs looked like boots).
