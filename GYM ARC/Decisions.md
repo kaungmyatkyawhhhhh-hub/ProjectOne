@@ -6763,3 +6763,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Play, spurt 3, all muscles maxed: waist GS17 2.17 wide -> GS13 2.12 wide under a GS13 upper torso 2.54; no bulge past the torso
   in the side view. Still open: shoulder:waist is ~1.2 (the GS13 pieces themselves; the 1.6 target needs the meshes), and the
   shirt template's hem shows a jagged white edge on the big tiers (was there before at GS17 too).
+
+## 19 Dec (e) - body-ai-stages: jagged tank hem on the big tiers fixed by UV (v4419)
+- Cause: the clothed LowerTorso meshes (GS6-25) mapped their full height over the template's LowerTorso band (v .626-.741). The tank 17424992678 paints a ragged hem into that band; hiding the LowerTorso in Play removed the jags.
+- Fix: UVs only (geometry and MeshSize unchanged); every LowerTorso vertex's v squeezed into .632-.660 (the band's top rows, where the tank is solid). Try 1 (.705-.738, bottom rows) still left ragged bits at GS20, so v2 uses the top rows. Script + GLB: Art/BodyAI/out/hemfix_19dec/hemfix.py.
+- Model 96371908114224; mesh ids per stage in cloth_models.json "lt_hemfix_v2_19dec". 21 parts swapped (GS6-25 rigs + Gym.NorthStarStand.Mannequin).
+- Checked in Play: GS6 front, GS13 front + side, GS20 front + back, GS24 front + side. The tank now ends in a clean line over the shorts.
+- Seen, not changed: at GS24 the hands are still the stock GS0 hand mesh and render grey under the tank template.
