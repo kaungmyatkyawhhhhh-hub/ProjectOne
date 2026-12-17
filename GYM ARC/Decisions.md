@@ -6781,3 +6781,18 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - ReplicatedStorage attribute `NpcRoamingOff` (server-set, default unset = roaming on). When true, GymGoerService's loop parks every gym-goer and boss once his current move or set is done (idle in place) and starts them again within ~1 s after it is switched off.
 - The menus session (local_a33e3d5e) adds the World > "NPC roaming" toggle.
 - Play test: 0 NPCs moving while off, 5 moving again after switching it back on.
+
+## 20 Dec - body-limbs: legs + forearms reshaped, GS6-25 (v4428)
+- Cause (measured): thigh meshes hung below the knee joint and the foot meshes rose far above the ankle, so the shin was buried
+  (GS13 thigh bottom = foot top). Fix per tier (GS6/9/13/17/20/24) in Art/BodyAI/out/limbs_20dec/limbs.py: feet flattened
+  (sloped instep), knee raised + body above the knee raised (`rise`), thigh ends at the new knee; thigh/shin/forearm conformed
+  to designed outlines (teardrop quad + outer sweep, heart calf, forearm taper to the wrist) keeping the sculpted detail.
+  Same topology, tris unchanged. Rig joints moved to match (Hip/Knee/Ankle/Shoulder/Elbow/Wrist C0/C1, parts + rise).
+- Models: clothed 98590620615681, bare 123216207489275; per-mesh ids in cloth_models.json / bare_models.json "limbs_20dec".
+  400 rig swaps (GS6-25 + Bare) + 10 on Gym.NorthStarStand.Mannequin. Backup: ServerStorage.BodyStagesR15_Before20DecLimbs.
+- Grey hands fixed: every GS6-25 Bare Left/RightHand got a map-less SurfaceAppearance "SkinPlain", so the tank Shirt no longer
+  paints the stock hand grey.
+- Play (spurt 3 and 25, front/side/back): feet on the floor, thigh -> knee -> calf -> ankle -> foot reads, hands skin, shorts meet
+  the tank. Blind review (ChatGPT temporary chat, clothed shots): 6/10 - feet too big/rounded, calves small next to the thighs,
+  ankles stubby, forearms not tapered enough. Target 8/10 not reached: next round = smaller flatter feet, bigger calves, slimmer
+  ankles, stronger forearm taper (same pipeline, limbs.py outlines).

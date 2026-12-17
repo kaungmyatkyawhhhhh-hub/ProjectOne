@@ -134,5 +134,83 @@
    "tpl": 99996249581193,
    "normal": 86128673774256
   }
+ },
+ "limbs_20dec": {
+  "model": "123216207489275",
+  "note": "20 Dec legs+forearms reshape, keys = rig tier (GS6/9/13/17/20/24)",
+  "meshes": {
+   "s6": {
+    "LeftLowerArm": "71078326396432",
+    "RightFoot": "77314772136716",
+    "LeftUpperArm": "101040814311344",
+    "RightLowerArm": "86071058417684",
+    "LeftUpperLeg": "77373258463057",
+    "LeftLowerLeg": "121680923683083",
+    "RightUpperArm": "134962248591325",
+    "RightLowerLeg": "128005232101451",
+    "LeftFoot": "137806223031725",
+    "RightUpperLeg": "95136634656840"
+   },
+   "s9": {
+    "LeftLowerArm": "134873834172722",
+    "RightLowerLeg": "110342464443568",
+    "RightFoot": "102202826825758",
+    "RightUpperLeg": "82643926506675",
+    "LeftFoot": "130518052053259",
+    "LeftUpperLeg": "98814345790127",
+    "RightUpperArm": "131762354708789",
+    "RightLowerArm": "85987842633131",
+    "LeftLowerLeg": "126840763891622",
+    "LeftUpperArm": "116921225841137"
+   },
+   "s13": {
+    "LeftFoot": "104108007553100",
+    "LeftUpperLeg": "132242502523242",
+    "LeftLowerLeg": "106755852298322",
+    "RightUpperArm": "99566646880577",
+    "RightUpperLeg": "92790040185960",
+    "LeftLowerArm": "98942489878464",
+    "RightLowerArm": "129322295098326",
+    "RightLowerLeg": "106022896911626",
+    "RightFoot": "95197522958033",
+    "LeftUpperArm": "129702327985342"
+   },
+   "s20": {
+    "RightLowerArm": "107858055855812",
+    "LeftFoot": "123393524024814",
+    "RightLowerLeg": "130292526206100",
+    "RightUpperArm": "117073989037530",
+    "LeftLowerArm": "100488201984384",
+    "LeftLowerLeg": "110950937018816",
+    "RightUpperLeg": "99469894514264",
+    "LeftUpperArm": "80288473455381",
+    "LeftUpperLeg": "125037425118112",
+    "RightFoot": "78376934940350"
+   },
+   "s17": {
+    "LeftUpperArm": "133748655052010",
+    "LeftLowerArm": "111504506480338",
+    "RightUpperLeg": "85190554313239",
+    "RightUpperArm": "107642464516720",
+    "RightLowerArm": "90291528484651",
+    "LeftUpperLeg": "106071692088566",
+    "LeftLowerLeg": "93001055545168",
+    "LeftFoot": "96572961596219",
+    "RightFoot": "136850714268100",
+    "RightLowerLeg": "134946584047136"
+   },
+   "s24": {
+    "RightUpperArm": "98581259562427",
+    "LeftUpperArm": "115557855947921",
+    "RightLowerArm": "106046907570026",
+    "LeftUpperLeg": "87373969622969",
+    "LeftLowerLeg": "96891165770683",
+    "RightUpperLeg": "83193990197865",
+    "RightLowerLeg": "81451713126920",
+    "RightFoot": "84414670338958",
+    "LeftLowerArm": "104064647649397",
+    "LeftFoot": "76331142497611"
+   }
+  }
  }
 }

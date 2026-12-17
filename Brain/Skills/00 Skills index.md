@@ -310,3 +310,5 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-18: roblox-ui-pro: real-object order lesson (barbell plates biggest nearest the middle, mirrored) and the 9-slice half-draw trap (owner: growth-card barbell).
 
 - 2026-12-19: roblox-3d-model-from-sheet: lesson - check every foot sits forward of its shin (big stages hid the feet inside the calf).
+
+- 2026-12-20: roblox-3d-model-from-sheet: lessons - measure limb meshes against their joints (buried shins), deformation fix recipe; Play-check modules via a temp Script, map-less SA for grey hands (owner: legs + forearms look weird). Vault copy only: re-upload the plugin skill.

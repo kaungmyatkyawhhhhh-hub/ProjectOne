@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs Replan/OWNER: legs + forearms (GS6-25 limb meshes, rig joints) swap + Play check | Since: 2026-12-20 UTC | Status: DONE (saved v4428)
 Holder: gui-modern / admin panel NPC roaming button (npc-pathfinding: ReplicatedStorage NpcRoamingOff) | Since: 2026-12-18 20:00 UTC | Status: DONE (saved v4426; Test* cleared, Studio in Edit)
 Holder: npc-pathfinding OWNER admin panel: NPC roaming on/off switch (ReplicatedStorage attr NpcRoamingOff; GymGoerService loop only; ~10 min) | Since: 2026-12-18 UTC | Status: DONE v4425, lock free
 Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 19:53 UTC | Status: DONE v4424, lock free
