@@ -1,6 +1,6 @@
 # GUI modern pass, group 3: main windows (18 Dec 2026)
 
-Windows: Store, Inventory, Physique, Coach Dex, Daily Workout, Settings. **Crew and HOME can't be reached in game:** Crew's drawer tile is re-hidden by the game, and HOME's top-bar pill has no `PILLS` config entry, so `TopBar.AddPill` returns a dummy. Not reworked; flag for the owner.
+Windows: Store, Inventory, Physique, Coach Dex, Daily Workout, Settings, and from r3 Crew and HOME.
 Target: ChatGPT concept `Art/UIKit/gui_16dec/group3/concepts/g3_concept_chatgpt_1.png`, recipe `g3_recipe.md`.
 Backups: `ServerStorage.GuiGroup3_Before18Dec` (Kit, Loadline, SettingsClient, DailyClient, PlateForgeUI, InventoryClient).
 Before / after sheet: `Art/UIKit/gui_16dec/group3/g3_before_after.jpg`.
@@ -32,3 +32,23 @@ Not at 8. Both prefer B every time. Run-to-run noise is about +-0.5 (ChatGPT) an
 2. Physique: a real character preview at ~45% of the window. Both misread A's world-behind-the-window as a "live preview". Ours is the small mannequin.
 3. Daily: bigger day cards (~96x124, Day 7 ~120x144, numbers 20 px).
 4. **Conflicts with settled rules:** both ask for a grey X and a grey tab with an underline (orange "overused"). That contradicts the picked-tab request (ember face + white words). ChatGPT asks to drop the STORE wordmark (owner art) and to add knurl strips back. Kept as is.
+
+## r3 (v4351-4357), Replan: kit text up, Physique preview, bigger Daily cards, Crew + HOME reachable
+- **HOME:** `TopBar` PILLS had no `Home` entry, so HomeClient's pill was a dummy Frame. Added `Home` (order -1, biceps icon, ember face, steps aside into MENU before PASS on a small phone). Verified: the tile opens the HOME board.
+- **Crew was never broken:** it is locked until Growth Spurt 5 by the owner's 15 Dec unlock pacing (`Guides.Locks`, legacy saves GS3), and my r1/r2 test data had 3 spurts. At GS5 the MORE drawer shows CREW and it opens. Unlock rule not changed (owner decision).
+- **Crew:** the paid CREATE 99 button sat half under the window's bottom edge (height 272). Now 330: the whole button and the "joining is free" line show.
+- **Kit text floor:** Kit.Modal marks its gui `KitWindow`; inside one the label floor is `Kit.WindowMinText` = 15 (was 13), and `Kit.Fit` starts at 15 too (it still shrinks to fit). Coach Dex BUY 600 went 11 -> 15.
+- **Physique:** 566x290 -> 620x330, rows 31 -> 40, bars 28. The drawn figure is hidden on purpose while the camera shows your real avatar (owner, 10 Dec), which left the card's top 60% empty: now a score card (the % at 2.2x in the middle, the physique word under it). Figure faintness at 0% also fixed (0.82 -> 0.5).
+- **Daily:** 620 -> 740 wide, the day row drawn 1.2x (UIScale): tiles ~90x89, Day 7 ~110x110.
+- Phone 844x390 checked: Physique and Daily fit under the top tiles.
+- **Trap:** Test* attributes set in Edit were written into saves v4351-4356 (an attribute change alone doesn't mark the place dirty, so clearing them said "NotNeeded"). Cleared and forced a clean save: v4357. Set Test* from the Server in Play next time.
+
+| Round | ChatGPT A -> B | Gemini A -> B | Extra (B only) |
+|---|---|---|---|
+| r3 | 6.6 -> 7.1 | 5.4 -> 6.1 | Crew 6.3 / 5.0, HOME 5.9 / 4.5 |
+
+Still ~7, not 8. Both again want: no orange on tabs/X (settled: ember picked tab + ember X), knurl strips / plate watermarks (removed on purpose in r1), and Gemini wants the HOME board flattened (owner's diegetic board, 15 Dec). The text-size ask is now done game-wide for windows. Sheet: `Art/UIKit/gui_16dec/group3/g3_before_after_r3.jpg` (before / r2 / r3), `review_B3.jpg` (all 8).
+
+## Follow-ups seen (not done)
+- HOME board: the boost chips (2.25x cash, stamina, core) draw over the board's right column; ActiveBoosts doesn't hide for `HomeMenu`.
+- Tapping a MORE-drawer tile through Studio's test mouse never fires (keyboard select + Enter does); real clicks unverified.

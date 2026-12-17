@@ -6622,3 +6622,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - Checked: Play on temp data, all six at PC; Coach Dex at phone; every header tab row measured at phone, all fit. Blind: ChatGPT 6.9 -> 7.0-7.1, Gemini 5.3/6.1 -> 6.3/6.6 (not 8).
 - Don't: give a window its own header / tab style (one Kit.Modal header for all); take reviewers' grey X / underline tab (it contradicts the ember picked tab).
 - 19 Dec (owner top-down screenshot: MoneyCoach's hand floats off his arm): (1) the v16 forearm swap had shifted the wrist with the forearm's bbox centre, leaving it at the OLD forearm's end (up to 0.9 studs off on 1.4). BodyStagesR15 GS6-25 + mannequin wrists now sit at the new forearm's real wrist end (centre of its lowest 6%, Art/BodyAI/wrist_rel.json) + 0.12 up. (2) StageBodyClient: with per-muscle stages a joint whose Part0 comes from its own stage uses that stage's joint point (offsetsOf returns owns; writeJoints c0 = own.c0 * k).
+
+## 18 Dec: window text floor 15, HOME gets its top tile, Crew stays locked to GS5
+- Decision: inside every Kit.Modal window the smallest text is 15 (Kit.WindowMinText; Kit.Fit starts there and still shrinks to fit). HOME has a top-bar tile (TopBar PILLS `Home`). Crew stays hidden until Growth Spurt 5 (owner's 15 Dec pacing); its window is 330 tall so the paid CREATE 99 button shows whole. Physique's card is a score card while your real avatar is the preview; Daily's day row is 1.2x in a 740 window.
+- Reason: Replan's r3 ask (group 3 GUI pass). Both blind reviewers' first complaint was micro-text; HOME could not be opened at all; Crew looked missing only because test data was below GS5.
+- Where: Shared.UI.Kit (Modal, enforce, Fit), Shared.UI.TopBar (PILLS), StatsClient, DailyClient, CrewClient. v4351-4357.
+- Checked: Play on temp data (GS5), PC + 844x390. Blind r3: ChatGPT 6.6 -> 7.1, Gemini 5.4 -> 6.1.
+- Don't: unhide Crew before GS5 without the owner (it undoes the unlock pacing); set Test* attributes in Edit (they get saved).
