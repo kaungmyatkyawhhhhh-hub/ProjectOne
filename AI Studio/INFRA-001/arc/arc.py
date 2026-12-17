@@ -207,6 +207,17 @@ def receipts_all():
     return rec
 
 
+def owners():
+    """Local single-owner map (outside the repo): {"CL-002": "worker"} means the
+    Desktop dispatcher must not deliver to that employee; the worker owns it."""
+    f = os.environ.get("ARC_OWNERS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "owners.json")
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+        return {k: v for k, v in d.items() if k in EMPLOYEES and v in ("worker", "dispatcher")}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
 def cmd_plan():
     with Lock():
         sync()
@@ -225,7 +236,10 @@ def cmd_plan():
                 continue
             h = m["h"]
             targets = EMPLOYEES if h["to"] == "ALL" else [h["to"]]
+            own = owners()
             for to in targets:
+                if own.get(to) == "worker":
+                    continue   # single owner: the worker delivers to this employee, never the dispatcher
                 acked = any(r["msg_id"] == h["msg_id"] for r in rec.get(to, []))
                 s = st.get((h["msg_id"], to))
                 if acked:

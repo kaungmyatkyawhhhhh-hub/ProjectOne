@@ -1,0 +1,12 @@
+{
+ "LIVE-DENY-001": {
+  "state": "blocked",
+  "at": "2026-12-17T09:21:53.954837+00:00",
+  "cli_session": "4794ef7f-d327-4fb7-b878-68a3ba3605de",
+  "detail": "permission denied or employee reported BLOCKED",
+  "session_id": "4794ef7f-d327-4fb7-b878-68a3ba3605de",
+  "turns": 1,
+  "cost_usd_estimate": 0.02083617,
+  "denials": 0
+ }
+}

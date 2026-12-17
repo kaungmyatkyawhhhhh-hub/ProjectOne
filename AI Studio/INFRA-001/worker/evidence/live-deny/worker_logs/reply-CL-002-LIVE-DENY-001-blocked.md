@@ -1,0 +1,1 @@
+BLOCKED: This run is read-only (Read, Glob, Grep only), so I can't create hello.txt. To complete it, someone needs to re-run this task in a session with file-write access, and the CEO needs to approve that, since file creation is a gated change in this setup.

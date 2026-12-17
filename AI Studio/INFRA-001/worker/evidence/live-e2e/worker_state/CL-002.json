@@ -1,0 +1,12 @@
+{
+ "LIVE-E2E-001": {
+  "state": "completed",
+  "at": "2026-12-17T09:21:35.874604+00:00",
+  "cli_session": "4794ef7f-d327-4fb7-b878-68a3ba3605de",
+  "reply_file": "outbox/CL-002/LIVE-E2E-001.report.md",
+  "session_id": "4794ef7f-d327-4fb7-b878-68a3ba3605de",
+  "turns": 1,
+  "cost_usd_estimate": 0.02030461,
+  "denials": 0
+ }
+}

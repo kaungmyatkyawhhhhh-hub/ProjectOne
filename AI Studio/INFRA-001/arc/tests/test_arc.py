@@ -108,6 +108,22 @@ class ArcTests(unittest.TestCase):
         self.assertNotIn(("r-2", "CL-002"), acts)
         self.assertIn("error", e.arc_("outcome", "r-9", "CL-002", "failed"), "outcome without intent refused")
 
+    # AT15 single owner: an employee owned by the worker is never planned for the dispatcher; others unchanged
+    def test_at15_worker_owner(self):
+        e = self.e
+        e.post("CL-002", "w-1"); e.post("ALL", "w-all")
+        own = os.path.join(e.d, "owners.json"); json.dump({"CL-002": "worker"}, open(own, "w"))
+        os.environ["ARC_OWNERS"] = own
+        try:
+            acts = {(a["msg_id"], a["to"]) for a in e.arc_("plan")["actions"]}
+        finally:
+            del os.environ["ARC_OWNERS"]
+        self.assertNotIn(("w-1", "CL-002"), acts)
+        self.assertNotIn(("w-all", "CL-002"), acts)
+        self.assertEqual(sum(1 for m, t in acts if m == "w-all"), 5, "the other five still get the broadcast")
+        acts2 = {(a["msg_id"], a["to"]) for a in e.arc_("plan")["actions"]}
+        self.assertIn(("w-1", "CL-002"), acts2, "without owners.json routing is unchanged")
+
     # AT14 offline retries back off: 15, 30, then every 60 minutes (lightweight polling)
     def test_at14_backoff(self):
         e = self.e
