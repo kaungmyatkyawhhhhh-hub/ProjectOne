@@ -15,7 +15,7 @@ Usage:  python worker.py --once            (one poll)
         python worker.py --loop 120 --hours 10
 Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAUDE_CMD (JSON list).
 """
-import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, subprocess, sys, threading, time, urllib.request, urllib.error
+import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-006", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
@@ -601,6 +601,8 @@ def fast_loop(stop):
     while not stop.is_set():
         try:
             sha, etag = relay_head(etag)
+            if not FAST_OK["t"] or warned:
+                log("fast relay active (website messages checked every 4 s)")
             FAST_OK["t"] = time.time()
             if sha and sha != last:
                 if last is not None:
@@ -650,8 +652,8 @@ def publish_live(last):
         return last
     if not repo_is_private():
         raise RuntimeError("refusing to publish: private repository not verified private")
-    tmp = os.path.join(STATE_DIR, "live-tmp")
-    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    rmtree_rw(os.path.join(STATE_DIR, "live-tmp"))          # left by older versions
+    tmp = tempfile.mkdtemp(prefix="live-", dir=STATE_DIR)    # a fresh folder every time, so a leftover can't block it
     try:
         for k, v in body.items():
             open(os.path.join(tmp, k), "w", encoding="utf-8").write(json.dumps(v))
@@ -661,15 +663,40 @@ def publish_live(last):
         g("-c", "user.name=arc-worker", "-c", "user.email=arc-worker@users.noreply.github.com", "commit", "-qm", "chat update")
         g("push", "-qf", LIVE_REMOTE, "live")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        rmtree_rw(tmp)
     return h
 
 
+def rmtree_rw(path):
+    """Delete a folder even when git made files read-only (Windows); plain rmtree(ignore_errors) leaves them."""
+    def fix(func, p, _exc):
+        try: os.chmod(p, stat.S_IWRITE); func(p)
+        except OSError: pass
+    if os.path.exists(path):
+        shutil.rmtree(path, onerror=fix)
+
+
+def repo_mark():
+    """Changes whenever the shared mailbox clone gets a commit or pull (git appends to logs/HEAD)."""
+    try:
+        st = os.stat(os.path.join(REPO, ".git", "logs", "HEAD"))
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
 def publisher(stop):
-    last, fails = None, 0
+    last, fails, seen, quiet = None, 0, None, 0.0
     while not stop.is_set():
-        DIRTY.wait(60)                                 # events publish at once; otherwise a 1-minute safety refresh
-        DIRTY.clear()
+        # Publish at once on worker events, or within ~2 s when the mailbox changes by another route (arc.py
+        # reply/post by CL-004 or the dispatcher); otherwise a 1-minute safety refresh.
+        if not DIRTY.wait(2):
+            quiet += 2
+            mark = repo_mark()
+            if mark == seen and quiet < 60:
+                continue
+            seen = mark
+        DIRTY.clear(); quiet = 0.0
         if stop.is_set():
             break
         time.sleep(0.5)                                # coalesce a burst (claim + start + reply)
@@ -678,7 +705,7 @@ def publisher(stop):
         except Exception as ex:
             fails += 1
             if fails in (1, 10):
-                log(f"chat publish failed ({type(ex).__name__}: {str(ex)[:160]}); the minute feed still updates")
+                log(f"chat publish failed ({type(ex).__name__}: {str(ex)[:160]}); the 1-minute safety refresh retries")
             stop.wait(min(5 * fails, 120))
 
 
