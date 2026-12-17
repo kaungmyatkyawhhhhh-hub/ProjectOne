@@ -112,3 +112,15 @@ Owner, on Noodle Ned beside a machine: "i cant talk to this guy cuz the machine 
 - No "press E" text for NPCs was found. Compile check: 0 failures.
 - Not checked in Play: the owner rule bans Play tests and screenshots. Owner to test: stand at Noodle Ned beside a machine on PC and phone; E and F should both show, not overlap, and F should talk to Ned.
 - Backups (vault files): `GYM ARC/Backups/2026-12-17/npc-prompts-F/`.
+
+### URGENT fix 17 Dec, v4377: the F prompt did nothing
+Owner: "i press f and i even click that button, it dont work" (at Noodle Ned).
+- **Cause (mine, from v4361):** Ned's lift-off prompt had HoldDuration 0.4 s.
+  - The F switch also moved NPC prompts to the kit prompt look, which draws no hold ring, so a normal F tap (under 0.4 s) never fired.
+  - The kit key's tap began the hold and ended it on the next frame, which cancelled it.
+- **Fix:**
+  - NpcPromptGate sets HoldDuration 0 on every NPC prompt (a press);
+  - BossGateServer sets Ned's prompt to 0 as well;
+  - WorldPrompt's tap now holds for the prompt's own HoldDuration before letting go, so any kit prompt with a hold also works.
+- No other NPC prompt had a hold. Gamepad Y is only taken by MachineClient while you are on a machine.
+- Compile check: 0 failures. Not Play-tested (owner rule). Owner to test: at Ned, press F once and tap the key on a phone; the lift-off should start. Also check a boss, a rival, Coach Dex, and the E key of the machine beside Ned.
