@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: walk-in 10 s (Config.TitleFly + 1 LoadingScreen number; 2 min, Edit only) | Since: 2026-12-17 07:42 UTC | Status: WAITING (asked gui-modern for a 2-min slot)
 Holder: gui-modern / group 3 r3: Crew tile + HOME pill reachable, window scale, Physique preview, Daily cards; ~60 min | Since: 2026-12-18 07:42 UTC | Status: WORKING
 Holder: tutorial-audit OWNER: menu music starts at the title logo / Skip + walk-in footsteps (LoadingScreen, TitleFly; ~15 min, Edit only) | Since: 2026-12-17 07:38 UTC | Status: DONE (saved v4349 + walk-in look-down/look-around + motion blur; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages trainer hand detached (owner screenshot: cap + clipboard trainer's hand floats off the arm; fix joints; Play check; ~20 min) | Since: 2026-12-19 00:10 UTC | Status: DONE (wrists on the forearm ends + StageBodyClient own-stage joints, saved), lock free
