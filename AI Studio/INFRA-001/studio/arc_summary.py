@@ -97,11 +97,11 @@ def all_messages(inbox_raw, receipts, disp):
         m = {"id": h["msg_id"], "type": "message", "from": h.get("from", ""), "to": h["to"], "task_id": h.get("task_id") or None,
              "needs_ceo": h.get("needs_ceo") == "true", "at": seen.get(rel), "at_kind": "first seen" if seen.get(rel) else "unknown",
              "subject": subject(body), "body": body[:BODY_CAP], "cut": len(body) > BODY_CAP, "signed": bool(h.get("sig"))}
-        targets = EMPLOYEES if h["to"] == "ALL" else [h["to"]]
+        targets = EMPLOYEES if h["to"] == "ALL" else ["GPT-OPS-001"] if h["to"] == "GPT-001" else [h["to"]]
         m["delivery"] = {t: {"received": next((r.get("at") for r in receipts.get(t, []) if r.get("msg_id") == h["msg_id"]), None),
                              "dispatch": (disp.get((h["msg_id"], t)) or {}).get("state")} for t in targets}
         msgs.append(m); by_id[h["msg_id"]] = m
-    for e in EMPLOYEES:
+    for e in EMPLOYEES + ["GPT-OPS-001"]:
         d = os.path.join(REPO, "outbox", e)
         for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             h, body = header(os.path.join(d, fn))
@@ -117,7 +117,7 @@ def all_messages(inbox_raw, receipts, disp):
 
 def main():
     owners = load(os.path.join(TOOLS, "owners.json"), {}) or {}
-    receipts = {e: jsonl("receipts", f"{e}.jsonl") for e in EMPLOYEES}
+    receipts = {e: jsonl("receipts", f"{e}.jsonl") for e in EMPLOYEES + ["GPT-OPS-001"]}
     got = {e: {r.get("msg_id") for r in receipts[e]} for e in EMPLOYEES}
     disp = {}
     for r in jsonl("ledger", "dispatch.jsonl"):
@@ -188,6 +188,11 @@ def main():
         "worker": {"health": health, "owns": sorted(k for k, v in owners.items() if v == "worker")},
         "dispatcher": {"last_entry_at": ledger[-1].get("at") if ledger else None,
                        "project": FOLDERS["CL-004"], "title": DISPATCHER_TITLE},
+        "ops": {"id": "GPT-OPS-001", "name": "GPT-001 · Operations", "engine": "local Codex CLI (ChatGPT sign-in), read and reply only",
+                "enabled": owners.get("GPT-OPS-001") == "worker",
+                "paused_until": (load(os.path.join(TOOLS, "worker_state", "halt-ops.json"), {}) or {}).get("until"),
+                "jobs": {k: {"state": v.get("state"), "at": v.get("at")} for k, v in
+                         list((load(os.path.join(TOOLS, "worker_state", "GPT-OPS-001.json"), {}) or {}).items())[-20:]}},
         "events": events[:25],
         "decisions": decisions("AI Studio/Decision log.md", 8) + decisions("AI Studio/CFX-001/CFX-001 decision log.md", 6),
     }

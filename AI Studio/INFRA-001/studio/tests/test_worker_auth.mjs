@@ -117,7 +117,7 @@ await t('CEO send: create-only write, signed record, same id twice = duplicate (
 });
 await t('CEO send: validation (one owner per task, sizes, ids)', async () => {
   const tk = (await (await ceoLogin({ ip: '10.0.0.1' })).json()).token;
-  for (const bad of [{ to: 'ALL', kind: 'task', body: 'x' }, { to: 'CL-009', body: 'x' }, { to: 'GPT-001', body: 'x' }, { to: 'CL-001', body: '' }, { to: 'CL-001', body: 'x'.repeat(8001) }])
+  for (const bad of [{ to: 'ALL', kind: 'task', body: 'x' }, { to: 'CL-009', body: 'x' }, { to: 'GPT-001', kind: 'task', body: 'x' }, { to: 'CL-001', body: '' }, { to: 'CL-001', body: 'x'.repeat(8001) }])
     assert.equal((await send(tk, { client_id: uuid(), ...bad })).status, 400, JSON.stringify(bad).slice(0, 60));
   assert.equal((await send(tk, { client_id: '../../x', to: 'CL-001', body: 'x' })).status, 400);
   assert.equal((await send(tk, { client_id: uuid(), to: 'ALL', kind: 'message', body: 'hello all' })).status, 200);

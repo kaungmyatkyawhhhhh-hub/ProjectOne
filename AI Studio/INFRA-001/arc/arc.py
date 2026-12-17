@@ -25,6 +25,9 @@ EMPLOYEES = ["CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006"]
 MSG_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$")
 TASK_ID = MSG_ID
 SECRET = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,})")
+OPS = "GPT-OPS-001"                                  # local Codex operations agent: answers inbox/GPT-001, replies as itself
+REPLIERS = EMPLOYEES + [OPS]
+INBOXES = EMPLOYEES + ["ALL", "GPT-001"]             # inbox/GPT-001: CEO/staff -> GPT-001 (ChatGPT reads it via GitHub)
 SENDERS = set(EMPLOYEES) | {"CEO"}                  # besides GPT-001: only via `arc.py post`, signed locally
 REPLY_KINDS = {"ack", "report", "duplicate", "blocked", "question"}
 RETRYABLE = {"unreachable", "failed"}          # definite non-delivery only
@@ -168,8 +171,10 @@ def validate(rel, h, body):
     if len(parts) != 3 or not parts[2].endswith(".md"):
         return "bad path"
     folder = parts[1]
-    if folder not in EMPLOYEES + ["ALL"]:
+    if folder not in INBOXES:
         return "unknown recipient folder"
+    if folder == "GPT-001" and h.get("from") == "GPT-001":
+        return "cannot message yourself"
     if not MSG_ID.match(h.get("msg_id", "")):
         return "missing or invalid msg_id"
     if h.get("from") != "GPT-001":
@@ -228,7 +233,7 @@ def dispatch_state():
 
 def receipts_all():
     rec = {}
-    for cl in EMPLOYEES:
+    for cl in REPLIERS:
         for r in read_jsonl("receipts", f"{cl}.jsonl"):
             rec.setdefault(cl, []).append(r)
     return rec
@@ -262,7 +267,7 @@ def cmd_plan():
                     notices.append({"file": m["file"], "rejected": m["error"]})
                 continue
             h = m["h"]
-            targets = EMPLOYEES if h["to"] == "ALL" else [h["to"]]
+            targets = EMPLOYEES if h["to"] == "ALL" else [h["to"]] if h["to"] in EMPLOYEES else []   # GPT-001 inbox: never the dispatcher
             own = owners()
             for to in targets:
                 if own.get(to) == "worker":
@@ -334,7 +339,7 @@ def cmd_intent(msg_id, to, state="intent", note=""):
 
 
 def cmd_receipt(cl, msg_id, task_id=""):
-    if cl not in EMPLOYEES or not MSG_ID.match(msg_id) or (task_id and not TASK_ID.match(task_id)):
+    if cl not in REPLIERS or not MSG_ID.match(msg_id) or (task_id and not TASK_ID.match(task_id)):
         out({"error": "bad arguments"}, 2)
     with Lock():
         sync()
@@ -352,7 +357,7 @@ def cmd_receipt(cl, msg_id, task_id=""):
 
 
 def cmd_reply(cl, msg_id, kind, file):
-    if cl not in EMPLOYEES or kind not in REPLY_KINDS or not MSG_ID.match(msg_id):
+    if cl not in REPLIERS or kind not in REPLY_KINDS or not MSG_ID.match(msg_id):
         out({"error": "bad arguments"}, 2)
     body = open(file, encoding="utf-8").read()
     if SECRET.search(body):
@@ -373,7 +378,7 @@ def cmd_reply(cl, msg_id, kind, file):
 def cmd_post(sender, to, msg_id, file, task_id=""):
     """Write a signed inbox message from the CEO (website relay) or an employee (worker-run staff).
     The sender is fixed by the caller (the worker / relay), never taken from message text."""
-    if sender not in SENDERS or to not in EMPLOYEES + ["ALL"] or not MSG_ID.match(msg_id) or (task_id and not TASK_ID.match(task_id)):
+    if sender not in SENDERS or to not in INBOXES or not MSG_ID.match(msg_id) or (task_id and not TASK_ID.match(task_id)):
         out({"error": "bad arguments"}, 2)
     if sender == to:
         out({"error": "cannot message yourself"}, 2)

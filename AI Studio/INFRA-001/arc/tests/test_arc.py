@@ -158,6 +158,28 @@ class ArcTests(unittest.TestCase):
         finally:
             del os.environ["ARC_POST_KEY"]
 
+    # AT17 GPT-001 inbox + GPT-OPS-001 (GPT-ARC-OPENAI-MANAGER-001 stage 1)
+    def test_at17_gpt_inbox_and_ops(self):
+        e = self.e
+        key = os.path.join(e.d, "post.key"); open(key, "w").write("k" * 48)
+        os.environ["ARC_POST_KEY"] = key
+        try:
+            body = os.path.join(e.d, "b.md"); open(body, "w", encoding="utf-8").write("What is blocking CFX-001?")
+            self.assertEqual(e.arc_("post", "CEO", "GPT-001", "CEO-20261217-bbbb2222", body)["result"], "POSTED")
+            self.assertEqual(e.arc_("post", "CL-003", "GPT-001", "CL-003-q-1", body)["result"], "POSTED")
+            self.assertIn("error", e.arc_("post", "GPT-OPS-001", "CL-003", "ops-1", body), "stage 1: Operations cannot post")
+            e.post("GPT-001", "self-1", "x")                                                 # GPT-001 -> GPT-001
+            sh(e.arc, "pull", "-q", "--rebase")
+            p = e.arc_("plan")
+            self.assertFalse([a for a in p["actions"] if a["msg_id"] in ("CEO-20261217-bbbb2222", "CL-003-q-1")], "dispatcher never handles the GPT-001 inbox")
+            self.assertTrue(any(n.get("file", "").endswith("self-1.md") and "yourself" in n["rejected"] for n in p["notices"] if "rejected" in n))
+            self.assertEqual(e.arc_("receipt", "GPT-OPS-001", "CEO-20261217-bbbb2222")["result"], "NEW")
+            self.assertEqual(e.arc_("receipt", "GPT-OPS-001", "CEO-20261217-bbbb2222")["result"], "DUPLICATE_MSG")
+            self.assertTrue(e.arc_("reply", "GPT-OPS-001", "CEO-20261217-bbbb2222", "report", body)["ok"])
+            self.assertIn("error", e.arc_("reply", "GPT-OPS-002", "CEO-20261217-bbbb2222", "report", body))
+        finally:
+            del os.environ["ARC_POST_KEY"]
+
     # AT14 offline retries back off: 15, 30, then every 60 minutes (lightweight polling)
     def test_at14_backoff(self):
         e = self.e
