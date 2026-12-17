@@ -130,3 +130,18 @@ Owner: "the F prompt was not on the character and it was somewhere else".
 - **Cause (mine, v4361):** WorldPrompt slid an NPC prompt more than its own width sideways whenever it would touch the machine's E key on screen, so near a machine it drew away from the character.
 - **Fix:** the slide is removed (SizeOffset is always 0). NPC prompts on a root part draw at the chest, a little toward the camera (KitPromptOffset 0, 0.2, 1.2). The machine's E key stays on the machine.
 - Compile check: 0 failures. Not Play-tested (owner rule). Owner to check at Ned beside a machine: the F prompt sits on Ned and the E key on the machine.
+
+## Bosses visible across the gym, stay after a win, friendly to winners (18 Dec, v4424)
+Owner: "the bosses also should appear even when they are not near you"; "dont make boss disappear after beating, they can just walk around the gym and they can be friendly to the players that beat the boss already".
+- **Why they vanished:**
+  - streaming was Atomic with a 64-stud minimum radius;
+  - NpcCullingClient hid any NPC past 110 studs (70 on phones);
+  - name tags had MaxDistance 25;
+  - after a win your stage copy of the boss "broke up in gold".
+- **Visible:**
+  - the 6 story boss models (Workspace.NPCs Benny..Onyx, BossRoam) are Persistent, and their NameTag MaxDistance is 150. Other NPCs are unchanged, which keeps phones light;
+  - NpcCullingClient never hides a BossRoam boss for distance, and a far boss stays on the Mid tier (still walks, effects thinned, never frozen mid-stride).
+- **After a win:** he falls, then gets back up and gives his flex (FRIENDLY_POSE = his signature pose), the stage copy fades out softly, and the real boss keeps walking the gym. The roaming code is the npc-pathfinding session's (bosses use machines and go back to their corner 1 turn in 3).
+- **Friendly F prompt:** for a player who beat him, it shows "SAY HI" and "<NAME> · BEATEN". He says a line from `Story.Friendly` (our own words, his voice) and flexes, with a 2.5 s throttle. Players who haven't beaten him still get the challenge or locked prompt. This is decided per player on the client, so one boss model serves everyone. The 8-stud range and the tutorial lock stay.
+- Compile check: 0 failures. Not Play-tested (owner rule). Owner to test: beat Sam Sulky, check he gets up and walks off, press F on him for SAY HI; a second player still sees ARM WRESTLE; bosses visible from across the hall on a phone.
+- Backups: `GYM ARC/Backups/2026-12-18/bosses-visible-friendly/`.

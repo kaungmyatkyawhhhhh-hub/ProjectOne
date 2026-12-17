@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 19:53 UTC | Status: WORKING
+Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 19:53 UTC | Status: DONE v4424, lock free
 Holder: body-ai-stages Replan: narrower waist meshes (UpperTorso bottom + LowerTorso, GS6-25 clothed rigs) swap + Play check (~20 min) | Since: 2026-12-19 UTC | Status: DONE (v4422 saved, Studio in Edit, lock free)
 Holder: body-ai-stages Replan: swap clothed LowerTorso hem-fix meshes (model 85973377032214) GS6-25 + Play check | Status: DONE (v2 model 96371908114224 swapped, v4419 saved, Studio in Edit)
 Holder: body-ai-stages Replan: tank hem on big tiers, short Play diagnosis (~10 min; mesh work happens outside Studio) | Status: DONE (diagnosed: LowerTorso UVs hit the tank hem rows; re-UV next, lock again only to swap)
