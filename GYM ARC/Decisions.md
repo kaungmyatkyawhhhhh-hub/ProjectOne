@@ -6733,3 +6733,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
   part swells (width + depth, never length) with how far its muscles lead the body: lead x 2.5 + 6% of tier progress, max +30%
   (torsos: depth full, width x0.6). Play (spurt 3): chest maxed torso depth 1.16 -> 1.30; arms + legs maxed jump to the GS6 pieces.
 - v4406 also carries the 18 Dec Mike-elbow forearm meshes (checked after the Studio restart).
+
+## 19 Dec (b): chest training clearly visible (body-ai-stages, v4411)
+- Owner/planner: v4406's chest gain was too modest. The UpperTorso now has its own two swells on top of the shared one:
+  depth = chest lead x5 + back x0.8 (max +30%), width = back x1.2 + delts x1 + chest x0.8 (max +15%, big not wide).
+  LowerTorso (waist) is not in it: tight waist, flat abs.
+- Play, spurt 3, chest 0 -> maxed: UpperTorso 1.91/1.10 -> 2.14/1.50 (width/depth), waist unchanged; reads clearly in front + 3/4.
+- Back maxed: the lats push the UpperTorso to the GS6 mesh tier (from v4406's per-part stage) over a GS3 waist + arms: top-heavy,
+  the shirt flares at the hem. Open issue: neighbour parts on different mesh tiers (torso vs waist/arms); not changed here.
