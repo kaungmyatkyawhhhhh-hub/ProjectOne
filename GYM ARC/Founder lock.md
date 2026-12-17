@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern / group 3 windows r2: bigger small text, Inventory empty art, Settings footer, Daily rewards; ~40 min | Since: 2026-12-18 07:25 UTC | Status: WORKING
 Holder: gui-modern / group 3 windows r1: Kit.Modal header icon + ember X + frame glow, Inventory tabs, Settings toggles; ~45 min | Since: 2026-12-18 07:15 UTC | Status: DONE (v4343-4344 saved; Studio in Edit, Test* cleared; reviews next, no Studio) | lock free
 Holder: tutorial-audit OWNER: "didnt have the first person walking into the gym" (new/AutoPlay players skip the walk-in; LoadingScreen + MenuClient, ~10 min, Edit only) | Since: 2026-12-17 07:10 UTC | Status: WAITING (next after gui-modern group 3; owner-asked, ahead of body-ai-stages if it agrees)
 Holder: body-ai-stages trainer hand detached (owner screenshot: cap + clipboard trainer's hand floats off the arm; fix joints; Play check; ~20 min) | Since: 2026-12-19 00:10 UTC | Status: WAITING (after gui-modern group 3)
