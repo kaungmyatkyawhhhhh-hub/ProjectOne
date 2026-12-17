@@ -6741,3 +6741,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Play, spurt 3, chest 0 -> maxed: UpperTorso 1.91/1.10 -> 2.14/1.50 (width/depth), waist unchanged; reads clearly in front + 3/4.
 - Back maxed: the lats push the UpperTorso to the GS6 mesh tier (from v4406's per-part stage) over a GS3 waist + arms: top-heavy,
   the shirt flares at the hem. Open issue: neighbour parts on different mesh tiers (torso vs waist/arms); not changed here.
+
+## 18 Dec: admin panel brought up to date (v4415)
+- Decision: the panel takes EXP in the top bar's units; Gem Mine and Coach Dex spots removed; new Player tools (add spurt, height, stamina, unlock all, tutorial step, fresh reset), a Stats area, a Bosses area (story bosses + parody legends beaten, arm ladder, to boss), Aura, Muscle of the Day and Lighting preview. The command row and the chips wrap instead of running off the edge.
+- Reason: owner "update the admin panel"; the 8 Dec panel still used raw EXP (5M showed 4.3K) and sent people to places that are gone.
+- Where: AdminService (TOOL_COMMANDS 18 Dec block, panelInvoke units, SPOTS/placeOf), AdminPanelClient (AREAS, TOP/CH wrap), Guides.Met (onboarding.adminUnlockAll), MuscleOfTheDay.GroupId (ReplicatedStorage MotdOverride), LowGraphicsLights (ReplicatedStorage AdminGraphics), PumpShopService (adminUnlocked). Progress: `Progress/2026-12-18 Admin panel update.md`.
+- Checked: Play on temp data, every command through the remote, PC + 844x390 shots.
+- Don't: add a sideways-scrolling tab row; give an area more than 10 commands; add price, sale or offline-coin tools.
