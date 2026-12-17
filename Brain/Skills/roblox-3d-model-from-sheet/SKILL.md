@@ -20,6 +20,13 @@ Then (same day) the alcoves were "messy and not spacious ... people want a breat
 - **Height.** Draw grown bodies from stock GS0 neck x BodyHeightScale, measured above the stage's OWN sole.
 - **Feet.** Generated rigs' soles sat 0.2-0.3 above rig ground, so lift by -s x soleY or the body floats. Check the sole Y in Play next to a stock avatar.
 
+**Stage-body polish, round 4 (GYM ARC, 20 Dec 2026, v4446).**
+- **Stage thighs read grey even with the hem band UVs in the Pants' black area.** Don't rely on the classic composite on custom stage meshes. Put a SurfaceAppearance on the thigh instead: AlphaMode Overlay, a small ColorMap (top rows opaque shorts colour, the rest transparent), so Part.Color (skin) shows below the hem.
+- **SurfaceAppearance maps can't be set from a script at runtime ("ContentId expected").** Make the SA in Edit as a template (`ReplicatedStorage...Body.ShortsHem`) and Clone it at runtime. When a module is `require`d into a local named `Body`, that is the table, not the Instance: `Body:FindFirstChild` errors and kills the loop it sits in.
+- **UVs:** glTF flips V, so Roblox v = 1 - obj v. AssetService:CreateEditableMeshAsync reads our own meshes (good for probing UVs) but not stock Roblox ones.
+- **Lumpy limbs:** weld verts by rounded position, then Taubin (lambda .5 / mu -.53) with the joint ends pinned (7%): 10-20 iterations removes the lumps without shrinking.
+- **Limits of per-part tweaks.** Three blind reviews in a row scored 6.5-6.8. Smoothing, calves, thighs, delt cap and back depth all landed, but every review said "assembled, not sculpted": separate R15 pieces, balloon shoulders, seams at the joints. Past ~7, the fix is a continuous sculpt per stage (one field cut into R15 pieces, see the v10 split above), not more limb tweaks. A back pushed out to "not flat" read as a hunch from the side; keep the push small (lats ~.1 of depth) and judge it from the side view.
+
 **Avatar bodies, update (owner 14 Dec 2026, later).**
 - **Displacement on a box cannot make the big stages.**
   - The 25-spurt ladder built that way turned into flat stacked slabs from GS11 on.

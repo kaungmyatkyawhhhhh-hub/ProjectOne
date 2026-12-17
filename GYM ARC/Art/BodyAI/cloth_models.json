@@ -221,5 +221,12 @@
   "LT_black": 77506886232428,
   "UT_rim": 110112608511179,
   "note": "20 Dec round 3, saved v4439"
+ },
+ "limbs_20decR4": {
+  "tpl": 118597959260122,
+  "bare": 115887166931671,
+  "torso": 114349015705526,
+  "ShortsHem_image": 99459212690386,
+  "note": "20 Dec round 4e (r4.py: Taubin-smoothed limbs, delt cap, slimmer back push, thighs +12%, calves +, shoe feet, hem above knee, slim LT waistband), saved v4446"
  }
 }

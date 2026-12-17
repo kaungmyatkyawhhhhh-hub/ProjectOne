@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 20 Dec 2026 (v4446): smoother limbs, shorts hem above the knee, shoe feet, slimmer waistband (body-limbs round 4)
+- **Decision:** limbs + torso rebuilt by `Art/BodyAI/out/limbs_20dec/r4.py`: Taubin weld smoothing (arms 16-20 it, legs 10-14), a deltoid cap that wraps into the upper arm, calves +~15%, thighs +12% at mid, no elbow pinch, flat shoe-like feet near stock size, a lighter back push (lats .1), LowerTorso waistband pulled in 10%. Assets: tpl 118597959260122, bare 115887166931671, torso 114349015705526.
+- **Shorts hem:** classic Pants on the stage thighs drew grey, so the thighs carry a SurfaceAppearance "ShortsHem" (AlphaMode Overlay, image 99459212690386: top rows black, rest see-through, skin shows) cloned by StageBodyClient from the Edit-made template `ReplicatedStorage.Shared.Config.Body.ShortsHem` (SA maps can't be set from scripts). Knee shows below the hem.
+- **Reason:** parent's round-4 list (lumps, shoulder wrap, flat back, calves, puffy waistband, short shins, blob feet).
+- **Checked:** Play at spurt 3 and 25 max muscles, front/side/back next to a stock Robloxian; 0 StageBody errors; backface FLAGGED {}. Blind ChatGPT temp-chat reviews: 6.5 (4c), 6.8 (4d, flagged the back overshoot), 6.5 (4e). Not 8: every review says the body reads "assembled, not sculpted" (separate R15 pieces, balloon shoulders, seams at joints). Per-part tweaks have plateaued; reaching 8 needs a continuous sculpt per stage, not more limb tweaks.
+- **Don't:** rely on the classic Pants composite for stage thighs; set SA ColorMap from a script; push the back further out (reviewer called it a hunch).
+
 ## 20 Dec 2026 (v4439): grown bodies stand at least stock height, black shorts again, longer legs (body-limbs round 3)
 - Limbs C (prop.py): crotch .55 / knee .304 on every tier, no knee pinch, fuller mid-tier calves, upper arms -8%, forearms full to the wrist. tpl 135579595926952, bare 118898786991344.
 - Grey shorts: the GLB import's default TextureID on the rig MeshParts drew over classic clothing; cleared on all rigs, Bare rigs, mannequin.
