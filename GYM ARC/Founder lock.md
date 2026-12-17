@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial (GuidePath, TrainerFollowClient; ~10 min, Edit only) | Since: 2026-12-17 13:53 UTC | Status: WAITING (after body-ai-stages elbow)
+Holder: body-ai-stages OWNER: Mike O'Hurn elbow spike (big stages, posed arms; ~40 min) | Since: 2026-12-19 07:00 UTC | Status: WORKING
 Holder: tutorial-audit OWNER: tutorial floor arrows overlap / wrong target (GoTo.Find: NPC-held machines not 'taken'; GuidePath snaps on a target switch; ~10 min, Edit only) | Since: 2026-12-17 12:29 UTC | Status: DONE (saved v4387; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages OWNER: headless after an exercise (squat rack; ~30 min) | Since: 2026-12-19 06:00 UTC | Status: DONE (v4388 HeadGuardClient)
 Holder: npc-pathfinding (owner: 'The pathfinding sucks': NPC movement for gym-goers/trainers/rivals/bosses; GymGoerService walking + new NpcPath module; NOT NpcService bodies) | Since: 2026-12-17 UTC | Status: DONE v4386, lock free
