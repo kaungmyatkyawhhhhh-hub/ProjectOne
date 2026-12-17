@@ -156,7 +156,36 @@ def reply(emp, mid, kind, text):
     os.makedirs(LOG_DIR, exist_ok=True)
     f = os.path.join(LOG_DIR, f"reply-{emp}-{re.sub(r'[^A-Za-z0-9._-]', '_', mid)}-{kind}.md")
     open(f, "w", encoding="utf-8").write(text)
-    return arc_cmd("reply", emp, mid, kind, f)
+    r = arc_cmd("reply", emp, mid, kind, f)
+    if "error" in r and not str(r["error"]).startswith(("refused", "bad arguments")):
+        st = load_state(emp)                           # transient (network / push): deliver later, never re-run
+        set_state(emp, mid, st.get(mid, {}).get("state", "uncertain"), reply_pending={"kind": kind, "file": f})
+        log(f"{emp} {mid}: reply not delivered yet ({str(r['error'])[:160]}); will retry delivery only")
+        r["pending"] = True
+    return r
+
+
+def reconcile_replies(emp):
+    """Deliver replies whose push failed earlier. Checks GitHub first (the push may have landed even though
+    we saw an error), then pushes any local unpushed commit, then re-sends. Only the reply is retried."""
+    st = load_state(emp)
+    todo = {m: s["reply_pending"] for m, s in st.items() if s.get("reply_pending")}
+    if not todo:
+        return
+    arc = arc_module()
+    with arc.Lock():
+        arc.sync()
+        if arc.git("rev-list", "--count", "@{u}..HEAD", check=False).stdout.strip() not in ("", "0"):
+            arc.git("push", "--quiet", "origin", "HEAD")   # an earlier commit that never reached GitHub
+            arc.sync()
+        on_remote = arc.git("ls-tree", "-r", "--name-only", "@{u}", "--", f"outbox/{emp}/", check=False).stdout.split()
+    for mid, rp in todo.items():
+        if not any(os.path.basename(x).startswith(f"{mid}.{rp['kind']}.") for x in on_remote):
+            r = arc_cmd("reply", emp, mid, rp["kind"], rp["file"])
+            if "error" in r:
+                log(f"{emp} {mid}: reply delivery still failing ({str(r['error'])[:160]})"); continue
+        st = load_state(emp); st[mid].pop("reply_pending", None); st[mid]["reply_delivered_at"] = now(); save_state(emp, st)
+        log(f"{emp} {mid}: pending reply delivered/confirmed on GitHub")
 
 
 # ---- pre-flight: known non-execution checks ----------------------------------------------------
@@ -198,6 +227,10 @@ def prompt(emp, msg):
 def run_one(emp, cfg, msg):
     mid = msg["msg_id"]
     r = arc_cmd("receipt", emp, mid, msg["task_id"])
+    if "result" not in r:                              # claim outcome unknown (e.g. network): not executed, no retry
+        set_state(emp, mid, "not_executed", detail=f"claim failed: {str(r.get('error'))[:300]}")
+        reply(emp, mid, "blocked", f"NOT EXECUTED: the worker could not confirm its claim on this message ({str(r.get('error'))[:200]}). It was not run and will not be retried; resend with a new msg_id if still needed.")
+        log(f"{emp} {mid}: claim failed - not executed"); return
     if r.get("result") != "NEW":
         set_state(emp, mid, "skipped_duplicate", detail=r)
         if "result" in r:
@@ -248,6 +281,9 @@ def run_one(emp, cfg, msg):
         reply(emp, mid, "blocked", text or f"BLOCKED: {len(denials)} tool request(s) were denied by the worker's read-only permissions.")
         log(f"{emp} {mid}: blocked ({len(denials)} denials)"); return
     r = reply(emp, mid, "report", text)
+    if r.get("pending"):
+        set_state(emp, mid, "completed", **info)
+        log(f"{emp} {mid}: completed; report saved, delivery pending"); return
     if not r.get("ok"):
         set_state(emp, mid, "blocked", detail=f"reply refused: {r}", **info)
         log(f"{emp} {mid}: reply refused {r}"); return
@@ -261,6 +297,7 @@ def poll_once():
         cfgs = json.load(open(CONFIG, encoding="utf-8"))
     except (OSError, ValueError) as ex:
         log(f"not configured ({type(ex).__name__}); nothing to do"); return
+    ok = True
     for emp in sorted(ALLOWED):
         if own.get(emp) != "worker":
             continue                                   # dispatcher still owns this employee
@@ -274,9 +311,11 @@ def poll_once():
                 reply(emp, mid, "blocked", f"UNCERTAIN: the worker stopped while {emp} was running this message. Not re-run automatically.")
                 log(f"{emp} {mid}: found 'started' at startup -> uncertain")
         try:
-            todo = pending(emp)
-        except SystemExit as ex:
-            log(f"{emp}: mailbox read failed ({ex}); retry next poll"); continue
+            todo = pending(emp)                        # pre-claim: a failure here is safe to retry
+            reconcile_replies(emp)
+        except (Exception, SystemExit) as ex:
+            log(f"{emp}: mailbox unreachable, nothing claimed ({type(ex).__name__}: {str(ex)[:200]})")
+            ok = False; continue
         st = load_state(emp)
         todo = [m for m in todo if m["msg_id"] not in st]
         if not todo:
@@ -285,6 +324,13 @@ def poll_once():
         if why:
             log(f"{emp}: pre-flight failed, nothing launched, will retry: {why}"); continue
         run_one(emp, cfg, todo[0])                     # one message per poll per employee: bounded
+    return ok
+
+
+def health(ok, since, delay):
+    tmp = os.path.join(HOME, "worker_health.json.tmp")
+    json.dump({"pid": os.getpid(), "at": now(), "state": "ok" if ok else "degraded", "degraded_since": since,
+               "next_poll_s": delay}, open(tmp, "w")); os.replace(tmp, os.path.join(HOME, "worker_health.json"))
 
 
 def main():
@@ -296,12 +342,19 @@ def main():
     with SingleInstance(stale_s=3600) as lock:          # 1 h > the longest single run (max_minutes)
         if a.once or not a.loop:
             poll_once(); return
-        end = time.time() + a.hours * 3600
+        end, delay, since = time.time() + a.hours * 3600, a.loop, None
         while time.time() < end:
-            lock.touch()
-            poll_once()
-            lock.touch()
-            time.sleep(a.loop)
+            try:
+                ok = poll_once() is not False
+            except Exception as ex:                    # unexpected: log, keep the lock, back off, carry on
+                log(f"poll error ({type(ex).__name__}: {str(ex)[:200]})"); ok = False
+            if ok:
+                if since: log(f"connectivity restored (degraded since {since})")
+                delay, since = a.loop, None
+            else:
+                since = since or now(); delay = min(max(delay * 2, a.loop), 900)   # bounded: at most 15 min
+            health(ok, since, delay)
+            time.sleep(delay)
 
 
 if __name__ == "__main__":

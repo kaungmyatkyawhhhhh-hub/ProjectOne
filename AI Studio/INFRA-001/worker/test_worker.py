@@ -32,6 +32,8 @@ if mode == "usage":
     res.update(subtype="error_during_execution", is_error=True, result="Claude AI usage limit reached. Your limit resets at 5pm.")
 if mode == "deny":
     res.update(permission_denials=[{"tool_name": "Bash"}], result="I needed to run a command but it was denied.")
+if mode == "ok_netdown":                      # GitHub drops right after the run: the reply push fails
+    os.rename(os.environ["FAKE_REMOTE"], os.environ["FAKE_REMOTE"] + ".off")
 if mode == "wrong_sid":
     res["session_id"] = "99999999-2222-3333-4444-555555555555"
 print(json.dumps(res))
@@ -57,7 +59,7 @@ class W(unittest.TestCase):
         self.e.close()
 
     def work(self, mode="ok", *extra):
-        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": mode, "FAKE_HOME": self.home,
+        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": mode, "FAKE_HOME": self.home, "FAKE_REMOTE": self.e.remote,
                "ARC_WORKER_CLAUDE_CMD": json.dumps([sys.executable, os.path.join(self.home, "fake_claude.py")]),
                "CLAUDE_CODE_PARENT_SECRETISH": "x", "ANTHROPIC_API_KEY": "should-not-leak"}
         env.pop("ARC_OWNERS", None)
@@ -175,10 +177,10 @@ class W(unittest.TestCase):
         r = self.work(); self.assertIn("old worker.lock present", r.stderr + r.stdout)
         os.remove(os.path.join(self.home, "worker.lock"))
 
-    def loop_proc(self):
-        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": "ok", "FAKE_HOME": self.home,
+    def loop_proc(self, loop=2):
+        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": "ok", "FAKE_HOME": self.home, "FAKE_REMOTE": self.e.remote,
                "ARC_WORKER_CLAUDE_CMD": json.dumps([sys.executable, os.path.join(self.home, "fake_claude.py")])}
-        p = subprocess.Popen([sys.executable, os.path.join(self.home, "worker.py"), "--loop", "2", "--hours", "1"],
+        p = subprocess.Popen([sys.executable, os.path.join(self.home, "worker.py"), "--loop", str(loop), "--hours", "1"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
         pid = os.path.join(self.home, "worker.pid")
         for _ in range(100):
@@ -199,6 +201,10 @@ class W(unittest.TestCase):
 
     def test_9_restart_mid_task_never_replays(self):
         p = self.loop_proc()
+        h = os.path.join(self.home, "worker_health.json")
+        for _ in range(150):                                          # kill between polls, not inside git
+            if os.path.exists(h): break
+            time.sleep(0.2)
         p.kill(); p.wait()
         self.e.post("CL-002", "r-1")
         os.makedirs(os.path.join(self.home, "worker_state"), exist_ok=True)
@@ -207,6 +213,58 @@ class W(unittest.TestCase):
         n = self.count()
         self.work(); self.work()
         self.assertEqual(self.state("r-1"), "uncertain"); self.assertEqual(self.count(), n)
+
+
+    def net(self, up):
+        a, b = (self.e.remote + ".off", self.e.remote) if up else (self.e.remote, self.e.remote + ".off")
+        if os.path.exists(a): os.rename(a, b)
+
+    def log_text(self):
+        return open(os.path.join(self.home, "worker_logs", "worker.log"), encoding="utf-8").read()
+
+    # GPT-INFRA-NETWORK-FIX-001
+    def test_10_fetch_failure_before_claim_retries_safely(self):
+        self.e.post("CL-002", "n-1")
+        self.net(False)
+        r = self.work(); self.assertEqual(r.returncode, 0, r.stderr)     # no crash
+        self.assertIn("mailbox unreachable, nothing claimed", self.log_text())
+        self.assertEqual(self.count(), 0)
+        self.assertFalse(os.path.exists(os.path.join(self.home, "worker_state", "CL-002.json")))
+        self.net(True)
+        self.work()                                                     # lock was released; runs once now
+        self.assertEqual(self.state("n-1"), "completed"); self.assertEqual(self.count(), 1)
+
+    def test_11_push_failure_after_execution_is_delivered_not_rerun(self):
+        self.e.post("CL-002", "n-2")
+        self.work("ok_netdown")                                         # ran, then the reply push failed
+        self.assertEqual(self.count(), 1); self.assertEqual(self.state("n-2"), "completed")
+        st = json.load(open(os.path.join(self.home, "worker_state", "CL-002.json")))
+        self.assertIn("reply_pending", st["n-2"])
+        self.work(); self.assertEqual(self.count(), 1)                  # still offline: nothing re-run
+        self.net(True)
+        self.work(); self.work()
+        self.assertEqual(self.count(), 1, "never re-executed")
+        st = json.load(open(os.path.join(self.home, "worker_state", "CL-002.json")))
+        self.assertNotIn("reply_pending", st["n-2"])
+        self.assertEqual([f for f in self.remote_outbox() if f.startswith("n-2.")], ["n-2.report.md"], "delivered exactly once")
+
+    def test_12_loop_survives_outage_and_resumes(self):
+        self.net(False)
+        p = self.loop_proc(loop=1)
+        try:
+            h = os.path.join(self.home, "worker_health.json")
+            for _ in range(150):
+                if os.path.exists(h) and json.load(open(h))["state"] == "degraded": break
+                time.sleep(0.2)
+            self.assertEqual(json.load(open(h))["state"], "degraded"); self.assertIsNone(p.poll(), "still running")
+            self.net(True); self.e.post("CL-002", "n-3")
+            for _ in range(300):
+                if os.path.exists(os.path.join(self.home, "worker_state", "CL-002.json")) and self.state("n-3") == "completed": break
+                time.sleep(0.2)
+            self.assertEqual(self.state("n-3"), "completed"); self.assertIn("connectivity restored", self.log_text())
+            r = self.work(); self.assertIn("another worker is running", r.stderr + r.stdout)   # lock kept throughout
+        finally:
+            p.kill(); p.wait()
 
 
 if __name__ == "__main__":
