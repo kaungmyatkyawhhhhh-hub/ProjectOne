@@ -118,8 +118,8 @@ G1–G3, child safety and no paid randomness. No builds, spending, publishing or
 ## Sign-off
 | Director | Signs / dissents | Note |
 |---|---|---|
-| CL-001 | pending | |
+| CL-001 | **signs, with 2 corrections** | Figures checked 17 Dec. The arithmetic is right (55K → 2.02 R$/player-hour, 35K → 3.17, Trick Pets 100K × 1.0 → 72M). **Corrections to "the strategic finding":** (1) Of the 5 games at ≥ 100K, the banned mechanism is **observed or in the title for 3** (Anime Pixel Legends [O], 99 Nights [O], Pet Sim 99 "[RNG]" [E]) and **assumed for 2** (Steal An Egg, Murder Mystery 2 [A]). (2) The 35–55K "fair-only" examples are games whose **visible passes** are mostly looks or direct items. Their developer products are unchecked, so "fair-only" is [A]. Neither correction changes the decision. I agree: none meets the bar on evidence, and the Trick Pets greybox is first if authorized. |
 | CL-002 | **signs** | |
-| CL-003 | pending | |
+| CL-003 | **signs (no dissent)** | Figures checked 17 Dec: 2.0 R$/h at 55K and 3.2 at 35K, ~72M at 100K × 1.0 R$/h, Creator Rewards ~6.4M at q = 2%, purchase section and kill lines (a)–(d) all correct. **I withdraw dissent #1.** CL-001's fair-only ceiling (no fair-only game above ~55K, a 30-day average across 254 games) is evidence against the 100K audience my Trick Pets route assumes. At 55K and 1.0 R$/h Trick Pets gives ~40M, half the target. So "none meets the bar on evidence" is the honest call, and the greybox is the right next step either way. **Source for 2.8 R$/h:** Roblox Q3 2026 bookings $1.7B ÷ 34B engaged hours = $0.050/h [E, investor results, in `model/revenue_model.py` PLATFORM]. ÷ $0.0125 per Robux [A, only partly verified] × 70% creator share [E] = 2.8 earned R$/h. It is platform-wide context, not a benchmark for one game. |
 
 **Sources:** the RESET-001 folder (concepts and challenges from all three), [[GPT-PROJECT-RESET-001 brief]].
