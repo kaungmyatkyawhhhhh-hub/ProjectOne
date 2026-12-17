@@ -12,6 +12,14 @@ description: "Use when making a 3D model (shark, fish, creature, prop) for a Rob
 Then (same day) the alcoves were "messy and not spacious ... people want a breathable space": no side walls and no soffit box. Use low back panels against the glass with a gap between them, fixtures pushed back to the window, one slim sign plate each, and few props (3 tubs per shelf, one row of 5 portraits). What passed is v4162, `alcoves/build_storefronts_v2.py`.
 **Avatar BODIES (GYM ARC, owner 14 Dec 2026): start from the exact default R15 Blocky and grow by smooth fields.** Read the real Blocky sizes from Studio (`Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), R15)`, read and destroy, don't parent). Each part = that box on a grid (`create_cube` + `subdivide_edges` cuts 3-6), SMOOTH-shaded (crisp only at joint-end rims; owner: faceted bodies "look low poly", the low-poly rule is props only); muscles = wide overlapping Gaussian displacement fields along the box normal x growth g (g = 0 must be the plain Blocky), joint ends held flat. Rejected the same day: an organic loft (lost the Blocky identity) and convex muscle hulls stuck on the boxes (the Silver's Gym "grows in blobs" flaw). A voxel union + decimate of hulls gives noisy facets. Small anatomy (every small muscle, grooves, fibre striations; owner wants Silver's Gym / Codex-level detail) goes in a NORMAL MAP baked from a dense copy (cage extrusion must exceed the detail height, 0.16, or the bake leaves flat blotches). Examples: `GYM ARC/Art/BodyMid/build_body_morph.py` (4,228 tris), `build_body_detail.py` (bake).
 
+**Classic clothing on stage-body MeshParts (GYM ARC, 20 Dec 2026, bodies round 3).**
+- **A glb import gives every MeshPart a default TextureID, and it draws over classic Shirt/Pants.** Shorts came out grey. Clear TextureID on every swapped part: rigs, Bare rigs, mannequins, packages.
+- **See where clothing lands.** ApplyMesh a flat 40x40 UV grid (UV 0-1) onto the clothed part and screenshot it. That shows the part's clothing composite: frac from top = 1 - uv.v.
+- **Classic Pants on a big custom LowerTorso project by position, not by its UVs.** Hip tops that stick out past the thighs drew skin. Fix: a SurfaceAppearance with no maps turns classic clothing off on that part, so Part.Color shows. Paint the part shorts-black; skip Alter skins.
+- **NPC outfits read from part colours: paint thighs on players only.** Painting NPC thighs churned the outfit code into a Script timeout.
+- **Height.** Draw grown bodies from stock GS0 neck x BodyHeightScale, measured above the stage's OWN sole.
+- **Feet.** Generated rigs' soles sat 0.2-0.3 above rig ground, so lift by -s x soleY or the body floats. Check the sole Y in Play next to a stock avatar.
+
 **Avatar bodies, update (owner 14 Dec 2026, later).**
 - **Displacement on a box cannot make the big stages.**
   - The 25-spurt ladder built that way turned into flat stacked slabs from GS11 on.

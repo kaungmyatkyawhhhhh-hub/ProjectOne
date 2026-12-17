@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 20 Dec 2026 (v4439): grown bodies stand at least stock height, black shorts again, longer legs (body-limbs round 3)
+- Limbs C (prop.py): crotch .55 / knee .304 on every tier, no knee pinch, fuller mid-tier calves, upper arms -8%, forearms full to the wrist. tpl 135579595926952, bare 118898786991344.
+- Grey shorts: the GLB import's default TextureID on the rig MeshParts drew over classic clothing; cleared on all rigs, Bare rigs, mannequin.
+- Shorts: players' thighs painted shorts-black (template is see-through below the top band); the big LowerTorso gets a map-less SurfaceAppearance "ShortsFlat" so it shows plain black (classic Pants project by position and left skin lumps at the hips). Not on Alter skins.
+- Height: StageBodyClient scales from stock GS0 neck x BodyHeightScale, measured above the stage's own sole; grown rigs' soles sat 0.2-0.3 up, now lifted onto the ground. Spurt 3 neck 4.34 vs stock 4.26 above ground; spurt 25 = 1.38x.
+- Blind ChatGPT review: mid 7.1, top 7.5 (was 5.5-6). Left: lumpy surfaces, shoulder wrap, flat back, calves +15%.
+
 ## 18 Dec 2026 (v4410): guide arrows end INTO the machine; own trainer shown in the tutorial; Sam Sulky's prompt text live (tutorial-audit)
 - **Decision:** (1) GuidePath: the path takes one more short step (up to 1.5 studs) from the approach spot toward the machine, so the last chevrons point into it and stop at its outline; within 6 studs of the machine or the path's end the trail hides and only the outline stays. (2) TrainerFollowClient: your own trainer is no longer hidden for the whole tutorial (27 Oct rule); hidden only in a 1v1 court match and while you lift. (3) StoryClient: a boss's ARM WRESTLE prompt text (BossPrompt) is set from Story.NeedMet every tick, also while his roaming body is hidden on your screen.
 - **Reason:** owner: "the arrow points at wrong direction" (beside the bench, the chevrons pointed at the approach spot 2.5 studs in front, away from the bench); "my trainer went invisible" (the 27 Oct tutorial hide, not the walk-in); "even when i have growth spurt 1, it says locked but i press f and i can arm wrestle with him" (after GS1 Sam Sulky waits at his table with his roaming body hidden; that branch skipped the text update, so the prompt kept "Locked · Growth Spurt 1" while the server, which uses NeedMet, allowed it). The arm-table LockedPrompt twin bugs (deferred signals, reach 0) are the arm-ladder session's fix.
