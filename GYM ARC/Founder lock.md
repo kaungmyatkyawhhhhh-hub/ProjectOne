@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER round 6: one-piece arms (arms5), fuller forearms, lat depth GS6-25 + Mannequin swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (round 6 scored lower, round 5 restored, saved v4454, test bits removed, lock free)
 Holder: body-limbs OWNER round 5b: continuous joints (round-3 meshes + smooth-min fillets at every joint, shoe feet) GS6-25 limbs + torso, Mannequin swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4449, round 5 live, test bits removed, lock free)
 Holder: body-limbs OWNER round 5: blind A/B kept round 3 live (restore GS6-25 + Mannequin from backup, StageBodyClient thigh paint back) swap + Play check (~15 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4447, round 3 live, lock free)
 Holder: body-limbs OWNER round 4: smooth limbs, delt cap, deep back, calves, shoe feet, hem above the knee, slim waistband (BodyStagesR15 GS6-25 limbs + torso meshes, Mannequin, StageBodyClient thigh paint) swap + Play check (~30 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4446, Studio in Edit, lock free)

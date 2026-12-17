@@ -20,6 +20,10 @@ Then (same day) the alcoves were "messy and not spacious ... people want a breat
 - **Height.** Draw grown bodies from stock GS0 neck x BodyHeightScale, measured above the stage's OWN sole.
 - **Feet.** Generated rigs' soles sat 0.2-0.3 above rig ground, so lift by -s x soleY or the body floats. Check the sole Y in Play next to a stock avatar.
 
+**Stage-body round 6 (GYM ARC, 20 Dec 2026, rolled back): one-field arms.**
+- Rebuilding each R15 arm as one egg field and cutting it at the elbow fixed the seam (overlap .05; lower piece .012 outside at the upper piece's rim and .012 inside at its own rim) but scored LOWER (6.2 vs 6.7): smooth eggs lost the definition reviewers liked, and the idle animation bends elbows, so a forearm egg reaching above the cut read as a "wing" flap. Check piece ends in Play close up (bent joints), not only in a straight preview.
+- Keep the bar a standalone blind score; when two rounds don't raise it, restore the best round from the ServerStorage backup and report the blockers instead of tuning further.
+
 **Stage-body round 5 (GYM ARC, 20 Dec 2026, v4449): blend R15 joints without losing detail.**
 - Whole-body remesh (marching cubes of the fused field, Voronoi cut into pieces, decimate, UV transfer) blurred the abs and grooves. What worked: keep each piece's own mesh, build SDFs (voxel occupancy, EDT, gaussian .8) of every piece, smooth-min them only inside a Gaussian mask at each joint (k .05-.12 x child girth; shoulder mask fades out below the joint), and push the ORIGINAL vertices out by the fillet amount along the field gradient, only where the plain min-field is near 0 (outer surface). Max moves .03-.19 studs; UVs untouched.
 - Judge rounds with an unlabelled A/B in one fresh blind chat: single blind scores swung 6.5-7.5 for the same body, the A/B picked clearly (r3 8.3 > r4e 7.5; r5 8.5 > r3 8.1).
