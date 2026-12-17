@@ -1,3 +1,4 @@
+- 18 Dec, v4410: guide arrows point into the machine and hide within 6 studs; own trainer shows in the tutorial; Sam Sulky's prompt says Arm Wrestle once you can. Not Play-tested.
 - 18 Dec, v4387: tutorial arrows lead to the step's machine even with an NPC on it; a machine switch no longer draws two crossed trails. Not Play-tested.
 - 18 Dec, v4379: walk-in footsteps from a preloaded pool (every step), NPCs/players no longer hidden in the walk-in. Not Play-tested.
 - 18 Dec, v4376: the tutorial waits for PLAY (UIBus.MenuOpen true from the start); new players get the Play button too. Not Play-tested.

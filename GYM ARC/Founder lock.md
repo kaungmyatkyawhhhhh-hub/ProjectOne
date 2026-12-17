@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~15 min, Edit only) | Since: 2026-12-17 19:00 UTC | Status: WORKING
+Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~15 min, Edit only) | Since: 2026-12-17 19:00 UTC | Status: DONE (saved v4410; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages OWNER: chest training clearly visible (chest depth/pec width + lat width on the torso; StageBodyClient) | Status: WAITING (after lifting + gui-modern)
 Holder: gui-modern / admin panel update (Replan, owner: 'update the admin panel'; audit + new tools + LOADLINE look; ~90 min) | Since: 2026-12-18 18:30 UTC | Status: WAITING (after bodies, onboarding, ranks, lifting; reading code meanwhile)
 Holder: lifting OWNER: 'my stamina is recovering too fast' (regen idle delay, cost by load, one queued rep, out-of-stamina pause; MachineService/Stamina/MachineClient; ~60 min) | Since: 2026-12-18 UTC | Status: DONE (v4409 saved) | lock free
