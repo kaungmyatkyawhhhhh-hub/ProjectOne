@@ -6705,3 +6705,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Owner: "i became headless after i went into an exercise" (fresh 5'0" player, pit squat rack). Not reproduced in Studio: main and pit racks, 5'0" and 6'5", reps, scrolling all the way in, growing, joining straight onto the rack; the head never got LocalTransparencyModifier/Transparency and stayed on the neck.
 - Fix: new StarterPlayerScripts.HeadGuardClient. While the player is on any Machine-tagged machine (UserId attribute) with the Custom camera, the body shown and the camera more than 1.5 studs from the head, it puts LocalTransparencyModifier back to 0 on the head, face decals and accessories each frame. Checked: something forcing the head hidden every frame on the pit rack, and the head, face and hair still show.
 - It warns once, `[HeadGuard] <part> hidden on a machine (LTM, camera)`, so the next report's console names the cause.
+
+
+## 19 Dec: no flap at the big-stage elbows (body-ai-stages)
+- Decision: the stage 1.4 forearms (BodyStagesR15 GS24 + GS25, Bare and clothed, both arms; North Star mannequin) had a lump on the inner back of the elbow end (37 verts reaching the full mesh depth, 0.4 mesh units past the rest of the forearm, about 0.35 studs). It hung out as a flap whenever the arm bent (Mike O'Hurn's SideChest). Every vertex past 60% of the half-depth is pulled in to at most 66%. A zero-area anchor triangle at the old +Z bound keeps the bounding box, so MeshSize, part sizes and joints are unchanged.
+- New mesh ids: Bare R 111642938594812, Bare L 121485891626302, clothed R 75431829092428, clothed L 133882167923653 (model 134518639461587). Files: Art/BodyAI/out/elbowfix_19dec.
+- Checked: per-slice outline old vs new (only the lump moved, orientation identical); Play: Mike from 4 sides. GS20-23 forearms have no lump; the lower stages measured clean.
+- Save: not saved yet; three tries failed with Roblox 'Internal server error' (Team Create). The swap lives in the Team Create session and goes into the next save.
+- Don't: export these GLBs with trimesh without turning them 180 deg about Y (X and Z negated): the Blender pipeline did that, and the first upload came out mirrored. Don't run insert_asset after a failed call without checking ServerStorage for a duplicate import.
