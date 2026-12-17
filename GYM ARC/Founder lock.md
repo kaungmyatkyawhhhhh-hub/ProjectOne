@@ -2,7 +2,9 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting machine facing (owner: squat racks face the wall; lifters face the room on every machine; machine pivots / use poses; ~30 min) | Since: 2026-12-17 UTC | Status: WORKING
 Holder: gui-modern / growth card barbell gauge: plates mirrored + on the sleeves (owner close-up; ~25 min) | Since: 2026-12-18 09:01 UTC | Status: WAITING (after body-ai-stages legs)
+Holder: body-ai-stages North Star figure (owner: stop turntable, ground aura at waist; ~20 min) | Since: 2026-12-19 01:40 UTC | Status: WAITING (Studio is in Play with no lock line; fix found: StandV6Client turntable + NorthStarFX ground ray hits the hidden plain Mannequin)
 Holder: tutorial-audit OWNER: walk-in 10 s (Config.TitleFly + 1 LoadingScreen number; ~5 min, Edit only) | Since: 2026-12-17 08:01 UTC | Status: DONE (saved v4358; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages legs (owner screenshot: trainer's legs look weird; LowerLeg meshes / per-muscle stage mismatch; ~40 min) | Since: 2026-12-19 00:50 UTC | Status: DONE (tapered calves on all stages, saved v4359; Studio in Edit), lock free
 Holder: gui-modern / group 3 r3: Crew tile + HOME pill reachable, window scale, Physique preview, Daily cards; ~60 min | Since: 2026-12-18 07:42 UTC | Status: DONE (v4357 saved; Studio in Edit, Test* cleared) | lock free
