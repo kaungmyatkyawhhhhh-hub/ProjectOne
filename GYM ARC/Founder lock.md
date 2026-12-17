@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~15 min, Edit only) | Since: 2026-12-17 19:00 UTC | Status: WORKING
 Holder: body-ai-stages OWNER: chest training clearly visible (chest depth/pec width + lat width on the torso; StageBodyClient) | Status: WAITING (after lifting + gui-modern)
 Holder: gui-modern / admin panel update (Replan, owner: 'update the admin panel'; audit + new tools + LOADLINE look; ~90 min) | Since: 2026-12-18 18:30 UTC | Status: WAITING (after bodies, onboarding, ranks, lifting; reading code meanwhile)
 Holder: lifting OWNER: 'my stamina is recovering too fast' (regen idle delay, cost by load, one queued rep, out-of-stamina pause; MachineService/Stamina/MachineClient; ~60 min) | Since: 2026-12-18 UTC | Status: DONE (v4409 saved) | lock free
@@ -12,7 +13,6 @@ Holder: parody-bosses bosses visible + friendly after a win (boss models Persist
 Holder: arm-ladder prompt fix (owner: no arm wrestling prompt; UnlockGateClient locked twin + MachineKeyClient reach; ~20 min) | Since: 2026-12-17 14:33 UTC | Status: DONE (fixed + Play-checked locked/unlocked; in the place after the Studio restart, saved in v4401)
 Holder: body-ai-stages OWNER: (1) NPCs naked while loading/joining, (2) chest training doesn't grow the chest (~60 min; StageBodyClient, NPC clothing, loading preload) | Since: 2026-12-19 08:00 UTC | Status: DONE (v4406 saved: NPC clothes-first veil + per-muscle swell; Studio in Edit)
 Holder: npc-pathfinding OWNER via parody-bosses: beaten bosses roam the gym + use machines, back to corner 1 turn in 3 (GymGoerService bossTurn/train only; ~15 min) | Since: 2026-12-17 UTC | Status: WORKING
-Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~10 min, Edit only) | Since: 2026-12-17 14:32 UTC | Status: WAITING (after npc-pathfinding boss roaming)
 Holder: body-ai-stages OWNER: Mike O'Hurn elbow spike (big stages, posed arms; ~40 min) | Since: 2026-12-19 07:00 UTC | Status: DONE, lock free; NOT SAVED: Roblox returns 'Internal server error' on every save (3 tries). The forearm swap is in the Team Create session (GS24/25 + mannequin LowerArms = 111642938594812/121485891626302/75431829092428/133882167923653); the next successful save by anyone includes it
 Holder: tutorial-audit OWNER: tutorial floor arrows overlap / wrong target (GoTo.Find: NPC-held machines not 'taken'; GuidePath snaps on a target switch; ~10 min, Edit only) | Since: 2026-12-17 12:29 UTC | Status: DONE (saved v4387; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages OWNER: headless after an exercise (squat rack; ~30 min) | Since: 2026-12-19 06:00 UTC | Status: DONE (v4388 HeadGuardClient)
