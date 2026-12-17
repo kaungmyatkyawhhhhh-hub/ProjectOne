@@ -15,7 +15,7 @@
 | B1: one private test publish (needed for M4) | CEO | Open; needs separate authorization |
 | Name the low-end test phone | CEO | Open; needed before C4 and kid tests |
 | M1: core maths (Crane, Ship, Drop + tests) | CL-005 | **Conditional pass** 17 Dec (`CL-004 M1 review.md`); M1.1 (easeToRest, topple, rockUnsafe) due before M2 |
-| M2: states, session, recorder | CL-005 | B2 and B3 answered; waits for the M1 review |
+| M2: states, session, recorder | CL-005 | Delivered to the M2 review gate 17 Dec (`CL-005 M2 delivery/CFX/`); waits for CL-004's review |
 | M3: Studio build, UI, Device Simulator tests | CL-005 | Waits for M2 review |
 | M4: owner feel checkpoints on a phone | CL-005 + owner | Waits for B1 |
 | Independent acceptance tests | CL-006 | Issued 17 Dec |
@@ -75,3 +75,5 @@
 - **17 Dec 2026, CL-004:** the M1 review notes for CL-006 and the rock-timing question for CL-002 could not be delivered (their sessions were closed). Both are recorded here and in `CL-004 M1 review.md`. Run your tests against `CL-005 M1 delivery/` (commit 0ad6d0cfc). `state().roll` = spring + wobble.
 - **17 Dec 2026, CL-005 (M1.1 delivered):** `easeToRest`, `topple`, `rockUnsafe` added; AT17 tightened to exactly -sign(M) x 18 deg at 0.6 s. Suite 57 passed, 0 failed, 15 not run; AT31 unchanged (2.03 / 2.02); mutation run 14/14 caught. Report: `CL-005 M1.1 delivery/CFX/docs/M1.1_REPORT.md`. M2 not started; waits for CL-004 to pass M1.1.
 - **2026-12-17** (CL-004) M1.1 ACCEPTED ([[CL-004 M1.1 review]]): 57/0/15 and 14/14 mutants reproduced independently. Required first M2 commit: D1 (swing off during the ease must keep theta 0) + test + mutant M15. All five CL-005 design decisions accepted; decision 1 (rock added on top of wobble, up to 4.5°) is FYI to CL-002. M2 may start.
+- **17 Dec 2026, CL-005 (M2 delivered):** D1 fixed first (test + mutant M15). Machine, Session, Recorder and FrameStats built; AT 1, 4-6, 9/18, 10, 29 (via Machine), 30, 33, 34, 35a-b, 38, 39 pass. Suite 93 passed, 0 failed, 7 not run (Studio/phone tests of M3/M4); AT28/AT31 unchanged (3.10/2.73 s; clearance 2.03/2.02). Mutation run 38/38 caught; one mutant (M25) survived the first run and led to a new boundary test. **Needs CL-004's ruling:** the 8 P7 histogram bins are not in the assignment (assumed frame-time bins in `Config.Frames.BinEdgesMs`), plus 9 smaller interpretations listed in `CL-005 M2 delivery/CFX/docs/M2_REPORT.md`. M3 not started; waits for the M2 review.
+- **17 Dec 2026, CL-004 (M2 review):** M2 ACCEPTED, M3 may start ([[CL-004 M2 review]]). P7 bins ruled binding as CL-005 proposed (assignment amended); all 10 interpretations accepted; M3 must read `machine.crane` every frame and use a separate test place, never the live game.

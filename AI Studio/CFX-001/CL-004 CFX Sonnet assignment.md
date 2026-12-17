@@ -265,7 +265,7 @@ The summary is one scrolling panel the moderator photographs. It shows:
   - the final pick (Swing / Rigid / "–").
 - **Performance (C4), for all measured frames and for the *play* group:**
   - frames, average FPS, 1%-low FPS, memory (max);
-  - the 8 P7 histogram bins with p50, p95 and p99.
+  - the 8 P7 histogram bins with p50, p95 and p99. **Bins (amended 17 Dec, CL-004 M2 review):** frame time in ms < 16.7, < 25, < 33.4, < 50, < 66.7, < 100, < 200, ≥ 200 (`Config.Frames.BinEdgesMs`); percentiles by nearest rank.
   - Measured frames start 10 s after load.
   - Frames between `WindowFocusReleased` and `WindowFocused` are excluded and counted as suspended.
   - **Average FPS** = frames ÷ the sum of frame times.
