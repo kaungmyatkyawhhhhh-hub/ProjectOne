@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit OWNER: tutorial floor arrows overlap / wrong target (GoTo.Find: NPC-held machines not 'taken'; GuidePath snaps on a target switch; ~10 min, Edit only) | Since: 2026-12-17 12:29 UTC | Status: WORKING
+Holder: tutorial-audit OWNER: tutorial floor arrows overlap / wrong target (GoTo.Find: NPC-held machines not 'taken'; GuidePath snaps on a target switch; ~10 min, Edit only) | Since: 2026-12-17 12:29 UTC | Status: DONE (saved v4387; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages OWNER: headless after an exercise (squat rack; ~30 min) | Since: 2026-12-19 06:00 UTC | Status: WAITING (after npc-pathfinding, then tutorial-audit)
 Holder: npc-pathfinding (owner: 'The pathfinding sucks': NPC movement for gym-goers/trainers/rivals/bosses; GymGoerService walking + new NpcPath module; NOT NpcService bodies) | Since: 2026-12-17 UTC | Status: DONE v4386, lock free
 Holder: body-ai-stages NPC feet missing + deadlift wobble + waist gap (owner; ~45 min) | Since: 2026-12-19 05:00 UTC | Status: DONE (saved v4385; Studio in Edit), lock free

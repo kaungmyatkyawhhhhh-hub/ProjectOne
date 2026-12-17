@@ -1,3 +1,4 @@
+- 18 Dec, v4387: tutorial arrows lead to the step's machine even with an NPC on it; a machine switch no longer draws two crossed trails. Not Play-tested.
 - 18 Dec, v4379: walk-in footsteps from a preloaded pool (every step), NPCs/players no longer hidden in the walk-in. Not Play-tested.
 - 18 Dec, v4376: the tutorial waits for PLAY (UIBus.MenuOpen true from the start); new players get the Play button too. Not Play-tested.
 - 18 Dec, v4368: walk-in opens the entrance doors (with swoosh), footsteps louder + preloaded, locked desks show 'Unlocks at Growth Spurt N'. Not Play-tested.
