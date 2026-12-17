@@ -4,7 +4,8 @@ import worker from './worker.mjs';
 const O = 'https://kaungmyatkyawhhhhh-hub.github.io', EVIL = 'https://evil.example';
 const KEY = 'r'.repeat(64);
 const PW = 'correct horse battery staple test', TOK = 'github_pat_TESTONLY_not_real';
-const env = { DASHBOARD_PASSWORD: PW, PRIVATE_REPO_TOKEN: TOK, CEO_RELAY_KEY: KEY };
+const CODE = 'ceo-code-test-0123456789';
+const env = { DASHBOARD_PASSWORD: PW, PRIVATE_REPO_TOKEN: TOK, CEO_RELAY_KEY: KEY, CEO_CODE: CODE };
 const gh = [], puts = new Map();
 import fs from 'node:fs';
 globalThis.fetch = async (url, init) => {
@@ -25,6 +26,7 @@ const req = (path, { method = 'GET', origin = O, token, body, ip = '1.1.1.1' } =
   return worker.fetch(new Request(`https://w.example${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }), env);
 };
 const login = (pw, o) => req('/auth/login', { method: 'POST', body: { password: pw }, ...o });
+const ceoLogin = (o) => req('/auth/login', { method: 'POST', body: { password: PW, ceo_code: CODE }, ...o });
 let n = 0; const t = async (name, f) => { await f(); n++; console.log('PASS', name); };
 
 await t('no secrets configured -> 503, nothing served', async () => {
@@ -98,13 +100,13 @@ const send = (tok, body, o = {}) => req('/ceo/send', { method: 'POST', token: to
 const uuid = () => crypto.randomUUID();
 await t('CEO send: needs a session, the relay key, and this origin', async () => {
   assert.equal((await send(null, { client_id: uuid(), to: 'CL-001', body: 'x' })).status, 401);
-  const tk = (await (await login(PW, { ip: '8.8.8.8' })).json()).token;
+  const tk = (await (await ceoLogin({ ip: '8.8.8.8' })).json()).token;
   const r = await worker.fetch(new Request('https://w.example/ceo/send', { method: 'POST', headers: { origin: O, authorization: `Bearer ${tk}`, 'content-type': 'application/json' }, body: JSON.stringify({ client_id: uuid(), to: 'CL-001', body: 'x' }) }), { ...env, CEO_RELAY_KEY: '' });
   assert.equal(r.status, 503);
   assert.equal((await send(tk, { client_id: uuid(), to: 'CL-001', body: 'x' }, { origin: EVIL })).status, 403);
 });
 await t('CEO send: create-only write, signed record, same id twice = duplicate (no second message)', async () => {
-  const tk = (await (await login(PW, { ip: '9.9.9.9' })).json()).token;
+  const tk = (await (await ceoLogin({ ip: '9.9.9.9' })).json()).token;
   const id = uuid(), msg = { client_id: id, to: 'CL-003', kind: 'task', subject: 'Price check\nInjected: header', body: 'Review the shop prices. <script>x</script>' };
   const a = await (await send(tk, msg)).json(); assert.equal(a.status, 'queued'); assert.match(a.msg_id, /^CEO-\d{8}-[0-9a-f]{8}$/);
   const put = puts.get(id); assert.equal(put.branch, 'ceo'); assert.equal(put.sha, undefined, 'never overwrites');
@@ -114,10 +116,27 @@ await t('CEO send: create-only write, signed record, same id twice = duplicate (
   const b = await (await send(tk, msg)).json(); assert.equal(b.status, 'duplicate'); assert.equal(b.msg_id, a.msg_id);
 });
 await t('CEO send: validation (one owner per task, sizes, ids)', async () => {
-  const tk = (await (await login(PW, { ip: '10.0.0.1' })).json()).token;
+  const tk = (await (await ceoLogin({ ip: '10.0.0.1' })).json()).token;
   for (const bad of [{ to: 'ALL', kind: 'task', body: 'x' }, { to: 'CL-009', body: 'x' }, { to: 'GPT-001', body: 'x' }, { to: 'CL-001', body: '' }, { to: 'CL-001', body: 'x'.repeat(8001) }])
     assert.equal((await send(tk, { client_id: uuid(), ...bad })).status, 400, JSON.stringify(bad).slice(0, 60));
   assert.equal((await send(tk, { client_id: '../../x', to: 'CL-001', body: 'x' })).status, 400);
   assert.equal((await send(tk, { client_id: uuid(), to: 'ALL', kind: 'message', body: 'hello all' })).status, 200);
+});
+await t('CEO capability: viewers (password only) can read but never send; wrong code = failed login', async () => {
+  const v = await (await login(PW, { ip: '11.0.0.1' })).json(); assert.equal(v.ceo, false);
+  assert.equal((await req('/private/ai.json', { token: v.token })).status, 200, 'viewer can read');
+  const r = await send(v.token, { client_id: uuid(), to: 'CL-001', body: 'x' }); assert.equal(r.status, 403);
+  assert.equal(puts.size, [...puts.keys()].length); const before = puts.size;
+  assert.equal((await req('/auth/login', { method: 'POST', body: { password: PW, ceo_code: 'wrong-code-wrong-code' }, ip: '11.0.0.2' })).status, 401);
+  assert.equal((await req('/auth/login', { method: 'POST', body: { password: 'nope', ceo_code: CODE }, ip: '11.0.0.3' })).status, 401);
+  const c = await (await ceoLogin({ ip: '11.0.0.4' })).json(); assert.equal(c.ceo, true);
+  assert.equal((await send(c.token, { client_id: uuid(), to: 'CL-001', body: 'x' })).status, 200);
+  assert.equal(puts.size, before + 1, 'only the CEO send was written');
+  // a viewer can't forge the capability: editing the payload breaks the signature
+  const [p, sig] = v.token.split('.'); const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p, 'base64url')), ceo: true })).toString('base64url');
+  assert.equal((await send(`${forged}.${sig}`, { client_id: uuid(), to: 'CL-001', body: 'x' })).status, 401);
+  // no CEO_CODE configured on the worker: nobody gets the capability
+  const r2 = await worker.fetch(new Request('https://w.example/auth/login', { method: 'POST', headers: { origin: O, 'content-type': 'application/json', 'cf-connecting-ip': '11.0.0.5' }, body: JSON.stringify({ password: PW, ceo_code: CODE }) }), { ...env, CEO_CODE: '' });
+  assert.equal(r2.status, 401);
 });
 console.log(`\n${n} worker security tests passed`);
