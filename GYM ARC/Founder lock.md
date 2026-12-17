@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER: Robloxian 2.0 proportions (GS6-25 limb meshes, torso Size, rig joints) swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4430, Studio in Edit, lock free)
 Holder: body-limbs Replan/OWNER: legs + forearms (GS6-25 limb meshes, rig joints) swap + Play check | Since: 2026-12-20 UTC | Status: DONE (saved v4428)
 Holder: gui-modern / admin panel NPC roaming button (npc-pathfinding: ReplicatedStorage NpcRoamingOff) | Since: 2026-12-18 20:00 UTC | Status: DONE (saved v4426; Test* cleared, Studio in Edit)
 Holder: npc-pathfinding OWNER admin panel: NPC roaming on/off switch (ReplicatedStorage attr NpcRoamingOff; GymGoerService loop only; ~10 min) | Since: 2026-12-18 UTC | Status: DONE v4425, lock free

@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-20: roblox-3d-model-from-sheet: body proportions measured against stock Robloxian 2.0 joint fractions (y-map retarget, width check, heroic legs for bulky bodies). Plugin copy needs re-upload.
 - 2026-12-16: play-roblox: join hang fix (restart own player, shot before click), decline account prompts, catalogue-first budgeting (CL-001 six-game study).
 - 2026-12-16: roblox-ui-pro: a flat slab is not a button: full finish (lip, lit face, sheen, rim, tinted outline, stroked words, press sink) through the kit lever (GYM ARC v4248). Plugin copy needs re-upload.
 - 2026-12-16: roblox-3d-model-from-sheet: v22 bodies into Studio (inside-out winding check, z-plane R15 split, LoadAsset loop, require cache).

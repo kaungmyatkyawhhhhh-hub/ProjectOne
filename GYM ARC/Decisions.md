@@ -6796,3 +6796,20 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
   the tank. Blind review (ChatGPT temporary chat, clothed shots): 6/10 - feet too big/rounded, calves small next to the thighs,
   ankles stubby, forearms not tapered enough. Target 8/10 not reached: next round = smaller flatter feet, bigger calves, slimmer
   ankles, stronger forearm taper (same pipeline, limbs.py outlines).
+
+## 20 Dec - body-limbs (b): bodies retargeted to Robloxian 2.0 proportions, GS6-25 (v4430)
+- Owner: "proportions are messed up, compare it to robloxian 2.0 ... forearm look like it have no muscle ... short legged guy".
+- Measured stock Robloxian 2.0 (bundle 311 parts) as fractions of neck height above the sole: ankle .055, knee .292,
+  crotch .508, wrist .57; upper arm : forearm .181 : .189. Ours before: GS9/13/17 crotch .45 (short legs, tall torso),
+  forearms .22-.25 (long thin tubes); GS20 torso narrower than GS17; GS24 thighs .71 and forearms .68 of the torso width.
+- Fix (Art/BodyAI/out/limbs_20dec/prop.py, from the v4428 meshes): per tier, legs bent to the Robloxian knee/ankle/crotch
+  split (never shorter: GS20/24 keep their longer .55 legs), torso Size.Y scaled into the space left (UT/LT meshes untouched,
+  so the 19 Dec waist taper, hip flare and level hem stay), arms remapped to the Robloxian arm length + split, forearm muscle
+  (brachioradialis ridge, flexor + extensor masses, grooves, tendon wrist), fuller gastrocs, feet 10% narrower, GS20 torso
+  +12% width, GS24 limbs slimmed (thigh .86, forearm .8, upper arm .93). Models 87168808305237 (clothed) / 110251307282007 (bare),
+  ids in cloth/bare_models.json "limbs_prop_20dec". 400 rig parts + mannequin swapped; backup ServerStorage.BodyStagesR15_Before20DecProp.
+- Play check (spurt 3 and 25, next to a stock Robloxian 2.0 in the same tank + shorts): joint ratios now ankle .058, knee .296,
+  crotch .497, wrist .572 (stock .055/.292/.515/.570). Shots: out/limbs_20dec/play/vs_robloxian20.jpg.
+- Blind ChatGPT (temp chat, one pass): 5.5/10 mid, 6/10 top. Says the legs still READ short (the bulky thighs + knee-length
+  shorts eat them), knee pinches, mid calves small, upper arms overpower the forearms. Matching stock ratios is not enough on a
+  bulky body: next round = heroic legs (crotch ~.55 on every tier, shins longer), upper arms -8%, forearms fuller to the wrist.
