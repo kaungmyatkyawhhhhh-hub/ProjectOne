@@ -452,3 +452,25 @@ class Ops(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClaimGap(unittest.TestCase):
+    """Network drops between the pending check and the claim (seen live on 18 Dec): retry later, never block."""
+    def test_fetch_failure_at_claim_leaves_message_pending(self):
+        import importlib.util, tempfile, types
+        home = tempfile.mkdtemp()
+        os.environ["ARC_WORKER_HOME"] = home
+        sp = importlib.util.spec_from_file_location("wk_gap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "worker.py"))
+        w = importlib.util.module_from_spec(sp); sp.loader.exec_module(w)
+        calls = []
+        w.arc_cmd = lambda *a: {"error": "git fetch --quiet origin main: fatal: unable to access ...: Could not connect to server"}
+        w.reply = lambda *a, **k: calls.append(("reply", a))
+        w.set_state = lambda *a, **k: calls.append(("state", a))
+        logs = []; w.log = logs.append
+        w.run_one("CL-002", {}, {"msg_id": "gap-1", "task_id": None, "needs_ceo": False, "body": "x"})
+        self.assertEqual(calls, [], "no blocked reply and no state: the message stays pending")
+        self.assertIn("will retry", logs[0])
+        # a failure after writing (push) is still treated as unknown: not executed, no retry
+        w.arc_cmd = lambda *a: {"error": "git push --quiet origin main: fatal: ..."}
+        w.run_one("CL-002", {}, {"msg_id": "gap-2", "task_id": None, "needs_ceo": False, "body": "x"})
+        self.assertEqual([c[0] for c in calls], ["state", "reply"])

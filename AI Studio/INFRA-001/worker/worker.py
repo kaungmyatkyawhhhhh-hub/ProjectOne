@@ -18,7 +18,7 @@ Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAU
 import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
-ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-006", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
+ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-005", "CL-006", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
 HOME = os.environ.get("ARC_WORKER_HOME") or os.path.dirname(os.path.abspath(__file__))
 ARC_PY = os.environ.get("ARC_PY") or os.path.join(HOME, "arc.py")
 REPO = os.environ.get("ARC_REPO") or "C:/ARC-COMMAND"
@@ -34,7 +34,16 @@ ROLE_TOOLS = {"CL-001": READ_ONLY_TOOLS + ["WebSearch", "WebFetch"],   # market 
               "CL-002": READ_ONLY_TOOLS,
               "CL-003": READ_ONLY_TOOLS,
               # independent QA runs its own frozen Lune test scripts; it cannot write files or run anything else
-              "CL-006": READ_ONLY_TOOLS + ["Bash(lune run:*)"]}
+              "CL-006": READ_ONLY_TOOLS + ["Bash(lune run:*)"],
+              # programmer: writes only in its own work folder and its current delivery folder; runs Lune tests.
+              # No Studio from the worker yet (other sessions use Studio; two agents in one Studio could collide).
+              # Lune only through lune_guard.py: low-integrity process (writes only in the work folder), no network,
+              # no launching programs. Plain `lune run` is not allowed: with write access it could run anything.
+              "CL-005": READ_ONLY_TOOLS + ["Bash(python C:/ARC-COMMAND-tools/lune_guard.py:*)",
+                                           "Write(//c/ARC-COMMAND-tools/staff/CL-005/work/**)",
+                                           "Edit(//c/ARC-COMMAND-tools/staff/CL-005/work/**)",
+                                           "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M3 delivery/**)",
+                                           "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M3 delivery/**)"]}
 DENIED_TOOLS = ALL_RISKY
 STAFF = ["CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006"]
 SEND_RE = re.compile(r"\[\[SEND to=(CL-00[1-6])\]\]\s*\n(.*?)\n\s*\[\[END\]\]", re.S)
@@ -256,7 +265,10 @@ def denied_for(emp):
 def run_one(emp, cfg, msg):
     mid = msg["msg_id"]
     r = arc_cmd("receipt", emp, mid, msg["task_id"])
-    if "result" not in r:                              # claim outcome unknown (e.g. network): not executed, no retry
+    if "result" not in r and str(r.get("error", "")).startswith("git fetch"):
+        # arc.py fetches before writing anything, so a fetch failure means no claim was made: safe to retry later
+        log(f"{emp} {mid}: claim not attempted (could not reach GitHub); will retry next poll"); return
+    if "result" not in r:                              # claim outcome unknown (e.g. push failed): not executed, no retry
         set_state(emp, mid, "not_executed", detail=f"claim failed: {str(r.get('error'))[:300]}")
         reply(emp, mid, "blocked", f"NOT EXECUTED: the worker could not confirm its claim on this message ({str(r.get('error'))[:200]}). It was not run and will not be retried; resend with a new msg_id if still needed.")
         log(f"{emp} {mid}: claim failed - not executed"); return
