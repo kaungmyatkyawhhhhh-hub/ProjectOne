@@ -6748,3 +6748,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Where: AdminService (TOOL_COMMANDS 18 Dec block, panelInvoke units, SPOTS/placeOf), AdminPanelClient (AREAS, TOP/CH wrap), Guides.Met (onboarding.adminUnlockAll), MuscleOfTheDay.GroupId (ReplicatedStorage MotdOverride), LowGraphicsLights (ReplicatedStorage AdminGraphics), PumpShopService (adminUnlocked). Progress: `Progress/2026-12-18 Admin panel update.md`.
 - Checked: Play on temp data, every command through the remote, PC + 844x390 shots.
 - Don't: add a sideways-scrolling tab row; give an area more than 10 commands; add price, sale or offline-coin tools.
+
+## 19 Dec (c): no odd bodies from uneven training (body-ai-stages, v4416)
+- Replan/owner: back maxed looked top-heavy, the tank flared at the hem. Cause: the UpperTorso sat one mesh tier above the
+  LowerTorso; the tier pieces only meet cleanly inside one tier. Fix (StageBodyClient, after the per-part stages): limbs at most
+  ONE mesh tier above their neighbour (upper arm <-> forearm, thigh <-> shin); UpperTorso at most one tier over the LowerTorso,
+  and when it is higher the LowerTorso takes its tier (that waist mesh is the tighter one). Per-part swell still shows uneven training.
+- Play, spurt 3, back maxed: UpperTorso 1.90 wide over a 1.39 waist (was 2.52 over 1.62), tank meets the shorts, V-taper. Even body
+  (all maxed): every neighbour pair already within one tier, rule did not fire (unchanged from v4411).
