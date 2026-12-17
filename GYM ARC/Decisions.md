@@ -6770,3 +6770,9 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Model 96371908114224; mesh ids per stage in cloth_models.json "lt_hemfix_v2_19dec". 21 parts swapped (GS6-25 rigs + Gym.NorthStarStand.Mannequin).
 - Checked in Play: GS6 front, GS13 front + side, GS20 front + back, GS24 front + side. The tank now ends in a clean line over the shorts.
 - Seen, not changed: at GS24 the hands are still the stock GS0 hand mesh and render grey under the tank template.
+
+## 19 Dec (f) - body-ai-stages: narrower waist + tank/shorts line (v4422)
+- Waist: clothed UpperTorso bottom 45% + LowerTorso top 65% pulled in (smoothstep), chest:waist-line 1.19-1.43 -> 1.54-1.58 per tier (GS20 already 1.68, left). Hip rows flared toward the thigh span (cap +20%) after the owner said the waist-thigh looked weird (thighs stuck out past narrow shorts).
+- Tank hem, the real cause: the UpperTorso's sculpted bottom edge hung in ragged oblique flaps over the shorts (geometry, not texture). Fix: bottom 25% of UT height leveled (y' = .25(y/.25)^3), UT UVs clamped v<=.575, LowerTorso UVs moved to rows that composite as pure shorts. Supersedes the 19 Dec (e) LT-UV-only fix (v4419).
+- Ids: cloth_models.json "torso_waist_19dec". Scripts: Patches/2026-12-19f *.py (sources in Art/BodyAI/out/waist_19dec).
+- Still open (owner, same day): legs and forearms "look weird" (thighs = stacked lumps, forearms = clubs); small dark wedges at the outer hips; GS24 hands on the stock mesh render grey.
