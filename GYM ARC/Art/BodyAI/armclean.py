@@ -9,8 +9,9 @@ from shapely.geometry import Polygon, Point
 from shapely.ops import unary_union
 D = sys.argv[1]; STEP = .03; N = 40; SIG = float(os.environ.get('SIG', 2.0))
 ang = np.linspace(0, 2 * np.pi, N, endpoint=False)
+PART = os.environ.get('PART', 'LowerArm')
 for side in ('Right', 'Left'):
-    p = os.path.join(D, side + 'LowerArm_hi.obj')
+    p = os.path.join(D, side + PART + '_hi.obj')
     if not os.path.exists(p + '.orig'): shutil.copy(p, p + '.orig')
     m = trimesh.load(p + '.orig', file_type='obj', process=True, force='mesh')
     y0, y1 = m.bounds[0][1] + .01, m.bounds[1][1] - .01
@@ -58,6 +59,11 @@ for side in ('Right', 'Left'):
     C = np.stack([np.polyval(np.polyfit(Y[up], C[up, k], 1), Y) for k in (0, 1)], 1)
     # the elbow flange (top slices much wider than the arm): cap each angle at 1.1 x its median along the arm
     R = np.minimum(R, np.median(R, axis=0, keepdims=True) * 1.1)
+    if PART == 'LowerLeg':  # (owner: "his legs look weird") a calf is widest in its upper third and narrows to the ankle
+        t = np.linspace(0, 1, len(Y))  # 0 = knee (rows go top -> bottom)
+        prof = np.where(t < .35, 1.0, 1.0 - .4 * (t - .35) / .65)[:, None]
+        top = R[t < .35].max(axis=0, keepdims=True)
+        R = np.minimum(R, top * prof)
     R = gaussian_filter1d(R, SIG, axis=0, mode='nearest')
     R = gaussian_filter1d(R, 1.0, axis=1, mode='wrap')
     V = []

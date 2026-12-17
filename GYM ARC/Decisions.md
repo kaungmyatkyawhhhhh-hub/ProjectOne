@@ -6629,3 +6629,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - Where: Shared.UI.Kit (Modal, enforce, Fit), Shared.UI.TopBar (PILLS), StatsClient, DailyClient, CrewClient. v4351-4357.
 - Checked: Play on temp data (GS5), PC + 844x390. Blind r3: ChatGPT 6.6 -> 7.1, Gemini 5.4 -> 6.1.
 - Don't: unhide Crew before GS5 without the owner (it undoes the unlock pacing); set Test* attributes in Edit (they get saved).
+- 19 Dec (owner screenshot of the cap trainer: 'his legs look weird', lower legs like big boots, wider than the thighs): LowerLegs rebuilt on all 6 stages with armclean.py (PART=LowerLeg: slice tube + calf taper, full width over the top third, 60% at the ankle). v17 assets (Art/BodyAI/bare_models.json '_legs_19dec'); BodyStagesR15 GS6-25 LowerLegs + Bare parts swapped, ankles placed at the new calf ends (ankle_rel.json, +0.1 up), BodyAIData template ids -> v17, North Star mannequin calves from GS24. Saved v4359.
