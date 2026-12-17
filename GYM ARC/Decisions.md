@@ -6600,3 +6600,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - Where: ReplicatedStorage.Shared.UI.Kit (Kit.Tabs select, Kit.Modal fitTabs). Saved v4338-4339. Also GrowthFX's watchdog is a no-progress timer (6 s with no new phase), v4336.
 - Checked: Play on temp data, Coach Dex at PC and 844x390 phone (all 5 tabs, clear gap before the coins pill; `GYM ARC/Art/UIKit/gui_16dec/tabs_18dec/`); every window built at join measured at phone size: Physique, Coach Dex, Daily Workout, Crew, Store all fit. Not checked: windows built on first open (same header code).
 - Don't: lay a header's tab row out without a fit against the pills on the right; a picked state that only changes the text colour.
+\n
+## 18 Dec: every window wears the HUD plate, a 3D title icon and an ember X
+- Decision: Kit.Modal dresses every window as the HUD plate (Loadline.HudPlate: graphite, one clipped corner, ember edge), puts the window's 3D clay icon (Config.UI.Icon3D) before the title (the Store keeps its logo), and makes the X the ember slab. Loadline.SkinModal (Inventory, Arm Wrestling) no longer swaps in its own white-pill tabs, dot rail, ID strip, ARC watermark or grey X. Settings drops its "saved" footer; small Daily / Coach Dex lines are 14 pt; the empty Inventory shows the big backpack.
+- Reason: group 3 of the owner's whole-GUI pass; ChatGPT concept g3_concept_chatgpt_1.png showed the windows as one game with the approved HUD. Inventory looked like another game (different tabs, blank icon).
+- Where: ReplicatedStorage.Shared.UI.Kit (Modal), Shared.UI.Loadline (SkinModal), SettingsClient, DailyClient, PlateForgeUI, InventoryClient. v4343-4346. Backups ServerStorage.GuiGroup3_Before18Dec.
+- Checked: Play on temp data, all six at PC; Coach Dex at phone; every header tab row measured at phone, all fit. Blind: ChatGPT 6.9 -> 7.0-7.1, Gemini 5.3/6.1 -> 6.3/6.6 (not 8).
+- Don't: give a window its own header / tab style (one Kit.Modal header for all); take reviewers' grey X / underline tab (it contradicts the ember picked tab).
