@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting treadmill key + cardio speed / cable stack pickers (owner: TRAIN key at the exercise spot; cant change speed or cable weight; MachineService/MachineClient/MachineKeyClient; ~60 min) | Since: 2026-12-19 UTC | Status: WORKING
 Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: DONE (saved v4368; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages North Star figure + forearms/calves v18 + NPCs stay on machines + heads sunk in torso (owner; ~50 min) | Since: 2026-12-19 03:10 UTC | Status: DONE (saved v4365; Studio in Edit), lock free
 Holder: parody-bosses NPC prompts on F (owner: talk to NPCs with F, machines keep E, both can show; NpcPromptGate, StoryClient, BossGateClient, RivalClient, DailyClient, prompt UI; ~30 min) | Since: 2026-12-17 09:10 UTC | Status: DONE v4361, lock free
