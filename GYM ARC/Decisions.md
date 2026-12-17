@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 18 Dec 2026: every join walks into the gym, brand-new players too (tutorial-audit)
+- **Decision:** the first-person walk-in plays for every player. A brand-new player (AutoPlay, tutorial step <= 1) gets READY!, the walk-in (Skip available), the logo over the hall for 1.6 s, then goes straight in (no Play button). Returning players keep the Play title.
+- **Reason:** owner: "When i joined the game, it had a loading screen but it didnt have the first person perspective walking into the gym". New players skipped the title entirely (showPlay returned early; MenuClient pressed PLAY at LoadDone). Cost: a new player is ~15 s longer before playing (they can Skip).
+- **Where:** ReplicatedFirst.LoadingScreen (showPlay, showHold), StarterPlayerScripts.MenuClient (no AutoPlay press at LoadDone).
+- **Checked:** all scripts compile; saved v4347. Not Play-tested. In Studio, the workspace attribute TestSkipMenu skips the whole title (a test hook): clear it to see the walk-in.
+- **Don't:** bring back the AutoPlay press at LoadDone (it cuts the walk-in).
+
 ## 18 Dec 2026: PLAY can never leave a player stuck; PromptGate can't loop (tutorial-audit)
 - **Decision:** MenuClient's play() runs in an xpcall; on an error, or with MenuPlayed still missing 8 s after PLAY, forcePlayed() frees the camera (Custom on the Humanoid), unbinds MenuFreeze, stops TitleFly, shows the character, turns MainHud on, releases PromptGate "Menu", switches the menu screens off and sets MenuPlayed (with a warn). PromptGate corrects a foreign write once per frame at most, at most 5 a second (then one warn), plus a 2 s re-check. LoadingScreen: READY! waits for uiReady (HUD screens + icons), the Dex/trainer portraits moved to the second preload, the under-cover wait 0.65 -> 0.25 s, the "no new screen" quiet 0.5 -> 0.2 s (gui-modern's measurements).
 - **Reason:** owner "im stuck at this": a GrowthFX crash left the HUD off and the body frozen (fixed by gui-modern, v4327-4328); the parent asked for the same net on the join handoff. Owner log: "Maximum event re-entrancy depth exceeded ... PromptGate line 28" (its Changed handler deferred a re-apply inside its own signal). HUD 3 s late after PLAY (LoadUiWait 2.9 s).
