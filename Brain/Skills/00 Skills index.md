@@ -303,3 +303,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-17: roblox-3d-model-from-sheet (vault copy): round 11 lessons - measure owner hand edits into build factors, neck seam vs head, matte MaterialVariant for SA-less parts, classic templates tear on bulging meshes. Plugin copy needs re-upload.
 - 2026-12-17 roblox-3d-model-from-sheet: lessons for clothing on muscle meshes (debug template, thumbnail API, joint-end squares, knee island)
 - 2026-12-18 roblox-ui-pro (vault copy): lesson - reviewer rounds stripped the growth card bare; keep each HUD card's 3D icon, gauges look like the game's own object, rebuild to a paintover when a piece stalls. Plugin copy needs re-upload.
+- 2026-12-18 roblox-ui-pro (vault copy): lesson - tab rows fit against the header's right-side pills (never clipped), picked tab = filled action-colour face + white words. Plugin copy needs re-upload.
