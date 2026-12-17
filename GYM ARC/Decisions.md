@@ -6,6 +6,18 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 17 Dec 2026: a real glass wall between the gym and the Winter Yard (map-restyle, v4362)
+- **Owner:** "there is no wall here when i start playtest" (the opening between the pilasters on the ProGym's south side, x 44.5..114).
+- **Cause:** `ProGym.Shell.BackWall` and `BackWallUpper` had the `XmasHide` attribute. While the event is on, `AdventService.Start` moves every XmasHide part to ServerStorage ("the back wall opens into the Winter Training Yard"). The Christmas window walls meant to stand there instead (`Xmas.Windows.ProWinWallA/B`) were archived on 14 Dec. So in Edit the wall was there, and in Play nothing was, only the invisible boundary 8.5 studs out.
+- **Decision:** `ProGym.YardGlassWall19Dec` (39 parts, no XmasHide, so it always stands):
+  - low charcoal-brick sill, brick head band (y 14..18), brick piers on the pilaster lines (x 57/79/101);
+  - 4 glass bays: SmoothPlastic d6ecff, transparency 0.9, collides, like `BackHall.Windows`;
+  - GA_PaintedSteel #242429 frames: sill/head boards, jambs, mullions every ~5 studs, a transom at y 11.
+  - Old lower BackWall destroyed (it is in the 17 Dec backup .rbxl). `BackWallUpper` lost XmasHide (`OldXmasHide19Dec` kept for undo).
+- **Checked (screenshot-only Play, temp data):** a player walking into it stops at z -88.8 in two bays; the yard is clearly visible; the upper band stays. Shot: `Art/YardGlassWall/play_check_v4362.jpg`. Script: `Art/YardGlassWall/build_yard_glass_wall.luau`.
+- **Don't:** put XmasHide on a wall without a replacement standing in the same place.
+- **Left alone:** the other XmasHide parts (back hall `YardDoorFill` at x 17, `ProGym.Props.MirrorPanel`, `Town.Boundary`, town trees, a pendant) still leave during the event; the back hall door at x 17 is the event's yard door.
+
 ## 18 Dec 2026 (v4358, owner: "make the walk in 10 seconds"): walk-in 10 s, Stride 3.4, blur from 35 deg/s (max 4), FLY_GIVEUP 15. Earlier entry: the walk-in looks down, then up and around; music starts at the title; footsteps (tutorial-audit)
 - **Decision:** the walk-in (17 s) looks down at the street and mat (-20°) until the doors, lifts as you step in, looks up at the ceiling (+12°), left at the free weights (30°), right at the machines (-32°), then ahead, and the logo + Play appear. Each footfall plays Config.Sounds.TreadmillStep (x2.5, Effects volume). Motion: a handheld drift (noise, ±0.35°) and a BlurEffect while the head turns fast (from 18°/s, up to size 5). The menu music no longer plays while loading (only preloaded); it fades up when the title logo shows or on Skip.
 - **Reason:** owner: "make the music only start playing after the GYM ARC logo appears ... or after they skip. and also put footstep sounds"; then "look down while walking at first and then once they step in the gym, the player will look up and around the gym and then the PLAY thing with logo will appear. also put motion effects so that it looks realistic".
