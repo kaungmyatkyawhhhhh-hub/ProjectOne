@@ -2,10 +2,11 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: menu music starts at the title logo / Skip + walk-in footsteps (LoadingScreen, TitleFly; ~15 min, Edit only) | Since: 2026-12-17 07:36 UTC | Status: WAITING (after body-ai-stages trainer hand)
+Holder: body-ai-stages trainer hand detached (owner screenshot: cap + clipboard trainer's hand floats off the arm; fix joints; Play check; ~20 min) | Since: 2026-12-19 00:10 UTC | Status: WORKING
 Holder: tutorial-audit OWNER: walk-in for every join (new/AutoPlay players too; LoadingScreen + MenuClient, ~10 min, Edit only; body-ai-stages agreed to go after) | Since: 2026-12-17 07:32 UTC | Status: DONE (saved v4347; Studio in Edit, Test* cleared), lock free -> body-ai-stages next
 Holder: gui-modern / group 3 windows r2: bigger small text, Inventory empty art, Settings footer, Daily rewards; ~40 min | Since: 2026-12-18 07:25 UTC | Status: DONE (v4346 saved; Studio in Edit, Test* cleared) | lock free
 Holder: gui-modern / group 3 windows r1: Kit.Modal header icon + ember X + frame glow, Inventory tabs, Settings toggles; ~45 min | Since: 2026-12-18 07:15 UTC | Status: DONE (v4343-4344 saved; Studio in Edit, Test* cleared; reviews next, no Studio) | lock free
-Holder: body-ai-stages trainer hand detached (owner screenshot: cap + clipboard trainer's hand floats off the arm; fix joints; Play check; ~20 min) | Since: 2026-12-19 00:10 UTC | Status: WAITING (after gui-modern group 3)
 Holder: gui-modern / group 3 windows: before shots (screenshot-only Play on temp data, PC + phone), no edits; ~30 min | Since: 2026-12-18 07:04 UTC | Status: DONE (before shots taken; no edits; Studio in Edit, Test* cleared) | lock free
 Holder: gui-modern / GrowthFX no-progress watchdog, then Coach Dex tabs (all visible, clear selected) + other tab rows; screenshot-only Play on temp data; ~40 min | Since: 2026-12-18 06:57 UTC | Status: DONE (no-progress watchdog v4336; Kit tabs fit + ember selected tab v4338-4339; Studio in Edit, Test* cleared) | lock free
 Holder: body-ai-stages forearm flaps (owner screenshot: big gold body's hand messed up; LowerArm meshes rebuilt + re-uploaded, BodyStagesR15 swap; Play check; ~60 min, Studio only at the end) | Since: 2026-12-18 23:20 UTC | Status: DONE (forearms v16 + mannequin, saved), lock free
