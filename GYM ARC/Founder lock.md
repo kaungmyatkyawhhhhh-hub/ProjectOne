@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit URGENT owner stuck (GrowthFX:69 nil tween killed the Growth Spurt mid-way: HUD hidden, body outlined; fix + failsafe; ~20 min) | Since: 2026-12-17 06:36 UTC | Status: WORKING
+Holder: body-ai-stages forearm flaps (owner screenshot: big gold body's hand messed up; LowerArm meshes rebuilt + re-uploaded, BodyStagesR15 swap; Play check; ~60 min, Studio only at the end) | Since: 2026-12-18 23:20 UTC | Status: WORKING
 Holder: body-ai-stages scale owner check (planner: find what resets live player scale; one owner Body.DrawScale; live 5'0 = 5.16 after 30 s + respawn; screenshot-only Play; ~20 min) | Since: 2026-12-18 22:50 UTC | Status: DONE (no change needed, v4325), lock free
 Holder: body-ai-stages height ladder (planner: drawn studs = readout, 1 ft = 1.032; bosses <6'0, Dex + North Star 6'0, players 5'0-6'6; BodyStagesR15 BodyScale, NPC heights; Play checks; ~40 min) | Since: 2026-12-18 22:10 UTC | Status: DONE (saved v4325), lock free
 Holder: gui-modern / growth card rebuild (owner: "Growth card is bad"; ChatGPT target: icon, barbell gauge, buttons inside; screenshot-only Play on temp data; ~40 min) | Since: 2026-12-18 21:52 UTC | Status: DONE (growth card rebuilt: 3D icon, barbell gauge, kit buttons inside; saved v4321-4323; Test* cleared, Studio in Edit) | lock free
