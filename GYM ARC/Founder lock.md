@@ -2,8 +2,9 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages OWNER: chest training clearly visible (chest depth/pec width + lat width on the torso; StageBodyClient) | Status: WAITING (after lifting + gui-modern)
 Holder: gui-modern / admin panel update (Replan, owner: 'update the admin panel'; audit + new tools + LOADLINE look; ~90 min) | Since: 2026-12-18 18:30 UTC | Status: WAITING (after bodies, onboarding, ranks, lifting; reading code meanwhile)
-Holder: lifting OWNER: 'my stamina is recovering too fast' (regen idle delay, cost by load, one queued rep, out-of-stamina pause; MachineService/Stamina/MachineClient; ~60 min) | Since: 2026-12-18 UTC | Status: WORKING
+Holder: lifting OWNER: 'my stamina is recovering too fast' (regen idle delay, cost by load, one queued rep, out-of-stamina pause; MachineService/Stamina/MachineClient; ~60 min) | Since: 2026-12-18 UTC | Status: DONE (v4409 saved) | lock free
 Holder: lifting OWNER: 'screen is so packed' lift-HUD calm pass (growth card + sound pill hide while lifting, intensity into the picker, one readout; IntensityClient/PlateRack/MachineHud/RightColumn; ~60 min) | Since: 2026-12-18 UTC | Status: DONE (saved v4401; Test* cleared, Studio in Edit), lock free
 Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-18 UTC | Status: DONE (saved v4398; bar on the CHANGE WEIGHT/DONE button, steps aside for the PUSH meter; Test* cleared, Studio in Edit), lock free
 Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-19 UTC | Status: PAUSED (GYM ARC Studio unresponsive: get_studio_state timed out after 16 min; nothing edited), lock free
