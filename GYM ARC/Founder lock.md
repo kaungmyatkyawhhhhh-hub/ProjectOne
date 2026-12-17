@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: npc-pathfinding (owner: 'The pathfinding sucks': NPC movement for gym-goers/trainers/rivals/bosses; GymGoerService walking + new NpcPath module; NOT NpcService bodies) | Since: 2026-12-17 UTC | Status: WORKING
+Holder: body-ai-stages NPC feet missing + deadlift wobble + waist gap (owner; ~45 min) | Since: 2026-12-19 05:00 UTC | Status: WORKING
 Holder: parody-bosses F prompt on the NPC (owner: the F prompt was not on the character; WorldPrompt slide-aside removed; ~10 min) | Since: 2026-12-17 11:25 UTC | Status: DONE v4380, lock free
 Holder: tutorial-audit OWNER: walk-in footsteps every step (pooled preloaded sounds) + stop hiding NPCs/players in the walk-in (TitleFly, Config.TitleFly; ~10 min, Edit only) | Since: 2026-12-17 11:24 UTC | Status: DONE (saved v4379; Studio in Edit, Test* cleared), lock free
 Holder: parody-bosses URGENT F-prompt fix (Ned lift-off hold 0.4 s unseen in the kit prompt; NpcPromptGate + WorldPrompt; ~10 min) | Since: 2026-12-17 11:22 UTC | Status: DONE v4377, lock free
