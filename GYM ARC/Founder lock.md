@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / GrowthFX HUD-back safety net (xpcall + 25 s watchdog; onboarding handed it over) then GuiGuard HUD-timing; body-ai-stages is in Blender, Replan OK | Since: 2026-12-18 06:39 UTC | Status: WORKING
+Holder: gui-modern / GrowthFX HUD-back safety net (xpcall + 25 s watchdog; onboarding handed it over) then GuiGuard HUD-timing; body-ai-stages is in Blender, Replan OK | Since: 2026-12-18 06:39 UTC | Status: DONE (GrowthFX xpcall + 25 s watchdog v4328, StoryClient hipOf v4329, GuiGuard HUD timing v4330-4331; Studio in Edit, Test* cleared) | lock free: onboarding next for the LoadingScreen part
 Holder: tutorial-audit join handoff failsafe + PromptGate loop guard (MenuClient play(), PromptGate; GrowthFX stays gui-modern's; ~15 min) | Since: 2026-12-18 06:38 UTC | Status: WAITING (after gui-modern's GrowthFX slot)
 Holder: gui-modern / URGENT GrowthFX crash fix, 3-min slot (Replan OK; owner stuck with no HUD after a Growth Spurt) | Since: 2026-12-18 06:36 UTC | Status: DONE (GrowthFX `tween` defined before use; saved v4327; Studio in Edit) | lock free for the next line
 Holder: tutorial-audit URGENT owner stuck (GrowthFX:69 nil tween killed the Growth Spurt mid-way: HUD hidden, body outlined; failsafe only; ~10 min) | Since: 2026-12-18 06:36 UTC | Status: DONE (withdrawn: gui-modern owns the GrowthFX fix and its HUD-back safety net; I made no Studio change)
