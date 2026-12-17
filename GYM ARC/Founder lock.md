@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: arm-ladder prompt fix (owner: no arm wrestling prompt; UnlockGateClient locked twin + MachineKeyClient reach; ~20 min) | Since: 2026-12-17 14:33 UTC | Status: WORKING
 Holder: body-ai-stages OWNER: (1) NPCs naked while loading/joining, (2) chest training doesn't grow the chest (~60 min; StageBodyClient, NPC clothing, loading preload) | Since: 2026-12-19 08:00 UTC | Status: WAITING (after tutorial-audit; reading code in Edit only meanwhile, no edits)
 Holder: npc-pathfinding OWNER via parody-bosses: beaten bosses roam the gym + use machines, back to corner 1 turn in 3 (GymGoerService bossTurn/train only; ~15 min) | Since: 2026-12-17 UTC | Status: WORKING
 Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~10 min, Edit only) | Since: 2026-12-17 14:32 UTC | Status: WAITING (after npc-pathfinding boss roaming)
