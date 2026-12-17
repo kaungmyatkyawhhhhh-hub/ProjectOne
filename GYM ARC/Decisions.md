@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 18 Dec 2026: the walk-in looks down, then up and around; music starts at the title; footsteps (tutorial-audit)
+- **Decision:** the walk-in (17 s) looks down at the street and mat (-20°) until the doors, lifts as you step in, looks up at the ceiling (+12°), left at the free weights (30°), right at the machines (-32°), then ahead, and the logo + Play appear. Each footfall plays Config.Sounds.TreadmillStep (x2.5, Effects volume). Motion: a handheld drift (noise, ±0.35°) and a BlurEffect while the head turns fast (from 18°/s, up to size 5). The menu music no longer plays while loading (only preloaded); it fades up when the title logo shows or on Skip.
+- **Reason:** owner: "make the music only start playing after the GYM ARC logo appears ... or after they skip. and also put footstep sounds"; then "look down while walking at first and then once they step in the gym, the player will look up and around the gym and then the PLAY thing with logo will appear. also put motion effects so that it looks realistic".
+- **Where:** Config.TitleFly (Seconds 17, Glances, Footsteps, Motion), Shared.UI.TitleFly (Play: footsteps + blur; PoseAt: drift; Stop/Hold clear the blur), ReplicatedFirst.LoadingScreen (startMusic, FLY_GIVEUP 22).
+- **Checked:** PoseAt samples, 3 Edit screenshots (down on the crosswalk, up inside the doors, left at the free weights), all scripts compile; saved v4349. Not Play-tested (the sound and blur need a real run).
+- **Don't:** start the menu track while loading again; FLY_GIVEUP must stay above Seconds.
+
 ## 18 Dec 2026: every join walks into the gym, brand-new players too (tutorial-audit)
 - **Decision:** the first-person walk-in plays for every player. A brand-new player (AutoPlay, tutorial step <= 1) gets READY!, the walk-in (Skip available), the logo over the hall for 1.6 s, then goes straight in (no Play button). Returning players keep the Play title.
 - **Reason:** owner: "When i joined the game, it had a loading screen but it didnt have the first person perspective walking into the gym". New players skipped the title entirely (showPlay returned early; MenuClient pressed PLAY at LoadDone). Cost: a new player is ~15 s longer before playing (they can Skip).
