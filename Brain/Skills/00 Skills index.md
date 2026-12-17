@@ -307,3 +307,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-19: roblox-3d-model-from-sheet: lessons on rebuilding badly cut AI limbs and placing joints at the new mesh's real end (owner: trainer hand floating).
 - 2026-12-19: roblox-3d-model-from-sheet: calf taper lesson (owner: trainer's legs looked like boots).
 - 2026-12-19: roblox-3d-model-from-sheet: keep original AI limbs, fix only the defect (owner rejected tube/cone forearms and calves).
+- 2026-12-18: roblox-ui-pro: real-object order lesson (barbell plates biggest nearest the middle, mirrored) and the 9-slice half-draw trap (owner: growth-card barbell).

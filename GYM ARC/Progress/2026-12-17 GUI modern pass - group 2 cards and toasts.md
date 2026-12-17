@@ -81,3 +81,9 @@ Kept on purpose: the HUD plate (one clipped corner, ember edge) and the house co
 
 ## 18 Dec: owner "Growth card is bad" -> rebuilt (v4321-4323)
 Review scores were not the owner's eye: five rounds of reviewer-led fixes had stripped the card down (no icon, bare glyphs, battery bar). Rebuilt to a ChatGPT paintover target: 3D arm + up arrow, divider, title, 24 px %, barbell gauge (painted plate caps), fold/next as kit plates inside. Sheet: `GYM ARC/Art/UIKit/gui_16dec/group2/growth_r6/growth_before_after.jpg`. Not yet re-reviewed blind; owner's look first.
+
+## 18 Dec: barbell gauge fixed (v4367; owner: "the weights are facing wrong side ... positioned wrongly")
+- Old caps: biggest plate on the outside, the bar ran 12 pt into each plate set, and the 9-slice drew only the top half of the caps (dark lower halves on a dark card looked cut off).
+- New art `growth_r6/make_barbell_caps_v2.py` -> `barbell_caps_v2b.png` (rbxassetid://139108129043134): from each end inward a sleeve stub, collar, small plate, BIG plate nearest the middle, inner collar; right = exact mirror (asserted); lighter plate bottoms with a lit bottom edge.
+- `ProgressClient`: `BarbellCaps` is now a Frame with two plain ImageLabels (Left/Right, ImageRect 46x64 each, 23x30 pt); the fill bar (150,34) width (1,-204) starts past the inner collar and runs only between them.
+- Checked in Play on temp data: PC 47%, PC 0%, phone 844x390 47%. Sheet: `growth_r6/barbell_fix_zoom.jpg`.

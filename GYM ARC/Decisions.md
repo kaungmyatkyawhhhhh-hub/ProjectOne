@@ -6647,3 +6647,10 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
   - GymGoerService: a player walking up no longer makes an NPC step off (it still won't START on a machine a player is near).
   - North Star: StandV6Client turntable off (fixed FACE_YAW 28 deg); NorthStarFX floor ray skips every humanoid model beside the character (it hit the hidden plain Mannequin's waist).
   - Heads: StageBodyClient neck uses the upper torso's own stage point (like the wrists); ArmLadderNpcClient anchors only the root (all-anchored copies froze the template's parts with the head in the chest). Scan: every body's head bottom within -0.04..-0.34 head heights of the torso top.
+
+## 18 Dec: growth-card barbell reads like a real barbell
+- Decision: each end, read inward: sleeve stub, collar, small plate, big plate (nearest the middle), inner collar; the fill only on the bar between the inner collars; left and right exact mirrors. The ends are two plain ImageLabels, not a 9-slice.
+- Reason: owner close-up: "the weights are facing wrong side ... positioned wrongly". The 9-slice also drew only the top half of the caps.
+- Where: StarterPlayerScripts.ProgressClient (BarbellCaps, stripBarFrame), art growth_r6/make_barbell_caps_v2.py, rbxassetid://139108129043134. v4367.
+- Checked: Play on temp data, PC 47% and 0%, phone 844x390.
+- Don't: put the biggest plate outermost, run the fill under the plates, or go back to a 9-slice for the caps.
