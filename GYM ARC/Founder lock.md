@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 15:39 UTC | Status: WORKING
+Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 15:39 UTC | Status: PAUSED (GYM ARC Studio unresponsive 15+ min, nothing edited), lock free
 Holder: arm-ladder prompt fix (owner: no arm wrestling prompt; UnlockGateClient locked twin + MachineKeyClient reach; ~20 min) | Since: 2026-12-17 14:33 UTC | Status: DONE (fixed + Play-checked locked/unlocked; save pending: Studio unresponsive after a failed TeamCreate save)
 Holder: body-ai-stages OWNER: (1) NPCs naked while loading/joining, (2) chest training doesn't grow the chest (~60 min; StageBodyClient, NPC clothing, loading preload) | Since: 2026-12-19 08:00 UTC | Status: WAITING (after tutorial-audit; reading code in Edit only meanwhile, no edits)
 Holder: npc-pathfinding OWNER via parody-bosses: beaten bosses roam the gym + use machines, back to corner 1 turn in 3 (GymGoerService bossTurn/train only; ~15 min) | Since: 2026-12-17 UTC | Status: WORKING
