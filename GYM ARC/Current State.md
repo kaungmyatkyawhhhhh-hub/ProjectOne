@@ -1,3 +1,4 @@
+- 18 Dec, v4368: walk-in opens the entrance doors (with swoosh), footsteps louder + preloaded, locked desks show 'Unlocks at Growth Spurt N'. Not Play-tested.
 - 18 Dec, v4358 (owner): walk-in is 10 s (longer strides, blur only on the fastest turns). Not Play-tested.
 - 18 Dec, v4349 (owner): walk-in looks down, then up and around the hall; footsteps; motion blur on turns + handheld drift; menu music starts at the title logo / Skip. Not Play-tested.
 - 18 Dec, v4347 (owner: no walk-in on join): every join walks into the gym, new players too (then straight in at the hall). Not Play-tested.

@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 18 Dec 2026 (v4368): walk-in doors open, louder footsteps, locked desks say when they open (tutorial-audit)
+- **Decision:** (1) AutoDoorClient also opens the entrance doors for the CAMERA while TitleStage = "fly" (13 studs: fully open ~1 s before the camera at ~8 studs/s; closes behind it with the normal CLOSE_DELAY), same slide + Swoosh, the Swoosh at 1.2 for the walk-in (0.35 normally). (2) Walk-in footsteps x6 (~1.6 heard) and the 3 TreadmillStep clips preloaded when TitleFly loads. (3) UnlockGateClient: a locked desk's prompt is replaced by a local twin with the same ObjectText and "Unlocks at Growth Spurt N" (Guides.LockOf); pressing it = UIBus.ShowLocked; gone when the feature opens. Covers the Agency desk/boards, arm-wrestle tables, Pump Shop/coconut stand, aura stands.
+- **Reason:** owner: "the doors need to open too, cuz rn the camera just goes through the door"; "put door opening sound and also the footstep sounds are too low and sometimes theres not even footstep sound"; at the Agency desk as a fresh player: "there is no trainer agency prompt?" (cause: Trainers is locked until Growth Spurt 2 on purpose; the lock turned the prompt off and showed nothing).
+- **Checked:** walk-in timing from TitleFly.PoseAt (doors at 6.0 s, opening from 4.46 s); 3 Edit shots with a temporary door copy (opening, passing, closing seen from inside); camera path within 0.15 stud of the centre (gap 11.6 wide); all 769 scripts compile; saved v4368. Not Play-tested.
+- **Don't:** turn a locked feature's prompt off with nothing in its place.
+
 ## 17 Dec 2026: a real glass wall between the gym and the Winter Yard (map-restyle, v4362)
 - **Owner:** "there is no wall here when i start playtest" (the opening between the pilasters on the ProGym's south side, x 44.5..114).
 - **Cause:** `ProGym.Shell.BackWall` and `BackWallUpper` had the `XmasHide` attribute. While the event is on, `AdventService.Start` moves every XmasHide part to ServerStorage ("the back wall opens into the Winter Training Yard"). The Christmas window walls meant to stand there instead (`Xmas.Windows.ProWinWallA/B`) were archived on 14 Dec. So in Edit the wall was there, and in Play nothing was, only the invisible boundary 8.5 studs out.

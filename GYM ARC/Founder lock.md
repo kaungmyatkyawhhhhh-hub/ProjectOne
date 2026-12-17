@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: WORKING
+Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: DONE (saved v4368; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages North Star figure + forearms/calves v18 + NPCs stay on machines + heads sunk in torso (owner; ~50 min) | Since: 2026-12-19 03:10 UTC | Status: DONE (saved v4365; Studio in Edit), lock free
 Holder: parody-bosses NPC prompts on F (owner: talk to NPCs with F, machines keep E, both can show; NpcPromptGate, StoryClient, BossGateClient, RivalClient, DailyClient, prompt UI; ~30 min) | Since: 2026-12-17 09:10 UTC | Status: DONE v4361, lock free
 Holder: map-restyle Winter Yard glass wall (owner: 'no wall here when i start playtest'; gym <-> Winter Yard opening -> framed glass wall; Town/Gym map parts only; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 UTC | Status: DONE v4362 (ProGym.YardGlassWall19Dec: framed glass wall, collides, yard visible; old XmasHide BackWall removed; screenshot-only Play on temp data, Test* cleared, saved) | lock free
