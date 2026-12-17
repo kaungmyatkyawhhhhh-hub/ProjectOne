@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 17:47 UTC | Status: WORKING
 Holder: lifting OWNER: 'screen is so packed' lift-HUD calm pass (growth card + sound pill hide while lifting, intensity into the picker, one readout; IntensityClient/PlateRack/MachineHud/RightColumn; ~60 min) | Since: 2026-12-18 UTC | Status: WORKING
 Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-18 UTC | Status: DONE (saved v4398; bar on the CHANGE WEIGHT/DONE button, steps aside for the PUSH meter; Test* cleared, Studio in Edit), lock free
 Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-19 UTC | Status: PAUSED (GYM ARC Studio unresponsive: get_studio_state timed out after 16 min; nothing edited), lock free
