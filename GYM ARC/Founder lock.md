@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-18 UTC | Status: WORKING
 Holder: lifting OWNER: intensity bar + Repeat last set jump over the growth card when CHANGE WEIGHT opens (PlateRack.Panel anchor; ~20 min) | Since: 2026-12-19 UTC | Status: PAUSED (GYM ARC Studio unresponsive: get_studio_state timed out after 16 min; nothing edited), lock free
 Holder: parody-bosses bosses visible + friendly after a win (boss models Persistent, NpcCullingClient no far-hide for bosses, NameTag range, StoryClient defeat + friendly F prompt, Story lines; ~30 min) | Since: 2026-12-17 15:39 UTC | Status: PAUSED (GYM ARC Studio unresponsive 15+ min, nothing edited), lock free
 Holder: arm-ladder prompt fix (owner: no arm wrestling prompt; UnlockGateClient locked twin + MachineKeyClient reach; ~20 min) | Since: 2026-12-17 14:33 UTC | Status: DONE (fixed + Play-checked locked/unlocked; save pending: Studio unresponsive after a failed TeamCreate save)
