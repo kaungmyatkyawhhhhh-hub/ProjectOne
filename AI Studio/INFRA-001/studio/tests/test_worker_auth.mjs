@@ -1,0 +1,91 @@
+// Security tests for the private Studio routes of worker/worker.js (run: node test_worker_auth.mjs)
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const O = 'https://kaungmyatkyawhhhhh-hub.github.io', EVIL = 'https://evil.example';
+const PW = 'correct horse battery staple test', TOK = 'github_pat_TESTONLY_not_real';
+const env = { DASHBOARD_PASSWORD: PW, PRIVATE_REPO_TOKEN: TOK };
+const gh = [];
+globalThis.fetch = async (url, init) => {
+  gh.push({ url: String(url), auth: init && init.headers && init.headers.authorization });
+  if (String(url).includes('/contents/ai.json?ref=data')) return new Response('{"sessions":[]}', { status: 200 });
+  if (String(url).includes('/contents/shots/0123456789abcdef.jpg')) return new Response(new Uint8Array([255, 216, 255]), { status: 200 });
+  return new Response('nf', { status: 404 });
+};
+const req = (path, { method = 'GET', origin = O, token, body, ip = '1.1.1.1' } = {}) => {
+  const h = { 'cf-connecting-ip': ip };
+  if (origin) h.origin = origin;
+  if (token) h.authorization = `Bearer ${token}`;
+  if (body !== undefined) h['content-type'] = 'application/json';
+  return worker.fetch(new Request(`https://w.example${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }), env);
+};
+const login = (pw, o) => req('/auth/login', { method: 'POST', body: { password: pw }, ...o });
+let n = 0; const t = async (name, f) => { await f(); n++; console.log('PASS', name); };
+
+await t('no secrets configured -> 503, nothing served', async () => {
+  const r = await worker.fetch(new Request('https://w.example/private/ai.json', { headers: { origin: O } }), {});
+  assert.equal(r.status, 503);
+});
+await t('unauthenticated data and image requests -> 401', async () => {
+  for (const p of ['/private/ai.json', '/private/arc.json', '/private/shots/0123456789abcdef.jpg']) {
+    const r = await req(p); assert.equal(r.status, 401); assert.equal(r.headers.get('cache-control'), 'no-store');
+  }
+  assert.equal(gh.length, 0, 'GitHub never contacted without a session');
+});
+await t('wrong password -> 401, no token', async () => {
+  const r = await login('nope', { ip: '2.2.2.2' }); assert.equal(r.status, 401); assert.ok(!(await r.text()).includes('token'));
+});
+await t('rate limit: 5 wrong then 429, even with the right password', async () => {
+  for (let i = 0; i < 4; i++) assert.equal((await login('x', { ip: '2.2.2.2' })).status, 401);
+  assert.equal((await login(PW, { ip: '2.2.2.2' })).status, 429);
+});
+await t('login refused without Origin or from another site', async () => {
+  assert.equal((await login(PW, { origin: null, ip: '3.3.3.3' })).status, 403);
+  assert.equal((await login(PW, { origin: EVIL, ip: '3.3.3.3' })).status, 403);
+});
+let token;
+await t('right password -> session token; response holds no secret', async () => {
+  const r = await login(PW, { ip: '4.4.4.4' }); assert.equal(r.status, 200);
+  const txt = await r.text(); assert.ok(!txt.includes(PW) && !txt.includes(TOK));
+  const j = JSON.parse(txt); token = j.token; assert.ok(j.exp - Date.now() <= 4 * 3600e3 + 1000);
+  assert.equal(r.headers.get('access-control-allow-origin'), O); assert.equal(r.headers.get('cache-control'), 'no-store');
+});
+await t('authenticated data and image requests work; token sent only to GitHub', async () => {
+  const a = await req('/private/ai.json', { token }); assert.equal(a.status, 200); assert.equal(a.headers.get('content-type'), 'application/json');
+  assert.equal(a.headers.get('cache-control'), 'no-store'); assert.equal(a.headers.get('access-control-allow-origin'), O);
+  const i = await req('/private/shots/0123456789abcdef.jpg', { token }); assert.equal(i.status, 200); assert.equal(i.headers.get('content-type'), 'image/jpeg');
+  assert.ok(gh.every((g) => g.url.startsWith('https://api.github.com/repos/kaungmyatkyawhhhhh-hub/roblox-dashboard-private/contents/') && g.auth === `Bearer ${TOK}`));
+});
+await t('wrong-origin data request -> 403 even with a valid token; no CORS header for others', async () => {
+  const r = await req('/private/ai.json', { token, origin: EVIL }); assert.equal(r.status, 403); assert.equal(r.headers.get('access-control-allow-origin'), null);
+  const p = await req('/private/ai.json', { method: 'OPTIONS', origin: EVIL }); assert.equal(p.status, 403);
+  const ok = await req('/private/ai.json', { method: 'OPTIONS' }); assert.equal(ok.status, 204); assert.equal(ok.headers.get('access-control-allow-origin'), O);
+});
+await t('tampered / forged tokens -> 401', async () => {
+  const [p, s] = token.split('.');
+  const later = Buffer.from(JSON.stringify({ exp: Date.now() + 1e12, n: 'x' })).toString('base64url');
+  for (const bad of [`${p}.${s.slice(0, -2)}AA`, `${later}.${s}`, 'abc', `${p}.`, token + 'x']) assert.equal((await req('/private/ai.json', { token: bad })).status, 401, bad);
+});
+await t('only whitelisted paths: traversal and other files -> 404', async () => {
+  for (const p of ['/private/../worker.js', '/private/shots/../../x.json', '/private/README.md', '/private/shots/ZZ.jpg', '/private/ai.json/x', '/private/%2e%2e/ai.json'])
+    assert.equal((await req(p, { token })).status, 404, p);
+});
+await t('session expiry -> 401', async () => {
+  const real = Date.now; Date.now = () => real() + 4 * 3600e3 + 5000;
+  try { assert.equal((await req('/private/ai.json', { token })).status, 401); } finally { Date.now = real; }
+});
+await t('logout revokes the session', async () => {
+  const j = await (await login(PW, { ip: '5.5.5.5' })).json();
+  assert.equal((await req('/private/ai.json', { token: j.token })).status, 200);
+  assert.equal((await req('/auth/logout', { method: 'POST', token: j.token })).status, 200);
+  assert.equal((await req('/private/ai.json', { token: j.token })).status, 401);
+});
+await t('changing the password signs everyone out', async () => {
+  const j = await (await login(PW, { ip: '6.6.6.6' })).json();
+  const r = await worker.fetch(new Request('https://w.example/private/ai.json', { headers: { origin: O, authorization: `Bearer ${j.token}` } }), { ...env, DASHBOARD_PASSWORD: 'new pass' });
+  assert.equal(r.status, 401);
+});
+await t('private responses are sandboxed and not sniffable', async () => {
+  const r = await req('/private/ai.json', { token: (await (await login(PW, { ip: '7.7.7.7' })).json()).token });
+  assert.match(r.headers.get('content-security-policy'), /default-src 'none'; sandbox/); assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+});
+console.log(`\n${n} worker security tests passed`);
