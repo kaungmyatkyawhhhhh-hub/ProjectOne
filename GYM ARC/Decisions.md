@@ -6776,3 +6776,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Tank hem, the real cause: the UpperTorso's sculpted bottom edge hung in ragged oblique flaps over the shorts (geometry, not texture). Fix: bottom 25% of UT height leveled (y' = .25(y/.25)^3), UT UVs clamped v<=.575, LowerTorso UVs moved to rows that composite as pure shorts. Supersedes the 19 Dec (e) LT-UV-only fix (v4419).
 - Ids: cloth_models.json "torso_waist_19dec". Scripts: Patches/2026-12-19f *.py (sources in Art/BodyAI/out/waist_19dec).
 - Still open (owner, same day): legs and forearms "look weird" (thighs = stacked lumps, forearms = clubs); small dark wedges at the outer hips; GS24 hands on the stock mesh render grey.
+
+## 2026-12-18 - NPC roaming switch for the admin panel (v4425)
+- ReplicatedStorage attribute `NpcRoamingOff` (server-set, default unset = roaming on). When true, GymGoerService's loop parks every gym-goer and boss once his current move or set is done (idle in place) and starts them again within ~1 s after it is switched off.
+- The menus session (local_a33e3d5e) adds the World > "NPC roaming" toggle.
+- Play test: 0 NPCs moving while off, 5 moving again after switching it back on.
