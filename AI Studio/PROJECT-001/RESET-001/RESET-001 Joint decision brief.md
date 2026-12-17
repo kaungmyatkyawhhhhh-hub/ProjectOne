@@ -12,11 +12,11 @@
 - **The bar:** materially stronger than Campfire Nights and Deep Haul.
 - **The exception:** Trick Pets is the only concept with a credible route to 80M at below-average spend. Its route depends on one untested assumption: pet players stay without eggs, rarity or trading.
 - **Our recommendation:** if authorized, run Trick Pets' 1–2 day local greybox before any further paper work.
-- **Dissent:** CL-003 would shortlist Trick Pets now, conditional on that greybox (see the sign-off table).
+- **All three directors agree:** run the greybox first. CL-003 withdrew its earlier dissent. At the observed fair-only ceiling of about 55K and 1.0 R$/h, Trick Pets gives about 40M, half the target.
 
 ## The strategic finding the CEO should see first
 - **Fair-only ceiling [E-C, CL-001, 254-game set]:** every game with a 30-day average of 100K or more uses mechanisms our rules ban (random rolls, or paid perk classes). The fair-only examples top out at about 35–55K: Dress To Impress 53K, Strongest Battlegrounds 47K, Berry Avenue 36K.
-- **What 80M needs [arithmetic, CL-003; checked by CL-002]:** at 55K CCU, 80M earned Robux a month needs about **2.0 R$ per player-hour**. That is about 0.7× CL-003's platform-average context figure of about 2.8 [A]. At 35K CCU it needs about 3.2, above that average.
+- **What 80M needs [arithmetic, CL-003; checked by CL-002]:** at 55K CCU, 80M earned Robux a month needs about **2.0 R$ per player-hour**. That is about 0.7× CL-003's platform-average context figure of about 2.8 [arithmetic on [E] and one [A]: Roblox Q3 2026 bookings $1.7B ÷ 34B hours = $0.050/h, ÷ $0.0125 per Robux [A] × 70% [E]]. At 35K CCU it needs about 3.2, above that average.
 - **So, under our fairness rules, 80M a month needs one of two things:**
   - a fair-only game larger than any we observed, or
   - spending near the platform average on purely fair purchases.
@@ -103,7 +103,7 @@
 ## Disagreements kept
 | # | Topic | Positions |
 |---|---|---|
-| 1 | Shortlist Trick Pets now? | CL-003: yes, conditional on its greybox. CL-001: no evidence that fair pets reach that size. CL-002: not on evidence; run the greybox first. |
+| 1 | Shortlist Trick Pets now? | **Resolved:** CL-003 withdrew. All three agree to run the greybox first. |
 | 2 | Name overlap "Heavy Lift" | CL-001 and CL-002 used the same name independently. Commit order is recorded; the designs differed. No influence is claimed. |
 | 3 | Deduction genre ceiling | CL-001 corrected itself: Murder Mystery 2 averages 137K. The Copycat cut stands on lag, lobby size and money. |
 
