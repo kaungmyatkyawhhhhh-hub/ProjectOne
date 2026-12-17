@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: entrance doors open in the walk-in (AutoDoorClient: camera opens them during TitleStage fly; ~10 min, Edit only) | Since: 2026-12-17 09:02 UTC | Status: WAITING (after lifting machine facing, gui-modern gauge, body-ai-stages North Star)
+Holder: map-restyle Winter Yard glass wall (owner: 'no wall here when i start playtest'; gym <-> Winter Yard opening -> framed glass wall; Town/Gym map parts only; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-19 UTC | Status: WAITING (read-only look meanwhile)
 Holder: lifting machine facing (owner: squat racks face the wall; lifters face the room on every machine; machine pivots / use poses; ~30 min) | Since: 2026-12-17 UTC | Status: WORKING
 Holder: gui-modern / growth card barbell gauge: plates mirrored + on the sleeves (owner close-up; ~25 min) | Since: 2026-12-18 09:01 UTC | Status: WAITING (after body-ai-stages legs)
 Holder: body-ai-stages North Star figure (owner: stop turntable, ground aura at waist; ~20 min) | Since: 2026-12-19 01:40 UTC | Status: WAITING (Studio is in Play with no lock line; fix found: StandV6Client turntable + NorthStarFX ground ray hits the hidden plain Mannequin)
