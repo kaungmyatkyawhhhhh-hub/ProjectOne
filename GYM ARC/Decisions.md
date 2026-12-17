@@ -6756,3 +6756,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
   and when it is higher the LowerTorso takes its tier (that waist mesh is the tighter one). Per-part swell still shows uneven training.
 - Play, spurt 3, back maxed: UpperTorso 1.90 wide over a 1.39 waist (was 2.52 over 1.62), tank meets the shorts, V-taper. Even body
   (all maxed): every neighbour pair already within one tier, rule did not fire (unchanged from v4411).
+
+## 19 Dec (d): waist never above the upper torso's tier (body-ai-stages, v4417)
+- Replan/owner ("a tight waist, never a blocky middle"): the LowerTorso is held to the UpperTorso's mesh tier at most
+  (StageBodyClient, next to the 19 Dec c neighbour rule).
+- Play, spurt 3, all muscles maxed: waist GS17 2.17 wide -> GS13 2.12 wide under a GS13 upper torso 2.54; no bulge past the torso
+  in the side view. Still open: shoulder:waist is ~1.2 (the GS13 pieces themselves; the 1.6 target needs the meshes), and the
+  shirt template's hem shows a jagged white edge on the big tiers (was there before at GS17 too).

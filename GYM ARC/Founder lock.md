@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages Replan: waist (LowerTorso) never above the upper torso's mesh tier (StageBodyClient) | Status: DONE (v4417 saved; Studio in Edit)
 Holder: body-ai-stages OWNER/Replan: neighbour parts max 1 mesh tier apart, waist follows torso tier (tank hem flare) (StageBodyClient) | Status: DONE (v4416 saved; Studio in Edit)
 Holder: tutorial-audit OWNER: guide arrows end INTO the machine + hide within 6 studs; own trainer visible in the tutorial; Sam Sulky prompt text (GuidePath, TrainerFollowClient, StoryClient; ~15 min, Edit only) | Since: 2026-12-17 19:00 UTC | Status: DONE (saved v4410; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages OWNER: chest training clearly visible (chest depth/pec width + lat width on the torso; StageBodyClient) | Status: DONE (v4411 saved; Studio in Edit)
