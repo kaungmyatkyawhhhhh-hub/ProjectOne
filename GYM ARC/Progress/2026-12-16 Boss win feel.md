@@ -124,3 +124,9 @@ Owner: "i press f and i even click that button, it dont work" (at Noodle Ned).
   - WorldPrompt's tap now holds for the prompt's own HoldDuration before letting go, so any kit prompt with a hold also works.
 - No other NPC prompt had a hold. Gamepad Y is only taken by MachineClient while you are on a machine.
 - Compile check: 0 failures. Not Play-tested (owner rule). Owner to test: at Ned, press F once and tap the key on a phone; the lift-off should start. Also check a boss, a rival, Coach Dex, and the E key of the machine beside Ned.
+
+### 17 Dec, v4380: the F prompt stays ON the NPC
+Owner: "the F prompt was not on the character and it was somewhere else".
+- **Cause (mine, v4361):** WorldPrompt slid an NPC prompt more than its own width sideways whenever it would touch the machine's E key on screen, so near a machine it drew away from the character.
+- **Fix:** the slide is removed (SizeOffset is always 0). NPC prompts on a root part draw at the chest, a little toward the camera (KitPromptOffset 0, 0.2, 1.2). The machine's E key stays on the machine.
+- Compile check: 0 failures. Not Play-tested (owner rule). Owner to check at Ned beside a machine: the F prompt sits on Ned and the E key on the machine.
