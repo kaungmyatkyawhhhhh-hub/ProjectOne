@@ -1,0 +1,969 @@
+[PASS] API-a     M1 public API exists with the §5b signatures and state fields  (32 checks)
+[PASS] AT28-a    ring-down with the trolley still, loaded L=11: peak-to-peak period 3.12 s +-3%  (13 checks)
+        note: free ring amplitude after the move = 0.2045 rad (linear regime needs a small amplitude)
+        note: period 1 = 3.1071 s (error -0.41%)
+        note: period 2 = 3.1038 s (error -0.52%)
+        note: period 3 = 3.1037 s (error -0.52%)
+[PASS] AT28-b    ring-down with the trolley still, empty L=8.7: peak-to-peak period 2.74 s +-3%  (14 checks)
+        note: free ring amplitude after the move = 0.2711 rad (linear regime needs a small amplitude)
+        note: period 1 = 2.7307 s (error -0.34%)
+        note: period 2 = 2.7257 s (error -0.52%)
+        note: period 3 = 2.7255 s (error -0.53%)
+[PASS] AT28-c    clamp: |theta| never exceeds 0.6 under hard reversals; at the clamp theta' is not outward (inelastic stop)  (3 checks)
+        note: max |theta| reached 0.6000; steps pinned at the clamp: 55
+[PASS] AT28-d    damping: ring-down amplitude decays to ~0 (c = 1.4: amplitude factor exp(-14) after 20 s)  (2 checks)
+[FAIL] AT37-a    container roll leans toward the rope: theta>0 -> up-vector X<0; theta<0 -> X>0; theta=0 upright  (1409 checks)
+        FAIL: up.X = -sin(theta/2): got -0.000253 vs 0.000253
+        FAIL: up.X = -sin(theta/2): got -0.000751 vs 0.000751
+        FAIL: up.X = -sin(theta/2): got -0.001490 vs 0.001490
+        FAIL: up.X = -sin(theta/2): got -0.002462 vs 0.002462
+        FAIL: up.X = -sin(theta/2): got -0.003661 vs 0.003661
+        FAIL: up.X = -sin(theta/2): got -0.005080 vs 0.005080
+        FAIL: up.X = -sin(theta/2): got -0.006712 vs 0.006712
+        FAIL: up.X = -sin(theta/2): got -0.008550 vs 0.008550
+        FAIL: theta=-0.021 up.X=-0.0106 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.010586 vs 0.010586
+        FAIL: theta=-0.026 up.X=-0.0128 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.012814 vs 0.012814
+        FAIL: theta=-0.030 up.X=-0.0152 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.015226 vs 0.015226
+        FAIL: theta=-0.036 up.X=-0.0178 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.017815 vs 0.017815
+        FAIL: theta=-0.041 up.X=-0.0206 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.020574 vs 0.020574
+        FAIL: theta=-0.047 up.X=-0.0235 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.023494 vs 0.023494
+        FAIL: theta=-0.053 up.X=-0.0266 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.026568 vs 0.026568
+        FAIL: theta=-0.060 up.X=-0.0298 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.029789 vs 0.029789
+        FAIL: theta=-0.066 up.X=-0.0331 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.033148 vs 0.033148
+        FAIL: theta=-0.073 up.X=-0.0366 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.036639 vs 0.036639
+        FAIL: theta=-0.081 up.X=-0.0403 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.040254 vs 0.040254
+        FAIL: theta=-0.088 up.X=-0.0440 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.043984 vs 0.043984
+        FAIL: theta=-0.096 up.X=-0.0478 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.047823 vs 0.047823
+        FAIL: theta=-0.104 up.X=-0.0518 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.051762 vs 0.051762
+        FAIL: theta=-0.112 up.X=-0.0558 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.055794 vs 0.055794
+        FAIL: theta=-0.120 up.X=-0.0599 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.059912 vs 0.059912
+        FAIL: theta=-0.128 up.X=-0.0641 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.064107 vs 0.064107
+        FAIL: theta=-0.137 up.X=-0.0684 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.068372 vs 0.068372
+        FAIL: theta=-0.146 up.X=-0.0727 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.072701 vs 0.072701
+        FAIL: theta=-0.154 up.X=-0.0771 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.077085 vs 0.077085
+        FAIL: theta=-0.163 up.X=-0.0815 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.081517 vs 0.081517
+        FAIL: theta=-0.172 up.X=-0.0860 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.085990 vs 0.085990
+        FAIL: theta=-0.181 up.X=-0.0905 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.090497 vs 0.090497
+        FAIL: theta=-0.190 up.X=-0.0950 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.095031 vs 0.095031
+        FAIL: theta=-0.200 up.X=-0.0996 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.099586 vs 0.099586
+        FAIL: theta=-0.209 up.X=-0.1042 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.104154 vs 0.104154
+        FAIL: theta=-0.218 up.X=-0.1087 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.108728 vs 0.108728
+        FAIL: theta=-0.227 up.X=-0.1133 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.113304 vs 0.113304
+        FAIL: theta=-0.236 up.X=-0.1176 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.117629 vs 0.117629
+        FAIL: theta=-0.244 up.X=-0.1217 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.121704 vs 0.121704
+        FAIL: theta=-0.252 up.X=-0.1255 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.125531 vs 0.125531
+        FAIL: theta=-0.259 up.X=-0.1291 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.129111 vs 0.129111
+        FAIL: theta=-0.266 up.X=-0.1324 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.132446 vs 0.132446
+        FAIL: theta=-0.272 up.X=-0.1355 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.135537 vs 0.135537
+        FAIL: theta=-0.278 up.X=-0.1384 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.138387 vs 0.138387
+        FAIL: theta=-0.283 up.X=-0.1410 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.140998 vs 0.140998
+        FAIL: theta=-0.288 up.X=-0.1434 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.143372 vs 0.143372
+        FAIL: theta=-0.292 up.X=-0.1455 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.145514 vs 0.145514
+        FAIL: theta=-0.296 up.X=-0.1474 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.147424 vs 0.147424
+        FAIL: theta=-0.299 up.X=-0.1491 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.149108 vs 0.149108
+        FAIL: theta=-0.302 up.X=-0.1506 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.150568 vs 0.150568
+        FAIL: theta=-0.305 up.X=-0.1518 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.151808 vs 0.151808
+        FAIL: theta=-0.307 up.X=-0.1528 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.152831 vs 0.152831
+        FAIL: theta=-0.309 up.X=-0.1536 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.153642 vs 0.153642
+        FAIL: theta=-0.310 up.X=-0.1542 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154244 vs 0.154245
+        FAIL: theta=-0.311 up.X=-0.1546 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154643 vs 0.154643
+        FAIL: theta=-0.311 up.X=-0.1548 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154841 vs 0.154841
+        FAIL: theta=-0.311 up.X=-0.1548 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154844 vs 0.154844
+        FAIL: theta=-0.311 up.X=-0.1547 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154656 vs 0.154656
+        FAIL: theta=-0.310 up.X=-0.1543 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.154282 vs 0.154282
+        FAIL: theta=-0.309 up.X=-0.1537 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.153726 vs 0.153726
+        FAIL: theta=-0.307 up.X=-0.1530 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.152994 vs 0.152994
+        FAIL: theta=-0.305 up.X=-0.1521 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.152090 vs 0.152090
+        FAIL: theta=-0.303 up.X=-0.1510 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.151019 vs 0.151019
+        FAIL: theta=-0.301 up.X=-0.1498 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.149787 vs 0.149787
+        FAIL: theta=-0.298 up.X=-0.1484 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.148399 vs 0.148399
+        FAIL: theta=-0.295 up.X=-0.1469 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.146859 vs 0.146859
+        FAIL: theta=-0.291 up.X=-0.1452 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.145173 vs 0.145173
+        FAIL: theta=-0.288 up.X=-0.1433 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.143347 vs 0.143347
+        FAIL: theta=-0.284 up.X=-0.1414 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.141386 vs 0.141386
+        FAIL: theta=-0.279 up.X=-0.1393 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.139295 vs 0.139295
+        FAIL: theta=-0.275 up.X=-0.1371 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.137079 vs 0.137079
+        FAIL: theta=-0.270 up.X=-0.1347 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.134745 vs 0.134745
+        FAIL: theta=-0.265 up.X=-0.1323 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.132297 vs 0.132297
+        FAIL: theta=-0.260 up.X=-0.1297 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.129742 vs 0.129742
+        FAIL: theta=-0.255 up.X=-0.1271 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.127084 vs 0.127084
+        FAIL: theta=-0.249 up.X=-0.1243 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.124329 vs 0.124329
+        FAIL: theta=-0.244 up.X=-0.1215 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.121484 vs 0.121484
+        FAIL: theta=-0.238 up.X=-0.1186 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.118552 vs 0.118552
+        FAIL: theta=-0.232 up.X=-0.1155 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.115540 vs 0.115540
+        FAIL: theta=-0.225 up.X=-0.1125 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.112454 vs 0.112454
+        FAIL: theta=-0.219 up.X=-0.1093 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.109298 vs 0.109298
+        FAIL: theta=-0.213 up.X=-0.1061 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.106078 vs 0.106078
+        FAIL: theta=-0.206 up.X=-0.1028 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.102800 vs 0.102800
+        FAIL: theta=-0.199 up.X=-0.0995 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.099469 vs 0.099469
+        FAIL: theta=-0.192 up.X=-0.0961 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.096090 vs 0.096090
+        FAIL: theta=-0.186 up.X=-0.0927 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.092669 vs 0.092669
+        FAIL: theta=-0.179 up.X=-0.0892 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.089210 vs 0.089210
+        FAIL: theta=-0.172 up.X=-0.0857 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.085719 vs 0.085719
+        FAIL: theta=-0.165 up.X=-0.0822 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.082202 vs 0.082202
+        FAIL: theta=-0.157 up.X=-0.0787 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078662 vs 0.078662
+        FAIL: theta=-0.150 up.X=-0.0751 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.075105 vs 0.075105
+        FAIL: theta=-0.143 up.X=-0.0715 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.071536 vs 0.071536
+        FAIL: theta=-0.136 up.X=-0.0680 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.067959 vs 0.067959
+        FAIL: theta=-0.129 up.X=-0.0644 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.064380 vs 0.064380
+        FAIL: theta=-0.122 up.X=-0.0608 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.060802 vs 0.060802
+        FAIL: theta=-0.115 up.X=-0.0572 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.057231 vs 0.057231
+        FAIL: theta=-0.107 up.X=-0.0537 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.053670 vs 0.053670
+        FAIL: theta=-0.100 up.X=-0.0501 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.050124 vs 0.050124
+        FAIL: theta=-0.093 up.X=-0.0466 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.046597 vs 0.046597
+        FAIL: theta=-0.086 up.X=-0.0431 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.043093 vs 0.043093
+        FAIL: theta=-0.079 up.X=-0.0396 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.039616 vs 0.039616
+        FAIL: theta=-0.072 up.X=-0.0362 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.036169 vs 0.036169
+        FAIL: theta=-0.066 up.X=-0.0328 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.032757 vs 0.032757
+        FAIL: theta=-0.059 up.X=-0.0294 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.029383 vs 0.029383
+        FAIL: theta=-0.052 up.X=-0.0261 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.026050 vs 0.026050
+        FAIL: theta=-0.046 up.X=-0.0228 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.022762 vs 0.022762
+        FAIL: theta=-0.039 up.X=-0.0195 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.019522 vs 0.019522
+        FAIL: theta=-0.033 up.X=-0.0163 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.016332 vs 0.016332
+        FAIL: theta=-0.026 up.X=-0.0132 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.013196 vs 0.013196
+        FAIL: theta=-0.020 up.X=-0.0101 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.010117 vs 0.010117
+        FAIL: up.X = -sin(theta/2): got -0.007096 vs 0.007096
+        FAIL: up.X = -sin(theta/2): got -0.004137 vs 0.004137
+        FAIL: up.X = -sin(theta/2): got -0.001242 vs 0.001242
+        FAIL: up.X = -sin(theta/2): got 0.001587 vs -0.001587
+        FAIL: up.X = -sin(theta/2): got 0.004349 vs -0.004349
+        FAIL: up.X = -sin(theta/2): got 0.007040 vs -0.007040
+        FAIL: up.X = -sin(theta/2): got 0.009660 vs -0.009660
+        FAIL: theta=0.024 up.X=0.0122 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.012206 vs -0.012206
+        FAIL: theta=0.029 up.X=0.0147 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.014677 vs -0.014677
+        FAIL: theta=0.034 up.X=0.0171 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.017072 vs -0.017072
+        FAIL: theta=0.039 up.X=0.0194 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019390 vs -0.019390
+        FAIL: theta=0.043 up.X=0.0216 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.021629 vs -0.021629
+        FAIL: theta=0.048 up.X=0.0238 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.023788 vs -0.023788
+        FAIL: theta=0.052 up.X=0.0259 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.025867 vs -0.025867
+        FAIL: theta=0.056 up.X=0.0279 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.027864 vs -0.027864
+        FAIL: theta=0.060 up.X=0.0298 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.029780 vs -0.029780
+        FAIL: theta=0.063 up.X=0.0316 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.031613 vs -0.031613
+        FAIL: theta=0.067 up.X=0.0334 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.033364 vs -0.033364
+        FAIL: theta=0.070 up.X=0.0350 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.035031 vs -0.035031
+        FAIL: theta=0.073 up.X=0.0366 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.036615 vs -0.036615
+        FAIL: theta=0.076 up.X=0.0381 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.038116 vs -0.038116
+        FAIL: theta=0.079 up.X=0.0395 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.039534 vs -0.039534
+        FAIL: theta=0.082 up.X=0.0409 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.040869 vs -0.040869
+        FAIL: theta=0.084 up.X=0.0421 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.042121 vs -0.042121
+        FAIL: theta=0.087 up.X=0.0433 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.043291 vs -0.043291
+        FAIL: theta=0.089 up.X=0.0444 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.044379 vs -0.044379
+        FAIL: theta=0.091 up.X=0.0454 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.045386 vs -0.045386
+        FAIL: theta=0.093 up.X=0.0463 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.046312 vs -0.046312
+        FAIL: theta=0.094 up.X=0.0472 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.047157 vs -0.047157
+        FAIL: theta=0.096 up.X=0.0479 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.047924 vs -0.047924
+        FAIL: theta=0.097 up.X=0.0486 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.048612 vs -0.048612
+        FAIL: theta=0.098 up.X=0.0492 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.049224 vs -0.049224
+        FAIL: theta=0.100 up.X=0.0498 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.049758 vs -0.049758
+        FAIL: theta=0.100 up.X=0.0502 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050218 vs -0.050218
+        FAIL: theta=0.101 up.X=0.0506 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050604 vs -0.050604
+        FAIL: theta=0.102 up.X=0.0509 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050917 vs -0.050917
+        FAIL: theta=0.102 up.X=0.0512 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051158 vs -0.051158
+        FAIL: theta=0.103 up.X=0.0513 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051329 vs -0.051329
+        FAIL: theta=0.103 up.X=0.0514 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051432 vs -0.051432
+        FAIL: theta=0.103 up.X=0.0515 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051468 vs -0.051468
+        FAIL: theta=0.103 up.X=0.0514 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051438 vs -0.051438
+        FAIL: theta=0.103 up.X=0.0513 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051344 vs -0.051344
+        FAIL: theta=0.102 up.X=0.0512 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051187 vs -0.051187
+        FAIL: theta=0.102 up.X=0.0510 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050970 vs -0.050970
+        FAIL: theta=0.101 up.X=0.0507 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050693 vs -0.050693
+        FAIL: theta=0.101 up.X=0.0504 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.050359 vs -0.050359
+        FAIL: theta=0.100 up.X=0.0500 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.049970 vs -0.049970
+        FAIL: theta=0.099 up.X=0.0495 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.049527 vs -0.049527
+        FAIL: theta=0.098 up.X=0.0490 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.049031 vs -0.049031
+        FAIL: theta=0.097 up.X=0.0485 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.048486 vs -0.048486
+        FAIL: theta=0.096 up.X=0.0479 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.047892 vs -0.047892
+        FAIL: theta=0.095 up.X=0.0473 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.047251 vs -0.047251
+        FAIL: theta=0.093 up.X=0.0466 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.046566 vs -0.046566
+        FAIL: theta=0.092 up.X=0.0458 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.045838 vs -0.045838
+        FAIL: theta=0.090 up.X=0.0451 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.045070 vs -0.045070
+        FAIL: theta=0.089 up.X=0.0443 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.044262 vs -0.044262
+        FAIL: theta=0.087 up.X=0.0434 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.043418 vs -0.043418
+        FAIL: theta=0.085 up.X=0.0425 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.042538 vs -0.042538
+        FAIL: theta=0.083 up.X=0.0416 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.041626 vs -0.041626
+        FAIL: theta=0.081 up.X=0.0407 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.040682 vs -0.040682
+        FAIL: theta=0.079 up.X=0.0397 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.039709 vs -0.039709
+        FAIL: theta=0.077 up.X=0.0387 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.038708 vs -0.038708
+        FAIL: theta=0.075 up.X=0.0377 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.037682 vs -0.037682
+        FAIL: theta=0.073 up.X=0.0366 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.036633 vs -0.036633
+        FAIL: theta=0.071 up.X=0.0356 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.035561 vs -0.035561
+        FAIL: theta=0.069 up.X=0.0345 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.034470 vs -0.034470
+        FAIL: theta=0.067 up.X=0.0334 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.033361 vs -0.033361
+        FAIL: theta=0.064 up.X=0.0322 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.032235 vs -0.032235
+        FAIL: theta=0.062 up.X=0.0311 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.031095 vs -0.031095
+        FAIL: theta=0.060 up.X=0.0299 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.029943 vs -0.029943
+        FAIL: theta=0.058 up.X=0.0288 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.028779 vs -0.028779
+        FAIL: theta=0.055 up.X=0.0276 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.027606 vs -0.027606
+        FAIL: theta=0.053 up.X=0.0264 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.026426 vs -0.026426
+        FAIL: theta=0.050 up.X=0.0252 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.025240 vs -0.025240
+        FAIL: theta=0.048 up.X=0.0240 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.024050 vs -0.024050
+        FAIL: theta=0.046 up.X=0.0229 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.022857 vs -0.022857
+        FAIL: theta=0.043 up.X=0.0217 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.021663 vs -0.021663
+        FAIL: theta=0.041 up.X=0.0205 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.020469 vs -0.020469
+        FAIL: theta=0.039 up.X=0.0193 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019278 vs -0.019278
+        FAIL: theta=0.036 up.X=0.0181 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018090 vs -0.018090
+        FAIL: theta=0.034 up.X=0.0169 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.016907 vs -0.016907
+        FAIL: theta=0.031 up.X=0.0157 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.015730 vs -0.015730
+        FAIL: theta=0.029 up.X=0.0146 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.014560 vs -0.014560
+        FAIL: theta=0.027 up.X=0.0134 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.013400 vs -0.013400
+        FAIL: theta=0.024 up.X=0.0122 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.012250 vs -0.012250
+        FAIL: theta=0.022 up.X=0.0111 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.011111 vs -0.011111
+        FAIL: up.X = -sin(theta/2): got 0.009984 vs -0.009984
+        FAIL: up.X = -sin(theta/2): got 0.008872 vs -0.008872
+        FAIL: up.X = -sin(theta/2): got 0.007774 vs -0.007774
+        FAIL: up.X = -sin(theta/2): got 0.006691 vs -0.006691
+        FAIL: up.X = -sin(theta/2): got 0.005626 vs -0.005626
+        FAIL: up.X = -sin(theta/2): got 0.004578 vs -0.004578
+        FAIL: up.X = -sin(theta/2): got 0.003549 vs -0.003549
+        FAIL: up.X = -sin(theta/2): got 0.002540 vs -0.002540
+        FAIL: up.X = -sin(theta/2): got 0.001551 vs -0.001551
+        FAIL: up.X = -sin(theta/2): got 0.000583 vs -0.000583
+        FAIL: up.X = -sin(theta/2): got -0.000363 vs 0.000363
+        FAIL: up.X = -sin(theta/2): got -0.001287 vs 0.001287
+        FAIL: up.X = -sin(theta/2): got -0.002187 vs 0.002187
+        FAIL: up.X = -sin(theta/2): got -0.003064 vs 0.003064
+        FAIL: up.X = -sin(theta/2): got -0.003917 vs 0.003917
+        FAIL: up.X = -sin(theta/2): got -0.004491 vs 0.004491
+        FAIL: up.X = -sin(theta/2): got -0.004795 vs 0.004795
+        FAIL: up.X = -sin(theta/2): got -0.004833 vs 0.004833
+        FAIL: up.X = -sin(theta/2): got -0.004611 vs 0.004611
+        FAIL: up.X = -sin(theta/2): got -0.004136 vs 0.004136
+        FAIL: up.X = -sin(theta/2): got -0.003414 vs 0.003414
+        FAIL: up.X = -sin(theta/2): got -0.002453 vs 0.002453
+        FAIL: up.X = -sin(theta/2): got -0.001258 vs 0.001258
+        FAIL: up.X = -sin(theta/2): got 0.000163 vs -0.000163
+        FAIL: up.X = -sin(theta/2): got 0.001803 vs -0.001803
+        FAIL: up.X = -sin(theta/2): got 0.003655 vs -0.003655
+        FAIL: up.X = -sin(theta/2): got 0.005712 vs -0.005712
+        FAIL: up.X = -sin(theta/2): got 0.007966 vs -0.007966
+        FAIL: theta=0.021 up.X=0.0104 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.010410 vs -0.010410
+        FAIL: theta=0.026 up.X=0.0130 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.013036 vs -0.013036
+        FAIL: theta=0.032 up.X=0.0158 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.015837 vs -0.015837
+        FAIL: theta=0.038 up.X=0.0188 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018804 vs -0.018804
+        FAIL: theta=0.044 up.X=0.0219 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.021931 vs -0.021931
+        FAIL: theta=0.050 up.X=0.0252 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.025209 vs -0.025209
+        FAIL: theta=0.057 up.X=0.0286 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.028631 vs -0.028631
+        FAIL: theta=0.064 up.X=0.0322 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.032188 vs -0.032188
+        FAIL: theta=0.072 up.X=0.0359 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.035873 vs -0.035873
+        FAIL: theta=0.079 up.X=0.0397 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.039678 vs -0.039678
+        FAIL: theta=0.087 up.X=0.0436 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.043596 vs -0.043596
+        FAIL: theta=0.095 up.X=0.0476 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.047617 vs -0.047617
+        FAIL: theta=0.104 up.X=0.0517 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.051735 vs -0.051735
+        FAIL: theta=0.112 up.X=0.0559 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.055942 vs -0.055942
+        FAIL: theta=0.121 up.X=0.0602 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.060230 vs -0.060230
+        FAIL: theta=0.129 up.X=0.0646 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.064591 vs -0.064591
+        FAIL: theta=0.138 up.X=0.0690 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.069018 vs -0.069018
+        FAIL: theta=0.147 up.X=0.0735 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.073503 vs -0.073503
+        FAIL: theta=0.156 up.X=0.0780 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.078038 vs -0.078038
+        FAIL: theta=0.165 up.X=0.0826 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.082617 vs -0.082617
+        FAIL: theta=0.175 up.X=0.0872 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.087232 vs -0.087232
+        FAIL: theta=0.184 up.X=0.0919 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.091876 vs -0.091876
+        FAIL: theta=0.193 up.X=0.0965 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.096542 vs -0.096542
+        FAIL: theta=0.203 up.X=0.1012 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.101222 vs -0.101222
+        FAIL: theta=0.212 up.X=0.1059 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.105911 vs -0.105911
+        FAIL: theta=0.222 up.X=0.1106 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.110601 vs -0.110601
+        FAIL: theta=0.231 up.X=0.1153 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.115286 vs -0.115286
+        FAIL: theta=0.241 up.X=0.1200 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.119960 vs -0.119960
+        FAIL: theta=0.250 up.X=0.1246 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.124617 vs -0.124617
+        FAIL: theta=0.259 up.X=0.1292 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.129250 vs -0.129250
+        FAIL: theta=0.269 up.X=0.1339 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.133854 vs -0.133854
+        FAIL: theta=0.278 up.X=0.1384 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.138422 vs -0.138422
+        FAIL: theta=0.287 up.X=0.1430 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.142951 vs -0.142951
+        FAIL: theta=0.296 up.X=0.1474 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.147434 vs -0.147434
+        FAIL: theta=0.305 up.X=0.1519 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.151866 vs -0.151866
+        FAIL: theta=0.314 up.X=0.1562 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.156242 vs -0.156242
+        FAIL: theta=0.323 up.X=0.1606 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.160558 vs -0.160558
+        FAIL: theta=0.331 up.X=0.1648 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.164809 vs -0.164809
+        FAIL: theta=0.340 up.X=0.1690 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.168991 vs -0.168991
+        FAIL: theta=0.348 up.X=0.1731 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.173100 vs -0.173100
+        FAIL: theta=0.356 up.X=0.1771 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.177132 vs -0.177132
+        FAIL: theta=0.364 up.X=0.1811 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.181083 vs -0.181083
+        FAIL: theta=0.372 up.X=0.1850 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.184951 vs -0.184951
+        FAIL: theta=0.380 up.X=0.1887 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.188731 vs -0.188731
+        FAIL: theta=0.387 up.X=0.1924 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.192420 vs -0.192420
+        FAIL: theta=0.395 up.X=0.1960 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.196016 vs -0.196016
+        FAIL: theta=0.402 up.X=0.1995 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.199517 vs -0.199517
+        FAIL: theta=0.409 up.X=0.2029 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.202919 vs -0.202919
+        FAIL: theta=0.415 up.X=0.2062 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.206221 vs -0.206221
+        FAIL: theta=0.422 up.X=0.2094 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.209420 vs -0.209420
+        FAIL: theta=0.428 up.X=0.2125 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.212515 vs -0.212515
+        FAIL: theta=0.434 up.X=0.2155 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.215504 vs -0.215504
+        FAIL: theta=0.440 up.X=0.2184 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.218385 vs -0.218385
+        FAIL: theta=0.446 up.X=0.2212 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.221158 vs -0.221158
+        FAIL: theta=0.451 up.X=0.2238 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.223821 vs -0.223821
+        FAIL: theta=0.457 up.X=0.2264 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.226373 vs -0.226373
+        FAIL: theta=0.462 up.X=0.2288 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.228814 vs -0.228814
+        FAIL: theta=0.467 up.X=0.2311 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.231142 vs -0.231142
+        FAIL: theta=0.471 up.X=0.2334 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.233359 vs -0.233359
+        FAIL: theta=0.475 up.X=0.2352 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.235244 vs -0.235244
+        FAIL: theta=0.478 up.X=0.2368 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.236803 vs -0.236803
+        FAIL: theta=0.481 up.X=0.2380 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.238044 vs -0.238044
+        FAIL: theta=0.483 up.X=0.2390 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.238972 vs -0.238972
+        FAIL: theta=0.484 up.X=0.2396 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.239593 vs -0.239593
+        FAIL: theta=0.485 up.X=0.2399 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.239915 vs -0.239915
+        FAIL: theta=0.485 up.X=0.2399 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.239944 vs -0.239944
+        FAIL: theta=0.484 up.X=0.2397 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.239687 vs -0.239687
+        FAIL: theta=0.483 up.X=0.2391 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.239150 vs -0.239150
+        FAIL: theta=0.481 up.X=0.2383 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.238341 vs -0.238341
+        FAIL: theta=0.479 up.X=0.2373 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.237267 vs -0.237267
+        FAIL: theta=0.476 up.X=0.2359 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.235935 vs -0.235935
+        FAIL: theta=0.473 up.X=0.2344 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.234352 vs -0.234352
+        FAIL: theta=0.469 up.X=0.2325 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.232525 vs -0.232525
+        FAIL: theta=0.465 up.X=0.2305 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.230463 vs -0.230463
+        FAIL: theta=0.460 up.X=0.2282 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.228172 vs -0.228172
+        FAIL: theta=0.455 up.X=0.2257 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.225660 vs -0.225660
+        FAIL: theta=0.450 up.X=0.2229 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.222935 vs -0.222935
+        FAIL: theta=0.444 up.X=0.2200 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.220004 vs -0.220004
+        FAIL: theta=0.437 up.X=0.2169 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.216874 vs -0.216874
+        FAIL: theta=0.430 up.X=0.2136 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.213555 vs -0.213555
+        FAIL: theta=0.423 up.X=0.2101 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.210053 vs -0.210053
+        FAIL: theta=0.416 up.X=0.2064 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.206376 vs -0.206376
+        FAIL: theta=0.408 up.X=0.2025 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.202533 vs -0.202533
+        FAIL: theta=0.400 up.X=0.1985 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.198531 vs -0.198531
+        FAIL: theta=0.391 up.X=0.1944 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.194378 vs -0.194378
+        FAIL: theta=0.382 up.X=0.1901 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.190083 vs -0.190083
+        FAIL: theta=0.373 up.X=0.1857 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.185652 vs -0.185652
+        FAIL: theta=0.364 up.X=0.1811 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.181095 vs -0.181095
+        FAIL: theta=0.355 up.X=0.1764 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.176419 vs -0.176419
+        FAIL: theta=0.345 up.X=0.1716 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.171632 vs -0.171632
+        FAIL: theta=0.335 up.X=0.1667 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.166743 vs -0.166743
+        FAIL: theta=0.325 up.X=0.1618 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.161759 vs -0.161759
+        FAIL: theta=0.315 up.X=0.1567 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.156688 vs -0.156688
+        FAIL: theta=0.304 up.X=0.1515 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.151538 vs -0.151538
+        FAIL: theta=0.294 up.X=0.1463 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.146317 vs -0.146317
+        FAIL: theta=0.283 up.X=0.1410 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.141034 vs -0.141034
+        FAIL: theta=0.272 up.X=0.1357 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.135695 vs -0.135695
+        FAIL: theta=0.261 up.X=0.1303 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.130308 vs -0.130308
+        FAIL: theta=0.250 up.X=0.1249 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.124882 vs -0.124882
+        FAIL: theta=0.239 up.X=0.1194 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.119423 vs -0.119423
+        FAIL: theta=0.228 up.X=0.1139 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.113940 vs -0.113940
+        FAIL: theta=0.217 up.X=0.1084 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.108439 vs -0.108439
+        FAIL: theta=0.206 up.X=0.1029 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.102927 vs -0.102927
+        FAIL: theta=0.195 up.X=0.0974 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.097413 vs -0.097413
+        FAIL: theta=0.184 up.X=0.0919 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.091903 vs -0.091903
+        FAIL: theta=0.173 up.X=0.0864 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.086403 vs -0.086403
+        FAIL: theta=0.162 up.X=0.0809 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.080921 vs -0.080921
+        FAIL: theta=0.151 up.X=0.0755 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.075462 vs -0.075462
+        FAIL: theta=0.140 up.X=0.0700 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.070034 vs -0.070034
+        FAIL: theta=0.129 up.X=0.0646 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.064643 vs -0.064643
+        FAIL: theta=0.119 up.X=0.0593 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.059295 vs -0.059295
+        FAIL: theta=0.108 up.X=0.0540 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.053995 vs -0.053995
+        FAIL: theta=0.098 up.X=0.0487 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.048749 vs -0.048749
+        FAIL: theta=0.087 up.X=0.0436 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.043563 vs -0.043563
+        FAIL: theta=0.077 up.X=0.0384 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.038441 vs -0.038441
+        FAIL: theta=0.067 up.X=0.0334 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.033390 vs -0.033390
+        FAIL: theta=0.057 up.X=0.0284 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.028414 vs -0.028414
+        FAIL: theta=0.047 up.X=0.0235 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.023517 vs -0.023517
+        FAIL: theta=0.037 up.X=0.0187 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018705 vs -0.018705
+        FAIL: theta=0.028 up.X=0.0140 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.013980 vs -0.013980
+        FAIL: up.X = -sin(theta/2): got 0.009348 vs -0.009348
+        FAIL: up.X = -sin(theta/2): got 0.004812 vs -0.004812
+        FAIL: up.X = -sin(theta/2): got 0.000376 vs -0.000376
+        FAIL: up.X = -sin(theta/2): got -0.003957 vs 0.003957
+        FAIL: up.X = -sin(theta/2): got -0.008185 vs 0.008185
+        FAIL: theta=-0.025 up.X=-0.0123 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.012303 vs 0.012303
+        FAIL: theta=-0.033 up.X=-0.0163 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.016309 vs 0.016309
+        FAIL: theta=-0.040 up.X=-0.0202 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.020201 vs 0.020201
+        FAIL: theta=-0.048 up.X=-0.0240 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.023976 vs 0.023976
+        FAIL: theta=-0.055 up.X=-0.0276 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.027633 vs 0.027633
+        FAIL: theta=-0.062 up.X=-0.0312 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.031169 vs 0.031169
+        FAIL: theta=-0.069 up.X=-0.0346 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.034582 vs 0.034582
+        FAIL: theta=-0.076 up.X=-0.0379 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.037873 vs 0.037873
+        FAIL: theta=-0.082 up.X=-0.0410 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.041038 vs 0.041038
+        FAIL: theta=-0.088 up.X=-0.0441 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.044077 vs 0.044077
+        FAIL: theta=-0.094 up.X=-0.0470 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.046990 vs 0.046990
+        FAIL: theta=-0.100 up.X=-0.0498 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.049775 vs 0.049775
+        FAIL: theta=-0.105 up.X=-0.0524 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.052432 vs 0.052432
+        FAIL: theta=-0.110 up.X=-0.0550 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.054960 vs 0.054960
+        FAIL: theta=-0.115 up.X=-0.0574 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.057360 vs 0.057360
+        FAIL: theta=-0.119 up.X=-0.0596 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.059632 vs 0.059632
+        FAIL: theta=-0.124 up.X=-0.0618 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.061775 vs 0.061775
+        FAIL: theta=-0.128 up.X=-0.0638 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.063790 vs 0.063790
+        FAIL: theta=-0.131 up.X=-0.0657 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.065678 vs 0.065678
+        FAIL: theta=-0.135 up.X=-0.0674 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.067439 vs 0.067439
+        FAIL: theta=-0.138 up.X=-0.0691 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.069074 vs 0.069074
+        FAIL: theta=-0.141 up.X=-0.0706 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.070584 vs 0.070584
+        FAIL: theta=-0.144 up.X=-0.0720 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.071969 vs 0.071969
+        FAIL: theta=-0.147 up.X=-0.0732 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.073232 vs 0.073232
+        FAIL: theta=-0.149 up.X=-0.0744 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.074374 vs 0.074374
+        FAIL: theta=-0.151 up.X=-0.0754 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.075395 vs 0.075395
+        FAIL: theta=-0.153 up.X=-0.0763 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.076297 vs 0.076297
+        FAIL: theta=-0.154 up.X=-0.0771 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.077083 vs 0.077083
+        FAIL: theta=-0.156 up.X=-0.0778 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.077754 vs 0.077754
+        FAIL: theta=-0.157 up.X=-0.0783 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078311 vs 0.078311
+        FAIL: theta=-0.158 up.X=-0.0788 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078757 vs 0.078757
+        FAIL: theta=-0.158 up.X=-0.0791 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079094 vs 0.079094
+        FAIL: theta=-0.159 up.X=-0.0793 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079324 vs 0.079324
+        FAIL: theta=-0.159 up.X=-0.0794 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079449 vs 0.079449
+        FAIL: theta=-0.159 up.X=-0.0795 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079471 vs 0.079471
+        FAIL: theta=-0.159 up.X=-0.0794 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079393 vs 0.079393
+        FAIL: theta=-0.159 up.X=-0.0792 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.079217 vs 0.079217
+        FAIL: theta=-0.158 up.X=-0.0789 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078946 vs 0.078946
+        FAIL: theta=-0.157 up.X=-0.0786 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078582 vs 0.078582
+        FAIL: theta=-0.156 up.X=-0.0781 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.078129 vs 0.078129
+        FAIL: theta=-0.155 up.X=-0.0776 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.077587 vs 0.077587
+        FAIL: theta=-0.154 up.X=-0.0770 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.076961 vs 0.076961
+        FAIL: theta=-0.153 up.X=-0.0763 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.076253 vs 0.076253
+        FAIL: theta=-0.151 up.X=-0.0755 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.075465 vs 0.075465
+        FAIL: theta=-0.149 up.X=-0.0746 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.074601 vs 0.074601
+        FAIL: theta=-0.147 up.X=-0.0737 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.073664 vs 0.073664
+        FAIL: theta=-0.145 up.X=-0.0727 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.072656 vs 0.072656
+        FAIL: theta=-0.143 up.X=-0.0716 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.071580 vs 0.071580
+        FAIL: theta=-0.141 up.X=-0.0704 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.070439 vs 0.070439
+        FAIL: theta=-0.139 up.X=-0.0692 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.069236 vs 0.069236
+        FAIL: theta=-0.136 up.X=-0.0680 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.067974 vs 0.067974
+        FAIL: theta=-0.133 up.X=-0.0667 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.066657 vs 0.066657
+        FAIL: theta=-0.131 up.X=-0.0653 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.065285 vs 0.065285
+        FAIL: theta=-0.128 up.X=-0.0639 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.063864 vs 0.063864
+        FAIL: theta=-0.125 up.X=-0.0624 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.062396 vs 0.062396
+        FAIL: theta=-0.122 up.X=-0.0609 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.060883 vs 0.060883
+        FAIL: theta=-0.119 up.X=-0.0593 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.059328 vs 0.059328
+        FAIL: theta=-0.116 up.X=-0.0577 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.057735 vs 0.057735
+        FAIL: theta=-0.112 up.X=-0.0561 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.056107 vs 0.056107
+        FAIL: theta=-0.109 up.X=-0.0544 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.054446 vs 0.054446
+        FAIL: theta=-0.106 up.X=-0.0528 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.052754 vs 0.052754
+        FAIL: theta=-0.102 up.X=-0.0510 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.051036 vs 0.051036
+        FAIL: theta=-0.099 up.X=-0.0493 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.049293 vs 0.049293
+        FAIL: theta=-0.095 up.X=-0.0475 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.047529 vs 0.047529
+        FAIL: theta=-0.092 up.X=-0.0457 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.045746 vs 0.045746
+        FAIL: theta=-0.088 up.X=-0.0439 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.043947 vs 0.043947
+        FAIL: theta=-0.084 up.X=-0.0421 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.042134 vs 0.042134
+        FAIL: theta=-0.081 up.X=-0.0403 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.040310 vs 0.040310
+        FAIL: theta=-0.077 up.X=-0.0385 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.038478 vs 0.038478
+        FAIL: theta=-0.073 up.X=-0.0366 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.036640 vs 0.036640
+        FAIL: theta=-0.070 up.X=-0.0348 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.034798 vs 0.034798
+        FAIL: theta=-0.066 up.X=-0.0330 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.032956 vs 0.032956
+        FAIL: theta=-0.062 up.X=-0.0311 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.031115 vs 0.031115
+        FAIL: theta=-0.059 up.X=-0.0293 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.029277 vs 0.029277
+        FAIL: theta=-0.055 up.X=-0.0274 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.027445 vs 0.027445
+        FAIL: theta=-0.051 up.X=-0.0256 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.025622 vs 0.025622
+        FAIL: theta=-0.048 up.X=-0.0238 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.023808 vs 0.023808
+        FAIL: theta=-0.044 up.X=-0.0220 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.022007 vs 0.022007
+        FAIL: theta=-0.040 up.X=-0.0202 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.020220 vs 0.020220
+        FAIL: theta=-0.037 up.X=-0.0184 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.018448 vs 0.018448
+        FAIL: theta=-0.033 up.X=-0.0167 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.016695 vs 0.016695
+        FAIL: theta=-0.030 up.X=-0.0150 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.014962 vs 0.014962
+        FAIL: theta=-0.027 up.X=-0.0133 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.013250 vs 0.013250
+        FAIL: theta=-0.023 up.X=-0.0116 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.011562 vs 0.011562
+        FAIL: up.X = -sin(theta/2): got -0.009898 vs 0.009898
+        FAIL: up.X = -sin(theta/2): got -0.008260 vs 0.008260
+        FAIL: up.X = -sin(theta/2): got -0.006650 vs 0.006650
+        FAIL: up.X = -sin(theta/2): got -0.005070 vs 0.005070
+        FAIL: up.X = -sin(theta/2): got -0.003520 vs 0.003520
+        FAIL: up.X = -sin(theta/2): got -0.002001 vs 0.002001
+        FAIL: up.X = -sin(theta/2): got -0.000516 vs 0.000516
+        FAIL: up.X = -sin(theta/2): got 0.000936 vs -0.000936
+        FAIL: up.X = -sin(theta/2): got 0.002352 vs -0.002352
+        FAIL: up.X = -sin(theta/2): got 0.003733 vs -0.003733
+        FAIL: up.X = -sin(theta/2): got 0.005076 vs -0.005076
+        FAIL: up.X = -sin(theta/2): got 0.006382 vs -0.006382
+        FAIL: up.X = -sin(theta/2): got 0.007649 vs -0.007649
+        FAIL: up.X = -sin(theta/2): got 0.008877 vs -0.008877
+        FAIL: theta=0.020 up.X=0.0101 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.010066 vs -0.010066
+        FAIL: theta=0.022 up.X=0.0112 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.011213 vs -0.011213
+        FAIL: theta=0.025 up.X=0.0123 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.012320 vs -0.012320
+        FAIL: theta=0.027 up.X=0.0134 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.013385 vs -0.013385
+        FAIL: theta=0.029 up.X=0.0144 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.014409 vs -0.014409
+        FAIL: theta=0.031 up.X=0.0154 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.015390 vs -0.015390
+        FAIL: theta=0.033 up.X=0.0163 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.016329 vs -0.016329
+        FAIL: theta=0.034 up.X=0.0172 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.017226 vs -0.017226
+        FAIL: theta=0.036 up.X=0.0181 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018080 vs -0.018080
+        FAIL: theta=0.038 up.X=0.0189 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018891 vs -0.018891
+        FAIL: theta=0.039 up.X=0.0194 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019407 vs -0.019407
+        FAIL: theta=0.039 up.X=0.0196 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019634 vs -0.019634
+        FAIL: theta=0.039 up.X=0.0196 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019579 vs -0.019579
+        FAIL: theta=0.038 up.X=0.0192 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.019249 vs -0.019249
+        FAIL: theta=0.037 up.X=0.0186 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.018649 vs -0.018649
+        FAIL: theta=0.036 up.X=0.0178 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.017787 vs -0.017787
+        FAIL: theta=0.033 up.X=0.0167 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.016671 vs -0.016671
+        FAIL: theta=0.031 up.X=0.0153 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.015307 vs -0.015307
+        FAIL: theta=0.027 up.X=0.0137 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.013704 vs -0.013704
+        FAIL: theta=0.024 up.X=0.0119 must be < 0
+        FAIL: up.X = -sin(theta/2): got 0.011868 vs -0.011868
+        FAIL: up.X = -sin(theta/2): got 0.009807 vs -0.009807
+        FAIL: up.X = -sin(theta/2): got 0.007530 vs -0.007530
+        FAIL: up.X = -sin(theta/2): got 0.005044 vs -0.005044
+        FAIL: up.X = -sin(theta/2): got 0.002357 vs -0.002357
+        FAIL: up.X = -sin(theta/2): got -0.000523 vs 0.000523
+        FAIL: up.X = -sin(theta/2): got -0.003588 vs 0.003588
+        FAIL: up.X = -sin(theta/2): got -0.006829 vs 0.006829
+        FAIL: theta=-0.020 up.X=-0.0102 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.010238 vs 0.010238
+        FAIL: theta=-0.028 up.X=-0.0138 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.013807 vs 0.013807
+        FAIL: theta=-0.035 up.X=-0.0175 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.017528 vs 0.017528
+        FAIL: theta=-0.043 up.X=-0.0214 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.021391 vs 0.021391
+        FAIL: theta=-0.051 up.X=-0.0254 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.025390 vs 0.025390
+        FAIL: theta=-0.059 up.X=-0.0295 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.029515 vs 0.029515
+        FAIL: theta=-0.068 up.X=-0.0338 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.033757 vs 0.033757
+        FAIL: theta=-0.076 up.X=-0.0381 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.038110 vs 0.038110
+        FAIL: theta=-0.085 up.X=-0.0426 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.042564 vs 0.042564
+        FAIL: theta=-0.094 up.X=-0.0471 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.047110 vs 0.047110
+        FAIL: theta=-0.104 up.X=-0.0517 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.051742 vs 0.051742
+        FAIL: theta=-0.113 up.X=-0.0564 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.056449 vs 0.056449
+        FAIL: theta=-0.123 up.X=-0.0612 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.061226 vs 0.061226
+        FAIL: theta=-0.132 up.X=-0.0661 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.066062 vs 0.066062
+        FAIL: theta=-0.142 up.X=-0.0710 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.070951 vs 0.070951
+        FAIL: theta=-0.152 up.X=-0.0759 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.075884 vs 0.075884
+        FAIL: theta=-0.162 up.X=-0.0809 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.080854 vs 0.080854
+        FAIL: theta=-0.172 up.X=-0.0859 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.085853 vs 0.085853
+        FAIL: theta=-0.182 up.X=-0.0909 must be > 0
+        FAIL: up.X = -sin(theta/2): got -0.090874 vs 0.090874
+[PASS] AT37-b    container centre = (x + L sin th, 40 - L cos th, 0) with L loaded and empty  (817 checks)
+[PASS] AT37-c    swing direction: accelerating toward +X pushes theta negative (container lags); toward -X positive  (2 checks)
+[PASS] AT29-a    SwingEnabled=false: theta = theta' = 0 every step; container X == trolley X; a_t still recorded  (3 checks)
+[PASS] AT29-b    trolley timings identical with swing on and off (spec: within 1 frame; tested: exact), peak speed 12  (3 checks)
+[PASS] AT29-c    swing off clears theta and theta'; re-enabling starts from rest; setLength carries theta/theta' over  (6 checks)
+[PASS] AT29-f    hoist ease: easeToRest() drives theta linearly to 0 in 0.2 s with theta' = -theta0/0.2, easing true until both are exactly 0  (32 checks)
+[PASS] AT29-d    setTarget clamps to [-14, 28]  (2 checks)
+[PASS] AT29-e    a_t = (v_new - v_old)/dt each step incl. the snap step; theta update is the specified semi-implicit Euler  (3 checks)
+[PASS] AT9-a     targeting table: -3.26 off, 3.2499 col 1, 3.25 col 2, 16.5 col 4, 29.25 off; unchanged after the ship rolled  (10 checks)
+[PASS] AT9-b     every column edge +-1e-6 and centre; far values  (19 checks)
+[PASS] AT18-a    swing shifts the target: trolley at x=13, theta 0.25 -> col 3, theta 0.35 -> col 4; the real crane changes columns vs a rigid one  (4 checks)
+[PASS] AT18-b    shipCF/slotCF follow the spec formula for every col/tier, level and rolled, bobbing  (120 checks)
+        note: worst slotCF deviation from the spec formula: 0.0000019660499219753547
+[PASS] AT18-c    a drop lands on the LIVE slot (within 0.01) for every col/tier, with the ship level, tilted and bobbing  (180 checks)
+        note: worst landing error over 60 drops: 0.000e+00
+[PASS] AT18-d    drop timing and path (ship frozen): phase 1 = 0.15 s at constant world Y, phase 2 T = sqrt(2*s0/120), s(t) = s0(1-(t/T)^2)  (15 checks)
+[PASS] AT18-e    drop is not done early  (1 checks)
+[PASS] AT17-a    balance and tilt: M = sum of weights; M=+2 settles to roll -5 deg (clockwise); M=-2 to +5; M=0 to 0; M=+4 to -10 (mean)  (11 checks)
+[PASS] AT17-b    M=+2: col 5 tier 1 slot is LOWER than col 1 by about 2.27 (right side down)  (7 checks)
+[PASS] AT17-c    topple (Ship owns it): M=+5 -> topple() rolls linearly to -18 deg (clockwise) in 0.6 s and holds; M=-5 mirrors; reset() restores  (15 checks)
+[PASS] AT17-d    tilt dynamics: step response overshoot ~25.4% and first peak ~0.273 s (natural period 0.5 s, damping ratio 0.4)  (2 checks)
+        note: overshoot 0.2371 (analytic 0.2538), peak time 0.250 s (analytic 0.273 s)
+[PASS] AT17-e    bob +-0.15 at 0.25 Hz; warning wobble +-0.5 deg at 1 Hz only when |M| is 3-4  (5 checks)
+[PASS] AT31      clearance (lowest carried corner minus highest placed corner) >= 2.0 across the envelope, measured on the real Ship and Crane  (3 checks)
+        note: lowest carried corner: analytic sweep over |theta|<=0.6 = 26.902; real Crane run = 26.902 (CL-004 review: 26.90)
+        note: highest placed corner: steady (wobble+bob) = 24.735 -> clearance 2.167; including the landing transient = 25.143 -> clearance 1.760
+        note: MARGIN over the 2.0 floor: steady 0.167; with transient -0.240 (the transient happens while the crane is empty, so it is informational)
+        note: AT31 literal parameters from Config: clearance 2.025
+[PASS] AT1       same scripted input log twice -> identical drop columns and bit-identical theta series; a different log differs; swing changes landings  (5 checks)
+        note: swing-on columns 4,5,0,4,2 | swing-off columns 3,5,1,4,2
+[PASS] CFG-a     Config equals the §5 baseline numbers (mutation gap found: AT28-c used Config's own clamp). Informational gate for tuning: a deliberate tuning change must update this and re-run AT31  (16 checks)
+[PASS] D1-a      swing switched OFF during the hoist ease: theta = theta' = 0 on every remaining step; easing still ends at step 12  (9 checks)
+[PASS] D1-b      swing off BEFORE the ease (control, known to work): theta stays 0 for the whole ease  (1 checks)
+[PASS] D1-c      swing ON throughout the ease still follows the linear curve and ends at 0 (regression guard for the D1 fix)  (12 checks)
+[PASS] RK-a      rockUnsafe: adds 4 deg * sin(2 pi t/0.75) to the spring roll for 1.5 s, then exactly the spring roll again; rocking true meanwhile  (5 checks)
+[PASS] RK-b      rockUnsafe on a tilted ship (M=+2): rock is added on top of the spring roll (not replacing it); two full rocks  (2 checks)
+[PASS] RK-c      design decisions accepted by CL-004 (not spec text): rock ignored after topple; reset() cancels rock; restart while rocking  (3 checks)
+
+TOTAL 35  PASS 34  FAIL 1  ERROR 0

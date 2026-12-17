@@ -1,0 +1,61 @@
+BASELINE failing: ['D1-a'] ('35', '34', '1', '0')
+C01 KILLED ['AT28-c'] - clamp keeps outward theta'
+C02 KILLED ['AT28-c'] - clamp zeroes inward theta' instead
+C03 KILLED ['AT29-e', 'AT37-c'] - a_t sign flipped
+C04 KILLED ['AT28-a', 'AT28-b', 'AT28-d', 'AT29-e'] - no damping
+C05 KILLED ['AT28-b'] - period ignores L
+C06 KILLED ['AT29-e', 'AT31'] - cos(theta) dropped from a_t term
+C07 KILLED ['AT29-c'] - setLength resets the swing
+C08 SURVIVED [] - swing off leaves theta'
+C09 KILLED ['AT29-e', 'AT31'] - explicit instead of semi-implicit Euler
+C10 KILLED ['AT28-a', 'AT28-b', 'AT28-d', 'AT29-c', 'AT29-e', 'AT29-f'] - snap step excluded from a_t
+C11 KILLED ['AT37-a'] - container leans away from the rope
+C12 KILLED ['AT37-b'] - container offset mirrored
+C13 KILLED ['AT29-d'] - setTarget unclamped
+C14 KILLED ['AT29-b'] - speed unclamped
+C15 KILLED ['AT29-f', 'D1-b', 'D1-c'] - ease ends off zero
+C16 KILLED ['AT29-f'] - ease not linear
+C17 KILLED ['AT29-f'] - theta' not reported during ease
+C18 SURVIVED [] - ease start zeroes theta' only (benign?)
+C19 KILLED ['AT31'] - snap at any speed
+C20 KILLED ['AT1', 'AT28-a', 'AT28-b', 'AT28-d', 'AT29-b', 'AT29-c', 'AT29-d', 'AT29-e', 'AT29-f', 'AT31', 'D1-c'] - late braking (overshoot)
+S01 KILLED ['AT17-a', 'AT17-b', 'AT17-c', 'AT17-d'] - tilt sign flipped
+S02 KILLED ['AT17-a', 'AT17-b', 'AT17-c', 'AT17-d', 'AT17-e', 'AT31'] - spring undamped
+S03 KILLED ['AT17-e'] - wobble missing at |M|=3
+S04 KILLED ['AT17-b', 'AT18-b', 'AT31'] - pivot offset not undone
+S05 KILLED ['AT17-b', 'AT18-b'] - slot ignores tilt
+S06 KILLED ['AT18-a', 'AT9-a', 'AT9-b'] - targeting rounds
+S07 KILLED ['AT9-a'] - column 6 accepted
+S08 KILLED ['AT17-c', 'RK-c'] - topple wrong direction
+S09 KILLED ['AT17-c', 'RK-c'] - spring stays on during topple
+S10 KILLED ['RK-a'] - rock never ends
+S11 KILLED ['AT17-c'] - reset() leaves topple on
+S12 KILLED ['AT17-e'] - state().roll excludes wobble
+S13 KILLED ['AT17-c'] - topple jumps from 0
+S14 KILLED ['RK-c'] - rock allowed after topple
+S15 KILLED ['AT17-e'] - bob time frozen (bob stuck)
+D01 KILLED ['AT18-d'] - s0 ignores roll
+D02 KILLED ['AT18-c'] - lands 0.05 high
+D03 KILLED ['AT18-d'] - phase 1 ignores the live slot
+D04 KILLED ['AT18-d'] - phase 2 not quadratic
+D05 KILLED ['AT18-d'] - drop reports done early
+D06 KILLED ['AT18-d'] - s0 too short
+K01 KILLED ['AT28-c', 'CFG-a'] - clamp 0.7
+K02 KILLED ['AT28-a', 'AT29-e', 'AT31'] - damping 1.0
+K03 KILLED ['AT28-a', 'AT28-b', 'AT29-e', 'AT31'] - g 45
+K04 KILLED ['AT31', 'AT37-b', 'CFG-a'] - L loaded 10.5
+K05 KILLED ['AT1', 'AT29-b'] - v_max 10
+K06 KILLED ['AT37-c'] - a 18
+K07 KILLED ['AT17-e', 'AT31', 'CFG-a'] - wobble 0.8 deg
+K08 KILLED ['AT17-a', 'AT17-b', 'AT17-c', 'AT17-d', 'AT31', 'CFG-a'] - tilt 3 deg per M
+K09 KILLED ['AT17-d', 'CFG-a'] - spring period 0.3
+K10 KILLED ['AT31', 'CFG-a'] - bob 0.3
+K11 KILLED ['AT17-a'] - weights wrong
+K12 KILLED ['AT18-d'] - fall accel 100
+K13 KILLED ['AT17-c'] - topple 0.8 s
+K14 KILLED ['RK-a'] - rock 3 deg
+K15 KILLED ['AT9-a', 'AT9-b'] - targeting offset 3.0
+K16 KILLED ['AT37-b', 'CFG-a'] - pivot height 41 (AT31 more room: informational)
+K17 KILLED ['AT17-d', 'CFG-a'] - spring damping ratio 0.2
+K18 KILLED ['AT29-f', 'D1-c'] - ease 0.3 s
+SUMMARY: 57 killed of 59; survivors: ['C08', 'C18']; errors: []

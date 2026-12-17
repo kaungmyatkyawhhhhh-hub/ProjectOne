@@ -1,0 +1,47 @@
+[PASS] API-a     M1 public API exists with the §5b signatures and state fields  (32 checks)
+[PASS] AT28-a    ring-down with the trolley still, loaded L=11: peak-to-peak period 3.12 s +-3%  (13 checks)
+        note: free ring amplitude after the move = 0.2045 rad (linear regime needs a small amplitude)
+        note: period 1 = 3.1071 s (error -0.41%)
+        note: period 2 = 3.1038 s (error -0.52%)
+        note: period 3 = 3.1037 s (error -0.52%)
+[PASS] AT28-b    ring-down with the trolley still, empty L=8.7: peak-to-peak period 2.74 s +-3%  (14 checks)
+        note: free ring amplitude after the move = 0.2711 rad (linear regime needs a small amplitude)
+        note: period 1 = 2.7307 s (error -0.34%)
+        note: period 2 = 2.7257 s (error -0.52%)
+        note: period 3 = 2.7255 s (error -0.53%)
+[PASS] AT28-c    clamp: |theta| never exceeds 0.6 under hard reversals; at the clamp theta' is not outward (inelastic stop)  (3 checks)
+        note: max |theta| reached 0.6000; steps pinned at the clamp: 55
+[PASS] AT28-d    damping: ring-down amplitude decays to ~0 (c = 1.4: amplitude factor exp(-14) after 20 s)  (2 checks)
+[PASS] AT37-a    container roll leans toward the rope: theta>0 -> up-vector X<0; theta<0 -> X>0; theta=0 upright  (1409 checks)
+[PASS] AT37-b    container centre = (x + L sin th, 40 - L cos th, 0) with L loaded and empty  (817 checks)
+[PASS] AT37-c    swing direction: accelerating toward +X pushes theta negative (container lags); toward -X positive  (2 checks)
+[PASS] AT29-a    SwingEnabled=false: theta = theta' = 0 every step; container X == trolley X; a_t still recorded  (3 checks)
+[PASS] AT29-b    trolley timings identical with swing on and off (spec: within 1 frame; tested: exact), peak speed 12  (3 checks)
+[PASS] AT29-c    swing off clears theta and theta'; re-enabling starts from rest; setLength carries theta/theta' over  (6 checks)
+[PASS] AT29-f    hoist ease: easeToRest() drives theta linearly to 0 in 0.2 s with theta' = -theta0/0.2, easing true until both are exactly 0  (32 checks)
+[PASS] AT29-d    setTarget clamps to [-14, 28]  (2 checks)
+[PASS] AT29-e    a_t = (v_new - v_old)/dt each step incl. the snap step; theta update is the specified semi-implicit Euler  (3 checks)
+[PASS] AT9-a     targeting table: -3.26 off, 3.2499 col 1, 3.25 col 2, 16.5 col 4, 29.25 off; unchanged after the ship rolled  (10 checks)
+[PASS] AT9-b     every column edge +-1e-6 and centre; far values  (19 checks)
+[PASS] AT18-a    swing shifts the target: trolley at x=13, theta 0.25 -> col 3, theta 0.35 -> col 4; the real crane changes columns vs a rigid one  (4 checks)
+[PASS] AT18-b    shipCF/slotCF follow the spec formula for every col/tier, level and rolled, bobbing  (120 checks)
+        note: worst slotCF deviation from the spec formula: 0.0000019660499219753547
+[PASS] AT18-c    a drop lands on the LIVE slot (within 0.01) for every col/tier, with the ship level, tilted and bobbing  (180 checks)
+        note: worst landing error over 60 drops: 0.000e+00
+[PASS] AT18-d    drop timing and path (ship frozen): phase 1 = 0.15 s at constant world Y, phase 2 T = sqrt(2*s0/120), s(t) = s0(1-(t/T)^2)  (15 checks)
+[PASS] AT18-e    drop is not done early  (1 checks)
+[PASS] AT17-a    balance and tilt: M = sum of weights; M=+2 settles to roll -5 deg (clockwise); M=-2 to +5; M=0 to 0; M=+4 to -10 (mean)  (11 checks)
+[PASS] AT17-b    M=+2: col 5 tier 1 slot is LOWER than col 1 by about 2.27 (right side down)  (7 checks)
+[PASS] AT17-c    topple (Ship owns it): M=+5 -> topple() rolls linearly to -18 deg (clockwise) in 0.6 s and holds; M=-5 mirrors; reset() restores  (15 checks)
+[PASS] AT17-d    tilt dynamics: step response overshoot ~25.4% and first peak ~0.273 s (natural period 0.5 s, damping ratio 0.4)  (2 checks)
+        note: overshoot 0.2371 (analytic 0.2538), peak time 0.250 s (analytic 0.273 s)
+[PASS] AT17-e    bob +-0.15 at 0.25 Hz; warning wobble +-0.5 deg at 1 Hz only when |M| is 3-4  (5 checks)
+[PASS] AT31      clearance (lowest carried corner minus highest placed corner) >= 2.0 across the envelope, measured on the real Ship and Crane  (3 checks)
+        note: lowest carried corner: analytic sweep over |theta|<=0.6 = 26.902; real Crane run = 26.902 (CL-004 review: 26.90)
+        note: highest placed corner: steady (wobble+bob) = 24.735 -> clearance 2.167; including the landing transient = 25.143 -> clearance 1.760
+        note: MARGIN over the 2.0 floor: steady 0.167; with transient -0.240 (the transient happens while the crane is empty, so it is informational)
+        note: AT31 literal parameters from Config: clearance 2.025
+[PASS] AT1       same scripted input log twice -> identical drop columns and bit-identical theta series; a different log differs; swing changes landings  (5 checks)
+        note: swing-on columns 4,5,0,4,2 | swing-off columns 3,5,1,4,2
+
+TOTAL 28  PASS 28  FAIL 0  ERROR 0

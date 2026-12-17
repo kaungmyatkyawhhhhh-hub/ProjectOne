@@ -1,0 +1,1183 @@
+{
+ "baseline": [
+  "D1-a"
+ ],
+ "results": [
+  {
+   "id": "C01",
+   "what": "clamp keeps outward theta'",
+   "fails": [
+    "AT28-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C02",
+   "what": "clamp zeroes inward theta' instead",
+   "fails": [
+    "AT28-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C03",
+   "what": "a_t sign flipped",
+   "fails": [
+    "AT29-e",
+    "AT37-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-e",
+    "AT37-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C04",
+   "what": "no damping",
+   "fails": [
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-e",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "30",
+    "5",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-e"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C05",
+   "what": "period ignores L",
+   "fails": [
+    "AT28-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C06",
+   "what": "cos(theta) dropped from a_t term",
+   "fails": [
+    "AT29-e",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-e",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C07",
+   "what": "setLength resets the swing",
+   "fails": [
+    "AT29-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C08",
+   "what": "swing off leaves theta'",
+   "fails": [
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "34",
+    "1",
+    "0"
+   ],
+   "new_failures": [],
+   "killed": false
+  },
+  {
+   "id": "C09",
+   "what": "explicit instead of semi-implicit Euler",
+   "fails": [
+    "AT29-e",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-e",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C10",
+   "what": "snap step excluded from a_t",
+   "fails": [
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-c",
+    "AT29-e",
+    "AT29-f",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "28",
+    "7",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-c",
+    "AT29-e",
+    "AT29-f"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C11",
+   "what": "container leans away from the rope",
+   "fails": [
+    "AT37-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT37-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C12",
+   "what": "container offset mirrored",
+   "fails": [
+    "AT37-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT37-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C13",
+   "what": "setTarget unclamped",
+   "fails": [
+    "AT29-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C14",
+   "what": "speed unclamped",
+   "fails": [
+    "AT29-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C15",
+   "what": "ease ends off zero",
+   "fails": [
+    "AT29-f",
+    "D1-a",
+    "D1-b",
+    "D1-c"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-f",
+    "D1-b",
+    "D1-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C16",
+   "what": "ease not linear",
+   "fails": [
+    "AT29-f",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-f"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C17",
+   "what": "theta' not reported during ease",
+   "fails": [
+    "AT29-f",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-f"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C18",
+   "what": "ease start zeroes theta' only (benign?)",
+   "fails": [
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "34",
+    "1",
+    "0"
+   ],
+   "new_failures": [],
+   "killed": false
+  },
+  {
+   "id": "C19",
+   "what": "snap at any speed",
+   "fails": [
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "C20",
+   "what": "late braking (overshoot)",
+   "fails": [
+    "AT1",
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-b",
+    "AT29-c",
+    "AT29-d",
+    "AT29-e",
+    "AT29-f",
+    "AT31",
+    "D1-a",
+    "D1-c"
+   ],
+   "total": [
+    "35",
+    "23",
+    "11",
+    "1"
+   ],
+   "new_failures": [
+    "AT1",
+    "AT28-a",
+    "AT28-b",
+    "AT28-d",
+    "AT29-b",
+    "AT29-c",
+    "AT29-d",
+    "AT29-e",
+    "AT29-f",
+    "AT31",
+    "D1-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S01",
+   "what": "tilt sign flipped",
+   "fails": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "30",
+    "5",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S02",
+   "what": "spring undamped",
+   "fails": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d",
+    "AT17-e",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "28",
+    "7",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d",
+    "AT17-e",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S03",
+   "what": "wobble missing at |M|=3",
+   "fails": [
+    "AT17-e",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-e"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S04",
+   "what": "pivot offset not undone",
+   "fails": [
+    "AT17-b",
+    "AT18-b",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-b",
+    "AT18-b",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S05",
+   "what": "slot ignores tilt",
+   "fails": [
+    "AT17-b",
+    "AT18-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-b",
+    "AT18-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S06",
+   "what": "targeting rounds",
+   "fails": [
+    "AT18-a",
+    "AT9-a",
+    "AT9-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-a",
+    "AT9-a",
+    "AT9-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S07",
+   "what": "column 6 accepted",
+   "fails": [
+    "AT9-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT9-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S08",
+   "what": "topple wrong direction",
+   "fails": [
+    "AT17-c",
+    "D1-a",
+    "RK-c"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-c",
+    "RK-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S09",
+   "what": "spring stays on during topple",
+   "fails": [
+    "AT17-c",
+    "D1-a",
+    "RK-c"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-c",
+    "RK-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S10",
+   "what": "rock never ends",
+   "fails": [
+    "D1-a",
+    "RK-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "RK-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S11",
+   "what": "reset() leaves topple on",
+   "fails": [
+    "AT17-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S12",
+   "what": "state().roll excludes wobble",
+   "fails": [
+    "AT17-e",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-e"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S13",
+   "what": "topple jumps from 0",
+   "fails": [
+    "AT17-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S14",
+   "what": "rock allowed after topple",
+   "fails": [
+    "D1-a",
+    "RK-c"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "RK-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "S15",
+   "what": "bob time frozen (bob stuck)",
+   "fails": [
+    "AT17-e",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-e"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D01",
+   "what": "s0 ignores roll",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D02",
+   "what": "lands 0.05 high",
+   "fails": [
+    "AT18-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D03",
+   "what": "phase 1 ignores the live slot",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D04",
+   "what": "phase 2 not quadratic",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D05",
+   "what": "drop reports done early",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "D06",
+   "what": "s0 too short",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K01",
+   "what": "clamp 0.7",
+   "fails": [
+    "AT28-c",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-c",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K02",
+   "what": "damping 1.0",
+   "fails": [
+    "AT28-a",
+    "AT29-e",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-a",
+    "AT29-e",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K03",
+   "what": "g 45",
+   "fails": [
+    "AT28-a",
+    "AT28-b",
+    "AT29-e",
+    "AT31",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "30",
+    "5",
+    "0"
+   ],
+   "new_failures": [
+    "AT28-a",
+    "AT28-b",
+    "AT29-e",
+    "AT31"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K04",
+   "what": "L loaded 10.5",
+   "fails": [
+    "AT31",
+    "AT37-b",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT31",
+    "AT37-b",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K05",
+   "what": "v_max 10",
+   "fails": [
+    "AT1",
+    "AT29-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT1",
+    "AT29-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K06",
+   "what": "a 18",
+   "fails": [
+    "AT37-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT37-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K07",
+   "what": "wobble 0.8 deg",
+   "fails": [
+    "AT17-e",
+    "AT31",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "31",
+    "4",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-e",
+    "AT31",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K08",
+   "what": "tilt 3 deg per M",
+   "fails": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d",
+    "AT31",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "28",
+    "7",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-a",
+    "AT17-b",
+    "AT17-c",
+    "AT17-d",
+    "AT31",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K09",
+   "what": "spring period 0.3",
+   "fails": [
+    "AT17-d",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-d",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K10",
+   "what": "bob 0.3",
+   "fails": [
+    "AT31",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT31",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K11",
+   "what": "weights wrong",
+   "fails": [
+    "AT17-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K12",
+   "what": "fall accel 100",
+   "fails": [
+    "AT18-d",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT18-d"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K13",
+   "what": "topple 0.8 s",
+   "fails": [
+    "AT17-c",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-c"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K14",
+   "what": "rock 3 deg",
+   "fails": [
+    "D1-a",
+    "RK-a"
+   ],
+   "total": [
+    "35",
+    "33",
+    "2",
+    "0"
+   ],
+   "new_failures": [
+    "RK-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K15",
+   "what": "targeting offset 3.0",
+   "fails": [
+    "AT9-a",
+    "AT9-b",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT9-a",
+    "AT9-b"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K16",
+   "what": "pivot height 41 (AT31 more room: informational)",
+   "fails": [
+    "AT37-b",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT37-b",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K17",
+   "what": "spring damping ratio 0.2",
+   "fails": [
+    "AT17-d",
+    "CFG-a",
+    "D1-a"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT17-d",
+    "CFG-a"
+   ],
+   "killed": true
+  },
+  {
+   "id": "K18",
+   "what": "ease 0.3 s",
+   "fails": [
+    "AT29-f",
+    "D1-a",
+    "D1-c"
+   ],
+   "total": [
+    "35",
+    "32",
+    "3",
+    "0"
+   ],
+   "new_failures": [
+    "AT29-f",
+    "D1-c"
+   ],
+   "killed": true
+  }
+ ]
+}
