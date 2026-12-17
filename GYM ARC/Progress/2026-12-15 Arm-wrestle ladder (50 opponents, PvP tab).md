@@ -229,3 +229,5 @@ The SAM SULKY boss-table "locked but F starts it" bug is StoryClient's BossPromp
 - Admin `spurts 1` in the same session: the twins were removed, the real prompts came back on, the key said E / WRESTLE, and pressing E seated the player on Stool1.
 
 Backups: ServerStorage.ArmPrompt_Before17Dec.
+
+Saved: the fix survived the Studio restart and is in v4401 (checked 18 Dec).
