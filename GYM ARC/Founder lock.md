@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / GrowthFX no-progress watchdog, then Coach Dex tabs (all visible, clear selected) + other tab rows; screenshot-only Play on temp data; ~40 min | Since: 2026-12-18 06:57 UTC | Status: WORKING
+Holder: gui-modern / GrowthFX no-progress watchdog, then Coach Dex tabs (all visible, clear selected) + other tab rows; screenshot-only Play on temp data; ~40 min | Since: 2026-12-18 06:57 UTC | Status: DONE (no-progress watchdog v4336; Kit tabs fit + ember selected tab v4338-4339; Studio in Edit, Test* cleared) | lock free
 Holder: body-ai-stages forearm flaps (owner screenshot: big gold body's hand messed up; LowerArm meshes rebuilt + re-uploaded, BodyStagesR15 swap; Play check; ~60 min, Studio only at the end) | Since: 2026-12-18 23:20 UTC | Status: DONE (forearms v16 + mannequin, saved), lock free
 Holder: gui-modern / GrowthFX watchdog 25->8 s + re-time Play->HUD (~10 min; bodies next) | Since: 2026-12-18 06:49 UTC | Status: DONE (watchdog 8 s saved v4333; Play->HUD re-timed 0.4 s; Studio in Edit, Test* cleared) | lock free: body-ai-stages next
 Holder: tutorial-audit join handoff failsafe + PromptGate loop guard + LoadingScreen HUD-timing (MenuClient play(), PromptGate, LoadingScreen; ~20 min) | Since: 2026-12-17 06:46 UTC | Status: DONE (saved v4332; Test* cleared, Studio in Edit), lock free
