@@ -15,6 +15,14 @@ globalThis.fetch = async (url, init) => {
     return new Response('{}', { status: dup ? 422 : 201 });
   }
   if (String(url).includes('/contents/ai.json?ref=data')) return new Response('{"sessions":[]}', { status: 200 });
+  if (String(url).endsWith('/git/ref/heads/ceo')) {
+    const inm = init && init.headers && init.headers['if-none-match'];
+    return inm === '"e1"' ? new Response(null, { status: 304, headers: { etag: '"e1"' } }) : new Response('{"object":{"sha":"abc123"}}', { status: 200, headers: { etag: '"e1"' } });
+  }
+  if (String(url).includes('/contents/arc.json?ref=live')) {
+    const inm = init && init.headers && init.headers['if-none-match'];
+    return inm === '"a1"' ? new Response(null, { status: 304, headers: { etag: '"a1"' } }) : new Response('{"employees":[],"src":"live"}', { status: 200, headers: { etag: '"a1"' } });
+  }
   if (String(url).includes('/contents/shots/0123456789abcdef.jpg')) return new Response(new Uint8Array([255, 216, 255]), { status: 200 });
   return new Response('nf', { status: 404 });
 };
@@ -138,5 +146,25 @@ await t('CEO capability: viewers (password only) can read but never send; wrong 
   // no CEO_CODE configured on the worker: nobody gets the capability
   const r2 = await worker.fetch(new Request('https://w.example/auth/login', { method: 'POST', headers: { origin: O, 'content-type': 'application/json', 'cf-connecting-ip': '11.0.0.5' }, body: JSON.stringify({ password: PW, ceo_code: CODE }) }), { ...env, CEO_CODE: '' });
   assert.equal(r2.status, 401);
+});
+import crypto from 'node:crypto';
+const head = (ts, key = KEY, extra = {}) => worker.fetch(new Request('https://w.example/relay/head', { headers: { 'x-relay-ts': String(ts),
+  'x-relay-sig': crypto.createHmac('sha256', key).update(`relay-head\n${ts}`).digest('base64url'), ...extra } }), env);
+await t('relay head: only the PC (relay key, fresh time) learns the ceo head; unchanged = 304', async () => {
+  const r = await head(Date.now()); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { sha: 'abc123' }); assert.equal(r.headers.get('etag'), '"e1"');
+  assert.equal((await head(Date.now(), KEY, { 'if-none-match': '"e1"' })).status, 304);
+  assert.equal((await head(Date.now(), 'x'.repeat(64))).status, 403, 'wrong key');
+  assert.equal((await head(Date.now() - 600000)).status, 403, 'replayed old request');
+  assert.equal((await worker.fetch(new Request('https://w.example/relay/head'), env)).status, 403, 'unsigned');
+  const v = await (await login(PW, { ip: '12.0.0.1' })).json();
+  assert.equal((await req('/relay/head', { token: v.token })).status, 403, 'a site session is not the PC');
+});
+await t('chat files: from the live branch first, conditional 304 passes through, still needs a session', async () => {
+  const v = await (await login(PW, { ip: '12.0.0.2' })).json();
+  assert.equal((await req('/private/arc.json')).status, 401);
+  const r = await req('/private/arc.json', { token: v.token }); assert.equal(r.status, 200); assert.equal((await r.json()).src, 'live');
+  assert.equal(r.headers.get('access-control-expose-headers'), 'etag');
+  const r2 = await worker.fetch(new Request('https://w.example/private/arc.json', { headers: { origin: O, authorization: `Bearer ${v.token}`, 'if-none-match': '"a1"' } }), env);
+  assert.equal(r2.status, 304);
 });
 console.log(`\n${n} worker security tests passed`);

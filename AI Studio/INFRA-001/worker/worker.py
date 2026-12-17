@@ -15,7 +15,7 @@ Usage:  python worker.py --once            (one poll)
         python worker.py --loop 120 --hours 10
 Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAUDE_CMD (JSON list).
 """
-import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, subprocess, sys, time
+import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, subprocess, sys, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 ALLOWED = {"CL-001", "CL-002", "CL-003", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
@@ -80,6 +80,7 @@ def set_state(emp, mid, state, **kw):
     st = load_state(emp)
     st[mid] = {**st.get(mid, {}), "state": state, "at": now(), **kw}
     save_state(emp, st)
+    DIRTY.set()
 
 
 class SingleInstance:
@@ -142,10 +143,14 @@ def arc_module():
     return m
 
 
+SYNCED = {"t": 0.0}
+
+
 def pending(emp):
     arc = arc_module()
     with arc.Lock():
-        arc.sync()
+        if time.time() - SYNCED["t"] > 5:              # one fetch serves every employee checked in the same moment
+            arc.sync(); SYNCED["t"] = time.time()
         msgs, _ = arc.inbox_messages()
         rec = arc.receipts_all()
     got = {r["msg_id"] for r in rec.get(emp, [])}
@@ -372,7 +377,15 @@ def ceo_record_ok(rec, key):
     return hmac.compare_digest(want, str(rec.get("sig", "")))
 
 
+RELAY_LOCK = threading.Lock()
+
+
 def relay_ceo():
+    with RELAY_LOCK:
+        return _relay_ceo()
+
+
+def _relay_ceo():
     """Website -> ARC-COMMAND: post each signed CEO message exactly once (arc.py post is idempotent too)."""
     try:
         key = open(CEO_KEY, "rb").read().strip()
@@ -407,6 +420,7 @@ def relay_ceo():
             res = arc_cmd("post", "CEO", rec["to"], rec["msg_id"], f, *([rec["msg_id"]] if rec["kind"] == "task" else []))
             if res.get("result") in ("POSTED", "DUPLICATE"):
                 jr[cid] = {"state": "posted", "msg_id": rec["msg_id"], "result": res["result"], "at": now()}
+                DIRTY.set(); WAKE.set()
                 log(f"CEO relay: {rec['msg_id']} -> {rec['to']} {res['result']}")
             elif str(res.get("error", "")).startswith(("refused", "bad arguments")):
                 jr[cid] = {"state": "rejected", "why": str(res.get("error"))[:200], "at": now()}
@@ -535,7 +549,143 @@ def run_ops(emp, cfg, msg):
     log(f"{emp} {mid}: {kind} -> {r.get('file') or 'delivery pending'}")
 
 
-def poll_once():
+
+# ---- low latency (GPT-ARC-LOW-LATENCY-001) ----------------------------------------------------------------
+# Website messages used to wait for the 2-minute poll, and the chat feed for the 1-minute feed (~50 s to build).
+# Now: (1) a fast thread asks the Cloudflare worker every few seconds for the head of the `ceo` branch (one tiny
+# signed request; unchanged answers are conditional and cost no GitHub quota) and relays only when it changes;
+# (2) each employee run happens in its own thread, so new messages are taken in during long runs (still one run
+# at a time per employee session); (3) a publisher pushes just the chat files to the private `live` branch right
+# after each event. No model call is ever made just to poll.
+WAKE, DIRTY = threading.Event(), threading.Event()
+RUNS = {}                                              # emp -> Thread of its one active run
+FAST_OK = {"t": 0.0}                                   # last time the fast relay check succeeded
+RELAY_URL = os.environ.get("ARC_RELAY_URL") or "https://roblox-live.kaungmyatkyaw-hhhhh.workers.dev/relay/head"
+LIVE_REMOTE = os.environ.get("ARC_LIVE_REMOTE") or CEO_REMOTE
+PRIVATE_SLUG = "kaungmyatkyawhhhhh-hub/roblox-dashboard-private"
+
+
+def relay_head(etag=""):
+    """-> (sha or None if unchanged, etag). Raises on network/auth errors."""
+    key = open(CEO_KEY, "rb").read().strip()
+    ts = str(int(time.time() * 1000))
+    sig = b64u(hmac.new(key, f"relay-head\n{ts}".encode(), hashlib.sha256).digest())
+    req = urllib.request.Request(RELAY_URL, headers={"x-relay-ts": ts, "x-relay-sig": sig, "user-agent": "arc-worker",
+                                                     **({"if-none-match": etag} if etag else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read() or b"{}").get("sha"), r.headers.get("etag") or ""
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return None, etag
+        raise
+
+
+def fast_loop(stop):
+    """Relay website messages within seconds. Backs off on errors; falls back to the main poll if the
+    Cloudflare worker has no /relay/head yet (404) or relaying is not set up on this PC."""
+    etag, last, delay, warned = "", None, 4, False
+    if not os.path.isfile(CEO_KEY):
+        return
+    while not stop.is_set():
+        try:
+            sha, etag = relay_head(etag)
+            FAST_OK["t"] = time.time()
+            if sha and sha != last:
+                if last is not None:
+                    log(f"fast relay: new website message (ceo head {sha[:8]})")
+                last = sha
+                relay_ceo()
+            delay, warned = 4, False
+        except urllib.error.HTTPError as e:
+            delay = 300 if e.code in (404, 503) else min(delay * 2, 60)
+            if not warned:
+                log(f"fast relay unavailable (HTTP {e.code}); main poll still relays"); warned = True
+        except Exception as ex:                         # network: the main poll keeps relaying too
+            delay = min(delay * 2, 60)
+            if not warned:
+                log(f"fast relay paused ({type(ex).__name__}); retrying with backoff"); warned = True
+        stop.wait(delay)
+
+
+_private_ok = {}
+
+
+def repo_is_private():
+    """Same guard as ai-feed: anonymous lookup of a private repository answers 404; anything else -> refuse."""
+    if "v" not in _private_ok:
+        try:
+            urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{PRIVATE_SLUG}", headers={"user-agent": "arc-worker"}), timeout=15)
+            _private_ok["v"] = False                    # 200: public -> never publish
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                _private_ok["v"] = True
+            else:
+                return False
+        except Exception:
+            return False
+    return _private_ok["v"]
+
+
+def publish_live(last):
+    """Push arc.json + arc-messages.json as the single commit of the private `live` branch. -> new content hash."""
+    p = subprocess.run([sys.executable, os.path.join(HOME, "arc_summary.py"), "--split"], capture_output=True, text=True,
+                       encoding="utf-8", timeout=120)
+    d = json.loads(p.stdout)
+    body = {"arc.json": d["summary"], "arc-messages.json": d["messages"]}
+    h = hashlib.sha256(json.dumps({k: {x: y for x, y in v.items() if x != "generatedAt"} for k, v in body.items()},
+                                  sort_keys=True).encode()).hexdigest()
+    if h == last:
+        return last
+    if not repo_is_private():
+        raise RuntimeError("refusing to publish: private repository not verified private")
+    tmp = os.path.join(STATE_DIR, "live-tmp")
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    try:
+        for k, v in body.items():
+            open(os.path.join(tmp, k), "w", encoding="utf-8").write(json.dumps(v))
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+        g = lambda *a: subprocess.run(["git", *a], cwd=tmp, env=env, capture_output=True, text=True, timeout=120, check=True)
+        g("init", "-q", "-b", "live"); g("add", "-A")
+        g("-c", "user.name=arc-worker", "-c", "user.email=arc-worker@users.noreply.github.com", "commit", "-qm", "chat update")
+        g("push", "-qf", LIVE_REMOTE, "live")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return h
+
+
+def publisher(stop):
+    last, fails = None, 0
+    while not stop.is_set():
+        DIRTY.wait(60)                                 # events publish at once; otherwise a 1-minute safety refresh
+        DIRTY.clear()
+        if stop.is_set():
+            break
+        time.sleep(0.5)                                # coalesce a burst (claim + start + reply)
+        try:
+            last = publish_live(last); fails = 0
+        except Exception as ex:
+            fails += 1
+            if fails in (1, 10):
+                log(f"chat publish failed ({type(ex).__name__}: {str(ex)[:160]}); the minute feed still updates")
+            stop.wait(min(5 * fails, 120))
+
+
+def launch(emp, cfg, msg, sync):
+    def go():
+        try:
+            run_one(emp, cfg, msg)
+        except Exception as ex:                        # never silent; the message state says what happened
+            log(f"{emp} {msg['msg_id']}: run error ({type(ex).__name__}: {str(ex)[:200]})")
+        finally:
+            DIRTY.set(); WAKE.set()                    # look for this employee's next message at once
+    t = threading.Thread(target=go, name=f"run-{emp}", daemon=False)
+    RUNS[emp] = t; t.start()
+    if sync:
+        t.join()
+
+
+def poll_once(sync=True):
     try:
         own = json.load(open(OWNERS, encoding="utf-8"))
         cfgs = json.load(open(CONFIG, encoding="utf-8"))
@@ -543,7 +693,8 @@ def poll_once():
         log(f"not configured ({type(ex).__name__}); nothing to do"); return
     ok = True
     try:
-        relay_ceo()
+        if time.time() - FAST_OK["t"] > 30:            # the fast thread relays while healthy; this is the fallback
+            relay_ceo()
     except Exception as ex:                            # network etc.: nothing posted, retried next poll
         log(f"CEO relay unavailable ({type(ex).__name__}: {str(ex)[:160]})"); ok = False
     stops = {"claude": halted(), "ops": halted("ops")}
@@ -553,6 +704,8 @@ def poll_once():
         cfg = cfgs.get(emp) or {}
         if emp != OPS and (not UUID.match(str(cfg.get("cli_session_id", ""))) or not cfg.get("cwd")):
             log(f"{emp}: bad config; skipped"); continue
+        if RUNS.get(emp) and RUNS[emp].is_alive():
+            continue                                   # one run at a time per employee session
         st = load_state(emp)
         for mid, s in st.items():                      # crash/restart after launch -> uncertain, never relaunch
             if s.get("state") == "started":
@@ -575,7 +728,7 @@ def poll_once():
         why = ops_preflight() if emp == OPS else preflight(cfg)
         if why:
             log(f"{emp}: pre-flight failed, nothing launched, will retry: {why}"); continue
-        run_one(emp, cfg, todo[0])                     # one message per poll per employee: bounded
+        launch(emp, cfg, todo[0], sync)                # one message at a time per employee: bounded
     return ok
 
 
@@ -596,9 +749,13 @@ def main():
             ok = poll_once() is not False
             health(ok, None if ok else now(), 0); return
         end, delay, since = time.time() + a.hours * 3600, a.loop, None
+        stop = threading.Event()
+        for fn in (fast_loop, publisher):
+            threading.Thread(target=fn, args=(stop,), name=fn.__name__, daemon=True).start()
         while time.time() < end:
+            WAKE.clear()
             try:
-                ok = poll_once() is not False
+                ok = poll_once(sync=False) is not False
             except Exception as ex:                    # unexpected: log, keep the lock, back off, carry on
                 log(f"poll error ({type(ex).__name__}: {str(ex)[:200]})"); ok = False
             if ok:
@@ -607,7 +764,10 @@ def main():
             else:
                 since = since or now(); delay = min(max(delay * 2, a.loop), 900)   # bounded: at most 15 min
             health(ok, since, delay)
-            time.sleep(delay)
+            WAKE.wait(delay)                           # a relayed message or a finished run wakes it early
+        stop.set()
+        for t in list(RUNS.values()):
+            t.join()                                   # never abandon a running employee turn
 
 
 if __name__ == "__main__":

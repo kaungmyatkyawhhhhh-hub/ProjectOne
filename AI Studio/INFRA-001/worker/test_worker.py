@@ -25,6 +25,10 @@ open(os.path.join(home, "last_stdin.txt"), "w", encoding="utf-8").write(stdin)
 open(os.path.join(home, "last_env.json"), "w").write(json.dumps(sorted(k for k in os.environ if k.upper().startswith(("CLAUDE", "ANTHROPIC")))))
 sid = sys.argv[sys.argv.index("--resume") + 1]
 if mode == "hang": time.sleep(30)
+sid = sys.argv[sys.argv.index("--resume") + 1] if "--resume" in sys.argv else ""
+open(os.path.join(home, "spans.txt"), "a").write(f"start {sid} {time.time()}\n")
+if mode == "slow1" and sid.startswith("2222"): time.sleep(6)
+import atexit; atexit.register(lambda: open(os.path.join(home, "spans.txt"), "a").write(f"end {sid} {time.time()}\n"))
 if mode == "crash": sys.exit(3)
 res = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 1, "total_cost_usd": 0.01,
        "session_id": sid, "permission_denials": [], "result": "ACK from CL-002: received the harmless test task."}
@@ -338,6 +342,35 @@ class W(unittest.TestCase):
         self.assertEqual(allowed, ["Read", "Glob", "Grep", "WebSearch", "WebFetch"])
         denied = a[a.index("--disallowedTools") + 1:]
         self.assertIn("Bash", denied); self.assertIn("Write", denied); self.assertNotIn("WebSearch", denied)
+
+
+class Concurrency(unittest.TestCase):
+    """GPT-ARC-LOW-LATENCY-001: a long run for one employee does not hold up another; one employee never runs two turns at once."""
+    work, tearDown, log_text = W.work, W.tearDown, W.log_text
+
+    def setUp(self):
+        W.setUp(self)
+        tr = os.path.join(self.e.d, "22222222-2222-4222-8222-222222222222.jsonl"); open(tr, "w").write("{}"); os.utime(tr, (1, 1))
+        c = json.load(open(os.path.join(self.home, "worker_config.json")))
+        c["CL-001"] = {**c["CL-002"], "cli_session_id": "22222222-2222-4222-8222-222222222222", "transcript": tr, "max_minutes": 1}
+        json.dump(c, open(os.path.join(self.home, "worker_config.json"), "w"))
+        json.dump({"CL-001": "worker", "CL-002": "worker"}, open(os.path.join(self.home, "owners.json"), "w"))
+        self.extra_env = {"ARC_LIVE_REMOTE": os.path.join(self.e.d, "no-such-remote"), "ARC_RELAY_URL": "http://127.0.0.1:9/relay/head"}
+
+    def test_parallel_staff_serial_session(self):
+        self.e.post("CL-001", "slow-a"); self.e.post("CL-001", "slow-b"); self.e.post("CL-002", "fast-c")
+        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": "slow1", "FAKE_HOME": self.home,
+               "FAKE_REMOTE": self.e.remote, "ARC_WORKER_CLAUDE_CMD": json.dumps([sys.executable, os.path.join(self.home, "fake_claude.py")]),
+               "ARC_POST_KEY": self.postkey, **self.extra_env}
+        r = subprocess.run([sys.executable, os.path.join(self.home, "worker.py"), "--loop", "1", "--hours", "0.006"],
+                           capture_output=True, text=True, env=env, timeout=120)    # loop mode (about 22 s), not --once
+        spans = [l.split() for l in open(os.path.join(self.home, "spans.txt"))]
+        one = [(k, float(t)) for k, sid, t in spans if sid.startswith("2222")]
+        two = [(k, float(t)) for k, sid, t in spans if not sid.startswith("2222")]
+        self.assertEqual([k for k, _ in one], ["start", "end", "start", "end"], f"CL-001 turns overlap or missing: {one} {r.stderr[-500:]}")
+        self.assertTrue(two and two[-1][1] < one[1][1], "CL-002 finished while CL-001's first long run was still going")
+        st = json.load(open(os.path.join(self.home, "worker_state", "CL-001.json")))
+        self.assertEqual({st["slow-a"]["state"], st["slow-b"]["state"]}, {"completed"})
 
 
 FAKE_CODEX = r"""
