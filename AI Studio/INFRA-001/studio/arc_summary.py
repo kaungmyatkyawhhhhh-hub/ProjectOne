@@ -7,6 +7,7 @@ pushes the result (arc.json) to the PRIVATE repository only.
 Every value carries its own source timestamp; the page shows freshness and never infers activity
 from stale records.
 """
+# Deploy path verified with the two-person rule (CL-004 request, CL-006 approval), 18 Dec 2026.
 import json, os, re, sys
 from datetime import datetime, timezone
 

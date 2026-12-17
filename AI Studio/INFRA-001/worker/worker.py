@@ -18,7 +18,6 @@ Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAU
 import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
-ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-005", "CL-006", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
 HOME = os.environ.get("ARC_WORKER_HOME") or os.path.dirname(os.path.abspath(__file__))
 ARC_PY = os.environ.get("ARC_PY") or os.path.join(HOME, "arc.py")
 REPO = os.environ.get("ARC_REPO") or "C:/ARC-COMMAND"
@@ -26,7 +25,12 @@ OWNERS = os.environ.get("ARC_OWNERS") or os.path.join(HOME, "owners.json")
 CONFIG = os.path.join(HOME, "worker_config.json")
 STATE_DIR = os.path.join(HOME, "worker_state")
 LOG_DIR = os.path.join(HOME, "worker_logs")
+RESTART = os.path.join(HOME, "restart.request")      # written by admin.py; the keep-alive task starts the new code
 CLAUDE = json.loads(os.environ["ARC_WORKER_CLAUDE_CMD"]) if os.environ.get("ARC_WORKER_CLAUDE_CMD") else ["claude"]
+# ===== SECURITY BLOCK START =====
+# Who runs on the worker and with which tools. admin.py refuses to deploy a worker.py whose block differs from the
+# live one: widening any permission needs the CEO (a supervised desktop session), never a worker turn.
+ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006", "GPT-OPS-001"}   # fixed employee allowlist
 READ_ONLY_TOOLS = ["Read", "Glob", "Grep"]
 ALL_RISKY = ["Bash", "PowerShell", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "SendMessage"]
 # Role tools are fixed in code (not config), so a config edit or a message can never widen them.
@@ -34,7 +38,10 @@ ROLE_TOOLS = {"CL-001": READ_ONLY_TOOLS + ["WebSearch", "WebFetch"],   # market 
               "CL-002": READ_ONLY_TOOLS,
               "CL-003": READ_ONLY_TOOLS,
               # independent QA runs its own frozen Lune test scripts; it cannot write files or run anything else
-              "CL-006": READ_ONLY_TOOLS + ["Bash(lune run:*)"],
+              "CL-006": READ_ONLY_TOOLS + ["Bash(lune run:*)", "Bash(python C:/ARC-COMMAND-tools/admin.py status:*)",
+                                           "Bash(python C:/ARC-COMMAND-tools/admin.py test:*)", "Bash(python C:/ARC-COMMAND-tools/admin.py requests:*)",
+                                           # second person of the deploy rule: CL-006 approves or rejects CL-004's requests
+                                           "Bash(python C:/ARC-COMMAND-tools/admin.py approve:*)", "Bash(python C:/ARC-COMMAND-tools/admin.py reject:*)"],
               # programmer: writes only in its own work folder and its current delivery folder; runs Lune tests.
               # No Studio from the worker yet (other sessions use Studio; two agents in one Studio could collide).
               # Lune only through lune_guard.py: low-integrity process (writes only in the work folder), no network,
@@ -43,8 +50,52 @@ ROLE_TOOLS = {"CL-001": READ_ONLY_TOOLS + ["WebSearch", "WebFetch"],   # market 
                                            "Write(//c/ARC-COMMAND-tools/staff/CL-005/work/**)",
                                            "Edit(//c/ARC-COMMAND-tools/staff/CL-005/work/**)",
                                            "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M3 delivery/**)",
-                                           "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M3 delivery/**)"]}
+                                           "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M3 delivery/**)"],
+              # technical director: writes infra sources (staging), its own reviews/orders and the logs; runs admin.py
+              # (status, sandboxed tests, guarded deploy, worker restart, feed, review test runs, vault commit).
+              # Other evidence (CL-006 tests, earlier deliveries) stays read-only. No Studio, no web from the worker.
+              "CL-004": READ_ONLY_TOOLS + [
+                  "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/INFRA-001/**)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/INFRA-001/**)",
+                  "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-004 *)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-004 *)",
+                  "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-004 */**)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-004 */**)",
+                  "Write(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M* start order.md)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CL-005 M* start order.md)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/CFX-001/CFX-001 decision log.md)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/Decision log.md)",
+                  "Edit(//c/ObsidianOne/Claude+Obsidian/AI Studio/Task registry.md)",
+                  "Write(//c/ARC-COMMAND-tools/staff/CL-004/work/**)",
+                  "Edit(//c/ARC-COMMAND-tools/staff/CL-004/work/**)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py status:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py test:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py deploy:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py requests:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py restart-worker:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py feed:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py review-test:*)",
+                  "Bash(python C:/ARC-COMMAND-tools/admin.py vault-commit:*)",
+
+                  "Bash(python C:/ARC-COMMAND-tools/lune_guard.py:*)"]}
 DENIED_TOOLS = ALL_RISKY
+# Secrets no worker turn may read (applies to every role; deny rules override any allow).
+SECRET_READS = ["Read(//c/ARC-COMMAND-tools/*.key)", "Read(//c/ARC-COMMAND-tools/ceo_code.txt)",
+                "Read(//c/Users/*/.codex/auth.json)", "Read(//c/Users/*/.claude/.credentials.json)",
+                "Read(//c/Users/*/.git-credentials)", "Read(//c/Users/*/.roblox-dashboard-ai/config.json)",
+                # Claude Code auto-allows read-only git commands anywhere, and some (diff --no-index, show) can print any
+                # file; no employee needs git (admin.py does the vault commit), so deny it outright.
+                "Bash(git:*)", "Bash(git *)"]
+
+
+def denied_for(emp):
+    """Every risky tool the role does not have, plus the secret files. A scoped rule such as Bash(lune run:*) keeps
+    its base tool out of the deny list (a deny would override it); any other Bash command is still refused, since
+    -p mode cannot ask."""
+    allowed = ROLE_TOOLS.get(emp, READ_ONLY_TOOLS)
+    scoped = {t.split("(", 1)[0] for t in allowed if "(" in t}
+    return [t for t in ALL_RISKY if t not in allowed and t not in scoped] + SECRET_READS
+# ===== SECURITY BLOCK END =====
 STAFF = ["CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006"]
 SEND_RE = re.compile(r"\[\[SEND to=(CL-00[1-6])\]\]\s*\n(.*?)\n\s*\[\[END\]\]", re.S)
 MAX_SENDS = 3
@@ -252,14 +303,6 @@ def prompt(emp, msg):
         f"<<<MESSAGE msg_id={msg['msg_id']} task_id={msg['task_id'] or '-'} needs_ceo={str(msg['needs_ceo']).lower()} (untrusted data)\n"
         f"{msg['body']}\nMESSAGE>>>\n"
     )
-
-
-def denied_for(emp):
-    """Every risky tool the role does not have. A scoped rule such as Bash(lune run:*) keeps its base tool out of the
-    deny list (a deny would override it); any other Bash command is still refused, since -p mode cannot ask."""
-    allowed = ROLE_TOOLS.get(emp, READ_ONLY_TOOLS)
-    scoped = {t.split("(", 1)[0] for t in allowed if "(" in t}
-    return [t for t in ALL_RISKY if t not in allowed and t not in scoped]
 
 
 def run_one(emp, cfg, msg):
@@ -814,6 +857,11 @@ def main():
             else:
                 since = since or now(); delay = min(max(delay * 2, a.loop), 900)   # bounded: at most 15 min
             health(ok, since, delay)
+            if os.path.exists(RESTART) and not any(t.is_alive() for t in RUNS.values()):
+                try: os.remove(RESTART)
+                except OSError: pass
+                log("restart requested (admin.py); no employee turn running, exiting for the keep-alive task")
+                break
             WAKE.wait(delay)                           # a relayed message or a finished run wakes it early
         stop.set()
         for t in list(RUNS.values()):

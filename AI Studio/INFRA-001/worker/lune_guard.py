@@ -11,7 +11,9 @@ usage: python C:/ARC-COMMAND-tools/lune_guard.py <script.luau> [args...]
 """
 import ctypes, ctypes.wintypes as W, os, re, subprocess, sys, time
 
-WORK = os.path.realpath("C:/ARC-COMMAND-tools/staff/CL-005/work")
+# Sandboxed work folders (labelled low integrity): CL-005's working copy, CL-004's review copies.
+WORKS = [os.path.realpath(f"C:/ARC-COMMAND-tools/staff/{e}/work") for e in ("CL-005", "CL-004")]
+WORK = WORKS[0]
 LUNE = os.path.expanduser("~/.rokit/tool-storage/lune-org/lune/0.10.4/lune.exe")
 # Static rules (the OS low-integrity level is what really stops writes outside the work folder):
 # no network module, no dynamic require/loadstring, and the process module only as `process`, using only its
@@ -40,12 +42,13 @@ def violation(text):
 LIMIT_S = 600
 
 
-def inside(p):
-    p = os.path.realpath(p)
-    return p == WORK or p.startswith(WORK + os.sep)
+def inside(p, root=None):
+    p, root = os.path.realpath(p), root or WORK
+    return p == root or p.startswith(root + os.sep)
 
 
-def low_integrity_run(argv, cwd, out_path):
+def low_integrity_run(argv, cwd, out_path, limit_s=None):
+    limit_s = limit_s or LIMIT_S
     k32, adv = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("advapi32", use_last_error=True)
     H, D, P = W.HANDLE, W.DWORD, ctypes.c_void_p
     k32.GetCurrentProcess.restype = H
@@ -91,7 +94,7 @@ def low_integrity_run(argv, cwd, out_path):
     if not adv.CreateProcessAsUserW(dup, None, ctypes.create_unicode_buffer(cmd), None, None, True,
                                     0x08000000 | 0x00000400, None, cwd, ctypes.byref(si), ctypes.byref(pi)):
         raise OSError(ctypes.get_last_error(), "CreateProcessAsUser")
-    r = k32.WaitForSingleObject(pi.hp, LIMIT_S * 1000)
+    r = k32.WaitForSingleObject(pi.hp, limit_s * 1000)
     if r != 0:
         k32.TerminateProcess(pi.hp, 1); k32.WaitForSingleObject(pi.hp, 5000)
     code = W.DWORD(); k32.GetExitCodeProcess(pi.hp, ctypes.byref(code))
@@ -104,8 +107,10 @@ def low_integrity_run(argv, cwd, out_path):
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: python C:/ARC-COMMAND-tools/lune_guard.py <script.luau> [args...]")
+    global WORK
     cwd = os.getcwd()
     script = os.path.realpath(os.path.join(cwd, sys.argv[1]))
+    WORK = next((w for w in WORKS if inside(script, w)), WORK)
     if not inside(script) or not os.path.isfile(script) or script == WORK:
         sys.exit(f"REFUSED: the script must be a file inside {WORK}")
     if not inside(cwd) or cwd == WORK:     # run from the project folder the script belongs to (e.g. work/CFX)
