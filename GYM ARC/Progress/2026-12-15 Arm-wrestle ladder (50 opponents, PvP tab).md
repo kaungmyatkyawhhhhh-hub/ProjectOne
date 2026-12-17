@@ -207,3 +207,25 @@ New `ReplicatedStorage.Shared.VFX.ArmFX`, called from SocialClient's arm part.
 - Throttles: Reduced Motion = no camera lean, no shake, no impact frame, the wash is a 0.1 s fade. One card at a time (the old ResultCard is closed; the loss tip no longer comes as a separate toast, it's on the card). Card is never wider than the screen.
 - Server: result info now carries `ladder.tip` on a loss and `ranked`. Backups: ServerStorage.ArmLadder_BeforeFeel_16Dec.
 - Checked: all parse; win and loss cards previewed in Edit (screenshots in this session). Not seen: the slam VFX and camera lean need a real match (Play) - owner should test a low rung, a rung 30+ and a legend, plus one loss.
+
+## Part 10 (17 Dec): "there is no arm wrestling prompt" fixed
+
+Owner screenshot: standing at a hall table facing TWIG (★1), no prompt at all.
+
+**Cause** (both in the unlock-pacing lock code, UnlockGateClient v4368, plus MachineKeyClient):
+1. Changed signals are deferred. UnlockGateClient wrapped its own `prompt.Enabled = false` in a `writing` flag, but the flag was already cleared when the change event ran, so it stored its own "off" as the server's value. Result: the locked twin ("Unlocks at Growth Spurt 1") was born OFF, and when a player reached GS1 mid-session the real prompt was put back OFF (no prompt until rejoin).
+2. The twin copied the real prompt's reach, which MachineKeyClient had already set to 0 (it zeroes every prompt it isn't showing). MachineKeyClient then cached 0 as the twin's reach, so it could never be picked.
+
+**Fix:**
+- UnlockGateClient counts its own writes (`pending`) and skips their events.
+- MachineKeyClient stores each prompt's real reach as the `BaseReach` attribute, and the twin copies that.
+- The key on a locked table says UNLOCKS AT GROWTH SPURT 1 in red, instead of WRESTLE.
+- Arm tables keep **E** (a station, drawn by MachineKeyClient). F stays for NPCs.
+
+The SAM SULKY boss-table "locked but F starts it" bug is StoryClient's BossPrompt, which the tutorial-audit session is fixing.
+
+**Checked** in Play on a FreshPlayer (throwaway) save:
+- GS0 at ArmTable_04: an E key with "Unlocks at Growth Spurt 1" in red.
+- Admin `spurts 1` in the same session: the twins were removed, the real prompts came back on, the key said E / WRESTLE, and pressing E seated the player on Stool1.
+
+Backups: ServerStorage.ArmPrompt_Before17Dec.
