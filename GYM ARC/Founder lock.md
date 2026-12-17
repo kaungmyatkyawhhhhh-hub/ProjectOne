@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit OWNER: tutorial only after PLAY (new players get the Play button; UIBus.MenuOpen true from the start; LoadingScreen, UIBus; ~10 min, Edit only) | Since: 2026-12-17 10:39 UTC | Status: WORKING
+Holder: tutorial-audit OWNER: tutorial only after PLAY (new players get the Play button; UIBus.MenuOpen true from the start; LoadingScreen, UIBus; ~10 min, Edit only) | Since: 2026-12-17 10:39 UTC | Status: DONE (saved v4376; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages hands tucked into the forearm end (owner pic; GS6-25 + mannequin wrists; ~15 min) | Since: 2026-12-19 04:05 UTC | Status: DONE (saved v4375; Studio in Edit), lock free
 Holder: lifting treadmill key + cardio speed / cable stack pickers (owner: TRAIN key at the exercise spot; cant change speed or cable weight; MachineService/MachineClient/MachineKeyClient; ~60 min) | Since: 2026-12-19 UTC | Status: DONE | saved v4372: TRAIN key at the exercise spot (240/240 prompts in spec), sign name steps aside; CHANGE SPEED / CHANGE WEIGHT step column for cardio + pin stacks; Test* cleared, Studio in Edit | lock free
 Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: DONE (saved v4368; Studio in Edit, Test* cleared), lock free
