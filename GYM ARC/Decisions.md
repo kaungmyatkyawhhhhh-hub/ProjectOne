@@ -6699,3 +6699,9 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Turning on the spot is a 0.3 s eased turn instead of a snap.
 - Backup: `ServerStorage.GymGoerService_Before17DecPath`. Patch script: `GYM ARC/Scripts/patch_npc_pathfinding_17Dec.luau`.
 - Play check (temporary data, 90 s): 0 NPC pairs closer than 2.2 studs, all 5 bosses at their corners, 0 GymGoer/NpcPath errors. Only one NPC on stairs, mid-walk on the 100-stud pit flight.
+
+
+## 2026-12-19: Headless player on machines (v4388, body-ai-stages)
+- Owner: "i became headless after i went into an exercise" (fresh 5'0" player, pit squat rack). Not reproduced in Studio: main and pit racks, 5'0" and 6'5", reps, scrolling all the way in, growing, joining straight onto the rack; the head never got LocalTransparencyModifier/Transparency and stayed on the neck.
+- Fix: new StarterPlayerScripts.HeadGuardClient. While the player is on any Machine-tagged machine (UserId attribute) with the Custom camera, the body shown and the camera more than 1.5 studs from the head, it puts LocalTransparencyModifier back to 0 on the head, face decals and accessories each frame. Checked: something forcing the head hidden every frame on the pit rack, and the head, face and hair still show.
+- It warns once, `[HeadGuard] <part> hidden on a machine (LTM, camera)`, so the next report's console names the cause.
