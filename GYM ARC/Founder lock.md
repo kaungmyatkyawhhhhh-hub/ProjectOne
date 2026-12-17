@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: tutorial-audit OWNER: walk-in footsteps every step (pooled preloaded sounds) + stop hiding NPCs/players in the walk-in (TitleFly, Config.TitleFly; ~10 min, Edit only) | Since: 2026-12-17 11:24 UTC | Status: WORKING
+Holder: tutorial-audit OWNER: walk-in footsteps every step (pooled preloaded sounds) + stop hiding NPCs/players in the walk-in (TitleFly, Config.TitleFly; ~10 min, Edit only) | Since: 2026-12-17 11:24 UTC | Status: DONE (saved v4379; Studio in Edit, Test* cleared), lock free
 Holder: parody-bosses URGENT F-prompt fix (Ned lift-off hold 0.4 s unseen in the kit prompt; NpcPromptGate + WorldPrompt; ~10 min) | Since: 2026-12-17 11:22 UTC | Status: DONE v4377, lock free
 Holder: tutorial-audit OWNER: tutorial only after PLAY (new players get the Play button; UIBus.MenuOpen true from the start; LoadingScreen, UIBus; ~10 min, Edit only) | Since: 2026-12-17 10:39 UTC | Status: DONE (saved v4376; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages hands tucked into the forearm end (owner pic; GS6-25 + mannequin wrists; ~15 min) | Since: 2026-12-19 04:05 UTC | Status: DONE (saved v4375; Studio in Edit), lock free

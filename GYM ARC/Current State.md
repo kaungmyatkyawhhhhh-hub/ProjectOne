@@ -1,3 +1,4 @@
+- 18 Dec, v4379: walk-in footsteps from a preloaded pool (every step), NPCs/players no longer hidden in the walk-in. Not Play-tested.
 - 18 Dec, v4376: the tutorial waits for PLAY (UIBus.MenuOpen true from the start); new players get the Play button too. Not Play-tested.
 - 18 Dec, v4368: walk-in opens the entrance doors (with swoosh), footsteps louder + preloaded, locked desks show 'Unlocks at Growth Spurt N'. Not Play-tested.
 - 18 Dec, v4358 (owner): walk-in is 10 s (longer strides, blur only on the fastest turns). Not Play-tested.

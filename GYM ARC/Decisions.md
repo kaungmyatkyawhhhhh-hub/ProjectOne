@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 18 Dec 2026 (v4379): every walk-in step sounds; people stay visible in the walk-in (tutorial-audit)
+- **Decision:** (1) TitleFly footsteps play from a pool of 6 Sounds (2 per TreadmillStep clip), made and preloaded when TitleFly loads; each footfall restarts one (never the same clip twice, pitch +-7%, in the Gameplay group). (2) Config.TitleFly.HideNear = 0: NPCs and other players are no longer hidden during the walk-in or title (HidePaths still hides the GYM ARC halo and the leaderboard edge).
+- **Reason:** owner: "only some footstep sounds are there, some footsteps dont have sounds, and also dont hide the npcs and players in the loading screen, its meant to look like its a gym with life". The 3 clips are equally loud (AudioAnalyzer peak 0.80-0.83), so the gaps came from making a new Sound per step that was not always ready on its first frame.
+- **Checked:** no NPC stands on the camera's path (x within 4, z -3..60); all 769 scripts compile; saved v4379. Not Play-tested.
+- **Don't:** create a new Sound per footstep again; set HideNear above 0 without the owner.
+
 ## 18 Dec 2026 (v4376): the tutorial starts only after PLAY; new players get the Play button (tutorial-audit)
 - **Decision:** (1) UIBus.MenuOpen is TRUE on the client from the first require (was false until MenuClient's first line), so every UIBus.WaitForMenu / MenuOpen check (TutorialClient, GuideClient, NextGoalClient, StoryClient, ChapterTipsClient, ...) waits for PLAY. MenuClient's play() / forcePlayed set it false. (2) LoadingScreen showHold no longer presses Play for AutoPlay (brand-new) players 1.6 s after the logo: everyone gets the Play button (+ Enter / A).
 - **Reason:** owner: "after the gym arc logo and the play button comes in, the tutorial instantly starts, make it so that it only starts after the player clicks the play button". Cause: script start order; a tutorial script that ran before MenuClient read MenuOpen = false and started behind the title; and new players were auto-pressed in.
