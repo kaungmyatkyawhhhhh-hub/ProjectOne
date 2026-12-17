@@ -2,9 +2,9 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: WORKING
 Holder: body-ai-stages North Star figure + forearms/calves v18 + NPCs stay on machines + heads sunk in torso (owner; ~50 min) | Since: 2026-12-19 03:10 UTC | Status: DONE (saved v4365; Studio in Edit), lock free
 Holder: parody-bosses NPC prompts on F (owner: talk to NPCs with F, machines keep E, both can show; NpcPromptGate, StoryClient, BossGateClient, RivalClient, DailyClient, prompt UI; ~30 min) | Since: 2026-12-17 09:10 UTC | Status: DONE v4361, lock free
-Holder: tutorial-audit OWNER: entrance doors open in the walk-in (AutoDoorClient: camera opens them during TitleStage fly; ~10 min, Edit only) | Since: 2026-12-17 09:02 UTC | Status: WAITING (after lifting machine facing, gui-modern gauge, body-ai-stages North Star)
 Holder: map-restyle Winter Yard glass wall (owner: 'no wall here when i start playtest'; gym <-> Winter Yard opening -> framed glass wall; Town/Gym map parts only; screenshot-only Play on temp data; ~30 min) | Since: 2026-12-17 UTC | Status: DONE v4362 (ProGym.YardGlassWall19Dec: framed glass wall, collides, yard visible; old XmasHide BackWall removed; screenshot-only Play on temp data, Test* cleared, saved) | lock free
 Holder: lifting machine facing (owner: squat racks face the wall; lifters face the room on every machine; machine pivots / use poses; ~30 min) | Since: 2026-12-17 UTC | Status: DONE | saved v4360: 14 wall-facing stations turned 180 deg in place (4 pit racks, 4 Members Gym back-wall, Golden Era PLSquat+PLRow, Strongman stone calf/rear fly x2); Studio in Edit | lock free
 Holder: gui-modern / growth card barbell gauge: plates mirrored + on the sleeves (owner close-up; ~25 min) | Since: 2026-12-17 09:25 UTC | Status: DONE (v4367 saved; Studio in Edit, Test* cleared) | lock free
