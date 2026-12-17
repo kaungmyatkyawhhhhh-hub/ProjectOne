@@ -1282,3 +1282,11 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 
 - **2026-12-09 GYM ARC: a `--` comment before `end` broke the whole server script again.** I added `-- (9 Dec: TempoScale)` mid-line before `end` in MachineService; the script failed to load ("Expected 'end'"). Rule: comments inside a line use `--[[ ]]`; after every Source patch, `loadstring`-check (Edit) or `pcall(require)` the script before Play.
 - **2026-12-09 GYM ARC: judge camera framing at the real FOV.** A phone shot looked fine/zoomed because the camera FOV was stuck at 38 (a cutscene value). Rule: before measuring how big a body reads, log `camera.FieldOfView` and compare with the default 70.
+
+## (17 Dec, GYM ARC) Re-skinning a ProximityPrompt broke its hold
+- **What felt bad:** owner, at Noodle Ned: "i press f and i even click that button, it dont work". It blocked the first-session tutorial.
+- **Cause:**
+  - NPC prompts moved from Roblox's default prompt (which draws a hold ring) to our custom kit prompt (no ring). Ned's prompt kept HoldDuration 0.4, so a normal key tap never fired.
+  - The custom key's tap called InputHoldBegin and InputHoldEnd one frame apart, which cancels any hold.
+- **Fix:** NPC prompts are HoldDuration 0, and the custom tap holds for the prompt's own HoldDuration before letting go.
+- **Rule:** when you change a prompt's look, key or style, list every affected prompt's HoldDuration, Enabled and handler. A custom prompt UI must either show hold progress or use HoldDuration 0. A tap button must hold for HoldDuration + 0.05 s.
