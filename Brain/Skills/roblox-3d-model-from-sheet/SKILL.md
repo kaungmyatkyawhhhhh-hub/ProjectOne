@@ -530,3 +530,8 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - Read a catalog clothing image through the public thumbnail API (thumbnails.roblox.com/v1/assets?assetIds=ID&size=700x700&format=Png); assetdelivery and EditableImage refuse other creators' images.
 - Re-UV rule: no part takes its joint-end squares (the stock end caps are blank in most shirts/shorts). Stock UpperLeg has no separate end island and its back island runs sideways: give the knee zone the main island only, in the rows the shorts leave bare.
 - Stage-body copies outside a character never show clothes: test on the display figure or a real character.
+
+## Lessons (18-19 Dec, GYM ARC body forearms + hands: owner "this guy hand is messed up", "hand floats off the arm")
+- AI-made limb parts can be badly cut (loose lobes, elbow folds, finger lumps). Rebuild such a part as a clean tube along its own straight main column (horizontal slices, per-slice convex hull, smoothed, capped), not a voxel opening: the opening ate half the arm including the wrist.
+- After swapping a part's mesh, put each joint at the NEW mesh's real end (e.g. the centre of its lowest 6% for a wrist), measured from the mesh. Never shift the old joint by the bbox-centre change: a leaning part's end is not under its bbox centre, and hands floated up to 0.9 studs off the arm.
+- Per-part stages (each muscle grows separately): a joint whose upper part comes from its own stage must use that stage's joint point, or the next part (hand) hangs where the body stage's forearm would end.
