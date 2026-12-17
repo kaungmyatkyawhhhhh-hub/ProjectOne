@@ -27,7 +27,11 @@ for part in ('LowerArm', 'LowerLeg'):
             mid = [(y, a2) for y, a2 in ar if y1 - .85 * L < y < y1 - .35 * L]
             ym, am = min(mid, key=lambda q: q[1])
             if max(a2 for y, a2 in ar if y < ym) > am * 1.3: yw = ym
-            if yw is None: yw = y0 + .03 * L
+            if yw is None:  # (19 Dec, owner pic: hand should sit against a thick forearm end) no regrowth: cut the thin
+                # tail where the arm drops below 45% of its widest slice
+                amax = max(a2 for _, a2 in ar)
+                thin = [y for y, a2 in ar if a2 < .45 * amax and y < y1 - .3 * L]
+                yw = max(thin) if thin and max(thin) > y0 + .08 * L else y0 + .03 * L
             r_w = np.percentile(np.linalg.norm(rel[(np.abs(v[:, 1] - yw) < .03 * L)], axis=1), 90)
             below = v[:, 1] < yw
             n = np.linalg.norm(rel, axis=1, keepdims=True) + 1e-9

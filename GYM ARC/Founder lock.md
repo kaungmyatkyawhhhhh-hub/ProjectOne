@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-ai-stages hands tucked into the forearm end (owner pic; GS6-25 + mannequin wrists; ~15 min) | Since: 2026-12-19 04:05 UTC | Status: DONE (saved v4375; Studio in Edit), lock free
 Holder: lifting treadmill key + cardio speed / cable stack pickers (owner: TRAIN key at the exercise spot; cant change speed or cable weight; MachineService/MachineClient/MachineKeyClient; ~60 min) | Since: 2026-12-19 UTC | Status: DONE | saved v4372: TRAIN key at the exercise spot (240/240 prompts in spec), sign name steps aside; CHANGE SPEED / CHANGE WEIGHT step column for cardio + pin stacks; Test* cleared, Studio in Edit | lock free
 Holder: tutorial-audit OWNER: walk-in doors open + door sound, louder preloaded footsteps, locked Agency/desk prompts say when they unlock (AutoDoorClient, TitleFly, UnlockGateClient; ~15 min, Edit only) | Since: 2026-12-17 09:32 UTC | Status: DONE (saved v4368; Studio in Edit, Test* cleared), lock free
 Holder: body-ai-stages North Star figure + forearms/calves v18 + NPCs stay on machines + heads sunk in torso (owner; ~50 min) | Since: 2026-12-19 03:10 UTC | Status: DONE (saved v4365; Studio in Edit), lock free

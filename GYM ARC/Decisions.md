@@ -6660,3 +6660,4 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - Where: StarterPlayerScripts.ProgressClient (BarbellCaps, stripBarFrame), art growth_r6/make_barbell_caps_v2.py, rbxassetid://139108129043134. v4367.
 - Checked: Play on temp data, PC 47% and 0%, phone 844x390.
 - Don't: put the biggest plate outermost, run the fill under the plates, or go back to a 9-slice for the caps.
+- 19 Dec (owner pics of the North Star arm: 'i want the hand to be like the 2nd pics one' = the hand against a thick forearm end, not below a thin stub): stages 0.8 + 1.4 forearms (no fist regrowth, so v18 kept a thin tail: 42% of the length at 1.4) are now cut where the arm drops under 45% of its widest slice and stretched back (limbfix.py); v19 ids in bare_models.json; wrists 0.15 up on GS13-16/24-25 + mannequin. Saved v4375.
