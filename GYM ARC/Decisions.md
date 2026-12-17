@@ -6675,3 +6675,21 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - Don't: put the biggest plate outermost, run the fill under the plates, or go back to a 9-slice for the caps.
 - 19 Dec (owner pics of the North Star arm: 'i want the hand to be like the 2nd pics one' = the hand against a thick forearm end, not below a thin stub): stages 0.8 + 1.4 forearms (no fist regrowth, so v18 kept a thin tail: 42% of the length at 1.4) are now cut where the arm drops under 45% of its widest slice and stretched back (limbfix.py); v19 ids in bare_models.json; wrists 0.15 up on GS13-16/24-25 + mannequin. Saved v4375.
 - 19 Dec (owner: "some of the npc foot dont appear, that guy wobbles while deadlifting and his torso is not connected to his legs"): (1) deadlift wobble = bars.stance's leg-reach cap fell to ankle height just before the reach limit and switched off past it, so big bodies (deep hinge, short legs) dropped the hips ~1 stud for a frame twice a rep -> hips now kept within 95% reach first (largest frame jump 1.5 -> 0.05 studs); also BossIdleClient paused while an NPC is on a machine (OnMachine attr from MachineService.NpcEnter/Leave), an NPC's next rep waits for the one on screen, and the deadlift's bar-in-front offset blends instead of switching. Waist seam measured closed at the bottom (lower torso 0.40 tucked into upper torso). (2) missing feet = stage rigs GS20-25 had the foot 0.3-0.46 studs BEHIND the shin centre, same depth as the calf, so it was hidden; all GS6-25 feet (+ mannequin) now sit 18% of their length forward (toes 0.2-0.3 past the shin). Saved v4385.
+
+## 2026-12-17 - NPC pathfinding rebuilt (v4386)
+Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at the stair top or standing in a barbell).
+- New `ServerScriptService.Server.NpcPath` (vault copy `GYM ARC/Scripts/NpcPath.luau`), which GymGoerService now walks with:
+  - an agent sized from the body (radius 1.6-2.2, no jump or climb, 4-stud waypoints);
+  - 119 invisible "Equipment" PathfindingModifier boxes (`Workspace.NpcAvoid`, made at server start) so paths never go through machines;
+  - at most 2 path computations at a time;
+  - look-ahead waypoints (no stop-and-turn) and leg timeouts; a blocked path is planned again;
+  - NPCs give way to other NPCs and players, then step right;
+  - no stopping on a stair flight, and a failed walk finishes the flight;
+  - each NPC keeps its own lane on the stairs.
+- Spots and machines: a spot or a machine's step-off point that another NPC holds or a player stands on is skipped, so two NPCs never share one.
+- Bosses stay at HIS corner (BossCorners): idle facing the hall, his pose, short 3-7 stud walks, and lifts only on machines within 30 studs. There is no more pit or arena roaming.
+  - JAY CUTTER (Magnus) gets the free BarryWheelz corner.
+  - CHRIS BUMSTEED (Dante) has no corner and stays near his spawn.
+- Turning on the spot is a 0.3 s eased turn instead of a snap.
+- Backup: `ServerStorage.GymGoerService_Before17DecPath`. Patch script: `GYM ARC/Scripts/patch_npc_pathfinding_17Dec.luau`.
+- Play check (temporary data, 90 s): 0 NPC pairs closer than 2.2 studs, all 5 bosses at their corners, 0 GymGoer/NpcPath errors. Only one NPC on stairs, mid-walk on the 100-stud pit flight.
