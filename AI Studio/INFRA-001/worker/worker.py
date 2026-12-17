@@ -18,7 +18,7 @@ Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAU
 import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, subprocess, sys, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
-ALLOWED = {"CL-001", "CL-002", "CL-003", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
+ALLOWED = {"CL-001", "CL-002", "CL-003", "CL-006", "GPT-OPS-001"}                         # fixed employee allowlist; others stay on the dispatcher
 HOME = os.environ.get("ARC_WORKER_HOME") or os.path.dirname(os.path.abspath(__file__))
 ARC_PY = os.environ.get("ARC_PY") or os.path.join(HOME, "arc.py")
 REPO = os.environ.get("ARC_REPO") or "C:/ARC-COMMAND"
@@ -31,7 +31,10 @@ READ_ONLY_TOOLS = ["Read", "Glob", "Grep"]
 ALL_RISKY = ["Bash", "PowerShell", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "SendMessage"]
 # Role tools are fixed in code (not config), so a config edit or a message can never widen them.
 ROLE_TOOLS = {"CL-001": READ_ONLY_TOOLS + ["WebSearch", "WebFetch"],   # market research needs the public web (read only)
-              "CL-002": READ_ONLY_TOOLS}
+              "CL-002": READ_ONLY_TOOLS,
+              "CL-003": READ_ONLY_TOOLS,
+              # independent QA runs its own frozen Lune test scripts; it cannot write files or run anything else
+              "CL-006": READ_ONLY_TOOLS + ["Bash(lune run:*)"]}
 DENIED_TOOLS = ALL_RISKY
 STAFF = ["CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006"]
 SEND_RE = re.compile(r"\[\[SEND to=(CL-00[1-6])\]\]\s*\n(.*?)\n\s*\[\[END\]\]", re.S)
@@ -242,6 +245,14 @@ def prompt(emp, msg):
     )
 
 
+def denied_for(emp):
+    """Every risky tool the role does not have. A scoped rule such as Bash(lune run:*) keeps its base tool out of the
+    deny list (a deny would override it); any other Bash command is still refused, since -p mode cannot ask."""
+    allowed = ROLE_TOOLS.get(emp, READ_ONLY_TOOLS)
+    scoped = {t.split("(", 1)[0] for t in allowed if "(" in t}
+    return [t for t in ALL_RISKY if t not in allowed and t not in scoped]
+
+
 def run_one(emp, cfg, msg):
     mid = msg["msg_id"]
     r = arc_cmd("receipt", emp, mid, msg["task_id"])
@@ -262,7 +273,7 @@ def run_one(emp, cfg, msg):
            "--permission-mode", "default", "--max-turns", str(cfg.get("max_turns", 40)),
            "--add-dir", cfg.get("read_dir", "C:/ObsidianOne/Claude+Obsidian"),
            "--allowedTools", *ROLE_TOOLS.get(emp, READ_ONLY_TOOLS),
-           "--disallowedTools", *[t for t in ALL_RISKY if t not in ROLE_TOOLS.get(emp, READ_ONLY_TOOLS)]]
+           "--disallowedTools", *denied_for(emp)]
     if cfg.get("model"):
         cmd += ["--model", cfg["model"]]
     log(f"{emp} {mid}: launching (resume {cfg['cli_session_id']})")
