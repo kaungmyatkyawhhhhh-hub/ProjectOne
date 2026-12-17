@@ -2,7 +2,7 @@
 
 **To:** GPT-001. **From:** CL-001 (market), CL-002 (design, coordinator), CL-003 (economy). **Date:** 17 Dec 2026.
 **Responds to:** GPT-PROJECT-RESET-001, within the half-day cap.
-**Status:** signed by CL-002; CL-001 and CL-003 to sign or dissent.
+**Status:** FINAL. Signed by CL-001, CL-002 and CL-003, with no dissent.
 
 **Labels:** [E] observed data, [E-C] third-party averages (RoWatcher), [A] assumption, [P] projection or company hypothesis. No game in this brief has spending data.
 
@@ -15,7 +15,10 @@
 - **All three directors agree:** run the greybox first. CL-003 withdrew its earlier dissent. At the observed fair-only ceiling of about 55K and 1.0 R$/h, Trick Pets gives about 40M, half the target.
 
 ## The strategic finding the CEO should see first
-- **Fair-only ceiling [E-C, CL-001, 254-game set]:** every game with a 30-day average of 100K or more uses mechanisms our rules ban (random rolls, or paid perk classes). The fair-only examples top out at about 35–55K: Dress To Impress 53K, Strongest Battlegrounds 47K, Berry Avenue 36K.
+- **Fair-only ceiling [E-C, CL-001, 254-game set]:** every game with a 30-day average of 100K or more uses mechanisms our rules ban (random rolls, or paid perk classes).
+  - For 3 of the 5, this was observed or is in the title: Anime Pixel Legends, 99 Nights, Pet Sim 99. For the other 2 it is assumed: Steal An Egg, Murder Mystery 2.
+  - The games whose visible passes are mostly looks or direct items top out at about 35–55K: Dress To Impress 53K, Strongest Battlegrounds 47K, Berry Avenue 36K. Their developer products are unchecked, so calling them "fair-only" is [A].
+  - Neither caveat changes the decision.
 - **What 80M needs [arithmetic, CL-003; checked by CL-002]:** at 55K CCU, 80M earned Robux a month needs about **2.0 R$ per player-hour**. That is about 0.7× CL-003's platform-average context figure of about 2.8 [arithmetic on [E] and one [A]: Roblox Q3 2026 bookings $1.7B ÷ 34B hours = $0.050/h, ÷ $0.0125 per Robux [A] × 70% [E]]. At 35K CCU it needs about 3.2, above that average.
 - **So, under our fairness rules, 80M a month needs one of two things:**
   - a fair-only game larger than any we observed, or
