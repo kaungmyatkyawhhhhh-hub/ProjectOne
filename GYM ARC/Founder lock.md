@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern / URGENT GrowthFX crash fix, 3-min slot (Replan OK; owner stuck with no HUD after a Growth Spurt) | Since: 2026-12-18 06:36 UTC | Status: WORKING
+Holder: gui-modern / URGENT GrowthFX crash fix, 3-min slot (Replan OK; owner stuck with no HUD after a Growth Spurt) | Since: 2026-12-18 06:36 UTC | Status: DONE (GrowthFX `tween` defined before use; saved v4327; Studio in Edit) | lock free for the next line
 Holder: tutorial-audit URGENT owner stuck (GrowthFX:69 nil tween killed the Growth Spurt mid-way: HUD hidden, body outlined; fix + failsafe; ~20 min) | Since: 2026-12-17 06:36 UTC | Status: WORKING
 Holder: body-ai-stages forearm flaps (owner screenshot: big gold body's hand messed up; LowerArm meshes rebuilt + re-uploaded, BodyStagesR15 swap; Play check; ~60 min, Studio only at the end) | Since: 2026-12-18 23:20 UTC | Status: WORKING
 Holder: body-ai-stages scale owner check (planner: find what resets live player scale; one owner Body.DrawScale; live 5'0 = 5.16 after 30 s + respawn; screenshot-only Play; ~20 min) | Since: 2026-12-18 22:50 UTC | Status: DONE (no change needed, v4325), lock free
