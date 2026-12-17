@@ -1,3 +1,4 @@
+- 18 Dec, v4358 (owner): walk-in is 10 s (longer strides, blur only on the fastest turns). Not Play-tested.
 - 18 Dec, v4349 (owner): walk-in looks down, then up and around the hall; footsteps; motion blur on turns + handheld drift; menu music starts at the title logo / Skip. Not Play-tested.
 - 18 Dec, v4347 (owner: no walk-in on join): every join walks into the gym, new players too (then straight in at the hall). Not Play-tested.
 - 18 Dec, v4332 (stuck-player nets): PLAY can't leave a player stuck (8 s force-on of camera, controls, HUD); PromptGate re-entrancy loop guarded; READY! waits until the HUD is ready and the cover after PLAY is ~0.4 s shorter. Not Play-tested.
