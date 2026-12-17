@@ -18,13 +18,14 @@ Commands (all print one JSON object on stdout):
 Environment: ARC_REPO = path of the local clone (required), ARC_NO_PUSH=1 for offline tests,
 ARC_NOW = ISO time override for tests, ARC_ACK_TIMEOUT_H (default 2).
 """
-import json, os, re, subprocess, sys, time, hashlib
+import json, os, re, subprocess, sys, time, hashlib, hmac
 from datetime import datetime, timezone, timedelta
 
 EMPLOYEES = ["CL-001", "CL-002", "CL-003", "CL-004", "CL-005", "CL-006"]
 MSG_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$")
 TASK_ID = MSG_ID
 SECRET = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,})")
+SENDERS = set(EMPLOYEES) | {"CEO"}                  # besides GPT-001: only via `arc.py post`, signed locally
 REPLY_KINDS = {"ack", "report", "duplicate", "blocked", "question"}
 RETRYABLE = {"unreachable", "failed"}          # definite non-delivery only
 MAX_BODY = 20000
@@ -94,8 +95,8 @@ def sync():
     git("rebase", "--quiet", f"origin/{branch}")
 
 
-def commit(msg, actor):
-    own = [d for d in ("outbox", "receipts", "ledger", "status") if os.path.isdir(os.path.join(REPO, d))]
+def commit(msg, actor, extra=()):
+    own = [d for d in ("outbox", "receipts", "ledger", "status") if os.path.isdir(os.path.join(REPO, d))] + list(extra)
     if not own:
         return
     git("add", "-A", "--", *own)
@@ -125,6 +126,29 @@ def append_jsonl(rec, *p):
         h.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def post_key():
+    f = os.environ.get("ARC_POST_KEY") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "post.key")
+    try:
+        k = open(f, "rb").read().strip()
+        return k if len(k) >= 32 else None
+    except OSError:
+        return None
+
+
+def signature(h, body):
+    k = post_key()
+    if not k:
+        return None
+    m = "\n".join([h.get("from", ""), h.get("to", ""), h.get("msg_id", ""), h.get("task_id", ""),
+                   h.get("needs_ceo", "false"), hashlib.sha256(body.encode("utf-8")).hexdigest()])
+    return hmac.new(k, m.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def sig_ok(h, body):
+    want = signature(h, body)
+    return bool(want and h.get("sig") and hmac.compare_digest(want, h["sig"]))
+
+
 def parse(file):
     raw = open(file, "rb").read()
     text = raw.decode("utf-8")
@@ -149,7 +173,10 @@ def validate(rel, h, body):
     if not MSG_ID.match(h.get("msg_id", "")):
         return "missing or invalid msg_id"
     if h.get("from") != "GPT-001":
-        return "from must be GPT-001"
+        if h.get("from") not in SENDERS:
+            return "unknown sender"
+        if not sig_ok(h, body):                      # CEO / staff messages must carry this PC's signature
+            return "unsigned or badly signed message from " + str(h.get("from"))
     if h.get("to") != folder:
         return "to does not match folder"
     if "task_id" in h and h["task_id"] and not TASK_ID.match(h["task_id"]):
@@ -343,6 +370,38 @@ def cmd_reply(cl, msg_id, kind, file):
     out({"ok": True, "file": os.path.relpath(dest, REPO).replace("\\", "/")})
 
 
+def cmd_post(sender, to, msg_id, file, task_id=""):
+    """Write a signed inbox message from the CEO (website relay) or an employee (worker-run staff).
+    The sender is fixed by the caller (the worker / relay), never taken from message text."""
+    if sender not in SENDERS or to not in EMPLOYEES + ["ALL"] or not MSG_ID.match(msg_id) or (task_id and not TASK_ID.match(task_id)):
+        out({"error": "bad arguments"}, 2)
+    if sender == to:
+        out({"error": "cannot message yourself"}, 2)
+    if not post_key():
+        out({"error": "no signing key (post.key) on this PC"}, 6)
+    body = open(file, encoding="utf-8").read().strip()
+    if not body or len(body) > MAX_BODY or SECRET.search(body):
+        out({"error": "refused: empty, oversized or secret-like body"}, 6)
+    with Lock():
+        sync()
+        msgs, _ = inbox_messages()
+        if any(m["h"].get("msg_id") == msg_id for m in msgs):
+            out({"result": "DUPLICATE"})               # idempotent: the same message is never posted twice
+        h = {"msg_id": msg_id, "from": sender, "to": to, "needs_ceo": "false"}
+        if task_id:
+            h["task_id"] = task_id
+        h["sig"] = signature(h, body)
+        dest = path("inbox", to, f"{msg_id}.md")
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w", encoding="utf-8", newline="\n") as f:
+            f.write("".join(f"{k}: {v}\n" for k, v in h.items()) + "---\n" + body + "\n")
+        err = validate(os.path.relpath(dest, REPO).replace("\\", "/"), *parse(dest)[:2])
+        if err:
+            os.remove(dest); out({"error": f"refused: {err}"}, 6)
+        commit(f"{sender}: post {msg_id} -> {to}", sender, extra=[os.path.relpath(dest, REPO)])
+    out({"result": "POSTED", "file": f"inbox/{to}/{msg_id}.md"})
+
+
 def cmd_status(cl, live, state):
     if cl not in EMPLOYEES or live not in ("true", "false") or not re.match(r"^[a-z_]{2,20}$", state):
         out({"error": "bad arguments"}, 2)
@@ -373,6 +432,7 @@ def main(a):
         if c == "receipt" and len(a) in (3, 4): cmd_receipt(a[1], a[2], a[3] if len(a) == 4 else "")
         if c == "reply" and len(a) == 5: cmd_reply(*a[1:])
         if c == "status" and len(a) == 4: cmd_status(*a[1:])
+        if c == "post" and len(a) in (5, 6): cmd_post(*a[1:])
     except RuntimeError as e:
         out({"error": str(e)}, 7)
     out({"error": "usage: see the docstring"}, 2)

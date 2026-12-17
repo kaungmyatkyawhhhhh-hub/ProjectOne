@@ -2,11 +2,17 @@
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
 const O = 'https://kaungmyatkyawhhhhh-hub.github.io', EVIL = 'https://evil.example';
+const KEY = 'r'.repeat(64);
 const PW = 'correct horse battery staple test', TOK = 'github_pat_TESTONLY_not_real';
-const env = { DASHBOARD_PASSWORD: PW, PRIVATE_REPO_TOKEN: TOK };
-const gh = [];
+const env = { DASHBOARD_PASSWORD: PW, PRIVATE_REPO_TOKEN: TOK, CEO_RELAY_KEY: KEY };
+const gh = [], puts = new Map();
+import fs from 'node:fs';
 globalThis.fetch = async (url, init) => {
   gh.push({ url: String(url), auth: init && init.headers && init.headers.authorization });
+  if (init && init.method === 'PUT' && /\/contents\/ceo\/[0-9a-f-]{36}\.json$/.test(String(url))) {
+    const id = String(url).split('/').pop().replace('.json', ''); const dup = puts.has(id); puts.set(id, JSON.parse(init.body));
+    return new Response('{}', { status: dup ? 422 : 201 });
+  }
   if (String(url).includes('/contents/ai.json?ref=data')) return new Response('{"sessions":[]}', { status: 200 });
   if (String(url).includes('/contents/shots/0123456789abcdef.jpg')) return new Response(new Uint8Array([255, 216, 255]), { status: 200 });
   return new Response('nf', { status: 404 });
@@ -87,5 +93,31 @@ await t('changing the password signs everyone out', async () => {
 await t('private responses are sandboxed and not sniffable', async () => {
   const r = await req('/private/ai.json', { token: (await (await login(PW, { ip: '7.7.7.7' })).json()).token });
   assert.match(r.headers.get('content-security-policy'), /default-src 'none'; sandbox/); assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+});
+const send = (tok, body, o = {}) => req('/ceo/send', { method: 'POST', token: tok, body, ...o });
+const uuid = () => crypto.randomUUID();
+await t('CEO send: needs a session, the relay key, and this origin', async () => {
+  assert.equal((await send(null, { client_id: uuid(), to: 'CL-001', body: 'x' })).status, 401);
+  const tk = (await (await login(PW, { ip: '8.8.8.8' })).json()).token;
+  const r = await worker.fetch(new Request('https://w.example/ceo/send', { method: 'POST', headers: { origin: O, authorization: `Bearer ${tk}`, 'content-type': 'application/json' }, body: JSON.stringify({ client_id: uuid(), to: 'CL-001', body: 'x' }) }), { ...env, CEO_RELAY_KEY: '' });
+  assert.equal(r.status, 503);
+  assert.equal((await send(tk, { client_id: uuid(), to: 'CL-001', body: 'x' }, { origin: EVIL })).status, 403);
+});
+await t('CEO send: create-only write, signed record, same id twice = duplicate (no second message)', async () => {
+  const tk = (await (await login(PW, { ip: '9.9.9.9' })).json()).token;
+  const id = uuid(), msg = { client_id: id, to: 'CL-003', kind: 'task', subject: 'Price check\nInjected: header', body: 'Review the shop prices. <script>x</script>' };
+  const a = await (await send(tk, msg)).json(); assert.equal(a.status, 'queued'); assert.match(a.msg_id, /^CEO-\d{8}-[0-9a-f]{8}$/);
+  const put = puts.get(id); assert.equal(put.branch, 'ceo'); assert.equal(put.sha, undefined, 'never overwrites');
+  const rec = JSON.parse(Buffer.from(put.content, 'base64').toString('utf8'));
+  assert.equal(rec.subject.includes('\n'), false); assert.ok(rec.sig && rec.to === 'CL-003' && rec.kind === 'task');
+  fs.writeFileSync('ceo_record_fixture.json', JSON.stringify({ key: KEY, rec }));
+  const b = await (await send(tk, msg)).json(); assert.equal(b.status, 'duplicate'); assert.equal(b.msg_id, a.msg_id);
+});
+await t('CEO send: validation (one owner per task, sizes, ids)', async () => {
+  const tk = (await (await login(PW, { ip: '10.0.0.1' })).json()).token;
+  for (const bad of [{ to: 'ALL', kind: 'task', body: 'x' }, { to: 'CL-009', body: 'x' }, { to: 'GPT-001', body: 'x' }, { to: 'CL-001', body: '' }, { to: 'CL-001', body: 'x'.repeat(8001) }])
+    assert.equal((await send(tk, { client_id: uuid(), ...bad })).status, 400, JSON.stringify(bad).slice(0, 60));
+  assert.equal((await send(tk, { client_id: '../../x', to: 'CL-001', body: 'x' })).status, 400);
+  assert.equal((await send(tk, { client_id: uuid(), to: 'ALL', kind: 'message', body: 'hello all' })).status, 200);
 });
 console.log(`\n${n} worker security tests passed`);
