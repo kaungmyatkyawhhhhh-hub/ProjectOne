@@ -1,0 +1,102 @@
+[PASS] unit           Crane starts at x=-14, v=0, theta=0, L=11 -> x=-14 v=0 theta=0 L=11
+[PASS] unit           setTarget clamps to [-14, 28] -> 28 and -14
+[PASS] unit           trolley reaches target exactly and stops -> arrived in 156 frames (2.600 s)
+[PASS] unit           trolley speed never exceeds 12; reaches 12 on a long move -> max v = 12
+[PASS] unit           trolley acceleration is 20 (a_t record) -> a_t = 20
+[PASS] unit           a_t is (v_new - v_old)/dt every step, snap step included -> a_t matches v differences; stop step recorded
+[PASS] unit           retargeting while moving brakes and turns around without error -> ok
+[PASS] unit           pendulum: accelerating +X swings the container back (theta < 0), braking forward -> theta after 0.5 s = -0.172
+[PASS] unit           pendulum clamp: |theta| <= 0.6 always, outward thetaDot zeroed -> max |theta| seen = 0.2633
+[PASS] unit           clamp rule on a forced state: theta=0.6 with outward thetaDot -> thetaDot 0; inward kept -> clamped steps had no outward velocity
+[PASS] unit           setLength carries theta and thetaDot over unchanged -> carried
+[PASS] unit           setSwingEnabled(false): theta and thetaDot are 0 every step -> always 0
+[PASS] unit           containerCFrame centre = (x + L sin th, 40 - L cos th, 0) -> ok
+[PASS] unit           crane is deterministic: identical runs give identical state -> identical
+[PASS] unit           ship starts level; reset clears M and roll -> reset
+[PASS] unit           balance M = sum of column weights (-2,-1,0,+1,+2) -> -2,-3,-3,-2,0
+[PASS] unit           roll settles to -2.5 degrees per M -> ok
+[PASS] unit           spring overshoot for a 2.5 degree step is about 25% -> peak 3.093 deg, ratio 1.237
+[PASS] unit           bob is +/-0.15 at 0.25 Hz -> max 0.1500 at 1.00 s
+[PASS] unit           warning wobble +/-0.5 deg at 1 Hz only while |M| is 3..4 -> wobble span 1.0 deg at M=3,4
+[PASS] unit           shipCF follows the pose formula -> ok
+[PASS] unit           slotCF = shipCF * (6.5(col-1), 8+4(tier-1), 0), live -> ok
+[PASS] unit           ship is deterministic -> identical
+[PASS] unit           drop timing: phase 1 is 9 steps, total T = sqrt(2 s0 / 120) -> 45 steps (0.750 s)
+[PASS] unit           drop phase 1 keeps world Y constant and moves toward the slot line -> ok
+[PASS] unit           drop ends exactly on the live SlotCF and stays there -> exact
+[PASS] unit           drop never goes below the slot and never has NaN -> ok (including a start at/below the slot)
+[PASS] AT1            same scripted input log twice -> identical drop columns (and landings) -> 26 drops, 41 refused, columns 13322215333435115212544422
+[PASS] AT9/18         targeting boundaries at M = -4 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting boundaries at M = +0 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting boundaries at M = +4 -> nil/1/2/4/nil
+[PASS] AT9/18         targeting is exact at every column edge (-3.25 + 6.5k) -> edges ok
+[PASS] AT9/18         theta 0.25 -> col 3, theta 0.35 -> col 4 over x = 13 (formula with the Crane's L) -> 3 and 4 (state not forced: the API has no theta setter)
+[PASS] AT9/18         while the real crane swings, the container column equals the formula on every frame -> 813 frames where the container's column differed from the trolley's
+[PASS] AT9/18         landed CFrame = live SlotCF within 0.01 (moving, tilted, bobbing hull) -> worst landing error 0.00e+00 studs
+[PASS] AT17           M = +2: col 5 tier 1 slot is lower than col 1 -> col 5 y=6.997, col 1 y=9.263
+[PASS] AT17           M = +5 topple: rolls clockwise to exactly -18 deg at 0.6 s and holds; M = -5 counter-clockwise to +18 -> -18 deg for M=+5, +18 deg for M=-5, exact at 0.6 s and held
+[PASS] AT28           swing period, rope loaded -> peak-to-peak 3.1039 s, zero-crossing 3.1037 s (3 peaks); free decay after a trolley move
+[PASS] AT28           swing period, rope empty -> peak-to-peak 2.7259 s, zero-crossing 2.7256 s (3 peaks); free decay after a trolley move
+[PASS] AT29           SwingEnabled = false: theta stays 0, shifted drops = 0, trolley timing identical -> off: 20 drops, 0 shifted, max |theta| 0, trolley path identical over 9000 frames; on: 20 drops, 8 shifted
+[PASS] AT31           envelope sweep: carried-container clearance over the worst stack >= 2.0 -> real-dynamics clearance 2.0316 = lowest carried corner 26.902 (theta -0.131) - stack top 24.871 (M=-4 col 5, bob phase 11, wobble phase 0; 1088 runs); spec analytic envelope clearance 2.0248 (stack top 24.877). Margin over 2.0: 0.0316 / 0.0248
+[PASS] AT37           container roll leans toward the rope (theta > 0 -> up-vector X < 0) -> 844 frames theta>0, 850 frames theta<0, all correct
+[PASS] M1.1           easeToRest: theta follows theta0 * (1 - t/0.2) linearly, thetaDot = -theta0/0.2 -> theta0 -0.0793 -> linear over 12 steps
+[PASS] M1.1           easeToRest: exactly theta = thetaDot = 0 and easing false at the end (0.2 s) -> 0, 0, false
+[PASS] M1.1           easeToRest: theta approaches 0 monotonically -> monotone
+[PASS] M1.1           easeToRest: the pendulum is frozen (no physics) and the trolley keeps moving -> trolley x -12.83 -> -12.05 during the ease
+[PASS] M1.1           easeToRest: after the ease the pendulum is live again from 0 -> swing resumed
+[PASS] M1.1           easeToRest: from theta = 0 it completes in 12 steps; calling it twice does not restart -> ok
+[PASS] M1.1           easeToRest keeps the rope-length carry and the swing switch -> ok
+[PASS] M2/D1          easeToRest: swing switched OFF during the ease keeps theta at 0; the ease still ends at step 12 -> 0 on all remaining steps; easing ended at step 12
+[PASS] M1.1           topple: linear from the current roll to -sign(M)*18 deg over 0.6 s, then holds -> from -12.500 deg to -18 deg
+[PASS] M1.1           topple: spring, wobble and later landings do not move it; reset() frees it -> held, then reset frees it
+[PASS] M1.1           topple: bob continues; M < 0 goes to +18; M = 0 target is level -> ok
+[PASS] M1.1           rockUnsafe: adds 4 deg * sin(2 pi t/0.75) for 1.5 s, then 0 (M = 3 (wobble on)) -> peaks +3.998 / -3.998 deg; returns to the spring roll after 1.5 s
+[PASS] M1.1           rockUnsafe: adds 4 deg * sin(2 pi t/0.75) for 1.5 s, then 0 (M = 4 (wobble on)) -> peaks +3.998 / -3.998 deg; returns to the spring roll after 1.5 s
+[PASS] M1.1           rockUnsafe: adds 4 deg * sin(2 pi t/0.75) for 1.5 s, then 0 (M = 0) -> peaks +3.998 / -3.998 deg; returns to the spring roll after 1.5 s
+[PASS] M1.1           rockUnsafe: two full rocks (zero crossings at 0.375 s steps), restart, reset cancels -> ok
+[PASS] M1.1           rockUnsafe: bob and slot positions stay finite; the ship returns to level geometry -> identical after the rock
+[PASS] AT35a          formulas on a known frame list: 99 x 20 ms + 1 x 100 ms -> avg 48.08, 1%-low 10.00
+[PASS] AT35a          1%-low is the MEAN of the slowest ceil(1%) frames, not the slowest frame -> 1%-low 10.000 (slowest-frame value would be 6.667)
+[PASS] AT35a          the same list through the live path: warm-up frames are not measured -> 100 measured frames after the 10 s warm-up
+[PASS] AT35b          a 300 ms stall with no focus loss is counted -> stall counted; suspended 0 s, focus losses 0
+[PASS] AT35           focus loss: frames between release and regain are excluded and counted as suspended -> (the phone half, AT35c, is NOT RUN)
+[PASS] AT35           percentiles are nearest-rank; the 8 bins hold every measured frame -> p50/p95/p99 = 50/95/99; bins 16 8 9 16 17 33 1 0
+[PASS] AT35           memory max is kept per group and ignored during warm-up -> all 300 MB, play 250 MB
+[PASS] unit           Session: segment table, modes from the setup order, clocks in whole steps -> ok
+[PASS] unit           Session: setOutcome is write-once; finalize gives every open record abandoned/sessionEnd -> completed kept; cutoff kept; open -> sessionEnd; 1 write each
+[PASS] AT10/unit      Machine: setup fields, START and the first ship -> ok
+[PASS] unit           Machine timings: ship in 2.0 s, grab = ease 0.2 + down 0.6 + up 0.4, settle 0.15 s -> NEW_SHIP 120 steps, GRABBING 73 steps
+[PASS] unit           Machine: hoist goes down to y 8 then up to y 29 linearly; the length is 8.7 until attach -> min y = 8; L 8.7 down, 11 up
+[PASS] AT4            a full column is refused: the container stays hooked, no state change -> 5th drop in a full column and a drop over the quay both refused
+[PASS] AT5            balance M values 2, 4, 6 in column 5; |M| >= 5 topples to exactly -18 deg and holds -> M 2, 4, 6 -> TOPPLE -> roll -18 deg held -> FAIL_PANEL
+[PASS] AT5            M = -6 (column 1) topples the other way: +18 deg -> +18 deg
+[PASS] AT5            the topple threshold is exactly |M| = 5 (columns 5, 5, 4: M = 2, 4, 5) -> M=2 CARRYING, M=4 CARRYING, M=5 TOPPLE
+[PASS] unit           Machine: the container is detached (L = 8.7) at DROP and attached (L = 11) at the end of the next hoist -> 8.7 at DROP, 11 at the end of the hoist
+[PASS] AT6            unsafe sail: all placed with |M| >= 3 -> UNSAFE (rocks twice) -> FAIL_PANEL, no outcome -> UNSAFE, rocking, FAIL_PANEL after 1.5 s
+[PASS] AT6            |M| = 2 with all placed sails: outcome completed is written on entry to SAIL -> SAIL -> SEGMENT_END -> TRANSITION
+[PASS] AT10           Retry: empty ship, M = 0, same N, attempt + 1, trolley at -14 with v = 0 and theta = 0; no Next-ship icon -> empty ship, attempt 2, then completed
+[PASS] AT1            the same scripted input log run twice through the Machine gives identical drop columns -> D2.1 R R D1.1 R R D2.2 R R R R R R R R D2.3 R D3.1 R R D1.1 D2.1 R D2.2 R R R D2.1 R R R D1.1 R R D1.2 R R R R D1.1 R R R R D2.1 D1.2 R R R R R D1.1
+[PASS] AT9/18         targeting through the Machine in rigid mode: 3.2499 -> col 1, 3.25 -> col 2, 16.5 -> col 4, -3.26 refused; landed CFrame = live SlotCF within 0.01 -> cols 1, 2, 4 and one refusal; worst landing error 0.00e+00 studs (limit 0.01). gx 29.25 is unreachable: the trolley clamps at 28 (module level: M1)
+[PASS] AT29           through the Machine: Swing and Rigid trolleys move identically; Rigid keeps theta = 0 and has 0 shifted drops; a swing control shows a shifted drop -> trolley x identical over 600 steps; theta swing 0.311 / rigid 0; rigid shifted 0, swing control shifted 1
+[PASS] AT30           static search: none of the banned services and no Remote* in src/ -> 8 files scanned, 0 hits (scanner self-tested on all 7 words)
+[PASS] AT33           walker: every input in every observable state; only the §6-permitted pairs change anything -> 160 (state, input) pairs: 147 rejected without any change, 14 accepted
+[PASS] AT33           walker: invalid arguments of permitted inputs are ignored -> ok
+[PASS] AT34           moderator end and app close injected in every state: exactly one outcome per ship, completed ships unchanged, no second write -> 62 injections, 120 ship records checked: one outcome and one write each
+[PASS] AT34           cutoff injected in every play state (tutorial and condition): the open ship is abandoned/cutoff, completed ships stay completed, no second write -> 22 cutoffs; the 5 states with the play clock stopped (TRANSITION, QUESTIONNAIRE, FINAL_QUESTION, SESSION_END, MOD_SETUP) have no cutoff and are covered by the first case
+[PASS] AT39           the tutorial abandons at exactly 2:00 (not at 1:59.98), a condition ship at exactly 6:00 (5:00 + 1:00 grace) -> tutorial cutoff at step 7200, condition cutoff at step 21600
+[PASS] AT39           no NEW_SHIP at or after the limit from any path (AWAIT_NEXT, CHOICE, door pick); one step before the limit it is allowed -> AWAIT_NEXT, CHOICE and door pick each checked at limit - 1 and at the limit
+[PASS] AT39           free choice: door-screen time counts toward the 4:00; cutoff at 5:00 -> ok
+[PASS] AT39           whole session <= 22:00: a tester who does nothing takes exactly the hard maximum -> 79200 steps = 1320.0 s; 3 ships all abandoned
+[PASS] AT38           Recorder: first-8 / last-8 boundaries, the 16-drop rule, and the tutorial staying out of the sequence -> 15: none; 16: 1/1; 20: 2/2
+[PASS] AT38           scripted full session: every summary field equals a count from an independent event log (incl. first-8 / last-8, ratings, frame statistics) -> 68863 steps (1147.7 s); swing drops 48 (first 8 shifted 1, last 8 2); frames all 68155 / play 61972
+[PASS] AT33           every §7/§8 transition was reached by the tests above -> 51 transitions, all reached
+[NOT RUN] AT12/16/27/40  Phone layouts, DROP safe area, hotspot -> not in M1/M2 scope: M3 (Studio Device Simulator)
+[NOT RUN] AT17 (Studio)  Topple direction seen on screen -> not in M1/M2 scope: M3 (Studio)
+[NOT RUN] AT32           2,000-drop collision bot (GetPartsInPart) -> not in M1/M2 scope: M3 (Studio)
+[NOT RUN] AT35c          Backgrounding on a phone -> not in M1/M2 scope: M4 (phone)
+[NOT RUN] AT41           Tap lands within 0.3 studs of the column -> not in M1/M2 scope: M3 (Device Simulator) + M4 (phone)
+[NOT RUN] AT42           CHOICE screen meets C4 -> not in M1/M2 scope: M4 (phone)
+[NOT RUN] C4             Phone performance, graphics level 1 -> not in M1/M2 scope: M4 (owner phone)
+
+93 passed, 0 failed, 7 not run (20.12 s)

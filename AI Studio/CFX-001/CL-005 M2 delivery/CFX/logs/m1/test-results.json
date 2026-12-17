@@ -1,0 +1,401 @@
+[
+  {
+    "actual": "x=-14 v=0 theta=0 L=11",
+    "expected": "initial state per API",
+    "id": "unit",
+    "name": "Crane starts at x=-14, v=0, theta=0, L=11",
+    "status": "PASS"
+  },
+  {
+    "actual": "28 and -14",
+    "expected": "-100 -> -14, 100 -> 28",
+    "id": "unit",
+    "name": "setTarget clamps to [-14, 28]",
+    "status": "PASS"
+  },
+  {
+    "actual": "arrived in 156 frames (2.600 s)",
+    "expected": "x == target, v == 0 (snap)",
+    "id": "unit",
+    "name": "trolley reaches target exactly and stops",
+    "status": "PASS"
+  },
+  {
+    "actual": "max v = 12",
+    "expected": "max |v| == 12",
+    "id": "unit",
+    "name": "trolley speed never exceeds 12; reaches 12 on a long move",
+    "status": "PASS"
+  },
+  {
+    "actual": "a_t = 20",
+    "expected": "a_t == 20 while accelerating",
+    "id": "unit",
+    "name": "trolley acceleration is 20 (a_t record)",
+    "status": "PASS"
+  },
+  {
+    "actual": "a_t matches v differences; stop step recorded",
+    "expected": "recomputed from v history on a full move",
+    "id": "unit",
+    "name": "a_t is (v_new - v_old)/dt every step, snap step included",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "ends exactly on the new target",
+    "id": "unit",
+    "name": "retargeting while moving brakes and turns around without error",
+    "status": "PASS"
+  },
+  {
+    "actual": "theta after 0.5 s = -0.172",
+    "expected": "theta < 0 early in a +X move",
+    "id": "unit",
+    "name": "pendulum: accelerating +X swings the container back (theta < 0), braking forward",
+    "status": "PASS"
+  },
+  {
+    "actual": "max |theta| seen = 0.2633",
+    "expected": "sweep of hard moves never exceeds 0.6",
+    "id": "unit",
+    "name": "pendulum clamp: |theta| <= 0.6 always, outward thetaDot zeroed",
+    "status": "PASS"
+  },
+  {
+    "actual": "clamped steps had no outward velocity",
+    "expected": "inelastic stop",
+    "id": "unit",
+    "name": "clamp rule on a forced state: theta=0.6 with outward thetaDot -> thetaDot 0; inward kept",
+    "status": "PASS"
+  },
+  {
+    "actual": "carried",
+    "expected": "theta, thetaDot identical before/after",
+    "id": "unit",
+    "name": "setLength carries theta and thetaDot over unchanged",
+    "status": "PASS"
+  },
+  {
+    "actual": "always 0",
+    "expected": "0 on all steps of a violent move",
+    "id": "unit",
+    "name": "setSwingEnabled(false): theta and thetaDot are 0 every step",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "matches the formula on every step of a move",
+    "id": "unit",
+    "name": "containerCFrame centre = (x + L sin th, 40 - L cos th, 0)",
+    "status": "PASS"
+  },
+  {
+    "actual": "identical",
+    "expected": "same bits twice",
+    "id": "unit",
+    "name": "crane is deterministic: identical runs give identical state",
+    "status": "PASS"
+  },
+  {
+    "actual": "reset",
+    "expected": "M=0, roll=0",
+    "id": "unit",
+    "name": "ship starts level; reset clears M and roll",
+    "status": "PASS"
+  },
+  {
+    "actual": "-2,-3,-3,-2,0",
+    "expected": "landings 1,2,3,4,5 -> -2,-3,-3,-2,0",
+    "id": "unit",
+    "name": "balance M = sum of column weights (-2,-1,0,+1,+2)",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "M=+4 -> -10 deg, M=-3 -> +7.5 deg",
+    "id": "unit",
+    "name": "roll settles to -2.5 degrees per M",
+    "status": "PASS"
+  },
+  {
+    "actual": "peak 3.093 deg, ratio 1.237",
+    "expected": "peak/step in 1.20..1.30",
+    "id": "unit",
+    "name": "spring overshoot for a 2.5 degree step is about 25%",
+    "status": "PASS"
+  },
+  {
+    "actual": "max 0.1500 at 1.00 s",
+    "expected": "max |bobY| = 0.15, first peak at 1 s (quarter of the 4 s period)",
+    "id": "unit",
+    "name": "bob is +/-0.15 at 0.25 Hz",
+    "status": "PASS"
+  },
+  {
+    "actual": "wobble span 1.0 deg at M=3,4",
+    "expected": "no wobble at M=2 or M>=5; wobble at M=3",
+    "id": "unit",
+    "name": "warning wobble +/-0.5 deg at 1 Hz only while |M| is 3..4",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "shipCF equals O*pivot*Rz(roll)*pivot^-1*bob",
+    "id": "unit",
+    "name": "shipCF follows the pose formula",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "level ship: col 3 tier 2 at (13, 12, 0)",
+    "id": "unit",
+    "name": "slotCF = shipCF * (6.5(col-1), 8+4(tier-1), 0), live",
+    "status": "PASS"
+  },
+  {
+    "actual": "identical",
+    "expected": "same state twice",
+    "id": "unit",
+    "name": "ship is deterministic",
+    "status": "PASS"
+  },
+  {
+    "actual": "45 steps (0.750 s)",
+    "expected": "done at 9 + ceil(T*60) steps",
+    "id": "unit",
+    "name": "drop timing: phase 1 is 9 steps, total T = sqrt(2 s0 / 120)",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok",
+    "expected": "Y == start Y for all 9 steps (level ship)",
+    "id": "unit",
+    "name": "drop phase 1 keeps world Y constant and moves toward the slot line",
+    "status": "PASS"
+  },
+  {
+    "actual": "exact",
+    "expected": "done=true, CF == slotCF, later steps unchanged",
+    "id": "unit",
+    "name": "drop ends exactly on the live SlotCF and stays there",
+    "status": "PASS"
+  },
+  {
+    "actual": "ok (including a start at/below the slot)",
+    "expected": "s >= 0 always, finite values",
+    "id": "unit",
+    "name": "drop never goes below the slot and never has NaN",
+    "status": "PASS"
+  },
+  {
+    "actual": "26 drops, 41 refused, columns 13322215333435115212544422",
+    "expected": "two runs equal field by field; a different log differs",
+    "id": "AT1",
+    "name": "same scripted input log twice -> identical drop columns (and landings)",
+    "status": "PASS"
+  },
+  {
+    "actual": "nil/1/2/4/nil",
+    "expected": "gx -3.26/3.2499/3.25/16.5/29.25 -> off/1/2/4/off, unchanged by tilt",
+    "id": "AT9/18",
+    "name": "targeting boundaries at M = -4",
+    "status": "PASS"
+  },
+  {
+    "actual": "nil/1/2/4/nil",
+    "expected": "gx -3.26/3.2499/3.25/16.5/29.25 -> off/1/2/4/off, unchanged by tilt",
+    "id": "AT9/18",
+    "name": "targeting boundaries at M = +0",
+    "status": "PASS"
+  },
+  {
+    "actual": "nil/1/2/4/nil",
+    "expected": "gx -3.26/3.2499/3.25/16.5/29.25 -> off/1/2/4/off, unchanged by tilt",
+    "id": "AT9/18",
+    "name": "targeting boundaries at M = +4",
+    "status": "PASS"
+  },
+  {
+    "actual": "edges ok",
+    "expected": "no gaps, no overlaps over 1,000 samples",
+    "id": "AT9/18",
+    "name": "targeting is exact at every column edge (-3.25 + 6.5k)",
+    "status": "PASS"
+  },
+  {
+    "actual": "3 and 4 (state not forced: the API has no theta setter)",
+    "expected": "13 + L sin(theta) mapped through targetColumn",
+    "id": "AT9/18",
+    "name": "theta 0.25 -> col 3, theta 0.35 -> col 4 over x = 13 (formula with the Crane's L)",
+    "status": "PASS"
+  },
+  {
+    "actual": "813 frames where the container's column differed from the trolley's",
+    "expected": "targetColumn(container X) == floor((gx+3.25)/6.5)+1",
+    "id": "AT9/18",
+    "name": "while the real crane swings, the container column equals the formula on every frame",
+    "status": "PASS"
+  },
+  {
+    "actual": "worst landing error 0.00e+00 studs",
+    "expected": "distance <= 0.01 for 200 random drops",
+    "id": "AT9/18",
+    "name": "landed CFrame = live SlotCF within 0.01 (moving, tilted, bobbing hull)",
+    "status": "PASS"
+  },
+  {
+    "actual": "col 5 y=6.997, col 1 y=9.263",
+    "expected": "slotCF(5,1).Y < slotCF(1,1).Y",
+    "id": "AT17",
+    "name": "M = +2: col 5 tier 1 slot is lower than col 1",
+    "status": "PASS"
+  },
+  {
+    "actual": "clockwise for +5, counter-clockwise for -5",
+    "expected": "roll sign opposite to M, +X side low for M>0",
+    "id": "AT17",
+    "name": "M = +5 (topple side): roll target is clockwise (negative); M = -5 counter-clockwise",
+    "status": "PASS"
+  },
+  {
+    "actual": "peak-to-peak 3.1039 s, zero-crossing 3.1037 s (3 peaks); free decay after a trolley move",
+    "expected": "3.12 s +/- 3% (peak-to-peak and zero-crossing)",
+    "id": "AT28",
+    "name": "swing period, rope loaded",
+    "status": "PASS"
+  },
+  {
+    "actual": "peak-to-peak 2.7259 s, zero-crossing 2.7256 s (3 peaks); free decay after a trolley move",
+    "expected": "2.74 s +/- 3% (peak-to-peak and zero-crossing)",
+    "id": "AT28",
+    "name": "swing period, rope empty",
+    "status": "PASS"
+  },
+  {
+    "actual": "off: 20 drops, 0 shifted, max |theta| 0, trolley path identical over 9000 frames; on: 20 drops, 8 shifted",
+    "expected": "theta 0 on every frame; 0 shifted; same trolley path as swing on",
+    "id": "AT29",
+    "name": "SwingEnabled = false: theta stays 0, shifted drops = 0, trolley timing identical",
+    "status": "PASS"
+  },
+  {
+    "actual": "real-dynamics clearance 2.0316 = lowest carried corner 26.902 (theta -0.131) - stack top 24.871 (M=-4 col 5, bob phase 11, wobble phase 0; 1088 runs); spec analytic envelope clearance 2.0248 (stack top 24.877). Margin over 2.0: 0.0316 / 0.0248",
+    "expected": "clearance >= 2.0 over |theta| <= 0.6, |M| <= 4, spring overshoot + 0.5 deg wobble + bob",
+    "id": "AT31",
+    "name": "envelope sweep: carried-container clearance over the worst stack >= 2.0",
+    "status": "PASS"
+  },
+  {
+    "actual": "844 frames theta>0, 850 frames theta<0, all correct",
+    "expected": "sign(upVector.X) == -sign(theta) on every frame with |theta| > 0.01",
+    "id": "AT37",
+    "name": "container roll leans toward the rope (theta > 0 -> up-vector X < 0)",
+    "status": "PASS"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs Machine)",
+    "expected": "-",
+    "id": "AT4/5/6",
+    "name": "Full column refused; balance M and topple; unsafe sail",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (Lune) + M3 (Studio)",
+    "expected": "-",
+    "id": "AT10",
+    "name": "Retry resets the ship",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M3 (Studio Device Simulator)",
+    "expected": "-",
+    "id": "AT12/16/27/40",
+    "name": "Phone layouts, DROP safe area, hotspot",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M3 (Studio)",
+    "expected": "-",
+    "id": "AT17 (Studio)",
+    "name": "Topple direction seen on screen",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2",
+    "expected": "-",
+    "id": "AT30",
+    "name": "No banned services / Remotes (static search)",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M3 (Studio)",
+    "expected": "-",
+    "id": "AT32",
+    "name": "2,000-drop collision bot (GetPartsInPart)",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs Machine)",
+    "expected": "-",
+    "id": "AT33",
+    "name": "Input walker over every state",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs Session)",
+    "expected": "-",
+    "id": "AT34",
+    "name": "Cutoff / moderator end / app close in every state",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs FrameStats)",
+    "expected": "-",
+    "id": "AT35a-b",
+    "name": "FrameStats formulas, 300 ms stall",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M4 (phone)",
+    "expected": "-",
+    "id": "AT35c",
+    "name": "Backgrounding on a phone",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs Recorder)",
+    "expected": "-",
+    "id": "AT38",
+    "name": "Summary equals independent event log",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M2 (needs Session)",
+    "expected": "-",
+    "id": "AT39",
+    "name": "Session clocks and 22:00 maximum",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M3 (Device Simulator) + M4 (phone)",
+    "expected": "-",
+    "id": "AT41",
+    "name": "Tap lands within 0.3 studs of the column",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M4 (phone)",
+    "expected": "-",
+    "id": "AT42",
+    "name": "CHOICE screen meets C4",
+    "status": "NOT RUN"
+  },
+  {
+    "actual": "not in M1 scope: M4 (owner phone)",
+    "expected": "-",
+    "id": "C4",
+    "name": "Phone performance, graphics level 1",
+    "status": "NOT RUN"
+  }
+]
