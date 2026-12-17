@@ -75,29 +75,45 @@ def set_state(emp, mid, state, **kw):
 
 
 class SingleInstance:
-    def __init__(self, stale_s):
-        self.f, self.stale = os.path.join(HOME, "worker.lock"), stale_s
+    """One worker per HOME, held by an OS file lock on worker.instance. The OS drops the lock the moment
+    the process ends for any reason (exit, crash, killed, window closed), so a dead worker never leaves a
+    stale lock, and PID reuse cannot matter: no PID is trusted. The lock handle is not inherited by
+    children. Fails closed: if the lock cannot be taken, or the old-style worker.lock exists, it exits."""
+    def __init__(self, stale_s=None):                  # stale_s kept for call compatibility; unused
+        self.f = os.path.join(HOME, "worker.instance")
+        self.legacy = os.path.join(HOME, "worker.lock")
+        self.fh = None
 
     def __enter__(self):
+        if os.path.exists(self.legacy):                # written by the pre-fix worker, which holds no OS lock
+            raise SystemExit("old worker.lock present: an old-version worker may be running. Stop it "
+                             "(Ctrl+C in its window), make sure no worker.py process remains, then delete "
+                             "worker.lock and start again. Exiting.")
+        self.fh = open(self.f, "a+b")
         try:
-            if time.time() - os.path.getmtime(self.f) > self.stale:
-                os.remove(self.f)
+            if os.name == "nt":
+                import msvcrt
+                self.fh.seek(0); msvcrt.locking(self.fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            pass
-        try:
-            fd = os.open(self.f, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            raise SystemExit("another worker is running (worker.lock); exiting")
-        os.write(fd, str(os.getpid()).encode()); os.close(fd)
+            self.fh.close(); self.fh = None
+            raise SystemExit("another worker is running (worker.instance is locked); exiting")
+        tmp = os.path.join(HOME, "worker.pid.tmp")     # information only, never used for decisions
+        open(tmp, "w").write(f"{os.getpid()} started {now()}\n"); os.replace(tmp, os.path.join(HOME, "worker.pid"))
         return self
 
     def touch(self):
-        os.utime(self.f)                               # heartbeat: a live worker's lock never looks stale
+        pass                                           # liveness comes from the OS lock, not from mtimes
 
     def __exit__(self, *a):
         try:
-            os.remove(self.f)
-        except OSError:
+            if os.name == "nt":
+                import msvcrt
+                self.fh.seek(0); msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
+            self.fh.close()
+        except (OSError, AttributeError):
             pass
 
 

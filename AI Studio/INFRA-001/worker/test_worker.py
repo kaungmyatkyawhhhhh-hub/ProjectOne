@@ -1,7 +1,7 @@
 """Tests for worker.py (INFRA-WORKER-PILOT-001). Throwaway git repos + a fake `claude` program.
 Run from this folder: python -m unittest -v test_worker
 """
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARC_DIR = os.path.join(HERE, "..", "arc")
@@ -171,9 +171,42 @@ class W(unittest.TestCase):
         self.e.post("CL-003", "c3-1")
         self.work(); self.assertEqual(self.count(), 0)
         self.assertNotIn("c3-1", [r["msg_id"] for r in self.e.arc_("plan")["actions"] if r["to"] != "CL-003"])
-        open(os.path.join(self.home, "worker.lock"), "w").write("1")
-        r = self.work()
-        self.assertIn("another worker is running", r.stderr + r.stdout)
+        open(os.path.join(self.home, "worker.lock"), "w").write("1")   # old-style lock: fail closed
+        r = self.work(); self.assertIn("old worker.lock present", r.stderr + r.stdout)
+        os.remove(os.path.join(self.home, "worker.lock"))
+
+    def loop_proc(self):
+        env = {**os.environ, "ARC_REPO": self.e.arc, "ARC_WORKER_HOME": self.home, "FAKE_MODE": "ok", "FAKE_HOME": self.home,
+               "ARC_WORKER_CLAUDE_CMD": json.dumps([sys.executable, os.path.join(self.home, "fake_claude.py")])}
+        p = subprocess.Popen([sys.executable, os.path.join(self.home, "worker.py"), "--loop", "2", "--hours", "1"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        pid = os.path.join(self.home, "worker.pid")
+        for _ in range(100):
+            if os.path.exists(pid) and open(pid).read().split()[0] == str(p.pid): break
+            time.sleep(0.1)
+        return p
+
+    def test_8_lock_lifecycle(self):
+        r = self.work(); self.assertEqual(r.returncode, 0)            # normal exit releases the lock
+        r = self.work(); self.assertEqual(r.returncode, 0)
+        p = self.loop_proc()                                          # overlapping start is refused
+        r = self.work(); self.assertIn("another worker is running", r.stderr + r.stdout)
+        p.kill(); p.wait()                                            # abnormal exit (TerminateProcess)
+        r = self.work(); self.assertEqual(r.returncode, 0, r.stderr)  # lock freed by the OS at once
+        open(os.path.join(self.home, "worker.instance"), "w").write(str(os.getpid()))  # live, unrelated PID
+        open(os.path.join(self.home, "worker.pid"), "w").write(str(os.getpid()))      # (PID reuse case)
+        r = self.work(); self.assertEqual(r.returncode, 0, "PIDs are never trusted")
+
+    def test_9_restart_mid_task_never_replays(self):
+        p = self.loop_proc()
+        p.kill(); p.wait()
+        self.e.post("CL-002", "r-1")
+        os.makedirs(os.path.join(self.home, "worker_state"), exist_ok=True)
+        st = {"r-1": {"state": "started", "at": "x"}}                 # worker died after launch
+        json.dump(st, open(os.path.join(self.home, "worker_state", "CL-002.json"), "w"))
+        n = self.count()
+        self.work(); self.work()
+        self.assertEqual(self.state("r-1"), "uncertain"); self.assertEqual(self.count(), n)
 
 
 if __name__ == "__main__":
