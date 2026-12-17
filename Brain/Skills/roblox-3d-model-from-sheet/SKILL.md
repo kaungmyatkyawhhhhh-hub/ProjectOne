@@ -20,6 +20,11 @@ Then (same day) the alcoves were "messy and not spacious ... people want a breat
 - **Height.** Draw grown bodies from stock GS0 neck x BodyHeightScale, measured above the stage's OWN sole.
 - **Feet.** Generated rigs' soles sat 0.2-0.3 above rig ground, so lift by -s x soleY or the body floats. Check the sole Y in Play next to a stock avatar.
 
+**Stage-body round 5 (GYM ARC, 20 Dec 2026, v4449): blend R15 joints without losing detail.**
+- Whole-body remesh (marching cubes of the fused field, Voronoi cut into pieces, decimate, UV transfer) blurred the abs and grooves. What worked: keep each piece's own mesh, build SDFs (voxel occupancy, EDT, gaussian .8) of every piece, smooth-min them only inside a Gaussian mask at each joint (k .05-.12 x child girth; shoulder mask fades out below the joint), and push the ORIGINAL vertices out by the fillet amount along the field gradient, only where the plain min-field is near 0 (outer surface). Max moves .03-.19 studs; UVs untouched.
+- Judge rounds with an unlabelled A/B in one fresh blind chat: single blind scores swung 6.5-7.5 for the same body, the A/B picked clearly (r3 8.3 > r4e 7.5; r5 8.5 > r3 8.1).
+- Studio test gotchas: `require` of a server module from execute_luau gets its own module copy (admin setters do nothing): run them from a Script with a BindableFunction. A scripted camera must set LocalTransparencyModifier 0 on the character or the player is invisible.
+
 **Stage-body polish, round 4 (GYM ARC, 20 Dec 2026, v4446).**
 - **Stage thighs read grey even with the hem band UVs in the Pants' black area.** Don't rely on the classic composite on custom stage meshes. Put a SurfaceAppearance on the thigh instead: AlphaMode Overlay, a small ColorMap (top rows opaque shorts colour, the rest transparent), so Part.Color (skin) shows below the hem.
 - **SurfaceAppearance maps can't be set from a script at runtime ("ContentId expected").** Make the SA in Edit as a template (`ReplicatedStorage...Body.ShortsHem`) and Clone it at runtime. When a module is `require`d into a local named `Body`, that is the table, not the Instance: `Body:FindFirstChild` errors and kills the loop it sits in.

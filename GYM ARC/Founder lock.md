@@ -2,6 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER round 5b: continuous joints (round-3 meshes + smooth-min fillets at every joint, shoe feet) GS6-25 limbs + torso, Mannequin swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4449, round 5 live, test bits removed, lock free)
+Holder: body-limbs OWNER round 5: blind A/B kept round 3 live (restore GS6-25 + Mannequin from backup, StageBodyClient thigh paint back) swap + Play check (~15 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4447, round 3 live, lock free)
 Holder: body-limbs OWNER round 4: smooth limbs, delt cap, deep back, calves, shoe feet, hem above the knee, slim waistband (BodyStagesR15 GS6-25 limbs + torso meshes, Mannequin, StageBodyClient thigh paint) swap + Play check (~30 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4446, Studio in Edit, lock free)
 Holder: body-limbs OWNER round 2: heroic legs + grey-clothes fix (TextureID) + body height from stock x BodyHeightScale (GS6-25 limb meshes, torso Size, rig joints, StageBodyClient neck line) swap + Play check (~30 min) + round 3 clean waist (LT ShortsFlat) + soles on the ground | Since: 2026-12-20 UTC | Status: DONE (saved v4439, Studio in Edit, test bits removed, lock free)
 Holder: body-limbs OWNER: Robloxian 2.0 proportions (GS6-25 limb meshes, torso Size, rig joints) swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4430, Studio in Edit, lock free)

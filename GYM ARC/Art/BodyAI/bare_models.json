@@ -304,5 +304,11 @@
   "torso": 114349015705526,
   "ShortsHem_image": 99459212690386,
   "note": "20 Dec round 4e (r4.py: Taubin-smoothed limbs, delt cap, slimmer back push, thighs +12%, calves +, shoe feet, hem above knee, slim LT waistband), saved v4446"
+ },
+ "limbs_20decR5": {
+  "tpl": 138076903007630,
+  "bare": 97738430414742,
+  "torso": 84343080593043,
+  "note": "20 Dec round 5 (r5.py: round-3 meshes, original vertices pushed onto SDF smooth-min joint fillets at waist/shoulder/elbow/hip/knee/ankle, shoe feet), saved v4449; backup ServerStorage.BodyStagesR15_Before20DecR5"
  }
 }
