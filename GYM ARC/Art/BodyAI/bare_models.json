@@ -325,5 +325,11 @@
   "uv_try": 100398654239096,
   "lo_unused": 137488944766661,
   "note": "20 Dec round 7: stock Robloxian 2.0 parts grown (stock_grow_20dec/grow.py + uvfix.py + rig7.py), prototype GS13-16 + GS24-25. Standalone blind 6.5 mid / 6.9 top (~6.7) = ties round 5, not rolled out. Rigs kept in ServerStorage.BodyStagesR15_R7_20Dec. Saved v4464 with round 5 live."
+ },
+ "stock_grow_20decR8": {
+  "first_8a": 97695116206826,
+  "legfix_8b": 81886781019349,
+  "smooth_8c": 138471487601175,
+  "note": "20 Dec round 8: ChatGPT paintover + Hunyuan3D-2mini -> r8/cut8.py R15 cut, GS13-16 + GS24-25 prototype. Blind 7.2 (8b) / 6.75 (8c), under 8 so not rolled out. Rigs in ServerStorage.BodyStagesR15_R8_20Dec. Saved v4469 with round 5 live."
  }
 }

@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER round 8: ChatGPT paintover + image-to-3D Robloxian 2.0 bodies, prototype GS13+GS24 (round 5 stays live until review) + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (blind ~7.2, under 8, not rolled out; round 5 live, saved v4469, test bits removed, lock free)
 Holder: body-limbs OWNER round 7: grown stock Robloxian 2.0 prototype GS13+GS24 (clones only, round 5 stays live) + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (tied round 5 at ~6.7, not rolled out; round 5 live, saved v4464, test bits removed, lock free)
 Holder: body-limbs OWNER round 6: one-piece arms (arms5), fuller forearms, lat depth GS6-25 + Mannequin swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (round 6 scored lower, round 5 restored, saved v4454, test bits removed, lock free)
 Holder: body-limbs OWNER round 5b: continuous joints (round-3 meshes + smooth-min fillets at every joint, shoe feet) GS6-25 limbs + torso, Mannequin swap + Play check (~25 min) | Since: 2026-12-20 UTC | Status: DONE (saved v4449, round 5 live, test bits removed, lock free)
