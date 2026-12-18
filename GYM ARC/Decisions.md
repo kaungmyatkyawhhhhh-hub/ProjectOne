@@ -6,6 +6,19 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4501): round 12, leg seams + ankle fixed, then a blind review loop vs Silver's Gym (body-limbs)
+- **Owner:** "there is seams on legs and the calves to feet dont connect smoothly ... show me picture with growth spurt 1-25 and each muscle group dominant characters", then "show these to chatgpt and compare with silvers gym ... keep loop fixing until its 8/10 unbiased rating ... if it does not get 8/10 after like 3 hours of looping, stop."
+- **Decision:** RS.BodyFlaps10Data = asset 89890317151690 (packer `Art/BodyAI/out/stock_grow_20dec/r10/pack16.py`, data `lo8`), RS.BodyFlaps10 patched (crease colours, HIDE_AT). Still a prototype: not wired to live player stats; round 5 bodies stay live.
+  - Legs: plain black shorts on the exact cut hem, and the calf eases back onto the stock shin over the last 0.5 stud (no step onto the foot).
+  - Clothes on EVERY part come from the exact level-set cut (tank faces keep the template UV, shorts = black texel, skin = clear texel, coverage 255/0). Template alpha coverage gave ragged tank edges.
+  - The shell's start surface sits 0.02 outside the stock part, and the stock part hides as soon as the shell grows (`M.HIDE_AT = 0.02`, was 0.7). It used to coincide and z-fight with the stock Shirt/Pants, and the stock lower legs showed black through gaps.
+  - Joint skirts: a 0.3-stud band of the parent part's faces is copied into the child (knee, elbow, ankle, wrist, hip), so no see-through gap opens when the joints slide with growth.
+  - Muscles: Taubin smoothing of the POSITIONS before the level-set cuts (SMO 22), per-stat gains pushed along the normals (chest 1.55, delts 1.4-1.5, lats 1.4, traps 1.5, arms 1.35), waist pulled in 20% at the navel.
+  - Creases: per-corner shade at the borders between different muscle stats (smoothed one-hot stat fields, crease where the top two are close), up to 55% darker, fading in with growth (repainted at quarter steps).
+  - pack10.luau splits a part's data into child modules over 150,000 chars (Studio refuses a Source of 200,000+); install by copying the modules recursively.
+- **Checked:** Play, test rigs only (removed before saving). Blind ChatGPT, fresh temporary chat each round, Silver's contact sheet vs ours: 4.5 (start) -> 5.8 (clean clothes + joint skirts) -> 5.5 (smoothing) -> 5.5 (creases) -> 5.5 (stronger smoothing, border creases only, bigger gains). Stopped at about 2.5 h: the last three rounds stayed flat. Sheets in `r10/review/` (final: `final12g/spurts_and_groups_12g.jpg`).
+- **Don't:** smooth V - I (the offset from the boxy stock surface). It drags the stock box's hard edges into the muscles (1,500 folded edges vs 100). Smooth the positions, and do it before the level-set cuts (the cut slivers fold otherwise). Don't expect more packer tuning to reach 8/10: every reviewer since round 3 blames the sculpt itself ("lumpy, irregular, melted, inflated avatar vs sculpted action figure", plus boot feet). The next jump needs a new clean source sculpt of fewer, larger muscle masses, and smaller feet.
+
 ## 19 Dec 2026 (v4492): round 11d, grown body wears the real default tank + shorts; obliques raised (body-limbs)
 - **Owner:** "can u make him wear the clothes that i sent u before with IDs" (tank template 17424992648, shorts template 97403092995181), plus "the obliques look like theyre missing".
 - **Approach:**

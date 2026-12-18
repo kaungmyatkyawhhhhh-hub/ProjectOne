@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER round 12 (review loop): RS.BodyFlaps10 + Data swap (exact-cut clothes, smooth masses, belly creases, joint skirts) + save (~5 min) | Since: 2026-12-19 UTC | Status: DONE (data asset 89890317151690 in RS.BodyFlaps10Data, module patched; still not wired live; saved v4501; test modules removed, lock free)
 Holder: body-limbs OWNER round 11: swap RS.BodyFlaps10 + Data (wide V, joints slide out) + Play shots (~15 min) | Since: 2026-12-19 UTC | Status: DONE (data asset 98010729216785 + module joints in RS, still not wired live; saved v4485; test rigs Play-only, lock free)
 Holder: body-limbs OWNER round 10f: swap RS.BodyFlaps10Data (x1.6 mass, lat wings, delt/biceps split) + Play shots (~10 min) | Since: 2026-12-19 UTC | Status: DONE (asset 118628204002280, not wired live; saved v4481; lock free)
 Holder: body-limbs OWNER round 10e: swap RS.BodyFlaps10Data (upper chest, traps, delt caps, serratus, forearm heads, abs, obliques, sunk rims) + Play shots (~10 min) | Since: 2026-12-19 UTC | Status: DONE (data asset 99740842099383 in RS.BodyFlaps10Data, still not wired live; saved v4480; test rigs were Play-only, lock free)

@@ -70,6 +70,8 @@ local function prep(name: string)
 	if buffer.len(b) >= o + nf * 12 then UV = table.create(nf * 3); for k = 1, nf * 3 do UV[k] = Vector2.new(buffer.readu16(b, o), buffer.readu16(b, o + 2)) / 65535; o += 4 end end
 	local CA = nil   -- per-corner cloth coverage (0 skin .. 255 cloth): mesh textures ignore alpha, so skin comes from vertex colours
 	if UV and buffer.len(b) >= o + nf * 3 then CA = table.create(nf * 3); for k = 1, nf * 3 do CA[k] = buffer.readu8(b, o); o += 1 end end
+	local AO = nil   -- round 12: per-corner crease shade (255 = none) baked from the muscle-belly borders
+	if CA and buffer.len(b) >= o + nf * 3 then AO = table.create(nf * 3); for k = 1, nf * 3 do AO[k] = buffer.readu8(b, o); o += 1 end end
 	local nbr = table.create(nv); for u, s in nbs do local l = {}; for w in s do table.insert(l, w) end; nbr[u] = l end
 	-- stat weights: smoothed indicator per stat present in this part (neighbouring bellies of different stats blend)
 	local present, list, W = {}, {}, {}
@@ -84,7 +86,7 @@ local function prep(name: string)
 		end
 		W[s] = f
 	end
-	local kd = { CA = CA, UV = UV, FM = FM, N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
+	local kd = { AO = AO, CA = CA, UV = UV, FM = FM, N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
 	kinds[name] = kd
 	return kd
 end
@@ -115,6 +117,7 @@ function M.attach(char: Model)
 		mp.Size = Vector3.new(2 * B, 2 * B, 2 * B) * (part.Size / M.STOCK[name]); mp.CFrame = part.CFrame
 		local w = Instance.new("WeldConstraint"); w.Part0 = part; w.Part1 = mp; w.Parent = mp
 		local tpl = nil
+		local paint = nil
 		if kd.UV then
 			local useShirt = name == "UpperTorso" or name:find("Arm") ~= nil
 			tpl = if name == "LowerTorso" then M.COMBO_IMG elseif useShirt then M.SHIRT_IMG else M.PANTS_IMG   -- opaque copies of the default tank / shorts (see-through = white)
@@ -125,9 +128,18 @@ function M.attach(char: Model)
 				em:SetFaceUVs(fid, u)
 			end
 			local lv = {}
-			local function col(a: number) local q = math.round(a / 255 * 16); if not lv[q] then lv[q] = em:AddColor(part.Color:Lerp(Color3.new(1, 1, 1), q / 16), 1) end; return lv[q] end
-			local c = kd.CA or {}
-			for i, fid in fids do em:SetFaceColors(fid, { col(c[3 * i - 2] or 0), col(c[3 * i - 1] or 0), col(c[3 * i] or 0) }) end
+			paint = function(gk: number)   -- round 12: creases fade in with growth (gk 0..1 in quarter steps)
+				local c, ao = kd.CA or {}, kd.AO
+				local function col(k: number)
+					local q = math.round((c[k] or 0) / 255 * 16); local d = if ao then math.round((255 - ao[k]) / 255 * 8 * gk) else 0
+					local key = q * 64 + d
+					if not lv[key] then local base = part.Color:Lerp(Color3.new(1, 1, 1), q / 16); local f = 1 - d / 8 * M.CREASE
+						lv[key] = em:AddColor(Color3.new(base.R * f, base.G * f, base.B * f), 1) end
+					return lv[key]
+				end
+				for i, fid in fids do em:SetFaceColors(fid, { col(3 * i - 2), col(3 * i - 1), col(3 * i) }) end
+			end
+			paint(0)
 			mp.TextureContent = Content.fromUri(tpl); mp.Color = Color3.new(1, 1, 1)
 		elseif kd.FM then   -- cloth colours: skin = the base part's colour, shirt / pants from character attributes
 			local cols = { [0] = part.Color, (char:GetAttribute("BodyShirtColor") :: Color3?) or M.SHIRT, (char:GetAttribute("BodyPantsColor") :: Color3?) or M.PANTS }
@@ -136,7 +148,7 @@ function M.attach(char: Model)
 			mp.Color = Color3.new(1, 1, 1)
 		end
 		mp.Parent = char
-		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid, fids = fids }
+		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid, fids = fids, paint = paint, gk = 0 }
 	end
 	return h
 end
@@ -150,6 +162,8 @@ function M.update(h, stats: { [string]: number })
 		for _, s in kd.stats do local v = math.clamp(stats[M.STATS[s]] or 0, 0, 1); gs[s] = v; gmax = math.max(gmax, v) end
 		p.mp.Transparency = if gmax < 0.01 then 1 else 0
 		if gmax < 0.01 then continue end
+		local gk = math.round(gmax * 4) / 4
+		if p.paint and gk ~= p.gk then p.gk = gk; p.paint(gk) end
 		for u = 1, kd.nv do
 			local g = 0; for s, wv in kd.W do g += gs[s] * wv[u] end
 			g = math.clamp(g, 0, 1)
@@ -190,7 +204,7 @@ function M.joints(h, stats)
 		local base = char:FindFirstChild(name)
 		if base then
 			local g = 0; for _, si in p.kd.stats do g = math.max(g, math.clamp(stats[M.STATS[si]] or 0, 0, 1)) end
-			base.Transparency = if g >= 0.7 then 1 else 0
+			base.Transparency = if g >= M.HIDE_AT then 1 else 0
 		end
 	end
 end
@@ -200,4 +214,6 @@ function M.detach(h)
 	h.parts = {}
 end
 
+M.CREASE = 0.55 -- round 12: darkest crease = 55% darker
+M.HIDE_AT = 0.02 -- round 12: the shell starts just outside the stock part, so hide the stock part as soon as it grows
 return M

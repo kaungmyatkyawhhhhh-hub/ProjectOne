@@ -35,6 +35,13 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-19: roblox-3d-model-from-sheet - shell bodies: smooth positions before cuts (never V-I), start outside the stock part, joint skirts, stat-border creases, 200k Source limit; packer tuning plateaus ~5.5.
+- 2026-12-19: roblox-3d-model-from-sheet - classic Shirt/Pants on custom meshes: own box UVs, opaque texture + coverage vertex colours.
+- 2026-12-19: roblox-3d-model-from-sheet - cloth edges on sculpt bodies: level-set cut + per-face cloth id (owner: clothes looked furry).
+- 2026-12-19: roblox-3d-model-from-sheet - split body parts by a plane cut per face, not by belly regions (seam fur).
+- 2026-12-19: roblox-3d-model-from-sheet - owner correction round 11: compare the raw sculpt to the reference first; keep full growth = sculpt, move the rig joints instead of warping.
+- 2026-12-19: roblox-3d-model-from-sheet - owner correction: bumps on a plain sculpt cannot make Silver's exaggerated V; the source body must have it; judge in the flex pose.
+- 2026-12-19: roblox-3d-model-from-sheet - round 10e lessons: cover the base, stat-tagged small-muscle bumps, sunk flap rims (no fur), black stock legs on test clones.
 - 2026-12-19: roblox-3d-model-from-sheet: GYM ARC round 10 lesson (muscle-belly flaps on the unchanged stock base, packed-data EditableMesh built on the server). Vault copy only: owner re-uploads the plugin.
 - 2026-12-20: roblox-3d-model-from-sheet: GYM ARC round 9 lesson (pre-decimate + plane-bisect R15 cuts, feet recipe). Vault copy only: owner re-uploads the plugin.
 - 2026-12-20: roblox-3d-model-from-sheet: GYM ARC round 8 lesson (paintover + Hunyuan image-to-3D bodies cut into R15; joint-plane cuts read as "attached"). Vault copy only: owner re-uploads the plugin.
