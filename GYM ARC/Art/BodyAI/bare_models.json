@@ -331,5 +331,9 @@
   "legfix_8b": 81886781019349,
   "smooth_8c": 138471487601175,
   "note": "20 Dec round 8: ChatGPT paintover + Hunyuan3D-2mini -> r8/cut8.py R15 cut, GS13-16 + GS24-25 prototype. Blind 7.2 (8b) / 6.75 (8c), under 8 so not rolled out. Rigs in ServerStorage.BodyStagesR15_R8_20Dec. Saved v4469 with round 5 live."
+ },
+ "stock_grow_20decR9": {
+  "body9": 91727133229099,
+  "note": "20 Dec round 9: wide-clavicle ChatGPT paintover + Hunyuan -> r9/cut9.py (pre-decimate, plane bisect, overlap bands), GS13-16 + GS24-25 prototype. Blind 6.7 / 7.4, not rolled out. Rigs in ServerStorage.BodyStagesR15_R9_20Dec."
  }
 }
