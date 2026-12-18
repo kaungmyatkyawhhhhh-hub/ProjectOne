@@ -57,7 +57,7 @@ def path(*p):
 def git(*args, check=True):
     r = subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True)
     if check and r.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+        raise RuntimeError(f"git {' '.join(args)}: (exit {r.returncode}) {r.stderr.strip()}")
     return r
 
 
@@ -351,8 +351,17 @@ def cmd_receipt(cl, msg_id, task_id=""):
                 for r in rs:
                     if r.get("task_id") == task_id:
                         out({"result": "TASK_CLAIMED_BY_OTHER" if other != cl else "DUPLICATE_TASK", "by": other, "msg_id": r["msg_id"]})
+        head = git("rev-parse", "HEAD").stdout.strip()
         append_jsonl({"msg_id": msg_id, "task_id": task_id or None, "at": now().isoformat()}, "receipts", f"{cl}.jsonl")
-        commit(f"{cl}: receipt {msg_id}", cl)
+        try:
+            commit(f"{cl}: receipt {msg_id}", cl)
+        except Exception as ex:
+            if git("rev-parse", "HEAD").stdout.strip() == head:
+                # Nothing was committed: undo the line so the clone stays clean, and say the claim did not happen.
+                git("reset", "--quiet", "--", f"receipts/{cl}.jsonl", check=False)
+                git("checkout", "--", f"receipts/{cl}.jsonl", check=False)
+                raise RuntimeError(f"not claimed: {ex}")
+            raise
     out({"result": "NEW"})
 
 

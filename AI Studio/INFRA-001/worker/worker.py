@@ -18,6 +18,17 @@ Env (tests only): ARC_REPO, ARC_PY, ARC_OWNERS, ARC_WORKER_HOME, ARC_WORKER_CLAU
 import argparse, base64, hashlib, hmac, importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
+if os.name == "nt":
+    # Started by the keep-alive task under pythonw (no console): without this, every git/python/claude child would
+    # open its own console window. CREATE_NO_WINDOW gives each child a hidden console that its own children share.
+    _Popen_init = subprocess.Popen.__init__
+
+    def _hidden_init(self, *a, **kw):
+        if not kw.get("creationflags"):
+            kw["creationflags"] = 0x08000000           # CREATE_NO_WINDOW
+        _Popen_init(self, *a, **kw)
+    subprocess.Popen.__init__ = _hidden_init
+
 HOME = os.environ.get("ARC_WORKER_HOME") or os.path.dirname(os.path.abspath(__file__))
 ARC_PY = os.environ.get("ARC_PY") or os.path.join(HOME, "arc.py")
 REPO = os.environ.get("ARC_REPO") or "C:/ARC-COMMAND"
@@ -308,7 +319,7 @@ def prompt(emp, msg):
 def run_one(emp, cfg, msg):
     mid = msg["msg_id"]
     r = arc_cmd("receipt", emp, mid, msg["task_id"])
-    if "result" not in r and str(r.get("error", "")).startswith("git fetch"):
+    if "result" not in r and str(r.get("error", "")).startswith(("git fetch", "not claimed")):
         # arc.py fetches before writing anything, so a fetch failure means no claim was made: safe to retry later
         log(f"{emp} {mid}: claim not attempted (could not reach GitHub); will retry next poll"); return
     if "result" not in r:                              # claim outcome unknown (e.g. push failed): not executed, no retry
@@ -760,7 +771,8 @@ def publisher(stop):
         except Exception as ex:
             fails += 1
             if fails in (1, 10):
-                log(f"chat publish failed ({type(ex).__name__}: {str(ex)[:160]}); the 1-minute safety refresh retries")
+                err = (getattr(ex, "stderr", None) or "").strip()[-300:]
+                log(f"chat publish failed ({type(ex).__name__}: {str(ex)[:160]} {err}); the 1-minute safety refresh retries")
             stop.wait(min(5 * fails, 120))
 
 
