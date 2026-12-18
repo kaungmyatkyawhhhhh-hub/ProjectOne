@@ -54,8 +54,20 @@ def path(*p):
     return full
 
 
+# Each git runs in its own hidden console and process group, so a Ctrl+C or close event sent to a shared console
+# (seen 18 Dec: exit 0xC000013A killed a commit half-way and left the clone stuck) cannot reach it.
+GIT_FLAGS = 0x08000000 | 0x00000200 if os.name == "nt" else 0      # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+KILLED = {0xC000013A, 0xC0000142, -2}                                 # ctrl-c/close exit, DLL init failure
+SAFE_RETRY = {"fetch", "rev-parse", "diff", "status", "add"}           # repeatable without side effects
+
+
 def git(*args, check=True):
-    r = subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True)
+    for attempt in range(3):
+        r = subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True, creationflags=GIT_FLAGS)
+        if r.returncode in KILLED and args[0] in SAFE_RETRY and attempt < 2:
+            time.sleep(2 * (attempt + 1))
+            continue
+        break
     if check and r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: (exit {r.returncode}) {r.stderr.strip()}")
     return r
@@ -88,9 +100,42 @@ class Lock:
         except FileNotFoundError: pass
 
 
+MAILBOX_DIRS = ("inbox", "outbox", "receipts", "ledger", "status")
+
+
+def restore_clean(why):
+    """Undo uncommitted mailbox changes (only ever left by a failed or killed arc.py run; callers hold the Lock).
+    Every changed or new file is first copied to the tools folder's clone-leftovers/, so nothing is lost."""
+    dirs = [d for d in MAILBOX_DIRS if os.path.isdir(os.path.join(REPO, d))]
+    st = git("status", "--porcelain", "-uall", "--", *dirs, check=False).stdout.splitlines()
+    if not st:
+        return []
+    keep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clone-leftovers", now().strftime("%Y%m%d-%H%M%S"))
+    for line in st:
+        rel = line[3:].strip().strip('"')
+        src = os.path.join(REPO, rel)
+        if os.path.isfile(src):
+            dst = os.path.join(keep, rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(src, "rb") as a, open(dst, "wb") as b:
+                b.write(a.read())
+    os.makedirs(keep, exist_ok=True)
+    with open(os.path.join(keep, "why.txt"), "w", encoding="utf-8") as h:
+        h.write(why + "\n" + "\n".join(st) + "\n")
+    git("reset", "--quiet", "--", *dirs, check=False)
+    for d in dirs:                                   # one by one: a folder with no tracked files fails the whole list
+        git("checkout", "--", d, check=False)
+    git("clean", "-fdq", "--", *dirs, check=False)
+    left = git("status", "--porcelain", "-uall", "--", *dirs, check=False).stdout.strip()
+    if left:
+        raise RuntimeError(f"mailbox clone still dirty after restore (copies kept in {keep}): {left[:200]}")
+    return st
+
+
 def sync():
     if os.environ.get("ARC_NO_PUSH") == "1":
         return
+    if not os.path.isdir(os.path.join(REPO, ".git", "rebase-merge")) and not os.path.isdir(os.path.join(REPO, ".git", "rebase-apply")):
+        restore_clean("found uncommitted mailbox changes before sync (an earlier arc.py run was interrupted)")
     # Explicit fetch + rebase onto the tracked branch (avoids FETCH_HEAD ambiguity
     # if any other git process touched the clone). Never run git in the clone by hand.
     branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
@@ -102,10 +147,18 @@ def commit(msg, actor, extra=()):
     own = [d for d in ("outbox", "receipts", "ledger", "status") if os.path.isdir(os.path.join(REPO, d))] + list(extra)
     if not own:
         return
-    git("add", "-A", "--", *own)
-    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
-        return
-    git("commit", "--quiet", "-m", f"{msg}\n\nARC-Actor: {actor}")
+    head = git("rev-parse", "HEAD").stdout.strip()
+    try:
+        git("add", "-A", "--", *own)
+        if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+            return
+        git("commit", "--quiet", "-m", f"{msg}\n\nARC-Actor: {actor}")
+    except Exception:
+        if git("rev-parse", "HEAD", check=False).stdout.strip() == head:
+            # Nothing committed: put the clone back exactly as it was so later syncs are not blocked. Callers keep
+            # their own copy (the worker saves every reply before delivery) and retry.
+            restore_clean("commit failed")
+        raise
     if os.environ.get("ARC_NO_PUSH") == "1":
         return
     for _ in range(3):                      # retrying a git push is safe: same commit, rebased
