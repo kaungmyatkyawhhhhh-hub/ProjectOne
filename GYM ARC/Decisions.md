@@ -6,6 +6,18 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4487): round 11b, clean seams + wider hips (body-limbs)
+- The owner on v4485 said it "looks way better", but the hips were a little narrow and the seams needed fixing. They also asked whether muscles grow individually.
+- **Seams:**
+  - **Cause:** each part took the faces of whole muscle bellies, so part edges followed the jagged belly borders and showed as teeth.
+  - **Fix:** in `r10/pack13.py` every face goes to ONE part by the plane cut (waist, hip, knee, elbow, arm cylinder). Boundary vertices are shared by both parts.
+  - The Studio rig's own joints differ from the data layout, so `M.JOINTS` now sets both Motor6D ends (C0 and C1).
+- **Hips:** x flare of +12% around hip height, fading out by the waist and the knee (arms excluded). Hip joints move out with it.
+- Data asset 129989234400316.
+- **Per-muscle growth:** confirmed in Play. Chest, shoulders and arms at 1 with the rest at 0.05 gives a big upper body on stock legs. Each vertex follows its own belly's stat (18 stats).
+- Still not wired live.
+- **Low-growth bodies:** shorts on the stock base read ragged because test parts are plain skin. Live bodies wear classic Pants on the base.
+
 ## 19 Dec 2026 (v4485): round 11 = full-growth body IS the reference sculpt; rig joints move to the sculpt skeleton (body-limbs round 11)
 - Owner on round 11 attempts: "it looks nothing like this" (the r9 grey reference body).
 - **Cause:** the raw Hunyuan sculpt (r10/lo2/top_lo.npz) DOES look like the reference. Our processing destroyed it:
