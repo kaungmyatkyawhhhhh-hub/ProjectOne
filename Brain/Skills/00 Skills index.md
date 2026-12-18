@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-19: roblox-3d-model-from-sheet - multi-view image-to-3D (ChatGPT turnaround + Hunyuan3D-2mv, low-RAM loader); clean sculpt did not lift the in-game score, the game mesh is the limit.
 - 2026-12-19: roblox-3d-model-from-sheet - shell bodies: smooth positions before cuts (never V-I), start outside the stock part, joint skirts, stat-border creases, 200k Source limit; packer tuning plateaus ~5.5.
 - 2026-12-19: roblox-3d-model-from-sheet - classic Shirt/Pants on custom meshes: own box UVs, opaque texture + coverage vertex colours.
 - 2026-12-19: roblox-3d-model-from-sheet - cloth edges on sculpt bodies: level-set cut + per-face cloth id (owner: clothes looked furry).

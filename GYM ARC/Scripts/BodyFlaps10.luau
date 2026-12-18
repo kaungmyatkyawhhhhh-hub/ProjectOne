@@ -200,6 +200,15 @@ function M.joints(h, stats)
 		if d.c0 then m.C0 = CFrame.new(o0.Position:Lerp(d.c0 * sc, g)) * o0.Rotation end
 		if d.c1 then m.C1 = CFrame.new(o1.Position:Lerp(d.c1 * sc, g)) * o1.Rotation end
 	end
+	-- round 13: stock feet shrink in length and width as the legs grow (reviewers: feet too big / boot-like)
+	for _, fn in { "LeftFoot", "RightFoot" } do
+		local f = char:FindFirstChild(fn)
+		if f then
+			local o = f:GetAttribute("SizeO"); if not o then o = f.Size; f:SetAttribute("SizeO", o) end
+			local s = 1 - M.FOOT_SHRINK * gL
+			f.Size = Vector3.new(o.X * s, o.Y, o.Z * s)
+		end
+	end
 	for name, p in h.parts do
 		local base = char:FindFirstChild(name)
 		if base then
@@ -214,6 +223,7 @@ function M.detach(h)
 	h.parts = {}
 end
 
-M.CREASE = 0.55 -- round 12: darkest crease = 55% darker
+M.CREASE = 0.25 -- round 13: darkest crease = 25% darker (0.55 read as dirt on the new sculpt)
 M.HIDE_AT = 0.02 -- round 12: the shell starts just outside the stock part, so hide the stock part as soon as it grows
+M.FOOT_SHRINK = 0.22 -- round 13: feet up to 22% shorter + narrower at full legs
 return M

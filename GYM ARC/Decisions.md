@@ -6,6 +6,31 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4505): round 13, new source sculpt from a 3-view turnaround + multi-view Hunyuan (body-limbs)
+- **Owner:** "Rebuild the sculpt" (after round 12 plateaued at a blind 5.5).
+- **Built** (`Art/BodyAI/out/stock_grow_20dec/r13/`):
+  - ChatGPT turnaround of the r9 reference (`r13_turn_a.png`: front / side / back, grey clay with briefs). It applies the reviewers' asks: fewer, larger, clean masses, waist -15%, taller traps, lat wings, capped delts, diamond calves, feet -20%.
+  - Split into `v_front/v_left/v_back.png`. Then Hunyuan3D-2**mv** (multi-view, downloaded to the HF cache) via `gen_mv.py` (copy of `C:/Users/kaung/ai3d/gen_mv.py`) → `r13_a.glb`. The back is a real back now, not guessed bubbles.
+  - Pipeline: `cut10.py` (DENSE 16000) → pymeshlab 10k → `r10/lo9` → `DELTW=0.5 WARP=0 flap10.py`. DELTW is new: the sculpt's delt caps sit inside the torso part and were tagged as chest/lats.
+  - Then `GS=0 WN=0 SMO=2 SMO2=1 pack16.py lo9d` (DRIP is new: drops the hand remnants below the wrist). 12.3k tris. Data asset 85973242000553.
+  - Module: `M.CREASE` 0.55 → 0.25 (the crease bands read as brown dirt on the new sculpt). `M.FOOT_SHRINK = 0.22`: stock feet get up to 22% shorter and narrower as the legs grow.
+- **Checked:** Play, test rigs only (removed before saving). Blind ChatGPT, fresh temporary chat each round, Silver's contact sheet vs ours:
+  - 13b (the round-12 packer settings on the new sculpt): 5.5.
+  - 13d (packer pass-through, small feet): 5.5.
+  - Both reviews used the same words as round 12: "inflated, irregular lumps", plus "jagged clipping at shorts/crotch/knees/armpits".
+  - Sheets are in `r10/review/r13b`, `r13d`.
+- **Conclusion:** a clean source sculpt did NOT move the blind score. The source sculpt renders clean in Blender (`r13/` turnaround vs the raw glb), so the loss happens in the game representation:
+  - a 10k-face shell split into stock R15 parts;
+  - Roblox smooth shading on low tris;
+  - the white tank texture flattening the chest;
+  - the shorts shell ballooning;
+  - jagged skirts at the joints.
+- **Don't:** run the round-12 packer settings (GS gains, WN waist pinch, SMO 22) on a clean sculpt: they balloon it. Those settings were only for the lumpy round-11 sculpt. Don't expect another sculpt swap to fix the score. The next lever is the in-game mesh itself:
+  - one skinned mesh on R15 bones (no part shells or skirts);
+  - more tris on the torso;
+  - a baked normal map from the dense sculpt;
+  - clothes as a separate tight layer.
+
 ## 19 Dec 2026 (v4501): round 12, leg seams + ankle fixed, then a blind review loop vs Silver's Gym (body-limbs)
 - **Owner:** "there is seams on legs and the calves to feet dont connect smoothly ... show me picture with growth spurt 1-25 and each muscle group dominant characters", then "show these to chatgpt and compare with silvers gym ... keep loop fixing until its 8/10 unbiased rating ... if it does not get 8/10 after like 3 hours of looping, stop."
 - **Decision:** RS.BodyFlaps10Data = asset 89890317151690 (packer `Art/BodyAI/out/stock_grow_20dec/r10/pack16.py`, data `lo8`), RS.BodyFlaps10 patched (crease colours, HIDE_AT). Still a prototype: not wired to live player stats; round 5 bodies stay live.

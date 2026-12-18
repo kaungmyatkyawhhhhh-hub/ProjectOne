@@ -586,6 +586,14 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Seams on split bodies (19 Dec, round 11b):** never give a part whole belly regions (seams follow the jagged belly borders = 'fur'). Give each FACE to one part by a plane cut at the joints, share the boundary vertices, and set BOTH Motor6D ends from the data (the live rig's joints differ from the source layout).
 - **Clothes on sculpt bodies (19 Dec, round 11c; owner: 'the clothes are the problem'):** never colour whole faces of a noisy sculpt by their centre (furry edges). Cut the triangles exactly on each cloth line (level-set split), store a cloth id per face, and colour by id at runtime. Decimate the source first so the cuts stay inside the tri budget.
 - **Classic clothes on custom body meshes (19 Dec, round 11d):** stock R15 .mesh UVs are NOT the 585x559 Shirt/Pants layout. Box-project onto the template panels yourself. MeshPart textures ignore alpha (see-through renders black): upload an opaque copy (see-through = white) and put skin in vertex colours by per-corner template coverage. Studio refuses EditableImage/EditableMesh loads of assets you don't own; fetch templates via assetdelivery in the owner's browser.
+- **Multi-view image-to-3D for bodies (19 Dec, round 13; owner: "Rebuild the sculpt"):**
+  - A single front image makes Hunyuan GUESS the back (bubbly lumps).
+  - Get a 3-panel turnaround (front / side facing left / back, white background, same scale) from ChatGPT in a NORMAL chat; temporary chats can't make images.
+  - Split it by blank columns and run Hunyuan3D-2mv (`GYM ARC/Art/BodyAI/out/stock_grow_20dec/r13/gen_mv.py`).
+  - On 16 GB RAM the stock loader crashes (access violation). Read the safetensors with plain file reads, build the modules on the `meta` device, and `load_state_dict(assign=True)`.
+  - Then re-make the one non-persistent buffer, the VAE FourierEmbedder `frequencies` (`include_pi` comes from the config). Zeroing it gives garbage slabs.
+  - The result was far cleaner. BUT the blind in-game score stayed 5.5: once the source is clean, the in-game representation (part shells, low tris, flat tank texture) is the limit. Render the packed mesh next to the source before blaming the sculpt.
+  - Packer tweaks tuned for a noisy source (gains, waist pinch, heavy smoothing) balloon a clean one: reset them per source.
 - **Shell bodies on a stock rig (19 Dec, round 12; owner: leg seams, calf-to-foot step, then a blind loop to 8/10):**
   - Never smooth the offset V - I from a boxy inner surface. It drags the box's hard edges into the muscles (1,500 folded edges vs 100). Smooth the POSITIONS (Taubin), BEFORE any level-set cuts (the cut slivers fold otherwise), and apply size gains as a push along the normals by a smoothed scalar depth.
   - Count folds (`face_adjacency_angles > 90 deg`) after every geometry step. The Studio close-up "shards" were these folds.
