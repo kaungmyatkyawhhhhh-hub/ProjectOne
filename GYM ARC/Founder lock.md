@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs OWNER round 10e: swap RS.BodyFlaps10Data (upper chest, traps, delt caps, serratus, forearm heads, abs, obliques, sunk rims) + Play shots (~10 min) | Since: 2026-12-19 UTC | Status: DONE (data asset 99740842099383 in RS.BodyFlaps10Data, still not wired live; saved v4480; test rigs were Play-only, lock free)
 Holder: body-limbs OWNER round 10 blind review: Play shots of the flap prototype (test rigs only) (~15 min) | Since: 2026-12-19 UTC | Status: DONE (blind 5.4 / 5.1, not wired live; RS.BodyFlaps10Data = stock-skeleton warp; saved v4478; test rigs removed in Play only, lock free)
 Holder: body-limbs OWNER round 10: muscle-belly flaps on stock Robloxian 2.0 (EditableMesh per-stat growth) prototype on a test rig + Play check (~30 min) | Since: 2026-12-18 UTC | Status: DONE (prototype only, not wired live; RS.BodyFlaps10 + RS.BodyFlaps10Data added; saved v4477; test rigs removed, lock free)
 Holder: body-limbs OWNER round 9: wide-clavicle paintover + image-to-3D + clean overlapping joints, prototype GS13+GS24 swap + Play check (~20 min) | Since: 2026-12-20 UTC | Status: DONE (blind ~7.05, not rolled out; round 5 restored live in Team Create; save_place failed x4 with Roblox "Internal server error", next save carries it; test bits removed, lock free)
