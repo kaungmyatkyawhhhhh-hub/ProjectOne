@@ -1,0 +1,132 @@
+-- GYM ARC round 10 (20 Dec): muscle bellies grow ON the stock Robloxian 2.0 body (Silver's Gym way).
+-- Data: ReplicatedStorage.BodyFlaps10Data.<Part> (made by r10/pack10.py + lo/pack10.luau): welded vertices in
+-- part-local studs at stock size: V (full belly), Is (just inside the stock part: hidden), Vs (soft belly shape),
+-- stat index, spread (0 belly centre .. 1 edge), triangles. The mesh is built from scratch (EditableMesh), one per
+-- part per character; normals are automatic. Vertex: a = g^(0.8 + 0.4 spread) (centre leads), detail sharpens with
+-- smoothstep(g), P = Is + (lerp(Vs, V, sst(g)) - Is) * a. g = the part's stats blended by smoothed weights.
+-- API: attach(char) -> handle; update(handle, stats) (stats[name] = 0..1); detach(handle)
+local AS = game:GetService("AssetService")
+local RS = game:GetService("ReplicatedStorage")
+local M = {}
+M.STATS = { "UpperChest", "MidChest", "FrontDelts", "SideDelts", "RearDelts", "Lats", "Traps", "Rhomboids", "LowerBack",
+	"Biceps", "Triceps", "Forearms", "Quads", "Hamstrings", "Glutes", "Calves", "Abs", "Obliques" }
+M.STOCK = { -- stock Robloxian 2.0 part sizes (BodyStagesR15.GS0)
+	UpperTorso = Vector3.new(1.9407, 1.9501, 1.1151), LowerTorso = Vector3.new(1.6449, 0.5008, 1.0024),
+	LeftUpperArm = Vector3.new(0.6648, 1.1353, 0.8144), RightUpperArm = Vector3.new(0.6648, 1.1353, 0.8144),
+	LeftLowerArm = Vector3.new(0.8147, 0.9662, 0.8637), RightLowerArm = Vector3.new(0.8147, 0.9662, 0.8637),
+	LeftUpperLeg = Vector3.new(0.6626, 1.4759, 0.8016), RightUpperLeg = Vector3.new(0.6626, 1.4759, 0.8016),
+	LeftLowerLeg = Vector3.new(0.7055, 0.9856, 0.858), RightLowerLeg = Vector3.new(0.7055, 0.9856, 0.858),
+}
+
+local B64 = {}
+do local a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; for i = 1, 64 do B64[string.byte(a, i)] = i - 1 end end
+local function unb64(s: string): buffer
+	local n = #s; local pad = (string.sub(s, -2) == "==" and 2) or (string.sub(s, -1) == "=" and 1) or 0
+	local out = buffer.create(n // 4 * 3 - pad); local o = 0
+	for i = 1, n, 4 do
+		local a, b, c, d = string.byte(s, i, i + 3)
+		local x = B64[a] * 262144 + B64[b] * 4096 + (B64[c] or 0) * 64 + (B64[d] or 0)
+		buffer.writeu8(out, o, x // 65536); if o + 1 < buffer.len(out) then buffer.writeu8(out, o + 1, (x // 256) % 256) end
+		if o + 2 < buffer.len(out) then buffer.writeu8(out, o + 2, x % 256) end
+		o += 3
+	end
+	return out
+end
+
+local kinds = {}
+local function prep(name: string)
+	if kinds[name] then return kinds[name] end
+	local mod = RS:WaitForChild("BodyFlaps10Data"):FindFirstChild(name)
+	if not mod then return nil end
+	local b = unb64(require(mod) :: any)
+	local nv, nf, B = buffer.readu16(b, 0), buffer.readu16(b, 2), buffer.readf32(b, 4)
+	local o = 8
+	local function vecs()
+		local t = table.create(nv)
+		for i = 1, nv do
+			t[i] = Vector3.new(buffer.readi16(b, o), buffer.readi16(b, o + 2), buffer.readi16(b, o + 4)) / 8000; o += 6
+		end
+		return t
+	end
+	local V, Is, Vs = vecs(), vecs(), vecs()
+	local sidx, rr = table.create(nv), table.create(nv)
+	for i = 1, nv do sidx[i] = buffer.readu8(b, o) + 1; o += 1 end
+	for i = 1, nv do rr[i] = buffer.readu8(b, o) / 255; o += 1 end
+	local tris = table.create(nf)
+	local nbs = table.create(nv); for i = 1, nv do nbs[i] = {} end
+	for f = 1, nf do
+		local t = { buffer.readu16(b, o) + 1, buffer.readu16(b, o + 2) + 1, buffer.readu16(b, o + 4) + 1 }; o += 6
+		tris[f] = t
+		for i = 1, 3 do for j = 1, 3 do if i ~= j then nbs[t[i]][t[j]] = true end end end
+	end
+	local nbr = table.create(nv); for u, s in nbs do local l = {}; for w in s do table.insert(l, w) end; nbr[u] = l end
+	-- stat weights: smoothed indicator per stat present in this part (neighbouring bellies of different stats blend)
+	local present, list, W = {}, {}, {}
+	for _, s in sidx do present[s] = true end
+	for s in present do
+		table.insert(list, s)
+		local f = table.create(nv, 0); for u, x in sidx do if x == s then f[u] = 1 end end
+		for _ = 1, 12 do
+			local g = table.create(nv, 0)
+			for u = 1, nv do local nb = nbr[u]; local sm = 0; for _, w in nb do sm += f[w] end; g[u] = if #nb > 0 then .5 * f[u] + .5 * sm / #nb else f[u] end
+			f = g
+		end
+		W[s] = f
+	end
+	local kd = { V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
+	kinds[name] = kd
+	return kd
+end
+
+function M.attach(char: Model)
+	local h = { char = char, parts = {} }
+	for name in M.STOCK do
+		local part = char:FindFirstChild(name) :: BasePart?
+		local kd = part and prep(name)
+		if not (part and kd) then continue end
+		local em = AS:CreateEditableMesh()
+		if not em then continue end -- device editable-memory budget used up
+		local vid = table.create(kd.nv)
+		for u = 1, kd.nv do vid[u] = em:AddVertex(kd.Is[u]) end
+		for _, t in kd.tris do em:AddTriangle(vid[t[1]], vid[t[2]], vid[t[3]]) end
+		-- fixed bounding box (two tiny triangles at +-B) so edits never re-centre or re-scale the MeshPart
+		local B, e = kd.B, 0.002
+		local c1 = { em:AddVertex(Vector3.new(B, B, B)), em:AddVertex(Vector3.new(B - e, B, B)), em:AddVertex(Vector3.new(B, B - e, B)) }
+		local c2 = { em:AddVertex(Vector3.new(-B, -B, -B)), em:AddVertex(Vector3.new(-B, -B + e, -B)), em:AddVertex(Vector3.new(-B + e, -B, -B)) }
+		em:AddTriangle(c1[1], c1[2], c1[3]); em:AddTriangle(c2[1], c2[2], c2[3])
+		local mp = AS:CreateMeshPartAsync(Content.fromObject(em), { CollisionFidelity = Enum.CollisionFidelity.Box })
+		mp.Name = "Flap_" .. name; mp.CanCollide = false; mp.CanQuery = false; mp.CanTouch = false; mp.Massless = true
+		mp.Color = part.Color; mp.Material = part.Material
+		mp.Size = Vector3.new(2 * B, 2 * B, 2 * B) * (part.Size / M.STOCK[name]); mp.CFrame = part.CFrame
+		local w = Instance.new("WeldConstraint"); w.Part0 = part; w.Part1 = mp; w.Parent = mp
+		mp.Parent = char
+		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid }
+	end
+	return h
+end
+
+local function sst(x: number) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
+
+function M.update(h, stats: { [string]: number })
+	for _, p in h.parts do
+		local kd, em, vid = p.kd, p.em, p.vid
+		local gs, gmax = {}, 0
+		for _, s in kd.stats do local v = math.clamp(stats[M.STATS[s]] or 0, 0, 1); gs[s] = v; gmax = math.max(gmax, v) end
+		p.mp.Transparency = if gmax < 0.01 then 1 else 0
+		if gmax < 0.01 then continue end
+		for u = 1, kd.nv do
+			local g = 0; for s, wv in kd.W do g += gs[s] * wv[u] end
+			g = math.clamp(g, 0, 1)
+			local a = g ^ (0.8 + 0.4 * kd.rr[u])
+			local v, vs, is = kd.V[u], kd.Vs[u], kd.Is[u]
+			em:SetPosition(vid[u], is + (vs + (v - vs) * sst(g) - is) * a)
+		end
+	end
+end
+
+function M.detach(h)
+	for _, p in h.parts do p.mp:Destroy(); p.em:Destroy() end
+	h.parts = {}
+end
+
+return M

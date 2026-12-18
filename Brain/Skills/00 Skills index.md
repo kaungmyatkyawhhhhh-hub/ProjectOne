@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-19: roblox-3d-model-from-sheet: GYM ARC round 10 lesson (muscle-belly flaps on the unchanged stock base, packed-data EditableMesh built on the server). Vault copy only: owner re-uploads the plugin.
 - 2026-12-20: roblox-3d-model-from-sheet: GYM ARC round 9 lesson (pre-decimate + plane-bisect R15 cuts, feet recipe). Vault copy only: owner re-uploads the plugin.
 - 2026-12-20: roblox-3d-model-from-sheet: GYM ARC round 8 lesson (paintover + Hunyuan image-to-3D bodies cut into R15; joint-plane cuts read as "attached"). Vault copy only: owner re-uploads the plugin.
 - 2026-12-20: roblox-3d-model-from-sheet: stage-body round 7 (grow stock Robloxian 2.0 parts; obj atlas UV remap, Bare SA, Root C0 = 0). Plugin copy needs re-upload.
