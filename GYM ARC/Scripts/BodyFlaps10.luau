@@ -59,6 +59,11 @@ local function prep(name: string)
 		tris[f] = t
 		for i = 1, 3 do for j = 1, 3 do if i ~= j then nbs[t[i]][t[j]] = true end end end
 	end
+	local N = nil
+	if buffer.len(b) >= o + nv * 3 then
+		N = table.create(nv)
+		for i = 1, nv do N[i] = Vector3.new(buffer.readi8(b, o), buffer.readi8(b, o + 1), buffer.readi8(b, o + 2)).Unit; o += 3 end
+	end
 	local nbr = table.create(nv); for u, s in nbs do local l = {}; for w in s do table.insert(l, w) end; nbr[u] = l end
 	-- stat weights: smoothed indicator per stat present in this part (neighbouring bellies of different stats blend)
 	local present, list, W = {}, {}, {}
@@ -73,7 +78,7 @@ local function prep(name: string)
 		end
 		W[s] = f
 	end
-	local kd = { V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
+	local kd = { N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
 	kinds[name] = kd
 	return kd
 end
@@ -88,7 +93,8 @@ function M.attach(char: Model)
 		if not em then continue end -- device editable-memory budget used up
 		local vid = table.create(kd.nv)
 		for u = 1, kd.nv do vid[u] = em:AddVertex(kd.Is[u]) end
-		for _, t in kd.tris do em:AddTriangle(vid[t[1]], vid[t[2]], vid[t[3]]) end
+		local fids = table.create(#kd.tris)
+		for i, t in kd.tris do fids[i] = em:AddTriangle(vid[t[1]], vid[t[2]], vid[t[3]]) end
 		-- fixed bounding box (two tiny triangles at +-B) so edits never re-centre or re-scale the MeshPart
 		local B, e = kd.B, 0.002
 		local c1 = { em:AddVertex(Vector3.new(B, B, B)), em:AddVertex(Vector3.new(B - e, B, B)), em:AddVertex(Vector3.new(B, B - e, B)) }
@@ -100,10 +106,12 @@ function M.attach(char: Model)
 		mp.Size = Vector3.new(2 * B, 2 * B, 2 * B) * (part.Size / M.STOCK[name]); mp.CFrame = part.CFrame
 		local w = Instance.new("WeldConstraint"); w.Part0 = part; w.Part1 = mp; w.Parent = mp
 		mp.Parent = char
-		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid }
+		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid, fids = fids }
 	end
 	return h
 end
+
+M.JOUT = { Waist = Vector3.new(-0.0004, 0.1695, 0.0611), Neck = Vector3.new(0.0, -0.1732, 0.0), RightShoulder = Vector3.new(-0.0076, -0.0083, -0.0251), RightElbow = Vector3.new(-0.0141, -0.2115, 0.089), RightWrist = Vector3.new(-0.0233, 0.1181, 0.0095), RightHip = Vector3.new(0.0188, -0.1291, -0.0075), RightKnee = Vector3.new(-0.0069, 0.0795, -0.0139), RightAnkle = Vector3.new(-0.0245, -0.0157, 0.0252), LeftShoulder = Vector3.new(0.0066, -0.0102, -0.0225), LeftElbow = Vector3.new(0.0137, -0.2095, 0.0868), LeftWrist = Vector3.new(0.0233, 0.1181, 0.0094), LeftHip = Vector3.new(-0.023, -0.1291, -0.0071), LeftKnee = Vector3.new(0.0039, 0.0795, -0.0123), LeftAnkle = Vector3.new(0.0242, -0.0157, 0.0253) } -- C0 offset (stock studs, Part0 space) at full growth: the rig takes the sculpt skeleton (round 11)
 
 local function sst(x: number) x = math.clamp(x, 0, 1); return x * x * (3 - 2 * x) end
 
@@ -120,6 +128,39 @@ function M.update(h, stats: { [string]: number })
 			local a = g ^ (0.8 + 0.4 * kd.rr[u])
 			local v, vs, is = kd.V[u], kd.Vs[u], kd.Is[u]
 			em:SetPosition(vid[u], is + (vs + (v - vs) * sst(g) - is) * a)
+		end
+		if kd.N and M.USE_NORMALS and gmax >= 0.6 and not p.normSet then   -- off: stored normals looked fuzzier in Play (19 Dec)
+			p.normSet = true
+			local nid = table.create(kd.nv)
+			for u = 1, kd.nv do nid[u] = em:AddNormal(kd.N[u]) end
+			for i, t in kd.tris do em:SetFaceNormals(p.fids[i], { nid[t[1]], nid[t[2]], nid[t[3]] }) end
+		end
+	end
+	M.joints(h, stats)
+end
+
+-- round 11: move the shoulder / hip Motor6D out (Part0 = torso space) with the muscles that need the room
+function M.joints(h, stats: { [string]: number })
+	local char = h.char; local ut = char:FindFirstChild("UpperTorso") :: BasePart?
+	local sc = if ut then ut.Size.X / M.STOCK.UpperTorso.X else 1
+	local function avg(list) local t = 0; for _, s in list do t += math.clamp(stats[s] or 0, 0, 1) end; return t / #list end
+	local gA = avg({ "SideDelts", "FrontDelts", "RearDelts", "Biceps", "Triceps", "Forearms" })
+	local gL = avg({ "Quads", "Glutes", "Hamstrings", "Calves" })
+	local gT = avg({ "UpperChest", "MidChest", "Lats", "Traps", "Rhomboids", "LowerBack", "Abs", "Obliques" })
+	for jn, d in M.JOUT do
+		local m = char:FindFirstChild(jn, true)
+		if not (m and m:IsA("Motor6D")) then continue end
+		local g = if jn:find("Shoulder") or jn:find("Elbow") or jn:find("Wrist") then gA elseif jn:find("Hip") or jn:find("Knee") or jn:find("Ankle") then gL else gT
+		local o = m:GetAttribute("C0o") :: CFrame?
+		if not o then o = m.C0; m:SetAttribute("C0o", o) end
+		m.C0 = CFrame.new(d * sc * g) * (o :: CFrame)
+	end
+	-- once a part's shell is grown in, the stock part under it would poke through the thinner spots: hide it
+	for name, p in h.parts do
+		local base = char:FindFirstChild(name) :: BasePart?
+		if base then
+			local g = 0; for _, si in p.kd.stats do g = math.max(g, math.clamp(stats[M.STATS[si]] or 0, 0, 1)) end
+			base.LocalTransparencyModifier = 0; base.Transparency = if g >= 0.7 then 1 else 0
 		end
 	end
 end

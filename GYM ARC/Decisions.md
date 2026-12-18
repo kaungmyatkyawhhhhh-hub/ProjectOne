@@ -6,6 +6,25 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4485): round 11 = full-growth body IS the reference sculpt; rig joints move to the sculpt skeleton (body-limbs round 11)
+- Owner on round 11 attempts: "it looks nothing like this" (the r9 grey reference body).
+- **Cause:** the raw Hunyuan sculpt (r10/lo2/top_lo.npz) DOES look like the reference. Our processing destroyed it:
+  - fitting to the stock skeleton;
+  - the minimum-thickness push;
+  - edges sinking back to the stock box;
+  - x1.6 scaling and procedural bumps;
+  - the shoulder/lat widening tried earlier the same day (assets 78441339974748 and 129986472708154, dropped).
+- **Round 11 build** (`r10/lo4`: flap10 with WARP=0, then `pack12.py`, asset 98010729216785):
+  - at full growth every part's shell is the sculpt itself;
+  - `BodyFlaps10.joints` moves every Motor6D C0 to the sculpt skeleton (JOUT, scaled by arm/leg/torso stat means);
+  - the stock part under a shell hides once its stat is at 0.7 or more.
+  - `Scripts/BodyFlaps10.luau` is updated.
+- **Play check** (top relaxed, top back double biceps, mid): silhouette and mass now follow the reference (broad delts, big arms and chest, V back). Still not wired live; round 5 stays live.
+- **Open:**
+  - **Seam "fur":** skin/shorts/tank teeth where part shells meet (waist, knees, shoulders, elbows). The cause is the pieces mismatching or overlapping along a jagged split, not the paint. Stored whole-body normals made it fuzzier and are off (`M.USE_NORMALS`).
+  - The back double-biceps pose makes spiky wings at the shoulder (arm shells rotate away from the torso delts).
+- **Next:** clean seams. Either cut the parts along smooth planes with a small shared overlap band, or make the body one skinned mesh on the R15 bones, which has no seams at all.
+
 ## 19 Dec 2026 (v4481): round 10f tried, owner verdict on 10e = "looks so bad, nothing like Silver's exaggerated muscles" (body-limbs round 10)
 - Owner: shoulders and biceps merged, no V-taper in the back when flexing, muscles small and not exaggerated.
 - 10f patch (asset 118628204002280, unwired): flap mass x1.6, lat wing bumps, waist pinch, side/front/rear delt balls, delt-arm groove, biceps peak, triceps horseshoe. Play (front, front double biceps, back double biceps): bigger, but still no V. The back stays a stock-width box, and the arms read as lumps.
