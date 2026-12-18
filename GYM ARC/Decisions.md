@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4481): round 10f tried, owner verdict on 10e = "looks so bad, nothing like Silver's exaggerated muscles" (body-limbs round 10)
+- Owner: shoulders and biceps merged, no V-taper in the back when flexing, muscles small and not exaggerated.
+- 10f patch (asset 118628204002280, unwired): flap mass x1.6, lat wing bumps, waist pinch, side/front/rear delt balls, delt-arm groove, biceps peak, triceps horseshoe. Play (front, front double biceps, back double biceps): bigger, but still no V. The back stays a stock-width box, and the arms read as lumps.
+- **Conclusion: patching the Hunyuan sculpt can't reach Silver's look.** The source body itself has no exaggerated V.
+- Next (round 11): a new SOURCE body in Silver's exaggerated proportions. ChatGPT paintover of front + back double-biceps (clothed: tank + shorts), image-to-3D, then rebuild the flaps from it. Lats become their own wide wing that reaches out under the arms, and the delts their own caps over the arm. Judge in the flex pose, not only standing.
+
 ## 19 Dec 2026 (v4480): round 10e = missing muscles added, base always covered, clean flap rims (body-limbs round 10)
 - Owner: upper chest looked flat (grey shelf under the neck); serratus, upper traps, forearm heads missing; shoulder tops flat; wants obliques, an 8-pack and leg fibre detail; ref (19 Dec) = flaps that look good and never open holes in a double-biceps pose.
 - Cause: where the sculpt lay inside the stock part (upper chest, shoulder tops, forearm), the flap stayed hidden and the flat stock showed.
