@@ -20,6 +20,8 @@ Then (same day) the alcoves were "messy and not spacious ... people want a breat
 - **Height.** Draw grown bodies from stock GS0 neck x BodyHeightScale, measured above the stage's OWN sole.
 - **Feet.** Generated rigs' soles sat 0.2-0.3 above rig ground, so lift by -s x soleY or the body floats. Check the sole Y in Play next to a stock avatar.
 
+**Stage-body round 7 (GYM ARC, 20 Dec 2026): grow the STOCK Robloxian 2.0 parts.** Owner: the stock body looks good, custom sculpts don't. Start from the real part meshes (Studio "Export selection" obj), scale + broad displacement that fades at limb ends. Gotchas: Studio's obj export packs all parts into ONE UV atlas (classic clothing breaks): map each limb part's atlas rectangle back to its template band; GYM ARC rigs need the `Bare` set swapped too, each Bare part needs a SurfaceAppearance (empty ok) or Pants paint it, and the HumanoidRootPart must sit on the Root joint point (Root C0 = 0) or the body floats. Scored ~6.7 (identity 8.5): next lever is rounder masses + thicker legs, not more seams.
+
 **Stage-body round 6 (GYM ARC, 20 Dec 2026, rolled back): one-field arms.**
 - Rebuilding each R15 arm as one egg field and cutting it at the elbow fixed the seam (overlap .05; lower piece .012 outside at the upper piece's rim and .012 inside at its own rim) but scored LOWER (6.2 vs 6.7): smooth eggs lost the definition reviewers liked, and the idle animation bends elbows, so a forearm egg reaching above the cut read as a "wing" flap. Check piece ends in Play close up (bent joints), not only in a straight preview.
 - Keep the bar a standalone blind score; when two rounds don't raise it, restore the best round from the ServerStorage backup and report the blockers instead of tuning further.

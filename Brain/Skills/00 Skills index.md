@@ -35,6 +35,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
 
 ## Log
+- 2026-12-20: roblox-3d-model-from-sheet: stage-body round 7 (grow stock Robloxian 2.0 parts; obj atlas UV remap, Bare SA, Root C0 = 0). Plugin copy needs re-upload.
 - 2026-12-20: roblox-3d-model-from-sheet: stage-body round 6 (rolled back): one-field arms + elbow overlap trick, bent idle joints expose piece ends, stop after 2 non-rising standalone rounds. Plugin copy needs re-upload.
 - 2026-12-20: roblox-3d-model-from-sheet: stage-body round 5: blend R15 joints by pushing original vertices onto SDF smooth-min fillets (remeshing blurs detail), A/B over single blind scores, execute_luau module-copy + camera LTM gotchas. Plugin copy needs re-upload.
 - 2026-12-20: roblox-3d-model-from-sheet: stage-body round 4: Overlay SA shorts hem cloned from an Edit template (SA maps not script-settable), glTF V flip, Taubin weld smoothing, per-part tweaks plateau at ~6.5-7 (needs a continuous sculpt). Plugin copy needs re-upload.
