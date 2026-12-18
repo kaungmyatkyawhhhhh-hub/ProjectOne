@@ -6,6 +6,21 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4488): round 11c, clean clothes lines on the grown body (body-limbs)
+- **Owner on v4487:** "looks good but now the clothes are the problem". The tank and shorts edges were furry, painted per face along the sculpt's noisy triangles.
+- **Fix (`r10/pack14.py`):**
+  - Before packing, every triangle is cut EXACTLY on these lines: the part planes, the arm cylinder, the tank armholes and neck, the shorts top (= waist) and the hem (y 34.3).
+  - Each face stores a cloth id (0 skin, 1 shirt, 2 pants).
+  - `BodyFlaps10.attach` colours faces:
+    - skin = the base part's colour;
+    - shirt = the `BodyShirtColor` attribute, else (58,62,70);
+    - pants = the `BodyPantsColor` attribute, else (28,28,32).
+  - The source sculpt is decimated to 10k faces first, so the cut body stays at 12.4k tris (the 12k budget).
+  - Data asset 81604119008170.
+- **Open:**
+  - On half-grown bodies the stock torso (shirt or pants colour) shows a little above the shells. Live bodies use classic Shirt + Pants, so pick templates whose hem matches (shorts hem about 2/3 down the thigh).
+  - Still not wired live.
+
 ## 19 Dec 2026 (v4487): round 11b, clean seams + wider hips (body-limbs)
 - The owner on v4485 said it "looks way better", but the hips were a little narrow and the seams needed fixing. They also asked whether muscles grow individually.
 - **Seams:**

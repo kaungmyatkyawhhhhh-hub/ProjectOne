@@ -64,6 +64,8 @@ local function prep(name: string)
 		N = table.create(nv)
 		for i = 1, nv do N[i] = Vector3.new(buffer.readi8(b, o), buffer.readi8(b, o + 1), buffer.readi8(b, o + 2)).Unit; o += 3 end
 	end
+	local FM = nil   -- per-face cloth id: 0 skin, 1 shirt, 2 pants (round 11c: cut exactly along the tank and shorts lines)
+	if buffer.len(b) >= o + nf then FM = table.create(nf); for f = 1, nf do FM[f] = buffer.readu8(b, o); o += 1 end end
 	local nbr = table.create(nv); for u, s in nbs do local l = {}; for w in s do table.insert(l, w) end; nbr[u] = l end
 	-- stat weights: smoothed indicator per stat present in this part (neighbouring bellies of different stats blend)
 	local present, list, W = {}, {}, {}
@@ -78,11 +80,12 @@ local function prep(name: string)
 		end
 		W[s] = f
 	end
-	local kd = { N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
+	local kd = { FM = FM, N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
 	kinds[name] = kd
 	return kd
 end
 
+M.SHIRT = Color3.fromRGB(58, 62, 70); M.PANTS = Color3.fromRGB(28, 28, 32)
 function M.attach(char: Model)
 	local h = { char = char, parts = {} }
 	for name in M.STOCK do
@@ -105,6 +108,12 @@ function M.attach(char: Model)
 		mp.Color = part.Color; mp.Material = part.Material
 		mp.Size = Vector3.new(2 * B, 2 * B, 2 * B) * (part.Size / M.STOCK[name]); mp.CFrame = part.CFrame
 		local w = Instance.new("WeldConstraint"); w.Part0 = part; w.Part1 = mp; w.Parent = mp
+		if kd.FM then   -- cloth colours: skin = the base part's colour, shirt / pants from character attributes
+			local cols = { [0] = part.Color, (char:GetAttribute("BodyShirtColor") :: Color3?) or M.SHIRT, (char:GetAttribute("BodyPantsColor") :: Color3?) or M.PANTS }
+			local cid = {}; for k, c in cols do cid[k] = em:AddColor(c, 1) end
+			for i, fid in fids do local c = cid[kd.FM[i]] or cid[0]; em:SetFaceColors(fid, { c, c, c }) end
+			mp.Color = Color3.new(1, 1, 1)
+		end
 		mp.Parent = char
 		h.parts[name] = { em = em, mp = mp, kd = kd, vid = vid, fids = fids }
 	end
