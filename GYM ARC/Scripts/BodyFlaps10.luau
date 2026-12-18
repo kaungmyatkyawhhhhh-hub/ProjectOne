@@ -66,6 +66,10 @@ local function prep(name: string)
 	end
 	local FM = nil   -- per-face cloth id: 0 skin, 1 shirt, 2 pants (round 11c: cut exactly along the tank and shorts lines)
 	if buffer.len(b) >= o + nf then FM = table.create(nf); for f = 1, nf do FM[f] = buffer.readu8(b, o); o += 1 end end
+	local UV = nil   -- per-face classic-clothing template UVs (round 11d): the shells wear the player's real Shirt / Pants
+	if buffer.len(b) >= o + nf * 12 then UV = table.create(nf * 3); for k = 1, nf * 3 do UV[k] = Vector2.new(buffer.readu16(b, o), buffer.readu16(b, o + 2)) / 65535; o += 4 end end
+	local CA = nil   -- per-corner cloth coverage (0 skin .. 255 cloth): mesh textures ignore alpha, so skin comes from vertex colours
+	if UV and buffer.len(b) >= o + nf * 3 then CA = table.create(nf * 3); for k = 1, nf * 3 do CA[k] = buffer.readu8(b, o); o += 1 end end
 	local nbr = table.create(nv); for u, s in nbs do local l = {}; for w in s do table.insert(l, w) end; nbr[u] = l end
 	-- stat weights: smoothed indicator per stat present in this part (neighbouring bellies of different stats blend)
 	local present, list, W = {}, {}, {}
@@ -80,12 +84,14 @@ local function prep(name: string)
 		end
 		W[s] = f
 	end
-	local kd = { FM = FM, N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
+	local kd = { CA = CA, UV = UV, FM = FM, N = N, V = V, Is = Is, Vs = Vs, rr = rr, tris = tris, W = W, stats = list, B = B, nv = nv }
 	kinds[name] = kd
 	return kd
 end
 
 M.SHIRT = Color3.fromRGB(58, 62, 70); M.PANTS = Color3.fromRGB(28, 28, 32)
+M.COMBO_IMG = "rbxassetid://119595150047840"; M.SHIRT_IMG = "rbxassetid://98501388877418"; M.PANTS_IMG = "rbxassetid://95174728458892"
+M.SHIRT_TPL = "rbxassetid://17424992648"; M.PANTS_TPL = "rbxassetid://97403092995181"   -- players' default tank + shorts templates
 function M.attach(char: Model)
 	local h = { char = char, parts = {} }
 	for name in M.STOCK do
@@ -108,7 +114,22 @@ function M.attach(char: Model)
 		mp.Color = part.Color; mp.Material = part.Material
 		mp.Size = Vector3.new(2 * B, 2 * B, 2 * B) * (part.Size / M.STOCK[name]); mp.CFrame = part.CFrame
 		local w = Instance.new("WeldConstraint"); w.Part0 = part; w.Part1 = mp; w.Parent = mp
-		if kd.FM then   -- cloth colours: skin = the base part's colour, shirt / pants from character attributes
+		local tpl = nil
+		if kd.UV then
+			local useShirt = name == "UpperTorso" or name:find("Arm") ~= nil
+			tpl = if name == "LowerTorso" then M.COMBO_IMG elseif useShirt then M.SHIRT_IMG else M.PANTS_IMG   -- opaque copies of the default tank / shorts (see-through = white)
+		end
+		if tpl and tpl ~= "" then
+			for i, fid in fids do
+				local u = { em:AddUV(kd.UV[3 * i - 2]), em:AddUV(kd.UV[3 * i - 1]), em:AddUV(kd.UV[3 * i]) }
+				em:SetFaceUVs(fid, u)
+			end
+			local lv = {}
+			local function col(a: number) local q = math.round(a / 255 * 16); if not lv[q] then lv[q] = em:AddColor(part.Color:Lerp(Color3.new(1, 1, 1), q / 16), 1) end; return lv[q] end
+			local c = kd.CA or {}
+			for i, fid in fids do em:SetFaceColors(fid, { col(c[3 * i - 2] or 0), col(c[3 * i - 1] or 0), col(c[3 * i] or 0) }) end
+			mp.TextureContent = Content.fromUri(tpl); mp.Color = Color3.new(1, 1, 1)
+		elseif kd.FM then   -- cloth colours: skin = the base part's colour, shirt / pants from character attributes
 			local cols = { [0] = part.Color, (char:GetAttribute("BodyShirtColor") :: Color3?) or M.SHIRT, (char:GetAttribute("BodyPantsColor") :: Color3?) or M.PANTS }
 			local cid = {}; for k, c in cols do cid[k] = em:AddColor(c, 1) end
 			for i, fid in fids do local c = cid[kd.FM[i]] or cid[0]; em:SetFaceColors(fid, { c, c, c }) end

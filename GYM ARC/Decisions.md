@@ -6,6 +6,25 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4492): round 11d, grown body wears the real default tank + shorts; obliques raised (body-limbs)
+- **Owner:** "can u make him wear the clothes that i sent u before with IDs" (tank template 17424992648, shorts template 97403092995181), plus "the obliques look like theyre missing".
+- **Approach:**
+  - Studio refuses script reads of both the templates and the stock R15 meshes (no permission). Templates were downloaded from assetdelivery in the owner's browser to `Art/BodyAI/clothing/`.
+  - **UVs:** classic 585x559 layout by box projection of each shell's inner points on the stock part box (`r10/pack15.py`).
+    - The stock .mesh UVs are Roblox's R15 atlas, not the classic template.
+    - Each face takes one panel. Joint-end squares are off, except the UpperTorso shoulder top.
+  - **MeshPart textures ignore alpha** (see-through drew black). So opaque copies with see-through areas filled white were uploaded:
+    - tank 98501388877418;
+    - shorts 95174728458892;
+    - tank-over-shorts 119595150047840, for LowerTorso, the Roblox layer order.
+  - Per-corner coverage bytes blend vertex colour from skin to white, so skin shows where the template is see-through, for any skin colour.
+  - Data asset 86527398431159.
+- **Obliques:** the sculpt's waist sides were flat. Added an external-oblique roll over each hip, two upper digitations and an abs/oblique groove (full-growth shape). Mostly under the tank.
+- **Open:**
+  - Players' own classic clothes are not read yet: every shell wears the default uniform.
+  - The shorts hem shows small jags at the back of the thigh.
+  - Still not wired live.
+
 ## 19 Dec 2026 (v4488): round 11c, clean clothes lines on the grown body (body-limbs)
 - **Owner on v4487:** "looks good but now the clothes are the problem". The tank and shorts edges were furry, painted per face along the sculpt's noisy triangles.
 - **Fix (`r10/pack14.py`):**
