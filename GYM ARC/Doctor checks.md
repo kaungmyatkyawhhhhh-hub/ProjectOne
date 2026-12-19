@@ -27,3 +27,7 @@ Rule: a new owner bug report gets a row here and a check that FAILS on it **befo
 | Stamina | stamina refills during a heavy rep (18 Dec): no rise between two rep drops of a set | client (server data) | written, not run |
 | PrePlay | tutorial starts before Play is pressed (18 Dec; fixed v4376) | client | written, not run |
 | Bosses | beaten bosses vanish / bosses not visible from afar (18 Dec): every story boss drawn at any distance | client | written, not run |
+| Bosses.NpcHold (`GymArcDoctorBosses.luau`) | "i press f and i even click that button, it dont work" (17 Dec, v4377): every NpcPrompt HoldDuration 0 | client | written, not run (would FAIL before v4377: Ned 0.4) |
+| Bosses.NpcPin (same) | "the F prompt was not on the character" (17 Dec, v4380): KitPromptOffset <= 2, drawn billboard SizeOffset 0 | client | written, not run |
+| Bosses.Seen (same) | bosses not visible from afar (18 Dec, v4424): BossRoam model on the client at any distance, not hidden, name tag 120+ | client | logic run in Edit 19 Dec: 6/6 Persistent, tag 150 (Atomic + tag 25 before v4424 = FAIL); Play not run |
+| Bosses.Hi (same) | "dont make boss disappear after beating ... friendly" (18 Dec, v4424): beaten = visible + BossPrompt "Say hi"; unbeaten never "Say hi". Server `TestStoryBeat = "Benny"`, wait ~15 s, run again | client | written, not run |
