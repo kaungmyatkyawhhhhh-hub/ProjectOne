@@ -7019,3 +7019,26 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Blind ChatGPT (temp chat, one pass): 5.5/10 mid, 6/10 top. Says the legs still READ short (the bulky thighs + knee-length
   shorts eat them), knee pinches, mid calves small, upper arms overpower the forearms. Matching stock ratios is not enough on a
   bulky body: next round = heroic legs (crotch ~.55 on every tier, shins longer), upper arms -8%, forearms fuller to the wrist.
+
+## Play proofs for money v4110 / v4231 / v4199 (19 Dec, v4515, money-system)
+- **Rule:** the owner's 19 Dec Play-proof rule. All runs were screenshot-only Play on temporary data (FreshPlayer, plus TestExisting / TestSpurts for some runs).
+- **v4110 retired boosts sweep: PASS.**
+  - Before (on join): items {Creatine 3, WheyIsolate 2}, a running Pre-Workout, a Run Card.
+  - After: {GainsSupp 2}, +9,500 coins (3x1,200 + 900 + 5,000). Analytics logged "RetiredSweep 9500".
+  - Fixed along the way:
+    - the analytics field used commas, which Roblox rejects; it now uses "+";
+    - the swap message is its own "RetiredSwept" reward card (RetentionClient), no longer a passive note.
+  - Gameplay notifications are muted game-wide (Notify.Show/Toast/Reward/Passive = muted), so no toast shows. The visible proof is the coin counter.
+  - The test switch "TestRetiredSweep" works in Studio on temporary data only.
+- **v4231 offline coins: PASS.**
+  - welcome.offlineCoins = 0, and the payout is switched off.
+  - Economy.OfflineCoins already returned 0 (OfflineShare 0 since money v2).
+  - No Config perk or text mentions offline, and no on-screen text does either.
+  - The North Star card shows Spurt Progress +30% and no Offline perk.
+- **v4231 other fixes: PASS.**
+  - Playtime chips: 25 min = Free meal; 40/45 min = 1,250/1,350.
+  - Coach Dex sells GymMeal and Shake; Bundles is empty.
+- **v4231 reroll button: NOT PROVEN in Play.** The daily window wouldn't open for the test profile, either from code or from the HUD tracker. Checked in code only.
+- **v4199 shop previews on R15:** my lookups take the R15 path unchanged. The NorthStar limited preview poses its R15 body (hands move y 424.7 to 427.4).
+  - Seen, not mine: the preview head has no face decal, and the muscle-shell arms hold a flex while the R15 hands stay low. Passed to the bodies session.
+- **Found, not mine (trainer roll):** after a RollCinematic tier<4 card, TrainerRoll.Flash stayed at 0.05 (white-out) and Lighting.RollBlur stayed on (TrainerClient ~1647). Passed to replan.
