@@ -400,6 +400,72 @@ function D.UI(opts)
 		end
 	end
 	if bad == 0 then out("PASS", "OVERLAP", "PlayerGui", #blocks .. " HUD blocks, none overlap at " .. scr.X .. "x" .. scr.Y .. " " .. label) end
+	-- (19 Dec, verifier) SPILL: a piece that draws OUTSIDE its own block is measured too (the tab row's PinRail bars drew
+	-- across AUTO REP on a phone while the block boxes looked clean)
+	local function drawsSelf(x: Instance): boolean
+		if not x:IsA("GuiObject") or not x.Visible then return false end
+		if x.BackgroundTransparency < 0.95 then return true end
+		if (x:IsA("ImageLabel") or x:IsA("ImageButton")) and x.Image ~= "" and x.ImageTransparency < 0.95 then return true end
+		if (x:IsA("TextLabel") or x:IsA("TextButton")) and x.Text ~= "" and x.TextTransparency < 0.95 then return true end
+		return false
+	end
+	local function rectOverlap(ap: Vector2, as: Vector2, bp: Vector2, bs: Vector2): number
+		local w = math.min(ap.X + as.X, bp.X + bs.X) - math.max(ap.X, bp.X)
+		local h = math.min(ap.Y + as.Y, bp.Y + bs.Y) - math.max(ap.Y, bp.Y)
+		return if w > 0 and h > 0 then w * h else 0
+	end
+	-- (19 Dec calibration) judge a spill against what the other block really DRAWS: a see-through text label draws only
+	-- its text (TextBounds, by alignment), not its whole box (a 250 px readout box drew "0 Reps 95 LB" in its right 145 px)
+	local function drawnRects(o: GuiObject): { { Vector2 } }
+		local rs = {}
+		local list = o:GetDescendants()
+		table.insert(list, o)
+		for _, d in ipairs(list) do
+			if not (d:IsA("GuiObject") and reallyVisible(d) and drawsSelf(d)) then continue end
+			local p, sz = d.AbsolutePosition, d.AbsoluteSize
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.BackgroundTransparency >= 0.95 then
+				local tb = d.TextBounds
+				local x = if d.TextXAlignment == Enum.TextXAlignment.Right then p.X + sz.X - tb.X
+					elseif d.TextXAlignment == Enum.TextXAlignment.Left then p.X else p.X + (sz.X - tb.X) / 2
+				local y = if d.TextYAlignment == Enum.TextYAlignment.Bottom then p.Y + sz.Y - tb.Y
+					elseif d.TextYAlignment == Enum.TextYAlignment.Top then p.Y else p.Y + (sz.Y - tb.Y) / 2
+				p, sz = Vector2.new(x, y), tb
+			end
+			table.insert(rs, { p, sz })
+		end
+		return rs
+	end
+	local spills, texts = 0, 0
+	for _, b in ipairs(blocks) do
+		local bp, bs = b.AbsolutePosition, b.AbsoluteSize
+		local list = b:GetDescendants()
+		table.insert(list, b)
+		for _, d in ipairs(list) do
+			if not (d:IsA("GuiObject") and reallyVisible(d)) then continue end
+			local dp, ds = d.AbsolutePosition, d.AbsoluteSize
+			if d ~= b and drawsSelf(d) and (dp.X < bp.X - 4 or dp.Y < bp.Y - 4 or dp.X + ds.X > bp.X + bs.X + 4 or dp.Y + ds.Y > bp.Y + bs.Y + 4) then
+				for _, o in ipairs(blocks) do
+					if o == b or o:IsDescendantOf(b) or b:IsDescendantOf(o) then continue end
+					local area = 0
+					for _, r in ipairs(drawnRects(o)) do area = math.max(area, rectOverlap(dp, ds, r[1], r[2])) end
+					if opts and opts.rawSpill then area = rectOverlap(dp, ds, o.AbsolutePosition, o.AbsoluteSize) end
+					if area > 16 and area > 0.06 * math.min(ds.X * ds.Y, o.AbsoluteSize.X * o.AbsoluteSize.Y) then
+						spills += 1
+						out("FAIL", "SPILL", d:GetFullName(), "draws outside its block and over " .. o:GetFullName() .. " (" .. math.floor(area) .. " px) " .. label)
+					end
+				end
+			end
+			-- (19 Dec, verifier) TEXTFIT: fixed-size text that does not fit its box spills out of the button ("Working Set")
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and d.TextTransparency < 0.95 and not d.TextScaled
+				and d.TextTruncate == Enum.TextTruncate.None and not d.TextFits and ds.X > 0 then
+				texts += 1
+				out("FAIL", "TEXTFIT", d:GetFullName(), "\"" .. string.sub(d.Text, 1, 30) .. "\" needs " .. math.floor(d.TextBounds.X) .. "x" .. math.floor(d.TextBounds.Y)
+					.. " px, box " .. math.floor(ds.X) .. "x" .. math.floor(ds.Y) .. " " .. label)
+			end
+		end
+	end
+	if spills == 0 then out("PASS", "SPILL", "PlayerGui", "no piece draws outside its block over another " .. label) end
+	if texts == 0 then out("PASS", "TEXTFIT", "PlayerGui", "every fixed-size text fits its box " .. label) end
 	-- the centre while lifting (MachineHud on screen)
 	local pg = Players.LocalPlayer.PlayerGui
 	local hud = pg:FindFirstChild("MachineHud")
@@ -424,6 +490,9 @@ function D.UI(opts)
 	local cx0, cy0, cx1, cy1 = ox + sw * 0.25, oy + sh * 0.25, ox + sw * 0.75, oy + sh * 0.75
 	for _, g in ipairs(blocks) do
 		local p, s = g.AbsolutePosition + Vector2.new(0, insetY), g.AbsoluteSize
+		-- (19 Dec, design call) the PUSH meter (RepFeel.Meter) is the rep's own feedback, beside the lifter and only while
+		-- tapping: not HUD chrome. Exempt while it stays slim (at most 12% of the canvas width)
+		if g.Name == "Meter" and g.Parent and g.Parent.Name == "RepFeel" and s.X <= 0.12 * sw then continue end
 		local w = math.min(p.X + s.X, cx1) - math.max(p.X, cx0)
 		local h = math.min(p.Y + s.Y, cy1) - math.max(p.Y, cy0)
 		-- (19 Dec calibration) a block's frame box can be wider than what it draws (right-aligned words): only more than 1.5%
