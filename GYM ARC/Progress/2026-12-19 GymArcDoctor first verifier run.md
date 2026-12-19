@@ -44,3 +44,6 @@ Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau`
 - Existing player (TestExisting, temp save): PC picker open PASS (intensity row beside DONE, under the lifter); phone picker open PASS (2x2 tabs in the left strip).
 - Calibration checked: an IgnoreGuiInset gui's AbsolutePosition top is -58 (probe), so +inset is right; a DONE planted at the centre FAILs (153x38), restored PASSes.
 - Seen by eye, missed by the Doctor (→ lifting): on the phone the intensity PinRail.Rail shows over AUTO REP (IntensityClient hides it on phone, but here it was visible); "Working Set" text needs 92 px in a 59 px button. During a rep the PUSH meter (RepFeel.Meter 74x141) reads as a CENTRE FAIL: exempt it or move it.
+
+## Re-run: npc-pathfinding's NPC.Roam fix (v4527, 19 Dec)
+- Server `GymArcDoctor.Run({only={"roam"}, roam=true})` 3 times in one Play (temp data): OFF 0 of 20 walked every run; ON again 2, 2 and 3 walked. Was FAIL in the first run (Onyx, Coral). PASS. Switch left on.
