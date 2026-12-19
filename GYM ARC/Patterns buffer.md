@@ -1,0 +1,17 @@
+# Patterns buffer (Lauren Tan's "buffer doc", started 19 Dec 2026)
+
+One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
+
+## Classes already seen twice or more (17-19 Dec)
+- 19 Dec | coordinator | "Compiles, not Play-tested" saved as a fix (v4368, v4376, v4379, v4380, v4387, v4410, v4424) | unverified fix -> Play rule + Doctor
+- 19 Dec | coordinator | prompt shown but unusable (Ned F, arm table, Enabled off / range 0) | prompt usability -> check Prompts
+- 19 Dec | coordinator | lock label not matching the server unlock rule (GS1 "Locked") | state mismatch -> check Prompts
+- 19 Dec | coordinator | body pieces apart (sunk head, missing feet, waist gap, elbow spike, headless after machine) | body integrity -> check Bodies
+- 19 Dec | coordinator | NPCs naked while loading | clothes-before-visible -> check Clothes
+- 19 Dec | coordinator | HUD blocks overlapping / screen packed | UI overlap -> check UI
+- 19 Dec | coordinator | guide arrow pointing at the wrong target | guide -> check Guide
+- 19 Dec | coordinator | backups kept inside the place | place health -> check Place
+
+## Log
+- 19 Dec | map-restyle | map part right in Edit, missing in Play: a runtime script (AdventService XmasHide) moved ProGym.Shell.BackWall out while its replacement had been archived, so the gym opened onto the Winter Yard (fixed v4362) | Edit-vs-Play map mismatch
+- 19 Dec | map-restyle | a "stacked duplicate" report (Strongman StoneCalfRaise/StoneRearFly) was really two side-by-side stations 7 studs apart; check positions before deleting | report not checked against the map
