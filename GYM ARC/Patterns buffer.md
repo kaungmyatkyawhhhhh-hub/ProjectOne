@@ -15,3 +15,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 ## Log
 - 19 Dec | map-restyle | map part right in Edit, missing in Play: a runtime script (AdventService XmasHide) moved ProGym.Shell.BackWall out while its replacement had been archived, so the gym opened onto the Winter Yard (fixed v4362) | Edit-vs-Play map mismatch
 - 19 Dec | map-restyle | a "stacked duplicate" report (Strongman StoneCalfRaise/StoneRearFly) was really two side-by-side stations 7 studs apart; check positions before deleting | report not checked against the map
+- 19 Dec | body-limbs | put an untested rig swap live in the shared Team Create Edit DataModel without holding the Founder lock (any other session's save would publish it); reverted, swap only while holding the lock | team-create edits -> check none
+- 19 Dec | auras | backup kept as a folder inside the place (ServerStorage.AurasTo8_Before16Dec) was gone after a Studio restart; rebuilt from edit notes into GYM ARC/Backups | backups as vault files, never in the place
+- 19 Dec | auras | after ExecuteLuau require() in Play gives a fresh module copy (empty PlayerData profiles: "no data"); test live state with a temporary Script parented in the Play server | tool VM is not the game VM
