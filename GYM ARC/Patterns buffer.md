@@ -39,3 +39,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 
 - 2026-12-19 npc-pathfinding: a long inline note added at the end of a code line swallowed the code written after it on the same line (3 places, found by GymArcLint Code.InlineComment). Fix: put notes on their own line above the code. Already a check (Code.InlineComment).
 - 2026-12-19 npc-pathfinding: StoreClient is over the 200k `.Source` limit, so `script.Source = ...` errors. Use ScriptEditorService:UpdateSourceAsync for big scripts, and check that every job is valid before writing any of them.
+- 19 Dec | gui-modern (Doctor) | I ran `git checkout -- "GYM ARC/Founder lock.md"` after a lock push race; that can drop other sessions' uncommitted lock lines. Rebuild from origin with plumbing and sed the working file; never checkout the lock file.
+- 19 Dec | gui-modern (Doctor) | a new check measured the hidden R15 Head and the world-up axis and failed every lying/leaning body; a check must measure what the player SEES, in the body's own frame, and be proven on a planted fault before its FAILs are handed out.

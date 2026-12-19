@@ -1,0 +1,40 @@
+# GymArcDoctor: first verifier run (19 Dec 2026)
+
+One Play over the place as it was (saved v4522 before Play, v4524 after). Temporary data: FreshPlayer, no DataStore writes. Founder lock held (gui-modern GymArcDoctor). The Doctor's own false alarms were fixed first, then each row was run once.
+
+## Result per version
+
+| Version / owner | What was checked | Result |
+|---|---|---|
+| bodies (round 5 live) | HEAD, FEET, WAIST, SPIKE, TIER, HEADLESS, CLOTHES on every visible body | PASS (110/0) |
+| sunk-head proof | Riley: before 1.47, head sunk 1 stud 0.47, restored 1.47 | PASS → FAIL → PASS |
+| v4377 bosses | NPCHOLD: every NPC prompt HoldDuration 0 | PASS |
+| v4380 bosses | NPCPIN: prompt on the character, offset 1.2 | PASS |
+| v4424 bosses | BOSSSEEN 6/6 visible at 9-213 studs, tags 150; BOSSHI Benny beaten = "Say hi" + visible | PASS |
+| v4410 bosses/onboarding | BOSSLABEL locked reason at GS0; PREPLAY; GUIDE last arrow 0° off FlatBench | PASS |
+| v4378 lighting | Starter hall: all 4 Facility gyms lit (93/101, 66/66, 19/19, 12/12), fill 1.00 | PASS |
+| v4426 menus | NPC roaming OFF: Onyx and Coral still walked | **FAIL** → npc-pathfinding |
+| v4516 auras | reveal with card up, and after close: no stuck Flash, no roll blur, CC/Blur back to base | PASS both runs |
+| v4520 ambience | Onyx tag 3.4 studs over his head top (tag Y ≈ 9.6, head top 6.25); body in line with the others in the Pro gym shot | PASS by geometry; the shot shows his speech bubble where the tag sits, not the tag itself |
+| money (offline row) | no "offline" text anywhere | PASS |
+| prompts at GS1 | PROMPT + LOCKLABEL (arm tables open) | PASS |
+| UI | OVERLAP PC + phone + picker open; CENTRE PC + phone lifting | PASS |
+| UI phone + picker open | DONE (PlatesOpen) 94x57 px and LiftReadout 201x27 px sit in the middle 50% | **FAIL** → lifting/menus |
+| Place.Health | 14 `*_Before*` backup folders inside the place | **FAIL** → coordinator |
+| Stamina | could not drive reps from MCP | SKIP |
+| Trainer, Chest | not run | - |
+
+## Doctor calibration (its own false alarms, fixed before judging)
+- The R15 `Head` is always hidden on GYM ARC bodies; `ClassicHead` is the drawn head (`headOf`). Used by HEAD, HEADLESS and BOSSSEEN.
+- HEAD is measured along the torso's up axis: a body lying on a bench (Benny) or leaning (Coach Dex) failed the world-up test.
+- PROMPT: a prompt held off by the tutorial is SKIP, not FAIL. PREPLAY no longer skips on AutoPlay.
+- GUIDE: chevrons are paired by their tips; the last chevron is the one with nothing ahead of it (a path curves).
+- UI: TestPhoneSize changes only the layout, so geometry is measured in the real viewport; CENTRE ignores slivers under 1.5% of the middle (a right-aligned label's wide frame).
+- Bosses add-on: `hiddenOnScreen` reads the torso first.
+
+## Things seen on the way (not fixed here)
+- After a cutscene the camera stayed Scriptable, and OwnTagClient then keeps every boss name tag at MaxDistance 0.01 (tags gone) until the camera is Custom again. Most likely from my own long waits during the Growth Spurt cutscene (known trap), but if a player's camera ever stays Scriptable the boss tags vanish with it.
+- The roll reveal card drew over a "YOU CAN AFFORD: BASIC LIFTING BELT!" banner that peeked out above the card.
+- StoryClient `setRoamerHidden(id, false)` restores transparency but not prompts (read only, not reproduced).
+
+Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau` (same as the place's `ReplicatedStorage.Tools`). Rows: `GYM ARC/Doctor checks.md`.

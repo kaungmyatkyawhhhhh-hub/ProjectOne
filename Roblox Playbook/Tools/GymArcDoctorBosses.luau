@@ -35,7 +35,8 @@ local function serverData()
 	return if ok then data else nil
 end
 local function hiddenOnScreen(m: Model): boolean
-	for _, name in ipairs({ "Head", "UpperTorso", "Torso", "HumanoidRootPart" }) do
+	-- (19 Dec calibration) the R15 Head is always hidden on GYM ARC bodies (ClassicHead draws it): read the torso first
+	for _, name in ipairs({ "UpperTorso", "Torso", "ClassicHead", "Head", "HumanoidRootPart" }) do
 		local p = m:FindFirstChild(name)
 		if p and p:IsA("BasePart") and name ~= "HumanoidRootPart" then return p.LocalTransparencyModifier >= 0.99 or p.Transparency >= 0.99 end
 	end

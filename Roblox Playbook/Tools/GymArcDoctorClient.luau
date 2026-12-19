@@ -77,6 +77,13 @@ end
 ------------------------------------------------------------------------
 -- bodies
 ------------------------------------------------------------------------
+-- (19 Dec calibration) GYM ARC bodies hide the R15 Head and draw a block ClassicHead: the visible head is that one
+local function headOf(m: Model): Instance?
+	local c = m:FindFirstChild("ClassicHead")
+	if c and c:IsA("BasePart") and shown(c) then return c end
+	return m:FindFirstChild("Head")
+end
+
 local MESH_TIERS = { 0, 6, 9, 13, 17, 20, 24, 26 } -- (StageBodyClient)
 local function tierOf(g: number): number
 	local k = 1
@@ -123,17 +130,20 @@ function D.Bodies(opts)
 	local stages = meshStages()
 	for _, m in ipairs(bodies()) do
 		local path = m:GetFullName()
-		local head, up, low = m:FindFirstChild("Head"), m:FindFirstChild("UpperTorso"), m:FindFirstChild("LowerTorso")
+		local head, up, low = headOf(m), m:FindFirstChild("UpperTorso"), m:FindFirstChild("LowerTorso")
 		if not (shown(up) or shown(head)) then
 			out("SKIP", "BODY", path, "not visible on this client (veiled / culled)")
 			continue
 		end
 		-- HEAD
 		if head and up and head:IsA("BasePart") and up:IsA("BasePart") then
-			local need = topY(up) + 0.15 * head.Size.Y
-			local hy = head.Position.Y
-			out(if hy >= need then "PASS" else "FAIL", "HEAD", head:GetFullName(),
-				"head centre " .. r2(hy) .. " vs torso top + 15% head " .. r2(need))
+			-- (19 Dec calibration) measured along the torso's own up axis, so a body lying on a bench or leaning at a desk counts too
+			local axis = up.CFrame.UpVector
+			local top = up.Size.Y / 2
+			local need = top + 0.15 * head.Size.Y
+			local hy = (head.Position - up.Position):Dot(axis)
+			out(if hy >= need then "PASS" elseif hy >= top then "WARN" else "FAIL", "HEAD", head:GetFullName(),
+				"head centre " .. r2(hy) .. " above the torso centre, torso top " .. r2(top) .. " (FAIL below it, WARN under top + 15% head " .. r2(need) .. ")")
 		end
 		-- FEET
 		for _, side in ipairs({ "Left", "Right" }) do
@@ -290,6 +300,11 @@ function D.Prompts(opts)
 		local deskNpc = key == "Trainers" or key == "Supplements"
 		if deskNpc and live.KeyboardKeyCode == Enum.KeyCode.F then wantKey = Enum.KeyCode.F end
 		local okUse = live.Enabled and reach > 0
+		local tutGui = Players.LocalPlayer.PlayerGui:FindFirstChild("Tutorial")
+		if not okUse and tutGui and tutGui:IsA("ScreenGui") and tutGui.Enabled and reach > 0 then
+			out("SKIP", "PROMPT", path, kind .. ": held off during the tutorial (run again after it)")
+			continue
+		end
 		out(if okUse then "PASS" else "FAIL", "PROMPT", path,
 			kind .. ": Enabled " .. tostring(live.Enabled) .. ", reach " .. r2(reach) .. (if live == twin then " (locked twin)" else ""))
 		out(if live.KeyboardKeyCode == wantKey then "PASS" else "FAIL", "PROMPT", path, "key " .. live.KeyboardKeyCode.Name .. " (want " .. wantKey.Name .. " for " .. kind .. ")")
@@ -313,9 +328,9 @@ end
 ------------------------------------------------------------------------
 -- HUD overlap + the centre while lifting
 ------------------------------------------------------------------------
+-- (19 Dec calibration) TestPhoneSize only changes the LAYOUT (Kit draws the phone layout across the real window), so the
+-- geometry is always measured in the real viewport
 local function screenSize(): Vector2
-	local v = Workspace:GetAttribute("TestPhoneSize")
-	if typeof(v) == "Vector2" then return v end
 	return Workspace.CurrentCamera.ViewportSize
 end
 local function reallyVisible(g: GuiObject): boolean
@@ -401,7 +416,9 @@ function D.UI(opts)
 		local p, s = g.AbsolutePosition, g.AbsoluteSize
 		local w = math.min(p.X + s.X, cx1) - math.max(p.X, cx0)
 		local h = math.min(p.Y + s.Y, cy1) - math.max(p.Y, cy0)
-		if w > 8 and h > 8 then
+		-- (19 Dec calibration) a block's frame box can be wider than what it draws (right-aligned words): only more than 1.5%
+		-- of the middle area counts
+		if w > 8 and h > 8 and w * h > 0.015 * (cx1 - cx0) * (cy1 - cy0) then
 			hits += 1
 			out("FAIL", "CENTRE", g:GetFullName(), "covers " .. math.floor(w) .. "x" .. math.floor(h) .. " px of the middle 50% " .. label)
 		end
@@ -440,28 +457,42 @@ function D.Guide(opts)
 		return
 	end
 	if #bars < 2 then out("SKIP", "GUIDE", folder:GetFullName(), #bars .. " arrow bars visible") return end
-	-- pair the bars into chevrons: each bar with its nearest partner
-	local used, chevrons = {}, {}
-	for i, a in ipairs(bars) do
-		if used[a] then continue end
-		local best, bd = nil, math.huge
-		for j, b in ipairs(bars) do
-			if j ~= i and not used[b] then local d = (a.Position - b.Position).Magnitude if d < bd then best, bd = b, d end end
-		end
-		if best and bd < 1.5 then
-			used[a], used[best] = true, true
-			-- the tip: the two bar ends closest together
-			local ends = function(p: BasePart) return { p.CFrame:PointToWorldSpace(Vector3.new(0, 0, p.Size.Z / 2)), p.CFrame:PointToWorldSpace(Vector3.new(0, 0, -p.Size.Z / 2)) } end
-			local ea, eb = ends(a), ends(best)
+	-- (19 Dec calibration) pair the bars into chevrons by their TIPS: the two bars of one chevron meet at an end; chevrons
+	-- along a path sit closer than a bar's length, so pairing by centre distance mixed two chevrons
+	local function ends(p: BasePart) return { p.CFrame:PointToWorldSpace(Vector3.new(0, 0, p.Size.Z / 2)), p.CFrame:PointToWorldSpace(Vector3.new(0, 0, -p.Size.Z / 2)) } end
+	local cands = {}
+	for i = 1, #bars do
+		for j = i + 1, #bars do
+			local ea, eb = ends(bars[i]), ends(bars[j])
 			local tip, td = nil, math.huge
 			for _, x in ipairs(ea) do for _, y in ipairs(eb) do local d = (x - y).Magnitude if d < td then tip, td = (x + y) / 2, d end end end
-			local centre = (a.Position + best.Position) / 2
-			table.insert(chevrons, { centre = centre, dir = (tip - centre) * Vector3.new(1, 0, 1) })
+			if td < 0.35 then table.insert(cands, { a = bars[i], b = bars[j], tip = tip, d = td }) end
+		end
+	end
+	table.sort(cands, function(x, y) return x.d < y.d end)
+	local used, chevrons = {}, {}
+	for _, c in ipairs(cands) do
+		if not used[c.a] and not used[c.b] then
+			used[c.a], used[c.b] = true, true
+			local centre = (c.a.Position + c.b.Position) / 2
+			table.insert(chevrons, { centre = centre, dir = (c.tip - centre) * Vector3.new(1, 0, 1) })
 		end
 	end
 	if #chevrons == 0 then out("SKIP", "GUIDE", folder:GetFullName(), "no chevrons") return end
-	table.sort(chevrons, function(x, y) return ((x.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude < ((y.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude end)
-	local last = chevrons[1]
+	-- the LAST chevron: no other chevron ahead of it (within 3 studs, inside 60 deg of where it points); a path can curve,
+	-- so the one nearest the target is not always the last (19 Dec calibration); ties: the one nearest the target
+	local function successor(c): boolean
+		for _, o in ipairs(chevrons) do
+			local v = (o.centre - c.centre) * Vector3.new(1, 0, 1)
+			if o ~= c and v.Magnitude < 3 and c.dir.Magnitude > 1e-3 and v.Unit:Dot(c.dir.Unit) > 0.5 then return true end
+		end
+		return false
+	end
+	local ends = {}
+	for _, c in ipairs(chevrons) do if not successor(c) then table.insert(ends, c) end end
+	if #ends == 0 then ends = chevrons end
+	table.sort(ends, function(x, y) return ((x.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude < ((y.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude end)
+	local last = ends[1]
 	local to = (tpos - last.centre) * Vector3.new(1, 0, 1)
 	local cos = if last.dir.Magnitude > 1e-3 and to.Magnitude > 1e-3 then last.dir.Unit:Dot(to.Unit) else -1
 	local deg = math.deg(math.acos(math.clamp(cos, -1, 1)))
@@ -477,7 +508,7 @@ function D.Headless(opts)
 	for _, m in ipairs(bodies()) do
 		local up = m:FindFirstChild("UpperTorso")
 		if not shown(up) then continue end
-		local head = m:FindFirstChild("Head")
+		local head = headOf(m)
 		local ok = shown(head)
 		out(if ok then "PASS" else "FAIL", "HEADLESS", m:GetFullName() .. ".Head",
 			if head then "Transparency " .. r2((head :: BasePart).Transparency) .. ", local " .. r2((head :: BasePart).LocalTransparencyModifier) else "no Head")
@@ -557,7 +588,6 @@ end
 function D.PrePlay(opts)
 	local p = Players.LocalPlayer
 	if p:GetAttribute("MenuPlayed") == true then out("SKIP", "PREPLAY", "LocalPlayer", "PLAY already pressed (run it at join)") return end
-	if p:GetAttribute("AutoPlay") == true then out("SKIP", "PREPLAY", "LocalPlayer", "a brand-new player has no PLAY button (AutoPlay)") return end
 	local tut = p.PlayerGui:FindFirstChild("Tutorial")
 	local line = tut and tut:FindFirstChild("CoachLine", true)
 	local tutOn = tut ~= nil and tut.Enabled and line ~= nil and reallyVisible(line :: GuiObject)
@@ -717,12 +747,65 @@ function D.Reveal(_opts)
 end
 
 ------------------------------------------------------------------------
+-- PREVIEW (19 Dec, money session v4515 Play: the limited-offer preview head has no face; the arms hold a flex pose while
+-- the R15 hands stay low, so arm and hand come apart). Run with the Limited shop OPEN (LimitedShop.Open("NorthStar")):
+-- judges workspace.LimitedPreviewBooth.PreviewBody; with the shop shut it judges the stand Mannequin the preview clones.
+--   FACE     the head has a face (a Decal, a SurfaceAppearance or a face texture on a MeshPart head)
+--   ARMPOSE  each hand sits on its wrist: the LowerArm's wrist point and the Hand's wrist point within 0.15 studs, and
+--            every extra piece hung on an arm (a muscle shell) stays inside its arm part's box + 0.5 studs
+------------------------------------------------------------------------
+function D.Preview(opts)
+	local booth = Workspace:FindFirstChild("LimitedPreviewBooth")
+	local body = booth and booth:FindFirstChild("PreviewBody", true)
+	if not body then
+		local gym = Workspace:FindFirstChild("Gym")
+		local st = gym and gym:FindFirstChild("NorthStarStand")
+		body = st and st:FindFirstChild("Mannequin")
+	end
+	if not (body and body:IsA("Model")) then out("SKIP", "PREVIEW", "(none)", "no PreviewBody and no stand Mannequin") return end
+	local path = body:GetFullName()
+	local head = body:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		local face = head:FindFirstChildOfClass("Decal") or head:FindFirstChildOfClass("SurfaceAppearance")
+		local tex = head:IsA("MeshPart") and head.TextureID ~= ""
+		out(if face or tex then "PASS" else "FAIL", "FACE", head:GetFullName(), if face then (face.ClassName .. " " .. face.Name) elseif tex then "face texture" else "no Decal, SurfaceAppearance or texture")
+	else
+		out("FAIL", "FACE", path, "no Head")
+	end
+	for _, s in ipairs({ "Left", "Right" }) do
+		local arm, hand = body:FindFirstChild(s .. "LowerArm"), body:FindFirstChild(s .. "Hand")
+		local wrist = hand and hand:FindFirstChild(s .. "Wrist")
+		if arm and hand and wrist and wrist:IsA("Motor6D") and wrist.Part0 == arm then
+			local a = (arm.CFrame * wrist.C0 * wrist.Transform).Position
+			local b = (hand.CFrame * wrist.C1).Position
+			local gap = (a - b).Magnitude
+			out(if gap <= 0.15 then "PASS" else "FAIL", "ARMPOSE", hand:GetFullName(), "hand off its wrist by " .. r2(gap))
+		else
+			out("FAIL", "ARMPOSE", path .. "." .. s .. "Hand", "no Wrist joint from the LowerArm")
+		end
+		for _, partName in ipairs({ s .. "UpperArm", s .. "LowerArm" }) do
+			local p = body:FindFirstChild(partName)
+			if p and p:IsA("BasePart") then
+				for _, d in ipairs(body:GetDescendants()) do
+					if d:IsA("BasePart") and d.Parent ~= body and d.Transparency < 0.99 and string.find(d.Name, partName, 1, true) then
+						local rel = p.CFrame:PointToObjectSpace(d.Position)
+						local h = p.Size / 2 + Vector3.one * 0.5
+						local inside = math.abs(rel.X) <= h.X and math.abs(rel.Y) <= h.Y and math.abs(rel.Z) <= h.Z
+						out(if inside then "PASS" else "FAIL", "ARMPOSE", d:GetFullName(), "shell centre " .. r2(rel.Magnitude) .. " from " .. partName)
+					end
+				end
+			end
+		end
+	end
+end
+
+------------------------------------------------------------------------
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
-		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = D.Bosses, lighting = D.Lighting,
-		offline = D.Offline, reveal = D.Reveal }
+		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
+		offline = D.Offline, reveal = D.Reveal, preview = D.Preview }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll: run those with only = {...})
 	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do

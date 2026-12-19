@@ -7049,3 +7049,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Where: ReplicatedStorage.Shared.UI.Notify (and its ServerStorage.Shared copy).
 - Checked: source read 19 Dec (4,157 chars, muted functions at lines 55-61); notes 14-16 Dec already describe it as muted.
 - Don't: route anything a player must see through Notify (money-system's RetiredSweep message was lost this way, Patterns buffer 19 Dec); don't "restore" the old toasts without the owner.
+
+## 19 Dec 2026 (v4524): GymArcDoctor's own false alarms calibrated before judging (gui-modern)
+- **Decision:** the Doctor measures the DRAWN body: `ClassicHead` before the hidden R15 `Head`, the head height along the torso's own up axis, guide chevrons paired by their tips with the last one = nothing ahead of it, UI geometry in the real viewport (TestPhoneSize changes only the layout), CENTRE ignores slivers under 1.5% of the middle, prompts held by the tutorial are SKIP.
+- **Reason:** the first raw run gave 27 FAILs that were the Doctor's own mistakes (a lying Benny, a leaning Coach Dex, a curved guide path). A check that cries wolf gets ignored; each calibration kept its FAIL on a real fault (sunk-head proof: Riley 1.47 → 0.47 FAIL → 1.47 PASS).
+- **Where:** `Roblox Playbook/Tools/GymArcDoctorClient.luau` + `GymArcDoctorBosses.luau` = the place's `ReplicatedStorage.Tools` copies. Results: `Progress/2026-12-19 GymArcDoctor first verifier run.md`, `Doctor checks.md`.
+- **Checked:** one Play, temp data; table in the Progress note (FAILs: roaming OFF v4426, phone picker CENTRE, 14 backup folders).
+- **Don't:** loosen a check because the game fails it; calibrate only when the measurement itself is wrong, and prove the check still FAILS on a planted fault.
