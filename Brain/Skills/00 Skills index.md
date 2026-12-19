@@ -33,6 +33,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/watch-video/SKILL\|watch-video]] | Use whenever a video file or folder of videos must be watched, studied or described (phone clips, gameplay, references, ads, downloaded TikToks/YouTube). `video_watch.py` makes labelled frame sheets, close-up frames, sound pictures, cut list, GPS/time and an optional transcript; then every picture is opened and described. Made for Claude Code on the PC; installed in the vault's `.claude/skills` and `Games/CityLegends/.claude/skills`. |
 | [[Skills/play-roblox/SKILL\|play-roblox]] | Play a Roblox game in the Roblox PLAYER on this Windows PC (not Studio): see the game, walk, turn the camera, click buttons and 3D boards, open menus, with our own rbx.exe. Use for researching other games, playtesting live games, or any "play this Roblox game" task. (Local skill in `~/.claude/skills`, not a synced one.) |
 | [[Skills/robux-revenue-sim/SKILL\|robux-revenue-sim]] | Forecast or improve a Roblox game's Robux revenue: Monte Carlo sim of players, retention, would-be payers and each offer, calibrated to the Creator Dashboard; Robux + DevEx USD ranges, per-offer split, price sweep. (Local skill in `~/.claude/skills`.) |
+| [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
 - 2026-12-19: roblox-3d-model-from-sheet - runtime skinned body on R15 (bones under the MeshPart, DataModel-content bake for the memory budget).
@@ -330,3 +331,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-19: roblox-3d-model-from-sheet: lesson - check every foot sits forward of its shin (big stages hid the feet inside the calf).
 
 - 2026-12-20: roblox-3d-model-from-sheet: lessons - measure limb meshes against their joints (buried shins), deformation fix recipe; Play-check modules via a temp Script, map-less SA for grey hands (owner: legs + forearms look weird). Vault copy only: re-upload the plugin skill.
+- 2026-12-19: verify-gymarc: new skill (Launch / Doctor / Drive / Evidence / Cleanup + feature map), written from the first GymArcDoctor verifier run (v4524).
