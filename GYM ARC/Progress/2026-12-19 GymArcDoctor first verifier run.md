@@ -52,3 +52,7 @@ Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau`
 - Existing player, PC picker open: OVERLAP / SPILL / TEXTFIT / CENTRE 4/4 PASS.
 - Same player, TestPhoneSize 844x390 set mid-Play, picker closed and reopened (the case that showed the rail): 4/4 PASS. By eye: no rail over AUTO REP, "Working Set" and "PR attempt" wrap inside their buttons.
 - New, mid-rep on the phone with the picker open: the PUSH meter (RepFeel.Meter) sits on the readout and its "READY" word lands on DONE ("READY DONE" on screen). Doctor: OVERLAP x2 + SPILL FAIL, plus CENTRE on ActiveRep.Holder (254x43, the "REP 2 · DON'T LET THE BAR DROP" line near the canvas top: borderline). PC mid-rep: PASS. → lifting.
+
+## Re-run: lifting's PUSH meter fix (v4532, 19 Dec)
+- Existing player, TestPhoneSize 844x390, picker open: 4/4 PASS before reps, and 4/4 PASS with the meter showing (the Doctor run fired by a watcher the moment the meter appeared). Screenshot: meter + "CLICK!" left of the lifter, DONE and "0 Reps" clear. PC was PASS on v4530 and not re-run.
+- The Studio MCP connection dropped once mid-Play (new connection id 05e2ffc0…, same Studio process); Play was restarted from scratch.
