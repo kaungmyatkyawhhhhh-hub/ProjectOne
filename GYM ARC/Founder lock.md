@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: tutorial-audit v4410 Play check (arrows into the bench, own trainer in the tutorial, Sam Sulky prompt text; screenshot-only Play, FreshPlayer temp data, ~20 min) | Since: 2026-12-19 03:12 UTC | Status: WAITING (after auras-10+5)
 Holder: auras-10+5 Play check (v4228 aura cut; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 03:11 UTC | Heartbeat: 2026-12-19 03:11 UTC | Status: WORKING
 Holder: body-limbs OWNER round 14 (skinned body): add RS.BodySkin14 + RS.BodySkinData (not wired live) + save (~5 min) | Since: 2026-12-19 UTC | Status: DONE (BodySkin14 module + data asset 89938466946527 added, not wired; test rigs removed; saved v4509; lock free)
 Holder: body-limbs OWNER round 13 (rebuilt sculpt): RS.BodyFlaps10 + Data swap (multi-view Hunyuan sculpt, smaller feet) + save (~5 min) | Since: 2026-12-19 UTC | Status: DONE (data asset 85973242000553 in RS.BodyFlaps10Data, module: creases 0.25 + foot shrink; still not wired live; saved v4505; test modules removed, lock free)
