@@ -586,6 +586,13 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Seams on split bodies (19 Dec, round 11b):** never give a part whole belly regions (seams follow the jagged belly borders = 'fur'). Give each FACE to one part by a plane cut at the joints, share the boundary vertices, and set BOTH Motor6D ends from the data (the live rig's joints differ from the source layout).
 - **Clothes on sculpt bodies (19 Dec, round 11c; owner: 'the clothes are the problem'):** never colour whole faces of a noisy sculpt by their centre (furry edges). Cut the triangles exactly on each cloth line (level-set split), store a cloth id per face, and colour by id at runtime. Decimate the source first so the cuts stay inside the tri budget.
 - **Classic clothes on custom body meshes (19 Dec, round 11d):** stock R15 .mesh UVs are NOT the 585x559 Shirt/Pants layout. Box-project onto the template panels yourself. MeshPart textures ignore alpha (see-through renders black): upload an opaque copy (see-through = white) and put skin in vertex colours by per-corner template coverage. Studio refuses EditableImage/EditableMesh loads of assets you don't own; fetch templates via assetdelivery in the owner's browser.
+- **Skinned body on R15 at runtime (19 Dec, round 14, GYM ARC `Scripts/BodySkin14.luau`):**
+  - One EditableMesh with `AddBone`, `SetVertexBones` and `SetVertexBoneWeights` replaces the per-part shells: no seams or skirts.
+  - Bone instances must be children of the MeshPart. Bones inside the body parts are ignored.
+  - Copy each part's CFrame into its bone every frame. Bind = the rest chain (Motor6D C0*C1^-1, or AnimationConstraint att0*att1^-1).
+  - Pin the bounds with two far dummy triangles, so mesh space = MeshPart space.
+  - Budget: other EditableMesh users can fill the client memory. Bake with `CreateDataModelContentAsync` and destroy the em.
+  - Blind score did not move (5.5): seams were not the bottleneck; surface lumpiness and proportions are.
 - **Multi-view image-to-3D for bodies (19 Dec, round 13; owner: "Rebuild the sculpt"):**
   - A single front image makes Hunyuan GUESS the back (bubbly lumps).
   - Get a 3-panel turnaround (front / side facing left / back, white background, same scale) from ChatGPT in a NORMAL chat; temporary chats can't make images.

@@ -6,6 +6,33 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 19 Dec 2026 (v4509): round 14, the body is ONE skinned mesh (body-limbs)
+- **Owner:** "Build skinned mesh" (after round 13: a clean sculpt did not lift the blind 5.5; the part shells were suspected).
+- **Built:**
+  - `r10/pack_skin.py` runs pack16 up to its per-part export, then writes one mesh: 5,698 verts, 11,177 tris.
+    - Every vertex sits in its primary part's frame and has 2 bone weights (part one-hot diffused 4 rings across seams).
+    - Stat weights are precomputed (top 3, smoothed like the old runtime).
+  - Data asset 89938466946527 is in `RS.BodySkinData`. Module `RS.BodySkin14` (copy in `Scripts/BodySkin14.luau`):
+    - EditableMesh with bones. The Bone instances sit UNDER the MeshPart: bones inside the body parts are ignored.
+    - Bone CFrames are copied from the parts every frame. Bind = rest frames from the Motor6D or AnimationConstraint chain.
+    - Two far dummy triangles fix the bounds, so mesh space is the HRP space.
+    - Vertex colours replace the textures: skin, tank, matte shorts, crease AO.
+    - Joints and foot shrink work on both rig types.
+  - Not wired to live players. BodyFlaps10 is unchanged.
+- **Checked:** Play, GS0 test rigs, 5 spurts plus the dominant groups.
+  - No seams, gaps or skirts at the knees, elbows, hips or armpits.
+  - Blind ChatGPT (fresh temporary chat vs Silver's sheet): **5.5**, the same as rounds 12-13. The top complaints are now:
+    - surface lumpiness: "swollen, not sculpted";
+    - proportions: chest +25%, lats +20%, traps +15%, waist -10%;
+    - balloon shorts and the glossy finish.
+  - Seams dropped out of the complaint list. Sheet: `r10/review/r14a/`.
+- **Gotchas:**
+  - The live MuscleRig/BodyStages already use most of the client EditableMesh memory budget. `CreateEditableMesh` returned nil after 5 bodies.
+  - Bake each body with `AssetService:CreateDataModelContentAsync` and destroy the em. That frees the budget and the mesh replicates; skinning still works.
+  - Server-made EditableMesh parts don't show on the client.
+  - New rigs from `CreateHumanoidModelFromDescription` use AnimationConstraint, not Motor6D.
+- **Next lever:** the surface itself. Make fewer, larger smoothed masses, using the exploded-diagram sheet (owner asked 19 Dec) to set the belly borders and creases. Then apply the proportion targets above.
+
 ## 19 Dec 2026 (v4505): round 13, new source sculpt from a 3-view turnaround + multi-view Hunyuan (body-limbs)
 - **Owner:** "Rebuild the sculpt" (after round 12 plateaued at a blind 5.5).
 - **Built** (`Art/BodyAI/out/stock_grow_20dec/r13/`):
