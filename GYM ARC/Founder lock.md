@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: roll-reveal cleanup (money-session bug: Flash 0.05 + RollBlur stay after a tier<4 trainer roll; TrainerClient, RollCinematic, Doctor REVEAL check; Play on FreshPlayer temp data; ~40 min) | Since: 2026-12-19 03:40 UTC | Heartbeat: 2026-12-19 03:40 UTC | Status: WORKING
 Holder: money-system Play proofs (v4110 sweep, v4231 offline+audit, v4199 R15 previews; FreshPlayer temp data, screenshots) | Since: 2026-12-19 03:17 UTC | Status: DONE (saved v4515, Play stopped, Test* cleared (FreshPlayer left as found), 86 configs require OK, 801 scripts compile)
 Holder: gui-modern GymArcDoctor (Replan, owner 'Build it': ServerStorage.Tools.GymArcDoctor + client part; prove FAIL->PASS on a sunk test head; re-check NPC roaming; screenshot-only Play, temp data, ~60 min) | Since: 2026-12-19 03:13 UTC | Heartbeat: - | Status: WAITING (after lighting v4378; building the code meanwhile)
 Holder: tutorial-audit v4410 Play check (arrows into the bench, own trainer in the tutorial, Sam Sulky prompt text; screenshot-only Play, FreshPlayer temp data, ~20 min) | Since: 2026-12-19 03:12 UTC | Status: DONE (cancelled: Verifier != author rule, 19 Dec; the menus session's Doctor run checks v4410: Guide.Arrow, Trainer, Bosses.Label, PrePlay); Studio not touched
