@@ -732,3 +732,9 @@ loading-screen (loading silhouette) → progress-bars (set summary) → great-xm
 
 ## Founder: v3616 is NOT final (10 Dec late)
 plates-too-heavy still has the owner's rename (GYM / POWER / BLACK IRON / TITAN / JUGGERNAUT BAR, realistic looks) + slower ladder (~20 min / 1.5 h / 4 h / 10 h) queued. It sets the real READY after that hold.
+
+## Rule added 19 Dec 2026 (owner approved)
+- Every fix gets a **screenshot-only Play on temporary data** before it is called done; report failing-then-passing evidence. 'Compiles, not Play-tested' is not a fix.
+- Hold the lock while in Play; stop Play after; never stop the owner's own Play. Few 0.5-scale screenshots.
+- Every WORKING line carries a heartbeat time; a line with no heartbeat for 20 min is stale.
+- Source: GYM ARC/Research/2026-12-19 Lauren Tan - agent methods.md
