@@ -38,3 +38,9 @@ One Play over the place as it was (saved v4522 before Play, v4524 after). Tempor
 - StoryClient `setRoamerHidden(id, false)` restores transparency but not prompts (read only, not reproduced).
 
 Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau` (same as the place's `ReplicatedStorage.Tools`). Rows: `GYM ARC/Doctor checks.md`.
+
+## Re-run: lifting's UI.Centre fix (v4526, 19 Dec)
+- Fresh player: PC picker shut + open PASS; phone 844x390 picker open PASS (old maths still gives exactly 94x57 + 201x27, so the repro is the same).
+- Existing player (TestExisting, temp save): PC picker open PASS (intensity row beside DONE, under the lifter); phone picker open PASS (2x2 tabs in the left strip).
+- Calibration checked: an IgnoreGuiInset gui's AbsolutePosition top is -58 (probe), so +inset is right; a DONE planted at the centre FAILs (153x38), restored PASSes.
+- Seen by eye, missed by the Doctor (→ lifting): on the phone the intensity PinRail.Rail shows over AUTO REP (IntensityClient hides it on phone, but here it was visible); "Working Set" text needs 92 px in a 59 px button. During a rep the PUSH meter (RepFeel.Meter 74x141) reads as a CENTRE FAIL: exempt it or move it.
