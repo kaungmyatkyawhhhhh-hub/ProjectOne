@@ -643,13 +643,87 @@ function D.Offline(_opts)
 end
 
 ------------------------------------------------------------------------
+-- REVEAL (19 Dec, money session's Play test: after a new Rare/Epic trainer's cutscene the TrainerRoll Flash stayed at
+-- 0.05 and the screen washed out white; cause: GuiGuard's ease-in faded the reveal screen's frames TO their mid-flash value)
+-- Run once a reveal's animation is over (its card is up, or it's closed). A screen effect that is still on is a FAIL:
+--   * a Frame named Flash in an enabled screen that is not fully clear and not moving (sampled twice, 0.6 s apart)
+--   * once TrainerRoll / AuraRollReveal are closed: no RollBlur / RollZoomBlur / Roll* effect left in Lighting
+--   * no ColorCorrection or Blur differs from the base taken with D.RevealBase() (call it before the roll)
+local revealBase = nil
+local function effectState(e: Instance): string
+	if e:IsA("BlurEffect") then return string.format("blur %s %.1f", tostring(e.Enabled), e.Size) end
+	if e:IsA("ColorCorrectionEffect") then
+		return string.format("cc %s b%.2f c%.2f s%.2f %s", tostring(e.Enabled), e.Brightness, e.Contrast, e.Saturation, e.TintColor:ToHex())
+	end
+	return nil
+end
+function D.RevealBase()
+	revealBase = {}
+	for _, e in ipairs(game:GetService("Lighting"):GetChildren()) do
+		local s = effectState(e)
+		if s then revealBase[e] = s end
+	end
+	return "base taken: " .. (function() local n = 0 for _ in pairs(revealBase) do n += 1 end return n end)() .. " effects"
+end
+function D.Reveal(_opts)
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local Lighting = game:GetService("Lighting")
+	local flashes = {}
+	for _, gui in ipairs(playerGui:GetChildren()) do
+		if gui:IsA("ScreenGui") and gui.Enabled then
+			for _, f in ipairs(gui:GetDescendants()) do
+				if f.Name == "Flash" and f:IsA("Frame") and shown(f) then table.insert(flashes, { f = f, a = f.BackgroundTransparency }) end
+			end
+		end
+	end
+	task.wait(0.6)
+	local any = false
+	for _, x in ipairs(flashes) do
+		local b = x.f.BackgroundTransparency
+		if b < 0.999 and math.abs(b - x.a) < 0.001 then
+			any = true
+			out("FAIL", "REVEAL", x.f:GetFullName(), "flash stuck at " .. r2(b) .. " (screen washed out; must end at 1)")
+		end
+	end
+	if not any then out("PASS", "REVEAL", "Flash frames", #flashes .. " shown, none stuck under 1") end
+	local open = false
+	for _, name in ipairs({ "TrainerRoll", "AuraRollReveal" }) do
+		local g = playerGui:FindFirstChild(name)
+		if g and g:IsA("ScreenGui") and g.Enabled then open = true end
+	end
+	if open then
+		out("SKIP", "REVEALFX", "Lighting", "a reveal is still open (close it, then run again)")
+	else
+		local left = {}
+		for _, e in ipairs(Lighting:GetChildren()) do
+			if string.sub(e.Name, 1, 4) == "Roll" then table.insert(left, e.Name) end
+		end
+		out(if #left == 0 then "PASS" else "FAIL", "REVEALFX", "Lighting",
+			if #left == 0 then "no roll blur / effect left" else "left on after the reveal closed: " .. table.concat(left, ", "))
+		if revealBase then
+			local diff = {}
+			for _, e in ipairs(Lighting:GetChildren()) do
+				local s = effectState(e)
+				if s and revealBase[e] ~= s and not (e:IsA("BlurEffect") and (not e.Enabled or e.Size == 0) and revealBase[e] == nil) then
+					table.insert(diff, e.Name .. " (" .. s .. ", base " .. tostring(revealBase[e]) .. ")")
+				end
+			end
+			out(if #diff == 0 then "PASS" else "FAIL", "REVEALBASE", "Lighting",
+				if #diff == 0 then "colour correction and blur back to base" else table.concat(diff, "; "))
+		else
+			out("SKIP", "REVEALBASE", "Lighting", "no base: call D.RevealBase() before the roll")
+		end
+	end
+end
+
+------------------------------------------------------------------------
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
 		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = D.Bosses, lighting = D.Lighting,
-		offline = D.Offline }
-	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu: run those with only = {...})
+		offline = D.Offline, reveal = D.Reveal }
+	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll: run those with only = {...})
 	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do
 		local ok, err = pcall(groups[g], opts)
