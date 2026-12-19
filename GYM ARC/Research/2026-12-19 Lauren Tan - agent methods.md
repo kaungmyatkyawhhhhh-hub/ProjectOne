@@ -248,7 +248,72 @@ Many fixes were saved "compiles, not Play-tested": v4368, v4376, v4379, v4380, v
 ### Needs the owner
 Her whole method rests on agents verifying their own work in the running app. Today our rule bans Play tests except for screenshot passes the owner allows. To follow her, every fix needs a **screenshot-only Play on temporary data** before it's called done.
 
+## 8. Gap study: every video, read from its own captions (19 Dec, later)
+The owner asked whether anything was missing. Answer: yes. All the talks and interviews were only known secondhand. We downloaded their captions, dropped 7 duplicate uploads, and had Haiku agents read every remaining one in full. Per-video notes are in `Lauren Tan raw/`.
+
+**Numbers, settled from her own words:**
+| When | Her PRs | Source |
+|---|---|---|
+| Aug 2026 (5 months in at Cursor) | ~1,000 last month, ~800 by the 12th | Cursor Q&A |
+| Sep | ~2,000 (post title said 2,500) | 2,000 PRs talk |
+| Nov 11 | 3,000 last month | AIE keynote (captions) |
+| Dec | 4,000+ (Roman's figure, not hers) | YC Lightcone |
+
+- **Team:** 11,000 PRs a month, under 20% new features, ~0.5% reverts, 227 contributors in Oct, a stable release about daily.
+- **Grok Bot:** first line to launch in 7 weeks; the refactor into Dune took 600+ PRs; PR size runs 50 to 1,000 lines, with atomic PRs encouraged.
+- **Names:** the test library is Bombadil (not "Duckbill"); the colleague is "Cindy" (now ~70% of her tokens go to verification).
+
+**New methods, not in sections 1-7:**
+- **"Don't automate a bad loop."** "A factory is a trigger in a loop." Add triggers only once agents one-shot tasks and merge their own PRs. Before product-market fit a factory is "fake work"; watch for "productivity theater" (tokens spent on setup that ships nothing — "what did you ship?").
+- **Point the factory at maintenance** (perf, bugs, polish), not features. Small user-reported bugs get auto-fixed, merged and shipped around 3 AM.
+- **Sampling, not blocking.** She doesn't taste all PRs: she reviews the commit history each morning and reverts or adds a lint rule. If several agents make the same mistake, change the environment, not the agent.
+- **Buffer doc:** a routine logs React footguns to one document, and she reads it every few days to see patterns.
+- **"Where am I the bottleneck?"** "You are the verifier, right?" (the meat proxy). Her first Cursor skill was verification (CDP + a feature map), then create/maintain-verification skills.
+- **Evals:** neutral directory names so agents don't know they are tested; 3-6 criteria given only to the grader; blind grading; a judge from a different model company (models favour their own family); /loop until 10/10. Only for skills used all the time.
+- **Skills:** do the task 5-6 times by hand first; keep the body short; set disable-model-invocation on 58 of 59 so they are opt-in. A list of past bugs is overfitting: write the principle one level up ("attack the premise": two failed fixes on one premise means you test the premise). Skills will shrink and get deleted as models improve. Mine your old transcripts for interventions ("a treasure trove").
+- **Favourite skill: "in your own words"**, one line: restate the goal and the problem. Intent is now the bottleneck. Learn the field's vocabulary by asking the agent for it.
+- **Determinism for mechanical parts:** custom CLIs and codemods (AST) for migrations; an agent only for judgment calls.
+- **Review:** she stepped back from adversarial review because it overfits (agents lack product judgment). A reviewer's repeated PR comment is a code smell: make it a lint rule.
+- **Outer loop (bots):** connectors + Slack/X routines feed inner-loop cloud agents. Prefer webhooks to timed routines, since each wake-up costs tokens. One main bot is enough (she has ~12). A coordinator splits work and supervises, never doing the work itself ("Matcha"). Dr. Eggbot reads all bots' transcripts and proposes fixes. Cappy reads her transcripts to learn when she steps in.
+- **Product:** experiments go behind feature flags with the whole team opted in; ship only on internal product-market fit; "unshipping things all the time"; the UI barely grew since launch; product work is now distribution and storytelling.
+- **Writing is thinking:** bots fetch information, she writes.
+- **Game tips (xQc call):**
+  - make the fun part first;
+  - the gauntlet loop (reference images first, compare, loop);
+  - learn the art vocabulary;
+  - persistent mode until it matches the reference;
+  - parallel small prototypes;
+  - an F5 debug menu for constants;
+  - record play and point at what's wrong;
+  - "every time I correct you, save it as a skill";
+  - "Is it fun?"
+- **Personal:** born in Singapore; studied accounting/finance at Monash; got into code through Excel VBA; burnt out early 2026; career advice "build cool stuff and tell people about it".
+
+### Put to use in GYM ARC (19 Dec, owner: "use those findings")
+1. **`GYM ARC/CLAUDE.md` → "How we work":** in your own words first; every correction becomes a failing Doctor check before the fix; patterns buffer; question the premise after two failed fixes; verifier ≠ author with artifacts and a version; principles, not bug lists.
+2. **`GYM ARC/Doctor checks.md`:** one row per owner report (13 written, 6 to add).
+3. **`GYM ARC/Patterns buffer.md`:** the buffer doc. A class seen twice becomes a check.
+4. **The Doctor is the shared verifier:** one Play run gives the proof for every queued fix (ranks, lighting, onboarding, menus, money) instead of one lock hold per session. That is "where am I the bottleneck" applied to the Founder-lock queue.
+5. **`verify-gymarc` skill + feature map:** assigned to the menus session after the Doctor.
+6. **Maintenance over features until publish:** the like-ratio goal is a polish problem, which matches her "factory on maintenance".
+7. **Still open:** trim our always-loaded memory lines into principles, and test the "in your own words" step on the next owner ask.
+
 ## Sources
+**Videos read in full from captions (19 Dec):**
+- O_zcc6Xl12g: AIE keynote
+- kGXnNfmvhv4: Cursor Q&A + Pocock interview
+- MN9dGgmLyso: Pocock
+- 7_kbBlaCQ9k: Palmer, factories
+- doLKqG8TefU: Palmer, Grok Bot Q&A
+- wyM8cSv85hk: Latent Space
+- xZ5TEaleUdg: Peter Yang
+- y1-9yeYLJUo: YC Lightcone
+- 7jeWwLvx0F0: a duplicate of the Cursor Q&A
+- A63sedG-p5Q: MTS
+- 9Ua34HrWjXc, C3nuKQN_JUE, a-r0b7G6d6I: the xQc stream
+- n64AkTqQLkA: an explainer
+- Syntax podcast, React Conf 2024, the 2,000 PRs talk, the Binnie interview, a pop-up stream
+
 **Primary:**
 - https://ai.engineer/speakers/lauren-tan
 - https://poteto.fyi/en/
@@ -272,4 +337,4 @@ Her whole method rests on agents verifying their own work in the running app. To
 - cosign.co/poteto
 - etarget.com
 
-**Not obtained:** the verbatim video transcripts, the Latent Space transcript, and paywalled besthub/Maven pages.
+**Not obtained:** the paywalled besthub/Maven pages. All public videos were read (section 8).

@@ -1,0 +1,19 @@
+Source: YouTube kGXnNfmvhv4, minutes 168-222 (same talk as Cmoh-yR-usA, Cursor-era live Q&A, host Colin). Auto-captions, extracted by a Haiku agent 19 Dec 2026.
+
+- 168-170: Grok Bot = Cursor for non-tech people; iMessage-like UI; each agent named, acts like a person; PMs ship bug fixes, she reviews and says "stamp". Dune constraints let non-experts contribute.
+- 171: best use of AI = pair programmer, not a replacement for thinking; warns against "ship 100 PRs a week" without understanding them.
+- 172: tried spec-first (AI writes spec, review it, then build). Core theme: trust. Like management: no trust means micromanaging.
+- 173-175: a year ago in the loop with a handful of agents; past 5 months climbed the trust curve; woke to ~20 auto-merged PRs and reviewed them on main. ~1,000 PRs last month; ~800 by day 12 this month. First month at Cursor unproductive.
+- 176: verification = most important skill: run the real app, CPU traces, heap snapshots, iOS simulator. "doesn't guarantee good code, but allows correct code".
+- 177-178: moved to agent window launch (a week away); read flame graphs herself; agents gave confident wrong diagnoses. "you are the verifier ... you're the bottleneck". First skill: Control Glass (CDP / Apple tools).
+- 179-181: feature map file (features, shortcuts, DOM attributes for CDP selectors); lets agent triage vague "???" reports. pstack create-verification-skill builds it; maintain-verification-skill keeps it current.
+- 182-185: pstack = potato stack, riff on Garry Tan's gstack (no relation). Grew one skill per observed failure. Agents blamed wrong code without reading it; she checked tool calls. Rule: "stop guessing, look up the code, use sub-agents". Skill = onboarding a new hire; high-quality tokens first.
+- 186-189: evals = unit tests for agents. Eval playbook: coordinator writes rubric; sub-agents in neutral-named directories (agents behave differently when they know they're tested); run across models; judge from a different model; hill-climb with /loop to 10/10. Needs "taste and observation"; read every tool call and thinking block.
+- 190: head chef designs the kitchen; line cooks, sous chef.
+- 190-195: start local (you can observe), then cloud agents. Benny: takes bug reports, own cloud desktop, reproduces with the same control skills, checks if main already fixed it. Don't jump to thousands of cloud agents: wastes tokens. Ladder: verification, local trust, cloud agents on bug signals, auto-merge. "no shortcut".
+- 196: trust is personal; don't blindly trust her or pstack; fork it, encode your own standards.
+- 197-199: brownfield fine if well set up; "before AI slop, we had human slop"; big-tech infra designed for the least capable engineer. Greenfield vibe-coded = biggest risk (Grok Bot was one). Start with strong constraints. ~600 PRs to refactor Grok Bot into Dune; she no longer looks at the code.
+- 200-201: PRs ~50 to ~1,000 lines, no hard cap; split into several PRs so history is atomic and reverts easy.
+- 202-205: Dune CI bans useEffect and comments ("Lauren said never do this" history comments). "We just ban everything the agents are bad at." electron/main vs electron/renderer, 16 ms frames, dependency-graph CI check, Bugbot. Feature colocated in one directory. "the shortest path is the best path". Dune = ideas, not open source; screenshot it and have an agent build similar. Hard (CI red) > soft (rules, skills, Bugbot). Rust borrow checker example; no unsafe.
+- 206: "worst place to be is code review land"; any "don't do this" review comment = code smell -> lint, CI failure, or design it away.
+- 207-209: runs 2-3 parallel agents locally. Unlimited tokens at a lab; token spend is an ROI decision vs hiring; stay lean. One person can now enforce constraints that took years. Cost-vs-intelligence frontier.

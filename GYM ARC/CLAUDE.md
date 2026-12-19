@@ -13,6 +13,14 @@ Never launch or open a Roblox Studio yourself (no `open_application "Roblox Stud
 ## No PC control, no testing (owner, 10 Dec 2026)
 Never request computer-use control of the owner's PC (it waits on an approval and stalls everything). Never live-join the published game. Since 19 Dec (owner approved): every fix gets a screenshot-only Studio Play on temporary data (no DataStore writes) before it is called done, with failing-then-passing evidence; hold the Founder lock during Play, stop Play after, never stop the owner's own Play, few 0.5-scale screenshots. "Compiles, not Play-tested" is not a fix.
 
+## How we work (Lauren Tan's method, adopted 19 Dec 2026; source: `Research/2026-12-19 Lauren Tan - agent methods.md`)
+1. **In your own words first.** Before working on an owner ask, write one line: the owner's goal and the problem behind it, in your words. If you can't, re-read the ask, then decide.
+2. **Every correction becomes a check.** When the owner reports a bug, first add a GymArcDoctor check that FAILS on it (`Roblox Playbook/Tools/GymArcDoctor*.luau`, list in `GYM ARC/Doctor checks.md`), then fix until it PASSES. A rule line in a note is the last resort, for judgment calls only.
+3. **Patterns buffer.** Every mistake you catch (yours or another session's) gets one line in `GYM ARC/Patterns buffer.md`. The second time a mistake class shows up, it becomes a Doctor check or a design change, not a memory line.
+4. **Question the premise.** If two fixes on the same premise fail in the same place, stop: write the premise in one sentence and test it before fix #3.
+5. **Verifier ≠ author.** The Doctor or another session checks your fix. Reports show artifacts (screenshots, Doctor output), and say what shipped (version) — no "productivity theater".
+6. **Lessons as principles, not bug lists.** When adding to a skill or note, write the rule one level above the incident.
+
 ## Map placement (owner, 7 Nov 2026; source: [[Map placement rules (every game)]])
 Every map change follows the process below: a layout table first, placed by code (PivotTo + CFrame.lookAt, pivots at bottom-centre), MapAudit (`Roblox Playbook/Tools/MapAudit.lua`, in the place as `ServerStorage.Tools.MapAudit`) until clean, then player-eye screenshots.
 

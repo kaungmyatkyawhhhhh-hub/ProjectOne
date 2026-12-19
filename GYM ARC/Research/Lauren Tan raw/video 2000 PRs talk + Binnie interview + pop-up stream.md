@@ -1,0 +1,26 @@
+Extracted by a Haiku agent, 19 Dec 2026. Auto-captions; parts marked (inferred) had no speaker label.
+
+Z-jNqqIYGm4: her solo talk on shipping ~2,000 PRs last month (38 min, the Sept "2,500" X talk; she says 2,000 in the talk).
+- 0-1: Thesis = trust. She dislikes "software factory" (later crosses it out); prefers a Michelin kitchen: line cooks, sous chefs, equipment, training, dishwasher-to-cook ratio; you own the outcome.
+- 2-4: ~6 months earlier she joined Cursor for agent-window perf. Manual traces and heap snapshots led to verification skills (agent runs the app, traces, hill-climbs perf on its own). She never set 2,000 as a goal. "I am the bottleneck": move knowledge into agents.
+- 5-6: The stage of 1-5 agents with babysitting is the hardest to leave. 100 agents without trust = slop PRs, regressions, bugs.
+- 7: Levels of verification: verification skills (CDP, traces, heap snapshots) up to formal methods (Lean, TLA+) for business invariants. Formal methods are an open problem and rarely used.
+- 8-12: First skill (Control Glass) has 2 parts. (1) A CLI in the skill directory, so agents reproducibly collect evidence instead of writing new scripts each session (worth investing in). (2) A feature map (her term, like a site map): features, how a user reaches each (shortcuts, DOM elements), what each does. It lives in the codebase and an automation maintains it. Together they let agents reproduce vague reports. Verification skills = critical infrastructure. Verification proves correctness, not performance or quality; she wrote separate skills for those.
+- 13-14: pstack = her workflows (debugging, feature dev, prototyping, playbooks). Experienced engineers should contribute to a team skill repo.
+- 15-19: The codebase is the best memory: agents extend the patterns they see and rarely refactor. Enforcement ladder: (1) codebase/data structures make the mistake impossible; (2) static analysis (lint, compiler, CI); (3) rules/Bugbot/skills (soft); (4) style guide (humans only; use it to find gaps, then move items up); (5) verification.
+- 19-25: Dune: "agents love shortcuts, so make the easy path the right path". Locked down, annoying for humans, built for minimal-context agents driven by designers/PMs/CEOs. Bad patterns spread "like a virus": a workaround comment becomes the de facto pattern within days. Comments are banned. Every team needs a "gardener". 3 principles: delete existing tech debt; one paved path per blessed pattern; on seeing a bad pattern write a lint rule NOW to stop the bleeding, then have agents clean up. Aim for a codebase you'd be happy to see copied.
+- 26-30: Features colocated; entry point works like a route; transcript cards; host on the VM; client; import-independence graph. Main-process code never on the renderer: <16 ms/frame at 60 fps, <8 ms at 120 fps; chunk work. Tribal knowledge goes into the framework instead of review comments. The codebase is a "materialized snapshot" of the desired state.
+- 32: "If a cook keeps tripping, fix the kitchen, not the cook."
+- 33-37: Grok Bot = outer loop: connect Slack, Datadog, Sentry, PlanetScale and let it decide; no heavy "company brain" (agents are good with tools). Routines subscribe to Slack threads/Sentry alerts and start cloud agents. Cursor automations + SDK. In production: auto bug reproduction and auto-opened PRs. Close: make the pattern impossible, else static analysis, then rules/Bugbot/skills plus quality skills. "hard work, not a secret".
+
+cVFc9f6M0U0 (+ the 3-min clip UxxXL91CC_w): Grok Bot beta launch interview with Roshan Sadhnani (Cursor).
+- She built "Binnie" (dog avatar) because she is "fairly lazy" and wanted bugs fixed overnight; this led to bots with an identity, their own computer, routines and automations. Her bots fix all Grok Bot feedback and she reviews the code. "almost like a manager for my digital colleagues".
+- Demo: a chief-of-staff bot finds the day's interesting bugs and dispatches them to a team where each agent owns one feature. They return PRs, videos and a screenshot. An engineering bot runs Cursor cloud agents.
+- Roshan: Grok Bot was built with Grok Bot. Ship internally first; internal PMF predicts release. "Keep it simple" (colleague metaphor, no micromanaging tool calls). Encode rules/style guides as lint + CI hard constraints. Host: Grok 4.6 70.8% at $2.81/task vs 70.5% at $17.32 (Cursor Bench, unverified).
+
+YW8qGOnlEBs: live Grok Bot planning stream for a merch pop-up (attribution mostly inferred).
+- Her bot team: growth engineer, founding engineer, image generator, creative director, chief of staff, plus task bots (docs bot). A prototyper bot sketches low-fi mockups in tldraw via browser control.
+- Scope test: if a bot gets disoriented or its outputs stop making sense, it has too much scope: narrow it or clear the context.
+- Bot templates copy memories, instructions and plugins, not chat or secrets. Passwords are never shown to bots (secret-entry form).
+- Merch = utility/craft + novelty; curate 2-3 excellent items, "less is more". Ground ideas in real suppliers (an image model garbled the logo).
+- Dr. Eggbot (built on pstack) builds good bots. Start scrappy: a Google Sheet as the DB plus a landing page to test demand. Dictate ~2 min to a bot, then have a planner bot return a plan.
