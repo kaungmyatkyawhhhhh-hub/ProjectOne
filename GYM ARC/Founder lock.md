@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern GymArcDoctor (Replan, owner 'Build it': ServerStorage.Tools.GymArcDoctor + client part; prove FAIL->PASS on a sunk test head; re-check NPC roaming; screenshot-only Play, temp data, ~60 min) | Since: 2026-12-19 03:13 UTC | Heartbeat: - | Status: WAITING (after lighting v4378; building the code meanwhile)
 Holder: tutorial-audit v4410 Play check (arrows into the bench, own trainer in the tutorial, Sam Sulky prompt text; screenshot-only Play, FreshPlayer temp data, ~20 min) | Since: 2026-12-19 03:12 UTC | Status: WAITING (after auras-10+5)
 Holder: auras-10+5 Play check (v4228 aura cut; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 03:11 UTC | Heartbeat: 2026-12-19 03:11 UTC | Status: WORKING
 Holder: body-limbs OWNER round 14 (skinned body): add RS.BodySkin14 + RS.BodySkinData (not wired live) + save (~5 min) | Since: 2026-12-19 UTC | Status: DONE (BodySkin14 module + data asset 89938466946527 added, not wired; test rigs removed; saved v4509; lock free)
