@@ -409,11 +409,21 @@ function D.UI(opts)
 		out("SKIP", "CENTRE", "PlayerGui", "not lifting (get on a machine, then run with only = {\"ui\"}) " .. label)
 		return
 	end
-	local origin = Vector2.zero
-	local cx0, cy0, cx1, cy1 = origin.X + scr.X * 0.25, origin.Y + scr.Y * 0.25, origin.X + scr.X * 0.75, origin.Y + scr.Y * 0.75
 	local hits = 0
+	-- (19 Dec calibration) AbsolutePosition is measured below the top-bar inset for every ScreenGui (an IgnoreGuiInset
+	-- gui's top is at -inset), while scr is the whole screen: add the inset to get screen y (was 58 px too high on a phone)
+	local insetY = game:GetService("GuiService"):GetGuiInset().Y
+	if opts and opts.rawCentre then insetY = 0 end
+	-- (19 Dec calibration) the middle is that of the canvas the HUD draws on (MachineHud.Root): with TestPhoneSize the
+	-- phone canvas is only the top part of a PC window, and judging the whole window put the phone's bottom row in the middle
+	local ox, oy, sw, sh = 0, 0, scr.X, scr.Y
+	local root = hud and hud:FindFirstChild("Root")
+	if root and root:IsA("GuiObject") and not (opts and opts.rawCentre) then
+		ox, oy, sw, sh = root.AbsolutePosition.X, root.AbsolutePosition.Y + insetY, root.AbsoluteSize.X, root.AbsoluteSize.Y
+	end
+	local cx0, cy0, cx1, cy1 = ox + sw * 0.25, oy + sh * 0.25, ox + sw * 0.75, oy + sh * 0.75
 	for _, g in ipairs(blocks) do
-		local p, s = g.AbsolutePosition, g.AbsoluteSize
+		local p, s = g.AbsolutePosition + Vector2.new(0, insetY), g.AbsoluteSize
 		local w = math.min(p.X + s.X, cx1) - math.max(p.X, cx0)
 		local h = math.min(p.Y + s.Y, cy1) - math.max(p.Y, cy0)
 		-- (19 Dec calibration) a block's frame box can be wider than what it draws (right-aligned words): only more than 1.5%
