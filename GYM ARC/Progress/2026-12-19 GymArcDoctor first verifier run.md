@@ -47,3 +47,8 @@ Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau`
 
 ## Re-run: npc-pathfinding's NPC.Roam fix (v4527, 19 Dec)
 - Server `GymArcDoctor.Run({only={"roam"}, roam=true})` 3 times in one Play (temp data): OFF 0 of 20 walked every run; ON again 2, 2 and 3 walked. Was FAIL in the first run (Onyx, Coral). PASS. Switch left on.
+
+## Re-run: lifting's phone faults (v4530, 19 Dec)
+- Existing player, PC picker open: OVERLAP / SPILL / TEXTFIT / CENTRE 4/4 PASS.
+- Same player, TestPhoneSize 844x390 set mid-Play, picker closed and reopened (the case that showed the rail): 4/4 PASS. By eye: no rail over AUTO REP, "Working Set" and "PR attempt" wrap inside their buttons.
+- New, mid-rep on the phone with the picker open: the PUSH meter (RepFeel.Meter) sits on the readout and its "READY" word lands on DONE ("READY DONE" on screen). Doctor: OVERLAP x2 + SPILL FAIL, plus CENTRE on ActiveRep.Holder (254x43, the "REP 2 · DON'T LET THE BAR DROP" line near the canvas top: borderline). PC mid-rep: PASS. → lifting.
