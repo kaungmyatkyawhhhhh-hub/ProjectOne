@@ -387,21 +387,6 @@ function D.UI(opts)
 	local scr = screenSize()
 	local blocks = hudBlocks()
 	local bad = 0
-	for i = 1, #blocks do
-		for j = i + 1, #blocks do
-			local a, b = blocks[i], blocks[j]
-			if a:IsDescendantOf(b) or b:IsDescendantOf(a) then continue end
-			local area = overlapArea(a, b)
-			local small = math.min(a.AbsoluteSize.X * a.AbsoluteSize.Y, b.AbsoluteSize.X * b.AbsoluteSize.Y)
-			if small > 0 and area / small > 0.06 then
-				bad += 1
-				out("FAIL", "OVERLAP", a:GetFullName(), "overlaps " .. b:GetFullName() .. " by " .. math.floor(area / small * 100) .. "% " .. label)
-			end
-		end
-	end
-	if bad == 0 then out("PASS", "OVERLAP", "PlayerGui", #blocks .. " HUD blocks, none overlap at " .. scr.X .. "x" .. scr.Y .. " " .. label) end
-	-- (19 Dec, verifier) SPILL: a piece that draws OUTSIDE its own block is measured too (the tab row's PinRail bars drew
-	-- across AUTO REP on a phone while the block boxes looked clean)
 	local function drawsSelf(x: Instance): boolean
 		if not x:IsA("GuiObject") or not x.Visible then return false end
 		if x.BackgroundTransparency < 0.95 then return true end
@@ -435,6 +420,31 @@ function D.UI(opts)
 		end
 		return rs
 	end
+	-- (19 Dec calibration) OVERLAP too is judged by what both blocks DRAW (a see-through readout box is mostly air: the
+	-- active-rep bar "overlapped" its empty left 140 px); rawOverlap replays the box maths
+	local function drawnOverlap(a: GuiObject, b: GuiObject): number
+		if opts and opts.rawOverlap then return overlapArea(a, b) end
+		local best = 0
+		for _, ra in ipairs(drawnRects(a)) do
+			for _, rb in ipairs(drawnRects(b)) do best = math.max(best, rectOverlap(ra[1], ra[2], rb[1], rb[2])) end
+		end
+		return best
+	end
+	for i = 1, #blocks do
+		for j = i + 1, #blocks do
+			local a, b = blocks[i], blocks[j]
+			if a:IsDescendantOf(b) or b:IsDescendantOf(a) then continue end
+			local area = drawnOverlap(a, b)
+			local small = math.min(a.AbsoluteSize.X * a.AbsoluteSize.Y, b.AbsoluteSize.X * b.AbsoluteSize.Y)
+			if small > 0 and area / small > 0.06 then
+				bad += 1
+				out("FAIL", "OVERLAP", a:GetFullName(), "overlaps " .. b:GetFullName() .. " by " .. math.floor(area / small * 100) .. "% " .. label)
+			end
+		end
+	end
+	if bad == 0 then out("PASS", "OVERLAP", "PlayerGui", #blocks .. " HUD blocks, none overlap at " .. scr.X .. "x" .. scr.Y .. " " .. label) end
+	-- (19 Dec, verifier) SPILL: a piece that draws OUTSIDE its own block is measured too (the tab row's PinRail bars drew
+	-- across AUTO REP on a phone while the block boxes looked clean)
 	local spills, texts = 0, 0
 	for _, b in ipairs(blocks) do
 		local bp, bs = b.AbsolutePosition, b.AbsoluteSize
