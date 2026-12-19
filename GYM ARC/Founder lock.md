@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern verifier re-run (npc-pathfinding NPC.Roam v4527; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 04:55 UTC | Heartbeat: 2026-12-19 04:55 UTC | Status: WORKING | Doing: roam check
+Holder: gui-modern verifier re-run (npc-pathfinding NPC.Roam v4527; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 04:55 UTC | Heartbeat: 2026-12-19 04:55 UTC | Status: DONE (lock free, go) 04:59 UTC: v4527 roam PASS 3/3, Play stopped, Test* cleared, nothing changed in the place
 Holder: npc-pathfinding Doctor FAIL NPC.Roam (Onyx/Coral walk with roaming OFF: switch only checked between turns; freeze walks mid-step; GymGoerService walkLeg only; Play on temp data; ~15 min) | Since: 2026-12-19 04:49 UTC | Heartbeat: 2026-12-19 04:55 UTC | Status: DONE (saved v4527: NPC.Roam FAIL 2/20 x2 before -> PASS 0/20 x3 after; Play stopped; lock free)
 Holder: gui-modern verifier re-run (lifting UI.Centre v4526: v4522 repro phone+PC picker open + non-fresh player; screenshot-only Play, temp data, ~20 min) | Since: 2026-12-19 04:43 UTC | Heartbeat: 2026-12-19 04:43 UTC | Status: DONE (lock free, go) 04:49 UTC: v4526 checked, Play stopped, Test* cleared, nothing changed in the place
 Holder: lifting Doctor UI.Centre FAIL (phone + weight picker open: DONE + LiftReadout in the middle 50%; MachineHud/PlateRack/IntensityClient layout; Doctor FAIL->fix->PASS, screenshot-only Play on temp data; ~40 min) | Since: 2026-12-19 04:29 UTC | Heartbeat: 2026-12-19 04:29 UTC | Status: DONE (saved v4526: phone + PC picker out of the middle 50%, Doctor CENTRE calibrated; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
