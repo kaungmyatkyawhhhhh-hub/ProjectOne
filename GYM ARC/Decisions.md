@@ -7042,3 +7042,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **v4199 shop previews on R15:** my lookups take the R15 path unchanged. The NorthStar limited preview poses its R15 body (hands move y 424.7 to 427.4).
   - Seen, not mine: the preview head has no face decal, and the muscle-shell arms hold a flex while the R15 hands stay low. Passed to the bodies session.
 - **Found, not mine (trainer roll):** after a RollCinematic tier<4 card, TrainerRoll.Flash stayed at 0.05 (white-out) and Lighting.RollBlur stayed on (TrainerClient ~1647). Passed to replan.
+
+## 19 Dec: gameplay toasts stay muted (Notify) — on purpose, written down
+- Decision: `Shared.UI.Notify` keeps Show / Toast / Reward / Passive / Hint / Reserve as no-ops; only the tutorial band (`Notify.SetBand`) draws. Player-facing news goes through what the player already looks at: counters that tick up, the kit's own banners (UnlockGateClient "New", ResultCard toast, `UIBus.TopClaim` chips), cards and big moments.
+- Reason: the mute is deliberate (the module was cut down to the band with the header "Gameplay notifications are muted"); it arrived with Codex's calm HUD (v3767, 13 Dec) for the owner's ask to make the game calmer, after owner complaints about toasts ("the lvl up notification is annoying", "why the notification in the middle of screen", "screen is so packed"). Sessions since have treated it as an owner rule (unlock pacing 15 Dec). No owner quote asking for a total mute was found, so if the owner wants rewards announced again, that is a design ask: one calm reward line, not the old toast stack.
+- Where: ReplicatedStorage.Shared.UI.Notify (and its ServerStorage.Shared copy).
+- Checked: source read 19 Dec (4,157 chars, muted functions at lines 55-61); notes 14-16 Dec already describe it as muted.
+- Don't: route anything a player must see through Notify (money-system's RetiredSweep message was lost this way, Patterns buffer 19 Dec); don't "restore" the old toasts without the owner.

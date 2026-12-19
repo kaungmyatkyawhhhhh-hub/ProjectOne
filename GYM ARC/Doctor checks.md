@@ -31,3 +31,6 @@ Rule: a new owner bug report gets a row here and a check that FAILS on it **befo
 | Bosses.NpcPin (same) | "the F prompt was not on the character" (17 Dec, v4380): KitPromptOffset <= 2, drawn billboard SizeOffset 0 | client | written, not run |
 | Bosses.Seen (same) | bosses not visible from afar (18 Dec, v4424): BossRoam model on the client at any distance, not hidden, name tag 120+ | client | logic run in Edit 19 Dec: 6/6 Persistent, tag 150 (Atomic + tag 25 before v4424 = FAIL); Play not run |
 | Bosses.Hi (same) | "dont make boss disappear after beating ... friendly" (18 Dec, v4424): beaten = visible + BossPrompt "Say hi"; unbeaten never "Say hi". Server `TestStoryBeat = "Benny"`, wait ~15 s, run again | client | written, not run |
+| Preview.Face (body-limbs) | limited-offer preview head has no face (money session, v4515 Play, 19 Dec): the PreviewBody head has a face Decal / face texture | client | to add, FAIL first, then fix (round-8 work) |
+| Preview.ArmPose (body-limbs) | preview muscle-shell arms hold a flex while the R15 hands stay low, arm and hand come apart (v4515, 19 Dec): every shell arm piece follows its bone's pose, hand attached at the wrist | client | to add, FAIL first, then fix (round-8 work) |
+| Money.Offline | offline coins removed (money v4231): no "offline" text in PlayerGui or world signs | client | written, not run |

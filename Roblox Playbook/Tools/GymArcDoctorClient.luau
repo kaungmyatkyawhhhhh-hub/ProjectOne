@@ -626,13 +626,31 @@ function D.Lighting(_opts)
 end
 
 ------------------------------------------------------------------------
+-- OFFLINE (money v4231, 16 Dec: offline coins removed): no player-facing text says "offline" (PlayerGui + world signs)
+function D.Offline(_opts)
+	local hits = 0
+	local function scan(root: Instance)
+		for _, t in ipairs(root:GetDescendants()) do
+			if (t:IsA("TextLabel") or t:IsA("TextButton") or t:IsA("TextBox")) and string.find(string.lower(t.Text), "offline", 1, true) then
+				hits += 1
+				out("FAIL", "OFFLINE", t:GetFullName(), "text: " .. string.sub(t.Text, 1, 60))
+			end
+		end
+	end
+	scan(Players.LocalPlayer.PlayerGui)
+	scan(Workspace)
+	if hits == 0 then out("PASS", "OFFLINE", "PlayerGui + Workspace", "no \"offline\" text") end
+end
+
+------------------------------------------------------------------------
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
-		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = D.Bosses, lighting = D.Lighting }
+		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = D.Bosses, lighting = D.Lighting,
+		offline = D.Offline }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu: run those with only = {...})
-	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting" }
+	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do
 		local ok, err = pcall(groups[g], opts)
 		if not ok then out("FAIL", string.upper(g), "(doctor)", "the check itself errored: " .. tostring(err)) end
