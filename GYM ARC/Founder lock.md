@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern verifier re-run (lifting v4530 phone faults: rail, Working Set, PR attempt, PUSH meter; existing player, screenshot-only Play, temp data, ~20 min) | Since: 2026-12-19 05:10 UTC | Heartbeat: 2026-12-19 05:10 UTC | Status: WORKING | Doing: Play check
 Holder: lifting verifier follow-ups (phone PinRail over AUTO REP, 'Working Set' text spills, PUSH meter vs UI.Centre; Doctor SPILL + TEXTFIT checks FAIL->fix->PASS; IntensityClient/PlateRack/GymArcDoctorClient; Play on temp data; ~40 min) | Since: 2026-12-19 04:59 UTC | Heartbeat: 2026-12-19 04:59 UTC | Status: DONE (saved v4530: phone PinRail hidden, Working Set + PR attempt wrap, PUSH meter exempt while slim; Doctor SPILL + TEXTFIT added; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
 Holder: gui-modern verifier re-run (npc-pathfinding NPC.Roam v4527; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 04:55 UTC | Heartbeat: 2026-12-19 04:55 UTC | Status: DONE (lock free, go) 04:59 UTC: v4527 roam PASS 3/3, Play stopped, Test* cleared, nothing changed in the place
 Holder: npc-pathfinding Doctor FAIL NPC.Roam (Onyx/Coral walk with roaming OFF: switch only checked between turns; freeze walks mid-step; GymGoerService walkLeg only; Play on temp data; ~15 min) | Since: 2026-12-19 04:49 UTC | Heartbeat: 2026-12-19 04:55 UTC | Status: DONE (saved v4527: NPC.Roam FAIL 2/20 x2 before -> PASS 0/20 x3 after; Play stopped; lock free)
