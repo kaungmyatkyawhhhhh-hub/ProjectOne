@@ -1,0 +1,648 @@
+--[[ GymArcDoctorClient (GYM ARC, 19 Dec 2026; owner "Build it", vault GYM ARC/Research/2026-12-19 Lauren Tan - agent methods.md s.7)
+The CLIENT half of GymArcDoctor: what a player sees. Read-only. A ModuleScript in ReplicatedStorage.Tools (game code never
+requires it). Run it in a Studio Play on TEMPORARY data, from the Client datamodel:
+    local D = require(game.ReplicatedStorage.Tools.GymArcDoctorClient)
+    return D.Run({ watch = 8 })                -- every check; returns the report text (also printed)
+    return D.Run({ only = { "bodies" } })      -- one group: bodies, clothes, prompts, ui, guide, lighting
+Every line: PASS / FAIL / WARN / SKIP, the check, the instance path, the measured numbers. The last line counts them.
+
+Checks (each one is a bug the owner hit; add one per new owner bug report, with the date and his words):
+  HEAD      (17-19 Dec "sunk heads")      head centre above the upper torso's top + 15% of the head height
+  FEET      (17-19 Dec "no feet")         a visible foot whose sole is at or below the shin's bottom
+  WAIST     (19 Dec "gap at the waist")   upper torso bottom no more than 0.15 studs above the lower torso top
+  SPIKE     (18 Dec Mike's elbow spike)   no limb box reaches farther from its bone than 1.25 x the bone + 0.6 studs
+  TIER      (19 Dec "odd bodies")         arm, leg and torso neighbours at most one mesh tier apart (StageBodyClient MESH_TIERS)
+  CLOTHES   (18 Dec "NPCs naked")         every VISIBLE NPC has a Shirt and Pants with a template; watch = seconds to also
+                                          catch NPCs that stream in (the moment they become visible)
+  PROMPT    (17-18 Dec Ned's F, the arm-table prompt, the Agency desk) every machine / table / NPC / desk prompt can be
+                                          used: Enabled (or held off with a locked twin), reach > 0 (BaseReach counts),
+                                          key E for machines and tables, F for NPCs and desk NPCs
+  LOCKLABEL (18 Dec the stale "Locked")   a gated prompt (UnlockGateClient TAGS) is locked exactly when the server's data
+                                          fails Guides.Met, and the twin says "Unlocks at ..."; run at Growth Spurt 0 and 1
+  OVERLAP   (18 Dec "screen is so packed") no two visible HUD blocks overlap (run at 844x390 and PC, weight picker open too)
+  CENTRE    (18 Dec)                      while lifting nothing covers the middle 50% of the screen
+  GUIDE     (18 Dec "the arrow points at wrong direction") the last chevron of the guide path points INTO its target;
+                                          within 6 studs of the target no arrows show, only the outline (v4410)
+  BOSSLABEL (18 Dec "it says locked but i press f and i can arm wrestle") a boss's BossPrompt says "Locked ..." exactly
+                                          when Story.NeedMet says no (inside the BOSSES group; run at GS0 and GS1)
+  GYMLIGHTS (16 Dec "the entire gym lighting never load") inside the one building (Starter, Pro, Members, VIP) every part
+                                          of it keeps at least half its lamps on (GymLightsClient used to switch Pro's 89 off)
+  FILL      (17 Dec "it only lights up the one near me") inside the hall the fill (Lighting.Ambient, max channel) is at
+                                          least 0.85, so the room reads lit when Roblox drops far lamps; lamps are accents
+]]
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
+local Workspace = game:GetService("Workspace")
+
+local D = {}
+local lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
+local function out(status: string, check: string, path: string, detail: string?)
+	counts[status] += 1
+	table.insert(lines, string.format("%s  %-9s %s  %s", status, check, path, detail or ""))
+end
+local function r2(x: number): string return string.format("%.2f", x) end
+
+------------------------------------------------------------------------
+-- geometry helpers (world boxes of rotated parts)
+------------------------------------------------------------------------
+local function extentY(p: BasePart): number -- half height of the part's box along world up
+	local cf, s = p.CFrame, p.Size / 2
+	return math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z
+end
+local function topY(p: BasePart): number return p.Position.Y + extentY(p) end
+local function bottomY(p: BasePart): number return p.Position.Y - extentY(p) end
+local function corners(p: BasePart)
+	local cf, s, list = p.CFrame, p.Size / 2, {}
+	for _, x in ipairs({ -1, 1 }) do for _, y in ipairs({ -1, 1 }) do for _, z in ipairs({ -1, 1 }) do
+		table.insert(list, cf:PointToWorldSpace(Vector3.new(x * s.X, y * s.Y, z * s.Z)))
+	end end end
+	return list
+end
+local function distToSegment(p: Vector3, a: Vector3, b: Vector3): number
+	local ab = b - a
+	local t = if ab.Magnitude < 1e-4 then 0 else math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+	return (p - (a + ab * t)).Magnitude
+end
+local function jointWorld(character: Model, motorName: string, partName: string): Vector3?
+	local part = character:FindFirstChild(partName)
+	local motor = part and part:FindFirstChild(motorName)
+	if motor and motor:IsA("Motor6D") and motor.Part1 then return (motor.Part1.CFrame * motor.C1).Position end
+	return nil
+end
+local function shown(p: Instance?): boolean
+	return p ~= nil and p:IsA("BasePart") and p.Transparency < 0.99 and p.LocalTransparencyModifier < 0.99
+end
+
+------------------------------------------------------------------------
+-- bodies
+------------------------------------------------------------------------
+local MESH_TIERS = { 0, 6, 9, 13, 17, 20, 24, 26 } -- (StageBodyClient)
+local function tierOf(g: number): number
+	local k = 1
+	for i = 1, #MESH_TIERS - 1 do if g >= MESH_TIERS[i] then k = i end end
+	return k
+end
+local stageOfMesh = nil -- [MeshId] = stage (built once from ReplicatedStorage.BodyStagesR15)
+local function meshStages()
+	if stageOfMesh then return stageOfMesh end
+	stageOfMesh = {}
+	local folder = ReplicatedStorage:FindFirstChild("BodyStagesR15")
+	if folder then
+		for _, rig in ipairs(folder:GetChildren()) do
+			local g = tonumber(string.match(rig.Name, "^GS(%d+)$"))
+			if g then
+				for _, d in ipairs(rig:GetDescendants()) do
+					if d:IsA("MeshPart") and d.MeshId ~= "" then stageOfMesh[d.MeshId] = g end
+				end
+			end
+		end
+	end
+	return stageOfMesh
+end
+local function bodies(): { Model }
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(list, p.Character) end end
+	for _, folderName in ipairs({ "NPCs", "LocalTrainers" }) do
+		local f = Workspace:FindFirstChild(folderName)
+		if f then
+			for _, m in ipairs(f:GetChildren()) do
+				if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid") and m:FindFirstChild("UpperTorso") then table.insert(list, m) end
+			end
+		end
+	end
+	return list
+end
+local LIMBS = { -- part, its joint, the next joint down the chain (in which part)
+	{ "LeftUpperArm", "LeftShoulder", "LeftElbow", "LeftLowerArm" }, { "RightUpperArm", "RightShoulder", "RightElbow", "RightLowerArm" },
+	{ "LeftLowerArm", "LeftElbow", "LeftWrist", "LeftHand" }, { "RightLowerArm", "RightElbow", "RightWrist", "RightHand" },
+	{ "LeftUpperLeg", "LeftHip", "LeftKnee", "LeftLowerLeg" }, { "RightUpperLeg", "RightHip", "RightKnee", "RightLowerLeg" },
+	{ "LeftLowerLeg", "LeftKnee", "LeftAnkle", "LeftFoot" }, { "RightLowerLeg", "RightKnee", "RightAnkle", "RightFoot" },
+}
+function D.Bodies(opts)
+	local stages = meshStages()
+	for _, m in ipairs(bodies()) do
+		local path = m:GetFullName()
+		local head, up, low = m:FindFirstChild("Head"), m:FindFirstChild("UpperTorso"), m:FindFirstChild("LowerTorso")
+		if not (shown(up) or shown(head)) then
+			out("SKIP", "BODY", path, "not visible on this client (veiled / culled)")
+			continue
+		end
+		-- HEAD
+		if head and up and head:IsA("BasePart") and up:IsA("BasePart") then
+			local need = topY(up) + 0.15 * head.Size.Y
+			local hy = head.Position.Y
+			out(if hy >= need then "PASS" else "FAIL", "HEAD", head:GetFullName(),
+				"head centre " .. r2(hy) .. " vs torso top + 15% head " .. r2(need))
+		end
+		-- FEET
+		for _, side in ipairs({ "Left", "Right" }) do
+			local foot, shin = m:FindFirstChild(side .. "Foot"), m:FindFirstChild(side .. "LowerLeg")
+			if not (shin and shin:IsA("BasePart")) then continue end
+			if not shown(foot) then
+				out("FAIL", "FEET", path .. "." .. side .. "Foot", "missing or invisible")
+			else
+				local fb, sb = bottomY(foot :: BasePart), bottomY(shin)
+				out(if fb <= sb + 0.05 then "PASS" else "FAIL", "FEET", (foot :: Instance):GetFullName(), "sole " .. r2(fb) .. " vs shin bottom " .. r2(sb))
+			end
+		end
+		-- WAIST
+		if up and low and up:IsA("BasePart") and low:IsA("BasePart") then
+			local gap = bottomY(up) - topY(low)
+			out(if gap <= 0.15 then "PASS" else "FAIL", "WAIST", up:GetFullName(), "seam gap " .. r2(gap) .. " (max 0.15)")
+		end
+		-- SPIKE
+		for _, l in ipairs(LIMBS) do
+			local part = m:FindFirstChild(l[1])
+			local a, b = jointWorld(m, l[2], l[1]), jointWorld(m, l[3], l[4])
+			if not (part and part:IsA("BasePart") and a and b and shown(part)) then continue end
+			local bone = (b - a).Magnitude
+			local far = 0
+			for _, c in ipairs(corners(part)) do far = math.max(far, distToSegment(c, a, b)) end
+			local limit = 1.25 * bone + 0.6
+			out(if far <= limit then "PASS" else "FAIL", "SPIKE", part:GetFullName(), "box reaches " .. r2(far) .. " from the bone (limit " .. r2(limit) .. ")")
+		end
+		-- TIER
+		local stageOf = {}
+		for _, name in ipairs({ "UpperTorso", "LowerTorso", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
+			"LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg" }) do
+			local p = m:FindFirstChild(name)
+			if p and p:IsA("MeshPart") then stageOf[name] = stages[p.MeshId] end
+		end
+		local pairsList = { { "UpperTorso", "LowerTorso" } }
+		for _, side in ipairs({ "Left", "Right" }) do
+			table.insert(pairsList, { side .. "UpperArm", side .. "LowerArm" })
+			table.insert(pairsList, { side .. "UpperLeg", side .. "LowerLeg" })
+		end
+		local any = false
+		for _, pr in ipairs(pairsList) do
+			local g1, g2 = stageOf[pr[1]], stageOf[pr[2]]
+			if g1 and g2 then
+				any = true
+				local d = math.abs(tierOf(g1) - tierOf(g2))
+				out(if d <= 1 then "PASS" else "FAIL", "TIER", path .. "." .. pr[1], pr[1] .. " GS" .. g1 .. " / " .. pr[2] .. " GS" .. g2 .. ": " .. d .. " tier(s) apart")
+			end
+		end
+		if not any then out("SKIP", "TIER", path, "no stage meshes on this body") end
+	end
+end
+
+------------------------------------------------------------------------
+-- clothes (NPCs): visible = dressed
+------------------------------------------------------------------------
+local function dressed(m: Model): (boolean, string)
+	local sh, pa = m:FindFirstChildOfClass("Shirt"), m:FindFirstChildOfClass("Pants")
+	local ok = sh ~= nil and sh.ShirtTemplate ~= "" and pa ~= nil and pa.PantsTemplate ~= ""
+	return ok, "Shirt " .. (if sh and sh.ShirtTemplate ~= "" then "yes" else "NO") .. ", Pants " .. (if pa and pa.PantsTemplate ~= "" then "yes" else "NO")
+end
+local function npcModels(): { Model }
+	local list = {}
+	for _, folderName in ipairs({ "NPCs", "LocalTrainers" }) do
+		local f = Workspace:FindFirstChild(folderName)
+		if f then for _, m in ipairs(f:GetChildren()) do if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid") then table.insert(list, m) end end end
+	end
+	return list
+end
+local NO_CLOTHES = { GymCat = true, FrostTitanStatue = true } -- (not people)
+function D.Clothes(opts)
+	for _, m in ipairs(npcModels()) do
+		if NO_CLOTHES[m.Name] then continue end
+		if not (shown(m:FindFirstChild("UpperTorso")) or shown(m:FindFirstChild("Torso"))) then continue end
+		local ok, what = dressed(m)
+		out(if ok then "PASS" else "FAIL", "CLOTHES", m:GetFullName(), "visible: " .. what)
+	end
+	local secs = opts and opts.watch or 0
+	if secs <= 0 then return end
+	-- NPCs that appear while we watch: judged the first moment their body is visible
+	local seen, conns, judged = {}, {}, 0
+	local function track(m: Instance)
+		if not (m:IsA("Model") and m:FindFirstChildOfClass("Humanoid")) or NO_CLOTHES[m.Name] then return end
+		seen[m] = false
+	end
+	for _, folderName in ipairs({ "NPCs", "LocalTrainers" }) do
+		local f = Workspace:FindFirstChild(folderName)
+		if f then table.insert(conns, f.ChildAdded:Connect(function(m) task.defer(track, m) end)) end
+	end
+	local t0 = os.clock()
+	while os.clock() - t0 < secs do
+		for m, done in pairs(seen) do
+			if not done and m.Parent and shown(m:FindFirstChild("UpperTorso")) then
+				seen[m] = true judged += 1
+				local ok, what = dressed(m)
+				out(if ok then "PASS" else "FAIL", "CLOTHES", m:GetFullName(), "first visible frame: " .. what)
+			end
+		end
+		task.wait(0.05)
+	end
+	for _, c in ipairs(conns) do c:Disconnect() end
+	out("PASS", "CLOTHES", "(watch)", judged .. " NPC(s) streamed in during " .. secs .. " s")
+end
+
+------------------------------------------------------------------------
+-- prompts
+------------------------------------------------------------------------
+local GATE_TAGS = { -- (UnlockGateClient TAGS)
+	ArmWrestleTable = "ArmWrestle", BullyTable = "ArmWrestle", ArmWrestleRookie = "ArmWrestle",
+	PumpShopCounter = "Supplements", CoconutStand = "Supplements", MealShop = "Supplements",
+	PumpShopClerk = "Supplements", TrainerDesk = "Trainers", AgencyBoard = "Trainers", AuraStand = "Inventory/Auras",
+}
+local TABLE_TAGS = { ArmWrestleTable = true, BullyTable = true, ArmWrestleRookie = true, ArmHallTable = true }
+local function kindOf(prompt: ProximityPrompt): (string?, string?) -- "npc" / "machine" / "table", gate key
+	local key, kind = nil, nil
+	local a = prompt.Parent
+	while a and a ~= Workspace do
+		for tag, k in pairs(GATE_TAGS) do if CollectionService:HasTag(a, tag) then key = key or k end end
+		for tag in pairs(TABLE_TAGS) do if CollectionService:HasTag(a, tag) then kind = kind or "table" end end
+		if not kind and a:IsA("Model") then
+			if a:FindFirstChildOfClass("Humanoid") and not Players:GetPlayerFromCharacter(a) then kind = "npc"
+			elseif a:GetAttribute("MachineId") ~= nil then kind = "machine" end
+		end
+		a = a.Parent
+	end
+	if not kind and prompt:HasTag("NpcPrompt") then kind = "npc" end
+	return kind, key
+end
+local function serverData()
+	local remote = ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("GetData")
+	if not remote then return nil end
+	local ok, data = pcall(function() return remote:InvokeServer() end)
+	return if ok then data else nil
+end
+function D.Prompts(opts)
+	local Guides = require(ReplicatedStorage.Shared.Config.Guides)
+	local data = serverData()
+	local spurts = type(data) == "table" and data.growthSpurts or "?"
+	local checked = 0
+	for _, prompt in ipairs(Workspace:GetDescendants()) do
+		if not prompt:IsA("ProximityPrompt") or prompt:GetAttribute("LockTwin") then continue end
+		local kind, key = kindOf(prompt)
+		if not kind then continue end
+		checked += 1
+		local path = prompt:GetFullName()
+		local twin = nil
+		for _, s in ipairs(prompt.Parent:GetChildren()) do if s:IsA("ProximityPrompt") and s:GetAttribute("LockTwin") then twin = s end end
+		-- the one the player really gets: the prompt, or its locked twin while the feature is locked
+		local live = if not prompt.Enabled and twin and twin.Enabled then twin else prompt
+		local reach = live.MaxActivationDistance
+		local base = live:GetAttribute("BaseReach")
+		if reach <= 0 and type(base) == "number" then reach = base end -- (MachineKeyClient: unpicked tables wait at 0)
+		local wantKey = if kind == "npc" then Enum.KeyCode.F else Enum.KeyCode.E
+		local deskNpc = key == "Trainers" or key == "Supplements"
+		if deskNpc and live.KeyboardKeyCode == Enum.KeyCode.F then wantKey = Enum.KeyCode.F end
+		local okUse = live.Enabled and reach > 0
+		out(if okUse then "PASS" else "FAIL", "PROMPT", path,
+			kind .. ": Enabled " .. tostring(live.Enabled) .. ", reach " .. r2(reach) .. (if live == twin then " (locked twin)" else ""))
+		out(if live.KeyboardKeyCode == wantKey then "PASS" else "FAIL", "PROMPT", path, "key " .. live.KeyboardKeyCode.Name .. " (want " .. wantKey.Name .. " for " .. kind .. ")")
+		if key then
+			local lock = Guides.LockOf and Guides.LockOf(key)
+			if lock and type(data) == "table" then
+				local okMet, met = pcall(Guides.Met, lock.need, data)
+				local shouldLock = okMet and not met
+				local isLocked = twin ~= nil and not prompt.Enabled
+				local label = if twin then twin.ActionText else prompt.ActionText
+				local labelOk = (not isLocked) or (string.find(label, "Unlocks") ~= nil)
+				out(if (shouldLock == isLocked) and labelOk then "PASS" else "FAIL", "LOCKLABEL", path,
+					key .. " at GS" .. tostring(spurts) .. ": server says " .. (if shouldLock then "LOCKED" else "open") ..
+					", prompt shows " .. (if isLocked then "LOCKED \"" .. label .. "\"" else "open \"" .. prompt.ActionText .. "\""))
+			end
+		end
+	end
+	if checked == 0 then out("SKIP", "PROMPT", "workspace", "no machine / table / NPC prompts streamed in") end
+end
+
+------------------------------------------------------------------------
+-- HUD overlap + the centre while lifting
+------------------------------------------------------------------------
+local function screenSize(): Vector2
+	local v = Workspace:GetAttribute("TestPhoneSize")
+	if typeof(v) == "Vector2" then return v end
+	return Workspace.CurrentCamera.ViewportSize
+end
+local function reallyVisible(g: GuiObject): boolean
+	local a: Instance? = g
+	while a and not a:IsA("ScreenGui") do
+		if a:IsA("GuiObject") and not a.Visible then return false end
+		if a:IsA("CanvasGroup") and a.GroupTransparency > 0.95 then return false end
+		a = a.Parent
+	end
+	return a ~= nil and (a :: ScreenGui).Enabled
+end
+local function draws(g: GuiObject): boolean -- the block itself, or something in it, puts pixels on screen
+	local function one(x: Instance): boolean
+		if not x:IsA("GuiObject") or not x.Visible then return false end
+		if x.BackgroundTransparency < 0.95 then return true end
+		if (x:IsA("ImageLabel") or x:IsA("ImageButton")) and x.Image ~= "" and x.ImageTransparency < 0.95 then return true end
+		if (x:IsA("TextLabel") or x:IsA("TextButton")) and x.Text ~= "" and x.TextTransparency < 0.95 then return true end
+		return false
+	end
+	if one(g) then return true end
+	for _, d in ipairs(g:GetDescendants()) do if one(d) and reallyVisible(d :: GuiObject) then return true end end
+	return false
+end
+local SKIP_GUIS = { AdminPanel = true, Chat = true, TouchGui = true, Freecam = true, BubbleChat = true, ScreenSize = true }
+-- HUD blocks: walk down from each HUD ScreenGui through full-screen holders; the first smaller visible things are blocks
+local function hudBlocks(): { GuiObject }
+	local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local scr = screenSize()
+	local blocks = {}
+	local function walk(x: Instance, depth: number)
+		for _, c in ipairs(x:GetChildren()) do
+			if not c:IsA("GuiObject") or not c.Visible then continue end
+			local s = c.AbsoluteSize
+			if s.X >= scr.X * 0.7 and s.Y >= scr.Y * 0.7 and depth < 4 then
+				walk(c, depth + 1)
+			elseif s.X > 4 and s.Y > 4 and draws(c) then
+				table.insert(blocks, c)
+			end
+		end
+	end
+	for _, gui in ipairs(pg:GetChildren()) do
+		if gui:IsA("ScreenGui") and gui.Enabled and not SKIP_GUIS[gui.Name] and gui.DisplayOrder <= 22 then walk(gui, 0) end
+	end
+	return blocks
+end
+local function overlapArea(a: GuiObject, b: GuiObject): number
+	local ap, as, bp, bs = a.AbsolutePosition, a.AbsoluteSize, b.AbsolutePosition, b.AbsoluteSize
+	local w = math.min(ap.X + as.X, bp.X + bs.X) - math.max(ap.X, bp.X)
+	local h = math.min(ap.Y + as.Y, bp.Y + bs.Y) - math.max(ap.Y, bp.Y)
+	return if w > 0 and h > 0 then w * h else 0
+end
+function D.UI(opts)
+	local label = (opts and opts.uiLabel) or ""
+	local scr = screenSize()
+	local blocks = hudBlocks()
+	local bad = 0
+	for i = 1, #blocks do
+		for j = i + 1, #blocks do
+			local a, b = blocks[i], blocks[j]
+			if a:IsDescendantOf(b) or b:IsDescendantOf(a) then continue end
+			local area = overlapArea(a, b)
+			local small = math.min(a.AbsoluteSize.X * a.AbsoluteSize.Y, b.AbsoluteSize.X * b.AbsoluteSize.Y)
+			if small > 0 and area / small > 0.06 then
+				bad += 1
+				out("FAIL", "OVERLAP", a:GetFullName(), "overlaps " .. b:GetFullName() .. " by " .. math.floor(area / small * 100) .. "% " .. label)
+			end
+		end
+	end
+	if bad == 0 then out("PASS", "OVERLAP", "PlayerGui", #blocks .. " HUD blocks, none overlap at " .. scr.X .. "x" .. scr.Y .. " " .. label) end
+	-- the centre while lifting (MachineHud on screen)
+	local pg = Players.LocalPlayer.PlayerGui
+	local hud = pg:FindFirstChild("MachineHud")
+	local lifting = hud and hud:IsA("ScreenGui") and hud.Enabled and Players.LocalPlayer:GetAttribute("OnMachine") ~= false
+	local onMachine = Players.LocalPlayer:GetAttribute("MachineId") or Players.LocalPlayer:GetAttribute("OnMachine")
+	if not (lifting and onMachine) then
+		out("SKIP", "CENTRE", "PlayerGui", "not lifting (get on a machine, then run with only = {\"ui\"}) " .. label)
+		return
+	end
+	local origin = Vector2.zero
+	local cx0, cy0, cx1, cy1 = origin.X + scr.X * 0.25, origin.Y + scr.Y * 0.25, origin.X + scr.X * 0.75, origin.Y + scr.Y * 0.75
+	local hits = 0
+	for _, g in ipairs(blocks) do
+		local p, s = g.AbsolutePosition, g.AbsoluteSize
+		local w = math.min(p.X + s.X, cx1) - math.max(p.X, cx0)
+		local h = math.min(p.Y + s.Y, cy1) - math.max(p.Y, cy0)
+		if w > 8 and h > 8 then
+			hits += 1
+			out("FAIL", "CENTRE", g:GetFullName(), "covers " .. math.floor(w) .. "x" .. math.floor(h) .. " px of the middle 50% " .. label)
+		end
+	end
+	if hits == 0 then out("PASS", "CENTRE", "PlayerGui", "the middle 50% is clear while lifting " .. label) end
+end
+
+------------------------------------------------------------------------
+-- guide: the last chevron points into its target
+------------------------------------------------------------------------
+function D.Guide(opts)
+	local cam = Workspace.CurrentCamera
+	local folder = cam and cam:FindFirstChild("GuidePath")
+	local outline = nil
+	for _, d in ipairs(Workspace:GetDescendants()) do
+		if d:IsA("Highlight") and d.Name == "GuideOutline" and d.Enabled then outline = d break end
+	end
+	if not outline then
+		for _, d in ipairs(Players.LocalPlayer.PlayerGui:GetDescendants()) do
+			if d:IsA("Highlight") and d.Name == "GuideOutline" and d.Enabled then outline = d break end
+		end
+	end
+	if not folder then out("SKIP", "GUIDE", "Camera", "no guide path showing") return end
+	local bars = {}
+	for _, p in ipairs(folder:GetChildren()) do
+		if p:IsA("BasePart") and p.Name == "Arrow" and p.Transparency < 0.99 then table.insert(bars, p) end
+	end
+	local target = outline and outline.Adornee
+	if not target then out("SKIP", "GUIDE", folder:GetFullName(), #bars .. " arrow bars visible, no outlined target") return end
+	local tpos = if target:IsA("Model") then target:GetBoundingBox().Position else (target :: BasePart).Position
+	-- (19 Dec, tutorial-audit) within 6 studs of the target the trail hides and only the outline stays (GuidePath GOAL_NEAR)
+	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if root and ((root.Position - tpos) * Vector3.new(1, 0, 1)).Magnitude < 5.5 then
+		out(if #bars == 0 then "PASS" else "FAIL", "GUIDE", target:GetFullName(),
+			#bars .. " arrow bars visible with the player " .. r2(((root.Position - tpos) * Vector3.new(1, 0, 1)).Magnitude) .. " studs from the target (want 0 within 6)")
+		return
+	end
+	if #bars < 2 then out("SKIP", "GUIDE", folder:GetFullName(), #bars .. " arrow bars visible") return end
+	-- pair the bars into chevrons: each bar with its nearest partner
+	local used, chevrons = {}, {}
+	for i, a in ipairs(bars) do
+		if used[a] then continue end
+		local best, bd = nil, math.huge
+		for j, b in ipairs(bars) do
+			if j ~= i and not used[b] then local d = (a.Position - b.Position).Magnitude if d < bd then best, bd = b, d end end
+		end
+		if best and bd < 1.5 then
+			used[a], used[best] = true, true
+			-- the tip: the two bar ends closest together
+			local ends = function(p: BasePart) return { p.CFrame:PointToWorldSpace(Vector3.new(0, 0, p.Size.Z / 2)), p.CFrame:PointToWorldSpace(Vector3.new(0, 0, -p.Size.Z / 2)) } end
+			local ea, eb = ends(a), ends(best)
+			local tip, td = nil, math.huge
+			for _, x in ipairs(ea) do for _, y in ipairs(eb) do local d = (x - y).Magnitude if d < td then tip, td = (x + y) / 2, d end end end
+			local centre = (a.Position + best.Position) / 2
+			table.insert(chevrons, { centre = centre, dir = (tip - centre) * Vector3.new(1, 0, 1) })
+		end
+	end
+	if #chevrons == 0 then out("SKIP", "GUIDE", folder:GetFullName(), "no chevrons") return end
+	table.sort(chevrons, function(x, y) return ((x.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude < ((y.centre - tpos) * Vector3.new(1, 0, 1)).Magnitude end)
+	local last = chevrons[1]
+	local to = (tpos - last.centre) * Vector3.new(1, 0, 1)
+	local cos = if last.dir.Magnitude > 1e-3 and to.Magnitude > 1e-3 then last.dir.Unit:Dot(to.Unit) else -1
+	local deg = math.deg(math.acos(math.clamp(cos, -1, 1)))
+	out(if deg <= 50 then "PASS" else "FAIL", "GUIDE", target:GetFullName(),
+		"last arrow points " .. math.floor(deg) .. " deg off its target (max 50), " .. r2(to.Magnitude) .. " studs away")
+end
+
+------------------------------------------------------------------------
+-- (18 Dec owner reports, added 19 Dec) six more
+------------------------------------------------------------------------
+-- HEADLESS (18 Dec "headless after using a machine"): every visible body shows its head (run again after leaving a machine)
+function D.Headless(opts)
+	for _, m in ipairs(bodies()) do
+		local up = m:FindFirstChild("UpperTorso")
+		if not shown(up) then continue end
+		local head = m:FindFirstChild("Head")
+		local ok = shown(head)
+		out(if ok then "PASS" else "FAIL", "HEADLESS", m:GetFullName() .. ".Head",
+			if head then "Transparency " .. r2((head :: BasePart).Transparency) .. ", local " .. r2((head :: BasePart).LocalTransparencyModifier) else "no Head")
+	end
+end
+-- TRAINER (18 Dec "trainer goes invisible"): a trainer within 60 studs of the player shows at least half its body
+function D.Trainer(opts)
+	local f = Workspace:FindFirstChild("LocalTrainers")
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local n = 0
+	for _, m in ipairs(if f then f:GetChildren() else {}) do
+		if not m:IsA("Model") then continue end
+		local parts, seen = 0, 0
+		for _, p in ipairs(m:GetDescendants()) do
+			if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" and p.Size.Magnitude > 0.3 then
+				parts += 1
+				if p.Transparency < 0.9 and p.LocalTransparencyModifier < 0.9 then seen += 1 end
+			end
+		end
+		local dist = if root then (m:GetPivot().Position - root.Position).Magnitude else 0
+		if dist > 60 or parts == 0 then continue end
+		n += 1
+		out(if seen >= parts / 2 then "PASS" else "FAIL", "TRAINER", m:GetFullName(), seen .. " of " .. parts .. " parts visible, " .. math.floor(dist) .. " studs away")
+	end
+	if n == 0 then out("SKIP", "TRAINER", "workspace.LocalTrainers", "no trainer within 60 studs") end
+end
+-- CHEST (18 Dec "chest doesn't grow after lots of chest training"): D.ChestSnapshot() before, raise the chest EXP (server:
+-- GymArcDoctor.SetMuscle("Chest", ...)), then D.Chest(): the upper torso must be visibly bigger (width or depth +3%)
+function D.ChestSnapshot()
+	local up = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("UpperTorso")
+	if up then Players.LocalPlayer:SetAttribute("DoctorChest", (up :: BasePart).Size) end
+	return up and tostring((up :: BasePart).Size)
+end
+function D.Chest(opts)
+	local before = Players.LocalPlayer:GetAttribute("DoctorChest")
+	local up = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("UpperTorso")
+	if typeof(before) ~= "Vector3" or not up then out("SKIP", "CHEST", "LocalPlayer", "no snapshot (D.ChestSnapshot first)") return end
+	local now = (up :: BasePart).Size
+	local grew = math.max(now.X / before.X, now.Z / before.Z)
+	out(if grew >= 1.03 then "PASS" else "FAIL", "CHEST", up:GetFullName(),
+		"width x" .. string.format("%.3f", now.X / before.X) .. ", depth x" .. string.format("%.3f", now.Z / before.Z) .. " after chest training (want +3%)")
+	Players.LocalPlayer:SetAttribute("DoctorChest", nil)
+end
+-- STAMINA (18 Dec "stamina refills during a heavy rep"): while lifting (AutoLiftOn), stamina never goes UP between two reps
+-- of one set (a rise with a rep drop less than 1.5 s before AND after it). opts.seconds of sampling (default 12)
+function D.Stamina(opts)
+	local remote = ReplicatedStorage.Remotes:FindFirstChild("GetData")
+	if not remote then out("SKIP", "STAMINA", "Remotes", "no GetData") return end
+	local samples = {}
+	local t0 = os.clock()
+	while os.clock() - t0 < ((opts and opts.seconds) or 12) do
+		local ok, data = pcall(function() return remote:InvokeServer() end)
+		if ok and type(data) == "table" and type(data.stamina) == "number" then table.insert(samples, { t = os.clock(), v = data.stamina }) end
+		task.wait(0.2)
+	end
+	local drops, rises = {}, {}
+	for i = 2, #samples do
+		local d = samples[i].v - samples[i - 1].v
+		if d < -0.01 then table.insert(drops, samples[i].t) elseif d > 0.01 then table.insert(rises, { t = samples[i].t, d = d }) end
+	end
+	if #drops < 2 then out("SKIP", "STAMINA", "LocalPlayer", "no reps seen (" .. #samples .. " samples): get on a machine with AutoLiftOn") return end
+	local bad = 0
+	for _, r in ipairs(rises) do
+		local before, after = false, false
+		for _, t in ipairs(drops) do
+			if t < r.t and r.t - t < 1.5 then before = true end
+			if t > r.t and t - r.t < 1.5 then after = true end
+		end
+		if before and after then bad += 1 end
+	end
+	out(if bad == 0 then "PASS" else "FAIL", "STAMINA", "data.stamina",
+		#drops .. " rep drops, " .. #rises .. " rises, " .. bad .. " rise(s) in the middle of a set")
+end
+-- PREPLAY (18 Dec "tutorial starts before Play is pressed"): before PLAY (MenuPlayed) on a menu join, no tutorial line and
+-- no guide path are showing. Run right after join, before pressing PLAY.
+function D.PrePlay(opts)
+	local p = Players.LocalPlayer
+	if p:GetAttribute("MenuPlayed") == true then out("SKIP", "PREPLAY", "LocalPlayer", "PLAY already pressed (run it at join)") return end
+	if p:GetAttribute("AutoPlay") == true then out("SKIP", "PREPLAY", "LocalPlayer", "a brand-new player has no PLAY button (AutoPlay)") return end
+	local tut = p.PlayerGui:FindFirstChild("Tutorial")
+	local line = tut and tut:FindFirstChild("CoachLine", true)
+	local tutOn = tut ~= nil and tut.Enabled and line ~= nil and reallyVisible(line :: GuiObject)
+	local cam = Workspace.CurrentCamera
+	local path = cam and cam:FindFirstChild("GuidePath")
+	local arrows = 0
+	if path then for _, a in ipairs(path:GetChildren()) do if a.Name == "Arrow" and (a :: BasePart).Transparency < 0.99 then arrows += 1 end end end
+	out(if not tutOn and arrows == 0 then "PASS" else "FAIL", "PREPLAY", "PlayerGui.Tutorial",
+		"before PLAY: tutorial line " .. (if tutOn then "SHOWING" else "hidden") .. ", " .. arrows .. " guide arrows")
+end
+-- BOSSES (18 Dec "beaten bosses vanish / bosses not visible from afar"): every story boss is in workspace.NPCs and its body
+-- is drawn on this client at any distance (NpcCullingClient never hides a boss)
+function D.Bosses(opts)
+	local Story = require(ReplicatedStorage.Shared.Config.Story)
+	local npcs = Workspace:FindFirstChild("NPCs")
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	for _, b in ipairs(Story.Bullies) do
+		local m = npcs and npcs:FindFirstChild(b.id)
+		if not m then out("FAIL", "BOSSES", "workspace.NPCs." .. b.id, "missing on this client") continue end
+		local up = m:FindFirstChild("UpperTorso") or m:FindFirstChild("Torso")
+		local dist = if root then math.floor((m:GetPivot().Position - root.Position).Magnitude) else -1
+		out(if shown(up) then "PASS" else "FAIL", "BOSSES", m:GetFullName(),
+			"body " .. (if shown(up) then "drawn" else "HIDDEN") .. " at " .. dist .. " studs")
+		-- BOSSLABEL (18 Dec "even when i have growth spurt 1, it says locked but i press f and i can arm wrestle with him"):
+		-- his ARM WRESTLE prompt says "Locked ..." exactly when the server's rule (Story.NeedMet) says no; run at GS0 and GS1
+		local bp = m:FindFirstChild("BossPrompt", true)
+		local d = require(ReplicatedStorage.Shared.ClientData).Get()
+		if bp and bp:IsA("ProximityPrompt") and type(d) == "table" then
+			local open = Story.Beaten(d, b.id) or Story.NeedMet(d, b)
+			local saysLocked = string.sub(bp.ActionText, 1, 6) == "Locked"
+			out(if saysLocked ~= open then "PASS" else "FAIL", "BOSSLABEL", bp:GetFullName(),
+				"\"" .. bp.ActionText .. "\" while the server rule says " .. (if open then "OPEN" else "locked")
+					.. " (GS " .. tostring(d.growthSpurts) .. ")")
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- LIGHTING (16-17 Dec owner reports; run standing inside the main hall)
+function D.Lighting(_opts)
+	local Lighting = game:GetService("Lighting")
+	local inside = Lighting:GetAttribute("GymInside")
+	if inside == nil then out("SKIP", "GYMLIGHTS", "Lighting", "not inside a gym (stand in the main hall)") return end
+	local parts = { { "Gym", "StarterGym" }, { "ProGym" }, { "Town", "MembersGym" }, { "Town", "VipGym" } }
+	for _, path in ipairs(parts) do
+		local node = Workspace
+		for _, n in ipairs(path) do node = node and node:FindFirstChild(n) end
+		if not node then out("SKIP", "GYMLIGHTS", table.concat(path, "."), "not streamed in") continue end
+		local total, on = 0, 0
+		for _, d in ipairs(node:GetDescendants()) do
+			if d:IsA("Light") and not d:GetAttribute("AccentCut17Dec") and not d:GetAttribute("MergedInto")
+				and not (d.Parent and d.Parent.Parent and string.find(d.Parent.Parent.Name, "^FillLights")) then
+				total += 1
+				if d.Enabled then on += 1 end
+			end
+		end
+		if total == 0 then out("SKIP", "GYMLIGHTS", node:GetFullName(), "no lamps") continue end
+		out(if on / total >= 0.5 then "PASS" else "FAIL", "GYMLIGHTS", node:GetFullName(),
+			on .. "/" .. total .. " lamps on while inside " .. tostring(inside) .. " (min 50%)")
+	end
+	local a = Lighting.Ambient
+	local m = math.max(a.R, a.G, a.B)
+	out(if m >= 0.85 then "PASS" else "FAIL", "FILL", "Lighting.Ambient",
+		"fill " .. r2(m) .. " (min 0.85; was 0.69 on 16 Dec when far floors went dark), exposure " .. r2(Lighting.ExposureCompensation))
+end
+
+------------------------------------------------------------------------
+function D.Run(opts)
+	opts = opts or {}
+	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
+	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
+		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = D.Bosses, lighting = D.Lighting }
+	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu: run those with only = {...})
+	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting" }
+	for _, g in ipairs(order) do
+		local ok, err = pcall(groups[g], opts)
+		if not ok then out("FAIL", string.upper(g), "(doctor)", "the check itself errored: " .. tostring(err)) end
+	end
+	local quiet = opts.failsOnly
+	local shownLines = {}
+	for _, l in ipairs(lines) do if not quiet or string.sub(l, 1, 4) ~= "PASS" then table.insert(shownLines, l) end end
+	table.insert(shownLines, string.format("GymArcDoctorClient: %d PASS, %d FAIL, %d WARN, %d SKIP", counts.PASS, counts.FAIL, counts.WARN, counts.SKIP))
+	local text = table.concat(shownLines, "\n")
+	print(text)
+	return text, counts
+end
+return D

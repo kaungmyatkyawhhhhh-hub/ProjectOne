@@ -15,14 +15,15 @@ Rule: a new owner bug report gets a row here and a check that FAILS on it **befo
 | Prompts.Lock | "Locked" at GS1 but still playable (18 Dec) | server | written, not run |
 | UI.Overlap | screen packed; weight options on top of each other (18 Dec) | client | written, not run |
 | UI.Centre | nothing covers the middle 50% while lifting | client | written, not run |
-| Guide.Arrow | arrows overlap / point the wrong way (18 Dec) | client | written, not run |
+| Guide.Arrow | arrows overlap / point the wrong way; no arrows within 6 studs of the target (18 Dec; fixed v4387 + v4410) | client | written, not run |
+| Bosses.Label | Sam Sulky says "Locked · Growth Spurt 1" at GS1 but F starts the match (18 Dec; fixed v4410); run at GS0 and GS1 | client | written, not run |
 | Place.Health | instance count; backups inside the place | server | written, not run |
 | NPC.Roam | roaming toggle really stops walkers (v4426) | server | written, not run |
 | Lighting.GymLights | "the entire gym lighting never load" (16 Dec): GymLightsClient switched Pro's 89 lamps off while in Starter | client | written, not run (would FAIL before v4215) |
 | Lighting.Fill | "it only lights up the one near me" (17 Dec): lamps carried all the light, far ones dropped in Play | client | written, not run (fill 0.69 before v4378 = FAIL, 1.00 after) |
-| _todo_ | headless after using a machine (18 Dec) | client | to add |
-| _todo_ | trainer goes invisible (18 Dec) | client | to add |
-| _todo_ | chest doesn't grow after lots of chest training (18 Dec) | server+client | to add |
-| _todo_ | stamina refills during a heavy rep (18 Dec) | server | to add |
-| _todo_ | tutorial starts before Play is pressed (18 Dec) | client | to add |
-| _todo_ | beaten bosses vanish / bosses not visible from afar (18 Dec) | server | to add |
+| Headless | headless after using a machine (18 Dec) | client | written, not run |
+| Trainer | trainer goes invisible (18 Dec; cause: the 27 Oct tutorial hide, fixed v4410) | client | written, not run |
+| Chest | chest doesn't grow after lots of chest training (18 Dec): snapshot, server SetMuscle, +3% | server+client | written, not run |
+| Stamina | stamina refills during a heavy rep (18 Dec): no rise between two rep drops of a set | client (server data) | written, not run |
+| PrePlay | tutorial starts before Play is pressed (18 Dec; fixed v4376) | client | written, not run |
+| Bosses | beaten bosses vanish / bosses not visible from afar (18 Dec): every story boss drawn at any distance | client | written, not run |
