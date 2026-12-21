@@ -56,3 +56,16 @@ Code: `Roblox Playbook/Tools/GymArcDoctorClient.luau`, `GymArcDoctorBosses.luau`
 ## Re-run: lifting's PUSH meter fix (v4532, 19 Dec)
 - Existing player, TestPhoneSize 844x390, picker open: 4/4 PASS before reps, and 4/4 PASS with the meter showing (the Doctor run fired by a watcher the moment the meter appeared). Screenshot: meter + "CLICK!" left of the lifter, DONE and "0 Reps" clear. PC was PASS on v4530 and not re-run.
 - The Studio MCP connection dropped once mid-Play (new connection id 05e2ffc0…, same Studio process); Play was restarted from scratch.
+
+## 21 Dec: the last two rows, Trainer and Chest (saved v4534)
+
+| Row | Result | Evidence |
+|---|---|---|
+| Trainer | PASS | Fresh player, MoneyCoach 24/25 parts visible at 5 studs, before and after the bench. Planted fault (all parts hidden) FAILs 0/25. |
+| Chest | PASS | Admin SetMuscle proven. Chest 5M: UpperTorso width x1.139, depth x1.376 (twice). Control Calves 5M: x1.000 FAIL. Screenshots taken before and after. |
+
+- Calibration: on the bench the trainer was 0/25 visible. That is by design (owner chose MOCK C on 9 Dec: TrainerCameraFade hides your trainer while you lift and brings him back when you get off; he did come back). D.Trainer now SKIPs while OnMachine. Vault and Studio copies match.
+- `ServerStorage.Admin` is not in Edit; AdminService.Start makes it in Play. So the Chest check runs only in Play.
+- GS0 note: 5M EXP only brings the chest look to 0.25 (the Growth Spurt cap), and that is still a +38% depth swell.
+- Not run: growing the chest through real reps (the admin path was enough to prove the body side).
+

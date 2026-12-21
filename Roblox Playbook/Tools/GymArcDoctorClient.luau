@@ -605,6 +605,11 @@ function D.Headless(opts)
 end
 -- TRAINER (18 Dec "trainer goes invisible"): a trainer within 60 studs of the player shows at least half its body
 function D.Trainer(opts)
+	-- (21 Dec calibration) on a machine your trainer hides whole on purpose (owner chose MOCK C, 9 Dec: TrainerCameraFade)
+	if Players.LocalPlayer:GetAttribute("OnMachine") == true then
+		out("SKIP", "TRAINER", "workspace.LocalTrainers", "hidden while you lift, by design (MOCK C, 9 Dec); run again off the machine")
+		return
+	end
 	local f = Workspace:FindFirstChild("LocalTrainers")
 	local char = Players.LocalPlayer.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
