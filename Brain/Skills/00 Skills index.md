@@ -332,3 +332,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 
 - 2026-12-20: roblox-3d-model-from-sheet: lessons - measure limb meshes against their joints (buried shins), deformation fix recipe; Play-check modules via a temp Script, map-less SA for grey hands (owner: legs + forearms look weird). Vault copy only: re-upload the plugin skill.
 - 2026-12-19: verify-gymarc: new skill (Launch / Doctor / Drive / Evidence / Cleanup + feature map), written from the first GymArcDoctor verifier run (v4524).
+- 2026-12-22: roblox-3d-model-from-sheet: limb lesson (code reshaping of a body sculpt plateaus at 6-6.5; need a new sculpted source) + ApplyMesh TextureID gotcha.
