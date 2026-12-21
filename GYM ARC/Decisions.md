@@ -7101,3 +7101,16 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - Variants kept in ServerStorage.BodyVar_A2 / BodyVar_A3 (GS13, GS24). Live stays A (v4541 bodies). Saved v4544.
 - Shot lesson: the game's area lighting follows the local character. Park the camera character at (-25,5,-45), next to the test rigs, or the bodies render flat and unshaded.
 - Honest status: best = A at 6.5. Every reviewer names the same blockers: inflated/balloon delts+arms, joints that read as assembled pieces, chunky feet. Scaling parts in Studio does not fix those; the next real step is mesh work (crease depth/AO in the maps, blended joint ends).
+
+## 2026-12-21 Body mesh pass A4 + benchmark ceiling check (owner: "do anything until u reach 8/10", then "Mesh work next")
+- **A4** = A's round-8 meshes run through `Art/BodyAI/out/stock_grow_20dec/r21/mesh21.py`:
+  - normal-only band-pass crease sharpening (K 0.8, band S6-S22, faded near joints);
+  - elbow taper to 0.84 of the shared ring, knee taper to 0.92;
+  - upper-arm depth x0.9;
+  - feet x0.85 in Studio.
+  - Asset 103845405772900, rigs parked in ServerStorage.BodyStagesR15_A4_21Dec (GS13-16, 24-25).
+- **Scores (fixed prompt, ChatGPT "Instant" mode, same session):** A4 5.5, A (control) 6. No gain; 0.5 steps are inside the scorer's noise. Earlier A scores (6.5 x2) ran in another model mode. Note the mode with every score from now on.
+- **Ceiling check:** Silver's Gym's own in-game bodies (our captures b1_14, b2_5, b2_12; sheet_SILVERS.jpg) scored **7.8** with the same prompt and scorer. It names the same faults it names for us (bulbous delts/arms, muscles like attached pieces). So 8/10 under this prompt sits above the owner's benchmark. Our gap to the benchmark is ~1.8 (6 vs 7.8).
+- **Gotcha:** `ApplyMesh` from an Open Cloud glb copies the glb's TextureID, which hides classic Shirt/Pants (grey tank). Always set `TextureID = ""` after ApplyMesh (apply8 did; my first A4 build didn't).
+- **Not shipped.** Live stays A (v4541 bodies). Saved v4547.
+- **Next, if wanted:** aim at the benchmark (7.8) rather than 8 under this prompt; or change the target prompt with the owner. Clay mesh tweaks on round 8 have plateaued at 5.5-6.5.

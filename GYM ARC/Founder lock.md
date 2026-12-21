@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs mesh pass A4 (temp test rigs in Play, screenshot-only) | Since: 2026-12-21 09:46 UTC | Heartbeat: 2026-12-21 09:46 UTC | Status: DONE (v4547 saved; live bodies unchanged = A)
 Holder: body-limbs 8/10 loop (owner: 'do anything until u reach 8/10'): body variants on A, temp test rigs in Play, fixed blind protocol; screenshot-only Play, temp data | Since: 2026-12-21 09:24 UTC | Heartbeat: 2026-12-21 09:31 UTC | Status: DONE (v4544 saved; live bodies unchanged = A; ChatGPT limit hit)
 Holder: body-limbs 8/10 hour: candidates A (R8 legs re-proportioned) + B (round 15 softened) vs round 5, temp test rigs in Play, fixed blind scoring protocol, Doctor body checks; screenshot-only Play, temp data, ~45 min | Since: 2026-12-21 08:55 UTC | Heartbeat: 2026-12-21 09:08 UTC | Status: DONE (lock free, go) saved v4541: A (R8 re-proportioned) live in GS13-16 + GS24-25; Play stopped, test rigs gone
 Holder: body-limbs StageBodyClient NPC-loop 'Script timeout' (NPCs stay stock): Doctor NPCSTAGE FAIL->fix->PASS; screenshot-only Play, temp data, ~30 min | Since: 2026-12-21 06:43 UTC | Heartbeat: 2026-12-21 06:48 UTC | Status: DONE (lock free, go) saved v4537: StageBodyClient updates each body in a guarded thread (a Script timeout can no longer kill the NPC loop); Doctor NPCSTAGE 21/21 PASS in Play incl. 7 NPCs added under load; Play stopped, test rigs gone
