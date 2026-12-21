@@ -894,14 +894,65 @@ function D.Preview(opts)
 end
 
 ------------------------------------------------------------------------
+-- (21 Dec, body-limbs) NPCSTAGE: every NPC with a look (MuscleG) wears its stage body. StageBodyClient's NPC loop died on a
+-- "Script timeout" (v4536 Play) and every NPC stayed the plain stock body. PASS = the UpperTorso mesh is a BodyStagesR15 mesh
+-- within one mesh tier of the stage its look asks for; SKIP = the look asks for a stage whose mesh is the stock one (<= GS2)
+------------------------------------------------------------------------
+local function npcHolders(): { Instance }
+	local town = Workspace:FindFirstChild("Town")
+	local list = { Workspace:FindFirstChild("NPCs"), Workspace:FindFirstChild("LocalTrainers"), Workspace:FindFirstChild("HallStatues"),
+		town and town:FindFirstChild("Runway") and town.Runway:FindFirstChild("JudgesTable"), town and town:FindFirstChild("PumpShop") }
+	local out_ = {}
+	for _, f in pairs(list) do if f then table.insert(out_, f) end end
+	return out_
+end
+local function wantStage(m: Model): number?
+	local ok, MuscleRig = pcall(require, ReplicatedStorage.Shared.MuscleRig)
+	local okC, Muscles = pcall(require, ReplicatedStorage.Shared.Config.Muscles)
+	if not (ok and okC and Muscles.LookCurve) then return nil end
+	local looks = MuscleRig.Decode(m:GetAttribute("MuscleG"))
+	local sum, n = 0, 0
+	for _, v in pairs(looks) do sum += math.clamp(v, 0, 1) n += 1 end
+	if n == 0 then return nil end
+	local pts = Muscles.LookCurve
+	local look = math.clamp(sum / n, pts[1][2], pts[#pts][2])
+	for i = 2, #pts do
+		local a, b = pts[i - 1], pts[i]
+		if look <= b[2] then return a[1] + (b[1] - a[1]) * (look - a[2]) / math.max(b[2] - a[2], 1e-6) end
+	end
+	return pts[#pts][1]
+end
+function D.NpcStage(_opts)
+	local stages = meshStages()
+	for _, f in ipairs(npcHolders()) do
+		for _, m in ipairs(f:GetChildren()) do
+			if not (m:IsA("Model") and m:GetAttribute("MuscleG") and m:FindFirstChildOfClass("Humanoid")) then continue end
+			local ut = m:FindFirstChild("UpperTorso")
+			if not (ut and ut:IsA("MeshPart")) then continue end
+			local want = wantStage(m)
+			if not want then out("SKIP", "NPCSTAGE", m:GetFullName(), "look unreadable") continue end
+			local g = math.floor(want + 0.5)
+			local got = stages[ut.MeshId]
+			if got and math.abs(tierOf(got) - tierOf(g)) <= 1 then
+				out("PASS", "NPCSTAGE", m:GetFullName(), "wants GS" .. g .. ", wears GS" .. got)
+			elseif g <= 2 then
+				out("SKIP", "NPCSTAGE", m:GetFullName(), "wants GS" .. g .. " (stock mesh)")
+			else
+				out("FAIL", "NPCSTAGE", m:GetFullName(), "wants GS" .. g .. ", wears " .. (if got then "GS" .. got else "the plain stock body") .. " (StageBodyClient did not dress it)")
+			end
+		end
+	end
+end
+
+------------------------------------------------------------------------
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
 		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
-		offline = D.Offline, reveal = D.Reveal, preview = D.Preview }
+		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll: run those with only = {...})
-	local order = opts.only or { "bodies", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
+	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do
 		local ok, err = pcall(groups[g], opts)
 		if not ok then out("FAIL", string.upper(g), "(doctor)", "the check itself errored: " .. tostring(err)) end
