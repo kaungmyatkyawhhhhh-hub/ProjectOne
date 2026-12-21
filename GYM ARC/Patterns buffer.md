@@ -66,3 +66,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | saved before the blind verdict came back, and it was lower. Wait for the rating, then save.
 - 22 Dec | body-limbs | rated single stages, never the line of stages side by side: arms shorten and shoulders narrow mid-game. Check a proportion table (legs %, shoulders/height, hand height) across all stages.
 - 22 Dec | body-limbs | sent blind raters to a sheet whose build had failed; check the file exists before asking for a rating.
+- 22 Dec | body-limbs | marching cubes: a cut plane landing exactly on a grid row leaves the end cap open. Offset the grid padding (2.37 cells, not 2) and run the closed-mesh check before upload.
+- 22 Dec | body-limbs | built a whole ladder before opening the owner's reference frames; the style note arrived mid-task and the build was redone. Open the reference sheets first for any body work.

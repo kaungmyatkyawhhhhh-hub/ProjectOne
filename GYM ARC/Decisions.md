@@ -7234,3 +7234,14 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Faults both name, in order:** (1) calves swollen on wedge feet, little ankle, GS18-25; (2) GS0 -> 6 is one big jump, then GS6-15 barely differ; (3) thighs flare wider than the waist GS20-25, no quad shape in black shorts; (4) upper back lumpy at GS20-25, nearly blank GS6-18; (5) torn-looking tank neckline GS6-18, small hem nick GS6.
 - **Not tested:** uneven training (each part wears its own muscle's stage; the curve makes neighbours match better, but no mixed body was viewed), real machine lifts, old-player saves.
 - **Rollback:** `ServerStorage.BodyStagesR15_R26_v4582`, `..._Live22Dec_v4579`.
+
+## 2026-12-22 Rounds 30-32: bodies rebuilt from separate muscle masses, stages 0-25 (v4593, saved, not published)
+- **Owner:** "Fix both" (swollen calves + the stage 0 to 6 jump); mid-task: "they should look like silver's gym muscles btw. the one from 220 reference images from silvers gym"; "Auto pilot ON."
+- **Jump, cause:** GS1-5 were exact copies of GS0, then the full sculpt appeared at GS6. Now **8 definition steps**: a GS1-2, b 3-5, c 6-8, d 9-12, e 13-16, f 17-19, g 20-22, h 23-25. Every muscle starts sunk in the body and pushes out as its step rises.
+- **Style, read from the 220-frame sheets:** full clean masses pressed together, thin creases, slab pecs, brick abs, trap diamond, wide lats. Own anatomy, proportions and meshes. New torso with proper clothing UVs, which also fixed the torn tank neckline. Slimmer calves, a real ankle, new feet.
+- **Files:** `Art/BodyAI/out/stock_grow_20dec/r32/` (mass30.py = muscle list, pieces30.py, dec30.py, ao30.py, finish30.py, lad.sh). One glb with all steps, asset 77902381519566. Studio builder `ServerStorage.ClaudeTools.BodyMassBuilder`. Tested set `ServerStorage.BodyStagesR15_M32`. About 11.2k tris a body, closed meshes, FLAGGED {}.
+- **Play:** 1,300 checks ran, 0 fails (52 bodies, 5'0" + 6'6"). Only shrink: forearm width 0.815 -> 0.780 at GS1 (stock arm to new arm).
+- **Blind ratings, two fresh Claudes each round, order swapped:** M30 6.4 / 6.4 vs v4588 4.9 / 4.8. M31 6.1 / 6.2 vs M30 5.6 / 5.9 (not saved, folded into M32). **M32 6.9 / 6.3 vs M30 6.3 / 5.7.** Closeness to the reference style: M32 6.5 and 5, M30 6.5 and 6, so M32 is the better body but not closer to the reference. **Not 8/10 yet.**
+- **Faults both M32 raters name:** plain mitten hands and forearm ends; black shorts hide all thigh shape; lower back reads as wrinkled cloth GS15-25; waist thickens GS21-25; pecs are two flat pillows; GS1 and GS3 look nearly the same, and the arm shape changes from GS0 to GS1.
+- **Not tested:** real machine lifts, old-player saves, phone FPS. Uneven training (big arms / small legs and the reverse) and bent elbow + knee were viewed on M30 only.
+- **Rollback:** `ServerStorage.BodyStagesR15_M30` (v4590), `..._P28` (v4588).
