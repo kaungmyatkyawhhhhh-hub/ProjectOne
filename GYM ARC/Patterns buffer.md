@@ -50,3 +50,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 19 Dec | lifting | a fallback that 'steps left until clear' walked the meter onto the lifter on the a06: every fallback needs a bound (never past the lifter's edge) and a give-up path.
 - 21 Dec (gui-modern): `git add <my files>` + commit also took another session's file that was already staged (body-limbs' Decisions entry). Run `git diff --cached --stat` BEFORE committing, or commit with `git commit <paths>` so only the named files go in.
 - 21 Dec | body-limbs | grew stock boxes by girth again (round 7 already scored this idea 6.7); a known-failed premise re-tested costs a full Play + review loop | before a new body round, read the last round's review blockers and change the premise, not the numbers
+- 21 Dec (body-limbs): a part-level win (one arm A/B 7 vs 5.5) did not hold for the whole body (5 vs 6.5): run the cheap premise test on the FULL body silhouette, not one part.
