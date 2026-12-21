@@ -58,3 +58,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | ran the mesh-round Play without a Founder lock line (the earlier push line was already DONE). Take a fresh WORKING line for every new Play round, even inside one conversation.
 - 22 Dec | body-limbs | ApplyMesh from an Open Cloud glb import copies the glb texture into TextureID: the shorts drew grey. Clear TextureID right after ApplyMesh.
 - 22 Dec | body-limbs | a PreloadAsync Failure on shirt/head ids in Edit is not proof Studio lost auth (it said Failure again after the restart, yet Play drew fine). Judge by a Play shot.
+- 22 Dec | body-limbs | procedural ring limbs normalised per ring to width/depth flatten the muscle bumps into tubes (6.0). Don't control extents per ring if the bumps carry the anatomy; drive the silhouette from a sculpt, not a profile.
