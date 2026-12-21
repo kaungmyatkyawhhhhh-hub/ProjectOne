@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs R16b score (temp test rigs in Play, screenshot-only) | Status: DONE (nothing saved; Studio still cannot fetch assets, live = v4566)
 Holder: body-limbs mesh round 16 (R16/R16b limb meshes, temp test rigs in Play, screenshot-only) | Since: 2026-12-21 17:59 UTC | Heartbeat: 2026-12-21 17:59 UTC | Status: DONE (nothing saved; live = v4566; R16 tied 6.5, R16b not scored: Studio lost sign-in)
 Holder: body-limbs 8/10 push (baseline + blocker fixes; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 17:30 UTC | Heartbeat: 2026-12-21 17:44 UTC | Status: DONE (v4566 saved, shipped G1 GS24-25 proportions + G2 GS14-23 smooth band)
 Holder: body-limbs F9 (GS6-12 rebuilt as one family from stock GS5 into GS13; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 17:03 UTC | Heartbeat: 2026-12-21 17:18 UTC | Status: DONE (v4562 saved, shipped F9b GS6-12 = A8 meshes lerped stock->GS13; F9 R5-mesh version lost the A/B, not shipped)
