@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs calves + ankles round 25 (temp test rigs in Play, screenshot-only) | Status: DONE (v4579 saved, shipped R25 shins + feet GS6-25)
 Holder: body-limbs paintover round 24 (temp test rigs in Play, screenshot-only) | Status: DONE (R24 5.5 < live, not shipped; live = v4566, nothing saved)
 Holder: body-limbs sculpt round 23 (temp test rigs in Play, screenshot-only) | Status: DONE (R23 6.0, R23b not better; live = v4566, nothing saved)
 Holder: body-limbs R16b score retry (temp test rigs in Play, screenshot-only) | Status: DONE (R16b 6.0 < live 6.5, not shipped; live = v4566, nothing saved)

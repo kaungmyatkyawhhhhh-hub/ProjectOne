@@ -60,3 +60,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | a PreloadAsync Failure on shirt/head ids in Edit is not proof Studio lost auth (it said Failure again after the restart, yet Play drew fine). Judge by a Play shot.
 - 22 Dec | body-limbs | procedural ring limbs normalised per ring to width/depth flatten the muscle bumps into tubes (6.0). Don't control extents per ring if the bumps carry the anatomy; drive the silhouette from a sculpt, not a profile.
 - 22 Dec | body-limbs | ChatGPT temporary chat refuses image generation: make art in a regular chat; keep temporary chats for blind ratings only.
+- 22 Dec | body-limbs | R23/R24 went in with inner/outer swapped: glb +X = INNER side of a Right part (import turns 180 deg about Y). Check a known one-sided feature with EditableMesh before fitting.
+- 22 Dec | body-limbs | five limb rounds reshaped meshes without rendering them close up; one offline close-up showed torn spikes at once. Preview old vs new offline at big size BEFORE any upload.
