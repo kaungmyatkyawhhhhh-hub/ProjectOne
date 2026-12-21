@@ -7094,3 +7094,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
   - Height is the same across stages at a given height setting. UpperTorso width grows across A's band edges (GS12 2.12 < GS13 2.19, GS16 2.22 < GS17 2.26, GS23 2.14 < GS24 2.31 at 5'0").
   - Round 5 stays in `ServerStorage.BodyStagesR15_R5_Live19Dec` for rollback.
 - **Not done:** the dark triangle on the shorts was round 15's LowerTorso UV. A uses round 8 meshes and none of the A shots show it. B (rejected) still has it. The GS23 6'6" HEAD fail is a round 5 rig and is open.
+
+## 2026-12-21 Body 8/10 loop, round A2/A3 (owner: "do anything until u reach 8/10")
+- A2 = A with arms x0.88/0.92 XZ, hands x1.12, feet x0.85: fixed-protocol chat 1 = 5.5 (A = 6.5). Reviewer: "oversized hands", inflated delts/arms/calves, joint seams. Dropped (screening rule: a first chat 1+ below the best is not given a second chat).
+- A3 = A with arms x0.9/0.94, hands stock, feet x0.85, thighs x0.92, calves x0.9: shot in Play (play/score21/sheet_A3.jpg) but NOT scored, because ChatGPT hit its usage limit. Score it first when the limit resets.
+- Variants kept in ServerStorage.BodyVar_A2 / BodyVar_A3 (GS13, GS24). Live stays A (v4541 bodies). Saved v4544.
+- Shot lesson: the game's area lighting follows the local character. Park the camera character at (-25,5,-45), next to the test rigs, or the bodies render flat and unshaded.
+- Honest status: best = A at 6.5. Every reviewer names the same blockers: inflated/balloon delts+arms, joints that read as assembled pieces, chunky feet. Scaling parts in Studio does not fix those; the next real step is mesh work (crease depth/AO in the maps, blended joint ends).
