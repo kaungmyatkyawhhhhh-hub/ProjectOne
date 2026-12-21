@@ -7123,3 +7123,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Shipped:** ReplicatedStorage.BodyStagesR15 GS24-25 = A6w (also in ServerStorage.BodyStagesR15_A6_21Dec). GS13-16 stay A. Rollback: BodyStagesR15_A8_21Dec (A) / BodyStagesR15_R5_Live19Dec (round 5). Saved v4550.
 - **Lesson:** the Doctor/width read right after spawn is mid-build (heights 60.1 vs 63.9); wait ~45 s and re-read before judging.
 - **Gap left to the benchmark (7.8 vs 6.5):** every chat names inflated/balloon arms + calves, segment seams at shoulder/elbow/ankle, and chunky feet. Next real step: a new end-game sculpt aimed at those (slimmer forearms/calves, joint caps that overlap), not more scaling.
+
+## 2026-12-21 Shipped A7s end-game limbs (v4553)
+- Every chat named balloon arms/calves + chunky feet. A7s = A6w with X/Z of UpperArm x0.88, LowerArm x0.90, LowerLeg x0.88, Foot x0.85 (sizes, attachments, Motor6D C0/C1 scaled; shoulder pulled in 70% of the width lost; parts re-seated from the motors). Studio-only, no new mesh. Head, hands, torso, thighs unchanged.
+- **Scores (fixed prompt, ChatGPT temporary chat, all Medium mode):** A6w 5.5; **A7s 6.3, 6.5**; A7b (stronger: 0.80/0.82/0.80/0.80) 5.5 -> too thin reads worse, dropped. (Earlier A6w 6.5 was Instant mode; the ChatGPT mode picker didn't stick on Instant, so compare within one mode only.)
+- **Doctor (Play, DR rigs GS12/13/16/17/23/24/25 at 60 + 78 in):** 125/126, only the old GS23 78in HEAD. Chest width still grows at the band edge (GS23 2.14 -> GS24 2.30 -> GS25 2.34 at 60in); upper arms still overlap the torso (no gap).
+- **Note:** StageBodyClient adds a per-muscle swell on limbs (`part.Size = src.Size * k * (1 + sw)`, about +14% X/Z on limbs at GS24), so the rig is not the final size; it is the swell that makes the balloons. Lever for later: cap limb swell at end-game.
+- Rollback: ServerStorage.BodyStagesR15_A6_21Dec (A6w). A7s parked in BodyStagesR15_A7_21Dec. Gap to Silver's 7.8 remains (about 1.3-1.5): remaining blockers = seams at shoulder/elbow, flat back definition, forearms.
