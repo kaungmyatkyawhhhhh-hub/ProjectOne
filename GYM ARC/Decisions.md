@@ -7114,3 +7114,12 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Gotcha:** `ApplyMesh` from an Open Cloud glb copies the glb's TextureID, which hides classic Shirt/Pants (grey tank). Always set `TextureID = ""` after ApplyMesh (apply8 did; my first A4 build didn't).
 - **Not shipped.** Live stays A (v4541 bodies). Saved v4547.
 - **Next, if wanted:** aim at the benchmark (7.8) rather than 8 under this prompt; or change the target prompt with the owner. Clay mesh tweaks on round 8 have plateaued at 5.5-6.5.
+
+## 2026-12-21 Target = Silver's Gym 7.8; shipped A6w end-game (v4550)
+- **Owner:** "Target Silver's 7.8". The benchmark scores 7.8 on the fixed prompt; we were at 6 (A, ChatGPT Instant mode).
+- **A5** (groove-only deepening: `r21/mesh22.py` KN 1.8 / KP 0.3, push capped -0.05/+0.02 studs, tapers before sharpening; asset 110785763999447; parked BodyStagesR15_A5_21Dec): 5.5. Mesh-surface passes (A4, A5) don't move this scorer.
+- **A6 / A6w:** the reviewer said the mid-game silhouette was better than end-game ("stubby": round thighs, wide calves). A had shortened round 8's GS24-25 legs x0.799 to copy round 5's short top-stage legs. A6 = round 8's native GS24/GS25 rigs (BodyStagesR15_R8_20Dec): **6.5, 6.5**. At 60in its chest was 2.09 < GS23 2.14 (spurt would look smaller), so A6w widens X/Z x1.10 (GS24) / x1.11 (GS25). Parts, positions, Motor6D C0/C1 and attachments are scaled; head, hands and feet keep their size. Settled widths at 60in: GS17 2.26, GS23 2.14, GS24 2.30, GS25 2.34; height equal across stages. A6w: **6.5** (1 chat; ChatGPT then logged out, so no second chat).
+- **Doctor (Play, DR rigs GS12/13/16/17/23/24/25 at 60 + 78 in):** 125/126; only FAIL = the old GS23 78in HEAD (round 5 rig, untouched).
+- **Shipped:** ReplicatedStorage.BodyStagesR15 GS24-25 = A6w (also in ServerStorage.BodyStagesR15_A6_21Dec). GS13-16 stay A. Rollback: BodyStagesR15_A8_21Dec (A) / BodyStagesR15_R5_Live19Dec (round 5). Saved v4550.
+- **Lesson:** the Doctor/width read right after spawn is mid-build (heights 60.1 vs 63.9); wait ~45 s and re-read before judging.
+- **Gap left to the benchmark (7.8 vs 6.5):** every chat names inflated/balloon arms + calves, segment seams at shoulder/elbow/ankle, and chunky feet. Next real step: a new end-game sculpt aimed at those (slimmer forearms/calves, joint caps that overlap), not more scaling.
