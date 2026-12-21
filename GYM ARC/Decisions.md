@@ -7145,3 +7145,13 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Review (ChatGPT temporary chats, Medium):** 5-stage ladder GS13/17/20/23/25 at 66in. Alone: old 6.5, new 6.5. Side by side, both orders: **new 8 vs old 6.5** (A first and B first), "smoother, more believable growth". The fixed stock/GS13/GS24 sheet can't see this change (no stage from 17-23 in it).
 - Parked: ServerStorage.BodyStagesR15_F8_21Dec (GS17-23). Rollback: BodyStagesR15_R5_Live19Dec (GS17-23 round 5).
 - **Still open:** GS12 (round 5) -> GS13 (A8) arms drop 1.26 -> 0.68 at 60in (live since v4541). The same fix for GS6-12 (lerp the stock/early rigs into the A family) is the next step. Remaining reviewer blockers: balloon arms/calves, segment seams, chunky feet.
+
+## 2026-12-21 GS6-12 rebuilt as one body family from stock into GS13 (F9b, v4562)
+- **Owner:** "Fix GS6-12 next". The problem: GS6-12 were round 5 meshes. At 60in the upper arm went GS5 0.70 -> GS12 1.26 -> GS13 0.68 (balloon arms, then a big shrink at GS13; live since v4541).
+- **F9b:** GS6-12 = the GS13 (A8) meshes. Every part and Bare size, attachment, Motor6D C0/C1 position and Height are lerped from the stock GS5 rig (what GS5 shows on screen) to GS13 at t = (gs-5)/8. The client adds up to +6% width inside each mesh tier (swellOf frac x 0.06, resets at GS6/9/13), which made 4-5% dips at every tier start, so each rig's X/Z is pre-divided by that factor. On screen every stage now steps evenly.
+- **Play check (temp rigs, screenshots only):** Doctor **108/108** on 27 bodies (GS4-14 at 60 + 78in + the 66in ladder). Growth at 60in, chest/upper arm/upper leg: GS5 1.97/0.70/0.70, GS9 2.09/0.69/0.74, GS12 2.17/0.68/0.76, GS13 2.19/0.68/0.77. Nothing shrinks except the forearm box (0.86 -> 0.72 over 8 stages, about 2% a stage: the stock Blocky box narrowing into the A8 tapered forearm).
+- **Review (ChatGPT temporary chats, Medium), 5-stage ladder GS5/7/9/11/13 at 66in, side by side:**
+  - F9 (round 5 meshes squeezed to the new sizes) **lost** to old in both orders: 5.5 vs 7.5 and 6 vs 7.5 ("cramped legs, big calves, disconnected muscles"). Not shipped.
+  - F9b (A8 meshes) **won** in both orders: **8 vs 6** and **8 vs 5.5** ("more natural muscle shapes, smoother transitions, believable gradual growth").
+- Parked: ServerStorage.BodyStagesR15_F9b_21Dec (GS6-12). Rollback: BodyStagesR15_R5_GS6_12_21Dec (round 5 GS6-12).
+- **Still open:** stage meshes now only change at GS13, 20 and 24 (GS6-19 share the A8 shape). Tank strap lines show at GS7/9 shoulders (shirt template on the slimmer A8 torso), which is minor. Remaining reviewer blockers: segment seams, chunky feet.
