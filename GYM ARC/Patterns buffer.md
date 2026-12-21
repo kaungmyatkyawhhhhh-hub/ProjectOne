@@ -55,3 +55,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 21 Dec | body-limbs | the same sheet scores +-0.5 between temporary chats (A6w 5.5 vs 6.5; an unchanged body 6.3 vs 6.5): never ship on a single-chat gain under 1 point.
 - 21 Dec | body-limbs | squeezing old-tier meshes (round 5) to new sizes lost the A/B (5.5 vs 7.5): a size-only fix keeps the old shape's flaws. Lerp sizes on the target family's own mesh (A8), and pre-divide the client's in-tier swell (frac x 0.06) or every tier start dips 4-5%.
 - 22 Dec | body-limbs | after any size change to an anchor stage (GS24), rebuild the band that lerps into it and re-run the growth table. G1 slimmed GS24 and the old F8 band then shrank 1-3% at GS17/20/24 from the client's in-tier swell. Pre-divide by it on every per-stage rig.
+- 22 Dec | body-limbs | ran the mesh-round Play without a Founder lock line (the earlier push line was already DONE). Take a fresh WORKING line for every new Play round, even inside one conversation.
+- 22 Dec | body-limbs | ApplyMesh from an Open Cloud glb import copies the glb texture into TextureID: the shorts drew grey. Clear TextureID right after ApplyMesh.
