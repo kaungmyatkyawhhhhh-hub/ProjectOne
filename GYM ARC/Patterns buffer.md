@@ -57,3 +57,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | after any size change to an anchor stage (GS24), rebuild the band that lerps into it and re-run the growth table. G1 slimmed GS24 and the old F8 band then shrank 1-3% at GS17/20/24 from the client's in-tier swell. Pre-divide by it on every per-stage rig.
 - 22 Dec | body-limbs | ran the mesh-round Play without a Founder lock line (the earlier push line was already DONE). Take a fresh WORKING line for every new Play round, even inside one conversation.
 - 22 Dec | body-limbs | ApplyMesh from an Open Cloud glb import copies the glb texture into TextureID: the shorts drew grey. Clear TextureID right after ApplyMesh.
+- 22 Dec | body-limbs | a PreloadAsync Failure on shirt/head ids in Edit is not proof Studio lost auth (it said Failure again after the restart, yet Play drew fine). Judge by a Play shot.
