@@ -7208,3 +7208,19 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Worst faults left:** shorts/thighs balloon wider than the waist; upper arm ends in a flat torn cut (seam above the elbow); slab under the chin (tank/neck collar); no wrist, wedge hands; calves flare a bit sharply under the shorts.
 - **Rollback:** `ServerStorage.BodyStagesR15_Live22Dec_v4566`.
 - **CORRECTION to R23 + R24:** both were fitted with inner and outer sides swapped. Studio's glb import turns 180 deg about Y, so glb +X is the INNER side of a Right part; both scripts put the outer side there. Their scores (6.0, 5.5) are not a fair test of those sculpts.
+
+## 2026-12-22 Rounds 26 + 27: arms, thighs, fists, chin slab, crease shading (v4582 = R26 saved; R27 not saved)
+- **Owner:** "Do thighs + arms"; "something is sticking out" (slab under the chin); model from the turnaround + exploded references; "dont u think proportions look weird at between stages 25 and 0" (yes, see below).
+- **R26** (`r26/sculpt26.py`, asset 88489186346879, saved v4582): each muscle its own volume placed from ref_arm_exploded_v1 / arm sheets v7-v8 / r24_limbs_sheet, one field shoulder to wrist, cut at the elbow, so no seam. New fist inside the stock hand's box (bar at the hand centre and held items both sit in the fist). Chin slab = leftover jaw on the GS20-25 chest mesh, removed. Bend test (elbow 95, knee 60) and bar test look right in Play.
+- **R26 rating:** author 6 (R25 5), but a blind fresh Claude gave **R26 4.6 vs R25 5.2** ("pinched balloon segments ending in boxing-glove fists"; better thighs). It was saved before that verdict arrived.
+- **R27** (`r27/`, asset 99694508728687, full body in one glb): fuller elbow, fists 20% smaller, crisper splits, crease shadow baked into vertex colour (AO + muscle borders from the sculpt field) on skin, tank and shorts. Seen once in Play: chest, abs, delts, biceps clearly readable. **Not rated and not saved:** Studio lost its sign-in, then closed. 11,846 / 11,822 tris.
+- **Doctor hole (mine):** the ad-hoc limb SPIKE check looked for Motor6D; these bodies use AnimationConstraint, so it ran 0 times. Every "168/168" from this session covered head, feet and waist only. Fixed version uses the RigAttachments and adds a joint-gap check; it has not run yet. GS6 also measured ~4% smaller than GS5 in the last run (arm, thigh, calf): recheck.
+- **Proportions, measured sole to neck (owner is right):**
+  | | GS0 | GS13 | GS24 | target |
+  |---|---|---|---|---|
+  | legs | 55% | 58% | 49% | 55 -> 54 -> 52 |
+  | shoulder width / height | 0.81 | **0.69** | 0.81 | 0.81 -> 0.84 -> 0.90 |
+  | hand bottom above the sole | 41% | **51%** | 42% | 41 -> 43 -> 44 |
+  | upper arm width at 60in | 0.70 (GS5) | **0.68** | 0.99 | grows every stage |
+  Cause: GS13 and GS24 are two sculpts whose legs were rescaled separately (x1.353 / x0.799, 21 Dec) and every other stage is a blend of them.
+- **Next:** rebuild GS6-25 on one proportion curve from the stock body (leg, arm and shoulder lengths first, then widths), on the R27 meshes. Rollbacks in ServerStorage: BodyStagesR15_Live22Dec_v4579 (R25), ..._v4566.

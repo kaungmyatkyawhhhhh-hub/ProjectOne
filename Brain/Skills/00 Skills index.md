@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: robux-revenue-sim v2 (checked against GYM ARC's real month, daily payer numbers, honest ranges, `--goal`); debate-kids-sim v2 (new `scripts/debate_sim.py`: soft objections, check against real player counts, ranges); impatient-kid-sim (calibrate to real 5-minute retention, no "100% stay" goal). The two kid sims are plugins: the owner must re-upload them.
 - 2026-12-19: roblox-3d-model-from-sheet - runtime skinned body on R15 (bones under the MeshPart, DataModel-content bake for the memory budget).
 - 2026-12-19: roblox-3d-model-from-sheet - multi-view image-to-3D (ChatGPT turnaround + Hunyuan3D-2mv, low-RAM loader); clean sculpt did not lift the in-game score, the game mesh is the limit.
 - 2026-12-19: roblox-3d-model-from-sheet - shell bodies: smooth positions before cuts (never V-I), start outside the stock part, joint skirts, stat-border creases, 200k Source limit; packer tuning plateaus ~5.5.
@@ -334,3 +335,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-19: verify-gymarc: new skill (Launch / Doctor / Drive / Evidence / Cleanup + feature map), written from the first GymArcDoctor verifier run (v4524).
 - 2026-12-22: roblox-3d-model-from-sheet: limb lesson (code reshaping of a body sculpt plateaus at 6-6.5; need a new sculpted source) + ApplyMesh TextureID gotcha.
 - 2026-12-22: roblox-3d-model-from-sheet: round 25 lessons (close-up render first, import axes, world-stud sculpt, paired joints, Claude rates).
+- 2026-12-22: roblox-3d-model-from-sheet: rounds 26-27 (one-field limbs, vertex-colour crease shading, ladder proportion table).

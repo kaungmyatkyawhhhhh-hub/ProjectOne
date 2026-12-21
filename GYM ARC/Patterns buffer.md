@@ -62,3 +62,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | ChatGPT temporary chat refuses image generation: make art in a regular chat; keep temporary chats for blind ratings only.
 - 22 Dec | body-limbs | R23/R24 went in with inner/outer swapped: glb +X = INNER side of a Right part (import turns 180 deg about Y). Check a known one-sided feature with EditableMesh before fitting.
 - 22 Dec | body-limbs | five limb rounds reshaped meshes without rendering them close up; one offline close-up showed torn spikes at once. Preview old vs new offline at big size BEFORE any upload.
+- 22 Dec | body-limbs | a check that finds nothing to check still "passes": the SPIKE test ran 0 times all session (Motor6D vs AnimationConstraint). Always print how many checks actually ran.
+- 22 Dec | body-limbs | saved before the blind verdict came back, and it was lower. Wait for the rating, then save.
+- 22 Dec | body-limbs | rated single stages, never the line of stages side by side: arms shorten and shoulders narrow mid-game. Check a proportion table (legs %, shoulders/height, hand height) across all stages.
