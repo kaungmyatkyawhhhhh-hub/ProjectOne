@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: body-limbs 8/10 push (baseline + blocker fixes; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 17:30 UTC | Heartbeat: 2026-12-21 17:44 UTC | Status: DONE (v4566 saved, shipped G1 GS24-25 proportions + G2 GS14-23 smooth band)
 Holder: body-limbs F9 (GS6-12 rebuilt as one family from stock GS5 into GS13; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 17:03 UTC | Heartbeat: 2026-12-21 17:18 UTC | Status: DONE (v4562 saved, shipped F9b GS6-12 = A8 meshes lerped stock->GS13; F9 R5-mesh version lost the A/B, not shipped)
 Holder: body-limbs F8 (GS17-23 rebuilt as the round-8 family; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 13:08 UTC | Heartbeat: 2026-12-21 13:08 UTC | Status: DONE (v4558 saved, shipped F8 GS17-23 + edge widen GS20-21/24-25)
 Holder: body-limbs A7s (end-game GS24-25 slimmer arms/calves/feet; temp test rigs in Play, screenshot-only) | Since: 2026-12-21 12:29 UTC | Heartbeat: 2026-12-21 12:29 UTC | Status: DONE (v4553 saved, shipped A7s GS24-25)
