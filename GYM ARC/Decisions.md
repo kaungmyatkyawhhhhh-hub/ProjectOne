@@ -7224,3 +7224,13 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
   | upper arm width at 60in | 0.70 (GS5) | **0.68** | 0.99 | grows every stage |
   Cause: GS13 and GS24 are two sculpts whose legs were rescaled separately (x1.353 / x0.799, 21 Dec) and every other stage is a blend of them.
 - **Next:** rebuild GS6-25 on one proportion curve from the stock body (leg, arm and shoulder lengths first, then widths), on the R27 meshes. Rollbacks in ServerStorage: BodyStagesR15_Live22Dec_v4579 (R25), ..._v4566.
+
+## 2026-12-22 Round 28: one proportion curve GS6-25 + shaded body (v4588, saved, not published)
+- **Owner:** "dont u think proportions look weird at between stages 25 and 0"; "Opened, fix them".
+- **Cause (all 26 rigs measured):** shoulders narrowed every stage GS0-12 (0.75 -> 0.69 of sole-to-neck) then widened; arms shortened to GS13 then lengthened; legs grew to GS13 then shrank; GS6-12 soles stood up to 0.75 studs above the rig ground.
+- **Fix:** every joint height and part width follows one line from what a GS5 player shows (stock + its 5% swell) to one GS25 target: hip .508 -> .522, knee .292 -> .302, waist .602 -> .630, elbow .760 -> .754, wrist .570 -> .576, shoulder width .748 -> .840, chest .470 -> .585, upper arm .164 -> .210, thigh .172 -> .236, calf .1735 -> .195 (shares of sole-to-neck, swell pre-divided). Soles at 0. Thighs +7.5% to +1.5% at GS6-10 for the shorts hem. Meshes: round 28b (`r28/finish28.py`, asset 77375673554999) = R27 with crease shading, softer calf shadow, hidden knee end tucked in. Rigs marked Prop22Dec; tested set `ServerStorage.BodyStagesR15_P28`.
+- **Play:** repaired Doctor **1,050 checks ran, 0 fails** (limbs, all joints, head, waist, feet, ground; 42 bodies at 5'0" and 6'6"). Only shrink: shoulder width -0.4% at GS6.
+- **Blind (two fresh Claudes, opposite order, rated before saving):** new 5.9 and 5.6, old v4582 4.2 and 4.3.
+- **Faults both name, in order:** (1) calves swollen on wedge feet, little ankle, GS18-25; (2) GS0 -> 6 is one big jump, then GS6-15 barely differ; (3) thighs flare wider than the waist GS20-25, no quad shape in black shorts; (4) upper back lumpy at GS20-25, nearly blank GS6-18; (5) torn-looking tank neckline GS6-18, small hem nick GS6.
+- **Not tested:** uneven training (each part wears its own muscle's stage; the curve makes neighbours match better, but no mixed body was viewed), real machine lifts, old-player saves.
+- **Rollback:** `ServerStorage.BodyStagesR15_R26_v4582`, `..._Live22Dec_v4579`.

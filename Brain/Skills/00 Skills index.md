@@ -336,3 +336,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-22: roblox-3d-model-from-sheet: limb lesson (code reshaping of a body sculpt plateaus at 6-6.5; need a new sculpted source) + ApplyMesh TextureID gotcha.
 - 2026-12-22: roblox-3d-model-from-sheet: round 25 lessons (close-up render first, import axes, world-stud sculpt, paired joints, Claude rates).
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 26-27 (one-field limbs, vertex-colour crease shading, ladder proportion table).
+- 2026-12-22: roblox-3d-model-from-sheet: round 28 (stage ladder from one proportion curve).

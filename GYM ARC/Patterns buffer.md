@@ -65,3 +65,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | a check that finds nothing to check still "passes": the SPIKE test ran 0 times all session (Motor6D vs AnimationConstraint). Always print how many checks actually ran.
 - 22 Dec | body-limbs | saved before the blind verdict came back, and it was lower. Wait for the rating, then save.
 - 22 Dec | body-limbs | rated single stages, never the line of stages side by side: arms shorten and shoulders narrow mid-game. Check a proportion table (legs %, shoulders/height, hand height) across all stages.
+- 22 Dec | body-limbs | sent blind raters to a sheet whose build had failed; check the file exists before asking for a rating.
