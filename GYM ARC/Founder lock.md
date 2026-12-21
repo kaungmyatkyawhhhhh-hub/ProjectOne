@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: gui-modern verifier (coordinator: Doctor rows Trainer + Chest, prove admin SetMuscle; screenshot-only Play, temp data, ~30 min) | Since: 2026-12-21 06:24 UTC | Heartbeat: 2026-12-21 06:24 UTC | Status: WORKING | Doing: Trainer + Chest
 Holder: gui-modern verifier re-run (lifting v4532 PUSH meter mid-rep, phone + PC, existing player; screenshot-only Play, temp data, ~15 min) | Since: 2026-12-19 05:22 UTC | Heartbeat: 2026-12-19 05:22 UTC | Status: DONE (lock free, go) 05:26 UTC: v4532 PASS, Play stopped, Test* cleared, nothing changed in the place
 Holder: lifting verifier FAIL (phone picker open mid-rep: PUSH meter on DONE + readout; ActiveRep top line vs CENTRE; RepFeel/Doctor; Play on temp data; ~30 min) | Since: 2026-12-19 05:14 UTC | Heartbeat: 2026-12-19 05:14 UTC | Status: DONE (saved v4532: PUSH meter picks a free spot (right / mirror / gap, else hides), top line + active-rep bar out of the middle on short screens, Doctor OVERLAP by drawn rects; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
 Holder: gui-modern verifier re-run (lifting v4530 phone faults: rail, Working Set, PR attempt, PUSH meter; existing player, screenshot-only Play, temp data, ~20 min) | Since: 2026-12-19 05:10 UTC | Heartbeat: 2026-12-19 05:10 UTC | Status: DONE (lock free, go) 05:13 UTC: v4530 checked, Play stopped, Test* cleared, nothing changed in the place
