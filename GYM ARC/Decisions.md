@@ -7310,3 +7310,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Faults both M32 raters name:** plain mitten hands and forearm ends; black shorts hide all thigh shape; lower back reads as wrinkled cloth GS15-25; waist thickens GS21-25; pecs are two flat pillows; GS1 and GS3 look nearly the same, and the arm shape changes from GS0 to GS1.
 - **Not tested:** real machine lifts, old-player saves, phone FPS. Uneven training (big arms / small legs and the reverse) and bent elbow + knee were viewed on M30 only.
 - **Rollback:** `ServerStorage.BodyStagesR15_M30` (v4590), `..._P28` (v4588).
+
+## 2026-12-22 Low graphics now really cuts the launch and frost effects (money-system, v4652, saved, not published)
+- **Bug (found by GymArcLint Code.MissingFunction):** `LaunchCinematic` and `FrostFX` asked `HofVFX.LowGraphics`, which never existed, so the cut never ran.
+- **Fix:** `HofVFX.LowGraphics()` = our Graphics setting on Low / the low-end budget (`GraphicsEffects.IsReduced()`, new), or Roblox quality set by hand to 1-3. The two callers are unchanged.
+- **Play, before -> after on Low:** frost burst 103 -> 46 particles, Christmas cutscene confetti 110 -> 50. High unchanged (103, 110). Test switched GraphicsEffects directly, not through the Settings button.
