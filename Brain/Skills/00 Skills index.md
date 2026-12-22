@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: verify-gymarc - server watch, Reps.Pay on 3 machines, TestFlags before a publish, how to plant a server fault in Play only
 - 2026-12-22: roblox-vfx-reveal - 4e: the second hero version won (light out of the object, Beam axes, white-square warm-up, layered viewports, both clips from one Play). Installed + vault copy.
 - 2026-12-22: verify-gymarc - screenshot 2 s and 4 s after PLAY (undownloaded meshes pass the body rows), how to measure hands on the bar
 - 2026-12-22: roblox-vfx-reveal - new 4e: hero test that lost its blind comparison (keep the energy, light from the object), sunken sprites, brown metal in viewports, video strips for old vs new, win rule first. Installed + vault copy.

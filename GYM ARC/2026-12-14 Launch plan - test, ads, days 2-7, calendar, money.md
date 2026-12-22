@@ -30,6 +30,14 @@ About 250 saves (v3551 -> v3809+) have never been Play-tested: one big gym, the 
 | 11 | Output: 0 errors (client + server) over 15 min of play; Error report after publish: no new top error | | |
 | 12 | Christmas: Advent calendar, Holiday Pass, canes, North Star stand still work | | |
 
+**Test flags, last step before the publish (22 Dec, Doctor `Place.TestFlags`):**
+1. In Edit, clear `FreshPlayer` and every `Test*` attribute on Workspace.
+2. In Edit, run `return require(game.ServerStorage.Tools.GymArcDoctor).TestFlags()`. Any FAIL = no publish.
+3. Publish.
+4. Set `FreshPlayer` back to true and save. Without it the next Studio Play loads and writes the real save.
+
+Why: every saved version since the test passes carries `FreshPlayer = true`. PlayerData reads it only in Studio (`IS_STUDIO and ...`), so it can't give a live player an empty profile today. The gate is there so that never depends on one check.
+
 **Publish:** one publish from the main founder session after all 12 pass. **Rollback = the version live right before the publish** (last known live: v3532; read the real number in Version History and write it in [[Current State]] before publishing). If the Error report shows a new top error or the 5-min stay drops more than 5 points in the first 24 h: revert to that version and fix.
 
 ## 2. The ads ($1,000; like ratio 68% -> 90%+)

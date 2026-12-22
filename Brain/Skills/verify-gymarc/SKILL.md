@@ -17,6 +17,9 @@ The verifier is never the author: run this on another session's fix, or let some
 
 ## 2. Doctor
 - Server: `require(game.ServerStorage.Tools.GymArcDoctor).Run({})` (INSTANCES, BACKUP, PROMPTSRV, ROAM). Helpers: `.SetSpurts(n)`, `.Roam`, `.SetMuscle`.
+- First thing in every Play, on the server: `GymArcDoctor.Watch()`. From then on any server script error is a FAIL in both halves.
+- Reps.Pay on 3 machines: `R = require(game.ReplicatedStorage.Tools.GymArcDoctorReps)`; on the machine `R.Start()`, 12 real clicks (1.3 s apart, 2.7 s on heavy leg lifts), `R.Finish({ reps = 10 })`. Test it on a tutorial player and on an old save.
+- Before a publish, in Edit: `GymArcDoctor.TestFlags()` must PASS (FreshPlayer off), then turn FreshPlayer back on after the publish.
 - Client: `require(game.ReplicatedStorage.Tools.GymArcDoctorClient).Run({ only = { "bodies", "headless", "clothes", "prompts", "ui", "guide", "bosses", "lighting", "reveal", "preview", "offline", "preplay" } })`. Filter: print only non-PASS lines plus a count.
 - To patch the Doctor mid-Play: clone the module in the Client into `ReplicatedStorage.Doc2`, change its Source, require the clone. Copy the same change into the Edit copy and the vault afterwards.
 - **Calibrate before you hand out FAILs.** A FAIL first gets the question "is the measurement wrong?" (hidden part, wrong axis, layout vs real size, tutorial hold). Fix the check only when the measurement is wrong, then prove it still FAILs on a planted fault (sunk head: disable the ClassicHead WeldConstraint, move the head down 1 stud in torso space, re-enable, run, restore).
@@ -25,7 +28,7 @@ The verifier is never the author: run this on another session's fix, or let some
 | Feature | How to reach it in Play |
 |---|---|
 | First 10 min / onboarding | Fresh player at GS0. PREPLAY before PLAY; after PLAY the guide path points to FlatBench (`guide`). Prompts are held by the tutorial (SKIP, by design). |
-| A machine | Teleport the character next to it, `E` key (OnMachine = true). `Space` gets off. Clicks/Space don't count reps reliably; reps go through `Remotes.MachineAction:FireServer("Lift", seq, ring, auto, lockAt)` (MachineClient). |
+| A machine | Teleport the character next to it, `E` key (OnMachine = true). `Space` gets off. Real clicks at (610, 600) count reps when spaced out (22 Dec: 12 of 12); a tap that counts nothing is a finding, look why. Reps go through `Remotes.MachineAction:FireServer("Lift", seq, ring, auto, lockAt)` (MachineClient). |
 | Weight picker | On a machine, click `MachineHud.Root.Group.PlatesOpen` by instance_path (a coordinate click becomes a rep). Run `ui` at PC and phone. |
 | Phone layout | Server: workspace `TestPhoneSize = Vector2.new(844, 390)`; it changes the layout only, geometry stays the real viewport. Clear it after. |
 | Growth spurt / unlocks | Server `GymArcDoctor.SetSpurts(n)`. GS1 = prompts/LOCKLABEL; GS2 = trainers. The cutscene can leave the camera Scriptable: set it back to Custom before judging tags (OwnTagClient hides boss tags while Scriptable). |
@@ -52,3 +55,5 @@ The verifier is never the author: run this on another session's fix, or let some
 - A long `execute_luau` wait during a cutscene leaves the camera Scriptable, and things tied to the camera (boss name tags) read as broken. Reset the camera, then judge.
 - 22 Dec: a body check that reads size and transparency passes on a body whose mesh has not downloaded (a trainer had no legs on screen, 0 FAIL). Take a screenshot about 2 s and 4 s after PLAY, and treat a run-1 FAIL as real until you have looked at that body.
 - 22 Dec: hands on the bar: list the bar parts by name with GetDescendants (the moving bar ignores spatial queries), then sample the fist centre's distance to the nearest one on every frame of a rep. Skip accessories (hair is also called Handle).
+- 22 Dec: to plant a server fault in Play only, make a Script in the Server datamodel's ServerScriptService that requires the game's module and changes it (it shares the game's require cache; `execute_luau` does not). Nothing touches Edit, so nothing can be saved.
+- 22 Dec: for a spurt walk 0 to 25 set the muscles to 0 first (`SetMuscle("all", 0)`), else a grown save wears a bigger body at the low spurts.

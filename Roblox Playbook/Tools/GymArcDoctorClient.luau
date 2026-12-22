@@ -1010,6 +1010,10 @@ function D.Run(opts)
 		local ok, err = pcall(groups[g], opts)
 		if not ok then out("FAIL", string.upper(g), "(doctor)", "the check itself errored: " .. tostring(err)) end
 	end
+	-- (22 Dec) a server script error during the run is a FAIL here too (server half: GymArcDoctor.Watch())
+	local srvErr = ReplicatedStorage:GetAttribute("DoctorServerErrors")
+	if srvErr == nil then out("SKIP", "SERVERERR", "server console", "not watched: run GymArcDoctor.Watch() on the server")
+	else out(if srvErr == 0 then "PASS" else "FAIL", "SERVERERR", "server console", srvErr .. " script errors " .. tostring(ReplicatedStorage:GetAttribute("DoctorServerErrorText") or "")) end
 	local quiet = opts.failsOnly
 	local shownLines = {}
 	for _, l in ipairs(lines) do if not quiet or string.sub(l, 1, 4) ~= "PASS" then table.insert(shownLines, l) end end

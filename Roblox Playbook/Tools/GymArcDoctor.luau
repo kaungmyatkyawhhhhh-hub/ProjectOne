@@ -21,6 +21,10 @@ Checks here:
   BACKUP    (19 Dec)         no backup folder inside the place (…_Before…, *Backup*): they ship with every publish
   PROMPTSRV (17 Dec)         a server prompt with reach 0 and no BaseReach, or Enabled off with nothing holding it, is dead
   ROAM      (18 Dec)         D.Roam(): NpcRoamingOff stops every walking NPC; switching it back starts them again
+  SERVERERR (22 Dec)         any server script error in this Play is a FAIL (every rep threw on the server and no run saw it).
+                             D.Watch() at the start of the Play; Run() and the client add-on GymArcDoctorReps read it
+  TESTFLAGS (22 Dec)         D.TestFlags(), in EDIT right before a publish: FAILS on every Test* / FreshPlayer / recording flag
+                             that is on. In a test Play it is a SKIP line, because FreshPlayer must be on there
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -131,14 +135,81 @@ function D.SetMuscle(group: string, exp: number, who: string?)
 	return admin:Invoke("muscle", p, group, exp)
 end
 
+-- (22 Dec) SERVERERR. A script error's text carries "path:line:"; other red lines (an asset that failed to load) are a WARN.
+local LogService = game:GetService("LogService")
+local watching, errorCount, errorTexts, errorSeen, otherRed = false, 0, {}, {}, {}
+local function noteError(msg: string)
+	if not string.find(msg, ":%d+:") then otherRed[string.sub(msg, 1, 140)] = true return end
+	if string.find(msg, "GymArcDoctor", 1, true) then return end
+	errorCount += 1
+	local key = string.gsub(msg, "%d+%.%d+", "#")
+	if not errorSeen[key] then
+		errorSeen[key] = true
+		table.insert(errorTexts, string.sub(msg, 1, 220))
+	end
+	ReplicatedStorage:SetAttribute("DoctorServerErrors", errorCount)
+	ReplicatedStorage:SetAttribute("DoctorServerErrorText", errorTexts[1])
+end
+function D.Watch(): string
+	if not watching then
+		watching = true
+		ReplicatedStorage:SetAttribute("DoctorServerErrors", 0)
+		-- (errors from before the watch count too)
+		for _, e in ipairs(LogService:GetLogHistory()) do
+			if e.messageType == Enum.MessageType.MessageError then noteError(e.message) end
+		end
+		LogService.MessageOut:Connect(function(msg, kind)
+			if kind == Enum.MessageType.MessageError then noteError(msg) end
+		end)
+	end
+	return "watching the server console: " .. errorCount .. " script errors so far" .. (if errorTexts[1] then " | " .. errorTexts[1] else "")
+end
+function D.ServerErrors()
+	D.Watch()
+	for _, t in ipairs(errorTexts) do out("FAIL", "SERVERERR", "server console", t) end
+	if errorCount == 0 then out("PASS", "SERVERERR", "server console", "no script errors in this Play") end
+	for t in pairs(otherRed) do out("WARN", "SERVERERR", "server console", "red line, not a script: " .. t) end
+end
+-- for a new planted test in the same Play: forget what was seen
+function D.ResetErrors()
+	errorCount, errorTexts, errorSeen, otherRed = 0, {}, {}, {}
+	ReplicatedStorage:SetAttribute("DoctorServerErrors", 0)
+	ReplicatedStorage:SetAttribute("DoctorServerErrorText", nil)
+end
+
+-- (22 Dec) TESTFLAGS. All of these are read in Studio only, but a flag left on is still a mistake waiting for the first reader
+-- that forgets the Studio check. After the publish set FreshPlayer back to true, or the next Studio Play writes the real save.
+local OTHER_FLAGS = { FreshPlayer = true, RecordingMode = true, ReplayTutorial = true, NpcRoamingOff = true }
+function D.TestFlags(): string
+	local alone = not game:GetService("RunService"):IsRunning()
+	if alone then lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 } end
+	local on = {}
+	for _, s in ipairs({ Workspace, ReplicatedStorage, ServerStorage, game:GetService("ServerScriptService"), Players,
+		game:GetService("Lighting"), game:GetService("StarterGui"), game:GetService("StarterPlayer"), game:GetService("ReplicatedFirst") }) do
+		for name, v in pairs(s:GetAttributes()) do
+			if v ~= false and v ~= "" and (string.match(name, "^Test%u") or OTHER_FLAGS[name]) then table.insert(on, s.Name .. "." .. name .. " = " .. tostring(v)) end
+		end
+	end
+	table.sort(on)
+	if not alone then
+		out("SKIP", "TESTFLAGS", "test Play", (if #on > 0 then "on now: " .. table.concat(on, ", ") else "none on") .. " (the publish gate runs in Edit: D.TestFlags())")
+		return lines[#lines]
+	end
+	for _, f in ipairs(on) do out("FAIL", "TESTFLAGS", f, "left on; clear it before a publish") end
+	if #on == 0 then out("PASS", "TESTFLAGS", "place", "no test flag is on") end
+	return table.concat(lines, "\n")
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
-	for _, f in ipairs({ D.Place, D.ServerPrompts }) do
+	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags }) do
 		local ok, err = pcall(f)
 		if not ok then out("FAIL", "DOCTOR", "(server)", "the check itself errored: " .. tostring(err)) end
 	end
 	if opts.roam then local ok, err = pcall(D.Roam) if not ok then out("FAIL", "ROAM", "(doctor)", tostring(err)) end end
+	local okE, errE = pcall(D.ServerErrors) -- (last, so it sees errors from the checks above)
+	if not okE then out("FAIL", "SERVERERR", "(doctor)", tostring(errE)) end
 	table.insert(lines, string.format("GymArcDoctor (server): %d PASS, %d FAIL, %d WARN, %d SKIP", counts.PASS, counts.FAIL, counts.WARN, counts.SKIP))
 	local text = table.concat(lines, "\n")
 	print(text)
