@@ -18,3 +18,6 @@ Owner: "rate the lightings too unbiased". Two fresh Claude judges, one sheet wit
 
 **Both say:** the lighter neutral floor helps you see, but it is one flat grey sheet. The warm light on the floor in the old phone shot is what gives mood.
 **Do:** lighter neutral floor stays + soft warm light over each training area, neutral walkways, a warm wash on the Members and VIP walls, no dead black wall.
+
+## Owner decides (23 Dec, after these scores)
+"remmeber when we got 7+? that 7+ was clearly better", then "no, the one unbiased". Target is now the 15 Dec look with the blind 7.2 PC / 6.5 phone (v4024, blind re-rate 3). His eye beats the table above.
