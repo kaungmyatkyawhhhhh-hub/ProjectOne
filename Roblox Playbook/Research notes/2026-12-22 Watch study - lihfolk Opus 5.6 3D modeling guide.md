@@ -64,8 +64,9 @@ Done separately, before seeing the note above. All 6,603 frames were decoded and
 - A second creature in the same chat (Mossback Tortoise) has 11,586 triangles, so 11-12k is his normal size for one creature.
 
 **For our legends tower defense:**
-- **We don't have baked shadows yet.** `Games/LegendsTD/art/silbon.py`, `colour()`: a height fade, some noise and darker undersides, but nothing that knows where parts meet.
-- **Proposal, not tested:** work out the shadow per corner in Blender (short rays out from the surface; more hits = darker) and multiply it into the corner colours we already export. No texture and no extra triangles. Start from the numbers above. Large flat faces have too few corners to show it, so check those.
+- **We didn't have baked shadows when this was written.** `Games/LegendsTD/art/silbon.py`, `colour()`: a height fade, some noise and darker undersides, but nothing that knows where parts meet.
+- **Proposal, tested the same day (result below):** work out the shadow per corner in Blender (short rays out from the surface; more hits = darker) and multiply it into the corner colours we already export. No texture and no extra triangles. Start from the numbers above. Large flat faces have too few corners to show it, so check those.
 - **Try it on one legend first** with his four-column test, then look at it in Studio at the real camera distance. Units are tiny on our maps, so it may only be visible on bosses, the entrance and icons.
+- **Result on El Silbón (22 Dec, in the game):** a small gain close up, almost nothing from the game camera. About 1,100 extra triangles were needed on the shirt and sack, or the shadows smudged. What helped far more was turning off automatic detail (`RenderFidelity` Precise), which had been removing his feet, feather and belt at game distance. Picture: `Games/LegendsTD/art/silbon_shadows.jpg`.
 - **Stroke:** a test for the boss or the selected unit only, not everything. Our icons already have a dark outline.
 - **Sheet:** use his panel layout for the next legend, mainly the grey blockout with the limbs split at the joints, and the hardest part drawn as a sum.

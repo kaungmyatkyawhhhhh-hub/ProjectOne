@@ -46,4 +46,13 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Saves now count wins per legend; the first saves (only `wins` and `miss`) load as El Silbón's.
   - Checked: 2 full wins against her and 1 loss, El Silbón won again after the rebuild (40/40), a locked tile refuses, win and unit still there after rejoining, old, empty and broken saves, both entrances at phone size, no script errors. Bot over 8 games per setting: careful play wins 6 to 7, casual 2 to 3 (El Silbón 6 to 8 and 5 to 7).
   - Not checked: a real phone, two players, sound by ear, a person playing it.
+- **Baked shadows on El Silbón, 22 Dec (owner: "Yes, try it").** Place version 83, not published. Picture: `art/silbon_shadows.jpg`.
+  - `art/silbon.py` works out per corner how closed in it is (72 short rays) and darkens the corner colours. No texture. Off unless asked: `GAME=silbon AO=1.35 REACH=1.4 blender -b -P silbon.py -- <outdir>`. New model `art/glb/silbon_ao.glb` (asset 100331009127605), about 16.6k triangles, before 15.5k. Same parts, same joints.
+  - **Result: a small gain close up** (hat rings, chin, scarf, hand on the sack), **almost nothing from the game camera.**
+  - **The bigger find: `RenderFidelity` Automatic was cutting him down at game distance** (Edit view, top quality): no feet, feather, belt or stitches, a square hat brim. His nine parts are now Precise. The five small units and Baba Yaga look the same either way, so they stay Automatic. The map was not compared.
+  - 16 of him at full detail: 313k triangles, 40 frames a second in Studio, 38 with none of him. Not tested on a phone.
+  - Fixed on the way: a boss killed before the entrance ended gave an error every frame and froze the win screen (`World`, seen when the test held the entrance).
+  - Checked: 2 won matches at 40/40, walk, whistle, unit, entrance looked at moving, the second match with no errors or warnings.
+  - Seen, not fixed: a unit placed near the gate can fill the right third of the last entrance shot.
+  - To go back, old meshes: Hat 121579000861317, Head 98577062268232, Torso 90044467798378, Sack 101260689894585, Eyes 130978194739079, LegR 77334903372854, LegL 80646503278931, ArmL 116725012520247, ArmR 125701665211614.
 - To do: the scene for winning a legend, more legends and maps.

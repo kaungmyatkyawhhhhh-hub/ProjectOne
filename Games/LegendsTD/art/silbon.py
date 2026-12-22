@@ -175,6 +175,7 @@ def onemat():
     one=bpy.data.materials.new("One"); one.use_nodes=True
     b=next(x for x in one.node_tree.nodes if x.type=="BSDF_PRINCIPLED"); c=one.node_tree.nodes.new("ShaderNodeVertexColor"); c.layer_name="Col"; one.node_tree.links.new(c.outputs[0],b.inputs["Base Color"]); b.inputs["Roughness"].default_value=1
     return one
+FINER=(("Torso","Sack"),.62)
 def game():
     head=bpy.data.objects["Head"]; bpy.ops.object.select_all(action="DESELECT"); head.select_set(True); bpy.context.view_layer.objects.active=head
     ei=[i for i,m in enumerate(head.data.materials) if m.name=="eye"][0]
@@ -183,8 +184,60 @@ def game():
     e=[o for o in bpy.context.selected_objects if o is not head][0]; e.name="Eyes"
     one=onemat()
     colour(one)
+def finer(names,L):
+    """more corners on long edges of big plain surfaces, same shape: a shadow can only be as sharp as the corners are close"""
+    for n in names:
+        o=bpy.data.objects.get(n)
+        if not o: continue
+        bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4])
+        for _ in range(3):
+            e=[e for e in bm.edges if e.calc_length()>L]
+            if not e: break
+            bmesh.ops.subdivide_edges(bm,edges=e,cuts=1,use_grid_fill=True)
+        bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]); bm.to_mesh(o.data); bm.free(); print("FINER",n,sum(len(p.vertices)-2 for p in o.data.polygons))
+def shadows():
+    """BAKED SHADOWS (AO=1 or another strength): how closed in each corner is, 0 to 1. Short rays, so only folds and joins get dark, and no sun direction."""
+    from mathutils.bvhtree import BVHTree
+    rnd=random.Random(3); REACH=float(os.environ.get("REACH","1.5")); N=72; dirs=[]
+    for i in range(N):
+        z=math.sqrt(1-(i+.5)/N); r=math.sqrt(1-z*z); t=i*2.39996; dirs.append((r*math.cos(t),r*math.sin(t),z))
+    ob=[o for o in bpy.data.objects if o.type=="MESH" and o.name!="Eyes"]; T={}; S={}
+    for o in ob: o.data.calc_loop_triangles(); T[o.name]=BVHTree.FromPolygons([v.co for v in o.data.vertices],[t.vertices for t in o.data.loop_triangles])
+    hat={"Hat","Head"} # these move together, so their shadow on each other is full; other parts move, so theirs is under half
+    for o in ob:
+        me=o.data; near=[(T[q.name],1 if q is o or {q.name,o.name}<=hat else .4) for q in ob]; memo={}; inside=set()
+        for p in me.polygons:
+            for li,vi in zip(p.loop_indices,p.vertices):
+                n=me.corner_normals[li].vector.normalized(); key=(vi,round(n.x,1),round(n.y,1),round(n.z,1))
+                if key not in memo:
+                    a=n.orthogonal().normalized(); b=n.cross(a); c=me.vertices[vi].co.lerp(p.center,.04)+n*.03; hit=0; back=0
+                    for d in dirs:
+                        w=a*d[0]+b*d[1]+n*d[2]; best=0
+                        for tree,k in near:
+                            h=tree.ray_cast(c,w,REACH)
+                            if h[0] is None: continue
+                            if tree is near[ob.index(o)][0] and h[1].dot(w)>0: back+=1
+                            best=max(best,k*(1-(h[3]/REACH))**.6)
+                        hit+=best
+                    memo[key]=hit/N
+                    if back>N*.6: inside.add(key)
+                S[(o.name,li)]=(memo[key],key in inside,vi)
+        # corners buried in another piece: take the darkest open neighbour, so the dark does not run far along the skin
+        nb={}
+        for e in me.edges: nb.setdefault(e.vertices[0],[]).append(e.vertices[1]); nb.setdefault(e.vertices[1],[]).append(e.vertices[0])
+        openv={}
+        for (nm,li),(v,ins,vi) in S.items():
+            if nm==o.name and not ins: openv.setdefault(vi,[]).append(v)
+        for li in range(len(me.loops)):
+            v,ins,vi=S[(o.name,li)]
+            if ins:
+                q=[max(openv[j]) for j in nb.get(vi,[]) if j in openv]; S[(o.name,li)]=(min(.75,(max(q) if q else .6)+.15),True,vi)
+    return {k:v[0] for k,v in S.items()}
 def colour(one):
     # Roblox reads corner colours as normal screen colours, so they are stored that way (not linear)
+    AO=float(os.environ.get("AO","0"))
+    if AO: finer(*FINER)
+    sh=shadows() if AO else {}; stat=[]
     for o in [o for o in bpy.data.objects if o.type=="MESH"]:
         me=o.data; me.name=o.name; a=me.color_attributes.new("Col","FLOAT_COLOR","CORNER"); lo=min(v.co.z for v in me.vertices); hi=max(v.co.z for v in me.vertices)
         for p in me.polygons:
@@ -192,10 +245,13 @@ def colour(one):
             for li in p.loop_indices:
                 q=me.vertices[me.loops[li].vertex_index]; k=.95 if o.name.startswith(('Ground','Patch')) else .78+.27*(q.co.z-lo)/max(hi-lo,.01)+.07*noise.noise(q.co*1.7)+(-.08 if q.normal.z<-.3 else .04)
                 a.data[li].color=[1,1,1,1] if o.name=="Eyes" or o.name.endswith("Glow") else [min(1,max(0,pow(ch,1/2.2)*k)) for ch in col[:3]]+[1]
+                if sh and o.name!="Eyes": # multiply = the part's own darker colour, not grey; the open 12% stays clean
+                    d=min(.42,AO*.62*max(0,sh[(o.name,li)]-.12)/.6); c0=a.data[li].color[:3]; a.data[li].color=[min(1,ch**(1+.35*d)*(1-d)) for ch in c0]+[1]; stat.append((1-sum(a.data[li].color[:3])/max(1e-6,sum(c0)),p.area/len(p.vertices)))
         me.color_attributes.active_color=a; me.color_attributes.render_color_index=0
         me.materials.clear(); me.materials.append(one)
         for p in me.polygons: p.material_index=0
         c=sum((V(k) for k in o.bound_box),V())/8; print("PART",o.name,[round(x,3) for x in c],[round(x,3) for x in o.dimensions])
+    if stat: W=sum(w for _,w in stat); print("SHADOW mean %.3f  over10%% %.2f  over25%% %.2f  max %.2f"%(sum(d*w for d,w in stat)/W,sum(w for d,w in stat if d>.1)/W,sum(w for d,w in stat if d>.25)/W,max(d for d,_ in stat)))
     for n,x in(("KitRef",0),("KitRefX",100)):
         bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); q=obj(n,bm,["dark"]); q.location=(x,0,-30)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out,os.environ["GAME"]+".glb"),export_format="GLB",export_apply=True,export_vertex_color="ACTIVE",export_all_vertex_colors=False,export_yup=True)

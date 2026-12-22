@@ -194,7 +194,7 @@ function World.snap(b: buffer, shots: any)
 					end
 				end
 			end
-			if e.kind == "Boss" and e.falling then
+			if e.kind == "Boss" and e.falling and e.at and not Boss.Playing then
 				table.insert(fx, { t = 0, step = function(t: number)
 					e.m.fall(e, t)
 					if t > 1.5 then
