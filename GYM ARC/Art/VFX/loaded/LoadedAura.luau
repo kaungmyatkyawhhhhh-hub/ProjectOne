@@ -20,7 +20,7 @@ LoadedAura.__index = LoadedAura
 LoadedAura.Looks = {
 	living_legend = {
 		mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
-		corona = { "@CORONA_A", "@CORONA_B" }, fall = "@FALL", pool = "@POOL",
+		corona = { "rbxassetid://74537064602955", "rbxassetid://111611155868249" }, fall = "rbxassetid://115535465048627", pool = "rbxassetid://128182171702101",
 		parts = {
 			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
 			PlateDark = { "plate", Enum.Material.Metal, C("#1E1A16") },

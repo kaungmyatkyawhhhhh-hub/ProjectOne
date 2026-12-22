@@ -6,6 +6,9 @@
 | chip (knurl diamond) | rbxassetid://85326621530302 | white, tint it |
 | legend back piece (Model) | 88483926202877 | PlateGold, PlateDark, PlateLit, WreathGold, WreathStem |
 | star8 (Model, lifting's) | 74111722297835 | North Star centrepiece; its file also has North Star's own plate arc. Source in northstar/ |
+| light A, light B (v2, off the plate's groove) | rbxassetid://74537064602955, rbxassetid://111611155868249 | 10 x 10 studs at scale 1, colours baked |
+| light fall (v2, tiles downward) | rbxassetid://115535465048627 | |
+| light pool (v2, floor) | rbxassetid://128182171702101 | |
 | arc_floor | not made yet | |
 
 Sources: make_sprites.py, make_arc.py (Blender headless). Tests: `lune run test_hero.luau` (34 checks, fake clock, no Studio). install.luau made the first insert (AuraVFX, AuraRollClient, AuraClient); don't run it again, v4624 has later edits to AuraRollClient. Not proven yet: the hero comparison decides.
