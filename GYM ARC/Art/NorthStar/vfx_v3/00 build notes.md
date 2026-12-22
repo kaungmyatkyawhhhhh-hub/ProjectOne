@@ -3,7 +3,7 @@ tags: [gymarc, vfx, northstar, 3d]
 date: 2026-12-23
 ---
 # Polaris Compass v3 (23 Dec 2026, lifting)
-Not in the place yet. Replaces the meshes of [[00 plan|v2]]; same 12 piece names.
+Not in the place yet: it goes in after the Christmas publish (Replan, 23 Dec). Replaces the meshes of [[00 plan|v2]]; same 12 piece names.
 
 - **Sheets (Gemini):** `sheet/polaris_sheet_v3_gemini.jpg` (parts), `sheet/polaris_assembled_v3_gemini.jpg` (assembled, grey, close-ups).
 - **Build:** `analyse_sheet.py`, `build_polaris_v3.py`, `gate_iou.py`, `render_v3.py`, `pack_pictures.py`. Export: `mesh/PolarisCompass_v3.glb`, 4,510 triangles (v2: 1,286).
