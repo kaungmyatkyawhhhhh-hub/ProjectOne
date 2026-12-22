@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+**STUDIO ORDER until the Christmas freeze (coordinator, 22 Dec 20:25 UTC):** 1 gui-modern (now) -> 2 body-limbs, 6 min picture -> 3 lighting, 20 min -> 4 onboarding full check, 40 min -> 5 vfx-lead shaded models, 15 min -> 6 money-system. A blocker fix goes first. Not ready on your turn? Let the next one go. One WORKING at a time.
 Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 20:20 UTC | Status: WORKING (5 fixes to GUI look E: ONEPROMPT and phone text checks failed before, pass now; last checks, then save; ~10 min). Next: onboarding
 Holder: body-limbs round 50 (hips + thighs of the 26 bodies; BodyStagesR15, test rigs in Play, screenshot-only) | Since: 2026-12-22 11:53 UTC | Heartbeat: 2026-12-22 20:14 UTC | Status: QUEUED (one ~6 min Play for the owner's body picture, stages 0/8/25 as test rigs, nothing saved; can slip in between any two holds, tell me if you want me later)
 Holder: money-system publish checker (money, saves, place health; Place.TestFlags + old save on temp data, screenshot-only Play, no edits) | Since: 2026-12-22 20:12 UTC | Heartbeat: 2026-12-22 20:12 UTC | Status: QUEUED (after onboarding: ~15 min; Studio untouched until then)
