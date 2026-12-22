@@ -8,4 +8,4 @@
 | star8 (Model, lifting's) | 74111722297835 | North Star centrepiece; its file also has North Star's own plate arc. Source in northstar/ |
 | arc_floor | not made yet | |
 
-Sources: make_sprites.py, make_arc.py (Blender headless). Not proven yet: the hero comparison decides.
+Sources: make_sprites.py, make_arc.py (Blender headless). Tests: `lune run test_hero.luau` (32 checks, fake clock, no Studio). install.luau patches AuraVFX, AuraRollClient and AuraClient. Not proven yet: the hero comparison decides.

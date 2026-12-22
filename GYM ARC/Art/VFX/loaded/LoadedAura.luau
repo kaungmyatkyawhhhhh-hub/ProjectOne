@@ -107,7 +107,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	local head = character:FindFirstChild("Head")
 	-- sized by the body itself (never by hats or held items)
 	local floorY = -(hum.HipHeight + root.Size.Y / 2)
-	local neckY = root.CFrame:PointToObjectSpace(torso.Position).Y + torso.Size.Y * 0.5
+	local neckY = root.CFrame:PointToObjectSpace(torso.CFrame.Position).Y + torso.Size.Y * 0.5
 	local tall = neckY - floorY
 	local s = math.max(tall / 4, 0.5)
 	local neck = torso.Size.Y * 0.5 + 0.1 * s
@@ -180,8 +180,8 @@ function LoadedAura.Build(character: Model, look: string, opts)
 			else self._burst = nil end
 			if b >= 0.2 and not self._hit then
 				self._hit = true
-				self._chip:Emit(math.floor(14 * share))
-				self._chalk:Emit(math.floor(6 * share))
+				self._chip:Emit(math.floor(7 * share))
+				self._chalk:Emit(math.floor(3 * share))
 				self._kick = os.clock()
 			end
 		end
@@ -203,8 +203,8 @@ end
 
 function LoadedAura:_apply()
 	local on = self._lod == 0 and not calm()
-	self._tongue.Rate = if on then (9 + 6 * self._power) * self._share else 0
-	self._chip.Rate = if on then (3 + 4 * self._power) * self._share else 0
+	self._tongue.Rate = if on then (7 + 4 * self._power) * self._share else 0
+	self._chip.Rate = if on then (2 + 2.5 * self._power) * self._share else 0
 	self._light.Enabled = self._lod < 2
 	for _, p in self._rig.pieces do p.part.Transparency = if self._lod < 2 then 0 else 1 end
 end

@@ -67,7 +67,7 @@ function LoadedReveal.Play(o)
 		local hum = copy:FindFirstChildOfClass("Humanoid")
 		copy.PrimaryPart = root
 		copy:PivotTo(CFrame.new(0, hum.HipHeight + root.Size.Y / 2, 0) * CFrame.Angles(0, math.pi, 0))
-		neck = torso.Position + Vector3.new(0, torso.Size.Y * 0.5, 0)
+		neck = torso.CFrame.Position + Vector3.new(0, torso.Size.Y * 0.5, 0)
 		s = math.max(neck.Y / 4, 0.5)
 		copy.Parent = world
 	end
