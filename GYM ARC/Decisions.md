@@ -7403,3 +7403,14 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Colours:** green = do this now, glass = the rest, red = close, ember = the picked tab.
 - **Checked:** Play on temporary data, 24 windows on PC and 13 on phone size; pictures of most of them in `glow/shots_v4715`. Switch off = old GUI. Not checked: slow phone, a filled Starter Pack, Crew and Profile, the other Christmas tabs.
 - **Don't:** make a second kit or paint a window by hand in its own script before trying GlowSkin; GlowSkin may require only Config/GlowUI.
+
+## 2026-12-23 Walking screen with one goal, and the Store by hand (v4731, saved, switch off, not published)
+- **Decision:** five full-colour tiles on the left (Shop, Body, Auras, Gifts, More), one goal pill at the top, one path of light to a spotlight on the machine. Items, Daily and Xmas left the top and live in Gifts and More.
+- **Reason:** the 60-judge panel's winner ([[2026-12-23 Beat Power Lifters - build sheet]] section 1) and the owner's "looks like a corporate's company game". An 8 year old must know what to do in 2 seconds.
+- **Where:** `Shared/UI/GlowWalk` (pill, light, labels, the Auras and Gifts tiles), GlowHud (tile colours), SideMenu.Round2 and TopBar.Round2, GuidePath. It decides no goal: it reads `UIBus.CoachStep`, `CoachGoal` and `GrowPlace`. Store: `Shared/UI/GlowStore`, pictures only in `GlowUI.StorePictures`. Source: `Art/UIKit/gui_22dec/glow/kit/src_v4731`.
+- **Gifts tile:** opens the daily streak while it waits, then the Christmas presents, else the streak. **Auras** shows once auras unlock.
+- **Labels:** machine sign, bubble, then the nearest name; the others hide. No name sits on a tile, the pill, or (your own name) the hall's ring light. Your own tier outline is much softer.
+- **Checked:** Play on temporary data, new player and Growth 8, PC and 844x390; `glow/shots_v4731`. Switch off = old screen and old Store. Prices, odds and button actions not changed.
+- **Not checked:** a real phone, a slow phone, 999.9M coins in the Store, the longest machine name in the pill, and the Store's Buy, Gift and Try on buttons pressed.
+- **Different from the panel's picture:** dark goal pill and dark growth card (white and orange there), dumbbell EXP still beside the coins, tile icons stay inside the tile, no three giants (vfx-lead).
+- **Don't:** add a second arrow, marker or goal text. Change GrowPlace, CoachStep or CoachGoal instead.

@@ -147,13 +147,18 @@ function GlowStore.Attach(ctx)
 		end
 		return image
 	end
-	local function perkLine(parent: Instance, text: string, size: number, x: number, y: number, w: number)
+	-- a line too long for its card takes two rows, it never shrinks to small print
+	local function rowsOf(text: string, size: number, w: number): number return if widthOf(text, size) > w * 1.08 then 2 else 1 end
+	local function two(size: number, w: number) return { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(w, size * 2.6) } end
+	local function perkLine(parent: Instance, text: string, size: number, x: number, y: number, w: number, rows: number?)
 		local low = string.lower(text)
 		local art = if string.find(low, "exp", 1, true) then "i_exp" elseif string.find(low, "coin", 1, true) then "i_coin" else nil
 		local s = size * 1.25
 		if art then Glow.Image(parent, art, { Position = UDim2.fromOffset(x, y - size * 0.02), Size = UDim2.fromOffset(s, s), ScaleType = Enum.ScaleType.Fit }) end
 		local dx = if art then s + size * 0.35 else 0
-		Glow.Text(parent, text, size, x + dx, y, w - dx, { Name = "Line", TextColor3 = WARM })
+		local props = if rows == 2 then two(size, w - dx) else {}
+		props.Name, props.TextColor3 = "Line", WARM
+		Glow.Text(parent, text, size, x + dx, y, w - dx, props)
 	end
 	local function buyNow(entry)
 		ctx.click()
@@ -182,24 +187,34 @@ function GlowStore.Attach(ctx)
 			if #extra > 0 and not lim then line = table.remove(extra, 1) :: string end
 			while #extra > (if ph then 3 else 6) do table.remove(extra) end
 			local es = if ph then 12.5 else 16
-			local ey = by - (if ph then 8 else 14) - #extra * es * 1.42
-			local ly = ey - ls * 1.219 - (if ph then 3 else 6)
+			local tw = w - 2 * pad
+			local total = 0
+			for _, more in ipairs(extra) do total += rowsOf(more, es, tw) end
+			local ey = by - (if ph then 8 else 14) - total * es * 1.42
+			local lineRows = rowsOf(line, ls, tw)
+			local ly = ey - ls * 1.219 * lineRows - (if ph then 3 else 6)
 			local ny = ly - ns * 1.219 - (if ph then 0 else 2)
 			box = math.min(w * 0.94, ny - (if ph then 4 else 10))
 			px, py = w / 2, ny - box / 2 + (if ph then 2 else 4)
 			Glow.Image(inside, "soft", { ImageColor3 = color, ImageTransparency = if star then 0.35 else 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px, py), Size = UDim2.fromOffset(box * 1.55, box * 1.55) })
 			picture(b, entry, px, py, box)
 			Glow.Text(b, name, ns, pad, ny, w - 2 * pad, { Name = "Name" })
-			perkLine(b, line, ls, pad + 1, ly, w - 2 * pad)
-			for i, more in ipairs(extra) do Glow.Text(b, more, es, pad + 1, ey + (i - 1) * es * 1.42, w - 2 * pad, { Name = "More", TextColor3 = Glow.Quiet }) end
+			perkLine(b, line, ls, pad + 1, ly, tw, lineRows)
+			for _, more in ipairs(extra) do
+				local n = rowsOf(more, es, tw)
+				local props = if n == 2 then two(es, tw) else {}
+				props.Name, props.TextColor3 = "More", Glow.Quiet
+				Glow.Text(b, more, es, pad + 1, ey, tw, props)
+				ey += n * es * 1.42
+			end
 			if text then press(b, "Buy", text, robux, kind, pad, by, w - 2 * pad, bh, if ph then 21 else 32, function() buyNow(entry) end) end
 			if lim then
 				local left = ctx.timeLeft(lim)
 				if left then Glow.Text(b, left, if ph then 13 else 17, w - pad - 160, if ph then 11 else 20, 160, { Name = "Time", TextXAlignment = RIGHT }) end
 			end
 		elseif ph then
-			box = 92
-			px, py = w - 56, 50
+			box = math.min(92, h - 62)
+			px, py = w - 10 - box / 2, 5 + box / 2
 			Glow.Image(inside, "soft", { ImageColor3 = color, ImageTransparency = 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px, py), Size = UDim2.fromOffset(170, 150) })
 			picture(b, entry, px, py, box)
 			local top = if tag then 33 else 14
@@ -208,12 +223,14 @@ function GlowStore.Attach(ctx)
 			if text then press(b, "Buy", text, robux, kind, 10, h - 53, w - 20, 44, 17, function() buyNow(entry) end) end
 		else
 			local by = h - 13 - 44
-			box = by - 66
+			local lineRows = rowsOf(line, 15, w - 2 * pad - 24)
+			local up = if lineRows == 2 then 17 else 0
+			box = by - 66 - up
 			px, py = w / 2, 10 + box / 2
 			Glow.Image(inside, "soft", { ImageColor3 = color, ImageTransparency = 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px, py), Size = UDim2.fromOffset(box * 2, box * 1.7) })
 			picture(b, entry, px, py, box)
-			Glow.Text(b, name, 23, pad, by - 62, w - 2 * pad, { Name = "Name" })
-			perkLine(b, line, 15, pad, by - 31, w - 2 * pad)
+			Glow.Text(b, name, 23, pad, by - 62 - up, w - 2 * pad, { Name = "Name" })
+			perkLine(b, line, 15, pad, by - 31 - up, w - 2 * pad, lineRows)
 			if text then press(b, "Buy", text, robux, kind, 14, by, w - 28, 44, 21, function() buyNow(entry) end) end
 		end
 		if not text then

@@ -10,7 +10,6 @@ Status: `done` = built and rated, `fixing` = rated, fixes in work, `todo`, `chec
 **23 Dec, v4715, step 1 done (shared kit):** every window below has the new frame, close button, buttons, tabs and bars, behind the switch. `todo` now means "not laid out by hand yet". Pictures: `Art/UIKit/gui_22dec/glow/shots_v4715`.
 
 **Left for the hand batches (seen in Play):**
-- Store: logo art and corner trim are old.
 - Christmas: lime "CANDY CANES" plate, an empty navy box, tiny "+8% EXP".
 - Trainers: the roll and reveal card are old; "TOTAL +12%..." is cut on PC.
 - Coach Dex: the description runs under the buy buttons.
@@ -26,7 +25,7 @@ Status: `done` = built and rated, `fixing` = rated, fixes in work, `todo`, `chec
 |---|---|---|
 | 0 | My Body (StatsClient), walking HUD, lifting HUD | done (v4700) |
 | 0 | Plate list (PlateRack), weight row (IntensityClient), item bar (HotbarClient), goal card (NextGoalClient), "you can afford" (PumpShopClient) | done (v4700) |
-| 1 | Store (StoreClient) | todo |
+| 1 | Store (StoreClient) | built by hand (v4731), waiting for the rating and the new pictures |
 | 1 | Pump Shop, gear (PumpShopClient) | todo |
 | 1 | Limited shop (LimitedShop) | todo |
 | 1 | Starter Pack and offers (StarterPackClient, OfferClient) | todo |
