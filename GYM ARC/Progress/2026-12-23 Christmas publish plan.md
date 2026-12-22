@@ -27,6 +27,8 @@ Forged and Gemstone, North Star compass, other windows by hand, map and props, a
 body-limbs picture, then menus, then lighting (short), then onboarding's first full check, then money. Bug fixes for a blocker go first. Short holds.
 
 ## Rules
-- Go back plan: note the live version number before publishing. If something serious breaks, the owner restores it from version history.
+- **No going back to v3532 once players have joined** (money check, 23 Dec): the old code cuts saves above Growth Spurt 6 and stores that. If something breaks: switch the broken feature off or publish a fix. Going back is only for the first minutes, when nothing else works.
+- Creator Hub prices, names and passes off sale: the owner changes them **right when publishing, not before**. List: `2026-12-23 Money, saves and place health check.md`.
+- `FreshPlayer` off in the published version; the last session with the lock does it, and nobody presses Play until it is back on.
 - The checker did not build the thing. Receipt line on every report.
 - Never touch Robux prompts, live prices or sales; list them for the owner.
