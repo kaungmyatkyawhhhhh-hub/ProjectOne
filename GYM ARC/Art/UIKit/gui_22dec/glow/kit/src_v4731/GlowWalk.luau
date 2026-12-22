@@ -217,6 +217,16 @@ local function busy(): boolean
 	return UIBus.MenuOpen == true or UIBus.MomentOn() or player:GetAttribute("WindowOpen") == true or UIBus.GuideRunning == true or UIBus.DexTalking == true or UIBus.StoryBusy == true
 		or UIBus.GeneticsUp == true or (UIBus.PickOpen ~= nil and UIBus.PickOpen())
 end
+-- Studio only: why there is no pill (read by GymArcDoctorWalk)
+local STUDIO = game:GetService("RunService"):IsStudio()
+local function why(o): string
+	local list = {}
+	local function add(name: string, on: any) if on then table.insert(list, name) end end
+	add("no goal", o == nil) add("menu", UIBus.MenuOpen == true) add("moment", UIBus.MomentOn()) add("window", player:GetAttribute("WindowOpen") == true)
+	add("guide", UIBus.GuideRunning == true) add("dex", UIBus.DexTalking == true) add("story", UIBus.StoryBusy == true) add("genetics", UIBus.GeneticsUp == true)
+	add("pick", UIBus.PickOpen ~= nil and UIBus.PickOpen()) add("bubble", bubbleUp) add("caption", captionUp())
+	return table.concat(list, ", ")
+end
 -- someone is talking: only the pill steps aside, the light path stays
 local function talk(): boolean return bubbleUp or captionUp() or (Glow.Screen().phone and require(script.Parent.SideMenu).DrawerUp()) end
 local function current()
@@ -248,6 +258,7 @@ end
 local function tick()
 	local lifting = player:GetAttribute("LiftHud") == true
 	local o, action, inTutorial = current()
+	if STUDIO then gui:SetAttribute("Why", why(o)) end
 	if jokeUntil > os.clock() and jokeOrder then
 		local quiet = busy() or talk()
 		gui.Enabled = not quiet
