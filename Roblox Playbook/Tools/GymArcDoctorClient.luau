@@ -27,6 +27,8 @@ Checks (each one is a bug the owner hit; add one per new owner bug report, with 
                                           when Story.NeedMet says no (inside the BOSSES group; run at GS0 and GS1)
   GYMLIGHTS (16 Dec "the entire gym lighting never load") inside the one building (Starter, Pro, Members, VIP) every part
                                           of it keeps at least half its lamps on (GymLightsClient used to switch Pro's 89 off)
+  GRIPS     (22 Dec leg press hands in the air) on a machine with handles both fists stay within 0.3 studs of a handle for the
+                                          whole rep (only = {"grips"} while on the machine)
   FILL      (17 Dec "it only lights up the one near me") inside the hall the fill (Lighting.Ambient, max channel) is at
                                           least 0.85, so the room reads lit when Roblox drops far lamps; lamps are accents
 ]]
@@ -677,6 +679,57 @@ function D.Stamina(opts)
 	out(if bad == 0 then "PASS" else "FAIL", "STAMINA", "data.stamina",
 		#drops .. " rep drops, " .. #rises .. " rises, " .. bad .. " rise(s) in the middle of a set")
 end
+-- GRIPS (22 Dec, verifier: "leg press fists 1.43 studs from the handles at stage 6, 2.07 at stage 25"): on a machine with
+-- handles both fists stay within 0.3 studs of a handle's middle line for the whole rep. Get on a machine first;
+-- opts.seconds of sampling (default 2, the worst sample counts), opts.machine = the model (default: the nearest one).
+local GRIP_MAX = 0.3
+local function gripParts(model: Model): { BasePart }
+	local list = {}
+	for _, x in ipairs(model:GetDescendants()) do
+		if x:IsA("BasePart") and x.Transparency < 0.95 then
+			local holder = x:FindFirstAncestorWhichIsA("Model")
+			local named = x.Name == "Grip" or x.Name == "Handle" or x.Name == "Bar" or x.Name == "HangBar" or x.Name == "HandleGrip"
+			local inHandle = holder and holder ~= model and (holder.Name == "HandleR" or holder.Name == "HandleL" or holder.Name == "HandleBoth")
+			if named or (inHandle and not (holder :: Model):FindFirstChild("HandleGrip", true)) then table.insert(list, x) end
+		end
+	end
+	return list
+end
+local function axisDistance(p: Vector3, part: BasePart): number -- from a point to the middle line of the part's longest side
+	local s, cf = part.Size, part.CFrame
+	local axis, half = cf.XVector, s.X / 2
+	if s.Y > s.X and s.Y >= s.Z then axis, half = cf.YVector, s.Y / 2 elseif s.Z > s.X and s.Z > s.Y then axis, half = cf.ZVector, s.Z / 2 end
+	return distToSegment(p, part.Position - axis * half, part.Position + axis * half)
+end
+function D.Grips(opts)
+	local me = Players.LocalPlayer
+	local char = me.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root or not me:GetAttribute("OnMachine") then out("SKIP", "GRIPS", "LocalPlayer", "not on a machine") return end
+	local model, near = opts and opts.machine, math.huge
+	if not model then
+		for _, m in ipairs(CollectionService:GetTagged("Machine")) do
+			if m:IsA("Model") and m:IsDescendantOf(Workspace) then
+				local d = (m:GetPivot().Position - (root :: BasePart).Position).Magnitude
+				if d < near then model, near = m, d end
+			end
+		end
+	end
+	local parts = model and gripParts(model) or {}
+	if #parts == 0 then out("SKIP", "GRIPS", model and model.Name or "?", "no handles on this machine") return end
+	local worst, t0 = { Left = 0, Right = 0 }, os.clock()
+	repeat
+		for side in pairs(worst) do
+			local hand = (char :: Model):FindFirstChild(side .. "Hand")
+			local best = math.huge
+			for _, p in ipairs(parts) do if hand and p.Parent then best = math.min(best, axisDistance((hand :: BasePart).Position, p)) end end
+			worst[side] = math.max(worst[side], best)
+		end
+		game:GetService("RunService").RenderStepped:Wait()
+	until os.clock() - t0 > ((opts and opts.seconds) or 2)
+	out(if math.max(worst.Left, worst.Right) <= GRIP_MAX then "PASS" else "FAIL", "GRIPS", model.Name,
+		"worst fist to grip: left " .. r2(worst.Left) .. ", right " .. r2(worst.Right) .. " studs (max " .. GRIP_MAX .. ")")
+end
 -- PREPLAY (18 Dec "tutorial starts before Play is pressed"): before PLAY (MenuPlayed) on a menu join, no tutorial line and
 -- no guide path are showing. Run right after join, before pressing PLAY.
 function D.PrePlay(opts)
@@ -950,8 +1003,8 @@ function D.Run(opts)
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
 		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
-		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage }
-	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll: run those with only = {...})
+		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips }
+	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll, grips needs you on a machine: run those with only = {...})
 	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do
 		local ok, err = pcall(groups[g], opts)
