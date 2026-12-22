@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: roblox-3d-model-from-sheet - new 1e (lihfolk guide, every game): one-page seven-panel sheet, polish passes, baked shadows by default, black stroke by style, 2D face art. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies parts 5 to 7: hips and thighs, thickness first (measure against the reference), stage 0 = exact stock, catalog bodies before sculpting, one normal-camera picture before a rollout. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: verify-gymarc - server watch, Reps.Pay on 3 machines, TestFlags before a publish, how to plant a server fault in Play only
 - 2026-12-22: roblox-vfx-reveal - 4e: the second hero version won (light out of the object, Beam axes, white-square warm-up, layered viewports, both clips from one Play). Installed + vault copy.
