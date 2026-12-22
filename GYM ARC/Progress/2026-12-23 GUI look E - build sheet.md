@@ -28,3 +28,12 @@ Not allowed: sunbursts, slanted slabs, paper or tape, clay icons, white corner b
 
 ## Scope and proof
 My Body, walking and lifting first, behind an off switch, old GUI intact. Founder lock, vault backup, Play on temporary data. Real PC and phone screenshots of all three, no console errors. Do not publish. Other windows wait until the owner has seen the real screenshots.
+
+## All windows (owner, 23 Dec, after seeing the real screenshots: "Yes, all windows")
+This replaces "Other windows wait" above.
+1. **First** finish the five fixes on My Body, walking and lifting (`2026-12-23 GUI look E v4690 rating (Claude).md`).
+2. **One kit, no copies:** glass panel, card, green / ember / red button, tabs, close button, bar, dot, tile, title. Every window is made from it. It replaces the older kit pieces for new work.
+3. **Order, most seen first:** Shop and Store; Items and Locker; Daily, Quests and Xmas; weight picker and plate list; growth spurt and rewards; trainers and aura rolls; boss and arm wrestle screens; ranks and leaderboards; settings, codes, crew; pop-ups, banners and prompts; loading and PLAY screen last.
+4. **Each window has one star** in the middle or on top (your character, the item, the boss), one thing that glows strongly, and one clear next button. Prices and odds stay exactly as they are.
+5. Batches of three or four windows. Every batch: PC + phone screenshots, long numbers and names, no console errors, then the coordinator rates it before the next batch.
+6. Same off switch for everything, so players never see half old, half new.
