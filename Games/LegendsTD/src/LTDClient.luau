@@ -1,30 +1,87 @@
 --!strict
--- LTDClient: plays what the server announces. For now: the boss entrance (the rest of the match screen comes next).
+-- LTDClient: starts the match picture and the buttons, and plays what the server announces.
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
-local Boss = require(LTD:WaitForChild("BossScene")) :: any
-local Act, Fx = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent
+local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
+local Cfg = require(LTD:WaitForChild("Config")) :: any
+local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
+local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
+local rgb = Color3.fromRGB
+for _, c in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health } do
+	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, c, false)
+end
 local function entrance()
 	Boss.play(function()
 		Act:FireServer("Skip")
 	end)
 end
+local on = {} :: any
+function on.wave(e)
+	Hud.banner(`WAVE {e.n}`, rgb(255, 238, 206))
+	Art.sound("wave", 0.35)
+end
+function on.omen(e)
+	Hud.whistleSound()
+	Hud.toast(Cfg.OmenWaves[e.n], rgb(214, 180, 255), 4)
+end
+function on.clear()
+	Art.sound("clear", 0.4)
+	Hud.toast(`Wave clear! +{Cfg.WaveBonus} coins`, rgb(150, 245, 160))
+end
+function on.leak()
+	Art.sound("leak", 0.5)
+	Hud.hurt()
+end
+function on.boss()
+	task.spawn(entrance)
+end
+function on.whistle()
+	Hud.whistleSound()
+	World.whistle()
+	Hud.toast("His whistle stops your units!", rgb(214, 180, 255))
+end
+function on.bag()
+	Hud.toast("His bag opens!", rgb(255, 196, 120))
+	Art.sound("creak", 0.6)
+end
+function on.bossdown()
+	World.fall()
+end
+on["end"] = function(e)
+	task.spawn(Hud.finish, e)
+end
+function on.crate(e)
+	task.spawn(Hud.crate, e)
+end
+function on.deny(e)
+	Hud.toast(e.why, rgb(255, 120, 110))
+	Art.sound("deny", 0.4)
+end
 Fx.OnClientEvent:Connect(function(list: { any })
 	for _, e in list do
-		if e.t == "boss" then
-			task.spawn(entrance)
+		if on[e.t] then
+			on[e.t](e)
 		end
 	end
 end)
--- Studio only: a button to watch the entrance until the match screen is built
-if game:GetService("RunService"):IsStudio() then
-	local gui = Instance.new("ScreenGui")
-	gui.Name, gui.ResetOnSpawn = "TestButton", false
-	local b = Instance.new("TextButton")
-	b.Size, b.Position, b.AnchorPoint = UDim2.fromOffset(230, 54), UDim2.new(0.5, 0, 1, -24), Vector2.new(0.5, 1)
-	b.BackgroundColor3, b.TextColor3, b.TextSize = Color3.fromRGB(200, 48, 52), Color3.new(1, 1, 1), 20
-	b.FontFace, b.Text = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy), "WATCH ENTRANCE"
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
-	b.Activated:Connect(entrance)
-	b.Parent = gui
-	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-end
+Snap.OnClientEvent:Connect(World.snap)
+Run.RenderStepped:Connect(function(dt: number)
+	World.step(dt)
+	Hud.step(dt)
+end)
+-- a wide first look at the map
+local me = game:GetService("Players").LocalPlayer
+me.CameraMaxZoomDistance = 60
+task.spawn(function()
+	local body = me.Character or me.CharacterAdded:Wait()
+	local head = body:WaitForChild("Head", 10) :: BasePart?
+	if not head then
+		return
+	end
+	task.wait(0.3)
+	local cam = workspace.CurrentCamera
+	me.CameraMinZoomDistance = 27
+	task.wait(0.1)
+	cam.CFrame = CFrame.lookAt(head.Position + Vector3.new(0, 16, 20), head.Position)
+	task.wait(0.4)
+	me.CameraMinZoomDistance = 0.5
+end)

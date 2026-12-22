@@ -21,4 +21,11 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - His face showed for 0.3 s: now about 0.8 s.
   - You looked bigger than him: a long lens (field of view 41) from further back makes him huge.
   - New sleeves, rope, fingers and nails (`art/silbon_v4.jpg`). In the scene you shrink to the map's size; the real players are hidden while it plays.
-- To do: walking enemies, units you can see, the buttons to place and upgrade, crate, his walk and fight moves.
+- **Playable match, 22 Dec (owner: "Yes, build it").** Picture: `art/match.jpg`. Saved as place version 69, not published.
+  - `Art` = ids, sounds, joints and sizes. `World` = everything drawn on the map (only on the player's screen). `Hud` = every button and window. `LTDClient` starts them.
+  - Models `art/cast.py`, icons `art/icons.py`, button finish `art/plate.py`, 19 sounds in one file `art/sfx.py`. All ours.
+  - Set by hand in Studio, not in `src/map_*`: two palms moved off the middle to (-24, -27) and (19, -27.5); Ambient (.45,.38,.48), OutdoorAmbient (.66,.55,.65), Exposure .34.
+  - Checked in Studio with a bot: 2 wins with the base at 40/40 (6 Llaneros; one of each chest unit plus 2 more Llaneros), 1 loss at the boss with 4 units and no upgrades, 1 loss in wave 3 with no units. About 58 frames a second. PC clicks and phone-size taps: chest, place, upgrade, sell, 2x speed, play again. No script errors.
+  - Not checked: a real phone, two players, sound by ear, a person playing it for fun or difficulty.
+- **Test traps:** `require(World)` from a test makes a second copy of the module that draws a jumbled figure; test through `Act` and the State attributes. `TouchTapInWorld` already counts the top bar (adding the inset put taps 58 px too low).
+- To do: save progress between visits (now gold and units are lost when you leave), music, the scene for winning him, more legends and maps.
