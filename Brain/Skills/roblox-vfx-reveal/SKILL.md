@@ -192,6 +192,13 @@ Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/
 - Fire light over a bright gym blows out to cream: keep Beam Brightness near 1.1.
 - **Photos of a worn aura:** keep the camera on a clear side and turn the character. Gym props have CanQuery off, so spatial queries miss them.
 
+## 4g. A 3D piece in an effect goes through the 3D skill (owner, 23 Dec 2026: "are u using the new 3D rules")
+I built two aura back pieces (GYM ARC Forged, Gemstone) straight in Blender code: no sheet, no trace, about 3k flat-faceted triangles, light drawn in Python. Before the FIRST mesh of any aura or effect:
+- Open `roblox-3d-model-from-sheet` and follow it: one-page sheet (1e), build spec (1d), traced parts with gates (4), two polish passes, soft baked shadows.
+- Rare worn pieces are high detail (up to about 10-20k triangles), never low-poly.
+- Glow, falls, floor light and sparks are Blender renders, never Python gradients.
+- No upload and no card picture before the gates pass.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.
