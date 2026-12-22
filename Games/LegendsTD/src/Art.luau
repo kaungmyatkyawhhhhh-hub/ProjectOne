@@ -26,6 +26,12 @@ Art.Enemies = {
 	Hat = { Dust = rgb(240, 208, 130), Size = 0.46, Foot = V3(0.42, 0.78, 0), FootSize = 0.95, Stride = 2.6, High = 4.4, Hop = 0.55, Joints = {} },
 	Big = { Dust = rgb(214, 166, 112), Heavy = true, Arms = "swing", Size = 0.5, Foot = V3(0.95, 1.2, 0), FootSize = 1.55, Stride = 2.6, High = 7.2, Joints = { ArmL = V3(-1.8, 3.9, 0), ArmR = V3(1.8, 3.9, 0) } },
 } :: any
+-- how big they stand at home, how wide their stone is, what you hear when you tap them
+Art.Home = {
+	Silbon = { Size = 0.57, Stone = 1.3, Whistle = true },
+	Yaga = { Size = 0.46, Stone = 1.65, Say = "cluck" },
+} :: any
+Art.Stars = "rbxassetid://126214968431104" -- left = won, right = empty (art/stars.py)
 Art.Levels = { rgb(236, 226, 205), rgb(94, 220, 120), rgb(80, 170, 255), rgb(255, 196, 60) }
 function Art.icon(img: any, name: string)
 	local i = Art.Icons[name]

@@ -77,7 +77,7 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, units = {}, team = {}, legends = {} } :: any
+	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {} } :: any
 	for _, l in Cfg.LegendOrder do
 		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l) }
 	end
@@ -110,6 +110,8 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 		p:SetAttribute("E_Llanero", true)
 	end
 	p:SetAttribute("NoMusic", d.nomusic == true)
+	-- saves from before this was kept count as played, and so does every save with other gold than you start with
+	p:SetAttribute("Played", d.played == true or d.gold ~= nil and (d.played == nil or d.gold ~= Cfg.StartGold))
 	local legends = if type(d.legends) == "table" then d.legends else { Silbon = { wins = d.wins, miss = d.miss } } -- the first saves knew only him
 	for _, l in Cfg.LegendOrder do
 		local one = if type(legends[l]) == "table" then legends[l] else {}

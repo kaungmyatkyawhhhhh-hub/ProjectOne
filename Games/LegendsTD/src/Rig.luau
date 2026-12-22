@@ -108,4 +108,14 @@ end
 function Rig.unit(r: any, at: CFrame, s: number, hit: number)
 	Rig.pose(r, at, { sway = 1.4 * s, nod = -4 - 16 * hit, bow = 3 - 9 * hit, armL = 4 * s + 22 * hit, armOut = 5 + 18 * hit, tilt = 5 * s })
 end
+-- standing at home. look = degrees his head turns, act = seconds since he began to wave
+Rig.Greet = 2.7
+function Rig.home(r: any, at: CFrame, clock: number, look: number, act: number?)
+	local s, w = math.sin(clock * 1.5), 0
+	if act then
+		w = ease(act, 0, 0.45) * (1 - ease(act, 2.15, 2.7))
+	end
+	local wave = math.sin((act or 0) * 10)
+	Rig.pose(r, at, { sway = 1.4 * s + 3 * w, nod = -3 + 2 * s + 5 * w, bow = 3 + 1.2 * s, turn = look, tilt = 3 * s + 7 * w, armL = 4 * s + 160 * w, armOut = 5 + (13 * wave - 7) * w })
+end
 return Rig

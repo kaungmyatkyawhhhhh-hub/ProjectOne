@@ -9,7 +9,7 @@ local State = LTD:WaitForChild("State")
 local UnitFolder = State:WaitForChild("Units")
 local V3, CF, rgb, WHITE = Vector3.new, CFrame.new, Color3.fromRGB, Color3.new(1, 1, 1)
 local S, ROAD = Cfg.Scale, -1.2 * Cfg.Scale
-local World = { units = {} :: any, enemies = {} :: any, selected = nil :: number? }
+local World = { units = {} :: any, enemies = {} :: any, selected = nil :: number?, Rigs = Rigs }
 local root = Instance.new("Folder")
 root.Name = "LTD_World"
 root.Parent = workspace
@@ -424,7 +424,7 @@ local function poseUnit(u: any, at: CFrame, dt: number)
 end
 local GROW = { 1, 1.07, 1.14, 1.24 }
 -- a lamp steps aside while a unit stands on its spot
-local lamps = {}
+local lamps, hidden = {}, {} :: { BasePart }
 function World.legend() -- another map came in
 	lamps = {}
 	for _, p in workspace:WaitForChild("Map"):GetChildren() do
@@ -441,6 +441,21 @@ local function clearLamps()
 			near = near or (Vector2.new(p.Position.X, p.Position.Z) - Vector2.new(u.pos.X, u.pos.Z)).Magnitude < 2.4
 		end
 		p.LocalTransparencyModifier = if near then 1 else 0
+	end
+end
+function World.stage(mid: Vector3?) -- home: no tree, lamp or fence between the camera and you, or hanging into the picture
+	for _, p in hidden do
+		p.LocalTransparencyModifier = 0
+	end
+	hidden = {}
+	for _, p in if mid then workspace:WaitForChild("Map"):GetChildren() else {} do
+		if p:IsA("BasePart") and p.Size.Magnitude < 25 and p.Position.Y + p.Size.Y / 2 > 3 then
+			local d = p.Position - mid :: Vector3
+			if math.abs(d.X) < 9 and d.Z > -1 and d.Z < 34 then
+				p.LocalTransparencyModifier = 1
+				table.insert(hidden, p)
+			end
+		end
 	end
 end
 local function sync(c: Instance)

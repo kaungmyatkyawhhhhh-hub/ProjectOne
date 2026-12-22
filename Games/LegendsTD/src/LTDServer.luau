@@ -42,10 +42,10 @@ local function choose(name: string)
 			(Lighting :: any)[q][k] = v
 		end
 	end
-	(workspace :: any).SpawnLocation.Position = Vector3.new(Cfg.Spawn.X, 0.5, Cfg.Spawn.Z)
+	(workspace :: any).SpawnLocation.CFrame = CFrame.new(Cfg.Spawn.X, 0.5, Cfg.Spawn.Z) * CFrame.Angles(0, math.pi, 0) -- facing the camera at home
 	for _, p in Players:GetPlayers() do
 		if p.Character then
-			p.Character:PivotTo(CFrame.new(Cfg.Spawn + Vector3.new(0, 1, 0)))
+			p.Character:PivotTo(CFrame.new(Cfg.Spawn + Vector3.new(0, 1, 0)) * CFrame.Angles(0, math.pi, 0))
 		end
 	end
 	set(State, "Legend", name)
@@ -117,6 +117,7 @@ local function reward()
 			local win = sim.result == "Win"
 			local gold = Cfg.WaveGold * (if win then #Cfg.Waves else sim.wave - 1) + (if win then Cfg.WinGold else 0)
 			set(p, "Gold", get(p, "Gold") + gold)
+			set(p, "Played", true) -- from now on home shows everything
 			local drop, new, star, full, opens = false, false, 0, false, nil
 			if win then
 				local me, wins, miss = Cfg.Legend, "W_" .. Cfg.Legend, "M_" .. Cfg.Legend
@@ -336,6 +337,9 @@ local function join(p: Player)
 		warn(`LTD: progress of {p.UserId} did not load, this visit is not saved: {why}`)
 	end
 	Save.apply(p, if visit then visit.data else {}, Cfg)
+	if not visit then
+		set(p, "Played", true) -- we do not know: show everything
+	end
 	set(p, "Saves", visit ~= nil)
 	visits[p] = visit
 	p.AttributeChanged:Connect(function(k)

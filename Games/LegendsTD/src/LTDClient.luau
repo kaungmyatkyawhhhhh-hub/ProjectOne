@@ -6,7 +6,7 @@ local Cfg = require(LTD:WaitForChild("Config")) :: any
 local State = LTD:WaitForChild("State")
 Cfg.use(State:GetAttribute("Legend") or "Silbon") -- before the others read it
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
-local Music = require(LTD:WaitForChild("Music")) :: any
+local Music, Home = require(LTD:WaitForChild("Music")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local rgb = Color3.fromRGB
 State:GetAttributeChangedSignal("Legend"):Connect(function()
@@ -104,23 +104,110 @@ end)
 Snap.OnClientEvent:Connect(World.snap)
 Run.RenderStepped:Connect(function(dt: number)
 	World.step(dt)
+	Home.step(dt)
 	Hud.step(dt)
 	Music.step(dt)
 end)
--- a wide first look at the map
-local me = game:GetService("Players").LocalPlayer
-me.CameraMaxZoomDistance = 60
-task.spawn(function()
-	local body = me.Character or me.CharacterAdded:Wait()
-	local head = body:WaitForChild("Head", 10) :: BasePart?
-	if not head then
+-- THE CAMERA. Low in front of you and the legends at home, high over the map in a match. You can always turn and zoom it yourself.
+local Players = game:GetService("Players")
+local me = Players.LocalPlayer
+local Views = { home = { turn = CFrame.Angles(math.rad(-17), 0, 0), far = 23, low = -2.6 }, map = { turn = CFrame.Angles(math.rad(-38.7), 0, 0), far = 25.6, low = 0 } } :: any
+local mine: any = nil -- how you had it in your last match
+local function view(name: string, time: number)
+	local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+	if not hum then
 		return
 	end
-	task.wait(0.3)
-	local cam = workspace.CurrentCamera
-	me.CameraMinZoomDistance = 27
-	task.wait(0.1)
-	cam.CFrame = CFrame.lookAt(head.Position + Vector3.new(0, 16, 20), head.Position)
-	task.wait(0.4)
-	me.CameraMinZoomDistance = 0.5
+	local cam, to, t = workspace.CurrentCamera, Views[name], 0
+	local turn, far, low = cam.CFrame.Rotation, (cam.CFrame.Position - cam.Focus.Position).Magnitude, hum.CameraOffset.Y
+	if cam.CameraType ~= Enum.CameraType.Custom then -- it is still looking at the beaten boss: go on from where you were
+		turn, far = (mine or Views.map).turn, (mine or Views.map).far
+	end
+	local goal = if name == "map" and mine then mine else to
+	if game:GetService("GuiService").ReducedMotionEnabled then
+		time = 0
+	end
+	Run:UnbindFromRenderStep("LTD_View")
+	Run:BindToRenderStep("LTD_View", Enum.RenderPriority.Camera.Value - 1, function(dt: number)
+		if cam.CameraType ~= Enum.CameraType.Custom then -- a scene has it
+			return
+		end
+		t += math.min(dt, 0.05) -- a phone can need a third of a second for one frame while loading: never skip the move
+		local x = if time > 0 then math.min(1, t / time) else 1
+		x = x * x * (3 - 2 * x)
+		cam.CFrame = turn:Lerp(goal.turn, x) + cam.CFrame.Position
+		hum.CameraOffset = Vector3.new(0, low + (to.low - low) * x, 0)
+		local d = far + (goal.far - far) * x
+		me.CameraMaxZoomDistance = 200 -- min may never be above max
+		me.CameraMinZoomDistance = d
+		me.CameraMaxZoomDistance = d
+		if t > time + 0.2 and (math.abs((cam.CFrame.Position - cam.Focus.Position).Magnitude - d) < 1 or t > time + 1) then
+			me.CameraMaxZoomDistance = 60
+			me.CameraMinZoomDistance = 0.5
+			Run:UnbindFromRenderStep("LTD_View")
+		end
+	end)
+end
+local function atHome(): boolean
+	return State:GetAttribute("Phase") == "Ready"
+end
+-- back to the middle, facing the camera. Friends stand next to each other
+local function stand()
+	local all, n = Players:GetPlayers(), 1
+	table.sort(all, function(a, b)
+		return a.UserId < b.UserId
+	end)
+	n = table.find(all, me) or 1
+	local spot
+	for i = n, n + #all do -- your own place, or the next free one
+		local side = if i % 2 == 0 then i / 2 else -(i - 1) / 2
+		spot = Cfg.Spawn + Vector3.new(2.6 * side, 1, 1.4 * math.abs(side))
+		local free = true
+		for _, p in all do
+			local at = p ~= me and p.Character and p.Character:GetPivot().Position
+			free = free and not (at and ((at - spot) * Vector3.new(1, 0, 1)).Magnitude < 2)
+		end
+		if free then
+			break
+		end
+	end
+	local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Health > 0 then
+		(me.Character :: Model):PivotTo(CFrame.new(spot) * CFrame.Angles(0, math.pi, 0))
+	end
+end
+local was = State:GetAttribute("Phase")
+State:GetAttributeChangedSignal("Phase"):Connect(function()
+	local now, cam = State:GetAttribute("Phase"), workspace.CurrentCamera
+	if now == "Result" and cam.CameraType == Enum.CameraType.Custom then
+		mine = { turn = cam.CFrame.Rotation, far = math.clamp((cam.CFrame.Position - cam.Focus.Position).Magnitude, 8, 60) }
+	elseif now == "Ready" then
+		stand()
+		view("home", 0.5)
+	elseif was == "Ready" then
+		view("map", 0.6)
+	end
+	was = now
 end)
+State:GetAttributeChangedSignal("Legend"):Connect(function() -- behind the curtain
+	if atHome() then
+		task.wait(0.1) -- the server has moved everyone to the new map first
+		if atHome() then -- a friend can be quicker with PLAY
+			stand()
+			view("home", 0)
+		end
+	end
+end)
+local function arrive(body: Model)
+	if body:WaitForChild("Humanoid", 10) and body:WaitForChild("Head", 10) then
+		task.wait(0.3)
+		if atHome() then
+			stand()
+		end
+		view(if atHome() then "home" else "map", 0)
+	end
+end
+me.CharacterAdded:Connect(arrive)
+if me.Character then
+	task.spawn(arrive, me.Character)
+end

@@ -51,27 +51,31 @@ local function step(phase: number, far: number, high: number): any -- one foot o
 	return { far * cos(phase), high * up, -24 * up }
 end
 Hut.step = step
+-- a jump: the pose, how high, and if it is over
+local function jump(t: number, hop: any): (any, number, boolean)
+	if t < hop.Crouch then
+		local a = sin(math.min(1, t / hop.Crouch) * math.pi / 2)
+		return { lift = -4.6 * a, bow = 9 * a, nod = -12 * a }, 0, false
+	elseif t < hop.Crouch + hop.Air then
+		local a = (t - hop.Crouch) / hop.Air
+		local hang = { 1.2 * sin(a * 2 * math.pi), -1.6 * sin(a * math.pi), -34 * sin(a * math.pi) }
+		local on = math.min(1, a * 5, (1 - a) * 5)
+		return { lift = -4.6 * (1 - math.min(1, a * 3)) - 2.4 * math.max(0, a * 4 - 3), bow = 9 + 5 * on - 26 * a * on - 9 * a * (1 - on), nod = -12 * (1 - math.min(1, a * 5)), footL = hang, footR = hang, tilt = 10 * on, lean = 8 * on }, 13 * 4 * a * (1 - a), false
+	end
+	local a = math.min(1, (t - hop.Crouch - hop.Air) / 0.4)
+	local on = math.min(1, a * 5) -- the weight comes down a moment after the feet
+	return { lift = -4.8 * (1 - a) ^ 2 + 2.4 * (1 - on), bow = 9 * (1 - a) * on, nod = 16 * (1 - a) * on }, 0, a >= 1
+end
 -- e.phase = steps, e.hop = seconds since a jump began
 function Hut.walk(e: any, at: CFrame)
 	local f, s = e.phase, sin(e.phase)
 	local p = { lift = -1 + 0.5 * math.abs(s), sway = 3.5 * s, bow = 3, footL = step(f, 2.4, 2.2), footR = step(f + math.pi, 2.4, 2.2), nod = 5 * s, look = 14 * sin(f * 0.37), tilt = 6 * s } :: any
 	local hop = Cfg.Hop
 	if e.hop and hop then
-		local t, high = e.hop, 0
-		if t < hop.Crouch then
-			local a = sin(math.min(1, t / hop.Crouch) * math.pi / 2)
-			p = { lift = -4.6 * a, bow = 9 * a, nod = -12 * a }
-		elseif t < hop.Crouch + hop.Air then
-			local a = (t - hop.Crouch) / hop.Air
-			high = 13 * 4 * a * (1 - a)
-			local hang = { 1.2 * (1 - 2 * a), -1.6 * sin(a * math.pi), -34 * sin(a * math.pi) }
-			p = { lift = -4.6 * (1 - math.min(1, a * 4)) - 2.4 * math.max(0, a * 4 - 3), bow = 14 - 26 * a, footL = hang, footR = hang, tilt = 10, lean = 8 }
-		else
-			local a = math.min(1, (t - hop.Crouch - hop.Air) / 0.4)
-			p = { lift = -4.8 * (1 - a) ^ 2, bow = 7 * (1 - a), nod = 16 * (1 - a) }
-			if a >= 1 then
-				e.hop = nil
-			end
+		local high, over
+		p, high, over = jump(e.hop, hop)
+		if over then
+			e.hop = nil
 		end
 		at *= CF(0, high * e.rig.s, 0)
 		e.high = high
@@ -104,5 +108,23 @@ function Hut.fall(e: any, t: number)
 end
 function Hut.unit(r: any, at: CFrame, s: number, hit: number)
 	Hut.pose(r, at, { lift = -0.9 + 0.35 * s - 1.4 * hit, sway = 1.6 * s, bow = 2 + 12 * hit, nod = 3 * s + 22 * hit, look = 10 * s, lean = 16 * hit, tilt = 5 * s })
+end
+-- standing at home. look = degrees she turns her head, act = seconds since the hut began to jump for you
+Hut.Greet, Hut.GreetLand = 1.6, 1.2
+function Hut.home(r: any, at: CFrame, clock: number, look: number, act: number?)
+	local s = sin(clock * 1.7)
+	local p = { lift = -0.9 + 0.35 * s, sway = 1.6 * s, bow = 2, nod = 3 * s, look = look, tilt = 5 * s, lean = 0 } :: any
+	if act then
+		local j, high = jump(act, { Crouch = 0.45, Air = 0.75 })
+		local w = Rig.ease(act, 0, 0.2) * (1 - Rig.ease(act, 1.25, 1.6))
+		for k, v in p do
+			if k ~= "look" then
+				p[k] = v + ((j[k] or 0) - v) * w
+			end
+		end
+		p.footL, p.footR = j.footL, j.footR
+		at *= CF(0, 0.35 * high * r.s, 0) -- lower than in the fight: the title is above it
+	end
+	Hut.pose(r, at, p)
 end
 return Hut

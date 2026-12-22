@@ -2,7 +2,7 @@
 -- Hud: every button, bar and window. Sizes are points on a 760 x 400 screen, scaled to the real one.
 local Players, UIS, Gui, Tween, Lighting = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("GuiService"), game:GetService("TweenService"), game:GetService("Lighting")
 local LTD = script.Parent
-local Cfg, Art, World, Boss = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any
+local Cfg, Art, World, Boss, Home = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Act, State = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("State")
 local me = Players.LocalPlayer
 local rgb, V2, U2, WHITE = Color3.fromRGB, Vector2.new, UDim2.fromOffset, Color3.new(1, 1, 1)
@@ -93,6 +93,39 @@ local function price(parent: Instance, name: string, size: number, props: any, w
 	end
 	icon(f, name, size * 1.25, { LayoutOrder = 1 })
 	return text(f, "", size, { LayoutOrder = 2, Size = U2(0, size + 4), AutomaticSize = Enum.AutomaticSize.X }), f
+end
+-- five stars. The next one fills up a third with every win, on the third it is sure. Gives the frame and set(stars, share of the next one, seconds)
+local function starBar(parent: Instance, size: number, props: any): (any, (number, number, number?) -> ())
+	local f = new("Frame", parent, { Name = "Stars", BackgroundTransparency = 1, Size = U2(Cfg.MaxStars * (size + 2) - 2, size), ZIndex = 4 })
+	for k, v in props do
+		f[k] = v
+	end
+	local clips = {}
+	local function star(p: Instance, x: number, z: number): any
+		return new("ImageLabel", p, { BackgroundTransparency = 1, Size = U2(size, size), Position = U2(x, 0), Image = Art.Stars, ImageRectSize = V2(256, 256), ImageRectOffset = V2(if z == 4 then 256 else 0, 0), ZIndex = z })
+	end
+	for i = 1, Cfg.MaxStars do
+		local x = (i - 1) * (size + 2)
+		star(f, x, 4)
+		clips[i] = new("Frame", f, { BackgroundTransparency = 1, ClipsDescendants = true, Position = U2(x, 0), Size = U2(0, size), ZIndex = 5 })
+		star(clips[i], 0, 5)
+	end
+	return f, function(n: number, share: number, time: number?)
+		for i, c in clips do
+			local to = U2(size * (if i <= n then 1 elseif i == n + 1 then math.clamp(share, 0, 1) else 0), size)
+			if time and c.Size ~= to then
+				Tween:Create(c, TweenInfo.new(time, Enum.EasingStyle.Quad), { Size = to }):Play()
+			elseif not time then
+				c.Size = to
+			end
+		end
+	end
+end
+local function starsOf(name: string): (number, number)
+	return me:GetAttribute("U_" .. name) or 0, me:GetAttribute("M_" .. name) or 0
+end
+local function first(): boolean -- nothing played yet: home shows only PLAY
+	return me:GetAttribute("Played") == false
 end
 local function stars(n: number): string
 	return string.rep("★", n) .. string.rep("☆", Cfg.MaxStars - n)
@@ -426,7 +459,9 @@ local function chance(kind: string): string
 			return `{o[2]}% in the chest`
 		end
 	end
-	return if Cfg.Legends[kind] then Cfg.Legends[kind].Own else "Your first unit"
+	return if Cfg.Legends[kind] then Cfg.statueLine(kind, function(k)
+		return me:GetAttribute(k)
+	end) else "Your first unit"
 end
 function openUnits()
 	local f = window(660, 246, "YOUR UNITS")
@@ -470,7 +505,13 @@ local function prize(f: any, kind: string, y: number, isNew: boolean, star: numb
 	c.b.Squish.Scale = 0.2
 	Tween:Create(c.b.Squish, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	text(f, def.Name, 26, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 156), Size = U2(320, 30) })
-	text(f, if isNew then "NEW UNIT!" elseif full then `Already full: +{Cfg.CopyGold} gold` else `{stars(star)}  stronger!`, 16, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 186), Size = U2(320, 20), TextColor3 = if isNew then rgb(120, 245, 140) else rgb(255, 206, 70) })
+	if isNew or full then
+		text(f, if isNew then "NEW UNIT!" else `Already full: +{Cfg.CopyGold} gold`, 16, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 186), Size = U2(320, 20), TextColor3 = if isNew then rgb(120, 245, 140) else rgb(255, 206, 70) })
+	else
+		local _, set = starBar(f, 26, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 184) })
+		set(star - 1, 0)
+		task.delay(0.45, set, star, 0, 0.35)
+	end
 	return c
 end
 local opening = false
@@ -545,17 +586,22 @@ function Hud.finish(e: any)
 	if not seen or me:GetAttribute("NoMusic") then -- the scene ends on its own last chord
 		Art.sound(if e.win then "win" else "lose", 0.6)
 	end
-	local f = window(460, if e.drop then 372 else 236)
+	local f = window(460, if e.drop then 372 else 278)
 	text(f, if e.win then "YOU WIN!" else "BASE LOST", 46, { Size = UDim2.new(1, 0, 0, 52), TextColor3 = if e.win then rgb(255, 214, 80) else rgb(255, 120, 110) })
 	local y = 58
 	if e.drop then
 		prize(f, Cfg.Legend, y, e.new, e.star, e.full)
 		y += 212
 	else
-		text(f, if e.win then Cfg.Away else `You reached wave {e.wave} of {#Cfg.Waves}.`, 18, { Position = U2(0, y), Size = UDim2.new(1, 0, 0, 22) })
-		local left = Cfg.DropSure - (me:GetAttribute("M_" .. Cfg.Legend) or 0)
-		text(f, if e.win then `{math.floor(Cfg.DropChance * 100)}% to catch {Cfg.Him} each win. Yours for sure in {left} more {if left == 1 then "win" else "wins"}.` else "Place more units and upgrade them!", 16, { Position = U2(0, y + 26), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
-		y += 54
+		local have, miss = starsOf(Cfg.Legend)
+		text(f, if not e.win then `You reached wave {e.wave} of {#Cfg.Waves}. Upgrade more!` elseif have == 0 then Cfg.Away elseif have >= Cfg.MaxStars then `You beat {Cfg.Units[Cfg.Legend].Name} again!` else `You beat {Cfg.Units[Cfg.Legend].Name}! No new star this time.`, 18, { Position = U2(0, y), Size = UDim2.new(1, 0, 0, 22) })
+		local _, set = starBar(f, 38, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 28) })
+		set(have, (if e.win then miss - 1 else miss) / Cfg.DropSure)
+		if e.win then -- this win counts: the next star fills up
+			task.delay(0.5, set, have, miss / Cfg.DropSure, 0.5)
+		end
+		text(f, `{Cfg.nextStar(have, miss)} {if have < Cfg.MaxStars and miss < Cfg.DropSure - 1 then `{math.floor(Cfg.DropChance * 100)}% each win.` else ""}`, 16, { Position = U2(0, y + 70), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+		y += 96
 	end
 	local g = price(f, "Gold", 24, { Position = U2(0, y) })
 	g.Text = `+{e.gold} gold`
@@ -583,8 +629,13 @@ end
 
 -- HOME
 local home = new("Frame", root, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false })
-local title = text(home, "", 46, { Position = U2(0, 44), Size = UDim2.new(1, 0, 0, 52), TextColor3 = rgb(255, 236, 206) })
-local under = text(home, "", 18, { Position = U2(0, 94), Size = UDim2.new(1, 0, 0, 22), TextColor3 = rgb(255, 196, 110) })
+-- one slim line on top: the legends stand below it
+local title = text(home, "", 34, { Position = U2(0, 4), Size = UDim2.new(1, 0, 0, 38), TextColor3 = rgb(255, 236, 206) })
+local under = text(home, "", 16, { Position = U2(0, 41), Size = UDim2.new(1, 0, 0, 20), TextColor3 = rgb(255, 196, 110) })
+local starRow = new("Frame", home, { BackgroundTransparency = 1, Position = U2(0, 40), Size = UDim2.new(1, 0, 0, 22) })
+new("UIListLayout", starRow, { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
+local _, setStars = starBar(starRow, 22, { LayoutOrder = 1 })
+local starLine = text(starRow, "", 14, { LayoutOrder = 2, Size = U2(0, 20), AutomaticSize = Enum.AutomaticSize.X, TextColor3 = rgb(255, 214, 130) })
 local play = button(home, GREEN, U2(180, 62), { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112) }, function()
 	Act:FireServer("Play")
 end)
@@ -602,15 +653,19 @@ end)
 text(units, "UNITS", 19, { Size = UDim2.new(1, 0, 1, -4) })
 
 -- LEGENDS: one tile each on the left edge
+local function choose(name: string)
+	local need = Cfg.Legends[name].Need
+	if need and (me:GetAttribute("W_" .. need) or 0) == 0 then
+		deny(`Beat {Cfg.Units[need].Name} first!`)
+	else
+		Act:FireServer("Pick", name)
+	end
+end
 local tiles = {}
 for i, name in Cfg.LegendOrder do
 	local l = Cfg.Legends[name]
 	local b = button(home, NAVY, U2(148, 58), { Name = name, Position = U2(14, 62 + (i - 1) * 68) }, function()
-		if l.Need and (me:GetAttribute("W_" .. l.Need) or 0) == 0 then
-			deny(`Beat {Cfg.Units[l.Need].Name} first!`)
-		else
-			Act:FireServer("Pick", name)
-		end
+		choose(name)
 	end)
 	local clip = new("Frame", b, { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = V2(0, 1), Position = UDim2.new(0, 3, 1, -5), Size = U2(56, 66), ZIndex = 2 })
 	local pic = icon(clip, name, 60, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 2) })
@@ -626,7 +681,7 @@ local function drawTiles()
 	for name, q in tiles do
 		local need, wins, on = Cfg.Legends[name].Need, me:GetAttribute("W_" .. name) or 0, Cfg.Legend == name
 		local open = not need or (me:GetAttribute("W_" .. need) or 0) > 0
-		q.b.Visible = me:GetAttribute("Gold") ~= nil
+		q.b.Visible = me:GetAttribute("Gold") ~= nil and not first()
 		q.b.BackgroundColor3 = if on then BLUE elseif open then NAVY else GREY
 		q.edge.Color, q.edge.Thickness = if on then WHITE else INK, if on then 3 else 2.5
 		q.pic.ImageColor3 = if open then WHITE else rgb(26, 20, 40)
@@ -648,6 +703,18 @@ Hud.legend()
 
 -- INPUT on the map
 local function tap(at: Vector2)
+	if home.Visible and not first() then -- a legend at home: the chosen one greets you, another one takes you to its map
+		local name = Home.pick(at)
+		if name and name ~= Cfg.Legend then
+			Art.sound("click", 0.35)
+			choose(name)
+		elseif name and (me:GetAttribute("U_" .. name) or 0) > 0 then
+			if Home.greet(name) and Art.Home[name].Whistle then
+				Hud.whistleSound()
+			end
+		end
+		return
+	end
 	if windowOpen or phase() == "Ready" or phase() == "Result" or Boss.Playing then
 		return
 	end
@@ -723,16 +790,21 @@ function Hud.step(dt: number)
 	local loaded = me:GetAttribute("Gold") ~= nil
 	play.TextLabel.Text = if loaded then "PLAY" else "LOADING"
 	play.TextLabel.TextSize = if loaded then 32 else 24
-	chest.Visible, units.Visible = loaded, loaded
-	goldPill.Visible = p == "Ready" and loaded
+	local full = loaded and not first()
+	chest.Visible, units.Visible = full, full
+	goldPill.Visible = p == "Ready" and full
+	under.Visible, starRow.Visible = not full, full
 	if home.Visible then
 		drawTiles()
+		local have, miss = starsOf(Cfg.Legend)
+		setStars(have, miss / Cfg.DropSure)
+		starLine.Text = Cfg.nextStar(have, miss)
 	end
-	musicBtn.Visible, musicBtn.Position = loaded, UDim2.new(1, if playing then -84 elseif p == "Ready" then -132 else -12, 0, if playing then 8 else 6)
+	musicBtn.Visible, musicBtn.Position = loaded and (full or p ~= "Ready"), UDim2.new(1, if playing then -84 elseif p == "Ready" then -132 else -12, 0, if playing then 8 else 6)
 	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")
 	toastText.Position = UDim2.new(0.5, 0, 1, if p == "Ready" and not windowOpen then -186 else -170)
 	local aiming = placing ~= nil and touch() -- on a phone the two buttons take the place of the cards
-	coins.Visible, tray.Visible = playing and not aiming, p ~= "Result" and not windowOpen and not aiming
+	coins.Visible, tray.Visible = playing and not aiming, (playing or p == "Ready" and full) and not windowOpen and not aiming
 	hint.Position = UDim2.new(0.5, 0, 1, if aiming then -80 else -144)
 	local gold = me:GetAttribute("Gold") or 0
 	goldText.Text = tostring(gold)

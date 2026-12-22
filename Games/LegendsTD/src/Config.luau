@@ -189,6 +189,24 @@ for _, l in C.Legends do
 		l.Hop.Far *= S
 	end
 end
+-- HOME. Where the legends stand, seen from the spawn point, in LegendOrder. Every map keeps this ground free.
+C.HomeSpots = { V3(-6.4, 0, -2.5), V3(6.4, 0, -2.5) }
+-- what the star bar says. miss = wins without a copy since the last one
+function C.nextStar(stars: number, miss: number): string
+	if stars >= C.MaxStars then
+		return `All {C.MaxStars} stars! A copy is now {C.CopyGold} gold.`
+	end
+	local left = math.max(1, C.DropSure - miss)
+	return `{if stars == 0 then "Yours" else "Next star"} for sure {if left == 1 then "with your next win!" else `in {left} wins.`}`
+end
+-- what a statue says. get = the player's attributes by name
+function C.statueLine(name: string, get: (string) -> any): string
+	local l = C.Legends[name]
+	if l.Need and (get("W_" .. l.Need) or 0) == 0 then
+		return `Beat {C.Units[l.Need].Name} first`
+	end
+	return if (get("W_" .. name) or 0) == 0 then l.Own else C.nextStar(0, get("M_" .. name) or 0)
+end
 function C.use(name: string)
 	local l = C.Legends[name]
 	C.Legend = name
