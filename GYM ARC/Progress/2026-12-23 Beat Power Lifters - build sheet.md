@@ -12,16 +12,11 @@ Owner, 23 Dec: "we need to make it like powerlifters", then **"we need to be bet
 **Ours looked cheap or confusing:** Ned pressed against the camera; labels on top of each other; coach + growth box + insult + signs + arrow all at once; "Go lift that bar" (which bar?), "0/3" of what; giant arrow like a free model.
 **Both want what neither has:** one lift that looks insanely heavy.
 
-## 1. Walking screen: our own (picture shown to the owner, waiting for a yes)
-Owner, 23 Dec, on the first picture: "dont this look like an exact copy of powerlifters". Right: same places for everything. **Banned:** colour button column on the left, coach portrait in a gold ring at the top, stamina and money bottom left, yellow marker, green floor arrows.
-Picture: `2026-12-23 Our own screen - barbell and ruler.jpg`, source `Art/UIKit/gui_22dec/own/` (scene.py = sizes, render.py = 3D plates and Dex).
-- **The menu is a loaded barbell** at the bottom: each button is a coloured 3D plate with an icon and one word. The bar in the middle is your energy.
-- **A height ruler** on the right: you climb it as you grow, past the bosses' faces. Passed ones get a tick; the next one is the goal. It replaces the growth card and the word spurt.
-- **Coach Dex leans in** from the side in 3D with one order: place, number, pips. He leaves after a few seconds and comes back for the next goal.
-- **A spotlight** falls on the goal machine. No marker, no arrows.
-- One goal at a time, no overlapping labels, boss bubbles within 10 studs only and never together with Dex.
-- Phone: ruler shorter, above the jump button; barbell between the thumb areas; plates 44 px or more; Dex above the thumb stick.
-- Use the real boss heights.
+## 1. Walking screen: the approved look E, more fun (shown to the owner, waiting for a yes)
+Tried and rejected on 23 Dec: a Power Lifters layout ("exact copy of powerlifters"); a barbell menu with a height ruler and a big leaning coach ("its so much worse", "our target audiences wont like that"). **Lesson: start from what the owner already approved and change little.**
+Picture: `2026-12-23 Approved look, more fun.jpg`, source `Art/UIKit/gui_22dec/fun/scene_e2.py`.
+- Everything stays where look E has it. Only: tiles in full colour; boosts behind a tap; "Next growth"; one goal pill at the top (muscle picture, place, reps); a path of light to a spotlight on the machine; coloured plates.
+- One goal at a time, no overlapping labels, boss bubbles within 10 studs only.
 
 ## 2. The insane lift (lifting): our "whoa"
 On a new record or a PR attempt, about 3 seconds, can be skipped after 1:
