@@ -7435,3 +7435,13 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Decision:** no uploaded picture, icon, decal or texture sheet of a bare chest, bottom, hips, thighs or torso, whole or cropped, any colour, with or without a head. Muscles are shown by an object (bench, dumbbell, pull-up bar, rack, plate) or by the player's own clothed character, live. This replaces "lit 3D muscles" in look E.
 - **Before any upload:** show the picture small, without its label, to a fresh pair of eyes: "what is this?" If anyone could see a private body part, it is not uploaded.
 - **Hold:** Studio and all uploads stop until the coordinator lifts the line in the Founder lock.
+
+**Correction, same day (from gui-modern, Studio log):** the flagged picture came from the redraw batch the coordinator ordered on 23 Dec, not from the 22 Dec batch. 7 of 9 pictures went through, ending 23:42:12 UTC; the account was kicked two seconds later. The four older torso pictures were still listed as Approved minutes before. Which picture was reviewed first can't be seen from the log; Roblox's notice names 115088011096014. An approved picture is not a safe picture: the older ones leave the game too.
+**Second account:** Studio was reopened under another account about 23:45 UTC; who did it is not known yet. No work goes through it.
+
+## 2026-12-23 STOP: Roblox moderated the account, uploads and Studio on hold
+- **What happened (Studio's own log, UTC 22 Dec):** gui-modern uploaded 9 pictures (redrawn chest, core, shoulders, arms, back; shop, aura, gift, more icons). 7 went through, 2 timed out at 23:42:12. 23:42:14 kicked from the place. 23:42:43 on the retry: `403 User is moderated`. Studio was reopened 23:45 to 23:47 under a different account.
+- **Not known:** the reason, which picture, how long, who signed in with the other account. The timing points at that batch; an older upload is possible. Minutes earlier Roblox still said Approved for the four torso pictures of 22 Dec, so "Approved" is no protection.
+- **Decision:** no uploads, edits or saves by any session, from any account, until the owner answers. **Reason:** working on through a second account can make it worse for him, and it is his account.
+- **Where the work is:** last save v4733. The trainer fix (GrowthFX) and the style A buttons were never saved: `Art/UIKit/gui_22dec/glow/patches_23dec`, with a README.
+- **Don't:** use the pictures from that batch, upload body pictures of any kind, or retry an upload that failed without knowing why.
