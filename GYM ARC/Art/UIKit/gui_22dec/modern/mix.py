@@ -7,7 +7,8 @@ CSS='''@font-face{font-family:M;font-weight:900;src:url(../ironhouse/Montserrat-
 .a{position:absolute}.r{display:flex;align-items:center}.i{font-style:italic}.sh{text-shadow:0 2px 5px #000a,0 0 2px #0008}.bg{position:absolute;background-size:cover}'''
 C=dict(CHEST=('#ff4d4d','#d11a3c'),LEGS=('#2f9bff','#1656d6'),BACK=('#9a5cff','#6420d8'),CORE=('#ffb81f','#ee8200'),SHOULDERS=('#ff7a29','#e24a00'),ARMS=('#25cf82','#079a5c'),DARK=('#343b49','#1a1f2a'),GO=('#3ee07f','#0db257'))
 g=lambda k:f'linear-gradient(165deg,{C[k][0]},{C[k][1]})'
-def im(f,s,x=''): return f'<img src={S}{f}.png style="width:{s}px;height:{s}px;object-fit:contain;{x}">'
+NM=dict(muscles_alt='body',inventory='items',menu='more',o_dumbbell='exp',o_zap='zap',o_flame='flame',o_timer='timer')
+def im(f,s,x=''): return f'<img src=icons/{NM.get(f,f)}.svg style="width:{s}px;height:{s}px;object-fit:contain;{x}">'
 def slab(x,y,w,h,bg,inner='',k=-8,rad=7,st='',right=0,bottom=0):
     "slanted shape; what is inside stays straight"
     return f'<div class=a style="{"right" if right else "left"}:{x}px;{"bottom" if bottom else "top"}:{y}px;width:{w}px;height:{h}px;{st}"><div class=a style="inset:0;transform:skewX({k}deg);border-radius:{rad}px;background:{bg};box-shadow:0 5px 12px #0008;overflow:hidden"><div class=a style="right:-12%;top:-20%;width:42%;height:150%;background:#ffffff1c;transform:skewX(-14deg)"></div></div>{inner}</div>'
@@ -51,7 +52,7 @@ def walk(pc):
     w,h=(372,98) if pc else (268,70);x,y=(26,14) if pc else (18,8)
     b+=slab(x,y,w,h,g('ARMS'),f'<div class=a style="left:{18*s}px;bottom:0;width:{84*s}px;height:{h+14*s}px;overflow:hidden">{body(84*s,"SHOULDERS",(22,2,156,220),dim="#ffffff",lit="#ffffff")}</div><div class=a style="left:{122*s}px;right:{24*s}px;top:{8*s}px"><div class=r style="justify-content:space-between"><div class=sh style="font-size:{max(15,20*s)}px;line-height:1.05">NEXT<br>SPURT</div>{big("89%",58*s,"#fff","#d9ffe9")}</div><div style="height:{7*s}px"></div>{bar("100%",16*s,89,n=10)}</div>',right=1)
     b+=slab(x+w+22*s,y+14*s,84*s,72*s,g('CHEST'),f'{im("gift",72*s,f"position:absolute;left:{6*s}px;top:{-16*s}px;filter:drop-shadow(0 4px 3px #0007)")}<div class="a sh" style="left:0;right:0;bottom:{3*s}px;text-align:center;font-size:{max(13,16*s)}px">XMAS</div>{dot(24*s+2,-6*s,-8*s)}',right=1)
-    f=max(14,18*s);b+=f'<div class="a r sh" style="right:{x+6}px;top:{y+h+10*s}px;gap:{14*s}px;font-size:{f}px">'+''.join(f'<span class=r style="gap:4px">{im(i,f*1.5)}{t}</span>' for i,t in (('coin','2.25x'),('o_zap','1.12x'),('o_flame','LEGS 2x')))+'</div>'
+    f=max(14,18*s);b+=f'<div class="a r sh" style="right:{x+6}px;top:{y+h+10*s}px;gap:{14*s}px;font-size:{f}px;background:#0d1018c0;padding:{4*s}px {12*s}px;border-radius:7px">'+''.join(f'<span class=r style="gap:4px">{im(i,f*1.5)}{t}</span>' for i,t in (('coin','2.25x'),('o_zap','1.12x'),('o_flame','LEGS 2x')))+'</div>'
     if not pc: b+='<div class=a style="left:48px;bottom:22px;width:104px;height:104px;border-radius:50%;border:3px solid #fff5;background:#0002"><i class=a style="left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#fff6"></i></div><div class=a style="right:34px;bottom:28px;width:78px;height:78px;border-radius:50%;border:3px solid #fff5;background:#0003"></div>'
     return b
 def lift(pc):
