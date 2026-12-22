@@ -4,11 +4,11 @@ created: 2026-12-23
 ---
 # 2026-11 MM Outfit Catalog - merged log
 
-Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-11 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-11-16 Audit fixes
 
-# Audit fixes (all 10 + 1 small one)
+### Audit fixes (all 10 + 1 small one)
 
 - **Source:** the ponytail-audit of the game scripts (16 Nov). Not saved or published by Claude.
 - **Backups:**
@@ -31,7 +31,7 @@ Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Ea
 
 **Lines:** about −190 net (the SelfChecks script adds 21).
 
-## Tested (Studio Play)
+#### Tested (Studio Play)
 - **SelfChecks:** prints "donation receipts OK"; 0 console errors.
 - **Viewer:** Buy all looks and reads the same ("Buy 2 items · R$ 120").
 - **Per-piece Buy (real clicks):**
@@ -40,13 +40,13 @@ Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Ea
 - **Remotes now:** ShowroomAction, PurchaseUpdated, GetOutfitInfo, ShowroomNotice.
 - **Photo Booth:** opens and closes; the camera is restored.
 
-## Not tested
+#### Not tested
 - The profile-load retry and real purchase recording: both need the published game.
 - The flush (profile save) maths still has no check: it lives inside the server script and isn't testable without splitting it out.
 
 ## 2026-11-16 Fix pass - UI, lighting, sounds, TikTok match
 
-# Fix pass: UI, lighting, sounds, and the TikTok 1:1 match
+### Fix pass: UI, lighting, sounds, and the TikTok 1:1 match
 
 - **Date:** 2026-11-16
 - **Place:** MM Outfit Catalog (placeId 76354528618741)
@@ -57,7 +57,7 @@ Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Ea
 
 ![[Screenshots/2026-11-16 tiktok_vs_ours.jpg]]
 
-## UI (roblox-ui-pro)
+#### UI (roblox-ui-pro)
 Before, on the phone (Galaxy A06): **17 errors, 9 warnings**.
 - The side docks shrank to 32 px buttons with 11 px captions.
 - "Random" sat on the jump button and the left dock was in the thumbstick zone.
@@ -88,18 +88,18 @@ After: **0 errors, 0 warnings** on the lobby, Codes, Emotes and viewer, on all o
 
 Fonts: BuilderSans everywhere, plus Oswald Bold for the viewer's "OUTFIT ID" title.
 
-## Lighting (roblox-game-lighting)
+#### Lighting (roblox-game-lighting)
 - **Codex's dusk look stays.** The snapshot shows no risks. The ColorCorrection contrast went from 0.07 to 0.15, the bottom of the skill's 0.15–0.3 range.
 - **Light warm-up found:** after a spawn or a camera jump, the world lights take 4–12 s to come in at low graphics quality (and about 10 s on PC for the far-away stage). That left the viewer showing a dark silhouette.
 - **Fix: the viewer studio now renders in a ViewportFrame.** It lights instantly, looks the same on every device and ignores the lobby's lighting. Verified: lit at 0.5–0.8 s on PC and on the phone.
 - **ViewportFrame gotcha:** see-through parts blend against the ViewportFrame's BackgroundColor3 even when its background is hidden. The default grey turned the glossy floor grey, so it's set to near-black now.
 - **Not fixed:** the lobby light warm-up right after spawning on low quality (about 10 s). It's engine-side. A branded loading screen could cover it.
 
-## Sounds (roblox-game-sounds)
+#### Sounds (roblox-game-sounds)
 - 12 of our own sounds, synthesised and uploaded to the group, all Approved. See [[Sound table - UI sounds]].
 - The `Sounds` module (pooled, mute-aware) replaced the stock ping everywhere.
 
-## TikTok 1:1 match (vs urban_shift "CODE: 726E69")
+#### TikTok 1:1 match (vs urban_shift "CODE: 726E69")
 Matched against the reference:
 - **Top text:** a bold condensed line, "OUTFIT ID: 03", which is our "CODE" (players type it into the Outfit ID box).
 - **Backdrop:** dark slate grey-blue with a lighter band at the horizon and a soft glow behind the outfit.
@@ -112,12 +112,12 @@ Differences that remain:
 - We keep a small subtitle (name · tagline · n/N) under the title.
 - Studio lighting is kept neutral, so the clothes show their true colours.
 
-## Noticed, not changed
+#### Noticed, not changed
 - Codex made item cards in the viewer open the catalog item page instead of buying straight away. Kept as-is; the card plays a tap sound.
 
 ## 2026-11-16 Uploads into themes, 5 per theme, sort
 
-# Uploads go into the themes, 5 looks per theme, sort
+### Uploads go into the themes, 5 looks per theme, sort
 **Owner, 16 Nov:**
 - "people can upload their outfit to the themes and not seperated by guest theme. they can select outfit theme when uploading. up to 5 uploads a day as a normal visitor. as a outfit creator infinite uploads a day."
 - "we start off with 5 outfits to each theme"
@@ -129,7 +129,7 @@ Not saved or published by Claude.
 - `ScriptBackups.pre_ThemeUploads_16Nov` (Config, GuestLooksServer / Client, ShowroomCollection, OutfitShowcaseServer, SkyDeckServer, ShowroomGallery, ClosetClient).
 - `MapBackups.pre_ThemeUploads_16Nov` (the old Guest looks booth, floor-19 bays and pads before 30, the 4 clothing racks).
 
-## Themes (Config.Styles, each with a Key)
+#### Themes (Config.Styles, each with a Key)
 - **6 themes, 5 MM looks each, every outfit in one theme only:**
 
   | Theme | Looks |
@@ -144,7 +144,7 @@ Not saved or published by Claude.
 - The 9 new looks (outfits 22–30) are past-week bestselling classic catalog pieces with no brand copies (same method as [[2026-11-16 Drip looks from the catalog - picks]]). **30 outfits in total.**
 - **The "Guest looks" theme is gone.** `Config.StyleOutfits` returns the theme's MM looks, then the uploads that picked that theme (newest first). Uploads carry `Style` (key) and `AddedAt`.
 
-## Uploads (GuestLooksServer + the publish card)
+#### Uploads (GuestLooksServer + the publish card)
 - **Card:** name your look, then pick a **theme** (6 chips in the theme colours). It shows "N of 5 uploads left today" or "Outfit Creator · unlimited uploads", and scales to fit phones.
 - **Limits:**
   - **5 uploads per UTC day** for visitors, shared across servers (DataStore `MMGuestDaily_v1`, key `u<userId>`).
@@ -159,14 +159,14 @@ Not saved or published by Claude.
   - A second upload within 20 s is refused.
   - The "Outfit Creator" role shows unlimited.
 
-## Where uploads show
+#### Where uploads show
 - **Theme pages:** inside their theme.
 - **Rooftop podiums:** each theme's podium ranks MM looks and uploads together by most worn.
 - **New uploads podium:** the 7th rooftop podium (was "Guest looks") shows the **3 newest uploads** from any theme. Its Browse prompt opens all themes. When empty it shows silhouettes and "BE ONE OF THE FIRST 3 UP HERE".
 - **Penthouse rack:** still shows the 4 newest.
 - **Spawn floor:** shows the 30 MM outfits only. Uploads don't need spots, so the catalog can keep growing.
 
-## Sort on every theme page
+#### Sort on every theme page
 - **POPULAR · NEWEST · MOST EXPENSIVE · CHEAPEST** chips above the looks. The last choice is remembered while playing.
 - **Data:**
   - Popular = worn count.
@@ -176,11 +176,11 @@ Not saved or published by Claude.
 - **Tested:** Soft & Cute by price came out 77 / 77 / 77 / 75 / 65, and reversed for Cheapest.
 - Phone cards now clear the 16 px edge fade.
 
-## Spawn floor: 30 roomy spots
+#### Spawn floor: 30 roomy spots
 - Stage 3, wings 12 inner + 10 outer (~7 studs apart), and 5 in the middle where the clothing racks stood (the racks are in the backup).
 - All 30 outfits stand on the spawn floor. Nothing blocks a pad.
 
-## Also fixed
+#### Also fixed
 - ClosetClient connected the Sky Deck podium handler **inside** `schedule()`, so it was re-connected on every closet refresh and one tap fired several times. Moved out.
 
 ![[Screenshots/2026-11-16 publish card theme picker PC.jpg]]

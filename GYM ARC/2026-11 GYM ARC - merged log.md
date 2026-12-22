@@ -4,11 +4,11 @@ created: 2026-12-23
 ---
 # 2026-11 GYM ARC - merged log
 
-Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-11 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-11-01 GYM ARC Golden Era giants
 
-# GYM ARC - Golden Era regulars made giants (1 Nov)
+### GYM ARC - Golden Era regulars made giants (1 Nov)
 
 Owner: "the golden era gym npcs are so small".
 - ServerScriptService/Server/GymGoerService GYM_GIANTS (height in inches; only NPCs with the GymNpc tag): added Vince 114 (9'6", the biggest in town and the storyline's last bully), Sal 108, Dolores 106, Gina 104. Already giants: Tank 94, Hank 96, Bruno 104, Magnus 108, Gunnar 100.
@@ -16,7 +16,7 @@ Owner: "the golden era gym npcs are so small".
 
 ## 2026-11-02 GYM ARC Icons redrawn (kid-safe shapes)
 
-# GYM ARC - muscle / stat icons redrawn (2 Nov)
+### GYM ARC - muscle / stat icons redrawn (2 Nov)
 
 Owner showed the 8 icons (shoulders, star+dumbbell, bicep, back, chest, coins, abs, legs) and asked "what look inappropriate here", then "redraw all the icons".
 Problems found: BICEP = a long upright shape with a round tip and a bulge at the base (reads phallic, no hand); CHEST = two curves meeting in a U (reads as a butt / cleavage); LEGS = a slit at the crotch. GYM ARC already had a moderation warning (30 Oct, shirtless thumbnail).
@@ -30,12 +30,12 @@ To do (owner): upload the 8 PNGs to the Myanmar Builders Club group, send the id
 
 ## 2026-11-02 GYM ARC Progression Road review
 
-# GYM ARC - Progression Road v1 review (2 Nov)
+### GYM ARC - Progression Road v1 review (2 Nov)
 
 Owner: "this is the your road thing. is it good" (4 screenshots, saved in GYM ARC\Screenshots\road\).
 Related: [[2026-11-01 GYM ARC Roadmap after the Gem update]] (MY ROAD moved up), prompt 91, [[2026-10-29 GYM ARC Why players stop grinding - research]].
 
-## Verdict: good base (~70%), 6 fixes before publishing
+#### Verdict: good base (~70%), 6 fixes before publishing
 Works: YOU ARE HERE + NEXT with a % bar (goal gradient), height + EXP bonus on every stop, scrolls the whole road to Alter 15 + Hall of Fame, future tiers locked, alter cards in their colours.
 
 1. **The bodies don't grow.** Every card has the same small default avatar, so the "Future You" fantasy (get huge and tall) isn't shown. Each stop must show the body at THAT stage: taller (scaled by height) and bigger muscles (the existing BodyStages), alter stops wearing their skin. The silhouette for locked stops is fine, but its SIZE must grow.
@@ -59,7 +59,7 @@ GYM ARC URGENT HOTFIX: players get "Roblox suspended you from this game: Sexual 
 
 ## 2026-11-03 GYM ARC Name and title tag
 
-# GYM ARC name + title tag (3 Nov)
+### GYM ARC name + title tag (3 Nov)
 Owner asked: "GYM ARC", "Gym Arc" or "[HALL OF FAME] GYM ARC"? Based on [[Playbook notes - Names and descriptions]] + the owner's front-page screenshots (3 Nov).
 - Front page (3 Nov): most top tiles carry a bracket tag with the update/event: "[UPD 21] Anime Adventures", "[UPDATE 5] Attack on Titan Revolution", "[🎃 HALLOWEEN PT 3] Grand Piece", "[EVENT!] Azure Latch", "[ALPHA] Practical Basketball", "[OG] All Star Tower Defense". Home tiles show 2 lines, so long tags fit there; only friends/"playing" views cut at ~15 characters.
 - Rules: tag only for a REAL update/event (else misleading metadata); one emoji at most inside; keep the brand words unchanged; "Gym" is already the search keyword.
@@ -69,7 +69,9 @@ Owner asked: "GYM ARC", "Gym Arc" or "[HALL OF FAME] GYM ARC"? Based on [[Playbo
 
 ## 2026-11-03 GYM ARC Prompt - GEM update (7 Nov) full
 
-# GEM update (Sat 7 Nov 15:00 UTC) - one prompt with everything decided 1-3 Nov
+> status: todo (Claude Code)
+
+### GEM update (Sat 7 Nov 15:00 UTC) - one prompt with everything decided 1-3 Nov
 ```text
 GYM ARC GEM UPDATE (Sat 7 Nov 15:00 UTC). Everything below is decided; read the notes, don't re-ask. Already done (don't redo): 108 save version + PolicyService, Run Cards, Run card icons v5, avatar hotfix, freezing fix.
 Read: GYM ARC\2026-11-01 GYM ARC Plan - Hall of Fame repeat value and alters 16-30.md, 2026-11-01 GYM ARC Alter skins - every alter special.md, 2026-11-01 GYM ARC GEM update launch event (7 Nov).md, 2026-11-03 GYM ARC Storyline - Gem chapters 7-9.md, and my chat decisions pasted earlier today (Gem Mine east block + build down, exterior/interior passes, HoF agency discovery, Hall of Fame choice button, Star Track answers).
@@ -88,7 +90,7 @@ TEST before Sat: fresh save + an Alter 15 test save through 16-20 (TestTime swit
 
 ## 2026-11-03 GYM ARC Prompt - Thumbnail action poses (LIFT + CRUSH)
 
-# Prompt: action poses for thumbnails B (LIFT) and C (CRUSH)
+### Prompt: action poses for thumbnails B (LIFT) and C (CRUSH)
 Pipeline that worked (HEIGHT final, 3 Nov): Studio pose -> .obj export -> Claude renders in owner's Blender -> owner ChatGPT paint-over. Front-page rule: ACTION mid-motion + big faces (see Research notes 3 Nov).
 
 ```text
@@ -108,72 +110,72 @@ Owner export: drag ThumbnailScene to Workspace -> right-click each new model -> 
 
 ## 2026-11-05 GYM ARC GEM update - announcements (Discord, description, Roblox event)
 
-# GYM ARC - GEM update announcements (5 Nov)
+### GYM ARC - GEM update announcements (5 Nov)
 
 Owner: "do events and countdown and notifications that announce the new update and write me a discord announcement… do automatically for me for events and notifications that announce update and games description too".
 
-## Done in Studio by Claude (5 Nov, Edit datamodel; needs File > Save to Roblox + publish)
+#### Done in Studio by Claude (5 Nov, Edit datamodel; needs File > Save to Roblox + publish)
 - Config/LiveEvents "Gem": countdownHours 24 -> 48 (the in-game countdown card + window starts Thu 5 Nov 15:00 UTC). Everything else of the event was already built (warm-up 2x EXP hour, 10..1, cutscene, GEM RUSH title + 30 min x1.5, NEW popup 3 days, NEWS entry, auto unlock at 0).
 - Countdown window lines + later-joiner lines now mention the PLATE FORGE; "Run Cards after every alter" -> "Run Cards" (run cards v2 = odd alters).
 - Config/UI.Updates "The Gem Update" NEWS: added the Plate Forge line.
 - Not in game yet: the GEM update code (decided 1 Nov, not in Codes.Default; needs a start time).
 
-## Game description (991 chars, paste in Creator Dashboard > Configure > Basic settings)
+#### Game description (991 chars, paste in Creator Dashboard > Configure > Basic settings)
 See chat 5 Nov (also Studio: File > Game Settings > Basic Info when not in Play).
 
-## Roblox Experience Event (Creator Dashboard > Engagement > Events): players tap "Notify me" and get a Roblox notification at the start
+#### Roblox Experience Event (Creator Dashboard > Engagement > Events): players tap "Notify me" and get a Roblox notification at the start
 - Title: GEM UPDATE · The Gem Mine opens
 - Start: Sat 7 Nov 2026 15:00 UTC, end: Sun 8 Nov 15:00 UTC
 - Description: see chat.
 
-## Discord announcement
+#### Discord announcement
 Uses Discord timestamps (<t:1794063600:F> = everyone's own local time, <t:1794063600:R> = live countdown).
 
 ## 2026-11-05 GYM ARC Mutations - brainstorm
 
-# GYM ARC - Mutations brainstorm (for the update after next)
+### GYM ARC - Mutations brainstorm (for the update after next)
 
 Owner (5 Nov): "remove tints permanently cuz there's skins now", "wanna add mutations on the next next update and we need to brainstorm about mutations".
 
-## Research: how the hits do it
+#### Research: how the hits do it
 Plants vs Brainrots (Sportskeeda, Nov 2025), which copies Grow a Garden / Steal a Brainrot:
 - A mutation = a visual change + a multiplier. Mostly luck on creation; some only during a weather/event.
 - Ladder (Brainrots, income): Gold 2x (4.45%), Diamond 3x (0.45%), Frozen 3x (7.5%), Ruby 4x, Neon 5x (0.1%), Rainbow 6x (0.8%), event ones 6-8.5x (Magma, Underworld, Upside Down, Pumpkin), Galactic 8x (0.005%, Galactic weather only).
 - Why it works: you SEE it on the thing (show-off), rare = chase, events bring players back for event-only mutations.
 
-## GYM ARC options
+#### GYM ARC options
 - **A. Muscle mutations (recommended core):** on a Growth Spurt, one muscle group can mutate. The muscle visibly changes (gold veins, diamond skin, magma cracks, neon glow) and that group gets an EXP multiplier. Shows on your body to everyone; fits lopsided builds; ties to skins (mutations show over any alter skin).
 - **B. Trainer mutations:** personal trainers mutate (Gold/Rainbow trainer + aura + bonus). Proven pet-sim pattern; good second layer.
 - **C. Event mutations:** some only during live events / gym "weather" (Heatwave -> Scorched, Blackout -> Neon, Gem event -> Ruby/Diamond). Brings players back.
 - Rules: earnable only, not sold for Robux (paid random-item rules); odds shown; never removed on Hall of Fame? (decide); cards/genetics still stack.
 
-## Owner decision (5 Nov)
+#### Owner decision (5 Nov)
 - No trainer mutations: "trainers dont need mutations since they have evolutions". Option B dropped.
 - Direction: A (muscle mutations) + C (event-only mutations). Open: Hall of Fame keep/lose, how they roll, one per muscle or several.
 
 ## 2026-11-05 GYM ARC Prompt - ChatGPT thumbnails + icon
 
-# GYM ARC - ChatGPT prompts: icon + 2 thumbnails
+### GYM ARC - ChatGPT prompts: icon + 2 thumbnails
 
 Owner (5 Nov): "our logo looks too good compared to the thumbnail now", "we can tell chatgpt to make it you know".
 Attach to EVERY prompt: our render as the layout + character reference (thumb1_v4 / thumb2_v4 / icon_v3) and the final logo (logo_nov\gymarc_logo_final_v6.png) as the STYLE/quality reference.
 Rules: keep the blocky Roblox look (no realistic humans), keep the faces/hair/build from the render, nothing that misleads about the game, no fake numbers, real transparent/alpha not needed (16:9 / 1:1 full images).
 
-## #1 thumbnail (attach thumb1_v4.png + logo)
+#### #1 thumbnail (attach thumb1_v4.png + logo)
 Create a 1920x1080 Roblox game thumbnail in the same ultra-detailed, glossy GFX style and red-gold colour quality as the attached GYM ARC logo. Use the attached render as the exact layout and character reference: a blocky Roblox avatar with a giant muscular body (huge arms and traps, charcoal tank top), orange bacon/pal hair, an angry straining face with gritted teeth, holding a heavy barbell overhead, seen from a low angle. On the barbell: big glowing faceted RUBY crystal plates on the left and clear sparkling DIAMOND crystal plates on the right. Keep him clearly a Roblox character (blocky head, simple Roblox face), not a realistic human. Dark gym behind, a red-gold energy burst and speed rays behind him, gold sparks, ruby shards, lens flares, lightning at the edges (never over his face). Bottom-left the big text "1,735 LB" in white with a thick dark outline. Leave the bottom-right corner clear for the logo. No other text.
 
-## #2 thumbnail (attach thumb2_v4.png + logo)
+#### #2 thumbnail (attach thumb2_v4.png + logo)
 Create a 1920x1080 Roblox game thumbnail in the same ultra-detailed, glossy GFX style as the attached GYM ARC logo. Use the attached render as the exact layout and character reference: in front, a normal blocky Roblox avatar with orange bacon/pal hair, a confident smirk and glowing eyes (left purple, right teal), white tank top, black shorts, holding a small glowing pink gem dumbbell, stepping toward the camera from a low angle. Behind him, filling the frame, a huge dark muscular SHADOW of his future self (matte black silhouette, massive arms and traps) with glowing purple and teal eyes and a purple-left / teal-right rim glow. Background: purple left, teal right, speed rays, halftone dots, sparkles, crystal shards, a little lightning at the edges. Three small "+1 STR" stickers (white, dark outline) near the edges. Leave the top-left corner clear for the logo. Keep both characters clearly Roblox, no realistic humans, nothing that looks like an existing character. No other text.
 
-## Icon (attach icon_v3.png + logo)
+#### Icon (attach icon_v3.png + logo)
 Create a 1024x1024 Roblox game icon in the same ultra-detailed, glossy GFX style as the attached GYM ARC logo. Tight close-up: a blocky Roblox avatar's face filling most of the frame, orange bacon/pal hair, confident smirk, one raised eyebrow, glowing eyes (left purple, right teal). Behind his head, a huge dark muscular shadow silhouette with two glowing gem eyes looking down. Purple light from the left, teal from the right, sparkles. No text, no logo. Must still read at 50 px.
 
-## After ChatGPT
+#### After ChatGPT
 Send results to Claude: check faces/hair still look like our game, no garbled text, then add the logo + compare A/B at real sizes.
 
 ## 2026-11-05 GYM ARC Prompt - Icon + thumbnails v2 fixes
 
-# GYM ARC - Prompt: icon + thumbnails v2 fixes
+### GYM ARC - Prompt: icon + thumbnails v2 fixes
 
 Reviewed v1 (`Assets\thumbs_nov\preview_sheet_v1.png`) against [[2026-11-05 Research - What the owner clicks on Roblox (10 min watch)]].
 Verdict v1: #1 is closest (big number reads, plates glow, traps/arms look heavy). Icon and #2 have the right layout but the shadow giant is GLOSSY black (reads as latex/plastic and drifts toward the Venom look we must not copy), and the eyes/smirk are too weak to read small.
@@ -210,7 +212,7 @@ Output icon_v2.png, thumb1_v2.png, thumb2_v2.png + preview_sheet_v2.png (icon 15
 
 ## 2026-11-05 GYM ARC Prompt - Legs max look 80 percent
 
-# GYM ARC - Prompt: legs max look = 80% of the mass monster (players)
+### GYM ARC - Prompt: legs max look = 80% of the mass monster (players)
 
 Owner (5 Nov): "set max legs to 80% of the mass monster only" / "no i meant for player not for thumbnail".
 
@@ -226,7 +228,7 @@ GYM ARC – LEGS MAX LOOK = 80% OF THE MASS MONSTER (players) – visual only
 
 ## 2026-11-05 GYM ARC Prompt - New icon + 2 thumbnails (Blender)
 
-# GYM ARC - Prompt: new icon + 2 thumbnails (Blender)
+### GYM ARC - Prompt: new icon + 2 thumbnails (Blender)
 
 Research: [[2026-11-05 Research - What the owner clicks on Roblox (10 min watch)]]. Owner (5 Nov): "ok lets do new icon new #1 thumbnail second thumbnail", "give prompt for claude code then, also dont crash the studio".
 Note: my glTF export (4 rigs, Skinning on) crashed Studio on 5 Nov; nothing was saved. Use OBJ, one model at a time.
@@ -255,7 +257,7 @@ GYM ARC – NEW ICON + 2 THUMBNAILS (read vault first: Roblox Playbook\Research 
 
 ## 2026-11-05 GYM ARC Run Cards - future update roadmap
 
-# GYM ARC - Run Cards: what to add in future updates (5 Nov)
+### GYM ARC - Run Cards: what to add in future updates (5 Nov)
 
 Owner: "for future updates what should we do for cards". Builds on [[2026-11-05 GYM ARC Prompt - Run Cards v2 FULL (talents, unique, every 2 alters)]].
 Pattern from Deepwoken (talents grow every update; Oaths = class-defining talent sets) and roguelite deckbuilders (new cards each update, synergies, a collection to complete).
@@ -270,18 +272,18 @@ Order: 1 every update · 2 next · 3 with the next event · 4 + 5 later. Never: 
 
 ## 2026-11-11 GYM ARC - TikTok ad (collage trend-edit style) - cut list, sources, files
 
-# GYM ARC - TikTok ad in the collage trend-edit style (11 Nov 2026)
+### GYM ARC - TikTok ad in the collage trend-edit style (11 Nov 2026)
 
 Owner (11 Nov, after the FlexiToys ad): "that video is VERY good ... edit another one" with the recording
 `[🏋️STRONGMAN] GYM ARC 💪 - Roblox Studio 2026-10-28 21-31-08.mp4` (Downloads, 1920x1080, 48 fps, 140 s).
 Method: skill `pro-video-editing` section 5c (collage trend-edit style) + [[Brain/Methods/Reference study]]. Style study: [[2026-11-11 Research - 5 viral TikToks watched (Claude motion design + Roblox) + trending sounds]].
 
-## What it is
+#### What it is
 - 1080x1920, 12.6 s, same beat grid as the reference sound "the kill 2" (beat 0.5825 s, first hit 0.086 s, DROP 4.746 s).
 - Two files: sound effects only (add the trending sound in the app) and one with our own beat.
 - Everything on screen is the game's own: the recording, its UI, its logo (`GYM ARC LOGO.png`), its thumbnails (`GYM ARC THUMBNAIL v2.png` = the lifter, `THUMBNAIL 2 v2.png` = the head), and words that appear on its own screens.
 
-## Source map of the recording (game view = crop 1912x832 at x 4, y 158; Studio bars outside it)
+#### Source map of the recording (game view = crop 1912x832 at x 4, y 158; Studio bars outside it)
 | Time (s) | What |
 |---|---|
 | 7-17 | loading screen, key art, "Everyone starts tiny." |
@@ -295,7 +297,7 @@ Method: skill `pro-video-editing` section 5c (collage trend-edit style) + [[Brai
 | 112-126 | strongman yard: atlas stones, "NEW PERSONAL RECORD 540 LB · ATLAS STONES", "STRONGMAN SHOWDOWN, every 15 minutes" |
 | 127-139 | Hall of Fame building, Pump Shop |
 
-## Cut list (beat = 0.5825 s)
+#### Cut list (beat = 0.5825 s)
 | Beat | Scene | Words (all from the game's screens) |
 |---|---|---|
 | 0 | paper: the lifter (thumbnail art) | GET HUGE · 5'8" -> 7'0" |
@@ -315,29 +317,29 @@ Method: skill `pro-video-editing` section 5c (collage trend-edit style) + [[Brai
 | 16 | Hall of Fame card | HALL OF FAME · WILL YOU MAKE IT? |
 | 17-end | dark end card, logo in light | NO DAYS OFF · Search GYM ARC on Roblox · PLAY NOW |
 
-## Rules kept
+#### Rules kept
 - The platform's menu button (top-left of the game view) is never on screen: clips are cropped below the top 76 px and away from that corner. No platform logo or currency icon in our art.
 - No invented numbers: every stat is read off the recording.
 - Gameplay is shown inside cards and posters, never stretched to fill the vertical frame.
 
-## Learned (for the next game video)
+#### Learned (for the next game video)
 - A game recording in the collage style = gameplay as 1 s clips (30 jpg frames, speed-ramped 1.3-3.2x) inside prints, posters and stamp cards. 9 clips were enough for 12.6 s.
 - In-game characters are too small to cut out sharply. Use: the game's own key art for the hero, its real UI panels as stickers (REP button, 455 LB panel, VOLTA card, TAP TO GROW), and one colour-keyed cut-out (the gold growth flash, masked by its flat colour).
 - rembg on the thumbnail art returned only the head for one and the upper body for the other: look at every cut-out.
 - Display fonts have no arrow glyph: draw the arrow as a shape.
 - The Studio recording has the window bars in it: next time record the live game full-screen (pipeline skill section 1) so the whole 1080p is game.
 
-## Files
+#### Files
 - Build: `Roblox Playbook\Tools\Video kit\footage-kit.zip` -> `Gy.tsx`, `gy_assets.py`, `score_gy.py` (+ shared `fin.sh`).
 - Output: Downloads `GYM ARC - TikTok ad collage style (13s, sound effects only, add the TikTok sound).mp4` and `... (13s, with my music).mp4`.
 
 ## 2026-11-12 GYM ARC - Does the intro make players leave (funnel)
 
-# GYM ARC: does the intro make players leave? (12 Nov)
+### GYM ARC: does the intro make players leave? (12 Nov)
 
 Owner: "does the intro also matter? is it why players leave"
 
-## Data (vault: [[2026-11-10 GYM ARC - Why the like ratio fell (74 to 69) + fix prompt]], Creator Hub funnel, 7 days, 26,902 new players)
+#### Data (vault: [[2026-11-10 GYM ARC - Why the like ratio fell (74 to 69) + fix prompt]], Creator Hub funnel, 7 days, 26,902 new players)
 | Step | Reached | Lost at this step |
 |---|---|---|
 | 01 Joined → 02 Genetics kept | 100% | 0% |
@@ -352,28 +354,28 @@ Owner: "does the intro also matter? is it why players leave"
 
 The funnel has no step between them, so the intro's own share can't be separated yet. The Creator Hub funnel page failed to load today ("Request failed"); read it again after publishing.
 
-## The intro (today's playtests)
+#### The intro (today's playtests)
 - About **35-45 s** before the player can move: Benny scene, the membership sign, a flyover of the whole town.
 - SKIP is there, but small, and kids don't read it as "start playing".
 - **Rule of thumb for Roblox kids:** the first 30-60 s decide it. A 40 s cutscene at the very start is a real risk. It is part of the step-03 drop, but probably not the whole of it (the GO TO bug was the confirmed one).
 
-## Recommended (not built yet)
+#### Recommended (not built yet)
 1. **Measure it:** add funnel step "02b Intro finished" (with skipped yes/no and its seconds), so the next 7 days show the intro's own drop.
 2. **Shorten it to ~15 s:** keep Benny shoving you, the "One day YOU'LL be the big one" line and the gym door. Drop the town flyover (the Progression Road and the gym signs teach the map later). Show SKIP as a bigger "PLAY" pill after 3 s.
 3. **Target:** the step-03 drop from 15.7% to under 8%.
 
 ## 2026-11-12 GYM ARC - ELEMENTS storm icon + thumbnail
 
-# 2026-11-12 GYM ARC - ELEMENTS storm icon + thumbnail
+### 2026-11-12 GYM ARC - ELEMENTS storm icon + thumbnail
 
 Made with /roblox-icon-thumbnail in the same ChatGPT chat ("Create Roblox Icon"). Files in `GYM ARC/Assets/thumbs_elements/`.
 
-## Files
+#### Files
 - `icon_elements_storm_v1.png` (1254², graded) – A/B **variant**; the pink v6 winner stays live as the control.
 - `thumb_elements_storm_v1.png` (1672x941, graded, pink brand logo top-left) – the new ELEMENTS thumbnail.
 - `thumb_elements_storm_v1_nologo.png`, `*_raw.png` (ChatGPT originals), `elements_size_tests.jpg`.
 
-## Test numbers (64 px)
+#### Test numbers (64 px)
 | | mean lum | corners | near-white | near-black | face/corners |
 |---|---|---|---|---|---|
 | Winner v6 pink | 0.28 | 0.02 | 11.7% | 56.7% | 24x |
@@ -382,15 +384,15 @@ Made with /roblox-icon-thumbnail in the same ChatGPT chat ("Create Roblox Icon")
 | Thumb storm (graded) | 0.35 | 0.19 | 3.8% | 36% | – (old lunge thumb 0.32 / 0.19) |
 Reads at 60 px (white half + white teeth + cyan eye) and survives the blur test. Thumbnail reads at 384x216.
 
-## Prompts
+#### Prompts
 Icon: winner icon attached + "copy its composition, framing and finish EXACTLY, only the element changes", storm right half (slate skin, cyan cracks, white square teeth, one cyan eye, not Venom), cyan glow + forks behind, near-black corners, no red/pink.
 Thumbnail: bacon render + lunge thumb as style ref only; lunge with storm-skin fist, storm titan behind in clouds, white face key light, cyan rim, orange sparks only, top-left empty for the logo.
 
-## Upload (owner)
+#### Upload (owner)
 - Icon: Creator Dashboard > Experience Icon **experiment** (storm vs current winner). Don't replace the winner.
 - Thumbnail: add to Thumbnails with the ELEMENTS publish (Saturday); keep the lunge thumb 2-3 days as the baseline.
 
-## Live thumbnail stats (checked 12 Nov 23:10, Home page, Nov 5-12, personalization on)
+#### Live thumbnail stats (checked 12 Nov 23:10, Home page, Nov 5-12, personalization on)
 | Thumbnail | Impressions | Qualified plays | QPTR | Session |
 |---|---|---|---|---|
 | Old bright cartoon (big vs small, "70") | 553,795 (93%) | 11,948 | **2.16%** | 9.7 min |

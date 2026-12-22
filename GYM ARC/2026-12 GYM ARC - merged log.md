@@ -4,11 +4,11 @@ created: 2026-12-23
 ---
 # 2026-12 GYM ARC - merged log
 
-Short notes from 2026-12 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-12 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-12-06 GYM ARC - Player experience audit (owner's 16 questions)
 
-# Player experience audit (6 Dec 2026)
+### Player experience audit (6 Dec 2026)
 
 Owner asked: what needs rework / changes / removing / adding / polish / improving; what makes players leave, get confused, get overstimulated, keep playing, come back, keep lifting, get bored or not; what players like and want.
 
@@ -20,56 +20,56 @@ Owner asked: what needs rework / changes / removing / adding / polish / improvin
 - 15.7% leave in under 60 s, 21.0% at 61-180 s
 - payer 0.29%; like ratio 68%; CCU about 11
 
-## Rework / improve
+#### Rework / improve
 - **GS2 → GS4 wall:** 59.5% of GS2 players never reach GS3, and 61.1% of GS3 players never reach GS4. Only 32% finish the GS3 bar. [DATA] The fixes (beach reps 70→40, gifts every 2 min) aren't measured yet.
 - **First spurt bar:** loses about 30% after the 25% mark. The first spurt comes about 28 h after first join on average. [DATA]
 - **Offers:** StarterPackLimited and the AutoRep card get 0.2% taps. Cards at the right moment get 6-15% (SuppPR 14.8%). [DATA]
 - **Coins:** spending removes only 46% of the coins earned. [DATA]
 - **Alters 2-15:** each one is just a skin + 15% EXP. [GUESS]
 
-## Remove
+#### Remove
 - **Repeated tutorials / Dex lines:** the only written player comment is "You always give me tutorials". [DATA n=1]
 - **Early "come back tomorrow" line at about 3 min:** reads as a cue to quit. [GUESS]
 - **The two 0.2% offer cards.** [DATA]
 
-## Add
+#### Add
 - **A visible come-back present:** a HUD chip with a countdown, 3 rolls + 3,000 coins + x2 EXP. About +1.0 D1 in the sim. [SIM]
 - **`notify_key` secret (owner):** about +0.25 D1. [SIM]
 - **Play together / player-vs-player:** the main debate-kid vetoes. [SIM]
 
-## Polish
+#### Polish
 - **Real-phone check:** 86% of players are on phone or tablet. Check the joystick after STOP, plate FPS, touch scrolling and the GO TO DANTE camera. [TEST]
 - **Join roll card:** the picture shows about 8 s late on a cold join. [TEST]
 
-## Leave / bored
+#### Leave / bored
 - **First 3 minutes:** 37% leave. Onboarding steps 09 and 12 lose 13.2% and 12.6%. [DATA]
 - **Reps feel repetitive:** owner, 4 Dec. [TEST]
 - **Ad players:** D7 0.23% vs 1.97% from Home. [DATA]
 
-## Confused
+#### Confused
 - **Locked menu tiles tapped every day:** Trainers 232, Crew 121, Emotes 82. [DATA]
 - **Old weight card / MAX OUT:** unclear (rebuilt as RECORD LIFT). [TEST]
 
-## Overstimulated
+#### Overstimulated
 - **v1914 sim:** 370 s of overload per 10 min. [SIM]
 - **Still seen on 6 Dec:** 6 toasts in 19 s after the first GROW; 3 prompts at about 6.5 min (fixed in code only).
 - **A high-level join (6 Dec test):** trainer reveal → roll card → BODY ALTER popup → Dex box, back to back before you can sit on a machine. [TEST]
 
-## Keep playing / keep lifting
+#### Keep playing / keep lifting
 - **Trainer rolls:** 10,626 a day. Playtime gifts: 4,786 a day. [DATA]
 - **Record lifts:** SuppPR has the best offer tap rate. [DATA]
 - **Past the wall:** 57-69% of GS5-6 players convert. [DATA]
 
-## Come back next day
+#### Come back next day
 - **D7/D1 = 0.19** (median 0.16): returners stay; day 1 is the problem. [DATA]
 - **The old come-back gift:** claimed by 17%, worth about 2 min of play. [DATA]
 - **The favourite prompt:** only at GS2, which 69% never reach. [DATA]
 
-## Like / want
+#### Like / want
 - **Top sellers:** VIP, Auto Rep and 2x EXP. Players pay for less tapping and faster progress. [DATA]
 - **Votes:** 62.7% up (rivals 86-92%). [DATA]
 
-## Top 5 actions
+#### Top 5 actions
 1. Read the 8 Dec data and re-rank everything by it.
 2. Fix the first 3 minutes: fast first GROW, one thing on screen at a time, on a real phone.
 3. Build the visible come-back present and set `notify_key` (about +1.25 D1 in the sim).
@@ -78,7 +78,7 @@ Owner asked: what needs rework / changes / removing / adding / polish / improvin
 
 ## 2026-12-07 GYM ARC - Flat pills audit
 
-# Flat pills audit (7 Dec 2026)
+### Flat pills audit (7 Dec 2026)
 
 **Owner (7 Dec), on the "SATURDAY DROP · SAT 12 DEC" pill:**
 - "these look very bad"
@@ -94,9 +94,9 @@ Owner asked: what needs rework / changes / removing / adding / polish / improvin
 
 Scope is everything outside the Christmas scripts. AdventClient and the Christmas UI belong to the great-christmas-event session. The Kit fix still reaches its SATURDAY DROP tag, because that tag is a `Kit.Tag`.
 
-## Found (code scan, read-only, Edit)
+#### Found (code scan, read-only, Edit)
 
-### A. Through the lever: `Kit.Tag` (about 25 calls)
+##### A. Through the lever: `Kit.Tag` (about 25 calls)
 - StoreClient 3
 - ProfileClient 4
 - StarterPackClient 2
@@ -106,7 +106,7 @@ Scope is everything outside the Christmas scripts. AdventClient and the Christma
 - 1 each: CrewClient, MirrorClient, ProgressClient, StoryClient, RoadClient, RunCardsClient, StarTrackClient, MachineHud, DumbbellPicker, Tooltip
 - AdventClient 1 (SATURDAY DROP)
 
-### B. Hand-built in the same style
+##### B. Hand-built in the same style
 Each of these is a dark fill, a 1 px gold or white hairline, and coloured small text.
 
 | Script | Piece | What it is |
@@ -124,11 +124,11 @@ Each of these is a dark fill, a 1 px gold or white hairline, and coloured small 
 | TrainerTile | `LvChip` | black fill, white 1 px edge |
 | Theme | `Theme.RankTag` | S/A/B grade tag: panel fill + coloured 1.2 px border + coloured letter |
 
-### C. HUD
+##### C. HUD
 - The **top-left TopbarPlus pills** (coins, `352M EXP · 6'3.2"`): a dark glass fill, thin outline and gold text, and the EXP pill has no icon. These come from TopbarPlus in TopBarClient, not the kit.
 - These are **not pills, left alone:** tooltips and popovers (TrainerClient Tooltip and AutoDelete: these are windows), Store card inner rings, Leaderboard rows, the GrowthBar track, the TrainerTile pips, the LoadingScreen skip ring.
 
-## Plan
+#### Plan
 1. Remake **`Kit.Tag`** as a finished colour plate:
    - a full-colour fill with a lit top and a darker lip (the `Kit.RarityTag` recipe);
    - a near-black edge;
@@ -138,7 +138,7 @@ Each of these is a dark fill, a 1 px gold or white hairline, and coloured small 
 3. Give the top-left HUD pills depth and an icon in front of EXP.
 4. Check at phone 844x390 and 896x414 and at 1920x1080, then make a before | after contact sheet.
 
-## Status
+#### Status
 - [x] Before screenshots (Play)
 - [x] Kit.Tag remade (saved v2992): colour plate (lit top, rim, dark lip), stat icon from Icon3D by keyword, big number + small word, reward = yellow face with dark ink, `MaxWidth` self-fit, `Kit.SetTagColor`
 - [x] Store auras: perk chips, LIMITED, stock bar text 15; North Star perks go 2 per row when 3 would fall under 76 px each (phone was 9 px)
@@ -151,13 +151,13 @@ Each of these is a dark fill, a 1 px gold or white hairline, and coloured small 
 
 ## 2026-12-07 GYM ARC - Loading screen study
 
-# GYM ARC - Loading screen study (7 Dec 2026)
+### GYM ARC - Loading screen study (7 Dec 2026)
 
 Owner, 7 Dec: "we need to fix loading screen and every detail of it. its the first thing players see right before playing the game". The ads (300 USD) start soon, so this is the first impression for every paid click.
 
 Method: [[Brain/Methods/Owner eye]] + [[Brain/Methods/Reference study]]. Sources: the 15-game play study ([[Research/Popular games study 2026-11-29/00 Popular games study - notes]], played in the player on 29 Nov), new YouTube frames for Anime Vanguards and TDS (`Research/loading_study_2026-12-07/`), and our own earlier notes (below).
 
-## 1. What we already decided (don't undo)
+#### 1. What we already decided (don't undo)
 | Date | Decision | Source |
 |---|---|---|
 | 28 Oct | Light for phones: **no particles, no blur, just tweens** | owner, [[Features/GYM ARC - Loading Screen and Menu]] |
@@ -172,7 +172,7 @@ Method: [[Brain/Methods/Owner eye]] + [[Brain/Methods/Reference study]]. Sources
 
 Note on the last two rows: the gauge stays **gold and in its own hue**, but the cream highlight was a 25%-see-through frame laid over the fill: the very "white slab" the owner rejected on 7 Dec. So the gauge keeps its gold, drawn the Kit.Bar way (Kit.Metal two-tone, no overlay).
 
-## 2. Top games (loading -> first control)
+#### 2. Top games (loading -> first control)
 | Game | Time | Sees / hears | Art | Logo | Progress | Tips | PLAY moment + transition | Music hit |
 |---|---|---|---|---|---|---|---|---|
 | Gym League | ~12 s | black, rim-lit 3D silhouette of YOUR avatar | own avatar | none | plain grey bar + % + "Joining game..." | 1 line bottom left | no button: bar ends, you stand in the gym; Daily Rewards pops | none noted |
@@ -186,7 +186,7 @@ Note on the last two rows: the gauge stays **gold and in its own hue**, but the 
 | Rivals | 8 s | dark blurred lobby, 3D logo blocks tumble and snap together | live lobby | animated 3D drop | step number 0-6 | mascot joke tip | "Welcome back, <name>!" free crate | - |
 | Silver's Gym (genre) | 3 s | black, chrome logo, thin line fills, LOADING -> READY! | none | chrome | thin line | - | walk-in, then ONE word "Play" with a light sweep | - |
 
-### 2b. Anime Vanguards, TDS, Gym League now (YouTube frames, 7 Dec)
+##### 2b. Anime Vanguards, TDS, Gym League now (YouTube frames, 7 Dec)
 Frames: `Research/loading_study_2026-12-07/` (av_loading, av_play, av_firstjoin_pick, tds_loading, tds_iris_exit, tds_lobby, gl_loading). Every video was edited, so the times are the time on screen in the edit; the creators talk over the joins, so sound could not be judged.
 | Game | Time | Art | Logo | Progress | Tips | PLAY + transition | First screen |
 |---|---|---|---|---|---|---|---|
@@ -196,7 +196,7 @@ Frames: `Research/loading_study_2026-12-07/` (av_loading, av_play, av_firstjoin_
 
 Takeaways: one brand colour + big key art + the logo carry the screen; the progress element is simple; **the exit is the big moment** (TDS iris). Ours exits over the live map, so the "big moment" for us is PLAY landing + the camera swoop to your character.
 
-## 3. What the best ones share
+#### 3. What the best ones share
 1. **Short.** The winners put you in control in 5-13 s. Long ones (Blox Fruits 27 s, Gym Monster 26 s) get away with it only because the game is huge or a story follows.
 2. **One screen, one idea.** Either the live world under the UI (Grow a Garden, Rivals, DTI) or one strong branded picture (Gym Monster). Never a slideshow.
 3. **The logo lands, then holds still.** Rivals' 3D drop, Silver's chrome. Nobody breathes / pulses the logo the whole time.
@@ -204,22 +204,22 @@ Takeaways: one brand colour + big key art + the logo carry the screen; the progr
 5. **The PLAY moment is one clear beat** (GaG "Click Anywhere", Silver's one word) and the transition is fast: 0.5 s fade + a camera move to YOUR character.
 6. **Tips are one line**, key word coloured, a few seconds each.
 
-## 4. Ours, judged against that (before the 7 Dec pass)
+#### 4. Ours, judged against that (before the 7 Dec pass)
 See the audit list in [[Decisions]] (7 Dec loading pass) and the before/after grid in `Research/loading_study_2026-12-07/`.
 
-## 5. The idea for ours (own idea, kit style)
+#### 5. The idea for ours (own idea, kit style)
 **"The measuring wall":** the screen is about one thing, getting TALLER. The gold gauge is a height ruler (4'0" -> 7'0") and every foot you pass lands like a plate going on a bar: a clank, a shine sweep over the gold, the height plate pops. The logo SLAMS in once and holds still. At 7'0" the ruler gives way to PLAY, which slams down on a deep clank, centred on the real screen. Hard and heavy: steel-dark track, gold metal fill, solid black outlines, small-corner plates, no round bubbles, no breathing logo, no sparkle-bell ding.
 
 ## 2026-12-07 GYM ARC - Posing runway study
 
-# Posing runway study (7 Dec 2026)
+### Posing runway study (7 Dec 2026)
 
 > **Not built (owner, 7 Dec):** "nvm the one rn is good, just make it so that the camera is at the player when it hasnt start (while its in the 30 seconds cooldown)". Kept as a study only; the show, pacing and show camera stay as they are. Only the cooldown camera changed (Decisions 7 Dec).
 
 Owner played the beach GYM ARC RUNWAY: "the camera dont change too. its just like normal camera not in a position. and also the pacing feels slow and i feel like people will leave of boredom".
 Method: Owner eye (study first) + Impatient kid simulation. Scripts read: `PosingCompService` (runRunway, lines ~555-1075), `RunwayClient`, `Config.PosingComp.Runway`.
 
-## Our show before (v2874-ish), second by second (1 real player + 3 NPC fillers)
+#### Our show before (v2874-ish), second by second (1 real player + 3 NPC fillers)
 Runway: RunwayStart z 236.6 -> RunwayEnd z 191.8 = **45 studs**, walk speed 11 = 4.1 s each way.
 
 | Time | What happens | What the kid does |
@@ -235,18 +235,18 @@ Runway: RunwayStart z 236.6 -> RunwayEnd z 191.8 = **45 studs**, walk speed 11 =
 
 Camera: since 6 Dec (Decision 5, owner then: "let them move the camera") the normal Custom camera on an invisible focus that follows the walker. So it looks exactly like the normal game camera: no shot, no cut, no hero angle. That's the owner's complaint now. The 6 Dec free camera is replaced by staged shots (the show is now short enough that a held camera is not annoying).
 
-## How top games stage it (from guides + play memory; no exact timers published)
+#### How top games stage it (from guides + play memory; no exact timers published)
 - **Dress To Impress / Fashion Famous** (sources below): theme -> dress -> runway. Each model walks alone, in join order; **everyone sees the same runway camera** (a fixed shot down the runway, not the free camera), the walker has **pose buttons** during the walk, the others rate **1-5 stars** at the bottom while watching. Then a top-3 **podium** with stars. Their runway is the payoff of 5-6 min of dressing, so a long runway is tolerated there. Ours is a side activity between lifts: it must be much shorter.
 - Gym League: posing comps are judged, power-ups improve the pose; no public timing detail found.
 - What all of them share: (1) a **staged camera**, the same for every viewer; (2) the walker always has **something to press**; (3) watchers **vote** so they're busy; (4) the result is **fast and loud** (podium, stars, confetti).
 
-## Where kids get bored (impatient kid sim, 3 kids, phone)
+#### Where kids get bored (impatient kid sim, 3 kids, phone)
 - **Kid A (8, impatient):** taps I'M IN, is frozen at the back for 20 s looking at a wall -> leaves on second 12. Fix: no frozen wait; you keep training and get pulled in at the start.
 - **Kid B (10):** watches 3 NPC models walk 45 studs slowly, 4 s out + 4 s back each, normal camera -> "it's just people walking". Bored by model 2 (s ~20). Fix: faster walks, no walk-back on screen, a new shot every 2-3 s.
 - **Kid C (12, competitive):** his own walk is 11 s with 3 taps, then he waits 9 s on the podium with the normal camera. Wants "did I win?" fast. Fix: podium shot straight away, result in ~6 s.
 - Dead seconds (nothing new on screen for 3+ s): ~45 of 72.
 
-## The new show (target 30-45 s)
+#### The new show (target 30-45 s)
 Per model **~7.4 s**: walk out 2.5 s (speed 18) -> 3 pose beats of 1.1 s (pose hit + flash + sound + FOV punch) -> judges hold up cards one by one (0.35 s apart, crowd reaction) -> the model is back at the wait spot during the judges' cut (no walk back on screen) -> next model.
 
 | Time | Shot | What happens |
@@ -263,7 +263,7 @@ Player action: on your walk, a ring closes on each pose beat; tap POSE when it c
 Rewards and coins: unchanged (same places, same 4 models). The POSE bonus is still max 3 x 0.07; only GOOD taps now count half.
 Bleacher watchers: their camera is untouched (owner 7 Nov: no show UI for non-models); they see the pose flashes and judge cards in the world... the cards stay model-only (owner 7 Nov).
 
-## Sources
+#### Sources
 - [Dress To Impress beginners guide (rblxguide)](https://rblxguide.com/games/dress-to-impress/updates/beginners-guide)
 - [How to play Dress to Impress & nail the runway (SteelSeries)](https://steelseries.com/en-ie/blog/how-to-play-dress-to-impress)
 - [Fashion Famous guide (earnaldo, treat with caution)](https://earnaldo.com/blog/fashion-famous)
@@ -271,12 +271,12 @@ Bleacher watchers: their camera is untouched (owner 7 Nov: no show UI for non-mo
 
 ## 2026-12-07 GYM ARC - Thumbnail study
 
-# GYM ARC: thumbnail study (7 Dec)
+### GYM ARC: thumbnail study (7 Dec)
 
 Owner: "i think our thumbnail rn is bad." Studied before making anything.
 Sheets (pulled live from thumbnails.roblox.com, 7 Dec): `Research/thumb_study_2026-12-07/` — `ours.jpg` (our 5 live), `genre.jpg` (12 gym games), `top.jpg` (12 front-page games), `phone_mix.jpg` (ours mixed in at phone size, 170 px wide). Scripts: `fetch.py`, `sheet.py`.
 
-## What the gym games show now (first thumbnail)
+#### What the gym games show now (first thumbnail)
 | Game (CCU 7 Dec) | Picture | Why it works / not |
 |---|---|---|
 | Gym Monster (5.2k, new hit, [🎄X2]) | ginger Roblox avatar, huge, carrying two red **100 KG** kettlebells in a bright real gym; a girl with hearts reacts | one big character, gritted-teeth strain face, ONE readable number, tiny story (impress her), bright clean real gym |
@@ -289,7 +289,7 @@ Sheets (pulled live from thumbnails.roblox.com, 7 Dec): `Research/thumb_study_20
 
 Front page (Adopt Me, PS99, Steal An Egg, Grow a Garden, Throw an Egg, Ragdoll): one huge subject, bright (mean lum 0.6-0.76), 1-2 colours, max one line of text, almost no clutter.
 
-## What makes theirs win at small size
+#### What makes theirs win at small size
 1. **One focal character, big face, big emotion** (strain, shock, grin). The face reads at 170 px.
 2. **One readable promise**: a weight number (100 KG / 500 KG) or a before→after (LVL 1 → ∞). Never two pieces of text.
 3. **Few elements**: 2-3 shapes total. Background is a simple real gym or a flat colour.
@@ -297,7 +297,7 @@ Front page (Adopt Me, PS99, Steal An Egg, Grow a Garden, Throw an Egg, Ragdoll):
 5. **The character is doing something** (lifting, carrying), mid-strain.
 6. **Christmas is a light touch** (a 🎄 in the name, a hat), not the whole picture.
 
-## Ours next to theirs at phone size: honest
+#### Ours next to theirs at phone size: honest
 - **xmas B (1000 LB, first in our list):** the frame is split in three equal parts (logo / plate / man) so nothing wins. The man stands still with a smug "man face" decal (tiny features, no emotion). Night gym + coloured lights + snow = noise; at 170 px it's a dark busy box. Lum 0.26, 55% black.
 - **xmas A (7'0"):** the hook is right (tiny → giant) but the giant's head is ~6% of the width on a balloon body; his face disappears. The white shirt reads as a blob. Two characters + big text + 20 snowflakes + snow = too many things. The small one's pose looks odd.
 - **Elements red/blue + 1,735 LB:** red+blue+black chaos, the GYM ARC logo is a different (Japanese-style) logo from the others, faces small.
@@ -305,7 +305,7 @@ Front page (Adopt Me, PS99, Steal An Egg, Grow a Garden, Throw an Egg, Ragdoll):
 - **None shows our real game:** no brick Christmas gym, no blue/yellow GYM-ARC plates, which are what players actually see in-game (Winter gym: brick walls, green garlands, red bows, string lights).
 - Data agrees: qPTR 2.0-2.1% (28 Nov-5 Dec); fine but below a 3%+ hit.
 
-## Rules for the remake
+#### Rules for the remake
 - ONE template for all three: the same avatar (brown hair, Santa hat, tan skin, black shorts), the same Christmas brick gym from the game, our blue/yellow GYM-ARC plates, a small logo top-left, bottom 15% clear. Change one thing per thumbnail.
 - Face ≥ 12% of the width, a strong emotion, mid-lift.
 - One number or no text.
@@ -313,10 +313,10 @@ Front page (Adopt Me, PS99, Steal An Egg, Grow a Garden, Throw an Egg, Ragdoll):
 
 ## 2026-12-09 Step 1 start-of-game plan
 
-# STEP 1 "Start of the game": plan (dup-systems, 9 Dec)
+### STEP 1 "Start of the game": plan (dup-systems, 9 Dec)
 MASTER list STEP 1, items 2 and 3. This is a plan only, sent to the founder before any build.
 
-## What we already have (checked in the scripts)
+#### What we already have (checked in the scripts)
 - **"Why" intro: mostly built already.**
   - FutureYouIntro (built today): you at the max build, a crowd, TAP TO LIFT, "THIS IS YOU... IN A FEW HOURS".
   - It snap-cuts to Benny's short intro (IntroCutscene.PlayShort): the skinny you at the Starter Gym, Benny's taunt "Go home, twig!".
@@ -329,14 +329,14 @@ MASTER list STEP 1, items 2 and 3. This is a plan only, sent to the founder befo
   - the bully -> gym "why" at the moment the player gets control (Benny's taunt ends, then a busy HUD);
   - the arrows don't read as "walk here" at step 03, where 9% are lost.
 
-## Plan
-### A. The "why", no new cutscene (small)
+#### Plan
+##### A. The "why", no new cutscene (small)
 1. Keep FutureYouIntro -> Benny's taunt as they are.
 2. Add **one closing line** to Benny's short scene: after "Go home, twig!", the player's own caption "I'll show him. I'll get BIG." (kit caption style, 1.5 s, inside the scene, so it's still skipped by PLAY).
 3. Coach Dex's first line picks this up: "Want to beat Benny? Lift to GROW TALLER!" (Onboarding GoBench text/coach), so the story and the tutorial are one thread.
 - Not doing: a Gym League-style home / rain / pizza film. We already have two intro scenes, and a third costs the first minute.
 
-### B. Coach step bar (inside Dex's box, not a second tutorial)
+##### B. Coach step bar (inside Dex's box, not a second tutorial)
 1. A thin **step bar under Dex's line**, kit Bar style (Kit.Bar, as in the REP CARD): "FIRST WORKOUT · 2 / 6". It covers the first-session milestones only:
    1. Bench
    2. Pick + muscle 2
@@ -351,15 +351,15 @@ MASTER list STEP 1, items 2 and 3. This is a plan only, sent to the founder befo
 3. When a milestone fills: a short gold fill + tick sound (Kit.Bar fill), with no popup. The overstimulated-kid rule holds: nothing stacks on the rep juice.
 4. The SKIP pill stays; skip hides the bar with the tutorial.
 
-### C. Floor chevrons for the first steps (GuidePath, no new system)
+##### C. Floor chevrons for the first steps (GuidePath, no new system)
 1. The chevrons stay **gold** (our colour; green would clash with the green EXP numbers). For steps 01-03 only, they become bigger and brighter and run toward the target (a chase animation along the path), so they read as "walk here". This fixes the step 03 drop.
 2. The GO button stays (it moves you only on a tap, per B4).
 3. The chevrons hide once you're within 6 studs of the target, so they never lie under the machine prompt.
 
-### D. Dex in the world (optional, only if A-C test well)
+##### D. Dex in the world (optional, only if A-C test well)
 Dex stands at his shop desk now. For steps 01-03, an **arrow-sign bubble** above the real Dex NPC ("This way, champ!") faces the bench path. That's no walking NPC and no second guide: it's the same voice as the box.
 
-## Build order (Studio, ~1 short hold, 6th in the step-1 chain)
+#### Build order (Studio, ~1 short hold, 6th in the step-1 chain)
 1. B (step bar).
 2. C (chevrons for steps 01-03).
 3. A (one caption + Dex line).
@@ -370,11 +370,11 @@ Tests:
 - Walk the path with the chevrons; the console stays clean.
 - SKIP still skips everything.
 
-## Questions for the founder
+#### Questions for the founder
 1. Is A's single caption enough for the "why", or do you want a separate story scene? I recommend the caption.
 2. Is it OK to keep gold chevrons instead of green (the brand colour)?
 
-## Founder answers (9 Dec)
+#### Founder answers (9 Dec)
 - A-D are approved; D is included.
 - The caption + Dex's line is enough for the why. Benny's scene stays skippable as it is.
 - Gold chevrons are OK (gold is our guide colour).
@@ -384,16 +384,18 @@ Tests:
 
 ## 2026-12-09 Step plan (full)
 
-# GYM ARC step plan
+### GYM ARC step plan
 Superseded the same day: the full plan is [[2026-12-09 MASTER step list (everything)]]. Tick items there.
 
 ## 2026-12-10 GYM ARC - Daily quests + day 7 trainer (fix 5)
 
-# Daily quests + day 7 trainer (Boredom study fix #5)
+> status: applied, saved v3575 (batch 2), not published
+
+### Daily quests + day 7 trainer (Boredom study fix #5)
 
 Source: [[2026-12-10 Boredom + 1k CCU study]] fix #5.
 
-## What already existed (so no second system)
+#### What already existed (so no second system)
 - **3 daily quests** a UTC day (`Config.DailyQuests`, `DailyService`, `DailyClient` Daily tab):
   - an ALL 3 bonus;
   - 1 free reroll a day, then R$ 19;
@@ -403,7 +405,7 @@ Source: [[2026-12-10 Boredom + 1k CCU study]] fix #5.
   - a one-tap streak card on join.
 - **Kid goals** are already short ("Do 50 back reps", "Win an arm wrestle", "Do 90 reps").
 
-## The patch (6 scripts)
+#### The patch (6 scripts)
 File: `Research/daily_quests_2026-12-10/patch_daily_quests_v1.lua`. Set `DRY = true` to check the anchors and compile without writing.
 
 | Script | Change |
@@ -425,20 +427,24 @@ File: `Research/daily_quests_2026-12-10/patch_daily_quests_v1.lua`. Set `DRY = t
 - All 6 scripts compile after the patch.
 - No Play test, per the owner rule.
 
-## Not in this patch (left on purpose)
+#### Not in this patch (left on purpose)
 - A HUD countdown chip: the right-column quest tracker card already shows the next quest and its progress.
 - The red "!" chip on the DAILY REWARD card is still code-drawn. It should get a kit piece in a later UI pass.
 
 ## 2026-12-10 GYM ARC - Set summary (study + plan)
 
-# SET SUMMARY: study + the smallest version
+> type: study + plan
+> game: GYM ARC
+> status: built, saved v3613 (not published)
+
+### SET SUMMARY: study + the smallest version
 
 Owner-approved (via the founder): a small card after each finished set with the reps, the gains, and a NEW PR line only if there was one.
 - Kit only, at most 3 lines, about 2 s then a fade.
 - Through the moment gate: never on a PR attempt, flex, Growth Spurt or popup.
 - Off in the tutorial. Under Auto Train, a tiny version.
 
-## 1. Study: how other gym games show the end of a set
+#### 1. Study: how other gym games show the end of a set
 These come from our own play sessions (`Research/2026-12-09 Gym games played - HUD, reps, bodies, store, rebirth.md`, `2026-11-30 GYM ARC - Rivals study`).
 
 | Game | End of set | What to take |
@@ -451,7 +457,7 @@ These come from our own play sessions (`Research/2026-12-09 Gym games played - H
 
 **Takeaway:** no game puts a big card in the middle at the end of a set. They use one short line or a small corner summary, with gains first. So we keep our spot and upgrade the line we already have, rather than adding a new piece.
 
-## 2. The kid sim on the set flow (`Calc/setsummary_kidsim.py`, 20,000 set ends)
+#### 2. The kid sim on the set flow (`Calc/setsummary_kidsim.py`, 20,000 set ends)
 It models everything that can fire at a set end:
 - the set line, the sting, steam and chalk, the trainer's cheer;
 - the PR banner and the NEW PR word, a perfect-rep pop;
@@ -475,7 +481,7 @@ It models everything that can fire at a set end:
 
 The PR line shows on only 29% of PR sets: the banner already said it the other times.
 
-## 3. What's built (patch `Research/daily_quests_2026-12-10/patch_setsummary_v1.lua`, MachineClient only)
+#### 3. What's built (patch `Research/daily_quests_2026-12-10/patch_setsummary_v1.lua`, MachineClient only)
 - **Same spot as the old line:** left of REP, never on a button.
 - **The card:** the kit's `hud_box` panel (Theme.Panel, like the daily streak card), 176 px wide.
   - "+12 CHEST": Chunky 18.
@@ -499,7 +505,7 @@ Not Play-tested (owner rule). **Owner should test:**
 
 ## 2026-12-10 Tutorial audit vs 9-10 Dec changes
 
-# Tutorial audit against the 9-10 Dec changes (read only)
+### Tutorial audit against the 9-10 Dec changes (read only)
 
 **Asked by the founder:** owner "do we need to change the early game or tutorial with these changes".
 
@@ -517,7 +523,7 @@ Not Play-tested (owner rule). **Owner should test:**
 
 **Note on reading the steps in Studio:** `require(Config.Onboarding)` in Edit still returns a cached old copy ("Tap REP to lift!"). Read `.Source` or require a clone.
 
-## Step table
+#### Step table
 
 | # | Step (saved number) | Says / does now | Stale? | Fix (exact new text) |
 |---|---|---|---|---|
@@ -549,7 +555,7 @@ Not Play-tested (owner rule). **Owner should test:**
   - otherwise: "Press SPACE to leave".
 - No step changes number.
 
-## Muscle look (v3535): how much a new player sees change
+#### Muscle look (v3535): how much a new player sees change
 
 Simulated with the live `Muscles.DrawLooksFromLevels` (a fresh clone of the module, every muscle at the same level). FastFirst goal = level 9. g = share of the full look, where 0 = the skinny base body.
 
@@ -568,7 +574,7 @@ Simulated with the live `Muscles.DrawLooksFromLevels` (a fresh clone of the modu
 - So **no line may promise visible muscle growth in the tutorial.** That means steps 6, 9 and 12 and the intro's "IN A FEW HOURS".
 - The good side: the old shrink right after Growth Spurt 1 (1.0 → 0.32) is gone.
 
-## Other checks
+#### Other checks
 - **Record Lift removed:** no tutorial step uses it. Stale texts outside the tutorial:
   - OfferClient:684 "+10% RECORD LIFT power";
   - AlterPopup:321 "% RECORD LIFT";
@@ -580,20 +586,20 @@ Simulated with the live `Muscles.DrawLooksFromLevels` (a fresh clone of the modu
 - **Plates / Store:** no tutorial step targets the Store, Coach Dex or the Pump Shop. Plate tips appear later ("Get them at Coach Dex's PLATE SHOP", NextGoalClient); plates are still bought at Dex.
 - **Top bar always on / Auto Train above the stamina card:** the REP card sits at the top centre and reserves its height (`Notify.Reserve`). Check on a phone that the always-on top bar doesn't cover it, and that GO TRAIN and Auto Train don't stack during step 14. Not played (owner tests).
 
-## What feels worse in the first 5 minutes now
+#### What feels worse in the first 5 minutes now
 1. **The first Growth Spurt's GROW moment shows almost no muscle** (g 0.10): only the height (+4 in) sells it. If the funnel's 12 → 15 stretch drops on the next read, the cheapest lever is a bigger first point on the curve (`LookCurve {1, 0.10}` → 0.15). That is the founder's call, as the owner asked for slower.
 2. **Phone players are told to "Jump"** when only STOP works: a dead instruction in steps 1, 5, 8, 11, 18 and the end text.
 3. **The "future you" promise is now false** ("in a few hours" vs Alter 25).
 
 ## 2026-12-14 GYM ARC - Aura tier ladder + lift VFX cleanup
 
-# Aura tier ladder + lift VFX cleanup (14 Dec 2026)
+### Aura tier ladder + lift VFX cleanup (14 Dec 2026)
 
 Owner: "our lifting vfx and aura vfx look like an abomination, it must be clean, cool looking, great to flex if harder to get, impressive, not weak in looks, reduce auras because rn theres soo sooo much auras in the game".
 
 Part 2 of [[2026-12-14 GYM ARC - Lift presentation (Silver's Gym study)]]. Saved **v3862** (not published). Backups of the three scripts as they were: `ServerStorage.AuraLift_Before14Dec` (AuraVFX, LiftFX, MachineClient).
 
-## Why it looked like a mess
+#### Why it looked like a mess
 - **Auras.** Every aura stacked 6-8 emitter layers: sparks, soft dots, theme-icon "mote" stickers, flame shell, wisp haze, ribbons and charms. The level came from rarity or unlock type (pass/xmas = full show), not from how hard it is to get. So a cheap Aura Pack aura looked as busy as a Mythic, and every aura looked like every other one.
 - **Lifts.** One heavy rep fired all of these at once:
   - two stacked ForceField shells (the blue "wings");
@@ -601,7 +607,7 @@ Part 2 of [[2026-12-14 GYM ARC - Lift presentation (Silver's Gym study)]]. Saved
   - three muscle flashes: `FEEL.MuscleFlash`, `MuscleRig.Flash` and the LiftVibe glow;
   - a set-done chalk puff of 20, plus steam.
 
-## The tier ladder (`Shared.VFX.AuraVFX` v7)
+#### The tier ladder (`Shared.VFX.AuraVFX` v7)
 The tier comes from `aura.tier` in Config.Auras, found through `Auras.ByLook[equipped look]`. The aura-roll session sets it to the roll tier; exclusives keep their own. `opts.tier` overrides it. Each step adds ONE clear thing:
 
 | Tier | Roll | Adds | Particle rate × |
@@ -621,7 +627,7 @@ The tier comes from `aura.tier` in Config.Auras, found through `Auras.ByLook[equ
 Preview (Edit, temp rigs, Common → Mythic left to right). Particles don't simulate in an Edit viewport, so only the rims and a ribbon show. Layer counts were checked by script: t1 = 1 layer, t2 = 2, t3 = 2-3, t4 = 2 + 2 ribbons + rim, t5 = 3 + 3 ribbons + rim.
 ![[refs_2026-12-14_aura_ladder/edit_preview_10_rollables.jpg]]
 
-## Lift VFX changes
+#### Lift VFX changes
 - `LiftFX.Drive`: heavy (non-crit) reps get no shell at all, so the blue wings are gone. A CRITICAL keeps one shell (was two), plus speed lines.
 - `LiftFX.Critical` (no lift-kit set): one clean ring + the crack. The inner hot core ring and the crater are dropped, and there are 3 shards (was 5). A lift kit's own Critical is unchanged.
 - `LiftFX.Steam`: 2 puffs (was 3).
@@ -631,7 +637,7 @@ Preview (Edit, temp rigs, Common → Mythic left to right). Particles don't simu
 - Unchanged: the rep pop for lift kits, sweat, sounds, the hype words and the pump bar (part 1).
 - No camera kicks: `LiftCamera` stays off.
 
-## Aura audit: 26 auras today and how they're got
+#### Aura audit: 26 auras today and how they're got
 Per the aura-roll session, the 10 **rollable** auras, in 5 tiers:
 
 | Roll tier | Auras | Look | Got today (before the roll) |
@@ -656,18 +662,18 @@ The listed count goes from 26 to 10 rollable + 12 exclusive. Config.Auras is own
 
 **Tier values in Config today that don't match the roll yet** (for the aura-roll session): Shadow t2 should be t3, and AlterGem t5 should be t4.
 
-## Not done / follow-ups
+#### Not done / follow-ups
 - **Not checked in Play.** Particles can't be seen in Edit, so the live look of the ladder and the trimmed lift hits still needs one Play check, PC + phone.
 - **Bench bar dip** (from the body session): on FlatBench, at the bottom of a rep the bar sinks about 0.03-0.06 studs into the UpperTorso at the abs. Fix: raise the Press bottom about 0.08 and move it toward the chest in `LiftMotion`. This is out of my scope, so it's left as a follow-up.
 - Event auras with charms at tier 3+ (Candy Cane, Fairy Lights) and Blizzard at tier 4: check that the charms don't crowd the ribbons.
 
 ## 2026-12-14 Hall ambience - the gym feels alive
 
-# Hall ambience: the gym feels alive (14 Dec 2026)
+### Hall ambience: the gym feels alive (14 Dec 2026)
 
 Owner, after a Silver's Gym video: "their sounds are so great too but not the screaming sounds, i like how the gym dont feel empty cuz of the sounds making the gym feel alive". Nobody could download that video's audio, so this is designed from the owner's words, not measured.
 
-## What plays (main hall = Starter + Pro, one room)
+#### What plays (main hall = Starter + Pro, one room)
 | Layer | Config.Sounds | Where | How often | Source |
 |---|---|---|---|---|
 | Murmur bed (many calm voices blurred into the room + air/light hum) | AmbHallBed (137906976748700), loop 48 s | 2 emitters, (8,9,-55) and (112,9,-50), range 55/170 | always while in the hall | our own: 40 Kokoro-82M small-talk lines over 11 streams, low-passed 1.3 kHz so no word reads (Whisper reads nothing), circular reverb so the loop has no seam |
@@ -679,18 +685,18 @@ Owner, after a Silver's Gym video: "their sounds are so great too but not the sc
 
 No screaming, no grunts, no yells anywhere in the set.
 
-## Rules in the code
+#### Rules in the code
 - `Config.HallAmbience` (area, bed spots, kinds with gap ranges and machine-name patterns) and `StarterPlayerScripts.HallAmbienceClient`.
 - One-shots pick a real machine by name (Gym.Machines, ProGym.ProMachines, ProGym.Machines), so they follow any layout change; a machine within 9 studs of any player is skipped (no phantom sounds on your own machine).
 - Runs only while the camera is inside the hall box (-45..160, -95..2); loops fade in/out over 2 / 1.5 s.
 - Everything is in the **Ambience** SoundGroup (Audio GROUP_VOLUME 0.75, follows the effects slider). Audio.Duck and Audio.Muffle now include Ambience, so cutscenes / Body Alter quiet it with the gym sounds.
 - Backup: ServerStorage.SoundBackups.HallAmbience_Before14Dec (Config.Sounds + Audio before).
 
-## Files
+#### Files
 `GYM ARC/Audio/hall_ambience_2026-12-14/`: make_ambience.py (run with the Kokoro venv python + models folder), out/*.ogg, listen.html (every take with LUFS/peak), ids.json, HallAmbience.luau, HallAmbienceClient.luau.
 Uploads: Studio MCP open_cloud_invoke POST /assets/v1/assets as group 33151111 (no Chrome needed; the vault folder is approved).
 
-## Levels (measured in Studio Play, each clip alone; peak x Volume x group)
+#### Levels (measured in Studio Play, each clip alone; peak x Volume x group)
 | Sound | Measured peak | First volume -> level | Final volume -> level |
 |---|---|---|---|
 | Clank (player's own rep, reference) | 434 | 0.22 x 0.9 = 86 | - |
@@ -704,7 +710,8 @@ Uploads: Studio MCP open_cloud_invoke POST /assets/v1/assets as group 33151111 (
 
 One-shots are ~6-9 dB under your own rep clank at their nearest, then fade with distance. In 40 s of Play: 30 one-shots (11 plate, 8 dumbbell, 5 cable, 3 drop, 3 chatter), 11-93 studs from the camera: a busy gym at a chill level.
 
-## v2 (14 Dec, owner correction): sounds come from people training
+
+#### v2 (14 Dec, owner correction): sounds come from people training
 Owner: the plate clanks, dumbbells, barbell drops, cable stacks and treadmill "are from npcs and players that are lifting and exercising". v1 played them at random empty machines and ran a fake treadmill: **removed**.
 - **Set end** (HallAmbienceClient watches every hall machine's `Reps` attribute, which MachineService bumps for NPC regulars and players alike): a lifter with 3+ reps and no rep for 2.6 s, or who steps off, puts the weight down. The sound depends on the machine: deadlift/row = AmbBarbellDrop; squat, bench, incline, overhead press, hip thrust, shrugs, hack squat, leg press = AmbPlateClank; dumbbell spots = AmbDumbbellRack; stack/cable machines = AmbCableStack. Pull-up, dip, leg raise, crunch and treadmill = nothing new. Your own machine keeps MachineClient's sounds.
 - Every rep's clank (and the treadmill belt and steps) was already played for every lifter by MachineClient; unchanged.
@@ -714,7 +721,7 @@ Owner: the plate clanks, dumbbells, barbell drops, cable stacks and treadmill "a
 - Studio Play (v3866), 60 s with 5 NPCs on machines: 8 set-end plate clanks at the bench, squat rack and hack squat they were using; 2 chatter lines from Onyx beside a lifter; bed at 0.65 (12 people). No errors from these scripts.
 - How busy it sounds now depends on how many regulars are training. If the hall still feels empty, add NPC regulars or shorten their rests; don't add fake sounds.
 
-## Status
+#### Status
 - Saved v3853 (install) and v3855 (levels). Studio Play checked: all 30 ids load, the loops start in the hall, one-shots fire at machines, no errors. Not published.
 - All 30 uploads Approved: 3 checked by id, first and last included (moderationResult).
 - **Not heard by a person yet:** the owner should walk the hall in Studio Play with sound on (phone speaker too). Easy knobs: Config.Sounds Amb* `volume`, Config.HallAmbience `gap` (more or fewer one-shots), Audio GROUP_VOLUME.Ambience (all at once).
@@ -722,17 +729,17 @@ Owner: the plate clanks, dumbbells, barbell drops, cable stacks and treadmill "a
 
 ## 2026-12-15 GYM ARC - Chrome bars
 
-# GYM ARC: Silver's-style chrome bars (v4052)
+### GYM ARC: Silver's-style chrome bars (v4052)
 
 Owner: "make the bars look like silvers gym chrome bars". Checked in Edit with the hall's Play lighting (A: Ambient #362E26, exp -0.03, envSpec 0.5, warm grade) and the phone values (Ambient 188,174,154, exp +0.25). Not Play-tested, not published.
 
-## Why the bars glowed
+#### Why the bars glowed
 - In Play every barbell is drawn by PlateClient from the template `GymAssets.BarMeshes.T1` (GYM BAR); the plain `Bar` part is hidden.
 - T1 had metalness 1 and a near-white tint (#E2E6EA sleeve).
 - Roblox metal indoors mirrors the hazy sky, so it renders flat cream-white at ANY tint. Even #4E545E metal came out near-white.
 - **Dielectric + baked reflection bands is what reads as chrome here.** Lowering EnvironmentSpecularScale did not fix it.
 
-## What changed
+#### What changed
 - **T1 template** (all player barbells; bought bars T2-T6 untouched):
   - colour map = baked chrome bands (`Art/Bars/chrome/build_chrome_bands.py`: per quarter turn a dark floor reflection, mid band, one hot streak, a thin second streak; the lathe UVs wrap 4x);
   - metalness off; roughness 0.20 polish / 0.32 on the knurl bands (the knurl normal map stays);
@@ -743,7 +750,7 @@ Owner: "make the bars look like silvers gym chrome bars". Checked in Edit with t
 
 Screenshots: `Screenshots/chrome_bars_2026-12-15/` (before_bench_glowing, after_bench_chrome, after_rack, after_rack_phone_values, after_pullup).
 
-## Not done
+#### Not done
 - Not checked in Play or on a real phone at graphics 1. The phone values were previewed in Edit only.
 - The rack-mesh `Chrome` part (one mesh for all rails) can't take a SurfaceAppearance, so it is satin steel, not banded chrome.
 - No EZ bar exists in the hall.
@@ -751,11 +758,11 @@ Screenshots: `Screenshots/chrome_bars_2026-12-15/` (before_bench_glowing, after_
 
 ## 2026-12-15 GYM ARC - Hall relayout by zone
 
-# GYM ARC: main hall re-laid by zone, 2 bugs fixed (v4042)
+### GYM ARC: main hall re-laid by zone, 2 bugs fixed (v4042)
 
 Owner (after v4030/v4034): "there is a bug. and also the machines are still so random". Checked in Edit only, not Play-tested, not published. Plan: `Screenshots/relayout_2026-12-15/plan_top.png`.
 
-## Bug 1: black shadow blobs on the floor
+#### Bug 1: black shadow blobs on the floor
 - **Cause:** the lighting session's baked contact-shadow decals (`Gym.BakedLighting.StationPools`: Contact_/Foot_/Pool_ parts) were placed once at the machines' old positions.
   - When machines were cut (v4030) or moved, the decals stayed behind as dark rectangles on the empty floor.
   - 71 pieces were orphans: the squat rack x71, pro squat rack x139, pro treadmills x102/112, and an old ProDumbbellRack (x79-93 at the mirror wall).
@@ -764,12 +771,12 @@ Owner (after v4030/v4034): "there is a bug. and also the machines are still so r
   - Every remaining pool is bound to its machine and moves with it.
   - The 16 copies from v4030 got their own pools (62 pieces).
 
-## Bug 2: bars render as flat glowing white tubes
+#### Bug 2: bars render as flat glowing white tubes
 - **Cause:** the bars are Metal parts (GA_Knurl / GA_BrushedMetal). In this hall's lighting, Metal reflects the bright environment and renders near-white whatever its colour; even a #6A7078 Metal bar came out white.
 - **Fix:** the 50 hall bars are now SmoothPlastic #484C53, satin steel-grey. Old values are in the `PreBarMat` / `PreBarMV` / `PreBarColor` attributes.
 - **Handed to the lighting session:** the environment-specular blow-out, since other Metal parts are affected too.
 
-## New layout (2 per exercise kept; starter + Pro of the same exercise sit side by side)
+#### New layout (2 per exercise kept; starter + Pro of the same exercise sit side by side)
 
 | Zone | Where | Rows |
 |---|---|---|
@@ -793,11 +800,11 @@ Owner (after v4030/v4034): "there is a bug. and also the machines are still so r
 
 ## 2026-12-15 GYM ARC - Item 15 map depth (alley door, ALL SERVERS boards, posters)
 
-# Item 15: cheap map depth (15 Dec 2026, saved v4096)
+### Item 15: cheap map depth (15 Dec 2026, saved v4096)
 Replan asked for this (Silver's study, section 11 item 15; screenshots s74, s82). It was built in Edit only: no playtest, not published.
 Files: `GYM ARC/Art/Item15/`. The kit script is `build_item15.py`, the placement script is `Item15Build.luau`, and the posters are made by `make_posters.py`.
 
-## What was built
+#### What was built
 - **Fire exit with a view-only alley** in the wing's west wall, in the bay between the pilasters at z -54 and -65, under "NEVER SKIP LEG DAY".
   - Steel double doors stand open outward, with push bars and a small EXIT sign.
   - Beyond the doors is a 3D foreground: a step, cones, trash bags, puddles, a drainpipe and three chore-litter meshes (decor only, not cleanable).
@@ -814,7 +821,7 @@ Files: `GYM ARC/Art/Item15/`. The kit script is `build_item15.py`, the placement
 - **Litter (item 4):** already exists. ChoreService spawns cans, cups, wrappers and puddles, so nothing new was added.
 - **Fix:** hall table 07 stood in front of the arm leaderboards. It moved to (-116.5, 12.5), and `ArmTable/ArmHallBuild.luau` was updated to match.
 
-## Ids
+#### Ids
 | Asset | Id |
 |---|---|
 | Kit (r1) | 73438188295422 |
@@ -828,17 +835,17 @@ Files: `GYM ARC/Art/Item15/`. The kit script is `build_item15.py`, the placement
 | Poster: bosses | 80793751517563 |
 | Poster: arm hall | 78347313277817 |
 
-## Changes and undo
+#### Changes and undo
 - **Cut wall pieces:** LeftWall, Wainscot, WainscotCap, Skirting and WestPlinth were cut. The originals and the exterior pilaster at z -57 are kept in `ServerStorage.Item15_Before15Dec`.
 - **Moved:** the park lamp moved 3.5 studs west.
 
-## Not checked
+#### Not checked
 - Play mode, the boards filled with live data, and phone.
 - The existing "WE'RE ALL GONNA MAKE IT" poster in the wing shows a shirtless figure. That is a moderation risk under the 15 Dec rule. It was not touched; it needs a decision.
 
 ## 2026-12-15 GYM ARC - Machines equalized per exercise
 
-# GYM ARC: machines equalized per exercise (v4030)
+### GYM ARC: machines equalized per exercise (v4030)
 
 Asked by the Replan session for the owner: every exercise in the main hall now has **2 stations**. Checked in Edit only, not Play-tested, not published.
 
@@ -862,17 +869,17 @@ The Replan session's counts included the separate Town gyms (MembersGym, VipGym)
 
 ## 2026-12-15 GYM ARC - Material pass (main gym)
 
-# GYM ARC: material pass (main gym), 15 Dec
+### GYM ARC: material pass (main gym), 15 Dec
 
 Part of the late-night premium look (see [[2026-12-14 Progression replan]], "The look of World 1"). Skill: roblox-custom-textures. Saved as v4006. Not published.
 
-## Study
+#### Study
 - MaterialService already has about 60 of our variants (`GA_*`).
 - The big surfaces of the main gym already carry them: TrainingRubber floor, CeilingMatte, RoofMembrane, StandingSeam cladding, CharcoalBrick / DarkBrick walls, PowderCoat / PaintedSteel beams.
 - The machines are fully PBR: PaintedSteel frames, BrushedMetal, Vinyl pads, RubberGrain, TreadPlate, Knurl.
 - So no new texture maps were needed. The gaps were smaller untextured parts, broken variant pairings, the flat zone mats and the walkway spine.
 
-## Changes
+#### Changes
 Scope: `Gym`, `Town.MembersGym`, `Town.VipGym`, `ProGym`.
 
 1. **Rule sweep: 1,098 parts.** Every part was skipped if it already had a variant, transparency, reflectance (glossy plates), a texture, a SurfaceAppearance, a gui or a decal, or sat in Xmas / sign / poster folders.
@@ -897,11 +904,11 @@ Scope: `Gym`, `Town.MembersGym`, `Town.VipGym`, `ProGym`.
 3. **Zone mats (4, colour #34322f kept): plain Rubber → GA_TrainingRubber.** GA_GymRubberTile turned them near-black (`zonemat_gymrubbertile_black.jpg`). TrainingRubber reads as warm dark rubber tiles next to the floor.
 4. **Walkway spine → GA_PolishedConcrete** (queued item).
 
-## Undo
+#### Undo
 - `require(ServerStorage.Tools.MatPass15Dec).Undo()` puts every part back.
 - The old material and variant are in the attributes `MP15_Mat` / `MP15_MV`: 1,166 parts.
 
-## Checked / not checked
+#### Checked / not checked
 - Checked: Edit shots of the bench area, platforms, leg presses, zone mat and spine (`Screenshots/matpass_2026-12-15/`).
 - Not checked: graphics level 1 in Play (the zone mats use the floor's own variant, which was fine at g1 before), and a phone screenshot.
 - Not in scope:
@@ -910,11 +917,11 @@ Scope: `Gym`, `Town.MembersGym`, `Town.VipGym`, `ProGym`.
 
 ## 2026-12-15 GYM ARC - Mesh text fix and Arm Wrestling Hall
 
-# GYM ARC: mesh-text fix (v4054) + Arm Wrestling Hall (v4060)
+### GYM ARC: mesh-text fix (v4054) + Arm Wrestling Hall (v4060)
 
 Checked in Edit only. Not published.
 
-## Mesh text broke into shards at low graphics
+#### Mesh text broke into shards at low graphics
 - **Cause:** RenderFidelity Automatic decimates small text meshes at low quality, so the text broke into floating triangles.
 - **Swapped to SurfaceGui text:**
   - CoachDexShop weight-rail labels (25 / 10 / 35 / 5 LB);
@@ -924,7 +931,7 @@ Checked in Edit only. Not published.
   - The old meshes are hidden (`PreTxtT` attribute), with copies in `ServerStorage.Backup_MeshText15Dec`.
 - **Precise on logos:** 115 logo/label meshes are set to RenderFidelity Precise, about 19k tris in total (`PreRF` attribute holds the old value).
 
-## Arm Wrestling Hall
+#### Arm Wrestling Hall
 - **Table kit:** `Art/ArmTable/` holds the Gemini sheet + spec, `build_armtable.py`, and `ArmTable.glb` (asset 102616388128493, stored as `ServerStorage.GymAssets.ArmHallKit`).
   - The sheet wins over the spec: the table is 5.14 x 2.96 with the top at 3.2.
   - Silhouette IoU against the sheet: end 0.92, long side 0.87, stool 0.76 (the sheet draws the stool in perspective).
@@ -938,7 +945,7 @@ Checked in Edit only. Not published.
 - **Undo:** destroy `Hall15Dec` and remove `Stage` from `Workspace.ArmWrestleTable`.
 - **Space:** the ArmRoom is small, so aisles are about 2-3 studs. A bigger room would allow 8-12 tables.
 
-## Arm table 8/10 loop (15 Dec, saved v4088)
+#### Arm table 8/10 loop (15 Dec, saved v4088)
 Owner: "we need 8/10 target for table". Each round was a blind Gemini review in a fresh temporary chat, rating in-Studio shots only (`Art/ArmTable/gate/studio_r*_hero/close.jpg`).
 
 | Round | Change | Score |
@@ -958,12 +965,12 @@ Owner: "we need 8/10 target for table". Each round was a blind Gemini review in 
 - **Pre-save:** RestoreTemplates returned false ("StageMeshBackup is not a valid member of ReplicatedStorage.Shared.Config"). Reported, not fixed.
 - **Not done:** a baked normal atlas (bevels, stitches, leather grain), and judging in Play at max graphics. Lessons are in the skill.
 
-## 15 Dec, r9 accepted
+#### 15 Dec, r9 accepted
 - Owner accepted r9 ("thats good enough") after blind Gemini 5.5. Saved v4100. Kit asset 118821867318722 (ServerStorage.GymAssets.ArmHallKit), hall rebuilt by `Art/ArmTable/ArmHallBuild.luau`.
 - Gemini r9 top asks: grained matte top + recessed brass perimeter trim; firmer tailored pad walls with twin stitch, bolted mount plates; stools read detached and low-effort.
 - Lesson: the recipe palette (#30-#41) rendered light beige under the warm hall lamps; the colour atlas needed x0.5 (silver parts too) to read as the paintover. Judge colours in the target room, not from hex.
 
-## 16 Dec - Table z-fighting fixed (saved v4172)
+#### 16 Dec - Table z-fighting fixed (saved v4172)
 - Owner: "the arm wrestling tables have overlapping /flickering parts".
 - Cause: faces within 0.004-0.016 studs of the tabletop:
   - mount plates 0.016 above the top;
@@ -982,14 +989,14 @@ Owner: "we need 8/10 target for table". Each round was a blind Gemini review in 
 
 ## 2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)
 
-# North Star lift VFX v2: 3 layers, quality over quantity (15 Dec 2026)
+### North Star lift VFX v2: 3 layers, quality over quantity (15 Dec 2026)
 
 Owner: "we need to redo the north star aura lifting vfx, theyre overstimulating and dont feel satisfying and it looks like we overdid it in a bad quality way". Saved **v4045**, not published. Backup: `ServerStorage.NorthStarLift_Before15Dec` (LiftKits.NorthStar, LiftFX, NorthStarFX, NorthStarBig as they were).
 
-## Before (v1, 8 Dec), per rep
+#### Before (v1, 8 Dec), per rep
 star flash card + flare sprite + floor ring + 6 spark streaks + wings burst (Big.Burst / FireRep) + serpent surge + Polaris compass UNLEASH every 2.5 s while lifting; crits added crack + spikes + bits + roar; set end an emblem pop; idle auto-burst every 9 s. Kid sim: **5 flashes in 1 s (photosensitivity FAIL)**, 2.5 s overload per set (median kid), 7.6 s worst (age 5-6).
 
-## After (v2): 3 layers
+#### After (v2): 3 layers
 | Layer | When | What | Time |
 |---|---|---|---|
 | 1 IDLE | always | NorthStarFX alone: glints 14->6/s, feet embers 8->3/s, idle red floor ring 40% quieter, no hand trails, **no 9 s auto-burst**. Compass + serpent stay resting (nothing fires Big.OnRep any more). | continuous |
@@ -999,23 +1006,23 @@ PR / pump 100% / equip still fire `handle:Burst()` (the compass unleash) = the r
 
 All on the floor or below the waist (never face, bar or HUD). Own textures only (NorthStarFX ground ring, sigil, bloom); no flipbooks. Colours: gold #FFD078, ice #B5E8FF, red stays in the idle. Perks unchanged (VFX only).
 
-## Code
+#### Code
 - `LiftKits.NorthStar` rewritten (v2 header in the module). Exposes Kit.Rep / Kit.Critical / **Kit.Finish**; returns true so LiftFX's default rep pop, setCritical and setFinish never stack under it.
 - `LiftFX.Steam`: a kit's `Finish` may own the set end (falls back to setFinish).
 - `NorthStarFX`: rig attribute `Owner` (kit finds the body light), rates, no auto-burst, hand trails off, quieter floor ring.
 - Gotchas: a UIStroke vanishes on a Frame with BackgroundTransparency 1 (used an image ring instead); a SurfaceGui ZOffset hid the plate under NorthStarFX's floor glow; in Edit, new parts don't render until nudged (Play is fine).
 
-## Checks
+#### Checks
 - Overstim kid sim (`Calc/northstar_lift_overstim.py`): v2 = 2 flashes/s max (pass), 0 s overload median, 0.8 s worst. Estimated weights: a model, not a kid.
 - Blind fresh-chat ChatGPT reviews: v2a **6/10** (clean 8.5, not overstimulating 9, "generic glowing circles"), v2b with the sigil release **6.5/10** (cleanliness 8.5, rep 7). Its last fixes (timing, sizes, quieter idle ring) are in v4045, not re-rated (one-pass rule). **Target 8 not reached.**
 - Not checked: Play-test in the dark gym, phone size, graphics 1 (Edit only, daylight).
 
-## Next (to reach 8+)
+#### Next (to reach 8+)
 A dedicated North Star 8-point star texture (white-hot core, ice edges, thin gold trim) for the release centrepiece, replacing the busy sigil; a tapered champagne ribbon with 2-3 ice glints per orbit for the idle.
 
 ## 2026-12-15 GYM ARC - Plates satin rubber
 
-# GYM ARC: plates in satin dark-grey rubber (v4034)
+### GYM ARC: plates in satin dark-grey rubber (v4034)
 
 Owner note (via Replan): Silver's Gym plates are dark-dark grey, not pure black, with a matte-satin rubber finish, grainy roughness, lighter wear on the rim and lettering, and coloured plates deepened, not glossy.
 
@@ -1045,11 +1052,11 @@ Script: `Art/Plates/free/free_tex_satin.py` (derived from `free_tex.py`). Output
 
 ## 2026-12-15 GYM ARC - Rack, gold cut, ducts, skirting, landmark
 
-# GYM ARC: power rack, gold cut, zones/ducts/skirting, landmark (15 Dec)
+### GYM ARC: power rack, gold cut, zones/ducts/skirting, landmark (15 Dec)
 
 Map restyle steps 1-3 toward the late-night premium look ([[2026-12-14 Progression replan]]). Saved as v4014. Not published, not Play-tested. Shots: `Screenshots/restyle_2026-12-15/`.
 
-## 1. Power rack + gold cut
+#### 1. Power rack + gold cut
 - **Power rack** (`Art/PowerRack/build_rack.py`, mesh 98942449809438, 9.2k tris), on all 9 SquatRack / ProSquatRack machines.
   - Rack: 3x3 uprights with hole ladders, top crossmembers, a chrome pull-up bar, J-hooks with UHMW, pipe safeties with pins, two plate pegs, bolted joints, gusseted floor runners with rubber feet, and a GYM ARC badge.
   - Platform: oak centre boards and rubber side mats in a steel edge frame.
@@ -1070,37 +1077,37 @@ Map restyle steps 1-3 toward the late-night premium look ([[2026-12-14 Progressi
   - Kept as the one warm accent or as content: sign lettering and lips, the record board, Coach Dex's sign, the PR bell, the title belt and goal plinth, the champion emblem and crown, VIP marble veins, yellow weight plates, and Christmas decor (gone 27 Dec).
 - **Matte black frames:** 633 machine frame parts went from grey (#34363b etc.) to #26282C.
 
-## 2. Zones, ducts, skirting
+#### 2. Zones, ducts, skirting
 - **Zones:** mats on GA_TrainingRubber (material pass), and gold edges now calm grey.
 - **Ducts:** the 6 box ducts became 42 round spiral-duct segments (`Art/Ducts/build_duct.py`, mesh 91227938124590).
   - Each segment has seams, joint flanges and a hanger band with threaded rods; a drop diffuser sits on every other segment.
   - Matte black. Folder `Gym.Ducts15Dec`; the old box ducts are hidden (`PreDuctT`).
 - **Skirting:** a black rubber cove base, 0.45 tall, 18 runs, about 500 studs, on wall faces found by raycasts from inside (`Gym.Skirting15Dec`).
 
-## 3. Landmark: "The ARC"
+#### 3. Landmark: "The ARC"
 - A suspended halo over the spine at (0,16,-40), the first thing seen from spawn (`Art/Landmark/build_halo.py`, mesh 88397041109898, 3.4k tris).
 - A 16-stud black-steel ring with a white LED channel underneath and a thin brass inner band.
 - A double-sided black crest with a brass rim and "GYM ARC" in brass (SurfaceGui), hung from the ceiling by cables. Folder `Gym.ArcHalo`.
 
-## Undo
+#### Undo
 `require(ServerStorage.Tools.MatPass15Dec)` gives `.UndoRack()`, `.UndoGold()`, `.UndoDucts()`, `.UndoSkirting()`, `.UndoHalo()` and `.Undo()` (materials).
 
-## Not done / not checked
+#### Not done / not checked
 - No outside review of the rack and halo (Chrome kept disconnecting).
 - No graphics-1 check in Play, and no phone check.
 - The white barbell (the live Bar) was left to the lifting-visuals session.
 
-## Phone colour lift (v4016, lighting session request)
+#### Phone colour lift (v4016, lighting session request)
 - The lighting session saw near-black silhouettes on phones at graphics 1.
 - The benches have no SurfaceAppearance (MaterialVariant meshes coloured by the part), so I lifted the part colours to the phone-safe targets:
   - frames #34373C: bench + rack `Frame`, and the 633 machine frames from the gold-cut step (were #26282C);
   - pads #2A2C30.
 - 678 parts plus the kits.
 
-## Floor tone (lighting session: a blind review flagged brown in the wide floor shots)
+#### Floor tone (lighting session: a blind review flagged brown in the wide floor shots)
 - The 4 ZoneMats and the dumbbell-zone RubberMat went from warm brown #34322f to neutral #313338 on GA_TrainingRubber (old values are in `MP15G_Color` / `MP15_*`).
 - The oak floors (arm room, showroom, rack platforms) stay brown on purpose.
 
-## Floor warm shift (lighting session, v4033)
+#### Floor warm shift (lighting session, v4033)
 - The lighting session warmed 111 hall floor parts to match Silver's lighting, including the ZoneMats and RubberMat I neutralised: red +5.5%, blue -9%, same brightness. Old values are in `S1_Color` / `S1_PhoneMidtone`.
 - **Rule:** any later floor recolour gets the same small warm shift, so the floors don't drift back to cool grey.

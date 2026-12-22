@@ -2960,3 +2960,6 @@ Owner: "find bugs that would annoy players and can u fix it all". Five code audi
 
 - **Burmese review (cloud, 2026-11-22):** the 71 strings flagged `true` read correctly; two polished: `set.lowEnd` = စွမ်းဆောင်ရည်နိမ့် (LOW-END is for any device, not only phones), `plates.mine` = ကိုယ့် နံပါတ်များ (same style as `house.mine`). Flags kept on: the owner checks.
 - **Roundabouts invisible + Sule holes (owner, 2026-11-22):** only Hanthawaddy was fixed (21 Nov); the whole-map scan was Studio-memory only. Prompt `Prompts/Fix invisible roundabouts and Sule road holes.md` lists the 9 roundabouts in the built districts and the Sule hole scan.
+
+## Merged logs (old short notes)
+- [[City Legends/2026-11 City Legends - merged log|2026-11 City Legends - merged log]]

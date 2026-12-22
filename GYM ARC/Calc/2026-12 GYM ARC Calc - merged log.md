@@ -4,18 +4,18 @@ created: 2026-12-23
 ---
 # 2026-12 GYM ARC Calc - merged log
 
-Short notes from 2026-12 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-12 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-12-10 DNA token sales - where they went
 
-# DNA token SALES: where the buy points went (10 Dec 2026, read-only audit)
+### DNA token SALES: where the buy points went (10 Dec 2026, read-only audit)
 
 Owner (via founder): "dna token SALES". He used to sell lots of DNA tokens (Robux) when the GUI was messy.
 Read from the Studio sources (v3569, Edit, read-only), [[Decisions]] and the analytics snapshot [[Progress/2026-12-04 GYM ARC - Analytics snapshot (system audit)]]. Free sources: [[Calc/2026-12-10 DNA token sources]].
 
 **Data point:** the 4 Dec snapshot (30 days) has DNA Tokens x3 at #9 by Robux (10 sales, 1,750 R$). The DnaNeed offer (the Genetics buy panel) was shown ~74 times a day. 1,187 tokens were bought with coins. The single 99 R$ token was not in the top list.
 
-## Every place a DNA purchase is or was offered
+#### Every place a DNA purchase is or was offered
 | Buy point | Then (the "messy GUI", to ~8 Dec) | Now (v3569 code) | What changed, when |
 |---|---|---|---|
 | **Genetics screen, out of tokens** (DnaNeed panel: coins 25,000 · R$ x1 · R$ x3) | live; GENETICS was often **a tile on the HUD side column** (new / guide-pinned tiles pushed in) | **live**, the same panel (`GeneticsClient` L1678-1747). But GENETICS now **always sits in the MENU drawer** | **8 Dec, v3271** (published in v3291): side column fixed to SHOP, TRAINERS, ITEMS, STATS, MENU; GENETICS, POSES, MUSCLES, CREW in MENU |
@@ -29,7 +29,7 @@ Read from the Studio sources (v3569, Edit, read-only), [[Decisions]] and the ana
 | Growth Spurt card / popups after a roll | never sold DNA (the Spurt card shows the free "+1 DNA Token"; no post-roll offer exists in code) | the same | n/a |
 | Starter Pack (1 token) / Premium Pack (3 tokens) | live | live | n/a |
 
-## Taps from the HUD to a DNA Robux buy
+#### Taps from the HUD to a DNA Robux buy
 | Path | Then | Now |
 |---|---|---|
 | Genetics | GENETICS tile on the side column → REROLL (no tokens) → R$ button: **3 taps** | MENU → GENETICS → REROLL → R$ button: **4 taps** (and the player must think of opening MENU first) |
@@ -37,14 +37,14 @@ Read from the Studio sources (v3569, Edit, read-only), [[Decisions]] and the ana
 | Shops | Store → OTHER SHOPS → PUMP SHOP → DNA LAB → buy | walk to the counter, then 3 taps |
 (+1 Roblox confirm every time.)
 
-## Why sales fell (ranked, my read)
+#### Why sales fell (ranked, my read)
 1. **GENETICS left the HUD (8 Dec).** The only place that sells DNA at the moment of need (out of tokens on REROLL) is now behind MENU. Fewer opens = fewer DnaNeed panels.
 2. **DNA x3 lost the Store's big card (7 Dec)** to the 4 daily deals.
 3. **The policy-wait bug** (to 9 Dec live) hid DNA from the Store for players whose answer came late.
 4. **The Store footer to Coach Dex / Pump Shop went (10 Dec)**, so the DNA LAB needs a walk.
 5. Free tokens are scarcer (2 a week from login after the spurts), so a player who wants to roll should need to BUY more. This would help sales, but only if the player opens Genetics at all.
 
-## Smallest fixes (not built)
+#### Smallest fixes (not built)
 | Fix | Size |
 |---|---|
 | Put GENETICS back on the side column (6th tile, or replace ITEMS/STATS for players with ≥1 spurt) | S |
@@ -57,7 +57,7 @@ Side note: the free sources (spurt +1, login days 4 and 7, alter tiers, Christma
 
 ## 2026-12-10 Gene rework revenue sim
 
-# Gene rework: revenue sim (10 Dec 2026)
+### Gene rework: revenue sim (10 Dec 2026)
 
 Ask (founder): run the revenue sim for the gene rework. The design is [[2026-12-10 Gene rework - study + design]], and the prices are [[Decisions]] "10 Dec (late): gene roll prices":
 - 99 / 249 / NEW 10-pack 699 R$;
@@ -68,7 +68,7 @@ Ask (founder): run the revenue sim for the gene rework. The design is [[2026-12-
 Calibrate to 4-8 Dec, compare DNA Robux/day today vs after, and pick a coin price if free rolls cut paid rolls.
 Files: `Calc/gene_rework_revenue_sim.py` (the model), `Calc/gene_rework_revenue_sim_results.txt` (the run). By payer-conversion.
 
-## Answer
+#### Answer
 - **DNA Robux goes UP, not down: ~R$20/day → ~R$60/day** (mid habit). It goes up in every habit setting.
 - **Free rolls do not cut paid rolls in this model.**
   - More free rolls mean more kids open Genetics, get the habit, and hit "0 rolls, want more". That is the only buy moment.
@@ -81,7 +81,7 @@ Files: `Calc/gene_rework_revenue_sim.py` (the model), `Calc/gene_rework_revenue_
   - That is upside, not a loss.
 - **The money is small either way:** +R$40/day ≈ +17% on today's ~R$241/day total. The gene rework is a retention and habit feature first. It can't fix sales on its own: the Store and the buy points are the bigger lever ([[Calc/2026-12-10 Zero sales - cause]]).
 
-## Calibration (today's build, 4-8 Dec level)
+#### Calibration (today's build, 4-8 Dec level)
 | | sim (median) | target (data) |
 |---|---|---|
 | DAU | 1,293 | 1,314 (4-8 Dec avg) |
@@ -95,7 +95,7 @@ Knobs after calibration:
 - a kid wants more at 0 rolls with chance 4% + 20% × habit;
 - habit = rolls done / (rolls done + K).
 
-## Today vs after (DNA Robux/day, median (p10-p90), 16 runs × 5 days)
+#### Today vs after (DNA Robux/day, median (p10-p90), 16 runs × 5 days)
 | habit | today | after | buy card shown/day | rolls/day | coin rolls/day |
 |---|---|---|---|---|---|
 | weak (K=30) | R$0 (0-20) | R$20 (0-50) | 25 → 44 | 3,316 → 5,918 | 19 → 381 |
@@ -104,7 +104,7 @@ Knobs after calibration:
 
 The 10-pack alone, with today's free supply, adds ~nothing: R$0 / 20 / 25. The gain comes from more kids reaching the buy moment, not from the new pack.
 
-## Coin roll price sweep (after; DNA Robux/day, median)
+#### Coin roll price sweep (after; DNA Robux/day, median)
 | habit | 8k | 12k | 16k | 25k |
 |---|---|---|---|---|
 | weak | 20 | 20 | 0 | 20 |
@@ -112,7 +112,7 @@ The 10-pack alone, with today's free supply, adds ~nothing: R$0 / 20 / 25. The g
 | strong | 80 | 55 | 89 | 70 |
 No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-120). **Keep 8,000** (the owner's parity rule). Only revisit after real data shows paid rolls falling.
 
-## Honest limits
+#### Honest limits
 - It's a model. The habit strength (K) is the big unknown, so every result is shown for weak, mid and strong habit. Sales are tiny (a few a day), so single runs are lumpy.
 - Retention is assumed (D1 20%, D7 6%, D30 2%): it only shapes the stage mix, and the gene rework is assumed not to change it. A better habit would likely help retention: upside not counted.
 - Coin-pack Robux, Starter/Premium Pack tokens, the Store DNA cards and the shops' DNA LAB are not modelled. Only the Genetics-screen card is.
@@ -120,7 +120,7 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
 
 ## 2026-12-10 Xmas reward overlap
 
-# Christmas reward overlap (10 Dec 2026)
+### Christmas reward overlap (10 Dec 2026)
 
 **Owner bug:** "some items in christmas rewards, climb, present, saturday are same as the ones in pass"
 
@@ -132,11 +132,11 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
 - A duplicate somewhere else is swapped for something of the same value; nothing is removed without a replacement.
 - Players who already own a duplicate keep it.
 
-## Every Christmas reward, by source
+#### Every Christmas reward, by source
 
 **"Value"** = its cane price in the Christmas shop (an unlock you already own pays this back, AdventService.PayReward).
 
-### Christmas Pass (40 levels: a free row and a premium row)
+##### Christmas Pass (40 levels: a free row and a premium row)
 - **Cosmetics:**
   - Santa Hat (premium, level 10) ⚠ DUP
   - Frost Scarf (premium, level 15) ⚠ DUP
@@ -148,7 +148,7 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
   - Gains/Stamina Supp, Shake;
   - Titan Serum, Monster Mix, Beast Formula.
 
-### Advent calendar (24 days, free)
+##### Advent calendar (24 days, free)
 - **Cosmetics:**
   - day 14 Gingerbread skin ⚠ DUP (Pass + Shop)
   - day 21 Santa Hat ⚠ DUP (Pass + Shop)
@@ -158,21 +158,21 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
   - Protein Powder, Shake, Pre-Workout;
   - Beast Formula, Monster Mix, Creatine, Titan Serum, Elite Pre-Workout.
 
-### Candy Cane Shop
+##### Candy Cane Shop
 - Santa Hat (40) ⚠ DUP (Pass + Advent)
 - Gingerbread (200) ⚠ DUP (Pass + Advent)
 - Frost Titan (750): see Advent day 24
 
-### Blizzard Climb
+##### Blizzard Climb
 - step 1: Frost Scarf (400) ⚠ DUP (Pass)
 - step 2: Blizzard Aura (1,500): only here
 - step 3: Blizzard Crown (5,000): only here
 
-### Frost Present (100 canes, random)
+##### Frost Present (100 canes, random)
 - coins, Pre-Workout, Beast Formula, DNA, Titan Serum, Elite Pre-Workout + coins
 - No cosmetics, so no dup.
 
-### Saturday drops
+##### Saturday drops
 - 12 Dec: Candy Cane Aura (800) ⚠ DUP (Pass)
 - 19 Dec, 26 Dec and 2 Jan: no item yet
 
@@ -180,7 +180,7 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
 
 **The 4 duplicated cosmetics** (Santa Hat, Frost Scarf, Gingerbread, Candy Cane Aura) appear in 7 places outside the Pass.
 
-## Swaps (the Pass keeps all 4)
+#### Swaps (the Pass keeps all 4)
 
 | Where | Was | Becomes | Value | Status |
 |---|---|---|---|---|
@@ -200,7 +200,7 @@ No trend: the differences are smaller than the run-to-run noise (p10-p90 is ~0-1
 
 So a buy slot can't be swapped for "another item" without new art. A buy slot also can't take canes back (it's a cane spend). The options are in the report to the founder.
 
-## Applied (v3601, founder picked (b))
+#### Applied (v3601, founder picked (b))
 - Advent days 14 and 21 swapped as in the table.
 - Santa Hat and Gingerbread moved to `Advent.Retired`. They stay in ShopById, so owners keep and wear them, the Pass refund still works, and `buy()` refuses them.
 - The Shop now has Frost Titan only. A single card is a centred 46% card; no divide by 0.

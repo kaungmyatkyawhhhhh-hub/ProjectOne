@@ -4,11 +4,11 @@ created: 2026-12-23
 ---
 # 2026-11 Celestial Incremental - merged log
 
-Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-11 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-11-02 Galaxy Incremental - Prompt - Boards 1to1 pass 3
 
-# Review of boards pass 2 (owner screenshots 2 Nov) + pass 3 prompt
+### Review of boards pass 2 (owner screenshots 2 Nov) + pass 3 prompt
 Much closer to Regrowth: stone pair with posts + big titles, BODIES neon frame, spawn view fills the screen. Left to fix:
 1. Star system sits over the pair: its orbit rings and the violet beam cut through the Tree/Info boards (top view + spawn view).
 2. STAR UPGRADES flame = a big smoky particle cloud far around the board; Regrowth's is a flame strip hugging the frame. Frame is still the chunky TV bezel on legs; the third card is cut off at the right edge.
@@ -26,7 +26,9 @@ Screenshots: spawn view, top view, each board close, back of the pair from the b
 
 ## 2026-11-02 Galaxy Incremental - Prompt - Live boards like Regrowth
 
-# Prompt for Claude Code: live island boards like Regrowth
+> status: todo (Claude Code, Galaxy session)
+
+### Prompt for Claude Code: live island boards like Regrowth
 
 ```text
 GALAXY INCREMENTAL (P&L Studios XP place only, never touch GYM ARC): REPLACE THE ISLAND TERMINAL WITH LIVE BOARDS LIKE REGROWTH.
@@ -43,17 +45,17 @@ Read: Celestial Incremental\2026-11-02 Galaxy Incremental - Boards like Regrowth
 
 ## 2026-11-02 Supernova Incremental - What is left to discuss
 
-# Supernova Incremental - what is left to discuss (2 Nov)
+### Supernova Incremental - what is left to discuss (2 Nov)
 
 Owner: "ok what are left to discuss". From [[2026-11-01 Supernova Incremental - Full game design (economy, tree, forge, layers, tutorial)]] (APPROVED), the UI / map / VFX / SFX / launch-content notes and [[2026-11-01 Regrowth Incremental - play log and how to play]].
 
-## Big (need a decision)
+#### Big (need a decision)
 1. ~~**UI look**~~ DONE 2 Nov: v12 approved (see [[2026-11-02 Supernova Incremental - UI v2 from Regrowth references]]). Was: v1 mock-up rejected ("looks ai"). Plan: owner sends screenshots of UIs he likes + top incrementals + Regrowth shots -> reference board -> redesign ONE button + the Stardust pill first.
 2. **Launch date**: the design says "Sat 8 Nov" = a Sunday, and Sat 7 Nov is GYM ARC's GEM update (Claude Code is busy with GYM ARC all week, nothing of the revamp is built). Proposal: launch Sat 28 Nov 15:00 UTC (3 build weeks after the Gem week; avoids 14 / 21 Nov GYM ARC alter updates landing on the same day of work).
 3. **Who builds and from what**: the old Celestial place (build day 1 + revamp 1) vs a fresh place. Proposal: fresh place, reuse only working systems (saves, number formatting), Claude Code builds, I review.
 4. **Regrowth lessons not in the design yet**: tutorial pays Essence per step with a step counter; a GUIDE BOOK (every feature with a picture); leaderboard "players near you" next to the top list; a new toy at the ~35-minute mark (check our 4-hour map has one there); the star system visibly growing with every buy.
 
-## Small
+#### Small
 5. Story: a light arc for the layers (a dying star you rebuild, one chapter per layer) or pure numbers?
 6. Group name / join bonus, update tag in the title ("[BLACK HOLE] Supernova Incremental"), milestone codes.
 7. Icon + 3 thumbnails (wait for the UI look in item 1).
@@ -66,7 +68,9 @@ Owner: "ok what are left to discuss". From [[2026-11-01 Supernova Incremental - 
 
 ## 2026-11-03 Galaxy Incremental - Prompt - ALPHA 1 Supernova
 
-# Galaxy Incremental - next: ALPHA part 1 = the SUPERNOVA (3 Nov)
+> status: todo (Claude Code)
+
+### Galaxy Incremental - next: ALPHA part 1 = the SUPERNOVA (3 Nov)
 Why first: friends test build, map, island boards (pass 3) and lighting are done (progress notes 2-3 Nov). The alpha (Sat 14 Nov) needs the first reset; today a player can reach "SUPERNOVA READY" with nothing to press. Everything after it (shards, ring 2, Star tier, rank, Star Surge) hangs on it.
 Then: ALPHA 2 = full tutorial 1-7 + guide book (G) + sounds; ALPHA 3 = codes + Boost Potions, players-near-you board, x2 Stardust pass, alpha badge + [ALPHA] title, funnel.
 
@@ -84,15 +88,15 @@ GALAXY INCREMENTAL (P&L Studios XP, never GYM ARC): ALPHA PART 1 - THE SUPERNOVA
 
 ## 2026-11-04 Galaxy Incremental - What is left (whole game)
 
-# Galaxy Incremental - what is left for the whole game (4 Nov)
+### Galaxy Incremental - what is left for the whole game (4 Nov)
 
 Owner: "what is left to do in galaxy incremental ... i mean for the entire game".
 Checked against: [[2026-11-01 Supernova Incremental - Full game design (economy, tree, forge, layers, tutorial)]], [[2026-11-01 Supernova Incremental - Launch content map (first 4 hours)]], [[2026-11-02 Galaxy Incremental - Launch plan (test, alpha, full launch)]] and the Progress notes up to [[2026-11-03 Galaxy Incremental - Overnight summary]].
 
-## Built (Studio, not published)
+#### Built (Studio, not published)
 Stardust layer (bodies, ring 1, comets + 15 s floor), Supernova (rules, cinematic, ranks, shards), ring 2 start (Starfire), Star Surge, tutorial 1-7, guide book, sounds + music, codes, potions, leaderboard wall + players near you, STORE with x2 Stardust, Alpha badge, analytics funnel, phone pass 1, map + island boards + lighting.
 
-## Not built (design, by layer)
+#### Not built (design, by layer)
 1. STAR FORGE (Supernova 3, ~0:30): Essence, rolling Star Cores, odds, collection book, 3 slots. Plus Essence sources: daily streak, 3 daily quests, playtime gifts (not seen in Progress notes, check).
 2. Tree ring 2 complete (18 nodes, 4 branches, capstone pick 1 of 3) + auto-buy (~1:00).
 3. CHALLENGES (Supernova 8, ~1:30).
@@ -106,7 +110,7 @@ Stardust layer (bodies, ring 1, comets + 15 s floor), Supernova (rules, cinemati
 11. Phone-only layout for UPGRADES + tree (before 28 Nov).
 12. Launch: icon + thumbnails, maturity questionnaire, AlphaActive=false, title tag, ads.
 
-## Schedule
+#### Schedule
 - 8 Nov friends test: pass + badge ids, 10 image re-uploads, save.
 - 14 Nov ALPHA: friends-test fixes.
 - 21 Nov: Forge, ring 2, phone layout (+ Essence sources).
@@ -115,7 +119,7 @@ Stardust layer (bodies, ring 1, comets + 15 s floor), Supernova (rules, cinemati
 
 ## 2026-11-06 Galaxy Incremental - ChatGPT UI art prompts (9 weak UIs)
 
-# Galaxy Incremental - ChatGPT UI art for the 9 weak UIs (6 Nov)
+### Galaxy Incremental - ChatGPT UI art for the 9 weak UIs (6 Nov)
 
 Owner: "lets do art". Source: Claude Code's list of UIs that don't look good (Phase 2 / 3.1 report).
 
@@ -140,13 +144,13 @@ Backgrounds:
 - icons use black, the same as the phase 2 icons (that worked).
 Claude cuts everything, 9-slices the frames and writes the Claude Code prompt.
 
-## U1 - Forge reveal card frames
+#### U1 - Forge reveal card frames
 ```text
 Create ONE image, 1536x1024, a flat solid MAGENTA background (#FF00FF, no gradient, no shadow on it). A 4x2 grid of 8 separate vertical game CARD FRAMES, each centred in its own cell with magenta space between them, no overlap, no text, no numbers, no letters anywhere. Each card is a portrait 2:3 frame for a Roblox simulator reveal card: a thick ornate glossy frame with a small empty banner slot at the bottom, and an EMPTY very dark navy-violet starry inner window (the item is placed on top in game). Stylised glossy mobile-game UI (like Pet Simulator / Sol's RNG cards), thick dark outline, clean shapes, NOT a photo, no magenta anywhere in the art.
 Card 1 COMMON: grey stone-silver frame. Card 2 UNCOMMON: green emerald frame. Card 3 RARE: blue sapphire frame. Card 4 EPIC: purple amethyst frame with small crystal spikes. Card 5 LEGENDARY: gold frame with sun rays at the top. Card 6 MYTHIC: crimson-pink frame with small flames. Card 7 CELESTIAL: white-gold frame with rainbow-cyan glow and a small star crown. Card 8: the BACK of a card, violet with a gold star-forge anvil emblem in the middle.
 ```
 
-## U2 - leaderboard set + locked sign
+#### U2 - leaderboard set + locked sign
 ```text
 Create ONE image, 1536x1024, a flat solid MAGENTA background (#FF00FF, no gradient). Separate Roblox game UI pieces, each with magenta space around it, no overlap, no text, no numbers, no letters anywhere. Stylised glossy mobile-game UI, thick dark outline, NOT a photo, no magenta in the art.
 TOP: one wide empty LEADERBOARD PLAQUE, landscape 2:1, dark navy-violet screen inside a thick brass-gold frame with a small glowing star crest on top centre and a blank title banner across the top edge.
@@ -154,7 +158,7 @@ MIDDLE ROW: three ROW PLATES (long thin horizontal bars, 8:1): a GOLD one, a SIL
 BOTTOM ROW, left to right: a gold 1st-place MEDAL with a star (blank centre, no number), a silver 2nd-place medal (blank), a bronze 3rd-place medal (blank), and a LOCKED SIGN: a dark violet plaque crossed by two iron chains with a big shiny gold padlock in the middle.
 ```
 
-## U3 - icon sheet (16 icons)
+#### U3 - icon sheet (16 icons)
 ```text
 Create ONE square image, 2048x2048, pure black background (#000000), an exact 4x4 grid of 16 separate game ICONS, each centred in its own cell with wide empty black space, no overlap, no text, no numbers, no letters. Chunky glossy Roblox simulator icon style, thick dark outline, bright gold / violet / cyan colours, small sparkles, same style for all 16, NOT a photo.
 Row 1: 1. a big green glowing CHECKMARK in a round gold badge (done)  2. an EMPTY round gold badge with a dark inside (not done)  3. a small gold PADLOCK (locked)  4. a gold STOPWATCH (wait / cooldown)
@@ -165,7 +169,7 @@ Row 4: 13. a gold TROPHY with a star  14. a CLOCK with a small moon (playtime)  
 
 ## 2026-11-06 Galaxy Incremental - ChatGPT VFX texture prompts (all)
 
-# Galaxy Incremental - ChatGPT prompts for every VFX texture
+### Galaxy Incremental - ChatGPT prompts for every VFX texture
 
 Done so far:
 - **Sheet A** (sparkle, glow dot, ring, streak, shard, mote) → `Assets\vfx\A\`
@@ -173,7 +177,7 @@ Done so far:
 
 Claude cuts, centres and cleans every sheet, then exports a glow (additive) version and a white tintable (alpha) version.
 
-## 1. FLIPBOOK - Explosion burst
+#### 1. FLIPBOOK - Explosion burst
 ```text
 Create ONE square image, 2048x2048, pure black background (#000000), divided into an exact 4x4 grid of 16 equal square cells (512x512 each). This is a game VFX FLIPBOOK sprite sheet: 16 consecutive animation frames of ONE stylised energy EXPLOSION BURST, read left-to-right, top-to-bottom.
 RULES:
@@ -184,7 +188,7 @@ RULES:
 - No grid lines drawn, no numbers, no text, no other objects.
 ```
 
-## 2. FLIPBOOK - Electric arc
+#### 2. FLIPBOOK - Electric arc
 ```text
 Create ONE square image, 2048x2048, pure black background (#000000), divided into an exact 4x4 grid of 16 equal square cells (512x512 each). This is a game VFX FLIPBOOK sprite sheet: 16 consecutive animation frames of ONE crackling ELECTRIC ARC, read left-to-right, top-to-bottom.
 RULES:
@@ -195,7 +199,7 @@ RULES:
 - No grid lines drawn, no numbers, no text, no other objects.
 ```
 
-## 3. FLIPBOOK - Supernova flash (the hero moment)
+#### 3. FLIPBOOK - Supernova flash (the hero moment)
 ```text
 Create ONE square image, 2048x2048, pure black background (#000000), divided into an exact 4x4 grid of 16 equal square cells (512x512 each). This is a game VFX FLIPBOOK sprite sheet: 16 consecutive animation frames of ONE STAR GOING SUPERNOVA seen from the front, read left-to-right, top-to-bottom.
 RULES:
@@ -206,7 +210,7 @@ RULES:
 - No grid lines drawn, no numbers, no text, no other objects.
 ```
 
-## 4. SHEET B - Magic and comet textures (single textures, not a flipbook)
+#### 4. SHEET B - Magic and comet textures (single textures, not a flipbook)
 ```text
 Create ONE image, 1536x1024, pure black background (#000000), a 3x2 grid of 6 separate VFX particle textures for a game engine, each centred in its own cell with wide empty black space around it, no overlap, no text, no labels, no grid lines.
 STYLE: clean stylised game VFX textures (like Genshin Impact / Roblox simulator particles), bright glowing shapes with soft falloff into pure black, NOT realistic photos, no background objects; edges fade fully to black.
@@ -218,7 +222,7 @@ STYLE: clean stylised game VFX textures (like Genshin Impact / Roblox simulator 
 6. NEBULA WISP – a soft cloudy wisp of cosmic gas, pink and violet with a few tiny stars inside, soft edges
 ```
 
-## 5. SHEET D - Big moments (single textures)
+#### 5. SHEET D - Big moments (single textures)
 ```text
 Create ONE image, 1536x1024, pure black background (#000000), a 3x2 grid of 6 separate VFX textures for a game engine, each centred in its own cell with wide empty black space around it, no overlap, no text, no labels, no grid lines.
 STYLE: clean stylised game VFX textures (like Genshin Impact / Roblox simulator effects), glowing shapes with soft falloff into pure black, NOT realistic photos; edges fade fully to black.
@@ -230,7 +234,7 @@ STYLE: clean stylised game VFX textures (like Genshin Impact / Roblox simulator 
 6. STARBURST TWINKLE – a big 8-point star flare, long thin main points and short diagonal points, white core, rainbow tint on the points
 ```
 
-## 6. SHEET E - Rarity auras (single textures)
+#### 6. SHEET E - Rarity auras (single textures)
 ```text
 Create ONE image, 1536x1024, pure black background (#000000), a 3x2 grid of 6 separate glowing AURA textures for a game engine, all IDENTICAL in shape and size, differing ONLY in colour. Each is a soft round glow ring with a few rising flame-like wisps and 4–6 tiny sparkles around it, centred in its own cell with wide empty black space, no overlap, no text, no labels, no grid lines. Stylised game VFX look (like Pet Simulator / Sol's RNG auras), edges fade fully to black, NOT a photo.
 Colours (left to right, top row then bottom row):
@@ -242,7 +246,7 @@ Colours (left to right, top row then bottom row):
 6. MYTHIC – rainbow (red, orange, yellow, green, cyan, violet flowing around the ring)
 ```
 
-## Order
+#### Order
 1. explosion
 2. electric arc
 3. Supernova flash
@@ -254,7 +258,7 @@ When all are done, Claude writes the Claude Code prompt to replace every stock R
 
 ## 2026-11-06 Galaxy Incremental - Prompt - LUMI expressions + rank titles art
 
-# Galaxy Incremental - Prompt: LUMI expressions + rank titles art
+### Galaxy Incremental - Prompt: LUMI expressions + rank titles art
 
 Art: `Celestial Incremental\Assets\lumi\`, `Assets\titles\`, `Assets\vfx\lumi\`.
 - Made with ChatGPT on 6 Nov.
@@ -306,7 +310,7 @@ Upload everything to the P&L Studios XP group. Put the IDs in one config module 
 
 ## 2026-11-06 Galaxy Incremental - Reply to Phase 2-3.1 report (Forge pacing, Black Hole)
 
-# Galaxy Incremental - reply to the Phase 2 / 3.1 report (6 Nov)
+### Galaxy Incremental - reply to the Phase 2 / 3.1 report (6 Nov)
 
 Report (bot run 4): Ignition at 26.2 min, 22 Supernovas in 90 min. Nothing-new gap was 4.7 min up to minute 41 (target met). After that, gaps were 6-6.5 min plus one of 12 min (71.4-83.4). Forge rows Common to Epic were all done by 41.6 because about 47 Essence was saved up at Ignition. Black Hole 3.1 is built.
 
@@ -355,7 +359,7 @@ TEST + REPORT (stop after 1-4, then send the 3.2 plan).
 
 ## 2026-11-07 Galaxy Incremental - Icon + 4 thumbnails (ChatGPT)
 
-# Galaxy Incremental - icon + 4 thumbnails with the bacon hair (7 Nov)
+### Galaxy Incremental - icon + 4 thumbnails with the bacon hair (7 Nov)
 
 Made by Claude in the owner's ChatGPT, chat "Create Roblox Icon".
 - Attached to the first message: `GYM ARC\Assets\thumbs_nov\bacon_real_v1.png` (our real Bacon Hair Blender render) and `galaxy_art\render_system.png` (the game's low-poly planet style).
@@ -381,7 +385,7 @@ Prompts: see the chat. They are the recipe templates filled with the shot list a
 
 ## 2026-11-07 Galaxy Incremental - Prompt - STAR DAIS arrow + black-box particles
 
-# Galaxy Incremental: STAR DAIS arrow + black-box particles (owner screenshot, 7 Nov)
+### Galaxy Incremental: STAR DAIS arrow + black-box particles (owner screenshot, 7 Nov)
 
 The owner's screenshot shows two problems:
 - the "STAR DAIS" guide arrow floats to the right of the dais, pointing at empty floor;
@@ -410,7 +414,7 @@ B) BLACK-BOX PARTICLES are back. The sparkle ParticleEmitters near the Star Dais
 
 ## 2026-11-07 Galaxy Incremental - Prompt - gold ring through boards
 
-# Galaxy Incremental: gold ring cuts through the boards (owner screenshot, 7 Nov, launch day)
+### Galaxy Incremental: gold ring cuts through the boards (owner screenshot, 7 Nov, launch day)
 
 Owner: "the golden ring is colliding with the boards". In the screenshot, the gold orbit/rim ring around the island passes through the CONSTELLATION TREE and INFO boards (in front of their frames and titles) and the BODIES board.
 Rules: [[Map placement rules (every game)]] (5 = no objects inside each other; BOARDS ON ISLANDS), [[Lessons - Galaxy to +1 SHRINK (feel - sound, VFX, screen FX, lighting)]] (BOARDS).
@@ -435,7 +439,7 @@ Report in 5 lines. Don't publish.
 
 ## 2026-11-07 Galaxy Incremental - Prompt - hype music
 
-# Galaxy Incremental: hype music (owner, 7 Nov, launch day)
+### Galaxy Incremental: hype music (owner, 7 Nov, launch day)
 
 Owner: "music should have more hype, rn it feels depressing".
 Research used: [[Playbook notes - Sound and music]] (sections 2 + 3: licensed partners APM / Monstercat in the Creator Store, the music bus at 0.3-0.5 under SFX, ducking, 1-3 loops per zone, LoopRegion, Play(atTime) on bars, UI sounds in the music's key, music must not restart on respawn) and [[2026-11-01 Supernova Incremental - SFX plan (ultra quality)]] (buses: Music 0.4, SFX 1.0, UI 0.8, Ambience 0.3).
@@ -468,12 +472,12 @@ REPORT: the old vs new track ids + names + BPM, where each plays, the bus values
 
 ## 2026-11-13 Galaxy Incremental - Icon + thumbnails v2 (split face, dark violet grade)
 
-# Galaxy Incremental: new icon + thumbnails v2 (13 Nov, night autopilot)
+### Galaxy Incremental: new icon + thumbnails v2 (13 Nov, night autopilot)
 
 Owner (12 Nov, 23:56): "lets fix galaxy incremental thumbnail and icons first, they suck so much rn".
 Followed: [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]] and the skill roblox-icon-thumbnail. ChatGPT chat: **"Create Space Roblox Icon"** (owner's ChatGPT).
 
-## Why the old set sucked (measured, recipe grade tests)
+#### Why the old set sucked (measured, recipe grade tests)
 | Old file | Mean (target 0.25-0.32) | Near-black at small size (target 40-50%) | Main hues (target 2) |
 |---|---|---|---|
 | galaxy_icon_512 | **0.46** (washed out) | **29%** | **5** |
@@ -483,7 +487,7 @@ Followed: [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]] and t
 | thumb4 black hole | 0.34 | 45% | 4 |
 - The old icon IS the "left" icon from the 9 Nov test: the one that got ~23x fewer clicks. It shows a bright bacon on a bright rainbow starburst, with no story and no dark.
 
-## Reference check (live top incrementals, 13 Nov)
+#### Reference check (live top incrementals, 13 Nov)
 - The biggest new games show bacon + a story, in one colour family:
   - Depth (20k) and Cut a Rock (16k): the action plus the reward;
   - +1 Venom (24k): a split-face transformation;
@@ -491,7 +495,7 @@ Followed: [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]] and t
 - Letter icons ("NI" Noob Incremental 5k, "RI" Regrowth 2.5k) belong to older games whose fans know the letters. A new game needs the hook.
 - **Owner asked whether we need a "GI" letter logo icon like Regrowth/Noob → no for the main icon. A "GI" icon could be a cheap third A/B option later.**
 
-## New set (in the owner's Downloads → move to `Celestial Incremental/Assets/thumbs/v2/`)
+#### New set (in the owner's Downloads → move to `Celestial Incremental/Assets/thumbs/v2/`)
 | File | What | Grade (mean / black / white / corners / hues) | Verdict |
 |---|---|---|---|
 | galaxy_icon_v2_A_splitface.png | The GYM ARC 23x-winner composition: left = normal bright bacon, right = bacon turned into a living galaxy (black starry skin, violet nebula, blazing white star eye, cyan crack edge). Face brightened in code (face mask +55% toward white) | 0.22 / 64% / 8.2% / 0.017 / violet + cyan | REJECTED by the owner (13 Nov 00:17): "doesnt make sense" (he never turns into a galaxy in the game) |
@@ -501,7 +505,7 @@ Followed: [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]] and t
 | galaxy_thumb_v2_1_supernova_1-2Qa.png | Bacon dives at the camera, his island + a star going supernova behind him, huge "1.2Qa/s" (the ad creative that scaled best) | 0.30 / 56% / 13.9% / 0.018 / one violet family 81% | **USE: thumbnail 1** (no logo: the number fills the top) |
 | galaxy_thumb_v2_2_blackhole.png | Bacon clings to his island's edge while a black hole (cyan ring) sucks in planets, "???" | 0.26 / 61% / 9.5% / 0.05 | **USE: thumbnail 2** (logo top-left optional) |
 
-## Still to do
+#### Still to do
 1. **Owner:** move the 4 files from Downloads into the vault folder above. Or connect the Downloads folder in the Claude app so Claude can do it.
 2. Upload: Creator Dashboard > Galaxy > Places > Thumbnails.
    - Icon = D (supernova +1).
@@ -513,11 +517,12 @@ Followed: [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]] and t
    (Growth plan order.)
 4. Ads: run the new icon A against the old icon for 5,000 impressions each. Judge on cost per PLAY, not click rate.
 
-## Prompts used (same chat, one try each)
+#### Prompts used (same chat, one try each)
 - Icon A: the recipe icon template + "Image 2 is my best-performing icon (GYM ARC icon_chatgpt_v6_pink): copy its composition EXACTLY, only the theme changes to SPACE". Attachments:
   - `GYM ARC/Assets/thumbs_nov/bacon_real_v1.png`;
   - `icon_chatgpt_v6_pink.png`.
 - Then icon B, thumb 1 and thumb 2, all as follow-ups with "same exact style, grade and darkness". The full text is in the chat.
 
-## Note on the thumbnails (13 Nov 00:25)
+
+#### Note on the thumbnails (13 Nov 00:25)
 Thumbnails 1 and 2 use the invented violet scheme, not the research's warm gold + dark blue. The shot list also says search image #1 should be the BEFORE → AFTER island (bare rock vs glowing system). Redo them in the "Create Roblox Icon" chat, matching icon D: #1 before/after, #2 1.2Qa/s, #3 Supernova, #4 the Sector 2 gate "???".

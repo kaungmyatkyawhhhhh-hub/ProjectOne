@@ -4,11 +4,13 @@ created: 2026-12-23
 ---
 # 2026-10 GYM ARC Prompts - merged log
 
-Short notes from 2026-10 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-10 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-10-23 GYM ARC Prompt - Biceps growth at high levels
 
-# Biceps growth at high levels
+> status: in progress
+
+### Biceps growth at high levels
 
 Back to [[00 GYM ARC Home|GYM ARC Home]]
 
@@ -24,7 +26,9 @@ Biceps look weird when trained a lot (owner screenshot: huge bulging blob sticki
 
 ## 2026-10-27 GYM ARC Prompt - 67 Optimization pass
 
-# 67 Optimization pass
+> status: in progress
+
+### 67 Optimization pass
 
 Back to [[00 GYM ARC Home|GYM ARC Home]]
 
@@ -71,7 +75,9 @@ REPORT: before/after table for every spot and the server, what changed, and anyt
 
 ## 2026-10-29 GYM ARC Prompt - 100 Sound, music and VFX polish
 
-# 100 Sound, music and VFX polish
+> status: todo (9 Jan; Audio API migration here, not in December)
+
+### 100 Sound, music and VFX polish
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Decisions: [[2026-10-29 GYM ARC Every decision - the whole game]] (sections 12-14) · Craft rules: [[Roblox Playbook - Game craft deep dive]] (sound + VFX sections)
 
@@ -94,7 +100,9 @@ TEST: before/after FPS numbers, a 1-minute screen recording list of every new so
 
 ## 2026-10-29 GYM ARC Prompt - 103 Fixed coin values
 
-# 103 Fixed coin values (no more "minutes of coins")
+> status: todo (14 Nov, with 91)
+
+### 103 Fixed coin values (no more "minutes of coins")
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Table: [[2026-10-29 GYM ARC Prices - every coin and Robux item]] (section "FIXED coin values")
 
@@ -111,7 +119,9 @@ TEST: tests/pacing coins, a fresh save and an alter save buy/earn each item once
 
 ## 2026-10-29 GYM ARC Prompt - 104 Remove extra features
 
-# 104 Remove extra features
+> status: todo (7 Nov, with 106 and 108)
+
+### 104 Remove extra features
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Cut list: [[2026-10-29 GYM ARC Every decision - the whole game]] (section 21b)
 
@@ -129,7 +139,9 @@ TEST: fresh save + an old save that used the court, owned a membership tier and 
 
 ## 2026-10-29 GYM ARC Prompt - 92 Champion Ladder
 
-# 92 Champion Ladder ("become THAT person")
+> status: todo (12 Dec)
+
+### 92 Champion Ladder ("become THAT person")
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Why: [[2026-10-29 GYM ARC Why players stop grinding - research]]
 
@@ -147,7 +159,9 @@ TEST: fresh save and an advanced save, beat 2 champions with test hooks, rewards
 
 ## 2026-10-29 GYM ARC Prompt - 93 Strongman Feats, strength objects, server crown
 
-# 93 Strongman Feats, strength objects, server crown
+> status: todo (19 Dec)
+
+### 93 Strongman Feats, strength objects, server crown
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Why: [[2026-10-29 GYM ARC Abilities - research]], [[2026-10-29 GYM ARC Why players stop grinding - research]]
 
@@ -171,7 +185,9 @@ TEST: each feat on PC + phone, 2-player test (no feat moves the other player), e
 
 ## 2026-10-29 GYM ARC Prompt - 96 Alter mid-game fix
 
-# 96 Alter phase fix (players quit at Alters 1-5 AND 8-9)
+> status: todo (21 Nov with 105, after reading Gate 1; the measuring part goes with 88)
+
+### 96 Alter phase fix (players quit at Alters 1-5 AND 8-9)
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Master plan - one ladder]] (section "The Alter 8-9 wall")
 
@@ -198,7 +214,9 @@ TEST: an advanced save at Alter 6-10, every unlock fires once, nothing lost, pho
 
 ## 2026-10-29 GYM ARC Prompt - 97 Boosts merged into 3
 
-# 97 Boosts merged into 3
+> status: todo (16 Jan, with 99)
+
+### 97 Boosts merged into 3
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Master plan - one ladder]] (Decisions)
 
@@ -215,7 +233,9 @@ TEST: an old save with every old boost type converts correctly, timers work, pro
 
 ## 2026-10-29 GYM ARC Prompt - 98 Golden Era Gym
 
-# 98 Golden Era Gym (opens at Alter 8)
+> status: todo (5 Dec; mockups from 21 Nov, ask the owner before building)
+
+### 98 Golden Era Gym (opens at Alter 8)
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Why: players quit at Alters 8-9 ([[2026-10-29 GYM ARC Master plan - one ladder]]). Idea from [[2026-10-20 GYM ARC Gameplay plan]] (old-school 70s bodybuilding gym).
 
@@ -233,7 +253,9 @@ TEST: locked below Alter 8, opens at 8 (test hook), machines + bonus work, phone
 
 ## 2026-10-29 GYM ARC Prompt - 99 Economy and store pass
 
-# 99 Economy and store pass
+> status: todo (16 Jan, with 97)
+
+### 99 Economy and store pass
 
 Back to [[00 GYM ARC Home|GYM ARC Home]] · Decisions: [[2026-10-29 GYM ARC Every decision - the whole game]] (sections 4-7, 20) · Review: [[2026-10-29 GYM ARC Systems review - training, economy, money, trainers]]
 

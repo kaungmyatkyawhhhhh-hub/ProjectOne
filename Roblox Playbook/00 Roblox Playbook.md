@@ -60,3 +60,7 @@ When planning a feature, launch or update for any game, read the matching sectio
 ## Game design templates
 
 - [[Minimalistic Modern]] — reusable game design template and reference-study checklist.
+
+## Merged logs (old short notes)
+- [[Roblox Playbook/Research notes/2026-11 Roblox Playbook Research notes - merged log|2026-11 Roblox Playbook Research notes - merged log]]
+- [[Roblox Playbook/Research notes/MEGA BITE/2026-11 Roblox Playbook MEGA BITE - merged log|2026-11 Roblox Playbook MEGA BITE - merged log]]

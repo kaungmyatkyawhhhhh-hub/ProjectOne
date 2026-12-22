@@ -2132,7 +2132,7 @@ Owner (deadlift screenshots): "why the notification in the middle of screen and 
 
   Onboarding gets steps 16-29 for tutorial chapter 1, appended at the end. That makes 8 funnels plus onboarding.
 - **Reason:** owner: "setup funnels if needed. u can remove overlapping funnels". Roblox counts only 10 funnels and drops the rest; we were at 10. Nothing measured the store, the plate shop, the Advent calendar or chapter 1.
-- **Where:** `Server.Analytics` (FUNNEL 16-29, fmStep off, nextSpurtStep, SessionStep / SESSION_EVENTS). The hooks are in StoreClient, PlateForgeUI, AdventClient, PumpShopService and AdventService. Map: `Research/2026-12-06 Analytics funnels map.md`.
+- **Where:** `Server.Analytics` (FUNNEL 16-29, fmStep off, nextSpurtStep, SessionStep / SESSION_EVENTS). The hooks are in StoreClient, PlateForgeUI, AdventClient, PumpShopService and AdventService. Map: [[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-06 Analytics funnels map|2026-12-06 Analytics funnels map]].
 - **Don't:** add a funnel without checking the count (max 10), or renumber onboarding steps: only append.
 
 ### 6 Dec (worker: leaderboards) World leaderboards scroll; nothing in front of them
@@ -2374,7 +2374,7 @@ Owner (deadlift screenshots): "why the notification in the middle of screen and 
   - Row: bent 42-48°, soft knees; bar from over the mid-foot to the lower ribs.
   - OHP: 7° lean back at the bottom so the bar clears the chin, then locks out over the head.
   - Bench / incline: J-curve from over the shoulders to the lower chest, elbows tucked ~45-50°, forearms near vertical.
-  - Reason: measured before (Edit): squat shins 62° with the hips over the heels and the feet sinking 0.4 studs; deadlift and row bars 1.2-1.65 studs in front of the feet; real lifts keep the bar over the mid-foot (study: `Research/2026-12-06 Realistic exercise form study.md`).
+  - Reason: measured before (Edit): squat shins 62° with the hips over the heels and the feet sinking 0.4 studs; deadlift and row bars 1.2-1.65 studs in front of the feet; real lifts keep the bar over the mid-foot (study: [[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-06 Realistic exercise form study|2026-12-06 Realistic exercise form study]]).
 - **Decision 2 (rep tempo, `Shared.LiftMotion.Depth`):** each rep starts with a brace (14% of the lowering: breath in, chest up), then the controlled descent; the drive is explosive out of the bottom to 36% of the way up, then slows through the **sticking point** (strain shake, head back; longer on a grind), then speeds up to the lockout. Was: the strain sat right under the lockout, where real lifts are fastest. Biggest change per 5 ms: 0.042 depth (no pops). Curls, contract lifts, CRITICAL timing unchanged.
 - **Decision 3 (owner: "some trainers pictures are not rendered"):** trainer pictures are never a 3D ViewportFrame rig again. `TrainerTile.placeArt` big tiles show his portrait picture kept alive with `TrainerPortrait.Breathe` (2.5% breath scale, small bob and 1.2° tilt, own phase per trainer). `TrainerPortrait.Icon` with no picture uses the silhouette picture; `TrainerPortrait.Art` with no full-body art (15 trainers: SolarCoach, PL*, GE*, HF*) uses his icon picture. Reason: my 6 Dec live 3D tile (WorldModel rig) left tiles blank, and the owner's rule is no ViewportFrames (laggy, no good lighting).
 - **Where:** `StarterPlayerScripts.MachineClient` (bars.restFrames / legRest / stance / shoulderMid / handsOnBar / midFoot, new POSE_ANIMS Squat / Deadlift / BarbellRow / OverheadPress / BenchPress / InclinePress, just above poseFor), `Shared.LiftMotion` (Depth: brace + sticking point), `Shared.UI.TrainerPortrait`, `Shared.UI.TrainerTile`. Backups: `ServerStorage.RealForm_Before6Dec` (MachineClient, LiftMotion), `ServerStorage.PortraitFix_Before6Dec` (TrainerPortrait, TrainerTile).
@@ -3160,7 +3160,7 @@ Owner: "i thought we already removed titles?"; "GEAR should be inside ITEMS and 
 
 ## 2026-12-07 Runway: camera on the player during the 30 s wait (v2892)
 - **Decision:** after YES, while you stand on your runway spot waiting for the show (the up-to-30 s cooldown), the normal player camera stays on you. The show camera (6 Dec Decision 5: Custom camera round RunwayCamFocus) only starts at "RunwayStart". Controls stay locked as before. Nothing else changed (show, pacing, shots, rewards).
-- **Reason:** owner, 7 Dec: "make it so that the camera is at the player when it hasnt start (while its in the 30 seconds cooldown)"; before, the show camera took over the moment you said YES. Owner also said "the one rn is good": the bigger rework in `2026-12-07 GYM ARC - Posing runway study.md` was NOT built.
+- **Reason:** owner, 7 Dec: "make it so that the camera is at the player when it hasnt start (while its in the 30 seconds cooldown)"; before, the show camera took over the moment you said YES. Owner also said "the one rn is good": the bigger rework in [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-07 GYM ARC - Posing runway study|2026-12-07 GYM ARC - Posing runway study]] was NOT built.
 - **Where:** `RunwayClient` setLocked (returns early with the camera on your Humanoid while `inShow` is false) and the "RunwayStart" message (calls setLocked(true) for locked models).
 - **Checked:** Play (PC viewport 1354x801), 3 shows: in the cooldown the camera was Custom on me, ~16 studs away, no focus part (screenshot); at THE SHOW BEGINS the show camera took over; after each show Custom on me; reset in the cooldown -> normal camera on the new body. 0 errors. Test* attributes cleared. Saved v2892, not published.
 - **Not checked:** phone emulator sizes (camera code doesn't depend on the viewport); leaving the game mid-cooldown (no camera to restore for someone who left).
@@ -4263,7 +4263,7 @@ Study: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-07 GYM ARC - Loading scree
 ## 2026-12-08: North Star aura v5 LIGHT + stand v6d (pack layout, darker neon, per-drop)
 - **Decision:** NorthStarFX v5 renders every layer as light; the owner's design (binary stars on a tilted path round the head, burst where they meet) stays. Stars = sprite stacks (halo + 8-point flare `ns5_flare` + white core) with light trails; path = 16 Beams with a scrolling stardust ribbon, brightest behind the pair; body = 2 spiral light ribbons + twinkle glints + rising sparks; ground = glow ring + faint sigil (SurfaceGui). The Blender star stays only as a faint ForceField shape. Stand v6d: Single/Pack frames in header + STATS (PackMode=false until ns-gauntlets says the keys are live), neon at 26% value, BUY glow #0F6A30, a per-drop takeover from a Limiteds `stand` field (ABSOLUTE ZERO uses it on 19 Dec).
 - **Reason:** owner: "in bladeball ... crazy vfx ... in our gym arc, it just look like parts and not vfx"; "the neon material is so bright and in gym league its not that bright". Blade Ball frames: additive gradient ribbons, bokeh/glints, hot cores, embers, ground rings, motion.
-- **Where:** `Shared/VFX/NorthStarFX` (vault Art/NorthStar/NorthStarFX.luau, textures make_v5_textures.py, ids.json), `StandV6Client`, `AuraStandClient` (EquippedAura watcher), stand patch Art/NorthStarStand/v6/patch_v6d_pack.luau. Study: Research/2026-12-08 Blade Ball aura VFX layers (North Star v5).md. Saved v3104.
+- **Where:** `Shared/VFX/NorthStarFX` (vault Art/NorthStar/NorthStarFX.luau, textures make_v5_textures.py, ids.json), `StandV6Client`, `AuraStandClient` (EquippedAura watcher), stand patch Art/NorthStarStand/v6/patch_v6d_pack.luau. Study:[[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-08 Blade Ball aura VFX layers (North Star v5)|2026-12-08 Blade Ball aura VFX layers (North Star v5)]]. Saved v3104.
 - **Checked:** Play: own aura front + 10 s orbit clip (Art/NorthStar/play/v5), stand single + pack preview, lifting; side-by-sides with GL a/b and Blade Ball; MapAudit clean on V6. Dim washed-out first pass fixed (trail/beam Brightness 2.2-2.6, no dark colour stops).
 - **Don't:** use dark colour stops in additive trails/beams (they read as dull smudges); put the peppermint on stats labels (NoFancy); preview the aura with others=true in the booth (store-design asked to pass others=false).
 
@@ -5068,7 +5068,7 @@ Study: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-07 GYM ARC - Loading scree
   - level-40 capstones: free +10% EXP, premium +20% EXP, forever;
   - it ends 6 Jan with the event.
 - **Reason:** Winter Arc's pass is steady, honest season revenue; the sim showed about +30% at 399. Our Christmas event gives it content.
-- **Where:** `GYM ARC/Monetization/2026-12-09 Proposal - Store patterns + Christmas Pass (from Winter Arc).md`. Built by payer-conversion.
+- **Where:** [[GYM ARC/Monetization/2026-12 GYM ARC Monetization - merged log#2026-12-09 Proposal - Store patterns + Christmas Pass (from Winter Arc)|2026-12-09 Proposal - Store patterns + Christmas Pass (from Winter Arc)]]. Built by payer-conversion.
 - **Don't:**
   - sell points or a paid swap;
   - add titles or crates without odds;
@@ -5302,7 +5302,7 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
   - AdventClient, TrainerClient, ProgressClient, RollNowClient, ChapterTipsClient, LiftRankClient, GuideClient
   - MachineSignsClient, PlateRack
   - Studio-only player attribute `GateWhy`
-  - Note: GYM ARC/Research/2026-12-09 Overstimulated-kid check - moment gate (late save).md
+  - Note:[[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-09 Overstimulated-kid check - moment gate (late save)|2026-12-09 Overstimulated-kid check - moment gate (late save)]]
 - **Checked:**
   - 4 Play runs, phone 844, late save (AFK kid and reading kid). The last run had nothing stacked.
   - Kid model: overload 6.2 s → 0 s per kid; KEY popups missed 100% → 0% (RANK UP 12% for the slowest readers).
@@ -6172,7 +6172,7 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
   - the Shop's Santa Hat and Gingerbread moved to `Advent.Retired` (owners keep).
   - Climb step 1 (Frost Scarf) and Saturday 12 Dec (Candy Cane Aura) stay until winter-items-inv's new items land.
 - **Reason:** owner: "some items in christmas rewards, climb, present, saturday are same as the ones in pass".
-- **Where:** Config/Advent, AdventService buy(), AdventClient (shop share), Alters, UI, LiveEvents. Table: `Calc/2026-12-10 Xmas reward overlap.md`.
+- **Where:** Config/Advent, AdventService buy(), AdventClient (shop share), Alters, UI, LiveEvents. Table: [[GYM ARC/Calc/2026-12 GYM ARC Calc - merged log#2026-12-10 Xmas reward overlap|2026-12-10 Xmas reward overlap]].
 - **Don't:** list a Pass item in another source again. Retired items stay in ShopById; never delete them.
 
 ## v3602: serpent one-sided parts fixed at the mesh (10 Dec 2026)
@@ -6184,7 +6184,7 @@ Where: lift-vfx worker, next update. Checked: kid-sim sound rules (rep sound ≤
 
 ## 10 Dec 2026: new Saturday + Climb items (FAIRY LIGHTS aura, BLIZZARD BOARD)
 - **Decision:** Advent.Saturday[1] = FairyLightsAura (Epic, 800 canes, +5% EXP, tier 3, look "fairy_lights": four Blender C9 bulbs orbiting as AuraCharms BulbRed/Green/Gold/White, evergreen + gold light-string ribbons, red/green/gold/white sparks). Advent.Climb[1] = BlizzardBoard (Epic, 400 canes, +4% EXP, Seasonal `back = true`, Accessory ReplicatedStorage.XmasItems.BlizzardBoard on BodyBackAttachment). Candy Cane Aura and Frost Scarf moved to Advent.Retired (Christmas Pass keeps them).
-- **Reason:** founder: 4 Pass items were also sold elsewhere; the Pass keeps them, so both buy slots needed NEW items that look like nothing we have (study: `Research/2026-12-10 New Christmas cosmetics study.md`). Warm multicolour lights can't be mistaken for Candy Cane (red/white), Blizzard / Absolute Zero (ice) or North Star (gold star). A back item never fights the Crown or Santa Hat.
+- **Reason:** founder: 4 Pass items were also sold elsewhere; the Pass keeps them, so both buy slots needed NEW items that look like nothing we have (study: [[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-10 New Christmas cosmetics study|2026-12-10 New Christmas cosmetics study]]). Warm multicolour lights can't be mistaken for Candy Cane (red/white), Blizzard / Absolute Zero (ice) or North Star (gold star). A back item never fights the Crown or Santa Hat.
 - **Where:** `Art/FairyLights/` (build_bulbs.py, FairyBulb.glb = model 98993100936714, IoU 0.946, 5.2k tris), `Art/BlizzardBoard/` (build_board.py, BlizzardBoard.glb = model 76188039527718, 10k tris, smooth worn item), card + icon: `Art/AuraPortraits/fairy_capture.py` (card 123363983388064, icon 80538989875036), board card 117094709749229. Code: AdventService + FrostTitanArmour treat `back` like `neck` (stacks with head items).
 - **Checked:** every touched script compiles; fresh-require of Auras / Advent / Seasonal / AuraPrestige ok; the board's 9 parts sit where Blender put them (the glTF import turned the model 180° about Y, so its BodyBackAttachment is turned back). Saved v3604. Not Play-tested (owner rule).
 - **Don't:** take an aura card screenshot as a worker: build it from the approved raw6 captures like fairy_capture.py. Don't give a back item `neck`; use `back`.
@@ -6228,7 +6228,7 @@ Decision: build Gift Lift full event (intro, meter, result, LIFT button fix, pat
 Reason: owner: "we just need gift lift intro, set summary, upgradeable bars, loading silhouette".
 Where: loading-screen → progress-bars → great-xmas-event → plates-too-heavy (bars after design OK, sets READY).
 
-- 2026-12-10: loading silhouette (v3612). Owner approved showing the player's avatar on the loading screen. It sits right side, above the %. A dark silhouette fills with colour and grows as the bar fills. Shows only once its rbxthumb picture is loaded, so it never slows the load. Goes with the picture at revealWorld. Backup: ServerStorage.LoadingScreen_BeforeSilhouette10Dec. Study: Research/2026-12-10 Loading silhouette study.md (no confirmed top-game example found).
+- 2026-12-10: loading silhouette (v3612). Owner approved showing the player's avatar on the loading screen. It sits right side, above the %. A dark silhouette fills with colour and grows as the bar fills. Shows only once its rbxthumb picture is loaded, so it never slows the load. Goes with the picture at revealWorld. Backup: ServerStorage.LoadingScreen_BeforeSilhouette10Dec. Study:[[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-10 Loading silhouette study|2026-12-10 Loading silhouette study]] (no confirmed top-game example found).
 
 ## 10 Dec: SET SUMMARY (owner-approved), saved v3613, not published
 - **Decision:** the existing set-done line (every 10 reps, beside REP) becomes a small kit card (`hud_box`) for 2.4 s plus a 0.7 s fade, in the same spot:
@@ -6243,7 +6243,7 @@ Where: loading-screen → progress-bars → great-xmas-event → plates-too-heav
     - the old 1.5 s line was read by 14% of kids; the card is read by 89%;
     - overload 4.3 → 3.6 s per 100 set ends; never on a moment.
     - A naive 3-line card with the title first was read by 0% and repeated the PR banner's value.
-- **Where:** MachineClient only: `POPUP.SetSummary` (after showPersonalRecord), the set-done call site, `current.setPR` (set in the result handler, cleared in the new-set block). No new top-level local (199/200). Study note: `2026-12-10 GYM ARC - Set summary (study + plan).md`. Backup: `ServerStorage.Backup_SetSummary10Dec`.
+- **Where:** MachineClient only: `POPUP.SetSummary` (after showPersonalRecord), the set-done call site, `current.setPR` (set in the result handler, cleared in the new-set block). No new top-level local (199/200). Study note: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-10 GYM ARC - Set summary (study + plan)|2026-12-10 GYM ARC - Set summary (study + plan)]]. Backup: `ServerStorage.Backup_SetSummary10Dec`.
 - **Checked:** the 4 anchors matched once, it compiles, the definition comes before its use. Not Play-tested (owner rule).
 - **Don't:**
   - put a title line ("SET DONE") first;

@@ -682,3 +682,14 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 ### Assets
 - [[GYM ARC - Assets]]
 - [[GYM ARC - Credits]]
+
+## Merged logs (old short notes)
+- [[GYM ARC/2026-11 GYM ARC - merged log|2026-11 GYM ARC - merged log]]
+- [[GYM ARC/2026-12 GYM ARC - merged log|2026-12 GYM ARC - merged log]]
+- [[GYM ARC/Calc/2026-12 GYM ARC Calc - merged log|2026-12 GYM ARC Calc - merged log]]
+- [[GYM ARC/Monetization/2026-12 GYM ARC Monetization - merged log|2026-12 GYM ARC Monetization - merged log]]
+- [[GYM ARC/Progress/2026-11 GYM ARC Progress - merged log|2026-11 GYM ARC Progress - merged log]]
+- [[GYM ARC/Progress/2026-12 GYM ARC Progress - merged log|2026-12 GYM ARC Progress - merged log]]
+- [[GYM ARC/Prompts/2026-10 GYM ARC Prompts - merged log|2026-10 GYM ARC Prompts - merged log]]
+- [[GYM ARC/Prompts/2026-11 GYM ARC Prompts - merged log|2026-11 GYM ARC Prompts - merged log]]
+- [[GYM ARC/Research/2026-12 GYM ARC Research - merged log|2026-12 GYM ARC Research - merged log]]

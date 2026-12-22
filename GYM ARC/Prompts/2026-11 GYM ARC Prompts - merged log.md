@@ -4,15 +4,15 @@ created: 2026-12-23
 ---
 # 2026-11 GYM ARC Prompts - merged log
 
-Short notes from 2026-11 that no other note linked to, merged on 23 Dec 2026. Each heading is the old note's name. Originals: git commit `dea90f46e`.
+Short notes from 2026-11 that few or no other notes pointed to, merged on 23 Dec 2026. Each `##` heading is the old note's name; a quoted status line is what that note said then and may be out of date. Originals: git commit `dea90f46e`.
 
 ## 2026-11-12 GYM ARC - Is the tutorial too long (funnel) + shorter chapter 1 prompt
 
-# GYM ARC: is the tutorial too long? (12 Nov, funnel data)
+### GYM ARC: is the tutorial too long? (12 Nov, funnel data)
 
 Owner: "can it also be because tutorial is so long".
 
-## Data (Creator Hub funnels, last 7 days, read 12 Nov)
+#### Data (Creator Hub funnels, last 7 days, read 12 Nov)
 - **FirstGrowthSpurt:**
   - 29,944 new players; **58.5% reach Growth Spurt 1** (cohort average 61%, +23.9%).
   - Drops: walk to bench 13.5%, bench reps 12.3%, crunch step 14.1%.
@@ -22,10 +22,10 @@ Owner: "can it also be because tutorial is so long".
   - Then 10-15% more quit at every quarter.
 - **Overall:** about 31% of new players reach Growth Spurt 2. The tutorial (until Growth Spurt 2) takes ~23 minutes; average playtime is 13.4 min.
 
-## Answer
+#### Answer
 Yes. The FIRST part (to Growth Spurt 1, ~5 min) is fine now. The long part is Chapter 1: ~18 more forced steps over ~18 minutes, half of them menu tours (Agency, Trainers, Genetics, Inventory, Stats) that stop the training. Half the players who get there leave.
 
-## Fix (Chapter 1 = only what's fun: grow, beat a bully, new gym)
+#### Fix (Chapter 1 = only what's fun: grow, beat a bully, new gym)
 ```text
 GYM ARC – SHORTER TUTORIAL CHAPTER 1. Read Brain/00 BRAIN.md first. Do NOT publish. TEST save. Phone first.
 
@@ -48,11 +48,11 @@ After publishing: check the GrowthSpurt2 funnel after 3-4 days. **Target: 53% �
 
 ## 2026-11-12 GYM ARC - Like ratio 69 to 67 check + remaining lag prompt
 
-# GYM ARC: like ratio 69% → 67% in one day (12 Nov check)
+### GYM ARC: like ratio 69% → 67% in one day (12 Nov check)
 
 Owner: "the game went from 69% to 67% like ratio again in one day".
 
-## What the data says (Creator Hub + game page, 12 Nov ~13:20 MMT)
+#### What the data says (Creator Hub + game page, 12 Nov ~13:20 MMT)
 - **Votes:** 191 likes / 93 dislikes = **284 votes total**, so ~3 dislikes move the ratio 1%. 69 → 67 = about 6 more dislikes than likes in a day, out of ~5,000 new players. That's noise, not a trend.
 - **Since the fixes (V1844, live 11 Nov 00:18):**
 
@@ -69,7 +69,7 @@ Owner: "the game went from 69% to 67% like ratio again in one day".
   - new re-entrancy loops in V1844: **5,902× Kit line 1433 `queue` (AbsoluteSizeChanged)**, 1,403× MachineHud `fitNeeds` line 299, 857× MachineHud `placeUnderTopbar` line 447 (SizeChanged), 789× Kit line 307 anonymous (AbsoluteSizeChanged), 184× task.defer.
   - The 10 Nov fix guarded each handler, but some OTHER handler on the same objects still changes sizes inside size events, and the error names whichever handler is at depth 80.
 
-## Decision
+#### Decision
 - Don't change the game because of the ratio. The real numbers went UP.
 - Fix the remaining loops (FPS = the main dislike reason left).
 - Judge the like ratio over a week, not a day.
@@ -94,7 +94,7 @@ Test: Play on phone emulation (iPhone SE size + a big tablet), train 3 minutes, 
 
 ## 2026-11-13 GYM ARC Prompt - Debate-kids fixes (lag, fair money, together, PvP)
 
-# GYM ARC Prompt: debate-kids fixes (lag, fair money, play together, PvP, servers)
+### GYM ARC Prompt: debate-kids fixes (lag, fair money, play together, PvP, servers)
 
 From [[2026-11-13 GYM ARC - Debate kids simulation]]. Do them in this order; each is its own commit + Studio save; owner publishes.
 

@@ -35,3 +35,7 @@ Upgrade cost = base x growth^level: Value 10 / 1.15, Gravity 25 / 1.38 (max 30),
 
 ## Fair + safe
 No paid luck, odds never sold, calm offers only, no offers in the tutorial, server checks every collect (mote exists, distance, rate), DataStore with retries + session lock, analytics onboarding funnel.
+
+## Merged logs (old short notes)
+- [[Celestial Incremental/2026-11 Celestial Incremental - merged log|2026-11 Celestial Incremental - merged log]]
+- [[Celestial Incremental/Progress/2026-11 Celestial Incremental Progress - merged log|2026-11 Celestial Incremental Progress - merged log]]
