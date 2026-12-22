@@ -77,3 +77,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | scaled the wrist with the forearm's width from BEFORE the elbow reshape: small wrists came out 12% thin and big ones matched only by luck. Measure the final part.
 - 22 Dec | body-limbs | the body check ran while the last test bodies were still loading: 54 false fails, and one body took over 50 s. Repeat the check until it is steady, and look at the body itself before calling a fail false.
 - 22 Dec (lifting): a bold opaque mesh won my own eye on single frames but lost blind for an effect that repeats every second. For frequent effects, judge the repeat first: light and see-through, weight in the first 0.05 s.
+- 22 Dec | vfx-lead | "old" capture still showed the new aura (same look name = no rebuild) | compare capture not checked for the right version
+- 22 Dec | vfx-lead | taps sent in screenshot pixels, not viewport pixels, landed off screen and looked like a game bug | tool misuse read as a bug
+- 22 Dec | vfx-lead | rated my own new effect 2 points above the old; blind raters put it level | maker bias

@@ -13,6 +13,8 @@ owners: auras + reveals + growth + boss moments = VFX lead; lifts + North Star =
 
 **The test for every effect:** fill it solid black. Can you still tell which effect it is, and that it is from a gym game? If not, the shape is wrong; colour won't save it.
 
+> **22 Dec, first hero test (v4624): LOADED did not win.** Living Legend old vs new, blind: worn 6.75 vs 6.25, roll 5.5 vs 5.75 ([[setup]] in Art/VFX/loaded/compare). Raters like the back-piece silhouette and miss the energy. Until a second hero wins: don't roll this style out. FLAME TONGUE is out as a foot effect, and "no glow" becomes "light only from the object".
+
 ## 1. Shape language (4 shapes, nothing else)
 | Shape | What it is | Use |
 |---|---|---|

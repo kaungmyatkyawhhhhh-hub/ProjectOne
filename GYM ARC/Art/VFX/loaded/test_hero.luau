@@ -16,7 +16,7 @@ for n, d in { PlateGold = { V.new(5.2, 4.85, .5), V.new(0, .196, 0) }, PlateDark
 end
 local function body(k)
 	local m = rbx.Instance.new("Model")
-	local function part(n, size, y) local p = rbx.Instance.new("Part") p.Name, p.Size, p.CFrame = n, size * k, CF.new(0, y * k, 0) p.Parent = m end
+	local function part(n, size, y) local p = rbx.Instance.new("Part") p.Name, p.Size, p.CFrame = n, size * k, CF.new(0, y * k, 0) p.LocalTransparencyModifier = 0 p.Parent = m end
 	part("HumanoidRootPart", V.new(2, 2, 1), 3) part("UpperTorso", V.new(2, 1.6, 1), 3.2) part("Head", V.new(1.2, 1.2, 1.2), 4.6)
 	local h = rbx.Instance.new("Humanoid") h.HipHeight = 2 * k h.Parent = m
 	m.Archivable = true

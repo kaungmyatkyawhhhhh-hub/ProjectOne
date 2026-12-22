@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: roblox-vfx-reveal - new 4e: hero test that lost its blind comparison (keep the energy, light from the object), sunken sprites, brown metal in viewports, video strips for old vs new, win rule first. Installed + vault copy.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 3: crease-aligned mesh, mirrored torso, blocky fist recipe, wrist collar from the final width, knee pinch, stray-vertex check, big-crop A/B with swapped order. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - owner correction: TDS is not low-poly (what it really is, look before naming a style); group-owned uploads, corner colours in .glb. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 2: proportion beats detail, warp inside the mass function, centre the fist on the hand part, rate each sheet alone (order bias), test a real player at stage 0 / middle / max.

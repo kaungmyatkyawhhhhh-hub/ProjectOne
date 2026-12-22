@@ -158,6 +158,16 @@ Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/
 - **Never insert a `--` comment mid-line before `end` or `},`.** It comments out the closer, and the module fails with "Requested module experienced an error while loading".
 - After every source edit, run `pcall(require, module)`.
 
+## 4e. Hero test lessons (GYM ARC Living Legend, 22 Dec 2026: the new one did NOT beat the old one)
+- **Don't remove the energy to escape "generic glow".** A strong 3D back piece with little light scored below plain swirls and a bright burst (worn 6.25 vs 6.75). Keep both: an own silhouette, and light that comes out of that object.
+- **A mesh that opens and slams shut is the part raters remember.** Flame sprites round the feet and a flat full-screen white flash were called the cheapest parts, by both raters.
+- **Billboard sprites sink:** the lower half goes under the floor and looks cut flat. Raise the emitter by half the sprite's size.
+- **Metal goes brown in a ViewportFrame** (nothing to reflect). Use SmoothPlastic and a lighter colour there.
+- **Hide welded aura parts with the body:** copy the torso's LocalTransparencyModifier, or they float in first person and on the title screen.
+- **Compare with video:** `video_capture` + ffmpeg frame strips catch 0.1 s beats. Same spot, camera and moments for old and new. Check that the "old" clip really shows the old effect (list the instance names).
+- **Mouse input uses viewport pixels, screenshots can be scaled up** (976 vs 1220 wide). Use `instance_path`, or convert.
+- **Write the win rule before scoring, and score your own work before reading the raters.** Mine was 2 points too kind.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.

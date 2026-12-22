@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4624): Living Legend hero tested blind, the old aura stays (vfx-lead)
+- **Decision:** the new Living Legend aura and roll reveal are in the place but switched OFF (`Shared.VFX.LoadedAura.Live = false`). Players keep the classic ones.
+- **Reason:** blind, 2 raters each: worn old 6.75 / new 6.25, roll old 5.5 / new 5.75. The rule (written first) was +0.5 on both.
+- **Live in v4624:** the pump reaching 100% now plays the AuraBurst sound; the Aura Roll window is taller so the Robux buttons no longer cover ROLL x5, and two buttons read "+3" and "+10".
+- **Checked:** Play on temp data (sound once per peak, window at PC and phone height), 34 offline checks. Not checked: Doctor REVEAL, a real phone.
+- **Don't:** set Live = true or copy this style to other auras before a second hero wins its blind test.
+
 ## 22 Dec 2026 (v4618): rounds 42-47, blocky fists, Silver's-style arms and legs, never bare legs (body-limbs)
 - **Owner:** hands "make it look good. and also the arms and legs dont look good compared to silvers gym"; then "use all ur efforts to the limit".
 - **Decision / built (asset 101538282038526, `BodyStagesR15` = M47):**
