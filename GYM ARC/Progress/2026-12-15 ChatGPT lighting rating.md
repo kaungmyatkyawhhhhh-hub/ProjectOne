@@ -361,3 +361,14 @@ From the map session: "shadows don't follow" (owner screenshot: dark blobs besid
 - FPS in Studio: about 35 with Pro's lamps on or off. Real phones not measured. The phone near-lights ring (80 studs) still switches far lamps off there.
 - Still under target: walls in the hall, bench and Pro shots (0.17-0.19, target 0.22; dark brick and black panels).
 - Independent look (fresh agent, sheet only): after is better in every room, phone mixed (neutral, but a bit duller); about 7/10. Shirt shading about equal. Worst left: dark walls and ceilings above a pale floor; near-black left wall in Members; floor zone lines nearly gone in Pro and on phone; leans grey concrete, not yet warm premium.
+
+## 23 Dec, pass 2 - back to the 15 Dec look, v4024 (saved v4719, not published)
+Owner, 23 Dec (through the coordinator): "remmeber when we got 7+? that 7+ was clearly better", then "no, the one unbiased" = the blind 7.2 PC / 6.5 phone look of v4024. This beats the 16 Dec "bright like powerlifters" rule.
+- Sheet: `2026-12-23 Lighting - 15 Dec beside new.jpg`. No score by me; fresh judges do that.
+- Floor back to the v4024 charcoal, clubs neutral (no brown), dark ceiling, base light 207,209,219 at exposure 0.07, painted light on the training areas (`Gym.WarmLight`), hall lamps x0.32 and clubs x0.55 of their December value (the dead ones work again, so full strength is too bright). No new lamps.
+- Phone: exposure 0.47 in game, base light 180,182,188, floor light tiles weaker in the hall, painted light stronger.
+- Check `Look15Dec/look15.py` against the 15 Dec pictures: v4706 failed on both PC spots; v4719 passes all 4 spots (floor 0.24 / 0.25 / 0.24 / 0.20, 15 Dec 0.19 / 0.26 / 0.18 / 0.21). Doctor lighting 6 PASS, fill 0.86 (limit 0.85 unchanged).
+- Phone pictures = low-end mode in Play with every lamp switched off by hand, not a real phone.
+- Darkest place left: the Pro side on a phone, near the tall black machines.
+- Undo to v4706: run `Art/Lighting23Dec/Look15Dec/UndoA.luau` in Edit (rehearsed on a Play copy: 1860 values back, 0 errors; the script restore line was not part of the rehearsal).
+- Final values: `Look15Dec/FinalValues.md`.
