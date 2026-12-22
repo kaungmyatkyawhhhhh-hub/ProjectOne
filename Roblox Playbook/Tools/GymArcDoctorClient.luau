@@ -1014,11 +1014,40 @@ function D.NpcStage(_opts)
 end
 
 ------------------------------------------------------------------------
+-- (23 Dec, gui-modern) FIRSTVIEW: a new player's first view after PLAY sat inside the Incline Bench's plates. The line from
+-- the camera to your head must be free of visible machine parts (shapes tested here: the plates have CanQuery off). Run it
+-- about 5 s after PLAY, before you walk or turn the camera.
+function D.FirstView()
+	local player = game:GetService("Players").LocalPlayer
+	local character = player and player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not head or player:GetAttribute("MenuPlayed") ~= true then out("SKIP", "FIRSTVIEW", "Camera", "press PLAY first") return end
+	local from = workspace.CurrentCamera.CFrame.Position
+	local line = head.Position - from
+	for _, model in ipairs(game:GetService("CollectionService"):GetTagged("Machine")) do
+		if model:IsDescendantOf(workspace) and (model:GetPivot().Position - from).Magnitude < 40 then
+			for _, part in ipairs(model:GetDescendants()) do
+				if part:IsA("BasePart") and part.Transparency < 0.5 and part.LocalTransparencyModifier < 0.5 then
+					local half = part.Size / 2 + Vector3.one * 0.1
+					for t = 0, line.Magnitude - 2, 0.4 do
+						local at = part.CFrame:PointToObjectSpace(from + line.Unit * t)
+						if math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z then
+							out("FAIL", "FIRSTVIEW", part:GetFullName(), "blocks your view " .. string.format("%.1f", t) .. " studs from the camera")
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+	out("PASS", "FIRSTVIEW", "Camera", "nothing between the camera and you")
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
-		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
+		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, firstview = D.FirstView, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
 		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll, grips needs you on a machine: run those with only = {...})
 	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }

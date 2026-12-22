@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4674): the first view after PLAY is picked where you stand, and the zoom can't lock (gui-modern)
+- **Cause:** PLAY worked out its camera at the spawn, then the tutorial moved a new player to the bench. The camera landed on the edge of the Incline Bench's plates, sometimes inside them.
+- **Now:** `MenuClient.clearView` looks from behind you, stops short of the first machine or wall, and turns only if there are under 8.5 studs of room. People don't count as walls. Nothing in the way = your zoom is left alone.
+- **Also fixed:** `HeightCameraClient` could lock the zoom at one distance all session, when two height changes came within 0.3 s.
+- **Checked:** Doctor FirstView FAIL 2 of 2, then PASS for new and returning players; zoom limits 0.5-128 after two quick holds.
+- **Don't:** set the camera's zoom limits from another script. Set the player attribute `ViewZoom`; HeightCameraClient does the rest.
+
 ## 23 Dec 2026 (v4671): Living Legend roll repaired, x5 cards fixed, Claude rates VFX (vfx-lead)
 - **Owner:** "dont let gemini rate it. u have to rate it unbiasedly." So VFX gets no Gemini or ChatGPT scores any more.
 - The rebuilt, brighter build-up tied with the old one (two blind Claude raters, opposite orders, each preferred the second). The old one stays.

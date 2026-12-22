@@ -1,3 +1,4 @@
+- 23 Dec, v4674 (gui-modern): the first view after PLAY is picked where you stand (no more plate in your face), and the camera zoom can't lock. Play-tested, new and returning players. GUI: IRON HOUSE rejected, waiting for the owner's pick of `Progress/2026-12-23 GUI looks A B C.jpg`; layout + 16 fixes ready, not in the place. Not published.
 - 18 Dec, v4410: guide arrows point into the machine and hide within 6 studs; own trainer shows in the tutorial; Sam Sulky's prompt says Arm Wrestle once you can. Not Play-tested.
 - 18 Dec, v4387: tutorial arrows lead to the step's machine even with an NPC on it; a machine switch no longer draws two crossed trails. Not Play-tested.
 - 18 Dec, v4379: walk-in footsteps from a preloaded pool (every step), NPCs/players no longer hidden in the walk-in. Not Play-tested.
