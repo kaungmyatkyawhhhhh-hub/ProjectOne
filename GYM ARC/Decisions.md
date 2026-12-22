@@ -6,6 +6,28 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4658): the untrained body is the exact stock Roblox body again; four body looks wait for the owner (body-limbs)
+- **Owner, on the live bodies at 11:45 UTC:** "it looks so ugly". Then, with Silver's Mammoth and Iron Vik next to ours: "their one is blocky and chunky and detailed and looks good while our one looks skinny and thin".
+- **Decision:** stage 0 = the stock Robloxian 2.0 body, exactly (every mesh, size and joint). Stages 1 to 25 stay on M49 until the owner picks a row from the comparison picture. Nothing from that picture is in the game.
+- **Reason:** eight rounds of blind AI scores went up while the owner's eye said no. Those tests mostly compared our new body with our own older one.
+- **Where:** `ReplicatedStorage.BodyStagesR15.GS0`. `StageBodyClient` got one rule (`STOCK_TUCK`): a grown arm on a still-stock torso sits 0.18 stud further in. Without it the arm floated off the shoulder just before the first spurt, a fault this swap brought in.
+- **Picture:** ![[2026-12-22 bodies ABCD compare.jpg]] (in Play, normal game camera, idle, clothed, stages 0 / 8 / 16 / 25)
+  - A = stock parts only scaled. Clean, but no muscle shows, and the forearms end in wide cuffs. No extra shading was painted.
+  - B = artist-made catalog bodies worn by asset id: 186564472700740 (stage 8), 5802551313168 (stage 16), 223216648264193 (stage 25). **Claude's pick by eye:** real muscle shapes, chunky, closest to Silver's.
+  - C = M49 with stock hands and feet, thighs and calves cut back 10 to 18%.
+  - D = the chunky set r51 (assets 83019283478983 and 102958801103168), 11,656 to 11,980 triangles.
+- **Row B, before anyone builds it:**
+  - Checked: Roblox's own guide shows putting body parts on game characters by asset id (HumanoidDescription), and it works in our Play with our tank and shorts.
+  - Not checked: a published server, and what happens if the creator takes an item down. Copying, editing or re-uploading their meshes needs the creator's permission.
+  - Limits: 25 stages would come from 3 or 4 bodies plus scaling, so each step is less its own shape, and single muscles can only grow by scaling or swapping a whole arm, leg or torso.
+  - Bodies with their own painted skin (for example 47635, 2196, 594501) hide our clothes, so they are out.
+- **How checked (Play, temp data):** Doctor STOCK0 failed 41 of 41 before, 0 of 41 after. ARMGAP failed on 1 of 5 mixed bodies before (0.07 stud outside), 0 after. Fresh player: every part is stock, both fists 0.00 stud from the bar on the first bench. Body, clothes and NPC checks 151 pass, 0 fail.
+- **Not checked:** a real phone, and other machines than the flat bench with the stock arms.
+- **Known and left:** the step from stage 0 to stage 1 is now a big jump (stock block to fists and bumps), because stage 1 is still the old look. It goes away with the row the owner picks.
+- **Don't:** roll out a grown stage on an AI score. Show the owner a normal-camera picture first.
+- **To rebuild the picture or row D:** `GYM ARC/Scripts/BodyCompare_22dec.luau`. The set before this one is `ServerStorage.BodyStagesR15_M49`.
+- **Mistake (mine):** six Blender renders at once at 10:16 UTC took the graphics card down and Studio closed. Nothing was lost. Renders now go one at a time.
+
 ## 22 Dec 2026 (v4651): the new Living Legend aura and roll reveal are on (vfx-lead)
 - **Decision:** Living Legend now wears one solid gold back plate with light pouring out of its rim, and its roll shows the player wearing it instead of a card. Perks, odds and prices are unchanged.
 - **Reason:** it beat the old one in a blind test (4 fresh Gemini chats, rule written first): worn 6.25 vs 5.0, roll 6.25 vs 3.5. The first version (v4624) had lost.

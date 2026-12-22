@@ -200,10 +200,48 @@ function D.TestFlags(): string
 	return table.concat(lines, "\n")
 end
 
+-- (22 Dec) STOCK0. Owner on the untrained body, in the game: "it looks so ugly"; the plain stock avatar beside it looked best.
+-- Stage 0 must BE the stock Robloxian 2.0 (Config.Body.Parts): same mesh, size and joint points on every part. The Root joint is
+-- the stage client's own (rig stands on its soles), so it is not compared. Runs in Edit too.
+function D.Stock0(): string
+	local alone = not game:GetService("RunService"):IsRunning()
+	if alone then lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 } end
+	local folder = ReplicatedStorage:FindFirstChild("BodyStagesR15")
+	local rig = folder and folder:FindFirstChild("GS0")
+	if not rig then out("FAIL", "STOCK0", "BodyStagesR15.GS0", "missing") return lines[#lines] end
+	local desc = Instance.new("HumanoidDescription")
+	for k, v in pairs(require(ReplicatedStorage.Shared.Config.Body).Parts) do (desc :: any)[k] = v end
+	local stock = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	local bad, ran = {}, 0
+	for _, want in ipairs(stock:GetChildren()) do
+		if not (want:IsA("MeshPart") and want.Name ~= "Head") then continue end
+		for _, where in ipairs({ rig, rig:FindFirstChild("Bare") }) do
+			local got = where:FindFirstChild(want.Name)
+			ran += 1
+			local tag = (if where == rig then "" else "Bare.") .. want.Name
+			if not (got and got:IsA("MeshPart")) then table.insert(bad, tag .. " missing") continue end
+			if string.match(got.MeshId, "%d+$") ~= string.match(want.MeshId, "%d+$") then table.insert(bad, tag .. " other mesh")
+			elseif (got.Size - want.Size).Magnitude > 0.01 then table.insert(bad, tag .. " size off " .. string.format("%.2f", (got.Size - want.Size).Magnitude)) end
+		end
+		local got = rig:FindFirstChild(want.Name)
+		for _, j in ipairs(want:GetChildren()) do
+			if not (j:IsA("AnimationConstraint") or j:IsA("Motor6D")) or j.Name == "Root" then continue end
+			ran += 1
+			local a, b = if j:IsA("Motor6D") then j.C0.Position else j.Attachment0.CFrame.Position, if j:IsA("Motor6D") then j.C1.Position else j.Attachment1.CFrame.Position
+			local m = got and got:FindFirstChild(j.Name)
+			local off = if m and m:IsA("Motor6D") then math.max((m.C0.Position - a).Magnitude, (m.C1.Position - b).Magnitude) else 9
+			if off > 0.01 then table.insert(bad, j.Name .. " joint off " .. string.format("%.2f", off)) end
+		end
+	end
+	stock:Destroy()
+	out(if #bad == 0 and ran >= 40 then "PASS" else "FAIL", "STOCK0", "BodyStagesR15.GS0", ran .. " checks, " .. #bad .. " differ from the stock body" .. (if #bad > 0 then ": " .. table.concat(bad, ", ") else ""))
+	return lines[#lines]
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
-	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags }) do
+	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags, D.Stock0 }) do
 		local ok, err = pcall(f)
 		if not ok then out("FAIL", "DOCTOR", "(server)", "the check itself errored: " .. tostring(err)) end
 	end

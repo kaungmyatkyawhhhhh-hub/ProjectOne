@@ -163,6 +163,14 @@ function D.Bodies(opts)
 			local gap = bottomY(up) - topY(low)
 			out(if gap <= 0.15 then "PASS" else "FAIL", "WAIST", up:GetFullName(), "seam gap " .. r2(gap) .. " (max 0.15)")
 		end
+		-- ARMGAP (22 Dec, body-limbs): a grown arm on the stock torso floated off the shoulder
+		for _, side in ipairs({ "Left", "Right" }) do
+			local arm = m:FindFirstChild(side .. "UpperArm")
+			local at, aa = up and up:FindFirstChild(side .. "ShoulderRigAttachment"), arm and arm:FindFirstChild(side .. "ShoulderRigAttachment")
+			if not (at and aa and up:IsA("BasePart") and arm:IsA("BasePart") and shown(up) and shown(arm)) then continue end
+			local gap = math.abs(at.Position.X - aa.Position.X) - arm.Size.X / 2 - up.Size.X / 2
+			out(if gap <= 0.02 then "PASS" else "FAIL", "ARMGAP", arm:GetFullName(), "arm sits " .. r2(gap) .. " outside the torso (max 0.02)")
+		end
 		-- SPIKE
 		for _, l in ipairs(LIMBS) do
 			local part = m:FindFirstChild(l[1])
