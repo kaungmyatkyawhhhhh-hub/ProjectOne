@@ -12,15 +12,16 @@ Owner, 23 Dec: "we need to make it like powerlifters", then **"we need to be bet
 **Ours looked cheap or confusing:** Ned pressed against the camera; labels on top of each other; coach + growth box + insult + signs + arrow all at once; "Go lift that bar" (which bar?), "0/3" of what; giant arrow like a free model.
 **Both want what neither has:** one lift that looks insanely heavy.
 
-## 1. Walking screen: calm, one thing at a time (menus)
-- Left: big full-colour buttons, icon + one word: Shop red, Body purple, Items blue, Rewards green, More orange. Phone: 2 columns, 44 px or more.
-- Top middle: Coach Dex, his real face, **one order that names the place and the number**: "Squat Rack: do 3 reps" with "1 of 3 reps". The joke comes only when you finish.
-- Top right: Next growth with your live avatar and one bar. Boosts move behind a tap.
-- Bottom left: energy and coins.
-- **At most 3 things moving or glowing at once.** A boss bubble shows only within 10 studs, 3 seconds, and hides the coach line while it is up.
-- Goal: a neat glowing marker above the machine + green floor arrows, only for the current goal. No second marker anywhere.
-- Never two labels on top of each other: the nearest one wins, the others fade.
-- No NPC may stand within 8 studs of a player's spawn or walking camera.
+## 1. Walking screen: our own (picture shown to the owner, waiting for a yes)
+Owner, 23 Dec, on the first picture: "dont this look like an exact copy of powerlifters". Right: same places for everything. **Banned:** colour button column on the left, coach portrait in a gold ring at the top, stamina and money bottom left, yellow marker, green floor arrows.
+Picture: `2026-12-23 Our own screen - barbell and ruler.jpg`, source `Art/UIKit/gui_22dec/own/` (scene.py = sizes, render.py = 3D plates and Dex).
+- **The menu is a loaded barbell** at the bottom: each button is a coloured 3D plate with an icon and one word. The bar in the middle is your energy.
+- **A height ruler** on the right: you climb it as you grow, past the bosses' faces. Passed ones get a tick; the next one is the goal. It replaces the growth card and the word spurt.
+- **Coach Dex leans in** from the side in 3D with one order: place, number, pips. He leaves after a few seconds and comes back for the next goal.
+- **A spotlight** falls on the goal machine. No marker, no arrows.
+- One goal at a time, no overlapping labels, boss bubbles within 10 studs only and never together with Dex.
+- Phone: ruler shorter, above the jump button; barbell between the thumb areas; plates 44 px or more; Dex above the thumb stick.
+- Use the real boss heights.
 
 ## 2. The insane lift (lifting): our "whoa"
 On a new record or a PR attempt, about 3 seconds, can be skipped after 1:
