@@ -89,3 +89,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | lifting | a test logged nothing twice (aura cleared by the save, then a second LiftVFX folder): no log is not a pass, check the listener first
 - 22 Dec | body-limbs | counted slow frames while running a script search in Studio: the search itself stalls the game 0.7 to 1.7 s. Run no other Studio tool during a frame-time test
 - 22 Dec | body-limbs | pressed E for a lift while the title screen was still up: the lift never started. Check that LoadingScreen is gone before any input test
+- 22 Dec | money-system | PlayerData went back to its pre-18 Dec copy between 17 Dec 18:59 and 19 Dec 04:18 UTC; the server error was in the Studio log from 19 Dec 04:18, but Play checks up to v4634 passed without looking at server errors or EXP | a Play pass also needs 0 new server errors and a rep that pays EXP; run GymArcLint after every Studio reopen
