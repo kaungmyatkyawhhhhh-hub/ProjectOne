@@ -204,6 +204,18 @@ I built two aura back pieces (GYM ARC Forged, Gemstone) straight in Blender code
 - **Glow in Blender = thin folded sheets** (`light3d.py`): additive emission divided by how squarely you look at the sheet, so folds draw their own bright licks. Streams are many separate strands swaying together; one folded sheet only gave fog. Sparks and glitter are small real shapes. Tiling strips: draw 1.5x tall, cut the middle.
 - A rarer aura's new light must beat its own old light side by side before it is swapped in.
 
+## 4h. Fight effects for a tower defense (LegendsTD, 23 Dec 2026: old 2.5, new 6 to 6.5, TDS 7 to 8)
+Owner's goal: "not just like TDS. Even BETTER than TDS". Not reached yet; these moved it most:
+- **The punch belongs on the enemy, not round the unit.** A big ring round the shooter was the first fault of all four raters: it covers the lawn and hides who was hit. Small ring at the unit, streak to each target, ring and star at the target's feet.
+- **A hit is three things on the body:** 0.05 s bright, pressed flat (about 26% lower, 18% wider), pushed away from the shooter and back. A red tint alone reads as nothing.
+- **Kills near the road and soon:** thrown about 2 studs, burst within 0.25 s. Higher and later felt detached.
+- **No light above power 3 or reach 26** with a bright Lighting setup. The last hit on the boss had 8 and 44 and turned the whole screen white-yellow. Film the boss's death too, not only the waves.
+- **Ground and enemy need different colours first.** Tan sacks on a tan field ate every effect; a green field helped more than more particles.
+- One coin total for kills close together, above the kill, never on the health bars.
+- Clean thin rings from Blender. Torn edges and wind streaks inside a ring looked like a broken picture.
+- Coin and health signs that are always on top don't show in Studio's captures: film the window (ffmpeg `gfxcapture`).
+- **Judge again after every fix round,** new against the version before, not only against the oldest one.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.

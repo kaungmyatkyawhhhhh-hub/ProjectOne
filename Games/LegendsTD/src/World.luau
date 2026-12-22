@@ -2,6 +2,7 @@
 -- World: everything of the match you see on the map (only on this player's screen). The server sends numbers, this draws them.
 local LTD = script.Parent
 local Cfg, Art, Boss = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("BossScene")) :: any
+local FX = require(LTD:WaitForChild("FX")) :: any
 local Rigs = { Rig = require(LTD:WaitForChild("Rig")) :: any, Hut = require(LTD:WaitForChild("Hut")) :: any } :: any -- the legends' own bodies
 local Models = LTD:WaitForChild("Models")
 local Cast = Models:WaitForChild("Cast")
@@ -39,12 +40,30 @@ local function body(kind: string, def: any, size: number): any
 	return b
 end
 local NONE = CF()
-local function pose(b: any, at: CFrame, turn: any)
+local function pose(b: any, at: CFrame, turn: any, flat: number?) -- flat = how hard it is pressed by a hit, 0 to 1
+	local k = flat or 0
+	local sq = V3(1 + 0.18 * k, 1 - 0.26 * k, 1 + 0.18 * k)
+	if k > 0 or b.flat then
+		b.flat = k > 0
+		for _, q in b.parts do
+			q.size = q.size or q.p.Size
+			q.p.Size = q.size * sq
+		end
+	end
 	for _, q in b.parts do
-		put(q.p, at * CF(q.j) * (turn[q.n] or NONE) * CF(q.off))
+		put(q.p, at * CF(q.j * sq) * (turn[q.n] or NONE) * CF(q.off * sq))
 	end
 end
-local function tint(b: any, c: Color3)
+local function tint(b: any, c: Color3, bright: boolean?)
+	if b.bright ~= bright then
+		b.bright = bright
+		for _, q in b.parts do
+			if q.n ~= "Glow" then
+				q.was = q.was or q.p.Material
+				q.p.Material = if bright then Enum.Material.Neon else q.was
+			end
+		end
+	end
 	if b.color ~= c then
 		b.color = c
 		for _, q in b.parts do
@@ -55,24 +74,9 @@ local function tint(b: any, c: Color3)
 	end
 end
 
--- FX: dust and stars from a few movers, rings, shots
-local puffs, puffAt = {}, 0
-for i = 1, 14 do
-	local a = Instance.new("Attachment")
-	a.Parent = workspace.Terrain
-	local e = Instance.new("ParticleEmitter")
-	e.Texture, e.Rate, e.Speed, e.SpreadAngle, e.Drag, e.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", 0, NumberRange.new(2, 6), Vector2.new(180, 60), 4, 0.6
-	e.Lifetime, e.Size = NumberRange.new(0.3, 0.6), NumberSequence.new(0.5, 1.7)
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
-	e.Parent = a
-	puffs[i] = { a = a, e = e }
-end
+-- clouds and shots (the pictures and lights are in FX)
 local function puff(pos: Vector3, color: Color3, n: number, size: number?)
-	puffAt = puffAt % #puffs + 1
-	local q = puffs[puffAt]
-	q.a.WorldPosition, q.e.Color = pos, ColorSequence.new(color)
-	q.e.Size = NumberSequence.new(0.4 * (size or 1), 1.5 * (size or 1))
-	q.e:Emit(n)
+	FX.emit("smoke", pos, color:Lerp(WHITE, 0.25), math.max(1, math.ceil(n * 0.4)), 0.75 * (size or 1))
 end
 local fx, pools = {}, {} :: any -- fx = { step(age) -> still alive }
 local function take(name: string, size: number): BasePart
@@ -87,19 +91,7 @@ local function giveBack(name: string, p: BasePart)
 	table.insert(pools[name], p)
 end
 local function ring(pos: Vector3, from: number, to: number, time: number, color: Color3, clear: number?)
-	local p = take("Ring", 1)
-	p.Color = color
-	table.insert(fx, { t = 0, step = function(t: number)
-		local a = t / time
-		if a >= 1 then
-			giveBack("Ring", p)
-			return false
-		end
-		local r = from + (to - from) * (1 - (1 - a) ^ 2)
-		p.Size, p.Transparency = V3(r * 2, 0.05, r * 2), (clear or 0.2) + (1 - (clear or 0.2)) * a * a
-		put(p, CF(pos))
-		return true
-	end })
+	FX.ground("wave", pos, from, to, time, color, clear or 0.1)
 end
 World.ring, World.puff = ring, puff
 
@@ -123,7 +115,7 @@ local function enemy(kind: string): any
 				e.feet[i].CastShadow = false
 			end
 			local g = Instance.new("BillboardGui")
-			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * 1.2, 0), 0, 90, false
+			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * (if def.Heavy then 1.9 else 1.35), 0), 0, 90, false
 			local back = Instance.new("Frame")
 			back.Size, back.BackgroundColor3, back.BorderSizePixel = UDim2.fromScale(1, 1), rgb(24, 18, 34), 0
 			local fill = Instance.new("Frame")
@@ -133,6 +125,7 @@ local function enemy(kind: string): any
 		end
 	end
 	e.kind, e.key, e.phase, e.hit, e.hpShown, e.yaw, e.hop, e.call, e.falling = kind, key, math.random() * 6, 9, 1, nil, nil, nil, nil
+	e.due, e.by, e.tall = nil, nil, if kind == "Boss" then e.m.High * S * 0.42 else 0.45 * e.def.High * e.def.Size
 	e.out, e.dash, e.high = nil, false, 0
 	return e
 end
@@ -217,6 +210,88 @@ local function lie(e: any)
 	end })
 end
 local gap, lastAt, honkAt = 0.1, 0, 0
+local stepEnemy: any
+local dying = 0
+-- beaten: it is knocked off the road, away from who hit it, and bursts in the air. Big ones shake and burst where they stand
+local function burst(e: any, pos: Vector3)
+	local d, heavy = e.def.Dust, e.def.Heavy
+	FX.emit("smoke", pos, d:Lerp(WHITE, 0.5), if heavy then 6 else 2, if heavy then 1.5 else 0.75)
+	FX.emit("chip", pos, d, if heavy then 12 else 5, if heavy then 1.5 else 0.95)
+	FX.emit("glow", pos, rgb(255, 206, 110), 1, if heavy then 1.8 else 0.55)
+	Art.sound("poof", if heavy then 0.55 else 0.3, 0.9 + math.random() * 0.25)
+	if heavy then
+		FX.emit("star", pos, rgb(255, 210, 110), 1, 1.4)
+		FX.ground("wave", V3(pos.X, 0.15, pos.Z), 1, 7, 0.35, d:Lerp(WHITE, 0.4), 0.1)
+		FX.light(pos, rgb(255, 200, 120), 10, 1.6, 0.2)
+		FX.shake(0.28)
+	end
+	if e.kind == "Goose" and math.random() < 0.25 then
+		Art.sound("honk", 0.16, 1 + math.random() * 0.3)
+	end
+end
+local function die(e: any)
+	local pay = Cfg.Enemies[e.kind].Coins
+	if dying > 14 or not e.pos then
+		if e.pos then
+			burst(e, e.pos + V3(0, e.tall, 0))
+			FX.coins(e.pos + V3(0, e.tall, 0), pay)
+		end
+		hide(e)
+		return
+	end
+	dying += 1
+	local wait = math.clamp((e.due or 0) - os.clock(), 0, 0.4) -- until the shot has landed
+	local last, from, away, turn = 0, nil :: CFrame?, V3(), V3(1, 0, 0)
+	local heavy = e.def.Heavy
+	local time = if heavy then 0.2 else 0.2 + math.random() * 0.07
+	local high = 1.7 + math.random() * 0.9
+	table.insert(fx, { t = 0, step = function(t: number)
+		local dt, now = t - last, os.clock()
+		last = t
+		if State:GetAttribute("Phase") == "Ready" then
+			dying -= 1
+			hide(e)
+			return false
+		elseif t < wait then
+			e.from, e.to, e.t0 = e.shown, e.shown, now
+			stepEnemy(e, dt, now)
+			return true
+		end
+		if not from then
+			from = CF(e.pos) * CFrame.Angles(0, e.yaw or 0, 0)
+			local d = e.pos - (e.by or (e.pos - V3(0, 0, 1)))
+			d = V3(d.X, 0, d.Z)
+			away = if d.Magnitude > 0.1 then d.Unit else V3(0, 0, 1)
+			away = (away + V3(away.Z, 0, -away.X) * (math.random() - 0.5) * 1.1).Unit -- a crowd scatters
+			turn = away:Cross(V3(0, 1, 0))
+			e.bar.Enabled = false
+			FX.coins(e.pos + V3(0, e.tall, 0), pay)
+			FX.emit("star", e.pos + V3(0, e.tall, 0), rgb(255, 224, 130), 1, if heavy then 1.6 else 1)
+		end
+		local a = math.min(1, (t - wait) / time)
+		local mid = V3(0, e.tall, 0)
+		local at = from :: CFrame
+		if heavy then
+			at = at * CF(sin(t * 70) * 0.22, 0.5 * a, 0) * CFrame.Angles(rad(14 * a), 0, rad(8 * sin(t * 55)))
+		else
+			local go = away * 2.8 * (1 - (1 - a) ^ 2) + V3(0, high * 4 * a * (1 - a) + 0.7 * a, 0)
+			at = CF(at.Position + go + mid) * CFrame.fromAxisAngle(turn, -a * 5) * at.Rotation * CF(-mid)
+		end
+		if a >= 1 then
+			dying -= 1
+			burst(e, (at * CF(mid)).Position)
+			hide(e)
+			return false
+		end
+		pose(e.b, at, {})
+		for i, f in e.feet do
+			local k = if i == 1 then 1 else -1
+			put(f, at * CF(e.def.Foot.X * k * e.size, e.def.Foot.Y * e.size, 0) * CFrame.Angles(rad(40 * k), 0, 0) * CF(V3(0, -0.42, -0.14) * e.size * e.def.FootSize))
+		end
+		tint(e.b, WHITE, if t - wait < 0.05 then true else nil)
+		return true
+	end })
+end
 function World.snap(b: buffer, shots: any)
 	local now, seen = os.clock(), {}
 	if now - lastAt < 0.4 then
@@ -240,7 +315,7 @@ function World.snap(b: buffer, shots: any)
 			end
 		end
 		e.from, e.to, e.t0 = e.shown, d, now
-		if hp < e.hp then
+		if hp < e.hp and (e.due or 0) < now then -- shots on their way show their own hit when they land
 			e.hit = 0
 		end
 		local how = buffer.readu8(b, o + 6)
@@ -260,19 +335,10 @@ function World.snap(b: buffer, shots: any)
 	for id, e in World.enemies do
 		if not seen[id] then
 			World.enemies[id] = nil
-			if e.kind ~= "Boss" and State:GetAttribute("Phase") ~= "Result" then
-				local p = Cfg.pointAt(e.to)
-				if e.to < Cfg.PathLength - 2 then
-					local heavy = e.def.Heavy
-					puff(p + V3(0, 0.6, 0), e.def.Dust, if heavy then 16 else 8, if heavy then 1.8 else 1)
-					Art.sound("poof", if heavy then 0.5 else 0.28, 0.9 + math.random() * 0.25)
-					if e.kind == "Goose" and math.random() < 0.25 then
-						Art.sound("honk", 0.16, 1 + math.random() * 0.3)
-					end
-				end
-			end
 			if e.kind == "Boss" and e.at and not Boss.Playing then
 				lie(e)
+			elseif e.kind ~= "Boss" and State:GetAttribute("Phase") ~= "Result" and e.to < Cfg.PathLength - 2 then
+				die(e)
 			else
 				hide(e)
 			end
@@ -287,7 +353,7 @@ function World.boss(): any
 	end
 	return nil
 end
-local function stepEnemy(e: any, dt: number, now: number)
+function stepEnemy(e: any, dt: number, now: number)
 	local a = math.clamp((now - e.t0) / gap, 0, 1.2)
 	local was = e.shown
 	e.shown = e.from + (e.to - e.from) * a
@@ -315,16 +381,27 @@ local function stepEnemy(e: any, dt: number, now: number)
 		end
 		e.at = at
 		e.m.walk(e, at)
-		if e.m.Heavy and e.phase // math.pi ~= step then -- a hut makes heavy steps
-			puff(pos + dir * 1.2 + V3(0, ROAD + 0.2, 0), rgb(240, 246, 255), 5, 1)
-			Art.sound("stomp", 0.2, 1.25)
+		if e.phase // math.pi ~= step and not e.hop then -- every step of a boss is felt, a hut's most of all
+			local foot = pos + dir * 1.2 + V3(0, ROAD + 0.2, 0)
+			puff(foot, if e.m.Heavy then rgb(240, 246, 255) else rgb(226, 190, 130), 6, if e.m.Heavy then 1.2 else 0.9)
+			FX.ground("wave", foot, 0.5, if e.m.Heavy then 4.5 else 3, 0.3, if e.m.Heavy then rgb(225, 240, 255) else rgb(240, 206, 150), 0.35)
+			FX.shake(if e.m.Heavy then 0.16 else 0.09)
+			if e.m.Heavy then
+				Art.sound("stomp", 0.2, 1.25)
+			end
 		end
 		return
 	end
 	local def, z = e.def, e.size
 	e.phase += math.max(0, e.shown - was) / (def.Stride * z * 0.32)
 	local s = sin(e.phase)
-	local knock = if e.hit < 0.16 then 1 - e.hit / 0.16 else 0
+	local knock = if e.hit < 0.2 then 1 - e.hit / 0.2 else 0
+	if knock > 0 and e.by then -- pushed off its line, away from who hit it, and back
+		local d = V3(pos.X - e.by.X, 0, pos.Z - e.by.Z)
+		if d.Magnitude > 0.1 then
+			at += d.Unit * (if def.Heavy then 0.35 else 0.6) * sin(knock * math.pi)
+		end
+	end
 	local lift = (math.abs(s) * 0.22 + (def.Hop or 0) * math.abs(sin(e.phase * 0.5))) * z
 	if e.out then
 		e.out += dt * (State:GetAttribute("Speed") or 1)
@@ -340,12 +417,12 @@ local function stepEnemy(e: any, dt: number, now: number)
 	elseif def.Arms == "pound" then
 		arms = { Club = CF(0, 1.1 * z * math.abs(sin(e.phase)), 0) }
 	end
-	pose(e.b, up, arms)
+	pose(e.b, up, arms, if knock > 0 then sin(knock * math.pi) else nil)
 	for i = 1, #e.feet do
 		local k = if i == 1 then 1 else -1
 		put(e.feet[i], up * CF(def.Foot.X * k * z, def.Foot.Y * z, 0) * CFrame.Angles(rad(38 * s * k), 0, 0) * CF(V3(0, -0.42, -0.14) * z * def.FootSize))
 	end
-	tint(e.b, if knock > 0 then rgb(255, 128, 118) elseif e.slowed then rgb(255, 196, 120) else WHITE)
+	tint(e.b, if e.hit < 0.05 then WHITE elseif knock > 0 then rgb(255, 150, 130) elseif e.slowed then rgb(255, 196, 120) else WHITE, if e.hit < 0.05 then true else nil)
 	local show = e.hp < 0.999
 	if e.bar.Enabled ~= show then
 		e.bar.Enabled = show
@@ -393,7 +470,18 @@ local function poseUnit(u: any, at: CFrame, dt: number)
 	u.shot += dt
 	u.stun = math.max(0, u.stun - dt)
 	local def, s = u.def, sin(u.phase * 2.2)
-	local hit = if u.shot < 0.4 then exp(-u.shot * 9) else 0 -- 1 right at the shot, then back
+	-- winds up just before the next shot, snaps, swings past and settles
+	local hit = if u.shot < 0.6 then exp(-u.shot * 7) * math.cos(u.shot * 11) * 1.15 else 0
+	if u.busy and u.level then
+		local rate = Cfg.Units[u.kind].Rate[u.level] / (State:GetAttribute("Speed") or 1)
+		local lead = math.min(0.26, rate * 0.4)
+		local x = (u.shot - (rate - lead)) / lead
+		if x > 0 and x < 1.6 then
+			hit -= 0.42 * math.min(1, x) ^ 2
+		elseif x >= 1.6 then
+			u.busy = false
+		end
+	end
 	if u.stun > 0 then
 		at *= CFrame.Angles(0, 0, rad(7 * sin(u.phase * 9)))
 		hit = 0
@@ -405,19 +493,19 @@ local function poseUnit(u: any, at: CFrame, dt: number)
 	local t: any, move = nil, def.Move
 	at *= CF(0, 0.03 * s, 0)
 	if move == "throw" then
-		t = { ArmR = CFrame.Angles(rad(14 + 100 * hit), 0, 0), Head = CFrame.Angles(rad(3 * s - 6 * hit), rad(6 * sin(u.phase * 0.7)), 0) }
-		at *= CFrame.Angles(rad(-7 * hit), 0, 0)
+		t = { ArmR = CFrame.Angles(rad(14 + 120 * hit), 0, rad(-14 * hit)), Head = CFrame.Angles(rad(3 * s - 10 * hit), rad(6 * sin(u.phase * 0.7) + 8 * hit), 0) }
+		at *= CF(0, 0.12 * math.abs(hit), -0.55 * hit) * CFrame.Angles(rad(-13 * hit), rad(14 * hit), 0)
 	elseif move == "nod" then
 		t = { Head = CFrame.Angles(rad(2 * s + 26 * hit), 0, 0) }
-		at *= CF(0, 0, 0.25 * hit)
+		at *= CF(0, 0.2 * math.abs(hit), 0.55 * hit) * CFrame.Angles(rad(9 * hit), 0, 0)
 	elseif move == "crow" then
 		t = { Head = CFrame.Angles(rad(3 * s + 30 * hit), 0, 0), ArmL = CFrame.Angles(0, 0, rad(-5 - 75 * hit)), ArmR = CFrame.Angles(0, 0, rad(5 + 75 * hit)) }
-		at *= CF(0, 0.35 * hit, 0) * CFrame.Angles(rad(8 * hit), 0, 0)
+		at *= CF(0, 0.75 * hit, 0) * CFrame.Angles(rad(14 * hit), 0, 0)
 	else
 		local side = if (u.count or 0) % 2 == 0 then 1 else -1
 		local h = CFrame.Angles(rad(3 * s - 10 * hit), rad(9 * sin(u.phase * 0.9)), 0)
 		t = { Head = h, Glow = h, ArmL = CFrame.Angles(rad(8 + (if side == 1 then 95 else 15) * hit), 0, 0), ArmR = CFrame.Angles(rad(8 + (if side == 1 then 15 else 95) * hit), 0, 0) }
-		at *= CF(0, 0, -0.9 * hit) * CFrame.Angles(rad(-14 * hit), 0, 0)
+		at *= CF(0, 0.5 * math.max(0, hit), -1.7 * hit) * CFrame.Angles(rad(-20 * hit), rad(side * 16 * hit), 0)
 	end
 	pose(u.b, at, t)
 	tint(u.b, if u.stun > 0 then rgb(150, 150, 200) else WHITE)
@@ -487,12 +575,27 @@ local function sync(c: Instance)
 		u.pos = pos
 		clearLamps()
 		if old then
-			ring(pos + V3(0, 0.2, 0), 0.6, 3, 0.45, Art.Levels[level], 0)
-			puff(pos + V3(0, 1.6, 0), Art.Levels[level], 12, 0.7)
+			local c = Art.Levels[level] -- higher levels celebrate bigger
+			ring(pos + V3(0, 0.2, 0), 0.6, 3 + level, 0.5, c, 0)
+			FX.emit("glow", pos + V3(0, 1.8, 0), c, 1, 1.2 + level * 0.3)
+			FX.emit("star", pos + V3(0, 2.4, 0), c, 1, 0.9 + level * 0.3)
+			FX.emit("rise", pos + V3(0, 0.6, 0), c, 5 + level * 3, 1.1)
+			FX.light(pos + V3(0, 2, 0), c, 14, 3, 0.4)
 			Art.sound("upgrade", 0.45, ({ 1, 1, 4 / 3, 3 / 2 })[level]) -- A, D, E: in tune with the music
 		else
 			puff(pos + V3(0, 0.3, 0), rgb(226, 190, 130), 12, 1)
+			FX.after(0.24, function() -- when it touches down
+				ring(pos + V3(0, 0.2, 0), 0.8, 4, 0.35, rgb(255, 236, 196), 0.1)
+				FX.emit("chip", pos + V3(0, 0.4, 0), rgb(196, 146, 84), 5, 0.7)
+			end)
 			Art.sound("place", 0.6)
+		end
+		if level >= 3 then -- the best levels keep a glint of their own
+			local m = Instance.new("ParticleEmitter")
+			m.Texture, m.Color, m.LightEmission, m.LightInfluence = "rbxassetid://127976924869071", ColorSequence.new(Art.Levels[level]:Lerp(WHITE, 0.4)), 1, 0
+			m.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, if level == 4 then 0.9 else 0.6), NumberSequenceKeypoint.new(1, 0) })
+			m.Rate, m.Lifetime, m.Speed, m.EmissionDirection = if level == 4 then 4 else 2, NumberRange.new(0.9, 1.4), NumberRange.new(1.2, 2.6), Enum.NormalId.Top
+			m.Parent = u.base
 		end
 	end
 	u.owner, u.spent, u.star = c:GetAttribute("owner"), c:GetAttribute("spent"), c:GetAttribute("star")
@@ -525,7 +628,32 @@ function World.shoot(uid: number, eid: number)
 	end
 	local def = u.def
 	local at, goal = u.pos, e.pos or Cfg.pointAt(e.shown)
-	u.shot, u.count = 0, (u.count or 0) + 1
+	u.shot, u.count, u.busy = 0, (u.count or 0) + 1, true
+	local big, tone, reach = ({ 1, 1.12, 1.28, 1.5 })[u.level], def.Tone, Cfg.Units[u.kind].Range[u.level]
+	local up = V3(0, e.tall, 0)
+	local function land(q: any, g: Vector3, size: number, light: boolean?) -- what every hit shows, on top of the unit's own
+		q.hit = 0
+		FX.emit("glow", g, tone, 1, (if light then 0.42 else 0.7) * size)
+		FX.emit("spark", g, tone, if light then 3 else 6, size)
+		if q.rig and size > 1.2 then
+			FX.flash(q.rig.model)
+		end
+	end
+	local function everyone(f: (any, Vector3, number) -> ()) -- the nearest few in reach, one after the other as the wave arrives
+		local n = 0
+		for _, q in World.enemies do
+			if q.pos and n < 7 then
+				local far = (q.pos - at).Magnitude
+				if far <= reach then
+					n += 1
+					q.by, q.due = at, os.clock() + far / 110
+					FX.after(far / 110, function()
+						f(q, q.pos + V3(0, q.tall, 0), far)
+					end)
+				end
+			end
+		end
+	end
 	if (goal - at).Magnitude > 0.1 then
 		u.want = math.atan2(at.X - goal.X, at.Z - goal.Z)
 	end
@@ -533,39 +661,102 @@ function World.shoot(uid: number, eid: number)
 	local high = def.High * def.Size
 	if def.Shot then
 		local p = take(def.Shot, def.ShotSize)
-		local start = at + V3(0, high * 0.55, 0)
+		local toward = if (goal - at).Magnitude > 0.1 then (goal - at).Unit else V3(0, 0, -1)
+		local start = at + V3(0, high * 0.55, 0) + toward * 1.1
 		local fly = math.clamp((goal - at).Magnitude / 52, 0.12, 0.28) * (if def.Arc then 1.9 else 1)
+		local heavy = u.kind == "Yaga"
+		p.Size *= 1 + (big - 1) * 0.8
+		e.by, e.due = at, os.clock() + fly
+		FX.emit("glow", start, tone, 1, 0.6 * big)
+		FX.emit("star", start, tone, 1, 0.55 + 0.12 * big)
+		if heavy then
+			FX.emit("snow", start, WHITE, 4, 0.8)
+			FX.light(start, tone, 8, 1.5, 0.15)
+		end
+		local shown = 0
 		table.insert(fx, { t = 0, step = function(t: number)
 			local a = t / fly
-			local g = (if e.pos then e.pos else goal) + V3(0, 0.9, 0)
+			local g = (if e.pos then e.pos else goal) + up
 			if a >= 1 then
+				FX.tail(p)
 				giveBack(def.Shot, p)
-				puff(g, if def.Ring then def.Ring else rgb(255, 240, 214), 6, 0.8)
 				Art.sound(def.Hit, 0.2, 0.9 + math.random() * 0.2)
-				if def.Ring then
-					ring(V3(g.X, ROAD + 0.15, g.Z), 0.4, Cfg.Units[u.kind].Splash, 0.3, def.Ring, 0.25)
+				local floor = V3(g.X, 0.12, g.Z)
+				land(e, g, if heavy then 1.3 * big else big)
+				if u.kind == "Llanero" then
+					FX.emit("star", g, tone, 1, 0.7 * big)
+					FX.emit("chip", g, rgb(168, 158, 170), 3, 0.7)
+				elseif u.kind == "Abuela" then
+					FX.emit("star", g, tone, 1, 1.35 * big)
+					FX.emit("splat", g, tone, 1, 0.6 * big)
+					FX.shake(0.05)
+				elseif u.kind == "Capybara" then
+					FX.emit("splat", g, tone, 1, 1.1 * big)
+					FX.emit("drop", g, tone, 9, big)
+					FX.ground("splat", floor, 1, 3.4 * big, 0.14, tone, 0.12, 1.3)
+					ring(floor, 0.6, Cfg.Units[u.kind].Splash, 0.32, tone, 0.2)
+				elseif heavy then -- the pestle comes down: ground breaks, snow flies
+					FX.emit("star", g, tone, 1, 1.3 * big)
+					FX.emit("smoke", floor, rgb(206, 226, 255), 3, big)
+					FX.emit("snow", floor + V3(0, 0.6, 0), WHITE, 7, big)
+					FX.emit("chip", floor + V3(0, 0.4, 0), rgb(120, 92, 86), 6, 1.1)
+					FX.ground("crack", floor, 1.4, 3.6 * big, 0.08, rgb(34, 20, 30), 0.15, 1.4)
+					ring(floor + V3(0, 0.06, 0), 1, Cfg.Units[u.kind].Splash, 0.34, tone, 0)
+					FX.light(g, tone, 11, 1.8, 0.22)
+					FX.shake(0.2)
 				end
 				return false
+			end
+			shown += 1
+			if shown == 2 then
+				FX.tail(p, tone, def.Tail)
 			end
 			put(p, CFrame.lookAt(start:Lerp(g, a) + V3(0, (def.Arc or 0.3) * 4 * a * (1 - a), 0), g) * CFrame.Angles(if def.Spin then t * 34 else 0, 0, 0))
 			return true
 		end })
-	elseif def.Ring then
-		ring(at + V3(0, 0.25, 0), 0.8, Cfg.Units[u.kind].Range[u.level], 0.42, def.Ring, 0.35)
-	else -- claws: a red slash on the enemy
+	elseif u.kind == "Gallo" then -- a crow you can see: gold sound, feathers, a glint on everyone it reaches
+		local beak = at + V3(0, high * 0.8, 0)
+		FX.emit("star", beak, tone, 1, 1.2 * big)
+		FX.emit("glow", beak, tone, 1, 1.1 * big)
+		FX.emit("feather", beak, rgb(236, 70, 40), 3, big)
+		FX.emit("feather", beak, rgb(30, 178, 178), 2, big)
+		FX.ground("sound", at + V3(0, 0.25, 0), 0.6, reach * 0.55, 0.26, tone, 0.3)
+		everyone(function(q, g)
+			FX.bolt(beak, g, tone, 1.3 * big)
+			FX.ground("sound", V3(g.X, 0.2, g.Z), 0.4, 1.5 * big, 0.24, tone, 0)
+			land(q, g, 0.9 * big, true)
+			FX.emit("star", g, tone, 1, 0.4 * big)
+		end)
+	elseif u.kind == "Silbon" then -- the whistle: notes and wind roll out, everyone in it is shaken
+		local mouth = at + V3(0, high * 0.82, 0)
+		FX.emit("star", mouth, tone, 1, 0.75 * big)
+		FX.emit("glow", mouth, tone, 1, 0.7 * big)
+		FX.emit("note", mouth, tone:Lerp(WHITE, 0.45), 3, 0.9 * big)
+		FX.light(mouth, tone, 12, 1.2, 0.25)
+		FX.ground("sound", at + V3(0, 0.25, 0), 0.6, reach * 0.5, 0.26, tone, 0.35)
+		everyone(function(q, g)
+			FX.bolt(mouth, g, tone, 1.6 * big)
+			FX.ground("sound", V3(g.X, 0.2, g.Z), 0.4, 1.6 * big, 0.24, tone, 0)
+			FX.emit("star", g, tone, 1, 0.6 * big)
+			land(q, g, big, true)
+			FX.emit("note", g, WHITE, 1, 0.55)
+		end)
+	else -- claws: he is there in a red blink and tears
 		local tail = take("Pebble", 1)
-		tail.Material, tail.Color = Enum.Material.Neon, def.Streak
+		tail.Material, tail.Color = Enum.Material.Neon, tone
 		local start = at + V3(0, high * 0.45, 0)
+		e.by, e.due = at, os.clock() + 0.09
 		table.insert(fx, { t = 0, step = function(t: number)
-			local a = t / 0.12
-			local g = (e.pos or goal) + V3(0, 0.9, 0)
+			local a = t / 0.09
+			local g = (e.pos or goal) + up
 			if a >= 1 then
 				giveBack("Pebble", tail)
 				tail.Material, tail.Color = Enum.Material.SmoothPlastic, WHITE
-				puff(g, def.Streak, 4, 0.5)
+				land(e, g, big)
+				FX.emit("claw", g, tone, 1, big)
 				return false
 			end
-			tail.Size = V3(0.16, 0.16, math.max(0.3, (g - start).Magnitude * 0.45))
+			tail.Size = V3(0.22, 0.22, math.max(0.3, (g - start).Magnitude * 0.6))
 			put(tail, CFrame.lookAt(start:Lerp(g, a), g))
 			return true
 		end })
@@ -648,8 +839,15 @@ function World.whistle()
 	if e and e.pos then
 		e.call = 1.6
 		for i = 0, 2 do
-			task.delay(i * 0.18, ring, e.pos + V3(0, 0.3, 0), 1, Cfg.Whistle.Range, 0.7, rgb(190, 130, 255), 0.1)
+			task.delay(i * 0.18, ring, e.pos + V3(0, 0.3, 0), 1, Cfg.Whistle.Range, 0.7, rgb(190, 130, 255), 0.05)
 		end
+		local mouth = e.pos + V3(0, e.tall * 2, 0)
+		FX.emit("star", mouth, rgb(190, 130, 255), 1, 2.6)
+		FX.emit("glow", mouth, rgb(190, 130, 255), 1, 2.4)
+		FX.emit("note", mouth, rgb(214, 176, 255), 12, 1.6)
+		FX.ground("gust", e.pos + V3(0, 0.4, 0), 3, Cfg.Whistle.Range, 0.7, rgb(214, 176, 255), 0.25)
+		FX.light(mouth, rgb(190, 130, 255), 26, 2.2, 0.5)
+		FX.shake(0.4)
 		for _, u in World.units do
 			if (u.pos - e.pos).Magnitude <= Cfg.Whistle.Range then
 				u.stun = Cfg.Whistle.Stun
@@ -665,8 +863,13 @@ function World.hop()
 		Art.sound("jump", 0.6)
 		task.delay((Cfg.Hop.Crouch + Cfg.Hop.Air) / speed, function() -- down it comes
 			if e.pos and not e.falling then
-				ring(e.pos + V3(0, 0.3, 0), 1, 7, 0.5, rgb(225, 240, 255), 0.1)
+				ring(e.pos + V3(0, 0.6, 0), 1, 14, 0.5, rgb(225, 240, 255), 0)
 				puff(e.pos + V3(0, 0.4, 0), rgb(240, 246, 255), 26, 2.4)
+				FX.ground("crack", V3(e.pos.X, 0.12, e.pos.Z), 3, 8, 0.1, rgb(34, 20, 30), 0.1, 2)
+				FX.emit("chip", e.pos + V3(0, 0.6, 0), rgb(120, 92, 86), 16, 1.6)
+				FX.emit("snow", e.pos + V3(0, 1, 0), WHITE, 18, 1.6)
+				FX.light(e.pos + V3(0, 3, 0), rgb(190, 220, 255), 20, 2, 0.35)
+				FX.shake(0.7)
 				Art.sound("stomp", 0.7)
 			end
 		end)
@@ -687,12 +890,22 @@ function World.fall()
 	if e then
 		e.falling = true
 		if e.at then
-			puff(e.at.Position + V3(0, 0.55 * e.m.High * S, 0), WHITE, 22, 2.4)
+			local mid = e.at.Position + V3(0, 0.55 * e.m.High * S, 0)
+			puff(mid, rgb(255, 232, 190), 12, 1.8)
+			FX.emit("glow", mid, rgb(255, 224, 150), 1, 1.8)
+			FX.emit("star", mid, rgb(255, 214, 120), 1, 2.6)
+			FX.emit("spark", mid, rgb(255, 200, 100), 26, 2)
+			FX.emit("chip", mid, rgb(214, 166, 112), 12, 1.6)
+			FX.ground("sound", V3(mid.X, 0.25, mid.Z), 1.5, 13, 0.5, rgb(255, 206, 110), 0.1)
+			FX.light(mid, rgb(255, 210, 130), 18, 2.2, 0.35)
+			FX.flash(e.m and e.rig.model)
+			FX.shake(0.7)
 		end
 	end
 end
 function World.step(dt: number)
 	local now = os.clock()
+	FX.step(dt)
 	for _, e in World.enemies do
 		stepEnemy(e, dt, now)
 	end

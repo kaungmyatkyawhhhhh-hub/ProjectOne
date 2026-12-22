@@ -79,7 +79,7 @@ end
 function Save.pack(p: Instance, Cfg: any): any
 	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {} } :: any
 	for _, l in Cfg.LegendOrder do
-		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l) }
+		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l), hard = p:GetAttribute("H_" .. l) }
 	end
 	for _, k in Cfg.UnitOrder do
 		d.units[k] = p:GetAttribute("U_" .. k)
@@ -117,6 +117,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 		local one = if type(legends[l]) == "table" then legends[l] else {}
 		p:SetAttribute("W_" .. l, whole(one.wins, 0))
 		p:SetAttribute("M_" .. l, whole(one.miss, 0))
+		p:SetAttribute("H_" .. l, whole(one.hard, 0)) -- wins on hard
 	end
 	p:SetAttribute("Gold", whole(d.gold, Cfg.StartGold)) -- last: Gold being there means the player is ready
 end

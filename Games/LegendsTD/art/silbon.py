@@ -11,6 +11,10 @@ def mat(n,c,emit=0):
     m.diffuse_color=c; return m
 M={k:mat(k,*v) for k,v in dict(straw=((206,164,92),),straw2=((158,112,58),),band=((168,38,44),),skin=((186,192,170),),skin2=((128,140,122),),dark=((26,18,24),),eye=((255,150,20),4),
  shirt=((236,222,190),),shirt2=((196,172,132),),pants=((62,66,96),),patch=((120,70,60),),patch2=((74,112,104),),sack=((156,110,66),),sack2=((112,74,44),),rope=((226,194,130),),lip=((112,104,92),),brass=((206,160,70),),stitch=((70,46,36),),nail=((92,84,70),),shirt3=((150,124,92),)).items()}
+# LOOK=gala: the hard El Silbon in his feast clothes, the white suit of the plains (liqui liqui), with a gold hat. Same shapes, other colours
+if os.environ.get("LOOK")=="gala":
+    for k,c in dict(straw=(255,198,44),straw2=(214,140,20),band=(150,24,44),shirt=(250,246,236),shirt2=(238,190,60),shirt3=(226,216,200),pants=(238,232,220),patch=(238,190,60),patch2=(238,190,60),
+     sack=(142,28,46),sack2=(240,186,52),rope=(248,204,84),stitch=(214,150,40),brass=(255,236,150),eye=(90,235,255)).items(): M[k].diffuse_color=[pow(v/255,2.2) for v in c]+[1]
 def obj(n,bm,ms,smooth=True):
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
     me=bpy.data.meshes.new(n); bm.to_mesh(me); bm.free()

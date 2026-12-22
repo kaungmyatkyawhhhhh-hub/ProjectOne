@@ -112,8 +112,13 @@ C.Legends = {
 		Hop = false,
 		Bag = { At = { 0.66, 0.33 }, Count = 8, Kind = "Sack", Say = "His bag opens!" }, -- at these HP shares more climb out
 		OmenWaves = { [3] = "You hear a loud whistle. He is still far away...", [6] = "The whistle is quieter. He is getting close!" },
+		-- the hard side of a legend: laid over all this. Tough = HP of every enemy. Throw = he throws his hat on the unit you paid most for (our rule, not the tale)
+		HardSide = {
+			Sub = "In his feast clothes", Tough = 1.5, WinGold = 150, DropChance = 0.5, MissStep = 2,
+			Throw = { First = 9, Every = 13, Time = 8, Say = "His hat covers your best unit. Tap it off!" },
+		},
 		Look = {
-			Light = { ClockTime = 17.62, GeographicLatitude = 20, Brightness = 2.9, ExposureCompensation = 0.34, Ambient = Color3.new(0.45, 0.38, 0.48), OutdoorAmbient = Color3.new(0.66, 0.55, 0.65), ColorShift_Top = rgb(120, 70, 30) },
+			Light = { ClockTime = 17.62, GeographicLatitude = 20, Brightness = 3.2, ExposureCompensation = 0.42, Ambient = Color3.new(0.45, 0.4, 0.48), OutdoorAmbient = Color3.new(0.8, 0.74, 0.78), ColorShift_Top = rgb(120, 70, 30) },
 			Atmosphere = { Density = 0.27, Offset = 0.75, Color = rgb(255, 190, 150), Decay = rgb(210, 96, 92), Glare = 0.4, Haze = 1.6 },
 			Grade = { Saturation = 0.12, Contrast = 0.12, TintColor = rgb(255, 244, 234) },
 			Bloom = { Intensity = 0.3, Threshold = 1.7 },
@@ -192,11 +197,11 @@ end
 -- HOME. Where the legends stand, seen from the spawn point, in LegendOrder. Every map keeps this ground free.
 C.HomeSpots = { V3(-6.4, 0, -2.5), V3(6.4, 0, -2.5) }
 -- what the star bar says. miss = wins without a copy since the last one
-function C.nextStar(stars: number, miss: number): string
+function C.nextStar(stars: number, miss: number, step: number?): string
 	if stars >= C.MaxStars then
 		return `All {C.MaxStars} stars! A copy is now {C.CopyGold} gold.`
 	end
-	local left = math.max(1, C.DropSure - miss)
+	local left = math.max(1, math.ceil((C.DropSure - miss) / (step or 1)))
 	return `{if stars == 0 then "Yours" else "Next star"} for sure {if left == 1 then "with your next win!" else `in {left} wins.`}`
 end
 -- what a statue says. get = the player's attributes by name
@@ -207,12 +212,19 @@ function C.statueLine(name: string, get: (string) -> any): string
 	end
 	return if (get("W_" .. name) or 0) == 0 then l.Own else C.nextStar(0, get("M_" .. name) or 0)
 end
-function C.use(name: string)
+function C.hardOpen(name: string, get: (string) -> any): boolean
+	return C.Legends[name].HardSide ~= nil and (get("W_" .. name) or 0) > 0
+end
+local usual = { Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance }
+function C.use(name: string, hard: boolean?)
 	local l = C.Legends[name]
 	C.Legend = name
-	for k, v in l do
-		C[k] = v
+	for _, side in { usual, l, hard and l.HardSide or {} } do
+		for k, v in side do
+			C[k] = v
+		end
 	end
+	C.Hard = hard == true and l.HardSide ~= nil
 	segs, total = {}, 0
 	for i = 1, #l.Path - 1 do
 		local a, b = l.Path[i], l.Path[i + 1]

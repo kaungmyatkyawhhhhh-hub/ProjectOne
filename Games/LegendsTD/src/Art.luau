@@ -26,6 +26,10 @@ Art.Enemies = {
 	Hat = { Dust = rgb(240, 208, 130), Size = 0.46, Foot = V3(0.42, 0.78, 0), FootSize = 0.95, Stride = 2.6, High = 4.4, Hop = 0.55, Joints = {} },
 	Big = { Dust = rgb(214, 166, 112), Heavy = true, Arms = "swing", Size = 0.5, Foot = V3(0.95, 1.2, 0), FootSize = 1.55, Stride = 2.6, High = 7.2, Joints = { ArmL = V3(-1.8, 3.9, 0), ArmR = V3(1.8, 3.9, 0) } },
 } :: any
+-- the colour of each unit's attack, and how wide the tail behind its shot is
+for k, c in { Llanero = rgb(255, 214, 110), Abuela = rgb(255, 120, 170), Capybara = rgb(255, 150, 40), Gallo = rgb(255, 196, 60), Chupacabra = rgb(255, 58, 58), Silbon = rgb(176, 96, 255), Yaga = rgb(110, 190, 255) } do
+	Art.Units[k].Tone, Art.Units[k].Tail = c, ({ Llanero = 0.75, Abuela = 0.9, Capybara = 0.9, Yaga = 2 } :: any)[k]
+end
 -- how big they stand at home, how wide their stone is, what you hear when you tap them
 Art.Home = {
 	Silbon = { Size = 0.57, Stone = 1.3, Whistle = true },

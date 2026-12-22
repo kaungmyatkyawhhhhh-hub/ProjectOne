@@ -75,6 +75,13 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 		return true, nil
 	end
 	local u = type(a) == "number" and self.units[a]
+	if what == "Unhat" then -- anyone may help
+		if not u or not u.hat then
+			return false, nil
+		end
+		self:_unhat(u)
+		return true, nil
+	end
 	if not u or u.owner ~= id then
 		return false, nil
 	end
@@ -98,15 +105,21 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 	return true, nil
 end
 
+function Sim._unhat(self: any, u: any)
+	u.hat = nil
+	self.version += 1
+	self:_fx({ t = "unhat", id = u.id })
+end
 function Sim._spawn(self: any, kind: string, dist: number?)
 	local cfg = self.cfg
 	local def = cfg.Enemies[kind]
-	local hp = def.HP * (if kind == "Boss" then 1 else cfg.HPGrowth ^ (self.wave - 1)) * (1 + cfg.CoopHP * (self:count() - 1))
+	local hp = def.HP * cfg.Tough * (if kind == "Boss" then 1 else cfg.HPGrowth ^ (self.wave - 1)) * (1 + cfg.CoopHP * (self:count() - 1))
 	local e = { id = self.nextId, kind = kind, k = table.find(cfg.KindOrder, kind), hp = hp, max = hp, dist = dist or 0, slow = 0, slowTill = 0 }
 	self.nextId = self.nextId % 65000 + 1
 	table.insert(self.enemies, e)
 	if kind == "Boss" then
 		self.boss, self.bags, self.powerAt = e, 0, self.clock + (cfg.Whistle or cfg.Hop).First
+		self.hatAt = self.clock + (if cfg.Throw then cfg.Throw.First else 0)
 		self:_fx({ t = "boss" })
 	end
 end
@@ -158,7 +171,7 @@ function Sim._hit(self: any, e: any, dmg: number, slow: number?)
 end
 function Sim._fire(self: any, u: any, dt: number)
 	u.cool -= dt
-	if u.cool > 0 or u.stun > self.clock then
+	if u.cool > 0 or u.stun > self.clock or u.hat then
 		return
 	end
 	local cfg = self.cfg
@@ -218,11 +231,28 @@ function Sim.step(self: any, dt: number)
 		e.pos = cfg.pointAt(e.dist)
 	end
 	self.most = math.max(self.most, #self.enemies)
+	local boss = self.boss
 	for _, u in self.units do
+		if u.hat and (u.hat <= self.clock or not boss) then
+			self:_unhat(u)
+		end
 		self:_fire(u, dt)
 	end
-	local boss = self.boss
 	if boss and boss.hp > 0 then
+		if cfg.Throw and self.clock >= self.hatAt then
+			self.hatAt = self.clock + cfg.Throw.Every
+			local best = nil
+			for _, u in self.units do
+				if not best or u.spent > best.spent or (u.spent == best.spent and u.id < best.id) then
+					best = u
+				end
+			end
+			if best then
+				best.hat = self.clock + cfg.Throw.Time
+				self.version += 1
+				self:_fx({ t = "hat", id = best.id })
+			end
+		end
 		if cfg.Hop and self.clock >= self.powerAt then
 			self.powerAt = self.clock + cfg.Hop.Every
 			if boss.dist + cfg.Hop.Far * 2 < cfg.PathLength then -- never jumps into the base

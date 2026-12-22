@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-23: roblox-vfx-reveal 4h - tower defense fight effects: the punch on the enemy, three parts of a hit, light limits, judge every fix round.
 - 2026-12-23: roblox-3d-model-from-sheet, bodies part 11: judge in game light first, stronger soft shade, shin covers the stock foot's top, test rigs dressed like the live game.
 - 2026-12-23: roblox-icon-thumbnail - home page test with home_shelf.py, ten ideas first, one blind judge per page (nebula.blx study). Plugin copy needs a re-upload.
 - 2026-12-23: roblox-3d-model-from-sheet - gate script model_gate.py on the exported file. Plugin copy needs a re-upload.

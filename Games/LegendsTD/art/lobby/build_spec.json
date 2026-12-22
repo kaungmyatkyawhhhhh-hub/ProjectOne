@@ -1,0 +1,6 @@
+{"what":"The Hall of Legends: the walk-around lobby, seen on sheet/lobby_sheet_concept.png and lobby_sheet_parts.png","units":"studs, a player is 5 to 6.5 tall, walks 24 a second",
+ "hall":{"radius":47,"columns":12,"bays":12,"wall_height":28.5,"skylight_radius":12,"skylight_height":41},
+ "layout_degrees_from_north_clockwise":{"HardGate":0,"Hut":30,"YagaGate":60,"TeamStage":96,"entrance_and_spawn":180,"Chest":-108,"Silbon":-84,"SilbonGate":-60,"GoldenSilbon":-30},
+ "walk_seconds_from_spawn":{"SilbonGate":2.6,"YagaGate":2.6,"HardGate":2.7},
+ "heights":{"PlainsGate":24,"HardGate":32,"SnowGate":26,"Column":28,"floor_steps":1.1},
+ "triangles_max":{"gates":34000,"hall":26000,"props":16000}}

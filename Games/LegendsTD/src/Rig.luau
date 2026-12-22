@@ -25,8 +25,8 @@ function Rig.new(template: Model, size: number?): any
 	end
 	return { model = model, rest = rest, parts = parts, s = s }
 end
-function Rig.make(size: number): any
-	return Rig.new((script.Parent :: any).Models.Silbon, size)
+function Rig.make(size: number, gala: boolean?): any -- gala = his feast clothes from the hard fight
+	return Rig.new((script.Parent :: any).Models[if gala then "SilbonGala" else "Silbon"], size)
 end
 -- pose in degrees: bow (forward), nod (head forward), turn (head sideways), legL/legR (forward), armL (forward), sway
 function Rig.pose(r: any, root: CFrame, p: any)
