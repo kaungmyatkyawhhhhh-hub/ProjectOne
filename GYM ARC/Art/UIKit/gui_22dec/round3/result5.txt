@@ -1,0 +1,13 @@
+30 valid votes {'8-10': 18, '11-13': 7, '14-18': 5}
+              1M kids (90% range)     sim 8-10 11-13 14-18 | real first votes 8-10 11-13 14-18 | avg rank | surely 1st
+ours_real      48.9% (39-60%)            41%   50%   79%  |              33%    43%    80% |   1.7   | 94%
+gymleague      29.0% (18-41%)            35%   27%    8%  |              39%    43%    20% |   2.2   | 6%
+powerlifters   17.7% (11-26%)            20%   18%    9%  |              28%    14%     0% |   2.5   | 0%
+winterarc       2.9% (1-4%)               3%    3%    2%  |               0%     0%     0% |   4.1   | 0%
+silvers         1.5% (0-3%)               1%    2%    1%  |               0%     0%     0% |   4.5   | 0%
+
+head to head: how often a real judge put ours_real above each rival
+  vs gymleague     8-10:   50%   11-13:   57%   14-18:   80%   all:   57%
+  vs powerlifters  8-10:   61%   11-13:   71%   14-18:  100%   all:   70%
+  vs silvers       8-10:  100%   11-13:  100%   14-18:  100%   all:  100%
+  vs winterarc     8-10:  100%   11-13:  100%   14-18:  100%   all:  100%

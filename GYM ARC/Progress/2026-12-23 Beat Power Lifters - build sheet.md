@@ -12,12 +12,27 @@ Owner, 23 Dec: "we need to make it like powerlifters", then **"we need to be bet
 **Ours looked cheap or confusing:** Ned pressed against the camera; labels on top of each other; coach + growth box + insult + signs + arrow all at once; "Go lift that bar" (which bar?), "0/3" of what; giant arrow like a free model.
 **Both want what neither has:** one lift that looks insanely heavy.
 
-## 1. Walking screen: the approved look E, more fun (shown to the owner, waiting for a yes)
-Tried and rejected on 23 Dec: a Power Lifters layout ("exact copy of powerlifters"); a barbell menu with a height ruler and a big leaning coach ("its so much worse", "our target audiences wont like that"). **Lesson: start from what the owner already approved and change little.**
-Picture: `2026-12-23 Approved look, more fun.jpg`, source `Art/UIKit/gui_22dec/fun/scene_e2.py`.
-- **Owner: "Way better but i want like 10 versions and i will choose".** Ten versions: `2026-12-23 Ten versions of the walking screen.jpg`, source `Art/UIKit/gui_22dec/ten/ten.py`. Build only the number he picks.
-- Everything stays where look E has it. Only: tiles in full colour; boosts behind a tap; "Next growth"; one goal pill at the top (muscle picture, place, reps); a path of light to a spotlight on the machine; coloured plates.
-- One goal at a time, no overlapping labels, boss bubbles within 10 studs only.
+## 1. Walking screen: "Three giants" (decided by the panel, 23 Dec)
+Owner: "run a simulation of like 1M of the target audiences and decide which of the 10 is the best", compare with the rivals, repeat until ours is best, "Be honest and never be biased", "mega swarm it". This replaces "build only the number he picks".
+Picture: `2026-12-23 Swarm winner beside the real game.jpg` (left). Source `Art/UIKit/gui_22dec/round3/r3.py`, version 3.
+
+| Test | Judges | Ours picked first, all | Ours first, ages 8-10 | Best rival, ages 8-10 |
+|---|---|---|---|---|
+| Round 2, Cartoon drawing | 8 | see `ten/round2_result.txt` | 1 of 4 | Gym League 3 of 4 (loss) |
+| Round 3, Three giants drawing against 4 rivals | 60 | 55 (92%) | 89% | Power Lifters 8% (win) |
+| Real screenshot v4700 against 4 rivals | 30 | 13 (43%) | 33% (6 of 18) | Gym League 39% (7 of 18, narrow loss) |
+
+**Read it honestly:** the judges are AI playing kids, not kids. The 1M simulated kids only spread those votes over the ages. The winner is a drawing; the rivals are real screenshots. v4700 is from before the lighting fix (v4719), the look E kit and the newest bodies, so the current build has not been tested.
+
+**Build (gui-modern), behind the switch:**
+- HUD of version 3: full-colour tiles Shop, Body, Auras, Gifts, More down the left; coins; one goal pill at the top (muscle picture, place, reps); "Next growth" card; a path of light to the machine.
+- Fix what the judges disliked in the winner: labels too close together (names never touch each other or the HUD), small text on phones, too much along the top. From the real shot: tiles covering the WEIGHTS sign, the red outline round the player, the UNTRAINED ring lying over the hall sign.
+
+**Something to chase (vfx-lead):** three display figures near the entrance wearing real skins (Inferno, Frostbite, Black Marble), each with a sign: skin name and how to get it. They are clearly displays: no made-up player names, no fake players. The figure must be the same skin the player gets.
+
+**Not decided:** most judges playing a kid who dislikes dark places chose a brighter rival. The owner chose the 15 Dec lighting, so nobody changes it without his yes.
+
+**Re-test before it goes on:** a real screenshot of the current build, 60 judges (`round3/kid_panel.js`, `swarm.py`). Pass: first overall and the most first picks among ages 8-10.
 
 ## 2. The insane lift (lifting): our "whoa"
 On a new record or a PR attempt, about 3 seconds, can be skipped after 1:

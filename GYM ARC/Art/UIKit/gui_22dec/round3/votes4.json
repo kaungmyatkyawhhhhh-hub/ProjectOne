@@ -1,0 +1,842 @@
+[
+{
+"sheet": "s0",
+"age": "8-10",
+"taste": "loves simulators and bigger numbers, barely reads",
+"rank": [
+"C",
+"A",
+"B",
+"E",
+"D"
+],
+"why": "Giant glowing lava and ice muscle guys! I wanna be that big. Big gold number, big colourful buttons, 89% almost grow!",
+"worst": "My guy is small and plain, big guys block the gym, and I can't see where to lift or what's fun to tap."
+},
+{
+"sheet": "s1",
+"age": "8-10",
+"taste": "loves pets, collecting and rare things",
+"rank": [
+"D",
+"E",
+"C",
+"B",
+"A"
+],
+"why": "Glowing lava, ice and gold bodies with named tiers look rare and collectable. Bright and big, and the growth bar shows what I get next.",
+"worst": "The cracked monsters look rough and blobby up close. Squat Rack panel and the crowd of text on top feel busy and small."
+},
+{
+"sheet": "s2",
+"age": "8-10",
+"taste": "wants to be the strongest on the server and hates looking babyish",
+"rank": [
+"D",
+"E",
+"B",
+"C",
+"A"
+],
+"why": "Huge glowing muscle bodies and rank names like Titan and Monster make me want to be them. The growth bar shows my next step.",
+"worst": "The lava-crack textures look cheap and fake, and the left icon column is cramped with small labels."
+},
+{
+"sheet": "s3",
+"age": "8-10",
+"taste": "never played a gym game and gives it 10 seconds",
+"rank": [
+"C",
+"B",
+"E",
+"A",
+"D"
+],
+"why": "Giant glowing lava, ice and gold muscle guys! I want to be one. Big colourful buttons are easy to see.",
+"worst": "My guy looks plain and boring next to them, and his back blocks the middle. The gym behind is dark and messy."
+},
+{
+"sheet": "s4",
+"age": "8-10",
+"taste": "plays with a best friend and wants something to show off",
+"rank": [
+"E",
+"D",
+"A",
+"C",
+"B"
+],
+"why": "Giant glowing lava and ice bodies with names and heights look like something to show off. The growth bar and big Play-worthy hype pull me in fastest.",
+"worst": "My own character looks plain and pale next to the glowing monsters. The tiny Squat Rack HUD and the crowded top-left icons are hard to read on a cracked phone."
+},
+{
+"sheet": "s5",
+"age": "8-10",
+"taste": "gets confused and leaves when a screen is messy",
+"rank": [
+"E",
+"D",
+"B",
+"A",
+"C"
+],
+"why": "Bright glowing characters with fire, ice and lava grab attention. Big labelled icons on the left and one clear \"Next growth\" meter show what to do.",
+"worst": "Top bar is crowded: Squat Rack box, growth meter and a dark ring all sit together. The three glowing bodies overlap labels and the lower-left icons are small."
+},
+{
+"sheet": "s6",
+"age": "8-10",
+"taste": "loves superheroes, fire and glowing powers",
+"rank": [
+"A",
+"E",
+"C",
+"D",
+"B"
+],
+"why": "Giant rock guys with fire, ice and gold sparks! They look like superheroes and I wanna turn into the lava one right now.",
+"worst": "My guy is tiny and plain with no powers, and the glowing guys have flat black tummies and boring boxy heads."
+},
+{
+"sheet": "s7",
+"age": "8-10",
+"taste": "gets scared or bored by dark places",
+"rank": [
+"B",
+"C",
+"E",
+"D",
+"A"
+],
+"why": "Bright warm gym, big coloured buttons with words, a friendly coach and one clear quest. Nothing dark, nothing scary, easy to start playing.",
+"worst": "The quest and player list text is tiny, and the stat buttons and right-side panel feel crowded. The brown floor and walls look plain and empty."
+},
+{
+"sheet": "s8",
+"age": "8-10",
+"taste": "football kid who loves winning and leaderboards",
+"rank": [
+"B",
+"E",
+"D",
+"A",
+"C"
+],
+"why": "Giant buff bodies named Titan and Monster, a growth bar, gold coins and fiery auras all scream that I can win big here.",
+"worst": "The left button column is cramped, and the lava-cracked bodies look rough and lumpy, with the centre player's stock hands and feet."
+},
+{
+"sheet": "s9",
+"age": "8-10",
+"taste": "loves simulators and bigger numbers, barely reads",
+"rank": [
+"C",
+"D",
+"B",
+"A",
+"E"
+],
+"why": "Giant glowing fire and ice muscle guys! Big yellow number, big shiny buttons, and I wanna be the orange one.",
+"worst": "My guy is small and plain with a weird hair block. Black round thing on top hides stuff. Gym is kinda dark grey."
+},
+{
+"sheet": "s10",
+"age": "8-10",
+"taste": "loves pets, collecting and rare things",
+"rank": [
+"C",
+"A",
+"E",
+"B",
+"D"
+],
+"why": "Glowing lava and electric rare bodies, a huge coin pile, and Auras and Gifts buttons promise collecting. Feels like I want to keep playing.",
+"worst": "My starter guy in front looks plain and blocky. The muscles look lumpy, and the small text is hard to read on my cracked screen."
+},
+{
+"sheet": "s11",
+"age": "8-10",
+"taste": "wants to be the strongest on the server and hates looking babyish",
+"rank": [
+"D",
+"A",
+"E",
+"C",
+"B"
+],
+"why": "D looks like the strongest place: huge muscled bodies, glowing lava and ice auras, bold icon buttons, and a growth bar. It screams I can get big fast.",
+"worst": "The lava and ice cracks look cheesy and fake, and my own character is pale, plain and blocky. The Beginner label under my name also feels babyish."
+},
+{
+"sheet": "s0",
+"age": "8-10",
+"taste": "never played a gym game and gives it 10 seconds",
+"rank": [
+"C",
+"A",
+"B",
+"E",
+"D"
+],
+"why": "Giant lava and ice muscle guys that glow! Big colourful buttons. I wanna be a huge fire guy like them.",
+"worst": "My guy is small and plain with weird hair. Big guys crowd everything, and I don't know where to walk."
+},
+{
+"sheet": "s1",
+"age": "8-10",
+"taste": "plays with a best friend and wants something to show off",
+"rank": [
+"D",
+"E",
+"B",
+"C",
+"A"
+],
+"why": "Glowing lava and ice auras on huge muscle characters look like something to show off. Next growth bar and a Squat Rack quest keep me playing.",
+"worst": "My own character in the middle looks plain and pale next to the glowing ones. The background is dim, and the small text and busy top bar are hard to read."
+},
+{
+"sheet": "s2",
+"age": "8-10",
+"taste": "gets confused and leaves when a screen is messy",
+"rank": [
+"D",
+"B",
+"E",
+"A",
+"C"
+],
+"why": "Big colourful icon buttons on the left, one clear bright character in the middle, and a single large growth bar. I can tell what to tap straight away.",
+"worst": "The Shop, Body and Auras icons are crowded together on the left edge, and the small Squat Rack text and the rivals' name tags clutter the top."
+},
+{
+"sheet": "s3",
+"age": "8-10",
+"taste": "loves superheroes, fire and glowing powers",
+"rank": [
+"C",
+"B",
+"E",
+"A",
+"D"
+],
+"why": "Giant fire rock guy, ice guy and sparkly gold guy! They look like superheroes and I wanna be the fire one.",
+"worst": "My guy is just plain with a weird brown block head, and the big buttons and boxes cover the cool stuff."
+},
+{
+"sheet": "s4",
+"age": "8-10",
+"taste": "gets scared or bored by dark places",
+"rank": [
+"D",
+"A",
+"E",
+"C",
+"B"
+],
+"why": "Bright sunny outdoor beach, colourful events, big muscly friend, and lots of fun things to tap. Nothing looks dark or spooky.",
+"worst": "Tiny crowded icons and small text on the top bar and side buttons. Hard to read on a cracked screen, and the buttons feel cluttered."
+},
+{
+"sheet": "s5",
+"age": "8-10",
+"taste": "football kid who loves winning and leaderboards",
+"rank": [
+"E",
+"D",
+"B",
+"A",
+"C"
+],
+"why": "Glowing lava, ice and black-aura giants with titles like Titan 6'6\" scream winning, and the names show who is biggest on the squat floor.",
+"worst": "Your own character looks small and plain in the middle, and the squat rack box and name tags crowd the top of the screen."
+},
+{
+"sheet": "s6",
+"age": "8-10",
+"taste": "loves simulators and bigger numbers, barely reads",
+"rank": [
+"A",
+"E",
+"C",
+"D",
+"B"
+],
+"why": "Giant lava, ice and gold muscle guys! Huge number 251,200, big colour buttons, and I wanna get that big too.",
+"worst": "My guy is tiny, plain and blocks the middle. Big guys look kinda same shape. No big \"tap here to lift\" thing."
+},
+{
+"sheet": "s7",
+"age": "8-10",
+"taste": "loves pets, collecting and rare things",
+"rank": [
+"E",
+"C",
+"B",
+"A",
+"D"
+],
+"why": "Glowing fire, ice and lava auras on big bodies look rare and shiny. Titan, Monster and Beast names make me want to collect them all.",
+"worst": "The starter character in front looks plain and cramped, and the big black circle in the middle looks like a glitch. The text is small."
+},
+{
+"sheet": "s8",
+"age": "8-10",
+"taste": "wants to be the strongest on the server and hates looking babyish",
+"rank": [
+"B",
+"E",
+"D",
+"C",
+"A"
+],
+"why": "Giant muscle bodies with glowing lava and ice auras look like the strongest guys on the server. The 89% growth bar makes me want to keep going.",
+"worst": "Left-side menu buttons are crowded and the HUD is busy. My own character in the middle looks small and plain next to the giant bodies."
+},
+{
+"sheet": "s9",
+"age": "8-10",
+"taste": "never played a gym game and gives it 10 seconds",
+"rank": [
+"C",
+"D",
+"B",
+"A",
+"E"
+],
+"why": "Giant glowing fire, ice and gold muscle guys! Big colourful buttons, shiny and fun. I wanna turn into the lava one.",
+"worst": "Big guys look like blocky black lumps, a bit scary. My person has weird flat hair and plain clothes. Gym behind is grey."
+},
+{
+"sheet": "s10",
+"age": "8-10",
+"taste": "plays with a best friend and wants something to show off",
+"rank": [
+"C",
+"A",
+"E",
+"B",
+"D"
+],
+"why": "Glowing lava and ice monsters look amazing to show a friend. Big muscles, a Next growth bar and clear Shop, Body and Auras buttons give me something to chase.",
+"worst": "My own avatar looks plain and blocky next to the glowing monsters. A big dark circle blocks the top middle, and the name tags are tiny and hard to read."
+},
+{
+"sheet": "s11",
+"age": "8-10",
+"taste": "gets confused and leaves when a screen is messy",
+"rank": [
+"D",
+"E",
+"C",
+"B",
+"A"
+],
+"why": "Big bright characters with huge name labels and large icon buttons down the left. I can tell what to press without reading tiny words.",
+"worst": "Top-right panels and the small icon column crowd together, and the small text on the cards is hard to read on a laptop."
+},
+{
+"sheet": "s0",
+"age": "8-10",
+"taste": "loves superheroes, fire and glowing powers",
+"rank": [
+"C",
+"A",
+"B",
+"E",
+"D"
+],
+"why": "Lava man, ice man and gold sparkly man! They glow like superheroes and I want to be the fire one right now.",
+"worst": "My guy is just a plain white shirt with no powers, and the glowing guys look like blocky rocks standing still."
+},
+{
+"sheet": "s1",
+"age": "8-10",
+"taste": "gets scared or bored by dark places",
+"rank": [
+"C",
+"E",
+"D",
+"B",
+"A"
+],
+"why": "Bright wooden gym with a friendly cartoon character, a clear quest arrow, and no dark corners. It feels safe and easy to start.",
+"worst": "Too many small buttons and panels crowd the sides, and the text is tiny. The quest and player list take up space and make it feel busy."
+},
+{
+"sheet": "s2",
+"age": "8-10",
+"taste": "football kid who loves winning and leaderboards",
+"rank": [
+"D",
+"E",
+"B",
+"A",
+"C"
+],
+"why": "Huge glowing muscle bodies, Titan and Monster names with heights, and a Next growth 89% bar. I want to grow bigger and beat them.",
+"worst": "My own character is hidden behind the crowd, and the bottom-left buttons and tiny text look cramped on a phone."
+},
+{
+"sheet": "s3",
+"age": "8-10",
+"taste": "loves simulators and bigger numbers, barely reads",
+"rank": [
+"C",
+"B",
+"E",
+"D",
+"A"
+],
+"why": "Giant glowing fire, ice and gold muscle guys! Big 89% bar and big coin number. I wanna be the orange one.",
+"worst": "My guy is tiny and plain, and his back blocks the middle. The gym behind is grey and messy."
+},
+{
+"sheet": "s4",
+"age": "8-10",
+"taste": "loves pets, collecting and rare things",
+"rank": [
+"E",
+"D",
+"A",
+"C",
+"B"
+],
+"why": "Glowing lava and ice bosses look rare and collectible, and the big bold Auras, Gifts and Shop buttons are easy to read on a cracked phone.",
+"worst": "The player figure looks plain and blocky, the bottom-left menu icons look blurry and cheap, and the labels crowd the edge of the screen."
+},
+{
+"sheet": "s5",
+"age": "8-10",
+"taste": "wants to be the strongest on the server and hates looking babyish",
+"rank": [
+"E",
+"A",
+"D",
+"C",
+"B"
+],
+"why": "E has huge glowing boss monsters with Titan and Monster ranks, so I can see how strong I could get. It looks like a real strongest-on-server fight, not a baby game.",
+"worst": "My own character is a small stock blocky body with a flat tan torso and no real muscles. The side icons look like a kids' app."
+},
+{
+"sheet": "s6",
+"age": "8-10",
+"taste": "never played a gym game and gives it 10 seconds",
+"rank": [
+"A",
+"E",
+"C",
+"D",
+"B"
+],
+"why": "Giant glowing lava and ice muscle guys! I wanna get big like that. Big colorful buttons, easy to see.",
+"worst": "My guy looks small and plain with weird brown block hair. Giants block the room, lots of words up top."
+},
+{
+"sheet": "s7",
+"age": "8-10",
+"taste": "plays with a best friend and wants something to show off",
+"rank": [
+"E",
+"C",
+"B",
+"D",
+"A"
+],
+"why": "E has glowing, colourful big muscle characters with ranks and names above them, so it looks the most like something to show off to my friend.",
+"worst": "The little kid character in front is hard to see, the big buttons on the left look cramped, and the text under the names is tiny on a phone."
+},
+{
+"sheet": "s8",
+"age": "8-10",
+"taste": "gets confused and leaves when a screen is messy",
+"rank": [
+"A",
+"B",
+"E",
+"C",
+"D"
+],
+"why": "Clear floor, one big character in the middle, one quest line, and big labelled buttons on the left. I can see what to tap and where to walk.",
+"worst": "The left button column and top-corner icons are small for big thumbs. The Players list and quest text in the corners add clutter, and the empty floor looks plain."
+},
+{
+"sheet": "s9",
+"age": "8-10",
+"taste": "loves superheroes, fire and glowing powers",
+"rank": [
+"C",
+"D",
+"B",
+"A",
+"E"
+],
+"why": "Giant glowing lava, ice and gold heroes! I wanna be the fire one right now and grow super big!",
+"worst": "My guy is just plain white shirt, no powers yet, and the big black circle and buttons cover the cool stuff."
+},
+{
+"sheet": "s10",
+"age": "8-10",
+"taste": "gets scared or bored by dark places",
+"rank": [
+"C",
+"A",
+"E",
+"D",
+"B"
+],
+"why": "C is bright white and full of glowing lava and ice monsters. Big characters and neon lights are exciting, and nothing in it feels dark or scary.",
+"worst": "The screen is crowded with menu buttons and tiny text. The Squat Rack panel and the big stacked badges block the view and look messy."
+},
+{
+"sheet": "s11",
+"age": "8-10",
+"taste": "football kid who loves winning and leaderboards",
+"rank": [
+"D",
+"E",
+"C",
+"B",
+"A"
+],
+"why": "Huge bright muscle bodies, names with ranks like Titan and Monster, and a Next growth bar at 89% make me want to win and grow.",
+"worst": "The orange and blue lava bodies look busy, and the text is small. The shop and menu buttons on the left crowd the screen."
+},
+{
+"sheet": "s0",
+"age": "11-13",
+"taste": "follows trends from YouTube shorts and cares if it looks cool",
+"rank": [
+"C",
+"A",
+"B",
+"E",
+"D"
+],
+"why": "Glowing lava, ice and gold muscle guys look SO cool, big colorful buttons, and I wanna grow into one like in Shorts.",
+"worst": "My guy looks plain and blocky with weird hair, and the big glowy people crowd everything so the gym is hard to see."
+},
+{
+"sheet": "s1",
+"age": "11-13",
+"taste": "switches games often and likes tidy screens",
+"rank": [
+"D",
+"C",
+"E",
+"A",
+"B"
+],
+"why": "Big bright characters with glowing auras, a clean row of big icon buttons on the left, and one clear growth bar. Easy to read at a glance.",
+"worst": "The characters' muscles look lumpy and blobby, and the squat rack card and top coin bar crowd the top of the screen."
+},
+{
+"sheet": "s2",
+"age": "11-13",
+"taste": "grinds one game for weeks and wants long goals",
+"rank": [
+"D",
+"B",
+"E",
+"A",
+"C"
+],
+"why": "Huge glowing Titan and Monster bodies, plus a \"Next growth 89%\" bar, show the next goal is close and the top is far off.",
+"worst": "My player in the middle looks plain and stock next to the huge glowing bodies. The lava-crack muscles look shiny and busy, and the left menu buttons crowd the screen."
+},
+{
+"sheet": "s3",
+"age": "11-13",
+"taste": "plays anime and RNG games, hunts rare auras",
+"rank": [
+"C",
+"B",
+"E",
+"A",
+"D"
+],
+"why": "Huge glowing lava, ice and gold guys! I want those auras. Big buttons, and it says 89% until I grow.",
+"worst": "The glowing guys look like the same rock body recoloured, my guy is plain, and the gym behind is grey and messy."
+},
+{
+"sheet": "s4",
+"age": "11-13",
+"taste": "plays with friends and wants events",
+"rank": [
+"D",
+"E",
+"A",
+"C",
+"B"
+],
+"why": "Bright sunny look, clear events everywhere: Blood Moon, Halloween, Spinner, Update 5. Big muscular characters and fun stuff to press right away.",
+"worst": "Tiny cramped text and crowded left-side icons; small labels and the Skip Tutorial bar are hard to read on a cracked screen."
+},
+{
+"sheet": "s5",
+"age": "11-13",
+"taste": "sporty, likes gyms and real strength",
+"rank": [
+"E",
+"A",
+"D",
+"C",
+"B"
+],
+"why": "Huge glowing lava, ice and electric muscle bodies with heights shown. Growth bar at 89% and a Squat Rack quest make me want the next rep.",
+"worst": "Your character in front looks plain and small next to the glowing monsters. The gym behind is dim and empty, and the side icons are tiny."
+},
+{
+"sheet": "s6",
+"age": "11-13",
+"taste": "notices copies of other games and dislikes them",
+"rank": [
+"A",
+"C",
+"E",
+"D",
+"B"
+],
+"why": "Glowing lava and ice muscle guys! Big colourful buttons, and it says 89% to next growth so I wanna see what I turn into.",
+"worst": "The big guys look like the same blocky body recoloured, lava one looks copied from a movie, and buttons look like every simulator."
+},
+{
+"sheet": "s7",
+"age": "11-13",
+"taste": "follows trends from YouTube shorts and cares if it looks cool",
+"rank": [
+"E",
+"C",
+"B",
+"A",
+"D"
+],
+"why": "Giant muscle characters with lava, ice and black crack auras look like the hype clips I watch on Shorts. Instantly cool, and I'd want to see what the auras do.",
+"worst": "My starter guy is plain and tiny next to the giants, and the gym behind them is dim and blurry. The menu buttons look basic."
+},
+{
+"sheet": "s8",
+"age": "11-13",
+"taste": "switches games often and likes tidy screens",
+"rank": [
+"B",
+"A",
+"E",
+"D",
+"C"
+],
+"why": "Big muscled characters, glowing lava and ice auras, and a clear growth bar make it look exciting at once. The screen still reads as one scene.",
+"worst": "The left button column sits right in the thumb zone and crowds the bodies, and the top strip stacks gold, squat rack, growth and names."
+},
+{
+"sheet": "s9",
+"age": "11-13",
+"taste": "grinds one game for weeks and wants long goals",
+"rank": [
+"C",
+"D",
+"B",
+"E",
+"A"
+],
+"why": "Huge glowing lava and ice guys I wanna become, plus next growth 89% and height ranks. Big goal right there.",
+"worst": "Giants look like the same blocky body recoloured, screen is crowded, and my guy's arms and legs look like plain tan blocks."
+},
+{
+"sheet": "s10",
+"age": "11-13",
+"taste": "plays anime and RNG games, hunts rare auras",
+"rank": [
+"C",
+"A",
+"E",
+"B",
+"D"
+],
+"why": "C has glowing lava and ice auras on huge characters, a shiny Shop, Auras and Gifts sidebar, and a gift badge. It looks like something to hunt.",
+"worst": "Too many numbers and labels: 89% growth, 251,200 coins, rank text. The shorts and plain pale skin look dull, and the floor is empty."
+},
+{
+"sheet": "s11",
+"age": "11-13",
+"taste": "plays with friends and wants events",
+"rank": [
+"D",
+"B",
+"E",
+"C",
+"A"
+],
+"why": "Glowing lava and ice auras, huge bodies, a growth bar and big buttons. Looks like the most exciting one to play with friends.",
+"worst": "Busy glowing rock auras clash with each other, the sidebar icons look plain, and the nearby dim crowd looks like filler."
+},
+{
+"sheet": "s0",
+"age": "11-13",
+"taste": "sporty, likes gyms and real strength",
+"rank": [
+"C",
+"A",
+"B",
+"E",
+"D"
+],
+"why": "Glowing lava and ice muscle guys look so cool, big easy buttons, and it says exactly what to do and how close I am to growing.",
+"worst": "The huge glowing guys crowd my screen and hide the gym. They look same-shaped and boyish, and I can't see real weights or girls."
+},
+{
+"sheet": "s1",
+"age": "11-13",
+"taste": "notices copies of other games and dislikes them",
+"rank": [
+"D",
+"B",
+"E",
+"A",
+"C"
+],
+"why": "D has big glowing lava and ice bodies, a bright shop menu and a growth bar. It looks like the most stuff happening and the biggest bodies to aim for.",
+"worst": "The muscle figures look blocky and stiff, the glowing crack textures look cheap, and the shop buttons on the left are crowded and hard to read."
+},
+{
+"sheet": "s2",
+"age": "14-18",
+"taste": "goes to a real gym and prefers quality over grinding",
+"rank": [
+"D",
+"B",
+"A",
+"C",
+"E"
+],
+"why": "D looks like the premium game: cinematic lights, big glowing muscle figures, and a clean growth bar. It feels rare and worth grinding for.",
+"worst": "The glowing fantasy bodies look toy-like, and the lava and ice effects feel busy. Corner text is tiny."
+},
+{
+"sheet": "s3",
+"age": "14-18",
+"taste": "notices bad UI and cheap art at once",
+"rank": [
+"C",
+"E",
+"B",
+"D",
+"A"
+],
+"why": "Lava and ice giants look insane, big clear buttons, 89% growth bar. I instantly wanna get that huge.",
+"worst": "Muscle bodies look like stacked lumpy blocks, my guy is flat and plain, side buttons and top cards are chunky and crowd the screen."
+},
+{
+"sheet": "s4",
+"age": "14-18",
+"taste": "plays competitive games, wants skill and status",
+"rank": [
+"E",
+"D",
+"B",
+"C",
+"A"
+],
+"why": "Huge glowing fire, ice and lava auras on big bodies with Titan, Monster and Beast ranks show status at a glance. Growth 89% and Squat Rack say there is skill to grow into.",
+"worst": "Left button stack is cramped and the Beginner 5'2\" player is blocking the view. The beach-and-event clutter in D is not the look here, so E's HUD is still busy."
+},
+{
+"sheet": "s5",
+"age": "14-18",
+"taste": "plays casually with younger siblings",
+"rank": [
+"E",
+"D",
+"B",
+"A",
+"C"
+],
+"why": "Glowing fire and ice monsters with big bodies, a Next growth bar, and Gifts on the side. Most exciting, most like something I'd grind.",
+"worst": "My character is a plain, blocky guy with a flat face, the menu text is tiny, and the glowing bodies look pasted on, not real."
+},
+{
+"sheet": "s6",
+"age": "14-18",
+"taste": "makes Roblox games as a hobby and respects craft",
+"rank": [
+"A",
+"E",
+"C",
+"D",
+"B"
+],
+"why": "A's giant glowing lava and ice guys make me wanna become one. Big bright buttons I can actually read on my cracked screen.",
+"worst": "The big guys look like copies with different glow, stubby block legs, name tags crowded, black ring thing blocking the top, floor looks plain."
+},
+{
+"sheet": "s7",
+"age": "14-18",
+"taste": "goes to a real gym and prefers quality over grinding",
+"rank": [
+"E",
+"D",
+"B",
+"A",
+"C"
+],
+"why": "E looks like a real premium gym with big readable bodies, clear progress bar and bold shop buttons. It makes me want to see the next growth.",
+"worst": "The glowing lava and ice bodies look like cheap effects, and the player's own body looks plain and stiff next to them."
+},
+{
+"sheet": "s8",
+"age": "14-18",
+"taste": "notices bad UI and cheap art at once",
+"rank": [
+"B",
+"D",
+"E",
+"A",
+"C"
+],
+"why": "Lava and ice auras, huge bodies and the growth bar make it look like something to chase. The fire-and-ice wow moments beat every other screen.",
+"worst": "The middle player is a plain blocky avatar with flat tan hands, and the left icon column looks cheap and cartoonish."
+},
+{
+"sheet": "s9",
+"age": "14-18",
+"taste": "plays competitive games, wants skill and status",
+"rank": [
+"C",
+"D",
+"B",
+"E",
+"A"
+],
+"why": "Huge glowing lava and ice bodies scream status, I instantly want to be them. Next growth bar and height ranks give me something to chase.",
+"worst": "Chunky block bodies look copy-paste, chest-abs look like a suit, buttons are baby-ish, screen is crowded, no sign of real PvP."
+},
+{
+"sheet": "s10",
+"age": "14-18",
+"taste": "plays casually with younger siblings",
+"rank": [
+"C",
+"A",
+"E",
+"D",
+"B"
+],
+"why": "Bright colours and glowing lava and ice monsters look exciting, with big titles like Beast and Titan that make me want to grow into one.",
+"worst": "Left side icon column is crowded with small tiny-text buttons, and the top-right HUD is busy. The look is still a bit cluttered for a kid to read fast."
+},
+{
+"sheet": "s11",
+"age": "14-18",
+"taste": "makes Roblox games as a hobby and respects craft",
+"rank": [
+"D",
+"B",
+"E",
+"C",
+"A"
+],
+"why": "Glowing lit muscle statues, a big \"Next growth\" bar, a bright shop sidebar, and rival names with heights make it feel alive and worth pressing Play.",
+"worst": "Lava-cracked statues look like a cheap glow filter; the player body is plain and blocky, and the floor looks flat."
+}
+]
