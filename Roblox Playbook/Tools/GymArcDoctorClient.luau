@@ -794,6 +794,12 @@ end
 function D.Lighting(_opts)
 	local Lighting = game:GetService("Lighting")
 	local inside = Lighting:GetAttribute("GymInside")
+	-- (23 Dec) the west wing has no GymInside, and that SKIP hid the dead lamps at the flat benches: use the building's footprint
+	local rp = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if inside == nil and rp then
+		local p = rp.Position
+		if p.X > -176 and p.X < 156 and p.Z > -127 and p.Z < 19 and p.Y > -14 and p.Y < 36 then inside = "the west wing" end
+	end
 	if inside == nil then out("SKIP", "GYMLIGHTS", "Lighting", "not inside a gym (stand in the main hall)") return end
 	local parts = { { "Gym", "StarterGym" }, { "ProGym" }, { "Town", "MembersGym" }, { "Town", "VipGym" } }
 	for _, path in ipairs(parts) do
@@ -805,7 +811,7 @@ function D.Lighting(_opts)
 			if d:IsA("Light") and not d:GetAttribute("AccentCut17Dec") and not d:GetAttribute("MergedInto")
 				and not (d.Parent and d.Parent.Parent and string.find(d.Parent.Parent.Name, "^FillLights")) then
 				total += 1
-				if d.Enabled then on += 1 end
+				if d.Enabled and d.Range > 0 then on += 1 end -- (23 Dec: Range 0 = dead lamp, LightAreaClient)
 			end
 		end
 		if total == 0 then out("SKIP", "GYMLIGHTS", node:GetFullName(), "no lamps") continue end
