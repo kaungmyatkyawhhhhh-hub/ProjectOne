@@ -248,3 +248,11 @@ Owner's goal: "not just like TDS. Even BETTER than TDS". Not reached yet; these 
 - A table: moment | tier/frequency | effects used | length | sound | screenshot.
 - Save screenshots and the change log in the game's vault notes. If the effect is TikTok-worthy, hand an 8-second Studio capture idea to `roblox-game-video-pipeline`. A claim caption over a raw Studio capture is the format that worked.
 - **Post work in progress too, not only the polished result.** On the 16 Nov For You scroll, Roblox VFX process clips captioned like "work in progress, not proud of the end" drew thousands of likes and hundreds of comments, and "Claude + Blender makes you tuff aura" VFX clips were a trend with this audience. Save a raw before/after capture while iterating (first version, then fixed), so there's a clip ready.
+
+## Lesson (owner, 23 Dec 2026, GYM ARC): worn body skins are a PERSON first
+One seamless glowing crack tile over the whole body, head included, got "These skins look absolutely horrifying", after 60 AI judges liked the drawing it copied. The owner's eye beats judges.
+- Keep the player's own face, hair and skin tone on the head, neck and shoulders. Normal gym clothes, never a black bodysuit.
+- Grow the material from the hands and feet upward and stop at a crisp broken edge on the shoulder. An airbrushed fade looks cheap.
+- Place 2-4 details per limb by hand (shoulder, forearm, calf). Leave the rest calm so the muscles read. Never one net at one size and brightness.
+- Read as a real material: roughness, small relief, uneven tone. Glow only where it makes sense (knuckles, a split).
+- Show ONE picture to the owner before writing any game code. Scripts: vault `GYM ARC/Art/BodySkins` (unwrap.py, paint.py, scene.py).
