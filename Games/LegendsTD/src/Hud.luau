@@ -566,6 +566,13 @@ UIS.TouchTapInWorld:Connect(function(at: Vector2, used: boolean)
 	end
 end)
 
+local function saveNote()
+	if me:GetAttribute("Saves") == false then
+		Hud.toast(if game:GetService("RunService"):IsStudio() then "Studio test: progress is not saved" else "Your progress did not load. This visit is not saved.", rgb(255, 200, 120), 7)
+	end
+end
+me:GetAttributeChangedSignal("Saves"):Connect(saveNote)
+saveNote()
 local wasPhase, at, shownCoins = "", 0, 0
 function Hud.step(dt: number)
 	if placing then
@@ -594,7 +601,12 @@ function Hud.step(dt: number)
 	end
 	local playing = p ~= "Ready" and p ~= "Result"
 	home.Visible, top.Visible, speedBtn.Visible = p == "Ready" and not windowOpen, playing, playing
-	goldPill.Visible = p == "Ready"
+	local loaded = me:GetAttribute("Gold") ~= nil
+	play.TextLabel.Text = if loaded then "PLAY" else "LOADING"
+	play.TextLabel.TextSize = if loaded then 32 else 24
+	chest.Visible, units.Visible = loaded, loaded
+	goldPill.Visible = p == "Ready" and loaded
+	toastText.Position = UDim2.new(0.5, 0, 1, if p == "Ready" and not windowOpen then -186 else -170)
 	local aiming = placing ~= nil and touch() -- on a phone the two buttons take the place of the cards
 	coins.Visible, tray.Visible = playing and not aiming, p ~= "Result" and not windowOpen and not aiming
 	hint.Position = UDim2.new(0.5, 0, 1, if aiming then -80 else -144)

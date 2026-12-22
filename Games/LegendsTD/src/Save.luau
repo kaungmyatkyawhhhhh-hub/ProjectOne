@@ -1,0 +1,113 @@
+--!strict
+-- Save: a player's progress between visits. One key per player, "User_<id>".
+-- by = the visit that wrote last, open = that visit is still going on.
+-- A new visit waits for the old one to close, then takes over. A visit that lost its place can never write again, so old data cannot replace new data.
+local Http = game:GetService("HttpService")
+local Save = {}
+Save.__index = Save
+Save.Tries, Save.Turns, Save.TurnWait = 5, 7, 5
+
+function Save.new(store: any, wait: any?): any
+	return setmetatable({ store = store, wait = wait or task.wait }, Save)
+end
+local function try(self: any, id: number, change: any): (boolean, any)
+	local why
+	for i = 1, self.Tries do
+		local ok, err = pcall(function()
+			self.store:UpdateAsync("User_" .. id, change)
+		end)
+		if ok then
+			return true, nil
+		end
+		why = err
+		if i < self.Tries then
+			self.wait(2 ^ (i - 1) * (0.5 + 0.5 * math.random()))
+		end
+	end
+	return false, why
+end
+-- returns the visit (with .data), or nil when the store does not answer
+function Save.open(self: any, id: number): (any, any)
+	local by = Http:GenerateGUID(false)
+	for turn = 1, self.Turns do
+		local held, got = false, nil
+		local ok, why = try(self, id, function(old: any)
+			old = old or {}
+			held = old.open == true and old.by ~= by and turn < self.Turns
+			if held then
+				return nil
+			end
+			old.by, old.open = by, true
+			got = old
+			return old, { id }
+		end)
+		if not ok then
+			return nil, why
+		elseif not held then
+			return { id = id, by = by, data = got, busy = false, lost = false }, nil
+		end
+		self.wait(self.TurnWait)
+	end
+	return nil, "held"
+end
+-- fields we do not know (from a newer version) stay as they are
+function Save.write(self: any, visit: any, data: any, close: boolean): boolean
+	while visit.busy do
+		self.wait(0.1)
+	end
+	if visit.lost then
+		return false
+	end
+	visit.busy = true
+	local ok = try(self, visit.id, function(old: any)
+		if not old or old.by ~= visit.by then
+			visit.lost = true
+			return nil
+		end
+		visit.lost = false
+		for k, v in data do
+			old[k] = v
+		end
+		old.open = not close
+		return old, { visit.id }
+	end)
+	visit.busy = false
+	return ok and not visit.lost
+end
+
+-- saved table <-> the player's attributes
+function Save.pack(p: Instance, Cfg: any): any
+	local d = { gold = p:GetAttribute("Gold"), wins = p:GetAttribute("Wins"), miss = p:GetAttribute("Miss"), units = {}, team = {} } :: any
+	for _, k in Cfg.UnitOrder do
+		d.units[k] = p:GetAttribute("U_" .. k)
+		if p:GetAttribute("E_" .. k) then
+			table.insert(d.team, k)
+		end
+	end
+	return d
+end
+local function whole(v: any, otherwise: number): number
+	return if type(v) == "number" and v == v and v >= 0 and v < 1e12 then math.floor(v) else otherwise
+end
+function Save.apply(p: Instance, d: any, Cfg: any)
+	local units, team, n = if type(d.units) == "table" then d.units else {}, if type(d.team) == "table" then d.team else {}, 0
+	for _, k in Cfg.UnitOrder do
+		local stars = math.min(whole(units[k], 0), Cfg.MaxStars)
+		if k == "Llanero" then
+			stars = math.max(1, stars)
+		end
+		if stars > 0 then
+			local on = table.find(team, k) ~= nil and n < Cfg.Loadout
+			n += if on then 1 else 0
+			p:SetAttribute("U_" .. k, stars)
+			p:SetAttribute("E_" .. k, on)
+		end
+	end
+	if n == 0 then
+		p:SetAttribute("E_Llanero", true)
+	end
+	p:SetAttribute("Wins", whole(d.wins, 0))
+	p:SetAttribute("Miss", whole(d.miss, 0))
+	p:SetAttribute("Gold", whole(d.gold, Cfg.StartGold)) -- last: Gold being there means the player is ready
+end
+return Save

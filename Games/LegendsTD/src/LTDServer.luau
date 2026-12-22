@@ -1,10 +1,11 @@
 --!strict
--- LTDServer: players, gold, crates, the boss prize, and the match (rules in Sim). This test version does not save between visits.
+-- LTDServer: players, gold, crates, the boss prize, and the match (rules in Sim). Progress is kept by Save.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
+local Save = require(script:WaitForChild("Save")) :: any
 local State, Act, Fx, Snap = LTD:WaitForChild("State"), LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local Units = State:WaitForChild("Units")
 local STEP, rng = 1 / 20, Random.new()
@@ -176,7 +177,9 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		if not sim then
 			sim, spare, speed, version, empties = Sim.new(Cfg), 0, 1, -1, 0
 			for _, q in Players:GetPlayers() do
-				sim:join(q.UserId, loadout(q))
+				if get(q, "Gold") then -- the others join when their progress has loaded
+					sim:join(q.UserId, loadout(q))
+				end
 			end
 			publish()
 		end
@@ -218,21 +221,83 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		end
 	end
 end)
+-- Studio has its own store, so a test can never touch a real player's progress
+local okStore, store = pcall(function()
+	return game:GetService("DataStoreService"):GetDataStore(if RunService:IsStudio() then "LTD_Studio" else "LTD_Players")
+end)
+local saver = Save.new(if okStore then store else nil)
+if RunService:IsStudio() then
+	saver.Tries = 1
+end
+local visits, dirty, saving = {} :: { [Player]: any }, {} :: { [Player]: boolean }, 0
+local function flush(p: Player, close: boolean)
+	local visit = visits[p]
+	if not visit then
+		return
+	end
+	local data = Save.pack(p, Cfg) -- before anything waits
+	dirty[p] = nil
+	if close then
+		visits[p] = nil
+	end
+	saving += 1
+	if not saver:write(visit, data, close) then
+		warn(`LTD: progress of {p.UserId} was not saved`)
+		if not close then
+			dirty[p] = not visit.lost or nil
+		end
+	end
+	saving -= 1
+end
+task.spawn(function()
+	while true do
+		task.wait(20)
+		for p in table.clone(dirty) do
+			task.spawn(flush, p, false)
+		end
+	end
+end)
+game:BindToClose(function()
+	for p in table.clone(visits) do
+		task.spawn(flush, p, true)
+	end
+	local t = os.clock()
+	while saving > 0 and os.clock() - t < 28 do
+		task.wait()
+	end
+end)
 local function join(p: Player)
 	p.CharacterAdded:Connect(function(ch)
 		(ch:WaitForChild("Humanoid") :: Humanoid).WalkSpeed = 24
 	end)
-	for k, v in { Coins = 0, Wins = 0, Miss = 0 } do
-		set(p, k, v)
+	set(p, "Coins", 0)
+	local visit, why = saver:open(p.UserId)
+	if not p.Parent then -- left while loading: give the place back, change nothing
+		if visit then
+			saving += 1
+			saver:write(visit, {}, true)
+			saving -= 1
+		end
+		return
 	end
-	give(p, "Llanero")
-	set(p, "Gold", Cfg.StartGold)
+	if not visit then
+		warn(`LTD: progress of {p.UserId} did not load, this visit is not saved: {why}`)
+	end
+	Save.apply(p, if visit then visit.data else {}, Cfg)
+	set(p, "Saves", visit ~= nil)
+	visits[p] = visit
+	p.AttributeChanged:Connect(function(k)
+		if k ~= "Coins" and visits[p] then
+			dirty[p] = true
+		end
+	end)
 	if sim and sim.phase ~= "Result" then
 		sim:join(p.UserId, loadout(p))
 	end
 end
 Players.PlayerAdded:Connect(join)
 Players.PlayerRemoving:Connect(function(p)
+	task.spawn(flush, p, true)
 	calls[p] = nil
 	if sim then
 		sim:leave(p.UserId)

@@ -28,4 +28,9 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Checked in Studio with a bot: 2 wins with the base at 40/40 (6 Llaneros; one of each chest unit plus 2 more Llaneros), 1 loss at the boss with 4 units and no upgrades, 1 loss in wave 3 with no units. About 58 frames a second. PC clicks and phone-size taps: chest, place, upgrade, sell, 2x speed, play again. No script errors.
   - Not checked: a real phone, two players, sound by ear, a person playing it for fun or difficulty.
 - **Test traps:** `require(World)` from a test makes a second copy of the module that draws a jumbled figure; test through `Act` and the State attributes. `TouchTapInWorld` already counts the top bar (adding the inset put taps 58 px too low).
-- To do: save progress between visits (now gold and units are lost when you leave), music, the scene for winning him, more legends and maps.
+- **Owner played it, 22 Dec: "i just played it for 20 mins straight, it was addicting".** First sign from a person that the loop works. One person, and he made it: not proof that new players stay. Keep the loop as it is; add around it.
+- **Saving, 22 Dec** (`src/Save.luau`, place version 71): gold, wins, miss count, units with stars, team. One key per player, `User_<id>`. Saves within about 20 s of a change, on leaving and when the server closes. A second server waits up to about 30 s for the first to finish; a server that lost its place can never write again. If loading fails, the player plays with a fresh start, is told, and nothing is written over the real save.
+  - Studio uses its own store (`LTD_Studio`), real servers `LTD_Players`.
+  - Checked: 16 tests with a fake store that fails, lags and drops answers; a match with saving refused. **Not checked: Roblox's real store**, because Studio access to API services is off for this game (owner's setting).
+  - Before release: register the key `User_{UserId}` for automatic deletion requests (Creator Hub, Data Stores Manager, RTBF Deletion).
+- To do: test saving on the real store, music, the scene for winning him, more legends and maps.
