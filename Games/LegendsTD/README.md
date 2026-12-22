@@ -53,6 +53,7 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - 16 of him at full detail: 313k triangles, 40 frames a second in Studio, 38 with none of him. Not tested on a phone.
   - Fixed on the way: a boss killed before the entrance ended gave an error every frame and froze the win screen (`World`, seen when the test held the entrance).
   - Checked: 2 won matches at 40/40, walk, whistle, unit, entrance looked at moving, the second match with no errors or warnings.
-  - Seen, not fixed: a unit placed near the gate can fill the right third of the last entrance shot.
+  - A unit placed near the gate filled the right third of the last entrance shot. Fixed (owner: "Yes, hide them"): units, the range circle and the placement preview are out of sight while an entrance plays (`World.step`). Checked with a unit by the gate in both entrances, 8 and 11 units back right after. The range circle and preview were not tried on screen.
+  - **Test trap:** `require(Config)` from a test is its own copy and stays on El Silbón; call `Cfg.use("Yaga")` in the test before asking it for her road.
   - To go back, old meshes: Hat 121579000861317, Head 98577062268232, Torso 90044467798378, Sack 101260689894585, Eyes 130978194739079, LegR 77334903372854, LegL 80646503278931, ArmL 116725012520247, ArmR 125701665211614.
 - To do: the scene for winning a legend, more legends and maps.

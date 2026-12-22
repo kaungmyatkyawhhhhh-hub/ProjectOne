@@ -595,7 +595,15 @@ function World.step(dt: number)
 	for _, e in World.enemies do
 		stepEnemy(e, dt, now)
 	end
+	local scene = Boss.Playing -- the entrance is filmed on the map: units would stand in the picture
+	local function away(p: BasePart)
+		put(p, FAR)
+	end
 	for _, u in World.units do
+		if scene then
+			each(u, away)
+			continue
+		end
 		u.yaw += (((u.want or u.yaw) - u.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, dt * 14)
 		u.born += dt
 		local pop = if u.born < 0.3 then 0.6 * (1 - u.born / 0.3) ^ 2 else 0
@@ -603,7 +611,12 @@ function World.step(dt: number)
 		put(u.rim, CF(u.pos + V3(0, 0.17, 0)))
 		poseUnit(u, CF(u.pos + V3(0, 0.18 + pop * 2.4, 0)) * CFrame.Angles(0, u.yaw, 0), dt)
 	end
-	if ghost and ghost.pos then
+	if scene then
+		if ghost then
+			each(ghost, away)
+		end
+		showRange(nil, 1, WHITE)
+	elseif ghost and ghost.pos then
 		poseUnit(ghost, CF(ghost.pos) * CFrame.Angles(0, math.pi, 0), dt)
 		showRange(ghost.pos, Cfg.Units[ghost.kind].Range[1], if ghost.ok then rgb(90, 255, 130) else rgb(255, 70, 70))
 	elseif World.selected and World.units[World.selected] then
