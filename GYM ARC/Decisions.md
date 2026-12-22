@@ -7428,3 +7428,10 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Redone skins:** approved ("Yes, use them"), in with the new bodies after Christmas.
 - **Still only with his own yes, autopilot or not:** publishing, the new bodies, live prices and sales, anything on his Roblox account (archiving pictures too), the lighting he chose. No answer means it stays as it is.
 - **Never:** press anything on a Robux prompt, stop a Play he started, or change real player saves.
+
+## 2026-12-23 Roblox warning: no muscle pictures at all
+- **What happened:** the owner's account got a warning, "Roblox does not permit sexual content in any form on the platform", reviewed 23 Dec 6:12. Item: the red close-up of the chest muscle (asset 115088011096014, uploaded for look E). Cropped like that it looks like a bottom. There was already a warning on 15 Dec for a trunks poster.
+- **Mistake:** the coordinator had asked for "close-ups of one muscle" as the safe version. A close-up is the worst kind.
+- **Decision:** no uploaded picture, icon, decal or texture sheet of a bare chest, bottom, hips, thighs or torso, whole or cropped, any colour, with or without a head. Muscles are shown by an object (bench, dumbbell, pull-up bar, rack, plate) or by the player's own clothed character, live. This replaces "lit 3D muscles" in look E.
+- **Before any upload:** show the picture small, without its label, to a fresh pair of eyes: "what is this?" If anyone could see a private body part, it is not uploaded.
+- **Hold:** Studio and all uploads stop until the coordinator lifts the line in the Founder lock.
