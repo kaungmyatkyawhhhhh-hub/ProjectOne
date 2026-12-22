@@ -8,6 +8,8 @@ tags: [gymarc, publish-check, money]
 **How this was checked:** the game's code from the newest Studio autosave (22 Dec 01:26 owner time, older than v4694), Roblox's public price pages read on 23 Dec, and the game's own modules run offline on made-up saves. No Studio, no real save, no Robux prompt.
 **Still to do in the Studio hold:** confirm every finding on the current version, `Place.TestFlags`, and an old save in Play.
 
+> **Fixed in v4703 (23 Dec, not published):** 2X EXP 15 Min, Starter Pack text, North Star prices and saving, Saturday tab, Aura Pack retired. Details: Decisions.md. Still to be verified by onboarding.
+
 ## BLOCKER
 1. **"2X EXP 15 Min" (15 R$) takes the money and gives nothing.** It starts Whey Isolate, which was retired on 15 Dec, so the server skips it but still tells Roblox "granted". Offline run: Gains Supplement EXP x1.00 -> x1.60; this boost x1.00 -> x1.00, no timer. It is sold on the lift panel and on the 15-minute offer card.
    - Fix: give the product a live boost item (2x EXP, 15 min) in `Config/Monetization` (`LiftBoost2x.start` and `LiftBoost.boost`). Also make `ItemService.StartBoost` return false when nothing started, so a dead boost can never be "granted" again.

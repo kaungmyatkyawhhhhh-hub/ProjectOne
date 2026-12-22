@@ -25,6 +25,8 @@ Checks here:
                              D.Watch() at the start of the Play; Run() and the client add-on GymArcDoctorReps read it
   TESTFLAGS (22 Dec)         D.TestFlags(), in EDIT right before a publish: FAILS on every Test* / FreshPlayer / recording flag
                              that is on. In a test Play it is a SKIP line, because FreshPlayer must be on there
+  PAIDBOOST (23 Dec)         D.PaidBoosts(): products on sale only start live boosts; D.PaidBoosts(true) in a temp-data Play buys
+                             each one with a fake receipt: timer + EXP, and never twice
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -266,10 +268,60 @@ function D.StockEnds(): string
 	return lines[#lines]
 end
 
+-- (23 Dec) PAIDBOOST. Publish check: "2X EXP 15 Min" (15 R$) started a retired boost: the buyer got no boost and no timer.
+-- Always: every product on sale only starts / gives boosts that are live. With live = true (a Play on temporary data only):
+-- a fake receipt (TestReceipt, no Robux) for each product with `start` must start that item's timer and its EXP, once.
+function D.PaidBoosts(live: boolean?)
+	local Shared = ReplicatedStorage.Shared
+	local M, Boosts = require(Shared.Config.Monetization), require(Shared.Config.Boosts)
+	local bad, n, first = {}, 0, #lines + 1
+	for _, product in ipairs(M.Products) do
+		if product.id and not M.Retired[product.key] then
+			local ids = {}
+			for _, id in ipairs(product.start or {}) do table.insert(ids, id) end
+			for id in pairs(product.items or {}) do table.insert(ids, id) end
+			if product.supplement then table.insert(ids, product.supplement) end
+			for _, id in ipairs(ids) do
+				n += 1
+				if not Boosts.ById[id] or Boosts.Retired[id] then table.insert(bad, product.key .. " -> " .. id) end
+			end
+		end
+	end
+	out(if #bad == 0 then "PASS" else "FAIL", "PAIDBOOST", "Config.Monetization", n .. " boosts in products on sale, " .. #bad .. " retired or unknown" .. (if #bad > 0 then ": " .. table.concat(bad, ", ") else ""))
+	if not live then return table.concat(lines, "\n", first) end
+	local player = game:GetService("Players"):GetPlayers()[1]
+	if not player or workspace:GetAttribute("FreshPlayer") ~= true then
+		out("SKIP", "PAIDBOOST", "receipts", "needs a Play with FreshPlayer on (temporary data)")
+		return table.concat(lines, "\n", first)
+	end
+	for _, product in ipairs(M.Products) do
+		if product.id and product.start and not M.Retired[product.key] then
+			-- (temporary data can't be saved, so the answer to Roblox stays NotProcessedYet here; what proves the grant is the
+			-- running boost, and that the SAME receipt sent again adds nothing: it was remembered as given)
+			local receipt = product.id .. ":doctor" .. product.id .. "_" .. math.floor(os.clock() * 1000)
+			local id = product.start[1]
+			local item = Boosts.ById[id]
+			local function left() return math.max(0, (player:GetAttribute("Item_" .. id) or 0) - workspace:GetServerTimeNow()) end
+			local before, seen = left(), {}
+			for i = 1, 2 do
+				workspace:SetAttribute("TestReceipt", receipt)
+				task.wait(1.5)
+				workspace:SetAttribute("TestReceipt", nil)
+				seen[i] = left()
+			end
+			local gains = player:GetAttribute("GainsBoost") or 1
+			local want = item.effects and item.effects.gains or 1
+			local ok = seen[1] - before > item.seconds - 10 and seen[2] <= seen[1] and gains >= want
+			out(if ok then "PASS" else "FAIL", "PAIDBOOST", product.key, string.format("%s: %d s left -> %d s, same receipt again %d s | EXP boost x%.2f (needs x%.2f)", id, before, seen[1], seen[2], gains, want))
+		end
+	end
+	return table.concat(lines, "\n", first)
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
-	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags, D.Stock0, D.StockEnds }) do
+	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags, D.Stock0, D.StockEnds, D.PaidBoosts }) do
 		local ok, err = pcall(f)
 		if not ok then out("FAIL", "DOCTOR", "(server)", "the check itself errored: " .. tostring(err)) end
 	end

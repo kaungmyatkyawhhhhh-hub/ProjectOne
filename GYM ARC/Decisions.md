@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 Publish blockers fixed in the shop (money-system, v4703, saved, not published)
+- **2X EXP 15 Min (15 R$):** it started the retired Whey Isolate, so players paid for nothing. It now starts its own boost `LiftBoost` (Config/Boosts). `ItemService.StartBoost` returns false if under 60 s was gained. The time left shows in the boost list while walking: "2x strength (15m)".
+- **Starter Pack:** Store, side card and Home card all build their text from the pack's own values (`Monetization.StarterLines`), skip zeros, and say "One time only".
+- **North Star:** Store, North Star window and the stand in the gym show Roblox's live price (`ShopPrices.Live`). The saving is worked out from live prices, and is hidden if any price can't be read. The stand had 799 / 1,299 typed in.
+- **Saturday tab:** only the real drop (12 Dec, Fairy Lights Aura). **AuraPack + Gift_AuraPack** are in the Retired list.
+- **Don't:** never type a Robux price or a saving into text or a sign; never point a product at a retired item (Doctor PAIDBOOST).
+- **Open:** the lift screen hides the boost slab and the boost list (9 Dec design), so no timer while lifting. The look E boost list shows only "2x", no time: add it before that switch goes on.
+
 ## 23 Dec 2026 (v4700, switch OFF, not published): look E, the rating's five fixes (gui-modern)
 - **One instruction while lifting:** the push meter hides while the timing bar is on. Lifts without a timing bar keep the meter.
 - **Boosts while walking:** at most three, strongest first, then "+1". No text under 12 px on a phone. The goal card's line shortens to what it pays ("Strength x1.10") when the full line would be too small.
