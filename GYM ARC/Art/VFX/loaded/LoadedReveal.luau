@@ -42,7 +42,7 @@ function LoadedReveal.Play(o)
 	local calm = Theme.ReducedMotion()
 	local def = LoadedAura.Looks[o.look]
 	local own, conns, dead = {}, {}, false
-	local view = New("ViewportFrame", { Name = "LoadedStage", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 1,
+	local view = New("ViewportFrame", { Name = "LoadedStage", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2,
 		Ambient = Color3.new(0, 0, 0), LightColor = Color3.new(0, 0, 0), LightDirection = Vector3.new(0.5, -0.8, 1), Parent = o.parent })
 	table.insert(own, view)
 	local world = Instance.new("WorldModel")
@@ -51,6 +51,16 @@ function LoadedReveal.Play(o)
 	cam.FieldOfView = 32
 	cam.Parent = view
 	view.CurrentCamera = cam
+	-- you stand in your own copy of the stage on top, so light can fall between the plate and your back
+	local you = view:Clone()
+	you.Name, you.ZIndex = "LoadedYou", 4
+	you:ClearAllChildren()
+	you.Parent = o.parent
+	table.insert(own, you)
+	local youWorld, youCam = Instance.new("WorldModel"), Instance.new("Camera")
+	youWorld.Parent, youCam.Parent = you, you
+	youCam.FieldOfView = 32
+	you.CurrentCamera = youCam
 	local handle = {}
 	function handle.Destroy()
 		if dead then return end
@@ -69,48 +79,48 @@ function LoadedReveal.Play(o)
 		copy:PivotTo(CFrame.new(0, hum.HipHeight + root.Size.Y / 2, 0) * CFrame.Angles(0, math.pi, 0))
 		neck = torso.CFrame.Position + Vector3.new(0, torso.Size.Y * 0.5, 0)
 		s = math.max(neck.Y / 4, 0.5)
-		copy.Parent = world
+		copy.Parent = youWorld
 	end
 	local rig = LoadedAura.Rig(o.look, 0.84 * s)
 	-- (Metal has no room to reflect in here and goes brown: plain, brighter gold instead)
 	for _, p in rig.pieces do
 		if not p.lit then
 			p.part.Material = Enum.Material.SmoothPlastic
-			if p.color.R > 0.6 then p.color = p.color:Lerp(Color3.fromHex("#FFD56A"), 0.6) end
+			if p.color.R > 0.6 then p.color = p.color:Lerp(Color3.fromHex("#FFD56A"), if p.wreath then 0.3 else 0.6) end
 		end
 	end
 	rig.model.Parent = world
 	local back = CFrame.new(0, neck.Y + 0.1 * s, -1.0 * s)
 
-	-- the light (no Beams in a ViewportFrame: the same art as decals on thin clear parts)
-	local function pane(image, faces, size)
-		local p = Instance.new("Part")
-		p.Name, p.Anchored, p.CanCollide, p.Transparency, p.Size = "Light", true, false, 1, size or Vector3.new(1, 1, 0.05)
-		local t = {}
-		for _, face in faces do
-			local d = Instance.new("Decal")
-			d.Face, d.Texture, d.Transparency = face, image, 1
-			d.Parent = p
-			table.insert(t, d)
-		end
-		p.Parent = world
-		return { part = p, set = function(alpha, bright)
-			for _, d in t do d.Transparency = 1 - math.clamp(alpha, 0, 1) d.Color3 = Color3.new(bright, bright, bright) end
-		end }
+	-- the light: unlit pictures placed by the stage camera, behind the plate (z 1) and between plate and body (z 3).
+	-- (no Beams in a ViewportFrame, and decals in there get shaded to mud)
+	local F = 0.5 / math.tan(math.rad(16)) -- screen heights per stud at 1 stud away
+	local function layer(z)
+		local f = New("Frame", { Name = "Light" .. z, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 1), SizeConstraint = Enum.SizeConstraint.RelativeYY, ZIndex = z, Parent = o.parent })
+		table.insert(own, f)
+		return f
 	end
-	local K, BACK, TOP = 0.84 * s, Enum.NormalId.Back, Enum.NormalId.Top
-	local coronaA, coronaB, front = pane(def.corona[1], { BACK }), pane(def.corona[2], { BACK }), pane(def.corona[1], { BACK })
-	local pool = pane(def.pool, { TOP }, Vector3.new(7 * s, 0.05, 7 * s))
-	pool.part.CFrame = CFrame.new(0, 0.03, -0.3 * s)
-	local fallH = back.Position.Y - 1.62 * K
+	local behind, between = layer(1), layer(3)
+	local function glow(on, image)
+		local img = New("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Image = image, ImageTransparency = 1, Parent = on })
+		return function(at, w, h, alpha, turn)
+			local p = cam.CFrame:PointToObjectSpace(at)
+			local k = F / math.max(-p.Z, 0.1)
+			img.Position, img.Size = UDim2.fromScale(0.5 + p.X * k, 0.5 - p.Y * k), UDim2.fromScale(w * k, h * k)
+			img.ImageTransparency, img.Rotation = 1 - math.clamp(alpha, 0, 1), turn or 0
+		end
+	end
+	local K = 0.84 * s
+	local pool = glow(behind, def.pool)
+	local coronas = { glow(behind, def.corona[1]), glow(behind, def.corona[2]), glow(behind, def.corona[1]), glow(between, def.corona[1]) }
+	local fallTop = back.Position.Y - 1.62 * K
 	local falls = {}
 	for _, side in { -1, 1 } do
-		local p = pane(def.fall, {}, Vector3.new(1.1 * s, fallH, 0.05))
-		p.part.CFrame = CFrame.new(side * 1.55 * s, fallH / 2, back.Position.Z) * CFrame.Angles(0, 0, math.rad(5) * side)
-		local tex = Instance.new("Texture")
-		tex.Face, tex.Texture, tex.Transparency, tex.StudsPerTileU, tex.StudsPerTileV = BACK, def.fall, 1, 1.1 * s, 4 * s
-		tex.Parent = p.part
-		table.insert(falls, tex)
+		local clip = New("Frame", { Name = "Fall", BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 0), Parent = behind })
+		local strip = New("ImageLabel", { Name = "Strip", BackgroundTransparency = 1, Image = def.fall, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(1, 0.5),
+			Size = UDim2.fromScale(1, 3), ImageTransparency = 1, Parent = clip })
+		table.insert(falls, { side = side, clip = clip, strip = strip })
 	end
 
 	-- the words, under you (never over the face)
@@ -118,7 +128,7 @@ function LoadedReveal.Play(o)
 		Size = UDim2.fromOffset(620, 150), ZIndex = 20, Parent = o.root })
 	table.insert(own, words)
 	local shade = New("Frame", { Name = "Shade", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1),
-		Size = UDim2.fromScale(1, 0.5), ZIndex = 2, BackgroundTransparency = 0, Visible = false, Parent = o.parent }, {
+		Size = UDim2.fromScale(1, 0.5), ZIndex = 5, BackgroundTransparency = 0, Visible = false, Parent = o.parent }, {
 		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.25), NumberSequenceKeypoint.new(1, 0) }) }) })
 	table.insert(own, shade)
 	Kit.RarityTag(string.upper(o.rarity), o.color, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(0, 24), ZIndex = 21, Parent = words },
@@ -142,7 +152,7 @@ function LoadedReveal.Play(o)
 			local a = (i / n) * math.pi * 2 + math.random() * 0.3
 			local k = 8 + math.random() * 14
 			local img = New("ImageLabel", { Name = "Chip", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(k, k * 1.6), Image = CHIP,
-				ImageColor3 = def.chip[1]:Lerp(def.chip[2], math.random()), Rotation = math.random(-40, 40), ZIndex = 3, Parent = o.parent })
+				ImageColor3 = def.chip[1]:Lerp(def.chip[2], math.random()), Rotation = math.random(-40, 40), ZIndex = 6, Parent = o.parent })
 			table.insert(chips, { img = img, vx = math.cos(a) * (0.35 + math.random() * 0.35), vy = math.sin(a) * 0.5 - 0.35, spin = math.random(-160, 160), life = 0.8 + math.random() * 0.5,
 				x = 0.5 + math.cos(a) * 0.12, y = 0.36 + math.sin(a) * 0.2 })
 			table.insert(own, img)
@@ -189,30 +199,33 @@ function LoadedReveal.Play(o)
 		for _, p in rig.pieces do if p.wreath then p.part.Transparency = if t < 1.40 then 1 else 0 end end
 		rig.place(back * CFrame.new(0, -7 * s * (1 - arrive), 0), if t < HIT then math.max(open, 0) else open, if t < HIT then turn else math.rad(3) * math.sin((t - HIT) * 1.2),
 			if t < 1.40 then 0 elseif t < HIT then 0.4 * out3((t - 1.40) / 0.13) else open)
-		-- the light: a little more with every catch, sucked in with the breath, thrown out by the hit
-		local time = (t - HIT) * (if calm then 0 else 1)
-		local heat = if t < 1.40 then 0.30 * clunks / 3 elseif t < HIT then 0.12 else 1
-		local blast = if t < HIT or calm then 0 else (1 - math.clamp((t - HIT) / 0.55, 0, 1)) ^ 2
-		local grow = if t < 1.40 then 0.62 elseif t < HIT then 0.55 else (1 + 0.03 * math.sin(time * 2.6)) * (0.55 + 0.45 * out3((t - HIT) / 0.10)) + 0.32 * blast
-		local rise = CFrame.new(0, -7 * s * (1 - arrive), 0)
-		for i, p in { coronaA, coronaB, front } do
-			local size = 10 * K * grow * (if i == 2 then 1 + 0.04 * math.sin(time * 1.9 + 2) else 1)
-			p.part.Size = Vector3.new(size, size, 0.05)
-			p.part.CFrame = back * rise * CFrame.new(0, 0, if i == 3 then 0.28 * K elseif i == 2 then -0.4 * K else -0.3 * K) * CFrame.Angles(0, 0, math.rad(4) * math.sin(time * 0.9) * (if i == 2 then -1 else 1))
-			local a = if i == 1 then 0.95 elseif i == 2 then 0.55 + 0.25 * math.sin(time * 2.1) else 0.34
-			p.set(heat * a + blast * 0.4, 1.25 + 1.2 * blast)
-		end
-		local pour = if t < HIT then 0 else out3((t - HIT) / 0.4)
-		pool.set(0.9 * pour, 1.3 + blast)
-		for _, tex in falls do
-			tex.Transparency = 1 - 0.85 * pour
-			tex.Color3 = Color3.new(1.3, 1.3, 1.3)
-			tex.OffsetStudsV = -time * 2.4 * s
-		end
 		-- camera: low, creeping in; a short push on the hit, then still
 		local push = if t < HIT then lerp(17.5, 16.2, t / HIT) else 15.2 + 0.8 * (1 - out3((t - HIT) / 0.25))
 		local mid = Vector3.new(0, neck.Y - 0.75 * s, 0)
 		cam.CFrame = CFrame.lookAt(mid + Vector3.new(0, -0.5 * s, push * s), mid)
+		youCam.CFrame = cam.CFrame
+		you.Ambient, you.LightColor = view.Ambient, view.LightColor
+		-- the light: a little more with every catch, sucked in with the breath, thrown out by the hit
+		local time = (t - HIT) * (if calm then 0 else 1)
+		local heat = if t < 0.35 then 0 elseif t < 1.40 then 0.22 * clunks elseif t < HIT then 0.25 else 1
+		local blast = if t < HIT or calm then 0 else (1 - math.clamp((t - HIT) / 0.6, 0, 1)) ^ 2
+		local grow = if t < 1.40 then 0.55 + 0.06 * clunks elseif t < HIT then 0.5 else (1 + 0.025 * math.sin(time * 2.6)) * (0.5 + 0.5 * out3((t - HIT) / 0.10)) + 0.4 * blast
+		local centre = back.Position
+		for i, set in coronas do
+			local wave = math.sin(time * (if i == 2 then 1.7 else 2.4) + i)
+			local size = 10 * K * grow * (if i == 2 then 1 + 0.04 * wave elseif i == 3 then 0.97 else 1)
+			local a = if i == 1 then 1 elseif i == 2 then 0.65 + 0.25 * wave elseif i == 3 then 0.2 + 0.15 * wave else 0.14
+			set(centre, size, size, heat * a + (if i == 4 then 0.55 else 0.6) * blast, 4 * math.sin(time * 0.9) * (if i == 2 then -1 else 1))
+		end
+		local pour = if t < HIT then 0 else out3((t - HIT) / 0.4)
+		pool(Vector3.new(0, 0.05, 0), 7.5 * s, 1.9 * s, pour)
+		for _, f in falls do
+			local p = cam.CFrame:PointToObjectSpace(Vector3.new(f.side * 1.5 * s, fallTop, back.Position.Z))
+			local k = F / -p.Z
+			f.clip.Position, f.clip.Size = UDim2.fromScale(0.5 + p.X * k, 0.5 - p.Y * k), UDim2.fromScale(1.15 * s * k, fallTop * k * pour)
+			f.strip.Position = UDim2.fromScale(0, -1.5 + (time * 0.55) % 1.5)
+			f.strip.ImageTransparency = 1 - 0.95 * pour
+		end
 		for _, c in chips do
 			c.life -= dt * LoadedReveal.TimeScale
 			c.vy += 1.1 * dt * LoadedReveal.TimeScale

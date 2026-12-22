@@ -25,7 +25,7 @@ LoadedAura.Looks = {
 			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
 			PlateDark = { "plate", Enum.Material.Metal, C("#1E1A16") },
 			PlateLit = { "plate", Enum.Material.Neon, C("#FFE2A0") },
-			WreathGold = { "wreath", Enum.Material.Metal, C("#D79A35") },
+			WreathGold = { "wreath", Enum.Material.Metal, C("#A8691A") },
 			WreathStem = { "wreath", Enum.Material.Metal, C("#5A3A12") },
 		},
 	},
@@ -33,9 +33,34 @@ LoadedAura.Looks = {
 local IRON = C("#26221F")
 -- the switch: false = players keep the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
 LoadedAura.Live = false
+LoadedAura.ArtReady = false
+local loading = false
 function LoadedAura.Use(look: any): boolean
 	if LoadedAura.Looks[look] == nil then return false end
-	return LoadedAura.Live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
+	local on = LoadedAura.Live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
+	if on and not loading then -- the art is ready before the first roll or burst needs it
+		loading = true
+		task.spawn(function()
+			local list = { CHIP, CHALK }
+			for _, d in LoadedAura.Looks do for _, id in { d.corona[1], d.corona[2], d.fall, d.pool } do table.insert(list, id) end end
+			-- (a Beam whose picture isn't here yet draws a solid white square: no light until it is)
+			for try = 1, 6 do
+				local failed = 0
+				local ok = pcall(function()
+					game:GetService("ContentProvider"):PreloadAsync(list :: any, function(_, status)
+						if status ~= Enum.AssetFetchStatus.Success then failed += 1 end
+					end)
+				end)
+				if ok and failed == 0 then
+					LoadedAura.WarmUp()
+					LoadedAura.ArtReady = true
+					break
+				end
+				task.wait(try * 2)
+			end
+		end)
+	end
+	return on
 end
 
 local function calm(): boolean
@@ -98,7 +123,7 @@ function LoadedAura.Rig(look: string, scale: number)
 	return rig
 end
 
--- a flat sheet of light on a Beam (additive, seen from both sides). It lies in the attachments' plane: length = X, width = Z
+-- a flat sheet of light on a Beam (additive, seen from both sides). Length runs along the attachments' X, width along their Y (tested in Studio)
 local function sheet(a: BasePart, b: BasePart, texture: string, props)
 	local a0, a1, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
 	a0.Parent, a1.Parent = a, b
@@ -110,7 +135,30 @@ local function sheet(a: BasePart, b: BasePart, texture: string, props)
 	beam.Parent = a0
 	return { beam = beam, a0 = a0, a1 = a1 }
 end
-local UPRIGHT = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, -1, 0), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)) -- X down, Z right
+local UPRIGHT = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, -1, 0), Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)) -- X down, Y right
+local FLAT = CFrame.fromMatrix(Vector3.zero, Vector3.new(1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, -1, 0)) -- lying on the floor
+
+-- a Beam only fetches its picture once it is really drawn (downloading it isn't enough: seen in Play, 2 s of white):
+-- draw all of them for a moment, a hair wide and all but clear, right in front of the camera
+function LoadedAura.WarmUp()
+	local part = Instance.new("Part")
+	part.Name, part.Size, part.Transparency = "LoadedWarm", Vector3.new(0.05, 0.05, 0.05), 1
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	for _, d in LoadedAura.Looks do
+		for _, id in { d.corona[1], d.corona[2], d.fall, d.pool } do
+			local q = sheet(part, part, id, { Width0 = 0.03, Width1 = 0.03 })
+			q.a0.CFrame, q.a1.CFrame = CFrame.new(-0.015, 0, 0), CFrame.new(0.015, 0, 0)
+			q.beam.LocalTransparencyModifier = 0.97
+		end
+	end
+	part.Parent = workspace
+	local conn = RunService.RenderStepped:Connect(function()
+		part.CFrame = workspace.CurrentCamera.CFrame * CFrame.new(0, 0, -1.5)
+	end)
+	task.wait(4)
+	conn:Disconnect()
+	part:Destroy()
+end
 
 local function emitter(parent, props)
 	local e = Instance.new("ParticleEmitter")
@@ -163,10 +211,11 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	local base = CFrame.new(0, neck, depth)
 	local K = 0.76 * s -- (same scale as the rig; the art is 10 x 10 at scale 1, its groove on the plate's groove)
 	local sheets = {
-		{ q = sheet(torso, torso, def.corona[1]), z = 0.26, gain = 0.85, amp = 0.10, hz = 0.43, turn = 1 },
-		{ q = sheet(torso, torso, def.corona[1], { ZOffset = 0.05 }), z = -0.26, gain = 0.34, amp = 0.05, hz = 0.43, turn = 1 },
+		{ q = sheet(torso, torso, def.corona[1]), z = 0, gain = 1, amp = 0.10, hz = 0.43, turn = 1 }, -- inside the plate: the leaves stay solid from both sides
+		{ q = sheet(torso, torso, def.corona[1], { ZOffset = 0.05 }), z = -0.26, gain = 0.20, amp = 0.05, hz = 0.43, turn = 1 },
+		{ q = sheet(torso, torso, def.corona[1]), z = 0.26, gain = 0.10, amp = 0.05, hz = 0.43, turn = 1 },
 	}
-	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.34, gain = 0.70, amp = 0.22, hz = 0.31, turn = -1 }) end
+	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.04, gain = 0.80, amp = 0.22, hz = 0.31, turn = -1 }) end
 	local falls = {}
 	for _, side in { -1, 1 } do
 		local f = sheet(torso, pad, def.fall, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 4 * s, TextureSpeed = 0.55, Segments = 4,
@@ -176,7 +225,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		table.insert(falls, f)
 	end
 	local pool = sheet(pad, pad, def.pool, { Width0 = 6.6 * s, Width1 = 6.6 * s })
-	pool.a0.CFrame, pool.a1.CFrame = CFrame.new(-3.3 * s, 0, 0), CFrame.new(3.3 * s, 0, 0)
+	pool.a0.CFrame, pool.a1.CFrame = CFrame.new(-3.3 * s, 0, 0) * FLAT, CFrame.new(3.3 * s, 0, 0) * FLAT
 	self._beams = { falls[1].beam, falls[2].beam, pool.beam }
 	for _, l in sheets do table.insert(self._beams, l.q.beam) end
 	for _, b in self._beams do own(b.Attachment0) own(b.Attachment1) end
@@ -226,14 +275,17 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		-- the breath in: the light is sucked back into the groove, then the hit throws it out half as far again
 		local suck = if self._burst and open > 0 then open else 0
 		local power = 0.72 + 0.28 * self._power
-		light.Brightness = 3 * power * (1 - 0.7 * suck) + 4 * kick * kick
+		light.Brightness = 2.2 * power * (1 - 0.7 * suck) + 4 * kick * kick
 		-- lying on a bench or tipped over: the back piece would cut through the floor, so it folds away
 		local up = torso.CFrame.UpVector.Y
 		lying = math.clamp(lying + (if up < 0.55 then dt else -dt) * 6, 0, 1)
 		-- (also gone whenever your body is: first person, the title screen, cutscenes)
 		local hide = math.max(lying, torso.LocalTransparencyModifier)
 		rig.fade(hide)
+		self._chip.LocalTransparencyModifier, self._chalk.LocalTransparencyModifier = hide, hide
+		light.Enabled = hide < 1
 		rig.place(base, open, swing)
+		local shown = if LoadedAura.ArtReady then 1 - hide else 0
 		for _, l in sheets do
 			local wave = if still then 0 else math.sin(clock * l.hz * math.pi * 2)
 			local k = 5 * K * (1 + 0.035 * wave * l.turn - 0.32 * suck + 0.42 * kick * kick)
@@ -242,10 +294,10 @@ function LoadedAura.Build(character: Model, look: string, opts)
 			local b = l.q.beam
 			b.Width0, b.Width1 = 2 * k, 2 * k
 			local g = l.gain * power * (1 - 0.75 * suck) * (1 - l.amp * (0.5 + 0.5 * wave * l.turn)) + 0.25 * kick * kick
-			b.LocalTransparencyModifier = 1 - math.clamp(g, 0, 1) * (1 - hide)
+			b.LocalTransparencyModifier = 1 - math.clamp(g, 0, 1) * shown
 		end
-		for _, f in falls do f.beam.LocalTransparencyModifier = 1 - (0.9 * power * (1 - suck)) * (1 - hide) end
-		pool.beam.LocalTransparencyModifier = 1 - (0.8 * power * (1 - 0.6 * suck)) * (1 - hide)
+		for _, f in falls do f.beam.LocalTransparencyModifier = 1 - (0.9 * power * (1 - suck)) * shown end
+		pool.beam.LocalTransparencyModifier = 1 - (0.8 * power * (1 - 0.6 * suck)) * shown
 		falls[1].beam.TextureSpeed = if still then 0 else 0.55 + 0.5 * kick
 		falls[2].beam.TextureSpeed = falls[1].beam.TextureSpeed
 	end))

@@ -5,6 +5,7 @@ local V, CF = rbx.Vector3, rbx.CFrame
 rbx.implementMethod("ParticleEmitter", "Emit", function(e, n) emitted[e.Name] = (emitted[e.Name] or 0) + n end)
 rbx.implementMethod("Instance", "WaitForChild", function(i, n) return i:FindFirstChild(n) end)
 rbx.implementMethod("Model", "PivotTo", function() end)
+local spawned = 0
 local signal = { Connect = function(_, f) local c c = { f = f, Disconnect = function() local i = table.find(steps, c) if i then table.remove(steps, i) end end } table.insert(steps, c) return c end }
 local workspace_ = rbx.Instance.new("Folder")
 local vfx = rbx.Instance.new("Folder")
@@ -40,7 +41,7 @@ local shared = key("Shared")
 local script_ = { Parent = setmetatable({ Parent = shared, WaitForChild = function(_, n) return vfx:FindFirstChild(n) end }, { __index = function(_, k) return key(k) end }) }
 local env = { script = script_, workspace = workspace_, game = { GetService = function(_, n) return services[n] end }, os = { clock = function() return clock end },
 	require = function(k) return assert(mods[tostring(k)], tostring(k)) end,
-	task = { wait = function() waits() end }, Instance = rbx.Instance, Enum = rbx.Enum, Color3 = rbx.Color3, CFrame = CF, Vector3 = V, Vector2 = rbx.Vector2, UDim2 = rbx.UDim2, UDim = rbx.UDim,
+	task = { wait = function() waits() end, spawn = function() end }, Instance = rbx.Instance, Enum = rbx.Enum, Color3 = rbx.Color3, CFrame = CF, Vector3 = V, Vector2 = rbx.Vector2, UDim2 = rbx.UDim2, UDim = rbx.UDim,
 	NumberSequence = rbx.NumberSequence, NumberSequenceKeypoint = rbx.NumberSequenceKeypoint, NumberRange = rbx.NumberRange, ColorSequence = rbx.ColorSequence, TweenInfo = { new = function() end } }
 mods.Theme, mods.Kit, mods.LowEnd = Theme, Kit, { IsLowEnd = function() return false end }
 local function load(f) return luau.load(luau.compile(fs.readFile(f)), { environment = env, injectGlobals = true, debugName = f })() end
@@ -82,9 +83,10 @@ do
 	for _, d in workspace_:GetDescendants() do n += 1 if d.ClassName == "Part" then meshN += 1 end end
 	check("aura: 5 meshes + 1 pad", meshN == 6, meshN)
 	h:SetLOD(1) check("LOD 1: no particles, meshes stay", h._chip.Rate == 0 and parts().PlateGold.Transparency == 0, h._chip.Rate)
-	check("light: 6 sheets for you", #h._beams == 6, #h._beams)
-	local g = Aura.Build(char, "living_legend", { others = true }) check("light: 5 sheets for others", #g._beams == 5, #g._beams) g:Destroy()
-	frame(1 / 60) local on = true for _, b in h._beams do on = on and b.Enabled and b.LocalTransparencyModifier < 0.8 end check("light: every sheet shows at rest", on, h._beams[4].LocalTransparencyModifier)
+	check("light: 7 sheets for you", #h._beams == 7, #h._beams)
+	local g = Aura.Build(char, "living_legend", { others = true }) check("light: 6 sheets for others", #g._beams == 6, #g._beams) g:Destroy()
+	frame(1 / 60) local none = true for _, b in h._beams do none = none and b.LocalTransparencyModifier == 1 end check("light: hidden until its art has loaded (no white squares)", none, none) Aura.ArtReady = true
+	frame(1 / 60) local on = true for _, b in h._beams do on = on and b.Enabled and b.LocalTransparencyModifier < 0.96 end check("light: every sheet shows at rest", on, h._beams[4].LocalTransparencyModifier)
 	h:SetLOD(2) check("LOD 2: meshes and light off", parts().PlateGold.Transparency == 1 and not h._light.Enabled, parts().PlateGold.Transparency)
 	h:SetLOD(0)
 	local torso = char:FindFirstChild("UpperTorso") local was = torso.CFrame
