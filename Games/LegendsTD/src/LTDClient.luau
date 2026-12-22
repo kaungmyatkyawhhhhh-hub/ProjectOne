@@ -4,6 +4,7 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
+local Music = require(LTD:WaitForChild("Music")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local rgb = Color3.fromRGB
 for _, c in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health } do
@@ -17,14 +18,15 @@ end
 local on = {} :: any
 function on.wave(e)
 	Hud.banner(`WAVE {e.n}`, rgb(255, 238, 206))
-	Art.sound("wave", 0.35)
+	Art.sound("wave", 0.35, 1.1225) -- G to A: the key of the music
 end
 function on.omen(e)
+	Music.duck(2.5)
 	Hud.whistleSound()
 	Hud.toast(Cfg.OmenWaves[e.n], rgb(214, 180, 255), 4)
 end
 function on.clear()
-	Art.sound("clear", 0.4)
+	Art.sound("clear", 0.4, 1.1225)
 	Hud.toast(`Wave clear! +{Cfg.WaveBonus} coins`, rgb(150, 245, 160))
 end
 function on.leak()
@@ -35,6 +37,7 @@ function on.boss()
 	task.spawn(entrance)
 end
 function on.whistle()
+	Music.duck(2)
 	Hud.whistleSound()
 	World.whistle()
 	Hud.toast("His whistle stops your units!", rgb(214, 180, 255))
@@ -67,6 +70,7 @@ Snap.OnClientEvent:Connect(World.snap)
 Run.RenderStepped:Connect(function(dt: number)
 	World.step(dt)
 	Hud.step(dt)
+	Music.step(dt)
 end)
 -- a wide first look at the map
 local me = game:GetService("Players").LocalPlayer

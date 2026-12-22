@@ -136,6 +136,10 @@ local speedBtn = button(root, BLUE, U2(64, 40), { AnchorPoint = V2(1, 0), Positi
 	Act:FireServer("Speed")
 end)
 local speedText = text(speedBtn, "1x", 18, { Size = UDim2.new(1, 0, 1, -4) })
+local musicBtn = button(root, BLUE, U2(40, 40), { AnchorPoint = V2(1, 0) }, function()
+	Act:FireServer("Music")
+end)
+local musicIcon = icon(musicBtn, "Note", 30, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2) })
 local goldPill = new("Frame", root, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 8), Size = U2(112, 36) })
 plate(goldPill, NAVY, 0.4)
 local goldText = price(goldPill, "Gold", 18, { Position = U2(0, 4) })
@@ -606,6 +610,8 @@ function Hud.step(dt: number)
 	play.TextLabel.TextSize = if loaded then 32 else 24
 	chest.Visible, units.Visible = loaded, loaded
 	goldPill.Visible = p == "Ready" and loaded
+	musicBtn.Visible, musicBtn.Position = loaded, UDim2.new(1, if playing then -84 elseif p == "Ready" then -132 else -12, 0, if playing then 8 else 6)
+	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")
 	toastText.Position = UDim2.new(0.5, 0, 1, if p == "Ready" and not windowOpen then -186 else -170)
 	local aiming = placing ~= nil and touch() -- on a phone the two buttons take the place of the cards
 	coins.Visible, tray.Visible = playing and not aiming, p ~= "Result" and not windowOpen and not aiming

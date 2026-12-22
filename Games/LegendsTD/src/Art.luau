@@ -2,8 +2,8 @@
 -- Art: ids, icon places, sounds, and how every unit and enemy is put together (joints in the model's own studs).
 local V3, rgb = Vector3.new, Color3.fromRGB
 local Art = {
-	Atlas = "rbxassetid://120238429753125", Plate = "rbxassetid://97881134013772", Sfx = "rbxassetid://133121024373334", Whistle = "rbxassetid://137113885039942",
-	Icons = { Llanero = 0, Abuela = 1, Capybara = 2, Gallo = 3, Chupacabra = 4, Silbon = 5, Chest = 6, Coin = 7, Gold = 8, Heart = 9 },
+	Atlas = "rbxassetid://86855856704398", Plate = "rbxassetid://97881134013772", Sfx = "rbxassetid://133121024373334", Whistle = "rbxassetid://137113885039942",
+	Icons = { Llanero = 0, Abuela = 1, Capybara = 2, Gallo = 3, Chupacabra = 4, Silbon = 5, Chest = 6, Coin = 7, Gold = 8, Heart = 9, Note = 10, Mute = 11 },
 	Sounds = { click = { 0, 0.08 }, place = { 0.18, 0.48 }, upgrade = { 0.58, 1.31 }, sell = { 1.41, 1.85 }, deny = { 1.95, 2.27 }, pop = { 2.37, 2.47 }, poof = { 2.57, 2.81 }, twang = { 2.91, 3.15 }, slap = { 3.25, 3.36 }, splat = { 3.46, 3.64 }, caw = { 3.74, 4.17 }, bite = { 4.27, 4.385 }, leak = { 4.485, 5.005 }, wave = { 5.105, 6.325 }, clear = { 6.425, 7.415 }, win = { 7.515, 9.435 }, lose = { 9.535, 10.715 }, creak = { 10.815, 11.335 }, prize = { 11.435, 12.685 } } :: any,
 }
 -- Size = studs in the world per model stud. Shot = what flies, Say = sound

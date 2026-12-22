@@ -33,4 +33,9 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Studio uses its own store (`LTD_Studio`), real servers `LTD_Players`.
   - Checked: 16 tests with a fake store that fails, lags and drops answers; a match with saving refused. The owner then turned on Studio access to API services, and on Roblox's real store: gold, a new Gallo and the team came back after leaving and rejoining; the autosave wrote within 24 s while playing; the save was closed after leaving. The crashed-server case is checked on the fake store only (Claude has no permission to write to the store directly). Not checked: real servers, two players.
   - Before release: register the key `User_{UserId}` for automatic deletion requests (Creator Hub, Data Stores Manager, RTBF Deletion).
-- To do: music, the scene for winning him, more legends and maps.
+- **Music, 22 Dec** (`src/Music.luau`, `art/music.py`, `art/sound/music.ogg`, asset 123603493684423): our own joropo, the harp, cuatro and maracas music of his plains. Written note by note in Python, no samples and no existing song. Three loops in one file: home (A major, 126), waves (A major, 186), boss (A minor, drums, low strings, his seven rising whistles, 200).
+  - Which loop plays follows from the match state. Quiet for his entrance and from his fall to the result; softer between waves; steps back 2 s under his whistle.
+  - Music button at the top right, saved per player (`nomusic`).
+  - The sound effects are in A. The wave horn and the clear chime were not, so they play at speed 1.1225. New musical effects: use A major notes.
+  - Checked: strings within 1 cent, loop joins on the beat with no gap, every switch in one full won match at 3x, button and memory. Measured, **not heard**: the owner's ear decides. A new audio file gives HTTP 502 until Roblox approves it (about 10 min).
+- To do: the scene for winning him, more legends and maps.

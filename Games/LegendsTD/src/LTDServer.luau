@@ -195,6 +195,8 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 			end
 		end
 		hold = 0
+	elseif what == "Music" then -- on or off, remembered for the next visit
+		set(p, "NoMusic", not get(p, "NoMusic"))
 	elseif what == "Crate" then
 		openCrate(p)
 	elseif what == "Equip" and not (sim and sim.phase ~= "Result") and type(a) == "string" and Cfg.Units[a] and get(p, "U_" .. a) then

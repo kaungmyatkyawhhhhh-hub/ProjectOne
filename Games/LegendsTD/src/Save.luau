@@ -77,7 +77,7 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), wins = p:GetAttribute("Wins"), miss = p:GetAttribute("Miss"), units = {}, team = {} } :: any
+	local d = { gold = p:GetAttribute("Gold"), wins = p:GetAttribute("Wins"), miss = p:GetAttribute("Miss"), nomusic = p:GetAttribute("NoMusic") == true, units = {}, team = {} } :: any
 	for _, k in Cfg.UnitOrder do
 		d.units[k] = p:GetAttribute("U_" .. k)
 		if p:GetAttribute("E_" .. k) then
@@ -106,6 +106,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 	if n == 0 then
 		p:SetAttribute("E_Llanero", true)
 	end
+	p:SetAttribute("NoMusic", d.nomusic == true)
 	p:SetAttribute("Wins", whole(d.wins, 0))
 	p:SetAttribute("Miss", whole(d.miss, 0))
 	p:SetAttribute("Gold", whole(d.gold, Cfg.StartGold)) -- last: Gold being there means the player is ready

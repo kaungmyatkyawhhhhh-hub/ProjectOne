@@ -168,6 +168,14 @@ join("Icon_Gold",[bar((-.8,0,.26),8),bar((.8,0,.26),-6),bar((0,-.1,.78),4)])
 bm=bmesh.new(); f=bm.faces.new([bm.verts.new((16*math.sin(t)**3/16,-.2,(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/16)) for t in[k/40*math.tau for k in range(40)]])
 q=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,vec=(0,.5,0),verts=[v for v in q["geom"] if isinstance(v,bmesh.types.BMVert)]); bmesh.ops.bevel(bm,geom=[e for e in bm.edges if abs(e.verts[0].co.y-e.verts[1].co.y)<.01],offset=.06,segments=3,profile=.5,affect="EDGES")
 join("Icon_Heart",[obj("h",bm,["hot"])])
+def note(m):
+    def head(x,z):
+        b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=24,v_segments=14,radius=1); b.transform(Matrix.Translation((x,0,z))@Matrix.Rotation(math.radians(-20),4,"Y")@Matrix.Diagonal((.4,.3,.29,1))); return obj("n",b,[m])
+    b=rb((.12,0,.86),(1.26,.3,.36),m,.07)
+    for v in b.data.vertices: v.co.z+=(v.co.x-.12)*.2
+    return [head(-.72,-.72),head(.48,-.5),rb((-.42,0,.04),(.18,.24,1.5),m,.06),rb((.78,0,.28),(.18,.24,1.5),m,.06),b]
+join("Icon_Note",note("white"))
+join("Icon_Mute",note("grey2")+[rb((0,-.55,0),(2.5,.2,.26),"hot",.08,1,(0,-45,0))])
 sc=bpy.context.scene
 for e in("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):
     try: sc.render.engine=e; break
@@ -179,10 +187,11 @@ def light(rot,e,c):
 light((50,0,-35),3.1,(1,.93,.8)); light((62,0,150),2.6,(.5,.75,1)); light((75,0,50),.7,(1,.7,.5))
 cam=bpy.data.objects.new("c",bpy.data.cameras.new("c")); bpy.context.collection.objects.link(cam); sc.camera=cam; cam.data.type="ORTHO"
 def pic(n,pre,at,size,eye=(-9,-20,6)):
+    if os.environ.get("ONLY","") not in n: return
     for o in bpy.data.objects:
         if o.type=="MESH": o.hide_render=not o.name.startswith(pre)
     cam.data.ortho_scale=size; cam.location=V(at)+V(eye); cam.rotation_euler=(-V(eye)).to_track_quat("-Z","Y").to_euler(); sc.render.filepath=os.path.join(out,n+".png"); bpy.ops.render.render(write_still=True)
 if "SILBON" in os.environ: pic("face_Silbon",("",),(0,-1.4,15.3),5.6,(-7,-20,-7.5)); sys.exit()
 for n,at,s in(("Llanero",(0,0,3.05),6.7),("Abuela",(0,0,3.1),6.7),("Capybara",(0,-.4,2.1),5.6),("Gallo",(0,.5,2.8),6.4),("Chupacabra",(0,.2,2.95),7),("Sack",(0,0,2),5),("Hat",(0,0,1.7),5),("Big",(0,0,3.1),8),("Chest",(0,0,1.6),5.4)): pic("full_"+n,(n+"_",),at,s)
 for n,at,s in(("Llanero",(0,0,4.5),3.9),("Abuela",(0,0,4.5),3.9),("Capybara",(0,-1.2,2.9),4.1),("Gallo",(0,-.3,4.0),3.9),("Chupacabra",(0,-.7,4.0),4.2)): pic("face_"+n,(n+"_",),at,s)
-for n,at,s in(("Coin",(0,0,0),2.3),("Gold",(0,0,.55),3.3),("Heart",(0,0,.05),2.5)): pic("icon_"+n,("Icon_"+n,),at,s,(-5,-20,4))
+for n,at,s in(("Coin",(0,0,0),2.3),("Gold",(0,0,.55),3.3),("Heart",(0,0,.05),2.5),("Note",(0,0,.05),2.7),("Mute",(0,0,.05),2.7)): pic("icon_"+n,("Icon_"+n,),at,s,(-5,-20,4))

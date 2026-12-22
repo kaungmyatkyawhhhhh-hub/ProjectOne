@@ -372,7 +372,7 @@ local function sync(c: Instance)
 		if old then
 			ring(pos + V3(0, 0.2, 0), 0.6, 3, 0.45, Art.Levels[level], 0)
 			puff(pos + V3(0, 1.6, 0), Art.Levels[level], 12, 0.7)
-			Art.sound("upgrade", 0.45, 0.94 + 0.06 * level)
+			Art.sound("upgrade", 0.45, ({ 1, 1, 4 / 3, 3 / 2 })[level]) -- A, D, E: in tune with the music
 		else
 			puff(pos + V3(0, 0.3, 0), rgb(226, 190, 130), 12, 1)
 			Art.sound("place", 0.6)
