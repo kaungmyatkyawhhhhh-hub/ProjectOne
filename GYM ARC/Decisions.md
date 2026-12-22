@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4596, v4598, v4601, v4606): rounds 33-41, fists, shorts, tight waist, and the max-stage bug (body-limbs)
+- **Owner:** "Fix hands + shorts", autopilot on.
+- **Decision / built:**
+  - Real closed fists, toes, charcoal one-piece shorts (thighs visible through them), a sculpted stage 0 from the same muscle list (R33-R37).
+  - The fist is centred on the hand part, because every machine grips at the hand part's middle (R38, v4601).
+  - Bigger main muscles, thinner outlines, uneven ab strips, vest hem tucked under a flat waistband, belly narrows toward the shorts from stage 9 up, slimmer wrists (R39-R41, v4606, asset 77107786716551).
+  - `StageBodyClient`: body updates run with `task.defer`, plus a watchdog that restarts a dead body loop.
+  - **`Config.Muscles.DrawLooksFromLevels`:** a player at the last Growth Spurt (25) is never drawn below the full look. Before, EXP restarting at 0 drew only the kept 65%: a stage 25 body shrank to about stage 9.
+- **Checked:** body Doctor 1,404 checks / 0 fails on M41; backface check clean on all 9 steps; under 12k tris each. Real bench press at spurt 25 in Play. Curl and leg press were checked on M38 (v4601) only. Max-stage fix: look at spurt 25 with 0 EXP was 0.650, now 1.000; spurts 0, 10 and 24 and NPC data keep their own path.
+- **Score, honestly:** each sheet rated alone by two fresh raters: M41 6.4 / 6.6, M37 6.4 / 6.6. A tie. M41 shipped because it fits the owner's tight-waist target, not because it scored higher. The 8/10 target is NOT met; Silver's got 6.9 / 7.4 in the same kind of test.
+- **Open:** setting a spurt in Play froze the client for one 2.8 s frame, and two Plays logged bursts of script timeouts (cause not found). Watchdog restart never seen firing. Old saves and phone FPS not tested.
+- **Don't:** go on tuning muscle shapes for score: nine rounds stayed inside rater noise. Don't lower the max-stage floor in DrawLooksFromLevels.
+- **Backups:** `ServerStorage.BodyStagesR15_M38 / _M41`, `ClaudeTools.Muscles_v4601`, `ClaudeTools.StageBodyClient_v4593`.
+
 ## 19 Dec 2026 (v4509): round 14, the body is ONE skinned mesh (body-limbs)
 - **Owner:** "Build skinned mesh" (after round 13: a clean sculpt did not lift the blind 5.5; the part shells were suspected).
 - **Built:**

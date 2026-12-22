@@ -68,3 +68,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | sent blind raters to a sheet whose build had failed; check the file exists before asking for a rating.
 - 22 Dec | body-limbs | marching cubes: a cut plane landing exactly on a grid row leaves the end cap open. Offset the grid padding (2.37 cells, not 2) and run the closed-mesh check before upload.
 - 22 Dec | body-limbs | built a whole ladder before opening the owner's reference frames; the style note arrived mid-task and the build was redone. Open the reference sheets first for any body work.
+- 22 Dec | body-limbs | tested bodies on ladder dummies only, so the max stage bug (spurt 25 drew a stage 9 body) went unseen. Always check a real PLAYER at stage 0, a middle stage and 25.
+- 22 Dec | body-limbs | side-by-side blind ratings had order bias: in two rounds both raters picked whichever sheet came second. Rate each sheet alone, two raters each.
+- 22 Dec | body-limbs | moved the sculpt but not the shading step (it still used the old positions): jagged shards. Put a warp inside the shape function both steps call.
