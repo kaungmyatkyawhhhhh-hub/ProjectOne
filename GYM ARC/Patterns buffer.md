@@ -115,3 +115,7 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | gui-modern | built a skin for an hour after the owner had rejected it; the commit saying so was in the log | read the direction note again and `git log` right before each build step
 - 23 Dec | gui-modern | a script saved another script's temporary camera limits as the player's own, so the zoom stayed locked | one script owns a player setting; others ask it
 - 23 Dec | lifting | the record banner gave up when the top was busy and used its 20 s wait anyway; three other things drew over it | fire a record during a story line, with the shop card and rep line on, before calling a banner done
+- 23 Dec | bodies | owner: gap between the legs and wrong proportions; the sculpt had drifted 12-23% wider than the body he picked | measure finished widths against the picked body at every build (r54/widths.py)
+- 23 Dec | bodies | the sculpt step crashed, the script hid the error, and I judged an old picture twice | scripts stop when the output file is not newer than the start
+- 23 Dec | bodies | four tries at smoothing a ridge on bent knees; the muscles were switched off at the joint line by a flat end cut | when a flaw sits on an exact height, print each layer across it before changing anything
+- 23 Dec | bodies | a check render ran beside the picture set and overwrote its files | one render at a time per temp folder

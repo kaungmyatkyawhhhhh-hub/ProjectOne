@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (nothing in the game yet): how the new bodies are shaped (body-limbs)
+- **Owner, on the first new sculpt:** "i think the problem is the proportions, the gap between the legs" and "also the proportions". The day before: keep the Robloxian 2.0 hands and feet, and no muscle outlines ("just like a black outline around each muscle").
+- **Legs:** thighs, calves and feet stand side by side with no gap at every stage, like the stock body.
+- **Widths:** the finished body (muscles included) stays within about 6% of row D, the body the owner picked. Stage 25: chest .640, waist .519, upper arm .335, forearm .328, thigh .333, calf .290, shoulders 1.194 (share of sole to neck). The first sculpt had drifted 12-23% wider.
+- **Muscle lines:** muscles overlap like real ones, the upper one ending in a step over the lower one. No painted lines, no baked outline.
+- **How it was checked:** `r54/widths.py` (widths), `hem.py` (skin never shows through the shorts), `outline.py` (thin dark lines under 5%), six lift poses, three skin tones. All in Blender so far.
+- **Don't:** put any of it on stages 1-25 before the owner has said yes to a normal game-camera picture. Don't copy leg positions from the Silver's Gym boss pictures, they are in the middle of a walk.
+
 ## 23 Dec 2026 (v4674): the first view after PLAY is picked where you stand, and the zoom can't lock (gui-modern)
 - **Cause:** PLAY worked out its camera at the spawn, then the tutorial moved a new player to the bench. The camera landed on the edge of the Incline Bench's plates, sometimes inside them.
 - **Now:** `MenuClient.clearView` looks from behind you, stops short of the first machine or wall, and turns only if there are under 8.5 studs of room. People don't count as walls. Nothing in the way = your zoom is left alone.
