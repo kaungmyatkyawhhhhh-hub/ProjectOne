@@ -1,3 +1,5 @@
+> **SCRAPPED 22 Dec 2026 by the owner.** Replaced by `Games/LegendsTD`. Kept only for its lessons and code.
+
 # NIGHTKEEPERS: free roam (22 Dec 2026). Where this differs from CONTRACT.md, this file wins.
 
 **Owner's words:** "the game looks pretty boring", "unflexible ... restricted and no freedom and fixed in one screen", "should be like tds ... best quality and performing", "creative ... standout from other boring tower defense games that fail".

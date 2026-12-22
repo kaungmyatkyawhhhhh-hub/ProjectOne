@@ -25,6 +25,7 @@ How to make Roblox games better in every way, researched 28 Oct 2026 for GYM ARC
 
 ## Detailed research notes (with all sources)
 - [[01 Patterns from all 100]]: the top 100 new chart games of 22 Dec 2026, one video watched each; what they share, the gaps, and five part notes with every game (folder `Research notes/2026-12-22 Top 100 new chart games`)
+- [[2026-12-22 Watch study - How people use Opus 5.6 for Roblox (4 TikToks)]]: every frame of four viral Opus 5.6 clips; the method (research, reference sheet, Blender in phases, shot list) and the cutscene recipe with exact times
 - [[Playbook notes - Discovery and marketing]]
 - [[Playbook notes - Onboarding, retention and live ops]]
 - [[Playbook notes - Monetization]]
