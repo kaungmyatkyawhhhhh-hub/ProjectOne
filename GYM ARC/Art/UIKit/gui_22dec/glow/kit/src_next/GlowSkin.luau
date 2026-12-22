@@ -432,12 +432,15 @@ local function slabFace(slab: GuiObject, kind: string)
 end
 
 -- one tidy pass over a window's own hand-made parts (and whatever is added later)
+local OLD_PARTS = { Rays = true, Gloss = true, InnerRing = true, Lip = true, TopLight = true, ShineClip = true, Hex = true, Stripes = true, BadgeShade = true }
 local function tidy(item: Instance)
-	if item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox") then
+	if OLD_PARTS[item.Name] and item:IsA("GuiObject") then
+		item.Visible = false
+	elseif item:IsA("UIGradient") and item.Name == "Face" and item.Parent and item.Parent.Name == "Tile" then
+		item.Rotation, item.Color = 90, CARD
+	elseif item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox") then
 		local face = item.FontFace
 		if face.Style == Enum.FontStyle.Italic then item.FontFace = Font.new(face.Family, face.Weight) end
-	elseif item:IsA("ImageLabel") and item.Name == "Hex" then
-		item.ImageTransparency = 1
 	elseif item:IsA("UICorner") then
 		local r = item.CornerRadius
 		if r.Scale == 0 and r.Offset > 0 and r.Offset <= 8 then
