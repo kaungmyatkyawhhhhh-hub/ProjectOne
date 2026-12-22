@@ -19,7 +19,7 @@ LoadedAura.__index = LoadedAura
 -- each mesh: group (plate | wreath), material, colour. tongue = flame flipbook with its colours baked in.
 LoadedAura.Looks = {
 	living_legend = {
-		live = true, gold = true, mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		live = true, hero = true, gold = true, mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
 		corona = { "rbxassetid://74537064602955", "rbxassetid://111611155868249" }, fall = "rbxassetid://115535465048627", pool = "rbxassetid://128182171702101",
 		parts = {
 			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
@@ -31,7 +31,7 @@ LoadedAura.Looks = {
 	},
 	-- (23 Dec) half cracked basalt, half ice (vault Art/VFX/elemental). falls = left, right; a lit part's 4th value = its three build-up colours
 	elemental = {
-		live = true, mesh = "elemental", bright = 1.1, light = C("#FFD2B0"), chip = { C("#FFE0B0"), C("#FF7A2E") },
+		live = true, hero = true, mesh = "elemental", bright = 1.1, light = C("#FFD2B0"), chip = { C("#FFE0B0"), C("#FF7A2E") },
 		corona = { "rbxassetid://105022238227439", "rbxassetid://109253080879901" }, falls = { "rbxassetid://128409772171352", "rbxassetid://127491416628606" }, pool = "rbxassetid://114794290861531", room = { C("#8A8480"), C("#DCD6D0") },
 		parts = {
 			BasaltRing = { "plate", Enum.Material.SmoothPlastic, C("#6A6664") },
@@ -46,10 +46,38 @@ LoadedAura.Looks = {
 			SteelLit = { "plate", Enum.Material.Neon, C("#FFF1E0") },
 		},
 	},
+	-- (23 Dec) the two Legendaries (vault Art/VFX/legendary_back.py): smaller, one light sheet fewer, and the roll keeps its card (hero = the big scene, Mythic only)
+	forged = {
+		live = false, quiet = true, mesh = "forged", bright = 1.0, light = C("#FFB070"), chip = { C("#FFD9A0"), C("#FF6A1E") },
+		corona = { "rbxassetid://133402459134481" }, fall = "rbxassetid://108138841035849", pool = "rbxassetid://73018654684123",
+		parts = {
+			Iron = { "plate", Enum.Material.Metal, C("#747A83") },
+			Web = { "plate", Enum.Material.Metal, C("#6E7682") },
+			IronWarm = { "plate", Enum.Material.Metal, C("#FFC8A0") },
+			Molten = { "plate", Enum.Material.Neon, C("#FF6A1E") },
+			Tip = { "plate", Enum.Material.Neon, C("#FF9A3C") },
+			Steel = { "plate", Enum.Material.Metal, C("#8B929B") },
+			Head = { "wreath", Enum.Material.Metal, C("#92979C") },
+			Collar = { "wreath", Enum.Material.Metal, C("#868D95") },
+			Grip = { "wreath", Enum.Material.SmoothPlastic, C("#8E5C34") },
+			Leather = { "wreath", Enum.Material.SmoothPlastic, C("#5E3724") },
+		},
+	},
+	gemstone = {
+		live = false, quiet = true, mesh = "gemstone", bright = 1.0, light = C("#C9A6FF"), chip = { C("#E6D6FF"), C("#9A5CFF") },
+		corona = { "rbxassetid://80999473842191" }, fall = "rbxassetid://108049821647105", pool = "rbxassetid://136099085529414",
+		parts = {
+			Silver = { "plate", Enum.Material.Metal, C("#B2B6BE") },
+			Tray = { "plate", Enum.Material.SmoothPlastic, C("#4A4D54") },
+			Spark = { "plate", Enum.Material.SmoothPlastic, C("#F4F7FF") },
+			Gem = { "wreath", Enum.Material.SmoothPlastic, C("#CDA6F4") },
+			Bezel = { "wreath", Enum.Material.Metal, C("#C9CCD2") },
+		},
+	},
 }
 local IRON = C("#26221F")
 local function art(d) -- every light picture of a look
-	return { d.corona[1], d.corona[2], if d.falls then d.falls[1] else d.fall, if d.falls then d.falls[2] else d.fall, d.pool }
+	return { d.corona[1], d.corona[2] or d.corona[1], if d.falls then d.falls[1] else d.fall, if d.falls then d.falls[2] else d.fall, d.pool }
 end
 LoadedAura.ArtReady = {} -- [look] = true once its light pictures are here
 LoadedAura.Here = {} -- [look] = true once everything is downloaded (the roll plays the card scene until then)
@@ -256,7 +284,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		{ q = sheet(torso, torso, def.corona[1], { ZOffset = 0.05 }), z = -0.26, gain = 0.20, amp = 0.05, hz = 0.43, turn = 1 },
 		{ q = sheet(torso, torso, def.corona[1]), z = 0.26, gain = 0.10, amp = 0.05, hz = 0.43, turn = 1 },
 	}
-	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.04, gain = 0.80, amp = 0.22, hz = 0.31, turn = -1 }) end
+	if share == 1 and not def.quiet then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.04, gain = 0.80, amp = 0.22, hz = 0.31, turn = -1 }) end
 	for _, l in sheets do l.q.beam.Brightness = def.bright or 1.5 end
 	local falls = {}
 	for i, side in { -1, 1 } do

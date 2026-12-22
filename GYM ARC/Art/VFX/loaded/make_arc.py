@@ -95,8 +95,9 @@ parts={"PlateGold":join("PlateGold",[gold,crest]),"PlateDark":join("PlateDark",[
  "WreathGold":join("WreathGold",[WL[0],WR[0]]),"WreathStem":join("WreathStem",[WL[1],WR[1]])}
 for n,o in parts.items():
     o.data.name=n; o.data.calc_loop_triangles(); print("TRIS",n,len(o.data.loop_triangles))
-bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath=os.path.join(D,"legend_back.glb"),export_format="GLB",use_selection=True)
+import sys; sys.path.insert(0,os.path.join(D,"..")); import aura_shade as AS
+AS.shade(parts,["PlateLit"],[{"PlateGold","PlateDark"},{"WreathGold","WreathStem"}])
+AS.export(parts,os.path.join(D,"legend_back_v2.glb"),["PlateLit"])   # v2 = shaded; legend_back.glb is the unshaded one in the place
 # ---- preview: a clothed blocky dummy, 5.5 studs, bright gym-like light
 def cube(n,s,at,c):
     bpy.ops.mesh.primitive_cube_add(size=1,location=at); o=bpy.context.object; o.scale=s
@@ -118,6 +119,10 @@ for r,e in(((50,12,25),3.2),((65,0,-120),1.4)):
     l=bpy.data.lights.new("s","SUN"); l.energy=e; o=bpy.data.objects.new("s",l); o.rotation_euler=[math.radians(q) for q in r]; bpy.context.collection.objects.link(o)
 cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); bpy.context.collection.objects.link(cam); s.camera=cam; cd.type="ORTHO"; cd.ortho_scale=9
 s.render.resolution_x=s.render.resolution_y=700; s.view_settings.view_transform="Standard"
-for n,az in(("front",0),("three",38),("back",180)):
+def shot(n,az):
     a=math.radians(az); p=Vector((20*math.sin(a),-20*math.cos(a),3)); t=Vector((0,-.3,-.35)); cam.location=p+t
     cam.rotation_euler=(-p).to_track_quat("-Z","Y").to_euler(); s.render.filepath=os.path.join(D,f"prev_{n}.png"); bpy.ops.render.render(write_still=True)
+for n,az in(("front",0),("three",38),("back",180),("side",90)): shot(n,az)
+for o in list(bpy.data.objects):
+    if o.type=="MESH" and o.name not in parts: o.hide_render=True
+AS.proof(parts,D,lambda n:shot(n,0))

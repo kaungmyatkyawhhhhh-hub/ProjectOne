@@ -198,6 +198,11 @@ I built two aura back pieces (GYM ARC Forged, Gemstone) straight in Blender code
 - Rare worn pieces are high detail (up to about 10-20k triangles), never low-poly.
 - Glow, falls, floor light and sparks are Blender renders, never Python gradients.
 - No upload and no card picture before the gates pass.
+- **Measure the sheet, don't eyeball it** (GYM ARC `Art/VFX/trace.py` + `fit.py`): a second magenta picture (finished piece + parts laid out) gives sizes; fit the assembly to it (Forged 0.96, gems 0.95+). To change a size, ask Gemini in plain words ("make the ring band HALF as wide"); percentages were ignored.
+- **An outline match isn't a look match.** The first build matched 0.96 and still looked soft. Compare SHEET | RENDER side by side and list surfaces: hammered plates, chips, cut stones, wound leather.
+- **Open the exported file, not the source.** Blender wrote the baked shading as COLOR_1 with a white COLOR_0. `aura_shade.py` exports and checks; run `model_gate.py` and `check_backfaces.py` after every build (it caught an inside-out surface).
+- **Glow in Blender = thin folded sheets** (`light3d.py`): additive emission divided by how squarely you look at the sheet, so folds draw their own bright licks. Streams are many separate strands swaying together; one folded sheet only gave fog. Sparks and glitter are small real shapes. Tiling strips: draw 1.5x tall, cut the middle.
+- A rarer aura's new light must beat its own old light side by side before it is swapped in.
 
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.

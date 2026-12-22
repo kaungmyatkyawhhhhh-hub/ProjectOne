@@ -19,6 +19,12 @@ local elem = rbx.Instance.new("Model") elem.Name = "elemental" elem.Parent = mes
 for n, d in { BasaltRing = { V.new(2.3368, 4.8859, 0.48), V.new(-1.4273, 0.1254, -0.0) }, BasaltWing = { V.new(2.7481, 4.5695, 0.6219), V.new(-2.7628, 1.6146, -0.01) }, MoltenRing = { V.new(2.2472, 4.7348, 0.34), V.new(-1.4255, 0.1512, -0.0) }, MoltenWing = { V.new(2.4636, 4.2621, 0.4851), V.new(-2.6761, 1.5069, -0.0078) }, IceRing = { V.new(2.3413, 4.9246, 0.48), V.new(1.4295, 0.1271, -0.0) }, IceWing = { V.new(2.5967, 4.6054, 0.6635), V.new(2.7167, 1.6008, 0.009) }, CoreRing = { V.new(1.7146, 4.0053, 0.3), V.new(1.4499, 0.2179, -0.0) }, CoreWing = { V.new(1.7178, 3.789, 0.7632), V.new(2.8415, 1.5328, -0.0) }, Steel = { V.new(1.08, 1.18, 0.8), V.new(0.0, 2.33, -0.0) }, SteelLit = { V.new(0.38, 0.58, 0.88), V.new(0.0, 2.3, -0.0) } } do
 	local p = rbx.Instance.new("Part") p.Name, p.Size = n, d[1] p:SetAttribute("Off", d[2]) p.Parent = elem
 end
+do local m = rbx.Instance.new("Model") m.Name = "forged" m.Parent = meshes
+	for n, d in { Web = { V.new(4.5444, 3.8537, 0.4481), V.new(0.0020, 0.3468, 0.0001) }, Iron = { V.new(5.1, 4.3214, 0.7751), V.new(-0.0000, 0.3893, -0.0) }, IronWarm = { V.new(3.6686, 1.3149, 0.7446), V.new(-0.0000, -1.6721, 0.0) }, Molten = { V.new(3.6367, 1.2576, 0.51), V.new(-0.0000, -1.6598, 0.0) }, Tip = { V.new(2.0744, 1.1097, 0.7446), V.new(-0.0000, -1.8893, 0.0) }, Steel = { V.new(4.1828, 3.2487, 0.6304), V.new(-0.0000, 0.4972, 0.0) }, Grip = { V.new(6.4934, 3.8376, 1.1361), V.new(-0.0000, 1.2603, -0.9754) }, Leather = { V.new(5.2597, 2.6887, 1.2365), V.new(-0.0000, -1.0028, -0.9754) }, Collar = { V.new(6.096, 1.0493, 1.2923), V.new(-0.0000, -2.2177, -0.9754) }, Head = { V.new(7.4144, 2.4186, 1.5257), V.new(0.0000, 2.4836, -0.9754) } } do local p = rbx.Instance.new("Part") p.Name, p.Size = n, d[1] p:SetAttribute("Off", d[2]) p.Parent = m end
+end
+do local m = rbx.Instance.new("Model") m.Name = "gemstone" m.Parent = meshes
+	for n, d in { Silver = { V.new(5.0978, 5.0448, 0.5712), V.new(-0.0000, 0.0276, 0.0) }, Tray = { V.new(3.9501, 1.7328, 0.4947), V.new(-0.0000, -0.9247, 0.0) }, Spark = { V.new(3.8448, 1.5673, 0.6528), V.new(-0.0000, -0.904, 0.0) }, Gem = { V.new(6.4207, 3.2258, 0.9935), V.new(0.0138, 1.9857, 0.0) }, Bezel = { V.new(6.5529, 3.4257, 1.0137), V.new(0.0141, 1.9707, 0.0) } } do local p = rbx.Instance.new("Part") p.Name, p.Size = n, d[1] p:SetAttribute("Off", d[2]) p.Parent = m end
+end
 local function body(k)
 	local m = rbx.Instance.new("Model")
 	local function part(n, size, y) local p = rbx.Instance.new("Part") p.Name, p.Size, p.CFrame = n, size * k, CF.new(0, y * k, 0) p.LocalTransparencyModifier = 0 p.Parent = m end
@@ -165,5 +171,18 @@ do -- ELEMENTAL: two elements, same machine
 	local r2 = Reveal.Play({ parent = parent, root = root, look = "elemental", rarity = "Mythic", color = rbx.Color3.new(1, 0, 0), name = "Elemental", odds = "1 in 400", sound = function() end, skip = function() return false end })
 	check("elemental roll: the ice core climbs through its own blues", seen["04122E"] and seen["0A3C8A"] and seen["2A86D8"] and seen["BDEFFF"], tt)
 	r2.Destroy() check("elemental roll: cleans up", #parent:GetDescendants() + #root:GetDescendants() + #steps == 0, #steps)
+end
+for look, n in { forged = 10, gemstone = 5 } do -- LEGENDARY: calmer than the Mythics, card roll
+	local def = Aura.Looks[look]
+	check(look .. ": not a hero scene in the roll", def.hero == nil, tostring(def.hero))
+	for _, k in { 1, 1.3 } do local c2 = body(k) local h = Aura.Build(c2, look, {}) frame(1 / 60)
+		check(look .. " x" .. k .. ": " .. n .. " meshes, 6 sheets", #h._rig.pieces == n and #h._beams == 6, #h._rig.pieces .. " / " .. #h._beams)
+		check(look .. " x" .. k .. ": falls and floor use their own art", h._beams[1].Texture == def.fall and h._beams[2].Texture == def.fall and h._beams[3].Texture == def.pool, h._beams[1].Texture)
+		local low = 99 for _, p in h._rig.pieces do low = math.min(low, 3.2 * k + p.part:FindFirstChildOfClass("Weld").C0.Position.Y - p.part.Size.Y / 2) end
+		check(look .. " x" .. k .. ": clears the floor", low > 0.2, low)
+		emitted = {} h:SetPower(1) h:Burst() for _ = 1, 60 do frame(1 / 60) end
+		check(look .. " x" .. k .. ": one hit per burst", emitted.Chip == 7, emitted.Chip)
+		h:SetLOD(2) h:Destroy() end
+	check(look .. ": cleans up", #steps == 0 and #workspace_:GetDescendants() == 1, #workspace_:GetDescendants())
 end
 print(ran .. " checks ran, " .. fails .. " failed")

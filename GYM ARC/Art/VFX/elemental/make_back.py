@@ -132,10 +132,12 @@ def finish(n,bs):
     k="basalt" if n.startswith("Basalt") else "molten" if n.startswith("Molten") else "ice" if n.startswith("Ice") else "core" if n.startswith("Core") or n=="SteelLit" else "steel"
     me.materials.append(M[k]); print("TRIS",n,len(me.polygons),"open edges",op); return o
 OBJ={n:finish(n,b) for n,b in G.items()}
+import sys; sys.path.insert(0,os.path.join(D,"..")); import aura_shade as AS
+LIT=["MoltenRing","MoltenWing","CoreRing","CoreWing","SteelLit"]
+AS.shade(OBJ,LIT,[{"BasaltRing","IceRing","Steel"},{"BasaltWing","IceWing"}],L=.42,tone={"BasaltRing":.12,"BasaltWing":.30})   # ring and wings move against each other
 # Roblox turns the import half round: export it turned, so fire ends up on -X there too
 for o in OBJ.values(): o.data.transform(Matrix.Rotation(math.pi,4,"Z"))
-bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath=os.path.join(D,"elemental_back.glb"),export_format="GLB",use_selection=True,export_vertex_color="ACTIVE",export_all_vertex_colors=True)
+AS.export(OBJ,os.path.join(D,"elemental_back_v2.glb"),LIT)   # v2 = shaded; elemental_back.glb is the unshaded one in v4683
 for o in OBJ.values(): o.data.transform(Matrix.Rotation(math.pi,4,"Z"))
 bpy.context.view_layer.update()
 import json; json.dump({n:[[round(v,4) for v in ((Vector(o.bound_box[0])+Vector(o.bound_box[6]))/2)],[round(v,4) for v in o.dimensions]] for n,o in OBJ.items()},open(os.path.join(D,"parts.json"),"w"),indent=1)
@@ -166,3 +168,4 @@ def shot(n,az,plate=True,bod=True):
     cam.rotation_euler=(-p).to_track_quat("-Z","Y").to_euler(); s.render.filepath=os.path.join(D,f"prev_{n}.png"); bpy.ops.render.render(write_still=True)
 if "--export" in __import__("sys").argv: raise SystemExit
 shot("front",0); shot("three",35); shot("back",180); shot("plate",0,True,False); shot("body",0,False,True); shot("side",90)
+AS.proof(OBJ,D,lambda n:shot(n,0,True,False))
