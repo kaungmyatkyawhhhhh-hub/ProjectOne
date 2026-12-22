@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: onboarding publish checker (tutorial-audit; first ten minutes, new + returning player, PC + phone, graphics 1; Doctor + screenshot-only Play on temp data, no edits) | Since: 2026-12-22 20:04 UTC | Heartbeat: 2026-12-22 20:04 UTC | Status: QUEUED (after gui-modern: full first-ten-minutes check, ~40 min; Studio untouched until then)
 Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 19:51 UTC | Status: QUEUED (after lifting: 5 fixes to GUI look E on the same 3 screens; all patches ready offline; UI modules + two GymArcDoctorClient rows; ~25 min; Studio untouched)
 Holder: lifting (BUG: reps freeze in the tutorial, PUMP mismatch; MachineClient only; then default critical + PR effect) | Since: 2026-12-22 19:47 UTC | Heartbeat: 2026-12-22 19:47 UTC | Status: WORKING (three record-banner leftovers, then shelve LiftFXSets; MachineClient, LiftFX, GymArcDoctorClient, GymAssets.LiftFXSets; ~25 min)
 Holder: body-limbs round 50 (hips + thighs of the 26 bodies; BodyStagesR15, test rigs in Play, screenshot-only) | Since: 2026-12-22 11:53 UTC | Heartbeat: 2026-12-22 19:47 UTC | Status: DONE for now (join test passed, rigs + import removed, Play stopped, nothing saved, place unchanged since v4690; back later ~10 min for one picture) | lock free, go. Next: lifting
