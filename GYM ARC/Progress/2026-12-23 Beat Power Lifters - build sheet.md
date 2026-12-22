@@ -30,6 +30,10 @@ Picture: `2026-12-23 Swarm winner beside the real game.jpg` (left). Source `Art/
 
 **Owner on the three skins in the drawing, 23 Dec: "These skins look absolutely horrifying".** The skin look is rejected; `people.py` is not a reference. The 60-judge win leaned on these figures, so it no longer counts as proof: the screen is judged again with skins the owner likes. The HUD part stays. Redo: a normal friendly face, muscles that still read, detail in a few places with calm areas between, a real material with little glow, normal gym clothes. One picture, the owner's yes first, then the displays.
 
+**Redone skins approved, 23 Dec:** owner "Yes, use them" on `2026-12-23 Three skins redo for the owner.jpg` (person first; only arms and lower legs change). They go in with the finished new bodies, after the Christmas publish. Hands and feet become one plain matching tone in the game.
+
+**Left buttons:** style A (dark glass, 3D icon), `2026-12-23 Walking screen buttons, now and three styles.jpg`. Coordinator's choice so work can go on, the owner has not picked yet; keep B and C easy to swap in.
+
 **Something to chase (vfx-lead):** three display figures near the entrance wearing real skins (Inferno, Frostbite, Black Marble), each with a sign: skin name and how to get it. They are clearly displays: no made-up player names, no fake players. The figure must be the same skin the player gets.
 
 **Not decided:** most judges playing a kid who dislikes dark places chose a brighter rival. The owner chose the 15 Dec lighting, so nobody changes it without his yes.
