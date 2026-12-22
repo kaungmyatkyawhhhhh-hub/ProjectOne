@@ -85,7 +85,7 @@ C.RestTime = 3
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
 	Silbon = {
-		Title = "EL SILBÓN", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Own = "Beat him first", Away = "You beat El Silbón, but he got away.", Him = "him",
+		Title = "EL SILBÓN", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón, but he got away.", Him = "him",
 		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
 		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, -- { x, z, radius } no unit here
 		KindOrder = { "Sack", "Hat", "Big", "Boss" },
@@ -118,7 +118,7 @@ C.Legends = {
 		},
 	},
 	Yaga = {
-		Title = "BABA YAGA", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Own = "Beat her first", Away = "You beat Baba Yaga, but she got away.", Him = "her", Need = "Silbon",
+		Title = "BABA YAGA", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga, but she got away.", Him = "her", Need = "Silbon",
 		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
 		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } },
 		KindOrder = { "Broom", "Goose", "Mortar", "Boss" },

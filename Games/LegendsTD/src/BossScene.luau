@@ -1,6 +1,6 @@
 --!strict
--- BossScene: the stage for every legend's entrance (camera, your hero, black bars, name, skip, putting everything back).
--- What happens on it is in SceneSilbon, SceneYaga, ... Every frame is worked out from the time t, so it can be skipped or frozen at any moment.
+-- BossScene: the stage for every legend's entrance and for winning one (camera, your hero, black bars, name, skip, putting everything back).
+-- What happens on it is in SceneSilbon, SceneYaga, ... and WinSilbon, WinYaga, ... Every frame is worked out from the time t, so it can be skipped or frozen at any moment.
 local Lighting, Players, Run, Gui = game:GetService("Lighting"), game:GetService("Players"), game:GetService("RunService"), game:GetService("GuiService")
 local LTD = script.Parent :: any
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -32,15 +32,21 @@ function c.shake(t: number, at: number, size: number): CFrame
 	return CFrame.Angles(a * math.noise(t * 23, 1) * 0.05, a * math.noise(t * 23, 7) * 0.05, a * math.noise(t * 23, 3) * 0.04)
 end
 local new, k, small = c.new, c.k, c.small
+-- the win music (art/music_won.py), loaded early so it starts with the picture
+local songs = {} :: any
+for name, r in { Silbon = { 0, 13.95 }, Yaga = { 14.3, 28.25 } } :: any do
+	songs[name] = new("Sound", { Name = "LTD_won_" .. name, SoundId = "rbxassetid://76555279423622", Volume = 0.5, PlaybackRegionsEnabled = true, PlaybackRegion = NumberRange.new(r[1], r[2]) }, game:GetService("SoundService"))
+end
 function Scene.skip()
 	skip = true
 end
-function Scene.play(onSkip: (() -> ())?)
+-- won = the scene for winning the legend. Says if it was seen to the end
+function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 	if Scene.Playing then
-		return
+		return false
 	end
 	Scene.Playing, skip = true, false
-	local L = require(LTD:WaitForChild("Scene" .. Cfg.Legend)) :: any
+	local L = require(LTD:WaitForChild((if won then "Win" else "Scene") .. Cfg.Legend)) :: any
 	local me, cam = Players.LocalPlayer, workspace.CurrentCamera
 	c.calm, c.cam, c.trash, c.undo = Gui.ReducedMotionEnabled, cam, {}, {}
 	c.keep = { type = cam.CameraType, cf = cam.CFrame, fov = cam.FieldOfView }
@@ -49,6 +55,27 @@ function Scene.play(onSkip: (() -> ())?)
 	c.stage = stage
 	-- the player's own avatar as the hero
 	local ch, hero = me.Character, nil :: any
+	local tall, player, doing = 0, nil :: any, nil :: any
+	function c.stand(at: CFrame) -- your feet, in the world
+		if hero and hero.PrimaryPart then
+			hero:PivotTo(at * CF(0, tall * S, 0))
+		end
+	end
+	function c.act(name: string) -- one of the avatar's own moves; "idle" ends it
+		if doing then
+			doing:Stop(0.1)
+			doing = nil
+		end
+		local f = name ~= "idle" and player and ch and ch:FindFirstChild("Animate") and (ch :: any).Animate:FindFirstChild(name)
+		local a = f and f:FindFirstChildOfClass("Animation")
+		if a then
+			pcall(function()
+				doing = player:LoadAnimation(a)
+				doing.Priority, doing.Looped = Enum.AnimationPriority.Action, name == "cheer"
+				doing:Play(0.1)
+			end)
+		end
+	end
 	if ch then
 		ch.Archivable = true
 		hero = ch:Clone()
@@ -68,7 +95,8 @@ function Scene.play(onSkip: (() -> ())?)
 		hero.Parent = stage
 		if root and hum then
 			root.Anchored = true
-			local tall = hum.HipHeight + root.Size.Y / 2 + (if hum.RigType == Enum.HumanoidRigType.R6 then 2 else 0)
+			player = hum
+			tall = hum.HipHeight + root.Size.Y / 2 + (if hum.RigType == Enum.HumanoidRigType.R6 then 2 else 0)
 			hero:ScaleTo(hero:GetScale() * S) -- a giant on the map, but small in front of the legend
 			hero:PivotTo(small(CFrame.lookAt(L.Hero, L.Gate) + V3(0, tall, 0)))
 			local idle = ch:FindFirstChild("Animate") and ch.Animate:FindFirstChild("idle")
@@ -80,6 +108,7 @@ function Scene.play(onSkip: (() -> ())?)
 			end
 		end
 	end
+	c.hero = hero
 	c.grade = new("ColorCorrectionEffect", { Name = "BossGrade" }, Lighting)
 	c.blur = new("DepthOfFieldEffect", { FarIntensity = 0, NearIntensity = 0, InFocusRadius = 9 * S }, Lighting)
 	-- the real players are giants here: out of sight while it plays
@@ -106,7 +135,7 @@ function Scene.play(onSkip: (() -> ())?)
 	end
 	local font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 	local name = new("TextLabel", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(0.95, 0.79), Size = UDim2.fromScale(0.44, 0.14), BackgroundTransparency = 1, FontFace = font, Text = Cfg.Title, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = rgb(255, 238, 214), TextTransparency = 1, ZIndex = 5 }, gui)
-	local line = new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.947, 0.79), Size = UDim2.fromScale(0.6, 0.05), BackgroundTransparency = 1, FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold), Text = Cfg.Sub, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = rgb(255, 176, 96), TextTransparency = 1, ZIndex = 5 }, gui)
+	local line = new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.947, 0.79), Size = UDim2.fromScale(0.6, 0.05), BackgroundTransparency = 1, FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold), Text = if won then Cfg.Won else Cfg.Sub, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = rgb(255, 176, 96), TextTransparency = 1, ZIndex = 5 }, gui)
 	local ink = { new("UIStroke", { Color = rgb(30, 12, 20), Thickness = 3, Transparency = 1 }, name), new("UIStroke", { Color = rgb(30, 12, 20), Thickness = 1.5, Transparency = 1 }, line) }
 	-- SKIP sits top right, clear of the title and of the notch
 	local safe = new("ScreenGui", { Name = "BossSkip", ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, DisplayOrder = 51, ResetOnSpawn = false }, me.PlayerGui)
@@ -132,6 +161,11 @@ function Scene.play(onSkip: (() -> ())?)
 	local frame, cues = L.build(c)
 	cam.CameraType = Enum.CameraType.Scriptable
 	local t = 0
+	local song = won and not me:GetAttribute("NoMusic") and songs[Cfg.Legend]
+	if song then
+		song.TimePosition = song.PlaybackRegion.Min
+		song:Play()
+	end
 	while t < L.Length and not skip do
 		local held = Run:IsStudio() and workspace:GetAttribute("LTD_SceneAt")
 		if held then
@@ -183,6 +217,10 @@ function Scene.play(onSkip: (() -> ())?)
 		o:Destroy()
 	end
 	cam.CameraType, cam.CFrame, cam.FieldOfView = keep.type, keep.cf, keep.fov
+	if song and skip then
+		song:Stop()
+	end
 	Scene.Playing = false
+	return not skip
 end
 return Scene

@@ -56,4 +56,13 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - A unit placed near the gate filled the right third of the last entrance shot. Fixed (owner: "Yes, hide them"): units, the range circle and the placement preview are out of sight while an entrance plays (`World.step`). Checked with a unit by the gate in both entrances, 8 and 11 units back right after. The range circle and preview were not tried on screen.
   - **Test trap:** `require(Config)` from a test is its own copy and stays on El Silbón; call `Cfg.use("Yaga")` in the test before asking it for her road.
   - To go back, old meshes: Hat 121579000861317, Head 98577062268232, Torso 90044467798378, Sack 101260689894585, Eyes 130978194739079, LegR 77334903372854, LegL 80646503278931, ArmL 116725012520247, ArmR 125701665211614.
-- To do: the scene for winning a legend, more legends and maps.
+- **The scene for winning a legend, 23 Dec (owner: "Yes, build it").** Place version 87, not published. Clip: `art/win_scenes.mp4`, picture `art/win_scenes.jpg`.
+  - 10.8 seconds, between the boss falling and the prize card. **Only the first time you get that legend.** Later copies show the card as before.
+  - **El Silbón** (`WinSilbon`): lies beaten, rises like a plank, his eyes light, he bows (his legs are one piece each, so no kneeling), his hat flies onto your head, he whistles and every lamp comes back on, he dances and waves behind you.
+  - **Baba Yaga** (`WinYaga`): the hut lies in the snow, she peeps out, you flip onto the roof, it stands up and runs, the two of you dance.
+  - Own music for both (`art/music_won.py`, asset 76555279423622), written to the seconds of the shots: **move a shot, move the music.** His whistle has seven notes; the harp gives the eighth.
+  - `Boss.play(nil, true)` plays it (`"Win" .. legend`). A new legend needs a `Win<Name>` module, a song and `Won` words in `Config`.
+  - Checked: one real win for each legend (first copy, base 40/40, music in step, no errors), a real click on SKIP, HOME pressed half way (ends, with a line "Baba Yaga is yours now!"), a loss (no scene). The bot had 5-star units for the Yaga win; with the saved 1 and 2 star units it lost twice. That says something about the bot's placing, maybe also about how hard she is.
+  - The Studio save already owns both legends, so the scene does not come up there. The tests took them away for a moment and put every number back.
+  - Not checked: a real phone, two real players, a win for a copy you already own, reduced motion, sound by ear, music switched off.
+- To do: more legends and maps.

@@ -131,7 +131,7 @@ local function reward()
 					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", win = win, gold = gold, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
+			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end

@@ -478,7 +478,22 @@ function Hud.finish(e: any)
 	if phase() ~= "Result" then
 		return
 	end
-	Art.sound(if e.win then "win" else "lose", 0.6)
+	local seen = false
+	if e.drop and e.new then -- the legend joins you: a scene of its own, only the first time
+		local gone = State:GetAttributeChangedSignal("Phase"):Once(Boss.skip)
+		seen = Boss.play(nil, true)
+		gone:Disconnect()
+		if phase() ~= "Result" then -- a friend has already gone on
+			Hud.toast(`{Cfg.Units[e.kind].Name} is yours now!`, rgb(255, 214, 80), 4)
+			return
+		end
+		local white = new("Frame", popGui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 248, 230), BorderSizePixel = 0, ZIndex = 50, BackgroundTransparency = if seen then 0 else 1 })
+		Tween:Create(white, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
+		task.delay(0.5, white.Destroy, white)
+	end
+	if not seen or me:GetAttribute("NoMusic") then -- the scene ends on its own last chord
+		Art.sound(if e.win then "win" else "lose", 0.6)
+	end
 	local f = window(460, if e.drop then 372 else 236)
 	text(f, if e.win then "YOU WIN!" else "BASE LOST", 46, { Size = UDim2.new(1, 0, 0, 52), TextColor3 = if e.win then rgb(255, 214, 80) else rgb(255, 120, 110) })
 	local y = 58
