@@ -1,0 +1,12 @@
+{
+ "STAR": 0.918,
+ "STAR|side": 0.865,
+ "CORE": 0.973,
+ "CORE|side": 0.75,
+ "SHARD": 0.944,
+ "SHARD|side": 0.785,
+ "SIGIL": 0.856,
+ "ring_A_outer_over_star (assembled sheet 0.87)": 0.79,
+ "ring_A_inner_over_outer (assembled sheet 0.783)": 0.785,
+ "ring_B_inner_minus_star_tip_studs (must be > 0)": 0.066
+}
