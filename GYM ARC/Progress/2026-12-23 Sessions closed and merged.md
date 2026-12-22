@@ -5,13 +5,14 @@ Closed = archived in the app. It can be opened again with everything in it. None
 
 | Closed session | Its area now goes to |
 |---|---|
-| Lighting (graphics 1, phones) | onboarding checks it; a new look goes to the coordinator |
 | Rank names and bosses | onboarding checks it; faults to lifting |
 | Arm wrestling ladder | onboarding checks it; faults to lifting |
 | Gym ambience and NPCs | onboarding checks it; faults to lifting |
 | Codex GUI polish | menus (look E replaces it) |
 | Map restyle | coordinator, after publishing |
 | Bodies checker | limbs builds, the coordinator checks |
+
+**Lighting was opened again the same day:** closed too early; the owner asked about it and the hall still looks dark and flat beside Power Lifters.
 
 ## Checks they left, to run in the publish check
 - Lighting: Doctor `only = {"lighting"}` in Play, standing in the main hall. GYMLIGHTS (each of the 4 parts keeps half its lamps on) and FILL (base light at least 0.85).

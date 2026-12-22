@@ -18,12 +18,13 @@ Live now: v3532 (10 Dec). Place now: v4694. About 1,160 saves have never been li
 | 3 | Bodies: owner says yes to the normal-camera picture, then all stages, checked in Play | limbs, bodies | keep the bodies in the place now |
 | 4 | Shops and money: every product works, prices match, nothing retired is sold, old saves load | money | no publish |
 | 5 | Soft shadows on Living Legend and Elemental | auras | publish as they are |
+| 6 | Lighting: gym as bright, warm and even as Power Lifters, on graphics 1 too (owner asked, 23 Dec). See `2026-12-23 Lighting - ours beside rivals.jpg` | lighting | keep the lighting now in the place |
 
 ## Waits until after publishing
 Forged and Gemstone, North Star compass, other windows by hand, map and props, animations, sounds, new thumbnails, other 5.5 redos. Offline work may go on; it stays out of the place until after.
 
 ## Studio queue
-body-limbs picture, then menus, then onboarding's first full check, then money. Bug fixes for a blocker go first. Short holds.
+body-limbs picture, then menus, then lighting (short), then onboarding's first full check, then money. Bug fixes for a blocker go first. Short holds.
 
 ## Rules
 - Go back plan: note the live version number before publishing. If something serious breaks, the owner restores it from version history.
