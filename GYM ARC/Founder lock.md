@@ -2,10 +2,11 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: vfx-lead (Living Legend hero aura + reveal, old/new captures, 100% pump sound; new modules in Shared.VFX, AuraVFX, AuraRollClient, AuraClient only) | Since: 2026-12-22 08:24 UTC | Heartbeat: 2026-12-22 08:31 UTC | Status: WORKING
+Holder: vfx-lead (Living Legend hero aura + reveal, old/new captures, 100% pump sound; new modules in Shared.VFX, AuraVFX, AuraRollClient, AuraClient only) | Since: 2026-12-22 08:24 UTC | Heartbeat: 2026-12-22 08:35 UTC | Status: WORKING
 Holder: lifting (North Star lift kit, old vs new capture: gym light, phone, graphics 1; one short hold) | Since: 2026-12-22 08:18 UTC | Heartbeat: 2026-12-22 08:24 UTC | Status: DONE (saved v4620: NorthStarV3 kit + GymAssets.NorthStarLift added, NOT wired, old kit live; Play stopped, Test* cleared, FreshPlayer true) | lock free, go vfx-lead
 Holder: body-limbs round 43 (hands, arms, legs like Silver's; BodyStagesR15 + a mesh-retry fix in StageBodyClient, temp test rigs in Play, screenshot-only) | Since: 2026-12-22 06:47 UTC | Heartbeat: 2026-12-22 08:18 UTC | Status: DONE (saved v4618, not published; Studio is in Edit, no test rigs left). Next: lifting, then vfx-lead
 Holder: gui-modern verifier (independent check of the v4618 bodies: Doctor body rows, old save on temp data, first seconds, hands on the bar; screenshot-only Play) | Since: 2026-12-22 08:22 UTC | Status: WAITING (coordinator order: after lifting, then vfx-lead) | Doing: no Studio use
+Holder: body-limbs round 48 (26 sculpts so every spurt shows, slim waistband, stage 0 arms, 2.8 s freeze hunt; BodyStagesR15, BodyMassBuilder, StageBodyClient) | Since: 2026-12-22 08:31 UTC | Status: WAITING (after vfx-lead, then the gui-modern verifier) | Doing: Blender, no Studio use
 Holder: body-limbs round 33+ (fists, shorts, back; StageBodyClient shorts colour; temp test rigs in Play, screenshot-only) | Since: 2026-12-22 04:17 UTC | Heartbeat: 2026-12-22 04:17 UTC | Status: DONE (saved v4596, v4598, v4601, v4606; not published)
 Holder: body-limbs rounds 30-32 (mass-style bodies GS0-25, temp test rigs in Play, screenshot-only) | Status: DONE (v4590 = M30, v4593 = M32 saved; not published)
 Holder: body-limbs round 28 stage proportions GS6-25 (temp test rigs in Play, screenshot-only) | Status: DONE (v4588 saved)
