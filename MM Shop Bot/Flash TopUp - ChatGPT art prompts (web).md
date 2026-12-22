@@ -4,7 +4,7 @@ tags: [flashtopup, chatgpt, prompts, ui, art]
 ---
 # Flash TopUp — ChatGPT art prompts for the website (6 Nov 2026)
 
-Owner (6 Nov): website must look like Roblox game UIs; use ChatGPT for icons, background textures and details. Built from [[UI Kit]] (Break A Bed FINAL STYLE) and [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]].
+Owner (6 Nov): website must look like Roblox game UIs; use ChatGPT for icons, background textures and details. Built from UI Kit (deleted) (Break A Bed FINAL STYLE) and [[2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe]].
 Rules applied: hand-drawn 2D item art (thick dark outlines, shaded sides, shine), pictures that GROW with pack size, cards coloured by price tier, faint "L"-mark stud pattern, real transparent PNG (not checkerboard), one-try prompts. Glow/sunburst/sparkle FX drawn in code, not by ChatGPT.
 Save outputs to `mmshop_bot\design\web_art\` as diamonds.png, uc.png, passes.png, hero.png, bg_tile.png.
 

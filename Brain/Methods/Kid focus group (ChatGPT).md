@@ -21,7 +21,7 @@ created: 2026-11-09
 - Roblox Studio MCP for the live audit
 
 ## Used on
-- 2026-11-09 Galaxy: 0/7 → 1 → 5 → 0 (honesty) → 6 → 7/7 in 6 rounds → [[Celestial Incremental/2026-11-09 Galaxy Incremental - Kid focus group + Prompt - next update (creatures, crew heists, jetpack, phone)]]
+- 2026-11-09 Galaxy: 0/7 → 1 → 5 → 0 (honesty) → 6 → 7/7 in 6 rounds → [[2026-11-09 Galaxy Incremental - Kid focus group + Prompt - next update (creatures, crew heists, jetpack, phone)]]
 
 ## Learned
 - Kids judge what they can play TONIGHT: when they learned the features weren't live, votes went 5 → 0. Never advertise unbuilt features.

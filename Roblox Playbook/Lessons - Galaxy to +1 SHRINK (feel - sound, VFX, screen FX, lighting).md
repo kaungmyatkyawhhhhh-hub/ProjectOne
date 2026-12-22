@@ -139,7 +139,7 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Rule for every launch (+1 SHRINK first):** nothing goes public until:
   1. someone other than the owner plays it on a real PHONE on a fresh account for 10 minutes;
   2. a 2-player test (2 devices) with streaming on;
-  3. the impatient-kid sim (`Celestial Incremental\Calc\kidsim.py`, adapted to the game) keeps 100% past 60 s;
+  3. the impatient-kid sim (`Roblox Playbook\Tools\kid_sims\kidsim.py`, adapted to the game) keeps 100% past 60 s;
   4. the first 30 s have something to do every ~3 s;
   5. the like prompt only appears after the first big moment.
 

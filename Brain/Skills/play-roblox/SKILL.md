@@ -55,4 +55,4 @@ Example (PowerShell): `& "C:\Users\kaung\.claude\skills\play-roblox\rbx.exe" "ke
 - **10 minutes per game is hard with this tool in 3D tutorials** (Drill, Steal An Egg): budget shop catalogue first, then gameplay, and report the real minutes from clock.log.
 
 ## Game notes
-Per-game controls live in the vault, e.g. `Celestial Incremental/Research/2026-11-01 Regrowth Incremental - play log and how to play.md` (HOW TO PLAY section). Read it before playing that game, and add what you learn.
+Per-game controls live in the vault, e.g. `Roblox Playbook/From scrapped games/2026-11-01 Regrowth Incremental - play log and how to play.md` (HOW TO PLAY section). Read it before playing that game, and add what you learn.

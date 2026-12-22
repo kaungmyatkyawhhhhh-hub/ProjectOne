@@ -7,9 +7,9 @@ tags: [night-shift, morning-report]
 Good morning! Here is what I did last night.
 
 ## Done
-1. **Galaxy status:** everything from the 7 Nov prompts is built (phone HUD, pads, rank tag, trail, plaza, HUD art, fall-through hotfix). 3 prompts are written but haven't been run yet. Order + 2 notes: [[2026-11-09 Galaxy Incremental - Night shift status (what is open)]]
+1. **Galaxy status:** everything from the 7 Nov prompts is built (phone HUD, pads, rank tag, trail, plaza, HUD art, fall-through hotfix). 3 prompts are written but haven't been run yet. Order + 2 notes: 2026-11-09 Galaxy Incremental - Night shift status (what is open) (deleted)
 2. **Galaxy numbers** (below).
-3. **First weekly update plan (Sat 14 Nov):** [[2026-11-09 Galaxy Incremental - Weekly update plan (Sat 14 Nov)]]
+3. **First weekly update plan (Sat 14 Nov):** 2026-11-09 Galaxy Incremental - Weekly update plan (Sat 14 Nov) (deleted)
 4. **GYM ARC Monday check:** money and players are fine, but there's an error flood. Fix prompt: [[2026-11-09 GYM ARC Prompt - Fix UI error flood (re-entrancy loops)]]
 
 ## Key numbers (Creator Hub, 7-day averages, read 07:20 MMT)
@@ -30,7 +30,7 @@ Good morning! Here is what I did last night.
 
 ## Needs you (3)
 1. **GYM ARC error fix:** open the GYM ARC prompt above, copy the text block, paste it into Claude Code. When it reports 0 errors, publish.
-2. **Galaxy: run the pacing fix first.** Open [[2026-11-09 Galaxy Incremental - Prompt - Fix the 3-minute quit (first 10 minutes pacing)]], copy the text block, paste it into Claude Code, then test on your phone.
+2. **Galaxy: run the pacing fix first.** Open 2026-11-09 Galaxy Incremental - Prompt - Fix the 3-minute quit (first 10 minutes pacing) (deleted), copy the text block, paste it into Claude Code, then test on your phone.
 3. **Galaxy, before the next publish:** Studio → Explorer → click **Workspace** → Properties → **StreamingIntegrityMode** → choose **PauseOutsideLoadedArea**. (A script can't set it. Skip if you already did.)
 
 ## Skipped / notes

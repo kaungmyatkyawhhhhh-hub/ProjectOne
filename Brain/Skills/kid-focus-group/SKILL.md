@@ -9,7 +9,7 @@ Owner's words (9 Nov 2026): "u guys are multiple group of kids arguing over whic
 
 Use when: deciding what goes in an update or a new game, "would kids pick our game over X?", before ads or a big pitch.
 
-Vault: method note `Brain/Methods/Kid focus group (ChatGPT).md`; worked example `Celestial Incremental/2026-11-09 Galaxy Incremental - Kid focus group + Prompt - next update (creatures, crew heists, jetpack, phone).md`. Read the vault Brain (`Brain/00 BRAIN.md`) and the game's notes first.
+Vault: method note `Brain/Methods/Kid focus group (ChatGPT).md`; worked example `Roblox Playbook/From scrapped games/2026-11-09 Galaxy Incremental - Kid focus group + Prompt - next update (creatures, crew heists, jetpack, phone).md`. Read the vault Brain (`Brain/00 BRAIN.md`) and the game's notes first.
 
 ## 1. Read the LIVE game first
 - Open the game in Roblox Studio (MCP). List the scripts and grep for the features you plan to pitch (e.g. steal, crew, trade, jetpack, mutation, graphics).

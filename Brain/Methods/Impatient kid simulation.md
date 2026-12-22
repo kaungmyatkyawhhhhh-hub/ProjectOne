@@ -17,10 +17,10 @@ created: 2026-11-09
 6. Save the note + a Claude Code prompt (config values) + the code in the game's `Calc` folder.
 
 ## Tools
-- Python; reference code `Celestial Incremental/Calc/kidsim.py` + `variants.py`.
+- Python; reference code `Roblox Playbook/Tools/kid_sims/kidsim.py` + `variants.py`.
 
 ## Used on
-- 2026-11-09 Galaxy: live 80% stay 60 s → 100% (5 changes) → [[Celestial Incremental/2026-11-09 Galaxy Incremental - Impatient kid simulation + first 60 seconds fix]]
+- 2026-11-09 Galaxy: live 80% stay 60 s → 100% (5 changes) → [[2026-11-09 Galaxy Incremental - Impatient kid simulation + first 60 seconds fix]]
 
 - 2026-11-09 MEGA BITE map (design stage, planned numbers): 5-min stay 0% (DEVOUR-like map) → 83% (11 versions; empty swims were the killer) → [[2026-11-09 MEGA BITE - Map plan + kid simulations]]
 

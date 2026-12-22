@@ -23,10 +23,10 @@ Add tasks under QUEUE (top = most important). Claude moves finished ones to DONE
 - EVERY MONDAY (after the owner says the GYM ARC A/B test is live): read Creator Hub > GYM ARC > Analytics > Custom Events, split by ABGroup. Write a table in the morning report: new players A/B, VIP_Bought per 100 players A vs B, Group_Joined per 100 players A vs B, joins by source. After 7 full days, give the verdict: keep for everyone (B VIP sales within ~10% of A and more joins) or turn off. Prompt: [[2026-11-09 GYM ARC Prompt - Group joins dropped after the VIP Gym (decline VIP = free Members Gym)]]
 
 ## DONE
-- 2026-11-09: (1) Galaxy status + next prompts → [[2026-11-09 Galaxy Incremental - Night shift status (what is open)]]
+- 2026-11-09: (1) Galaxy status + next prompts → 2026-11-09 Galaxy Incremental - Night shift status (what is open) (deleted)
 - 2026-11-09: (2) Galaxy Creator Hub trend → [[2026-11-09 Morning report]]
-- 2026-11-09: (3) Weekly update plan Sat 14 Nov → [[2026-11-09 Galaxy Incremental - Weekly update plan (Sat 14 Nov)]]
+- 2026-11-09: (3) Weekly update plan Sat 14 Nov → 2026-11-09 Galaxy Incremental - Weekly update plan (Sat 14 Nov) (deleted)
 - 2026-11-09: GYM ARC Monday check → [[2026-11-09 GYM ARC Prompt - Fix UI error flood (re-entrancy loops)]]
 - 2026-11-10: Training inbox: empty, nothing to file
 - 2026-11-10: (4) +1 SHRINK design doc v0 (draft, 3 questions for the owner) → [[2026-11-10 +1 SHRINK - Design doc v0 (draft)]]
-- 2026-11-10: (5) Galaxy TikTok v3 script + shot list → [[2026-11-10 Galaxy Incremental - TikTok v3 script + shot list]]
+- 2026-11-10: (5) Galaxy TikTok v3 script + shot list → 2026-11-10 Galaxy Incremental - TikTok v3 script + shot list (deleted)

@@ -16,7 +16,7 @@ created: 2026-11-13
 5. Re-run the impatient-kid sim (spacing must not create dead time).
 
 ## Tools
-- `Celestial Incremental/Calc/overstim.py` (imports kidsim / variants: run from the Calc folder).
+- `Roblox Playbook/Tools/kid_sims/overstim.py` (imports kidsim / variants: run from the Calc folder).
 
 ## Output
 - A note in the game's folder with the emitter table, version table, worst moment before / after, screenshots; the sim in `Calc`.

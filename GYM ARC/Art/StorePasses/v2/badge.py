@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, "..", "..", "..", "..", "Games", "SpeedArc", "tools", "fonts", "Montserrat.ttf")
+FONT = os.path.join(HERE, "..", "..", "..", "..", "Roblox Playbook", "Tools", "fonts", "Montserrat.ttf")
 S = 512
 NAVY = (14, 20, 38)
 TIERS = {  # (bevel light, bevel dark, gradient word top, gradient word bottom)

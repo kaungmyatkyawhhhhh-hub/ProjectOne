@@ -9,7 +9,7 @@ Back to [[00 MOW ARC Home|MOW ARC Home]]
 
 ## How to read (stay fast)
 - Every session: read THIS note (and CLAUDE.md, same rules). Then ONLY the sections the prompt names. Search inside notes instead of reading them whole.
-- Never read or change the GYM ARC folder or place. SPEED ARC is ARCHIVED: you may READ its code (`Games\SpeedArc\src`) to copy systems, never change it.
+- Never read or change the GYM ARC folder or place. SPEED ARC is scrapped (23 Dec). Its code is only in git now: `git show 89dc4ae8a:Games/SpeedArc/src/<file>` to copy a system.
 
 ## The game
 MOW ARC: a Roblox incremental. Walk your mower over the field -> cut grass -> GRASS (money) -> upgrades -> REGROW (prestige 1) for SEEDS -> SEASON (prestige 2) for SUNS -> new layers in updates. Numbers grow huge (K, M, B, T, Qa...). Kids 8-14, mostly phones, solo-friendly.

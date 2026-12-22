@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(ART, "UIPolish", "pl_bottom_card_10dec")
-FONT = os.path.join(ART, "..", "..", "Games", "SpeedArc", "tools", "fonts", "Montserrat.ttf")
+FONT = os.path.join(ART, "..", "..", "Roblox Playbook", "Tools", "fonts", "Montserrat.ttf")
 
 def font(px, w=800):
     f = ImageFont.truetype(FONT, int(px))

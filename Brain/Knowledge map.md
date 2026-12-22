@@ -32,10 +32,10 @@ Back to [[00 BRAIN]]. Read the short **K notes** first (they hold the key rules 
 
 ## Incrementals
 - [[Playbook notes - Incremental games]] · [[2026-11-01 Celestial Incremental - 10 incrementals played]] · [[2026-11-01 Regrowth Incremental - play log and how to play]] · [[2026-11-01 Research - Regrowth Incremental (paid access)]] · [[2026-11-02 Research - Immortality Incremental and Regrowth, why players keep playing]] · [[2026-11-06 Research - Depth Incremental (10 videos watched)]] · [[2026-11-01 Research - Popular incremental HUD layouts]]
-- [[2026-11-05 Galaxy Incremental - Feel pass PLAN + numbers]] · [[2026-11-01 Supernova Incremental - Full game design (economy, tree, forge, layers, tutorial)]] · [[2026-11-01 Supernova Incremental - Why players keep playing]]
+- [[2026-11-05 Galaxy Incremental - Feel pass PLAN + numbers]] · 2026-11-01 Supernova Incremental - Full game design (economy, tree, forge, layers, tutorial) (deleted) · [[2026-11-01 Supernova Incremental - Why players keep playing]]
 
 ## Money
-- [[Playbook notes - Monetization]] · [[Playbook notes - Passes and products catalogue]] · [[2026-10-29 GYM ARC Prices - every coin and Robux item]] · [[2026-11-07 Galaxy Incremental - Monetization + retention check]]
+- [[Playbook notes - Monetization]] · [[Playbook notes - Passes and products catalogue]] · [[2026-10-29 GYM ARC Prices - every coin and Robux item]] · 2026-11-07 Galaxy Incremental - Monetization + retention check (deleted)
 
 ## Marketing, ads, storefront, video
 - [[Playbook notes - Thumbnails]] · [[Playbook notes - Icons and titles]] · [[Playbook notes - Names and descriptions]] · [[Playbook notes - Logos]]
@@ -59,8 +59,7 @@ Back to [[00 BRAIN]]. Read the short **K notes** first (they hold the key rules 
 
 ## Each game's own big notes
 - GYM ARC: [[00 GYM ARC Home]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-11-07 GYM ARC - Owner decision - stop development (autopilot)]]
-- Galaxy Incremental: [[2026-11-04 Galaxy Incremental - MASTER CHECKLIST (decided vs built)]] · [[2026-11-05 Galaxy Incremental - BUILD PLAN in priority order]]
-- SPEED ARC: [[00 SPEED ARC Home]] · [[SPEED ARC - Game Design Document]]
+- Galaxy Incremental: 2026-11-04 Galaxy Incremental - MASTER CHECKLIST (decided vs built) (deleted) · 2026-11-05 Galaxy Incremental - BUILD PLAN in priority order (deleted)
 - City Legends: [[City Legends]] · [[Research - Driving games]]
 - MOW ARC (on hold): [[00 MOW ARC Home]]
 - Flash TopUp / MM Shop Bot: [[00 MM Shop Bot Home]] · [[MM Shop Bot - Myanmar market and payment research]] · [[Myanmar Online Business Research - Nov 2026]]

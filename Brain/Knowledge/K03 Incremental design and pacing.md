@@ -31,4 +31,4 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Incremental games]], [[Playb
 - Repetitive collecting with nothing new = boring (owner, Galaxy v1).
 
 ## Tools
-- `Celestial Incremental/Calc/feel.py` (best-choice bot), `kidsim.py` (impatient kids), `ring2.py` (tree prices).
+- `Roblox Playbook/Tools/kid_sims/feel.py` (best-choice bot), `kidsim.py` (impatient kids), `ring2.py` (tree prices).

@@ -5,8 +5,8 @@ import os, random
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = r"C:\ObsidianOne\Claude+Obsidian\Games\SpeedArc\tools\fonts\Montserrat.ttf"
-FONTI = r"C:\ObsidianOne\Claude+Obsidian\Games\SpeedArc\tools\fonts\Montserrat-Italic.ttf"
+FONT = r"C:\ObsidianOne\Claude+Obsidian\Roblox Playbook\Tools\fonts\Montserrat.ttf"
+FONTI = r"C:\ObsidianOne\Claude+Obsidian\Roblox Playbook\Tools\fonts\Montserrat-Italic.ttf"
 
 def font(size, weight, italic=False):
     f = ImageFont.truetype(FONTI if italic else FONT, size)

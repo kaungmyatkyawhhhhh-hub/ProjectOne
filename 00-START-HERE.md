@@ -13,12 +13,10 @@ This vault is my personal context for Claude: who I am, what I'm working on and 
 | Game | Status | Home |
 |---|---|---|
 | GYM ARC | live, main game | [[GYM ARC/00 GYM ARC Home]] |
-| SPEED ARC | SCRAPPED 23 Dec (owner), do not work on it | [[SPEED ARC/00 SPEED ARC Home]] |
 | City Legends | active | [[City Legends/City Legends]] |
-| Galaxy Incremental | SCRAPPED 23 Dec (owner), do not work on it | [[Celestial Incremental/Progress/2026-11-03 Galaxy Incremental - Overnight summary]] |
 | MOW ARC | on hold, idea only (incremental) | [[MOW ARC/00 MOW ARC Home]] |
 | MM Shop Bot (Telegram shop, Myanmar) | active, new 5 Nov | [[MM Shop Bot/00 MM Shop Bot Home]] |
-| Break A Bed | SCRAPPED 23 Dec (owner), do not work on it | [[Break A Bed/Project Overview]] |
+| Galaxy Incremental, Break A Bed, SPEED ARC | SCRAPPED 23 Dec, deleted from the vault (git `89dc4ae8a`) | see [[Active-Projects]] |
 
 ## Other notes
 - [[Roblox Playbook/Roblox Playbook - Rules for every game]]: the must-follow rules every game reads (short).
