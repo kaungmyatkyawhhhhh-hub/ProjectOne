@@ -128,7 +128,7 @@ The Orient Voltra stays the free starter.
 
 ## Targets and why (research)
 
-- **Southwest Florida** ([[2026-11-18 Research - Southwest Florida jobs]]):
+- **Southwest Florida** ([[2026-11-18 Jobs - ranks and paychecks]]):
   - Paychecks of $220-$250 a minute at entry and $1,375-$1,750 at the top rank, so about $15k/h -> $100k/h.
   - Hypercars cost $1.3M-$2.8M ([vehicle list](https://www.mejoress.com/en/southwest-florida-roblox-vehicles-updated-full-list/), [best cars](https://progameguides.com/roblox/roblox-southwest-florida-best-cars/)): about 15-30 h at the top rank, 90+ h at entry.
   - Double Job Earnings and another 2x stack to x4.

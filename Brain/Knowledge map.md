@@ -23,7 +23,7 @@ Back to [[00 BRAIN]]. Read the short **K notes** first (they hold the key rules 
 - [[Roblox Playbook - Making games better]] · [[Roblox Playbook - Game craft deep dive]] · [[Roblox Playbook - Updates, storefront and analytics]]
 
 ## Platform, discovery, policy
-- [[Playbook notes - Whole-game research (Oct 2026)]] · [[Playbook notes - Discovery and marketing]] · [[Playbook notes - Policy, safety and community]] · [[2026-10-31 Roblox Plus]]
+- [[Playbook notes - Whole-game research (Oct 2026)]] · [[Roblox Playbook - Making games better]] · [[Playbook notes - Policy, safety and community]] · [[2026-10-31 Roblox Plus]]
 
 ## Retention, onboarding, loops
 - [[Playbook notes - Onboarding, retention and live ops]] · [[Playbook notes - Core loop design]] · [[Playbook notes - Loading, auras, trainers, retention (29 Oct 2026)]] · [[Playbook notes - Costly mistakes of big games]]
@@ -52,13 +52,13 @@ Back to [[00 BRAIN]]. Read the short **K notes** first (they hold the key rules 
 - [[Playbook notes - Performance, data and security]] · [[Playbook notes - Optimization deep dive]] · [[Playbook notes - Game quality and QA]] · [[Playbook notes - Admin panels and live tools]] · [[2026-10-30 TopbarPlus not showing]] · [[2026-11-03 Blender MCP on the owner's PC vs cloud Blender]]
 
 ## LiveOps and analytics
-- [[Playbook notes - Updates and live ops]] · [[Playbook notes - Analytics in practice]] · [[Playbook notes - Analytics and experiments]]
+- [[Roblox Playbook - Updates, storefront and analytics]] · [[Playbook notes - Analytics in practice]] · [[Playbook notes - Analytics and experiments]]
 
 ## Trends and game ideas
 - [[Playbook notes - Genres and trends]] · [[2026-11-06 Research - 20 trending Roblox games (videos watched)]] · [[2026-11-06 PLAN - Trend research applied to Galaxy Incremental and +1 SHRINK]] · [[2026-11-06 Research - Next game ideas from live Roblox charts]] · [[2026-11-06 Research - Mogging games (next game idea)]] · [[2026-11-04 Reincarnated Tycoon - next game check]] · [[2026-11-09 Research - Dead game method (shut-down multiplayer games as an idea library)]] · [[2026-10-29 GYM ARC Gym genre research]]
 
 ## Each game's own big notes
-- GYM ARC: [[00 GYM ARC Home]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Master plan - one ladder]] · [[2026-11-07 GYM ARC - Owner decision - stop development (autopilot)]]
+- GYM ARC: [[00 GYM ARC Home]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-11-07 GYM ARC - Owner decision - stop development (autopilot)]]
 - Galaxy Incremental: [[2026-11-04 Galaxy Incremental - MASTER CHECKLIST (decided vs built)]] · [[2026-11-05 Galaxy Incremental - BUILD PLAN in priority order]]
 - SPEED ARC: [[00 SPEED ARC Home]] · [[SPEED ARC - Game Design Document]]
 - City Legends: [[City Legends]] · [[Research - Driving games]]

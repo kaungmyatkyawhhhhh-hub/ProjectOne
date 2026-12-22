@@ -4,7 +4,7 @@ tags: [gymarc, runcards, prompt, final]
 ---
 # GYM ARC - Prompt: RUN CARDS v2 FULL (replaces the earlier talent prompts)
 
-Decisions: [[2026-11-05 GYM ARC Prompt - Run Cards rare and legendary talents (Deepwoken style)]].
+Decisions: [[2026-11-05 GYM ARC Run Cards v2 talents built]].
 
 ```text
 GYM ARC – RUN CARDS v2 (FULL, replaces every earlier talent message). Read vault: GYM ARC\Features\GYM ARC - Run Cards.md and GYM ARC\2026-11-05 GYM ARC Prompt - Run Cards rare and legendary talents (Deepwoken style.md (sections "v2" and "Also decided"). Don't publish. Send me the balance table first, then build.

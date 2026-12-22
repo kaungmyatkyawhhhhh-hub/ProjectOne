@@ -5,7 +5,7 @@ created: 2026-11-09
 # Graph: Platform, discovery and rules
 Research-graph area. Key rules: [[K01 Roblox platform and discovery]] · Back to [[00 BRAIN]]
 
-**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Playbook notes - Analytics in practice]] · [[Playbook notes - Discovery and marketing]] · [[Playbook notes - Game quality and QA]] · [[Playbook notes - Genres and trends]] · [[Playbook notes - Icons and titles]] · [[Playbook notes - Policy, safety and community]] · [[Playbook notes - Whole-game research (Oct 2026)]]
+**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Playbook notes - Analytics in practice]] · [[Roblox Playbook - Making games better]] · [[Playbook notes - Game quality and QA]] · [[Playbook notes - Genres and trends]] · [[Playbook notes - Icons and titles]] · [[Playbook notes - Policy, safety and community]] · [[Playbook notes - Whole-game research (Oct 2026)]]
 **Related areas:** [[Graph - LiveOps and analytics]] · [[Graph - Art, UI, VFX, sound and lighting]] · [[Graph - Tech, performance and QA]] · [[Graph - Storefront and marketing]]
 
 
@@ -25,27 +25,27 @@ Research-graph area. Key rules: [[K01 Roblox platform and discovery]] · Back to
 - ...and 3 more
 
 ## Discovery and ads
-- **Roblox Discovery and Marketing** ([[Playbook notes - Discovery and marketing]])
-- **Recommended For You Algorithm** ([[Playbook notes - Discovery and marketing]])
-- **Ads Manager  Sponsored Ads** ([[Playbook notes - Discovery and marketing]])
+- **Roblox Discovery and Marketing** ([[Roblox Playbook - Making games better]])
+- **Recommended For You Algorithm** ([[Roblox Playbook - Making games better]])
+- **Ads Manager  Sponsored Ads** ([[Roblox Playbook - Making games better]])
 - **RFY Discovery Signals (28-day, June 2026)** ([[Playbook notes - Analytics and experiments]])
 - **Ads Manager Reporting and Campaign Judging** ([[Playbook notes - Analytics in practice]])
-- **ExploreExpand Testing** ([[Playbook notes - Discovery and marketing]])
-- **Friend Invite Reward System** ([[Playbook notes - Discovery and marketing]])
+- **ExploreExpand Testing** ([[Roblox Playbook - Making games better]])
+- **Friend Invite Reward System** ([[Roblox Playbook - Making games better]])
 - **Behaviour-based Quality Judgement** ([[Playbook notes - Game quality and QA]])
-- **Charts (Top Playing Now etc.)** ([[Playbook notes - Discovery and marketing]])
-- **Creator Rewards and Share Links** ([[Playbook notes - Discovery and marketing]])
-- **Experience Notifications** ([[Playbook notes - Discovery and marketing]])
-- **Rewarded Video Ads** ([[Playbook notes - Discovery and marketing]])
+- **Charts (Top Playing Now etc.)** ([[Roblox Playbook - Making games better]])
+- **Creator Rewards and Share Links** ([[Roblox Playbook - Making games better]])
+- **Experience Notifications** ([[Roblox Playbook - Making games better]])
+- **Rewarded Video Ads** ([[Roblox Playbook - Making games better]])
 - ...and 1 more
 
 ## Titles, search and copycat rules
 - **Roblox Experience Icons, Titles and Descriptions** ([[Playbook notes - Icons and titles]])
 - **Thumbnail Personalization** ([[Playbook notes - Analytics and experiments]])
 - **Game Title Conventions** ([[Playbook notes - Icons and titles]])
-- **15 June 2026 RFY Change (28-day window)** ([[Playbook notes - Discovery and marketing]])
-- **Near-copy Deprioritization** ([[Playbook notes - Discovery and marketing]])
-- **Roblox Search** ([[Playbook notes - Discovery and marketing]])
+- **15 June 2026 RFY Change (28-day window)** ([[Roblox Playbook - Making games better]])
+- **Near-copy Deprioritization** ([[Roblox Playbook - Making games better]])
+- **Roblox Search** ([[Roblox Playbook - Making games better]])
 - **Discovery Copycat Grouping by Images** ([[Playbook notes - Icons and titles]])
 - **Experience Icon Spec (512x512, reads at 150px)** ([[Playbook notes - Icons and titles]])
 - **No Icon AB Testing** ([[Playbook notes - Icons and titles]])

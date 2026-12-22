@@ -5,7 +5,7 @@ status: built in Studio (not published), play-tested with Studio test bots (1 pl
 ---
 # MEGA BITE: the Red Trench, PvP and the crown bounty (build step 6, 11 Nov ~04:00-04:50, autopilot)
 
-Back to [[00 MEGA BITE Home]]. Rules come from the research, not invented: [[2026-11-09 MEGA BITE - Full research report]] (rows "x1/x2/x4", "10 s shield...", "Server crown"), [[2026-11-09 MEGA BITE - Notes - PvP fairness and Roblox rules]] (the 8-point fairness kit), [[2026-11-11 MEGA BITE - Prompt - Titan Simulator steals (body growth, size tag, crown)]] ("everyone who bit the crown shark in the last 10 s shares the bounty"). Look: [[2026-11-11 Research - Modern UI direction (owner feedback + all TikTok UIs)]].
+Back to [[00 MEGA BITE Home]]. Rules come from the research, not invented: [[2026-11-09 MEGA BITE - Full research report]] (rows "x1/x2/x4", "10 s shield...", "Server crown"), [[2026-11-09 MEGA BITE - Notes - PvP fairness and Roblox rules]] (the 8-point fairness kit), [[2026-11-11 MEGA BITE - Titan steals built (growth, size tags, crown)]] ("everyone who bit the crown shark in the last 10 s shares the bounty"). Look: [[2026-11-11 Research - Modern UI direction (owner feedback + all TikTok UIs)]].
 
 ## The place
 - A gate in the NORTH wall (3 border rocks moved aside to frame it): two rock pillars, a rock beam with red neon trim, a hanging sign "RED TRENCH / PVP · x4 EXP · FAIR FIGHT" (LuckiestGuy). Visible from the spawn = a landmark that pulls kids there.

@@ -18,7 +18,7 @@ created: 2026-11-09
 ## Used on
 - 2026-11-09: 12 games → MONSTER GROW pick; Galaxy got the monthly party, island stars, the Great Star, the LUMI pet → [[Celestial Incremental/2026-11-09 Galaxy Incremental - Prompt - Dead game method features (party, island stars, Great Star, LUMI pet)]]
 
-- 2026-11-11: Titan Simulator (Roblox 2017, the first Roblox game in the library) → the body-is-the-leaderboard pattern, STOMP CITY concept, and 3 small MEGA BITE features (the body really grows, SIZE tag, crown) → [[MEGA BITE/2026-11-11 MEGA BITE - Prompt - Titan Simulator steals (body growth, size tag, crown)]]
+- 2026-11-11: Titan Simulator (Roblox 2017, the first Roblox game in the library) → the body-is-the-leaderboard pattern, STOMP CITY concept, and 3 small MEGA BITE features (the body really grows, SIZE tag, crown) → [[MEGA BITE/2026-11-11 MEGA BITE - Titan steals built (growth, size tags, crown)]]
 
 ## Learned
 - Size shared goals to the real player count (the Great Star started at 500 for a 25-DAU game).

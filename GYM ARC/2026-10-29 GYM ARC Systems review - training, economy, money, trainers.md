@@ -5,7 +5,7 @@ status: proposal
 ---
 # Systems review: training, economy, monetization, trainers, genetics
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Master plan - one ladder]] · Lessons: [[Playbook notes - Costly mistakes of big games]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Every decision - the whole game]] · Lessons: [[Playbook notes - Costly mistakes of big games]]
 
 Read on 29 Oct from the vault: Gains and EXP, Stamina, Machines, Economy and Daily Rewards, Pump Shop, Boosts Inventory, Monetization, Personal Trainers, Genetics, Titles, and the 23 / 26 / 28 Oct progress notes.
 

@@ -1,7 +1,7 @@
 # roads05 J8 junction test (17 Nov 2026)
 
 Fourth pass on the roads05 P1-P12 network (batch 0.5 builder). Not built into the game: the owner approves the plan first.
-Full state and next steps: `Games/CityLegends/build/city_1to1/roads05_HANDOVER.md`. Before: [[2026-11-17 roads05 J7 junction test]].
+Full state and next steps: `Games/CityLegends/build/city_1to1/roads05_HANDOVER.md`. Before: [[2026-11-18 roads05 J16 studio test]].
 
 ## What changed
 - A slip road that passes a roundabout without joining it (Lane #4701 by Roundabout 1) is moved out up to 2 m, so its kerb no longer runs inside the ring's pavement (that was the sawtooth).

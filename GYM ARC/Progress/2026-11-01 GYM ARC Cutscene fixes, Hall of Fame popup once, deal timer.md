@@ -18,7 +18,7 @@ From [[2026-11-01 GYM ARC Cutscenes review]] and [[2026-11-01 Research - Do cuts
 - A tap skips it after 3 s ("Tap to skip" shows then). Tested: full run 10.0 s; tapped at 3.5 s, it ended at 4.4 s; camera and HUD back both times.
 
 ## 3. Storyline rule (owner)
-Benny's first moment doesn't take the camera (he walks up and talks while you move). Every bully shot is 5 s or less and a tap skips it. See [[2026-11-01 GYM ARC Storyline built - bullies, arm wrestling, voices]].
+Benny's first moment doesn't take the camera (he walks up and talks while you move). Every bully shot is 5 s or less and a tap skips it. See [[2026-11-01 GYM ARC Storyline plan - bullies, arm wrestling, cliffhangers]].
 
 ## 4. "NEW: HALL OF FAME" popup: once ever, after the tutorial
 - LiveEventClient `afterTutorial()`: also false before Growth Spurt 1 (a save with no tutorial step used to count as finished).

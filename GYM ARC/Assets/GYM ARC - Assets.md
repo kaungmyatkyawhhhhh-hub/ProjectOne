@@ -153,7 +153,7 @@ plate templates `ReplicatedStorage.GymAssets` (M WEIGHTS plates 55/45/35/25/10/5
 statue pedestal and season decor.
 
 ## Planned (not built yet)
-From [[2026-10-13 GYM ARC Prompt - Monetization and hype]] and [[2026-10-13 GYM ARC Prompt - New features run]]:
+From [[2026-10-13 GYM ARC Prompt - Monetization and hype]] and [[2026-10-13 GYM ARC New features run]]:
 lift aura particles (5 colors), pets (3-4 new, simple, original), rival NPCs (2 new looks), a VIP lounge, a posing
 stage with spotlights and scoreboard, arm wrestling tables in both gyms, smoothie bar counter and cart, 6 leaderboard
 boards with avatar headshots, day/night street lights. Any new art should be built in Studio or be Roblox-made, with

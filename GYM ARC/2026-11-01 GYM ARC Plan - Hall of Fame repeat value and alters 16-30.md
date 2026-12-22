@@ -8,7 +8,7 @@ status: proposal
 Owner: "when is the alter 30 update, my players feel like there is no point of getting hall of fames again after doing it 1 time".
 
 ## Where the plan stands (vault)
-- [[2026-10-29 GYM ARC Master plan - one ladder]]: Alter 15 = 7'0" LEGEND, "8'0" stays the max for Alter 30"; **Alters 16-20 (Tier 4 GEM) = the January winter update** (whole game plan: Gem alters 23 Jan). **Alter 30 is not scheduled at all.**
+- [[2026-10-29 GYM ARC Every decision - the whole game]]: Alter 15 = 7'0" LEGEND, "8'0" stays the max for Alter 30"; **Alters 16-20 (Tier 4 GEM) = the January winter update** (whole game plan: Gem alters 23 Jan). **Alter 30 is not scheduled at all.**
 - [[2026-10-29 GYM ARC Hall of Fame - good or bad]] predicted exactly this: "The risk after star 1: every new run is the SAME content again"; fix = each star faster + each star something you can SEE + choices (star perks / Legacy cards) + a star-only agency + a fastest-run board + Alters 16+ open after 15. Live now: stars only add EXP % and a faster start (★1 x2 EXP + GS 3 ... ★10 x4.5 + GS 5), the ★ tag, statue (top 3), title at 1 and 10. The star track (prompt 101) and Legacy cards (105) are planned, not confirmed built.
 
 ## Why the 2nd star feels pointless (research: loss aversion, "acceleration not punishment", visible rewards)

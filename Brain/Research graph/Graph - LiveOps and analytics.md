@@ -5,23 +5,23 @@ created: 2026-11-09
 # Graph: LiveOps and analytics
 Research-graph area. Key rules: [[K08 LiveOps, updates and analytics]] · Back to [[00 BRAIN]]
 
-**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Playbook notes - Analytics in practice]] · [[Playbook notes - Core loop design]] · [[Playbook notes - Loading, auras, trainers, retention (29 Oct 2026)]] · [[Playbook notes - Monetization]] · [[Playbook notes - Onboarding, retention and live ops]] · [[Playbook notes - Updates and live ops]] · [[Playbook notes - Whole-game research (Oct 2026)]]
+**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Playbook notes - Analytics in practice]] · [[Playbook notes - Core loop design]] · [[Playbook notes - Loading, auras, trainers, retention (29 Oct 2026)]] · [[Playbook notes - Monetization]] · [[Playbook notes - Onboarding, retention and live ops]] · [[Roblox Playbook - Updates, storefront and analytics]] · [[Playbook notes - Whole-game research (Oct 2026)]]
 **Related areas:** [[Graph - Platform, discovery and rules]] · [[Graph - Retention and onboarding]] · [[Graph - Incremental design and core loop]] · [[Graph - Storefront and marketing]]
 
 
 ## Updates, events and release slot
-- **GYM ARC Saturday 1500 UTC release rule** ([[Playbook notes - Updates and live ops]])
-- **Roblox Experience Events (Notify Me, Events section)** ([[Playbook notes - Updates and live ops]])
-- **Launch checklist for a solo kids' simulator (D-7 to launch)** ([[Playbook notes - Updates and live ops]])
+- **GYM ARC Saturday 1500 UTC release rule** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Roblox Experience Events (Notify Me, Events section)** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Launch checklist for a solo kids' simulator (D-7 to launch)** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **Roblox gym genre landscape (Oct 2026)** ([[Playbook notes - Whole-game research (Oct 2026)]])
-- **Two-tier update cadence (weekly beat + 2-4 week content drops)** ([[Playbook notes - Updates and live ops]])
-- **Grow a Garden weekly updates and 2-week events** ([[Playbook notes - Updates and live ops]])
-- **Pet Simulator 99 Saturday Update** ([[Playbook notes - Updates and live ops]])
-- **Server Management Restart Servers (soft shutdown)** ([[Playbook notes - Updates and live ops]])
-- **Rollback via previous place version + backward-compatible DataStore schema** ([[Playbook notes - Updates and live ops]])
-- **Update Announcements (60 chars, 1 per 3 days, reach under-13s)** ([[Playbook notes - Updates and live ops]])
+- **Two-tier update cadence (weekly beat + 2-4 week content drops)** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Grow a Garden weekly updates and 2-week events** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Pet Simulator 99 Saturday Update** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Server Management Restart Servers (soft shutdown)** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Rollback via previous place version + backward-compatible DataStore schema** ([[Roblox Playbook - Updates, storefront and analytics]])
+- **Update Announcements (60 chars, 1 per 3 days, reach under-13s)** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **Eventsupdates tools (announcements, events, thumbnail personalization, Configs)** ([[Playbook notes - Whole-game research (Oct 2026)]])
-- **72-hour post-update scorecard** ([[Playbook notes - Updates and live ops]])
+- **72-hour post-update scorecard** ([[Roblox Playbook - Updates, storefront and analytics]])
 - ...and 30 more
 
 ## Weekly updates and trainer collection
@@ -53,15 +53,15 @@ Research-graph area. Key rules: [[K08 LiveOps, updates and analytics]] · Back t
 - **Managed Pricing  Price Optimization** ([[Playbook notes - Analytics and experiments]])
 
 ## Seasonal calendar
-- **Solo dev yearly seasonal calendar** ([[Playbook notes - Updates and live ops]])
+- **Solo dev yearly seasonal calendar** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **GYM ARC** ([[Playbook notes - Whole-game research (Oct 2026)]])
 - **Saturday 1500 UTC update slot** ([[Playbook notes - Whole-game research (Oct 2026)]])
-- **ROLearn seasonal trends & launch timing** ([[Playbook notes - Updates and live ops]])
+- **ROLearn seasonal trends & launch timing** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **Holiday calendar 2026-27** ([[Playbook notes - Whole-game research (Oct 2026)]])
 - **Playbook notes Whole-game research (Oct 2026)** ([[Playbook notes - Whole-game research (Oct 2026)]])
-- **The Hunt Mega Edition platform event** ([[Playbook notes - Updates and live ops]])
+- **The Hunt Mega Edition platform event** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **Kids & Select audience gating (May 2026)** ([[Playbook notes - Whole-game research (Oct 2026)]])
-- **Roblox Form 10-K FY2025 seasonality** ([[Playbook notes - Updates and live ops]])
+- **Roblox Form 10-K FY2025 seasonality** ([[Roblox Playbook - Updates, storefront and analytics]])
 - **GameAnalytics 2026 Roblox retention benchmarks** ([[Playbook notes - Whole-game research (Oct 2026)]])
 
 ## Analytics benchmarks and diagnosis

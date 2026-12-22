@@ -34,16 +34,16 @@ Roblox gym game for kids (mostly mobile). Tagline: "Everyone starts tiny." You l
 - 5 Nov: **Run Cards v2: talents** (in Studio, not published): Rare / Legendary = 15 talents (Deepwoken style: MAX OUT, BREATHE, timing ring, hold reps, SPOT, shards, sprint, bench rest, focus, frenzy, PR attempts, Golden Hour, Unbreakable, Lopsided, Iron Bond), odds 65/28/7, picks on odd alters, every card once, legacy collection + DNA fallback, CLASSIC old cards, visible +60% TALENT POWER safety net. [[2026-11-05 GYM ARC Run Cards v2 talents built]]
 - 5 Nov: **Supplements GAINS + STAMINA (Robux) + alter tints removed** (in Studio, not published): GAINS +60% EXP 30 min, STAMINA full + 60% faster refill 30 min (x1 25 / x5 99, coin boosts unchanged, no Robux Luck); HUD "+" boost slot, "See boost" at stamina out / new record, analytics per placement; tints gone for good, owners refunded in coins (scan: only the owner's own save had one). 4 developer products created (Gains 3728450584 / x5 3728450635, Stamina 3728450686 / x5 3728450731). [[2026-11-05 GYM ARC Supplements Gains + Stamina, alter tints removed]]
 - 5 Nov: **Plate Forge booth + window** (in Studio, not published): real plates on a steel rack (owned shine / NEXT spotlight / locked), forged sign, fire, Brann hammering at the anvil with an "Open Plate Forge" prompt, lava-crack floor; new PLATE FORGE window (tier ladder, real numbers, BUY + forge moment). [[2026-11-05 GYM ARC Plate Forge booth and forge window]]
-- 5 Nov: **shop bugs fixed** (in Studio, not published): one lost line in PumpShopClient (since 4 Nov, V1717) crashed every Robux tile, so Coach Dex's shop never opened (1,484 live errors) and the DNA LAB was empty; ALTER TINT gone from the Pump Shop STYLE tab (saves keep it); no more skating in the Gem Mine's outer cave. Supplements numbers proposal waiting for the owner. [[2026-11-05 GYM ARC Shop bugs fixed - Coach Dex, DNA Lab, Alter tint, Gem Mine skating]]
+- 5 Nov: **shop bugs fixed** (in Studio, not published): one lost line in PumpShopClient (since 4 Nov, V1717) crashed every Robux tile, so Coach Dex's shop never opened (1,484 live errors) and the DNA LAB was empty; ALTER TINT gone from the Pump Shop STYLE tab (saves keep it); no more skating in the Gem Mine's outer cave. Supplements numbers proposal waiting for the owner. [[2026-11-05 GYM ARC Supplements Gains + Stamina, alter tints removed]]
 - 4 Nov: **players' legs drawn at most 80% of the mass monster** (visual only: stats, grades, arm wrestling, posing, boards unchanged; NPCs keep full legs). In Studio, not published. [[2026-11-04 GYM ARC Legs max look 80 percent (players)]]
 - 4 Nov: **phone text fix**: Roblox's Text Size setting made all text bigger on some phones, so it ran out of the right cards and the top bar pills. Text now stays at its designed size (TextSizeGuard). In Studio, not published. [[2026-11-04 GYM ARC Phone text too big (Roblox Text Size setting)]]
 - 4 Nov: **Legacy card backfill** (stars from before get their Legacy picks, save version 3), **weight panel shows the NEXT weight** (EXP line, plates needed + Plate Forge tap, plate ladder, + lock / glow, NEW WEIGHT + PLATES MAXED toasts), **arm wrestling is TAP again** (strength = fewer taps, 12 taps/s cap). In Studio, not published. [[2026-11-04 GYM ARC Legacy card backfill, next weight panel, tap arm wrestling]]
 - 3 Nov: **GEM MINE GYM built in Studio** (not published; covered until the GEM event, Sat 7 Nov 15:00 UTC): a crystal cave on the east block by the court, 13 machines with gem plates, x1.30 gains, Alter 15+. Golden Era + Gem Mine got their own music. Gem cutscene not made yet. [[2026-11-03 GYM ARC Gem Mine Gym built]]
-- 1 Nov: **STORYLINE built in Studio** (not published): 6 bullies, one per gym, arm wrestle them to open the next gym (strength decides), TTS voices + captions, 5 s max shots, cliffhangers. Switch `Story_Enabled`. [[2026-11-01 GYM ARC Storyline built - bullies, arm wrestling, voices]] · voice lines to record: [[GYM ARC - Storyline voice lines to record]]
+- 1 Nov: **STORYLINE built in Studio** (not published): 6 bullies, one per gym, arm wrestle them to open the next gym (strength decides), TTS voices + captions, 5 s max shots, cliffhangers. Switch `Story_Enabled`. [[2026-11-01 GYM ARC Storyline plan - bullies, arm wrestling, cliffhangers]] · voice lines to record: [[GYM ARC - Storyline voice lines to record]]
 - 1 Nov: cutscenes skippable after 3 s (rolls, Atlas / Solaris + your avatar at the end), Hall of Fame launch 24 -> 10 s, HoF popup once ever, deal timer restyled. [[2026-11-01 GYM ARC Cutscene fixes, Hall of Fame popup once, deal timer]]
 - 29 Oct: **prompt 95 done by Claude in Studio** (Hall of Fame x2 EXP from Spurt 3, PEAK height tag, board cheat check, legacy 3rd trainer slot, Starter Pack 49 R$, fixed coin packs 2,000/9,000/25,000). Not published yet. [[2026-10-29 GYM ARC Prompt 95 done - Hall of Fame fixes]] · Playtest: [[2026-10-29 GYM ARC Playtest - first 6 minutes]]
 - 29 Oct: **first-minutes fixes done in Studio** (3-step tutorial, first spurt at level 6, welcome bonus, quiet start until Spurt 1, one READY message, clean transformation, tank tops, menu tagline). Switch: FastStart_Enabled. Not published yet. [[2026-10-29 GYM ARC First minutes fixes (investor build)]]
-- **29 Oct: PLANS (read these first):** [[2026-10-29 GYM ARC The whole game plan (research loop)]] (newest: fix-now list + schedule to February) · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Master plan - one ladder]] · [[2026-10-29 GYM ARC Prices - every coin and Robux item]] · [[2026-10-29 GYM ARC Auras rework]] · [[2026-10-29 GYM ARC Hall of Fame - good or bad]] · [[2026-10-29 GYM ARC Rescue plan - if the game is dying]] · research: [[Playbook notes - Whole-game research (Oct 2026)]]. Prompts 95-108 in Prompts (94 cancelled).
+- **29 Oct: PLANS (read these first):** [[2026-10-29 GYM ARC The whole game plan (research loop)]] (newest: fix-now list + schedule to February) · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Every decision - the whole game]] · [[2026-10-29 GYM ARC Prices - every coin and Robux item]] · [[2026-10-29 GYM ARC Auras rework]] · [[2026-10-29 GYM ARC Hall of Fame - good or bad]] · [[2026-10-29 GYM ARC Rescue plan - if the game is dying]] · research: [[Playbook notes - Whole-game research (Oct 2026)]]. Prompts 95-108 in Prompts (94 cancelled).
 - 28 Oct: prompt 89, VIDEO RECORDING MODE (Studio only, Workspace attribute RecordingMode): a showcase save, keys 1-6 = 6 shots (bench, Growth Spurt, Legendary roll, Gold alter, Strongman Yard, Hall of Fame), R = film. See [[2026-10-28 GYM ARC Video recording mode]].
 - 28 Oct: prompt 90, LIVE UPDATE EVENTS: the Hall of Fame is covered and locked until Sat 31 Oct 15:00 UTC (9:30 PM Myanmar), then opens by itself on every server with a countdown card, a banner on the Hall, 10..1, a live cutscene, a Launch Day title + 30 min boost, a NEW popup for later joiners, and its NEWS entry. Time can be moved in Creator Hub Configs (`Launch_HallOfFame_Time`). See [[GYM ARC - Live Update Events]].
 - 28 Oct: prompt 88, Playbook fixes: Camera.Focus in every cutscene, calmer Reduced Motion, Starter Pack = "New Player Pack" (no countdown, no fake crossed-out price), LIVE SWITCHES in Creator Hub Configs (Hall of Fame on/off, loading badge, Halloween, event boost), restart countdown + saves, economy / progression analytics, live skin prices. See [[2026-10-28 GYM ARC Playbook audit and fixes]], [[GYM ARC - Analytics events]].
@@ -91,7 +91,7 @@ Roblox gym game for kids (mostly mobile). Tagline: "Everyone starts tiny." You l
 - 23 Oct: the bottom-left active boost tiles are half size (timer kept readable, 32 px tap area) (prompt 59). See [[2026-10-23 GYM ARC Active boost tiles half size]].
 - 23 Oct: the title screen shows a live camera flyover of the map (6 movable shots in Workspace.MenuCameraPath, light blur + vignette); PLAY swoops down to your character (prompt 60). See [[2026-10-23 GYM ARC Menu camera flyover]].
 - 23 Oct: the Store restyled premium (themed tiles, Robux prices, gold OWNED, no checkmarks; hero features an unowned pass or THANK YOU; Coach Dex / Pump Shop buttons at the bottom) (prompt 61). See [[2026-10-23 GYM ARC Store passes premium restyle]].
-- 23 Oct: Pro Gym rearranged and made over: every machine a real Pro machine, clear zones (entrance, cardio, machines, free weights, ELITE, stretch), black + gold look (prompt 50). See [[2026-10-23 GYM ARC Pro Gym rearrange and makeover]].
+- 23 Oct: Pro Gym rearranged and made over: every machine a real Pro machine, clear zones (entrance, cardio, machines, free weights, ELITE, stretch), black + gold look (prompt 50). See [[GYM ARC - Pro Gym expansion]].
 - 23 Oct: new trainer odds (Sam 30 / Nia 25 / Lou 20 / Rex 17 / Duke 5.75 / Volta 1.5 / The Shadow 0.6 / Atlas 0.15%), Volta Legendary, The Shadow Mythic, Atlas Secret, Legendary pity + auto-stop; group welcome gift (1,000 coins, free roll, CREW MEMBER title, Coach Lou). See [[2026-10-23 GYM ARC Trainer odds and group gift]].
 - 23 Oct: Pump Shop / Coach Dex shop restyled premium like the alters and auras panels; no checkmarks on Agency tiles. See [[2026-10-23 GYM ARC Pump Shop premium]].
 - 23 Oct: evolutions chart hides stages you haven't reached (??? until you do, then a flip + gold burst); Inventory aura detail restyled like the alters panel with a themed moving background per aura. See [[2026-10-23 GYM ARC Chart discovery and aura panel]].
@@ -107,22 +107,22 @@ Roblox gym game for kids (mostly mobile). Tagline: "Everyone starts tiny." You l
 - 23 Oct: the left nav is 20% smaller again (one scale on the whole nav; never under 44 px a tile on phones) (prompt 65). See [[2026-10-23 GYM ARC Left nav smaller]].
 - 23 Oct: Inventory Auras tab in the premium tile style, colour swatches only in the detail panels (aura / alter colours off sale), STYLE tab cut to 15 (your name on the tiles), STOP always above the boost row. See [[2026-10-23 GYM ARC Auras tab, colour swatches, STYLE 15, STOP above boosts]].
 - 23 Oct: gear is just a Lifting Belt (lower body) and Wrist Wraps (upper body), Basic / Pro at Coach Dex, old straps / sleeves moved over or refunded; Shake Bundle + DNA tokens at Coach Dex, PUMP SHOP specials for Robux (SOON until the products exist); Auto Rep chip + one soft offer, DNA x3, one-time Starter Pack; rewards and coin packs grow with your stage, coin boosts capped x8; STYLE tab (name / title / aura / alter colours) and trainer snacks (prompts 57, 59, 60, 61). See [[2026-10-23 GYM ARC Gear, shop items, monetization and economy]].
-- 23 Oct: PUMP SHOP redesigned inside around ONE counter at the back (trophy shelf, menu boards, tall shelves, GEAR and DNA LAB corners, islands, warm + gold light), bigger shopkeeper Mo who leans and looks like Dex, quieter music inside (prompt 51). See [[2026-10-23 GYM ARC Pump Shop redesign]].
+- 23 Oct: PUMP SHOP redesigned inside around ONE counter at the back (trophy shelf, menu boards, tall shelves, GEAR and DNA LAB corners, islands, warm + gold light), bigger shopkeeper Mo who leans and looks like Dex, quieter music inside (prompt 51). See [[GYM ARC - Pump Shop]].
 - 23 Oct: Coach Dex's dialog portrait always shows his muscles (its own dressed copy, never the live NPC) and wears his coach tee; dialog words never cut. See [[2026-10-23 GYM ARC Coach Dex portrait muscles]].
-- 23 Oct: sneakers removed (prompt 35b), then all shoes (35c): trainers, Dante, Coach Dex and the posing show have bare feet in their skin colour; players' own Roblox shoes stay. See [[GYM ARC - Sneakers]], [[2026-10-23 GYM ARC Sneakers removed]].
+- 23 Oct: sneakers removed (prompt 35b), then all shoes (35c): trainers, Dante, Coach Dex and the posing show have bare feet in their skin colour; players' own Roblox shoes stay. See [[GYM ARC - Sneakers]], [[GYM ARC - Sneakers]].
 - 22 Oct: shops reworked: Coach Dex is the main shop, the PUMP SHOP sells specials only (one counter, Champion gear), coconut stand sells Coconut Water, smoothie stands gone (park, plants, lounge); UNDISCOVERED items in the Inventory with a reveal; NEXT alter card in its theme (prompt 31). See [[GYM ARC - Pump Shop]], [[GYM ARC - Undiscovered items]].
 - 22 Oct: HUD back in the top bar (coins, LVL, POSING SHOW + JOIN, DAILY, gear; TopbarPlus, no outlines), square nav tiles (prompt 46). See [[2026-10-22 GYM ARC HUD back in the top bar]].
 - 22 Oct: top bar holds only the coins (LVL pill + gear under the left menu, DAILY REWARD card), aura perks, final hex rules, no trainer pictures after the ban (prompts 43-45). See [[2026-10-22 GYM ARC Top bar, aura perks, hex rules]].
 - 22 Oct: Daily Streak tab redesigned (full-width day tiles, TODAY tag, streak record; prompt 42). See [[2026-10-22 GYM ARC Daily streak redesign]].
 - 22 Oct: the new UI everywhere (chunky LuckiestGuy buttons, hex panels, rank badges, coloured reward tiles; prompt 40). See [[2026-10-22 GYM ARC New UI applied]].
-- 22 Oct: unlock guides (Coach Dex points at each new feature, +25) and locked menu tiles + tabs with a padlock + teaser, tiles in the earlier gold-outline style (prompts 39, 39b). See [[2026-10-22 GYM ARC Unlock guides]].
+- 22 Oct: unlock guides (Coach Dex points at each new feature, +25) and locked menu tiles + tabs with a padlock + teaser, tiles in the earlier gold-outline style (prompts 39, 39b). See [[GYM ARC - Unlock Guides]].
 - 22 Oct: GO TO buttons teleport, a quiet tutorial (SKIP pill, gold marker + arrow), Secret / Eternal hidden + odds in %, grunts instead of lift screams ("Lifting Voices" setting). See [[2026-10-22 GYM ARC GO TO teleport, quiet tutorial, odds, grunts]].
 - 22 Oct: Trainer Agency redesign (trimmed): the owner's trainer art, a kit-style odds grid + ROLL / X3 / AUTO, a card-flip reveal, one old-school PT desk with a cork board in the starter gym. See [[2026-10-22 GYM ARC Trainer Agency redesign]].
-- 22 Oct: Rarity-scaled roll reveal (orb, flash, rays, name slam; X3 best last) and the trainer boost fix (a LIMITLESS Atlas was +2424%; owner's numbers: BASE 5-75% by rarity, max LIMITLESS Atlas +165%, a one-time rebalance gift; MY TRAINERS shows the real total). See [[2026-10-22 GYM ARC Roll reveal and trainer boost fix]].
+- 22 Oct: Rarity-scaled roll reveal (orb, flash, rays, name slam; X3 best last) and the trainer boost fix (a LIMITLESS Atlas was +2424%; owner's numbers: BASE 5-75% by rarity, max LIMITLESS Atlas +165%, a one-time rebalance gift; MY TRAINERS shows the real total). See [[2026-10-23 GYM ARC Trainer odds and group gift]].
 - 22 Oct: Evolution names always shown (EVOLVE > IRON-BORN, MAX STAGE); only Secret / Eternal rolls go server-wide (gold banner + chat line), every other server-wide message removed. See [[2026-10-22 GYM ARC Evolution names and server messages]].
 - 22 Oct: Roll reveal screen rebuilt (prompt 49): tile-style cards sized by rarity, orb -> pulses -> burst -> dress per card, batches in slots lowest to highest, a bottom bar with ROLL AGAIN / CLOSE; all numbers in Config/RollReveal. See [[2026-10-22 GYM ARC Roll reveal screen]].
 - 22 Oct: developer products: small honest offer cards at the right moment (stamina out, last shake, after a Growth Spurt), "Finish faster" link at 75%, shop analytics, Endless Stamina's wrong R$ 15 fallback fixed; SKIP TUTORIAL after 5 s. See [[2026-10-22 GYM ARC Developer product sales]].
-- 21 Oct (later): Body Alter textures fixed (detail was drawn too big; new maps, skin kept after body updates) and the hotbar hides on machines. Then Tanned / Peak a deep bronze on any skin, the head's color follows the alter, skin preload really works, Peak's bump map loads. See [[2026-10-21 GYM ARC Alter textures fix]].
+- 21 Oct (later): Body Alter textures fixed (detail was drawn too big; new maps, skin kept after body updates) and the hotbar hides on machines. Then Tanned / Peak a deep bronze on any skin, the head's color follows the alter, skin preload really works, Peak's bump map loads. See [[GYM ARC - Bug - Alter textures only change color]].
 - 21 Oct (later): UI cleanup: Inventory 3 tabs (Items / Gear / Looks), trainers in the TRAINERS window, 8 side buttons (Pump Shop link in the Shop), no DRINK SHAKE button, hotbar at the bottom (boosts are held and drunk like tools, the hotbar choice is saved), clean Agency sign. See [[2026-10-21 GYM ARC UI cleanup]].
 - 21 Oct: audit of every prompt, then the missing ones one by one. See [[2026-10-21 GYM ARC Audit follow-ups]].
 - 21 Oct: trainers' clothes fixed (no more ripped shirts: solid outfits on the muscles, shorts to the knee) and real gear meshes (belts, wraps, knee sleeves, straps, whistles) on trainers and players' shop gear. See [[2026-10-21 GYM ARC Trainer outfits and gear]].
@@ -130,7 +130,7 @@ Roblox gym game for kids (mostly mobile). Tagline: "Everyone starts tiny." You l
 - 21 Oct (later): the OLD starter gym is back (owner, prompt 32): the re-layout and the pro machine copies are undone; dumbbells and the Agency stay. See [[2026-10-21 GYM ARC Old starter gym restored]].
 - 21 Oct (undone by prompt 32): the starter gym re-laid out: 34% bigger, higher ceiling, clear zones in straight rows with hanging signs, a wide main aisle, fewer duplicates, one light grid. See [[2026-10-21 GYM ARC Starter gym layout]].
 - 21 Oct: trainers 5-8 remade (Duke Ironside, Volta, The Shadow, Atlas) with idles, lines, auras and rendered icons; rarer odds for Mythic / Secret / Eternal; gains cap +1 per alter tier with a MAX BOOST tag. See [[2026-10-21 GYM ARC New trainers 5-8]].
-- 21 Oct: trainers come from coin rolls at the Trainer Agency: 8 rarities (Common to Eternal), odds shown, pity every 100 rolls, Auto Roll, Golden from 5, up to 4 slots, an exciting roll animation, Inventory > Trainers. See [[2026-10-21 GYM ARC Trainer rolls]].
+- 21 Oct: trainers come from coin rolls at the Trainer Agency: 8 rarities (Common to Eternal), odds shown, pity every 100 rolls, Auto Roll, Golden from 5, up to 4 slots, an exciting roll animation, Inventory > Trainers. See [[2026-10-21 GYM ARC New trainers 5-8]].
 - 21 Oct: every Body Alter has its own BODY ALTER READY popup (art, colors, intro, particles, layered sounds) and a matching dramatic transformation (slow-mo, energy, flash, flex, title card); nearby players see the flash. See [[2026-10-21 GYM ARC Unique alter popups]].
 - 21 Oct: the PUMP SHOP building is now a 2-storey red brick corner store the size of the neighbours (storefront windows, awning, lit sign and blade sign, GET PUMPED mural, roof props) with a small park on the rest of the lot. See [[2026-10-21 GYM ARC Pump Shop building rebuilt]].
 - 21 Oct: Body Alters after 7'0": 5 Human alters (Pumped to Peak) with new skins, +15% gains each, keep 25% EXP, Inventory > Alters to wear any, PUMP SHOP Alters section, divisions by alter tier. See [[2026-10-21 GYM ARC Body alters]].
@@ -165,7 +165,7 @@ Roblox gym game for kids (mostly mobile). Tagline: "Everyone starts tiny." You l
 2. Test soft shutdown live: join the game, then use "Migrate to latest update".
 3. Run a 2-player test (spotting, arm wrestling, other players' muscles).
 4. New prompts, not started yet:
-   - [[2026-10-13 GYM ARC Prompt - New features run|New features run]] (Posing Competition, NPC Rivals, Daily Quests and more): in progress since 13 Oct
+   - [[2026-10-13 GYM ARC New features run|New features run]] (Posing Competition, NPC Rivals, Daily Quests and more): in progress since 13 Oct
    - [[2026-10-13 GYM ARC Prompt - Monetization and hype|Monetization and hype]] (monetization ON, Aura, music)
 5. Listen to the picked sounds and swap any you don't like ([[GYM ARC - Music and Sounds]]).
 
@@ -197,7 +197,7 @@ All 21 open bugs and engine limits are in [[GYM ARC - Bugs index]]. The main one
   - [[2026-10-13 GYM ARC New features run]]
   - [[2026-10-20 GYM ARC Body lag]]
   - [[2026-10-20 GYM ARC Traps texture and back]]
-- [[2026-10-23 GYM ARC Pump Shop redesign]]
+- [[GYM ARC - Pump Shop]]
 - [[2026-10-23 GYM ARC Coach Dex portrait muscles]]
 - [[2026-10-23 GYM ARC Gear, shop items, monetization and economy]]
 - [[2026-10-23 GYM ARC Auras tab, colour swatches, STYLE 15, STOP above boosts]]
@@ -222,19 +222,19 @@ All 21 open bugs and engine limits are in [[GYM ARC - Bugs index]]. The main one
 - [[2026-10-21 GYM ARC Body alters]]
 - [[2026-10-21 GYM ARC Pump Shop building rebuilt]]
 - [[2026-10-21 GYM ARC Unique alter popups]]
-- [[2026-10-21 GYM ARC Trainer rolls]]
+- [[2026-10-21 GYM ARC New trainers 5-8]]
 - [[2026-10-21 GYM ARC New trainers 5-8]]
 - [[2026-10-21 GYM ARC Starter gym layout]]
 - [[2026-10-21 GYM ARC Old starter gym restored]]
 - [[2026-10-21 GYM ARC UI cleanup]]
-- [[2026-10-21 GYM ARC Alter textures fix]]
+- [[GYM ARC - Bug - Alter textures only change color]]
 - [[GYM ARC - Bug - Alter textures only change color]]
 - [[2026-10-22 GYM ARC Developer product sales]]
 - [[2026-10-22 GYM ARC Trainer Agency redesign]]
-- [[2026-10-22 GYM ARC Roll reveal and trainer boost fix]]
+- [[2026-10-23 GYM ARC Trainer odds and group gift]]
 - [[2026-10-22 GYM ARC Evolution names and server messages]]
 - [[2026-10-22 GYM ARC Roll reveal screen]]
-- [[2026-10-23 GYM ARC Sneakers removed]]
+- [[GYM ARC - Sneakers]]
 - [[2026-10-23 GYM ARC Tutorial restyle and screen cleanup]]
 - [[2026-10-23 GYM ARC Chrome reset]]
 - [[2026-10-23 GYM ARC Alters shop and fixes]]
@@ -249,9 +249,9 @@ All 21 open bugs and engine limits are in [[GYM ARC - Bugs index]]. The main one
 - [[2026-10-23 GYM ARC Active boost tiles half size]]
 - [[2026-10-23 GYM ARC Menu camera flyover]]
 - [[2026-10-23 GYM ARC Store passes premium restyle]]
-- [[2026-10-23 GYM ARC Pro Gym rearrange and makeover]]
+- [[GYM ARC - Pro Gym expansion]]
 - [[2026-10-22 GYM ARC GO TO teleport, quiet tutorial, odds, grunts]]
-- [[2026-10-22 GYM ARC Unlock guides]]
+- [[GYM ARC - Unlock Guides]]
 - [[2026-10-22 GYM ARC New UI applied]]
 - [[2026-10-22 GYM ARC Daily streak redesign]]
 - [[GYM ARC - Uploaded images 21-22 Oct]]
@@ -484,7 +484,7 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 - [[2026-10-13 GYM ARC Height cap and soft shutdown]]
 - [[2026-10-13 GYM ARC New features run]]
 - [[2026-10-13 GYM ARC Obsidian vault setup]]
-- [[2026-10-13 GYM ARC UI redesign]]
+- [[GYM ARC - UI System]]
 - [[2026-10-14 GYM ARC Final UI Black and Gold]]
 - [[2026-10-14 GYM ARC REP PUMP and menu fixes]]
 - [[2026-10-15 GYM ARC Menu art]]
@@ -528,7 +528,7 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 - [[2026-10-13 GYM ARC Prompt - Clean up duplicates and links]]
 - [[2026-10-13 GYM ARC Prompt - Keep the old left menu]]
 - [[2026-10-13 GYM ARC Prompt - Monetization and hype]]
-- [[2026-10-13 GYM ARC Prompt - New features run]]
+- [[2026-10-13 GYM ARC New features run]]
 - [[2026-10-13 GYM ARC Prompt - Pick audios]]
 - [[2026-10-13 GYM ARC Prompt - Save everything to Obsidian]]
 - [[2026-10-13 GYM ARC Prompt - Task 5 answers and continue]]
@@ -600,7 +600,7 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 - [[2026-10-20 GYM ARC Prompt - 15 Cheap pump, blob shadows, light shadows]]
 - [[2026-10-20 GYM ARC Prompt - 15 Upper traps texture and back shape]]
 - [[2026-10-20 GYM ARC Prompt - 16 Beta tester badge]]
-- [[2026-10-20 GYM ARC Prompt - 17 Playtest like a real player]]
+- [[2026-10-21 GYM ARC Prompt - 20 Playtest fixes]]
 - [[2026-10-20 GYM ARC Prompt - 18 Posing show every 5 minutes]]
 - [[2026-10-20 GYM ARC Prompt - 19 Coins useful again (shops)]]
 - [[2026-10-21 GYM ARC Prompt - 20 Playtest fixes]]
@@ -666,7 +666,7 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 - [[2026-10-23 GYM ARC Prompt - 50 Pro Gym rearrange and makeover]]
 - [[2026-10-21 GYM ARC Prompt - 32 Restore the old starter gym]]
 - [[2026-10-21 GYM ARC Prompt - 36 Pro Gym expansion heavier machines]]
-- [[2026-10-21 GYM ARC Prompt - 37 UI style match A and B]]
+- [[2026-10-22 GYM ARC New UI applied]]
 
 - [[2026-10-23 GYM ARC Prompt - Coach Dex portrait muscles and dialog wrap]]
 

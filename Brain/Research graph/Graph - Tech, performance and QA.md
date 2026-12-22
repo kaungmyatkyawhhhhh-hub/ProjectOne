@@ -5,7 +5,7 @@ created: 2026-11-09
 # Graph: Tech, performance and QA
 Research-graph area. Key rules: [[K07 Tech, performance and tools]] · Back to [[00 BRAIN]]
 
-**Source notes:** [[Playbook notes - Discovery and marketing]] · [[Playbook notes - Game quality and QA]] · [[Playbook notes - Optimization deep dive]] · [[Playbook notes - Performance, data and security]] · [[Playbook notes - Whole-game research (Oct 2026)]]
+**Source notes:** [[Roblox Playbook - Making games better]] · [[Playbook notes - Game quality and QA]] · [[Playbook notes - Optimization deep dive]] · [[Playbook notes - Performance, data and security]] · [[Playbook notes - Whole-game research (Oct 2026)]]
 **Related areas:** [[Graph - Platform, discovery and rules]] · [[Graph - Money]] · [[Graph - Art, UI, VFX, sound and lighting]] · [[Graph - LiveOps and analytics]]
 
 
@@ -27,7 +27,7 @@ Research-graph area. Key rules: [[K07 Tech, performance and tools]] · Back to [
 ## Solo QA
 - **Solo QA Process** ([[Playbook notes - Game quality and QA]])
 - **Error Report Monitoring** ([[Playbook notes - Game quality and QA]])
-- **Experience Betas** ([[Playbook notes - Discovery and marketing]])
+- **Experience Betas** ([[Roblox Playbook - Making games better]])
 - **Experience Betas (QA)** ([[Playbook notes - Game quality and QA]])
 - **Low-end Android Device Testing Matrix** ([[Playbook notes - Game quality and QA]])
 - **Playtesting with Children** ([[Playbook notes - Game quality and QA]])

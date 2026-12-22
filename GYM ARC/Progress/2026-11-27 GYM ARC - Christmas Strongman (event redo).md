@@ -5,7 +5,18 @@ build: Studio, NOT saved yet (last save v1936), NOT published
 ---
 # GYM ARC: Christmas Strongman (the Christmas event redo)
 
-Plan: [[2026-11-27 GYM ARC - Christmas event redo plan (ChatGPT + Gemini + Gym League study)]]. Before: [[2026-11-26 GYM ARC - Christmas Phase 2f 2c 3 5 6 (events, chair, launch)]].
+Before: [[2026-11-26 GYM ARC - Christmas Phase 1 + 2 (advent, canes, free gift)]] (covers all the 26 Nov build phases).
+
+## Why it was redone (the plan, "Christmas Strongman")
+The owner looked at the event in game and said "i dont think u know how to make the christmas event". The old build was a pile of reward systems, not an event: a lumpy tree, a plain red chair against the wall, floating labels, and a gym that looked the same as normal.
+
+**The idea:** you're strong enough to lift Christmas itself. ChatGPT and Gemini agreed: change the whole gym (lighting stays bright and warm, never dark), build one event place seen from spawn with no teleport or loading screen, one Christmas-only activity that turns reps into something you can see, rewards kids can wear or become, and cut the noise. The lift rule (ChatGPT): every rep counts the same so new players help as much as veterans, the target scales with players, one player alone can finish. ChatGPT aimed for about 100-120 canes per active hour.
+
+**Kept from the old event:** the advent calendar (secondary), Candy Canes and the +1 per 60 reps background income, the free welcome gift, the kill switch.
+
+**How to judge it:** show it to kids without explaining. If they talk about lifting the giant present with friends and wanting Frost Titan, it works. If they only talk about claiming gifts, it failed.
+
+**Planned but not in the Built list (as of 27 Nov):** Candy Cane dumbbells skin at 100 canes (the first cut if time ran out; the old cane dumbbells were removed), festive music and bells, and not freezing missed calendar days (kids miss days around Christmas, so missed days stay claimable; 29 Dec - 7 Jan are catch-up).
 
 ## Built
 | # | Item | What it does | Where |
@@ -40,7 +51,7 @@ MapAudit (yard): 4 flags, all false: SnowFloor "sunk" into the terrain (meant to
 - **Art (Gemini):** a real Gingerbread skin and a Frost Titan skin. Right now Gingerbread reuses the Clay art and Frost Titan the Frost art, so the worn Frost Titan has no unique shape.
 - **Santa hat:** it's code-built; pick the final hat (house rule: you pick avatar clothing).
 - **Music:** no festive track in Config/Sounds yet; add one if you want music.
-- Still from before: the dev product "Restore a present" and the holiday pass id.
+- Still from before: the dev product "Restore a present" and the holiday pass id (both retired 15 Dec, nothing to do).
 - **Saving:** Studio isn't saved. FastEvents is cleared, FreshPlayer = true; RestoreTemplates() runs at save time.
 
 ## Risks / not checked
@@ -48,3 +59,14 @@ MapAudit (yard): 4 flags, all false: SnowFloor "sunk" into the terrain (meant to
 - The lift uses its own LIFT button, not the REP button.
 - The MegaLift toast slightly overlaps the bar panel on PC.
 - Not tested with 2+ players (bar scaling, shared pay).
+
+## Research: what Gym League does (our closest competitor), from video frames
+Videos watched as frame grids (sound not studied): rNNsT_5HGkw "NEW CHRISTMAS UPDATE IN ROBLOX GYM LEAGUE"; 0MD92yhUnJ4 "Absolute Zero Body Alter And Buff Santa Trainer" (93K views).
+- **A separate snowy Christmas gym**, reached by an "End of Year Event" popup with a big green Teleport button: an outdoor village with snow and gingerbread houses, string lights on fences, giant candy canes, a big lit tree, machines in the snow.
+- **Timed minigames with banner countdowns:** "Snow Launch" (snowball distance), "King of the Snow" (hold the hill), "Yeti Hide and Seek", round timer.
+- **Quests:** a quest NPC with EASY Train or HARD Kill (yetis); Daily and Weekly lists.
+- **Rewards:** Snowflakes currency and event store with mystery items; a "Potential Rewards" gift showing real odds (Snowflakes 100%, Candy Cane 50%, Gingerbread 30%, Protein Ham 20%, Swole St. Beard 0.5%); limited gears; hidden crystals for a title.
+- **Want-it items:** "Swole St. Nick" buff Santa trainer in the Gym Store; "Absolute Zero" icy body alter shown locked.
+- **Codes** on social media ("Holidayseasons").
+
+Raw answers: `Research/xmas_ai_answers/gemini_2026-11-27.txt`; ChatGPT's lives in the "Christmas Event Redesign" chat.

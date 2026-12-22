@@ -7,7 +7,7 @@ status: done
 
 Back to [[00 GYM ARC Home|GYM ARC Home]]
 
-Replaces the earlier [[2026-10-13 GYM ARC Prompt - UI redesign with image pieces]] (that dark style is cancelled). Work log: [[2026-10-13 GYM ARC UI redesign]].
+Replaces the earlier [[2026-10-13 GYM ARC Prompt - UI redesign with image pieces]] (that dark style is cancelled). Work log: [[GYM ARC - UI System]].
 
 ```text
 BIG UI + BUG RUN. Do the parts in order. Save this prompt to the Obsidian vault first. After each part: test on phone size (844x390) and PC, check Output for errors, take screenshots, export to src/, update PROGRESS.md and Obsidian, commit.

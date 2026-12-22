@@ -3,7 +3,7 @@ tags: [brain, knowledge, platform, discovery]
 updated: 2026-11-09
 ---
 # K01 Roblox platform and discovery (what Roblox rewards, 2026)
-Back to [[00 BRAIN]] · Sources: [[Roblox Playbook - Rules for every game]], [[Playbook notes - Whole-game research (Oct 2026)]], [[Playbook notes - Discovery and marketing]]
+Back to [[00 BRAIN]] · Sources: [[Roblox Playbook - Rules for every game]], [[Playbook notes - Whole-game research (Oct 2026)]], [[Roblox Playbook - Making games better]]
 
 ## How Home recommends games (since 15 Jun 2026)
 - Judged over **28 days** in 3 windows: day 1, days 2-7, days 8-28. Only players who came from Home count.

@@ -8,7 +8,7 @@ Owner: "how do we revive the game slowly, also not using alot for ads rn, im try
 
 Built on:
 - [[2026-11-16 GYM ARC - Why the CCU fell (ads stopped, rec boost faded)]]
-- [[Playbook notes - Discovery and marketing]]
+- [[Roblox Playbook - Making games better]]
 - [[2026-11-12 GYM ARC - Christmas update decision (Advent calendar, 5 Dec)]]
 - [[2026-11-02 GYM ARC Ads - best practice and ChatGPT prompts]]
 - the 23 Nov stats check

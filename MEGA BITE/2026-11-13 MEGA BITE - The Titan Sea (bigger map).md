@@ -2,7 +2,7 @@
 
 Owner 11:14: "put even further ones for megalodon cuz megalodon have no point rn". Owner 11:27: "make the map bigger".
 Based on: [[2026-11-13 MEGA BITE - Bigger sea, landmarks and giant creatures (plan)]] (it planned a wider sea with the trench
-moved out), [[2026-11-13 MEGA BITE - Megalodon prey (colossal fish)]], the quality-nerd rule "a bigger sea never ships empty".
+moved out), [[2026-11-13 MEGA BITE - Late game v1 (giant prey fish)]], the quality-nerd rule "a bigger sea never ships empty".
 Decision: the trench and its props stay where they are; the new water is a ring BEYOND the trench (cheaper, nothing built
 today has to move, and it is the "even further" place for the Megalodon). Nothing is published. Tested in Studio Play, one
 player, PC.

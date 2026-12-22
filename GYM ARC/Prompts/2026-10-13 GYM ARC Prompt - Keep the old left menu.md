@@ -7,7 +7,7 @@ status: done
 
 Back to [[00 GYM ARC Home|GYM ARC Home]]
 
-Sent during [[2026-10-13 GYM ARC Prompt - Big UI and bug run]]. Work log: [[2026-10-13 GYM ARC UI redesign]].
+Sent during [[2026-10-13 GYM ARC Prompt - Big UI and bug run]]. Work log: [[GYM ARC - UI System]].
 
 ```text
 CHANGE OF PLAN FOR THE LEFT MENU: keep the OLD left menu style (the one with colored rounded-square tiles: Stats dark red, Muscles brown, Titles olive, Genetics teal, Poses pink, Crew navy, Wardrobe purple, Quests teal, Trainers orange, white line icons, white label under the icon, lighter colored border, and the "<" collapse button). Do NOT replace it with the 3D-icon tiles from gym_arc_ui_mockups_v2 (ignore the left menu in those mockups and don't use menu_*.png).

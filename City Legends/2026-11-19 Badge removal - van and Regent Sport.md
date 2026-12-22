@@ -1,6 +1,6 @@
 # Badge removal: Grand Lounge van and Regent Sport (19 Nov 2026)
 
-Rule (owner, permanent): no real car brand badges, logos or name lettering anywhere. Follow-up from [[2026-11-19 Jobs SWFL - jobs menu, workplaces, vehicles, AFK posts]].
+Rule (owner, permanent): no real car brand badges, logos or name lettering anywhere. Follow-up from [[2026-11-18 Jobs - ranks and paychecks]].
 
 ## What was found
 Both cars are built in Roblox (not converted), so `BrandMarks` had no entry for them. Their badges are not separate parts: they are cut into big chrome / trim meshes, which is why the "badge / logo" name search in CarSkin never removed them.

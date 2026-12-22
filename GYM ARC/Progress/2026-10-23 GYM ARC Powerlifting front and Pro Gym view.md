@@ -7,7 +7,7 @@ Back to [[00 GYM ARC Home|GYM ARC Home]]
 
 # 2026-10-23 GYM ARC Powerlifting front and Pro Gym view (prompt 62)
 
-Prompt: [[2026-10-23 GYM ARC Prompt - 62 Powerlifting front and Pro Gym view|62 Powerlifting front and Pro Gym view]]. Features: [[GYM ARC - Powerlifting Gym]], [[GYM ARC - Pro Gym expansion]]. Game commit f34ba11.
+Prompt: [[2026-10-23 GYM ARC Prompt - 58 Pro Gym lights, gym pacing, Powerlifting Gym|62 Powerlifting front and Pro Gym view]]. Features: [[GYM ARC - Powerlifting Gym]], [[GYM ARC - Pro Gym expansion]]. Game commit f34ba11.
 
 ## 1. Powerlifting Gym: a real street front
 - **Backups first:** the whole gym in `ServerStorage.PowerliftingBackup_23Oct_p62`. The 6 Main Street buildings that stood in front of it, plus the old front wall, the alley, the painted sign and the old door sign, are in `ServerStorage.PowerliftingFrontRemoved_23Oct` (each building remembers where it was). Terrain under the new paving: `PowerliftingForecourtTerrain` / `PowerliftingPassageTerrain`.

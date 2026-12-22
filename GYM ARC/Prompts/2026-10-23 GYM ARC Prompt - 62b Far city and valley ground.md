@@ -5,7 +5,7 @@ status: done
 ---
 # 62b Far city and valley ground (owner's answer to prompt 62)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]]. Follows [[2026-10-23 GYM ARC Prompt - 62 Powerlifting front and Pro Gym view|prompt 62]].
+Back to [[00 GYM ARC Home|GYM ARC Home]]. Follows [[2026-10-23 GYM ARC Prompt - 58 Pro Gym lights, gym pacing, Powerlifting Gym|prompt 62]].
 
 ```text
 2. The valley shows bare ground from the rest of town. Don't stream the full city everywhere. Instead:

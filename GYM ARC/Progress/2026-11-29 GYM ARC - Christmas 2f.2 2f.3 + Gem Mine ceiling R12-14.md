@@ -5,7 +5,7 @@ date: 2026-11-29
 
 # Christmas open list part 1: 2f.2 weaker NPC poses, 2f.3 ROLL READY, Gem Mine ceiling (R12-R14)
 
-Took over the open list of [[2026-11-26 GYM ARC - Christmas Phase 2f 2c 3 5 6 (events, chair, launch)]] for the Christmas build session. Last save: **v2122** (Studio, not published; pre-save steps done).
+Took over the open list of [[2026-11-26 GYM ARC - Christmas Phase 1 + 2 (advent, canes, free gift)]] for the Christmas build session. Last save: **v2122** (Studio, not published; pre-save steps done).
 
 ## Status check of the open list (29 Nov)
 | Item | Before today |

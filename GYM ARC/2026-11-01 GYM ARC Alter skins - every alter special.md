@@ -6,7 +6,7 @@ status: decided, for the 7 Nov / 14 Nov updates
 # GYM ARC - make every alter skin look special (1 Nov night)
 
 Owner: "we also need to make every alter skin look special because rn i feel like it all look the same, just different colors and materials".
-Related: [[GYM ARC - Body Alters]], [[2026-10-29 GYM ARC Master plan - one ladder]] (Alter 8-9 wall: "only the skin changes, Stone skins grey/brown read as fur"), [[2026-11-01 GYM ARC Plan - Hall of Fame repeat value and alters 16-30]], [[2026-11-01 Supernova Incremental - VFX plan]] (anime transformation toolkit), [[2026-11-01 Research - Modeling like a professional (stylized low poly)]].
+Related: [[GYM ARC - Body Alters]], [[2026-10-29 GYM ARC Every decision - the whole game]] (Alter 8-9 wall: "only the skin changes, Stone skins grey/brown read as fur"), [[2026-11-01 GYM ARC Plan - Hall of Fame repeat value and alters 16-30]], [[2026-11-01 Supernova Incremental - VFX plan]] (anime transformation toolkit), [[2026-11-01 Research - Modeling like a professional (stylized low poly)]].
 
 ## Why they look the same
 - Character-design rule (readability order): **silhouette first, then value / pattern, then colour last**. Every alter today changes only the LAST layer (colour map + normal + roughness on the same body). From 10 studs away, in a gym's lighting, Clay / Sandstone / Granite all read as "brown guy".

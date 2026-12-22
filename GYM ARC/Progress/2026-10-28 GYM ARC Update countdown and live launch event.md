@@ -4,7 +4,9 @@ tags: [gymarc, liveops, progress]
 ---
 # GYM ARC Update countdown and live launch event (prompt 90, 28 Oct)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Prompt: [[2026-10-28 GYM ARC Prompt - 90 Update countdown and live launch event]] · How it works: [[GYM ARC - Live Update Events]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · How it works: [[GYM ARC - Live Update Events]] · Playbook: [[Roblox Playbook - Updates, storefront and analytics]] (updates section)
+
+Owner, 28 Oct: "there should be a cutscene during update and a countdown like the other big games." Built as a reusable system for every future update; first use the Hall of Fame launch.
 
 ## Built
 - The reusable live event system (config, server timer, client countdown, cutscene player, per-update cutscene module).
@@ -12,6 +14,14 @@ Back to [[00 GYM ARC Home|GYM ARC Home]] · Prompt: [[2026-10-28 GYM ARC Prompt 
 - GO TO target "Hall" (the plaza in front of the steps, facing the Hall).
 - Launch Day title (Social, Epic) for players online at the opening + 30 min 1.5x EXP and coins.
 - Owner's extra request: the NEWS update log gets a "Hall of Fame · 31 Oct" entry (Hall of Fame, keep list, statue + Launch Day, profiles, CODES / HALLOFFAME) that only appears once the Hall has opened; the red NEWS dot comes back then.
+
+## Design rules (prompt 90; reuse for every update)
+- **The update is published EARLY** (hours before) with the new content hidden. Nothing is republished at launch; it happens by a UTC timestamp on every server at the same second (`workspace:GetServerTimeNow()`), even with the owner asleep. **Never restart servers at launch time.**
+- One config entry per update (name, launchUtc, countdownStartUtc e.g. 24 h before, cutscene id, unlock switches, rewards for players online, enabled), with a Roblox Experience Config override to move or cancel without republishing. A server started after launchUtc is simply already launched.
+- Before: countdown board at the covered, locked place; HUD pill from 24 h before (tap: 3 short lines, no hype claims); last 10 minutes the pill grows, music builds, GO TO invite; last 10 s big 10..1. Joiners see it right away (tutorial still first for brand-new players).
+- At launch (~20-30 s): client-side cutscene (camera flies to the place, reveal, title slams in, back to player). Cheap pooled VFX, Camera.Focus set every frame, no shake or flashes with ReducedMotionEnabled; players on a machine or menu are pulled out safely first. Then switches on, toast, reward given server-side once. Late joiners: no forced cutscene, a "NEW" popup with WATCH and GO TO.
+- Cutscene = a list of camera shots + effects in a per-update module. Testing: Studio-only `TestLaunchIn` (seconds), never live; server-checked, logged admin command to start / move / cancel. Analytics `LaunchEvent_Seen`, `LaunchEvent_Replay`, players online at launch.
+- Also do: a game-page Experience Event for the same time (Notify Me) and an Update Announcement under 60 characters at launch.
 
 ## Tested in Studio (1 player, test save)
 - Countdown card, gather window, GO TO, banner clock, 10..1, the live cutscene, curtains drop, cover put away, Hall of Fame unlocks, title + boost saved once, boost tile, the late-join popup + WATCH replay, the NEWS entry after launch, a launch while on the title screen (skipped, as planned). No script errors.
@@ -32,3 +42,5 @@ Back to [[00 GYM ARC Home|GYM ARC Home]] · Prompt: [[2026-10-28 GYM ARC Prompt 
 2. Hours before (by ~12:00 UTC / 6:30 PM Myanmar): Restart Servers > "Restart only outdated servers", delay 10 min. Never at launch time.
 3. 15:00 UTC (9:30 PM Myanmar): it launches by itself on every server.
 4. Right after: send the Update Announcement; watch Error Report and players for 1-2 hours.
+
+Run order at the time: Hall of Fame (80-87), then 90 (this) before Saturday, then 88 (Playbook fixes), then 89 (video recording mode).

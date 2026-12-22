@@ -7,7 +7,7 @@ Back to [[00 GYM ARC Home|GYM ARC Home]]
 
 # 2026-10-22 GYM ARC Roll reveal screen (prompt 49)
 
-Prompt: [[2026-10-23 GYM ARC Prompt - 49 Roll reveal screen]]. It replaces the 27b reveal ([[2026-10-22 GYM ARC Roll reveal and trainer boost fix]]). Feature: [[GYM ARC - Personal Trainers]].
+Prompt: [[2026-10-23 GYM ARC Prompt - 49 Roll reveal screen]]. It replaces the 27b reveal ([[2026-10-23 GYM ARC Trainer odds and group gift]]). Feature: [[GYM ARC - Personal Trainers]].
 
 ## Done
 - **One config module:** `Config/RollReveal`. Every timing, size and volume of the reveal is there.

@@ -189,7 +189,7 @@ TEST: each feat on PC + phone, 2-player test (no feat moves the other player), e
 
 ### 96 Alter phase fix (players quit at Alters 1-5 AND 8-9)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Master plan - one ladder]] (section "The Alter 8-9 wall")
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Every decision - the whole game]] (section "The Alter 8-9 wall")
 
 ```text
 GYM ARC: players quit during Alters 1-5 and again at 8-9. Fix the whole alter phase. Follow CLAUDE.md and the Playbook rules. Only the GYM ARC Studio. Read first: Body Alters, Growth Spurts, Town and Gyms, the 2026-10-20 Gameplay plan (Golden Era Gym), the master plan note. Never undo my manual Studio changes. New content builds on old progress: nobody loses anything.
@@ -218,7 +218,7 @@ TEST: an advanced save at Alter 6-10, every unlock fires once, nothing lost, pho
 
 ### 97 Boosts merged into 3
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Master plan - one ladder]] (Decisions)
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Plan: [[2026-10-29 GYM ARC Every decision - the whole game]] (Decisions)
 
 ```text
 GYM ARC: simplify boosts for kids. Follow CLAUDE.md and the Playbook rules. Only the GYM ARC Studio. Read first: Boosts Inventory, Energy Shakes, Pump Shop, Economy and Daily Rewards, Monetization. Never undo my manual Studio changes.
@@ -237,7 +237,7 @@ TEST: an old save with every old boost type converts correctly, timers work, pro
 
 ### 98 Golden Era Gym (opens at Alter 8)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Why: players quit at Alters 8-9 ([[2026-10-29 GYM ARC Master plan - one ladder]]). Idea from [[2026-10-20 GYM ARC Gameplay plan]] (old-school 70s bodybuilding gym).
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Why: players quit at Alters 8-9 ([[2026-10-29 GYM ARC Every decision - the whole game]]). Idea from [[2026-10-20 GYM ARC Gameplay plan]] (old-school 70s bodybuilding gym).
 
 ```text
 GYM ARC: build the GOLDEN ERA GYM, the big reward at Alter 8. Follow CLAUDE.md, the Playbook rules and the modelling rules (rounded edges, natural details like human modellers, Blender where useful, phones first: draw calls, triangles, streaming). Only the GYM ARC Studio. Read first: Town and Gyms, Pro Gym expansion, Powerlifting Gym, Machines, Gym Lighting, Body Alters, the master plan. Never undo my manual Studio changes.

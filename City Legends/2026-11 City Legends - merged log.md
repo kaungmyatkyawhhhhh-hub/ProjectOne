@@ -58,7 +58,7 @@ Short notes from 2026-11 that few or no other notes pointed to, merged on 23 Dec
 | Districts P4-P12 up to batch 3 (Hledan, Hlaing, Sanchaung, Shwedagon / Bahan, Kandawgyi, batch 3 east; seams, landmark pads, empty landmark lots, roads05 clearance; built in the copy place) | [[2026-11-16 Yangon rescale plan - 1 to 1 at player scale#Step 7 progress: up to batch 3 (P4-P12)]] |
 | Downtown landmarks (City Hall, High Court, Strand Hotel, Immanuel Baptist, Holy Trinity, Central Station, Secretariat, Bogyoke Market, Independence Monument): built offline, Studio placement pending | [[2026-11-16 Downtown landmarks 1 to 1 (P3)]] |
 | roads05 fault audit (J35): is the check right? kerb_gap / pave_step / pave_gap sampled, false class fixed (kerb_gap 177 -> 161), real patterns for the builder (18 Nov) | [[2026-11-18 roads05 fault audit]] |
-| roads05 fault census: every built-surface fault at the 17 Studio spots by pattern, root cause, close-ups; deterministic check, false positives removed (18 Nov, J28) | [[2026-11-18 roads05 fault census]] |
+| roads05 fault census: every built-surface fault at the 17 Studio spots by pattern, root cause, close-ups; deterministic check, false positives removed (18 Nov, J28) | [[2026-11-18 roads05 fault audit]] |
 | Yangon Convention Centre (P2) + GG Gaming Fest dressing, GG Quest, GGFest look (17 Nov, in the main place) | [[2026-11-17 GGFest at YCC (in game)]] |
 
 #### Already live in the current map (16 Nov, version 957)
@@ -110,7 +110,7 @@ Others: `nisun_r34`, `dodger_challenger`, `xiaomo_su7`, `lexis_lx700`, `byt_u8`,
 
 ### roads05 J13 data pass (18 Nov 2026)
 
-Ninth pass on the roads05 P1-P12 network (batch 0.5 builder). Data and builder code only: **no Studio test this pass** (the session ran out of room). Full state: `Games/CityLegends/build/city_1to1/roads05_HANDOVER.md`. Before: [[2026-11-18 roads05 J12 junction test]].
+Ninth pass on the roads05 P1-P12 network (batch 0.5 builder). Data and builder code only: **no Studio test this pass** (the session ran out of room). Full state: `Games/CityLegends/build/city_1to1/roads05_HANDOVER.md`. Before: [[2026-11-18 roads05 J16 studio test]].
 
 #### What changed
 - Streets that OSM joins to another road but ours left open are now joined: an end beside a road bends onto it, an end running past a road is cut back to it (41 ends). The four slip lanes at University Ave x Kabar Aye now join the flyover's side roads.

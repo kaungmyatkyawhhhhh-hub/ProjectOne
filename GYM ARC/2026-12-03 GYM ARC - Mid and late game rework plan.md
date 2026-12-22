@@ -7,7 +7,7 @@ status: A-D built 3 Dec (Studio, not published), E designed
 
 Back to [[00 GYM ARC Home]]. Owner, 3 Dec: "the start of game feel reworked but the early-mid game and mid game and late game doesnt feel reworked and still feel bad like old version." Autopilot: build without asking.
 
-Built on: [[2026-11-30 GYM ARC - Late game and competition - design (TOTAL, ranks, MAX OUT, duels, lift-off)]] (step 1 TOTAL + ranks built 30 Nov), [[2026-11-30 GYM ARC - Late game map from code]], [[2026-11-26 GYM ARC - Long sessions even for impatient kids (minutes 10-60)]], [[2026-10-29 GYM ARC Why players stop grinding - research]], [[2026-10-29 GYM ARC Master plan - one ladder]].
+Built on: [[2026-11-30 GYM ARC - Late game and competition - design (TOTAL, ranks, MAX OUT, duels, lift-off)]] (step 1 TOTAL + ranks built 30 Nov), [[2026-11-30 GYM ARC - Late game map from code]], [[2026-11-26 GYM ARC - Long sessions even for impatient kids (minutes 10-60)]], [[2026-10-29 GYM ARC Why players stop grinding - research]], [[2026-10-29 GYM ARC Every decision - the whole game]].
 
 ## What is wrong after minute 10 (from the notes and the code)
 | # | Problem | Phase | Source |

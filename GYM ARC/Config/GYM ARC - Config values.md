@@ -498,7 +498,7 @@ File: `src/ReplicatedStorage/Shared/Config/PosingComp.luau` (new 13 Oct, [[GYM A
 | Npcs | 5 bodybuilders | Name, skin, shorts color, share (how grown), skill (timing range) |
 
 ## Planned (not built yet)
-From [[2026-10-13 GYM ARC Prompt - Monetization and hype]] and [[2026-10-13 GYM ARC Prompt - New features run]]:
+From [[2026-10-13 GYM ARC Prompt - Monetization and hype]] and [[2026-10-13 GYM ARC New features run]]:
 
 | New table | Planned values |
 |---|---|

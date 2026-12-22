@@ -3,7 +3,7 @@ tags: [brain, knowledge, liveops, analytics]
 updated: 2026-11-09
 ---
 # K08 LiveOps, updates and analytics
-Back to [[00 BRAIN]] · Sources: [[Playbook notes - Updates and live ops]], [[Playbook notes - Admin panels and live tools]], [[Playbook notes - Analytics in practice]], [[Playbook notes - Analytics and experiments]], [[Playbook notes - Costly mistakes of big games]]
+Back to [[00 BRAIN]] · Sources: [[Roblox Playbook - Updates, storefront and analytics]], [[Playbook notes - Admin panels and live tools]], [[Playbook notes - Analytics in practice]], [[Playbook notes - Analytics and experiments]], [[Playbook notes - Costly mistakes of big games]]
 
 ## The weekly rhythm
 - Every **Saturday 15:00 UTC (21:30 MMT)**: ship early, content hidden behind a Config, switch on at the time; "Restart only outdated servers" with a countdown; a code + a group announcement + a clip.

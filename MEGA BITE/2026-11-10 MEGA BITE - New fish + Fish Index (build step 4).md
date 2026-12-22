@@ -14,7 +14,7 @@ Owner (16:42): "go" (after "what is the next step").
 | Lavender Squid | Open Sea (6 x3) | 6 | 4 | Piranha + | **ink cloud + dash** when a shark that can eat it gets close (4 s cooldown) | 94293317590232 |
 | Yellowfin Tuna | Open Sea (4 x4) | 12 | 8 | Barracuda + | fast (16), flees early | 113145251884789 |
 | Golden Treasure Fish | anywhere, ONE at a time | 4.5 | 25 (straight to EXP, never carried) | Minnow + | gold light + sparkles; first after 40 s, then every 2 min, lives 70 s; "A GOLDEN FISH appeared!" / "<name> caught the GOLDEN FISH!" for the whole server | 102276867690115 |
-- Sheets: `Art/FoodFish/<Fish>/<Fish>_sheet_chatgpt.png`, prompts: [[2026-11-10 MEGA BITE - Prompt - Food fish sheets batch 2 (ChatGPT)]]; FBX next to them; check renders `<Fish>_check.png`.
+- Sheets: `Art/FoodFish/<Fish>/<Fish>_sheet_chatgpt.png`, prompts: [[2026-11-10 MEGA BITE - Prompt - Food fish sheets batch 1 (ChatGPT)]]; FBX next to them; check renders `<Fish>_check.png`.
 - Generator `Art/FoodFish/fishgen_v2.py` (from v1) learned: squid arms as 8 tapered tubes + 2 club tentacles (the loft is mantle+head only), lateral fins traced from the TOP view, stalk eyes + antennae (shrimp), a painted stripe touching a fin is split off (tuna gold line vs the pectoral), small painted marks stay paint (pec_min), a head crest becomes a plate (golden star), and the background is bled with the nearest fish colour BEFORE inpainting (fixed magenta/black smears).
 
 ## Fish Index

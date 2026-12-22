@@ -5,7 +5,7 @@ status: done
 ---
 # 39b Unlock guides follow-up
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] - follows [[2026-10-22 GYM ARC Prompt - 39 Unlock guides]] - done: [[2026-10-22 GYM ARC Unlock guides]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] - follows [[2026-10-22 GYM ARC Prompt - 39 Unlock guides]] - done: [[GYM ARC - Unlock Guides]]
 
 ```text
 Prompt 39 follow-up:

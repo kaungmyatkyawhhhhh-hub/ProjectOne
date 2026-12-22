@@ -7,18 +7,41 @@ status: in progress
 
 Back to [[00 GYM ARC Home|GYM ARC Home]].
 
-The owner's UI redesign (13 Oct): every screen rebuilt to the new mockups with image pieces. It replaces the older "clean minimal" look (kept below under History).
+The owner's UI redesign: every screen rebuilt to mockups (from 13 Oct). Layouts come from the v2 (13 Oct) mockups; materials from the black + gold kit (14 Oct); fonts from the 5 Nov kit rule. All UI is built in code (StarterGui is empty).
 
-## How it works (UI v2, 13 Oct evening: Gym League style)
-The dark image-piece redesign from earlier on 13 Oct is cancelled by the owner. The UI now follows the v2 mockups and style guide:
-- **Look:** FredokaOne text, white with a black outline; Montserrat for descriptions. Buttons are glossy color gradients (green, red, gold, blue, gray, purple, orange, teal) with a darker bottom edge and a lighter border in their own color, like the left menu tiles. Panels are dark with rounded corners, tabs sit above them, the red X has a white border, and the game blurs behind an open menu.
-- **Left menu:** the owner's OLD colored tiles stay (Shop gold first, Stats, Muscles, Titles, Genetics, Poses, Crew, Quests, Trainers; Wardrobe hidden while the Wardrobe feature is off). Same size and gap everywhere, a red number badge for news, a "<" tab that folds them away (remembered per player), and they fold away by themselves while you lift. (23 Oct, prompt 65: the whole nav drawn at 0.8 by one UIScale, never under 44 px a tile on phones; [[2026-10-23 GYM ARC Left nav smaller]].)
-- **Top bar:** dark round pills: coins, height "6'4" / 7'0"", level on the left; Daily Reward, Quests and the settings gear on the right.
-- **Right side:** the DAILY QUESTS card and the gold GROW tile (READY when you can grow).
-- **Bottom:** a big blue stamina bar ("82/100") with the active boost icons and their timers above it.
-- **Hints and toasts:** one hint at a time in a band at the top, gone after 4 seconds (Tutorial Hints in Settings turns them off); toasts stack under the top bar.
-- **Machine HUD:** see [[GYM ARC - Machine HUD]]: the weight panel on the right, REP and PUMP bottom right, STOP TRAINING above the stamina bar.
+> **This note stops at 5 Nov. The look below is history:** on 23 Dec 2026 the owner approved **look E** (calm dark glass) for new screens; it is in the game behind `Config/GlowUI` (off, not published at v4700). See [[Current State]] and [[Decisions]].
 
+## Look: BLACK + GOLD kit (14 Oct)
+Replaces every earlier look (grit, Gym League, premium). Layouts stay; only materials change. See [[2026-10-14 GYM ARC Final UI Black and Gold]].
+- Panels: graphite gradient (#252226 -> #18161A -> #0D0C0E), 1px light line on top, 14px corners. Cards #232023 -> #141215, 11px.
+- Gold gradient for the active tab, hero names, rewards, big numbers and rank plates. Red only for the main button. Teal only for progress / stamina.
+- Windows: title + tabs in the header, coins + X on the right, 90% size, soft shade around them so the gym shows (the game blurs behind an open menu in v2).
+- **Buttons:** **Gold / Red** = a screen's main button (PLAY, KEEP, BUY, a bonus CLAIM): gradient, glossy top, shine that sweeps once, a colored ring outside, can pulse. **Green** = the same gold without the ring, for buttons in rows (EQUIP, shop tiles, toggles, choices), never pulses. **Tab** = active, plain gold fill; **Flat** = inactive. Press and pulse share one scale from the button's centre. See [[GYM ARC - Bug - Ghost ring on gold and red buttons]].
+
+## Fonts (5 Nov, current rule; [[2026-11-05 GYM ARC Fonts through the UI kit]])
+Replaces every earlier font rule. Three roles in `Theme.Font`: **Display** = Montserrat Black Italic, all caps (titles, tabs, names, labels); **Text** = Builder Sans Bold (descriptions); **Number** = Builder Sans Bold, right-aligned (values, %, multipliers, prices, timers). Sizes by role (`Theme.FontSize`: Title 30, Tab 15, Label 14, Body 14, Small 13, BigNumber 34, Value 24), nothing under 13 px on a phone, secondary text #D0D0D0. Grades use one ladder (`Theme.GradeColors`: D grey, C green, B blue, A purple, S gold). Windows use `Kit.Title / Label / Body / Number` and never set font, size or colour themselves. No LuckiestGuy / Fredoka anywhere. Exceptions: logo images, Run Card / skin card faces (Merriweather), plate prints, side-menu tile words.
+
+## HUD and layout rules
+- **One thing at a time (14 Oct):** only the top bar, the left menu, ONE card on the right and the stamina bar at the bottom. The right card is picked by importance: TAP TO GROW, then posing, a ready coach quest, today's quest, legend, coach quest going, Growth Spurt progress.
+- **Top bar = TopbarPlus** by ForeverHD (14 Oct, [[GYM ARC - Credits]]), on Roblox's own top bar, same height and line. Left: coins (gold coin), height ("7'0\" MAX" when you can't grow), level ("LVL 60", hover shows progress). Right: Daily, Quests (red number when ready), gear. On a narrow phone the height button folds away first.
+- **Under the top bar (15 Oct):** the right-side cards, hints, toasts, left menu, weight card and arm wrestling / posing headers start 8 px under Roblox's top bar, worked out from the screen layout settings from the first frame. [[GYM ARC - Bug - Right cards over the top bar]].
+- **Left menu (21 Oct, prompt 28; [[2026-10-21 GYM ARC UI cleanup]]):** exactly 8 buttons: Shop (gold, first), Stats, Muscles, Inventory, Genetics, Poses, Crew, Trainers. No new side buttons: new features go inside existing windows. The owner's OLD colored tiles; middle of the left side; a red number badge for news; a "<" tab folds them (remembered per player); they slide away while a window is open or you lift. Wardrobe stays hidden (feature off; tops refunded once).
+- **Left menu size (23 Oct, prompt 65, [[2026-10-23 GYM ARC Left nav smaller]]):** drawn at 0.8 by one UIScale, never under 44 px a tile on phones.
+- **Inventory:** tabs ITEMS / GEAR / LOOKS (LOOKS chips All / Alters / Auras / Titles); a tab shows once its feature is open for you; big tiles 5 a row; empty states say where to get things.
+- No DRINK SHAKE button; the hotbar (`HotbarClient`) is pinned bottom centre and `HudBottom.SetLift` moves the stamina bar and boost timers above it.
+- **Text in cards (14 Oct, owner's bug):** always inside, 8 px each side, the biggest size that fits (the 14 Oct floor was 10 px; the 5 Nov rule says nothing under 13 px on a phone). Names on one line, two only if they can't fit; how-to-unlock text in body font, normal case, up to two lines.
+- **Bottom:** blue stamina bar ("82/100") with boost icons and timers above. **Right:** daily quest card and gold GROW tile (READY when you can grow). **Hints:** one at a time in a band at the top, gone after 4 s (Tutorial Hints turns them off); toasts stack under the top bar.
+- **Machine HUD:** [[GYM ARC - Machine HUD]] (weight panel right, REP and PUMP bottom right, STOP TRAINING above the stamina bar).
+
+## Tooltip (5 Nov; [[2026-11-05 GYM ARC MY BUILD tooltips and talent boost tiles]])
+- `Shared/UI/Tooltip.Attach(card, content, opts)`: the one tooltip for cards and buttons. PC hover 0.2 s; phone first tap = info, second tap = the card's action (`opts.onActivate`), a tap elsewhere closes; `longPress` for buttons that must act on a tap (TALENT bar); `hoverOnly` for hold buttons.
+- Kit card + thin outline in the accent (rarity) colour, 260 px wide, beside the card (flips to stay on screen, never over it), one at a time, refreshes every 0.5 s.
+- Content: `{ title, accent, tags = { {text, color} }, lines = { {text, kind = "rule" | "small" | "label" | "title", color, icon} | {divider = true} } }`.
+- Active boosts / talent effects keep the boost row's own info card (bottom left).
+- Kit.Modal's panel is a silent button: taps inside a window never fall through to the backdrop (only X and taps outside close it).
+
+## Screens (as built 13 Oct, v2; opened differently since)
+Since the 21 Oct menu cleanup there is no Titles or Quests tile: Titles are in Inventory > LOOKS, Quests open from the top bar. The smoothie bar was removed 22 Oct.
 - **Settings (mockup 10):** the gear in the top bar opens it; two columns of rows with a gold icon, the name and an ON / OFF button. Others' Sounds mutes other players' lift sounds, Low Graphics turns off shadows and glow effects on your device, Tutorial Hints turns the hints in the top band on or off.
 
 - **Titles (mockup 08):** the Titles tile opens it; All / Owned tabs, a grid of cards with the rarity word in its color, EQUIP / EQUIPPED for owned titles, a lock for the rest (tap it to see how to earn it).
@@ -43,49 +66,19 @@ The dark image-piece redesign from earlier on 13 Oct is cancelled by the owner. 
 
 - **Emotes and Crew (no mockup):** the Poses tile opens an Emotes window with a grid of pose cards; Crew has My Crew / Top Crews tabs.
 
-## Where it lives (UI v2)
-- `Shared/UI/Theme` (colors, gradients, fonts, panels, buttons), `Shared/UI/Kit` (buttons, bars, tabs, the menu window), `Shared/UI/SideMenu`, `TopBar`, `RightColumn`, `HudBottom`, `Notify`, `MachineHud`; tile colors and icons in `Config/HudIcons`; images and loading tips in `Config/UI`; feature switches in `Config/Features`.
-
-## Earlier on 13 Oct (cancelled): dark image-piece redesign
-
-- **Mockups are the source of truth:** 16 mockups at 844x390 (a landscape phone). Screens are built in the mockup's pixels inside a root that scales with the screen (the shorter side against 390, never wider than the 844px layout), so a phone, a tablet and a PC show the same layout.
-- **Image pieces:** panels, cards, buttons, tabs, chips, bars, toggles, tags and badges are the owner's 9-slice images in the Myanmar Builders Club group (corners stay sharp at any size). Text, numbers and icons stay live on top. Icons are the owner's white line icons, tinted.
-- **Colors:** dark warm panels (#141113), cards #1D191B, red #E4262F for main buttons, gold #F5B62F for coins and big moments, green #36C26B for claim / done, blue and purple for tags; grades and rarity keep the bumper plate colors.
-- **Fonts:** Oswald (titles, buttons, tabs, numbers, UPPERCASE titles) and Montserrat (body text), as the redesign brief asks.
-- **Buttons:** a darker bottom edge so they look pressable; pressing moves the content down 2px and the edge goes.
-- **Windows:** dark see-through backdrop with a slight blur; open with a small scale-up and fade (0.18s).
-- **Main HUD (mockup 01):** top center the coins (gold + opens the shop's coins tab, only while the shop exists), the LEVEL badge with an EXP bar (level = the average of the 18 muscle levels) and the height; menu tiles on the left (Quests shows a red count); on the right the daily quest card, boost chips with timers and the Growth Spurt card (tap it to grow when ready); small toasts at the bottom center.
-- **Studio checks:** `TestPhoneSize` (for example 844, 390) shows the screens as that phone.
-
-### Where it lived
-- `Config/UI` (all 85 image ids), `Shared/UI/Pieces`, `Shared/UI/Kit` (the components), `Shared/UI/Theme`, `Shared/UI/TopBar`, `Shared/UI/SideMenu`, `Shared/UI/RightColumn`, `Shared/UI/Notify`; tile order, labels and icons in `Config/HudIcons`.
-
-## History (before 13 Oct)
-### Old look: how it worked
-- **Theme:** one shared Theme module is the source of truth; no hardcoded colors or fonts anywhere else. All UI is built in code (StarterGui is empty).
-- **Panels:** dark see-through (#0E0E10 at 55%), thin white border, soft drop shadow, 10px corners.
-- **Fonts:** Oswald Bold for headings, numbers and buttons (UPPERCASE); Nunito for body text. Never Montserrat or Gotham. Fredoka One only on side menu tile labels.
-- **Color only means something:** bumper plate colors for weight tiers, grades and rarity (white, green, yellow, blue, red, black). Soft red #FF8A8A for "needs work". Gold for big moments.
-- **Crisp text:** at least 14px, whole sizes, no UIScale on screens, no CanvasGroup fades.
-- **Buttons:** at least 44px tall; press shrinks to 0.95 with a soft click.
-- **Side menu tiles (UI v7):** a 2-column grid of colored square tiles on the left (68px on PC, 60px on phones): Stats, Muscles, Titles, Genetics, Poses, Crew, Wardrobe. Bounce on hover and press, a white dot when something is new, an arrow tab slides them out like a drawer. On phones they hang under the coins pill, folded by default.
-- **Top bar pills:** coins on the left; Quests, Daily Reward and Settings on the right (icon only on phones). Hidden on the menu, while training and behind full-width panels.
-- **Notifications:** small, in a corner, fade out. No big pop-ups, no emojis.
-- **Phones:** landscape only; tested with the Studio phone layout hook.
+Where windows open from: Quests also from the Quests / Daily Reward pills and the daily card (GO closes it and shows where to go). The mockup numbers above are the v2 set.
 
 ## Where it lives
-- `Shared/UI/Theme`, `Shared/UI/UIFonts`, `Shared/UI/SideMenu`, `Shared/UI/TopBar`, `Shared/UI/RightColumn`, `Shared/UI/Notify`, `Shared/UI/Icons`, `Shared/UI/UIBus`
-- `Config/HudIcons` (tile colors, icons, optional image ids)
+- `Shared/UI/Theme` (colors, gradients, fonts, panels, buttons), `Shared/UI/Kit` (buttons, bars, tabs, menu window), `Shared/UI/Tooltip`, `SideMenu`, `TopBar`, `RightColumn`, `HudBottom`, `Notify`, `MachineHud` (all under `Shared/UI`); tile colors and icons in `Config/HudIcons`; images and loading tips in `Config/UI`; feature switches in `Config/Features`.
+- Studio test attributes: `TestStore = true` (shop), `TestPhoneSize` (e.g. 844, 390).
+- Images are in the Myanmar Builders Club group; they load in the game with no permission change (the place is the owner's).
 
 ## Known issues
-- Phone layouts only checked in Studio, not on a real device.
-
-## Planned change
-- Monetization prompt: a "Shop" button on the HUD with tabs Passes, Coins, Boosts, Auras; the Wardrobe tile hidden behind a flag.
-- New features prompt: a Quests button on the side bar for daily quests, small boost timer icons on the HUD.
+- Phone layouts only checked in Studio, not on a real device (noted before 13 Oct).
+- Small skin spots on the lower back under Wardrobe tops: [[GYM ARC - Bug - Small skin spots on the lower back under tops]] (13 Oct).
 
 ## Related
-[[GYM ARC - Machine HUD]], [[GYM ARC - Settings]], [[GYM ARC - Stats and Muscles Panel]]
+[[GYM ARC - Machine HUD]], [[GYM ARC - Settings]], [[GYM ARC - Stats and Muscles Panel]], [[2026-10-19 GYM ARC Owner changes]] (19 Oct check: no UI script, Theme, Kit or config changed since 15 Oct).
 
 ## Screenshots
 ![[GYM ARC/Screenshots/ui_v7_hud_pc.png]]
@@ -123,55 +116,12 @@ The dark image-piece redesign from earlier on 13 Oct is cancelled by the owner. 
 ![[GYM ARC/Screenshots/ui_compare_v2_00_main_menu_updates.jpg]]
 ![[GYM ARC/Screenshots/ui_compare_v2_emotes_window_phone.jpg]]
 ![[GYM ARC/Screenshots/ui_compare_v2_crew_window_phone.jpg]]
-
-## Final kit: BLACK + GOLD (14 Oct)
-Replaces every earlier look (grit, Gym League, premium). Layouts stay; only the materials change. See [[2026-10-14 GYM ARC Final UI Black and Gold]].
-- Panels: graphite gradient (#252226 -> #18161A -> #0D0C0E), 1px light line on top, 14px corners. Cards #232023 -> #141215, 11px.
-- Font: Montserrat Black Italic for titles, names, buttons and numbers; Montserrat Medium (gray) for small text.
-- Gold gradient for the active tab, hero names, rewards, big numbers and rank plates. Red only for the main button. Teal only for progress / stamina.
-- Main buttons: shiny bevel, glow, a light streak that sweeps once, a gentle pulse. Other buttons quiet and dark; inactive tabs flat.
-- Windows: title + tabs in the header, coins + X on the right, 90% size, soft shade around them so the gym shows.
-
-## Top bar: TopbarPlus (14 Oct)
-Our top bar buttons now live on Roblox's own top bar, made with TopbarPlus by ForeverHD (see [[GYM ARC - Credits]]). They are exactly as tall as Roblox's buttons and on the same line.
-- Left: coins (gold coin), height ("7'0" MAX" when you can't grow more), level ("LVL 60"; hover shows how close the next level is).
-- Right: Daily, Quests (with a red number when something is ready), the gear (Settings).
-- On a narrow phone the height button folds away first.
-- Everything under the top bar (quest card, messages, the weight card while lifting, posing and arm wrestling headers) starts 8 px under it.
 ![[GYM ARC/Screenshots/declutter_topbarplus_phone.jpg]]
-Before:
 ![[GYM ARC/Screenshots/declutter_hud_before_phone.jpg]]
-
-## Less on screen (14 Oct)
-Only the top bar, the left menu, ONE card on the right and the stamina bar at the bottom. The right card is picked by importance (TAP TO GROW first, then posing, a ready coach quest, today's quest, legend, coach quest going, Growth Spurt progress). The left menu sits in the middle of the left side and slides away while a window is open. See [[2026-10-14 GYM ARC Final UI Black and Gold]].
 ![[GYM ARC/Screenshots/declutter_hud_after_phone.jpg]]
 
-## Button styles (14 Oct)
-- **Gold / Red:** the main button of a screen (PLAY, KEEP, BUY, a bonus CLAIM): gradient, glossy top, shine, a colored ring just outside, and it can pulse.
-- **Green:** the same gold without the ring, for buttons that come in rows (EQUIP, shop tiles, toggles, choices). Never pulses.
-- **Tab:** the active tab, a plain gold fill. **Flat:** an inactive tab.
-- Press and pulse share one scale from the button's centre. See [[GYM ARC - Bug - Ghost ring on gold and red buttons]].
-
-## Text fit in cards (14 Oct, owner's bug)
-Labels inside cards and tiles now always stay inside, with 8 px space on each side. Each label gets the biggest size that fits (never below 10 px). Names stay on one line and only drop to two lines when they can't fit at 10 px. How-to-unlock text uses the body font and normal case ("Finish every Coach Quest") and can use two lines. Checked at phone, small phone and PC sizes: everything fits.
-
-## Under the top bar (15 Oct)
-Everything placed "under the top bar" (the right-side cards, hints, toasts, the left menu) now works out that spot from the screen layout settings, so it is right from the first frame: 8 px under Roblox's top bar. See [[GYM ARC - Bug - Right cards over the top bar]].
-
-## Check of the owner's Studio changes (19 Oct)
-No UI script, Theme, Kit or UI config changed since the last commit (15 Oct). StarterGui is still empty (all UI built in code). See [[2026-10-19 GYM ARC Owner changes]].
-
-## UI cleanup (21 Oct, prompt 28; [[2026-10-21 GYM ARC UI cleanup]])
-- Side menu: exactly 8 buttons (Shop, Stats, Muscles, Inventory, Genetics, Poses, Crew, Trainers). No new side buttons: new features go inside existing windows.
-- Inventory: 3 tabs ITEMS / GEAR / LOOKS (LOOKS has chips All / Alters / Auras / Titles); a tab shows once its feature is open for you. Big tiles, 5 a row, and empty states that say where to get things.
-- No DRINK SHAKE button; the hotbar (`HotbarClient`) is pinned bottom centre, and `HudBottom.SetLift` moves the stamina bar and boost timers above it.
-
-## Fonts through the UI kit (5 Nov, current rule; [[2026-11-05 GYM ARC Fonts through the UI kit]])
-Replaces every earlier font line above. Three roles in `Theme.Font`: **Display** = Montserrat Black Italic, all caps (titles, tabs, names, labels); **Text** = Builder Sans Bold (descriptions); **Number** = Builder Sans Bold, right-aligned (values, %, multipliers, prices, timers). Sizes by role (`Theme.FontSize`: Title 30, Tab 15, Label 14, Body 14, Small 13, BigNumber 34, Value 24), nothing under 13 px on a phone, Secondary text #D0D0D0. Grades use the one ladder (`Theme.GradeColors`: D grey, C green, B blue, A purple, S gold). Windows use `Kit.Title / Label / Body / Number` and never set font, size or colour themselves. No LuckiestGuy / Fredoka anywhere. Exceptions: logo images, Run Card / skin card faces (Merriweather), plate prints, side-menu tile words.
-
-## Tooltip (5 Nov, kit component; [[2026-11-05 GYM ARC MY BUILD tooltips and talent boost tiles]])
-- `Shared/UI/Tooltip.Attach(card, content, opts)`: the one tooltip for cards and buttons. PC hover 0.2 s; phone first tap = info, second tap = the card's action (`opts.onActivate`), a tap elsewhere closes; `longPress` for buttons that must act on a tap (TALENT bar); `hoverOnly` for hold buttons.
-- Kit card piece + a thin outline in the accent (rarity) colour, Kit text helpers, 260 px wide, beside the card (flips to stay on screen, never over it), one at a time, refreshes every 0.5 s.
-- Content: `{ title, accent, tags = { {text, color} }, lines = { {text, kind = "rule" | "small" | "label" | "title", color, icon} | {divider = true} } }`.
-- Active boosts / talent effects keep the boost row's own info card (bottom left).
-- Kit.Modal's panel is a silent button: taps inside a window never fall through to the backdrop (only the X and taps outside close it).
+## History
+- **Before 13 Oct (UI v7, the older "clean minimal" look):** one shared Theme; dark see-through panels (#0E0E10 at 55%), Oswald + Nunito (never Montserrat or Gotham), "color only means something", at least 14px text and 44px buttons, press shrinks to 0.95, small corner notifications, no pop-ups or emojis; files also `Shared/UI/UIFonts`, `Icons`, `UIBus`. Planned then: a HUD Shop button (Passes, Coins, Boosts, Auras) and a Quests button with boost timers.
+- **13 Oct, first redesign (cancelled by the owner the same evening):** dark image pieces to 16 mockups at 844x390 (built in mockup pixels, scaled by the shorter side against 390, never wider than 844), 85 images (35 pieces, 37 icons, 13 shop icons) 9-sliced with live text on top, Oswald + Montserrat, main red #E4262F, gold #F5B62F. Pieces in `Shared/UI/Pieces`. Commits 4e795bf (foundation), 1df5e0d (main HUD), 4a42ef0 (machine panel). Prompt: [[2026-10-13 GYM ARC Prompt - UI redesign with image pieces]].
+- **13 Oct evening, v2 "Gym League style":** FredokaOne white with black outline, Montserrat descriptions, glossy gradient buttons, dark rounded panels, tabs above, red X with white border. Old left menu kept (the 3D menu icons were not used). Fixed [[GYM ARC - Bug - Machine panel covered the player]], [[GYM ARC - Bug - Could not leave a machine]], [[GYM ARC - Bug - Too much floating text while lifting]], [[GYM ARC - Bug - Pro gym door teleport loop]] (commit 8d268f5) and [[GYM ARC - Bug - Wardrobe tops broken on the muscle body]] (commit 3039372). All 140 scripts byte-checked against src/. Prompts: [[2026-10-13 GYM ARC Prompt - Big UI and bug run]], [[2026-10-13 GYM ARC Prompt - Keep the old left menu]].
+- **14 Oct** black + gold; **15 Oct** top-bar spacing; **21 Oct** cleanup; **23 Oct** smaller left nav; **5 Nov** fonts + tooltip.

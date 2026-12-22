@@ -5,7 +5,7 @@ status: done
 ---
 # 38 Alter textures don't show (only the skin color changes)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] - done: [[2026-10-21 GYM ARC Alter textures fix]], [[GYM ARC - Bug - Alter textures only change color]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] - done: [[GYM ARC - Bug - Alter textures only change color]], [[GYM ARC - Bug - Alter textures only change color]]
 
 ```text
 Bug: body alters only change the skin COLOR. The alter textures (striations, veins, gloss) don't show in game.

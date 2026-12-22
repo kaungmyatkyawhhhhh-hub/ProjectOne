@@ -5,7 +5,7 @@ created: 2026-11-09
 # Solo QA
 Research-graph topic (8 concepts). Back to [[00 BRAIN]] · [[Research graph - how to use]]
 
-**Source notes:** [[Playbook notes - Discovery and marketing]] · [[Playbook notes - Game quality and QA]]
+**Source notes:** [[Roblox Playbook - Making games better]] · [[Playbook notes - Game quality and QA]]
 **Related topics:** [[Topic - Quality and polish]] · [[Topic - Analytics benchmarks and diagnosis]] · [[Topic - Discovery and ads]]
 
 
@@ -18,7 +18,7 @@ From [[Playbook notes - Game quality and QA]]
 - Links: Solo QA Process (references) · Structured Logging (LogService templates) (shares_data_with) · [[Topic - Analytics benchmarks and diagnosis#Error Report|Error Report]] (semantically_similar_to, inferred)
 
 ## Experience Betas
-From [[Playbook notes - Discovery and marketing]]
+From [[Roblox Playbook - Making games better]]
 - Links: [[Topic - Discovery and ads#Roblox Discovery and Marketing|Roblox Discovery and Marketing]] (references) · Experience Betas (QA) (semantically_similar_to)
 
 ## Experience Betas (QA)

@@ -7,7 +7,7 @@ Back to [[00 GYM ARC Home|GYM ARC Home]]
 
 # 2026-10-20 GYM ARC Playtest review
 
-Prompt: [[2026-10-20 GYM ARC Prompt - 17 Playtest like a real player]].
+Prompt: [[2026-10-21 GYM ARC Prompt - 20 Playtest fixes]].
 
 **How it was played:** Studio Play mode with a phone-size layout (844x390), as a new kid who reads little and follows only what the game shows. Nothing was fixed during the test, except one change the owner asked for halfway: the Shop now shows from the start (it waited for tutorial + 5 minutes).
 

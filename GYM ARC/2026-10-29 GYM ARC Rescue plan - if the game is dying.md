@@ -5,7 +5,7 @@ status: agreed approach (proposal)
 ---
 # Rescue plan: what if GYM ARC dies by January?
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Full plan: [[2026-10-29 GYM ARC Master plan - one ladder]] · Decisions: [[2026-10-29 GYM ARC Every decision - the whole game]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Full plan: [[2026-10-29 GYM ARC Every decision - the whole game]] · Decisions: [[2026-10-29 GYM ARC Every decision - the whole game]]
 
 Owner, 29 Oct: "I think by January the game might die (there's a possibility)."
 

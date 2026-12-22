@@ -31,7 +31,7 @@ created: 2026-12-07
 - `<game>/Monetization/<date> ... Monetization study (how to fix the catalogue).md`: the study, the item-by-item table with calls and reasons, the sim table, built / next.
 
 ## Used on
-- 7 Dec 2026, GYM ARC: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]], [[2026-12-07 GYM ARC - Payer conversion study]].
+- 7 Dec 2026, GYM ARC: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]], [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]].
 
 ## Learned
 - (7 Dec) The sim moved spend more than payer % for catalogue fixes; payer % moved with first-buy reach (Starter visibility, first-buy bonus, playtime). Use the right lever for the right number.

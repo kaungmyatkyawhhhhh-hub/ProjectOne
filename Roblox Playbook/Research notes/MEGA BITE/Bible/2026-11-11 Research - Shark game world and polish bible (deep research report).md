@@ -144,6 +144,18 @@ Fisch, the owner's quality bar, already uses this ladder. Its deep Mariana area 
 
 For MEGA BITE, the colour script goes from bright to blue dusk to black with glowing points to near-empty, and ends at the underworld trench. The underworld, though, should be **kid-scary, not horror**: glowing ruins, a sleeping giant, and a rim-lit boss silhouette against a vent glow. Fear-based content raises the maturity rating.
 
+Bioluminescence runs from near-violet to green-yellow, and the vampire squid traps sinking "marine snow" on sticky filaments ([NOAA](https://oceanexplorer.noaa.gov/explorations/15biolum/background/biolum/biolum.html); [Discover Wildlife](https://www.discoverwildlife.com/environment/what-are-the-ocean-zones)).
+
+Zone colour and prop script (suggested values, not sourced):
+
+- **Sunlit:** turquoise to cyan water (#3FD0D8 to #2AA9D6), warm sand, saturated reef colours, strong caustics and god rays.
+- **Twilight:** desaturated teal-blue to navy (#1C5D8C to #123A66), fewer props, first glowing jellies, a vertical "rain" of marine snow.
+- **Midnight:** near-black navy (#08142B) with fog close in, lit only by blue, cyan and green glow points. Red animals read as dark.
+- **Abyss:** muddy grey-brown floor, sparse sea cucumbers, glass sponges and sea pens, a pale "ghost" palette.
+- **Hadal/underworld:** the darkest zone, with trench walls, narrow vertical shafts and the strongest single accent colour (vent orange or eerie violet) for the boss arena.
+
+Each zone gets its own fog colour and distance, ambient level, particle type and prop silhouette family, so players feel the change without a UI label. Fog end as a first guess: shallows about 250–400 studs, twilight about 150, midnight about 60–90 with glow accents. Not sourced: per-zone temperature or pressure figures, what marine snow looks like, brine pools, whale falls and cold seeps.
+
 ### How top games guide players without a map
 
 Four reference games use the same method. **Depth is progression, each zone has its own light, fog and colour, landmarks replace mini-maps, and each area has one memorable hero prop.**
@@ -152,6 +164,16 @@ Four reference games use the same method. **Depth is progression, each zone has 
 - **Subnautica.** It puts resources in the deeper, more dangerous biomes, so "the only way up is down". It has no mini-map and relies on landmarks and beacons, and sound warns of danger before anything is visible ([FeedMe Design](https://feedme.design/designing-with-depth-how-subnautica-turns-the-ocean-into-its-greatest-threat)).
 - **Hungry Shark Evolution.** Its main map has named sub-areas, each with a hero prop: Skull Island with a giant carved stone skull, Crab Lair, Death Tunnel, Volcanic Jets and Angler Nest. Staying near the surface is "reasonably safe" ([Hungry Shark Wiki: Skull Island](https://hungry-shark.fandom.com/wiki/Skull_Island)).
 - **Fisch.** Its whirlpool entrance is marked by a **pillar of light**, and its islands are named for their silhouettes ("The Arch", "Haddock Rock") ([Destructoid](https://www.destructoid.com/fisch-map-with-all-islands-and-npcs/)).
+
+More from the same sources:
+
+- **Abzu** ([80.lv](https://80.lv/articles/interview-with-the-creative-director-of-abzu/); art director Matt Nava): light, colour and sound carry the story with no dialogue, in a curve of lows and highs. The goal was a dreamlike ocean, not a scuba simulation. Hundreds of species are simplified to their most iconic traits, and terrain was built from small editable patches. The GDC 2017 talk has video only, no transcript ([80.lv GDC 2017](https://80.lv/articles/gdc-2017-creating-the-art-of-abzu/?amp=1); [GDC Vault](https://gdcvault.com/play/1024409/Creating-the-Art-of-ABZ)).
+- **Subnautica:** the Safe Shallows are a calm place to linger. Crafting needs guide players instead of objective markers. A slightly cartoonish style with "dazzling coral and glowing flora" softens the scary moments, and the warning sounds are muffled ambience, clicks and roars ([FeedMe Design](https://feedme.design/designing-with-depth-how-subnautica-turns-the-ocean-into-its-greatest-threat)). Not fetched: [Kelp Forest concept art](https://unknownworlds.com/news/subnautica-concept-art-kelp-forest), [Coral Reef 3](https://unknownworlds.com/news/subnautica-concept-art-coral-reef-3), GDC 2019 ["The Design of Subnautica"](https://gdconf.com/news/dive-deep-design-subnautica-gdc-2019).
+- **Hungry Shark World** ([Hungry Shark Wiki: Arctic Ocean](https://hungry-shark.fandom.com/wiki/Arctic_Ocean)): four main maps (Pacific Islands, Arctic Ocean, Arabian Sea, South China Sea) plus special maps Galleon, The Bay, Harbor and Boss Battle. Arctic Ocean has a sunset under a cloudy sky, purplish-blue water, Snowy Village and Military Base areas; hazards are mines, mega and ultra mines, toxic barrels, deep-sea subs and currents; junk, bottles and dollar bills as props; seals, cod, narwhals, penguins, orcas, villagers and divers as prey; an igloo as its map icon.
+- **Hungry Shark Evolution** ([Skull Island](https://hungry-shark.fandom.com/wiki/Skull_Island)): Skull Island also has crates and an "Electric Guitar" where Blobfish spawn to restore health. Other sub-areas are Kempy Cave, Western Sea and Space. Separate maps are Arctic Land, Alien Planet, Shawaii and Titanic Zone.
+- **Fisch** ([Destructoid](https://www.destructoid.com/fisch-map-with-all-islands-and-npcs/)): a hub island (Moosewood) with themed islands: Mushgrove Swamp (mushrooms, alligators, totem fog), Roslit Bay (volcano and coral), Snowcap (mountain and cave), Ancient Isle (ruins and lighthouse), Grand Reef (whirlpools and a pirate ship). The light-pillar whirlpool leads into Vertigo. Atlantis is a ruined underwater city that needs diving gear, with themed rooms (Zeus Trial, Poseidon Temple, Ethereal Abyss). Mariana sits under Roslit Bay with five deepening zones and submarine depth upgrades.
+
+Not found: a primary source on Endless Ocean (Luminous, 2024) map design, a breakdown of Roblox shark games such as SharkBite, or landmarks for Hungry Shark World's Pacific Islands and South China Sea.
 
 Applied to MEGA BITE, the proposed layout is a central safe shallow reef with deeper, more valuable rings around it. Each area is named and gets one hero prop:
 
@@ -183,6 +205,16 @@ Source: [New Heaven Reef Conservation](https://newheavenreefconservation.org/lea
 
 **The single biggest anti-"AI-made" rule for reefs is to cluster coral into patches with sand gaps, never an even carpet.** Use a 70/20/10 split: filler, mid pieces, heroes. This is art-practice inference, not a sourced figure.
 
+Growth notes from the same source: corymbose coral needs strong sun and current; massive coral grows slowly and forms the long-term structure; *Porites* lives from about 2 m to 20 m deep; large mushroom-coral patches mean a recovering reef.
+
+Reef kit for the sunlit zone, game depth 0–30 m (general knowledge, not individually sourced; real coral colours vary):
+
+- **Hard coral colours:** staghorn/branching sandy orange with lilac or pink tips; table coral tan or green-brown top with a darker underside; brain/massive yellow-green or mustard with a groove pattern; plate/foliose rust, purple or green rings; finger coral cream or yellow; mushroom coral on the sand.
+- **Soft life:** sea fans (gorgonians) in purple, red or orange flat lace; pink or red soft-coral trees; sea whips; anemones with green, magenta or purple tips; tube sponges (orange, purple, yellow), barrel sponges (brown); giant clams with blue or teal lips; sea stars, black-spined urchins, sea cucumbers; seagrass strips on sand flats.
+- **Ground:** white or cream sand with ripple normals, coral rubble, boulders, sand channels between coral "bommies".
+- **Life layer:** small schools of yellow tang, blue chromis and butterflyfish, turtles, rays gliding over sand.
+- **70/20/10 pieces:** filler is small corals, grass and rubble; mid is tables, fans and sponges; heroes are a giant brain coral, an arch, a coral tower.
+
 **Kelp** reads through its anatomy, from [CCBC Open Oceanography](https://opencontent.ccbcmd.edu/ccardona2023oceanography/chapter/11-5-kelp-forest-ecosystems/):
 
 - **Holdfast:** a root-like anchor that shelters brittle stars, sea stars, anemones and sponges.
@@ -191,6 +223,15 @@ Source: [New Heaven Reef Conservation](https://newheavenreefconservation.org/lea
 
 Kelp grows 2 cm to 1 m a day. Purple urchins overgraze it into "urchin barrens" when otters are absent, which gives a natural "bad patch" sub-zone (same source). Abzu animated its kelp procedurally with rope simulation and tidal forces ([80.lv](https://80.lv/articles/interview-with-the-creative-director-of-abzu/)). On Roblox, the equivalent is segmented sway, with amplitude growing toward the tip and phase following one global current direction.
 
+Kelp kit for cool water, 5–30 m (same source for the biology: cool, shallow, nutrient-rich coasts; giant kelp lives up to 7 years; holdfasts also shelter tunicates):
+
+- Tall kelp of stipe, blades and round bladders, 20–40 studs and more, breaking the surface as a floating canopy mat.
+- Floor: holdfast clumps, rocky reef, purple urchins, red and orange sea stars, anemones, abalone shells. An urchin barren is a purple-spiked bald patch.
+- Fish and animals: garibaldi (bright orange), rockfish, leopard sharks, sea otters at the surface, seals.
+- Light: green-gold shafts through the canopy and dappled shade, with greener water than the reef.
+
+**Twilight and midnight kit:** floating jellyfish (Beams or emissive Neon parts), siphonophore chains, lanternfish schools with dot lights, slow vertical marine snow, and big shapes in the fog (whale silhouettes, a passing squid).
+
 **Trenches and vents** read through:
 
 - black chimney spires with heat-haze and black "smoke" plumes;
@@ -198,6 +239,8 @@ Kelp grows 2 cm to 1 m a day. Purple urchins overgraze it into "urchin barrens" 
 - glowing fissures and pillow lava;
 - glass sponges on mud;
 - a clean white whale-fall skeleton as the landmark.
+
+The trench kit also takes white-shelled tube worms, white crabs, shrimp swarms, mussel beds, basalt, steep cliff walls, narrow chasms and sea pens. Not sourced: stylised prop density per stud², coral colour values, and a visual reference for soft corals, sea fans or sponges.
 
 ### Wrecks, treasure and bones that tell a story without gore
 
@@ -208,6 +251,16 @@ For MEGA BITE, the rule is that **every hero prop answers "what happened here?" 
 - anchors whose chains run up into the dark, which leads the eye to the surface;
 - sunken-city columns, shark-god statue heads and rune doors that act as progression gates;
 - whale ribcage arches and a megalodon jaw fossil the size of a gate.
+
+Fuller prop list (kid-friendly):
+
+- **Wrecks:** hull ribs as a swim-through; a cargo trail of barrels, crates, cannons and cannonballs; anemones on the wreck; fish schools inside; a captain's cabin with a treasure chest; a rusty WWII-style submarine or cargo ship with containers spilled down a slope; a crashed plane wing, a lost diving bell, a sunken lighthouse.
+- **Treasure:** half-open chests with gold glints (cheap sparkle particles), coin piles, crowns, gem clusters, a golden idol on a pedestal lit by a god ray. Hungry Shark Evolution hides 15 sunken treasure items as treasure-map collectibles ([UrGameTips](https://www.urgametips.com/2013/03/hungry-shark-evolution-treasure-maps.html?amp=1), search snippet only).
+- **Ruins:** broken columns, arches, stairs into darkness, mosaic floors. Fisch's Atlantis has god-themed temples and trials.
+- **Human traces:** lobster pots, buoys, a fishing net with a "trapped" chest, a diver's helmet, a lost camera, a mine field of the sea bombs Zev mentioned, a research station.
+- **Fossils:** clean white whale skeletons, ammonites and trilobites in trench walls.
+
+Not sourced: which organisms colonise a shipwreck first, and Endless Ocean wreck design.
 
 Bones are bleached, rounded and stylised, with no flesh and no blood.
 
@@ -225,6 +278,8 @@ The transition from island to deep sea is a recipe (art-practice inference) in s
 6. **Open blue:** big silhouettes and fading god rays.
 7. **Trench slope:** dark rock and a fog wall.
 
+Band details (art-practice inference): the island top also has huts and a dock with posts; the beach has starfish, beached crates and tide pools on rock edges; the shallows are about 0–10 studs deep with scattered small corals and rays; the reef crest has breaking-wave foam; the drop-off is a sudden cliff where the water turns deep blue; open blue has few props, with whales and bait-ball schools. Sea of Thieves uses a brushstroke, illustrative look, with a distant rock formation that "invites exploration".
+
 The surface itself is a world layer, with five pieces:
 
 - breach splash rings and droplets;
@@ -232,6 +287,8 @@ The surface itself is a world layer, with five pieces:
 - a fast colour-grade swap when crossing the surface;
 - breakable ice or floating debris;
 - above-water kid-safe prey such as beach balls, floaties and tipping boats.
+
+Add foam particles where the shark breaches, and keep the surface visible from below as a bright rippling sheet (a "Snell's window" feel). Surface prey on boats and docks lets the shark leap. Not fetched, for beach-to-reef gradients: Joachim Coppens' Sea of Thieves ArtStation projects [Ancient Isles](https://joachimcoppens.artstation.com/projects/832eG) and [Dead Man's Grotto](https://joachimcoppens.artstation.com/projects/bKqNQk).
 
 ### Streaming and instancing keep a dense ocean playable on phones
 
@@ -245,6 +302,15 @@ Roblox's streaming documentation gives the defaults and settings ([Roblox Docs: 
 - **Teleports:** call `RequestStreamAroundAsync` before each one.
 
 Build a small library of coral and kelp MeshParts and vary them with scale, rotation and colour tint. Turn off collision, touch and query on decoration, turn off shadows on small filler, and run all sway, particles and boids on the client with distance culling.
+
+Also:
+
+- A Persistent model nested inside an Atomic one makes the Atomic model act persistent. Big container models reduce streaming efficiency, so split them.
+- SLIM works for static meshes and parts only, not animated or runtime-modified ones. Do full-world queries on the server.
+- Roblox instances identical meshes automatically (same MeshId and TextureID). Use `RenderFidelity` Automatic.
+- **Prop budget per zone:** hero props high-poly (the owner requires high-quality models), fillers low-poly; let the fog hide the cull distance.
+- Move a fish school as a single mesh (like Abzu's cheap material-driven fish), animate only within about 150 studs of the camera, limit real lights per screen and fake glow with Neon.
+- Not sourced: safe part or triangle counts on mobile, and the state of SLIM/LOD (Nov 2026) beyond the docs page.
 
 ## Light falls off with depth, but the player's shark must not
 
@@ -302,6 +368,10 @@ The flat blue haze that makes amateur ocean games look dull comes from three mis
 ### Caustics, god rays, rim lights and transitions
 
 **Caustics.** The underwater-caustics recipe uses a panning texture at two scales, warped by noise. Caustics are sharpest near the surface and blurrier deeper, and the effect should be built in separate layers so each can be scaled down ([80.lv](https://80.lv/articles/working-with-underwater-caustics-in-real-time)). On Roblox, the reliable form is a tileable caustic `Texture` on floor parts with `OffsetStudsU/V` scrolling ([DevForum](https://devforum.roblox.com/t/beams-invisible-under-water/3028094)). With fake water, two crossed beams widened into planes also work ([DevForum](https://devforum.roblox.com/t/water-caustics-creation-and-tutorial/2842131)). Scroll two layers in different directions at different speeds, so the light shimmers rather than slides. Drive them from one client loop, and fade them out below reef depth.
+
+More from that recipe: multiply the pattern over light at 0.8, fake a colour split with offset red, green and blue lights, use a higher mip bias (more blur) and no shadows in deeper layers, and prefer opaque materials over translucency. Roblox has no moving light cookie, so animated textures on terrain-hugging planes in the shallows are the usual route.
+
+**Marine snow and sound.** A `ParticleEmitter` on a local part attached to the camera, with tiny white specks, slow downward drift and a low rate, denser in the twilight zone. Zone ambience (muffled bubbles, whale song, vent rumble) matters as much as the visuals. Water colour intensity scales with TimeOfDay ([DevForum](https://devforum.roblox.com/t/upcoming-underwater-lighting-improvements/865915)), and a thread titled ["WaterTransparency limit of 1 too small"](https://devforum.roblox.com/t/underwater-fog-watertransparency-limit-of-1-too-small/382370) was seen by title only. No primary Roblox doc was fetched on Atmosphere and fog behaviour inside Terrain water.
 
 **God rays.** Above water, `SunRays` handles god rays. Below water in a fake ocean, they are soft Beams with LightEmission 1, LightInfluence 0, a transparency fading 1 → 0.7 → 1 along the length, and a slow sway.
 

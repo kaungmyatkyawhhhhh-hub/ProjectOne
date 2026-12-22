@@ -5,7 +5,9 @@ tags: [gymarc, ads, research, ctr, creatives, audience]
 # GYM ARC: how to get 5%+ CTR ad creatives - study (25 Nov)
 
 Owner: "we need like 10 creatives for testing and then try to get 5%+ [CTR] on all of them. study on how to get ultra high [CTR] creatives and our target audience".
-Replaces the 8-creative idea in [[2026-11-25 GYM ARC - Ad creatives plan (8 creatives, 5 percent CTR)]] -> now **10**.
+Earlier the same day the owner asked "and for ads too, how many creatives? lets try to get 5%+ ctr in every creative ads"; the first plan of 8 (2 slots kept spare) became **10**.
+
+Builds on [[2026-11-02 GYM ARC Ads - best practice and ChatGPT prompts]], [[2026-11-24 GYM ARC - Slow revive plan to 50 CCU before Christmas]], the approved icon look [[2026-11-25 GYM ARC - Icon rendered in Blender from the real avatar]].
 
 ## 1. Our own ad data (Ads Manager, read 25 Nov) - the strongest evidence
 | Campaign | Spent | Impr. | CTR | Plays | Creatives |
@@ -39,6 +41,8 @@ Images: `Assets\ads_research\past_ads_*.jpg`.
 
 ## 3. Outside research (web, 25 Nov)
 - Roblox: a campaign holds up to 10 thumbnails, shown evenly at first; later the system favours the best one per user group. 16:9, 1920x1080.
+- An ad creative = the 16:9 thumbnail shown on Home when the game is sponsored; Ads Manager shows results per creative. Assets are moderated (up to ~48 h), campaigns ~24 h.
+- No official CTR benchmark is published. Our own Home thumbnail play-through rate was 3.23% (16 Nov). 5% is a stretch target, not a given.
 - Roblox staff: testing more thumbnails gives bigger gains; don't restart tests within 7 days.
 - Developer reports: CTR of 1-2% is normal; 7-9% is extremely rare.
 - Conversion-ad rules (developer A/B write-ups):
@@ -60,7 +64,8 @@ Images: `Assets\ads_research\past_ads_*.jpg`.
 3. Power Lifters contrast: dark background, the character the brightest thing; warm skin vs one cool glow.
 4. No slogans, no "PLAY NOW" buttons, no long text. Logo small in a corner, or none (the neon no-logo ones did as well).
 5. Real game content only (alters, plates, Gem Mine, Growth Spurt, arm wrestling).
-6. Check every one at 300x169 and at 150 px before upload.
+6. Check every one at 300x169 and in a fake Home row, and at 150 px, before upload.
+7. (Pipeline of icon G, from the first 8-creative plan; rule 2 wins on lighting) Finish like icon G: our Blender render for layout -> ChatGPT finish -> Man face -> dark gym with warm lamps -> `grade_guy.py` + `grade_color.py` -> logo in code.
 
 ## 5. The 10 (same character + finish, each a different hook + colour)
 | # | Hook | Look | Colour |
@@ -80,3 +85,4 @@ Images: `Assets\ads_research\past_ads_*.jpg`.
 - One campaign, Plays objective, new players, all 10, phone + PC, $5-10/day, 3-5 days (judge after the learning day).
 - Turn off anything under 4% after day 3; replace it with a variant (new colour / pose) of the top creative. Expect CTR to drop as spend grows: refresh 2-3 creatives each week.
 - Track CTR AND plays per click AND playtime per creative. Log them here.
+- Keep the winner as the Home thumbnail too (Thumbnail Personalization). The $200 Christmas burst is for the 5 Dec update.

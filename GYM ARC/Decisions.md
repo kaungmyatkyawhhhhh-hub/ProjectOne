@@ -3140,7 +3140,7 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 - **Not checked:** the "COINS" state (needs a save whose EXP is past the next gate) and the "FREE" state (Bronze is never locked on a launched save with 0 tiers?); a real phone.
 
 ## 7 Dec: Payer conversion (worker payer-conversion, saved v2883, NOT published)
-Owner data 7 Dec: payer conversion 0.24% vs top-10% 1.71%. Study: [[2026-12-07 GYM ARC - Payer conversion study]].
+Owner data 7 Dec: payer conversion 0.24% vs top-10% 1.71%. Study: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]].
 - **Decision:** (1) Starter Pack (29 R$) on sale until bought: no 30-min window (`WindowHours = 1e6`), "One time only", its side card from Growth Spurt 2 + 8 min played (`CardFromSpurt = 2, CardFromMinutes = 8`), once a session, still behind the calm gates. (2) First-purchase bonus: the first Robux buy of anything gives +2 free trainer rolls (paid-random restricted players: +2 GAINS boosts) + SUPPORTER title (`Config.Monetization.FirstBuyBonus`, `data.firstBuy`; old payers marked on join, no bonus). Shown on a gold FIRST BUY BONUS seal on the Store hero card and on the Starter card. (3) Logging: `FirstPurchase` event (product, Robux, spurt, minutes), `Offer_Shown/Tapped_CoinShort`, `Offer_Shown/Tapped_FirstBuySeal`.
 - **Reason:** the only cheap first buy was practically invisible (30-min window ended before most kids reached GS3); every price a kid saw was 249-299; nothing made the first buy special; we could not see what converts. Sim (calibrated to 4 Dec sales): payer conversion 0.30-0.39% from mechanics alone, 0.44-0.48% if it converts more kids as Roblox's starter-pack guidance suggests. Kid-safe: nothing in the tutorial, no timer words, free path unchanged, rolls bonus is free (odds already shown in the roll screen).
 - **Where:** Config.Monetization, Config.Titles, Server.Analytics (OFFERS + FirstPurchase), Server.MonetizationService (firstPurchase, markOldPayer), Shared.UI.CoinOffer, Shared.UI.Notify (Reward seconds arg), StarterPackClient, OfferClient (bonus toast after the thank-you, waits for moments), StoreClient (seal).
@@ -3232,7 +3232,7 @@ Owner: "i thought we already removed titles?"; "GEAR should be inside ITEMS and 
 - **Still to do (~25 ViewportSize spots):** HallOfFameClient 208, TrainerClient 501, GlassClient 61, AdventClient 1251/1305, LeaderboardClient 31/164, MegaLiftClient 225, BossIdleClient 97, StatsLabelsClient 323/603, TopBarClient 64, PumpShopClient 557. Most are 3D or thresholds.
 
 ## 7 Dec: Payer conversion round 2: tempting passes, AUTO REP button, glass Starter card, weak items cut (worker payer-conversion, saved v2900, NOT published)
-Owner data: payers spend ~500-600 R$ each but only 0.24% pay, so the work is turning first-time non-payers into payers. Study: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]] (+ §5b / §9 of [[2026-12-07 GYM ARC - Payer conversion study]]).
+Owner data: payers spend ~500-600 R$ each but only 0.24% pay, so the work is turning first-time non-payers into payers. Study: [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]] (+ §5b / §9 of [[2026-12-07 GYM ARC - Monetization study (how to fix the catalogue)]]).
 - **Decision:**
   1. Locked AUTO REP button on the machine panel: a blue kit button with a spinning repeat icon + lock, "AUTO REP", "Reps for you, hands-free", and a green R$ price tag (live price) with a shine every 5 s. It is 40 px tall while locked (`MachineHud.AutoHeightLocked`).
   2. Store PASSES:

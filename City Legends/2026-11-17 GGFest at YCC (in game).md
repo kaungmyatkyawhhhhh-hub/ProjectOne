@@ -4,7 +4,19 @@ created: 2026-11-17
 ---
 # GGFest at YCC (in game)
 
-The Yangon Convention Centre (YCC) at real size in the 1:1 map, dressed for **GG Gaming Fest (21-22 Nov 2026)**, plus the event's quest, reward, fast travel spot and map marker. Plan: [[2026-11-17 GGFest showcase (21-22 Nov) - research and plan]].
+The Yangon Convention Centre (YCC) at real size in the 1:1 map, dressed for **GG Gaming Fest (21-22 Nov 2026)**, plus the event's quest, reward, fast travel spot and map marker.
+
+> Owner (17 Nov 2026): "we need to put some GGFest stuff in the game, research what GGFest is. and then on saturday and sunday i will showcase my game at ymc center GGFest"
+
+## The real event (research 17 Nov)
+- **GG Gaming Fest**, Myanmar gaming and esports festival, **21-22 November 2026**, 10 AM to 8 PM, **Yangon Convention Centre**, 37 Kabar Aye Pagoda Road, inside the Inya Lake Hotel compound, Mayangone (the owner's "YMC center"). Tickets MMK 45,000 one day, 70,000 both. 8 weeks of online content before (GG TV).
+- Zones: GG Arcade (arcade, VR), GG Quest, GG Cosplay, GG TV, GG Contest (cosplay photos, webtoons), GG Experience, GG Esports, GG Awards (20 talents and streamers, fan vote), food and art. Esports: Mobile Legends men's and women's, K40,000,000 pool; Yangon Galacticos invited. Branding: "GG" wordmark, terminal/HUD tech look, no mascot.
+- Sources: [official site](https://ggfest.gg/), [Liquipedia](https://liquipedia.net/mobilelegends/GG_Gaming_Festival/2026/Men), [Cvent YCC](https://cvent.com/venues/en-US/yangon/convention-center/yangon-convention-centre/venue-7e8e1e08-fe0e-4dcc-a525-e6ef6377c34b)
+
+## Showcase plan and rules
+- Booth kit: a stable showcase build, a booth tester save with every car unlocked, a QR code to the game page, a short trailer loop (pro-video-editing skill).
+- **Stability first:** checkpoint Thursday evening: if the 1:1 roads are fixed and QA'd, show the 1:1 map; if not, the stable live map with the GGFest zone there too.
+- Real names as plain text only; GG logo artwork only with the organisers' OK; interiors only from real photos; no flicker or overlap.
 
 ## In Studio (City Legends, placeId 121430381830562)
 - `Workspace.Yangon1to1.Landmarks.YangonConventionCentre` (`Visual`, `Collision`, `Signs`). Saved, version after 1134 (log: "Saved new changes", 18:29 UTC 16 Nov).

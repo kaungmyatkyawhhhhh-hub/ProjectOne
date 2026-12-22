@@ -2,9 +2,14 @@
 tags: [city-legends, roads, roads05, rebuild]
 created: 2026-11-25
 ---
-# 24-25 Nov: P11 and P12 rebuilt and in the game (home PC)
+# 24-25 Nov: P10, P5, P11 and P12 rebuilt and in the game (home PC)
 
-Follows [[2026-11-24 rebuild P10 and P5 - districts and roads in]]. Same chain as P9 / P10 / P5. Nothing is published. Every step and asset id is in `build/city_1to1/rebuild_progress.json` (keys "P11" and "P12").
+Same chain as P9. All four are in the main place; nothing is published. **NPC lanes now cover P1 to P12: 1,469 lanes, 3,465 links, 0 dead ends; 30 lane modules load** (P10 stage: 1,322 lanes, 26 modules; P11: 1,382, 3,247 links, 28). Every step and asset id is in `build/city_1to1/rebuild_progress.json` (keys "P10", "P5", "P11", "P12"). Open items are at the end.
+
+## P10 and P5 (24 Nov)
+- **P10** (east of P9, saved v1875): 11,960 buildings (shells 14,671 parts, roof 9,876), 42 night window cells, terrain, grass, far trees, 4 pagodas on the ground. J37 roads in 49 mesh cells, 19,038 collision boxes; the P9 edge column rebuilt whole; 0 failed junction mouths. 1 far tree crown removed from a road; verge raised and trimmed. All 8 flyover feet flush (Lay Daungkan, No. 2 Main Road, Bayint Naung, Nga Moe Yeik Bridge). Play: 5 flyover feet and 4 roads, no steps; on Nga Moe Yeik the car drifted to the side (same as the P9 test) but did not drop.
+- **P5** (west of P4, saved v1883): 3,166 buildings (shells 3,995, roof 2,358), 25 night window cells. J37 roads in 33 cells, 7,932 boxes; P4 edge column rebuilt; 0 failed mouths. Terrain over 3 road boxes cleared, 6 props (walls, a power pole) removed. All 8 feet flush (Bayint Naung Bridge 2, Thamaing Station Road two decks, Baho Road #2). Minimap: adding P5 moved the grid west, all 81 detail tiles re-uploaded and approved.
+- Pictures: `2026-11-24 rebuild P10 - Lay Daungkan Road flyover (Play) - after.jpg`, `... P10 - No. 2 Main Road flyover ramp (Play) - after.jpg`, `... P5 - Thamaing Station Road flyover (Play) - after.jpg`, `... P5 - Baho Road at the P4 seam (Play) - after.jpg`
 
 ## P11 (Yankin, Thuwunna, Golden City; between P1, P2, P8, P9 and P10)
 - **District:** 8,551 buildings (shells 10,727 parts, roof parts 5,363), 29 night window cells, terrain, grass and 1,537 far trees. The 2 pagodas that were there (on TEMP plates) were placed again on the ground.
@@ -17,7 +22,7 @@ Follows [[2026-11-24 rebuild P10 and P5 - districts and roads in]]. Same chain a
 - **Tilted collision boxes:** 10 road boxes tilted 55-80 degrees (invisible walls) where the surface fit had its points on one line (at the P12 edge and two deck feet). The fit now keeps the plain box then. 17 small pavement boxes standing almost upright under the U Chit Maung deck are dropped too.
 
 ## Traffic and minimap
-- **NPC lanes now cover P1 to P11:** 1,382 lanes, 3,247 links, 0 dead ends; all 28 lane modules load.
+- **NPC lanes at the P11 stage (P1 to P12 now, see the top):** 1,382 lanes, 3,247 links, 0 dead ends; all 28 lane modules load.
 - **Minimap:** P11 in colour (25 tiles uploaded, all approved).
 
 ## Play test (test save, then back to `CityLegends_v1`, checked on the Server)

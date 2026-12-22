@@ -5,7 +5,7 @@ status: done
 ---
 # 38b Bronze tan and head color (owner's answers to prompt 38)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] - follows [[2026-10-21 GYM ARC Prompt - 38 Alter textures not showing]] - done: [[2026-10-21 GYM ARC Alter textures fix]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] - follows [[2026-10-21 GYM ARC Prompt - 38 Alter textures not showing]] - done: [[GYM ARC - Bug - Alter textures only change color]]
 
 ```text
 1. Tanned: tone it down to a deep bronze, not orange-red. Cap the saturation/redness of the tan tint so light skin becomes warm bronze, and dark skin just gets a bit deeper + glossier (no muddy result). Same check for Peak. Show a side-by-side on a light and a dark skin tone.

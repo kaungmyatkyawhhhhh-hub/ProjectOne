@@ -3,17 +3,13 @@ date: 2026-10-29
 tags: [gymarc, plan, decisions]
 status: decided (owner asked Claude to decide everything, 29 Oct)
 ---
-# GYM ARC: every decision, the whole game
+# GYM ARC: every decision and the one-ladder plan (29 Oct)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Ladder + schedule: [[2026-10-29 GYM ARC Master plan - one ladder]]
-**Newest layer (29 Oct, research loop):** [[2026-10-29 GYM ARC The whole game plan (research loop)]] adds Kids & Select, the first 3 minutes, Run Cards, Power Hour, rested gains, notifications, safety/data/policy, and the schedule to February. Where they differ, that note wins.
+Back to [[00 GYM ARC Home|GYM ARC Home]]
+**Newer layers win:** [[2026-10-29 GYM ARC The whole game plan (research loop)]] (same day) adds Kids & Select, the first 3 minutes, Run Cards, Power Hour, rested gains, notifications, safety/data/policy and the schedule to February. Later, [[2026-12-14 Progression replan]] (14 Dec) removed Body Alters and replaced the ladder with 25 Growth Spurts.
 
 Owner, 29 Oct: "use ALL the research since the start and decide what to do for everything in the game: current, future, past, features, removal, add, change, music, sounds, VFX, everything."
-Built from: the Roblox Playbook (rules, making games better, craft deep dive, updates/storefront/analytics, 24 research notes), [[Playbook notes - Top games art study (Oct 2026)]], [[Playbook notes - Costly mistakes of big games]], [[2026-10-29 GYM ARC Why players stop grinding - research]], [[2026-10-29 GYM ARC Abilities - research]], [[2026-10-29 GYM ARC Gym genre research]], [[2026-10-29 GYM ARC Hall of Fame - good or bad]], [[2026-10-29 GYM ARC Systems review - training, economy, money, trainers]], and the GYM ARC feature notes.
-
-**Legend:** KEEP = leave as is · CHANGE = rework · ADD = new · HIDE = keep in the game but out of the way · REMOVE = take out (nothing a player owns is ever lost) · LATER = after January.
-
----
+Built from: the Roblox Playbook (rules, making games better, craft deep dive, updates/storefront/analytics, 24 research notes), [[Playbook notes - Top games art study (Oct 2026)]], [[Playbook notes - Costly mistakes of big games]], [[2026-10-29 GYM ARC Why players stop grinding - research]], [[2026-10-29 GYM ARC Abilities - research]], [[2026-10-29 GYM ARC Gym genre research]], [[2026-10-29 GYM ARC Hall of Fame - good or bad]], [[2026-10-29 GYM ARC Systems review - training, economy, money, trainers]] and the feature notes.
 
 ## 0. The rules every decision follows
 1. **One sentence:** "Lift to grow taller, from 4 feet to 7 feet, and enter the Hall of Fame." Height is our hook; nobody else in the gym genre has it.
@@ -29,6 +25,55 @@ Built from: the Roblox Playbook (rules, making games better, craft deep dive, up
 
 ---
 
+**Legend:** KEEP = leave as is · CHANGE = rework · ADD = new · HIDE = keep in the game but out of the way · REMOVE = take out (nothing a player owns is ever lost) · LATER = after January.
+
+## Headline decisions (owner + research)
+| Question | Decision | Why (research) |
+|---|---|---|
+| Mass monster + height per alter | **Yes, both**: alter is ready when you're a full MASS MONSTER; your body never looks smaller after an alter; +0.8" every alter (7'0" at Alter 15) | Owner's choice. Loss aversion: shrinking after every alter is a likely reason for the Alter 1-5 and 8-9 quits |
+| Hall of Fame | **Stay at Alter 15 for Saturday, with prompt 95 fixes** (run 2 fast, peak height kept, no cheater statues, analytics). Hall of Fame preview at Alter 10. Re-decide mid-November from the numbers: if players who enter stop playing, switch to Plan B (no reset); if most quitters stop before Alter 10 even after prompt 96, move it to Alter 10 | Moving a launch 2 days before is risky; very few players reach either alter today; it's opt-in. Fisch/Grow a Garden: don't change big things blind, measure then change |
+| Basketball court | (Superseded the same day by 21b: removed; on 10 Dec the owner kept the court) **Hide, don't delete**: no guides, no HUD, no tutorial; it opens at Growth Spurt 4 as a small side activity on the Road | Too many buttons early drives 30-second exits; Grow a Garden lost its identity when a side system took over; but optional side activities make a world feel richer once players are settled (Game Developer, feature fatigue) |
+| Boost types (6+) | **Merge into 3: STAMINA, GAINS, LUCK.** Everything owned is converted 1:1 or better (nobody loses), old names stay as item skins | Kids can't track 6 timers; rule "never weaken what players own" (PS99 nerf backlash) |
+| SPEED ARC | **Paused** (owner) | All time on GYM ARC; survivors in the genre win by weekly updates |
+| Money / ads | No ad money until D1 ~10% and 5-min ~45%. Brother's first test $20-50 after 7 Nov; deal option A | Playbook rule; Break A Bed spent 12K Robux on ads |
+
+Every feature (old and new) hangs on one ladder and each step unlocks a few things; nothing is deleted, things are shown at the right time. 7'0" is the real top until more alters exist (8'0" stays the max for Alter 30). Always on, quiet: daily rewards, quests, streaks, codes, titles, leaderboards, profiles, photo mode, settings, skateboard.
+
+## The one ladder: every feature, Start → Alter 15 (decided 29 Oct)
+● = in the game today (some moved), ★ = new. Rule: **3-4 new things per step**, never a flood. (Skill tree cancelled 29 Oct: see the cut list in the decisions note.)
+| Step | Height | Opens |
+|---|---|---|
+| Start | 4'0" | ● Starter Gym machines + dumbbells, ● Shop, ● Stats + muscles panels, ● daily rewards / streak / quests, ● skateboard (no tutorial tip), ● Benny (first champion), ★ Future You card |
+| Spurt 1 | 4'4" | ● Beach Gym + poses + Local posing shows, ● Trainers (free first roll), ● Inventory |
+| Spurt 2 | 4'8" | ● Arm wrestling + Regional Show, ★ Champion Ladder (Coral), ★ Power Jump |
+| Spurt 3 | 5'0" | ● Pro Gym (+10%) + ● Pro gear, ★ **Aura Altar** (opens ● Auras), ★ champion Dante |
+| Spurt 4 | 5'4" | ● National Show, ● Genetics, ★ Ground Stomp |
+| Spurt 5 | 5'8" | ● Powerlifting Gym (+20%), ★ Iron Grip Throw + "NEEDS X STRENGTH" objects, ● Crews |
+| Spurt 6 | 6'0" | ● Body Alters, ★ "Fully grown, now TRANSFORM" moment, ★ Server crown |
+| Alter 1 Pumped | 6'1" | ★ Sprint Charge, ★ champion |
+| Alter 2 Shredded | 6'2" | ● Strongman Yard + Showdown |
+| Alter 3 Tanned | 6'2" | ★ Yard champion, ★ aura node |
+| Alter 4 Vascular | 6'3" | ★ Hype Roar |
+| Alter 5 Peak | 6'4" | ● Tier 1 title + aura + DNA, ★ gear piece |
+| Alter 6 Clay | 6'5" | ★ Flex Shockwave, ★ Stone-era champion |
+| Alter 7 Sandstone | 6'6" | ★ Secret rooftop gym (Power Jump) |
+| Alter 8 Granite | 6'6" | ★ **Golden Era Gym** |
+| Alter 9 Marble | 6'7" | ★ "Stone Titan" aura + your statue on the plaza |
+| Alter 10 Obsidian | 6'8" | ● Tier 2 title + aura + DNA, ★ Hall of Fame preview |
+| Alter 11 Bronze | 6'9" | ★ champion |
+| Alter 12 Iron | 6'10" | ★ gear piece |
+| Alter 13 Steel | 6'10" | ★ champion |
+| Alter 14 Chrome | 6'11" | ★ last champion (top of the ladder) |
+| Alter 15 Gold | 7'0" | ● Tier 3 title + aura + DNA, ● Hall of Fame |
+| Alters 16-20 (January) | to 7'4" | ★ Tier 4 GEM alters (the winter update) |
+Always available: ● visiting legends (they ARE the ladder champions), ● codes, ● leaderboards, ● titles, ● photo mode, ● profiles.
+## Old features folded into the ladder
+- Rivals (3) + Legends (8) become the **Champion Ladder** (prompt 92): same characters, one board, visible rewards. About 12 champions, almost all reused (Benny, Coral, Dante + the 8 legends), so only 1-2 new ones.
+- Looks stay no-stats. Titles and coins become the bonus, not the main reward.
+- Moved later (existing players keep access): Genetics (LVL 5 -> Spurt 4), Crews (Spurt 1 -> Spurt 5), Basketball (first planned hidden to Spurt 4 / Alter 1, then removed, see 21b), Auras (Spurt 3: today's auras, the Aura Altar planned for 19 Dec, see 23), Gear (gym ladder). Skill tree, Champion Arena, rush hour and Star Perks are cancelled.
+- Spurt 1 was a flood (5 things): first spurts now get 3 each and the alters get the extra feats, so the quiet alter phase gets something every alter. Feats: build 3 first (Power Jump, Ground Stomp, Iron Grip Throw); Sprint Charge, Hype Roar and Flex Shockwave come with alter rewards. Build Golden Era Gym first (Alter 8, where players quit); the rooftop gym is small and goes with the feats.
+- Alters 16-20 (Tier 4 Gem) are the January winter update, so Alter-15 players who don't want to reset still have more to do.
+
 ## 1. Core training loop
 | Item | Decision | Why |
 |---|---|---|
@@ -43,7 +88,7 @@ Built from: the Roblox Playbook (rules, making games better, craft deep dive, up
 | Muscle of the Day, workout together +10% (rush hour REMOVED, see 21b; weekly Power Hour instead) | KEEP (quiet) | Small daily reasons; social nudge |
 | EXP numbers "+1.2K" | KEEP | Big numbers feel good (genre) |
 
-## 2. Progression (full table in the master plan)
+## 2. Progression (full table in the ladder above)
 | Item | Decision |
 |---|---|
 | Growth Spurts 4'0" → 6'0" (~1 h total) | KEEP pacing; Future You card shows the next body; 3-4 unlocks per spurt |
@@ -280,19 +325,46 @@ Filter: does it make you taller/stronger, let you USE strength, or SHOW IT OFF? 
 - **SPEED ARC:** paused (owner, 29 Oct). Resume at prompts 12-13 only after GYM ARC's D1 reaches ~8%+.
 - **MOW ARC:** on hold.
 
-## 23. When (prompt queue)
-**Updated 29 Oct:** the order now has decision gates; the current schedule is in [[2026-10-29 GYM ARC Master plan - one ladder]] and [[2026-10-29 GYM ARC Rescue plan - if the game is dying]]. The table below is the first version.
-| Date (Sat) | Update | Prompt |
+## Hall of Fame: the fix (before / right after Saturday, prompt 95)
+1. **Run 2 is FAST:** ★1 = x2 EXP and start at Spurt 3 (~15-20 min for all spurts instead of ~1 h); a bit faster each star.
+2. **Height is kept as status:** "PEAK 7'0" ★1" (their real peak) on the tag + profile; the statue shows the peak body; optional "Legend Form" (peak height) in the Hall and on the posing stage.
+3. **Clear ENTER screen:** "Run 2 is 3x faster. You keep everything except your height and muscles."
+4. **No cheaters as statues:** server checks for impossible numbers before anyone reaches the top-10 board or a statue.
+5. **Measure:** HallOfFame_Entered + days played in the 7 days after; compare with Alter-15 players who didn't enter.
+6. **Plan B (only if entered players quit):** "Fame without reset": stars from legend feats (top champions, records, weekly Hall challenges), keep your body; the reset stays optional for x2.
+7. **Marketing:** lead with GROW; Hall of Fame = "Become a LEGEND" goal.
+
+## Why players quit in the alter phase (owner, 29 Oct: "most players quit at alter 8/9", "people quit at alter 1-5 too")
+The fixes are in prompt 96; heights and rewards per alter are in the ladder table.
+- **Alters 8-9:** nothing new opens between the Strongman Yard (Alter 2) and Hall of Fame (Alter 15), 7 alters = ~3+ hours from Alter 8; height only grew at the end of a tier (+4" at Alter 5, 10, 15); same machines, keep 25%, goal +25 levels; Stone skins are grey/brown ("read as fur"); no acceleration (+15% gains but bigger goals).
+- **Alters 1-5:** difficulty cliff (Spurts take 4, 5, 8, 12, 14, 17 min, then Alter 1 needs every group at level 205, ~27 min WITH trainers by the sim); you shrink (an alter keeps 25% of muscle EXP); "Body Alter" is a new idea; Tier 1 skins are subtle.
+- **Fix:** something every alter, height every alter (+0.8"), a big reward exactly at Alter 8, the next big goal never more than ~2 alters away; Alter 1 about the last spurt (~17-20 min), flat goals inside a tier; never look smaller (best physique, or keep 50%+ of muscles); call it growth ("GROWTH SPURT 7: PUMPED BODY"); at 6'0": "You're fully grown. Now TRANSFORM your body: 15 new bodies, each stronger and taller."; Future You shows the next alter's skin and the HUD the next big thing ("Golden Era Gym in 2 alters").
+- **Measure first:** log every alter as a progression event (prompt 88 item 6; the sim says ~24 min each with trainers) and build a step funnel (Spurt 1-6, Alter 1-15); fix the step that loses more than the others.
+
+## 23. When: weekly plan (Saturday 15:00 UTC = 21:30 Myanmar)
+**The current schedule is in [[2026-10-29 GYM ARC The whole game plan (research loop)]]** (and the gates in [[2026-10-29 GYM ARC Rescue plan - if the game is dying]]; prices in [[2026-10-29 GYM ARC Prices - every coin and Robux item]], auras in [[2026-10-29 GYM ARC Auras rework]]). It adds 105 Run Cards, 106 First 3 minutes, 107 Come-back hooks, 108 Safety pass; Aura Altar 19 Dec, polish 26 Dec, store 2 Jan, boosts 9 Jan, Gem alters 23 Jan). The table below is the earlier version.
+
+| Saturday | Update | Prompts |
 |---|---|---|
-| before 31 Oct | Hall of Fame fixes + fairness checks (trainer slots kept, Starter Pack price) | 95 |
-| 7 Nov | Future You, Progression Road, unlock map, short tutorial, basketball hidden, GAINS number + soft stacking (no cap), tank top default | 91 |
-| 14 Nov | Alter phase fix | 96 |
-| 21 Nov | Golden Era Gym | 98 |
-| 28 Nov | Champion Ladder | 92 |
-| 5 Dec | Strongman Feats (3), strength objects, rooftop gym, crown | 93 |
-| 12 Dec | Skill tree + Winter Lifts cosmetic + code | 94 |
-| 19 Dec | Boosts merged into 3 | 97 |
-| 26 Dec | Sound, music and VFX polish pass | 100 |
-| 2 Jan | Economy and store pass (gear ladder, store front, trainer pools start, PolicyService audit, dead config cleanup) | 99 |
-| when the first player reaches star 2, latest 28 Nov (with 92) | Hall of Fame star track | 101 |
-| Jan | Gem alters 16-20, Champion Arena, Collection book, real-player arm wrestling | later |
+| before 31 Oct | Hall of Fame fixes + fairness checks | **95** |
+| 31 Oct | Hall of Fame launch | (90 + 88 done) |
+| 7 Nov | Future You, Road, unlock map, short tutorial, basketball hidden, GAINS number (MAXED dropped), tank top default + new thumbnail/icon test + fixed coin values + cuts (court, rush hour, membership card) | **91**, 103, 104 |
+| 8-14 Nov | Small ad test ($20-50) to get enough new players to measure | - |
+| 14 Nov | Alter phase fix (quick parts first) + stronger aura visuals | 96, 102 part A |
+| 21 Nov | **GATE 1**: read the numbers ([[2026-10-29 GYM ARC Rescue plan - if the game is dying]]) + star track if anyone reached star 2 | 101 |
+If Gate 1 is "working", continue:
+| 28 Nov | Golden Era Gym (+ Elite/Champion gear) | 98 |
+| (with 98 or the next week) | Aura Altar + rarities | 102 part B |
+| 5 Dec | Champion Ladder | 92 |
+| 12 Dec | Strongman Feats (3), strength objects, rooftop gym, crown + Winter Lifts cosmetic + code | 93 |
+| 26 Dec | Boosts merged into 3 | 97 |
+| 2 Jan | Sound, music and VFX polish | 100 |
+| 9 Jan | Economy and store pass | 99 |
+| Jan-Feb | Gem alters 16-20, Collection book, real-player arm wrestling | later |
+If Gate 1 is "not working": fix the worst funnel step + new thumbnail, Gate 2 ~5 Dec; still not working = maintenance mode + next game (see the rescue plan).
+
+- Mid-November: look at the Hall of Fame numbers → keep or Plan B.
+- Each week: check first-spurt funnel + D1 the day after. If a change hurts, undo it with Configs.
+
+## History
+- 29 Oct: two notes written the same day (every decision; master plan "one ladder"). The first prompt-queue table (Golden Era 21 Nov, Skill tree 12 Dec, Boosts 19 Dec) was replaced by the gated weekly plan.

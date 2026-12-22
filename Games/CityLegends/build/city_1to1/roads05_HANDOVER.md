@@ -89,7 +89,7 @@
 - **Saves:** all 953 Default road meshes were set to Box (0 CanCollide); backups deleted after each swap. Saves timed out 13:14-13:34 UTC (this PC's network; status page green). After a Studio relaunch: v1949 / v1952 / v1954 / **v1956 final** (Edit, CityLegends_v1 read on the Server, lock released).
 - **Play results and what is left:** vault note "Play drive" and "Left". Left: the Maha Bandula #2 crest at 31st Street (31st Street outranks it in the data, rank 2097 vs 2378), Merchant into Strand Road (33903, 45889) uneven, and 347 lane points off the built road elsewhere (from before).
 
-## ARZANI DECK + CRESTS (24 Nov, ROAD FIX agent, HOME PC): state `rebuild_progress.json` "arzani_24nov", "ahlone_24nov"; vault `City Legends/2026-11-24 Road fix - Arzani Street deck and crests.md`
+## ARZANI DECK + CRESTS (24 Nov, ROAD FIX agent, HOME PC): state `rebuild_progress.json` "arzani_24nov", "ahlone_24nov"; vault `City Legends/2026-11-24 Road steps fix.md`
 - **Arzani "flyover" was fake:** no bridge / layer tag on any Arzani Street OSM way; the deck came from the old P7 profile's raised run, and the hill's road data sat on flat 76.97 / 129.56 shelves (the 19 Nov build re-graded them). `tools/yangon/city/roads05_arzani_fix.py` (`make` from RB7's P7 collide modules -> `arzani_fix_heights.json`; apply by sample position; `test`): deck + cut dropped, Arzani 16..120 one grade into the built road, every road sample in box 30720,35328..33792,36864 (+150) = robust-smoothed built top, `pin_mouths`. Applied to net + LP1to10 (backups `roads_before_arzanifix.json`) + new subset `roads05_RB7a` (fresh paint). NOTE for a re-run of roads05.py: the P7 profile still makes this deck; drop it again (or fix roads_P7_profile ids 10/374/380).
 - **Chain used (works, 3 rounds today):** data pack POST as a new Model (rbxmx with content type `model/x-rbxm` works) -> LoadAsset into YangonData (retry: one HTTP 502) -> `_G.RY = YangonRoads.load()` + RebuildCell -> `_G.RBXJob(label, box)` in a spawn that prints `P8SM` 900-char lines + `P8SMEND` + a marker -> `awk` the log from the marker -> `roads05_loggrab.py` -> bake `R05_ONLY` with `R05_GLB_DIR=imports/sync/<tag>_glb` -> `roads05_pack_collide.py <TAG> <subset>` -> POST glbs + collide -> `_G.PREP` / `_G.SWAPGO` -> meshes CollisionFidelity Box + CastShadow false -> delete YangonScraps, data modules, backups. Lanes: drop `lane_heights.txt` rows in the box, `roads05_lanes.py LP1to10 --install`, pack_sync + QuickSync, LaneHeights on the box (0 off), require 26/26.
 - **Final:** v1934. Glbs 127923368202513 103943675814732, collide 128008604301837, lanes sync 77428717114247 (_13, _14, _24).
@@ -373,7 +373,7 @@ State file: `build/city_1to1/rebuild_progress.json` (cells exported / baked / up
   driveways now meet the raised YCC car-park plate at a step (YCC after shot); RoadVerge05 not re-run (grass edges).
 
 ## J37 -- built-surface totals, T.qa, J36 -> J37, 17 spots: 16 / 161 / 36 / 77 / 0 (pave_gap 95) -> 14 / 84 / 36 / 77 / 0 (pave_gap 94)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J37 studio check.md`. No data change. Nothing rose at any spot.
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. No data change. Nothing rose at any spot.
 - **Kept (`YangonRoads.kerbSeal`, after scrub in stepCell and step5):** every Pavement part's top triangle / face is read back
   (WedgePart: the side face whose normal points up; flat Part: its top), each edge walked every 0.4: lower asphalt (Road or Paint,
   0.15+ under) 0.2 outside -> a kerb along the run (0.9 out, less where anything starts first; back over the pavement to an own
@@ -391,7 +391,7 @@ Note + table + shot: vault `City Legends/2026-11-18 roads05 J37 studio check.md`
 # roads05 handover (18 Nov 2026, thirty-second pass: J36, BUILDER agent; YangonRoads.scrub kerb lifts + Studio 17 spots)
 
 ## J36 -- built-surface totals, T.qa (QA's kerbBetween check, asset rev 206), J35 -> J36, 17 spots: 16 / 161 / 36 / 77 / 9 (pave_gap 95) -> 16 / 161 / 36 / 77 / 0 (pave_gap 95)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J36 studio check.md`. No data change (roads c34a1111, paint b6c2ba15).
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. No data change (roads c34a1111, paint b6c2ba15).
 Studio: main "City Legends", ClaudeTools.YangonRoads 661359068 (173,337 chars, ~26.6k left under 200k) = repo; test asset re-packed with it
 after the commit. Scratch cleaned, saved as version 1377, lock released.
 - **Kept (scrub, top):** a kerb Part a deck's Road lies over, < 0.35 under its top, is raised to deck + 0.35 (EHRC Road #3's deck-side kerb
@@ -413,7 +413,7 @@ after the commit. Scratch cleaned, saved as version 1377, lock released.
 # roads05 handover (18 Nov 2026, thirty-first pass: J35, BUILDER agent; YangonRoads split + roads05_fix / chain + Studio 17 spots)
 
 ## J35 -- built-surface totals, T.qa, J34 (rev 204) -> J35 (rev 205), 17 spots: 18 / 177 / 37 / 77 / 11 (pave_gap 97) -> 16 / 177 / 36 / 77 / 9 (pave_gap 95)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J35 studio check.md`. Only double_junction moved (3/24/1/0/5/18 -> 1/24/0/0/3/16).
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. Only double_junction moved (3/24/1/0/5/18 -> 1/24/0/0/3/16).
 Studio: main "City Legends", rev 205 = J35 data (roads c34a1111, paint b6c2ba15) + split builder. Scratch cleaned, saved as version 1358, lock released.
 - **Kept (split):** `tools/yangon/YangonRoadsChecks.luau` = the old checks section (checkBumps .. stepCell). YangonRoads (169,545 chars, sum
   348673078) ends with `require(SS.ClaudeTools.YangonRoadsChecks:Clone())(M, { file locals })`. Runner `T.install` moves it to ClaudeTools,
@@ -442,7 +442,7 @@ Studio: main "City Legends", rev 205 = J35 data (roads c34a1111, paint b6c2ba15)
 # roads05 handover (18 Nov 2026, thirtieth pass: J34, BUILDER agent; YangonRoads + roads05_fix + Studio 17 spots)
 
 ## J34 -- built-surface totals, T.qa, J33 real-data baseline (rev 203) -> J34 (rev 204), 17 spots: 18 / 191 / 37 / 77 / 11 (pave_gap 104) -> 18 / 177 / 37 / 77 / 11 (pave_gap 97)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J34 studio check.md`. J33's reported 17 / 193 / 107 used injected data; the real J33
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. J33's reported 17 / 193 / 107 used injected data; the real J33
 data (991fe6e6) measures 18 / 191 / 104 (pazundaung_y 1 / 3 / 0 / 0 / 0 / 3). Studio: main "City Legends", rev 204 = J34 data + repo builder
 (ClaudeTools.YangonRoads 1649579739, 196,364 chars: ~3.6k left under 200k; a helper module is next if more goes in). Scratch cleaned,
 saved as version 1347, lock released. Data backups `roads_J33.json` / `paint_J33.json`.
@@ -477,7 +477,7 @@ saved as version 1347, lock released. Data backups `roads_J33.json` / `paint_J33
 # roads05 handover (18 Nov 2026, twenty-ninth pass: J33, BUILDER agent; YangonRoads + roads05_fix + Studio 17 spots)
 
 ## J33 -- built-surface totals, T.qa (runner rev 202), J32 -> J33 (17 spots): 19 / 214 / 37 / 77 / 11 (pave_gap 105) -> 17 / 193 / 37 / 77 / 11 (pave_gap 107)
-Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 J33 studio check.md`. Studio: main "City Legends", rev 202 installed with the repo
+Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", rev 202 installed with the repo
 builder; ClaudeTools.YangonRoads = repo 419443297 (195,605 chars), Roads unchanged. The DATA changes were tested by replacing records after
 `Y.load()` (8 island records; Lower Pazundaung s1-5 and Upper Pazundaung #3 s1932-1936 from the new butt_match). Scratch cleaned, saved, lock released.
 - **bahan_ring Kan Yeiktha island (kerb_gap 37 -> 26):** roads05_fix `islands` took the hole from `roads05_qa.quads()`, which DROPS a bow-tie
@@ -503,7 +503,7 @@ builder; ClaudeTools.YangonRoads = repo 419443297 (195,605 chars), Roads unchang
 # roads05 handover (18 Nov 2026, twenty-eighth pass: J32, BUILDER agent; YangonRoads only + Studio 17 spots)
 
 ## J32 -- built-surface totals, T.qa (runner rev 202), J31 -> J32 (17 spots): 19 / 253 / 37 / 77 / 11 (pave_gap 105) -> 19 / 214 / 37 / 77 / 11 (pave_gap 105)
-Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 J32 studio check.md`. Studio: main "City Legends", rev 202 installed with the repo
+Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", rev 202 installed with the repo
 builder swapped into the pack before `T.install`; patches by find / replace: ClaudeTools.YangonRoads 1688280175 (= repo, 194,095 chars), Roads
 1407280218 (unchanged). Baseline re-measured = J31 exactly. Scratch cleaned, saved as version 1327. Commit 2787ab27.
 - **What the double_junction gore faults really were (ray map + the piece's triangle corners):** NOT the straight pavement (its sideZone there
@@ -526,7 +526,7 @@ builder swapped into the pack before `T.install`; patches by find / replace: Cla
 # roads05 handover (18 Nov 2026, twenty-seventh pass: J31, BUILDER agent; YangonRoads only + Studio 17 spots; stopped: context)
 
 ## J31 -- built-surface totals, T.qa (QA's J30 open-ground rule, runner re-packed = asset rev 202), J30 -> J31 (17 spots): 20 / 253 / 37 / 76 / 11 (pave_gap 105) -> 19 / 253 / 37 / 77 / 11 (pave_gap 105)
-Note + table: vault `City Legends/2026-11-18 roads05 J31 studio check.md`. Studio: main "City Legends", pack rev 202 (J29 data + J30 builder +
+Note + table: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", pack rev 202 (J29 data + J30 builder +
 QA's runner), builder by text patch: ClaudeTools.YangonRoads 1234869083 (= repo, 193,294 chars), Roads 1407280218 (unchanged). Fixed order, fresh load.
 - **Baseline on rev 202 (before any change):** 20 / 253 / 37 / 76 / 11, pave_gap 105 (= QA's census refresh; part hashes = J30's where checked, e.g. roundabout4 290473333).
 - **Kept (sideZone, bigger-road branch):** in a bigger road's kerb band my KERB stays where that road's kerb is not built (its kerb cut by my
@@ -553,7 +553,7 @@ QA's runner), builder by text patch: ClaudeTools.YangonRoads 1234869083 (= repo,
 # roads05 handover (18 Nov 2026, twenty-sixth pass: J30, BUILDER agent; YangonRoads only + Studio 17 spots)
 
 ## J30 -- built-surface totals, T.qa, J29 -> J30 (17 spots): 20 / 256 / 36 / 76 / 10 -> 20 / 253 / 37 / 76 / 11 (pave_gap 231 -> 188)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J30 studio check.md`. Studio: main "City Legends", pack = rev 201 (J29 data, unchanged),
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", pack = rev 201 (J29 data, unchanged),
 builder by text patch: ClaudeTools.YangonRoads 2122460250 / Roads 1407280218 (= repo), scratch cleaned, version 1304, lock released.
 Fixed run order (alphabetical), fresh `Y.load()` first. No data change: the pipeline re-run is a check only.
 - **pave_gap root (sideZone):** `onBuilt(o, k, x, z)` = is the point on o's BUILT surface (Roads.debugEdges edge points + o's walk on that
@@ -578,7 +578,7 @@ Fixed run order (alphabetical), fresh `Y.load()` first. No data change: the pipe
 # roads05 handover (18 Nov 2026, twenty-fifth pass: J29, BUILDER agent; YangonRoads + roads05.py + roads05_fix.py + Studio 17 spots)
 
 ## J29 -- built-surface totals, QA's final T.qa, J28 -> J29 (17 spots): 26 / 308 / 36 / 99 / 7 -> 20 / 256 / 36 / 76 / 10 (pave_gap 233 -> 231)
-Note + table + shot: vault `City Legends/2026-11-18 roads05 J29 studio check.md`. Census (QA): `City Legends/2026-11-18 roads05 fault census.md`.
+Note + table + shot: vault `City Legends/2026-11-18 roads05 fault audit.md`. Census (QA): `City Legends/2026-11-18 roads05 fault audit.md`.
 Studio: main "City Legends", test re-packed (asset 133014134133489 revision 201 = J29 data + builder + QA's final runner), ClaudeTools.YangonRoads
 2108652449 / Roads 1407280218 (= repo), scratch cleaned, saved version 1294, lock released. Measure with `T.runAll(names)` in the runner's fixed order (state leak below).
 - **DECK_TOUCH (YangonRoads.buildDecks):** a test spot built a deck only when its middle sample was in the box (double_junction's East Horse
@@ -603,7 +603,7 @@ Studio: main "City Legends", test re-packed (asset 133014134133489 revision 201 
 # roads05 handover (18 Nov 2026, twenty-fourth pass: J28, GEOMETRY agent; BUILDER (Roads.luau, Yangon path) + DATA (fix deck_feet) + Studio 17 spots)
 
 ## J28 -- built-surface totals J27 -> J28 (17 spots): 63 / 385 / 58 / 102 / 7 -> 57 / 364 / 40 / 101 / 7
-Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 J28 studio check.md`. Studio: main "City Legends", test re-packed FIRST
+Note + table + 2 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", test re-packed FIRST
 (asset 133014134133489 revision 200 = J28 roads.json + current builder), ClaudeTools.Roads 1407280218 / YangonRoads 1416678337 (= repo),
 scratch cleaned, version 1274, lock released to the QA agent. **Owner decision (coordinator): "0 everywhere"**: the game roads are rebuilt
 only when every built-surface count at all 17 spots and every QA rule is 0.
@@ -631,7 +631,7 @@ only when every built-surface count at all 17 spots and every QA rule is 0.
 # roads05 handover (18 Nov 2026, twenty-third pass: J27, GEOMETRY agent; BUILDER (Roads.luau, Yangon path) + paint QA + Studio 17 spots)
 
 ## J27 -- built-surface totals J26 -> J27 (17 spots): 67 / 394 / 107 / 110 / 5 -> 63 / 385 / 58 / 102 / 7
-Note + table + 5 shots: vault `City Legends/2026-11-18 roads05 J27 studio check.md`. Studio: main "City Legends", ClaudeTools.Roads = repo
+Note + table + 5 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", ClaudeTools.Roads = repo
 (915171076), YangonRoads unchanged (1585396069), scratch cleaned, version 1263, lock released. Asset 133014134133489 = the J27 test pack
 (J26 builder + data J23; the Roads.luau change went in by text patch: re-pack before the next test).
 - **Edge pins (item 1, Roads.luau, `wide` = opts.edgeSurface only, Monaco path unchanged):** `otherNear(..., wide)` takes a bigger road
@@ -657,7 +657,7 @@ Note + table + 5 shots: vault `City Legends/2026-11-18 roads05 J27 studio check.
 # roads05 handover (18 Nov 2026, twenty-second pass: J26, GEOMETRY agent; BUILDER + Studio 17 spots; data J23 / paint J25 unchanged)
 
 ## J26 -- built-surface totals J25 -> J26 (17 spots): 66 / 446 / 107 / 143 / 5 -> 67 / 394 / 107 / 110 / 5
-Note + table + 3 shots: vault `City Legends/2026-11-18 roads05 J26 studio check.md`. Studio: main "City Legends", ClaudeTools.YangonRoads /
+Note + table + 3 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Studio: main "City Legends", ClaudeTools.YangonRoads /
 Roads = repo (1585396069 / 1519410308), scratch cleaned, version 1249, lock released. Asset 133014134133489 still = the J23 pack (the test
 data); the runner's `install` puts ITS YangonRoads over ClaudeTools: re-pack (`roads05_studiotest.py`) before the next Studio test.
 - **Corner pavement height rule (item 1):** `buildCorners` `hAt(x, z, u)` = (1 - u) A's + u B's straight-pavement height at the point's foot
@@ -701,7 +701,7 @@ data); the runner's `install` puts ITS YangonRoads over ClaudeTools: re-pack (`r
 # roads05 handover (18 Nov 2026, twentieth pass: J24, GEOMETRY agent; Studio 16 spots + 32 shots; NO code / data change kept)
 
 ## J24 -- built-surface totals J23 -> J24 (16 spots): unchanged, 66 / 446 / 107 / 143 / 5 (same code repeats exactly)
-Note + table + 32 shots: vault `City Legends/2026-11-18 roads05 J24 studio check.md`. Data = J23 (pipeline not re-run: nothing
+Note + table + 32 shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Data = J23 (pipeline not re-run: nothing
 changed; `J23_qa.log` stands). Studio: main "City Legends", scratch cleaned, saved version 1237, lock released; asset 133014134133489 =
 the J23 pack again (YangonRoads checksum 1649648240).
 - **Item 1 deck_run pave_step 23 is NOT a J23 builder regression:** square ends / T clip / cut-sample change each turned off in a
@@ -724,7 +724,7 @@ the J23 pack again (YangonRoads checksum 1649648240).
 # roads05 handover (18 Nov 2026, nineteenth pass: J23, GEOMETRY agent; DATA + BUILDER + QA + Studio 16 spots + 32 shots)
 
 ## J23 geometry -- built-surface totals J22 -> J23 (16 spots): box_hole 77 -> 66, kerb_gap 639 -> 446, road_step 148 -> 107, pave_step 308 -> 143, buried 14 -> 5
-Per spot + shots: vault `City Legends/2026-11-18 roads05 J23 studio check.md`. Python QA (`J23_qa.log`): seam_step 3 -> 0, pave_step 3 -> 0, kerb_cross 0,
+Per spot + shots: vault `City Legends/2026-11-18 roads05 fault audit.md`. Python QA (`J23_qa.log`): seam_step 3 -> 0, pave_step 3 -> 0, kerb_cross 0,
 mouthsim 0 failed of 11,569, deck_grade 7. Backups `roads_J22final.json`, `qa_J22.json`.
 - **qaBuilt:** keeps only up-facing hits; a cell with only side faces = "Edge" (no fault): the J22 retry had taken pavement side
   faces for "pavements 4.7 lower" (the deck-spot pave_step rise was QA, not the builder). Asphalt next to nothing at a free (OSM
@@ -749,7 +749,7 @@ mouthsim 0 failed of 11,569, deck_grade 7. Backups `roads_J22final.json`, `qa_J2
 # roads05 handover (18 Nov 2026, eighteenth pass: J22, GEOMETRY agent; DATA + BUILDER + QA + Studio 16 spots; stopped: context)
 
 ## J22 geometry -- built-surface totals J21 -> J22 (16 spots): box_hole 234 -> 77, kerb_gap 937 -> 639, road_step 168 -> 148, pave_step 211 -> 308 (UP), buried 15 -> 14
-Per spot: vault `City Legends/2026-11-18 roads05 J22 studio check.md`. Python QA (`J22_qa.log`): kerb_cross 0, mouthsim 0 failed of
+Per spot: vault `City Legends/2026-11-18 roads05 fault audit.md`. Python QA (`J22_qa.log`): kerb_cross 0, mouthsim 0 failed of
 11,569, deck_grade 7, NEW seam_step 0 -> 3 and pave_step 0 -> 3 (most likely mouth_level: look first). Backups `roads_J21final.json`.
 - **qaBuilt:** a miss is cast again 0.003 / 0.006 off (rays down two wedges' shared edge: Roundabout 4's 48 holes were mostly that).
 - **YangonRoads.sideHalf** (half on the spot's side) replaces halfAt (the wider) in ownedBy, findCorners' on-road test, crossMouths,
@@ -775,7 +775,7 @@ Per spot: vault `City Legends/2026-11-18 roads05 J22 studio check.md`. Python QA
 kerb_cross 2 -> 0, deck_grade 8 -> 7 (Road Flyover 8.1% -> 7.8%; the 7 left are the old junction-blocked `short` ones),
 mouthsim 0 failed of 11,569; deck_clear / deck_wobble / width_wobble / pave_width_jump / overlap / median_cross 0,
 centre_fold 1, mouth_short 35 / mouth_over 37 (real 1), stack_paint 8, paint_off_centre 68 (paint): unchanged.
-Built check (Studio, all 16 spots, table in vault `City Legends/2026-11-18 roads05 J21 studio check.md`).
+Built check (Studio, all 16 spots, table in vault `City Legends/2026-11-18 roads05 fault audit.md`).
 - **Item 1 pavement steps:** NOT a builder step. Every "thin wedge 0.29-0.41 lower" checked has a flat top at the right height:
   qaBuilt's ray ran down the WedgePart's vertical slanted face. qaBuilt now casts again a hair off when the hit normal is
   not up (Kun Chan +-220: pave_step 64 -> 17, road_step 50 -> 13). Also done (the handover's suspect, kept: correct and

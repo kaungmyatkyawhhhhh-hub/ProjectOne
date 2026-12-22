@@ -110,7 +110,7 @@ Fairness rules stay: no loot boxes or random paid rewards, no fake timers, no po
 skippable offer after a personal record, can be turned off), and free players can still reach every gym, max size, max
 height and every title. Purchases saved before they are granted, never granted twice.
 
-Note: the other planned prompt ([[2026-10-13 GYM ARC Prompt - New features run]]) says monetization stays OFF; the
+Note: the other planned prompt ([[2026-10-13 GYM ARC New features run]]) says monetization stays OFF; the
 monetization prompt is the one that turns it on.
 
 ## DNA Token (14 Oct)

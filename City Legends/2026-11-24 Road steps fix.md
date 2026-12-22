@@ -4,7 +4,7 @@ created: 2026-11-24
 ---
 # Road steps fix: crests, deck feet and collision seams (24 Nov 2026)
 
-Follows [[2026-11-24 Road fix - Arzani Street deck and crests]] ("Crests and steps" table). Everything is fixed where it starts, in the shared builder, bake and generator code, so P11 / P12 and every later rebuild get it too. Ten cells were rebuilt whole with the batch 0.5 builder (Roads.luau + YangonRoads.luau) and swapped. Final save **v1956**: in Edit, store `CityLegends_v1` (read on the Server), lock released, ready for the owner to publish. Not published.
+Two passes on 24 Nov: first the fake Arzani Street flyover (saved v1934), then the crests, deck feet and collision seams below. Everything is fixed where it starts, in the shared builder, bake and generator code, so P11 / P12 and every later rebuild get it too. Ten cells were rebuilt whole with the batch 0.5 builder (Roads.luau + YangonRoads.luau) and swapped. Final save **v1956**: in Edit, store `CityLegends_v1` (read on the Server), lock released, ready for the owner to publish. Not published.
 
 ## The causes and the fixes
 
@@ -91,3 +91,42 @@ Shots:
 - Merchant Road where it runs into Strand Road (33903, 45889): the two surfaces meet unevenly (lumps of 0.2-0.3).
 - 347 lane points elsewhere on the map are still off the built road (LaneHeights, outside these cells). They were there before.
 - The new collision fit is only in these 10 cells. Other cells keep their old boxes until they are next baked.
+
+## Ahlone Road #3, first try (reverted, explains cause 1)
+`roads05_ahlone_fix.py` gave samples under the deck the deck's heights; rebuilding 17x25 then lifted the ground road's start to 64.9, 3 studs over the deck foot (foot sample had been 56.58 next to 61.82), so it was swapped back (`roads05_RB6a` kept). Re-applied after the `relax` fix. Zoological Garden Road #4 was checked: ok.
+
+---
+
+# First pass: the Arzani Street "flyover" in the air (v1934)
+
+## What OSM says
+- None of the Arzani Street ways has a bridge or layer tag (ways 489235410, 23380102, 482651149, 617583031, checked on the live OSM API on 24 Nov).
+- The only bridges near it are Shwedagon's covered stairways and footways.
+- So the real Arzani Street has **no flyover**. It is a ground road climbing the hill north of Shwedagon (past the Martyrs' Mausoleum).
+- The deck came from a "raised" stretch in the old P7 height profile. The same profile put the hill's roads on two flat shelves (76.97 and 129.56) with 50-stud jumps between them.
+- The 19 Nov build re-graded those roads into something drivable. That is why the deck ended 39 studs over the road.
+
+## The fix (in the road data, cells rebuilt whole)
+- `tools/yangon/city/roads05_arzani_fix.py`:
+  - The deck is gone. Arzani Street is one ground road.
+  - From the old deck foot it climbs in one even grade (76.7 to 91), then follows the built hill road up to 121.
+  - Every other road in the two cells takes the built road's height (smoothed), not the broken shelves.
+  - Side roads that end on Arzani take its height at the mouth.
+- Applied to the whole network, the lanes data (`roads05_LP1to10`) and a new Studio subset `roads05_RB7a`. Backups: `roads_before_arzanifix.json`.
+- Cells **20x23 and 21x23** were rebuilt whole with the batch 0.5 builder (Roads.luau + YangonRoads.luau): 68,337 parts, 0 mouths failed. Then baked (21 meshes, 1,156 collision boxes) and swapped.
+- Lanes:
+  - The old heights in the two cells were dropped and measured again with LaneHeights: 0 points off the road.
+  - `roads05_lanes.py LP1to10 --install`: 1,322 lanes, 0 dead ends. Modules _13, _14 and _24 changed. All 26 load in Studio.
+- Traffic: Arzani's lane no longer has a cliff, so the traffic agent's cut does not apply to it any more. NPC cars drive the old deck stretch again (24 cars on it during the test). The general cliff guard in `RivieraTraffic` stays as a safety net; it removes nothing now.
+- DeckFeetCheck: no deck feet left in these cells. The nearby decks (Kabar Aye, May Ni Gone, Shwedagon, Ahlone): 8 ok, 0 bad.
+
+## Play test (test store, then back to `CityLegends_v1`)
+- Drove up from the old deck foot to Shwedagon: no deck, no drop, no floating medians, no terrain arches over the road. Traffic drives in both lanes.
+- Drove down from (33300, 36330) to the old deck foot: no cliff.
+- Before: ![[2026-11-24 road fix - Arzani Street deck end, canyon and floating medians (Play) - before.jpg]]
+- After:
+  - ![[2026-11-24 road fix - Arzani Street ground road where the fake deck was (Play) - after.jpg]]
+  - ![[2026-11-24 road fix - Arzani Street past the old deck end, traffic on it (Play) - after.jpg]]
+  - ![[2026-11-24 road fix - Arzani Street at the old deck end, driving down with traffic (Play) - after.jpg]]
+
+Left then: collision-only bumps (fixed in the second pass, above). Past the old deck end the road runs in a deep cutting (the 19 Nov build dug it; walls stay, nothing hangs over the road).

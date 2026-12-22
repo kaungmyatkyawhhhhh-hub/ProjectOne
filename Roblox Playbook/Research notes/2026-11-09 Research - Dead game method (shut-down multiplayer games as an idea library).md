@@ -158,7 +158,7 @@ Scores are 1-5 for kids / phones / 1K CCU / small incremental team.
 | 4 | The giant is the server's event | Nothing announces who is biggest | **Build:** one toast when the crown changes |
 | 5 | A gang brings the giant down | PvP / Red Trench not built yet | **Rule for later:** when the crown shark is beaten, everyone who bit it in the last 10 s shares the bounty (makes Schools matter) |
 | 6 | A cap ends the game | HUD shows "APEX: MEGALODON · MAX"; Fossilize is planned, not built | **Gate:** no public launch before Fossilize tier 1 exists |
-Prompt for 1-4 (only the missing parts): [[2026-11-11 MEGA BITE - Prompt - Titan Simulator steals (body growth, size tag, crown)]]
+Prompt for 1-4 (only the missing parts): [[2026-11-11 MEGA BITE - Titan steals built (growth, size tags, crown)]]
 
 ### 6.4b Watched the old clips (11 Nov, 03:25)
 Full note: [[2026-11-11 Watch study - Titan Simulator clips + Venom sound measured (YouTube in the browser)]]. The pull, read from frames: every click paid with no target ("+130" fists in the air), "NEXT EVOLUTION AT" always on screen, all sizes in one field (a new player stands between giants' legs), thresholds 150 → 2,500 → 4,500 → 30,000 (three evolutions in about two minutes after a rebirth), a REBIRTH button always visible, Power and Kills on the board. The looks: six plain text buttons, default leaderboard and tools, one fist picture as the only effect, default terrain, catalogue armour as "evolutions", one 64 s music loop. A bare clicker with one great idea and no craft.

@@ -2,11 +2,35 @@
 tags: [city-legends, yangon-map, road-design]
 created: 2026-11-13
 ---
-# Yangon map – Step 2: road design
+# Yangon map: real streets (Step 1) and road design (Step 2), 13 Nov 2026
 
 Owner approved the street plan on 13 Nov 2026 ("OK"). This note is the road design that follows it.
-Nothing was built or changed in Studio yet. Step 1: [[2026-11-13 Yangon map - Step 1 report]]. What gets built next: [[Yangon map - Build steps (Claude builds it)]].
+Yangon replaces the Monaco map. Nothing was built or changed in Studio in these two steps. This is the first design at 1.6 studs per metre; the map was later planned at 1:1 (3 studs = 1 m), see [[2026-11-16 Yangon rescale plan - 1 to 1 at player scale]]. What gets built next: [[Yangon map - Build steps (Claude builds it)]].
 
+## Owner's rules (13 Nov)
+- **Main roads: 2+2 lanes, with traffic** (the loop `YANGON MAP GAME`, `new roasd`, `more roads`). **Every other real street: 1+1, no traffic, no spawners.** Traffic only spawns and drives on main roads.
+- `new roasd` and `more roads` are the owner's drawings: snap to a real road where one lies within 15 m for most of the length, else build as drawn (fictional road), 2+2 either way.
+- Source: `imports/refs/map/ygn 3 map project.kml` (newest; "ygn map project more main roads.kml" is an exact copy). Landmarks `optima` (player start), `novotel`, `mm plaza`.
+
+## Real street data (Step 1)
+![[ygn_street_plan.png]]
+
+![[ygn_junctions_sheet.png]]
+
+| Drawn main road | Length | On real roads (within 15 m) | Made up (built as drawn) |
+|---|---|---|---|
+| Main loop (gold) | 13.1 km | 12.0 km: Thanlwin Rd, University Avenue Rd, Kabar Aye Pagoda Rd, Parami Rd, Pyay Rd | 1.1 km: Hanthawaddy roundabout back to Optima |
+| `new roasd` (blue) | 2.5 km | 1.0 km: Kabar Aye Pagoda Rd south from the loop | 1.5 km: leg west to the loop link |
+| `more roads` (green) | 1.55 km | all: University Avenue Rd, Pyay Rd to Thanlwin Rd (4-point line at most 18 m off) | none |
+- Area south 16.8102, west 96.1279, north 16.8568, east 96.1605: 2,661 road pieces, 293 km (big roads 382: trunk 75, primary 186, secondary 48, tertiary 10, slips 63; streets 1,131: residential 1,089, living 38, unclassified 4; service / driveways / parking 1,148). 3 roundabouts (Hanthawaddy about 60 m; two minis under 20 m). 5 bridges (Pyay Rd flyover over Hledan about 1.1 km; Kabar Aye flyover over University Avenue about 440 m; 3 of 8-25 m). No tunnels. Side roads touch the main roads at 389 points; made-up parts cross 16 streets (loop link 6, new road 10). Ground 8-54 m, lake surface 16 m; Inya Lake inside the loop.
+- Choices: main traffic goes over flyovers, joins underneath at ground; made-up parts stay where the owner drew them (new road runs 30-60 m south of the real Pearl Street); where Pyay / Kabar Aye have two separate sides, both together are the 2+2 road.
+- Data came from OpenStreetMap's own map API (overpass-api.de refused with error 406). **ODbL: credit "(c) OpenStreetMap contributors" in `Config.Credits`.** Heights: 60 m grid, 5,133 points, SRTM 30 m (includes roofs and trees: smooth before use).
+- Files in `Games/CityLegends/imports/refs/map/`: `ygn_street_plan.png`, `ygn_junctions_sheet.png` (12 close-ups), `ygn_osm_roads.json`, `ygn_osm_areas.json` (lakes), `ygn_heights.json`, `ygn_main_roads.json`. Scripts `Games/CityLegends/tools/yangon/`.
+
+## Monaco backup
+`Games/CityLegends/imports/backups/CityLegends_monaco_file_2026-11-13.rbxl` (54 MB, this PC only, may be older than the live place). Live place was **Roblox version 688**: the Monaco restore point (`Workspace.Riviera`, 388,029 parts). No `.rbxm` export of the map was made; before touching Studio, save the live place labelled "Monaco backup" and note the number.
+
+# Road design (owner approved the street plan: "OK")
 ![[ygn_road_design.png]]
 
 ## The numbers

@@ -1,11 +1,11 @@
 # Dala Bridge: IRL night changes (27 Nov 2026)
 
-The owner approved the change list in [[2026-11-27 Clip catalogue - Yangon-Dala cable-stayed bridge at night (0808)]] ("ok do the changes"). All 11 points are built.
+The owner approved an 11-point change list from the night clip IMG_0808 ("ok do the changes"). All 11 points are built (first saved v2295, now v2342; then the no-neon update, below). Still in ServerStorage, not live. What the real bridge looks like is at the end of this note.
 
 **Where it is:**
 - The bridge is still **not live**. It lives in `ServerStorage.DalaBridge_WIP_21Nov` in Studio "City Legends (placeId 121430381830562)".
 - The old 21 Nov WIP is kept as `ServerStorage.DalaBridge_WIP_21Nov_backup27Nov`.
-- Saved as place version **2295**. Not published.
+- Saved as place version **2342** (first build v2295). Not published.
 
 **How it was made:** the builder `Games/CityLegends/tools/yangon/DalaBridge.luau` was changed, then the bridge was rebuilt from it. To rebuild:
 1. Put the builder in `ServerStorage.ClaudeTools.DalaBridge`.
@@ -84,3 +84,42 @@ The owner said: "why are the things neon in dala bridge? irl its not neon, the l
 **The same day's NPC fix** ([[2026-11-27 Far NPCs - smoother]]) is now in Studio too:
 - `YangonStreetLife`: my one change applied by find/replace.
 - `Traffic`: another session had already synced the whole file, my change included.
+
+---
+
+# Reference: the real bridge at night (clip IMG_0808, 20 Nov 2026)
+Watch folder [[watch_2026-11-20_irl_night/00 INDEX]]. Recorded from 19:41:49, GPS start 16.775, 96.1393. Every contact sheet (a frame every 2 s), 15 close frames at 720 px, both sound pictures; clip m:ss (±1 s). Stills `refs_2026-11-27/IMG_0808p1_*`, `IMG_0808p2_*`. It is the Yangon -> Dala crossing (gantry at p1 1:31).
+**The two halves are swapped:** part2 is the start (Yangon ramp, side view, onto the deck), part1 the end; ~3 s overlap at p2 1:55 = p1 0:00.
+
+## Route (driving order)
+| time | what |
+|---|---|
+| p2 0:00-0:17 | concrete ramp out of the city: Jersey barrier left with yellow line 1-2 m inside, cold-white single-arm poles right, old buildings and warm shop lights below, empty road |
+| p2 0:19 | tall white ribbed panel structure beside the ramp (unsure what) |
+| p2 0:21-1:03 | curving approach viaduct, whole bridge side-on (best 0:29, 0:43, 0:47, 0:51); parapet with white metal rail, a panel screen at 0:31 |
+| p2 1:05-1:47 | on the cable deck; 1:29-1:31 "50 km/h" sign by pylon 1; bronze plaque on the leg (unreadable); 1:39-1:45 lamps and cable fans converge on pylon 2 |
+| p2 1:49 - p1 0:35 | passing pylon 2 |
+| p1 0:37-0:55 | past the cables, deck goes gently down |
+| p1 0:57-1:29 | Dala approach: 2 lanes our way, white dashes, yellow right edge line, low barrier left, parapet + frosted screen right, levels out |
+| p1 1:31 | steel truss gantry, 3 green signs (Burmese over English) "Dala Township" left, "Sat Ein Tann Beach" up (spelling unsure), "Twante Township" right; "5.5 m" disc; yellow hump sign, yellow/black chevron post, short guard rail; pale concrete slabs |
+| p1 1:33-1:55 | toll: long flat canopy with many down-lights, lit cream Burmese board (ends "...တံတား", unsure), green arrow / red X lane lights, white glass booths with yellow frames, red-white hoop and red water barriers, striped kerbs, yellow/black rumble band (1:45) |
+
+## Bridge items
+- **2 pylons**; the deck goes on past pylon 2 on a long viaduct. Shape: diamond with a long single head (inverted Y over a V): legs from both deck edges meet about halfway up; above, two parallel shafts with an open slot, a short crossbeam at its bottom, a top block with a lit window; below deck the legs converge to one narrow footing. A crossbeam under the deck with about 5 lamps. Pale cream concrete with formwork lines and stains. Top about 2.5-3x the deck height above water (rough).
+- **Cables:** two planes at the outer edges leaning to the head, semi-fan, about 14-18 per side per plane (unsure), thick cream sheathed stays; chest-high cream bell anchor caps with small yellow reflectors, 2-3 m apart.
+- **Deck:** pale grey/beige, reads almost white under lamps; solid yellow right edge line about 2 m inside the kerb; lane count and centre barrier on the deck not provable.
+- **Edge (road outward):** kerb 40-50 cm; 2-rail silver guard rail about 1 m; 1.5-2 m anchor strip with caps, poles and small uplights; white/grey vertical-bar railing about 1.2 m. Approaches: Jersey barriers (Yangon), parapets with white rail, tall frosted screens.
+- **Lamps:** grey single-arm poles on both edges, flat cold-white LED, about 10 per half span per edge (rough). No orange sodium anywhere.
+- **Light colours:** pylons warm white/cream with lilac tint on some faces (faint green once, unsure); cables lit cream; deck cold white; river dark brown with long reflections; black sky with scattered warm lights.
+- **Traffic:** very light; a pickup and white car at the toll; no buses, motorbikes or people on the deck.
+- **Sound (measured from sound pictures, not heard):** talking, open-window wind and road rumble; a 700-900 Hz tone p2 1:10-1:14 (horn or hum, unsure); quieter from p2 1:30 and p1 0:54; vertical streaks p1 0:22-0:54 (joints or wind); talking and clicks at the toll; median -24 dBFS. Recipe: wind roar + low tyre rumble + optional soft joint thumps.
+
+## The WIP before the changes (23 Nov, pulled from live; see [[2026-11-23 Live cleanup - half-finished builders, place size, road fixes]], picture `2026-11-23 Live cleanup - Dala Bridge WIP before pull-out.jpg`)
+2 pylons (z 46250 and 47331, main span about 1,081 studs; heads 6.6 wide, 87 tall; cap top y 399; crossbeam y 135), 112 stays, 52.8-wide dark asphalt deck (58,58,62) with 1.8x3 median, 3.6 barriers, 12-wide walkway, 139 lamps (30 tall, ~103 studs apart), toll canopy 132x42 with 7 booths. Already right then: 2 pylons, slotted inverted-Y head, cream concrete and cables, two planes, cold-white lamps, lilac tint. See also [[2026-11-27 Clip catalogue - Dala side toll plaza and town junction (0809)]].
+
+## Still unsure (sharper frames requested in the watch INDEX)
+Deck lanes and median; cable count and lamp spacing; real dimensions; the white ribbed structure at p2 0:19; toll board and plaque text; "Sat Ein Tann Beach" spelling; the p2 1:10 sound; the p1 streaks; the green tint at p2 0:33.
+
+![[refs_2026-11-27/IMG_0808p2_43s.jpg|300]] ![[refs_2026-11-27/IMG_0808p2_51s.jpg|300]] ![[refs_2026-11-27/IMG_0808p1_21s.jpg|300]] ![[refs_2026-11-27/IMG_0808p2_91s.jpg|300]]
+![[refs_2026-11-27/IMG_0808p2_5s.jpg|200]] ![[refs_2026-11-27/IMG_0808p2_29s.jpg|200]] ![[refs_2026-11-27/IMG_0808p2_47s.jpg|200]] ![[refs_2026-11-27/IMG_0808p2_101s.jpg|200]] ![[refs_2026-11-27/IMG_0808p2_119s.jpg|200]] ![[refs_2026-11-27/IMG_0808p1_33s.jpg|200]] ![[refs_2026-11-27/IMG_0808p1_59s.jpg|200]] ![[refs_2026-11-27/IMG_0808p1_91s.jpg|200]] ![[refs_2026-11-27/IMG_0808p1_105s.jpg|200]] ![[refs_2026-11-27/IMG_0808p1_115s.jpg|200]]
+Sound: ![[refs_2026-11-27/IMG_0808p2_sound.png|300]] ![[refs_2026-11-27/IMG_0808p1_sound.png|300]]

@@ -5,7 +5,7 @@ status: decided by Claude (owner, 29 Oct: "research everything, question yoursel
 ---
 # GYM ARC: the whole game plan (research loop, 29 Oct)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Research behind it: [[Playbook notes - Whole-game research (Oct 2026)]] · Earlier decisions still valid unless changed here: [[2026-10-29 GYM ARC Every decision - the whole game]], [[2026-10-29 GYM ARC Master plan - one ladder]], [[2026-10-29 GYM ARC Prices - every coin and Robux item]], [[2026-10-29 GYM ARC Auras rework]], [[2026-10-29 GYM ARC Rescue plan - if the game is dying]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Research behind it: [[Playbook notes - Whole-game research (Oct 2026)]] · Earlier decisions still valid unless changed here: [[2026-10-29 GYM ARC Every decision - the whole game]], [[2026-10-29 GYM ARC Every decision - the whole game]], [[2026-10-29 GYM ARC Prices - every coin and Robux item]], [[2026-10-29 GYM ARC Auras rework]], [[2026-10-29 GYM ARC Rescue plan - if the game is dying]]
 
 ## How this plan was made (the loop)
 1. **Find the gaps:** listed everything about the game that earlier research didn't cover.

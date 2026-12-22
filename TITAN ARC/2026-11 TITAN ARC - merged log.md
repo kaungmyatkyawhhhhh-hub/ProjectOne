@@ -1291,7 +1291,7 @@ Saved: version 63.
 
 ### Stomp Evolution - Modes pass (13 Nov 2026, 10:05-10:55)
 
-This pass builds the five items the three kid sims v2 called for (see [[2026-11-13 Stomp Evolution - Three kid simulations v2 (live build)]]).
+This pass builds the five items the three kid sims v2 called for (see [[2026-11-11 Stomp Evolution - Three kid simulations (impatient, quality nerd, debate)]]).
 - Place saved as v120.
 - Backups are in ServerStorage, all named `*_preModes_13Nov`.
 

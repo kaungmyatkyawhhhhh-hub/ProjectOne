@@ -4,7 +4,7 @@ tags: [gymarc, story, sound]
 ---
 # GYM ARC - Storyline voice lines to record
 
-Owner (1 Nov): "the voice overs sound so ai ... make them sound like voice actors". Roblox's text to speech can't do that, so record the lines with real voices (you, friends, or hired actors) and the game plays them instead. Any line without a recording keeps the TTS voice. See [[2026-11-01 GYM ARC Storyline built - bullies, arm wrestling, voices]].
+Owner (1 Nov): "the voice overs sound so ai ... make them sound like voice actors". Roblox's text to speech can't do that, so record the lines with real voices (you, friends, or hired actors) and the game plays them instead. Any line without a recording keeps the TTS voice. See [[2026-11-01 GYM ARC Storyline plan - bullies, arm wrestling, cliffhangers]].
 
 ## How
 1. Record each line below as its own file (.ogg or .mp3, under 7 s, a quiet room, the phone close to the mouth). Name it by its number, e.g. `05 Benny.ogg`.

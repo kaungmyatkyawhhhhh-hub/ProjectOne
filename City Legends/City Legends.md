@@ -6,7 +6,7 @@
 
 > **ROAD JOINS FIX (2026-11-25, saved v1983, not published):** Maha Bandula #2 now outranks the streets it crosses by Sule (no crest at 31st Street), Merchant meets Strand flush (jolt 26 gone), the 5 P8 cells with old kerbs rebuilt. Found and fixed the bake's rotation precision bug (wide road triangles tilted up to 0.8 studs map-wide; only rebuilt cells are clean). See [[2026-11-24 Road joins fix]].
 > **ROAD STEPS FIX (2026-11-24, saved v1956, not published):** the road steps are fixed where they started, in the shared builder, bake and generator code. Ahlone #3 deck foot 4.7 -> 0.1, Maha Bandula #2 by Sule 4.2 drop gone, the every-other-point zigzags (Ziwaka, Shwe Gone Dine, Old Yay Ta Shay #2, Merchant, May Ni Gone) smoothed, and the Arzani collision hop and cracks gone. 10 cells rebuilt whole, Play-driven. See [[2026-11-24 Road steps fix]].
-> **ROAD FIX (2026-11-24, saved v1934, not published):** the Arzani Street "flyover" that ended 39 studs in the air was not real (OpenStreetMap has no bridge there): the deck is gone, Arzani is one ground road up the hill, cells 20x23 + 21x23 rebuilt, lanes re-run and NPC traffic drives it again. Ahlone Road #3 deck-foot step tried and reverted; Maha Bandula #2 and the small crests still open. See [[2026-11-24 Road fix - Arzani Street deck and crests]].
+> **ROAD FIX (2026-11-24, saved v1934, not published):** the Arzani Street "flyover" that ended 39 studs in the air was not real (OpenStreetMap has no bridge there): the deck is gone, Arzani is one ground road up the hill, cells 20x23 + 21x23 rebuilt, lanes re-run and NPC traffic drives it again. Ahlone Road #3 deck-foot step tried and reverted; Maha Bandula #2 and the small crests still open. See [[2026-11-24 Road steps fix]].
 > **FIRST 5 MINUTES FOR NEW PLAYERS (2026-11-24, owner approved; in Studio, saved v1895, not published):** a new save gets a short skippable guide: pick a car -> the Delivery job is taken for you, a one-line hint with a turning arrow leads to the Myanmar Plaza dispatch -> first parcel to the nearest drop (Hledan Market) -> paid -> "Next goal" (the next Legends Path goal). Saved flag, onboarding funnel, no shop offers during it, English + Burmese. Kid sim: 5-minute stay 3% -> 70%. See [[2026-11-24 First 5 minutes for new players]].
 > **TREES (2026-11-27, owner: "Trees next"):** the broadleaf tree `ot1` (Toolbox acacia) is now our rain tree: leaf-card crown, 1,670 triangles, one part; a 220-triangle far look; 187 placed acacias became RainTree / FlameTree. Saved v2261, backup `ServerStorage.TreeBackup_20261127`, undo `tools/yangon/RainTree.luau`. See [[2026-11-27 Trees - new broadleaf tree]].
 > **PALMS (2026-11-27):** the flat star-card palms are now real coconut palms (CocoPalm / CocoPalmT, 1,190 tris, one part instead of 3) and toddy fan palms (300 tris): streamed op1/op2 templates, 152 placed palms, the median ToddyPalm, and the palms baked into the Myanmar Plaza and Sedona landmarks (their baked broad trees became rain trees). Saved v2276, backup `ServerStorage.PalmBackup_20261127`, undo `tools/yangon/Palms.luau`. See [[City Legends/2026-11 City Legends - merged log#2026-11-27 Palms - real palms|2026-11-27 Palms - real palms]].
@@ -26,7 +26,7 @@
 > - An 11-point change list for our `DalaBridge_WIP_21Nov`. The two halves of IMG_0808 are swapped.
 >
 > **Notes:**
-> - [[2026-11-27 Clip catalogue - Yangon-Dala cable-stayed bridge at night (0808)]]
+> - [[2026-11-27 Dala Bridge - IRL night changes]]
 > - [[2026-11-27 Clip catalogue - Under the flyover by the cable-stayed bridge (0807)]]
 > - [[2026-11-27 Clip catalogue - Dala side toll plaza and town junction (0809)]]
 > - [[2026-11-27 Clip catalogue - Return bridge ramp, Junction City and night streets (0810-0822)]]
@@ -118,7 +118,7 @@ A Roblox night-city driving game. The code is in this vault, folder `Games/CityL
 ## Jobs like Southwest Florida (2026-11-19, owner: "u should make jobs like in roblox southwest florida")
 - A JOBS tab in the main menu (and a JOBS icon on the HUD): take or quit any of the 8 jobs from anywhere. Your job shows over your head and car ("Taxi · R1").
 - Field jobs get a job vehicle (YBS van, yellow taxi, white patrol car); post jobs (tea shop, fuel, dealership, mall) are AFK jobs with tips from a serve prompt and a "Still on shift?" check every 2 h; post workers idle 18 min are rejoined to the same server (not officially approved by Roblox: watch moderation).
-- Details, tests and what is left: [[2026-11-19 Jobs SWFL - jobs menu, workplaces, vehicles, AFK posts]].
+- Details, tests and what is left: [[2026-11-18 Jobs - ranks and paychecks]].
 
 ## Render distance setting (2026-11-18, owner: "add render distance to the settings")
 Settings > Graphics now has **Render distance**: Low / Medium / High / Ultra. It changes how far your own game builds the city detail (building detail, street props, places, trees) and how far venue lights stay on: half, three quarters, today's distance, one and a half times. High is the default, so the game looks as before; phones (and Low graphics) start on Medium. It changes live and is saved. In Studio and saved; not published. Tested in Play: High 4,915 detail parts near the spawn, Low 644, Ultra 12,029; the setting came back after a restart. On Low the far city ends sooner (the server only sends buildings within 640 studs).

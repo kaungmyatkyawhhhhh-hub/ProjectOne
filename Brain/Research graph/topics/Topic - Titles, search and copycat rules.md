@@ -5,7 +5,7 @@ created: 2026-11-09
 # Titles, search and copycat rules
 Research-graph topic (11 concepts). Back to [[00 BRAIN]] · [[Research graph - how to use]]
 
-**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Playbook notes - Discovery and marketing]] · [[Playbook notes - Icons and titles]]
+**Source notes:** [[Playbook notes - Analytics and experiments]] · [[Roblox Playbook - Making games better]] · [[Playbook notes - Icons and titles]]
 **Related topics:** [[Topic - Discovery and ads]] · [[Topic - Lighting and cameras]] · [[Topic - Analytics events]]
 
 
@@ -22,15 +22,15 @@ From [[Playbook notes - Icons and titles]]
 - Links: Discovery Copycat Grouping by Images (conceptually_related_to) · Roblox Experience Icons, Titles and Descriptions (references) · Roblox Search (conceptually_related_to)
 
 ## 15 June 2026 RFY Change (28-day window)
-From [[Playbook notes - Discovery and marketing]]
+From [[Roblox Playbook - Making games better]]
 - Links: [[Topic - Discovery and ads#Recommended For You Algorithm|Recommended For You Algorithm]] (conceptually_related_to) · Thumbnail Personalization (references)
 
 ## Near-copy Deprioritization
-From [[Playbook notes - Discovery and marketing]]
+From [[Roblox Playbook - Making games better]]
 - Links: [[Topic - Discovery and ads#Recommended For You Algorithm|Recommended For You Algorithm]] (conceptually_related_to) · Discovery Copycat Grouping by Images (semantically_similar_to)
 
 ## Roblox Search
-From [[Playbook notes - Discovery and marketing]]
+From [[Roblox Playbook - Making games better]]
 - Links: [[Topic - Discovery and ads#Roblox Discovery and Marketing|Roblox Discovery and Marketing]] (references) · Game Title Conventions (conceptually_related_to)
 
 ## Discovery Copycat Grouping by Images

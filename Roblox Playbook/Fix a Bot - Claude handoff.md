@@ -204,7 +204,7 @@ Desk simulation of the current Studio scripts and the proposed Storm Dispatch fl
 Use a blind PC and touch playtest. For each step record the first click, whether the player found the next action without coaching, and what they thought would happen. Watch for pauses spent searching or doing nothing. Long play should come from making decisions and seeing results.
 
 ## Update 14 Dec: Big Garage chapter step 1, v72 (Claude)
-Plan: [[2026-12-14 Fix a Bot - Next chapter plan (Big Garage)]]. Three new BotMart items after the rain kit (ShopComputer ITEMS fastlift/paint/helper2, saved as data.fastlift/paint/helper2; RepairQueue.setUpgrades):
+Plan: [[2026-12-14 Fix a Bot - Factory update plan]]. Three new BotMart items after the rain kit (ShopComputer ITEMS fastlift/paint/helper2, saved as data.fastlift/paint/helper2; RepairQueue.setUpgrades):
 - Fast lift $1,200: the line moves 2x faster, fixes +20%; a yellow lift plate with black edges appears under the pad.
 - Paint booth $2,600: fixes +25%; a blue arch with paint lamps on the exit path, and bots driving through come out with a colour shine + sparkles.
 - Second helper $3,600 (needs the helper): an orange second drone, the drones take turns, help comes after 10 s idle instead of 20; fixes +20%.

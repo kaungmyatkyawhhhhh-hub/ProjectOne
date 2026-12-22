@@ -5,7 +5,7 @@ status: done
 ---
 # 2026-10-13 GYM ARC Prompt - Task 5 answers and continue
 
-Back to [[00 GYM ARC Home|GYM ARC Home]]. Part of the [[2026-10-13 GYM ARC Prompt - New features run|new features run]]. Saved exactly as sent:
+Back to [[00 GYM ARC Home|GYM ARC Home]]. Part of the [[2026-10-13 GYM ARC New features run|new features run]]. Saved exactly as sent:
 
 ```text
 Answers for Task 5:

@@ -4,7 +4,7 @@ tags: [gymarc, christmas, launch, liveops, review]
 ---
 # GYM ARC: Christmas update review + launch plan (4 Dec)
 
-Launch: **Sat 5 Dec 15:00 UTC** (21:30 MMT). The owner publishes. Sources: [[2026-11-25 GYM ARC - CHRISTMAS UPDATE build brief (5 Dec)]], [[2026-11-27 GYM ARC - Christmas event redo plan (ChatGPT + Gemini + Gym League study)]], the Christmas Progress notes (26 Nov - 3 Dec), [[Progress/2026-12-04 GYM ARC - Analytics snapshot (system audit)]], [[Progress/2026-12-04 GYM ARC - System audit + monetization (revenue sim)]], [[Brain/Methods/Launch gate]], K05, K08, and a read-only look at the Studio build (place 80031260599632, 4 Dec, Edit mode, nothing changed).
+Launch: **Sat 5 Dec 15:00 UTC** (21:30 MMT). The owner publishes. Sources: [[2026-11-25 GYM ARC - CHRISTMAS UPDATE build brief (5 Dec)]], [[2026-11-27 GYM ARC - Christmas Strongman (event redo)]], the Christmas Progress notes (26 Nov - 3 Dec), [[Progress/2026-12-04 GYM ARC - Analytics snapshot (system audit)]], [[Progress/2026-12-04 GYM ARC - System audit + monetization (revenue sim)]], [[Brain/Methods/Launch gate]], K05, K08, and a read-only look at the Studio build (place 80031260599632, 4 Dec, Edit mode, nothing changed).
 
 ## 0. The situation in numbers
 - Live (old build): DAU ~1,470, CCU ~11-20, D1 7.1%, D7 1.4%, payer 0.29%, R$ ~1,000/day. 86% phone + tablet.

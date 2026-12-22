@@ -4,7 +4,7 @@ tags: [gymarc, growthspurts, pacing, progress]
 ---
 # GYM ARC - Early Growth Spurts: built (5 Nov)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Report: [[2026-11-05 GYM ARC Early Growth Spurts report]] · Feature: [[GYM ARC - Growth Spurts]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Feature: [[GYM ARC - Growth Spurts]]
 
 In Studio only. **Not published.**
 
@@ -39,3 +39,10 @@ Studio simulation with the live formulas and NORMAL play: the lowest group first
 - 15 min with a test bot (real machines, real Growth Spurt action, taps on EVERY rep so mostly PUMPED = a fast player; tutorial skipped; Starter Gym only, because the next gyms open by beating the story's bullies at arm wrestling, which the bot can't do): GS1 at 1.1 min; GS2 -> 3 -> 4 -> 5 every ~2.1-2.3 min (GS5 at 14.7 min). The bot lost ~4 min stuck on the story-locked Beach Gym (fixed in the bot). Slower normal players: the simulation above. No errors.
 - Existing saves (the batch rule on test saves): GS0 at L12 -> +1; GS1 at L40 -> +3 (to GS4); GS2 at L36 -> +1; GS2 at L45 -> +3; GS3 at L60 -> +3 (6'0"); GS5 at L50 -> +1; GS6 -> 0; strength unchanged every time.
 - Not done: the full tutorial to the end with the new numbers (its steps don't use the goal numbers; the first lines are checked), a real phone, Mind-Muscle-style playtests with real kids.
+
+## History: why (report before building, 5 Nov)
+- The first ask: lower early requirements instead of inflated strength; new players start at 0; GS1 in ~30 s, then gaps x1.5-2 up to the current curve; existing players never lose strength or spurts. The final ask (above) changed the targets.
+- The goal is a level in all 6 trainable groups (all 18 muscles); every Growth Spurt resets muscles to 0. Old goals in strength: GS1 L6 = 264K (table said L8), GS2 3M, GS3 7.9M, GS4 11.9M, GS5 20.6M, GS6 31.3M.
+- What inflated the start: WELCOME BONUS (FastStart, 29 Oct: every muscle level 1 = 35,294 before any rep); NEW PLAYER BOOST (+100% EXP and 2x coins for 25 min, ~12,400 a rep against ~6,200 normal); on top PUMPED x2, BIG REP x3 (1 in 12), heavier weights x1.3 / x1.65, Muscle of the Day +100% (~1M in ~10 reps was possible); FastFirstLevel 6.
+- GS1 in 30 s is impossible while the goal needs every group (walking to 6 machines is ~50 s; fastest GS1 ~1 min). A different first goal (only the tutorial's groups) would be needed.
+- The report's doubling-gap table (L2 / 11 / 24 / 48 / 75 / 124, 71.9 min) was not used.

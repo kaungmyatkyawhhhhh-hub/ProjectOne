@@ -4,7 +4,7 @@ tags: [gymarc, ads, research, thumbnails]
 ---
 # GYM ARC ads - how to run the best ads + ChatGPT prompts (2 Nov)
 
-Owner: "for ads what to do for the best ads. research and then tell me the prompt for it". Builds on [[Playbook notes - Discovery and marketing]] (section 4) and [[2026-11-02 GYM ARC Thumbnails - ChatGPT prompt]].
+Owner: "for ads what to do for the best ads. research and then tell me the prompt for it". Builds on [[Roblox Playbook - Making games better]] (section 4) and [[2026-11-02 GYM ARC Thumbnails - ChatGPT prompt]].
 
 ## Research (2 Nov 2026)
 - Sponsored ads = your 16:9 thumbnails on Home + search. Up to **10 creatives per campaign, shown evenly**; the campaign page shows results **per creative** -> turn off losers, keep winners. Moderation up to 48 h for assets, ~24 h for campaigns. First **24 h = Learning**; plays/earnings report up to 48 h late. (Creator Hub Ads Manager docs)

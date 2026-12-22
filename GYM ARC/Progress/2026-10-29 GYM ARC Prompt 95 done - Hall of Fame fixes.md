@@ -5,7 +5,7 @@ status: done in Studio by Claude (not published; owner tests + publishes)
 ---
 # Prompt 95 done: Hall of Fame fixes before launch (29 Oct)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]] · Prompt: [[2026-10-29 GYM ARC Prompt - 95 Hall of Fame fixes before launch]] · Feature: [[GYM ARC - Hall of Fame]]
+Back to [[00 GYM ARC Home|GYM ARC Home]] · Prompt: [[2026-10-29 GYM ARC Prompt - 101 Hall of Fame star track]] · Feature: [[GYM ARC - Hall of Fame]]
 
 Done directly in the GYM ARC Studio through the Studio connection (Claude Code wasn't used: Windows doesn't let Claude type into a terminal). **Nothing was published.** Remember: File > Save to Roblox, then Download a Copy to `Documents\GymArc_backups\GymArc_2026-10-29.rbxl`, then publish.
 

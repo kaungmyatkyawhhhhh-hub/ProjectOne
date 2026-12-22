@@ -28,7 +28,7 @@ TEST: fresh player in Studio: the NEXT YOU card shows in the first 30 s, the Dan
 ```
 
 ## Added 29 Oct: the ladder unlock map + shorter tutorial
-Plan: [[2026-10-29 GYM ARC Master plan - one ladder]]
+Plan: [[2026-10-29 GYM ARC Every decision - the whole game]]
 
 ```text
 5) UNLOCK MAP (one Config table that the Road, locks, guides and the Growth Spurt moment all read): match the "Full feature list" table in the master plan exactly (3-4 things per step: Spurt 1 Beach Gym + posing / Trainers / Inventory; Spurt 2 arm wrestling + Regional Show / Champion Ladder / Power Jump; Spurt 3 Pro Gym + Pro gear / Auras (today's aura shop; it becomes the Aura Altar on 2 Jan); Spurt 4 National Show / Genetics; Spurt 5 Powerlifting Gym / Crews; Spurt 6 Body Alters; Alter 2 Strongman Yard; Alter 15 Hall of Fame). Features that aren't built yet (feats, Champion Ladder, Run Cards) just get their slot for later. Cancelled, don't add slots: skill tree, Champion Arena, rush hour, Star Perks. Existing players keep everything they already have. Show me a before/after table first.
