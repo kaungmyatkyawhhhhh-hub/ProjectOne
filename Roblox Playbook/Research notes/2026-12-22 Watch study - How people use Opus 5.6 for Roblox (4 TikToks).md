@@ -39,9 +39,14 @@ Shared by the three cutscenes:
 - Sound hits line up with only some of the picture hits.
 
 ## Weak points to avoid
-Default grey dummy, empty baseplate, cluttered bright middle, glitch bars over the action, Claude-picked sounds ("they are horrible", creator). All are cutscenes; none proves it works as gameplay.
+Empty baseplate, cluttered bright middle, glitch bars over the action, Claude-picked sounds ("they are horrible", creator). All are cutscenes; none proves it works as gameplay.
+
+## Correction (owner, 22 Dec)
+"theyre plain characters because its a placeholder, it can be the player's character or a npc character." The grey dummy is **not** a weakness: it is a stand-in. The cutscene is built once on a standard rig, and any character (the player's own avatar or an NPC) can be put in it.
 
 ## For our legends tower defense
+- **Cutscenes take a character as an input:** build and time them on a dummy, then swap in the player's avatar, a unit or a boss. The player's own avatar can be in the boss entrance and the win scene.
+- El Silbón is not a standard rig (far taller), so his own moves need their own animation; only camera, light, effects and the player's part are shared.
 - El Silbón: reference sheet, then Blender model with separate parts.
 - Boss entrance 5-6 s, skippable: black, silhouette with glowing eyes, dusk world opens in a ring, slow stand-up, face, name. Same recipe, longer, for winning him.
 - Impact frames only for the boss and top units. Honour reduced motion: no flashing.
