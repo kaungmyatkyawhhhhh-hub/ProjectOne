@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-23: roblox-3d-model-from-sheet - gate script model_gate.py on the exported file. Plugin copy needs a re-upload.
 - 2026-12-23: roblox-vfx-reveal - 4g: 3D pieces in effects go through the 3D skill (sheet, spec, trace, polish), light rendered in Blender. Installed + vault copy.
 - 2026-12-23: roblox-vfx-reveal - 4f: two-element aura, left/right check, PreloadAsync stays Failure, fall back when a scene isn't downloaded, one version per rater. Installed + vault copy.
 - 2026-12-23: roblox-3d-model-from-sheet - bodies part 10: legs side by side with no gap, finished widths measured against the picked body, biceps as an egg, young stages show less. Vault copy only; the plugin copy needs a re-upload.

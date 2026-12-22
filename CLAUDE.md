@@ -22,6 +22,11 @@ This repo is my Obsidian vault. It syncs to my PC with the Obsidian Git plugin (
   - Call `list_roblox_studios` before your first Studio edit each session and pick the Studio of the game you're working on BY NAME. If it has no name, stop and ask me.
   - GYM ARC = placeId 80031260599632. SPEED ARC = placeId 83449409428509 (group P&L Studios XP 947215423, since 28 Oct; the old copy 134701616695802 is private). MOW ARC = on hold, no place yet.
   - Never touch another game's Studio.
+- **3D and method receipts (every game; owner, 23 Dec: "most of the sessions arent using the new 3D rules", "... the Lauren Tan notes too"):**
+  - **Any 3D shape** (body, prop, aura piece, effect piece): read `Brain/Skills/roblox-3d-model-from-sheet/SKILL.md` first, sections 1 to 4 and 1e. Use this vault copy; the installed plugin copy is older. Then run `python "Roblox Playbook/Tools/model_gate.py" <file.glb>`. A FAIL is fixed, or explained in one line, before the model goes in a game.
+  - **Any task:** follow "How we work" in `GYM ARC/CLAUDE.md` (Lauren Tan's method; it fits every game).
+  - **End every report with the receipt** below. No receipt = not done.
+    `Goal: <the ask in your own words> | Check: <what failed before, passes now> | Verified by: <not the author> | Buffer: <line added, or none> | 3D gate: <PASS / reason / no 3D>`
 - **Game UI (permanent rule, GYM ARC; MOW ARC has its own UI kit rule in its folder):**
   - Every new button, window, card, pill and popup MUST use the existing designed UI kit (Theme.Button, Kit.Modal, the existing card/pill styles and their images). Never make a new plain button (coded rectangle + gold gradient + UIStroke). That is a placeholder and I don't accept it.
   - Before adding UI, find the closest existing screen (Store, Pump Shop, Coach Dex, Physique, Trainers) and copy its components and sizes.

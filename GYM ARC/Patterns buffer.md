@@ -119,3 +119,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | bodies | the sculpt step crashed, the script hid the error, and I judged an old picture twice | scripts stop when the output file is not newer than the start
 - 23 Dec | bodies | four tries at smoothing a ridge on bent knees; the muscles were switched off at the joint line by a flat end cut | when a flaw sits on an exact height, print each layer across it before changing anything
 - 23 Dec | bodies | a check render ran beside the picture set and overwrote its files | one render at a time per temp folder
+- 23 Dec | coordinator | new 3D rules and the Lauren Tan method were written down and announced once, and sessions kept skipping them (0 of 5 GYM ARC effect models had baked shadows) | rule with no proof asked for -> model_gate.py + receipt line in every report
+- 23 Dec | coordinator | aura build scripts write a "Col" shade layer in Blender, but every colour in the exported glb is 1.00; nobody opened the exported file | checked the source, not the shipped file -> model_gate.py Shade

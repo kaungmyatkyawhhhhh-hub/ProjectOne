@@ -20,6 +20,8 @@ Never request computer-use control of the owner's PC (it waits on an approval an
 4. **Question the premise.** If two fixes on the same premise fail in the same place, stop: write the premise in one sentence and test it before fix #3.
 5. **Verifier ≠ author.** The Doctor or another session checks your fix. Reports show artifacts (screenshots, Doctor output), and say what shipped (version) — no "productivity theater".
 6. **Lessons as principles, not bug lists.** When adding to a skill or note, write the rule one level above the incident.
+7. **Receipt (owner, 23 Dec: "most of the sessions arent using the Lauren Tan notes too").** Every report and every `DONE` line in the Founder lock ends with: `Goal | Check (failed before, passes now) | Verified by (not the author) | Buffer line | 3D gate`. The coordinator sends back a report without it.
+8. **3D.** Any 3D shape, effects included, follows the vault copy of the 3D skill and passes `Roblox Playbook/Tools/model_gate.py`. See the root CLAUDE.md.
 
 ## Map placement (owner, 7 Nov 2026; source: [[Map placement rules (every game)]])
 Every map change follows the process below: a layout table first, placed by code (PivotTo + CFrame.lookAt, pivots at bottom-centre), MapAudit (`Roblox Playbook/Tools/MapAudit.lua`, in the place as `ServerStorage.Tools.MapAudit`) until clean, then player-eye screenshots.
