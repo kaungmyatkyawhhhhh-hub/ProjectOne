@@ -15,6 +15,8 @@ owners: auras + reveals + growth + boss moments = VFX lead; lifts + North Star =
 
 > **22 Dec, first hero test (v4624): LOADED did not win.** Living Legend old vs new, blind: worn 6.75 vs 6.25, roll 5.5 vs 5.75 ([[setup]] in Art/VFX/loaded/compare). Raters like the back-piece silhouette and miss the energy. Until a second hero wins: don't roll this style out. FLAME TONGUE is out as a foot effect, and "no glow" becomes "light only from the object".
 
+> **Same day, lifting's North Star lift kit lost too** (as reported by lifting: ChatGPT 6.5 new vs 7.8 old, Gemini 5 vs 6; [[2026-12-22 North Star lift v3 vs v2 (blind)]]). Solid hard-edged gold read as a sticker on the floor and tires the eye when it repeats every second; the see-through ring won on premium and calm. So: solid meshes only for worn pieces and rare moments, see-through light for anything that repeats. Inserting: `insert_asset` can turn a model (about 41.6 degrees around Y), and new meshes need `ContentProvider:PreloadAsync` before a capture.
+
 ## 1. Shape language (4 shapes, nothing else)
 | Shape | What it is | Use |
 |---|---|---|
