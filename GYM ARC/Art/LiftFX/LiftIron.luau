@@ -2,7 +2,7 @@
 -- loaded iron itself, not from a glow around the lifter (the gold body shell and speed lines are gone).
 --   Heat(model, character)          the CRITICAL's push: the rim of the biggest plate on each side heats to ember
 --   Slam(model, character, mine)    the CRITICAL's lockout: rims flash hot and cool, the loaded ends whip, sparks off both ends
---   Record(model, character, band, banner)  a NEW PR: a bigger whip, rims in the weight's own plate colour, chalk off the bar; the
+--   Record(model, character, band)  a NEW PR: a bigger whip, rims in the weight's own plate colour, chalk off the bar; the
 --                                   two heaviest bands also get the three white GOOD LIFT lamps
 --   Flex(model, side)               the whip as a turn of one loaded end at its collar (MachineClient's placeBar uses it)
 -- Client only, one shared updater, everything cleans itself up. Reduce Motion: no whip, no sparks, rims only fade.
@@ -218,7 +218,12 @@ local function lamps(banner: GuiObject)
 	end
 end
 
-function LiftIron.Record(model, _character, band: number, banner: GuiObject?): boolean
+-- (MachineClient, when the record banner shows; it may come later than the plates)
+function LiftIron.Lamps(model, band: number, banner: GuiObject)
+	if band >= 3 and loadOf(model) then lamps(banner) end
+end
+
+function LiftIron.Record(model, _character, band: number): boolean
 	local load = loadOf(model)
 	if not load then return false end
 	local calm = Loadline.Reduced()
@@ -232,7 +237,6 @@ function LiftIron.Record(model, _character, band: number, banner: GuiObject?): b
 		if t > 1.1 then return nil end
 		return (if calm then color else LAMP:Lerp(color, math.clamp(t / 0.16, 0, 1))), 1 - math.clamp((t - 0.55) / 0.55, 0, 1)
 	end)
-	if band >= 3 and banner then lamps(banner) end
 	return true
 end
 

@@ -114,3 +114,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | bodies | joints looked fine standing, then a squat showed flat cut discs at the knee and elbow | render squat and curl on the first sculpt, not at the end
 - 23 Dec | gui-modern | built a skin for an hour after the owner had rejected it; the commit saying so was in the log | read the direction note again and `git log` right before each build step
 - 23 Dec | gui-modern | a script saved another script's temporary camera limits as the player's own, so the zoom stayed locked | one script owns a player setting; others ask it
+- 23 Dec | lifting | the record banner gave up when the top was busy and used its 20 s wait anyway; three other things drew over it | fire a record during a story line, with the shop card and rep line on, before calling a banner done

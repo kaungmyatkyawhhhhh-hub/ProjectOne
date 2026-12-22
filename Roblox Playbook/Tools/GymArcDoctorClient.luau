@@ -1043,12 +1043,55 @@ function D.FirstView()
 	out("PASS", "FIRSTVIEW", "Camera", "nothing between the camera and you")
 end
 
+-- (23 Dec, verifier: a 715 LB record while Coach Dex talked showed nothing; Zazz's line drew over the banner) RECORD: every
+-- record lights the plates within 1 s and gets its banner within 12 s, and the banner is never up together with a story
+-- line. Watches opts.seconds (default 20) of real or fired RepResults; records under 20 s after a shown banner don't count.
+function D.Record(opts)
+	local gui = Players.LocalPlayer.PlayerGui
+	local banner = gui.MachineHud.Root.PersonalRecord
+	local cap = gui:FindFirstChild("StoryCaption")
+	local panel = cap and cap:FindFirstChild("Panel", true)
+	local afford = gui:FindFirstChild("PumpShopAfford")
+	local affordButton = afford and afford:FindFirstChild("Afford", true)
+	local repLine = gui:FindFirstChild("TopLine", true)
+	local records, lastShown, both, covered, lined, wasUp = {}, -math.huge, 0, 0, 0, banner.Visible
+	local c1 = ReplicatedStorage.Remotes.RepResult.OnClientEvent:Connect(function(r)
+		if type(r) == "table" and r.pr and os.clock() - lastShown >= 20 then table.insert(records, { t = os.clock(), text = tostring(r.pr) }) end
+	end)
+	local c2 = Workspace.DescendantAdded:Connect(function(x)
+		if x.Name == "HotRim" then for _, r in ipairs(records) do r.rim = r.rim or os.clock() - r.t end end
+	end)
+	local t0 = os.clock()
+	while os.clock() - t0 < ((opts and opts.seconds) or 20) do
+		if banner.Visible and not wasUp then
+			lastShown = os.clock()
+			for _, r in ipairs(records) do r.banner = r.banner or os.clock() - r.t end
+		end
+		wasUp = banner.Visible
+		if banner.Visible and panel and panel.Visible and cap.Enabled then both += 1 end
+		-- (a quarter second to step aside: one frame of both is not a fault)
+		if banner.Visible and os.clock() - lastShown > 0.25 and affordButton and affordButton.Visible and afford.Enabled then covered += 1 end
+		repLine = repLine or gui:FindFirstChild("TopLine", true) -- (built on the first tap)
+		if banner.Visible and os.clock() - lastShown > 0.25 and repLine and repLine.Visible then lined += 1 end
+		task.wait()
+	end
+	c1:Disconnect() c2:Disconnect()
+	if #records == 0 then out("SKIP", "RECORD", "MachineHud", "no record seen") return end
+	for _, r in ipairs(records) do
+		out(if r.rim and r.rim <= 1 then "PASS" else "FAIL", "RECORD", r.text, if r.rim then string.format("plates lit after %.2f s", r.rim) else "the plates never lit")
+		out(if r.banner and r.banner <= 12 then "PASS" else "FAIL", "RECORD", r.text, if r.banner then string.format("banner after %.1f s", r.banner) else "no banner")
+	end
+	out(if both == 0 then "PASS" else "FAIL", "RECORD", "story line", both .. " frames with the banner and a story line both up")
+	out(if covered == 0 then "PASS" else "FAIL", "RECORD", "afford card", covered .. " frames with the You can afford card on the banner")
+	out(if lined == 0 then "PASS" else "FAIL", "RECORD", "rep line", lined .. " frames with the REP line on the banner")
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
 		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, firstview = D.FirstView, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
-		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips }
+		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips, record = D.Record }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll, grips needs you on a machine: run those with only = {...})
 	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
 	for _, g in ipairs(order) do
