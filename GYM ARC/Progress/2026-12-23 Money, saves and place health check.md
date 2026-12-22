@@ -69,7 +69,7 @@ The plan's "restore the old version" is not safe once players have joined the ne
 **No change needed:** 2x EXP 249, 2x Coins 149, VIP 299, Auto Rep 249, Pumped 39, Aura Rolls 75 / 199 / 799, Shake Bundle 49, DNA 99 / 249 / 699, Server Boost 99, 2X EXP 15 Min 15, Create Crew 99, the 5 gifts, the 6 skins. Every id exists.
 
 ## Retired items
-- **Not sold in the game:** all 45 retired items lose their id on the player's side, so no button can sell them. Missed calendar days are free on the server too.
+- **Not sold in the game:** all 39 items on the Retired list lose their id on the player's side, so no button can sell them. Missed calendar days are free on the server too.
 - **Old saves:** PASS offline. A save with Whey x2 plus one running, Mass Gainer, BCAA, Creatine x3, Coconut Water x2, a running Pre-Workout, Run Cards and talents became 5 Gains, 1 Recovery and 10,000 coins. The second join gave nothing more. An empty save got nothing.
 - **Signs in the world:** checked in scripts only; the signs themselves come in the Studio hold.
 
@@ -100,6 +100,7 @@ Days change at 06:30 owner time (00:00 UTC). Read from code; the screens come in
 
 ## SMALL
 - About 13.8 MB of old copies are still in the place (list below).
+- Aura Pack is off the shelf but not on the `Monetization.Retired` list, so its id and its gift are still live in the code. Add `AuraPack` and `Gift_AuraPack` to the list.
 - XMASWEEK4 and XMASWEEK5 already work now because they have no start day.
 
 ## Old backup folders in ServerStorage (nothing deleted)
