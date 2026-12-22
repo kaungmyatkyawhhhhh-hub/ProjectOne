@@ -131,4 +131,39 @@ end
 local r = reveal(60, 0.3) local c = 0 for _, l in r.log do if l[1] == "clunk" then c += 1 end end
 check("tap at 0.3 s: words by 0.6 s, no clunk pile", r.words <= 0.6 and c <= 1, r.words .. " s, " .. c .. " clunks")
 calm = true r = reveal(60) check("ReducedMotion: straight to the picture, no flash, no chips", r.words < 0.1 and r.flashes == 0 and r.chips == 0, r.words)
+-- BUILD-UP (v3): light from the first frame, climbing with each piece, never falling back before the breath
+calm = false
+do
+	local parent, root = rbx.Instance.new("Frame"), rbx.Instance.new("Frame")
+	local tt, light, drops, first, seen, locked = 0, 0, 0, nil, {}, true
+	waits = function()
+		frame(1 / 60) tt += 1 / 60
+		local best, view = 0, nil
+		for _, d in parent:GetDescendants() do if d.Name == "Glow" then best = math.max(best, 1 - d.ImageTransparency) elseif d.Name == "LoadedStage" then view = d end end
+		first = first or best
+		if tt < 1.38 then if best < light - 0.03 then drops += 1 end light = best end
+		for _, d in view:GetDescendants() do if d.Name:sub(1, 5) == "Plate" and d.Transparency == 0 and not seen[d.Name] then seen[d.Name] = tt end
+			if d.Name == "PlateDark" and tt > 0.40 and tt < 1.3 and math.abs(d.CFrame.Position.X) > 0.01 then locked = false end end
+	end
+	local h = Reveal.Play({ parent = parent, root = root, look = "living_legend", rarity = "Mythic", color = rbx.Color3.new(1, 0, 0), name = "x", odds = "x", result = "x", sound = function() end, skip = function() return false end })
+	check("build-up: lit on the very first frame", first >= 0.3, first)
+	check("build-up: light only climbs, near full by the third piece", drops == 0 and light >= 0.85, drops .. " drops, " .. light)
+	check("build-up: pieces come one after another", seen.PlateDark < 0.1 and seen.PlateGold > 0.33 and seen.PlateLit > 0.68, seen.PlateGold .. " / " .. seen.PlateLit)
+	check("build-up: a locked piece stays put", locked, locked)
+	h.Destroy()
+end
+for _, c in { false, true } do
+	calm = c
+	local parent, root = rbx.Instance.new("Frame"), rbx.Instance.new("Frame")
+	local tt, early, covered = 0, 0, true
+	waits = function()
+		frame(1 / 60) tt += 1 / 60 assert(tt < 9, "never ends")
+		if tt < 0.98 then local k = parent:FindFirstChild("Cover") covered = covered and k ~= nil and k.BackgroundTransparency == 0 end
+	end
+	local h = Reveal.Play({ parent = parent, root = root, look = "living_legend", rarity = "Mythic", color = rbx.Color3.new(1, 0, 0), name = "x", odds = "x", result = "x",
+		sound = function() if tt < 0.98 then early += 1 end end, go = function() return tt >= 1 end, skip = function() return tt > 0.2 and tt < 0.4 end })
+	check("waits behind its cover (calm " .. tostring(c) .. "): no sound, no words, then plays in full", covered and early == 0 and tt >= (if c then 1 else 2.8) and tt < (if c then 1.1 else 2.95), tt)
+	h.Destroy() check("... and cleans up", #parent:GetDescendants() + #root:GetDescendants() + #steps == 0, #steps)
+end
+calm = false
 print(ran .. " checks ran, " .. fails .. " failed")
