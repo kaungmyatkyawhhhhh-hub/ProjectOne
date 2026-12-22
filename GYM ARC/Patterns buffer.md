@@ -71,3 +71,8 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | body-limbs | tested bodies on ladder dummies only, so the max stage bug (spurt 25 drew a stage 9 body) went unseen. Always check a real PLAYER at stage 0, a middle stage and 25.
 - 22 Dec | body-limbs | side-by-side blind ratings had order bias: in two rounds both raters picked whichever sheet came second. Rate each sheet alone, two raters each.
 - 22 Dec | body-limbs | moved the sculpt but not the shading step (it still used the old positions): jagged shards. Put a warp inside the shape function both steps call.
+- 22 Dec | body-limbs | the shorts colour came from a later loop than the body swap: trainers had bare legs for a moment. Anything that must never be seen goes in the SAME step as the change, and a per-frame watcher from second 0 proves it.
+- 22 Dec | body-limbs | a small ladder sheet could not see a hand change (35 px per hand, scores stayed 6.2-6.6). For a detail, compare old vs new in big crops, two raters, order swapped.
+- 22 Dec | body-limbs | a joint table caught a stray vertex the backface check cannot see (knee -.515 vs -.562). Check that every vertex lies on the dense sculpt (`stray.py`).
+- 22 Dec | body-limbs | scaled the wrist with the forearm's width from BEFORE the elbow reshape: small wrists came out 12% thin and big ones matched only by luck. Measure the final part.
+- 22 Dec | body-limbs | the body check ran while the last test bodies were still loading: 54 false fails, and one body took over 50 s. Repeat the check until it is steady, and look at the body itself before calling a fail false.

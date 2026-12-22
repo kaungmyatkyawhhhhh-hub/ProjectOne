@@ -6,6 +6,20 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4618): rounds 42-47, blocky fists, Silver's-style arms and legs, never bare legs (body-limbs)
+- **Owner:** hands "make it look good. and also the arms and legs dont look good compared to silvers gym"; then "use all ur efforts to the limit".
+- **Decision / built (asset 101538282038526, `BodyStagesR15` = M47):**
+  - Hands: a square fist. Each finger = knuckle block + folded block, thumb block tucked over; the wrist follows the forearm's real outline at every size.
+  - Arms: solid column, delt ends higher so the biceps reads, forearm tapers to the wrist (late width .226 -> .206).
+  - Legs: real knee under the hem, calf and shin masses run out toward the ankle, domed thighs, round glutes, hem cut from the knee's own outline.
+  - Shorts: straight waistband with an elastic edge. Tank: neckline higher at the back, clean straight hem.
+  - Edges: mesh edges snapped onto the crease lines, torso mirrored from one half (left = right). Max 11,998 tris per body.
+- **Bug fixed (StageBodyClient):** trainers got the muscle body and skin colour first and the shorts colour from a slower loop, so they stood with bare legs for a moment. `shortsUp()` now runs in the same step as the body. Also: a mesh that failed to load is asked for again instead of being skipped for good.
+- **How checked:** Doctor 1,404 body checks 0 fails; bare-leg watch on every frame from about 2 s into Play (74 bodies, 2,814 frames): none; bench press at stages 3 and 25 on this version (leg press 25 and dumbbell curl 14 on the rounds just before it); two blind raters old vs new in big crops, order swapped: new 7.1 / 6.6, old 5.8 / 5.3. Both put arms, hands and legs ahead "clearly" or "a lot".
+- **Not better on one test:** the ladder sheet rated alone did not move (6.2-6.3 for M44/M45, 6.4-6.6 for v4606; M47 not rated that way): at that size a hand is about 35 px. Silver's on the same prompt: 6.9 / 7.4.
+- **Still open:** the waistband reads as a thick tube (all four raters); stages 9 to 15 look too alike; stage 0 arms read as tubes beside the torso; phone FPS and old saves not tested.
+- **Don't:** widen a part's end without checking the whole part's width (each part is scaled to its width); don't split the lat into two bands (it lost the V).
+
 ## 22 Dec 2026 (v4596, v4598, v4601, v4606): rounds 33-41, fists, shorts, tight waist, and the max-stage bug (body-limbs)
 - **Owner:** "Fix hands + shorts", autopilot on.
 - **Decision / built:**

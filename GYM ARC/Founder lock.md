@@ -2,7 +2,8 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: body-limbs round 43 (hands, arms, legs like Silver's; BodyStagesR15 + a mesh-retry fix in StageBodyClient, temp test rigs in Play, screenshot-only) | Since: 2026-12-22 06:47 UTC | Heartbeat: 2026-12-22 07:36 UTC | Status: WORKING
+Holder: body-limbs round 43 (hands, arms, legs like Silver's; BodyStagesR15 + a mesh-retry fix in StageBodyClient, temp test rigs in Play, screenshot-only) | Since: 2026-12-22 06:47 UTC | Heartbeat: 2026-12-22 08:18 UTC | Status: DONE (saved v4618, not published; Studio is in Edit, no test rigs left). Next: lifting, then vfx-lead
+Holder: lifting (North Star lift kit, old vs new capture: gym light, phone, graphics 1; one short hold) | Since: 2026-12-22 07:57 UTC | Status: WAITING (coordinator order: next after limbs, then vfx-lead)
 Holder: vfx-lead (Living Legend hero aura + reveal, old/new captures, 100% pump sound; new modules in Shared.VFX, AuraVFX, AuraRollClient, AuraClient only) | Since: 2026-12-22 07:57 UTC | Status: WAITING (coordinator order: after lifting) | Doing: offline tests, no Studio edits
 Holder: body-limbs round 33+ (fists, shorts, back; StageBodyClient shorts colour; temp test rigs in Play, screenshot-only) | Since: 2026-12-22 04:17 UTC | Heartbeat: 2026-12-22 04:17 UTC | Status: DONE (saved v4596, v4598, v4601, v4606; not published)
 Holder: body-limbs rounds 30-32 (mass-style bodies GS0-25, temp test rigs in Play, screenshot-only) | Status: DONE (v4590 = M30, v4593 = M32 saved; not published)
