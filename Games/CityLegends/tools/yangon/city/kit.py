@@ -5,7 +5,7 @@ METRES and written at S studs a metre (3: the cars' and players' scale). Every n
 Faces are wound like geom3d (visible from outside). Groups use landmark_glb3d.GROUPS (the K* kit groups; their colours
 come from look_calib.KIT_SPEC: python look_calib.py --kit).
 
-Second pass (2026-11-16, build/landmarks/refs/kit/kit_critique.md, top 10 fixes):
+Second pass (2026-11-16, City Legends/2026-11-16 Critique - Yangon kit vs real photos.md, top 10 fixes):
  1. per-type weighted wall palettes, 55-85% neutral (white, grey, stained); pink / green only on corner landmark plots
  2. dark colours keep their hue (look_calib), shutters brown / green / blue / orange-teak, one colour a plot
  3. weathering at real strength: streaks up to a storey over 60-80% of the width, a per-building age, a see-through

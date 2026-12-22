@@ -5,7 +5,7 @@ status: done
 ---
 # Alter variants (prompt 76)
 
-Back to [[00 GYM ARC Home|GYM ARC Home]]. Prompt: [[2026-10-27 GYM ARC Prompt - 76 Alter variants]]. Feature: [[GYM ARC - Body Alters]] (Alter variants). Products: [[GYM ARC - Monetization]].
+Back to [[00 GYM ARC Home|GYM ARC Home]]. Feature: [[GYM ARC - Body Alters]] (Alter variants). Products: [[GYM ARC - Monetization]].
 
 - Built the whole system (config, save data, Robux purchase, wear / take off, the Inventory swatch row, preview, the skin builder) and 6 variant colour maps (Halloween: Zombie on Vascular).
 - Tested on LuigiRED with a temporary Inferno (Pumped's own map) and a fake product id: the swatch row and preview, SOON with no id, a test receipt granted it once (the same purchase id again: not granted), saved, worn over Granite and shown on the body meshes; take off / wear again; an unowned one refused; wearing another alter took it off. Then revoked (TestRevokeVariant) and all test values removed; the save loads with Granite and no variant.

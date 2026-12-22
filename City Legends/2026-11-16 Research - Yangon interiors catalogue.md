@@ -40,7 +40,7 @@ How to read this:
 - **Sizes.** Real figures come from the sources. "est." means estimated from photos (people about 1.6 m, doors about 2.1 m).
 
 Already researched elsewhere (not repeated here):
-- Meliá Yangon: `refs/melia_interior/melia_interior.md`
+- Meliá Yangon: `City Legends/2026-11-16 Research - Melia Yangon interior.md`
 - Myanmar Plaza atrium: `refs/mall_interior/` and `refs/melia_interior/`
 - Sedona: `refs/sedona/`
 
@@ -203,7 +203,7 @@ Already researched elsewhere (not repeated here):
 - **Spaces:** **Main hall.** Red lacquered timber with gilt carved altars, two stone dragon columns, bronze censers on red tables, red lanterns, and a dark stone floor. Side altars have gilt carved screens. Entrance with door gods and four heavenly-king statues. Downloaded: 9 (Konsek 2016 series). Source: [Commons category](https://commons.wikimedia.org/wiki/Category:Kheng_Hock_Keong,_Yangon).
 
 ### 14-15. Meliá Yangon and Myanmar Plaza (A, done)
-See `refs/melia_interior/melia_interior.md` and `refs/mall_interior/`. Not repeated here.
+See `City Legends/2026-11-16 Research - Melia Yangon interior.md` and `refs/mall_interior/`. Not repeated here.
 
 ### 16. Pan Pacific Yangon (A, official only)
 - **Where:** in Junction City tower, lon 96.1517, lat 16.7790. Inside the map.

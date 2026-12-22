@@ -510,7 +510,6 @@ Every GYM ARC note, by folder. This list is the source of truth for note names: 
 - [[2026-10-28 GYM ARC Prompt - 79 Leaderboard reset, trainer slots, pity stages]]
 - [[2026-10-27 GYM ARC Prompt - 78 FPS lag check]]
 - [[2026-10-27 GYM ARC Prompt - 77 Variants after unlock, fonts, alley skating, invite, inventory]]
-- [[2026-10-27 GYM ARC Prompt - 76 Alter variants]]
 - [[2026-10-27 GYM ARC Prompt - 75 Tank top colours]]
 - [[2026-10-27 GYM ARC Prompt - 74 Map]]
 - [[2026-10-27 GYM ARC Prompt - 73 Sound and music]]

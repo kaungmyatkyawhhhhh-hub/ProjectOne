@@ -31,3 +31,4 @@ This vault is my personal context for Claude: who I am, what I'm working on and 
 - When I tell you something new and lasting (a decision, a status change, a new project, a new preference), add it to the right note. Small updates don't need permission. Ask before restructuring or deleting.
 - Don't say that you read the vault.
 - Each game has its own folder. Its notes go only in that folder. Never mix them. Archived games are read-only.
+- **Keep the vault small:** add to the existing note on a topic instead of starting a new one. After a big batch of notes or 3D work, run `python "Roblox Playbook/Tools/vault_doctor.py"` from the vault root and fix what fails.

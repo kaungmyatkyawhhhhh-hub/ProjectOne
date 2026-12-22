@@ -2,7 +2,7 @@
 
 Audit (16 Nov): about 80% of the map's 116,000 buildings were invented infill, because OSM has only ~54,000 outlines in the
 box. Decision: use real footprints from open data. Sources (downloaded and clipped to lon 96.095-96.235, lat 16.75-16.89,
-see build/footprints/footprints_report.md):
+see City Legends/2026-11-16 Research - Real building footprints for Yangon.md):
   - OSM (build/osm_ygn/buildings.json, ODbL): first, it is what the game's roads and landmarks are built on.
   - Microsoft Global ML Building Footprints, release 2026-02-03, quadkey 132201222 (build/footprints/ms_buildings.geojson,
     ODbL): fills everything OSM lacks. No model confidence and no heights for Myanmar (all -1), so `conf` here is a

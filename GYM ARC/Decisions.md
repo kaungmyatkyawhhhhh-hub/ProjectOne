@@ -3079,7 +3079,7 @@ Owner: "in the vip gym and member gym ... still using the old increase weight sy
 
 ## 7 Dec: Thumbnails remade (owner: "i think our thumbnail rn is bad")
 - **Decision:** 3 new thumbnails, ONE template (same Santa-hat hero, our real Christmas brick gym / Winter Yard, our blue-yellow plates), each with one emotion and one text: **T1 "7'0"" giant overhead press**, **T2 "1000 LB" deadlift strain**, **T3 GYM ARC logo + giant lifting the Mega Gift in the snowy square (WINTER LIFTS)**. Uploaded first in the list (live order: T3, T2, T1, then the old ones). Christmas 7'0" (xmas A, asset 118423225635809) kept as the control.
-- **Reason (study: [[2026-12-07 GYM ARC - Thumbnail study]]):** at phone size our old set was 4 art styles / 3 avatars / 2 logos, faces tiny (giant head ~6% of the width), static poses, the 1000 LB one split into three equal parts, dark busy night gyms. The hits (Gym Monster, Gym Star, Power Lifters) = one big straining face, one number, a bright real gym, 2-3 shapes.
+- **Reason (study: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-07 GYM ARC - Thumbnail study|2026-12-07 GYM ARC - Thumbnail study]]):** at phone size our old set was 4 art styles / 3 avatars / 2 logos, faces tiny (giant head ~6% of the width), static poses, the 1000 LB one split into three equal parts, dark busy night gyms. The hits (Gym Monster, Gym Star, Power Lifters) = one big straining face, one number, a bright real gym, 2-3 shapes.
 - **Where:** `GYM ARC/Art/Thumbnails/2026-12-07 Remake/` (`T1_giant_7ft_v2.png`, `T2_1000lb_v1.png`, `T3_winter_gift_v2.png`, raws, `compose.py`, `before_after_phone.png`, `new_vs_genre_phone.png`). Art: Gemini (chat "Roblox Gym Thumbnail") with our in-game screenshots as the world reference; T3 reframed by ChatGPT (Gemini kept returning the same image). Number stickers + logo added in code (`compose.py`, Arial Black, white / navy / yellow). Uploaded with `publish.roblox.com/v1/games/10769199336/thumbnail/image` from a create.roblox.com tab; all approved (T2 still rendering at upload time).
 - **Checked:** phone-size sheet (170 px) next to Gym Monster / Gym Star / Power Lifters / front page: faces, numbers and the gift read; no text in the bottom 15%.
 - **NOT done (blocked):** deleting the 4 weak old ones (xmas 1000 LB 135458142104455, old 1000 LB 108853802633417, red/blue elements 79512810458984, 1,735 LB 86661585174982) was refused by the session's permission check. They stay active until someone removes them in Creator Hub > Thumbnails. Side effect: Roblox keeps max 10 media; after the upload the Beach Gym and Skate Park screenshots are no longer in the list.
@@ -3509,7 +3509,7 @@ Paste the ids into Config.Monetization. Visuals go to offer-design (shared note 
   - On phone the small aura cards are short (they show head and shoulders) and the pass icons are small. Possible next step: a 3-column grid on phone.
 
 ## 7 Dec: loading-screen pass (worker loading-screen, saved v2935 + paintover pass v2938, NOT published)
-Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loading_study_2026-12-07/` (grid_after_v2935, before_after_v2935, target_paintover). Kid sims: `Calc/loading_kidsim.py` (+ _results.txt).
+Study: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-07 GYM ARC - Loading screen study|2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loading_study_2026-12-07/` (grid_after_v2935, before_after_v2935, target_paintover). Kid sims: `Calc/loading_kidsim.py` (+ _results.txt).
 - **Decision:** the safe-inset probe gui carries `GuardSkip` and is kept Enabled.
   **Reason:** ROOT CAUSE of the off-centre PLAY and the squeezed phone layout: GuiGuard disabled the probe, so its size stayed at a stale 800x600, and the pads came out ~75 units per side.
   **Where:** LoadingScreen `safeProbe`.
@@ -3748,7 +3748,7 @@ Study: [[2026-12-07 GYM ARC - Loading screen study]]. Pictures: `Research/loadin
   - **Blizzard has its own look, "blizzard"** (`Config.Auras` LOOKS). It used to wear "frost", so the Uncommon Frost got Blizzard's tier.
   - The new textures are white and tinted in game: `ArtIds.AuraV6` (ribbon / spark / mote). Their source is in `Art/AuraV6/`.
   - North Star keeps its own NorthStarFX layers (`noRibbons`, `noFlare`).
-- **Reason:** v5's main layer was the set's icon billboarded on a box surface, which reads as a band of stickers. The paid Aura Pack auras (Epic) got only that layer, while free Legendaries got flames. Study: [[2026-12-07 GYM ARC - Aura look study (v6, real energy not stickers)]].
+- **Reason:** v5's main layer was the set's icon billboarded on a box surface, which reads as a band of stickers. The paid Aura Pack auras (Epic) got only that layer, while free Legendaries got flames. Study: [[GYM ARC/Research/2026-12 GYM ARC Research - merged log#2026-12-07 GYM ARC - Aura look study (v6, real energy not stickers)|2026-12-07 GYM ARC - Aura look study (v6, real energy not stickers)]].
 - **Checked:** in Play, moving, with power 1 and particles live.
   - Every aura front and back, before | after: `Screenshots/2026-12-07 aura-v6/aura_v6_contact_sheet.jpg`.
   - Inferno | Candy Cane | Blizzard front / back / 3/4 at the player camera (FOV 70) on a gym-grey background: `inferno_candy_blizzard_*.jpg`.
@@ -5838,7 +5838,7 @@ Owner: "remove systems or things if needed". Source: `GYM ARC/2026-12-09 Cut lis
     - gamepad: "Press A to leave".
   - The three "is growing" steps now promise what shows: "+EXP every rep! Do 3 LEG reps." / "Watch the +EXP pop! Do 3 CORE reps." / "Last one! 3 BACK reps fill your bar."
   - The "future you" intro says "...IF YOU KEEP LIFTING" (was "...IN A FEW HOURS").
-- **Reason:** owner "do we need to change the early game or tutorial with these changes", then the founder-approved audit ([[2026-12-10 Tutorial audit vs 9-10 Dec changes]]).
+- **Reason:** owner "do we need to change the early game or tutorial with these changes", then the founder-approved audit ([[GYM ARC/2026-12 GYM ARC - merged log#2026-12-10 Tutorial audit vs 9-10 Dec changes|2026-12-10 Tutorial audit vs 9-10 Dec changes]]).
   - Phones leave only with the red STOP (v3537), so "Jump to leave" was a dead instruction there.
   - The slower muscle look (v3535) moves the drawn body about 1% a 3-rep set (0 -> 0.10 by Growth Spurt 1).
   - The max build is now Alter 25, not hours away.
@@ -6637,7 +6637,7 @@ Where: plates-too-heavy, lock chain #4. Don't: a real break that removes an owne
 - **Where:** Config.Monetization, Config.Limiteds, Config.Auras, OfferClient, CrewService (comment).
 - **Don't:** make auras or limited accessories cosmetic-only, or make crew create free, unless the owner asks.
 
-- 2026-12-15 North Star lift VFX v2 (owner: overstimulating, bad quality): 3 layers only (idle / 0.25 s gold floor ring per rep that builds over the set / 0.7 s release with ice sigil at set end + crit); no compass/serpent/wings on reps, no idle auto-burst. v4045. Blind 6.5/10; next = own 8-point star texture. Note: [[2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)]]
+- 2026-12-15 North Star lift VFX v2 (owner: overstimulating, bad quality): 3 layers only (idle / 0.25 s gold floor ring per rep that builds over the set / 0.7 s release with ice sigil at set end + crit); no compass/serpent/wings on reps, no idle auto-burst. v4045. Blind 6.5/10; next = own 8-point star texture. Note: [[GYM ARC/2026-12 GYM ARC - merged log#2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)|2026-12-15 GYM ARC - North Star lift VFX v2 (3 layers)]]
 
 ## Unlock pacing part 3: first 15 min mini game + workout contract (15 Dec)
 - **Decision:** a TODAY'S WORKOUT contract on the goal card from GS1 (7 auto-checked goals: Benny, POWER BAR, GS2, free trainer, 3 arm wins, GS3, GS4); supplements GS1, trainers GS2, genetics + auras GS3; GS5/6 levels 55/70; FirstSession funnel 15 steps.
