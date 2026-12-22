@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 17:41 UTC | Status: WORKING (~35 min: PLAY camera bug, then v4667 check; Play on temp data; no GUI change)
+Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 17:49 UTC | Status: WORKING (~20 min: camera bug fixed, now v4667 check, then save; Play on temp data)
 Holder: vfx-lead (Living Legend v2, old/new capture; LoadedAura + LoadedReveal modules, one line in AuraRollClient) | Since: 2026-12-22 11:45 UTC | Heartbeat: 2026-12-22 17:39 UTC | Status: DONE (saved v4671, not published: old Living Legend roll back with preloading + clean streaks, x5 cards, new icon; Edit, Test* clear, FreshPlayer true) | lock free, go. Next: gui-modern
 Holder: lifting (BUG: reps freeze in the tutorial, PUMP mismatch; MachineClient only; then default critical + PR effect) | Since: 2026-12-22 15:17 UTC | Heartbeat: 2026-12-22 17:26 UTC | Status: DONE (saved v4667: free critical + PR effect on the bar itself, leg curl + calf raise hands, grips check SKIP rule; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
 Holder: body-limbs round 50 (hips + thighs of the 26 bodies; BodyStagesR15, test rigs in Play, screenshot-only) | Since: 2026-12-22 11:53 UTC | Heartbeat: 2026-12-22 17:01 UTC | Status: DONE (not needed now: the swap waits for the owner's yes on a normal-camera picture; building stages 25 + 8 offline; place unchanged since v4658)
