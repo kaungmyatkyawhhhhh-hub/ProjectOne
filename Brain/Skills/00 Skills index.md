@@ -36,6 +36,9 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-23: roblox-ui-pro - tape/paper/marker look rejected as "old school"; personality must be modern, offer 3 looks after two rejections. Plugin copy needs a re-upload.
+- 2026-12-23: roblox-vfx-reveal - owner correction: Claude rates VFX itself, unbiased; no Gemini or ChatGPT scores. Installed + vault copy.
+- 2026-12-23: roblox-vfx-reveal - 4e: a brighter build-up lost its blind test (one complaint is a lead, not a cause), load the scene behind a cover, batch cards after a hero scene. Installed + vault copy.
 - 2026-12-23: roblox-ui-pro - personality lesson: game objects are the controls, personality scored apart from tidiness (owner on the GYM ARC GUI). Plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 8: definition is shape, never a painted line (owner on the GYM ARC bodies); stock Robloxian 2.0 hands and feet on every stage; two capped builds at most. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - 1e: baked shadows tested in a game (small gain, close up only); check RenderFidelity Automatic vs Precise at game distance first. Vault copy only: needs a re-upload.

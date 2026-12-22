@@ -2,7 +2,9 @@
 tags: [gymarc, gui, direction]
 date: 2026-12-23
 ---
-# GUI direction: IRON HOUSE
+# GUI direction: IRON HOUSE (REJECTED, do not build)
+
+**Owner, 23 Dec: "it looks old school and unprofessional and outdated".** Three modern looks to pick from replace it: `2026-12-23 GUI looks A B C.jpg` (source `Art/UIKit/gui_22dec/modern/gen.py`). The rest of this note is kept only as a record.
 
 Owner, 22-23 Dec: "**our ui need to look creative cuz rn it just looks like a corporation's GUI that has no personality**". On 15 Dec: "Our GUI looks so bland with no creativity in every GUI".
 
