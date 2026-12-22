@@ -343,3 +343,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 26-27 (one-field limbs, vertex-colour crease shading, ladder proportion table).
 - 2026-12-22: roblox-3d-model-from-sheet: round 28 (stage ladder from one proportion curve).
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 30-32 (bodies from separate muscle masses, definition steps, open-cap fix, style-closeness rating).
+- 2026-12-22: roblox-3d-model-from-sheet: rounds 48-49 (every growth step visible without holding muscle back, flat young chest, freeze-free mesh swaps, invisible caged parts).

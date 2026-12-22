@@ -80,6 +80,12 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | vfx-lead | "old" capture still showed the new aura (same look name = no rebuild) | compare capture not checked for the right version
 - 22 Dec | vfx-lead | taps sent in screenshot pixels, not viewport pixels, landed off screen and looked like a game bug | tool misuse read as a bug
 - 22 Dec | vfx-lead | rated my own new effect 2 points above the old; blind raters put it level | maker bias
+- 22 Dec | body-limbs | made every spurt visible by holding muscle back at the small sizes: blind raters put the old bodies ahead at stages 3 and 9. A new check must not be met by making something else worse
+- 22 Dec | body-limbs | 1,404 number checks passed while one size's chest was invisible in the game: sizes and ids say nothing about what is drawn. Look at a picture of every piece
+- 22 Dec | body-limbs | first fix for the freeze was a guess (load once and remember): a loaded mesh goes cold again in seconds. Measure the cause before fixing
+- 22 Dec | body-limbs | a script replacement failed its assert and the next Play tested the old code: read the edit's result before pressing Play
 - 22 Dec | lifting | every rep threw on the server because an old PlayerData copy had replaced the newer one, while the client still counted reps: after putting a script back, search for functions other scripts call that it no longer has, and check EXP rises, not the rep counter
 - 22 Dec | lifting | `s:sub(s:find(x))` passes two values and cuts the script; setting Source by script stops at 200,000 characters (use multi_edit for MachineClient)
 - 22 Dec | lifting | a test logged nothing twice (aura cleared by the save, then a second LiftVFX folder): no log is not a pass, check the listener first
+- 22 Dec | body-limbs | counted slow frames while running a script search in Studio: the search itself stalls the game 0.7 to 1.7 s. Run no other Studio tool during a frame-time test
+- 22 Dec | body-limbs | pressed E for a lift while the title screen was still up: the lift never started. Check that LoadingScreen is gone before any input test

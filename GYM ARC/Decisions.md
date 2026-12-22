@@ -6,6 +6,29 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4634, v4640): rounds 48-49, a new sculpt for every growth spurt, and the spurt freeze (body-limbs)
+- **Owner:** "every spurt visible" (standing rule), relayed defects: stages 9-15 look alike, waistband reads as a thick tube, stage 0 arms read as tubes, 2.8 s freeze at a spurt.
+- **Decision / built (v4640, `BodyStagesR15` = M49; assets 94974541955011 = stages 0-12, 101550496435653 = stages 13-25):**
+  - 26 sculpts, one per stage (before: 8 sculpts for 25 spurts). One region jumps per spurt (arms, torso, legs in turn), the others creep.
+  - Muscle starts earlier, the young chest is a flat square plate with faint abs, the waistband is slim and its rim encloses the shirt, the mid-back pit is closed.
+  - Kept from the old set on purpose: the head, and stage 0's shins and feet.
+- **Bug fixed (`StageBodyClient`, v4634):**
+  - Freeze: putting on a mesh that is not in memory stalls about 0.34 s per part, 14 parts per body. The meshes are now loaded right before use and the next spurt's set is fetched ahead.
+  - The body no longer shrinks for a moment when the height changes.
+  - A part could stay invisible for a whole session because its clothing cage was still on; the cage now comes off first.
+- **How checked (Play, temp data, screenshots only):**
+  - New check `Bodies.Steps`: failed 39 of 50 on the old bodies, now 0 of 50. Body checks 1,404 / 0 fails, cages 1,134 / 0 fails, a picture of all 364 meshes drawn.
+  - Spurts 0 to 25 on the real character, 5 s apart: every sculpt worn, no frame over 100 ms; each new body is on after 0.6 to 2.5 s. No shrinking in two walks. Before the fix single frames reached 5.6 s.
+  - Spurts only 2.6 s apart can skip a sculpt (18 to 21 in one walk), because the next one arrives before the meshes are loaded; the body catches up with the last one. Left as it is: nobody grows that fast.
+  - Lifts on this version: bench at stages 3, 14 and 25, leg press at 25. Old save (on v4634 with the old bodies): all parts dressed. Triangles 11,634 to 11,980 per body.
+  - Blind, in-game sheets, two raters, order swapped: new 7.0 / 6.8, old 6.3 / 6.1. Waist clearly better; chest, back, legs and progression better; arms and hands a tie.
+- **Not better on one test:** the new sheet rated alone got 6.4 / 6.3, the same as rounds 44-48 (6.2 to 6.6). Silver's in the same run: 6.2 / 6.1, from gameplay screenshots only. The 8/10 target is NOT met.
+- **Rejected:** round 48. It passed the "every spurt visible" check by holding muscle back at the small stages and lost blind (6.2 against 6.6 / 6.8).
+- **Slow frames that are our own tools, not the game:** a script search in Studio during Play stalls the client 0.7 to 1.7 s. A 4.1 s frame in one Play did not come back with 57 test bodies (worst 114 ms); its cause was not found.
+- **Still open:** hips and outer thighs balloon at stages 15 to 25 (all four raters); stages 15 to 21 read as one body scaled up; fists blocky and big at stages 0 to 3; back soft at 12 to 25; no real phone tested (on PC at graphics level 3 frame times equal the old set). Leg press at 25: the fists still sit off the grips (MachineClient, seen before this round).
+- **Don't:** meet a check by making another stage worse; don't call `ApplyMesh` on a mesh that was not loaded in the same moment.
+- **Backups:** `ServerStorage.BodyStagesR15_M47` (the set before this) and `BodyStagesR15_M49`.
+
 ## 22 Dec 2026 (v4624): Living Legend hero tested blind, the old aura stays (vfx-lead)
 - **Decision:** the new Living Legend aura and roll reveal are in the place but switched OFF (`Shared.VFX.LoadedAura.Live = false`). Players keep the classic ones.
 - **Reason:** blind, 2 raters each: worn old 6.75 / new 6.25, roll old 5.5 / new 5.75. The rule (written first) was +0.5 on both.
