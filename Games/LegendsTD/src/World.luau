@@ -133,6 +133,7 @@ local function enemy(kind: string): any
 		end
 	end
 	e.kind, e.key, e.phase, e.hit, e.hpShown, e.yaw, e.hop, e.call, e.falling = kind, key, math.random() * 6, 9, 1, nil, nil, nil, nil
+	e.out, e.dash, e.high = nil, false, 0
 	return e
 end
 local function hide(e: any)
@@ -151,7 +152,71 @@ local function hide(e: any)
 	end
 	table.insert(spare[e.key], e)
 end
-local gap, lastAt = 0.1, 0
+-- the beaten boss falls and stays on the road until the next match, the way home or his scene
+local fallen: any = nil
+local film: any = nil -- the camera while it looks at him: { type, cf, t }
+function World.look(on: boolean) -- the match is won: go and see him fall, from the side and from above the units
+	local cam = workspace.CurrentCamera
+	if not on then
+		if film then
+			cam.CameraType, cam.CFrame = film.type, film.cf
+			film = nil
+		end
+	elseif fallen and fallen.at and not film and not Boss.Playing and not game:GetService("GuiService").ReducedMotionEnabled then
+		local at, tall, long = fallen.rest, fallen.m.High * S, not fallen.m.Heavy
+		local eye = cam.CFrame.Position - at.Position
+		local side = if long then at.RightVector * (if at.RightVector:Dot(eye) < 0 then -1 else 1) else at.LookVector -- the hut shows its door
+		local mid = at * V3(0, tall * 0.22, if long then tall * 0.36 else 0)
+		film = { type = cam.CameraType, cf = cam.CFrame, t = 0, to = CFrame.lookAt(mid + side * tall * 1.05 + V3(0, tall * 1.35, 0), mid) }
+		cam.CameraType = Enum.CameraType.Scriptable
+		local mine = film
+		table.insert(fx, { t = 0, step = function(t: number)
+			if film ~= mine then
+				return false
+			end
+			local x = math.min(1, t / 0.7)
+			cam.CFrame = mine.cf:Lerp(mine.to, x * x * (3 - 2 * x))
+			return true
+		end })
+	end
+end
+local function lie(e: any)
+	fallen = e
+	local from, yaw = e.at, if e.m.Heavy then 0 else e.m.aim(Cfg, e.at, e.shown, e.m.High * S)
+	e.rest = from * CFrame.Angles(0, yaw, 0)
+	local start: number?, cue, landed = nil, 1, false
+	table.insert(fx, { t = 0, step = function(now: number)
+		local p = State:GetAttribute("Phase")
+		if Boss.Playing or p == "Ready" or p == "Count" or (not e.falling and now > 0.5) then -- not falling = he won
+			World.look(false)
+			e.m.lights(e, 1)
+			hide(e)
+			fallen = nil
+			return false
+		elseif e.falling then
+			start = start or now
+			local t, f = now - start :: number, e.m.Fall
+			if t < 5 then
+				local x = math.clamp((t - 0.1) / 1.2, 0, 1)
+				e.at = from * CFrame.Angles(0, yaw * x * x * (3 - 2 * x), 0)
+				e.m.fall(e, t)
+			end
+			while f.Cues[cue] and t >= f.Cues[cue][1] do
+				Art.sound(f.Cues[cue][2], f.Cues[cue][3], f.Cues[cue][4])
+				cue += 1
+			end
+			if not landed and t >= f.Down then
+				landed = true
+				for _, d in f.Marks do -- dust along the body
+					puff((e.at * CF(if e.m.Heavy then d * S else 0, 0.4, if e.m.Heavy then 0 else d * S)).Position, f.Dust, 14, 2.4)
+				end
+				ring(e.at.Position + V3(0, 0.3, 0), 1, 8, 0.45, f.Dust, 0.25)
+			end
+		end
+		return true
+	end })
+end
+local gap, lastAt, honkAt = 0.1, 0, 0
 function World.snap(b: buffer, shots: any)
 	local now, seen = os.clock(), {}
 	if now - lastAt < 0.4 then
@@ -162,19 +227,31 @@ function World.snap(b: buffer, shots: any)
 		local o = 5 + i * 7
 		local id, d, hp = buffer.readu16(b, o), buffer.readu16(b, o + 3) / 50, buffer.readu8(b, o + 5) / 255
 		local e = World.enemies[id]
+		if Cfg.KindOrder[buffer.readu8(b, o + 2)] == "Boss" and now - (World.FellAt or -9) < 2 then
+			continue -- an old picture: he is falling already
+		end
 		if not e then
 			e = enemy(Cfg.KindOrder[buffer.readu8(b, o + 2)])
 			e.shown, e.hp = d, 1
 			World.enemies[id] = e
-			if e.kind ~= "Boss" and d > 6 * S then -- out of the boss
+			if e.kind ~= "Boss" and d > 6 * S then -- out of the boss or a big sack: it hops onto the road
 				puff(Cfg.pointAt(d) + V3(0, 1, 0), e.def.Dust, 6)
+				e.out = 0
 			end
 		end
 		e.from, e.to, e.t0 = e.shown, d, now
 		if hp < e.hp then
 			e.hit = 0
 		end
-		e.hp, e.slowed = hp, buffer.readu8(b, o + 6) == 1
+		local how = buffer.readu8(b, o + 6)
+		if how == 2 and not e.dash and e.pos then -- hit for the first time: off it goes
+			puff(e.pos + V3(0, 0.8, 0), e.def.Dust, 5, 0.9)
+			if now - honkAt > 0.25 then
+				honkAt = now
+				Art.sound("honk", 0.22, 1.15 + math.random() * 0.25)
+			end
+		end
+		e.hp, e.slowed, e.dash = hp, how == 1, how == 2
 		seen[id] = true
 	end
 	for _, s in shots do
@@ -194,16 +271,8 @@ function World.snap(b: buffer, shots: any)
 					end
 				end
 			end
-			if e.kind == "Boss" and e.falling and e.at and not Boss.Playing then
-				table.insert(fx, { t = 0, step = function(t: number)
-					e.m.fall(e, t)
-					if t > 1.5 then
-						puff(e.at * V3(0, 1, if e.m.Heavy then 0 else 3), if e.m.Heavy then rgb(236, 244, 255) else rgb(200, 160, 255), 30, 2.6)
-						hide(e)
-						return false
-					end
-					return true
-				end })
+			if e.kind == "Boss" and e.at and not Boss.Playing then
+				lie(e)
 			else
 				hide(e)
 			end
@@ -257,7 +326,11 @@ local function stepEnemy(e: any, dt: number, now: number)
 	local s = sin(e.phase)
 	local knock = if e.hit < 0.16 then 1 - e.hit / 0.16 else 0
 	local lift = (math.abs(s) * 0.22 + (def.Hop or 0) * math.abs(sin(e.phase * 0.5))) * z
-	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(-4 + 16 * knock), 0, rad((def.Roll or 6) * s))
+	if e.out then
+		e.out += dt * (State:GetAttribute("Speed") or 1)
+		lift += 2.6 * math.max(0, sin(math.min(1, e.out / 0.38) * math.pi))
+	end
+	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(if e.dash then -26 else -4 + 16 * knock), 0, rad((def.Roll or 6) * s))
 	local arms = {} :: any
 	if def.Arms == "swing" then
 		arms = { ArmL = CFrame.Angles(rad(30 * s), 0, 0), ArmR = CFrame.Angles(rad(-30 * s), 0, 0) }
@@ -586,8 +659,21 @@ function World.hop()
 end
 function World.fall()
 	local e = World.boss()
+	World.FellAt = os.clock()
+	if e and e.at and not Boss.Playing then -- do not wait for the picture: it can come late or get lost
+		for id, q in World.enemies do
+			if q == e then
+				World.enemies[id] = nil
+			end
+		end
+		lie(e)
+	end
+	e = e or fallen
 	if e then
 		e.falling = true
+		if e.at then
+			puff(e.at.Position + V3(0, 0.55 * e.m.High * S, 0), WHITE, 22, 2.4)
+		end
 	end
 end
 function World.step(dt: number)

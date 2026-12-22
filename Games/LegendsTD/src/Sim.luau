@@ -5,7 +5,7 @@ Sim.__index = Sim
 function Sim.new(cfg: any, seed: number?): any
 	return setmetatable({ cfg = cfg, rng = if seed then Random.new(seed) else Random.new(), clock = 0, phase = "Count", ends = cfg.CountTime, wave = 0,
 		baseHP = cfg.BaseHP, players = {}, units = {}, nextUnit = 1, version = 0, enemies = {}, nextId = 1, queue = {}, at = 1, events = {}, shots = {},
-		boss = nil, bags = 0, powerAt = 0, result = "", earned = 0, most = 0 }, Sim) :: any
+		boss = nil, told = {}, bags = 0, powerAt = 0, result = "", earned = 0, most = 0 }, Sim) :: any
 end
 function Sim._fx(self: any, e: any)
 	table.insert(self.events, e)
@@ -66,6 +66,9 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 			return false, why
 		end
 		p.coins -= def.Cost
+		if self.phase == "Count" and not next(self.units) then
+			self.ends = math.max(self.ends, self.clock + cfg.CountFrom)
+		end
 		self.units[self.nextUnit] = { id = self.nextUnit, kind = b, level = 1, star = p.load[b], owner = id, spent = def.Cost, pos = pos, cool = 0.2, stun = 0 }
 		self.nextUnit += 1
 		self.version += 1
@@ -128,10 +131,29 @@ function Sim._finish(self: any, result: string)
 	self.result, self.phase, self.ends = result, "Result", 0
 	self.enemies, self.boss = {}, nil
 end
-local function hurt(self: any, e: any, dmg: number, slow: number?)
+-- seconds to show before the first wave: 3, 2, 1, else 0
+function Sim.countdown(self: any): number
+	local n = if self.phase == "Count" and next(self.units) then math.ceil(self.ends - self.clock) else 0
+	return if n <= self.cfg.CountFrom then math.max(0, n) else 0
+end
+function Sim._trick(self: any, kind: string) -- the first time in a match: a hint
+	if not self.told[kind] then
+		self.told[kind] = true
+		self:_fx({ t = "trick", kind = kind })
+	end
+end
+function Sim._hit(self: any, e: any, dmg: number, slow: number?)
 	e.hp -= dmg
 	if slow and slow >= (if e.slowTill > self.clock then e.slow else 0) then
 		e.slow, e.slowTill = if e.kind == "Boss" then slow * 0.4 else slow, self.clock + 1.6
+	end
+	local dash = self.cfg.Enemies[e.kind].Dash
+	if dash and not e.ran and e.hp > 0 then
+		e.ran = true
+		if e.slowTill <= self.clock then
+			e.dashTill = self.clock + dash.Time
+			self:_trick(e.kind)
+		end
 	end
 end
 function Sim._fire(self: any, u: any, dt: number)
@@ -157,12 +179,12 @@ function Sim._fire(self: any, u: any, dt: number)
 	local slow = def.Slow and def.Slow[lv]
 	table.insert(self.shots, { u.id, first.id })
 	if def.Kind == "one" then
-		hurt(self, first, dmg, slow)
+		self:_hit(first, dmg, slow)
 	else
 		local at, reach = if def.Kind == "around" then u.pos else first.pos, if def.Kind == "around" then r2 else def.Splash ^ 2
 		for _, e in self.enemies do
 			if (e.pos.X - at.X) ^ 2 + (e.pos.Z - at.Z) ^ 2 <= reach then
-				hurt(self, e, dmg, slow)
+				self:_hit(e, dmg, slow)
 			end
 		end
 	end
@@ -184,7 +206,7 @@ function Sim.step(self: any, dt: number)
 		self.at += 1
 	end
 	for _, e in self.enemies do
-		local go = cfg.Enemies[e.kind].Speed * (if e.slowTill > self.clock then 1 - e.slow else 1)
+		local go = cfg.Enemies[e.kind].Speed * (if e.slowTill > self.clock then 1 - e.slow elseif e.dashTill and e.dashTill > self.clock then cfg.Enemies[e.kind].Dash.Speed else 1)
 		if e.hop then -- the hut: crouch, then a long jump along the road
 			local t, hop = self.clock - e.hop, cfg.Hop
 			go = if t < hop.Crouch then 0 else hop.Far / hop.Air
@@ -227,13 +249,15 @@ function Sim.step(self: any, dt: number)
 			end
 		end
 	end
-	local keep, pay = {}, 0
+	local keep, pay, torn = {}, 0, {}
 	for _, e in self.enemies do
 		if e.hp <= 0 then
 			pay += cfg.Enemies[e.kind].Coins
 			if e.kind == "Boss" then
 				self.boss = nil
 				self:_fx({ t = "bossdown", d = e.dist })
+			elseif cfg.Enemies[e.kind].Burst then
+				table.insert(torn, e)
 			end
 		elseif e.dist >= cfg.PathLength then
 			self.baseHP = math.max(0, self.baseHP - cfg.Enemies[e.kind].Leak)
@@ -243,6 +267,15 @@ function Sim.step(self: any, dt: number)
 		end
 	end
 	self.enemies = keep
+	for _, e in torn do -- the big sack bursts: one hops ahead, one stays behind
+		local burst = cfg.Enemies[e.kind].Burst
+		for i = 1, burst[2] do
+			self:_spawn(burst[1], math.clamp(e.dist + (i * 2 - 1 - burst[2]) * 2 * cfg.Scale, 0, cfg.PathLength - 1))
+			local q = self.enemies[#self.enemies]
+			q.pos = cfg.pointAt(q.dist)
+		end
+		self:_trick(e.kind)
+	end
 	if pay > 0 then
 		self:_pay(pay)
 	end
@@ -258,7 +291,7 @@ function Sim.step(self: any, dt: number)
 		end
 	end
 end
--- f32 clock, u8 n, n x { u16 id, u8 kind, u16 dist*50, u8 hp, u8 slowed }
+-- f32 clock, u8 n, n x { u16 id, u8 kind, u16 dist*50, u8 hp, u8 1 = slowed, 2 = running }
 function Sim.snapshot(self: any): buffer
 	local n = math.min(#self.enemies, 120)
 	local b = buffer.create(5 + n * 7)
@@ -270,7 +303,7 @@ function Sim.snapshot(self: any): buffer
 		buffer.writeu8(b, o + 2, e.k)
 		buffer.writeu16(b, o + 3, math.clamp(e.dist * 50, 0, 65535))
 		buffer.writeu8(b, o + 5, math.clamp(math.ceil(e.hp / e.max * 255), 0, 255))
-		buffer.writeu8(b, o + 6, if e.slowTill > self.clock then 1 else 0)
+		buffer.writeu8(b, o + 6, if e.slowTill > self.clock then 1 elseif e.dashTill and e.dashTill > self.clock then 2 else 0)
 	end
 	return b
 end

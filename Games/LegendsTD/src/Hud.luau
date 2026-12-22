@@ -130,7 +130,56 @@ function Hud.hurt() -- an enemy got in: the bar jumps and flashes
 	Tween:Create(baseFill, TweenInfo.new(0.3), { BackgroundColor3 = rgb(240, 66, 74) }):Play()
 end
 local bossBack, bossFill = bar(48, rgb(166, 96, 255), 20)
-local bossName = text(bossBack, "", 14, { Size = UDim2.fromScale(1, 1) })
+local bossName = text(bossBack, "", 14, { Position = U2(9, 0), Size = UDim2.new(1, -9, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
+local bossHP = text(bossBack, "", 14, { Size = UDim2.new(1, -24, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
+-- what a hit took stays bright for a moment, then runs after the bar
+local bossLoss = new("Frame", bossBack, { BackgroundColor3 = rgb(255, 206, 246), BorderSizePixel = 0, Position = U2(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 1 })
+new("UICorner", bossLoss, { CornerRadius = UDim.new(0, 5) })
+local lossShown, lossWait, bossWas, marks = 1, 0, 1, {} :: any
+local function bossMarks() -- one mark for every power that waits on the bar
+	for _, m in marks do
+		m.line:Destroy()
+		m.gem:Destroy()
+	end
+	marks = {}
+	for i, share in Cfg.Bag.At do
+		local line = new("Frame", bossBack, { AnchorPoint = V2(0.5, 0), BackgroundColor3 = INK, BorderSizePixel = 0, Position = UDim2.new(share, 2 - 4 * share, 0, 2), Size = UDim2.new(0, 3, 1, -4), ZIndex = 3 })
+		local gem = new("Frame", bossBack, { AnchorPoint = V2(0.5, 0.5), BackgroundColor3 = GOLD, BorderSizePixel = 0, Position = UDim2.new(share, 2 - 4 * share, 1, 1), Size = U2(9, 9), Rotation = 45, ZIndex = 5 })
+		new("UIStroke", gem, { Color = INK, Thickness = 1.5 })
+		marks[i] = { line = line, gem = gem, share = share, scale = new("UIScale", gem, {}) }
+	end
+end
+local function comma(n: number): string
+	local s = tostring(math.ceil(n - 0.001))
+	return if #s > 3 then `{s:sub(1, -4)},{s:sub(-3)}` else s
+end
+local function stepBoss(dt: number, share: number)
+	if share < 0 then
+		lossShown, bossWas, lossWait = 1, 1, 0
+		return
+	end
+	bossHP.Text = comma(share * (State:GetAttribute("BossMax") or 0))
+	if share < bossWas - 0.002 then
+		lossWait = if lossShown - bossWas < 0.004 then 0.18 else lossWait
+	end
+	bossWas = share
+	lossWait -= dt
+	if lossWait <= 0 then
+		lossShown = math.max(share, lossShown - math.max(0.12, (lossShown - share) * 7) * dt)
+	end
+	bossLoss.Size = UDim2.new(math.clamp(lossShown, 0, 1), -4, 1, -4)
+	for _, m in marks do
+		local open = share <= m.share
+		if open ~= m.open then
+			m.open = open
+			m.gem.BackgroundColor3 = if open then rgb(120, 112, 140) else GOLD
+			if open then -- the power comes now
+				m.scale.Scale = 2.6
+				Tween:Create(m.scale, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			end
+		end
+	end
+end
 local bossIcon = icon(bossBack, "Silbon", 40, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(1, 2, 0.5, 0) })
 local speedBtn = button(root, BLUE, U2(64, 40), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 8), Visible = false }, function()
 	Act:FireServer("Speed")
@@ -474,13 +523,15 @@ end
 function Hud.finish(e: any)
 	stopPlacing()
 	World.select(nil)
-	task.wait(if e.win then 2.4 else 0.8)
+	World.look(e.win)
+	task.wait(if e.win then math.max(1.8, 3.4 - (os.clock() - (World.FellAt or 0))) else 0.8) -- first he falls
 	if phase() ~= "Result" then
 		return
 	end
 	local seen = false
 	if e.drop and e.new then -- the legend joins you: a scene of its own, only the first time
 		local gone = State:GetAttributeChangedSignal("Phase"):Once(Boss.skip)
+		World.look(false)
 		seen = Boss.play(nil, true)
 		gone:Disconnect()
 		if phase() ~= "Result" then -- a friend has already gone on
@@ -591,6 +642,7 @@ end
 function Hud.legend()
 	bossName.Text, title.Text, under.Text = Cfg.Title, Cfg.Title, Cfg.Home
 	Art.icon(bossIcon, Cfg.Legend)
+	bossMarks()
 end
 Hud.legend()
 
@@ -641,6 +693,7 @@ me:GetAttributeChangedSignal("Saves"):Connect(saveNote)
 saveNote()
 local wasPhase, at, shownCoins = "", 0, 0
 function Hud.step(dt: number)
+	stepBoss(dt, State:GetAttribute("Boss") or -1)
 	if placing then
 		if not touch() then
 			placeAt = World.ground(UIS:GetMouseLocation()) or placeAt
@@ -698,6 +751,7 @@ function Hud.step(dt: number)
 	end
 	if playing then
 		waveText.Text = if (State:GetAttribute("Wave") or 0) == 0 then "GET READY" else `WAVE {State:GetAttribute("Wave")}/{#Cfg.Waves}`
+		waveText.TextColor3 = if State:GetAttribute("Wave") == #Cfg.Waves then rgb(255, 92, 88) else WHITE
 		local hp, boss = State:GetAttribute("BaseHP") or 0, State:GetAttribute("Boss") or -1
 		baseFill.Size = UDim2.new(math.clamp(hp / Cfg.BaseHP, 0, 1), -4, 1, -4)
 		baseText.Text = `{hp}`

@@ -100,6 +100,8 @@ local function publish()
 	set(State, "Wave", if sim then sim.wave else 0)
 	set(State, "BaseHP", if sim then math.ceil(sim.baseHP) else Cfg.BaseHP)
 	set(State, "Boss", if sim and sim.boss then math.max(0, sim.boss.hp / sim.boss.max) else -1)
+	set(State, "BossMax", if sim and sim.boss then sim.boss.max else 0)
+	set(State, "Count", if sim then sim:countdown() else 0)
 	set(State, "Speed", speed)
 	set(State, "Result", if sim then sim.result else "")
 	set(State, "Phase", if sim then sim.phase else "Ready")
@@ -172,6 +174,14 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	if sim.phase == "Result" then
 		reward()
+		local last, picture = sim, sim:snapshot()
+		for i = 1, 3 do -- no more pictures come after this one, and one can get lost
+			task.delay(i * 0.2, function()
+				if sim == last then
+					Snap:FireAllClients(picture, {})
+				end
+			end)
+		end
 	end
 end)
 

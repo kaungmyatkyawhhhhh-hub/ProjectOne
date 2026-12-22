@@ -3,6 +3,8 @@
 local Rig = require(script.Parent:WaitForChild("Rig")) :: any
 local Cfg = require(script.Parent:WaitForChild("Config")) :: any
 local Hut = { High = 22, Stride = 1.53, Heavy = true }
+Hut.Fall = { Down = 2.05, Dust = Color3.fromRGB(240, 246, 255), Marks = { -7, 0, 7 },
+	Cues = { { 0, "stomp", 0.5, 1.3 }, { 0.1, "cluck", 0.6, 1.1 }, { 0.42, "creak", 0.5, 1 }, { 0.8, "stomp", 0.35, 1.5 }, { 1.1, "creak", 0.45, 0.8 }, { 2.05, "stomp", 1, 0.8 }, { 2.09, "snow", 0.6, 0.8 }, { 2.22, "door", 0.7, 1 } } }
 local V3, CF, rad, sin, cos = Vector3.new, CFrame.new, math.rad, math.sin, math.cos
 local HIP, KNEE, ANKLE, TOES, MID, NECK = V3(2.3, 9.4, 0), V3(2.7, 6.9, -2.1), V3(2.7, 4.3, 1.5), V3(2.7, 0, -0.1), V3(0, 9, 0), V3(0, 12.3, -4.6)
 local L1, L2 = math.sqrt(2.5 ^ 2 + 2.1 ^ 2), math.sqrt(2.6 ^ 2 + 3.6 ^ 2)
@@ -72,13 +74,33 @@ function Hut.walk(e: any, at: CFrame)
 			end
 		end
 		at *= CF(0, high * e.rig.s, 0)
+		e.high = high
+	else
+		e.high = 0
 	end
 	Hut.pose(e.rig, at, p)
 end
-function Hut.fall(e: any, t: number) -- the legs give way, the doors shut
-	local a = math.min(1, t / 0.7) ^ 2
-	local w = math.exp(-math.max(0, t - 0.7) * 5) * sin(math.max(0, t - 0.7) * 26)
-	Hut.pose(e.rig, e.at, { lift = -7.4 * a + 0.5 * math.abs(w), sway = 7 * a + 5 * w, bow = -6 * a, door = 1 - a, out = 1 - a, nod = -20 * a })
+function Hut.lights(e: any, on: number) -- the windows
+	local glow = e.rig.parts.Glow
+	e.lit = e.lit or glow.Color
+	glow.Color = Color3.fromRGB(70, 58, 62):Lerp(e.lit, on)
+end
+-- four beats: a jolt, it hops from leg to leg to stay up, it stops and she looks down at the knees, both legs fold
+function Hut.fall(e: any, t: number)
+	local down = Hut.Fall.Down
+	local hit, reel = math.exp(-t * 7), Rig.ease(t, 0.05, 0.3) * (1 - Rig.ease(t, 1, 1.35))
+	local w = sin(t * 8) * reel
+	local a = math.clamp((t - down + 0.2) / 0.2, 0, 1) ^ 2
+	local still = Rig.ease(t, 0.95, 1.35)
+	local after = math.max(0, t - down)
+	local wob = math.exp(-after * 5) * sin(after * 26)
+	local high = (e.high or 0) * math.max(0, 1 - (t / 0.25) ^ 2) -- beaten in the middle of a jump
+	Hut.pose(e.rig, e.at * CF(0, high * e.rig.s, 0), {
+		lift = -1.2 * hit - 1.5 * reel - 1.1 * still * (1 - a) - 7.4 * a + 0.5 * math.abs(wob), sway = 12 * w + 5 * still * (1 - a) + 7 * a + 5 * wob, bow = -12 * hit + 7 * still * (1 - a) - 6 * a,
+		footL = { 0, 1.9 * math.max(0, w), -14 * math.max(0, w) }, footR = { 0, 1.9 * math.max(0, -w), -14 * math.max(0, -w) },
+		look = 26 * w, tilt = 12 * w, lean = 14 * still * (1 - a), nod = -24 * hit + 30 * still * (1 - a) - 20 * a, out = 1 - Rig.ease(t, down - 0.1, down + 0.08), door = 1 - Rig.ease(t, down + 0.1, down + 0.2),
+	})
+	Hut.lights(e, if t < 1.35 then 1 elseif t < down then (if sin(t * 47) > -0.2 then 1 else 0.3) else 0)
 end
 function Hut.unit(r: any, at: CFrame, s: number, hit: number)
 	Hut.pose(r, at, { lift = -0.9 + 0.35 * s - 1.4 * hit, sway = 1.6 * s, bow = 2 + 12 * hit, nod = 3 * s + 22 * hit, look = 10 * s, lean = 16 * hit, tilt = 5 * s })

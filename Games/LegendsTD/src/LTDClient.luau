@@ -24,6 +24,7 @@ local function entrance()
 	end)
 end
 local on = {} :: any
+local told = false
 function on.wave(e)
 	Hud.banner(`WAVE {e.n}`, rgb(255, 238, 206))
 	Art.sound("wave", 0.35, 1.1225) -- G to A: the key of the music
@@ -39,9 +40,11 @@ function on.omen(e)
 	end
 	Hud.toast(Cfg.OmenWaves[e.n], rgb(214, 180, 255), 4)
 end
-function on.clear()
-	Art.sound("clear", 0.4, 1.1225)
-	Hud.toast(`Wave clear! +{Cfg.WaveBonus} coins`, rgb(150, 245, 160))
+function on.clear(e)
+	if e.n < #Cfg.Waves then -- the last one belongs to the boss
+		Art.sound("clear", 0.4, 1.1225)
+		Hud.toast(`Wave clear! +{Cfg.WaveBonus} coins`, rgb(150, 245, 160))
+	end
 end
 function on.leak()
 	Art.sound("leak", 0.5)
@@ -57,7 +60,6 @@ function on.whistle()
 	World.whistle()
 	Hud.toast("His whistle stops your units!", rgb(214, 180, 255))
 end
-local told = false
 function on.hop()
 	World.hop()
 	if not told then
@@ -65,6 +67,16 @@ function on.hop()
 		Hud.toast("The hut can jump! Put units further down the road.", rgb(170, 220, 255), 3.5)
 	end
 end
+function on.trick(e)
+	Hud.toast(Cfg.Enemies[e.kind].Say, rgb(255, 214, 130), 3.2)
+end
+State:GetAttributeChangedSignal("Count"):Connect(function() -- 3, 2, 1 before the first wave
+	local n = State:GetAttribute("Count") or 0
+	if n > 0 then
+		Hud.banner(tostring(n), rgb(255, 238, 206))
+		Art.sound("click", 0.8, 1.5)
+	end
+end)
 function on.bag()
 	Hud.toast(Cfg.Bag.Say, rgb(255, 196, 120))
 	Art.sound(if Cfg.Hop then "honk" else "creak", 0.6)

@@ -78,21 +78,23 @@ C.WaveBonus = 80
 C.StartCoins = 150
 C.BaseHP = 40
 C.CountTime = 6
+C.CountFrom = 3 -- the first unit starts at least this many seconds of countdown
 C.RestTime = 3
 
 -- LEGENDS. Enemies: the index in KindOrder is the byte in snapshots. Waves: { kind, count, gap, start second }.
+-- Burst = what climbs out when it is beaten. Dash = runs once after its first hit, not while slowed. Say = the hint, once a match.
 -- Whistle, Hop, Bag = OUR boss rules, not the old tales. Need = the legend you must beat first. BossScene = seconds the match waits for the entrance.
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
 	Silbon = {
-		Title = "EL SILBÓN", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón, but he got away.", Him = "him",
+		Title = "EL SILBÓN", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón! He won't join you yet.", Him = "him",
 		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
 		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, -- { x, z, radius } no unit here
 		KindOrder = { "Sack", "Hat", "Big", "Boss" },
 		Enemies = {
 			Sack = { HP = 26, Speed = 12, Coins = 4, Leak = 1 },
 			Hat = { HP = 18, Speed = 20, Coins = 4, Leak = 1 },
-			Big = { HP = 150, Speed = 8.5, Coins = 14, Leak = 4 },
+			Big = { HP = 150, Speed = 8.5, Coins = 14, Leak = 4, Burst = { "Sack", 2 }, Say = "Big sacks burst! Two small ones hop out." },
 			Boss = { HP = 2800, Speed = 4.6, Coins = 0, Leak = 99 },
 		},
 		HPGrowth = 1.2, WinGold = 60, BossScene = 7.6,
@@ -118,13 +120,13 @@ C.Legends = {
 		},
 	},
 	Yaga = {
-		Title = "BABA YAGA", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga, but she got away.", Him = "her", Need = "Silbon",
+		Title = "BABA YAGA", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga! She won't join you yet.", Him = "her", Need = "Silbon",
 		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
 		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } },
 		KindOrder = { "Broom", "Goose", "Mortar", "Boss" },
 		Enemies = {
 			Broom = { HP = 34, Speed = 12.5, Coins = 4, Leak = 1 },
-			Goose = { HP = 22, Speed = 22, Coins = 4, Leak = 1 },
+			Goose = { HP = 22, Speed = 22, Coins = 4, Leak = 1, Dash = { Time = 1, Speed = 1.8 }, Say = "Hit a goose and it runs! Slowed ones can't." },
 			Mortar = { HP = 210, Speed = 8.5, Coins = 15, Leak = 4 },
 			Boss = { HP = 4300, Speed = 5, Coins = 0, Leak = 99 },
 		},
