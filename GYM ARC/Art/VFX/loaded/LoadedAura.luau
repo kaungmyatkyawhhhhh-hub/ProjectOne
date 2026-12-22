@@ -32,7 +32,7 @@ LoadedAura.Looks = {
 }
 local IRON = C("#26221F")
 -- the switch: false = players keep the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
-LoadedAura.Live = false
+LoadedAura.Live = true
 LoadedAura.ArtReady = false
 local loading = false
 function LoadedAura.Use(look: any): boolean

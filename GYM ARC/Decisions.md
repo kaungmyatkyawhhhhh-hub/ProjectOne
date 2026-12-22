@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 22 Dec 2026 (v4651): the new Living Legend aura and roll reveal are on (vfx-lead)
+- **Decision:** Living Legend now wears one solid gold back plate with light pouring out of its rim, and its roll shows the player wearing it instead of a card. Perks, odds and prices are unchanged.
+- **Reason:** it beat the old one in a blind test (4 fresh Gemini chats, rule written first): worn 6.25 vs 5.0, roll 6.25 vs 3.5. The first version (v4624) had lost.
+- **Where:** `Shared.VFX.LoadedAura` (`Live = true`) and `Shared.VFX.LoadedReveal`. Set `Live = false` to get the old aura and card back.
+- **How checked (Play, no test flags, only the roll result forced):** a real roll puts it on, x5 shows one hero reveal then the five cards, the effect folder is empty afterwards, 0 errors on client and server, reads at graphics 1. Offline 40 of 40 checks, including ReducedMotion. Not checked: a real phone, ReducedMotion in Play, Doctor REVEAL.
+- **Don't:** roll this look out to a lower tier as strong as here (rarer = better-looking). Known weak spots: the dark roll build-up, and the x5 summary cards still show the old aura picture.
+
 ## 22 Dec 2026 (v4634, v4640): rounds 48-49, a new sculpt for every growth spurt, and the spurt freeze (body-limbs)
 - **Owner:** "every spurt visible" (standing rule), relayed defects: stages 9-15 look alike, waistband reads as a thick tube, stage 0 arms read as tubes, 2.8 s freeze at a spurt.
 - **Decision / built (v4640, `BodyStagesR15` = M49; assets 94974541955011 = stages 0-12, 101550496435653 = stages 13-25):**
