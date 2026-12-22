@@ -183,6 +183,15 @@ Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/
 
 - **Who rates (owner, 23 Dec 2026): Claude, unbiased. Not Gemini, not ChatGPT.** Look at large close-ups of every moment, old and new. List the faults of your own version first. Then have two fresh Claude raters judge the same pictures under neutral names, in opposite orders, without saying which is new.
 
+## 4f. Two-element aura lessons (GYM ARC Elemental, 23 Dec 2026: worn 7.15 vs 5.25, roll 6.3 vs 3.8)
+- **Give the aura its own object.** Raters called the old glow + ribbons "generic fire"; a real mesh silhouette that shows the name (half lava rock, half ice) won at every distance and on graphics 1.
+- **Check left and right from the back AND the front in the world.** A Beam's picture can land mirrored or a quarter turned against the mesh; a symmetric look hides that, a two-sided one doesn't. Roblox also turned the imported model half round: turn it in the export.
+- **PreloadAsync lies after a failure.** Once a picture failed it answers Failure for the rest of the visit, even when the picture has arrived. Judge pictures with a tiny ImageLabel's `IsLoaded`; retry meshes with PreloadAsync.
+- **Never play a big scene half downloaded.** Start the downloads when the roll window opens, wait a few seconds behind the story line, then fall back to the simple card. Test it by forcing "not here".
+- **Rate each version with its own raters** (two fresh ones per version, one version each): no order bias, and the pairs agreed within 0.3. Record again if one version's pictures didn't load.
+- Fire light over a bright gym blows out to cream: keep Beam Brightness near 1.1.
+- **Photos of a worn aura:** keep the camera on a clear side and turn the character. Gym props have CanQuery off, so spatial queries miss them.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.

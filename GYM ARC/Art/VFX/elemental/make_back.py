@@ -132,8 +132,12 @@ def finish(n,bs):
     k="basalt" if n.startswith("Basalt") else "molten" if n.startswith("Molten") else "ice" if n.startswith("Ice") else "core" if n.startswith("Core") or n=="SteelLit" else "steel"
     me.materials.append(M[k]); print("TRIS",n,len(me.polygons),"open edges",op); return o
 OBJ={n:finish(n,b) for n,b in G.items()}
+# Roblox turns the import half round: export it turned, so fire ends up on -X there too
+for o in OBJ.values(): o.data.transform(Matrix.Rotation(math.pi,4,"Z"))
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(D,"elemental_back.glb"),export_format="GLB",use_selection=True,export_vertex_color="ACTIVE",export_all_vertex_colors=True)
+for o in OBJ.values(): o.data.transform(Matrix.Rotation(math.pi,4,"Z"))
+bpy.context.view_layer.update()
 import json; json.dump({n:[[round(v,4) for v in ((Vector(o.bound_box[0])+Vector(o.bound_box[6]))/2)],[round(v,4) for v in o.dimensions]] for n,o in OBJ.items()},open(os.path.join(D,"parts.json"),"w"),indent=1)
 # ---- preview: clothed dummy, plate-only and body-only layers
 body=[]
@@ -160,4 +164,5 @@ def shot(n,az,plate=True,bod=True):
     for o in body: o.hide_render=not bod
     a=R(az); p=Vector((20*math.sin(a),-20*math.cos(a),2.2 if az%180 else 0)); t=Vector((0,-.3,.2)); cam.location=p+t
     cam.rotation_euler=(-p).to_track_quat("-Z","Y").to_euler(); s.render.filepath=os.path.join(D,f"prev_{n}.png"); bpy.ops.render.render(write_still=True)
+if "--export" in __import__("sys").argv: raise SystemExit
 shot("front",0); shot("three",35); shot("back",180); shot("plate",0,True,False); shot("body",0,False,True); shot("side",90)

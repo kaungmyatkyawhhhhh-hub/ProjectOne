@@ -89,7 +89,7 @@ do
 	h:SetLOD(1) check("LOD 1: no particles, meshes stay", h._chip.Rate == 0 and parts().PlateGold.Transparency == 0, h._chip.Rate)
 	check("light: 7 sheets for you", #h._beams == 7, #h._beams)
 	local g = Aura.Build(char, "living_legend", { others = true }) check("light: 6 sheets for others", #g._beams == 6, #g._beams) g:Destroy()
-	frame(1 / 60) local none = true for _, b in h._beams do none = none and b.LocalTransparencyModifier == 1 end check("light: hidden until its art has loaded (no white squares)", none, none) Aura.ArtReady = true
+	frame(1 / 60) local none = true for _, b in h._beams do none = none and b.LocalTransparencyModifier == 1 end check("light: hidden until its art has loaded (no white squares)", none, none) Aura.ArtReady.living_legend = true
 	frame(1 / 60) local on = true for _, b in h._beams do on = on and b.Enabled and b.LocalTransparencyModifier < 0.96 end check("light: every sheet shows at rest", on, h._beams[4].LocalTransparencyModifier)
 	h:SetLOD(2) check("LOD 2: meshes and light off", parts().PlateGold.Transparency == 1 and not h._light.Enabled, parts().PlateGold.Transparency)
 	h:SetLOD(0)
@@ -153,7 +153,7 @@ do -- the cover: everything is drawn behind black until go() is true, then the r
 	h.Destroy() check("cover: cleans up", #parent:GetDescendants() + #root:GetDescendants() == 0 and #steps == 0, #steps)
 end
 do -- ELEMENTAL: two elements, same machine
-	check("elemental is off, the legend is on", not Aura.Use("elemental") and Aura.Use("living_legend"), Aura.Looks.elemental.live)
+	check("elemental and the legend are on", Aura.Use("elemental") and Aura.Use("living_legend"), Aura.Looks.elemental.live)
 	local h = Aura.Build(char, "elemental", {}) frame(1 / 60)
 	check("elemental: 10 meshes, 7 sheets", #h._rig.pieces == 10 and #h._beams == 7, #h._rig.pieces .. " / " .. #h._beams)
 	check("elemental: fire falls left, ice right", h._beams[1].Texture == Aura.Looks.elemental.falls[1] and h._beams[2].Texture == Aura.Looks.elemental.falls[2], h._beams[1].Texture)

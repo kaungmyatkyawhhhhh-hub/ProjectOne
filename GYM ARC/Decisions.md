@@ -13,6 +13,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Doctor FirstView FAIL 2 of 2, then PASS for new and returning players; zoom limits 0.5-128 after two quick holds.
 - **Don't:** set the camera's zoom limits from another script. Set the player attribute `ViewZoom`; HeightCameraClient does the rest.
 
+## 23 Dec 2026 (v4683): Elemental aura redone (vfx-lead)
+- **New look:** half cracked basalt with molten gaps, half ice, on a broken weight plate; fire and frost light, falls and floor on matching sides. Same scene as Living Legend for the roll. New card picture 76565560243201.
+- **Test, rule written first:** four fresh Claude raters, each saw one version. Worn 7.15 vs 5.25, roll 6.3 vs 3.8. Notes in `Art/VFX/elemental/compare/setup.md`. Fire glow and build-up light were tuned after the rating and not re-rated.
+- **Bug fixed (Living Legend too):** after one failed download, PreloadAsync kept answering Failure, so an aura's light stayed dark for the whole visit. ImageLabel.IsLoaded is the judge now.
+- **Roll:** the big scenes download when the AURA ROLL window opens; if one still isn't here 3 s after the story line, the names and card play instead of an empty scene.
+- Next: Forged and Gemstone (Legendary).
+
 ## 23 Dec 2026 (v4671): Living Legend roll repaired, x5 cards fixed, Claude rates VFX (vfx-lead)
 - **Owner:** "dont let gemini rate it. u have to rate it unbiasedly." So VFX gets no Gemini or ChatGPT scores any more.
 - The rebuilt, brighter build-up tied with the old one (two blind Claude raters, opposite orders, each preferred the second). The old one stays.

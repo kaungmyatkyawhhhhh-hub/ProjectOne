@@ -31,13 +31,13 @@ LoadedAura.Looks = {
 	},
 	-- (23 Dec) half cracked basalt, half ice (vault Art/VFX/elemental). falls = left, right; a lit part's 4th value = its three build-up colours
 	elemental = {
-		live = false, mesh = "elemental", light = C("#FFD2B0"), chip = { C("#FFE0B0"), C("#FF7A2E") },
-		corona = { "rbxassetid://105022238227439", "rbxassetid://109253080879901" }, falls = { "rbxassetid://128409772171352", "rbxassetid://127491416628606" }, pool = "rbxassetid://114794290861531", room = { C("#5E5A58"), C("#B4AEA8") },
+		live = true, mesh = "elemental", bright = 1.1, light = C("#FFD2B0"), chip = { C("#FFE0B0"), C("#FF7A2E") },
+		corona = { "rbxassetid://105022238227439", "rbxassetid://109253080879901" }, falls = { "rbxassetid://128409772171352", "rbxassetid://127491416628606" }, pool = "rbxassetid://114794290861531", room = { C("#8A8480"), C("#DCD6D0") },
 		parts = {
 			BasaltRing = { "plate", Enum.Material.SmoothPlastic, C("#6A6664") },
 			BasaltWing = { "wreath", Enum.Material.SmoothPlastic, C("#6A6664") },
-			MoltenRing = { "plate", Enum.Material.Neon, C("#FF5A14"), { C("#3A0E04"), C("#8A2404"), C("#C83C08") } },
-			MoltenWing = { "wreath", Enum.Material.Neon, C("#FF5A14"), { C("#3A0E04"), C("#8A2404"), C("#C83C08") } },
+			MoltenRing = { "plate", Enum.Material.Neon, C("#FF7A1C"), { C("#3A1404"), C("#8A3406"), C("#C2500E") } },
+			MoltenWing = { "wreath", Enum.Material.Neon, C("#FF7A1C"), { C("#3A1404"), C("#8A3406"), C("#C2500E") } },
 			IceRing = { "plate", Enum.Material.SmoothPlastic, C("#BFE6FA") },
 			IceWing = { "wreath", Enum.Material.SmoothPlastic, C("#BFE6FA") },
 			CoreRing = { "plate", Enum.Material.Neon, C("#BDEFFF"), { C("#04122E"), C("#0A3C8A"), C("#2A86D8") } },
@@ -51,32 +51,53 @@ local IRON = C("#26221F")
 local function art(d) -- every light picture of a look
 	return { d.corona[1], d.corona[2], if d.falls then d.falls[1] else d.fall, if d.falls then d.falls[2] else d.fall, d.pool }
 end
-LoadedAura.ArtReady = false
-local loading = false
+LoadedAura.ArtReady = {} -- [look] = true once its light pictures are here
+LoadedAura.Here = {} -- [look] = true once everything is downloaded (the roll plays the card scene until then)
+local loading = {}
 function LoadedAura.Use(look: any): boolean
 	if LoadedAura.Looks[look] == nil then return false end
 	-- the switch: live = false keeps the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
 	local on = LoadedAura.Looks[look].live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
-	if on and not loading then -- the art is ready before the first roll or burst needs it
-		loading = true
+	if on and not loading[look] then -- the art is ready before the first roll or burst needs it
+		loading[look] = true
 		task.spawn(function()
+			-- PreloadAsync answers "Failure" for the rest of the visit once a picture has failed, even after it has arrived (seen in Play, 23 Dec).
+			-- An ImageLabel keeps trying by itself, so tiny labels are the judge of the pictures.
+			local gui = Instance.new("ScreenGui")
+			gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "LoadedArt", false, -10
 			local list = { CHIP, CHALK }
-			for _, d in LoadedAura.Looks do for _, id in art(d) do table.insert(list, id) end end
-			-- (a Beam whose picture isn't here yet draws a solid white square: no light until it is)
-			for try = 1, 6 do
-				local failed = 0
-				local ok = pcall(function()
-					game:GetService("ContentProvider"):PreloadAsync(list :: any, function(_, status)
-						if status ~= Enum.AssetFetchStatus.Success then failed += 1 end
-					end)
-				end)
-				if ok and failed == 0 then
-					LoadedAura.WarmUp()
-					LoadedAura.ArtReady = true
-					break
-				end
-				task.wait(try * 2)
+			for _, id in art(LoadedAura.Looks[look]) do table.insert(list, id) end
+			for i, id in list do
+				local l = Instance.new("ImageLabel")
+				l.BackgroundTransparency, l.ImageTransparency, l.Image = 1, 0.98, id
+				l.Size, l.Position = UDim2.fromOffset(2, 2), UDim2.fromOffset(i * 3, 0)
+				l.Parent = gui
 			end
+			gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+			local function pictures(): boolean
+				for _, l in gui:GetChildren() do if not l.IsLoaded then return false end end
+				return true
+			end
+			task.spawn(function()
+				local meshes = MESHES[LoadedAura.Looks[look].mesh]:GetChildren()
+				while true do
+					local failed = 0
+					local ok = pcall(function()
+						game:GetService("ContentProvider"):PreloadAsync(meshes, function(_, status)
+							if status ~= Enum.AssetFetchStatus.Success then failed += 1 end
+						end)
+					end)
+					if ok and failed == 0 then break end
+					task.wait(2)
+				end
+				while not LoadedAura.ArtReady[look] and not pictures() do task.wait(0.1) end
+				LoadedAura.Here[look] = true
+			end)
+			-- (a Beam whose picture isn't here yet draws a solid white square: no light until it is)
+			while not pictures() do task.wait(0.1) end
+			LoadedAura.WarmUp(look)
+			LoadedAura.ArtReady[look] = true
+			gui:Destroy()
 		end)
 	end
 	return on
@@ -156,19 +177,20 @@ local function sheet(a: BasePart, b: BasePart, texture: string, props)
 end
 local UPRIGHT = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, -1, 0), Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)) -- X down, Y right
 local FLAT = CFrame.fromMatrix(Vector3.zero, Vector3.new(1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, -1, 0)) -- lying on the floor
+-- a picture's left half lands on the attachments' +Y: a look with two different sides needs its sheets turned to match the back piece
+local UPRIGHT2 = UPRIGHT * CFrame.Angles(math.pi, 0, 0)
+local FLAT2 = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, 0, 1), Vector3.new(-1, 0, 0), Vector3.new(0, -1, 0))
 
 -- a Beam only fetches its picture once it is really drawn (downloading it isn't enough: seen in Play, 2 s of white):
 -- draw all of them for a moment, a hair wide and all but clear, right in front of the camera
-function LoadedAura.WarmUp()
+function LoadedAura.WarmUp(look: string)
 	local part = Instance.new("Part")
 	part.Name, part.Size, part.Transparency = "LoadedWarm", Vector3.new(0.05, 0.05, 0.05), 1
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	for _, d in LoadedAura.Looks do
-		for _, id in art(d) do
-			local q = sheet(part, part, id, { Width0 = 0.03, Width1 = 0.03 })
-			q.a0.CFrame, q.a1.CFrame = CFrame.new(-0.015, 0, 0), CFrame.new(0.015, 0, 0)
-			q.beam.LocalTransparencyModifier = 0.97
-		end
+	for _, id in art(LoadedAura.Looks[look]) do
+		local q = sheet(part, part, id, { Width0 = 0.03, Width1 = 0.03 })
+		q.a0.CFrame, q.a1.CFrame = CFrame.new(-0.015, 0, 0), CFrame.new(0.015, 0, 0)
+		q.beam.LocalTransparencyModifier = 0.97
 	end
 	part.Parent = workspace
 	local conn = RunService.RenderStepped:Connect(function()
@@ -235,6 +257,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		{ q = sheet(torso, torso, def.corona[1]), z = 0.26, gain = 0.10, amp = 0.05, hz = 0.43, turn = 1 },
 	}
 	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.04, gain = 0.80, amp = 0.22, hz = 0.31, turn = -1 }) end
+	for _, l in sheets do l.q.beam.Brightness = def.bright or 1.5 end
 	local falls = {}
 	for i, side in { -1, 1 } do
 		local f = sheet(torso, pad, art(def)[2 + i], { TextureMode = Enum.TextureMode.Wrap, TextureLength = 4 * s, TextureSpeed = 0.55, Segments = 4,
@@ -244,7 +267,8 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		table.insert(falls, f)
 	end
 	local pool = sheet(pad, pad, def.pool, { Width0 = 6.6 * s, Width1 = 6.6 * s })
-	pool.a0.CFrame, pool.a1.CFrame = CFrame.new(-3.3 * s, 0, 0) * FLAT, CFrame.new(3.3 * s, 0, 0) * FLAT
+	local flat, upright = if def.falls then FLAT2 else FLAT, if def.falls then UPRIGHT2 else UPRIGHT
+	pool.a0.CFrame, pool.a1.CFrame = flat * CFrame.new(-3.3 * s, 0, 0), flat * CFrame.new(3.3 * s, 0, 0)
 	self._beams = { falls[1].beam, falls[2].beam, pool.beam }
 	for _, l in sheets do table.insert(self._beams, l.q.beam) end
 	for _, b in self._beams do own(b.Attachment0) own(b.Attachment1) end
@@ -304,11 +328,11 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		self._chip.LocalTransparencyModifier, self._chalk.LocalTransparencyModifier = hide, hide
 		light.Enabled = hide < 1
 		rig.place(base, open, swing)
-		local shown = if LoadedAura.ArtReady then 1 - hide else 0
+		local shown = if LoadedAura.ArtReady[look] then 1 - hide else 0
 		for _, l in sheets do
 			local wave = if still then 0 else math.sin(clock * l.hz * math.pi * 2)
 			local k = 5 * K * (1 + 0.035 * wave * l.turn - 0.32 * suck + 0.42 * kick * kick)
-			local at = base * CFrame.new(0, 0, l.z * K) * CFrame.Angles(0, 0, swing * 0.5 * l.turn) * UPRIGHT
+			local at = base * CFrame.new(0, 0, l.z * K) * CFrame.Angles(0, 0, swing * 0.5 * l.turn) * upright
 			l.q.a0.CFrame, l.q.a1.CFrame = at * CFrame.new(-k, 0, 0), at * CFrame.new(k, 0, 0)
 			local b = l.q.beam
 			b.Width0, b.Width1 = 2 * k, 2 * k

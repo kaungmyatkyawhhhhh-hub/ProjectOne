@@ -93,3 +93,5 @@ Files: `GYM ARC/Art/VFX/loaded/` (sources, renders, `ids.md`). Shared ids go in 
 
 ## 7. How we decide
 Hero first: **Living Legend** aura and its roll reveal. Old against new, blind, same camera and light, frame strips, order hidden. New wins: roll it out tier by tier. New loses: change the premise, don't polish. An old effect that beats its replacement stays.
+
+- **23 Dec (v4683):** Elemental = half basalt, half ice back piece (LoadedAura look `elemental`). Two-sided looks use `falls = {left, right}`, per-part heat colours and turned light sheets. Both Mythics are done; next Forged, Gemstone.

@@ -16,7 +16,9 @@ Sources: make_sprites.py, make_arc.py (Blender headless). Tests: `lune run test_
 ## Elemental (23 Dec 2026), sources in ../elemental
 | Asset | Id |
 |---|---|
-| elemental back piece (Model, 10 parts, 4,022 triangles) | 89204110424243 |
+| elemental back piece, in use (Model, 10 parts, 4,114 triangles) | 84436582094906 |
+| elemental back piece, mirrored, unused | 89204110424243 |
+| card picture | 76565560243201 |
 | light A, light B | 105022238227439, 109253080879901 |
 | fall fire, fall ice | 128409772171352, 127491416628606 |
 | floor | 114794290861531 |
