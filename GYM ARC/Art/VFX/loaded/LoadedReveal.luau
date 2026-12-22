@@ -71,7 +71,14 @@ function LoadedReveal.Play(o)
 		s = math.max(neck.Y / 4, 0.5)
 		copy.Parent = world
 	end
-	local rig = LoadedAura.Rig(o.look, 0.95 * s)
+	local rig = LoadedAura.Rig(o.look, 0.84 * s)
+	-- (Metal has no room to reflect in here and goes brown: plain, brighter gold instead)
+	for _, p in rig.pieces do
+		if not p.lit then
+			p.part.Material = Enum.Material.SmoothPlastic
+			if p.color.R > 0.6 then p.color = p.color:Lerp(Color3.fromHex("#FFD56A"), 0.6) end
+		end
+	end
 	rig.model.Parent = world
 	local back = CFrame.new(0, neck.Y + 0.1 * s, -1.0 * s)
 
@@ -119,7 +126,7 @@ function LoadedReveal.Play(o)
 		t += dt * LoadedReveal.TimeScale
 		if t >= HIT and not struck then
 			struck = true
-			view.Ambient, view.LightColor = Color3.fromHex("#B9AFA0"), Color3.fromHex("#FFF1DC")
+			view.Ambient, view.LightColor = Color3.fromHex("#CFC6B8"), Color3.fromHex("#FFF6E6")
 			rig.dress(1)
 			o.sound("hit")
 			if not calm then o.flash() end
@@ -135,8 +142,8 @@ function LoadedReveal.Play(o)
 		end
 		if not struck then
 			local k = clunks / 3
-			view.Ambient = Color3.fromHex("#0A0908"):Lerp(Color3.fromHex("#2B2520"), k)
-			view.LightColor = Color3.fromHex("#171310"):Lerp(Color3.fromHex("#4A3A28"), k)
+			view.Ambient = Color3.fromHex("#1E1B19"):Lerp(Color3.fromHex("#5A4E42"), k)
+			view.LightColor = Color3.fromHex("#4A3E32"):Lerp(Color3.fromHex("#B08A58"), k)
 			rig.dress(0)
 		end
 		-- the wreath waits out of sight, hangs wide for a breath, then slams shut

@@ -18,9 +18,9 @@ end
 patch(RS.Shared.VFX.AuraVFX, {
 	{ "function AuraVFX.Build(character, auraName, opts)\n", [=[function AuraVFX.Build(character, auraName, opts)
 	-- (22 Dec, "LOADED") a look with its own 3D back piece is built by LoadedAura (same handle API)
-	if not (opts and opts.classic) then
+	do
 		local okL, Loaded = pcall(function() return require(script.Parent:FindFirstChild("LoadedAura") :: any) end)
-		if okL and Loaded.Looks[auraName] then
+		if okL and Loaded.Use(auraName) then
 			local okB, handle = pcall(Loaded.Build, character, auraName, opts)
 			if okB and handle then return handle end
 			if not okB then warn("[AuraVFX] LoadedAura: " .. tostring(handle)) end
@@ -38,7 +38,7 @@ end
 	{ "	-- land\n	local aura = Auras.ById[best.id]\n", [=[	-- (22 Dec, "LOADED") a look with its own back piece: no card, the scene is you putting it on
 	local top = Auras.ById[best.id]
 	local okL, Loaded = pcall(function() return require(Shared.VFX:FindFirstChild("LoadedAura") :: any) end)
-	if okL and top.look and Loaded.Looks[top.look] then
+	if okL and Loaded.Use(top.look) then
 		roller.Text = ""
 		skipRoller = false
 		tween(scrim, 0.15, { BackgroundTransparency = 0 })

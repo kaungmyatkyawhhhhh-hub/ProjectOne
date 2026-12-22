@@ -56,12 +56,15 @@ def mantle(t):
     return f
 # TONGUE: one flame licking up, breaking off and shrinking to a point (it leaves by shrinking, not fading)
 def tongue(t):
-    grow=min(1,.45+t*1.9); h=.86*grow; base=max(0,(t-.45)/.55)**1.4*.62
-    s=(v-.04-base*.9)/max(h-base*.75,.05); w=.46*(1-max(0,t-.4)*1.35)
+    # a real teardrop: pointed root, fat belly a third of the way up, one curled tip; then the root lets go of the floor
+    grow=min(1,.42+t*2.2); h=.90*grow; base=.03+max(0,(t-.40)/.60)**1.3*.60
+    s=(v-base)/max(h-base+.02,.05); w=.40*(1-max(0,t-.45)*1.45)
     if w<=.02: return np.full((C,C),-1.)
-    ss=np.clip(s,0,1); x=(u-(.26*ss**2.2*np.sin(2.2+t*3.5)+.05*np.sin(5*ss-7*t)*ss))/w
-    f=np.where((s>0)&(s<1),np.sqrt(np.clip(np.sin(np.pi*ss**.60),0,None))*(1-.3*ss)-np.abs(x),-1)
-    return f+(noise(G1,u*.35,v*.6-t*.8)-.5)*.30*np.clip(ss*2,0,1)*(f>-.5)
+    ss=np.clip(s,0,1); x=(u-(.30*ss**2.4*np.sin(2.0+t*3.2)+.07*np.sin(5*ss-7*t)*ss))/w
+    f=np.where((s>0)&(s<1),np.clip(np.sin(np.pi*ss**.70),0,None)**.85*(1-.25*ss)-np.abs(x),-1)
+    return f+(noise(G1,u*.35,v*.6-t*.8)-.5)*.26*np.clip(ss*2,0,1)*(f>-.5)
+def rooted(a,t):   # the lowest part melts into the floor instead of ending in a flat cut
+    base=.03+max(0,(t-.40)/.60)**1.3*.60; a[...,3]*=np.clip((v-base)/.24,0,1)**.8; return a
 # CHALK: uneven lobes that swell, then thin out into separate bits
 LB=[(2*np.pi*i/10+rng.uniform(-.25,.25),rng.uniform(.10,.46) if i%3 else .08,rng.uniform(.17,.33)) for i in range(10)]
 def chalk(t):
@@ -74,7 +77,7 @@ def chalk(t):
 if __name__=="__main__":
     for n,p in PAL.items():
         sheet([down(heat(mantle(i/N),p,np.clip(1.15-v*.75,.3,1))) for i in range(N)],f"{n}_mantle.png")
-        sheet([down(heat(tongue(i/N),p,np.clip(1.25-v*.6,.4,1))) for i in range(N)],f"{n}_tongue.png")
+        sheet([down(rooted(heat(tongue(i/N),p,np.clip(1.25-v*.6,.4,1)),i/N)) for i in range(N)],f"{n}_tongue.png")
     ch=dict(core="#FFFFFF",body="#EFE9DF",mid="#CFC6B8",edge="#8E8477")
     sheet([down(cel(chalk(i/N),ch)) for i in range(N)],"chalk.png")
     # CHIP: knurl diamond, 2:1, split in a light and a dark facet (white: tinted in game)

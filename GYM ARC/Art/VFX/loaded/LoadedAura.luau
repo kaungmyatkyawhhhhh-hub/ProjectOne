@@ -18,17 +18,23 @@ LoadedAura.__index = LoadedAura
 -- each mesh: group (plate | wreath), material, colour. tongue = flame flipbook with its colours baked in.
 LoadedAura.Looks = {
 	living_legend = {
-		mesh = "legend", tongue = "rbxassetid://105606584693808", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		mesh = "legend", tongue = "rbxassetid://136887325094468", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
 		parts = {
-			PlateGold = { "plate", Enum.Material.Metal, C("#F2B23A") },
+			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
 			PlateDark = { "plate", Enum.Material.Metal, C("#1E1A16") },
 			PlateLit = { "plate", Enum.Material.Neon, C("#FFE2A0") },
-			WreathGold = { "wreath", Enum.Material.Metal, C("#FFC552") },
+			WreathGold = { "wreath", Enum.Material.Metal, C("#D79A35") },
 			WreathStem = { "wreath", Enum.Material.Metal, C("#5A3A12") },
 		},
 	},
 }
 local IRON = C("#26221F")
+-- the switch: false = players keep the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
+LoadedAura.Live = false
+function LoadedAura.Use(look: any): boolean
+	if LoadedAura.Looks[look] == nil then return false end
+	return LoadedAura.Live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
+end
 
 local function calm(): boolean
 	local ok, Theme = pcall(require, Shared.UI.Theme)
@@ -118,7 +124,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	local folder = workspace:FindFirstChild("AuraLocal")
 	if not folder then folder = Instance.new("Folder") folder.Name = "AuraLocal" folder.Parent = workspace end
 
-	local rig = LoadedAura.Rig(look, 0.92 * s)
+	local rig = LoadedAura.Rig(look, 0.76 * s)
 	own(rig.model)
 	rig.weld(torso)
 	self._rig = rig
@@ -128,7 +134,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	pad.Name, pad.Transparency, pad.Size = "LoadedPad", 1, Vector3.new(3.4 * s, 0.1, 2.4 * s)
 	pad.CanCollide, pad.CanQuery, pad.CanTouch, pad.Massless, pad.CastShadow = false, false, false, true, false
 	local w = Instance.new("Weld")
-	w.Part0, w.Part1, w.C0 = root, pad, CFrame.new(0, floorY + 0.08, 0.25 * s)
+	w.Part0, w.Part1, w.C0 = root, pad, CFrame.new(0, floorY + 0.88 * s, 0.25 * s) -- (up by half a flame: a sprite's lower half sank under the floor and looked cut flat)
 	w.Parent = pad
 	local share = if UserInputService.TouchEnabled then 0.5 else 1
 	local okLow, LowEnd = pcall(require, Shared.LowEnd)
@@ -140,7 +146,7 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	self._tongue = emitter(pad, {
 		Name = "Tongue", Texture = def.tongue, FlipbookLayout = GRID, FlipbookMode = ONCE, LightEmission = 0.15, Brightness = 1.15,
 		Shape = BOX, ShapeStyle = SURF, Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
-		Size = NS({ { 0, 1.3 * s, 0.35 * s }, { 1, 1.7 * s, 0.45 * s } }), Transparency = NS({ { 0, 0.05 }, { 1, 0.05 } }),
+		Size = NS({ { 0, 0.8 * s, 0.12 * s }, { 1, 0.85 * s, 0.12 * s } }), Transparency = NS({ { 0, 0.05 }, { 1, 0.05 } }),
 		Lifetime = NumberRange.new(0.75, 1.05), Speed = NumberRange.new(0.5 * s, 0.9 * s), EmissionDirection = Enum.NormalId.Top,
 		SpreadAngle = Vector2.new(4, 4), LockedToPart = false,
 	})
@@ -190,7 +196,8 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		-- lying on a bench or tipped over: the back piece would cut through the floor, so it folds away
 		local up = torso.CFrame.UpVector.Y
 		lying = math.clamp(lying + (if up < 0.55 then dt else -dt) * 6, 0, 1)
-		rig.fade(lying)
+		-- (also gone whenever your body is: first person, the title screen, cutscenes)
+		rig.fade(math.max(lying, torso.LocalTransparencyModifier))
 		rig.place(base, open, swing)
 	end))
 

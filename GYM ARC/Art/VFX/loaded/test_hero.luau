@@ -88,6 +88,8 @@ do
 	torso.CFrame = was * CF.Angles(-math.pi / 2, 0, 0) for _ = 1, 30 do frame(1 / 60) end
 	check("lying down: the back piece is hidden", parts().PlateGold.LocalTransparencyModifier == 1, parts().PlateGold.LocalTransparencyModifier)
 	torso.CFrame = was for _ = 1, 30 do frame(1 / 60) end check("standing up: it is back", parts().PlateGold.LocalTransparencyModifier == 0, parts().PlateGold.LocalTransparencyModifier)
+	torso.LocalTransparencyModifier = 1 frame(1 / 60) check("body hidden (first person, title screen): the back piece hides too", parts().PlateGold.LocalTransparencyModifier == 1, parts().PlateGold.LocalTransparencyModifier)
+	torso.LocalTransparencyModifier = 0 frame(1 / 60) check("body shown again: it is back", parts().PlateGold.LocalTransparencyModifier == 0, parts().PlateGold.LocalTransparencyModifier)
 	calm = true h:SetPower(1) h:Burst() emitted = {} local a = nil local moved = 0
 	for _ = 1, 300 do frame(1 / 60) local c = parts().PlateGold:FindFirstChildOfClass("Weld").C0 if a and (c.Position - a.Position).Magnitude > 1e-4 then moved += 1 end a = c end
 	check("ReducedMotion: still, no particles, no burst", moved == 0 and h._tongue.Rate == 0 and next(emitted) == nil, moved)
