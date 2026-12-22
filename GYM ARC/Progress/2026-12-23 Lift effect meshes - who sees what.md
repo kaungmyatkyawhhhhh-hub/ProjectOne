@@ -37,4 +37,18 @@ tags: [gymarc, progress, vfx]
 
 The solid model seen longest is **PolarisCompass**: if one set is redone by the 3D rules, that is the one.
 
-**Shelving plan for LiftFXSets:** change the one line in `LiftFX.setFor`, take the folder out of `GymAssets`, check North Star rep, CRITICAL and set end in Play. Kept in the vault: `Art/LiftFX/mesh/LiftFXSets_v4.glb`, sheets, build script; Roblox model 98001459720976.
+**Done in v4694 (saved, not published): LiftFXSets is out of the place.** `LiftFX.setFor` no longer needs `Galaxy_Ring` when an aura has its own kit.
+
+Play check with the set gone, temporary data:
+
+| North Star moment | Drawn |
+|---|---|
+| 10 squat reps | ring, bloom and chalk on every rep |
+| CRITICAL (forced with `TestCritical`) | hit, star crack, chalk, 8 sparks (seen in the picture too) |
+| Set end, rep 10 | the same release |
+
+0 errors, nothing left behind. The aura was held on by a test (`Aura` attribute), not bought. The Store try-on and how other players see it were not checked.
+
+Kept in the vault: `Art/LiftFX/mesh/LiftFXSets_v4.glb`, mesh ids, sheets, build script; Roblox model 98001459720976.
+
+Compass: it turns on the wearer's back, about 3.2 studs wide on the North Star stand, where everybody sees it.

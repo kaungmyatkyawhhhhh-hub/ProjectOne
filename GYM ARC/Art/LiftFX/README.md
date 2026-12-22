@@ -3,6 +3,8 @@ tags: [gymarc, art, vfx, monetization]
 ---
 # LIFT FX sets (7 Dec 2026, worker lift-fx)
 
+> **SHELVED 23 Dec 2026 (v4694):** taken out of the place, no aura drew any of the 30 pieces ([[2026-12-23 Lift effect meshes - who sees what]]). Meshes: `mesh/LiftFXSets_v4.glb`, Roblox model 98001459720976, single mesh ids in `shelved_v4_mesh_ids.csv`. They fail the 3D gate (no baked shadows, no view pictures): redo before using them again.
+
 Owner idea: "exclusive vfx change these lifting vfx and also more 3d modeled vfx in blender". Study + design + prices: [[2026-12-07 Lift FX sets study and design]]. Decision: [[Decisions]] 7 Dec lift-fx.
 
 ## Sets (Config.LiftFX)

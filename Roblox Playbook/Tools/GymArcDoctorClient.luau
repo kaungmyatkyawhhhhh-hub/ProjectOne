@@ -1045,7 +1045,8 @@ end
 
 -- (23 Dec, verifier: a 715 LB record while Coach Dex talked showed nothing; Zazz's line drew over the banner) RECORD: every
 -- record lights the plates within 1 s and gets its banner within 12 s, and the banner is never up together with a story
--- line. Watches opts.seconds (default 20) of real or fired RepResults; records under 20 s after a shown banner don't count.
+-- line. Watches opts.seconds (default 20) of real or fired RepResults; records under 20 s after a shown banner don't count, and a newer
+-- record while one still waits for its banner takes its place: the banner must show the newest weight.
 function D.Record(opts)
 	local gui = Players.LocalPlayer.PlayerGui
 	local banner = gui.MachineHud.Root.PersonalRecord
@@ -1054,9 +1055,13 @@ function D.Record(opts)
 	local afford = gui:FindFirstChild("PumpShopAfford")
 	local affordButton = afford and afford:FindFirstChild("Afford", true)
 	local repLine = gui:FindFirstChild("TopLine", true)
-	local records, lastShown, both, covered, lined, wasUp = {}, -math.huge, 0, 0, 0, banner.Visible
+	local records, lastShown, both, covered, lined, wasUp = {}, banner:GetAttribute("ShownAt") or -math.huge, 0, 0, 0, banner.Visible
+	local lineSeen = false
 	local c1 = ReplicatedStorage.Remotes.RepResult.OnClientEvent:Connect(function(r)
-		if type(r) == "table" and r.pr and os.clock() - lastShown >= 20 then table.insert(records, { t = os.clock(), text = tostring(r.pr) }) end
+		if type(r) == "table" and r.pr and os.clock() - lastShown >= 20 then
+			local last = records[#records]
+			if last and not last.banner and os.clock() - last.t < 10 then last.text = tostring(r.pr) else table.insert(records, { t = os.clock(), text = tostring(r.pr) }) end
+		end
 	end)
 	local c2 = Workspace.DescendantAdded:Connect(function(x)
 		if x.Name == "HotRim" then for _, r in ipairs(records) do r.rim = r.rim or os.clock() - r.t end end
@@ -1065,10 +1070,16 @@ function D.Record(opts)
 	while os.clock() - t0 < ((opts and opts.seconds) or 20) do
 		if banner.Visible and not wasUp then
 			lastShown = os.clock()
-			for _, r in ipairs(records) do r.banner = r.banner or os.clock() - r.t end
+			local words = ""
+			for _, x in ipairs(banner:GetDescendants()) do if x:IsA("TextLabel") then words ..= " " .. x.Text end end
+			for _, r in ipairs(records) do
+				if not r.banner then r.banner, r.right = os.clock() - r.t, words:find(r.text:match("[%d,%.]+") or r.text, 1, true) ~= nil end
+			end
 		end
 		wasUp = banner.Visible
-		if banner.Visible and panel and panel.Visible and cap.Enabled then both += 1 end
+		local line = panel and panel.Visible and cap.Enabled
+		lineSeen = lineSeen or line == true
+		if banner.Visible and line then both += 1 end
 		-- (a quarter second to step aside: one frame of both is not a fault)
 		if banner.Visible and os.clock() - lastShown > 0.25 and affordButton and affordButton.Visible and afford.Enabled then covered += 1 end
 		repLine = repLine or gui:FindFirstChild("TopLine", true) -- (built on the first tap)
@@ -1080,8 +1091,9 @@ function D.Record(opts)
 	for _, r in ipairs(records) do
 		out(if r.rim and r.rim <= 1 then "PASS" else "FAIL", "RECORD", r.text, if r.rim then string.format("plates lit after %.2f s", r.rim) else "the plates never lit")
 		out(if r.banner and r.banner <= 12 then "PASS" else "FAIL", "RECORD", r.text, if r.banner then string.format("banner after %.1f s", r.banner) else "no banner")
+		if r.banner then out(if r.right then "PASS" else "FAIL", "RECORD", r.text, if r.right then "the banner shows this weight" else "the banner shows another weight") end
 	end
-	out(if both == 0 then "PASS" else "FAIL", "RECORD", "story line", both .. " frames with the banner and a story line both up")
+	if not lineSeen then out("SKIP", "RECORD", "story line", "no story line came up") else out(if both == 0 then "PASS" else "FAIL", "RECORD", "story line", both .. " frames with the banner and a story line both up") end
 	out(if covered == 0 then "PASS" else "FAIL", "RECORD", "afford card", covered .. " frames with the You can afford card on the banner")
 	out(if lined == 0 then "PASS" else "FAIL", "RECORD", "rep line", lined .. " frames with the REP line on the banner")
 end
