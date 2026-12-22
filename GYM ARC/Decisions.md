@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4690, switch OFF, not published): GUI look E is in the game on My Body, walking and lifting (gui-modern)
+- **Decision:** look E (owner on the My Body picture: "Yes, use this") sits behind `Config/GlowUI.Switch` = { MyBody, Hud }, both false. Walking and lifting share scripts, so they share one switch. `TestGlow = true` on Workspace turns both on for one Studio Play.
+- **Where:** new modules `Config/GlowUI` (switch, colours, every image id), `UI/Glow`, `UI/GlowBody`, `UI/GlowHud`. Sixteen old scripts got one line at the top that hands over to a child module `Round2` when the switch is on. Small hooks in StatsClient, IntensityClient, ProgressClient and Guides.
+- **ViewportFrame exception:** the older rule says no ViewportFrames ("laggy and theres no good lighting"). The approved build sheet asks for the live avatar in one, so My Body and the growth card each use one. Studio on this PC: 38 fps walking, 38 with My Body open. Not measured on a low phone.
+- **Checked:** Play on temporary data, PC and 844x390; long numbers fit; My Body opened during a lift now appears after Stop; no script errors in the Play; old GUI still there with the switch off. Shots: `Art/UIKit/gui_22dec/glow/shots_v4690/`. Sources: `glow/kit/src_v4690/`.
+- **Don't:** edit only the old copy of those 16 scripts. While the switch exists, a fix in the old script must also go into its `Round2` child, or it is lost when look E goes on. When the owner approves, make Round2 the script and delete the old copy.
+
 ## 23 Dec 2026 (nothing in the game yet): how the new bodies are shaped (body-limbs)
 - **Owner, on the first new sculpt:** "i think the problem is the proportions, the gap between the legs" and "also the proportions". The day before: keep the Robloxian 2.0 hands and feet, and no muscle outlines ("just like a black outline around each muscle").
 - **Legs:** thighs, calves and feet stand side by side with no gap at every stage, like the stock body.
