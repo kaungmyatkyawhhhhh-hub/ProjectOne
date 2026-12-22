@@ -21,6 +21,12 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** Play on temporary data, PC and 844x390; long numbers fit; My Body opened during a lift now appears after Stop; no script errors in the Play; old GUI still there with the switch off. Shots: `Art/UIKit/gui_22dec/glow/shots_v4690/`. Sources: `glow/kit/src_v4690/`.
 - **Don't:** edit only the old copy of those 16 scripts. While the switch exists, a fix in the old script must also go into its `Round2` child, or it is lost when look E goes on. When the owner approves, make Round2 the script and delete the old copy.
 
+## 23 Dec 2026 (nothing in the game yet): new bodies seen in the game's own light (body-limbs)
+- **Found:** the first Play picture showed what 26 grey renders hid. In the gym's bright, even light stage 8's chest and belly were blank, and the bare rim of the stock foot read as a slipper.
+- **Decision:** bodies are judged in game light first (`r54/views54.py` mode `game`), then in one Play picture. Soft baked shade is about three times the first guess (deepens toward a cap, never a line); stage 8 keeps 90% of the muscle height; the shin covers the whole top of the stock foot; the wrist closes over the stock hand.
+- **Checked:** 11,852 triangles per body, thin dark lines 4.5% / 3.4% (limit 5%), widths within about 4% of row D, `model_gate.py` passes for stages 8 and 25. Pictures: `Art/BodyAI/r54_sculpt3/_game_camera.jpg`, `_game_close.jpg`. Play script: `Scripts/BodyPicture_23dec.luau`. Waiting for the checker, then the owner's yes. Nothing is in the game.
+- **Don't:** build a test figure without the blank SurfaceAppearances the live game puts on shorts, shins and feet: the shorts tear and the feet turn into black shoes.
+
 ## 23 Dec 2026 (nothing in the game yet): how the new bodies are shaped (body-limbs)
 - **Owner, on the first new sculpt:** "i think the problem is the proportions, the gap between the legs" and "also the proportions". The day before: keep the Robloxian 2.0 hands and feet, and no muscle outlines ("just like a black outline around each muscle").
 - **Legs:** thighs, calves and feet stand side by side with no gap at every stage, like the stock body.
