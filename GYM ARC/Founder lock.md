@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 18:14 UTC | Status: WORKING: verify v4678 record banner (Play on temporary data, no code changes)
+Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 18:27 UTC | Status: DONE (v4678 verified, PASS; place unchanged, not saved; Play stopped, Test* clear, FreshPlayer true) | lock free, go
 Holder: lifting (BUG: reps freeze in the tutorial, PUMP mismatch; MachineClient only; then default critical + PR effect) | Since: 2026-12-22 17:59 UTC | Heartbeat: 2026-12-22 18:13 UTC | Status: DONE (saved v4678: record banner waits its turn, nothing drawn over it; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
 Holder: vfx-lead (Living Legend v2, old/new capture; LoadedAura + LoadedReveal modules, one line in AuraRollClient) | Since: 2026-12-22 11:45 UTC | Heartbeat: 2026-12-22 17:39 UTC | Status: DONE (saved v4671, not published: old Living Legend roll back with preloading + clean streaks, x5 cards, new icon; Edit, Test* clear, FreshPlayer true) | lock free, go. Next: gui-modern
 Holder: body-limbs round 50 (hips + thighs of the 26 bodies; BodyStagesR15, test rigs in Play, screenshot-only) | Since: 2026-12-22 11:53 UTC | Heartbeat: 2026-12-22 17:01 UTC | Status: DONE (not needed now: the swap waits for the owner's yes on a normal-camera picture; building stages 25 + 8 offline; place unchanged since v4658)
