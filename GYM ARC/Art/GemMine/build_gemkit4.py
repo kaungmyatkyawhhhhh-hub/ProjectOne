@@ -1,5 +1,5 @@
 # GYM ARC Gem Mine kit 4 (30 Nov 2026): the machine room redress ("plain and boring" -> enchanted crystal mine).
-# Built to ChatGPT's paintover + build spec (room/chatgpt_paintover_A.png, room/chatgpt_build_spec.md) and its prop sheet.
+# Built to ChatGPT's paintover + build spec (room/chatgpt_paintover_A.png, room/2026-11-30 GYM ARC Gem Mine machine room redress (enchanted crystal mine).md) and its prop sheet.
 # Faceted low-poly: every solid is a convex hull, flat shaded, and its faces are split into light / mid / dark tone
 # meshes by their normal, so the facets read without textures (objects <Prop>_<Tone>, one MeshPart per tone in Studio).
 # Frame of each prop: X = along the wall, -Y = out of the wall into the room (Roblox +Z local), Z = up (Roblox Y).

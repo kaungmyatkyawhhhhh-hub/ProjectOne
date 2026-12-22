@@ -1,6 +1,6 @@
 # Prompt: make the island houses look very realistic
 
-_For Claude Code on the PC, with Roblox Studio connected (MCP). Do this with or after `One big island and real estate.md` Part 2. Owner: talk short and simple (caveman mode, see `Preferences.md`)._
+_For Claude Code on the PC, with Roblox Studio connected (MCP). Do this with or after `Houses - buy at showroom, place on a lot.md` Part 2. Owner: talk short and simple (caveman mode, see `Preferences.md`)._
 
 ## Before you start
 - Read:

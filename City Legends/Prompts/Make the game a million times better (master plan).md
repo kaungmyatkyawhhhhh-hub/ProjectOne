@@ -55,7 +55,7 @@ Play the game start to finish as a **brand-new player on a phone**, then as a le
 Finish these existing prompts, in this order:
 1. `Camera and car movement like the video.md` (camera, body roll, speed feel);
 2. `Better car models and clean interiors.md` (new car models, own clusters, doors; sounds when the owner sends IDs);
-3. `Realistic graphics, lighting and buildings.md` + `Fix buildings that look off.md`;
+3. `Realistic graphics, lighting and buildings.md` + `Realistic graphics, lighting and buildings.md`;
 4. `Make the Monaco map look real (from the drive video).md` (Riviera Bay realism, day / night / casino square).
 
 ## Phase 5: reasons to keep playing (retention)

@@ -34,7 +34,7 @@ _For Claude Code with Roblox Studio connected (MCP) and Blender. Owner: talk sho
 **D. The world and venues**
 10. `Make the Monaco map look real (from the drive video).md`
 11. `Realistic graphics, lighting and buildings.md`
-12. `Fix buildings that look off.md`
+12. `Realistic graphics, lighting and buildings.md`
 13. `Remodel the venues.md` (Legends Motors first; `Dealership model 86483010946222.md` for its look)
 14. `Replace the casino with a rewards centre.md`
 

@@ -5,7 +5,7 @@ tags: [gymarc, christmas, research, liveops, event]
 # GYM ARC: Great Christmas event study (6 Dec)
 
 **Why:** owner, 6 Dec: "rn the christmas event feels boring and feels like a SIDE-SIDE quest rather than a great event. WE NEED THE GREAT EVENT! remember, always study before doing it."
-**Earlier studies used:** [[Research/2026-11-27 GYM ARC - Christmas event redo plan (ChatGPT + Gemini + Gym League study)]] (Gym League frames, AI plans), [[2026-12-04 GYM ARC - Christmas update review + launch plan]] (what we built).
+**Earlier studies used:** [[2026-11-27 GYM ARC - Christmas Strongman (event redo)]] (Gym League frames, AI plans), [[2026-12-04 GYM ARC - Christmas update review + launch plan]] (what we built).
 **Method:** 2 web research passes (wikis, patch notes, guide/news sites, Reddit summaries) + 1 video pass (frames + transcripts, section at the bottom). Fandom / Pro Game Guides / Sportskeeda block fetches, so some facts are from search summaries; "unconfirmed" = not checked.
 **Next:** [[2026-12-06 GYM ARC - WINTER LIFTS great event design]].
 

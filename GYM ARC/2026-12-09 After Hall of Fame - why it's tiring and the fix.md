@@ -6,7 +6,7 @@ status: proposal (design + plan only, nothing built)
 # After Hall of Fame: why it's tiring, and the fix (9 Dec 2026)
 
 Owner (9 Dec): "something is wrong with our game design and system. i get tired of training after i hall of fame".
-Methods: Data first, Owner eye, Dead game method (study). Built on: [[2026-10-29 GYM ARC Hall of Fame - good or bad]], [[2026-11-01 GYM ARC Plan - Hall of Fame repeat value and alters 16-30]], [[2026-11-30 GYM ARC - Late game map from code]], [[Calc/2026-11-03 Pace by star - realistic trainers]], [[Calc/Plate pace (8 Dec)]], [[2026-12-09 Cut list]].
+Methods: Data first, Owner eye, Dead game method (study). Built on: [[2026-10-29 GYM ARC Hall of Fame - good or bad]], [[2026-11-01 GYM ARC Plan - Hall of Fame repeat value and alters 16-30]], [[2026-11-30 GYM ARC - Late game map from code]], [[2026-11-03 GYM ARC Pace by star - realistic trainers]], [[Calc/Plate pace (8 Dec)]], [[2026-12-09 Cut list]].
 
 **Data note:** there is no Hall of Fame analytics read yet (no HallOfFame_Entered / SecondRun_Done numbers in the data notes). The owner's own report (a ★2 player) is the data point. Everything else below is read from the live code (Studio v3359, read-only, 9 Dec).
 

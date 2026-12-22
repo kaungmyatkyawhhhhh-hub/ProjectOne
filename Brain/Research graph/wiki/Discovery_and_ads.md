@@ -4,18 +4,18 @@
 
 ## Key Concepts
 
-- **Roblox Discovery and Marketing** (9 connections) — `Playbook notes - Discovery and marketing.md`
-- **Recommended For You Algorithm** (7 connections) — `Playbook notes - Discovery and marketing.md`
-- **Ads Manager / Sponsored Ads** (4 connections) — `Playbook notes - Discovery and marketing.md`
+- **Roblox Discovery and Marketing** (9 connections) — `Roblox Playbook - Making games better.md`
+- **Recommended For You Algorithm** (7 connections) — `Roblox Playbook - Making games better.md`
+- **Ads Manager / Sponsored Ads** (4 connections) — `Roblox Playbook - Making games better.md`
 - **RFY Discovery Signals (28-day, June 2026)** (2 connections) — `Playbook notes - Analytics and experiments.md`
 - **Ads Manager Reporting and Campaign Judging** (2 connections) — `Playbook notes - Analytics in practice.md`
-- **Explore/Expand Testing** (2 connections) — `Playbook notes - Discovery and marketing.md`
-- **Friend Invite Reward System** (2 connections) — `Playbook notes - Discovery and marketing.md`
+- **Explore/Expand Testing** (2 connections) — `Roblox Playbook - Making games better.md`
+- **Friend Invite Reward System** (2 connections) — `Roblox Playbook - Making games better.md`
 - **Behaviour-based Quality Judgement** (2 connections) — `Playbook notes - Game quality and QA.md`
-- **Charts (Top Playing Now etc.)** (1 connections) — `Playbook notes - Discovery and marketing.md`
-- **Creator Rewards and Share Links** (1 connections) — `Playbook notes - Discovery and marketing.md`
-- **Experience Notifications** (1 connections) — `Playbook notes - Discovery and marketing.md`
-- **Rewarded Video Ads** (1 connections) — `Playbook notes - Discovery and marketing.md`
+- **Charts (Top Playing Now etc.)** (1 connections) — `Roblox Playbook - Making games better.md`
+- **Creator Rewards and Share Links** (1 connections) — `Roblox Playbook - Making games better.md`
+- **Experience Notifications** (1 connections) — `Roblox Playbook - Making games better.md`
+- **Rewarded Video Ads** (1 connections) — `Roblox Playbook - Making games better.md`
 - **Ads Break-even Math** (1 connections) — `Playbook notes - Genres and trends.md`
 
 ## Relationships
@@ -30,7 +30,7 @@
 
 - `Playbook notes - Analytics and experiments.md`
 - `Playbook notes - Analytics in practice.md`
-- `Playbook notes - Discovery and marketing.md`
+- `Roblox Playbook - Making games better.md`
 - `Playbook notes - Game quality and QA.md`
 - `Playbook notes - Genres and trends.md`
 

@@ -6,7 +6,7 @@
 
 - **Solo QA Process** (7 connections) — `Playbook notes - Game quality and QA.md`
 - **Error Report Monitoring** (3 connections) — `Playbook notes - Game quality and QA.md`
-- **Experience Betas** (2 connections) — `Playbook notes - Discovery and marketing.md`
+- **Experience Betas** (2 connections) — `Roblox Playbook - Making games better.md`
 - **Experience Betas (QA)** (2 connections) — `Playbook notes - Game quality and QA.md`
 - **Low-end Android Device Testing Matrix** (1 connections) — `Playbook notes - Game quality and QA.md`
 - **Playtesting with Children** (1 connections) — `Playbook notes - Game quality and QA.md`
@@ -21,7 +21,7 @@
 
 ## Source Files
 
-- `Playbook notes - Discovery and marketing.md`
+- `Roblox Playbook - Making games better.md`
 - `Playbook notes - Game quality and QA.md`
 
 ## Audit Trail

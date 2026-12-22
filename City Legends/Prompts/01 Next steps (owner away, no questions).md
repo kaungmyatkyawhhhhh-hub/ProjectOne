@@ -37,7 +37,7 @@ _For Claude Code with Roblox Studio connected (MCP) and Blender. Owner: talk sho
 ## Step 4: world and venues (D): check what's left
 - Legends Rewards (the casino replacement) is noted as done; check it.
 - Venue remodel (`Remodel the venues.md`): Legends Motors and the hotel are done. **Do the rest one by one**: the bank, the 3 towers, Legends Customs, the Gem Showcase, Legends Realty, the chauffeur kiosks, the challenge gantries. As realistic as possible, using cleaned Toolbox models (no scripts, no logos, made our own). Keep every gameplay part working.
-- `Make the Monaco map look real (from the drive video).md`, `Realistic graphics, lighting and buildings.md`, `Fix buildings that look off.md`: check what's done in the notes and finish what isn't.
+- `Make the Monaco map look real (from the drive video).md`, `Realistic graphics, lighting and buildings.md`, `Realistic graphics, lighting and buildings.md`: check what's done in the notes and finish what isn't.
 
 ## Step 5: houses (E): use very good Toolbox houses
 The owner says Claude Code isn't good at building houses, so **use very high-quality houses, villas and mansions from the Toolbox / Creator Store** for the housing designs (`Housing like Driving Empire.md`):

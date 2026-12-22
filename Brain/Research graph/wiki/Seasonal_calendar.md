@@ -4,14 +4,14 @@
 
 ## Key Concepts
 
-- **Solo dev yearly seasonal calendar** (3 connections) — `Playbook notes - Updates and live ops.md`
+- **Solo dev yearly seasonal calendar** (3 connections) — `Roblox Playbook - Updates, storefront and analytics.md`
 - **GYM ARC** (3 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
 - **Saturday 15:00 UTC update slot** (3 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
-- **ROLearn seasonal trends & launch timing** (2 connections) — `Playbook notes - Updates and live ops.md`
+- **ROLearn seasonal trends & launch timing** (2 connections) — `Roblox Playbook - Updates, storefront and analytics.md`
 - **Playbook notes: Whole-game research (Oct 2026)** (2 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
 - **Holiday calendar 2026-27** (2 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
-- **Roblox Form 10-K FY2025 seasonality** (1 connections) — `Playbook notes - Updates and live ops.md`
-- **The Hunt: Mega Edition platform event** (1 connections) — `Playbook notes - Updates and live ops.md`
+- **Roblox Form 10-K FY2025 seasonality** (1 connections) — `Roblox Playbook - Updates, storefront and analytics.md`
+- **The Hunt: Mega Edition platform event** (1 connections) — `Roblox Playbook - Updates, storefront and analytics.md`
 - **GameAnalytics 2026 Roblox retention benchmarks** (1 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
 - **Kids & Select audience gating (May 2026)** (1 connections) — `Playbook notes - Whole-game research (Oct 2026).md`
 
@@ -21,7 +21,7 @@
 
 ## Source Files
 
-- `Playbook notes - Updates and live ops.md`
+- `Roblox Playbook - Updates, storefront and analytics.md`
 - `Playbook notes - Whole-game research (Oct 2026).md`
 
 ## Audit Trail

@@ -7,9 +7,9 @@
 - **Roblox Experience Icons, Titles and Descriptions** (5 connections) — `Playbook notes - Icons and titles.md`
 - **Thumbnail Personalization** (3 connections) — `Playbook notes - Analytics and experiments.md`
 - **Game Title Conventions** (3 connections) — `Playbook notes - Icons and titles.md`
-- **15 June 2026 RFY Change (28-day window)** (2 connections) — `Playbook notes - Discovery and marketing.md`
-- **Near-copy Deprioritization** (2 connections) — `Playbook notes - Discovery and marketing.md`
-- **Roblox Search** (2 connections) — `Playbook notes - Discovery and marketing.md`
+- **15 June 2026 RFY Change (28-day window)** (2 connections) — `Roblox Playbook - Making games better.md`
+- **Near-copy Deprioritization** (2 connections) — `Roblox Playbook - Making games better.md`
+- **Roblox Search** (2 connections) — `Roblox Playbook - Making games better.md`
 - **Discovery Copycat Grouping by Images** (2 connections) — `Playbook notes - Icons and titles.md`
 - **Experience Icon Spec (512x512, reads at 150px)** (2 connections) — `Playbook notes - Icons and titles.md`
 - **No Icon A/B Testing** (2 connections) — `Playbook notes - Icons and titles.md`
@@ -25,7 +25,7 @@
 ## Source Files
 
 - `Playbook notes - Analytics and experiments.md`
-- `Playbook notes - Discovery and marketing.md`
+- `Roblox Playbook - Making games better.md`
 - `Playbook notes - Icons and titles.md`
 
 ## Audit Trail

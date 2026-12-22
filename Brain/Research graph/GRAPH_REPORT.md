@@ -77,7 +77,7 @@
 - `Roblox-avatar simulator thumbnail style` --semantically_similar_to--> `Owner click patterns (one hero, emotion, one glow, one number)`  [INFERRED] [semantically similar]
   2026-11-03 Research - Roblox front page icons (owner screenshots 3 Nov).md → 2026-11-05 Research - What the owner clicks on Roblox (10 min watch).md
 - `Recommended For You Algorithm` --semantically_similar_to--> `RFY Discovery Signals (28-day, June 2026)`  [INFERRED] [semantically similar]
-  Playbook notes - Discovery and marketing.md → Playbook notes - Analytics and experiments.md
+  Roblox Playbook - Making games better.md → Playbook notes - Analytics and experiments.md
 - `Error Report` --semantically_similar_to--> `Error Report Monitoring`  [INFERRED] [semantically similar]
   Playbook notes - Analytics in practice.md → Playbook notes - Game quality and QA.md
 - `Grow a Garden` --semantically_similar_to--> `Grow a Garden`  [INFERRED] [semantically similar]

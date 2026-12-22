@@ -27,7 +27,7 @@ They still look like the old blocky part-built buildings. **Remodel each one, ou
 - Also read the look references:
   - `Make the Monaco map look real (from the drive video).md` (day / night / casino square);
   - `Realistic graphics, lighting and buildings.md`;
-  - `Fix buildings that look off.md` (the realism checklist);
+  - `Realistic graphics, lighting and buildings.md` (the realism checklist);
   - `Dealership model 86483010946222.md` (the Monaco showroom look for Legends Motors, with photos in `imports/refs/dealership/`).
 - Call `list_roblox_studios` and use the Studio named **City Legends** only. The place is on Team Create. Save a backup first.
 - **Keep every gameplay part working:**

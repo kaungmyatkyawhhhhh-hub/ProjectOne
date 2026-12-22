@@ -65,7 +65,7 @@ Source: [Kids and Select](https://create.roblox.com/docs/production/publishing/k
 
 ## SOCIAL MEDIA PLAN (owner: "i mean the plan like social media and stuff", 7 Nov)
 Research:
-- vault [[Playbook notes - Discovery and marketing]] (Creator Rewards, share links, Moments);
+- vault [[Roblox Playbook - Making games better]] (Creator Rewards, share links, Moments);
 - [BloxClips](https://www.bloxclips.com/articles/how-to-promote-a-roblox-game-on-tiktok): open on the best moment; many creators beat one account; start before release; concentrate posts (Kill Streak: 10M views in 10 days, half of it pre-launch);
 - [GameSpace](https://gamespace.com/all-articles/news/roblox-tiktok-marketing-working-guide/): post daily; 3-5 versions of each moment; 10-30 s; hook in 1-3 s; the game name and code on screen + in the caption; boost only clips that already beat your average; track everything.
 
