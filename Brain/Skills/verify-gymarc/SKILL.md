@@ -50,3 +50,5 @@ The verifier is never the author: run this on another session's fix, or let some
 ## Lessons
 - 19 Dec, first run: 27 of the raw FAILs were the Doctor's own mistakes (hidden R15 head, world-up axis on a lying body, centre pairing of guide chevrons, phone-size maths, tutorial-held prompts). A check must measure what the player sees, in the object's own frame.
 - A long `execute_luau` wait during a cutscene leaves the camera Scriptable, and things tied to the camera (boss name tags) read as broken. Reset the camera, then judge.
+- 22 Dec: a body check that reads size and transparency passes on a body whose mesh has not downloaded (a trainer had no legs on screen, 0 FAIL). Take a screenshot about 2 s and 4 s after PLAY, and treat a run-1 FAIL as real until you have looked at that body.
+- 22 Dec: hands on the bar: list the bar parts by name with GetDescendants (the moving bar ignores spatial queries), then sample the fist centre's distance to the nearest one on every frame of a rep. Skip accessories (hair is also called Handle).
