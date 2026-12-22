@@ -9,10 +9,11 @@ local function part(name)
 	return p
 end
 local lib = {}
+function lib:GetChildren() return {} end
 function lib:FindFirstChild(n) self[n] = self[n] or part(n) return self[n] end
 local gear = { WaitForChild = function() return lib end }
 local empty = { FindFirstChild = function() return nil end, CurrentCamera = { CFrame = rbx.CFrame.new(0, 10, 20) } }
-local services = {
+local services = { ContentProvider = {},
 	RunService = { RenderStepped = { Connect = function(_, f) step = f return { Disconnect = function() step = nil end } end } },
 	Players = { LocalPlayer = {} }, UserInputService = setmetatable({ MouseEnabled = true }, { __index = function(_, k) return k == "TouchEnabled" and touch end }),
 	ReplicatedStorage = { WaitForChild = function() return gear end },
@@ -24,7 +25,7 @@ local Kit = luau.load(luau.compile(fs.readFile("NorthStar_v3.luau")), { environm
 local parts
 local api = { floorAt = function() return rbx.Vector3.new(0, 0, 0) end, look = function() return calm, calm and 0.65 or 1, calm and 0.7 or 1 end,
 	bodyScale = function() return 1 end, folder = function() return true end }
-local who = { Parent = true, Name = "a" }
+local who = { Parent = true, Name = "a", FindFirstChild = function() return nil end }
 local fails = 0
 local function check(name, ok, got) if not ok then fails += 1 end print((ok and "PASS " or "FAIL ") .. name .. "  " .. tostring(got)) end
 local function play(...)

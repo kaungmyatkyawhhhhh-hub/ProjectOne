@@ -18,9 +18,9 @@ local C = Color3.fromHex
 local LOOK = { -- colour, material
 	Star_Edge = { C("2A1A08"), Enum.Material.SmoothPlastic }, Star_Gold = { C("FFC24A"), Enum.Material.SmoothPlastic },
 	Star_Light = { C("F4FBFF"), Enum.Material.SmoothPlastic }, Star_Shade = { C("7CC4EE"), Enum.Material.SmoothPlastic },
-	Star_Core = { C("FFFFFF"), Enum.Material.Neon },
+	Star_Core = { C("FFFFFF"), Enum.Material.SmoothPlastic },
 	Arc_Edge = { C("2A1A08"), Enum.Material.SmoothPlastic }, Arc_Gold = { C("FFC24A"), Enum.Material.SmoothPlastic },
-	Arc_Core = { C("FFF3C8"), Enum.Material.Neon },
+	Arc_Core = { C("FFFBEA"), Enum.Material.SmoothPlastic },
 	Chip = { C("FFC24A"), Enum.Material.SmoothPlastic },
 }
 local SETS = {
@@ -34,6 +34,8 @@ local FLASH_GAP = 0.5 -- at most 2 light flashes a second
 
 local Kit = {}
 Kit.RepTime, Kit.ReleaseTime, Kit.BuildReps = 0.28, 0.7, 8
+
+task.spawn(function() game:GetService("ContentProvider"):PreloadAsync(LIB:GetChildren()) end) -- (the first stamp drew late in Play)
 
 ---------------------------------------------------------------- pool
 local free = { Star = {}, Arc = {}, Chip = {} }
@@ -98,10 +100,11 @@ local function in2(x) return clamp01(x) ^ 2 end -- Quad in
 -- hit (0 .. 0.05 s, 10% over), hold, then the rays pull back into the core
 local function star(folder, ground, turn, radius, dur, hold, calm, speed)
 	local k = radius / STAR_R
+	local low = k * 0.4 -- (Play, 22 Dec) at full height the ridge buried the lifter's toes
 	run("Star", folder, dur, speed, 0, function(rig, t)
 		local leave = in2((t - hold) / (dur - hold))
 		local s = if calm then 1 elseif t < 0.05 then 0.5 + 0.6 * out5(t / 0.05) elseif t < 0.09 then 1.1 - 0.1 * (t - 0.05) / 0.04 else 1
-		pose(rig, CFrame.new(ground) * turn, k * s * (if calm then 1 else 1 - 0.75 * leave), k * (1 - 0.6 * leave), if calm then leave else in2((leave - 0.45) / 0.55))
+		pose(rig, CFrame.new(ground) * turn, k * s * (if calm then 1 else 1 - 0.75 * leave), low * (1 - 0.6 * leave), if calm then leave else in2((leave - 0.45) / 0.55))
 	end)
 end
 -- a broken plate arc: from 1.7x out, slams to 0.95x, settles at 1 and twists 24 degrees into the lock
@@ -170,6 +173,14 @@ local function facing(ground: Vector3): CFrame
 end
 
 ---------------------------------------------------------------- moments
+-- the floor point midway between the feet (floorAt gives the lower foot: off-centre on a bench)
+local function middle(character, api): Vector3?
+	local ground = api.floorAt(character)
+	local l, r = character:FindFirstChild("LeftFoot"), character:FindFirstChild("RightFoot")
+	if not (ground and l and r) then return ground end
+	local m = (l.Position + r.Position) / 2
+	return Vector3.new(m.X, ground.Y, m.Z)
+end
 local streak = setmetatable({}, { __mode = "k" }) -- reps in this set (a 5 s gap or the set's end starts over)
 local function nextRep(character): number
 	local s, now = streak[character], os.clock()
@@ -181,12 +192,12 @@ end
 
 local PLAY = {}
 PLAY[1] = function(character, api, mine) -- rep
-	local ground = api.floorAt(character)
+	local ground = middle(character, api)
 	if not ground then return end
 	local calm, k, speed = api.look()
 	local s = api.bodyScale(character) * k
 	local build = clamp01((nextRep(character) - 1) / (Kit.BuildReps - 1)) -- 0 on rep 1 .. 1 on rep 8+
-	local radius = (3 + 1.1 * build) * s
+	local radius = (2.5 + 0.9 * build) * s
 	ground += Vector3.new(0, 0.05, 0)
 	star(api.folder(), ground, facing(ground), radius, Kit.RepTime, 0.08, calm, speed)
 	if calm then return end
@@ -194,14 +205,14 @@ PLAY[1] = function(character, api, mine) -- rep
 	lightPulse(character, 0.5 + 0.7 * build, 0.25)
 end
 local function release(character, api, mine, big)
-	local ground = api.floorAt(character)
+	local ground = middle(character, api)
 	if not ground then return end
 	local calm, k, speed = api.look()
 	local s = api.bodyScale(character) * k
-	local folder, radius = api.folder(), (big and 6.4 or 5.6) * s
+	local folder, radius = api.folder(), (big and 5 or 4.4) * s
 	ground += Vector3.new(0, 0.05, 0)
 	local turn = facing(ground)
-	star(folder, ground, turn, radius * 0.72, Kit.ReleaseTime, 0.24, calm, speed)
+	star(folder, ground, turn, radius * 0.76, Kit.ReleaseTime, 0.24, calm, speed)
 	arc(folder, ground, turn, 0, radius, Kit.ReleaseTime, calm, speed)
 	arc(folder, ground, turn, math.pi, radius, Kit.ReleaseTime, calm, speed)
 	if calm then return end
