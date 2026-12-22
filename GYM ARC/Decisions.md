@@ -7401,5 +7401,5 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Reason:** every window changes in one step and the switch gives the old GUI back. Prices, odds and button actions can't change, because no window script does.
 - **Where:** GlowSkin; one line at the end of Loadline, Theme and Kit; `GlowUI.Switch.Windows` (turn on together with `MyBody` and `Hud`); `GlowUI.OldFrame[ScreenGui name] = true` gives one window its old frame (none needed). Source: `Art/UIKit/gui_22dec/glow/kit/src_v4715`.
 - **Colours:** green = do this now, glass = the rest, red = close, ember = the picked tab.
-- **Checked:** Play on temporary data, 24 windows on PC and 13 on phone size, pictures in `glow/shots_v4715`. Switch off = old GUI. Not checked: slow phone, a filled Starter Pack, Crew and Profile, the other Christmas tabs.
+- **Checked:** Play on temporary data, 24 windows on PC and 13 on phone size; pictures of most of them in `glow/shots_v4715`. Switch off = old GUI. Not checked: slow phone, a filled Starter Pack, Crew and Profile, the other Christmas tabs.
 - **Don't:** make a second kit or paint a window by hand in its own script before trying GlowSkin; GlowSkin may require only Config/GlowUI.
