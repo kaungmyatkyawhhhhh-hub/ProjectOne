@@ -1,7 +1,8 @@
 --!strict
 -- World: everything of the match you see on the map (only on this player's screen). The server sends numbers, this draws them.
 local LTD = script.Parent
-local Cfg, Art, Rig, Boss = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("Rig")) :: any, require(LTD:WaitForChild("BossScene")) :: any
+local Cfg, Art, Boss = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("BossScene")) :: any
+local Rigs = { Rig = require(LTD:WaitForChild("Rig")) :: any, Hut = require(LTD:WaitForChild("Hut")) :: any } :: any -- the legends' own bodies
 local Models = LTD:WaitForChild("Models")
 local Cast = Models:WaitForChild("Cast")
 local State = LTD:WaitForChild("State")
@@ -105,21 +106,24 @@ World.ring, World.puff = ring, puff
 -- ENEMIES
 local spare = {} :: any
 local function enemy(kind: string): any
-	local list = spare[kind] or {}
-	spare[kind] = list
+	local key = if kind == "Boss" then "Boss" .. Cfg.Legend else kind
+	local list = spare[key] or {}
+	spare[key] = list
 	local e = table.remove(list)
 	if not e then
 		if kind == "Boss" then
-			e = { rig = Rig.new(Models.Silbon, S), size = S, High = 17.6 }
+			local m = Rigs[Art.Units[Cfg.Legend].Rig]
+			e = { m = m, rig = m.make(S), size = S }
 			e.rig.model.Parent = root
 		else
 			local def = Art.Enemies[kind]
-			e = { def = def, b = body(kind, def, def.Size), feet = { part("Foot", def.Size * def.FootSize), part("Foot", def.Size * def.FootSize) }, size = def.Size }
-			for _, f in e.feet do
-				f.CastShadow = false
+			e = { def = def, b = body(kind, def, def.Size), feet = {}, size = def.Size }
+			for i = 1, if def.Foot then 2 else 0 do
+				e.feet[i] = part(def.FootPart or "Foot", def.Size * def.FootSize)
+				e.feet[i].CastShadow = false
 			end
 			local g = Instance.new("BillboardGui")
-			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if kind == "Big" then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * 1.2, 0), 0, 90, false
+			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * 1.2, 0), 0, 90, false
 			local back = Instance.new("Frame")
 			back.Size, back.BackgroundColor3, back.BorderSizePixel = UDim2.fromScale(1, 1), rgb(24, 18, 34), 0
 			local fill = Instance.new("Frame")
@@ -128,7 +132,7 @@ local function enemy(kind: string): any
 			e.bar, e.fill = g, fill
 		end
 	end
-	e.kind, e.phase, e.hit, e.hpShown, e.yaw = kind, math.random() * 6, 9, 1, nil
+	e.kind, e.key, e.phase, e.hit, e.hpShown, e.yaw, e.hop, e.call, e.falling = kind, key, math.random() * 6, 9, 1, nil, nil, nil, nil
 	return e
 end
 local function hide(e: any)
@@ -140,11 +144,12 @@ local function hide(e: any)
 		for _, q in e.b.parts do
 			put(q.p, FAR)
 		end
-		put(e.feet[1], FAR)
-		put(e.feet[2], FAR)
+		for _, f in e.feet do
+			put(f, FAR)
+		end
 		e.bar.Enabled = false
 	end
-	table.insert(spare[e.kind], e)
+	table.insert(spare[e.key], e)
 end
 local gap, lastAt = 0.1, 0
 function World.snap(b: buffer, shots: any)
@@ -161,8 +166,8 @@ function World.snap(b: buffer, shots: any)
 			e = enemy(Cfg.KindOrder[buffer.readu8(b, o + 2)])
 			e.shown, e.hp = d, 1
 			World.enemies[id] = e
-			if e.kind ~= "Boss" and d > 6 * S then -- out of his bag
-				puff(Cfg.pointAt(d) + V3(0, 1, 0), rgb(214, 170, 120), 6)
+			if e.kind ~= "Boss" and d > 6 * S then -- out of the boss
+				puff(Cfg.pointAt(d) + V3(0, 1, 0), e.def.Dust, 6)
 			end
 		end
 		e.from, e.to, e.t0 = e.shown, d, now
@@ -181,16 +186,19 @@ function World.snap(b: buffer, shots: any)
 			if e.kind ~= "Boss" and State:GetAttribute("Phase") ~= "Result" then
 				local p = Cfg.pointAt(e.to)
 				if e.to < Cfg.PathLength - 2 then
-					puff(p + V3(0, 0.6, 0), if e.kind == "Hat" then rgb(240, 208, 130) else rgb(214, 166, 112), if e.kind == "Big" then 16 else 8, if e.kind == "Big" then 1.8 else 1)
-					Art.sound("poof", if e.kind == "Big" then 0.5 else 0.28, 0.9 + math.random() * 0.25)
+					local heavy = e.def.Heavy
+					puff(p + V3(0, 0.6, 0), e.def.Dust, if heavy then 16 else 8, if heavy then 1.8 else 1)
+					Art.sound("poof", if heavy then 0.5 else 0.28, 0.9 + math.random() * 0.25)
+					if e.kind == "Goose" and math.random() < 0.25 then
+						Art.sound("honk", 0.16, 1 + math.random() * 0.3)
+					end
 				end
 			end
 			if e.kind == "Boss" and e.falling then
 				table.insert(fx, { t = 0, step = function(t: number)
-					local a = math.min(1, t / 0.9) ^ 2
-					Rig.pose(e.rig, e.at * CFrame.Angles(rad(88 * a), 0, 0), { bow = -12 * a, armL = 60 * a, armOut = 30 * a })
+					e.m.fall(e, t)
 					if t > 1.5 then
-						puff(e.at * V3(0, 1, 3), rgb(200, 160, 255), 30, 2.6)
+						puff(e.at * V3(0, 1, if e.m.Heavy then 0 else 3), if e.m.Heavy then rgb(236, 244, 255) else rgb(200, 160, 255), 30, 2.6)
 						hide(e)
 						return false
 					end
@@ -227,13 +235,21 @@ local function stepEnemy(e: any, dt: number, now: number)
 			end
 			return
 		end
-		e.phase += math.max(0, e.shown - was) / (3.1 * S)
-		local s, call = sin(e.phase), if e.call and e.call > 0 then math.min(1, e.call * 3) else 0
+		local step = e.phase // math.pi
+		if e.hop then
+			e.hop += dt * (State:GetAttribute("Speed") or 1)
+		else
+			e.phase += math.max(0, e.shown - was) / (e.m.Stride * S)
+		end
 		if e.call then
 			e.call -= dt
 		end
 		e.at = at
-		Rig.pose(e.rig, at * CF(0, math.abs(sin(e.phase)) * 0.25 * S, 0), { legL = 17 * s, legR = -17 * s, armL = -14 * s, sway = 2.5 * s, bow = 5 - 12 * call, nod = -10 * call, armOut = 4 })
+		e.m.walk(e, at)
+		if e.m.Heavy and e.phase // math.pi ~= step then -- a hut makes heavy steps
+			puff(pos + dir * 1.2 + V3(0, ROAD + 0.2, 0), rgb(240, 246, 255), 5, 1)
+			Art.sound("stomp", 0.2, 1.25)
+		end
 		return
 	end
 	local def, z = e.def, e.size
@@ -241,9 +257,18 @@ local function stepEnemy(e: any, dt: number, now: number)
 	local s = sin(e.phase)
 	local knock = if e.hit < 0.16 then 1 - e.hit / 0.16 else 0
 	local lift = (math.abs(s) * 0.22 + (def.Hop or 0) * math.abs(sin(e.phase * 0.5))) * z
-	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(-4 + 16 * knock), 0, rad(6 * s))
-	pose(e.b, up, if e.kind == "Big" then { ArmL = CFrame.Angles(rad(30 * s), 0, 0), ArmR = CFrame.Angles(rad(-30 * s), 0, 0) } else {})
-	for i = 1, 2 do
+	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(-4 + 16 * knock), 0, rad((def.Roll or 6) * s))
+	local arms = {} :: any
+	if def.Arms == "swing" then
+		arms = { ArmL = CFrame.Angles(rad(30 * s), 0, 0), ArmR = CFrame.Angles(rad(-30 * s), 0, 0) }
+	elseif def.Arms == "flap" then
+		local w = rad(20 + 48 * math.abs(sin(e.phase * 1.4)))
+		arms = { ArmL = CFrame.Angles(0, 0, -w), ArmR = CFrame.Angles(0, 0, w) }
+	elseif def.Arms == "pound" then
+		arms = { Club = CF(0, 1.1 * z * math.abs(sin(e.phase)), 0) }
+	end
+	pose(e.b, up, arms)
+	for i = 1, #e.feet do
 		local k = if i == 1 then 1 else -1
 		put(e.feet[i], up * CF(def.Foot.X * k * z, def.Foot.Y * z, 0) * CFrame.Angles(rad(38 * s * k), 0, 0) * CF(V3(0, -0.42, -0.14) * z * def.FootSize))
 	end
@@ -263,7 +288,7 @@ local function build(kind: string): any
 	local def = Art.Units[kind]
 	local u = { kind = kind, def = def, shot = 9, aim = 0, yaw = nil, born = 0, stun = 0, phase = math.random() * 6 }
 	if def.Rig then
-		u.rig = Rig.new(Models.Silbon, def.Size)
+		u.rig = Rigs[def.Rig].make(def.Size)
 		u.rig.model.Parent = root
 	else
 		u.b = body(kind, def, def.Size)
@@ -301,7 +326,7 @@ local function poseUnit(u: any, at: CFrame, dt: number)
 		hit = 0
 	end
 	if u.rig then
-		Rig.pose(u.rig, at, { sway = 1.4 * s, nod = -4 - 16 * hit, bow = 3 - 9 * hit, armL = 4 * s + 22 * hit, armOut = 5 + 18 * hit, tilt = 5 * s })
+		Rigs[def.Rig].unit(u.rig, at, s, hit)
 		return
 	end
 	local t: any, move = nil, def.Move
@@ -327,11 +352,15 @@ end
 local GROW = { 1, 1.07, 1.14, 1.24 }
 -- a lamp steps aside while a unit stands on its spot
 local lamps = {}
-for _, p in workspace:WaitForChild("Map"):GetChildren() do
-	if p:IsA("BasePart") and (p.Name == "Lamp" or p.Name == "Lamp_Glow") then
-		table.insert(lamps, p)
+function World.legend() -- another map came in
+	lamps = {}
+	for _, p in workspace:WaitForChild("Map"):GetChildren() do
+		if p:IsA("BasePart") and (p.Name == "Lamp" or p.Name == "Lamp_Glow") then
+			table.insert(lamps, p)
+		end
 	end
 end
+World.legend()
 local function clearLamps()
 	for _, p in lamps do
 		local near = false
@@ -354,7 +383,7 @@ local function sync(c: Instance)
 		def.Size *= GROW[level]
 		u = { kind = kind, def = def, shot = 9, stun = if old then old.stun else 0, born = 0, phase = if old then old.phase else math.random() * 6, yaw = if old then old.yaw else math.pi }
 		if def.Rig then
-			u.rig = Rig.new(Models.Silbon, def.Size)
+			u.rig = Rigs[def.Rig].make(def.Size)
 			u.rig.model.Parent = root
 		else
 			u.b = body(kind, def, def.Size)
@@ -412,7 +441,7 @@ function World.shoot(uid: number, eid: number)
 	if (goal - at).Magnitude > 0.1 then
 		u.want = math.atan2(at.X - goal.X, at.Z - goal.Z)
 	end
-	Art.sound(def.Say, if def.Say == "caw" then 0.3 else 0.22, (if u.kind == "Silbon" then 1.5 else 1) * (0.94 + math.random() * 0.12))
+	Art.sound(def.Say, if def.Say == "caw" then 0.3 else 0.22, (def.Pitch or 1) * (0.94 + math.random() * 0.12))
 	local high = def.High * def.Size
 	if def.Shot then
 		local p = take(def.Shot, def.ShotSize)
@@ -538,6 +567,21 @@ function World.whistle()
 				u.stun = Cfg.Whistle.Stun
 			end
 		end
+	end
+end
+function World.hop()
+	local e = World.boss()
+	if e and e.pos then
+		local speed = State:GetAttribute("Speed") or 1
+		e.hop = 0
+		Art.sound("jump", 0.6)
+		task.delay((Cfg.Hop.Crouch + Cfg.Hop.Air) / speed, function() -- down it comes
+			if e.pos and not e.falling then
+				ring(e.pos + V3(0, 0.3, 0), 1, 7, 0.5, rgb(225, 240, 255), 0.1)
+				puff(e.pos + V3(0, 0.4, 0), rgb(240, 246, 255), 26, 2.4)
+				Art.sound("stomp", 0.7)
+			end
+		end)
 	end
 end
 function World.fall()

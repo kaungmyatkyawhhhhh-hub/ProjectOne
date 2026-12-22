@@ -3,10 +3,18 @@
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
+local State = LTD:WaitForChild("State")
+Cfg.use(State:GetAttribute("Legend") or "Silbon") -- before the others read it
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
 local Music = require(LTD:WaitForChild("Music")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local rgb = Color3.fromRGB
+State:GetAttributeChangedSignal("Legend"):Connect(function()
+	Cfg.use(State:GetAttribute("Legend"))
+	Hud.curtain()
+	World.legend()
+	Hud.legend()
+end)
 for _, c in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health } do
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, c, false)
 end
@@ -22,7 +30,13 @@ function on.wave(e)
 end
 function on.omen(e)
 	Music.duck(2.5)
-	Hud.whistleSound()
+	if Cfg.Whistle then
+		Hud.whistleSound()
+	else
+		for i = 0, 3 do
+			task.delay(i * 0.5, Art.sound, "stomp", 0.25 + 0.12 * i, 0.85)
+		end
+	end
 	Hud.toast(Cfg.OmenWaves[e.n], rgb(214, 180, 255), 4)
 end
 function on.clear()
@@ -34,6 +48,7 @@ function on.leak()
 	Hud.hurt()
 end
 function on.boss()
+	told = false
 	task.spawn(entrance)
 end
 function on.whistle()
@@ -42,9 +57,17 @@ function on.whistle()
 	World.whistle()
 	Hud.toast("His whistle stops your units!", rgb(214, 180, 255))
 end
+local told = false
+function on.hop()
+	World.hop()
+	if not told then
+		told = true
+		Hud.toast("The hut can jump! Put units further down the road.", rgb(170, 220, 255), 3.5)
+	end
+end
 function on.bag()
-	Hud.toast("His bag opens!", rgb(255, 196, 120))
-	Art.sound("creak", 0.6)
+	Hud.toast(Cfg.Bag.Say, rgb(255, 196, 120))
+	Art.sound(if Cfg.Hop then "honk" else "creak", 0.6)
 end
 function on.bossdown()
 	World.fall()

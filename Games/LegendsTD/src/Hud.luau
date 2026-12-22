@@ -130,8 +130,8 @@ function Hud.hurt() -- an enemy got in: the bar jumps and flashes
 	Tween:Create(baseFill, TweenInfo.new(0.3), { BackgroundColor3 = rgb(240, 66, 74) }):Play()
 end
 local bossBack, bossFill = bar(48, rgb(166, 96, 255), 20)
-text(bossBack, "EL SILBÓN", 14, { Size = UDim2.fromScale(1, 1) })
-icon(bossBack, "Silbon", 40, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(1, 2, 0.5, 0) })
+local bossName = text(bossBack, "", 14, { Size = UDim2.fromScale(1, 1) })
+local bossIcon = icon(bossBack, "Silbon", 40, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(1, 2, 0.5, 0) })
 local speedBtn = button(root, BLUE, U2(64, 40), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 8), Visible = false }, function()
 	Act:FireServer("Speed")
 end)
@@ -377,15 +377,15 @@ local function chance(kind: string): string
 			return `{o[2]}% in the chest`
 		end
 	end
-	return if kind == "Silbon" then "Beat him to own him" else "Your first unit"
+	return if Cfg.Legends[kind] then Cfg.Legends[kind].Own else "Your first unit"
 end
 function openUnits()
-	local f = window(620, 236, "YOUR UNITS")
+	local f = window(660, 246, "YOUR UNITS")
 	text(f, `Tap to bring or leave. You can bring {Cfg.Loadout}.`, 14, { Position = U2(230, 12), Size = U2(330, 18), FontFace = BOLD, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = rgb(206, 212, 236) })
 	for i, kind in Cfg.UnitOrder do
 		local def, have = Cfg.Units[kind], me:GetAttribute("U_" .. kind)
 		local c
-		c = card(f, kind, 94, 122, function()
+		c = card(f, kind, 86, 122, function()
 			if have then
 				Act:FireServer("Equip", kind)
 				task.delay(0.15, function()
@@ -397,8 +397,8 @@ function openUnits()
 				Hud.toast(chance(kind))
 			end
 		end)
-		c.b.Position = U2(4 + (i - 1) * 104, 70)
-		local word = text(c.foot, "", 11, { Size = UDim2.fromScale(1, 1) })
+		c.b.Position = U2(4 + (i - 1) * 94, 70)
+		local word = text(c.foot, "", 10, { Size = UDim2.fromScale(1, 1) })
 		function c.show()
 			local on = me:GetAttribute("E_" .. kind)
 			word.Text = if not have then "LOCKED" elseif on then "IN TEAM" else "TAP TO BRING"
@@ -408,12 +408,12 @@ function openUnits()
 		if not have then
 			c.b.BackgroundColor3, c.pic.ImageColor3 = GREY, rgb(26, 20, 40)
 		end
-		text(f, def.Name, 14, { Position = U2((i - 1) * 104, 196), Size = U2(102, 16) })
-		text(f, if have then stars(have) else chance(kind), if have then 14 else 10, { Position = U2((i - 1) * 104, 213), Size = U2(102, 16), FontFace = BOLD, TextColor3 = if have then rgb(255, 206, 70) else rgb(206, 212, 236) })
+		text(f, def.Name, 13, { Position = U2((i - 1) * 94, 196), Size = U2(94, 16) })
+		text(f, if have then stars(have) else chance(kind), if have then 14 else 10, { Position = U2((i - 1) * 94 + 4, 213), Size = U2(86, 28), FontFace = BOLD, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = if have then rgb(255, 206, 70) else rgb(206, 212, 236) })
 	end
 end
--- the prize card used by the chest and by winning El Silbon
-local function prize(f: any, kind: string, y: number, isNew: boolean, star: number): any
+-- the prize card used by the chest and by winning a legend
+local function prize(f: any, kind: string, y: number, isNew: boolean, star: number, full: boolean): any
 	local def = Cfg.Units[kind]
 	local c = card(f, kind, 128, 150, function() end)
 	c.b.AnchorPoint, c.b.Position = V2(0.5, 0), UDim2.new(0.5, 0, 0, y)
@@ -421,10 +421,9 @@ local function prize(f: any, kind: string, y: number, isNew: boolean, star: numb
 	c.b.Squish.Scale = 0.2
 	Tween:Create(c.b.Squish, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	text(f, def.Name, 26, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 156), Size = U2(320, 30) })
-	text(f, if isNew then "NEW UNIT!" elseif star >= Cfg.MaxStars and not isNew and Hud.full then `Already full: +{Cfg.CopyGold} gold` else `{stars(star)}  stronger!`, 16, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 186), Size = U2(320, 20), TextColor3 = if isNew then rgb(120, 245, 140) else rgb(255, 206, 70) })
+	text(f, if isNew then "NEW UNIT!" elseif full then `Already full: +{Cfg.CopyGold} gold` else `{stars(star)}  stronger!`, 16, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, y + 186), Size = U2(320, 20), TextColor3 = if isNew then rgb(120, 245, 140) else rgb(255, 206, 70) })
 	return c
 end
-local before = {} :: any -- stars before the prize, to know if the copy turned into gold
 local opening = false
 local function openChest()
 	local f = window(430, 300, "CHEST")
@@ -449,9 +448,6 @@ local function openChest()
 			return
 		end
 		opening = true
-		for _, k in Cfg.UnitOrder do
-			before[k] = me:GetAttribute("U_" .. k) or 0
-		end
 		Act:FireServer("Crate")
 		Art.sound("creak", 0.5)
 		task.spawn(function() -- the chest shakes until the server has answered
@@ -469,9 +465,8 @@ end
 function Hud.crate(e: any)
 	task.wait(0.8)
 	opening = false
-	Hud.full = before[e.kind] == Cfg.MaxStars
 	local f = window(340, 290)
-	prize(f, e.kind, 6, e.new, e.star)
+	prize(f, e.kind, 6, e.new, e.star, e.full)
 	Art.sound("prize", 0.55)
 	local b = button(f, GREEN, U2(150, 46), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 240) }, closeWindow)
 	text(b, "NICE!", 20, { Size = UDim2.new(1, 0, 1, -4) })
@@ -479,7 +474,6 @@ end
 function Hud.finish(e: any)
 	stopPlacing()
 	World.select(nil)
-	Hud.full = e.drop and not e.new and before.Silbon == Cfg.MaxStars
 	task.wait(if e.win then 2.4 else 0.8)
 	if phase() ~= "Result" then
 		return
@@ -489,12 +483,12 @@ function Hud.finish(e: any)
 	text(f, if e.win then "YOU WIN!" else "BASE LOST", 46, { Size = UDim2.new(1, 0, 0, 52), TextColor3 = if e.win then rgb(255, 214, 80) else rgb(255, 120, 110) })
 	local y = 58
 	if e.drop then
-		prize(f, "Silbon", y, e.new, e.star)
+		prize(f, Cfg.Legend, y, e.new, e.star, e.full)
 		y += 212
 	else
-		text(f, if e.win then "You beat El Silbón, but he got away." else `You reached wave {e.wave} of {#Cfg.Waves}.`, 18, { Position = U2(0, y), Size = UDim2.new(1, 0, 0, 22) })
-		local left = Cfg.DropSure - (me:GetAttribute("Miss") or 0)
-		text(f, if e.win then `{math.floor(Cfg.DropChance * 100)}% to catch him each win. Yours for sure in {left} more {if left == 1 then "win" else "wins"}.` else "Place more units and upgrade them!", 16, { Position = U2(0, y + 26), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+		text(f, if e.win then Cfg.Away else `You reached wave {e.wave} of {#Cfg.Waves}.`, 18, { Position = U2(0, y), Size = UDim2.new(1, 0, 0, 22) })
+		local left = Cfg.DropSure - (me:GetAttribute("M_" .. Cfg.Legend) or 0)
+		text(f, if e.win then `{math.floor(Cfg.DropChance * 100)}% to catch {Cfg.Him} each win. Yours for sure in {left} more {if left == 1 then "win" else "wins"}.` else "Place more units and upgrade them!", 16, { Position = U2(0, y + 26), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
 		y += 54
 	end
 	local g = price(f, "Gold", 24, { Position = U2(0, y) })
@@ -505,17 +499,26 @@ function Hud.finish(e: any)
 		Act:FireServer("Play")
 	end)
 	text(a, "PLAY AGAIN", 20, { Size = UDim2.new(1, 0, 1, -4) })
-	local h = button(f, BLUE, U2(190, 52), { Position = U2(34, y) }, function()
+	local h = button(f, if e.opens then GOLD else BLUE, U2(190, 52), { Position = U2(34, y) }, function()
 		closeWindow()
 		Act:FireServer("Home")
+		if e.opens then -- straight to the map of the next legend
+			Act:FireServer("Pick", e.opens)
+		end
 	end)
-	text(h, "HOME", 20, { Size = UDim2.new(1, 0, 1, -4) })
+	if e.opens then
+		icon(h, e.opens, 60, { Position = U2(4, -12) })
+		text(h, "NEW LEGEND", 12, { Position = U2(62, 7), Size = U2(124, 14) })
+		text(h, Cfg.Legends[e.opens].Title, 17, { Position = U2(62, 22), Size = U2(124, 20) })
+	else
+		text(h, "HOME", 20, { Size = UDim2.new(1, 0, 1, -4) })
+	end
 end
 
 -- HOME
 local home = new("Frame", root, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false })
-text(home, "EL SILBÓN", 46, { Position = U2(0, 44), Size = UDim2.new(1, 0, 0, 52), TextColor3 = rgb(255, 236, 206) })
-text(home, "Beat him. Then he is yours.", 18, { Position = U2(0, 94), Size = UDim2.new(1, 0, 0, 22), TextColor3 = rgb(255, 196, 110) })
+local title = text(home, "", 46, { Position = U2(0, 44), Size = UDim2.new(1, 0, 0, 52), TextColor3 = rgb(255, 236, 206) })
+local under = text(home, "", 18, { Position = U2(0, 94), Size = UDim2.new(1, 0, 0, 22), TextColor3 = rgb(255, 196, 110) })
 local play = button(home, GREEN, U2(180, 62), { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112) }, function()
 	Act:FireServer("Play")
 end)
@@ -531,6 +534,50 @@ local units = button(home, BLUE, U2(116, 52), { AnchorPoint = V2(0, 1), Position
 	openUnits()
 end)
 text(units, "UNITS", 19, { Size = UDim2.new(1, 0, 1, -4) })
+
+-- LEGENDS: one tile each on the left edge
+local tiles = {}
+for i, name in Cfg.LegendOrder do
+	local l = Cfg.Legends[name]
+	local b = button(home, NAVY, U2(148, 58), { Name = name, Position = U2(14, 62 + (i - 1) * 68) }, function()
+		if l.Need and (me:GetAttribute("W_" .. l.Need) or 0) == 0 then
+			deny(`Beat {Cfg.Units[l.Need].Name} first!`)
+		else
+			Act:FireServer("Pick", name)
+		end
+	end)
+	local clip = new("Frame", b, { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = V2(0, 1), Position = UDim2.new(0, 3, 1, -5), Size = U2(56, 66), ZIndex = 2 })
+	local pic = icon(clip, name, 60, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 2) })
+	text(b, l.Title, 14, { Position = U2(60, 10), Size = U2(84, 18), TextXAlignment = Enum.TextXAlignment.Left })
+	local note = text(b, "", 11, { Position = U2(60, 29), Size = U2(86, 14), FontFace = BOLD, TextXAlignment = Enum.TextXAlignment.Left })
+	local dot = new("Frame", b, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(1, -10, 0, 2), Size = U2(40, 20), BackgroundColor3 = RED, ZIndex = 6 })
+	new("UICorner", dot, { CornerRadius = UDim.new(0, 6) })
+	new("UIStroke", dot, { Color = INK, Thickness = 2 })
+	text(dot, "NEW", 12, { Size = UDim2.fromScale(1, 1), ZIndex = 7 })
+	tiles[name] = { b = b, pic = pic, note = note, dot = dot, edge = b:FindFirstChildOfClass("UIStroke") }
+end
+local function drawTiles()
+	for name, q in tiles do
+		local need, wins, on = Cfg.Legends[name].Need, me:GetAttribute("W_" .. name) or 0, Cfg.Legend == name
+		local open = not need or (me:GetAttribute("W_" .. need) or 0) > 0
+		q.b.Visible = me:GetAttribute("Gold") ~= nil
+		q.b.BackgroundColor3 = if on then BLUE elseif open then NAVY else GREY
+		q.edge.Color, q.edge.Thickness = if on then WHITE else INK, if on then 3 else 2.5
+		q.pic.ImageColor3 = if open then WHITE else rgb(26, 20, 40)
+		q.note.Text = if not open then `Beat {Cfg.Units[need].Name}` elseif wins > 0 then `Beaten {wins}x` else "Not beaten yet"
+		q.dot.Visible = open and need ~= nil and wins == 0 and not on
+	end
+end
+local curtain = new("Frame", me.PlayerGui:FindFirstChild("LTDCurtain") or new("ScreenGui", me.PlayerGui, { Name = "LTDCurtain", ResetOnSpawn = false, DisplayOrder = 5, ScreenInsets = Enum.ScreenInsets.None }), { Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 1, BorderSizePixel = 0 })
+function Hud.curtain() -- hides the moment the other map comes in and its shadows are worked out
+	curtain.BackgroundTransparency = 0
+	Tween:Create(curtain, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.9), { BackgroundTransparency = 1 }):Play()
+end
+function Hud.legend()
+	bossName.Text, title.Text, under.Text = Cfg.Title, Cfg.Title, Cfg.Home
+	Art.icon(bossIcon, Cfg.Legend)
+end
+Hud.legend()
 
 -- INPUT on the map
 local function tap(at: Vector2)
@@ -610,6 +657,9 @@ function Hud.step(dt: number)
 	play.TextLabel.TextSize = if loaded then 32 else 24
 	chest.Visible, units.Visible = loaded, loaded
 	goldPill.Visible = p == "Ready" and loaded
+	if home.Visible then
+		drawTiles()
+	end
 	musicBtn.Visible, musicBtn.Position = loaded, UDim2.new(1, if playing then -84 elseif p == "Ready" then -132 else -12, 0, if playing then 8 else 6)
 	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")
 	toastText.Position = UDim2.new(0.5, 0, 1, if p == "Ready" and not windowOpen then -186 else -170)

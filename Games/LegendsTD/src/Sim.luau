@@ -5,7 +5,7 @@ Sim.__index = Sim
 function Sim.new(cfg: any, seed: number?): any
 	return setmetatable({ cfg = cfg, rng = if seed then Random.new(seed) else Random.new(), clock = 0, phase = "Count", ends = cfg.CountTime, wave = 0,
 		baseHP = cfg.BaseHP, players = {}, units = {}, nextUnit = 1, version = 0, enemies = {}, nextId = 1, queue = {}, at = 1, events = {}, shots = {},
-		boss = nil, bags = 0, whistleAt = 0, result = "", earned = 0, most = 0 }, Sim) :: any
+		boss = nil, bags = 0, powerAt = 0, result = "", earned = 0, most = 0 }, Sim) :: any
 end
 function Sim._fx(self: any, e: any)
 	table.insert(self.events, e)
@@ -103,7 +103,7 @@ function Sim._spawn(self: any, kind: string, dist: number?)
 	self.nextId = self.nextId % 65000 + 1
 	table.insert(self.enemies, e)
 	if kind == "Boss" then
-		self.boss, self.bags, self.whistleAt = e, 0, self.clock + cfg.Whistle.First
+		self.boss, self.bags, self.powerAt = e, 0, self.clock + (cfg.Whistle or cfg.Hop).First
 		self:_fx({ t = "boss" })
 	end
 end
@@ -184,7 +184,15 @@ function Sim.step(self: any, dt: number)
 		self.at += 1
 	end
 	for _, e in self.enemies do
-		e.dist += cfg.Enemies[e.kind].Speed * (if e.slowTill > self.clock then 1 - e.slow else 1) * dt
+		local go = cfg.Enemies[e.kind].Speed * (if e.slowTill > self.clock then 1 - e.slow else 1)
+		if e.hop then -- the hut: crouch, then a long jump along the road
+			local t, hop = self.clock - e.hop, cfg.Hop
+			go = if t < hop.Crouch then 0 else hop.Far / hop.Air
+			if t >= hop.Crouch + hop.Air then
+				e.hop = nil
+			end
+		end
+		e.dist += go * dt
 		e.pos = cfg.pointAt(e.dist)
 	end
 	self.most = math.max(self.most, #self.enemies)
@@ -193,8 +201,14 @@ function Sim.step(self: any, dt: number)
 	end
 	local boss = self.boss
 	if boss and boss.hp > 0 then
-		if self.clock >= self.whistleAt then
-			self.whistleAt = self.clock + cfg.Whistle.Every
+		if cfg.Hop and self.clock >= self.powerAt then
+			self.powerAt = self.clock + cfg.Hop.Every
+			if boss.dist + cfg.Hop.Far * 2 < cfg.PathLength then -- never jumps into the base
+				boss.hop = self.clock
+				self:_fx({ t = "hop" })
+			end
+		elseif cfg.Whistle and self.clock >= self.powerAt then
+			self.powerAt = self.clock + cfg.Whistle.Every
 			self:_fx({ t = "whistle" })
 			for _, u in self.units do
 				if (u.pos - boss.pos).Magnitude <= cfg.Whistle.Range then
@@ -202,12 +216,12 @@ function Sim.step(self: any, dt: number)
 				end
 			end
 		end
-		local share = cfg.SackAt[self.bags + 1]
+		local share = cfg.Bag.At[self.bags + 1]
 		if share and boss.hp <= boss.max * share then
 			self.bags += 1
 			self:_fx({ t = "bag" })
-			for i = 1, cfg.SackCount do
-				self:_spawn("Sack", math.max(0, boss.dist + (3 - i * 1.6) * cfg.Scale))
+			for i = 1, cfg.Bag.Count do
+				self:_spawn(cfg.Bag.Kind, math.max(0, boss.dist + (3 - i * 1.6) * cfg.Scale))
 				local e = self.enemies[#self.enemies]
 				e.pos = cfg.pointAt(e.dist)
 			end

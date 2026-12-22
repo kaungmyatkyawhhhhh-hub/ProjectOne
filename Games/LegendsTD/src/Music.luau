@@ -1,18 +1,23 @@
 --!strict
--- Music: our own joropo (art/music.py). One file, three loops. Which one plays follows from the match, so nothing has to start or stop it.
+-- Music: our own, one file per legend with three loops. Which one plays follows from the match, so nothing has to start or stop it.
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local State, me = LTD:WaitForChild("State"), game:GetService("Players").LocalPlayer
 local Boss = require(LTD:WaitForChild("BossScene")) :: any
-local Music = { File = "rbxassetid://123603493684423" } :: any
-Music.Loops = { home = { 0.4, 46.1143 }, waves = { 46.9143, 108.8498 }, boss = { 109.6498, 160.0498 } }
+local Music = {} :: any
+Music.Files = {
+	Silbon = { File = "rbxassetid://123603493684423", Loops = { home = { 0.4, 46.1143 }, waves = { 46.9143, 108.8498 }, boss = { 109.6498, 160.0498 } } }, -- joropo (art/music.py)
+	Yaga = { File = "rbxassetid://89651823168361", Loops = { home = { 0.4, 48.4 }, waves = { 49.2, 113.2 }, boss = { 114, 175.3954 } } }, -- winter forest (art/music_yaga.py)
+}
 Music.Volume = { home = 0.24, waves = 0.3, rest = 0.19, boss = 0.36 }
 Music.tracks = {} :: any
-for name, r in Music.Loops do
-	local s = Instance.new("Sound")
-	s.Name, s.SoundId, s.Volume, s.Looped = "LTD_music_" .. name, Music.File, 0, true
-	s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion = true, NumberRange.new(r[1], r[2]), NumberRange.new(r[1], r[2])
-	s.Parent = game:GetService("SoundService")
-	Music.tracks[name] = s
+for legend, f in Music.Files do
+	for name, r in f.Loops do
+		local s = Instance.new("Sound")
+		s.Name, s.SoundId, s.Volume, s.Looped = `LTD_music_{legend}_{name}`, f.File, 0, true
+		s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion = true, NumberRange.new(r[1], r[2]), NumberRange.new(r[1], r[2])
+		s.Parent = game:GetService("SoundService")
+		Music.tracks[`{legend}_{name}`] = { s = s, boss = name == "boss", from = r[1] }
+	end
 end
 local fought, dip = false, 0
 -- the music steps back for a moment (his whistle)
@@ -43,11 +48,12 @@ function Music.step(dt: number)
 	if os.clock() < dip then
 		volume *= 0.3
 	end
-	for n, s in Music.tracks do
-		local goal = if n == name then volume else 0
+	local now = name and `{State:GetAttribute("Legend") or "Silbon"}_{name}`
+	for n, q in Music.tracks do
+		local s, goal = q.s, if n == now then volume else 0
 		if goal > 0 and not s.IsPlaying and s.IsLoaded then
-			s.Volume = if n == "boss" then goal else 0 -- his music starts with a hit, the others fade in
-			s.TimePosition = Music.Loops[n][1]
+			s.Volume = if q.boss then goal else 0 -- the boss music starts with a hit, the others fade in
+			s.TimePosition = q.from
 			s:Play()
 		end
 		local step = dt * (if goal > s.Volume then 0.25 else 0.55)

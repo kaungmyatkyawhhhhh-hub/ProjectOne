@@ -1,7 +1,7 @@
 --!strict
 -- LTDServer: players, gold, crates, the boss prize, and the match (rules in Sim). Progress is kept by Save.
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
+local RunService, Lighting = game:GetService("RunService"), game:GetService("Lighting")
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
@@ -21,12 +21,41 @@ end
 local function get(o: Instance, k: string): any
 	return o:GetAttribute(k)
 end
+-- the map, the light and the numbers of a legend. Both maps are always there, so a change is one move
+local function choose(name: string)
+	Cfg.use(name)
+	local old, maps = workspace:FindFirstChild("Map"), LTD:WaitForChild("Maps")
+	if not old or get(old, "Legend") ~= name then
+		local map = maps:WaitForChild(name)
+		if old then
+			old.Name = get(old, "Legend")
+			old.Parent = maps
+		end
+		map.Name = "Map"
+		map.Parent = workspace
+	end
+	for k, v in Cfg.Look.Light do
+		(Lighting :: any)[k] = v
+	end
+	for _, q in { "Atmosphere", "Grade", "Bloom" } do
+		for k, v in Cfg.Look[q] do
+			(Lighting :: any)[q][k] = v
+		end
+	end
+	(workspace :: any).SpawnLocation.Position = Vector3.new(Cfg.Spawn.X, 0.5, Cfg.Spawn.Z)
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			p.Character:PivotTo(CFrame.new(Cfg.Spawn + Vector3.new(0, 1, 0)))
+		end
+	end
+	set(State, "Legend", name)
+end
 -- a copy of a unit: new, one more star, or gold when it is full
-local function give(p: Player, kind: string): (boolean, number)
+local function give(p: Player, kind: string): (boolean, number, boolean)
 	local stars = get(p, "U_" .. kind) or 0
 	if stars >= Cfg.MaxStars then
 		set(p, "Gold", get(p, "Gold") + Cfg.CopyGold)
-		return false, stars
+		return false, stars, true
 	end
 	set(p, "U_" .. kind, stars + 1)
 	if stars == 0 then
@@ -36,7 +65,7 @@ local function give(p: Player, kind: string): (boolean, number)
 		end
 		set(p, "E_" .. kind, n < Cfg.Loadout)
 	end
-	return stars == 0, stars + 1
+	return stars == 0, stars + 1, false
 end
 local function loadout(p: Player): any
 	local l = {}
@@ -86,17 +115,23 @@ local function reward()
 			local win = sim.result == "Win"
 			local gold = Cfg.WaveGold * (if win then #Cfg.Waves else sim.wave - 1) + (if win then Cfg.WinGold else 0)
 			set(p, "Gold", get(p, "Gold") + gold)
-			local drop, new, star = false, false, 0
+			local drop, new, star, full, opens = false, false, 0, false, nil
 			if win then
-				set(p, "Wins", get(p, "Wins") + 1)
-				set(p, "Miss", get(p, "Miss") + 1)
-				if rng:NextNumber() < Cfg.DropChance or get(p, "Miss") >= Cfg.DropSure then
+				local me, wins, miss = Cfg.Legend, "W_" .. Cfg.Legend, "M_" .. Cfg.Legend
+				set(p, wins, get(p, wins) + 1)
+				set(p, miss, get(p, miss) + 1)
+				if rng:NextNumber() < Cfg.DropChance or get(p, miss) >= Cfg.DropSure then
 					drop = true
-					set(p, "Miss", 0)
-					new, star = give(p, "Silbon")
+					set(p, miss, 0)
+					new, star, full = give(p, me)
+				end
+				for _, n in Cfg.LegendOrder do
+					if Cfg.Legends[n].Need == me and get(p, wins) == 1 then
+						opens = n
+					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", win = win, gold = gold, wave = sim.wave, drop = drop, new = new, star = star } })
+			Fx:FireClient(p, { { t = "end", win = win, gold = gold, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end
@@ -157,8 +192,8 @@ local function openCrate(p: Player)
 		end
 		roll -= o[2]
 	end
-	local new, star = give(p, pick)
-	Fx:FireClient(p, { { t = "crate", kind = pick, new = new, star = star } })
+	local new, star, full = give(p, pick)
+	Fx:FireClient(p, { { t = "crate", kind = pick, new = new, star = star, full = full } })
 end
 Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 	local c, now = calls[p] or { n = 0, at = 0 }, os.clock()
@@ -182,6 +217,11 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 				end
 			end
 			publish()
+		end
+	elseif what == "Pick" then -- another legend, only between matches and only if you have beaten the one before
+		local l = type(a) == "string" and Cfg.Legends[a]
+		if l and not sim and a ~= Cfg.Legend and (not l.Need or get(p, "W_" .. l.Need) > 0) then
+			choose(a)
 		end
 	elseif what == "Home" then
 		if sim and sim.phase == "Result" then
@@ -308,6 +348,7 @@ Players.PlayerRemoving:Connect(function(p)
 		endMatch()
 	end
 end)
+choose(Cfg.LegendOrder[1])
 endMatch()
 for _, p in Players:GetPlayers() do
 	task.spawn(join, p)
