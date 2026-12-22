@@ -691,12 +691,20 @@ end
 -- handles both fists stay within 0.3 studs of a handle's middle line for the whole rep. Get on a machine first;
 -- opts.seconds of sampling (default 2, the worst sample counts), opts.machine = the model (default: the nearest one).
 local GRIP_MAX = 0.3
+-- (22 Dec) machines whose handhold has its own part name; on a weight-stack machine "Bar" is the selector pin, never a handhold
+local GRIP_NAME = { LegCurl = "HandleBar", CalfRaise = "Arm" }
 local function gripParts(model: Model): { BasePart }
 	local list = {}
+	local own = GRIP_NAME[model:GetAttribute("MachineId")]
+	if own then
+		for _, x in ipairs(model:GetChildren()) do if x.Name == own and x:IsA("BasePart") then table.insert(list, x) end end
+		return list
+	end
+	local stack = model:GetAttribute("Stack")
 	for _, x in ipairs(model:GetDescendants()) do
 		if x:IsA("BasePart") and x.Transparency < 0.95 then
 			local holder = x:FindFirstAncestorWhichIsA("Model")
-			local named = x.Name == "Grip" or x.Name == "Handle" or x.Name == "Bar" or x.Name == "HangBar" or x.Name == "HandleGrip"
+			local named = x.Name == "Grip" or x.Name == "Handle" or (x.Name == "Bar" and not stack) or x.Name == "HangBar" or x.Name == "HandleGrip"
 			local inHandle = holder and holder ~= model and (holder.Name == "HandleR" or holder.Name == "HandleL" or holder.Name == "HandleBoth")
 			if named or (inHandle and not (holder :: Model):FindFirstChild("HandleGrip", true)) then table.insert(list, x) end
 		end
