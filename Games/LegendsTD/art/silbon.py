@@ -10,7 +10,7 @@ def mat(n,c,emit=0):
     if emit: b.inputs["Emission Color"].default_value=c; b.inputs["Emission Strength"].default_value=emit
     m.diffuse_color=c; return m
 M={k:mat(k,*v) for k,v in dict(straw=((206,164,92),),straw2=((158,112,58),),band=((168,38,44),),skin=((186,192,170),),skin2=((128,140,122),),dark=((26,18,24),),eye=((255,150,20),4),
- shirt=((236,222,190),),shirt2=((196,172,132),),pants=((62,66,96),),patch=((120,70,60),),patch2=((74,112,104),),sack=((156,110,66),),sack2=((112,74,44),),rope=((226,194,130),),lip=((140,84,92),)).items()}
+ shirt=((236,222,190),),shirt2=((196,172,132),),pants=((62,66,96),),patch=((120,70,60),),patch2=((74,112,104),),sack=((156,110,66),),sack2=((112,74,44),),rope=((226,194,130),),lip=((112,104,92),),brass=((206,160,70),),stitch=((70,46,36),),nail=((92,84,70),),shirt3=((150,124,92),)).items()}
 def obj(n,bm,ms,smooth=True):
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
     me=bpy.data.meshes.new(n); bm.to_mesh(me); bm.free()
@@ -76,7 +76,9 @@ belt=tube("d",[(math.cos(t/16*math.tau)*.98,math.sin(t/16*math.tau)*.7,6.75+.05*
 tail=[tube("e",[(.25,-.72,6.7,.09),(.34,-.86,6.1,.08),(.3,-.84,5.4,.1)],["rope"],8),ball("k",(.25,-.76,6.75),(.2,.16,.2),"rope",10)]
 kerch=tube("f",[(math.cos(t/14*math.tau)*.62,-.5+math.sin(t/14*math.tau)*.5,10.75-.14*math.sin(t/14*math.tau+math.pi),.17) for t in range(15)],["band"],8)
 kp=tube("g",[(0,-1.0,10.75,.34),(.05,-1.12,10.3,.26),(.08,-1.1,9.85,.05)],["band"],8,.35)
-join("Torso",[body,hem,belt,kerch,kp,lay("p",(.5,-.56,8.15),.24,.28,"patch2",(.5,-1,0),.05)]+but+tail)
+vest=[tube("v",[(s*.74,-.42,10.35,.42),(s*.8,-.5,9.5,.46),(s*.74,-.46,8.4,.4),(s*.68,-.4,7.3,.42),(s*.7,-.4,6.75,.46)],["shirt3"],10,.62,.22,.12) for s in(-1,1)]
+sew=[tube("t",[(s*.42,-.86,z,.03),(s*.56,-.9,z+.1,.03)],["stitch"],4) for s in(-1,1) for z in(7.4,7.8,8.2,8.6,9.0,9.4,9.8)]
+join("Torso",vest+sew+[body,hem,belt,kerch,kp,lay("p",(.5,-.56,8.15),.24,.28,"patch2",(.5,-1,0),.05)]+but+tail)
 # HEAD: long hollow face, long nose, lips pushed out for the whistle
 neck=tube("a",[(0,-.45,10.7,.32),(0,-.8,11.3,.28),(0,-1.0,11.8,.36)],["skin"],12)
 skull=ball("b",(0,-1.05,12.55),(.72,.8,.85),"skin",20)
@@ -85,10 +87,13 @@ sock=[ball("s",(.31*s,-1.72,12.5),(.25,.16,.2),"dark",14,Euler((0,math.radians(1
 eyes=[ball("e",(.31*s,-1.86,12.48),(.115,.08,.115),"eye",12) for s in(-1,1)]
 brow=[tube("w",[(.6*s,-1.6,12.82,.07),(.34*s,-1.9,12.8,.12),(.1*s,-1.9,12.66,.09)],["skin2"],8) for s in(-1,1)]
 nose=tube("n",[(0,-1.78,12.6,.1),(0,-2.05,12.3,.15),(0,-2.32,11.98,.2),(0,-2.2,11.86,.12)],["skin"],12)
-lips=tube("l",[(0,-1.68,11.5,.2),(0,-1.92,11.5,.19),(0,-2.06,11.5,.13)],["lip"],14); hole=ball("o",(0,-2.06,11.5),(.07,.03,.07),"dark",10)
+lips=tube("l",[(0,-1.68,11.5,.2),(0,-1.92,11.5,.19),(0,-2.06,11.5,.13)],["lip"],14); hole=ball("o",(0,-2.06,11.5),(.1,.045,.1),"dark",10)
 ears=[ball("q",(.74*s,-1.0,12.35),(.1,.2,.33),"skin",10,Euler((0,math.radians(18*s),0))) for s in(-1,1)]
 hair=[tube("i",[(math.cos(a)*.62,-1.0+math.sin(a)*.66,12.7,.13),(math.cos(a)*.78,-.95+math.sin(a)*.8,12.0,.11),(math.cos(a+.1)*.74,-.9+math.sin(a)*.76,11.3-random.random()*.5,.03)],["dark"],7) for a in[-.12+i*.31 for i in range(11)]]
-join("Head",[neck,skull,jaw,nose,lips,hole]+sock+eyes+brow+ears+hair)
+wr=[tube("w",[(math.cos(a)*.2,-1.8,11.5+math.sin(a)*.2,.03),(math.cos(a)*.36,-1.62,11.5+math.sin(a)*.4,.05),(math.cos(a)*.44,-1.42,11.5+math.sin(a)*.55,.015)],["skin2"],5) for a in[k/10*math.tau for k in range(10)]]
+bag=[tube("g",[(.1*s,-1.9,12.3,.04),(.33*s,-1.88,12.2,.08),(.55*s,-1.62,12.32,.04)],["skin2"],6) for s in(-1,1)]
+stub=[tube("s",[(x,-1.5-.06*(1-abs(x)),11.12+abs(x)*.5,.03),(x*1.1,-1.75,10.95+abs(x)*.4,.008)],["dark"],4) for x in[-.3+.06*k for k in range(11)]]
+join("Head",wr+bag+stub+[neck,skull,jaw,nose,lips,hole]+sock+eyes+brow+ears+hair)
 # HAT: huge frayed straw brim, dented crown, red band
 def hat():
     bm=bmesh.new(); prof=[(0,1.45),(.45,1.42),(.8,1.2),(.93,.7),(1.0,.12),(1.12,0),(1.7,-.06),(2.4,-.02),(3.05,.16)]; N=40; R=[]
@@ -107,6 +112,20 @@ def hat():
     o=obj("Hat",bm,["straw","straw2","band"]); m=o.modifiers.new("t","SOLIDIFY"); m.thickness=.1; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier="t")
     o.rotation_euler=(math.radians(10),math.radians(-5),0); o.location=(0,-.98,12.98); return o
 hat()
+# hat trim: rolled edge, stitched band, brass buckle, a feather
+def trim():
+    h=bpy.data.objects["Hat"]; vs=[v.co for v in h.data.vertices]; e=[]
+    for k in range(40):
+        t=k/40*math.tau; e.append(max((v for v in vs if abs(math.atan2(v.y,v.x)-(t if t<=math.pi else t-math.tau))<.1),key=lambda v:v.x*v.x+v.y*v.y))
+    t=[tube("e",[(*q,.075) for q in e]+[(*e[0],.075)],["straw2"],6)]
+    for k in range(3): t.append(tube("w",[(math.cos(a/36*math.tau)*(1.35+.45*k),math.sin(a/36*math.tau)*(1.35+.45*k),max((v.z for v in vs if (v.x-math.cos(a/36*math.tau)*(1.35+.45*k))**2+(v.y-math.sin(a/36*math.tau)*(1.35+.45*k))**2<.09),default=.1)+.0,.035) for a in range(37)],["straw2"],4))
+    t+=[box_((0,-1.02,.42),(.5,.14,.5),"brass"),box_((0,-1.08,.42),(.26,.14,.26),"dark"),tube("f",[(.95,-.1,.3,.05),(1.12,.15,1.2,.16),(1.1,.5,2.0,.14),(1.0,.85,2.5,.02)],["dark"],6,.3)]
+    m=h.matrix_basis.copy(); [setattr(o,"matrix_basis",m) for o in t]; join("Hat",[h]+t)
+def box_(c,s,m):
+    bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1)
+    for v in bm.verts: v.co=V((v.co.x*s[0]+c[0],v.co.y*s[1]+c[1],v.co.z*s[2]+c[2]))
+    bmesh.ops.bevel(bm,geom=list(bm.edges),offset=.03,segments=1,affect="EDGES"); return obj("b",bm,[m],False)
+trim()
 # ARMS: to below the knee, big hands. Right one holds the sack rope, left one hangs with spread fingers
 def hand(c,d,fw):
     c=V(c); d=V(d).normalized(); a=d.cross(V((0,1,0))).normalized(); r=[ball("h",c,(.3,.2,.34),"skin",12)]
@@ -125,7 +144,12 @@ fr=tube("b",[(1.2,-.55,11.0,.17),(1.1,-.85,10.98,.3),(1.02,-1.1,11.02,.42)],["sa
 rp=tube("c",[(1.2+math.cos(t/10*math.tau)*.02,-.5+math.sin(t/10*math.tau)*.28,11.02+math.cos(t/10*math.tau)*.28,.08) for t in range(11)],["rope"],7)
 bump=[ball("d",c,r,"sack",12) for c,r in(((2.95,1.2,8.6),(.55,.5,.6)),((2.6,2.6,7.6),(.6,.6,.5)),((.75,2.2,8.4),(.5,.6,.7)))]
 pc=[lay("p",(3.28,1.0,7.6),.5,.55,"patch",(1,-.35,-.1),.12),lay("p",(1.9,3.2,8.9),.6,.5,"sack2",(0,1,.1),.12)]
-join("Sack",[s,fr,rp]+bump+pc)
+st=[]
+for z in[7.0+.42*k for k in range(9)]:
+    q=[v.co for v in s.data.vertices if abs(v.co.z-z)<.75 and v.co.y>1.2 and abs(v.co.x-2.1)<.7]
+    if q:
+        c=max(q,key=lambda v:v.y); st.append(tube("x",[(c.x-.28,c.y+.02,z-.12,.05),(c.x,c.y+.1,z,.06),(c.x+.28,c.y+.02,z+.12,.05)],["rope"],5))
+join("Sack",st+[s,fr,rp]+bump+pc)
 # far too tall: stretch the legs, lift the rest and lean it forward over the player
 from mathutils import Matrix
 K=1.5; up=6.6*(K-1); lean=Matrix.Translation((0,0,6.6+up))@Matrix.Rotation(math.radians(7),4,"X")@Matrix.Translation((0,0,-6.6))
@@ -139,6 +163,36 @@ for o in list(bpy.data.objects):
 tris=sum(len(p.vertices)-2 for o in bpy.data.objects if o.type=="MESH" for p in o.data.polygons)
 print("TRIS",tris,{o.name:sum(len(p.vertices)-2 for p in o.data.polygons) for o in bpy.data.objects})
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,"silbon.blend"))
+# GAME COPY: colours go into the corners (one material), the glowing eyes become their own part, markers give the import turn
+def onemat():
+    one=bpy.data.materials.new("One"); one.use_nodes=True
+    b=next(x for x in one.node_tree.nodes if x.type=="BSDF_PRINCIPLED"); c=one.node_tree.nodes.new("ShaderNodeVertexColor"); c.layer_name="Col"; one.node_tree.links.new(c.outputs[0],b.inputs["Base Color"]); b.inputs["Roughness"].default_value=1
+    return one
+def game():
+    head=bpy.data.objects["Head"]; bpy.ops.object.select_all(action="DESELECT"); head.select_set(True); bpy.context.view_layer.objects.active=head
+    ei=[i for i,m in enumerate(head.data.materials) if m.name=="eye"][0]
+    for p in head.data.polygons: p.select=p.material_index==ei
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.separate(type="SELECTED"); bpy.ops.object.mode_set(mode="OBJECT")
+    e=[o for o in bpy.context.selected_objects if o is not head][0]; e.name="Eyes"
+    one=onemat()
+    colour(one)
+def colour(one):
+    # Roblox reads corner colours as normal screen colours, so they are stored that way (not linear)
+    for o in [o for o in bpy.data.objects if o.type=="MESH"]:
+        me=o.data; me.name=o.name; a=me.color_attributes.new("Col","FLOAT_COLOR","CORNER"); lo=min(v.co.z for v in me.vertices); hi=max(v.co.z for v in me.vertices)
+        for p in me.polygons:
+            col=me.materials[p.material_index].diffuse_color
+            for li in p.loop_indices:
+                q=me.vertices[me.loops[li].vertex_index]; k=.95 if o.name.startswith(('Ground','Patch')) else .78+.27*(q.co.z-lo)/max(hi-lo,.01)+.07*noise.noise(q.co*1.7)+(-.08 if q.normal.z<-.3 else .04)
+                a.data[li].color=[1,1,1,1] if o.name=="Eyes" or o.name.endswith("Glow") else [min(1,max(0,pow(ch,1/2.2)*k)) for ch in col[:3]]+[1]
+        me.color_attributes.active_color=a; me.color_attributes.render_color_index=0
+        me.materials.clear(); me.materials.append(one)
+        for p in me.polygons: p.material_index=0
+        c=sum((V(k) for k in o.bound_box),V())/8; print("PART",o.name,[round(x,3) for x in c],[round(x,3) for x in o.dimensions])
+    for n,x in(("KitRef",0),("KitRefX",100)):
+        bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); q=obj(n,bm,["dark"]); q.location=(x,0,-30)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,os.environ["GAME"]+".glb"),export_format="GLB",export_apply=True,export_vertex_color="ACTIVE",export_all_vertex_colors=False,export_yup=True)
+if "GAME" in os.environ: game(); sys.exit()
 # RENDER: four views side by side at sunset
 sc=bpy.context.scene
 for e in("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):

@@ -84,6 +84,7 @@ C.Enemies = {
 	Big = { HP = 150, Speed = 8.5, Coins = 14, Leak = 4 },
 	Boss = { HP = 2800, Speed = 4.6, Coins = 0, Leak = 99 },
 }
+C.BossScene = 6.6 -- seconds the match waits for the boss entrance
 C.HPGrowth = 1.2
 C.CoopHP = 1.1
 -- { kind, count, gap, start second }

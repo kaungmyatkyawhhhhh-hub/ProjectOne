@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: roblox-3d-model-from-sheet - owner correction: TDS is not low-poly (what it really is, look before naming a style); group-owned uploads, corner colours in .glb. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 2: proportion beats detail, warp inside the mass function, centre the fist on the hand part, rate each sheet alone (order bias), test a real player at stage 0 / middle / max.
 - 2026-12-22: robux-revenue-sim v2 (checked against GYM ARC's real month, daily payer numbers, honest ranges, `--goal`); debate-kids-sim v2 (new `scripts/debate_sim.py`: soft objections, check against real player counts, ranges); impatient-kid-sim (calibrate to real 5-minute retention, no "100% stay" goal). The two kid sims are plugins: the owner must re-upload them.
 - 2026-12-19: roblox-3d-model-from-sheet - runtime skinned body on R15 (bones under the MeshPart, DataModel-content bake for the memory budget).

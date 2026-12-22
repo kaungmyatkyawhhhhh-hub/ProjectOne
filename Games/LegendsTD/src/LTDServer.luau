@@ -9,6 +9,7 @@ local State, Act, Fx, Snap = LTD:WaitForChild("State"), LTD:WaitForChild("Act") 
 local Units = State:WaitForChild("Units")
 local STEP, rng = 1 / 20, Random.new()
 local sim: any, spare, ticks, version, empties, speed = nil, 0, 0, -1, 0, 1
+local hold, skipped = 0, {} :: { [Player]: boolean } -- the match waits while the boss entrance plays
 local calls: { [Player]: { n: number, at: number } } = {}
 
 local function set(o: Instance, k: string, v: any)
@@ -74,7 +75,7 @@ local function publish()
 	set(State, "Phase", if sim then sim.phase else "Ready")
 end
 local function endMatch()
-	sim, version = nil, -1
+	sim, version, hold = nil, -1, 0
 	Units:ClearAllChildren()
 	publish()
 end
@@ -99,7 +100,7 @@ local function reward()
 	end
 end
 RunService.Heartbeat:Connect(function(dt)
-	if not sim or sim.phase == "Result" then
+	if not sim or sim.phase == "Result" or os.clock() < hold then
 		return
 	end
 	if RunService:IsStudio() and workspace:GetAttribute("LTD_Speed") then
@@ -119,6 +120,11 @@ RunService.Heartbeat:Connect(function(dt)
 	publish()
 	if #sim.events > 0 then
 		Fx:FireAllClients(sim.events)
+		for _, e in sim.events do
+			if e.t == "boss" then
+				hold, skipped, spare = os.clock() + Cfg.BossScene, {}, 0
+			end
+		end
 		sim.events = {}
 	end
 	if #sim.enemies > 0 or empties > 0 or sim.phase == "Result" then
@@ -178,6 +184,14 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		if sim and sim.phase == "Result" then
 			endMatch()
 		end
+	elseif what == "Skip" then -- goes on when everyone has skipped
+		skipped[p] = true
+		for _, q in Players:GetPlayers() do
+			if not skipped[q] then
+				return
+			end
+		end
+		hold = 0
 	elseif what == "Crate" then
 		openCrate(p)
 	elseif what == "Equip" and not (sim and sim.phase ~= "Result") and type(a) == "string" and Cfg.Units[a] and get(p, "U_" .. a) then
