@@ -1,4 +1,6 @@
-# GUI look D: build sheet
+# GUI look D: build sheet (ON HOLD, do not build)
+
+**Owner, 23 Dec, after "Build it": "our GUI design style looks bad, i cant describe it too".** He is being shown real game GUIs to point at: `2026-12-23 Real game GUIs to point at.jpg`.
 
 Owner, 23 Dec: "yes draw the mix on pc and phone", then "btw the icons look outdated. Build it". Look D is approved. The new icons were drawn after that message; the owner has not commented on them yet, so keep them easy to swap (one table of ids).
 
