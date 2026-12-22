@@ -7405,8 +7405,6 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Don't:** make a second kit or paint a window by hand in its own script before trying GlowSkin; GlowSkin may require only Config/GlowUI.
 
 ## 2026-12-23 Walking screen with one goal, and the Store by hand (v4731, saved, switch off, not published)
-- **ON HOLD, layout only (owner, 23 Dec, through the coordinator: "an exact copy of powerlifters"):** don't turn on `GlowUI.Switch.Hud`. Banned: a column of colour buttons on the left, a coach portrait in a gold ring with a line at the top, stamina and money bottom left, a yellow marker, green floor arrows. The five tiles below break the first one.
-- **Stays:** one goal at a time, the label and boss bubble rules, the Doctor checks, the link to the guide and goal data, and the Store.
 - **Decision:** five full-colour tiles on the left (Shop, Body, Auras, Gifts, More), one goal pill at the top, one path of light to a spotlight on the machine. Items, Daily and Xmas left the top and live in Gifts and More.
 - **Reason:** the 60-judge panel's winner ([[2026-12-23 Beat Power Lifters - build sheet]] section 1) and the owner's "looks like a corporate's company game". An 8 year old must know what to do in 2 seconds.
 - **Where:** `Shared/UI/GlowWalk` (pill, light, labels, the Auras and Gifts tiles), GlowHud (tile colours), SideMenu.Round2 and TopBar.Round2, GuidePath. It decides no goal: it reads `UIBus.CoachStep`, `CoachGoal` and `GrowPlace`. Store: `Shared/UI/GlowStore`, pictures only in `GlowUI.StorePictures`. Source: `Art/UIKit/gui_22dec/glow/kit/src_v4731`.
