@@ -1818,4 +1818,1412 @@ function Kit.RarityTag(text: string, color: Color3, props: { [string]: any }?, o
 			stroke.Transparency = 0
 		end
 	end
-	if opts.top and not Theme.ReducedMotion() t... (truncated)
+	if opts.top and not Theme.ReducedMotion() then
+		local shine = New("Frame", { Name = "Shine", BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), ZIndex = z, Parent = tag }, {
+			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
+		})
+		local sweep = New("UIGradient", { Name = "Sweep", Rotation = 20, Offset = Vector2.new(-1, 0), Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 1), NumberSequenceKeypoint.new(0.5, 0.5),
+			NumberSequenceKeypoint.new(0.58, 1), NumberSequenceKeypoint.new(1, 1) }), Parent = shine })
+		game:GetService("TweenService"):Create(sweep, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, -1, false, 2.4),
+			{ Offset = Vector2.new(1, 0) }):Play()
+	end
+	return tag, word
+end
+
+-- (prompt 37 / 40) RewardTile: the trainer tile formula. A tile tinted in the item's colour with the hex mesh, a 4 px
+-- outline in that colour + a 2 px dark inner ring + a soft outer glow, the art BIG, the name in white stroked chunky
+-- text, an optional small line (rarity / requirement) in the colour, and a chunky pill at the bottom (price / state).
+-- Returns tile (a button), api: { art, name, sub, pill, pillText, check, SetColor(c), SetState(state, text?), SetPill(text, color?) }
+-- States: "normal", "equipped" (gold glow + gold check), "owned" (dimmed ~50%, a small green OWNED pill + check),
+-- "locked" (dark, the art a black silhouette with a rim in the colour, the requirement as a dark pill).
+-- (prompt 54, 23 Oct) Picking an item tile: a quick bounce (1 -> 0.92 -> 1.06 -> 1, ~0.25 s, back-out) and a soft "select"
+-- click (Config.Sounds Select: low, ±5% pitch); detail (optional) slides and fades in (0.15 s). The bounce rides on the
+-- tile's own UIScale if it has one (a gui uses one UIScale), else its own "SelectScale".
+local selectRuns = setmetatable({}, { __mode = "k" })
+function Kit.SelectFeedback(gui: GuiObject, detail: GuiObject?, quiet: boolean?)
+	if not quiet then require(script.Parent.Parent.Audio).PlayUI("Select") end
+	local scale = gui:FindFirstChildOfClass("UIScale") or New("UIScale", { Name = "SelectScale", Parent = gui })
+	local token = (selectRuns[gui] or 0) + 1
+	selectRuns[gui] = token
+	local base = scale:GetAttribute("SelectBase") or scale.Scale
+	scale:SetAttribute("SelectBase", base)
+	task.spawn(function()
+		local steps = { { 0.92, 0.06, Enum.EasingStyle.Quad }, { 1.06, 0.09, Enum.EasingStyle.Quad }, { 1, 0.1, Enum.EasingStyle.Back } }
+		for _, step in ipairs(steps) do
+			if selectRuns[gui] ~= token then return end
+			Theme.Tween(scale, { Scale = base * step[1] }, step[2], step[3])
+			task.wait(step[2])
+		end
+		if selectRuns[gui] == token then scale:SetAttribute("SelectBase", nil) end
+	end)
+	if detail then Kit.DetailIn(detail) end
+end
+-- a detail panel's new content: a short slide (8 px from the right) and fade in, 0.15 s
+function Kit.DetailIn(detail: GuiObject)
+	local home = detail:GetAttribute("HomePosition")
+	if typeof(home) ~= "UDim2" then
+		home = detail.Position
+		detail:SetAttribute("HomePosition", home)
+	end
+	detail.Position = home + UDim2.fromOffset(8, 0)
+	Theme.Tween(detail, { Position = home }, 0.15, Enum.EasingStyle.Quad)
+	-- (23 Oct) the fade is a cover in the panel's own color that clears. Theme.Fade kept the transparencies it recorded the
+	-- first time, so a later pick got the first pick's look back (a dim mini tile on MY TRAINERS). A see-through detail
+	-- only slides.
+	if detail.BackgroundTransparency >= 1 then return end
+	local cover = detail:FindFirstChild("DetailCover")
+	if not cover then
+		cover = New("Frame", { Name = "DetailCover", BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = detail })
+		local corner = detail:FindFirstChildOfClass("UICorner")
+		if corner then corner:Clone().Parent = cover end
+	end
+	cover.BackgroundColor3 = detail.BackgroundColor3
+	cover.BackgroundTransparency = 0
+	Theme.Tween(cover, { BackgroundTransparency = 1 }, 0.15, Enum.EasingStyle.Quad)
+end
+
+function Kit.RewardTile(color: Color3, props: { [string]: any }?)
+	props = props or {}
+	props.BackgroundColor3 = Color3.new(1, 1, 1)
+	props.BackgroundTransparency = 0
+	props.AutoButtonColor = false
+	props.Text = ""
+	local tile = New("TextButton", props, {
+		New("UICorner", { CornerRadius = UDim.new(0, 12) }),
+		New("UIStroke", { Name = "Border", Thickness = 3.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+		New("UIGradient", { Name = "Tint", Rotation = 90 }),
+	})
+	local ring = New("Frame", { Name = "Ring", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -4, 1, -4), Parent = tile }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 10) }),
+		New("UIStroke", { Color = Colors.Outline, Thickness = 2, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+	})
+	local _ = ring
+	local hex = New("ImageLabel", { Name = "Hex", BackgroundTransparency = 1, Image = Theme.HexImage, ScaleType = Enum.ScaleType.Tile, TileSize = Theme.HexTile,
+		ImageTransparency = Theme.HexAlpha, Size = UDim2.fromScale(1, 1), Parent = tile }, { New("UICorner", { CornerRadius = UDim.new(0, 12) }) })
+	local glow = New("Frame", { Name = "Glow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, 8, 1, 8), Parent = tile }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 15) }),
+		New("UIStroke", { Name = "Stroke", Thickness = 4, Transparency = 0.7, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+	})
+	local art = New("ImageLabel", { Name = "Art", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4),
+		Size = UDim2.new(0.82, 0, 0.6, 0), ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = tile })
+	local name = Kit.Text({ Name = "Name", Text = "", Font = "Chunky", TextSize = 15, Upper = true, AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.new(1, -10, 0, 17), ZIndex = 3, Parent = tile })
+	Kit.Fit(name, 15, 11)
+	local sub = Kit.Text({ Name = "Sub", Text = "", Font = "Chunky", TextSize = 11, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -46),
+		Size = UDim2.new(1, -10, 0, 12), Visible = false, ZIndex = 3, Parent = tile })
+	local pill = New("Frame", { Name = "Pill", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(0.8, 0, 0, 22),
+		BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = tile }, {
+		New("UICorner", { CornerRadius = UDim.new(0, 7) }),
+		New("UIStroke", { Name = "Edge", Color = Colors.Outline, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+		New("UIGradient", { Name = "Gloss", Rotation = 90 }),
+	})
+	local pillText = Kit.Text({ Name = "Text", Text = "", Font = "Chunky", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = pill })
+	Kit.Fit(pillText, 14, 10)
+	tile.Activated:Connect(function() Kit.SelectFeedback(tile) end) -- (prompt 54)
+	local check = New("Frame", { Name = "Check", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -5, 0, 5), Size = UDim2.fromOffset(18, 18),
+		BackgroundColor3 = Colors.Green, Visible = false, ZIndex = 5, Parent = tile }, {
+		New("UICorner", { CornerRadius = UDim.new(1, 0) }),
+		New("UIStroke", { Color = Colors.Outline, Thickness = 1.5 }),
+	})
+	Pieces.Icon("check", Colors.Text, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(12, 12), ZIndex = 6, Parent = check })
+		:SetAttribute("KeepColor", true)
+	local api = { art = art, name = name, sub = sub, pill = pill, pillText = pillText, check = check, color = color, state = "normal" }
+	local function paintPill(c: Color3)
+		pill.Gloss.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c:Lerp(Color3.new(1, 1, 1), 0.35)),
+			ColorSequenceKeypoint.new(0.75, c),
+			ColorSequenceKeypoint.new(0.76, c:Lerp(Color3.new(0, 0, 0), 0.4)),
+			ColorSequenceKeypoint.new(1, c:Lerp(Color3.new(0, 0, 0), 0.4)),
+		})
+	end
+	local function paint()
+		local c, state = api.color, api.state
+		local dark = state == "locked"
+		local base = if dark then Color3.fromHex("#151518") else c:Lerp(Color3.fromHex("#141417"), 0.72)
+		tile.Tint.Color = ColorSequence.new(base:Lerp(Color3.new(1, 1, 1), 0.06), base:Lerp(Color3.new(0, 0, 0), 0.35))
+		hex.ImageColor3 = if dark then Color3.fromHex("#8A868F") else c -- (prompt 44: the mesh in the tile's colour)
+		local edge = if state == "equipped" then Colors.Gold elseif dark then c:Lerp(Color3.fromHex("#2C2C31"), 0.6) else c
+		tile.Border.Color = edge
+		glow.Stroke.Color = edge
+		glow.Visible = not dark and state ~= "owned"
+		glow.Stroke.Transparency = if state == "equipped" then 0.45 else 0.72
+		-- (locked: the art dimmed dark; the shop / aura art has its own square backdrop, so a pure black silhouette would be a box)
+		art.ImageColor3 = if dark then Color3.fromRGB(80, 78, 86) else Color3.new(1, 1, 1)
+		art.ImageTransparency = if state == "owned" then 0.5 else 0
+		name.TextTransparency = if state == "owned" then 0.4 else 0
+		sub.TextColor3 = c
+		check.Visible = state == "owned" or state == "equipped"
+		check.BackgroundColor3 = if state == "equipped" then Colors.Gold else Colors.Green
+	end
+	function api.SetColor(_, c: Color3)
+		api.color = c
+		paint()
+	end
+	-- the pill: text on a colour (a price in the tile's colour, OWNED green, EQUIPPED grey, a requirement dark)
+	function api.SetPill(_, text: string, c: Color3?)
+		pillText.Text = string.upper(text)
+		paintPill(c or api.color)
+		pill.Edge.Color = Colors.Outline
+		pill.Visible = text ~= ""
+	end
+	-- a requirement ("ALTER 5", "LVL 25"): a dark pill with an outline in the tile's colour
+	function api.SetRequirement(_, text: string)
+		api:SetPill(text, Color3.fromHex("#1E1E21"))
+		pill.Edge.Color = api.color
+	end
+	function api.SetState(_, state: string, text: string?)
+		api.state = state
+		paint()
+		if state == "owned" then
+			api:SetPill(text or "Owned", Colors.Green)
+			pill.Size = UDim2.new(0.6, 0, 0, 20)
+		elseif state == "equipped" then
+			api:SetPill(text or "Equipped", Color3.fromHex("#55525A"))
+			pill.Size = UDim2.new(0.8, 0, 0, 22)
+		elseif state == "locked" then
+			api:SetPill(text or "Locked", Color3.fromHex("#2C2C31"))
+			pill.Size = UDim2.new(0.86, 0, 0, 22)
+		else
+			pill.Size = UDim2.new(0.8, 0, 0, 22)
+			if text then api:SetPill(text) end
+		end
+	end
+	Theme.BindPress(tile)
+	paint()
+	return tile, api
+end
+
+function Kit.Card(props: { [string]: any }?, children: { Instance }?)
+	props = props or {}
+	props.Piece = props.Piece or "card"
+	return Theme.Panel(props, children)
+end
+
+-- A rounded square in a glossy color with a white icon (quest rows, smoothie items, toasts).
+function Kit.IconTile(icon: string, color: Color3, size: number, props: { [string]: any }?)
+	props = props or {}
+	icon = IconArt[icon] or icon
+	props.Size = UDim2.fromOffset(size, size)
+	-- (owner, 22 Oct) an item picture: just the picture, as big as the tile (no coloured tile behind it)
+	if type(icon) == "string" and string.sub(icon, 1, 13) == "rbxassetid://" then
+		props.BackgroundTransparency = 1
+		props.ImageColor3 = nil
+		local holder = New("Frame", props)
+		Pieces.Icon(icon, nil, { Size = UDim2.fromScale(1, 1), Parent = holder })
+		return holder
+	end
+	props.BackgroundColor3 = Color3.new(1, 1, 1)
+	props.ImageColor3 = nil
+	local tile = New("Frame", props, {
+		New("UICorner", { CornerRadius = UDim.new(0, math.max(6, math.floor(size * 0.22))) }),
+		New("UIStroke", { Name = "Border", Color = Colors.Outline, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+		New("UIGradient", { Name = "Gloss", Rotation = 90, Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.15), color:Lerp(Color3.new(0, 0, 0), 0.25)) }),
+	})
+	Pieces.Icon(icon, Colors.Text, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.58, 0.58), Parent = tile }):SetAttribute("KeepColor", true)
+	return tile
+end
+function Kit.SetTileColor(tile, color: Color3)
+	local gloss = tile:FindFirstChild("Gloss")
+	if gloss then gloss.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.15), color:Lerp(Color3.new(0, 0, 0), 0.25)) end
+end
+
+-- Player pictures (owner, 14 Oct): the player's real Roblox avatar headshot (Players:GetUserThumbnailAsync, HeadShot
+-- 150x150) as a simple circle: plain dark #1D191B behind it, a thin 1px white border at 88% transparency. No ring, no
+-- gradient, no glow, no generic person icon. While it loads only the dark circle shows; if it fails, the first letter of
+-- the player's name in light gray. Used everywhere a player picture appears (menu card, leaderboards, posing vote,
+-- spot requests, crew).
+Kit.HeadshotLook = { Back = Color3.fromHex("#1C1C1F"), Border = Color3.new(1, 1, 1), BorderTransparency = 0.88, Letter = Color3.fromHex("#C9C2C4") }
+local headshotCache: { [number]: string } = {}
+function Kit.ApplyHeadshot(image: ImageLabel, userId: number?, name: string?)
+	local look = Kit.HeadshotLook
+	image.BackgroundColor3 = look.Back
+	image.BackgroundTransparency = 0
+	image.BorderSizePixel = 0
+	image.ScaleType = Enum.ScaleType.Crop
+	image.Image = ""
+	-- (owner, 27 Oct: optimization) a picture's own UICorner is used (the leaderboard heads have one: a second one was added
+	-- to each), and the letter (a TextScaled label: costly) is only made when it has to show
+	local corner = image:FindFirstChild("HeadshotCorner") or image:FindFirstChildOfClass("UICorner")
+		or New("UICorner", { Name = "HeadshotCorner", CornerRadius = UDim.new(1, 0), Parent = image })
+	corner.CornerRadius = UDim.new(1, 0)
+	if not image:FindFirstChild("HeadshotBorder") then
+		New("UIStroke", { Name = "HeadshotBorder", Color = look.Border, Transparency = look.BorderTransparency, Thickness = 1,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = image })
+	end
+	local initial = string.upper(string.sub(tostring(name or ""), 1, 1))
+	local function showLetter()
+		local letter = image:FindFirstChild("Letter") :: TextLabel?
+		if not letter then
+			letter = New("TextLabel", { Name = "Letter", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Text = "", TextScaled = true,
+				FontFace = Theme.UIFonts.BodyBold, TextColor3 = look.Letter, Parent = image }, {
+				New("UIPadding", { PaddingTop = UDim.new(0.24, 0), PaddingBottom = UDim.new(0.24, 0) }),
+			}) :: TextLabel
+		end
+		(letter :: TextLabel).Text = initial;
+		(letter :: TextLabel).Visible = true
+	end
+	local oldLetter = image:FindFirstChild("Letter")
+	if oldLetter then (oldLetter :: TextLabel).Visible = false end
+	image:SetAttribute("HeadshotUser", userId or 0)
+	if type(userId) ~= "number" or userId <= 0 then
+		showLetter() -- (an NPC or unknown player: the letter)
+		return
+	end
+	if headshotCache[userId] then
+		image.Image = headshotCache[userId]
+		return
+	end
+	task.spawn(function()
+		local ok, content, ready = pcall(Players.GetUserThumbnailAsync, Players, userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		if image:GetAttribute("HeadshotUser") ~= userId then return end -- (reused for someone else meanwhile)
+		if ok and ready ~= false and type(content) == "string" and content ~= "" then
+			headshotCache[userId] = content
+			image.Image = content
+		else
+			showLetter()
+		end
+	end)
+end
+
+function Kit.Headshot(userId: number?, name: string?, size: number, props: { [string]: any }?)
+	props = props or {}
+	props.Name = props.Name or "Headshot"
+	props.Size = props.Size or UDim2.fromOffset(size, size)
+	local image = New("ImageLabel", props) :: ImageLabel
+	Kit.ApplyHeadshot(image, userId, name)
+	return image
+end
+
+-- Grade badges (owner's final kit: the rank letter on a small gold plate, mockup 07_physique). Kit.GradeColors stays for
+-- screens that tint other things by grade.
+-- (owner, 5 Nov) the one grade ladder (Theme.GradeColors: D grey, C green, B blue, A purple, S gold)
+Kit.GradeColors = Theme.GradeColors
+-- (prompt 37 / 40) RankBadge: a small chunky square with the rank letter: a metal face (S gold, A silver, B bronze,
+-- C grey, D dark iron), a dark outline, a thicker darker bottom edge, the letter white chunky with a dark stroke, a soft
+-- glow in its colour on S and A.
+-- (owner, 5 Nov: "replace the current bronze/grey badges") the badge faces follow the grade ladder: the ladder colour lit
+-- at the top, deeper at the bottom (S gold also glows and shines)
+local RANK_METAL = {}
+for grade, color in pairs(Theme.GradeColors) do
+	RANK_METAL[grade] = { color:Lerp(Color3.new(1, 1, 1), 0.35), color:Lerp(Color3.new(0, 0, 0), 0.25) }
+end
+local function paintRank(badge, grade: string)
+	local metal = RANK_METAL[string.sub(grade, 1, 1)] or RANK_METAL.C
+	local top, bottom = metal[1], metal[2]
+	local lip = bottom:Lerp(Color3.new(0, 0, 0), 0.45)
+	badge.Gloss.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, top),
+		ColorSequenceKeypoint.new(0.799, bottom),
+		ColorSequenceKeypoint.new(0.8, lip),
+		ColorSequenceKeypoint.new(1, lip),
+	})
+	local glow = badge:FindFirstChild("RankGlow")
+	if glow then
+		local first = string.sub(grade, 1, 1)
+		glow.Visible = first == "S" -- (5 Nov: only S glows / shines now)
+		glow.Stroke.Color = top
+	end
+end
+function Kit.GradeBadge(grade: string, size: number, props: { [string]: any }?)
+	props = props or {}
+	props.Size = UDim2.fromOffset(size, size)
+	props.BackgroundColor3 = Color3.new(1, 1, 1)
+	local radius = math.max(5, math.floor(size * 0.22))
+	local badge = New("Frame", props, {
+		New("UICorner", { CornerRadius = UDim.new(0, radius) }),
+		New("UIStroke", { Name = "Border", Color = Colors.Outline, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+		New("UIGradient", { Name = "Gloss", Rotation = 90 }),
+	})
+	New("Frame", { Name = "RankGlow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, 6, 1, 6), Visible = false, Parent = badge }, {
+		New("UICorner", { CornerRadius = UDim.new(0, radius + 3) }),
+		New("UIStroke", { Name = "Stroke", Thickness = 3, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+	})
+	Kit.Text({ Name = "Letter", Text = grade, Font = "Chunky", TextSize = math.floor(size * 0.62), Position = UDim2.fromOffset(0, -math.floor(size * 0.06)),
+		Size = UDim2.fromScale(1, 1), Parent = badge })
+	paintRank(badge, grade)
+	return badge
+end
+function Kit.SetGrade(badge, grade: string)
+	local letter = badge:FindFirstChild("Letter")
+	if letter then letter.Text = grade end
+	if badge:FindFirstChild("Gloss") then paintRank(badge, grade) end
+end
+
+-- ON / OFF button (mockup 10): green ON, gray OFF. Returns button, set(on).
+function Kit.Toggle(on: boolean, onChanged: (boolean) -> (), props: { [string]: any }?)
+	props = props or {}
+	-- (prompt 40, mockup settings: ON is gold, OFF dark)
+	local button = Kit.Button(on and "Gold" or "Quiet", on and "On" or "Off", props, { width = props.Size and props.Size.X.Offset or 60, height = props.Size and props.Size.Y.Offset or 30 })
+	local state = on
+	local function set(value: boolean)
+		state = value
+		Kit.SetButton(button, value and "Gold" or "Quiet", value and "On" or "Off")
+	end
+	button.Activated:Connect(function()
+		set(not state)
+		onChanged(state)
+	end)
+	return button, set
+end
+
+-- value 0..100; onChanged(value) while dragging
+function Kit.Slider(value: number, onChanged: (number) -> (), props: { [string]: any }?)
+	props = props or {}
+	local kitKnob = props.KitKnob -- (9 Dec) a small gold kit button as the handle (the round knob reads as a placeholder)
+	props.KitKnob = nil
+	props.Size = props.Size or UDim2.fromOffset(120, 22)
+	props.BackgroundTransparency = 1
+	local frame = New("Frame", props)
+	local track, setFill = Kit.Bar(Colors.Teal, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 10), Parent = frame })
+	local knob
+	if kitKnob then
+		knob = Kit.Button("Gold", "", { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = frame }, { width = 14, height = 24 })
+		knob.Active = false
+		knob.Interactable = false -- (a press on the handle reaches the slider: dragging starts on it)
+		if knob:IsA("GuiButton") then knob.AutoButtonColor = false end
+		for _, d in knob:GetDescendants() do
+			if d:IsA("GuiButton") then d.Interactable = false end
+		end
+	else
+		knob = New("Frame", { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Colors.Text, ZIndex = 3, Parent = frame }, {
+			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			New("UIStroke", { Color = Colors.Outline, Thickness = 2 }),
+		})
+	end
+	local current = value
+	local function set(v: number)
+		current = math.clamp(math.floor(v + 0.5), 0, 100)
+		setFill(current / 100)
+		knob.Position = UDim2.new(current / 100, 0, 0.5, 0)
+	end
+	set(value)
+	local dragging = false
+	local function fromInput(input)
+		local x = (input.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
+		set(x * 100)
+		onChanged(current)
+	end
+	frame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			fromInput(input)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then fromInput(input) end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+	end)
+	frame.Active = true
+	return frame, set
+end
+
+-- Tabs (owner's final kit): the active tab is a gold CTA, the others FLAT (no bevel, darker, gray text) so the gold pops.
+-- tabs = { { id = "Passes", text = "Passes" }, ... }; onSelect(id). Returns row, select(id).
+function Kit.Tabs(tabs, onSelect: (string) -> (), props: { [string]: any }?)
+	props = props or {}
+	local h = props.Size and props.Size.Y.Offset or 30
+	props.Size = UDim2.fromOffset(0, h)
+	props.AutomaticSize = Enum.AutomaticSize.X
+	props.BackgroundTransparency = 1
+	local row = New("Frame", props, { Theme.List(Horizontal, 6, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
+	local items = {}
+	-- (prompt 39b) a tab with `lock` ("<menu>/<tab>", Config/Guides.TabLocks) stays visible; while it's locked (UIBus.IsLocked,
+	-- GuideClient) it's dimmed with a grey padlock and a tap shakes it and shows the teaser instead of opening it
+	local UIBus = require(script.Parent:WaitForChild("UIBus"))
+	local function isLocked(item): boolean
+		return item.lock ~= nil and UIBus.IsLocked ~= nil and UIBus.IsLocked(item.lock) == true
+	end
+	local selected = nil
+	local function paintLocks()
+		for _, item in ipairs(items) do
+			local locked = isLocked(item)
+			item.padlock.Visible = locked
+			if item.label then item.label.TextTransparency = if locked then 0.45 else 0 end
+			item.button.BackgroundTransparency = if locked then 0.35 else 0
+		end
+	end
+	-- (18 Dec, owner on Coach Dex: "cant see all tabs"; the picked PLATES read as the dimmest tab) the "Tab" style turned
+	-- the words near-black but left the face dark grey: dark on dark. The picked tab is now an ember face with white
+	-- words; the others keep the dark face with light-grey words (calmer, never dimmer than the picked one)
+	local EMBER = ColorSequence.new(Color3.fromHex("#F58A55"), Color3.fromHex("#D4552C"))
+	local function select(id: string)
+		selected = id
+		for _, item in ipairs(items) do
+			local on = item.id == id
+			Theme.SetButtonStyle(item.button, on and "Tab" or "Flat") -- (active = gold fill only, no ring)
+			if item.light then item.light.Color = if on then EMBER else item.flatLight end
+			if item.label then
+				item.label.TextColor3 = if on then Color3.fromHex("#FFFFFF") else Color3.fromHex("#D3D8DE")
+				item.label:SetAttribute("KeepColor", true)
+			end
+		end
+		paintLocks()
+	end
+	for order, tab in ipairs(tabs) do
+		local button, label = Kit.Button("Flat", tab.text, { Name = tab.id, LayoutOrder = order, Parent = row },
+			{ height = h, textSize = math.floor(h * 0.5), tab = true })
+		-- (30 Nov, text look: a tab is a label, so upright; italic is for titles, buttons and hype words)
+		if label then label.FontFace = Theme.Fonts.Chunky; label:SetAttribute("KeepFont", true) end
+		-- (30 Nov, store r3: the other tabs read as small links beside the active one) every tab is at least this wide
+		New("UISizeConstraint", { Name = "TabMin", MinSize = Vector2.new(66, 0), Parent = button })
+		local padlock = Pieces.Icon("lock", Color3.fromHex("#8A878F"), { Name = "Padlock", LayoutOrder = 0, Size = UDim2.fromOffset(math.floor(h * 0.45), math.floor(h * 0.45)),
+			Visible = false, Parent = button })
+		padlock:SetAttribute("KeepColor", true)
+		local item = { id = tab.id, button = button, label = label, padlock = padlock, lock = tab.lock }
+		for _, d in ipairs(button:GetDescendants()) do
+			if d:IsA("UIGradient") and d.Name == "Light" then item.light, item.flatLight = d, d.Color break end
+		end
+		table.insert(items, item)
+		button.Activated:Connect(function()
+			if isLocked(item) then
+				local base = button.Position
+				task.spawn(function()
+					for _, dx in ipairs({ -4, 4, -3, 3, -1, 1, 0 }) do
+						button.Position = base + UDim2.fromOffset(dx, 0)
+						task.wait(0.035)
+					end
+					button.Position = base
+				end)
+				if UIBus.ShowLocked then UIBus.ShowLocked(item.lock) end
+				return
+			end
+			-- (prompt 54) a lighter tick for a tab
+			if selected ~= tab.id then require(script.Parent.Parent.Audio).PlayUI("TabTick") end
+			select(tab.id)
+			onSelect(tab.id)
+		end)
+	end
+	if UIBus.LocksChanged then UIBus.LocksChanged.Event:Connect(paintLocks) end
+	if tabs[1] then select(tabs[1].id) end
+	return row, select
+end
+
+-- (prompt 39b) the first of `ids` that isn't locked ("<menu>/" .. id), or `wanted` when it's open: a menu opens there
+function Kit.OpenTab(menu: string, ids: { string }, wanted: string?): string
+	local UIBus = require(script.Parent:WaitForChild("UIBus"))
+	local function open(id: string): boolean
+		return not (UIBus.IsLocked and UIBus.IsLocked(menu .. "/" .. id))
+	end
+	if wanted and open(wanted) then return wanted end
+	for _, id in ipairs(ids) do
+		if open(id) then return id end
+	end
+	return wanted or ids[1]
+end
+
+------------------------------------------------------------------------
+-- Modal window (owner's final kit, mockups 04-07): the header inside the panel: the TITLE (big heavy italic, uppercase),
+-- the tabs right after it, then on the right the coins pill (spec.coins = true; the HUD's own coin counter hides while
+-- a window is open) and the quiet X. Behind it a soft dark vignette around the panel and a light blur, so the gym stays
+-- visible at the edges. The whole window is Kit.PanelScale of its mockup size and pops 0.96 -> 1 with a fade (0.18 s);
+-- its CTAs shine once as it opens.
+------------------------------------------------------------------------
+-- spec: { name, title, icon? (unused in this kit), width, height (mockup px), tabs?, onTab?, onClose?, onOpen?,
+--         displayOrder?, noTitle?, coins? }
+-- Returns modal = { gui, root, group, panel, body, title, closeButton, coins?, open(), close(), isOpen(), selectTab(id),
+-- setTitle(text) }.
+-- (12 Nov, SHORTER CHAPTER 1: "no window opens by itself while the player is training") a window asked to open while the
+-- player is on a machine and hasn't just tapped something (REP / PUMP taps don't count) waits until they get off.
+local lastAskAt = 0
+if game:GetService("RunService"):IsClient() and Players.LocalPlayer then
+	local REP_KEYS = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true }
+	UserInputService.InputBegan:Connect(function(input, processed)
+		local kind = input.UserInputType
+		if kind == Enum.UserInputType.Keyboard or kind == Enum.UserInputType.Gamepad1 then
+			if not REP_KEYS[input.KeyCode] then lastAskAt = os.clock() end
+			return
+		end
+		if not processed or (kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch) then return end
+		-- a tap on the UI: not the REP / PUMP buttons (tapped many times a second while lifting)
+		local playerGui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+		local ok, hits = pcall(function() return playerGui:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y) end)
+		local top = ok and hits and hits[1]
+		local hud = top and top:FindFirstAncestor("MachineHud")
+		local rep = hud and (top.Name == "Rep" or top.Name == "Pump" or top:FindFirstAncestor("Rep") or top:FindFirstAncestor("Pump"))
+		if not rep then lastAskAt = os.clock() end
+	end)
+end
+local function training(): boolean
+	local ok, UIBus = pcall(require, script.Parent:WaitForChild("UIBus"))
+	return ok and UIBus.Training == true
+end
+
+local openModals = 0
+local blur = nil
+local screenHolds = 0 -- (v12g) full-screen screens (LimitedShop) hold the HUD aside like a window, without the blur
+local function setBlur(on: boolean)
+	openModals = math.max(0, openModals + (on and 1 or -1))
+	if not blur or not blur.Parent then
+		blur = Lighting:FindFirstChild("ModalBlur") or New("BlurEffect", { Name = "ModalBlur", Size = 0, Parent = Lighting })
+	end
+	Theme.Tween(blur, { Size = (openModals - screenHolds) > 0 and Kit.BlurSize or 0 }, if openModals > 0 then 0.12 else Kit.CloseTime)
+	local was = Players.LocalPlayer and Players.LocalPlayer:GetAttribute("WindowOpen") == true
+	if Players.LocalPlayer then Players.LocalPlayer:SetAttribute("WindowOpen", openModals > 0) end -- (Notify hides the band, TopBar the coins)
+	if was ~= (openModals > 0) then
+		Kit.HudAside(openModals > 0)
+		-- (7 Dec, owner's phone test: the mirror's "Look" prompt showed over its window) world prompts (default style too)
+		-- hide while any kit window is open; the old setting comes back when the last one closes
+		-- (15 Dec: one shared switch, PromptGate; the saved/restored value here left prompts OFF for good when a
+		-- window overlapped the menu or the growth FX)
+		require(script.Parent:WaitForChild("PromptGate")).Set("Window", openModals > 0)
+	end
+end
+
+-- (owner, 26 Nov, the modern lobby look) while a window is open the HUD steps aside: each part fades and slides a little
+-- toward its own edge (the left menu already folds by itself, SideMenu), and comes back when the last window closes.
+Kit.HudAsideParts = { HudBottom = Vector2.new(0, 24), Hotbar = Vector2.new(0, 24), RightColumn = Vector2.new(24, 0),
+	ActiveBoosts = Vector2.new(0, -16), TalentBar = Vector2.new(0, 24) }
+function Kit.HudAside(aside: boolean)
+	Kit.HudIsAside = aside
+	local playerGui = Players.LocalPlayer and Players.LocalPlayer:FindFirstChild("PlayerGui")
+	if not playerGui then return end
+	local time = if aside then 0.1 else 0.14
+	for name, shift in pairs(Kit.HudAsideParts) do
+		local gui = playerGui:FindFirstChild(name)
+		local root = gui and gui:FindFirstChild("Root")
+		if root and root:IsA("GuiObject") then
+			-- (8 Dec, owner's Climb shot) the fade leaves strokes and cooldown discs (Hotbar slots) showing under a window:
+			-- once faded the part hides outright, and shows again before it fades back in
+			if not aside then root.Visible = true end
+			Theme.Tween(root, { Position = if aside then UDim2.fromOffset(shift.X, shift.Y) else UDim2.new() }, time)
+			Theme.FadeWindow(root, not aside, time)
+			if aside then
+				task.delay(time + 0.02, function() if Kit.HudIsAside then root.Visible = false end end)
+			end
+		end
+	end
+end
+Kit.SetBlur = setBlur
+
+local function formatInt(n: number): string
+	if (tonumber(n) or 0) >= 1e6 then return require(game:GetService("ReplicatedStorage").Shared.Config.Muscles).FormatExpShort(n, 3) end -- (10 Dec, owner: "1T, not 1,000,000,000,000": 1M+ is always short)
+	local s = tostring(math.floor(n))
+	local sign = ""
+	if string.sub(s, 1, 1) == "-" then sign, s = "-", string.sub(s, 2) end
+	return sign .. string.reverse((string.gsub(string.reverse(s), "(%d%d%d)", "%1,"))):gsub("^,", "")
+end
+Kit.Format = formatInt
+
+-- 1500 -> "1.5K", 2000 -> "2K", 1200000 -> "1.2M"
+function Kit.Short(n: number): string
+	local function trim(x) return (string.format("%.1f", x):gsub("%.0$", "")) end
+	if n >= 1e15 then return trim(n / 1e15) .. "Qa" end -- (1 Nov: trillions read 2.3T, never 2,333B)
+	if n >= 1e12 then return trim(n / 1e12) .. "T" end
+	if n >= 1e9 then return trim(n / 1e9) .. "B" end -- (26 Oct: the alter skins' prices)
+	if n >= 1e6 then return trim(n / 1e6) .. "M" end
+	if n >= 1e3 then return trim(n / 1e3) .. "K" end
+	return tostring(math.floor(n))
+end
+
+Kit.TabHeight = 30
+Kit.TitleHeight = 56 -- the header inside the panel (title, tabs, coins, X)
+Kit.HeaderExtra = 10 -- the panel grows by this much: its header is taller than the old title row
+
+-- the soft dark vignette behind a window: darkest at the panel, clear toward the screen edges
+-- (5 Dec playtest: it faded only left-right, so its top and bottom edges showed as a big dark rounded box) now a
+-- CanvasGroup fades it left-right and the shade inside fades it top-bottom: soft on all four sides
+local function vignette(parent, width: number, height: number)
+	local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.35),
+		NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(0.75, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	local frame = New("CanvasGroup", { Name = "Vignette", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 8),
+		Size = UDim2.fromOffset(width + 360, height + 280), BackgroundTransparency = 1, GroupTransparency = 0.3, Parent = parent }, {
+		New("UIGradient", { Transparency = fade }),
+		New("Frame", { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Colors.Shadow, BorderSizePixel = 0 }, {
+			New("UIGradient", { Rotation = 90, Transparency = fade }),
+		}),
+	})
+	return frame
+end
+
+local activeModal = nil -- one menu at a time: opening one closes the other
+-- (4 Nov) is any Kit.Modal open now? (popups that open by themselves wait for this)
+-- (4 Dec) the player is on a controller right now (the last input was a gamepad)
+function Kit.UsingGamepad(): boolean
+	local last = UserInputService:GetLastInputType()
+	return last.Name:find("^Gamepad") ~= nil
+end
+function Kit.ModalOpen(): boolean
+	return activeModal ~= nil and activeModal.isOpen()
+end
+-- (v12g) a full-screen screen that is not a Kit.Modal (LimitedShop: the live 3D preview must stay sharp) takes the "one
+-- menu at a time" slot: the open window closes, the HUD steps aside, world prompts hide; no blur. m = { close, isOpen }
+function Kit.TakeScreen(m)
+	-- (v12n) count this screen BEFORE closing the old window: otherwise the count touched 0 for a moment, the HUD's
+	-- fade-back-in won over its fade-out and the right column stayed on top of LimitedShop
+	screenHolds += 1
+	setBlur(true)
+	if activeModal and activeModal ~= m then activeModal.close() end
+	activeModal = m
+end
+function Kit.FreeScreen(m)
+	if activeModal == m then activeModal = nil end
+	screenHolds = math.max(0, screenHolds - 1)
+	setBlur(false)
+end
+-- (9 Dec, rework-the-old-a on v3401: after the trainer roll / FREE ROLL card WindowOpen stayed true, the blur stayed at 28
+-- and ProximityPromptService stayed off with no window on screen: no machine prompt worked) a self-heal, checked every
+-- 0.5 s outside cutscenes:
+--   * a window that counts as open but whose screen has been off for 2 s closes properly (its count goes back);
+--   * the open count above the windows really open (+ full-screen holds) for 2 s is set back.
+-- Each heal warns with the window's name, so the cause can be found from the log.
+if game:GetService("RunService"):IsClient() then
+	task.spawn(function()
+		local SCENES = { "RollCinematic", "TrainerStory", "IntroCutscene", "GrowthTransform", "GymReveal", "AlterTransform",
+			"LaunchCinematic", "LaunchCoverReplay", "Potential", "LoadingScreen", "MenuScreen" }
+		local offFor, drift = {}, 0
+		while true do
+			task.wait(0.5)
+			local player = Players.LocalPlayer
+			local pg = player and player:FindFirstChild("PlayerGui")
+			local cam = workspace.CurrentCamera
+			local scene = cam ~= nil and cam.CameraType == Enum.CameraType.Scriptable
+			if pg and not scene then
+				for _, name in ipairs(SCENES) do
+					local g = pg:FindFirstChild(name)
+					if g and g:IsA("LayerCollector") and g.Enabled then scene = true break end
+				end
+			end
+			if not scene then
+				local actual = screenHolds
+				for _, m in ipairs(Kit.Modals) do
+					if m.isOpen and m.isOpen() then
+						actual += 1
+						if m.gui and not m.gui.Enabled then
+							offFor[m] = (offFor[m] or 0) + 0.5
+							if offFor[m] >= 2 then
+								offFor[m] = nil
+								warn("[Kit] heal: window " .. m.gui.Name .. " was open with its screen off; closed it")
+								pcall(m.close)
+							end
+						else
+							offFor[m] = nil
+						end
+					else
+						offFor[m] = nil
+					end
+				end
+				if openModals > actual then drift += 0.5 else drift = 0 end
+				if drift >= 2 then
+					drift = 0
+					warn(string.format("[Kit] heal: open count %d but %d window(s) open; set back", openModals, actual))
+					openModals = actual + 1
+					setBlur(false)
+				end
+			else
+				drift = 0
+			end
+		end
+	end)
+end
+-- (owner, 27 Oct: "load while its in loading screen ... inventory, coach dex, store and others") every window, so the
+-- loading screen can build and draw each one once behind itself (Kit.PrewarmAll): the first real open is then instant.
+-- A window's script sets modal.prewarm = function() <build its content> end (its refresh); without one it's only drawn.
+-- buildOnly (the player skipped the loading screen): each window is only built, one a frame, never drawn.
+Kit.Modals = {}
+-- (10 Dec) after the loading screen has faded: each window's pictures download quietly, one window at a time, never
+-- drawn or built (Shared/Preload.Windows), so a first open isn't blank
+function Kit.PreloadWindowArt()
+	local ContentProvider = game:GetService("ContentProvider")
+	local i = 1
+	while i <= #Kit.Modals do
+		local modal = Kit.Modals[i]
+		if modal.gui and modal.gui.Parent then pcall(function() ContentProvider:PreloadAsync({ modal.gui }) end) end
+		i += 1
+		task.wait(0.25)
+	end
+end
+local prewarmBusy = false -- (5 Dec playtest: two passes at once left a window shrunk; one pass at a time)
+function Kit.PrewarmAll(deadline: number?, buildOnly: boolean?)
+	if prewarmBusy then return end
+	prewarmBusy = true
+	local ok, err = pcall(Kit.PrewarmPass, deadline, buildOnly)
+	prewarmBusy = false
+	if not ok then warn("[Kit] prewarm:", err) end
+end
+function Kit.PrewarmPass(deadline: number?, buildOnly: boolean?)
+	for _, modal in ipairs(Kit.Modals) do
+		if deadline and os.clock() > deadline then break end
+		if buildOnly then
+			if modal.prewarm and not modal.isOpen() then pcall(modal.prewarm) end
+			task.wait()
+		elseif not modal.isOpen() and modal.gui.Parent then
+			if modal.prewarm then pcall(modal.prewarm) end
+			-- (Prewarming: MenuClient's "hide every screen while the menu is up, bring it back at PLAY" leaves it alone, or
+			-- every window popped open at PLAY)
+			modal.gui:SetAttribute("Prewarming", true)
+			-- (5 Dec playtest: the loading screen is see-through, so each window flashed under the logo while drawn here)
+			-- drawn shrunk to a dot with no dim: its pictures still load, nobody sees it
+			local root = modal.gui:FindFirstChild("Root")
+			local backdrop = modal.gui:FindFirstChild("Backdrop")
+			-- (a frame takes only one UIScale: use the root's own if it has one)
+			local ownScale = root and root:FindFirstChildOfClass("UIScale")
+			local shrink = if ownScale then nil elseif root then Instance.new("UIScale") else nil
+			local scaleWas = ownScale and ownScale.Scale
+			if ownScale then ownScale.Scale = 0.01 end
+			if shrink then shrink.Name = "PrewarmShrink" shrink.Scale = 0.01 shrink.Parent = root end
+			local dimWas = backdrop and backdrop:IsA("GuiObject") and backdrop.Visible
+			if dimWas then backdrop.Visible = false end
+			modal.gui.Enabled = true
+			game:GetService("RunService").RenderStepped:Wait()
+			game:GetService("RunService").RenderStepped:Wait()
+			if shrink then shrink:Destroy() end
+			-- (5 Dec playtest: a window opened as an invisible dot under the blur: two prewarm passes overlapped and the second
+			-- "restored" the first one's 0.01) a shrunk root goes back to the screen scale, never to 0.01
+			if ownScale and ownScale.Scale < 0.05 then ownScale.Scale = if (scaleWas or 0) > 0.05 then scaleWas else Kit.Scale() end -- (UIScale is a float: == 0.01 never matched)
+			if dimWas then backdrop.Visible = true end
+			if not modal.isOpen() then modal.gui.Enabled = false end
+			modal.gui:SetAttribute("Prewarming", nil)
+		end
+	end
+end
+-- (14 Dec, whole-game calm pass after the v3767 HUD) Kit.Calm(root): one quiet look inside every window, whatever its
+-- script drew. Kit buttons (attribute Style), product art and anything under an attribute KeepLook = true are left alone.
+--   * frame outlines thicker than 2 px -> 1.5 px (thick dark rims read as loud chrome next to the calm HUD)
+--   * the painted glass rim art on cards is hidden (the calm surfaces have none); the hex mesh fades to a faint texture
+--   * a leftover navy / blue-black face becomes the HUD charcoal at the same brightness
+local CALM_GLASS = { [Theme.Overlays.glass] = true, [Theme.Overlays.glassWhite] = true }
+local function calmSkip(d: Instance, root: Instance): boolean
+	local at = d.Parent
+	while at and at ~= root do
+		if at:GetAttribute("Style") ~= nil or at:GetAttribute("KeepLook") == true then return true end
+		at = at.Parent
+	end
+	return d:GetAttribute("KeepLook") == true
+end
+local function calmNavy(c: Color3): Color3?
+	local r, g, b = c.R * 255, c.G * 255, c.B * 255
+	if math.max(r, g, b) > 120 or b - r < 14 or b < g then return nil end
+	local v = (r + g + b) / 3 / 255
+	return Color3.new(v * 0.92, v * 1.0, v * 1.08)
+end
+local function calmOne(d: Instance, root: Instance)
+	if calmSkip(d, root) then return end
+	if d:IsA("UIStroke") then
+		local p = d.Parent
+		local edge = p and p:IsA("GuiObject") and (d.ApplyStrokeMode == Enum.ApplyStrokeMode.Border
+			or not (p:IsA("TextLabel") or p:IsA("TextButton") or p:IsA("TextBox")))
+		if d.Name ~= "TextStroke" and edge and not p:IsA("GuiButton") and d.Thickness > 2 then
+			d.Thickness = 1.5
+		end
+	elseif d:IsA("ImageLabel") then
+		if d.Name == "Overlay" and CALM_GLASS[d.Image] and d.Parent and d.Parent.Name == "Depth" then
+			d.Visible = false
+		elseif d.Name == "Hex" and d.Parent and d.Parent.Name == "Depth" then
+			d.ImageTransparency = math.max(d.ImageTransparency, 0.95)
+		end
+		if d.Image == "" and d.BackgroundTransparency < 1 then
+			local calm = calmNavy(d.BackgroundColor3)
+			if calm then d.BackgroundColor3 = calm end
+		end
+	elseif d:IsA("Frame") and d.BackgroundTransparency < 1 then
+		local calm = calmNavy(d.BackgroundColor3)
+		if calm then d.BackgroundColor3 = calm end
+	end
+end
+function Kit.Calm(root: Instance)
+	if root:GetAttribute("KeepLook") == true then return end
+	for _, d in ipairs(root:GetDescendants()) do calmOne(d, root) end
+	if not root:GetAttribute("CalmWatch") then
+		root:SetAttribute("CalmWatch", true)
+		root.DescendantAdded:Connect(function(d) task.defer(function() if d.Parent then calmOne(d, root) end end) end)
+	end
+end
+
+function Kit.Modal(spec)
+	local player = Players.LocalPlayer
+	local gui = Theme.ScreenGui({ Name = spec.name, Enabled = false, DisplayOrder = spec.displayOrder or 30,
+		Parent = player:WaitForChild("PlayerGui") })
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	-- (18 Dec, gui-modern group 3 r3) a window's own text floor is Kit.WindowMinText (enforce, below)
+	gui:SetAttribute("KitWindow", true)
+	local backdrop = New("TextButton", { Name = "Backdrop", Text = "", AutoButtonColor = false, BackgroundColor3 = Colors.Shadow,
+		BackgroundTransparency = Theme.Alpha.Backdrop, Size = UDim2.fromScale(1, 1), Parent = gui })
+	local root = Kit.Root(gui)
+	local width = spec.width or 600
+	local height = (spec.height or 290) + (spec.noTitle and 0 or Kit.HeaderExtra)
+	local shade = vignette(root, width * Kit.PanelScale, height * Kit.PanelScale)
+	-- the group: the panel, centred a little below the middle (under the top bar)
+	local group = New("Frame", { Name = "Group", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 8), Size = UDim2.fromOffset(width, height), Parent = root })
+	-- (prompt 20, 21 Oct) centred in the room UNDER Roblox's top bar: on a phone the header (tabs, X) sat under the top bar's
+	-- icons (coins, LVL, Daily), which took the taps
+	-- (owner, 27 Oct: "the entire inventory screen looks squashed") spec.maxHeight: the panel grows taller (up to it) when the
+	-- screen has the room under the top bar; the base height stays the smallest
+	local function fitHeight()
+		if not spec.maxHeight then return end
+		local s = Kit.Scale()
+		local screenH = if root.AbsoluteSize.Y > 0 then root.AbsoluteSize.Y / s else Kit.Base.Y
+		local room = (screenH - Kit.UnderTopbar(root) - 24) / Kit.PanelScale
+		local h = math.clamp(math.floor(room), height, spec.maxHeight + (spec.noTitle and 0 or Kit.HeaderExtra))
+		Layout.Set(group, "Size", UDim2.fromOffset(width, h))
+		Layout.Set(shade, "Size", UDim2.fromOffset(width * Kit.PanelScale + 360, h * Kit.PanelScale + 280))
+	end
+	Kit.OnTopbar(function()
+		local offset = math.max(8, Kit.UnderTopbar(root) / 2)
+		Layout.Set(group, "Position", UDim2.new(0.5, 0, 0.5, offset))
+		Layout.Set(shade, "Position", UDim2.new(0.5, 0, 0.5, offset))
+		fitHeight()
+	end)
+	-- (12 Nov) the screen size, not the root's own AbsoluteSize (the layout step; OnTopbar covers the scale)
+	Layout.OnViewport(fitHeight)
+	local pop = New("UIScale", { Parent = group })
+	-- (5 Nov, MY BUILD tooltips) the panel is a (silent) button: a tap on any blank spot / text inside the window used to fall
+	-- through to the backdrop and CLOSE the window (Active alone doesn't stop it). Only the X and taps outside close it now.
+	local panel = Theme.Panel({ Name = "Panel", Piece = "calm_window", Size = UDim2.fromScale(1, 1), Active = true, Clickable = true, Selectable = false, Parent = group })
+	-- (owner, 30 Nov: "theres still placeholder looking buttons & frames"; designers' frame recipe: the title sits on its own
+	-- plate) a lit band across the top of the window with a dark edge
+	if not spec.noTitle then
+		New("Frame", { Name = "HeaderPlate", BackgroundColor3 = Color3.fromHex("#292D30"), BorderSizePixel = 0, Position = UDim2.fromOffset(6, 6),
+			Size = UDim2.new(1, -12, 0, Kit.TitleHeight - 8), Parent = panel }, {
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
+		})
+	end
+	-- header: TITLE, then the tabs
+	local titleRow = New("Frame", { Name = "TitleRow", BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 8),
+		Size = UDim2.new(1, -36, 0, Kit.TitleHeight - 14), Visible = not spec.noTitle, Parent = panel }, {
+		Theme.List(Horizontal, 14, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
+	})
+	local titleIcon = Pieces.Icon(spec.icon or "star", Colors.Gold, { Name = "TitleIcon", LayoutOrder = 1, Size = UDim2.fromOffset(22, 22),
+		Visible = false, Parent = titleRow })
+	titleIcon:SetAttribute("KeepColor", true)
+	-- (18 Dec, GUI pass group 3, ChatGPT concept g3_concept_chatgpt_1.png) every window's title has its soft 3D clay icon in
+	-- front of it, the same art as the HUD tiles (Config.UI.Icon3D). The Store keeps its own STORE logo instead.
+	local TITLE_ART = { Inventory = "backpack", MusclesScreen = "biceps-flexed", PumpShop = "dumbbell", DailyQuests = "calendar-days",
+		Settings = "settings", Crew = "users", Trainers = "clipboard-list", ArmLadder = "trophy", Ranks = "medal", Codes = "gift" }
+	do
+		local icon3D = require(script.Parent.Parent:WaitForChild("Config"):WaitForChild("UI")).Icon3D or {}
+		local art = icon3D[TITLE_ART[spec.name or ""] or spec.icon or ""]
+		if art and spec.name ~= "Store" and not spec.noTitleArt then
+			New("ImageLabel", { Name = "TitleArt", LayoutOrder = 1, BackgroundTransparency = 1, Image = art, ScaleType = Enum.ScaleType.Fit,
+				Size = UDim2.fromOffset(34, 34), Parent = titleRow })
+		end
+	end
+	-- (30 Nov, text look) the title sits in its own holder so its depth copy can sit under it (a list layout can't hold one)
+	local titleHolder = New("Frame", { Name = "TitleHolder", LayoutOrder = 2, BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(0, Kit.TitleHeight - 14), AutomaticSize = Enum.AutomaticSize.X, Parent = titleRow })
+	local title = Kit.Text({ Name = "Title", Text = spec.title or "", Font = "Title", TextSize = 26, TextColor3 = Color3.fromHex("#F4EFE5"), Upper = true,
+		Size = UDim2.fromOffset(0, Kit.TitleHeight - 14), AutomaticSize = Enum.AutomaticSize.X, Parent = titleHolder })
+	title:SetAttribute("KeepColor", true)
+	-- (30 Nov, overhaul bible, store r2) a window's title is upright Montserrat ExtraBold with no outline: heavy italic is
+	-- for the logo, the main action, boss intros and achievement titles only
+	title.FontFace = require(script.Parent.UIFonts).Section
+	title:SetAttribute("KeepFont", true)
+	for _, child in ipairs(title:GetChildren()) do
+		if child:IsA("UIStroke") then child:Destroy() end
+	end
+	local selectTab = nil
+	local tabRow = nil
+	if spec.tabs then
+		local _row
+		_row, selectTab = Kit.Tabs(spec.tabs, spec.onTab or function() end, { Name = "Tabs", LayoutOrder = 3, Size = UDim2.fromOffset(0, Kit.TabHeight), Parent = titleRow })
+		-- (14 Dec, calm pass) a lone tab only repeated the title (CODES [Codes], EMOTES [Poses]): built, never shown
+		if #spec.tabs == 1 then _row.Visible = false end
+		tabRow = _row
+	end
+	local top = spec.noTitle and 12 or Kit.TitleHeight
+	local body = New("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(14, top),
+		Size = UDim2.new(1, -28, 1, -top - 14), Parent = panel })
+	-- right: the coins pill and the X
+	local close = Kit.CloseButton({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), ZIndex = 5, Parent = panel })
+	-- (18 Dec, group 3 concept) the window's X is the ember slab (the "Red" style draws LOADLINE's grey secondary slab)
+	Theme.SetButtonStyle(close, "Go")
+	-- (18 Dec, group 3 concept) the window frame is the HUD plate: graphite face, one clipped corner, the ember edge
+	-- fading along the bottom and right, so windows and HUD read as one game
+	do
+		local ok, Loadline = pcall(require, script.Parent:WaitForChild("Loadline"))
+		if ok and Loadline.HudPlate then Loadline.HudPlate(panel) end
+	end
+	local coins = nil
+	if spec.coins then
+		coins = Kit.Chip("coin", "0", { Name = "Coins", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 12),
+			Size = UDim2.fromOffset(0, 34), Parent = panel })
+		task.spawn(function()
+			local clientData = require(Shared:WaitForChild("ClientData"))
+			-- (prompt 47) a change counts up / down to the new number (~0.4 s) instead of jumping
+			local shown, token = nil, 0
+			local function refresh()
+				local value = coins:FindFirstChild("Value")
+				if not value then return end
+				local target = clientData.Get().coins or 0
+				if shown == nil or not gui.Enabled then
+					shown = target
+					value.Text = formatInt(target)
+					return
+				end
+				token += 1
+				local mine, from, started = token, shown, os.clock()
+				task.spawn(function()
+					while token == mine do
+						local k = math.min((os.clock() - started) / 0.4, 1)
+						shown = math.floor(from + (target - from) * (1 - (1 - k) ^ 2) + 0.5)
+						value.Text = formatInt(shown)
+						if k >= 1 then break end
+						task.wait()
+					end
+				end)
+			end
+			refresh()
+			clientData.Changed:Connect(function(path)
+				if path[1] == "coins" then refresh() end
+			end)
+		end)
+	end
+
+	-- (v12q, founder: the gift picker's "GIFT NORTH STAR (LIMITED" ran under the X) a title too wide for its header
+	-- shrinks to fit left of the coins pill / X (never under 16), and grows back to 30 when there is room
+	local function fitTitle()
+		if spec.tabs or spec.noTitle then return end
+		local limit = (if coins then coins.AbsolutePosition.X else close.AbsolutePosition.X) - 10
+		local room = limit - titleHolder.AbsolutePosition.X
+		local w = title.AbsoluteSize.X
+		if room <= 0 or w <= 0 then return end
+		local want = if title.TextSize < 26 and w * 26 / title.TextSize <= room then 26 else title.TextSize
+		if w > room then want = math.max(16, math.floor(title.TextSize * room / w)) end
+		if want ~= title.TextSize then title.TextSize = want end
+	end
+	title:GetPropertyChangedSignal("Text"):Connect(function() title.TextSize = 26 Layout.Dirty(fitTitle) end)
+	title:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() Layout.Dirty(fitTitle) end)
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() Layout.Dirty(fitTitle) end)
+	Layout.Dirty(fitTitle)
+
+	-- (18 Dec, owner on Coach Dex: "cant see all tabs": its 5th tab ran under the coins pill and the X) the tab row always
+	-- fits left of the coins pill / X: step by step until it does (each tab's 66 pt minimum off, tighter padding, smaller
+	-- tab words, a smaller title, and last the title's words off: the tabs and the window's icon say where you are).
+	-- Never clipped, at any screen size (all in points, so a fit on one size fits on all; re-checked on every resize).
+	local function fitTabs()
+		if not (tabRow and tabRow.Visible) then return end
+		local limit = (if coins and coins.Visible then coins.AbsolutePosition.X else close.AbsolutePosition.X) - 8
+		local room = limit - tabRow.AbsolutePosition.X
+		local w = tabRow.AbsoluteSize.X
+		if room <= 0 or w <= 0 or w <= room then return end
+		local level = (tabRow:GetAttribute("FitLevel") or 0) + 1
+		if level > 5 then return end
+		tabRow:SetAttribute("FitLevel", level)
+		for _, b in ipairs(tabRow:GetChildren()) do
+			if b:IsA("GuiObject") then
+				local minSize = b:FindFirstChild("TabMin")
+				if minSize and level >= 1 then minSize.MinSize = Vector2.new(0, 0) end
+				local pad = b:FindFirstChildOfClass("UIPadding")
+				if pad and level >= 2 then pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8) end
+				if level >= 3 then
+					for _, d in ipairs(b:GetDescendants()) do
+						if d:IsA("TextLabel") and d.TextSize > 13 then d.TextSize = 13 end
+					end
+				end
+			end
+		end
+		local list = tabRow:FindFirstChildOfClass("UIListLayout")
+		if list and level >= 2 then list.Padding = UDim.new(0, 4) end
+		if level >= 4 then title.TextSize = 20 end
+		if level >= 5 then titleHolder.Visible = false end
+		-- (no re-check here: the row's new size / place fires the signals below, one step per real layout change)
+	end
+	if tabRow then
+		tabRow:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() Layout.Dirty(fitTabs) end)
+		tabRow:GetPropertyChangedSignal("AbsolutePosition"):Connect(function() Layout.Dirty(fitTabs) end)
+		panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() Layout.Dirty(fitTabs) end)
+		if coins then coins:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() Layout.Dirty(fitTabs) end) end
+		Layout.Dirty(fitTabs)
+	end
+
+	local modal = { gui = gui, root = root, group = group, panel = panel, body = body, title = title, closeButton = close, coins = coins }
+	table.insert(Kit.Modals, modal)
+	local open = false
+	function modal.isOpen() return open end
+	-- (10 Dec, owner: "instead of loading the GUIs when joining, how bout we load them when they first open the GUI")
+	-- nothing of a window is drawn or filled at join: its content (modal.prewarm) is built on its first open, then kept
+	local built = false
+	function modal.isBuilt() return built end
+	local waiting = false
+	function modal.open()
+		if open then return end
+		-- (30 Nov, store r5: a window with maxHeight sometimes stayed at its smallest height: it had only measured the screen
+		-- at startup, before the layout was ready) it measures again each time it opens
+		fitHeight()
+		-- (12 Nov) not by itself while training: it opens once the player is off the machine (still wanted then)
+		if not spec.allowWhileTraining and training() and os.clock() - lastAskAt > 0.75 then
+			if not waiting then
+				waiting = true
+				task.spawn(function()
+					while waiting and training() do task.wait(0.25) end
+					task.wait(0.6)
+					if waiting then
+						waiting = false
+						lastAskAt = os.clock() -- (the deferred open goes through now)
+						modal.open()
+					end
+				end)
+			end
+			return
+		end
+		waiting = false
+		if not built then
+			built = true
+			if modal.prewarm then pcall(modal.prewarm) end
+		end
+		if not spec.keepLook then pcall(Kit.Calm, panel) end -- (14 Dec, calm pass: one quiet look in every window)
+		if activeModal and activeModal ~= modal then activeModal.close() end
+		activeModal = modal
+		open = true
+		gui.Enabled = true
+		-- (5 Dec playtest) safety net: a root left shrunk by a prewarm opens at the screen scale
+		local rootScale = root:FindFirstChildOfClass("UIScale")
+		if rootScale and rootScale.Scale < 0.05 then rootScale.Scale = Kit.Scale() end
+		local leftover = root:FindFirstChild("PrewarmShrink")
+		if leftover then leftover:Destroy() end
+		pop.Scale = Kit.OpenScale * Kit.PanelScale
+		Theme.Tween(pop, { Scale = Kit.PanelScale }, Kit.OpenTime)
+		Theme.FadeWindow(group, true, Kit.OpenTime, false) -- (27 Oct: only what's on screen; 26 Nov: the cards cascade in)
+		backdrop.BackgroundTransparency = 1
+		Theme.Tween(backdrop, { BackgroundTransparency = Theme.Alpha.Backdrop }, Kit.OpenTime)
+		shade.GroupTransparency = 1
+		Theme.Tween(shade, { GroupTransparency = 0.3 }, Kit.OpenTime)
+		setBlur(true)
+		if spec.onOpen then task.spawn(spec.onOpen) end
+		-- (4 Dec, "play your game on console", from the 3 YouTube studies) with a controller the cursor lands on the window's
+		-- first button, so a console player can use it without hunting for the selection mode
+		task.delay(Kit.OpenTime + 0.05, function()
+			if not open or not Kit.UsingGamepad() then return end
+			local GuiService = game:GetService("GuiService")
+			local current = GuiService.SelectedObject
+			if current and current:IsDescendantOf(gui) then return end
+			local best, bestY = nil, math.huge
+			for _, d in ipairs(panel:GetDescendants()) do
+				if d:IsA("GuiButton") and d.Visible and d.Selectable and d.AbsoluteSize.X > 20 and d ~= close then
+					local visible = true
+					local node = d.Parent
+					while node and node ~= gui do
+						if node:IsA("GuiObject") and not node.Visible then visible = false break end
+						node = node.Parent
+					end
+					if visible and d.AbsolutePosition.Y < bestY then best, bestY = d, d.AbsolutePosition.Y end
+				end
+			end
+			pcall(function() GuiService.SelectedObject = best or close end)
+		end)
+	end
+	function modal.close()
+		waiting = false -- (a deferred open is cancelled too)
+		if not open then return end
+		open = false
+		if activeModal == modal then activeModal = nil end
+		Theme.Tween(pop, { Scale = Kit.OpenScale * Kit.PanelScale }, Kit.CloseTime)
+		Theme.Tween(backdrop, { BackgroundTransparency = 1 }, Kit.CloseTime)
+		Theme.Tween(shade, { GroupTransparency = 1 }, Kit.CloseTime)
+		setBlur(false)
+		local tween = Theme.FadeWindow(group, false, Kit.CloseTime)
+		local function hide()
+			if not open then
+				gui.Enabled = false
+				Theme.FadeRestore(group) -- (hidden: back to its real look for the next open)
+			end
+		end
+		if tween then tween.Completed:Connect(hide) else hide() end
+		if spec.onClose then task.spawn(spec.onClose) end
+		local GuiService = game:GetService("GuiService")
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gui) then GuiService.SelectedObject = nil end
+	end
+	function modal.toggle()
+		if open then modal.close() else modal.open() end
+	end
+	function modal.selectTab(id: string)
+		if selectTab then selectTab(id) end
+	end
+	function modal.setTitle(text: string, _icon: string?)
+		title.Text = text
+	end
+	close.Activated:Connect(modal.close)
+	backdrop.Activated:Connect(modal.close)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if open and not processed and input.KeyCode == Enum.KeyCode.Escape then modal.close() end
+		if open and input.KeyCode == Enum.KeyCode.ButtonB and activeModal == modal then modal.close() end -- (4 Dec: B closes on a controller)
+	end)
+	return modal
+end
+
+-- (prompt 72, owner: "coins fly to the counter and count up, never just a number change") `count` coins from a screen
+-- point (full-screen pixels) to the coin counter; returns the seconds until the first one lands. Kit.LastCoinFly says
+-- when coins last flew (the top bar's counter waits for them before counting up).
+Kit.LastCoinFly = -math.huge
+local function coinTarget(playerGui, inset)
+	for _, gui in ipairs(playerGui:GetChildren()) do
+		local pill = gui:IsA("ScreenGui") and gui.Enabled and gui:FindFirstChild("Coins", true)
+		if pill and pill:IsA("GuiObject") and pill.Visible and pill.AbsoluteSize.X > 0 then
+			return pill.AbsolutePosition + Vector2.new(18, pill.AbsoluteSize.Y / 2) + inset
+		end
+	end
+	return Vector2.new(180, 30)
+end
+function Kit.CoinFly(from: Vector2, count: number): number
+	local player = Players.LocalPlayer
+	local playerGui = player and player:FindFirstChild("PlayerGui")
+	if not playerGui or Theme.ReducedMotion() then return 0 end
+	local layer = playerGui:FindFirstChild("CoinBurst")
+	if not layer then
+		layer = Theme.ScreenGui({ Name = "CoinBurst", DisplayOrder = 80, IgnoreGuiInset = true, Parent = playerGui })
+		layer.ScreenInsets = Enum.ScreenInsets.None
+	end
+	local target = coinTarget(playerGui, game:GetService("GuiService"):GetGuiInset())
+	local s = currentScale
+	Kit.LastCoinFly = os.clock()
+	local spreadTime = if count > 1 then 0.16 else 0.05
+	for i = 1, count do
+		local coin = Kit.Coin(math.floor((if count > 1 then 20 else 16) * s), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Parent = layer })
+		local spread = if count > 1 then from + Vector2.new(math.random(-36, 36), math.random(-30, 8)) * s else from + Vector2.new(0, -14 * s)
+		Theme.Tween(coin, { Position = UDim2.fromOffset(spread.X, spread.Y) }, spreadTime)
+		task.delay(spreadTime + (i - 1) * 0.04, function()
+			local fly = game:GetService("TweenService"):Create(coin, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ Position = UDim2.fromOffset(target.X, target.Y), Size = UDim2.fromOffset(11 * s, 11 * s) })
+			fly:Play()
+			fly.Completed:Connect(function() coin:Destroy() end)
+		end)
+	end
+	return spreadTime + 0.45
+end
+
+-- Claim feedback (owner's final kit): a small gold sparkle burst at `fromGui` and a few coins flying to the coin counter
+-- (the top bar's, or the open window's own pill). Reduced motion: only the sparkle.
+function Kit.CoinBurst(fromGui: GuiObject)
+	local player = Players.LocalPlayer
+	local playerGui = player and player:FindFirstChild("PlayerGui")
+	if not playerGui or not fromGui.Parent then return end
+	local layer = playerGui:FindFirstChild("CoinBurst")
+	if not layer then
+		layer = Theme.ScreenGui({ Name = "CoinBurst", DisplayOrder = 80, IgnoreGuiInset = true, Parent = playerGui })
+		layer.ScreenInsets = Enum.ScreenInsets.None
+	end
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local from = fromGui.AbsolutePosition + fromGui.AbsoluteSize / 2 + inset
+	-- where the coins go: a coins pill that is showing (a window's own), else the top bar's
+	local target = nil
+	for _, gui in ipairs(playerGui:GetChildren()) do
+		local pill = gui:IsA("ScreenGui") and gui.Enabled and gui:FindFirstChild("Coins", true)
+		if pill and pill:IsA("GuiObject") and pill.Visible and pill.AbsoluteSize.X > 0 then
+			target = pill.AbsolutePosition + Vector2.new(18, pill.AbsoluteSize.Y / 2) + inset
+			break
+		end
+	end
+	target = target or Vector2.new(180, 30)
+	local s = currentScale
+	-- sparkle: little gold stars popping out and fading
+	for i = 1, 7 do
+		local angle = (i / 7) * math.pi * 2 + math.random() * 0.4
+		local star = Pieces.Icon("sparkles", Colors.Gold, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y),
+			Size = UDim2.fromOffset(4, 4), Parent = layer })
+		star:SetAttribute("KeepColor", true)
+		local reach = (26 + math.random() * 18) * s
+		local goal = from + Vector2.new(math.cos(angle), math.sin(angle)) * reach
+		Theme.Tween(star, { Position = UDim2.fromOffset(goal.X, goal.Y), Size = UDim2.fromOffset(16 * s, 16 * s) }, 0.28)
+		task.delay(0.22, function()
+			Theme.Tween(star, { ImageTransparency = 1, Size = UDim2.fromOffset(6 * s, 6 * s) }, 0.3)
+			task.delay(0.32, function() star:Destroy() end)
+		end)
+	end
+	if Theme.ReducedMotion() then return end
+	Kit.LastCoinFly = os.clock()
+	for i = 1, 8 do
+		local coin = Kit.Coin(math.floor(20 * s), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(from.X, from.Y), Parent = layer })
+		local spread = from + Vector2.new(math.random(-40, 40), math.random(-34, 10)) * s
+		Theme.Tween(coin, { Position = UDim2.fromOffset(spread.X, spread.Y) }, 0.18)
+		task.delay(0.18 + i * 0.04, function()
+			local fly = game:GetService("TweenService"):Create(coin, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ Position = UDim2.fromOffset(target.X, target.Y), Size = UDim2.fromOffset(12 * s, 12 * s) })
+			fly:Play()
+			fly.Completed:Connect(function() coin:Destroy() end)
+		end)
+	end
+end
+
+------------------------------------------------------------------------
+-- (owner, 5 Nov: FONTS THROUGH THE UI KIT) the text rules for EVERY label on screen, also the ones a window still builds
+-- itself (the safety net while windows move to Kit.Title / Label / Body / Number):
+--   * font: the three roles only (Display / Text / Number, Theme.Font). Montserrat heavy / italic and any other heavy or
+--     italic font -> Display; every other font -> Text. Kept: Builder Sans, Montserrat Black Italic, the Run Card faces'
+--     Merriweather, the plate prints ("Number" SurfaceGuis), the GYM ARC logo (an image), TopbarPlus.
+--   * size: nothing under 13 px (Theme.MinTextSize) in screen guis; when 13 doesn't fit the box, TextScaled with max 13,
+--     never under 11 (Theme.FitMinTextSize). Not: billboards / surface guis (world scale), boxes under 13 px tall (the
+--     NEW / ! badges), labels marked AllowSmall (the side menu's tile words, the BOOST word under a HUD tile).
+--   * colour: no dim grey (Kit.Readable; Colors.Faint stays for locked items).
+------------------------------------------------------------------------
+local KEEP_FAMILY = { Merriweather = true, BuilderSans = true }
+local function familyOf(face: Font): string
+	return string.match(face.Family, "families/(.-)%.json") or face.Family
+end
+local HEAVY = { [Enum.FontWeight.Heavy] = true, [Enum.FontWeight.ExtraBold] = true }
+local function roleFont(face: Font): Font?
+	local family = familyOf(face)
+	if KEEP_FAMILY[family] then return nil end
+	if family == "Montserrat" and face.Weight == Enum.FontWeight.Heavy and face.Style == Enum.FontStyle.Italic then return nil end
+	-- (30 Nov) the upright number face (UIFonts.Number) is a role font too
+	if family == "Montserrat" and face.Weight == Enum.FontWeight.ExtraBold and face.Style == Enum.FontStyle.Normal then return nil end
+	if HEAVY[face.Weight] or face.Style == Enum.FontStyle.Italic or family == "LuckiestGuy" or family == "FredokaOne" then return Theme.Font.Display end
+	return Theme.Font.Text
+end
+local function marked(label: Instance, attribute: string): boolean
+	local node = label
+	while node and not node:IsA("LayerCollector") do
+		if node:GetAttribute(attribute) == true then return true end
+		node = node.Parent
+	end
+	return false
+end
+-- (10 Nov fix: every label re-ran enforce/fit through chains of task.defer on each AbsoluteSize change; with tweens and
+-- autosizing that hit "Maximum re-entrancy depth (80) exceeded calling task.defer" ~100k times a day. Now each label is
+-- enforced once, its fit is coalesced (one pending check at a time) and the size listener is dropped once it's scaled.)
+local enforced = setmetatable({}, { __mode = "k" })
+local function enforce(label)
+	if enforced[label] then return end
+	if not (label:IsA("TextLabel") or label:IsA("TextButton") or label:IsA("TextBox")) then return end
+	enforced[label] = true
+	local holder = label:FindFirstAncestorWhichIsA("LayerCollector")
+	if not holder or holder.Name == "Number" or string.sub(holder.Name, 1, 6) == "Topbar" then return end
+	if not marked(label, "KeepFont") then
+		local font = roleFont(label.FontFace)
+		if font then label.FontFace = font end
+	end
+	if label.TextColor3 ~= Colors.Faint then label.TextColor3 = readable(label.TextColor3) end
+	if not holder:IsA("ScreenGui") or label.TextScaled or marked(label, "AllowSmall") then return end
+	local box = label.AbsoluteSize
+	-- (18 Dec, gui-modern group 3 r3: both blind reviewers' first complaint was window micro-text) inside a Kit.Modal
+	-- window the floor is Kit.WindowMinText; the fit fallback below still shrinks a label that doesn't fit its box
+	local floor = if holder:GetAttribute("KitWindow") == true then Kit.WindowMinText else Theme.MinTextSize
+	if label.TextSize < floor and not (box.Y > 0 and box.Y < Theme.MinTextSize) then -- (not badges / tags)
+		label.TextSize = floor
+	end
+	-- the fit fallback: text that doesn't fit its box scales down (max = its own size, never under 11); checked again when
+	-- the words or the box change
+	-- (12 Nov: the AbsoluteSize listener is GONE: it re-entered ~6k times a day. The check runs in the layout step, when
+	-- the words change and when the screen size changes (Kit's one viewport listener); a label not laid out yet is looked
+	-- at again a few times.)
+	local textConn, fitsConn
+	local tries = 0
+	local queue
+	local function fit()
+		if not label.Parent then return end
+		if label.TextScaled or label.AutomaticSize ~= Enum.AutomaticSize.None then
+			if textConn then textConn:Disconnect() textConn = nil end
+			if fitsConn then fitsConn:Disconnect() fitsConn = nil end
+			fallbackLabels[label] = nil
+			return
+		end
+		if label.Text == "" then return end
+		if label.AbsoluteSize.X < 1 then
+			tries += 1
+			if tries <= 12 then task.delay(0.5, queue) end
+			return
+		end
+		tries = 0
+		if label.TextFits then return end
+		-- (5 Dec, top-player playtest: STAR TRACK's tile names came out 1.6x too small on a phone) a UITextSizeConstraint
+		-- counts SCREEN pixels, the label's TextSize counts mockup px (before the window's UIScales): the cap is scaled by
+		-- them. A window still shrunk (its open tween, the loading-screen prewarm) is measured again later, not now.
+		local k = 1
+		local node = label.Parent
+		while node and not node:IsA("LayerCollector") do
+			local s = node:FindFirstChildOfClass("UIScale")
+			if s then k *= s.Scale end
+			node = node.Parent
+		end
+		if k < 0.6 then
+			tries += 1
+			if tries <= 12 then task.delay(0.5, queue) end
+			return
+		end
+		label.TextScaled = true
+		local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or New("UITextSizeConstraint", { Parent = label })
+		limit.MaxTextSize = math.max(math.floor(math.max(label.TextSize, Theme.MinTextSize) * k), 1)
+		limit.MinTextSize = math.max(math.floor(Theme.FitMinTextSize * k), 1)
+	end
+	queue = function() Layout.Dirty(fit) end
+	fallbackLabels[label] = queue
+	queue()
+	textConn = label:GetPropertyChangedSignal("Text"):Connect(queue)
+	-- (the words stopped fitting after the window settled: only marks it; the write is in the layout step, and the
+	-- listener is dropped once the label is scaled, so it can't fire itself again)
+	fitsConn = label:GetPropertyChangedSignal("TextFits"):Connect(function() if not label.TextFits then queue() end end)
+end
+if game:GetService("RunService"):IsClient() and game:GetService("Players").LocalPlayer then
+	task.defer(function()
+		local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+		local function check(d)
+			if enforced[d] or not d:IsA("GuiObject") then return end
+			task.delay(0, function() if d.Parent then enforce(d) end end)
+		end
+		for _, d in ipairs(playerGui:GetDescendants()) do check(d) end
+		playerGui.DescendantAdded:Connect(check)
+	end)
+end
+
+-- (15 Dec, owner: "on different resolutions its good and bad. in my laptop resolution, my leaderstats are so small and on my
+-- phone, the leaderstats are okay sized") THE HUD SIZE RULE for every HUD piece and window:
+--   1. build in mockup px (the 844x390 phone frame) with Offset sizes, anchored to a screen edge, inside Kit.Root (safe area);
+--   2. ONE UIScale on the piece = Kit.HudScale(ref, smallestTextSize): the HUD's screen scale (Kit.Scale: short side / 390 on
+--      phones, / 600 on PCs, clamped) times the piece's own ref, but never so small that its smallest word is under
+--      Kit.MinWordPx on screen (13 px on a PC / tablet, 10 px on a phone). So nothing shrinks to unreadable on a laptop and
+--      nothing blows up on a big monitor (it grows only with the screen there).
+Kit.MinWordPx = { Phone = 10, Pc = 13 }
+function Kit.HudScale(ref: number, smallestWord: number): number
+	local screen = Layout.Screen()
+	local blow = 1
+	local phone = testPhone()
+	if phone then
+		blow = math.min(screen.X / phone.X, screen.Y / phone.Y)
+		screen = phone
+	end
+	local short = math.min(screen.X, screen.Y)
+	local floorPx = if short < Kit.BlendTo then Kit.MinWordPx.Phone else Kit.MinWordPx.Pc
+	return math.max(currentScale * ref, floorPx / math.max(smallestWord, 1) * blow)
+end
+
+-- (15 Dec, the LOADLINE lever, see Theme) Kit.Bar and Kit.IconTile drawn matte and square like LOADLINE's bars and cards
+do -- LOADLINE_KIT
+	local okL, Loadline = pcall(require, script.Parent:WaitForChild("Loadline", 10))
+	if not okL or type(Loadline) ~= "table" then
+		warn("[Kit] LOADLINE: Shared.UI.Loadline failed to load, bars and tiles keep the OLD style: " .. tostring(Loadline))
+	else
+		local L = Loadline.Colors
+		local function square(gui)
+			local corner = gui:FindFirstChildOfClass("UICorner")
+			if corner then corner.CornerRadius = UDim.new(0, 2) end
+		end
+		local oldBar = Kit.Bar
+		function Kit.Bar(color, props, opts)
+			local track, set, fill0 = oldBar(color, props, opts) -- (Kit.Bar returns 3 values; HudBottom uses the fill)
+			square(track)
+			track.BackgroundColor3 = L.Carbon
+			for _, child in ipairs(track:GetChildren()) do
+				if child:IsA("UIStroke") then child.Color = L.Seam; child.Thickness = 1; child.Transparency = 0 end
+				if child:IsA("UIGradient") then child.Enabled = false end
+			end
+			local fill = track:FindFirstChild("Fill")
+			if fill then
+				square(fill)
+				local gloss = fill:FindFirstChildOfClass("UIGradient")
+				if gloss then gloss.Color = ColorSequence.new(color) end
+			end
+			return track, set, fill0
+		end
+		local oldTile = Kit.IconTile
+		function Kit.IconTile(icon, color, size, props)
+			local tile = oldTile(icon, color, size, props)
+			if tile and tile:IsA("Frame") and tile:FindFirstChildOfClass("UICorner") then
+				local corner = tile:FindFirstChildOfClass("UICorner")
+				if corner then corner.CornerRadius = UDim.new(0, 3) end
+				for _, child in ipairs(tile:GetChildren()) do
+					if child:IsA("UIStroke") then child.Color = L.Seam; child.Thickness = 1; child.Transparency = 0 end
+					if child:IsA("UIGradient") then child.Color = ColorSequence.new(L.Raised) end
+				end
+			end
+			return tile
+		end
+	end
+end
+
+return Kit
