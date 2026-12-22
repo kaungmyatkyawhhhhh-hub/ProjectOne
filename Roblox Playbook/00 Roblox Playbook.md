@@ -24,6 +24,7 @@ How to make Roblox games better in every way, researched 28 Oct 2026 for GYM ARC
 8. **Trends:** big hits come from a clear concept + weekly updates + creators/TikTok; late clones rarely win. Treat a trend as "theme + one twist", build small and fast.
 
 ## Detailed research notes (with all sources)
+- [[01 Patterns from all 100]]: the top 100 new chart games of 22 Dec 2026, one video watched each; what they share, the gaps, and five part notes with every game (folder `Research notes/2026-12-22 Top 100 new chart games`)
 - [[Playbook notes - Discovery and marketing]]
 - [[Playbook notes - Onboarding, retention and live ops]]
 - [[Playbook notes - Monetization]]
