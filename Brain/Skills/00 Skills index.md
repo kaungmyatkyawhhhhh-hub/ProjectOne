@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-23: roblox-ui-pro - personality lesson: game objects are the controls, personality scored apart from tidiness (owner on the GYM ARC GUI). Plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 8: definition is shape, never a painted line (owner on the GYM ARC bodies); stock Robloxian 2.0 hands and feet on every stage; two capped builds at most. Vault copy only: the installed plugin copy needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - 1e: baked shadows tested in a game (small gain, close up only); check RenderFidelity Automatic vs Precise at game distance first. Vault copy only: needs a re-upload.
 - 2026-12-22: roblox-3d-model-from-sheet - 1e: baked shadows never as lines, overlap instead of grooves (owner on the GYM ARC bodies). Vault copy only: needs a re-upload.
