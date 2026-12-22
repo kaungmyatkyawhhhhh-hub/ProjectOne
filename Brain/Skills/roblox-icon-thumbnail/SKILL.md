@@ -79,6 +79,10 @@ Owner, on three new thumbnails set in our real in-game Christmas gym and town (G
   - VFX sit around and behind the hero, never on top of the face, and never more than one glowing focal point.
   If a ChatGPT result fails these, fix the grade (darken/vignette the background, cut the hues, pull the exposure down, keep the face bright) before showing it.
 - **Framing:** icon face ~70-80% of the width, everything 8% from the edges (rounded corners), no text/logo on the icon. Thumbnails: nothing important in the bottom ~15% (player counts), top-left free for the logo, test at 384x216.
+- **Home page test, every game (from @nebula.blx, 23 Dec 2026).** Start with about ten ideas, one game moment each, then 3 to 4 versions of the best two. Put each on a fake Roblox home page among 11 real rivals: `python "Roblox Playbook/Tools/home_shelf.py" OUT --ours a.png b.png --rivals FOLDER`. Same rivals and same spot for each of ours.
+  - One fresh judge per page, not told which is ours: "You are 9, on a phone, 2 seconds. Which 3 do you tap first, which 2 never?" Never the maker, never one judge for two pages.
+  - Pass = top 3 on most pages and better than the live thumbnail. Otherwise fix the named weakness and retest, 3 rounds at most, then change the idea.
+  - It is only a filter. Roblox's own test against the live winner decides. Use this week's rivals. Study: `Roblox Playbook/Research notes/2026-12-23 Watch study - nebula.blx Opus 5.6 thumbnails (home page test).md`.
 - Judging two options: score both on these tests and say which wins and why, with the numbers.
 
 ## Upload
