@@ -1,8 +1,9 @@
 --!nonstrict
 -- LoadedAura (22 Dec 2026, vault GYM ARC/VFX direction.md: "LOADED" = power is weight). CLIENT ONLY.
--- A real 3D back piece (own Blender meshes) + low flame tongues at the feet + knurl chips. No trails, no soft glow shapes.
+-- v2 "ECLIPSE": one solid back plate (own Blender meshes) that IS the light source: light burns off its groove on both faces,
+-- pours from its two lower ends and pools on the floor. Six Beams with our own art, plus a few knurl chips.
 -- Same handle API as AuraVFX, which hands over any look listed in LoadedAura.Looks:
---   Build(character, look, {others}) / :SetPower(0..1) / :SetLOD(0 full, 1 meshes only, 2 off) / :Burst() / :Destroy()
+--   Build(character, look, {others}) / :SetPower(0..1) / :SetLOD(0 full, 1 no particles, 2 off) / :Burst() / :Destroy()
 --   LoadedAura.Rig(look, scale) -> { model, place(cf, open, swing), dress(k) }  the back piece alone (the roll reveal uses it)
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -18,7 +19,8 @@ LoadedAura.__index = LoadedAura
 -- each mesh: group (plate | wreath), material, colour. tongue = flame flipbook with its colours baked in.
 LoadedAura.Looks = {
 	living_legend = {
-		mesh = "legend", tongue = "rbxassetid://136887325094468", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		corona = { "@CORONA_A", "@CORONA_B" }, fall = "@FALL", pool = "@POOL",
 		parts = {
 			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
 			PlateDark = { "plate", Enum.Material.Metal, C("#1E1A16") },
@@ -96,6 +98,20 @@ function LoadedAura.Rig(look: string, scale: number)
 	return rig
 end
 
+-- a flat sheet of light on a Beam (additive, seen from both sides). It lies in the attachments' plane: length = X, width = Z
+local function sheet(a: BasePart, b: BasePart, texture: string, props)
+	local a0, a1, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+	a0.Parent, a1.Parent = a, b
+	beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = texture, Enum.TextureMode.Stretch, 1, 0
+	beam.LightInfluence, beam.LightEmission, beam.Brightness, beam.Segments, beam.FaceCamera = 0, 0.6, 1.5, 1, false
+	beam.Transparency, beam.Color = NumberSequence.new(0), ColorSequence.new(Color3.new(1, 1, 1))
+	beam.Attachment0, beam.Attachment1 = a0, a1
+	for k, v in props or {} do beam[k] = v end
+	beam.Parent = a0
+	return { beam = beam, a0 = a0, a1 = a1 }
+end
+local UPRIGHT = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, -1, 0), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)) -- X down, Z right
+
 local function emitter(parent, props)
 	local e = Instance.new("ParticleEmitter")
 	e.LightInfluence, e.Rate = 0, 0
@@ -129,12 +145,12 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	rig.weld(torso)
 	self._rig = rig
 
-	-- the floor pad: tongues lick up round the feet, chips lift off
+	-- the floor pad: the light pools on it, chips lift off
 	local pad = own(Instance.new("Part"))
 	pad.Name, pad.Transparency, pad.Size = "LoadedPad", 1, Vector3.new(3.4 * s, 0.1, 2.4 * s)
 	pad.CanCollide, pad.CanQuery, pad.CanTouch, pad.Massless, pad.CastShadow = false, false, false, true, false
 	local w = Instance.new("Weld")
-	w.Part0, w.Part1, w.C0 = root, pad, CFrame.new(0, floorY + 0.88 * s, 0.25 * s) -- (up by half a flame: a sprite's lower half sank under the floor and looked cut flat)
+	w.Part0, w.Part1, w.C0 = root, pad, CFrame.new(0, floorY + 0.06, 0.25 * s)
 	w.Parent = pad
 	local share = if UserInputService.TouchEnabled then 0.5 else 1
 	local okLow, LowEnd = pcall(require, Shared.LowEnd)
@@ -143,13 +159,27 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	self._share = share
 	local GRID, ONCE = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
 	local BOX, SURF = Enum.ParticleEmitterShape.Cylinder, Enum.ParticleEmitterShapeStyle.Surface
-	self._tongue = emitter(pad, {
-		Name = "Tongue", Texture = def.tongue, FlipbookLayout = GRID, FlipbookMode = ONCE, LightEmission = 0.15, Brightness = 1.15,
-		Shape = BOX, ShapeStyle = SURF, Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
-		Size = NS({ { 0, 0.8 * s, 0.12 * s }, { 1, 0.85 * s, 0.12 * s } }), Transparency = NS({ { 0, 0.05 }, { 1, 0.05 } }),
-		Lifetime = NumberRange.new(0.75, 1.05), Speed = NumberRange.new(0.5 * s, 0.9 * s), EmissionDirection = Enum.NormalId.Top,
-		SpreadAngle = Vector2.new(4, 4), LockedToPart = false,
-	})
+	-- the light. gain = how strong the sheet is at full power
+	local base = CFrame.new(0, neck, depth)
+	local K = 0.76 * s -- (same scale as the rig; the art is 10 x 10 at scale 1, its groove on the plate's groove)
+	local sheets = {
+		{ q = sheet(torso, torso, def.corona[1]), z = 0.26, gain = 0.85, amp = 0.10, hz = 0.43, turn = 1 },
+		{ q = sheet(torso, torso, def.corona[1], { ZOffset = 0.05 }), z = -0.26, gain = 0.34, amp = 0.05, hz = 0.43, turn = 1 },
+	}
+	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.34, gain = 0.70, amp = 0.22, hz = 0.31, turn = -1 }) end
+	local falls = {}
+	for _, side in { -1, 1 } do
+		local f = sheet(torso, pad, def.fall, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 4 * s, TextureSpeed = 0.55, Segments = 4,
+			Width0 = 0.55 * s, Width1 = 1.35 * s, Transparency = NS({ { 0, 0.35 }, { 0.12, 0 }, { 0.7, 0.15 }, { 1, 0.75 } }) })
+		f.a0.CFrame = base * CFrame.new(side * 1.42 * K, -1.62 * K, 0) * UPRIGHT
+		f.a1.CFrame = CFrame.new(side * 1.75 * s, 0, depth - 0.25 * s + 0.15) * UPRIGHT
+		table.insert(falls, f)
+	end
+	local pool = sheet(pad, pad, def.pool, { Width0 = 6.6 * s, Width1 = 6.6 * s })
+	pool.a0.CFrame, pool.a1.CFrame = CFrame.new(-3.3 * s, 0, 0), CFrame.new(3.3 * s, 0, 0)
+	self._beams = { falls[1].beam, falls[2].beam, pool.beam }
+	for _, l in sheets do table.insert(self._beams, l.q.beam) end
+	for _, b in self._beams do own(b.Attachment0) own(b.Attachment1) end
 	self._chip = emitter(pad, {
 		Name = "Chip", Texture = CHIP, LightEmission = 0.5, Brightness = 1.6, Color = ColorSequence.new(def.chip[1], def.chip[2]),
 		Shape = BOX, ShapeStyle = SURF, Size = NS({ { 0, 0 }, { 0.12, 0.3 * s, 0.08 * s }, { 0.7, 0.22 * s }, { 1, 0 } }),
@@ -163,11 +193,12 @@ function LoadedAura.Build(character: Model, look: string, opts)
 		Rotation = NumberRange.new(0, 360),
 	})
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness, light.Shadows = def.light, 9 * s, 0, false
-	light.Parent = pad
+	light.Color, light.Range, light.Brightness, light.Shadows = def.light, 11 * s, 0, false
+	light.Parent = own(Instance.new("Attachment"))
+	light.Parent.CFrame = CFrame.new(0, 2 * s, 1.2 * s)
+	light.Parent.Parent = pad
 	self._light = light
 
-	local base = CFrame.new(0, neck, depth)
 	local lying = 0
 	local clock = math.random() * 10
 	table.insert(self._conns, RunService.RenderStepped:Connect(function(dt)
@@ -192,13 +223,31 @@ function LoadedAura.Build(character: Model, look: string, opts)
 			end
 		end
 		local kick = if self._kick then math.max(0, 1 - (os.clock() - self._kick) / 0.5) else 0
-		light.Brightness = 2 * (0.6 + 0.4 * self._power) + 2.5 * kick * kick
+		-- the breath in: the light is sucked back into the groove, then the hit throws it out half as far again
+		local suck = if self._burst and open > 0 then open else 0
+		local power = 0.72 + 0.28 * self._power
+		light.Brightness = 3 * power * (1 - 0.7 * suck) + 4 * kick * kick
 		-- lying on a bench or tipped over: the back piece would cut through the floor, so it folds away
 		local up = torso.CFrame.UpVector.Y
 		lying = math.clamp(lying + (if up < 0.55 then dt else -dt) * 6, 0, 1)
 		-- (also gone whenever your body is: first person, the title screen, cutscenes)
-		rig.fade(math.max(lying, torso.LocalTransparencyModifier))
+		local hide = math.max(lying, torso.LocalTransparencyModifier)
+		rig.fade(hide)
 		rig.place(base, open, swing)
+		for _, l in sheets do
+			local wave = if still then 0 else math.sin(clock * l.hz * math.pi * 2)
+			local k = 5 * K * (1 + 0.035 * wave * l.turn - 0.32 * suck + 0.42 * kick * kick)
+			local at = base * CFrame.new(0, 0, l.z * K) * CFrame.Angles(0, 0, swing * 0.5 * l.turn) * UPRIGHT
+			l.q.a0.CFrame, l.q.a1.CFrame = at * CFrame.new(-k, 0, 0), at * CFrame.new(k, 0, 0)
+			local b = l.q.beam
+			b.Width0, b.Width1 = 2 * k, 2 * k
+			local g = l.gain * power * (1 - 0.75 * suck) * (1 - l.amp * (0.5 + 0.5 * wave * l.turn)) + 0.25 * kick * kick
+			b.LocalTransparencyModifier = 1 - math.clamp(g, 0, 1) * (1 - hide)
+		end
+		for _, f in falls do f.beam.LocalTransparencyModifier = 1 - (0.9 * power * (1 - suck)) * (1 - hide) end
+		pool.beam.LocalTransparencyModifier = 1 - (0.8 * power * (1 - 0.6 * suck)) * (1 - hide)
+		falls[1].beam.TextureSpeed = if still then 0 else 0.55 + 0.5 * kick
+		falls[2].beam.TextureSpeed = falls[1].beam.TextureSpeed
 	end))
 
 	rig.place(base, 0, 0)
@@ -210,9 +259,9 @@ end
 
 function LoadedAura:_apply()
 	local on = self._lod == 0 and not calm()
-	self._tongue.Rate = if on then (7 + 4 * self._power) * self._share else 0
-	self._chip.Rate = if on then (2 + 2.5 * self._power) * self._share else 0
+	self._chip.Rate = if on then (3 + 3 * self._power) * self._share else 0
 	self._light.Enabled = self._lod < 2
+	for _, b in self._beams do b.Enabled = self._lod < 2 end
 	for _, p in self._rig.pieces do p.part.Transparency = if self._lod < 2 then 0 else 1 end
 end
 function LoadedAura:SetPower(p: number)

@@ -53,7 +53,7 @@ local function parts() local t = {} for _, d in workspace_:GetDescendants() do t
 -- AURA ---------------------------------------------------------------
 local BUDGET = { own = 26, half = 13 }
 local function live(h) -- average alive = rate x mean lifetime
-	return h._tongue.Rate * 0.9 + h._chip.Rate * 1.35
+	return h._chip.Rate * 1.35
 end
 for _, case in { { "own", false, false, "own" }, { "others", true, false, "half" }, { "phone", false, true, "half" } } do
 	touch = case[3]
@@ -81,7 +81,10 @@ do
 	local h = Aura.Build(char, "living_legend", {})
 	for _, d in workspace_:GetDescendants() do n += 1 if d.ClassName == "Part" then meshN += 1 end end
 	check("aura: 5 meshes + 1 pad", meshN == 6, meshN)
-	h:SetLOD(1) check("LOD 1: no particles, meshes stay", h._tongue.Rate == 0 and h._chip.Rate == 0 and parts().PlateGold.Transparency == 0, h._tongue.Rate)
+	h:SetLOD(1) check("LOD 1: no particles, meshes stay", h._chip.Rate == 0 and parts().PlateGold.Transparency == 0, h._chip.Rate)
+	check("light: 6 sheets for you", #h._beams == 6, #h._beams)
+	local g = Aura.Build(char, "living_legend", { others = true }) check("light: 5 sheets for others", #g._beams == 5, #g._beams) g:Destroy()
+	frame(1 / 60) local on = true for _, b in h._beams do on = on and b.Enabled and b.LocalTransparencyModifier < 0.8 end check("light: every sheet shows at rest", on, h._beams[4].LocalTransparencyModifier)
 	h:SetLOD(2) check("LOD 2: meshes and light off", parts().PlateGold.Transparency == 1 and not h._light.Enabled, parts().PlateGold.Transparency)
 	h:SetLOD(0)
 	local torso = char:FindFirstChild("UpperTorso") local was = torso.CFrame
@@ -89,11 +92,13 @@ do
 	check("lying down: the back piece is hidden", parts().PlateGold.LocalTransparencyModifier == 1, parts().PlateGold.LocalTransparencyModifier)
 	torso.CFrame = was for _ = 1, 30 do frame(1 / 60) end check("standing up: it is back", parts().PlateGold.LocalTransparencyModifier == 0, parts().PlateGold.LocalTransparencyModifier)
 	torso.LocalTransparencyModifier = 1 frame(1 / 60) check("body hidden (first person, title screen): the back piece hides too", parts().PlateGold.LocalTransparencyModifier == 1, parts().PlateGold.LocalTransparencyModifier)
+	local dark = true for _, b in h._beams do dark = dark and b.LocalTransparencyModifier == 1 end check("body hidden: the light hides too", dark, dark)
 	torso.LocalTransparencyModifier = 0 frame(1 / 60) check("body shown again: it is back", parts().PlateGold.LocalTransparencyModifier == 0, parts().PlateGold.LocalTransparencyModifier)
 	calm = true h:SetPower(1) h:Burst() emitted = {} local a = nil local moved = 0
 	for _ = 1, 300 do frame(1 / 60) local c = parts().PlateGold:FindFirstChildOfClass("Weld").C0 if a and (c.Position - a.Position).Magnitude > 1e-4 then moved += 1 end a = c end
-	check("ReducedMotion: still, no particles, no burst", moved == 0 and h._tongue.Rate == 0 and next(emitted) == nil, moved)
+	check("ReducedMotion: still, no particles, no burst", moved == 0 and h._chip.Rate == 0 and next(emitted) == nil, moved)
 	calm = false h:Destroy()
+	local att = 0 for _, d in char:GetDescendants() do if d.ClassName == "Attachment" or d.ClassName == "Beam" then att += 1 end end check("Destroy leaves nothing on the body", att == 0, att)
 	check("Destroy leaves nothing and no loop", #parts() == 0 and #steps == 0 and #workspace_:GetDescendants() == 1, #workspace_:GetDescendants() .. " (the folder)")
 	for _, k in { 1, 1.09, 1.3 } do local c2 = body(k) local g = Aura.Build(c2, "living_legend", {})
 		local w = parts().PlateGold:FindFirstChildOfClass("Weld").C0.Position local bottom = 3.2 * k + w.Y - parts().PlateGold.Size.Y / 2
@@ -117,7 +122,7 @@ for _, fps in { 60, 20 } do
 	local r = reveal(fps)
 	local hits, clunks, hitAt = 0, 0, 0 for _, l in r.log do if l[1] == "hit" then hits += 1 hitAt = l[2] else clunks += 1 end end
 	check("reveal " .. fps .. " fps: words by 1.83 s (+2 frames)", r.words <= 1.83 + 2 / fps, r.words)
-	check("reveal " .. fps .. " fps: 3 clunks, 1 hit at 1.58 s, 1 flash", clunks == 3 and hits == 1 and r.flashes == 1 and math.abs(hitAt - 1.58) <= 2 / fps, hitAt)
+	check("reveal " .. fps .. " fps: 3 clunks, 1 hit at 1.58 s, no white flash", clunks == 3 and hits == 1 and r.flashes == 0 and math.abs(hitAt - 1.58) <= 2 / fps, hitAt)
 	check("reveal " .. fps .. " fps: chips <= 26, none left after 2 s", r.chips <= 26 and r.chipsLeft == 0, r.chips .. " / " .. r.chipsLeft)
 	check("reveal " .. fps .. " fps: cleans up", r.left == 0 and r.loops == 0, r.left)
 end

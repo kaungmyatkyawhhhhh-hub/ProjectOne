@@ -1,9 +1,9 @@
 --!nonstrict
 -- LoadedReveal (22 Dec 2026, vault GYM ARC/VFX direction.md): the top aura roll. YOU, in the dark, being loaded:
---   0.00 your silhouette; a cold iron plate rolls in behind you   0.35-1.40 it turns and catches three times
---   1.40 the wreath hangs wide open (the breath in)               1.58 HIT: it slams shut, iron turns to gold, chips fly
---   1.83 (0.25 s of nothing moving) then the tier, the name, the odds and the perk under you
--- LoadedReveal.Play({ parent, root, look, rarity, color, name, odds, perk, result, sound = fn, flash = fn, skip = () -> bool })
+--   0.00 your silhouette; a cold iron plate rolls in behind you   0.35-1.40 it turns and catches three times, and each catch heats its groove
+--   1.40 the wreath hangs wide open and the light is sucked in     1.58 HIT: it slams shut, turns to gold and the light bursts out of it (no white flash)
+--   1.83 then the tier, the name, the odds and the perk under you, while the light pours down and pools at your feet
+-- LoadedReveal.Play({ parent, root, look, rarity, color, name, odds, perk, result, sound = fn, skip = () -> bool })
 --   yields until the words are up; returns { Destroy }. A tap jumps to the hit. Reduced Motion: starts on the finished picture.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -82,6 +82,37 @@ function LoadedReveal.Play(o)
 	rig.model.Parent = world
 	local back = CFrame.new(0, neck.Y + 0.1 * s, -1.0 * s)
 
+	-- the light (no Beams in a ViewportFrame: the same art as decals on thin clear parts)
+	local function pane(image, faces, size)
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.Transparency, p.Size = "Light", true, false, 1, size or Vector3.new(1, 1, 0.05)
+		local t = {}
+		for _, face in faces do
+			local d = Instance.new("Decal")
+			d.Face, d.Texture, d.Transparency = face, image, 1
+			d.Parent = p
+			table.insert(t, d)
+		end
+		p.Parent = world
+		return { part = p, set = function(alpha, bright)
+			for _, d in t do d.Transparency = 1 - math.clamp(alpha, 0, 1) d.Color3 = Color3.new(bright, bright, bright) end
+		end }
+	end
+	local K, BACK, TOP = 0.84 * s, Enum.NormalId.Back, Enum.NormalId.Top
+	local coronaA, coronaB, front = pane(def.corona[1], { BACK }), pane(def.corona[2], { BACK }), pane(def.corona[1], { BACK })
+	local pool = pane(def.pool, { TOP }, Vector3.new(7 * s, 0.05, 7 * s))
+	pool.part.CFrame = CFrame.new(0, 0.03, -0.3 * s)
+	local fallH = back.Position.Y - 1.62 * K
+	local falls = {}
+	for _, side in { -1, 1 } do
+		local p = pane(def.fall, {}, Vector3.new(1.1 * s, fallH, 0.05))
+		p.part.CFrame = CFrame.new(side * 1.55 * s, fallH / 2, back.Position.Z) * CFrame.Angles(0, 0, math.rad(5) * side)
+		local tex = Instance.new("Texture")
+		tex.Face, tex.Texture, tex.Transparency, tex.StudsPerTileU, tex.StudsPerTileV = BACK, def.fall, 1, 1.1 * s, 4 * s
+		tex.Parent = p.part
+		table.insert(falls, tex)
+	end
+
 	-- the words, under you (never over the face)
 	local words = New("CanvasGroup", { Name = "Words", BackgroundTransparency = 1, GroupTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 52),
 		Size = UDim2.fromOffset(620, 150), ZIndex = 20, Parent = o.root })
@@ -126,10 +157,8 @@ function LoadedReveal.Play(o)
 		t += dt * LoadedReveal.TimeScale
 		if t >= HIT and not struck then
 			struck = true
-			view.Ambient, view.LightColor = Color3.fromHex("#CFC6B8"), Color3.fromHex("#FFF6E6")
 			rig.dress(1)
 			o.sound("hit")
-			if not calm then o.flash() end
 			throw()
 		end
 		local arrive = out3(t / 0.35)
@@ -142,9 +171,17 @@ function LoadedReveal.Play(o)
 		end
 		if not struck then
 			local k = clunks / 3
-			view.Ambient = Color3.fromHex("#1E1B19"):Lerp(Color3.fromHex("#5A4E42"), k)
-			view.LightColor = Color3.fromHex("#4A3E32"):Lerp(Color3.fromHex("#B08A58"), k)
+			view.Ambient = Color3.fromHex("#2A2420"):Lerp(Color3.fromHex("#6E5A42"), k)
+			view.LightColor = Color3.fromHex("#5A4836"):Lerp(Color3.fromHex("#D09A50"), k)
 			rig.dress(0)
+			for _, p in rig.pieces do
+				if p.lit then p.part.Color = if clunks == 0 then Color3.fromHex("#3A1E0C") elseif clunks == 1 then Color3.fromHex("#B0480C") elseif clunks == 2 then Color3.fromHex("#FF9A24") else p.color end
+			end
+		else
+			-- the light itself is the flash: you go bright, then settle
+			local glow = (1 - math.clamp((t - HIT) / 0.45, 0, 1)) ^ 2 * (if calm then 0 else 1)
+			view.Ambient = Color3.fromHex("#CFC6B8"):Lerp(Color3.fromHex("#FFF3D8"), glow)
+			view.LightColor = Color3.fromHex("#FFF6E6")
 		end
 		-- the wreath waits out of sight, hangs wide for a breath, then slams shut
 		local open = if t < 1.40 then 2.6 elseif t < HIT - 0.05 then lerp(2.6, 1.15, out3((t - 1.40) / 0.13)) elseif t < HIT then lerp(1.15, -0.06, (t - HIT + 0.05) / 0.05)
@@ -152,6 +189,26 @@ function LoadedReveal.Play(o)
 		for _, p in rig.pieces do if p.wreath then p.part.Transparency = if t < 1.40 then 1 else 0 end end
 		rig.place(back * CFrame.new(0, -7 * s * (1 - arrive), 0), if t < HIT then math.max(open, 0) else open, if t < HIT then turn else math.rad(3) * math.sin((t - HIT) * 1.2),
 			if t < 1.40 then 0 elseif t < HIT then 0.4 * out3((t - 1.40) / 0.13) else open)
+		-- the light: a little more with every catch, sucked in with the breath, thrown out by the hit
+		local time = (t - HIT) * (if calm then 0 else 1)
+		local heat = if t < 1.40 then 0.30 * clunks / 3 elseif t < HIT then 0.12 else 1
+		local blast = if t < HIT or calm then 0 else (1 - math.clamp((t - HIT) / 0.55, 0, 1)) ^ 2
+		local grow = if t < 1.40 then 0.62 elseif t < HIT then 0.55 else (1 + 0.03 * math.sin(time * 2.6)) * (0.55 + 0.45 * out3((t - HIT) / 0.10)) + 0.32 * blast
+		local rise = CFrame.new(0, -7 * s * (1 - arrive), 0)
+		for i, p in { coronaA, coronaB, front } do
+			local size = 10 * K * grow * (if i == 2 then 1 + 0.04 * math.sin(time * 1.9 + 2) else 1)
+			p.part.Size = Vector3.new(size, size, 0.05)
+			p.part.CFrame = back * rise * CFrame.new(0, 0, if i == 3 then 0.28 * K elseif i == 2 then -0.4 * K else -0.3 * K) * CFrame.Angles(0, 0, math.rad(4) * math.sin(time * 0.9) * (if i == 2 then -1 else 1))
+			local a = if i == 1 then 0.95 elseif i == 2 then 0.55 + 0.25 * math.sin(time * 2.1) else 0.34
+			p.set(heat * a + blast * 0.4, 1.25 + 1.2 * blast)
+		end
+		local pour = if t < HIT then 0 else out3((t - HIT) / 0.4)
+		pool.set(0.9 * pour, 1.3 + blast)
+		for _, tex in falls do
+			tex.Transparency = 1 - 0.85 * pour
+			tex.Color3 = Color3.new(1.3, 1.3, 1.3)
+			tex.OffsetStudsV = -time * 2.4 * s
+		end
 		-- camera: low, creeping in; a short push on the hit, then still
 		local push = if t < HIT then lerp(17.5, 16.2, t / HIT) else 15.2 + 0.8 * (1 - out3((t - HIT) / 0.25))
 		local mid = Vector3.new(0, neck.Y - 0.75 * s, 0)
