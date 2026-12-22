@@ -7414,3 +7414,9 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Not checked:** a real phone, a slow phone, 999.9M coins in the Store, the longest machine name in the pill, and the Store's Buy, Gift and Try on buttons pressed.
 - **Different from the panel's picture:** dark goal pill and dark growth card (white and orange there), dumbbell EXP still beside the coins, tile icons stay inside the tile, no three giants (vfx-lead).
 - **Don't:** add a second arrow, marker or goal text. Change GrowPlace, CoachStep or CoachGoal instead.
+
+## 2026-12-23 The five left buttons are paused, and no bare torsos in pictures
+- **Decision:** the look of Shop, Body, Auras, Gifts and More waits for the owner's pick (A dark glass, B no box, C colour; `Progress/2026-12-23 Walking screen buttons, now and three styles.jpg`). The new icons in `Art/UIKit/gui_22dec/buttons` are not uploaded before that. The Body icon is settled: the purple back muscles.
+- **Reason:** the coordinator found the v4733 tiles weak: flat clip art next to one 3D back, candy colours beside dark glass. The owner said of a bare torso picture that it "might get me banned" (both passed on by the coordinator).
+- **Checked:** the Next growth card is the player's own clothed character, live, not an uploaded picture. Four muscle pictures already uploaded on 22 Dec (chest, core, shoulders, arms in `glow/kit`) show a dark grey torso with abs and a neck but no head: flagged to the coordinator, not changed. Back and legs show no chest or abs.
+- **Don't:** upload or show a bare torso with a head and abs, in any colour. `glow/hero.png` (a mock-up figure, never uploaded) stays out of the game.
