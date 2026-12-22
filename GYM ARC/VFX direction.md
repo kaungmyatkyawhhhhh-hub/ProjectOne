@@ -39,13 +39,14 @@ Three values per effect: **core** (near white, at most 10% of the area), **body*
 Gold is #FFC24A body, #FFF3C8 core, #8A4B12 edge. North Star: gold plus ice #B5E8FF. UI rarity colours are unchanged.
 
 ## 3. Timing curve
-| Beat | Small (rep, equip) | Big (set end, spurt) | Reveal (Legendary / Mythic) |
+| Beat | Small (equip; reps see below) | Big (spurt; set end see below) | Reveal (Legendary / Mythic) |
 |---|---|---|---|
 | **Anticipation**: shapes pull IN and dim, no flash | 0.06 s | 0.20 s | 0.8 / 1.4 s |
 | **Hit**: full size in 1-3 frames, 10% overshoot, sound on frame 0 | 0.05 s | 0.08 s | 0.10 s |
 | **Hold**: nothing moves | 0.03 s | 0.08 s | 0.25 s |
 | **Settle**: ease out, shape breaks into chips, chalk falls | 0.20 s | 0.50 s | 0.9 s |
 
+- **Lifts (rep, critical, set end): anticipation is 0.** The push is the anticipation; hit and sound land on the lockout frame. A rep is hit 0.05 + hold 0.03 + settle 0.20 = 0.28 s, always under 0.3 s.
 - Hit = Back/Quint Out. Settle = Quad In on transparency. Never linear.
 - Things leave by **shrinking or breaking**, not only by fading.
 - Idle auras move slowly and heavily: the arc turns 12-20°/s, with a small "clunk" of 8° every 4 s. Nothing orbits fast.
