@@ -9,6 +9,8 @@ owners: auras + reveals + growth + boss moments = VFX lead; lifts + North Star =
 
 **Why the old ones read generic (code read, 22 Dec):** all 10 rolled auras are one recipe (twinkles + flame shell + thin spiral trails + outline) with the colour changed. Rarer = more layers of the same soft glow, so no aura has a silhouette. The shapes the owner liked (7 Dec lift meshes) were the opposite: a fat teardrop flame, chunky slabs, hard edges.
 
+**Tried and dropped (22 Dec, offline render):** one big flame mantle behind the body. With an ink outline it looked like a tent, without it like a row of bananas. Single tongues low at the feet work; the metal back piece carries the silhouette.
+
 **The test for every effect:** fill it solid black. Can you still tell which effect it is, and that it is from a gym game? If not, the shape is wrong; colour won't save it.
 
 ## 1. Shape language (4 shapes, nothing else)
@@ -53,7 +55,7 @@ Gold is #FFC24A body, #FFF3C8 core, #8A4B12 edge. North Star: gold plus ice #B5E
 |---|---|---|---|---|---|
 | Common | flame tongues at the feet, to the knee | 0 | 1 | 8 / 4 / 4 | 0.8 |
 | Rare | + chips; tongues to the hip | 0 | 2 | 14 / 7 / 7 | 1.0 |
-| Epic | + mantle: tongues rise behind the shoulders | 0 | 2 | 20 / 10 / 10 | 1.3 |
+| Epic | + tall tongues that reach the shoulders' outside | 0 | 2 | 20 / 10 / 10 | 1.3 |
 | Legendary | + the ARC behind the back, in its material | 1 | 2 | 22 / 11 / 11 | 1.6 |
 | Mythic | + a second, counter-turning arc with a lit inlay; the arcs LOCK together on Burst | 2-3 | 3 | 26 / 13 / 13 | 2.0 |
 
@@ -74,7 +76,7 @@ Gold is #FFC24A body, #FFF3C8 core, #8A4B12 edge. North Star: gold plus ice #B5E
 | `tongue_4x4` | flipbook, 16 frames, white 2-tone + edge, tinted in game | lead | all auras, reveals, growth |
 | `chip` | single, knurl diamond | lead | everything |
 | `chalk_4x4` | flipbook: burst, hang, thin out | lead | hits, landings, set end |
-| `arc_plate` | Blender mesh, trophy / forged / gem / element versions | lead | Legendary+, boss title card |
+| `legend_back` | Blender mesh: broken plate arc + champion's wreath (each Legendary+ aura gets its own back piece) | lead | Legendary+, boss title card |
 | `arc_floor` | flat broken arc, Blender mesh | lead | growth, boss, lift hits |
 | `star8` | mesh or texture, 8-point | lifting | North Star |
 | lift-only shapes | as needed, same 4 shapes | lifting | LiftKits |

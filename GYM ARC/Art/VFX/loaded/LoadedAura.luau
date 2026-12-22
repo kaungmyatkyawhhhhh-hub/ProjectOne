@@ -1,0 +1,229 @@
+--!nonstrict
+-- LoadedAura (22 Dec 2026, vault GYM ARC/VFX direction.md: "LOADED" = power is weight). CLIENT ONLY.
+-- A real 3D back piece (own Blender meshes) + low flame tongues at the feet + knurl chips. No trails, no soft glow shapes.
+-- Same handle API as AuraVFX, which hands over any look listed in LoadedAura.Looks:
+--   Build(character, look, {others}) / :SetPower(0..1) / :SetLOD(0 full, 1 meshes only, 2 off) / :Burst() / :Destroy()
+--   LoadedAura.Rig(look, scale) -> { model, place(cf, open, swing), dress(k) }  the back piece alone (the roll reveal uses it)
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Shared = script.Parent.Parent
+local MESHES = script.Parent:WaitForChild("LoadedMeshes")
+
+local C = Color3.fromHex
+local CHIP = "rbxassetid://85326621530302"
+local CHALK = "rbxassetid://90288362701344"
+
+local LoadedAura = {}
+LoadedAura.__index = LoadedAura
+-- each mesh: group (plate | wreath), material, colour. tongue = flame flipbook with its colours baked in.
+LoadedAura.Looks = {
+	living_legend = {
+		mesh = "legend", tongue = "rbxassetid://105606584693808", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		parts = {
+			PlateGold = { "plate", Enum.Material.Metal, C("#F2B23A") },
+			PlateDark = { "plate", Enum.Material.Metal, C("#1E1A16") },
+			PlateLit = { "plate", Enum.Material.Neon, C("#FFE2A0") },
+			WreathGold = { "wreath", Enum.Material.Metal, C("#FFC552") },
+			WreathStem = { "wreath", Enum.Material.Metal, C("#5A3A12") },
+		},
+	},
+}
+local IRON = C("#26221F")
+
+local function calm(): boolean
+	local ok, Theme = pcall(require, Shared.UI.Theme)
+	return ok and Theme.ReducedMotion and Theme.ReducedMotion() or false
+end
+local function NS(points)
+	local k = {}
+	for _, p in points do table.insert(k, NumberSequenceKeypoint.new(p[1], p[2], p[3] or 0)) end
+	return NumberSequence.new(k)
+end
+local function backOut(t: number): number
+	local u = t - 1
+	return 1 + 2.4 * u * u * u + 1.4 * u * u
+end
+
+-- the back piece. open: 0 = locked together, 1 = wreath spread wide and plate small; swing in radians
+function LoadedAura.Rig(look: string, scale: number)
+	local def = LoadedAura.Looks[look]
+	local model = MESHES[def.mesh]:Clone()
+	model.Name = "LoadedBack"
+	local pieces = {}
+	for _, part in model:GetChildren() do
+		if part:IsA("BasePart") then
+			local d = def.parts[part.Name]
+			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = true, false, false, false, false, true
+			part.Material, part.Color = d[2], d[3]
+			table.insert(pieces, { part = part, wreath = d[1] == "wreath", lit = d[2] == Enum.Material.Neon, color = d[3],
+				size = part.Size, off = part:GetAttribute("Off") })
+		end
+	end
+	local rig = { model = model, pieces = pieces }
+	local lastOpen, lastPlate
+	function rig.place(cf: CFrame, open: number, swing: number, plate: number?)
+		local plateOpen = plate or open
+		for _, p in pieces do
+			local k = scale * (if p.wreath then 1 + 0.38 * open else 1 - 0.22 * plateOpen)
+			if open ~= lastOpen or plateOpen ~= lastPlate then p.part.Size = p.size * k end
+			local at = cf * CFrame.Angles(0, 0, if p.wreath then -swing * 0.5 else swing) * CFrame.new(p.off * k)
+			if p.weld then p.weld.C0 = at else p.part.CFrame = at end
+		end
+		lastOpen, lastPlate = open, plateOpen
+	end
+	function rig.weld(root: BasePart)
+		for _, p in pieces do
+			p.part.Anchored = false
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1 = root, p.part
+			w.Parent = p.part
+			p.weld = w
+		end
+	end
+	-- 0 = cold iron, unlit; 1 = its real metal
+	function rig.dress(k: number)
+		for _, p in pieces do p.part.Color = IRON:Lerp(p.color, k) end
+	end
+	function rig.fade(t: number)
+		for _, p in pieces do p.part.LocalTransparencyModifier = t end
+	end
+	return rig
+end
+
+local function emitter(parent, props)
+	local e = Instance.new("ParticleEmitter")
+	e.LightInfluence, e.Rate = 0, 0
+	for k, v in props do e[k] = v end
+	e.Parent = parent
+	return e
+end
+
+function LoadedAura.Build(character: Model, look: string, opts)
+	local def = LoadedAura.Looks[look]
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if not def or not root or not torso or not hum then return nil end
+	local head = character:FindFirstChild("Head")
+	-- sized by the body itself (never by hats or held items)
+	local floorY = -(hum.HipHeight + root.Size.Y / 2)
+	local neckY = root.CFrame:PointToObjectSpace(torso.Position).Y + torso.Size.Y * 0.5
+	local tall = neckY - floorY
+	local s = math.max(tall / 4, 0.5)
+	local neck = torso.Size.Y * 0.5 + 0.1 * s
+	local depth = torso.Size.Z * 0.5 + (if head then 0.35 else 0.3) * s + 0.25
+
+	local self = setmetatable({ _own = {}, _conns = {}, _lod = 0, _power = 0, _s = s }, LoadedAura)
+	local function own(x) table.insert(self._own, x) return x end
+	local folder = workspace:FindFirstChild("AuraLocal")
+	if not folder then folder = Instance.new("Folder") folder.Name = "AuraLocal" folder.Parent = workspace end
+
+	local rig = LoadedAura.Rig(look, 0.92 * s)
+	own(rig.model)
+	rig.weld(torso)
+	self._rig = rig
+
+	-- the floor pad: tongues lick up round the feet, chips lift off
+	local pad = own(Instance.new("Part"))
+	pad.Name, pad.Transparency, pad.Size = "LoadedPad", 1, Vector3.new(3.4 * s, 0.1, 2.4 * s)
+	pad.CanCollide, pad.CanQuery, pad.CanTouch, pad.Massless, pad.CastShadow = false, false, false, true, false
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0 = root, pad, CFrame.new(0, floorY + 0.08, 0.25 * s)
+	w.Parent = pad
+	local share = if UserInputService.TouchEnabled then 0.5 else 1
+	local okLow, LowEnd = pcall(require, Shared.LowEnd)
+	if okLow and LowEnd.IsLowEnd() then share = 0.5 end
+	if opts and opts.others then share = 0.5 end
+	self._share = share
+	local GRID, ONCE = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
+	local BOX, SURF = Enum.ParticleEmitterShape.Cylinder, Enum.ParticleEmitterShapeStyle.Surface
+	self._tongue = emitter(pad, {
+		Name = "Tongue", Texture = def.tongue, FlipbookLayout = GRID, FlipbookMode = ONCE, LightEmission = 0.15, Brightness = 1.15,
+		Shape = BOX, ShapeStyle = SURF, Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
+		Size = NS({ { 0, 1.3 * s, 0.35 * s }, { 1, 1.7 * s, 0.45 * s } }), Transparency = NS({ { 0, 0.05 }, { 1, 0.05 } }),
+		Lifetime = NumberRange.new(0.75, 1.05), Speed = NumberRange.new(0.5 * s, 0.9 * s), EmissionDirection = Enum.NormalId.Top,
+		SpreadAngle = Vector2.new(4, 4), LockedToPart = false,
+	})
+	self._chip = emitter(pad, {
+		Name = "Chip", Texture = CHIP, LightEmission = 0.5, Brightness = 1.6, Color = ColorSequence.new(def.chip[1], def.chip[2]),
+		Shape = BOX, ShapeStyle = SURF, Size = NS({ { 0, 0 }, { 0.12, 0.3 * s, 0.08 * s }, { 0.7, 0.22 * s }, { 1, 0 } }),
+		Lifetime = NumberRange.new(1.1, 1.6), Speed = NumberRange.new(2 * s, 3.2 * s), Drag = 0.8, EmissionDirection = Enum.NormalId.Top,
+		SpreadAngle = Vector2.new(10, 10), Rotation = NumberRange.new(-20, 20), RotSpeed = NumberRange.new(-50, 50),
+	})
+	self._chalk = emitter(pad, {
+		Name = "Chalk", Texture = CHALK, FlipbookLayout = GRID, FlipbookMode = ONCE, LightEmission = 0, Transparency = NS({ { 0, 0.15 }, { 1, 0.35 } }),
+		Shape = BOX, ShapeStyle = SURF, Size = NS({ { 0, 1.2 * s }, { 1, 2.4 * s } }), Lifetime = NumberRange.new(0.5, 0.75),
+		Speed = NumberRange.new(3 * s, 5 * s), Drag = 5, EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(80, 80),
+		Rotation = NumberRange.new(0, 360),
+	})
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness, light.Shadows = def.light, 9 * s, 0, false
+	light.Parent = pad
+	self._light = light
+
+	local base = CFrame.new(0, neck, depth)
+	local lying = 0
+	local clock = math.random() * 10
+	table.insert(self._conns, RunService.RenderStepped:Connect(function(dt)
+		if self._lod >= 2 then return end
+		clock += dt
+		local still = calm()
+		-- a slow heavy swing with a clunk every 4 s: it drops 8 degrees and catches
+		local c = clock % 4
+		local clunk = if c < 0.35 then backOut(c / 0.35) else 1 - math.clamp((c - 0.35) / 3.65, 0, 1)
+		local swing = if still then 0 else math.rad(8) * (clunk - 0.5)
+		local open = 0
+		if self._burst then
+			local b = os.clock() - self._burst
+			if b < 0.2 then open = 1 - (1 - b / 0.2) ^ 2
+			elseif b < 0.28 then open = 1 - backOut((b - 0.2) / 0.08)
+			else self._burst = nil end
+			if b >= 0.2 and not self._hit then
+				self._hit = true
+				self._chip:Emit(math.floor(14 * share))
+				self._chalk:Emit(math.floor(6 * share))
+				self._kick = os.clock()
+			end
+		end
+		local kick = if self._kick then math.max(0, 1 - (os.clock() - self._kick) / 0.5) else 0
+		light.Brightness = 2 * (0.6 + 0.4 * self._power) + 2.5 * kick * kick
+		-- lying on a bench or tipped over: the back piece would cut through the floor, so it folds away
+		local up = torso.CFrame.UpVector.Y
+		lying = math.clamp(lying + (if up < 0.55 then dt else -dt) * 6, 0, 1)
+		rig.fade(lying)
+		rig.place(base, open, swing)
+	end))
+
+	rig.place(base, 0, 0)
+	rig.model.Parent = folder
+	pad.Parent = folder
+	self:SetPower(0.15)
+	return self
+end
+
+function LoadedAura:_apply()
+	local on = self._lod == 0 and not calm()
+	self._tongue.Rate = if on then (9 + 6 * self._power) * self._share else 0
+	self._chip.Rate = if on then (3 + 4 * self._power) * self._share else 0
+	self._light.Enabled = self._lod < 2
+	for _, p in self._rig.pieces do p.part.Transparency = if self._lod < 2 then 0 else 1 end
+end
+function LoadedAura:SetPower(p: number)
+	self._power = math.clamp(p, 0, 1)
+	self:_apply()
+end
+function LoadedAura:SetLOD(l: number)
+	if l == self._lod then return end
+	self._lod = l
+	self:_apply()
+end
+function LoadedAura:Burst()
+	if self._lod > 0 or calm() or self._burst then return end
+	self._hit = false
+	self._burst = os.clock()
+end
+function LoadedAura:Destroy()
+	for _, c in self._conns do c:Disconnect() end
+	for _, x in self._own do x:Destroy() end
+end
+return LoadedAura
