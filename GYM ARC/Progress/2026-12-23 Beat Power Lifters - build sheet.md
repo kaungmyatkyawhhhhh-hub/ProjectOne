@@ -28,6 +28,8 @@ Picture: `2026-12-23 Swarm winner beside the real game.jpg` (left). Source `Art/
 - HUD of version 3: full-colour tiles Shop, Body, Auras, Gifts, More down the left; coins; one goal pill at the top (muscle picture, place, reps); "Next growth" card; a path of light to the machine.
 - Fix what the judges disliked in the winner: labels too close together (names never touch each other or the HUD), small text on phones, too much along the top. From the real shot: tiles covering the WEIGHTS sign, the red outline round the player, the UNTRAINED ring lying over the hall sign.
 
+**Owner on the three skins in the drawing, 23 Dec: "These skins look absolutely horrifying".** The skin look is rejected; `people.py` is not a reference. The 60-judge win leaned on these figures, so it no longer counts as proof: the screen is judged again with skins the owner likes. The HUD part stays. Redo: a normal friendly face, muscles that still read, detail in a few places with calm areas between, a real material with little glow, normal gym clothes. One picture, the owner's yes first, then the displays.
+
 **Something to chase (vfx-lead):** three display figures near the entrance wearing real skins (Inferno, Frostbite, Black Marble), each with a sign: skin name and how to get it. They are clearly displays: no made-up player names, no fake players. The figure must be the same skin the player gets.
 
 **Not decided:** most judges playing a kid who dislikes dark places chose a brighter rival. The owner chose the 15 Dec lighting, so nobody changes it without his yes.
