@@ -7420,3 +7420,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Reason:** the coordinator found the v4733 tiles weak: flat clip art next to one 3D back, candy colours beside dark glass. The owner said of a bare torso picture that it "might get me banned" (both passed on by the coordinator).
 - **Checked:** the Next growth card is the player's own clothed character, live, not an uploaded picture. Four muscle pictures already uploaded on 22 Dec (chest, core, shoulders, arms in `glow/kit`) show a dark grey torso with abs and a neck but no head: flagged to the coordinator, not changed. Back and legs show no chest or abs.
 - **Don't:** upload or show a bare torso with a head and abs, in any colour. `glow/hero.png` (a mock-up figure, never uploaded) stays out of the game.
+
+## 2026-12-23 Owner is away, autopilot on
+- **Owner, 23 Dec (after 05:55 PC clock):** "Auto Pilot ON, I am gonna be AFK for a while." Sessions decide the normal things themselves, keep going and write choices here. Questions go to the coordinator, not to the owner.
+- **Buttons:** style A goes in (coordinator's choice; replaces the pause above). B and C stay easy to swap in.
+- **Christmas North Star:** he asked for the theme and has been sent the picture; no answer on the look yet. It goes in as planned unless he says no; the old set stays ready for an undo.
+- **Redone skins:** approved ("Yes, use them"), in with the new bodies after Christmas.
+- **Still only with his own yes, autopilot or not:** publishing, the new bodies, live prices and sales, anything on his Roblox account (archiving pictures too), the lighting he chose. No answer means it stays as it is.
+- **Never:** press anything on a Robux prompt, stop a Play he started, or change real player saves.
