@@ -551,6 +551,15 @@ function GlowSkin.Kit(Kit, Theme)
 		if corner and corner.CornerRadius.Scale == 0 then corner.CornerRadius = UDim.new(0, 9) end
 		return tile
 	end
+	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one
+	if game:GetService("RunService"):IsStudio() then
+		workspace:GetAttributeChangedSignal("TestOpenWindow"):Connect(function()
+			local want = workspace:GetAttribute("TestOpenWindow")
+			for _, modal in ipairs(Kit.Modals) do
+				if want == "" and modal.isOpen() then modal.close() elseif modal.gui.Name == want then modal.open() end
+			end
+		end)
+	end
 end
 
 return GlowSkin
