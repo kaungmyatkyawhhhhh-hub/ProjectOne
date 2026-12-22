@@ -1,0 +1,2 @@
+{ "long": 1.0, "short": 0.62, "waist": 0.3, "edge": 0.075, "gold": 0.03, "ridge": 0.2, "core": 0.2,
+  "arc": { "r0": 1.22, "r1": 1.56, "from": -62, "to": 72, "clip": 12, "rim": 0.045, "groove": 0.095 }, "chip": 0.25 }
