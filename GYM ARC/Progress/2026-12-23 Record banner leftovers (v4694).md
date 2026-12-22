@@ -12,3 +12,5 @@ From [[2026-12-23 Verify v4678 record banner (gui-modern)]].
 | Doctor started just after a banner | could fail falsely | reads when the banner last showed (code only, not tested) |
 
 Records and the story line were sent from the server, not lifted. Doctor: 10 PASS, 0 errors. `MachineClient` is at Luau's limit of 200 local variables: put new values in an existing table.
+
+**Verified by gui-modern, 23 Dec:** all cases pass on temporary data, 0 errors. North Star's rep, critical and rep 10 effects draw with LiftFXSets gone (aura set on the client).
