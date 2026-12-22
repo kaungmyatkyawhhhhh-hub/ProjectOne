@@ -29,6 +29,7 @@ owners: auras + reveals + growth + boss moments = VFX lead; lifts + North Star =
 
 - An aura's THEME changes how the arc is made (forged steel, cut gem, ice, trophy gold), not which generic icon floats about.
 - North Star keeps its own 8-point star as centrepiece, on the same rules (hard edge, white core, gold trim).
+- **Hero meshes from the next aura on (22 Dec, 3D skill section 1e):** start from the one-page seven-panel sheet (hardest feature exploded as a sum, one reusable piece to copy), then two polish passes. Baked shadows only on solid, lit parts, never on Neon or glowing ones. No black outline.
 - **Banned:** plain closed rings, sunburst rays or spikes, soft round glow as the main shape, default sparkles, thin spiral trails, icon stickers, emblem pops.
 
 ## 2. Colour
