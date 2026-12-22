@@ -1,0 +1,13 @@
+{
+ "A": "old",
+ "B": "new",
+ "new": "v4 (cracked-floor star, chalk, dark press)",
+ "old": "v2 (live)",
+ "setup": "Same as round 1: Overhead Press, same camera and light, frozen clock, row 1 rep 8 at .05/.12/.20 s, row 2 critical at .06/.16/.45 s. Same prompt word for word, fresh temporary chats. Rule: v4 ships only if both reviewers pick it; target overall 8. Written before scoring.",
+ "claude_before_reviews": {
+  "old": 5.5,
+  "new": 7.5,
+  "note": "not blind (author). Old: rep is a thin ring with no weight, critical is a dial. New: critical reads as a heavy hit at once; but the rep is still a ring plus grey chalk, and the cracks can read as lightning."
+ },
+ "change_before_scores": "ChatGPT was signed out in Chrome (image upload needs a login), so reviewer 2 is a fresh Claude agent given only A.png, B.png and the same prompt. Decided before any score was read. Weaker evidence than ChatGPT: same model family as the author, and not comparable with round 1's ChatGPT numbers."
+}

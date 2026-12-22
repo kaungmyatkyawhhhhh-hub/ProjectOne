@@ -80,3 +80,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 22 Dec | vfx-lead | "old" capture still showed the new aura (same look name = no rebuild) | compare capture not checked for the right version
 - 22 Dec | vfx-lead | taps sent in screenshot pixels, not viewport pixels, landed off screen and looked like a game bug | tool misuse read as a bug
 - 22 Dec | vfx-lead | rated my own new effect 2 points above the old; blind raters put it level | maker bias
+- 22 Dec | lifting | every rep threw on the server because an old PlayerData copy had replaced the newer one, while the client still counted reps: after putting a script back, search for functions other scripts call that it no longer has, and check EXP rises, not the rep counter
+- 22 Dec | lifting | `s:sub(s:find(x))` passes two values and cuts the script; setting Source by script stops at 200,000 characters (use multi_edit for MachineClient)
+- 22 Dec | lifting | a test logged nothing twice (aura cleared by the save, then a second LiftVFX folder): no log is not a pass, check the listener first
