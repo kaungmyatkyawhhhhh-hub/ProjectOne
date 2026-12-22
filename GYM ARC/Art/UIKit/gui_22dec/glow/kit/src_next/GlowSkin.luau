@@ -190,6 +190,8 @@ function GlowSkin.Loadline(L)
 				pad.PaddingTop, pad.PaddingBottom = UDim.new(0, t + dy), UDim.new(0, b - dy)
 			end
 			local size = ownSize(button)
+			-- (a slider's knob is narrower than its own padding: the face would grow past the button)
+			if size.X > 0 and l + r > size.X then l, r = size.X / 2, size.X / 2 end
 			local h = math.min(size.X, size.Y)
 			if h <= 0 then h = 36 end
 			fitPiece(face, h, l, r, t, b)
@@ -432,7 +434,7 @@ local function slabFace(slab: GuiObject, kind: string)
 end
 
 -- one tidy pass over a window's own hand-made parts (and whatever is added later)
-local OLD_PARTS = { Rays = true, Gloss = true, InnerRing = true, Lip = true, TopLight = true, ShineClip = true, Hex = true, Stripes = true, BadgeShade = true }
+local OLD_PARTS = { Rays = true, Gloss = true, InnerRing = true, Lip = true, TopLight = true, ShineClip = true, Hex = true, Stripes = true, BadgeShade = true, Underline = true }
 local function tidy(item: Instance)
 	if OLD_PARTS[item.Name] and item:IsA("GuiObject") then
 		item.Visible = false
@@ -551,7 +553,8 @@ function GlowSkin.Kit(Kit, Theme)
 		if corner and corner.CornerRadius.Scale == 0 then corner.CornerRadius = UDim.new(0, 9) end
 		return tile
 	end
-	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one
+	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one.
+	-- (a window that must be filled: UIBus' own TestUIBus = "OpenRoad" / "OpenShop:Boosts")
 	if game:GetService("RunService"):IsStudio() then
 		workspace:GetAttributeChangedSignal("TestOpenWindow"):Connect(function()
 			local want = workspace:GetAttribute("TestOpenWindow")

@@ -7,12 +7,25 @@ Made 22 Dec 19:55 UTC from the scripts in the place (v4690): every `Kit.Modal` w
 
 Status: `done` = built and rated, `fixing` = rated, fixes in work, `todo`, `check` = first look in Play if players can still open it.
 
+**23 Dec, v4715, step 1 done (shared kit):** every window below has the new frame, close button, buttons, tabs and bars, behind the switch. `todo` now means "not laid out by hand yet". Pictures: `Art/UIKit/gui_22dec/glow/shots_v4715`.
+
+**Left for the hand batches (seen in Play):**
+- Store: logo art and corner trim are old.
+- Christmas: lime "CANDY CANES" plate, an empty navy box, tiny "+8% EXP".
+- Trainers: the roll and reveal card are old; "TOTAL +12%..." is cut on PC.
+- Coach Dex: the description runs under the buy buttons.
+- Genetics: "Done" is green while "Roll" is glass; the Slot buttons are green too.
+- Aura Roll: "75 R$" as text, three green buttons.
+- Your Road: "Reach Growth Spurt 12" is wider than its pill; "65% THERE" touches "What to train".
+- Record banner is a plain box; on a phone the story caption covers the edge of the Daily and boost row.
+- Many titles are still ALL CAPS.
+
 **The lever:** almost every window gets its frame, title, close button and buttons from `Kit.Modal`, `Kit.Button` and `Theme`. The shared look E window kit goes there first (behind the switch), then each window is laid out by hand: one star, one strong glow, one next button.
 
 | Batch | Window (script) | Status |
 |---|---|---|
-| 0 | My Body (StatsClient), walking HUD, lifting HUD | fixing |
-| 0 | Plate list (PlateRack), weight row (IntensityClient), item bar (HotbarClient), goal card (NextGoalClient), "you can afford" (PumpShopClient) | fixing |
+| 0 | My Body (StatsClient), walking HUD, lifting HUD | done (v4700) |
+| 0 | Plate list (PlateRack), weight row (IntensityClient), item bar (HotbarClient), goal card (NextGoalClient), "you can afford" (PumpShopClient) | done (v4700) |
 | 1 | Store (StoreClient) | todo |
 | 1 | Pump Shop, gear (PumpShopClient) | todo |
 | 1 | Limited shop (LimitedShop) | todo |

@@ -7395,3 +7395,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Bug (found by GymArcLint Code.MissingFunction):** `LaunchCinematic` and `FrostFX` asked `HofVFX.LowGraphics`, which never existed, so the cut never ran.
 - **Fix:** `HofVFX.LowGraphics()` = our Graphics setting on Low / the low-end budget (`GraphicsEffects.IsReduced()`, new), or Roblox quality set by hand to 1-3. The two callers are unchanged.
 - **Play, before -> after on Low:** frost burst 103 -> 46 particles, Christmas cutscene confetti 110 -> 50. High unchanged (103, 110). Test switched GraphicsEffects directly, not through the Settings button.
+
+## 2026-12-23 Look E on every window through one shared kit (v4715, saved, switch off, not published)
+- **Decision:** `ReplicatedStorage.Shared.UI.GlowSkin` wraps the shared look functions of Loadline, Theme and Kit, once, at their very end, only when `Config/GlowUI.On("Windows")`. Window scripts are not rewritten.
+- **Reason:** every window changes in one step and the switch gives the old GUI back. Prices, odds and button actions can't change, because no window script does.
+- **Where:** GlowSkin; one line at the end of Loadline, Theme and Kit; `GlowUI.Switch.Windows` (turn on together with `MyBody` and `Hud`); `GlowUI.OldFrame[ScreenGui name] = true` gives one window its old frame (none needed). Source: `Art/UIKit/gui_22dec/glow/kit/src_v4715`.
+- **Colours:** green = do this now, glass = the rest, red = close, ember = the picked tab.
+- **Checked:** Play on temporary data, 24 windows on PC and 13 on phone size, pictures in `glow/shots_v4715`. Switch off = old GUI. Not checked: slow phone, a filled Starter Pack, Crew and Profile, the other Christmas tabs.
+- **Don't:** make a second kit or paint a window by hand in its own script before trying GlowSkin; GlowSkin may require only Config/GlowUI.
