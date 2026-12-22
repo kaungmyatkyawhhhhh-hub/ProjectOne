@@ -53,3 +53,19 @@ Posted 22 Dec 2026, 3:40, 23.2K views, 2,309 likes, 1,425 saves, 337 shares, 47 
 - About 32 screen jumps in 220 s (one per 7 s); the screen is still 82% of the time, so the voice carries it.
 - Voice only: no music or sound effects found. Mono, steady level, only 7 pauses longer than 0.2 s.
 - 1,425 saves against 2,309 likes: people keep guides. Two Discord asks (title and end).
+
+## Second watch: measurements, and our legends tower defense (22 Dec, another session)
+Done separately, before seeing the note above. All 6,603 frames were decoded and compared; I looked at all 919 frames where the screen half changed, plus the whole video at 5 frames a second. Same findings, so only the additions are here.
+
+**How strong his effects are (measured on the fox, video pixels, so approximate):**
+- Baked shadows: the model is only about **6% darker overall**. About a third of the surface is more than 10% darker, a tenth is more than 25% darker, and the deepest folds are about 35% darker. So: strong in the folds, almost nothing on open surfaces.
+- Black stroke: about **3 px on a creature more than 350 px tall**, under 1% of its height. Thin.
+- Sound: one voice (middle pitch about 103 Hz), average level -22.6 dB, no music or effects found. His mic meter goes into the red in the last second.
+- A second creature in the same chat (Mossback Tortoise) has 11,586 triangles, so 11-12k is his normal size for one creature.
+
+**For our legends tower defense:**
+- **We don't have baked shadows yet.** `Games/LegendsTD/art/silbon.py`, `colour()`: a height fade, some noise and darker undersides, but nothing that knows where parts meet.
+- **Proposal, not tested:** work out the shadow per corner in Blender (short rays out from the surface; more hits = darker) and multiply it into the corner colours we already export. No texture and no extra triangles. Start from the numbers above. Large flat faces have too few corners to show it, so check those.
+- **Try it on one legend first** with his four-column test, then look at it in Studio at the real camera distance. Units are tiny on our maps, so it may only be visible on bosses, the entrance and icons.
+- **Stroke:** a test for the boss or the selected unit only, not everything. Our icons already have a dark outline.
+- **Sheet:** use his panel layout for the next legend, mainly the grey blockout with the limbs split at the joints, and the hardest part drawn as a sum.
