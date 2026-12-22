@@ -1,11 +1,9 @@
 --!nonstrict
 -- LoadedReveal (22 Dec 2026, vault GYM ARC/VFX direction.md): the top aura roll. YOU, in the dark, being loaded:
---   0.00 you, edge-lit, seen from the side   0.35 / 0.70 / 1.05 the plate is loaded behind you piece by piece (iron, gold rim, light core);
---        every piece that locks in lights the room one step more (ember, orange, gold; it only climbs, so it never flickers)
---   1.20 the wreath swings in wide   1.40 the light is sucked in   1.58 HIT: it slams shut and the light bursts out of it (no white flash)
+--   0.00 your silhouette; a cold iron plate rolls in behind you   0.35-1.40 it turns and catches three times, and each catch heats its groove
+--   1.40 the wreath hangs wide open and the light is sucked in     1.58 HIT: it slams shut, turns to gold and the light bursts out of it (no white flash)
 --   1.83 then the tier, the name, the odds and the perk under you, while the light pours down and pools at your feet
--- LoadedReveal.Play({ parent, root, look, rarity, color, name, odds, perk, result, sound = fn, skip = () -> bool, go = (() -> bool)? })
---   go: the scene is drawn behind a black cover until it says true, so your body and the light are loaded on the first frame you see
+-- LoadedReveal.Play({ parent, root, look, rarity, color, name, odds, perk, result, sound = fn, skip = () -> bool })
 --   yields until the words are up; returns { Destroy }. A tap jumps to the hit. Reduced Motion: starts on the finished picture.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -17,10 +15,6 @@ local LoadedAura = require(script.Parent.LoadedAura)
 local CHIP = "rbxassetid://85326621530302"
 local LoadedReveal = {}
 local HIT, WORDS = 1.58, 1.83
-local FLY = 0.35 -- seconds a piece is on its way; it locks in at FLY * its turn
-local ORDER = { PlateDark = 1, PlateGold = 2, PlateLit = 3 }
-local FROM = { { Vector3.new(-9, 0.6, -2), 70, 50 }, { Vector3.new(9, 0.6, -2), -70, -50 }, { Vector3.new(0, 7.5, -1), 0, 90 } } -- where from (body heights / 4), yaw, roll
-local EMBER = { [0] = Color3.fromHex("#FF6A2C"), Color3.fromHex("#FF7E36"), Color3.fromHex("#FFB566"), Color3.new(1, 1, 1) }
 LoadedReveal.TimeScale = 1 -- (screenshots only)
 
 local function lerp(a, b, t) return a + (b - a) * t end
@@ -110,12 +104,11 @@ function LoadedReveal.Play(o)
 	local behind, between = layer(1), layer(3)
 	local function glow(on, image)
 		local img = New("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Image = image, ImageTransparency = 1, Parent = on })
-		return function(at, w, h, alpha, turn, tint)
+		return function(at, w, h, alpha, turn)
 			local p = cam.CFrame:PointToObjectSpace(at)
 			local k = F / math.max(-p.Z, 0.1)
 			img.Position, img.Size = UDim2.fromScale(0.5 + p.X * k, 0.5 - p.Y * k), UDim2.fromScale(w * k, h * k)
 			img.ImageTransparency, img.Rotation = 1 - math.clamp(alpha, 0, 1), turn or 0
-			img.ImageColor3 = tint or Color3.new(1, 1, 1)
 		end
 	end
 	local K = 0.84 * s
@@ -124,7 +117,8 @@ function LoadedReveal.Play(o)
 	local fallTop = back.Position.Y - 1.62 * K
 	local falls = {}
 	for _, side in { -1, 1 } do
-		local clip = New("Frame", { Name = "Fall", BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 0), Parent = behind })
+		local clip = New("CanvasGroup", { Name = "Fall", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Parent = behind }, {
+			New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.1), NumberSequenceKeypoint.new(1, 1) }) }) }) -- (fades out: never a cut-off edge)
 		local strip = New("ImageLabel", { Name = "Strip", BackgroundTransparency = 1, Image = def.fall, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(1, 0.5),
 			Size = UDim2.fromScale(1, 3), ImageTransparency = 1, Parent = clip })
 		table.insert(falls, { side = side, clip = clip, strip = strip })
@@ -152,9 +146,9 @@ function LoadedReveal.Play(o)
 
 	-- knurl chips thrown off by the hit: up and out, then they fall
 	local chips = {}
-	local function throw(n)
+	local function throw()
 		if calm then return end
-		if game:GetService("UserInputService").TouchEnabled then n = math.ceil(n / 2) end
+		local n = if game:GetService("UserInputService").TouchEnabled then 14 else 26
 		for i = 1, n do
 			local a = (i / n) * math.pi * 2 + math.random() * 0.3
 			local k = 8 + math.random() * 14
@@ -167,7 +161,8 @@ function LoadedReveal.Play(o)
 	end
 
 	local t = if calm then WORDS else 0
-	local clunks, struck, shown, warm = 0, false, false, 0
+	local clunks, struck, shown = 0, false, false
+	-- everything is drawn behind a black cover until go() says so: a body or picture seen for the first time turns up late
 	local cover = o.go and New("Frame", { Name = "Cover", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 8, Parent = o.parent })
 	if cover then table.insert(own, cover) end
 	local function step(dt)
@@ -182,18 +177,23 @@ function LoadedReveal.Play(o)
 			struck = true
 			rig.dress(1)
 			o.sound("hit")
-			throw(14)
+			throw()
 		end
-		for i = 1, 3 do if t >= FLY * i and clunks < i and t < HIT then clunks = i o.sound("clunk", i) throw(4) end end
-		warm += (clunks - warm) * math.min(dt * LoadedReveal.TimeScale * 14, 1) -- 0..3, a quick climb after each piece
+		local arrive = out3(t / 0.35)
+		local turn = 0
+		for i = 1, 3 do -- three catches, each a third of a turn, each quicker to settle
+			local at = 0.35 + (i - 1) * 0.35
+			local q = math.clamp((t - at) / 0.22, 0, 1)
+			turn += (1 - (1 - q) ^ 4) * math.pi * 2 / 3
+			if t >= at and clunks < i and t < HIT then clunks = i o.sound("clunk", i) end
+		end
 		if not struck then
-			local k = warm / 3
-			view.Ambient = Color3.fromHex("#4A3D34"):Lerp(Color3.fromHex("#A08462"), k)
-			view.LightColor = Color3.fromHex("#B06A3C"):Lerp(Color3.fromHex("#FFD796"), k)
-			rig.dress(if clunks >= 3 then 0.8 else 0.55)
-			for _, p in rig.pieces do 
-				if p.lit and clunks < 3 then p.part.Color = Color3.fromHex("#C2500E") elseif p.lit then p.part.Color = p.color end
-				if p.part.Name == "PlateDark" then p.part.Color = Color3.fromHex("#75675A") end -- (its real near-black can't be seen on a dark stage)
+			local k = clunks / 3
+			view.Ambient = Color3.fromHex("#2A2420"):Lerp(Color3.fromHex("#6E5A42"), k)
+			view.LightColor = Color3.fromHex("#5A4836"):Lerp(Color3.fromHex("#D09A50"), k)
+			rig.dress(0)
+			for _, p in rig.pieces do
+				if p.lit then p.part.Color = if clunks == 0 then Color3.fromHex("#3A1E0C") elseif clunks == 1 then Color3.fromHex("#8A2E06") elseif clunks == 2 then Color3.fromHex("#C2500E") else p.color end
 			end
 		else
 			-- the light itself is the flash: you go bright, then settle
@@ -202,46 +202,31 @@ function LoadedReveal.Play(o)
 			view.LightColor = Color3.fromHex("#FFF6E6")
 		end
 		-- the wreath waits out of sight, hangs wide for a breath, then slams shut
-		local open = if t < 1.20 then 2.6 elseif t < HIT - 0.05 then lerp(2.6, 1.0, out3((t - 1.20) / 0.30)) elseif t < HIT then lerp(1.0, -0.06, (t - HIT + 0.05) / 0.05)
+		local open = if t < 1.40 then 2.6 elseif t < HIT - 0.05 then lerp(2.6, 1.15, out3((t - 1.40) / 0.13)) elseif t < HIT then lerp(1.15, -0.06, (t - HIT + 0.05) / 0.05)
 			else -0.06 * (1 - out3((t - HIT) / 0.2))
-		for _, p in rig.pieces do if p.wreath then p.part.Transparency = 1 - math.clamp((t - 1.20) / 0.12, 0, 1) end end
-		rig.place(back, if t < HIT then math.max(open, 0) else open, if t < HIT then 0 else math.rad(3) * math.sin((t - HIT) * 1.2),
+		for _, p in rig.pieces do if p.wreath then p.part.Transparency = if t < 1.40 then 1 else 0 end end
+		rig.place(back * CFrame.new(0, -7 * s * (1 - arrive), 0), if t < HIT then math.max(open, 0) else open, if t < HIT then turn else math.rad(3) * math.sin((t - HIT) * 1.2),
 			if t < 1.40 then 0 elseif t < HIT then 0.4 * out3((t - 1.40) / 0.13) else open)
-		for _, p in rig.pieces do
-			local n = ORDER[p.part.Name]
-			if n then
-				local left = if t < HIT and not cover then 1 - math.clamp((t - FLY * (n - 1)) / FLY, 0, 1) else 0
-				p.part.Transparency = if left == 1 then 1 else 0
-				if left > 0 then
-					local from, k = FROM[n], 1 - (1 - left) ^ 2 -- picks up speed all the way in, then stops dead: it locks
-					local away = back * CFrame.new(from[1] * s * k) * CFrame.Angles(0, math.rad(from[2]) * k, math.rad(from[3]) * k) * back:Inverse()
-					p.part.CFrame = away * p.part.CFrame
-				end
-			end
-		end
 		-- camera: low, creeping in; a short push on the hit, then still
 		local push = if t < HIT then lerp(17.5, 16.2, t / HIT) else 15.2 + 0.8 * (1 - out3((t - HIT) / 0.25))
 		local mid = Vector3.new(0, neck.Y - 0.75 * s, 0)
-		local side = math.rad(30) * (if t < HIT then 1 - math.clamp(t / 1.45, 0, 1) ^ 0.8 else 0) -- starts beside you, square on by the breath
-		cam.CFrame = CFrame.lookAt(mid + Vector3.new(math.sin(side) * push * s, -0.5 * s, math.cos(side) * push * s), mid)
+		cam.CFrame = CFrame.lookAt(mid + Vector3.new(0, -0.5 * s, push * s), mid)
 		youCam.CFrame = cam.CFrame
 		you.Ambient, you.LightColor = view.Ambient, view.LightColor
 		-- the light: a little more with every catch, sucked in with the breath, thrown out by the hit
 		local time = (t - HIT) * (if calm then 0 else 1)
-		local breath = if t < HIT then math.clamp((t - 1.40) / 0.14, 0, 1) else 0
-		local heat = if t < HIT then lerp(0.12 + 0.26 * warm, 0.35, breath) else 1
-		local tint = if t < HIT then EMBER[math.floor(warm)]:Lerp(EMBER[math.min(math.floor(warm) + 1, 3)], warm % 1) else nil
+		local heat = if t < 0.35 then 0 elseif t < 1.40 then 0.22 * clunks elseif t < HIT then 0.25 else 1
 		local blast = if t < HIT or calm then 0 else (1 - math.clamp((t - HIT) / 0.6, 0, 1)) ^ 2
-		local grow = if t < HIT then lerp(0.5 + 0.13 * warm, 0.45, breath) else (1 + 0.025 * math.sin(time * 2.6)) * (0.5 + 0.5 * out3((t - HIT) / 0.10)) + 0.4 * blast
+		local grow = if t < 1.40 then 0.55 + 0.06 * clunks elseif t < HIT then 0.5 else (1 + 0.025 * math.sin(time * 2.6)) * (0.5 + 0.5 * out3((t - HIT) / 0.10)) + 0.4 * blast
 		local centre = back.Position
 		for i, set in coronas do
 			local wave = math.sin(time * (if i == 2 then 1.7 else 2.4) + i)
 			local size = 10 * K * grow * (if i == 2 then 1 + 0.04 * wave elseif i == 3 then 0.97 else 1)
 			local a = if i == 1 then 1 elseif i == 2 then 0.65 + 0.25 * wave elseif i == 3 then 0.2 + 0.15 * wave else 0.14
-			set(centre, size, size, heat * a + (if i == 4 then 0.55 else 0.6) * blast, 4 * math.sin(time * 0.9) * (if i == 2 then -1 else 1), tint)
+			set(centre, size, size, heat * a + (if i == 4 then 0.55 else 0.6) * blast, 4 * math.sin(time * 0.9) * (if i == 2 then -1 else 1))
 		end
-		local pour = if t < HIT then 0 else out3((t - HIT) / 0.4)
-		pool(Vector3.new(0, 0.05, 0), (if t < HIT then 5 + 0.6 * warm else 7.5) * s, 1.9 * s, if t < HIT then lerp(0.35 + 0.15 * warm, 0.3, breath) else math.max(pour, 0.3), 0, tint)
+		local pour = if cover then 1 elseif t < HIT then 0 else out3((t - HIT) / 0.4)
+		pool(Vector3.new(0, 0.05, 0), 7.5 * s, 1.9 * s, pour)
 		for _, f in falls do
 			local p = cam.CFrame:PointToObjectSpace(Vector3.new(f.side * 1.5 * s, fallTop, back.Position.Z))
 			local k = F / -p.Z

@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4671): Living Legend roll repaired, x5 cards fixed, Claude rates VFX (vfx-lead)
+- **Owner:** "dont let gemini rate it. u have to rate it unbiasedly." So VFX gets no Gemini or ChatGPT scores any more.
+- The rebuilt, brighter build-up tied with the old one (two blind Claude raters, opposite orders, each preferred the second). The old one stays.
+- Repaired in it: headless body and late floor light on the first roll, cut-off light streaks, lime ring segments.
+- x5: after the hero scene only the cards show (no second name, sound or flash). New card picture 88552131238492.
+- Saved, not published. Details: `Art/VFX/loaded/compare3/result.md`.
+
 ## 22 Dec 2026 (v4658): the untrained body is the exact stock Roblox body again; four body looks wait for the owner (body-limbs)
 - **Owner, on the live bodies at 11:45 UTC:** "it looks so ugly". Then, with Silver's Mammoth and Iron Vik next to ours: "their one is blocky and chunky and detailed and looks good while our one looks skinny and thin".
 - **Decision:** stage 0 = the stock Robloxian 2.0 body, exactly (every mesh, size and joint). Stages 1 to 25 stay on M49 until the owner picks a row from the comparison picture. Nothing from that picture is in the game.

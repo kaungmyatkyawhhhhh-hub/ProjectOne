@@ -173,9 +173,15 @@ Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/
 - **A flat light sheet = a Beam.** Its length runs along the attachments' X axis and its width along their Y (tested; Z gives an edge-on, invisible sheet).
 - **A Beam draws solid white squares for about 2 s the first time its texture is used.** `PreloadAsync` alone didn't fix it. Draw each texture once as a tiny, nearly clear beam in front of the camera for 4 s, and keep the light off until then.
 - **Light in a ViewportFrame looks muddy as decals.** Stack instead: glow ImageLabel, viewport with the plate, glow ImageLabel, viewport with the body.
-- **Still the weakest part for both raters: a dark build-up** (silhouettes on black). Give the build-up its own light and depth.
+- **One rater complaint is a lead, not a cause.** Round 2 blamed the dark build-up; a brighter, rebuilt one only tied. Test a cheap mock-up before rebuilding.
+- **Record every version cold (its own fresh Play, first roll).** A first-time ViewportFrame body and its pictures appear about 0.4 s late: ours was headless for 0.25 s, and a second, already-loaded recording hid it. Fix: draw the whole scene, light included, behind a black cover during the story line, then uncover it.
+- **A clipped, growing picture needs a fade at its edge** (CanvasGroup + UIGradient), or it ends in a hard line. Neon in a ViewportFrame goes lime from orange-yellow: use a darker orange (#C2500E).
+- **Two raters in opposite orders who each prefer the second one = a tie.** The old one stays.
+- **After a hero scene, a batch summary only shows cards:** no second name, landing sound or flash. Update the item's card picture together with its effect.
 - **Both clips from one Play:** remove the item from the test save inside a temporary roll override, so both rolls show the first-time "NEW".
 - **Compare a checksum of the live source with your backup before overwriting,** and again before saving.
+
+- **Who rates (owner, 23 Dec 2026): Claude, unbiased. Not Gemini, not ChatGPT.** Look at large close-ups of every moment, old and new. List the faults of your own version first. Then have two fresh Claude raters judge the same pictures under neutral names, in opposite orders, without saying which is new.
 
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
