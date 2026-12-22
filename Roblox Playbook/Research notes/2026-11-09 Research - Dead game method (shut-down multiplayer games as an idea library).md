@@ -1,7 +1,7 @@
 ---
 date: 2026-11-09
 tags: [research, dead-game-method, game-ideas, retention, kids]
-status: research library v2 (12 games + the Titan Simulator pass of 11 Nov = 14). Add more games to the table over time.
+status: research library v3 (12 games + Titan Simulator pass of 11 Nov = 14, + Disney Infinity and Spore/Darkspore pass of 22 Dec = 16). Add more games to the table over time.
 ---
 # The Dead Game Method: shut-down multiplayer games as an idea library (9 Nov)
 
@@ -167,7 +167,65 @@ Full note: [[2026-11-11 Watch study - Titan Simulator clips + Venom sound measur
 Roblox's public APIs give exact facts in one minute; read them before any article:
 `apis.roblox.com/universes/v1/places/<placeId>/universe` → universe id · `games.roblox.com/v1/games?universeIds=` (visits, playing, favourites, created, updated, max players) · `games.roblox.com/v1/games/votes?universeIds=` · `apis.roblox.com/game-passes/v1/universes/<id>/game-passes?passView=Full&pageSize=100` (what it sold) · `badges.roblox.com/v1/universes/<id>/badges` · `groups.roblox.com/v1/groups/<groupId>` (**the owner's name is often the real cause of death**) · `games.roblox.com/v2/groups/<groupId>/games`.
 
+## 7. Pass 3 (22 Dec 2026): "dimension climb" idea, redesigned
+Owner (22 Dec): rate the TikTok "dimension slop" game idea unbiased, then make it a 10/10 everywhere. First honest rating of v1 was 5/10 (generic grow-and-rebirth simulator, 14 zones, meme-dependent, solo-dev unrealistic).
+
+### 7.1 New library rows
+| Game | Why players loved it | Why it died | What players still miss |
+|---|---|---|---|
+| **Disney Infinity** (2013-2017) | Toy Box: players built and SHARED their own levels; amateur toy boxes rivalled the official ones; figures were collectable | Disney announced the end in Jul 2016; stores closed 30 Sep 2016; servers off 3 Mar 2017 (a licence/business decision) | Toy Box sharing and the figures (consoles still run offline, community features gone) |
+| **Spore** (2008-, online features) and **Darkspore** (2011-16) | Five stages that each change the SCALE of the game (cell → creature → tribe → civilisation → space); Sporepedia auto-shares creations (191M creations by 5M+ players per the community project) | Spore's servers are still up but their end is a feared event; spin-off Darkspore closed 1 Mar 2016 | Zooming out to a bigger game; the shared creation library |
+Not confirmed: Sporepedia shutdown date; why players loved the zoom-out (sources only list the stages).
+
+### 7.2 Market facts read 22 Dec 2026 (Roblox omni-search API, live)
+- **"Climb ... Tower" is saturated:** Climb Keyboard Dumpling Tower 13,418 playing, Climb and Jump Tower 4,807, Climb Scary Santa Tower 4,501, +1 Aura Climb Tower 1,255, and dozens of clones with 2-300 players. Do NOT build a vertical tower.
+- **"Dimension" names taken:** Anime Dimensions 10,053 playing (2.39M likes), Dimension Piece 974, Dimension 23 (old). Avoid "Dimension" as the title word.
+- **"Grow" titles taken:** Grow a Garden 23,043, Chop a Tree and Grow an Egg 295,146, Grow Wings 16,541, Get Tall and Fall 902. The "+1 / grow" format is huge and crowded.
+- Roblox 2026 Replay (press): Steal an Egg topped concurrents (14M+), top lists include Steal a Brainrot, Fish It, +1 Speed Keyboard Escape, Grow a Garden 2. Average player tries ~18 new games a month (so the first minutes decide everything).
+- Name checks: "Outgrow" and "Zoom Out" returned no exact-match game in the search (search only, not a trademark check).
+
+### 7.3 New patterns
+11. **Scale as the verb** (Spore, Titan Simulator): the game changes when SIZE changes, not just a number.
+12. **Players' own creations as content** (Disney Infinity Toy Box, Spore Sporepedia): the community makes the weekly content for you. Died when the owner pulled the plug, which on Roblox is OUR choice.
+13. **Mixed sizes in one server** (Titan Simulator's "all sizes in one field", Evolve's asymmetric roles): a small player and a giant need each other.
+Died-from list: the owner leaves or stops updating (again #1), a cap with nothing after it, pay-for-power in shared fights.
+
+### 7.4 Concept I: OUTGROW (working title) from Titan Simulator + Spore + Disney Infinity + Evolve
+Full design and the unbiased re-rating are in the 22 Dec chat answer; short form:
+- **Hook:** "Zoom out. Everything you feared becomes a toy." You grow from a dust speck to a being bigger than the universe, and each time you grow past a world it shrinks into a glowing snow-globe in the sky of the next one.
+- **Loop:** stomp/eat/collect at your size → bigger size unlocks a new layer of the SAME map → Rift (zoom-out cutscene) → old layer becomes a visit-able miniature.
+- **Co-op that needs sizes:** giants smash big weak spots and walls, small players pick locks and reach tiny weak spots. Neither works alone (Evolve asymmetry, Titan "gang takes down the giant").
+- **Death-proofing:** no hard cap (Collapse prestige adds a new theme each month), weekly content from a modular layer kit, opt-in PvP only, safe start layer, bots and solo path, fixed prices <= 449 R$, nothing paid helps in shared fights.
+- **1-week prototype:** 3 layers, 30 props, one zoom-out cutscene, size tags and a crown; test whether the zoom-out moment gets filmed.
+- **Score vs owner goals (kids / phones / 1K CCU / small incremental team):** 5 / 5 / 3 / 4 = 17 (STOMP CITY was 18; this one trades a little feasibility for much stronger hook and co-op).
+
+## 8. Pass 4 (22 Dec 2026): tower defense study (Roblox TD lifecycle, rules, folklore, revenue)
+Owner picked a folklore/cryptid tower defense ("Nightkeepers" working title, day Investigation + night defense) after 3 blind review rounds scored it ~6/10 on paper. This pass gathers real data. All Roblox numbers are 22 Dec 2026 API snapshots; web claims from trackers/blogs are weaker (marked).
+
+### 8.1 TD market (live API)
+- ~106 TD-named games found by search: top 3 hold 48% of players, median 318 playing. Of 44 created in the last 12 months: 11 have 1,000+ playing, 5 have 5,000+, 3 have 10,000+. So new TD games DO break out, each with a twist: Reverse Tower Defense (play the enemy side, created 1 Dec, ~37k playing), Steal & Defend Pets (steal x TD, ~12k), Anime Pixel Defense (~16k, 99% likes), Anime Pixel Legends (created 5 Nov, ~856k playing, 90+ heroes, raids, trading, guilds, PvP).
+- Breakouts and top games update every 1-3 days (updated 19-21 Dec). Toilet TD is on "Episode 83".
+- Real pass prices: 2x Speed 99; 2x money/gold 199-399; VIP 399-599; 2x Luck 449; extra slot 149; many cheap passes (Pixel Legends 99-399, Reverse TD 99-399); older giants go up to 1,200-7,999.
+- Why TD games fade (ranked, evidence mixed): successor migration fails (ASTDX peaked ~340k then ~350 by Mar 2026 at 96.7% approval; tracker claim), update gaps + botched releases, pay-to-win bundles and devalued free progress, unclear mode rules, content ceiling/power creep (judgment), clone drain (judgment). Faded giants: Anime Last Stand 1.08B visits to 30 playing; Five Nights TD 758M to 436; Ultimate TD 1.1B to 828.
+- What winners do: weekly named updates, collectible-unit gacha with banners + pity, codes tied to like/favorite/group join, a genre twist, cheap passes, 3+ modes and a big feature stack at launch, 6-30 player co-op.
+
+### 8.2 Roblox rules (official, read by agent + Studio best-practices tool updated 2026-12-15)
+- Paid random items (Robux, or currency bought with Robux, incl. luck boosts, keys, re-rolls, shop refreshes, pity): show % odds for every outcome summing to 100 before payment, "Info" button for long lists, odds must update while a luck boost is active; check `PolicyService ArePaidRandomItemsRestricted` per player on the server and offer a compliant alternative (earnable path, direct purchase, hide); trading only if `IsPaidItemTradingAllowed`; no random skins for items the player does not own; no random rewards for watching ads. Free-coin summons need no disclosure (inferred). Declare in the maturity questionnaire.
+- Content labels: Minimal/Mild visible to Kids (5-8) and Select (9-15); Moderate to Select and 16+. Kids/Select games need 100 unique plays from age-checked players in 60 days (+ fee refunded after 90 days); unlabeled games lose playability/reach. Community Standards pages could not be read (403/404): read them in a browser before launch.
+- Self-serve IP licensing exists (10-25% revenue share typical).
+
+### 8.3 Folklore roster (agent web research; USPTO NOT checked; partly search summaries)
+Safest/recognizable first: Loch Ness, El Cadejo (drop the devil framing), Bigfoot (living Salish tradition; "Bigfoot" brand uses), Headless Horseman (public-domain story; avoid Disney/Burton looks), Chupacabra (the look was traced to the film Species; avoid it), Baba Yaga (soften child-eating). El Silbon and Mothman OK if softened (El Silbon = parricide curse: use "cursed wanderer"; sources disagree on what near/far whistle means, so use an ORIGINAL boss rule). Skip or handle with care: La Llorona (child death is the core), Wendigo (skip), Krampus (seasonal), La Siguanaba, Tunche, Jersey Devil (NHL name overlap).
+
+### 8.4 Revenue sim (benchmark guess only, not calibrated)
+Inputs: 2,000 new players/day, d1 25% / d7 8% / d30 3%, payer potential 6%. Offers: Starter Bundle 149, 2x Speed 99, 2x Coins 299, Auto-Skip 149, Extra Slot 149, Luck Pack 99 (repeat), Skin 99 (repeat), Battle Pass 399, VIP 399. 30-day p50: 60,000 players, ~4,480 DAU, payer rate ~2.0%, ARPPU ~225 R$, spend ~265k R$, earned ~220k R$, ~$865 USD (p10-p90 $762-1,011). Starter Bundle was the biggest earner (~115k R$). Price sweeps were flat (2x Coins best 299, 2x Speed ~99-198 within ~2%): price matters far less than traffic and conversion. Needs real dashboard numbers to mean anything.
+
+### 8.5 Design changes this forces (full doc: [[NIGHTKEEPERS/2026-12-22 NIGHTKEEPERS - Design doc v1 (draft)]])
+Weekly named updates (no gap over 3 weeks); never ship a successor; 3 thin modes at launch (Night, endless Dawn Tower, boss raid) because endless is nearly free; banners + visible pity with live odds; codes tied to like/favorite/group; many cheap passes, bundles that never skip progression; mode-rule tooltips; test release-day stability; PolicyService check; Mild-label target with Cute default.
+
 ## Sources
+- **Pass 4 (22 Dec 2026):** [Roblox paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items) · [Roblox content maturity](https://create.roblox.com/docs/production/promotion/content-maturity) · [Roblox Kids and Select](https://create.roblox.com/docs/production/publishing/kids-and-select) · [RoWatcher: tower defense renaissance](https://rowatcher.com/news/tower-defense-is-thriving-on-roblox-inside-the-genre-s-renaissance) · [Roonby: Anime Last Stand](https://roonby.com/2026/01/15/anime-last-stand-is-dead-again-2026/) · [USC folklore: El Silbon](https://folklore.usc.edu/tale-of-el-silbon/) · [CSMonitor: Chupacabra origins](https://csmonitor.com/Science/2011/0322/El-Chupacabra-mystery-origins-traced-to-1995-sci-fi-film)
+- **Pass 3 (22 Dec 2026):** [Roblox omni-search API (live competitor data)](https://apis.roblox.com/search-api/omni-search) · [PC Gamer: Disney Infinity shutdown detailed](https://www.pcgamer.com/disney-infinity-shutdown-detailed-by-disney) · [Kotaku: RIP Disney Infinity](https://kotaku.com/rip-disney-infinity-and-thank-you-1794093928) · [AV Club: download your Toy Boxes](https://www.avclub.com/reminder-you-only-have-a-few-hours-left-to-downloa) · [Spore Community (GitHub)](https://github.com/Spore-Community) · [Alvinology: Roblox 2026 Replay](https://alvinology.com/2026/12/18/roblox-2026-replay-reveals-top-games-viral-searches-and-trends-set-to-shape-2027/) · [Bloxodes: Roblox October 2026 report](https://bloxodes.com/stats/reports/roblox-october-2026) · [meme.com: Dimension Slop](https://meme.com/memes/dimension-slop-xth-dimension-y)
 - [PC Gamer: 10 years after it died, Toontown Online is more alive than ever](https://pcgamer.com/10-years-after-it-died-toontown-online-is-more-alive-than-ever)
 - [Wikipedia: Club Penguin](https://en.wikipedia.org/wiki/Club_Penguin)
 - [Den of Geek: Where have all the online gaming spaces for kids gone?](https://www.denofgeek.com/culture/where-have-all-the-online-gaming-spaces-for-kids-gone/)
