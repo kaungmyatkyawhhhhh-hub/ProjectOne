@@ -19,7 +19,7 @@ LoadedAura.__index = LoadedAura
 -- each mesh: group (plate | wreath), material, colour. tongue = flame flipbook with its colours baked in.
 LoadedAura.Looks = {
 	living_legend = {
-		mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
+		live = true, gold = true, mesh = "legend", light = C("#FFC24A"), chip = { C("#FFF3C8"), C("#FFC24A") },
 		corona = { "rbxassetid://74537064602955", "rbxassetid://111611155868249" }, fall = "rbxassetid://115535465048627", pool = "rbxassetid://128182171702101",
 		parts = {
 			PlateGold = { "plate", Enum.Material.Metal, C("#B9791F") },
@@ -29,20 +29,39 @@ LoadedAura.Looks = {
 			WreathStem = { "wreath", Enum.Material.Metal, C("#5A3A12") },
 		},
 	},
+	-- (23 Dec) half cracked basalt, half ice (vault Art/VFX/elemental). falls = left, right; a lit part's 4th value = its three build-up colours
+	elemental = {
+		live = false, mesh = "elemental", light = C("#FFD2B0"), chip = { C("#FFE0B0"), C("#FF7A2E") },
+		corona = { "rbxassetid://105022238227439", "rbxassetid://109253080879901" }, falls = { "rbxassetid://128409772171352", "rbxassetid://127491416628606" }, pool = "rbxassetid://114794290861531", room = { C("#5E5A58"), C("#B4AEA8") },
+		parts = {
+			BasaltRing = { "plate", Enum.Material.SmoothPlastic, C("#6A6664") },
+			BasaltWing = { "wreath", Enum.Material.SmoothPlastic, C("#6A6664") },
+			MoltenRing = { "plate", Enum.Material.Neon, C("#FF5A14"), { C("#3A0E04"), C("#8A2404"), C("#C83C08") } },
+			MoltenWing = { "wreath", Enum.Material.Neon, C("#FF5A14"), { C("#3A0E04"), C("#8A2404"), C("#C83C08") } },
+			IceRing = { "plate", Enum.Material.SmoothPlastic, C("#BFE6FA") },
+			IceWing = { "wreath", Enum.Material.SmoothPlastic, C("#BFE6FA") },
+			CoreRing = { "plate", Enum.Material.Neon, C("#BDEFFF"), { C("#04122E"), C("#0A3C8A"), C("#2A86D8") } },
+			CoreWing = { "wreath", Enum.Material.Neon, C("#BDEFFF"), { C("#04122E"), C("#0A3C8A"), C("#2A86D8") } },
+			Steel = { "plate", Enum.Material.Metal, C("#77777C") },
+			SteelLit = { "plate", Enum.Material.Neon, C("#FFF1E0") },
+		},
+	},
 }
 local IRON = C("#26221F")
--- the switch: false = players keep the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
-LoadedAura.Live = true
+local function art(d) -- every light picture of a look
+	return { d.corona[1], d.corona[2], if d.falls then d.falls[1] else d.fall, if d.falls then d.falls[2] else d.fall, d.pool }
+end
 LoadedAura.ArtReady = false
 local loading = false
 function LoadedAura.Use(look: any): boolean
 	if LoadedAura.Looks[look] == nil then return false end
-	local on = LoadedAura.Live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
+	-- the switch: live = false keeps the classic aura; in Studio the workspace attribute TestLoaded turns it on for captures
+	local on = LoadedAura.Looks[look].live or (RunService:IsStudio() and workspace:GetAttribute("TestLoaded") == true)
 	if on and not loading then -- the art is ready before the first roll or burst needs it
 		loading = true
 		task.spawn(function()
 			local list = { CHIP, CHALK }
-			for _, d in LoadedAura.Looks do for _, id in { d.corona[1], d.corona[2], d.fall, d.pool } do table.insert(list, id) end end
+			for _, d in LoadedAura.Looks do for _, id in art(d) do table.insert(list, id) end end
 			-- (a Beam whose picture isn't here yet draws a solid white square: no light until it is)
 			for try = 1, 6 do
 				local failed = 0
@@ -88,7 +107,7 @@ function LoadedAura.Rig(look: string, scale: number)
 			local d = def.parts[part.Name]
 			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = true, false, false, false, false, true
 			part.Material, part.Color = d[2], d[3]
-			table.insert(pieces, { part = part, wreath = d[1] == "wreath", lit = d[2] == Enum.Material.Neon, color = d[3],
+			table.insert(pieces, { part = part, wreath = d[1] == "wreath", lit = d[2] == Enum.Material.Neon, color = d[3], steps = d[4],
 				size = part.Size, off = part:GetAttribute("Off") })
 		end
 	end
@@ -145,7 +164,7 @@ function LoadedAura.WarmUp()
 	part.Name, part.Size, part.Transparency = "LoadedWarm", Vector3.new(0.05, 0.05, 0.05), 1
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
 	for _, d in LoadedAura.Looks do
-		for _, id in { d.corona[1], d.corona[2], d.fall, d.pool } do
+		for _, id in art(d) do
 			local q = sheet(part, part, id, { Width0 = 0.03, Width1 = 0.03 })
 			q.a0.CFrame, q.a1.CFrame = CFrame.new(-0.015, 0, 0), CFrame.new(0.015, 0, 0)
 			q.beam.LocalTransparencyModifier = 0.97
@@ -217,8 +236,8 @@ function LoadedAura.Build(character: Model, look: string, opts)
 	}
 	if share == 1 then table.insert(sheets, { q = sheet(torso, torso, def.corona[2]), z = 0.04, gain = 0.80, amp = 0.22, hz = 0.31, turn = -1 }) end
 	local falls = {}
-	for _, side in { -1, 1 } do
-		local f = sheet(torso, pad, def.fall, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 4 * s, TextureSpeed = 0.55, Segments = 4,
+	for i, side in { -1, 1 } do
+		local f = sheet(torso, pad, art(def)[2 + i], { TextureMode = Enum.TextureMode.Wrap, TextureLength = 4 * s, TextureSpeed = 0.55, Segments = 4,
 			Width0 = 0.55 * s, Width1 = 1.35 * s, Transparency = NS({ { 0, 0.35 }, { 0.12, 0 }, { 0.7, 0.15 }, { 1, 0.75 } }) })
 		f.a0.CFrame = base * CFrame.new(side * 1.42 * K, -1.62 * K, 0) * UPRIGHT
 		f.a1.CFrame = CFrame.new(side * 1.75 * s, 0, depth - 0.25 * s + 0.15) * UPRIGHT

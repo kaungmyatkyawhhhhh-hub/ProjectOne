@@ -12,3 +12,11 @@
 | arc_floor | not made yet | |
 
 Sources: make_sprites.py, make_arc.py (Blender headless). Tests: `lune run test_hero.luau` (34 checks, fake clock, no Studio). install.luau made the first insert (AuraVFX, AuraRollClient, AuraClient); don't run it again, v4624 has later edits to AuraRollClient. Not proven yet: the hero comparison decides.
+
+## Elemental (23 Dec 2026), sources in ../elemental
+| Asset | Id |
+|---|---|
+| elemental back piece (Model, 10 parts, 4,022 triangles) | 89204110424243 |
+| light A, light B | 105022238227439, 109253080879901 |
+| fall fire, fall ice | 128409772171352, 127491416628606 |
+| floor | 114794290861531 |

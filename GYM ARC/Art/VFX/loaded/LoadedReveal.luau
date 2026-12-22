@@ -86,7 +86,7 @@ function LoadedReveal.Play(o)
 	for _, p in rig.pieces do
 		if not p.lit then
 			p.part.Material = Enum.Material.SmoothPlastic
-			if p.color.R > 0.6 then p.color = p.color:Lerp(Color3.fromHex("#FFD56A"), if p.wreath then 0.3 else 0.6) end
+			if def.gold and p.color.R > 0.6 then p.color = p.color:Lerp(Color3.fromHex("#FFD56A"), if p.wreath then 0.3 else 0.6) end
 		end
 	end
 	rig.model.Parent = world
@@ -116,10 +116,10 @@ function LoadedReveal.Play(o)
 	local coronas = { glow(behind, def.corona[1]), glow(behind, def.corona[2]), glow(behind, def.corona[1]), glow(between, def.corona[1]) }
 	local fallTop = back.Position.Y - 1.62 * K
 	local falls = {}
-	for _, side in { -1, 1 } do
+	for i, side in { -1, 1 } do
 		local clip = New("CanvasGroup", { Name = "Fall", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Parent = behind }, {
 			New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.1), NumberSequenceKeypoint.new(1, 1) }) }) }) -- (fades out: never a cut-off edge)
-		local strip = New("ImageLabel", { Name = "Strip", BackgroundTransparency = 1, Image = def.fall, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(1, 0.5),
+		local strip = New("ImageLabel", { Name = "Strip", BackgroundTransparency = 1, Image = if def.falls then def.falls[i] else def.fall, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(1, 0.5),
 			Size = UDim2.fromScale(1, 3), ImageTransparency = 1, Parent = clip })
 		table.insert(falls, { side = side, clip = clip, strip = strip })
 	end
@@ -189,11 +189,12 @@ function LoadedReveal.Play(o)
 		end
 		if not struck then
 			local k = clunks / 3
-			view.Ambient = Color3.fromHex("#2A2420"):Lerp(Color3.fromHex("#6E5A42"), k)
-			view.LightColor = Color3.fromHex("#5A4836"):Lerp(Color3.fromHex("#D09A50"), k)
+			view.Ambient = Color3.fromHex("#2A2420"):Lerp(if def.room then def.room[1] else Color3.fromHex("#6E5A42"), k)
+			view.LightColor = Color3.fromHex("#5A4836"):Lerp(if def.room then def.room[2] else Color3.fromHex("#D09A50"), k)
 			rig.dress(0)
 			for _, p in rig.pieces do
-				if p.lit then p.part.Color = if clunks == 0 then Color3.fromHex("#3A1E0C") elseif clunks == 1 then Color3.fromHex("#8A2E06") elseif clunks == 2 then Color3.fromHex("#C2500E") else p.color end
+				if p.lit and p.steps then p.part.Color = p.steps[clunks + 1] or p.color
+				elseif p.lit then p.part.Color = if clunks == 0 then Color3.fromHex("#3A1E0C") elseif clunks == 1 then Color3.fromHex("#8A2E06") elseif clunks == 2 then Color3.fromHex("#C2500E") else p.color end
 			end
 		else
 			-- the light itself is the flash: you go bright, then settle

@@ -15,6 +15,10 @@ for n, d in { PlateGold = { V.new(5.2, 4.85, .5), V.new(0, .196, 0) }, PlateDark
 	WreathGold = { V.new(7.05, 4.84, .28), V.new(0, .864, -.035) }, WreathStem = { V.new(5.76, 4.43, .1), V.new(0, .523, 0) } } do
 	local p = rbx.Instance.new("Part") p.Name, p.Size = n, d[1] p:SetAttribute("Off", d[2]) p.Parent = legend
 end
+local elem = rbx.Instance.new("Model") elem.Name = "elemental" elem.Parent = meshes
+for n, d in { BasaltRing = { V.new(2.3368, 4.8859, 0.48), V.new(-1.4273, 0.1254, -0.0) }, BasaltWing = { V.new(2.7481, 4.5695, 0.6219), V.new(-2.7628, 1.6146, -0.01) }, MoltenRing = { V.new(2.2472, 4.7348, 0.34), V.new(-1.4255, 0.1512, -0.0) }, MoltenWing = { V.new(2.4636, 4.2621, 0.4851), V.new(-2.6761, 1.5069, -0.0078) }, IceRing = { V.new(2.3413, 4.9246, 0.48), V.new(1.4295, 0.1271, -0.0) }, IceWing = { V.new(2.5967, 4.6054, 0.6635), V.new(2.7167, 1.6008, 0.009) }, CoreRing = { V.new(1.7146, 4.0053, 0.3), V.new(1.4499, 0.2179, -0.0) }, CoreWing = { V.new(1.7178, 3.789, 0.7632), V.new(2.8415, 1.5328, -0.0) }, Steel = { V.new(1.08, 1.18, 0.8), V.new(0.0, 2.33, -0.0) }, SteelLit = { V.new(0.38, 0.58, 0.88), V.new(0.0, 2.3, -0.0) } } do
+	local p = rbx.Instance.new("Part") p.Name, p.Size = n, d[1] p:SetAttribute("Off", d[2]) p.Parent = elem
+end
 local function body(k)
 	local m = rbx.Instance.new("Model")
 	local function part(n, size, y) local p = rbx.Instance.new("Part") p.Name, p.Size, p.CFrame = n, size * k, CF.new(0, y * k, 0) p.LocalTransparencyModifier = 0 p.Parent = m end
@@ -32,7 +36,7 @@ function Theme.New(class, props, kids)
 	i.Parent = parent return i
 end
 local Kit = { Text = function(p) local q = table.clone(p) q.Font = nil return Theme.New("TextLabel", q) end, RarityTag = function(_, _, p) return Theme.New("Frame", p) end }
-local services = { RunService = { RenderStepped = signal }, UserInputService = setmetatable({}, { __index = function(_, k) return k == "TouchEnabled" and touch end }),
+local services = { RunService = { RenderStepped = signal, IsStudio = function() return false end }, UserInputService = setmetatable({}, { __index = function(_, k) return k == "TouchEnabled" and touch end }),
 	Players = { LocalPlayer = { Character = char } }, TweenService = { Create = function(_, o, _, goal) return { Play = function() tweens += 1 for k, v in goal do o[k] = v end end } end } }
 local function frame(dt) clock += dt for _, c in table.clone(steps) do c.f(dt) end end
 local mods = {}
@@ -147,5 +151,19 @@ do -- the cover: everything is drawn behind black until go() is true, then the r
 	check("cover: stage drawn but hidden, no sound before go", covered and drawn and early == 0, early)
 	check("cover: words 1.83 s after go", math.abs(tt - 2.83) <= 0.06, tt)
 	h.Destroy() check("cover: cleans up", #parent:GetDescendants() + #root:GetDescendants() == 0 and #steps == 0, #steps)
+end
+do -- ELEMENTAL: two elements, same machine
+	check("elemental is off, the legend is on", not Aura.Use("elemental") and Aura.Use("living_legend"), Aura.Looks.elemental.live)
+	local h = Aura.Build(char, "elemental", {}) frame(1 / 60)
+	check("elemental: 10 meshes, 7 sheets", #h._rig.pieces == 10 and #h._beams == 7, #h._rig.pieces .. " / " .. #h._beams)
+	check("elemental: fire falls left, ice right", h._beams[1].Texture == Aura.Looks.elemental.falls[1] and h._beams[2].Texture == Aura.Looks.elemental.falls[2], h._beams[1].Texture)
+	h:SetPower(1) h:Burst() for _ = 1, 60 do frame(1 / 60) end h:SetLOD(2) h:Destroy()
+	check("elemental: cleans up", #steps == 0 and #workspace_:GetDescendants() == 1, #workspace_:GetDescendants())
+	local parent, root = rbx.Instance.new("Frame"), rbx.Instance.new("Frame") local tt, seen = 0, {}
+	waits = function() frame(1 / 60) tt += 1 / 60 assert(tt < 9, "never ends")
+		for _, d in parent:GetDescendants() do if d.Name == "CoreRing" then seen[d.Color:ToHex():upper()] = true end end end
+	local r2 = Reveal.Play({ parent = parent, root = root, look = "elemental", rarity = "Mythic", color = rbx.Color3.new(1, 0, 0), name = "Elemental", odds = "1 in 400", sound = function() end, skip = function() return false end })
+	check("elemental roll: the ice core climbs through its own blues", seen["04122E"] and seen["0A3C8A"] and seen["2A86D8"] and seen["BDEFFF"], tt)
+	r2.Destroy() check("elemental roll: cleans up", #parent:GetDescendants() + #root:GetDescendants() + #steps == 0, #steps)
 end
 print(ran .. " checks ran, " .. fails .. " failed")
