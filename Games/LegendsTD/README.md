@@ -14,4 +14,11 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - The trailer is made for show; the match footage looks plainer. Judge our game against the match.
 - **Built 22 Dec:** the plains map (`art/kit.py`, `src/map_*.luau`) and the boss entrance (`BossScene`, `Rig`): 6.4 s, the player's own avatar in it, SKIP button, the match waits. The whistle and drum are ours (`art/sound/whistle.py`).
 - Checked: PC and phone size pictures, whole run at about 60 frames a second in Studio, everything put back after, starts by itself in wave 8. Not checked: sound by ear, a real phone, two players, reduced motion.
+- **Owner, 22 Dec: "in tower defense games, the map is always tiny and the character is normal but the map is tiny so we look like a giant".** Rule: the player keeps normal size, the map is small. Ours is 0.45 of full size (`C.Scale` in Config: road, ranges, speeds and enemies all shrink together, so the balance does not change). A lamp is shorter than the player, the house is about 1.5 times the player. New models and distances are made full size and shrunk by `C.Scale`.
+- **Entrance v2, 22 Dec (owner: "Fix the entrance").** Now 7.4 s. Checking frozen pictures hid these faults; the recording showed them. **Always record a cutscene and look at it moving.**
+  - He was dark for a second, then popped bright: the camera jumped 600 studs, so the lights loaded late. The black room now sits right under him.
+  - The black part stood still: now each of the seven notes sends out a ring and his eyes come closer.
+  - His face showed for 0.3 s: now about 0.8 s.
+  - You looked bigger than him: a long lens (field of view 41) from further back makes him huge.
+  - New sleeves, rope, fingers and nails (`art/silbon_v4.jpg`). In the scene you shrink to the map's size; the real players are hidden while it plays.
 - To do: walking enemies, units you can see, the buttons to place and upgrade, crate, his walk and fight moves.

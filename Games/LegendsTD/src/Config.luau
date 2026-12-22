@@ -3,12 +3,23 @@
 local C = {}
 local V3, rgb = Vector3.new, Color3.fromRGB
 
--- MAP: ground top is y = 0
+-- MAP: ground top is y = 0. Everything below is written for the full-size map and shrunk by Scale at the end: the player is a giant on it
+C.Scale = 0.45
 C.Bounds = { X = 98, Z = 68 }
 C.PathWidth = 11
 C.Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) }
 C.Spawn = V3(-30, 3, 4)
 C.Blocks = { { 94, -18, 17 } } -- { x, z, radius } no unit here; the map builder adds more through BlockList
+local S = C.Scale
+C.Bounds = { X = C.Bounds.X * S, Z = C.Bounds.Z * S }
+C.PathWidth *= S
+C.Spawn = V3(C.Spawn.X * S, 3, C.Spawn.Z * S)
+for i, p in C.Path do
+	C.Path[i] = p * S
+end
+for _, b in C.Blocks do
+	b[1], b[2], b[3] = b[1] * S, b[2] * S, b[3] * S
+end
 local segs, total = {}, 0
 for i = 1, #C.Path - 1 do
 	local a, b = C.Path[i], C.Path[i + 1]
@@ -26,15 +37,15 @@ function C.pointAt(d: number): (Vector3, Vector3)
 	return C.Path[#C.Path], segs[#segs].dir
 end
 function C.canPlace(p: Vector3, others: { Vector3 }): (boolean, string?)
-	if not (math.abs(p.X) <= C.Bounds.X - 3 and math.abs(p.Z) <= C.Bounds.Z - 3) then -- nan fails too
+	if not (math.abs(p.X) <= C.Bounds.X - 3 * S and math.abs(p.Z) <= C.Bounds.Z - 3 * S) then -- nan fails too
 		return false, "Too far away!"
 	end
 	for _, o in others do
-		if (o.X - p.X) ^ 2 + (o.Z - p.Z) ^ 2 < 30 then
+		if (o.X - p.X) ^ 2 + (o.Z - p.Z) ^ 2 < 30 * S * S then
 			return false, "Too close!"
 		end
 	end
-	local road = C.PathWidth / 2 + 2.5
+	local road = C.PathWidth / 2 + 2.5 * S
 	for _, s in segs do
 		local k = math.clamp((p.X - s.a.X) * s.dir.X + (p.Z - s.a.Z) * s.dir.Z, 0, s.len)
 		if (s.a.X + s.dir.X * k - p.X) ^ 2 + (s.a.Z + s.dir.Z * k - p.Z) ^ 2 < road * road then
@@ -84,7 +95,7 @@ C.Enemies = {
 	Big = { HP = 150, Speed = 8.5, Coins = 14, Leak = 4 },
 	Boss = { HP = 2800, Speed = 4.6, Coins = 0, Leak = 99 },
 }
-C.BossScene = 6.6 -- seconds the match waits for the boss entrance
+C.BossScene = 7.6 -- seconds the match waits for the boss entrance
 C.HPGrowth = 1.2
 C.CoopHP = 1.1
 -- { kind, count, gap, start second }
@@ -118,4 +129,15 @@ C.CopyGold = 25 -- a copy above five stars turns into gold
 C.CrateOdds = { { "Abuela", 50 }, { "Capybara", 30 }, { "Gallo", 15 }, { "Chupacabra", 5 } }
 C.DropChance = 0.25
 C.DropSure = 3 -- the third win gives him for sure
+-- shrink every distance and speed with the map (the balance stays the same)
+for _, u in C.Units :: any do
+	for i, r in u.Range do
+		u.Range[i] = r * S
+	end
+	u.Splash = u.Splash and u.Splash * S
+end
+for _, e in C.Enemies do
+	e.Speed *= S
+end
+C.Whistle.Range *= S
 return C

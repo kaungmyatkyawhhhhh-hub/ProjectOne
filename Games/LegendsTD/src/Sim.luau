@@ -207,7 +207,7 @@ function Sim.step(self: any, dt: number)
 			self.bags += 1
 			self:_fx({ t = "bag" })
 			for i = 1, cfg.SackCount do
-				self:_spawn("Sack", math.max(0, boss.dist + 3 - i * 1.6))
+				self:_spawn("Sack", math.max(0, boss.dist + (3 - i * 1.6) * cfg.Scale))
 				local e = self.enemies[#self.enemies]
 				e.pos = cfg.pointAt(e.dist)
 			end

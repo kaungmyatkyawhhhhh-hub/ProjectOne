@@ -90,7 +90,7 @@ nose=tube("n",[(0,-1.78,12.6,.1),(0,-2.05,12.3,.15),(0,-2.32,11.98,.2),(0,-2.2,1
 lips=tube("l",[(0,-1.68,11.5,.2),(0,-1.92,11.5,.19),(0,-2.06,11.5,.13)],["lip"],14); hole=ball("o",(0,-2.06,11.5),(.1,.045,.1),"dark",10)
 ears=[ball("q",(.74*s,-1.0,12.35),(.1,.2,.33),"skin",10,Euler((0,math.radians(18*s),0))) for s in(-1,1)]
 hair=[tube("i",[(math.cos(a)*.62,-1.0+math.sin(a)*.66,12.7,.13),(math.cos(a)*.78,-.95+math.sin(a)*.8,12.0,.11),(math.cos(a+.1)*.74,-.9+math.sin(a)*.76,11.3-random.random()*.5,.03)],["dark"],7) for a in[-.12+i*.31 for i in range(11)]]
-wr=[tube("w",[(math.cos(a)*.2,-1.8,11.5+math.sin(a)*.2,.03),(math.cos(a)*.36,-1.62,11.5+math.sin(a)*.4,.05),(math.cos(a)*.44,-1.42,11.5+math.sin(a)*.55,.015)],["skin2"],5) for a in[k/10*math.tau for k in range(10)]]
+wr=[tube("w",[(math.cos(a)*.2,-1.8,11.5+math.sin(a)*.19,.014),(math.cos(a)*.27,-1.74,11.5+math.sin(a)*.28,.024),(math.cos(a)*.33,-1.6,11.5+math.sin(a)*.36,.006)],["skin2"],5) for a in[k/14*math.tau for k in range(14)]]
 bag=[tube("g",[(.1*s,-1.9,12.3,.04),(.33*s,-1.88,12.2,.08),(.55*s,-1.62,12.32,.04)],["skin2"],6) for s in(-1,1)]
 stub=[tube("s",[(x,-1.5-.06*(1-abs(x)),11.12+abs(x)*.5,.03),(x*1.1,-1.75,10.95+abs(x)*.4,.008)],["dark"],4) for x in[-.3+.06*k for k in range(11)]]
 join("Head",wr+bag+stub+[neck,skull,jaw,nose,lips,hole]+sock+eyes+brow+ears+hair)
@@ -128,14 +128,21 @@ def box_(c,s,m):
 trim()
 # ARMS: to below the knee, big hands. Right one holds the sack rope, left one hangs with spread fingers
 def hand(c,d,fw):
-    c=V(c); d=V(d).normalized(); a=d.cross(V((0,1,0))).normalized(); r=[ball("h",c,(.3,.2,.34),"skin",12)]
+    c=V(c); d=V(d).normalized(); a=d.cross(V((0,1,0))).normalized(); r=[ball("h",c,(.32,.2,.36),"skin",16)]
     for k in range(4):
-        p=c+a*(k-1.5)*.15+d*.2; e=d+a*(k-1.5)*.16
-        r.append(tube("f",[(*p,.085),(*(p+e*.42+V((0,-.1,0))*fw),.08),(*(p+e*.8+V((0,-.34,0))*fw),.07),(*(p+e*(1.12-.12*abs(k-1.5))+V((0,-.75,0))*fw),.035)],["skin"],7))
-    t=c-a*.24; r.append(tube("f",[(*t,.1),(*(t+d*.35-a*.2+V((0,-.2,0))),.09),(*(t+d*.65-a*.18+V((0,-.35,0))),.04)],["skin"],7)); return r
+        p=c+a*(k-1.5)*.16+d*.2; e=d+a*(k-1.5)*.17; L=1.12-.12*abs(k-1.5); q=[p,p+e*.42+V((0,-.1,0))*fw,p+e*.8+V((0,-.34,0))*fw,p+e*L+V((0,-.75,0))*fw]
+        r.append(tube("f",[(*q[0],.09),(*q[0].lerp(q[1],.55),.066),(*q[1],.092),(*q[1].lerp(q[2],.5),.062),(*q[2],.08),(*q[3],.03)],["skin"],9))
+        r.append(ball("k",q[0]+V((0,-.04,0)),(.1,.1,.1),"skin2",8)); n=(q[3]-q[2]).normalized(); r.append(tube("n",[(*(q[3]-n*.12),.055),(*(q[3]+n*.06),.05),(*(q[3]+n*.26),.006)],["nail"],6,.6))
+    t=c-a*.24; r.append(tube("f",[(*t,.11),(*(t+d*.35-a*.2+V((0,-.2,0))),.09),(*(t+d*.65-a*.18+V((0,-.35,0))),.03)],["skin"],9)); return r
 def arm(n,p):
-    sl=tube("a",[(*p[0],.42),(*p[1],.44),(*p[2],.36),(*p[3],.5)],["shirt"],12,1,.34,.12)
-    fo=tube("b",[(*p[2],.2),(*p[3],.19),(*p[4],.15),(*p[5],.17)],["skin"],10); return [sl,fo]
+    p=[V(q) for q in p]; o=[]
+    sl=tube("a",[(*(p[0]+V((-.35 if p[0].x>0 else .35,.05,.12))),.3),(*(p[0]+V((0,0,.1))),.5),(*p[0].lerp(p[1],.5),.52),(*p[1],.45),(*p[1].lerp(p[2],.45),.4),(*p[2],.36),(*p[2].lerp(p[3],.6),.44),(*p[3],.42)],["shirt"],18,1,0,.13)
+    ax=(p[3]-p[2]).normalized(); u=ax.cross(V((0,1,.2))).normalized(); w=ax.cross(u)
+    for k,(rr,th) in enumerate(((.43,.1),(.47,.12),(.41,.08))): o.append(tube("c",[(*(p[3]+ax*(.1*k-.1)+(u*math.cos(t/16*math.tau)+w*math.sin(t/16*math.tau))*rr),th) for t in range(17)],["shirt2" if k==1 else "shirt"],7))
+    o.append(tube("s",[(*(p[0]+V((0,-.1,.62))),.03),(*(p[0]+V(((.45 if p[0].x>0 else -.45),-.1,.3))),.035),(*(p[0]+V(((.5 if p[0].x>0 else -.5),-.1,-.3))),.03)],["stitch"],5))
+    fo=tube("b",[(*p[2],.2),(*p[3],.2),(*p[3].lerp(p[4],.4),.22),(*p[4],.15),(*p[4].lerp(p[5],.8),.12),(*p[5],.17)],["skin"],14); bx=(p[5]-p[4]).normalized(); u=bx.cross(V((1,0,0))).normalized(); w=bx.cross(u); m=p[4].lerp(p[5],.72)
+    for k in range(3): o.append(tube("w",[(*(m+bx*(.09*k)+(u*math.cos(t/12*math.tau)+w*math.sin(t/12*math.tau))*.17),.045) for t in range(13)],["rope"],6))
+    return [sl,fo]+o
 join("ArmL",arm("L",[(-1.0,-.25,10.25),(-1.45,-.25,9.7),(-1.75,-.2,8.2),(-1.85,-.35,7.3),(-1.95,-.75,6.0),(-2.0,-1.0,5.0)])+hand((-2.02,-1.06,4.72),(-.1,-.25,-1),.6))
 join("ArmR",arm("R",[(1.0,-.25,10.25),(1.5,-.35,9.8),(2.0,-.75,8.6),(1.85,-1.15,8.6),(1.5,-1.35,9.6),(1.3,-1.25,10.35)])+hand((1.28,-1.2,10.6),(-.25,.5,1),-.4))
 # SACK: heavy and lumpy over the right shoulder
