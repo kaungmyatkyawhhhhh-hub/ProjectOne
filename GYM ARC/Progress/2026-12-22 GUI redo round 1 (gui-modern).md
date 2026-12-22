@@ -4,7 +4,7 @@ Brief: [[2026-12-22 GUI rating (Claude) and redo brief]]. Nothing in the place h
 - **To rate (PC, 1220x745):** `Art/UIKit/gui_22dec/round1/`, three A/B pairs in the same game state. Key: `gui_22dec/round1_KEY.md`, open it after rating.
 - **Phone (844x390):** `gui_22dec/*_phone_NEW_mock.jpg`. No current phone shots in the same state yet, so no pairs.
 - The new ones are mocks drawn over old screenshots. Smears where the old HUD was removed (top edge, beside the avatar) are not part of the design. They also give away which one is new.
-- The owner's PC viewport is 1220x745, a little under the 1280 width in the brief.
+- Correction: Studio's viewport is 976x596 here and screenshots come out 1.25x larger (1220x745), so in-game sizes are 80% of what the PC pictures measure.
 
 ## Walking HUD: 8 things (was 17)
 Currency plate, growth card, boost strip, SHOP, MUSCLES, ITEMS, MORE, one event tile.
@@ -38,6 +38,7 @@ Reps with weight + CHANGE, stamina with PUMP, AUTO REP. On a phone also STOP. Me
 Bodies also changed (v4640), so every avatar picture is out of date. To be confirmed by the new captures.
 
 ## Still to do
+0. Same Studio turn, first: re-check lifting's reps-freeze fix (v4653) on a fresh player with the tutorial running, and grips on calf raise, leg curl, Pro leg press, Pro hack squat, Pro pull-up bar.
 1. Capture every window, PC and phone. Waits for Studio: money-system, lifting, body-limbs, then me.
 2. Phone A/B pairs, and new mocks over clean shots.
 3. Build only what wins the rating by 1 point or more.
