@@ -15,6 +15,7 @@ Owner, 23 Dec: "we need to make it like powerlifters", then **"we need to be bet
 ## 1. Walking screen: the approved look E, more fun (shown to the owner, waiting for a yes)
 Tried and rejected on 23 Dec: a Power Lifters layout ("exact copy of powerlifters"); a barbell menu with a height ruler and a big leaning coach ("its so much worse", "our target audiences wont like that"). **Lesson: start from what the owner already approved and change little.**
 Picture: `2026-12-23 Approved look, more fun.jpg`, source `Art/UIKit/gui_22dec/fun/scene_e2.py`.
+- **Owner: "Way better but i want like 10 versions and i will choose".** Ten versions: `2026-12-23 Ten versions of the walking screen.jpg`, source `Art/UIKit/gui_22dec/ten/ten.py`. Build only the number he picks.
 - Everything stays where look E has it. Only: tiles in full colour; boosts behind a tap; "Next growth"; one goal pill at the top (muscle picture, place, reps); a path of light to a spotlight on the machine; coloured plates.
 - One goal at a time, no overlapping labels, boss bubbles within 10 studs only.
 
