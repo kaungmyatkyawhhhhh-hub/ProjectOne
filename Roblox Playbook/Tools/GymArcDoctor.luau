@@ -238,10 +238,38 @@ function D.Stock0(): string
 	return lines[#lines]
 end
 
+-- (22 Dec) STOCKENDS. Owner: "we should keep the robloxian 2.0's hand and feet because its gonna be our style". Every growth stage
+-- wears the stock hand and foot meshes, only scaled (never squashed, never under stock size). Runs in Edit too.
+function D.StockEnds(): string
+	local alone = not game:GetService("RunService"):IsRunning()
+	if alone then lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 } end
+	local folder = ReplicatedStorage:FindFirstChild("BodyStagesR15")
+	local stock = folder and folder:FindFirstChild("GS0")
+	if not stock then out("FAIL", "STOCKENDS", "BodyStagesR15.GS0", "missing") return lines[#lines] end
+	local bad, ran = {}, 0
+	for g = 1, 25 do
+		local rig = folder:FindFirstChild("GS" .. g)
+		for _, n in ipairs({ "LeftHand", "RightHand", "LeftFoot", "RightFoot" }) do
+			for _, where in ipairs({ rig, rig and rig:FindFirstChild("Bare") }) do
+				local got, want = where:FindFirstChild(n), stock:FindFirstChild(n)
+				ran += 1
+				local tag = "GS" .. g .. (if where == rig then "." else ".Bare.") .. n
+				if not (got and got:IsA("MeshPart")) then table.insert(bad, tag .. " missing") continue end
+				if got.MeshId ~= want.MeshId then table.insert(bad, tag .. " not the stock mesh") continue end
+				local r = got.Size / want.Size
+				local lo, hi = math.min(r.X, r.Y, r.Z), math.max(r.X, r.Y, r.Z)
+				if hi / lo > 1.15 then table.insert(bad, tag .. string.format(" squashed %.2f", hi / lo)) elseif lo < 0.9 then table.insert(bad, tag .. string.format(" smaller than stock %.2f", lo)) end
+			end
+		end
+	end
+	out(if #bad == 0 and ran == 200 then "PASS" else "FAIL", "STOCKENDS", "BodyStagesR15.GS1-25", ran .. " hands + feet, " .. #bad .. " not the stock Robloxian 2.0 part" .. (if #bad > 0 then ": " .. table.concat(bad, ", ", 1, math.min(#bad, 6)) else ""))
+	return lines[#lines]
+end
+
 function D.Run(opts)
 	opts = opts or {}
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
-	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags, D.Stock0 }) do
+	for _, f in ipairs({ D.Place, D.ServerPrompts, D.TestFlags, D.Stock0, D.StockEnds }) do
 		local ok, err = pcall(f)
 		if not ok then out("FAIL", "DOCTOR", "(server)", "the check itself errored: " .. tostring(err)) end
 	end

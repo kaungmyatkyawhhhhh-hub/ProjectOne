@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-23: roblox-3d-model-from-sheet - bodies part 9: overlapping muscle tiles, round hidden joint ends, never measure legs from walking frames. Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-23: roblox-ui-pro - tape/paper/marker look rejected as "old school"; personality must be modern, offer 3 looks after two rejections. Plugin copy needs a re-upload.
 - 2026-12-23: roblox-vfx-reveal - owner correction: Claude rates VFX itself, unbiased; no Gemini or ChatGPT scores. Installed + vault copy.
 - 2026-12-23: roblox-vfx-reveal - 4e: record every version cold, load the scene behind a cover, fade clipped edges, opposite-order raters who split = a tie. Installed + vault copy.
