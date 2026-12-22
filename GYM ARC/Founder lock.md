@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 19:08 UTC | Status: WORKING: GUI look E Play tests (My Body done, walking + lifting fixes), ~20 min more
+Holder: gui-modern GUI redo (captures of every window, PC + phone, then walking + lifting HUD and Physique; UI modules only, short holds) | Since: 2026-12-22 | Heartbeat: 2026-12-22 19:34 UTC | Status: WORKING: GUI look E last Play test (Studio had restarted), then save, ~20 min
 Holder: vfx-lead (Living Legend v2, old/new capture; LoadedAura + LoadedReveal modules, one line in AuraRollClient) | Since: 2026-12-22 11:45 UTC | Heartbeat: 2026-12-22 19:02 UTC | Status: WAITING for gui-modern: Forged + Gemstone auras (LoadedAura, LoadedMeshes, one line in AuraRollClient, two Auras.lua pictures), ~30 min
 Holder: body-limbs round 50 (hips + thighs of the 26 bodies; BodyStagesR15, test rigs in Play, screenshot-only) | Since: 2026-12-22 11:53 UTC | Heartbeat: 2026-12-22 18:55 UTC | Status: QUEUED (next after gui-modern: about 5 min in Edit only, a temporary join test with stock hands, feet and head; removed again, nothing saved)
 Holder: lifting (BUG: reps freeze in the tutorial, PUMP mismatch; MachineClient only; then default critical + PR effect) | Since: 2026-12-22 17:59 UTC | Heartbeat: 2026-12-22 18:13 UTC | Status: DONE (saved v4678: record banner waits its turn, nothing drawn over it; Play stopped, Test* cleared, FreshPlayer true) | lock free, go
