@@ -168,6 +168,15 @@ Module: `ReplicatedStorage.Shared.VFX.DrinkFX`. Sheets come from vault `GYM ARC/
 - **Mouse input uses viewport pixels, screenshots can be scaled up** (976 vs 1220 wide). Use `instance_path`, or convert.
 - **Write the win rule before scoring, and score your own work before reading the raters.** Mine was 2 points too kind.
 
+**Second version WON (same day, Gemini x4 blind: worn 6.25 vs 5.0, roll 6.25 vs 3.5).** What changed: one solid back plate, and flame-shaped light that comes out of its rim; the burst first sucks the light in, then blasts it out.
+- **Put the main light sheet inside the object** (z = 0) with only weak copies in front and behind. In front, it washes out the object's detail. Make the detail darker than the light, not the same gold.
+- **A flat light sheet = a Beam.** Its length runs along the attachments' X axis and its width along their Y (tested; Z gives an edge-on, invisible sheet).
+- **A Beam draws solid white squares for about 2 s the first time its texture is used.** `PreloadAsync` alone didn't fix it. Draw each texture once as a tiny, nearly clear beam in front of the camera for 4 s, and keep the light off until then.
+- **Light in a ViewportFrame looks muddy as decals.** Stack instead: glow ImageLabel, viewport with the plate, glow ImageLabel, viewport with the body.
+- **Still the weakest part for both raters: a dark build-up** (silhouettes on black). Give the build-up its own light and depth.
+- **Both clips from one Play:** remove the item from the test save inside a temporary roll override, so both rolls show the first-time "NEW".
+- **Compare a checksum of the live source with your backup before overwriting,** and again before saving.
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.

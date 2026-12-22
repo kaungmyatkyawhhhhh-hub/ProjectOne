@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-22: roblox-vfx-reveal - 4e: the second hero version won (light out of the object, Beam axes, white-square warm-up, layered viewports, both clips from one Play). Installed + vault copy.
 - 2026-12-22: verify-gymarc - screenshot 2 s and 4 s after PLAY (undownloaded meshes pass the body rows), how to measure hands on the bar
 - 2026-12-22: roblox-vfx-reveal - new 4e: hero test that lost its blind comparison (keep the energy, light from the object), sunken sprites, brown metal in viewports, video strips for old vs new, win rule first. Installed + vault copy.
 - 2026-12-22: roblox-3d-model-from-sheet - bodies part 3: crease-aligned mesh, mirrored torso, blocky fist recipe, wrist collar from the final width, knee pinch, stray-vertex check, big-crop A/B with swapped order. Vault copy only: the installed plugin copy needs a re-upload.
@@ -344,3 +345,5 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-22: roblox-3d-model-from-sheet: round 28 (stage ladder from one proportion curve).
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 30-32 (bodies from separate muscle masses, definition steps, open-cap fix, style-closeness rating).
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 48-49 (every growth step visible without holding muscle back, flat young chest, freeze-free mesh swaps, invisible caged parts).
+- 2026-12-22: roblox-3d-model-from-sheet: round 50 (hip and thigh line, closed crotch, width tables, one GPU render at a time).
+- 2026-12-22: roblox-3d-model-from-sheet: part 6, thickness first (owner: ours looked skinny next to Silver's; measure limbs against the reference, bumps not balls).
