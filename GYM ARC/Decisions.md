@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4700, switch OFF, not published): look E, the rating's five fixes (gui-modern)
+- **One instruction while lifting:** the push meter hides while the timing bar is on. Lifts without a timing bar keep the meter.
+- **Boosts while walking:** at most three, strongest first, then "+1". No text under 12 px on a phone. The goal card's line shortens to what it pays ("Strength x1.10") when the full line would be too small.
+- **Now in look E too:** plate list, Light / Working / Heavy row, goal card, item bar, "You can afford" note.
+- **Pictures load first:** `Shared/Preload` puts look E's own pictures at the front of its list (only with the switch on), because the Change button had no face for a second on the slow-phone setting.
+- **Checked:** Doctor ONEPROMPT and PHONETEXT fail before, pass after (rows in Doctor checks). Reduce Motion: My Body opens with 6 moving bars when off, 0 when on. Switch off = old GUI. Sources: `Art/UIKit/gui_22dec/glow/kit/src_v4700/`, shots: `shots_v4700/`.
+- **Don't:** copy the place's GymArcDoctorClient over the vault file. The place holds a short copy without the comments; the vault file is the full one.
+
 ## 23 Dec 2026 (v4690, switch OFF, not published): GUI look E is in the game on My Body, walking and lifting (gui-modern)
 - **Decision:** look E (owner on the My Body picture: "Yes, use this") sits behind `Config/GlowUI.Switch` = { MyBody, Hud }, both false. Walking and lifting share scripts, so they share one switch. `TestGlow = true` on Workspace turns both on for one Studio Play.
 - **Where:** new modules `Config/GlowUI` (switch, colours, every image id), `UI/Glow`, `UI/GlowBody`, `UI/GlowHud`. Sixteen old scripts got one line at the top that hands over to a child module `Round2` when the switch is on. Small hooks in StatsClient, IntensityClient, ProgressClient and Guides.
