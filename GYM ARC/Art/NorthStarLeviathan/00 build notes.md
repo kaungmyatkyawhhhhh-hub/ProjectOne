@@ -21,3 +21,5 @@ Owner: "THe north star serpent needs redesigning too, like completely" and "nort
 - 19.8k triangles is six times the old serpent: check frame rate with several wearers on a phone before it goes live.
 
 **Build:** `head_import.py`, `head_fit.py`, `head_paint.py`, `head_look.py`, `build_head.py`, `make_paint.py`, `build_leviathan.py`, `bake_export.py`; `pose_test.py` puts it on a dummy with the game's own shoulder path.
+
+**Blind looks (fresh judge each time, old against new):** new picked 85%, 80%, then 65% (age 8) / 80% (age 15) with sides swapped, 23 Dec. Last scores new / old: distance 6/6, sculpt 7/4, expensive 7/4, Christmas 8/7, tough 7/5. Open flaws: small scales and lights blur at distance; the fist is boxier and plainer than the serpent.
