@@ -1,3 +1,33 @@
+# v4819 recheck (24 Dec, 23:37 to 23:50 UTC): lifting screen on phones, dark outfit, skins
+
+**New lifting screen: YES, it can stay on.** **Dark outfit and skins: YES, with one UGLY left: about 0.3 s without clothes right after a respawn.** No blocker. No switch was turned off, nothing edited or saved. 0 server script errors in the second Play.
+
+| What | Result |
+|---|---|
+| New player's first lift, Galaxy A06, up to "Tap STOP" | whole: stamina, bar, Change, all plate names; "Tap 10 LB" points at the 10; 65 lb lifted (vezcrd, vvbe0e, 8mx5ow, lfsodi) |
+| iPhone 16 Pro (62 px safe on both sides) | nothing cut, 5 lb plate and name whole (nozpt4, hi6aw0) |
+| All coloured plates owned (5 to 200 lb) | the row scrolls to both ends, every name readable; +10 gives 475 and the plates match (u61dmp, hi6aw0, beg5mg) |
+| Squat rack from the front, left and right | lifter clear 3 of 3 (nozpt4, o896ae, r85esb) |
+| Gold, then jade, first wear in this Play, on film | dark outfit, then the skin, no bare frame in between; body never gone |
+| Skin off | dark outfit back at once |
+| Shop, Inferno, preview on avatar, on film | clothes, skin after 0.2 s, clothes back when the Shop closes (zoo3vq) |
+| Gold after a respawn, on film | **bare from 19.68 to 19.96 s**, clothes, then gold at 20.32 s |
+
+## Faults
+- **UGLY (body-limbs, known to them): after a respawn the plain body stands there with no clothes at all, chest and hips, for about 0.3 s** (7 frames). Old fault, happens without a skin too according to their note; I filmed one respawn. Picture: `v4819_respawn_bare_0.3s.jpg` in the shared notes folder.
+- SMALL (body-limbs): a skin needs about 6 s to appear again when it was not worn for a while; 5 to 6 s was not enough for jade and gold in my second film.
+- SMALL (menus): the names of locked plates run into each other: "8.45M EXP10.7M EXP13.6M EXP" (f1ue9c).
+- SMALL (menus): with many plates the row opens at 140 to 200; nothing says the small plates are to the left (u61dmp).
+- SMALL (menus, iPhone 16 Pro): a talking bubble covers the left of the growth card, "ROWTH SPURT 9" (mzuzb4). Doctor: the music menu lies over the top right buttons (7 lines; not looked at with the menu open).
+- SMALL (tutorial): the FLAT BENCH card lies over the bar and the hands (nwes1n).
+
+## Still open, goes into the final check
+Gym Buddy card with the orange bar; North Star worn with the dark outfit; Gold and Jade from the Alters window's own preview (I gave them with the admin command); several skins at once; a real phone.
+
+Receipt: Goal: is the lifting screen whole on phones and does nobody stand bare | Check: cut off on v4802, whole now; first wear bare on v4802, clean now on film; respawn still 0.3 s bare | Verified by: onboarding, not the authors | Buffer: none | 3D gate: no 3D
+
+---
+
 # v4802 second check (24 Dec, 21:56 to 22:20 UTC): new lifting screen, dark outfit
 
 **Dark outfit: YES, switch it on.** **New lifting screen: NO on phones until one fault (S1) is fixed; everything else in it works, PC is fine.** After the fix I need about 5 minutes on the phone size.
