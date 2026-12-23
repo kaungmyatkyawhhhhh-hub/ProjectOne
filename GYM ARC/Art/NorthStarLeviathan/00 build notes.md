@@ -1,0 +1,23 @@
+---
+tags: [gymarc, 3d, northstar]
+---
+# North Star set, Christmas redesign (23 Dec 2026, lifting)
+Owner: "THe north star serpent needs redesigning too, like completely" and "north star is a christmas aura so it must look like that theme too. we can remove / do changes to the north star serpent too btw. and to the gauntlet too".
+
+**Idea:** the serpent is a living Christmas tree. Picture of the set: `gate/xmas_set.png`, old against new: `gate/old_vs_new.png`.
+
+| Piece | New look | File | Triangles (was) |
+|---|---|---|---|
+| Serpent | fir-green scales, thick snow on the back, red chest and belly, white fur collar and fur-edged red ribbon bands, big string lights, star on the tail, head held beside the shoulder, clear of the face | `mesh/PolarisLeviathan.glb` | 19,832 (3,028) |
+| Compass | the gold star in front of a fir wreath with baubles, lights and a red bow | `../NorthStar/vfx_v4xmas/mesh/PolarisCompass_v4.glb` | 8,106 |
+| Gauntlets | red leather fists, white fur cuffs, flat gold plates sunk into the knuckles, fir plate with the North Star, holly | `../NorthStarGauntlets/v4xmas/mesh/NSGauntletR_v4.glb`, `L` | 8,676 each |
+
+**State: offline only, nothing is in the place.**
+- Game side written, compiles, never run: `DragonAura_v7.luau` (head clear of the face, longer on wide bodies, twinkling bulbs, snow-blue sparks), `install_leviathan.lua`, `joints.json`, `../NorthStar/vfx_v4xmas/PolarisCompass_v4.luau`, `../NorthStarGauntlets/v4xmas/install_templates_v4.lua` (old fists go to ServerStorage.GearBackup).
+- `install_leviathan.lua` returns the new model only: moving the old serpent to GearBackup is still by hand.
+- Small and biggest body: `gate/fixes_small_and_big_body.jpg`.
+- Install waits for: the Studio and upload hold (23 Dec), the owner's yes to the look, and the heavy lift going first.
+- **Gate:** serpent passes. Compass and gauntlets pass shade, views, triangles and backfaces but FAIL "Sheet": Chrome was not reachable, so there is no design sheet for the wreath and the fur cuffs yet.
+- 19.8k triangles is six times the old serpent: check frame rate with several wearers on a phone before it goes live.
+
+**Build:** `head_import.py`, `head_fit.py`, `head_paint.py`, `head_look.py`, `build_head.py`, `make_paint.py`, `build_leviathan.py`, `bake_export.py`; `pose_test.py` puts it on a dummy with the game's own shoulder path.

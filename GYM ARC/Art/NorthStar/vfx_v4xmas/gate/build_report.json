@@ -1,0 +1,133 @@
+{
+ "NSC_StarMain": {
+  "tris": 794,
+  "open_edges": 0,
+  "signed_volume": 1.1814,
+  "size": [
+   4.2,
+   0.785,
+   4.2
+  ]
+ },
+ "NSC_StarLight": {
+  "tris": 202,
+  "open_edges": 0,
+  "signed_volume": 0.7355,
+  "size": [
+   4.2,
+   0.745,
+   4.2
+  ]
+ },
+ "NSC_Core": {
+  "tris": 46,
+  "open_edges": 0,
+  "signed_volume": 0.1401,
+  "size": [
+   0.89,
+   0.49,
+   0.89
+  ]
+ },
+ "NSC_CoreGlow": {
+  "tris": 32,
+  "open_edges": 0,
+  "signed_volume": 0.0012,
+  "size": [
+   0.223,
+   0.042,
+   0.223
+  ]
+ },
+ "NSC_RingA": {
+  "tris": 576,
+  "open_edges": 0,
+  "signed_volume": 0.1412,
+  "size": [
+   2.76,
+   0.14,
+   2.76
+  ]
+ },
+ "NSC_Wreath": {
+  "tris": 3580,
+  "open_edges": 0,
+  "signed_volume": 0.9766,
+  "size": [
+   4.161,
+   0.978,
+   4.463
+  ]
+ },
+ "NSC_RingANotch": {
+  "tris": 864,
+  "open_edges": 0,
+  "signed_volume": 0.0107,
+  "size": [
+   3.522,
+   0.12,
+   3.434
+  ]
+ },
+ "NSC_RingB": {
+  "tris": 984,
+  "open_edges": 0,
+  "signed_volume": 0.4531,
+  "size": [
+   4.72,
+   0.272,
+   4.977
+  ]
+ },
+ "NSC_RingBNotch": {
+  "tris": 176,
+  "open_edges": 0,
+  "signed_volume": 0.071,
+  "size": [
+   3.99,
+   0.187,
+   3.99
+  ]
+ },
+ "NSC_Shard": {
+  "tris": 36,
+  "open_edges": 0,
+  "signed_volume": 0.0275,
+  "size": [
+   0.562,
+   0.21,
+   1.2
+  ]
+ },
+ "NSC_ShardCore": {
+  "tris": 8,
+  "open_edges": 0,
+  "signed_volume": 0.0112,
+  "size": [
+   0.337,
+   0.277,
+   0.72
+  ]
+ },
+ "NSC_Sigil": {
+  "tris": 772,
+  "open_edges": 0,
+  "signed_volume": 0.6327,
+  "size": [
+   6.0,
+   6.0,
+   0.12
+  ]
+ },
+ "NSC_SigilN": {
+  "tris": 36,
+  "open_edges": 0,
+  "signed_volume": 0.0518,
+  "size": [
+   0.8,
+   0.885,
+   0.144
+  ]
+ },
+ "_total": 8106
+}
