@@ -1,5 +1,5 @@
 -- EDIT, straight after Play has started, and again at the very end.
--- DarkOutfit was set only for my second check. In the FINAL check it may be meant to stay on: then set this to false.
+-- Second check: set CLEAR_OUTFIT to true (I switched DarkOutfit on only for my Play). Final check: leave it false, the switch stays as the coordinator decided.
 local CLEAR_OUTFIT = false
 if CLEAR_OUTFIT then game:GetService("ReplicatedStorage"):SetAttribute("DarkOutfit", nil) end
 local left = {}
