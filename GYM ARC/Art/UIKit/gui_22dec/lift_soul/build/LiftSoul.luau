@@ -334,8 +334,13 @@ local function fillShelf(s, list)
 		shelf.scroll.CanvasPosition = V(math.clamp(lastOwned + 130 - 628, 0, math.max(0, x - 628)), 0)
 	end
 	local counts = S.counts()
+	local from = shelf.scroll.AbsolutePosition.X
+	local to = from + shelf.scroll.AbsoluteSize.X
 	for id, card in pairs(shelf.cards) do
 		local n = counts[id] or 0
+		-- (a plate half out of the row keeps its picture, not half a word: "140K EXP  25")
+		local left = card.button.AbsolutePosition.X
+		card.word.Visible = left >= from - 4 and left + card.button.AbsoluteSize.X <= to + 4
 		if card.locked then
 			card.word.Text, card.art.ImageColor3 = (S.need(card.plate)), hex("#5C5650")
 		else

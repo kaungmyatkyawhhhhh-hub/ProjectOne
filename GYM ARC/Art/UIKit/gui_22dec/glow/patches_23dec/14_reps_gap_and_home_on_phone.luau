@@ -1,11 +1,16 @@
--- 14. Two small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
+-- 14. Three small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
 --   a) "1 Rep515 LB", "0 RepsNEW PR": the gap was measured in screen pixels and placed in scaled units, so a wide weight ate it.
 --   b) HOME's words were 5 to 7 px tall on a phone: there the camera comes closer, the words are bigger and there are fewer of them.
+--   c) the new lifting screen (switched off): a plate half out of the row no longer shows half a word.
 local C = game.StarterPlayer.StarterPlayerScripts
 local PATCH = {
 	{ game.ReplicatedStorage.Shared.UI.MachineHud, {
 		{ "local weightW = if weightLine and weightLine:IsA(\"TextLabel\") then weightLine.TextBounds.X else 0\n",
 			"-- (24 Dec) TextBounds is in screen pixels, the offset below in the HUD's own units: without this a wide weight touched the reps\n\t\t\tlocal k = math.max(hud.readout.AbsoluteSize.X / 240, 0.01)\n\t\t\tlocal weightW = if weightLine and weightLine:IsA(\"TextLabel\") then math.ceil(weightLine.TextBounds.X / k) else 0\n" },
+	} },
+	{ game.ReplicatedStorage.Shared.UI.LiftSoul, {
+		{ "\tfor id, card in pairs(shelf.cards) do\n\t\tlocal n = counts[id] or 0\n",
+			"\tlocal from = shelf.scroll.AbsolutePosition.X\n\tlocal to = from + shelf.scroll.AbsoluteSize.X\n\tfor id, card in pairs(shelf.cards) do\n\t\tlocal n = counts[id] or 0\n\t\t-- (a plate half out of the row keeps its picture, not half a word: \"140K EXP  25\")\n\t\tlocal left = card.button.AbsolutePosition.X\n\t\tcard.word.Visible = left >= from - 4 and left + card.button.AbsoluteSize.X <= to + 4\n" },
 	} },
 	{ C.HomeClient, {
 		{ "local pill = TopBar.AddPill(", "local phone = false -- (24 Dec) set each time HOME opens: bigger and fewer words on a phone\nlocal pill = TopBar.AddPill(" },
