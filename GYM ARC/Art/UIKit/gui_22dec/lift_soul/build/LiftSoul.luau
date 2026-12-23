@@ -299,11 +299,17 @@ local function fillShelf(s, list)
 		shelf.scroll:ClearAllChildren()
 		shelf.cards = {}
 		local PlateArt = require(script.Parent.PlateArt)
-		local x, lastOwned = 8, 0
+		local x, lastOwned, starts = 8, 0, {}
+		local near = if shelf.wide < 598 then -4 else 6 -- (a phone with a notch: closer together, so all of the plates you own fit)
+		local need = x -- (and a little smaller when that is not enough: iPhone 16 Pro)
+		for _, p in ipairs(list) do
+			if p.tier == nil or p.tier <= s.owned then need += math.max((WIDE[p.lb] or 124) + 6, 94) + near end
+		end
+		local fit = math.clamp(shelf.wide / (need + 124), 0.8, 1)
 		for _, p in ipairs(list) do
 			local locked = p.tier ~= nil and p.tier > s.owned
-			local d = if locked then 104 else WIDE[p.lb] or 124
-			local w = math.max(d + 6, if locked then 124 else 94)
+			local d = (if locked then 104 else WIDE[p.lb] or 124) * fit
+			local w = math.max(d + 6, (if locked then 124 else 94) * fit)
 			local b = New("TextButton", { Name = p.key, Text = "", AutoButtonColor = false, Position = O(x, 0), Size = O(w, 184) }, shelf.scroll)
 			local look = New("Frame", { Name = "Look", AnchorPoint = V(0.5, 1), Position = O(w / 2, 158), Size = O(d, d) }, b)
 			New("ImageLabel", { Name = "Shadow", Image = Glow.Art.soft, ImageColor3 = Color3.new(), ImageTransparency = 0.35, AnchorPoint = MID, Position = UDim2.new(0.5, 0, 0.5, 7), Size = UDim2.new(1, 34, 1, 34) }, look)
@@ -326,12 +332,19 @@ local function fillShelf(s, list)
 				end
 			end)
 			shelf.cards[p.key] = { button = b, art = art, word = word, badge = badge, count = count, plate = p, locked = locked, n = nil }
-			x += w + 6
+			table.insert(starts, x - 8)
+			x += w + (if locked then 6 else near)
 			if not locked then lastOwned = x end
 		end
 		shelf.scroll.CanvasSize = O(x, 0)
 		-- the best plates you own stay in view, with the next one peeking in
-		shelf.scroll.CanvasPosition = V(math.clamp(lastOwned + 130 - shelf.wide, 0, math.max(0, x - shelf.wide)), 0)
+		local want = lastOwned + 124 * fit - shelf.wide
+		if want <= 12 then want = 0 end
+		for _, start in ipairs(starts) do -- (never half a plate at the left edge)
+			if start >= want then want = start break end
+		end
+		local px = if shelf.scroll.AbsoluteSize.X > 0 then shelf.scroll.AbsoluteSize.X / shelf.wide else 1 -- (CanvasPosition is in screen pixels)
+		shelf.scroll.CanvasPosition = V(math.clamp(want, 0, math.max(0, x - shelf.wide)) * px, 0)
 	end
 	local counts = S.counts()
 	local from = shelf.scroll.AbsolutePosition.X
