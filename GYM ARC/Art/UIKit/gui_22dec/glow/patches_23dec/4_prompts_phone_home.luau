@@ -34,11 +34,19 @@ local function wholeOf(part: BasePart): Instance?
 	return whole
 end
 
--- a wall, a floor, a ceiling: never hidden, so a good view has none in it
+-- a wall, a floor, a ceiling: never hidden, so a good view has none in it. A slab is thin: a thick block (a tree) may go.
+-- Anything in a folder named Walls counts, however narrow its panels
 local function isWall(part: BasePart): boolean
 	local x, y, z = part.Size.X, part.Size.Y, part.Size.Z
-	local most = math.max(x, y, z)
-	return (most > ClearShot.MaxHide or x + y + z - most - math.min(x, y, z) > 8) and wholeOf(part) == nil
+	local most, least = math.max(x, y, z), math.min(x, y, z)
+	if wholeOf(part) then return false end
+	if most > ClearShot.MaxHide or (least < 4 and x + y + z - most - least > 8) then return true end
+	local up = part.Parent
+	while up and up ~= workspace do
+		if up.Name == "Walls" or up.Name == "ExteriorWalls" then return true end
+		up = up.Parent
+	end
+	return false
 end
 
 function ClearShot.Around(character: Instance, center: Vector3, radius: number)
@@ -106,7 +114,7 @@ function ClearShot.Pick(entries, shots)
 	local walls, open, least = {}, {}, math.huge
 	for _, e in ipairs(entries) do if e.wall then table.insert(walls, e) end end
 	for _, shot in ipairs(shots) do
-		local score = ClearShot.Score(walls, shot)
+		local score = ClearShot.Score(walls, shot, least + 1) -- (a view worse than the best stops early)
 		if score < least then open, least = {}, score end
 		if score == least then table.insert(open, shot) end
 	end
@@ -123,7 +131,8 @@ end
 function ClearShot.Front(entries, left, target: Vector3, eye: Vector3): number
 	local at = 1
 	for _, e in ipairs(entries) do
-		if left[e.part] then at = math.min(at, crosses(e, target, eye) or 1) end
+		local t = left[e.part] and crosses(e, target, eye)
+		if t and t > 0 then at = math.min(at, t) end -- (0 = the target is inside that box: it can't be seen past)
 	end
 	return at
 end

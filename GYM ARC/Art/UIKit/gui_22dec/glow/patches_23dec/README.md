@@ -1,6 +1,7 @@
 # GUI patches of 23 Dec: 0, 1, 2 (v4738), 3 and 4 (v4752) are IN THE PLACE. Do not run them again
 Kept as a record and for the offline tests. `check_pictures.luau` can be run in Edit any time (must PASS). Upload nothing.
 3. `3_top_lifters_store_title_unlock_box.luau` (in v4752): Top Lifters over windows and off the phone edge, Store title under the tabs, empty unlock box. `lune run test_windows.luau` passes. In Play run `check_windows.luau` before (FAIL) and after (PASS).
+5. `5_clear_view_walls.luau`: **NOT in the place yet**, run once in Edit on v4752 (about 5 min with a Play). By the big Christmas tree HOME's camera could sit against your body. Offline: 7 of 9 tries failed before, 9 of 9 pass after; the full test still passes. In Play: open HOME and Genetics at the edge of `Xmas/LandmarkTree` (x 33, z -153) and at the pit wall (39.5, -5.5, -52).
 4. `4_prompts_phone_home.luau` (in v4752): Dex and the E keys, arm tables and machines on a phone, Core line, HOME and Genetics views (`ClearShot`). Offline: `test_prompts_phone_home.luau <place folder> <this folder> 0`. In Play: `check_prompts_phone_home.luau`.
 1. `1_GrowthFX_trainer_blocker.luau` goes in FIRST, saved on its own. The `ghosts` list is now made before `faded` hides anything, so both keep the true look (normal end and watchdog end).
    - Offline: `lune run test_growth.luau`, the game's own lines on pretend parts: 5 of 6 cases FAIL before, 6 of 6 PASS after.
