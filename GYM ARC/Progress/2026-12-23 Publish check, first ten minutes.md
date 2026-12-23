@@ -1,7 +1,7 @@
 # Re-check of lifting's fixes (Play on v4745/v4752 copy): the rod blocker is closed, still NOT READY
 
 Checker: onboarding session, 23 Dec, 04:21 to 04:34 UTC. Returning player, PC size, old look, temporary data, nothing edited or saved. 5'8" and 6'6" bodies.
-**One blocker is left: the body that vanished once on ProFlatBench. It has no owner yet.**
+**One blocker is left: the body that vanished once on ProFlatBench. The body-limbs session has it and tests it next.**
 
 | Asked | Result | Picture |
 |---|---|---|
@@ -21,7 +21,7 @@ Checker: onboarding session, 23 Dec, 04:21 to 04:34 UTC. Returning player, PC si
 | UGLY | Squat Rack from behind, 6'6" body: the rack post and the next rack's plates cover the legs | lifting | d8nl07 |
 | UGLY | The Gym Buddy offer opens on top of the dumbbell window and covers One-Arm Row | menus | ge8e0q |
 | UGLY | Today's Workout card: its - and > buttons cover the title ("TODAY'S WORKO", "Buy the POWER") | menus | jn3b27 |
-| SMALL | `BodyVanishProbe` (14 Dec, temporary) is still in StarterPlayerScripts. It only runs in Studio, so players never see it. Useful for the vanished body, delete it after | whoever takes the vanished body | |
+| SMALL | `BodyVanishProbe` (14 Dec, temporary) is still in StarterPlayerScripts. It only runs in Studio, so players never see it. Useful for the vanished body, delete it after | body-limbs | |
 
 ## Not checked
 VIP room benches (Flat Bench 2, Incline 2, Squat Rack 2): the room sends you out without the pass, and faking the pass would write to an owner-count store. Phone size and the new look for these fixes. Heavy lift.
