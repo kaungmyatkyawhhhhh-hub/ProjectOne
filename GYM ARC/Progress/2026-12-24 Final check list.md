@@ -6,9 +6,9 @@ Scripts to paste: `GYM ARC/Tools/final_check/` (1 to 5; compiled offline, not ru
 **Blocker** = can't go on, loses progress or coins, a body that vanishes or breaks, a wrong product or price, a script error that repeats, text or a button that stops the first ten minutes. All else goes to the fix list, not in the verdict.
 
 ## Before that: second check (35 min, after body-limbs)
-First 3 min: Edit gate, both switches off at the start. Set them for the test Play only, on the server, not in Edit. If one only works from the start of a Play, ask its session.
+First 3 min: Edit gate, both switches off at the start. Both go on in Edit just before a Play and off right after it has started: `workspace.TestLift = true`, `ReplicatedStorage.DarkOutfit = true`.
 
-**New lifting screen, old look around it (20 min).** Phone first, then PC.
+**New lifting screen, old look around it (20 to 25 min).** Phone first, then PC.
 | # | Do | Pass |
 |---|---|---|
 | L1 | Bench, new player: get on, read the screen | nothing covers the lifter; one clear thing to press |
@@ -20,7 +20,14 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 | L7 | A weight-stack machine (Lat Pulldown) | no loose plates offered; label right |
 | L8 | Ready to grow while on a machine | it says so or grows after Stop; no teleport |
 | L9 | Record with heavy lift on | words readable, not under the new screen |
+| L11 | Dumbbell exercise picker, new screen on | opens, readable, picks the right exercise (menus did not check it) |
+| L12 | High pump; a big lift that fails | flame and words don't cover each other; the fail reads clearly |
+| L13 | On a machine that shows the four faces: Change, pick, lift, Change again, three times | the old Light / Working / Heavy boxes never come back over the faces |
+| L14 | `TestLift` with `TestGlow`, only a look | nothing doubled (the new look stays off for Christmas) |
 | L10 | PC size: L1, L2, L5 again; off switch | keys shown on PC, old screen back when off |
+
+How (menus, v4799): the real switch is `Switch.Lift` in `Shared.Config.GlowUI`, saved false. New player = only `TestLift`. Strong player = also `TestExisting`, `TestSpurts` 8, `TestMuscleShare` 0.5, `TestDataVersion` 0, `TestActiveReps` true (timing bar). Phone, on the Client: `TestPhoneSize` (844, 390), `TestInput` "Touch". Faces: deadlift 40,-3.5,-64, E, Change, then `PlayerGui.LiftSoul.Screen.LeftSide.Hard.HardPR` = New best, by instance path. Low stamina look: Client attribute `MaxStamina` = 700 (look only; also lift down to low for real).
+Known, not new faults: "Repeat last set" and "About 7 reps" are missing; the plate row touches the hair on the deadlift picker.
 
 **Dark outfit for every player (15 to 20 min).** The coordinator's three main questions: easy to see, growth still shows, previews match. Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
 | # | Do | Pass |
