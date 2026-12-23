@@ -1,0 +1,23 @@
+# finish54.py <letters> : shade -> vertex colours. No painted lines, no light direction. Skin shade warm, shorts neutral, shirt slightly cool.
+import sys, os, json, numpy as np, trimesh; from scipy.spatial import cKDTree
+H = os.path.dirname(os.path.abspath(__file__))
+C9 = json.loads(os.environ.get('C9', '[0.50, 0.66, 0.86]')); SX = float(os.environ.get('SX', '.075')); HF = float(os.environ.get('HF', '.09')); GA = float(sys.argv[2]) if len(sys.argv) > 2 else 0      # 23 Dec: the gym's bright even light washed out gain 1; the shade deepens softly toward CAP, it never turns into a line
+for L in sys.argv[1].split(','):
+    GAIN = GA or np.interp(ord(L) - 96, [1, 8, 25], [3.6, 3.7, 3.7]); CAP = min(.30 + .07 * (GAIN - 1), .52); out = trimesh.Scene(); A = np.load(f'{H}/ao_{L}.npz'); B = np.load(f'{H}/body_{L}.npz'); tris = 0; YR = json.loads(str(B['YR']))
+    for n, g in trimesh.load(f'{H}/raw_{L}.glb', process=False).geometry.items():
+        k = n.split('_', 1)[1]; src = k.replace('Left', 'Right'); a = A[src]; P = B[src + '_V']; Nn = B[src + '_N']; c0 = B[k + '_V'].mean(0) * 0 + (B[k + '_V'].max(0) + B[k + '_V'].min(0)) / 2; V = g.vertices.view(np.ndarray) + c0; N = g.vertex_normals.view(np.ndarray)
+        if k != src: V, N = V * [-1, 1, 1], N * [-1, 1, 1]
+        sc = np.ptp(P[:, 1]); y = V[:, 1]; cap = (np.abs(P[:, 1] - P[:, 1].max()) < .01) & (Nn[:, 1] > .9) | (np.abs(P[:, 1] - P[:, 1].min()) < .01) & (Nn[:, 1] < -.9); y0, y1 = YR.get(src, (-99, 99)); cap |= (P[:, 1] < y0 - .01) | (P[:, 1] > y1 + .01); P, Nn, a = P[~cap], Nn[~cap], a[~cap]
+        t = cKDTree(P); dd, j = t.query(V, k=min(40, len(P))); w = np.exp(-(dd / .085) ** 2) * np.clip((N[:, None] * Nn[j]).sum(-1), 0, 1) ** 2 + 1e-9; w[:, 0] += 1e-6; a = (a[j] * w[..., None]).sum(1) / w.sum(1)[:, None]      # fades over a few vertices
+        CP = np.interp(ord(L) - 96, [1, 8, 25], C9); b = 'UpperLeg' in k or 'Torso' in k; SG = 1 if b else float(os.environ.get('SKINGAIN', '1.35')); n0 = src.replace('Right', ''); x = np.zeros(len(V))
+        if 'X_' + n0 in A: PX, NX, AX = A['P_' + n0], A['N_' + n0], A['X_' + n0]; dx, jx = cKDTree(PX).query(V, k=32); wx = np.exp(-(dx / (np.where((y < 4.25) & (V[:, 2] > -.2), .045, SX)[:, None] if n0 == 'UpperTorso' else SX)) ** 2) * np.clip((N[:, None] * NX[jx]).sum(-1), 0, 1) ** 2 + 1e-9; x = ((AX[jx] @ ([.75, .25] if n0 == 'UpperTorso' else [.40, .60])) * wx).sum(1) / wx.sum(1)
+        J0 = {'UpperArm': (y0, None), 'LowerArm': (None, y1), 'LowerLeg': (None, y1), 'UpperLeg': (y0, None)}.get(n0, (None, None)); fj = np.ones(len(V))      # no shade on the round ends inside a joint: a bent knee or elbow shows them
+        if J0[0] is not None: fj = np.clip((y - J0[0] + .02) / .22, 0, 1)
+        if J0[1] is not None: fj = np.clip((J0[1] - .04 - y) / .26, 0, 1)
+        x = np.clip(x - .008, 0, 1) * fj * fj * (3 - 2 * fj); hf = HF; c = 1 - CP * x * (1 + hf) / (x + hf) - np.minimum(.24, .55 * a[:, 1]) * (0 if k.endswith('LowerLeg') else .35 if k.endswith('LowerArm') else 1) - np.minimum(.10, .30 * a[:, 2]); HM = float(os.environ.get('HM', '.22')); c = np.clip((1 - (1 - c) * SG) * (1 - HM * (1 - N[:, 1]) / 2 * fj), 1 - CAP - .06, 1)
+        if k.endswith('LowerArm') or k.endswith('LowerLeg'): q = np.clip((y - y0) / (y1 - y0) / .25, 0, 1); c = 1 - (1 - c) * q * q * (3 - 2 * q)      # the stock hand and foot carry no shade: meet them plain
+        if k == 'UpperTorso': q = np.clip((4.12 - y) / .30, 0, 1) * np.clip((V[:, 2] + .15) / .3, 0, 1); T_ = cKDTree(V); d_, i_ = T_.query(V, k=10); w_ = np.exp(-(d_ / .10) ** 2) * np.clip((N[:, None] * N[i_]).sum(-1), 0, 1) ** 2; cs = (c[i_] * w_).sum(1) / w_.sum(1); c = c * (1 - q) + (1 - (1 - cs) * .85) * q      # belly: small rows, few points; the full shade came out as grey smears in the game
+        if k == 'UpperTorso': q = np.clip((y - 4.85) / .22, 0, 1); c = 1 - (1 - c) * (1 - .75 * q * q * (3 - 2 * q))      # bare skin round the neck: the shirt's shade read as a brown stain there
+        col = np.c_[c, c ** 1.14, c ** 1.28] if not b else np.c_[c, c, c] ** float(os.environ.get('SHP', '1.6')) if k != 'UpperTorso' else np.c_[c ** 1.06, c ** 1.02, c ** .94]
+        w3 = np.round(g.vertices.view(np.ndarray)[g.faces], 5); ok = ~((w3[:, 0] == w3[:, 1]).all(1) | (w3[:, 1] == w3[:, 2]).all(1) | (w3[:, 0] == w3[:, 2]).all(1)); m = trimesh.Trimesh(g.vertices, g.faces[ok], vertex_normals=g.vertex_normals.copy(), process=False, visual=trimesh.visual.TextureVisuals(uv=g.visual.uv, material=g.visual.material)); m.visual.vertex_attributes['color'] = (np.c_[col, np.ones(len(col))] * 255).round().astype(np.uint8); out.add_geometry(m, node_name=n, geom_name=n); tris += len(m.faces)
+    out.export(f'{H}/Body30{L}.glb'); print('Body', L, tris)

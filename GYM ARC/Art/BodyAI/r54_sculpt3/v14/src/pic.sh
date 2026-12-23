@@ -1,0 +1,3 @@
+# pic.sh <out name> <pose> "<jobs>" [relief 0|1] : offline picture through the queue -> scratchpad/<out name>_<n>.png (see pic54.py)
+S="C:/Users/kaung/AppData/Local/Temp/claude/s/752298097774/scratchpad"; F=$(cygpath -m "$(ls /c/Users/kaung/AppData/Local/Roblox/Versions/*/content/textures/face.png | head -1)"); rm -f $S/$1_*.png
+RELIEF=${4:-0} FACE="$F" bash slot.sh timeout 280 /c/Users/kaung/ai3d/venv/Scripts/python.exe -I r54/cap.py 1300 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P r54/pic54.py -- $S/$1 $2 "$3" 2>&1 | grep -E "rror|line |peak|done|Traceback" | tail -8
