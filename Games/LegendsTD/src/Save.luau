@@ -80,7 +80,8 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {} } :: any
+	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {},
+		goals = { day = p:GetAttribute("GDay"), n = { p:GetAttribute("G1") or 0, p:GetAttribute("G2") or 0, p:GetAttribute("G3") or 0 } } } :: any
 	for _, l in Cfg.LegendOrder do
 		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l), hard = p:GetAttribute("H_" .. l) }
 	end
@@ -128,6 +129,11 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 		p:SetAttribute("M_" .. l, whole(one.miss, 0))
 		p:SetAttribute("H_" .. l, whole(one.hard, 0)) -- wins on hard
 	end
+	local goals = if type(d.goals) == "table" and type(d.goals.n) == "table" then d.goals else { n = {} }
+	for i = 1, 3 do
+		p:SetAttribute("G" .. i, if goals.n[i] == -1 then -1 else whole(goals.n[i], 0))
+	end
+	p:SetAttribute("GDay", whole(goals.day, 0))
 	p:SetAttribute("Gold", whole(d.gold, Cfg.StartGold)) -- last: Gold being there means the player is ready
 end
 return Save

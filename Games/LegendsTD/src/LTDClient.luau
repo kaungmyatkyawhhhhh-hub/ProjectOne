@@ -98,6 +98,12 @@ end
 on["end"] = function(e)
 	task.spawn(Hud.finish, e)
 end
+function on.goal(e)
+	task.delay(1.3, function() -- after the words about the wave
+		Hud.toast(`Goal done: {e.text}! Get your gold in GOALS.`, rgb(130, 245, 150), 3.5)
+		Art.sound("prize", 0.4)
+	end)
+end
 function on.crate(e)
 	task.spawn(Hud.crate, e)
 end

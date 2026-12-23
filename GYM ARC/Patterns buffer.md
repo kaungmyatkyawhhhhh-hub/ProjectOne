@@ -157,3 +157,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | a choice card with a cropped portrait looked empty | a choice card shows a whole scene: who, where, with whom
 - 23 Dec | legends td | the units page promised another Llanero, which can never come | every promise on a page is worked out from the same table that keeps it; home_check
 - 23 Dec | legends td | switched CharacterAutoLoads off for a test and Play hung 15 minutes | never test a slow join with a setting that Studio itself waits for
+- 23 Dec | legends td | a console line said three pictures fail, they do load | show the picture next to a false id before re-uploading

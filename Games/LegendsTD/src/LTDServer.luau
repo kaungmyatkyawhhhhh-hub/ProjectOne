@@ -6,6 +6,7 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
 local Save = require(script:WaitForChild("Save")) :: any
+local Goals = require(LTD:WaitForChild("Goals")) :: any
 local State, Act, Fx, Snap = LTD:WaitForChild("State"), LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local Units = State:WaitForChild("Units")
 local STEP, rng = 1 / 20, Random.new()
@@ -311,10 +312,31 @@ task.spawn(function()
 		gates()
 	end
 end)
+-- DAILY GOALS (rules in Goals)
+local function today(): number
+	return os.time() // 86400
+end
+local function did(p: Player, what: string, n: number)
+	for _, g in if n > 0 and get(p, "Gold") then Goals.count(p, what, n, today()) else {} do
+		Fx:FireClient(p, { { t = "goal", text = g.Text } })
+	end
+end
+local function credit(p: Player) -- what he did in this match since the last time
+	local s = sim and sim.players[p.UserId]
+	if s and sim.wave > 0 then
+		s.told = s.told or {}
+		for what, n in s.did do
+			did(p, what, n - (s.told[what] or 0))
+			s.told[what] = n
+		end
+	end
+end
 local function reward()
 	for _, p in Players:GetPlayers() do
 		if sim.players[p.UserId] then
 			local win = sim.result == "Win"
+			credit(p)
+			did(p, "Win", if win then 1 else 0)
 			local gold = Cfg.gold(win, sim.wave)
 			set(p, "Gold", get(p, "Gold") + gold)
 			set(p, "Played", true) -- from now on home shows everything
@@ -365,6 +387,10 @@ RunService.Heartbeat:Connect(function(dt)
 		for _, e in sim.events do
 			if e.t == "boss" then
 				hold, skipped, spare = os.clock() + Cfg.BossScene, {}, 0
+			elseif e.t == "clear" then
+				for _, p in here() do
+					credit(p)
+				end
 			end
 		end
 		sim.events = {}
@@ -407,6 +433,7 @@ local function openCrate(p: Player)
 		roll -= o[2]
 	end
 	local new, star, full = give(p, pick)
+	did(p, "Chest", 1)
 	Fx:FireClient(p, { { t = "crate", kind = pick, new = new, star = star, full = full } })
 end
 Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
@@ -439,6 +466,7 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		end
 	elseif what == "Home" then
 		if Cfg.Map ~= "Lobby" and not (going[p] and os.clock() - going[p] < 30) then
+			credit(p)
 			travel({ p }, "Lobby")
 		end
 	elseif what == "Skip" then -- goes on when everyone has skipped
@@ -453,6 +481,8 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		set(p, "NoMusic", not get(p, "NoMusic"))
 	elseif what == "Crate" then
 		openCrate(p)
+	elseif what == "Claim" then
+		Goals.claim(p, a, today())
 	elseif what == "Equip" and not (sim and sim.phase ~= "Result") and type(a) == "string" and Cfg.Units[a] and get(p, "U_" .. a) then
 		local n = 0
 		for _, k in Cfg.UnitOrder do
@@ -513,6 +543,9 @@ end
 task.spawn(function()
 	while true do
 		task.wait(20)
+		for _, p in here() do -- midnight
+			Goals.fresh(p, today())
+		end
 		for p in table.clone(dirty) do
 			task.spawn(flush, p, false)
 		end
@@ -547,6 +580,7 @@ local function join(p: Player)
 		warn(`LTD: progress of {p.UserId} did not load, this visit is not saved: {why}`)
 	end
 	Save.apply(p, if visit then visit.data else {}, Cfg)
+	Goals.fresh(p, today())
 	if not visit then
 		set(p, "Played", true) -- we do not know: show everything
 	end
@@ -572,6 +606,7 @@ local function join(p: Player)
 end
 Players.PlayerAdded:Connect(join)
 Players.PlayerRemoving:Connect(function(p)
+	credit(p)
 	task.spawn(flush, p, true)
 	calls[p], going[p], tries[p] = nil, nil, nil
 	if sim then

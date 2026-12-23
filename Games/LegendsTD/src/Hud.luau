@@ -3,6 +3,7 @@
 local Players, UIS, Gui, Tween, Lighting = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("GuiService"), game:GetService("TweenService"), game:GetService("Lighting")
 local LTD = script.Parent
 local Cfg, Art, World, Boss, Home = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("Home")) :: any
+local Goals = require(LTD:WaitForChild("Goals")) :: any
 local Act, State = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("State")
 local me = Players.LocalPlayer
 local rgb, V2, U2, WHITE = Color3.fromRGB, Vector2.new, UDim2.fromOffset, Color3.new(1, 1, 1)
@@ -305,7 +306,7 @@ end)
 local musicIcon = icon(musicBtn, "Note", 32, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -5) })
 text(musicBtn, "Music", 10, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 1), Size = U2(50, 12), FontFace = BOLD })
 -- your gold: no box, just the picture, the word and the number
-local goldPill = new("Frame", root, { BackgroundTransparency = 1, Position = U2(14, 228), Size = U2(140, 40) })
+local goldPill = new("Frame", root, { BackgroundTransparency = 1, Position = U2(14, 232), Size = U2(140, 40) })
 icon(goldPill, "Gold", 40, { Position = U2(0, 0) })
 text(goldPill, "Gold", 13, { Position = U2(46, 2), Size = U2(90, 15), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD })
 local goldText = text(goldPill, "", 19, { Position = U2(46, 16), Size = U2(90, 22), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = rgb(255, 206, 70) })
@@ -933,6 +934,88 @@ function askLeave()
 	text(button(g, GREEN, U2(174, 50), { Position = U2(210, 60) }, closeWindow, "go"), "STAY", 20, { Size = UDim2.fromScale(1, 1) })
 end
 
+-- GOALS: three for today. Left what to do and how far you are, right the gold
+local goals: any = nil
+local function goalsReady(): number
+	local n = 0
+	for i, g in Goals.list(me:GetAttribute("GDay") or 0) do
+		n += if me:GetAttribute("G" .. i) == g.N then 1 else 0
+	end
+	return n
+end
+local function fly(f: any, from: Vector2, to: Vector2) -- the gold jumps from the button to your gold
+	for i = 1, if Gui.ReducedMotionEnabled then 0 else 7 do
+		local c = icon(f, "Gold", 26, { AnchorPoint = V2(0.5, 0.5), Position = U2(from.X, from.Y), ZIndex = 9 })
+		local out = from + V2(math.random(-46, 46), math.random(-40, 18))
+		Tween:Create(c, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Position = U2(out.X, out.Y) }):Play()
+		task.delay(0.16 + i * 0.03, function()
+			Tween:Create(c, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = U2(to.X, to.Y), Size = U2(18, 18) }):Play()
+			task.wait(0.28)
+			c:Destroy()
+			Art.sound("pop", 0.25, 1 + i * 0.06)
+		end)
+	end
+end
+local function openGoals()
+	local W, day = 560, me:GetAttribute("GDay") or 0
+	local f = window(W, 316, "TODAY'S GOALS")
+	goals = { frame = f, day = day, rows = {}, shown = me:GetAttribute("Gold") or 0 }
+	for i, g in Goals.list(day) do
+		local y = 46 + (i - 1) * 78
+		local row = glass(f, 0, y, W, 70)
+		notch(row)
+		icon(row, g.Pic, 52, { Position = U2(14, 8) })
+		text(row, g.Text, 18, { Position = U2(80, 8), Size = U2(300, 24), TextXAlignment = Enum.TextXAlignment.Left })
+		local back = new("Frame", row, { BackgroundColor3 = rgb(8, 8, 16), BorderSizePixel = 0, Position = U2(80, 39), Size = U2(300, 18), ZIndex = 3 })
+		new("UICorner", back, { CornerRadius = UDim.new(0, 5) })
+		new("UIStroke", back, { Color = rgb(120, 126, 160), Thickness = 1.4 })
+		local fill = new("Frame", back, { BackgroundColor3 = WHITE, BorderSizePixel = 0, Position = U2(2, 2), Size = UDim2.new(0, 0, 1, -4), ZIndex = 3 })
+		new("UICorner", fill, { CornerRadius = UDim.new(0, 4) })
+		new("UIGradient", fill, { Rotation = 90, Color = ColorSequence.new(rgb(132, 238, 128), rgb(38, 150, 66)) })
+		local q = { goal = g, row = row, fill = fill, state = "none", num = text(back, "", 12, { Size = UDim2.fromScale(1, 1) }) } :: any
+		q.go = button(row, GREEN, U2(152, 48), { Position = U2(W - 164, 11), Visible = false }, function()
+			Act:FireServer("Claim", i)
+		end, "go")
+		price(q.go, "Gold", 18, { Position = U2(0, 11) }, "CLAIM").Text = tostring(g.Gold)
+		shine(q.go)
+		local pay, payBox = price(row, "Gold", 22, { Position = U2(W - 164, 20), Size = U2(152, 28) })
+		pay.Text, pay.TextColor3, q.pay = tostring(g.Gold), rgb(255, 214, 90), payBox
+		q.got = new("Frame", row, { BackgroundTransparency = 1, Position = U2(W - 164, 11), Size = U2(152, 48), Visible = false })
+		icon(q.got, "Check", 34, { Position = U2(20, 7) })
+		text(q.got, "DONE", 18, { Position = U2(60, 0), Size = U2(70, 48), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = rgb(130, 245, 150) })
+		goals.rows[i] = q
+	end
+	goals.foot = text(f, "", 14, { Position = U2(4, 286), Size = U2(300, 24), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+	goals.gold = price(f, "Gold", 20, { Position = U2(W - 164, 284), Size = U2(152, 26) })
+	goals.gold.TextColor3 = rgb(255, 206, 70)
+end
+local function drawGoals()
+	if goals.day ~= me:GetAttribute("GDay") then -- midnight
+		openGoals()
+	end
+	for i, q in goals.rows do
+		local n, all = me:GetAttribute("G" .. i) or 0, q.goal.N
+		local state = if n < 0 then "got" elseif n >= all then "ready" else ""
+		local share = if n < 0 then 1 else math.clamp(n / all, 0, 1)
+		q.num.Text = `{if n < 0 then all else n}/{all}`
+		q.fill.Visible, q.fill.Size = share > 0, UDim2.new(share, if share > 0.05 then -4 else 6, 1, -4)
+		if state ~= q.state then
+			if state == "got" and q.state == "ready" then
+				local y = 46 + (i - 1) * 78 + 35
+				fly(goals.frame, V2(476, y), V2(446, 297))
+				Art.sound("upgrade", 0.5)
+			end
+			q.state, q.go.Visible, q.pay.Visible, q.got.Visible = state, state == "ready", state == "", state == "got"
+			paint(q.row, if state == "ready" then GOLD elseif state == "got" then GREEN else NAVY)
+		end
+	end
+	local gold = me:GetAttribute("Gold") or 0
+	goals.shown = if math.abs(gold - goals.shown) < 4 then gold else goals.shown + (gold - goals.shown) * 0.25
+	goals.gold.Text = tostring(math.floor(goals.shown + 0.5))
+	local left = math.max(0, math.ceil(((goals.day + 1) * 86400 - workspace:GetServerTimeNow()) / 60))
+	goals.foot.Text = if left >= 60 then `New goals in {left // 60} h {left % 60} min` else `New goals in {left} min`
+end
+
 -- THE LOBBY. Left: what you have. Bottom: PLAY and your team. Right: the next star. The middle stays free
 local home = new("Frame", root, { Name = "Home", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false })
 local function open(what: any): boolean
@@ -946,10 +1029,13 @@ local function side(y: number, color: Color3, picture: string, word: string, pre
 	text(b, word, 19, { Position = U2(52, 0), Size = UDim2.new(1, -58, 1, 0) })
 	return b
 end
-local units = side(108, rgb(52, 150, 196), "Llanero", "UNITS", function()
+local units = side(56, rgb(52, 150, 196), "Llanero", "UNITS", function()
 	openUnits()
 end)
-local chest = side(168, rgb(214, 130, 40), "Chest", "CHEST", openChest)
+local chest = side(116, rgb(214, 130, 40), "Chest", "CHEST", openChest)
+local todo = side(176, rgb(126, 88, 214), "Target", "GOALS", openGoals)
+local todoReady = badge(todo, "1", RED, 24)
+todoReady.Position = UDim2.new(1, -4, 0, 2)
 local ready = badge(chest, "1", RED, 24)
 ready.Position = UDim2.new(1, -4, 0, 2)
 
@@ -1307,13 +1393,18 @@ function Hud.step(dt: number)
 	if modes and modes.frame == current then
 		drawModes()
 	end
+	if goals and goals.frame == current then
+		drawGoals()
+	end
 	local lobby, playing = p == "Ready", p ~= "Ready" and p ~= "Vote" and p ~= "Result"
 	home.Visible, top.Visible, speedBtn.Visible, leaveBtn.Visible = lobby and not windowOpen, playing, playing, playing or p == "Result" and not ended and not windowOpen and not trip.Enabled
 	local loaded = me:GetAttribute("Gold") ~= nil
 	play.TextLabel.Text = if loaded then "PLAY" else "LOADING"
 	play.TextLabel.TextSize = if loaded then 30 else 22
 	local full = loaded and not first()
-	chest.Visible, units.Visible, nextOne.Visible, tip.Visible = full, full, full, loaded and not full
+	chest.Visible, units.Visible, todo.Visible, nextOne.Visible, tip.Visible = full, full, full, full, loaded and not full
+	local claims = goalsReady()
+	todoReady.Visible, todoReady.TextLabel.Text = claims > 0, tostring(claims)
 	goldPill.Visible = lobby and full and not windowOpen
 	if home.Visible and loaded then
 		drawHome()

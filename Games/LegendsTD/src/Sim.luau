@@ -16,7 +16,7 @@ function Sim.join(self: any, id: number, loadout: any)
 	if p then
 		p.on = true
 	else
-		self.players[id] = { on = true, coins = self.cfg.StartCoins + self.earned, load = loadout }
+		self.players[id] = { on = true, coins = self.cfg.StartCoins + self.earned, load = loadout, did = { Place = 0, Up = 0, Kill = 0, Wave = 0 } } -- did = for the daily goals
 	end
 end
 function Sim.leave(self: any, id: number)
@@ -30,6 +30,11 @@ function Sim.count(self: any): number
 		n += if p.on then 1 else 0
 	end
 	return math.max(1, n)
+end
+function Sim._did(self: any, what: string, n: number)
+	for _, p in self.players do
+		p.did[what] += if p.on then n else 0
+	end
 end
 function Sim._pay(self: any, n: number)
 	self.earned += n
@@ -66,6 +71,7 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 			return false, why
 		end
 		p.coins -= def.Cost
+		p.did.Place += 1
 		if self.phase == "Count" and not next(self.units) then
 			self.ends = math.max(self.ends, self.clock + cfg.CountFrom)
 		end
@@ -95,7 +101,12 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 		p.coins -= cost
 		u.spent += cost
 		u.level += 1
+		p.did.Up += 1
 	elseif what == "Sell" then
+		if self.wave == 0 then -- as if it never happened
+			p.did.Place -= 1
+			p.did.Up -= u.level - 1
+		end
 		p.coins += math.floor(u.spent * (if self.wave == 0 then 1 else cfg.SellBack)) -- before the first wave you can still change your mind
 		self.units[a] = nil
 	else
@@ -279,9 +290,10 @@ function Sim.step(self: any, dt: number)
 			end
 		end
 	end
-	local keep, pay, torn = {}, 0, {}
+	local keep, pay, torn, fallen = {}, 0, {}, 0
 	for _, e in self.enemies do
 		if e.hp <= 0 then
+			fallen += 1
 			pay += cfg.Enemies[e.kind].Coins
 			if e.kind == "Boss" then
 				self.boss = nil
@@ -296,6 +308,7 @@ function Sim.step(self: any, dt: number)
 			table.insert(keep, e)
 		end
 	end
+	self:_did("Kill", fallen)
 	self.enemies = keep
 	for _, e in torn do -- the big sack bursts: one hops ahead, one stays behind
 		local burst = cfg.Enemies[e.kind].Burst
@@ -313,6 +326,7 @@ function Sim.step(self: any, dt: number)
 		self:_finish("Lose")
 	elseif #keep == 0 and self.at > #self.queue then
 		self:_fx({ t = "clear", n = self.wave })
+		self:_did("Wave", 1)
 		if self.wave >= #cfg.Waves then
 			self:_finish("Win")
 		else

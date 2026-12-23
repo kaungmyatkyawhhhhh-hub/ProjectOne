@@ -119,3 +119,9 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - The chest stands opposite the ball now. While a slow avatar loads, the camera already looks at the hall (it showed the inside of the roof).
   - Checked in Studio: a whole hard fight, a real click on the hat (gone after 1.3 s, untouched it stays 8), result page, failed trip, PC and Galaxy A06. Not checked: a real phone, two players, the real teleport, sound by ear.
   - **Test traps:** never switch `CharacterAutoLoads` off in the place: starting Play hangs, and the play tool stays stuck. `StudioTestService:ExecutePlayModeAsync` and `EndTest` still start and stop it.
+- **Today's goals, 23 Dec (founder list, owner away).** Place version 126, not published.
+  - **Three goals a day**, the same for everyone, new at midnight UTC (a real time, no fake timer): an easy one (place 12 units / upgrade 15 times, 40 gold), a middle one (120 enemies / 14 waves, 60), a big one (win 2 / open 2 chests, 100). Rules and numbers in the module `Goals`. The server counts and pays; the page only shows.
+  - Lobby button GOALS under CHEST with a red number when gold is waiting; page with three rows, bar, green CLAIM, gold flies to your gold. In a match a note "Goal done". Saved as `goals` in the save; old saves load.
+  - Placing and selling before wave 1 counts nothing.
+  - **Test:** `tests/goal_check.luau`, 8 lines, all failed before. Seen in Play: PC and Galaxy A06, a real click on CLAIM, ten false claims in a row paid nothing, a real match counted 11 to 12.
+  - The console lines "No asset content representation" for the pictures wave, sound and gust are harmless: shown on screen next to a false id, all three load.
