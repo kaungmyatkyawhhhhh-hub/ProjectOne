@@ -2,9 +2,9 @@
 assert(not game:GetService("RunService"):IsRunning(), "run this in Edit")
 assert(game.PlaceId == 80031260599632, "wrong place: " .. game.PlaceId)
 local RS, out = game:GetService("ReplicatedStorage"), { "version " .. game.PlaceVersion }
--- ON = what must be on. The coordinator's last word decides BigOutfit and the new lifting screen: fill in before the run.
+-- ON = what must be on. The coordinator's last word decides DarkOutfit (true, "top" or nil) and the new lifting screen: fill in before the run.
 local WANT = { HeavyLift = true, ColourPlates = true, NorthStarXmas = true }
-local OFF = { "BigOutfitStripes", "NpcRoamingOff", "DragonAuraOff" }
+local OFF = { "BigOutfit", "BigOutfitStripes", "NpcRoamingOff", "DragonAuraOff" }
 for k, v in pairs(WANT) do
 	local got = RS:GetAttribute(k)
 	table.insert(out, (if got == v then "PASS" else "FAIL") .. "  SWITCH  " .. k .. " = " .. tostring(got) .. ", want " .. tostring(v))
