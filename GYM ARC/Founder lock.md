@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting (rod always hidden; heavy lift + coloured plates, installed switched OFF) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:57 UTC | Status: DONE (saved v4758 rod, v4766 heavy lift; Play stopped, Test* cleared, FreshPlayer true) | lock free, go. Goal: a new record looks insanely heavy, off until the owner says yes | Check: no big lift before, plays on 5 machines now; switches off = game as before | Verified by: NOT YET, onboarding re-checks | Buffer: none | 3D gate: no new 3D
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:54 UTC | Status: WORKING | Doing: saved v4766 (rod fix v4758 + heavy lift + coloured plates, switched OFF); last Play tests, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:51 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift tested, switched-off check before the save, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:45 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift in Play tests, not saved yet, free by 12:20 UTC
