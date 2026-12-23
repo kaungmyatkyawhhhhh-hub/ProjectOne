@@ -1,3 +1,62 @@
+# Publish check, run 2 (v4742): NOT READY
+
+Checker: onboarding session, 23 Dec. Studio Play on temporary data, screenshots only, nothing edited, saved or uploaded.
+Two things stop the publish: a body that vanished, and a bare rod at the hips. Run 1 (v4733) is further down.
+
+## What passed
+| What | Result |
+|---|---|
+| The 18 risky picture ids | 0 left in 131,186 objects and scripts, Preload included |
+| New player, PC, old look: loading to the end of the tutorial, Ned, shop | PASS, reps 12 of 12 on bench and squat rack |
+| Trainer and Benny after a growth, also right after leaving a machine | PASS (was run 1's blocker). Trainer on PC, and at phone size with the new look; Benny on PC |
+| Machine cameras | PASS: no view from the feet end on any machine tried, PC and phone size, bodies up to 6'2" |
+| Windows opened, old and new look | PASS: no bare or cropped body picture, nothing over the hips |
+| Returning player | PASS: 12 of 12 reps paid on the triceps cable |
+| Bosses add-on | PASS 38 of 38; beaten Benny says "Say hi" |
+| Arm wrestling | PASS: match against Twig played, won and paid |
+| Heavier pull-up | PASS by eye: the plate stack grows to 55 lb |
+| Low-end mode (`TestLowEnd`), PC size | Spawn, main hall and the Pro squat rack are readable |
+| Starter Pack and Premium Pack | The texts match what the config gives |
+| Server script errors | 0 |
+
+## Faults
+| Grade | Fault | Goes to | Picture |
+|---|---|---|---|
+| **BLOCKER** | The player's whole body vanished on ProFlatBench about 6 s after a jump to Growth Spurt 20. 1 of 4 tries. Sizes and transparency read normal, so the Doctor passes on it. Cause not proven; the log was full of "No asset content representation" | coordinator (bodies) | z7y0ax, y7kugd |
+| **BLOCKER (picture risk)** | At 0 lb a bare dark rod stands at the player's hips: CrunchBench `Load`, HangingLegRaise `Bar`. Dips and PullUpBar have the same kind of part | lifting | g9ny2o, 7o604y |
+| UGLY | Coach Dex's messages switch off every E prompt until they are tapped away; hit again at the bench and the arm table. On a phone the box covers SHOP, ITEMS or the head | menus | ldmxix, 5kblhf |
+| UGLY | HOME opens inside pillars and racks and can't be read; Genetics opened in the arm room has the player behind a board | menus | ojqamj, xdu4x2, s4symq |
+| UGLY | Top Lifters lies over open windows and hides their X; on a phone it also runs off the screen. The X still works | menus | sjv1hv, qrggl5, vrgvsm |
+| UGLY | Phone: the first trainer card ran off the bottom under the ROLL AGAIN bar; the next card fitted. Seen once | menus | h5mt8a, 05oq45 |
+| UGLY | Phone, old look, arm tables: GO TRAIN CHEST, the WRESTLE prompt and the shake lie on top of each other | menus | 4ancg5 |
+| UGLY | Phone, on a machine: the top-right row and growth card cover the hips and arm | menus | 1yxnrr |
+| UGLY | Stats: the "Core" line points at the front of the shorts, not the stomach | menus | v0yhw9 |
+| UGLY | After Bench or Crunch the camera keeps looking straight down | lifting | 844mit, pchcko |
+| UGLY | InclineBench post covers the face; CableWoodchop from the stack side hides the player | lifting | fzkj4w, 8tdxda |
+| SMALL | Phone, new look: the Store title is covered by its tabs; an empty outlined box (`UnlockBanner.Root.Card`) stays over HUD and windows; "Dex's Shop" covers the EXP number | menus | olga9d, o5aje7, vrgvsm |
+| SMALL | Old look, Bundles: the cards don't say what is in the pack. New look on a phone: the title line is missing | menus | fcokyo, gq6tde |
+| SMALL | Store, 15,000 coins: a sunburst behind the picture (against the no-sunburst rule) | menus | mcrgdz |
+| SMALL | Arm wrestling clock reads 0:00 during the match | coordinator | eb1xcs, iabvtp |
+| SMALL | Dex's arrows: Auras tab opens while the arrow points at Items; "Tap ITEMS" points at More | menus | bty9ge, ky0pqh |
+| SMALL | Doctor FILL 0.74 in the main hall (min 0.85; 0.86 in run 1). Measured in low-end mode only, looks fine by eye | lighting | an4imo |
+| SMALL | `BodyVanishProbe` is on and fills the log (Studio only) | coordinator | |
+| SMALL | First guide arrow points left at the bench | onboarding (mine) | 1nalar |
+
+Pictures: `tool-results/mcp-Roblox_Studio-blob-*-<id>.jpg` of session 11575771.
+
+## The new look
+No bare picture and nothing blocking. Fix before switching it on: Top Lifters over the X, the phone Store title, the empty box.
+
+## Not checked
+- Trainer's Saturday tab; Saturday and North Star texts against the code (the two North Star signs agree with each other).
+- Phone, new look: Poses, Crew, Christmas, Pass, Home, Settings. Phone, old look: only HUD, drawer, Growth Spurt list and Store Bundles. Settings with the new look.
+- Machines: Pro Leg Press (could not get on), Powerlifting and Gem benches, a 6'6" body, CableWoodchop's normal side.
+- Roblox's own graphics level 1, and low-end mode at phone size. The Pro side beyond the squat rack.
+- A boss match, and NPCs walking over time.
+- Cannot be proven in Studio: thumb stick and jump button on a real phone.
+
+---
+
 # Publish check: the first ten minutes (v4733)
 
 Checker: onboarding session. Studio Play on temporary data, screenshots only, nothing edited or saved.
