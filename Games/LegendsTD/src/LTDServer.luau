@@ -44,8 +44,9 @@ local function here(): { Player } -- everyone whose progress has loaded
 end
 -- a legend, and the map to fight on with its light. All maps are always there, so a change is one move
 local function choose(mode: string, place: string)
-	local name, hard = Cfg.mode(mode)
-	Cfg.use(name, hard, place)
+	local name, hard, endless = Cfg.mode(mode, place)
+	Cfg.use(name, hard, place, endless)
+	set(State, "Endless", Cfg.Endless)
 	set(State, "Hard", Cfg.Hard)
 	set(State, "Legend", name)
 	local old, maps = workspace:FindFirstChild("Map"), LTD:WaitForChild("Maps")
@@ -331,17 +332,31 @@ local function credit(p: Player) -- what he did in this match since the last tim
 		end
 	end
 end
+local function cash(p: Player): (number, boolean) -- Endless: the waves you beat are yours, however it ends. Gives the gold, and if this is your best
+	local s = sim and sim.players[p.UserId]
+	if not Cfg.Endless or not s or s.cashed or sim.wave == 0 or not get(p, "Gold") then
+		return 0, false
+	end
+	s.cashed = true
+	local gold, best = Cfg.gold(false, sim.wave), get(p, "B_" .. Cfg.Legend) or 0
+	set(p, "Gold", get(p, "Gold") + gold)
+	set(p, "B_" .. Cfg.Legend, math.max(best, sim.wave))
+	return gold, sim.wave > best
+end
 local function reward()
 	for _, p in Players:GetPlayers() do
 		if sim.players[p.UserId] then
 			local win = sim.result == "Win"
 			credit(p)
 			did(p, "Win", if win then 1 else 0)
-			local gold = Cfg.gold(win, sim.wave)
-			set(p, "Gold", get(p, "Gold") + gold)
+			local gold, best = cash(p)
+			if not Cfg.Endless then
+				gold = Cfg.gold(win, sim.wave)
+				set(p, "Gold", get(p, "Gold") + gold)
+			end
 			set(p, "Played", true) -- from now on home shows everything
 			local drop, new, star, full, opens = false, false, 0, false, nil
-			if win then
+			if win and not Cfg.Endless then
 				local me, wins, miss = Cfg.Legend, "W_" .. Cfg.Legend, "M_" .. Cfg.Legend
 				set(p, wins, get(p, wins) + 1)
 				set(p, miss, get(p, miss) + Cfg.MissStep) -- hard counts double
@@ -359,7 +374,7 @@ local function reward()
 					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
+			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, best = best, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end
@@ -385,7 +400,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if #sim.events > 0 then
 		Fx:FireAllClients(sim.events)
 		for _, e in sim.events do
-			if e.t == "boss" then
+			if e.t == "boss" and not e.again then
 				hold, skipped, spare = os.clock() + Cfg.BossScene, {}, 0
 			elseif e.t == "clear" then
 				for _, p in here() do
@@ -467,6 +482,7 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 	elseif what == "Home" then
 		if Cfg.Map ~= "Lobby" and not (going[p] and os.clock() - going[p] < 30) then
 			credit(p)
+			cash(p)
 			travel({ p }, "Lobby")
 		end
 	elseif what == "Skip" then -- goes on when everyone has skipped
@@ -607,6 +623,7 @@ end
 Players.PlayerAdded:Connect(join)
 Players.PlayerRemoving:Connect(function(p)
 	credit(p)
+	cash(p)
 	task.spawn(flush, p, true)
 	calls[p], going[p], tries[p] = nil, nil, nil
 	if sim then

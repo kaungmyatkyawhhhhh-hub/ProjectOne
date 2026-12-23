@@ -38,7 +38,7 @@ local function want(): (string?, number)
 		return "home", Music.Volume.home
 	elseif boss >= 0 then
 		return "boss", Music.Volume.boss
-	elseif fought then
+	elseif fought and not State:GetAttribute("Endless") then
 		return nil, 0 -- he fell: let it be quiet
 	end
 	return "waves", if p == "Rest" then Music.Volume.rest else Music.Volume.waves

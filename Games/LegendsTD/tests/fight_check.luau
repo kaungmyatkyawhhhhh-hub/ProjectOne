@@ -134,7 +134,7 @@ end
 -- 11: the hint about the jumping hut comes back every fight
 local src = game:GetService("StarterPlayer"):FindFirstChild("LTDClient", true) or game:FindFirstChild("LTDClient", true)
 local text = src and src.Source or ""
-check("jump hint is reset for every fight", (text:find("local told", 1, true) or 1e9) < (text:find("told = false\n\ttask.spawn", 1, true) or 0), src and src:GetFullName() or "LTDClient not found")
+check("jump hint is reset for every fight", (text:find("local told", 1, true) or 1e9) < (text:find("function on.boss(e)\n\ttold = false\n", 1, true) or 0), src and src:GetFullName() or "LTDClient not found")
 -- 12: wherever he dies, he lands on the road (his body is long, the road bends)
 do
 	C.use("Silbon")

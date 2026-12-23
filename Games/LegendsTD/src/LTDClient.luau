@@ -4,7 +4,7 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local State = LTD:WaitForChild("State")
-Cfg.use(State:GetAttribute("Legend") or "Silbon", State:GetAttribute("Hard") == true, State:GetAttribute("Map")) -- before the others read it
+Cfg.use(State:GetAttribute("Legend") or "Silbon", State:GetAttribute("Hard") == true, State:GetAttribute("Map"), State:GetAttribute("Endless") == true) -- before the others read it
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
 local Music, Home = require(LTD:WaitForChild("Music")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
@@ -52,8 +52,17 @@ function on.leak()
 	Art.sound("leak", 0.5)
 	Hud.hurt()
 end
-function on.boss()
+function on.boss(e)
 	told = false
+	if e.again then -- Endless: you know his entrance
+		Hud.banner(`{Cfg.Title} IS BACK!`, rgb(255, 120, 110))
+		if Cfg.Whistle then
+			Hud.whistleSound()
+		else
+			Art.sound("stomp", 0.6, 0.85)
+		end
+		return
+	end
 	task.spawn(entrance)
 end
 function on.whistle()
@@ -207,12 +216,12 @@ State:GetAttributeChangedSignal("Phase"):Connect(function()
 end)
 -- another legend, another map or both. Only a new map needs the curtain
 local function change()
-	local legend, hard, place = State:GetAttribute("Legend"), State:GetAttribute("Hard") == true, State:GetAttribute("Map")
+	local legend, hard, place, endless = State:GetAttribute("Legend"), State:GetAttribute("Hard") == true, State:GetAttribute("Map"), State:GetAttribute("Endless") == true
 	local moved = place ~= Cfg.Map
-	if not moved and legend == Cfg.Legend and hard == Cfg.Hard then
+	if not moved and legend == Cfg.Legend and hard == Cfg.Hard and endless == Cfg.Endless then
 		return
 	end
-	Cfg.use(legend, hard, place)
+	Cfg.use(legend, hard, place, endless)
 	Hud.legend()
 	if not moved then
 		return
@@ -227,6 +236,7 @@ local function change()
 end
 State:GetAttributeChangedSignal("Legend"):Connect(change)
 State:GetAttributeChangedSignal("Hard"):Connect(change)
+State:GetAttributeChangedSignal("Endless"):Connect(change)
 State:GetAttributeChangedSignal("Map"):Connect(change)
 local function arrive(body: Model)
 	if body:WaitForChild("Humanoid", 10) and body:WaitForChild("Head", 10) then

@@ -198,7 +198,7 @@ check("the red gamemode opens after his first win", function()
 		return table.concat(t, " ")
 	end
 	local n, h = C.mode("Silbon!")
-	return list(0) == "Silbon" and list(1) == "Silbon Yaga Silbon!" and n == "Silbon" and h and not select(2, C.mode("Silbon")), `0 wins: {list(0)}, 1 win: {list(1)}`
+	return list(0) == "Silbon" and list(1) == "Silbon Yaga Silbon! Endless" and n == "Silbon" and h and not select(2, C.mode("Silbon")), `0 wins: {list(0)}, 1 win: {list(1)}`
 end)
 check("a hard win counts double and has its own card", function()
 	local src, Art = game.ServerScriptService.LTDServer.Source, require(L.Art)

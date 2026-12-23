@@ -887,11 +887,12 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		task.delay(0.5, white.Destroy, white)
 	end
 	if not again and (not seen or me:GetAttribute("NoMusic")) then -- the scene ends on its own last chord
-		Art.sound(if e.win then "win" else "lose", 0.6)
+		Art.sound(if e.win or e.best then "win" else "lose", 0.6)
 	end
 	-- your team stands on a ribbon, under it what you got and how it went
 	local f = window(580, 352)
-	local mood = if e.win then rgb(236, 150, 24) else rgb(196, 44, 52)
+	local good = e.win or e.best
+	local mood = if good then rgb(236, 150, 24) elseif Cfg.Endless then rgb(112, 62, 196) else rgb(196, 44, 52)
 	local team = {}
 	for _, k in Cfg.UnitOrder do
 		if me:GetAttribute("E_" .. k) then
@@ -899,7 +900,7 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		end
 	end
 	for i, k in team do
-		local p = icon(f, k, 116, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, (i - (#team + 1) / 2) * 86, 0, 80), ZIndex = 2, ImageColor3 = if e.win then WHITE else rgb(120, 116, 140) })
+		local p = icon(f, k, 116, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, (i - (#team + 1) / 2) * 86, 0, 80), ZIndex = 2, ImageColor3 = if good or Cfg.Endless then WHITE else rgb(120, 116, 140) })
 		Art.body(p, k)
 		local s = new("UIScale", p, { Scale = 0 })
 		Tween:Create(s, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.15 + 0.06 * i), { Scale = 1 }):Play()
@@ -911,14 +912,20 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 	local ribbon = new("Frame", f, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), Size = U2(452, 50), ZIndex = 3 })
 	plate(ribbon, mood, "go")
 	ribbon.Rim.Color = mood:Lerp(WHITE, 0.6)
-	text(ribbon, if e.win then "YOU WIN!" else "BASE LOST", 36, { Size = UDim2.fromScale(1, 1) })
-	if e.win then
+	text(ribbon, if e.best then "NEW BEST!" elseif Cfg.Endless then "GOOD RUN!" elseif e.win then "YOU WIN!" else "BASE LOST", 36, { Size = UDim2.fromScale(1, 1) })
+	if good then
 		shine(ribbon)
 	end
 	local got, how = glass(f, 0, 138, 344, 154), glass(f, 358, 138, 222, 154)
 	local have, miss = starsOf(Cfg.Legend)
 	local him = Cfg.Units[Cfg.Legend]
-	if e.drop then
+	if Cfg.Endless then
+		local big = text(got, `WAVE {e.wave}`, 46, { Position = U2(8, 14), Size = UDim2.new(1, -16, 0, 50), TextColor3 = if e.best then rgb(255, 222, 96) else WHITE })
+		local s = new("UIScale", big, { Scale = if Gui.ReducedMotionEnabled then 1 else 1.7 })
+		Tween:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.3), { Scale = 1 }):Play()
+		local laps = (e.wave - 1) // Cfg.Lap
+		text(got, if laps > 0 then `{Cfg.Units[Cfg.Legend].Name} beaten {laps}x` else `{Cfg.Units[Cfg.Legend].Name} comes in wave {Cfg.Lap}!`, 15, { Position = U2(4, 72), Size = UDim2.new(1, -8, 0, 20), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+	elseif e.drop then
 		local c = card(got, Cfg.Legend, 92, 130, function() end)
 		c.b.Position = U2(12, 12)
 		notch(c.b)
@@ -953,10 +960,10 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		end
 	end)
 	local long = math.floor(tookTime)
-	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", Cfg.Title }, { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
+	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", if Cfg.Endless then "ENDLESS" else Cfg.Title }, if Cfg.Endless then { "Best wave", tostring(math.max(e.wave, me:GetAttribute("B_" .. Cfg.Legend) or 0)) } else { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
 		local y = 10 + (i - 1) * 34
 		text(how, r[1], 12, { Position = U2(12, y), Size = U2(80, 26), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(196, 204, 230) })
-		text(how, r[2], 14, { Position = U2(74, y), Size = U2(136, 26), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if r[1] == "Gamemode" then Cfg.Modes[if Cfg.Hard then "HARD" else Cfg.Legends[Cfg.Legend].Mode] else WHITE })
+		text(how, r[2], 14, { Position = U2(74, y), Size = U2(136, 26), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if r[1] == "Gamemode" then Cfg.Modes[if Cfg.Endless then "ENDLESS" elseif Cfg.Hard then "HARD" else Cfg.Legends[Cfg.Legend].Mode]:Lerp(WHITE, if Cfg.Endless then 0.35 else 0) else WHITE })
 		if i < 4 then
 			new("Frame", how, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.85, BorderSizePixel = 0, Position = U2(12, y + 29), Size = UDim2.new(1, -24, 0, 1), ZIndex = 2 })
 		end
@@ -982,7 +989,7 @@ end
 function askLeave()
 	local f = window(400, 176, "LEAVE THE MATCH?", true)
 	local g = glass(f, 0, 44, 400, 128)
-	text(g, "You get no gold for it.", 17, { Position = U2(0, 16), Size = UDim2.new(1, 0, 0, 22) })
+	text(g, if Cfg.Endless then "You keep the gold for your waves." else "You get no gold for it.", 17, { Position = U2(0, 16), Size = UDim2.new(1, 0, 0, 22) })
 	text(button(g, RED, U2(174, 50), { Position = U2(16, 60) }, function()
 		closeWindow()
 		Act:FireServer("Home")
@@ -1158,10 +1165,10 @@ local function pickMode()
 	local offered = string.split(State:GetAttribute("Options") or "", ",")
 	local list = {}
 	for _, m in Cfg.ModeOrder do
-		local name, hard = Cfg.mode(m)
+		local name, hard, endless = Cfg.mode(m)
 		local l = Cfg.Legends[name]
-		local mode = if hard then "HARD" else l.Mode
-		table.insert(list, { name = m, legend = name, mode = mode, hard = hard, title = l.Title, color = Cfg.Modes[mode], open = table.find(offered, m) ~= nil, need = if hard then name else l.Need or name, press = function()
+		local mode = if endless then "ENDLESS" elseif hard then "HARD" else l.Mode
+		table.insert(list, { name = m, legend = name, mode = mode, hard = hard, endless = endless, title = l.Title, color = Cfg.Modes[mode], open = table.find(offered, m) ~= nil, need = if hard or endless then name else l.Need or name, press = function()
 			Act:FireServer("Vote", m)
 		end })
 	end
@@ -1170,17 +1177,26 @@ local function pickMode()
 	for i, b in cards_ do
 		local q, l = list[i], Cfg.Legends[list[i].legend]
 		local dark = if q.open then WHITE else rgb(92, 88, 124)
-		local stand = icon(b, q.legend, 176, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -34), ZIndex = 2, ImageColor3 = dark }) -- until the big picture has arrived
-		local face = new("ImageLabel", b, { Name = "Scene", BackgroundTransparency = 1, Image = Art.Cards[q.name], ScaleType = Enum.ScaleType.Crop, Position = U2(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 2, ImageColor3 = dark })
+		local stand = icon(b, q.legend, math.min(176, b.Size.X.Offset - 8), { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -34), ZIndex = 2, ImageColor3 = dark }) -- until the big picture has arrived
+		local face = new("ImageLabel", b, { Name = "Scene", BackgroundTransparency = 1, Image = Art.Cards[if q.endless then "Endless" .. q.legend else q.name], ScaleType = Enum.ScaleType.Crop, Position = U2(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 2, ImageColor3 = dark })
 		new("UICorner", face, { CornerRadius = UDim.new(0, 6) })
 		stand.Visible = not face.IsLoaded
-		face:GetPropertyChangedSignal("IsLoaded"):Connect(function()
-			stand.Visible = not face.IsLoaded
+		task.spawn(function() -- IsLoaded does not tell when it changes
+			while face.Parent and not face.IsLoaded do
+				task.wait(0.2)
+			end
+			stand.Visible = false
 		end)
 		local mode = badge(b, q.mode, q.color:Lerp(INK, 0.12), 84)
 		mode.Position, mode.Size = UDim2.new(0, 50, 0, 18), U2(84, 25)
 		mode.TextLabel.TextSize = 15
-		if q.open then
+		if q.open and q.endless then
+			local best = me:GetAttribute("B_" .. q.legend) or 0
+			text(q.foot, if best > 0 then `Best wave: {best}` else "How far can you get?", 14, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -10), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(224, 200, 255) })
+			if best == 0 then
+				badge(b, "NEW", RED, 50).Position = UDim2.new(1, -22, 0, 6)
+			end
+		elseif q.open then
 			local waves, gold = #l.Waves, 0
 			gold = math.floor((Cfg.WaveGold * waves + (if q.hard then l.HardSide.WinGold else l.WinGold)) * Cfg.Pay / 5 + 0.5) * 5
 			price(q.foot, "Gold", 15, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -8) }, `{waves} waves   Win`).Text = tostring(gold)
@@ -1493,7 +1509,8 @@ function Hud.step(dt: number)
 		end
 	end
 	if playing then
-		waveText.Text = `{State:GetAttribute("Wave") or 0}/{#Cfg.Waves}`
+		local wave = State:GetAttribute("Wave") or 0
+		waveText.Text = if Cfg.Endless then tostring(wave) else `{wave}/{#Cfg.Waves}`
 		local left, soon = 0, State:GetAttribute("Count") or 0
 		for _ in World.enemies do
 			left += 1
@@ -1501,7 +1518,7 @@ function Hud.step(dt: number)
 		leftWord.Visible = p ~= "Count" or soon > 0
 		leftText.Visible = leftWord.Visible
 		leftWord.Text, leftText.Text = if p == "Count" then "Starts in" else "Enemies", if p == "Count" then tostring(math.ceil(soon)) else tostring(left)
-		waveText.TextColor3 = if State:GetAttribute("Wave") == #Cfg.Waves then rgb(255, 92, 88) else WHITE
+		waveText.TextColor3 = if wave > 0 and wave % Cfg.Lap == 0 then rgb(255, 92, 88) else WHITE
 		local hp, boss = State:GetAttribute("BaseHP") or 0, State:GetAttribute("Boss") or -1
 		baseFill.Size = UDim2.new(math.clamp(hp / Cfg.BaseHP, 0, 1), -4, 1, -4)
 		baseText.Text = `{hp}`

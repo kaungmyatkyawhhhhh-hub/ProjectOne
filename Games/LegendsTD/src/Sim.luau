@@ -124,14 +124,14 @@ end
 function Sim._spawn(self: any, kind: string, dist: number?)
 	local cfg = self.cfg
 	local def = cfg.Enemies[kind]
-	local hp = def.HP * cfg.Tough * (if kind == "Boss" then 1 else cfg.HPGrowth ^ (self.wave - 1)) * (1 + cfg.CoopHP * (self:count() - 1))
+	local hp = def.HP * cfg.Tough * (if kind == "Boss" then cfg.BossGrowth ^ ((self.wave - 1) // cfg.Lap) else cfg.HPGrowth ^ (self.wave - 1)) * (1 + cfg.CoopHP * (self:count() - 1))
 	local e = { id = self.nextId, kind = kind, k = table.find(cfg.KindOrder, kind), hp = hp, max = hp, dist = dist or 0, slow = 0, slowTill = 0 }
 	self.nextId = self.nextId % 65000 + 1
 	table.insert(self.enemies, e)
 	if kind == "Boss" then
 		self.boss, self.bags, self.powerAt = e, 0, self.clock + (cfg.Whistle or cfg.Hop).First
 		self.hatAt = self.clock + (if cfg.Throw then cfg.Throw.First else 0)
-		self:_fx({ t = "boss" })
+		self:_fx({ t = "boss", again = self.wave > cfg.Lap })
 	end
 end
 function Sim._startWave(self: any)

@@ -133,3 +133,11 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Pictures: `workspace:SetAttribute("LTD_SceneAt", seconds)` on the client holds the scene.
   - **Not good yet:** the chest is a closed box with a lid like an empty shell. A new hollow one with gold inside comes with the next design sheets; the names `Chest_Box` and `Chest_Lid` stay.
   - Checked in Play: PC and Galaxy A06 size, Uncommon to Legendary, real clicks on CHEST, OPEN, AGAIN, NICE; afterwards camera, light and body are back. Not checked: a real phone, reduced motion, another player standing next to it.
+- **Gamemode ENDLESS, 23 Dec (founder list, owner away).** Not published. The fourth card: against the legend of the map you are on (Plains: El Silbón, Forest: Baba Yaga). Opens when you have beaten that legend.
+  - Lap 1 = the waves you know. After that the same waves from the third on, 12% more of them each lap, every enemy 1.2x stronger each wave, the legend 2.6x stronger each time he comes back (no entrance scene then, only "EL SILBÓN IS BACK!"). It ends when the base falls, you cannot win it.
+  - Gold: 10 a wave as always, and for lap 1 one win bonus, lap 2 two, and so on (Plains: wave 15 = 250, wave 23 = 500). Leaving keeps the gold for the waves you beat. Never a legend as prize.
+  - Kept: the best wave per legend (`B_<legend>`, saved as `legends[l].best`), shown on the card and the result page (NEW BEST! / GOOD RUN!).
+  - Rules: `EndlessSide`, `C.Lap`, `C.LapMore`, `C.LapBoss` in Config; `cash()` in LTDServer. Pictures: `art/cards/Endless*.png` (`make_cards.py`).
+  - Balance by the bot (`tests/hard_bot.luau`, 5th value in a row): new player about wave 14, good team 23, 22 to 33 gold a minute (Easy pays about the same or a bit more). Real play in Studio: 15 and 23.
+  - Checks: `endless_check` 7 lines; with three things broken on purpose three lines fail.
+  - Not checked: two players, Forest endless on screen, a whole run at normal speed. **Open: a list of the best players in the lobby.**

@@ -85,15 +85,23 @@ C.RestTime = 3
 -- Burst = what climbs out when it is beaten. Dash = runs once after its first hit, not while slowed. Say = the hint, once a match.
 -- Whistle, Hop, Bag = OUR boss rules, not the old tales. Need = the legend you must beat first. BossScene = seconds the match waits for the entrance.
 -- Mode = the gamemode this legend is: what you choose once you are on the map
-C.Modes = { EASY = rgb(74, 200, 84), NORMAL = rgb(255, 176, 40), HARD = rgb(236, 62, 70) }
+C.Modes = { EASY = rgb(74, 200, 84), NORMAL = rgb(255, 176, 40), HARD = rgb(236, 62, 70), ENDLESS = rgb(150, 86, 240) }
 C.VoteTime = 20 -- seconds to choose
-C.ModeOrder = { "Silbon", "Yaga", "Silbon!" } -- what the cards offer, easiest first. "!" = his hard side
-function C.mode(m: string): (string, boolean)
-	return (m:gsub("!", "")), m:sub(-1) == "!"
+C.ModeOrder = { "Silbon", "Yaga", "Silbon!", "Endless" } -- what the cards offer, easiest first. "!" = his hard side. Endless = against the legend of this map
+function C.mode(m: string, map: string?): (string, boolean, boolean) -- which legend, hard?, endless?
+	if m == "Endless" then
+		for _, name in C.LegendOrder do
+			if C.Legends[name].Map == (map or C.Map) then
+				return name, false, true
+			end
+		end
+		return C.LegendOrder[1], false, true
+	end
+	return (m:gsub("!", "")), m:sub(-1) == "!", false
 end
 function C.modeOpen(m: string, get: (string) -> any): boolean
-	local name, hard = C.mode(m)
-	return C.open(C.Legends[name], get) and (not hard or C.hardOpen(name, get))
+	local name, hard, endless = C.mode(m)
+	return C.open(C.Legends[name], get) and (not hard or C.hardOpen(name, get)) and (not endless or (get("W_" .. name) or 0) > 0)
 end
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
@@ -156,6 +164,20 @@ C.Legends = {
 		OmenWaves = { [3] = "The ground shakes. Something big is walking...", [6] = "Did that house just move?" },
 	},
 }
+
+-- ENDLESS: the waves you know, then the same again and again, from the third one on and with more of them. The legend comes back at the end of every lap
+C.EndlessWaves, C.LapMore, C.LapBoss = 200, 0.12, 2.6
+for _, l in C.Legends do
+	local lap, list = #l.Waves, {}
+	for i = 1, C.EndlessWaves do
+		local turn, groups = (i - 1) // lap, {}
+		for _, g in l.Waves[math.max((i - 1) % lap + 1, if turn > 0 then 3 else 1)] do
+			table.insert(groups, { g[1], if g[1] == "Boss" then 1 else math.floor(g[2] * (1 + C.LapMore * math.min(turn, 4))), g[3], g[4] })
+		end
+		list[i] = groups
+	end
+	l.EndlessSide = { Endless = true, Waves = list, BossGrowth = C.LapBoss }
+end
 
 -- MAPS. Any legend can be fought on any map. A shorter road is harder and pays more. Need = the legend you must beat to open it.
 -- Stage = where a legend makes his entrance, looking down the road; the road stays straight for 24 studs from there. Blocks = { x, z, radius } no unit here
@@ -303,17 +325,17 @@ end
 function C.hardOpen(name: string, get: (string) -> any): boolean
 	return C.Legends[name].HardSide ~= nil and (get("W_" .. name) or 0) > 0
 end
-local usual = { Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance }
-function C.use(name: string, hard: boolean?, map: string?) -- no map = where the legend comes from
+local usual = { Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance, Endless = false, BossGrowth = 1 }
+function C.use(name: string, hard: boolean?, map: string?, endless: boolean?) -- no map = where the legend comes from
 	local l = C.Legends[name]
 	local place = map or l.Map
 	local m = C.Maps[place] or C.Lobby
-	for _, side in { usual, l, hard and l.HardSide or {} } do
+	for _, side in { usual, l, endless and l.EndlessSide or hard and l.HardSide or {} } do
 		for k, v in side do
 			C[k] = v
 		end
 	end
-	C.Legend, C.Map, C.Hard = name, place, hard == true and l.HardSide ~= nil
+	C.Legend, C.Map, C.Hard, C.Lap = name, place, hard == true and l.HardSide ~= nil and not endless, #l.Waves
 	C.Path, C.Spawn, C.Blocks, C.Look, C.Pay = m.Path, m.Spawn, m.Blocks, m.Look, m.Pay
 	segs, total = {}, 0
 	for i = 1, #m.Path - 1 do
@@ -327,9 +349,11 @@ end
 function C.stage(): CFrame
 	return C.Maps[C.Map].Stage * C.Maps[C.Legends[C.Legend].Map].Stage:Inverse()
 end
--- the gold for a match, in steps of 5
+-- the gold for a match, in steps of 5. In Endless the first lap pays like a win, the second twice as much, and so on
 function C.gold(win: boolean, wave: number): number
-	return math.floor((C.WaveGold * (if win then #C.Waves else wave - 1) + (if win then C.WinGold else 0)) * C.Pay / 5 + 0.5) * 5
+	local wins = if win then 1 elseif C.Endless then math.max(0, wave - 1) // C.Lap else 0
+	wins = wins * (wins + 1) / 2
+	return math.floor((C.WaveGold * (if win then #C.Waves else math.max(0, wave - 1)) + wins * C.WinGold) * C.Pay / 5 + 0.5) * 5
 end
 C.use("Silbon")
 return C

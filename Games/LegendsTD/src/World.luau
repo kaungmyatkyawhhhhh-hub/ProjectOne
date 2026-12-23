@@ -203,6 +203,17 @@ local function lie(e: any)
 				e.at = from * CFrame.Angles(0, yaw * x * x * (3 - 2 * x), 0)
 				e.m.fall(e, t)
 			end
+			if Cfg.Endless and t > f.Down + 1.3 then -- the next wave is coming: he goes up in dust
+				for _, d in f.Marks do
+					puff((e.at * CF(if e.m.Heavy then d * S else 0, 0.6, if e.m.Heavy then 0 else d * S)).Position, f.Dust:Lerp(WHITE, 0.4), 16, 2.6)
+				end
+				FX.emit("star", e.at.Position + V3(0, 1, 0), rgb(255, 214, 120), 1, 2)
+				Art.sound("poof", 0.5, 0.8)
+				e.m.lights(e, 1)
+				hide(e)
+				fallen = nil
+				return false
+			end
 			while f.Cues[cue] and t >= f.Cues[cue][1] do
 				Art.sound(f.Cues[cue][2], f.Cues[cue][3], f.Cues[cue][4])
 				cue += 1

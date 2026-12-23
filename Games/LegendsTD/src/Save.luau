@@ -83,7 +83,7 @@ function Save.pack(p: Instance, Cfg: any): any
 	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {},
 		goals = { day = p:GetAttribute("GDay"), n = { p:GetAttribute("G1") or 0, p:GetAttribute("G2") or 0, p:GetAttribute("G3") or 0 } } } :: any
 	for _, l in Cfg.LegendOrder do
-		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l), hard = p:GetAttribute("H_" .. l) }
+		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l), hard = p:GetAttribute("H_" .. l), best = p:GetAttribute("B_" .. l) }
 	end
 	for _, k in Cfg.UnitOrder do
 		d.units[k] = p:GetAttribute("U_" .. k)
@@ -128,6 +128,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 		p:SetAttribute("W_" .. l, whole(one.wins, 0))
 		p:SetAttribute("M_" .. l, whole(one.miss, 0))
 		p:SetAttribute("H_" .. l, whole(one.hard, 0)) -- wins on hard
+		p:SetAttribute("B_" .. l, whole(one.best, 0)) -- best wave in Endless
 	end
 	local goals = if type(d.goals) == "table" and type(d.goals.n) == "table" then d.goals else { n = {} }
 	for i = 1, 3 do
