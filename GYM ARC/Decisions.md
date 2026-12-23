@@ -7445,3 +7445,5 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Decision:** no uploads, edits or saves by any session, from any account, until the owner answers. **Reason:** working on through a second account can make it worse for him, and it is his account.
 - **Where the work is:** last save v4733. The trainer fix (GrowthFX) and the style A buttons were never saved: `Art/UIKit/gui_22dec/glow/patches_23dec`, with a README.
 - **Don't:** use the pictures from that batch, upload body pictures of any kind, or retry an upload that failed without knowing why.
+
+**Answered by the owner, 23 Dec (relayed by the Christmas build session):** "i switch to alt acc for some safety and i already appealed in my main acc". The second account is the owner's own alt. The main account is still blocked, appeal sent, no result yet. This is NOT permission to edit, save, upload or publish through the alt: the hold stays until the owner says so to the coordinator, or the main account is back.
