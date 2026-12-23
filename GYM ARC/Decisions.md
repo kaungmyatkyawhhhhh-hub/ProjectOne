@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (v4799, saved, not published): the lifting screen with a soul, own switch, off (gui-modern)
+- **Decision:** real plates on a shelf, four faces for how hard, a ring round the player's own head, one green LIFT!, the timing bar as a loaded barbell. No panels, no uploads: faces are frames and strokes, the head is Roblox's own head picture.
+- **Reason:** owner, 24 Dec: the old new-look screen "looks too much of a corporate game's GUI"; of the drawing: "Yes, build it".
+- **Where:** `Shared/UI/LiftSoul`; small hooks in MachineHud, PlateRack, MachineClient, IntensityClient, ActiveRep, RepFeel, TutorialClient and others, all listed in `Art/UIKit/gui_22dec/lift_soul/build/patches.luau`.
+- **Checked:** Play on temporary data: phone picker, lifting, New best, treadmill, cable machine, the tutorial's bench steps, the tired look (forced by raising max stamina); PC picker and lifting; switch off = old screen. Not checked: dumbbell exercise picker, high pump, the walking look (GlowUI) on at the same time, a real phone.
+- **Don't:** give a button its own logic: every one calls the function the old button called. Don't show the weight while PlayerGui.HeavyLift is up (same number, same place).
+
 ## 23 Dec 2026 (v4752, saved, not published): Dex never switches keys off, menus pick a clear view (gui-modern)
 - **Decision:** Coach Dex's box and tours leave the machine keys on. Offers and pop-ups still wait for him.
 - **HOME and Genetics:** `Shared/UI/ClearShot` tries several views, never one through a wall, and hides only small things left in the way while the screen is open. HOME may turn the player; the turn is set one frame after the pose, because PoseClient also turns the body.

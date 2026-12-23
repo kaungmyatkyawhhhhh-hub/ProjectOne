@@ -2,6 +2,9 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | waited 60 s once for the old Light/Heavy boxes to exist, they came later and covered the faces; now looked for on every refresh | one-time wait for a late thing
+- 24 Dec | gui-modern | clicked by picture pixels in phone test, the real screen is smaller, so a good button looked broken; click by instance path | test tool misread
+
 ## Classes already seen twice or more (17-19 Dec)
 - 19 Dec | coordinator | "Compiles, not Play-tested" saved as a fix (v4368, v4376, v4379, v4380, v4387, v4410, v4424) | unverified fix -> Play rule + Doctor
 - 19 Dec | coordinator | prompt shown but unusable (Ned F, arm table, Enabled off / range 0) | prompt usability -> check Prompts
