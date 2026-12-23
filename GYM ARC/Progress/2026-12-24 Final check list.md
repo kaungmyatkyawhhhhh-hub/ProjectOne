@@ -25,7 +25,7 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 **Dark outfit for every player (15 min).** Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
 | # | Do | Pass |
 |---|---|---|
-| C1 | Brand-new player (stage 0), phone | dark grey tank, long plain black pants from the first second; no white flash |
+| C1 | Brand-new player (stage 0), phone: loading walk, first view after PLAY, tutorial to the first growth. `DarkOutfit` on in Edit just before Play, cleared in Edit right after the start (like the Test flags) | dark grey tank, long plain black pants from the first second; no white flash; looks good as a first impression, easy to see in every tutorial shot |
 | C2 | GROW at a low stage, then 19 to 20 | clothes stay the same while the body grows; never bare, never vanished |
 | C3 | Stage 25, then respawn | same outfit again |
 | C4 | Squat, bench, deadlift at stage 0, 12 and 25, seen low and from behind | no skin through the pants |
@@ -84,7 +84,7 @@ Stop Play, `3_clear_flags_edit`, screen size default, version unchanged, lock DO
 **A blocker found:** tell its session and the coordinator at once, go on with the rest; after the fix run that row, 0 and 6 again.
 
 ## Can't be tested by me, say so in the verdict
-- Two players at once: it opens more Studio windows, which I don't do. Instead: the player next to NPCs, at low graphics.
+- Two players at once (so also another player joining in the dark outfit): it opens more Studio windows, which I don't do. Instead: the player next to NPCs, at low graphics.
 - True graphics 1: `TestLowEnd` makes the game act as on a weak phone, but Studio still draws at its own quality.
 - A real phone, a real purchase, a real old save, a full live server.
 - After publishing, the owner's two minutes on a phone cover the first and last best: join, lift, open the Shop, leave, join again.
