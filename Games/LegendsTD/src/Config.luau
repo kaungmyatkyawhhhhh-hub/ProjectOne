@@ -196,7 +196,7 @@ C.Legends = {
 			Daruma = { HP = 170, Speed = 9, Coins = 15, Leak = 4, Rise = 0.4, Say = "A daruma always gets up again. Once." },
 			Boss = { HP = 5600, Speed = 5, Coins = 0, Leak = 99 },
 		},
-		HPGrowth = 1.2, WinGold = 120, BossScene = 8,
+		HPGrowth = 1.16, WinGold = 120, BossScene = 8,
 		Waves = {
 			{ { "Lantern", 10, 0.85, 0 } },
 			{ { "Lantern", 14, 0.55, 0 }, { "Umbrella", 8, 0.45, 5 } },

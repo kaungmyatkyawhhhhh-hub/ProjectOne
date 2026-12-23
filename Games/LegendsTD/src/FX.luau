@@ -19,7 +19,7 @@ local Kinds = {
 	smoke = { Pic = "puff", Life = { 0.5, 0.85 }, Size = { { 0, 1.2 }, { 0.3, 2.1 }, { 1, 2.3 } }, Speed = { 3, 9 }, Spread = 180, Drag = 5, Rise = 1.5, Turn = 30, Clear = { { 0, 0.25 }, { 0.45, 0.4 }, { 1, 0.9 } } },
 	glow = { Pic = "glow", Life = { 0.1, 0.1 }, Size = { { 0, 1.4 }, { 0.25, 2.5 }, { 1, 1.6 } }, Shine = 0.7, Over = 1.5, Must = true },
 	star = { Pic = "star", Life = { 0.16, 0.2 }, Size = { { 0, 1 }, { 0.3, 3.4 }, { 1, 0.4 } }, Shine = 0.75, Hot = true, Over = 2, Turn = 0, Must = true },
-	spark = { Pic = "glow", Life = { 0.18, 0.4 }, Size = { { 0, 0.9 }, { 1, 0 } }, Speed = { 12, 26 }, Spread = 180, Drag = 5, Fall = -28, Shine = 1, Hot = true, Along = true, Squash = 1.7 },
+	spark = { Pic = "glow", Life = { 0.18, 0.4 }, Size = { { 0, 0.9 }, { 1, 0 } }, Speed = { 12, 26 }, Spread = 180, Drag = 5, Fall = -28, Shine = 1, Hot = true, Along = true, Squash = -1.7 },
 	rise = { Pic = "star", Life = { 0.45, 0.95 }, Size = { { 0, 0 }, { 0.2, 0.8 }, { 1, 0 } }, Speed = { 4, 11 }, Spread = 35, Drag = 2, Shine = 1, Hot = true },
 	drop = { Pic = "glow", Life = { 0.35, 0.6 }, Size = { { 0, 0.85 }, { 1, 0.3 } }, Speed = { 8, 15 }, Spread = 60, Fall = -46, Shine = 0.35 },
 	chip = { Pic = "chip", Life = { 0.45, 0.75 }, Size = { { 0, 0.85 }, { 0.8, 0.7 }, { 1, 0 } }, Speed = { 9, 18 }, Spread = 60, Fall = -48, Spin = 420, Grid = true },

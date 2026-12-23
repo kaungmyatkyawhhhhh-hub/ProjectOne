@@ -11,6 +11,7 @@ local Weather = { At = 0 }
 local Kinds = {
 	Silbon = { Loop = { 0.4, 12.4 }, Pic = "feather", Rate = 26, Life = { 3.5, 5 }, Box = { V3(-50, 5, 0), V3(6, 9, 62) }, Way = V3(17, -0.6, 3), Size = { 0.55, 1 }, Spin = 200, Colors = { rgb(196, 226, 96), rgb(255, 214, 110) }, Fall = V3(1.5, -0.35, 0) },
 	Yaga = { Loop = { 13.4, 25.4 }, Pic = "snow", Rate = 30, Life = { 3.5, 5 }, Box = { V3(-6, 19, 0), V3(100, 1, 64) }, Way = V3(3, -4.6, 1), Size = { 0.2, 0.4 }, Spin = 60, Colors = { rgb(255, 255, 255), rgb(206, 228, 255) }, Fall = V3(0.9, 0, 0) },
+	Kappa = { File = "rbxassetid://91639610862434", Loop = { 0.4, 12.4 }, Pic = "glow", Rate = 130, Life = { 0.8, 1.05 }, Box = { V3(0, 21, 0), V3(100, 1, 64) }, Way = V3(2, -25, 1), Size = { 0.3, 0.34 }, Spin = 0, Long = -2.4, Colors = { rgb(255, 255, 255), rgb(190, 226, 255) }, Fall = V3(0, -4, 0) }, -- a warm rain (art/sfx_rain.py)
 } :: any
 local home = Instance.new("Folder")
 home.Name, home.Parent = "LTD_Weather", workspace
@@ -31,9 +32,12 @@ for _, k in Kinds do
 	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1, 0.05), NumberSequenceKeypoint.new(0.85, 0.05), NumberSequenceKeypoint.new(1, 1) })
 	e.Color, e.LightInfluence = ColorSequence.new(k.Colors[1], k.Colors[2]), 0.5
 	e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-k.Spin, k.Spin)
+	if k.Long then -- a drop is a line along its fall
+		e.Orientation, e.Squash, e.Rotation, e.RotSpeed = Enum.ParticleOrientation.VelocityParallel, NumberSequence.new(k.Long), NumberRange.new(0), NumberRange.new(0)
+	end
 	e.Parent, p.Parent, k.e = p, home, e
 	local s, r = Instance.new("Sound"), NumberRange.new(k.Loop[1], k.Loop[2])
-	s.Name, s.SoundId, s.Looped, s.Volume = "LTD_wind", "rbxassetid://137672923986670", true, 0 -- both in one file (art/sfx_wind.py)
+	s.Name, s.SoundId, s.Looped, s.Volume = "LTD_wind", k.File or "rbxassetid://137672923986670", true, 0 -- both winds in one file (art/sfx_wind.py)
 	s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion, s.Parent = true, r, r, game:GetService("SoundService")
 	k.s = s
 end

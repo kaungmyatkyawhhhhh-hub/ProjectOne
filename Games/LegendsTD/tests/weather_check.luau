@@ -51,4 +51,8 @@ check("few enough particles, less with reduced motion", function()
 	for _, v in W do n = math.max(n, v) end
 	return n > 0 and n <= 160 and s:find("ReducedMotionEnabled", 1, true) ~= nil, `at most {n} in the air`
 end)
+check("sparks and rain are lines ALONG their flight (below 0), not across it", function()
+	local a, b = tonumber(L.FX.Source:match("Along = true, Squash = (%-?[%d%.]+)")), tonumber(L.Weather.Source:match("Long = (%-?[%d%.]+)"))
+	return a < 0 and b < 0, `sparks {a}, rain {b}`
+end)
 return table.concat(out, "\n")

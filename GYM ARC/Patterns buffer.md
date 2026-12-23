@@ -173,3 +173,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | words on screen stood behind the open window | show every message once with a window open
 - 23 Dec | legends td | one cap of 16 units for everybody together, never tried with friends | every number in a match gets tried with 1, 2 and 4 players (bot) before it counts as done
 - 23 Dec | legends td | my bot lost all 4-player games because it stopped upgrading when nothing fitted, I nearly made the enemies weaker | when a sim says never, look at what the bot did before changing the game
+- 23 Dec | legends td | stretched sparks lay across their flight for days, nobody saw it | a new kind of particle gets one slow, big, still picture before it goes in
