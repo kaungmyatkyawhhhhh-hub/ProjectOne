@@ -1,0 +1,78 @@
+-- 14. Two small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
+--   a) "1 Rep515 LB", "0 RepsNEW PR": the gap was measured in screen pixels and placed in scaled units, so a wide weight ate it.
+--   b) HOME's words were 5 to 7 px tall on a phone: there the camera comes closer, the words are bigger and there are fewer of them.
+local C = game.StarterPlayer.StarterPlayerScripts
+local PATCH = {
+	{ game.ReplicatedStorage.Shared.UI.MachineHud, {
+		{ "local weightW = if weightLine and weightLine:IsA(\"TextLabel\") then weightLine.TextBounds.X else 0\n",
+			"-- (24 Dec) TextBounds is in screen pixels, the offset below in the HUD's own units: without this a wide weight touched the reps\n\t\t\tlocal k = math.max(hud.readout.AbsoluteSize.X / 240, 0.01)\n\t\t\tlocal weightW = if weightLine and weightLine:IsA(\"TextLabel\") then math.ceil(weightLine.TextBounds.X / k) else 0\n" },
+	} },
+	{ C.HomeClient, {
+		{ "local pill = TopBar.AddPill(", "local phone = false -- (24 Dec) set each time HOME opens: bigger and fewer words on a phone\nlocal pill = TopBar.AddPill(" },
+		{ "\t\tLoadline.Text({ Name = \"Text\", Text = o.text, Position", "\t\tLoadline.Text({ Name = \"Text\", Text = o.text, Visible = not phone, Position" },
+		{ "{ kind = \"primary\", width = 132, height = 42, textSize = 18 })", "{ kind = \"primary\", width = 132, height = 42, textSize = if phone then 24 else 18 })" },
+		{ "\t\tnextText.Text = \"Next rank: \" .. nextRank.name .. \" at \" .. LiftRanks.Commas(nextRank.total) .. \" LB\"\n",
+			"\t\tnextText.Text = if phone then nextRank.name .. \": \" .. LiftRanks.Commas(nextRank.total) .. \" LB\" else \"Next rank: \" .. nextRank.name .. \" at \" .. LiftRanks.Commas(nextRank.total) .. \" LB\"\n" },
+		{ "\nlocal function refreshText()\n", [[
+
+-- (24 Dec, first-ten-minutes check: "HOME's small words are very hard to read") a phone's own sizes; a PC gets its old ones back
+local usual = {}
+local function fitWords()
+	phone = require(Shared.UI.MachineHud).LayoutMode() == "phone"
+	local function set(obj, props)
+		if not obj then return end
+		usual[obj] = usual[obj] or {}
+		for key, v in pairs(props) do
+			if usual[obj][key] == nil then usual[obj][key] = (obj :: any)[key] end
+			(obj :: any)[key] = if phone then v else usual[obj][key]
+		end
+	end
+	local at, px = UDim2.fromOffset, UDim2.new
+	set(rankText, { TextSize = 26 })
+	set(rankArt, { Size = at(176, 176) })
+	set(careerLines.Spurt, { Visible = false }) -- (the SPURT tile says it)
+	set(careerLines.Height, { TextSize = 26, Position = at(44, 94), Size = at(320, 30) })
+	set(careerLines.Total, { TextSize = 26, Position = at(44, 124), Size = at(320, 30) })
+	set(nextText, { TextSize = 23, Position = at(44, 156), Size = at(330, 28) })
+	set(liftButton:FindFirstChild("Label"), { TextSize = 24 })
+	set(statsLink:FindFirstChild("Label"), { TextSize = 21 })
+	for _, value in ipairs({ lvlValue, coinValue }) do
+		set(value.Parent:FindFirstChild("Label"), { TextSize = 20, Position = at(10, 2), Size = px(1, -20, 0, 21) })
+		set(value, { TextSize = 26, Position = at(10, 23), Size = px(1, -20, 0, 28) })
+	end
+	set(updates:FindFirstChild("Version"), { Visible = false })
+	for i = 1, 3 do
+		local well = updates:FindFirstChild("Note" .. i)
+		if well then
+			set(well, { Visible = i < 3, Position = at(16, 54 + (i - 1) * 68), Size = px(1, -32, 0, 62) })
+			set(well:FindFirstChild("Tag"), { TextSize = 21 })
+			set(well:FindFirstChild("Line"), { TextSize = 25, TextWrapped = true, Position = at(92, 0), Size = px(1, -100, 1, 0) })
+		end
+	end
+	set(codes:FindFirstChild("Line1"), { TextSize = 25, Text = "Like the game for codes", Position = at(20, 52), Size = px(1, -32, 0, 32) })
+	set(codes:FindFirstChild("Line2"), { TextSize = 25, Text = "Join group: free Coach Lou", Position = at(20, 86), Size = px(1, -32, 0, 32) })
+	set(codesButton:FindFirstChild("Label"), { TextSize = 24 })
+end
+
+local function refreshText()
+]] },
+		{ "\tUIBus.PanelOpened(\"Home\")\n", "\tUIBus.PanelOpened(\"Home\")\n\tfitWords()\n" },
+		{ "\t\t\t\tlocal la = base + r * s * (boardW * 0.36) + up * (0.7 * k)\n", "\t\t\t\tlocal la = base + r * s * (boardW * (if phone then 0.45 else 0.36)) + up * ((if phone then 0.4 else 0.7) * k)\n" },
+		{ "\tlocal fov = 50\n", "\tlocal fov = if phone then 36 else 50\n" },
+	} },
+}
+assert(game.PlaceId == 80031260599632, "wrong place")
+local out = {}
+for _, item in ipairs(PATCH) do
+	local s, src = item[1], item[1].Source
+	for n, pair in ipairs(item[2]) do
+		local a, b = src:find(pair[1], 1, true)
+		assert(a and not src:find(pair[1], b + 1, true), "nothing was changed: " .. s:GetFullName() .. " edit " .. n .. " matches " .. (if a then "twice" else "never"))
+		src = src:sub(1, a - 1) .. pair[2] .. src:sub(b + 1)
+	end
+	assert(loadstring(src))
+	table.insert(out, { s, src })
+end
+if DRY then return "fits, compiles: " .. #out .. " scripts" end
+for _, item in ipairs(out) do item[1].Source = item[2] end
+return #out .. " scripts"
