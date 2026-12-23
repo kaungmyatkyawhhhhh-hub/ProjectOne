@@ -181,3 +181,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | onboarding | the Doctor passed a body that was gone on screen: it reads size and transparency, not whether the mesh loaded | a body check needs a picture beside it
 - 23 Dec | gui-modern | a camera test passed only when it got extra time, and hid a real fault (HOME looked through the pit wall) | test hides a fault: run it with no time limit AND with none left
 - 23 Dec | gui-modern | HOME turned the body to its new camera, the pose script turned it back to the old one in the same frame | two scripts own one value: set it last, or let one own it
+- 23 Dec | onboarding | took the lock while menus held it: chained the lock write after a watcher that had ended "STILL HELD" | read the watcher's result first, claim in a separate step
