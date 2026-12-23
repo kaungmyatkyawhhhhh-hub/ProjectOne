@@ -16,8 +16,13 @@ end
 function c.mix(a: any, b: any, x: number): any
 	return if type(a) == "number" then a + (b - a) * x else a:Lerp(b, x)
 end
+-- a scene is written in full-size studs on its legend's own road. These two put it on the road of the map you are on
 function c.small(cf: CFrame): CFrame
+	cf = c.to * cf
 	return cf.Rotation + cf.Position * S
+end
+function c.there(p: Vector3): Vector3
+	return (c.to * p) * S
 end
 function c.new(class: string, props: any, parent: Instance?): any
 	local o = Instance.new(class) :: any
@@ -48,7 +53,7 @@ function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 	Scene.Playing, skip = true, false
 	local L = require(LTD:WaitForChild((if won then "Win" else "Scene") .. Cfg.Legend)) :: any
 	local me, cam = Players.LocalPlayer, workspace.CurrentCamera
-	c.calm, c.cam, c.trash, c.undo = Gui.ReducedMotionEnabled, cam, {}, {}
+	c.calm, c.cam, c.trash, c.undo, c.to = Gui.ReducedMotionEnabled, cam, {}, {}, Cfg.stage()
 	c.keep = { type = cam.CameraType, cf = cam.CFrame, fov = cam.FieldOfView }
 	local keep = c.keep
 	local stage = new("Folder", { Name = "BossStage" }, workspace)
@@ -123,8 +128,9 @@ function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 			end
 		end
 	end
-	local was = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient, Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime }
+	local was = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient, Brightness = Lighting.Brightness, ClockTime = Lighting.ClockTime, ExposureCompensation = Lighting.ExposureCompensation }
 	c.was = was
+	c.light = Cfg.Maps[Cfg.Legends[Cfg.Legend].Map].Look.Light -- a scene brings the light it was made in, on any map
 	-- picture: black bars, name, skip
 	local gui = new("ScreenGui", { Name = "BossScene", ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 50, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, me.PlayerGui)
 	c.gui = gui
@@ -141,9 +147,13 @@ function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 	local safe = new("ScreenGui", { Name = "BossSkip", ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, DisplayOrder = 51, ResetOnSpawn = false }, me.PlayerGui)
 	local sticks = Gui.TouchControlsEnabled
 	Gui.TouchControlsEnabled = false
-	local btn = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 10), Size = UDim2.fromOffset(96, 44), BackgroundColor3 = rgb(20, 16, 26), BackgroundTransparency = 0.35, FontFace = font, Text = "SKIP", TextSize = 18, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = false, ZIndex = 6 }, safe)
-	new("UICorner", { CornerRadius = UDim.new(0, 8) }, btn)
-	new("UIStroke", { Color = rgb(255, 214, 150), Transparency = 0.5, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, btn)
+	local btn = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 10), Size = UDim2.fromOffset(96, 44), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.1, Text = "", AutoButtonColor = false, ZIndex = 6 }, safe)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(44, 48, 74), rgb(12, 11, 20)) }, btn)
+	local word = new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, FontFace = font, Text = "SKIP", TextSize = 19, TextColor3 = Color3.new(1, 1, 1), ZIndex = 7 }, btn)
+	new("UIStroke", { Color = rgb(20, 14, 32), Thickness = 1.6, LineJoinMode = Enum.LineJoinMode.Round }, word)
+	new("UICorner", { CornerRadius = UDim.new(0, 7) }, btn)
+	new("UIStroke", { Color = rgb(20, 14, 32), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, ZIndex = 1 }, btn)
+	new("UIStroke", { Color = rgb(150, 158, 190), Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, BorderStrokePosition = Enum.BorderStrokePosition.Inner, ZIndex = 2 }, btn)
 	btn.Activated:Connect(function()
 		skip = true
 		if onSkip then
@@ -157,6 +167,31 @@ function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 			table.insert(hidden, g)
 		end
 	end
+	-- every map has other trees: at each cut, what stands right in front of the lens steps aside
+	local props, aside, eye = {}, {} :: { [BasePart]: number }, V3(0, 1e6, 0)
+	for _, p in workspace.Map:GetChildren() do
+		if p:IsA("BasePart") and p.Size.Magnitude < 25 then
+			table.insert(props, p)
+		end
+	end
+	local function clear()
+		for p, d in aside do
+			p.LocalTransparencyModifier = d
+		end
+		table.clear(aside)
+	end
+	local function cut()
+		clear()
+		for _, p in props do
+			local r, h = p.CFrame:PointToObjectSpace(eye), p.Size / 2
+			local off = V3(math.max(0, math.abs(r.X) - h.X), math.max(0, math.abs(r.Y) - h.Y), math.max(0, math.abs(r.Z) - h.Z))
+			if off.Magnitude < 2.6 and p.Position.Y + h.Y > eye.Y - 0.3 then
+				aside[p] = p.LocalTransparencyModifier
+				p.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	table.insert(c.undo, clear)
 	-- the scene itself: frame(t) draws a moment, cues = { at, what happens once }
 	local frame, cues = L.build(c)
 	cam.CameraType = Enum.CameraType.Scriptable
@@ -176,6 +211,12 @@ function Scene.play(onSkip: (() -> ())?, won: boolean?): boolean
 		end
 		local out = k(t, L.Length - 0.35, L.Length)
 		frame(t, out)
+		local now = cam.CFrame.Position
+		if (now - eye).Magnitude > 1 then
+			eye = now
+			cut()
+		end
+		eye = now
 		for i = 0, 1 do
 			bars[i].Size = UDim2.fromScale(1, 0.1 * k(t, 0, 0.3))
 		end

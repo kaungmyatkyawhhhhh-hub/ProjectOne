@@ -1,6 +1,6 @@
 --!strict
--- LTD.Config: every number of the legends tower defense. What belongs to one legend (map, enemies, waves, powers) sits in C.Legends;
--- C.use(name) lays it over C, so all code reads C.Path, C.Waves, ... of the legend being played.
+-- LTD.Config: every number of the legends tower defense. What belongs to a legend (enemies, waves, powers) sits in C.Legends, what belongs
+-- to a place (road, light, gold) in C.Maps. C.use(legend, hard, map) lays both over C, so all code reads C.Waves, C.Path, ... of the match being played.
 local C = {} :: any
 local V3, rgb = Vector3.new, Color3.fromRGB
 
@@ -84,12 +84,14 @@ C.RestTime = 3
 -- LEGENDS. Enemies: the index in KindOrder is the byte in snapshots. Waves: { kind, count, gap, start second }.
 -- Burst = what climbs out when it is beaten. Dash = runs once after its first hit, not while slowed. Say = the hint, once a match.
 -- Whistle, Hop, Bag = OUR boss rules, not the old tales. Need = the legend you must beat first. BossScene = seconds the match waits for the entrance.
+-- Mode = the gamemode this legend is: what you choose once you are on the map
+C.Modes = { EASY = rgb(74, 200, 84), NORMAL = rgb(255, 176, 40), HARD = rgb(236, 62, 70) }
+C.VoteTime = 20 -- seconds to choose
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
 	Silbon = {
-		Title = "EL SILBÓN", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón! He won't join you yet.", Him = "him",
-		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
-		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, -- { x, z, radius } no unit here
+		Title = "EL SILBÓN", Mode = "EASY", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón! He won't join you yet.", Him = "him",
+		Map = "Plains", -- where he comes from: his scenes are written on this road
 		KindOrder = { "Sack", "Hat", "Big", "Boss" },
 		Enemies = {
 			Sack = { HP = 26, Speed = 12, Coins = 4, Leak = 1 },
@@ -117,17 +119,10 @@ C.Legends = {
 			Sub = "In his feast clothes", Tough = 1.5, WinGold = 150, DropChance = 0.5, MissStep = 2,
 			Throw = { First = 9, Every = 13, Time = 8, Say = "His hat covers your best unit. Tap it off!" },
 		},
-		Look = {
-			Light = { ClockTime = 17.62, GeographicLatitude = 20, Brightness = 3.2, ExposureCompensation = 0.42, Ambient = Color3.new(0.45, 0.4, 0.48), OutdoorAmbient = Color3.new(0.8, 0.74, 0.78), ColorShift_Top = rgb(120, 70, 30) },
-			Atmosphere = { Density = 0.27, Offset = 0.75, Color = rgb(255, 190, 150), Decay = rgb(210, 96, 92), Glare = 0.4, Haze = 1.6 },
-			Grade = { Saturation = 0.12, Contrast = 0.12, TintColor = rgb(255, 244, 234) },
-			Bloom = { Intensity = 0.3, Threshold = 1.7 },
-		},
 	},
 	Yaga = {
-		Title = "BABA YAGA", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga! She won't join you yet.", Him = "her", Need = "Silbon",
-		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
-		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } },
+		Title = "BABA YAGA", Mode = "NORMAL", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga! She won't join you yet.", Him = "her", Need = "Silbon",
+		Map = "Forest",
 		KindOrder = { "Broom", "Goose", "Mortar", "Boss" },
 		Enemies = {
 			Broom = { HP = 34, Speed = 12.5, Coins = 4, Leak = 1 },
@@ -151,6 +146,28 @@ C.Legends = {
 		Hop = { First = 7, Every = 9, Far = 20, Crouch = 0.45, Air = 0.75 }, -- the hut jumps along the road, over your units' range
 		Bag = { At = { 0.75, 0.5, 0.25 }, Count = 8, Kind = "Goose", Say = "Her geese fly out!" },
 		OmenWaves = { [3] = "The ground shakes. Something big is walking...", [6] = "Did that house just move?" },
+	},
+}
+
+-- MAPS. Any legend can be fought on any map. A shorter road is harder and pays more. Need = the legend you must beat to open it.
+-- Stage = where a legend makes his entrance, looking down the road; the road stays straight for 24 studs from there. Blocks = { x, z, radius } no unit here
+C.MapOrder = { "Plains", "Forest" }
+C.Maps = {
+	Plains = {
+		Title = "THE PLAINS", Line = "Short road, harder", Pay = 1.25,
+		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
+		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, Stage = CFrame.lookAt(V3(-81.4, -1.2, 22), V3(0, -1.2, 22)),
+		Look = {
+			Light = { ClockTime = 17.62, GeographicLatitude = 20, Brightness = 3.2, ExposureCompensation = 0.42, Ambient = Color3.new(0.45, 0.4, 0.48), OutdoorAmbient = Color3.new(0.8, 0.74, 0.78), ColorShift_Top = rgb(120, 70, 30) },
+			Atmosphere = { Density = 0.27, Offset = 0.75, Color = rgb(255, 190, 150), Decay = rgb(210, 96, 92), Glare = 0.4, Haze = 1.6 },
+			Grade = { Saturation = 0.12, Contrast = 0.12, TintColor = rgb(255, 244, 234) },
+			Bloom = { Intensity = 0.3, Threshold = 1.7 },
+		},
+	},
+	Forest = {
+		Title = "SNOW FOREST", Line = "Long road, easier", Pay = 1, Need = "Silbon",
+		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
+		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } }, Stage = CFrame.lookAt(V3(82, -1.2, -40), V3(0, -1.2, -40)),
 		Look = {
 			Light = { ClockTime = 9.1, GeographicLatitude = 38, Brightness = 2.3, ExposureCompensation = -0.16, Ambient = rgb(104, 114, 152), OutdoorAmbient = rgb(124, 142, 192), ColorShift_Top = rgb(70, 46, 18) },
 			Atmosphere = { Density = 0.27, Offset = 0.6, Color = rgb(206, 226, 250), Decay = rgb(150, 180, 226), Glare = 0.2, Haze = 1.4 },
@@ -160,6 +177,25 @@ C.Legends = {
 	},
 }
 
+-- THE LOBBY: a round hall. A gate for every map with a pad in front of it, and a place for every legend. Walk on a pad or press PLAY.
+-- Sizes here are real studs, the hall is not shrunk. The start is in the south and looks north
+local function round(degrees: number, far: number): Vector3 -- clockwise from north
+	return V3(far * math.sin(math.rad(degrees)), 0, -far * math.cos(math.rad(degrees)))
+end
+C.PadSize, C.PadTime, C.PadMax = 4.6, 10, 4
+C.Lobby = {
+	Title = "THE LOBBY", Line = "", Pay = 1, Spawn = V3(0, 3, 30), Blocks = {}, Stage = CFrame.new(),
+	Gates = { Plains = round(-60, 35.2), Forest = round(60, 35.2) }, -- where art/lobby/layout.json has the pads
+	Spots = { round(-30, 36), round(30, 36) }, -- in LegendOrder
+	Look = {
+		Light = { ClockTime = 13.2, GeographicLatitude = 12, Brightness = 2.4, ExposureCompensation = -0.06, Ambient = rgb(150, 136, 136), OutdoorAmbient = rgb(150, 140, 140), ColorShift_Top = rgb(70, 46, 18) },
+		Atmosphere = { Density = 0.18, Offset = 0.4, Color = rgb(255, 226, 190), Decay = rgb(200, 150, 110), Glare = 0.1, Haze = 0.6 },
+		Grade = { Saturation = 0.06, Contrast = 0.1, TintColor = rgb(255, 248, 240) },
+		Bloom = { Intensity = 0.18, Threshold = 1.8 },
+	},
+	Stage5 = CFrame.new(36.3, 2.2, 3.815) * CFrame.Angles(0, math.rad(-96), 0), -- five places for your team on an arc (art/lobby/lobby.py)
+	Chest = CFrame.lookAt(V3(-32.3, 1.1, 10.5), V3(0, 1.1, 0)),
+}
 -- REWARDS. Gold is earned only by playing. Odds are shown in the game.
 C.CrateCost = 100
 C.StartGold = 100 -- the first crate is free
@@ -176,14 +212,16 @@ for _, u in C.Units do
 	end
 	u.Splash = u.Splash and u.Splash * S
 end
-for _, l in C.Legends do
-	for i, p in l.Path do
-		l.Path[i] = p * S
+for _, m in C.Maps do
+	for i, p in m.Path do
+		m.Path[i] = p * S
 	end
-	for _, b in l.Blocks do
+	for _, b in m.Blocks do
 		b[1], b[2], b[3] = b[1] * S, b[2] * S, b[3] * S
 	end
-	l.Spawn = V3(l.Spawn.X * S, 3, l.Spawn.Z * S)
+	m.Spawn = V3(m.Spawn.X * S, 3, m.Spawn.Z * S)
+end
+for _, l in C.Legends do
 	for _, e in l.Enemies do
 		e.Speed *= S
 	end
@@ -194,8 +232,7 @@ for _, l in C.Legends do
 		l.Hop.Far *= S
 	end
 end
--- HOME. Where the legends stand, seen from the spawn point, in LegendOrder. Every map keeps this ground free.
-C.HomeSpots = { V3(-6.4, 0, -2.5), V3(6.4, 0, -2.5) }
+C.Lobby.Path = C.Maps.Plains.Path -- nobody walks it, but every place has a road
 -- what the star bar says. miss = wins without a copy since the last one
 function C.nextStar(stars: number, miss: number, step: number?): string
 	if stars >= C.MaxStars then
@@ -204,10 +241,14 @@ function C.nextStar(stars: number, miss: number, step: number?): string
 	local left = math.max(1, math.ceil((C.DropSure - miss) / (step or 1)))
 	return `{if stars == 0 then "Yours" else "Next star"} for sure {if left == 1 then "with your next win!" else `in {left} wins.`}`
 end
--- what a statue says. get = the player's attributes by name
+-- may you pick this legend or this map? get = the player's attributes by name
+function C.open(what: any, get: (string) -> any): boolean
+	return not what.Need or (get("W_" .. what.Need) or 0) > 0
+end
+-- what a statue says
 function C.statueLine(name: string, get: (string) -> any): string
 	local l = C.Legends[name]
-	if l.Need and (get("W_" .. l.Need) or 0) == 0 then
+	if not C.open(l, get) then
 		return `Beat {C.Units[l.Need].Name} first`
 	end
 	return if (get("W_" .. name) or 0) == 0 then l.Own else C.nextStar(0, get("M_" .. name) or 0)
@@ -216,22 +257,32 @@ function C.hardOpen(name: string, get: (string) -> any): boolean
 	return C.Legends[name].HardSide ~= nil and (get("W_" .. name) or 0) > 0
 end
 local usual = { Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance }
-function C.use(name: string, hard: boolean?)
+function C.use(name: string, hard: boolean?, map: string?) -- no map = where the legend comes from
 	local l = C.Legends[name]
-	C.Legend = name
+	local place = map or l.Map
+	local m = C.Maps[place] or C.Lobby
 	for _, side in { usual, l, hard and l.HardSide or {} } do
 		for k, v in side do
 			C[k] = v
 		end
 	end
-	C.Hard = hard == true and l.HardSide ~= nil
+	C.Legend, C.Map, C.Hard = name, place, hard == true and l.HardSide ~= nil
+	C.Path, C.Spawn, C.Blocks, C.Look, C.Pay = m.Path, m.Spawn, m.Blocks, m.Look, m.Pay
 	segs, total = {}, 0
-	for i = 1, #l.Path - 1 do
-		local a, b = l.Path[i], l.Path[i + 1]
+	for i = 1, #m.Path - 1 do
+		local a, b = m.Path[i], m.Path[i + 1]
 		table.insert(segs, { a = a, dir = (b - a).Unit, from = total, len = (b - a).Magnitude })
 		total += (b - a).Magnitude
 	end
 	C.PathLength = total
+end
+-- moves a scene from the road it was written on to the road of the map you are on (full-size studs)
+function C.stage(): CFrame
+	return C.Maps[C.Map].Stage * C.Maps[C.Legends[C.Legend].Map].Stage:Inverse()
+end
+-- the gold for a match, in steps of 5
+function C.gold(win: boolean, wave: number): number
+	return math.floor((C.WaveGold * (if win then #C.Waves else wave - 1) + (if win then C.WinGold else 0)) * C.Pay / 5 + 0.5) * 5
 end
 C.use("Silbon")
 return C

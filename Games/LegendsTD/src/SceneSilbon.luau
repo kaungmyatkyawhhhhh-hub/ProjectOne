@@ -6,7 +6,7 @@ local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local GATE, HERO, VOID = V3(-80, -1.2, 22), V3(-58, -1.2, 22), V3(-80, -80, 22) -- the void is right under him, so the lights are ready at the cut
 local Scene = { Length = 7.4, NameAt = 5.72, Gate = GATE, Hero = HERO, Whistle = "rbxassetid://137113885039942", Hit = "rbxassetid://107273903622125" }
 function Scene.build(c: any): (any, any)
-	local S, k, mix, small, new, shake, calm, stage, gui, keep, was, cam = c.S, c.k, c.mix, c.small, c.new, c.shake, c.calm, c.stage, c.gui, c.keep, c.was, c.cam
+	local S, k, mix, small, there, new, shake, calm, stage, gui, keep, was, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.calm, c.stage, c.gui, c.keep, c.was, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
 	-- him, on the road, and a second him in the black void
 	local real, dark = Rig.make(S), Rig.make(S)
@@ -17,23 +17,23 @@ function Scene.build(c: any): (any, any)
 		end
 	end
 	for _, d in { V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1) } do
-		new("Part", { Anchored = true, CanCollide = false, CastShadow = false, Color = Color3.new(), Material = Enum.Material.Neon, Size = (V3(1, 1, 1) * 120 - Vector3.new(math.abs(d.X), math.abs(d.Y), math.abs(d.Z)) * 118) * S, Position = (VOID + V3(0, 14, 0) + d * 58) * S }, stage)
+		new("Part", { Anchored = true, CanCollide = false, CastShadow = false, Color = Color3.new(), Material = Enum.Material.Neon, Size = (V3(1, 1, 1) * 120 - Vector3.new(math.abs(d.X), math.abs(d.Y), math.abs(d.Z)) * 118) * S, Position = there(VOID + V3(0, 14, 0) + d * 58) }, stage)
 	end
-	Rig.pose(dark, CF(VOID * S), { nod = -10, turn = 8 })
+	Rig.pose(dark, small(CF(VOID)), { nod = -10, turn = 8 })
 	local lid = dark.parts.Eyes.Size
 	dark.parts.Hat.Transparency = 1 -- the brim would hide his eyes
 	local rim = new("Attachment", { WorldCFrame = small(CFrame.lookAt(GATE + V3(-8, 17, -3), GATE + V3(1, 11, 0))) }, workspace.Terrain)
 	local red = new("SpotLight", { Color = rgb(255, 138, 78), Range = 26 * S, Angle = 75, Face = Enum.NormalId.Front, Brightness = 0, Shadows = false }, rim)
 	local front = new("Attachment", { WorldCFrame = small(CFrame.lookAt(GATE + V3(13, 15, 9), GATE + V3(1, 11, 0))) }, workspace.Terrain)
 	local warm = new("SpotLight", { Color = rgb(255, 190, 134), Range = 30 * S, Angle = 48, Face = Enum.NormalId.Front, Brightness = 0, Shadows = false }, front)
-	local dustAt = new("Attachment", { WorldPosition = (GATE + V3(3, 0.4, 0)) * S }, workspace.Terrain)
+	local dustAt = new("Attachment", { WorldPosition = there(GATE + V3(3, 0.4, 0)) }, workspace.Terrain)
 	local dust = new("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(196, 120, 84)), Size = NumberSequence.new(2 * S, 7 * S), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }), Speed = NumberRange.new(8 * S, 16 * S), SpreadAngle = Vector2.new(180, 12), Drag = 3, Lifetime = NumberRange.new(0.7, 1.3), Rate = 0, LightInfluence = 1 }, dustAt)
 	for _, o in { rim, front, dustAt } do
 		table.insert(c.trash, o)
 	end
 	local lamps = {}
 	for _, l in workspace.Map:GetChildren() do
-		if l.Name == "Lamp_Glow" and (l.Position - GATE * S).Magnitude < 32 * S then
+		if l.Name == "Lamp_Glow" and (l.Position - there(GATE)).Magnitude < 32 * S then
 			table.insert(lamps, { p = l, c = l.Color, l = l:FindFirstChildWhichIsA("PointLight", true) })
 		end
 	end
@@ -67,7 +67,7 @@ function Scene.build(c: any): (any, any)
 	end
 	for _, q in { { 5.72, 3.4 }, { 6.52, 6 } } do
 		table.insert(cues, { q[1], function()
-			dustAt.WorldPosition = (GATE + V3(q[2], 0.4, 0)) * S
+			dustAt.WorldPosition = there(GATE + V3(q[2], 0.4, 0))
 			dust:Emit(22)
 		end })
 	end
@@ -100,6 +100,7 @@ function Scene.build(c: any): (any, any)
 		grade.Saturation = if world then 0.08 elseif t >= 0.95 then 0 else -0.35 * dim
 		grade.TintColor = if world then rgb(214, 208, 255) else rgb(255, 255, 255):Lerp(rgb(150, 160, 220), dim)
 		Lighting.ClockTime = if early then 17.85 else was.ClockTime
+		Lighting.ExposureCompensation = if early then c.light.ExposureCompensation else was.ExposureCompensation
 		Lighting.Ambient, Lighting.OutdoorAmbient = if early then rgb(84, 78, 134) else was.Ambient, if early then rgb(108, 98, 164) else was.OutdoorAmbient
 		local close = t >= 4.15 and t < 5.25 -- his face stays in the shade of the hat, so the eyes burn
 		red.Brightness, warm.Brightness = if not early then 0 elseif close then 0.9 else 1.6, if not early then 0 elseif close then 0.9 else 3.4
@@ -129,7 +130,7 @@ function Scene.build(c: any): (any, any)
 		end
 		cam.CFrame, cam.FieldOfView = small(cf) * shake(t, 2.75, 1) * shake(t, 5.72, 1.3) * shake(t, 6.52, 1.6), fov
 		blur.FarIntensity, blur.FocusDistance = if sharp > 0 then 0.5 else 0, sharp * S
-		local mouth = cam:WorldToViewportPoint((VOID + V3(0, 14.3, -2.9)) * S)
+		local mouth = cam:WorldToViewportPoint(there(VOID + V3(0, 14.3, -2.9)))
 		for _, n in notes do
 			local a = (t - n.at) / 0.6
 			n.f.Visible = t < 2.7 and a > 0 and a < 1

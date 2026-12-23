@@ -4,17 +4,11 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local State = LTD:WaitForChild("State")
-Cfg.use(State:GetAttribute("Legend") or "Silbon") -- before the others read it
+Cfg.use(State:GetAttribute("Legend") or "Silbon", false, State:GetAttribute("Map")) -- before the others read it
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
 local Music, Home = require(LTD:WaitForChild("Music")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local rgb = Color3.fromRGB
-State:GetAttributeChangedSignal("Legend"):Connect(function()
-	Cfg.use(State:GetAttribute("Legend"))
-	Hud.curtain()
-	World.legend()
-	Hud.legend()
-end)
 for _, c in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health } do
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, c, false)
 end
@@ -25,6 +19,13 @@ local function entrance()
 end
 local on = {} :: any
 local told = false
+function on.travel(e)
+	Hud.travel(e.map)
+end
+function on.stay()
+	Hud.arrive()
+	Hud.toast("The trip did not work. Try again!", rgb(255, 120, 110), 3)
+end
 function on.wave(e)
 	Hud.banner(`WAVE {e.n}`, rgb(255, 238, 206))
 	Art.sound("wave", 0.35, 1.1225) -- G to A: the key of the music
@@ -108,10 +109,10 @@ Run.RenderStepped:Connect(function(dt: number)
 	Hud.step(dt)
 	Music.step(dt)
 end)
--- THE CAMERA. Low in front of you and the legends at home, high over the map in a match. You can always turn and zoom it yourself.
+-- THE CAMERA. Behind you in the lobby, high over the map in a match. You can always turn and zoom it yourself.
 local Players = game:GetService("Players")
 local me = Players.LocalPlayer
-local Views = { home = { turn = CFrame.Angles(math.rad(-17), 0, 0), far = 23, low = -2.6 }, map = { turn = CFrame.Angles(math.rad(-38.7), 0, 0), far = 25.6, low = 0 } } :: any
+local Views = { home = { turn = CFrame.Angles(math.rad(-7), 0, 0), far = 15, low = 0 }, map = { turn = CFrame.Angles(math.rad(-38.7), 0, 0), far = 25.6, low = 0 } } :: any
 local mine: any = nil -- how you had it in your last match
 local function view(name: string, time: number)
 	local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
@@ -142,7 +143,7 @@ local function view(name: string, time: number)
 		me.CameraMinZoomDistance = d
 		me.CameraMaxZoomDistance = d
 		if t > time + 0.2 and (math.abs((cam.CFrame.Position - cam.Focus.Position).Magnitude - d) < 1 or t > time + 1) then
-			me.CameraMaxZoomDistance = 60
+			me.CameraMaxZoomDistance = if name == "home" then 20 else 60 -- in the hall it stays under the roof
 			me.CameraMinZoomDistance = 0.5
 			Run:UnbindFromRenderStep("LTD_View")
 		end
@@ -151,7 +152,7 @@ end
 local function atHome(): boolean
 	return State:GetAttribute("Phase") == "Ready"
 end
--- back to the middle, facing the camera. Friends stand next to each other
+-- to the start of this place. Friends stand next to each other
 local function stand()
 	local all, n = Players:GetPlayers(), 1
 	table.sort(all, function(a, b)
@@ -173,7 +174,7 @@ local function stand()
 	end
 	local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
 	if hum and hum.Health > 0 then
-		(me.Character :: Model):PivotTo(CFrame.new(spot) * CFrame.Angles(0, math.pi, 0))
+		(me.Character :: Model):PivotTo(CFrame.new(spot) * CFrame.Angles(0, if Cfg.Map == "Lobby" then 0 else math.pi, 0))
 	end
 end
 local was = State:GetAttribute("Phase")
@@ -181,29 +182,37 @@ State:GetAttributeChangedSignal("Phase"):Connect(function()
 	local now, cam = State:GetAttribute("Phase"), workspace.CurrentCamera
 	if now == "Result" and cam.CameraType == Enum.CameraType.Custom then
 		mine = { turn = cam.CFrame.Rotation, far = math.clamp((cam.CFrame.Position - cam.Focus.Position).Magnitude, 8, 60) }
-	elseif now == "Ready" then
-		stand()
-		view("home", 0.5)
-	elseif was == "Ready" then
-		view("map", 0.6)
+	elseif was == "Result" and now ~= "Ready" and cam.CameraType == Enum.CameraType.Custom then -- again on the same map
+		view("map", 0.5)
 	end
 	was = now
 end)
-State:GetAttributeChangedSignal("Legend"):Connect(function() -- behind the curtain
-	if atHome() then
-		task.wait(0.1) -- the server has moved everyone to the new map first
-		if atHome() then -- a friend can be quicker with PLAY
-			stand()
-			view("home", 0)
-		end
+-- another legend, another map or both. Only a new map needs the curtain
+local function change()
+	local legend, place = State:GetAttribute("Legend"), State:GetAttribute("Map")
+	local moved = place ~= Cfg.Map
+	if not moved and legend == Cfg.Legend then
+		return
 	end
-end)
+	Cfg.use(legend, false, place)
+	Hud.legend()
+	if not moved then
+		return
+	end
+	World.legend()
+	mine = nil
+	task.wait(0.1) -- the server has moved everyone to the new place first
+	stand()
+	view(if Cfg.Map == "Lobby" then "home" else "map", 0)
+	task.wait(0.5) -- its shadows are worked out behind the picture
+	Hud.arrive()
+end
+State:GetAttributeChangedSignal("Legend"):Connect(change)
+State:GetAttributeChangedSignal("Map"):Connect(change)
 local function arrive(body: Model)
 	if body:WaitForChild("Humanoid", 10) and body:WaitForChild("Head", 10) then
 		task.wait(0.3)
-		if atHome() then
-			stand()
-		end
+		stand()
 		view(if atHome() then "home" else "map", 0)
 	end
 end

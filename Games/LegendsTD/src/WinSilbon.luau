@@ -8,8 +8,9 @@ local HIM, HERO = V3(-73, -1.2, 22), V3(-58, -1.2, 22)
 local Win = { Length = 10.8, NameAt = 8.05, Gate = HIM, Hero = HERO }
 local OFF, ON, FIT, NOTE, BANG, BEAT = 3.92, 4.86, 5.6, 6.2, 7.9, 0.4839 -- the hat leaves, lands, is pushed up; first note; the eighth note; one beat
 function Win.build(c: any): (any, any)
-	local S, k, mix, small, new, shake, calm, stage, gui, was, cam = c.S, c.k, c.mix, c.small, c.new, c.shake, c.calm, c.stage, c.gui, c.was, c.cam
+	local S, k, mix, small, there, new, shake, calm, stage, gui, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.calm, c.stage, c.gui, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
+	Lighting.ExposureCompensation, Lighting.Brightness = c.light.ExposureCompensation, c.light.Brightness
 	local him = Rig.make(S)
 	him.model.Parent = stage
 	local hat, big = him.parts.Hat, him.parts.Hat.Size
@@ -28,7 +29,7 @@ function Win.build(c: any): (any, any)
 	local lamps = {}
 	for _, l in workspace.Map:GetChildren() do
 		if l.Name == "Lamp_Glow" then
-			table.insert(lamps, { p = l, c = l.Color, l = l:FindFirstChildWhichIsA("PointLight", true), d = (l.Position - HIM * S).Magnitude })
+			table.insert(lamps, { p = l, c = l.Color, l = l:FindFirstChildWhichIsA("PointLight", true), d = (l.Position - there(HIM)).Magnitude })
 		end
 	end
 	table.sort(lamps, function(a, b)
@@ -56,7 +57,7 @@ function Win.build(c: any): (any, any)
 	end
 	local function burst(p: Vector3, n: number): () -> ()
 		return function()
-			at.WorldPosition = p * S
+			at.WorldPosition = there(p)
 			gold:Emit(n)
 		end
 	end
@@ -68,7 +69,7 @@ function Win.build(c: any): (any, any)
 			c.act("cheer")
 		end }, { BANG, burst(HERO + V3(0, 1, -5), 40) }, { BANG + 0.05, burst(HERO + V3(-4, 1, 9), 40) }, { BANG + 2 * BEAT, burst(HERO + V3(0, 1, 10), 30) }, { BANG + 4 * BEAT, burst(HERO + V3(0, 1, -5), 30) },
 		{ 1.95, function()
-			at.WorldPosition = (HIM + V3(-1, 0.4, 0)) * S
+			at.WorldPosition = there(HIM + V3(-1, 0.4, 0))
 			dust:Emit(26)
 		end } } :: any
 	return function(t: number, out: number)

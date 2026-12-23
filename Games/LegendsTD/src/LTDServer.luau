@@ -21,14 +21,38 @@ end
 local function get(o: Instance, k: string): any
 	return o:GetAttribute(k)
 end
--- the map, the light and the numbers of a legend. Both maps are always there, so a change is one move
-local function choose(name: string)
-	Cfg.use(name)
+-- WHERE THIS SERVER IS. A public server is the lobby. A party that has picked a map gets a server of its own, there it chooses the gamemode.
+-- Studio cannot travel: there one server is first the lobby, then the map
+local Teleport = game:GetService("TeleportService")
+local AWAY = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+local vote: any, party = nil, 1 -- the open choice, how many are on the way here
+local going = {} :: { [Player]: number }
+local function may(p: Player, what: any): boolean
+	return Cfg.open(what, function(n)
+		return get(p, n)
+	end)
+end
+local function here(): { Player } -- everyone whose progress has loaded
+	local l = {}
+	for _, p in Players:GetPlayers() do
+		if get(p, "Gold") then
+			table.insert(l, p)
+		end
+	end
+	return l
+end
+-- a legend, and the map to fight on with its light. All maps are always there, so a change is one move
+local function choose(name: string, place: string)
+	Cfg.use(name, false, place)
+	set(State, "Legend", name)
 	local old, maps = workspace:FindFirstChild("Map"), LTD:WaitForChild("Maps")
-	if not old or get(old, "Legend") ~= name then
-		local map = maps:WaitForChild(name)
+	if old and get(State, "Map") == place then -- only another legend: nobody has to move
+		return
+	end
+	if not old or get(old, "Map") ~= place then
+		local map = maps:WaitForChild(place)
 		if old then
-			old.Name = get(old, "Legend")
+			old.Name = get(old, "Map")
 			old.Parent = maps
 		end
 		map.Name = "Map"
@@ -42,13 +66,14 @@ local function choose(name: string)
 			(Lighting :: any)[q][k] = v
 		end
 	end
-	(workspace :: any).SpawnLocation.CFrame = CFrame.new(Cfg.Spawn.X, 0.5, Cfg.Spawn.Z) * CFrame.Angles(0, math.pi, 0) -- facing the camera at home
+	local turn = CFrame.Angles(0, if place == "Lobby" then 0 else math.pi, 0); -- in the lobby you look at the gates
+	(workspace :: any).SpawnLocation.CFrame = CFrame.new(Cfg.Spawn.X, 0.5, Cfg.Spawn.Z) * turn
 	for _, p in Players:GetPlayers() do
 		if p.Character then
-			p.Character:PivotTo(CFrame.new(Cfg.Spawn + Vector3.new(0, 1, 0)) * CFrame.Angles(0, math.pi, 0))
+			p.Character:PivotTo(CFrame.new(Cfg.Spawn + Vector3.new(0, 1, 0)) * turn)
 		end
 	end
-	set(State, "Legend", name)
+	set(State, "Map", place)
 end
 -- a copy of a unit: new, one more star, or gold when it is full
 local function give(p: Player, kind: string): (boolean, number, boolean)
@@ -104,18 +129,174 @@ local function publish()
 	set(State, "Count", if sim then sim:countdown() else 0)
 	set(State, "Speed", speed)
 	set(State, "Result", if sim then sim.result else "")
-	set(State, "Phase", if sim then sim.phase else "Ready")
+	set(State, "Phase", if sim then sim.phase elseif vote then "Vote" else "Ready") -- Ready = the lobby
 end
 local function endMatch()
 	sim, version, hold = nil, -1, 0
 	Units:ClearAllChildren()
 	publish()
 end
+-- THE GAMEMODE: everyone on the map says which legend. With only one open legend there is nothing to ask
+local function begin(legend: string)
+	choose(legend, Cfg.Map)
+	vote = nil
+	set(State, "Options", "")
+	sim, spare, speed, version, empties = Sim.new(Cfg), 0, 1, -1, 0
+	for _, p in here() do -- the others join when their progress has loaded
+		p:SetAttribute("Vote", nil)
+		sim:join(p.UserId, loadout(p))
+	end
+	publish()
+end
+local function ask()
+	vote = vote or {} -- never looks like the lobby in between
+	endMatch()
+	local list, all = {}, here()
+	for _, n in Cfg.LegendOrder do
+		for _, p in all do -- a friend who has opened him brings you along
+			if may(p, Cfg.Legends[n]) then
+				table.insert(list, n)
+				break
+			end
+		end
+	end
+	if #list == 1 then
+		begin(list[1])
+		return
+	end
+	vote = { born = os.clock(), ends = os.clock() + Cfg.VoteTime, list = list }
+	set(State, "Options", table.concat(list, ","))
+	set(State, "VoteTime", Cfg.VoteTime)
+	publish()
+end
+local function tally()
+	local all, said, count = here(), 0, {} :: any
+	for _, p in all do
+		local v = get(p, "Vote")
+		if v then
+			said += 1
+			count[v] = (count[v] or 0) + 1
+		end
+	end
+	local now = os.clock()
+	set(State, "VoteTime", math.max(0, math.ceil(vote.ends - now)))
+	if now >= vote.ends or said > 0 and said == #all and (#all >= party or now - vote.born > 10) then
+		local best = vote.list[1] -- nobody said anything: the easiest
+		for _, n in vote.list do
+			if (count[n] or 0) > (count[best] or 0) or (count[n] or 0) == (count[best] or 0) and count[n] and rng:NextNumber() < 0.5 then
+				best = n
+			end
+		end
+		begin(best)
+	end
+end
+-- TRAVEL. place = a map, or "Lobby"
+local moving = false
+local function travel(list: { Player }, place: string)
+	if AWAY == (place == "Lobby") and not RunService:IsStudio() then
+		local o = Instance.new("TeleportOptions")
+		if place ~= "Lobby" then
+			o.ShouldReserveServer = true
+			o:SetTeleportData({ Map = place, N = #list })
+		end
+		for _, p in list do
+			going[p] = os.clock()
+			Fx:FireClient(p, { { t = "travel", map = place } })
+		end
+		local ok, why = pcall(Teleport.TeleportAsync, Teleport, game.PlaceId, list, o)
+		if not ok then
+			warn("LTD: travel failed: " .. tostring(why))
+			for _, p in list do
+				going[p] = nil
+				Fx:FireClient(p, { { t = "stay" } })
+			end
+		end
+	elseif not moving then
+		moving = true
+		Fx:FireAllClients({ { t = "travel", map = place } })
+		task.wait(0.9)
+		moving = false
+		vote = if place == "Lobby" then nil else {}
+		endMatch()
+		choose(if place == "Lobby" then Cfg.Legend else Cfg.LegendOrder[1], place)
+		if place == "Lobby" then
+			publish()
+		else
+			ask()
+		end
+	end
+end
+Teleport.TeleportInitFailed:Connect(function(p: Player, result: Enum.TeleportResult, why: string)
+	warn(`LTD: {p.UserId} could not travel: {result.Name} {why}`)
+	going[p] = nil
+	Fx:FireClient(p, { { t = "stay" } })
+end)
+-- THE GATES: stand on a pad, and after a short count everyone on it travels together
+local pads = {} :: any
+for _, m in Cfg.MapOrder do
+	pads[m] = { on = {} :: { Player }, ends = 0, go = false }
+end
+local function gates()
+	local all, now = if moving or Cfg.Map ~= "Lobby" then {} else here(), os.clock()
+	local where = {} :: { [Player]: string }
+	for m, q in pads do
+		local on, opened, asked = {}, false, false
+		for _, p in all do
+			local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local d = root and (root.Position - Cfg.Lobby.Gates[m]) * Vector3.new(1, 0, 1)
+			if d and d.Magnitude < Cfg.PadSize and not (going[p] and now - going[p] < 30) then
+				if #on < Cfg.PadMax then
+					table.insert(on, p)
+				end
+				opened = opened or may(p, Cfg.Maps[m])
+			end
+		end
+		if not opened then
+			for _, p in on do
+				if not q.no or not q.no[p] then
+					Fx:FireClient(p, { { t = "deny", why = `Beat {Cfg.Units[Cfg.Maps[m].Need].Name} first!` } })
+				end
+				asked = true
+			end
+			local no = {} :: any
+			for _, p in on do
+				no[p] = true
+			end
+			q.no = no
+			on = {}
+		end
+		if #on == 0 then
+			q.ends, q.go = now + Cfg.PadTime, false
+		end
+		for _, p in on do
+			where[p] = m
+		end
+		q.on = on
+		set(State, "N_" .. m, #on)
+		set(State, "T_" .. m, if #on > 0 then math.max(0, math.ceil(q.ends - now)) else 0)
+		if #on > 0 and (q.go or now >= q.ends) then
+			q.ends, q.go = now + Cfg.PadTime, false
+			task.spawn(travel, on, m)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		set(p, "Gate", where[p] or "")
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		if vote and vote.list then
+			tally()
+		end
+		gates()
+	end
+end)
 local function reward()
 	for _, p in Players:GetPlayers() do
 		if sim.players[p.UserId] then
 			local win = sim.result == "Win"
-			local gold = Cfg.WaveGold * (if win then #Cfg.Waves else sim.wave - 1) + (if win then Cfg.WinGold else 0)
+			local gold = Cfg.gold(win, sim.wave)
 			set(p, "Gold", get(p, "Gold") + gold)
 			set(p, "Played", true) -- from now on home shows everything
 			local drop, new, star, full, opens = false, false, 0, false, nil
@@ -216,27 +397,26 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 	if c.n > 15 or type(what) ~= "string" or not get(p, "Gold") then
 		return
 	end
-	if what == "Play" then
-		if sim and sim.phase == "Result" then
-			endMatch()
+	if what == "Play" then -- again: the same map, choose the gamemode anew
+		if sim and sim.phase == "Result" and not moving then
+			ask()
 		end
-		if not sim then
-			sim, spare, speed, version, empties = Sim.new(Cfg), 0, 1, -1, 0
-			for _, q in Players:GetPlayers() do
-				if get(q, "Gold") then -- the others join when their progress has loaded
-					sim:join(q.UserId, loadout(q))
-				end
-			end
-			publish()
+	elseif what == "Go" then -- PLAY in the lobby: straight to a map, without walking
+		if Cfg.Map == "Lobby" and type(a) == "string" and Cfg.Maps[a] and may(p, Cfg.Maps[a]) and not (going[p] and os.clock() - going[p] < 30) then
+			travel({ p }, a)
 		end
-	elseif what == "Pick" then -- another legend, only between matches and only if you have beaten the one before
-		local l = type(a) == "string" and Cfg.Legends[a]
-		if l and not sim and a ~= Cfg.Legend and (not l.Need or get(p, "W_" .. l.Need) > 0) then
-			choose(a)
+	elseif what == "Start" then -- everyone on this pad goes now
+		local q = pads[get(p, "Gate") or ""]
+		if q then
+			q.go = true
+		end
+	elseif what == "Vote" then
+		if vote and vote.list and type(a) == "string" and table.find(vote.list, a) then
+			p:SetAttribute("Vote", a)
 		end
 	elseif what == "Home" then
-		if sim and sim.phase == "Result" then
-			endMatch()
+		if Cfg.Map ~= "Lobby" then
+			travel({ p }, "Lobby")
 		end
 	elseif what == "Skip" then -- goes on when everyone has skipped
 		skipped[p] = true
@@ -343,26 +523,40 @@ local function join(p: Player)
 	set(p, "Saves", visit ~= nil)
 	visits[p] = visit
 	p.AttributeChanged:Connect(function(k)
-		if k ~= "Coins" and visits[p] then
+		if k ~= "Coins" and k ~= "Vote" and k ~= "Gate" and visits[p] then
 			dirty[p] = true
 		end
 	end)
-	if sim and sim.phase ~= "Result" then
+	if AWAY and vote and not vote.list then -- the first of the party is here: this is the map they picked
+		local data = p:GetJoinData().TeleportData :: any
+		local map = type(data) == "table" and Cfg.Maps[data.Map] and data.Map or Cfg.MapOrder[1]
+		party = type(data) == "table" and tonumber(data.N) or 1
+		choose(Cfg.LegendOrder[1], map)
+		ask()
+	elseif vote and vote.list then -- a friend can bring more to choose from
+		for i, n in Cfg.LegendOrder do
+			if not table.find(vote.list, n) and may(p, Cfg.Legends[n]) then
+				table.insert(vote.list, n)
+			end
+		end
+		set(State, "Options", table.concat(vote.list, ","))
+	elseif sim and sim.phase ~= "Result" then
 		sim:join(p.UserId, loadout(p))
 	end
 end
 Players.PlayerAdded:Connect(join)
 Players.PlayerRemoving:Connect(function(p)
 	task.spawn(flush, p, true)
-	calls[p] = nil
+	calls[p], going[p] = nil, nil
 	if sim then
 		sim:leave(p.UserId)
 	end
-	if #Players:GetPlayers() <= 1 then
+	if #Players:GetPlayers() <= 1 and Cfg.Map ~= "Lobby" then
 		endMatch()
 	end
 end)
-choose(Cfg.LegendOrder[1])
+vote = if AWAY then {} else nil -- on a map, but nobody is here yet
+choose(Cfg.LegendOrder[1], if AWAY then Cfg.MapOrder[1] else "Lobby")
 endMatch()
 for _, p in Players:GetPlayers() do
 	task.spawn(join, p)

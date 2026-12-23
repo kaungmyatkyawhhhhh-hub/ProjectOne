@@ -7,8 +7,9 @@ local GATE, HERO = V3(82, -1.2, -40), V3(56, -1.2, -40)
 local Scene = { Length = 8.2, NameAt = 6.15, Gate = GATE, Hero = HERO, Hit = "rbxassetid://107273903622125" }
 local STEPS = { 3.05, 3.5, 3.95 } -- it turns in three stomps
 function Scene.build(c: any): (any, any)
-	local S, k, mix, small, new, shake, stage, gui, was, cam = c.S, c.k, c.mix, c.small, c.new, c.shake, c.stage, c.gui, c.was, c.cam
+	local S, k, mix, small, there, new, shake, stage, gui, light, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.stage, c.gui, c.light, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
+	Lighting.ExposureCompensation, Lighting.Ambient, Lighting.OutdoorAmbient = light.ExposureCompensation, light.Ambient, light.OutdoorAmbient
 	local hut = Hut.make(S)
 	hut.model.Parent = stage
 	-- snow heaped round the sleeping house
@@ -20,9 +21,9 @@ function Scene.build(c: any): (any, any)
 		p.Parent = stage
 		heaps[i] = { p = p, at = GATE + V3(math.cos(a) * 6.4, 0.2, math.sin(a) * 6.4), yaw = -a + 1.57 }
 	end
-	local snowAt = new("Attachment", { WorldPosition = GATE * S }, workspace.Terrain)
+	local snowAt = new("Attachment", { WorldPosition = there(GATE) }, workspace.Terrain)
 	local snow = new("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(244, 249, 255)), Size = NumberSequence.new(2.2 * S, 7 * S), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }), Speed = NumberRange.new(9 * S, 20 * S), SpreadAngle = Vector2.new(180, 25), Drag = 3, Lifetime = NumberRange.new(0.6, 1.3), Rate = 0, LightInfluence = 0.8 }, snowAt)
-	local lampAt = new("Attachment", { WorldPosition = GATE * S }, workspace.Terrain) -- light out of the open door
+	local lampAt = new("Attachment", { WorldPosition = there(GATE) }, workspace.Terrain) -- light out of the open door
 	local lamp = new("SpotLight", { Color = rgb(255, 186, 96), Range = 46 * S, Angle = 90, Face = Enum.NormalId.Front, Brightness = 0, Shadows = false }, lampAt)
 	local faceAt = new("Attachment", {}, workspace.Terrain)
 	local faceLight = new("SpotLight", { Color = rgb(255, 214, 160), Range = 22 * S, Angle = 60, Face = Enum.NormalId.Front, Brightness = 0, Shadows = false }, faceAt)
@@ -31,7 +32,7 @@ function Scene.build(c: any): (any, any)
 	end
 	local function poof(x: number, n: number, y: number?): () -> ()
 		return function()
-			snowAt.WorldPosition = (GATE + V3(x, y or 0.6, 0)) * S
+			snowAt.WorldPosition = there(GATE + V3(x, y or 0.6, 0))
 			snow:Emit(n)
 		end
 	end
@@ -93,7 +94,7 @@ function Scene.build(c: any): (any, any)
 		local dim = k(t, 0.2, 1.3)
 		grade.Brightness, grade.Contrast, grade.Saturation = -0.05 * dim, 0.14 * dim, -0.06 * dim + 0.12 * open
 		grade.TintColor = rgb(255, 255, 255):Lerp(rgb(186, 204, 250), dim * (1 - 0.35 * open))
-		Lighting.Brightness = mix(was.Brightness, 1.1, dim)
+		Lighting.Brightness = mix(light.Brightness, 1.1, dim)
 		-- camera
 		local cf, fov, sharp = c.keep.cf, 60, 0
 		if t < 1.5 then -- 1. behind you: a house at the end of the road

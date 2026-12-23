@@ -49,7 +49,7 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
 - **Baked shadows on El Silbón, 22 Dec (owner: "Yes, try it").** Place version 83, not published. Picture: `art/silbon_shadows.jpg`.
   - `art/silbon.py` works out per corner how closed in it is (72 short rays) and darkens the corner colours. No texture. Off unless asked: `GAME=silbon AO=1.35 REACH=1.4 blender -b -P silbon.py -- <outdir>`. New model `art/glb/silbon_ao.glb` (asset 100331009127605), about 16.6k triangles, before 15.5k. Same parts, same joints.
   - **Result: a small gain close up** (hat rings, chin, scarf, hand on the sack), **almost nothing from the game camera.**
-  - **The bigger find: `RenderFidelity` Automatic was cutting him down at game distance** (Edit view, top quality): no feet, feather, belt or stitches, a square hat brim. His nine parts are now Precise. The five small units and Baba Yaga look the same either way, so they stay Automatic. The map was not compared.
+  - **The bigger find: `RenderFidelity` Automatic was cutting him down at game distance** (Edit view, top quality): no feet, feather, belt or stitches, a square hat brim. His nine parts are now Precise. The five small units and Baba Yaga look the same either way, so they stay Automatic (wrong, see 23 Dec). The map was not compared.
   - 16 of him at full detail: 313k triangles, 40 frames a second in Studio, 38 with none of him. Not tested on a phone.
   - Fixed on the way: a boss killed before the entrance ended gave an error every frame and froze the win screen (`World`, seen when the test held the entrance).
   - Checked: 2 won matches at 40/40, walk, whistle, unit, entrance looked at moving, the second match with no errors or warnings.
@@ -104,3 +104,12 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
 - **Lobby: paused,** sheets and build list in `art/lobby/`. Waits for the map plan.
 - **Maps and bosses:** study and plan in `Roblox Playbook/Research notes/2026-12-23 Map and boss study - TDS and TTD/00 Read first.md`. Not approved yet, nothing changed.
 - To do: more legends and maps.
+- **Maps, gamemodes, a real lobby and new menus, 23 Dec (owner: "pick map in lobby", "once theyre in the map ( other place ), they can choose gamemode", "we need to restyle all our entire GUI's").** Place version 120, not published. Pictures: `art/lobby_play.jpg`, `art/gui_phone.jpg`.
+  - **Maps and legends are separate now.** Two maps (The Plains, Snow Forest); the legend is the gamemode: El Silbón EASY, Baba Yaga NORMAL. A shorter road pays more.
+  - **The way of a match:** walk through a gate in the hall (up to 4 friends, countdown) or press PLAY, travel to the map on its own server, choose the gamemode there, fight, LOBBY or PLAY AGAIN. In Studio the travel happens inside one server; **the real teleport can only be tested once the game is published.**
+  - **The hall** (`art/lobby/lobby.py`, put together by `lobby_view.py`, placed by `place_hall.py`): one gate per map in the look of that map, a golden gate for Hard (SOON), the legends as statues, **your team on a stage** and the chest on a podium; both can be tapped.
+  - **All menus in one solid plate style**, our own rendered icons and figures.
+  - **Found by looking close:** `RenderFidelity` Automatic cut down the small units too (Gallo had no legs, Abuela no face). An earlier note here said they look the same either way: wrong. All 74 character pieces are Precise now, `lobby_check` watches it.
+  - On phones Roblox turned the camera away after travelling (its touch camera follows the way you moved). Touch camera is set to Classic in StarterPlayer.
+  - Tests live in the place too (`ServerStorage.LTD_Tests`): lobby, split, home, fight, hard, fx. All pass.
+  - Checked in Studio: PC and Galaxy A06 size, first visit, lose, win, chest, every page. Not checked: a real phone, two real players, the real teleport, sound by ear.

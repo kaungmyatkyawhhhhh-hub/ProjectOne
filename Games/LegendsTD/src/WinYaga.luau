@@ -8,8 +8,9 @@ local HOME, HERO, ROOF = V3(76, -1.2, -40), V3(59, -1.2, -40), V3(0, 22.8, -1.5)
 local Win = { Length = 10.8, NameAt = 7.75, Gate = HOME, Hero = HERO }
 local JUMP, LAND, RISE, RUN, BANG, BEAT = 3.9, 4.9, 5.4, 6.2, 7.6, 0.4
 function Win.build(c: any): (any, any)
-	local S, k, mix, small, new, shake, calm, stage, gui, was, cam = c.S, c.k, c.mix, c.small, c.new, c.shake, c.calm, c.stage, c.gui, c.was, c.cam
+	local S, k, mix, small, there, new, shake, calm, stage, gui, light, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.calm, c.stage, c.gui, c.light, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
+	Lighting.ExposureCompensation, Lighting.Ambient, Lighting.OutdoorAmbient = light.ExposureCompensation, light.Ambient, light.OutdoorAmbient
 	local hut = Hut.make(S)
 	hut.model.Parent = stage
 	local at = new("Attachment", {}, workspace.Terrain)
@@ -25,7 +26,7 @@ function Win.build(c: any): (any, any)
 	local where = HOME -- the hut now
 	local function puff(what: any, n: number, off: Vector3): () -> ()
 		return function()
-			at.WorldPosition = (where + off) * S
+			at.WorldPosition = there(where + off)
 			what:Emit(n)
 		end
 	end
@@ -83,7 +84,7 @@ function Win.build(c: any): (any, any)
 			c.stand(small(CFrame.lookAt(HERO - V3(0, 0.6 * k(t, JUMP - 0.2, JUMP - 0.05), 0), HOME)))
 		elseif t < LAND then
 			local a = (t - JUMP) / (LAND - JUMP)
-			c.stand(CF((HERO * S):Lerp(ridge.Position, a) + V3(0, 11 * S * 4 * a * (1 - a), 0)) * CFrame.Angles(0, -math.pi / 2 + math.pi * (if calm then a else 3 * a), 0) * CF(0, 2.7 * S, 0) * CFrame.Angles(if calm then 0 else -2 * math.pi * k(a, 0.15, 0.85), 0, 0) * CF(0, -2.7 * S, 0))
+			c.stand(CF(there(HERO):Lerp(ridge.Position, a) + V3(0, 11 * S * 4 * a * (1 - a), 0)) * c.to.Rotation * CFrame.Angles(0, -math.pi / 2 + math.pi * (if calm then a else 3 * a), 0) * CF(0, 2.7 * S, 0) * CFrame.Angles(if calm then 0 else -2 * math.pi * k(a, 0.15, 0.85), 0, 0) * CF(0, -2.7 * S, 0))
 		else
 			c.stand(ridge * CF(0, 0.3 * bounce * S * (if last then 3 else 0), 0))
 		end
@@ -96,7 +97,7 @@ function Win.build(c: any): (any, any)
 		lamp.Brightness = 0.5 + 1.2 * lit
 		youAt.WorldCFrame = small(CFrame.lookAt(where + V3(-16, 25, 12), where + V3(-1, 23.5 + (p.lift or 0), 0)))
 		you.Brightness = if t >= LAND then 3 else 0
-		Lighting.Brightness = mix(1.2, was.Brightness, g)
+		Lighting.Brightness = mix(1.2, light.Brightness, g)
 		grade.Brightness, grade.Contrast, grade.Saturation = mix(-0.03, 0.02, g), 0.12, mix(-0.1, 0.18, g)
 		grade.TintColor = rgb(190, 206, 250):Lerp(rgb(255, 250, 238), g)
 		-- camera

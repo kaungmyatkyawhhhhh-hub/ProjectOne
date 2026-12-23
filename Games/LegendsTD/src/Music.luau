@@ -27,14 +27,14 @@ end
 local function want(): (string?, number)
 	local p = State:GetAttribute("Phase")
 	local boss = State:GetAttribute("Boss") or -1
-	if p == "Ready" or p == "Count" then
+	if p == "Ready" or p == "Vote" or p == "Count" then
 		fought = false
 	elseif boss >= 0 then
 		fought = true
 	end
 	if me:GetAttribute("Gold") == nil or me:GetAttribute("NoMusic") or Boss.Playing or p == "Result" then
 		return nil, 0 -- quiet for his entrance and for the win or lose tune
-	elseif p == "Ready" or p == "Count" then
+	elseif p == "Ready" or p == "Vote" or p == "Count" then
 		return "home", Music.Volume.home
 	elseif boss >= 0 then
 		return "boss", Music.Volume.boss

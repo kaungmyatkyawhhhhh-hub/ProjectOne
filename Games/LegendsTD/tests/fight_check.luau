@@ -156,4 +156,5 @@ do
 	end
 	check("he lands on the road everywhere", bad == 0, `{bad} of {n} spots are off the road`)
 end
+L:Destroy() -- also keeps the copy alive until here
 return table.concat(out, "\n")

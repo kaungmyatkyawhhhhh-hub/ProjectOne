@@ -6,23 +6,7 @@ local out = {}
 local function check(name, ok, why)
 	table.insert(out, `{if ok then "PASS" else "FAIL"}  {name}  ({why})`)
 end
--- 1: every legend has a place at home, on free ground, on every map
-local spots = C.HomeSpots or {}
-for _, map in C.LegendOrder do
-	C.use(map)
-	local bad = {}
-	for i, name in C.LegendOrder do
-		local s = spots[i]
-		local ok, why = false, "no spot"
-		if s then
-			ok, why = C.canPlace(C.Spawn * Vector3.new(1, 0, 1) + s, { C.Spawn })
-		end
-		if not ok then
-			table.insert(bad, `{name}: {why}`)
-		end
-	end
-	check(`{map}'s map has room for all legends`, #bad == 0, if #bad == 0 then "free ground" else table.concat(bad, ", "))
-end
+-- 1: the places of the statues are checked in lobby_check
 -- 2: they are as tall as you or taller, but not giants
 for name, m in { Silbon = Rig, Yaga = Hut } do
 	local h = Art.Home and Art.Home[name] and Art.Home[name].Size * m.High or 0

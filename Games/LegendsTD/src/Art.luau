@@ -35,10 +35,24 @@ Art.Home = {
 	Silbon = { Size = 0.57, Stone = 1.3, Whistle = true },
 	Yaga = { Size = 0.46, Stone = 1.65, Say = "cluck" },
 } :: any
+Art.Maps = { Plains = "rbxassetid://105092638712734", Forest = "rbxassetid://113151129145613", Lobby = "rbxassetid://93868531039854" } :: any -- photos of our own maps (art/maps)
 Art.Stars = "rbxassetid://126214968431104" -- left = won, right = empty (art/stars.py)
 Art.Levels = { rgb(236, 226, 205), rgb(94, 220, 120), rgb(80, 170, 255), rgb(255, 196, 60) }
+Art.Cards = { Silbon = "rbxassetid://91529562278270", Yaga = "rbxassetid://80642308737495" } :: any -- big portraits for the gamemode cards (art/cards)
+Art.Bodies = "rbxassetid://73892654955123" -- whole figures, all stand on the lower edge (art/bodies.py)
+function Art.body(img: any, name: string)
+	local i = table.find({ "Llanero", "Abuela", "Capybara", "Gallo", "Chupacabra", "Silbon", "Yaga" }, name) :: number - 1
+	img.Image, img.ImageRectSize, img.ImageRectOffset = Art.Bodies, Vector2.new(333, 333), Vector2.new(i % 3 * 341 + 4, i // 3 * 341 + 4)
+end
+Art.Atlas2 = "rbxassetid://113662136314760" -- signs for the menus (art/ui_icons.py)
+Art.Signs = { Sword = 0, Bolt = 1, Target = 2, Lock = 3, Check = 4, Clock = 5, Exit = 6, Shield = 7 } :: any
 function Art.icon(img: any, name: string)
 	local i = Art.Icons[name]
+	if not i then
+		i = Art.Signs[name]
+		img.Image, img.ImageRectSize, img.ImageRectOffset = Art.Atlas2, Vector2.new(252, 252), Vector2.new(i % 4 * 256 + 2, i // 4 * 256 + 2)
+		return
+	end
 	img.Image, img.ImageRectSize, img.ImageRectOffset = Art.Atlas, Vector2.new(244, 244), Vector2.new(i % 4 * 256 + 6, i // 4 * 256 + 6)
 end
 local Second = { honk = { 0, 0.37 }, cluck = { 0.47, 1.31 }, stomp = { 1.41, 2.03 }, jump = { 2.13, 2.65 }, door = { 2.75, 3.06 }, snow = { 3.16, 3.47 }, rise = { 3.57, 5.19 } } :: any

@@ -190,8 +190,8 @@ def pic(n,pre,at,size,eye=(-9,-20,6)):
     if os.environ.get("ONLY","") not in n: return
     for o in bpy.data.objects:
         if o.type=="MESH": o.hide_render=not o.name.startswith(pre)
-    cam.data.ortho_scale=size; cam.location=V(at)+V(eye); cam.rotation_euler=(-V(eye)).to_track_quat("-Z","Y").to_euler(); sc.render.filepath=os.path.join(out,n+".png"); bpy.ops.render.render(write_still=True)
-if "SILBON" in os.environ: pic("face_Silbon",("",),(0,-1.4,15.3),5.6,(-7,-20,-7.5)); sys.exit()
+    cam.data.ortho_scale=size*float(os.environ.get("ZOOM","1")); cam.location=V(at)+V(eye); cam.rotation_euler=(-V(eye)).to_track_quat("-Z","Y").to_euler(); sc.render.filepath=os.path.join(out,n+".png"); bpy.ops.render.render(write_still=True)
+if "SILBON" in os.environ: pic("face_Silbon",("",),(0,-1.4,15.3),5.6,(-7,-20,-7.5)); pic("full_Silbon",("",),(0,-.4,8.9),19,(-9,-20,2)); sys.exit()
 for n,at,s in(("Llanero",(0,0,3.05),6.7),("Abuela",(0,0,3.1),6.7),("Capybara",(0,-.4,2.1),5.6),("Gallo",(0,.5,2.8),6.4),("Chupacabra",(0,.2,2.95),7),("Sack",(0,0,2),5),("Hat",(0,0,1.7),5),("Big",(0,0,3.1),8),("Chest",(0,0,1.6),5.4)): pic("full_"+n,(n+"_",),at,s)
 for n,at,s in(("Llanero",(0,0,4.5),3.9),("Abuela",(0,0,4.5),3.9),("Capybara",(0,-1.2,2.9),4.1),("Gallo",(0,-.3,4.0),3.9),("Chupacabra",(0,-.7,4.0),4.2)): pic("face_"+n,(n+"_",),at,s)
 for n,at,s in(("Coin",(0,0,0),2.3),("Gold",(0,0,.55),3.3),("Heart",(0,0,.05),2.5),("Note",(0,0,.05),2.7),("Mute",(0,0,.05),2.7)): pic("icon_"+n,("Icon_"+n,),at,s,(-5,-20,4))

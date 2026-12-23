@@ -311,6 +311,11 @@ task.spawn(function() -- the pictures are there before the first shot
 		i.Image = id
 		table.insert(list, i)
 	end
+	for _, id in { Art.Bodies, Art.Atlas2, Art.Cards.Silbon, Art.Cards.Yaga, Art.Maps.Plains, Art.Maps.Forest, Art.Maps.Lobby } do
+		local i = Instance.new("ImageLabel")
+		i.Image = id
+		table.insert(list, i)
+	end
 	game:GetService("ContentProvider"):PreloadAsync(list)
 end)
 return FX

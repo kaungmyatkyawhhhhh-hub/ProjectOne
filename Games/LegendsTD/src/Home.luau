@@ -1,5 +1,5 @@
 --!strict
--- Home: between matches the legends stand beside you. Yours are alive, the others are dark statues. Only on this player's screen.
+-- Home: the lobby. The legends stand there: yours are alive, the others are dark statues. And the signs over the map pads. Only on this player's screen.
 local LTD = script.Parent
 local Cfg, Art, Boss, World = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any
 local State, me = LTD:WaitForChild("State"), game:GetService("Players").LocalPlayer
@@ -9,12 +9,13 @@ local Home = { figures = {} :: any }
 local root = Instance.new("Folder")
 root.Name = "LTD_Home"
 root.Parent = workspace
+local here = false
 local function owned(name: string): boolean
 	return (me:GetAttribute("U_" .. name) or 0) > 0
 end
 local function label(f: any)
 	local g = Instance.new("BillboardGui")
-	g.Size, g.LightInfluence, g.AlwaysOnTop, g.MaxDistance, g.Enabled = UDim2.fromScale(7.4, 2), 0, false, 70, false
+	g.Size, g.LightInfluence, g.AlwaysOnTop, g.MaxDistance, g.Enabled = UDim2.fromScale(15, 2.6), 0, false, 90, false
 	local font = "rbxasset://fonts/families/Montserrat.json"
 	for i, q in { { Cfg.Legends[f.name].Title, 0.56, Enum.FontWeight.Heavy, rgb(255, 255, 255) }, { "", 0.4, Enum.FontWeight.Bold, rgb(255, 206, 110) } } do
 		local l = Instance.new("TextLabel")
@@ -47,12 +48,11 @@ for i, name in Cfg.LegendOrder do
 	Home.figures[i] = f
 end
 local function place(f: any)
-	local mid = V3(Cfg.Spawn.X, 0, Cfg.Spawn.Z)
-	local p = mid + Cfg.HomeSpots[f.i]
-	f.at = CFrame.lookAt(p, mid + V3(0, 0, 22)) -- they face the camera
+	local p = Cfg.Lobby.Spots[f.i]
+	f.at = CFrame.lookAt(p, V3(0, p.Y, 12)) -- they look at you when you come in
 	f.stone.CFrame, f.rim.CFrame = CF(p + V3(0, 0.25, 0)), CF(p + V3(0, 0.45, 0))
-	f.label.StudsOffsetWorldSpace = V3(0, f.m.High * f.def.Size * 0.34, 3.2) -- in front of it
-	f.rim.Color = if f.name == Cfg.Legend then rgb(255, 190, 60) else rgb(150, 140, 170)
+	f.label.StudsOffsetWorldSpace = f.at.LookVector * 3.4 + V3(0, 1.6, 0) -- low, in front of the stone
+	f.rim.Color = if owned(f.name) then rgb(255, 190, 60) else rgb(150, 140, 170)
 	f.line.Text = Cfg.statueLine(f.name, function(k)
 		return me:GetAttribute(k)
 	end)
@@ -92,30 +92,174 @@ function Home.pick(at: Vector2): string?
 	end
 	return best
 end
-local here, map = false, ""
+-- a sign over every pad: how many are on it and when they leave. And one over your team and over the chest
+local signs = {} :: any
+for _, m in { "Team", "Chest", unpack(Cfg.MapOrder) } do
+	local at = Instance.new("Attachment")
+	at.Name, at.Parent = "Sign_" .. m, workspace.Terrain
+	local g = Instance.new("BillboardGui")
+	g.Name, g.Size, g.LightInfluence, g.MaxDistance, g.Enabled, g.Adornee = "Sign", UDim2.fromScale(11, 3.4), 0, 120, false, at
+	local lines = {}
+	for i, q in { { 0.5, Enum.FontWeight.Heavy, rgb(255, 255, 255) }, { 0.36, Enum.FontWeight.Bold, rgb(255, 214, 120) } } do
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency, l.Position, l.Size = 1, UDim2.fromScale(0, if i == 1 then 0 else 0.56), UDim2.fromScale(1, q[1])
+		l.TextScaled, l.FontFace, l.TextColor3, l.Text = true, Font.new("rbxasset://fonts/families/Montserrat.json", q[2]), q[3], ""
+		local s = Instance.new("UIStroke")
+		s.Color, s.Thickness, s.LineJoinMode, s.Parent = rgb(20, 14, 32), 2.4, Enum.LineJoinMode.Round, l
+		l.Parent, lines[i] = g, l
+	end
+	g.Parent = root
+	g.MaxDistance = if m == "Chest" then 34 else 120 -- from the start the CHEST button would cover it
+	signs[m] = { at = at, g = g, big = lines[1], small = lines[2] }
+end
+local on = ""
+local function pads()
+	local gate = me:GetAttribute("Gate") or ""
+	if gate ~= on then
+		on = gate
+		if gate ~= "" then
+			World.ring(Cfg.Lobby.Gates[gate] + V3(0, 0.6, 0), 1, 6, 0.45, rgb(255, 226, 130), 0)
+			Art.sound("pop", 0.5, 1.2)
+		end
+	end
+	for _, m in Cfg.MapOrder do
+		local q = signs[m]
+		local map, n, left = Cfg.Maps[m], State:GetAttribute("N_" .. m) or 0, State:GetAttribute("T_" .. m) or 0
+		local open = Cfg.open(map, function(k)
+			return me:GetAttribute(k)
+		end)
+		q.at.WorldPosition, q.g.Enabled = Cfg.Lobby.Gates[m] + V3(0, 8.4, 0), here and gate ~= m
+		q.big.Text = if open then `{n}/{Cfg.PadMax} {if n > 0 then `GO IN {left}` else "PLAYERS"}` else "LOCKED"
+		q.small.Text = if open then map.Line else `Beat {Cfg.Units[map.Need].Name} first`
+		q.big.TextColor3 = if n > 0 then rgb(130, 255, 140) elseif open then rgb(255, 255, 255) else rgb(255, 130, 120)
+	end
+end
+-- YOUR TEAM on the stage and the chest on the podium. They look at you, tap them to open their page
+local crew, box, stale, time = {} :: any, nil :: any, true, 0
+me.AttributeChanged:Connect(function(k: string)
+	stale = stale or k:sub(1, 2) == "E_"
+end)
+local function crewGone()
+	for _, q in crew do
+		if q.rig then
+			q.rig.model:Destroy()
+		else
+			for _, p in q.b.parts do
+				p.p:Destroy()
+			end
+		end
+	end
+	table.clear(crew)
+end
+local function crewNew()
+	crewGone()
+	stale = false
+	local names = {}
+	for _, k in Cfg.UnitOrder do
+		if me:GetAttribute("E_" .. k) then
+			table.insert(names, k)
+		end
+	end
+	for i, k in names do
+		local def, a = Art.Units[k], rad((i - (#names + 1) / 2) * 11.6)
+		local mid, spot = Cfg.Lobby.Stage5 * V3(0, 0, 25), Cfg.Lobby.Stage5 * V3(math.sin(a) * 23.4, 0, 25 - math.cos(a) * 23.4)
+		local size = math.min(def.Size * 1.45, 7.6 / def.High)
+		local q = { name = k, at = CFrame.lookAt(spot, V3(mid.X, spot.Y, mid.Z)), tall = def.High * size, clock = i * 1.3, look = 0 } :: any
+		if def.Rig then
+			q.m = World.Rigs[def.Rig]
+			q.rig = q.m.make(size)
+			q.rig.model.Parent = root
+		else
+			q.b = World.body(k, def, size)
+		end
+		crew[i] = q
+	end
+end
+local function company(dt: number, eye: Vector3)
+	time += dt
+	if stale then
+		crewNew()
+	end
+	local still = game:GetService("GuiService").ReducedMotionEnabled
+	for _, q in crew do
+		q.clock += dt
+		local p = q.at:PointToObjectSpace(eye)
+		local a = math.deg(math.atan2(-p.X, -p.Z))
+		q.look += ((if math.abs(a) > 110 then 0 else math.clamp(a, -48, 48)) - q.look) * math.min(1, dt * 4)
+		if q.rig then
+			q.m.home(q.rig, q.at, q.clock, q.look, nil)
+		else
+			local s = if still then 0 else math.sin(q.clock * 2.1)
+			World.pose(q.b, q.at * CF(0, 0.05 + 0.05 * s, 0) * CFrame.Angles(0, rad(q.look * 0.3), 0), { Head = CFrame.Angles(0, rad(q.look * 0.7), 0), Glow = CFrame.Angles(0, rad(q.look * 0.7), 0), ArmL = CFrame.Angles(0, 0, rad(-3 - 3 * s)), ArmR = CFrame.Angles(0, 0, rad(3 + 3 * s)) })
+		end
+	end
+	box = box or World.body("Chest", { Joints = {} }, 1.3)
+	local gold = me:GetAttribute("Gold") or 0
+	local t = if gold >= Cfg.CrateCost and not still then time % 2.6 else 9 -- it hops when you can open it
+	local up = if t < 0.4 then math.sin(t / 0.4 * math.pi) else 0
+	World.pose(box, Cfg.Lobby.Chest * CF(0, up * 0.7, 0) * CFrame.Angles(0, 0, rad(up * 5 * (if time % 5.2 < 2.6 then 1 else -1))), {}, if t >= 0.4 and t < 0.6 then 1 - (t - 0.4) / 0.2 else 0)
+	local a, b = signs.Team, signs.Chest
+	a.at.WorldPosition, b.at.WorldPosition = Cfg.Lobby.Stage5 * V3(0, 9.8, 0), Cfg.Lobby.Chest.Position + V3(0, 7.2, 0)
+	a.big.Text, a.small.Text, b.big.Text = "YOUR TEAM", "Tap to change it", "CHEST"
+	b.small.Text = if gold >= Cfg.CrateCost then `You can open {gold // Cfg.CrateCost}!` else `{Cfg.CrateCost} gold`
+	b.big.TextColor3 = if gold >= Cfg.CrateCost then rgb(255, 220, 90) else rgb(255, 255, 255)
+end
+local function companyGone()
+	crewGone()
+	stale = true
+	if box then
+		for _, p in box.parts do
+			p.p:Destroy()
+		end
+		box = nil
+	end
+end
+local pickLegend = Home.pick
+function Home.pick(at: Vector2): string?
+	local name = pickLegend(at)
+	if name or not box then
+		return name
+	end
+	local cam = workspace.CurrentCamera
+	local function hits(mid: Vector3, wide: number, tall: number): boolean
+		local p, on = cam:WorldToViewportPoint(mid)
+		local stud = cam.ViewportSize.Y / (2 * p.Z * math.tan(rad(cam.FieldOfView / 2)))
+		return on and math.abs(p.X - at.X) < stud * wide / 2 and math.abs(p.Y - at.Y) < stud * tall / 2
+	end
+	if hits(Cfg.Lobby.Chest.Position + V3(0, 2.4, 0), 6, 6) then
+		return "Chest"
+	end
+	for _, q in crew do
+		if hits(q.at.Position + V3(0, q.tall / 2, 0), 3.6, q.tall) then
+			return "Team"
+		end
+	end
+	return nil
+end
 function Home.step(dt: number)
-	local want = State:GetAttribute("Phase") == "Ready" and me:GetAttribute("Gold") ~= nil and not Boss.Playing
-	if want ~= here or (want and map ~= Cfg.Legend) then
-		local moved = here and want -- another map: they are just there when the curtain opens
+	local want = State:GetAttribute("Phase") == "Ready" and Cfg.Map == "Lobby" and me:GetAttribute("Gold") ~= nil and not Boss.Playing
+	if want ~= here then
 		for _, f in Home.figures do
 			if want then
 				place(f)
-				f.born = if moved then 1 else 0
-				f.wake = if moved then 1.3 else 0.8 -- not before the curtain is open
+				f.born, f.wake = 1, 1.6 -- they are just there when the picture opens
 			else
 				away(f)
 			end
 		end
+		here = want
 		if not want then
-			Art.sound("poof", 0.4, 0.8)
+			companyGone()
 		end
-		here, map = want, Cfg.Legend
-		World.stage(if want then Cfg.Spawn else nil)
 	end
+	pads()
+	local own = here and me:GetAttribute("Played") ~= false
+	signs.Team.g.Enabled, signs.Chest.g.Enabled = own, own
 	if not here then
 		return
 	end
 	local eye = workspace.CurrentCamera.CFrame.Position
+	company(dt, eye)
 	for _, f in Home.figures do
 		f.born += dt
 		f.wake -= dt
@@ -165,7 +309,7 @@ function Home.step(dt: number)
 				f.act = nil
 			end
 		end
-		f.label.Enabled = f.life == 0 and f.name ~= Cfg.Legend and me:GetAttribute("Played") ~= false
+		f.label.Enabled = me:GetAttribute("Played") ~= false
 		f.m.home(f.rig, f.at * CF(0, 0.6 + 1.8 * math.max(0, 1 - f.born / 0.25) ^ 2, 0), f.clock, f.look, f.act)
 	end
 end

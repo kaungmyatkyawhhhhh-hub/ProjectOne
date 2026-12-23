@@ -1,0 +1,603 @@
+{
+ "what": "Hall of Legends, every placed piece. Roblox studs, y up, north -z, start +z. turn = degrees round y, 0 = front looks at +z: CFrame.new(x,y,z)*CFrame.Angles(0,math.rad(turn),0). Origin of a piece = its 0 in the glb.",
+ "start": {
+  "x": 0,
+  "z": 30,
+  "look": "north"
+ },
+ "pieces": [
+  {
+   "piece": "Floor",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "piece": "Dais",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "piece": "Roof_Planks",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "piece": "Roof_Beams",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "piece": "Roof_Glow",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "piece": "Wall",
+   "x": 0.0,
+   "y": 0,
+   "z": -47.0,
+   "turn": 0,
+   "bay": 0
+  },
+  {
+   "piece": "Column",
+   "x": 12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": -15
+  },
+  {
+   "piece": "Lantern",
+   "x": 12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": -15
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": -15
+  },
+  {
+   "piece": "Wall",
+   "x": 23.5,
+   "y": 0,
+   "z": -40.703,
+   "turn": -30,
+   "bay": 30
+  },
+  {
+   "piece": "Column",
+   "x": 33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": -45
+  },
+  {
+   "piece": "Lantern",
+   "x": 33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": -45
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": -45
+  },
+  {
+   "piece": "WallGate",
+   "x": 40.703,
+   "y": 0,
+   "z": -23.5,
+   "turn": -60,
+   "bay": 60
+  },
+  {
+   "piece": "Column",
+   "x": 45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": -75
+  },
+  {
+   "piece": "Lantern",
+   "x": 45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": -75
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": -75
+  },
+  {
+   "piece": "Wall",
+   "x": 47.0,
+   "y": 0,
+   "z": -0.0,
+   "turn": -90,
+   "bay": 90
+  },
+  {
+   "piece": "Column",
+   "x": 45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": -105
+  },
+  {
+   "piece": "Lantern",
+   "x": 45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": -105
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": -105
+  },
+  {
+   "piece": "Wall",
+   "x": 40.703,
+   "y": 0,
+   "z": 23.5,
+   "turn": -120,
+   "bay": 120
+  },
+  {
+   "piece": "Column",
+   "x": 33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": -135
+  },
+  {
+   "piece": "Lantern",
+   "x": 33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": -135
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": -135
+  },
+  {
+   "piece": "Wall",
+   "x": 23.5,
+   "y": 0,
+   "z": 40.703,
+   "turn": -150,
+   "bay": 150
+  },
+  {
+   "piece": "Column",
+   "x": 12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -165
+  },
+  {
+   "piece": "Lantern",
+   "x": 12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -165
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": 12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -165
+  },
+  {
+   "piece": "Wall",
+   "x": 0.0,
+   "y": 0,
+   "z": 47.0,
+   "turn": -180,
+   "bay": 180
+  },
+  {
+   "piece": "Column",
+   "x": -12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -195
+  },
+  {
+   "piece": "Lantern",
+   "x": -12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -195
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -12.268,
+   "y": 0,
+   "z": 45.785,
+   "turn": -195
+  },
+  {
+   "piece": "Wall",
+   "x": -23.5,
+   "y": 0,
+   "z": 40.703,
+   "turn": 150,
+   "bay": -150
+  },
+  {
+   "piece": "Column",
+   "x": -33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": 135
+  },
+  {
+   "piece": "Lantern",
+   "x": -33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": 135
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -33.517,
+   "y": 0,
+   "z": 33.517,
+   "turn": 135
+  },
+  {
+   "piece": "Wall",
+   "x": -40.703,
+   "y": 0,
+   "z": 23.5,
+   "turn": 120,
+   "bay": -120
+  },
+  {
+   "piece": "Column",
+   "x": -45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": 105
+  },
+  {
+   "piece": "Lantern",
+   "x": -45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": 105
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -45.785,
+   "y": 0,
+   "z": 12.268,
+   "turn": 105
+  },
+  {
+   "piece": "Wall",
+   "x": -47.0,
+   "y": 0,
+   "z": -0.0,
+   "turn": 90,
+   "bay": -90
+  },
+  {
+   "piece": "Column",
+   "x": -45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": 75
+  },
+  {
+   "piece": "Lantern",
+   "x": -45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": 75
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -45.785,
+   "y": 0,
+   "z": -12.268,
+   "turn": 75
+  },
+  {
+   "piece": "WallGate",
+   "x": -40.703,
+   "y": 0,
+   "z": -23.5,
+   "turn": 60,
+   "bay": -60
+  },
+  {
+   "piece": "Column",
+   "x": -33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": 45
+  },
+  {
+   "piece": "Lantern",
+   "x": -33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": 45
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -33.517,
+   "y": 0,
+   "z": -33.517,
+   "turn": 45
+  },
+  {
+   "piece": "Wall",
+   "x": -23.5,
+   "y": 0,
+   "z": -40.703,
+   "turn": 30,
+   "bay": -30
+  },
+  {
+   "piece": "Column",
+   "x": -12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": 15
+  },
+  {
+   "piece": "Lantern",
+   "x": -12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": 15
+  },
+  {
+   "piece": "Lantern_Glow",
+   "x": -12.268,
+   "y": 0,
+   "z": -45.785,
+   "turn": 15
+  },
+  {
+   "piece": "Plains_Gate",
+   "x": -38.278,
+   "y": 0,
+   "z": -22.1,
+   "turn": 60
+  },
+  {
+   "piece": "Plains_Glow",
+   "x": -38.278,
+   "y": 0,
+   "z": -22.1,
+   "turn": 60
+  },
+  {
+   "piece": "Sky_Plains",
+   "x": -41.006,
+   "y": 0,
+   "z": -23.675,
+   "turn": 60
+  },
+  {
+   "piece": "WordPlains_Face",
+   "x": -35.767,
+   "y": 24.75,
+   "z": -20.65,
+   "turn": 60
+  },
+  {
+   "piece": "WordPlains_Back",
+   "x": -35.767,
+   "y": 24.75,
+   "z": -20.65,
+   "turn": 60
+  },
+  {
+   "piece": "Pad",
+   "x": -30.484,
+   "y": 0,
+   "z": -17.6,
+   "turn": 60
+  },
+  {
+   "piece": "Pad_Glow",
+   "x": -30.484,
+   "y": 0,
+   "z": -17.6,
+   "turn": 60
+  },
+  {
+   "piece": "Snow_Gate",
+   "x": 38.278,
+   "y": 0,
+   "z": -22.1,
+   "turn": -60
+  },
+  {
+   "piece": "Snow_Snow",
+   "x": 38.278,
+   "y": 0,
+   "z": -22.1,
+   "turn": -60
+  },
+  {
+   "piece": "Sky_Snow",
+   "x": 41.006,
+   "y": 0,
+   "z": -23.675,
+   "turn": -60
+  },
+  {
+   "piece": "WordSnow_Face",
+   "x": 34.901,
+   "y": 15.1,
+   "z": -20.15,
+   "turn": -60
+  },
+  {
+   "piece": "WordSnow_Back",
+   "x": 34.901,
+   "y": 15.1,
+   "z": -20.15,
+   "turn": -60
+  },
+  {
+   "piece": "Pad",
+   "x": 30.484,
+   "y": 0,
+   "z": -17.6,
+   "turn": -60
+  },
+  {
+   "piece": "Pad_Glow",
+   "x": 30.484,
+   "y": 0,
+   "z": -17.6,
+   "turn": -60
+  },
+  {
+   "piece": "Hard_Gate",
+   "x": 0.0,
+   "y": 0,
+   "z": -44.2,
+   "turn": 0
+  },
+  {
+   "piece": "Hard_Doors",
+   "x": 0.0,
+   "y": 0,
+   "z": -44.2,
+   "turn": 0
+  },
+  {
+   "piece": "WordSoon_Face",
+   "x": 0.0,
+   "y": 20.85,
+   "z": -42.3,
+   "turn": 0
+  },
+  {
+   "piece": "WordSoon_Back",
+   "x": 0.0,
+   "y": 20.85,
+   "z": -42.3,
+   "turn": 0
+  },
+  {
+   "piece": "Podium",
+   "x": -32.336,
+   "y": 0,
+   "z": 10.507,
+   "turn": 108
+  },
+  {
+   "piece": "Stage",
+   "x": 36.3,
+   "y": 0,
+   "z": 3.815,
+   "turn": -96
+  },
+  {
+   "piece": "BannerTeal",
+   "x": -23.5,
+   "y": 0,
+   "z": -40.703,
+   "turn": 30
+  },
+  {
+   "piece": "Banner",
+   "x": 23.5,
+   "y": 0,
+   "z": -40.703,
+   "turn": -30
+  },
+  {
+   "piece": "BannerTeal",
+   "x": 47.0,
+   "y": 0,
+   "z": -0.0,
+   "turn": -90
+  },
+  {
+   "piece": "Banner",
+   "x": 40.703,
+   "y": 0,
+   "z": 23.5,
+   "turn": -120
+  },
+  {
+   "piece": "BannerTeal",
+   "x": 23.5,
+   "y": 0,
+   "z": 40.703,
+   "turn": -150
+  },
+  {
+   "piece": "Banner",
+   "x": 0.0,
+   "y": 0,
+   "z": 47.0,
+   "turn": -180
+  },
+  {
+   "piece": "BannerTeal",
+   "x": -23.5,
+   "y": 0,
+   "z": 40.703,
+   "turn": 150
+  },
+  {
+   "piece": "Banner",
+   "x": -40.703,
+   "y": 0,
+   "z": 23.5,
+   "turn": 120
+  },
+  {
+   "piece": "BannerTeal",
+   "x": -47.0,
+   "y": 0,
+   "z": -0.0,
+   "turn": 90
+  },
+  {
+   "piece": "Ball",
+   "x": 13.0,
+   "y": 1.6,
+   "z": 22.517,
+   "turn": -150
+  }
+ ]
+}

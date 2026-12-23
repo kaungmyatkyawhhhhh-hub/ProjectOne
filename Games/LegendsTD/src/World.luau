@@ -54,6 +54,7 @@ local function pose(b: any, at: CFrame, turn: any, flat: number?) -- flat = how 
 		put(q.p, at * CF(q.j * sq) * (turn[q.n] or NONE) * CF(q.off * sq))
 	end
 end
+World.body, World.pose = body, pose
 local function tint(b: any, c: Color3, bright: boolean?)
 	if b.bright ~= bright then
 		b.bright = bright
@@ -117,9 +118,14 @@ local function enemy(kind: string): any
 			local g = Instance.new("BillboardGui")
 			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * (if def.Heavy then 1.9 else 1.35), 0), 0, 90, false
 			local back = Instance.new("Frame")
-			back.Size, back.BackgroundColor3, back.BorderSizePixel = UDim2.fromScale(1, 1), rgb(24, 18, 34), 0
+			back.Size, back.BackgroundColor3, back.BorderSizePixel = UDim2.fromScale(1, 1), rgb(12, 11, 20), 0
+			local round = Instance.new("UICorner")
+			round.CornerRadius, round.Parent = UDim.new(0.3, 0), back
 			local fill = Instance.new("Frame")
 			fill.Position, fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Name = UDim2.fromScale(0.03, 0.18), UDim2.fromScale(0.94, 0.64), rgb(255, 74, 74), 0, "Fill"
+			local lit, soft = Instance.new("UIGradient"), Instance.new("UICorner") -- lit at the top like every bar on the screen
+			lit.Rotation, lit.Color, lit.Parent = 90, ColorSequence.new(rgb(255, 255, 255), rgb(196, 150, 150)), fill
+			soft.CornerRadius, soft.Parent = UDim.new(0.3, 0), fill
 			fill.Parent, back.Parent, g.Parent = back, g, e.b.parts[1].p
 			e.bar, e.fill = g, fill
 		end
@@ -180,7 +186,7 @@ local function lie(e: any)
 	local start: number?, cue, landed = nil, 1, false
 	table.insert(fx, { t = 0, step = function(now: number)
 		local p = State:GetAttribute("Phase")
-		if Boss.Playing or p == "Ready" or p == "Count" or (not e.falling and now > 0.5) then -- not falling = he won
+		if Boss.Playing or p == "Ready" or p == "Vote" or p == "Count" or (not e.falling and now > 0.5) then -- not falling = he won
 			World.look(false)
 			e.m.lights(e, 1)
 			hide(e)
@@ -248,7 +254,8 @@ local function die(e: any)
 	table.insert(fx, { t = 0, step = function(t: number)
 		local dt, now = t - last, os.clock()
 		last = t
-		if State:GetAttribute("Phase") == "Ready" then
+		local p = State:GetAttribute("Phase")
+		if p == "Ready" or p == "Vote" then
 			dying -= 1
 			hide(e)
 			return false
@@ -610,7 +617,7 @@ UnitFolder.ChildRemoved:Connect(function(c)
 	local id = tonumber(c.Name) :: number
 	local u = World.units[id]
 	if u then
-		if State:GetAttribute("Phase") ~= "Ready" then
+		if State:GetAttribute("Phase") ~= "Ready" and State:GetAttribute("Phase") ~= "Vote" then
 			puff(u.pos + V3(0, 1, 0), rgb(226, 190, 130), 12, 1)
 		end
 		drop(u)

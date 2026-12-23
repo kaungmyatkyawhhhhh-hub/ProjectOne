@@ -13,7 +13,10 @@ for l in open(sys.argv[1],encoding="utf-8"):
             for n,p,k,s in re.findall(r'^\{"(\w+)", "([^"]+)", "(\w+)", \[==\[\n?(.*?)\]==\]\}',t,re.S|re.M): F[n]=s
         elif t.startswith("--LTDMAP"): F["map_"+t[2:9].strip()]=t
         elif t.startswith("--LTDSYNC"):
-            for n,a,b in re.findall(r'\{"(\w+)", \[==\[\n?(.*?)\]==\], \[==\[\n?(.*?)\]==\]\}',t,re.S):
+            # {"Name", [==[old]==], [==[new]==]} or {"Name", CUT, [==[from here]==], [==[up to here]==], [==[new]==]}
+            for n,cut,a,b in re.findall(r'\{"(\w+)", (?:CUT, \[==\[\n?(.*?)\]==\], )?\[==\[\n?(.*?)\]==\], (?:\[==\[\n?(.*?)\]==\]|"")\}',t,re.S):
+                if cut: i=F[n].index(cut); F[n]=F[n][:i]+b+F[n][F[n].index(a,i):]; continue
+                if not b and a not in F[n]: continue
                 assert F[n].count(a)==1,(n,a[:50]); F[n]=F[n].replace(a,b)
 for n,s in F.items(): open(os.path.join(S,n+".luau"),"w",encoding="utf-8",newline="\n").write(s)
 print({n:len(s.encode()) for n,s in F.items()})
