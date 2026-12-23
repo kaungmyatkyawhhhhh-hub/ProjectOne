@@ -20,6 +20,12 @@ Since v4812 the lifting screen is ON for real, so `TestLift` is not needed. Edit
 | R8 | First wear of a skin (body-limbs' fix) | no bare chest while the picture loads |
 | R9 | Player with many coloured plates: plate row scrolls (menus did not see it) | every plate can be reached, names whole |
 | R10 | iPhone with a wide notch, picker | the 5 lb plate and its name are whole |
+| R11 | Respawn, on FILM (server LoadCharacter), with and without a skin | no frame without clothes; body there |
+| R12 | First spawn after joining, on FILM from the tap on Play | clothes and body from the first visible frame |
+| R13 | A second player's body, if possible without a second Studio window (not allowed) | clothes on, no bare frame; otherwise say "not tested" |
+
+Passed on v4819 (24 Dec, 23:46 UTC): R1, R2, R6, R9, R10, and R8 for gold, jade, Inferno. Still open: R3, R4, R5, R7, R11 to R13, and the Alters window's own preview of gold and jade.
+Known, not counted: grey patch at the knees; the first skin takes 5 to 9 s to go on; the first skin of a session may hide the body up to 0.35 s.
 
 ## Before that: second check (35 min, after body-limbs)
 First 3 min: Edit gate, both switches off at the start. Both go on in Edit just before a Play and off right after it has started: `workspace.TestLift = true`, `ReplicatedStorage.DarkOutfit = true`.
