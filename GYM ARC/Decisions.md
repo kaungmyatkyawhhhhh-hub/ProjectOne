@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (v4812, saved, not published): lifting screen ON, plates shrink to fit (gui-modern)
+- **Decision:** Switch.Lift = true, on the coordinator's word. On a narrow shelf the plates sit closer and shrink (to 80% at most) so all you own plus the next goal fit; if they still don't, the row stops at a whole plate.
+- **Reason:** on iPhones with a wide notch the row scrolled a little to show the next goal and cut off the 5 lb plate and its name.
+- **Where:** `fillShelf` in `Shared/UI/LiftSoul`; `Config/GlowUI`. Patch: `Art/UIKit/gui_22dec/glow/patches_23dec/15_shelf_on_notch_phones_and_switch_on.luau`.
+- **Checked:** Play with the real switch, a player who owns the 5 to 45 lb plates. All plates and names whole on 8 simulated sizes. Not checked: a player who owns many coloured plates (the row scrolls then), a real phone.
+- **Don't:** set `CanvasPosition` in layout units: it is in screen pixels, multiply by the UI scale.
+
 ## 24 Dec 2026 (v4809, saved, not published): the lifting screen on phones with a notch (gui-modern)
 - **Decision:** the screen's layer covers the whole display (`ScreenInsets None`) and keeps itself inside the safe sides it measures. While the plate picker is open the camera tips down, 15 degrees at most, and eases back on LIFT!. The BLIZZARD chip asks LiftSoul where the weight number ends (`LiftSoul.WeightEnd`).
 - **Reason:** onboarding found the bottom cut off on a Galaxy A06; the coordinator found the shelf over the lifter on the deadlift.
