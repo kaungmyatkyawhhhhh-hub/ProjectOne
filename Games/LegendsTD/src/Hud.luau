@@ -229,11 +229,14 @@ local baseBack, baseFill = bar(15, HP, 20)
 local baseText = text(baseBack, "40", 14, { Size = UDim2.fromScale(1, 1) })
 icon(baseBack, "Shield", 32, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0) })
 local baseScale = new("UIScale", baseBack, {})
+function Hud.hpColor(): Color3
+	local share = (State:GetAttribute("BaseHP") or 0) / Cfg.BaseHP
+	return if share > 0.6 then HP elseif share > 0.3 then rgb(255, 178, 40) else rgb(240, 66, 74)
+end
 function Hud.hurt() -- an enemy got in: the bar jumps and flashes
 	baseScale.Scale, baseFill.BackgroundColor3 = 1.1, WHITE
 	Tween:Create(baseScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	local share = (State:GetAttribute("BaseHP") or 0) / Cfg.BaseHP
-	Tween:Create(baseFill, TweenInfo.new(0.3), { BackgroundColor3 = if share > 0.6 then HP elseif share > 0.3 then rgb(255, 178, 40) else rgb(240, 66, 74) }):Play()
+	Tween:Create(baseFill, TweenInfo.new(0.3), { BackgroundColor3 = Hud.hpColor() }):Play()
 end
 local bossBack, bossFill = bar(46, rgb(166, 96, 255), 20)
 local bossName = text(bossBack, "", 14, { Position = U2(9, 0), Size = UDim2.new(1, -9, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
@@ -1256,7 +1259,7 @@ local invite = side(60, rgb(58, 116, 222), "Llanero", "INVITE", Store.invite) --
 do
 	local face = invite:FindFirstChildOfClass("ImageLabel")
 	face.Image, face.ImageRectSize, face.ImageRectOffset = `rbxthumb://type=AvatarHeadShot&id={math.max(1, me.UserId)}&w=150&h=150`, V2(0, 0), V2(0, 0)
-	badge(invite, "+10%", rgb(214, 130, 24), 48).Position = UDim2.new(1, -14, 0, 1)
+	badge(invite, `+{Cfg.Guest.Host} GOLD`, rgb(214, 130, 24), 82).Position = UDim2.new(1, -40, 0, 0)
 end
 local todoReady = badge(todo, "1", RED, 24)
 todoReady.Position = UDim2.new(1, -4, 0, 2)
@@ -1725,7 +1728,8 @@ function Hud.step(dt: number)
 	end
 	musicBtn.Visible, musicBtn.Position = loaded and (full or not lobby) and not Reveal.On, UDim2.new(1, if playing then -84 else -12, 0, 8)
 	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")
-	toastBox.Position = if playing and bossBack.Visible and not windowOpen then UDim2.new(0.5, 0, 0, 118) else UDim2.new(0.5, 0, 1, if windowOpen then -14 elseif lobby then -186 else -170) -- his tricks are told under his bar
+	toastBox.Parent = if windowOpen then pop else root
+	toastBox.Position = if windowOpen and ended then UDim2.new(0.5, 0, 0, 40) elseif playing and bossBack.Visible and not windowOpen then UDim2.new(0.5, 0, 0, 118) else UDim2.new(0.5, 0, 1, if windowOpen then -14 elseif lobby then -186 else -170) -- his tricks are told under his bar
 	local aiming = placing ~= nil and touch() -- on a phone the two buttons take the place of the cards
 	coins.Visible, tray.Visible = playing and not aiming, (playing or lobby and full) and not windowOpen and not aiming
 	hint.Position = UDim2.new(0.5, 0, 1, if aiming then -80 else -144)
@@ -1763,6 +1767,10 @@ function Hud.step(dt: number)
 		waveText.TextColor3 = if wave > 0 and wave % Cfg.Lap == 0 then rgb(255, 92, 88) else WHITE
 		local hp, boss = State:GetAttribute("BaseHP") or 0, State:GetAttribute("Boss") or -1
 		baseFill.Size = UDim2.new(math.clamp(hp / Cfg.BaseHP, 0, 1), -4, 1, -4)
+		if hp > (Hud.hpWas or 0) then -- filled again: a new match, or the second chance
+			baseFill.BackgroundColor3 = Hud.hpColor()
+		end
+		Hud.hpWas = hp
 		baseText.Text = `{hp}`
 		bossBack.Visible = boss >= 0
 		bossFill.Size = UDim2.new(math.clamp(boss, 0, 1), -4, 1, -4)

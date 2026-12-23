@@ -264,7 +264,7 @@ local function die(e: any)
 	local last, from, away, turn = 0, nil :: CFrame?, V3(), V3(1, 0, 0)
 	local heavy = e.def.Heavy
 	local time = if heavy then 0.2 else 0.2 + math.random() * 0.07
-	local high = 1.7 + math.random() * 0.9
+	local high = 2.3 + math.random() * 1.2
 	table.insert(fx, { t = 0, step = function(t: number)
 		local dt, now = t - last, os.clock()
 		last = t
@@ -295,8 +295,8 @@ local function die(e: any)
 		if heavy then
 			at = at * CF(sin(t * 70) * 0.22, 0.5 * a, 0) * CFrame.Angles(rad(14 * a), 0, rad(8 * sin(t * 55)))
 		else
-			local go = away * 2.8 * (1 - (1 - a) ^ 2) + V3(0, high * 4 * a * (1 - a) + 0.7 * a, 0)
-			at = CF(at.Position + go + mid) * CFrame.fromAxisAngle(turn, -a * 5) * at.Rotation * CF(-mid)
+			local go = away * 4.6 * (1 - (1 - a) ^ 2) + V3(0, high * 4 * a * (1 - a) + 0.7 * a, 0)
+			at = CF(at.Position + go + mid) * CFrame.fromAxisAngle(turn, -a * 7) * at.Rotation * CF(-mid)
 		end
 		if a >= 1 then
 			dying -= 1
@@ -416,19 +416,20 @@ function stepEnemy(e: any, dt: number, now: number)
 	local def, z = e.def, e.size
 	e.phase += math.max(0, e.shown - was) / (def.Stride * z * 0.32)
 	local s = sin(e.phase)
-	local knock = if e.hit < 0.2 then 1 - e.hit / 0.2 else 0
+	e.push = Art.punch(e.push or 0, e.hit, dt)
+	local knock = if e.push > 0.02 then e.push else 0
 	if knock > 0 and e.by then -- pushed off its line, away from who hit it, and back
 		local d = V3(pos.X - e.by.X, 0, pos.Z - e.by.Z)
 		if d.Magnitude > 0.1 then
-			at += d.Unit * (if def.Heavy then 0.35 else 0.6) * sin(knock * math.pi)
+			at += d.Unit * (if def.Heavy then 0.5 else 1.15) * knock
 		end
 	end
-	local lift = (math.abs(s) * 0.22 + (def.Hop or 0) * math.abs(sin(e.phase * 0.5))) * z
+	local lift = (math.abs(s) * 0.22 + (def.Hop or 0) * math.abs(sin(e.phase * 0.5))) * z + (if def.Heavy then 0.1 else 0.45) * knock
 	if e.out then
 		e.out += dt * (State:GetAttribute("Speed") or 1)
 		lift += 2.6 * math.max(0, sin(math.min(1, e.out / 0.38) * math.pi))
 	end
-	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(if e.dash then -26 else -4 + 16 * knock), 0, rad((def.Roll or 6) * s))
+	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(if e.dash then -26 else -4 + 30 * knock), 0, rad((def.Roll or 6) * s))
 	local arms = {} :: any
 	if def.Arms == "swing" then
 		arms = { ArmL = CFrame.Angles(rad(30 * s), 0, 0), ArmR = CFrame.Angles(rad(-30 * s), 0, 0) }
@@ -438,7 +439,7 @@ function stepEnemy(e: any, dt: number, now: number)
 	elseif def.Arms == "pound" then
 		arms = { Club = CF(0, 1.1 * z * math.abs(sin(e.phase)), 0) }
 	end
-	pose(e.b, up, arms, if knock > 0 then sin(knock * math.pi) else nil)
+	pose(e.b, up, arms, if knock > 0 then knock else nil)
 	for i = 1, #e.feet do
 		local k = if i == 1 then 1 else -1
 		put(e.feet[i], up * CF(def.Foot.X * k * z, def.Foot.Y * z, 0) * CFrame.Angles(rad(38 * s * k), 0, 0) * CF(V3(0, -0.42, -0.14) * z * def.FootSize))
@@ -666,8 +667,12 @@ function World.shoot(uid: number, eid: number)
 			size *= BOSS_HIT
 		end
 		FX.emit("glow", g, tone, 1, (if light then 0.42 else 0.7) * size)
-		FX.emit("spark", g, tone, if light then 3 else 6, size)
-
+		local d = V3(g.X - at.X, 0, g.Z - at.Z)
+		local away = ((if d.Magnitude > 0.1 then d.Unit else V3(0, 0, 1)) + V3(0, 0.45, 0)).Unit
+		FX.emit("spark", g, tone, if light then 3 else 6, size, away)
+		if not light and not q.rig then -- the ground gives too
+			FX.emit("smoke", V3(g.X, 0.3, g.Z), q.def.Dust:Lerp(WHITE, 0.35), 1, 0.55, away)
+		end
 	end
 	local function everyone(f: (any, Vector3, number) -> ()) -- the nearest few in reach, one after the other as the wave arrives
 		local n = 0

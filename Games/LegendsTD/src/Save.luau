@@ -80,7 +80,7 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {}, owned = {}, packed = p:GetAttribute("Packed") == true, lives = p:GetAttribute("Lives"), codes = p:GetAttribute("Codes"), gift = { p:GetAttribute("GiftN") or 0, p:GetAttribute("GiftDay") or 0 }, bills = p:GetAttribute("Bills"),
+	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {}, owned = {}, packed = p:GetAttribute("Packed") == true, lives = p:GetAttribute("Lives"), codes = p:GetAttribute("Codes"), gift = { p:GetAttribute("GiftN") or 0, p:GetAttribute("GiftDay") or 0 }, bills = p:GetAttribute("Bills"), host = p:GetAttribute("Host"), guests = p:GetAttribute("Guests"),
 		goals = { day = p:GetAttribute("GDay"), n = { p:GetAttribute("G1") or 0, p:GetAttribute("G2") or 0, p:GetAttribute("G3") or 0 } } } :: any
 	for _, q in Cfg.Shop do
 		if p:GetAttribute("P_" .. q.Key) then
@@ -109,6 +109,8 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 	end
 	p:SetAttribute("Packed", d.packed == true)
 	p:SetAttribute("Lives", whole(d.lives, 0))
+	p:SetAttribute("Host", whole(d.host, 0)) -- who invited him, until the first match is over (Invite)
+	p:SetAttribute("Guests", whole(d.guests, 0))
 	local gift = if type(d.gift) == "table" then d.gift else {}
 	p:SetAttribute("GiftN", whole(gift[1], 0))
 	p:SetAttribute("GiftDay", whole(gift[2], 0))

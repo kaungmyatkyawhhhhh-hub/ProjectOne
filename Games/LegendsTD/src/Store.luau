@@ -45,7 +45,7 @@ task.spawn(function()
 end)
 function Store.invite()
 	local o = Instance.new("ExperienceInviteOptions")
-	o.PromptMessage = "10% more gold for each friend in your match!"
+	o.PromptMessage = `Bring somebody new: {Cfg.Guest.Host} gold for you, {Cfg.Guest.New} for them after their first match!`
 	pcall(Social.PromptGameInvite, Social, me, o)
 end
 return Store

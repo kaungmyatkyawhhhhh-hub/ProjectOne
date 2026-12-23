@@ -56,6 +56,10 @@ function Art.icon(img: any, name: string)
 	img.Image, img.ImageRectSize, img.ImageRectOffset = Art.Atlas, Vector2.new(244, 244), Vector2.new(i % 4 * 256 + 6, i // 4 * 256 + 6)
 end
 local Second = { honk = { 0, 0.37 }, cluck = { 0.47, 1.31 }, stomp = { 1.41, 2.03 }, jump = { 2.13, 2.65 }, door = { 2.75, 3.06 }, snow = { 3.16, 3.47 }, rise = { 3.57, 5.19 } } :: any
+-- how far a hit throws (0 to 1): there within three frames, then back. now = where it is, since = seconds since the hit
+function Art.punch(now: number, since: number, dt: number): number
+	return if since < 0.05 then now + (1 - now) * math.min(1, dt * 40) else now * math.exp(-dt * 13)
+end
 -- one Sound per name and voice, all cut from two files
 local bank, last = {} :: any, {} :: any
 function Art.sound(name: string, volume: number?, pitch: number?)

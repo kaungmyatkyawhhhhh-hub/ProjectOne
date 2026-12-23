@@ -17,8 +17,8 @@ FX.Pic = Pic
 -- Size = { { time, studs } }, Shine = light of its own, Hot = starts white, Fall = pulled down, Must = never thinned out
 local Kinds = {
 	smoke = { Pic = "puff", Life = { 0.5, 0.85 }, Size = { { 0, 1.2 }, { 0.3, 2.1 }, { 1, 2.3 } }, Speed = { 3, 9 }, Spread = 180, Drag = 5, Rise = 1.5, Turn = 30, Clear = { { 0, 0.25 }, { 0.45, 0.4 }, { 1, 0.9 } } },
-	glow = { Pic = "glow", Life = { 0.1, 0.1 }, Size = { { 0, 1.4 }, { 0.25, 2.5 }, { 1, 1.6 } }, Shine = 1, Over = 1.5, Must = true },
-	star = { Pic = "star", Life = { 0.16, 0.2 }, Size = { { 0, 1 }, { 0.3, 3.4 }, { 1, 0.4 } }, Shine = 1, Hot = true, Over = 2, Turn = 0, Must = true },
+	glow = { Pic = "glow", Life = { 0.1, 0.1 }, Size = { { 0, 1.4 }, { 0.25, 2.5 }, { 1, 1.6 } }, Shine = 0.7, Over = 1.5, Must = true },
+	star = { Pic = "star", Life = { 0.16, 0.2 }, Size = { { 0, 1 }, { 0.3, 3.4 }, { 1, 0.4 } }, Shine = 0.75, Hot = true, Over = 2, Turn = 0, Must = true },
 	spark = { Pic = "glow", Life = { 0.18, 0.4 }, Size = { { 0, 0.9 }, { 1, 0 } }, Speed = { 12, 26 }, Spread = 180, Drag = 5, Fall = -28, Shine = 1, Hot = true, Along = true, Squash = 1.7 },
 	rise = { Pic = "star", Life = { 0.45, 0.95 }, Size = { { 0, 0 }, { 0.2, 0.8 }, { 1, 0 } }, Speed = { 4, 11 }, Spread = 35, Drag = 2, Shine = 1, Hot = true },
 	drop = { Pic = "glow", Life = { 0.35, 0.6 }, Size = { { 0, 0.85 }, { 1, 0.3 } }, Speed = { 8, 15 }, Spread = 60, Fall = -46, Shine = 0.35 },
@@ -67,7 +67,8 @@ for name, d in Kinds do
 end
 FX.load, FX.slow = 0, 0 -- how much was sent lately, how far behind the screen is (0 to 1)
 local FULL = 150
-function FX.emit(kind: string, pos: Vector3, color: Color3?, n: number?, size: number?)
+-- way = they fly in this direction instead of everywhere
+function FX.emit(kind: string, pos: Vector3, color: Color3?, n: number?, size: number?, way: Vector3?)
 	local d = Kinds[kind]
 	local many = n or 1
 	if not d.Must then
@@ -81,8 +82,17 @@ function FX.emit(kind: string, pos: Vector3, color: Color3?, n: number?, size: n
 	d.at = d.at % #d.list + 1
 	local q = d.list[d.at]
 	local c = color or WHITE
-	q.a.WorldPosition = pos
-	q.e.Color = if d.Hot then ColorSequence.new(c:Lerp(WHITE, 0.75), c) else ColorSequence.new(c)
+	if way then
+		local side = if math.abs(way.Y) > 0.95 then V3(1, 0, 0) else way:Cross(V3(0, 1, 0)).Unit
+		q.a.WorldCFrame = CFrame.fromMatrix(pos, side, way.Unit)
+	else
+		q.a.WorldCFrame = CF(pos)
+	end
+	local wide = if way then 24 else d.Spread or 0
+	if q.wide ~= wide then
+		q.wide, q.e.SpreadAngle = wide, Vector2.new(wide, wide)
+	end
+	q.e.Color = if d.Hot then ColorSequence.new(c:Lerp(WHITE, 0.4), c) else ColorSequence.new(c)
 	q.e.Size = line(d.Size, size or 1)
 	q.e:Emit(many)
 end

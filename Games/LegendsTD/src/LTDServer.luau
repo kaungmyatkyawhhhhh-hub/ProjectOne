@@ -7,6 +7,7 @@ local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
 local Save, Best = require(script:WaitForChild("Save")) :: any, require(script:WaitForChild("Best")) :: any
 local Paid, Codes = require(script:WaitForChild("Paid")) :: any, require(script:WaitForChild("Codes")) :: any
+local Invite = require(script:WaitForChild("Invite")) :: any
 if RunService:IsStudio() then
 	Codes.List.TEST = { Gold = 25 }
 end
@@ -384,6 +385,33 @@ local function cash(p: Player): (number, boolean, number) -- Endless: the waves 
 	end
 	return gold, sim.wave > best, best
 end
+-- INVITED FRIENDS (rules in Invite)
+local okMail, mail = pcall(function()
+	return game:GetService("DataStoreService"):GetDataStore(if RunService:IsStudio() then "LTD_StudioMail" else "LTD_Mail")
+end)
+local function letters(p: Player) -- friends of his who have played since the last time
+	if okMail and get(p, "Saves") then
+		local n, gold = Invite.claim(mail, p.UserId, p, Cfg)
+		if n > 0 then
+			stats:gold(p, gold, "Invite")
+			Fx:FireClient(p, { { t = "guest", n = n, gold = gold } })
+		end
+	end
+end
+local function guest(p: Player) -- the first match of somebody who was invited
+	local host, gold = Invite.played(p, Cfg)
+	if host then
+		stats:gold(p, gold, "Invite")
+		Fx:FireClient(p, { { t = "guest", n = 0, gold = gold } })
+		task.spawn(function()
+			Invite.post(if okMail and get(p, "Saves") then mail else nil, host)
+			local q = Players:GetPlayerByUserId(host)
+			if q and get(q, "Gold") then
+				letters(q)
+			end
+		end)
+	end
+end
 local function reward()
 	for _, p in Players:GetPlayers() do
 		if sim.players[p.UserId] then
@@ -402,6 +430,7 @@ local function reward()
 			end
 			stats:match(p, { mode = if Cfg.Endless then "ENDLESS" elseif Cfg.Hard then "HARD" else Cfg.Legend, map = Cfg.Map, win = win, wave = sim.wave })
 			local whole = Cfg.gold(win, sim.wave)
+			guest(p)
 			set(p, "Played", true) -- from now on home shows everything
 			local drop, new, star, full, opens = false, false, 0, false, nil
 			if win and not Cfg.Endless then
@@ -734,7 +763,7 @@ game:BindToClose(function()
 		task.spawn(flush, p, true)
 	end
 	local t = os.clock()
-	while saving + Best.busy > 0 and os.clock() - t < 28 do
+	while saving + Best.busy + Invite.busy > 0 and os.clock() - t < 28 do
 		task.wait()
 	end
 end)
@@ -757,7 +786,11 @@ local function join(p: Player)
 	if not visit then
 		warn(`LTD: progress of {p.UserId} did not load, this visit is not saved: {why}`)
 	end
+	local from = if visit then Invite.host(visit.data, p:GetJoinData().ReferredByPlayerId, p.UserId) else 0
 	Save.apply(p, if visit then visit.data else {}, Cfg)
+	if from > 0 then
+		set(p, "Host", from)
+	end
 	Goals.fresh(p, today())
 	if not visit then
 		set(p, "Played", true) -- we do not know: show everything
@@ -766,6 +799,7 @@ local function join(p: Player)
 	visits[p] = visit
 	stats:step(p, "Joined")
 	task.spawn(owns, p)
+	task.spawn(letters, p)
 	task.spawn(meet, p)
 	p.AttributeChanged:Connect(function(k)
 		if k ~= "Coins" and k ~= "Vote" and k ~= "Gate" and visits[p] then

@@ -78,4 +78,22 @@ do
 	end
 	table.insert(out, `{if good and longest < 2.6 then "PASS" else "FAIL"}  the chest shows the true colour last and never promises more  (longest wait {longest} s)`)
 end
+-- 5: a hit is felt (23 Dec: white flashes, the enemy only swayed)
+do
+	local ok, a, b, c = pcall(function()
+		local Art = require(game.ReplicatedStorage.LTD.Art:Clone())
+		local p, t, top, at04, late = 0, 0, 0, 0, 0
+		while t < 0.4 do
+			p = Art.punch(p, t, 1 / 60)
+			t += 1 / 60
+			top = math.max(top, p)
+			at04 = if t <= 0.051 then p else at04
+			late = p
+		end
+		return top, at04, late
+	end)
+	table.insert(out, `{if ok and b > 0.75 and c < 0.05 then "PASS" else "FAIL"}  an enemy is thrown back at once and is back in its line soon  ({if ok then `{b} after 0.05 s, {c} after 0.4 s` else "no Art.punch"})`)
+	table.insert(out, `{if fx:find("way: Vector3?", 1, true) and world:find("FX.emit(\"spark\", g, tone, if light then 3 else 6, size, away)", 1, true) then "PASS" else "FAIL"}  sparks fly away from the one who hit  (FX.emit has a way)`)
+	table.insert(out, `{if fx:find("c:Lerp(WHITE, 0.75)", 1, true) then "FAIL" else "PASS"}  a hit has the colour of the unit, not white  (start colour)`)
+end
 return table.concat(out, "\n")

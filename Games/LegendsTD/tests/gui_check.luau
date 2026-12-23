@@ -48,6 +48,9 @@ check("a window stands alone: no unit panel beside it, no stub of a line after i
 	local panel = hud:match("local function drawPanel%(.-\nend") or ""
 	return panel:find("not windowOpen", 1, true) ~= nil and hud:find("line.Visible = ", 1, true) ~= nil, "leave question"
 end)
+check("words are never behind an open window", function()
+	return hud:find("toastBox.Parent = if windowOpen then pop else root", 1, true) ~= nil, "they were dim and half covered on the result page"
+end)
 check("wind and snowstorm can be heard", function()
 	return weather:find("PlaybackRegion", 1, true) ~= nil, "one loop per legend"
 end)
