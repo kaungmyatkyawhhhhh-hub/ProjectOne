@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4738, saved, not published): gym objects instead of body pictures, left buttons style A (gui-modern)
+- **Decision:** no GUI picture shows a bare or close-up body part. Chest = barbell, arms = dumbbell, legs / back / core / shoulders = the white 5 LB plate in the muscle's colour, Body button = red and blue dumbbell. Lifts list: barbell, plates, dumbbell, lifting belt (back). Four trainers show their hat. Coach Dex shows his whistle.
+- **Left buttons:** `Config/GlowUI.TileStyle = "A"` (dark glass, icon pops out). "B" = no box, "C" = full colour: one letter to swap.
+- **Tap hand:** right side under STOP, never on the player, and hidden while the plate list is open.
+- **Where:** `Config/GlowUI` (`Art`, `Tint`, `Aspect`), `Config/RunCards.Emblems`, `Config/Trainers`, `Config/ShowOff`, `UI/CoachDialog`, `TutorialTapsClient`. Every picture was already in the game; nothing was uploaded.
+- **Checked:** picture check 34 hits before, 0 after (1,152 scripts). Tap hand failed before at six screen sizes, passes after. Seen in Play on PC and phone.
+- **Don't:** use the ring plate (`70908692998930`) as an icon: it is see-through and disappears on a coloured button. Don't put a live 3D copy behind Dex's picture: it shows through the whistle.
+
 ## 23 Dec 2026 Publish blockers fixed in the shop (money-system, v4703, saved, not published)
 - **2X EXP 15 Min (15 R$):** it started the retired Whey Isolate, so players paid for nothing. It now starts its own boost `LiftBoost` (Config/Boosts). `ItemService.StartBoost` returns false if under 60 s was gained. The time left shows in the boost list while walking: "2x strength (15m)".
 - **Starter Pack:** Store, side card and Home card all build their text from the pack's own values (`Monetization.StarterLines`), skip zeros, and say "One time only".
