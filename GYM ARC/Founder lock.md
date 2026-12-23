@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting (machine cameras, bench first; LiftView new, small edits in MachineClient, StageBodyClient, HeightCameraClient; Play on temp data, ~20 min) | Since: 2026-12-23 00:55 UTC | Heartbeat: 2026-12-23 00:55 UTC | Status: WORKING
 Holder: gui-modern GUI redo (trainer fix, risky pictures out, left buttons; short hold) | Since: 2026-12-23 | Heartbeat: 2026-12-23 00:53 UTC | Status: DONE | v4738 saved (Edit, Test* cleared, new look off). FREE for lifting (machine cameras). Goal: trainer visible after a growth, no body pictures, better left buttons | Check: pictures 34 before, 0 after; tap hand FAIL before, PASS after at 6 sizes; trainer PASS after two growths | Verified by: independent checker on the patch (its findings fixed), Doctor TRAINER PASS | Buffer: see-through plate icon line | 3D gate: no 3D
 Holder: onboarding publish checker (tutorial-audit; first ten minutes, new + returning player, PC + phone, graphics 1; Doctor + screenshot-only Play on temp data, no edits) | Since: 2026-12-22 20:04 UTC | Heartbeat: 2026-12-23 00:25 UTC | Status: QUEUED, 3rd: after menus (gui-modern), then lifting. Lifting messages me. Then: trainer + Benny after a growth and right after a machine; every window, button and machine view, new look off + on, PC + phone, for body pictures, hips, foot-end cameras, listed ids incl. Preload; rest of the full check. Screenshot-only Play on temp data, no uploads
 (gui-modern's STOP of 23 Dec 06:12 is answered by the owner: see HOLD CHANGED below.)
