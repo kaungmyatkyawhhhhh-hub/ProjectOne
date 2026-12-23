@@ -339,8 +339,8 @@ local function fillShelf(s, list)
 	for id, card in pairs(shelf.cards) do
 		local n = counts[id] or 0
 		-- (a plate half out of the row keeps its picture, not half a word: "140K EXP  25")
-		local left = card.button.AbsolutePosition.X
-		card.word.Visible = left >= from - 4 and left + card.button.AbsoluteSize.X <= to + 4
+		local middle, half = card.button.AbsolutePosition.X + card.button.AbsoluteSize.X / 2, card.word.TextBounds.X / 2
+		card.word.Visible = middle - half >= from and middle + half <= to
 		if card.locked then
 			card.word.Text, card.art.ImageColor3 = (S.need(card.plate)), hex("#5C5650")
 		else
@@ -391,6 +391,10 @@ function LiftSoul.Room(W: number, L: number, R: number, wide: number): (number, 
 	local from, to = L + 262, W - R - 286
 	local w = math.min(wide, to - from)
 	return math.max(from + w / 2, math.min(W / 2, to - w / 2)), w
+end
+-- where the big weight number ends, in screen px (the BLIZZARD chip stays under it)
+function LiftSoul.WeightEnd(): number?
+	return if LiftSoul.On() and ui and ui.root.Visible then gui.AbsolutePosition.Y + 84 * ui.k else nil
 end
 local function build(screen)
 	if ui then ui.root:Destroy() end
@@ -709,9 +713,9 @@ local function aimOn(dt: number)
 		local points = {}
 		for _, name in ipairs({ "Head", "UpperTorso" }) do
 			local part = character:FindFirstChild(name)
-			if part and part:IsA("BasePart") then table.insert(points, part.Position) end
+			if part and part:IsA("BasePart") then table.insert(points, part.Position - Vector3.yAxis * part.Size.Y / 2) end -- (its lower edge: all of the chest)
 		end
-		want = LiftSoul.Tip(cf, math.tan(math.rad(camera.FieldOfView) / 2), points, math.clamp(top / math.max(camera.ViewportSize.Y, 1) - 0.06, 0.3, 1))
+		want = LiftSoul.Tip(cf, math.tan(math.rad(camera.FieldOfView) / 2), points, math.clamp(top / math.max(camera.ViewportSize.Y, 1) - 0.03, 0.3, 1))
 	end
 	aim += (want - aim) * math.min(1, 7 * dt)
 	if aim < 0.002 then if want == 0 then aim = 0 end return end

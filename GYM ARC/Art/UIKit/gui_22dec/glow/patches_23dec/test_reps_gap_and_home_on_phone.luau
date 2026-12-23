@@ -55,7 +55,7 @@ end
 local function start(guarded, early)
 	local clock, steps, cam = 10, {}, { CFrame = CFrame.new(0, 3, 12) * CFrame.Angles(-0.25, 0, 0), CameraType = "Custom", FieldOfView = 70, ViewportSize = { X = 844, Y = 390 } }
 	local function box(y, h) return { Visible = true, AbsolutePosition = { X = 0, Y = y }, AbsoluteSize = { X = 844, Y = h } } end
-	local part = function(y) return { Position = Vector3.new(0, y, 0), IsA = function() return true end } end
+	local part = function(y) return { Position = Vector3.new(0, y, 0), Size = Vector3.new(1, 1, 1), IsA = function() return true end } end
 	local parts = { Head = part(-1.6), UpperTorso = part(-2.2) }
 	local env = setmetatable({ workspace = { CurrentCamera = cam }, os = { clock = function() return clock end }, CFrame = GameCFrame, Vector3 = Vector3,
 		Enum = { CameraType = { Custom = "Custom" } }, game = { GetService = function() return { GetGuiInset = function() return { Y = 0 } end } end },
