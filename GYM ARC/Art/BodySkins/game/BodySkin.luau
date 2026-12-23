@@ -14,8 +14,8 @@ local ENDS = { Hand = true, Foot = true }
 -- which sheet a part wears, and whether it needs the stock shape with the clean layout; nil = leave the part alone
 function BodySkin.Plan(part: string, stage: number, covered: boolean): (string?, boolean)
 	local n = part:gsub("^Left", ""):gsub("^Right", "")
+	if ENDS[n] then return "Stock", true end -- (always: a player who paid sees the skin even in long sleeves and long trousers)
 	if covered then return nil, false end -- (a sleeve or long trousers stay on: the material comes out from under them)
-	if ENDS[n] then return "Stock", true end
 	if LIMBS[n] then
 		if stage < 1 then return "Stock", true end
 		return n, false
@@ -26,15 +26,29 @@ end
 function BodySkin.For(alter: any): Instance?
 	local kit = type(alter) == "string" and RS:FindFirstChild("BodySkinKit")
 	local on = kit and require(RS.Shared.Config.Body).BodySkins == true
-	local skin = on and (kit :: Instance).Skins:FindFirstChild(alter)
-	return if skin and skin:FindFirstChild("Stock") then skin else nil
+	local skin = on and (kit :: Instance):FindFirstChild("Skins") and (kit :: Instance).Skins:FindFirstChild(alter)
+	return if skin and skin:FindFirstChild("Stock") and (kit :: Instance):FindFirstChild("StockBare") then skin else nil
 end
 
 -- meshes first: buildPieces calls this for the mesh a part should wear (nil = its own choice)
 function BodySkin.Mesh(part: string, stage: number, covered: boolean): MeshPart?
 	local _, stock = BodySkin.Plan(part, stage, covered)
-	local kit = stock and RS:FindFirstChild("BodySkinKit")
-	return kit and kit.StockBare:FindFirstChild(part) :: MeshPart?
+	local kit = if stock then RS:FindFirstChild("BodySkinKit") else nil
+	return if kit then kit.StockBare:FindFirstChild(part) :: MeshPart? else nil
+end
+
+-- the same from a character (the loader's question: which shape does this body need?)
+function BodySkin.ShapeOf(character: Model, part: string, stage: number): MeshPart?
+	local owner = game:GetService("Players"):GetPlayerFromCharacter(character)
+	local worn = (owner and owner:GetAttribute("Alter")) or character:GetAttribute("Alter")
+	return if BodySkin.For(worn) then BodySkin.Mesh(part, stage, false) else nil
+end
+
+-- every stock shape, for buildPieces' preload (a cold mesh freezes the game for a moment)
+function BodySkin.Meshes(): { Instance }
+	local kit = RS:FindFirstChild("BodySkinKit")
+	local bare = kit and kit:FindFirstChild("StockBare")
+	return if bare then bare:GetChildren() else {}
 end
 
 -- then the surface: true = this part is dressed

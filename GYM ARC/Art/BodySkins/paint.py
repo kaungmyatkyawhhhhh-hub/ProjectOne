@@ -25,11 +25,11 @@ def seg(Q,L,w0,w1):   # signed closeness: 1 on the line, 0 at its edge, width ta
 ARM=[((70,4.86),(42,4.30),.85),((104,3.86),(62,2.98),1.),((-70,3.90),(-34,3.10),.8),((-50,4.84),(-85,4.40),.65)]
 LEG=[((12,1.55),(48,.80),.9),((-78,1.58),(-40,.90),.85)]
 def lines(k,side,limb,Q,r):   # distance (in line widths) to the few placed lines, main + thin branches
-    d=np.full(len(Q),9.);W=dict(Inferno=.040,Frostbite=.012,BlackMarble=.030)[k];sd=dict(Inferno=1,Frostbite=2,BlackMarble=3)[k]
+    d=np.full(len(Q),9.);W=dict(Inferno=.034,Frostbite=.012,BlackMarble=.021)[k];sd=dict(Inferno=1,Frostbite=2,BlackMarble=3)[k]
     for i,(a,b,s) in enumerate(ARM if limb=='Arm' else LEG):
         if (k,side,i) in SKIP: continue
         j=sd*100+i*10+(side=='L')*5;R=np.random.default_rng(j);A=np.array([np.radians(a[0]+R.normal()*9)*r,a[1]]);B=np.array([np.radians(b[0]+R.normal()*9)*r,b[1]]);M=path(A,B,j,.10 if k!='BlackMarble' else .13);d=np.minimum(d,seg(Q,M,W*s,W*s*.25))
-        for q in range(dict(Inferno=2,Frostbite=2,BlackMarble=4)[k]):
+        for q in range(dict(Inferno=1,Frostbite=2,BlackMarble=2)[k]):
             h=M[int(len(M)*(.18+.19*q+R.random()*.08))];v=B-A;v/=np.linalg.norm(v);ang=(1 if q%2 else -1)*(.6+R.random()*.5);u=np.array([v[0]*np.cos(ang)-v[1]*np.sin(ang),v[0]*np.sin(ang)+v[1]*np.cos(ang)]);d=np.minimum(d,seg(Q,path(h,h+u*(.20+.20*R.random())*s,j+q+1,.11,4),W*s*.5,W*s*.10))
     return d
 def cells(P,size,seed,warp=.25):   # chunky plates: (distance to the gap in studs, a random tone per plate)
@@ -37,23 +37,23 @@ def cells(P,size,seed,warp=.25):   # chunky plates: (distance to the gap in stud
     D,I=cKDTree(C).query(Q,k=6,workers=-1);e=np.full(len(Q),9.)
     for k in range(1,6): w=C[I[:,k]]-C[I[:,0]];e=np.minimum(e,np.einsum('ij,ij->i',(C[I[:,k]]+C[I[:,0]])/2-Q,w)/np.linalg.norm(w,axis=1))
     return e,r.random(len(C))[I[:,0]]
-SKIP={('Inferno','L',3),('Frostbite','L',0)}   # one side is painted, the other side mirrors it
+SKIP={('Inferno','L',0),('Frostbite','L',0),('BlackMarble','L',3)}   # one side is painted, the other side mirrors it
 def look(k,B,limb,xc,fc,r):   # B = body position (x = outward from the middle, front = -y, z up). returns colour, how much material (0 = own skin), glow mask, roughness, metal, height
     B=B*[1,1,1.];x,f,z=np.abs(B[:,0]),-B[:,1],B[:,2];B[:,0]=x;side='L';n=len(B);Q=np.stack([np.arctan2(f-fc,x-xc)*r,z],-1);metal=np.zeros(n)
     # crisp broken edge at the shoulder, 1 = material, 0 = own skin
     d=lines(k,side,limb,Q,r);big,fine=noise(B,1.1,41),noise(B,7,42,4);ce,ct=cells(B,.30,77);top=z+.16*noise(B,1.5,21)+.10*(ct-.5)+.05*noise(B,8,22);ed=(4.78-top) if limb=='Arm' else np.full(n,9.);up=S(-.012,.012,ed);seam=np.exp(-(ed/.016)**2)
-    on=np.clip(1.25-d,0,1)**.7*up;tip=1-S(2.40,3.20,z) if limb=='Arm' else 1-S(.02,.60,z)
+    on=np.clip(1.25-d,0,1)**.7*up;tip=1-S(2.30,2.95,z) if limb=='Arm' else 1-S(.02,.60,z)
     if k=='Inferno':
         rock=mix(np.tile([.034,.026,.024],(n,1)),np.array([.088,.066,.058]),np.clip(.5+.45*big+.55*(ct-.5),0,1))*(1+.28*fine)[:,None];gap=np.exp(-ce/.020)
-        ce2,_=cells(B,.40 if limb=='Arm' else .46,81,.12 if limb=='Arm' else .35);heat=np.clip((1-S(2.34,2.84,z) if limb=='Arm' else (1-S(.0,.34,z))*.55)*(.85+.5*noise(B,1.6,51)),0,1);melt=np.exp(-ce2/(.006+(.013 if limb=='Arm' else .022)*heat))*S(.10,.70,heat);core=np.clip(on+melt,0,1);rim=np.exp(-np.maximum(d-1,0)/1.6)*(d<9)*up
-        hz=np.clip(rim*.30+heat*.20+seam*.55,0,1);m=mix(mix(rock,np.array([.62,.075,.012]),hz),np.array([1,.34,.045]),core)   # the glow is colour x mask in Roblox, so the heat haze is in the colour too
+        ce2,_=cells(B,.40 if limb=='Arm' else .46,81,.12 if limb=='Arm' else .35);heat=np.clip((1-S(2.34,2.84,z) if limb=='Arm' else (1-S(.0,.34,z))*.55)*(.85+.5*noise(B,1.6,51)),0,1);melt=np.exp(-ce2/(.005+(.009 if limb=='Arm' else .016)*heat))*S(.10,.70,heat);core=np.clip(on+melt,0,1);rim=np.exp(-np.maximum(d-1,0)/1.6)*(d<9)*up
+        hz=np.clip(rim*.30+heat**1.5*(.50 if limb=='Arm' else .30)+seam*.55,0,1);m=mix(mix(rock,np.array([.62,.075,.012]),hz),np.array([1,.34,.045]),core)   # the glow is colour x mask in Roblox, so the heat haze is in the colour too
         return m,up,np.clip(core+hz*.45,0,1)*up,.55*(1-up)+up*(.74+.08*fine),metal,up*(.55*ct+.35*fine-.55*gap)-on*1.6
     if k=='Frostbite':
         fz=np.clip(np.maximum(np.exp(-np.maximum(ed,0)/.17),tip*.9)+.42*noise(B,2.4,61,4)*np.maximum(tip,np.exp(-np.maximum(ed,0)/.4))+.10*S(.2,.8,big),0,1);deep=mix(np.tile([.055,.27,.47],(n,1)),np.array([.33,.68,.84]),np.clip(.5+.55*big+.45*(ct-.5),0,1))
         plane=np.exp(-ce/.012)*(.50 if limb=='Arm' else .30)*S(-.3,.4,noise(B,1.3,63));ice=mix(deep,np.array([.70,.90,.97]),np.clip(plane,0,1));ice=mix(ice,np.array([.88,.95,.98])*1,S(.25,.85,fz+.22*fine*fz));hz=np.exp(-np.maximum(d-1,0)/2.6)*(d<14);ice=mix(ice,np.array([.90,.98,1.]),np.clip(on*.9+hz*.38,0,1))
         return ice,up,on*.18*up,.55*(1-up)+up*(.17+.48*S(.25,.8,fz)),metal,up*(.45*ct+.35*fine*fz+.35*on)
-    vein=np.clip(1.25-d,0,1)*up;WB=B+np.stack([noise(B,1.3,90+i,4) for i in(1,2,3)],-1)*.45;cl=noise(WB*[1,1,.6],1.5,71,5);w2=np.abs(noise(WB*[1,1,.7],1.25,73,3));grey=np.exp(-w2/.016)*S(-.35,.35,noise(B,1.2,75))*.9+np.exp(-w2/.09)*.22;st=mix(np.tile([.013,.013,.017],(n,1)),np.array([.34,.34,.37]),np.clip(S(-.05,.7,cl)*.26+grey*.75,0,1));gold=np.array([1.,.66,.20]);au=np.clip(vein*(d<1.25)+seam*.95,0,1)
-    return mix(st,gold,au),np.maximum(up,au),au*.12,.55*(1-up)+up*(.13+.03*fine+.10*grey)+au*.10,au*.80,au*.45
+    vein=np.clip(1.25-d,0,1)*up;WB=B+np.stack([noise(B,1.3,90+i,4) for i in(1,2,3)],-1)*.45;cl=noise(WB*[1,1,.6],1.5,71,5);w2=np.abs(noise(WB*[1,1,.7],1.25,73,3));grey=np.exp(-w2/.016)*S(-.35,.35,noise(B,1.2,75))*.9+np.exp(-w2/.09)*.22;st=mix(np.tile([.013,.013,.017],(n,1)),np.array([.34,.34,.37]),np.clip(S(-.05,.7,cl)*.13+grey*.70,0,1));gold=np.array([1.,.66,.20]);au=np.clip(vein*(d<1.25)+seam*.95,0,1)
+    return mix(st,gold,au),np.maximum(up,au),au*.12,.55*(1-up)+up*(.17+.03*fine+.06*grey)+au*.10,au*.80,au*.45
 GLOW=dict(Inferno=9.,Frostbite=1.,BlackMarble=1.)   # EmissiveStrength to start from in Studio (the picture uses the same sum: colour x mask x strength)
 def sheets(layout):   # sheet -> [(corner positions, corner uv, limb, centre x, centre front, radius)]
     d=np.load(layout);g=lambda n:np.stack([np.abs(d[n+'_P'][...,0]),-d[n+'_P'][...,2],d[n+'_P'][...,1]],-1);o={}
