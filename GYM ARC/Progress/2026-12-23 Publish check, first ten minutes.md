@@ -1,3 +1,31 @@
+# Re-check of lifting's fixes (Play on v4745/v4752 copy): the rod blocker is closed, still NOT READY
+
+Checker: onboarding session, 23 Dec, 04:21 to 04:34 UTC. Returning player, PC size, old look, temporary data, nothing edited or saved. 5'8" and 6'6" bodies.
+**One blocker is left: the body that vanished once on ProFlatBench. It has no owner yet.**
+
+| Asked | Result | Picture |
+|---|---|---|
+| Rod at 0 lb hidden: Crunch, Hanging Leg Raise, Dips, Pull-Up Bar | PASS on all four | q4nmq9, t7bfg9, 1olqsa, 5pj97m |
+| Rod comes back with a plate | PASS on Hanging Leg Raise (25 lb); the other three were seen with a plate before I took it off | md2w2m |
+| Tilt after getting off | PASS: Crunch, Flat Bench and Incline all back to -24 degrees. A sideways turn by hand on the bench is kept. My drag did not change the tilt on the bench, so "unless you tilted it yourself" is untested | hdxzop, 9u3k1n |
+| Incline Bench from above the head end | PASS, face visible | vagsw7 |
+| Cable Woodchop from the stack side and the front | PASS | eswrf1, 7x5vxr |
+| Triceps, Biceps, Reverse Fly, Lateral Raise, from the stack side | PASS on all four | tp5f59, 78v8d1, 339xgv, ivvsjq |
+| 6'6" body: Hack Squat both sides, Squat Rack front, Members bench, dumbbell row both sides | PASS | ol5kb0, 51c6ee, xn4kj7, huzj2d, 5ai3zf, hcdgqu |
+| Menus' fixes: E works while Dex talks; SKIP is clear of the GROWTH SPURT title | PASS | 8pn0ei |
+
+## New faults
+| Grade | Fault | Goes to | Picture |
+|---|---|---|---|
+| UGLY (picture risk) | With plates on, the rod still shows at the hips: on Dips it points straight at the camera out of the plate, on Crunch it is a dark stub through the plate's face, on Hanging Leg Raise it shows between the thighs from behind | lifting | icxt0m, ry5f00, md2w2m |
+| UGLY | Squat Rack from behind, 6'6" body: the rack post and the next rack's plates cover the legs | lifting | d8nl07 |
+| UGLY | The Gym Buddy offer opens on top of the dumbbell window and covers One-Arm Row | menus | ge8e0q |
+| UGLY | Today's Workout card: its - and > buttons cover the title ("TODAY'S WORKO", "Buy the POWER") | menus | jn3b27 |
+| SMALL | `BodyVanishProbe` (14 Dec, temporary) is still in StarterPlayerScripts. It only runs in Studio, so players never see it. Useful for the vanished body, delete it after | whoever takes the vanished body | |
+
+## Not checked
+VIP room benches (Flat Bench 2, Incline 2, Squat Rack 2): the room sends you out without the pass, and faking the pass would write to an owner-count store. Phone size and the new look for these fixes. Heavy lift.
+
 # Publish check, run 2 (v4742): NOT READY
 
 Checker: onboarding session, 23 Dec. Studio Play on temporary data, screenshots only, nothing edited, saved or uploaded.
