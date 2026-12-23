@@ -128,26 +128,50 @@ end
 local function clearTower(model, character, root, camera)
 	local focus = camera.Focus.Position
 	local toCam = camera.CFrame.Position - focus
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { model }
+	-- the tower's own panels as boxes (its meshes don't answer rays): thin, over 1 wide and over 3 tall
+	local panels = {}
+	for _, part in ipairs(model:GetDescendants()) do
+		if part:IsA("BasePart") and part.Transparency < 0.5 then
+			local d = { part.Size.X, part.Size.Y, part.Size.Z }
+			table.sort(d)
+			if d[1] < 1 and d[2] > 1 and d[3] > 3 then table.insert(panels, part) end
+		end
+	end
+	local function crosses(part, from, to, pad)
+		local a, b, half = part.CFrame:PointToObjectSpace(from), part.CFrame:PointToObjectSpace(to), part.Size / 2 + Vector3.new(pad, pad, pad)
+		local near, far = 0, 1
+		for _, k in ipairs({ "X", "Y", "Z" }) do
+			local step = b[k] - a[k]
+			if math.abs(step) < 1e-6 then
+				if math.abs(a[k]) > half[k] then return false end
+			else
+				local t0, t1 = (-half[k] - a[k]) / step, (half[k] - a[k]) / step
+				near, far = math.max(near, math.min(t0, t1)), math.min(far, math.max(t0, t1))
+			end
+		end
+		return near < far
+	end
 	local walls = RaycastParams.new()
 	walls.FilterType = Enum.RaycastFilterType.Exclude
 	walls.FilterDescendantsInstances = { character, model }
-	local function hidden(eye)
+	local function hidden(eye, pad) -- (pad: room for the posts beside the panels and your own width)
 		local n = 0
 		for _, y in ipairs({ 1.6, 0.4, -0.9 }) do
 			local at = root.CFrame:PointToWorldSpace(Vector3.new(0, y, 0))
-			if workspace:Raycast(eye, at - eye, params) then n += 1 end
+			for _, part in ipairs(panels) do
+				if crosses(part, eye, at, pad) then n += 1 break end
+			end
 		end
 		return n
 	end
-	if hidden(camera.CFrame.Position) < 2 then return end
+	if hidden(camera.CFrame.Position, 0) < 2 then return end
+	-- (toward your front first)
+	local first = if CFrame.Angles(0, math.rad(30), 0):VectorToWorldSpace(toCam):Dot(root.CFrame.LookVector) >= toCam:Dot(root.CFrame.LookVector) then 1 else -1
 	for turn = 30, 180, 30 do
-		for _, s in ipairs({ 1, -1 }) do
+		for _, s in ipairs({ first, -first }) do
 			local dir = CFrame.Angles(0, math.rad(turn) * s, 0):VectorToWorldSpace(toCam)
 			local behind = unit(flat(dir)):Dot(unit(flat(-root.CFrame.LookVector))) > math.cos(math.rad(45)) -- (not from right behind you)
-			if not behind and hidden(focus + dir) == 0 and not workspace:Raycast(focus, dir, walls) then
+			if not behind and hidden(focus + dir, 1) == 0 and not workspace:Raycast(focus, dir, walls) then
 				camera.CFrame = CFrame.lookAt(focus + dir, focus)
 				return
 			end

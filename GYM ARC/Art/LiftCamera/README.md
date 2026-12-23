@@ -32,12 +32,12 @@
 
 **Test in Play:** first bench of the tutorial (tap hand spot goes to menus), all eight lying machines at 5'0" and 6'6", PC and phone, squat walked up to from behind; the machine's own frame must not hide the face (Leg Press, Leg Curl); zoom and camera centre back to normal after getting off; `LiftView.Judge` on the live camera.
 
-## Onboarding's check of v4742 (23 Dec): fixes written, NOT in the place yet
-Goes in at the start of lifting's next Studio turn, before the heavy lift.
+## Onboarding's check of v4742 (23 Dec): fixed and played 23 Dec 01:50-01:59 UTC, in Edit
+The save failed (Roblox: "Internal server error", creator services degraded): look at the Founder lock for the version.
 
 | Found | Fix | Check |
 |---|---|---|
-| bare rod at the hips with 0 lb (Crunch, Leg Raise; Dips and Pull-Up have the same part) | `plate_rod.luau`: PlateClient hides the loose rod while no plate is on it | only in Play |
-| camera keeps looking straight down after getting off | `LiftView.Leave` puts the tilt back unless you turned the camera yourself | `enter_check.luau`: v4742 fails (50° after), new passes (14°) |
-| Incline: rack post over the face | head-end view like the bench | `scan_incline.py`: face 44% seen before, 100% now |
-| Woodchop: tower hides the player | one turn past the tower, only when it hides you; all cable / stack machines | `enter_check.luau` (stand-in tower), then Play |
+| bare rod at the hips with 0 lb (Crunch, Leg Raise; Dips and Pull-Up have the same part) | `plate_rod.luau`: PlateClient hides the loose rod while no plate is on it | Play at 0 lb: Crunch, Pull-Up, Leg Raise, Dips rod hidden; Crunch at +10: rod and plate back |
+| camera keeps looking straight down after getting off | `LiftView.Leave` puts the tilt back unless you turned the camera yourself | `enter_check.luau`: v4742 fails (50° after), new passes (14°); Play: 19° before, 72° on the bench, 19° after |
+| Incline: rack post over the face | head-end view like the bench | `scan_incline.py`: face 44% seen before, 100% now; seen in Play |
+| Woodchop: tower hides the player | one turn past the tower, only when it hides you; all cable / stack machines | `enter_check.luau` (stand-in tower); Play: seen from the front |

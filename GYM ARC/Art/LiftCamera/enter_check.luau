@@ -11,9 +11,7 @@ local delayed, wallSide = {}, 0
 local player = { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 }
 local cam = { CameraType = "Custom", CFrame = CF.lookAt(V3.new(0, 7, 12), V3.new(0, 4, 0)), Focus = CF.new(0, 4, 0) }
 local services = { Players = { LocalPlayer = player }, StarterPlayer = { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 } }
-local env = { CFrame = CF, Vector3 = Vec, workspace = { CurrentCamera = cam, Raycast = function(_, from, dir, params)
-		if params and params.FilterType == 2 then return if from.Z > 3 and math.abs(from.X) < 3 then {} else nil end -- (the machine's own tower, in front)
-		return if wallSide ~= 0 and dir.X * wallSide > 1 then {} else nil end },
+local env = { CFrame = CF, Vector3 = Vec, workspace = { CurrentCamera = cam, Raycast = function(_, from, dir, params) return if wallSide ~= 0 and dir.X * wallSide > 1 then {} else nil end },
 	game = { GetService = function(_, n) return services[n] end }, Enum = { CameraType = { Custom = "Custom" }, RaycastFilterType = { Exclude = 1, Include = 2 } },
 	RaycastParams = { new = function() return {} end }, task = { delay = function(_, f) table.insert(delayed, f) end, spawn = function(f) table.insert(delayed, f) end, wait = function() end } }
 local V = luau.load(luau.compile(fs.readFile(require("@lune/process").args[1] or "LiftView.luau")), { environment = env })()
@@ -71,7 +69,8 @@ start() V.Enter(model, "BenchPress", char) settle()
 cam.CFrame = CF.lookAt(cam.Focus.Position + V3.new(5, 2, 0), cam.Focus.Position) local mine = tilt() V.Leave()
 ok(math.abs(tilt() - mine) < 1, "a camera you turned yourself stays")
 -- (onboarding, 23 Dec) a tower between you and the camera: turned until you are seen; no tower in the way: untouched
-local tower = { GetPivot = model.GetPivot, GetAttribute = function(_, k) return if k == "Stack" then true else nil end }
+local tower = { GetPivot = model.GetPivot, GetAttribute = function(_, k) return if k == "Stack" then true else nil end,
+	GetDescendants = function() return { { IsA = function() return true end, Transparency = 0, Size = V3.new(1.8, 5.84, 0.62), CFrame = CF.new(0, 4.3, 2.8) } } end } -- (the real tower's panel)
 start() hum.RootPart.CFrame = CF.new(0, 3, 0) hum.RootPart.Anchored = true before = cam.CFrame
 V.Enter(tower, "Woodchop", char)
 ok(cam.CFrame ~= before and math.abs(cam.CFrame.Position.X) >= 3, "woodchop from the stack side turns past the tower")
