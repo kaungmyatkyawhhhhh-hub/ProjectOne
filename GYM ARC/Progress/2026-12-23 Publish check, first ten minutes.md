@@ -1,3 +1,64 @@
+# v4778: body fix, rods, heavy lift, Sam Sulky, menus' fixes, new look
+
+Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on temporary data, nothing edited or saved. Pictures are named by the last six letters of the screenshot file.
+
+**Can the new look go on for Christmas? Yes, after one fix: A1. No blocker found in v4778.** A2 and A3 should go in the same pass.
+
+## A. Fix first (menus)
+| # | Grade | Fault | Picture | Which look |
+|---|---|---|---|---|
+| 1 | UGLY, holds back the new look | Ready to grow while still on a machine: the pill says "Tap GROW" but there is no GROW button. Tapping the pill moved the new player from the squat rack to the flat bench. It should say "Tap Stop" first, or grow at once. GlowWalk line 52 (no check for being on a machine) and 287 (in the tutorial the pill runs the tutorial's action) | gd0qnc, v308yw | new only. The old look says nothing on the machine and shows "TAP TO GROW" after Stop (txp78r, tz9kwc) |
+| 2 | UGLY | Sam Sulky's F prompt flickers twice a second during part of the tutorial after Growth Spurt 1. It is on for about 0.04 s each time, so most presses do nothing. StoryClient line 1312 turns it on, line 2190 turns it off again. The tutorial points elsewhere at that moment, and after the tutorial the first press works | log; card q2j3x4 | seen in the new look; 0 flickers in 5 s in the old look at a similar step. The code is shared |
+| 3 | UGLY | The Gym Buddy offer covers the player in the middle of a phone screen | s7erqu, xdgb8l | both |
+| 4 | UGLY | The hint "Your Growth Spurt card (top right) shows what to train next" lies over the left half of that card, on a phone | d7unju | old (live today) |
+
+## B. Passed
+| What | Where | Picture |
+|---|---|---|
+| Vanished body fix (v4773) | phone | sent to body-limbs |
+| No bare rod with a plate on: Dips, Pull-Up, Crunch, Leg Raise | phone | jbo1vm, z96b2z, 5nigrt, b2baxp |
+| Heavy lift ON: first record about 2.9 s, tapping ends it sooner, next reps count, no flying chunks with Reduce Motion | phone | bzlk45, 62jaow, v0elrx |
+| Heavy lift OFF: the usual small record line, dark plates | phone | kjybw0 |
+| The tutorial's first record with heavy lift ON: the small version, nothing held up | phone, old look | puvsct, kjygn4 |
+| Sam Sulky: card, fight, win, coins, win card with the next boss, no "You can afford" left behind | PC + phone | q2j3x4, vv69qr, tcagr1 |
+| Brand new player from the first second to Growth Spurt 1 | PC new look, phone old look | lj0bw5 to o2qbin, xl7u0d to lpa190 |
+| New look, phone: More, HOME, Body, Trainers, Shop, Genetics arrow, Inventory, Christmas, Pass, Crew, Poses, Settings | phone | 6ue740, vb352u, phuf7i, qlzil7, nnxtia, izoe10 |
+| New look, PC: More, Genetics, Shop (4 tabs), Body (3 tabs), Inventory, Daily workout, Christmas, HOME, Trainers | PC | uhojsu, ckljyh, 4x3gyi, bf06p7, 37i616, l00a2f, 6j0sla |
+| Old look: Store, Physique, Pass, Christmas, Trainers, More | phone | 78o581, 6ougka, aoss14, 0mtbwb, rfb42u, qut86e |
+
+**Taps that did nothing:** I got the same thing after claiming a daily reward. Roblox's own "Turn on Notifications" question was open. It does not show in Studio screenshots and takes every tap until it is answered. Real players see it. This probably explains menus' three dead taps, but I did not see theirs happen.
+
+## C. Small (menus)
+- A trainer reveal opened over the Christmas window, and its scene first filmed an empty corner (9n15bl, n0tuyt).
+- Win card: Dex's box and Skip lie under its top edge (vv69qr).
+- PC More: "Tap Genetics" lies on the Poses tile; eight red "!" at once (lt9rm7).
+- Genetics: "Roll · free" is grey while "Done" is green (74crwj).
+- Body on PC: Dex's box covers the head (4x3gyi).
+- Items: Dex says "Tap one" when there are no items (9i338o).
+- Auras says "1 aura" but shows none (hu5fpa).
+- Gifts opens a window called "Daily workout"; its clean-up quest has a plain line icon (bf06p7).
+- Christmas: "OPEN ALL" beside a lime "23 READY!"; a black blob on Invite (37i616).
+- Trainers: "TOTAL +12%..." is cut off (6j0sla).
+- HOME: the pose note shows over it (l00a2f); its board texts are tiny on a phone (tcagr1).
+- Sam's card: both buttons are grey (6osjrf); the fight clock shows 0:00 from the start (ijjuin).
+- Christmas Pass on a phone: "PREMIUM" is tiny (r0t3au).
+- Phone: the "Tap on green" bar touches the weight box when "New PR" shows (kg7idc).
+- PC: the machine signs go behind the top pills (rxum96).
+- Old look, phone: aura cards have no names (malpy5), "NEXT: GROWTH..." is cut off (6ougka), Jay Cutter's line touches the growth card (grdqze), TRAIN shows twice (xl7u0d).
+
+## D. Small (lifting)
+- During a record the bar and the label already show the NEXT weight: 155 while 135 is lifted (p97t68, 62jaow).
+- A tap beside Done counts as a rep while the plate rack is open (ixkngg).
+
+## E. Not tested
+The five other bosses once unlocked; the win card while a trainer card waits; NEXT CHALLENGE and Gym Buddy with HOME open; a won PR ATTEMPT; regulars cheering; a second player's view; a real phone; the old look on PC; old-look HOME; Items, Stats, Poses, Top, Pass and Settings in the new look on PC (all seen on the phone). Camera shake with Reduce Motion was not measured cleanly.
+
+Console: "EventService is not a valid member" at every start, and SocialClient line 20 once ("index nil with 'Character'"). No errors on the client in the last Play.
+
+`Goal: tell the owner whether v4778 is safe and whether the new look can go on | Check: v4754's list A failed before, passes now on the phone | Verified by: onboarding (not the author) | Buffer: line added | 3D gate: no 3D`
+
+---
+
 # v4754: menus' fixes, the new look (PC and phone), boss match, shop
 
 Checker: onboarding session, 23 Dec, 10:50 to 11:20 UTC. Returning player, temporary data, nothing edited or saved. Pictures are named by the last six letters of the screenshot file.
