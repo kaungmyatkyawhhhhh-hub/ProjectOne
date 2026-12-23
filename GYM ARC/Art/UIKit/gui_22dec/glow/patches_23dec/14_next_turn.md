@@ -1,6 +1,6 @@
 # Menus' 10 minutes after vfx-lead (patch 14)
 Lock first (WORKING + heartbeat). v4799 or later.
-1. Edit: run `14_reps_gap_and_home_on_phone.luau` with DRY = true, then for real: "5 scripts".
+1. Edit: run `14_reps_gap_and_home_on_phone.luau` with DRY = true, then for real: "4 scripts".
 2. Edit attributes for the Play: TestLift, TestExisting = true, TestSpurts = 8, TestMuscleShare = 0.5, TestDataVersion = 0, TestActiveReps = true, plus the dark outfit switch DarkOutfit. HeavyLift, ColourPlates, NorthStarXmas are on in the place already.
 3. Phone 844x390, deadlift picker: head and chest above the shelf? LIFT!: the view eases back. Stop while picking: tilt after = before. Turn the camera while picking: it follows, no jump. Then bench and squat rack picker (the view must stay put or move little).
 4. All together on that phone: dark outfit + North Star + New best with the heavy lift words. Words, rep number, North Star and banner apart; lifter in view.
