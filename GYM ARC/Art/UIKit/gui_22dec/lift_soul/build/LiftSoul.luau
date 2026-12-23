@@ -532,7 +532,8 @@ local function refresh()
 	ui.me.place(not picking, ui.H)
 	-- the weight, top middle (a new-record banner and the - number + take its place)
 	local banner = hud.prBanner
-	ui.top.Visible = not (banner and banner.Visible) and not (picking and not plates)
+	-- (the big lift's own words, PlayerGui.HeavyLift, show the same weight in the same place while they exist)
+	ui.top.Visible = not (banner and banner.Visible) and not (picking and not plates) and not player.PlayerGui:FindFirstChild("HeavyLift")
 	ui.weight.Text, ui.unit.Text = hud.weightNumber.Text, string.lower(hud.weightUnit.Text)
 	local heavy = hud.zoneLabel ~= nil and hud.zoneLabel:GetAttribute("TooHeavy") == true
 	ui.weight.TextColor3 = if heavy then RED else WHITE
