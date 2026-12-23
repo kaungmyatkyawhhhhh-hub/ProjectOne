@@ -60,6 +60,7 @@ return PlateRack]] },
 -- the timing bar and the push meter: the new-look versions, for this screen too
 local SWITCH = { { 'WaitForChild("GlowUI")).On("Hud") then return', 'WaitForChild("GlowUI")).On(if require(game:GetService("ReplicatedStorage").Shared.Config.GlowUI).On("Lift") then "Lift" else "Hud") then return' } }
 local TUTORIAL = {
+	{ 'weight .. " lb loaded. Tap Done." else', 'weight .. " lb loaded. Tap " .. (if require(Shared.UI.LiftSoul).On() then "LIFT!" else "Done.") else' },
 	{ "\t\tlocal function control(name)\n", "\t\tlocal soul = require(Shared.UI.LiftSoul)\n\t\tlocal function control(name)\n\t\t\tif soul.On() then return soul.Control(name) end\n" },
 	{ [[if rackOpen then "Tap Done" else "Leave bench"]], [[if rackOpen then (if soul.On() then "Tap LIFT!" else "Tap Done") else (if soul.On() then "Tap Stop" else "Leave bench")]] },
 	{ [[then return control("PlatesOpen"), "Tap Done" end]], [[then return control("PlatesOpen"), if soul.On() then "Tap LIFT!" else "Tap Done" end]] },
@@ -86,6 +87,21 @@ local PATCH = {
 	} },
 	{ C.MusicPlayerClient, { { "\tmain:setEnabled(true) -- (10 Dec", "\tmain:setEnabled(game:GetService(\"Players\").LocalPlayer:GetAttribute(\"LiftHud\") ~= true) -- (10 Dec" } } },
 	{ C.ActiveBoostsClient, { { [[and player:GetAttribute("WindowOpen") ~= true]], [[and player:GetAttribute("WindowOpen") ~= true and player:GetAttribute("LiftHud") ~= true]] } } },
+	{ C.GoldenPlateClient, { { "\t\tchip.Position = UDim2.new(0.5, 0, 0, 6)\n", "\t\t-- (24 Dec) under the big weight of the new lifting screen (LiftSoul), not on it\n\t\tlocal low = player:GetAttribute(\"LiftHud\") == true and require(Shared.UI.LiftSoul).On()\n\t\tchip.Position = UDim2.new(0.5, 0, 0, if low then 88 else 6)\n" } } },
+	-- old look, phone (first-ten-minutes check of v4793): the BLIZZARD chip and its X lay on the growth card
+	{ C.BlizzardClient, { { "\tchip.Size = UDim2.fromOffset(40 + math.ceil(tw) + 8 + math.ceil(sw) + 10 + 46 + 12, 34)\n", [[
+	chip.Size = UDim2.fromOffset(40 + math.ceil(tw) + 8 + math.ceil(sw) + 10 + 46 + 12, 34)
+	-- (24 Dec, first-ten-minutes check: the chip and its X lay on the growth card on a phone) it stops left of that card
+	local strip = playerGui:FindFirstChild("RightColumn")
+	strip = strip and strip.Enabled and strip:FindFirstChild("Strip", true)
+	local shift, k = 0, chip.AbsoluteSize.X / math.max(chip.Size.X.Offset * chipScale.Scale, 1)
+	if strip and k > 0 and strip.AbsoluteSize.X > 0 and strip.AbsolutePosition.X > gui.AbsoluteSize.X / 2 then
+		shift = math.min(0, (strip.AbsolutePosition.X - gui.AbsoluteSize.X / 2) / k - chip.Size.X.Offset / 2 - 19)
+	end
+	chip.Position = UDim2.new(0.5, math.floor(shift), 0, 10 + Kit.TopReservePx())
+]] } } },
+	-- the tutorial's tapping hand: left of the new rep number, not on it
+	{ C.TutorialTapsClient, { { "Vector2.new(0.9, 0.3) else", "Vector2.new(if require(Shared.UI.LiftSoul).On() then 0.8 else 0.9, 0.3) else" } } },
 	{ C.TutorialClient, TUTORIAL },
 	{ C.TutorialClient.Round2, TUTORIAL },
 	{ C.IntensityClient, { { "local lastMachine, shown = nil, nil\n", "local lastMachine, shown = nil, nil\nrequire(Shared.UI.LiftSoul).Intensity = { pick = pick, level = function() return shown end } -- (24 Dec) the four faces\n" } } },
@@ -125,5 +141,8 @@ for _, item in ipairs(PATCH) do
 	table.insert(ready, { where, src })
 end
 if #bad > 0 then return "NOTHING WRITTEN\n" .. table.concat(bad, "\n") end
-for _, r in ipairs(ready) do r[1].Source = r[2] end
+for _, r in ipairs(ready) do
+	-- (MachineClient is over the 200,000 letters .Source may be set to)
+	if #r[2] >= 200000 then game:GetService("ScriptEditorService"):UpdateSourceAsync(r[1], function() return r[2] end) else r[1].Source = r[2] end
+end
 return "patched " .. #ready .. " scripts"

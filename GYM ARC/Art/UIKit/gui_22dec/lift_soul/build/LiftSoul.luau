@@ -286,7 +286,7 @@ local function buildShelf(parent, W: number, H: number)
 	local board = New("Frame", { Name = "Board", Position = O(4, 140), Size = O(632, 30) }, shelf)
 	Glow.Solid(board, INK, 12, { Position = O(-3, -3), Size = UDim2.new(1, 6, 1, 8) })
 	shade(Glow.Solid(board, WHITE, 10), hex("#66708A"), hex("#1C2029"))
-	local scroll = New("ScrollingFrame", { Name = "Plates", Position = O(6, 0), Size = O(628, 184), ScrollingDirection = Enum.ScrollingDirection.X, ScrollBarThickness = 0, CanvasSize = O(0, 0),
+	local scroll = New("ScrollingFrame", { Name = "Plates", Position = O(6, 0), Size = O(628, 184), ScrollingDirection = Enum.ScrollingDirection.X, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = O(0, 0),
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable, Selectable = false }, shelf)
 	return { frame = shelf, scroll = scroll, key = "", cards = {} :: { [string]: any } }
 end
@@ -387,7 +387,7 @@ local function build(screen)
 	ui = { root = root, W = W, H = H }
 	New("ImageLabel", { Name = "TopShade", Image = Glow.Art.soft, ImageColor3 = INK, ImageTransparency = 0.12, AnchorPoint = MID, Position = O(W / 2, 20), Size = O(760, 300) }, root)
 	-- the weight
-	ui.top = New("Frame", { Name = "TopNumber", AnchorPoint = V(0.5, 0), Position = O(W / 2, 4), Size = O(0, 100), AutomaticSize = Enum.AutomaticSize.X }, root)
+	ui.top = New("Frame", { Name = "TopNumber", AnchorPoint = V(0.5, 0), Position = O(W / 2, -4), Size = O(0, 100), AutomaticSize = Enum.AutomaticSize.X }, root)
 	New("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, ui.top)
 	local function wide(name, size, order)
 		local t = New("TextLabel", { Name = name, LayoutOrder = order, FontFace = Glow.Black, TextSize = size, TextColor3 = WHITE, Text = "", Size = O(0, size), AutomaticSize = Enum.AutomaticSize.X }, ui.top)
@@ -396,6 +396,9 @@ local function build(screen)
 		return t
 	end
 	ui.weight, ui.unit = wide("Weight", 100, 1), wide("Unit", 50, 2)
+	-- ("lb" stands on the same line as the number)
+	ui.unit.Size = O(0, 61)
+	New("UIPadding", { PaddingBottom = UDim.new(0, 11) }, ui.unit)
 	ui.shout = say(root, "", 50, 0, 0, 380, { Name = "Shout", Visible = false })
 	ui.stop = button(root, "Stop", "Stop", "red", 29, W - 88 - R, 48, 132, 66)
 	tap(ui.stop, function() if hud.doStop then hud.doStop() end end)
@@ -405,7 +408,7 @@ local function build(screen)
 	ui.hard = New("Frame", { Name = "Hard", Size = C(1, 1) }, leftSide)
 	ui.faces = buildFaces(ui.hard, H)
 	ui.shelf = buildShelf(ui.pick, W, H)
-	ui.lift = button(ui.pick, "Lift", "LIFT!", "green", 58, W - 148 - R, H - 108, 240, 112)
+	ui.lift, ui.liftWord = button(ui.pick, "Lift", "LIFT!", "green", 58, W - 148 - R, H - 108, 240, 112)
 	ui.max = button(ui.pick, "Max", "Max", "dark", 27, W - 211 - R, H - 213, 114, 66)
 	ui.undo = button(ui.pick, "Undo", "Undo", "dark", 27, W - 85 - R, H - 213, 114, 66)
 	tap(ui.lift, function() rack().Close() end)
@@ -452,7 +455,7 @@ local function build(screen)
 	local track = New("Frame", { Name = "Track", AnchorPoint = MID, Position = O(280, 86), Size = O(224, 42) }, beat)
 	Glow.Solid(track, INK, 21, { Position = O(-3, -3), Size = UDim2.new(1, 6, 1, 6) })
 	Glow.Solid(track, hex("#2B303C"), 19)
-	ui.zone, ui.sweet = Glow.Solid(track, hex("#FFC23D"), 3, { Name = "Good", AnchorPoint = MID }), Glow.Solid(track, hex("#3DEA8E"), 3, { Name = "Perfect", AnchorPoint = MID })
+	ui.zone, ui.sweet = Glow.Solid(track, hex("#FFC23D"), 3, { Name = "Good", AnchorPoint = MID, Position = C(0.677, 0.5), Size = C(0.586, 1) }), Glow.Solid(track, hex("#3DEA8E"), 3, { Name = "Perfect", AnchorPoint = MID, Position = C(0.692, 0.5), Size = C(0.277, 1) })
 	ui.tick = Glow.Solid(track, INK, 7, { Name = "Needle", AnchorPoint = MID, Size = O(16, 68) })
 	Glow.Solid(ui.tick, WHITE, 5, { Position = O(3, 3), Size = UDim2.new(1, -6, 1, -6) })
 	ui.caption = say(beat, "", 31, 280, 20, 560, { Name = "Caption" })
@@ -511,10 +514,13 @@ local function attemptLine(): string?
 	return if reps then reps.Text else ""
 end
 local last = { level = nil :: string?, reps = nil :: string?, heavy = false, coins = nil :: number?, cash = 0 }
+local hasBeat = false
 local function refresh()
 	local seated = shown and hud.gui.Enabled
 	if ui then ui.root.Visible = seated end
 	if not seated then last.level, last.coins, last.reps = nil, nil, nil return end
+	local old = player.PlayerGui:FindFirstChild("IntensityPicker") -- (looked for each time: it is made late)
+	if old and old.Enabled then old.Enabled = false end
 	local screen = Glow.Screen()
 	local key = table.concat({ math.floor(screen.size.X), math.floor(screen.size.Y), math.floor(screen.scale * 1000), math.floor(screen.left) }, ",")
 	if key ~= builtFor or not ui then
@@ -554,6 +560,7 @@ local function refresh()
 	-- plates, or - number +
 	ui.shelf.frame.Visible, ui.max.Visible, ui.undo.Visible = plates, plates, plates
 	ui.steps.Visible = not plates
+	ui.liftWord.Text = if s and s.machine.trains == "Stamina" then "RUN!" else "LIFT!"
 	local loaded = {}
 	if s and plates then
 		local list = S.plates(s)
@@ -574,6 +581,7 @@ local function refresh()
 	local untilT = player:GetAttribute("EndlessStaminaUntil")
 	local waiting = player:GetAttribute("StaminaRecovering") == true
 	ui.me.set(math.clamp(data.stamina or 0, 0, max), max, type(untilT) == "number" and untilT > workspace:GetServerTimeNow(), pump, pumped, waiting)
+	ui.auto.Visible = not picking and autoMode ~= "hidden"
 	-- lifting
 	if not picking then
 		local n = string.gsub(hud.repsLabel.Text, "%D", "")
@@ -588,13 +596,16 @@ local function refresh()
 		ui.changeWord.Text = if not rackable then "Exercise" elseif s and s.machine.trains == "Stamina" then "Speed" else "Change"
 		ui.small.Visible = plates
 		if plates then ui.paintSmall(loaded) end
-		ui.auto.Visible = autoMode ~= "hidden"
 		ui.autoLock.Visible = autoMode == "off" or autoMode == "locked"
 		local on = autoMode == "on"
 		ui.autoWord.Text, ui.autoWord.TextColor3 = if on then "Auto on" else "Auto", if on then GREEN else WHITE
 		ui.autoRim.Color = if on then GREEN else INK
 		ui.paintBeat(loaded)
-		if attempt then ui.caption.Text = attempt end
+		ui.hasPlates = #loaded > 0
+		hasBeat = s ~= nil and require(script.Parent.ActiveRep).Owns(s.machine)
+		-- ("PR attempt: tap on the mark 1/3": the count is all a kid needs)
+		local count = attempt and string.match(attempt, "%d+/%d+")
+		if attempt then ui.caption.Text = if count then LiftSoul.Press() .. ' on <font color="#4DF59A">green!</font> ' .. count else attempt end
 	end
 	-- the coins this rep paid
 	local coins = math.floor((data.coins or 0) + 0.5)
@@ -608,12 +619,16 @@ local function refresh()
 end
 local function beat()
 	if not (ui and ui.root.Visible and ui.go.Visible) then return end
-	local bar = rhythm ~= nil and rhythm.track.Visible
+	-- (the rep's own window is 0.65 s: the barbell stays up all set, only the needle comes and goes)
+	local live = rhythm ~= nil and rhythm.track.Visible
+	local bar = live or hasBeat
 	local attempt = attemptLine()
 	ui.beat.Visible = bar or attempt ~= nil
-	ui.beatBar.Visible, ui.zone.Parent.Visible = bar, bar
+	ui.beatBar.Visible, ui.zone.Parent.Visible = bar and ui.hasPlates == true, bar -- (no plates, no barbell: a cable machine shows the track alone)
 	if not bar then return end
 	if not attempt then ui.caption.Text = LiftSoul.Press() .. ' on <font color="#4DF59A">green!</font>' end
+	ui.tick.Visible = live
+	if not live then return end
 	for mine, theirs in pairs({ [ui.zone] = rhythm.zone, [ui.sweet] = rhythm.sweet }) do
 		-- (inside the round-ended track)
 		local half, x = theirs.Size.X.Scale / 2, theirs.Position.X.Scale
@@ -654,10 +669,6 @@ function LiftSoul.Attach(theHud)
 			if line.Text == "LOCKED OUT!" then LiftSoul.Shout("LOCKED OUT!", GREEN) elseif line.Text == "So close!" then LiftSoul.Shout("SO CLOSE!", ORANGE) end
 		end)
 	end
-	task.spawn(function()
-		local old = player.PlayerGui:WaitForChild("IntensityPicker", 60)
-		if old then old.Enabled = false end
-	end)
 	task.spawn(function()
 		S = rack().Soul
 		while true do
