@@ -40,3 +40,47 @@ for _, case in {
 	print(string.format("%s: lowest point at %.2f, now %.2f (shelf limit %.2f), tipped %.1f degrees %s", case[1], before, after, limit, math.deg(a),
 		if (before <= limit and a <= 0) or after <= limit + 0.005 then "PASS" elseif a > math.rad(14.9) then "AT THE 15 DEGREE LIMIT" else "FAIL"))
 end
+
+-- lifting's case: LiftView turns the camera BETWEEN two frames while the picker is open and tilting. Its turn must stay, and it must read the real view.
+-- (lune's CFrame.lookAt faces backwards; Studio's does not, checked 24 Dec)
+local GameCFrame = setmetatable({ lookAt = function(from, to)
+	local back = (from - to).Unit
+	local right = Vector3.new(0, 1, 0):Cross(back).Unit
+	return CFrame.fromMatrix(from, right, back:Cross(right), back)
+end }, { __index = CFrame })
+do
+	local want = Vector3.new(1, -2, -3)
+	assert((GameCFrame.lookAt(Vector3.new(4, 5, 6), Vector3.new(4, 5, 6) + want).LookVector - want.Unit).Magnitude < 1e-3, "the stand-in lookAt is wrong")
+end
+local function start(guarded, early)
+	local clock, steps, cam = 10, {}, { CFrame = CFrame.new(0, 3, 12) * CFrame.Angles(-0.25, 0, 0), CameraType = "Custom", FieldOfView = 70, ViewportSize = { X = 844, Y = 390 } }
+	local function box(y, h) return { Visible = true, AbsolutePosition = { X = 0, Y = y }, AbsoluteSize = { X = 844, Y = h } } end
+	local part = function(y) return { Position = Vector3.new(0, y, 0), IsA = function() return true end } end
+	local parts = { Head = part(-1.6), UpperTorso = part(-2.2) }
+	local env = setmetatable({ workspace = { CurrentCamera = cam }, os = { clock = function() return clock end }, CFrame = GameCFrame, Vector3 = Vector3,
+		Enum = { CameraType = { Custom = "Custom" } }, game = { GetService = function() return { GetGuiInset = function() return { Y = 0 } end } end },
+		player = { Character = { FindFirstChild = function(_, n) return parts[n] end } },
+		ui = { root = { Visible = true }, pick = { Visible = true }, shelf = { frame = { Visible = true }, scroll = box(200, 90) }, steps = box(300, 80) } }, { __index = getfenv() })
+	local block = soul.Source:match("(local AIM_MAX = .-)\nfunction LiftSoul%.Attach")
+	if early then block = block:gsub("local AIM_WAIT = 1 ", "local AIM_WAIT = -1 ") end
+	local off, on, guard = luau.load("local LiftSoul = {}\n" .. block .. "\nsatAt = 10\nreturn aimOff, aimOn, guardStartView", { environment = env })()
+	local seen, turned
+	local view = { Leave = function() end, Enter = function() seen = cam.CFrame turned = CFrame.new(9, 3, 9) * CFrame.Angles(0, 0.7, 0) cam.CFrame = turned end }
+	if guarded then guard(view) end
+	local real, most = cam.CFrame, 0
+	local function frame() off() local base = cam.CFrame on(1 / 60) clock += 1 / 60 most = math.max(most, math.acos(math.clamp(base.LookVector:Dot(cam.CFrame.LookVector), -1, 1))) end
+	for _ = 1, 48 do frame() end -- 0.8 s, the latest moment LiftView turns
+	local tiltThen = most
+	view.Enter()
+	off()
+	local kept, readReal = (cam.CFrame.Position - turned.Position).Magnitude < 1e-3 and cam.CFrame.LookVector:Dot(turned.LookVector) > 0.999999, (seen.LookVector - real.LookVector).Magnitude < 1e-4
+	for _ = 1, 120 do frame() end
+	off()
+	local after = (cam.CFrame.Position - turned.Position).Magnitude < 1e-3 and cam.CFrame.LookVector:Dot(turned.LookVector) > 0.99999
+	return kept, readReal, after, math.deg(tiltThen), math.deg(most)
+end
+for _, case in { { "without the guard, tilting from the start", false, true, false }, { "guard only, tilting from the start", true, true, true }, { "guard and 1 s wait", true, false, true } } do
+	local kept, readReal, after, early, most = start(case[2], case[3])
+	print(string.format("%s: tilt when LiftView turns %.1f, later up to %.1f degrees; its turn stays %s, it read the real view %s, still there 2 s later %s: %s", case[1], early, most,
+		tostring(kept), tostring(readReal), tostring(after), if (kept and readReal and after) == case[4] and most > 1 and most < 15.1 and (case[3] or early < 0.01) then "PASS" .. (if case[4] then "" else " (fails as it should)") else "FAIL"))
+end

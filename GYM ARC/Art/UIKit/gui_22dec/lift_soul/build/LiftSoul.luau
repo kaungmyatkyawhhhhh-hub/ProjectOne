@@ -406,10 +406,7 @@ local function build(screen)
 	New("UIPadding", { PaddingBottom = UDim.new(0, 11) }, ui.unit)
 	ui.shout = say(root, "", 50, 0, 0, 380, { Name = "Shout", Visible = false })
 	ui.stop = button(root, "Stop", "Stop", "red", 29, W - 88 - R, 48, 132, 66)
-	tap(ui.stop, function()
-		LiftSoul.Settle() -- (LiftView reads the view's tilt as you get off: give it the real one)
-		if hud.doStop then hud.doStop() end
-	end)
+	tap(ui.stop, function() if hud.doStop then hud.doStop() end end)
 	ui.me = buildMe(leftSide)
 	-- choosing
 	ui.pick = New("Frame", { Name = "Pick", Size = C(1, 1) }, root)
@@ -477,7 +474,6 @@ function LiftSoul.Press(): string
 end
 -- one tilted word at a time, gone within a second
 local shoutToken = 0
-function LiftSoul.Settle() end -- (set below, with the picking view)
 function LiftSoul.Shout(text: string, color: Color3?)
 	if not ui or not ui.root.Visible then return end
 	shoutToken += 1
@@ -653,7 +649,8 @@ end
 -- and chest stand above the shelf; LIFT! eases it back. Put on after the camera scripts and taken off before them (as
 -- LiftFramingClient does), so Roblox's camera, LiftView and the zoom never see it. The aim is measured, so a clear view stays put.
 local AIM_MAX = math.rad(15)
-local aim, aimed, plain = 0, nil :: CFrame?, nil :: CFrame?
+local AIM_WAIT = 1 -- seconds after you get on: LiftView's start view lands first (it waits up to 0.8 s for the body)
+local aim, satAt, aimed, plain = 0, 0, nil :: CFrame?, nil :: CFrame?
 -- how far to tip down (radians): points = world positions to keep above `limit` (0 = top of the view, 1 = bottom)
 function LiftSoul.Tip(cf: CFrame, tanV: number, points: { Vector3 }, limit: number): number
 	local want, floor = 0, math.atan((2 * limit - 1) * tanV)
@@ -670,16 +667,22 @@ local function aimOff()
 	end
 	aimed, plain = nil, nil
 end
-function LiftSoul.Settle()
-	aimOff()
-	aim = 0
-	if ui then ui.pick.Visible = false end
+-- LiftView reads and turns the camera as you get on and off, at any moment between two frames: it always gets the real view
+local function guardStartView(view)
+	for _, name in ipairs({ "Enter", "Leave" }) do
+		local real = view[name]
+		view[name] = function(...)
+			aimOff()
+			aim = 0
+			return real(...)
+		end
+	end
 end
 local function aimOn(dt: number)
 	local camera, character = workspace.CurrentCamera, player.Character
 	if not camera or camera.CameraType ~= Enum.CameraType.Custom then aim = 0 return end
 	local cf, want = camera.CFrame, 0
-	if ui and character and ui.root.Visible and ui.pick.Visible then
+	if ui and character and os.clock() - satAt > AIM_WAIT and ui.root.Visible and ui.pick.Visible then
 		local plates = ui.shelf.frame.Visible
 		local item = if plates then ui.shelf.scroll else ui.steps
 		local top = item.AbsolutePosition.Y + item.AbsoluteSize.Y * (if plates then 0.2 else 0) + game:GetService("GuiService"):GetGuiInset().Y
@@ -713,7 +716,7 @@ function LiftSoul.Attach(theHud)
 	local show, setPump, setAuto = hud.show, hud.setPump, hud.setAuto
 	function hud.show(on: boolean)
 		show(on)
-		shown = on
+		shown, satAt = on, os.clock()
 		player:SetAttribute("LiftHud", if on then true else nil)
 	end
 	function hud.setPump(fill: number, isPumped: boolean, ...)
@@ -739,6 +742,7 @@ function LiftSoul.Attach(theHud)
 		end
 	end)
 	RunService.RenderStepped:Connect(beat)
+	guardStartView(require(Shared.LiftView))
 	RunService:BindToRenderStep("LiftSoulAimOff", Enum.RenderPriority.Camera.Value - 3, aimOff)
 	RunService:BindToRenderStep("LiftSoulAim", Enum.RenderPriority.Camera.Value + 3, aimOn)
 end
