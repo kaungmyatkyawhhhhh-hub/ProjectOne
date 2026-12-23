@@ -163,3 +163,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | the beaten legend stayed on the road for the rest of an endless match: the old rule was written for a match that ends with him | when a mode goes on longer, look at what is only cleaned up at the end
 - 23 Dec | legends td | evening light in dark orange with orange leaves looked like Halloween | late light = pink and violet with green kept, look at it once before wiring it up
 - 23 Dec | legends td | three of four gamemode cards had the same name as title, only a small tag told them apart | read only the big words of a choice screen: every card must already be different
+- 23 Dec | legends td | the bow moved Motor6D joints, new avatars have AnimationConstraints there | look at the joint class in Play before moving a player's body
+- 23 Dec | legends td | the second chance and the sixth unit would have bought places in the best list | for every thing we sell ask which list or prize it could buy

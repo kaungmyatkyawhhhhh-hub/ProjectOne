@@ -5,7 +5,7 @@ Sim.__index = Sim
 function Sim.new(cfg: any, seed: number?): any
 	return setmetatable({ cfg = cfg, rng = if seed then Random.new(seed) else Random.new(), clock = 0, phase = "Count", ends = cfg.CountTime, wave = 0,
 		baseHP = cfg.BaseHP, players = {}, units = {}, nextUnit = 1, version = 0, enemies = {}, nextId = 1, queue = {}, at = 1, events = {}, shots = {},
-		boss = nil, told = {}, bags = 0, powerAt = 0, result = "", earned = 0, most = 0 }, Sim) :: any
+		boss = nil, told = {}, bags = 0, powerAt = 0, bows = 0, bowTill = 0, result = "", earned = 0, most = 0 }, Sim) :: any
 end
 function Sim._fx(self: any, e: any)
 	table.insert(self.events, e)
@@ -16,7 +16,7 @@ function Sim.join(self: any, id: number, loadout: any)
 	if p then
 		p.on = true
 	else
-		self.players[id] = { on = true, coins = self.cfg.StartCoins + self.earned, load = loadout, did = { Place = 0, Up = 0, Kill = 0, Wave = 0 } } -- did = for the daily goals
+		self.players[id] = { on = true, coins = self.cfg.StartCoins + self.earned, load = loadout, kinds = {}, did = { Place = 0, Up = 0, Kill = 0, Wave = 0 } } -- did = for the daily goals
 	end
 end
 function Sim.leave(self: any, id: number)
@@ -71,6 +71,7 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 			return false, why
 		end
 		p.coins -= def.Cost
+		p.kinds[b] = true
 		p.did.Place += 1
 		if self.phase == "Count" and not next(self.units) then
 			self.ends = math.max(self.ends, self.clock + cfg.CountFrom)
@@ -86,6 +87,15 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 			return false, nil
 		end
 		self:_unhat(u)
+		return true, nil
+	end
+	if what == "Bow" then -- you bow, he bows back and spills his water. Anyone may, the first one counts
+		if not self.boss or self.bowTill <= self.clock then
+			return false, nil
+		end
+		self.bowTill, self.boss.hop, self.boss.bent = 0, nil, self.clock + cfg.Bow.Time
+		self.powerAt = math.max(self.powerAt, self.clock + cfg.Bow.Time + 1)
+		self:_fx({ t = "spill", who = id })
 		return true, nil
 	end
 	if not u or u.owner ~= id then
@@ -129,9 +139,11 @@ function Sim._spawn(self: any, kind: string, dist: number?)
 	self.nextId = self.nextId % 65000 + 1
 	table.insert(self.enemies, e)
 	if kind == "Boss" then
-		self.boss, self.bags, self.powerAt = e, 0, self.clock + (cfg.Whistle or cfg.Hop).First
+		local met = self.met
+		self.met = true
+		self.boss, self.bags, self.bows, self.bowTill, self.powerAt = e, 0, 0, 0, self.clock + (cfg.Whistle or cfg.Hop).First
 		self.hatAt = self.clock + (if cfg.Throw then cfg.Throw.First else 0)
-		self:_fx({ t = "boss", again = self.wave > cfg.Lap })
+		self:_fx({ t = "boss", again = met or self.wave > cfg.Lap })
 	end
 end
 function Sim._startWave(self: any)
@@ -151,6 +163,26 @@ function Sim._startWave(self: any)
 		self:_fx({ t = "omen", n = self.wave })
 	end
 end
+function Sim.again(self: any): boolean -- a second chance: the wave that broke the base comes once more. Once in a match
+	if self.result ~= "Lose" or self.used then
+		return false
+	end
+	self.used, self.result, self.phase, self.ends = true, "", "Rest", self.clock + self.cfg.RestTime + 2
+	self.baseHP, self.wave, self.enemies, self.queue, self.at, self.boss = math.ceil(self.cfg.BaseHP / 2), math.max(0, self.wave - 1), {}, {}, 1, nil
+	for _, u in self.units do
+		u.stun, u.hat = 0, nil
+	end
+	self.version += 1
+	self:_fx({ t = "again" })
+	return true
+end
+function Sim.fair(self: any, id: number): boolean -- may this run stand in the best list? Not with bought help: a second chance or a sixth kind of unit
+	local n = 0
+	for _ in self.players[id].kinds do
+		n += 1
+	end
+	return not self.used and n <= self.cfg.Loadout
+end
 function Sim._finish(self: any, result: string)
 	self.result, self.phase, self.ends = result, "Result", 0
 	self.enemies, self.boss = {}, nil
@@ -166,8 +198,12 @@ function Sim._trick(self: any, kind: string) -- the first time in a match: a hin
 		self:_fx({ t = "trick", kind = kind })
 	end
 end
+function Sim._safe(self: any, e: any): boolean -- under water, or just getting up
+	local hop = self.cfg.Hop
+	return e.hp <= 0 or e.lies ~= nil and e.lies > self.clock or e.hop ~= nil and hop.Under == true and self.clock - e.hop >= hop.Crouch
+end
 function Sim._hit(self: any, e: any, dmg: number, slow: number?)
-	e.hp -= dmg
+	e.hp -= dmg * (if e.bent and e.bent > self.clock then self.cfg.Bow.Harm else 1)
 	if slow and slow >= (if e.slowTill > self.clock then e.slow else 0) then
 		e.slow, e.slowTill = if e.kind == "Boss" then slow * 0.4 else slow, self.clock + 1.6
 	end
@@ -190,7 +226,7 @@ function Sim._fire(self: any, u: any, dt: number)
 	local lv, r2 = u.level, def.Range[u.level] ^ 2
 	local first = nil
 	for _, e in self.enemies do -- the one furthest along
-		if e.hp > 0 and (not first or e.dist > first.dist) and (e.pos.X - u.pos.X) ^ 2 + (e.pos.Z - u.pos.Z) ^ 2 <= r2 then
+		if not self:_safe(e) and (not first or e.dist > first.dist) and (e.pos.X - u.pos.X) ^ 2 + (e.pos.Z - u.pos.Z) ^ 2 <= r2 then
 			first = e
 		end
 	end
@@ -207,7 +243,7 @@ function Sim._fire(self: any, u: any, dt: number)
 	else
 		local at, reach = if def.Kind == "around" then u.pos else first.pos, if def.Kind == "around" then r2 else def.Splash ^ 2
 		for _, e in self.enemies do
-			if (e.pos.X - at.X) ^ 2 + (e.pos.Z - at.Z) ^ 2 <= reach then
+			if (e.pos.X - at.X) ^ 2 + (e.pos.Z - at.Z) ^ 2 <= reach and not self:_safe(e) then
 				self:_hit(e, dmg, slow)
 			end
 		end
@@ -237,6 +273,9 @@ function Sim.step(self: any, dt: number)
 			if t >= hop.Crouch + hop.Air then
 				e.hop = nil
 			end
+		end
+		if e.bent and e.bent > self.clock or e.lies and e.lies > self.clock then
+			go = 0
 		end
 		e.dist += go * dt
 		e.pos = cfg.pointAt(e.dist)
@@ -279,6 +318,12 @@ function Sim.step(self: any, dt: number)
 				end
 			end
 		end
+		local ask = cfg.Bow and cfg.Bow.At[self.bows + 1]
+		if ask and boss.hp <= boss.max * ask and not boss.hop then
+			self.bows += 1
+			self.bowTill = self.clock + cfg.Bow.Open
+			self:_fx({ t = "bow" })
+		end
 		local share = cfg.Bag.At[self.bags + 1]
 		if share and boss.hp <= boss.max * share then
 			self.bags += 1
@@ -292,7 +337,13 @@ function Sim.step(self: any, dt: number)
 	end
 	local keep, pay, torn, fallen = {}, 0, {}, 0
 	for _, e in self.enemies do
-		if e.hp <= 0 then
+		local rise = cfg.Enemies[e.kind].Rise
+		if e.hp <= 0 and rise and not e.rose then -- a daruma: down, and up again
+			e.rose, e.hp, e.lies = true, e.max * rise, self.clock + 0.9
+			self:_fx({ t = "rise", id = e.id })
+			self:_trick(e.kind)
+			table.insert(keep, e)
+		elseif e.hp <= 0 then
 			fallen += 1
 			pay += cfg.Enemies[e.kind].Coins
 			if e.kind == "Boss" then
@@ -335,7 +386,11 @@ function Sim.step(self: any, dt: number)
 		end
 	end
 end
--- f32 clock, u8 n, n x { u16 id, u8 kind, u16 dist*50, u8 hp, u8 1 = slowed, 2 = running }
+-- the share of the time you still have to bow, 0 = nobody asks
+function Sim.bowLeft(self: any): number
+	return if self.boss and self.cfg.Bow then math.clamp(math.ceil((self.bowTill - self.clock) / self.cfg.Bow.Open * 40) / 40, 0, 1) else 0
+end
+-- f32 clock, u8 n, n x { u16 id, u8 kind, u16 dist*50, u8 hp, u8 1 = slowed, 2 = running, 3 = lies on the ground, 4 = bows }
 function Sim.snapshot(self: any): buffer
 	local n = math.min(#self.enemies, 120)
 	local b = buffer.create(5 + n * 7)
@@ -347,7 +402,7 @@ function Sim.snapshot(self: any): buffer
 		buffer.writeu8(b, o + 2, e.k)
 		buffer.writeu16(b, o + 3, math.clamp(e.dist * 50, 0, 65535))
 		buffer.writeu8(b, o + 5, math.clamp(math.ceil(e.hp / e.max * 255), 0, 255))
-		buffer.writeu8(b, o + 6, if e.slowTill > self.clock then 1 elseif e.dashTill and e.dashTill > self.clock then 2 else 0)
+		buffer.writeu8(b, o + 6, if e.lies and e.lies > self.clock then 3 elseif e.bent and e.bent > self.clock then 4 elseif e.slowTill > self.clock then 1 elseif e.dashTill and e.dashTill > self.clock then 2 else 0)
 	end
 	return b
 end

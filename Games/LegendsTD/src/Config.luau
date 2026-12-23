@@ -70,6 +70,28 @@ C.Units = {
 }
 C.Loadout = 5
 C.UnitCap = 16
+-- FOR ROBUX. Fixed things only: no gold, no luck, no rolls (owner). Id = 0: not made on Roblox yet, so nobody sees it. Want = the price we would ask, the real one comes from Roblox
+C.Shop = {
+	{ Key = "Pack", Id = 0, Pass = true, Want = 99, Title = "RANCH TEAM", Line = "Capybara and Gallo", Units = { "Capybara", "Gallo" }, Color = rgb(64, 156, 255) },
+	{ Key = "Slot", Id = 0, Pass = true, Want = 149, Title = "6TH UNIT", Line = "Bring six, not five", Color = rgb(178, 92, 255) },
+	{ Key = "Fast", Id = 0, Pass = true, Want = 199, Title = "3X SPEED", Line = "For your whole match", Color = rgb(255, 150, 40) },
+	{ Key = "Life", Id = 0, Pass = false, Want = 29, Title = "2ND CHANCE", Line = "Base lost? Play on", Color = rgb(62, 184, 78) },
+}
+function C.selling(test: boolean): { any }
+	local l = {}
+	for _, q in C.Shop do
+		if q.Id > 0 or test then
+			table.insert(l, q)
+		end
+	end
+	return l
+end
+function C.slots(get: (string) -> any): number
+	return C.Loadout + (if get("P_Slot") then 1 else 0)
+end
+function C.nextSpeed(now: number, fast: boolean): number
+	return if now >= (if fast then 3 else 2) then 1 else now + 1
+end
 C.StarPower = 0.2 -- every extra copy: +20% damage, up to 5 stars
 C.MaxStars = 5
 C.SellBack = 0.6
@@ -162,6 +184,36 @@ C.Legends = {
 		Hop = { First = 7, Every = 9, Far = 20, Crouch = 0.45, Air = 0.75 }, -- the hut jumps along the road, over your units' range
 		Bag = { At = { 0.75, 0.5, 0.25 }, Count = 8, Kind = "Goose", Say = "Her geese fly out!" },
 		OmenWaves = { [3] = "The ground shakes. Something big is walking...", [6] = "Did that house just move?" },
+	},
+	-- the river spirit of Japan: the water in the bowl on his head is his strength, and he is so polite that he always bows back (the tale). Not in LegendOrder yet: his body and his map come first
+	Kappa = {
+		Title = "KAPPA", Mode = "FALLEN", Sub = "The Spirit of the River", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him to unlock", Away = "You beat the Kappa! He won't join you yet.", Him = "him", Need = "Yaga",
+		Map = "River",
+		KindOrder = { "Lantern", "Umbrella", "Daruma", "Boss" },
+		Enemies = {
+			Lantern = { HP = 44, Speed = 12.5, Coins = 4, Leak = 1 },
+			Umbrella = { HP = 30, Speed = 21, Coins = 4, Leak = 1 },
+			Daruma = { HP = 170, Speed = 9, Coins = 15, Leak = 4, Rise = 0.4, Say = "A daruma always gets up again. Once." },
+			Boss = { HP = 5600, Speed = 5, Coins = 0, Leak = 99 },
+		},
+		HPGrowth = 1.2, WinGold = 120, BossScene = 8,
+		Waves = {
+			{ { "Lantern", 10, 0.85, 0 } },
+			{ { "Lantern", 14, 0.55, 0 }, { "Umbrella", 8, 0.45, 5 } },
+			{ { "Umbrella", 22, 0.34, 0 }, { "Lantern", 14, 0.5, 4 } },
+			{ { "Daruma", 3, 2.4, 0 }, { "Lantern", 24, 0.42, 3 } },
+			{ { "Umbrella", 38, 0.26, 0 }, { "Daruma", 3, 2, 5 } },
+			{ { "Lantern", 42, 0.3, 0 }, { "Daruma", 5, 1.8, 4 } },
+			{ { "Umbrella", 32, 0.24, 0 }, { "Lantern", 30, 0.3, 4 }, { "Daruma", 4, 1.8, 8 } },
+			{ { "Daruma", 8, 1.5, 0 }, { "Lantern", 40, 0.28, 5 } },
+			{ { "Daruma", 10, 1.3, 0 }, { "Umbrella", 40, 0.22, 6 } },
+			{ { "Boss", 1, 1, 0 }, { "Lantern", 28, 0.6, 9 }, { "Umbrella", 20, 0.5, 20 } },
+		},
+		Whistle = false,
+		Hop = { First = 7, Every = 10, Far = 18, Crouch = 0.5, Air = 1.1, Under = true }, -- he dives: nobody can hit him until he comes up
+		Bow = { At = { 0.7, 0.35 }, Open = 7, Time = 5, Harm = 1.6, Say = "He is very polite. BOW!" }, -- at these HP shares you can bow. He bows back, his water runs out: he stands still and takes Harm times the damage
+		Bag = { At = { 0.5 }, Count = 8, Kind = "Lantern", Say = "He calls the lanterns!" },
+		OmenWaves = { [3] = "Something splashed. Who took the cucumbers?", [7] = "Wet footprints, all along the road..." },
 	},
 }
 
@@ -355,7 +407,7 @@ end
 function C.hardOpen(name: string, get: (string) -> any): boolean
 	return C.Legends[name].HardSide ~= nil and (get("W_" .. name) or 0) > 0
 end
-local usual = { Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance, Endless = false, BossGrowth = 1 }
+local usual = { Bow = false, Hard = false, Tough = 1, MissStep = 1, Throw = false, DropChance = C.DropChance, Endless = false, BossGrowth = 1 }
 function C.use(name: string, hard: boolean?, map: string?, endless: boolean?) -- no map = where the legend comes from
 	local l = C.Legends[name]
 	local place = map or l.Map

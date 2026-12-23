@@ -80,8 +80,13 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {},
+	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {}, owned = {}, packed = p:GetAttribute("Packed") == true, lives = p:GetAttribute("Lives"), bills = p:GetAttribute("Bills"),
 		goals = { day = p:GetAttribute("GDay"), n = { p:GetAttribute("G1") or 0, p:GetAttribute("G2") or 0, p:GetAttribute("G3") or 0 } } } :: any
+	for _, q in Cfg.Shop do
+		if p:GetAttribute("P_" .. q.Key) then
+			table.insert(d.owned, q.Key)
+		end
+	end
 	for _, l in Cfg.LegendOrder do
 		d.legends[l] = { wins = p:GetAttribute("W_" .. l), miss = p:GetAttribute("M_" .. l), hard = p:GetAttribute("H_" .. l), best = p:GetAttribute("B_" .. l) }
 	end
@@ -97,6 +102,17 @@ local function whole(v: any, otherwise: number): number
 	return if type(v) == "number" and v == v and v >= 0 and v < 1e12 then math.floor(v) else otherwise
 end
 function Save.apply(p: Instance, d: any, Cfg: any)
+	for _, q in Cfg.Shop do -- as it was at the last visit. The server asks Roblox again right after
+		if q.Pass and type(d.owned) == "table" and table.find(d.owned, q.Key) then
+			p:SetAttribute("P_" .. q.Key, true)
+		end
+	end
+	p:SetAttribute("Packed", d.packed == true)
+	p:SetAttribute("Lives", whole(d.lives, 0))
+	p:SetAttribute("Bills", if type(d.bills) == "string" then d.bills else "")
+	local slots = Cfg.slots(function(k)
+		return p:GetAttribute(k)
+	end)
 	local units, team, n, last = if type(d.units) == "table" then d.units else {}, if type(d.team) == "table" then d.team else {}, 0, ""
 	for _, k in Cfg.UnitOrder do
 		local stars = math.min(whole(units[k], 0), Cfg.MaxStars)
@@ -104,7 +120,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 			stars = math.max(1, stars)
 		end
 		if stars > 0 then
-			local on = table.find(team, k) ~= nil and n < Cfg.Loadout
+			local on = table.find(team, k) ~= nil and n < slots
 			n += if on then 1 else 0
 			last = if on then k else last
 			p:SetAttribute("U_" .. k, stars)
@@ -114,7 +130,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 	if not Cfg.mayTakeOut("", function(k)
 		return p:GetAttribute(k)
 	end) then -- nobody you could buy first
-		if n >= Cfg.Loadout then
+		if n >= slots then
 			p:SetAttribute("E_" .. last, false)
 		end
 		p:SetAttribute("E_Llanero", true)

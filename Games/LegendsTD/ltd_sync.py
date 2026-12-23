@@ -6,7 +6,7 @@ for l in open(sys.argv[1],encoding="utf-8"):
     if "not found " in l or "twice " in l:
         c=(json.loads(l).get("message") or {}).get("content")
         for x in c if isinstance(c,list) else []:
-            if x.get("type")=="tool_result" and x.get("is_error"): bad.add(x["tool_use_id"])
+            if x.get("type")=="tool_result" and x.get("is_error") and re.search(r"(not found|twice) \d",json.dumps(x.get("content"))): bad.add(x["tool_use_id"])
 for l in open(sys.argv[1],encoding="utf-8"):
     if "--LTD" not in l: continue
     m=json.loads(l).get("message") or {}
@@ -22,6 +22,8 @@ for l in open(sys.argv[1],encoding="utf-8"):
             # {"Name", [==[old]==], [==[new]==]} or {"Name", CUT, [==[from here]==], [==[up to here]==], [==[new]==]}
             for n,cut,a,b in re.findall(r'\{"(\w+)", (?:CUT, \[==\[\n?(.*?)\]==\], )?\[==\[\n?(.*?)\]==\], (?:\[==\[\n?(.*?)\]==\]|"")\}',t,re.S):
                 if n.endswith("_check"):  # tests are kept as files
+                    if n in F and a in F[n]: F[n]=F[n].replace(a,b); continue  # a test put in this session
+                    if n in F and b in F[n]: continue
                     q=os.path.join(S,"..","tests",n+".luau"); T=open(q,encoding="utf-8").read()
                     if b not in T: assert T.count(a)==1,(n,a[:50]); open(q,"w",encoding="utf-8",newline="\n").write(T.replace(a,b))
                     continue

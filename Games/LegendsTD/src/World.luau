@@ -347,7 +347,7 @@ function World.snap(b: buffer, shots: any)
 				Art.sound("honk", 0.22, 1.15 + math.random() * 0.25)
 			end
 		end
-		e.hp, e.slowed, e.dash = hp, how == 1, how == 2
+		e.hp, e.slowed, e.dash, e.lies, e.bows = hp, how == 1, how == 2, how == 3, how == 4
 		seen[id] = true
 	end
 	for _, s in shots do

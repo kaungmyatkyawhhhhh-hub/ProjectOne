@@ -5,7 +5,8 @@ local RunService, Lighting = game:GetService("RunService"), game:GetService("Lig
 local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
-local Save = require(script:WaitForChild("Save")) :: any
+local Save, Best = require(script:WaitForChild("Save")) :: any, require(script:WaitForChild("Best")) :: any
+local Paid = require(script:WaitForChild("Paid")) :: any
 local Goals = require(LTD:WaitForChild("Goals")) :: any
 local State, Act, Fx, Snap = LTD:WaitForChild("State"), LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local Units = State:WaitForChild("Units")
@@ -80,6 +81,11 @@ local function choose(mode: string, place: string)
 	set(State, "Map", place)
 end
 -- a copy of a unit: new, one more star, or gold when it is full
+local function slots(p: Player): number
+	return Cfg.slots(function(k)
+		return get(p, k)
+	end)
+end
 local function give(p: Player, kind: string): (boolean, number, boolean)
 	local stars = get(p, "U_" .. kind) or 0
 	if stars >= Cfg.MaxStars then
@@ -92,7 +98,7 @@ local function give(p: Player, kind: string): (boolean, number, boolean)
 		for _, k in Cfg.UnitOrder do
 			n += if get(p, "E_" .. k) then 1 else 0
 		end
-		set(p, "E_" .. kind, n < Cfg.Loadout)
+		set(p, "E_" .. kind, n < slots(p))
 	end
 	return stars == 0, stars + 1, false
 end
@@ -130,6 +136,7 @@ local function publish()
 	set(State, "BaseHP", if sim then math.ceil(sim.baseHP) else Cfg.BaseHP)
 	set(State, "Boss", if sim and sim.boss then math.max(0, sim.boss.hp / sim.boss.max) else -1)
 	set(State, "BossMax", if sim and sim.boss then sim.boss.max else 0)
+	set(State, "Bow", if sim then sim:bowLeft() else 0)
 	set(State, "Count", if sim then sim:countdown() else 0)
 	set(State, "Speed", speed)
 	set(State, "Result", if sim then sim.result else "")
@@ -334,13 +341,15 @@ local function credit(p: Player) -- what he did in this match since the last tim
 end
 local function cash(p: Player): (number, boolean, number) -- Endless: the waves you beat are yours, however it ends. Gives the gold, if this is your best, and the best before
 	local s = sim and sim.players[p.UserId]
-	if not Cfg.Endless or not s or s.cashed or sim.wave == 0 or not get(p, "Gold") then
+	if not Cfg.Endless or not s or sim.wave == 0 or not get(p, "Gold") then
 		return 0, false, 0
 	end
-	s.cashed = true
-	local gold, best = Cfg.gold(false, sim.wave), get(p, "B_" .. Cfg.Legend) or 0
+	local gold, best = Paid.rest(s, Cfg.gold(false, sim.wave)), get(p, "B_" .. Cfg.Legend) or 0
 	set(p, "Gold", get(p, "Gold") + gold)
 	set(p, "B_" .. Cfg.Legend, math.max(best, sim.wave))
+	if sim.wave > best and get(p, "Saves") and sim:fair(p.UserId) then
+		task.spawn(Best.post, Best.store(Cfg.Legend), p.UserId, sim.wave)
+	end
 	return gold, sim.wave > best, best
 end
 local function reward()
@@ -351,7 +360,7 @@ local function reward()
 			did(p, "Win", if win then 1 else 0)
 			local gold, best, was = cash(p)
 			if not Cfg.Endless then
-				gold = Cfg.gold(win, sim.wave)
+				gold = Paid.rest(sim.players[p.UserId], Cfg.gold(win, sim.wave))
 				set(p, "Gold", get(p, "Gold") + gold)
 			end
 			set(p, "Played", true) -- from now on home shows everything
@@ -374,7 +383,7 @@ local function reward()
 					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, best = best, was = was, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
+			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = sim.players[p.UserId].paid or gold, best = best, was = was, wave = sim.wave, can = not win and not sim.used, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end
@@ -451,6 +460,44 @@ local function openCrate(p: Player)
 	did(p, "Chest", 1)
 	Fx:FireClient(p, { { t = "crate", kind = pick, new = new, star = star, full = full } })
 end
+-- FOR ROBUX (Config.Shop, Paid)
+local Market = game:GetService("MarketplaceService")
+local function TESTSHOP(): boolean
+	return RunService:IsStudio() and workspace:GetAttribute("LTD_Shop") == true
+end
+local function bought(p: Player, q: any, bill: string)
+	if q.Pass then
+		set(p, "P_" .. q.Key, true)
+		Paid.pack(p, Cfg, function(kind)
+			give(p, kind)
+		end)
+	else
+		Paid.take(p, q.Key, bill)
+	end
+	Fx:FireClient(p, { { t = "bought", key = q.Key } })
+end
+local function owns(p: Player) -- asks Roblox. No answer: what the save says stays
+	for _, q in Cfg.Shop do
+		if q.Pass and q.Id > 0 then
+			local ok, yes = pcall(Market.UserOwnsGamePassAsync, Market, p.UserId, q.Id)
+			if ok and p.Parent then
+				set(p, "P_" .. q.Key, if yes then true else nil)
+			end
+		end
+	end
+	if p.Parent then
+		Paid.pack(p, Cfg, function(kind)
+			give(p, kind)
+		end)
+	end
+end
+Market.PromptGamePassPurchaseFinished:Connect(function(p: Player, id: number, yes: boolean)
+	for _, q in Cfg.Shop do
+		if yes and q.Pass and q.Id == id and get(p, "Gold") and not get(p, "P_" .. q.Key) then
+			bought(p, q, "")
+		end
+	end
+end)
 Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 	local c, now = calls[p] or { n = 0, at = 0 }, os.clock()
 	calls[p] = c
@@ -510,11 +557,27 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 			end) then
 				set(p, "E_" .. a, false)
 			end
-		elseif n < Cfg.Loadout then
+		elseif n < slots(p) then
 			set(p, "E_" .. a, true)
 		end
+	elseif what == "Again" then -- a second chance, for the whole team
+		if sim and sim.phase == "Result" and not moving and get(p, "Lives") > 0 and sim:again() then
+			set(p, "Lives", get(p, "Lives") - 1)
+			spare = 0
+			publish()
+		end
+	elseif what == "Buy" and TESTSHOP() then -- in Studio nothing is for sale yet: it is simply given
+		for _, q in Cfg.Shop do
+			if q.Key == a and q.Id == 0 then
+				bought(p, q, game:GetService("HttpService"):GenerateGUID(false))
+			end
+		end
 	elseif what == "Speed" and sim then
-		speed = if speed == 1 then 2 else 1
+		local fast = false -- one friend who has it is enough
+		for _, q in here() do
+			fast = fast or get(q, "P_Fast") == true
+		end
+		speed = Cfg.nextSpeed(speed, fast)
 		publish()
 	elseif sim then
 		local ok, why = sim:act(p.UserId, what, a, b)
@@ -556,6 +619,23 @@ local function flush(p: Player, close: boolean)
 	end
 	saving -= 1
 end
+Market.ProcessReceipt = function(r: any): any -- granted only when it is in the save: else Roblox asks again, and Bills knows it
+	local p = Players:GetPlayerByUserId(r.PlayerId)
+	for _, q in Cfg.Shop do
+		if p and not q.Pass and q.Id == r.ProductId and r.ProductId > 0 and visits[p] and get(p, "Gold") then
+			local new = Paid.take(p, q.Key, r.PurchaseId)
+			local visit = visits[p]
+			saving += 1
+			local ok = saver:write(visit, Save.pack(p, Cfg), false)
+			saving -= 1
+			if new then
+				Fx:FireClient(p, { { t = "bought", key = q.Key } })
+			end
+			return if ok then Enum.ProductPurchaseDecision.PurchaseGranted else Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
 task.spawn(function()
 	while true do
 		task.wait(20)
@@ -567,12 +647,27 @@ task.spawn(function()
 		end
 	end
 end)
+task.defer(function() -- the best Endless players hang in the hall
+	while true do
+		if Cfg.Map == "Lobby" then
+			for _, l in Cfg.LegendOrder do
+				local list = Best.read(Best.store(l), 8, function(id)
+					return Players:GetNameFromUserIdAsync(id)
+				end)
+				if list then
+					set(State, "Top_" .. l, Best.pack(list))
+				end
+			end
+		end
+		task.wait(90)
+	end
+end)
 game:BindToClose(function()
 	for p in table.clone(visits) do
 		task.spawn(flush, p, true)
 	end
 	local t = os.clock()
-	while saving > 0 and os.clock() - t < 28 do
+	while saving + Best.busy > 0 and os.clock() - t < 28 do
 		task.wait()
 	end
 end)
@@ -602,6 +697,7 @@ local function join(p: Player)
 	end
 	set(p, "Saves", visit ~= nil)
 	visits[p] = visit
+	task.spawn(owns, p)
 	p.AttributeChanged:Connect(function(k)
 		if k ~= "Coins" and k ~= "Vote" and k ~= "Gate" and visits[p] then
 			dirty[p] = true

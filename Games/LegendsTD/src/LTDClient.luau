@@ -48,6 +48,17 @@ function on.clear(e)
 		Hud.toast(`Wave clear! +{Cfg.WaveBonus} coins`, rgb(150, 245, 160))
 	end
 end
+function on.bought(e)
+	Hud.bought(e)
+end
+function on.again()
+	World.look(false)
+	Hud.banner("SECOND CHANCE!", rgb(255, 214, 90))
+	if Cfg.Endless then
+		Hud.toast("This run does not count for the best list.", rgb(206, 212, 236), 3.5)
+	end
+	Art.sound("clear", 0.5)
+end
 function on.leak()
 	Art.sound("leak", 0.5)
 	Hud.hurt()
@@ -89,6 +100,37 @@ function on.hat(e)
 end
 function on.unhat(e)
 	World.unhat(e.id)
+end
+function on.bow()
+	Hud.toast(Cfg.Bow.Say, rgb(150, 245, 160), 3)
+	Art.sound("prize", 0.35, 0.9)
+end
+-- whoever bowed really bends down, for everyone to see
+local function bend(ch: Model?)
+	local torso = ch and (ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("HumanoidRootPart"))
+	local joint: any = torso and (torso:FindFirstChild("Waist") or torso:FindFirstChild("RootJoint"))
+	if not joint or joint:GetAttribute("Bends") then
+		return
+	end
+	local what, key = joint, "C0"
+	if joint:IsA("AnimationConstraint") then -- newer avatars hang together by attachments
+		what, key = joint.Attachment0, "CFrame"
+	end
+	local rest = what[key]
+	joint:SetAttribute("Bends", true)
+	local go = game:GetService("TweenService"):Create(what, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true), { [key] = rest * CFrame.Angles(math.rad(if joint.Name == "Waist" then -62 else 40), 0, 0) })
+	go.Completed:Connect(function()
+		what[key] = rest
+		joint:SetAttribute("Bends", nil)
+	end)
+	go:Play()
+end
+function on.spill(e)
+	local p = game:GetService("Players"):GetPlayerByUserId(e.who)
+	bend(p and p.Character)
+	Hud.banner("HE BOWS BACK!", rgb(150, 235, 255))
+	Hud.toast("His water runs out. Hit him now!", rgb(170, 230, 255), 3)
+	Art.sound("clear", 0.5, 0.9)
 end
 function on.trick(e)
 	Hud.toast(Cfg.Enemies[e.kind].Say, rgb(255, 214, 130), 3.2)

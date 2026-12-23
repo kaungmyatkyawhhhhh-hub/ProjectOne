@@ -140,6 +140,9 @@ end
 local function starsOf(name: string): (number, number)
 	return me:GetAttribute("U_" .. name) or 0, me:GetAttribute("M_" .. name) or 0
 end
+local function mine(k: string): any
+	return me:GetAttribute(k)
+end
 local function first(): boolean -- nothing played yet: home shows only PLAY
 	return me:GetAttribute("Played") == false
 end
@@ -320,6 +323,30 @@ plate(coins, NAVY, "glass")
 local coinText = price(coins, "Coin", 18, { Position = U2(0, 2) })
 local hint = text(root, "", 16, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -146), Size = U2(520, 24), TextColor3 = rgb(255, 232, 150) })
 local hintStrip = strip(root, { AnchorPoint = V2(0.5, 1), Size = U2(520, 26) })
+-- the Kappa is hurt and polite: one big button, its light runs out with the time you have
+local function bow()
+	if (State:GetAttribute("Bow") or 0) > 0 then
+		Act:FireServer("Bow")
+	end
+end
+local bowBtn = button(root, GREEN, U2(232, 76), { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Visible = false, ZIndex = 8 }, bow)
+text(bowBtn, "BOW!", 36, { Position = U2(0, 6), Size = UDim2.new(1, 0, 0, 38), ZIndex = 10 })
+shine(bowBtn)
+local bowBack = new("Frame", bowBtn, { AnchorPoint = V2(0.5, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.35, BorderSizePixel = 0, Position = UDim2.new(0.5, 0, 1, -15), Size = UDim2.new(1, -28, 0, 9), ZIndex = 9 })
+new("UICorner", bowBack, { CornerRadius = UDim.new(0, 3) })
+local bowFill = new("Frame", bowBack, { BackgroundColor3 = WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 10 })
+new("UICorner", bowFill, { CornerRadius = UDim.new(0, 3) })
+State:GetAttributeChangedSignal("Bow"):Connect(function()
+	local left = State:GetAttribute("Bow") or 0
+	if left > 0 and not bowBtn.Visible then
+		bowFill.Size = UDim2.fromScale(1, 1)
+		bowBtn.Squish.Scale = 0.6
+		Tween:Create(bowBtn.Squish, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	bowBtn.Visible = left > 0
+	Tween:Create(bowFill, TweenInfo.new(0.2, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(left, 1) }):Play()
+end)
+new("ImageLabel", root, { Name = "Warm", BackgroundTransparency = 1, Image = Art.Bodies, ImageTransparency = 0.99, AnchorPoint = V2(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = U2(340, 340), ZIndex = 0 }) -- never let go of: else your team came seconds after the result page
 local placing: string?, placeAt: Vector3? = nil, nil
 local windowOpen = false
 local openUnits: () -> ()
@@ -655,7 +682,7 @@ function openUnits()
 		for _, k in Cfg.UnitOrder do
 			n += if me:GetAttribute("E_" .. k) then 1 else 0
 		end
-		count.Text = `In your team: {n}/{Cfg.Loadout}`
+		count.Text = `In your team: {n}/{Cfg.slots(mine)}`
 		for k, c in list do
 			local have, on = me:GetAttribute("U_" .. k), me:GetAttribute("E_" .. k)
 			c.pic.ImageColor3 = if have then WHITE else rgb(86, 90, 128)
@@ -698,7 +725,7 @@ function openUnits()
 			for _, k in Cfg.UnitOrder do
 				n += if me:GetAttribute("E_" .. k) then 1 else 0
 			end
-			if not on and n >= Cfg.Loadout then
+			if not on and n >= Cfg.slots(mine) then
 				deny("Your team is full. Remove one first!")
 			elseif on and not Cfg.mayTakeOut(picked, function(k)
 				return me:GetAttribute(k)
@@ -883,6 +910,52 @@ function Hud.crate(e: any)
 	local b = button(f, GREEN, U2(150, 46), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 240) }, closeWindow, "go")
 	text(b, "NICE!", 20, { Size = UDim2.fromScale(1, 1) })
 end
+-- FOR ROBUX (Config.Shop). Nothing is shown before your first win, and nothing that is not made on Roblox yet
+local Market = game:GetService("MarketplaceService")
+local cost, playOn = {} :: any, false
+local function forSale(): { any }
+	local won = false
+	for _, l in Cfg.LegendOrder do
+		won = won or (mine("W_" .. l) or 0) > 0
+	end
+	return if won then Cfg.selling(game:GetService("RunService"):IsStudio() and workspace:GetAttribute("LTD_Shop") == true) else {}
+end
+task.spawn(function() -- the real prices
+	for _, q in Cfg.selling(false) do
+		for _ = 1, 3 do
+			local ok, i = pcall(Market.GetProductInfo, Market, q.Id, if q.Pass then Enum.InfoType.GamePass else Enum.InfoType.Product)
+			if ok then
+				cost[q.Key] = i.PriceInRobux
+				break
+			end
+			task.wait(3)
+		end
+	end
+end)
+local function robux(q: any): string
+	return `{utf8.char(0xE002)} {cost[q.Key] or (if q.Id == 0 then q.Want else "...")}`
+end
+local function buy(q: any)
+	if q.Id == 0 then
+		Act:FireServer("Buy", q.Key)
+	elseif q.Pass then
+		Market:PromptGamePassPurchase(me, q.Id)
+	else
+		Market:PromptProductPurchase(me, q.Id)
+	end
+end
+function Hud.bought(e: any)
+	for _, q in Cfg.Shop do
+		if q.Key == e.key then
+			Hud.toast(`{q.Title} is yours!`, rgb(130, 245, 150), 3)
+			Art.sound("prize", 0.5)
+		end
+	end
+	if e.key == "Life" and playOn then
+		playOn = false
+		Act:FireServer("Again")
+	end
+end
 function Hud.finish(e: any, again: boolean?) -- again = the same window once more, the way home did not work
 	stopPlacing()
 	World.select(nil)
@@ -992,12 +1065,31 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 			new("Frame", how, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.85, BorderSizePixel = 0, Position = U2(12, y + 29), Size = UDim2.new(1, -24, 0, 1), ZIndex = 2 })
 		end
 	end
-	local h = button(f, BLUE, U2(200, 50), { Position = U2(80, 302) }, function()
+	local life = nil -- a second chance: only when the base fell, once in a match
+	for _, q in if e.can then forSale() else {} do
+		life = if q.Key == "Life" then q else life
+	end
+	life = if e.can and not life and (mine("Lives") or 0) > 0 then Cfg.Shop[#Cfg.Shop] else life
+	if life then
+		playOn = false
+		local b = button(f, GOLD, U2(196, 50), { Position = U2(384, 302) }, function()
+			if (mine("Lives") or 0) > 0 then
+				Act:FireServer("Again")
+			else
+				playOn = true
+				buy(life)
+			end
+		end, "go")
+		text(b, "KEEP PLAYING", 17, { Position = U2(0, 6), Size = UDim2.new(1, 0, 0, 20) })
+		local lives = mine("Lives") or 0
+		text(b, if lives > 0 then `You have {lives}` else robux(life), 14, { Position = U2(0, 26), Size = UDim2.new(1, 0, 0, 16), FontFace = BOLD })
+	end
+	local h = button(f, BLUE, U2(if life then 150 else 200, 50), { Position = U2(if life then 0 else 80, 302) }, function()
 		closeWindow()
 		Act:FireServer("Home")
 	end)
 	text(h, "LOBBY", 20, { Size = UDim2.fromScale(1, 1) })
-	local a = button(f, if e.opens then GOLD else GREEN, U2(200, 50), { Position = U2(300, 302) }, function()
+	local a = button(f, if e.opens then GOLD else GREEN, U2(200, 50), { Position = U2(if life then 167 else 300, 302) }, function()
 		closeWindow()
 		Act:FireServer("Play")
 	end, "go")
@@ -1117,6 +1209,11 @@ local units = side(56, rgb(52, 150, 196), "Llanero", "UNITS", function()
 end)
 local chest = side(116, rgb(214, 130, 40), "Chest", "CHEST", openChest)
 local todo = side(176, rgb(126, 88, 214), "Target", "GOALS", openGoals)
+local openShop: () -> ()
+local shop = side(60, rgb(44, 158, 84), "Bolt", "SHOP", function()
+	openShop()
+end)
+shop.AnchorPoint, shop.Position = V2(1, 0), UDim2.new(1, -12, 0, 60)
 local todoReady = badge(todo, "1", RED, 24)
 todoReady.Position = UDim2.new(1, -4, 0, 2)
 local ready = badge(chest, "1", RED, 24)
@@ -1145,7 +1242,7 @@ local function page(name: string, list: { any }, w: number, h: number, stay: boo
 			local l = mark(b, "Lock")
 			l.Size, l.Position = U2(58, 58), UDim2.new(0.5, 0, 0.42, 0)
 		end
-		local up = if q.two and q.open then 20 else 0 -- room for a second small line
+		local up = if q.two and q.open then q.up or 20 else 0 -- room for a second small line
 		text(foot, q.title, 23, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -31 - up), Size = UDim2.new(1, 0, 0, 26) })
 		if q.open then
 			q.foot = foot
@@ -1160,6 +1257,58 @@ local function page(name: string, list: { any }, w: number, h: number, stay: boo
 		out[i] = b
 	end
 	return out, f
+end
+function openShop()
+	local list = {}
+	for _, q in forSale() do
+		local full = false -- never sell a unit that has all its stars
+		for _, k in q.Units or {} do
+			full = full or (mine("U_" .. k) or 0) >= Cfg.MaxStars
+		end
+		if not full or mine("P_" .. q.Key) then
+			table.insert(list, { name = q.Key, title = q.Title, line = q.Line, color = q.Color, open = true, two = true, up = 29, q = q, press = function()
+				if q.Pass and mine("P_" .. q.Key) then
+					Hud.toast("You own this already!", rgb(130, 245, 150))
+				else
+					buy(q)
+				end
+			end })
+		end
+	end
+	local cards_, f = page("SHOP", list, 168, 262)
+	local tags = {}
+	for i, b in cards_ do
+		local q = list[i].q
+		if q.Units then
+			for n = 2, 1, -1 do -- whole figures: a cut one showed its edge
+				Art.body(icon(b, q.Units[n], 140, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, if n == 1 then -30 else 32, 0, if n == 1 then 170 else 158), ZIndex = 2 }), q.Units[n])
+			end
+		elseif q.Key == "Slot" then
+			Art.body(icon(b, "Chupacabra", 168, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 0, 172), ZIndex = 2 }), "Chupacabra")
+		else
+			icon(b, if q.Key == "Fast" then "Bolt" else "Heart", 124, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 84), ZIndex = 2 })
+		end
+		if q.Key == "Slot" or q.Key == "Fast" then
+			local sign = badge(b, if q.Key == "Slot" then "+1" else "3x", INK, 50)
+			sign.Size, sign.Position = U2(50, 30), UDim2.new(1, -34, 0, 26)
+			sign.TextLabel.TextSize = 20
+		end
+		local tag = new("Frame", list[i] and b, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -16, 0, 26), ZIndex = 5 })
+		plate(tag, GREEN)
+		tags[i] = { q = q, tag = tag, word = text(tag, "", 16, { Size = UDim2.fromScale(1, 1), ZIndex = 7 }) }
+	end
+	local function show()
+		for _, t in tags do
+			local own = t.q.Pass and mine("P_" .. t.q.Key)
+			t.word.Text = if own then "OWNED" elseif t.q.Key == "Life" and (mine("Lives") or 0) > 0 then `{robux(t.q)}   (you have {mine("Lives")})` else robux(t.q)
+			paint(t.tag, if own then GREY else GREEN)
+		end
+	end
+	show()
+	local wait = me.AttributeChanged:Connect(show)
+	f.Destroying:Once(function()
+		wait:Disconnect()
+	end)
 end
 -- which map: in the lobby
 local function pickMap()
@@ -1418,6 +1567,8 @@ UIS.InputBegan:Connect(function(i, used)
 	end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then
 		tap(UIS:GetMouseLocation())
+	elseif i.KeyCode == Enum.KeyCode.B then
+		bow()
 	elseif i.KeyCode == Enum.KeyCode.Q then
 		stopPlacing()
 		World.select(nil)
@@ -1510,6 +1661,7 @@ function Hud.step(dt: number)
 	play.TextLabel.TextSize = if loaded then 30 else 22
 	local full = loaded and not first()
 	chest.Visible, units.Visible, todo.Visible, nextOne.Visible, tip.Visible = full, full, full, full, loaded and not full
+	shop.Visible = full and #forSale() > 0
 	local claims = goalsReady()
 	todoReady.Visible, todoReady.TextLabel.Text = claims > 0, tostring(claims)
 	goldPill.Visible = lobby and full and not windowOpen
