@@ -4,6 +4,40 @@ Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on tempor
 
 **Can the new look go on for Christmas? Yes, after one fix: A1. No blocker found in v4778.** A2 and A3 should go in the same pass.
 
+## v4793 re-check before the freeze (23 Dec, 20:38 to 21:15 UTC, phone size, old look first)
+
+**Old look: no blocker. Heavy lift: YES. North Star: YES. New look: NO for now** (the owner rejected its lifting screen: "it looks too much of a corporate game's GUI with no personality or feelings"; its fault A1 is fixed).
+
+| What | Old look | New look |
+|---|---|---|
+| A1 ready to grow on a machine | PASS: after STOP the player grew beside the rack (68wqe5). On the machine nothing says you are ready, as before | PASS: "Tap to GROW", one tap, grew beside the rack, no teleport (1ohlk4, rhoq0e, 6zodf2) |
+| A2 Sam's F | PASS: 0 switches in 10 s, first press opened his card (vqjvkw) | PASS: 0 in 10 s (ybfnbe) |
+| A3 Gym Buddy | PASS: under the money, clear of the growth card; the X closes it (ewpc80). Shown with a copy made by the game's own card module: the real card had not come after about 2 minutes (the game's quiet start) | not seen by me |
+| A4 hint over the growth card | PASS: ends just before it (4crsta) | n/a |
+| Coloured plates | PASS: bar and picker match, 160 mint (yf4a2s), 240 lime (w7bjm2), 220 purple; label = plates each time (365, 515, 525, 805) | same plates |
+| Big lift on | PASS on the bench: bending bar, dust, readable words, weight stays right (tiu9jf) | - |
+| Big lift and plates off | PASS: old record banner, dark plates on the player's bar (a12e3a) | - |
+| Won PR attempt | PASS: won and paid, label stayed 515 (6wls0c). The big effect on that win was not caught in a picture | - |
+| Tap beside DONE | PASS: two taps, still 1 rep (l47jgk) | - |
+| North Star | PASS: Christmas dragon, wreath compass, gold star (308376, kqubrk); off = the plain one (t2f8sy); Store card picture is right (s2as3p) | - |
+| HOME | opens (b2o2yz) | - |
+
+### Faults
+- **B1 UGLY (lifting): the squat rack can hide the player.** In 2 of 5 entries the start camera stood beside the rack at plate height: a post and the plates covered the lifter, once for the whole big lift (j0er1n, yiegou) and once for a new player with 45 lb (1ohlk4). It depends on where the camera looked before getting on. I got there by teleport, not by walking.
+- **B2 UGLY (menus): the BLIZZARD banner covers the left part of the growth card** on a phone in the old look, and its X sits on that card (9vb5km, 0vexvm).
+- SMALL (lifting): during a record the words touch: "1 Rep515 LB" (yiegou, tiu9jf); with the big lift off, "0 RepsNEW PR" (a12e3a).
+- SMALL (lifting): PR ATTEMPT loads 515 lb while 525 lb is called only "Heavy" (w7bjm2, otnu51).
+- SMALL (lifting): the faint CLICK! word lies on the plate, and says CLICK on a phone (7em5en; Studio has a mouse, so check on a real phone).
+- SMALL (menus): HOME's small words are very hard to read at phone size (b2o2yz).
+- SMALL (menus, new look): the trainer card's stat icons are plain dots (l80qc0; old look iyfdsz has icons).
+
+### Not tested
+A boss after Sam; Gym Buddy in the new look, and the pill coming back after its X; the big lift on low graphics (plates are fine there, ryquh8); a second player's view; several North Star wearers; the star in the Items and Auras menus (the test player doesn't own it); the red glove on the smallest body; a real phone.
+
+Nothing edited or saved. Lock pictures: file names end with the six letters above.
+
+`Goal: is v4793 fit for Christmas in the old look, and are the four faults gone | Check: A1 to A4 failed in v4778, pass now (A3 with a copy of the card) | Verified by: tutorial-audit, not the authors | Buffer: one line | 3D gate: no 3D`
+
 ## A. Fix first (menus)
 | # | Grade | Fault | Picture | Which look |
 |---|---|---|---|---|
