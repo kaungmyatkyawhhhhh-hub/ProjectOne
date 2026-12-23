@@ -6,7 +6,7 @@ local soul = { Source = (fs.readFile(process.args[3]):gsub("\r\n", "\n")), GetFu
 local storm = { Source = (fs.readFile(process.args[4]):gsub("\r\n", "\n")), GetFullName = function() return "BlizzardClient" end }
 local old = hud.Source
 print(luau.load(fs.readFile("14_reps_gap_and_home_on_phone.luau"), { environment = setmetatable({
-	game = { PlaceId = 80031260599632, ReplicatedStorage = { Shared = { UI = { MachineHud = hud, LiftSoul = soul } } }, StarterPlayer = { StarterPlayerScripts = { HomeClient = home, BlizzardClient = storm } } },
+	game = { PlaceId = 80031260599632, ReplicatedStorage = { Shared = { UI = { MachineHud = hud, LiftSoul = soul } } }, StarterPlayer = { StarterPlayerScripts = { HomeClient = home, BlizzardClient = storm, PumpShopClient = { Source = "local x = {}\nlocal function f()\n\t\t\taffordButton.Visible = not (UIBus.TopBusy() or player)\nend\n", GetFullName = function() return "PumpShopClient (one line stand-in)" end } } } },
 	loadstring = function(s) local ok, e = pcall(luau.compile, s) return if ok then s else error(e) end }, { __index = getfenv() }) })())
 -- the gap on the screen, in pixels: k * (weight offset + 10) - the weight's own width
 local function gap(src, k, px)

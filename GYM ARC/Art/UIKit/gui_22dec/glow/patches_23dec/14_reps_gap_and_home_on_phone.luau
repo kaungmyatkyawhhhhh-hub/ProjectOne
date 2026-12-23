@@ -1,9 +1,10 @@
--- 14. Five small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
+-- 14. Small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
 --   a) "1 Rep515 LB", "0 RepsNEW PR": the gap was measured in screen pixels and placed in scaled units, so a wide weight ate it.
 --   b) HOME's words were 5 to 7 px tall on a phone: there the camera comes closer, the words are bigger and there are fewer of them.
 --   c) the new lifting screen (switched off): a plate half out of the row no longer shows half a word.
 --   e) the new lifting screen on a phone with a notch: nothing cut off; + off LIFT!, the shout off Stop, the weight stays under a record banner.
 --   d) the new lifting screen: while you pick, the view tips down until head and chest stand above the shelf; the BLIZZARD chip sits lower under the weight.
+--   f) phone: the orange "you can afford" bar steps aside while the GYM BUDDY card is up.
 local C = game.StarterPlayer.StarterPlayerScripts
 local PATCH = {
 	{ game.ReplicatedStorage.Shared.UI.MachineHud, {
@@ -61,6 +62,10 @@ local PATCH = {
 			"\tchipShift = math.floor(shift)\n\tplaceChip()\n" },
 		{ "Kit.OnTopbar(function() mini.Position = UDim2.new(0.5, 0, 0, 10 + Kit.TopReservePx()) end)",
 			"local function placeMini() mini.Position = UDim2.new(0.5, 0, 0, chipTop()) end\nplayer:GetAttributeChangedSignal(\"LiftHud\"):Connect(placeMini)\nKit.OnTopbar(placeMini)" },
+	} },
+	{ C.PumpShopClient, {
+		{ "\t\t\taffordButton.Visible = not (UIBus.TopBusy() or player",
+			"\t\t\t-- (24 Dec: on a phone the GYM BUDDY card lay on it) it steps aside for that card too\n\t\t\tlocal buddy = Kit.TopLaneGuis.GymBuddyOffer and player.PlayerGui:FindFirstChild(\"GymBuddyOffer\")\n\t\t\taffordButton.Visible = not (UIBus.TopBusy() or (buddy and buddy.Enabled) or player" },
 	} },
 	{ C.HomeClient, {
 		{ "local pill = TopBar.AddPill(", "local phone = false -- (24 Dec) set each time HOME opens: bigger and fewer words on a phone\nlocal pill = TopBar.AddPill(" },
