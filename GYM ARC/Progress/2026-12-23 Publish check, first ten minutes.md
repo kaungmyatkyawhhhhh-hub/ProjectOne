@@ -1,3 +1,59 @@
+# v4802 second check (24 Dec, 21:56 to 22:20 UTC): new lifting screen, dark outfit
+
+**Dark outfit: YES, switch it on.** **New lifting screen: NO on phones until one fault (S1) is fixed; everything else in it works, PC is fine.** After the fix I need about 5 minutes on the phone size.
+
+Four Plays on temporary data: new player and strong player on a phone (Galaxy A06 size with a notch), strong player on PC, old screen on a phone at graphics 1. Doctor: 0 clothes or body faults, 0 server script errors. Nothing saved or changed in Edit. Pictures: shared notes folder, `second_check_lifting_phone_cut_off.jpg` and `second_check_outfit.jpg`.
+
+## New lifting screen
+| What | Result |
+|---|---|
+| New player's tutorial, bench, plates, LIFT!, Stop | works (8xceom, yab7bc); the cut-off below hurts here most |
+| Four levels, deadlift | Light 295, Normal 455, Heavy 515, New best 455; weight = plates each time (3d75yl) |
+| Plates, Undo, Max | right on phone and PC (195, +10 plate = 215, Undo = 195) |
+| Reps, stamina | reps count; low stamina is clear: orange ring, sweat, flame (uoz00n) |
+| Change three times | the old Light / Working / Heavy boxes stay away (70ubt8) |
+| Weight-stack machine, dumbbells | work: - and +, no loose plates (yc2z7e); the exercise picker opens and picks (439tkc, up8epd) |
+| Big lift won | screen clears, "455 LB NEW RECORD" on top (int2h0) |
+| Big lift lost | goes back to normal, no fail words in my pictures (anzup3); the code has "SO CLOSE!", I did not catch it |
+| Ready to grow | the machine says nothing; after Stop the growth card is there and he grew beside the machine (ndbs46, k98tba) |
+| PC | complete and good looking (48gew8, w93j31) |
+| Switch off | old screen, as before (xsn73r) |
+
+**S1 UGLY, must be fixed before the switch goes on (menus): on a phone with a notch the bottom and right are cut off.** All plate names (5, 10, 25, 45) are gone while the tutorial says "Tap 10 LB"; stamina number, timing bar and Change lose their lower half; the hint "WAIT FOR THE ..." is cut in the middle (5jsxs5, yew6sb, 8o5z5q). Measured: the screen is laid out 799x358, its ScreenGui is only 705x338 (DeviceSafeInsets, clips). On PC both are the same size. Fix idea, untested: `ScreenInsets = None` on the LiftSoul ScreenGui, or lay out from the ScreenGui's own size. TestPhoneSize does not show it; the device simulator does.
+
+SMALL:
+- lifting/menus: "New best" (455) is lighter than "Heavy" (515), and "Max" gives 485, less than Heavy. Existing rule, now easy to see.
+- menus: the + touches LIFT! on weight-stack machines (yc2z7e); no weight on screen while lifting there (w8yk5n).
+- menus: "NEW BEST" runs under Stop (pnwsz5).
+- lifting: a strong player on an exercise without a record starts at 45 lb and the bar jumps to 115 after one rep, without a word (5wo654, dp4wxn). Seen after I had set the stage back by hand, so maybe only then.
+- lifting: on the deadlift the camera can start from the side; then the timing bar covers the lifter's hands (y3z8wi).
+- tutorial: "Press SPACE to leave to keep going" on a phone (yab7bc). Studio has a keyboard, so check on a real phone.
+
+## Dark outfit
+| Question | Answer |
+|---|---|
+| Easy to see on a dark floor, phone, graphics 1? | Yes. The outline does it, in the hall, the squat pit and the arm room (iriwh6, nacalz) |
+| Does growing still show? | Yes: taller and wider at 8, 20, 25 from the same spot (smujuw, ceb4pe, 8lgmgu); off for comparison ay7fqt. I had the muscles on full at all three, so body-limbs' own pictures show the muscle part |
+| Same clothes in the previews? | My Body yes, it is the player himself (qgeazf). Trainers and Shop show no player, only trainers and drawn art (7jfmtv, waemxu). Win card not seen |
+
+- From the first visible second, through the tutorial and the first growth: dark tank, long pants, never bare, never gone.
+- Stage 25 squat, bench and deadlift, low and from behind: nothing through the pants (s4c7m4, t4yskh, w73yqm).
+- Respawn and a new Play: same clothes (x4fcm9, 67l5d8). A skin tried on in the shop wins; afterwards the pants are back (fzim1m). The bare chest on a skin's first wear is known and has its own slot.
+- Trainers, Sam and the other NPCs keep their own clothes. "top" = dark tank with black shorts (r0emdd). Switch off = white tank, and the Doctor check then FAILS as it should.
+
+## Older things I passed (menus, not from these two switches)
+- UGLY: the Gym Buddy card lies on the orange "you can afford wraps" bar (6npyy1).
+- SMALL: on a phone the My Body window covers half of the player (qgeazf).
+
+## Not tested
+Auto Rep for someone who owns it. MAX PUMP. TestLift with TestGlow. The Watch Intro "future you" (body-limbs has a picture). Win card. A bought gym fit. Poses at stage 0 and 12. A rejoin with a real save.
+
+**For the owner to know:** tapping Auto without the pass opens Roblox's own Robux window right away (MachineClient 4667, old rule). I tapped it twice before I read that. Screenshots do not show that window. I pressed nothing in it and stopped the Play.
+
+Receipt: Goal: say if both switches are safe to turn on | Check: outfit Doctor FAIL off, PASS on; lifting phone layout FAILS (S1) | Verified by: onboarding, not the author of either | Buffer: 24 Dec line on phone size | 3D gate: no 3D
+
+---
+
 # v4793 re-check before the freeze (23 Dec, 20:38 to 21:08 UTC, phone size, old look first)
 
 **Old look: no blocker. Heavy lift: YES. North Star: YES. New look: NO for now** (the owner rejected its lifting screen: "it looks too much of a corporate game's GUI with no personality or feelings"; its fault A1 is fixed).
