@@ -182,3 +182,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | gui-modern | a camera test passed only when it got extra time, and hid a real fault (HOME looked through the pit wall) | test hides a fault: run it with no time limit AND with none left
 - 23 Dec | gui-modern | HOME turned the body to its new camera, the pose script turned it back to the old one in the same frame | two scripts own one value: set it last, or let one own it
 - 23 Dec | onboarding | took the lock while menus held it: chained the lock write after a watcher that had ended "STILL HELD" | read the watcher's result first, claim in a separate step
+- 23 Dec | gui-modern | GYM BUDDY checked for an open window only before it showed, so a window opened later sat under it | a pop-up must also step away when something opens AFTER it
