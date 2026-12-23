@@ -80,7 +80,7 @@ end
 
 -- saved table <-> the player's attributes
 function Save.pack(p: Instance, Cfg: any): any
-	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {}, owned = {}, packed = p:GetAttribute("Packed") == true, lives = p:GetAttribute("Lives"), bills = p:GetAttribute("Bills"),
+	local d = { gold = p:GetAttribute("Gold"), nomusic = p:GetAttribute("NoMusic") == true, played = p:GetAttribute("Played") == true, units = {}, team = {}, legends = {}, owned = {}, packed = p:GetAttribute("Packed") == true, lives = p:GetAttribute("Lives"), codes = p:GetAttribute("Codes"), bills = p:GetAttribute("Bills"),
 		goals = { day = p:GetAttribute("GDay"), n = { p:GetAttribute("G1") or 0, p:GetAttribute("G2") or 0, p:GetAttribute("G3") or 0 } } } :: any
 	for _, q in Cfg.Shop do
 		if p:GetAttribute("P_" .. q.Key) then
@@ -109,6 +109,7 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 	end
 	p:SetAttribute("Packed", d.packed == true)
 	p:SetAttribute("Lives", whole(d.lives, 0))
+	p:SetAttribute("Codes", if type(d.codes) == "string" then d.codes else "")
 	p:SetAttribute("Bills", if type(d.bills) == "string" then d.bills else "")
 	local slots = Cfg.slots(function(k)
 		return p:GetAttribute(k)

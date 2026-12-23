@@ -158,6 +158,14 @@ function on.goal(e)
 		Art.sound("prize", 0.4)
 	end)
 end
+function on.code(e)
+	Hud.code(if e.gold then `It works: +{e.gold} gold!` else e.why, e.gold ~= nil)
+	Art.sound(if e.gold then "prize" else "pop", 0.4)
+end
+function on.friend(e)
+	Hud.toast(`{e.name} is here: 10% more gold together!`, rgb(130, 245, 150), 4)
+	Art.sound("prize", 0.35)
+end
 function on.crate(e)
 	task.spawn(Hud.crate, e)
 end

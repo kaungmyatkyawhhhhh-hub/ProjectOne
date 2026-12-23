@@ -165,3 +165,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | three of four gamemode cards had the same name as title, only a small tag told them apart | read only the big words of a choice screen: every card must already be different
 - 23 Dec | legends td | the bow moved Motor6D joints, new avatars have AnimationConstraints there | look at the joint class in Play before moving a player's body
 - 23 Dec | legends td | the second chance and the sixth unit would have bought places in the best list | for every thing we sell ask which list or prize it could buy
+- 23 Dec | legends td | all 156 tests green, but the server script stopped at line 13 (a name used before it was made) | after every change to a start script: order_check, then one Play
+- 23 Dec | legends td | Hud reached the 200 local names Luau allows, the edit did not compile | new parts of the interface go in their own module
+- 23 Dec | legends td | a message showed behind the field you typed in | put the answer where the player is looking

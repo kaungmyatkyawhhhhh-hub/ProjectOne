@@ -76,6 +76,6 @@ check("leaving keeps the gold, once, and there is never a legend as prize", func
 	local cash = s:match("local function cash%(.-\nend") or ""
 	local home = s:match('what == "Home" then.-elseif') or ""
 	local gone = s:match("PlayerRemoving:Connect%(function%(p%).-\nend%)") or ""
-	return cash:find("Paid.rest(s, Cfg.gold(false, sim.wave))", 1, true) and home:find("cash(p)", 1, true) and gone:find("cash(p)", 1, true) and s:find("if win and not Cfg.Endless then", 1, true) and true or false, `{#cash} {#home} {#gone}`
+	return cash:find("Paid.rest(s, pay(p, Cfg.gold(false, sim.wave)))", 1, true) and home:find("cash(p)", 1, true) and gone:find("cash(p)", 1, true) and s:find("if win and not Cfg.Endless then", 1, true) and true or false, `{#cash} {#home} {#gone}`
 end)
 return table.concat(out, "\n")

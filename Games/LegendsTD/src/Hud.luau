@@ -4,7 +4,7 @@ local Players, UIS, Gui, Tween, Lighting = game:GetService("Players"), game:GetS
 local LTD = script.Parent
 local Cfg, Art, World, Boss, Home = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Reveal = require(LTD:WaitForChild("Reveal")) :: any
-local Goals, FX = require(LTD:WaitForChild("Goals")) :: any, require(LTD:WaitForChild("FX")) :: any
+local Goals, FX, Store = require(LTD:WaitForChild("Goals")) :: any, require(LTD:WaitForChild("FX")) :: any, require(LTD:WaitForChild("Store")) :: any
 local Act, State = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("State")
 local me = Players.LocalPlayer
 local rgb, V2, U2, WHITE = Color3.fromRGB, Vector2.new, UDim2.fromOffset, Color3.new(1, 1, 1)
@@ -499,7 +499,7 @@ local shownUnit, shownStage = 0, ""
 local function drawPanel()
 	local id = World.selected
 	local u = id and World.units[id]
-	local on = u ~= nil and phase() ~= "Result"
+	local on = u ~= nil and phase() ~= "Result" and not windowOpen
 	if on and (not panel.Visible or shownUnit ~= id) then -- it comes in from the side
 		shownUnit = id
 		panel.Position = UDim2.new(1, 30, 0, 76)
@@ -629,6 +629,7 @@ local function window(w: number, h: number, title: string?, stay: boolean?): any
 		task.defer(function()
 			local at = head.TextBounds.X * w / math.max(1, f.AbsoluteSize.X) + 18 -- TextBounds are screen pixels, a phone shows everything smaller
 			line.Position, line.Size = U2(at, 18), UDim2.new(1, -at - (if stay then 150 elseif rich then 156 else 52), 0, 2)
+			line.Visible = w - at - (if stay then 150 elseif rich then 156 else 52) > 40 -- a short stub looks like a mistake
 		end)
 		if not stay then
 			local c = button(f, RED, U2(38, 38), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, 0) }, closeWindow, "go")
@@ -910,40 +911,6 @@ function Hud.crate(e: any)
 	local b = button(f, GREEN, U2(150, 46), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 240) }, closeWindow, "go")
 	text(b, "NICE!", 20, { Size = UDim2.fromScale(1, 1) })
 end
--- FOR ROBUX (Config.Shop). Nothing is shown before your first win, and nothing that is not made on Roblox yet
-local Market = game:GetService("MarketplaceService")
-local cost, playOn = {} :: any, false
-local function forSale(): { any }
-	local won = false
-	for _, l in Cfg.LegendOrder do
-		won = won or (mine("W_" .. l) or 0) > 0
-	end
-	return if won then Cfg.selling(game:GetService("RunService"):IsStudio() and workspace:GetAttribute("LTD_Shop") == true) else {}
-end
-task.spawn(function() -- the real prices
-	for _, q in Cfg.selling(false) do
-		for _ = 1, 3 do
-			local ok, i = pcall(Market.GetProductInfo, Market, q.Id, if q.Pass then Enum.InfoType.GamePass else Enum.InfoType.Product)
-			if ok then
-				cost[q.Key] = i.PriceInRobux
-				break
-			end
-			task.wait(3)
-		end
-	end
-end)
-local function robux(q: any): string
-	return `{utf8.char(0xE002)} {cost[q.Key] or (if q.Id == 0 then q.Want else "...")}`
-end
-local function buy(q: any)
-	if q.Id == 0 then
-		Act:FireServer("Buy", q.Key)
-	elseif q.Pass then
-		Market:PromptGamePassPurchase(me, q.Id)
-	else
-		Market:PromptProductPurchase(me, q.Id)
-	end
-end
 function Hud.bought(e: any)
 	for _, q in Cfg.Shop do
 		if q.Key == e.key then
@@ -951,8 +918,8 @@ function Hud.bought(e: any)
 			Art.sound("prize", 0.5)
 		end
 	end
-	if e.key == "Life" and playOn then
-		playOn = false
+	if e.key == "Life" and Store.PlayOn then
+		Store.PlayOn = false
 		Act:FireServer("Again")
 	end
 end
@@ -1056,6 +1023,10 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 			task.wait(0.035)
 		end
 	end)
+	if (e.extra or 0) > 0 then
+		sum.Parent.Position = U2(0, -3)
+		text(goldRow, `+{e.extra} for playing with friends`, 11, { Position = U2(0, 21), Size = UDim2.new(1, 0, 0, 13), FontFace = BOLD, TextColor3 = rgb(130, 245, 150) })
+	end
 	local long = math.floor(tookTime)
 	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", if Cfg.Endless then "ENDLESS" else Cfg.Title }, if Cfg.Endless then { if e.best then "Old best" else "Your best", if (e.was or 0) > 0 then `Wave {e.was}` else "None" } else { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
 		local y = 10 + (i - 1) * 34
@@ -1066,23 +1037,23 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		end
 	end
 	local life = nil -- a second chance: only when the base fell, once in a match
-	for _, q in if e.can then forSale() else {} do
+	for _, q in if e.can then Store.list() else {} do
 		life = if q.Key == "Life" then q else life
 	end
 	life = if e.can and not life and (mine("Lives") or 0) > 0 then Cfg.Shop[#Cfg.Shop] else life
 	if life then
-		playOn = false
+		Store.PlayOn = false
 		local b = button(f, GOLD, U2(196, 50), { Position = U2(384, 302) }, function()
 			if (mine("Lives") or 0) > 0 then
 				Act:FireServer("Again")
 			else
-				playOn = true
-				buy(life)
+				Store.PlayOn = true
+				Store.buy(life)
 			end
 		end, "go")
 		text(b, "KEEP PLAYING", 17, { Position = U2(0, 6), Size = UDim2.new(1, 0, 0, 20) })
 		local lives = mine("Lives") or 0
-		text(b, if lives > 0 then `You have {lives}` else robux(life), 14, { Position = U2(0, 26), Size = UDim2.new(1, 0, 0, 16), FontFace = BOLD })
+		text(b, if lives > 0 then `You have {lives}` else Store.price(life), 14, { Position = U2(0, 26), Size = UDim2.new(1, 0, 0, 16), FontFace = BOLD })
 	end
 	local h = button(f, BLUE, U2(if life then 150 else 200, 50), { Position = U2(if life then 0 else 80, 302) }, function()
 		closeWindow()
@@ -1165,7 +1136,26 @@ local function openGoals()
 		goals.rows[i] = q
 	end
 	goals.foot = text(f, "", 14, { Position = U2(4, 286), Size = U2(300, 24), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
-
+	if State:GetAttribute("Codes") then -- a word from a video
+		local b = new("TextBox", f, { Position = U2(W - 352, 286), Size = U2(260, 34), BackgroundColor3 = rgb(8, 8, 16), BorderSizePixel = 0, FontFace = BOLD, TextSize = 16, TextColor3 = WHITE, PlaceholderText = "Got a code?", PlaceholderColor3 = rgb(150, 156, 186), Text = "", ClearTextOnFocus = false, ZIndex = 3 })
+		new("UICorner", b, { CornerRadius = UDim.new(0, 5) })
+		new("UIStroke", b, { Color = rgb(120, 126, 160), Thickness = 1.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		goals.code = b
+		local function send()
+			if b.Text ~= "" then
+				Act:FireServer("Code", b.Text:sub(1, 40))
+				b.Text = ""
+			end
+		end
+		b.FocusLost:Connect(send) -- the first tap on USE only closes the keyboard, that has to be enough
+		text(button(f, BLUE, U2(84, 34), { Position = U2(W - 84, 286) }, send), "USE", 16, { Size = UDim2.fromScale(1, 1) })
+	end
+end
+function Hud.code(text_: string, good: boolean) -- the answer stands in the field you typed in
+	local b = goals and goals.code
+	if b and b.Parent then
+		b.PlaceholderText, b.PlaceholderColor3 = text_, if good then rgb(130, 245, 150) else rgb(255, 160, 150)
+	end
 end
 local function drawGoals()
 	if goals.day ~= me:GetAttribute("GDay") then -- midnight
@@ -1214,6 +1204,12 @@ local shop = side(60, rgb(44, 158, 84), "Bolt", "SHOP", function()
 	openShop()
 end)
 shop.AnchorPoint, shop.Position = V2(1, 0), UDim2.new(1, -12, 0, 60)
+local invite = side(60, rgb(58, 116, 222), "Llanero", "INVITE", Store.invite) -- the picture is you
+do
+	local face = invite:FindFirstChildOfClass("ImageLabel")
+	face.Image, face.ImageRectSize, face.ImageRectOffset = `rbxthumb://type=AvatarHeadShot&id={math.max(1, me.UserId)}&w=150&h=150`, V2(0, 0), V2(0, 0)
+	badge(invite, "+10%", rgb(214, 130, 24), 48).Position = UDim2.new(1, -14, 0, 1)
+end
 local todoReady = badge(todo, "1", RED, 24)
 todoReady.Position = UDim2.new(1, -4, 0, 2)
 local ready = badge(chest, "1", RED, 24)
@@ -1260,7 +1256,7 @@ local function page(name: string, list: { any }, w: number, h: number, stay: boo
 end
 function openShop()
 	local list = {}
-	for _, q in forSale() do
+	for _, q in Store.list() do
 		local full = false -- never sell a unit that has all its stars
 		for _, k in q.Units or {} do
 			full = full or (mine("U_" .. k) or 0) >= Cfg.MaxStars
@@ -1270,7 +1266,7 @@ function openShop()
 				if q.Pass and mine("P_" .. q.Key) then
 					Hud.toast("You own this already!", rgb(130, 245, 150))
 				else
-					buy(q)
+					Store.buy(q)
 				end
 			end })
 		end
@@ -1300,7 +1296,7 @@ function openShop()
 	local function show()
 		for _, t in tags do
 			local own = t.q.Pass and mine("P_" .. t.q.Key)
-			t.word.Text = if own then "OWNED" elseif t.q.Key == "Life" and (mine("Lives") or 0) > 0 then `{robux(t.q)}   (you have {mine("Lives")})` else robux(t.q)
+			t.word.Text = if own then "OWNED" elseif t.q.Key == "Life" and (mine("Lives") or 0) > 0 then `{Store.price(t.q)}   (you have {mine("Lives")})` else Store.price(t.q)
 			paint(t.tag, if own then GREY else GREEN)
 		end
 	end
@@ -1661,7 +1657,8 @@ function Hud.step(dt: number)
 	play.TextLabel.TextSize = if loaded then 30 else 22
 	local full = loaded and not first()
 	chest.Visible, units.Visible, todo.Visible, nextOne.Visible, tip.Visible = full, full, full, full, loaded and not full
-	shop.Visible = full and #forSale() > 0
+	shop.Visible, invite.Visible = full and #Store.list() > 0, full and Store.CanInvite
+	invite.AnchorPoint, invite.Position = V2(1, 0), UDim2.new(1, -12, 0, if shop.Visible then 122 else 68)
 	local claims = goalsReady()
 	todoReady.Visible, todoReady.TextLabel.Text = claims > 0, tostring(claims)
 	goldPill.Visible = lobby and full and not windowOpen

@@ -432,6 +432,9 @@ function C.stage(): CFrame
 	return C.Maps[C.Map].Stage * C.Maps[C.Legends[C.Legend].Map].Stage:Inverse()
 end
 -- the gold for a match, in steps of 5. In Endless the first lap pays like a win, the second twice as much, and so on
+function C.together(gold: number, friends: number): number -- more gold for a match with friends: 10% for each, three at most
+	return math.floor(gold * 0.1 * math.min(friends, 3) / 5 + 0.5) * 5
+end
 function C.gold(win: boolean, wave: number): number
 	local wins = if win then 1 elseif C.Endless then math.max(0, wave - 1) // C.Lap else 0
 	wins = wins * (wins + 1) / 2

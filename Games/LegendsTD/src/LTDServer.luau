@@ -6,7 +6,12 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local Sim = require(script:WaitForChild("Sim")) :: any
 local Save, Best = require(script:WaitForChild("Save")) :: any, require(script:WaitForChild("Best")) :: any
-local Paid = require(script:WaitForChild("Paid")) :: any
+local Paid, Codes = require(script:WaitForChild("Paid")) :: any, require(script:WaitForChild("Codes")) :: any
+if RunService:IsStudio() then
+	Codes.List.TEST = { Gold = 25 }
+end
+
+local stats = (require(script:WaitForChild("Stats")) :: any).new(if RunService:IsStudio() then nil else game:GetService("AnalyticsService"))
 local Goals = require(LTD:WaitForChild("Goals")) :: any
 local State, Act, Fx, Snap = LTD:WaitForChild("State"), LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
 local Units = State:WaitForChild("Units")
@@ -20,6 +25,7 @@ local function set(o: Instance, k: string, v: any)
 		o:SetAttribute(k, v)
 	end
 end
+set(State, "Codes", next(Codes.List) ~= nil)
 local function get(o: Instance, k: string): any
 	return o:GetAttribute(k)
 end
@@ -168,6 +174,7 @@ local function begin(mode: string)
 	set(State, "Options", "")
 	sim, spare, speed, version, empties = Sim.new(Cfg), 0, 1, -1, 0
 	for _, p in here() do -- the others join when their progress has loaded
+		stats:step(p, "Map")
 		p:SetAttribute("Vote", nil)
 		sim:join(p.UserId, loadout(p))
 	end
@@ -339,13 +346,38 @@ local function credit(p: Player) -- what he did in this match since the last tim
 		end
 	end
 end
+-- FRIENDS: 10% more gold for each friend in the same match (Config.together)
+local pals = {} :: { [Player]: { [Player]: boolean } }
+local function meet(p: Player) -- asks Roblox once who of the others is a friend
+	pals[p] = pals[p] or {}
+	for _, q in Players:GetPlayers() do
+		if q ~= p and pals[p][q] == nil then
+			local ok, yes = pcall(p.IsFriendsWithAsync, p, q.UserId)
+			if ok and yes and p.Parent and q.Parent then
+				pals[p][q], pals[q] = true, pals[q] or {}
+				pals[q][p] = true
+				for a, b in { [p] = q, [q] = p } do
+					Fx:FireClient(a, { { t = "friend", name = b.DisplayName } })
+				end
+			end
+		end
+	end
+end
+local function pay(p: Player, gold: number): number
+	local n = 0
+	for q in pals[p] or {} do
+		n += if q.Parent and sim and sim.players[q.UserId] then 1 else 0
+	end
+	return gold + Cfg.together(gold, n)
+end
 local function cash(p: Player): (number, boolean, number) -- Endless: the waves you beat are yours, however it ends. Gives the gold, if this is your best, and the best before
 	local s = sim and sim.players[p.UserId]
 	if not Cfg.Endless or not s or sim.wave == 0 or not get(p, "Gold") then
 		return 0, false, 0
 	end
-	local gold, best = Paid.rest(s, Cfg.gold(false, sim.wave)), get(p, "B_" .. Cfg.Legend) or 0
+	local gold, best = Paid.rest(s, pay(p, Cfg.gold(false, sim.wave))), get(p, "B_" .. Cfg.Legend) or 0
 	set(p, "Gold", get(p, "Gold") + gold)
+	stats:gold(p, gold, "Match")
 	set(p, "B_" .. Cfg.Legend, math.max(best, sim.wave))
 	if sim.wave > best and get(p, "Saves") and sim:fair(p.UserId) then
 		task.spawn(Best.post, Best.store(Cfg.Legend), p.UserId, sim.wave)
@@ -360,9 +392,16 @@ local function reward()
 			did(p, "Win", if win then 1 else 0)
 			local gold, best, was = cash(p)
 			if not Cfg.Endless then
-				gold = Paid.rest(sim.players[p.UserId], Cfg.gold(win, sim.wave))
+				gold = Paid.rest(sim.players[p.UserId], pay(p, Cfg.gold(win, sim.wave)))
 				set(p, "Gold", get(p, "Gold") + gold)
+				stats:gold(p, gold, "Match")
 			end
+			stats:step(p, "Finished")
+			if win then
+				stats:step(p, "Won")
+			end
+			stats:match(p, { mode = if Cfg.Endless then "ENDLESS" elseif Cfg.Hard then "HARD" else Cfg.Legend, map = Cfg.Map, win = win, wave = sim.wave })
+			local whole = Cfg.gold(win, sim.wave)
 			set(p, "Played", true) -- from now on home shows everything
 			local drop, new, star, full, opens = false, false, 0, false, nil
 			if win and not Cfg.Endless then
@@ -383,7 +422,7 @@ local function reward()
 					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = sim.players[p.UserId].paid or gold, best = best, was = was, wave = sim.wave, can = not win and not sim.used, drop = drop, new = new, star = star, full = full, opens = opens } })
+			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = sim.players[p.UserId].paid or gold, extra = pay(p, whole) - whole, best = best, was = was, wave = sim.wave, can = not win and not sim.used, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end
@@ -414,6 +453,9 @@ RunService.Heartbeat:Connect(function(dt)
 			elseif e.t == "clear" then
 				for _, p in here() do
 					credit(p)
+					if e.n == 3 then
+						stats:step(p, "Wave 3")
+					end
 				end
 			end
 		end
@@ -444,6 +486,8 @@ local function openCrate(p: Player)
 		return
 	end
 	set(p, "Gold", get(p, "Gold") - Cfg.CrateCost)
+	stats:gold(p, -Cfg.CrateCost, "Chest")
+	stats:step(p, "Chest")
 	local all = 0
 	for _, o in Cfg.CrateOdds do
 		all += o[2]
@@ -544,8 +588,18 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		set(p, "NoMusic", not get(p, "NoMusic"))
 	elseif what == "Crate" then
 		openCrate(p)
+	elseif what == "Code" then
+		local n, why = Codes.take(p, a, Codes.List, os.time())
+		if n then
+			stats:gold(p, n, "Code")
+			stats:code(p, why)
+		end
+		Fx:FireClient(p, { { t = "code", gold = n, why = why } })
 	elseif what == "Claim" then
-		Goals.claim(p, a, today())
+		local n = Goals.claim(p, a, today())
+		if n then
+			stats:gold(p, n, "Goal")
+		end
 	elseif what == "Equip" and not (sim and sim.phase ~= "Result") and type(a) == "string" and Cfg.Units[a] and get(p, "U_" .. a) then
 		local n = 0
 		for _, k in Cfg.UnitOrder do
@@ -582,6 +636,7 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 	elseif sim then
 		local ok, why = sim:act(p.UserId, what, a, b)
 		if ok then
+			stats:step(p, if what == "Place" then "Placed" elseif what == "Upgrade" then "Upgraded" else "")
 			publish()
 		elseif why then
 			Fx:FireClient(p, { { t = "deny", why = why } })
@@ -697,7 +752,9 @@ local function join(p: Player)
 	end
 	set(p, "Saves", visit ~= nil)
 	visits[p] = visit
+	stats:step(p, "Joined")
 	task.spawn(owns, p)
+	task.spawn(meet, p)
 	p.AttributeChanged:Connect(function(k)
 		if k ~= "Coins" and k ~= "Vote" and k ~= "Gate" and visits[p] then
 			dirty[p] = true
@@ -721,7 +778,10 @@ Players.PlayerRemoving:Connect(function(p)
 	credit(p)
 	cash(p)
 	task.spawn(flush, p, true)
-	calls[p], going[p], tries[p] = nil, nil, nil
+	calls[p], going[p], tries[p], pals[p] = nil, nil, nil, nil
+	for _, l in pals do
+		l[p] = nil
+	end
 	if sim then
 		sim:leave(p.UserId)
 	end

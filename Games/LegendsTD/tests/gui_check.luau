@@ -44,6 +44,10 @@ end)
 check("the old best on the result page is the old one", function()
 	return game.ServerScriptService:FindFirstChild("LTDServer", true).Source:find("was = was", 1, true) ~= nil, "sent by the server"
 end)
+check("a window stands alone: no unit panel beside it, no stub of a line after its title", function()
+	local panel = hud:match("local function drawPanel%(.-\nend") or ""
+	return panel:find("not windowOpen", 1, true) ~= nil and hud:find("line.Visible = ", 1, true) ~= nil, "leave question"
+end)
 check("wind and snowstorm can be heard", function()
 	return weather:find("PlaybackRegion", 1, true) ~= nil, "one loop per legend"
 end)
