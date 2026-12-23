@@ -7,7 +7,7 @@ local C = game.StarterPlayer.StarterPlayerScripts
 local HOME = {
 	{ "local hiddenAll = false\n", "local hiddenAll = false\nlocal homeUp = false -- (23 Dec) HOME is open: its board stands where these buttons are\n" },
 	{ "return hiddenAll or (includeTraining", "return hiddenAll or homeUp or (includeTraining" },
-	{ "function SideMenu.SetHidden(on)\n", "function SideMenu.SetHome(on: boolean)\n\tensure()\n\thomeUp = on\n\tlayout()\nend\n\nfunction SideMenu.SetHidden(on)\n" },
+	{ "function SideMenu.SetHidden(on)\n", "-- (what SetHidden was last given, HOME not counted: for a screen that saves it and puts it back)\nfunction SideMenu.AllHidden(): boolean return hiddenAll == true end\n\nfunction SideMenu.SetHome(on: boolean)\n\tensure()\n\thomeUp = on\n\tlayout()\nend\n\nfunction SideMenu.SetHidden(on)\n" },
 }
 local OLD_HOME = table.clone(HOME)
 table.insert(OLD_HOME, { "function SideMenu.IsHidden(", "function SideMenu.DrawerUp(): boolean return drawer ~= nil and drawer.Visible end\n\nfunction SideMenu.IsHidden(" })
@@ -75,6 +75,19 @@ if bottom > 0 then capPanel.Position = UDim2.new(0.5, 0, 0, (bottom - capRoot.Ab
 		{ "\tisOpen = true\n\tpill:SetActive(true)\n", "\tisOpen = true\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(true)\n\tpill:SetActive(true)\n" },
 		{ "\tpill:SetActive(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n", "\tpill:SetActive(false)\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n" },
 	},
+	-- (a roll that comes up over HOME must not save "hidden" and leave the buttons away for good)
+	[C.TrainerClient] = { { "\tmenuWasHidden = SideMenu.IsHidden()\n", "\tmenuWasHidden = SideMenu.AllHidden()\n" } },
+	-- a window that may grow (maxHeight) measured itself while its screen was still off: Roblox then says 800x600, so on a phone it
+	-- hung off the bottom (Arm Wrestling, Inventory). It asks the real screen, and once more when it is on.
+	[UI.Kit] = {
+		{ "\t\tlocal screenH = if root.AbsoluteSize.Y > 0 then root.AbsoluteSize.Y / s else Kit.Base.Y\n\t\tlocal room = (screenH - Kit.UnderTopbar(root) - 24) / Kit.PanelScale\n", [[
+		local size = root.Size.Y
+		local screenH = if size.Scale == 0 then size.Offset else Layout.Screen().Y / s
+		if gui.Enabled and root.AbsoluteSize.Y > 0 then screenH = math.min(screenH, root.AbsoluteSize.Y / s) end
+		local room = (screenH - Kit.UnderTopbar(root) - 24) / Kit.PanelScale
+]] },
+		{ "\t\topen = true\n\t\tgui.Enabled = true\n", "\t\topen = true\n\t\tgui.Enabled = true\n\t\ttask.defer(fitHeight)\n" },
+	},
 	[UI.SideMenu] = OLD_HOME,
 	[UI.SideMenu.Round2] = GLOW_MENU,
 	[C.ChapterTipsClient] = {
@@ -103,6 +116,10 @@ local tipButton = TIPS[id].inside and SideMenu.Button(TIPS[id].tile)
 	},
 	[C.GuideClient] = {
 		{ "\t\t\tlocal hide = onMachine or player:GetAttribute(\"WindowOpen\") == true\n", "\t\t\tlocal hide = onMachine or player:GetAttribute(\"WindowOpen\") == true or SideMenu.DrawerUp() -- (23 Dec: his box and Skip lay on More's tiles)\n" },
+		-- (the arrow comes back after More or a window, once Dex has said his line)
+		{ "\t\t\tif hide then pointAt(nil) end\n", "\t\t\tif hide then pointAt(nil) elseif running.pointing and Spotlight.Pointed() == nil then pointAt(tileButton(running.guide.tile)) end\n" },
+		{ "\t\tif not onScreen(button) then finish(\"done\") return end\n\t\tpointAt(button)\n", "\t\tif not onScreen(button) then finish(\"done\") return end\n\t\trun.pointing = true\n\t\tpointAt(button)\n" },
+		{ "\tif UIBus.MenuOpen or UIBus.GeneticsUp or onMachine then return false end\n", "\tif UIBus.MenuOpen or UIBus.GeneticsUp or onMachine or SideMenu.DrawerUp() then return false end\n" },
 		{ "player.CharacterAdded:Connect(function() startedAt = os.clock() end)", [[
 player.CharacterAdded:Connect(function() startedAt = os.clock() end)
 -- (at once when More opens, not a second later)
@@ -121,9 +138,10 @@ end)]] },
 	local over = run.spec and run.spec.over and find(run.screen, run.spec.over)
 	if over and shown(over) then
 		local x0, _, x1, y1 = rect(over, 0)
-		if dialog.SetFit then dialog.SetFit(math.clamp((x1 - x0 - 48) / boxW, 0.72, 1)) end
+		local left = run.spec.side == "left" -- (EQUIP's arrow comes in from the right; the bin is under the box)
+		if dialog.SetFit then dialog.SetFit(math.clamp((x1 - x0 - 84) / boxW, 0.72, 1)) end
 		local fit = if dialog.Fit then dialog.Fit() else 1
-		local spot = UDim2.new(0, x1 - boxW * fit / 2 - 4, 0, y1 - 4)
+		local spot = UDim2.new(0, if left then x0 + boxW * fit / 2 + 4 else x1 - boxW * fit / 2 - 4, 0, if left then y1 - 46 else y1 - 4)
 		if dialog.frame.Position ~= spot then dialog.frame.Position = spot end
 		return
 	end
@@ -133,7 +151,7 @@ end)]] },
 	},
 	[game.ReplicatedStorage.Shared.Config.Guides] = {
 		{ '{ target = "Root.Group.Panel.Body.Trainers.Grid.Tile1", line', '{ target = "Root.Group.Panel.Body.Trainers.Grid.Tile1", over = "Root.Group.Panel.Body.Trainers.Grid", line' },
-		{ '{ target = "Root.Group.Panel.Body.Trainers.Detail.Equip", word', '{ target = "Root.Group.Panel.Body.Trainers.Detail.Equip", over = "Root.Group.Panel.Body.Trainers.Grid", word' },
+		{ '{ target = "Root.Group.Panel.Body.Trainers.Detail.Equip", word', '{ target = "Root.Group.Panel.Body.Trainers.Detail.Equip", over = "Root.Group.Panel.Body.Trainers.Grid", side = "left", word' },
 	},
 	[UI.GlowBody] = {
 		{ "bar.card.number.Text = tostring(math.floor(v * 100 + 1e-4))", 'bar.card.number.Text = math.floor(v * 100 + 1e-4) .. "%"' },

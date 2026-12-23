@@ -20,7 +20,7 @@ local env = { game = byPath, loadstring = function(s)
 	if f:find("exceeded limit") or f:find("Out of") then print("NOT COMPILED HERE (limit, Studio must): " .. f) return true end
 	return nil, f end }
 local C, UI = byPath.StarterPlayer.StarterPlayerScripts, byPath.ReplicatedStorage.Shared.UI
-for _, s in { C.StoryClient, UI.GlowBody, UI.GlowStore } do before[s] = s.Source assert(env.loadstring(s.Source)) end -- (untouched: which ones hit the limit)
+for _, s in { C.StoryClient, UI.GlowBody, UI.GlowStore, UI.Kit } do before[s] = s.Source assert(env.loadstring(s.Source)) end -- (untouched: which ones hit the limit)
 for _, name in { "7_christmas_tile_goal_phone", "8_first_trainer_card_items_tour", "9_offer_off_home_daily_words", "10_boss_prompt_and_new_look_faults" } do
 	if name:sub(1, 1) == "9" then luau.load(fs.readFile(HERE .. "6_offer_and_workout_card.luau"), { environment = env })() end
 	luau.load(fs.readFile(HERE .. name .. ".luau"), { environment = env })()
@@ -59,5 +59,19 @@ for name, src in { before = before[UI.GlowBody], after = UI.GlowBody.Source } do
 	ok("the cards end above the button", last < 330) ok("cards do not touch", tonumber(step) > ch) ok("tag clear of the bar", tonumber(tag) + tonumber(tagH) <= ch - 16) ok("picture inside its card", ch - 22 - pic >= 0)
 	ok("numbers have a %", src:find('1e-4) .. "%"', 1, true) ~= nil)
 	ok("height sits under the title, above the cards", src:find("UDim2.fromOffset(titleX, 31)", 1, true) ~= nil and 31 + 16 * 1.22 <= tonumber(y0))
+end
+-- the Arm Wrestling window (330 + 10, may grow to 400 + 10) on a phone 844x390, real scale 1, bar 58: a switched-off screen reads 600 high
+for name, src in { before = before[UI.Kit], after = UI.Kit.Source } do
+	local a = src:find("\tlocal function fitHeight()\n", 1, true)
+	local _, b = src:find("\n\tend\n", a, true)
+	local group, gui = {}, { Enabled = false }
+	local root = { AbsoluteSize = { X = 800, Y = 600 }, Size = { Y = { Scale = 1, Offset = 0 } } }
+	local e = setmetatable({ spec = { maxHeight = 400 }, height = 340, width = 740, root = root, gui = gui, group = group, shade = {}, UDim2 = { fromOffset = function(_, y) return y end },
+		Kit = { Scale = function() return 1 end, UnderTopbar = function() return 58 end, PanelScale = 0.9, HeaderExtra = 10, Base = { Y = 390 } },
+		Layout = { Screen = function() return { X = 844, Y = 390 } end, Set = function(o, k, v) o[k] = v end } }, { __index = getfenv() })
+	luau.load(src:sub(a, b) .. "\tfitHeight()", { environment = e })()
+	local bottom = 195 + 29 + group.Size * 0.9 / 2
+	print(("%s: window %d high, its bottom at %d of 390"):format(name, group.Size, bottom))
+	if name == "before" then ok("it hung off the bottom before", bottom > 390) else ok("it fits", bottom <= 390) end
 end
 print(if bad == 0 then "TEST PASS" else "TEST FAIL " .. bad)
