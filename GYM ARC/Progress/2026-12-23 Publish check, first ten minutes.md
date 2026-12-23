@@ -1,3 +1,48 @@
+# v4754: menus' fixes, the new look (PC and phone), boss match, shop
+
+Checker: onboarding session, 23 Dec, 10:50 to 11:20 UTC. Returning player, temporary data, nothing edited or saved. Pictures are named by the last six letters of the screenshot file.
+
+**Can the new look go on for Christmas? Not today. Nothing I tried is broken in it, but the phone has ugly spots a player meets in the first minutes. It can go on once list A is fixed and re-checked on a phone.**
+
+## A. In the way of the new look
+| # | Fault | Where | Picture | Only the new look? |
+|---|---|---|---|---|
+| 1 | HOME: the left buttons cover your name, Growth Spurt and KEEP LIFTING | phone | 20oscq | yes |
+| 2 | "Tap ITEMS" points at More; there is no Items button to see (patch 8 may fix it) | PC + phone | ymji33, 36atcg | yes |
+| 3 | Dex's box and Skip cover tiles in More, and the trainer picture in Trainers | phone (Trainers also PC) | 1maqka, olkjj0, ctgkep | More also in the old look |
+| 4 | My Body: orange height text on the hair, Train button over the Arms and Legs bars | phone | dru5y3 | yes |
+| 5 | My Body shows a bare "0" while Stats says Chest 27; it is progress to the next growth, so it needs a "%" | PC + phone | 6csu2l, 3y7rdc | yes |
+| 6 | Store: perk words on Royal and Black Marble far too small to read | phone | k0lakk | yes |
+| 7 | More: Invite, Roll ready and Free coins words tiny | phone | 7tlepj | yes |
+
+## B. Wrong whichever look is on (old look not re-opened for 1 to 6)
+| # | Grade | Fault | Picture |
+|---|---|---|---|
+| 1 | UGLY, first to fix | Sam Sulky, the first boss, still says "LOCKED · GROWTH SPURT 1" after Growth Spurt 1, and F starts the match anyway (the owner's 18 Dec complaint). Seen at spurt 1 and 12 | cmr2r2, 0j8323 |
+| 2 | UGLY | Arm Wrestling window hangs off the bottom of a phone; Wrestle / Challenge is half cut | tj3h43 |
+| 3 | UGLY | Boss match on a phone: his line covers the word TAP!; the win card opens on top of a waiting Coach Lou card | 8eiy2s, 9zovwa |
+| 4 | UGLY | Christmas > Rewards: an empty glowing blue box at the bottom | si3o8c, 7ypnnt |
+| 5 | UGLY | Christmas on a phone uses under half the width; Invite covers the end of "DAY 24: FROST TITAN SKIN TOMORROW" | gwu8i5 |
+| 6 | UGLY | Christmas Pass on a phone sits left of centre and "PREMIU / M" breaks | 5qwxeh |
+| 7 | UGLY | Old-look HOME: boost pills over LIMITED OFFERS and the card off the edge (narrow PC); X on the 2.25x pill (phone) | rolq68, ztp45m |
+| 8 | UGLY | NextChallenge card hides the HOME tabs | e85lzu |
+| 9 | SMALL | Inventory bottom about 14 px off a phone screen; low camera after closing HOME; green "23 READY!" plates look like buttons; "SAT 12 DEC" on the Saturday tab; trainer reveal and evolutions still in the old style | bco97z, f4whpy, zvp920, b9y1zh, sgyk4v |
+
+B1 cause: `StoryClient` line 1419 skips to the next boss while his roaming body is hidden, before line 1440 updates his table prompt. The 18 Dec fix updates only the roaming body's prompt (line 1408). Re-check: at Growth Spurt 1, `StoryPrompt.ActionText` must read "Arm Wrestle".
+
+## C. Passed
+- **Menus' fixes, old look:** Dex's box and the WRESTLE key, Gym Buddy steps away, workout card words, Core line, HOME camera by the tree and the wall.
+- **New look, PC:** every window opens and closes and reads well, apart from the faults above.
+- **New look, phone:** lifting screen, weight picker, Store, Daily, Genetics, Lifts, Christmas Climb and Saturday.
+- **Pro Leg Press:** reps count, picker good. **Boss match:** starts, wins, pays 900 coins, and the screen comes back clean.
+- **Saturday tab** (Fairy Lights Aura, 800 canes) works. **Shop:** the North Star timer matches its end, 27 Dec 08:00 UTC; the pack shows 1,299.
+- **6'6" body:** checked in the run below.
+
+## D. Not checked
+- Powerlifting and Gem benches: the VIP room sends you out without the pass.
+- New look on a phone: Crew, Emotes and Settings windows. Other bosses' matches. A real phone. Live Robux prices and prompts (the owner's).
+- **Labels that are "always on top" (the F prompts on NPCs) never appear in Studio screenshots.** So no picture here or in earlier runs can show one overlapping something. For cmr2r2 I turned that off and moved the label for the photo.
+
 # Re-check of lifting's fixes (Play on v4745/v4752 copy): the rod blocker is closed, still NOT READY
 
 Checker: onboarding session, 23 Dec, 04:21 to 04:34 UTC. Returning player, PC size, old look, temporary data, nothing edited or saved. 5'8" and 6'6" bodies.
