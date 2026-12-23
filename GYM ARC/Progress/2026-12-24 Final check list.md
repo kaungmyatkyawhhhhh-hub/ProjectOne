@@ -1,0 +1,93 @@
+# Final check before publishing, 24 Dec (tutorial-audit)
+
+Starts when the coordinator says the last save is in. Ends with READY or NOT READY and the blockers only. About 90 minutes.
+Scripts to paste: `GYM ARC/Tools/final_check/` (1 to 5; compiled offline, not run in Studio yet).
+
+**Blocker** = can't go on, loses progress or coins, a body that vanishes or breaks, a wrong product or price, a script error that repeats, text or a button that stops the first ten minutes. All else goes to the fix list, not in the verdict.
+
+## Before that: second check (35 min, after body-limbs)
+First 3 min: Edit gate, both switches off at the start. Set them for the test Play only, on the server, not in Edit. If one only works from the start of a Play, ask its session.
+
+**New lifting screen, old look around it (20 min).** Phone first, then PC.
+| # | Do | Pass |
+|---|---|---|
+| L1 | Bench, new player: get on, read the screen | nothing covers the lifter; one clear thing to press |
+| L2 | Picker: add plates, Undo, Max, LIFT! | bar, picker and label show the same weight; plate colours right |
+| L3 | All four levels, Light to New best | the weight changes as the level says; New best is a real record |
+| L4 | 10 taps | 10 reps counted and paid (Doctor Reps) |
+| L5 | Stop, Change, Auto (never the Buy button) | each does its job at the first tap; a tap beside a button is not a rep |
+| L6 | Lift until stamina is low | the ring shows it; still clear what to do |
+| L7 | A weight-stack machine (Lat Pulldown) | no loose plates offered; label right |
+| L8 | Ready to grow while on a machine | it says so or grows after Stop; no teleport |
+| L9 | Record with heavy lift on | words readable, not under the new screen |
+| L10 | PC size: L1, L2, L5 again; off switch | keys shown on PC, old screen back when off |
+
+**Big guys' clothes (15 min).** Doctor group `bigclothes` at each step, plus a picture.
+| # | Do | Pass |
+|---|---|---|
+| C1 | Stage 19, then GROW to 20 | clothes change with the body; no bare moment, no vanished body |
+| C2 | Stage 25, then respawn | dark tank and long pants again |
+| C3 | Squat, bench, deadlift at stage 25, camera low and from behind | no skin through the pants |
+| C4 | A bought top on; a skin on | both stay as they were |
+| C5 | Bosses and trainers in view | unchanged |
+| C6 | Graphics 1, phone | same as C2, near and far |
+| C7 | Switch off | old clothes back on everyone |
+
+## Final check (about 90 min)
+### 0. Edit gate, 8 min
+- `1_edit_gate`: version = the last save; every switch in its last position (fill in the two new ones first).
+- `D.TestFlags()`: the only FAIL allowed is `Workspace.FreshPlayer`. It must stay on while anyone presses Play. **Turning it off is the very last edit before the owner publishes, then D.TestFlags() again must PASS.** I do no edits, so the coordinator names who does it.
+- The two old folders (MuscleShells, BodyStagesR16) are out of ReplicatedStorage.
+
+### 1. New player, phone, graphics 1: 25 min (Play 1, TestLowEnd)
+| # | Do | Pass |
+|---|---|---|
+| 1.1 | `5_server_doctor`, then the loading walk to PLAY | logo, music, steps; no error |
+| 1.2 | Pictures 2 s and 4 s after PLAY | whole body, whole trainers |
+| 1.3 | Follow only the arrows: first machine, first set | one goal at a time; reps paid |
+| 1.4 | First growth, first record | body grows and never vanishes; no pop-up on top of another |
+| 1.5 | Trainer reveal, first roll | closes; words readable |
+| 1.6 | Sam: prompt, card, fight, win | first press works; coins paid |
+| 1.7 | Go on to minute ten: coach orders, Items, Shop, Xmas, Daily | every window opens and closes; no price button pressed |
+| 1.8 | Client Doctor, `failsOnly`; then `grips`, `ui`, `stamina` on a machine | 0 FAIL, or each explained by a picture |
+
+### 2. New player, PC: 10 min (Play 2, normal graphics)
+1.1 to 1.4 and Sam's prompt again. Keys shown are PC keys. Mouse and Space work on a machine.
+
+### 3. Returning player, phone, graphics 1: 20 min (Play 3, TestExisting, TestSpurts 3, TestLowEnd)
+| # | Do | Pass |
+|---|---|---|
+| 3.1 | Join | right body, coins and trainers; no tutorial |
+| 3.2 | Blizzard banner and growth card | card readable (was UGLY in v4793) |
+| 3.3 | Squat rack, walk up from behind, left, right, front, far zoom | player seen 5 of 5 (was 3 of 5) |
+| 3.4 | Big record on graphics 1 (server: raise plates) | readable, no stutter, label right |
+| 3.5 | A boss after Sam: Zazz (server, during the Play: `TestStoryBeat` = "Benny", clear it, meet Zazz) | card, fight, win, next boss named |
+| 3.6 | North Star owned: Items, Auras | right picture in both. Set the owned mark in the test player's data only |
+| 3.7 | Red gloves on the smallest body | no hand through the glove |
+
+**Never use the admin tool's North Star gift:** it goes through the limited stock, and I have not checked if a test Play can take one of the real 100.
+
+### 4. Returning player, PC, high growth: 10 min (Play 4, TestExisting, TestSpurts 20 or more)
+Stage 20+ clothes, one bought skin, respawn, bosses, trainers and shop previews (after the folder move), Winter Yard, HOME.
+
+### 5. Old save: 5 min
+A save in the old shape loads once and keeps its spurts, coins and bosses. I read money-system's result and test one thing myself on temporary data. **A real player's old save is not loaded by me:** that needs FreshPlayer off, which would write to it.
+
+### 6. Doctor's full run: 7 min (in Play 3 or 4)
+Server `D.Run({})`, `D.ServerErrors()`; client `Run()` at phone size and PC size; `offline`, `lighting` in the hall.
+
+### 7. Close, 5 min
+Stop Play, `3_clear_flags_edit`, screen size default, version unchanged, lock DONE, verdict.
+
+**If time runs out,** cut in this order: 4's Winter Yard and HOME, 3.7, 3.6, 2. Never cut 0, 1, 3.1, 3.5 or 6.
+**A blocker found:** tell its session and the coordinator at once, go on with the rest; after the fix run that row, 0 and 6 again.
+
+## Can't be tested by me, say so in the verdict
+- Two players at once: it opens more Studio windows, which I don't do. Instead: the player next to NPCs, at low graphics.
+- True graphics 1: `TestLowEnd` makes the game act as on a weak phone, but Studio still draws at its own quality.
+- A real phone, a real purchase, a real old save, a full live server.
+- After publishing, the owner's two minutes on a phone cover the first and last best: join, lift, open the Shop, leave, join again.
+
+## Needed from others before I start
+1. Coordinator: the final position of the new lifting screen and BigOutfit switches, and who turns FreshPlayer off.
+2. menus: the lifting screen's switch name. 3. money-system: the old save result.
