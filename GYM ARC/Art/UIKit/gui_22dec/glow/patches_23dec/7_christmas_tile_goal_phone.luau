@@ -38,8 +38,9 @@ local EDITS = {
 	[UI.GlowWalk] = {
 		-- b) the words: say = the order, where = the small line (else line and place, swapped)
 		{ 'return { key = "grow", place = "Tap GROW", line = "You are ready to grow!",', 'return { key = "grow", say = "Tap GROW", where = "You are ready to grow!",' },
-		{ "place = at.name, line = small or (\"Do \" .. SET .. \" reps\"),", "place = at.name, line = \"Do \" .. SET .. \" reps\", where = small," },
+		{ "place = at.name, line = small or (\"Do \" .. SET .. \" reps\"),", "place = at.name, line = if small then \"Earn \" .. (string.match(small, \"of (.+)$\") or small) else \"Do \" .. SET .. \" reps\"," },
 		{ 'return at("FlatBench", "Keep lifting: new plates soon")', 'return at("FlatBench", "Keep lifting")' },
+		{ 'line = "Buy the Power Bar", small = commas(price),', 'line = "Buy the Power Bar", where = "Dex\'s Shop: " .. commas(price) .. " coins",' },
 		{ 'return { key = "ned", place = "Noodle Ned", line = "Win 1 lift-off",', 'return { key = "ned", say = "Beat Noodle Ned", where = "Win 1 lift-off",' },
 		{ 'return { key = "sam", place = "Sam Sulky", line = "Win 1 match",', 'return { key = "sam", say = "Beat Sam Sulky", where = "Win 1 arm wrestle",' },
 		{ 'place = string.gsub(head, "^Beat ", ""), line = "Win 1 match",', 'say = "Beat " .. string.gsub(head, "^Beat ", ""), where = "Win 1 arm wrestle",' },
@@ -78,6 +79,9 @@ end
 local function christmas()
 	local up = UIBus.OpenChristmas ~= nil and require(Shared.Config.Advent).Active(player) and not UIBus.InQuietStart() and not busy() and player:GetAttribute("LiftHud") ~= true
 		and not require(script.Parent.SideMenu).IsHidden(false) and not (UIBus.HudHidden ~= nil and UIBus.HudHidden.Advent == true)
+	-- (the Top Lifters board and the clothes screens are not Kit windows)
+	local board = player.PlayerGui:FindFirstChild("Leaderboard")
+	if up and ((board and board.Enabled) or UIBus.CoverOpen(player.PlayerGui)) then up = false end
 	if not up then
 		if eventGui then eventGui.Enabled = false end
 		return
@@ -100,8 +104,12 @@ local function christmas()
 	for _, item in ipairs(badges and badges:GetChildren() or {}) do
 		if item:IsA("GuiObject") then bottom = math.max(bottom, item.AbsolutePosition.Y + item.AbsoluteSize.Y) end
 	end
-	-- (the counter opened inside the card: its place stays free, so the tile doesn't jump)
-	if player:GetAttribute("BoostsInCard") or player:GetAttribute("BoostsInGoal") then bottom = math.max(bottom, cardBottom + 47 * k) end
+	-- (the counter opened inside the card, which grew by 30%: the counter's 47 less that, so the tile doesn't jump)
+	if player:GetAttribute("BoostsInCard") or player:GetAttribute("BoostsInGoal") then 
+		local GlowHud = require(script.Parent.GlowHud)
+		local size = if Glow.Screen().phone then GlowHud.StripSize.Phone else GlowHud.StripSize.PC
+		bottom = math.max(bottom, cardBottom + (47 - size.Y * 0.3) * k)
+	end
 	local at = UDim2.fromOffset(math.floor((right - origin.X) / k), math.floor((bottom - origin.Y) / k) + 6)
 	if eventTile.Position ~= at then eventTile.Position = at end
 	eventGlow.ImageTransparency = if Glow.Still() then 0.6 else 0.6 + 0.14 * math.sin(os.clock() * 2)
