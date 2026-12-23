@@ -2,6 +2,8 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | moved the BLIZZARD chip down by a fixed 24 px: right on one phone, over the lifter's hands on a smaller one; now measured from the weight's real end | fixed offset instead of measuring the neighbour
+- 24 Dec | gui-modern | a long execute_luau wait during the opening flyover left the camera Scriptable (the tool puts the old type back): wait from the Server, never from the Client | test tool misread
 - 24 Dec | gui-modern | waited 60 s once for the old Light/Heavy boxes to exist, they came later and covered the faces; now looked for on every refresh | one-time wait for a late thing
 - 24 Dec | gui-modern | clicked by picture pixels in phone test, the real screen is smaller, so a good button looked broken; click by instance path | test tool misread
 

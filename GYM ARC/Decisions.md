@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (v4809, saved, not published): the lifting screen on phones with a notch (gui-modern)
+- **Decision:** the screen's layer covers the whole display (`ScreenInsets None`) and keeps itself inside the safe sides it measures. While the plate picker is open the camera tips down, 15 degrees at most, and eases back on LIFT!. The BLIZZARD chip asks LiftSoul where the weight number ends (`LiftSoul.WeightEnd`).
+- **Reason:** onboarding found the bottom cut off on a Galaxy A06; the coordinator found the shelf over the lifter on the deadlift.
+- **Where:** `Shared/UI/LiftSoul`, MachineHud, BlizzardClient, PumpShopClient, HomeClient. Patch: `Art/UIKit/gui_22dec/glow/patches_23dec/14_reps_gap_and_home_on_phone.luau`. Undo: script versions of v4806.
+- **Checked:** Galaxy A06 simulator with dark outfit, North Star and heavy lift words on: deadlift, New best, missed rep, cable machine after the record, squat rack from behind (155 degrees), bench with the chip open and folded; PC lifting and picking; old look reps and weight. Not checked: Gym Buddy card together with the orange bar, squat rack from the side and front with the new screen, the tutorial bench on the A06, HOME opened on a PC, a real phone.
+- **Don't:** use `IgnoreGuiInset` alone for a full-screen layer: it clips at the notch. Don't tilt the camera in the first second on a machine: LiftView reads the start view then.
+
 ## 24 Dec 2026 (v4799, saved, not published): the lifting screen with a soul, own switch, off (gui-modern)
 - **Decision:** real plates on a shelf, four faces for how hard, a ring round the player's own head, one green LIFT!, the timing bar as a loaded barbell. No panels, no uploads: faces are frames and strokes, the head is Roblox's own head picture.
 - **Reason:** owner, 24 Dec: the old new-look screen "looks too much of a corporate game's GUI"; of the drawing: "Yes, build it".
