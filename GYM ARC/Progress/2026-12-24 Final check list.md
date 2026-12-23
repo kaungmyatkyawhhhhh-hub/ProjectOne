@@ -29,12 +29,17 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 | C2 | First GROW, then stage 8, 20 and 25: one picture each from the same spot, outfit on and off | clothes stay the same, never bare, never vanished; **growing still shows** at a glance with the outfit on |
 | C3 | Respawn at each stage; rejoin = a new Play as a returning player (test data isn't kept between Plays) | same outfit again |
 | C4 | Squat, bench, deadlift at stage 0, 12 and 25, seen low and from behind | no skin through the pants |
-| C5 | A bought top on; a skin on; a skin tried on in the shop | all three stay as they were |
+| C5 | A bought gym fit (shirt "GymArcFit") on; a skin on; a skin tried on in the shop | the fit keeps its own shirt, legs get the long black pants; skins look exactly as before |
+| C5b | Take a skin off; let the 6-second try-on in the shop end | the pants are back, no bare shins |
 | C6 | Bosses, trainers, other NPCs | unchanged |
 | C7 | Low graphics, near and far | same as C1 and C3; the player still stands out in dark corners |
 | C8 | **Easy to see:** dark hall floor, squat pit and a dark corner, phone size, low graphics, outfit on beside off | you find the player at once, at every stage |
 | C9 | **Previews:** My Body, Trainers, Shop, win card | the same clothes as the player wears |
 | C10 | Switch off, then "top" | old clothes back; dark tank with black shorts |
+| C11 | Settings, Watch Intro, Play, switch on | the big "future you" wears the dark outfit |
+
+Known, no fault of the outfit (body-limbs): Hall of Fame statues of players keep the white tank and shorts; tank colours from the shop aren't drawn on these bodies today either, so that player shows the dark grey tank.
+At the end, look in Edit that `DarkOutfit` is really cleared: the place saves by itself.
 
 ## Final check (about 90 min)
 ### 0. Edit gate, 8 min
