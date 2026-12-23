@@ -1,4 +1,4 @@
-# v4819 recheck (24 Dec, 23:37 to 23:50 UTC): lifting screen on phones, dark outfit, skins
+# v4819 recheck (24 Dec, 23:37 to 23:46 UTC): lifting screen on phones, dark outfit, skins
 
 **New lifting screen: YES, it can stay on.** **Dark outfit and skins: YES, with one UGLY left: about 0.3 s without clothes right after a respawn.** No blocker. No switch was turned off, nothing edited or saved. 0 server script errors in the second Play.
 
