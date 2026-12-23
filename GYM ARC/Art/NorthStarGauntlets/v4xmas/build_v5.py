@@ -12,6 +12,12 @@ def paint(P, N):
     x, y, z = P.T; n = len(P); C = np.tile(RED, (n, 1)); M = np.full(n, .35); R = np.full(n, .34); front = (y < -.20) & (N[:, 1] < .35)
     def put(m, c, me, ro): C[m] = c; M[m] = me; R[m] = ro
     put((y > .02) & (z > -.15) & (z < .95) & (np.abs(x) < .40) & (N[:, 1] > .3), DEEP, .05, .6)                 # palm: darker glove leather
+    # palm pad (23 Dec, fresh eyes: the plain dark red palm side read as a bare hand): quilted green pad, gold edge, small gold star
+    palm = (y > .02) & (N[:, 1] > .25); bx = np.abs(x + .02); bz = np.abs(z - .25); q = bx + bz
+    put(palm & (bx < .31) & (bz < .30) & (q < .52), GOLD, .85, .28); inn = palm & (bx < .275) & (bz < .265) & (q < .465); put(inn, FIR, .05, .55)
+    seam = np.minimum(np.abs(((x + z) / .13) % 1 - .5), np.abs(((x - z) / .13) % 1 - .5)) < .07; put(inn & seam, FIR * .45, .05, .6)
+    ta = np.arctan2(z - .25, x + .02); tr = np.hypot(z - .25, x + .02); ry = lambda t, L, w: np.where(np.cos(t) > 0, np.abs(np.sin(t)) * tr / w + np.cos(t) * tr / L, 9)
+    put(inn & (np.min([ry(ta - k * math.pi / 2, .20, .05) for k in range(4)] + [ry(ta - math.pi / 4 - k * math.pi / 2, .12, .05) for k in range(4)], axis=0) < 1), GOLD, .9, .24)
     cx = -.01; ax = np.abs(x - cx); az = np.abs(z - .225); cham = ax + az
     plate = front & (y < -.355) & (ax < .285) & (az < .325) & (cham < .54); put(plate, GOLD, .85, .28)          # gold frame, green inlay
     put(plate & (ax < .243) & (az < .283) & (cham < .475), FIR, .1, .42)
@@ -52,7 +58,7 @@ def cut(keep_above, z):
         r = bmesh.ops.create_cube(bm, size=1); [setattr(v, 'co', Vector((v.co.x * .74 - .02, v.co.y * .40 + .06, v.co.z * .46 + .47))) for v in r['verts']]; bmesh.ops.bevel(bm, geom=list({e for v in r['verts'] for e in v.link_edges}), offset=.06, segments=2, affect='EDGES')
     bm.to_mesh(o.data); bm.free(); return o
 def bake(hi, lo, name):
-    S.render.engine = 'CYCLES'; S.cycles.samples = 12; S.cycles.device = 'CPU'; b = S.render.bake; b.use_selected_to_active = True; b.cage_extrusion = .03; b.max_ray_distance = .08; b.margin = 6
+    S.render.engine = 'CYCLES'; S.cycles.samples = 12; S.cycles.device = 'CPU'; b = S.render.bake; b.use_selected_to_active = True; b.cage_extrusion = .03; b.max_ray_distance = .08; b.margin = 400; b.margin_type = 'EXTEND'  # no black gaps in the sheets
     hm = bpy.data.materials.new('hi'); hm.use_nodes = True; nt = hm.node_tree; nt.nodes.clear(); at = nt.nodes.new('ShaderNodeVertexColor'); em = nt.nodes.new('ShaderNodeEmission'); ou = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .16; ao.samples = 4; rp = nt.nodes.new('ShaderNodeMapRange'); rp.inputs['To Min'].default_value = .30
     nt.links.new(ao.outputs['AO'], rp.inputs['Value']); cols = [i for i in mx.inputs if i.type == 'RGBA']; fac = next(i for i in mx.inputs if i.type == 'VALUE'); nt.links.new(at.outputs['Color'], cols[0]); nt.links.new(rp.outputs[0], cols[1]); nt.links.new(next(o for o in mx.outputs if o.type == 'RGBA'), em.inputs['Color']); nt.links.new(em.outputs[0], ou.inputs[0]); hi.data.materials.clear(); hi.data.materials.append(hm)
     lm = bpy.data.materials.new(name); lm.use_nodes = True; lo.data.materials.clear(); lo.data.materials.append(lm); ln = lm.node_tree; bs = next(n for n in ln.nodes if n.type == 'BSDF_PRINCIPLED'); T = {}
