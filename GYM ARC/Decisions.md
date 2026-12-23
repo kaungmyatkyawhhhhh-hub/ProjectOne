@@ -7447,3 +7447,5 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Don't:** use the pictures from that batch, upload body pictures of any kind, or retry an upload that failed without knowing why.
 
 **Answered by the owner, 23 Dec (relayed by the Christmas build session):** "i switch to alt acc for some safety and i already appealed in my main acc". The second account is the owner's own alt. The main account is still blocked, appeal sent, no result yet. This is NOT permission to edit, save, upload or publish through the alt: the hold stays until the owner says so to the coordinator, or the main account is back.
+
+**23 Dec, the owner lets us work through the alt:** "just use my alt acc, it was the one that we used before my main". Covers editing, testing and saving GYM ARC. Coordinator's own limits on top: publishing stays the owner's, and no upload with a body, muscle, skin or person from any account; plain objects only, after a blind look. Reason: a second flagged picture would cost the alt too. The new body is shown to the owner as an offline render next to Silver, so it needs no upload.
