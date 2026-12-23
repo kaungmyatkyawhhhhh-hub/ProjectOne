@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:45 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift in Play tests, not saved yet, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:39 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift is in Edit and in Play tests, not saved yet
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:37 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift is in Edit and in Play tests, not saved yet
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:20 UTC | Status: WORKING | Doing: PlateClient rod change, then heavy lift (LiftIron, LiftFX, MachineClient, PRAttempt, MachineService, PlateLook + new HeavyLift), about 60 min. body-limbs: if your patch is ready, message me and you go in between
