@@ -6,7 +6,7 @@ Scripts to paste: `GYM ARC/Tools/final_check/` (1 to 5; compiled offline, not ru
 **Blocker** = can't go on, loses progress or coins, a body that vanishes or breaks, a wrong product or price, a script error that repeats, text or a button that stops the first ten minutes. All else goes to the fix list, not in the verdict.
 
 ## Recheck of the lifting screen, v4809 or later (first thing, about 5 minutes)
-Edit: device `samsung_galaxy_a06`, `TestLift` + `DarkOutfit`; new player first. Taps: x = from the display's left edge, y = from the display's top minus 58. Never tap Auto: without the pass it opens a Robux window. Outcome = the yes or no for the lifting screen.
+Since v4812 the lifting screen is ON for real, so `TestLift` is not needed. Edit: device `samsung_galaxy_a06`, `DarkOutfit` if it is not on yet; new player first. Way back if it blocks: `Lift = false` in Config/GlowUI and save (menus does that, not me). Taps: x = from the display's left edge, y = from the display's top minus 58. Never tap Auto: without the pass it opens a Robux window. Outcome = the yes or no for the lifting screen.
 
 | # | Look at | Good when |
 |---|---|---|
@@ -18,6 +18,8 @@ Edit: device `samsung_galaxy_a06`, `TestLift` + `DarkOutfit`; new player first. 
 | R6 | Squat rack, walked up from the side and the front (menus did not see it) | rack and plates do not hide the lifter |
 | R7 | North Star worn with the dark outfit, one lift | nothing pokes through, player easy to see |
 | R8 | First wear of a skin (body-limbs' fix) | no bare chest while the picture loads |
+| R9 | Player with many coloured plates: plate row scrolls (menus did not see it) | every plate can be reached, names whole |
+| R10 | iPhone with a wide notch, picker | the 5 lb plate and its name are whole |
 
 ## Before that: second check (35 min, after body-limbs)
 First 3 min: Edit gate, both switches off at the start. Both go on in Edit just before a Play and off right after it has started: `workspace.TestLift = true`, `ReplicatedStorage.DarkOutfit = true`.
