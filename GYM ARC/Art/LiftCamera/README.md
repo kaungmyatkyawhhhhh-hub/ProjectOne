@@ -33,7 +33,7 @@
 **Test in Play:** first bench of the tutorial (tap hand spot goes to menus), all eight lying machines at 5'0" and 6'6", PC and phone, squat walked up to from behind; the machine's own frame must not hide the face (Leg Press, Leg Curl); zoom and camera centre back to normal after getting off; `LiftView.Judge` on the live camera.
 
 ## Onboarding's check of v4742 (23 Dec): fixed and played 23 Dec 01:50-01:59 UTC, in Edit
-The save failed (Roblox: "Internal server error", creator services degraded): look at the Founder lock for the version.
+The save got no answer: Studio lost its Team Create connection at 01:56:23 UTC. After reopening, check that LiftView is 14,074 bytes and PlateClient has `looseRod`; if not, install again from this folder.
 
 | Found | Fix | Check |
 |---|---|---|
