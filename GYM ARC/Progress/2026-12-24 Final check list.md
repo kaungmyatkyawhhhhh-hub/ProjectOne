@@ -22,17 +22,19 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 | L9 | Record with heavy lift on | words readable, not under the new screen |
 | L10 | PC size: L1, L2, L5 again; off switch | keys shown on PC, old screen back when off |
 
-**Dark outfit for every player (15 min).** Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
+**Dark outfit for every player (15 to 20 min).** The coordinator's three main questions: easy to see, growth still shows, previews match. Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
 | # | Do | Pass |
 |---|---|---|
 | C1 | Brand-new player (stage 0), phone: loading walk, first view after PLAY, tutorial to the first growth. `DarkOutfit` on in Edit just before Play, cleared in Edit right after the start (like the Test flags) | dark grey tank, long plain black pants from the first second; no white flash; looks good as a first impression, easy to see in every tutorial shot |
-| C2 | GROW at a low stage, then 19 to 20 | clothes stay the same while the body grows; never bare, never vanished |
-| C3 | Stage 25, then respawn | same outfit again |
+| C2 | First GROW, then stage 8, 20 and 25: one picture each from the same spot, outfit on and off | clothes stay the same, never bare, never vanished; **growing still shows** at a glance with the outfit on |
+| C3 | Respawn at each stage; rejoin = a new Play as a returning player (test data isn't kept between Plays) | same outfit again |
 | C4 | Squat, bench, deadlift at stage 0, 12 and 25, seen low and from behind | no skin through the pants |
 | C5 | A bought top on; a skin on; a skin tried on in the shop | all three stay as they were |
 | C6 | Bosses, trainers, other NPCs | unchanged |
 | C7 | Low graphics, near and far | same as C1 and C3; the player still stands out in dark corners |
-| C8 | Switch off, then "top" | old clothes back; dark tank with black shorts |
+| C8 | **Easy to see:** dark hall floor, squat pit and a dark corner, phone size, low graphics, outfit on beside off | you find the player at once, at every stage |
+| C9 | **Previews:** My Body, Trainers, Shop, win card | the same clothes as the player wears |
+| C10 | Switch off, then "top" | old clothes back; dark tank with black shorts |
 
 ## Final check (about 90 min)
 ### 0. Edit gate, 8 min
