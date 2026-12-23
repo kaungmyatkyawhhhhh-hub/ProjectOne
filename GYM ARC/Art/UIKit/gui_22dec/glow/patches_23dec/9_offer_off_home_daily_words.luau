@@ -5,7 +5,12 @@ local UI = game.ReplicatedStorage.Shared.UI
 local PADDING = { 'PaddingRight = UDim.new(0, 9), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 5) }), -- (28 Nov',
 	'PaddingRight = UDim.new(0, 9 + 24), PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 5) }), -- (23 Dec: 24 = the two small buttons on the right) (28 Nov' }
 local LINES = { "MaxSize = Vector2.new(math.huge, 28), Parent = text }) -- (two lines at most)", "MaxSize = Vector2.new(math.huge, 42), Parent = text }) -- (three lines at most: the words are narrower since 23 Dec)" }
+local TITLE = { "Size = UDim2.new(1, -titleX - 44, 1, 0)", "Size = UDim2.new(1, -titleX - 26, 1, 0)" } -- (the count, "1 / 3", needs about 21)
+local WINTER = { "-17 - 40", "-17 - 33" }
+local C = game.StarterPlayer.StarterPlayerScripts
 local EDITS = {
+	[C.AdventClient] = { WINTER },
+	[C.AdventClient.Round2] = { WINTER },
 	[UI.MiniOffer] = {
 		{ 'local function windowUp(): boolean return player:GetAttribute("WindowOpen") == true end\n', [[
 local function windowUp(): boolean -- (HOME and the other full screens are not Kit windows)
@@ -38,8 +43,8 @@ local function windowUp(): boolean -- (HOME and the other full screens are not K
 		end
 ]] },
 	},
-	[UI.RightColumn] = { PADDING, LINES },
-	[UI.RightColumn.Round2] = { PADDING, LINES },
+	[UI.RightColumn] = { PADDING, LINES, TITLE },
+	[UI.RightColumn.Round2] = { PADDING, LINES, TITLE },
 }
 local todo, out, problems = {}, {}, {}
 for s, list in pairs(EDITS) do

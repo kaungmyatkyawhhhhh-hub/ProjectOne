@@ -14,6 +14,9 @@ local column, glow = script(339, "RightColumn"), script(340, "Round2")
 column.Name, glow.Name, mini.Name, column.Round2 = "RightColumn", "Round2", "MiniOffer", glow
 local columnBefore = column.Source
 env.game.ReplicatedStorage.Shared.UI.RightColumn = column
+local advent, adventGlow = script(97, "AdventClient"), script(215, "Round2")
+advent.Name, adventGlow.Name, advent.Round2 = "AdventClient", "Round2", adventGlow
+env.game.StarterPlayer.StarterPlayerScripts.AdventClient = advent
 local nine = fs.readFile(HERE .. "9_offer_off_home_daily_words.luau")
 print(luau.load(nine, { environment = env })())
 assert(not pcall(function() luau.load(nine, { environment = env })() end), "a second run must stop")
@@ -86,5 +89,12 @@ for name, src in { before = columnBefore, now = column.Source, newlook = glow.So
 	local right = 164 - luau.load("return " .. a)()
 	print(name .. ": words end at x " .. right .. ", buttons start at 134")
 	if name == "before" then ok("words ran under the buttons before", right > 134) else ok("words stop before the buttons (" .. name .. ")", right <= 134) end
+end
+-- the titles: room against the width measured at the smallest size, 11 (Montserrat Black, a little wider than the game's ExtraBold)
+for name, pair in { old = { column.Source, advent.Source }, new = { glow.Source, adventGlow.Source } } do
+	local count = tonumber(pair[1]:match("Size = UDim2.new%(1, %-titleX %- (%d+), 1, 0%)"))
+	local gift = tonumber(pair[2]:match("%-17 %- (%d+)"))
+	print(name .. " look: room for DAILY WORKOUT " .. 122 - count .. " (needs 85), WINTER GOAL " .. 122 - 17 - gift .. " (needs 70)")
+	ok("DAILY WORKOUT is not cut", 122 - count >= 85) ok("its count still has room", count >= 21) ok("WINTER GOAL is not cut", 122 - 17 - gift >= 70)
 end
 print(if bad == 0 then "TEST PASS" else "TEST FAIL " .. bad)
