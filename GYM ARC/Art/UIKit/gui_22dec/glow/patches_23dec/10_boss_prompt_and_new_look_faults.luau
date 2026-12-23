@@ -190,6 +190,7 @@ end)]] },
 		{ "if ph then 236 else 302, if ph then 98 else 166", "if ph then 236 else 302, if ph then 87 else 166" },
 		{ "(if ph then 64 + i % 3 * 106 else", "(if ph then 59 + i % 3 * 90 else" },
 		{ "local box = Vector2.new(pw, if ph then 70 else 130)", "local box = Vector2.new(pw, if ph then 62 else 130)" },
+		{ 'number = Glow.Text(card, "0", 31, 12, 23, 90,', 'number = Glow.Text(card, "0", 31, 12, 20, 90,' }, -- (off the "Train next" tag)
 		{ "Position = UDim2.fromOffset(12, 60), Size = UDim2.fromOffset(88, 18)", "Position = UDim2.fromOffset(12, 54), Size = UDim2.fromOffset(88, 16)" },
 		{ 'Glow.Text(tag, "Train next", 12.5, 4, 1, 80,', 'Glow.Text(tag, "Train next", 11.5, 4, 0, 80,' },
 	},
@@ -214,7 +215,10 @@ for s, list in pairs(EDITS) do
 		else src = src:sub(1, a - 1) .. pair[2] .. src:sub(b + 1) end
 	end
 	local ok, err = loadstring(src)
-	if not ok then table.insert(problems, s:GetFullName() .. " does not compile: " .. tostring(err)) end
+	if not ok then -- (StoryClient sits at Luau's 200-local limit: loadstring may refuse even the untouched script)
+		if loadstring(s.Source) then table.insert(problems, s:GetFullName() .. " does not compile: " .. tostring(err))
+		else table.insert(out, "NOTE refused with and without the patch: " .. s.Name) end
+	end
 	table.insert(todo, { s, src })
 end
 assert(#problems == 0, "nothing was changed:\n" .. table.concat(problems, "\n"))

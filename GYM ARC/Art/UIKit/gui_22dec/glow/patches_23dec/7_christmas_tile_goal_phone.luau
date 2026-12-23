@@ -20,7 +20,7 @@ local EDITS = {
 	-- (23 Dec) on a phone the picture and the word are 15% bigger in the same tile
 	local function phoneSize()
 		local k = if Glow.Screen().phone then 1.15 else 1
-		iconSlot.Position, iconSlot.Size = UDim2.fromScale(0.5, if k > 1 then 0.05 else 0.12), UDim2.fromScale(0.5 * k, 0.5 * k)
+		if not pop then iconSlot.Position, iconSlot.Size = UDim2.fromScale(0.5, if k > 1 then 0.05 else 0.12), UDim2.fromScale(0.5 * k, 0.5 * k) end
 		label.Size = UDim2.new(1, -6, 0, math.ceil(size * 0.25 * k))
 		label:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = math.floor(size * 0.19 * 1.219 * k + 0.5)
 	end
