@@ -153,3 +153,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | small characters lost legs and faces at game distance (RenderFidelity Automatic); I had written they look the same either way without a close look | compare close-ups before writing no difference; a check reads the setting on every character piece
 - 23 Dec | legends td | on phones the camera faced the wall after a teleport, on PC it was fine | after every place change read the camera direction on a phone size too
 - 23 Dec | gui-modern | I picked a plate icon from its file on a plain background; it is mostly see-through and vanished on the purple Body button. An independent checker and the first Play both caught it | judge a swapped picture on the exact button and colour it will sit on, before writing the patch
+- 23 Dec | onboarding | called phone buttons dead: the test tool taps 47 px left of the target in phone view | tap one known button first, then judge the rest
+- 23 Dec | onboarding | called HOME's X broken: a hidden Roblox notification question was blocking every button and is not in screenshots | when all buttons stop at once, read CoreGui before blaming the game
+- 23 Dec | onboarding | the Doctor passed a body that was gone on screen: it reads size and transparency, not whether the mesh loaded | a body check needs a picture beside it
