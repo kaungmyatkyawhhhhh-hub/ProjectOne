@@ -22,16 +22,17 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 | L9 | Record with heavy lift on | words readable, not under the new screen |
 | L10 | PC size: L1, L2, L5 again; off switch | keys shown on PC, old screen back when off |
 
-**Big guys' clothes (15 min).** Doctor group `bigclothes` at each step, plus a picture.
+**Dark outfit for every player (15 min).** Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
 | # | Do | Pass |
 |---|---|---|
-| C1 | Stage 19, then GROW to 20 | clothes change with the body; no bare moment, no vanished body |
-| C2 | Stage 25, then respawn | dark tank and long pants again |
-| C3 | Squat, bench, deadlift at stage 25, camera low and from behind | no skin through the pants |
-| C4 | A bought top on; a skin on | both stay as they were |
-| C5 | Bosses and trainers in view | unchanged |
-| C6 | Graphics 1, phone | same as C2, near and far |
-| C7 | Switch off | old clothes back on everyone |
+| C1 | Brand-new player (stage 0), phone | dark grey tank, long plain black pants from the first second; no white flash |
+| C2 | GROW at a low stage, then 19 to 20 | clothes stay the same while the body grows; never bare, never vanished |
+| C3 | Stage 25, then respawn | same outfit again |
+| C4 | Squat, bench, deadlift at stage 0, 12 and 25, seen low and from behind | no skin through the pants |
+| C5 | A bought top on; a skin on; a skin tried on in the shop | all three stay as they were |
+| C6 | Bosses, trainers, other NPCs | unchanged |
+| C7 | Low graphics, near and far | same as C1 and C3; the player still stands out in dark corners |
+| C8 | Switch off, then "top" | old clothes back; dark tank with black shorts |
 
 ## Final check (about 90 min)
 ### 0. Edit gate, 8 min
@@ -43,7 +44,7 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 | # | Do | Pass |
 |---|---|---|
 | 1.1 | `5_server_doctor`, then the loading walk to PLAY | logo, music, steps; no error |
-| 1.2 | Pictures 2 s and 4 s after PLAY | whole body, whole trainers |
+| 1.2 | Pictures 2 s and 4 s after PLAY | whole body in the right outfit, whole trainers |
 | 1.3 | Follow only the arrows: first machine, first set | one goal at a time; reps paid |
 | 1.4 | First growth, first record | body grows and never vanishes; no pop-up on top of another |
 | 1.5 | Trainer reveal, first roll | closes; words readable |
@@ -68,7 +69,7 @@ First 3 min: Edit gate, both switches off at the start. Set them for the test Pl
 **Never use the admin tool's North Star gift:** it goes through the limited stock, and I have not checked if a test Play can take one of the real 100.
 
 ### 4. Returning player, PC, high growth: 10 min (Play 4, TestExisting, TestSpurts 20 or more)
-Stage 20+ clothes, one bought skin, respawn, bosses, trainers and shop previews (after the folder move), Winter Yard, HOME.
+The outfit at stage 25, one bought skin, respawn, bosses, trainers and shop previews (after the folder move), Winter Yard, HOME.
 
 ### 5. Old save: 5 min
 A save in the old shape loads once and keeps its spurts, coins and bosses. I read money-system's result and test one thing myself on temporary data. **A real player's old save is not loaded by me:** that needs FreshPlayer off, which would write to it.
@@ -89,5 +90,5 @@ Stop Play, `3_clear_flags_edit`, screen size default, version unchanged, lock DO
 - After publishing, the owner's two minutes on a phone cover the first and last best: join, lift, open the Shop, leave, join again.
 
 ## Needed from others before I start
-1. Coordinator: the final position of the new lifting screen and BigOutfit switches, and who turns FreshPlayer off.
+1. Coordinator: the final position of the new lifting screen and DarkOutfit switches, and who turns FreshPlayer off.
 2. menus: the lifting screen's switch name. 3. money-system: the old save result.
