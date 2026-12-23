@@ -28,10 +28,10 @@ FILES.StageBodyClient = {
 		local aim = Vector3.new(0, (bodyScale - 1) * (neck - groundY), 0) + (humanoid:GetAttribute("LiftViewShift") or Vector3.zero)]] },
 }
 FILES.HeightCameraClient = {
-{ [[	local was = { player.CameraMinZoomDistance, player.CameraMaxZoomDistance }]],
+{ [[	local was = free or { player.CameraMinZoomDistance, player.CameraMaxZoomDistance }]],
 [[	-- (23 Dec) the place's own limits: another script (Shared.LiftView) may be holding the player's for a moment
 	local base = game:GetService("StarterPlayer")
-	local was = { base.CameraMinZoomDistance, base.CameraMaxZoomDistance }]] },
+	local was = free or { base.CameraMinZoomDistance, base.CameraMaxZoomDistance }]] },
 }
 local new, out = {}, {}
 for name, edits in pairs(FILES) do

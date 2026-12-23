@@ -13,7 +13,7 @@ local cam = { CameraType = "Custom", CFrame = CF.lookAt(V3.new(0, 7, 12), V3.new
 local services = { Players = { LocalPlayer = player }, StarterPlayer = { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 } }
 local env = { CFrame = CF, Vector3 = Vec, workspace = { CurrentCamera = cam, Raycast = function(_, from, dir) return if wallSide ~= 0 and dir.X * wallSide > 1 then {} else nil end },
 	game = { GetService = function(_, n) return services[n] end }, Enum = { CameraType = { Custom = "Custom" }, RaycastFilterType = { Exclude = 1 } },
-	RaycastParams = { new = function() return {} end }, task = { delay = function(_, f) table.insert(delayed, f) end } }
+	RaycastParams = { new = function() return {} end }, task = { delay = function(_, f) table.insert(delayed, f) end, spawn = function(f) table.insert(delayed, f) end, wait = function() end } }
 local V = luau.load(luau.compile(fs.readFile("LiftView.luau")), { environment = env })()
 local at = {}
 local hum = { CameraOffset = V3.new(), Parent = true, RootPart = { Size = V3.new(2, 2, 1) }, FindFirstChild = function() return nil end,

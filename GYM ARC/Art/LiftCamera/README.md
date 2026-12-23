@@ -1,6 +1,6 @@
 # Lift camera: never from the feet end (23 Dec 2026)
 
-Nothing here is in the place yet. It is lifting's first turn in the STUDIO ORDER (after gui-modern, 20 min).
+**In the place since v4742 (23 Dec).** Played on temp data, camera started at the worst spot each time: Flat, Incline, Crunch, Leg Press, Squat Rack, Hack Squat, Deadlift, Barbell Row and One-Arm Row pass; Overhead Press and Pull-Up Bar are left alone; zoom and offset come back after getting off. Leg Curl, Hip Thrust, push-ups and the yard lifts are not among the machines in that gym: offline check only.
 
 **Why:** the bench view stood 25° off the feet end with the hips in the middle of the screen (onboarding's pictures, 23 Dec).
 
@@ -8,14 +8,14 @@ Nothing here is in the place yet. It is lifting's first turn in the STUDIO ORDER
 
 | Machine (all copies: starter, Pro, PL, Gem, Members, VIP) | Today | New |
 |---|---|---|
-| Flat Bench, Log Bench | turned to the feet end, hips in the middle | **changes**: head end, 170°, 66° up |
-| Incline Bench | free camera; low from the feet end if you walk up that way | **changes**: from the side, 20° up |
-| Crunch Bench, Sandbag Sit-Up | same | **changes**: side, 30° up |
+| Flat Bench, Log Bench | turned to the feet end, hips in the middle | **changes**: head end, 170°, 72° up |
+| Incline Bench | free camera; low from the feet end if you walk up that way | **changes**: from the side, a touch in front, 38° up (past the rack post) |
+| Crunch Bench, Sandbag Sit-Up | same | **changes**: from the head end, 50° up |
 | Leg Press | same | **changes**: side, 20° up |
 | Leg Curl | same (from behind) | **changes**: side, 30° up, nearer (the weight stack is just past the head) |
 | Hip Thrust | same | **changes**: side, 30° up |
 | Push-Ups, Planche Push-Up (beach) | same (from behind) | **changes**: side, 30° up |
-| Squat, Monolift, Deadlift, Block Pull, Barbell / Stone Row, Atlas Stone, Tire Flip, Keg Toss, sled push, dumbbell row, goblet squat, lunges, rear delt fly | free camera | **only if the camera is right behind you**: shortest turn to the side, same height and zoom |
+| Squat, Monolift, Deadlift, Block Pull, Barbell / Stone Row, Atlas Stone, Tire Flip, Hack Squat, truck pull, Keg Toss, sled push, dumbbell row, goblet squat, lunges, rear delt fly | free camera | **only if the camera is right behind you**: shortest turn to the side, same height and zoom |
 | Hack Squat (back on the pad), cables, curls, presses, pull-ups, dips, raises, treadmill, carries | free camera round the chest | left alone (owner, 10 Dec: no camera system) |
 
 - **Trainers and spotters:** no camera of their own while you lift. Trainers stand at the `Hype_` spots past the feet; no code uses `Spot_Middle` behind the head, so the head end is free. At all five flat benches in the 23 Dec map copy no wall or prop is in the way.

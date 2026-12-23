@@ -11,16 +11,17 @@ local LiftView = {}
 local SIDE = { az = 90, up = 30, zoom = 6, shift = 1.7 }
 local TIP = { az = 90, up = 30, zoom = 6, shift = 2.6 } -- (the look point starts further back on these two)
 LiftView.Lying = {
-	BenchPress = { az = 170, up = 66, zoom = 7.25, shift = 0 },
-	InclinePress = { az = 90, up = 20, zoom = 6, shift = 2 },
+	BenchPress = { az = 170, up = 72, zoom = 7, shift = 0 },
+	InclinePress = { az = 78, up = 38, zoom = 6.5, shift = 2.4 }, -- (Studio, 23 Dec: past the rack post)
 	LegPress = { az = 90, up = 20, zoom = 6, shift = 1 },
-	Crunch = SIDE, HipThrust = SIDE, PushUp = TIP,
+	Crunch = { az = 150, up = 50, zoom = 6, shift = 0.9 }, -- (Studio: the side view was half empty)
+	HipThrust = SIDE, PushUp = TIP,
 	LegCurl = { az = 90, up = 30, zoom = 5.2, shift = 0.9 }, -- (nearer: the weight stack stands just past the head)
 	PlanchePushUp = { az = 90, up = 30, zoom = 6, shift = 3.6 }, -- (the animation moves the body forward over the hands)
 }
 -- placed upright, tipped forward by the animation: the head points where the root looks
 local TIPPED = { PushUp = true, PlanchePushUp = true }
-LiftView.Bent = { Squat = true, Deadlift = true, BarbellRow = true, SledPush = true, AtlasStone = true, TireFlip = true, KegToss = true,
+LiftView.Bent = { Squat = true, HackSquat = true, TruckPull = true, Deadlift = true, BarbellRow = true, SledPush = true, AtlasStone = true, TireFlip = true, KegToss = true,
 	DB_Row = true, DB_GobletSquat = true, DB_Lunge = true, DB_RearDeltFly = true }
 LiftView.MIN_ANGLE = 75 -- degrees the camera keeps from the feet end / from straight behind
 LiftView.MIN_UP = 10
@@ -130,7 +131,16 @@ function LiftView.Enter(model, pose, character, again)
 	local placed = if lying and not TIPPED[pose] then math.abs(rootCF.UpVector.Y) <= 0.9
 		else rootCF.LookVector:Dot(-model:GetPivot().LookVector) > 0.9
 	if not placed and (lying or LiftView.Bent[pose]) then
-		if again then task.delay(0.35, again) end
+		if again then -- look every 0.05 s, so the turn comes the moment the body is placed (0.8 s at most)
+			task.spawn(function()
+				for _ = 1, 16 do
+					task.wait(0.05)
+					local at = root.CFrame
+					if (if lying and not TIPPED[pose] then math.abs(at.UpVector.Y) <= 0.9 else at.LookVector:Dot(-model:GetPivot().LookVector) > 0.9) then break end
+				end
+				again()
+			end)
+		end
 		return
 	end
 	local bad = LiftView.BadSide(rootCF, pose)
