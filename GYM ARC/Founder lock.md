@@ -2,6 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
+Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:54 UTC | Status: WORKING | Doing: saved v4766 (rod fix v4758 + heavy lift + coloured plates, switched OFF); last Play tests, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:51 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift tested, switched-off check before the save, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:45 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift in Play tests, not saved yet, free by 12:20 UTC
 Holder: lifting (hide the rod always; heavy lift, installed switched off) | Since: 2026-12-23 11:20 UTC | Heartbeat: 2026-12-23 11:39 UTC | Status: WORKING | Doing: rod fix saved v4758; heavy lift is in Edit and in Play tests, not saved yet
