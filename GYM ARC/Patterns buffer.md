@@ -154,3 +154,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | on phones the camera faced the wall after a teleport, on PC it was fine | after every place change read the camera direction on a phone size too
 - 23 Dec | lifting | the new lift view passed its own check, but StageBodyClient would have undone it half a second later: I tested the view, not what else writes the camera | before writing a shared property (CameraOffset, zoom limits), search every script that writes it and put that loop in the test
 - 23 Dec | lifting | my own offline test tool gave every camera backwards (its lookAt is broken): prove the tool on one known answer before blaming the code; and a view that passes the rules can still be a bad picture, so render it and look
+- 23 Dec | legends td | a choice card with a cropped portrait looked empty | a choice card shows a whole scene: who, where, with whom
+- 23 Dec | legends td | the units page promised another Llanero, which can never come | every promise on a page is worked out from the same table that keeps it; home_check
+- 23 Dec | legends td | switched CharacterAutoLoads off for a test and Play hung 15 minutes | never test a slow join with a setting that Studio itself waits for

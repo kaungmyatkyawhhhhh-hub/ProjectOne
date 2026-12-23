@@ -1,12 +1,18 @@
 """Rebuild src/ from what was sent to Studio (--LTDPUT whole files, --LTDSYNC edits), in order. Usage: python ltd_sync.py <transcript.jsonl>"""
 import json,os,re,sys
 S=os.path.join(os.path.dirname(os.path.abspath(__file__)),"src"); F={}; seen=set()
+bad=set()  # calls that failed in Studio changed nothing there
+for l in open(sys.argv[1],encoding="utf-8"):
+    if "not found " in l or "twice " in l:
+        c=(json.loads(l).get("message") or {}).get("content")
+        for x in c if isinstance(c,list) else []:
+            if x.get("type")=="tool_result" and x.get("is_error"): bad.add(x["tool_use_id"])
 for l in open(sys.argv[1],encoding="utf-8"):
     if "--LTD" not in l: continue
     m=json.loads(l).get("message") or {}
     c=m.get("content") if isinstance(m,dict) else None
     for x in c if isinstance(c,list) else []:
-        if x.get("id") and x["id"] in seen: continue  # the transcript repeats messages after a summary
+        if x.get("id") and (x["id"] in seen or x["id"] in bad): continue  # the transcript repeats messages after a summary
         seen.add(x.get("id"))
         t=str(x.get("input",{}).get("code","")) if x.get("type")=="tool_use" else ""
         if t.startswith("--LTDPUT"):

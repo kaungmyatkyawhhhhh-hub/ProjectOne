@@ -286,8 +286,13 @@ local speedBtn = button(root, BLUE, U2(64, 42), { AnchorPoint = V2(1, 0), Positi
 	Act:FireServer("Speed")
 end)
 local askLeave: () -> ()
+local ended: any = nil -- how the last match went, as long as its window can come back
 local leaveBtn = button(root, RED, U2(42, 42), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -132, 0, 8), Visible = false }, function()
-	askLeave()
+	if State:GetAttribute("Phase") == "Result" then -- came in when it was already over
+		Act:FireServer("Home")
+	else
+		askLeave()
+	end
 end)
 icon(leaveBtn, "Exit", 32, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 1, 0.5, -5) })
 text(leaveBtn, "Leave", 10, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 1), Size = U2(50, 12), FontFace = BOLD })
@@ -503,7 +508,7 @@ local function drawPanel()
 		s.BackgroundColor3 = if i <= lv then rgb(126, 255, 140) else rgb(34, 40, 52)
 	end
 	panel.Size = U2(210, if mine then 230 else 138)
-	sellText.Text = tostring(math.floor(u.spent * Cfg.SellBack))
+	sellText.Text = tostring(math.floor(u.spent * (if (State:GetAttribute("Wave") or 0) == 0 then 1 else Cfg.SellBack)))
 end
 
 -- WORDS on screen, one at a time
@@ -581,7 +586,7 @@ local function window(w: number, h: number, title: string?, stay: boolean?): any
 		local line = new("Frame", f, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.55, BorderSizePixel = 0, Position = U2(0, 18), Size = U2(0, 2), ZIndex = 2 }) -- a thin rule runs on after the words
 		task.defer(function()
 			local at = head.TextBounds.X * w / math.max(1, f.AbsoluteSize.X) + 18 -- TextBounds are screen pixels, a phone shows everything smaller
-			line.Position, line.Size = U2(at, 18), UDim2.new(1, -at - 52, 0, 2)
+			line.Position, line.Size = U2(at, 18), UDim2.new(1, -at - (if stay then 150 else 52), 0, 2)
 		end)
 		if not stay then
 			local c = button(f, RED, U2(38, 38), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, 0) }, closeWindow, "go")
@@ -621,7 +626,8 @@ function openUnits()
 	for i, q in { { "Cost", "Coin" }, { "Damage", "Sword" }, { "Speed", "Bolt" }, { "Range", "Target" } } do
 		local y = 102 + (i - 1) * 27
 		icon(f, q[2], 25, { Position = U2(R, y) })
-		vals[q[1]] = text(f, "", 18, { Position = U2(R + 32, y), Size = U2(90, 25), TextXAlignment = Enum.TextXAlignment.Left })
+		text(f, q[1], 12, { Position = U2(R + 29, y), Size = U2(56, 25), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+		vals[q[1]] = text(f, "", 18, { Position = U2(R + 82, y), Size = U2(44, 25), TextXAlignment = Enum.TextXAlignment.Left })
 	end
 	local starRow, setStars_ = starBar(f, 20, { Position = U2(R, 212) })
 	local foot = glass(f, R, 238, 286, 44)
@@ -637,7 +643,10 @@ function openUnits()
 		count.Text = `In your team: {n}/{Cfg.Loadout}`
 		for k, c in list do
 			local have, on = me:GetAttribute("U_" .. k), me:GetAttribute("E_" .. k)
-			c.pic.ImageColor3 = if have then WHITE else rgb(26, 20, 40)
+			local legend = Cfg.Legends[k]
+			c.pic.ImageColor3 = if have then WHITE else rgb(86, 90, 128)
+			c.name.Text = if have then Cfg.Units[k].Name elseif legend then `Beat {legend.Him}` else "In the chest"
+			c.name.TextColor3 = if have then WHITE else rgb(255, 214, 120)
 			paint(c.b, if have then Cfg.Rarity[Cfg.Units[k].Rarity].Color else GREY)
 			c.lock.Visible, c.on.Visible = not have, have and on == true
 			if k == picked then
@@ -650,14 +659,14 @@ function openUnits()
 		local boost = 1 + Cfg.StarPower * ((have or 1) - 1)
 		name.Text, kindOf.Text, kindOf.TextColor3 = def.Name, def.Rarity, Cfg.Rarity[def.Rarity].Color:Lerp(WHITE, 0.3)
 		Art.body(big, picked)
-		big.ImageColor3 = if have then WHITE else rgb(26, 20, 40)
+		big.ImageColor3 = if have then WHITE else rgb(86, 90, 128)
 		paint(stage, if have then Cfg.Rarity[def.Rarity].Color else GREY)
 		vals.Cost.Text, vals.Damage.Text, vals.Speed.Text, vals.Range.Text = tostring(def.Cost), short(def.Damage[1] * boost), short(1 / def.Rate[1]), short(def.Range[1] / Cfg.Scale)
-		starRow.Visible = have ~= nil
+		starRow.Visible = have ~= nil and Cfg.more(picked)
 		setStars_(have or 0, 0)
 		local legend = Cfg.Legends[picked]
 		what.Text = def.Line
-		how.Text = if not have then chance(picked) elseif have >= Cfg.MaxStars then "All stars!" elseif legend then chance(picked) else `A copy from the chest: +{math.round(Cfg.StarPower * 100)}% damage`
+		how.Text = if not have then chance(picked) elseif have >= Cfg.MaxStars then "All stars!" elseif legend or not Cfg.more(picked) then chance(picked) else `Get another {def.Name}: +{math.round(Cfg.StarPower * 100)}% damage`
 		local word, color, look = "BRING", GREEN, "go"
 		if not have then
 			word, color, look = if legend then "LOCKED" else "OPEN CHEST", if legend then GREY else GOLD, if legend then "" else "go"
@@ -676,8 +685,10 @@ function openUnits()
 			end
 			if not on and n >= Cfg.Loadout then
 				deny("Your team is full. Take one out first!")
-			elseif on and n <= 1 then
-				deny("You need one unit!")
+			elseif on and not Cfg.mayTakeOut(picked, function(k)
+				return me:GetAttribute(k)
+			end) then
+				deny(`Keep one unit that costs {Cfg.StartCoins} or less!`)
 			else
 				Act:FireServer("Equip", picked)
 			end
@@ -698,7 +709,7 @@ function openUnits()
 		c.b.Position = U2(14 + (i - 1) % 4 * 94, 32 + (i - 1) // 4 * 128)
 		c.lock, c.on = mark(c.b, "Lock"), mark(c.b, "Check")
 		notch(c.b)
-		text(c.foot, Cfg.Units[kind].Name, 12, { Size = UDim2.fromScale(1, 1) })
+		c.name = text(c.foot, "", 12, { Size = UDim2.fromScale(1, 1) })
 		list[kind] = c
 		c.b.Visible = false
 		task.delay(0.02 + 0.025 * i, function()
@@ -793,16 +804,19 @@ function Hud.crate(e: any)
 	local b = button(f, GREEN, U2(150, 46), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 240) }, closeWindow, "go")
 	text(b, "NICE!", 20, { Size = UDim2.fromScale(1, 1) })
 end
-function Hud.finish(e: any)
+function Hud.finish(e: any, again: boolean?) -- again = the same window once more, the way home did not work
 	stopPlacing()
 	World.select(nil)
-	World.look(e.win)
-	task.wait(if e.win then math.max(1.8, 3.4 - (os.clock() - (World.FellAt or 0))) else 0.8) -- first he falls
+	ended = e
+	if not again then
+		World.look(e.win)
+		task.wait(if e.win then math.max(1.8, 3.4 - (os.clock() - (World.FellAt or 0))) else 0.8) -- first he falls
+	end
 	if phase() ~= "Result" then
 		return
 	end
-	local seen = false
-	if e.drop and e.new then -- the legend joins you: a scene of its own, only the first time
+	local seen = again == true
+	if e.drop and e.new and not again then -- the legend joins you: a scene of its own, only the first time
 		local gone = State:GetAttributeChangedSignal("Phase"):Once(Boss.skip)
 		World.look(false)
 		seen = Boss.play(nil, true)
@@ -815,7 +829,7 @@ function Hud.finish(e: any)
 		Tween:Create(white, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 		task.delay(0.5, white.Destroy, white)
 	end
-	if not seen or me:GetAttribute("NoMusic") then -- the scene ends on its own last chord
+	if not again and (not seen or me:GetAttribute("NoMusic")) then -- the scene ends on its own last chord
 		Art.sound(if e.win then "win" else "lose", 0.6)
 	end
 	-- your team stands on a ribbon, under it what you got and how it went
@@ -865,11 +879,11 @@ function Hud.finish(e: any)
 	else
 		text(got, if not e.win then "Upgrade more and try again!" elseif have == 0 then Cfg.Away elseif have >= Cfg.MaxStars then `You beat {him.Name} again!` else `You beat {him.Name}!`, 18, { Position = U2(8, 10), Size = UDim2.new(1, -16, 0, 22) })
 		local _, set = starBar(got, 34, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 38) })
-		set(have, (if e.win then miss - 1 else miss) / Cfg.DropSure)
+		set(have, (if e.win then math.max(0, miss - Cfg.MissStep) else miss) / Cfg.DropSure)
 		if e.win then -- this win counts: the next star fills up
 			task.delay(0.7, set, have, miss / Cfg.DropSure, 0.5)
 		end
-		text(got, Cfg.nextStar(have, miss), 13, { Position = U2(4, 78), Size = UDim2.new(1, -8, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+		text(got, Cfg.nextStar(have, miss, Cfg.MissStep), 13, { Position = U2(4, 78), Size = UDim2.new(1, -8, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
 	end
 	local goldRow = new("Frame", got, { BackgroundColor3 = DEEP, BackgroundTransparency = 0.3, BorderSizePixel = 0, Position = U2(if e.drop then 118 else 72, 106), Size = U2(if e.drop then 212 else 200, 36), ZIndex = 2 })
 	new("UICorner", goldRow, { CornerRadius = UDim.new(0, 5) })
@@ -885,7 +899,7 @@ function Hud.finish(e: any)
 	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", Cfg.Title }, { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
 		local y = 10 + (i - 1) * 34
 		text(how, r[1], 12, { Position = U2(12, y), Size = U2(80, 26), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(196, 204, 230) })
-		text(how, r[2], 14, { Position = U2(74, y), Size = U2(136, 26), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if r[1] == "Gamemode" then Cfg.Modes[Cfg.Legends[Cfg.Legend].Mode] else WHITE })
+		text(how, r[2], 14, { Position = U2(74, y), Size = U2(136, 26), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if r[1] == "Gamemode" then Cfg.Modes[if Cfg.Hard then "HARD" else Cfg.Legends[Cfg.Legend].Mode] else WHITE })
 		if i < 4 then
 			new("Frame", how, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.85, BorderSizePixel = 0, Position = U2(12, y + 29), Size = UDim2.new(1, -24, 0, 1), ZIndex = 2 })
 		end
@@ -1001,32 +1015,34 @@ local modes: any = nil
 local function pickMode()
 	local offered = string.split(State:GetAttribute("Options") or "", ",")
 	local list = {}
-	for _, name in Cfg.LegendOrder do
+	for _, m in Cfg.ModeOrder do
+		local name, hard = Cfg.mode(m)
 		local l = Cfg.Legends[name]
-		table.insert(list, { name = name, title = l.Title, color = Cfg.Modes[l.Mode], open = table.find(offered, name) ~= nil, need = l.Need or name, press = function()
-			Act:FireServer("Vote", name)
+		local mode = if hard then "HARD" else l.Mode
+		table.insert(list, { name = m, legend = name, mode = mode, hard = hard, title = l.Title, color = Cfg.Modes[mode], open = table.find(offered, m) ~= nil, need = if hard then name else l.Need or name, press = function()
+			Act:FireServer("Vote", m)
 		end })
 	end
-	local cards_, f = page("CHOOSE A GAMEMODE", list, 206, 244, true)
-	modes = { list = {}, frame = f, time = text(f, "", 26, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -4, 0, 1), Size = U2(44, 34), TextXAlignment = Enum.TextXAlignment.Right }) }
+	local cards_, f = page("CHOOSE A GAMEMODE", list, 212, 252, true)
+	modes = { list = {}, frame = f, time = text(f, "", 17, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -4, 0, 1), Size = U2(140, 34), TextXAlignment = Enum.TextXAlignment.Right }) }
 	for i, b in cards_ do
-		local q, l = list[i], Cfg.Legends[list[i].name]
-		local clip = new("Frame", b, { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -44), Size = UDim2.new(1, -4, 0, 196), ZIndex = 2 })
-		local dark = if q.open then WHITE else rgb(26, 20, 40)
-		local stand = icon(clip, q.name, 176, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 12), ZIndex = 2, ImageColor3 = dark }) -- until the big picture has arrived
-		local face = new("ImageLabel", clip, { BackgroundTransparency = 1, Image = Art.Cards[q.name], AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 12), Size = U2(206, 206), ZIndex = 3, ImageColor3 = dark })
+		local q, l = list[i], Cfg.Legends[list[i].legend]
+		local dark = if q.open then WHITE else rgb(92, 88, 124)
+		local stand = icon(b, q.legend, 176, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -34), ZIndex = 2, ImageColor3 = dark }) -- until the big picture has arrived
+		local face = new("ImageLabel", b, { Name = "Scene", BackgroundTransparency = 1, Image = Art.Cards[q.name], ScaleType = Enum.ScaleType.Crop, Position = U2(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 2, ImageColor3 = dark })
+		new("UICorner", face, { CornerRadius = UDim.new(0, 6) })
 		stand.Visible = not face.IsLoaded
 		face:GetPropertyChangedSignal("IsLoaded"):Connect(function()
 			stand.Visible = not face.IsLoaded
 		end)
-		local mode = badge(b, l.Mode, Cfg.Modes[l.Mode]:Lerp(INK, 0.12), 84)
+		local mode = badge(b, q.mode, q.color:Lerp(INK, 0.12), 84)
 		mode.Position, mode.Size = UDim2.new(0, 50, 0, 18), U2(84, 25)
 		mode.TextLabel.TextSize = 15
 		if q.open then
 			local waves, gold = #l.Waves, 0
-			gold = math.floor((Cfg.WaveGold * waves + l.WinGold) * Cfg.Pay / 5 + 0.5) * 5
+			gold = math.floor((Cfg.WaveGold * waves + (if q.hard then l.HardSide.WinGold else l.WinGold)) * Cfg.Pay / 5 + 0.5) * 5
 			price(q.foot, "Gold", 15, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -8) }, `{waves} waves   Win`).Text = tostring(gold)
-			if (me:GetAttribute("W_" .. q.name) or 0) == 0 then
+			if (me:GetAttribute((if q.hard then "H_" else "W_") .. q.legend) or 0) == 0 then
 				badge(b, "NEW", RED, 50).Position = UDim2.new(1, -22, 0, 6)
 			end
 		end
@@ -1037,7 +1053,7 @@ local function pickMode()
 end
 local function drawModes()
 	local left = State:GetAttribute("VoteTime") or 0
-	modes.time.Text = tostring(left)
+	modes.time.Text = `Starts in {left}`
 	modes.time.TextColor3 = if left <= 5 then rgb(255, 120, 110) else WHITE
 	for _, q in modes.list do
 		local votes = 0
@@ -1131,8 +1147,8 @@ function Hud.travel(place: string)
 			tripLine.Text = "Travelling" .. string.rep(".", t % 4)
 			t += 1
 			task.wait(0.3)
-			if t > 100 then -- half a minute: something is wrong, give the lobby back
-				Hud.arrive()
+			if t > 100 then -- half a minute: something is wrong, give the screen back
+				Hud.stay()
 			end
 		end
 	end)
@@ -1147,12 +1163,18 @@ function Hud.arrive()
 		end
 	end)
 end
+function Hud.stay() -- still here. After a match its window comes back, else there would be nothing to press
+	Hud.arrive()
+	if ended and phase() == "Result" then
+		task.spawn(Hud.finish, ended, true)
+	end
+end
 local came = game:GetService("TeleportService"):GetArrivingTeleportGui()
 if came then
 	came.Parent = me.PlayerGui
 	task.spawn(function()
 		local t = os.clock()
-		while me:GetAttribute("Gold") == nil and os.clock() - t < 15 do
+		while me:GetAttribute("Gold") == nil and os.clock() - t < 45 do -- after a crash the progress can take half a minute
 			task.wait(0.1)
 		end
 		task.wait(0.8)
@@ -1161,6 +1183,7 @@ if came then
 end
 function Hud.legend()
 	bossName.Text = Cfg.Title
+	bossName.TextColor3 = if Cfg.Hard then rgb(255, 120, 110) else WHITE
 	Art.icon(bossIcon, Cfg.Legend)
 	bossMarks()
 end
@@ -1192,13 +1215,16 @@ local function tap(at: Vector2)
 	if windowOpen or phase() == "Ready" or phase() == "Vote" or phase() == "Result" or Boss.Playing then
 		return
 	end
-	if placing then
+	local id = World.pick(at)
+	if id and World.units[id].hat then -- his hat: off with it
+		Act:FireServer("Unhat", id)
+	elseif placing then
 		placeAt = World.ground(at) or placeAt
 		if not touch() then
 			confirm()
 		end
 	else
-		World.select(World.pick(at))
+		World.select(id)
 	end
 end
 UIS.InputBegan:Connect(function(i, used)
@@ -1227,7 +1253,7 @@ end)
 
 local function saveNote()
 	if me:GetAttribute("Saves") == false then
-		Hud.toast(if game:GetService("RunService"):IsStudio() then "Studio test: progress is not saved" else "Your progress did not load. This visit is not saved.", rgb(255, 200, 120), 7)
+		Hud.toast(if game:GetService("RunService"):IsStudio() then "Studio test: progress is not saved" else "Your progress is not being saved. Please join again!", rgb(255, 200, 120), 7)
 	end
 end
 me:GetAttributeChangedSignal("Saves"):Connect(saveNote)
@@ -1264,6 +1290,9 @@ function Hud.step(dt: number)
 		elseif p == "Result" then
 			tookTime = os.clock() - tookFrom
 		end
+		if wasPhase == "Result" then
+			ended = nil
+		end
 		local other = (p == "Ready") ~= (wasPhase == "Ready")
 		wasPhase = p
 		if other then
@@ -1279,7 +1308,7 @@ function Hud.step(dt: number)
 		drawModes()
 	end
 	local lobby, playing = p == "Ready", p ~= "Ready" and p ~= "Vote" and p ~= "Result"
-	home.Visible, top.Visible, speedBtn.Visible, leaveBtn.Visible = lobby and not windowOpen, playing, playing, playing
+	home.Visible, top.Visible, speedBtn.Visible, leaveBtn.Visible = lobby and not windowOpen, playing, playing, playing or p == "Result" and not ended and not windowOpen and not trip.Enabled
 	local loaded = me:GetAttribute("Gold") ~= nil
 	play.TextLabel.Text = if loaded then "PLAY" else "LOADING"
 	play.TextLabel.TextSize = if loaded then 30 else 22

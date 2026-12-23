@@ -5,7 +5,7 @@
 local Http = game:GetService("HttpService")
 local Save = {}
 Save.__index = Save
-Save.Tries, Save.Turns, Save.TurnWait = 5, 7, 5
+Save.Tries, Save.Waits = 5, { 1, 1, 2, 3, 5, 8, 10 } -- mostly the old server closes within seconds. After a crash it never does
 
 function Save.new(store: any, wait: any?): any
 	return setmetatable({ store = store, wait = wait or task.wait }, Save)
@@ -26,14 +26,17 @@ local function try(self: any, id: number, change: any): (boolean, any)
 	end
 	return false, why
 end
--- returns the visit (with .data), or nil when the store does not answer
-function Save.open(self: any, id: number): (any, any)
+-- returns the visit (with .data), or nil when the store does not answer. here() = is the player still waiting for it?
+function Save.open(self: any, id: number, here: (() -> boolean)?): (any, any)
 	local by = Http:GenerateGUID(false)
-	for turn = 1, self.Turns do
+	for turn = 1, #self.Waits + 1 do
+		if here and not here() then -- gone, maybe already in the next server: that one gets the save
+			return nil, "left"
+		end
 		local held, got = false, nil
 		local ok, why = try(self, id, function(old: any)
 			old = old or {}
-			held = old.open == true and old.by ~= by and turn < self.Turns
+			held = old.open == true and old.by ~= by and turn <= #self.Waits
 			if held then
 				return nil
 			end
@@ -46,7 +49,7 @@ function Save.open(self: any, id: number): (any, any)
 		elseif not held then
 			return { id = id, by = by, data = got, busy = false, lost = false }, nil
 		end
-		self.wait(self.TurnWait)
+		self.wait(self.Waits[turn])
 	end
 	return nil, "held"
 end
@@ -93,7 +96,7 @@ local function whole(v: any, otherwise: number): number
 	return if type(v) == "number" and v == v and v >= 0 and v < 1e12 then math.floor(v) else otherwise
 end
 function Save.apply(p: Instance, d: any, Cfg: any)
-	local units, team, n = if type(d.units) == "table" then d.units else {}, if type(d.team) == "table" then d.team else {}, 0
+	local units, team, n, last = if type(d.units) == "table" then d.units else {}, if type(d.team) == "table" then d.team else {}, 0, ""
 	for _, k in Cfg.UnitOrder do
 		local stars = math.min(whole(units[k], 0), Cfg.MaxStars)
 		if k == "Llanero" then
@@ -102,11 +105,17 @@ function Save.apply(p: Instance, d: any, Cfg: any)
 		if stars > 0 then
 			local on = table.find(team, k) ~= nil and n < Cfg.Loadout
 			n += if on then 1 else 0
+			last = if on then k else last
 			p:SetAttribute("U_" .. k, stars)
 			p:SetAttribute("E_" .. k, on)
 		end
 	end
-	if n == 0 then
+	if not Cfg.mayTakeOut("", function(k)
+		return p:GetAttribute(k)
+	end) then -- nobody you could buy first
+		if n >= Cfg.Loadout then
+			p:SetAttribute("E_" .. last, false)
+		end
 		p:SetAttribute("E_Llanero", true)
 	end
 	p:SetAttribute("NoMusic", d.nomusic == true)

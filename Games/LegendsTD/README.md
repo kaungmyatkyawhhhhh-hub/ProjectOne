@@ -100,9 +100,6 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - **Judged blind** by two pairs of fresh Claude raters, opposite orders, stills only: old 2.5, first new version 6.5, next version 6 against 4.5 for the one before it. **TDS 7 to 8. So: far better than before, not yet better than TDS.** What TDS still has over us: harder hits. Round 7 (small rings, the punch on the enemy) came after the last judges and was seen only by me.
   - Checked: whole El Silbón match and his fall on film, waves 4 and 5 on the snow map, fight check 15, home check 20, hard check 14 lines all PASS, no script errors. Frame cost about one frame a second at 40 (PC busy). Not checked: a real phone, two players, reduced motion on screen, sound by ear, Baba Yaga's fall with the new effects.
   - **Test traps:** Studio's own recorder drops every frame when the graphics memory is full; ffmpeg `gfxcapture` on the window works. A test win changes the owner's Studio save: note all player attributes before, put them back on the server before stopping. Calls to Studio and ffmpeg in one message run one after the other: start the moment with `task.delay` first, then film.
-- **Hard El Silbón: half built, not reachable in the game.** In the place and in `src`: `HardSide`, hats, tougher enemies, `H_` wins, feast clothes (`art/gala/`). Missing: the button, the server's choice, the drawing. Bot: Tough 1.5 is too strong, about 1.22 fits (`tests/hard_bot.luau`). Waits for the map plan.
-- **Lobby: paused,** sheets and build list in `art/lobby/`. Waits for the map plan.
-- **Maps and bosses:** study and plan in `Roblox Playbook/Research notes/2026-12-23 Map and boss study - TDS and TTD/00 Read first.md`. Not approved yet, nothing changed.
 - To do: more legends and maps.
 - **Maps, gamemodes, a real lobby and new menus, 23 Dec (owner: "pick map in lobby", "once theyre in the map ( other place ), they can choose gamemode", "we need to restyle all our entire GUI's").** Place version 120, not published. Pictures: `art/lobby_play.jpg`, `art/gui_phone.jpg`.
   - **Maps and legends are separate now.** Two maps (The Plains, Snow Forest); the legend is the gamemode: El Silbón EASY, Baba Yaga NORMAL. A shorter road pays more.
@@ -113,3 +110,12 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - On phones Roblox turned the camera away after travelling (its touch camera follows the way you moved). Touch camera is set to Classic in StarterPlayer.
   - Tests live in the place too (`ServerStorage.LTD_Tests`): lobby, split, home, fight, hard, fx. All pass.
   - Checked in Studio: PC and Galaxy A06 size, first visit, lose, win, chest, every page. Not checked: a real phone, two real players, the real teleport, sound by ear.
+- **Hard El Silbón and the gamemode page, 23 Dec (owner: "Hard El Silbón").** Not published.
+  - **Three gamemodes on every map:** El Silbón EASY, Baba Yaga NORMAL, El Silbón HARD (opens after his first normal win). In code the hard side is written `"Silbon!"`. Each card is a full picture: `art/cards/make_cards.py`.
+  - **Hard:** feast clothes, enemies 1.3x HP, a miss makes him faster by 2 steps, 290 gold instead of 175 on The Plains, a 50% chance for his unit. **His hat:** he throws it on your best unit, it stops shooting; tap it and the hat flies back.
+  - **Toughness by the bot, 8 fights each:** at 1.5 a good player with a middle team won 0 of 8, at 1.35 4 of 8. Set to 1.3.
+  - **Eleven bugs from a second pair of eyes, all fixed:** a saved team could be too expensive to start with; leaving while loading could lock the save; a failed trip left you without buttons; a unit sold before wave 1 lost money; late joiners had no way out; and small ones. `tests/server_check.luau` (8).
+  - **Two raters still put TDS ahead** overall; ours won the lobby. Their faults are fixed (empty choice cards, numbers without words, black locked units, chest behind its button). Not rated again yet.
+  - The chest stands opposite the ball now. While a slow avatar loads, the camera already looks at the hall (it showed the inside of the roof).
+  - Checked in Studio: a whole hard fight, a real click on the hat (gone after 1.3 s, untouched it stays 8), result page, failed trip, PC and Galaxy A06. Not checked: a real phone, two players, the real teleport, sound by ear.
+  - **Test traps:** never switch `CharacterAutoLoads` off in the place: starting Play hangs, and the play tool stays stuck. `StudioTestService:ExecutePlayModeAsync` and `EndTest` still start and stop it.

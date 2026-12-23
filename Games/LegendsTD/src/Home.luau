@@ -109,7 +109,8 @@ for _, m in { "Team", "Chest", unpack(Cfg.MapOrder) } do
 		l.Parent, lines[i] = g, l
 	end
 	g.Parent = root
-	g.MaxDistance = if m == "Chest" then 34 else 120 -- from the start the CHEST button would cover it
+	g.AlwaysOnTop = m == "Team" -- a big hat stood in front of it
+	g.MaxDistance = if m == "Chest" then 24 else 120 -- from the start the CHEST button says it already
 	signs[m] = { at = at, g = g, big = lines[1], small = lines[2] }
 end
 local on = ""
@@ -261,6 +262,7 @@ function Home.step(dt: number)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	company(dt, eye)
 	for _, f in Home.figures do
+		f.line.Visible = (eye - f.at.Position).Magnitude < 34 -- too small to read from the start
 		f.born += dt
 		f.wake -= dt
 		local was = f.life

@@ -11,7 +11,7 @@ function Win.build(c: any): (any, any)
 	local S, k, mix, small, there, new, shake, calm, stage, gui, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.calm, c.stage, c.gui, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
 	Lighting.ExposureCompensation, Lighting.Brightness = c.light.ExposureCompensation, c.light.Brightness
-	local him = Rig.make(S)
+	local him = Rig.make(S, (require(LTD:WaitForChild("Config")) :: any).Hard)
 	him.model.Parent = stage
 	local hat, big = him.parts.Hat, him.parts.Hat.Size
 	local head = c.hero and c.hero:FindFirstChild("Head") :: BasePart?

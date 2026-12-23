@@ -4,7 +4,7 @@ local LTD = game:GetService("ReplicatedStorage"):WaitForChild("LTD")
 local StarterGui, Run = game:GetService("StarterGui"), game:GetService("RunService")
 local Cfg = require(LTD:WaitForChild("Config")) :: any
 local State = LTD:WaitForChild("State")
-Cfg.use(State:GetAttribute("Legend") or "Silbon", false, State:GetAttribute("Map")) -- before the others read it
+Cfg.use(State:GetAttribute("Legend") or "Silbon", State:GetAttribute("Hard") == true, State:GetAttribute("Map")) -- before the others read it
 local Boss, World, Hud, Art = require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("Hud")) :: any, require(LTD:WaitForChild("Art")) :: any
 local Music, Home = require(LTD:WaitForChild("Music")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Act, Fx, Snap = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("Fx") :: RemoteEvent, LTD:WaitForChild("Snap") :: UnreliableRemoteEvent
@@ -23,7 +23,7 @@ function on.travel(e)
 	Hud.travel(e.map)
 end
 function on.stay()
-	Hud.arrive()
+	Hud.stay()
 	Hud.toast("The trip did not work. Try again!", rgb(255, 120, 110), 3)
 end
 function on.wave(e)
@@ -67,6 +67,16 @@ function on.hop()
 		told = true
 		Hud.toast("The hut can jump! Put units further down the road.", rgb(170, 220, 255), 3.5)
 	end
+end
+function on.hat(e)
+	World.hat(e.id)
+	if not told then -- after that the sign over it says enough
+		told = true
+		Hud.toast(Cfg.Throw.Say, rgb(255, 214, 90), 3)
+	end
+end
+function on.unhat(e)
+	World.unhat(e.id)
 end
 function on.trick(e)
 	Hud.toast(Cfg.Enemies[e.kind].Say, rgb(255, 214, 130), 3.2)
@@ -189,12 +199,12 @@ State:GetAttributeChangedSignal("Phase"):Connect(function()
 end)
 -- another legend, another map or both. Only a new map needs the curtain
 local function change()
-	local legend, place = State:GetAttribute("Legend"), State:GetAttribute("Map")
+	local legend, hard, place = State:GetAttribute("Legend"), State:GetAttribute("Hard") == true, State:GetAttribute("Map")
 	local moved = place ~= Cfg.Map
-	if not moved and legend == Cfg.Legend then
+	if not moved and legend == Cfg.Legend and hard == Cfg.Hard then
 		return
 	end
-	Cfg.use(legend, false, place)
+	Cfg.use(legend, hard, place)
 	Hud.legend()
 	if not moved then
 		return
@@ -208,6 +218,7 @@ local function change()
 	Hud.arrive()
 end
 State:GetAttributeChangedSignal("Legend"):Connect(change)
+State:GetAttributeChangedSignal("Hard"):Connect(change)
 State:GetAttributeChangedSignal("Map"):Connect(change)
 local function arrive(body: Model)
 	if body:WaitForChild("Humanoid", 10) and body:WaitForChild("Head", 10) then
@@ -219,4 +230,14 @@ end
 me.CharacterAdded:Connect(arrive)
 if me.Character then
 	task.spawn(arrive, me.Character)
+else -- a slow avatar: look at the hall from where you will stand, not at the inside of the roof
+	local wait_
+	wait_ = Run.RenderStepped:Connect(function()
+		if me.Character then
+			wait_:Disconnect()
+			return
+		end
+		local v = if Cfg.Map == "Lobby" then Views.home else Views.map
+		workspace.CurrentCamera.CFrame = v.turn + Cfg.Spawn + Vector3.new(0, 1.7, 0) + v.turn.LookVector * -v.far
+	end)
 end

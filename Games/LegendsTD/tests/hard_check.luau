@@ -187,5 +187,22 @@ check("he wears his feast clothes", function()
 	end
 	return n == 9 and other >= 8, `{n} parts, {other} with new colours at the same size`
 end)
+check("the red gamemode opens after his first win", function()
+	local function list(w)
+		local t = {}
+		for _, m in C.ModeOrder do
+			if C.modeOpen(m, function(k) return if k == "W_Silbon" then w else nil end) then
+				table.insert(t, m)
+			end
+		end
+		return table.concat(t, " ")
+	end
+	local n, h = C.mode("Silbon!")
+	return list(0) == "Silbon" and list(1) == "Silbon Yaga Silbon!" and n == "Silbon" and h and not select(2, C.mode("Silbon")), `0 wins: {list(0)}, 1 win: {list(1)}`
+end)
+check("a hard win counts double and has its own card", function()
+	local src, Art = game.ServerScriptService.LTDServer.Source, require(L.Art)
+	return src:find("Cfg.MissStep", 1, true) ~= nil and src:find('"H_" .. ', 1, true) ~= nil and Art.Cards["Silbon!"] ~= nil, `card {Art.Cards["Silbon!"]}`
+end)
 L:Destroy()
 return table.concat(out, "\n")

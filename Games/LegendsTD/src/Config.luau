@@ -87,6 +87,14 @@ C.RestTime = 3
 -- Mode = the gamemode this legend is: what you choose once you are on the map
 C.Modes = { EASY = rgb(74, 200, 84), NORMAL = rgb(255, 176, 40), HARD = rgb(236, 62, 70) }
 C.VoteTime = 20 -- seconds to choose
+C.ModeOrder = { "Silbon", "Yaga", "Silbon!" } -- what the cards offer, easiest first. "!" = his hard side
+function C.mode(m: string): (string, boolean)
+	return (m:gsub("!", "")), m:sub(-1) == "!"
+end
+function C.modeOpen(m: string, get: (string) -> any): boolean
+	local name, hard = C.mode(m)
+	return C.open(C.Legends[name], get) and (not hard or C.hardOpen(name, get))
+end
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
 	Silbon = {
@@ -116,7 +124,7 @@ C.Legends = {
 		OmenWaves = { [3] = "You hear a loud whistle. He is still far away...", [6] = "The whistle is quieter. He is getting close!" },
 		-- the hard side of a legend: laid over all this. Tough = HP of every enemy. Throw = he throws his hat on the unit you paid most for (our rule, not the tale)
 		HardSide = {
-			Sub = "In his feast clothes", Tough = 1.5, WinGold = 150, DropChance = 0.5, MissStep = 2,
+			Sub = "In his feast clothes", Tough = 1.3, WinGold = 150, DropChance = 0.5, MissStep = 2,
 			Throw = { First = 9, Every = 13, Time = 8, Say = "His hat covers your best unit. Tap it off!" },
 		},
 	},
@@ -154,7 +162,7 @@ C.Legends = {
 C.MapOrder = { "Plains", "Forest" }
 C.Maps = {
 	Plains = {
-		Title = "THE PLAINS", Line = "Short road, harder", Pay = 1.25,
+		Title = "THE PLAINS", Line = "Short road", Pay = 1.25,
 		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
 		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, Stage = CFrame.lookAt(V3(-81.4, -1.2, 22), V3(0, -1.2, 22)),
 		Look = {
@@ -165,7 +173,7 @@ C.Maps = {
 		},
 	},
 	Forest = {
-		Title = "SNOW FOREST", Line = "Long road, easier", Pay = 1, Need = "Silbon",
+		Title = "SNOW FOREST", Line = "Long road", Pay = 1, Need = "Silbon",
 		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
 		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } }, Stage = CFrame.lookAt(V3(82, -1.2, -40), V3(0, -1.2, -40)),
 		Look = {
@@ -194,7 +202,7 @@ C.Lobby = {
 		Bloom = { Intensity = 0.18, Threshold = 1.8 },
 	},
 	Stage5 = CFrame.new(36.3, 2.2, 3.815) * CFrame.Angles(0, math.rad(-96), 0), -- five places for your team on an arc (art/lobby/lobby.py)
-	Chest = CFrame.lookAt(V3(-32.3, 1.1, 10.5), V3(0, 1.1, 0)),
+	Chest = CFrame.lookAt(V3(-13.5, 1.1, 20), V3(-4, 1.1, 40)), -- beside the CHEST button, not behind it
 }
 -- REWARDS. Gold is earned only by playing. Odds are shown in the game.
 C.CrateCost = 100
@@ -202,6 +210,14 @@ C.StartGold = 100 -- the first crate is free
 C.WaveGold = 10
 C.CopyGold = 25 -- a copy above five stars turns into gold
 C.CrateOdds = { { "Abuela", 50 }, { "Capybara", 30 }, { "Gallo", 15 }, { "Chupacabra", 5 } }
+function C.more(kind: string): boolean -- can you ever get another one of these?
+	for _, o in C.CrateOdds do
+		if o[1] == kind then
+			return true
+		end
+	end
+	return C.Legends[kind] ~= nil
+end
 C.DropChance = 0.25
 C.DropSure = 3 -- the third win gives the legend for sure
 
@@ -244,6 +260,27 @@ end
 -- may you pick this legend or this map? get = the player's attributes by name
 function C.open(what: any, get: (string) -> any): boolean
 	return not what.Need or (get("W_" .. what.Need) or 0) > 0
+end
+-- who gets a place on a pad: those who had one keep it
+function C.fill(was: { any }, now: { any }, max: number): { any }
+	local on = {}
+	for _, list in { was, now } do
+		for _, p in list do
+			if #on < max and table.find(now, p) and not table.find(on, p) then
+				table.insert(on, p)
+			end
+		end
+	end
+	return on
+end
+-- a match only begins with a first unit, so somebody else in the team must cost no more than you start with
+function C.mayTakeOut(kind: string, get: (string) -> any): boolean
+	for _, k in C.UnitOrder do
+		if k ~= kind and get("E_" .. k) and C.Units[k].Cost <= C.StartCoins then
+			return true
+		end
+	end
+	return false
 end
 -- what a statue says
 function C.statueLine(name: string, get: (string) -> any): string

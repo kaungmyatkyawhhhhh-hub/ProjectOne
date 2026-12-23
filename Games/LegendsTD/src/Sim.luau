@@ -96,7 +96,7 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 		u.spent += cost
 		u.level += 1
 	elseif what == "Sell" then
-		p.coins += math.floor(u.spent * cfg.SellBack)
+		p.coins += math.floor(u.spent * (if self.wave == 0 then 1 else cfg.SellBack)) -- before the first wave you can still change your mind
 		self.units[a] = nil
 	else
 		return false, nil

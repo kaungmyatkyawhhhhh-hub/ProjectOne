@@ -99,14 +99,14 @@ World.ring, World.puff = ring, puff
 -- ENEMIES
 local spare = {} :: any
 local function enemy(kind: string): any
-	local key = if kind == "Boss" then "Boss" .. Cfg.Legend else kind
+	local key = if kind == "Boss" then "Boss" .. Cfg.Legend .. (if Cfg.Hard then "!" else "") else kind
 	local list = spare[key] or {}
 	spare[key] = list
 	local e = table.remove(list)
 	if not e then
 		if kind == "Boss" then
 			local m = Rigs[Art.Units[Cfg.Legend].Rig]
-			e = { m = m, rig = m.make(S), size = S }
+			e = { m = m, rig = m.make(S, Cfg.Hard), size = S }
 			e.rig.model.Parent = root
 		else
 			local def = Art.Enemies[kind]
@@ -133,6 +133,9 @@ local function enemy(kind: string): any
 	e.kind, e.key, e.phase, e.hit, e.hpShown, e.yaw, e.hop, e.call, e.falling = kind, key, math.random() * 6, 9, 1, nil, nil, nil, nil
 	e.due, e.by, e.tall = nil, nil, if kind == "Boss" then e.m.High * S * 0.42 else 0.45 * e.def.High * e.def.Size
 	e.out, e.dash, e.high = nil, false, 0
+	if e.rig and e.rig.parts.Hat then
+		e.rig.parts.Hat.Transparency = 0
+	end
 	return e
 end
 local function hide(e: any)
@@ -564,7 +567,7 @@ local function sync(c: Instance)
 		end
 		local def = table.clone(Art.Units[kind])
 		def.Size *= GROW[level]
-		u = { kind = kind, def = def, shot = 9, stun = if old then old.stun else 0, born = 0, phase = if old then old.phase else math.random() * 6, yaw = if old then old.yaw else math.pi }
+		u = { kind = kind, def = def, shot = 9, stun = if old then old.stun else 0, born = 0, phase = if old then old.phase else math.random() * 6, yaw = if old then old.yaw else math.pi, hat = if old then old.hat else nil }
 		if def.Rig then
 			u.rig = Rigs[def.Rig].make(def.Size)
 			u.rig.model.Parent = root
@@ -797,7 +800,7 @@ function World.pick(at: Vector2): number?
 		local mid = u.pos + V3(0, u.def.High * u.def.Size * 0.45, 0)
 		local p, on = cam:WorldToViewportPoint(mid)
 		if on then
-			local px = math.max(26, cam.ViewportSize.Y * 1.9 / (p.Z * 2 * math.tan(rad(cam.FieldOfView / 2))))
+			local px = math.max(26, cam.ViewportSize.Y * (if u.hat then 2.9 else 1.9) / (p.Z * 2 * math.tan(rad(cam.FieldOfView / 2))))
 			local d = (Vector2.new(p.X, p.Y) - at).Magnitude
 			if d < px and p.Z < near then
 				best, near = id, p.Z
@@ -882,6 +885,89 @@ function World.hop()
 		end)
 	end
 end
+-- HIS HAT (hard): it flies from his head onto your best unit. The unit is stuck under it until somebody taps it or it flies home
+function World.hat(id: number)
+	local u, e = World.units[id], World.boss()
+	if not u or not e or not e.at or not e.rig.parts.Hat then
+		return
+	end
+	local own = e.rig.parts.Hat
+	local p, h = own:Clone() :: BasePart, { on = false, off = false }
+	local small, big, pos = own.Size, own.Size * 1.95, u.pos
+	p.Parent, own.Transparency, u.hat = root, 1, h
+	local g = Instance.new("BillboardGui")
+	g.Size, g.AlwaysOnTop, g.LightInfluence, g.Enabled, g.Adornee = UDim2.new(2.4, 26, 1, 10), true, 0, false, p
+	local plate = Instance.new("TextLabel")
+	plate.Size, plate.BackgroundColor3, plate.TextColor3, plate.Text, plate.TextScaled = UDim2.fromScale(1, 1), rgb(214, 58, 62), WHITE, "TAP!", true
+	plate.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+	local round, edge, inside = Instance.new("UICorner"), Instance.new("UIStroke"), Instance.new("UIPadding")
+	round.CornerRadius, round.Parent = UDim.new(0.16, 0), plate
+	edge.Color, edge.Thickness, edge.ApplyStrokeMode, edge.Parent = WHITE, 2, Enum.ApplyStrokeMode.Border, plate
+	inside.PaddingTop, inside.PaddingBottom, inside.Parent = UDim.new(0.1, 0), UDim.new(0.1, 0), plate
+	plate.Parent, g.Parent = g, p
+	local from, rest, beat = own.CFrame, CF(pos + V3(0, 0.1 + big.Y * 0.44, 0)) * own.CFrame.Rotation, 0
+	local gone: number?, was = nil, from
+	Art.sound("jump", 0.5, 1.35)
+	FX.emit("star", from.Position, rgb(255, 214, 90), 1, 1.6)
+	table.insert(fx, { t = 0, step = function(t: number)
+		local alive = World.boss() == e and not e.falling
+		local now = World.units[id]
+		if not gone and (h.off or not now or now.hat ~= h or State:GetAttribute("Phase") ~= "Wave") then -- off it goes
+			gone, h.on, g.Enabled = t, false, false
+			if now and now.hat == h then
+				now.hat, now.born = nil, 0
+			end
+			puff(pos + V3(0, 1, 0), rgb(255, 232, 190), 10, 1.2)
+			FX.emit("star", pos + V3(0, 1.8, 0), rgb(255, 224, 130), 1, 1.8)
+			ring(pos + V3(0, 0.2, 0), 0.8, 5, 0.35, rgb(255, 224, 130), 0)
+			Art.sound("pop", 0.6, 0.8)
+		end
+		if gone then -- back onto his head, or up and away when he is beaten
+			if not alive then
+				own.Transparency = 0
+			end
+			local a = (t - gone) / 0.45
+			if a >= 1 then
+				own.Transparency = 0
+				p:Destroy()
+				return false
+			end
+			local goal = if alive then own.CFrame.Position else pos + V3(0, 14, 0)
+			p.Size = big:Lerp(small, a)
+			put(p, CF(was.Position:Lerp(goal, a * a) + V3(0, 10 * a * (1 - a), 0)) * CFrame.Angles(0, t * 18, 0) * was.Rotation)
+			return true
+		end
+		local a = t / 0.5
+		if a < 1 then
+			p.Size = small:Lerp(big, a)
+			was = CF(from.Position:Lerp(rest.Position, a) + V3(0, 14 * a * (1 - a), 0)) * CFrame.Angles(0, t * 20, 0) * from.Rotation
+		else
+			if not h.on then -- down it comes
+				h.on, p.Size, g.Enabled = true, big, true
+				Art.sound("stomp", 0.6, 1.2)
+				ring(pos + V3(0, 0.2, 0), 1, 7, 0.4, rgb(255, 206, 90), 0)
+				puff(pos + V3(0, 0.4, 0), rgb(226, 190, 130), 16, 1.5)
+				FX.shake(0.25)
+			end
+			local k = (t - 0.5) % 0.9 / 0.9 -- somebody jumps about in there
+			local up = if k < 0.4 then sin(k / 0.4 * math.pi) else 0
+			was = rest * CF(0, 0.55 * up, 0) * CFrame.Angles(rad(7 * up), 0, rad(9 * up * (if (t - 0.5) // 0.9 % 2 == 0 then 1 else -1)))
+			g.StudsOffsetWorldSpace = V3(0, 2.5 + 0.25 * sin(t * 9), 0)
+			if (t - 0.5) // 0.9 ~= beat then
+				beat = (t - 0.5) // 0.9
+				ring(pos + V3(0, 0.2, 0), 1.4, 4.4, 0.5, rgb(255, 80, 74), 0)
+			end
+		end
+		put(p, was)
+		return true
+	end })
+end
+function World.unhat(id: number)
+	local u = World.units[id]
+	if u and u.hat then
+		u.hat.off = true
+	end
+end
 function World.fall()
 	local e = World.boss()
 	World.FellAt = os.clock()
@@ -930,6 +1016,15 @@ function World.step(dt: number)
 		local pop = if u.born < 0.3 then 0.6 * (1 - u.born / 0.3) ^ 2 else 0
 		put(u.base, CF(u.pos + V3(0, 0.09, 0)))
 		put(u.rim, CF(u.pos + V3(0, 0.17, 0)))
+		if u.hat and u.hat.on then -- under his hat
+			for _, p in if u.rig then u.rig.parts else {} do
+				away(p)
+			end
+			for _, q in if u.b then u.b.parts else {} do
+				away(q.p)
+			end
+			continue
+		end
 		poseUnit(u, CF(u.pos + V3(0, 0.18 + pop * 2.4, 0)) * CFrame.Angles(0, u.yaw, 0), dt)
 	end
 	if scene then

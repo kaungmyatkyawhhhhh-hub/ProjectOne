@@ -38,7 +38,7 @@ Art.Home = {
 Art.Maps = { Plains = "rbxassetid://105092638712734", Forest = "rbxassetid://113151129145613", Lobby = "rbxassetid://93868531039854" } :: any -- photos of our own maps (art/maps)
 Art.Stars = "rbxassetid://126214968431104" -- left = won, right = empty (art/stars.py)
 Art.Levels = { rgb(236, 226, 205), rgb(94, 220, 120), rgb(80, 170, 255), rgb(255, 196, 60) }
-Art.Cards = { Silbon = "rbxassetid://91529562278270", Yaga = "rbxassetid://80642308737495" } :: any -- big portraits for the gamemode cards (art/cards)
+Art.Cards = { Silbon = "rbxassetid://137282163138475", Yaga = "rbxassetid://96526452584721", ["Silbon!"] = "rbxassetid://121184701409103" } :: any -- a picture for every gamemode (art/cards/make_cards.py)
 Art.Bodies = "rbxassetid://73892654955123" -- whole figures, all stand on the lower edge (art/bodies.py)
 function Art.body(img: any, name: string)
 	local i = table.find({ "Llanero", "Abuela", "Capybara", "Gallo", "Chupacabra", "Silbon", "Yaga" }, name) :: number - 1

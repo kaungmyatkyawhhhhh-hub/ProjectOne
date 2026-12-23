@@ -9,7 +9,8 @@ function Scene.build(c: any): (any, any)
 	local S, k, mix, small, there, new, shake, calm, stage, gui, keep, was, cam = c.S, c.k, c.mix, c.small, c.there, c.new, c.shake, c.calm, c.stage, c.gui, c.keep, c.was, c.cam
 	local grade, blur, fade, Lighting = c.grade, c.blur, c.fade, game:GetService("Lighting")
 	-- him, on the road, and a second him in the black void
-	local real, dark = Rig.make(S), Rig.make(S)
+	local gala = (require(LTD:WaitForChild("Config")) :: any).Hard
+	local real, dark = Rig.make(S, gala), Rig.make(S, gala)
 	real.model.Parent, dark.model.Parent = stage, stage
 	for n, p in dark.parts do
 		if n ~= "Eyes" then

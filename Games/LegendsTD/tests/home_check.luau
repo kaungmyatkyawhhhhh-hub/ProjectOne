@@ -74,5 +74,7 @@ for _, q in {
 end
 -- 7: an older server in between does not bring the first visit back
 check("played on an old server in between", load({ gold = 900, played = false }):GetAttribute("Played") == true, "gold tells it")
+-- 8: no promise of another unit that can never come
+check("another Llanero is never promised", C.more and C.more("Llanero") == false and C.more("Abuela") and C.more("Silbon"), "Llanero is not in the chest")
 L:Destroy()
 return table.concat(out, "\n")

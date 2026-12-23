@@ -152,7 +152,11 @@ def chest():
     o=join("Chest_Lid",l); bpy.context.view_layer.objects.active=o; bm=bmesh.new(); bm.from_mesh(o.data)
     bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),plane_co=(0,0,1.99),plane_no=(0,0,-1),clear_outer=True); bm.to_mesh(o.data); bm.free()
 if "SILBON" in os.environ: exec(src[src.index("# LEGS:"):src.index("def onemat():")])
-else: llanero(); abuela(); capybara(); gallo(); chupa(); enemies(); props(); chest()
+if os.environ.get("LOOK")=="gala": # the feast clothes for pictures too
+    for m in M.values():
+        for n in (m.node_tree.nodes if m.use_nodes else []):
+            if n.type=="BSDF_PRINCIPLED" and "Base Color" in n.inputs: n.inputs["Base Color"].default_value=m.diffuse_color; n.inputs["Emission Color"].default_value=m.diffuse_color
+if "SILBON" not in os.environ: llanero(); abuela(); capybara(); gallo(); chupa(); enemies(); props(); chest()
 for o in [o for o in bpy.data.objects if o.type=="MESH" and o.name not in("Ring","Disc")]:
     m=o.modifiers.new("w","WEIGHTED_NORMAL"); m.weight=60
 print("TRIS",{o.name:sum(len(p.vertices)-2 for p in o.data.polygons) for o in bpy.data.objects if o.type=="MESH"})
@@ -180,7 +184,7 @@ sc=bpy.context.scene
 for e in("BLENDER_EEVEE_NEXT","BLENDER_EEVEE"):
     try: sc.render.engine=e; break
     except TypeError: pass
-sc.view_settings.view_transform="Standard"; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=512; sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode="RGBA"
+sc.view_settings.view_transform="Standard"; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=int(os.environ.get("RES","512")); sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode="RGBA"
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; bg=next(x for x in w.node_tree.nodes if x.type=="BACKGROUND"); bg.inputs[0].default_value=(.62,.66,.9,1); bg.inputs[1].default_value=.55
 def light(rot,e,c):
     l=bpy.data.lights.new("s","SUN"); l.energy=e; l.color=c; l.angle=.15; o=bpy.data.objects.new("s",l); o.rotation_euler=[math.radians(r) for r in rot]; bpy.context.collection.objects.link(o)
