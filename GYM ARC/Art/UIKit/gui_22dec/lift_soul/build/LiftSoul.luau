@@ -406,7 +406,10 @@ local function build(screen)
 	New("UIPadding", { PaddingBottom = UDim.new(0, 11) }, ui.unit)
 	ui.shout = say(root, "", 50, 0, 0, 380, { Name = "Shout", Visible = false })
 	ui.stop = button(root, "Stop", "Stop", "red", 29, W - 88 - R, 48, 132, 66)
-	tap(ui.stop, function() if hud.doStop then hud.doStop() end end)
+	tap(ui.stop, function()
+		LiftSoul.Settle() -- (LiftView reads the view's tilt as you get off: give it the real one)
+		if hud.doStop then hud.doStop() end
+	end)
 	ui.me = buildMe(leftSide)
 	-- choosing
 	ui.pick = New("Frame", { Name = "Pick", Size = C(1, 1) }, root)
@@ -474,6 +477,7 @@ function LiftSoul.Press(): string
 end
 -- one tilted word at a time, gone within a second
 local shoutToken = 0
+function LiftSoul.Settle() end -- (set below, with the picking view)
 function LiftSoul.Shout(text: string, color: Color3?)
 	if not ui or not ui.root.Visible then return end
 	shoutToken += 1
@@ -645,6 +649,58 @@ end
 
 ---------------------------------------------------------------- on
 -- MachineHud.Build calls this last, before anyone keeps one of its functions
+-- (24 Dec, coordinator: "the shelf covers the lifter while picking") while the picker is open the view tips down until the head
+-- and chest stand above the shelf; LIFT! eases it back. Put on after the camera scripts and taken off before them (as
+-- LiftFramingClient does), so Roblox's camera, LiftView and the zoom never see it. The aim is measured, so a clear view stays put.
+local AIM_MAX = math.rad(15)
+local aim, aimed, plain = 0, nil :: CFrame?, nil :: CFrame?
+-- how far to tip down (radians): points = world positions to keep above `limit` (0 = top of the view, 1 = bottom)
+function LiftSoul.Tip(cf: CFrame, tanV: number, points: { Vector3 }, limit: number): number
+	local want, floor = 0, math.atan((2 * limit - 1) * tanV)
+	for _, point in ipairs(points) do
+		local p = cf:PointToObjectSpace(point)
+		if p.Z < -0.5 then want = math.max(want, math.atan(p.Y / p.Z) - floor) end
+	end
+	return math.min(want, AIM_MAX)
+end
+local function aimOff()
+	local camera = workspace.CurrentCamera
+	if aimed and plain and camera and (camera.CFrame.Position - aimed.Position).Magnitude < 1e-3 and camera.CFrame.LookVector:Dot(aimed.LookVector) > 0.999999 then
+		camera.CFrame = plain
+	end
+	aimed, plain = nil, nil
+end
+function LiftSoul.Settle()
+	aimOff()
+	aim = 0
+	if ui then ui.pick.Visible = false end
+end
+local function aimOn(dt: number)
+	local camera, character = workspace.CurrentCamera, player.Character
+	if not camera or camera.CameraType ~= Enum.CameraType.Custom then aim = 0 return end
+	local cf, want = camera.CFrame, 0
+	if ui and character and ui.root.Visible and ui.pick.Visible then
+		local plates = ui.shelf.frame.Visible
+		local item = if plates then ui.shelf.scroll else ui.steps
+		local top = item.AbsolutePosition.Y + item.AbsoluteSize.Y * (if plates then 0.2 else 0) + game:GetService("GuiService"):GetGuiInset().Y
+		local points = {}
+		for _, name in ipairs({ "Head", "UpperTorso" }) do
+			local part = character:FindFirstChild(name)
+			if part and part:IsA("BasePart") then table.insert(points, part.Position) end
+		end
+		want = LiftSoul.Tip(cf, math.tan(math.rad(camera.FieldOfView) / 2), points, math.clamp(top / math.max(camera.ViewportSize.Y, 1) - 0.06, 0.3, 1))
+	end
+	aim += (want - aim) * math.min(1, 7 * dt)
+	if aim < 0.002 then if want == 0 then aim = 0 end return end
+	local look = cf.LookVector
+	local flat = look * Vector3.new(1, 0, 1)
+	if flat.Magnitude < 1e-3 then return end -- (straight down: nothing below it to look at)
+	local pitch = math.max(math.atan2(look.Y, flat.Magnitude) - aim, -math.rad(86))
+	plain = cf
+	aimed = CFrame.lookAt(cf.Position, cf.Position + flat.Unit * math.cos(pitch) + Vector3.yAxis * math.sin(pitch))
+	camera.CFrame = aimed
+end
+
 function LiftSoul.Attach(theHud)
 	if hud or not LiftSoul.On() then return end
 	hud = theHud
@@ -683,6 +739,8 @@ function LiftSoul.Attach(theHud)
 		end
 	end)
 	RunService.RenderStepped:Connect(beat)
+	RunService:BindToRenderStep("LiftSoulAimOff", Enum.RenderPriority.Camera.Value - 3, aimOff)
+	RunService:BindToRenderStep("LiftSoulAim", Enum.RenderPriority.Camera.Value + 3, aimOn)
 end
 
 return LiftSoul

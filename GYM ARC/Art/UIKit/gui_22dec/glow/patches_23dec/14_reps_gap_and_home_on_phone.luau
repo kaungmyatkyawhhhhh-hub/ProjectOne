@@ -1,7 +1,8 @@
--- 14. Three small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
+-- 14. Five small phone faults from onboarding's v4793 check. Run in Edit, once, on v4799 or later. All or nothing. No uploads. Old look and new.
 --   a) "1 Rep515 LB", "0 RepsNEW PR": the gap was measured in screen pixels and placed in scaled units, so a wide weight ate it.
 --   b) HOME's words were 5 to 7 px tall on a phone: there the camera comes closer, the words are bigger and there are fewer of them.
 --   c) the new lifting screen (switched off): a plate half out of the row no longer shows half a word.
+--   d) the new lifting screen: while you pick, the view tips down until head and chest stand above the shelf; the BLIZZARD chip sits lower under the weight.
 local C = game.StarterPlayer.StarterPlayerScripts
 local PATCH = {
 	{ game.ReplicatedStorage.Shared.UI.MachineHud, {
@@ -11,6 +12,24 @@ local PATCH = {
 	{ game.ReplicatedStorage.Shared.UI.LiftSoul, {
 		{ "\tfor id, card in pairs(shelf.cards) do\n\t\tlocal n = counts[id] or 0\n",
 			"\tlocal from = shelf.scroll.AbsolutePosition.X\n\tlocal to = from + shelf.scroll.AbsoluteSize.X\n\tfor id, card in pairs(shelf.cards) do\n\t\tlocal n = counts[id] or 0\n\t\t-- (a plate half out of the row keeps its picture, not half a word: \"140K EXP  25\")\n\t\tlocal left = card.button.AbsolutePosition.X\n\t\tcard.word.Visible = left >= from - 4 and left + card.button.AbsoluteSize.X <= to + 4\n" },
+		{ "function LiftSoul.Attach(theHud)\n",
+			"-- (24 Dec, coordinator: \"the shelf covers the lifter while picking\") while the picker is open the view tips down until the head\n-- and chest stand above the shelf; LIFT! eases it back. Put on after the camera scripts and taken off before them (as\n-- LiftFramingClient does), so Roblox's camera, LiftView and the zoom never see it. The aim is measured, so a clear view stays put.\nlocal AIM_MAX = math.rad(15)\nlocal aim, aimed, plain = 0, nil :: CFrame?, nil :: CFrame?\n-- how far to tip down (radians): points = world positions to keep above `limit` (0 = top of the view, 1 = bottom)\nfunction LiftSoul.Tip(cf: CFrame, tanV: number, points: { Vector3 }, limit: number): number\n\tlocal want, floor = 0, math.atan((2 * limit - 1) * tanV)\n\tfor _, point in ipairs(points) do\n\t\tlocal p = cf:PointToObjectSpace(point)\n\t\tif p.Z < -0.5 then want = math.max(want, math.atan(p.Y / p.Z) - floor) end\n\tend\n\treturn math.min(want, AIM_MAX)\nend\nlocal function aimOff()\n\tlocal camera = workspace.CurrentCamera\n\tif aimed and plain and camera and (camera.CFrame.Position - aimed.Position).Magnitude < 1e-3 and camera.CFrame.LookVector:Dot(aimed.LookVector) > 0.999999 then\n\t\tcamera.CFrame = plain\n\tend\n\taimed, plain = nil, nil\nend\nlocal function aimOn(dt: number)\n\tlocal camera, character = workspace.CurrentCamera, player.Character\n\tif not camera or camera.CameraType ~= Enum.CameraType.Custom then aim = 0 return end\n\tlocal cf, want = camera.CFrame, 0\n\tif ui and character and ui.root.Visible and ui.pick.Visible then\n\t\tlocal plates = ui.shelf.frame.Visible\n\t\tlocal item = if plates then ui.shelf.scroll else ui.steps\n\t\tlocal top = item.AbsolutePosition.Y + item.AbsoluteSize.Y * (if plates then 0.2 else 0) + game:GetService(\"GuiService\"):GetGuiInset().Y\n\t\tlocal points = {}\n\t\tfor _, name in ipairs({ \"Head\", \"UpperTorso\" }) do\n\t\t\tlocal part = character:FindFirstChild(name)\n\t\t\tif part and part:IsA(\"BasePart\") then table.insert(points, part.Position) end\n\t\tend\n\t\twant = LiftSoul.Tip(cf, math.tan(math.rad(camera.FieldOfView) / 2), points, math.clamp(top / math.max(camera.ViewportSize.Y, 1) - 0.06, 0.3, 1))\n\tend\n\taim += (want - aim) * math.min(1, 7 * dt)\n\tif aim < 0.002 then if want == 0 then aim = 0 end return end\n\tlocal look = cf.LookVector\n\tlocal flat = look * Vector3.new(1, 0, 1)\n\tif flat.Magnitude < 1e-3 then return end -- (straight down: nothing below it to look at)\n\tlocal pitch = math.max(math.atan2(look.Y, flat.Magnitude) - aim, -math.rad(86))\n\tplain = cf\n\taimed = CFrame.lookAt(cf.Position, cf.Position + flat.Unit * math.cos(pitch) + Vector3.yAxis * math.sin(pitch))\n\tcamera.CFrame = aimed\nend\n\nfunction LiftSoul.Attach(theHud)\n" },
+		{ "\tRunService.RenderStepped:Connect(beat)\n",
+			"\tRunService.RenderStepped:Connect(beat)\n\tRunService:BindToRenderStep(\"LiftSoulAimOff\", Enum.RenderPriority.Camera.Value - 3, aimOff)\n\tRunService:BindToRenderStep(\"LiftSoulAim\", Enum.RenderPriority.Camera.Value + 3, aimOn)\n" },
+		{ "\ttap(ui.stop, function() if hud.doStop then hud.doStop() end end)\n",
+			"\ttap(ui.stop, function()\n\t\tLiftSoul.Settle() -- (LiftView reads the view's tilt as you get off: give it the real one)\n\t\tif hud.doStop then hud.doStop() end\n\tend)\n" },
+		{ "function LiftSoul.Shout(",
+			"function LiftSoul.Settle() end -- (set below, with the picking view)\nfunction LiftSoul.Shout(" },
+		{ "local function aimOn(dt: number)\n",
+			"function LiftSoul.Settle()\n\taimOff()\n\taim = 0\n\tif ui then ui.pick.Visible = false end\nend\nlocal function aimOn(dt: number)\n" },
+	} },
+	{ C.BlizzardClient, {
+		{ "Kit.OnTopbar(function() chip.Position = UDim2.new(0.5, 0, 0, 10 + Kit.TopReservePx()) end)",
+			"local chipShift = 0\n-- (24 Dec) while you lift on the new lifting screen (LiftSoul) the chip leaves air under the big weight number\nlocal function chipTop(): number\n\tlocal low = player:GetAttribute(\"LiftHud\") == true and require(ReplicatedStorage.Shared.UI.LiftSoul).On()\n\treturn (if low then 34 else 10) + Kit.TopReservePx()\nend\nlocal function placeChip() chip.Position = UDim2.new(0.5, chipShift, 0, chipTop()) end\nplayer:GetAttributeChangedSignal(\"LiftHud\"):Connect(placeChip)\nKit.OnTopbar(placeChip)" },
+		{ "\tchip.Position = UDim2.new(0.5, math.floor(shift), 0, 10 + Kit.TopReservePx())\n",
+			"\tchipShift = math.floor(shift)\n\tplaceChip()\n" },
+		{ "Kit.OnTopbar(function() mini.Position = UDim2.new(0.5, 0, 0, 10 + Kit.TopReservePx()) end)",
+			"local function placeMini() mini.Position = UDim2.new(0.5, 0, 0, chipTop()) end\nplayer:GetAttributeChangedSignal(\"LiftHud\"):Connect(placeMini)\nKit.OnTopbar(placeMini)" },
 	} },
 	{ C.HomeClient, {
 		{ "local pill = TopBar.AddPill(", "local phone = false -- (24 Dec) set each time HOME opens: bigger and fewer words on a phone\nlocal pill = TopBar.AddPill(" },
