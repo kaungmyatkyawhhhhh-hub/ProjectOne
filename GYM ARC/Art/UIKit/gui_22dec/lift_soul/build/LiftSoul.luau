@@ -154,10 +154,10 @@ local function drawFace(parent, id: string)
 		round(parent, { Name = "Tongue", AnchorPoint = MID, Position = O(50, 78), Size = O(20, 9), BackgroundColor3 = hex("#FF5A5A") })
 	end
 end
-local function buildFaces(parent, H: number)
+local function buildFaces(parent, H: number, up: number)
 	local list = {}
 	for _, def in ipairs(HARD) do
-		local b = New("TextButton", { Name = "Hard" .. def.id, Text = "", AutoButtonColor = false, AnchorPoint = MID, Position = O(def.x, H - def.up), Size = O(120, 116) }, parent)
+		local b = New("TextButton", { Name = "Hard" .. def.id, Text = "", AutoButtonColor = false, AnchorPoint = MID, Position = O(def.x, H - def.up + (if def.up > 300 then up else 0)), Size = O(120, 116) }, parent)
 		local art = New("Frame", { Name = "Art", AnchorPoint = MID, Position = C(0.5, 0.5), Size = O(100, 100) }, b)
 		local size = New("UIScale", { Scale = 0.84 }, art)
 		local light = New("ImageLabel", { Name = "Light", Image = Glow.Art.soft, ImageColor3 = hex(def.a), ImageTransparency = 0.25, AnchorPoint = MID, Position = C(0.5, 0.5), Size = O(180, 180), Visible = false }, art)
@@ -281,14 +281,14 @@ local WIDE = { [5] = 88, [10] = 96, [25] = 106, [45] = 122 } -- a plate's real w
 local ROOM = { [5] = 0.596, [10] = 0.643, [25] = 0.686, [45] = 0.785 } -- how much of its picture the plate fills
 local SIDE = { [5] = hex("#E8EAF0"), [10] = hex("#1F8A45"), [25] = hex("#D8AB14"), [45] = hex("#1C57C9") }
 local TALL = { [5] = 0.52, [10] = 0.67, [25] = 0.81, [45] = 1 }
-local function buildShelf(parent, W: number, H: number)
-	local shelf = New("Frame", { Name = "Shelf", AnchorPoint = V(0.5, 0), Position = O(W / 2, H - 184), Size = O(640, 184) }, parent)
-	local board = New("Frame", { Name = "Board", Position = O(4, 140), Size = O(632, 30) }, shelf)
+local function buildShelf(parent, x: number, w: number, H: number)
+	local shelf = New("Frame", { Name = "Shelf", AnchorPoint = V(0.5, 0), Position = O(x, H - 184), Size = O(w, 184) }, parent)
+	local board = New("Frame", { Name = "Board", Position = O(4, 140), Size = O(w - 8, 30) }, shelf)
 	Glow.Solid(board, INK, 12, { Position = O(-3, -3), Size = UDim2.new(1, 6, 1, 8) })
 	shade(Glow.Solid(board, WHITE, 10), hex("#66708A"), hex("#1C2029"))
-	local scroll = New("ScrollingFrame", { Name = "Plates", Position = O(6, 0), Size = O(628, 184), ScrollingDirection = Enum.ScrollingDirection.X, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = O(0, 0),
+	local scroll = New("ScrollingFrame", { Name = "Plates", Position = O(6, 0), Size = O(w - 12, 184), ScrollingDirection = Enum.ScrollingDirection.X, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = O(0, 0),
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable, Selectable = false }, shelf)
-	return { frame = shelf, scroll = scroll, key = "", cards = {} :: { [string]: any } }
+	return { frame = shelf, scroll = scroll, wide = w - 12, key = "", cards = {} :: { [string]: any } }
 end
 local function fillShelf(s, list)
 	local shelf = ui.shelf
@@ -331,7 +331,7 @@ local function fillShelf(s, list)
 		end
 		shelf.scroll.CanvasSize = O(x, 0)
 		-- the best plates you own stay in view, with the next one peeking in
-		shelf.scroll.CanvasPosition = V(math.clamp(lastOwned + 130 - 628, 0, math.max(0, x - 628)), 0)
+		shelf.scroll.CanvasPosition = V(math.clamp(lastOwned + 130 - shelf.wide, 0, math.max(0, x - shelf.wide)), 0)
 	end
 	local counts = S.counts()
 	local from = shelf.scroll.AbsolutePosition.X
@@ -380,16 +380,30 @@ local function bar(parent, name: string, x: number, y: number, w: number, h: num
 end
 
 ---------------------------------------------------------------- the whole screen
+-- how far the notch side(s) and the home bar reach in, in the pictures' px: my layer (the whole display) against MachineHud's (the safe area)
+function LiftSoul.SafeSides(all, safe, scale: number): (number, number, number)
+	local a, b = all.AbsolutePosition, safe.AbsolutePosition
+	local far, near = a + all.AbsoluteSize, b + safe.AbsoluteSize
+	return math.max(0, b.X - a.X) / scale, math.max(0, far.X - near.X) / scale, math.max(0, far.Y - near.Y) / scale
+end
+-- the free room along the bottom, between you (left) and LIFT! (right): the middle and the width of a piece that wants `wide`
+function LiftSoul.Room(W: number, L: number, R: number, wide: number): (number, number)
+	local from, to = L + 262, W - R - 286
+	local w = math.min(wide, to - from)
+	return math.max(from + w / 2, math.min(W / 2, to - w / 2)), w
+end
 local function build(screen)
 	if ui then ui.root:Destroy() end
 	local k = if screen.phone then 1 / 1.441 else 0.8
-	local W, H = screen.size.X / k, screen.size.Y / k
+	-- (the home bar: the bottom row comes up, all but the last 14 px of its reach)
+	local up = math.max(0, screen.bottom / k - 14)
+	local W, H = screen.size.X / k, screen.size.Y / k - up
 	local root = New("Frame", { Name = "Screen", Size = O(W, H), Visible = false }, gui)
 	New("UIScale", { Scale = screen.scale * k }, root)
 	-- (the notch: everything on the left / right edge steps in by the safe side)
 	local L, R = math.max(0, screen.left / k - 20), math.max(0, screen.right / k - 20)
 	local leftSide = New("Frame", { Name = "LeftSide", Position = O(L, 0), Size = O(400, H) }, root)
-	ui = { root = root, W = W, H = H }
+	ui = { root = root, W = W, H = H, R = R, k = k * screen.scale }
 	New("ImageLabel", { Name = "TopShade", Image = Glow.Art.soft, ImageColor3 = INK, ImageTransparency = 0.12, AnchorPoint = MID, Position = O(W / 2, 20), Size = O(760, 300) }, root)
 	-- the weight
 	ui.top = New("Frame", { Name = "TopNumber", AnchorPoint = V(0.5, 0), Position = O(W / 2, -4), Size = O(0, 100), AutomaticSize = Enum.AutomaticSize.X }, root)
@@ -411,8 +425,9 @@ local function build(screen)
 	-- choosing
 	ui.pick = New("Frame", { Name = "Pick", Size = C(1, 1) }, root)
 	ui.hard = New("Frame", { Name = "Hard", Size = C(1, 1) }, leftSide)
-	ui.faces = buildFaces(ui.hard, H)
-	ui.shelf = buildShelf(ui.pick, W, H)
+	ui.faces = buildFaces(ui.hard, H, up)
+	local shelfX, shelfW = LiftSoul.Room(W, L, R, 640)
+	ui.shelf = buildShelf(ui.pick, shelfX, shelfW, H)
 	ui.lift, ui.liftWord = button(ui.pick, "Lift", "LIFT!", "green", 58, W - 148 - R, H - 108, 240, 112)
 	ui.max = button(ui.pick, "Max", "Max", "dark", 27, W - 211 - R, H - 213, 114, 66)
 	ui.undo = button(ui.pick, "Undo", "Undo", "dark", 27, W - 85 - R, H - 213, 114, 66)
@@ -420,7 +435,7 @@ local function build(screen)
 	tap(ui.max, function() S.best() end)
 	tap(ui.undo, function() S.undo() end)
 	-- a machine with a weight stack or a speed: - number +
-	ui.steps = New("Frame", { Name = "Steps", AnchorPoint = V(0.5, 1), Position = O(W / 2, H - 14), Size = O(560, 130) }, ui.pick)
+	ui.steps = New("Frame", { Name = "Steps", AnchorPoint = V(0.5, 1), Position = O((LiftSoul.Room(W, L, R, 560)), H - 14), Size = O(560, 130) }, ui.pick)
 	ui.less = button(ui.steps, "Less", "-", "dark", 56, 56, 60, 100, 88)
 	ui.more = button(ui.steps, "More", "+", "dark", 56, 504, 60, 100, 88)
 	ui.stepWord = say(ui.steps, "", 62, 280, 50, 330, { Name = "Now" })
@@ -454,7 +469,9 @@ local function build(screen)
 	Glow.Image(ui.cash, "i_coin", { Size = O(46, 46), Position = O(0, 5), ScaleType = Enum.ScaleType.Fit })
 	ui.cashWord = say(ui.cash, "", 42, 54, 28, 200, { AnchorPoint = V(0, 0.5), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = GOLD })
 	-- the timing bar: a loaded barbell
-	local beat = New("Frame", { Name = "Beat", AnchorPoint = V(0.5, 1), Position = O(W / 2, H - 8), Size = O(560, 130) }, ui.go)
+	local beatX, beatW = LiftSoul.Room(W, L + 40, R, 560) -- (you are drawn bigger while you lift)
+	local beat = New("Frame", { Name = "Beat", AnchorPoint = V(0.5, 1), Position = O(beatX, H - 8), Size = O(560, 130) }, ui.go)
+	New("UIScale", { Scale = beatW / 560 }, beat)
 	ui.beat = beat
 	ui.beatBar, ui.paintBeat = bar(beat, "Barbell", 280, 86, 560, 84, 232)
 	local track = New("Frame", { Name = "Track", AnchorPoint = MID, Position = O(280, 86), Size = O(224, 42) }, beat)
@@ -481,7 +498,8 @@ function LiftSoul.Shout(text: string, color: Color3?)
 	local picking = ui.pick.Visible
 	local l = ui.shout
 	l.Text, l.TextColor3, l.Rotation = text, color or GOLD, if picking then -6 else -8
-	l.Position = if picking then O(ui.W / 2 + 270, 80) else O(ui.W / 2 + 390, 142)
+	-- (under Stop, off the notch: "NEW BEST" ran under Stop)
+	l.Position = O(math.min(ui.W / 2 + 390, ui.W - ui.R - 205), if picking then 150 else 142)
 	l:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = if picking then 48 else 62
 	l.Visible = true
 	pop(l, 0.4)
@@ -527,7 +545,8 @@ local function refresh()
 	local old = player.PlayerGui:FindFirstChild("IntensityPicker") -- (looked for each time: it is made late)
 	if old and old.Enabled then old.Enabled = false end
 	local screen = Glow.Screen()
-	local key = table.concat({ math.floor(screen.size.X), math.floor(screen.size.Y), math.floor(screen.scale * 1000), math.floor(screen.left) }, ",")
+	screen.left, screen.right, screen.bottom = LiftSoul.SafeSides(gui, hud.gui, screen.scale)
+	local key = table.concat({ math.floor(screen.size.X), math.floor(screen.size.Y), math.floor(screen.scale * 1000), math.floor(screen.left), math.floor(screen.right), math.floor(screen.bottom) }, ",")
 	if key ~= builtFor or not ui then
 		builtFor = key
 		build(screen)
@@ -544,7 +563,8 @@ local function refresh()
 	-- the weight, top middle (a new-record banner and the - number + take its place)
 	local banner = hud.prBanner
 	-- (the big lift's own words, PlayerGui.HeavyLift, show the same weight in the same place while they exist)
-	ui.top.Visible = not (banner and banner.Visible) and not (picking and not plates) and not player.PlayerGui:FindFirstChild("HeavyLift")
+	local covered = banner and banner.Visible and banner.AbsolutePosition.Y < gui.AbsolutePosition.Y + 104 * ui.k -- (on a phone it hangs lower: both show)
+	ui.top.Visible = not covered and not (picking and not plates) and not player.PlayerGui:FindFirstChild("HeavyLift")
 	ui.weight.Text, ui.unit.Text = hud.weightNumber.Text, string.lower(hud.weightUnit.Text)
 	local heavy = hud.zoneLabel ~= nil and hud.zoneLabel:GetAttribute("TooHeavy") == true
 	ui.weight.TextColor3 = if heavy then RED else WHITE
@@ -708,6 +728,9 @@ function LiftSoul.Attach(theHud)
 	if hud or not LiftSoul.On() then return end
 	hud = theHud
 	gui = New("ScreenGui", { Name = "LiftSoul", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 6, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+	-- (24 Dec, onboarding: "on a phone with a notch its bottom and right are cut off") IgnoreGuiInset alone means DeviceSafeInsets: a
+	-- smaller layer that starts beside the notch and cuts. This one covers the whole display; safeSides() keeps things off the notch
+	gui.ScreenInsets, gui.ClipToDeviceSafeArea = Enum.ScreenInsets.None, false
 	loadHead()
 	for _, part in ipairs({ hud.stack, hud.panelSlot }) do -- the old look runs on, unseen
 		part.Visible = false
