@@ -124,3 +124,8 @@ Stop Play, `3_clear_flags_edit`, screen size default, version unchanged, lock DO
 ## Needed from others before I start
 1. Coordinator: the final position of the new lifting screen and DarkOutfit switches, and who turns FreshPlayer off.
 2. menus: the lifting screen's switch name. 3. money-system: the old save result.
+
+## Very last step: FreshPlayer (coordinator, 24 Dec)
+FreshPlayer stays ON until my last Play is over.
+- **NOT READY:** leave it on, save nothing.
+- **READY:** 1. Play stopped, nobody else in Studio, no Test flags, device default. 2. Note the version number. 3. In Edit clear `FreshPlayer` on workspace, nothing else. 4. `GymArcDoctor.TestFlags()` must PASS. 5. Save. 6. Read again in Edit: FreshPlayer is nil, the version number went up. 7. Lock line: "FreshPlayer is OFF, NOBODY presses Play until the owner has published" (a Studio Play would now write real saves). 8. Give the coordinator READY with that version number. Only the owner publishes.
