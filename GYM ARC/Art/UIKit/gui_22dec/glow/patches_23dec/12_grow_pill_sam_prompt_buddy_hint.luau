@@ -2,6 +2,7 @@
 -- a) Ready to grow while still on a machine: the goal pill said "Tap GROW" with no GROW button there, and a tap teleported you to the bench.
 --    Now the pill IS the button: "Tap to GROW", and the tap grows you (gets you off the machine first, like the GROW button does).
 -- b) Sam's F prompt flickered: refreshStage switched it on, tick switched it off, twice a second. Now tick alone decides, refreshStage follows.
+--    Sam's stays ON while the open tutorial steps lead (coordinator, 23 Dec); the other bosses still wait for the end of the tutorial.
 -- c) The cards nobody asked for (Gym Buddy, Come back, Join friend) covered the player on a phone. There they now sit in the top lane; the goal pill steps aside.
 -- d) Old look, phone: the tutorial's hint lay over the Growth Spurt card. Now it stops before the card.
 local UI = game.ReplicatedStorage.Shared.UI
@@ -27,8 +28,8 @@ local function firstGrowthAction(): boolean
 		{ "local function talk(): boolean return bubbleUp or captionUp() or", "local function talk(): boolean return bubbleUp or captionUp() or require(script.Parent.MiniOffer).OnTop() or" },
 	} },
 	{ C.StoryClient, {
-		{ "\t\tentry.prompt.Enabled = want and not (inMatch and inMatch.id == id)\n", "\t\tentry.prompt.Enabled = want and entry.promptOk == true and not (inMatch and inMatch.id == id) -- (23 Dec: tick decides, this never switches it on against it)\n" },
-		{ "\t\tif entry.prompt then entry.prompt.Enabled = storyReady and", "\t\tif entry.prompt then entry.promptOk = storyReady and" },
+		{ "\t\tentry.prompt.Enabled = want and not (inMatch and inMatch.id == id)\n", "\t\tentry.onStage = want\n\t\tentry.prompt.Enabled = want and entry.promptOk == true and not (inMatch and inMatch.id == id) -- (23 Dec: tick decides, this never switches it on against it)\n" },
+		{ "\t\tif entry.prompt then entry.prompt.Enabled = storyReady and", "\t\tif entry.prompt then entry.promptOk = entry.onStage == true and (storyReady or (id == \"Benny\" and not UIBus.InTutorial())) and" },
 		{ [[and not (id ~= "Benny" and UIBus.InTutorialChapter()) end --]], [[and not (id ~= "Benny" and UIBus.InTutorialChapter()) entry.prompt.Enabled = entry.promptOk end --]] },
 	} },
 	{ UI.MiniOffer, {

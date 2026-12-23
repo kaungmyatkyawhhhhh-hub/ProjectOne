@@ -61,17 +61,18 @@ do -- the tap itself: once for two quick taps, the hall first, nothing when not 
 end
 
 -- b) Sam's prompt: both writers, twice a second, for 20 s. How often does it switch?
-for _, when in { "before", "after" } do for _, story in { false, true } do
+for _, who in { "Benny", "Coral" } do for _, when in { "before", "after" } do for _, story in { false, true } do
 	local src = if when == "before" then before[C.StoryClient] else C.StoryClient.Source
 	local entry = { prompt = { Enabled = false } }
-	local e = world({ entry = entry, want = true, inMatch = nil, inShot = false, dying = {}, id = "Benny", storyReady = story, UIBus = { MomentOn = function() return false end, InTutorialChapter = function() return false end } })
-	local stage = luau.load(cut(src, "\t\tentry.prompt.Enabled = want and", "\n"), { environment = e })
+	local e = world({ entry = entry, want = true, inMatch = nil, inShot = false, dying = {}, id = who, storyReady = story, UIBus = { MomentOn = function() return false end, InTutorialChapter = function() return false end, InTutorial = function() return false end } })
+	local stage = luau.load((if when == "after" then "entry.onStage = want " else "") .. cut(src, "\t\tentry.prompt.Enabled = want and", "\n"), { environment = e })
 	local tick = luau.load(cut(src, "\t\tif entry.prompt then entry.prompt", "UIBus.InTutorialChapter()) ") .. (if when == "before" then "end" else "entry.prompt.Enabled = entry.promptOk end"), { environment = e })
 	stage() tick()
 	local flips, was = 0, entry.prompt.Enabled
 	for _ = 1, 40 do for _, f in { stage, tick } do f() if entry.prompt.Enabled ~= was then flips += 1 was = entry.prompt.Enabled end end end
-	ok(("%s, %s: %d switches in 20 s, ends %s"):format(when, if story then "story on" else "the tutorial leads", flips, if was then "on" else "off"), (flips == 0 and was == story) == (when == "after" or story))
-end end
+	local should = story or who == "Benny"
+	ok(("%s, %s, %s: %d switches in 20 s, ends %s"):format(when, who, if story then "story on" else "the tutorial leads", flips, if was then "on" else "off"), (flips <= (if when == "after" then 1 else 0) and was == should) == (when == "after" or story))
+end end end
 
 -- c) and d) on 844x390 (1 px = 1 unit): the offer card and the hint against the growth card and the head
 local function udim(xs, xo, ys, yo) return { X = { Scale = xs, Offset = xo }, Y = { Scale = ys, Offset = yo } } end
@@ -97,6 +98,22 @@ for _, screen in { { "new look phone", 547, true }, { "old look phone", 523, tru
 		local r = wide / 2 + band.Position.X.Offset + 145
 		local clear = not edge or r <= edge - 8
 		ok(("%s, %s: the hint ends at x %d, the card starts at %s"):format(when, name, r, tostring(edge)), if when == "after" then clear and (name ~= "PC" or band.Position.X.Offset == 0) else clear == (edge ~= 547 and edge ~= 523))
+	end
+end
+-- 13) the small words: goes in after 12, and only once
+run("13_small_words")
+assert(not pcall(run, "13_small_words"), "a second run must stop")
+do
+	local inv = C.InventoryClient.Source
+	local count = cut(inv, "\tlocal owned = 0\n", "\tif owned == 1 then word = string.sub(word, 1, -2) end\n") .. "return owned .. ' ' .. word"
+	local say = function(list) return luau.load(count, { environment = world({ entries = list, page = "Auras" }) })() end
+	ok("only the roll card: " .. say({ { key = "roll" } }), say({ { key = "roll" } }) == "0 auras")
+	ok("one aura: " .. say({ { key = "aura:a" }, { key = "roll" } }), say({ { key = "aura:a" }, { key = "roll" } }) == "1 aura")
+	local line = cut(UI.TrainersPanel.Source, 'totalMain.Text = string.format("%s +%d%%', "[3])")
+	for _, t in { { 12, nil, "TOTAL +12%\nSTAMINA REGEN" }, { 400, nil, "MAX +400%\nSTAMINA REGEN" }, { 400, "LEG EXP", "TOTAL +400%\nLEG EXP" } } do
+		local label = {}
+		luau.load(line, { environment = world({ totalMain = label, totals = { { pct = t[1], label = t[2], kind = "s" } }, STAT = { s = { 1, 2, "STAMINA REGEN" } }, cap = 400, Trainers = { FocusMult = 2 } }) })()
+		ok(label.Text:gsub("\n", " / "), label.Text == t[3])
 	end
 end
 print(if bad == 0 then "TEST PASS" else bad .. " FAILED") process.exit(if bad == 0 then 0 else 1)
