@@ -1,7 +1,18 @@
-# Two unsaved edits, ready to run in Edit (after the owner's OK)
-Neither is in the place (last save v4733). Neither has been tested in Play.
-1. `1_GrowthFX_trainer_blocker.luau`: the trainer and bosses stay invisible after a Growth Spurt. The `ghosts` list is now made before `faded` hides anything. It ran and compiled once in Edit, then the place closed.
-   Still open: a trainer already hidden when the growth starts (you just left a machine) would still be saved as hidden. Test also: no trainer, two spurts in a row, an interrupted growth, another player's trainer nearby.
-   Check: client Doctor `Run({only={"trainer","bodies","bosses"}})`, FAIL on v4733 (onboarding), must PASS after.
-2. `2_left_buttons_style_A.luau`: the five left buttons. Never ran. First add `GlowUI.TileStyle = "A"` and the ids `b_shop, b_aura, b_gift, b_more` to Config/GlowUI, which needs approved pictures.
-Do not use the pictures uploaded on 23 Dec 06:12 until the owner knows what Roblox flagged.
+# GUI patches of 23 Dec: 0, 1, 2 (v4738), 3 and 4 (v4752) are IN THE PLACE. Do not run them again
+Kept as a record and for the offline tests. `check_pictures.luau` can be run in Edit any time (must PASS). Upload nothing.
+3. `3_top_lifters_store_title_unlock_box.luau` (in v4752): Top Lifters over windows and off the phone edge, Store title under the tabs, empty unlock box. `lune run test_windows.luau` passes. In Play run `check_windows.luau` before (FAIL) and after (PASS).
+4. `4_prompts_phone_home.luau` (in v4752): Dex and the E keys, arm tables and machines on a phone, Core line, HOME and Genetics views (`ClearShot`). Offline: `test_prompts_phone_home.luau <place folder> <this folder> 0`. In Play: `check_prompts_phone_home.luau`.
+1. `1_GrowthFX_trainer_blocker.luau` goes in FIRST, saved on its own. The `ghosts` list is now made before `faded` hides anything, so both keep the true look (normal end and watchdog end).
+   - Offline: `lune run test_growth.luau`, the game's own lines on pretend parts: 5 of 6 cases FAIL before, 6 of 6 PASS after.
+   - In Play (onboarding checks): fresh player, trainer and Benny within 14 studs, grow, wait 5 s, do NOT touch a machine. Client Doctor `Run({only={"trainer","bodies","bosses"}})` FAILS on v4733, must PASS.
+   - Not covered: a trainer another script had already hidden when the growth starts is put back hidden. Try growing right after leaving a machine.
+2. `0_no_body_pictures.luau`: takes every risky picture out, new look on or off. First run `check_pictures.luau` (must FAIL), then the patch, then the check again (must PASS).
+   - New look muscles and Body button: barbell, dumbbell, plate in the muscle's colour. Also gone from the list `Preload` reads.
+   - Trainers GEApollo, HFTitan, HFHeracles, SolarCoach: Roblox's own catalog picture of the hat they wear, for the small icon AND the big full-body picture (same figure, more thigh, was not on the list). No ViewportFrame: the owner banned them on 6 Dec.
+   - Poses window (side chest, abs and thigh), Stats > Lifts (chest, legs): barbell, dumbbell, plate. Coach Dex's photo: the coach whistle.
+   - Tap hand: with no REP button (hidden since 10 Dec) it aimed at the middle of the screen, on the player's hips. Now the free spot on the right, under STOP.
+   - `HIDE_MURALS = true` also hides the two wall murals (97934327887666, 74635361837918). Off until the coordinator decides.
+   - Offline: `lune run test_no_body.luau <place folder> <this folder>` runs all of it on the 1,152 scripts and every picture of Studio's recovery copy (23 Dec 06:12): 34 hits before, 0 after.
+   - To look at in Play, new look off AND on: Trainers window, roll card, odds board, daily day 7, Poses, Stats > Lifts, Dex's message, the bench in the tutorial (PC and phone).
+3. `2_left_buttons_style_A.luau`, after number 0: the five left buttons, with icons already in the game. `GlowUI.TileStyle` = A, B or C.
+0 and 2 were dry-run on saved copies of the scripts: every edit applies and compiles. How they look was not checked.

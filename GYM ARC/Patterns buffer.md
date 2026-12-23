@@ -179,3 +179,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | onboarding | called phone buttons dead: the test tool taps 47 px left of the target in phone view | tap one known button first, then judge the rest
 - 23 Dec | onboarding | called HOME's X broken: a hidden Roblox notification question was blocking every button and is not in screenshots | when all buttons stop at once, read CoreGui before blaming the game
 - 23 Dec | onboarding | the Doctor passed a body that was gone on screen: it reads size and transparency, not whether the mesh loaded | a body check needs a picture beside it
+- 23 Dec | gui-modern | a camera test passed only when it got extra time, and hid a real fault (HOME looked through the pit wall) | test hides a fault: run it with no time limit AND with none left
+- 23 Dec | gui-modern | HOME turned the body to its new camera, the pose script turned it back to the old one in the same frame | two scripts own one value: set it last, or let one own it

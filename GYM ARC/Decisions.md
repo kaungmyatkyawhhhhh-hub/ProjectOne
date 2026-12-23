@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 23 Dec 2026 (v4752, saved, not published): Dex never switches keys off, menus pick a clear view (gui-modern)
+- **Decision:** Coach Dex's box and tours leave the machine keys on. Offers and pop-ups still wait for him.
+- **HOME and Genetics:** `Shared/UI/ClearShot` tries several views, never one through a wall, and hides only small things left in the way while the screen is open. HOME may turn the player; the turn is set one frame after the pose, because PoseClient also turns the body.
+- **Phone:** while lifting, the top-right row and the growth card go away. GO TRAIN steps aside for a machine key.
+- **Reason:** onboarding's publish check of v4742, lines 27 to 33. Players meet these with the new look off too.
+- **Checked:** offline test on 416 floor places, HOME clear 359 before, 416 after. In Play: old look PC and phone, a player at Growth Spurt 2, new look walking and Store.
+- **Don't:** hide walls or people for a view, or turn prompts off while someone talks. Don't touch the Stats camera (owner, 14 Oct).
+
 ## 23 Dec 2026 (v4738, saved, not published): gym objects instead of body pictures, left buttons style A (gui-modern)
 - **Decision:** no GUI picture shows a bare or close-up body part. Chest = barbell, arms = dumbbell, legs / back / core / shoulders = the white 5 LB plate in the muscle's colour, Body button = red and blue dumbbell. Lifts list: barbell, plates, dumbbell, lifting belt (back). Four trainers show their hat. Coach Dex shows his whistle.
 - **Left buttons:** `Config/GlowUI.TileStyle = "A"` (dark glass, icon pops out). "B" = no box, "C" = full colour: one letter to swap.
