@@ -57,15 +57,15 @@ check("left without playing: still the first visit", load(Save.pack(left, C)):Ge
 left:SetAttribute("Played", true)
 check("played once: remembered", load(Save.pack(left, C)):GetAttribute("Played") == true, "saved and loaded again")
 -- 5: the star bar tells the truth
-local cases = { { 0, 0, "3 wins" }, { 0, 2, "next win" }, { 2, 1, "2 wins" }, { 5, 1, "All 5 stars" } }
+local cases = { { 0, 0, "Win 3 more" }, { 0, 2, "Win 1 more" }, { 2, 1, "Win 2 more" }, { 5, 1, "All 5 stars" } }
 for _, q in cases do
 	local says = C.nextStar and C.nextStar(q[1], q[2]) or "nothing"
 	check(`{q[1]} stars, {q[2]} wins without a star`, says:find(q[3], 1, true) ~= nil, says)
 end
 -- 6: a statue says what is true for you
 for _, q in {
-	{ "never beaten", "Silbon", {}, "Beat him first" }, { "beaten once, no copy", "Silbon", { W_Silbon = 1, M_Silbon = 1 }, "in 2 wins" },
-	{ "locked", "Yaga", {}, "Beat El Silbón first" }, { "open, not beaten", "Yaga", { W_Silbon = 1 }, "Beat her first" }, { "beaten twice, no copy", "Yaga", { W_Silbon = 1, W_Yaga = 2, M_Yaga = 2 }, "next win" },
+	{ "never beaten", "Silbon", {}, "Beat him to unlock" }, { "beaten once, no copy", "Silbon", { W_Silbon = 1, M_Silbon = 1 }, "in 2 wins" },
+	{ "locked", "Yaga", {}, "Beat El Silbón first" }, { "open, not beaten", "Yaga", { W_Silbon = 1 }, "Beat her to unlock" }, { "beaten twice, no copy", "Yaga", { W_Silbon = 1, W_Yaga = 2, M_Yaga = 2 }, "Win 1 more" },
 } do
 	local says = C.statueLine and C.statueLine(q[2], function(k)
 		return q[3][k]

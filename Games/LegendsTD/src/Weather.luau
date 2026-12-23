@@ -9,8 +9,8 @@ local V3, rgb = Vector3.new, Color3.fromRGB
 local Weather = { At = 0 }
 -- Box = where it starts (middle, size), Way = studs a second
 local Kinds = {
-	Silbon = { Pic = "feather", Rate = 26, Life = { 3.5, 5 }, Box = { V3(-50, 5, 0), V3(6, 9, 62) }, Way = V3(17, -0.6, 3), Size = { 0.55, 1 }, Spin = 200, Colors = { rgb(196, 226, 96), rgb(255, 214, 110) }, Fall = V3(1.5, -0.35, 0) },
-	Yaga = { Pic = "snow", Rate = 30, Life = { 3.5, 5 }, Box = { V3(-6, 19, 0), V3(100, 1, 64) }, Way = V3(3, -4.6, 1), Size = { 0.2, 0.4 }, Spin = 60, Colors = { rgb(255, 255, 255), rgb(206, 228, 255) }, Fall = V3(0.9, 0, 0) },
+	Silbon = { Loop = { 0.4, 12.4 }, Pic = "feather", Rate = 26, Life = { 3.5, 5 }, Box = { V3(-50, 5, 0), V3(6, 9, 62) }, Way = V3(17, -0.6, 3), Size = { 0.55, 1 }, Spin = 200, Colors = { rgb(196, 226, 96), rgb(255, 214, 110) }, Fall = V3(1.5, -0.35, 0) },
+	Yaga = { Loop = { 13.4, 25.4 }, Pic = "snow", Rate = 30, Life = { 3.5, 5 }, Box = { V3(-6, 19, 0), V3(100, 1, 64) }, Way = V3(3, -4.6, 1), Size = { 0.2, 0.4 }, Spin = 60, Colors = { rgb(255, 255, 255), rgb(206, 228, 255) }, Fall = V3(0.9, 0, 0) },
 } :: any
 local home = Instance.new("Folder")
 home.Name, home.Parent = "LTD_Weather", workspace
@@ -32,7 +32,12 @@ for _, k in Kinds do
 	e.Color, e.LightInfluence = ColorSequence.new(k.Colors[1], k.Colors[2]), 0.5
 	e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-k.Spin, k.Spin)
 	e.Parent, p.Parent, k.e = p, home, e
+	local s, r = Instance.new("Sound"), NumberRange.new(k.Loop[1], k.Loop[2])
+	s.Name, s.SoundId, s.Looped, s.Volume = "LTD_wind", "rbxassetid://137672923986670", true, 0 -- both in one file (art/sfx_wind.py)
+	s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion, s.Parent = true, r, r, game:GetService("SoundService")
+	k.s = s
 end
+Weather.Loud, Weather.Swell = 0.24, 0
 local function mix(a: any, b: any, x: number): any
 	return if type(a) == "number" then a + (b - a) * x else a:Lerp(b, x)
 end
@@ -44,8 +49,18 @@ function Weather.step(dt: number)
 	local x = Weather.At
 	for name, k in Kinds do -- first nothing, from the third part on more and more
 		local on = Cfg.Map ~= "Lobby" and name == Cfg.Legend and not Boss.Playing
-		k.e.Rate = if on then k.Rate * math.clamp((x - 0.2) / 0.8, 0, 1) * (1 - 0.7 * FX.slow) * (if Gui.ReducedMotionEnabled then 0.25 else 1) else 0
+		local strong = if on then math.clamp((x - 0.2) / 0.8, 0, 1) else 0
+		local boss = (State:GetAttribute("Boss") or -1) >= 0 -- he is here: fewer things fly through the picture
+		k.e.Rate = k.Rate * strong * (1 - 0.7 * FX.slow) * (if Gui.ReducedMotionEnabled then 0.25 else 1) * (if boss then 0.45 else 1)
+		local loud = Weather.Loud * strong * (1 + 0.9 * Weather.Swell)
+		k.s.Volume += (loud - k.s.Volume) * math.min(1, dt * 2.5)
+		if k.s.Volume > 0.004 and not k.s.Playing then
+			k.s:Play()
+		elseif k.s.Playing and k.s.Volume <= 0.004 and loud == 0 then
+			k.s:Stop()
+		end
 	end
+	Weather.Swell = math.max(0, Weather.Swell - dt * 0.6)
 	if Boss.Playing then -- the scene has the light now, and gives it back as it was
 		return
 	end
@@ -76,6 +91,7 @@ function Weather.step(dt: number)
 end
 function Weather.gust() -- he whistles, or the hut lands: a whole load of it at once
 	local k = Kinds[Cfg.Legend]
+	Weather.Swell = 1
 	if k and not Gui.ReducedMotionEnabled then
 		k.e:Emit(math.floor(34 * (1 - 0.7 * FX.slow)))
 	end

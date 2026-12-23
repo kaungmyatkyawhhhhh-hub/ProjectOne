@@ -146,4 +146,10 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - The air belongs to the legend, on any map: El Silbón = wind full of dry leaves, Baba Yaga = snowflakes. A whistle or a jump sends a whole load at once.
   - First try was dark orange with orange leaves = Halloween, thrown out. At most 150 pictures in the air, a quarter of that with reduced motion, less when the screen is slow.
   - Checks: `weather_check` 5 lines (4 failed before). Seen in Play on PC: a whole match with win. Not seen: phone, Baba Yaga on the Plains, Endless lap 2. Pictures: client `workspace:SetAttribute("LTD_Mood", 0..1)`.
-  - No wind sound yet.
+  - Wind you can hear: our own two loops (`art/sfx_wind.py`, one file, 0.4-12.4 s warm wind, 13.4-25.4 s snowstorm). Louder with the weather, swells when he whistles. Not judged by ear yet.
+- **What two fresh raters marked down, 23 Dec (owner away).** Place version 135, not published. Ten of our screens against six of TDS, opposite orders. Before: lobby 7.5 | 6.25, units 7.75 | 7, chest 6.75 | 6.75, map and gamemode 6.5 | 8.25, finish 7.25 | 7.25 (ours | TDS).
+  - Gamemode cards: four different titles (EL SILBON, BABA YAGA, HARD, ENDLESS), bigger, prize on a line of its own. Map cards say HARDER or EASIER and why (`Tag`, `Why`).
+  - Your gold stands in the head of every lobby window, in one place (`purse`). Stars on every unit card. A page takes the stick and jump button away on a phone.
+  - Chest: character bigger, soft light in his colour behind him, paper in his colour, NEW! or +1 STAR before the name.
+  - Fight: a purple line round the boss (`FX.outline`), hits on him half as bright (`BOSS_HIT`), his tricks told under his bar, health bars twice as thick and green to red, units 17% bigger on the map (`LARGE`).
+  - Checks: `gui_check` 8 lines, all failed before. All 11 tests: 120 pass. Seen in Play on PC and Galaxy A06 size: lobby, units, chest, reveal, maps, gamemodes, a boss fight, a win, Endless with a new best. Not re-rated yet.

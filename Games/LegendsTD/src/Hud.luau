@@ -4,7 +4,7 @@ local Players, UIS, Gui, Tween, Lighting = game:GetService("Players"), game:GetS
 local LTD = script.Parent
 local Cfg, Art, World, Boss, Home = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("Home")) :: any
 local Reveal = require(LTD:WaitForChild("Reveal")) :: any
-local Goals = require(LTD:WaitForChild("Goals")) :: any
+local Goals, FX = require(LTD:WaitForChild("Goals")) :: any, require(LTD:WaitForChild("FX")) :: any
 local Act, State = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("State")
 local me = Players.LocalPlayer
 local rgb, V2, U2, WHITE = Color3.fromRGB, Vector2.new, UDim2.fromOffset, Color3.new(1, 1, 1)
@@ -21,7 +21,7 @@ local function new(class: string, parent: Instance?, props: any): any
 	return o
 end
 local function screen(name: string, order: number): (any, any)
-	local g = new("ScreenGui", me:WaitForChild("PlayerGui"), { Name = name, ResetOnSpawn = false, DisplayOrder = order, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
+	local g = new("ScreenGui", me:WaitForChild("PlayerGui"), { Name = name, ResetOnSpawn = false, DisplayOrder = order, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, ClipToDeviceSafeArea = false })
 	local root = new("Frame", g, { Name = "Root", BackgroundTransparency = 1 })
 	local scale = new("UIScale", root, {})
 	local function fit()
@@ -62,7 +62,7 @@ local function paint(o: any, color: Color3, look: string?)
 	local go, glass = look == "go", look == "glass"
 	o.BackgroundColor3 = WHITE
 	o.Fill.Color = if go
-		then ColorSequence.new({ ColorSequenceKeypoint.new(0, color:Lerp(WHITE, 0.24)), ColorSequenceKeypoint.new(0.5, color), ColorSequenceKeypoint.new(1, color:Lerp(DEEP, 0.4)) })
+		then ColorSequence.new({ ColorSequenceKeypoint.new(0, color:Lerp(WHITE, 0.24)), ColorSequenceKeypoint.new(0.5, color), ColorSequenceKeypoint.new(1, color:Lerp(DEEP, 0.28)) })
 		elseif glass then ColorSequence.new(DEEP:Lerp(color, 0.35), DEEP)
 		else ColorSequence.new({ ColorSequenceKeypoint.new(0, color:Lerp(WHITE, 0.06)), ColorSequenceKeypoint.new(0.45, color:Lerp(DEEP, 0.32)), ColorSequenceKeypoint.new(1, color:Lerp(DEEP, 0.8)) })
 	o.Rim.Color = if go then WHITE else color:Lerp(WHITE, if glass then 0.3 else 0.5)
@@ -155,7 +155,7 @@ local function line(o: any)
 end
 local function strip(parent: Instance, props: any): any
 	local f = new("Frame", parent, { BackgroundColor3 = DEEP, BorderSizePixel = 0, ZIndex = 1 })
-	new("UIGradient", f, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.3), NumberSequenceKeypoint.new(0.75, 0.3), NumberSequenceKeypoint.new(1, 1) }) })
+	new("UIGradient", f, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.86), NumberSequenceKeypoint.new(0.24, 0.52), NumberSequenceKeypoint.new(0.36, 0.26), NumberSequenceKeypoint.new(0.5, 0.18), NumberSequenceKeypoint.new(0.64, 0.26), NumberSequenceKeypoint.new(0.76, 0.52), NumberSequenceKeypoint.new(0.88, 0.86), NumberSequenceKeypoint.new(1, 1) }) })
 	for k, v in props do
 		f[k] = v
 	end
@@ -247,7 +247,7 @@ local function bossMarks() -- one mark for every power that waits on the bar
 	marks = {}
 	for i, share in Cfg.Bag.At do
 		local line = new("Frame", bossBack, { AnchorPoint = V2(0.5, 0), BackgroundColor3 = INK, BorderSizePixel = 0, Position = UDim2.new(share, 2 - 4 * share, 0, 2), Size = UDim2.new(0, 3, 1, -4), ZIndex = 3 })
-		local gem = new("Frame", bossBack, { AnchorPoint = V2(0.5, 0.5), BackgroundColor3 = GOLD, BorderSizePixel = 0, Position = UDim2.new(share, 2 - 4 * share, 1, 1), Size = U2(9, 9), Rotation = 45, ZIndex = 5 })
+		local gem = new("Frame", bossBack, { AnchorPoint = V2(0.5, 0.5), BackgroundColor3 = GOLD, BorderSizePixel = 0, Position = UDim2.new(share, 2 - 4 * share, 1, 6), Size = U2(9, 9), Rotation = 45, ZIndex = 5 })
 		new("UIStroke", gem, { Color = INK, Thickness = 1.5 })
 		marks[i] = { line = line, gem = gem, share = share, scale = new("UIScale", gem, {}) }
 	end
@@ -418,7 +418,7 @@ local function rebuildTray() -- small in the lobby, big with prices in a match
 end
 
 -- UNIT PANEL: opens when you tap a unit
-local panel = new("Frame", root, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 60), Size = U2(210, 230), Visible = false, Active = true })
+local panel = new("Frame", root, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 76), Size = U2(210, 230), Visible = false, Active = true })
 plate(panel, NAVY, "glass")
 panel.BackgroundTransparency = 0.06
 local pName = text(panel, "", 18, { Position = U2(10, 7), Size = U2(160, 20), TextXAlignment = Enum.TextXAlignment.Left })
@@ -475,8 +475,8 @@ local function drawPanel()
 	local on = u ~= nil and phase() ~= "Result"
 	if on and (not panel.Visible or shownUnit ~= id) then -- it comes in from the side
 		shownUnit = id
-		panel.Position = UDim2.new(1, 30, 0, 60)
-		Tween:Create(panel, TweenInfo.new(if Gui.ReducedMotionEnabled then 0 else 0.18, Enum.EasingStyle.Quad), { Position = UDim2.new(1, -12, 0, 60) }):Play()
+		panel.Position = UDim2.new(1, 30, 0, 76)
+		Tween:Create(panel, TweenInfo.new(if Gui.ReducedMotionEnabled then 0 else 0.18, Enum.EasingStyle.Quad), { Position = UDim2.new(1, -12, 0, 76) }):Play()
 	end
 	panel.Visible = on
 	if not u then
@@ -568,6 +568,7 @@ local blur = new("BlurEffect", Lighting, { Name = "LTD_Blur", Size = 0 })
 local dim = new("TextButton", popGui, { Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(10, 8, 22), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 0 })
 pop.ZIndex = 1
 local current: any = nil
+local purse: any = nil -- your gold in the head of the window, in the lobby
 local function closeWindow(on: boolean?)
 	if on ~= true and Reveal.On then
 		Reveal.stop()
@@ -576,6 +577,7 @@ local function closeWindow(on: boolean?)
 		current:Destroy()
 		current = nil
 	end
+	purse = nil
 	windowOpen, dim.Visible = false, false
 	Tween:Create(blur, TweenInfo.new(0.15), { Size = 0 }):Play()
 end
@@ -587,11 +589,19 @@ local function window(w: number, h: number, title: string?, stay: boolean?): any
 	local s = new("UIScale", f, { Scale = 0.88 })
 	Tween:Create(s, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	if title then
+		local rich = not stay and phase() == "Ready" and me:GetAttribute("Gold") ~= nil
+		if rich then
+			local l, row = price(f, "Gold", 20, { Position = UDim2.new(1, -196, 0, 5), Size = U2(148, 28) })
+			row:FindFirstChildOfClass("UIListLayout").HorizontalAlignment = Enum.HorizontalAlignment.Right
+			l.TextColor3 = rgb(255, 206, 70)
+			purse = { label = l, shown = me:GetAttribute("Gold") }
+			l.Text = comma(purse.shown)
+		end
 		local head = text(f, title, 27, { Position = U2(4, 0), Size = U2(0, 34), AutomaticSize = Enum.AutomaticSize.X, TextXAlignment = Enum.TextXAlignment.Left })
 		local line = new("Frame", f, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.55, BorderSizePixel = 0, Position = U2(0, 18), Size = U2(0, 2), ZIndex = 2 }) -- a thin rule runs on after the words
 		task.defer(function()
 			local at = head.TextBounds.X * w / math.max(1, f.AbsoluteSize.X) + 18 -- TextBounds are screen pixels, a phone shows everything smaller
-			line.Position, line.Size = U2(at, 18), UDim2.new(1, -at - (if stay then 150 else 52), 0, 2)
+			line.Position, line.Size = U2(at, 18), UDim2.new(1, -at - (if stay then 150 elseif rich then 156 else 52), 0, 2)
 		end)
 		if not stay then
 			local c = button(f, RED, U2(38, 38), { AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, 0) }, closeWindow, "go")
@@ -629,12 +639,12 @@ function openUnits()
 	local bigScale = new("UIScale", big, {})
 	local vals = {}
 	for i, q in { { "Cost", "Coin" }, { "Damage", "Sword" }, { "Speed", "Bolt" }, { "Range", "Target" } } do
-		local y = 102 + (i - 1) * 27
+		local y = 121 + (i - 1) * 28
 		icon(f, q[2], 25, { Position = U2(R, y) })
 		text(f, q[1], 12, { Position = U2(R + 29, y), Size = U2(56, 25), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
 		vals[q[1]] = text(f, "", 18, { Position = U2(R + 82, y), Size = U2(44, 25), TextXAlignment = Enum.TextXAlignment.Left })
 	end
-	local starRow, setStars_ = starBar(f, 20, { Position = U2(R, 212) })
+	local starRow, setStars_ = starBar(f, 19, { Position = U2(R, 96) })
 	local foot = glass(f, R, 238, 286, 44)
 	local what = text(foot, "", 15, { Position = U2(10, 4), Size = U2(266, 18), TextXAlignment = Enum.TextXAlignment.Left })
 	local how = text(foot, "", 12, { Position = U2(10, 23), Size = U2(266, 16), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(255, 214, 120) })
@@ -648,10 +658,10 @@ function openUnits()
 		count.Text = `In your team: {n}/{Cfg.Loadout}`
 		for k, c in list do
 			local have, on = me:GetAttribute("U_" .. k), me:GetAttribute("E_" .. k)
-			local legend = Cfg.Legends[k]
 			c.pic.ImageColor3 = if have then WHITE else rgb(86, 90, 128)
-			c.name.Text = if have then Cfg.Units[k].Name elseif legend then `Beat {legend.Him}` else "In the chest"
-			c.name.TextColor3 = if have then WHITE else rgb(255, 214, 120)
+			c.name.TextColor3 = if have then WHITE else rgb(190, 196, 222)
+			c.stars.Visible = have ~= nil and Cfg.more(k)
+			c.setStars(have or 0, 0)
 			paint(c.b, if have then Cfg.Rarity[Cfg.Units[k].Rarity].Color else GREY)
 			c.lock.Visible, c.on.Visible = not have, have and on == true
 			if k == picked then
@@ -676,7 +686,7 @@ function openUnits()
 		if not have then
 			word, color, look = if legend then "LOCKED" else "OPEN CHEST", if legend then GREY else GOLD, if legend then "" else "go"
 		elseif on then
-			word, color, look = "TAKE OUT", BLUE, ""
+			word, color, look = "REMOVE", BLUE, ""
 		end
 		go.TextLabel.Text = word
 		paint(go, color, look)
@@ -689,7 +699,7 @@ function openUnits()
 				n += if me:GetAttribute("E_" .. k) then 1 else 0
 			end
 			if not on and n >= Cfg.Loadout then
-				deny("Your team is full. Take one out first!")
+				deny("Your team is full. Remove one first!")
 			elseif on and not Cfg.mayTakeOut(picked, function(k)
 				return me:GetAttribute(k)
 			end) then
@@ -714,7 +724,8 @@ function openUnits()
 		c.b.Position = U2(14 + (i - 1) % 4 * 94, 32 + (i - 1) // 4 * 128)
 		c.lock, c.on = mark(c.b, "Lock"), mark(c.b, "Check")
 		notch(c.b)
-		c.name = text(c.foot, "", 12, { Size = UDim2.fromScale(1, 1) })
+		c.name = text(c.foot, Cfg.Units[kind].Name, 12, { Size = UDim2.fromScale(1, 1) })
+		c.stars, c.setStars = starBar(c.b, 12, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -28) })
 		list[kind] = c
 		c.b.Visible = false
 		task.delay(0.02 + 0.025 * i, function()
@@ -757,28 +768,31 @@ local askChest: () -> boolean
 function openChest()
 	local f = window(660, 336, "CHEST")
 	local left, right = glass(f, 0, 46, 262, 290), glass(f, 276, 46, 384, 290)
-	local ray = new("Frame", left, { BackgroundColor3 = rgb(255, 176, 60), BorderSizePixel = 0, AnchorPoint = V2(0, 1), Position = UDim2.new(0, 3, 0, 196), Size = UDim2.new(1, -6, 0, 130), ZIndex = 1 }) -- warm light from the floor
-	new("UIGradient", ray, { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.55) }) })
+	local ray = new("Frame", left, { BackgroundColor3 = rgb(255, 176, 60), BorderSizePixel = 0, AnchorPoint = V2(0, 1), Position = UDim2.new(0, 3, 0, 262), Size = UDim2.new(1, -6, 0, 200), ZIndex = 1 }) -- warm light from the floor
+	new("UIGradient", ray, { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.65, 0.55), NumberSequenceKeypoint.new(1, 1) }) })
+	new("ImageLabel", left, { BackgroundTransparency = 1, Image = FX.Pic.glow, ImageColor3 = rgb(255, 170, 60), ImageTransparency = 0.35, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 104), Size = U2(256, 200), ZIndex = 1 })
 	local pic = icon(left, "Chest", 196, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4) })
 	text(right, "What can be inside", 16, { Position = U2(14, 10), Size = U2(220, 20), TextXAlignment = Enum.TextXAlignment.Left })
 	for i, o in Cfg.CrateOdds do
 		local have = me:GetAttribute("U_" .. o[1])
-		local c = card(right, o[1], 84, 148, function()
+		local c = card(right, o[1], 84, 172, function()
 			Hud.toast(Cfg.Units[o[1]].Line)
 		end)
-		c.b.Position = U2(14 + (i - 1) * 91, 46)
+		c.b.Position = U2(14 + (i - 1) * 91, 40)
 		notch(c.b)
+		local _, set = starBar(c.b, 13, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -29) })
+		set(have or 0, 0)
 		text(c.foot, Cfg.Units[o[1]].Name, 11, { Size = UDim2.fromScale(1, 1) })
 		text(c.b, `{o[2]}%`, 22, { Position = U2(0, 14), Size = UDim2.new(1, 0, 0, 24) })
 		if not have then
 			badge(c.b, "NEW", RED, 42).Position = UDim2.new(1, -16, 0, 2)
 		end
 	end
-	local tail = strip(right, { Position = U2(3, 212), Size = UDim2.new(1, -6, 0, 60) })
+	local tail = strip(right, { Position = U2(3, 222), Size = UDim2.new(1, -6, 0, 60) })
 	text(tail, "One you already have gives +1 star", 15, { Position = U2(0, 9), Size = UDim2.new(1, 0, 0, 20) })
 	text(tail, `Every star: +{math.round(Cfg.StarPower * 100)}% damage`, 13, { Position = U2(0, 31), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(255, 214, 120) })
 	local b
-	b = button(left, GOLD, U2(226, 52), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 204) }, function()
+	b = button(left, GOLD, U2(234, 80), { Name = "OPEN", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 198) }, function()
 		if not askChest() then
 			return
 		end
@@ -791,7 +805,9 @@ function openChest()
 			opening = false
 		end)
 	end, "go")
-	price(b, "Gold", 20, { Position = U2(0, 11) }, "OPEN").Text = tostring(Cfg.CrateCost)
+	text(b, "OPEN", 30, { Position = U2(0, 8) })
+	price(b, "Gold", 20, { Position = U2(0, 45) }).Text = tostring(Cfg.CrateCost)
+	shine(b)
 end
 local function openIt(): boolean
 	if opening then
@@ -817,14 +833,20 @@ local function nameUnder(e: any)
 	local color = Cfg.Rarity[def.Rarity].Color
 	local f = new("Frame", pop, { Name = "Won", AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = U2(640, 150), BackgroundTransparency = 1 })
 	current = f
-	strip(f, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = U2(640, 78), ZIndex = 0 })
-	local tag = badge(f, def.Rarity:upper(), color, 118)
-	tag.Position = UDim2.new(0.5, 0, 0, 8)
-	local name = text(f, def.Name, 36, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 40), Size = U2(420, 40) })
+	local floor = new("Frame", f, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 40), Size = U2(3000, 270), ZIndex = 0, BackgroundColor3 = color:Lerp(DEEP, 0.8), BorderSizePixel = 0 }) -- the picture gets dark towards the lower edge: words read on any floor
+	new("UIGradient", floor, { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.8), NumberSequenceKeypoint.new(0.45, 0.3), NumberSequenceKeypoint.new(0.7, 0.12), NumberSequenceKeypoint.new(1, 0.05) }) })
+	local word = if e.new then "NEW!" elseif e.full then `+{Cfg.CopyGold} GOLD` else "+1 STAR"
+	local wide = if e.new then 74 else 100
+	badge(f, def.Rarity:upper(), color, 118).Position = UDim2.new(0.5, -(wide + 8) / 2, 0, 8)
+	local news = badge(f, word, if e.new then rgb(40, 168, 70) else rgb(222, 146, 24), wide) -- what you got, before the name
+	news.Position = UDim2.new(0.5, (118 + 8) / 2, 0, 8)
+	local pop_ = new("UIScale", news, { Scale = 0 })
+	Tween:Create(pop_, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.14), { Scale = 1 }):Play()
+	local name = text(f, def.Name, 38, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 41), Size = U2(460, 42) })
 	local big = new("UIScale", name, { Scale = if Gui.ReducedMotionEnabled then 1 else 1.7 })
 	Tween:Create(big, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 1 }):Play()
 	if e.new or e.full then
-		text(f, if e.new then "NEW UNIT!" else `Already full: +{Cfg.CopyGold} gold`, 18, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = U2(420, 22), TextColor3 = if e.new then rgb(120, 245, 140) else rgb(255, 206, 70) })
+		text(f, if e.new then def.Line else "You have all 5 stars already", 17, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 63), Size = U2(420, 22), FontFace = BOLD, TextColor3 = color:Lerp(WHITE, 0.6) })
 	else
 		local _, set = starBar(f, 24, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 61) })
 		set(e.star - 1, 0)
@@ -891,6 +913,7 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 	end
 	-- your team stands on a ribbon, under it what you got and how it went
 	local f = window(580, 352)
+	f.Position = UDim2.fromScale(0.5, 0.548) -- the hats need the room above
 	local good = e.win or e.best
 	local mood = if good then rgb(236, 150, 24) elseif Cfg.Endless then rgb(112, 62, 196) else rgb(196, 44, 52)
 	local team = {}
@@ -900,7 +923,7 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		end
 	end
 	for i, k in team do
-		local p = icon(f, k, 116, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, (i - (#team + 1) / 2) * 86, 0, 80), ZIndex = 2, ImageColor3 = if good or Cfg.Endless then WHITE else rgb(120, 116, 140) })
+		local p = icon(f, k, if Art.Units[k].Rig then 126 else 112, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, (i - (#team + 1) / 2) * 86, 0, 80), ZIndex = 2, ImageColor3 = if good or Cfg.Endless then WHITE else rgb(120, 116, 140) })
 		Art.body(p, k)
 		local s = new("UIScale", p, { Scale = 0 })
 		Tween:Create(s, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.15 + 0.06 * i), { Scale = 1 }):Play()
@@ -908,10 +931,11 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 	for k = -1, 1, 2 do -- the two ends hang behind
 		local t = new("Frame", f, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, k * 236, 0, 84), Size = U2(84, 40), ZIndex = 1 })
 		plate(t, mood:Lerp(DEEP, 0.45))
+		t.BackgroundTransparency, t.Rim.Enabled = 0, false
 	end
 	local ribbon = new("Frame", f, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), Size = U2(452, 50), ZIndex = 3 })
 	plate(ribbon, mood, "go")
-	ribbon.Rim.Color = mood:Lerp(WHITE, 0.6)
+	ribbon.Rim.Color, ribbon.BackgroundTransparency = mood:Lerp(WHITE, 0.6), 0
 	text(ribbon, if e.best then "NEW BEST!" elseif Cfg.Endless then "GOOD RUN!" elseif e.win then "YOU WIN!" else "BASE LOST", 36, { Size = UDim2.fromScale(1, 1) })
 	if good then
 		shine(ribbon)
@@ -947,7 +971,7 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		if e.win then -- this win counts: the next star fills up
 			task.delay(0.7, set, have, miss / Cfg.DropSure, 0.5)
 		end
-		text(got, Cfg.nextStar(have, miss, Cfg.MissStep), 13, { Position = U2(4, 78), Size = UDim2.new(1, -8, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+		text(got, Cfg.nextStar(have, miss, Cfg.MissStep, him.Name), 13, { Position = U2(4, 78), Size = UDim2.new(1, -8, 0, 18), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
 	end
 	local goldRow = new("Frame", got, { BackgroundColor3 = DEEP, BackgroundTransparency = 0.3, BorderSizePixel = 0, Position = U2(if e.drop then 118 else 72, 106), Size = U2(if e.drop then 212 else 200, 36), ZIndex = 2 })
 	new("UICorner", goldRow, { CornerRadius = UDim.new(0, 5) })
@@ -960,7 +984,7 @@ function Hud.finish(e: any, again: boolean?) -- again = the same window once mor
 		end
 	end)
 	local long = math.floor(tookTime)
-	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", if Cfg.Endless then "ENDLESS" else Cfg.Title }, if Cfg.Endless then { "Best wave", tostring(math.max(e.wave, me:GetAttribute("B_" .. Cfg.Legend) or 0)) } else { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
+	for i, r in { { "Map", Cfg.Maps[Cfg.Map] and Cfg.Maps[Cfg.Map].Title or "" }, { "Gamemode", if Cfg.Endless then "ENDLESS" else Cfg.Title }, if Cfg.Endless then { if e.best then "Old best" else "Your best", if (e.was or 0) > 0 then `Wave {e.was}` else "None" } else { "Wave", `{e.wave}/{#Cfg.Waves}` }, { "Time", string.format("%d:%02d", long // 60, long % 60) } } do
 		local y = 10 + (i - 1) * 34
 		text(how, r[1], 12, { Position = U2(12, y), Size = U2(80, 26), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(196, 204, 230) })
 		text(how, r[2], 14, { Position = U2(74, y), Size = U2(136, 26), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if r[1] == "Gamemode" then Cfg.Modes[if Cfg.Endless then "ENDLESS" elseif Cfg.Hard then "HARD" else Cfg.Legends[Cfg.Legend].Mode]:Lerp(WHITE, if Cfg.Endless then 0.35 else 0) else WHITE })
@@ -1022,7 +1046,7 @@ end
 local function openGoals()
 	local W, day = 560, me:GetAttribute("GDay") or 0
 	local f = window(W, 316, "TODAY'S GOALS")
-	goals = { frame = f, day = day, rows = {}, shown = me:GetAttribute("Gold") or 0 }
+	goals = { frame = f, day = day, rows = {} }
 	for i, g in Goals.list(day) do
 		local y = 46 + (i - 1) * 78
 		local row = glass(f, 0, y, W, 70)
@@ -1049,8 +1073,7 @@ local function openGoals()
 		goals.rows[i] = q
 	end
 	goals.foot = text(f, "", 14, { Position = U2(4, 286), Size = U2(300, 24), TextXAlignment = Enum.TextXAlignment.Left, FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
-	goals.gold = price(f, "Gold", 20, { Position = U2(W - 164, 284), Size = U2(152, 26) })
-	goals.gold.TextColor3 = rgb(255, 206, 70)
+
 end
 local function drawGoals()
 	if goals.day ~= me:GetAttribute("GDay") then -- midnight
@@ -1065,16 +1088,13 @@ local function drawGoals()
 		if state ~= q.state then
 			if state == "got" and q.state == "ready" then
 				local y = 46 + (i - 1) * 78 + 35
-				fly(goals.frame, V2(476, y), V2(446, 297))
+				fly(goals.frame, V2(476, y), V2(436, 18))
 				Art.sound("upgrade", 0.5)
 			end
 			q.state, q.go.Visible, q.pay.Visible, q.got.Visible = state, state == "ready", state == "", state == "got"
 			paint(q.row, if state == "ready" then GOLD elseif state == "got" then GREEN else NAVY)
 		end
 	end
-	local gold = me:GetAttribute("Gold") or 0
-	goals.shown = if math.abs(gold - goals.shown) < 4 then gold else goals.shown + (gold - goals.shown) * 0.25
-	goals.gold.Text = tostring(math.floor(goals.shown + 0.5))
 	local left = math.max(0, math.ceil(((goals.day + 1) * 86400 - workspace:GetServerTimeNow()) / 60))
 	goals.foot.Text = if left >= 60 then `New goals in {left // 60} h {left % 60} min` else `New goals in {left} min`
 end
@@ -1087,9 +1107,9 @@ local function open(what: any): boolean
 	end)
 end
 local function side(y: number, color: Color3, picture: string, word: string, press: () -> ()): any
-	local b = button(home, color, U2(138, 48), { Name = word, Position = U2(14, y) }, press)
-	icon(b, picture, 58, { Position = U2(-6, -13) })
-	text(b, word, 19, { Position = U2(52, 0), Size = UDim2.new(1, -58, 1, 0) })
+	local b = button(home, color, U2(116, 48), { Name = word, Position = U2(14, y) }, press)
+	icon(b, picture, 54, { Position = U2(-9, -10) })
+	text(b, word, 17, { Position = U2(45, 0), Size = UDim2.new(1, -49, 1, 0) })
 	return b
 end
 local units = side(56, rgb(52, 150, 196), "Llanero", "UNITS", function()
@@ -1105,7 +1125,7 @@ ready.Position = UDim2.new(1, -4, 0, 2)
 -- a page of big cards: the picture fills the card, the words stand on a dark foot. Gives the cards
 local function page(name: string, list: { any }, w: number, h: number, stay: boolean?): ({ any }, any)
 	local gap, out = 14, {}
-	w = math.min(w, (660 - gap * (#list - 1)) / #list)
+	w = math.min(w, (724 - gap * (#list - 1)) / #list)
 	local wide = w * #list + gap * (#list - 1)
 	local f = window(math.max(wide, 440), h + 54, name, stay)
 	for i, q in list do
@@ -1117,7 +1137,7 @@ local function page(name: string, list: { any }, w: number, h: number, stay: boo
 				Art.sound("deny", 0.4)
 			end
 		end)
-		local foot = new("Frame", b, { BackgroundColor3 = DEEP, BorderSizePixel = 0, AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(1, -4, 0, 104), ZIndex = 3 })
+		local foot = new("Frame", b, { BackgroundColor3 = DEEP, BorderSizePixel = 0, AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(1, -4, 0, if q.two then 124 else 104), ZIndex = 3 })
 		new("UICorner", foot, { CornerRadius = UDim.new(0, 6) })
 		new("UIGradient", foot, { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.25), NumberSequenceKeypoint.new(1, 0.05) }) })
 		line(b)
@@ -1125,12 +1145,13 @@ local function page(name: string, list: { any }, w: number, h: number, stay: boo
 			local l = mark(b, "Lock")
 			l.Size, l.Position = U2(58, 58), UDim2.new(0.5, 0, 0.42, 0)
 		end
-		text(foot, q.title, 23, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -30), Size = UDim2.new(1, 0, 0, 26) })
+		local up = if q.two and q.open then 20 else 0 -- room for a second small line
+		text(foot, q.title, 23, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -31 - up), Size = UDim2.new(1, 0, 0, 26) })
 		if q.open then
 			q.foot = foot
 		end
 		if q.line or not q.open then
-			text(foot, if q.open then q.line else `Beat {Cfg.Units[q.need].Name} first`, 14, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -10), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = if q.open then rgb(214, 220, 240) else rgb(255, 206, 110) })
+			text(foot, if q.open then q.line else `Beat {Cfg.Units[q.need].Name} first`, 14, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 8, 1, -10 - up), Size = UDim2.new(1, -16, 0, 18), FontFace = BOLD, TextColor3 = if q.open then rgb(214, 220, 240) else rgb(255, 206, 110) })
 		end
 		task.delay(0.03 + 0.05 * i, function() -- one after the other, each grows out of its corner
 			b.Visible, b.Squish.Scale = true, 0.8
@@ -1145,17 +1166,22 @@ local function pickMap()
 	local list = {}
 	for _, name in Cfg.MapOrder do
 		local m = Cfg.Maps[name]
-		table.insert(list, { name = name, title = m.Title, line = m.Line, color = rgb(120, 132, 176), open = open(m), need = m.Need, press = function()
+		table.insert(list, { name = name, title = m.Title, line = m.Why, color = rgb(120, 132, 176), open = open(m), need = m.Need, press = function()
 			closeWindow()
 			Act:FireServer("Go", name)
 		end })
 	end
-	for i, b in page("PICK A MAP", list, 262, 232) do
+	for i, b in page("PICK A MAP", list, 290, 250) do
 		local m = Cfg.Maps[list[i].name]
 		local pic = new("ImageLabel", b, { BackgroundTransparency = 1, Image = Art.Maps[list[i].name], ScaleType = Enum.ScaleType.Crop, Position = U2(2, 2), Size = UDim2.new(1, -4, 1, -4), ImageColor3 = if list[i].open then WHITE else rgb(58, 54, 84), ZIndex = 2 })
 		new("UICorner", pic, { CornerRadius = UDim.new(0, 6) })
+		if list[i].open then
+			local tag = badge(b, m.Tag, (if m.Tag == "HARDER" then Cfg.Modes.HARD else Cfg.Modes.EASY):Lerp(INK, 0.12), 92)
+			tag.Position, tag.Size, tag.TextLabel.TextSize = U2(56, 20), U2(92, 25), 15
+		end
 		if m.Pay > 1 then
-			badge(b, `+{math.round(m.Pay * 100 - 100)}% GOLD`, rgb(230, 150, 30), 108).Position = UDim2.new(1, -52, 0, 4)
+			local more = badge(b, `+{math.round(m.Pay * 100 - 100)}% GOLD`, rgb(230, 150, 30), 116)
+			more.Position, more.Size, more.TextLabel.TextSize = UDim2.new(1, -68, 0, 20), U2(116, 25), 15
 		end
 	end
 end
@@ -1168,11 +1194,12 @@ local function pickMode()
 		local name, hard, endless = Cfg.mode(m)
 		local l = Cfg.Legends[name]
 		local mode = if endless then "ENDLESS" elseif hard then "HARD" else l.Mode
-		table.insert(list, { name = m, legend = name, mode = mode, hard = hard, endless = endless, title = l.Title, color = Cfg.Modes[mode], open = table.find(offered, m) ~= nil, need = if hard or endless then name else l.Need or name, press = function()
+		local title, small = Cfg.modeWords(m)
+		table.insert(list, { name = m, legend = name, mode = mode, hard = hard, endless = endless, title = title, line = small, two = true, color = Cfg.Modes[mode], open = table.find(offered, m) ~= nil, need = if hard or endless then name else l.Need or name, press = function()
 			Act:FireServer("Vote", m)
 		end })
 	end
-	local cards_, f = page("CHOOSE A GAMEMODE", list, 212, 252, true)
+	local cards_, f = page("CHOOSE A GAMEMODE", list, 212, 282, true)
 	modes = { list = {}, frame = f, time = text(f, "", 17, { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -4, 0, 1), Size = U2(140, 34), TextXAlignment = Enum.TextXAlignment.Right }) }
 	for i, b in cards_ do
 		local q, l = list[i], Cfg.Legends[list[i].legend]
@@ -1189,7 +1216,7 @@ local function pickMode()
 		end)
 		local mode = badge(b, q.mode, q.color:Lerp(INK, 0.12), 84)
 		mode.Position, mode.Size = UDim2.new(0, 50, 0, 18), U2(84, 25)
-		mode.TextLabel.TextSize = 15
+		mode.TextLabel.TextSize, mode.Visible = 15, q.mode ~= q.title -- HARD and ENDLESS say it already
 		if q.open and q.endless then
 			local best = me:GetAttribute("B_" .. q.legend) or 0
 			text(q.foot, if best > 0 then `Best wave: {best}` else "How far can you get?", 14, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -10), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(224, 200, 255) })
@@ -1197,9 +1224,9 @@ local function pickMode()
 				badge(b, "NEW", RED, 50).Position = UDim2.new(1, -22, 0, 6)
 			end
 		elseif q.open then
-			local waves, gold = #l.Waves, 0
-			gold = math.floor((Cfg.WaveGold * waves + (if q.hard then l.HardSide.WinGold else l.WinGold)) * Cfg.Pay / 5 + 0.5) * 5
-			price(q.foot, "Gold", 15, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -8) }, `{waves} waves   Win`).Text = tostring(gold)
+			local waves = #l.Waves
+			local gold = math.floor((Cfg.WaveGold * waves + (if q.hard then l.HardSide.WinGold else l.WinGold)) * Cfg.Pay / 5 + 0.5) * 5
+			price(q.foot, "Gold", 15, { AnchorPoint = V2(0, 1), Position = UDim2.new(0, 0, 1, -8) }, "Win").Text = tostring(gold)
 			if (me:GetAttribute((if q.hard then "H_" else "W_") .. q.legend) or 0) == 0 then
 				badge(b, "NEW", RED, 50).Position = UDim2.new(1, -22, 0, 6)
 			end
@@ -1269,7 +1296,7 @@ local function drawHome()
 	local have, miss = starsOf(goal)
 	setStars(have, miss / Cfg.DropSure)
 	Art.icon(nextIcon, goal)
-	starLine.Text = if have == 0 and miss == 0 and (me:GetAttribute("W_" .. goal) or 0) == 0 then `Beat {Cfg.Units[goal].Name}!` else Cfg.nextStar(have, miss)
+	starLine.Text = if have == 0 and miss == 0 and (me:GetAttribute("W_" .. goal) or 0) == 0 then `Beat {Cfg.Units[goal].Name}!` else Cfg.nextStar(have, miss, 1, Cfg.Units[goal].Name)
 	local on = me:GetAttribute("Gate") or ""
 	gate.Visible, play.Visible = on ~= "", on == ""
 	if on ~= "" then
@@ -1468,6 +1495,14 @@ function Hud.step(dt: number)
 	if goals and goals.frame == current then
 		drawGoals()
 	end
+	if purse then
+		local gold = me:GetAttribute("Gold") or 0
+		purse.shown = if math.abs(gold - purse.shown) < 4 then gold else purse.shown + (gold - purse.shown) * 0.25
+		purse.label.Text = comma(math.floor(purse.shown + 0.5))
+	end
+	if Gui.TouchControlsEnabled == windowOpen and not Boss.Playing then -- no stick and no jump button in front of a page
+		Gui.TouchControlsEnabled = not windowOpen
+	end
 	local lobby, playing = p == "Ready", p ~= "Ready" and p ~= "Vote" and p ~= "Result"
 	home.Visible, top.Visible, speedBtn.Visible, leaveBtn.Visible = lobby and not windowOpen, playing, playing, playing or p == "Result" and not ended and not windowOpen and not trip.Enabled
 	local loaded = me:GetAttribute("Gold") ~= nil
@@ -1481,9 +1516,9 @@ function Hud.step(dt: number)
 	if home.Visible and loaded then
 		drawHome()
 	end
-	musicBtn.Visible, musicBtn.Position = loaded and (full or not lobby), UDim2.new(1, if playing then -84 else -12, 0, 8)
+	musicBtn.Visible, musicBtn.Position = loaded and (full or not lobby) and not Reveal.On, UDim2.new(1, if playing then -84 else -12, 0, 8)
 	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")
-	toastBox.Position = UDim2.new(0.5, 0, 1, if windowOpen then -14 elseif lobby then -186 else -170)
+	toastBox.Position = if playing and bossBack.Visible and not windowOpen then UDim2.new(0.5, 0, 0, 118) else UDim2.new(0.5, 0, 1, if windowOpen then -14 elseif lobby then -186 else -170) -- his tricks are told under his bar
 	local aiming = placing ~= nil and touch() -- on a phone the two buttons take the place of the cards
 	coins.Visible, tray.Visible = playing and not aiming, (playing or lobby and full) and not windowOpen and not aiming
 	hint.Position = UDim2.new(0.5, 0, 1, if aiming then -80 else -144)
@@ -1497,7 +1532,7 @@ function Hud.step(dt: number)
 	coinText.Text = tostring(math.floor(shownCoins + 0.5))
 	for _, q in cards do
 		local can = lobby or c >= Cfg.Units[q.kind].Cost
-		q.pic.ImageColor3 = if can then WHITE else rgb(120, 116, 140)
+		q.pic.ImageColor3 = if can then WHITE else rgb(184, 180, 200)
 		if can ~= q.can then
 			q.can = can
 			paint(q.b, if can then Cfg.Rarity[Cfg.Units[q.kind].Rarity].Color else GREY)

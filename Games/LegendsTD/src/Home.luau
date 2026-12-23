@@ -99,7 +99,7 @@ for _, m in { "Team", "Chest", unpack(Cfg.MapOrder) } do
 	local at = Instance.new("Attachment")
 	at.Name, at.Parent = "Sign_" .. m, workspace.Terrain
 	local g = Instance.new("BillboardGui")
-	g.Name, g.Size, g.LightInfluence, g.MaxDistance, g.Enabled, g.Adornee = "Sign", UDim2.fromScale(11, 3.4), 0, 120, false, at
+	g.Name, g.Size, g.LightInfluence, g.MaxDistance, g.Enabled, g.Adornee = "Sign", if m == "Team" or m == "Chest" then UDim2.fromScale(11, 3.4) else UDim2.fromScale(18, 5.4), 0, 120, false, at
 	local lines = {}
 	for i, q in { { 0.5, Enum.FontWeight.Heavy, rgb(255, 255, 255) }, { 0.36, Enum.FontWeight.Bold, rgb(255, 214, 120) } } do
 		local l = Instance.new("TextLabel")
@@ -130,7 +130,7 @@ local function pads()
 		local open = Cfg.open(map, function(k)
 			return me:GetAttribute(k)
 		end)
-		q.at.WorldPosition, q.g.Enabled = Cfg.Lobby.Gates[m] + V3(0, 8.4, 0), here and gate ~= m and not Reveal.On
+		q.at.WorldPosition, q.g.Enabled = Cfg.Lobby.Gates[m] + V3(0, 8.8, 0), here and gate ~= m and not Reveal.On
 		q.big.Text = if open then `{n}/{Cfg.PadMax} {if n > 0 then `GO IN {left}` else "PLAYERS"}` else "LOCKED"
 		q.small.Text = if open then map.Line else `Beat {Cfg.Units[map.Need].Name} first`
 		q.big.TextColor3 = if n > 0 then rgb(130, 255, 140) elseif open then rgb(255, 255, 255) else rgb(255, 130, 120)

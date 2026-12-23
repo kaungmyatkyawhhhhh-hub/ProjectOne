@@ -332,16 +332,16 @@ local function credit(p: Player) -- what he did in this match since the last tim
 		end
 	end
 end
-local function cash(p: Player): (number, boolean) -- Endless: the waves you beat are yours, however it ends. Gives the gold, and if this is your best
+local function cash(p: Player): (number, boolean, number) -- Endless: the waves you beat are yours, however it ends. Gives the gold, if this is your best, and the best before
 	local s = sim and sim.players[p.UserId]
 	if not Cfg.Endless or not s or s.cashed or sim.wave == 0 or not get(p, "Gold") then
-		return 0, false
+		return 0, false, 0
 	end
 	s.cashed = true
 	local gold, best = Cfg.gold(false, sim.wave), get(p, "B_" .. Cfg.Legend) or 0
 	set(p, "Gold", get(p, "Gold") + gold)
 	set(p, "B_" .. Cfg.Legend, math.max(best, sim.wave))
-	return gold, sim.wave > best
+	return gold, sim.wave > best, best
 end
 local function reward()
 	for _, p in Players:GetPlayers() do
@@ -349,7 +349,7 @@ local function reward()
 			local win = sim.result == "Win"
 			credit(p)
 			did(p, "Win", if win then 1 else 0)
-			local gold, best = cash(p)
+			local gold, best, was = cash(p)
 			if not Cfg.Endless then
 				gold = Cfg.gold(win, sim.wave)
 				set(p, "Gold", get(p, "Gold") + gold)
@@ -374,7 +374,7 @@ local function reward()
 					end
 				end
 			end
-			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, best = best, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
+			Fx:FireClient(p, { { t = "end", kind = Cfg.Legend, win = win, gold = gold, best = best, was = was, wave = sim.wave, drop = drop, new = new, star = star, full = full, opens = opens } })
 		end
 	end
 end

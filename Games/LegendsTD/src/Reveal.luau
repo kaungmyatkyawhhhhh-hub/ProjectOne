@@ -30,6 +30,13 @@ dim.Name, dim.Enabled, dim.Parent = "LTD_ChestDim", false, game:GetService("Ligh
 local face = Instance.new("Attachment") -- a soft light on his front, the hall lights him from behind
 local lamp = Instance.new("PointLight")
 lamp.Range, lamp.Color, lamp.Shadows, lamp.Enabled, lamp.Parent, face.Parent = 13, Color3.fromRGB(255, 240, 214), false, false, face, workspace.Terrain
+local halo = Instance.new("BillboardGui") -- a soft light in his colour behind him
+halo.Size, halo.LightInfluence, halo.Brightness, halo.Enabled = UDim2.fromScale(17, 17), 0, 1.4, false
+local disc = Instance.new("ImageLabel")
+disc.Size, disc.BackgroundTransparency, disc.Image, disc.ImageTransparency, disc.Parent = UDim2.fromScale(1, 1), 1, FX.Pic.glow, 1, halo
+local behind = Instance.new("Attachment")
+behind.Parent = workspace.Terrain
+halo.Adornee, halo.Parent = behind, root
 local s = nil :: any -- the scene that is running
 
 local function ease(x: number): number
@@ -65,7 +72,7 @@ function Reveal.stop()
 		return
 	end
 	dropUnit()
-	fill.CFrame, shaft.Width0, shaft.Width1, lamp.Enabled = FAR, 0.02, 0.02, false
+	fill.CFrame, shaft.Width0, shaft.Width1, lamp.Enabled, halo.Enabled = FAR, 0.02, 0.02, false, false
 	hidden(false)
 	dim.Enabled = false
 	s.over = 0
@@ -84,7 +91,7 @@ function Reveal.play(e: any, done: () -> ())
 	s = { t = 0, rate = 1, steps = steps, n = 0, color = steps[#steps], done = done, from = cam.CFrame, back = if was then was.back else cam.CFrame - mid(), glide = if was then 0.2 else 0.45, view = 0 }
 	s.open = s.glide + #steps * Cfg.Jolt + 0.12
 	local def = Art.Units[e.kind]
-	s.unit = World.body(e.kind, def, math.min(def.Size * 1.3, 6 / def.High))
+	s.unit = World.body(e.kind, def, math.min(def.Size * 1.6, 7.4 / def.High))
 	s.great = #steps
 	World.pose(s.unit, FAR, {})
 	Reveal.On, cam.CameraType = true, Enum.CameraType.Scriptable
@@ -105,6 +112,9 @@ local function burst(at: CFrame)
 	FX.emit("star", top, c, 1, 1.6 + n * 0.35)
 	FX.emit("spark", top, c, 8 + n * 5, 1.3)
 	FX.emit("rise", top, c, 5 + n * 4, 1.5)
+	for i, q in { c, c:Lerp(WHITE, 0.55), Color3.fromRGB(255, 214, 90) } do -- paper in his colour, white and gold
+		FX.emit("paper", top + V3(0, 0.4 * i, 0), q, 3 + 2 * n, 1)
+	end
 	FX.emit("smoke", at * V3(0, 1, -2), c:Lerp(WHITE, 0.6), 6, 1.5)
 	FX.light(top + V3(0, 1, 0), c, 18, 2.2, 0.7)
 	for i = 1, math.max(1, n - 2) do
@@ -144,7 +154,7 @@ function Reveal.step(dt: number)
 	local eye = at * CFrame.lookAt(V3(2.6, 4.4, -near), V3(0, 1.5, 0))
 	if after > 0 then
 		local x = if still then 1 else 1 - exp(-after * 7)
-		eye = eye:Lerp(at * CFrame.lookAt(V3(2.2, 3.9, -13.4), V3(0, -0.5, -1.6)), x)
+		eye = eye:Lerp(at * CFrame.lookAt(V3(1.9, 4.1, -13.2), V3(0, -0.35, -1.6)), x)
 		if not still then
 			local k = 0.16 * s.great / 5 * exp(-after * 8)
 			eye *= CF(sin(after * 61) * k, sin(after * 73) * k, 0)
@@ -195,6 +205,12 @@ function Reveal.step(dt: number)
 			s.view = 0
 			FX.emit("rise", at * V3((math.random() - 0.5) * 3.4, 2.8, 0), color, 1, 1.2)
 		end
+	end
+	halo.Enabled = after > 0
+	if after > 0 then
+		local x = math.min(1, after / 0.35)
+		behind.WorldPosition = at * V3(-0.3, 2.6, LAND * x + 1.6)
+		disc.ImageColor3, disc.ImageTransparency = color:Lerp(WHITE, 0.12), 1 - x * (0.5 + 0.1 * s.great) * (0.9 + 0.1 * sin(after * 2.2))
 	end
 	-- your unit
 	if after > 0 and s.unit then

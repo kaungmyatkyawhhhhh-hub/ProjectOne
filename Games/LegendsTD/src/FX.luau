@@ -23,6 +23,7 @@ local Kinds = {
 	rise = { Pic = "star", Life = { 0.45, 0.95 }, Size = { { 0, 0 }, { 0.2, 0.8 }, { 1, 0 } }, Speed = { 4, 11 }, Spread = 35, Drag = 2, Shine = 1, Hot = true },
 	drop = { Pic = "glow", Life = { 0.35, 0.6 }, Size = { { 0, 0.85 }, { 1, 0.3 } }, Speed = { 8, 15 }, Spread = 60, Fall = -46, Shine = 0.35 },
 	chip = { Pic = "chip", Life = { 0.45, 0.75 }, Size = { { 0, 0.85 }, { 0.8, 0.7 }, { 1, 0 } }, Speed = { 9, 18 }, Spread = 60, Fall = -48, Spin = 420, Grid = true },
+	paper = { Pic = "chip", Life = { 0.9, 1.5 }, Size = { { 0, 0.5 }, { 0.8, 0.5 }, { 1, 0 } }, Speed = { 12, 24 }, Spread = 55, Drag = 3, Fall = -16, Spin = 420, Grid = true, Shine = 0.35 },
 	note = { Pic = "note", Life = { 0.45, 0.65 }, Size = { { 0, 0.3 }, { 0.2, 1.5 }, { 0.8, 1.2 }, { 1, 0 } }, Speed = { 8, 14 }, Spread = 75, Drag = 2.5, Rise = 2, Shine = 0.5, Turn = 18 },
 	feather = { Pic = "feather", Life = { 0.7, 1.1 }, Size = { { 0, 1.1 }, { 0.8, 1 }, { 1, 0 } }, Speed = { 7, 13 }, Spread = 80, Drag = 4, Fall = -5, Spin = 130, Turn = 180 },
 	snow = { Pic = "snow", Life = { 0.5, 0.95 }, Size = { { 0, 0.4 }, { 0.2, 1 }, { 1, 0 } }, Speed = { 8, 18 }, Spread = 75, Drag = 4, Fall = -9, Spin = 120, Shine = 0.7 },
@@ -259,13 +260,16 @@ function FX.coins(pos: Vector3, n: number)
 	end
 	old.age, old.sum, old.pos, old.txt.Text = 0, n, pos, "+" .. n
 end
--- the boss flashes when something heavy hits him
+-- a line round the boss, so you never lose him in the fight. Something heavy lights him up for a moment, but he stays readable
 local flash = Instance.new("Highlight")
-flash.Enabled, flash.OutlineTransparency, flash.FillColor, flash.DepthMode, flash.Parent = false, 1, WHITE, Enum.HighlightDepthMode.Occluded, home
-local flashAt = 9
+flash.Enabled, flash.OutlineTransparency, flash.OutlineColor, flash.FillTransparency, flash.FillColor, flash.DepthMode, flash.Parent = false, 1, Color3.fromRGB(196, 130, 255), 1, Color3.fromRGB(240, 222, 255), Enum.HighlightDepthMode.Occluded, home
+local flashAt, struck, lined = 9, nil :: any, nil :: any
+function FX.outline(m: Instance?)
+	lined = m
+end
 function FX.flash(m: Instance)
-	if flashAt > 0.28 then
-		flashAt, flash.Adornee, flash.Enabled = 0, m, true
+	if flashAt > 0.45 then
+		flashAt, struck = 0, m
 	end
 end
 local mean = 1 / 60
@@ -281,15 +285,14 @@ function FX.step(dt: number)
 			jobs[#jobs] = nil
 		end
 	end
-	if flash.Enabled then
-		flashAt += dt
-		flash.FillTransparency = 0.35 + 0.65 * math.min(1, flashAt / 0.13)
-		if flashAt > 0.13 then
-			flash.Enabled, flash.Adornee = false, nil
-		end
-	else
-		flashAt += dt
+	flashAt += dt
+	local hot = flashAt < 0.13
+	local on = if hot then struck else lined
+	flash.FillTransparency = if hot then 0.62 + 0.38 * flashAt / 0.13 else 1
+	if flash.Adornee ~= on then
+		flash.Adornee, flash.Enabled = on, on ~= nil
 	end
+	flash.OutlineTransparency = if lined then 0.1 else 1
 	for _, q in pops do
 		if q.age < 0.85 or q.row.Visible then
 			q.age += dt

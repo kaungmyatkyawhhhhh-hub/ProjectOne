@@ -116,15 +116,15 @@ local function enemy(kind: string): any
 				e.feet[i].CastShadow = false
 			end
 			local g = Instance.new("BillboardGui")
-			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3 else 1.9, 0.28), V3(0, def.High * def.Size - def.Size * (if def.Heavy then 1.9 else 1.35), 0), 0, 90, false
+			g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.MaxDistance, g.Enabled = UDim2.fromScale(if def.Heavy then 3.3 else 2.2, if def.Heavy then 0.62 else 0.52), V3(0, def.High * def.Size - def.Size * (if def.Heavy then 1.9 else 1.35), 0), 0, 90, false
 			local back = Instance.new("Frame")
 			back.Size, back.BackgroundColor3, back.BorderSizePixel = UDim2.fromScale(1, 1), rgb(12, 11, 20), 0
 			local round = Instance.new("UICorner")
 			round.CornerRadius, round.Parent = UDim.new(0.3, 0), back
 			local fill = Instance.new("Frame")
-			fill.Position, fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Name = UDim2.fromScale(0.03, 0.18), UDim2.fromScale(0.94, 0.64), rgb(255, 74, 74), 0, "Fill"
+			fill.Position, fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Name = UDim2.fromScale(0.035, 0.18), UDim2.fromScale(0.93, 0.64), rgb(104, 226, 96), 0, "Fill"
 			local lit, soft = Instance.new("UIGradient"), Instance.new("UICorner") -- lit at the top like every bar on the screen
-			lit.Rotation, lit.Color, lit.Parent = 90, ColorSequence.new(rgb(255, 255, 255), rgb(196, 150, 150)), fill
+			lit.Rotation, lit.Color, lit.Parent = 90, ColorSequence.new(rgb(255, 255, 255), rgb(176, 172, 186)), fill
 			soft.CornerRadius, soft.Parent = UDim.new(0.3, 0), fill
 			fill.Parent, back.Parent, g.Parent = back, g, e.b.parts[1].p
 			e.bar, e.fill = g, fill
@@ -450,13 +450,16 @@ function stepEnemy(e: any, dt: number, now: number)
 	end
 	if show and math.abs(e.hpShown - e.hp) > 0.003 then
 		e.hpShown += (e.hp - e.hpShown) * math.min(1, dt * 14)
-		e.fill.Size = UDim2.fromScale(0.94 * e.hpShown, 0.64)
+		e.fill.Size = UDim2.fromScale(0.93 * e.hpShown, 0.64)
+		e.fill.BackgroundColor3 = if e.hpShown > 0.6 then rgb(104, 226, 96) elseif e.hpShown > 0.3 then rgb(255, 200, 60) else rgb(255, 74, 74)
 	end
 end
 
 -- UNITS
+local LARGE = 1.17 -- on the map they stand a little bigger than their models: you look down from far
 local function build(kind: string): any
-	local def = Art.Units[kind]
+	local def = table.clone(Art.Units[kind])
+	def.Size *= if def.Rig then 1 else LARGE
 	local u = { kind = kind, def = def, shot = 9, aim = 0, yaw = nil, born = 0, stun = 0, phase = math.random() * 6 }
 	if def.Rig then
 		u.rig = Rigs[def.Rig].make(def.Size)
@@ -531,7 +534,8 @@ local function poseUnit(u: any, at: CFrame, dt: number)
 	pose(u.b, at, t)
 	tint(u.b, if u.stun > 0 then rgb(150, 150, 200) else WHITE)
 end
-local GROW = { 1, 1.07, 1.14, 1.24 }
+local GROW = { 1, 1.08, 1.17, 1.28 }
+local BOSS_HIT = 0.55 -- what a hit shows on the boss: small, or he drowns in light
 -- a lamp steps aside while a unit stands on its spot
 local lamps, hidden = {}, {} :: { BasePart }
 function World.legend() -- another map came in
@@ -577,7 +581,7 @@ local function sync(c: Instance)
 			drop(old)
 		end
 		local def = table.clone(Art.Units[kind])
-		def.Size *= GROW[level]
+		def.Size *= GROW[level] * (if def.Rig then 1 else LARGE)
 		u = { kind = kind, def = def, shot = 9, stun = if old then old.stun else 0, born = 0, phase = if old then old.phase else math.random() * 6, yaw = if old then old.yaw else math.pi, hat = if old then old.hat else nil }
 		if def.Rig then
 			u.rig = Rigs[def.Rig].make(def.Size)
@@ -652,13 +656,18 @@ function World.shoot(uid: number, eid: number)
 	u.shot, u.count, u.busy = 0, (u.count or 0) + 1, true
 	local big, tone, reach = ({ 1, 1.12, 1.28, 1.5 })[u.level], def.Tone, Cfg.Units[u.kind].Range[u.level]
 	local up = V3(0, e.tall, 0)
+	local hit = if e.rig then big * BOSS_HIT else big
 	local function land(q: any, g: Vector3, size: number, light: boolean?) -- what every hit shows, on top of the unit's own
 		q.hit = 0
+		if q.rig then
+			if size > 1.2 then
+				FX.flash(q.rig.model)
+			end
+			size *= BOSS_HIT
+		end
 		FX.emit("glow", g, tone, 1, (if light then 0.42 else 0.7) * size)
 		FX.emit("spark", g, tone, if light then 3 else 6, size)
-		if q.rig and size > 1.2 then
-			FX.flash(q.rig.model)
-		end
+
 	end
 	local function everyone(f: (any, Vector3, number) -> ()) -- the nearest few in reach, one after the other as the wave arrives
 		local n = 0
@@ -705,19 +714,19 @@ function World.shoot(uid: number, eid: number)
 				local floor = V3(g.X, 0.12, g.Z)
 				land(e, g, if heavy then 1.3 * big else big)
 				if u.kind == "Llanero" then
-					FX.emit("star", g, tone, 1, 0.7 * big)
+					FX.emit("star", g, tone, 1, 0.7 * hit)
 					FX.emit("chip", g, rgb(168, 158, 170), 3, 0.7)
 				elseif u.kind == "Abuela" then
-					FX.emit("star", g, tone, 1, 1.35 * big)
+					FX.emit("star", g, tone, 1, 1.35 * hit)
 					FX.emit("splat", g, tone, 1, 0.6 * big)
 					FX.shake(0.05)
 				elseif u.kind == "Capybara" then
-					FX.emit("splat", g, tone, 1, 1.1 * big)
+					FX.emit("splat", g, tone, 1, 1.1 * hit)
 					FX.emit("drop", g, tone, 9, big)
 					FX.ground("splat", floor, 1, 3.4 * big, 0.14, tone, 0.12, 1.3)
 					ring(floor, 0.6, Cfg.Units[u.kind].Splash, 0.32, tone, 0.2)
 				elseif heavy then -- the pestle comes down: ground breaks, snow flies
-					FX.emit("star", g, tone, 1, 1.3 * big)
+					FX.emit("star", g, tone, 1, 1.3 * hit)
 					FX.emit("smoke", floor, rgb(206, 226, 255), 3, big)
 					FX.emit("snow", floor + V3(0, 0.6, 0), WHITE, 7, big)
 					FX.emit("chip", floor + V3(0, 0.4, 0), rgb(120, 92, 86), 6, 1.1)
@@ -746,7 +755,7 @@ function World.shoot(uid: number, eid: number)
 			FX.bolt(beak, g, tone, 1.3 * big)
 			FX.ground("sound", V3(g.X, 0.2, g.Z), 0.4, 1.5 * big, 0.24, tone, 0)
 			land(q, g, 0.9 * big, true)
-			FX.emit("star", g, tone, 1, 0.4 * big)
+			FX.emit("star", g, tone, 1, 0.4 * big * (if q.rig then BOSS_HIT else 1))
 		end)
 	elseif u.kind == "Silbon" then -- the whistle: notes and wind roll out, everyone in it is shaken
 		local mouth = at + V3(0, high * 0.82, 0)
@@ -758,7 +767,7 @@ function World.shoot(uid: number, eid: number)
 		everyone(function(q, g)
 			FX.bolt(mouth, g, tone, 1.6 * big)
 			FX.ground("sound", V3(g.X, 0.2, g.Z), 0.4, 1.6 * big, 0.24, tone, 0)
-			FX.emit("star", g, tone, 1, 0.6 * big)
+			FX.emit("star", g, tone, 1, 0.6 * big * (if q.rig then BOSS_HIT else 1))
 			land(q, g, big, true)
 			FX.emit("note", g, WHITE, 1, 0.55)
 		end)
@@ -1010,9 +1019,12 @@ end
 function World.step(dt: number)
 	local now = os.clock()
 	FX.step(dt)
+	local boss = nil
 	for _, e in World.enemies do
 		stepEnemy(e, dt, now)
+		boss = if e.rig then e.rig.model else boss
 	end
+	FX.outline(if Boss.Playing then nil else boss)
 	local scene = Boss.Playing -- the entrance is filmed on the map: units would stand in the picture
 	local function away(p: BasePart)
 		put(p, FAR)

@@ -106,7 +106,7 @@ end
 C.LegendOrder = { "Silbon", "Yaga" }
 C.Legends = {
 	Silbon = {
-		Title = "EL SILBÓN", Mode = "EASY", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him first", Away = "You beat El Silbón! He won't join you yet.", Him = "him",
+		Title = "EL SILBÓN", Mode = "EASY", Sub = "The Whistler of the Plains", Home = "Beat him. Then he is yours.", Won = "Now he is yours!", Own = "Beat him to unlock", Away = "You beat El Silbón! He won't join you yet.", Him = "him",
 		Map = "Plains", -- where he comes from: his scenes are written on this road
 		KindOrder = { "Sack", "Hat", "Big", "Boss" },
 		Enemies = {
@@ -137,7 +137,7 @@ C.Legends = {
 		},
 	},
 	Yaga = {
-		Title = "BABA YAGA", Mode = "NORMAL", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her first", Away = "You beat Baba Yaga! She won't join you yet.", Him = "her", Need = "Silbon",
+		Title = "BABA YAGA", Mode = "NORMAL", Sub = "The Witch of the Walking Hut", Home = "Beat her. Then her hut is yours.", Won = "Now her hut is yours!", Own = "Beat her to unlock", Away = "You beat Baba Yaga! She won't join you yet.", Him = "her", Need = "Silbon",
 		Map = "Forest",
 		KindOrder = { "Broom", "Goose", "Mortar", "Boss" },
 		Enemies = {
@@ -193,7 +193,7 @@ end
 C.MapOrder = { "Plains", "Forest" }
 C.Maps = {
 	Plains = {
-		Title = "THE PLAINS", Line = "Short road", Pay = 1.25,
+		Title = "THE PLAINS", Line = "Short road", Tag = "HARDER", Why = "Short road, less time to shoot", Pay = 1.25,
 		Path = { V3(-104, 0, 22), V3(-55, 0, 22), V3(-55, 0, -34), V3(-4, 0, -34), V3(-4, 0, 26), V3(46, 0, 26), V3(46, 0, -18), V3(82, 0, -18) },
 		Spawn = V3(-30, 0, 4), Blocks = { { 94, -18, 17 } }, Stage = CFrame.lookAt(V3(-81.4, -1.2, 22), V3(0, -1.2, 22)),
 		Look = {
@@ -209,7 +209,7 @@ C.Maps = {
 		},
 	},
 	Forest = {
-		Title = "SNOW FOREST", Line = "Long road", Pay = 1, Need = "Silbon",
+		Title = "SNOW FOREST", Line = "Long road", Tag = "EASIER", Why = "Long road, more time to shoot", Pay = 1, Need = "Silbon",
 		Path = { V3(104, 0, -40), V3(-60, 0, -40), V3(-60, 0, 34), V3(50, 0, 34), V3(50, 0, -4), V3(-20, 0, -4) },
 		Spawn = V3(16, 0, 14), Blocks = { { -32, -4, 14 } }, Stage = CFrame.lookAt(V3(82, -1.2, -40), V3(0, -1.2, -40)),
 		Look = {
@@ -300,13 +300,24 @@ for _, l in C.Legends do
 	end
 end
 C.Lobby.Path = C.Maps.Plains.Path -- nobody walks it, but every place has a road
+-- the words on a gamemode card: a title of its own and one small line
+function C.modeWords(m: string): (string, string)
+	local name, hard, endless = C.mode(m)
+	local l = C.Legends[name]
+	if endless then
+		return "ENDLESS", "The waves never stop"
+	elseif hard then
+		return "HARD", `{C.Units[name].Name}, {#l.Waves} waves`
+	end
+	return l.Title, `{#l.Waves} waves`
+end
 -- what the star bar says. miss = wins without a copy since the last one
-function C.nextStar(stars: number, miss: number, step: number?): string
+function C.nextStar(stars: number, miss: number, step: number?, name: string?): string
 	if stars >= C.MaxStars then
 		return `All {C.MaxStars} stars! A copy is now {C.CopyGold} gold.`
 	end
 	local left = math.max(1, math.ceil((C.DropSure - miss) / (step or 1)))
-	return `{if stars == 0 then "Yours" else "Next star"} for sure {if left == 1 then "with your next win!" else `in {left} wins.`}`
+	return `Win {left} more: {if stars == 0 then `{name or "the legend"} is yours` elseif name then `{name} +1 star` else "+1 star"}!`
 end
 -- may you pick this legend or this map? get = the player's attributes by name
 function C.open(what: any, get: (string) -> any): boolean
@@ -339,7 +350,7 @@ function C.statueLine(name: string, get: (string) -> any): string
 	if not C.open(l, get) then
 		return `Beat {C.Units[l.Need].Name} first`
 	end
-	return if (get("W_" .. name) or 0) == 0 then l.Own else C.nextStar(0, get("M_" .. name) or 0)
+	return if (get("W_" .. name) or 0) == 0 then l.Own else C.nextStar(0, get("M_" .. name) or 0, 1, C.Units[name].Name)
 end
 function C.hardOpen(name: string, get: (string) -> any): boolean
 	return C.Legends[name].HardSide ~= nil and (get("W_" .. name) or 0) > 0
