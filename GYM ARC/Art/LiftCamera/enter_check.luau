@@ -11,15 +11,17 @@ local delayed, wallSide = {}, 0
 local player = { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 }
 local cam = { CameraType = "Custom", CFrame = CF.lookAt(V3.new(0, 7, 12), V3.new(0, 4, 0)), Focus = CF.new(0, 4, 0) }
 local services = { Players = { LocalPlayer = player }, StarterPlayer = { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 } }
-local env = { CFrame = CF, Vector3 = Vec, workspace = { CurrentCamera = cam, Raycast = function(_, from, dir) return if wallSide ~= 0 and dir.X * wallSide > 1 then {} else nil end },
-	game = { GetService = function(_, n) return services[n] end }, Enum = { CameraType = { Custom = "Custom" }, RaycastFilterType = { Exclude = 1 } },
+local env = { CFrame = CF, Vector3 = Vec, workspace = { CurrentCamera = cam, Raycast = function(_, from, dir, params)
+		if params and params.FilterType == 2 then return if from.Z > 3 and math.abs(from.X) < 3 then {} else nil end -- (the machine's own tower, in front)
+		return if wallSide ~= 0 and dir.X * wallSide > 1 then {} else nil end },
+	game = { GetService = function(_, n) return services[n] end }, Enum = { CameraType = { Custom = "Custom" }, RaycastFilterType = { Exclude = 1, Include = 2 } },
 	RaycastParams = { new = function() return {} end }, task = { delay = function(_, f) table.insert(delayed, f) end, spawn = function(f) table.insert(delayed, f) end, wait = function() end } }
-local V = luau.load(luau.compile(fs.readFile("LiftView.luau")), { environment = env })()
+local V = luau.load(luau.compile(fs.readFile(require("@lune/process").args[1] or "LiftView.luau")), { environment = env })()
 local at = {}
 local hum = { CameraOffset = V3.new(), Parent = true, RootPart = { Size = V3.new(2, 2, 1) }, FindFirstChild = function() return nil end,
 	GetAttribute = function(_, k) return at[k] end, SetAttribute = function(_, k, v) at[k] = v end }
 local char = { FindFirstChildOfClass = function() return hum end }
-local model = { GetPivot = function() return CF.new() end }
+local model = { GetPivot = function() return CF.new() end, GetAttribute = function() return nil end }
 local function stageLoop() hum.CameraOffset = V3.new() + (at.LiftViewShift or V3.new()) end -- the patched line
 local function flush() local d = delayed delayed = {} for _, f in d do f() end end
 local function settle() -- Roblox's camera next frame: same direction, its own focus, the held zoom
@@ -59,4 +61,20 @@ for _, wall in { 0, 1, -1 } do
 end
 cam.CFrame = CF.lookAt(V3.new(1, 7, 12), V3.new(0, 4, 0)) before = cam.CFrame
 V.Enter(model, "Squat", char) ok(cam.CFrame == before, "squat from the front is left alone")
+-- (onboarding, 23 Dec) getting off: the tilt goes back too, unless you turned the camera yourself
+local function tilt() return math.deg(math.asin(-cam.CFrame.LookVector.Y)) end
+local function start() V.Leave() delayed = {} wallSide = 0 hum.CameraOffset = V3.new() cam.CFrame, cam.Focus = CF.lookAt(V3.new(0, 7, 12), V3.new(0, 4, 0)), CF.new(0, 4, 0) hum.RootPart.CFrame = lie end
+start() local was = tilt()
+V.Enter(model, "BenchPress", char) settle() V.Enter(model, "Crunch", char) settle() local on = tilt() V.Leave()
+ok(on > 45 and math.abs(tilt() - was) < 1, string.format("tilt goes back after getting off: %.0f before, %.0f on the bench, %.0f after", was, on, tilt()))
+start() V.Enter(model, "BenchPress", char) settle()
+cam.CFrame = CF.lookAt(cam.Focus.Position + V3.new(5, 2, 0), cam.Focus.Position) local mine = tilt() V.Leave()
+ok(math.abs(tilt() - mine) < 1, "a camera you turned yourself stays")
+-- (onboarding, 23 Dec) a tower between you and the camera: turned until you are seen; no tower in the way: untouched
+local tower = { GetPivot = model.GetPivot, GetAttribute = function(_, k) return if k == "Stack" then true else nil end }
+start() hum.RootPart.CFrame = CF.new(0, 3, 0) hum.RootPart.Anchored = true before = cam.CFrame
+V.Enter(tower, "Woodchop", char)
+ok(cam.CFrame ~= before and math.abs(cam.CFrame.Position.X) >= 3, "woodchop from the stack side turns past the tower")
+cam.CFrame = CF.lookAt(V3.new(12, 7, 0), V3.new(0, 4, 0)) before = cam.CFrame
+V.Enter(tower, "Woodchop", char) ok(cam.CFrame == before, "woodchop with a free view is left alone")
 print("ALL OK")

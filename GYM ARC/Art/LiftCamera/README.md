@@ -9,7 +9,7 @@
 | Machine (all copies: starter, Pro, PL, Gem, Members, VIP) | Today | New |
 |---|---|---|
 | Flat Bench, Log Bench | turned to the feet end, hips in the middle | **changes**: head end, 170°, 72° up |
-| Incline Bench | free camera; low from the feet end if you walk up that way | **changes**: from the side, a touch in front, 38° up (past the rack post) |
+| Incline Bench | free camera; low from the feet end if you walk up that way | **changes**: from the head end, 74° up (from the side a rack post hid the face) |
 | Crunch Bench, Sandbag Sit-Up | same | **changes**: from the head end, 50° up |
 | Leg Press | same | **changes**: side, 20° up |
 | Leg Curl | same (from behind) | **changes**: side, 30° up, nearer (the weight stack is just past the head) |
@@ -31,3 +31,13 @@
 **Install:** `LiftView.luau` as ModuleScript `ReplicatedStorage.Shared.LiftView`, then `patches.luau` (MachineClient, StageBodyClient one line, HeightCameraClient two lines) with WRITE = false, then true. Undo: `ReplicatedStorage` attribute `LiftView = false`.
 
 **Test in Play:** first bench of the tutorial (tap hand spot goes to menus), all eight lying machines at 5'0" and 6'6", PC and phone, squat walked up to from behind; the machine's own frame must not hide the face (Leg Press, Leg Curl); zoom and camera centre back to normal after getting off; `LiftView.Judge` on the live camera.
+
+## Onboarding's check of v4742 (23 Dec): fixes written, NOT in the place yet
+Goes in at the start of lifting's next Studio turn, before the heavy lift.
+
+| Found | Fix | Check |
+|---|---|---|
+| bare rod at the hips with 0 lb (Crunch, Leg Raise; Dips and Pull-Up have the same part) | `plate_rod.luau`: PlateClient hides the loose rod while no plate is on it | only in Play |
+| camera keeps looking straight down after getting off | `LiftView.Leave` puts the tilt back unless you turned the camera yourself | `enter_check.luau`: v4742 fails (50° after), new passes (14°) |
+| Incline: rack post over the face | head-end view like the bench | `scan_incline.py`: face 44% seen before, 100% now |
+| Woodchop: tower hides the player | one turn past the tower, only when it hides you; all cable / stack machines | `enter_check.luau` (stand-in tower), then Play |

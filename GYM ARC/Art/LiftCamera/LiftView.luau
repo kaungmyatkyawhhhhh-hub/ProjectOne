@@ -12,7 +12,7 @@ local SIDE = { az = 90, up = 30, zoom = 6, shift = 1.7 }
 local TIP = { az = 90, up = 30, zoom = 6, shift = 2.6 } -- (the look point starts further back on these two)
 LiftView.Lying = {
 	BenchPress = { az = 170, up = 72, zoom = 7, shift = 0 },
-	InclinePress = { az = 78, up = 38, zoom = 6.5, shift = 2.4 }, -- (Studio, 23 Dec: past the rack post)
+	InclinePress = { az = 170, up = 74, zoom = 6.5, shift = 1.4 }, -- (onboarding, 23 Dec: from the side a rack post hid the face; scan_incline.py)
 	LegPress = { az = 90, up = 20, zoom = 6, shift = 1 },
 	Crunch = { az = 150, up = 50, zoom = 6, shift = 0.9 }, -- (Studio: the side view was half empty)
 	HipThrust = SIDE, PushUp = TIP,
@@ -82,10 +82,11 @@ end
 -- ---- in the game ----
 -- StageBodyClient writes CameraOffset twice a second (the body's own aim): it adds the attribute SHIFT, so mine stays.
 local SHIFT = "LiftViewShift"
-local held = nil -- { humanoid, shift, zoom, was }: what to put back on Leave
+local held = nil -- { humanoid, shift, zoom, was, up, wasUp }: what to put back on Leave
 local token = 0
 
 local function zoomNow(camera) return (camera.CFrame.Position - camera.Focus.Position).Magnitude end
+local function tiltNow(camera) return math.asin(math.clamp(-camera.CFrame.LookVector.Y, -1, 1)) end -- (0 = level, pi/2 = straight down)
 -- (the limits come from StarterPlayer, not from the player: HeightCameraClient may be holding them for a moment)
 local function zoomTo(player, zoom)
 	token += 1
@@ -110,16 +111,53 @@ function LiftView.Leave()
 		h.humanoid:SetAttribute(SHIFT, nil)
 		h.humanoid.CameraOffset -= h.shift
 	end
-	-- the zoom from before, unless you changed it yourself on the machine
+	-- the tilt and the zoom from before, unless you changed them yourself on the machine (onboarding, 23 Dec: after the bench
+	-- the camera kept looking straight down); the direction stays
 	local camera = workspace.CurrentCamera
+	if camera and camera.CameraType == Enum.CameraType.Custom and h.wasUp and math.abs(tiltNow(camera) - h.up) < math.rad(6) then
+		local focus, back = camera.Focus.Position, camera.CFrame.Position - camera.Focus.Position
+		camera.CFrame = CFrame.lookAt(focus + (unit(flat(back)) * math.cos(h.wasUp) + Vector3.yAxis * math.sin(h.wasUp)) * back.Magnitude, focus)
+	end
 	if camera and camera.CameraType == Enum.CameraType.Custom and math.abs(zoomNow(camera) - h.zoom) < 0.5 then
 		zoomTo(game:GetService("Players").LocalPlayer, h.was)
 	end
 end
 
+-- upright on a cable / stack machine: only when the machine's own tower stands between you and the camera (at least two of
+-- head, chest and hips hidden), the smallest turn that shows you; same height and zoom (Cable Woodchop, 23 Dec)
+local function clearTower(model, character, root, camera)
+	local focus = camera.Focus.Position
+	local toCam = camera.CFrame.Position - focus
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { model }
+	local walls = RaycastParams.new()
+	walls.FilterType = Enum.RaycastFilterType.Exclude
+	walls.FilterDescendantsInstances = { character, model }
+	local function hidden(eye)
+		local n = 0
+		for _, y in ipairs({ 1.6, 0.4, -0.9 }) do
+			local at = root.CFrame:PointToWorldSpace(Vector3.new(0, y, 0))
+			if workspace:Raycast(eye, at - eye, params) then n += 1 end
+		end
+		return n
+	end
+	if hidden(camera.CFrame.Position) < 2 then return end
+	for turn = 30, 180, 30 do
+		for _, s in ipairs({ 1, -1 }) do
+			local dir = CFrame.Angles(0, math.rad(turn) * s, 0):VectorToWorldSpace(toCam)
+			local behind = unit(flat(dir)):Dot(unit(flat(-root.CFrame.LookVector))) > math.cos(math.rad(45)) -- (not from right behind you)
+			if not behind and hidden(focus + dir) == 0 and not workspace:Raycast(focus, dir, walls) then
+				camera.CFrame = CFrame.lookAt(focus + dir, focus)
+				return
+			end
+		end
+	end
+end
+
 -- true = handled. `again` is called once a little later when the body isn't in its pose yet.
 function LiftView.Enter(model, pose, character, again)
-	local walkZoom = held and held.was -- (straight from one machine to the next: keep the zoom from before the first)
+	local walkZoom, walkUp = held and held.was, held and held.wasUp -- (straight from one machine to the next: keep the zoom and tilt from before the first)
 	LiftView.Leave()
 	local player, camera = game:GetService("Players").LocalPlayer, workspace.CurrentCamera
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -130,22 +168,25 @@ function LiftView.Enter(model, pose, character, again)
 	-- not on the machine yet (the server's move comes a moment later): a lying body still stands, the others don't face out (+Z)
 	local placed = if lying and not TIPPED[pose] then math.abs(rootCF.UpVector.Y) <= 0.9
 		else rootCF.LookVector:Dot(-model:GetPivot().LookVector) > 0.9
-	if not placed and (lying or LiftView.Bent[pose]) then
+	local tower = not lying and not LiftView.Bent[pose] and model:GetAttribute("Stack") == true
+	if tower then placed = root.Anchored end
+	if not placed and (lying or LiftView.Bent[pose] or tower) then
 		if again then -- look every 0.05 s, so the turn comes the moment the body is placed (0.8 s at most)
 			task.spawn(function()
 				for _ = 1, 16 do
 					task.wait(0.05)
 					local at = root.CFrame
-					if (if lying and not TIPPED[pose] then math.abs(at.UpVector.Y) <= 0.9 else at.LookVector:Dot(-model:GetPivot().LookVector) > 0.9) then break end
+					if (if tower then root.Anchored elseif lying and not TIPPED[pose] then math.abs(at.UpVector.Y) <= 0.9 else at.LookVector:Dot(-model:GetPivot().LookVector) > 0.9) then break end
 				end
 				again()
 			end)
 		end
 		return
 	end
+	if tower then clearTower(model, character, root, camera) return end
 	local bad = LiftView.BadSide(rootCF, pose)
 	if not bad then return end
-	local toCam = camera.CFrame.Position - camera.Focus.Position
+	local toCam, tiltBefore = camera.CFrame.Position - camera.Focus.Position, tiltNow(camera)
 	if not lying then -- bent over: only when the camera is behind you, the shortest turn to the side, same height and zoom
 		local dir, zoom = unit(flat(toCam)), toCam.Magnitude
 		if dir:Dot(bad) < math.cos(math.rad(LiftView.MIN_ANGLE)) then return end
@@ -179,7 +220,8 @@ function LiftView.Enter(model, pose, character, again)
 		if clear > most then best, most = view, clear end
 		if clear == 4 then break end
 	end
-	held = { humanoid = humanoid, shift = best.offset, zoom = best.zoom, was = walkZoom or toCam.Magnitude }
+	held = { humanoid = humanoid, shift = best.offset, zoom = best.zoom, was = walkZoom or toCam.Magnitude,
+		up = math.asin(math.clamp((best.eye - best.focus).Unit.Y, -1, 1)), wasUp = walkUp or tiltBefore }
 	humanoid:SetAttribute(SHIFT, best.offset)
 	humanoid.CameraOffset += best.offset
 	camera.CFrame = CFrame.lookAt(best.eye, best.focus)
