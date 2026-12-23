@@ -17,6 +17,7 @@ local function entrance()
 		Act:FireServer("Skip")
 	end)
 end
+local Reveal = require(LTD:WaitForChild("Reveal")) :: any
 local on = {} :: any
 local told = false
 function on.travel(e)
@@ -122,6 +123,7 @@ Snap.OnClientEvent:Connect(World.snap)
 Run.RenderStepped:Connect(function(dt: number)
 	World.step(dt)
 	Home.step(dt)
+	Reveal.step(dt)
 	Hud.step(dt)
 	Music.step(dt)
 end)

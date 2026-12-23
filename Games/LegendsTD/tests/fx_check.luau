@@ -68,4 +68,14 @@ check("reduced motion is respected", fx:find("ReducedMotionEnabled", 1, true) ~=
 local a = fx:find("function FX.emit", 1, true)
 local body = a and fx:sub(a, (fx:find("\nend", a, true) or a)) or ""
 check("hits reuse parts", a ~= nil and not body:find("Instance.new", 1, true), "FX.emit makes nothing new")
+do
+	local C = require(game.ReplicatedStorage.LTD.Config:Clone())
+	local good, longest = true, 0
+	for _, o in C.CrateOdds do
+		local s, r = C.jolts(o[1]), C.Rarity[C.Units[o[1]].Rarity]
+		good = good and #s == r.Order and s[#s] == r.Color -- the last light is the true one, and never one above it
+		longest = math.max(longest, 0.45 + #s * C.Jolt + 0.12)
+	end
+	table.insert(out, `{if good and longest < 2.6 then "PASS" else "FAIL"}  the chest shows the true colour last and never promises more  (longest wait {longest} s)`)
+end
 return table.concat(out, "\n")

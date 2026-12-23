@@ -125,3 +125,11 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Placing and selling before wave 1 counts nothing.
   - **Test:** `tests/goal_check.luau`, 8 lines, all failed before. Seen in Play: PC and Galaxy A06, a real click on CLAIM, ten false claims in a row paid nothing, a real match counted 11 to 12.
   - The console lines "No asset content representation" for the pictures wave, sound and gust are harmless: shown on screen next to a false id, all three load.
+- **The chest opens in the hall, 23 Dec (founder list, owner away).** Place version 129, not published. New module `Reveal`.
+  - OPEN: the hall goes dim, the camera glides to the real chest on its podium. It jolts once per step of rarity and its light climbs through the colours (green, blue, purple, gold). Then the lid flies open, a shaft of light, a shock ring, and **your unit jumps out**, turns in the air, lands and throws its arms up. Under it: rarity, name, NEW UNIT! or one more star, AGAIN and NICE!. 1.3 to 2.3 seconds until it opens; a tap makes it faster.
+  - The server decides first; the last light is always the true colour and never one above it (`fx_check`, line 7).
+  - Units that are legends' own bodies, and chests opened on a result page, still use the old small window.
+  - New picture `shaft` (`art/fx/fx.py`): only shown once it has loaded, else it is a plain box.
+  - Pictures: `workspace:SetAttribute("LTD_SceneAt", seconds)` on the client holds the scene.
+  - **Not good yet:** the chest is a closed box with a lid like an empty shell. A new hollow one with gold inside comes with the next design sheets; the names `Chest_Box` and `Chest_Lid` stay.
+  - Checked in Play: PC and Galaxy A06 size, Uncommon to Legendary, real clicks on CHEST, OPEN, AGAIN, NICE; afterwards camera, light and body are back. Not checked: a real phone, reduced motion, another player standing next to it.

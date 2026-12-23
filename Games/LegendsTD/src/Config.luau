@@ -210,6 +210,16 @@ C.StartGold = 100 -- the first crate is free
 C.WaveGold = 10
 C.CopyGold = 25 -- a copy above five stars turns into gold
 C.CrateOdds = { { "Abuela", 50 }, { "Capybara", 30 }, { "Gallo", 15 }, { "Chupacabra", 5 } }
+C.Jolt = 0.34
+function C.jolts(kind: string): { Color3 } -- the chest jolts once per step of rarity: these colours, the last one is his own
+	local out = {}
+	for _, r in C.Rarity do
+		if r.Order <= C.Rarity[C.Units[kind].Rarity].Order then
+			out[r.Order] = r.Color
+		end
+	end
+	return out
+end
 function C.more(kind: string): boolean -- can you ever get another one of these?
 	for _, o in C.CrateOdds do
 		if o[1] == kind then

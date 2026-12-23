@@ -21,6 +21,10 @@ for l in open(sys.argv[1],encoding="utf-8"):
         elif t.startswith("--LTDSYNC"):
             # {"Name", [==[old]==], [==[new]==]} or {"Name", CUT, [==[from here]==], [==[up to here]==], [==[new]==]}
             for n,cut,a,b in re.findall(r'\{"(\w+)", (?:CUT, \[==\[\n?(.*?)\]==\], )?\[==\[\n?(.*?)\]==\], (?:\[==\[\n?(.*?)\]==\]|"")\}',t,re.S):
+                if n.endswith("_check"):  # tests are kept as files
+                    q=os.path.join(S,"..","tests",n+".luau"); T=open(q,encoding="utf-8").read()
+                    if b not in T: assert T.count(a)==1,(n,a[:50]); open(q,"w",encoding="utf-8",newline="\n").write(T.replace(a,b))
+                    continue
                 if cut: i=F[n].index(cut); F[n]=F[n][:i]+b+F[n][F[n].index(a,i):]; continue
                 if not b and a not in F[n]: continue
                 assert F[n].count(a)==1,(n,a[:50]); F[n]=F[n].replace(a,b)

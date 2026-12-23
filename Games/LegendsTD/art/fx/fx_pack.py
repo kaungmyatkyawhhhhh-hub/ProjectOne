@@ -21,6 +21,7 @@ white(lum("crack").filter(ImageFilter.GaussianBlur(1))).save("out/crack.png")
 k = lum("snow"); white(add(k, soft(k, 8, .4))).save("out/snow.png")
 o = lum("sound"); white(add(o.filter(ImageFilter.GaussianBlur(1)), soft(o, 9, .7), soft(o, 26, .5))).resize((512, 512), 3).save("out/sound.png")
 t = lum("gust"); white(add(t.filter(ImageFilter.GaussianBlur(4)), soft(t, 16, .4))).save("out/gust.png")
+h = lum("shaft"); white(add(soft(h, 6, .5), soft(h, 22, .4)).point(lambda v: max(0, v - 10))).save("out/shaft.png") # really nothing at the sides: the beam is drawn 5x brighter
 for n in ("note", "feather"): bleed(Image.open(R + n + ".png").convert("RGBA")).save(f"out/{n}.png")
 p = Image.new("RGBA", (1024, 1024), (215, 215, 222, 0))
 for f in range(16): p.paste(bleed(Image.open(R + f"puff_{f:02d}.png").convert("RGBA")), (f % 4 * 256, f // 4 * 256))

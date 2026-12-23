@@ -3,6 +3,7 @@
 local Players, UIS, Gui, Tween, Lighting = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("GuiService"), game:GetService("TweenService"), game:GetService("Lighting")
 local LTD = script.Parent
 local Cfg, Art, World, Boss, Home = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("World")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("Home")) :: any
+local Reveal = require(LTD:WaitForChild("Reveal")) :: any
 local Goals = require(LTD:WaitForChild("Goals")) :: any
 local Act, State = LTD:WaitForChild("Act") :: RemoteEvent, LTD:WaitForChild("State")
 local me = Players.LocalPlayer
@@ -567,7 +568,10 @@ local blur = new("BlurEffect", Lighting, { Name = "LTD_Blur", Size = 0 })
 local dim = new("TextButton", popGui, { Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(10, 8, 22), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 0 })
 pop.ZIndex = 1
 local current: any = nil
-local function closeWindow()
+local function closeWindow(on: boolean?)
+	if on ~= true and Reveal.On then
+		Reveal.stop()
+	end
 	if current then
 		current:Destroy()
 		current = nil
@@ -749,6 +753,7 @@ local function prize(f: any, kind: string, y: number, isNew: boolean, star: numb
 	return c
 end
 local opening, tookTime = false, 0
+local askChest: () -> boolean
 function openChest()
 	local f = window(660, 336, "CHEST")
 	local left, right = glass(f, 0, 46, 262, 290), glass(f, 276, 46, 384, 290)
@@ -774,17 +779,9 @@ function openChest()
 	text(tail, `Every star: +{math.round(Cfg.StarPower * 100)}% damage`, 13, { Position = U2(0, 31), Size = UDim2.new(1, 0, 0, 18), FontFace = BOLD, TextColor3 = rgb(255, 214, 120) })
 	local b
 	b = button(left, GOLD, U2(226, 52), { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 204) }, function()
-		if opening then
+		if not askChest() then
 			return
 		end
-		if (me:GetAttribute("Gold") or 0) < Cfg.CrateCost then
-			Hud.toast(`You need {Cfg.CrateCost} gold. Win gold by playing!`)
-			Art.sound("deny", 0.4)
-			return
-		end
-		opening = true
-		Act:FireServer("Crate")
-		Art.sound("creak", 0.5)
 		task.spawn(function() -- the chest shakes until the server has answered
 			local t = os.clock()
 			while opening and pic.Parent and os.clock() - t < 3 do
@@ -796,7 +793,66 @@ function openChest()
 	end, "go")
 	price(b, "Gold", 20, { Position = U2(0, 11) }, "OPEN").Text = tostring(Cfg.CrateCost)
 end
+local function openIt(): boolean
+	if opening then
+		return false
+	end
+	if (me:GetAttribute("Gold") or 0) < Cfg.CrateCost then
+		Hud.toast(`You need {Cfg.CrateCost} gold. Win gold by playing!`)
+		Art.sound("deny", 0.4)
+		return false
+	end
+	opening = true
+	Act:FireServer("Crate")
+	Art.sound("creak", 0.5)
+	task.delay(5, function() -- no answer: you can press again
+		opening = false
+	end)
+	return true
+end
+askChest = openIt
+-- his name under him: rarity, name, new or one star more
+local function nameUnder(e: any)
+	local def = Cfg.Units[e.kind]
+	local color = Cfg.Rarity[def.Rarity].Color
+	local f = new("Frame", pop, { Name = "Won", AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = U2(640, 150), BackgroundTransparency = 1 })
+	current = f
+	strip(f, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = U2(640, 78), ZIndex = 0 })
+	local tag = badge(f, def.Rarity:upper(), color, 118)
+	tag.Position = UDim2.new(0.5, 0, 0, 8)
+	local name = text(f, def.Name, 36, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 40), Size = U2(420, 40) })
+	local big = new("UIScale", name, { Scale = if Gui.ReducedMotionEnabled then 1 else 1.7 })
+	Tween:Create(big, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 1 }):Play()
+	if e.new or e.full then
+		text(f, if e.new then "NEW UNIT!" else `Already full: +{Cfg.CopyGold} gold`, 18, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = U2(420, 22), TextColor3 = if e.new then rgb(120, 245, 140) else rgb(255, 206, 70) })
+	else
+		local _, set = starBar(f, 24, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 61) })
+		set(e.star - 1, 0)
+		task.delay(0.3, function()
+			set(e.star, 0, 0.35)
+			Art.sound("upgrade", 0.45)
+		end)
+	end
+	local more = (me:GetAttribute("Gold") or 0) >= Cfg.CrateCost
+	local ok = button(f, GREEN, U2(150, 48), { Name = "NICE", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, if more then 98 else 0, 0, 98) }, closeWindow, "go")
+	text(ok, "NICE!", 21, { Size = UDim2.fromScale(1, 1) })
+	if more then
+		local b = button(f, GOLD, U2(186, 48), { Name = "AGAIN", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, -80, 0, 98) }, openIt, "go")
+		price(b, "Gold", 19, { Position = U2(0, 11) }, "AGAIN").Text = tostring(Cfg.CrateCost)
+	end
+end
 function Hud.crate(e: any)
+	if phase() == "Ready" and Cfg.Map == "Lobby" and Reveal.box and not Art.Units[e.kind].Rig then
+		closeWindow(true)
+		windowOpen = true -- the buttons of the lobby step aside
+		Reveal.play(e, function()
+			opening = false
+			if Reveal.On and windowOpen and not current then
+				nameUnder(e)
+			end
+		end)
+		return
+	end
 	task.wait(0.8)
 	opening = false
 	local f = window(340, 290)

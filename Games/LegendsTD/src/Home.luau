@@ -2,6 +2,7 @@
 -- Home: the lobby. The legends stand there: yours are alive, the others are dark statues. And the signs over the map pads. Only on this player's screen.
 local LTD = script.Parent
 local Cfg, Art, Boss, World = require(LTD:WaitForChild("Config")) :: any, require(LTD:WaitForChild("Art")) :: any, require(LTD:WaitForChild("BossScene")) :: any, require(LTD:WaitForChild("World")) :: any
+local Reveal = require(LTD:WaitForChild("Reveal")) :: any
 local State, me = LTD:WaitForChild("State"), game:GetService("Players").LocalPlayer
 local V3, CF, rgb, rad = Vector3.new, CFrame.new, Color3.fromRGB, math.rad
 local DARK, OUT, FAR = rgb(84, 78, 122), rgb(46, 42, 70), CF(0, -200, 0) -- a statue, its eyes and windows
@@ -129,7 +130,7 @@ local function pads()
 		local open = Cfg.open(map, function(k)
 			return me:GetAttribute(k)
 		end)
-		q.at.WorldPosition, q.g.Enabled = Cfg.Lobby.Gates[m] + V3(0, 8.4, 0), here and gate ~= m
+		q.at.WorldPosition, q.g.Enabled = Cfg.Lobby.Gates[m] + V3(0, 8.4, 0), here and gate ~= m and not Reveal.On
 		q.big.Text = if open then `{n}/{Cfg.PadMax} {if n > 0 then `GO IN {left}` else "PLAYERS"}` else "LOCKED"
 		q.small.Text = if open then map.Line else `Beat {Cfg.Units[map.Need].Name} first`
 		q.big.TextColor3 = if n > 0 then rgb(130, 255, 140) elseif open then rgb(255, 255, 255) else rgb(255, 130, 120)
@@ -195,6 +196,10 @@ local function company(dt: number, eye: Vector3)
 		end
 	end
 	box = box or World.body("Chest", { Joints = {} }, 1.3)
+	Reveal.box = box
+	if Reveal.On then -- it has the chest now
+		return
+	end
 	local gold = me:GetAttribute("Gold") or 0
 	local t = if gold >= Cfg.CrateCost and not still then time % 2.6 else 9 -- it hops when you can open it
 	local up = if t < 0.4 then math.sin(t / 0.4 * math.pi) else 0
@@ -212,7 +217,7 @@ local function companyGone()
 		for _, p in box.parts do
 			p.p:Destroy()
 		end
-		box = nil
+		box, Reveal.box = nil, nil
 	end
 end
 local pickLegend = Home.pick
@@ -254,7 +259,7 @@ function Home.step(dt: number)
 		end
 	end
 	pads()
-	local own = here and me:GetAttribute("Played") ~= false
+	local own = here and me:GetAttribute("Played") ~= false and not Reveal.On
 	signs.Team.g.Enabled, signs.Chest.g.Enabled = own, own
 	if not here then
 		return
@@ -311,7 +316,7 @@ function Home.step(dt: number)
 				f.act = nil
 			end
 		end
-		f.label.Enabled = me:GetAttribute("Played") ~= false
+		f.label.Enabled = own
 		f.m.home(f.rig, f.at * CF(0, 0.6 + 1.8 * math.max(0, 1 - f.born / 0.25) ^ 2, 0), f.clock, f.look, f.act)
 	end
 end

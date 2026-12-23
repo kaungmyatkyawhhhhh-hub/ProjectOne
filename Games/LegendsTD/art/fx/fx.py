@@ -152,4 +152,10 @@ for r, w in ((.93, .030), (.79, .016), (.68, .009)):
     for i in range(n): a = i / n * math.tau; V += [(math.cos(a) * (r + w), math.sin(a) * (r + w), 0), (math.cos(a) * (r - w), math.sin(a) * (r - w), 0)]
     add(V, [(i * 2, (i + 1) % n * 2, (i + 1) % n * 2 + 1, i * 2 + 1) for i in range(n)], flat)
 shot("sound", 1024)
+# shaft: light out of the open chest. Runs left to right along a beam, narrow at the chest, streaks of different strength
+clear(); random.seed(6)
+for k in range(11):
+    y = -1 + 2 * (k + .5) / 11 + random.uniform(-.06, .06); w = random.uniform(.012, .05) * (1.25 - .6 * abs(y)); far = random.uniform(.55, 1)
+    add([(-1, y * .30 - w * .5, 0), (-1, y * .30 + w * .5, 0), (far, y * .66 + w, 0), (far, y * .66 - w, 0)], [(0, 3, 2, 1)], flat)
+shot("shaft")
 print("FX DONE")
