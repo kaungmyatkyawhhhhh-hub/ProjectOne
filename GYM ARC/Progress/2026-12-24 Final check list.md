@@ -27,7 +27,8 @@ First 3 min: Edit gate, both switches off at the start. Both go on in Edit just 
 | L10 | PC size: L1, L2, L5 again; off switch | keys shown on PC, old screen back when off |
 
 How (menus, v4799): the real switch is `Switch.Lift` in `Shared.Config.GlowUI`, saved false. New player = only `TestLift`. Strong player = also `TestExisting`, `TestSpurts` 8, `TestMuscleShare` 0.5, `TestDataVersion` 0, `TestActiveReps` true (timing bar). Phone, on the Client: `TestPhoneSize` (844, 390), `TestInput` "Touch". Faces: deadlift 40,-3.5,-64, E, Change, then `PlayerGui.LiftSoul.Screen.LeftSide.Hard.HardPR` = New best, by instance path. Low stamina look: Client attribute `MaxStamina` = 700 (look only; also lift down to low for real).
-Known, not new faults: "Repeat last set" and "About 7 reps" are missing; the plate row touches the hair on the deadlift picker.
+Known, not new faults: "Repeat last set" and "About 7 reps" are missing; the plate row touches the hair on the deadlift picker. Fixed in menus' patch 14, not in v4799: the cut-off word at the end of the plate row, reps touching the weight, HOME's small phone words. Look at these three again in the final check.
+To judge in Play: does the plate row hide the lifter on the deadlift picker (then it's a camera point for lifting); is "New best" clear when it loads the same weight as Normal, or less than Heavy (game rule, a decision for the coordinator). The grey face in the ring is probably the test account's own Roblox head picture: menus read the code, no other account was tried.
 
 **Dark outfit for every player (15 to 20 min).** The coordinator's three main questions: easy to see, growth still shows, previews match. Owner: "they shoudl always have the dark grey sleeveless shirt and the new pants". Switch `DarkOutfit`. Doctor group `outfit` at each step, plus a picture.
 | # | Do | Pass |
@@ -73,6 +74,7 @@ At the end, look in Edit that `DarkOutfit` is really cleared: the place saves by
 | # | Do | Pass |
 |---|---|---|
 | 3.1 | Join | right body, coins and trainers; no tutorial |
+| 3.1b | Patch 14: plate row's last word, reps beside weight, HOME's words on a phone | all readable, nothing cut or touching |
 | 3.2 | Blizzard banner and growth card | card readable (was UGLY in v4793) |
 | 3.3 | Squat rack, walk up from behind, left, right, front, far zoom | player seen 5 of 5 (was 3 of 5) |
 | 3.4 | Big record on graphics 1 (server: raise plates) | readable, no stutter, label right |
