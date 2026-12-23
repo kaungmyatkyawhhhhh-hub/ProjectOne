@@ -3,7 +3,7 @@
 local folder, SS = game.ReplicatedStorage.GearMeshes, game:GetService("ServerStorage")
 local C = Color3.fromHex
 local RED, GOLD, FUR, FIR, GLOW, BERRY = C("#B3121F"), C("#F0B43A"), C("#F4F7FB"), C("#0F5A36"), C("#8FD6FF"), C("#D41920")
-local GOLDS = { NSG_Star = true, NSG_BackPlate = true, NSG_PalmStrap = true, NSG_ThumbRing = true, NSG_WristRing = true, NSG_CuffNeck = true, NSG_CuffBand = true }
+local GOLDS = { NSG_Star = true, NSG_BackPlate = true, NSG_PalmStrap = true, NSG_ThumbRing = true, NSG_WristRing = true, NSG_CuffNeck = true, NSG_CuffBand = true, NSG_CuffBand2 = true }
 local function style(p: BasePart)
 	local n = p.Name
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -13,7 +13,7 @@ local function style(p: BasePart)
 	elseif n == "NSG_Cuff" or n == "NSG_CuffRim" then p.Color = FUR
 	elseif n == "NSG_BackInlay" or string.find(n, "^NSG_CuffMount") then p.Color = FIR
 	elseif string.find(n, "^NSG_CuffGem") then p.Color = BERRY
-	elseif GOLDS[n] or string.find(n, "^NSG_Knuckle") or string.find(n, "^NSG_FingerRing") or string.find(n, "^NSG_TipRing") then p.Color, p.Reflectance = GOLD, 0.12 end
+	elseif GOLDS[n] or string.find(n, "^NSG_Knuckle") or string.find(n, "^NSG_FingerRing") or string.find(n, "^NSG_TipRing") or string.find(n, "Rv$") then p.Color, p.Reflectance = GOLD, 0.12 end
 end
 local backup = SS:FindFirstChild("GearBackup") or Instance.new("Folder")
 backup.Name = "GearBackup"; backup.Parent = SS

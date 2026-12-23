@@ -39,8 +39,8 @@
   "finger_w": 0.215,
   "finger_gap": 0.02,
   "stud_r": 0.118,
-  "wrist_w": 0.74,
-  "front_w": 0.84
+  "wrist_w": 0.70,
+  "front_w": 0.88
  },
  "cuff": {
   "neck_r": 0.345,

@@ -1,5 +1,5 @@
 # NORTH STAR GAUNTLET v2 (8 Dec 2026, owner: "gauntlet is very bad" -> rebuilt to MATCH THE ICON 1:1)
-# Contract: ../sheet/turnaround_v2_chatgpt.png (ChatGPT from icons/ns_gauntlets_icon.png) + exploded_v2 + build_spec_v4.json.
+# Contract: sheet/xmas_wreath_fists_gemini.jpg (v4 look) over ../sheet/turnaround_v2_chatgpt.png (ChatGPT from icons/ns_gauntlets_icon.png) + exploded_v2 + build_spec_v4.json.
 # Run: blender -b --python build_v2.py
 #
 # ONE assembled frame, units H = the fist's width (thumb to little finger) = 1 stud in the file.
@@ -53,13 +53,19 @@ def apply_mods(ob, bevel=0.0, segs=3, angle=40):
     ob.data.set_sharp_from_angle(angle=math.radians(angle))
     return ob
 
-def rbox(name, lo, hi, material, bevel, segs=3):
+def rbox(name, lo, hi, material, bevel, segs=3, cuts=0):
     """rounded box between corners lo/hi"""
     lo, hi = Vector(lo), Vector(hi)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
     s, c = hi - lo, (hi + lo) / 2
     for v in bm.verts: v.co = Vector((v.co.x * s.x, v.co.y * s.y, v.co.z * s.z)) + c
-    return apply_mods(link(name, bm, material), bevel=min(bevel, min(s) * 0.49), segs=segs)
+    ob = apply_mods(link(name, bm, material), bevel=min(bevel, min(s) * 0.49), segs=segs, angle=60 if cuts else 40)
+    if cuts:  # cross cuts, so warp() can bend the big faces into a rounded glove (sheet FRONT)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        for ax in (1, 2):
+            for i in range(1, cuts + 1): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=lo.lerp(hi, i / (cuts + 1)), plane_no=(0, ax == 1, ax == 2))
+        bm.to_mesh(ob.data); bm.free(); ob.data.set_sharp_from_angle(angle=math.radians(60))
+    return ob
 
 def sphere(name, centre, radii, material, segs=12):
     bm = bmesh.new()
@@ -217,9 +223,9 @@ def build():
     xb, xp = T / 2, -T / 2                     # back face x, palm face x
     yw = Wd / 2
     # --- the back-of-hand shell (white enamel), from the finger line up to the wrist
-    rbox('NSG_Shell', (xp + 0.10, -yw, S['knuckle_z']), (xb, yw, 0.50), white, bevel=0.16, segs=2)
+    rbox('NSG_Shell', (xp + 0.10, -yw, S['knuckle_z']), (xb, yw, 0.50), white, bevel=0.17, segs=3, cuts=4)
     # palm plate (the palm half above the curled fingers) + its gold strap
-    rbox('NSG_Palm', (xp, -yw + 0.02, S['palm_z0']), (xp + 0.16, yw - 0.02, 0.48), white, bevel=0.10, segs=2)
+    rbox('NSG_Palm', (xp, -yw + 0.02, S['palm_z0']), (xp + 0.16, yw - 0.02, 0.48), white, bevel=0.10, segs=2, cuts=3)
     rbox('NSG_PalmStrap', (xp - 0.025, -yw + 0.06, 0.16), (xp + 0.05, yw - 0.06, 0.24), gold, bevel=0.03, segs=1)
     # back armour: a raised centre plate (the star sits on it) + two side panels, split by glowing gold seams
     pz0, pz1, py = S['plate_z0'], S['plate_z1'], S['plate_halfw']
@@ -227,15 +233,16 @@ def build():
     rbox('NSG_BackInlay', (xb, -py + .035, pz0 + .035), (xb + 0.05, py - .035, pz1 - .035), fir, bevel=0.035, segs=2)
     for sgn, nm in ((1, 'NSG_PanelT'), (-1, 'NSG_PanelP')):
         y0, y1 = sorted((sgn * (py + 0.03), sgn * (yw - 0.03)))
-        rbox(nm, (xb - 0.04, y0, pz0 + 0.04), (xb + 0.015, y1, pz1 - 0.04), white, bevel=0.035, segs=1)
-    sc = Vector((xb + 0.030, 0, (pz0 + pz1) / 2))
+        rbox(nm, (xb - 0.04, y0, pz0 + 0.04), (xb + 0.022, y1, pz1 - 0.04), white, bevel=0.03, segs=2, cuts=3)
+        sphere(nm + 'Rv', (xb + 0.012, (y0 + y1) / 2 - sgn * .02, pz0 + .16), (.022, .026, .026), gold, segs=8)  # rivet on the side armour
+    sc = Vector((xb + 0.045, 0, (pz0 + pz1) / 2))
     ro, ri = S['star_r'], S['star_r'] * 0.45
     # (founder 8 Dec) no glow-seam strands on the mesh: they read as stray wire. The star's glow = GauntletFX light + flare.
     # star + ruby. The star's local "up" (its top point) points up the arm (+Z), like the sheet's OUTER SIDE.
-    st = north('NSG_Star', ro * 1.08, S['star_depth'] * 1.25, sc, (1, 0, 0), gold)
+    st = north('NSG_Star', ro * .80, S['star_depth'] * 1.1, sc, (1, 0, 0), gold)
     # (rotation_difference maps star-local +Y to world +Y; turn it so the top point faces +Z: a -90 deg roll about X)
     st.data.transform(Matrix.Translation(sc) @ Matrix.Rotation(math.radians(-90), 4, 'X') @ Matrix.Translation(-sc))
-    if 1: gem('NSG_Ruby', S['ruby_r'], S['ruby_h'], sc + Vector((S['star_depth'] * 0.85, 0, 0)), (1, 0, 0), glow, sides=8)
+    if 1: gem('NSG_Ruby', S['ruby_r'], S['ruby_h'], sc + Vector((S['star_depth'] * 0.72, 0, 0)), (1, 0, 0), glow, sides=8)
     # --- four curled fingers, 2 segments each, gold ring at each joint; gold knuckle studs on the knuckle line
     fw, gap = S['finger_w'], S['finger_gap']
     kz, fz = S['knuckle_z'], S['fist_end_z']
@@ -243,9 +250,9 @@ def build():
         y = (1.5 - i) * (fw + gap)   # i=0 index finger (thumb side, +Y)
         y0, y1 = y - fw / 2, y + fw / 2
         # proximal segment: along the fist's front from the knuckle (back side) toward the palm side
-        rbox('NSG_FingerA%d' % (i + 1), (S['seg_split_x'], y0, fz), (xb - 0.01, y1, kz + 0.06), white, bevel=0.075, segs=2)
+        rbox('NSG_FingerA%d' % (i + 1), (S['seg_split_x'], y0, fz), (xb - 0.01, y1, kz + 0.06), white, bevel=0.095, segs=3)
         # middle segment: down the palm side, the tip tucked under the palm plate
-        rbox('NSG_FingerB%d' % (i + 1), (xp - 0.01, y0 + 0.005, fz + 0.01), (S['seg_split_x'] - 0.015, y1 - 0.005, S['palm_z0'] + 0.03), white, bevel=0.075, segs=2)
+        rbox('NSG_FingerB%d' % (i + 1), (xp - 0.01, y0 + 0.005, fz + 0.01), (S['seg_split_x'] - 0.015, y1 - 0.005, S['palm_z0'] + 0.03), white, bevel=0.09, segs=3)
         # gold joint ring between the segments + a ring near the fingertip
         rbox('NSG_FingerRing%d' % (i + 1), (S['seg_split_x'] - 0.03, y0 - 0.008, fz - 0.012), (S['seg_split_x'] + 0.012, y1 + 0.008, kz + 0.02), gold, bevel=0.02, segs=1)
         rbox('NSG_TipRing%d' % (i + 1), (xp - 0.022, y0 - 0.004, S['palm_z0'] - 0.07), (S['seg_split_x'] - 0.03, y1 + 0.004, S['palm_z0'] - 0.035), gold, bevel=0.015, segs=1)
@@ -264,14 +271,14 @@ def build():
     torus('NSG_CuffNeck', K['neck_r'], 0.035, z0 + 0.02, gold)
     zb1 = z0 + K['body_len']
     L = K['body_len']
-    prof = [(z0 + 0.02, K['body_r0']), (z0 + 0.12 * L, 0.40), (z0 + 0.30 * L, 0.448), (z0 + 0.45 * L, K['body_rmid']), (z0 + 0.62 * L, 0.455), (z0 + 0.82 * L, 0.425), (zb1, K['band_r'] - 0.01)]
+    prof = [(z0 + 0.02, K['body_r0']), (z0 + 0.16 * L, 0.405), (z0 + 0.24 * L, 0.435), (z0 + 0.30 * L, 0.447), (z0 + 0.80 * L, 0.452), (zb1, K['band_r'] + 0.01)]  # sheet: a straight belt with gold edges
     lathe('NSG_CuffBody', prof, leather, wall=0.03)
     torus('NSG_CuffBand', K['band_r'], 0.038, zb1 - .02, gold, squash=1.3)
-    zc1 = zb1 + K['cone_len']
-    furring('NSG_Cuff', K['rim_r'] - .035, zb1 + .17, .115, .165, fur)            # the fat Santa cuff
+    torus('NSG_CuffBand2', .437, 0.022, z0 + .25 * L, gold, squash=1.2)
+    furring('NSG_Cuff', K['rim_r'] - .01, zb1 + .175, .125, .185, fur)            # the fat Santa cuff
     furring('NSG_CuffRim', K['neck_r'] + .035, z0 + .015, .055, .06, fur, 2, 36, 8)  # a thin fur roll at the wrist
     zg = (z0 + zb1) / 2 + .01; r = K['body_rmid']
-    for nm, d in (('A', (0, 1, 0)), ('B', (0, -1, 0)), ('C', (1, 0, 0)), ('D', (-1, 0, 0))): holly('NSG_CuffMount' + nm, tuple(Vector(d) * (r - .012) + Vector((0, 0, zg))), d, fir, ruby)
+    for nm, d in (('A', (0, 1, 0)), ('B', (0, -1, 0)), ('C', (1, 0, 0)), ('D', (-1, 0, 0))): holly('NSG_CuffMount' + nm, tuple(Vector(d) * (r - .022) + Vector((0, 0, zg))), d, fir, ruby)
     # reference marker at the origin (the fit's frame; set invisible in game)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=0.02); link('NSG_Ref', bm, white)
 
@@ -282,7 +289,7 @@ def warp():
     for ob in bpy.context.scene.objects:
         if ob.type != 'MESH' or ob.name == 'NSG_Ref': continue
         is_cuff = ob.name.startswith('NSG_Cuff') or ob.name == 'NSG_WristRing'
-        if ob.name.startswith(('NSG_Star', 'NSG_Ruby', 'NSG_BackInl')): continue
+        if ob.name.startswith(('NSG_Star', 'NSG_Ruby', 'NSG_Back')): continue
         for v in ob.data.vertices:
             co = v.co
             if is_cuff:
@@ -295,7 +302,10 @@ def warp():
                 k = 1.0 - (1.0 - SPEC['fist']['wrist_w']) * t ** 1.3
                 tf = min(1.0, max(0.0, (-0.18 - co.z) / 0.34))   # (sheet) the knuckle end rounds off too
                 k *= 1.0 - (1.0 - SPEC['fist']['front_w']) * tf ** 1.6
-                v.co = Vector((co.x * (1.0 - (1.0 - k) * 0.5), co.y * k, co.z))
+                e = min(1.0, abs(co.y) / .5); front = min(1.0, max(0.0, (0.05 - co.z) / 0.40))
+                side = max(0.0, (abs(co.y) - .30) / .20)                         # the back folds down past the green plate
+                x = co.x * (1.0 - (1.0 - k) * 0.5) * (1.0 - .16 * min(1.2, side) ** 1.6)
+                v.co = Vector((x, co.y * k * (1.0 + .05 * math.sin(math.pi * min(1, max(0, (co.z + .5) / .8)))), co.z - front * (.07 - .13 * e * e)))  # knuckles in an arc, widest at the middle
 
 def apply_all():
     for ob in bpy.context.scene.objects:
