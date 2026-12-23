@@ -321,9 +321,12 @@ local goldText = text(goldPill, "", 19, { Position = U2(46, 16), Size = U2(90, 2
 -- BOTTOM: cards, coins, hint
 local tray = new("Frame", root, { BackgroundTransparency = 1, AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = U2(430, 88) })
 new("UIListLayout", tray, { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
-local coins = new("Frame", root, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -106), Size = U2(116, 32), Visible = false })
+local coins = new("Frame", root, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -106), Size = U2(178, 32), Visible = false })
 plate(coins, NAVY, "glass")
-local coinText = price(coins, "Coin", 18, { Position = U2(0, 2) })
+local coinText = price(coins, "Coin", 18, { Position = U2(0, 2), Size = U2(100, 28) })
+new("Frame", coins, { BackgroundColor3 = WHITE, BackgroundTransparency = 0.75, BorderSizePixel = 0, Position = U2(100, 7), Size = U2(1, 18) })
+text(coins, "Units", 9, { Position = U2(101, 3), Size = U2(77, 11), FontFace = BOLD, TextColor3 = rgb(200, 208, 228) })
+Hud.room = text(coins, "", 15, { Position = U2(101, 13), Size = U2(77, 16) })
 local hint = text(root, "", 16, { AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -146), Size = U2(520, 24), TextColor3 = rgb(255, 232, 150) })
 local hintStrip = strip(root, { AnchorPoint = V2(0.5, 1), Size = U2(520, 26) })
 -- the Kappa is hurt and polite: one big button, its light runs out with the time you have
@@ -1741,6 +1744,13 @@ function Hud.step(dt: number)
 	local c = coinsNow()
 	shownCoins = if math.abs(c - shownCoins) < 2 then c else shownCoins + (c - shownCoins) * 0.5
 	coinText.Text = tostring(math.floor(shownCoins + 0.5))
+	if coins.Visible then
+		local n, most = 0, Cfg.UnitCaps[math.clamp(#game:GetService("Players"):GetPlayers(), 1, #Cfg.UnitCaps)]
+		for _, u in State.Units:GetChildren() do
+			n += if u:GetAttribute("owner") == me.UserId then 1 else 0
+		end
+		Hud.room.Text, Hud.room.TextColor3 = `{n}/{most}`, if n >= most then rgb(255, 176, 90) else WHITE
+	end
 	for _, q in cards do
 		local can = lobby or c >= Cfg.Units[q.kind].Cost
 		q.pic.ImageColor3 = if can then WHITE else rgb(184, 180, 200)

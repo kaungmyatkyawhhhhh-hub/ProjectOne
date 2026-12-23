@@ -4,7 +4,7 @@ local V3, rgb = Vector3.new, Color3.fromRGB
 local Art = {
 	Atlas = "rbxassetid://88776862360582", Plate = "rbxassetid://97881134013772", Sfx = "rbxassetid://133121024373334", Whistle = "rbxassetid://137113885039942",
 	Icons = { Llanero = 0, Abuela = 1, Capybara = 2, Gallo = 3, Chupacabra = 4, Silbon = 5, Chest = 6, Coin = 7, Gold = 8, Heart = 9, Note = 10, Mute = 11, Yaga = 12 },
-	Sfx2 = "rbxassetid://94534565963175", -- names in Second are cut from this file
+	Sfx2 = "rbxassetid://94534565963175", Sfx3 = "rbxassetid://126702295643281", -- names in Second and Third are cut from these files
 	Sounds = { click = { 0, 0.08 }, place = { 0.18, 0.48 }, upgrade = { 0.58, 1.31 }, sell = { 1.41, 1.85 }, deny = { 1.95, 2.27 }, pop = { 2.37, 2.47 }, poof = { 2.57, 2.81 }, twang = { 2.91, 3.15 }, slap = { 3.25, 3.36 }, splat = { 3.46, 3.64 }, caw = { 3.74, 4.17 }, bite = { 4.27, 4.385 }, leak = { 4.485, 5.005 }, wave = { 5.105, 6.325 }, clear = { 6.425, 7.415 }, win = { 7.515, 9.435 }, lose = { 9.535, 10.715 }, creak = { 10.815, 11.335 }, prize = { 11.435, 12.685 } } :: any,
 }
 -- Size = studs in the world per model stud. Shot = what flies, Say = sound
@@ -55,6 +55,7 @@ function Art.icon(img: any, name: string)
 	end
 	img.Image, img.ImageRectSize, img.ImageRectOffset = Art.Atlas, Vector2.new(244, 244), Vector2.new(i % 4 * 256 + 6, i // 4 * 256 + 6)
 end
+local Third = { splash = { 0, 0.87 }, bubble = { 0.97, 1.89 }, drum = { 1.99, 2.91 }, knock = { 3.01, 3.33 }, flap = { 3.43, 3.64 }, bowl = { 3.74, 5.36 } } :: any -- cut from Sfx3
 local Second = { honk = { 0, 0.37 }, cluck = { 0.47, 1.31 }, stomp = { 1.41, 2.03 }, jump = { 2.13, 2.65 }, door = { 2.75, 3.06 }, snow = { 3.16, 3.47 }, rise = { 3.57, 5.19 } } :: any
 -- how far a hit throws (0 to 1): there within three frames, then back. now = where it is, since = seconds since the hit
 function Art.punch(now: number, since: number, dt: number): number
@@ -72,10 +73,10 @@ function Art.sound(name: string, volume: number?, pitch: number?)
 	if not b then
 		b = { at = 0, list = {} }
 		bank[name] = b
-		local cut = Art.Sounds[name] or Second[name]
+		local cut = Art.Sounds[name] or Second[name] or Third[name]
 		for i = 1, 3 do
 			local s = Instance.new("Sound")
-			s.Name, s.SoundId, s.PlaybackRegionsEnabled, s.PlaybackRegion = "LTD_" .. name, if Art.Sounds[name] then Art.Sfx else Art.Sfx2, true, NumberRange.new(cut[1], cut[2])
+			s.Name, s.SoundId, s.PlaybackRegionsEnabled, s.PlaybackRegion = "LTD_" .. name, if Art.Sounds[name] then Art.Sfx elseif Second[name] then Art.Sfx2 else Art.Sfx3, true, NumberRange.new(cut[1], cut[2])
 			s.Parent = game:GetService("SoundService")
 			b.list[i] = s
 		end

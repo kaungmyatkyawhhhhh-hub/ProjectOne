@@ -171,3 +171,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | the page of a gift had a button to buy the next one | on every reused page look at each button again
 - 23 Dec | legends td | the base bar stayed red in the next match, because its colour was only set when it was hit | whatever a hit changes must also change back when the value is refilled: test a second match after a lost one
 - 23 Dec | legends td | words on screen stood behind the open window | show every message once with a window open
+- 23 Dec | legends td | one cap of 16 units for everybody together, never tried with friends | every number in a match gets tried with 1, 2 and 4 players (bot) before it counts as done
+- 23 Dec | legends td | my bot lost all 4-player games because it stopped upgrading when nothing fitted, I nearly made the enemies weaker | when a sim says never, look at what the bot did before changing the game

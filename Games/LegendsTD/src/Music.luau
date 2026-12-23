@@ -7,6 +7,7 @@ local Music = {} :: any
 Music.Files = {
 	Silbon = { File = "rbxassetid://123603493684423", Loops = { home = { 0.4, 46.1143 }, waves = { 46.9143, 108.8498 }, boss = { 109.6498, 160.0498 } } }, -- joropo (art/music.py)
 	Yaga = { File = "rbxassetid://89651823168361", Loops = { home = { 0.4, 48.4 }, waves = { 49.2, 113.2 }, boss = { 114, 175.3954 } } }, -- winter forest (art/music_yaga.py)
+	Kappa = { File = "rbxassetid://128009829140853", Loops = { home = { 0.4, 54.9455 }, waves = { 55.7455, 124.3169 }, boss = { 125.1169, 189.5071 } } }, -- the river (art/music_kappa.py)
 }
 Music.Volume = { home = 0.24, waves = 0.3, rest = 0.19, boss = 0.36 }
 Music.tracks = {} :: any

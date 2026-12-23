@@ -429,7 +429,8 @@ function stepEnemy(e: any, dt: number, now: number)
 		e.out += dt * (State:GetAttribute("Speed") or 1)
 		lift += 2.6 * math.max(0, sin(math.min(1, e.out / 0.38) * math.pi))
 	end
-	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(if e.dash then -26 else -4 + 30 * knock), 0, rad((def.Roll or 6) * s))
+	e.lay = (e.lay or 0) + ((if e.lies then 1 else 0) - (e.lay or 0)) * math.min(1, dt * 11) -- a daruma that fell: flat on its back, and up again
+	local up = at * CF(0, lift, 0) * CFrame.Angles(rad(if e.dash then -26 else -4 + 30 * knock + 84 * e.lay), 0, rad((def.Roll or 6) * s))
 	local arms = {} :: any
 	if def.Arms == "swing" then
 		arms = { ArmL = CFrame.Angles(rad(30 * s), 0, 0), ArmR = CFrame.Angles(rad(-30 * s), 0, 0) }
@@ -890,8 +891,42 @@ function World.whistle()
 		end
 	end
 end
+-- the Kappa goes under: a splash where he goes in, rings on the water above him, a bigger splash where he comes up
+local function dive(e: any, speed: number)
+	local function splash(big: number)
+		local at = V3(e.pos.X, ROAD + 0.2, e.pos.Z)
+		FX.emit("snow", at + V3(0, 0.6, 0), rgb(214, 246, 255), math.floor(16 * big), 1.3 * big, V3(0, 1, 0))
+		FX.emit("smoke", at + V3(0, 0.4, 0), rgb(176, 230, 246), math.floor(8 * big), 1.2 * big)
+		FX.ground("wave", at, 1, 7 * big, 0.45, rgb(206, 244, 255), 0.1)
+		FX.shake(0.25 * big)
+		Art.sound("splash", 0.6 * big, 1.25 - 0.2 * big)
+	end
+	local rings = 6
+	FX.after(Cfg.Hop.Crouch / speed, function()
+		if e.pos and not e.falling then
+			splash(1)
+		end
+	end)
+	for i = 1, rings do
+		FX.after((Cfg.Hop.Crouch + Cfg.Hop.Air * i / (rings + 1)) / speed, function()
+			if e.pos and not e.falling then
+				FX.ground("wave", V3(e.pos.X, ROAD + 0.2, e.pos.Z), 0.6, 4, 0.4, rgb(206, 244, 255), 0.35)
+			end
+		end)
+	end
+	FX.after((Cfg.Hop.Crouch + Cfg.Hop.Air) / speed, function()
+		if e.pos and not e.falling then
+			splash(1.5)
+		end
+	end)
+end
 function World.hop()
 	local e = World.boss()
+	if e and e.pos and Cfg.Hop.Under then
+		e.hop = 0
+		dive(e, State:GetAttribute("Speed") or 1)
+		return
+	end
 	if e and e.pos then
 		local speed = State:GetAttribute("Speed") or 1
 		e.hop = 0

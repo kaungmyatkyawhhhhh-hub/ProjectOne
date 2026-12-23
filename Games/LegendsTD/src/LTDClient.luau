@@ -88,7 +88,7 @@ function on.hop()
 	Weather.gust()
 	if not told then
 		told = true
-		Hud.toast("The hut can jump! Put units further down the road.", rgb(170, 220, 255), 3.5)
+		Hud.toast(Cfg.Hop.Say, rgb(170, 220, 255), 3.5)
 	end
 end
 function on.hat(e)

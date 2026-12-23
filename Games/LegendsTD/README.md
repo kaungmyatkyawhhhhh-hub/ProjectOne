@@ -181,3 +181,9 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - **For deletion requests:** `LTD_Mail` has keys by player number too, like `LTD_Best_*`.
   - **Two old faults:** after a lost match the next one began with a red base bar at full health; words on screen stood behind an open window, dim and half covered.
   - Checks: `invite_check` 7, `fx_check` +3, `gui_check` +1, all failed before. 172 pass.
+- **Two players for the first time, room for friends, and the river's sound, 23 Dec (founder list, owner away).** Not published.
+  - **First real two-player match** (`tests/two_players.luau`: a robot plays both sides in three extra Studio windows and writes a report). Both ride one gate together, each has their own coins, nobody can sell the other's unit, one leaves and the match goes on, the result page is right, no errors. Not checked: four players, two real people, the real teleport.
+  - **Old fault:** 16 units on the whole map for everybody together. Four friends had 4 each, fewer than the 5 cards in their hand, and whoever came late to a full map could place nothing. Now each has their own number (`C.UnitCaps`): 16 alone, 12, 10, 8 with 1, 2, 3 friends. The bot wins 67, 75, 83, 92 of 100 (12 games each, starter team), so friends help and it stays a fight.
+  - **"Units 5/16"** stands next to the coins, orange when it is full.
+  - **For the Kappa (still not in the game):** he dives with a splash and rings on the water (`dive` in World), a fallen daruma lies on its back and gets up, his hint is his own (`Hop.Say`). Six sounds (`art/sfx_kappa.py`) and three pieces of music (`art/music_kappa.py`: koto, shamisen, bamboo flute, drum), all our own. Loudness and balance measured against the two old tracks. Not checked: by ear.
+  - Checks: `friends_check` +2, `kappa_check` +1, failed before. 175 pass.

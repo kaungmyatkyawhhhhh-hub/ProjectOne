@@ -64,5 +64,35 @@ check("every door for gold is counted: match, goal, chest", function()
 	end
 	return n == 3, `{n} of 3`
 end)
+do -- who may place how many
+	local Sim = require(game.ServerScriptService:FindFirstChild("LTDServer", true).Sim:Clone())
+	C.use("Silbon", false, "Plains")
+	local function room(s, id) -- places until the match says no
+		s.players[id].coins = 1e6
+		local n = 0
+		for x = -90, 90, 7 do
+			for z = -60, 60, 7 do
+				n += if s:act(id, "Place", Vector3.new(x, 0, z) * 0.45, "Llanero") then 1 else 0
+			end
+		end
+		return n
+	end
+	check("four friends can each build a whole team, not four units", function()
+		local s = Sim.new(C, 1)
+		for i = 1, 4 do
+			s:join(i, { Llanero = 1 })
+		end
+		local a, b = room(s, 1), room(s, 4)
+		return a == 8 and b == 8, `{a} and {b} units`
+	end)
+	check("who comes late can still build, however many already stand", function()
+		local s = Sim.new(C, 1)
+		s:join(1, { Llanero = 1 })
+		local a = room(s, 1)
+		s:join(2, { Llanero = 1 })
+		local b = room(s, 2)
+		return a == 16 and b == 12, `{a}, then {b}`
+	end)
+end
 L:Destroy()
 return table.concat(out, "\n")

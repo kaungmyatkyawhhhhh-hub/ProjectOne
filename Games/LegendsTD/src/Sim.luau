@@ -54,13 +54,12 @@ function Sim.act(self: any, id: number, what: string, a: any, b: any): (boolean,
 		if not def or typeof(a) ~= "Vector3" then
 			return false, nil
 		end
-		local all, mine, spots = 0, 0, {}
+		local mine, spots = 0, {}
 		for _, u in self.units do
-			all += 1
 			mine += if u.owner == id then 1 else 0
 			table.insert(spots, u.pos)
 		end
-		if all >= cfg.UnitCap or mine >= math.ceil(cfg.UnitCap / self:count()) then
+		if mine >= cfg.UnitCaps[math.clamp(self:count(), 1, #cfg.UnitCaps)] then
 			return false, "No more room! Upgrade instead."
 		elseif p.coins < def.Cost then
 			return false, "Not enough coins!"

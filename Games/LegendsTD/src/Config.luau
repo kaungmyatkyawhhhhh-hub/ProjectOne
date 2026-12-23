@@ -69,7 +69,7 @@ C.Units = {
 		Damage = { 78, 150, 280, 530 }, Rate = { 1.5, 1.4, 1.3, 1.15 }, Range = { 30, 33, 37, 42 }, Splash = 11 },
 }
 C.Loadout = 5
-C.UnitCap = 16
+C.UnitCaps = { 16, 12, 10, 8 } -- units each, alone or with 1, 2, 3 friends. The bot wins 67, 75, 83, 92 of 100 with this and CoopHP (23 Dec)
 -- FOR ROBUX. Fixed things only: no gold, no luck, no rolls (owner). Id = 0: not made on Roblox yet, so nobody sees it. Want = the price we would ask, the real one comes from Roblox
 C.Shop = {
 	{ Key = "Pack", Id = 0, Pass = true, Want = 99, Title = "RANCH TEAM", Line = "Capybara and Gallo", Units = { "Capybara", "Gallo" }, Color = rgb(64, 156, 255) },
@@ -181,7 +181,7 @@ C.Legends = {
 			{ { "Boss", 1, 1, 0 }, { "Broom", 26, 0.6, 9 }, { "Goose", 20, 0.5, 20 } },
 		},
 		Whistle = false,
-		Hop = { First = 7, Every = 9, Far = 20, Crouch = 0.45, Air = 0.75 }, -- the hut jumps along the road, over your units' range
+		Hop = { First = 7, Every = 9, Far = 20, Crouch = 0.45, Air = 0.75, Say = "The hut can jump! Put units further down the road." }, -- the hut jumps along the road, over your units' range
 		Bag = { At = { 0.75, 0.5, 0.25 }, Count = 8, Kind = "Goose", Say = "Her geese fly out!" },
 		OmenWaves = { [3] = "The ground shakes. Something big is walking...", [6] = "Did that house just move?" },
 	},
@@ -210,7 +210,7 @@ C.Legends = {
 			{ { "Boss", 1, 1, 0 }, { "Lantern", 28, 0.6, 9 }, { "Umbrella", 20, 0.5, 20 } },
 		},
 		Whistle = false,
-		Hop = { First = 7, Every = 10, Far = 18, Crouch = 0.5, Air = 1.1, Under = true }, -- he dives: nobody can hit him until he comes up
+		Hop = { First = 7, Every = 10, Far = 18, Crouch = 0.5, Air = 1.1, Under = true, Say = "He dives! Nobody can hit him under water." }, -- he dives: nobody can hit him until he comes up
 		Bow = { At = { 0.7, 0.35 }, Open = 7, Time = 5, Harm = 1.6, Say = "He is very polite. BOW!" }, -- at these HP shares you can bow. He bows back, his water runs out: he stands still and takes Harm times the damage
 		Bag = { At = { 0.5 }, Count = 8, Kind = "Lantern", Say = "He calls the lanterns!" },
 		OmenWaves = { [3] = "Something splashed. Who took the cucumbers?", [7] = "Wet footprints, all along the road..." },

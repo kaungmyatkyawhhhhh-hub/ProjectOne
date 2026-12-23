@@ -100,6 +100,10 @@ check("a daruma falls once and gets up again, then it stays down", function()
 	run(s, 0.05)
 	return said.rise == 1 and up == d.max * C.Enemies.Daruma.Rise and not table.find(s.enemies, d), `up with {C.Enemies.Daruma.Rise * 100}%`
 end)
+check("the screen shows a dive as a dive, and a daruma that fell lies down", function()
+	local w = game.ReplicatedStorage.LTD.World.Source
+	return C.Hop.Say ~= nil and w:find("Cfg.Hop.Under", 1, true) ~= nil and w:find("e.lay", 1, true) ~= nil and not game:GetService("StarterPlayer"):FindFirstChild("LTDClient", true).Source:find("The hut can jump", 1, true), "it was drawn as the jump of the hut"
+end)
 check("every wave can be played: all its enemies exist, he comes last", function()
 	for i, w in C.Waves do
 		for _, g in w do
