@@ -1,7 +1,7 @@
 # Christmas publish plan
 
 **Owner, 23 Dec, asked what comes first: "Must-haves, publish".** The owner presses Publish; no session does.
-Live now: v3532 (10 Dec). Place now: v4694. About 1,160 saves have never been live, so checking beats adding.
+Live now: v3560 (10 Dec, published 05:09; found by body-limbs, was wrongly written as v3532; the owner confirms it in Version History before publishing). That day's publishes were made from the owner's ALT account, so the alt could publish then. Place now: v4694. About 1,160 saves have never been live, so checking beats adding.
 
 ## Times (owner's PC clock)
 | When | What |
@@ -27,7 +27,7 @@ Forged and Gemstone, North Star compass, other windows by hand, map and props, a
 body-limbs picture, then menus, then lighting (short), then onboarding's first full check, then money. Bug fixes for a blocker go first. Short holds.
 
 ## Rules
-- **No going back to v3532 once players have joined** (money check, 23 Dec): the old code cuts saves above Growth Spurt 6 and stores that. If something breaks: switch the broken feature off or publish a fix. Going back is only for the first minutes, when nothing else works.
+- **No going back to v3560 once players have joined** (money check, 23 Dec): the old code cuts saves above Growth Spurt 6 and stores that. If something breaks: switch the broken feature off or publish a fix. Going back is only for the first minutes, when nothing else works.
 - Creator Hub prices, names and passes off sale: the owner changes them **right when publishing, not before**. List: `2026-12-23 Money, saves and place health check.md`.
 - `FreshPlayer` off in the published version; the last session with the lock does it, and nobody presses Play until it is back on.
 - The checker did not build the thing. Receipt line on every report.

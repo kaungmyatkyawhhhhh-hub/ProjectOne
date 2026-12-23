@@ -21,9 +21,9 @@ tags: [gymarc, publish-check, money]
    - Fix: change the text in `Config/Limiteds`, and show Roblox's live price on those buttons.
 4. **Prices on Creator Hub** (owner list below). They still have the old values.
 
-## Danger: going back to v3532 would damage saves
+## Danger: going back to v3560 would damage saves
 The plan's "restore the old version" is not safe once players have joined the new one. The old code only knows 6 Growth Spurts: a save above 6 is cut back to 6, given 10M EXP per muscle, and saved. Publishing the new version again would not give the spurts back.
-- Seen in the 24 Nov autosave's code. v3532 is from 10 Dec, before the 25 spurts of 14 Dec, so it should be the same, but v3532 itself was not opened.
+- Seen in the 24 Nov autosave's code. v3560 is from 10 Dec, before the 25 spurts of 14 Dec, so it should be the same, but v3560 itself was not opened.
 - Safer: fix forward, or switch the broken feature off. Go back only in the first minutes, if nothing else works.
 
 ## Owner: Creator Hub list
