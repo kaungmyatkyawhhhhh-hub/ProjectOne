@@ -34,13 +34,18 @@ local function wholeOf(part: BasePart): Instance?
 	return whole
 end
 
--- a wall, a floor, a ceiling: never hidden, so a good view has none in it. A slab is thin: a thick block (a tree) may go.
--- Anything in a folder named Walls counts, however narrow its panels
-local function isWall(part: BasePart): boolean
+-- a wall, a floor, a ceiling: never hidden, so a good view has none in it. Only a thick block you stand inside (the big
+-- Christmas tree) may go. Anything in a folder named Walls counts, however narrow its panels
+local function isWall(part: BasePart, center: Vector3?): boolean
 	local x, y, z = part.Size.X, part.Size.Y, part.Size.Z
 	local most, least = math.max(x, y, z), math.min(x, y, z)
 	if wholeOf(part) then return false end
-	if most > ClearShot.MaxHide or (least < 4 and x + y + z - most - least > 8) then return true end
+	if most > ClearShot.MaxHide then return true end
+	if x + y + z - most - least > 8 then
+		if least < 4 or not center then return true end
+		local p = part.CFrame:Inverse() * center
+		return not (math.abs(p.X) < x / 2 and math.abs(p.Y) < y / 2 and math.abs(p.Z) < z / 2)
+	end
 	local up = part.Parent
 	while up and up ~= workspace do
 		if up.Name == "Walls" or up.Name == "ExteriorWalls" then return true end
@@ -56,7 +61,7 @@ function ClearShot.Around(character: Instance, center: Vector3, radius: number)
 			local half = d.Size * 0.5
 			local r = half.Magnitude
 			if (d.Position - center).Magnitude - r < radius and not d:IsDescendantOf(character) then
-				table.insert(list, { part = d, pos = d.Position, r = r, half = half, inv = d.CFrame:Inverse(), wall = isWall(d) })
+				table.insert(list, { part = d, pos = d.Position, r = r, half = half, inv = d.CFrame:Inverse(), wall = isWall(d, center) })
 			end
 		end
 	end
@@ -157,7 +162,7 @@ function ClearShot.Hide(character: Instance, hits, center: Vector3, radius: numb
 		if whole then
 			hide(whole)
 			for _, d in ipairs(whole:GetDescendants()) do hide(d) end
-		elseif not isWall(part) then
+		elseif not isWall(part, center) then
 			hide(part)
 			for _, d in ipairs(part:GetChildren()) do hide(d) end
 		else

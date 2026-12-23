@@ -11,29 +11,34 @@ local EDITS = {
 	[UI.MiniOffer] = { { "\tfunction api.IsShowing() return showing end\n", [[
 	function api.IsShowing() return showing end
 	-- (23 Dec, GYM BUDDY sat on the dumbbell window) waits = true: a card nobody asked for steps away while a window is open, and
-	-- comes back once no window, machine or moment has the screen (dropped after 2 minutes)
+	-- comes back ONCE, when no window, machine, moment or other card has the screen (dropped after 5 minutes)
 	if spec.waits then
-		local show, pending, endsAt = api.Show, nil, 0
+		local show, pending, endsAt, cameBack = api.Show, nil, 0, false
 		local function windowUp(): boolean return player:GetAttribute("WindowOpen") == true end
 		local function busy(): boolean
-			return windowUp() or player:GetAttribute("OnMachine") == true or require(script.Parent.UIBus).MomentOn()
+			return windowUp() or player:GetAttribute("OnMachine") == true or require(script.Parent.UIBus).MomentOn() or MiniOffer.AnyShowing()
 		end
 		local function waitFor(seconds: number)
 			local mine = { seconds = seconds }
 			pending = mine
 			task.spawn(function()
 				local clear = 0
-				for _ = 1, 120 do
+				for _ = 1, 300 do
 					task.wait(1)
 					if pending ~= mine then return end
 					clear = if busy() then 0 else clear + 1
-					if clear >= 2 then api.Show(mine.seconds) return end
+					if clear >= 2 then
+						pending, endsAt = nil, os.clock() + mine.seconds
+						show(mine.seconds)
+						return
+					end
 				end
 				if pending == mine then pending = nil end
 			end)
 		end
 		function api.Show(seconds: number?)
 			local time = seconds or spec.seconds or 14
+			cameBack = false
 			if windowUp() then waitFor(time) return end
 			pending, endsAt = nil, os.clock() + time
 			show(time)
@@ -43,7 +48,7 @@ local EDITS = {
 			if windowUp() and showing then
 				local rest = math.max(endsAt - os.clock(), 6)
 				hide()
-				waitFor(rest)
+				if not cameBack then cameBack = true waitFor(rest) end
 			end
 		end)
 	end

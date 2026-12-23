@@ -183,3 +183,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | gui-modern | HOME turned the body to its new camera, the pose script turned it back to the old one in the same frame | two scripts own one value: set it last, or let one own it
 - 23 Dec | onboarding | took the lock while menus held it: chained the lock write after a watcher that had ended "STILL HELD" | read the watcher's result first, claim in a separate step
 - 23 Dec | gui-modern | GYM BUDDY checked for an open window only before it showed, so a window opened later sat under it | a pop-up must also step away when something opens AFTER it
+- 23 Dec | gui-modern | HOME's camera fix for one tree let whole town buildings vanish (found by a separate checker before it went in) | loosen a rule only for the case that failed, then test it everywhere the old rule held

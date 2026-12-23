@@ -13,7 +13,7 @@ local bad = 0
 local function ok(what, pass) print((if pass then "PASS " else "FAIL ") .. what) if not pass then bad += 1 end end
 
 -- the offer card, on a pretend clock. The script's own lines from "local api" to "return api"
-local function world(src, waits)
+local function world(src, waits, other)
 	local now, threads, attrs, listeners, moment = 0, {}, {}, {}, false
 	local function resume(co, ...) local good, wait = coroutine.resume(co, ...) assert(good, wait) if coroutine.status(co) ~= "dead" then table.insert(threads, { at = now + (wait or 0), co = co }) end end
 	local obj obj = setmetatable({}, { __index = function(_, k) if k == "Connect" then return function() end end return obj end, __call = function() return obj end, __newindex = function() end })
@@ -22,7 +22,7 @@ local function world(src, waits)
 	local a = assert(src:find("\tlocal api = { gui = gui, buttons = {} }", 1, true))
 	local _, b = src:find("\treturn api\n", a, true)
 	local from = src:sub(a, b):gsub("\tfor i, b in ipairs%(spec.buttons%) do.-\n\tend\n", "", 1)
-	local e = setmetatable({ gui = gui, player = player, spec = { name = "GymBuddyOffer", seconds = 14, buttons = {}, waits = waits or nil }, live = {}, close = { Activated = { Connect = function() end } }, card = {}, barTop = function() return 96 end,
+	local e = setmetatable({ gui = gui, player = player, spec = { name = "GymBuddyOffer", seconds = 14, buttons = {}, waits = waits or nil }, live = {}, MiniOffer = { AnyShowing = function() return other and other() end }, close = { Activated = { Connect = function() end } }, card = {}, barTop = function() return 96 end,
 		slot = { GetDescendants = function() return {} end }, UDim2 = { new = function() end, fromOffset = function() end }, Theme = { Fade = function() return nil end }, sub = {}, title = {}, art = obj, row = {}, single = true,
 		os = { clock = function() return now end }, script = { Parent = { UIBus = "bus" } }, require = function() return { MomentOn = function() return moment end } end,
 		task = { wait = function(t) return coroutine.yield(t) end, spawn = function(f) resume(coroutine.create(f)) end, defer = function() end,
@@ -49,7 +49,14 @@ for _, v in { { "before", before.mini }, { "after", mini.Source } } do
 	w = world(v[2], true) w.set("WindowOpen", true) w.api.Show() w.go(2) ok("asked for while a window is open: waits", not w.on())
 	w.set("WindowOpen", false) w.go(3) ok("then shows", w.on())
 	w.set("WindowOpen", true) w.api.Hide() w.set("WindowOpen", false) w.go(10) ok("hidden by its script: does not come back", not w.on())
-	w = world(v[2], true) w.set("WindowOpen", true) w.api.Show() w.go(130) w.set("WindowOpen", false) w.go(10) ok("dropped after 2 minutes", not w.on())
+	w = world(v[2], true) w.set("WindowOpen", true) w.api.Show() w.go(310) w.set("WindowOpen", false) w.go(10) ok("dropped after 5 minutes", not w.on())
+	w = world(v[2], true) w.api.Show() w.go(3)
+	local times = 0
+	for _ = 1, 6 do w.set("WindowOpen", true) w.go(2) w.set("WindowOpen", false) w.go(3) if w.on() then times += 1 end end
+	ok("six windows in a row: it comes back once", times == 1)
+	local up = true
+	w = world(v[2], true, function() return up end) w.set("WindowOpen", true) w.api.Show() w.set("WindowOpen", false) w.go(10) ok("waits for another card to go", not w.on())
+	up = false w.go(3) ok("then shows alone", w.on())
 	w = world(v[2], false) w.api.Show() w.go(3) w.set("WindowOpen", true) w.go(1) ok("cards without waits (coins offer in the shop) are unchanged", w.on())
 end
 ok("the three uninvited cards wait", friend.Source:find("waits = true", 1, true) and back.Source:find("waits = true", 1, true) and join.Source:find("waits = true", 1, true) and true)
