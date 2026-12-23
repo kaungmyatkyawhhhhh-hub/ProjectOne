@@ -883,7 +883,7 @@ local function nameUnder(e: any)
 			Art.sound("upgrade", 0.45)
 		end)
 	end
-	local more = (me:GetAttribute("Gold") or 0) >= Cfg.CrateCost
+	local more = not e.gift and (me:GetAttribute("Gold") or 0) >= Cfg.CrateCost
 	local ok = button(f, GREEN, U2(150, 48), { Name = "NICE", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, if more then 98 else 0, 0, 98) }, closeWindow, "go")
 	text(ok, "NICE!", 21, { Size = UDim2.fromScale(1, 1) })
 	if more then
@@ -1105,6 +1105,54 @@ local function fly(f: any, from: Vector2, to: Vector2) -- the gold jumps from th
 			Art.sound("pop", 0.25, 1 + i * 0.06)
 		end)
 	end
+end
+Hud.Quiet = 0 -- seconds you stand in the hall with nothing open
+function Hud.gift(now: number) -- today's gift: seven in a row, one big button
+	local w, gap = 82, 8
+	local W = 7 * w + 6 * gap
+	local f = window(W, 270, "TODAY'S GIFT")
+	for i, g in Goals.Gifts do
+		local x = (i - 1) * (w + gap)
+		local b = glass(f, x, 48, w, 128)
+		paint(b, if i < now then GREEN elseif i == now then GOLD elseif g.Unit then Cfg.Rarity[Cfg.Units[g.Unit].Rarity].Color else NAVY)
+		local side_ = if g.Unit then 74 else 54
+		local pic = icon(b, g.Unit or "Gold", side_, { AnchorPoint = V2(0.5, 0.5), Position = U2(w / 2, 62) })
+		text(b, tostring(i), 15, { Position = U2(0, 6), Size = U2(w, 18) })
+		text(b, if g.Unit then Cfg.Units[g.Unit].Name else tostring(g.Gold), if g.Unit then 13 else 18, { Position = U2(0, 100), Size = U2(w, 20), TextColor3 = if g.Unit then WHITE else rgb(255, 214, 90) })
+		if i < now then
+			pic.ImageTransparency = 0.55
+			icon(b, "Check", 40, { AnchorPoint = V2(0.5, 0.5), Position = U2(w / 2, 62), ZIndex = 6 })
+		elseif i == now then
+			notch(b)
+			shine(b)
+			Hud.GiftTile = { frame = f, box = b, pic = pic, x = x + w / 2, w = w }
+		end
+	end
+	local go: any
+	go = button(f, GREEN, U2(210, 52), { Name = "TAKE", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 190) }, function()
+		if Goals.gift(me) then
+			Act:FireServer("Gift")
+		else
+			closeWindow()
+		end
+	end, "go")
+	Hud.GiftTile.word = text(go, "TAKE", 24, { Size = UDim2.fromScale(1, 1) })
+	Hud.GiftTile.foot = text(f, "A new gift every day you play. Miss a day? You lose nothing.", 16, { Position = U2(0, 250), Size = U2(W, 22), FontFace = BOLD, TextColor3 = rgb(206, 212, 236) })
+end
+function Hud.gave(gold: number) -- the gold flies to yours, and you see what comes next
+	local q = Hud.GiftTile
+	if not (q and q.frame == current) then
+		Hud.toast(`+{gold} gold!`, rgb(255, 214, 90), 3)
+		return
+	end
+	fly(q.frame, V2(q.x, 110), V2(470, 18))
+	Art.sound("prize", 0.45)
+	paint(q.box, GREEN)
+	q.pic.ImageTransparency = 0.55
+	icon(q.box, "Check", 40, { AnchorPoint = V2(0.5, 0.5), Position = U2(q.w / 2, 62), ZIndex = 6 })
+	local nxt = Goals.Gifts[(me:GetAttribute("GiftN") or 0) % #Goals.Gifts + 1]
+	q.word.Text, q.foot.Text = "NICE!", `Next day you play: {if nxt.Unit then Cfg.Units[nxt.Unit].Name else nxt.Gold .. " gold"}!`
+	q.foot.TextColor3, q.foot.TextSize = rgb(255, 224, 130), 19
 end
 local function openGoals()
 	local W, day = 560, me:GetAttribute("GDay") or 0
@@ -1664,6 +1712,16 @@ function Hud.step(dt: number)
 	goldPill.Visible = lobby and full and not windowOpen
 	if home.Visible and loaded then
 		drawHome()
+	end
+	local gift = lobby and full and not trip.Enabled and not Reveal.On and (me:GetAttribute("Gate") or "") == "" and Goals.gift(me) or nil
+	if not lobby then
+		Hud.Quiet = 0
+	elseif gift and not windowOpen then
+		Hud.Quiet += 0.07
+		if Hud.Quiet > 1.4 then
+			Hud.Quiet = -1e9 -- closed without taking it: it comes back after your next match
+			Hud.gift(gift)
+		end
 	end
 	musicBtn.Visible, musicBtn.Position = loaded and (full or not lobby) and not Reveal.On, UDim2.new(1, if playing then -84 else -12, 0, 8)
 	Art.icon(musicIcon, if me:GetAttribute("NoMusic") then "Mute" else "Note")

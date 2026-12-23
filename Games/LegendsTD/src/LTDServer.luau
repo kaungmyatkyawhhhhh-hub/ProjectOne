@@ -588,6 +588,18 @@ Act.OnServerEvent:Connect(function(p: Player, what: any, a: any, b: any)
 		set(p, "NoMusic", not get(p, "NoMusic"))
 	elseif what == "Crate" then
 		openCrate(p)
+	elseif what == "Gift" and not (sim and sim.phase ~= "Result") then
+		local e = nil
+		local g = Goals.takeGift(p, function(kind)
+			local new, star, full = give(p, kind)
+			e = { t = "crate", kind = kind, new = new, star = star, full = full, gift = true }
+		end)
+		if g then
+			if g.Gold then
+				stats:gold(p, g.Gold, "Gift")
+			end
+			Fx:FireClient(p, { e or { t = "gift", gold = g.Gold } })
+		end
 	elseif what == "Code" then
 		local n, why = Codes.take(p, a, Codes.List, os.time())
 		if n then

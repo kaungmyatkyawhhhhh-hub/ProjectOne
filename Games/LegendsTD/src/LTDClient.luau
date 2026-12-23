@@ -158,6 +158,9 @@ function on.goal(e)
 		Art.sound("prize", 0.4)
 	end)
 end
+function on.gift(e)
+	Hud.gave(e.gold)
+end
 function on.code(e)
 	Hud.code(if e.gold then `It works: +{e.gold} gold!` else e.why, e.gold ~= nil)
 	Art.sound(if e.gold then "prize" else "pop", 0.4)

@@ -168,3 +168,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | legends td | all 156 tests green, but the server script stopped at line 13 (a name used before it was made) | after every change to a start script: order_check, then one Play
 - 23 Dec | legends td | Hud reached the 200 local names Luau allows, the edit did not compile | new parts of the interface go in their own module
 - 23 Dec | legends td | a message showed behind the field you typed in | put the answer where the player is looking
+- 23 Dec | legends td | the page of a gift had a button to buy the next one | on every reused page look at each button again

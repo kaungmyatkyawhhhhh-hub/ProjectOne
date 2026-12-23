@@ -48,4 +48,27 @@ function Goals.claim(p: Instance, i: any, day: number): number?
 	p:SetAttribute("Gold", p:GetAttribute("Gold") :: number + g.Gold)
 	return g.Gold
 end
+-- a gift for every day you play. A missed day costs nothing: you go on where you were (owner: no pressure). GiftN = how many you took, GiftDay = the last day
+Goals.Gifts = { { Gold = 100 }, { Unit = "Capybara" }, { Gold = 120 }, { Gold = 150 }, { Unit = "Gallo" }, { Gold = 200 }, { Gold = 300 } } :: { any }
+function Goals.gift(p: Instance): number? -- which one waits for you now
+	if not p:GetAttribute("Played") or p:GetAttribute("GiftDay") == p:GetAttribute("GDay") then
+		return nil
+	end
+	return (p:GetAttribute("GiftN") or 0) % #Goals.Gifts + 1
+end
+function Goals.takeGift(p: Instance, give: (string) -> ()): any
+	local i = Goals.gift(p)
+	if not i then
+		return nil
+	end
+	local g = Goals.Gifts[i]
+	p:SetAttribute("GiftN", (p:GetAttribute("GiftN") or 0) + 1)
+	p:SetAttribute("GiftDay", p:GetAttribute("GDay"))
+	if g.Unit then
+		give(g.Unit)
+	else
+		p:SetAttribute("Gold", p:GetAttribute("Gold") :: number + g.Gold)
+	end
+	return g
+end
 return Goals
