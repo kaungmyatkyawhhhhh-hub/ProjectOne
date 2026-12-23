@@ -2,6 +2,9 @@
 import bpy, os, numpy as np
 from mathutils import Matrix
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mesh'); bpy.ops.wm.open_mainfile(filepath=OUT + '/gauntlet_v5_R.blend')
+for i in bpy.data.images:  # empty parts of the colour sheets: pine green, not black (fresh eyes, 23 Dec: ragged red on black or on red reads as blood)
+    if '_color' in i.name:
+        p = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(p); p = p.reshape(-1, 4); e = p[:, :3].max(1) == 0; print('EMPTY', i.name, round(float(e.mean()), 3)); p[e, :3] = (.07, .36, .22); i.pixels.foreach_set(p.ravel()); i.update()
 im = next(i for i in bpy.data.images if i.name.startswith('NSG_Cuff_color')); px = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(px); px = px.reshape(-1, 4); c = px[:, :3]; mx, mn = c.max(1), c.min(1)
 fur = (mn > .12) & ((mx - mn) < .16 * mx + .03); print('FUR share', fur.mean(), 'mean before', c[fur].mean()); c[fur] = np.clip(c[fur], 0, 1) ** .55; print('after', c[fur].mean())
 px[:, :3] = c; im.pixels.foreach_set(px.ravel()); im.update(); im.filepath_raw = OUT + '/v5_NSG_Cuff_color_final.png'; im.file_format = 'PNG'; im.save()
