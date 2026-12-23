@@ -90,7 +90,9 @@ if bottom > 0 then capPanel.Position = UDim2.new(0.5, 0, 0, (bottom - capRoot.Ab
 	end
 ]] },
 		{ "\t\tcamera.FieldOfView = 50\n", "\t\tcamera.FieldOfView = fov\n" },
-		{ "{ CFrame = target, FieldOfView = 50 }", "{ CFrame = target, FieldOfView = fov }" },
+		-- (closed within half a second, that move went on and left the wrong view angle)
+		{ "\t\tLoadline.Tween(camera, 0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out, { CFrame = target, FieldOfView = 50 })", "\t\tsaved.move = Loadline.Tween(camera, 0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out, { CFrame = target, FieldOfView = fov })" },
+		{ "\tif saved then camera.FieldOfView = saved.fov saved = nil end\n", "\tif saved then\n\t\tif saved.move then saved.move:Cancel() end\n\t\tcamera.FieldOfView = saved.fov\n\t\tsaved = nil\n\tend\n" },
 		{ "\tisOpen = true\n\tpill:SetActive(true)\n", "\tisOpen = true\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(true)\n\tpill:SetActive(true)\n" },
 		{ "\tpill:SetActive(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n", "\tpill:SetActive(false)\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n" },
 	},
