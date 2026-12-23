@@ -33,7 +33,10 @@ for _, pair in {
 			bodyH += rowH
 ]] },
 } do table.insert(GLOW_MENU, pair) end
+local BOOSTS = { { "not UIBus.MenuOpen and player:GetAttribute(\"WindowOpen\") ~= true", "not UIBus.MenuOpen and not UIBus.CoverOpen(playerGui) and player:GetAttribute(\"WindowOpen\") ~= true" } }
 local CHRISTMAS = {
+	-- a phone: the window shrank to the room's height and used under half the width; it is wider there now (every page fills its width)
+	{ "\t\tplayer:SetAttribute(\"XmasFit\", fitScale.Scale)\n", "\t\tplayer:SetAttribute(\"XmasFit\", fitScale.Scale)\n\t\tlocal screenW = if root.Size.X.Scale == 0 then root.Size.X.Offset else require(ReplicatedStorage.Shared.UI.Layout).Screen().X / s\n\t\tlocal wide = if fitScale.Scale < 0.95 then math.clamp(math.floor(screenW * 0.72 / (Kit.PanelScale * fitScale.Scale)), W, 900) else W\n\t\tpanel.Size = UDim2.new(wide / W, 0, 1, 0)\n" },
 	{ "if pnl then pnl.Size = UDim2.new(1, 14, 0, math.ceil(38 * s + 12)) end", "if pnl then pnl.Size, pnl.Visible = UDim2.new(1, 14, 0, math.ceil(38 * s + 12)), n > 0 end -- (23 Dec: no packs = no empty blue box)" },
 	{ "Size = UDim2.new(1, -262, 0, 24), TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true, TextWrapped = false, Parent = calendarPage })\nfooter.TextWrapped = false",
 		"Size = UDim2.new(1, -262, 0, 42), TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true, TextWrapped = true, Parent = calendarPage })\nfooter.TextWrapped = true -- (23 Dec: two lines, it ran under INVITE)" },
@@ -49,7 +52,9 @@ local EDITS = {
 					local atTable = mine[bully.id] and mine[bully.id].prompt
 					if bp or atTable then
 ]] },
-		{ "if bp.ActionText ~= act0 then bp.ActionText = act0 end\n", "if bp and bp.ActionText ~= act0 then bp.ActionText = act0 end\n\t\t\t\t\t\tif atTable and atTable.Parent and atTable.ActionText ~= act0 then atTable.ActionText = act0 end\n" },
+		{ "if bp.ActionText ~= act0 then bp.ActionText = act0 end\n", "if bp and bp.ActionText ~= act0 then bp.ActionText = act0 end\n\t\t\t\t\t\tlocal actT = if Story.NeedMet(d, bully) then \"Arm Wrestle\" elseif ok0 then \"Locked · \" .. (if total0 < need0 then require(Shared.Config.LiftRanks).Commas(need0 - total0) .. \" lb to go\" else \"Growth Spurt \" .. tostring(bully.need.spurts or 0)) else act0\n\t\t\t\t\t\tif atTable and atTable.Parent and atTable.ActionText ~= actT then atTable.ActionText = actT end\n" },
+		-- the table asks the match's own rule only: a boss you beat before can still refuse you (then no "Arm Wrestle" on his table)
+		{ "\t\t\t\tlocal e = mine[bully.id]\n\t\t\t\tif e and e.prompt and e.prompt.Parent and e.prompt.ActionText ~= action then e.prompt.ActionText = action end\n", "" },
 		{ "\tcapPanel.Position = UDim2.new(0.5, 0, 0, if bandBottom > 0 then bandBottom + 6 else Notify.Top)\n",
 			"\tcapPanel.AnchorPoint, capText.Size = Vector2.new(0.5, 0), UDim2.fromOffset(330, 0)\n\tcapPanel.Position = UDim2.new(0.5, 0, 0, if bandBottom > 0 then bandBottom + 6 else Notify.Top)\n" },
 		{ "if bottom > 0 then capPanel.Position = UDim2.new(0.5, 0, 0, (bottom - capRoot.AbsolutePosition.Y) / k + 8) end\n", [[
@@ -72,6 +77,20 @@ if bottom > 0 then capPanel.Position = UDim2.new(0.5, 0, 0, (bottom - capRoot.Ab
 	local reward = if coins > 0 then]] },
 	},
 	[C.HomeClient] = {
+		-- a narrow window, or a camera held close by a wall: the view opens up until the whole board is in it
+		{ "\tlocal target = CFrame.lookAt(camPos, lookAt)\n", [[
+	local target = CFrame.lookAt(camPos, lookAt)
+	local fov = 50
+	for _, x in ipairs({ -0.5, 0.5 }) do
+		local p = target:PointToObjectSpace(board.CFrame * Vector3.new(boardW * x, 0, 0))
+		if p.Z < -0.5 then
+			local tan = math.abs(p.X) / -p.Z / (camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1))
+			fov = math.clamp(math.deg(2 * math.atan(tan * 1.04)), fov, 72)
+		end
+	end
+]] },
+		{ "\t\tcamera.FieldOfView = 50\n", "\t\tcamera.FieldOfView = fov\n" },
+		{ "{ CFrame = target, FieldOfView = 50 }", "{ CFrame = target, FieldOfView = fov }" },
 		{ "\tisOpen = true\n\tpill:SetActive(true)\n", "\tisOpen = true\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(true)\n\tpill:SetActive(true)\n" },
 		{ "\tpill:SetActive(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n", "\tpill:SetActive(false)\n\trequire(game.ReplicatedStorage.Shared.UI.SideMenu).SetHome(false)\n\tUIBus.MenuPanelVisible:Fire(false)\n" },
 	},
@@ -85,6 +104,13 @@ if bottom > 0 then capPanel.Position = UDim2.new(0.5, 0, 0, (bottom - capRoot.Ab
 		local screenH = if size.Scale == 0 then size.Offset else Layout.Screen().Y / s
 		local room = (screenH - Kit.UnderTopbar(root) - 24) / Kit.PanelScale
 ]] },
+	},
+	-- HOME: the boost pills and the NEXT CHALLENGE card stay away while it (or another full screen) is open
+	[C.ActiveBoostsClient] = BOOSTS,
+	[C.ActiveBoostsClient.Round2] = BOOSTS,
+	[C.NextChallengeClient] = {
+		{ "\tif not fromMenu and (player:GetAttribute(\"WindowOpen\") == true", "\tif UIBus.CoverOpen(playerGui) then return end\n\tif not fromMenu and (player:GetAttribute(\"WindowOpen\") == true" },
+		{ "\ttask.delay(SHOW, hide)\n", "\ttask.spawn(function()\n\t\tlocal untilT = os.clock() + SHOW\n\t\twhile showing and os.clock() < untilT and not UIBus.CoverOpen(playerGui) do task.wait(0.1) end\n\t\tif UIBus.CoverOpen(playerGui) then gui.Enabled = false end -- (at once: it lay on HOME's tabs)\n\t\thide()\n\tend)\n" },
 	},
 	[UI.SideMenu] = OLD_HOME,
 	[UI.SideMenu.Round2] = GLOW_MENU,
@@ -113,7 +139,8 @@ local tipButton = TIPS[id].inside and SideMenu.Button(TIPS[id].tile)
 				Notify.Hint(if tipButton and tipButton.Name == "Menu" then TIPS[id].inside else TIPS[id].text, ]] },
 	},
 	[C.GuideClient] = {
-		{ "\t\t\tlocal hide = onMachine or player:GetAttribute(\"WindowOpen\") == true\n", "\t\t\tlocal hide = onMachine or player:GetAttribute(\"WindowOpen\") == true or SideMenu.DrawerUp() -- (23 Dec: his box and Skip lay on More's tiles)\n" },
+		-- (his box and Skip lay on More's tiles; patch 4 changed the end of this line, so only its start is matched)
+		{ "\t\t\tlocal hide = onMachine or", "\t\t\tlocal hide = SideMenu.DrawerUp() or onMachine or" },
 		-- (the arrow comes back after More or a window, once Dex has said his line)
 		{ "\t\t\tif hide then pointAt(nil) end\n", "\t\t\tif hide then pointAt(nil) elseif running.pointing and Spotlight.Pointed() == nil then pointAt(tileButton(running.guide.tile)) end\n" },
 		{ "\t\tif not onScreen(button) then finish(\"done\") return end\n\t\tpointAt(button)\n", "\t\tif not onScreen(button) then finish(\"done\") return end\n\t\trun.pointing = true\n\t\tpointAt(button)\n" },

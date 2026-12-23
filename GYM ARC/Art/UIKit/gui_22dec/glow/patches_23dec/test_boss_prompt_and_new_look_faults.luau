@@ -21,12 +21,45 @@ local env = { game = byPath, loadstring = function(s)
 	return nil, f end }
 local C, UI = byPath.StarterPlayer.StarterPlayerScripts, byPath.ReplicatedStorage.Shared.UI
 for _, s in { C.StoryClient, UI.GlowBody, UI.GlowStore, UI.Kit } do before[s] = s.Source assert(env.loadstring(s.Source)) end -- (untouched: which ones hit the limit)
+UI.FindFirstChild = function(t, n) return rawget(t, n) end
+env.Instance = { new = function() return setmetatable({}, { __newindex = function(t, k, v) rawset(t, k, v) if k == "Parent" then v[t.Name] = t end end }) end }
+luau.load(fs.readFile(HERE .. "4_prompts_phone_home.luau"), { environment = env })() -- (this copy is from before patches 4 to 6)
 for _, name in { "7_christmas_tile_goal_phone", "8_first_trainer_card_items_tour", "9_offer_off_home_daily_words", "10_boss_prompt_and_new_look_faults" } do
 	if name:sub(1, 1) == "9" then luau.load(fs.readFile(HERE .. "6_offer_and_workout_card.luau"), { environment = env })() end
 	luau.load(fs.readFile(HERE .. name .. ".luau"), { environment = env })()
 	print("applied " .. name)
 end
 assert(not pcall(function() luau.load(fs.readFile(HERE .. "10_boss_prompt_and_new_look_faults.luau"), { environment = env })() end), "a second run must stop")
+
+-- every boss, with his real needs: the table's words against the match's rule (ArmWrestle's server check is Story.NeedMet)
+do
+	local story = byPath.ReplicatedStorage.Shared.Config.Story.Source
+	local bosses, totals = {}, {}
+	for name, n in story:match("Story.GateTotals = (%b{})"):gmatch("(%a+) = (%d+)") do totals[name] = tonumber(n) end
+	for spurts, name in story:gmatch('need = { spurts = (%d+) }[^\n]-statId = "beat(%a+)"') do table.insert(bosses, { id = name, need = { spurts = tonumber(spurts), total = totals[name] } }) end
+	assert(#bosses == 6, #bosses)
+	for name, src in { before = before[C.StoryClient], after = C.StoryClient.Source } do
+		local a = src:find("for _, bully in ipairs(Story.Bullies) do\n\t\t\t\tlocal r = roamerOf(bully.id)", 1, true)
+		local _, b = src:find("\t\t\t\tlocal glow = r:FindFirstChild(\"NextBossGlow\")\n", a, true)
+		local wrong, n = {}, 0
+		for _, boss in bosses do for _, hidden in { true, false } do for _, beaten in { true, false } do for _, sp in { boss.need.spurts - 1, boss.need.spurts } do for _, tot in { 0, 5000 } do
+			local met = sp >= boss.need.spurts and tot >= (boss.need.total or 0)
+			local tablePrompt = { ActionText = "Arm Wrestle", Parent = 1 }
+			local hrp = { FindFirstChild = function() return { ActionText = "" } end }
+			local r = { FindFirstChild = function(_, k) return if k == "HumanoidRootPart" then hrp else nil end, GetPivot = function() return { Position = 0 } end }
+			luau.load(src:sub(a, b) .. "\tend", { environment = setmetatable({ Story = { Bullies = { boss }, Beaten = function() return beaten end, NeedMet = function() return met end, TotalOf = function() return tot end },
+				d = {}, lockedNow = {}, roamerHidden = { [boss.id] = hidden }, mine = { [boss.id] = { prompt = tablePrompt } }, roamerOf = function() return r end, tagGui = { FindFirstChild = function() return nil end },
+				Color3 = { fromHex = function() return 1 end }, player = {}, Shared = { Config = {} }, tauntAt = {}, require = function() return { Commas = tostring } end }, { __index = getfenv() }) })()
+			n += 1
+			if (tablePrompt.ActionText == "Arm Wrestle") ~= met then wrong[boss.id] = (wrong[boss.id] or 0) + 1 end
+		end end end end end
+		local list, sum = {}, 0
+		for id, c in wrong do table.insert(list, id .. " " .. c) sum += c end
+		table.sort(list)
+		print(name, n .. " cases, wrong: " .. (if sum > 0 then table.concat(list, ", ") else "none"))
+		if name == "before" then ok("some tables lied before", sum > 0) else ok("all six tables tell the match's rule", sum == 0) end
+	end
+end
 
 -- the boss: his roaming body is hidden (he waits at his table), Growth Spurt 1 is done
 for name, src in { before = before[C.StoryClient], after = C.StoryClient.Source } do
