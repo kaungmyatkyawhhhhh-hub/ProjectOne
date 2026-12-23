@@ -1,10 +1,4 @@
-# v4778: body fix, rods, heavy lift, Sam Sulky, menus' fixes, new look
-
-Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on temporary data, nothing edited or saved. Pictures are named by the last six letters of the screenshot file.
-
-**Can the new look go on for Christmas? Yes, after one fix: A1. No blocker found in v4778.** A2 and A3 should go in the same pass.
-
-## v4793 re-check before the freeze (23 Dec, 20:38 to 21:15 UTC, phone size, old look first)
+# v4793 re-check before the freeze (23 Dec, 20:38 to 21:08 UTC, phone size, old look first)
 
 **Old look: no blocker. Heavy lift: YES. North Star: YES. New look: NO for now** (the owner rejected its lifting screen: "it looks too much of a corporate game's GUI with no personality or feelings"; its fault A1 is fixed).
 
@@ -22,7 +16,7 @@ Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on tempor
 | North Star | PASS: Christmas dragon, wreath compass, gold star (308376, kqubrk); off = the plain one (t2f8sy); Store card picture is right (s2as3p) | - |
 | HOME | opens (b2o2yz) | - |
 
-### Faults
+## Faults
 - **B1 UGLY (lifting): the squat rack can hide the player.** In 2 of 5 entries the start camera stood beside the rack at plate height: a post and the plates covered the lifter, once for the whole big lift (j0er1n, yiegou) and once for a new player with 45 lb (1ohlk4). It depends on where the camera looked before getting on. I got there by teleport, not by walking.
 - **B2 UGLY (menus): the BLIZZARD banner covers the left part of the growth card** on a phone in the old look, and its X sits on that card (9vb5km, 0vexvm).
 - SMALL (lifting): during a record the words touch: "1 Rep515 LB" (yiegou, tiu9jf); with the big lift off, "0 RepsNEW PR" (a12e3a).
@@ -31,12 +25,20 @@ Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on tempor
 - SMALL (menus): HOME's small words are very hard to read at phone size (b2o2yz).
 - SMALL (menus, new look): the trainer card's stat icons are plain dots (l80qc0; old look iyfdsz has icons).
 
-### Not tested
+## Not tested
 A boss after Sam; Gym Buddy in the new look, and the pill coming back after its X; the big lift on low graphics (plates are fine there, ryquh8); a second player's view; several North Star wearers; the star in the Items and Auras menus (the test player doesn't own it); the red glove on the smallest body; a real phone.
 
 Nothing edited or saved. Lock pictures: file names end with the six letters above.
 
 `Goal: is v4793 fit for Christmas in the old look, and are the four faults gone | Check: A1 to A4 failed in v4778, pass now (A3 with a copy of the card) | Verified by: tutorial-audit, not the authors | Buffer: one line | 3D gate: no 3D`
+
+*(Older checks below. Where they differ, this one counts.)*
+
+# v4778: body fix, rods, heavy lift, Sam Sulky, menus' fixes, new look
+
+Checker: onboarding session, 23 Dec, about 14:00 to 15:15 UTC, 6 Plays on temporary data, nothing edited or saved. Pictures are named by the last six letters of the screenshot file.
+
+**Can the new look go on for Christmas? Yes, after one fix: A1. No blocker found in v4778.** A2 and A3 should go in the same pass.
 
 ## A. Fix first (menus)
 | # | Grade | Fault | Picture | Which look |
