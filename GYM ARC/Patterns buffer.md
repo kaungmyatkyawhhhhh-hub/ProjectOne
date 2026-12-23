@@ -13,6 +13,7 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 19 Dec | coordinator | backups kept inside the place | place health -> check Place
 
 ## Log
+- 24 Dec | gui-modern | a long wait in a Client test call during the intro shot left the camera stuck (HUD up, no player, every pill hidden by "moment") and looked like a game bug; wait from Edit or Server instead | test tool changes the game
 - 23 Dec | vault-cleanup | merged notes repeated old facts as current (reverted Minnow, removed bank, built bars, retired cards): 24 of 56 drafts passed the ID check but failed a second reader; when merging, check each game's newest home note and Decisions first | stale fact stated as current
 - 19 Dec | map-restyle | map part right in Edit, missing in Play: a runtime script (AdventService XmasHide) moved ProGym.Shell.BackWall out while its replacement had been archived, so the gym opened onto the Winter Yard (fixed v4362) | Edit-vs-Play map mismatch
 - 19 Dec | map-restyle | a "stacked duplicate" report (Strongman StoneCalfRaise/StoneRearFly) was really two side-by-side stations 7 studs apart; check positions before deleting | report not checked against the map
