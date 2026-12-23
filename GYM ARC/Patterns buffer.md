@@ -161,3 +161,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 23 Dec | lifting | changed a module's settings from execute_luau during Play and nothing happened: the tool requires its own copy of a ModuleScript, not the game's. Test by driving the camera / remotes, or edit the source and restart Play; and read a pose list from Config before calling a list complete (Hack Squat was missing)
 - 23 Dec | legends td | a beam drew a hard box while its picture was still on the way | switch a beam on only when GetAssetFetchStatus says Success
 - 23 Dec | legends td | the beaten legend stayed on the road for the rest of an endless match: the old rule was written for a match that ends with him | when a mode goes on longer, look at what is only cleaned up at the end
+- 23 Dec | legends td | evening light in dark orange with orange leaves looked like Halloween | late light = pink and violet with green kept, look at it once before wiring it up

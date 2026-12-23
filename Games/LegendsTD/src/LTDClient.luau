@@ -17,7 +17,7 @@ local function entrance()
 		Act:FireServer("Skip")
 	end)
 end
-local Reveal = require(LTD:WaitForChild("Reveal")) :: any
+local Reveal, Weather = require(LTD:WaitForChild("Reveal")) :: any, require(LTD:WaitForChild("Weather")) :: any
 local on = {} :: any
 local told = false
 function on.travel(e)
@@ -68,11 +68,13 @@ end
 function on.whistle()
 	Music.duck(2)
 	Hud.whistleSound()
+	Weather.gust()
 	World.whistle()
 	Hud.toast("His whistle stops your units!", rgb(214, 180, 255))
 end
 function on.hop()
 	World.hop()
+	Weather.gust()
 	if not told then
 		told = true
 		Hud.toast("The hut can jump! Put units further down the road.", rgb(170, 220, 255), 3.5)
@@ -135,6 +137,7 @@ Run.RenderStepped:Connect(function(dt: number)
 	Reveal.step(dt)
 	Hud.step(dt)
 	Music.step(dt)
+	Weather.step(dt)
 end)
 -- THE CAMERA. Behind you in the lobby, high over the map in a match. You can always turn and zoom it yourself.
 local Players = game:GetService("Players")

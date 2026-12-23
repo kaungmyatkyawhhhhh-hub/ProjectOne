@@ -141,3 +141,9 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Balance by the bot (`tests/hard_bot.luau`, 5th value in a row): new player about wave 14, good team 23, 22 to 33 gold a minute (Easy pays about the same or a bit more). Real play in Studio: 15 and 23.
   - Checks: `endless_check` 7 lines; with three things broken on purpose three lines fail.
   - Not checked: two players, Forest endless on screen, a whole run at normal speed. **Open: a list of the best players in the lobby.**
+- **Weather that builds up to the legend, 23 Dec (founder list, owner away).** Not published. New module `Weather`, only on each player's screen.
+  - How close the legend is = `Cfg.mood` (0 in wave 1, 1 when he is there, 0 again after a win; in Endless later laps start at 0.3). The light moves from the map's `Look` to its `Look.Late`: Plains = a pink evening, Forest = a blue snowstorm. After a win it clears up within 2 seconds.
+  - The air belongs to the legend, on any map: El Silbón = wind full of dry leaves, Baba Yaga = snowflakes. A whistle or a jump sends a whole load at once.
+  - First try was dark orange with orange leaves = Halloween, thrown out. At most 150 pictures in the air, a quarter of that with reduced motion, less when the screen is slow.
+  - Checks: `weather_check` 5 lines (4 failed before). Seen in Play on PC: a whole match with win. Not seen: phone, Baba Yaga on the Plains, Endless lap 2. Pictures: client `workspace:SetAttribute("LTD_Mood", 0..1)`.
+  - No wind sound yet.

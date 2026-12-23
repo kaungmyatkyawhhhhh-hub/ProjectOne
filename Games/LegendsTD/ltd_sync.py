@@ -28,5 +28,5 @@ for l in open(sys.argv[1],encoding="utf-8"):
                 if cut: i=F[n].index(cut); F[n]=F[n][:i]+b+F[n][F[n].index(a,i):]; continue
                 if not b and a not in F[n]: continue
                 assert F[n].count(a)==1,(n,a[:50]); F[n]=F[n].replace(a,b)
-for n,s in F.items(): open(os.path.join(S,n+".luau"),"w",encoding="utf-8",newline="\n").write(s)
+for n,s in F.items(): open(os.path.join(S,*(["..","tests"] if n.endswith("_check") else []),n+".luau"),"w",encoding="utf-8",newline="\n").write(s)
 print({n:len(s.encode()) for n,s in F.items()})

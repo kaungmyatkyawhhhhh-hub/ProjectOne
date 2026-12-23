@@ -13,6 +13,7 @@ local Pic = {
 for k, id in Pic do
 	Pic[k] = "rbxassetid://" .. id
 end
+FX.Pic = Pic
 -- Size = { { time, studs } }, Shine = light of its own, Hot = starts white, Fall = pulled down, Must = never thinned out
 local Kinds = {
 	smoke = { Pic = "puff", Life = { 0.5, 0.85 }, Size = { { 0, 1.2 }, { 0.3, 2.1 }, { 1, 2.3 } }, Speed = { 3, 9 }, Spread = 180, Drag = 5, Rise = 1.5, Turn = 30, Clear = { { 0, 0.25 }, { 0.45, 0.4 }, { 1, 0.9 } } },

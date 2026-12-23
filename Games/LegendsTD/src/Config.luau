@@ -179,6 +179,15 @@ for _, l in C.Legends do
 	l.EndlessSide = { Endless = true, Waves = list, BossGrowth = C.LapBoss }
 end
 
+-- how close the legend is, 0 = a calm day, 1 = he is here (light and weather follow it)
+function C.mood(wave: number, phase: string, result: string): number
+	if wave == 0 or phase == "Ready" or phase == "Vote" or phase == "Count" or result == "Win" then
+		return 0
+	end
+	local x = ((wave - 1) % C.Lap) / (C.Lap - 1)
+	return if wave > C.Lap then 0.3 + 0.7 * x else x
+end
+
 -- MAPS. Any legend can be fought on any map. A shorter road is harder and pays more. Need = the legend you must beat to open it.
 -- Stage = where a legend makes his entrance, looking down the road; the road stays straight for 24 studs from there. Blocks = { x, z, radius } no unit here
 C.MapOrder = { "Plains", "Forest" }
@@ -192,6 +201,11 @@ C.Maps = {
 			Atmosphere = { Density = 0.27, Offset = 0.75, Color = rgb(255, 190, 150), Decay = rgb(210, 96, 92), Glare = 0.4, Haze = 1.6 },
 			Grade = { Saturation = 0.12, Contrast = 0.12, TintColor = rgb(255, 244, 234) },
 			Bloom = { Intensity = 0.3, Threshold = 1.7 },
+			Late = { -- a pink evening. Not orange and dark: that is Halloween
+				Light = { ClockTime = 17.74, Brightness = 2.9, ExposureCompensation = 0.6, Ambient = rgb(134, 112, 176), OutdoorAmbient = rgb(204, 180, 240), ColorShift_Top = rgb(56, 20, 60) },
+				Atmosphere = { Density = 0.34, Color = rgb(255, 176, 196), Decay = rgb(206, 96, 170), Haze = 2.1 },
+				Grade = { Saturation = 0.14, Contrast = 0.1, TintColor = rgb(255, 238, 250) },
+			},
 		},
 	},
 	Forest = {
@@ -203,6 +217,11 @@ C.Maps = {
 			Atmosphere = { Density = 0.27, Offset = 0.6, Color = rgb(206, 226, 250), Decay = rgb(150, 180, 226), Glare = 0.2, Haze = 1.4 },
 			Grade = { Saturation = 0.16, Contrast = 0.1, TintColor = rgb(252, 250, 255) },
 			Bloom = { Intensity = 0.2, Threshold = 2.2 },
+			Late = { -- a blue snowstorm
+				Light = { ClockTime = 7.6, Brightness = 1.8, ExposureCompensation = -0.12, Ambient = rgb(100, 112, 176), OutdoorAmbient = rgb(118, 142, 216), ColorShift_Top = rgb(40, 40, 60) },
+				Atmosphere = { Density = 0.36, Color = rgb(166, 198, 250), Decay = rgb(116, 128, 226), Haze = 2.4 },
+				Grade = { Saturation = 0.18, Contrast = 0.12, TintColor = rgb(236, 242, 255) },
+			},
 		},
 	},
 }
