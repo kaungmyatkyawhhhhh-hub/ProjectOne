@@ -815,7 +815,7 @@ def render(names, draft):
         print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
 
 
-MARKS = {'launch': [[1044, 668, 1058, 686]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
+MARKS = {'launch': [[1044, 668, 1058, 686]], 'cash2x': [[967, 722, 984, 742], [1508, 653, 1521, 671]], 'passes3': [[1174, 948, 1182, 960], [1617, 794, 1624, 804]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
 CARD = dict(cash_4=110, cash_13=110, cash_38=110, cash_80=110, cash_180=180, cash2x=190, doublepay=150, vip=190, starter3=190, passes3=266, boost=110, launch=266)
 
 
@@ -893,13 +893,13 @@ def sheet():
     from PIL import Image, ImageDraw
     navy, back = (27, 34, 52), (14, 17, 24)
     ims = {n: Image.open(DEST + '/%s.png' % n) for n in ALL if os.path.exists(DEST + '/%s.png' % n)}
-    S = Image.new('RGB', (2100, 4600), back); d = ImageDraw.Draw(S)
+    S = Image.new('RGB', (2100, 7000), back); d = ImageDraw.Draw(S)
     x, y, h = 16, 16, 0
 
     def show(n, w, tall):
         nonlocal x, y, h
         im = ims[n]
-        s = min(w / im.width, tall / im.height)
+        s = min(w / im.width, tall / im.height, 1 if tall == 9999 and w == 9999 else 9)
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         cw, ch = im.width + 24, im.height + 38
         if x + cw > 2084:
@@ -913,7 +913,7 @@ def sheet():
             show(n, CARD[n] * f, 9999)
         x, y, h = 16, y + h + 26, 0
     for n in ims:
-        show(n, 9999, 9999) if ims[n].width <= 1000 else None
+        show(n, 9999, 9999)
     S.crop((0, 0, 2100, y + h + 16)).save(HERE + '/build/swarm/money/shop_photos_sheet.jpg', quality=92)
 
 
