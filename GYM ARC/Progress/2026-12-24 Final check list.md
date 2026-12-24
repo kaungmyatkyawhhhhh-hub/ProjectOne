@@ -20,7 +20,7 @@ Since v4812 the lifting screen is ON for real, so `TestLift` is not needed. Edit
 | R8 | First wear of a skin (body-limbs' fix) | no bare chest while the picture loads |
 | R9 | Player with many coloured plates: plate row scrolls (menus did not see it) | every plate can be reached, names whole |
 | R10 | iPhone with a wide notch, picker | the 5 lb plate and its name are whole |
-| R11 | Respawn, on FILM (server LoadCharacter), with and without a skin | no frame without clothes; body there |
+| R11 | Respawn on v4822 or later, on FILM (server LoadCharacter), with gold worn and without a skin. Also on the client, in its own thread: `require(game.ReplicatedStorage.Tools.GymArcDoctorOutfit).Spawn(print, 12)`, then LoadCharacter | body gone for about 0.4 s (known), then dark outfit, then gold; no bare frame, no flash of the avatar's own clothes; PASS SPAWN |
 | R12 | First spawn after joining, on FILM from the tap on Play | clothes and body from the first visible frame |
 | R13 | A second player's body, if possible without a second Studio window (not allowed) | clothes on, no bare frame; otherwise say "not tested" |
 
