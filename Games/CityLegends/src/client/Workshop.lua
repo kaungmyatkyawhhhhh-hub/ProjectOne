@@ -46,7 +46,6 @@ local Workshop = {}
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local new = Pack.new
-local rgb = Color3.fromRGB
 local DF = Config.DrivingFeel
 
 local STAGE = Vector3.new(0, 3400, 0) -- the room, high above the city (this screen only)
@@ -57,12 +56,10 @@ local K = if PHONE then 2.5 else 3.3 -- ... with this outline
 local EDGE = 14 -- the room round the screen's edge
 local PANEL_H = 318
 
-local RED = rgb(230, 56, 62)
-local GOLD = Pack.GOLD
+-- (the owner's look, 24 Dec: dark glass, white and grey; green = the one button to press and money, red = no)
 local WHITE = Pack.WHITE
-local GREY = rgb(172, 178, 194)
-local GREEN = Pack.MONEY
-local BLUE = Pack.ACCENTS.blue:Lerp(WHITE, 0.25)
+local GREY = Pack.ACCENTS.grey:Lerp(Pack.INK, 0.2) -- small words beside a value
+local NO = Pack.RED:Lerp(WHITE, 0.3) -- red words on dark glass
 local BLACK = Color3.new(0, 0, 0)
 
 -- the 7 tiles: short words that fit a small phone
@@ -77,7 +74,7 @@ local GROUPS = {
 }
 local EXTRAS = {
 	{ key = "swap", name = "SWAP", title = "ENGINE SWAP", icon = "swap", zoom = "engine" },
-	{ key = "nitrous", name = "NITRO", icon = "nitro", zoom = "rear" },
+	{ key = "nitrous", name = "NITRO", icon = "bolt", zoom = "rear" },
 	{ key = "ecumap", name = "FLAMES", icon = "flame", zoom = "rear" },
 	{ key = "wing", name = "WING", icon = "wing", zoom = "rear" },
 	{ key = "steering", name = "DRIFT", title = "DRIFT KIT", icon = "steer", zoom = "wheel" },
@@ -181,6 +178,9 @@ local function box(name: string, props: { [string]: any }): (any, any)
 	local f = new("Frame", { Name = name, BackgroundTransparency = 1 })
 	-- (Active: a press on the panel doesn't turn the car)
 	Pack.piece("panel", K, { Name = "Body", Active = true, Position = UDim2.fromOffset(0, -8), Size = UDim2.new(1, 0, 1, 8), Parent = f })
+	-- (the weave and the light in the glass, as in PackKit.window)
+	Pack.material(f, 0.5, nil, { Position = UDim2.fromOffset(K * 0.6, K * 0.6 - 8), Size = UDim2.new(1, -K * 1.2, 1, 8 - K * 1.2) })
+	Pack.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.3, Position = UDim2.fromOffset(K * 0.4, K * 0.4 - 8), Size = UDim2.new(1, -K * 0.8, 1, 8 - K * 0.8), Parent = f })
 	local bar = Pack.piece("bar", K, { Name = "Bar", Position = UDim2.fromOffset(0, -8), Size = UDim2.new(1, 0, 0, HEAD), ZIndex = 2, Parent = f })
 	Pack.paint(bar, "bar", K, "blue")
 	local title = word("", 17, { Name = "Title", TextXAlignment = LEFT, Position = UDim2.fromOffset(13, -8), Size = UDim2.new(1, -26, 0, HEAD - 2), ZIndex = 3, Parent = f }, 9)
@@ -188,6 +188,17 @@ local function box(name: string, props: { [string]: any }): (any, any)
 		f[k] = v
 	end
 	return f, title
+end
+
+-- the picked tile, the part that is on the car: a light line and a soft glow, as in MY CARS
+local function mark(parent: any, inset: number, props: { [string]: any }?): any
+	local g = new("Frame", { Name = "Glow", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.76, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset) })
+	new("UIStroke", { Color = Pack.PICKED, Thickness = K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter, Parent = g })
+	for k, v in props or {} do
+		g[k] = v
+	end
+	g.Parent = parent
+	return g
 end
 
 -- the numbers the screen shows, for a set of parts
@@ -212,11 +223,12 @@ local function showMsg(text: string, color: Color3?)
 		return
 	end
 	m.Text = text
-	m.TextColor3 = color or GOLD
-	m.Visible = true
+	m.TextColor3 = color or WHITE
+	m.Parent.Visible = true
+	ui.msgPlate()
 	task.delay(2.5, function()
 		if m.Text == text then
-			m.Visible = false
+			m.Parent.Visible = false
 		end
 	end)
 end
@@ -280,7 +292,7 @@ local function sign(p: BasePart, text: string, sub: string)
 	g.LightInfluence = 0
 	g.Parent = p
 	Pack.text(text, 84, 0, { Position = UDim2.fromScale(0.03, 0.08), Size = UDim2.fromScale(0.94, 0.56), Parent = g })
-	Pack.text(sub, 36, 0, { TextColor3 = RED, Position = UDim2.fromScale(0.03, 0.66), Size = UDim2.fromScale(0.94, 0.24), Parent = g })
+	Pack.text(sub, 36, 0, { TextColor3 = Pack.RED, Position = UDim2.fromScale(0.03, 0.66), Size = UDim2.fromScale(0.94, 0.24), Parent = g })
 end
 
 local function toolChest(f: Instance, c: CFrame, color: Color3)
@@ -553,12 +565,12 @@ local function act(what: string, arg: { [string]: any }, okText: string?): boole
 			ui.cash = res.cash
 		end
 		if okText then
-			showMsg(okText, GREEN)
+			showMsg(okText)
 		end
 		Audio.ui("Confirm") -- (26 Nov: the UI family's confirm; was the cut-up chime)
 	else
 		Audio.ui("Error")
-		showMsg(res.message or "Couldn't do that", Pack.LOOK.red[3])
+		showMsg(res.message or "Couldn't do that", NO)
 	end
 	refreshAll()
 	return res.ok == true
@@ -573,15 +585,14 @@ local function clear(f: Instance)
 end
 
 ---------------------------------------------------------------------
--- the tiles along the bottom (UPGRADE: the groups, EXTRAS: the kinds). Picked = a blue line, a soft glow and a step up
+-- the tiles along the bottom (UPGRADE: the groups, EXTRAS: the kinds). Picked = a light line, a soft glow and a step up
 ---------------------------------------------------------------------
 type Tile = { button: any, pick: (boolean) -> (), stage: (number, number) -> () }
-local function makeTile(strip: any, order: number, def: any, w: number, onPick: () -> ()): Tile
+local function makeTile(strip: any, order: number, def: any, w: number, steps: boolean, onPick: () -> ()): Tile
 	local slot = new("Frame", { Name = def.key, BackgroundTransparency = 1, LayoutOrder = order, Size = UDim2.new(0, w, 1, 0), Parent = strip })
 	local b = Pack.piece("tile", K, { Name = "Tile", Size = UDim2.fromScale(1, 1), Parent = slot }, "ImageButton")
-	local glow = new("Frame", { Name = "Glow", BackgroundColor3 = BLUE, BackgroundTransparency = 0.72, BorderSizePixel = 0, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), Visible = false, Parent = b })
-	new("UIStroke", { Color = BLUE, Thickness = K, LineJoinMode = Enum.LineJoinMode.Miter, Parent = glow })
-	local pic = Pack.icon(def.icon, math.min(42, w * 0.66), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 27), ZIndex = 2, Parent = b })
+	local glow = mark(b, 2, { Visible = false })
+	local pic = Pack.icon(def.icon, math.min(42, w * 0.66), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, if steps then 27 else 32), ZIndex = 2, Parent = b })
 	local pips: { any } = {}
 	local row = new("Frame", { Name = "Pips", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 51), Size = UDim2.new(1, -12, 0, 5), ZIndex = 2, Parent = b })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 4), Parent = row })
@@ -602,12 +613,12 @@ local function makeTile(strip: any, order: number, def: any, w: number, onPick: 
 		end,
 		stage = function(at: number, max: number)
 			for n = #pips + 1, max do
-				pips[n] = new("Frame", { BackgroundColor3 = Pack.BAR, BorderSizePixel = 0, Size = UDim2.fromOffset(math.min(14, (w - 22) / max), 5), Parent = row })
-				new("UIStroke", { Color = Pack.INK, Thickness = 1.5, LineJoinMode = Enum.LineJoinMode.Miter, Parent = pips[n] })
+				local pip, fill = Pack.bar({ Size = UDim2.fromOffset(math.min(14, (w - 22) / max), 5), Parent = row })
+				pips[n] = { pip, fill }
 			end
 			for n, p in pips do
-				p.Visible = n <= max
-				p.BackgroundColor3 = if n <= at then GREEN else rgb(70, 77, 98)
+				p[1].Visible = n <= max
+				p[2].Size = UDim2.fromScale(if n <= at then 1 else 0, 1)
 			end
 		end,
 	}
@@ -625,7 +636,7 @@ local function makeStrip(name: string, defs: { any }, onPick: (string) -> ()): {
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = strip })
 	local tiles: { [string]: Tile } = {}
 	for k, def in defs do
-		tiles[def.key] = makeTile(strip, k, def, w, function()
+		tiles[def.key] = makeTile(strip, k, def, w, name == "UPGRADE", function()
 			onPick(def.key)
 		end)
 	end
@@ -662,7 +673,7 @@ local function buildUpgrade()
 	local W = ui.sideW
 	ui.stageText = word("", 14, { TextXAlignment = LEFT, Position = UDim2.fromOffset(16, 29), Size = UDim2.fromOffset(W - 32, 20), ZIndex = 2, Parent = f })
 	local a, setA = Pack.classBadge(26, { Position = UDim2.fromOffset(16, 55), ZIndex = 2, Parent = f })
-	local arrow = Pack.icon("right", 18, { ImageColor3 = GREEN, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(102, 68), ZIndex = 2, Parent = f })
+	local arrow = Pack.icon("right", 18, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(102, 68), ZIndex = 2, Parent = f })
 	local b, setB = Pack.classBadge(26, { Position = UDim2.fromOffset(117, 55), ZIndex = 2, Parent = f })
 	local _ = a
 	ui.setA, ui.setB, ui.classB, ui.classArrow = setA, setB, b, arrow
@@ -670,27 +681,27 @@ local function buildUpgrade()
 	for n, s in STATS do
 		local y = 90 + (n - 1) * 31
 		word(s.name, 11, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(86, 16), ZIndex = 2, Parent = f })
-		local value = word("", 13, { RichText = true, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W - 16, y - 1), Size = UDim2.fromOffset(W - 118, 17), ZIndex = 2, Parent = f })
+		local value = word("", 13, { RichText = true, TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W - 16, y - 1), Size = UDim2.fromOffset(W - 118, 17), ZIndex = 2, Parent = f })
 		value:SetAttribute("NoLang", true)
-		local bar, fill = Pack.bar({ Accent = "blue", Position = UDim2.fromOffset(16, y + 18), Size = UDim2.fromOffset(W - 32, 7), ZIndex = 2, Parent = f }, K * 0.7)
-		-- (what the next stage adds: green, behind the blue)
-		local more = new("Frame", { Name = "More", BackgroundColor3 = GREEN, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = bar })
+		local bar, fill = Pack.bar({ Position = UDim2.fromOffset(16, y + 18), Size = UDim2.fromOffset(W - 32, 7), ZIndex = 2, Parent = f })
+		-- (what the next stage adds: fainter, behind what the car has)
+		local more = new("Frame", { Name = "More", BackgroundTransparency = 0.5, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = bar })
 		fill.ZIndex = 2
 		ui.stat[s.key] = { value = value, fill = fill, more = more }
 	end
-	ui.buy, ui.buyWord = button("go", "", 18, { Name = "Buy", Position = UDim2.fromOffset(14, 217), Size = UDim2.fromOffset(W - 28, 52), ZIndex = 2, Parent = f }, function()
+	ui.buy, ui.buyWord = button("go", "", 18, { Name = "Buy", Position = UDim2.fromOffset(14, 215), Size = UDim2.fromOffset(W - 28, 48), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if not s.parts then
 			return
 		end
 		if (ui.cash or UI.getCash()) < s.cash then
 			Audio.ui("Error")
-			showMsg("Not enough cash", Pack.LOOK.red[3])
+			showMsg("Not enough cash", NO)
 			return
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
 	end)
-	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 274), Size = UDim2.fromOffset(W - 28, 31), ZIndex = 2, Parent = f }, function()
+	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 38), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if s.parts and s.cp then
 			act("stage", { group = st.group, stage = s.stage + 1, pay = "cp" }, "Upgrade fitted")
@@ -736,7 +747,7 @@ local function refreshUpgrade()
 	local now = numbers(parts())
 	local after = if s.parts then numbers(s.parts) else now
 	ui.upTitle.Text = groupOf(st.group).name
-	ui.stageText.Text = if s.parts then string.format("STAGE %d OF %d", s.stage + 1, s.max) else "TOP STAGE"
+	ui.stageText.Text = if s.parts then string.format("STAGE %d OF %d", s.stage + 1, s.max) else string.format("STAGE %d OF %d", s.max, s.max)
 	ui.setA(now.letter, now.pi, now.color)
 	ui.setB(after.letter, after.pi, after.color)
 	ui.classB.Visible = s.parts ~= nil
@@ -749,30 +760,29 @@ local function refreshUpgrade()
 		if math.abs(gain) > 0.001 then
 			local better = (gain > 0) == (d.key ~= "t100")
 			local num = string.format(string.match(d.fmt, "%%[%d%.]*%a") :: string, math.abs(gain))
-			txt ..= string.format('  <font color="#%s">%s%s</font>', if better then "62e892" else "ff8a8a", if gain > 0 then "+" else "-", num)
+			txt ..= string.format('  <font color="#%s">%s%s</font>', (if better then WHITE else NO):ToHex(), if gain > 0 then "+" else "-", num)
 		end
 		u.value.Text = txt
 		local ka, kb = math.clamp(d.k(a), 0.02, 1), math.clamp(d.k(b), 0.02, 1)
 		Pack.fill(u.fill, math.min(ka, kb))
 		Pack.fill(u.more, math.max(ka, kb))
-		u.more.BackgroundColor3 = if kb >= ka then GREEN else rgb(255, 138, 138)
+		u.more.BackgroundColor3 = if kb >= ka then WHITE else NO
 	end
 	local cash = ui.cash or UI.getCash()
 	local cp = CarUpgrades.get(st.carId).cp
 	if not s.parts then
-		restyle(ui.buy, ui.buyWord, "dark", GOLD)
-		ui.buyWord.Text = "MAX"
+		restyle(ui.buy, ui.buyWord, "off", GREY)
+		ui.buyWord.Text = "TOP STAGE"
 	elseif cash >= s.cash then
 		restyle(ui.buy, ui.buyWord, "go")
 		ui.buyWord.Text = if s.cash > 0 then "UPGRADE  " .. money(s.cash) else "UPGRADE  FREE"
 	else
-		restyle(ui.buy, ui.buyWord, "dark", GREY)
+		restyle(ui.buy, ui.buyWord, "off", GREY)
 		ui.buyWord.Text = string.format("NEED %s MORE", money(s.cash - cash))
 	end
 	-- (Car Points come from driving this car: only shown when they can pay)
 	ui.buyCp.Visible = s.cp ~= nil and cp >= (s.cp or 0)
 	ui.buyCpWord.Text = string.format("OR USE %d OF %d CP", s.cp or 0, cp)
-	ui.buyCpWord.TextColor3 = GOLD
 end
 
 ---------------------------------------------------------------------
@@ -797,15 +807,15 @@ local function buildExtras()
 	})
 	new("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder, Parent = ui.list })
 	new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 9), PaddingBottom = UDim.new(0, 6), Parent = ui.list })
-	ui.sellAll, ui.sellAllWord = button("dark", "", 12, { Name = "SellAll", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -12), Size = UDim2.new(1, -28, 0, 33), ZIndex = 2, Visible = false, Parent = f }, function()
+	ui.sellAll, ui.sellAllWord = button("dark", "", 12, { Name = "SellAll", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -11), Size = UDim2.new(1, -28, 0, 40), ZIndex = 2, Visible = false, Parent = f }, function()
 		-- (two presses: it sells every spare part)
 		if ui.sure and os.clock() - ui.sure < 4 then
 			ui.sure = nil
 			act("sellAll", {}, "Sold")
 		else
 			ui.sure = os.clock()
+			restyle(ui.sellAll, ui.sellAllWord, "red")
 			ui.sellAllWord.Text = "PRESS AGAIN TO SELL ALL"
-			ui.sellAllWord.TextColor3 = Pack.LOOK.red[3]
 			task.delay(4, function()
 				if open and ui.sure and os.clock() - ui.sure >= 4 then
 					ui.sure = nil
@@ -816,23 +826,25 @@ local function buildExtras()
 	end)
 end
 
--- one line: the picture, the name, what it does, one or two buttons
-local function row(order: number, pic: string, name: string, about: string, on: boolean, acts: { { any } })
-	local r = Pack.piece("dark", K * 0.8, { Name = "Row", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 74), Parent = ui.list })
+-- one part: its picture, the name, what it does, one or two buttons; its rarity is the light at the card's foot
+local function row(order: number, def: any, about: string, on: boolean, acts: { { any } })
+	local r = Pack.card(Pack.look(PartData.Rarity[def.rarity].color), { Name = "Row", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 106), Parent = ui.list })
 	if on then
-		local g = new("Frame", { Name = "Glow", BackgroundColor3 = BLUE, BackgroundTransparency = 0.78, BorderSizePixel = 0, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = r })
-		new("UIStroke", { Color = BLUE, Thickness = 2, LineJoinMode = Enum.LineJoinMode.Miter, Parent = g })
+		mark(r, 1, { ZIndex = 2 })
 	end
-	new("ImageLabel", { BackgroundTransparency = 1, Image = PartArt[pic] or PartArt.block, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(32, 32), Parent = r })
-	word(name, 12, { TextXAlignment = LEFT, Position = UDim2.fromOffset(44, 5), Size = UDim2.new(1, -50, 0, 16), Parent = r })
-	word(about, 10, { TextColor3 = GREY, FontFace = Pack.FONT_BOLD, TextXAlignment = LEFT, Position = UDim2.fromOffset(44, 21), Size = UDim2.new(1, -50, 0, 14), Parent = r })
+	-- (the studio photo, or the white icon while a part has none)
+	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Image = PartArt.Photo[def.icon] or PartArt[def.icon] or PartArt.block, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(44, 44), ZIndex = 3, Parent = r })
+	word(def.name, 12, { TextXAlignment = LEFT, Position = UDim2.fromOffset(56, 5), Size = UDim2.new(1, -62, 0, 16), ZIndex = 3, Parent = r })
+	local what = Pack.text(about, 10, 0, { TextColor3 = GREY, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(56, 21), Size = UDim2.new(1, -62, 0, 29), ZIndex = 3, Parent = r })
+	Pack.fit(what, Pack.textSize(10), 9)
 	local n = #acts
 	for k, a in acts do
 		local gap = 6
-		button(a[2], a[1], 12, {
+		button(a[2], a[1], 13, {
 			Name = a[4] or "Act",
-			Position = UDim2.new((k - 1) / n, if k == 1 then 6 else gap / 2, 0, 39),
-			Size = UDim2.new(1 / n, if n == 1 then -12 else -6 - gap / 2, 0, 30),
+			Position = UDim2.new((k - 1) / n, if k == 1 then 6 else gap / 2, 0, 52),
+			Size = UDim2.new(1 / n, if n == 1 then -12 else -6 - gap / 2, 0, 46),
+			ZIndex = 3,
 			Parent = r,
 		}, a[3])
 	end
@@ -908,7 +920,7 @@ local function refreshExtras()
 	ui.exTitle.Text = pick.title or pick.name
 	local cash = ui.cash or UI.getCash()
 	local now = parts()
-	ui.list.Size = UDim2.new(1, -20, 1, if pick.key == "spares" then -80 else -42)
+	ui.list.Size = UDim2.new(1, -20, 1, -42)
 	if pick.key == "spares" then
 		local ids = {}
 		for id in CarUpgrades.bag() do
@@ -923,20 +935,23 @@ local function refreshExtras()
 			local count = #CarUpgrades.bag()[id]
 			local acts = {}
 			if now[def.slot] ~= id and CarStats.fits(st.carId, id, now) then
-				table.insert(acts, { if fee > 0 then "FIT  " .. short(fee) else "FIT", if cash >= fee then "go" else "dark", function()
+				table.insert(acts, { if fee > 0 then "FIT  " .. short(fee) else "FIT", if cash >= fee then "go" else "off", function()
 					act("install", { part = id }, "Upgrade fitted")
 				end, "Fit" })
 			end
 			table.insert(acts, { "SELL " .. short(sellPrice(def, k or 1)), "dark", function()
 				act("sell", { part = id }, "Sold")
 			end, "Sell" })
-			row(n, def.icon, def.name, if count > 1 then "x" .. count else aboutPart(def), false, acts)
+			row(n, def, if count > 1 then "x" .. count else aboutPart(def), false, acts)
 		end
 		local worth = CarStats.bagWorth(CarUpgrades.bag())
 		ui.sellAll.Visible = #ids > 1
+		if #ids > 1 then
+			ui.list.Size = UDim2.new(1, -20, 1, -88)
+		end
 		if not ui.sure then
+			restyle(ui.sellAll, ui.sellAllWord, "dark")
 			ui.sellAllWord.Text = string.format("SELL ALL  %s", money(worth))
-			ui.sellAllWord.TextColor3 = GREEN
 		end
 		return
 	end
@@ -953,10 +968,10 @@ local function refreshExtras()
 				act("uninstall", { slot = pick.key }, "Taken off")
 			end, "Off" } }
 		else
-			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "dark", function()
+			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "off", function()
 				if (ui.cash or UI.getCash()) < cost then
 					Audio.ui("Error")
-					showMsg("Not enough cash", Pack.LOOK.red[3])
+					showMsg("Not enough cash", NO)
 				elseif spare then
 					act("install", { part = def.id }, "Upgrade fitted")
 				else
@@ -970,7 +985,7 @@ local function refreshExtras()
 				end, "BuyCP" })
 			end
 		end
-		row(if on then 0 else n, def.icon, def.name, aboutPart(def), on, acts)
+		row(if on then 0 else n, def, aboutPart(def), on, acts)
 	end
 end
 
@@ -999,17 +1014,17 @@ local function buildTune()
 	local f, title = box("Tune", { AnchorPoint = ui.sideAnchor, Position = ui.sidePos, Size = UDim2.fromOffset(ui.sideW, PANEL_H), Visible = false, Parent = ui.root })
 	title.Text = "TUNE"
 	ui.tune = f
-	ui.tuneRows = new("Frame", { Name = "Rows", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 28), Size = UDim2.new(1, -32, 0, 240), ZIndex = 2, Parent = f })
-	button("dark", "RESET", 13, { Name = "Reset", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -11), Size = UDim2.new(0.36, -14, 0, 36), ZIndex = 2, Parent = f }, function()
+	ui.tuneRows = new("Frame", { Name = "Rows", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 30), Size = UDim2.new(1, -32, 0, 222), ZIndex = 2, Parent = f })
+	button("dark", "RESET", 13, { Name = "Reset", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -11), Size = UDim2.new(0.36, -14, 0, 46), ZIndex = 2, Parent = f }, function()
 		task.spawn(function()
 			CarUpgrades.ask("setup", { car = st.carId, values = {} })
 			if open then
-				showMsg("Back to normal", GREEN)
+				showMsg("Back to normal")
 				refreshAll()
 			end
 		end)
 	end)
-	button("go", "DYNO RUN", 15, { Name = "Dyno", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -11), Size = UDim2.new(0.64, -22, 0, 36), ZIndex = 2, Parent = f }, function()
+	button("go", "DYNO RUN", 15, { Name = "Dyno", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -11), Size = UDim2.new(0.64, -22, 0, 46), ZIndex = 2, Parent = f }, function()
 		dynoRun()
 	end)
 end
@@ -1028,15 +1043,14 @@ local function refreshTune()
 			continue
 		end
 		n += 1
-		local f = new("Frame", { Name = def.key, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, (n - 1) * 40), Size = UDim2.new(1, 0, 0, 40), Parent = ui.tuneRows })
-		word(string.upper(def.name), 11, { TextXAlignment = LEFT, Size = UDim2.new(0.56, 0, 0, 15), Parent = f })
-		local valueText = word("", 11, { TextColor3 = GOLD, TextXAlignment = RIGHT, Position = UDim2.fromScale(0.56, 0), Size = UDim2.new(0.44, 0, 0, 15), Parent = f })
+		local f = new("Frame", { Name = def.key, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, (n - 1) * 37), Size = UDim2.new(1, 0, 0, 37), Parent = ui.tuneRows })
+		word(string.upper(def.name), 11, { TextColor3 = GREY, TextXAlignment = LEFT, Size = UDim2.new(0.56, 0, 0, 15), Parent = f })
+		local valueText = word("", 11, { TextXAlignment = RIGHT, Position = UDim2.fromScale(0.56, 0), Size = UDim2.new(0.44, 0, 0, 15), Parent = f })
 		valueText:SetAttribute("NoLang", true)
-		-- (the line is thin; the whole strip round it takes the finger)
-		local track = new("TextButton", { Name = "Track", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 13), Size = UDim2.new(1, 0, 0, 27), Parent = f })
-		local bar, fill = Pack.bar({ Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 8), Parent = track }, K * 0.7)
-		local knob = new("Frame", { Name = "Knob", BackgroundColor3 = WHITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 20), ZIndex = 3, Parent = bar })
-		new("UIStroke", { Color = Pack.INK, Thickness = K * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = knob })
+		-- (the line is thin; its whole row takes the finger)
+		local track = new("TextButton", { Name = "Track", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = f })
+		local bar, fill = Pack.bar({ Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 0, 8), Parent = track })
+		local knob = Pack.piece("pick", K * 0.7, { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(14, 21), ZIndex = 3, Parent = bar })
 		local function show(v: number)
 			local k = (v - def.min) / (def.max - def.min)
 			local zero = if def.rpm then 0 else math.clamp((def.def - def.min) / (def.max - def.min), 0, 1)
@@ -1149,6 +1163,7 @@ function dynoRun()
 	local stock = CarStats.dyno(carId, nil)
 	ui.show()
 	ui.dynoResult.Text = ""
+	ui.dynoLive.TextColor3 = WHITE
 	ui.dynoClose.Visible = false
 	clear(ui.dynoGraph)
 	-- the axes
@@ -1175,8 +1190,8 @@ function dynoRun()
 	local segs: { { rpm: number, hp: Frame, nm: Frame } } = {}
 	for k = 2, #dyno.points do
 		local a, b = dyno.points[k - 1], dyno.points[k]
-		local h = line(ui.dynoGraph, px(a, a.hp, topHp), px(b, b.hp, topHp), RED, 3)
-		local n = line(ui.dynoGraph, px(a, a.nm, topNm), px(b, b.nm, topNm), GOLD, 3)
+		local h = line(ui.dynoGraph, px(a, a.hp, topHp), px(b, b.hp, topHp), WHITE, 3)
+		local n = line(ui.dynoGraph, px(a, a.nm, topNm), px(b, b.nm, topNm), Pack.SCROLL, 3)
 		h.Visible, n.Visible = false, false
 		table.insert(segs, { rpm = b.rpm, hp = h, nm = n })
 	end
@@ -1288,6 +1303,7 @@ function dynoRun()
 		end
 		local a, b = math.floor(stock.hp + 0.5), math.floor(dyno.hp + 0.5)
 		ui.dynoResult.Text = if b ~= a then string.format("%d hp  →  %d hp  (%s%d)", a, b, if b > a then "+" else "", b - a) else string.format("%d hp  ·  stock", b)
+		ui.dynoLive.TextColor3 = Pack.SCROLL -- (the colour of the torque's line)
 		ui.dynoLive.Text = string.format("%d Nm    redline %.1fk", dyno.nm, dyno.redline / 1000)
 		Audio.cutUp(8, "DYNO")
 		ui.dynoClose.Visible = true
@@ -1353,12 +1369,6 @@ local function buildGui()
 
 	-- a drag anywhere on the car turns round it
 	local drag: TextButton = new("TextButton", { Name = "Turn", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = g })
-	-- soft dark bands top and bottom, so the words sit on the room
-	local top = new("Frame", { Name = "Shade", BackgroundColor3 = BLACK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 0.2), Parent = g })
-	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.35, 1), Parent = top })
-	local low = new("Frame", { Name = "Shade", BackgroundColor3 = BLACK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.34), Parent = g })
-	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.3), Parent = low })
-
 	-- everything stands in `root`: the whole screen, drawn BASE high (on a phone inside the notch's safe room)
 	local function safe(): (number, number, number, number) -- x, y, w, h in screen px
 		if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true then
@@ -1400,14 +1410,15 @@ local function buildGui()
 	end
 	local tw = math.clamp(math.floor((ui.wide - x0 - 56 - 116) / #names) - 6, 60, 92)
 	for n, name in names do
-		local b, t = button("dark", name, 13, { Name = "Tab" .. name, Position = UDim2.fromOffset(x0 + (n - 1) * (tw + 6), 5), Size = UDim2.fromOffset(tw, 37), ZIndex = 3, Parent = root }, function()
+		local b, t = button("dark", name, 13, { Name = "Tab" .. name, Position = UDim2.fromOffset(x0 + (n - 1) * (tw + 6), 4), Size = UDim2.fromOffset(tw, 42), ZIndex = 3, Parent = root }, function()
 			setTab(name)
 		end)
 		ui.tabs[name] = { button = b, word = t }
 	end
-	ui.cashText = word("", 19, { Name = "Cash", TextColor3 = GREEN, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 9), Size = UDim2.fromOffset(112, 28), ZIndex = 3, Parent = root })
-	local close = Pack.piece("red", K, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 3, 0, -3), Size = UDim2.fromOffset(57, 54), ZIndex = 4, Parent = root }, "ImageButton")
-	Pack.text("X", 26, 6, { Name = "Word", ZIndex = 5, Size = UDim2.new(1, 0, 1, -2), Parent = close }):SetAttribute("NoLang", true)
+	ui.cashText = word("", 19, { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 9), Size = UDim2.fromOffset(112, 28), ZIndex = 3, Parent = root })
+	-- (the windows' X; the finger's area is bigger than the picture)
+	local close = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -31, 0, 25), Size = UDim2.fromOffset(56, 50), ZIndex = 4, Parent = root })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, 38), Parent = close })
 	close.Activated:Connect(function()
 		Audio.click()
 		Workshop.close()
@@ -1419,15 +1430,15 @@ local function buildGui()
 	buildTune()
 
 	-- the dyno's panel
-	local dp, dt = box("DynoPanel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(384, 190), Visible = false, Parent = root })
+	local dp, dt = box("DynoPanel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(384, 204), Visible = false, Parent = root })
 	dt.Text = "DYNO"
 	ui.dynoPanel = dp
-	ui.dynoLive = word("", 13, { TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -13, 0, -8), Size = UDim2.fromOffset(210, HEAD - 2), ZIndex = 3, Parent = dp })
+	ui.dynoLive = word("", 13, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -13, 0, -8), Size = UDim2.fromOffset(210, HEAD - 2), ZIndex = 3, Parent = dp })
 	ui.dynoLive:SetAttribute("NoLang", true)
 	ui.dynoGraph = new("Frame", { Name = "Graph", BackgroundTransparency = 1, Position = UDim2.fromOffset(27, 30), Size = UDim2.fromOffset(330, 98), ZIndex = 2, Parent = dp })
-	ui.dynoResult = word("", 16, { TextXAlignment = LEFT, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -12), Size = UDim2.fromOffset(250, 22), ZIndex = 2, Parent = dp })
+	ui.dynoResult = word("", 16, { TextXAlignment = LEFT, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -20), Size = UDim2.fromOffset(236, 22), ZIndex = 2, Parent = dp })
 	ui.dynoResult:SetAttribute("NoLang", true)
-	ui.dynoClose = button("go", "DONE", 14, { Name = "DynoDone", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -9), Size = UDim2.fromOffset(90, 34), Visible = false, ZIndex = 2, Parent = dp }, function()
+	ui.dynoClose = button("go", "DONE", 14, { Name = "DynoDone", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -11, 1, -8), Size = UDim2.fromOffset(110, 46), Visible = false, ZIndex = 2, Parent = dp }, function()
 		dynoDone()
 	end)
 
@@ -1443,8 +1454,14 @@ local function buildGui()
 		wantShiftY = if st.dyno then (if PHONE then 0.39 else 0.26) elseif tu then -0.06 else (if PHONE then 0.13 else 0.08)
 	end
 
-	-- a message line
-	ui.msg = word("", 16, { Name = "Message", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -(ui.sideW + EDGE) / 2, 0, 84), Size = UDim2.fromOffset(ui.wide - ui.sideW - EDGE * 3, 24), Visible = false, ZIndex = 5, Parent = root })
+	-- a message line, on a small panel as wide as its words (as UI.toast over a window)
+	local say = new("Frame", { Name = "Message", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -(ui.sideW + EDGE) / 2, 0, 88), Size = UDim2.fromOffset(ui.wide - ui.sideW - EDGE * 3 - 40, 34), Visible = false, ZIndex = 5, Parent = root })
+	local plate = Pack.piece("panel", K, { Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = say })
+	ui.msg = word("", 15, { ZIndex = 2, Parent = say }, 9)
+	ui.msgPlate = function()
+		plate.Size = UDim2.new(math.min(1, ui.msg.TextBounds.X / math.max(ui.msg.AbsoluteSize.X, 1)), 32, 1, 0)
+	end
+	ui.msg:GetPropertyChangedSignal("TextBounds"):Connect(ui.msgPlate) -- (Burmese is set a moment later)
 
 	-- dragging turns round the car, the wheel comes closer
 	local dragging = false

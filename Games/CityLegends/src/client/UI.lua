@@ -441,7 +441,15 @@ function UI.buildTouchControls()
 	local left = cluster(holder, Vector2.new(0, 1), UDim2.new(0, 16, 1, -14), 172, 78)
 	local right = cluster(holder, Vector2.new(1, 1), UDim2.new(1, -16, 1, -14), 300, 204)
 	-- (the middle shows on foot too: the GET IN button lives there; it sits between the arrows and the dial)
-	local middle = cluster(sg, Vector2.new(0.5, 1), UDim2.new(0.5, -64, 1, -8), 176, 92)
+	-- (24 Dec) as far left of the screen's middle as the arrows allow (64 to 120): ••• stood right over the number plate
+	local aside = new("Frame", { Name = "Middle", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = sg })
+	local function stepAside()
+		local k = Pack.scaleNow()
+		aside.Position = UDim2.fromOffset(-math.clamp(sg.AbsoluteSize.X / k / 2 - 296, 64, 120) * k, 0)
+	end
+	stepAside()
+	sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(stepAside)
+	local middle = cluster(aside, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 176, 92)
 	touchPillParent = middle
 	-- a held button: style = a PackKit tile ("tile", "dark", "red", "green"), nil = only what is drawn on it
 	local function touchButton(parent: Instance, text: string, pos: UDim2, size: UDim2, style: string?, onDown: () -> (), onUp: () -> ()): (any, any)
@@ -740,7 +748,7 @@ function UI.buildTouchControls()
 			return
 		end
 		local middleX = icons.AbsolutePosition.X + icons.AbsoluteSize.X / 2
-		local right = math.min(gauge.AbsolutePosition.X - 6 * k, middleX + 170 * k)
+		local right = math.min(gauge.AbsolutePosition.X - 6 * k, sg.AbsolutePosition.X + sg.AbsoluteSize.X / 2 + 106 * k)
 		local least = sg.AbsolutePosition.X + (180 + PANEL_W) * k -- (clear of the money and the steering)
 		speedoAside = right < least
 		panel.Position = UDim2.new(0.5, (math.max(right, least) - middleX) / k, 0, -50)
@@ -1068,9 +1076,9 @@ local function buildWallet()
 	xpGain.UIStroke.Transparency = 1
 	buildCarStrip(wallet)
 
-	-- (19 Nov) a gold "2x" beside the money for owners of the 2x Cash pass
-	local x2 = Pack.piece("money", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Rotation = -6, Size = if touch then UDim2.fromOffset(28, 19) else UDim2.fromOffset(50, 34), Visible = false, Parent = cash })
-	Pack.text("2x", if touch then 12.5 else 22, if touch then 3.4 else 5.5, { Parent = x2 })
+	-- (19 Nov) a "2x" beside the money for owners of the 2x Cash pass (24 Dec: the dark piece, the money's green)
+	local x2 = Pack.piece("tile", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Size = if touch then UDim2.fromOffset(32, 21) else UDim2.fromOffset(56, 37), Visible = false, Parent = cash })
+	Pack.text("2x", if touch then 13 else 23, 0, { TextColor3 = Pack.MONEY, ZIndex = 2, Parent = x2 })
 	local function paint2x()
 		x2.Visible = player:GetAttribute("Cash2x") == true
 	end
@@ -1406,7 +1414,7 @@ end
 -- a gift row: the drawing of a gift, a line and what you get. Returns the button, its two words
 function UI.giftRow(name: string, order: number, open: () -> ()): (any, any, any)
 	local touch = UI.isTouch
-	local h = if touch then 42 else 74
+	local h = if touch then 46 else 74
 	local b = Pack.piece("tile", nil, { Name = name, LayoutOrder = order, Size = if touch then UDim2.fromOffset(198, h) else UDim2.fromOffset(340, h), Visible = false, Parent = UI.rightStack() }, "ImageButton")
 	Pack.icon("gift", h * 0.72, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.42, 0), ZIndex = 2, Parent = b })
 	local x = math.floor(h * 1.05)
@@ -1427,7 +1435,7 @@ local function buildDailyCard()
 	-- closeable (owner, 2026-10-23): gone for this visit; it can still be claimed from Goals
 	local d = if UI.isTouch then 30 else 40
 	local row: any = dailyCardFrame
-	local close: any = new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10, 0, -10), Size = UDim2.fromOffset(d + 14, d + 14), ZIndex = 4, Parent = row })
+	local close: any = new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10, 0, -10), Size = UDim2.fromOffset(d + 16, d + 16), ZIndex = 4, Parent = row })
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(d * 0.8, d * 0.8), ZIndex = 5, Parent = close })
 	close.Activated:Connect(function()
 		dailyCardClosed = true
@@ -1501,7 +1509,7 @@ function UI.init()
 	buildSideButtons()
 	buildDailyCard()
 
-	-- combo (top middle, under the guide's line): gold outlined words and the time left as a bar
+	-- combo (top middle, under the guide's line): white words and the time left as a bar
 	local touch = UI.isTouch
 	comboFrame = Pack.scaled({
 		Name = "Combo",
@@ -1511,9 +1519,9 @@ function UI.init()
 		Visible = false,
 		Parent = hud,
 	})
-	comboLabel = Pack.text("x1 COMBO", if touch then 26 else 48, if touch then 6 else 10, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0.75, 0), Parent = comboFrame })
+	comboLabel = Pack.text("x1 COMBO", if touch then 26 else 48, if touch then 6 else 10, { Size = UDim2.new(1, 0, 0.75, 0), Parent = comboFrame })
 	local comboBack
-	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Accent = "orange", Parent = comboFrame }, if touch then 2 else 4)
+	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Parent = comboFrame })
 	comboBack.Name = "Left"
 
 	popupHolder = new("Frame", { Name = "Popups", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })
@@ -1541,20 +1549,28 @@ function UI.init()
 	-- Overlay (fades, letterbox, title) --------------------------------
 	overlay = new("Frame", { Name = "Overlay", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
 
+	-- (24 Dec) Roblox's chat window opens over the four tiles and the money, on phones and PC: it starts closed. Its own
+	-- button (or "/") opens it. Asked again only until Roblox's chat answers and is closed, all behind the loading
+	-- screen: from then on it is the player's
+	local StarterGui = game:GetService("StarterGui")
+	task.spawn(function()
+		for _ = 1, 20 do
+			if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
+				task.wait(0.5)
+				local ok, open = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
+				if not (ok and open == true) then
+					break
+				end
+			else
+				task.wait(0.5)
+			end
+		end
+	end)
 	if UI.isTouch then
 		UI.buildTouchControls()
 	else
-		-- (24 Dec) PC: Roblox's chat window opens over the four tiles and its player list over the round map: both start
-		-- closed. "/" or the chat button opens the chat; the first Tab brings the list, from then on Roblox's own Tab works
-		local StarterGui = game:GetService("StarterGui")
-		task.spawn(function()
-			for _ = 1, 20 do
-				if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
-					break
-				end
-				task.wait(0.5)
-			end
-		end)
+		-- (24 Dec) PC: Roblox's player list opens over the round map: it starts closed. The first Tab brings it, from then
+		-- on Roblox's own Tab works
 		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.PlayerList, false)
 		local tab: RBXScriptConnection
 		tab = UserInputService.InputBegan:Connect(function(input)
@@ -1725,7 +1741,7 @@ function UI.showLoading(text: string)
 			Name = "Skip",
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, -20, 1, -20),
-			Size = UDim2.fromOffset(140, 42),
+			Size = UDim2.fromOffset(140, 46),
 			ZIndex = 101,
 		})
 		b.Parent = f
@@ -2011,7 +2027,7 @@ function UI.showSkip(onSkip: () -> ())
 	local b = button("SKIP  ▶", Theme.Accent, {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -24, 1, -24),
-		Size = UDim2.fromOffset(120, 38),
+		Size = UDim2.fromOffset(120, 46),
 		TextSize = 15,
 		ZIndex = 45,
 		BackgroundTransparency = 0.2,
@@ -2423,6 +2439,20 @@ function UI.setLampMode(mode: string?)
 	end
 end
 
+-- (24 Dec) what each warning light shows now: some of these run every frame, so a light is only touched when it changes
+-- (in Burmese a rewritten word was also translated and fitted again each time)
+local lampNow: { [any]: any } = {}
+local function showLamp(lamp: any, on: boolean, words: string?)
+	if words and lampNow.tc ~= words then
+		lampNow.tc = words
+		lamp.Text = words
+	end
+	if lampNow[lamp] ~= on then
+		lampNow[lamp] = on
+		lamp.Visible = on
+	end
+end
+
 -- the car's warning lights: { ignition, engine, manual, park, tc, lights, blinker }
 function UI.setIndicators(t: { [string]: any })
 	if not engineLamp then
@@ -2430,9 +2460,8 @@ function UI.setIndicators(t: { [string]: any })
 	end
 	engineLamp.Visible = t.ignition == true and t.engine ~= true
 	parkLamp.Visible = t.park == true
-	tcLamp:SetAttribute("Off", t.tc == false)
-	tcLamp.Text = "TC OFF"
-	tcLamp.Visible = t.tc == false
+	lampNow.off = t.tc == false
+	showLamp(tcLamp, t.tc == false, "TC OFF")
 	local lit = t.lights == true and t.ignition == true
 	local beam = if t.beam == "high" then BEAM_BLUE else LAMP_GREEN
 	if lampButton then
@@ -2446,22 +2475,15 @@ end
 
 -- (2026-11-08) traction / stability control working: the TC lamp flashes "TC" (it stays "TC OFF" when it's off)
 function UI.setTcWorking(on: boolean)
-	if not tcLamp or tcLamp:GetAttribute("Off") then
-		return
-	end
-	if on then
-		tcLamp.Text = "TC"
-		tcLamp.Visible = (os.clock() % 0.24) < 0.12
-	elseif (tcLamp:GetAttribute("En") or tcLamp.Text) == "TC" then
-		tcLamp.Text = "TC OFF"
-		tcLamp.Visible = false
+	if tcLamp and not lampNow.off then
+		showLamp(tcLamp, on and (os.clock() % 0.24) < 0.12, if on then "TC" else nil)
 	end
 end
 
 function UI.setBlink(left: boolean, right: boolean)
 	if blinkL then
-		blinkL.Visible = left
-		blinkR.Visible = right
+		showLamp(blinkL, left)
+		showLamp(blinkR, right)
 	end
 end
 
@@ -2492,7 +2514,7 @@ UI.onShift = nil :: ((number) -> ())? -- (2026-11-08) the phone's shift paddles 
 UI.showShiftPaddles = function(_on: boolean) end -- (set when the touch controls are built)
 UI.showDoorsButton = nil :: ((boolean) -> ())?
 -- (24 Dec) phones: a dark tile with gold words; PC: a gold key and outlined words (the whole line can be clicked)
-type Pill = { b: any, key: any, text: any }
+type Pill = { b: any, key: any, text: any, now: string?, keyNow: string? }
 local actionPill: Pill? = nil
 pillFade = function(moving: boolean)
 	local p = actionPill
@@ -2513,7 +2535,7 @@ local function makePill(name: string, line: number, tap: () -> ()): Pill
 	local b: any, key: any, words: any
 	if UI.isTouch and touchPillParent then
 		-- (19 Nov) bottom middle over camera / lights / radio / ••• (buildTouchControls), the trailer's above it
-		b, words = Pack.button("tile", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 48), Size = UDim2.fromOffset(150, 44), ZIndex = 8, Parent = touchPillParent })
+		b, words = Pack.button("tile", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 50), Size = UDim2.fromOffset(150, 46), ZIndex = 8, Parent = touchPillParent })
 	else
 		-- (owner, 2026-11-03: "move the Get out button, it's in the way") at the bottom, left of the dial (and of the
 		-- nitro bottle under it), off the middle of the road
@@ -2536,6 +2558,11 @@ local function makePill(name: string, line: number, tap: () -> ()): Pill
 end
 
 local function showPill(pill: Pill, text: string?, key: string?)
+	-- (OnFoot asks every frame: only a change is written)
+	if pill.now == text and pill.keyNow == key then
+		return
+	end
+	pill.now, pill.keyNow = text, key
 	pill.b.Visible = text ~= nil
 	if text then
 		pill.text.Text = text
@@ -2580,6 +2607,7 @@ local speedRng = Random.new()
 -- (no flicker), feathered at both ends and along its width
 type Streak = { f: Frame, a: number, r: number, len: number }
 local streaks: { Streak } = {}
+local streaksOff = true
 local lastStreak = os.clock()
 function UI.setSpeedLines(k: number)
 	if not gui then
@@ -2613,12 +2641,18 @@ function UI.setSpeedLines(k: number)
 	local now = os.clock()
 	local dt = math.min(now - lastStreak, 0.1)
 	lastStreak = now
+	if k <= 0.01 then
+		if not streaksOff then
+			streaksOff = true
+			for _, st in streaks do
+				st.f.BackgroundTransparency = 1
+			end
+		end
+		return
+	end
+	streaksOff = false
 	for _, st in streaks do
 		local f = st.f
-		if k <= 0.01 then
-			f.BackgroundTransparency = 1
-			continue
-		end
 		st.r += dt * (0.5 + 0.9 * k)
 		if st.r > 1.08 then
 			st.r = 0.8
@@ -2710,7 +2744,13 @@ function UI.levelUp(level: number, reward: number)
 	if levelUpFrame then
 		levelUpFrame:Destroy()
 	end
-	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", if reward > 0 then "+" .. formatCash(reward) else nil, "orange", if UI.isTouch then 0.42 else 0.34, 2.2)
+	local pay = if reward > 0 then "+" .. formatCash(reward) else nil
+	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", pay, "grey", if UI.isTouch then 0.42 else 0.34, 2.2)
+	for _, w in levelUpFrame:GetChildren() do
+		if w:IsA("TextLabel") and w.Text == pay then
+			w.TextColor3 = Pack.MONEY
+		end
+	end
 	UI.flash(Theme.Accent2)
 	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
 end
@@ -2755,7 +2795,10 @@ Frame.Connect(function()
 		if left <= 0 then
 			comboFrame.Visible = false
 		else
-			comboBar.Size = UDim2.fromScale(left / Config.Economy.ComboWindow, 1)
+			local share = math.ceil(left / Config.Economy.ComboWindow * 150) / 150 -- (steps of a pixel)
+			if comboBar.Size.X.Scale ~= share then
+				comboBar.Size = UDim2.fromScale(share, 1)
+			end
 		end
 	end
 end)

@@ -200,18 +200,19 @@ MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bo
 end)
 
 ---------------------------------------------------------------------
--- The cards
+-- The cards (the CRATES GUI pack's layout: the name, the crate big in the middle, a strip across it with what can come
+-- out, at the foot the two buttons with their prices)
 ---------------------------------------------------------------------
--- what is sure about a crate, in words (and how near it is, as a bar): in the box x, y, w. Returns its height
-local function sureLine(f, crate, x, y, w, lines)
+-- what is sure about a crate, in one line (and how near it is, as a bar)
+local function sureLine(f, crate, x, y, w)
 	local v = win.v
 	local rule = ruleOf(crate)
-	local h = v.fs * 1.4 * lines
-	local soft = { RichText = true, TextColor3 = K.hex("#e4e8f1"), TextWrapped = lines > 1, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 4 }
+	local h = v.fs * 1.4
+	local soft = { RichText = true, TextColor3 = K.hex("#e4e8f1"), ZIndex = 4 }
 	local limit = rule.pity and rule.pity.Legendary
 	if not limit then
 		K.text(f, S.get("crate.dupLine", string.format('<font color="#ffd078">%d%%</font>', math.floor(CrateRules.DupRefund * 100 + 0.5))), v.fs, x, y, w, h, soft)
-		return h
+		return
 	end
 	local left = CrateLogic.left(rule, state.pity[crate] or {}, "Legendary")
 	local str = S.get("crate.pity", '<font color="#ffd078">' .. left .. "</font>")
@@ -220,87 +221,88 @@ local function sureLine(f, crate, x, y, w, lines)
 	end
 	local share = math.max(0.03, (limit - left) / (limit - 1))
 	local barH = math.max(7, v.fs * 0.6)
-	if lines > 1 then
-		K.bar(f, x, y + v.g * 0.3, w, barH, v, share)
-		K.text(f, str, v.fs, x, y + barH + v.g * 0.9, w, h, soft)
-		return h + barH + v.g * 0.9
-	end
 	K.text(f, str, v.fs, x, y, w * 0.68, h, soft)
 	K.bar(f, x + w * 0.68 + v.g * 0.5, y + (h - barH) / 2, w * 0.32 - v.g * 0.5, barH, v, share)
-	return h
+end
+
+-- the container in its picture (CrateArt: 512 x 332): its middle, its top and its size; the rest is its soft shadow
+local BOX = { midX = 256, top = 25, w = 362, h = 258 }
+-- the container `tall` high with its top at y, in the middle of the card, a soft light behind it
+local function hero(f, crate, w, y, tall)
+	local k = tall / BOX.h
+	local paint = K.CRATE[crate]
+	local light = paint[2]:Lerp(K.WHITE, 0.25)
+	new("ImageLabel", { Name = "Halo", BackgroundTransparency = 1, Image = K.HALO, ImageColor3 = light, ImageTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2, y + tall * 0.48), Size = UDim2.fromOffset(tall * 2.5, tall * 1.9), ZIndex = 2, Parent = f })
+	local pic = K.art(crate, { ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2 + (256 - BOX.midX) * k, y + (166 - BOX.top) * k), Size = UDim2.fromOffset(512 * k, 332 * k), ZIndex = 3, Parent = f })
+	Pack.float(pic, if win.v.phone then 3 else 6)
+	return pic
 end
 
 local function crateCard(body, crate, x, w, h, shine)
 	local v = win.v
 	local rule = ruleOf(crate)
-	local f = K.card(body, x, 0, w, h, v, false, K.CRATE[crate][3])
+	local f = K.card(body, x, 0, w, h, v, false, if crate == "Basic" then "grey" else "gold")
 	local iw = w - 2 * v.p
-	-- from the bottom up: the buttons, the chances
-	local by = h - v.p - v.bh
 	local names = {}
 	for _, name in ipairs(CrateLogic.ORDER) do
 		if (rule.odds[name] or 0) > 0 then
 			table.insert(names, name)
 		end
 	end
-	local th = math.floor(v.sh * 1.35 + v.fo * 1.3 + v.ft * 1.5)
-	local ty = by - v.g - th
-	local gap = v.g * 0.6
-	local tw = (iw - gap * (#names - 1)) / #names
-	for i, name in ipairs(names) do
-		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, rule.odds[name], #names > 4)
-	end
-	-- the words and the container: side by side on a low wide card, else one under the other
+	-- from the foot up: the buttons, what is sure, the strip with the chances
+	local by = h - v.p - v.bh
+	local sy = by - v.g * 0.7 - v.fs * 1.4
+	local th = math.floor(v.sh * 1.25 + v.fo * 1.25 + v.ft * 1.4)
+	local ty = sy - v.g * 0.5 - th
+	-- from the top down: the name, one line about it, and in the corner the way to every chance
 	local y = v.p * 0.7
-	local wide = ty < w * 0.5
-	local tx = iw
-	if wide then
-		tx = iw * 0.46
-	end
-	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, y, tx, v.fn * 1.25, { FontFace = K.HEAVY, ZIndex = 4 })
-	y = y + v.fn * 1.25
-	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y, tx, v.fs * 1.4, { TextColor3 = K.hex("#e4e8f1"), ZIndex = 4 })
-	y = y + v.fs * 1.4 + v.g * 0.5
-	if wide then
-		sureLine(f, crate, v.p, y + v.g * 0.5, tx, 3)
-		pictures[crate] = K.crate(f, crate, v.p + tx, v.p * 0.4, iw - tx + v.p * 0.4, ty - v.p * 0.4 - 1)
-	else
-		local sy = ty - v.g * 0.7 - v.fs * 1.4
-		sureLine(f, crate, v.p, sy, iw, 1)
-		pictures[crate] = K.crate(f, crate, v.p, y, iw, sy - y - v.g * 0.4)
-	end
-
-	local bg = v.g * 0.7
-	local oddsW = math.max(v.bh * 1.25, 44)
-	local rest = iw - oddsW - 2 * bg
-	local w1 = rest * 1.3 / 2.4
-	if crate == SKY then
-		K.button(f, v.p, by, rest + bg, v.bh, v, "gold", S.get("crate.open1"), "R$ " .. state.sky.robux, askSky)
-	else
-		local cash = UI.getCash()
-		local kind1, kind5 = "gold", "dark"
-		if cash < rule.price then
-			kind1 = "off"
-		end
-		if cash < rule.price * 5 then
-			kind5 = "off"
-		end
-		local one = K.button(f, v.p, by, w1, v.bh, v, kind1, S.get("crate.open1"), K.short(rule.price), function()
-			open(crate, 1)
-		end)
-		if shine then
-			Pack.shine(one.b)
-		end
-		K.button(f, v.p + w1 + bg, by, rest - w1, v.bh, v, kind5, S.get("crate.open5"), K.short(rule.price * 5), function()
-			open(crate, 5)
-		end)
-	end
-	K.button(f, w - v.p - oddsW, by, oddsW, v.bh, v, "plain", "%", S.get("odds.button"), function()
+	local oddsW = math.max(v.bh * 1.15, 44)
+	local tx = iw - oddsW - v.g
+	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, y, tx, v.fn * 1.25, { FontFace = K.HEAVY, ZIndex = 5 })
+	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, tx, v.fs * 1.4, { TextColor3 = K.hex("#e4e8f1"), ZIndex = 5 })
+	K.button(f, w - v.p - oddsW, v.p, oddsW, v.bh, v, "plain", "%", S.get("odds.button"), function()
 		win.back = function()
 			build()
 			return true
 		end
 		OddsPage.show(win, crate, crates(), state.pity, build)
+	end)
+	-- the container: as big as the room allows, its foot behind the strip. On a narrow card under the words
+	local top = y + v.fn * 1.1
+	local tall = (ty - top) * 1.08
+	if tall * BOX.w / BOX.h > iw * 0.95 then
+		tall = iw * 0.95 * BOX.h / BOX.w
+		top = ty - tall / 1.08
+	end
+	pictures[crate] = hero(f, crate, w, top, tall)
+	local gap = v.g * 0.6
+	local tw = (iw - gap * (#names - 1)) / #names
+	for i, name in ipairs(names) do
+		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, rule.odds[name], #names > 4)
+	end
+	sureLine(f, crate, v.p, sy, iw)
+
+	if crate == SKY then
+		K.button(f, v.p, by, iw, v.bh, v, "gold", S.get("crate.open1"), "R$ " .. state.sky.robux, askSky)
+		return
+	end
+	local cash = UI.getCash()
+	local kind1, kind5 = "gold", "dark"
+	if cash < rule.price then
+		kind1 = "off"
+	end
+	if cash < rule.price * 5 then
+		kind5 = "off"
+	end
+	local w1 = (iw - v.g * 0.7) * 0.54
+	local one = K.button(f, v.p, by, w1, v.bh, v, kind1, S.get("crate.open1"), K.short(rule.price), function()
+		open(crate, 1)
+	end)
+	if shine then
+		Pack.shine(one.b)
+	end
+	K.button(f, v.p + w1 + v.g * 0.7, by, iw - w1 - v.g * 0.7, v.bh, v, kind5, S.get("crate.open5"), K.short(rule.price * 5), function()
+		open(crate, 5)
 	end)
 end
 

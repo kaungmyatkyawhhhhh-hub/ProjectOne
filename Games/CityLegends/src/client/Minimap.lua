@@ -491,16 +491,25 @@ end
 ---------------------------------------------------------------------
 type Blip = { frame: Frame, pos: Vector3, edge: boolean }
 
-local function makeBlip(parent: Instance, glyph: string, color: Color3, size: number, z: number): Frame
+-- (24 Dec) a place = a dull square with a white sign (the kit's drawing `kind`, or a letter), as on the menu's map: the
+-- strong colours are for what is on now (`live`: a round mark) and for where you are going (the pins)
+local SIGN = if isTouch then 1 else 1.35 -- (a PC's map is twice as big)
+local function makeBlip(parent: Instance, glyph: string, color: Color3, size: number, z: number, kind: string?, live: boolean?): Frame
+	size *= SIGN
 	local f = Instance.new("Frame")
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
 	f.Size = UDim2.fromOffset(size, size)
-	f.BackgroundColor3 = color
+	f.BackgroundColor3 = if live then color else color:Lerp(Pack.DARK, 0.5)
 	f.BorderSizePixel = 0
 	f.ZIndex = z
-	local k = Instance.new("UICorner")
-	k.CornerRadius = UDim.new(0.5, 0)
-	k.Parent = f
+	if live then
+		local k = Instance.new("UICorner")
+		k.CornerRadius = UDim.new(0.5, 0)
+		k.Parent = f
+	end
+	if kind then
+		Pack.icon(kind, size * 0.84, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z + 1, Parent = f })
+	end
 	local st = Instance.new("UIStroke")
 	st.Color = Color3.fromRGB(10, 12, 16)
 	st.Thickness = 1.5
@@ -512,7 +521,7 @@ local function makeBlip(parent: Instance, glyph: string, color: Color3, size: nu
 		t.Text = glyph
 		t.TextScaled = true
 		t.Font = Enum.Font.GothamBlack
-		t.TextColor3 = Color3.fromRGB(12, 14, 18)
+		t.TextColor3 = if live then Color3.fromRGB(12, 14, 18) else Pack.WHITE
 		t.ZIndex = z + 1
 		t.Parent = f
 	end
@@ -520,18 +529,18 @@ local function makeBlip(parent: Instance, glyph: string, color: Color3, size: nu
 	return f
 end
 
--- the landmarks (fixed): glyph and colour per place
-local LANDMARKS: { [string]: { glyph: string, color: Color3 } } = {
-	bank = { glyph = "$", color = Color3.fromRGB(80, 230, 130) },
-	hotel = { glyph = "H", color = Color3.fromRGB(255, 200, 120) },
-	rewards = { glyph = "★", color = Color3.fromRGB(255, 200, 90) },
-	gems = { glyph = "◆", color = Color3.fromRGB(120, 210, 255) },
-	beach = { glyph = "☀", color = Color3.fromRGB(255, 220, 110) },
+-- the landmarks (fixed): sign (a drawing of the kit, or a glyph) and colour per place
+local LANDMARKS: { [string]: { glyph: string, color: Color3, kind: string? } } = {
+	bank = { glyph = "", kind = "coin", color = Color3.fromRGB(80, 230, 130) },
+	hotel = { glyph = "", kind = "key", color = Color3.fromRGB(255, 200, 120) },
+	rewards = { glyph = "", kind = "gift", color = Color3.fromRGB(255, 200, 90) },
+	gems = { glyph = "", kind = "gem", color = Color3.fromRGB(120, 210, 255) },
+	beach = { glyph = "", kind = "day", color = Color3.fromRGB(255, 220, 110) },
 	downtown = { glyph = "D", color = Color3.fromRGB(200, 200, 210) },
 	ggfest = { glyph = "G", color = Color3.fromRGB(236, 38, 150) }, -- (2026-11-17) GG Gaming Fest at YCC
 	-- the 1:1 Yangon landmarks (2026-11-18): pagodas gold, markets / malls pink, the roundabout white
-	y1_mmplaza = { glyph = "◆", color = Color3.fromRGB(255, 130, 200) },
-	y1_bogyoke = { glyph = "◆", color = Color3.fromRGB(255, 130, 200) },
+	y1_mmplaza = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
+	y1_bogyoke = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
 	y1_sule = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
 	y1_kabaaye = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
 	y1_botataung = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
@@ -675,7 +684,7 @@ function Minimap.start()
 			style = { glyph = "◉", color = Color3.fromRGB(110, 220, 170) }
 		end
 		if style then
-			table.insert(fixed, { frame = makeBlip(layer, style.glyph, style.color, 14, 21), pos = pl.cf.Position, edge = false })
+			table.insert(fixed, { frame = makeBlip(layer, style.glyph, style.color, 14, 21, style.kind), pos = pl.cf.Position, edge = false })
 		end
 	end
 	if YArt and YArt.detail then
@@ -684,12 +693,12 @@ function Minimap.start()
 		end
 	end
 	-- Legends Service and the Riviera Fuel stations
-	table.insert(fixed, { frame = makeBlip(layer, "R", Color3.fromRGB(255, 170, 90), 13, 21), pos = (Config :: any).Service.Bay, edge = false })
+	table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 170, 90), 14, 21, "hammer"), pos = (Config :: any).Service.Bay, edge = false })
 	for _, st in (Config :: any).Fuel.Stations do
 		-- (a station's map must be in the place: Monaco's are kept in ServerStorage since Yangon step 11)
 		local here = workspace:FindFirstChild(Config.mapAt(st.pumps[1]))
 		if here then
-			table.insert(fixed, { frame = makeBlip(layer, "F", Color3.fromRGB(120, 200, 255), 13, 21), pos = st.pumps[1], edge = false })
+			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(120, 200, 255), 14, 21, "fuel"), pos = st.pumps[1], edge = false })
 		end
 	end
 	-- chauffeur stands (city corners, as Chauffeur.lua places them; not built in Monaco or Yangon)
@@ -707,9 +716,9 @@ function Minimap.start()
 		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ChallengeData")) :: any
 	end)
 	if okCh and ChallengeData then
-		local glyphs = { trap = "S", ramp = "J", board = "★" }
+		local kinds = { trap = "camera", ramp = "up", board = "trophy" }
 		for _, pt in ChallengeData.points() do
-			table.insert(fixed, { frame = makeBlip(layer, glyphs[pt.kind] or "•", Color3.fromRGB(255, 204, 60), 12, 21), pos = pt.pos, edge = false })
+			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 204, 60), 13, 21, kinds[pt.kind] or "flag"), pos = pt.pos, edge = false })
 		end
 	end
 	-- (24 Dec) what can be robbed: green when open, grey while closed (attribute Rob_<id>: server/Crime.lua). The bank
@@ -719,10 +728,11 @@ function Minimap.start()
 	end)
 	if okCrime and Config.activeMap() == "Yangon" then
 		for _, a in CrimeData.Atms do
-			local f = makeBlip(layer, "$", Color3.fromRGB(80, 230, 130), 11, 21)
+			local f = makeBlip(layer, "", Color3.fromRGB(80, 230, 130), 12, 21, "coin")
+			local open = f.BackgroundColor3
 			table.insert(fixed, { frame = f, pos = a.pos, edge = false })
 			local function paint()
-				f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Color3.fromRGB(120, 124, 132) else Color3.fromRGB(80, 230, 130)
+				f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Pack.DARK else open
 			end
 			paint()
 			workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
@@ -731,19 +741,23 @@ function Minimap.start()
 	-- the LEGENDS MEET car park behind Legends Motors
 	local meetAt = workspace:GetAttribute("MeetSpot")
 	if typeof(meetAt) == "Vector3" then
-		table.insert(fixed, { frame = makeBlip(layer, "M", Color3.fromRGB(255, 110, 220), 13, 21), pos = meetAt, edge = false })
+		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 110, 220), 14, 21, "cars"), pos = meetAt, edge = false })
 	end
 	-- (2026-11-19) the Plate Office
 	local plateAt = workspace:GetAttribute("PlateOffice")
 	if typeof(plateAt) == "Vector3" then
-		table.insert(fixed, { frame = makeBlip(layer, "#", Color3.fromRGB(70, 130, 255), 13, 21), pos = plateAt, edge = false })
+		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(70, 130, 255), 14, 21, "plate"), pos = plateAt, edge = false })
 	end
-	local dropBlip = makeBlip(layer, "$", Color3.fromRGB(80, 255, 140), 16, 23)
-	local wayBlip = makeBlip(layer, "W", Color3.fromRGB(74, 234, 172), 15, 24)
-	local targetBlip = makeBlip(layer, "", Color3.fromRGB(255, 214, 40), 13, 24)
+	local dropBlip = makeBlip(layer, "$", Color3.fromRGB(80, 255, 140), 16, 23, nil, true)
+	-- (24 Dec: pins, as on the menu's map; the waypoint was a "W" on the rim and read as west beside the N)
+	local function pin(color: Color3): any
+		return Pack.icon("pin", 19 * SIGN, { ImageColor3 = color, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 24, Visible = false, Parent = layer })
+	end
+	local wayBlip = pin(Color3.fromRGB(74, 234, 172))
+	local targetBlip = pin(Color3.fromRGB(255, 214, 40))
 	local policePool: { Frame } = {}
 	for _ = 1, 8 do
-		local f = makeBlip(layer, "", Color3.fromRGB(255, 40, 40), 9, 25)
+		local f = makeBlip(layer, "", Color3.fromRGB(255, 40, 40), 9, 25, nil, true)
 		f.Visible = false
 		table.insert(policePool, f)
 	end
@@ -788,27 +802,9 @@ function Minimap.start()
 	Minimap.liveEvents = liveEvents
 	local livePool: { Frame } = {}
 	for _ = 1, 10 do
-		local f = makeBlip(layer, "!", Color3.fromRGB(255, 160, 40), 16, 26)
+		local f = makeBlip(layer, "!", Color3.fromRGB(255, 160, 40), 16, 26, nil, true)
 		f.Visible = false
 		table.insert(livePool, f)
-	end
-	local function showLive(pool: { Frame }, events: { any }, put: (GuiObject, Vector3) -> (), base: number)
-		local pulse = 1 + 0.25 * math.sin(os.clock() * 6)
-		local flash = math.floor(os.clock() * 4) % 2 == 0
-		for i, f in pool do
-			local e = events[i]
-			if e then
-				local glyph = f:FindFirstChildOfClass("TextLabel")
-				if glyph then
-					glyph.Text = e.glyph
-				end
-				f.BackgroundColor3 = if e.glyph == "★" and not flash then Color3.fromRGB(60, 120, 255) else e.color
-				f.Size = UDim2.fromOffset(base * pulse, base * pulse)
-				put(f, e.pos)
-			else
-				f.Visible = false
-			end
-		end
 	end
 	-- a vault opening is news for everyone
 	workspace:GetAttributeChangedSignal("LiveBank"):Connect(function()
@@ -899,14 +895,14 @@ function Minimap.start()
 		return size
 	end
 	local radius = layout() / 2
+	local radiusNew = true -- (the frame loop places everything again)
 	relayout = function()
 		radius = layout() / 2
+		radiusNew = true
 	end
 	local cam0 = workspace.CurrentCamera
 	if cam0 then
-		cam0:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			radius = layout() / 2
-		end)
+		cam0:GetPropertyChangedSignal("ViewportSize"):Connect(relayout :: any)
 	end
 
 	UserInputService.InputBegan:Connect(function(input, processed)
@@ -920,7 +916,7 @@ function Minimap.start()
 
 	-- hidden (N, or Settings > Minimap): a small MAP tile in its place brings it back
 	-- (24 Dec: the round X on the map itself is gone, the approved drawing has a clean map)
-	local pill = Pack.button("tile", "MAP", if isTouch then 14 else 22, { Name = "MapButton", AnchorPoint = Vector2.new(1, 0), Size = if isTouch then UDim2.fromOffset(66, 40) else UDim2.fromOffset(110, 54), Visible = false, Parent = gui })
+	local pill = Pack.button("tile", "MAP", if isTouch then 14 else 22, { Name = "MapButton", AnchorPoint = Vector2.new(1, 0), Size = if isTouch then UDim2.fromOffset(70, 46) else UDim2.fromOffset(110, 54), Visible = false, Parent = gui })
 	pill.Activated:Connect(function()
 		shown = true
 	end)
@@ -951,13 +947,101 @@ function Minimap.start()
 
 	local scale = MM.ZoomNear
 	local smoothHeading: number? = nil
+	-- (24 Dec, weak phones) this runs every frame: a property is only written when it changes by something you could see.
+	-- What the map shows now, in the numbers last written: the marks are placed with the same ones, so they stay on it
+	local mapX, mapZ, mapScale, mapAngle = 0, 0, -1, -1000 -- (angle: degrees)
+	local cosH, sinH = 1, 0
+	local arrowAngle = -1000
+	local northX, northY = 0, 0
+	local wasOn: boolean?, wasPill: boolean? = nil, nil
+	local rimNow = ""
+	-- per mark: false = hidden, else its place (x, y in quarter px)
+	local put: { [any]: any } = {}
+	local CLEAR = if isTouch then 16 else 27 -- (no mark closer to the N than this)
+	local function hide(f: GuiObject)
+		if put[f] ~= false then
+			put[f] = false
+			f.Visible = false
+		end
+	end
+	-- a world point -> its spot in the window (offset from the middle); far ones hide, or wait on the rim (`edge`)
+	local function place(f: GuiObject, p: Vector3, edge: boolean)
+		local dx, dz = (p.X - mapX) * mapScale, (p.Z - mapZ) * mapScale
+		local d = math.sqrt(dx * dx + dz * dz)
+		local maxR = radius - 8
+		if d > maxR then
+			if not edge then
+				hide(f)
+				return
+			end
+			dx, dz = dx / d * maxR, dz / d * maxR
+		end
+		-- turn by -heading: the camera's forward becomes up
+		local sx = dx * cosH + dz * sinH
+		local sy = -dx * sinH + dz * cosH
+		-- the N keeps its place on the rim: a sign under it goes, one that shows the way moves in a little
+		local nx, ny = sx - northX, sy - northY
+		local near = math.sqrt(nx * nx + ny * ny)
+		if near < CLEAR then
+			if not edge then
+				hide(f)
+				return
+			end
+			local inward = (CLEAR - near) / radius
+			sx, sy = sx - northX * inward, sy - northY * inward
+		end
+		sx, sy = math.floor(sx * 4 + 0.5) / 4, math.floor(sy * 4 + 0.5) / 4
+		local was = put[f]
+		if not was then
+			put[f] = { sx, sy }
+			f.Visible = true
+		elseif was[1] ~= sx or was[2] ~= sy then
+			was[1], was[2] = sx, sy
+		else
+			return
+		end
+		f.Position = UDim2.new(0.5, sx, 0.5, sy)
+	end
+	-- the signs that can come into view before the next look (twice a second); the others are hidden and left alone
+	local nearby: { Blip } = {}
+	local function pickNearby(here: Vector3)
+		local reach = radius / math.min(MM.ZoomFar, MM.ZoomNear) + 400
+		table.clear(nearby)
+		for _, b in fixed do
+			local dx, dz = b.pos.X - here.X, b.pos.Z - here.Z
+			if dx * dx + dz * dz < reach * reach then
+				table.insert(nearby, b)
+			else
+				hide(b.frame)
+			end
+		end
+	end
+	-- what is on now: looked up ten times a second, it pulses every frame
+	local events: { any } = {}
+	local eventsIn = 0
+	local glyphNow: { [any]: string } = {}
+	local colorNow: { [any]: Color3 } = {}
+	local function tint(f: any, c: Color3)
+		if colorNow[f] ~= c then
+			colorNow[f] = c
+			f.BackgroundColor3 = c
+		end
+	end
+	local COP_RED, COP_BLUE = Color3.fromRGB(255, 40, 40), Color3.fromRGB(60, 120, 255)
 	RunService.RenderStepped:Connect(function(dt)
 		local hud = hudVisible()
 		local on = shown and hud
-		holder.Visible = on
-		pill.Visible = hud and not shown
-		pill.Position = holder.Position
-		pill.AnchorPoint = holder.AnchorPoint
+		if on ~= wasOn then
+			wasOn = on
+			holder.Visible = on
+		end
+		local back = hud and not shown
+		if back ~= wasPill then
+			wasPill = back
+			pill.Position = holder.Position
+			pill.AnchorPoint = holder.AnchorPoint
+			pill.Visible = back
+		end
 		if not on then
 			return
 		end
@@ -995,57 +1079,55 @@ function Minimap.start()
 			tileCheck = 0.5
 			-- (2026-11-18: by the tile's box, not its middle; the 1:1 tiles are 5,120 studs wide and never came near)
 			loadNear(tiles, here, 2600, 7000)
+			pickNearby(here)
 		end
 		-- zoom out with speed
 		local mph = Config.spsToMph(Driving.getSpeed())
 		local want = MM.ZoomNear + (MM.ZoomFar - MM.ZoomNear) * math.clamp(mph / MM.FarMph, 0, 1)
 		scale += (want - scale) * math.min(1, dt * 2.5)
-		zoom.Scale = scale
-		pivot.Rotation = -math.deg(heading)
-		map.Position = UDim2.fromOffset(-here.X, -here.Z)
-		-- the arrow points where the car (or you) faces, relative to the camera
-		local carHeading = math.atan2(facing.X, -facing.Z)
-		arrow.Rotation = math.deg(carHeading - heading)
-		-- north on the rim
-		local nAng = -heading
-		north.Position = UDim2.new(0.5, math.sin(nAng) * radius, 0.5, -math.cos(nAng) * radius)
-
-		-- a world point -> its spot in the window (offset from the middle); far ones clamp to the rim
-		local cosH, sinH = math.cos(heading), math.sin(heading)
-		local function place(f: GuiObject, p: Vector3, edge: boolean)
-			local dx, dz = (p.X - here.X) * scale, (p.Z - here.Z) * scale
-			-- turn by -heading: the camera's forward becomes up
-			local sx = dx * cosH + dz * sinH
-			local sy = -dx * sinH + dz * cosH
-			local d = math.sqrt(sx * sx + sy * sy)
-			local maxR = radius - 8
-			if d > maxR then
-				if not edge then
-					f.Visible = false
-					return
-				end
-				sx, sy = sx / d * maxR, sy / d * maxR
-			end
-			f.Visible = true
-			f.Position = UDim2.new(0.5, sx, 0.5, sy)
+		local moved = false
+		if math.abs(scale - mapScale) > 0.0002 then
+			mapScale, moved = scale, true
+			zoom.Scale = scale
 		end
-		for _, b in fixed do
-			place(b.frame, b.pos, b.edge)
+		if math.abs(here.X - mapX) > 0.25 or math.abs(here.Z - mapZ) > 0.25 then
+			mapX, mapZ, moved = here.X, here.Z, true
+			map.Position = UDim2.fromOffset(-mapX, -mapZ)
+		end
+		local angle = math.deg(heading)
+		if math.abs(angle - mapAngle) > 0.05 or radiusNew then
+			mapAngle, moved, radiusNew = angle, true, false
+			pivot.Rotation = -angle
+			cosH, sinH = math.cos(heading), math.sin(heading)
+			-- north on the rim
+			northX, northY = -sinH * radius, -cosH * radius
+			north.Position = UDim2.new(0.5, northX, 0.5, northY)
+		end
+		-- the arrow points where the car (or you) faces, relative to the camera
+		local carAngle = math.deg(math.atan2(facing.X, -facing.Z) - heading)
+		if math.abs(carAngle - arrowAngle) > 0.2 then
+			arrowAngle = carAngle
+			arrow.Rotation = carAngle
+		end
+		if moved then
+			for _, b in nearby do
+				place(b.frame, b.pos, b.edge)
+			end
 		end
 		-- the bank drop-off while you carry loot
-		local drop = workspace:GetAttribute("Dropoff")
 		local loot = player:GetAttribute("Loot")
-		if typeof(drop) == "Vector3" and type(loot) == "number" and loot > 0 then
+		local drop = if type(loot) == "number" and loot > 0 then workspace:GetAttribute("Dropoff") else nil
+		if typeof(drop) == "Vector3" then
 			place(dropBlip, drop, true)
 		else
-			dropBlip.Visible = false
+			hide(dropBlip)
 		end
 		-- the race checkpoint or the delivery drop
 		local target = Activities.getTarget()
 		if target then
 			place(targetBlip, target, true)
 		else
-			targetBlip.Visible = false
+			hide(targetBlip)
 		end
 		-- the menu's waypoint: gone once you're there
 		local wp = waypoint
@@ -1057,33 +1139,54 @@ function Minimap.start()
 		if wp then
 			place(wayBlip, wp, true)
 		else
-			wayBlip.Visible = false
+			hide(wayBlip)
 		end
 		-- live markers: far ones on the rim
-		showLive(livePool, liveEvents(), function(f, p)
-			place(f, p, true)
-		end, 16)
-		-- police cars, flashing red and blue
+		eventsIn -= dt
+		if eventsIn <= 0 then
+			eventsIn = 0.1
+			events = liveEvents()
+		end
 		local flash = math.floor(os.clock() * 4) % 2 == 0
+		local big = 16 * (1 + 0.25 * math.sin(os.clock() * 6))
+		for i, f in livePool do
+			local e = events[i]
+			if e then
+				if glyphNow[f] ~= e.glyph then
+					glyphNow[f] = e.glyph;
+					(f:FindFirstChildOfClass("TextLabel") :: TextLabel).Text = e.glyph
+				end
+				tint(f, if e.glyph == "★" and not flash then COP_BLUE else e.color)
+				f.Size = UDim2.fromOffset(big, big)
+				place(f, e.pos, true)
+			else
+				hide(f)
+			end
+		end
+		-- police cars, flashing red and blue
 		local cops = Police.getUnitPositions()
 		for i, f in policePool do
 			local p = cops[i]
 			if p then
-				f.BackgroundColor3 = if flash then Color3.fromRGB(255, 40, 40) else Color3.fromRGB(60, 120, 255)
+				tint(f, if flash then COP_RED else COP_BLUE)
 				place(f, p, false)
 			else
-				f.Visible = false
+				hide(f)
 			end
 		end
 		-- the rim flashes while you're wanted
-		if Police.getWanted() > 0 then
-			rimStroke.Color = if flash then Color3.fromRGB(255, 40, 40) else Color3.fromRGB(60, 120, 255)
-			rimStroke.Thickness = 4
-			rimStroke.Transparency = 0.1
-		else
-			rimStroke.Color = Theme.Stroke
-			rimStroke.Thickness = 3
-			rimStroke.Transparency = if Art then 1 else 0.1
+		local rimWant = if Police.getWanted() <= 0 then "calm" elseif flash then "red" else "blue"
+		if rimWant ~= rimNow then
+			rimNow = rimWant
+			if rimWant == "calm" then
+				rimStroke.Color = Theme.Stroke
+				rimStroke.Thickness = 3
+				rimStroke.Transparency = if Art then 1 else 0.1
+			else
+				rimStroke.Color = if flash then COP_RED else COP_BLUE
+				rimStroke.Thickness = 4
+				rimStroke.Transparency = 0.1
+			end
 		end
 	end)
 end

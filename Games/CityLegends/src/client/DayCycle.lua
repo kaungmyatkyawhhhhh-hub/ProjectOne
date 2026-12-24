@@ -486,6 +486,10 @@ function DayCycle.start()
 		end
 		local diffuse = if look.Ambient == "High" then 1 else Config.Look.AmbientLow
 		Lighting.EnvironmentDiffuseScale = diffuse * (1 - (1 - YANGON_SKY_FILL) * mid) * (1 - SUN_PUNCH.skyFill * sunUp)
+		-- from high up (the menu's circle over the plaza, photo mode) the street haze lay over the whole city like blue fog
+		local high = if cam then math.clamp((cam.CFrame.Position.Y - 220) / 200, 0, 1) else 0
+		k.haze *= 1 - 0.8 * high
+		k.density *= 1 - 0.5 * high
 		if not look.Haze then
 			k.haze, k.density, k.offset = 0, k.density * 0.5, 0
 		end

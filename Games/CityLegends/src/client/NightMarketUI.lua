@@ -231,8 +231,9 @@ local function card(body, slot, x, w, h, o)
 	-- from the foot up: the button, the prices, what it does
 	local by = h - v.p - v.bh
 	local py = by - v.g * 0.6 - v.fp * 1.1
-	local wy = py - v.fs * 1.4
-	K.text(f, o.why, v.fs, v.p, wy, iw, v.fs * 1.35, { FontFace = K.MEDIUM, TextColor3 = if o.warn then K.hex("#ffb36b") else K.GREY, TextXAlignment = MIDDLE })
+	local lines = if (utf8.len(o.why) or 0) * v.fs * 0.52 > iw then 2 else 1 -- (a long one gets a second line, never smaller letters)
+	local wy = py - v.fs * (0.05 + 1.35 * lines)
+	K.text(f, o.why, v.fs, v.p, wy, iw, v.fs * 1.35 * lines, { FontFace = K.MEDIUM, TextColor3 = if o.warn then K.hex("#ffb36b") else K.GREY, TextXAlignment = MIDDLE })
 	prices(f, offer, py, w, v)
 	-- a soft light in the item's colour behind its picture
 	local room = wy - y

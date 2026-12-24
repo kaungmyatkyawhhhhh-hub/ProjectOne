@@ -16,6 +16,7 @@ except ImportError:
 
 # ---------------------------------------------------------------- plain Python: cut out and sheet
 if bpy is None:
+    import cv2
     import numpy as np
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
@@ -25,13 +26,11 @@ if bpy is None:
         part = (al > 0.5) & (a[..., :3].max(2) > 0.03)
         ys, xs = np.nonzero(part)
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        h, w = al.shape
-        # the shadow (black, half clear) fades out just past the part
-        X = np.arange(w)[None, :]
-        Y = np.arange(h)[:, None]
-        far = np.maximum(np.maximum(x0 - X, X - x1), np.maximum(y0 - Y, (Y - y1) * 1.0)) / (0.05 * max(x1 - x0, y1 - y0))
+        # the shadow (black, half clear) fades out with the distance from the part's own outline, none above its middle
+        far = cv2.distanceTransform((~part).astype(np.uint8), cv2.DIST_L2, 5) / (0.13 * max(x1 - x0, y1 - y0))
+        low = np.clip((np.arange(al.shape[0]) - (y0 + (y1 - y0) * 0.45)) / (0.25 * (y1 - y0)), 0, 1)[:, None]
         shadow = (a[..., :3].max(2) < 0.03) & (al < 0.98)
-        al = np.where(shadow, al * 0.8 * np.clip(1 - far, 0, 1), al)
+        al = np.where(shadow, al * 0.85 * np.clip(1 - far, 0, 1) ** 1.6 * low, al)
         pre = np.dstack([a[..., :3] * al[..., None], al])
         k = long / max(x1 - x0, y1 - y0)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -91,9 +90,12 @@ def S(k, y=None, z=None):
 
 
 def put(o, m):
-    """moves an object, or a list of them, by a matrix; gives it back"""
-    for x in (o if isinstance(o, (list, tuple)) else [o]):
-        x.matrix_world = m @ x.matrix_world
+    """moves an object, or a list of them (lists inside lists too), by a matrix; gives it back"""
+    if isinstance(o, (list, tuple)):
+        for x in o:
+            put(x, m)
+    else:
+        o.matrix_world = m @ o.matrix_world
     return o
 
 
@@ -465,10 +467,10 @@ def clamp(r, at, axis, w=0.09, mat='steel_m', a=0):
 
 # ---------------------------------------------------------------- materials
 # colour, metal, rough, then: grain (size, strength) = cast skin; turned = lathe rings; brush = milled lines; coat; spec; wear
-ALU = (0.80, 0.81, 0.83)
+ALU = (0.66, 0.67, 0.695)
 SPEC = {
-    'cast': dict(c=(0.58, 0.59, 0.61), r=0.42, grain=(70, 0.35)),
-    'cast_bright': dict(c=(0.78, 0.79, 0.80), r=0.36, grain=(80, 0.22)),
+    'cast': dict(c=(0.50, 0.51, 0.53), r=0.42, grain=(70, 0.35)),
+    'cast_bright': dict(c=(0.60, 0.61, 0.63), r=0.36, grain=(80, 0.25)),
     'cast_dark': dict(c=(0.20, 0.205, 0.215), r=0.42, grain=(70, 0.35)),
     'iron': dict(c=(0.23, 0.205, 0.19), r=0.48, grain=(55, 0.55)),
     'alu': dict(c=ALU, r=0.26, brush=(1, 0.10)),
@@ -873,8 +875,8 @@ def turbo(big=False, sleeve='ano_blue', cover='cast_bright', fin=6):
     lathe([(ri - 0.05, top), (ri, top), (ri + 0.012, top - 0.02), (ri + 0.012, top - 0.09), (ri - 0.015, top - 0.11), (ri - 0.015, 0.30), (ri + 0.06, 0.20), (0.80, 0.10), (0.88, -0.10), (0.92, -0.16), (0.92, -0.27), (0.4, -0.27)], cover, 160)
     lathe([(ri + 0.013, top - 0.10), (ri + 0.013, top), (ri - 0.012, top + 0.012), (ri - 0.05, top), (ri - 0.09, top - 0.20), (ri - 0.10, 0.32), (0.34, 0.20)], 'alu_t', 160)
     # ported shroud ring with its struts
-    lathe([(0.375, 0.20), (0.375, top - 0.24), (0.355, top - 0.22), (0.335, top - 0.25), (0.33, 0.20)], 'alu_t', 128)
-    ring_of(put(box(0.10, 0.03, 0.30, 'alu', 0.008), T(0.40, 0, 0.28)), 5)
+    lathe([(ri - 0.115, 0.20), (ri - 0.115, top - 0.24), (ri - 0.13, top - 0.22), (ri - 0.145, top - 0.25), (0.33, 0.20)], 'alu_t', 128)
+    ring_of(put(box(0.05, 0.03, 0.22, 'alu', 0.008), T(ri - 0.085, 0, 0.36)), 5)
     g = impeller(0.085, 0.322, 0.46, 0.44, fin, 'polish', wrap=62)
     lathe([(0, 0.545), (0.035, 0.54), (0.055, 0.50), (0.06, 0.44)], 'steel_m', 48)
     put(plate([circle(0.075, 6)], 0.07, 'ano_red' if big else 'steel', 0.008), T(0, 0, 0.47))
@@ -1063,13 +1065,13 @@ def ecu(lid='ano_blue', led=(0.1, 1.0, 0.25)):
     for i in range(16):
         x = 0.18 + i % 8 * 0.08
         z = 0.10 if i < 8 else 0.20
-        p = spline([(x, -1.06, z), (x + 0.02, -1.20, z + 0.02), (0.62 + (x - 0.46) * 0.35, -1.36, 0.14 + (z - 0.15) * 0.5), (0.95 + (x - 0.46) * 0.10, -1.45, 0.12 + (z - 0.15) * 0.5), (1.32, -1.40 + (x - 0.46) * 0.16, 0.10 + (z - 0.15) * 0.6)], 10)
+        p = spline([(x, -1.06, z), (x + 0.02, -1.20, z + 0.02), (0.40 + (x - 0.46) * 0.40, -1.36, 0.14 + (z - 0.15) * 0.6), (0.10 + (x - 0.46) * 0.10, -1.46 + (x - 0.46) * 0.35, 0.13 + (z - 0.15) * 0.6), (-0.34, -1.46 + (x - 0.46) * 0.36, 0.13 + (z - 0.15) * 0.6)], 10)
         sweep(p, 0.026, cols[(i * 5) % 8], seg=12)
 
 
 def p_ecu():
     ecu()
-    return dict(az=-28, el=40, exp=0.35)
+    return dict(az=-34, el=52, exp=0.35)
 
 
 def bottle(col='blue_paint', L=1.75, r=0.36):
@@ -1267,10 +1269,10 @@ def p_head():
     cut(deck, c2, own=True)
     for x in cx:
         for sx in (1, -1):
-            for sy, r in ((1, 0.098), (-1, 0.082)):
-                v = [lathe([(0, 0.012), (r * 0.55, 0.014), (r * 0.92, 0.012), (r, 0.0), (r, -0.02), (r * 0.7, -0.04)], 'ti_heat' if sy < 0 else 'polish', 64, heat=(lambda q, z: 0.32 + 0.5 * q / 0.1) if sy < 0 else None),
-                     lathe([(r * 1.02, -0.02), (r * 1.10, 0.004), (r * 1.18, 0.002), (r * 1.22, -0.03)], 'brass', 64)]
-                put(v, T(x + sx * 0.103, sy * 0.100, -0.066) @ R('X', -sy * 13))
+            for sy, r in ((1, 0.104), (-1, 0.090)):
+                v = [lathe([(0, 0.012), (r * 0.55, 0.014), (r * 0.92, 0.012), (r, 0.0), (r, -0.02), (r * 0.7, -0.04)], 'ti_heat' if sy < 0 else 'polish', 64, heat=(lambda q, z: 0.42 + 0.40 * q / 0.1) if sy < 0 else None),
+                     lathe([(r * 1.02, -0.02), (r * 1.10, 0.004), (r * 1.16, 0.002), (r * 1.20, -0.03)], 'inside', 64)]
+                put(v, T(x + sx * 0.108, sy * 0.106, -0.052) @ R('X', -sy * 11))
         put([cyl(0.036, 0.02, 'steel', seg=32, ch=0.004), cyl(0.013, 0.05, 'white_pl', seg=20)], T(x, 0, -0.088))
     # side: a flange with four exhaust ports and their studs
     f = plate([rrect(X * 0.965, 0.34, 0.06)], 0.05, 'alu', 0.006)
@@ -1289,7 +1291,7 @@ def p_head():
     for y in (-0.42, 0, 0.42):
         for z in (-0.10, -0.42):
             put([cyl(0.055, 0.04, 'cast_bright', ch=0.008, seg=32), cyl(0.026, 0.042, 'hole', seg=24)], T(-X / 2, y, z) @ R('Y', -90))
-    return dict(az=-33, el=40)
+    return dict(az=-36, el=52)
 
 
 def p_block():
@@ -1586,6 +1588,1141 @@ def p_sc():
             put(bolt(0.040, kind='hex'), T(sx * 0.66, -0.435, z) @ R('X', -90))
     put(list(sc.objects), R('Z', -90) @ R('X', 90))
     return dict(az=-38, el=34)
+
+
+def shaft_gears(spec, mat='steel_m', r=0.12, L=2.2, spline_=True):
+    """gears on a shaft along Z: spec = [(z, radius, teeth, width, helix, material)]"""
+    b = set(sc.objects)
+    lathe([(0, -L / 2), (r * 0.86, -L / 2), (r, -L / 2 + 0.02), (r, L / 2 - 0.02), (r * 0.86, L / 2), (0, L / 2)], mat, 64)
+    if spline_:
+        put(gear(r * 1.22, 22, 0.34, mat, bore=r * 0.5), T(0, 0, L / 2 - 0.20))
+    for z, rr, n, w, hx, m in spec:
+        put(gear(rr, n, w, m, bore=r * 0.9, helix=hx), T(0, 0, z) @ R('Z', 360 / n * random.random() * 0))
+        cyl(r * 1.35, w * 1.25, mat, z=z - w * 0.625, seg=64, ch=0.01)
+    return [o for o in sc.objects if o not in b]
+
+
+def dogring(r, w, mat, n=6):
+    """a sliding dog ring with its fork groove"""
+    b = set(sc.objects)
+    lathe([(r * 0.55, -w / 2), (r, -w / 2), (r, -w * 0.18), (r * 0.86, -w * 0.18), (r * 0.86, w * 0.18), (r, w * 0.18), (r, w / 2), (r * 0.55, w / 2)], mat, 96, closed=True)
+    for sg in (1, -1):
+        ring_of(put(box(r * 0.30, r * 0.34, w * 0.4, mat, 0.012), T(r * 0.76, 0, sg * w * 0.6)), n)
+    return [o for o in sc.objects if o not in b]
+
+
+def p_gear():
+    """a close-ratio set: two shafts in mesh"""
+    a = [(-0.78, 0.30, 20, 0.22, 14, 'steel'), (-0.42, 0.38, 26, 0.22, 14, 'steel'), (0.14, 0.47, 32, 0.22, 14, 'steel'), (0.50, 0.54, 36, 0.20, 14, 'steel')]
+    D = 0.98
+    c = [(z, D - r, max(12, round(n * (D - r) / r)), w, -h * r / (D - r), m) for z, r, n, w, h, m in a]
+    s1 = shaft_gears(a) + put(dogring(0.27, 0.20, 'ano_gold'), T(0, 0, -0.14))
+    s2 = shaft_gears(c) + put(dogring(0.25, 0.20, 'ano_gold'), T(0, 0, -0.14))
+    put(s2, T(0.70, -D * 0.70, 0) @ R('Z', 5))
+    for z in (-1.0, 0.72):
+        for x, y in ((0, 0), (0.70, -D * 0.70)):  # ball bearings
+            b = [cyl(0.25, 0.11, 'steel_m', hole=0.215, z=z - 0.055, seg=80, ch=0.01), cyl(0.155, 0.11, 'steel_m', hole=0.11, z=z - 0.055, seg=80, ch=0.01), cyl(0.21, 0.05, 'brass', hole=0.16, z=z - 0.025, seg=80)]
+            put(b, T(x, y, 0))
+    put(list(sc.objects), R('Y', 90))
+    return dict(az=-32, el=30, floor=False, roll=-16)
+
+
+def gearcase(L, prof, mat, z0=0.0, ribs=9, rib=0.045, seg=48):
+    """a cast gearbox case round Z: prof = [(z, half width, half height, corner)], with ribs round it"""
+    rings = []
+    for z, w, h, r in prof:
+        rings.append([(x, y, z0 + z) for x, y in rrect(2 * w, 2 * h, min(r, w, h) * 0.999, n=11)])
+    loft(rings, mat, smooth=40)
+    zs = [p[0] for p in prof]
+
+    def at(z):
+        return [float(np.interp(z, zs, [p[i] for p in prof])) for i in (1, 2, 3)]
+    for i in range(ribs):
+        z = zs[0] + (zs[-1] - zs[0]) * (i + 0.7) / (ribs + 0.4)
+        w, h, r = at(z)
+        w, h = w + rib, h + rib
+        plate([rrect(2 * w, 2 * h, min(r + rib, w, h) * 0.999, n=11)], 0.040, mat, 0.008, z=z0 + z)
+    for a in (0.35, -0.35):  # long ribs
+        for sx in (1, -1):
+            n = 10
+            pts = []
+            for i in range(n + 1):
+                z = zs[0] + (zs[-1] - zs[0]) * i / n
+                w, h, r = at(z)
+                pts.append((sx * (w + rib * 0.6), h * a, z0 + z))
+            sweep(pts, 0.024, mat, seg=10)
+
+
+def bellhousing(r0, r1, L, mat, z=0, bolts=11):
+    """a bell round Z: its big flange at z + L"""
+    lathe([(r1, z), (r1 + 0.03, z + 0.10), (r0 - 0.10, z + L * 0.75), (r0 - 0.03, z + L - 0.07), (r0 + 0.02, z + L - 0.06), (r0 + 0.02, z + L), (r0 - 0.05, z + L), (r0 - 0.07, z + L * 0.8), (r1 - 0.02, z + 0.14), (0.16, z + 0.12)], mat, 160)
+    for i in range(bolts):
+        a = math.radians(360 / bolts * i + 8)
+        x, y = (r0 + 0.02) * cos(a), (r0 + 0.02) * sin(a)
+        put([cyl(0.070, 0.12, mat, z=z + L - 0.12, ch=0.01, seg=40), cyl(0.030, 0.004, 'hole', z=z + L, seg=24)], T(x, y, 0))
+        put(box(r0 * 0.40, 0.030, 0.045, mat, 0.01), R('Z', math.degrees(a)) @ T(r0 * 0.83, 0, z + L * 0.52) @ R('Y', -math.degrees(math.atan2(L * 0.6, r0 - r1 - 0.05))))
+
+
+def p_seq():
+    """a sequential gearbox along X: bell at -X, billet case, shift tower with its rod"""
+    k = 'ano_purple'
+    bellhousing(0.72, 0.46, 0.44, 'cast_bright', 0.62)
+    put([cyl(0.05, 0.60, 'steel_m', z=0.70, seg=48, ch=0.01), gear(0.075, 16, 0.26, 'steel', bore=0.03, z=1.18)], T())
+    lathe([(0.17, 0.72), (0.17, 0.80), (0.10, 0.82), (0.10, 1.0), (0.06, 1.0)], 'alu_t', 64)
+    # middle: three milled case sections with flanges and through bolts
+    zs = (0.62, 0.12, -0.36, -0.84)
+    for i in range(3):
+        a, c = zs[i], zs[i + 1]
+        plate([rrect(0.92, 1.02, 0.16)], a - c - 0.10, k, 0.02, z=(a + c) / 2)
+        for y in (-0.30, 0, 0.30):  # pockets
+            for sx in (1, -1):
+                put(box(0.05, 0.19, (a - c) * 0.56, 'black_m', 0.02), T(sx * 0.452, y, (a + c) / 2))
+                put(box(0.03, 0.12, (a - c) * 0.40, k, 0.012), T(sx * 0.474, y, (a + c) / 2))
+    for z in zs:
+        plate([rrect(1.06, 1.16, 0.20)], 0.085, k if z not in (zs[0], zs[-1]) else 'alu', 0.014, z=z)
+        for x, y in ((-0.47, 0.30), (0.47, 0.30), (-0.47, -0.30), (0.47, -0.30), (-0.47, 0), (0.47, 0), (-0.25, 0.53), (0.25, 0.53), (0, 0.53)):
+            put(bolt(0.032), T(x, y, z - 0.042) @ R('X', 180))
+    # tail and output flange
+    b = set(sc.objects)
+    lathe([(0.42, 0), (0.40, 0.06), (0.26, 0.24), (0.22, 0.52), (0.25, 0.54), (0.25, 0.62), (0.12, 0.62)], 'cast_bright', 96)
+    ring_of(put(box(0.18, 0.035, 0.42, 'cast_bright', 0.012), T(0.30, 0, 0.20) @ R('Y', -20)), 8)
+    lathe([(0, 0.76), (0.16, 0.76), (0.17, 0.74), (0.27, 0.74), (0.28, 0.72), (0.28, 0.66), (0.12, 0.64), (0.12, 0.58)], 'steel_m', 96)
+    for i in range(6):
+        a = math.radians(60 * i)
+        put(cyl(0.028, 0.005, 'hole', z=0.739, seg=24), T(0.215 * cos(a), 0.215 * sin(a), 0))
+    put([o for o in sc.objects if o not in b], T(0, 0, zs[-1] - 0.04) @ R('X', 180))
+    # shift tower on top (+Y): turned drum housing, rod, sensor
+    b = set(sc.objects)
+    plate([rrect(0.44, 0.62, 0.08)], 0.07, 'alu', 0.012, z=0.03)
+    for x, y in ((-0.17, 0.26), (0.17, 0.26), (-0.17, -0.26), (0.17, -0.26)):
+        bolt(0.030, (x, y, 0.065))
+    lathe([(0.17, 0.06), (0.17, 0.10), (0.145, 0.12), (0.145, 0.30), (0.10, 0.33), (0, 0.33)], 'alu_t', 80)
+    put([cyl(0.045, 0.55, 'steel_m', seg=40, ch=0.006), cyl(0.085, 0.10, 'ano_gold', z=0.50, ch=0.014, seg=48)], T(0, 0.02, 0.22) @ R('X', -90))
+    put([cyl(0.05, 0.16, 'black', ch=0.01, seg=40)], T(0.14, 0, 0.20) @ R('Y', 90))
+    p = spline([(0.30, 0, 0.20), (0.42, 0.05, 0.22), (0.46, 0.24, 0.12), (0.47, 0.60, 0.02), (0.47, 0.80, 0.02)], 12)
+    sweep(p, 0.026, 'rubber', seg=16)
+    put([o for o in sc.objects if o not in b], T(0, 0.58, -0.12) @ R('X', -90))
+    fitting(0.07, (0.50, -0.38, 0.36), (1, 0, 0), 'ano_blue', 'ano_red')
+    fitting(0.07, (0.50, -0.38, -0.60), (1, 0, 0), 'ano_blue', 'ano_red')
+    put(list(sc.objects), R('Z', -90) @ R('X', 90))
+    return dict(az=-40, el=24)
+
+
+def p_dct():
+    """a dual-clutch gearbox: the open bell with the two clutch packs, one inside the other"""
+    bellhousing(0.98, 0.62, 0.52, 'cast_bright', 0.0, bolts=14)
+    gearcase(1.2, [(-1.35, 0.42, 0.40, 0.18), (-1.25, 0.52, 0.48, 0.2), (-0.5, 0.60, 0.56, 0.24), (0.0, 0.66, 0.62, 0.4), (0.12, 0.66, 0.66, 0.66)], 'cast_bright', ribs=8)
+    # outer pack (blue basket), inner pack (red)
+    def pack(r1, r0, col, z, teeth):
+        h = []
+        for i in range(teeth):
+            a = 2 * pi * i / teeth
+            h.append([(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)) for x, y in rrect(0.05, r1 * 0.13, 0.02, r1 - 0.045, 0)])
+        plate([circle(r1, 160), circle(r0, 96)] + h, 0.05, col, 0.010, z=z)
+        for k in range(5):
+            plate([circle(r1 * 0.90, 128), circle(r0 * 1.05, 96)], 0.018, 'friction' if k % 2 else 'steel_m', 0.003, z=z - 0.05 - 0.034 * k)
+        ring_of(put(box(0.05, r1 * 0.12, 0.30, col, 0.012), T(r1 - 0.01, 0, z - 0.14)), teeth)
+        lathe([(r1 - 0.06, z + 0.03), (r1 + 0.012, z + 0.03), (r1 + 0.018, z + 0.02), (r1 + 0.018, z - 0.02), (r1 - 0.06, z - 0.02)], 'steel_m', 160, closed=True)
+    pack(0.80, 0.52, 'ano_blue', 0.44, 18)
+    pack(0.50, 0.22, 'ano_red', 0.52, 14)
+    lathe([(0.24, 0.50), (0.22, 0.56), (0.13, 0.57), (0.12, 0.62), (0.12, 0.80), (0.07, 0.80), (0.07, 0.70)], 'steel_m', 96)
+    gear(0.075, 18, 0.34, 'steel', bore=0.03, z=0.86)
+    # control unit on top
+    put(box(0.60, 0.18, 0.62, 'black_m', 0.03), T(0.0, 0.66, -0.62))
+    for i in range(6):
+        put(box(0.50, 0.05, 0.035, 'black_m', 0.01), T(0, 0.765, -0.86 + i * 0.10))
+    fitting(0.07, (-0.62, 0.18, -0.30), (-1, 0, 0), 'ano_blue', 'ano_blue')
+    fitting(0.07, (-0.62, 0.18, -0.66), (-1, 0, 0), 'ano_red', 'ano_red')
+    put(list(sc.objects), R('X', 90))
+    return dict(az=-42, el=16)
+
+
+def p_clutch():
+    """a twin-plate clutch: the coloured cover with its spring fingers in front, plates and flywheel behind"""
+    col = 'ano_purple'
+    h = [circle(0.055, 32, 0.80 * cos(math.radians(60 * i + 30)), 0.80 * sin(math.radians(60 * i + 30))) for i in range(6)]
+    out = []
+    for i in range(240):  # cover: a round rim with six cut-outs
+        a = 2 * pi * i / 240
+        k = max(0, cos(6 * a)) ** 0.5
+        out.append(((0.96 - 0.085 * k) * cos(a), (0.96 - 0.085 * k) * sin(a)))
+    plate([out, circle(0.60, 128)], 0.10, col, 0.02, z=0.38)
+    lathe([(0.60, 0.43), (0.74, 0.43), (0.72, 0.47), (0.66, 0.485), (0.59, 0.485), (0.565, 0.46), (0.56, 0.38), (0.60, 0.34)], col, 160, closed=True)
+    # diaphragm spring: 18 fingers rising to the middle
+    n = 18
+    for i in range(n):
+        rings = []
+        for k in range(8):
+            t = k / 7
+            r = 0.60 - t * 0.40
+            w = r * math.tan(pi / n) * (0.90 if t > 0.25 else 0.99)
+            z = 0.40 + 0.085 * t
+            rings.append([(r, w, z), (r, -w, z), (r, -w, z - 0.022), (r, w, z - 0.022)])
+        put(loft(rings, 'gun', smooth=20), R('Z', 360 / n * i))
+    ring_of(put(cyl(0.030, 0.06, 'steel_m', z=0.44, ch=0.01, seg=32), T(0.565, 0, 0)), 9)
+    # behind: pressure plate, two discs, the middle plate, the flywheel
+    for z, r, m, t in ((0.28, 0.86, 'steel_m', 0.07), (0.215, 0.80, 'friction', 0.045), (0.155, 0.88, 'steel_m', 0.06), (0.095, 0.80, 'friction', 0.045)):
+        plate([circle(r, 160), circle(0.30, 64)], t, m, 0.006, z=z)
+    ring_of(put(box(0.10, 0.17, 0.30, col, 0.016), T(0.90, 0, 0.20)), 6, start=30)
+    for i in range(6):
+        a = math.radians(60 * i + 30)
+        bolt(0.045, (0.80 * cos(a), 0.80 * sin(a), 0.43), mat='ano_gold')
+        for q in (-13, 13):
+            bolt(0.034, (0.885 * cos(a + math.radians(q)), 0.885 * sin(a + math.radians(q)), 0.43), mat='steel')
+    lathe([(0.3, 0.07), (1.0, 0.07), (1.01, 0.06), (1.01, -0.08), (0.99, -0.10), (0.3, -0.10)], 'steel_m', 160, closed=True)
+    gear(1.10, 118, 0.09, 'steel_d', bore=0.96, z=-0.02)
+    # splined hub of the disc in the middle
+    lathe([(0.145, 0.42), (0.145, 0.20), (0.24, 0.18)], 'steel_m', 96)
+    put(gear(0.150, 20, 0.22, 'steel_m', bore=0.09), T(0, 0, 0.33))
+    cyl(0.088, 0.02, 'hole', z=0.30, seg=48)
+    put(list(sc.objects), R('X', 90))
+    return dict(az=-32, el=14)
+
+
+def p_fly():
+    """a light flywheel: starter teeth, pockets milled out, dowels"""
+    gear(1.04, 122, 0.10, 'steel_d', bore=0.93, z=-0.03)
+    h = []
+    for i in range(12):
+        a = math.radians(30 * i)
+        pts = []
+        for k in range(9):
+            q = a + math.radians(-10 + 20 * k / 8)
+            pts.append((0.80 * cos(q), 0.80 * sin(q)))
+        for k in range(9):
+            q = a + math.radians(7 - 14 * k / 8)
+            pts.append((0.58 * cos(q), 0.58 * sin(q)))
+        h.append(pts)
+    plate([circle(0.94, 200), circle(0.10, 48)] + h, 0.10, 'alu_t', 0.012)
+    lathe([(0.82, 0.05), (0.90, 0.05), (0.925, 0.085), (0.90, 0.10), (0.84, 0.10)], 'alu_t', 200)
+    lathe([(0.34, 0.05), (0.57, 0.05), (0.56, 0.095), (0.36, 0.095)], 'disc', 200, closed=True)
+    lathe([(0.10, 0.12), (0.115, 0.13), (0.29, 0.13), (0.30, 0.12), (0.30, -0.02), (0.10, -0.02)], 'ano_blue', 128, closed=True)
+    for i in range(8):
+        a = math.radians(45 * i + 10)
+        bolt(0.034, (0.215 * cos(a), 0.215 * sin(a), 0.13), mat='ano_gold')
+    for i in range(6):
+        a = math.radians(60 * i + 15)
+        put(cyl(0.028, 0.08, 'steel_m', z=0.09, ch=0.008, seg=32), T(0.87 * cos(a), 0.87 * sin(a), 0))
+        put(cyl(0.022, 0.004, 'hole', z=0.0995, seg=24), T(0.87 * cos(a + 0.2), 0.87 * sin(a + 0.2), 0))
+    put(list(sc.objects), R('X', 90))
+    return dict(az=-36, el=12)
+
+
+def p_lsd():
+    """a plate limited-slip differential, one side cut open over its plates"""
+    b = 'steel_d'
+    lathe([(0.24, 1.02), (0.30, 1.0), (0.30, 0.78), (0.34, 0.74), (0.52, 0.66), (0.60, 0.58)], 'steel_m', 128)
+    o = lathe([(0.60, 0.60), (0.66, 0.58), (0.68, 0.54), (0.68, -0.36), (0.74, -0.42), (0.58, -0.42), (0.58, 0.60)], b, 160, closed=True)
+    win = [put(box(0.60, 0.50, 0.62, 'steel_m', 0.10), R('Z', a) @ T(0.80, 0, 0.10)) for a in (-90, 0, 90, 180)]
+    cut(o, win)
+    for i in range(14):  # plates seen through the windows
+        z = 0.50 - i * 0.034
+        if 4 <= i < 9:
+            continue
+        cyl(0.555 if i % 2 else 0.54, 0.020, 'friction' if i % 2 else 'steel_m', hole=0.25, z=z - 0.1, seg=96)
+    lathe([(0.25, 0.30), (0.53, 0.28), (0.53, -0.02), (0.25, -0.02)], 'ano_gold', 96, closed=True)
+    ring_of(put(cyl(0.085, 0.62, 'steel_m', z=0.0, seg=48, ch=0.01), T(0, 0, 0.13) @ R('Y', 90)), 4)
+    # the ring gear flange with its bolts
+    h = [circle(0.050, 32, 0.92 * cos(math.radians(36 * i)), 0.92 * sin(math.radians(36 * i))) for i in range(10)]
+    plate([circle(1.05, 200), circle(0.5, 96)] + h, 0.13, 'steel_m', 0.016, z=-0.48)
+    for i in range(10):
+        a = math.radians(36 * i + 18)
+        bolt(0.056, (0.80 * cos(a), 0.80 * sin(a), -0.415), mat='steel', kind='hex')
+    lathe([(0.60, -0.55), (0.46, -0.62), (0.36, -0.68), (0.30, -0.70), (0.30, -0.95), (0.24, -0.97)], 'steel_m', 128)
+    # bearing on the snout, spline inside
+    cyl(0.40, 0.14, 'steel_m', hole=0.36, z=0.80, seg=96, ch=0.012)
+    cyl(0.36, 0.10, 'brass', hole=0.33, z=0.82, seg=96)
+    cyl(0.33, 0.14, 'steel_m', hole=0.29, z=0.80, seg=96, ch=0.012)
+    put(gear(0.245, 26, 0.30, 'steel_m', bore=0.17), T(0, 0, 0.86))
+    cyl(0.172, 0.01, 'hole', z=0.72, seg=48)
+    return dict(az=-20, el=36)
+
+
+def bevel_gear(r1, r0, h, teeth, spiral, mat, body, inside, z=0):
+    """a crown wheel / pinion: teeth on a cone from r1 (z) to r0 (z + h)"""
+    tooth = [(-0.5, 0), (-0.22, 0.05), (-0.12, 0.95), (0.12, 0.95), (0.22, 0.05)]
+    m = 14
+    dep = 2.0 * r1 / teeth
+    slope = math.atan2(h, r1 - r0)
+    nr, nz = sin(slope), cos(slope)
+    vs, fs = [], []
+    n = teeth * len(tooth)
+    for i in range(m + 1):
+        t = i / m
+        r, zz = r1 + (r0 - r1) * t, z + h * t
+        dd = dep * (r / r1) ** 0.5
+        for k in range(teeth):
+            for x, y in tooth:
+                a = 2 * pi * (k + x) / teeth + math.radians(spiral) * t + math.radians(spiral) * 0.35 * t * t
+                vs.append(((r + nr * dd * y) * cos(a), (r + nr * dd * y) * sin(a), zz + nz * dd * y))
+    for i in range(m):
+        for j in range(n):
+            fs.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+    g = mesh(vs, fs, mat, smooth=25)
+    return [g, lathe([(r1 * 1.0, z - 0.0), (r1 * 1.03, z - 0.02), (r1 * 1.03, z - body), (inside, z - body), (inside, z + h * 0.9), (r0 * 0.995, z + h * 0.995)], 'steel_m', 200)]
+
+
+def p_final():
+    """crown wheel and pinion"""
+    bevel_gear(1.0, 0.60, 0.13, 41, 32, 'steel', 0.20, 0.52)
+    h = 10
+    for i in range(h):
+        a = math.radians(360 / h * i)
+        bolt(0.050, (0.545 * cos(a) * 1.0, 0.545 * sin(a), 0.115), mat='black_m')
+    b = set(sc.objects)
+    # pinion: round Z, small end at +Z
+    bevel_gear(0.36, 0.215, 0.40, 11, -46, 'steel', 0.05, 0.05)
+    lathe([(0.30, -0.05), (0.20, -0.10), (0.20, -0.34), (0.17, -0.36), (0.17, -0.80), (0.135, -0.82), (0.135, -0.98)], 'steel_m', 96)
+    cyl(0.31, 0.16, 'steel_m', hole=0.27, z=-0.32, seg=96, ch=0.012)
+    cyl(0.27, 0.12, 'brass', hole=0.21, z=-0.30, seg=96)
+    put(gear(0.140, 22, 0.34, 'steel', bore=0.05), T(0, 0, -1.10))
+    cyl(0.10, 0.20, 'steel_m', z=-1.46, seg=48, ch=0.012)
+    pin = [o for o in sc.objects if o not in b]
+    put(pin, T(0.18, -1.24, 0.335) @ R('X', -90) @ R('Z', 12))
+    return dict(az=-34, el=46)
+
+
+def p_shaft():
+    """a carbon driveshaft with its joints"""
+    L = 1.7
+    sweep([(-L / 2, 0, 0), (0, 0, 0), (L / 2, 0, 0)], 0.215, 'carbon_f', seg=96)
+    for sg in (1, -1):
+        b = set(sc.objects)
+        lathe([(0.217, -0.10), (0.232, -0.09), (0.236, 0.0), (0.225, 0.02), (0.20, 0.10), (0.15, 0.16), (0.12, 0.20), (0, 0.20)], 'alu_t', 96)
+        cyl(0.238, 0.035, 'ano_red', z=-0.06, hole=0.21, seg=96, ch=0.005)
+        # yoke
+        for s_ in (1, -1):
+            o = plate([lobes([(0.30, 0, 0.135), (0.0, 0, 0.17)])], 0.105, 'alu', 0.016)
+            put(o, T(0, s_ * 0.155, 0.10) @ R('Y', -90) @ R('X', 90))
+            put([cyl(0.105, 0.03, 'steel_m', ch=0.008, seg=48), cyl(0.06, 0.034, 'steel', ch=0.006, seg=48)], T(0, s_ * 0.205, 0.40) @ R('X', -90 * s_))
+        # cross and the far yoke, turned a quarter
+        put(cyl(0.070, 0.46, 'steel_m', z=-0.23, seg=48), T(0, 0, 0.40) @ R('X', 90))
+        put(cyl(0.070, 0.46, 'steel_m', z=-0.23, seg=48), T(0, 0, 0.40) @ R('Y', 90))
+        put(box(0.17, 0.17, 0.17, 'steel', 0.03), T(0, 0, 0.40))
+        for s_ in (1, -1):
+            o = plate([lobes([(-0.30, 0, 0.17), (0.0, 0, 0.135)])], 0.105, 'steel_m', 0.016)
+            put(o, T(s_ * 0.155, 0, 0.40) @ R('Y', -90) )
+            put([cyl(0.105, 0.03, 'steel_m', ch=0.008, seg=48), cyl(0.06, 0.034, 'steel', ch=0.006, seg=48)], T(s_ * 0.205, 0, 0.40) @ R('Y', 90 * s_))
+        lathe([(0.14, 0.62), (0.20, 0.66), (0.34, 0.68), (0.35, 0.70), (0.35, 0.78), (0.33, 0.80), (0.12, 0.80), (0.10, 0.76), (0, 0.76)], 'steel_m', 96)
+        for i in range(4):
+            a = math.radians(90 * i + 45)
+            put(cyl(0.034, 0.005, 'hole', z=0.7985, seg=24), T(0.255 * cos(a), 0.255 * sin(a), 0))
+            bolt(0.036, (0.255 * cos(a), 0.255 * sin(a), 0.665), (0, 0, -1), kind='hex')
+        put([o for o in sc.objects if o not in b], T(sg * L / 2, 0, 0) @ R('Y', 90 * sg))
+    return dict(az=-34, el=20, floor=False, roll=28)
+
+
+def heat_at(*cs):
+    """burnt colours round welds: (place 0..1, strength, width)"""
+    def f(t):
+        return max(min(1.0, k * math.exp(-((t - c) / w) ** 2)) for c, k, w in cs)
+    return f
+
+
+def vflange(at, axis, r, mat='steel_m'):
+    """a V-band lip"""
+    o = lathe([(r * 0.94, 0), (r * 1.16, 0), (r * 1.18, 0.02), (r * 1.10, 0.055), (r * 1.0, 0.065), (r * 0.94, 0.065)], mat, 128, closed=True)
+    return put(o, T(*at) @ V(axis).to_track_quat('Z', 'Y').to_matrix().to_4x4())
+
+
+def p_intake():
+    """four trumpets on their throttle bodies"""
+    n, st = 4, 0.50
+    for i in range(n):
+        b = set(sc.objects)
+        pr = [(0.150, 0.0), (0.150, 0.06), (0.152, 0.40), (0.165, 0.55), (0.195, 0.66), (0.232, 0.715), (0.250, 0.720), (0.258, 0.705), (0.252, 0.690)]
+        out = [(0.252, 0.690), (0.235, 0.690), (0.205, 0.645), (0.180, 0.55), (0.168, 0.40), (0.168, 0.02), (0.180, 0.0)]
+        lathe(pr, 'polish', 128, smooth=50)
+        lathe(out, 'ano_blue', 128, smooth=50)
+        lathe([(0.169, 0.10), (0.182, 0.105), (0.182, 0.155), (0.169, 0.16)], 'steel_m', 96)
+        # throttle body and its butterfly
+        lathe([(0.150, 0.0), (0.21, 0.0), (0.21, -0.05), (0.185, -0.07), (0.185, -0.36), (0.21, -0.38), (0.21, -0.44), (0.150, -0.44)], 'alu', 96)
+        lathe([(0.1505, 0.0), (0.1505, -0.44)], 'alu_t', 96)
+        put(cyl(0.149, 0.012, 'brass', seg=64), T(0, 0, -0.16) @ R('X', 14))
+        for a in (45, 135, 225, 315):
+            bolt(0.020, (0.197 * cos(math.radians(a)), 0.197 * sin(math.radians(a)), 0.0))
+        put([box(0.12, 0.10, 0.12, 'alu', 0.015), put(cyl(0.035, 0.10, 'ano_red', ch=0.006, seg=6), R('X', 90))], T(0, -0.20, -0.20))
+        put([o for o in sc.objects if o not in b], T((i - (n - 1) / 2) * st, 0, 0))
+    X = n * st
+    put(cyl(0.022, X + 0.1, 'steel', seg=24), T(-X / 2 - 0.05, 0, -0.16) @ R('Y', 90))
+    f = plate([rrect(X + 0.06, 0.50, 0.08)] + [circle(0.15, 48, (i - (n - 1) / 2) * st, 0) for i in range(n)], 0.06, 'ano_red', 0.012, z=-0.47)
+    for i in range(n + 1):
+        for y in (-0.19, 0.19):
+            bolt(0.026, ((i - n / 2) * st * 0.965, y, -0.44))
+    plate([rrect(X - 0.05, 0.34, 0.12)], 0.16, 'cast_bright', 0.02, z=-0.57)
+    put([cyl(0.075, 0.03, 'steel_m', seg=48, ch=0.005), plate([lobes([(0, 0, 0.10), (0.20, 0.05, 0.04)])], 0.02, 'steel', 0.003, z=0.05)], T(-X / 2 - 0.0, 0, -0.16) @ R('Y', -90))
+    # fuel rail in front
+    put(cyl(0.060, X + 0.02, 'ano_blue', seg=48, ch=0.01), T(-X / 2 - 0.01, -0.34, -0.12) @ R('Y', 90))
+    for sx in (1, -1):
+        fitting(0.055, (sx * (X / 2 + 0.01), -0.34, -0.12), (sx, 0, 0), 'black_m', 'ano_red')
+    for i in range(n):
+        put(cyl(0.030, 0.12, 'plastic', seg=32), T((i - (n - 1) / 2) * st, -0.33, -0.15) @ R('X', 150))
+    return dict(az=-32, el=30)
+
+
+def p_filter():
+    """a cone filter: red pleats, a wire mesh, chrome cap, rubber collar and clamp; its mouth at -Z"""
+    n = 46
+    r0, r1, h = 0.62, 0.40, 1.05
+    rings = []
+    for i in range(17):
+        t = i / 16
+        r = r0 + (r1 - r0) * t
+        rings.append([((r - (0.075 * (j % 2))) * cos(pi * j / n), (r - (0.075 * (j % 2))) * sin(pi * j / n), h * t) for j in range(2 * n)])
+    loft(rings, 'gauze', cap=False, smooth=20)
+    for i in range(1, 12):  # the wire mesh over the pleats
+        t = i / 12
+        r = r0 + (r1 - r0) * t + 0.006
+        q = []
+        for j in range(4 * n):
+            k = [0, 0.030, 0.062, 0.030][j % 4]
+            q.append(((r - k) * cos(pi * j / 2 / n), (r - k) * sin(pi * j / 2 / n), h * t))
+        sweep(q, 0.0055, 'steel', seg=6, closed=True)
+    lathe([(0.36, h - 0.02), (0.44, h - 0.02), (0.455, h), (0.455, h + 0.07), (0.44, h + 0.09), (0.40, h + 0.10)], 'rubber', 128)
+    lathe([(0.44, h + 0.085), (0.425, h + 0.115), (0.30, h + 0.13), (0.27, h + 0.10), (0.12, h + 0.115), (0, h + 0.12)], 'polish', 128)
+    put(cyl(0.035, 0.05, 'steel', seg=6, ch=0.005), T(0, 0, h + 0.11))
+    lathe([(0.55, 0.03), (0.66, 0.03), (0.68, 0.01), (0.68, -0.09), (0.66, -0.12), (0.50, -0.15), (0.43, -0.20), (0.41, -0.24), (0.41, -0.46), (0.37, -0.46), (0.37, -0.1)], 'rubber', 128)
+    clamp(0.41, (0, 0, -0.36), (0, 0, 1), 0.10, a=60)
+    # the pipe it sits on
+    p = fillet([(0, 0, -0.30), (0, 0, -0.95), (0.95, 0, -1.25)], 0.40)
+    sweep(p, 0.36, 'polish', wall=0.02, seg=96)
+    put(list(sc.objects), R('Y', 58) @ R('Z', 0))
+    return dict(az=-26, el=22)
+
+
+def p_down():
+    """a downpipe: V-band at the turbo, a bend, a braided flex joint, a long bend to a slotted flange"""
+    r = 0.235
+    a = fillet([(-0.55, 0, 1.05), (0.12, 0, 1.05), (0.12, 0, 0.30)], 0.42)
+    sweep(a, r, 'ss_heat', wall=0.018, seg=80, heat=heat_at((0.0, 0.85, 0.10), (0.42, 0.55, 0.05), (1.0, 0.75, 0.08)))
+    vflange((-0.56, 0, 1.05), (1, 0, 0), r)
+    weld((-0.49, 0, 1.05), (1, 0, 0), r, 0.020)
+    weld((0.12, 0, 0.30), (0, 0, 1), r, 0.022)
+    # flex joint
+    pr = [(r + 0.005, 0.30), (r + 0.050, 0.27), (r + 0.055, 0.20)]
+    lathe(pr, 'steel_m', 96)
+    lathe([(r + 0.055, -0.36), (r + 0.050, -0.43), (r + 0.005, -0.46)], 'steel_m', 96)
+    put(list(sc.objects)[-2:], T(0.12, 0, 0))
+    n = 40
+    sweep([(0.12, 0, 0.21 - 0.58 * i / n) for i in range(n + 1)], lambda t: r + 0.052 + 0.022 * sin(pi * t), 'braid', seg=96)
+    weld((0.12, 0, -0.46), (0, 0, 1), r, 0.022)
+    c = fillet([(0.12, 0, -0.46), (0.12, 0, -0.98), (0.85, 0, -1.30), (1.45, 0, -1.30)], [0.34, 0.5])
+    sweep(c, r, 'ss_heat', wall=0.018, seg=80, heat=heat_at((0.0, 0.7, 0.05), (0.40, 0.6, 0.035), (1.0, 0.9, 0.08)))
+    f = plate([lobes([(0, 0, 0.32), (0.38, 0, 0.10), (-0.38, 0, 0.10)]), circle(r - 0.015, 64), circle(0.05, 24, 0.385, 0), circle(0.05, 24, -0.385, 0)], 0.085, 'steel_m', 0.012)
+    put(f, T(1.45, 0, -1.30) @ R('Y', 90) @ R('Z', 40))
+    weld((1.40, 0, -1.30), (1, 0, 0), r, 0.020)
+    # sensor bung and lambda sensor
+    q = [cyl(0.075, 0.08, 'steel_m', ch=0.01, seg=48), plate([circle(0.075, 6)], 0.07, 'steel', 0.008, z=0.12), cyl(0.050, 0.22, 'steel', z=0.15, ch=0.01, seg=40), cyl(0.040, 0.10, 'black', z=0.37, seg=32)]
+    put(q, T(0.29, -0.10, 0.88) @ R('Y', 50) @ R('X', 30))
+    p = spline([(0.62, -0.32, 1.19), (0.78, -0.42, 1.32), (0.98, -0.40, 1.18), (1.02, -0.36, 0.92)], 12)
+    sweep(p, 0.026, 'plastic', seg=16)
+    return dict(az=-26, el=16, floor=False)
+
+
+def p_decat():
+    """a metal race catalyst: polished bullet, the honeycomb seen through its open end"""
+    r0, r1 = 0.30, 0.46
+    pr = [(r0, -1.0), (r0, -0.78), (r0 + 0.012, -0.74), (r1 - 0.02, -0.48), (r1, -0.42), (r1, 0.42), (r1 - 0.02, 0.48), (r0 + 0.012, 0.74), (r0, 0.78)]
+    lathe(pr, 'ss_heat', 160, smooth=50, heat=lambda r, z: max(0.80 * math.exp(-((abs(z) - 0.46) / 0.10) ** 2), 0.95 * math.exp(-((abs(z) - 0.95) / 0.14) ** 2)))
+    lathe([(r1 + 0.004, -0.20), (r1 + 0.008, -0.18), (r1 + 0.008, 0.18), (r1 + 0.004, 0.20)], 'steel_m', 160)
+    for z in (-0.46, 0.46):
+        weld((0, 0, z), (0, 0, 1), r1 - 0.004, 0.020)
+    weld((0, 0, -0.76), (0, 0, 1), r0, 0.018)
+    # open end toward the camera: a wide mouth with the core behind it
+    lathe([(r1 - 0.004, 0.44), (r1 + 0.03, 0.47), (r1 + 0.03, 0.55), (r1 - 0.03, 0.55), (r1 - 0.035, 0.30)], 'steel_m', 160)
+    for o in list(sc.objects):
+        if o.name.startswith('m') and len(o.data.vertices) == 160 * len(pr):
+            bpy.data.objects.remove(o)
+            break
+    pr = pr[:6]
+    lathe(pr, 'ss_heat', 160, smooth=50, heat=lambda r, z: max(0.85 * math.exp(-((abs(z) - 0.46) / 0.12) ** 2), 0.95 * math.exp(-((z + 0.98) / 0.16) ** 2)))
+    # honeycomb: wavy foil wound in rings
+    k = 13
+    R1 = r1 - 0.035
+    for i in range(k):
+        r = 0.035 + (R1 - 0.035) * i / k
+        dr = (R1 - 0.035) / k
+        n = max(6, int(2 * pi * (r + dr / 2) / (dr * 0.95)))
+        m = n * 8
+        w = [((r + dr / 2 + dr * 0.46 * sin(2 * pi * j * n / m)) * cos(2 * pi * j / m), (r + dr / 2 + dr * 0.46 * sin(2 * pi * j * n / m)) * sin(2 * pi * j / m), 0) for j in range(m)]
+        vs = [(x, y, 0.47) for x, y, _ in w] + [(x, y, 0.30) for x, y, _ in w]
+        o = mesh(vs, [(j, (j + 1) % m, m + (j + 1) % m, m + j) for j in range(m)], 'steel', smooth=60)
+        s_ = o.modifiers.new('s', 'SOLIDIFY')
+        s_.thickness = 0.0045
+        cyl(r + 0.003, 0.17, 'steel', hole=r - 0.003, z=0.30, seg=96)
+    cyl(R1, 0.01, 'hole', z=0.29, seg=96)
+    vflange((0, 0, -1.03), (0, 0, 1), r0)
+    q = [cyl(0.085, 0.07, 'steel_m', ch=0.01, seg=48), plate([circle(0.065, 6)], 0.06, 'steel', 0.006, z=0.10)]
+    put(q, T(0, -0.36, -0.64) @ R('X', 90) @ R('X', 25))
+    put(list(sc.objects), R('X', 90))
+    return dict(az=-48, el=16)
+
+
+def p_straight():
+    """a titanium X-pipe, every weld burnt blue"""
+    r = 0.165
+    H = heat_at((0.0, 0.95, 0.045), (0.30, 0.85, 0.035), (0.50, 0.9, 0.05), (0.70, 0.85, 0.035), (1.0, 0.95, 0.045))
+    X, s_ = 1.25, 0.46
+    for sg in (1, -1):
+        p = dense(fillet([(-X, sg * s_, 0), (-0.52, sg * s_, 0), (-0.02, sg * 0.10, 0), (0.02, sg * 0.10, 0), (0.52, sg * s_, 0), (X, sg * s_, 0)], [0.55, 0.3, 0.3, 0.55]), 0.03)
+        sweep(p, r, 'ti_heat', wall=0.014, seg=72, heat=H)
+        for x in (-0.66, 0.66):
+            weld((x, sg * s_, 0), (1, 0, 0), r, 0.016)
+        for sx in (1, -1):
+            weld((sx * (X - 0.09), sg * s_, 0), (1, 0, 0), r, 0.015)
+            f = plate([lobes([(0, 0, 0.22), (0.27, 0, 0.075), (-0.27, 0, 0.075)]), circle(r - 0.01, 64), circle(0.036, 24, 0.272, 0), circle(0.036, 24, -0.272, 0)], 0.06, 'steel_m', 0.01)
+            put(f, T(sx * X, sg * s_, 0) @ R('Y', 90) @ R('Z', 0))
+    # the seam where the two meet
+    o = [(0, 0.0, r * 1.02 * sin(a)) for a in [0]]
+    n = 90
+    p = [(0.27 * cos(2 * pi * i / n), 0, r * 1.0 * sin(2 * pi * i / n)) for i in range(n)]
+    sweep(p, lambda t: 0.017 * (0.8 + 0.3 * abs(sin(pi * 30 * t))), 'weld', seg=10, closed=True)
+    # hangers
+    for sx in (1, -1):
+        p = fillet([(sx * 0.86, -s_ - 0.10, 0.08), (sx * 0.86, -s_ - 0.22, 0.20), (sx * 0.62, -s_ - 0.22, 0.20)], 0.05)
+        sweep(p, 0.026, 'steel', seg=16)
+    return dict(az=-32, el=40, roll=-10)
+
+
+def tip(r, L, mat='ti_heat', slant=12, inner=True):
+    """a burnt tip along Z, its mouth at z = L"""
+    b = set(sc.objects)
+    hot = lambda t: float(np.interp(t, [0, 0.35, 0.55, 0.72, 0.85, 0.95, 1.0], [0, 0.0, 0.25, 0.48, 0.66, 0.78, 0.86]))
+    n = 60
+    vs, uv, ht, fs = [], [], [], []
+    m = 128
+    pr = []
+    for i in range(n + 1):
+        t = i / n
+        pr.append((r * (0.80 + 0.20 * min(1, t / 0.18) ** 0.6), t * L, hot(t)))
+    pr += [(r * 1.015, L + 0.004, 0.86), (r * 1.018, L + 0.020, 0.84), (r * 1.0, L + 0.034, 0.80), (r * 0.965, L + 0.026, 0.78)]
+    for i in range(30):
+        t = 1 - i / 30 * 0.8
+        pr.append((r * (0.93 - 0.05 * (1 - t)), t * L, 0.72 * t))
+    for q, z, h in pr:
+        for j in range(m):
+            a = 2 * pi * j / m
+            vs.append((q * cos(a), q * sin(a), z + math.tan(math.radians(slant)) * q * sin(a) * (z / L) ** 3))
+            ht.append(h)
+    k = len(pr)
+    fs = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(k - 1) for j in range(m)]
+    mesh(vs, fs, mat, None, ht, 50)
+    # the soot-dark inner pipe with its slots
+    lathe([(r * 0.66, L * 0.84), (r * 0.62, L * 0.84), (r * 0.62, 0.0)], 'steel_d', 96)
+    lathe([(r * 0.66, L * 0.84), (r * 0.66, 0.0)], 'steel_m', 96)
+    cyl(r * 0.9, 0.01, 'hole', z=L * 0.30, seg=64)
+    return [o for o in sc.objects if o not in b]
+
+
+def p_tips():
+    """four burnt tips on two Y-pipes"""
+    for sx in (1, -1):
+        for s_ in (1, -1):
+            x = sx * 0.62 + s_ * 0.275
+            put(tip(0.245, 0.92), T(x, 0, 0))
+            p = fillet([(sx * 0.62, 0, -0.62), (sx * 0.62 + s_ * 0.03, 0, -0.44), (x, 0, -0.14), (x, 0, 0.04)], [0.2, 0.25])
+            sweep(p, 0.172, 'ti_heat', seg=64, heat=heat_at((1.0, 0.7, 0.15), (0.2, 0.5, 0.12)))
+            weld((x, 0, 0.0), (0, 0, 1), 0.196, 0.016)
+        sweep([(sx * 0.62, 0, -1.0), (sx * 0.62, 0, -0.5)], 0.19, 'ti_heat', wall=0.015, seg=72, heat=heat_at((1.0, 0.8, 0.25)))
+        weld((sx * 0.62, 0, -0.60), (0, 0, 1), 0.19, 0.016)
+        clamp(0.19, (sx * 0.62, 0, -0.82), (0, 0, 1), 0.12, a=200)
+    put(list(sc.objects), R('X', 90) @ R('Z', 0))
+    return dict(az=-34, el=14)
+
+
+def p_mdelete():
+    """a titanium can with its burnt tip"""
+    r = 0.40
+    lathe([(0.16, -0.72), (0.20, -0.70), (r - 0.03, -0.60), (r, -0.57)], 'ti_heat', 160, heat=lambda q, z: 0.75 * (1 - (q - 0.16) / 0.3))
+    lathe([(r, -0.58), (r, 0.58)], 'ti_heat', 160, heat=lambda q, z: 0)
+    for sg in (1, -1):
+        lathe([(r + 0.002, sg * 0.44), (r + 0.014, sg * 0.45), (r + 0.014, sg * 0.56), (r + 0.002, sg * 0.57)], 'steel_m', 160)
+        ring_of(put(cyl(0.013, 0.012, 'steel_d', seg=16, ch=0.004), T(r + 0.013, 0, sg * 0.505) @ R('Y', 90)), 28)
+    lathe([(r, 0.57), (r - 0.03, 0.60), (0.22, 0.70), (0.20, 0.72)], 'ti_heat', 160, heat=lambda q, z: 0.8 * (1 - (q - 0.2) / 0.3))
+    lathe([(0.16, -1.0), (0.16, -0.70)], 'ti_heat', 96, heat=lambda q, z: 0.8 * math.exp(-((z + 0.72) / 0.12) ** 2))
+    weld((0, 0, -0.71), (0, 0, 1), 0.165, 0.016)
+    weld((0, 0, 0.715), (0, 0, 1), 0.205, 0.016)
+    put(tip(0.27, 0.62, slant=0), T(0, 0, 0.72))
+    # the riveted plain plate and the hanger strap
+    put(lathe([(r + 0.005, -0.10), (r + 0.010, -0.09), (r + 0.010, 0.09), (r + 0.005, 0.10)], 'black_m', 48, arc=64), R('Z', -122))
+    lathe([(r + 0.003, -0.30), (r + 0.022, -0.295), (r + 0.022, -0.225), (r + 0.003, -0.22)], 'ano_red', 160)
+    put([box(0.10, 0.08, 0.07, 'ano_red', 0.012)], T(0, r + 0.05, -0.26))
+    f = plate([lobes([(0, 0, 0.21), (0.26, 0, 0.07), (-0.26, 0, 0.07)]), circle(0.145, 64), circle(0.036, 24, 0.262, 0), circle(0.036, 24, -0.262, 0)], 0.055, 'steel_m', 0.01, z=-1.0)
+    put(list(sc.objects), R('X', 90))
+    return dict(az=-46, el=16)
+
+
+def knurl(r, h, col, z=0, n=24, notch=True):
+    """a slotted spanner collar round Z"""
+    b = set(sc.objects)
+    o = []
+    for i in range(n):
+        for x, y in ((-0.5, 0), (-0.22, 0), (-0.16, -1), (0.16, -1), (0.22, 0)) if notch else ((-0.5, 0),):
+            a = 2 * pi * (i + x) / n
+            o.append(((r + y * r * 0.09) * cos(a), (r + y * r * 0.09) * sin(a)))
+    plate([o, circle(r * 0.55, 64)], h, col, 0.008, z=z + h / 2)
+    return [q for q in sc.objects if q not in b]
+
+
+def damper(spring_='spring_red', col='ano_gold', L=2.3):
+    """a threaded coilover standing on z = 0"""
+    b = set(sc.objects)
+    # lower mount with its bush
+    put([cyl(0.13, 0.20, 'alu', z=-0.10, hole=0.075, seg=64, ch=0.01), cyl(0.074, 0.22, 'black', z=-0.11, hole=0.045, seg=48), cyl(0.045, 0.26, 'steel_m', z=-0.13, hole=0.028, seg=32)], T(0, 0, 0.10) @ R('X', 90))
+    lathe([(0.08, 0.18), (0.13, 0.22), (0.17, 0.26), (0.17, 0.34), (0.155, 0.35)], 'alu_t', 80)
+    # threaded body
+    pr = [(0.150, 0.34)]
+    z = 0.36
+    while z < 1.10:
+        pr += [(0.156, z), (0.142, z + 0.011)]
+        z += 0.022
+    lathe(pr + [(0.150, z), (0.10, z + 0.01)], 'steel', 96, smooth=15)
+    knurl(0.215, 0.07, col, 0.42)
+    knurl(0.215, 0.07, col, 0.505)
+    knurl(0.255, 0.09, col, 0.66, n=18)
+    lathe([(0.15, 0.75), (0.29, 0.75), (0.29, 0.775), (0.24, 0.79), (0.235, 0.84), (0.15, 0.84)], 'steel_m', 96)
+    # spring and its top seat
+    put(coil_spring(0.262, 0.042, 6.2, 1.12, spring_), T(0, 0, 0.778))
+    lathe([(0.05, 1.90), (0.30, 1.90), (0.31, 1.915), (0.31, 1.95), (0.22, 1.98), (0.05, 1.98)], col, 96)
+    # shaft, bump stop, boot
+    cyl(0.050, 0.9, 'polish', z=1.05, seg=48)
+    lathe([(0.05, 1.62), (0.10, 1.63), (0.115, 1.68), (0.095, 1.72), (0.115, 1.77), (0.095, 1.81), (0.115, 1.86), (0.10, 1.90)], 'yellow_pl', 64, smooth=60)
+    # pillow-ball top mount
+    plate([lobes([(0.27 * cos(a), 0.27 * sin(a), 0.10) for a in (pi / 2, pi / 2 + 2 * pi / 3, pi / 2 + 4 * pi / 3)]), circle(0.10, 48)], 0.07, 'black_m', 0.012, z=2.03)
+    lathe([(0.075, 2.06), (0.13, 2.06), (0.14, 2.075), (0.14, 2.10), (0.125, 2.11), (0.075, 2.11)], col, 64, closed=True)
+    lathe([(0.03, 2.13)] + [(0.078 * cos(a), 2.085 + 0.078 * sin(a)) for a in (0.6, 0.4, 0.2, 0, -0.3)], 'polish', 48, smooth=70)
+    cyl(0.032, 0.20, 'steel', z=2.08, seg=32, ch=0.004)
+    put(plate([circle(0.062, 6)], 0.05, 'steel', 0.005), T(0, 0, 2.17))
+    lathe([(0.035, 2.27), (0.048, 2.27), (0.055, 2.28), (0.055, 2.34), (0.045, 2.355), (0, 2.355)], 'ano_red', 40)
+    for a in (pi / 2, pi / 2 + 2 * pi / 3, pi / 2 + 4 * pi / 3):
+        put(cyl(0.030, 0.17, 'steel', seg=24, ch=0.006), T(0.29 * cos(a), 0.29 * sin(a), 2.06))
+    return [q for q in sc.objects if q not in b]
+
+
+def p_coil():
+    a = damper()
+    c = dup(a, T(0.72, 0.42, 0) @ R('Z', 70))
+    return dict(az=-20, el=10, floor=False, roll=-22)
+
+
+def p_springs():
+    for x, y, a in ((-0.36, 0, 20), (0.42, 0.30, 200)):
+        put(coil_spring(0.36, 0.062, 5.6, 1.42, 'spring_red', dead=1.0, seg=32), T(x, y, 0) @ R('Z', a))
+    return dict(az=-16, el=14)
+
+
+def p_air():
+    """an air strut: the rubber bellows, a threaded body, beside it a polished tank"""
+    b = set(sc.objects)
+    d = damper()
+    for o in list(d):
+        if len(o.data.materials) and o.data.materials[0].name in ('spring_red', 'yellow_pl'):
+            bpy.data.objects.remove(o)
+    pr = [(0.20, 0.80), (0.285, 0.82), (0.30, 0.90), (0.30, 1.0), (0.34, 1.02), (0.38, 1.10)]
+    for i in range(3):
+        z = 1.10 + i * 0.255
+        pr += [(0.385, z + 0.02), (0.415, z + 0.12), (0.385, z + 0.22), (0.325, z + 0.24), (0.325, z + 0.25)]
+    lathe(pr[:-2] + [(0.34, 1.85), (0.30, 1.90)], 'rubber', 128, smooth=60)
+    for z in (1.348, 1.603):
+        lathe([(0.325, z - 0.022), (0.352, z - 0.02), (0.358, z), (0.352, z + 0.02), (0.325, z + 0.022)], 'steel_m', 128, smooth=60)
+    lathe([(0.302, 0.90), (0.316, 0.905), (0.316, 0.975), (0.302, 0.98)], 'ano_gold', 128)
+    put([o for o in sc.objects if o not in b], T(0, 0, 0))
+    b2 = set(sc.objects)
+    r = 0.36
+    n = 12
+    dome = [(r * cos(pi / 2 * i / n), 0.62 + 0.20 * sin(pi / 2 * i / n)) for i in range(n + 1)]
+    lathe([(x, -z) for x, z in dome[::-1]] + dome, 'polish', 160, smooth=60)
+    for z in (-0.60, 0.60):
+        weld((0, 0, z), (0, 0, 1), r, 0.012)
+    for sg in (1, -1):
+        put(cyl(0.07, 0.05, 'steel_m', seg=48, ch=0.008), T(0, 0, sg * 0.80) @ (R('X', 180) if sg < 0 else Matrix()))
+        fitting(0.050, (0, 0, sg * 0.83), (0, 0, sg), 'ano_blue', 'ano_red')
+        put(box(0.10, 0.46, 0.05, 'black_m', 0.012), T(-r - 0.09, 0, sg * 0.36) @ R('Z', 0))
+    put([o for o in sc.objects if o not in b2], T(0.88, 0.45, 0.40) @ R('Y', 0))
+    p = spline([(0.88, 0.45, 1.32), (0.86, 0.40, 1.60), (0.62, 0.20, 1.98), (0.34, 0.02, 2.02), (0.22, 0, 1.98)], 16)
+    sweep(p, 0.030, 'silicone_blue', seg=20)
+    return dict(az=-22, el=12)
+
+
+def rose(r, col='ano_red', mat='steel_m', shank=0.7):
+    """a rod end: eye round Y at 0, its threaded shank down -Z"""
+    b = set(sc.objects)
+    put(cyl(r, r * 0.62, mat, z=-r * 0.31, hole=r * 0.70, seg=80, ch=r * 0.05), R('X', 90))
+    put(cyl(r * 0.71, r * 0.52, 'brass', z=-r * 0.26, hole=r * 0.60, seg=80, ch=r * 0.03), R('X', 90))
+    pr = [(r * 0.32, -r * 0.42)] + [(math.sqrt(max(0, (r * 0.62) ** 2 - z * z)), z) for z in np.linspace(-r * 0.42, r * 0.42, 16)] + [(r * 0.32, r * 0.42)]
+    put(lathe(pr, 'polish', 80, closed=True, smooth=60), R('X', 90))
+    lathe([(r * 0.62, -r * 0.80), (r * 0.50, -r * 1.05), (r * 0.46, -r * 1.10)], mat, 64)
+    pr, z = [], -r * 1.08
+    while z > -r * 1.10 - shank:
+        pr += [(r * 0.45, z), (r * 0.39, z - r * 0.045)]
+        z -= r * 0.09
+    lathe(pr + [(0, z)], 'steel', 64, smooth=15)
+    put(plate([circle(r * 0.78, 6)], r * 0.36, col, r * 0.04), T(0, 0, -r * 1.55))
+    return [o for o in sc.objects if o not in b]
+
+
+def p_arb():
+    """an anti-roll bar: the bent blade-ended bar, its bushes in clamps, two drop links"""
+    r = 0.082
+    P = [(-1.05, -0.95, 0.05), (-0.86, -0.08, 0), (0.86, -0.08, 0), (1.05, -0.95, 0.05)]
+    sweep(fillet(P, 0.24, 24), r, 'red_paint', seg=48)
+    for sx in (1, -1):
+        e = V((sx * 1.05, -0.95, 0.05))
+        d = (e - V((sx * 0.86, -0.08, 0))).normalized()
+        q = d.to_track_quat('Y', 'Z').to_matrix().to_4x4()
+        o = plate([lobes([(0, -0.06, 0.09), (0, 0.24, 0.10)]), circle(0.034, 24, 0, 0.26), circle(0.034, 24, 0, 0.12)], 0.05, 'red_paint', 0.01)
+        put(o, T(*e) @ q)
+        # drop link
+        b = set(sc.objects)
+        put(rose(0.115, 'ano_blue', shank=0.16), T(0, 0, 0))
+        put(rose(0.115, 'ano_blue', shank=0.16), T(0, 0, -0.95) @ R('X', 180))
+        plate([circle(0.080, 6)], 0.44, 'ano_blue', 0.01, z=-0.475)
+        put([cyl(0.045, 0.30, 'steel', z=-0.10, seg=24, ch=0.006), plate([circle(0.075, 6)], 0.05, 'steel', 0.006, z=-0.12)], T(0, 0, 0) @ R('X', 90))
+        put([o for o in sc.objects if o not in b], T(sx * 1.05 + sx * 0.11, -0.95 - 0.24, 0.06) @ R('Z', 90) @ R('X', 0))
+        # bush and clamp
+        b = set(sc.objects)
+        out = [(0.17 * cos(a), 0.17 * sin(a)) for a in [pi * i / 24 for i in range(25)]] + [(-0.17, -0.15), (0.17, -0.15)]
+        plate([out, circle(r + 0.002, 48)], 0.20, 'yellow_pl', 0.012)
+        o2 = [(0.20 * cos(a), 0.20 * sin(a)) for a in [pi * i / 24 for i in range(25)]] + [(-0.20, -0.15), (-0.34, -0.15), (-0.34, -0.185), (0.34, -0.185), (0.34, -0.15), (0.20, -0.15)]
+        i2 = [(0.168 * cos(a), 0.168 * sin(a)) for a in [pi * i / 24 for i in range(25)]] + [(-0.168, -0.149), (0.168, -0.149)]
+        plate([o2, i2], 0.15, 'alu', 0.008)
+        for x in (-0.27, 0.27):
+            put(bolt(0.036), T(x, -0.15, 0) @ R('X', -90))
+        put([o for o in sc.objects if o not in b], T(sx * 0.46, -0.08, 0) @ R('Z', 90) @ R('X', 90))
+    return dict(az=-24, el=36, floor=False, roll=-8)
+
+
+def p_angle():
+    """a steering angle kit: a milled red knuckle with its hub, a long adjustable arm"""
+    k = 'ano_red'
+    # knuckle: a plate with lightening holes, in the XZ plane
+    o = plate([lobes([(0, 0, 0.42), (0.05, 0.95, 0.16)]), circle(0.24, 64), circle(0.085, 32, 0.05, 0.97), circle(0.095, 32, 0.035, 0.60)], 0.24, k, 0.03)
+    o2 = plate([lobes([(0, 0, 0.36), (-0.12, -0.72, 0.15)]), circle(0.24, 64), circle(0.07, 32, -0.12, -0.74), circle(0.075, 32, -0.07, -0.50)], 0.22, k, 0.03)
+    o3 = plate([lobes([(0, -0.10, 0.28), (0.78, -0.30, 0.12)]), circle(0.24, 64), circle(0.055, 32, 0.80, -0.305), circle(0.06, 32, 0.56, -0.24)], 0.16, k, 0.025)
+    put([o, o2, o3], R('X', 90))
+    b = set(sc.objects)
+    lathe([(0.24, 0.13), (0.34, 0.13), (0.36, 0.15), (0.36, 0.20), (0.33, 0.22), (0.24, 0.22)], 'steel_m', 128)
+    lathe([(0.12, 0.24), (0.20, 0.24), (0.22, 0.27), (0.44, 0.27), (0.455, 0.285), (0.455, 0.335), (0.44, 0.35), (0.21, 0.35), (0.20, 0.42), (0.13, 0.42), (0.12, 0.36), (0, 0.36)], 'steel_m', 128)
+    for i in range(5):
+        a = math.radians(72 * i + 20)
+        put([cyl(0.036, 0.30, 'steel', z=0.34, seg=32, ch=0.01), cyl(0.050, 0.02, 'black_m', z=0.35, seg=32)], T(0.335 * cos(a), 0.335 * sin(a), 0))
+    put([o for o in sc.objects if o not in b], R('X', 90))
+    for x, z in ((0.05, 0.97), (-0.12, -0.74), (0.80, -0.305)):
+        put([cyl(0.068, 0.36, 'steel_m', z=-0.18, seg=48, ch=0.008), cyl(0.040, 0.42, 'steel', z=-0.21, seg=32, ch=0.006)], T(x, 0, z) @ R('X', 90))
+    # adjustable arm: rod end, coloured hex tube, rod end
+    b = set(sc.objects)
+    put(rose(0.20, 'ano_gold', shank=0.30), T(0, 0, 0.98))
+    put(rose(0.20, 'ano_gold', shank=0.30), T(0, 0, -0.98) @ R('X', 180))
+    plate([circle(0.135, 6)], 1.00, 'ano_blue', 0.014, z=0)
+    lathe([(0.13, 0.50), (0.105, 0.56), (0.08, 0.56)], 'ano_blue', 48)
+    lathe([(0.13, -0.50), (0.105, -0.56), (0.08, -0.56)], 'ano_blue', 48)
+    put([o for o in sc.objects if o not in b], T(-0.78, -0.30, 0.02) @ R('Y', 14) @ R('Z', 20))
+    return dict(az=-24, el=14, floor=False)
+
+
+def p_camber():
+    """a camber plate: slotted coloured top, sliding bearing carrier, studs"""
+    A = [pi / 2 + 2 * pi / 3 * i for i in range(3)]
+    slots = [rrect(0.115, 0.44, 0.055, x, 0.02) for x in (-0.40, 0.40)]
+    win = rrect(0.44, 0.74, 0.20, 0, 0.02)
+    plate([lobes([(0.62 * cos(a), 0.62 * sin(a), 0.36) for a in A])] + [win] + slots + [circle(0.05, 32, 0.80 * cos(a), 0.80 * sin(a)) for a in A], 0.13, 'ano_blue', 0.022)
+    plate([lobes([(0.62 * cos(a), 0.62 * sin(a), 0.31) for a in A]), circle(0.50, 64)], 0.05, 'black_m', 0.01, z=-0.10)
+    for a in A:
+        x, y = 0.80 * cos(a), 0.80 * sin(a)
+        put([cyl(0.046, 0.42, 'steel', z=-0.12, seg=40, ch=0.012), cyl(0.10, 0.02, 'steel_m', z=0.066, seg=48), plate([circle(0.088, 6)], 0.08, 'ano_red', 0.01, z=0.13)], T(x, y, 0))
+    # carrier with a spherical bearing, four bolts in the slots
+    plate([lobes([(-0.40, 0.14, 0.115), (0.40, 0.14, 0.115), (-0.40, -0.10, 0.115), (0.40, -0.10, 0.115), (0, 0.02, 0.36)]), circle(0.24, 80, 0, 0.02)], 0.07, 'alu', 0.012, z=0.105)
+    for x in (-0.40, 0.40):
+        for y in (0.14, -0.10):
+            bolt(0.050, (x, y, 0.14), mat='steel')
+    b = set(sc.objects)
+    lathe([(0.17, 0.06), (0.25, 0.06), (0.25, 0.17), (0.235, 0.185), (0.185, 0.185), (0.17, 0.17)], 'steel_m', 96, closed=True)
+    lathe([(0.075, 0.0)] + [(0.178 * cos(a), 0.12 + 0.178 * sin(a)) for a in np.linspace(-0.7, 0.98, 18)] + [(0.075, 0.27)], 'polish', 96, smooth=60)
+    cyl(0.074, 0.30, 'steel_m', z=0.05, hole=0.05, seg=48)
+    cyl(0.052, 0.62, 'steel', z=-0.06, seg=40, ch=0.008)
+    put(plate([circle(0.105, 6)], 0.085, 'steel', 0.01), T(0, 0, 0.36))
+    put([o for o in sc.objects if o not in b], T(0, 0.02, 0) @ R('X', 0))
+    for i in range(7):  # degree marks
+        put(box(0.012, 0.05 if i % 3 else 0.09, 0.006, 'white_pl', 0), T(-0.09 + i * 0.03, 0.47, 0.067))
+    return dict(az=-26, el=40)
+
+
+def p_strut():
+    """a strut brace: a flat carbon bar, coloured end brackets"""
+    L = 1.75
+    pts = [(-L / 2 + L * i / 40, 0, 0.42 + 0.10 * (1 - (2 * i / 40 - 1) ** 4)) for i in range(41)]
+    sweep(pts, 1, 'carbon_f', shape=[(y, x) for x, y in rrect(0.22, 0.13, 0.055)], smooth=40)
+    for sx in (1, -1):
+        b = set(sc.objects)
+        plate([lobes([(0, 0, 0.36), (0.0, 0.30, 0.15), (-0.26, -0.15, 0.15), (0.26, -0.15, 0.15)]), circle(0.215, 80)], 0.07, 'ano_red', 0.014, z=0.035)
+        for a in (90, 210, 330):
+            x, y = 0.315 * cos(math.radians(a)), 0.315 * sin(math.radians(a))
+            put([cyl(0.030, 0.17, 'steel', seg=24, ch=0.006), cyl(0.068, 0.014, 'steel_m', z=0.072, seg=40), plate([circle(0.062, 6)], 0.055, 'steel', 0.006, z=0.115)], T(x, y, 0))
+        # two ears up to the bar
+        for y in (-0.085, 0.085):
+            o = plate([[(-0.16, 0.0), (0.20, 0.0), (0.10, 0.44), (0.02, 0.50), (-0.08, 0.50), (-0.13, 0.42)], circle(0.045, 24, -0.02, 0.41), circle(0.055, 24, 0.02, 0.21)], 0.045, 'ano_red', 0.010)
+            put(o, T(-0.24 * 1, y, 0.06) @ R('X', 90))
+        put([cyl(0.040, 0.30, 'steel', z=-0.15, seg=32, ch=0.005), plate([circle(0.07, 6)], 0.05, 'steel', 0.006, z=0.135)], T(-0.26, 0, 0.47) @ R('X', 90))
+        put([box(0.30, 0.125, 0.17, 'alu', 0.02)], T(-0.36, 0, 0.45))
+        put([o for o in sc.objects if o not in b], T(sx * 1.10, 0, 0) @ (R('Z', 180) if sx < 0 else Matrix()))
+    return dict(az=-30, el=28, roll=-12, floor=False)
+
+
+def p_bush():
+    """a spherical bearing in its housing and two coloured bushes with their steel sleeves"""
+    b = set(sc.objects)
+    lathe([(0.40, -0.17), (0.54, -0.17), (0.56, -0.15), (0.56, 0.15), (0.54, 0.17), (0.40, 0.17)], 'ano_blue', 128, closed=True)
+    lathe([(0.36, -0.13), (0.41, -0.13), (0.41, 0.178), (0.395, 0.19), (0.375, 0.178), (0.36, 0.13)], 'steel_m', 128, closed=True)
+    lathe([(0.17, -0.24)] + [(0.375 * cos(a), 0.375 * sin(a)) for a in np.linspace(-0.72, 0.72, 20)] + [(0.17, 0.24)], 'polish', 128, closed=True, smooth=60)
+    cyl(0.17, 0.56, 'steel_m', z=-0.28, hole=0.115, seg=80, ch=0.01)
+    put([o for o in sc.objects if o not in b], T(0, 0, 0.56) @ R('Z', -10) @ R('X', 90))
+    for x, y, a, c in ((0.86, -0.28, 0, 'red_pl'), (-0.78, -0.42, 0, 'red_pl')):
+        b = set(sc.objects)
+        lathe([(0.15, 0.0), (0.32, 0.0), (0.34, 0.02), (0.34, 0.09), (0.32, 0.11), (0.26, 0.12), (0.255, 0.20), (0.262, 0.21), (0.262, 0.40), (0.255, 0.41), (0.255, 0.50), (0.15, 0.50)], c, 128, closed=True)
+        lathe([(0.108, -0.02), (0.150, -0.02), (0.150, 0.56), (0.140, 0.57), (0.108, 0.57)], 'steel_m', 96, closed=True)
+        for k in range(8):
+            put(box(0.03, 0.10, 0.012, 'hole', 0.003), R('Z', 45 * k) @ T(0.22, 0, 0.5005) @ R('Z', 90))
+        put([o for o in sc.objects if o not in b], T(x, y, 0))
+    return dict(az=-18, el=24)
+
+
+def tyre(kind='slick', R0=1.0, W=0.40, rim_r=0.66, side='white_paint', band=True, wrinkle=0):
+    """a tyre round Z; the tread is cut into a fine skin, a pattern per kind"""
+    nu, nv = 1536, 88
+    u = np.arange(nu) / nu  # round
+    v = np.linspace(-1, 1, nv)  # across
+    U, Vv = np.meshgrid(u, v, indexing='ij')
+    g = np.zeros_like(U)  # 1 = cut to the full depth
+
+    def slot(d, w):  # soft-edged groove, d = distance to its middle
+        return np.clip(1.5 - np.abs(d) / w * 1.5, 0, 1)
+
+    def saw(x):
+        return np.abs((x % 1) - 0.5)
+    dep = 0.035
+    if kind == 'slick':
+        for c in (-0.34, 0.34):
+            g = np.maximum(g, slot(Vv - c, 0.045))
+        g = np.maximum(g, slot((saw(U * 26 + np.abs(Vv) * 0.9)) / 26 * 2 * pi, 0.016) * (np.abs(Vv) > 0.46) * (np.abs(Vv) < 0.92))
+        g = np.maximum(g, slot((saw(U * 26 + Vv * 1.1 + 0.3)) / 26 * 2 * pi, 0.012) * (np.abs(Vv) < 0.24))
+    elif kind == 'street':
+        for c in (-0.52, -0.18, 0.18, 0.52):
+            g = np.maximum(g, slot(Vv - c, 0.050))
+        g = np.maximum(g, slot(saw(U * 62 + np.abs(Vv) * 1.6) / 62 * 2 * pi, 0.014) * (np.abs(Vv) > 0.52))
+        g = np.maximum(g, slot(saw(U * 62 + Vv * 2.4) / 62 * 2 * pi, 0.010) * (np.abs(np.abs(Vv) - 0.35) < 0.15))
+        dep = 0.038
+    elif kind == 'drift':
+        g = np.maximum(g, slot(Vv, 0.05))
+        for c in (-0.42, 0.42):
+            g = np.maximum(g, slot(Vv - c, 0.045))
+        g = np.maximum(g, slot(saw(U * 32 + np.abs(Vv) * 2.2) / 32 * 2 * pi, 0.026) * (np.abs(Vv) > 0.10))
+        dep = 0.036
+    elif kind == 'rally':
+        row = np.floor((Vv + 1) / 2 * 5)
+        sh = np.where(row % 2 > 0, 0.5, 0)
+        vv = ((Vv + 1) / 2 * 5) % 1
+        g = np.maximum(g, slot(np.minimum(vv, 1 - vv), 0.16) * (np.abs(Vv) < 0.985))
+        g = np.maximum(g, slot((0.5 - saw(U * 34 + sh + Vv * 0.25)) / 34 * 2 * pi, 0.034))
+        g = np.maximum(g, 0.35 * slot(saw(U * 34 + sh) / 34 * 2 * pi, 0.010))
+        dep = 0.075
+    elif kind == 'drag':
+        for c in (-0.55, 0, 0.55):
+            g = np.maximum(g, slot(Vv - c, 0.030))
+        g = np.maximum(g, slot(saw(U * 16 + np.abs(Vv) * 0.8) / 16 * 2 * pi, 0.022) * (np.abs(np.abs(Vv) - 0.30) < 0.16))
+        dep = 0.022
+    crown = 1 - 0.030 * np.abs(Vv) ** 3.2 - 0.045 * np.clip((np.abs(Vv) - 0.90) / 0.10, 0, 1) ** 2
+    rad = R0 * crown - dep * R0 * g
+    A = U * 2 * pi
+    X = np.dstack([rad * np.cos(A), rad * np.sin(A), Vv * W]).reshape(-1, 3)
+    i = np.arange(nu)[:, None] * nv
+    j = np.arange(nv - 1)[None, :]
+    k = (np.arange(nu)[:, None] + 1) % nu * nv
+    F = np.dstack([i + j, k + j, k + j + 1, i + j + 1]).reshape(-1, 4)
+    me = bpy.data.meshes.new('tread')
+    me.from_pydata(X.tolist(), [], F.tolist())
+    add('tread', me, 'rubber', 28)
+    e = R0 * 0.925
+    for sg in (1, -1):  # side walls: shoulder, bulge, rings, bead
+        pr = [(e, W), (e - 0.02, W + 0.012), (e - 0.05, W + 0.022), (e - 0.056, W + 0.018), (e - 0.062, W + 0.024)]
+        for q in np.linspace(0.10, 0.90, 14):
+            r = e - 0.06 + (rim_r + 0.01 - e + 0.06) * q
+            pr.append((r, W + 0.024 + 0.030 * sin(pi * min(1, q * 1.15) ** 0.9)))
+        pr += [(rim_r + 0.035, W + 0.030), (rim_r + 0.028, W + 0.036), (rim_r + 0.008, W + 0.030), (rim_r - 0.01, W - 0.03)]
+        if wrinkle:
+            m = 720
+            vs = []
+            for a in range(m):
+                t = 2 * pi * a / m
+                for q, (r, z) in enumerate(pr):
+                    k_ = sin(pi * min(1, max(0, (q - 4) / 14)))
+                    vs.append((r * cos(t), r * sin(t), sg * (z + wrinkle * k_ * sin(46 * t + 5 * r))))
+            n = len(pr)
+            mesh(vs, [(a * n + b, (a + 1) % m * n + b, (a + 1) % m * n + b + 1, a * n + b + 1) for a in range(m) for b in range(n - 1)], 'rubber', smooth=60)
+        else:
+            put(lathe(pr, 'rubber', 256, smooth=60), S(1, 1, sg))
+    if band:  # a coloured line round the side wall, broken in two places, no letters
+        zf = lambda r: W + 0.058
+        r1, r0 = e - 0.075, e - 0.130
+        for a in (0, 180):
+            pr = []
+            for r in np.linspace(r0, r1, 5):
+                q = (e - 0.06 - r) / (e - 0.06 - rim_r - 0.01)
+                pr.append((r, W + 0.0265 + 0.030 * sin(pi * min(1, max(q, 0) * 1.15) ** 0.9)))
+            put(lathe(pr, side, 128, arc=136, smooth=60), R('Z', a + 22))
+
+
+def wheel_with(kind, rimargs, **kw):
+    b = set(sc.objects)
+    rr = kw.get('rim_r', 0.66)
+    w = kw.get('W', 0.40)
+    put(rim(**rimargs), S(rr * 1.0, rr * 1.0, (w * 0.97) / rimargs.get('w', 0.42)))
+    tyre(kind, **kw)
+    put([o for o in sc.objects if o not in b], R('X', 90))
+
+
+def p_tyre():
+    wheel_with('slick', dict(spokes=10, face='gun', lip='alu_t', barrel='gun', nuts='ano_red'), side='red_paint', rim_r=0.68, W=0.42)
+    return dict(az=-46, el=8, exp=0.45)
+
+
+def p_tyreStreet():
+    wheel_with('street', dict(spokes=14, face='cast_bright', pairs=False, lip='alu_t', barrel='gun', sw=0.055, dish=0.08), side='white_paint', rim_r=0.66, W=0.33, band=False)
+    return dict(az=-48, el=8, exp=0.55)
+
+
+def p_tyreDrift():
+    wheel_with('drift', dict(spokes=6, face='ano_purple', pairs=False, sw=0.14, lip='polish', barrel='gun', dish=0.24, nuts='ano_gold'), side='white_paint', rim_r=0.68, W=0.40, band=False)
+    return dict(az=-46, el=8, exp=0.5)
+
+
+def p_tyreDrag():
+    wheel_with('drag', dict(spokes=5, face='polish', pairs=False, sw=0.13, lip='polish', barrel='gun', dish=0.26, nuts='steel'), side='white_paint', rim_r=0.56, W=0.50, wrinkle=0.006)
+    return dict(az=-44, el=8, exp=0.5)
+
+
+def p_tyreRally():
+    wheel_with('rally', dict(spokes=12, face='white_paint', pairs=False, sw=0.075, lip='white_paint', barrel='gun', dish=0.05, nuts='steel'), side='white_paint', rim_r=0.60, W=0.34, band=False)
+    return dict(az=-46, el=8, exp=0.5)
+
+
+def core(X, Z, D, rows, mat_t='alu', fin='steel', z=0, pitch=0.030):
+    """a cooler core in the XZ plane: flat tubes along X, wavy fins between them"""
+    b = set(sc.objects)
+    h = Z / rows
+    for i in range(rows + 1):
+        put(box(X, D, h * 0.26, mat_t, 0.004), T(0, 0, z - Z / 2 + i * h))
+    n = int(X / pitch)
+    vs, fs = [], []
+    for i in range(rows):
+        lo, hi = z - Z / 2 + i * h + h * 0.12, z - Z / 2 + (i + 1) * h - h * 0.12
+        for j in range(n + 1):
+            x = -X / 2 + X * j / n
+            zz = hi if j % 2 else lo
+            k = len(vs)
+            vs += [(x, -D / 2 + 0.006, zz), (x, D / 2 - 0.006, zz)]
+            if j:
+                fs.append((k - 2, k, k + 1, k - 1))
+    mesh(vs, fs, fin, smooth=0, weld=False)
+    put(box(X, 0.004, Z, 'hole', 0), T(0, D * 0.30, z))
+    return [o for o in sc.objects if o not in b]
+
+
+def p_oil():
+    """a stacked-plate oil cooler with braided lines"""
+    core(1.30, 0.86, 0.20, 13, 'black_m', 'gun', 0)
+    for sx in (1, -1):
+        put(cyl(0.115, 0.98, 'black_m', z=-0.49, ch=0.02, seg=64), T(sx * 0.70, 0, 0))
+        put(box(0.05, 0.22, 0.98, 'black_m', 0.012), T(sx * 0.60, 0, 0))
+        fitting(0.095, (sx * 0.70, 0, 0.49), (0, 0, 1), 'ano_blue', 'ano_red')
+        for z in (-0.42, 0.42):
+            put([plate([lobes([(0, 0, 0.07), (0.14, 0, 0.06)]), circle(0.032, 24, 0.14, 0)], 0.04, 'black_m', 0.008)], T(sx * 0.80, 0, z) @ R('X', 90) @ R('Z', 0 if sx > 0 else 180))
+        p = spline([(sx * 0.70, 0, 0.75), (sx * 0.70, 0, 0.92), (sx * 0.52, -0.02, 1.10), (sx * 0.22, -0.06, 1.07), (sx * -0.06, -0.14 * sx - 0.08, 0.98)], 18)
+        sweep(p, 0.080, 'braid', seg=28)
+    for z in (0.47, -0.47):
+        put(box(1.30, 0.24, 0.05, 'black_m', 0.010), T(0, 0, z))
+    return dict(az=-28, el=16, exp=0.45)
+
+
+def p_radiator():
+    """an alloy radiator: core, welded tanks, blue hoses, a red fan behind a shroud is left out: the core is the part"""
+    core(1.50, 1.12, 0.17, 20, 'alu', 'steel', 0, 0.034)
+    for z in (0.585, -0.585):
+        put(box(1.52, 0.24, 0.06, 'alu', 0.012), T(0, 0, z))
+    for sx in (1, -1):
+        o = loft([[(x * 1 + sx * 0.88, y, zz) for x, y in rrect(0.24, 0.27, 0.06)] for zz in (-0.62, 0.62)], 'alu')
+        for z in (-0.62, 0.62):
+            sweep([(sx * 0.88 + x, y, z * 0.985) for x, y in rrect(0.235, 0.265, 0.06)], lambda t: 0.012 * (0.8 + 0.3 * abs(sin(pi * 46 * t))), 'weld', seg=8, closed=True)
+        for i in range(60):  # the bead down to the core
+            pass
+        sweep([(sx * 0.765, -0.10, -0.55 + 1.1 * i / 200) for i in range(201)], lambda t: 0.012 * (0.8 + 0.35 * abs(sin(pi * 60 * t))), 'weld', seg=8)
+        for z in (-0.40, 0.40):
+            put([box(0.05, 0.10, 0.10, 'alu', 0.01), cyl(0.028, 0.10, 'steel', z=0.02, seg=24)], T(sx * 1.01, 0, z) @ R('Y', 90 * sx))
+    # filler neck with its cap
+    q = [cyl(0.095, 0.10, 'alu_t', seg=64), lathe([(0, 0.17), (0.10, 0.165), (0.14, 0.14), (0.15, 0.10), (0.14, 0.09)], 'ano_red', 64), plate([lobes([(-0.17, 0, 0.055), (0.17, 0, 0.055), (0, 0, 0.09)])], 0.035, 'ano_red', 0.008, z=0.15)]
+    put(q, T(0.88, 0, 0.61))
+    # hoses
+    for sx, z, e in ((-1, 0.40, 1), (1, -0.40, -1)):
+        put(cyl(0.115, 0.14, 'alu_t', seg=64), T(sx * 0.88, -0.13, z) @ R('X', 90))
+        p = fillet([(sx * 0.88, -0.17, z), (sx * 0.88, -0.52, z), (sx * 0.88, -0.52, z - 0.50 * 1)], 0.20) if sx < 0 else fillet([(sx * 0.88, -0.17, z), (sx * 0.88, -0.50, z), (sx * 0.38, -0.50, z)], 0.20)
+        sweep(p, 0.140, 'silicone_blue', wall=0.025, seg=64)
+        clamp(0.142, (sx * 0.88, -0.235, z), (0, -1, 0), 0.07, a=0)
+    fitting(0.06, (-0.88, -0.13, -0.42), (0, -1, 0), 'ano_blue', 'ano_red')
+    return dict(az=-26, el=14)
+
+
+def p_ic():
+    """a front-mount intercooler: bar-and-plate core, cast end tanks, red couplers"""
+    core(1.50, 0.74, 0.28, 9, 'alu', 'steel', 0, 0.044)
+    for z in (0.40, -0.40):
+        put(box(1.52, 0.30, 0.06, 'alu', 0.012), T(0, 0, z))
+    for sx in (1, -1):
+        n = 48
+        def ov(w, h, c, x, m=2.6):
+            return [(x, c[0] + w * math.copysign(abs(cos(2 * pi * i / n)) ** (2 / m), cos(2 * pi * i / n)), c[1] + h * math.copysign(abs(sin(2 * pi * i / n)) ** (2 / m), sin(2 * pi * i / n))) for i in range(n)]
+        zc = 0.12
+        rings = [ov(0.15, 0.43, (0, 0), 0.75, 8), ov(0.15, 0.43, (0, 0), 0.79, 7), ov(0.155, 0.40, (0, 0.01), 0.86, 5), ov(0.158, 0.31, (0, 0.05), 0.95, 3.4), ov(0.155, 0.21, (0, 0.10), 1.04, 2.4), ov(0.150, 0.150, (0, zc), 1.12, 2), ov(0.150, 0.150, (0, zc), 1.22, 2)]
+        put(loft(rings, 'cast_bright', smooth=60), S(sx, 1, 1))
+        for i in range(2):
+            pass
+        sweep([(sx * 0.755, y, z) for _, y, z in ov(0.152, 0.432, (0, 0), 0, 8)], lambda t: 0.013 * (0.8 + 0.3 * abs(sin(pi * 50 * t))), 'weld', seg=8, closed=True)
+        put(cyl(0.178, 0.34, 'silicone_red', hole=0.15, seg=96, ch=0.01), T(sx * 1.18, 0, zc) @ R('Y', 90 * sx))
+        for x in (1.24, 1.44):
+            clamp(0.180, (sx * x, 0, zc), (sx, 0, 0), 0.055, a=90)
+        put(cyl(0.150, 0.30, 'polish', hole=0.135, seg=96), T(sx * 1.40, 0, zc) @ R('Y', 90 * sx))
+        put([plate([lobes([(0, 0, 0.09), (0, 0.16, 0.06)]), circle(0.030, 24, 0, 0.17)], 0.05, 'alu', 0.01)], T(sx * 0.66, 0.05, 0.43) @ R('X', 90))
+    return dict(az=-27, el=20, roll=-14, floor=False)
+
+
+def p_bov():
+    """a blow-off valve: a trumpet mouth, a coloured body, a finned cap, the flange below"""
+    b = set(sc.objects)
+    lathe([(0.44, 0.0), (0.46, 0.02), (0.46, 0.10), (0.42, 0.13), (0.40, 0.20), (0.40, 0.62)], 'ano_red', 128)
+    for i in range(4):
+        cyl(0.445, 0.030, 'ano_red', z=0.24 + i * 0.075, seg=128, ch=0.008)
+    lathe([(0.40, 0.60), (0.47, 0.60), (0.48, 0.615), (0.48, 0.70), (0.46, 0.72), (0.36, 0.74), (0.33, 0.80), (0.16, 0.82), (0.15, 0.88), (0, 0.88)], 'polish', 128)
+    for i in range(6):
+        a = math.radians(60 * i)
+        bolt(0.032, (0.42 * cos(a), 0.42 * sin(a), 0.722), mat='steel')
+    fitting(0.06, (0, 0, 0.88), (0, 0, 1), 'brass', 'brass')
+    lathe([(0.36, 0.02), (0.34, -0.10), (0.33, -0.40)], 'alu_t', 128)
+    lathe([(0.30, -0.36), (0.42, -0.36), (0.45, -0.39), (0.45, -0.44), (0.42, -0.47), (0.30, -0.47)], 'steel_m', 128, closed=True)
+    # the outlet trumpet to the side
+    q = [lathe([(0.24, 0.0), (0.24, 0.42), (0.27, 0.55), (0.34, 0.66), (0.42, 0.72), (0.44, 0.71), (0.43, 0.69), (0.35, 0.62), (0.28, 0.50), (0.21, 0.40), (0.21, 0.10)], 'polish', 128, smooth=60), cyl(0.212, 0.02, 'hole', z=0.12, seg=64), cyl(0.275, 0.05, 'ano_red', z=0.36, hole=0.235, seg=96, ch=0.01)]
+    q += [cyl(0.10, 0.16, 'steel_m', z=0.12, seg=48, ch=0.03)]
+    put(q, T(0, 0, 0.0) @ R('X', 90) @ T(0, 0.02, 0.20))
+    put(sphere_blend(0.375, 'polish'), T(0, 0, 0.0))
+    return dict(az=-34, el=16)
+
+
+def sphere_blend(r, mat):
+    return lathe([(0, -r * 0.9)] + [(r * cos(a), r * 0.9 * sin(a)) for a in np.linspace(-pi / 2 + 0.1, pi / 2 - 0.1, 24)] + [(0, r * 0.9)], mat, 128, smooth=60)
+
+
+def p_wastegate():
+    """an external wastegate: two V-band necks, a finned coloured can on top, its hoses"""
+    iron = 'steel_m'
+    lathe([(0.24, -0.62), (0.24, -0.30), (0.30, -0.20), (0.36, -0.08), (0.36, 0.12), (0.30, 0.22), (0.22, 0.26), (0.22, 0.34)], 'cast_bright', 128, smooth=50)
+    vflange((0, 0, -0.66), (0, 0, 1), 0.24)
+    lathe([(0.225, -0.60), (0.205, -0.62), (0.20, -0.3)], 'inside', 96)
+    q = [lathe([(0.23, 0.10), (0.23, 0.62)], 'cast_bright', 96)]
+    put(q, R('X', 90))
+    vflange((0, -0.66, 0), (0, 1, 0), 0.23)
+    put(lathe([(0.22, 0.64), (0.195, 0.63), (0.19, 0.2), (0, 0.2)], 'inside', 96), R('X', 90))
+    put([cyl(0.17, 0.03, 'steel_m', z=0.30, seg=64, ch=0.01), cyl(0.045, 0.3, 'steel', z=0.32, seg=32)], R('X', 90))
+    # heat fins and the can
+    for i in range(3):
+        cyl(0.34, 0.028, 'alu_t', z=0.31 + i * 0.062, seg=128, ch=0.008)
+    cyl(0.24, 0.24, 'alu', z=0.28, seg=64)
+    for z, r, c in ((0.50, 0.50, 'ano_blue'), (0.72, 0.50, 'ano_blue')):
+        lathe([(0.2, z), (r - 0.02, z), (r, z + 0.02), (r, z + 0.13), (r - 0.02, z + 0.15), (0.2, z + 0.15)], c, 160)
+    cyl(0.46, 0.09, 'black_m', z=0.64, seg=128)
+    lathe([(0.44, 0.86), (0.43, 0.90), (0.36, 0.98), (0.18, 1.03), (0.17, 1.06), (0, 1.06)], 'ano_blue', 160)
+    for i in range(8):
+        a = math.radians(45 * i + 10)
+        put(box(0.02, 0.07, 0.05, 'ano_blue', 0.006), T(0, 0, 0))
+        put(sc.objects[-1], R('Z', 0) @ T(0.40 * cos(a), 0.40 * sin(a), 0.90))
+        bolt(0.034, (0.455 * cos(a), 0.455 * sin(a), 0.865), mat='steel')
+    put(plate([circle(0.09, 6)], 0.07, 'steel', 0.008), T(0, 0, 1.09))
+    for a, z in ((-50, 0.57), (-20, 0.80)):
+        d = V((cos(math.radians(a)), sin(math.radians(a)), 0))
+        fitting(0.060, tuple(d * 0.49 + V((0, 0, z))), tuple(d), 'steel_m', 'ano_red')
+        p = spline([d * 0.72 + V((0, 0, z)), d * 0.86 + V((0, 0, z - 0.02)), d * 1.00 + V((0, 0, z - 0.22)), d * 1.02 + V((0, 0, z - 0.60))], 14)
+        sweep(p, 0.050, 'silicone_red', seg=24)
+    return dict(az=-30, el=16)
+
+
+def p_pulley():
+    put(put(pulley(0.80, 9, 0.50, 'black_m', 'ano_blue'), Matrix()), R('X', 90))
+    b = set(sc.objects)
+    pulley(0.46, 9, 0.44, 'alu_t', 'ano_red')
+    put([o for o in sc.objects if o not in b], T(0.86, -0.42, -0.34) @ R('X', 90))
+    # the belt round both, open at the back
+    return dict(az=-34, el=16)
+
+
+def gauge(R0, hand, red, face_glow=(0.9, 0.95, 1.0), n=9, bezel='polish'):
+    """a round dial facing +Z: marks, a red zone, a needle; hand = its angle 0..1"""
+    b = set(sc.objects)
+    lathe([(R0 * 0.93, 0.02), (R0 * 0.96, 0.10), (R0 * 1.0, 0.12), (R0 * 1.06, 0.10), (R0 * 1.08, 0.05), (R0 * 1.08, -0.05), (R0 * 1.02, -0.08), (R0 * 1.0, -0.62), (R0 * 0.94, -0.66), (0, -0.66)], bezel, 160, smooth=40)
+    lathe([(R0 * 1.012, -0.12), (R0 * 1.020, -0.13), (R0 * 1.020, -0.62), (R0 * 0.95, -0.67)], 'black_m', 160)
+    cyl(R0 * 0.94, 0.01, 'black', z=-0.005, seg=128)
+    w = glow('dial_w', face_glow, 2.6)
+    rd = glow('dial_r', (1.0, 0.03, 0.02), 4.0)
+    a0, a1 = 225, -45
+    for i in range((n - 1) * 5 + 1):
+        t = i / ((n - 1) * 5)
+        a = a0 + (a1 - a0) * t
+        big = i % 5 == 0
+        L = R0 * (0.17 if big else 0.09)
+        put(box(L, R0 * (0.035 if big else 0.016), 0.012, rd if t >= red else w, 0.0), R('Z', a) @ T(R0 * 0.88 - L / 2, 0, 0.012))
+    # red zone band
+    m = 40
+    a2 = a0 + (a1 - a0) * red
+    pts = [(R0 * 0.915 * cos(math.radians(a2 + (a1 - a2) * i / m)), R0 * 0.915 * sin(math.radians(a2 + (a1 - a2) * i / m))) for i in range(m + 1)]
+    pts += [(R0 * 0.885 * cos(math.radians(a1 + (a2 - a1) * i / m)), R0 * 0.885 * sin(math.radians(a1 + (a2 - a1) * i / m))) for i in range(m + 1)]
+    plate([pts], 0.01, rd, 0, z=0.012)
+    h = R('Z', a0 + (a1 - a0) * hand)
+    o = loft([[(x, y * k_, z) for x, y, z in ((0, 0.040 * R0, 0.05), (0, -0.040 * R0, 0.05), (0, -0.040 * R0, 0.03), (0, 0.040 * R0, 0.03))] for k_ in (1,)] * 1 + [[(R0 * 0.80, 0.010 * R0, 0.05), (R0 * 0.80, -0.010 * R0, 0.05), (R0 * 0.80, -0.010 * R0, 0.03), (R0 * 0.80, 0.010 * R0, 0.03)]], glow('needle', (1.0, 0.10, 0.02), 5.0))
+    put(o, h)
+    lathe([(0, 0.085), (R0 * 0.10, 0.08), (R0 * 0.125, 0.06), (R0 * 0.125, 0.0)], 'black_m', 64)
+    return [o for o in sc.objects if o not in b]
+
+
+def p_boost():
+    put(gauge(0.82, 0.70, 0.80, n=7), R('X', 90))
+    return dict(az=-26, el=8, exp=0.3)
+
+
+def p_limiter():
+    put(gauge(0.86, 0.90, 0.78, n=10, bezel='black_m'), R('X', 90))
+    # a row of shift lights on top
+    for i in range(7):
+        c = [(0.05, 1.0, 0.15), (0.05, 1.0, 0.15), (1.0, 0.62, 0.02), (1.0, 0.62, 0.02), (1.0, 0.05, 0.02), (1.0, 0.05, 0.02), (0.10, 0.25, 1.0)][i]
+        a = math.radians(128 - i * 76 / 6)
+        put([cyl(0.052, 0.05, glow('sl%d' % i, c, 6), z=0.0, ch=0.018, seg=40), cyl(0.066, 0.035, 'steel_m', hole=0.053, z=0, seg=40)], T(1.03 * cos(a), -0.02, 1.03 * sin(a)) @ R('X', 90))
+    o = arc_plate(0.90, 1.14, 92, 0.20, 'black_m', 0.02)
+    put(o, T(0, 0.09, 0) @ R('X', 90) @ R('Z', 90))
+    return dict(az=-20, el=8, exp=0.3)
+
+
+def p_ecuPop():
+    ecu('ano_red', (1.0, 0.55, 0.05))
+    return dict(az=-34, el=52, exp=0.35)
+
+
+def p_ecuCrackle():
+    ecu('ano_gold', (1.0, 0.25, 0.02))
+    return dict(az=-34, el=52, exp=0.35)
+
+
+def p_ecuBurble():
+    ecu('ano_purple', (0.6, 0.2, 1.0))
+    return dict(az=-34, el=52, exp=0.35)
+
+
+def p_antilag():
+    ecu('ano_orange', (1.0, 0.15, 0.02))
+    return dict(az=-34, el=52, exp=0.35)
 
 
 #PARTS#

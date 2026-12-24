@@ -65,7 +65,7 @@ local money = UI.formatCash
 ---------------------------------------------------------------------
 -- the look (PackKit's; the sizes are the drawing's px: phones 390 high, PC 900)
 ---------------------------------------------------------------------
-local ACCENT = "blue"
+local ACCENT = "grey"
 local INK, WHITE, GREEN = Pack.INK, Pack.WHITE, Pack.MONEY
 local GREY = Color3.fromRGB(196, 201, 207)
 local DIM = Color3.fromRGB(150, 155, 162) -- what can't be had now
