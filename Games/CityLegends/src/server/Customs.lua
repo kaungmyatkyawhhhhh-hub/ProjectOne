@@ -360,18 +360,26 @@ function Customs.dress(kit: any, model: Model, at: (number, number, number) -> C
 		deco(model, Vector3.new(bw, 0.05, 0.5), at(bx, 0.2, bayZ + bd / 2), YELLOW_C, Enum.Material.SmoothPlastic)
 	end
 	-- two-post lifts in bays 1 and 3 (the tuning bay has its own)
+	-- (24 Dec: next bays share a pillar line, so a post is built once; the arms lie folded back along the bay, at hip height
+	-- they stuck into the cars)
+	local stood = {}
 	for i, bx in bays do
 		if i ~= 2 then
 			for _, sx in { -1, 1 } do
-				mk(model, Vector3.new(1.6, 15, 1.6), at(bx + sx * LH, 7.5, bayZ), Color3.fromRGB(196, 40, 40), Enum.Material.Metal, { name = "LiftPost" })
-				deco(detail, Vector3.new(2.4, 0.5, 2.4), at(bx + sx * LH, 15.25, bayZ), DARK, Enum.Material.Metal)
-				deco(detail, Vector3.new(2.6, 0.4, 2.6), at(bx + sx * LH, 0.4, bayZ), DARK, Enum.Material.Metal)
-				for _, dz in { -4, 4 } do
-					deco(detail, Vector3.new(6, 0.5, 0.8), at(bx + sx * (LH - 3), 2.4, bayZ + dz) * CFrame.Angles(0, sx * math.rad(if dz < 0 then 12 else -12), 0), DARK, Enum.Material.Metal)
+				local px = bx + sx * LH
+				local seat = math.floor(px * 2 + 0.5)
+				if not stood[seat] then
+					stood[seat] = true
+					mk(model, Vector3.new(1.6, 15, 1.6), at(px, 7.5, bayZ), Color3.fromRGB(196, 40, 40), Enum.Material.Metal, { name = "LiftPost" })
+					deco(detail, Vector3.new(2.4, 0.5, 2.4), at(px, 15.25, bayZ), DARK, Enum.Material.Metal)
+					deco(detail, Vector3.new(2.6, 0.4, 2.6), at(px, 0.4, bayZ), DARK, Enum.Material.Metal)
+				end
+				for _, dz in { -4.6, 4.6 } do
+					deco(detail, Vector3.new(0.7, 0.4, 6), at(px - sx * 0.7, 0.4, bayZ + dz), DARK, Enum.Material.Metal)
 				end
 			end
 			-- an overhead beam with the hoses
-			deco(detail, Vector3.new(2 * LH + 1.6, 1, 1), at(bx, 15.8, bayZ), Color3.fromRGB(196, 40, 40), Enum.Material.Metal)
+			deco(detail, Vector3.new(2 * LH - 2.4, 1, 1), at(bx, 15.8, bayZ), Color3.fromRGB(196, 40, 40), Enum.Material.Metal)
 		end
 	end
 	-- the TUNING bay lit like a stage: a dark ring round the plate, a light truss with spots
@@ -388,7 +396,7 @@ function Customs.dress(kit: any, model: Model, at: (number, number, number) -> C
 	for _, c in { { -9, -9 }, { 9, -9 }, { -9, 9 }, { 9, 9 }, { 0, -12 }, { 0, 12 } } do
 		local pos = at(tb + c[1], trussY - 1.2, bayZ + c[2]).Position
 		local lamp = deco(detail, Vector3.new(1.2, 1.2, 1.8), CFrame.lookAt(pos, at(tb, 2, bayZ).Position), Color3.fromRGB(22, 22, 24), Enum.Material.Metal)
-		kit.addLight("SpotLight", lamp, Color3.fromRGB(255, 246, 232), 34, 1.6, Enum.NormalId.Front, 36)
+		kit.addLight("SpotLight", lamp, Color3.fromRGB(255, 246, 232), 34, 0.5, Enum.NormalId.Front, 36) -- (24 Dec: at 1.6 a white car glowed)
 	end
 	-- a paint booth at the back of bay 3: white walls, glass front, soft light panels
 	local pb = bays[3]
@@ -535,24 +543,19 @@ function Customs.block(kit: any, parent: Instance, bi: number, bj: number, _cx: 
 	for _, bx in bays do
 		for _, dz in { -14, 6 } do
 			local bar = deco(model, Vector3.new(DOOR_W - 6, 0.4, 1.4), at(bx, H - 1.2, bayZ + dz), Color3.fromRGB(250, 246, 236), Enum.Material.SmoothPlastic)
-			kit.addLight("SurfaceLight", bar, WARM, 26, 1.4, Enum.NormalId.Bottom, 120)
+			kit.addLight("SurfaceLight", bar, WARM, 26, 0.75, Enum.NormalId.Bottom, 120)
 		end
 	end
 
 	-- the tuning bay: a two-post lift either side and a turntable plate the car stops on
 	local tb = bays[2]
-	for _, sx in { -1, 1 } do
-		mk(model, Vector3.new(1.6, 15, 1.6), at(tb + sx * liftHalf, 7.5, bayZ), STEEL, Enum.Material.Metal, { name = "LiftPost" })
-		deco(detail, Vector3.new(2.2, 0.5, 2.2), at(tb + sx * liftHalf, 15.25, bayZ), DARK, Enum.Material.Metal)
-		deco(detail, Vector3.new(6, 0.5, 0.8), at(tb + sx * (liftHalf - 3), 2.4, bayZ - 4), DARK, Enum.Material.Metal)
-		deco(detail, Vector3.new(6, 0.5, 0.8), at(tb + sx * (liftHalf - 3), 2.4, bayZ + 4), DARK, Enum.Material.Metal)
-	end
-	-- a camera rig and soft boxes for the "photo" look of the tuning screen
-	for _, a in { -0.8, 0.8 } do
-		local p = at(tb + math.sin(a) * 17, 0, bayZ + math.cos(a) * 14)
-		deco(detail, Vector3.new(0.3, 9, 0.3), p * CFrame.new(0, 4.5, 0), DARK, Enum.Material.Metal)
-		local box = deco(detail, Vector3.new(4, 3, 0.6), CFrame.lookAt((p * CFrame.new(0, 9.5, 0)).Position, (at(tb, 3, bayZ)).Position), Color3.fromRGB(248, 246, 240), Enum.Material.SmoothPlastic)
-		kit.addLight("SurfaceLight", box, Color3.fromRGB(255, 248, 238), 20, 1.2, Enum.NormalId.Front, 80)
+	-- (24 Dec: in the four-bay shop the neighbours' posts stand on the same spots, so none here; the arms at hip height that
+	-- stuck into the car and the two white boxes on poles are gone)
+	if not compact then
+		for _, sx in { -1, 1 } do
+			mk(model, Vector3.new(1.6, 15, 1.6), at(tb + sx * liftHalf, 7.5, bayZ), STEEL, Enum.Material.Metal, { name = "LiftPost" })
+			deco(detail, Vector3.new(2.2, 0.5, 2.2), at(tb + sx * liftHalf, 15.25, bayZ), DARK, Enum.Material.Metal)
+		end
 	end
 
 	-- tool walls: pegboard panels with tool shapes, rolling tool chests, a workbench

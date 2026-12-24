@@ -484,6 +484,21 @@ local function open()
 	-- hold the car and turn the camera round it
 	local conns: { RBXScriptConnection } = {}
 	local finish: () -> ()
+	-- (24 Dec) the lift's posts stood between the camera and the car: what stands round the bay is hidden while this is open
+	local hidden: { BasePart } = {}
+	local bay = bayCF()
+	if bay then
+		local op = OverlapParams.new()
+		op.FilterType = Enum.RaycastFilterType.Exclude
+		op.FilterDescendantsInstances = { car }
+		for _, p in workspace:GetPartBoundsInBox(bay * CFrame.new(0, 8.4, 0), Vector3.new(34, 16, 34), op) do
+			local s = p.Size
+			if p.Transparency < 1 and math.max(s.X, s.Y, s.Z) < 32 and p:FindFirstAncestor("LegendsCustoms") and p.Position.Y - s.Y / 2 > bay.Position.Y - 2 and s.Y > 0.3 then
+				p.LocalTransparencyModifier = 1
+				table.insert(hidden, p)
+			end
+		end
+	end
 	Driving.inputEnabled = false
 	Driving.cameraHold = true
 	UI.modalOpen = true -- (2026-11-06: Y and F got you out of the car behind this screen)
@@ -942,6 +957,9 @@ local function open()
 		upConn:Disconnect()
 		for _, c in conns do
 			c:Disconnect()
+		end
+		for _, p in hidden do
+			p.LocalTransparencyModifier = 0
 		end
 		preview[car] = nil
 		refresh(car)
