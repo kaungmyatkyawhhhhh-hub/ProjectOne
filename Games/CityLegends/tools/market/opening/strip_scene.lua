@@ -85,6 +85,7 @@ return function(R, page, PHONE)
 		local win = K.window({ name = "Shot", title = "IMPORT CRATES", accent = "orange", icon = "crate", foot = { "a", "b" } })
 		win.newBody()
 		R.run(0.6)
+		if R.onOpen then R.onOpen(win) end
 		log, t0 = {}, R.now
 		local crate = "Premium"
 		if rarity == "Common" or rarity == "Uncommon" then crate = "Basic" end

@@ -200,12 +200,12 @@ HorizontalAlignment Padding SortOrder Wraps CellSize CellPadding FillDirectionMa
 DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea IgnoreGuiInset Offset Value CanvasSize ScrollBarThickness ScrollBarImageColor3
 ScrollBarImageTransparency AutomaticCanvasSize ScrollingDirection ScrollingEnabled CanvasPosition Modal PlaceholderText ClearTextOnFocus GroupTransparency GroupColor3
 NextSelectionUp NextSelectionDown NextSelectionLeft NextSelectionRight SelectionImageObject SelectionOrder SelectionGroup Selected HorizontalFlex VerticalFlex ItemLineAlignment TopImage
-BottomImage MidImage Material Anchored ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor CanCollide CanQuery CanTouch CastShadow MaterialVariant Range Angle Shadows Face SizingMode PixelsPerStud CelestialBodiesShown StarCount SkyboxUp SkyboxDn SkyboxLf SkyboxRt SkyboxFt SkyboxBk Density Haze Glare]]):gmatch("%S+") do PROPS[k] = true end
+BottomImage MidImage Material Anchored ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor CanCollide CanQuery CanTouch CastShadow MaterialVariant Range Angle Shadows Face SizingMode PixelsPerStud CelestialBodiesShown StarCount SkyboxUp SkyboxDn SkyboxLf SkyboxRt SkyboxFt SkyboxBk Density Haze Glare FocusDistance InFocusRadius NearIntensity FarIntensity]]):gmatch("%S+") do PROPS[k] = true end
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, TextBox = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1, ViewportFrame = 1, CanvasGroup = 1, VideoFrame = 1 }
 local BUTTON = { TextButton = 1, ImageButton = 1 }
 local function isA(c, want)
 	if want == "Light" then return c == "SpotLight" or c == "PointLight" or c == "SurfaceLight" end
-	return c == want or want == "Instance" or (want == "GuiObject" or want == "GuiBase2d") and GUI[c] ~= nil or want == "GuiButton" and BUTTON[c] ~= nil or want == "LayerCollector" and c == "ScreenGui" or want == "UIComponent" and c:sub(1, 2) == "UI"
+	return c == want or want == "Instance" or (want == "GuiObject" or want == "GuiBase2d") and GUI[c] ~= nil or want == "GuiButton" and BUTTON[c] ~= nil or want == "LayerCollector" and (c == "ScreenGui" or c == "SurfaceGui") or want == "UIComponent" and c:sub(1, 2) == "UI"
 end
 local EVENTS = { PromptTriggered = true, PromptShown = true, PromptHidden = true,}
 for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled TouchPinch"):gmatch("%S+") do EVENTS[k] = true end
@@ -273,7 +273,7 @@ function M:FindFirstAncestorWhichIsA(n) local a = self.p.Parent while a do if is
 function M:WaitForChild(n, t) local c = self:FindFirstChild(n) if c then return c end if t then return nil end error("no child " .. n .. " in " .. self.p.Name, 2) end
 function M:GetChildren() return { table.unpack(self.p._kids) } end
 function M:GetDescendants() local o = {} local function w(x) for _, c in ipairs(x.p._kids) do o[#o + 1] = c w(c) end end w(self) return o end
-function M:IsDescendantOf(a) local x = self.p.Parent while x do if x == a then return true end x = x.p.Parent end return false end
+function M:IsDescendantOf(a) if a == game then return not self.p._dead and self.p.Parent ~= nil end local x = self.p.Parent while x do if x == a then return true end x = x.p.Parent end return false end
 function M:IsA(c) return isA(self.p.ClassName, c) end
 function M:GetAttribute(k) return self.p._attr[k] end
 function M:SetAttribute(k, v) self.p._attr[k] = v if self.p._asig[k] then self.p._asig[k]:Fire() end end
@@ -323,7 +323,7 @@ R.services = {
 	ReplicatedStorage = setmetatable({ WaitForChild = function(_, n) if n == "Remotes" then return R.remotes end if n == "Shared" then return shared end return repl:FindFirstChild(n) end, FindFirstChild = function(_, n) if n == "Remotes" then return R.remotes end return repl:FindFirstChild(n) end }, {}),
 	RunService = { IsStudio = function() return false end, IsClient = function() return true end, IsServer = function() return false end, RenderStepped = rendered, Heartbeat = beat, Stepped = beat, PreRender = rendered, BindToRenderStep = function(_, n, _, f) assert(not R.bound[n], "bound twice: " .. n) R.bound[n] = f end, UnbindFromRenderStep = function(_, n) if not R.bound[n] then error("not bound: " .. n) end R.bound[n] = nil end },
 	GuiService = loose({ TopbarInset = Rect.new(108, 0, 812, 58), GetGuiInset = function() return Vector2.new(0, R.inset), Vector2.new(0, 0) end, ReducedMotionEnabled = false, SelectedObject = false }),
-	UserInputService = loose({ TouchEnabled = true, KeyboardEnabled = false, GamepadEnabled = false, MouseEnabled = false, InputBegan = signal(), InputEnded = signal(), InputChanged = signal(), IsKeyDown = function() return false end, GetLastInputType = function() return R.lastInput or Enum.UserInputType.Touch end, GetFocusedTextBox = function() return nil end }),
+	UserInputService = loose({ GetMouseLocation = function() return Vector2.new(400, 300) end, TouchEnabled = true, KeyboardEnabled = false, GamepadEnabled = false, MouseEnabled = false, InputBegan = signal(), InputEnded = signal(), InputChanged = signal(), IsKeyDown = function() return false end, GetLastInputType = function() return R.lastInput or Enum.UserInputType.Touch end, GetFocusedTextBox = function() return nil end }),
 	TweenService = { Create = function(_, o, info, props) return { Completed = signal(), Cancel = function() end, Pause = function() end, Play = function(self)
 		if info.RepeatCount ~= 0 then return end
 		assert(not o.p._dead, "tween on a destroyed " .. o.p.ClassName)

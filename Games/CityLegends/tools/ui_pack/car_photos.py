@@ -1,0 +1,397 @@
+"""car_photos.py: the studio photo of every car as two layers the game can tint (24 Dec 2026).
+  <id>_p.png  the body paint alone, light grey: ImageColor3 = the car's colour
+  <id>_d.png  everything else on top: trim, glass, wheels, lamps, the paint's reflections and shade, the ground shadow
+  d over p * colour = the photo.
+How: the same studio as studio_car.py (its lights, camera and paint), each car taken twice, in white and in black paint. A paint's
+colour only scales the light it sends back, so photo(colour) = black + colour * (white - black): d carries `black`, p `white - black`.
+
+  python tools/ui_pack/car_photos.py render <id ...|all> [quick]   the photos (Blender, one process a call) -> OUT/raw/<id>_{w,b,m}.png
+  python tools/ui_pack/car_photos.py layers <id ...|all>           -> imports/ui_pack/carphotos/<id>_{p,d}.png + sizes.json
+  python tools/ui_pack/car_photos.py direct <id> r,g,b             one photo in that colour (to compare)
+  python tools/ui_pack/car_photos.py prove <id ...>                layers next to direct photos, 3 colours -> OUT/prove.png
+  python tools/ui_pack/car_photos.py sheet                         contact sheets on the dark card -> OUT/sheet_<n>.png
+Raw downloads (imports/importing cars) go through tools/paint_glb.py first: `glb` writes them to OUT/glb."""
+import json, math, os, re, subprocess, sys
+
+HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+OUT = os.environ.get('CARPHOTOS', 'C:/Users/kaung/AppData/Local/Temp/claude/s/577480529949/scratchpad/carphotos')
+DEST = HERE + '/imports/ui_pack/carphotos'
+BLENDER = 'C:/Program Files/Blender Foundation/Blender 3.6/blender.exe'
+RAW, GLB = OUT + '/raw', OUT + '/glb'
+NEW = HERE + '/imports/new_cars/'
+
+# where each model on sale comes from. The cars_NN.fbx packs hold the OLD models of 14 of these cars (the game got new ones from the
+# raw downloads, 8 Nov to 7 Dec), so those come from the raw file; the first Bugatti packs are only in git (commit 5a8870f52)
+PACKS = {
+    NEW + 'lambo_aventador_revuelto.fbx': 'lambrini_lp700 lambrini_lp750 lambrini_revuelto',
+    NEW + 'lambo_gallardo.fbx': 'lambrini_lp560 lambrini_lp570',
+    NEW + 'lambo_huracan.fbx': 'lambrini_huracan lambrini_performante lambrini_sto lambrini_sterrato',
+    NEW + 'new_ferrari.fbx': 'ferrara_california ferrara_458speciale ferrara_458spider',
+    NEW + 'new_murcielago_urus.fbx': 'lambrini_lp640 lambrini_lp670 lambrini_urusp',
+    NEW + 'nisun_r34.fbx': 'nisun_r34',
+    NEW + 'bugatti_cluster_fix.fbx': 'bugotti_chiron_pursport bugotti_chiron_supersport bugotti_veyron_sport bugotti_veyron_top',
+    OUT + '/bugatti_chirons.fbx': 'bugotti_chiron',
+    OUT + '/bugatti_veyrons.fbx': 'bugotti_veyron',
+}
+RAWS = ('astin_dbx audy_r8 audy_r8_4s audy_r8_lw bentlee_bentayga bentlee_contgt bentz_gls bentz_s680 bentz_sl65bs bentz_sls bnw_330i_g20 '
+        'bnw_m3_e92 bnw_m4_f82 bnw_m5_e60 bnw_m5_f90 dearb_focus_rs ferrara_599 lambrini_countach lambrini_svj lambrini_svj63 lexis_lfa '
+        'lexis_lfa_circuit mclaran_12c nisun_350z nisun_gtr pleiad_gc8 pleiad_gdb pleiad_zc6 porsha_gt3 ronin_cp9a ronin_cp9a_champ '
+        'ronin_ct9a ronin_cz4a toyoka_ae86 toyoka_chaser toyoka_supra_mk4').split()
+SRC = {i: (f, i) for f, ids in PACKS.items() for i in ids.split()}
+SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
+
+# per car: paint = its paint material (regex, when it is not called paint), hide = parts to leave out, front = '+y' ... where the nose
+# points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length)
+CARS = {}
+THETA = 38.0  # the camera stands this far round from the nose, on the car's right side (nose to the right of the photo, as starter.png)
+
+
+def spec(i):
+    return CARS.get(i, {})
+
+
+# ---------------------------------------------------------------- Blender
+def in_blender(jobs, quick, colour):
+    import bpy
+    from mathutils import Vector, Matrix
+    PAINT = r'paint|coloured_p'
+
+    def shot(cid, src, root):
+        k = spec(cid)
+        sc = bpy.context.scene
+
+        def under(o):
+            while o:
+                if o.name.split('.')[0] == root:
+                    return True
+                o = o.parent
+            return False
+        cars = [o for o in bpy.data.objects if o.type == 'MESH' and not o.name.startswith('STU') and (not root or under(o))]
+        for o in bpy.data.objects:
+            if o.type == 'MESH':
+                o.hide_render = o not in cars
+        hide = re.compile(k.get('hide', '(?!)') + r'|badge|lampfx|mark_|logo|decalbrand', re.I)
+        keep = re.compile(k.get('keep', '(?!)'), re.I)
+        ms = []
+        for o in cars:
+            mats = [s.material.name for s in o.material_slots if s.material]
+            if not keep.search(o.name) and (hide.search(o.name) or (mats and all(hide.search(m) and not keep.search(m) for m in mats))):
+                o.hide_render = True
+                print('HID', cid, o.name, mats)
+            else:
+                ms.append(o)
+
+        def box(obs):
+            p = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
+            return Vector([min(q[i] for q in p) for i in range(3)]), Vector([max(q[i] for q in p) for i in range(3)])
+        lo, hi = box(ms)
+        # nose to -Y, 4.4 m long, standing on z = 0 round the origin
+        f = k.get('front')
+        if not f:
+            red = [o for o in ms for s in o.material_slots[:1] if s.material and re.search(r'red_?glass|glass_?red|lens_red|taillamp|glassnormal_red|lightglass_red|glass_red', s.material.name, re.I)]
+            f = '-y'
+            if red and not root:
+                a, b = box(red)
+                f = '-y' if (a.y + b.y) > (lo.y + hi.y) else '+y'
+                print('FRONT', cid, f, [o.name for o in red][:3])
+            else:
+                print('FRONT', cid, f, 'assumed')
+        turn = {'-y': 0, '+y': math.pi, '+x': -math.pi / 2, '-x': math.pi / 2}[f]
+        F = 4.4 / max(hi.x - lo.x, hi.y - lo.y)
+        c = (lo + hi) / 2
+        M = Matrix.Rotation(turn, 4, 'Z') @ Matrix.Scale(F, 4) @ Matrix.Translation(-Vector((c.x, c.y, lo.z)))
+        old = {}
+        tops = {o for o in cars}
+        for o in list(tops):
+            while o.parent:
+                o = o.parent
+            old[o] = o.matrix_world.copy()
+        for o, m in old.items():
+            o.matrix_world = M @ m
+        bpy.context.view_layer.update()
+        lo, hi = box(ms)
+        print('BOX', cid, [round(v, 2) for v in hi - lo], len(ms))
+        paints = looks(cid, k, ms)
+        studio(k, lo, hi)
+        r = sc.render
+        what = [('w', (1, 1, 1)), ('b', (0, 0, 0))] if not colour else [('c' + '_'.join(map(str, colour)), [((v / 255 + 0.055) / 1.055) ** 2.4 if v > 10 else v / 3294.6 for v in colour])]
+        for tag, rgb in what:
+            for b in paints:
+                b.inputs['Base Color'].default_value = (*rgb, 1)
+            r.filepath = RAW + '/%s_%s.png' % (cid, tag)
+            node = sc.node_tree.nodes['MASK']
+            node.mute = tag != 'w'
+            node.file_slots[0].path = cid + '_m#'
+            bpy.ops.render.render(write_still=True)
+        for o, m in old.items():
+            o.matrix_world = m
+        bpy.context.view_layer.update()
+        if not colour:
+            p = RAW + '/%s_m1.png' % cid
+            if os.path.exists(p):
+                os.replace(p, RAW + '/%s_m.png' % cid)
+        print('SHOT', cid, flush=True)
+
+    def looks(cid, k, ms):
+        """the paint, the glass and the lamps' lenses the way the studio wants them; gives back the paint's shaders"""
+        out = []
+        isp = re.compile(k.get('paint', PAINT), re.I)
+        notp = re.compile(k.get('nopaint', r'interior|_fill$|trim|decals'), re.I)
+        done = set()
+        for m in [s.material for o in ms for s in o.material_slots if s.material]:
+            if m.name in done or not m.node_tree:
+                continue
+            done.add(m.name)
+            n, t = m.name, m.node_tree
+            for b in [b for b in t.nodes if b.type == 'BSDF_PRINCIPLED']:
+                i = b.inputs
+
+                def put(key, v):
+                    for l in list(i[key].links):
+                        t.links.remove(l)
+                    i[key].default_value = v
+                own = [v for q, v in k.get('mat', {}).items() if re.search(q, n, re.I)]
+                kind = ''
+                if isp.search(n) and not notp.search(n):
+                    kind = 'PAINT'
+                    put('Base Color', (1, 1, 1, 1)); put('Metallic', 0.55); put('Roughness', 0.36); put('Clearcoat', 1.0); put('Clearcoat Roughness', 0.02); put('Alpha', 1.0)
+                    put('Emission', (0, 0, 0, 1)); put('Specular', 0.5)
+                    out.append(b)
+                    if not any(q.type == 'OUTPUT_AOV' for q in t.nodes):
+                        a = t.nodes.new('ShaderNodeOutputAOV'); a.name = 'paint'; a.inputs['Value'].default_value = 1
+                elif re.search(r'glass_?surr|surround|glassedge|glass_edge', n, re.I):
+                    kind = 'EDGE'
+                    put('Base Color', (0.006, 0.006, 0.007, 1)); put('Roughness', 0.12); put('Alpha', 1.0)
+                elif re.search(r'red|orange|amber|tail', n, re.I) and re.search(r'glass|lens|lamp', n, re.I):
+                    kind = 'LENS'
+                    put('Alpha', 0.62 if re.search('red|tail', n, re.I) else 0.5); put('Roughness', 0.05); put('Specular', 0.7)
+                elif (re.search(r'light|lamp|lens|clear', n, re.I) and re.search(r'glass|lens', n, re.I)):
+                    kind = 'CLEAR'
+                    put('Base Color', (0.05, 0.05, 0.05, 1)); put('Alpha', 0.1); put('Roughness', 0.02); put('Metallic', 0.0); put('Specular', 0.6)
+                elif re.search(r'glass|window|windiws|whindow|seethrough|windshield', n, re.I):
+                    kind = 'GLASS'
+                    put('Base Color', (0.012, 0.014, 0.016, 1)); put('Roughness', 0.02); put('Alpha', 0.72); put('Metallic', 0.0); put('Specular', 0.9)
+                for v in own:
+                    kind += ' OWN'
+                    for key, val in v.items():
+                        put(key, tuple(val) + (1,) if isinstance(val, (tuple, list)) else val)
+                print('MAT', cid, n, kind)
+        return out
+
+    def studio(k, lo, hi):
+        """studio_car.py's lights, camera and floor (made once a car: they follow its size)"""
+        sc = bpy.context.scene
+        for o in [o for o in bpy.data.objects if o.name.startswith('STU')]:
+            bpy.data.objects.remove(o)
+        c = (lo + hi) / 2
+        a = math.radians(180 + THETA)
+        d = Vector((math.sin(a), math.cos(a), 0)); s = Vector((d.y, -d.x, 0)); Z = Vector((0, 0, 1))
+        ground = lo.z + k.get('up', 0)
+        me = bpy.data.meshes.new('STUfloor'); me.from_pydata([(-30, -30, ground), (30, -30, ground), (30, 30, ground), (-30, 30, ground)], [], [(0, 1, 2, 3)])
+        floor = bpy.data.objects.new('STUfloor', me); sc.collection.objects.link(floor); floor.is_shadow_catcher = True
+
+        def lamp(v, wide, tall, watts, col=(1, 1, 1)):
+            l = bpy.data.lights.new('STU', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y, l.energy, l.color = wide, tall, watts, col
+            o = bpy.data.objects.new('STU', l); sc.collection.objects.link(o)
+            o.location = c + v
+            o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
+            return o
+        lamp(Z * 3.4 - d * 0.7, 1.5, 7.5, 520).rotation_euler = (0, 0, 0)
+        lamp(s * 5.5 + d * 2.2 + Z * 1.5, 0.55, 5, 150)
+        lamp(-s * 5.5 + d * 2.6 + Z * 1.2, 0.45, 4.5, 80)
+        lamp(-d * 5 + s * 3.4 + Z * 2.4, 1.2, 4, 420, (1, 0.86, 0.68))
+        lamp(-d * 5 - s * 3.4 + Z * 2.4, 1.2, 4, 420, (0.72, 0.86, 1))
+        lamp(d * 7 + Z * 0.5, 5, 0.5, 40)
+        cd = bpy.data.cameras.new('STU'); cd.lens = 50
+        cam = bpy.data.objects.new('STU', cd); sc.collection.objects.link(cam); sc.camera = cam
+        cam.location = Vector((c.x, c.y, ground)) + d * 7.6 + Z * 0.95
+        cam.rotation_euler = (Vector((c.x, c.y, ground + 0.62)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+
+    def setup():
+        sc = bpy.context.scene
+        w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+        bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (0.42, 0.46, 0.52, 1); bg.inputs[1].default_value = 0.06
+        r = sc.render
+        r.engine = 'CYCLES'; r.film_transparent = True; r.use_persistent_data = True
+        r.resolution_x, r.resolution_y = (700, 400) if quick else (1400, 800)
+        r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
+        p = bpy.context.preferences.addons['cycles'].preferences
+        for kind in ('OPTIX', 'CUDA'):
+            try:
+                p.compute_device_type = kind; p.get_devices()
+                for dev in p.devices:
+                    dev.use = dev.type == kind
+                sc.cycles.device = 'GPU'
+                break
+            except Exception as e:
+                print(e)
+        cy = sc.cycles
+        cy.samples = 24 if quick else 128; cy.use_denoising = True; cy.max_bounces = 8; cy.transparent_max_bounces = 24
+        sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'High Contrast'
+        a = sc.view_layers[0].aovs.add(); a.name = 'paint'; a.type = 'VALUE'
+        sc.use_nodes = True
+        t = sc.node_tree
+        rl = next(n for n in t.nodes if n.type == 'R_LAYERS')
+        o = t.nodes.new('CompositorNodeOutputFile'); o.name = 'MASK'; o.base_path = RAW
+        o.format.file_format = 'PNG'; o.format.color_mode = 'BW'; o.format.color_depth = '8'
+        o.format.color_management = 'OVERRIDE'; o.format.view_settings.view_transform = 'Raw'
+        t.links.new(rl.outputs['paint'], o.inputs[0])
+
+    for f in dict.fromkeys(j[1] for j in jobs):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        (bpy.ops.import_scene.fbx if f.lower().endswith('.fbx') else bpy.ops.import_scene.gltf)(filepath=f)
+        bpy.context.view_layer.update()
+        setup()
+        for cid, src, root in jobs:
+            if src == f:
+                try:
+                    shot(cid, src, root)
+                except Exception:
+                    import traceback
+                    traceback.print_exc()
+                    print('FAILED', cid, flush=True)
+
+
+# ---------------------------------------------------------------- the layers
+def layers(i):
+    import cv2
+    import numpy as np
+    from PIL import Image
+    k = spec(i)
+
+    def load(t):
+        a = np.array(Image.open(RAW + '/%s_%s.png' % (i, t)).convert('RGBA')).astype(np.float32) / 255
+        return a
+    W, B = load('w'), load('b')
+    M = np.array(Image.open(RAW + '/%s_m.png' % i).convert('L')).astype(np.float32) / 255
+    for b in k.get('inpaint', []):  # a mark in the photo (x0, y0, x1, y1): painted out in both photos and in the mask
+        x0, y0, x1, y1 = b
+        m = np.zeros(M.shape, np.uint8); m[y0:y1, x0:x1] = 255
+        for a in (W, B):
+            a[..., :3] = cv2.inpaint((a[..., :3] * 255).round().astype(np.uint8), m, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        M[:] = cv2.inpaint((M * 255).astype(np.uint8), m, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    A = np.minimum(W[..., 3], B[..., 3])
+    H, L = A.shape
+    # the car's edge and the shadow round it (as finish_car.py)
+    lum = np.maximum(W[..., :3].max(2), B[..., :3].max(2))
+    car = ((A > 0.78) & (lum > 0.055)).astype(np.uint8)
+    car = cv2.morphologyEx(car, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(car)
+    big = 1 + int(np.argmax(st[1:, 4]))
+    for j in range(1, n):
+        if j != big and st[j, 4] < 60:
+            car[lab == j] = 0
+    ys, xs = np.nonzero(car)
+    x0, x1, y0, y1 = max(0, xs.min() - 3), min(L, xs.max() + 4), max(0, ys.min() - 3), min(H, ys.max() + 18)
+    shadow = (lum <= 0.024) & (A < 0.98)
+    X = (np.arange(L) - x0) / (x1 - x0)
+    side = np.clip(np.minimum(X, 1 - X) / 0.12, 0, 1)
+    Y = np.clip((y1 - np.arange(H)) / 20.0, 0, 1)
+    fade = np.where(shadow, side[None, :] * Y[:, None], 1.0).astype(np.float32)
+    A = A * fade
+    # premultiplied: everything after this is a straight sum, so it holds for any colour
+    w, b = W[..., :3] * A[..., None], B[..., :3] * A[..., None]
+    ms = np.clip(cv2.dilate(M, np.ones((3, 3), np.uint8)) * 4, 0, 1)
+    dif = np.clip(w - b, 0, None)
+    G = dif.mean(2) * ms
+    b = b + dif * (1 - ms)[..., None] * 0.5
+    crop = lambda a: a[y0:y1, x0:x1]
+    A, b, G, ms = crop(A), crop(b), crop(G), crop(ms)
+    s = min(512 / A.shape[1], 256 / A.shape[0], 1)
+    size = (round(A.shape[1] * s), round(A.shape[0] * s))
+    fit = lambda a: np.dstack([np.array(Image.fromarray(np.ascontiguousarray(a[..., c]), 'F').resize(size, Image.LANCZOS)) for c in range(a.shape[2])])
+    A, b, G, ms = fit(A[..., None])[..., 0], fit(b), fit(G[..., None])[..., 0], fit(ms[..., None])[..., 0]
+    A = np.clip(A, 0, 1)
+    # a little more punch and crispness, the same on both layers
+    soft = lambda a: cv2.GaussianBlur(a, (0, 0), 0.8)
+    solid = cv2.erode((A > 0.97).astype(np.float32), np.ones((3, 3), np.uint8))
+    b = b + 0.45 * (b - soft(b)) * solid[..., None]
+    G = G + 0.45 * (G - soft(G)) * solid
+    g = b.mean(2, keepdims=True); b = g + (b - g) * 1.10
+    b = np.clip(b, 0, A[..., None]); G = np.clip(G, 0, A - b.max(2))
+    G[G < 0.006] = 0
+    # split: b = d.a * d ; G = (1 - d.a) * p.a * p ; the two alphas together give A
+    room = np.maximum(A - b.max(2), 1e-4)
+    p0 = np.clip(G / room, 0, 1)
+    full = cv2.erode((ms > 0.97).astype(np.uint8), np.ones((3, 3), np.uint8)) * (G > 0.02)  # wholly paint: its own shade; the rest carries on from it
+    p = cv2.inpaint(((0.5 + 0.5 * p0) * 255).round().astype(np.uint8), 1 - full.astype(np.uint8), 3, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    p = np.maximum(p, np.maximum(p0, 0.5))
+    da = np.clip(A - G / p, 0, 1)
+    pa = np.where(G > 0, (A - da) / np.maximum(1 - da, 1e-4), 0)
+    d = np.where(da[..., None] > 1e-3, b / np.maximum(da, 1e-3)[..., None], 0)
+    # the paint runs 2 px on under the solid parts, so the join never shows the card when the game scales the pictures
+    on = (pa > 0.5).astype(np.uint8)
+    near = cv2.dilate(on, np.ones((5, 5), np.uint8)) > 0
+    pa = np.where((G <= 0) & near & (da > 0.985), 1.0, pa)
+    os.makedirs(DEST, exist_ok=True)
+    im = lambda rgb, a: Image.fromarray((np.clip(np.dstack([rgb, a]), 0, 1) * 255).round().astype(np.uint8), 'RGBA')
+    im(np.repeat(p[..., None], 3, 2), pa).save(DEST + '/%s_p.png' % i, optimize=True)
+    im(d, da).save(DEST + '/%s_d.png' % i, optimize=True)
+    return size
+
+
+def put_together(i, rgb, bg=(44, 47, 53)):
+    """what the game shows: d over p * colour over the card"""
+    import numpy as np
+    from PIL import Image
+    p = np.array(Image.open(DEST + '/%s_p.png' % i)).astype(np.float32) / 255
+    d = np.array(Image.open(DEST + '/%s_d.png' % i)).astype(np.float32) / 255
+    o = np.ones((*p.shape[:2], 3), np.float32) * np.array(bg) / 255
+    o = o * (1 - p[..., 3:]) + p[..., :3] * np.array(rgb) / 255 * p[..., 3:]
+    o = o * (1 - d[..., 3:]) + d[..., :3] * d[..., 3:]
+    return Image.fromarray((o * 255).round().astype(np.uint8))
+
+
+def colours():
+    t = open(HERE + '/src/shared/Cars.lua', encoding='utf-8').read()
+    c = {m[0]: tuple(int(v) for v in m[1].split(',')) for m in re.findall(r'\{ Id = "(\w+)".*?[ ,]Color = Color3\.fromRGB\(([^)]+)\)', t)}
+    for a, b in (('bugotti_veyron_sport', 'bugotti_veyron'), ('bugotti_veyron_top', 'bugotti_veyron')):
+        c[a] = c[b]
+    return c
+
+
+def main():
+    cmd, a = sys.argv[1], sys.argv[2:]
+    quick = 'quick' in a
+    ids = [i for i in a if i in SRC] or (list(SRC) if 'all' in a else [])
+    os.makedirs(RAW, exist_ok=True)
+    if cmd == 'glb':
+        os.makedirs(GLB, exist_ok=True)
+        for i in RAWS:
+            j = HERE + '/tools/logo_paint/%s.json' % i
+            if os.path.exists(j):
+                subprocess.run([sys.executable, HERE + '/tools/paint_glb.py', HERE + '/' + json.load(open(j, encoding='utf-8'))['src'], GLB + '/%s.glb' % i, j])
+    elif cmd in ('render', 'direct'):
+        ids = [i for i in SRC if i in ids]  # (the cars of one pack come together: it is loaded once)
+        subprocess.run([BLENDER, '-b', '--factory-startup', '--python', os.path.abspath(__file__), '--', json.dumps({'ids': ids, 'quick': quick, 'colour': [int(v) for v in a[1].split(',')] if cmd == 'direct' else None})])
+    elif cmd == 'layers':
+        f = DEST + '/sizes.json'
+        z = json.load(open(f)) if os.path.exists(f) else {}
+        for i in ids:
+            z[i] = list(layers(i))
+            print(i, z[i])
+        z = {i: z[i] for i in sorted(z)}
+        json.dump(z, open(f, 'w'), indent=1)
+    elif cmd == 'sheet':
+        from PIL import Image, ImageDraw
+        c, done = colours(), [i for i in SRC if os.path.exists(DEST + '/%s_d.png' % i)]
+        ids = ids or sorted(done)
+        w, h = 540, 300
+        for n in range(0, len(ids), 12):
+            S = Image.new('RGB', (w * 3, h * 4), (44, 47, 53))
+            for j, i in enumerate(ids[n:n + 12]):
+                im = put_together(i, c[i])
+                x, y = j % 3 * w, j // 3 * h
+                S.paste(im, (x + (w - im.width) // 2, y + 24 + (h - 24 - im.height) // 2))
+                ImageDraw.Draw(S).text((x + 8, y + 6), i, fill=(170, 175, 185))
+            S.save(OUT + '/sheet_%d.png' % (n // 12 + 1))
+            print(OUT + '/sheet_%d.png' % (n // 12 + 1))
+
+
+if __name__ == '__main__':
+    try:
+        import bpy  # noqa: F401
+        J = json.loads(sys.argv[sys.argv.index('--') + 1])
+        in_blender([(i, *SRC[i]) for i in J['ids']], J['quick'], J['colour'])
+    except ImportError:
+        main()

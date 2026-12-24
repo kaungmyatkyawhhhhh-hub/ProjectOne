@@ -10,9 +10,10 @@ return function(R, T)
 	local function stage() return workspace:FindFirstChild("CrateStage") end
 	local function glass() return R.gui:FindFirstChild("CrateLight") end
 	-- the picture that stands there (what was destroyed is gone from it)
-	local function picture() return R.json(T.layer()) .. R.json(glass()) .. R.json(stage()) .. R.json(cam) end
-	-- the world outside, in words
+	-- (of the camera only where it is: the windows' glass hangs on it and sways)
 	local function cf(c) local o = {} for i = 1, 12 do o[i] = ("%.6g"):format(c[i]) end return table.concat(o, ",") end
+	local function picture() return R.json(T.layer()) .. R.json(glass()) .. R.json(stage()) .. cf(cam.CFrame) .. cam.FieldOfView end
+	-- the world outside, in words
 	local function world()
 		local o = { "camera " .. cf(cam.CFrame) .. " " .. cf(cam.Focus) .. " " .. cam.CameraType.Name .. " " .. cam.FieldOfView, "hold " .. tostring(D.cameraHold) .. " " .. tostring(D.menuHold), "steps " .. R.frameConns(), "workspace" }
 		for _, c in ipairs(workspace:GetChildren()) do o[#o + 1] = c.Name end
@@ -21,11 +22,21 @@ return function(R, T)
 		local kids = {}
 		for _, c in ipairs(L:GetChildren()) do kids[#kids + 1] = c.ClassName .. " " .. (c.ClassName == "Sky" and c.Name or c.ClassName == "Atmosphere" and (c.Density .. " " .. c.Haze .. " " .. c.Glare) or tostring(c.Enabled)) end
 		table.sort(kids) o[#o + 1] = table.concat(kids, ", ")
-		for _, g in ipairs(R.gui:GetChildren()) do if g.Name ~= "Shot" then o[#o + 1] = g.Name .. " " .. tostring(g.Enabled) end end
+		for _, g in ipairs(R.gui:GetChildren()) do if g.Name ~= "Shot" and g.Name ~= "Coins" then o[#o + 1] = g.Name .. " " .. tostring(g.Enabled) end end
 		return table.concat(o, " | ")
 	end
-	local before
-	local function same(what) local now = world() check(now == before, what .. ": the world is not as it was\n   " .. before .. "\n   " .. now) end
+	-- before: no window. opened: the shop's window stands on its glass (that turns the HUD off by itself)
+	local before, opened, window
+	R.onOpen = function(win) opened, window = world(), win end
+	local function same(what)
+		local now, was = world(), R.gui:FindFirstChild("Glass") and opened or before
+		if now == was then check(true) return end
+		local a, b, d = {}, {}, {}
+		for s in was:gmatch("[^|]+") do a[#a + 1] = s end
+		for s in now:gmatch("[^|]+") do b[#b + 1] = s end
+		for i = 1, math.max(#a, #b) do if a[i] ~= b[i] then d[#d + 1] = tostring(a[i]) .. "->" .. tostring(b[i]) end end
+		check(false, what .. ": the world is not as it was: " .. table.concat(d, " | "))
+	end
 	-- what stands there: "car" (loaded, in its place, nothing black over it), "ghost" (its dark shape) or nil
 	local function shown()
 		local s, g = stage(), glass()
@@ -63,7 +74,7 @@ return function(R, T)
 		if (L:FindFirstChildOfClass("Sky").Name == "CrateLamps") == Low.on then check(false, "the town's sky in the stage") end
 		if R.gui:FindFirstChild("HUD").Enabled or not R.gui:FindFirstChild("Toasts").Enabled then check(false, "the HUD shows") end
 	end
-	local function close(win) win.close() R.run(0.4) end
+	local function close(win) win.close() R.run(0.4) check(R.gui:FindFirstChild("Glass") == nil, "the glass stays") end
 	T.fresh() T.Open.preload() R.run(0.1)
 	local w = T.start("Common") close(w)
 	local base = R.frameConns()
@@ -78,13 +89,14 @@ return function(R, T)
 			local seen, closed = T.state()
 			check(seen == 1, tag .. ": shown() " .. seen .. " times")
 			check(closed == nil, tag .. ": closed by itself")
-			check(R.frameConns() == base + 1, tag .. ": not one step")
+			check(R.frameConns() == base + 2, tag .. ": not one step") -- (the glass has one, the scene one)
+			check(win.pack.back.Visible == false, tag .. ": the shop's window shows")
 			check(T.button("SKIP") == nil, tag .. ": SKIP stays")
 			T.button("OK").Activated:Fire()
 			seen, closed = T.state()
 			check(closed == "ok" and T.layer() == nil, tag .. ": OK does not close it")
 			same(tag .. " after OK")
-			check(win.frame.Visible, tag .. ": the shop's window stays hidden")
+			R.run(0.05) check(win.frame.Visible and win.pack.back.Visible, tag .. ": the shop's window stays hidden")
 			close(win)
 			check(R.gui:FindFirstChild("Shot") == nil, tag .. ": the window stays")
 			local t = 0
