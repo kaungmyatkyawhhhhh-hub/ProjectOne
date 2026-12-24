@@ -1,3 +1,6 @@
+-- read-only check of new places in Studio (Edit, execute_luau): paste the rows of picked.txt as "S x z fx fz laneY;" into DATA,
+-- about 50 a call (under 2 s). It changes nothing. For the places already in the game use Billboards2.check().
+local DATA = ""
 local root = workspace.Yangon1to1
 local rp = RaycastParams.new() rp.FilterType = Enum.RaycastFilterType.Include rp.FilterDescendantsInstances = { root.Roads, workspace.Terrain }
 local op = OverlapParams.new() op.FilterType = Enum.RaycastFilterType.Exclude op.FilterDescendantsInstances = { root.Roads, workspace.Terrain } op.MaxParts = 6

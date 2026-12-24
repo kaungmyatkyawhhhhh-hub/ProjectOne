@@ -242,7 +242,8 @@ def terrazzo(n=512, count=9000):
         for ox in (-n * k, 0, n * k):
             for oy in (-n * k, 0, n * k):
                 if -20 < x + ox < n * k + 20 and -20 < y + oy < n * k + 20: d.polygon([(x + ox + a, y + oy + b) for a, b in p], fill=v)
-    a = np.asarray(im.resize((n, n), Image.LANCZOS)).astype(float) * (.95 + .1 * noise(n, n, 120, 90, 3)); return Image.fromarray(np.clip(a * 1.12, 0, 255).astype('uint8')).convert('RGB')
+    a = np.asarray(im.resize((n, n), Image.LANCZOS)).astype(float) * (.95 + .1 * noise(n, n, 120, 90, 3)); a = a * 1.12; a = a.mean() + (a - a.mean()) * .5 # (half the contrast: in the game the chips read as static, 24 Dec)
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).convert('RGB')
 terrazzo().save(os.path.join(OUT, 'gems_terrazzo.png'), optimize=True)
 n = 512; m = .5 * noise(n, n, 64, 91, 4) + .3 * noise(n, n, 18, 92, 3) + .2 * noise(n, n, 5, 93, 2); m = (m - m.min()) / (m.max() - m.min()); a = np.asarray(tint(m, (150, 138, 136), (255, 250, 250))).astype(float)
 v = np.abs(noise(n, n, 90, 94, 3) - .5); a[v < .006] = a[v < .006] * .86 + 34                       # thin pale veins

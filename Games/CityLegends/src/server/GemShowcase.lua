@@ -237,7 +237,7 @@ local function wire(kit: any, saved: Instance): boolean
 		local grab = prompt(glass, if big then "Take the Legends Heart" else "Grab the stones", name, S.GrabSeconds, if big then 9 else 8)
 		grab.Enabled = false
 		if big then
-			kit.addLight("PointLight", contents, Color3.fromRGB(255, 90, 170), 14, 1.6)
+			kit.addLight("PointLight", contents, Color3.fromRGB(255, 90, 170), 9, 0.7)
 			local hs = Instance.new("Sparkles")
 			hs.SparkleColor = Color3.fromRGB(255, 160, 210)
 			hs.Parent = contents
