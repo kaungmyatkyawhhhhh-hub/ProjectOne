@@ -13,14 +13,21 @@ local stubs = {
 	CameraLook = silent, Police = silent, HousingClient = silent, DayCycle = silent, PhotoMode = silent, Workshop = silent, Traffic = silent, Pedestrians = silent,
 }
 R.stubs = stubs
+R.expose = {}
 function require(name)
 	if stubs[name] ~= nil then return stubs[name] end
 	local f = io.open(DIR .. "/" .. name .. ".lua")
 	if not f then stubs[name] = silent print("   stub " .. tostring(name)) return silent end
+	local text = f:read("a")
 	f:close()
+	local more = R.expose and R.expose[name] -- (scenes.lua: test doors into a module's locals, put before its last "return")
+	if more then
+		local at = select(2, text:find(".*\nreturn "))
+		text = text:sub(1, at - 7) .. more .. "\n" .. text:sub(at - 6)
+	end
 	local keep = script
 	script = { Parent = keep.Parent, Name = name, WaitForChild = keep.WaitForChild, FindFirstChild = keep.FindFirstChild }
-	stubs[name] = assert(loadfile(DIR .. "/" .. name .. ".lua"))()
+	stubs[name] = assert(load(text, "@" .. name .. ".lua"))()
 	script = keep
 	return stubs[name]
 end

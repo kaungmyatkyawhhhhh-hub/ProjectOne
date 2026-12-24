@@ -359,6 +359,17 @@ task.spawn(function()
 	end)
 end)
 
+-- a card at the top middle, for `scaled`: phones have the four tiles left of it and the round map right of it, so it
+-- stands in the middle of the room between them. Returns its sideways place and its width (drawing px)
+function PackKit.mid(w: number): (number, number)
+	if not PackKit.phone then
+		return 0, w
+	end
+	local cam = workspace.CurrentCamera
+	local wide = if cam then cam.ViewportSize.X / PackKit.scaleNow() else 844
+	return 66, math.clamp(wide - 390, 280, w) -- (tiles to 254, the map from 116 before the right edge)
+end
+
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)
 function PackKit.topInset(): number
 	local ok, inset = pcall(function()

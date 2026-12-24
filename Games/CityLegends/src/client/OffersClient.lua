@@ -81,11 +81,12 @@ local function showStarter()
 	-- (24 Dec) the outlined tile, a gold price button and the red X, like the shop
 	local touch = UI.isTouch
 	local q = if touch then 1 else 1.75
-	local w, h = 344 * q, 96 * q
+	local mid, w = Pack.mid(344 * q)
+	local h = 104 * q
 	local c: Frame = Pack.scaled({
 		Name = "StarterOffer",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, slotY()),
+		Position = UDim2.new(0.5, mid, 0, slotY()),
 		Size = UDim2.fromOffset(w, h),
 		ZIndex = 20,
 		Parent = hud,
@@ -97,7 +98,7 @@ local function showStarter()
 	local tx = art + 20 * q
 	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
 	Pack.text("$50,000 + a starter car you pick. Once per player", 11.5 * q, 0, { TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28 * q), Size = UDim2.new(1, -tx - 12 * q, 0, 28 * q), ZIndex = 21, Parent = c })
-	local buy, price = Pack.button("gold", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -9 * q), Size = UDim2.fromOffset(140 * q, 32 * q), ZIndex = 21, Parent = c })
+	local buy, price = Pack.button("gold", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
 	priceOf(it, price, "BUY")
 	local close: any = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10 * q, 0, -10 * q), Size = UDim2.fromOffset(44 * q, 44 * q), ZIndex = 22, Parent = c })
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
@@ -109,7 +110,7 @@ local function showStarter()
 		if closed then
 			report("closed", "starter", "card")
 		end
-		tween(c, 0.18, { Position = UDim2.new(0.5, 0, 0, -h * Pack.scaleNow() - 20) })
+		tween(c, 0.18, { Position = UDim2.new(0.5, c.Position.X.Offset, 0, -h * Pack.scaleNow() - 20) })
 		task.delay(0.2, function()
 			c:Destroy()
 		end)
@@ -128,7 +129,7 @@ local function showStarter()
 		end
 	end)
 	local at = c.Position -- (it drops in from the top edge)
-	c.Position = UDim2.new(0.5, 0, 0, -h * Pack.scaleNow() - 20)
+	c.Position = UDim2.new(0.5, at.X.Offset, 0, -h * Pack.scaleNow() - 20)
 	tween(c, 0.25, { Position = at })
 	Audio.play("tick", 0.6, 1.1)
 	report("seen", "starter", "card")
@@ -155,11 +156,12 @@ local function showPayLink()
 	end
 	lastLink = os.clock()
 	local touch = UI.isTouch
+	local mid, w = Pack.mid(if touch then 214 else 380)
 	local f: Frame = Pack.scaled({
 		Name = "DoublePayLink",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, slotY()),
-		Size = if touch then UDim2.fromOffset(214, 42) else UDim2.fromOffset(380, 66),
+		Position = UDim2.new(0.5, mid, 0, slotY()),
+		Size = UDim2.fromOffset(w, if touch then 42 else 66),
 		ZIndex = 20,
 		Parent = hud,
 	})

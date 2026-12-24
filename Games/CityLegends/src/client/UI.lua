@@ -1349,10 +1349,10 @@ end
 function UI.giftRow(name: string, order: number, open: () -> ()): (any, any, any)
 	local touch = UI.isTouch
 	local h = if touch then 42 else 74
-	local b = Pack.piece("tile", nil, { Name = name, LayoutOrder = order, Size = if touch then UDim2.fromOffset(188, h) else UDim2.fromOffset(330, h), Visible = false, Parent = UI.rightStack() }, "ImageButton")
+	local b = Pack.piece("tile", nil, { Name = name, LayoutOrder = order, Size = if touch then UDim2.fromOffset(198, h) else UDim2.fromOffset(340, h), Visible = false, Parent = UI.rightStack() }, "ImageButton")
 	Pack.icon("gift", h * 0.72, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.42, 0), ZIndex = 2, Parent = b })
 	local x = math.floor(h * 1.05)
-	local one = Pack.text("", if touch then 12 else 20, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0, h * 0.1), Size = UDim2.new(1, -x - h * 0.6, 0.4, 0), ZIndex = 2, Parent = b })
+	local one = Pack.text("", if touch then 12 else 20, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0, h * 0.1), Size = UDim2.new(1, -x - h * 0.48, 0.4, 0), ZIndex = 2, Parent = b })
 	local two = Pack.text("", if touch then 14.5 else 25, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0.48, 0), Size = UDim2.new(1, -x - 8, 0.42, 0), ZIndex = 2, Parent = b })
 	b.Activated:Connect(function()
 		Audio.click()
@@ -1368,11 +1368,12 @@ local function buildDailyCard()
 	end)
 	-- closeable (owner, 2026-10-23): gone for this visit; it can still be claimed from Goals
 	local d = if UI.isTouch then 30 else 40
-	local close: any = new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -8), Size = UDim2.fromOffset(d + 10, d + 6), ZIndex = 4, Parent = dailyCardFrame })
+	local row: any = dailyCardFrame
+	local close: any = new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10, 0, -10), Size = UDim2.fromOffset(d + 14, d + 14), ZIndex = 4, Parent = row })
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(d * 0.8, d * 0.8), ZIndex = 5, Parent = close })
 	close.Activated:Connect(function()
-		dailyCardClosed = true;
-		(dailyCardFrame :: any).Visible = false
+		dailyCardClosed = true
+		row.Visible = false
 	end)
 end
 
@@ -1457,7 +1458,10 @@ function UI.init()
 	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Parent = comboFrame }, if touch then 2 else 4)
 	comboBack.Name = "Left"
 
-	popupHolder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })
+	popupHolder = new("Frame", { Name = "Popups", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })
+	if not touch then
+		new("UIScale", { Scale = 1.35, Parent = popupHolder })
+	end
 
 	-- (2026-11-04) toasts on their own screen, over the main menu: in this one (order 10) they fell
 	-- behind it (order 40), so SPAWN, the Store and Realty seemed to do nothing
@@ -2811,9 +2815,10 @@ function UI.setFuel(share: number?, electric: boolean?)
 	if not share then
 		return
 	end
-	local low = share <= Config.Fuel.Low;
-	(fuelFill :: Frame).Size = UDim2.fromScale(math.clamp(share, 0, 1), 1);
-	(fuelFill :: Frame).BackgroundColor3 = if low then Pack.RED elseif share <= 0.35 then Pack.GOLD else LAMP_GREEN
+	local low = share <= Config.Fuel.Low
+	local fill = fuelFill :: Frame
+	fill.Size = UDim2.fromScale(math.clamp(share, 0, 1), 1)
+	fill.BackgroundColor3 = if low then Pack.RED elseif share <= 0.35 then Pack.GOLD else LAMP_GREEN
 	if electric ~= fuelBattery then
 		fuelBattery = electric
 		Pack.setIcon(fuelIcon, if electric then "bolt" else "fuel")
@@ -2904,8 +2909,9 @@ local actionPill: Pill? = nil
 pillFade = function(moving: boolean)
 	local p = actionPill
 	if p then
-		local k = if moving then 0.55 else 0;
-		(p.key or p.b).ImageTransparency = k
+		local k = if moving then 0.55 else 0
+		local plate = p.key or p.b
+		plate.ImageTransparency = k
 		p.text.TextTransparency = k
 		if p.key then
 			p.key.Word.TextTransparency = k
@@ -3253,7 +3259,7 @@ end
 
 -- (24 Nov) a popup or a toast is on screen: the new-player guide's hint waits (never stacked)
 function UI.messageShowing(): boolean
-	return (popupHolder ~= nil and #popupHolder:GetChildren() > 0) or (toast ~= nil and toast.Visible and toast.TextTransparency < 0.5)
+	return (popupHolder ~= nil and popupHolder:FindFirstChildOfClass("Frame") ~= nil) or (toast ~= nil and toast.Visible and toast.TextTransparency < 0.5)
 end
 
 -- the UI kit for other screens (housing): the same buttons, labels, corners and strokes as here

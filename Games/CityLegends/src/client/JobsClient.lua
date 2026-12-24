@@ -73,11 +73,12 @@ local function buildBar()
 		return
 	end
 	local touch = UI.isTouch
+	local mid, w = Pack.mid(if touch then 336 else 620)
 	local f = Pack.scaled({
 		Name = "JobBar",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, if touch then 8 else 16),
-		Size = if touch then UDim2.fromOffset(336, 32) else UDim2.fromOffset(620, 54),
+		Position = UDim2.new(0.5, mid, 0, if touch then 8 else 16),
+		Size = UDim2.fromOffset(w, if touch then 32 else 54),
 		Visible = false,
 		Parent = hud:FindFirstChild("TopBars") or hud, -- (19 Nov: hidden while driving)
 	})
@@ -307,11 +308,12 @@ refreshAsk = function()
 			return
 		end
 		local touch = UI.isTouch
-		local w, h, side = if touch then 356 else 620, if touch then 54 else 90, if touch then 136 else 236
+		local mid, w = Pack.mid(if touch then 340 else 620)
+		local h, side = if touch then 56 else 90, if touch then 136 else 236
 		local c: Frame = Pack.scaled({
 			Name = "JobShiftCheck",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, if touch then 48 else 84),
+			Position = UDim2.new(0.5, mid, 0, if touch then 48 else 84),
 			Size = UDim2.fromOffset(w, h),
 			ZIndex = 20,
 			Parent = hud,

@@ -101,5 +101,29 @@ return function(R, page, PHONE)
 	R.run(0.4)
 	page("toast")
 	R.run(4)
+	-- the run card and the big count, the guide's hint, the stars and the catch bar
+	R.stubs.Activities, R.stubs.Police, R.stubs.MainMenu = nil, nil, R.stubs.Traffic
+	R.stubs.MainMenu.isOpen = function() return false end
+	R.expose.Activities = "Activities.t = function(a, b, c) buildHud() cardTitle.Text, cardTime.Text, cardSub.Text = a, b, c showCard() flashBig('GO!', Color3.fromRGB(98, 232, 146), 1) end"
+	R.expose.Police = "Police.t = function(n) buildHud() setStars(n, false) bustBar.Visible = true bustFill.Size = UDim2.fromScale(0.4, 1) bustText.Text = 'BUSTED IN 3' chaseLabel.Text = '0:42' chaseLabel.Visible = true end"
+	R.expose.Guide = "Guide.t = function(text, low) show(text, Vector3.new(0, 0, 100), nil, low) end"
+	R.driving = true
+	UI.setOnFoot(false)
+	UI.setAction("GET OUT", "F")
+	speed(0, "N", 0.1, 2)
+	local ok5, Guide = pcall(require, "Guide")
+	if ok5 then Guide.t("Drive to the green beam to pick up a parcel (420 m)") R.run(0.5) page("guide") else print("guide: " .. tostring(Guide)) end
+	speed(72, "4", 0.52 * 9 / 7.6, 2)
+	if ok5 then Guide.t("Deliver the parcel to Myanmar Plaza (1.2 km)") end
+	local ok6, Act = pcall(require, "Activities")
+	if ok6 then Act.t("DELIVERY · Myanmar Plaza", "1:24.36", "$2,450 on time") else print("activities: " .. tostring(Act)) end
+	R.run(0.2)
+	page("run")
+	if ok6 then R.gui:FindFirstChild("ActivitiesHUD").Enabled = false end
+	if ok5 then UI.screen():FindFirstChild("GuideHint").Visible = false end
+	local ok7, Pol = pcall(require, "Police")
+	if ok7 then UI.chaseOn = true Pol.t(3) R.run(0.2) page("stars") R.gui:FindFirstChild("PoliceHUD").Enabled = false else print("police: " .. tostring(Pol)) end
+	UI.chaseOn = false
+	R.driving = false
 	if R.menuScenes then R.menuScenes(UI) end
 end

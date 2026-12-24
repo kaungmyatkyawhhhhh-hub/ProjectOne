@@ -69,13 +69,14 @@ local function build()
 	local touch = UI.isTouch
 	local h = if touch then 44 else 74
 	local k = Pack.scaleNow()
-	topSlot = UDim2.new(0.5, 0, 0, (if touch then 48 else 84) * k)
+	local mid, w = Pack.mid(if touch then 400 else 720)
+	topSlot = UDim2.new(0.5, mid * k, 0, (if touch then 48 else 84) * k)
 	local f = Pack.scaled({
 		Name = "GuideHint",
 		AnchorPoint = Vector2.new(0.5, 0),
 		-- (first test: in the StartPrompt's slot it hid the road, the dispatch sign and met the toasts)
-		Position = UDim2.new(0.5, 0, 0, if touch then 48 else 84),
-		Size = UDim2.fromOffset(if touch then 400 else 720, h),
+		Position = UDim2.new(0.5, mid, 0, if touch then 48 else 84),
+		Size = UDim2.fromOffset(w, h),
 		Visible = false,
 		Parent = UI.screen(),
 	})
@@ -168,7 +169,7 @@ local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boole
 	-- bars hide (UI.setSpeed), so the pill takes their place at the top edge instead of sitting over the road
 	-- (24 Dec: on every device, and whenever no job bar is up)
 	if not low and UI.topBarsHidden() then
-		pp.Position = UDim2.new(0.5, 0, 0, if UI.isTouch then 12 else 24)
+		pp.Position = UDim2.new(0.5, topSlot.X.Offset, 0, if UI.isTouch then 12 else 24)
 	end
 	pillText.Text = text
 	onTap = tap
