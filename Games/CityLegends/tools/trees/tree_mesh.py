@@ -580,8 +580,8 @@ def build(name):
         g = Geo()
         tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5)
         tr.insert(1, tr[0].lerp(tr[1], 0.45))
-        tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.35      # its top closes inside the limbs
-        tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.28)], 8, seed=s["seed"], flare=0.55)
+        tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.08      # its top closes almost flat, under the limbs (higher = a sawn-off peg between them)
+        tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.04)], 8, seed=s["seed"], flare=0.55)
         drawn = []                                                  # the limbs' own straight pieces: a branch starts on one of them
         for l, (r1, r2), sides, sd, least in arms:
             t = 1.0

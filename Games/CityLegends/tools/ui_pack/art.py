@@ -1,7 +1,7 @@
 """art.py: draws our own pictures for the Myanmar City screens (approved drawings: vault "City Legends/Pack tricks GUI 24
 Dec"). Nothing here comes from the bought packs. Shapes are our own SVG / CSS, photographed by headless Chrome.
 Usage: python tools/ui_pack/art.py      writes imports/ui_pack/*.png and src/client/PackArt.lua's piece table to the screen
-Sheets: ui_pack.png (stretchable pieces), ui_icons.png (icons), ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
+Sheets: ui_pack.png (stretchable pieces), ui_icons.png and ui_icons2.png (icons), ui_window.png, ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
 import math
 import os
 import subprocess
@@ -119,7 +119,42 @@ I = {
 GOLDEN = ("cars", "jobs", "shop", "menu", "gift")
 
 
-def icons():
+def ring_of(n, r0, r1, cx=12, cy=12, flat=0.0, turn=-90):
+    """n teeth / points: a star (flat 0) or a gear (flat = how much of a step the top of a tooth takes)"""
+    pts = []
+    for i in range(n):
+        a = turn + i * 360 / n
+        if flat:
+            w, f = 360 / n * flat, 360 / n * 0.09
+            for r, d in ((r1, -w - f), (r0, -w), (r0, w), (r1, w + f)):
+                pts.append((r, a + d))
+        else:
+            pts += [(r0, a), (r1, a + 180 / n)]
+    return "M" + "L".join("%.2f %.2f" % (cx + r * math.cos(math.radians(d)), cy + r * math.sin(math.radians(d))) for r, d in pts) + "z"
+
+
+# the second sheet (the menu's screens): ui_icons2.png, 16 cells
+I2 = {
+    "house": "M12 2.500L22.500 11.500H20V21.500h-6v-6.500h-4v6.500H4V11.500H1.500z",
+    "gear": ring_of(8, 10.8, 7.8, flat=.21) + "M12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z",
+    "trophy": "M6.500 2.500h11v2H22V8a5 5 0 0 1-5 5 5.500 5.500 0 0 1-3.500 2.700V18H17v3.500H7V18h3.500v-2.300A5.500 5.500 0 0 1 7 13 5 5 0 0 1 2 8V4.500h4.500zM4.500 7v1A2.500 2.500 0 0 0 6.500 10.450V7zm13 0v3.450A2.500 2.500 0 0 0 19.500 8V7z",
+    "phone": "M7.500 1.500h9a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2zM8 4.500v11.500h8V4.500zM10.500 18v2h3v-2z",
+    "garage": "M12 2L22.500 7.500V21.500H19V10.500H5v11H1.500V7.500zM7 12.500h10v2.300H7zm0 3.900h10v2.300H7zm0 3.800h10v1.300H7z",
+    "parcel": "M5.500 3H11v5H2.500zM13 3h5.500l3 5H13zM2.500 10H9.500v5l2.500-1.500 2.500 1.500v-5h7v11.500h-19z",
+    "bus": "M5 2.500h14a2 2 0 0 1 2 2v14h-1.500V21H16v-2.500H8V21H4.500v-2.500H3v-14a2 2 0 0 1 2-2zM5.500 5.500v6h13v-6zM5.500 14v2.200h3V14zm10 0v2.200h3V14z",
+    "star": ring_of(5, 11, 4.7, cy=12.8),
+    "cup": "M2.500 9H17v2h1.800a3.200 3.200 0 0 1 0 6.400h-2.300A5.500 5.500 0 0 1 12 20H7.500a5 5 0 0 1-5-5zM17 13.200v2h1.600a1 1 0 0 0 0-2zM6 2h2.300v5H6zM11 2h2.300v5H11z",
+    "bag": "M7 7V6.500a5 5 0 0 1 10 0V7h3.500l1 14.500h-19L3.500 7zm2.500 0h5v-.5a2.500 2.500 0 0 0-5 0z",
+    "pin": "M12 1.500a8 8 0 0 1 8 8C20 15 12 22.500 12 22.500S4 15 4 9.500a8 8 0 0 1 8-8zM12 6.300a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z",
+    "plan": "M2.500 2.500h19v19h-19zM5.500 5.500v5.500h6V5.500zM14 5.500v8H5.500v5H12V16h2.500v2.500h4V13.500h-2V11h2V5.500z",
+    "plate": "M3 6h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3.500 8.500v7H6v-7zM7.500 8.500V11H11V8.500zM7.500 13v2.500H11V13zM13 8.500v7h2.500v-7zM17 8.500V11h3.500V8.500zM17 13v2.500h3.500V13z",
+    "day": "M6.500 1.500H9.500V3.500h5v-2h3v2H21.500v18h-19v-18h4zM5.500 9v9.500h13V9zM8 13.300l1.700-1.700 1.600 1.600 3.300-3.300 1.700 1.700-5 5z",
+    "crate": "M2 3.500h20v17H2zM5 6.500v2L9.800 12 5 15.500v2h2.500L12 14.200l4.500 3.300H19v-2L14.200 12 19 8.500v-2h-2.500L12 9.800 7.500 6.500z",
+    "flag": "M4 2h2.800v1.500H21l-3.500 5 3.500 5H6.800V22H4z",
+}
+
+
+def icons(I=I):
     s = '<svg class=a width=0 height=0><defs><linearGradient id=ig x2=0 y2=1><stop stop-color="#fff"/><stop offset=1 stop-color="#ffc12e"/></linearGradient></defs></svg>'
     cells = {}
     for n, (name, d) in enumerate(I.items()):
@@ -141,6 +176,15 @@ def dial():
         shoot("ui_dial_%s.png" % name, 512, 512, head + arc(140, 400, col, 11) + "</svg>")
 
 
+# ---------------------------------------------------------------- the window (a picture of its own: 9-slice 44, 24, 84, 104)
+def window():
+    # the drawing's sides lean in 1.4% over the whole height: the stretched middle carries the lean, so the side is one straight line
+    xs = ((0, 0), (.75, 24), (32.75, 104), (33.5, 128))
+    left = lambda inset: [(x + inset, min(max(y, inset), 128 - inset)) for x, y in xs]
+    poly = lambda inset: " ".join("%.2f,%.2f" % p for p in left(inset) + [(128 - x, y) for x, y in reversed(left(inset))])
+    shoot("ui_window.png", 128, 128, '<svg width=128 height=128 style="display:block"><defs><linearGradient id=wg x2=0 y2=1><stop stop-color="#262b3a"/><stop offset=.55 stop-color="#161922"/><stop offset=1 stop-color="#0e1017"/></linearGradient></defs><polygon points="%s" fill="%s"/><polygon points="%s" fill="url(#wg)"/></svg>' % (poly(0), INK, poly(K)))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     # rays: 14 white rays, fading outward (the card tints them with ImageColor3 / ImageTransparency)
@@ -151,10 +195,14 @@ if __name__ == "__main__":
     Image.fromarray(a).save(os.path.join(OUT, "ui_pack.png"), optimize=True)
     s, cells = icons()
     shoot("ui_icons.png", 1024, 384, s)
+    s2, cells2 = icons(I2)
+    shoot("ui_icons2.png", 1024, 256, s2)
+    window()
     dial()
     shoot("ui_dots.png", 32, 32, '<div class=a style="inset:0;background:radial-gradient(circle at 50% 50%,#fff 0 28%,transparent 31%)"></div>', white=True)
     for n, p in PIECES.items():
         print("\t%s = { %d, %d, %d, %d%s }," % (n, *p[:4], ", Rect.new(%d, %d, %d, %d)" % p[4] if p[4] else ""))
     print("\t" + ", ".join('%s = { %d, %d }' % (n, *c) for n, c in cells.items()))
+    print("\t" + ", ".join('%s = { %d, %d, 2 }' % (n, *c) for n, c in cells2.items()))
     for f in sorted(os.listdir(OUT)):
         print(f, os.path.getsize(os.path.join(OUT, f)))

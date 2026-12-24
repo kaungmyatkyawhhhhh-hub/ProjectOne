@@ -249,7 +249,7 @@ def make_atlas():
         im = grad(w, h, [(0, (58, 70, 62)), (0.5, (72, 86, 76)), (1, (58, 70, 62))])
         rng = np.random.default_rng(7)
         n = Image.fromarray((rng.random((h // 6, w // 6)) * 255).astype("uint8")).resize(im.size, 3).filter(ImageFilter.GaussianBlur(3 * SS))
-        im = ImageChops.multiply(im, Image.merge("RGB", [n.point(lambda v: 190 + int((v - 128) * 0.9))] * 3))
+        im = ImageChops.multiply(im, Image.merge("RGB", [n.point(lambda v: 222 + int((v - 128) * 0.45))] * 3))
         for x in (w * 0.02, w * 0.33, w * 0.66, w * 0.97):  # over the hoops
             soft(im, lambda d, x=x: d.rectangle([(x - 2) * SS, 0, (x + 2) * SS, h * SS], fill=255), 2.5, (118, 132, 120), 0.6)
             soft(im, lambda d, x=x: d.rectangle([(x + 5) * SS, 0, (x + 9) * SS, h * SS], fill=255), 3, (30, 38, 33), 0.55)
@@ -490,14 +490,14 @@ class Geo:
 
 
 WHITE3 = (1.0, 1.0, 1.0)
-LINE = (0.13, 0.13, 0.13)  # a shut line on the paint (x the livery colour)
+LINE = (0.20, 0.20, 0.20)  # a shut line on the paint (x the livery colour)
 
 
 class Region:
     """a shape cut into the skin. tile None = paint (Body) in `col`; hole = nothing there (wheel arch)"""
 
-    def __init__(self, poly, tile=None, depth=0.0, col=WHITE3, hole=False, wall=None, side=None, fit=None, flat=False):
-        self.poly, self.tile, self.depth, self.col, self.hole, self.wall, self.side = poly, tile, depth, col, hole, wall, side
+    def __init__(self, poly, tile=None, depth=0.0, col=WHITE3, hole=False, wall=None, side=None, fit=None, flat=False, flip=False):
+        self.poly, self.tile, self.depth, self.col, self.hole, self.wall, self.side, self.flip = poly, tile, depth, col, hole, wall, side, flip
         us, vs = [p[0] for p in poly], [p[1] for p in poly]
         self.box = fit or (min(us), min(vs), max(us), max(vs))
         self.bb = (min(us), min(vs), max(us), max(vs))
@@ -661,26 +661,56 @@ class Vehicle:
         return self.uv(s_at(lo), lo)
 
     # ---------------------------------------------------------------- shapes
+    def run(self, f, p, q, tol=0.004, deep=0):
+        """chart points from p (included) to q (left out), close enough together that the line is straight on the car"""
+        a, b, m = f(*p), f(*q), ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        c = f(*m)
+        d = (b[0] - a[0], b[1] - a[1])
+        n = math.hypot(*d)
+        off = abs((c[0] - a[0]) * d[1] - (c[1] - a[1]) * d[0]) / n if n > 1e-9 else 0
+        if off < tol or deep > 4:
+            return [a]
+        return self.run(f, p, m, tol, deep + 1) + self.run(f, m, q, tol, deep + 1)
+
     def shape(self, where, pts, r=0.0, n=3, **k):
         """where: 'fr' / 'sd' / 're' (all points in that view) or a list with one per point"""
         if isinstance(where, str):
-            f = getattr(self, where)
-            poly = [f(*p) for p in fillet(pts, r, n)]
+            f, P = getattr(self, where), fillet(pts, r, n)
+            poly = [c for i in range(len(P)) for c in self.run(f, P[i], P[(i + 1) % len(P)])]
+            k.setdefault("flip", where == "re")
         else:
             poly = fillet([getattr(self, w)(*p) for w, p in zip(where, pts)], r, n)
         self.regs.append(Region(poly, **k))
         return self.regs[-1]
 
-    def gap(self, where, pts, w=0.013, side=None, col=LINE):
+    def across(self, c, t, w):
+        """the step in the chart that is w metres long on the car and square to the line's way t there"""
+        def P(U, v):
+            return self.S(self.s_of(min(self.cum[5], max(0, U))), min(self.v1, max(self.v0, v)))
+        h = 1e-3
+        du = tuple((x - y) / (2 * h) for x, y in zip(P(c[0] + h, c[1]), P(c[0] - h, c[1])))
+        dv = tuple((x - y) / (2 * h) for x, y in zip(P(c[0], c[1] + h), P(c[0], c[1] - h)))
+        E, F, G = (sum(x * y for x, y in zip(*k)) for k in ((du, du), (du, dv), (dv, dv)))
+        # (a, b) with a (E t0 + F t1) + b (F t0 + G t1) = 0
+        a, b = -(F * t[0] + G * t[1]), E * t[0] + F * t[1]
+        L = math.sqrt(max(1e-12, E * a * a + 2 * F * a * b + G * b * b))
+        return (a / L * w, b / L * w)
+
+    def gap(self, where, pts, w=0.011, side=None, col=LINE):
         """a shut line: a thin strip of the paint itself, darker"""
-        f = [getattr(self, k) for k in ([where] * len(pts) if isinstance(where, str) else where)]
-        c = [g(*p) for g, p in zip(f, pts)]
+        if isinstance(where, str):
+            f = getattr(self, where)
+            c = [q for i in range(len(pts) - 1) for q in self.run(f, pts[i], pts[i + 1])] + [f(*pts[-1])]
+        else:
+            c = [getattr(self, k)(*p) for k, p in zip(where, pts)]
         L, R = [], []
         for i in range(len(c)):
             a, b = c[max(0, i - 1)], c[min(len(c) - 1, i + 1)]
-            t = norm((b[0] - a[0], b[1] - a[1], 0))
-            L.append((c[i][0] - t[1] * w / 2, c[i][1] + t[0] * w / 2))
-            R.append((c[i][0] + t[1] * w / 2, c[i][1] - t[0] * w / 2))
+            u, v = norm((c[i][0] - a[0], c[i][1] - a[1], 0)), norm((b[0] - c[i][0], b[1] - c[i][1], 0))
+            t = norm((b[0] - a[0], b[1] - a[1], 0)) if 0 < i < len(c) - 1 else (v if i == 0 else u)
+            d = self.across(c[i], t, w / 2)
+            L.append((c[i][0] + d[0], c[i][1] + d[1]))
+            R.append((c[i][0] - d[0], c[i][1] - d[1]))
         self.regs.append(Region(L + R[::-1], col=col, side=side, flat=True))
 
     def wheel_arch(self, a, r, gap=0.045, lip=0.0, lipw=0.09, n=14, inner=0.30):
@@ -784,7 +814,7 @@ class Vehicle:
                 N = [nrm(i, m[1]) for i in f]
                 if r and r.tile:
                     b = r.box
-                    T = [self.rect(r.tile, (vs[i][0] - b[0]) / (b[2] - b[0]), (vs[i][1] - b[1]) / (b[3] - b[1])) for i in f]
+                    T = [self.rect(r.tile, ((b[2] - vs[i][0]) if r.flip else (vs[i][0] - b[0])) / (b[2] - b[0]), (vs[i][1] - b[1]) / (b[3] - b[1])) for i in f]
                     put(self.detail, P, N, T, [r.col] * 3)
                 else:
                     put(self.body, P, N, [(0, 0)] * 3, [r.col if r else WHITE3] * 3, keep=bool(r and r.flat))
@@ -975,9 +1005,6 @@ class Vehicle:
     def soft_box(self, cx, cy, ca, sx, sy, sa, b, tile, both=True):
         """a box with cut edges (mirrors, handles): 6 faces, 12 edges, 8 corners; smooth normals"""
         for sg in ((1, -1) if both else (1,)):
-            for ax in range(3):
-                for s1 in (1, -1):
-                    pass
             h = (sx / 2, sy / 2, sa / 2)
             V, F = {}, []
             for i in (1, -1):
@@ -1056,16 +1083,13 @@ class Vehicle:
         g = Geo()
         o = w / 2
         prof = [  # (radius, across: + is out), colour factor
-            (0.0, -o + 0.02, 0.5), (r * 0.80, -o + 0.01, 0.5), (r * 0.965, -o + 0.012, 0.7), (r, -o + 0.035, 0.85), (r, o - 0.035, 0.85), (r * 0.965, o - 0.008, 0.95),
-            (r * 0.84, o, 1.0), (r * rim, o - 0.008, 0.85), (r * (rim - 0.035), o - dish, 0.62), (r * 0.36, o - dish * 0.75, 0.95), (r * 0.17, o - dish * 0.75 + hub, 1.0), (0.0, o - dish * 0.75 + hub + 0.004, 1.0)]
-        sharp = {6: False, 7: True, 8: True, 10: True}
+            (0.0, -o + 0.02, 0.5), (r * 0.955, -o + 0.008, 0.6), (r, -o + 0.035, 0.85), (r, o - 0.035, 0.85), (r * 0.965, o - 0.008, 0.95),
+            (r * 0.84, o, 1.0), (r * rim, o - 0.008, 0.85), (r * (rim - 0.035), o - dish, 0.62), (r * 0.30, o - dish * 0.75, 0.95), (0.0, o - dish * 0.75 + hub * 0.5, 1.0)]
+        TREAD = 2
         for i in range(len(prof) - 1):
             (r0, x0, c0), (r1, x1, c1) = prof[i], prof[i + 1]
             d = norm((r1 - r0, x1 - x0, 0))
-            fn = (-d[1] * -1, -d[0] * 1)  # radial, axial of the outward normal
-            fn = (d[1], -d[0])
-            if i >= 5 or i <= 1:
-                pass
+            fn = (d[1], -d[0])  # radial, axial
             for k in range(n):
                 t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
 
@@ -1084,13 +1108,11 @@ class Vehicle:
                     return norm((side * f[1], f[0] * math.cos(t), f[0] * math.sin(t)))
 
                 def Tt(rad, ax, t):
-                    if i in (3,):
-                        return self.rect("tread", (ax + o) / w, (t / (2 * math.pi) * 4) % 1.0 if t < 2 * math.pi - 1e-6 else 1.0)
-                    if i <= 1:
+                    if i == 0:
                         return self.rect("chassis", 0.5, 0.5)
                     return self.rect(tile, 0.5 + 0.5 * rad / r * math.sin(t), 0.5 + 0.5 * rad / r * math.cos(t))
                 q = [(r0, x0, t0, 0, c0), (r1, x1, t0, 1, c1), (r1, x1, t1, 1, c1), (r0, x0, t1, 0, c0)]
-                if i == 3:
+                if i == TREAD:
                     f4 = (k % 5) / 5
                     TT = [self.rect("tread", 0.0, f4), self.rect("tread", 1.0, f4), self.rect("tread", 1.0, f4 + 0.2), self.rect("tread", 0.0, f4 + 0.2)]
                 else:
@@ -1158,7 +1180,7 @@ class Vehicle:
                 g.C[i] = tuple(c * m for c in g.C[i])
 
 
-SOFT = {(2, 3), (3, 2), (3, 4), (4, 3), (4, 5), (5, 4), (5, 6), (6, 5), (9, 10), (10, 9), (1, 2), (2, 1)}
+SOFT = {(1, 2), (2, 1), (2, 3), (3, 2), (3, 4), (4, 3), (4, 5), (5, 4), (7, 8), (8, 7)}  # neighbouring rings of a wheel that shade as one
 
 
 # ================================================================ the four vehicles
@@ -1199,7 +1221,7 @@ def probox(uv):
     c.gap(["fr", "fr", "top", "top", "top"], [(0, .752), (.42, .752), (.655, L - .36), (.690, L - .66), (.700, L - 1.00)])
     c.shape(["top", "top", "top", "top"], [(0, L - .945), (.66, L - 1.035), (.70, L - 1.125), (0, L - 1.018)], tile="trim")
     # glass
-    c.shape("fr", [(0, 1.000), (.690, 1.000), (.575, 1.425), (0, 1.425)], r=[0, .045, .06, 0], tile="ws_probox", depth=-.017)
+    c.shape("fr", [(0, 1.000), (.732, 1.000), (.612, 1.428), (0, 1.428)], r=[0, .045, .06, 0], tile="ws_probox", depth=-.017)
     c.shape("sd", [(2.90, .965), (2.44, 1.392), (2.015, 1.405), (2.015, .965)], r=[.03, .06, .03, .03], tile="glass_front", depth=-.020)
     c.shape("sd", [(1.915, .965), (1.915, 1.405), (1.205, 1.402), (1.155, .965)], r=.03, tile="glass_rear", depth=-.020)
     c.shape("sd", [(1.065, .970), (1.115, 1.400), (.560, 1.385), (.455, 1.000), (.485, .970)], r=[.03, .03, .11, .03, .03], tile="glass_quarter", depth=-.020)
@@ -1728,9 +1750,9 @@ def render(views):
     e[1].position, e[1].color = 0.55, (.36, .52, .74, 1)
     m = rmp.color_ramp.elements.new(0.03)
     m.color = (.62, .68, .74, 1)
-    bg.inputs[1].default_value = 0.85
+    bg.inputs[1].default_value = 0.62
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy, sun.data.angle = 2.6, 0.03
+    sun.data.energy, sun.data.angle = 2.0, 0.03
     sun.data.shadow_cascade_max_distance = 80
     sun.rotation_euler = (math.radians(42), math.radians(8), math.radians(-60))
     sc.collection.objects.link(sun)
@@ -1817,6 +1839,7 @@ def render(views):
         sc.render.resolution_x, sc.render.resolution_y = v["res"]
         cam.data.type = "ORTHO" if "ortho" in v else "PERSP"
         if "ortho" in v:
+            cam.data.sensor_fit = "AUTO"
             cam.data.ortho_scale = v["ortho"]
         else:
             cam.data.sensor_fit = "VERTICAL"
