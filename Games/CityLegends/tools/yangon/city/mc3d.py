@@ -50,6 +50,12 @@ else:
     GCOLL = []
     LIGHTS = []
 BOARDS = []
+# 2026-12-24: the mall's atrium and the Melia lobby as in the 2025-2026 clips (mc_int2026.py); MC_INT26=0 builds the old
+# insides (city/mc_int26_patch.py takes the difference)
+INT26 = ONE and os.environ.get("MC_INT26", "1") != "0"
+if INT26:
+    import mc_int2026 as I26  # noqa: E402
+    I26.M = sys.modules[__name__]
 
 
 def V(p):
@@ -872,7 +878,8 @@ def melia():
     fi = _front_edge(inner)[0]
     # 1:1: the lobby is player scale (a KEEP frame at the door), so its openings in the scaled front are 1 / S as long
     KY = (lambda y: DOOR_Y + (y - DOOR_Y) / X1.S) if ONE else (lambda y: y)
-    g.ring("GLL", inner, 0.3, 12.0, skip=_span_skip(fi, inner, KY(LOB_Y0), KY(LOB_Y1)))
+    ly0, ly1 = (I26.LY0, I26.LY1) if INT26 else (LOB_Y0, LOB_Y1)
+    g.ring("GLL", inner, 0.3, 12.0, skip=_span_skip(fi, inner, KY(ly0), KY(ly1)))
     mullions(inner, 0.3, 12.0, 7.0, 0.5, 0.35, "MUL", edges=[i for i in range(len(inner)) if i != fi])
     g.ring("MEL", inner, 12.0, 14.0)
     g.annulus("CEL", base, inner, 14.0, down=True)
@@ -959,6 +966,9 @@ def melia():
         dm = ((dN[0] + dS[0]) / 2, (dN[1] + dS[1]) / 2)
         with g.keep(dm[0], dm[1], 0.0, zkeep=False):
             melia_interior(base)
+        if INT26:
+            with g.keep(dm[0], dm[1], 0.0, zkeep=True):
+                I26.lobby([g.local(p) for p in base], (_front_at(inner, I26.LY1), _front_at(inner, I26.LY0)))
     else:
         melia_interior(base)
 
@@ -1217,7 +1227,7 @@ def melia_interior(base):
     yaw_f = math.atan2(e_f[1], e_f[0])
 
     # ---- 1. the street front: see-through glass in front of the lobby, the door, granite columns, the canopy ----
-    nA, sA = _front_at(inner, LOB_Y1), _front_at(inner, LOB_Y0)
+    nA, sA = (_front_at(inner, I26.LY1), _front_at(inner, I26.LY0)) if INT26 else (_front_at(inner, LOB_Y1), _front_at(inner, LOB_Y0))
     dN, dS = _front_at(inner, DOOR_Y + DOOR_W / 2), _front_at(inner, DOOR_Y - DOOR_W / 2)
     g.wall("GLS", nA, dN, 0.3, 12.0)
     g.wall("GLS", dS, sA, 0.3, 12.0)
@@ -1285,6 +1295,8 @@ def melia_interior(base):
     right = (-n_f[1], n_f[0])
     org = (dm[0] + n_f[0] * (out - 0.6), dm[1] + n_f[1] * (out - 0.6), 12.6)
     g.text("RDL", LET, "MELIA YANGON", org, right, 2.4, 0.4, max_w=2 * half - 3)
+    if INT26:
+        return                                   # the hall itself: mc_int2026.lobby
 
     # ---- 2. the lobby (photos L1-L3): about 21 x 27 m here (photos ~25 x 30 m; the footprint is 21 m wide) ----
     LOB = sbox(-200.0, LOB_Y0, LOB_X1, LOB_Y1).intersection(R25)
@@ -2112,6 +2124,20 @@ def tongue_skip(tongues, inset):
     return skip
 
 
+def tongue_coll(T, z):
+    """A landing tongue's collision: walls along its two sides, a slab reaching back over the gallery."""
+    o, u, n, (s0, s1), g0, L = T["o"], T["u"], T["n"], T["s"], T["g0"], T["L"]
+    pts = ccw(list(T["poly"].exterior.coords)[:-1])
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        sm = ((p[0] + q[0]) / 2 - o[0]) * n[0] + ((p[1] + q[1]) / 2 - o[1]) * n[1]
+        tm = ((p[0] + q[0]) / 2 - o[0]) * u[0] + ((p[1] + q[1]) / 2 - o[1]) * u[1]
+        if abs(tm - g0) > 1e-4 and min(abs(sm - s0), abs(sm - s1)) <= 1e-4:
+            coll_wall(p, q, z, 2.4, 0.3)
+    tc = (g0 + L + 2.0) / 2
+    c = (o[0] + u[0] * tc + n[0] * (s0 + s1) / 2, o[1] + u[1] * tc + n[1] * (s0 + s1) / 2)
+    COLL.append((c[0], c[1], z - 1.5, L + 2.0 - g0, s1 - s0, 1.5, math.atan2(u[1], u[0])))
+
+
 def tongue_build(T, z, rail_ring):
     """One landing tongue at floor height z (old frame): marble top, ceiling under it, the slab-edge fascia round its
     open sides and end, the lit strip, posts, rail tube and glass along its two sides (glass 0.3 in, up to the void's
@@ -2119,6 +2145,8 @@ def tongue_build(T, z, rail_ring):
     S_ = X1.S
     o, u, n, (s0, s1), g0, L = T["o"], T["u"], T["n"], T["s"], T["g0"], T["L"]
     poly = T["poly"]
+    if INT26:
+        return I26.tongue(T, z, tongue_coll)
     g.capshape("MAR", poly, z)
     g.capshape("CEL", poly, z - 1.5, down=True)
     pts = ccw(list(poly.exterior.coords)[:-1])
@@ -2224,6 +2252,12 @@ def interior():
     RUNS.append((pb, pa, POD_Z[1], POD_Z[2]))
     pa, pb = chord(-math.pi / 2, run2, off=3.4)        # 2F-3F back at the south end
     RUNS.append((pb, pa, POD_Z[2], POD_Z[3]))
+    LOOK26 = ("GF", "GF", "1F", "2F")
+    if INT26:                                          # 2026: every flight is an up / down pair
+        for phi, k in ((math.pi / 2, 1), (-math.pi / 2, 2)):
+            pa, pb = chord(phi, run2, off=offs[1])
+            RUNS.append((pb, pa, POD_Z[k], POD_Z[k + 1]))
+        LOOK26 += ("1F", "2F")
     TONGUES = landing_tongues(RUNS, IB.difference(ATR), ATR) if ONE else {}
 
     # floors: GF marble; slabs at 1F-3F with the void (1F also open over the lobby); the slab at the 4th level closed
@@ -2240,8 +2274,9 @@ def interior():
         else:
             slab = IB
         lift_cut = LIFT if k < OPEN_FLOORS else Polygon()   # the shaft stops under the closed 4th level
-        g.capshape("MAR", slab.difference(lift_cut), z)
-        g.capshape("CEL", slab.difference(lift_cut), z - 1.5, down=True)
+        open26 = ATR if INT26 and k == OPEN_FLOORS else Polygon()   # 2026: the ceiling over the void rises into this floor
+        g.capshape("MAR", slab.difference(lift_cut).difference(open26), z)
+        g.capshape("CEL", slab.difference(lift_cut).difference(open26), z - 1.5, down=True)
         COLL.extend(cut_rect(raster_boxes(slab, z - 1.5, z, 4.0), lift_cut))
         if k >= OPEN_FLOORS:
             continue
@@ -2252,6 +2287,18 @@ def interior():
                 # open where an escalator's landing tongue leaves the gallery (the fascia stays: hidden in the tongue)
                 tg = TONGUES.get(k, [])
                 cut_w, cut_g = tongue_skip(tg, 0.0), tongue_skip(tg, 0.3)
+                if INT26 and Polygon(hh).contains(Point(cx, cy)):
+                    spans_w = [cut_w(hh[i], hh[(i + 1) % len(hh)]) for i in range(len(hh))]
+                    for i, sp in enumerate(spans_w):
+                        p, q = hh[i], hh[(i + 1) % len(hh)]
+                        for a_, b_ in _keep_spans(sp):
+                            coll_wall((p[0] + (q[0] - p[0]) * a_, p[1] + (q[1] - p[1]) * a_),
+                                      (p[0] + (q[0] - p[0]) * b_, p[1] + (q[1] - p[1]) * b_), z, 2.4, 0.3)
+                    with g.keep(cx, cy, 0.0):
+                        I26.void_edge(k, g.f(z), [g.local(p) for p in hh], spans_w, cx, cy)
+                    for T in tg:
+                        tongue_build(T, z, None)
+                    continue
                 g.ring("GFA", hh, z - 1.5, z, inward=True)
                 g.ring("LIT", hh, z - 1.7, z - 1.5, inward=True, skip=cut_w)
                 g.ring("RAL", offset_poly(hh, 0.3), z, z + 1.9, inward=True, skip=cut_g)
@@ -2278,33 +2325,43 @@ def interior():
     # the void's ceiling under the closed 4th level: a beige-gold grid with big round lights, ringed by a wood cove
     zc = POD_Z[OPEN_FLOORS] - 1.5
     ring_pts = ccw(ellipse(cx, cy, ATR_RX, ATR_RY, 40))
-    g.cap("GRD", ring_pts, zc - 0.05, down=True)
-    for i in range(-3, 4):
-        g.box("MUL", cx + i * 6.0, cy, zc - 0.35, 0.25, 2 * ATR_RY, 0.3, 0.0, faces=("bottom", "+x", "-x"))
-    for j in range(-4, 5):
-        g.box("MUL", cx, cy + j * 6.0, zc - 0.35, 2 * ATR_RX, 0.25, 0.3, 0.0, faces=("bottom", "+y", "-y"))
+    if INT26:
+        with g.keep(cx, cy, 0.0):
+            I26.ceiling([g.local(p) for p in ring_pts], g.f(zc), cx, cy)
+            for k in range(OPEN_FLOORS):
+                I26.gallery_extras(k, g.f(POD_Z[k]), g.f(POD_Z[k + 1] - 1.5), cx, cy, ATR_RX * X1.S, ATR_RY * X1.S)
+            I26.fair(cx, cy)
+    else:
+        g.cap("GRD", ring_pts, zc - 0.05, down=True)
+        for i in range(-3, 4):
+            g.box("MUL", cx + i * 6.0, cy, zc - 0.35, 0.25, 2 * ATR_RY, 0.3, 0.0, faces=("bottom", "+x", "-x"))
+        for j in range(-4, 5):
+            g.box("MUL", cx, cy + j * 6.0, zc - 0.35, 2 * ATR_RX, 0.25, 0.3, 0.0, faces=("bottom", "+y", "-y"))
     for (dx, dy) in ((0, 0), (-10, -12), (10, -12), (-10, 12), (10, 12), (0, -20), (0, 20)):
         disc = [(cx + dx + 2.0 * math.cos(a * math.pi / 8), cy + dy + 2.0 * math.sin(a * math.pi / 8)) for a in range(16)]
-        g.cap("LIT", disc, zc - 0.45, down=True)
+        if not INT26:
+            g.cap("LIT", disc, zc - 0.45, down=True)
         LIGHTS.append({"p": (cx + dx, cy + dy, zc - 1.5), "kind": "atrium"})
-    g.ring("WOD", ring_pts, zc - 2.8, zc, inward=True)
+    if not INT26:
+        g.ring("WOD", ring_pts, zc - 2.8, zc, inward=True)
     g.annulus("WOD", offset_poly(ring_pts, 0.01), offset_poly(ring_pts, -1.2), zc - 2.8, down=True) if False else None
 
     # the escalators (RUNS, above)
-    def escalator(p_lo, p_hi, z0, z1, wdt=6.0):
+    def escalator(p_lo, p_hi, z0, z1, wdt=6.0, look=None):
         if ONE:
             # 1:1: built at true size in a KEEP frame at the bottom landing, reaching the scaled top landing
             with g.keep(p_lo[0], p_lo[1], z0):
                 ph = g.local(p_hi)
-                return _escalator(p_lo, ph, z0, z0 + g.f(z1) - g.f(z0), wdt)
+                return _escalator(p_lo, ph, z0, z0 + g.f(z1) - g.f(z0), wdt, look)
         return _escalator(p_lo, p_hi, z0, z1, wdt)
 
-    def _escalator(p_lo, p_hi, z0, z1, wdt=6.0):
+    def _escalator(p_lo, p_hi, z0, z1, wdt=6.0, look=None):
         """A real escalator (owner, 2026-11-16: "its an elevator, not like that"): a truss from p_lo at z0 to p_hi at z1
         (plan points just outside the void, on the galleries) with real steps, red-brown side cladding (photos 61,35,25)
         under a steel deck strip, glass balustrades with black rubber handrails rounded over at both ends, a flat landing
         run of two steps at each end, steel landing plates."""
         d = unit((p_hi[0] - p_lo[0], p_hi[1] - p_lo[1]))
+        clad, glass = I26.ESC_LOOK[look] if look else ("ESC", "RAL")
 
         def q2(grp, a, b, c, e):
             g.quad(grp, a, b, c, e)
@@ -2338,6 +2395,9 @@ def interior():
             zb = z0 + rise * k / nst + 0.1
             q2("STP", P(t0, -step_hw, zb), P(t0, step_hw, zb), P(t0, step_hw, zt), P(t0, -step_hw, zt))   # riser
             q2("STP", P(t0, -step_hw, zt), P(t1, -step_hw, zt), P(t1, step_hw, zt), P(t0, step_hw, zt))  # tread
+            if look:                                                  # yellow edge lines on every step (2026)
+                for s_ in (-step_hw + 0.08, step_hw - 0.3):
+                    g.quad("YLN", P(t0 + 0.06, s_, zt + 0.06), P(t1 - 0.06, s_, zt + 0.06), P(t1 - 0.06, s_ + 0.22, zt + 0.06), P(t0 + 0.06, s_ + 0.22, zt + 0.06))
         q2("STP", P(run - flat, -step_hw, z1 + 0.1), P(run, -step_hw, z1 + 0.1), P(run, step_hw, z1 + 0.1), P(run - flat, step_hw, z1 + 0.1))
         # the truss: side cladding from under the steps to the deck, the deck strip, the underside
         DEP, DECK = 2.6, 1.2
@@ -2348,7 +2408,7 @@ def interior():
                 za, zb = line_z(a), line_z(b)
                 # outer face
                 q = [P(a, s_out, za - DEP), P(b, s_out, zb - DEP), P(b, s_out, zb + DECK), P(a, s_out, za + DECK)]
-                q2("ESC", *(q if side < 0 else q[::-1]))
+                q2(clad, *(q if side < 0 else q[::-1]))
                 # inner skirt (faces the steps)
                 q = [P(a, s_in, za + 0.1), P(b, s_in, zb + 0.1), P(b, s_in, zb + DECK), P(a, s_in, za + DECK)]
                 q2("STL", *(q[::-1] if side < 0 else q))
@@ -2361,7 +2421,7 @@ def interior():
             for a, b in zip(ts, ts[1:]):
                 za, zb = line_z(a), line_z(b)
                 q = [P(a, sm, za + DECK), P(b, sm, zb + DECK), P(b, sm, zb + DECK + 1.9), P(a, sm, za + DECK + 1.9)]
-                g.quad("RAL", *q)
+                (q2 if look else g.quad)(glass, *q)
                 g.tube("DRK", P(a, sm, za + DECK + 2.0), P(b, sm, zb + DECK + 2.0), 0.35)
             for (t_end, z_end, dirn) in ((0.0, z0, -1), (run, z1, 1)):
                 prev = P(t_end, sm, z_end + DECK + 2.0)
@@ -2373,11 +2433,12 @@ def interior():
             # end caps of the truss
             for (t_end, z_end) in ((0.0, z0), (run, z1)):
                 q = [P(t_end, s_out, z_end - DEP), P(t_end, s_in, z_end - DEP), P(t_end, s_in, z_end + DECK), P(t_end, s_out, z_end + DECK)]
-                q2("ESC", *q)
-                q2("ESC", *q[::-1])
+                q2(clad, *q)
+                if not look:
+                    q2(clad, *q[::-1])
         for a, b in zip(ts, ts[1:]):
             za, zb = line_z(a), line_z(b)
-            q2("ESC", P(a, hw, za - DEP), P(b, hw, zb - DEP), P(b, -hw, zb - DEP), P(a, -hw, za - DEP))
+            q2(clad, P(a, hw, za - DEP), P(b, hw, zb - DEP), P(b, -hw, zb - DEP), P(a, -hw, za - DEP))
         # landing plates on the floors
         g.box("STL", p_lo[0] - d[0] * 1.6, p_lo[1] - d[1] * 1.6, z0, wdt, 3.2, 0.12, yaw + math.pi / 2)
         g.box("STL", p_hi[0] + d[0] * 1.6, p_hi[1] + d[1] * 1.6, z1, wdt, 3.2, 0.12, yaw + math.pi / 2)
@@ -2400,8 +2461,8 @@ def interior():
                 zl = min(line_z(a), line_z(b))
                 COLL.append((c[0], c[1], zl, b - a, 0.8, abs(line_z(b) - line_z(a)) + DECK + 2.0, yaw))
 
-    for p_lo, p_hi, z0, z1 in RUNS:
-        escalator(p_lo, p_hi, z0, z1)
+    for i_, (p_lo, p_hi, z0, z1) in enumerate(RUNS):
+        escalator(p_lo, p_hi, z0, z1, look=LOOK26[i_] if INT26 else None)
 
     # shops round the galleries on GF-3F: glass fronts (door in the middle), white fascia with a warm strip and a sign,
     # charcoal square columns, partitions to the outer wall, a caramel floor border, downlights in the gallery ceiling
@@ -2449,11 +2510,15 @@ def interior():
                 for (pa, pb) in segs:
                     g.wall("GLS", pa, pb, z + 0.1, top_z - 2.0, inward=True)
                     coll_wall(pa, pb, z, top_z - 2.0 - z, 0.4)
-                g.wall("MUW", p, q, top_z - 2.0, top_z, inward=True)
+                if not INT26:
+                    g.wall("MUW", p, q, top_z - 2.0, top_z, inward=True)
                 g.wall("LIT", p, q, top_z, top_z + 0.25, inward=True)
+            if INT26:
+                with g.keep(cx, cy, 0.0):
+                    I26.shop_band(k, u, [g.local(p) for p in pts], g.f(top_z - 2.0), g.f(top_z), cx, cy)
             for s in (0, 4):
                 p = pts[s]
-                g.box("CHR", p[0], p[1], z, 1.6, 1.6, h - 1.5, math.atan2(p[1] - cy, p[0] - cx))
+                g.box("GRC" if INT26 else "CHR", p[0], p[1], z, 1.6, 1.6, h - 1.5, math.atan2(p[1] - cy, p[0] - cx))
                 COLL.append((p[0], p[1], z, 1.6, 1.6, h - 1.5, math.atan2(p[1] - cy, p[0] - cx)))
             # the sign on the fascia (a SurfaceGui text in Studio), facing the gallery
             sp = pts[2]

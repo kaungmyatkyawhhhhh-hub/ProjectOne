@@ -329,6 +329,43 @@ def void_edge(k, F, hole, spans_w, cx, cy):
     M.g.annulus("YLN", offset_poly(hole, 1.75), offset_poly(hole, 1.52), F + 0.07)
 
 
+# escalators by the floor they start on: (side cladding, balustrade)
+ESC_LOOK = {"GF": ("OKM", "GYG"), "1F": ("NVY", "GLC"), "2F": ("LGW", "GLC")}
+
+
+def tongue(T, z, coll_):
+    """An escalator's landing (mc3d.landing_tongues) with the 2026 edge: floor and ceiling as before, veneer or grey
+    sides, the same curb, glass, posts and timber rail as the void's edge. Called in mc3d's old frame."""
+    g = M.g
+    g.capshape("MAR", T["poly"], z)
+    g.capshape("CEL", T["poly"], z - 1.5, down=True)
+    coll_(T, z)
+    cx, cy = M.DOME
+    F, k = g.f(z), M.POD_Z.index(z)
+    side = "OKM" if k == 2 else "LGW"
+    with g.keep(cx, cy, 0.0):
+        pts = [g.local(p) for p in ccw(list(T["poly"].exterior.coords)[:-1])]
+        o, u, n = g.local(T["o"]), T["u"], T["n"]
+        S_ = M.X1.S
+        s0, s1, g0 = T["s"][0] * S_, T["s"][1] * S_, T["g0"] * S_
+        at = lambda p: ((p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1], (p[0] - o[0]) * n[0] + (p[1] - o[1]) * n[1])
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            (tp, sp), (tq, sq) = at(p), at(q)
+            end = abs(tp - g0) < 1e-3 and abs(tq - g0) < 1e-3
+            sm = (sp + sq) / 2
+            if not end and min(abs(sm - s0), abs(sm - s1)) > 1e-3:
+                continue                                                  # the root on the gallery's edge
+            g.wall(side, p, q, F - 1.875, F)
+            if end:
+                continue
+            sg = 1 if abs(sm - s0) < 1e-3 else -1                         # toward the landing's middle
+            ta, tb = g0 + M.TONGUE_RAIL_CLEAR, max(tp, tq) + 0.75
+            P = lambda t, d: (o[0] + u[0] * t + n[0] * (sm + sg * d), o[1] + u[1] * t + n[1] * (sm + sg * d))
+            c = P((ta + tb) / 2, 0.25)
+            box("SPS", c[0], c[1], F, tb - ta, 0.5, CURB, math.atan2(u[1], u[0]), faces=SIDES)
+            rail(P(ta, 0), P(tb - 0.4, 0), F, (n[0] * sg, n[1] * sg))
+
+
 def ceiling(hole, zc, cx, cy):
     """The ceiling over the void: a wood veneer band rising from the gallery ceiling, lit in pools by small downlights,
     and a light-grey open-grid metal ceiling with large round lamps inside it."""
