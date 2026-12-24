@@ -2728,7 +2728,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		-- (the Z223's long cabin: the glow reached the rear seats through the body and showed red in the pillars;
 		-- the Lightweight's engine and red roll cage under the rear glass turned red when braking; the Sovereign Highlands'
 		-- boot and rear seats glowed red through its big tailgate glass)
-		att.Position = root.CFrame:PointToObjectSpace((groundCF * CFrame.new(imported.tailGlow)).Position) + Vector3.new(0, 0, if id == "bentz_s680" then 4 elseif id == "audy_r8_lw" then 3 elseif id == "bentlee_bentayga" then 4.5 else 0)
+		att.Position = root.CFrame:PointToObjectSpace((groundCF * CFrame.new(imported.tailGlow)).Position) + Vector3.new(0, 0, if id == "bentz_s680" then 4 elseif id == "audy_r8_lw" then 3 elseif id == "bentlee_bentayga" then 4.5 else 1.6) -- (24 Dec: at 0 the light sat on the bumper: a red dot)
 		att.Parent = root
 		local glow = Instance.new("PointLight")
 		glow.Name = "RearGlow"

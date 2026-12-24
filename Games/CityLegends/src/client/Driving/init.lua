@@ -1704,7 +1704,7 @@ local function setLights(s: State, on: boolean)
 		return
 	end
 	for _, d in s.model:GetDescendants() do
-		if d:IsA("SpotLight") or (d:IsA("SurfaceLight") and d.Parent and d.Parent.Name:lower():find("head")) then
+		if (d:IsA("SpotLight") and d.Name ~= "TailRoadGlow") or (d:IsA("SurfaceLight") and d.Parent and d.Parent.Name:lower():find("head")) then
 			d.Enabled = on
 		end
 	end
@@ -2060,7 +2060,7 @@ local function updateOthers(dt: number?)
 		if lights ~= nil and lights ~= o.lights and not lamps then
 			o.lights = lights :: boolean
 			for _, d in model:GetDescendants() do
-				if d:IsA("SpotLight") then
+				if d:IsA("SpotLight") and d.Name ~= "TailRoadGlow" then
 					d.Enabled = lights :: boolean
 				end
 			end
@@ -2930,6 +2930,7 @@ function Driving.attach(model: Model)
 		att.CFrame = CFrame.lookAt(at, at + Vector3.new(0, -1, 0.9))
 		att.Parent = root
 		local l = Instance.new("SpotLight")
+		l.Name = "TailRoadGlow" -- (code that looks for a car's headlights skips this name)
 		l.Color = Color3.fromRGB(255, 28, 18)
 		l.Range = 14
 		l.Angle = 90

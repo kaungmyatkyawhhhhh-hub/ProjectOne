@@ -23,7 +23,7 @@ local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 
 local L = Config.Lamps
-local AMBER = Color3.fromRGB(255, 140, 16)
+local AMBER = Color3.fromRGB(255, 108, 0) -- (24 Dec: 255,140,16 came out yellow on a lit Neon lens)
 local WHITE = Color3.fromRGB(255, 252, 244)
 
 local CarLamps = {}
@@ -161,7 +161,7 @@ local function build(model: Model): Car?
 			if type(src) == "string" and src:sub(1, 7) == "LampFx_" then
 				parts[src:sub(8)] = d
 			end
-		elseif d:IsA("SpotLight") and d.Name ~= "LampBeam" then
+		elseif d:IsA("SpotLight") and d.Name ~= "LampBeam" and d.Name ~= "TailRoadGlow" then -- (24 Dec: the tail lamps' red road light was taken for the headlight: red headlights)
 			d.Enabled = false
 			source = source or d
 		end

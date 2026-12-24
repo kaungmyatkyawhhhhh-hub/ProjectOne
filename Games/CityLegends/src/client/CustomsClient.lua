@@ -339,7 +339,7 @@ local function paintCar(model: Model, look: Look)
 	local head = CU.Headlights[look.head or "white"] or CU.Headlights.white
 	local hc = Color3.fromRGB(head[1], head[2], head[3])
 	for _, d in model:GetDescendants() do
-		if d:IsA("SpotLight") or (d:IsA("SurfaceLight") and d.Parent and d.Parent.Name:lower():find("head")) then
+		if (d:IsA("SpotLight") and d.Name ~= "TailRoadGlow") or (d:IsA("SurfaceLight") and d.Parent and d.Parent.Name:lower():find("head")) then
 			(d :: Light).Color = hc
 		end
 	end

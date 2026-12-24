@@ -25,6 +25,7 @@ local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local GuiService = game:GetService("GuiService")
 local HudSpeedo = require(script.Parent:WaitForChild("HudSpeedo"))
+local Pack = require(script.Parent:WaitForChild("PackKit")) -- (24 Dec) the Myanmar City look: outlines, tiles, slants
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -313,6 +314,8 @@ function UI.startPrompt(show: boolean)
 			for _, d in f:GetDescendants() do
 				if d:IsA("TextLabel") then
 					tween(d, 0.25, { TextTransparency = 1, BackgroundTransparency = 1 })
+				elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					tween(d, 0.25, { ImageTransparency = 1, BackgroundTransparency = 1 })
 				elseif d:IsA("UIStroke") then
 					tween(d, 0.25, { Transparency = 1 })
 				end
@@ -326,43 +329,32 @@ function UI.startPrompt(show: boolean)
 	if startPrompt or not hud then
 		return
 	end
-	local f = new("Frame", {
+	-- (24 Dec) a gold key and outlined words, no plate; on a phone the whole gold button starts the car
+	local touch = UI.isTouch
+	local f = Pack.scaled({
 		Name = "StartPrompt",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0.66, 0), -- (clear of the GET OUT pill and the cash)
-		Size = UDim2.fromOffset(300, 54),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
+		Position = UDim2.new(0.5, 0, 0.62, 0), -- (clear of the GET OUT button)
+		Size = if touch then UDim2.fromOffset(190, 50) else UDim2.fromOffset(460, 74),
 		Parent = hud,
-	}, { corner(12), stroke(Theme.Accent, 1.5, 0.15) })
-	local key = label({
-		Text = if UI.isTouch then "START" else "F",
-		TextSize = if UI.isTouch then 15 else 28,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Theme.Panel,
-		BackgroundColor3 = Theme.Accent,
-		BackgroundTransparency = 0,
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 12, 0.5, 0),
-		Size = UDim2.fromOffset(if UI.isTouch then 70 else 36, 36),
-		Parent = f,
 	})
-	corner(8).Parent = key
-	label({
-		Text = if UI.isTouch then "Tap to start up" else "Press F to start up",
-		TextSize = 20,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Theme.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.new(0, if UI.isTouch then 96 else 60, 0, 0),
-		Size = UDim2.new(1, -70, 1, 0),
-		Parent = f,
-	})
+	local key: any
+	if touch then
+		key = Pack.button("gold", "Tap to start up", 17, { Name = "Start", Size = UDim2.fromScale(1, 1), Parent = f })
+		key.Activated:Connect(function()
+			if UI.onCarKey then
+				UI.onCarKey(Enum.KeyCode.F)
+			end
+		end)
+	else
+		key = Pack.button("gold", "F", 34, { Name = "Start", Size = UDim2.fromOffset(70, 70), Parent = f })
+		Pack.text("Press F to start up", 34, 8, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(92, 0), Size = UDim2.new(1, -92, 0, 70), Parent = f })
+	end
 	startPrompt = f
 	-- a slow pulse on the key so it catches the eye
 	local t0 = os.clock()
 	startPulse = RunService.RenderStepped:Connect(function()
-		key.BackgroundTransparency = 0.25 - 0.25 * math.cos((os.clock() - t0) * 4)
+		key.ImageTransparency = 0.2 - 0.2 * math.cos((os.clock() - t0) * 4)
 	end)
 end
 
@@ -400,15 +392,15 @@ UI.closeCarMenu = function() end
 -- important buttons in mobile driving are missing"; his reference: Driving Empire, where 80% play on
 -- phones) the middle of the screen stays clear for the car and the road. Drawn for a 375-high phone,
 -- scaled up on tablets, inside the notch and Roblox's top bar (ScreenInsets):
---   bottom left:   ◀ ▶ steering (where Roblox's thumbstick sits on foot), the round N2O above ▶
---   bottom right:  GAS as a tall pedal, BRAKE as a wide one, a small speed box (speed, gear, revs,
---                  fuel) over BRAKE, the round DRIFT (handbrake) over GAS, ▼ ▲ round paddles in sequential
---   bottom middle: the GET OUT / GET IN pill (faded while moving) over CAM, LIGHTS, RADIO and •••, the
+--   bottom left:   ◀ ▶ steering (where Roblox's thumbstick sits on foot)
+--   bottom right:  GAS as a tall green pedal, BRAKE as a red one, the dial (HudSpeedo) left of them, DRIFT
+--                  (handbrake) over GAS, N2O with its bottle over BRAKE, ▼ ▲ paddles over the dial in sequential
+--   bottom middle: the GET OUT / GET IN button (faded while moving) over camera, lights, radio and •••, the
 --                  car menu with every other driving key (signals, first person, gearbox, park brake,
 --                  TC, cruise, engine, reset, photo, doors, put the car away)
+-- (24 Dec, owner: the approved drawing) black outlines, square tiles, drawn for a 390-high phone (Pack.scaled).
 -- Roblox's own thumbstick and jump button are off in a car (touchVisible).
 function UI.buildTouchControls()
-	local preview = RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true
 	local sg = new("ScreenGui", {
 		Name = "TouchDrive",
 		ResetOnSpawn = false,
@@ -419,85 +411,57 @@ function UI.buildTouchControls()
 	})
 	local holder = new("Frame", { Name = "Drive", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 10, Parent = sg })
 	touchHolder = holder
-	local GREEN = Color3.fromRGB(70, 230, 110)
-	local BLUE = Color3.fromRGB(110, 170, 255)
-	local scales: { UIScale } = {}
-	local function cluster(parent: Instance, anchor: Vector2, pos: UDim2, w: number, h: number): Frame
-		local f = new("Frame", { BackgroundTransparency = 1, AnchorPoint = anchor, Position = pos, Size = UDim2.fromOffset(w, h), Parent = parent })
-		table.insert(scales, new("UIScale", { Parent = f }))
-		return f
+	local function cluster(parent: Instance, anchor: Vector2, pos: UDim2, w: number, h: number): any
+		return Pack.scaled({ AnchorPoint = anchor, Position = pos, Size = UDim2.fromOffset(w, h), Parent = parent })
 	end
-	local left = cluster(holder, Vector2.new(0, 1), UDim2.new(0, 14, 1, -12), 180, 150)
-	local right = cluster(holder, Vector2.new(1, 1), UDim2.new(1, -14, 1, -12), 230, 204)
-	-- (the middle shows on foot too: the GET IN pill lives there)
-	local middle = cluster(sg, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 172, 90)
+	local left = cluster(holder, Vector2.new(0, 1), UDim2.new(0, 16, 1, -14), 172, 78)
+	local right = cluster(holder, Vector2.new(1, 1), UDim2.new(1, -16, 1, -14), 300, 204)
+	-- (the middle shows on foot too: the GET IN button lives there; it sits between the arrows and the dial)
+	local middle = cluster(sg, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 176, 92)
 	touchPillParent = middle
 	local function fit()
-		local h = if preview then 375 else sg.AbsoluteSize.Y
-		local k = math.clamp(h / 375, 1, 1.5) -- phones as drawn, tablets up to 1.5x
-		for _, s in scales do
-			s.Scale = k
-		end
+		middle.Position = UDim2.new(0.5, -64 * Pack.scaleNow(), 1, -8)
 	end
 	sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
-	-- a held button in the HUD's style (dark panel, coloured outline): round = a circle
-	local function touchButton(parent: Instance, text: string, pos: UDim2, size: UDim2, color: Color3, onDown: () -> (), onUp: () -> (), round: boolean?): TextButton
-		local b: TextButton = new("TextButton", {
-			AutoButtonColor = false,
-			Text = text,
-			Font = Enum.Font.GothamBlack,
-			TextSize = if size.Y.Offset >= 80 then 18 else 13,
-			TextColor3 = Theme.Text,
-			BackgroundColor3 = Theme.Panel,
-			BackgroundTransparency = 0.25,
-			AnchorPoint = Vector2.new(0, 1),
-			Position = pos,
-			Size = size,
-			Parent = parent,
-		}, { if round then new("UICorner", { CornerRadius = UDim.new(1, 0) }) else corner(14), stroke(color, 2, 0.2) })
+	-- a held button: style = a PackKit tile ("tile", "dark", "red", "green"), nil = only what is drawn on it
+	local function touchButton(parent: Instance, text: string, pos: UDim2, size: UDim2, style: string?, onDown: () -> (), onUp: () -> ()): (any, any)
+		local b: any = Pack.piece(style or "tile", nil, { Name = text, AnchorPoint = Vector2.new(0, 1), Position = pos, Size = size, Parent = parent }, "ImageButton")
+		if not style then
+			b.Image = ""
+			b.BackgroundTransparency = 1
+		end
+		local tall = size.Y.Offset >= 70
+		local word = Pack.text(text, if tall then 17 else 13, if tall then 4.5 else 3.6, { Name = "Word", ZIndex = 2, Parent = b })
 		-- (2026-11-04) the touch holding this button: it lets go when that touch ends, wherever the
 		-- thumb slid to (the button's own InputEnded can miss it, and GAS or the steering stayed on)
 		local held: InputObject? = nil
 		b.InputBegan:Connect(function(input)
 			if not held and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 				held = input
-				b.BackgroundTransparency = 0
+				b.ImageColor3 = Color3.fromRGB(170, 170, 170) -- (pressed: darker)
 				onDown()
 			end
 		end)
 		UserInputService.InputEnded:Connect(function(input)
 			if held and (input == held or (input.UserInputType == Enum.UserInputType.MouseButton1 and held.UserInputType == Enum.UserInputType.MouseButton1)) then
 				held = nil
-				b.BackgroundTransparency = 0.25
+				b.ImageColor3 = WHITE
 				onUp()
 			end
 		end)
-		return b
+		return b, word
 	end
-	-- a pedal: the same button with ridges across it and its name small at the foot
-	local function pedal(parent: Instance, name: string, pos: UDim2, size: UDim2, color: Color3, onDown: () -> (), onUp: () -> ()): TextButton
-		local b = touchButton(parent, "", pos, size, color, onDown, onUp)
-		local ridges = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 10), Size = UDim2.new(1, -24, 1, -34), Parent = b }, {
-			new("UIListLayout", { Padding = UDim.new(0, 7), VerticalAlignment = Enum.VerticalAlignment.Center }),
-		})
-		for _ = 1, math.max(3, math.floor((size.Y.Offset - 34) / 14)) do
-			new("Frame", { Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = color, BackgroundTransparency = 0.55, BorderSizePixel = 0, Parent = ridges }, { corner(3) })
-		end
-		label({ Text = name, TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = color, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, 0, 0, 16), Parent = b })
-		return b
-	end
-	-- (2026-11-26) on foot: the round SPRINT button left of Roblox's jump button (a tap toggles it;
-	-- client/Sprint switches it off when you stop walking), lit in the accent colour while on
-	local sprintHolder = cluster(sg, Vector2.new(1, 1), UDim2.new(1, -104, 1, -24), 64, 64)
+	-- (2026-11-26) on foot: the SPRINT button left of Roblox's jump button (a tap toggles it;
+	-- client/Sprint switches it off when you stop walking), gold while on
+	local sprintHolder = cluster(sg, Vector2.new(1, 1), UDim2.new(1, -104, 1, -24), 66, 66)
 	sprintHolder.Visible = false
-	local sprintBtn = touchButton(sprintHolder, "SPRINT", UDim2.new(0, 0, 1, 0), UDim2.fromOffset(64, 64), Theme.Accent, function()
+	local sprintBtn, sprintWord = touchButton(sprintHolder, "SPRINT", UDim2.new(0, 0, 1, 0), UDim2.fromOffset(66, 66), "tile", function()
 		if UI.onSprintTouch then
 			UI.onSprintTouch()
 		end
-	end, function() end, true)
+	end, function() end)
 	sprintBtn.Name = "SprintButton"
-	local sprintStroke = sprintBtn:FindFirstChildOfClass("UIStroke") :: UIStroke
 	local sprintShown, sprintLit = false, false
 	UI.setSprintButton = function(show: boolean, on: boolean)
 		show = show and hud.Visible and touchOnFoot
@@ -507,9 +471,9 @@ function UI.buildTouchControls()
 		end
 		if on ~= sprintLit then
 			sprintLit = on
-			sprintBtn.BackgroundColor3 = if on then Theme.Accent:Lerp(Theme.Panel, 0.45) else Theme.Panel
-			sprintStroke.Color = if on then WHITE else Theme.Accent
-			sprintStroke.Thickness = if on then 3 else 2
+			Pack.paint(sprintBtn, if on then "gold" else "tile")
+			sprintWord.TextColor3 = if on then Pack.ON_GOLD else WHITE
+			sprintWord.UIStroke.Enabled = not on
 		end
 	end
 	local noop = function() end
@@ -525,27 +489,50 @@ function UI.buildTouchControls()
 		return UDim2.new(0, x, 1, -bottom)
 	end
 
-	-- left: steering, the round N2O over ▶
+	local function drawOn(b: any, kind: string, size: number): any
+		b.Word.Text = ""
+		return Pack.icon(kind, size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = b })
+	end
+
+	-- left: steering
 	local steerL, steerR = false, false
 	local function updSteer()
 		UI.touch.steer = (if steerR then 1 else 0) - (if steerL then 1 else 0)
 	end
-	local sl = touchButton(left, "◀", at(0, 0), UDim2.fromOffset(86, 84), Theme.Accent, function()
+	local sl = touchButton(left, "SteerLeft", at(0, 0), UDim2.fromOffset(82, 78), "tile", function()
 		steerL = true
 		updSteer()
 	end, function()
 		steerL = false
 		updSteer()
 	end)
-	local sr = touchButton(left, "▶", at(94, 0), UDim2.fromOffset(86, 84), Theme.Accent, function()
+	local sr = touchButton(left, "SteerRight", at(90, 0), UDim2.fromOffset(82, 78), "tile", function()
 		steerR = true
 		updSteer()
 	end, function()
 		steerR = false
 		updSteer()
 	end)
-	sl.TextSize, sr.TextSize = 32, 32
-	local nitroBtn = touchButton(left, "N2O", at(110, 92), UDim2.fromOffset(56, 56), BLUE, function()
+	drawOn(sl, "left", 40)
+	drawOn(sr, "right", 40)
+
+	-- right: the pedals, N2O over BRAKE, DRIFT over GAS, the paddles over the dial
+	touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "green", function()
+		UI.touch.throttle = 1
+	end, function()
+		UI.touch.throttle = 0
+	end)
+	touchButton(right, "BRAKE", at(130, 0), UDim2.fromOffset(84, 78), "red", function()
+		UI.touch.brake = 1
+	end, function()
+		UI.touch.brake = 0
+	end)
+	touchButton(right, "DRIFT", at(222, 120), UDim2.fromOffset(78, 48), "tile", function()
+		UI.touch.handbrake = true
+	end, function()
+		UI.touch.handbrake = false
+	end)
+	local nitroBtn, nitroWord = touchButton(right, "N2O", at(130, 86), UDim2.fromOffset(84, 48), "tile", function()
 		if UI.onNitroTouch then
 			UI.onNitroTouch(true)
 		end
@@ -553,62 +540,30 @@ function UI.buildTouchControls()
 		if UI.onNitroTouch then
 			UI.onNitroTouch(false)
 		end
-	end, true)
+	end)
+	nitroWord.Size = UDim2.new(1, 0, 1, -12)
+	-- the bottle: how much is left (Driving's nitroHud fills it)
+	local _, bottle = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -20, 0, 6), ZIndex = 2, Parent = nitroBtn }, 2)
+	bottle.UIGradient.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255), Color3.fromRGB(60, 130, 255))
+	bottle.ZIndex = 3
+	UI.nitroFill = bottle
 	nitroBtn.Visible = false
 	UI.showNitroButton = function(on: boolean)
 		nitroBtn.Visible = on
 	end
-
-	-- right: the pedals, the speed box, DRIFT and the paddles
-	pedal(right, "GAS", at(146, 0), UDim2.fromOffset(84, 140), Theme.Money, function()
-		UI.touch.throttle = 1
-	end, function()
-		UI.touch.throttle = 0
-	end)
-	pedal(right, "BRAKE", at(8, 0), UDim2.fromOffset(130, 80), Theme.Danger, function()
-		UI.touch.brake = 1
-	end, function()
-		UI.touch.brake = 0
-	end)
-	touchButton(right, "DRIFT", at(160, 148), UDim2.fromOffset(56, 56), Theme.Accent2, function()
-		UI.touch.handbrake = true
-	end, function()
-		UI.touch.handbrake = false
-	end, true).TextSize = 11
-	local box = new("Frame", {
-		Name = "SpeedBox",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = at(8, 88),
-		Size = UDim2.fromOffset(130, 42),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.2,
-		Parent = right,
-	}, { corner(10), stroke(Theme.Stroke, 1.2, 0.2) })
-	local speedText = label({ Text = "0", TextSize = 24, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromOffset(6, 3), Size = UDim2.fromOffset(56, 28), Parent = box })
-	local unitText = label({ Text = "MPH", TextSize = 10, Font = Enum.Font.GothamBlack, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(66, 12), Size = UDim2.fromOffset(30, 14), Parent = box })
-	local gearText = label({ Text = "N", TextSize = 16, Font = Enum.Font.GothamBlack, BackgroundColor3 = Theme.PanelLight, BackgroundTransparency = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 5), Size = UDim2.fromOffset(26, 24), Parent = box })
-	corner(6).Parent = gearText
-	local revBack = new("Frame", { Position = UDim2.new(0, 8, 1, -9), Size = UDim2.new(1, -16, 0, 3), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = box }, { corner(2) })
-	local revFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, Parent = revBack }, { corner(2) })
-	touchFuel = new("Frame", { Position = UDim2.new(0, 8, 1, -4), Size = UDim2.new(1, -16, 0, 2), BackgroundColor3 = GREEN, BorderSizePixel = 0, Parent = box })
-	touchReadout = function(speed: number, rev: number, gear: string)
-		speedText.Text = tostring(math.floor(speed + 0.5))
-		unitText.Text = if speedKmh then "KM/H" else "MPH"
-		gearText.Text = gear
-		revFill.Size = UDim2.fromScale(math.clamp(rev, 0, 1), 1)
-		revFill.BackgroundColor3 = if rev > 0.9 then Theme.Danger else Theme.Accent
-	end
 	-- (2026-11-08) the manual gearbox on a phone: shift paddles, down and up (shown while it's sequential)
-	local shiftDown = touchButton(right, "▼", at(8, 138), UDim2.fromOffset(44, 44), BLUE, function()
+	local shiftDown = touchButton(right, "ShiftDown", at(4, 152), UDim2.fromOffset(54, 46), "tile", function()
 		if UI.onShift then
 			UI.onShift(-1)
 		end
-	end, noop, true)
-	local shiftUp = touchButton(right, "▲", at(60, 138), UDim2.fromOffset(44, 44), BLUE, function()
+	end, noop)
+	local shiftUp = touchButton(right, "ShiftUp", at(64, 152), UDim2.fromOffset(54, 46), "tile", function()
 		if UI.onShift then
 			UI.onShift(1)
 		end
-	end, noop, true)
+	end, noop)
+	drawOn(shiftDown, "down", 26)
+	drawOn(shiftUp, "up", 26)
 	shiftUp.Visible, shiftDown.Visible = false, false
 	UI.showShiftPaddles = function(on: boolean)
 		shiftUp.Visible, shiftDown.Visible = on, on
@@ -617,74 +572,75 @@ function UI.buildTouchControls()
 	-- middle: CAM, LIGHTS, RADIO, ••• under the GET OUT pill (makePill puts it here)
 	-- (26 Nov, modern-HUD study: touch targets 44 pt+, no text under 18 px over gameplay) drawn icons, not 8-10 px
 	-- words: they read the same in Burmese (the LIGHTS word became a long Burmese one that didn't fit)
-	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(188, 44), Parent = holder })
-	icons.Parent = middle
-	local function small(kind: string, x: number, color: Color3, onDown: () -> (), onUp: (() -> ())?): TextButton
-		local b = touchButton(icons, "", at(x, 0), UDim2.fromOffset(44, 44), color, onDown, onUp or noop)
-		b.Name = kind
-		icon(kind, b, 24)
+	-- (24 Dec) no plates under them: a white outlined drawing in a 44 px touch area
+	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(188, 46), Parent = middle })
+	local function small(kind: string, x: number, onDown: () -> (), onUp: (() -> ())?): any
+		local b = touchButton(icons, kind, at(x, 0), UDim2.fromOffset(47, 46), nil, onDown, onUp or noop)
+		drawOn(b, kind, 26)
 		return b
 	end
-	small("camera", 0, BLUE, function()
+	small("camera", 0, function()
 		if UI.onCameraButton then
 			UI.onCameraButton()
 		end
 	end)
 	-- (2026-11-07) the new models' headlights: tap = next mode, hold = flash (Driving.lampPress / lampRelease)
-	lampButton = small("headlight", 48, GREEN, key(Enum.KeyCode.L), function()
+	lampButton = small("light", 47, key(Enum.KeyCode.L), function()
 		if UI.onLampRelease then
 			UI.onLampRelease()
 		end
 	end)
-	-- the lamp mode as one letter in the corner (A auto, L low, H high; off = the red ring)
-	lampMark = label({ Text = "", TextSize = 11, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Text, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -3, 1, -1), Size = UDim2.fromOffset(12, 12), Parent = lampButton })
-	small("radio", 96, BLUE, key(Enum.KeyCode.R))
-	local moreBtn = small("dots", 144, Theme.Accent2, noop)
+	-- the lamp mode as one letter in the corner (A auto, L low, H high) and as the drawing's colour (setLampMode)
+	lampMark = Pack.text("", 12, 3, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = lampButton })
+	small("radio", 94, key(Enum.KeyCode.R))
+	local moreBtn = small("dots", 141, noop)
 
 	-- the ••• car menu: a panel over the middle, in the side panels' style; ••• (now X) closes it
-	local COLS, TW, TH, GAP, TOP = 5, 64, 44, 6, 26
-	local panel = new("Frame", {
+	-- (24 Dec: a dark tile with the gold title band; in the middle of the screen, clear of the money at the top left)
+	local COLS, TW, TH, GAP, TOP = 5, 66, 46, 5, 24
+	local panel = Pack.piece("tile", nil, {
 		Name = "CarMenu",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -52),
+		Position = UDim2.new(0.5, 80, 0, -50),
 		Size = UDim2.fromOffset(COLS * TW + (COLS - 1) * GAP + 16, TOP + 3 * TH + 2 * GAP + 8), -- (a 4th row only for DOORS, below)
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.08,
 		Active = true,
 		Visible = false,
 		ZIndex = 20,
 		Parent = icons,
-	}, { corner(14), stroke(Theme.Stroke, 1.5, 0.15) })
-	label({ Text = "CAR", TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 4), Size = UDim2.new(1, -24, 0, 18), ZIndex = 21, Parent = panel })
+	})
+	Pack.slant("band", "CAR", 14, { Name = "Title", Position = UDim2.fromOffset(-6, -10), Size = UDim2.fromOffset(110, 28), ZIndex = 22, Active = false, Selectable = false, Parent = panel })
 	local slot = 0
-	local function tile(text: string, color: Color3, onDown: () -> ()): TextButton
+	local RED_WORD = Color3.fromRGB(255, 120, 120) -- (sends the car away / back)
+	local function tile(text: string, color: Color3, onDown: () -> ()): any
 		local x, y = slot % COLS, math.floor(slot / COLS)
 		slot += 1
-		local b = touchButton(panel, text, UDim2.fromOffset(8 + x * (TW + GAP), TOP + TH + y * (TH + GAP)), UDim2.fromOffset(TW, TH), color, onDown, noop)
-		b.TextSize = 11
-		b.TextWrapped = true
+		local b, word = touchButton(panel, text, UDim2.fromOffset(8 + x * (TW + GAP), TOP + TH + y * (TH + GAP)), UDim2.fromOffset(TW, TH), "dark", onDown, noop)
+		word.TextSize = 13
+		word.TextWrapped = true
+		word.TextColor3 = color
+		word.Position, word.Size = UDim2.fromOffset(4, 0), UDim2.new(1, -8, 1, 0)
 		b.ZIndex = 21
 		return b
 	end
-	tile("◀ SIGNAL", Theme.Warning, key(Enum.KeyCode.Z))
-	tile("HAZARD", Theme.Warning, key(Enum.KeyCode.X))
-	tile("SIGNAL ▶", Theme.Warning, key(Enum.KeyCode.C))
-	tile("1ST PERSON", BLUE, key(Enum.KeyCode.V))
-	tile("GEARBOX", BLUE, key(Enum.KeyCode.M))
-	tile("PARK BRAKE", Theme.Danger, key(Enum.KeyCode.P))
-	tile("TRACTION", Theme.Accent, key(Enum.KeyCode.T))
+	tile("◀ SIGNAL", WHITE, key(Enum.KeyCode.Z))
+	tile("HAZARD", WHITE, key(Enum.KeyCode.X))
+	tile("SIGNAL ▶", WHITE, key(Enum.KeyCode.C))
+	tile("1ST PERSON", WHITE, key(Enum.KeyCode.V))
+	tile("GEARBOX", WHITE, key(Enum.KeyCode.M))
+	tile("PARK BRAKE", WHITE, key(Enum.KeyCode.P))
+	tile("TRACTION", WHITE, key(Enum.KeyCode.T))
 	-- (2026-11-07) cruise control: on / off, and + / - while it's on
-	tile("CRUISE", GREEN, function()
+	tile("CRUISE", WHITE, function()
 		if UI.onCruise then
 			UI.onCruise()
 		end
 	end)
-	local plus = tile("CRUISE +", GREEN, function()
+	local plus = tile("CRUISE +", WHITE, function()
 		if UI.onCruiseStep then
 			UI.onCruiseStep(1)
 		end
 	end)
-	local minus = tile("CRUISE −", GREEN, function()
+	local minus = tile("CRUISE −", WHITE, function()
 		if UI.onCruiseStep then
 			UI.onCruiseStep(-1)
 		end
@@ -693,29 +649,29 @@ function UI.buildTouchControls()
 	UI.showCruiseSteps = function(on: boolean)
 		plus.Visible, minus.Visible = on, on
 	end
-	tile("ENGINE", Theme.Accent2, key(Enum.KeyCode.F))
-	tile("RESET CAR", Theme.Danger, key(Enum.KeyCode.Backspace))
-	tile("PHOTO", Theme.Accent, function()
+	tile("ENGINE", WHITE, key(Enum.KeyCode.F))
+	tile("RESET CAR", RED_WORD, key(Enum.KeyCode.Backspace))
+	tile("PHOTO", WHITE, function()
 		UI.closeCarMenu()
 		if UI.onPhotoButton then
 			UI.onPhotoButton()
 		end
 	end)
-	tile("PUT AWAY", Theme.Danger, function()
+	tile("PUT AWAY", RED_WORD, function()
 		UI.closeCarMenu()
 		if UI.onDespawnButton then
 			UI.onDespawnButton()
 		end
 	end)
 	-- (2026-11-19) number plates (PlateClient)
-	tile("PLATES", Theme.Accent2, function()
+	tile("PLATES", WHITE, function()
 		UI.closeCarMenu()
 		if UI.onPlatesButton then
 			UI.onPlatesButton()
 		end
 	end)
 	-- (2026-11-08) scissor doors up / down while parked (client/CarDoors shows it on a car that has them)
-	local doorsBtn = tile("DOORS", GREEN, function()
+	local doorsBtn = tile("DOORS", WHITE, function()
 		if UI.onDoors then
 			UI.onDoors()
 		end
@@ -731,12 +687,9 @@ function UI.buildTouchControls()
 	end
 	local function setOpen(open: boolean)
 		panel.Visible = open
-		moreBtn.Text = if open then "X" else ""
-		moreBtn.TextSize = 18
-		local dots = moreBtn:FindFirstChildOfClass("Frame")
-		if dots then
-			dots.Visible = not open
-		end
+		moreBtn.Word.Text = if open then "X" else ""
+		moreBtn.Word.TextSize = 26
+		moreBtn.Icon.Visible = not open
 	end
 	UI.closeCarMenu = function()
 		setOpen(false)
