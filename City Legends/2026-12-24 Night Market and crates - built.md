@@ -1,6 +1,6 @@
 # Night Market and crates: built (24 Dec 2026)
 
-Built from the approved drawings: [[2026-12-24 Crate shop and dealer - drawings]]. **The code is done. It is not in Studio yet and nobody has played it.** The picture below is a drawing made from the real code; the 3D car and the part pictures are blank in it.
+Built from the approved drawings: [[2026-12-24 Crate shop and dealer - drawings]]. **The code is in Studio. Nobody has played it yet.** The picture below is a drawing made from the real code; the 3D car and the part pictures are blank in it.
 
 ![[2026-12-24 Night Market and crates - layout check phone.jpg]]
 
@@ -30,12 +30,8 @@ To switch it on, with the owner's own yes:
 3. In `Store.lua` add a grant that calls `Crates.giveSkyfreight(player)`.
 4. Decide what a duplicate pays back: the code pays 30%, the 17 Nov design says about 50%.
 
-## Before the test
-- **Upload `Games/CityLegends/tools/market/crates_sheet.png`** and put its id in `client/CrateArt.lua` (`sheet`). Without it the cards show a simpler container.
-- Burmese texts are new and marked for checking in `Strings.lua` (keys `nm.`, `crate.`, `odds.`).
-
-## Still open
-- The normal dealer sells you a car that already waits for you at the airport road. You pay the full price and get 30% back at the pick-up. `BuyCar` in `Main.server.lua` should refuse it, as the Night Market does.
+## In Studio since 24 Dec
+All 18 files are in (they compile), the crate picture is uploaded (105114144892309). `BuyCar` now refuses a car that already waits at the airport road. Burmese texts are new and marked for checking in `Strings.lua` (keys `nm.`, `crate.`, `odds.`).
 
 ## Checks
 - `python tools/market/run.py`: 1,000,000 Premium crates and 114 checks (double taps, two players for the last one, a full or slow store, pity, refunds, selling, a broken save).
