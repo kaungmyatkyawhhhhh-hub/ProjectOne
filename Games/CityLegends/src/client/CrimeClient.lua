@@ -37,7 +37,7 @@ local function buildCard(): Frame
 	local at = if UI.isTouch then (Pack.mid(320)) else 0
 	local c = Pack.scaled({ Name = "LockupCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, at, 0, 8), Size = UDim2.fromOffset(300, 84), Visible = false, Parent = UI.screen() }, if UI.isTouch then 1 else 1.7)
 	local tile = Pack.piece("tile", 2.5, { Name = "Tile", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
-	timeText = Pack.text("", 19, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 5), Size = UDim2.new(1, -24, 0, 22), ZIndex = 21, Parent = tile })
+	timeText = Pack.text("", 19, 0, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 5), Size = UDim2.new(1, -24, 0, 22), ZIndex = 21, Parent = tile })
 	Pack.text("Hold the back door while the lamp is green", 11.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 27), Size = UDim2.new(1, -24, 0, 16), ZIndex = 21, Parent = tile })
 	pickText = Pack.text("", 14, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 47), Size = UDim2.fromOffset(110, 16), ZIndex = 21, Parent = tile })
 	for i = 1, CD.Lockup.Picks do

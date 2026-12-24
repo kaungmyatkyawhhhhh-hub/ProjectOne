@@ -309,6 +309,7 @@ build = function()
 	win.setTitle(S.get("crate.title"))
 	local v = win.v
 	local body = win.newBody()
+	win.foot(true)
 	local list = crates()
 	local w = (win.W - v.g * (#list - 1)) / #list
 	pictures = {}

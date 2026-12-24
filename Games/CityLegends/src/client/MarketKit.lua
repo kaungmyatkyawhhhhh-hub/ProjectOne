@@ -303,7 +303,7 @@ local openWindow = nil
 --[[ o = { name, title, accent + icon (PackKit's), foot = { lines }, under = a ScreenGui to hide meanwhile,
 	still = function: is the menu of `under` still open? (it is only shown again when it is),
 	clock = true: the time in the title bar, side = true: room for a button there, onClose }
--> win: v (sizes), W, bodyH (the room inside), gui, frame (PackKit's window), scale, body, newBody(), say(text, color),
+-> win: v (sizes), W, bodyH (the room inside), fullH + foot(on) (the foot lines' room too), gui, frame (PackKit's window), scale, body, newBody(), say(text, color),
 	setTitle, cash(n), clockText(time), side = { x, y, w, h } in `frame`, close(), back (set it: what Escape does first;
 	returns true when it did something) ]]
 function MarketKit.window(o)
@@ -337,7 +337,7 @@ function MarketKit.window(o)
 	local frame, page = pack.frame, pack.page
 	local footH = math.floor(v.ff * 1.75)
 	win.v, win.gui, win.frame, win.scale, win.W = v, gui, frame, pack.scale, pack.w
-	win.bodyH = pack.h - footH
+	win.bodyH, win.fullH = pack.h - footH, pack.h
 	win.conns = {}
 	function win.setTitle(str)
 		pack.title.Text = str
@@ -371,7 +371,7 @@ function MarketKit.window(o)
 	end
 
 	-- the foot line, and messages in its place
-	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, v.p * 0.35), Size = UDim2.new(1, 0, 0, footH), Parent = page })
+	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, v.p * 0.35), Size = UDim2.new(1, 0, 0, footH), ZIndex = 5, Parent = page })
 	local footLines = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = foot })
 	local n = #o.foot
 	for i, str in ipairs(o.foot) do
@@ -383,7 +383,12 @@ function MarketKit.window(o)
 		})
 	end
 	local sayText = text(foot, "", v.ff * 1.15, 8, 0, pack.w - 16, footH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, Visible = false })
-	local said = 0
+	local said, lines = 0, true
+	-- a page without the foot lines (the ODDS page): its body may be win.fullH high
+	function win.foot(on)
+		lines = on
+		footLines.Visible = on and not sayText.Visible
+	end
 	function win.say(str, color)
 		if not win.alive then
 			return
@@ -401,7 +406,7 @@ function MarketKit.window(o)
 		task.delay(3.5, function()
 			if win.alive and said == mine then
 				sayText.Visible = false
-				footLines.Visible = true
+				footLines.Visible = lines
 			end
 		end)
 	end

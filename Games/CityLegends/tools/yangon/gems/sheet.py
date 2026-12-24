@@ -28,8 +28,8 @@ def view(n, x, y, w, cap, box=None):
     i = Image.open(os.path.join(IN, n + '.png')).convert('RGB'); i = i.crop(box) if box else i; h = int(i.height * w / i.width); i = i.resize((w, h), Image.LANCZOS); im.paste(i, (x, y)); d.rectangle((x, y, x + w, y + h), outline=(200, 200, 200)); t(x + 4, y + h + 6, cap, 22); return h
 t(1080, 140, 'ELEVATIONS (drawn from the model, all to scale)', 28, 1)
 view('mural_wall', 1080, 184, 1860, 'Lobby, wall to the hall (photo Jul 2024): mural 15 x 12.4 studs (5.0 x 4.1 m), doors 6.5 x 8.4, lattice bays, mosaic columns 2.6 across, room 13.2 high (4.4 m). The painting is our own, same subject.')
-view('stall_front', 1080, 850, 900, 'Stall front (photos Jul 2024, Jun 2026): 12.5 wide, counter 3.05 high (wood 2.0 + glass 1.05), frame at 6.6 to 7.1 (2.4 m)'); view('stall_side', 2020, 850, 900, 'Stall side: 8 deep, counter depth 1.7, cut corners 1.7')
-view('col_front', 1080, 1490, 250, 'Column 3 x 3, h 12'); view('mos_front', 1350, 1490, 250, 'Lobby column'); view('room_threequarter', 1620, 1490, 760, 'Whole inside, ceiling off')
+view('stall_front', 1080, 850, 900, 'Stall front (photos Jul 2024, Jun 2026): 12.5 wide, counter 3.05 high, frame top 7.1 (2.4 m)'); view('stall_side', 2020, 850, 900, 'Stall side: 8 deep, counter depth 1.7, cut corners 1.7')
+view('col_front', 1080, 1490, 250, 'Column 3 x 3, h 12'); view('mos_front', 1350, 1490, 250, 'Lobby column'); view('room_threequarter', 1620, 1490, 740, 'Whole inside, ceiling off')
 # colours
 t(2410, 1490, 'COLOURS (from the photos, sRGB)', 26, 1)
 for i, (n, c) in enumerate((('floor green', (129, 157, 145)), ('floor band', (161, 157, 154)), ('lobby granite', (76, 68, 68)), ('hall wall', (171, 179, 164)), ('wood trim', (107, 70, 47)), ('counter ribs', (36, 34, 21)), ('ceiling tile', (200, 202, 200)), ('lit panel', (194, 185, 155)), ('mosaic', (139, 176, 177)), ('lobby wall', (166, 197, 186)), ('plank ceiling', (45, 23, 18)), ('board frame', (139, 83, 73)), ('gold letters', (155, 147, 95)), ('stool', (141, 51, 93)))):
@@ -40,7 +40,7 @@ for k in L['info'].values():
     for n, i in k.items():
         if not n.startswith('KitRef'): rows.append((n, use.get(n, 1), i['tris'], ' x '.join('%.1f' % v for v in i['size'])))
 for j, (n, u, tr, sz) in enumerate(rows): x = 60 + (j // 13) * 490; yy = y + (j % 13) * 40; t(x, yy, n, 21, 1); t(x + 170, yy, 'x%d' % u, 21); t(x + 290, yy, '%d tris' % tr, 21, 0, K, 'ra'); t(x + 305, yy, sz, 19, 0, G)
-y = 2060; t(60, y, 'BUDGET: %d triangles in the whole inside (limit 60,000); %d mesh parts, 5 pictures (one 1024, three 512, one 256); 8 small lights without shadows, the lit panels and tubes glow by themselves.' % (L['total'], sum(use.values()) + 1 + len(L['info']['Room']) - 2), 24, 1)
+y = 2090; t(60, y, 'BUDGET: %d triangles in the whole inside (limit 60,000); %d mesh parts, 5 pictures (one 1024, three 512, one 256); 8 small lights without shadows, the lit panels and tubes glow by themselves.' % (L['total'], sum(use.values()) + 1 + len(L['info']['Room']) - 2), 24, 1)
 t(60, y + 40, 'Changed for the game: hall ceiling 12 studs (real about 10.5: the camera needs room), stall signs and shop names, the Legends Heart on its stand, the two desks (only seen on the lobby monitor), the closed front corner.', 24, 0, R_)
 t(60, y + 76, 'Not built: the museum hall on the top floor (photos are not allowed there, none exists) and the big jade boulder (it stands outdoors between the two buildings, not inside).', 24, 0, R_)
 os.makedirs(os.path.join(D, 'sheet'), exist_ok=True); o = os.path.join(D, 'sheet', 'gems_sheet.png'); im.save(o, optimize=True)

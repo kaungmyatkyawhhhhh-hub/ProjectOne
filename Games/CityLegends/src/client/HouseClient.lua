@@ -25,7 +25,7 @@ local HouseClient = {}
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local Theme = Config.Theme
-local COLORS = { money = Theme.Money, accent = Theme.Accent, warning = Theme.Warning, danger = Theme.Danger }
+local COLORS = { money = Theme.Money, accent = Theme.Text, warning = Theme.Warning, danger = Theme.Danger }
 
 local houses: { [string]: Instance } = {} -- plot id -> house model
 local call: RemoteFunction? = nil
@@ -207,7 +207,7 @@ local function openPanel(plotId: string)
 			local t = b:FindFirstChild("Text") :: TextLabel
 			t.Text = if id ~= "" then carName(id) else "Empty"
 			t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
-			b.Line.Color = if k == selected then Pack.ACCENTS.green else Theme.Stroke
+			b.Line.Color = if k == selected then Pack.PICKED else Theme.Stroke
 		end
 	end
 
@@ -248,7 +248,7 @@ local function openPanel(plotId: string)
 		assign("")
 	end)
 	for k, id in owned do
-		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), Pack.GOLD)
+		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), if Cars.get(id).Tier == "High" then Pack.GOLD else Color3.fromRGB(200, 205, 218))
 		b.Activated:Connect(function()
 			assign(id)
 		end)
@@ -281,7 +281,7 @@ function HouseClient.init(onDrive: (string) -> ())
 				return
 			end
 			if info.kind == "toast" then
-				UI.toast(tostring(info.text), COLORS[info.color] or Theme.Accent)
+				UI.toast(tostring(info.text), COLORS[info.color] or Theme.Text)
 			elseif info.kind == "bought" then
 				UI.toast(tostring(info.text), Theme.Money)
 				UI.popup("HOUSE BOUGHT", tonumber(info.amount) or 0, Theme.Money)

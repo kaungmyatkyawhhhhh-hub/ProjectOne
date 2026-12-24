@@ -1,4 +1,4 @@
-BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane / junction  {'junction': 29, 'building': 273, 'lane': 135, 'road': 225, 'deck': 13}
+BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane / junction  {'junction': 29, 'building': 273, 'road': 225, 'lane': 135, 'deck': 13}
   L1   x  40590.1 z  22956.6  lane  12.6  ok
   L2   x  46318.5 z  31806.0  lane  12.6  ok
   L3   x  43508.0 z  29192.2  lane  12.6  ok
@@ -9,21 +9,21 @@ BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane 
   L8   x  31514.4 z  44268.7  lane  12.6  ok
   L9   x  33463.4 z  38319.6  lane  12.6  ok
   L10  x  37909.7 z  45254.8  lane  12.6  ok
-  L11  x  36160.3 z  43348.4  lane  12.6  ok
+  L11  x  36159.8 z  43362.4  lane  12.6  ok
   L12  x  39583.7 z  39817.3  lane  12.5  ok
   L13  x  35120.1 z  31920.6  lane  12.6  ok
-  L14  x  34934.6 z  16471.5  lane  12.6  ok
-  L15  x  34794.4 z  25546.4  lane  12.6  ok
-  L16  x  34637.3 z  33894.4  lane  12.6  ok
-  L17  x  31634.5 z  38427.9  lane  12.6  ok
-  L18  x  30728.0 z  35231.5  lane  12.6  ok
-  L19  x  45261.5 z  27355.4  lane  12.6  ok
-  L20  x  47593.7 z  25851.0  lane  12.6  ok
-  L21  x  41830.4 z  16237.1  lane  12.6  ok
-  L22  x  42122.2 z  25156.2  lane  15.6  ok
-  L23  x  30233.2 z  39118.0  lane  15.6  ok
-  L24  x  40760.4 z  39279.0  lane  18.6  ok
-  L25  x  30391.0 z  44870.9  lane  27.6  building
+  L14  x  34670.2 z  27393.0  lane  12.6  ok
+  L15  x  34934.6 z  16471.5  lane  12.6  ok
+  L16  x  34794.4 z  25546.4  lane  12.6  ok
+  L17  x  34637.3 z  33894.4  lane  12.6  ok
+  L18  x  31634.5 z  38427.9  lane  12.6  ok
+  L19  x  30728.0 z  35231.5  lane  12.6  ok
+  L20  x  45261.5 z  27355.4  lane  12.6  ok
+  L21  x  47593.7 z  25851.0  lane  12.6  ok
+  L22  x  41830.4 z  16237.1  lane  12.6  ok
+  L23  x  42122.2 z  25156.2  lane  15.6  ok
+  L24  x  30233.2 z  39118.0  lane  15.6  ok
+  L25  x  40760.4 z  39279.0  lane  18.6  ok
   S26  x  27326.3 z  37854.5  lane  12.6  ok
   S27  x  27774.4 z  39807.9  lane  12.6  ok
   S28  x  27986.5 z  42343.0  lane  12.6  ok
@@ -41,8 +41,8 @@ BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane 
   L40  x  27488.4 z  29837.8  lane  30.6  ok
   L41  x  26100.7 z  24133.0  lane  30.5  ok
   L42  x  41774.6 z  40804.1  lane  12.6  ok
-  L43  x  39590.7 z  32857.9  lane  33.6  ok
-  S44  x  34495.7 z  36543.8  lane  24.6  building
+  L43  x  36058.4 z  45558.9  lane  33.6  ok
+  L44  x  39590.7 z  32857.9  lane  33.6  ok
   L45  x  42794.2 z  27159.8  lane  12.6  ok
   L46  x  36916.8 z  46763.4  lane  12.6  ok
   L47  x  43889.3 z  34595.4  lane  12.5  ok
@@ -54,50 +54,50 @@ BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane 
   S53  x  44593.3 z  24186.7  lane  30.6  ok
   S54  x  41598.9 z  19332.5  lane  12.6  ok
   S55  x  39435.3 z  25574.9  lane  33.6  ok
-  L56  x  27081.6 z  35294.8  lane  30.6  ok
-  S57  x  51658.3 z  18618.8  lane  36.6  ok
-  S58  x  45561.6 z  21819.4  lane  36.6  ok
-  L59  x  39452.7 z  45919.2  lane  40.0  ok
-  L60  x  26996.7 z  28087.3  lane  33.5  ok
-  S61  x  54214.6 z  18302.7  lane  39.6  ok
-  S62  x  47108.4 z  23623.5  lane  12.6  ok
-  S63  x  51977.8 z  32427.8  lane  12.6  ok
-  S64  x  31116.7 z  47946.6  lane  12.6  ok
-  L65  x  28813.2 z  33901.0  lane  36.6  ok
-  L66  x  35703.1 z  20059.8  lane  23.8  ok
-  L67  x  24386.6 z  37208.2  lane  12.6  ok
-  L68  x  36805.5 z  28781.3  lane  12.6  ok
-  S69  x  29870.9 z  28027.1  lane  12.6  ok
-  L70  x  40934.0 z  45232.6  lane  36.6  building
+  S56  x  34616.8 z  36672.9  lane  33.6  ok
+  L57  x  27081.6 z  35294.8  lane  30.6  ok
+  S58  x  51658.3 z  18618.8  lane  36.6  ok
+  S59  x  45561.6 z  21819.4  lane  36.6  ok
+  L60  x  39452.7 z  45919.2  lane  40.0  ok
+  L61  x  26996.7 z  28087.3  lane  33.5  ok
+  S62  x  54214.6 z  18302.7  lane  39.6  ok
+  S63  x  47108.4 z  23623.5  lane  12.6  ok
+  S64  x  51977.8 z  32427.8  lane  12.6  ok
+  S65  x  31116.7 z  47946.6  lane  12.6  ok
+  L66  x  28813.2 z  33901.0  lane  36.6  ok
+  L67  x  35703.1 z  20059.8  lane  23.8  ok
+  L68  x  24386.6 z  37208.2  lane  12.6  ok
+  L69  x  36805.5 z  28781.3  lane  12.6  ok
+  S70  x  29870.9 z  28027.1  lane  12.6  ok
   L71  x  26008.4 z  42497.9  lane  12.6  ok
   L72  x  35236.1 z  41339.2  lane  12.6  ok
   L73  x  35322.2 z  30655.0  lane  12.6  ok
   L74  x  34799.8 z  29512.9  lane  12.6  ok
-  L75  x  35813.0 z  36471.5  lane  12.5  ok
-  L76  x  44967.0 z  36046.3  lane  12.6  ok
-  L77  x  36029.1 z  45880.0  lane  12.6  ok
-  L78  x  46707.8 z  26734.4  lane  12.6  ok
-  L79  x  38459.9 z  24008.3  lane  12.6  ok
-  L80  x  31424.0 z  36305.8  lane  12.6  ok
-  L81  x  53629.6 z  17127.1  lane  12.5  ok
-  L82  x  45061.1 z  30679.0  lane  15.5  ok
-  L83  x  30664.4 z  40582.1  lane  15.6  ok
-  L84  x  25303.1 z  20552.8  lane  15.6  ok
-  L85  x  38871.4 z  31327.4  lane  15.6  ok
-  S86  x  39647.6 z  21065.5  lane  21.6  ok
-  L87  x  19946.0 z  18369.7  lane  24.1  ok
-  L88  x  24798.0 z  17526.0  lane  18.6  ok
-  L89  x  18254.8 z  17282.9  lane  24.6  ok
+  L75  x  44967.0 z  36046.3  lane  12.6  ok
+  L76  x  46707.8 z  26734.4  lane  12.6  ok
+  L77  x  38459.9 z  24008.3  lane  12.6  ok
+  L78  x  31424.0 z  36305.8  lane  12.6  ok
+  L79  x  53629.6 z  17127.1  lane  12.5  ok
+  L80  x  45061.1 z  30679.0  lane  15.5  ok
+  L81  x  30664.4 z  40582.1  lane  15.6  ok
+  L82  x  25303.1 z  20552.8  lane  15.6  ok
+  L83  x  38871.4 z  31327.4  lane  15.6  ok
+  S84  x  39647.6 z  21065.5  lane  21.6  ok
+  L85  x  19946.0 z  18369.7  lane  24.1  ok
+  L86  x  24798.0 z  17526.0  lane  18.6  ok
+  L87  x  35758.5 z  36091.4  lane  18.6  ok
+  L88  x  18254.8 z  17282.9  lane  24.6  ok
+  L89  x  35437.8 z  37649.6  lane  27.6  ok
   S90  x  29211.5 z  25675.9  lane  12.6  ok
   S91  x  27684.2 z  32102.2  lane  12.6  ok
   S92  x  39921.2 z  27846.9  lane  12.6  ok
   S93  x  54749.1 z  32845.0  lane  12.6  ok
   S94  x  39917.5 z  35619.4  lane  12.6  ok
   S95  x  51249.7 z  16344.4  lane  12.6  ok
-  S96  x  55191.3 z  20687.3  lane  12.6  ok
-  S97  x  25895.7 z  31113.8  lane  15.6  ok
-  S98  x  41949.7 z  35951.5  lane  15.6  ok
-  L99  x  35436.1 z  37663.8  lane  30.6  ok
+  S96  x  41982.4 z  44647.0  lane  12.6  ok
+  S97  x  55191.3 z  20687.3  lane  12.6  ok
+  S98  x  25895.7 z  31113.8  lane  15.6  ok
+  S99  x  41949.7 z  35951.5  lane  15.6  ok
   S100 x  48854.8 z  22062.8  lane  18.6  ok
   L101 x  53757.0 z  34823.0  lane  18.6  ok
   L102 x  40395.8 z  37479.6  lane  27.5  ok
@@ -105,24 +105,23 @@ BEFORE, all planned: 1523 boards, 564 fail, 308 of them on a road / deck / lane 
   S104 x  37486.0 z  26658.1  lane  18.5  ok
   L105 x  25619.7 z  22705.3  lane  36.6  ok
   L106 x  28761.4 z  21766.0  lane  40.0  ok
-  L107 x  35504.3 z  27536.0  lane  14.2  ok
-  L108 x  47932.8 z  35292.8  lane  30.6  ok
-  L109 x  37785.7 z  33102.4  lane  30.6  ok
-  L110 x  29756.3 z  20132.7  lane  12.7  ok
-  L111 x  35121.9 z  22977.3  lane  40.0  ok
-  L112 x  20340.0 z  19571.1  lane  40.0  ok
-  L113 x  24699.2 z  39360.4  lane  39.6  ok
-  S114 x  46829.8 z  18058.0  lane  40.0  ok
-  L115 x  43868.1 z  39895.6  lane  12.6  ok
-  L116 x  40008.0 z  15396.1  lane  12.6  ok
-  L117 x  33310.7 z  41213.1  lane  24.6  ok
-  L118 x  35420.0 z  17956.8  lane  39.6  ok
-  S119 x  29476.0 z  30634.2  lane  12.6  ok
-  S120 x  55134.6 z  28037.1  lane  15.6  ok
-  S121 x  27493.7 z  18485.8  lane  21.3  ok
-  L122 x  35504.4 z  21572.3  lane  39.6  ok
-  S123 x  28906.7 z  36573.2  lane  39.6  ok
-AFTER, all planned: 123 boards, 3 fail, 0 of them on a road / deck / lane / junction  {'building': 3}
+  L107 x  47932.8 z  35292.8  lane  30.6  ok
+  L108 x  37785.7 z  33102.4  lane  30.6  ok
+  L109 x  29756.3 z  20132.7  lane  12.7  ok
+  L110 x  35121.9 z  22977.3  lane  40.0  ok
+  L111 x  20340.0 z  19571.1  lane  40.0  ok
+  L112 x  24699.2 z  39360.4  lane  39.6  ok
+  S113 x  46829.8 z  18058.0  lane  40.0  ok
+  L114 x  43868.1 z  39895.6  lane  12.6  ok
+  L115 x  40008.0 z  15396.1  lane  12.6  ok
+  L116 x  33310.7 z  41213.1  lane  24.6  ok
+  L117 x  35420.0 z  17956.8  lane  39.6  ok
+  S118 x  29476.0 z  30634.2  lane  12.6  ok
+  S119 x  55134.6 z  28037.1  lane  15.6  ok
+  S120 x  27493.7 z  18485.8  lane  21.3  ok
+  L121 x  35504.4 z  21572.3  lane  39.6  ok
+  S122 x  28906.7 z  36573.2  lane  39.6  ok
+AFTER, all planned: 122 boards, 0 fail, 0 of them on a road / deck / lane / junction  {}
   B3   x  34586.0 z  27220.0  lane  11.1  lane
   B6   x  34482.0 z  28000.0  lane   8.6  road, lane
   B7   x  34446.0 z  28260.0  lane   9.4  lane

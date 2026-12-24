@@ -542,7 +542,7 @@ local function openWorldMap()
 			return l
 		end
 		if not s then
-			words("Pick a place", 0, q(44, 24), q(34, 18), { TextColor3 = GOLD })
+			words("Pick a place", 0, q(44, 24), q(34, 18))
 			words("Tap a sign on the map: see what's there, travel to it or set a waypoint.\n\nDrag to move, + and - to zoom.", q(56, 30), q(300, 170), q(22, 13))
 			return
 		end
@@ -557,7 +557,7 @@ local function openWorldMap()
 		words(s.info, q(100, 50), q(110, 48), q(21, 12.5))
 		local d = (Vector3.new(s.cf.Position.X, 0, s.cf.Position.Z) - Vector3.new(here().X, 0, here().Z)).Magnitude
 		local metres = d / 3
-		words(if metres >= 1000 then string.format("%.1f km away", metres / 1000) else string.format("%d m away", math.floor(metres)), q(220, 100), q(32, 18), q(24, 14), { TextColor3 = GOLD })
+		words(if metres >= 1000 then string.format("%.1f km away", metres / 1000) else string.format("%d m away", math.floor(metres)), q(220, 100), q(32, 18), q(24, 14), { TextColor3 = Color3.fromRGB(200, 210, 232) })
 		local status = words("", q(262, 120), q(70, 34), q(21, 12), { TextColor3 = Color3.fromRGB(255, 138, 138) })
 		if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 			status.Text = "Lose the police first"

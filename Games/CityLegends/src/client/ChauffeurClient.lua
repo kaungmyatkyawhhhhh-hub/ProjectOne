@@ -466,7 +466,7 @@ local function buildGui()
 	local h, pad, btn = if touch then 108 else 190, if touch then 12 else 22, if touch then 36 else 62
 	rideCard = Pack.scaled({ Name = "RideCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 10 else 22), Size = UDim2.fromOffset(w, h), Visible = false, Parent = gui })
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Active = true, ZIndex = 0, Parent = rideCard })
-	rideTitle = line("", if touch then 17 else 31, { TextColor3 = Pack.GOLD, Position = UDim2.fromOffset(pad, if touch then 5 else 10), Size = UDim2.new(1, -2 * pad, 0, if touch then 24 else 42), Parent = rideCard })
+	rideTitle = line("", if touch then 17 else 31, { TextColor3 = Pack.WHITE, Position = UDim2.fromOffset(pad, if touch then 5 else 10), Size = UDim2.new(1, -2 * pad, 0, if touch then 24 else 42), Parent = rideCard })
 	rideSub = line("", if touch then 12 else 21, { TextColor3 = GREY, Position = UDim2.fromOffset(pad, if touch then 28 else 52), Size = UDim2.new(1, -2 * pad, 0, if touch then 17 else 30), Parent = rideCard })
 	local _, fill = Pack.bar({ Position = UDim2.fromOffset(pad + 1, if touch then 49 else 90), Size = UDim2.new(1, -2 * pad - 2, 0, if touch then 7 else 13), Parent = rideCard }, if touch then 2 else 4)
 	rideBar = fill
@@ -1069,7 +1069,7 @@ local function arrive(r: Ride)
 	character:WaitForChild("Humanoid", 5)
 	walkingCamera()
 	local place = placeById[r.placeId]
-	UI.toast(if place and r.stopAt == nil then "Welcome to " .. place.name else "Enjoy your stop", GOLD)
+	UI.toast(if place and r.stopAt == nil then "Welcome to " .. place.name else "Enjoy your stop")
 end
 
 function ChauffeurClient.skip()
@@ -1103,7 +1103,7 @@ function ChauffeurClient.stopHere()
 	end
 	-- a gentle halt from here
 	r.stopAt = r.d + (r.v * r.v) / (2 * CH.Brake * 0.8) + 2
-	UI.toast("Pulling over...", GOLD)
+	UI.toast("Pulling over...")
 end
 
 local needWalkCam = false
@@ -1135,7 +1135,7 @@ local function marker(r: Ride, car: Model)
 	b.StudsOffsetWorldSpace = Vector3.new(0, ((car:GetAttribute("Height") :: number?) or 5) / 2 + 3.5, 0)
 	b.LightInfluence = 0
 	b.Adornee = car.PrimaryPart
-	Pack.text("★ YOUR CHAUFFEUR", 13.5, 4, { TextColor3 = Pack.GOLD, Parent = b }) -- (24 Dec: plain outlined words, no plate)
+	Pack.text("★ YOUR CHAUFFEUR", 13.5, 4, { TextColor3 = Pack.WHITE, Parent = b }) -- (24 Dec: plain outlined words, no plate)
 	b.Parent = gui
 	r.marker = b
 end
@@ -1272,7 +1272,7 @@ local function step(dt: number)
 		if prompt and prompt:IsA("ProximityPrompt") then
 			prompt.Enabled = true
 		end
-		UI.toast("Your chauffeur has arrived", GOLD)
+		UI.toast("Your chauffeur has arrived")
 	elseif r.phase == "riding" then
 		updateCard(r)
 		if stopped then

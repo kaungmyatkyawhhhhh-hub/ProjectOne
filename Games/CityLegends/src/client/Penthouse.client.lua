@@ -25,7 +25,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local Theme = Config.Theme
 
-local COLORS = { money = Theme.Money, accent = Theme.Accent, warning = Theme.Warning, danger = Theme.Danger }
+local COLORS = { money = Theme.Money, accent = Theme.Text, warning = Theme.Warning, danger = Theme.Danger }
 
 ---------------------------------------------------------------------
 -- Prompt wording for this player
@@ -131,7 +131,7 @@ local function makeOverlay(title: string, hint: string, scope: boolean): ScreenG
 	-- (24 Dec) the kit's words and red button
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local pc = not UI.isTouch -- (a PC screen has room for bigger words)
-	Pack.text(title, if pc then 24 else 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if pc then -34 else -28), Size = UDim2.new(1, -40, 0, if pc then 32 else 24), ZIndex = 3, Parent = gui })
+	Pack.text(title, if pc then 24 else 17, 4, { Name = "Title", TextColor3 = Pack.WHITE, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if pc then -34 else -28), Size = UDim2.new(1, -40, 0, if pc then 32 else 24), ZIndex = 3, Parent = gui })
 	Pack.text(hint, if pc then 16 else 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -40, 0, if pc then 24 else 18), ZIndex = 3, Parent = gui })
 	Pack.button("red", "EXIT", if pc then 20 else 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 8), Size = if pc then UDim2.fromOffset(130, 46) else UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -313,7 +313,7 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 			end, 9)
 			b.Activated:Connect(function()
 				pickRemote:FireServer(towerId, id)
-				UI.toast(spec.Name .. " is on show", Theme.Accent)
+				UI.toast(spec.Name .. " is on show")
 				gui:Destroy()
 			end)
 		end
@@ -350,11 +350,11 @@ if towerFx then
 			task.delay(0.2, function()
 				UI.fade(false, 0.4)
 				if type(info.label) == "string" then
-					UI.toast(info.label, Theme.Accent)
+					UI.toast(info.label)
 				end
 			end)
 		elseif kind == "toast" then
-			UI.toast(tostring(info.text), COLORS[info.color] or Theme.Accent)
+			UI.toast(tostring(info.text), COLORS[info.color] or Theme.Text)
 		elseif kind == "cash" then
 			UI.popup(tostring(info.text), tonumber(info.amount) or 0, Theme.Money)
 		elseif kind == "bought" then
@@ -373,7 +373,7 @@ if towerFx then
 				end)
 			end
 			if kind == "outfit" then
-				UI.toast("Looking sharp", Theme.Accent)
+				UI.toast("Looking sharp")
 			end
 		elseif kind == "scope" and typeof(info.eye) == "Vector3" and typeof(info.dir) == "Vector3" then
 			telescope(info.eye, info.dir)

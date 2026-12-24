@@ -38,7 +38,8 @@ local Theme = Config.Theme
 local kit = UI.kit
 local new, tween = kit.new, kit.tween
 
-local GOLD = Theme.Accent2
+local GOLD = Pack.GOLD -- (legendary wins only)
+local WIN = Theme.Money
 local call: RemoteFunction? = nil
 local state: { [string]: any }? = nil
 local stateAt = 0
@@ -94,7 +95,7 @@ local function goThere()
 	local spot = TravelSpots.get("rewards")
 	if spot then
 		Minimap.setWaypoint(spot.cf.Position)
-		UI.toast("Waypoint set: Legends Rewards", GOLD)
+		UI.toast("Waypoint set: Legends Rewards")
 	end
 end
 
@@ -120,10 +121,10 @@ local function claim(what: string, arg: any?): any
 	if not result.quiet then
 		local title = if type(result.what) == "string" then result.what elseif what == "daily" then "DAY " .. tostring(result.day) .. " STREAK" else "REWARD"
 		if type(result.car) == "string" then
-			UI.popup(title, 0, GOLD)
+			UI.popup(title, 0, WIN)
 			UI.toast("The " .. result.car .. " is yours! It's in your CARS", GOLD)
 		else
-			UI.popup(title, tonumber(result.amount) or 0, GOLD)
+			UI.popup(title, tonumber(result.amount) or 0, WIN)
 		end
 		Audio.cutUp(if result.big then 12 else 6, "REWARD")
 		if result.big then
@@ -506,7 +507,7 @@ local function card(parent: Instance, y: number, o: any, name: string?): any
 	end
 	local words = if plain then cashText(o.cash or 0) else name or (if isCar then "FREE CAR" elseif isPart then string.upper(tostring(o.part)) .. " PART" elseif isFlex then "JEWEL" else "+1 SPIN")
 	local size = if plain then q(46, 24) else q(30, 16)
-	local color = if bigOne or isCar then Pack.WHITE elseif plain then Pack.MONEY else Pack.GOLD
+	local color = if bigOne or isCar then Pack.WHITE elseif plain then Pack.MONEY else Pack.WHITE
 	local t = text(c, words, size, color, { TextXAlignment = if plain then CENTER else LEFT, Position = UDim2.fromOffset(x, q(10, 5)), Size = UDim2.new(1, -x - q(14, 7), 1, -q(20, 10)) }, size * 0.25)
 	Pack.fit(t, Pack.textSize(size), q(14, 9))
 	return c
@@ -535,7 +536,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local inset, stageH = q(18, 9), bodyH - BTN - q(16, 8)
 	local leftW = q(250, 122)
 	local stage = Pack.card(Pack.LOOK[if super then "violet" else "blue"], { Name = "Stage", Size = UDim2.fromOffset(bodyW, stageH), Parent = body })
-	local count = line(stage, "0", q(96, 46), Pack.GOLD, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(18, 6)), Size = UDim2.fromOffset(leftW - 2 * inset, q(110, 52)) }, q(18, 9))
+	local count = line(stage, "0", q(96, 46), Pack.WHITE, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(18, 6)), Size = UDim2.fromOffset(leftW - 2 * inset, q(110, 52)) }, q(18, 9))
 	line(stage, "SPINS LEFT", q(24, 12.5), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(128, 58)), Size = UDim2.fromOffset(leftW - 2 * inset, q(32, 17)) })
 	local freeLbl = text(stage, "", q(21, 11.5), GREY, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(172, 80)), Size = UDim2.fromOffset(leftW - 2 * inset, q(84, 44)) })
 	local oddsBtn = press("dark", "ODDS", q(26, 14), { Name = "Odds", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(inset, stageH - inset), Size = UDim2.fromOffset(leftW - 2 * inset, q(72, 38)), ZIndex = 3, Parent = stage })
@@ -553,7 +554,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	end
 	-- the arrows either side of the middle line
 	for side, kind in { [0] = "right", [1] = "left" } do
-		Pack.icon(kind, q(46, 24), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.5), ImageColor3 = Pack.GOLD, ZIndex = 5, Parent = reelsArea })
+		Pack.icon(kind, q(46, 24), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.5), ImageColor3 = Pack.WHITE, ZIndex = 5, Parent = reelsArea })
 	end
 	-- where a strip sits so its card i (1-based) is in the middle of the column
 	local function offsetFor(i: number): number
@@ -592,7 +593,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		local op = Pack.piece("dark", nil, { Name = "OddsPanel", Active = true, Position = UDim2.fromOffset(leftW, inset), Size = UDim2.fromOffset(bodyW - leftW - inset, colH), ZIndex = 8, Parent = stage })
 		oddsPanel = op
 		local pad, head = q(24, 12), q(52, 27)
-		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.GOLD, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })
+		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })
 		local per = math.ceil(#w.odds / 2)
 		local lineH = math.min(q(52, 28), (colH - head - q(12, 6)) / per)
 		for k, o in w.odds do
@@ -729,14 +730,14 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		end
 		for _, rr in result.reels do
 			if type(rr.flex) == "string" then
-				UI.toast("You won the " .. rr.flex .. "! Wear it from the Gems Museum", GOLD)
+				UI.toast("You won the " .. rr.flex .. "! Wear it from the Gems Museum", WIN)
 			elseif type(rr.part) == "string" then
-				UI.toast("You won the " .. rr.part .. "! It's in My Parts at the workshop", GOLD)
+				UI.toast("You won the " .. rr.part .. "! It's in My Parts at the workshop", WIN)
 			elseif rr.spin then
-				UI.toast("+1 " .. (if super then "SUPER SPIN" else "SPIN"), GOLD)
+				UI.toast("+1 " .. (if super then "SUPER SPIN" else "SPIN"), WIN)
 			end
 		end
-		UI.popup(if super then "SUPER SPIN" else "SPIN", tonumber(result.amount) or 0, GOLD)
+		UI.popup(if super then "SUPER SPIN" else "SPIN", tonumber(result.amount) or 0, WIN)
 		Audio.cutUp(if result.big then 12 else 8, "SPIN")
 		if result.big then
 			UI.flash(GOLD)
@@ -892,10 +893,10 @@ function RewardsClient.init()
 					setState(msg.state)
 				end
 			elseif msg.kind == "gift" then
-				UI.toast(string.format("Playtime gift ready (%d minutes): claim it at Legends Rewards", tonumber(msg.minutes) or 0), GOLD)
+				UI.toast(string.format("Playtime gift ready (%d minutes): claim it at Legends Rewards", tonumber(msg.minutes) or 0))
 				Audio.cutUp(4, "GIFT")
 			elseif msg.kind == "bought" then
-				UI.popup(tostring(msg.what or "SPIN"), 0, GOLD)
+				UI.popup(tostring(msg.what or "SPIN"), 0, WIN)
 				Audio.cutUp(6, "BOUGHT")
 			end
 		end)

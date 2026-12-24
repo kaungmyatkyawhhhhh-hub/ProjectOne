@@ -21,6 +21,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 local HouseBuilder = require(Shared:WaitForChild("HouseBuilder"))
+local S = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
@@ -130,7 +131,7 @@ local function findLot(tier: number)
 	end
 	local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
 	Minimap.setWaypoint((lot.frame * CFrame.new(-lot.width / 2 + 9, 0, -lot.depth / 2 + 3)).Position)
-	UI.toast("Waypoint set: the nearest free " .. TIER_NAME[tier] .. " lot", Theme.Accent)
+	UI.toast("Waypoint set: the nearest free " .. TIER_NAME[tier] .. " lot")
 end
 
 ---------------------------------------------------------------------
@@ -413,7 +414,7 @@ function HousingClient.openCatalog(focus: string?)
 		buyBtn.TextColor3 = if go then Theme.Text else Theme.SubText
 		if owned[id] then
 			priceText.Text = "OWNED"
-			priceText.TextColor3 = Theme.Accent
+			priceText.TextColor3 = Pack.WHITE
 			buyBtn.Text = "CLAIM A LOT"
 			msgText.Text = "CLAIM A LOT marks the nearest free " .. TIER_NAME[d.tier] .. " FOR SALE sign on your map"
 		elseif level < d.level then
@@ -430,7 +431,7 @@ function HousingClient.openCatalog(focus: string?)
 		for rid, row in rows do
 			local st = row:FindFirstChildOfClass("UIStroke")
 			if st then
-				st.Color = if rid == id then Pack.ACCENTS.green else Theme.Stroke
+				st.Color = if rid == id then Pack.PICKED else Theme.Stroke
 			end
 		end
 	end
@@ -459,7 +460,7 @@ function HousingClient.openCatalog(focus: string?)
 			line(TIER_NAME[d.tier], q(22, 12), q(5, 3), { TextColor3 = tierInk(d.tier), TextXAlignment = LEFT, Position = UDim2.fromOffset(q(20, 11), q(54, 28)), Size = UDim2.fromOffset(q(64, 34), q(30, 16)), ZIndex = 3, Parent = row })
 			line(string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), q(22, 11.5), 0, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(q(90, 48), q(54, 28)), Size = UDim2.new(0.7, -q(90, 48), 0, q(30, 16)), ZIndex = 3, Parent = row })
 			local right = if owned[d.id] then "OWNED" elseif level < d.level then "LVL " .. d.level else short(d.price)
-			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Pack.GOLD elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
+			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Color3.fromRGB(200, 205, 218) elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
 			row.Activated:Connect(function()
 				show(d.id)
 			end)
@@ -603,7 +604,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 		for rid, r in rows do
 			local st = r:FindFirstChildOfClass("UIStroke")
 			if st then
-				st.Color = if rid == id then Pack.ACCENTS.green else Theme.Stroke
+				st.Color = if rid == id then Pack.PICKED else Theme.Stroke
 			end
 		end
 		showGhost(lot, id)
@@ -745,7 +746,7 @@ function HousingClient.openMenu(lotId: string?)
 		end
 		invoke("remove")
 		close()
-		UI.toast("Your house is packed away: claim any FOR SALE lot to put it up again", Theme.Accent)
+		UI.toast("Your house is packed away: claim any FOR SALE lot to put it up again")
 	end)
 	local _ = f
 end
@@ -803,7 +804,7 @@ local function sleep()
 	UI.fade(true, 0.7)
 	task.wait(1.8)
 	UI.fade(false, 0.9)
-	UI.toast("You had a good sleep", Theme.Accent)
+	UI.toast("You had a good sleep")
 	sleeping = false
 end
 

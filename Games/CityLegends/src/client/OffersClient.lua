@@ -97,7 +97,7 @@ local function showStarter()
 	local art = h - 22 * q
 	new("ImageLabel", { Image = MenuArt.store_starter, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Position = UDim2.fromOffset(9 * q, 9 * q), Size = UDim2.fromOffset(art, art), ZIndex = 21, Parent = c })
 	local tx = art + 20 * q
-	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
+	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
 	Pack.text("$50,000 + a starter car you pick. Once per player", 11.5 * q, 0, { TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28 * q), Size = UDim2.new(1, -tx - 12 * q, 0, 28 * q), ZIndex = 21, Parent = c })
 	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
 	priceOf(it, price, "BUY")

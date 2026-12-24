@@ -66,7 +66,7 @@ local function handOver()
 	end
 	Driving.park()
 	OnFoot.footMode()
-	UI.toast((if type(result.message) == "string" then result.message else "The valet is parking your car") .. ". Get it back at the valet stand", Theme.Accent)
+	UI.toast((if type(result.message) == "string" then result.message else "The valet is parking your car") .. ". Get it back at the valet stand")
 end
 
 -- the stand's prompt: only while the valet is holding your car
@@ -180,7 +180,7 @@ function HotelClient.init(requestDrive: (string) -> ())
 		end
 		fx.OnClientEvent:Connect(function(info)
 			if type(info) == "table" and info.kind == "retrieve" and type(info.carId) == "string" then
-				UI.toast("Your car is coming round", Theme.Accent)
+				UI.toast("Your car is coming round")
 				requestDrive(info.carId)
 			end
 		end)

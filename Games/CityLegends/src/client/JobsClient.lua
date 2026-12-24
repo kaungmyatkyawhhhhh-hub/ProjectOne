@@ -84,7 +84,7 @@ local function buildBar()
 	})
 	local size, line = if touch then 12 else 20, if touch then 4 else 6
 	local h = if touch then 20 else 32
-	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.58, -4, 0, h), Parent = f })
+	barLeft = Pack.text("", size, line, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.58, -4, 0, h), Parent = f })
 	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.42, -4, 0, h), Parent = f })
 	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
 	barFill = fill
@@ -195,7 +195,7 @@ local function refreshTarget()
 		bb.MaxDistance = 600
 		bb.LightInfluence = 0
 		bb.Parent = p
-		local t = Pack.text("", 17, 4, { TextColor3 = Pack.GOLD, Parent = bb })
+		local t = Pack.text("", 17, 4, { TextColor3 = Pack.WHITE, Parent = bb })
 		ring, ringLabel = p, t
 	end
 	local job = JobRules.byId(J, state.job)
@@ -251,7 +251,7 @@ local function update(dt: number)
 				UI.popup(tostring(res.what), res.cash, Theme.Money)
 				Audio.cutUp(3, "JOB")
 			else
-				UI.popup(tostring(res.what), 0, GOLD)
+				UI.popup(tostring(res.what), 0, Theme.Money)
 				Audio.play("tick", 0.7, 1.2)
 			end
 		end
@@ -313,7 +313,7 @@ refreshAsk = function()
 			Parent = hud,
 		})
 		Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
-		Pack.text("", if touch then 13 else 22, 0, { Name = "Q", TextColor3 = Pack.GOLD, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(h * 0.26, 0), Size = UDim2.new(1, -side - h * 0.5, 1, 0), ZIndex = 21, Parent = c })
+		Pack.text("", if touch then 13 else 22, 0, { Name = "Q", TextColor3 = Pack.WHITE, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(h * 0.26, 0), Size = UDim2.new(1, -side - h * 0.5, 1, 0), ZIndex = 21, Parent = c })
 		local b = Pack.button("green", "KEEP WORKING", if touch then 14 else 24, { Name = "Keep", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -h * 0.12, 0.5, 0), Size = UDim2.fromOffset(side, h * 0.76), ZIndex = 21, Parent = c })
 		b.Activated:Connect(function()
 			Audio.click()
@@ -345,9 +345,9 @@ function JobsClient.init()
 			elseif msg.kind == "open" then
 				JobsClient.open()
 			elseif msg.kind == "toast" then
-				UI.toast(tostring(msg.text), GOLD)
+				UI.toast(tostring(msg.text))
 			elseif msg.kind == "stillthere" then
-				UI.toast("Still on shift? Tap KEEP WORKING within " .. math.floor((tonumber(msg.seconds) or 300) / 60) .. " min, or you go off duty", GOLD)
+				UI.toast("Still on shift? Tap KEEP WORKING within " .. math.floor((tonumber(msg.seconds) or 300) / 60) .. " min, or you go off duty", Theme.Warning)
 				Audio.play("tick", 0.7, 1.2)
 			elseif msg.kind == "offshift" then
 				UI.toast("Off duty: no answer. Tap KEEP WORKING to start again", Theme.Warning)
@@ -355,12 +355,12 @@ function JobsClient.init()
 				UI.popup(if msg.double then "PAYCHECK x2" else "PAYCHECK", tonumber(msg.cash) or 0, Theme.Money)
 				Audio.cutUp(4, "PAY")
 			elseif msg.kind == "promoted" then
-				UI.popup("PROMOTED: " .. string.upper(tostring(msg.title)), 0, GOLD)
-				UI.toast(tostring(msg.job) .. " rank " .. tostring(msg.rank) .. ": paycheck now " .. UI.formatCash(tonumber(msg.paycheck) or 0), GOLD)
+				UI.popup("PROMOTED: " .. string.upper(tostring(msg.title)), 0, Theme.Money)
+				UI.toast(tostring(msg.job) .. " rank " .. tostring(msg.rank) .. ": paycheck now " .. UI.formatCash(tonumber(msg.paycheck) or 0), Theme.Money)
 				Audio.cutUp(8, "goal")
 			elseif msg.kind == "task" then
 				UI.popup(tostring(msg.what), tonumber(msg.cash) or 0, Theme.Money)
-				UI.toast(tostring(msg.name), GOLD)
+				UI.toast(tostring(msg.name))
 			elseif msg.kind == "ticketed" then
 				UI.toast("Officer " .. tostring(msg.by) .. " clocked you at " .. tostring(msg.kmh) .. " km/h (limit " .. tostring(msg.limit) .. ")", Theme.Warning)
 			end

@@ -170,7 +170,9 @@ local function words(page, v, W, H, list, best)
 	if many then
 		local cw = W * 0.36
 		local top = v.bh + v.g * 2
-		local rowH = (H - v.bh - v.p * 1.5 - v.g - top) / #list - v.g * 0.6
+		local low = H - v.bh - v.p * 1.5 - v.g -- (over the buttons)
+		local rowH = math.min((low - top) / #list - v.g * 0.6, v.fn * 2.4)
+		top = low - #list * (rowH + v.g * 0.6)
 		for i, r in ipairs(list) do
 			local c = K.RARITY[r.r]
 			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - v.p - cw / 2, top + (i - 1) * (rowH + v.g * 0.6) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })

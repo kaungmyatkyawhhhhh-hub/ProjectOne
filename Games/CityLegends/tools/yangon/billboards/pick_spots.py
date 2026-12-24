@@ -8,10 +8,11 @@ from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 G = os.path.abspath(os.path.join(HERE, "..", "..", "..")); import rule
+from roadmodel import Roads
 W = sys.argv[1]
 GAP_BIG, GAP_OTHER = 1250.0, 2000.0
 KEEP = [(33107, 37198, 900), (35999, 45119, 220)]           # Shwedagon, Sule: nothing in front of them
-SAVED = [(36093, 44900), (36117, 44100), (35933, 44700), (34482, 28000), (34446, 28260), (34586, 27220)]
+SAVED = []                                                  # (the six old saved boards go: move_saved.py)
 BAN = [tuple(map(float, l.split()[:3])) for l in open(sys.argv[2])] if len(sys.argv) > 2 else []
 hw = {}
 for r in json.load(open(os.path.join(G, "build/city_1to1/roads05_LP1to12/roads.json")))["roads"]:
@@ -39,12 +40,14 @@ for r in rows:
     sh = rule.rect(x, z, fx, fz, rule.SIZES[size], 1.5)
     if len(T.query(sh, predicate="intersects")): continue
     cand.append((sc + (1.5 if 120 < jd < 420 else 0) - 0.03 * max(0, off - 40), size, x, z, fx, fz, y, road, big, jd, off))
+U = rule.Rule(G, Roads(G, os.path.join(W, 'roads.pkl')), os.path.join(W, 'lanes.txt'), os.path.join(W, 'signals.txt'))
 cand.sort(key=lambda c: -c[0])
 got = []
 for c in cand:
     gap = GAP_BIG if c[8] else GAP_OTHER
     if any(math.hypot(c[2] - g[2], c[3] - g[3]) < gap for g in got): continue
     if any(math.hypot(c[2] - a, c[3] - b) < gap * 0.6 for a, b in SAVED): continue
+    if U.why(c[2], c[3], c[4], c[5], rule.SIZES[c[1]]): continue   # once more on the rounded numbers
     got.append(c)
 json.dump(got, open(os.path.join(W, "picked.json"), "w"))
 with open(os.path.join(W, "picked.txt"), "w") as f:

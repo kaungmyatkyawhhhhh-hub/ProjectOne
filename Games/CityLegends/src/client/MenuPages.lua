@@ -30,6 +30,9 @@ local PHONE = Pack.phone
 local new, text = Pack.new, Pack.text
 local LEFT, RIGHT, TOP = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextYAlignment.Top
 
+-- (plain values and small headings; gold is only for money, legendary and crates)
+local SOFT = Color3.fromRGB(200, 210, 232)
+
 local function q(pc: number, ph: number): number
 	return if PHONE then ph else pc
 end
@@ -331,14 +334,14 @@ function MenuPages.jobs(M: any)
 				return line(words, t, 0, size, color, { TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, math.floor(size * 1.2)), LayoutOrder = n })
 			end
 			title = para(job.name, if small > 0 then 16.5 else q(36, 19))
-			rankLine = para("", q(23, 12.5), Pack.GOLD)
+			rankLine = para("", q(23, 12.5), SOFT)
 			payLine = para("", q(23, 12.5), Pack.MONEY)
 			whereLine = para(job.where, q(21, 11.5))
 			whatLine = para(JD.What[job.id] or "", q(20, 11.5))
 		else
 			Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
 			title = line(b, job.name, q(16, 7), q(28, 15.5), nil, { Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
-			rankLine = line(b, "", q(54, 27), q(20, 12), Pack.GOLD, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
+			rankLine = line(b, "", q(54, 27), q(20, 12), SOFT, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
 			payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
 			whereLine = line(b, job.where, q(128, 60), q(19, 11.5))
 			whatLine = line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5))
@@ -560,13 +563,13 @@ function MenuPages.leaderboard(M: any, back: (() -> ())?)
 		place.Size += UDim2.fromOffset(0, -foot)
 		local c = Pack.card(Pack.LOOK[look], place)
 		c.Parent = win.page
-		line(c, title, q(14, 7), q(30, 16), Pack.GOLD)
+		line(c, title, q(14, 7), q(30, 16))
 		local list = new("Frame", { Name = "List", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(20, 10), q(64, 32)), Size = UDim2.new(1, -q(40, 20), 1, -q(80, 40)), ZIndex = 3, Parent = c })
 		new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 		return list
 	end
 	local speed, drift = board(1, "TOP SPEED", "blue"), board(2, "BEST DRIFT", "red")
-	local mine = text("", q(24, 13), q(6, 3.4), { Name = "Mine", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot - gap), ZIndex = 3, Parent = win.page })
+	local mine = text("", q(24, 13), q(6, 3.4), { Name = "Mine", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot - gap), ZIndex = 3, Parent = win.page })
 	local function note(list: any, words: string)
 		text(words, q(24, 13), q(6, 3.4), { TextXAlignment = LEFT, TextWrapped = true, TextYAlignment = TOP, Size = UDim2.new(1, 0, 0, q(60, 32)), Parent = list })
 	end
@@ -582,7 +585,7 @@ function MenuPages.leaderboard(M: any, back: (() -> ())?)
 			if type(r) == "table" and n < 10 then
 				n += 1
 				local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0.1, 0), LayoutOrder = i, Parent = list })
-				text(tostring(i), q(24, 12.5), q(6, 3.4), { TextColor3 = Pack.GOLD, TextXAlignment = LEFT, Parent = row })
+				text(tostring(i), q(24, 12.5), q(6, 3.4), { TextColor3 = SOFT, TextXAlignment = LEFT, Parent = row })
 				text(tostring(r.name), q(24, 12.5), q(6, 3.4), { TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(q(44, 24), 0), Size = UDim2.new(0.66, -q(44, 24), 1, 0), Parent = row })
 				text(tostring(r.value) .. unit, q(24, 12.5), q(6, 3.4), { TextXAlignment = RIGHT, Parent = row })
 			end
@@ -628,6 +631,13 @@ local function speedText(mph: number): string
 	return if Driving.units == "kmh" then string.format("%d km/h", math.floor(mph * 1.609 + 0.5)) else string.format("%d mph", mph)
 end
 
+-- (24 Dec 2026) the free cars' pictures: renders of our own debadged cars (tools/ui_pack/render_shop_car.py)
+MenuPages.STARTER_ART = {
+	nisun_350z = "",
+	bnw_330i_g20 = "",
+	toyoka_ae86 = "rbxassetid://87894453944545",
+}
+
 function MenuPages.claim(M: any)
 	local pack = player:GetAttribute("StarterPick") == true
 	if M.claimed() and not pack then
@@ -663,28 +673,35 @@ function MenuPages.claim(M: any)
 		cards[carId] = b
 		local name = line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(80, 42), 0, q(38, 21)) })
 		Pack.fit(name, name.TextSize, 9)
-		-- the colour it comes in
+		-- the car itself; no picture yet: the colour it comes in
+		local art = MenuPages.STARTER_ART[carId]
+		if art and art ~= "" then
+			local car = new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = art, ImageColor3 = if have then Color3.fromRGB(120, 124, 134) else Pack.WHITE, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(142, 66)), Size = UDim2.new(1, -q(20, 10), 0, q(206, 94)), ZIndex = 3, Parent = b })
+			Pack.float(car, q(6, 3))
+		end
 		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
+		paint.Visible = not (art and art ~= "")
 		new("UIStroke", { Color = Pack.INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = paint })
 		local _, setClass = Pack.classBadge(q(34, 18), { Position = UDim2.fromOffset(q(24, 12), q(66, 33)), ZIndex = 3, Parent = b })
 		setClass(classOf(spec.Id))
-		line(b, if have then "OWNED" else string.upper(Cars.ClassLabels[spec.Class] or spec.Class), q(68, 34), q(20, 12), Pack.GOLD, { Position = UDim2.fromOffset(q(132, 70), q(68, 34)), Size = UDim2.new(1, -q(150, 80), 0, q(30, 16)) })
+		line(b, if have then "OWNED" else string.upper(Cars.ClassLabels[spec.Class] or spec.Class), q(68, 34), q(20, 12), SOFT, { Position = UDim2.fromOffset(q(132, 70), q(68, 34)), Size = UDim2.new(1, -q(150, 80), 0, q(30, 16)) })
 		line(b, feel, q(116, 58), q(23, 13))
-		local y = q(172, 84)
+		local y = q(362, 162)
 		for _, s in {
 			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, speedText(spec.TopSpeed) },
 			{ "0-60 MPH", BEST_060 / spec.ZeroToSixty, string.format("%.1f s", spec.ZeroToSixty) },
 			{ "HANDLING", spec.Handling, string.format("%d / 100", math.floor(spec.Handling * 100 + 0.5)) },
 		} do
 			line(b, s[1], y, q(20, 11.5))
-			line(b, s[3], y, q(20, 11.5), Pack.GOLD, { TextXAlignment = RIGHT })
-			local back, fill = Pack.bar({ Accent = "green", Position = UDim2.fromOffset(q(24, 12), y + q(36, 18)), Size = UDim2.new(1, -q(48, 24), 0, q(14, 7)), ZIndex = 3, Parent = b }, q(4, 2))
+			line(b, s[3], y, q(20, 11.5), nil, { TextXAlignment = RIGHT })
+			local x0 = q(164, 86)
+			local back, fill = Pack.bar({ Accent = "blue", Position = UDim2.fromOffset(x0, y + q(8, 4)), Size = UDim2.new(1, -x0 - q(120, 66), 0, q(14, 7)), ZIndex = 3, Parent = b }, q(4, 2))
 			local _ = back
 			fill.ZIndex = 3
 			fill.Size = UDim2.fromScale(math.clamp(s[2] :: number, 0.04, 1), 1)
-			y += q(108, 45)
+			y += q(42, 18)
 		end
-		local pick = new("UIStroke", { Name = "Pick", Color = Pack.GOLD, Thickness = q(6, 3), LineJoinMode = Enum.LineJoinMode.Miter, Enabled = false, Parent = b })
+		local pick = new("UIStroke", { Name = "Pick", Color = Pack.WHITE, Thickness = q(6, 3), LineJoinMode = Enum.LineJoinMode.Miter, Enabled = false, Parent = b })
 		pick.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		M.focus(b, function()
 			if have then

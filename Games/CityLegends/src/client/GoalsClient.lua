@@ -25,7 +25,6 @@ local Theme = Config.Theme
 local kit = UI.kit
 local new = kit.new
 
-local GOLD = Theme.Accent2
 local call: RemoteFunction? = nil
 local state: { [string]: any }? = nil
 local stateAt = 0 -- os.clock() when the state came (for the countdowns)
@@ -417,8 +416,8 @@ function GoalsClient.init()
 				setState(msg.state)
 			elseif msg.kind == "done" then
 				local what = if msg.what == "task" then "DAILY TASK DONE" elseif msg.what == "gg" then "GG QUEST +" .. tostring(msg.pts) .. " PTS" elseif msg.what == "ggwrap" then "GGFEST LOOK UNLOCKED" else "GOAL DONE"
-				UI.popup(what, tonumber(msg.cash) or 0, GOLD)
-				UI.toast(tostring(msg.text), GOLD)
+				UI.popup(what, tonumber(msg.cash) or 0, Theme.Money)
+				UI.toast(tostring(msg.text), Theme.Money)
 				Audio.cutUp(8, "goal")
 			end
 		end)

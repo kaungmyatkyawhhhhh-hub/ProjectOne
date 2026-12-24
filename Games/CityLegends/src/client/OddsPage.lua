@@ -19,8 +19,9 @@ local OddsPage = {}
 
 -- list: the crates to choose from. pity: { crate = { tier = counter } }. back(): to the shop
 function OddsPage.show(win, crate, list, pity, back)
-	local v, W, H = win.v, win.W, win.bodyH - win.v.g * 0.5
+	local v, W, H = win.v, win.W, win.fullH
 	local body = win.newBody()
+	win.foot(false)
 	local rule = CrateRules.Cash[crate] or SkyfreightRules
 	local pools = CrateLogic.pools(Cars.List)
 	win.setTitle(S.get("odds.title"))

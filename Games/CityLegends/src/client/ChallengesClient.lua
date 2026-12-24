@@ -78,17 +78,17 @@ local function buildHud()
 		return t
 	end
 	driftFrame = Pack.scaled({ Name = "Drift", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 108 else 190), Size = if touch then UDim2.fromOffset(240, 78) else UDim2.fromOffset(420, 140), Visible = false, Parent = gui })
-	driftTitle = word(driftFrame, 0, if touch then 18 else 32, if touch then 14 else 25, if touch then 4 else 7, Pack.GOLD)
+	driftTitle = word(driftFrame, 0, if touch then 18 else 32, if touch then 14 else 25, if touch then 4 else 7, Pack.WHITE)
 	driftTitle.Text = "DRIFT"
 	driftScore = word(driftFrame, if touch then 16 else 30, if touch then 40 else 74, if touch then 34 else 64, if touch then 6.5 else 12, Pack.WHITE)
 	driftInk = driftScore:FindFirstChildOfClass("UIStroke") :: UIStroke
-	driftMult = word(driftFrame, if touch then 57 else 104, if touch then 20 else 34, if touch then 15 else 27, if touch then 4 else 7, Pack.GOLD)
+	driftMult = word(driftFrame, if touch then 57 else 104, if touch then 20 else 34, if touch then 15 else 27, if touch then 4 else 7, Pack.WHITE)
 	-- result pop-up (speed traps, jumps, banked drifts): a tile of the kit in a holder that grows with the screen
 	-- (a phone: between the four tiles and the map, like every card there)
 	local mid, cardW = Pack.mid(if touch then 330 else 620)
 	local holder = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = if touch then UDim2.new(0.5, mid, 0, 40) else UDim2.fromScale(0.5, 0.26), Size = UDim2.fromOffset(cardW, if touch then 60 else 112), Parent = gui })
 	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = holder })
-	popTitle = word(popup, if touch then 6 else 12, if touch then 28 else 52, if touch then 23 else 42, if touch then 5 else 9, Pack.GOLD)
+	popTitle = word(popup, if touch then 6 else 12, if touch then 28 else 52, if touch then 23 else 42, if touch then 5 else 9, Pack.WHITE)
 	popSub = word(popup, if touch then 34 else 64, if touch then 18 else 34, if touch then 13 else 24, 0, Pack.WHITE)
 end
 
@@ -97,7 +97,7 @@ local function showPopup(title: string, sub: string, color: Color3?)
 	popToken += 1
 	local my = popToken
 	popTitle.Text = title
-	popTitle.TextColor3 = color or GOLD
+	popTitle.TextColor3 = color or Pack.WHITE
 	popSub.Text = sub
 	popup.Visible = true
 	popup.Position = UDim2.fromScale(0.5, -0.2)
@@ -281,10 +281,10 @@ local function onResult(info: any)
 		showPopup(title, sub, if medal then MEDAL_COLOR[medal] else Theme.Text)
 		Audio.cutUp(if medal == "GOLD" then 10 elseif medal == "SILVER" then 6 else 2, "TRAP")
 	elseif info.kind == "drift" then
-		showPopup(string.format("DRIFT  %d", info.score), "+" .. money(info.cash) .. (if info.newBest then "  ·  NEW BEST" else ""), GOLD)
+		showPopup(string.format("DRIFT  %d", info.score), "+" .. money(info.cash) .. (if info.newBest then "  ·  NEW BEST" else ""))
 		Audio.cutUp(8, "DRIFT")
 	elseif info.kind == "stunt" then
-		showPopup(string.format("BIG AIR  %.1fs", info.air), string.format("%d studs  +%s%s", math.floor(info.dist), money(info.cash), if info.newBest then "  ·  NEW BEST" else ""), Theme.Accent)
+		showPopup(string.format("BIG AIR  %.1fs", info.air), string.format("%d studs  +%s%s", math.floor(info.dist), money(info.cash), if info.newBest then "  ·  NEW BEST" else ""))
 		Audio.cutUp(6, "AIR")
 	end
 end

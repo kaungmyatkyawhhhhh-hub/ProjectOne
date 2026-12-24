@@ -199,7 +199,7 @@ function PlateClient.open()
 			if car.plate then
 				local value, why = Plates.price(car.plate)
 				if value and value > Plates.BASE then
-					line(S.get("plates.worth", money(value), reasons(why)), Pack.GOLD)
+					line(S.get("plates.worth", money(value), reasons(why)), Pack.MONEY)
 				end
 			end
 			if player:GetAttribute("CratesOff") ~= true then -- (where paid random items aren't allowed: no roll)
@@ -219,7 +219,7 @@ function PlateClient.open()
 				local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
 				if typeof(state.officeAt) == "Vector3" then
 					Minimap.setWaypoint(state.officeAt)
-					UI.toast(S.get("common.waypointSet", S.get("plates.officeName")), Theme.Accent)
+					UI.toast(S.get("common.waypointSet", S.get("plates.officeName")))
 				end
 			end)
 		else
@@ -240,7 +240,7 @@ function PlateClient.open()
 			-- CLAIM is green, CHECK is dark
 			local function claimLook(words: string, ready: boolean)
 				Pack.paint(claimBtn, if ready then "green" else "dark")
-				claimWord.TextColor3 = if ready then Pack.WHITE else Pack.GOLD
+				claimWord.TextColor3 = if ready then Pack.WHITE else Color3.fromRGB(200, 205, 218)
 				claimWord.Text = words
 			end
 			local want: string? = nil

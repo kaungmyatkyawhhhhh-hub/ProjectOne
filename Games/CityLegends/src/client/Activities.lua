@@ -125,7 +125,7 @@ local function buildWorld()
 	folder.Parent = workspace
 	for _, r in ActivityData.races do
 		local p = ring(r.ring, Color3.fromRGB(255, 140, 20), 30)
-		startLabels[r.id] = billboard(p, "RACE · " .. string.upper(r.name), "", Color3.fromRGB(255, 160, 40))
+		startLabels[r.id] = billboard(p, "RACE · " .. string.upper(r.name), "", Color3.new(1, 1, 1))
 		local bb = p:FindFirstChildOfClass("BillboardGui")
 		if bb then
 			bb.MaxDistance = HUB_SIGN_RANGE
@@ -183,7 +183,7 @@ local function buildHud()
 	local function lbl(y: number, h: number, size: number, outline: number, color: Color3): TextLabel
 		return Pack.text("", size, outline, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), Parent = card })
 	end
-	cardTitle = lbl(0, if touch then 16 else 28, if touch then 12.5 else 22, if touch then 3.6 else 6, Pack.GOLD)
+	cardTitle = lbl(0, if touch then 16 else 28, if touch then 12.5 else 22, if touch then 3.6 else 6, Color3.fromRGB(200, 205, 218))
 	cardTime = lbl(if touch then 15 else 27, if touch then 28 else 54, if touch then 25 else 48, if touch then 5 else 9, Pack.WHITE)
 	cardSub = lbl(if touch then 44 else 82, if touch then 16 else 28, if touch then 12 else 21, if touch then 3.6 else 6, Pack.WHITE)
 	-- (2026-11-03) in a race lobby: each racer's car class badge, under the card's text
@@ -221,7 +221,7 @@ local function buildHud()
 	bigPop = Instance.new("UIScale")
 	bigPop.Parent = big
 	-- the way to the next point: the kit's arrow
-	arrow = Pack.icon("up", if touch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.GOLD, Visible = false, Parent = gui })
+	arrow = Pack.icon("up", if touch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.ACCENTS.cyan, Visible = false, Parent = gui })
 end
 
 local function flashBig(text: string, color: Color3, seconds: number)
@@ -498,7 +498,7 @@ local function finishRace()
 			if type(res.place) == "number" and (tonumber(res.racers) or 1) >= 2 then
 				-- a race against players: the place first
 				local suffix = ({ "ST", "ND", "RD" })[res.place] or "TH"
-				flashBig(res.place .. suffix .. " OF " .. res.racers, if res.place == 1 then Color3.fromRGB(255, 205, 60) else Color3.new(1, 1, 1), 3)
+				flashBig(res.place .. suffix .. " OF " .. res.racers, if res.place == 1 then Pack.MONEY else Color3.new(1, 1, 1), 3)
 				UI.popup(string.upper(res.medal) .. " · " .. fmtTime(res.time) .. (if res.friend then "  · FRIEND BONUS" else ""), res.cash, Theme.Money)
 			else
 				flashBig(string.upper(res.medal), color, 3)
@@ -590,7 +590,7 @@ local function finishDuel()
 		endRun()
 		if ok and type(res) == "table" and res.ok then
 			if res.place == 1 then
-				flashBig("YOU WIN", Color3.fromRGB(255, 205, 60), 3)
+				flashBig("YOU WIN", Pack.MONEY, 3)
 				UI.popup("DUEL WON · " .. fmtTime(res.time), res.cash, Theme.Money)
 				Audio.cutUp(10, "DUEL")
 			else
@@ -619,7 +619,7 @@ local function showAsk(from: string, seconds: number)
 			return Pack.textSize(size)
 		end, 9)
 	end
-	words("RACE CHALLENGE", if touch then 7 else 14, if touch then 18 else 32, if touch then 13 else 24, 0, Pack.GOLD)
+	words("RACE CHALLENGE", if touch then 7 else 14, if touch then 18 else 32, if touch then 13 else 24, 0, Color3.fromRGB(200, 205, 218))
 	words(string.upper(from) .. " WANTS TO RACE YOU", if touch then 25 else 48, if touch then 24 else 44, if touch then 17 else 32, if touch then 4 else 7, Pack.WHITE)
 	local pad = if touch then 10 else 18
 	local yes = Pack.button("green", "ACCEPT", if touch then 17 else 32, { Name = "Accept", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -pad), Size = UDim2.new(0.5, -pad * 1.5, 0, btn), ZIndex = 31, Parent = f })
@@ -695,12 +695,12 @@ end
 
 local function buildDuelPill()
 	local kit = UI.kit
-	local b: TextButton = kit.button("", Color3.fromRGB(255, 160, 40), {
+	local b: TextButton = kit.button("", Theme.Money, {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -112),
 		Size = if UI.isTouch then UDim2.fromOffset(210, 40) else UDim2.fromOffset(360, 48),
 		TextSize = if UI.isTouch then 14 else 20,
-		TextColor3 = Color3.fromRGB(255, 190, 90),
+		TextColor3 = Pack.WHITE,
 		Visible = false,
 		ZIndex = 12,
 		Parent = gui,
@@ -754,7 +754,7 @@ local function update(dt: number)
 						return call:InvokeServer("chip", k)
 					end)
 					if ok and type(res) == "table" and res.ok then
-						UI.popup(`LEGENDS CHIP {res.count}/{res.total}`, res.cash, Color3.fromRGB(255, 205, 60))
+						UI.popup(`LEGENDS CHIP {res.count}/{res.total}`, res.cash, Theme.Money)
 						Audio.cutUp(2, "CHIP")
 					elseif not (ok and type(res) == "table" and res.have) then
 						-- (2026-11-04) not paid: the chip stays in the world, to be picked up again

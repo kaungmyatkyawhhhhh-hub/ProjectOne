@@ -36,7 +36,7 @@ panel.Parent = gui
 Instance.new("UIScale", panel).Scale = if touch then 0.85 else 1.25 -- (a PC screen is bigger)
 local pad = Instance.new("UIPadding", panel)
 pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12), UDim.new(0, 8), UDim.new(0, 10)
-Pack.text("LIFT", 13, 3, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0, 16), Parent = panel })
+Pack.text("LIFT", 13, 3, { TextColor3 = Color3.fromRGB(200, 205, 218), Size = UDim2.new(1, 0, 0, 16), Parent = panel })
 local row = Instance.new("Frame")
 row.Position = UDim2.fromOffset(0, 20)
 row.AutomaticSize = Enum.AutomaticSize.X
