@@ -1,0 +1,95 @@
+import bpy,sys,os,math,json,numpy as np
+from mathutils import Vector,Matrix
+a=sys.argv[sys.argv.index('--')+1:];OUT=a[0];SCL=float(a[1]);YAW=float(a[2]);W,HH=int(a[3]),int(a[4]);FIST='fist' in a;HALO='halo' in a
+S_='C:/Users/kaung/AppData/Local/Temp/claude/s/054946988900/scratchpad/ga/';ART='C:/ObsidianOne/Claude+Obsidian/GYM ARC/Art/'
+src=open(ART+'NorthStarLeviathan/shop_pictures/render_shop.py',encoding='utf-8').read().split('def pose(P')[0]
+src=src.replace("a = sys.argv[sys.argv.index('--') + 1:]; OUT, SMP, PCT = os.path.abspath(a[0]), int(a[1]), int(a[2]); ONLY = a[3].split(',') if len(a) > 3 else None",'').replace("ART = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')) + '/'",'')
+exec(src)
+I=json.load(open(ART+'NorthStarLeviathan/build_info.json'));arcs={p['name']:p['arc'] for p in I['pieces']};arcs['Head']=0
+Z=np.load(S_+'nsbody.npz');n=int(Z['n'])
+def mat(name,rough=.5):
+    m=bpy.data.materials.new(name);m.use_nodes=True;b=bsdf(m);v=m.node_tree.nodes.new('ShaderNodeVertexColor');v.layer_name='C';m.node_tree.links.new(v.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=rough;return m
+def tank():
+    m=bpy.data.materials.new('tank');m.use_nodes=True;N=m.node_tree.nodes;L_=m.node_tree.links;b=bsdf(m);b.inputs['Roughness'].default_value=.6
+    a=N.new('ShaderNodeAttribute');a.attribute_name='A';sp=N.new('ShaderNodeSeparateXYZ');L_.new(a.outputs['Vector'],sp.inputs[0])
+    def M(op,x,y):
+        n=N.new('ShaderNodeMath');n.operation=op
+        for k,v in enumerate((x,y)):
+            if isinstance(v,(int,float)): n.inputs[k].default_value=v
+            else: L_.new(v,n.inputs[k])
+        return n.outputs[0]
+    x,y,z=sp.outputs;back=M('LESS_THAN',z,0);thr=M('ADD',M('MULTIPLY',back,.10),4.93);hi=M('GREATER_THAN',y,thr);off=M('ABSOLUTE',M('SUBTRACT',x,1.0304),0);sid=M('GREATER_THAN',off,.16);sk=M('MAXIMUM',M('MULTIPLY',hi,sid),M('GREATER_THAN',y,5.28))
+    mx=N.new('ShaderNodeMix');mx.data_type='RGBA';L_.new(sk,mx.inputs[0]);ci=[i for i in mx.inputs if i.type=='RGBA'];lin1=lambda c:c/12.92 if c<.04 else((c+.055)/1.055)**2.4
+    d=lin1(96/255*.9);ci[0].default_value=(d,d*.85,d*.66*1.35,1);ci[1].default_value=(lin1(.93)*1.22,lin1(.79)*.85*1.20,lin1(.555)*.66*1.42,1)
+    v=N.new('ShaderNodeVertexColor');v.layer_name='SH';m2=N.new('ShaderNodeMix');m2.data_type='RGBA';m2.blend_type='MULTIPLY';m2.inputs[0].default_value=1;c2=[i for i in m2.inputs if i.type=='RGBA'];L_.new([o for o in mx.outputs if o.type=='RGBA'][0],c2[0]);L_.new(v.outputs['Color'],c2[1]);L_.new([o for o in m2.outputs if o.type=='RGBA'][0],b.inputs['Base Color']);return m
+MB=mat('body');parts=[]
+for i in range(n):
+    V=Z[f'V{i}'];F=Z[f'F{i}'];c=Z[f'c{i}']*np.array([1,.85,.66]);SKG=np.array([1.22,1.20,1.42]);c=c*SKG if i in(6,7,8,9,10,11,14) else c
+    P=np.c_[-V[:,0],V[:,2],V[:,1]];K,idx,inv=np.unique(np.c_[P.round(4),(c*4).round(0) if i==0 else c*0],axis=0,return_index=True,return_inverse=True);q=K[:,:3];f=inv.ravel()[F];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
+    me=bpy.data.meshes.new('b%d'%i);me.from_pydata(q.tolist(),[],f.tolist());ca=me.color_attributes.new('C','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.c_[c[idx],np.ones(len(idx))].ravel());me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.append(MB)
+    o=bpy.data.objects.new('b%d'%i,me);S.collection.objects.link(o);parts.append((o,q))
+    if i==0:
+        X=Z['X'][idx];sh=Z['sh'][idx];at=me.attributes.new('A','FLOAT_VECTOR','POINT');at.data.foreach_set('vector',np.c_[abs(X[:,0]),X[:,1],X[:,2]].ravel());cb=me.color_attributes.new('SH','FLOAT_COLOR','POINT');cb.data.foreach_set('color',np.c_[sh,np.ones(len(sh))].ravel())
+        me.materials.clear();me.materials.append(tank())
+    o.data.validate()
+    try:
+        bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40));o.select_set(False)
+    except Exception as e: print('smooth',e)
+head=parts[-1][1];hc=(head.max(0)+head.min(0))/2;tor=parts[0][1];hf=head[:,1].max()
+print('HEAD',head.min(0),head.max(0),'TORSO',tor.min(0),tor.max(0))
+# face: stock smile
+fm=bpy.data.materials.new('face');fm.use_nodes=True;bsdf(fm).inputs['Base Color'].default_value=(.012,.01,.01,1)
+def tube(pts,r):
+    cu=bpy.data.curves.new('t','CURVE');cu.dimensions='3D';cu.bevel_depth=r;s=cu.splines.new('POLY');s.points.add(len(pts)-1)
+    for p,q in zip(s.points,pts): p.co=(*q,1)
+    cu.use_fill_caps=True;cu.materials.append(fm);o=bpy.data.objects.new('t',cu);S.collection.objects.link(o)
+w=head[:,0].max()-hc[0];tube([(hc[0]+w*.52*t,hf-.005-.045*t*t,hc[2]-.10-.16*(1-t*t)) for t in np.linspace(-1,1,17)],.022)
+for s in(-1,1): tube([(hc[0]+s*.17,hf-.004,hc[2]+.10+.14*t) for t in np.linspace(0,1,6)],.040)
+# drape
+shX=1.18;topz=5.0
+z_s=np.array([tor[(abs(tor[:,0])>.9)&(abs(tor[:,0])<1.25)][:,2].max(),0]);shY=float(z_s[0]);sel=tor[tor[:,2]>shY-.6];zf,zb=float(sel[:,1].max()),float(sel[:,1].min());br=.5*I['diam']*SCL+.06;arm=max(p[1][:,2].max() for p in parts[6:8]) if len(parts)>8 else shY
+hw=w;hx=hw+br*1.25+.32;top=max(shY,shY)
+zn=min(zb,-hw)-br*.7
+print('shY',shY,'zf',zf,'zb',zb,'br',br,'hx',hx)
+ctrl=[(hx,zf*.55+.75,shY+br+.62),(hx,zf*.55+.40,shY+br+.30),(hx*.97,zf*.30,shY+br*1.0),(shX*1.0,zb*.5,shY+br*.95),(shX*.55,zn,shY+br*.75),(0,zn-.12,shY+br*.35),(-shX*.6,zn,shY+br*.75),(-shX*1.0,zb*.3,shY+br*1.0),(-shX*1.25,zf*.7,shY+br*.6),(-shX*1.32,zf+br*.75,shY-.75),(-shX*1.32,zf+br*.8,shY-2.2)]
+def cat(P):
+    out=[];P=[Vector(p) for p in P];m=len(P)
+    for k in range(m-1):
+        p0,p1,p2,p3=P[max(k-1,0)],P[k],P[k+1],P[min(k+2,m-1)]
+        for i in range(14): t=i/14;out.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
+    return out+[P[-1]]
+pts=cat(ctrl)
+def samp(back):
+    d=0
+    for i in range(1,len(pts)):
+        l=(pts[i]-pts[i-1]).length
+        if d+l>=back:return pts[i-1].lerp(pts[i],(back-d)/l),(pts[i-1]-pts[i]).normalized()
+        d+=l
+    u=(pts[-2]-pts[-1]).normalized();return pts[-1]-u*(back-d),u
+cen=Vector((0,0,shY-.8));Zv=Vector((0,0,1))
+for o in lev:
+    own=o.name.replace('_Glow','').replace('_Edge','');pos,d=samp(arcs[own]*SCL);out=pos-cen;k=min(max(1-arcs[own]*SCL/2.0,0),1)**.5;out=out.normalized()*(1-k)+Vector((0,-1,.35))*k;up=(out-d*out.dot(d)).normalized()
+    if own=='Head': d=(Matrix.Rotation(math.radians(8),3,'Z')@Vector((0,1,-.10))).normalized();up=Zv;up=(up-d*up.dot(d)).normalized()
+    M=Matrix((d.cross(up),d,up)).transposed().to_4x4();o.matrix_world=Matrix.Translation(pos)@M@Matrix.Scale(SCL,4)@Matrix.Translation((0,arcs[own],0))
+# compass on the back / halo
+xs=[v for o in com for v in (o.matrix_world@Vector(c) for c in o.bound_box)];lo=Vector([min(v[i] for v in xs) for i in range(3)]);hi=Vector([max(v[i] for v in xs) for i in range(3)]);print('COMP',lo,hi)
+cs=3.9/max(hi-lo);cc=(lo+hi)/2;cz=(hc[2]+.30) if HALO else shY-1.0
+thin=min(range(3),key=lambda i:(hi-lo)[i])
+Rm=Matrix.Rotation(math.pi,4,'Z') if thin==1 else Matrix.Rotation(math.radians(90),4,'X')
+for o in com:o.matrix_world=Matrix.Translation((0,min(zb,-hw)-(1.0 if HALO else .9),cz))@Rm@Matrix.Scale(cs,4)@Matrix.Translation(-cc)
+if FIST:
+    hands=[p for p in parts if p[1][:,2].max()<shY-1.0 and p[1][:,2].min()>1.6 and abs(p[1][:,0].mean())>1.2 and len(p[1])<200]
+    print('hands',[(h[0].name,h[1].min(0).round(2),h[1].max(0).round(2)) for h in hands])
+for o in R+L:o.hide_render=True
+g=json.loads('{}')
+def area(p,e,s,col,t):
+    l=bpy.data.lights.new('l','AREA');l.energy=e;l.size=s;l.color=col;o=bpy.data.objects.new('l',l);S.collection.objects.link(o);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler()
+area((4,9,9),820,3,(1,.95,.88),(0,0,4));area((-7,5,5),260,5,(.85,.92,1),(0,0,4));area((5,-6,8),900,2,(1,.82,.45),(0,0,4.6));area((-5,-6,8),900,2,(1,.82,.45),(0,0,4.6))
+w_=bpy.data.worlds.new('w');S.world=w_;w_.use_nodes=True;bg=next(x for x in w_.node_tree.nodes if x.type=='BACKGROUND');bg.inputs[0].default_value=(.75,.8,.95,1);bg.inputs[1].default_value=.30
+cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam;cd.lens=70
+ty=float(os.environ.get('ZC','3.6'));ds=float(os.environ.get('DIST','15'));y=math.radians(YAW);t=Vector((float(os.environ.get('TX','0')),0,ty));cam.location=t+Vector((math.sin(y),math.cos(y),.05))*ds;cam.rotation_euler=(t-cam.location).to_track_quat('-Z','Y').to_euler()
+r=S.render;r.resolution_x,r.resolution_y=W,HH;r.film_transparent=True;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA'
+for e in('BLENDER_EEVEE','BLENDER_EEVEE_NEXT'):
+    try:r.engine=e;break
+    except TypeError:pass
+S.view_settings.view_transform='Standard';r.filepath=OUT;bpy.ops.render.render(write_still=True);print('OK')
