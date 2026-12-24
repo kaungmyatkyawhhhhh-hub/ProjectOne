@@ -453,7 +453,7 @@ function HousingClient.openCatalog(focus: string?)
 		b.Activated:Connect(function()
 			tierFilter = tier
 			for t, tb in tabButtons do
-				tb.TextColor3 = if t == text then Theme.Accent else Theme.Text
+				tb.TextColor3 = if t == text then Theme.Accent else Theme.SubText
 			end
 			refresh()
 		end)

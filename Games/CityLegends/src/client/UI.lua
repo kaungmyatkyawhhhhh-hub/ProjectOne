@@ -172,14 +172,9 @@ local function button(text: string, color: Color3, props: { [string]: any }?): T
 			base[k] = v
 		end
 	end
-	local b: TextButton = new("TextButton", base, { corner(8), stroke(color, 1.5, 0.2) })
+	local b: TextButton = new("TextButton", base)
+	Pack.skin(b, color) -- (24 Dec: the kit's picture, its colour by what it is for)
 	b.Activated:Connect(Audio.click)
-	b.MouseEnter:Connect(function()
-		tween(b, 0.12, { BackgroundColor3 = color:Lerp(Theme.PanelLight, 0.55) })
-	end)
-	b.MouseLeave:Connect(function()
-		tween(b, 0.12, { BackgroundColor3 = Theme.PanelLight })
-	end)
 	return b
 end
 

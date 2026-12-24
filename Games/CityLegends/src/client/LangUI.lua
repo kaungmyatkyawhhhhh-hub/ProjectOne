@@ -127,7 +127,8 @@ local function apply(l: any)
 end
 
 local function track(d: Instance)
-	if tracked[d] or not (d:IsA("TextLabel") or d:IsA("TextButton")) then
+	-- (NoLang: PackKit.skin's copy of a button's words; the button itself is translated)
+	if tracked[d] or not (d:IsA("TextLabel") or d:IsA("TextButton")) or d:GetAttribute("NoLang") then
 		return
 	end
 	tracked[d] = true

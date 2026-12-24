@@ -6,8 +6,9 @@
 
 	  * type: Builder Sans (Roblox's own UI family) in four weights, mapped from the Gotham weights
 	    the scripts ask for, so headings, labels and numbers read as one family;
-	  * panels: dark panels get a soft top-to-bottom sheen, and their outlines become hairlines
-	    (accent outlines - selections, warnings - are left as they are);
+	  * panels (24 Dec, the approved black outline look): square corners, a soft top-to-bottom sheen and a thick
+	    dark outline (accent outlines - selections, warnings - are left as they are);
+	  * old buttons (a TextButton with a UICorner) get the kit's picture (PackKit.skin); colour swatches stay plain;
 	  * buttons: a quick press-in and spring-back when clicked or tapped.
 
 	World signs and the car clusters (SurfaceGuis in the world) are not touched.
@@ -18,6 +19,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local UIStyle = {}
 
@@ -65,7 +67,26 @@ local function isPanel(f: GuiObject): boolean
 	return math.max(c.R, c.G, c.B) < 0.22 and f.AbsoluteSize.X > 40 and f.AbsoluteSize.Y > 24
 end
 
+-- the kit has square corners; a real circle (a dot, a round map) stays round
+local function square(f: GuiObject)
+	local c = f:FindFirstChildOfClass("UICorner")
+	if not c or c.CornerRadius.Scale > 0 or c.CornerRadius.Offset <= 3 then
+		return
+	end
+	local w, h = f.AbsoluteSize.X, f.AbsoluteSize.Y
+	if math.abs(w - h) < 2 and w < 30 then
+		return
+	end
+	c.CornerRadius = UDim.new(0, 2)
+end
+
+local function plainLine(s: UIStroke): boolean
+	local _, sat = s.Color:ToHSV()
+	return s.Color == Config.Theme.Stroke or (sat < 0.2 and s.Transparency > 0.6)
+end
+
 local function stylePanel(f: GuiObject)
+	square(f)
 	if not f:FindFirstChildOfClass("UIGradient") then
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
@@ -73,10 +94,25 @@ local function stylePanel(f: GuiObject)
 		g.Parent = f
 	end
 	local s = f:FindFirstChildOfClass("UIStroke")
-	if s and s.Color == Config.Theme.Stroke then
-		s.Transparency = math.max(s.Transparency, 0.5)
-		s.Thickness = math.min(s.Thickness, 1.2)
+	if s and plainLine(s) then
+		s.Color = Pack.INK
+		s.Transparency = 0
+		s.Thickness = if f.AbsoluteSize.Y > 150 then 3 else 1.5
+		s.LineJoinMode = Enum.LineJoinMode.Miter
 	end
+end
+
+-- an old plain button: the kit's picture. A colour to pick (no words, nothing in it) or a rarity tile (its own
+-- gradient) keeps its look, square
+local function skinOld(b: any)
+	if b:GetAttribute("Skin") or b.BackgroundTransparency > 0.5 or not b:FindFirstChildOfClass("UICorner") then
+		return
+	end
+	if b:FindFirstChildOfClass("UIGradient") or (b.Text == "" and not b:FindFirstChildWhichIsA("GuiObject")) then
+		square(b)
+		return
+	end
+	Pack.skin(b)
 end
 
 local function styleButton(b: GuiButton)
@@ -105,6 +141,13 @@ local function style(d: Instance)
 	if d:IsA("GuiButton") and not d:FindFirstChildOfClass("UIScale") then
 		done[d] = true
 		styleButton(d)
+	end
+	if d:IsA("TextButton") then
+		task.defer(function()
+			if d.Parent then
+				skinOld(d)
+			end
+		end)
 	end
 	if d:IsA("Frame") then
 		-- (sized once laid out)

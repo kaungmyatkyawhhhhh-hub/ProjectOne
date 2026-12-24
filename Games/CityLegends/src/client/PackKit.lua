@@ -16,6 +16,7 @@
 	PackKit.card(look, props, class?)       a coloured card with rays (PackKit.LOOK); class "TextButton" makes it pressable
 	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
 	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
+	PackKit.skin(textButton, accent?)       an older screen's button in the kit's look (UI.kit.button and UIStyle use it)
 	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X; returns { frame, page, x, title, w, h }
 ]]
 
@@ -255,6 +256,148 @@ function PackKit.fit(t: any, size: number, least: number?)
 	end
 	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
 	set()
+end
+
+-- one line that gets smaller instead of wrapping or being cut (`fit` wraps a long line into two small ones)
+function PackKit.fitLine(t: any, size: () -> number, least: number?)
+	local low = least or 8
+	local busy = false
+	local function set()
+		if busy then
+			return
+		end
+		busy = true
+		local want = math.floor(size() + 0.5)
+		t.TextScaled = false
+		t.TextWrapped = false
+		t.TextSize = want
+		local room, long = t.AbsoluteSize.X, t.TextBounds.X
+		if room > 2 and long > room then
+			t.TextSize = math.max(low, math.floor(want * room / long))
+		end
+		busy = false
+	end
+	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
+	t:GetPropertyChangedSignal("Text"):Connect(set)
+	set()
+	return set
+end
+
+---------------------------------------------------------------------
+-- (24 Dec) the older screens' buttons: a plain TextButton gets the kit's picture and its words are drawn again over it
+-- (a button's own words lie under everything inside it). The screens keep setting Text / TextColor3 / BackgroundColor3
+-- as before. accent = what it is for (green money, red danger, any other strong colour = the gold main action); none =
+-- its own background colour, followed live. Grey words (off, wait, not the picked tab) = the dark piece
+---------------------------------------------------------------------
+local function strong(c: Color3): boolean
+	local _, s, v = c:ToHSV()
+	return s > 0.45 and v > 0.5
+end
+local function styleOf(accent: Color3, words: Color3): string
+	local _, s, v = words:ToHSV()
+	if not strong(accent) or (s < 0.25 and v > 0.3 and v < 0.75) then
+		return "dark"
+	end
+	local h = accent:ToHSV()
+	return if h > 0.27 and h < 0.5 then "green" elseif h < 0.05 or h > 0.93 then "red" else "gold"
+end
+
+local MIRROR = { Text = true, TextColor3 = true, TextSize = true, TextTransparency = true, BackgroundColor3 = true, ZIndex = true, TextXAlignment = true }
+function PackKit.skin(b: any, accent: Color3?)
+	if b:GetAttribute("Skin") then
+		return
+	end
+	b:SetAttribute("Skin", true)
+	b.AutoButtonColor = false
+	b.BackgroundTransparency = 1
+	b.MaxVisibleGraphemes = 0
+	local art = PackKit.piece("dark", 2.5, { Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
+	local word = PackKit.text("", 10, 2, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), RichText = b.RichText })
+	word:SetAttribute("NoLang", true) -- (LangUI translates the button's own words; this copies them)
+	local ink = word:FindFirstChildOfClass("UIStroke")
+	-- a picked row: its own coloured outline stays, with a soft glow in it; a plain outline goes (the picture has one)
+	local line = b:FindFirstChildOfClass("UIStroke")
+	local glow: any = nil
+	if line then
+		line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		line.LineJoinMode = Enum.LineJoinMode.Miter
+		glow = new("Frame", { Name = "Glow", BackgroundTransparency = 0.84, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = b })
+		local function picked()
+			local on = strong(line.Color) and line.Transparency < 0.35
+			line.Enabled = on
+			glow.Visible = on
+			glow.BackgroundColor3 = line.Color
+		end
+		line:GetPropertyChangedSignal("Color"):Connect(picked)
+		line:GetPropertyChangedSignal("Transparency"):Connect(picked)
+		line.Thickness = 2
+		picked()
+	end
+	art.Parent = b
+	word.Parent = b
+	local shown = ""
+	local refit: (() -> ())? = nil
+	local function refresh()
+		local t = b.Text
+		local close = t == "×" or t == "X" or t == "x"
+		local look = if close then "x" else styleOf(accent or b.BackgroundColor3, b.TextColor3)
+		if look ~= shown then
+			shown = look
+			PackKit.paint(art, look, 2.5)
+			if close then
+				art.ScaleType = Enum.ScaleType.Fit
+			end
+			ink.Enabled = look ~= "gold"
+		end
+		word.Text = if close then "" else t
+		word.TextColor3 = if look == "gold" then PackKit.ON_GOLD elseif look == "dark" then b.TextColor3 else PackKit.WHITE
+		word.TextTransparency = b.TextTransparency
+		art.ImageTransparency = b.TextTransparency
+		word.TextXAlignment = b.TextXAlignment
+		word.Size = UDim2.new(1, if b.TextXAlignment == Enum.TextXAlignment.Center then -8 else -20, 1, 0)
+		ink.Thickness = math.clamp(b.TextSize * 0.12, 1, 3)
+		if b.TextWrapped then
+			word.TextWrapped = true
+			word.TextSize = b.TextSize
+		elseif refit then
+			refit()
+		end
+	end
+	if not b.TextWrapped then
+		refit = PackKit.fitLine(word, function()
+			return b.TextSize * 1.12
+		end)
+	end
+	-- (which of the two ways this ScreenGui stacks: inside a Sibling one the picture goes under the button's other children)
+	local function layer()
+		local g = b:FindFirstAncestorWhichIsA("LayerCollector")
+		if not g then
+			return
+		end
+		local inside = g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling
+		art.ZIndex = if inside then -2 else b.ZIndex
+		word.ZIndex = if inside then 0 else b.ZIndex + 1
+		if glow then
+			glow.ZIndex = if inside then -1 else b.ZIndex
+		end
+		if not inside then
+			for _, c in b:GetChildren() do
+				if c:IsA("GuiObject") and c ~= art and c ~= glow and c.ZIndex <= b.ZIndex then
+					c.ZIndex = b.ZIndex + 1
+				end
+			end
+		end
+	end
+	b.Changed:Connect(function(p: string)
+		if p == "ZIndex" then
+			layer()
+		elseif MIRROR[p] then
+			refresh()
+		end
+	end)
+	b.AncestryChanged:Connect(layer)
+	layer()
+	refresh()
 end
 
 -- the red number, tilted. set(n): 0 hides it, a word ("!") shows as it is

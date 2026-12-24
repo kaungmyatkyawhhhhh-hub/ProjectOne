@@ -43,7 +43,7 @@ local GLASS = Color3.fromRGB(150, 180, 205)
 local FRAME = Color3.fromRGB(32, 34, 40)
 local WHITE = Color3.fromRGB(236, 236, 232)
 local FLOOR = Color3.fromRGB(226, 226, 230)
-local ACCENT = Config.Theme.Accent
+local ACCENT = Color3.fromRGB(80, 168, 255) -- (the building's own blue; Theme.Accent is the screens' gold since 24 Dec)
 local WARM = Color3.fromRGB(255, 226, 180)
 
 -- what the dealership built (server state the remotes use)
