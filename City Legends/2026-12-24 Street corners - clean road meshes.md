@@ -14,6 +14,9 @@ Owner, with a picture of a street corner (34702, 26300): "Fix what we need to fi
 
 Tools: `Games/CityLegends/tools/road_surface/`. Undo for the old meshes: `meshes_before_24dec.txt` or place version 2660.
 
+## Myanmar Plaza pavement edge (24 Dec)
+The city pavement ended about 1.5 studs before the mall's paving, which stands 1 stud higher: ground showed in the gap. Three kerb parts now close it (`Yangon1to1.Landmarks.MyanmarCentre.ForecourtEdge`, `YgnKerb`, z 27300-27556.8, 27577.6-27594.8, 27615.7-27700) and 6 terrain spots were lowered. **Made in Studio only:** a rebuild with `MPFront2026.luau` would lose it.
+
 ## Learned
 - **Look at phone quality in Studio:** `settings().Rendering.EditQualityLevel = Level03`, then back to `Level21`. The holes only showed there.
 - 18 MB `.glb` files upload fine by Open Cloud (the old note said 5 MB).

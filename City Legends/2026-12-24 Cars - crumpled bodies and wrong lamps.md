@@ -16,8 +16,16 @@ Owner: "most of the cars in game rn is bugged ... the gtr lights and reverse lig
 
 ## Checks
 - GTR in Play at night, 104 frames with hazards on: every lamp part changes once per blink, nothing jitters.
-- All 58 bodies photographed from behind with brake lamps lit: 55 light fully. Three had a clear light bar in front of the red shell (Huracan, LP750, SVJ63).
+- All 58 cars driven one by one in Play (headlight colour, beam there, body parts still against the car, lamps steady while driving, brake light red): **58 of 58 pass**.
+- Close-up pictures braking: SVJ63, Veyron, Supra, R8 4S, GT3, SL65, CP9A Champ, R34 (wheels too): clean.
+- "Three Lamborghinis with half white tail lamps" was a **false alarm of the test stage**: it left the red lens glass solid. With the game's own lens look the Huracan and the LP750 brake red.
+7. **SVJ63:** its lamp housing had lost its picture and was plain white (front and back), it had no cut tail lens, and the model's own purple plate stuck out behind ours. Housing now dark (38,39,43), tail lens cut like the SVJ's, plate part hidden (`HideInGame`). Same on its `@doors` model.
+8. **Brake glow by day:** the rear glow painted the next car pink at noon. It now follows `CarLamps.night()` (12% by day).
+9. **People and lamp posts burned out to white in the headlights:** from lamp height a beam only grazes the road, so it needed brightness 9 (18 where both meet) and everything standing got all of it. The beam now starts 9 studs higher and points 30 degrees down with brightness 1.4: the road is just as bright, people stay readable (`BEAM` in `CarLamps.lua`; high beam the same way).
 
 ## Rules for the next car
 - After an import: outside parts `Precise`, cabin Automatic. **Judge a car at 24 studs, not only close up.**
+- On the test stage finish the lenses like the game does before judging a tail lamp.
+- `TestBrake`, `TestThrottle`, `TestSteer` are numbers (0 to 1), never true / false.
+- A light that has to light a flat road: high and pointing down, not strong and low.
 - A new light in a car that is not a headlight needs its own name, and the headlight code must skip it.

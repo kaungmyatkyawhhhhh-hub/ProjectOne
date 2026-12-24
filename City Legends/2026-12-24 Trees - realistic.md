@@ -2,7 +2,7 @@
 
 Owner, 24 Dec: "These trees look so low quality" (rain trees and flame trees along Kabar Aye Pagoda Road). Goal: "make the game max realism and not lag the players in fps and memory and ping." It replaces the tree of [[2026-11-27 Trees - new broadleaf tree]].
 
-**Status, 24 Dec midday:** the new trees are in the Studio place (28,901 far trees, 80 placed trees, the near templates). **A small fix still has to go in:** a reviewer found dots of daylight along the limbs. The fixed file is uploaded and tested, it waits for a Studio slot (see "The fix after the review").
+**Status, 24 Dec: done and saved (version 2691).** 28,901 far trees, 80 placed trees and the near templates carry the fixed limbs (looked at in Play at 60 studs and from the road: no daylight in the limbs, no step at the trunk). The backup of the old tree is deleted; to go back use place version 2660.
 
 ![[2026-12-24 Trees - owner picture, Kabar Aye Pagoda Road - before.jpg]]
 
@@ -99,7 +99,7 @@ These photos were only looked at. The pictures inside the game come from CC0 tex
 The tall palms are as they were: real fronds and bent trunks, not cheap next to the new trees. The small fan palms got the new colour (see "The swap").
 
 ## Not checked
-- The fixed limbs in Studio at 60, 120 and 200 studs (calculated only).
+- The fixed limbs at exactly 120 and 200 studs (calculated only; 60 and the road view were looked at).
 - FPS and memory, before and after.
 - Driving past the trees: shimmer, and the change from the far tree to the near one.
 - Play, low-end mode and a real phone.
