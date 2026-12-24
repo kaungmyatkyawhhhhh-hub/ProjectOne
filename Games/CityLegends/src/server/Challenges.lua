@@ -283,7 +283,7 @@ local function onTrap(player: Player, id: any, clientMph: any)
 end
 
 -- (24 Dec, cheats) the score comes from the player's device: an hour's drifts pay DRIFT_HOUR in full, then a tenth. Circles
--- at 60 mph, 45 degrees sideways, for a whole hour without one mistake make about 46,000. By UserId: a rejoin doesn't reset it
+-- at 60 mph, 45 degrees sideways, for a whole hour without one mistake make about 43,000. By UserId: a rejoin doesn't reset it
 local DRIFT_HOUR = 60000
 local driftHours: { [number]: { at: number, paid: number } } = {}
 

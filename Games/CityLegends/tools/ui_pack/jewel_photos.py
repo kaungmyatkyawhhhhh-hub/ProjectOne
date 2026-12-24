@@ -645,7 +645,7 @@ def p_pendant_legend():
     set_stone('round', 'ice', 'gold', 0.080, T(0, r * 1.62, -0.06))
     put(new(b), T(0, -d - 0.02, -h - r * 1.86 * 1.2) @ FRONT @ S(1.2))
     bail(-h + 0.01, -d, 'gold')
-    return dict(az=-8, el=6, floor=False, room=0.9)
+    return dict(az=-8, el=6, floor=False, room=0.9, gems=0.7)
 
 
 def crown_wall(R0, flare, low, valley, tip, n, mat, th=0.035, seg=960, levels=14, power=1.7, a0=0.0, tilt=0.0):
