@@ -974,40 +974,15 @@ end)
 local DealerOpen = remote("DealerOpen", "RemoteEvent") :: RemoteEvent
 local DealerCall = remote("DealerCall", "RemoteFunction") :: RemoteFunction
 
--- the garage: "my cars" from the HUD (CARS, G), or every car to buy at the dealership
-local function openGarage(fromMenu: boolean, dealer: boolean?, focus: string?)
+-- MY CARS: from the HUD (CARS, G) or the start screen
+local function openGarage(fromMenu: boolean)
 	local fresh = GetData:InvokeServer()
 	if fresh then
 		data = fresh
 	end
 	UI.openGarage(data, {
-		buy = function(id: string)
-			local result = BuyCar:InvokeServer(id)
-			if result and result.data then
-				data = result.data
-			end
-			return result or { ok = false, message = "Server did not respond" }
-		end,
-		testDrive = if dealer
-			then function(id: string)
-				-- (the server starts it at the drive-out bay itself; driveNow gets you in)
-				local ok, result = pcall(function()
-					return (remotes:WaitForChild("TestDrive") :: RemoteFunction):InvokeServer(id)
-				end)
-				if ok and type(result) == "table" then
-					return result
-				end
-				return { ok = false, message = "Server did not respond" }
-			end
-			else nil,
 		drive = function(id: string)
 			UI.hideMainMenu()
-			if dealer then
-				-- out of the dealership's drive-out bay
-				pcall(function()
-					DealerCall:InvokeServer("door")
-				end)
-			end
 			requestDrive(id)
 		end,
 		close = function()
@@ -1015,11 +990,9 @@ local function openGarage(fromMenu: boolean, dealer: boolean?, focus: string?)
 				showMenu()
 			end
 		end,
-		dealer = dealer,
-		focus = focus,
 		-- (24 Dec) the HUD has no DEALER button any more: MY CARS leads there. Not from the start screen: the
 		-- dealer menu needs you in the world to come back to
-		buyCars = if not dealer and (Driving.isDriving() or OnFoot.active)
+		buyCars = if Driving.isDriving() or OnFoot.active
 			then function()
 				if UI.onDealerButton then
 					UI.onDealerButton()

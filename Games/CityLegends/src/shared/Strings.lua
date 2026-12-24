@@ -1237,6 +1237,7 @@ local T: { [string]: { any } } = {
 	["gui.plateSub"] = { "Get a new plate", "နံပါတ်ပြားအသစ် ယူမည်", true },
 	["gui.putAway"] = { "Put car away", "ကား သိမ်းမည်", true },
 	["gui.putAwaySub"] = { "Get it back in CARS", "ကားများ ထဲမှာ ပြန်ယူနိုင်", true },
+	["gui.noCars"] = { "No cars yet", "ကား မရှိသေးပါ", true },
 	["gui.buyCars"] = { "BUY CARS", "ကား ဝယ်မည်", true },
 	["gui.allOver"] = { "All over town", "မြို့တစ်ဝှမ်း", true },
 	["gui.realty"] = { "Buy a house, then claim a FOR SALE lot", "အိမ်ဝယ်ပြီး FOR SALE မြေကွက် ယူပါ", true },

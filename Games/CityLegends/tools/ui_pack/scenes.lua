@@ -238,8 +238,9 @@ return function(R, page, PHONE)
 	Main.close()
 	-- MY CARS with its way to the dealer (the car itself is not drawn: no 3D here)
 	UI.showHud(false)
-	st.CarBuilder.build = function() local m = Instance.new("Model") m:SetAttribute("Height", 4) m:SetAttribute("Length", 14) return m end
-	local okG, whyG = pcall(UI.openGarage, { Cash = 50011100, Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Level = 61 }, { buyCars = function() end, close = function() end })
+	UI.onUpgrade = function() end
+	UI.carInfo = function(id) return { level = id == "nisun_gtr" and 7 or 2, cp = id == "nisun_gtr" and 3 or 0, parts = {} } end
+	local okG, whyG = pcall(UI.openGarage, { Cash = 50011100, Owned = { "kio_ev6", "nisun_gtr", "toyoka_ae86", "lambrini_svj", "nisun_350z", "bnw_m5_e60", "bugotti_chiron_supersport", "bentz_g63" }, Selected = "nisun_gtr", Level = 61 }, { buyCars = function() end, close = function() end })
 	if not okG then print("garage: " .. tostring(whyG)) end
 	R.run(0.6) page("menu_garage")
 	if os.getenv("GAMELANG") == "my" then
