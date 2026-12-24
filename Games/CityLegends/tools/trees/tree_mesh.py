@@ -44,12 +44,14 @@ SHAPES = {
                   size=(2.2, 3.0), step=0.98, drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
-                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB"),
+                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("flameB", "rainC", "flameA"),
                    edge_s=("flameA", "flameA", "tip"), size=(2.3, 3.1), step=0.93),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
-                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"),
+                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameB"), low_s=("flameB", "rainC", "rainB"),
                    edge_s=("flameB", "flameA", "tip"), size=(2.3, 3.1), step=0.92, tilt=-0.14),
 }
+
+
 class Geo:
     def __init__(self):
         self.v, self.f, self.uv, self.n, self.c = [], [], [], [], []
@@ -168,7 +170,7 @@ def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, 
 
     def vert(hx, vy):                                             # hx -1..1 across, vy = cell row (down)
         sweep = abs(hx) * width / 2 * math.sin(fold)
-        q = p + side * (hx * width / 2 * math.cos(fold)) + face * (sweep - width * 0.22) + up * ((0.5 - vy) * height)
+        q = p + side * (hx * width / 2 * math.cos(fold)) + face * (sweep - width * 0.10) + up * ((0.5 - vy) * height)
         q.z -= droop * abs(hx) ** 2 * width / 2
         cu = hx if not mirror else -hx
         return q, (x0 + (x1 - x0) * (cu * 0.5 + 0.5), 1 - (y0 + (y1 - y0) * vy))
@@ -237,6 +239,11 @@ def limbs_of(s, r, cr):
     return base, fork, limbs, twigs
 
 
+# radians each wing is swept forward. Small: with a sharp fold the far wing turns its (undrawn) back to the view and the
+# fold line shows as a straight cut, and seen from the road the two wings make a "^" (stage pictures at 40 studs, 24 Dec)
+FOLD = (0.10, 0.30)
+
+
 def build(name):
     s = SHAPES[name]
     r = random.Random(s["seed"])
@@ -268,7 +275,7 @@ def build(name):
             out = Vector((math.cos(a), math.sin(a), 0))
             w = rad * r.uniform(0.95, 1.15)
             wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30) + Z * (rad * cr.flat * r.uniform(-0.15, 0.30)),
-                      -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, look="under")
+                      -Z + out * r.uniform(0.35, 0.8), out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.04, 0.16), None, cr, r.random() < 0.5, look="under")
             cards += 1
     for p, n, li in pts:
         c, rad = cr.lobes[li]
@@ -284,7 +291,7 @@ def build(name):
         out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
         if n.z < -0.10:                                           # the ceiling: lies outwards, seen from below
             sp = r.choice(s["low_s"])
-            up, face = out + Z * r.uniform(-0.10, 0.25), -Z + out * 0.4
+            up, face = out + Z * r.uniform(-0.10, 0.25), -Z + out * r.uniform(0.5, 1.0)
             look = "under"
         elif n.z < 0.45 and r.random() < 0.40:                    # side on: the outline stays leafy from every side
             sp = r.choice(s["edge_s"])
@@ -294,8 +301,8 @@ def build(name):
             sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
             back = r.uniform(0.9, 2.2) if n.z > 0.55 and r.random() < 0.55 else 0.75      # part of the roof lies back: it
             up, face = Z + out * (r.uniform(0.15, 0.55) - back * max(0, n.z)), out + Z * 0.3   # is seen from above too
-        wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(0.38, 0.66), ncen, cr, r.random() < 0.5,
-                  droop=r.uniform(0.0, 0.18), look=look, back=look == "side")
+        wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(*FOLD), ncen, cr, r.random() < 0.5,
+                  droop=r.uniform(0.0, 0.10), look=look, back=look == "side")
         cards += 1
     return g, cards, len(cr.lobes)
 
@@ -477,6 +484,9 @@ def main():
         shoot(sc, cam, (-14, -16, 1.8), (0 if not L else 8, 0, 6.5), 60, os.path.join(OUTR, "r_street.png"))
         shoot(sc, cam, (L / 2, -50, 38), (L / 2, 0, 6.0), 34, os.path.join(OUTR, "r_above.png"))
         shoot(sc, cam, (2.5, -7.0, 1.6), (0, 0, 7.5), 70, os.path.join(OUTR, "r_under.png"))
+        for n in names:                                           # the driver's view 40 studs from a tree
+            x = near[n].location.x
+            shoot(sc, cam, (x, -13.3, 2.0), (x, 0, 6.0), 70, os.path.join(OUTR, "r40_%s.png" % n))
         shoot(sc, cam, (L / 2, 200 - 46, 2.2), (L / 2, 200, 6.0), 32, os.path.join(OUTR, "r_far.png"))
         for view, turn in (("front", 0), ("back", 180), ("side", 90), ("34", 45)) if "views" in ARGS else ():     # model_gate's pictures
             for n in names:

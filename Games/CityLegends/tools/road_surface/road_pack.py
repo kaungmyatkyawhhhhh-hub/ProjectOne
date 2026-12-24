@@ -21,7 +21,7 @@ FILE_BYTES = 4_600_000
 FILE_MESHES = 100
 
 
-def weld(T, C=None, U=None):
+def weld(T, C=None, U=None, snap=True):
     """(n, 3, 3) triangles, colours 0-255, UVs -> positions, normals, uvs, colours, indices"""
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     L = np.linalg.norm(n, axis=1)
@@ -34,15 +34,18 @@ def weld(T, C=None, U=None):
     uv = box if U is None else U[ok].reshape(-1, 2)
     col = np.full((len(P), 3), 255.0) if C is None else np.asarray(C)[ok].reshape(-1, 3)
     # corners within SNAP of each other become one place (the old slabs' corners miss each other by about 0.01)
-    Q, inv = np.unique(np.round(P * 1000).astype(np.int64), axis=0, return_inverse=True)
-    inv = inv.reshape(-1)
-    pr = cKDTree(Q / 1000.0).query_pairs(SNAP, output_type='ndarray')
-    lab = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), shape=(len(Q), len(Q))), directed=False)[1]
-    place = lab[inv]
-    cnt = np.bincount(place)
-    M = np.stack([np.bincount(place, P[:, k]) / cnt for k in range(3)], 1)[place]
-    far = np.abs(M - P).max(1) > 2 * SNAP   # a long chain of close corners: those stay where they are
-    M[far] = P[far]
+    if snap:   # (road_tjoin.py's corners are shared already)
+        Q, inv = np.unique(np.round(P * 1000).astype(np.int64), axis=0, return_inverse=True)
+        inv = inv.reshape(-1)
+        pr = cKDTree(Q / 1000.0).query_pairs(SNAP, output_type='ndarray')
+        lab = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), shape=(len(Q), len(Q))), directed=False)[1]
+        place = lab[inv]
+        cnt = np.bincount(place)
+        M = np.stack([np.bincount(place, P[:, k]) / cnt for k in range(3)], 1)[place]
+        far = np.abs(M - P).max(1) > 2 * SNAP   # a long chain of close corners: those stay where they are
+        M[far] = P[far]
+    else:
+        M = P.copy()
     key = np.concatenate([np.round(M * 1000), np.round(NN * 4), np.round(uv * (2 if U is None else 40)), np.round(col)], 1).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.reshape(-1)
@@ -93,7 +96,7 @@ def write_glb(path, meshes):
                 struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf))
 
 
-def write(work, stem, cells):
+def write(work, stem, cells, snap=True):
     """cells: {(kind, cell): [(triangles, colours or None, uvs or None)]}"""
     d = os.path.join(work, 'glb')
     os.makedirs(d, exist_ok=True)
@@ -105,7 +108,7 @@ def write(work, stem, cells):
         C = None if all(c is None for _, c, _ in parts) else np.concatenate([np.full((len(t), 3, 3), 255.0) if c is None else c for t, c, _ in parts])
         U = None if all(u is None for _, _, u in parts) else np.concatenate([u for _, _, u in parts])
         for k in range(0, len(T), MAX_TRIS):
-            w = weld(T[k:k + MAX_TRIS], None if C is None else C[k:k + MAX_TRIS], None if U is None else U[k:k + MAX_TRIS])
+            w = weld(T[k:k + MAX_TRIS], None if C is None else C[k:k + MAX_TRIS], None if U is None else U[k:k + MAX_TRIS], snap)
             if not len(w[4]):   # only slivers narrower than SNAP
                 continue
             lo, hi = w[0].min(0), w[0].max(0)

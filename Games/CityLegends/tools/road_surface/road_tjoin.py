@@ -1,7 +1,7 @@
 """Shared corners for road surface meshes (24 Dec 2026, "no flicker"): a corner of one triangle that lies ON another
 triangle's edge leaves pinholes there (dotted dark lines that sparkle on phones, where there is no smoothing).
 
-    fix(parts, near) -> parts     parts = [(kind, triangles (n,3,3), colours or None, uvs or None)] of one cell, all kinds;
+    fix(parts, near) -> parts, near     parts = [(kind, triangles (n,3,3), colours or None, uvs or None)] of one cell, all kinds;
                                   near = corners (m, 3) of the cells around it
 1. corners within SNAP of each other (over all kinds) become one place, on a GRID-stud grid (a MeshPart's middle is then
    exact to 0.01, which is how the names carry it);
@@ -13,14 +13,21 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 import shapely
 
-SNAP, GRID, TOL, TOLY = 0.03, 0.02, 0.045, 0.12
+SNAP, GRID, TOL, TOLY = 0.05, 0.02, 0.05, 0.12
 
 
 def snap(P):
-    """(n, 3) corners -> their shared places"""
+    """(n, 3) corners -> their shared places (three rounds: two groups' middles can end up close to each other)"""
+    for _ in range(3):
+        P = _snap(P)
+    return P
+
+
+def _snap(P):
     Q, inv = np.unique(np.round(P * 1000).astype(np.int64), axis=0, return_inverse=True)
     inv = inv.reshape(-1)
-    pr = cKDTree(Q / 1000.0).query_pairs(SNAP, output_type='ndarray')
+    pr = cKDTree(Q / 1000.0 * (1, 0.5, 1))   # (a height step counts half)
+    pr = pr.query_pairs(SNAP, output_type='ndarray')
     lab = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), shape=(len(Q), len(Q))), directed=False)[1][inv]
     cnt = np.bincount(lab)
     M = np.stack([np.bincount(lab, P[:, k]) / cnt for k in range(3)], 1)[lab]
@@ -82,7 +89,7 @@ def fix(parts, near=None):
     U = np.unique(e, axis=0)
     hit = on_edges(V[U], V)
     edge = {(int(U[k, 0]), int(U[k, 1])): v for k, v in hit.items()}
-    out, at, cuts = [], 0, 0
+    out, at = [], 0
     for (kind, t, c, u), n in zip(parts, N):
         ids, g = I[at:at + n], good[at:at + n]
         at += n
@@ -104,7 +111,6 @@ def fix(parts, near=None):
             for r in split(tuple(q), tuple(ins)):
                 nt.append(r)
                 src.append(k)
-                cuts += 1
         nt, src = np.array(nt, int).reshape(-1, 3), np.array(src, int)
         X = V[nt]
         nc = nu = None
@@ -122,7 +128,7 @@ def fix(parts, near=None):
         a = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
         ok = np.linalg.norm(a, axis=1) > 1e-6
         out.append((kind, X[ok], None if nc is None else nc[ok], None if nu is None else nu[ok]))
-    return out, cuts
+    return out, None if near is None else S[m:]
 
 
 def open_edges(parts, lim=0.5):

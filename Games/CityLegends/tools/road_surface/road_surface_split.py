@@ -38,7 +38,7 @@ import geo
 import roads05_clip
 from roadbugs_index import read_glb
 sys.path.insert(0, HERE)
-import road_pack
+import road_pack, road_tjoin
 
 NET = os.path.join(ROOT, 'build', 'city_1to1', 'roads05_P1_P2_P3_P4_P5_P6_P7_P8_P9_P10_P11_P12', 'roads.json')
 OSM = os.path.join(ROOT, 'build', 'osm_ygn', 'roads.json')
@@ -352,6 +352,37 @@ def setup():
              ov=ov, otree=shapely.STRtree([g for _, g, _ in ov]))
 
 
+def _join(job):
+    cell, parts, near = job
+    a = road_tjoin.open_edges(parts)
+    new, near = road_tjoin.fix(parts, near)
+    new, _ = road_tjoin.fix(new, near)      # (an edge bent onto its corners can touch one more)
+    return cell, new, a, road_tjoin.open_edges(new), sum(len(p[1]) for p in parts), sum(len(p[1]) for p in new)
+
+
+def share_corners(cells):
+    """one cell's surfaces (all kinds) and the cells beside it meet corner on corner (road_tjoin.py)"""
+    by = collections.defaultdict(list)
+    for (k, cell), parts in cells.items():
+        by[cell] += [(k, t, c, u) for t, c, u in parts if len(t)]
+    pts = {c: np.unique(np.round(np.concatenate([p[1].reshape(-1, 3) for p in ps]), 3), axis=0) for c, ps in by.items()}
+    box = {c: (v.min(0) - 1, v.max(0) + 1) for c, v in pts.items()}
+
+    def jobs():
+        for c in sorted(by, key=lambda c: -len(pts[c])):
+            lo, hi = box[c]
+            near = [v[((v >= lo) & (v <= hi)).all(1)] for o, v in pts.items() if o != c and (box[o][0] <= hi).all() and (box[o][1] >= lo).all()]
+            yield c, by[c], np.concatenate(near) if near else None
+    out, S = collections.defaultdict(list), collections.Counter()
+    with Pool(min(7, len(by))) as pool:
+        for cell, new, a, b, n0, n1 in pool.imap_unordered(_join, jobs()):
+            for k, t, c, u in new:
+                out[(k, cell)].append((t, c, u))
+            S.update(edges_with_loose_corners_before=a[0], after=b[0], triangles_before=n0, triangles_after=n1)
+    print(dict(S))
+    return out
+
+
 def main(work):
     match = json.load(open(os.path.join(work, 'match.json')))['match']
     rows = [m for _, m in sorted(match.items(), key=lambda kv: str(kv[0])) if m['kind'] == 'R' and (not ONLY or m['cell'] in ONLY)]
@@ -368,7 +399,7 @@ def main(work):
     print(dict(stats))
     assert abs(stats['area_out'] - stats['area_in']) < 0.001 * stats['area_in'] + 1, (stats['area_in'], stats['area_out'])
     json.dump(dict(stats), open(os.path.join(work, 'stats.json'), 'w'), indent=1)
-    road_pack.write(work, 'rsurf', cells)
+    road_pack.write(work, 'rsurf', share_corners(cells), snap=False)
 
 
 if __name__ == '__main__':
