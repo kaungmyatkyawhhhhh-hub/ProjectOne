@@ -23,6 +23,19 @@ CELL = (512, 341)              # one card's place in the sheet
 CARD_PX = 474                  # how wide the card is in it
 TILT = 15.0                    # degrees the camera looks from below: the lower edge shows, the face stays a rectangle
 CARDS = ("gold", "platinum", "black")
+GAIN = {"gold": 0.95, "platinum": 0.9, "black": 1.15}
+DIM = 0.25                     # the render is this dark in the file, so its highlights are not cut
+ROOM = {"gold": 0.26, "platinum": 0.24, "black": 0.30}
+_top, _left, _bottom, _right = ((0, 160, -44), (0, 0, 0), (260, 60)), ((-160, 42, 0), (0, 0, 0), (120, 60)), ((0, -160, 42), (0, 0, 0), (260, 40)), ((160, 42, 0), (0, 0, 0), (120, 60))
+
+
+def _studio(k, warm=(1, 0.97, 0.92)):
+    face = lambda x, wide, shine, turn, colour=warm: ((x, 42, 150), (x, 0, 0), (wide, 420), shine * k, turn, colour)
+    return [face(-46, 78, 0.55, -24), face(-30, 20, 1.9, -24), face(38, 9, 1.5, -24, (0.92, 0.96, 1)),
+            _top + (3.2, 0, (1, 1, 1)), _left + (2.4, 0, warm), _bottom + (1.0, 0, warm), _right + (0.5, 0, (0.8, 0.9, 1))]
+
+
+LIGHTS = {"gold": _studio(1.0), "platinum": _studio(1.0, (0.96, 0.98, 1)), "black": _studio(1.25)}
 
 
 # ------------------------------------------------------------------------------------------------ the maps (plain Python)
@@ -128,18 +141,18 @@ def maps(work):
         def put(poly):
             ink.poly([(x + sx * px * s, y + sy * pz * s) for px, pz in poly])
         put(ok.rotate(ok.flame_outline(2.9, 7.4, lobes=2), -math.pi / 4))
-        leaf = ok.scroll(7.6, x=1.5, z=0.25, ang=-74, n=22, fat=0.24)
+        leaf = ok.scroll(7.6, x=1.6, z=0.9, ang=-98, mirror=True, n=22, fat=0.22)
         put(leaf)
         put([(b, a) for a, b in leaf])
         for d in (8.2, 9.8, 11.1):
             q = 0.55 - (d - 8.2) * 0.1
-            put(ok.circle(q, 24, d, 0.62))
-            put(ok.circle(q, 24, 0.62, d))
+            put(ok.circle(q, 24, d, 0.75))
+            put(ok.circle(q, 24, 0.75, d))
 
     TAU = 2 * math.pi
     done = {}
     for card in CARDS:
-        up, down = Ink(), Ink()       # raised polished metal; engraved lines
+        up, down, ground = Ink(), Ink(), Ink()  # raised polished metal; engraved lines; the darkened ground of a medallion
         if card == "gold":
             # the guilloche: two families of waves that cross
             for k in range(15):
@@ -151,6 +164,7 @@ def maps(work):
                         pts.append((cx + (11.2 + 12.2 * f + (0.9 + 1.9 * f) * math.sin(12 * q + sign * f * 2.6)) * math.cos(q), cy + (11.2 + 12.2 * f + (0.9 + 1.9 * f) * math.sin(12 * q + sign * f * 2.6)) * math.sin(q)))
                     down.line(pts, 0.2 + 0.1 * f)
             down.dot(cx, cy, 10.6, 0)
+            ground.dot(cx, cy, 10.7)
             down.ring(cx, cy, 10.9, 0.42)
             for k in range(5):  # the padauk flower: five round petals with a notch
                 q = TAU * k / 5
@@ -170,12 +184,12 @@ def maps(work):
             up.dot(cx, cy, 1.7)
 
         elif card == "platinum":
-            for k in range(144):  # a fan of fine rays behind the lotus
-                q = TAU * k / 144
-                r1 = 25.5 if k % 2 else 23.6
-                down.line([(cx + 17.2 * math.cos(q), cy + 17.2 * math.sin(q)), (cx + r1 * math.cos(q), cy + r1 * math.sin(q))], 0.24)
-            down.dot(cx, cy, 20.4, 0)
-            down.ring(cx, cy, 20.3, 0.3)
+            ground.dot(cx, cy, 20.2)
+            up.ring(cx, cy, 20.9, 0.5)
+            up.ring(cx, cy, 22.6, 0.22)
+            for k in range(72):
+                q = TAU * k / 72
+                up.dot(cx + 21.35 * math.cos(q), cy + 21.35 * math.sin(q), 0.42)
             for n_, r0, hw, ht, off in ((24, 9.0, 1.95, 10.4, 0.5), (12, 5.0, 3.0, 11.0, 0.0), (12, 3.2, 1.9, 7.0, 0.5)):
                 for k in range(n_):
                     q = TAU * (k + off) / n_
@@ -208,7 +222,7 @@ def maps(work):
                     corner_piece(up, ox, oy, sx, sy, 0.6)
                 else:
                     corner_piece(up, ox, oy, sx, sy, 0.86)
-        up, down = up.get(), down.get()
+        up, down, ground = up.get(), down.get(), ground.get()
         word = name(7.6 if card != "black" else 9.4, 6.4 if card != "black" else 8.0, 25.0 if card != "black" else 23.0)
         if card == "black":
             up = np.maximum(up, word)
@@ -223,7 +237,8 @@ def maps(work):
         fine /= fine.std()
 
         # height, mm: raised polished parts, engraved lines, the chip in its pocket
-        height = 0.13 * soft(up, 0.05) - 0.2 * soft(down, 0.045) - 0.14 * soft(pocket, 0.04) + 0.13 * soft(chip, 0.04) - 0.09 * soft(cut, 0.03)
+        ground = ground * (1 - up)
+        height = -0.07 * soft(ground, 0.05) + 0.13 * soft(up, 0.05) - 0.2 * soft(down, 0.045) - 0.14 * soft(pocket, 0.04) + 0.13 * soft(chip, 0.04) - 0.09 * soft(cut, 0.03)
         flat = (1 - np.clip(up + pocket, 0, 1))
         if card == "black":
             height += 0.0035 * fine * flat
@@ -232,18 +247,18 @@ def maps(work):
         # shadow in the corners of the relief
         ao = np.clip((soft(height, 0.35) - height) / 0.12, 0, 1)
 
-        def paint(face, raised, groove, rough):
+        def paint(face, raised, groove, rough, low=(0, 0, 0)):
             col = np.ones((h, w, 3), np.float32) * np.array(face, np.float32)
             ro = np.ones((h, w), np.float32) * rough[0]
-            for m, c, q in ((up, raised, rough[1]), (down, groove, rough[2])):
+            for m, c, q in ((ground, low, 0.42), (up, raised, rough[1]), (down, groove, rough[2])):
                 col = col * (1 - m[..., None]) + np.array(c, np.float32) * m[..., None]
                 ro = ro * (1 - m) + q * m
             return col, ro
         if card == "gold":
-            col, ro = paint((1.0, 0.66, 0.24), (1.0, 0.74, 0.32), (0.42, 0.21, 0.045), (0.3, 0.13, 0.45))
+            col, ro = paint((1.0, 0.62, 0.19), (1.0, 0.72, 0.30), (0.50, 0.25, 0.05), (0.27, 0.12, 0.4), (0.55, 0.28, 0.06))
             plate = (0.93, 0.86, 0.72)
         elif card == "platinum":
-            col, ro = paint((0.70, 0.745, 0.80), (0.93, 0.95, 0.98), (0.13, 0.15, 0.19), (0.3, 0.09, 0.45))
+            col, ro = paint((0.68, 0.73, 0.80), (0.93, 0.95, 0.98), (0.12, 0.14, 0.18), (0.27, 0.10, 0.4), (0.085, 0.10, 0.14))
             plate = (1.0, 0.72, 0.34)
         else:
             col, ro = paint((0.030, 0.030, 0.034), (1.0, 0.68, 0.27), (0.01, 0.01, 0.01), (0.42, 0.16, 0.5))
@@ -272,7 +287,7 @@ def maps(work):
 # ------------------------------------------------------------------------------------------------ the picture (Blender 3.6)
 def render(work, only, pct, samples):
     import bpy
-    from mathutils import Vector
+    from mathutils import Matrix, Vector
     U = 0.1  # one unit = 1 cm
 
     def outline(inset, n=14):
@@ -329,6 +344,7 @@ def render(work, only, pct, samples):
         tan = nt.nodes.new("ShaderNodeTangent")
         tan.direction_type = "UV_MAP"
         nt.links.new(tan.outputs[0], b.inputs["Tangent"])
+        b.inputs["Anisotropic Rotation"].default_value = 0.25  # (brushed along the card: the light smears across it)
         edge_col = {"gold": (1.0, 0.72, 0.30, 1), "platinum": (0.90, 0.93, 0.97, 1), "black": (1.0, 0.68, 0.27, 1)}[card]
         side_col = {"gold": (0.86, 0.50, 0.15, 1), "platinum": (0.55, 0.60, 0.67, 1), "black": (0.05, 0.05, 0.055, 1)}[card]
         cham, _ = material("Chamfer", Metallic=1.0, Roughness=0.12, Base_Color=edge_col)
@@ -395,7 +411,7 @@ def render(work, only, pct, samples):
 
         if card == "platinum":
             silver, _ = material("Setting", Metallic=1.0, Roughness=0.1, Base_Color=(0.92, 0.94, 0.97, 1))
-            gem(3.9, sx, sy, (0.10, 0.26, 1.0, 1), (0.05, 0.16, 0.95, 1))
+            gem(3.9, sx, sy, (0.16, 0.40, 1.0, 1), (0.10, 0.30, 1.0, 1))
             torus(4.25, 0.5, sx, sy, 1.1, silver, flat=2.2)
         elif card == "black":
             gold, _ = material("Setting", Metallic=1.0, Roughness=0.12, Base_Color=(1.0, 0.68, 0.27, 1))
@@ -417,34 +433,29 @@ def render(work, only, pct, samples):
         cam.clip_end = 200
         sc.camera = co
 
-        # the studio: a dim room, one broad soft light that lies over the card as a slanting band, a thin one, warm / cool fill
+        # the studio. The face mirrors what hangs over it, a little towards the top: a dim room, a wide soft light on the left
+        # with a bright band in it, a thin band on the right. Each side of the chamfer mirrors its own light: top and left
+        # bright, bottom less, right hardly. Everything at a quarter (DIM), so nothing bright is cut off in the file
         world = bpy.data.worlds.new("Room")
         sc.world = world
         world.use_nodes = True
         bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
-        bg.inputs[0].default_value = (0.86, 0.92, 1.0, 1)
-        bg.inputs[1].default_value = {"gold": 0.34, "platinum": 0.30, "black": 0.30}[card]
+        bg.inputs[0].default_value = (0.84, 0.91, 1.0, 1)
+        bg.inputs[1].default_value = ROOM[card] * DIM
 
-        def light(x, y, z, sizex, sizey, power, turn=0.0, colour=(1, 1, 1)):
-            """an area light at x, y, z (mm) over the card, facing it; turn = degrees in its own plane"""
+        def light(at, aim, size, shine, turn=0.0, colour=(1, 1, 1)):
+            """a flat light at `at` (mm) facing `aim`; shine = how bright it looks (1 = white); turn = degrees in its plane"""
             d = bpy.data.lights.new("Light", "AREA")
             d.shape = "RECTANGLE"
-            d.size, d.size_y, d.energy, d.color = sizex * U, sizey * U, power, colour
+            d.size, d.size_y, d.color = size[0] * U, size[1] * U, colour
+            d.energy = shine * DIM * math.pi * d.size * d.size_y
             o = bpy.data.objects.new("Light", d)
-            o.location = Vector((x, y, z)) * U
-            aim = Vector((x * 0.55, y * 0.2, 0)) * U - o.location
-            q = aim.to_track_quat("-Z", "Y").to_matrix().to_4x4()
-            from mathutils import Matrix
+            o.location = Vector(at) * U
+            q = (Vector(aim) * U - o.location).to_track_quat("-Z", "Y").to_matrix().to_4x4()
             o.rotation_euler = (q @ Matrix.Rotation(math.radians(turn), 4, "Z")).to_euler()
             sc.collection.objects.link(o)
-        up_ = math.tan(a)  # (the mirror direction of the camera)
-        h1 = 150
-        k = {"gold": 1.0, "platinum": 1.0, "black": 1.7}[card]
-        light(-34, h1 * up_ + 6, h1, 34, 220, 62 * k, 24, (1, 0.98, 0.94))
-        light(34, h1 * up_, h1, 9, 220, 20 * k, 24, (1, 1, 1))
-        light(120, 40, 60, 60, 120, 40 * k, 0, (0.8, 0.9, 1.0))
-        light(-10, 150, 70, 200, 30, 60 * k, 0, (1, 1, 1))
-        light(0, -150, 40, 200, 26, 26 * k, 0, (1, 0.95, 0.88))
+        for at, aim, size, shine, turn, colour in LIGHTS[card]:
+            light(at, aim, size, shine, turn, colour)
 
         sc.render.engine = "CYCLES"
         try:
@@ -466,9 +477,8 @@ def render(work, only, pct, samples):
         sc.render.film_transparent = True
         sc.render.resolution_x, sc.render.resolution_y = CELL[0] * 4, CELL[1] * 4
         sc.render.resolution_percentage = pct
-        sc.view_settings.view_transform = "Filmic"
-        sc.view_settings.look = "High Contrast"
-        sc.view_settings.exposure = {"gold": 0.55, "platinum": 0.45, "black": 0.55}[card]
+        sc.view_settings.view_transform = "Raw"  # (plain light values; sheet() turns them into a picture)
+        sc.view_settings.look = "None"
         sc.render.image_settings.file_format = "PNG"
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.image_settings.color_depth = "16"
@@ -477,9 +487,48 @@ def render(work, only, pct, samples):
         print("rendered", card)
 
 
+
+# ------------------------------------------------------------------------------------------------ the sheet
+def sheet(work, out):
+    """the three pictures under each other, with a soft shadow, small enough for a weak phone"""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    big = np.zeros((1024, CELL[0], 4), np.float32)
+    for i, card in enumerate(CARDS):
+        a = cv2.imread(os.path.join(work, card + "_render.png"), cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+        a = a[..., [2, 1, 0, 3]]
+        v = a[..., :3] / DIM * GAIN[card]
+        v = np.clip(v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14), 0, 1)  # a film's curve: soft highlights
+        grey = v.mean(-1, keepdims=True)
+        a[..., :3] = np.clip(grey + (v - grey) * 1.08, 0, 1) ** (1 / 2.2)
+        a[..., :3] *= a[..., 3:]
+        a = cv2.resize(a, CELL, interpolation=cv2.INTER_AREA)
+        soft = a[..., :3] - ndimage.gaussian_filter(a[..., :3], (0.9, 0.9, 0))  # a little crisper after the shrinking
+        a[..., :3] = np.clip(a[..., :3] + 0.45 * soft * a[..., 3:], 0, a[..., 3:])
+        al = a[..., 3]
+        near = ndimage.shift(ndimage.gaussian_filter(al, 3.0), (3.5, 0), order=1)
+        far = ndimage.shift(ndimage.gaussian_filter(al, 7.5), (7, 0), order=1)
+        shade = np.clip(0.34 * near + 0.36 * far, 0, 1)
+        edge = np.minimum.outer(np.minimum(np.arange(CELL[1]), np.arange(CELL[1])[::-1]), np.full(CELL[0], 99))
+        side = np.minimum(np.arange(CELL[0]), np.arange(CELL[0])[::-1])[None]
+        shade *= np.clip(np.minimum(edge, side) / 5.0, 0, 1)  # (nothing reaches the next cell)
+        a[..., 3] = al + shade * (1 - al)
+        big[i * CELL[1]:(i + 1) * CELL[1]] = a
+    al = big[..., 3:]
+    big[..., :3] = np.where(al > 0.002, big[..., :3] / np.maximum(al, 0.002), 0)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    Image.fromarray((np.clip(big, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out, optimize=True)
+    w, h = CARD_PX, H / W * CARD_PX * math.cos(math.radians(TILT))
+    print(out, os.path.getsize(out), "bytes; face in a cell: %.1f, %.1f, %.1f x %.1f" % ((CELL[0] - w) / 2, CELL[1] / 2 - h / 2, w, h))
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     if args[0] == "maps":
         maps(args[1])
     elif args[0] == "render":
         render(args[1], (args[2] if len(args) > 2 else "gold,platinum,black").split(","), int(args[3]) if len(args) > 3 else 100, int(args[4]) if len(args) > 4 else 400)
+    elif args[0] == "sheet":
+        sheet(args[1], args[2] if len(args) > 2 else os.path.join(HERE, "..", "..", "imports", "ui_pack", "cards", "cards.png"))

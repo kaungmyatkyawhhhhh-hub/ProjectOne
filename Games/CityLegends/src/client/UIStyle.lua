@@ -9,19 +9,23 @@
 	  * panels (24 Dec, the approved black outline look): square corners, a soft top-to-bottom sheen and a thick
 	    dark outline (accent outlines - selections, warnings - are left as they are);
 	  * old buttons (a TextButton with a UICorner) get the kit's picture (PackKit.skin); colour swatches stay plain;
-	  * buttons: a quick press-in and spring-back when clicked or tapped.
+	  * buttons: they sink to 92% under a press and spring back; under a mouse they grow up to 5%.
 
 	World signs and the car clusters (SurfaceGuis in the world) are not touched.
 ]]
 
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local UIStyle = {}
+UIStyle.pressed = nil :: any -- the button pressed last and when (UI.setCash: the coins fly from it)
+UIStyle.pressedAt = -99
 
 local FAMILY = "rbxasset://fonts/families/BuilderSans.json"
 local MONO = "rbxasset://fonts/families/RobotoMono.json"
@@ -119,15 +123,23 @@ local function styleButton(b: GuiButton)
 	local scale = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 	scale.Parent = b
 	local info = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	local back = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local back = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local grow = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	b.MouseButton1Down:Connect(function()
-		TweenService:Create(scale, info, { Scale = 0.94 }):Play()
+		UIStyle.pressed, UIStyle.pressedAt = b, os.clock()
+		TweenService:Create(scale, info, { Scale = 0.92 }):Play()
 	end)
 	local function release()
 		TweenService:Create(scale, back, { Scale = 1 }):Play()
 	end
 	b.MouseButton1Up:Connect(release)
 	b.MouseLeave:Connect(release)
+	-- (24 Dec) under a mouse it grows a little, never into its neighbour: 6 px at most
+	b.MouseEnter:Connect(function()
+		if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and b.Active and b.Interactable and not GuiService.ReducedMotionEnabled then
+			TweenService:Create(scale, grow, { Scale = 1 + math.min(0.05, 6 / math.max(1, b.AbsoluteSize.X)) }):Play()
+		end
+	end)
 end
 
 local function style(d: Instance)
@@ -138,7 +150,8 @@ local function style(d: Instance)
 		done[d] = true
 		styleText(d :: any)
 	end
-	if d:IsA("GuiButton") and not d:FindFirstChildOfClass("UIScale") then
+	local own = d:IsA("GuiButton") and d:FindFirstChildOfClass("UIScale")
+	if d:IsA("GuiButton") and (not own or own.Name == "Pop") then -- ("Pop": PackKit's, for a card that popped in)
 		done[d] = true
 		styleButton(d)
 	end

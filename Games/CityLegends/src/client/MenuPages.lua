@@ -82,7 +82,7 @@ local function plate(parent: any, props: { [string]: any }, size: number): (any,
 			shown = words .. style
 			Pack.paint(b, style)
 			word.Text = words
-			word.TextColor3 = if style == "gold" then Pack.ON_GOLD elseif style == "dark" then Pack.GOLD else Pack.WHITE
+			word.TextColor3 = Pack.WHITE
 		end
 end
 

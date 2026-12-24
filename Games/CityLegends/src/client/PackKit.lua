@@ -77,6 +77,7 @@ PackKit.ACCENTS = {
 	red = rgb(232, 52, 62),
 	gold = rgb(255, 190, 40),
 }
+PackKit.last = nil :: any -- the window opened last (its money label is named "Cash": coins fly there)
 PackKit.ACCENT = "blue" -- of the window that opened last ("pick" pieces wear it)
 -- a window's colour and icon by its title
 PackKit.HEADS = {
@@ -562,9 +563,13 @@ function PackKit.bar(props: { [string]: any }, k: number?): (any, any)
 	local f = new("Frame", { BackgroundColor3 = PackKit.BAR, BorderSizePixel = 0 })
 	new("UIStroke", { Color = PackKit.INK, Thickness = (k or PackKit.K) * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
 	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = f })
-	new("UIGradient", { Rotation = 90, Color = PackKit.GOLD_FADE, Parent = fill })
+	-- (its colour: props.Accent, else the open window's)
+	local c = PackKit.ACCENTS[props.Accent or PackKit.ACCENT]
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(c:Lerp(PackKit.WHITE, 0.22), c:Lerp(PackKit.INK, 0.12)), Parent = fill })
 	for key, v in props do
-		f[key] = v
+		if key ~= "Accent" then
+			f[key] = v
+		end
 	end
 	return f, fill
 end
@@ -948,6 +953,7 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	PackKit.fresh()
 	local win = new("Frame", { Name = "Window", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(WIN.y * k)), Size = UDim2.fromOffset(w, h) })
 	win:SetAttribute("Accent", accent)
+	PackKit.last = win
 	local scale = new("UIScale", { Name = "Fit", Scale = k, Parent = win })
 	new("Frame", { Name = "Drop", BackgroundColor3 = PackKit.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, Position = UDim2.new(0, line, 1, 0), Size = UDim2.new(1, -2 * line, 0, line * 2.4), Parent = win })
 	PackKit.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = win }) -- (a press on the window stays in it)
@@ -1006,7 +1012,7 @@ function PackKit.open(parent: Instance, title: string, onClose: () -> (), size: 
 	PackKit.pop(win, holder)
 	if not calm() then
 		back.BackgroundTransparency = 1
-		play(back, TweenInfo.new(0.18), { BackgroundTransparency = 0.45 })
+		win.dim = play(back, TweenInfo.new(0.18), { BackgroundTransparency = 0.45 })
 	end
 	return win
 end
@@ -1047,10 +1053,11 @@ function PackKit.alone(): () -> ()
 end
 -- the same window on the right side: nothing dark or touchable beside it
 function PackKit.side(win: any)
+	if win.dim then
+		win.dim:Cancel()
+	end
 	win.back.BackgroundTransparency = 1
-	win.back.Visible = true
 	win.back.Active = false
-	win.back:SetAttribute("Side", true)
 	win.frame.AnchorPoint = Vector2.new(1, 0.5)
 	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
 end

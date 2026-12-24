@@ -129,10 +129,10 @@ function MenuShop.open(M: any)
 			end
 			shown = words
 			local quiet = st ~= nil and st ~= "PICK YOUR CAR"
-			local look = if quiet then "dark" elseif st then "gold" else style
+			local look = if quiet then "dark" else style
 			Pack.paint(tag, look)
 			word.Text = words
-			word.TextColor3 = if quiet then Pack.WHITE elseif look == "gold" then Pack.ON_GOLD else Pack.GOLD
+			word.TextColor3 = Pack.WHITE
 			word.TextSize = Pack.textSize(if #words > 9 then size * 0.66 else size)
 		end
 		for _, attr in { PASS_ATTR[item.key] or "StarterPick", "StarterPack", "BayRoom" } do
@@ -168,6 +168,7 @@ function MenuShop.open(M: any)
 				img[k] = v
 			end
 			img.Parent = parent
+			Pack.float(img, if key == "starter" then q(10, 5) else q(6, 3))
 		else
 			local icon = Pack.icon(ART_ICON[key], iconSize, { Name = "Car", AnchorPoint = Vector2.new(0.5, 1), ZIndex = 3 })
 			icon.Position = props.Position - UDim2.fromOffset(0, q(34, 17)) -- (over the name)
@@ -193,9 +194,10 @@ function MenuShop.open(M: any)
 		if MenuShop.ART.starter == "" then
 			b.Car.Position = UDim2.new(0.62, 0, 1, -q(54, 24))
 		end
-		priceTag(starter, b, "dark", q(42, 22), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(31, 14), 1, -q(31, 14)), Size = UDim2.fromOffset(q(230, 128), q(88, 46)) })
+		priceTag(starter, b, "go", q(42, 22), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(31, 14), 1, -q(31, 14)), Size = UDim2.fromOffset(q(230, 128), q(88, 46)) })
 		local once = Pack.piece("badge", q(4, 2), { Name = "Once", AnchorPoint = Vector2.new(1, 0), Rotation = -6, Position = UDim2.new(1, -q(25, 11), 0, q(28, 12)), Size = UDim2.fromOffset(q(196, 96), q(44, 23)), ZIndex = 4, Parent = b })
 		Pack.text("ONLY ONCE", q(25, 12.5), 0, { ZIndex = 5, Parent = once })
+		Pack.shine(b.Price)
 		M.focus(b, function()
 			buy(starter)
 		end)
@@ -231,7 +233,7 @@ function MenuShop.open(M: any)
 		local priceH = q(58, 40)
 		Pack.text(item.name, q(33, 17.5), q(9, 5), { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -low - priceH - q(33, 18)), Size = UDim2.new(1, 0, 0, q(40, 21)), ZIndex = 5, Parent = b })
 		Pack.text(c.line, if win.w < 700 and PHONE then 11 else q(19, 11.5), q(5, 3), { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -low - priceH - q(9, 4)), Size = UDim2.new(1, 0, 0, q(24, 14)), ZIndex = 5, Parent = b })
-		priceTag(item, b, "gold", q(32, 19), { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(1, -2 * low, 0, priceH) })
+		priceTag(item, b, "go", q(32, 19), { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(1, -2 * low, 0, priceH) })
 		M.focus(b, function()
 			buy(item)
 		end)

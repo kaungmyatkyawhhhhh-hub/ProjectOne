@@ -42,7 +42,7 @@ local GOAL_SECONDS = 12 -- the next-goal pill stays this long (or until tapped /
 local call: RemoteFunction? = nil
 local pill: Frame? = nil
 local pillText: TextLabel
-local arrow: Frame
+local arrow: ImageLabel
 local goalMark: Frame
 local badge: any
 local tapArea: TextButton

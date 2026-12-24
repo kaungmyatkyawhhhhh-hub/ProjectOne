@@ -373,11 +373,7 @@ local function openWindow(title: string, back: (() -> ())?, name: string?): any
 		goBack()
 	end)
 	win, winBack, winName = w, back, name or ""
-	if not calm then
-		local home = w.frame.Position
-		w.frame.Position = home + UDim2.fromOffset(0, 14)
-		tween(w.frame, 0.2, { Position = home }, Enum.EasingStyle.Quint)
-	end
+	Pack.pop(w)
 	-- (a gamepad starts on the page's first button)
 	task.defer(function()
 		if win == w and not focused then
@@ -700,11 +696,11 @@ local function openWorldMap()
 	local fw = q(150, 74)
 	for k, f in { { "venue", "Places" }, { "race", "Races" }, { "job", "Jobs" } } do
 		local key = f[1]
-		local b, word = Pack.button("gold", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 42)), ZIndex = 41, Parent = pane })
+		local b, word = Pack.button("pick", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 42)), ZIndex = 41, Parent = pane })
 		press(b, function()
 			show[key] = not show[key]
-			Pack.paint(b, if show[key] then "gold" else "dark")
-			word.TextColor3 = if show[key] then Pack.ON_GOLD else GOLD
+			Pack.paint(b, if show[key] then "pick" else "dark")
+			word.TextColor3 = if show[key] then WHITE else Color3.fromRGB(170, 178, 196)
 			redraw()
 		end, 0.05)
 	end
@@ -751,13 +747,9 @@ local function openSettings()
 		end
 		at = cat
 		for name, b in bars do
-			Pack.paint(b[1], if name == cat then "slant_gold" else "slant_dark")
+			Pack.paint(b[1], if name == cat then "slant_pick" else "slant_dark")
 			b[1].SliceScale = h / 128
-			b[2].TextColor3 = if name == cat then Pack.ON_GOLD else WHITE
-			local s = b[2]:FindFirstChildOfClass("UIStroke")
-			if s then
-				s.Enabled = name ~= cat
-			end
+			b[2].TextColor3 = WHITE
 		end
 		if shown then
 			shown:Destroy()
@@ -856,7 +848,7 @@ fillSettings = function(w: any, cat: string): Frame
 		local function refresh()
 			local cur = current()
 			for name, b in buttons do
-				Pack.paint(b[1], if name == cur then "gold" else "dark")
+				Pack.paint(b[1], if name == cur then "pick" else "dark")
 				b[2].TextColor3 = if name == cur then Pack.ON_GOLD else WHITE
 			end
 		end
@@ -892,7 +884,7 @@ fillSettings = function(w: any, cat: string): Frame
 		local wordW = q(96, 54)
 		local back = new("TextButton", { Name = "Slide", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(14, 9), 0), Size = UDim2.new(1, -wordW - q(28, 18), 1, 0), Parent = h })
 		local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, q(16, 9)), Parent = back }, q(4, 2))
-		local knob = Pack.piece("gold", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 32)), ZIndex = 2, Parent = back })
+		local knob = Pack.piece("pick", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 32)), ZIndex = 2, Parent = back })
 		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
 		local function show(v: number)
 			fill.Size = UDim2.fromScale(v, 1)

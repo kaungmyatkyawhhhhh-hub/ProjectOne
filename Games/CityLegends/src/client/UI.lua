@@ -24,6 +24,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local GuiService = game:GetService("GuiService")
 local HudSpeedo = require(script.Parent:WaitForChild("HudSpeedo"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) -- (24 Dec) the Myanmar City look: outlines, tiles, slants
+local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -357,6 +358,7 @@ function UI.toast(text: string, color: Color3?)
 	toast.Position = UDim2.fromOffset(0, if not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
 	toast.Visible = true
 	toast.TextTransparency = 0
+	Pack.hop(toast, 0.9)
 	local edge: any = toast:FindFirstChildOfClass("UIStroke")
 	edge.Transparency = 0
 	task.delay(2.2, function()
@@ -2045,7 +2047,20 @@ function UI.getCash(): number
 	return targetCash
 end
 
+-- (24 Dec) money comes in: coins jump to it from what was pressed (or from the pay's own words), a rising tick each
+local function coinsFrom(from: any)
+	local w = Pack.last
+	local own = if w and w:IsDescendantOf(player.PlayerGui) then w:FindFirstChild("Cash", true) else nil
+	Pack.fly(from, own or cashLabel, function(i: number)
+		Audio.play("tick", 0.25, 1.3 + i * 0.09)
+	end)
+end
+
 function UI.setCash(amount: number, instant: boolean?)
+	if not instant and amount >= targetCash + 100 and os.clock() - UIStyle.pressedAt < 2.5 then
+		UIStyle.pressedAt = -99 -- (once a press)
+		coinsFrom(UIStyle.pressed)
+	end
 	targetCash = amount
 	if instant then
 		displayedCash = amount
@@ -2615,59 +2630,14 @@ function UI.getLevel(): number
 end
 
 -- Big "LEVEL UP" banner (shown over everything, even the garage)
-local levelUpFrame: Frame? = nil
+local levelUpFrame: any = nil
 function UI.levelUp(level: number, reward: number)
 	if levelUpFrame then
 		levelUpFrame:Destroy()
 	end
-	local f = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 212),
-		Size = UDim2.fromOffset(520, 150),
-		BackgroundTransparency = 1,
-		ZIndex = 70, -- above the garage too
-		Parent = gui,
-	})
-	levelUpFrame = f
-	local scale = new("UIScale", { Scale = 0.4, Parent = f })
-	local title = label({ Text = "LEVEL UP!", TextSize = 64, Font = Enum.Font.GothamBlack, Size = UDim2.new(1, 0, 0, 70), ZIndex = 71, Parent = f })
-	new("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, WHITE),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 222, 140)),
-			ColorSequenceKeypoint.new(1, Theme.Accent2),
-		}),
-		Parent = title,
-	})
-	local glow = new("UIStroke", { Color = Color3.fromRGB(30, 20, 0), Thickness = 3, Transparency = 0.1, Parent = title })
-	local sub = label({ Text = "Level " .. level, TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Text, Position = UDim2.fromOffset(0, 72), Size = UDim2.new(1, 0, 0, 30), ZIndex = 71, Parent = f })
-	local subStroke = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2, Transparency = 0.4, Parent = sub })
-	local cash = label({ Text = if reward > 0 then "+" .. formatCash(reward) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 0, 28), ZIndex = 71, Parent = f })
-	local cashStroke = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2, Transparency = 0.4, Parent = cash })
-	tween(scale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
-	UI.shine(title, 0.35, 0.8)
+	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", if reward > 0 then "+" .. formatCash(reward) else nil, "orange", if UI.isTouch then 0.42 else 0.34, 2.2)
 	UI.flash(Theme.Accent2)
 	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
-	UI.toast("Level " .. level .. " reached!" .. (if reward > 0 then "  +" .. formatCash(reward) else ""), Theme.Accent2)
-	task.delay(2.6, function()
-		if levelUpFrame ~= f then
-			return
-		end
-		tween(scale, 0.5, { Scale = 1.15 })
-		for _, l in { title, sub, cash } do
-			tween(l, 0.5, { TextTransparency = 1 })
-		end
-		for _, st in { glow, subStroke, cashStroke } do
-			tween(st, 0.5, { Transparency = 1 })
-		end
-		task.delay(0.55, function()
-			f:Destroy()
-			if levelUpFrame == f then
-				levelUpFrame = nil
-			end
-		end)
-	end)
 end
 
 -- the daily streak: the day you'd claim next, its reward ("$12,000" / "FREE CAR"), seconds until then
@@ -2742,6 +2712,7 @@ showPopup = function(text: string, amount: number, color: Color3)
 	if amount > 0 and color == Theme.Money then
 		Audio.ui("Cash")
 		UI.shine(money, 0.12, 0.5)
+		task.delay(0.35, coinsFrom, money)
 	end
 	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50

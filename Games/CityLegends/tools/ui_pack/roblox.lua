@@ -192,7 +192,7 @@ HorizontalAlignment Padding SortOrder Wraps CellSize CellPadding FillDirectionMa
 DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea IgnoreGuiInset Offset Value CanvasSize ScrollBarThickness ScrollBarImageColor3
 ScrollBarImageTransparency AutomaticCanvasSize ScrollingDirection ScrollingEnabled CanvasPosition Modal PlaceholderText ClearTextOnFocus GroupTransparency GroupColor3
 NextSelectionUp NextSelectionDown NextSelectionLeft NextSelectionRight SelectionImageObject SelectionOrder SelectionGroup Selected HorizontalFlex VerticalFlex ItemLineAlignment TopImage
-BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint]]):gmatch("%S+") do PROPS[k] = true end
+BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset]]):gmatch("%S+") do PROPS[k] = true end
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, TextBox = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1, ViewportFrame = 1, CanvasGroup = 1, VideoFrame = 1 }
 local BUTTON = { TextButton = 1, ImageButton = 1 }
 local function isA(c, want)
@@ -259,6 +259,7 @@ function M:FindFirstChild(n, deep) for _, c in ipairs(self.p._kids) do if c.p.Na
 function M:FindFirstChildOfClass(n) for _, c in ipairs(self.p._kids) do if c.p.ClassName == n then return c end end end
 function M:FindFirstChildWhichIsA(n) for _, c in ipairs(self.p._kids) do if isA(c.p.ClassName, n) then return c end end end
 function M:FindFirstAncestorOfClass(n) local a = self.p.Parent while a do if a.p.ClassName == n then return a end a = a.p.Parent end end
+function M:FindFirstAncestorWhichIsA(n) local a = self.p.Parent while a do if isA(a.p.ClassName, n) then return a end a = a.p.Parent end end
 function M:WaitForChild(n, t) local c = self:FindFirstChild(n) if c then return c end if t then return nil end error("no child " .. n .. " in " .. self.p.Name, 2) end
 function M:GetChildren() return { table.unpack(self.p._kids) } end
 function M:GetDescendants() local o = {} local function w(x) for _, c in ipairs(x.p._kids) do o[#o + 1] = c w(c) end end w(self) return o end
