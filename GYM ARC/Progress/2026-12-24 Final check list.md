@@ -16,6 +16,10 @@ On film. Way out if it fails: attribute `Off = true` on `ReplicatedStorage.Share
 | S4 | S1 and S2 once more on the phone at graphics 1 | the same |
 | S5 | After each: every body part of the player has Transparency 0 five seconds later (read by script) | none left at 1, except the root part and what a glove hides |
 | S6 | Second player joining while pictures load | **I can't:** a two-player test opens extra Studio windows, not allowed for me. Say so; it goes on the owner's 5-minute phone check. What I can do in my own Play: a copy of the body without clothes, given to the module, dressed later: must become visible |
+| S7 | Frost Titan, on film (coordinator): take it from the Christmas calendar (day 24, free), wear it, respawn with it | the clothes stay on until the skin shows, never a bare chest; after the respawn: body gone for up to 0.4 s, clothes, then the skin |
+| S8 | A skin's own preview window (money moved two body folders and did not open it) | body and skin there |
+| S9 | Money's three signs: Coach Dex Supply "SHAKES, GYM MEALS, GEAR"; Pump Shop chalkboard "NEW: PUMP SUPPLEMENT"; Pump Shop shelf "SUPPLEMENTS"; also the small jars behind Coach Dex | readable, nothing removed is named |
+| S10 | Old save, my own made-up one on temporary data (money tested its own: v4824, PASS) | loads once, spurts, coins, skin and items right, second join gives nothing more, 0 server errors |
 
 Known rare case, shown offline only: a body that streams out while hidden and comes back stays invisible (phones short of memory). `Tools/final_check/offline_body_leaves_while_hidden.luau`, one-line fix sent to body-limbs.
 
