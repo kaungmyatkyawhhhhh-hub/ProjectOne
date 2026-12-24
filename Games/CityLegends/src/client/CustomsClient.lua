@@ -563,7 +563,7 @@ local function open()
 	win = Pack.open(screen, string.upper(CU.Name), function()
 		Audio.click()
 		finish()
-	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Accent = "grey", Icon = "wheel" })
+	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Icon = "wheel" })
 	Pack.side(win) -- (drag beside the window: the car turns)
 	local GREY = Color3.fromRGB(196, 201, 207)
 	local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right

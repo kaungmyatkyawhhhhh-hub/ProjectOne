@@ -325,6 +325,9 @@ local function weave(img: any, name: string)
 	mat:SetAttribute("See", if bar then 0.5 else WEAVE[name] or WEAVE_BRIGHT)
 	mat:SetAttribute("Light", if bar then 0.6 else GLOSS[name] or GLOSS_BRIGHT)
 	local function fit()
+		if not mat.Parent then
+			return -- (the piece became something else, e.g. the red X)
+		end
 		local left = 1 - img.ImageTransparency
 		mat.ImageTransparency = 1 - (1 - mat:GetAttribute("See")) * left
 		mat.Gloss.ImageTransparency = 1 - (1 - mat:GetAttribute("Light")) * left
@@ -335,7 +338,7 @@ local function weave(img: any, name: string)
 	end
 	img:GetPropertyChangedSignal("ImageTransparency"):Connect(fit)
 	local function layer()
-		local g = img:FindFirstAncestorWhichIsA("LayerCollector")
+		local g = mat.Parent and img:FindFirstAncestorWhichIsA("LayerCollector")
 		if g then
 			mat.ZIndex = if g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then 0 else img.ZIndex
 			mat.Gloss.ZIndex = mat.ZIndex

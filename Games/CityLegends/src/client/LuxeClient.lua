@@ -180,7 +180,7 @@ local function openShop()
 	local touch = UI.isTouch
 	local _, body, cashLabel, win = window("MYANMAR GEMS MUSEUM", if (state.discount or 0) > 0 then string.format("The collection  ·  your VIP card takes %d%% off", math.floor(state.discount * 100 + 0.5)) else "The collection  ·  VIP members pay less (VIP desk, press R)", GOLD, if touch then 349 else 420, { Icon = "gem" })
 	local W, H = win.card.Size.X.Offset - 40, win.card.Size.Y.Offset - 92
-	local TAB, GAP = 44, if touch then 6 else 8
+	local TAB, GAP = 47, if touch then 6 else 8 -- (47 here = 45 px on a phone)
 	local cardH = H - TAB - GAP - 6
 	local tabs = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, TAB), Parent = body })
 	local list = new("ScrollingFrame", {
@@ -246,7 +246,7 @@ local function openShop()
 				local mark = new("Frame", { Name = "Picked", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.84, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), ZIndex = 3, Parent = card })
 				new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 0.6, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
 			end
-			local low = cardH - 44 - 7 -- (where its button starts)
+			local low = cardH - TAB - 7 -- (where its button starts)
 			preview(card, it, cw - 12, low - 48)
 			local function line(words: string, y: number, h: number, size: number, props: { [string]: any })
 				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 5, Parent = card })
@@ -265,7 +265,7 @@ local function openShop()
 			if not owned and price < it.price then
 				line("<s>" .. UI.formatCash(it.price) .. "</s>", low - 23, 18, 12.5, { Name = "Was", RichText = true, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Right })
 			end
-			local b, word = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 44), ZIndex = 5, Parent = card })
+			local b, word = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, TAB), ZIndex = 5, Parent = card })
 			if short then
 				word.TextColor3 = Theme.SubText
 			end
@@ -421,7 +421,7 @@ local function openVip()
 			local cost = tier.price - (if current then current.price else 0)
 			local short = not have and cash() < cost
 			local words = if mine == tier.id then "YOUR CARD" elseif have then "INCLUDED" else (if current then "UPGRADE  " else "BUY ") .. UI.formatCash(cost)
-			local b, word = Pack.button(if have or short then "off" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 52 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
+			local b, word = Pack.button(if have or short then "off" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 55 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
 			if have or short then
 				word.TextColor3 = if mine == tier.id then look.glow else GREY
 			end

@@ -93,7 +93,7 @@ function PlateClient.open()
 	local win = Pack.open(screen, S.get("plates.title"), function()
 		Audio.click()
 		PlateClient.close()
-	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Accent = "grey", Icon = "plate" })
+	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Icon = "plate" })
 	Pack.side(win)
 	-- one line of the kit's letters in the box x, y, w, h, smaller instead of cut
 	local function line(parent: Instance, words: string, size: number, x: number, y: number, w: number, h: number, props: { [string]: any }?): any

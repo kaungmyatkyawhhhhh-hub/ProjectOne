@@ -211,7 +211,7 @@ local function openPanel(plotId: string)
 		b:SetAttribute("Car", id)
 		local t = b:FindFirstChild("Text") :: TextLabel
 		t.Text = if id ~= "" then carName(id) else none
-		t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
+		t.TextColor3 = if id ~= "" then Pack.WHITE else Color3.fromRGB(196, 201, 207)
 		local old = b:FindFirstChild("ClassBadge")
 		if old then
 			old:Destroy()
