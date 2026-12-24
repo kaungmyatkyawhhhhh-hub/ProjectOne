@@ -8,6 +8,7 @@
 ]]
 
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -296,6 +297,21 @@ function DayCycle.phase(hour: number?): string
 	return "NIGHT"
 end
 
+-- (24 Dec 2026) low-end phones draw no shadows, so no roof kept the sun out: every floor indoors was white at noon.
+-- On foot under a roof the sun is turned down, as the roof would do.
+local function underRoof(cam: Camera): boolean
+	if Lighting.GlobalShadows then
+		return false
+	end
+	local char = Players.LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.SeatPart then
+		return false
+	end
+	local hit = workspace:Raycast(cam.CFrame.Position, Vector3.new(0, 80, 0))
+	return hit ~= nil and hit.Instance:IsA("BasePart") and hit.Instance.Transparency < 0.5 and hit.Instance.Material ~= Enum.Material.Glass
+end
+
 function DayCycle.start()
 	if not Config.DayCycle.Enabled then
 		return
@@ -311,6 +327,7 @@ function DayCycle.start()
 	local acc = math.huge
 	local lastNight = -1
 	local w = 0
+	local indoors = 0 -- 0 outside .. 1 under a roof (no shadows only)
 	-- the place's own sky (the old map) and the Riviera's three
 	local sky = Lighting:FindFirstChildOfClass("Sky")
 	local baseSky: { [string]: any } = {}
@@ -413,6 +430,13 @@ function DayCycle.start()
 			k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), SUN_PUNCH.outdoor * sunUp)
 			k.ambient = k.ambient:Lerp(Color3.new(0, 0, 0), SUN_PUNCH.ambient * sunUp)
 			k.exposure += SUN_PUNCH.exposure * sunUp
+		end
+		if cam then
+			indoors += ((if sunUp > 0 and underRoof(cam) then 1 else 0) - indoors) * 0.4
+			if indoors > 0.02 then
+				k.brightness *= 1 - 0.85 * indoors
+				k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), 0.35 * indoors)
+			end
 		end
 		local diffuse = if look.Ambient == "High" then 1 else Config.Look.AmbientLow
 		Lighting.EnvironmentDiffuseScale = diffuse * (1 - (1 - YANGON_SKY_FILL) * mid) * (1 - SUN_PUNCH.skyFill * sunUp)
