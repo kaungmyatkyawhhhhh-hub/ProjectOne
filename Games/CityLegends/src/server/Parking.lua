@@ -162,7 +162,7 @@ function Parking.init(ctx: any, Police: any, Towers: any)
 		end
 		local character = player.Character
 		local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-		if not hrp or (hrp.Position - (model :: Model):GetPivot().Position).Magnitude > 16 then
+		if not hrp or (hrp.Position - (model :: Model):GetPivot().Position).Magnitude > 16 or not Police.mayRob(player) then
 			return
 		end
 		local bay: Bay? = nil

@@ -552,9 +552,13 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 	end
 	for _, c in cases do
 		c.smash.Triggered:Connect(function(who: Player)
-			if c.state ~= "whole" then
+			if c.state ~= "whole" or not Police.mayRob(who) then
 				return
 			end
+			if not workspace:GetAttribute("Rob_gems") then
+				Police.robbed("gems", who)
+			end
+			workspace:SetAttribute("Rob_gems", workspace:GetServerTimeNow() + S.RestockSeconds)
 			c.state = "smashed"
 			c.smashedAt = os.clock()
 			c.glass.Transparency = 1
@@ -575,7 +579,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 			end
 		end)
 		c.grab.Triggered:Connect(function(who: Player)
-			if c.state ~= "smashed" then
+			if c.state ~= "smashed" or not Police.mayRob(who) then
 				return
 			end
 			local carried = (who:GetAttribute("Loot") :: number?) or 0
@@ -603,6 +607,10 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				if c.state ~= "whole" and now > c.smashedAt + S.RestockSeconds then
 					setWhole(c)
 				end
+			end
+			local reopens = workspace:GetAttribute("Rob_gems") :: number?
+			if reopens and workspace:GetServerTimeNow() > reopens then
+				workspace:SetAttribute("Rob_gems", nil)
 			end
 			local ringing = now < alarmUntil
 			if alarm and not ringing and alarm.IsPlaying then

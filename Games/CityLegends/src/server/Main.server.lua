@@ -376,6 +376,7 @@ local ctx = {
 	spawnAt = spawnAt,
 	-- the start block's sidewalk (a player on foot with no car stands up there)
 	startFootCFrame = startFootCFrame,
+	startSpawn = startSpawnCFrame, -- (24 Dec) a free lane spot on the start street (out of the lockup: Crime)
 	setSpawnAt = function(player: Player, cf: CFrame)
 		spawnAt[player] = cf
 	end,
@@ -479,6 +480,9 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	local test = opts and opts.test
 	if not profile or not (profile.Owned[carId] or ((stolen or test) and Cars.ById[carId])) then
 		return
+	end
+	if player:GetAttribute("Lockup") then
+		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
 	if not stolen and not test then
 		profile.Selected = carId
@@ -729,6 +733,9 @@ TestDrive.OnServerInvoke = function(player: Player, carId: any)
 	if profile.Owned[carId] then
 		return { ok = false, message = "You own it: drive it" }
 	end
+	if player:GetAttribute("Lockup") then
+		return { ok = false, message = "You're in the lockup" }
+	end
 	if not Cars.forSale(carId) then
 		return { ok = false, message = "Not for sale" }
 	end
@@ -783,6 +790,7 @@ local Care = require(script.Parent:WaitForChild("Care"))
 ctx.care = Care
 guard("Care", function() Care.init(ctx) end)
 guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(ctx, Police, Towers) end)
+guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
 
 SpawnCar.OnServerEvent:Connect(function(player: Player, carId: any)
@@ -962,6 +970,9 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	end
 	if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 		return { ok = false, message = "Lose the police first" }
+	end
+	if player:GetAttribute("Lockup") then
+		return { ok = false, message = "You're in the lockup" }
 	end
 	if player:GetAttribute("Loot") then
 		return { ok = false, message = "Not while you carry the loot" }

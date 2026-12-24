@@ -10,8 +10,8 @@
    0.42,
    0.85
   ],
-  "tris": 220,
-  "verts": 380
+  "tris": 210,
+  "verts": 360
  },
  "Red": {
   "centre": [
@@ -24,8 +24,8 @@
    0.17,
    0.65
   ],
-  "tris": 200,
-  "verts": 300
+  "tris": 198,
+  "verts": 296
  },
  "Blue": {
   "centre": [
@@ -38,8 +38,8 @@
    0.17,
    0.65
   ],
-  "tris": 200,
-  "verts": 300
+  "tris": 198,
+  "verts": 296
  },
  "KitRef": {
   "centre": [

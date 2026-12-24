@@ -876,6 +876,9 @@ function Bank.init(ctx: any, Police: any)
 
 	local function setLoot(player: Player, amount: number)
 		player:SetAttribute("Loot", if amount > 0 then amount else nil)
+		if amount <= 0 then
+			player:SetAttribute("BankLoot", nil)
+		end
 	end
 
 	-- busted: the loot is gone
@@ -890,13 +893,15 @@ function Bank.init(ctx: any, Police: any)
 	if prompt then
 		prompt.Triggered:Connect(function(who: Player)
 			local now = os.clock()
-			if now < vault.lockedUntil then
+			if now < vault.lockedUntil or not Police.mayRob(who) then
 				return
 			end
 			vault.openUntil = now + B.OpenSeconds
 			vault.lockedUntil = now + B.OpenSeconds + B.CooldownSeconds
 			prompt.Enabled = false
 			setVaultOpen(true)
+			workspace:SetAttribute("Rob_bank", workspace:GetServerTimeNow() + B.OpenSeconds + B.CooldownSeconds)
+			Police.robbed("bank", who)
 			Police.setWanted(who, math.max(Police.getWanted(who), B.Stars), "bank")
 			BankEvent:FireAllClients({ kind = "robbery", by = who.DisplayName })
 		end)
@@ -904,7 +909,7 @@ function Bank.init(ctx: any, Police: any)
 	for _, cp in vault.carts do
 		cp.Triggered:Connect(function(who: Player)
 			local left = (cp:GetAttribute("Left") :: number?) or 0
-			if left <= 0 or os.clock() > vault.openUntil then
+			if left <= 0 or os.clock() > vault.openUntil or not Police.mayRob(who) then
 				return
 			end
 			local carried = (who:GetAttribute("Loot") :: number?) or 0
@@ -918,6 +923,7 @@ function Bank.init(ctx: any, Police: any)
 			grab = math.floor(grab * (1 + math.min(level, 50) * 0.02))
 			local total = math.min(B.MaxLoot, carried + grab)
 			setLoot(who, total)
+			who:SetAttribute("BankLoot", true) -- (the bank goal counts only the bank's money)
 			cp:SetAttribute("Left", left - 1)
 			if left - 1 <= 0 then
 				cp.Enabled = false
@@ -947,10 +953,12 @@ function Bank.init(ctx: any, Police: any)
 			end
 			local p = vault.prompt
 			if p then
-				if now < vault.lockedUntil then
-					p.Enabled = false
-				else
-					p.Enabled = true
+				local shut = now < vault.lockedUntil
+				if p.Enabled == shut then
+					p.Enabled = not shut
+					if not shut then
+						workspace:SetAttribute("Rob_bank", nil)
+					end
 				end
 			end
 			-- cashing in at the drop-off: in a car or on foot, with the police lost
@@ -976,11 +984,15 @@ function Bank.init(ctx: any, Police: any)
 								end
 							else
 								player:SetAttribute("DropWarned", nil)
+								local fromBank = player:GetAttribute("BankLoot") == true
 								setLoot(player, 0)
 								PlayerData.addCash(player, loot)
 								ctx.grantXp(player, B.DeliverXp, "bank")
-								ctx.note(player, "bank", 1)
-								ctx.dropPart(player, "heist")
+								ctx.note(player, "heists", 1)
+								if fromBank then
+									ctx.note(player, "bank", 1)
+									ctx.dropPart(player, "heist")
+								end
 								task.spawn(PlayerData.save, player)
 								BankEvent:FireClient(player, { kind = "paid", amount = loot })
 							end

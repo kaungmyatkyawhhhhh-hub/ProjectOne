@@ -407,7 +407,7 @@ Config.Credits = if okCredits and type(credits) == "table" then credits else {} 
 Config.Economy = {
 	ActiveMult = 0.15, -- driving, cut-ups, races, drift, jumps, speed traps, chips, duels, property income
 	JobMult = 0.085, -- delivery jobs (back to back they paid far more than anything else)
-	HeistMult = 0.1, -- the bank
+	HeistMult = 0.25, -- the bank (24 Dec: was 0.1; a full bag = $15,000, worth the risk next to a delivery)
 	ShowcaseMult = 0.05, -- the Gems Museum
 	GiftMult = 0.15, -- daily streak, weekly and welcome gifts
 	TaskMult = 0.1, -- daily tasks
@@ -1401,6 +1401,7 @@ Config.Goals = {
 		{ id = "car2", text = "Buy your second car", stat = "cars", need = 2, cash = 5000, xp = 120 },
 		{ id = "custom1", text = "Restyle a car at Optima Werkz", stat = "customs", need = 1, cash = 4000, xp = 100 },
 		{ id = "job1", text = "Finish a delivery job", stat = "jobs", need = 1, cash = 4000, xp = 100 },
+		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, cash = 6000, xp = 150 },
 		{ id = "lvl5", text = "Reach level 5", stat = "level", need = 5, cash = 6000, xp = 0 },
 		{ id = "pvp1", text = "Race against another player", stat = "pvp", need = 1, cash = 6000, xp = 150 },
 		{ id = "cut200", text = "Cut up 200 cars", stat = "cuts", need = 200, cash = 8000, xp = 200 },
@@ -2007,8 +2008,8 @@ Config.Jobs = (function()
 				ranks = { "Night Cabbie", "City Driver", "Airport Regular", "Top Fare", "Taxi Legend" } },
 			{ id = "bus", name = "YBS Bus Driver", kind = "active", where = "7 stops: Kabar Aye, Kamayut, Mayangone", paycheck = 100, base = 50, perStud = 0.12, taskXp = 6,
 				ranks = { "Spare Boy", "Bus Driver", "Line Driver", "Route Captain", "YBS Legend" } },
-			{ id = "police", name = "Traffic Police", kind = "active", where = "Patrol points + speeders", paycheck = 100, base = 80, perStud = 0.15, taskXp = 8,
-				ranks = { "Cadet", "Constable", "Sergeant", "Inspector", "Traffic Chief" } },
+			{ id = "police", name = "City Police", kind = "active", where = "All over town", paycheck = 100, base = 80, perStud = 0.15, taskXp = 8,
+				ranks = { "Cadet", "Constable", "Sergeant", "Inspector", "Chief" } },
 			{ id = "tea", name = "Tea Shop", kind = "post", where = "Shwe Lahpet Tea Shop, Inya Lake", post = v(35553.1, 36.92, 27386.1), paycheck = 200,
 				ranks = { "Table Boy", "Tea Maker", "Head Brewer", "Shop Manager", "Tea House Owner" } },
 			{ id = "fuel", name = "Fuel Station", kind = "post", where = "Kabar Aye Fuel (the flyover station)", post = v(34603.22, 62.31, 29138.33), paycheck = 200,
@@ -2022,7 +2023,8 @@ Config.Jobs = (function()
 		-- (27 Nov, owner: "rn lets have 3 jobs only to not complicate things in release") only these are offered; the others
 		-- stay in List's data below (moved to Off) so they come back by adding their id here. A save on an Off job is cleared
 		-- by JobRules (an unknown cur). Delivery = the new-player guide's job, Taxi = the Yangon car job, Tea Shop = the AFK post.
-		Live = { delivery = true, taxi = true, tea = true },
+		-- (24 Dec, owner: cops and robbers) City Police = the other side of the robberies (server/Crime.lua)
+		Live = { delivery = true, taxi = true, tea = true, police = true },
 		BusStops = {
 			{ name = "Myanmar Plaza", pos = v(34538.1, 40.36, 27663.0) },
 			{ name = "Inya Lake", pos = v(34598.9, 45.33, 27203.8) },

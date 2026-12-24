@@ -10,6 +10,8 @@
 	    get away (escaped: a bounty and XP)
 	  * hitting a police car or speeding past a patrol raises the stars; a long chase escalates
 	  * other systems (the bank) raise the level with Police.setWanted
+	  * (24 Dec 2026) police PLAYERS catch wanted players: server/Crime.lua decides an arrest and calls Police.bust; caught =
+	    the lockup (Police.lock) instead of the automatic fine; an escape is checked here (time, and no officer near)
 ]]
 
 local Players = game:GetService("Players")
@@ -28,17 +30,20 @@ local Police = {}
 export type Camera = { pos: Vector3, face: Vector3, id: number }
 Police.cameras = {} :: { Camera }
 
-type Track = { since: number, lastRaise: number, lastFlash: { [number]: number }, escalate: number }
+type Track = { since: number, lastRaise: number, lastFlash: { [number]: number }, escalate: number, saw: number }
 local tracks: { [Player]: Track } = {}
 local ctx: any
 local PoliceEvent: RemoteEvent
 -- called when a player is busted (the bank takes back the loot)
 Police.onBusted = {} :: { (player: Player) -> () }
+-- (24 Dec, set by server/Crime.lua) puts a caught player in the lockup; tells the officers about a robbery
+Police.lock = nil :: ((player: Player) -> ())?
+Police.robbed = function(_id: string, _who: Player) end
 
 local function track(player: Player): Track
 	local t = tracks[player]
 	if not t then
-		t = { since = 0, lastRaise = 0, lastFlash = {}, escalate = 0 }
+		t = { since = 0, lastRaise = 0, lastFlash = {}, escalate = 0, saw = 0 }
 		tracks[player] = t
 	end
 	return t
@@ -50,6 +55,9 @@ end
 
 function Police.setWanted(player: Player, level: number, reason: string?)
 	level = math.clamp(math.floor(level), 0, 5)
+	if level > 0 and player:GetAttribute("Officer") then
+		return -- (the police aren't wanted)
+	end
 	local old = Police.getWanted(player)
 	if level == old then
 		return
@@ -57,11 +65,26 @@ function Police.setWanted(player: Player, level: number, reason: string?)
 	local t = track(player)
 	if old == 0 and level > 0 then
 		t.since = os.clock()
+		t.saw = 0
 	end
 	t.lastRaise = os.clock()
 	t.escalate = 0
 	player:SetAttribute("Wanted", level)
 	PoliceEvent:FireClient(player, { kind = "wanted", level = level, old = old, reason = reason })
+end
+
+-- police players and people in the lockup can't rob (the bank, the gems, ATMs, parked cars)
+function Police.mayRob(player: Player): boolean
+	if player:GetAttribute("Officer") then
+		PoliceEvent:FireClient(player, { kind = "norob" })
+		return false
+	end
+	return player:GetAttribute("Lockup") == nil
+end
+
+-- a police player is close enough to see this wanted player: no getting away now (server/Crime.lua)
+function Police.officerSaw(player: Player)
+	track(player).saw = os.clock()
 end
 
 local function kmhOf(part: BasePart): number
@@ -203,20 +226,26 @@ end
 ---------------------------------------------------------------------
 -- Busted / escaped
 ---------------------------------------------------------------------
-local function busted(player: Player)
+function Police.bust(player: Player, officer: Player?)
 	if Police.getWanted(player) <= 0 then
 		return
 	end
-	local profile = PlayerData.get(player)
-	local cash = if profile then profile.Cash else 0
-	local fine = math.clamp(math.floor(cash * P.BustedFineFrac), P.BustedFineMin, P.BustedFineMax)
-	fine = math.min(fine, cash)
-	PlayerData.addCash(player, -fine)
+	-- (24 Dec) the lockup's bail is the player's own choice; the old automatic fine only where there is no lockup
+	local fine = 0
+	if not Police.lock then
+		local profile = PlayerData.get(player)
+		local cash = if profile then profile.Cash else 0
+		fine = math.min(cash, math.clamp(math.floor(cash * P.BustedFineFrac), P.BustedFineMin, P.BustedFineMax))
+		PlayerData.addCash(player, -fine)
+	end
 	Police.setWanted(player, 0, "busted")
 	for _, f in Police.onBusted do
 		task.spawn(f, player)
 	end
-	PoliceEvent:FireClient(player, { kind = "busted", fine = fine })
+	PoliceEvent:FireClient(player, { kind = "busted", fine = fine, by = officer and officer.DisplayName })
+	if Police.lock then
+		task.spawn(Police.lock, player)
+	end
 end
 
 local function escaped(player: Player)
@@ -225,8 +254,9 @@ local function escaped(player: Player)
 		return
 	end
 	local t = track(player)
-	if os.clock() - t.since < P.MinChaseSeconds then
-		return -- too quick to be real
+	local now = os.clock()
+	if now - t.since < P.MinChaseSeconds or now - t.saw < P.LoseSeconds[stars] then
+		return -- too quick to be real, or a police player is still on you (the client asks again)
 	end
 	local reward = P.EscapeBounty[stars] or 0
 	PlayerData.addCash(player, reward)
@@ -254,7 +284,7 @@ function Police.init(c: any)
 		local t = track(player)
 		local stars = Police.getWanted(player)
 		if kind == "busted" then
-			busted(player)
+			Police.bust(player)
 		elseif kind == "escaped" then
 			escaped(player)
 		elseif kind == "spotted" then
@@ -302,7 +332,7 @@ function Police.init(c: any)
 				end
 				-- a long chase draws more units
 				local stars = Police.getWanted(player)
-				if stars > 0 and stars < P.EscalateMax then
+				if stars > 0 and stars < P.EscalateMax and not player:GetAttribute("Lockup") then
 					t.escalate += 0.1
 					if t.escalate > P.EscalateSeconds then
 						Police.setWanted(player, stars + 1, "escalate")

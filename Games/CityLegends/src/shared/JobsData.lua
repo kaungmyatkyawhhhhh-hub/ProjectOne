@@ -11,7 +11,7 @@ return {
 		delivery = "Pick up parcels at the dispatch rings and drop them across town.",
 		taxi = "Drive to the pickup, then take the fare where they want to go.",
 		bus = "Drive the YBS line: stop at each of the 7 real bus stops.",
-		police = "Patrol points, and ticket real players who speed past you.",
+		police = "Catch wanted players: stay close until the bar is full.",
 		tea = "Stand at the counter. Serve customers for tips.",
 		fuel = "Work the pumps. Fill customers' tanks for tips.",
 		dealer = "Work the showroom floor. Help buyers for tips.",

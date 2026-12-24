@@ -4,7 +4,7 @@
 	  * (19 Nov, owner: "like roblox southwest florida") pick or quit a job anywhere, from the main menu's
 	    JOBS tab (the Job Center kiosk on Myanmar Plaza's forecourt opens that tab too); the job shows over
 	    your head and car ("YBS Bus Driver · R2"); field jobs get a job vehicle (shared/JobsData.lua)
-	  * active jobs (delivery, taxi, YBS bus, traffic police): on duty while you do the job; pay per
+	  * active jobs (delivery, taxi, YBS bus, city police): on duty while you do the job; pay per
 	    stop / fare / patrol point / ticket, plus a small paycheck every PaycheckSeconds on duty.
 	    Delivery is the old dispatch-ring job (Activities.lua calls Jobs.task when one is done)
 	  * posts (tea shop, fuel station, dealership, mall shop): AFK jobs: stand at the post; a paycheck every
@@ -305,6 +305,42 @@ function Jobs.task(player: Player, kind: string, cash: number)
 end
 
 ---------------------------------------------------------------------
+-- Police players (24 Dec): the attribute Officer = their police rank (server/Crime.lua, client/CrimeClient.lua)
+---------------------------------------------------------------------
+local function setOfficer(player: Player, s: any)
+	local r = if s and s.cur == "police" then (JobRules.rank(J, s.xp.police or 0)) else nil
+	if player:GetAttribute("Officer") ~= r then
+		player:SetAttribute("Officer", r)
+	end
+end
+
+-- close to a wanted player: that is work (no "off duty" in the middle of a chase)
+function Jobs.officerBusy(player: Player)
+	L(player).lastTask = os.clock()
+end
+
+-- an arrest: the star part grows with rank and Double Pay, the bag's share doesn't
+function Jobs.officerPay(player: Player, base: number, share: number, xp: number, who: string)
+	local s = saved(player)
+	local job = s and JobRules.byId(J, s.cur)
+	if not (s and job and job.id == "police") then
+		return
+	end
+	local r = JobRules.rank(J, s.xp.police or 0)
+	local cash = pay(player, math.floor(base * JobRules.mult(J, r, double(player)) + 0.5))
+	if share > 0 then
+		PlayerData.addCash(player, share)
+	end
+	L(player).lastTask = os.clock()
+	if xp > 0 then
+		addXp(player, s, job, xp)
+	end
+	ctx.note(player, "jobtasks", 1)
+	push(player, { kind = "task", what = "ARRESTED", name = who, cash = cash + share })
+	pushState(player)
+end
+
+---------------------------------------------------------------------
 -- The Job Center kiosk (the Chauffeur stand's style: lit glass column, gold trim, glass canopy)
 ---------------------------------------------------------------------
 local function part(parent: Instance, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, props: { [string]: any }?): Part
@@ -371,7 +407,7 @@ local function buildCenter()
 	end
 	text("LEGENDS", 120, 110, 100, Color3.new(1, 1, 1), Enum.Font.GothamBlack)
 	text("JOB CENTER", 230, 100, 86, GOLD, Enum.Font.GothamBlack)
-	text("Taxi · YBS Bus · Traffic Police · Delivery\nTea Shop · Fuel Station · Dealership · Mall", 400, 200, 40, Color3.fromRGB(200, 200, 210), Enum.Font.Gotham)
+	text("Delivery · Taxi · Tea Shop · City Police", 400, 200, 40, Color3.fromRGB(200, 200, 210), Enum.Font.Gotham)
 	text("5 RANKS · PAYCHECK EVERY MINUTE", 650, 60, 40, GOLD, Enum.Font.GothamBold)
 	-- the counter in front
 	part(model, Vector3.new(8, 3.4, 1.6), at(0, 2.2, -0.6), wood, Enum.Material.Wood)
@@ -445,9 +481,16 @@ handlers.take = function(player, id)
 	if not (s and job) then
 		return { ok = false }
 	end
+	if player:GetAttribute("Lockup") then
+		return { ok = false, message = "You're in the lockup" }
+	end
+	if job.id == "police" and (((player:GetAttribute("Wanted") :: number?) or 0) > 0 or player:GetAttribute("Loot")) then
+		return { ok = false, message = "Not while the police want you" }
+	end
 	-- (19 Nov: from anywhere, like Southwest Florida's team change)
 	dropJobCar(player, job.id)
 	s.cur = job.id
+	setOfficer(player, s)
 	local lv = L(player)
 	lv.duty, lv.lastTask, lv.shift, lv.askAt, lv.asleep = 0, os.clock(), 0, nil, false
 	lv.task = newTask(player, job.id, nil)
@@ -462,6 +505,7 @@ handlers.quit = function(player)
 		return { ok = false }
 	end
 	s.cur = nil
+	setOfficer(player, s)
 	local lv = L(player)
 	lv.task, lv.duty, lv.onDuty, lv.shift, lv.askAt, lv.asleep = nil, 0, false, 0, nil, false
 	dropJobCar(player)
@@ -484,6 +528,9 @@ handlers.vehicle = function(player)
 	end
 	if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 		return { ok = false, message = "Not while the police want you" }
+	end
+	if player:GetAttribute("Lockup") then
+		return { ok = false, message = "You're in the lockup" }
 	end
 	lv.vehAt = os.clock()
 	-- (stolen: the skips a car that isn't yours gets: no wear, fuel or parts on your save)
@@ -704,6 +751,7 @@ local function tick(player: Player)
 	local s = saved(player)
 	local job = s and JobRules.byId(J, s.cur)
 	local lv = L(player)
+	setOfficer(player, s)
 	if not (s and job) then
 		lv.onDuty = false
 		player:SetAttribute("OnPost", nil)
