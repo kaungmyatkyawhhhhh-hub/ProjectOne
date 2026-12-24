@@ -998,7 +998,12 @@ function Activities.init()
 		refreshLabels()
 	end)
 	refreshLabels()
-	RunService.Heartbeat:Connect(update)
+	RunService.Heartbeat:Connect(function()
+		update()
+		-- (24 Dec) this screen lies over the windows: the arrow and the time step aside while one is open
+		-- (another player's race question stays: it runs out)
+		gui.Enabled = askFrame ~= nil or not (UI.modalOpen or Pack.isUp())
+	end)
 end
 
 -- (27 Nov) the dispatch rings' DELIVERY JOBS signs show only while your job is Delivery

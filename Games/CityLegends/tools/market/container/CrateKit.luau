@@ -4,10 +4,10 @@
 	its `box` table says how big each piece is and where it stands.
 	Roblox's import turns every mesh half round its own middle (the back wall of `Inside` came to the front and closed the
 	box): the pieces stay like that here, client/CrateOpening turns them back when it builds the stage.
-	Run it in the command bar or with execute_luau. It makes ReplicatedStorage.CrateKit (9 MeshParts, 2,609
+	Run it in the command bar or with execute_luau. It makes ReplicatedStorage.CrateKit (9 MeshParts, 2,853
 	triangles) and prints a line for each piece; "OK 9 of 9" = done. Running it again replaces the folder.
 ]]
-local ID = 114957758118351 -- the Model (uploaded 24 Dec 2026)
+local ID = 130283382522250 -- the Model (v2, 24 Dec 2026: the doors' inner side has bends and a seal)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local art = game:GetService("StarterPlayer"):FindFirstChild("CrateArt", true)

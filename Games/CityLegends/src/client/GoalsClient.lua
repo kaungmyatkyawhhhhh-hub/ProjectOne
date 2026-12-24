@@ -434,7 +434,7 @@ function GoalsClient.init()
 			task.wait(0.4)
 			local t = tracker
 			local hudGui = player.PlayerGui:FindFirstChild("ActivitiesHUD")
-			local card = hudGui and hudGui:FindFirstChild("RunCard")
+			local card = hudGui and hudGui:FindFirstChild("RunCard", true)
 			if t then
 				-- (24 Dec) in the car on a phone too: it is only words now, right under the map
 				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff
