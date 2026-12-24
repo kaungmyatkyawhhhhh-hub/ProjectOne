@@ -44,7 +44,7 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # picture ({material: {rgb, tol, no = boxes that are not paint, add = boxes that are (of 1024)}}), hide = parts to leave out, front = '+y' ...
 # where the nose points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length),
 # uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
-# in the 1400 x 800 photo), topaint = the same, but the pieces become body paint, straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out
+# in the 1400 x 800 photo), topaint = the same, but the pieces become body paint, straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out (+ dx, dy: with the picture that far away)
 CARS = {
     'astin_dbx': dict(inpaint=[[1086, 364, 1138, 382]]),
     'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470]]),
@@ -58,10 +58,10 @@ CARS = {
     'bentz_sl65bs': dict(cut=[('.', 1080, 410, 1148, 480)], inpaint=[[711, 504, 719, 523]]),
     'bentz_sls': dict(paint='BlackSeries_Base', cut=[('.', 1106, 452, 1170, 528)], inpaint=[[1108, 419, 1138, 439]]),
     'bnw_330i_g20': dict(inpaint=[[1097, 381, 1131, 403]]),
-    'bnw_m3_e92': dict(inpaint=[[662, 401, 678, 411]]),
-    'bnw_m4_f82': dict(inpaint=[[1183, 443, 1199, 453]]),
-    'bnw_m5_e60': dict(inpaint=[[1181, 443, 1194, 455]]),
-    'bnw_m5_f90': dict(inpaint=[[1181, 430, 1197, 441]]),
+    'bnw_m3_e92': dict(inpaint=[[1084, 396, 1116, 417], [662, 401, 678, 411]]),
+    'bnw_m4_f82': dict(inpaint=[[1110, 411, 1143, 433], [1183, 443, 1199, 453]]),
+    'bnw_m5_e60': dict(inpaint=[[1103, 395, 1131, 414], [1181, 443, 1194, 455]]),
+    'bnw_m5_f90': dict(inpaint=[[1094, 397, 1122, 413], [1181, 430, 1197, 441]]),
     'bugotti_chiron_supersport': dict(inpaint=[[724, 511, 738, 527], [350, 460, 360, 474]]),
     'bugotti_veyron_sport': dict(inpaint=[[1106, 465, 1136, 488]]),
     'bugotti_veyron_top': dict(inpaint=[[1106, 463, 1136, 486], [717, 504, 726, 515]]),
@@ -70,18 +70,23 @@ CARS = {
     'bugotti_veyron': dict(paint='(?!)', pix={r'^body($|\.)': dict(rgb=(62, 0, 0), dark=0.5)}),
     'dearb_focus_rs': dict(paint='(?!)', pix={'ChangeB_Decals_Paint1|ChangeB_Paint1': dict(rgb=(0, 98, 209))},
                           inpaint=[[1114, 371, 1146, 387], [1208, 439, 1225, 455]]),
-    'ferrara_california': dict(inpaint=[[1111, 427, 1160, 458], [1117, 474, 1158, 511], [615, 446, 626, 459]]),
-    'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
+    'ferrara_california': dict(inpaint=[[1111, 427, 1160, 458], [1117, 472, 1158, 511, -45, 4], [615, 446, 626, 459]]),
+    'ferrara_458spider': dict(paint=r'^Fphong1SG1', inpaint=[[1094, 434, 1116, 449]]),
     'ferrara_599': dict(paint='Fphong4SG1', inpaint=[[614, 440, 627, 453]]),
     # (its flat side glass turned into a white sheet under the top light)
     'lambrini_countach': dict(mat={'Glass': {'Specular': 0.0, 'Transmission': 0.0}}, inpaint=[[1099, 462, 1123, 478], [840, 475, 854, 484]]),
-    'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[385, 483, 407, 496]]),
-    'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
-    'lambrini_lp640': dict(paint=r'^material($|\.)|E7_D1_E3_C2'),
+    'lambrini_huracan': dict(inpaint=[[1098, 462, 1128, 481]]),
+    'lambrini_lp670': dict(inpaint=[[1068, 440, 1094, 471]]),
+    'lambrini_revuelto': dict(inpaint=[[1114, 484, 1130, 502]]),
+    'ferrara_458speciale': dict(inpaint=[[1116, 466, 1142, 484]]),
+    'lambrini_urusp': dict(inpaint=[[1120, 390, 1142, 413]]),
+    'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[1088, 441, 1120, 461], [385, 483, 407, 496]]),
+    'lambrini_lp570': dict(paint='SLMI_1288050001_002', inpaint=[[1086, 438, 1114, 457]]),
+    'lambrini_lp640': dict(paint=r'^material($|\.)|E7_D1_E3_C2', inpaint=[[1078, 442, 1106, 467]]),
     'lambrini_lp700': dict(inpaint=[[1100, 466, 1138, 494]]),
-    'lambrini_lp750': dict(inpaint=[[396, 472, 452, 516]]),
+    'lambrini_lp750': dict(inpaint=[[1106, 476, 1136, 500], [396, 472, 452, 516]]),
     'lambrini_performante': dict(inpaint=[[1093, 457, 1128, 483]]),
-    'lambrini_sto': dict(inpaint=[[518, 404, 600, 448]]),
+    'lambrini_sto': dict(inpaint=[[1095, 468, 1140, 495], [518, 404, 600, 448]]),
     'lambrini_svj': dict(inpaint=[[1096, 482, 1124, 505], [412, 503, 446, 518]]),
     'lambrini_svj63': dict(paint='MAIN_PINT', inpaint=[[1095, 486, 1122, 509]]),
     'lexis_lfa': dict(inpaint=[[1106, 438, 1147, 472]]),
@@ -93,10 +98,10 @@ CARS = {
                        uvcut=[('gc8_grid', 0, 0, 1024, 354), ('gc8_grid', 690, 300, 1024, 578)]),
     # the side strip with the model's name, and a carbon hood whose weave came out as grey stripes
     'porsha_gt3': dict(topaint=[('Black_Gloss', 380, 440, 650, 540)], mat={'Carbon1': {'Normal': None, 'Base Color': (0.02, 0.02, 0.022), 'Metallic': 0.0, 'Roughness': 0.32, 'Clearcoat': 1.0, 'Clearcoat Roughness': 0.03}},
-                       inpaint=[[706, 492, 718, 515], [352, 450, 359, 466]]),
+                       inpaint=[[706, 492, 718, 515], [352, 450, 359, 466], [1055, 408, 1082, 426]]),
     'ronin_cp9a': dict(inpaint=[[737, 507, 747, 525], [353, 459, 361, 475]]),
     'ronin_ct9a': dict(cut=[('.', 1100, 430, 1132, 466)]),
-    'ronin_cz4a': dict(cut=[('chrome', 1120, 414, 1158, 456)], inpaint=[[647, 393, 668, 406], [1123, 415, 1155, 454]]),
+    'ronin_cz4a': dict(cut=[('chrome', 1120, 414, 1158, 456)], inpaint=[[647, 393, 668, 406], [1126, 421, 1154, 451]]),
     'pleiad_zc6': dict(inpaint=[[1113, 411, 1157, 437]]),
     # the two stripes and the wing's white top go with the paint, as in the game
     'ronin_cp9a_champ': dict(paint='(?!)', pix={'champ_ext': dict(rgb=(200, 36, 36), no=[(845, 990, 945, 1024), (688, 207, 805, 252)],
@@ -501,6 +506,36 @@ def in_blender(jobs, quick, colour):
 
 
 # ---------------------------------------------------------------- the layers
+def fill(a, box):
+    """a box of the photo painted out: a smooth skin from its edge inwards (no seam, no star shape), or with two more numbers a copy
+    of the picture that far away (a grille)"""
+    import cv2
+    import numpy as np
+    from scipy.sparse import lil_matrix
+    from scipy.sparse.linalg import splu
+    x0, y0, x1, y1 = box[:4]
+    if len(box) == 6:
+        q = a[y0 + box[5]:y1 + box[5], x0 + box[4]:x1 + box[4]].copy()
+        e = np.zeros((y1 - y0 + 2, x1 - x0 + 2), np.float32); e[1:-1, 1:-1] = 1
+        e = np.clip(cv2.distanceTransform((e > 0).astype(np.uint8), cv2.DIST_L2, 3)[1:-1, 1:-1] / 3, 0, 1)
+        e = e[..., None] if a.ndim == 3 else e
+        a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - e) + q * e
+        return
+    h, w = y1 - y0, x1 - x0
+    n = h * w
+    K = lil_matrix((n, n)); at = lambda y, x: y * w + x
+    v = a.reshape(*a.shape[:2], -1); r = np.zeros((n, v.shape[2]))
+    for y in range(h):
+        for x in range(w):
+            j = at(y, x); K[j, j] = 4
+            for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                if 0 <= y + dy < h and 0 <= x + dx < w:
+                    K[j, at(y + dy, x + dx)] = -1
+                else:
+                    r[j] += v[y0 + y + dy, x0 + x + dx]
+    v[y0:y1, x0:x1] = splu(K.tocsc()).solve(r).reshape(h, w, -1)
+
+
 def layers(i):
     import cv2
     import numpy as np
@@ -513,11 +548,8 @@ def layers(i):
     W, B = load('w'), load('b')
     M = np.array(Image.open(RAW + '/%s_m.png' % i).convert('L')).astype(np.float32) / 255
     for b in k.get('inpaint', []):  # a mark in the photo (x0, y0, x1, y1): painted out in both photos and in the mask
-        x0, y0, x1, y1 = b
-        m = np.zeros(M.shape, np.uint8); m[y0:y1, x0:x1] = 255
-        for a in (W, B):
-            a[..., :3] = cv2.inpaint((a[..., :3] * 255).round().astype(np.uint8), m, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
-        M[:] = cv2.inpaint((M * 255).astype(np.uint8), m, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        for a in (W, B, M):
+            fill(a, b)
     A = np.minimum(W[..., 3], B[..., 3])
     H, L = A.shape
     # the car's edge and the shadow round it (as finish_car.py)
@@ -530,12 +562,14 @@ def layers(i):
         if j != big and st[j, 4] < 60:
             car[lab == j] = 0
     ys, xs = np.nonzero(car)
-    x0, x1, y0, y1 = max(0, xs.min() - 3), min(L, xs.max() + 4), max(0, ys.min() - 3), min(H, ys.max() + 18)
+    tyre = np.nonzero(((A > 0.9) & (lum > 0.008)).sum(1) > 12)[0].max()  # the lowest row that is still car: under it only shadow, which fades away
+    x0, x1, y0, y1 = max(0, xs.min() - 3), min(L, xs.max() + 4), max(0, ys.min() - 3), min(H, tyre + 28)
     shadow = (lum <= 0.024) & (A < 0.98)
     X = (np.arange(L) - x0) / (x1 - x0)
     side = np.clip(np.minimum(X, 1 - X) / 0.12, 0, 1)
-    Y = np.clip((y1 - np.arange(H)) / 20.0, 0, 1)
-    fade = np.where(shadow, side[None, :] * Y[:, None], 1.0).astype(np.float32)
+    Y = np.clip((y1 - 1 - np.arange(H)) / 25.0, 0, 1)
+    Y = Y * Y * (3 - 2 * Y)
+    fade = (np.where(shadow, side[None, :], 1.0) * Y[:, None]).astype(np.float32)
     A = A * fade
     # premultiplied: everything after this is a straight sum, so it holds for any colour
     w, b = W[..., :3] * A[..., None], B[..., :3] * A[..., None]

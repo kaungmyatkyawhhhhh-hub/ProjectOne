@@ -132,7 +132,7 @@ function PlateClient.open()
 	local gap, tabH = q(8), q(46)
 	local barH = win.bar.Size.Y.Offset
 	local right = math.floor(barH * 1.24)
-	local cash = line(win.frame, "", q(17), 0, 0, math.min(win.frame.Size.X.Offset - win.free - right, q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
+	local cash = line(win.frame, "", q(17), 0, 0, math.clamp(win.frame.Size.X.Offset - win.free - right, q(122), q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
 	local page = new("Frame", { Name = "Tab", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, tabH + gap), Size = UDim2.fromOffset(W, win.h - tabH - gap), ZIndex = 2, Parent = win.page })
 	local H = win.h - tabH - gap
 

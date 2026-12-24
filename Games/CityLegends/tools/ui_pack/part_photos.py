@@ -1282,7 +1282,7 @@ def p_head():
     for x in cx:
         for sx in (1, -1):
             for sy, r in ((1, 0.104), (-1, 0.090)):
-                v = [lathe([(0, 0.012), (r * 0.55, 0.014), (r * 0.92, 0.012), (r, 0.0), (r, -0.02), (r * 0.7, -0.04)], 'ti_heat' if sy < 0 else 'polish', 64, heat=(lambda q, z: 0.42 + 0.40 * q / 0.1) if sy < 0 else None),
+                v = [lathe([(0, 0.012), (r * 0.55, 0.014), (r * 0.92, 0.012), (r, 0.0), (r, -0.02), (r * 0.7, -0.04)], 'ti_heat' if sy < 0 else 'polish', 64, heat=(lambda q, z: 0.14 + 0.14 * q / 0.1) if sy < 0 else None),
                      lathe([(r * 1.02, -0.02), (r * 1.10, 0.004), (r * 1.16, 0.002), (r * 1.20, -0.03)], 'inside', 64)]
                 put(v, T(x + sx * 0.108, sy * 0.106, -0.052) @ R('X', -sy * 11))
         put([cyl(0.036, 0.02, 'steel', seg=32, ch=0.004), cyl(0.013, 0.05, 'white_pl', seg=20)], T(x, 0, -0.088))
@@ -1303,7 +1303,7 @@ def p_head():
     for y in (-0.42, 0, 0.42):
         for z in (-0.10, -0.42):
             put([cyl(0.055, 0.04, 'cast_bright', ch=0.008, seg=32), cyl(0.026, 0.042, 'hole', seg=24)], T(-X / 2, y, z) @ R('Y', -90))
-    return dict(az=-36, el=52)
+    return dict(az=-36, el=52, exp=-0.4)
 
 
 def p_block():

@@ -1,6 +1,234 @@
 {
+ "astin_dbx": [
+  512,
+  244
+ ],
+ "audy_r8": [
+  512,
+  212
+ ],
+ "audy_r8_4s": [
+  512,
+  208
+ ],
+ "audy_r8_lw": [
+  512,
+  211
+ ],
+ "bentlee_bentayga": [
+  512,
+  245
+ ],
+ "bentlee_contgt": [
+  512,
+  220
+ ],
+ "bentz_gls": [
+  512,
+  247
+ ],
+ "bentz_s680": [
+  512,
+  218
+ ],
+ "bentz_sl65bs": [
+  512,
+  209
+ ],
+ "bentz_sls": [
+  512,
+  204
+ ],
+ "bnw_330i_g20": [
+  512,
+  224
+ ],
+ "bnw_m3_e92": [
+  512,
+  230
+ ],
+ "bnw_m4_f82": [
+  512,
+  224
+ ],
+ "bnw_m5_e60": [
+  512,
+  225
+ ],
+ "bnw_m5_f90": [
+  512,
+  223
+ ],
+ "bugotti_chiron": [
+  512,
+  193
+ ],
+ "bugotti_chiron_pursport": [
+  512,
+  196
+ ],
+ "bugotti_chiron_supersport": [
+  512,
+  193
+ ],
+ "bugotti_veyron": [
+  512,
+  199
+ ],
+ "bugotti_veyron_sport": [
+  512,
+  191
+ ],
+ "bugotti_veyron_top": [
+  512,
+  195
+ ],
+ "dearb_focus_rs": [
+  512,
+  239
+ ],
+ "ferrara_458speciale": [
+  512,
+  189
+ ],
+ "ferrara_458spider": [
+  512,
+  196
+ ],
+ "ferrara_599": [
+  512,
+  215
+ ],
+ "ferrara_california": [
+  512,
+  206
+ ],
+ "lambrini_countach": [
+  512,
+  188
+ ],
+ "lambrini_huracan": [
+  512,
+  190
+ ],
+ "lambrini_lp560": [
+  512,
+  191
+ ],
+ "lambrini_lp570": [
+  512,
+  195
+ ],
+ "lambrini_lp640": [
+  512,
+  174
+ ],
+ "lambrini_lp670": [
+  512,
+  183
+ ],
+ "lambrini_lp700": [
+  512,
+  182
+ ],
+ "lambrini_lp750": [
+  512,
+  178
+ ],
+ "lambrini_performante": [
+  512,
+  188
+ ],
+ "lambrini_revuelto": [
+  512,
+  186
+ ],
+ "lambrini_sterrato": [
+  512,
+  242
+ ],
+ "lambrini_sto": [
+  512,
+  189
+ ],
+ "lambrini_svj": [
+  512,
+  178
+ ],
+ "lambrini_svj63": [
+  512,
+  180
+ ],
+ "lambrini_urusp": [
+  512,
+  235
+ ],
+ "lexis_lfa": [
+  512,
+  204
+ ],
+ "lexis_lfa_circuit": [
+  512,
+  202
+ ],
+ "mclaran_12c": [
+  512,
+  200
+ ],
+ "nisun_350z": [
+  512,
+  229
+ ],
+ "nisun_gtr": [
+  512,
+  218
+ ],
+ "nisun_r34": [
+  512,
+  209
+ ],
+ "pleiad_gc8": [
+  512,
+  222
+ ],
+ "pleiad_gdb": [
+  512,
+  233
+ ],
+ "pleiad_zc6": [
+  512,
+  223
+ ],
+ "porsha_gt3": [
+  512,
+  215
+ ],
+ "ronin_cp9a": [
+  512,
+  229
+ ],
+ "ronin_cp9a_champ": [
+  512,
+  232
+ ],
+ "ronin_ct9a": [
+  512,
+  235
+ ],
+ "ronin_cz4a": [
+  512,
+  235
+ ],
  "toyoka_ae86": [
   512,
   216
+ ],
+ "toyoka_chaser": [
+  512,
+  212
+ ],
+ "toyoka_supra_mk4": [
+  512,
+  215
  ]
 }

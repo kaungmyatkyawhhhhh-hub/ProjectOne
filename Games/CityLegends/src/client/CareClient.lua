@@ -125,7 +125,7 @@ local function window(titleText: string, icon: string, cash: number, w: number?,
 	end, if w and h then { w = q(w), h = q(h) } else nil, { Accent = "grey", Icon = icon })
 	local barH = win.bar.Size.Y.Offset
 	local right = math.floor(barH * 1.24)
-	win.cash = line(win.frame, money(cash), q(18), 0, 0, math.min(win.frame.Size.X.Offset - win.free - right, q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
+	win.cash = line(win.frame, money(cash), q(18), 0, 0, math.clamp(win.frame.Size.X.Offset - win.free - right, q(122), q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
 	local keys: RBXScriptConnection
 	keys = game:GetService("UserInputService").InputBegan:Connect(function(input)
 		if sg ~= gui then
@@ -204,7 +204,7 @@ local function showService(win: any, st: any)
 			{ "engine", "block", "Engine", "ENGINE REPAIR", st.e / 100 },
 			{ "tyres", "tyre", "Tyres", "NEW TYRES", st.t / 100 },
 			{ "brakes", "brake", "Brakes", "BRAKES", st.b / 100 },
-			{ "body", "bonnet", "Body", "BODY REPAIR", st.h / 100, if st.marks > 0 then Strings.get("care.marks", st.marks) else nil },
+			{ "body", "bonnet", "Body", "BODY REPAIR", st.h / 100, if st.marks == 1 then Strings.get("care.mark1") elseif st.marks > 0 then Strings.get("care.marks", st.marks) else nil },
 		} :: { any }
 	do
 		local id, art, name, job = part[1], part[2], part[3], part[4]
