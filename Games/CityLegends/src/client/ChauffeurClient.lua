@@ -30,6 +30,7 @@ local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Traffic = require(script.Parent:WaitForChild("Traffic"))
@@ -135,8 +136,9 @@ end
 -- The phone
 ---------------------------------------------------------------------
 local gui: ScreenGui
-local phone: Frame
+local phone: Frame -- (24 Dec) the menu's window, made when it opens
 local screen: Frame
+local screenH = 0 -- how high its page is (the page's own px)
 local rideCard: Frame
 local rideTitle: TextLabel
 local rideSub: TextLabel
@@ -168,7 +170,7 @@ local function new(className: string, props: { [string]: any }?, children: { Ins
 end
 
 local function corner(r: number): UICorner
-	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+	return new("UICorner", { CornerRadius = UDim.new(0, math.min(r, 2)) })
 end
 
 local function stroke(color: Color3, thickness: number, transparency: number?): UIStroke
@@ -205,12 +207,6 @@ local function pill(caption: string, color: Color3, props: { [string]: any }): T
 	end
 	local b: TextButton = new("TextButton", base, { corner(22) })
 	b.Activated:Connect(Audio.click)
-	b.MouseEnter:Connect(function()
-		TweenService:Create(b, TweenInfo.new(0.12), { BackgroundTransparency = 0.12 }):Play()
-	end)
-	b.MouseLeave:Connect(function()
-		TweenService:Create(b, TweenInfo.new(0.12), { BackgroundTransparency = 0 }):Play()
-	end)
 	return b
 end
 
@@ -252,11 +248,12 @@ local function header(title: string, sub: string?, back: (() -> ())?)
 	end
 end
 
-local function scroller(order: number, height: number): ScrollingFrame
+-- the list takes what the header leaves of the page
+local function scroller(order: number, head: number): ScrollingFrame
 	local sf: ScrollingFrame = new("ScrollingFrame", {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, height),
+		Size = UDim2.new(1, 0, 0, screenH - head - 10),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 3,
@@ -322,8 +319,8 @@ end
 local function showFleet()
 	view = "fleet"
 	clearScreen()
-	header("LEGENDS CHAUFFEUR", "Your private driver, anywhere in the city")
-	local list = scroller(1, 400)
+	header("Your private driver, anywhere in the city")
+	local list = scroller(1, 40)
 	for k, id in CH.Order do
 		local spec = Cars.ById[id]
 		local price = CH.Fleet[id]
@@ -351,8 +348,8 @@ local function showContract()
 		view = "fleet"
 		refresh()
 	end)
-	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, 210), LayoutOrder = 1, Parent = screen }, { corner(16), stroke(GOLD_DARK, 1, 0.3) })
-	text({ Text = "★", TextSize = 40, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 8), Parent = card })
+	local cardH = screenH - 58 - 44 - 26
+	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, cardH), LayoutOrder = 1, Parent = screen }, { corner(2), stroke(Theme.Stroke, 1, 0.3) })
 	text({
 		Text = "A driver in a black suit and this car, whenever you call. Pay once, ride free for good.",
 		TextSize = 13,
@@ -361,11 +358,11 @@ local function showContract()
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextTruncate = Enum.TextTruncate.None,
-		Position = UDim2.fromOffset(16, 66),
-		Size = UDim2.new(1, -32, 0, 60),
+		Position = UDim2.fromOffset(16, 12),
+		Size = UDim2.new(1, -32, 0, 50),
 		Parent = card,
 	})
-	text({ Text = UI.formatCash(price), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 140), Size = UDim2.new(1, 0, 0, 40), Parent = card })
+	text({ Text = UI.formatCash(price), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -14), Size = UDim2.new(1, 0, 0, 40), Parent = card })
 	local sign = pill("SIGN CONTRACT", GOLD, { LayoutOrder = 2, Parent = screen })
 	sign.Activated:Connect(function()
 		sign.Text = "..."
@@ -393,7 +390,7 @@ local function showPlaces()
 		view = "fleet"
 		refresh()
 	end)
-	local list = scroller(1, 400)
+	local list = scroller(1, 58)
 	local here = myPosition()
 	local sorted = table.clone(places)
 	if here then
@@ -413,8 +410,7 @@ end
 local function showStatus()
 	clearScreen()
 	header("YOUR CHAUFFEUR", if ride then Cars.get(ride.carId).Name else nil)
-	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, 170), LayoutOrder = 1, Parent = screen }, { corner(16), stroke(GOLD_DARK, 1, 0.3) })
-	text({ Text = "★", TextSize = 36, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromOffset(0, 10), Parent = card })
+	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, screenH - 58 - 44 - 26), LayoutOrder = 1, Parent = screen }, { corner(2), stroke(Theme.Stroke, 1, 0.3) })
 	text({
 		Name = "Status",
 		Text = statusText,
@@ -422,8 +418,8 @@ local function showStatus()
 		TextWrapped = true,
 		TextTruncate = Enum.TextTruncate.None,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromOffset(16, 64),
-		Size = UDim2.new(1, -32, 0, 90),
+		Position = UDim2.fromOffset(16, 0),
+		Size = UDim2.new(1, -32, 1, 0),
 		Parent = card,
 	})
 	local cancel = pill("CANCEL", Color3.fromRGB(60, 58, 66), { TextColor3 = Theme.Text, LayoutOrder = 2, Parent = screen })
@@ -486,9 +482,13 @@ function ChauffeurClient.open()
 		return
 	end
 	phoneOpen = true
-	phone.Visible = true
-	phone.Position = UDim2.new(1, -24, 1, 40)
-	TweenService:Create(phone, TweenInfo.new(0.3, Enum.EasingStyle.Quint), { Position = UDim2.new(1, -24, 1, -24) }):Play()
+	local w, h = 440, if UI.isTouch then 286 else 380
+	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close)
+	phone = win.back
+	screenH = h - 14
+	screen = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, screenH), Parent = win.card }, {
+		new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }),
+	})
 	refresh()
 	task.spawn(function()
 		syncState()
@@ -501,10 +501,10 @@ function ChauffeurClient.close()
 		return
 	end
 	phoneOpen = false
-	phone.Visible = false
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(phone) then
 		GuiService.SelectedObject = nil
 	end
+	phone:Destroy()
 end
 
 function ChauffeurClient.toggle()
@@ -516,62 +516,14 @@ function ChauffeurClient.toggle()
 end
 
 local function buildGui()
-	gui = new("ScreenGui", { Name = "ChauffeurUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 12, Parent = player:WaitForChild("PlayerGui") })
+	gui = new("ScreenGui", { Name = "ChauffeurUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 12, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 	local touch = UI.isTouch
-	local w, h = if touch then 270 else 300, if touch then 500 else 580
-	phone = new("Frame", {
-		Name = "Phone",
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -24, 1, -24),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = INK,
-		Visible = false,
-		Parent = gui,
-	}, { corner(38), stroke(Color3.fromRGB(70, 66, 60), 3, 0) })
-	new("UISizeConstraint", { MaxSize = Vector2.new(w, h), Parent = phone })
-	-- the glass: a soft gold glow at the top
-	local glass = new("Frame", { BackgroundColor3 = Color3.fromRGB(16, 15, 19), Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -16), Parent = phone }, { corner(32) })
-	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(46, 38, 24), Color3.fromRGB(14, 14, 18)), Rotation = 90, Parent = glass })
-	-- status bar: the time, the notch, signal
-	local bar = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34), Parent = glass })
-	local clock = text({ Text = os.date("%H:%M") :: string, TextSize = 13, Font = Enum.Font.GothamBold, Position = UDim2.fromOffset(24, 8), Size = UDim2.fromOffset(60, 18), Parent = bar })
-	new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(84, 22), Parent = bar }, { corner(11) })
-	text({ Text = "•••  5G", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 9), Size = UDim2.fromOffset(70, 16), Parent = bar })
-	task.spawn(function()
-		while gui.Parent do
-			clock.Text = os.date("%H:%M") :: string
-			task.wait(10)
-		end
-	end)
-	local close: TextButton = new("TextButton", {
-		AutoButtonColor = false,
-		Text = "×",
-		Font = Enum.Font.GothamBlack,
-		TextSize = 13,
-		TextColor3 = Theme.SubText,
-		BackgroundColor3 = Color3.fromRGB(32, 30, 36),
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 0, 38),
-		Size = UDim2.fromOffset(28, 28),
-		ZIndex = 3,
-		Parent = glass,
-	}, { corner(14) })
-	close.Activated:Connect(function()
-		Audio.click()
-		ChauffeurClient.close()
-	end)
-	screen = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 1, -64), Parent = glass }, {
-		new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }),
-	})
-	-- home bar
-	new("Frame", { BackgroundColor3 = Color3.fromRGB(120, 116, 110), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(96, 4), Parent = glass }, { corner(2) })
-
 	-- the ride card (top centre while riding)
 	rideCard = new("Frame", {
 		Name = "RideCard",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, if touch then 12 else 22),
-		Size = UDim2.fromOffset(if touch then 340 else 440, 112),
+		Size = UDim2.fromOffset(if touch then 340 else 440, if touch then 126 else 118),
 		BackgroundColor3 = INK,
 		BackgroundTransparency = 0.12,
 		Visible = false,
@@ -582,7 +534,7 @@ local function buildGui()
 	rideSub = text({ Text = "", TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = Theme.SubText, Position = UDim2.fromOffset(18, 50), Size = UDim2.new(1, -36, 0, 16), Parent = rideCard })
 	local track = new("Frame", { BackgroundColor3 = Color3.fromRGB(40, 38, 44), Position = UDim2.fromOffset(18, 70), Size = UDim2.new(1, -36, 0, 3), Parent = rideCard }, { corner(2) })
 	rideBar = new("Frame", { BackgroundColor3 = GOLD, Size = UDim2.fromScale(0, 1), Parent = track }, { corner(2) })
-	local buttons = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 80), Size = UDim2.new(1, -36, 0, 24), Parent = rideCard }, {
+	local buttons = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 80), Size = UDim2.new(1, -36, 0, if touch then 36 else 30), Parent = rideCard }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right }),
 	})
 	local function small(caption: string, color: Color3, fg: Color3, order: number): TextButton
@@ -593,7 +545,7 @@ local function buildGui()
 			TextSize = 11,
 			TextColor3 = fg,
 			BackgroundColor3 = color,
-			Size = UDim2.fromOffset(if touch then 96 else 110, 24),
+			Size = UDim2.fromOffset(if touch then 96 else 110, if touch then 36 else 30),
 			LayoutOrder = order,
 			Parent = buttons,
 		}, { corner(12) })

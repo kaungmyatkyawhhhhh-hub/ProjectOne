@@ -18,6 +18,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 
 local player = Players.LocalPlayer
@@ -299,49 +300,14 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	gui.DisplayOrder = 30
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	pickerGui = gui
-	local panel = Instance.new("Frame")
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(360, 420)
-	panel.BackgroundColor3 = Theme.Panel
-	panel.BackgroundTransparency = 0.05
-	panel.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 14)
-	corner.Parent = panel
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Theme.Stroke
-	stroke.Thickness = 1.5
-	stroke.Parent = panel
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Position = UDim2.fromOffset(18, 12)
-	title.Size = UDim2.new(1, -70, 0, 30)
-	title.Font = Enum.Font.GothamBlack
-	title.Text = "CAR ON SHOW"
-	title.TextSize = 20
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextColor3 = Theme.Text
-	title.Parent = panel
-	local close = Instance.new("TextButton")
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -12, 0, 12)
-	close.Size = UDim2.fromOffset(30, 30)
-	close.BackgroundColor3 = Theme.PanelLight
-	close.Font = Enum.Font.GothamBlack
-	close.Text = "X"
-	close.TextSize = 16
-	close.TextColor3 = Theme.Text
-	close.Parent = panel
-	local cc = Instance.new("UICorner")
-	cc.CornerRadius = UDim.new(0, 8)
-	cc.Parent = close
-	close.Activated:Connect(function()
+	-- (24 Dec) the menu's window (it was 420 px tall: taller than a phone's screen)
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local panel = Pack.sheet(gui, "CAR ON SHOW", "", 440, if UI.isTouch then 290 else 400, 24, function()
 		gui:Destroy()
-	end)
+	end).card
 	local list = Instance.new("ScrollingFrame")
-	list.Position = UDim2.fromOffset(14, 52)
-	list.Size = UDim2.new(1, -28, 1, -66)
+	list.Position = UDim2.fromOffset(16, 8)
+	list.Size = UDim2.new(1, -32, 1, -16)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 4
@@ -356,7 +322,7 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 		local spec = if type(id) == "string" then Cars.ById[id] else nil
 		if spec then
 			local b = Instance.new("TextButton")
-			b.Size = UDim2.new(1, -6, 0, 40)
+			b.Size = UDim2.new(1, -10, 0, 44)
 			b.BackgroundColor3 = if id == current then Theme.Accent else Theme.PanelLight
 			b.Font = Enum.Font.GothamBold
 			b.Text = spec.Name

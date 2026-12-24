@@ -803,6 +803,7 @@ local T: { [string]: { any } } = {
 	["home.letIn"] = { "LET IN", "ဝင်ခွင့်ပေးမည်" },
 	["home.welcome"] = { "Welcome home", "အိမ်ပြန်ရောက်ပြီ" },
 	["home.bought"] = { "HOUSE BOUGHT", "အိမ် ဝယ်ပြီး" },
+	["home.garage"] = { "GARAGE", "ကားဂိုဒေါင်" },
 	["home.garageTitle"] = { "GARAGE  ·  %s", "ကားဂိုဒေါင်  ·  %s" },
 	["home.ownerOnly"] = { "Only the owner can set up this garage", "ပိုင်ရှင်သာ ဒီကားဂိုဒေါင်ကို ပြင်ဆင်နိုင်သည်" },
 	["home.pickBay"] = { "Pick a bay, then the car that stands in it", "နေရာ ရွေးပြီး အဲဒီမှာ ထားမည့်ကား ရွေးပါ" },

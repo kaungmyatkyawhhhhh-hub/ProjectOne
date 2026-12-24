@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 
 local HouseClient = {}
@@ -113,7 +114,7 @@ end
 
 local function corner(parent: Instance, r: number)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, r)
+	c.CornerRadius = UDim.new(0, math.min(r, 2))
 	c.Parent = parent
 end
 
@@ -170,37 +171,8 @@ local function openPanel(plotId: string)
 	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui = screen
 
-	local panel = Instance.new("Frame")
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(0.92, 0, 0.78, 0)
-	panel.BackgroundColor3 = Theme.Panel
-	panel.BackgroundTransparency = 0.04
-	panel.Parent = screen
-	corner(panel, 14)
-	stroke(panel)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(720, 460)
-	limit.Parent = panel
-
-	local title = label(panel, "GARAGE  ·  " .. string.upper(tostring(state.name)), 20, Theme.Text, Enum.Font.GothamBlack)
-	title.Position = UDim2.new(0, 20, 0, 14)
-	title.Size = UDim2.new(1, -80, 0, 28)
-	local hint = label(panel, "Pick a bay, then the car that stands in it", 13, Theme.SubText)
-	hint.Position = UDim2.new(0, 20, 0, 42)
-	hint.Size = UDim2.new(1, -80, 0, 18)
-
-	local close = Instance.new("TextButton")
-	close.Size = UDim2.fromOffset(36, 36)
-	close.Position = UDim2.new(1, -50, 0, 14)
-	close.BackgroundColor3 = Theme.PanelLight
-	close.Text = "X"
-	close.Font = Enum.Font.GothamBold
-	close.TextSize = 16
-	close.TextColor3 = Theme.Text
-	close.Parent = panel
-	corner(close, 8)
-	close.Activated:Connect(closePanel)
+	-- (24 Dec) the menu's window round the same two lists
+	local panel = Pack.sheet(screen, "GARAGE", "Pick a bay, then the car that stands in it", 800, if UI.isTouch then 390 else 460, 72, closePanel).card
 
 	local function column(x: number, w: number): ScrollingFrame
 		local f = Instance.new("ScrollingFrame")

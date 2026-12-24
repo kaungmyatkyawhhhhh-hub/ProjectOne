@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Flex = require(Shared:WaitForChild("Flex"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 
 local L = Config.Luxe
@@ -68,7 +69,7 @@ local function new(className: string, props: { [string]: any }?, children: { Ins
 	return inst
 end
 local function corner(r: number): UICorner
-	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+	return new("UICorner", { CornerRadius = UDim.new(0, math.min(r, 2)) })
 end
 local function stroke(color: Color3, t: number?, tr: number?): UIStroke
 	return new("UIStroke", { Color = color, Thickness = t or 1, Transparency = tr or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
@@ -141,23 +142,15 @@ local function closePanel()
 	openedAt = nil
 end
 
-local function window(title: string, subtitle: string, accent: Color3): (Frame, Frame, TextLabel)
+local function window(title: string, subtitle: string, _accent: Color3): (Frame, Frame, TextLabel)
 	closePanel()
-	local panel = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.52),
-		Size = UDim2.fromScale(0.92, 0.82),
-		BackgroundColor3 = C.bg,
-		BackgroundTransparency = 0.04,
-		Parent = gui,
-	}, { corner(16), stroke(accent, 1.5, 0.2), new("UISizeConstraint", { MaxSize = Vector2.new(880, 560) }) })
-	label({ Text = title, Font = Enum.Font.Garamond, TextSize = 30, TextColor3 = accent, Position = UDim2.fromOffset(22, 12), Size = UDim2.new(1, -200, 0, 34), Parent = panel })
-	label({ Text = subtitle, Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = C.sub, Position = UDim2.fromOffset(22, 46), Size = UDim2.new(1, -200, 0, 18), Parent = panel })
-	local cashLabel = label({ Text = UI.formatCash(cash()), Font = Enum.Font.RobotoMono, TextSize = 18, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -66, 0, 18), Size = UDim2.fromOffset(200, 24), Parent = panel })
-	local close = button({ Text = "×", BackgroundColor3 = C.cardHi, TextColor3 = C.text, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.fromOffset(36, 32), Parent = panel })
-	close.Activated:Connect(closePanel)
-	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 76), Size = UDim2.new(1, -32, 1, -92), Parent = panel })
-	openPanel = panel
+	-- (24 Dec) the menu's window round the same pages
+	local touch = UI.isTouch
+	local win = Pack.sheet(gui, title, subtitle, if touch then 860 else 880, if touch then 400 else 480, 76, closePanel)
+	local panel = win.card
+	local cashLabel = Pack.text(UI.formatCash(cash()), if touch then 16 else 32, if touch then 3 else 6, { TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if touch then -56 else -108, 0, if touch then 10 else 26), Size = UDim2.fromOffset(if touch then 130 else 260, if touch then 24 else 50), ZIndex = 3, Parent = win.frame })
+	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = panel })
+	openPanel = win.back
 	local character = player.Character
 	local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	openedAt = if hrp then hrp.Position else nil
@@ -464,6 +457,7 @@ function LuxeClient.init()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 14
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	task.spawn(function()
