@@ -6,7 +6,7 @@ created: 2026-12-24
 
 > **WAIT, 24 Dec, about 14:50 PC clock: do not press Publish now.** The owner wants the new menus and the 3D tilt in this update ("get it in the game, i dont want one at a time"). They are going into Studio now, so the open place is no longer v4828. Publish only when a new READY line with a new version number stands here. v4828 stays in the version history as the way back.
 >
-> **Checked 24 Dec, 23:35 PC clock: v4874 is NOT ready.** On a small phone the Christmas Pass runs off the screen, and two cards for new players have dark words on dark. Being fixed. Still wait.
+> **Checked 25 Dec, 00:10 PC clock: v4881 is NOT ready.** The Christmas Pass and the dark cards are fixed. New: the card on the right turns into an empty panel down to the bottom of the screen after one press on its ">". Being fixed. Still wait.
 
 Do the steps from top to bottom. Only you do these; no session touches the website. Prices were read from Roblox on 24 Dec, 03:56 PC clock.
 
