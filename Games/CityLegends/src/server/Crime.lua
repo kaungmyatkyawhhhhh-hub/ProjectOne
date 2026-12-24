@@ -147,7 +147,7 @@ local function buildLockup()
 	for i = 1, 6 do
 		local s = room:FindFirstChild("Spawn" .. i, true) :: BasePart?
 		if s then
-			table.insert(spawns, CFrame.new(s.Position + Vector3.new(0, 3.2, 0)) * s.CFrame.Rotation)
+			table.insert(spawns, CFrame.new(s.Position + Vector3.new(0, 3.2, 0)) * s.CFrame.Rotation * CFrame.new(0, 0, -4)) -- (4 toward the back door: the camera stays off the bars)
 		end
 	end
 	lamp = room:FindFirstChild("Lamp", true) :: BasePart?

@@ -159,6 +159,7 @@ local function blocked(): boolean
 		or UI.isGarageOpen()
 		or (hud ~= nil and hud:FindFirstChild("StartPrompt") ~= nil)
 		or UI.messageShowing()
+		or UI.chaseOn -- (24 Dec) wanted, or in the lockup
 end
 
 local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boolean?)

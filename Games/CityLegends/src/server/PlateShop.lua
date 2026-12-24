@@ -222,7 +222,7 @@ end
 function PlateShop.applyJob(model: Model, job: string)
 	local hire = job == "taxi" or job == "bus"
 	model:SetAttribute("PlateKind", if hire then "taxi" else "private")
-	model:SetAttribute("Plate", if hire then Plates.taxi(rng) else Plates.roll(rng))
+	model:SetAttribute("Plate", if hire then Plates.taxi(rng) elseif job == "police" then "POLICE" else Plates.roll(rng))
 end
 
 ---------------------------------------------------------------------

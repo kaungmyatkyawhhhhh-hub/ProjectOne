@@ -279,8 +279,11 @@ end
 
 local function setBar(model: Model, on: boolean)
 	local b = bars[model]
+	if b and not b.red:IsDescendantOf(model) then
+		b = nil :: any -- (the car got a new body)
+	end
 	if not b then
-		local kit = model:FindFirstChild("LightBar")
+		local kit = model:FindFirstChild("LightBar", true)
 		local red = kit and kit:FindFirstChild("Red", true)
 		local blue = kit and kit:FindFirstChild("Blue", true)
 		if not (red and blue) then
@@ -354,7 +357,7 @@ local function dressPatrol(car: Model)
 			w.Parent = d
 		end
 	end
-	b.Parent = car
+	b.Parent = skin -- (in the skin: CarSkin hides every other part of the car)
 end
 
 -- 5 times a second
@@ -365,7 +368,7 @@ local function stepBars()
 	local cars = workspace:FindFirstChild("PlayerCars")
 	for _, car in if cars then cars:GetChildren() else {} do
 		if car:IsA("Model") and car:GetAttribute("JobCar") == "police" then
-			if not car:FindFirstChild("LightBar") then
+			if not car:FindFirstChild("LightBar", true) then
 				dressPatrol(car)
 			end
 			setBar(car, car:GetAttribute("Siren") == true)
@@ -468,6 +471,16 @@ local function update(dt: number)
 	local level = wanted
 	local stars5 = math.clamp(level, 1, 5)
 	local copNear = player:GetAttribute("CopNear")
+	-- while the streets round you still load (out of the lockup, a jump) the chase waits, and starts with a few seconds' head start
+	local hold = Driving.loadHold == true
+	gui.Enabled = not hold
+	if hold then
+		zoneCooldown = 6
+		if zone then
+			zone = nil
+			showZone(nil)
+		end
+	end
 
 	tick5 += dt
 	if tick5 > 0.2 then
@@ -475,7 +488,7 @@ local function update(dt: number)
 		-- the police cars: only in a chase, none near a police player, gone when it ends
 		if P.Cars ~= false and (level > 0 or #units > 0) then
 			local want = 0
-			if level > 0 and tPos and not copNear then
+			if level > 0 and tPos and not copNear and not hold then
 				want = math.min(math.floor(1 + level * P.UnitsPerStar), if LowEnd.on then 1 else P.MaxUnits)
 			end
 			units = Traffic.setPolice(want, if level > 0 then tPos else nil, tVel, Config.mphToSps(P.ChaseMph[stars5]))
@@ -501,6 +514,7 @@ local function update(dt: number)
 			end
 		end
 		stepBars()
+		UI.setChase(level > 0 or player:GetAttribute("Lockup") ~= nil)
 	end
 
 	if level == 0 then
@@ -509,7 +523,7 @@ local function update(dt: number)
 			zone = nil
 			showZone(nil)
 		end
-	elseif tPos and os.clock() - reportedAt > 3 then
+	elseif tPos and not hold and os.clock() - reportedAt > 3 then
 		-- the police zone: a unit that catches up rings you in; out of it in time or busted
 		zoneCooldown = math.max(0, zoneCooldown - dt)
 		if not zone then

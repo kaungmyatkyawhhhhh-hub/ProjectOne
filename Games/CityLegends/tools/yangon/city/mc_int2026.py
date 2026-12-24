@@ -330,7 +330,7 @@ def void_edge(k, F, hole, spans_w, cx, cy):
 
 
 # escalators by the floor they start on: (side cladding, balustrade)
-ESC_LOOK = {"GF": ("OKM", "GYG"), "1F": ("NVY", "GLC"), "2F": ("LGW", "GLC")}
+ESC_LOOK = {"GF": ("OKM", "GYG"), "1F": ("NVY", "NVY"), "2F": ("LGW", "GLC")}
 
 
 def tongue(T, z, coll_):

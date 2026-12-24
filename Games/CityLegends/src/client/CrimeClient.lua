@@ -35,7 +35,7 @@ local function buildCard(): Frame
 	local c: Frame = kit.new("Frame", {
 		Name = "LockupCard",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 84),
+		Position = UDim2.new(0.5, 0, 0, 12), -- (the level and job bars are hidden: UI.setChase)
 		Size = UDim2.fromOffset(360, 92),
 		BackgroundColor3 = Theme.Panel,
 		BackgroundTransparency = 0.1,
@@ -114,7 +114,7 @@ local zoomBefore: number? = nil
 local function inRoom(on: boolean)
 	if on and not zoomBefore then
 		zoomBefore = player.CameraMaxZoomDistance
-		player.CameraMaxZoomDistance = 9
+		player.CameraMaxZoomDistance = 7
 		DayCycle.override = 22
 	elseif not on and zoomBefore then
 		player.CameraMaxZoomDistance = zoomBefore :: number

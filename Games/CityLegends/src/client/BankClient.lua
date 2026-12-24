@@ -177,7 +177,8 @@ function BankClient.init()
 			UI.popup("HEIST COMPLETE", tonumber(info.amount) or 0, Theme.Money)
 			Audio.cutUp(5, "HEIST")
 		elseif info.kind == "lost" then
-			UI.toast("Busted: the loot is gone", Theme.Danger)
+			-- (24 Dec) after the BUSTED banner (client/Police.lua), not on top of it
+			task.delay(3.6, UI.toast, "Busted: the loot is gone", Theme.Danger)
 		end
 	end)
 end

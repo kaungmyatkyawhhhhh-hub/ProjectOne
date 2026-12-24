@@ -2948,12 +2948,25 @@ task.spawn(function()
 			setCalm(false)
 			local bars = hud and hud:FindFirstChild("TopBars")
 			if bars then
-				(bars :: Frame).Visible = not hudLevelOff
+				(bars :: Frame).Visible = not hudLevelOff and not UI.chaseOn
 			end
 			pillFade(false)
 		end
 	end
 end)
+
+-- (24 Dec) wanted or in the lockup: the level and job bars make room for the stars / the lockup card (client/Police.lua)
+UI.chaseOn = false
+function UI.setChase(on: boolean)
+	if on == UI.chaseOn then
+		return
+	end
+	UI.chaseOn = on
+	local bars = hud and hud:FindFirstChild("TopBars")
+	if bars then
+		(bars :: Frame).Visible = not on and not touchMoving and not hudLevelOff
+	end
+end
 
 function UI.setSpeed(mph: number, frac: number, gear: string, rpm: number, launch: boolean?, manual: boolean?)
 	HudSpeedo.update(mph, gear, rpm, speedKmh, if manual ~= nil then manual else manualBox, launch == true)
@@ -2968,7 +2981,7 @@ function UI.setSpeed(mph: number, frac: number, gear: string, rpm: number, launc
 		touchMoving = moving
 		local bars = hud:FindFirstChild("TopBars")
 		if bars then
-			(bars :: Frame).Visible = not moving and not hudLevelOff
+			(bars :: Frame).Visible = not moving and not hudLevelOff and not UI.chaseOn
 		end
 		pillFade(moving)
 		setCalm(moving)
@@ -3038,7 +3051,7 @@ function UI.setHudPart(part: string, on: boolean)
 		hudLevelOff = not on
 		local bars = hud and hud:FindFirstChild("TopBars")
 		if bars then
-			(bars :: Frame).Visible = on and not touchMoving
+			(bars :: Frame).Visible = on and not touchMoving and not UI.chaseOn
 		end
 	elseif part == "goals" then
 		UI.hudGoalsOff = not on

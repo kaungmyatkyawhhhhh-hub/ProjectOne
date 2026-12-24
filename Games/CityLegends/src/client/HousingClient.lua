@@ -69,6 +69,23 @@ local function invoke(what: string, arg: any?): any
 	return result
 end
 
+-- (24 Dec, phone memory) the ready-made body of a design, sent by the server the first time it is looked at (yields then)
+local function fetchBody(d: any)
+	local name = d.look.body
+	if not name or HouseBuilder.bodyTemplate(name) then
+		return
+	end
+	local r = invoke("body", name)
+	local t0 = os.clock()
+	while r.ok and os.clock() - t0 < 5 do
+		local m = HouseBuilder.bodyTemplate(name)
+		if m and #m:GetDescendants() >= r.n then
+			return
+		end
+		task.wait()
+	end
+end
+
 local function ownedSet(): { [string]: boolean }
 	local set = {}
 	local raw = player:GetAttribute("Houses")
@@ -96,7 +113,9 @@ end
 ---------------------------------------------------------------------
 -- The ghost preview on a lot
 ---------------------------------------------------------------------
+local ghostAsk = 0
 local function clearGhost()
+	ghostAsk += 1
 	if ghost then
 		ghost:Destroy()
 		ghost = nil
@@ -111,10 +130,16 @@ local function clearGhost()
 end
 
 local function showGhost(lot: IsleLayout.Lot, id: string)
+	local d = H.ById[id]
+	ghostAsk += 1
+	local ask = ghostAsk
+	fetchBody(d)
+	if ask ~= ghostAsk then
+		return -- (closed, or another house picked, while the body was on its way)
+	end
 	if ghost then
 		ghost:Destroy()
 	end
-	local d = H.ById[id]
 	local model = HouseBuilder.build(d, lot.frame, lot.width, lot.depth, { ghost = true })
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
@@ -288,15 +313,25 @@ function HousingClient.openCatalog(focus: string?)
 	local previewModel: Model? = nil
 	local radius = 80
 	local spin, dragging, lastX = 0.6, false, 0
+	local previewAsk = 0
 	local function setPreview(d: any)
 		if previewModel then
 			previewModel:Destroy()
+			previewModel = nil
 		end
-		local size = LOT_SIZE[d.tier]
-		local m = HouseBuilder.build(d, CFrame.new(0, 0, 0), size[1], size[2], {})
-		m.Parent = viewport
-		previewModel = m
-		radius = math.max(size[1], size[2]) * 0.95
+		previewAsk += 1
+		local ask = previewAsk
+		task.spawn(function()
+			fetchBody(d)
+			if ask ~= previewAsk or not viewport.Parent then
+				return
+			end
+			local size = LOT_SIZE[d.tier]
+			local m = HouseBuilder.build(d, CFrame.new(0, 0, 0), size[1], size[2], {})
+			m.Parent = viewport
+			previewModel = m
+			radius = math.max(size[1], size[2]) * 0.95
+		end)
 	end
 	if previewConn then
 		previewConn:Disconnect()

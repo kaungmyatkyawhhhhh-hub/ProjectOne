@@ -42,16 +42,26 @@ local HouseBuilder = {}
 -- and door panels marked BodyDoor (HingeSide -1 / 1). A design with look.body uses one in place of
 -- the walls, rooms and roof built here; the lot, garage, drive, fence, gate and mailbox stay ours.
 -- (None in the Lune tests: the house is then built the usual way.)
+-- (24 Dec, phone memory: 29,000 instances every player got on joining) Houses.lua moves the folder to ServerStorage when
+-- the server starts; a client is sent the one body it wants to look at, into its PlayerGui (HousingClient's fetchBody)
 local function bodyTemplate(name: string?): Model?
 	if not name then
 		return nil
 	end
 	local ok, found = pcall(function()
-		local folder = (game :: any):GetService("ReplicatedStorage"):FindFirstChild("HouseBodies")
-		return if folder then folder:FindFirstChild(name) else nil
+		local me = (game :: any):GetService("Players").LocalPlayer
+		for _, at in { game:GetService("ReplicatedStorage"), if me then me:FindFirstChild("PlayerGui") else game:GetService("ServerStorage") } :: { any } do
+			local folder = at:FindFirstChild("HouseBodies")
+			local m = folder and folder:FindFirstChild(name)
+			if m then
+				return m
+			end
+		end
+		return nil
 	end)
 	return if ok and found and found:IsA("Model") then found else nil
 end
+HouseBuilder.bodyTemplate = bodyTemplate
 
 -- see-through and not solid, like the rest of the ghost
 local function ghostify(m: Instance)

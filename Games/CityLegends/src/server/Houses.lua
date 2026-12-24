@@ -41,6 +41,15 @@ local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
 
 local Houses = {}
 
+-- (24 Dec, phone memory) the ready-made house bodies are not sent to every player any more: the server keeps them, and
+-- handlers.body sends a player the one they are looking at
+do
+	local bodies = ReplicatedStorage:FindFirstChild("HouseBodies")
+	if bodies then
+		bodies.Parent = game:GetService("ServerStorage")
+	end
+end
+
 local H = Config.Houses
 local TIER_NAME = { [0] = "LOW", [1] = "MID", [2] = "HIGH" }
 -- the sign's colours per tier (owner, 2026-10-29: teal / deep blue / black and gold)
@@ -1511,6 +1520,25 @@ handlers.buyBay = function(player)
 	publish(player)
 	task.spawn(PlayerData.save, player)
 	return { ok = true }
+end
+
+-- a ready-made body for this player's own preview (PlayerGui goes to that player only). n: how many instances to wait for
+handlers.body = function(player, name)
+	local body = if type(name) == "string" then HouseBuilder.bodyTemplate(name) else nil
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	if not body or not gui then
+		return { ok = false }
+	end
+	local folder = gui:FindFirstChild("HouseBodies")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "HouseBodies"
+		folder.Parent = gui
+	end
+	if not folder:FindFirstChild(name) then
+		body:Clone().Parent = folder
+	end
+	return { ok = true, n = #body:GetDescendants() }
 end
 
 -- Legends Realty: the catalogue's data, buying and selling blueprints
