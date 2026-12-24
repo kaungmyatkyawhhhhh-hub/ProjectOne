@@ -78,6 +78,12 @@ I['beast']=jug('#ff4d5e','#c9203a','#ff9aa4','#2a2f45','#1c2030',P('M46.0 47.0L4
 I['tub']=jar('#35c750','#138536','#9dff8a','#eef3ff','#fff',P('M50 75L37 62C32 52 44 46 50 55C56 46 68 52 63 62Z','#ff4d5e',L)+P('M43 55a3 3 0 1 0 .1 0Z','#ffc0c8'))
 fd='M12 50C10 38 20 30 30 33C32 20 46 18 52 28L90 4L96 14L82 30C90 36 92 44 88 50Z'
 I['meal']=icon([bw,fd],P('M12 50C10 38 20 30 30 33C32 20 46 20 46 34L48 50Z','#39c24a',L)+P('M20 38a5 5 0 1 0 .1 0ZM32 28a6 6 0 1 0 .1 0Z','#7df06a')+P('M72 26L86 10C84 4 92 2 93 8C99 9 97 17 91 15L78 32Z','#fff6e0',L)+P('M42 50C38 32 54 18 70 22C84 26 86 42 78 50Z','#d9782a',L)+P('M50 38C52 30 60 27 66 28','none','stroke="#ffb870" stroke-width="5" stroke-linecap="round"')+P(bw,'#ff5a4a',L)+P('M94 50C92 76 76 92 50 92L64 50Z','#cf2a35')+P('M6 50H94L92 60H8Z','#ff9a80'),[bw],(26,68,7))
+# Beast: a wide open red tub, heaped powder, a scoop (never a bottle: a red bottle was read as alcohol). trash: a lidded can
+bd='M12 48H88L82 90L76 95H24L18 90Z';rm='M7 38H93V52H7Z';pw='M14 40C20 22 36 26 44 18C54 10 66 22 72 24C82 27 84 34 86 40Z'
+sc='M58 20L78 2L88 11L68 32Z'
+I['beast']=icon([bd,rm,pw,sc],P(sc,'#eef3ff',L)+P('M88 11L68 32L63 26L83 6Z','#b9c4e6')+P(pw,'#ffb35c',L)+P('M14 40C20 22 36 26 44 18C48 15 52 15 55 16C44 26 40 34 40 40Z','#ffd9a0')+P(bd,'#ff4d5e')+P('M70 48H88L82 90L76 95H64Z','#c9203a')+P('M12 48H24L30 95H24L18 90Z','#ff9aa4')+P(rm,'#c9203a',L)+P('M7 38H93L88 44H12Z','#ff7f86')+P('M53 55L34 76H46L42 91L63 70H51Z','#ffd53a',L),[bd],(22,30,6))
+cb='M20 34H80L74 94H26Z';cl='M10 20H90V34H10Z';ch='M38 20V9H62V20'
+I['trash']=icon([cb,cl],f'<path d="{ch}" fill="none" stroke="{N}" stroke-width="15" stroke-linejoin="round"/><path d="{ch}" fill="none" stroke="#c4cbe8" stroke-width="6"/>'+P(cb,'#8b96c4')+P('M62 34H80L74 94H60Z','#5a66a0')+P('M20 34H32L37 94H26Z','#c4cbe8')+''.join(P(d,'none',f'stroke="{N}" stroke-width="4" stroke-linecap="round" opacity=".75"') for d in('M36 46L39 83','M50 46V83','M64 46L61 83'))+P(cl,'#a7b1da',L)+P('M10 20H90L84 27H16Z','#e3e8fa'),[cb],(24,48,6))
 for n,s in I.items():
     open('own/_.html','w').write('<style>*{margin:0}</style>'+s)
     subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--default-background-color=00000000','--window-size=420,420',f'--screenshot={D}/own/{n}.png',f'--user-data-dir={os.environ["TEMP"]}/mg_ic',f'file:///{D}/own/_.html'],capture_output=True,timeout=40)

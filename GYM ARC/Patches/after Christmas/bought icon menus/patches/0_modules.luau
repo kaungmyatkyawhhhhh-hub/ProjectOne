@@ -1,0 +1,1206 @@
+-- The new modules and the seven switches, all OFF. Run in Studio (Edit) through MCP execute_luau, first of all. Safe to run again: it writes the modules anew (the switches only once).
+local S = game:GetService("ReplicatedStorage").Shared
+local C = game:GetService("StarterPlayer").StarterPlayerScripts
+local MODULES = {
+	{ function() return S.Config end, "IconArt", [=[
+-- IconArt (after Christmas 2026): every picture of the icon menus, one name = one asset id. Config/IconArt.
+-- PACK: icons from the 3D UI pack the owner bought (24 Dec). Loaded by id, never the pack's files or scripts.
+-- OWN: drawn by us in the same style (Art/UIKit/icons_24dec/own). "" = not uploaded yet: the game's older picture stands in.
+local IconArt = {}
+IconArt.Pack = {
+	starwings = 100407563910767, bag = 100502433134221, clock = 109263089239848, dumbbell = 121134385003943, gear = 124331924736766,
+	sound = 124496008605478, screen = 131389088670356, scroll = 132069584048529, gifts = 132412812403924, star_fire = 137928719725866,
+	calendar = 76107714179216, coins = 78190095108772, chest_open = 79466628555036, bolt = 82448039577598, star_blue = 87525393024431,
+	book = 88251876852077, treadmill = 88613768130850, trophy = 94922324878489,
+}
+IconArt.Own = {
+	flame = "", crown = "", whistle = "", gymbag = "", more = "", shaker = "", meal = "", serum = "", beast = "", mix = "", tub = "", pump = "", gains = "",
+	gift_red = "", gift_blue = "", gift_green = "", gift_purple = "", check = "", cane = "", auto = "", skate = "", barbell = "", dna = "", flag = "", trash = "",
+}
+-- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
+IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
+	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
+	auto = "timer", skate = "timer", barbell = "dumbbell", dna = "sparkles", flag = "users", trash = "list-checks" }
+-- what a thing in the game looks like: item (Config/Boosts id), Store item (key), daily task (type)
+IconArt.Item = { Shake = "shaker", GymMeal = "meal", TitanSerum = "serum", MonsterMix = "mix", BeastFormula = "beast", StaminaSupp = "tub",
+	ElitePreWorkout = "pump", GainsSupp = "gains", Creatine = "tub", BcaaRecovery = "tub", WheyIsolate = "gains", MassGainer = "gains" }
+IconArt.Store = { VIP = "crown", DoubleGains = "star_blue", DoubleCoins = "coins", AutoLift = "dumbbell", Pumped = "flame", AutoGainsPack = "star_blue", VipCoinsPack = "crown",
+	CoinsSmall = "coins", CoinsMedium = "coins", CoinsLarge = "coins", CoinsHuge = "coins", StarterPack = "chest_open", PremiumPack = "chest_open", ShakePack = "shaker", ServerBoost = "bolt",
+	DnaToken = "dna", DnaTokenPack = "dna", DnaTokenPack10 = "dna", ExtraTrainer = "whistle", ExtraTrainer2 = "whistle", AuraPack = "star_fire", AuraRollsLink = "star_fire",
+	SuppLink = "gymbag", XPass_Premium = "starwings", HolidayPass = "cane" }
+IconArt.Task = { reps = "dumbbell", groupReps = "dumbbell", groups = "barbell", cardio = "treadmill", spots = "whistle", posing = "screen", armWins = "trophy", chores = "trash",
+	prs = "star_blue", liftLb = "barbell" }
+function IconArt.Get(name: string): string?
+	local id = IconArt.Pack[name]
+	if id then return "rbxassetid://" .. id end
+	local own = IconArt.Own[name]
+	if own and own ~= "" then return own end
+	local UI = require(script.Parent.UI)
+	local old = IconArt.Old[name]
+	return old and (UI.Icon3D[old] or UI.Glyphs[old]) or nil
+end
+return IconArt
+]=] },
+	{ function() return S.UI end, "IconMenus", [=[
+-- IconMenus (after Christmas 2026): the menus with the owner's bought icons (owner's yes, 24 Dec). Shared/UI/IconMenus.
+-- It only DRAWS. Each old window keeps every rule (what you own, prices, claims) and hands over ctx; a switch that is off = this is never loaded.
+-- One layout, 844x390 (phone px); a PC shows the same one 1.4x in the middle. Drawings: Art/UIKit/icons_24dec. Pictures: Config/IconArt.
+-- Switches: Config/GlowUI IconMore, IconDaily, IconItems, IconShop, IconXmas, IconWalk, and Tilt3D. In Studio: workspace attribute TestIconMore = true ...
+local TweenService = game:GetService("TweenService")
+local Shared = script.Parent.Parent
+local GlowUI = require(Shared.Config.GlowUI)
+local IconArt = require(Shared.Config.IconArt)
+local Glow = require(script.Parent.Glow)
+local Layout = require(script.Parent.Layout)
+local Kit = require(script.Parent.Kit)
+local New = Glow.New
+local CENTER, LEFT = Enum.TextXAlignment.Center, Enum.TextXAlignment.Left
+local INK = Color3.fromHex("#0B0D12")
+
+local M = {}
+M.W, M.H = 844, 390
+M.Big = 1.4 -- a PC
+M.Touch = 59 -- the smallest tap area: 44 real px on the smallest phone (667 x 375)
+M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
+	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
+	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
+function M.On(screen: string): boolean return GlowUI.On(if screen == "Tilt" then "Tilt3D" else "Icon" .. screen) end
+
+-- where the 844x390 stage goes on this screen (all in Glow.Root's units). A notch makes it a little smaller, so nothing sits under it
+function M.Fit(screen)
+	local k = if screen.phone then math.min(1, (screen.size.X - 2 * math.max(screen.left, screen.right) - 8) / (M.W - 40)) else M.Big
+	return k, (screen.size.X - M.W * k) / 2, (screen.size.Y - M.H * k) / 2
+end
+
+------------------------------------------------------------------ pieces (x, y, w, h in stage px)
+function M.Icon(parent: Instance, art: string?, x: number, y: number, s: number, props: { [string]: any }?): ImageLabel
+	local p: { [string]: any } = { Name = "Icon", Image = "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(s, s) }
+	if art and art ~= "" then p.Image = if string.find(art, "rbx", 1, true) then art else IconArt.Get(art) or "" end
+	for key, value in pairs(props or {}) do p[key] = value end
+	return New("ImageLabel", p, parent)
+end
+-- (the letters start at y, like the drawing; a long text shrinks)
+function M.Text(parent: Instance, text: string, size: number, x: number, y: number, w: number, color: Color3?, align: Enum.TextXAlignment?, props: { [string]: any }?): TextLabel
+	local p: { [string]: any } = { TextColor3 = color or M.Color.White, TextXAlignment = align or CENTER, TextStrokeColor3 = INK, TextStrokeTransparency = 0.35 }
+	for key, value in pairs(props or {}) do p[key] = value end
+	return Glow.Text(parent, text, size, x, y - size * 0.085, w, p)
+end
+-- a tap area (never under M.Touch) with its picture frame `face` inside
+function M.Tap(parent: Instance, name: string, x: number, y: number, w: number, h: number, fn: (() -> ())?): (GuiObject, Frame)
+	local tw, th = math.max(w, M.Touch), math.max(h, M.Touch)
+	local at = { Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(tw, th) }
+	local b
+	if fn then
+		at.Text, at.AutoButtonColor = "", false
+		b = New("TextButton", at, parent)
+		Glow.Press(b)
+		b.Activated:Connect(fn)
+	else
+		at.Size = UDim2.fromOffset(w, h)
+		b = New("Frame", at, parent)
+	end
+	return b, New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h) }, b)
+end
+-- calm glass with one soft light of its colour; hot = the one strong card
+function M.Card(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: Color3, hot: boolean?, fn: (() -> ())?): (Frame, GuiObject)
+	local b, face = M.Tap(parent, name, x, y, w, h, fn)
+	Glow.Glass(face, 0.8, color, hot)
+	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) }, face)
+	Glow.Image(inside, "soft", { ImageColor3 = color, ImageTransparency = if hot then 0.3 else 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(1.5, 1.45) })
+	return face, b
+end
+-- a tap between two cards does nothing (a tap beside the window closes it, like the old one)
+function M.Floor(stage: Frame)
+	New("TextButton", { Name = "Floor", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, stage)
+end
+-- the coloured tile of the walking screen and of More
+function M.Tint(face: GuiObject, color: Color3, k: number?)
+	Glow.Piece(face, "panel", k or 0.8)
+	Glow.Solid(face, color, 14 * (k or 0.8) / 0.8, { Name = "Tint", ImageTransparency = 0.38, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2) })
+	New("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHex("#6E727C")) }, face:FindFirstChild("Tint"))
+	return Glow.Piece(face, "ring", k or 0.8, { ImageColor3 = color, ImageTransparency = 0.05 })
+end
+-- art: green (do it now), red, glass (quiet), off (does nothing)
+function M.Button(parent: Instance, name: string, art: string, text: string, size: number, x: number, y: number, w: number, h: number, fn: (() -> ())?): (GuiObject, TextLabel)
+	local b, face = M.Tap(parent, name, x, y, w, h, if art == "off" then nil else fn)
+	local k = math.clamp(h / 60, 0.5, 1)
+	if art == "glass" or art == "off" then Glow.Glass(face, k) else Glow.Piece(face, art, k) end
+	return b, M.Text(face, text, size, 0, 0, 10, if art == "off" then M.Color.Quiet else nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.new(1, -16, 0, math.ceil(size * 1.219) + 1) })
+end
+-- the red mark: something new or waiting
+function M.Dot(parent: Instance, x: number, y: number, text: string?, s: number?): ImageLabel
+	local d = s or 24
+	local dot = New("ImageLabel", { Name = "Dot", Image = Glow.Art.pill, ImageColor3 = Color3.fromHex("#FF3D4F"), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(d, d) }, parent)
+	M.Text(dot, text or "!", d * 0.62, 0, 0, d, nil, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.48) })
+	return dot
+end
+
+------------------------------------------------------------------ a window: the old Kit.Modal opens and closes it, this draws it
+-- spec: name, title, art, tabs { { id, text, art } }, tab() -> id, pick(id), key() -> string (what is shown: a change draws again), draw(stage, api), old() -> show the old window now?
+-- small tabs = true: the word under the picture (five tabs)
+function M.Window(modal, spec)
+	local holder = New("Frame", { Name = "Icon" .. spec.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 5 }, modal.gui)
+	local api, opened, drawn, dirty, root, busy, turn = {}, false, nil, false, nil, {}, 0
+	local tilt = require(script.Tilt).Attach(modal, holder, function() api.shut() end)
+	modal.root.Visible = false
+
+	local function top(stage: Frame, screen, k: number, left: number)
+		-- (Roblox's own buttons are top left: the title starts after them)
+		local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
+		M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" })
+		local first = if spec.small then 276 elseif spec.tabs then 300 else 760
+		M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" })
+		local on, tx = spec.tabs and spec.tab(), first
+		for _, tab in ipairs(spec.tabs or {}) do
+			local w = if spec.small then 76 elseif #tab.text < 7 then 92 else 116
+			local id = tab.id
+			local _, face = M.Tap(stage, "Tab" .. id, tx, if spec.small then 3 else 8, w, if spec.small then 54 else 42, function() api.click() spec.pick(id) end)
+			if on == id then Glow.Solid(face, M.Color.White, 13, { Name = "On" }) end
+			local color = if on == id then Color3.fromHex("#12151C") else nil
+			local clear = { TextStrokeTransparency = if on == id then 1 else 0.35 }
+			if spec.small then
+				M.Icon(face, tab.art, 22, 0, 33)
+				M.Text(face, tab.text, 14, 2, 35, w - 4, color, nil, clear)
+			else
+				M.Icon(face, tab.art, 3, 4, 32)
+				M.Text(face, tab.text, 14.5, 36, 14, w - 40, color, LEFT, clear)
+			end
+			tx += w + 4
+		end
+		local close, face = M.Tap(stage, "Close", 784, 8, 44, 42, function() api.click() api.shut() end)
+		Glow.Piece(face, "red", 0.7)
+		Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
+		return close
+	end
+	local function build()
+		local old = spec.old ~= nil and spec.old() == true
+		modal.root.Visible = old
+		if old then
+			holder:ClearAllChildren()
+			root, drawn = nil, nil
+			tilt.stop()
+			return
+		end
+		local screen = Glow.Screen()
+		local key = table.concat({ screen.size.X, screen.size.Y, screen.barLeft, screen.left, tostring(spec.tab and spec.tab()), spec.key() }, "|")
+		if root and key == drawn then return end
+		drawn = key
+		-- (a controller keeps the button it stands on when the window is drawn again)
+		local GuiService = game:GetService("GuiService")
+		local on = GuiService.SelectedObject
+		on = if on and root and on:IsDescendantOf(root) then on.Name else nil
+		tilt.start()
+		local k, x, y = M.Fit(screen)
+		tilt.fills(M.W * k / screen.size.X, M.H * k / screen.size.Y)
+		holder:ClearAllChildren()
+		root = Glow.Root(holder, screen)
+		if not tilt.active() then
+			New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.fromHex("#07080A"), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1) }, root).Activated:Connect(api.shut)
+			Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) })
+		end
+		local stage = New("Frame", { Name = "Stage", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(M.W, M.H) }, root)
+		New("UIScale", { Scale = k }, stage)
+		M.Floor(stage)
+		api.stage = stage
+		top(stage, screen, k, x)
+		-- (a fault in one screen must not leave a window without its X)
+		local ok, fault = pcall(spec.draw, stage, api)
+		if not ok then warn("IconMenus " .. spec.name .. ": " .. tostring(fault)) end
+		if on then GuiService.SelectedObject = stage:FindFirstChild(on, true) or stage:FindFirstChild("Main", true) or stage:FindFirstChild("Close", true) end
+	end
+	function api.click() require(Shared.Audio).PlayUI("Click") end
+	function api.shut() (spec.close or modal.close)() end
+	function api.refresh()
+		if not opened or dirty then return end
+		dirty = true
+		task.defer(function()
+			dirty = false
+			if opened then build() end
+		end)
+	end
+	-- (a claim: that button waits for the server's answer, a second tap in that time does nothing)
+	function api.once(id: string, fn: () -> ())
+		if busy[id] and os.clock() - busy[id] < 1.5 then return end
+		busy[id] = os.clock()
+		api.click()
+		fn()
+	end
+	function api.open()
+		if opened then return end
+		opened, drawn, busy = true, nil, {}
+		turn += 1
+		local mine = turn
+		build()
+		if root then
+			task.defer(Glow.FadeIn, root, 0.2)
+			local icon = api.stage and api.stage:FindFirstChild("TitleIcon")
+			if icon and not Glow.Still() then
+				icon.Rotation = -90
+				TweenService:Create(icon, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Rotation = 0 }):Play()
+			end
+		end
+		if Kit.UsingGamepad() then
+			task.delay(0.3, function()
+				local b = opened and api.stage and (api.stage:FindFirstChild("Main", true) or api.stage:FindFirstChildWhichIsA("GuiButton"))
+				if b then game:GetService("GuiService").SelectedObject = b end
+			end)
+		end
+		task.spawn(function()
+			while opened and mine == turn do
+				task.wait(1)
+				api.refresh()
+			end
+		end)
+	end
+	function api.close()
+		if not opened then return end
+		opened = false
+		tilt.stop(true)
+		holder:ClearAllChildren()
+		root, drawn, api.stage = nil, nil, nil
+		if spec.closed then spec.closed() end
+	end
+	Layout.OnViewport(function() if opened then Layout.Dirty(api.refresh) end end)
+	modal.gui:GetPropertyChangedSignal("Enabled"):Connect(function() if modal.isOpen() then api.open() else api.close() end end)
+	if modal.isOpen() then api.open() end
+	return api
+end
+return M
+]=] },
+	{ function() return S.UI.IconMenus end, "Daily", [=[
+-- IconMenus.Daily: the login gifts and today's tasks. DailyClient keeps every rule; a button here sends what the old button sent.
+local M = require(script.Parent)
+local C = M.Color
+local LEFT = Enum.TextXAlignment.Left
+local Daily = {}
+
+-- "Clean up 10 trash or puddles" -> "Clean 10 trash": the same task in the fewest words
+function Daily.Short(text: string): string
+	for _, p in ipairs({ { "^Do ", "" }, { "(%d+) reps on (%a+) machines", "%1 %2 reps" }, { "^Clean up ", "Clean " }, { " or puddles", "" },
+		{ " different muscle groups", " muscles" }, { " on the treadmill", "" }, { " total$", "" }, { "^Set a new PR$", "Lift a new best" } }) do text = string.gsub(text, p[1], p[2]) end
+	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+end
+-- "850.5K / 1.2M LB" is too long to read on a phone: then the share
+function Daily.Count(progress: string, share: number): string
+	local text = string.gsub(progress, " LB$", "")
+	return if #text > 11 then math.floor(share * 100) .. "%" else text
+end
+-- ctx: modal, close, tab(), pickTab(id), days() -> { { coins, dna, item } x7 }, state() -> day, claimed, streak() -> number, trainer() -> name, picture; short(n), left() -> "8h 45m",
+--      claimLogin(); tasks() -> { { text, type, state "go"/"claim"/"done", share, progress, coins, item } }, claim(i), go(i), bonus() -> { coins, dna, done, ready, taken }, claimBonus(),
+--      week() -> nil / { done, share, text }, reroll() -> { show, picking, free }, pickReroll()
+function Daily.Start(ctx)
+	local function gifts(stage, api)
+		local days, today, claimed = ctx.days(), ctx.state()
+		M.Text(stage, "Miss 2 days = back to day 1!", 16, 508, 20, 262, C.Warm)
+		-- the big card: today's gift; once taken, tomorrow's
+		local show = if claimed then today % 7 + 1 else today
+		local gift = days[show]
+		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed)
+		M.Text(card, if claimed then "Tomorrow" else "Today", 28, 6, 12, 194)
+		if show == 7 then
+			local _, picture = ctx.trainer()
+			M.Icon(card, if picture ~= "" then picture else "whistle", 28, 42, 150)
+		elseif gift.item then
+			M.Icon(card, "coins", 6, 84, 100)
+			M.Icon(card, gift.item, 78, 48, 124)
+			if gift.dna > 0 then M.Icon(card, "dna", 8, 44, 62) end
+		elseif gift.dna > 0 then
+			M.Icon(card, "coins", 6, 84, 100)
+			M.Icon(card, "dna", 78, 48, 124)
+		else
+			M.Icon(card, "coins", 28, 42, 150)
+		end
+		M.Text(card, ctx.short(gift.coins), 42, 6, 190, 194, C.Coin)
+		if claimed then M.Button(card, "Wait", "off", ctx.left(), 24, 14, 246, 178, 50)
+		else M.Button(card, "Main", "green", "Get!", 30, 14, 246, 178, 50, function() api.once("login", ctx.claimLogin) end) end
+		-- the other days of the week, day 7 big; then how long you have been coming
+		local n = 0
+		for day = 1, 6 do
+			if day ~= show and n < 5 then
+				local x, y = 244 + n % 3 * 126, 66 + n // 3 * 157
+				n += 1
+				local got = day < today or (day == today and claimed)
+				local d = days[day]
+				local extra = d.item or (if d.dna > 0 then "dna" else nil)
+				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue)
+				M.Text(c, tostring(day), 24, 10, 9, 60, nil, LEFT)
+				local clear = { ImageTransparency = if got then 0.45 else 0 }
+				if extra then
+					M.Icon(c, "coins", 2, 46, 64, clear)
+					M.Icon(c, extra, 40, 18, 74, clear)
+					if d.item and d.dna > 0 then M.Icon(c, "dna", 28, 6, 36, clear) end
+				else M.Icon(c, "coins", 18, 28, 80, clear) end
+				if got then M.Icon(c, "check", 34, 44, 48) end
+				M.Text(c, ctx.short(d.coins), 24, 4, 116, 108, C.Coin)
+			end
+		end
+		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, C.Gold)
+		local s = ctx.streak()
+		M.Text(streak, tostring(s), 62, 4, 22, 108)
+		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
+		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
+		local name, picture = ctx.trainer()
+		if show == 7 then -- (day 7 is the big card today: its place shows day 6)
+			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green)
+			M.Text(six, "6", 38, 12, 10, 60, nil, LEFT)
+			M.Icon(six, "coins", 28, 62, 150, { ImageTransparency = 0.45 })
+			M.Icon(six, "check", 58, 92, 90)
+			M.Text(six, ctx.short(days[6].coins), 42, 8, 234, 190, C.Coin)
+			return
+		end
+		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed))
+		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
+		M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
+		M.Text(last, name, 25, 14, 192, 178, C.Coin)
+		M.Icon(last, "coins", 42, 224, 58)
+		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
+		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
+	end
+	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
+	local function workout(stage, api)
+		M.Text(stage, "New in " .. ctx.left(), 16, 508, 20, 262, C.Warm)
+		local re = ctx.reroll()
+		for i, task in ipairs(ctx.tasks()) do
+			local y = 66 + (i - 1) * 78
+			local ready, done = task.state == "claim", task.state == "done"
+			local card = M.Card(stage, if ready and not stage:FindFirstChild("Main") then "Main" else "Task" .. i, 24, y, 560, 72, if ready then C.Green else COLORS[i] or C.Blue, ready, if done then nil else function()
+				if ready then api.once("task" .. i, function() ctx.claim(i) end) else
+					api.click()
+					ctx.go(i)
+				end
+				api.refresh()
+			end)
+			local clear = { ImageTransparency = if done then 0.5 else 0 }
+			M.Icon(card, task.art, 8, 3, 64, clear)
+			M.Text(card, Daily.Short(task.text), 21, 84, 11, 306, if done then C.Quiet else nil, LEFT)
+			local track, set = require(script.Parent.Parent.Glow).Bar(card, C.Green, { Position = UDim2.fromOffset(84, 41), Size = UDim2.fromOffset(212, 19) }, 19)
+			set(if done or ready then 1 else task.share)
+			track.Name = "Bar"
+			if ready or done then
+				M.Text(card, if ready then "Get!" else "Done!", 25, 304, 36, 88, if ready then Color3.fromHex("#7DFFB0") else C.Quiet)
+			else
+				M.Text(card, if re.picking then "Swap?" else Daily.Count(task.progress, task.share), 18, 304, 41, 92, if re.picking then C.Warm else nil)
+			end
+			M.Icon(card, "coins", 404, 12, 46, clear)
+			M.Text(card, ctx.short(task.coins), 21, 450, 26, 50, C.Coin, LEFT)
+			if task.item then M.Icon(card, task.item, 498, 9, 54, clear) end
+		end
+		local bonus = ctx.bonus()
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil)
+		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
+		M.Icon(card, "coins", 18, 42, 82)
+		if bonus.dna > 0 then
+			M.Icon(card, "dna", 126, 42, 82)
+			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, Color3.fromHex("#FF9AC0"))
+		end
+		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, C.Coin)
+		if bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
+		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end
+		local week = ctx.week()
+		if week then
+			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange)
+			M.Icon(face, "trophy", 6, 2, 40)
+			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
+			if not week.done then
+				local track, set = require(script.Parent.Parent.Glow).Bar(face, C.Orange, { Position = UDim2.fromOffset(50, 29), Size = UDim2.fromOffset(168, 10) }, 10)
+				track.Name = "Bar"
+				set(week.share)
+			end
+		end
+		if re.show then
+			M.Button(stage, "NewTasks", if re.free or re.picking then "green" else "off", if re.picking then "Tap a task" elseif re.free then "New task: free" else "New task: " .. ctx.left(), 21, 598, 322, 230, 50, function()
+				api.click()
+				ctx.pickReroll()
+				api.refresh()
+			end)
+		end
+	end
+	local api
+	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
+		tab = ctx.tab, pick = function(id)
+			ctx.pickTab(id)
+			api.refresh()
+		end, close = ctx.close, key = ctx.key,
+		draw = function(stage, a) if ctx.tab() == "Rewards" then gifts(stage, a) else workout(stage, a) end end })
+	return api
+end
+return Daily
+]=] },
+	{ function() return S.UI.IconMenus end, "Items", [=[
+-- IconMenus.Items: what you own. Tap a card = the big picture, its facts and its buttons on the right. InventoryClient makes the entries and does the work.
+local M = require(script.Parent)
+local Shared = script.Parent.Parent.Parent
+local IconArt = require(Shared.Config.IconArt)
+local C = M.Color
+local Items = {}
+local ACT = { Use = "Use!", Equip = "Wear", Unequip = "Take off", Hide = "Hide", Show = "Show" }
+local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt", ["Stamina regen"] = "treadmill", ["Max stamina"] = "treadmill", ["Luck"] = "gifts", ["Lasts"] = "clock", ["Time"] = "clock",
+	["Holds up to"] = "barbell" }
+
+local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
+function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
+
+-- a boost's three facts: { picture, word }
+function Items.Facts(item): { { string } }
+	local fx = item.effects or {}
+	local out = {}
+	local function add(art, text) if #out < 3 then table.insert(out, { art, text }) end end
+	local function more(m) return if m >= 2 then "x" .. math.floor(m * 10 + 0.5) / 10 else "+" .. math.floor((m - 1) * 100 + 0.5) .. "%" end
+	if item.refill or item.shake then add("treadmill", "Full") end
+	if item.shake then add("star_blue", string.match(item.short or "", "[%+x][%d%.]+%%?") or "EXP") end
+	if fx.gains then add("star_blue", more(fx.gains)) end
+	if fx.coins then add("coins", more(fx.coins)) end
+	if fx.repSpeed then add("bolt", more(fx.repSpeed)) end
+	if fx.repAdd then add("bolt", "x" .. fx.repAdd) end
+	if fx.staminaCost then add("treadmill", "-" .. math.floor((1 - fx.staminaCost) * 100 + 0.5) .. "%") end
+	if fx.endless then add("treadmill", "No rest") end
+	local lasts = item.duration and string.gsub(item.duration, " s$", " sec") or (item.seconds and math.floor(item.seconds / 60 + 0.5) .. " min")
+	if lasts then
+		while #out > 2 do table.remove(out) end
+		add("clock", lasts)
+	end
+	return out
+end
+
+-- ctx: modal, close, tabs (Items, Auras, Bars, Ranks), tab(), pickTab(id), entries(tab) -> list, locked(tab), coach(), boost(id) -> Config/Boosts item, icon(entry, parent, props) for a picture of the kit
+function Items.Start(ctx)
+	local ART = { Items = "shaker", Auras = "star_fire", Bars = "barbell", Ranks = "trophy" }
+	local WORD = { Items = "Bag" } -- (food and gear, skins, shirts)
+	local picked = {} -- tab -> entry key
+	local tabs = {}
+	for _, tab in ipairs(ctx.tabs) do table.insert(tabs, { id = tab.id, text = WORD[tab.id] or tab.text, art = ART[tab.id] }) end
+
+	local function colorOf(entry): Color3
+		if entry.glow then return entry.glow end
+		if entry.tier and entry.tier.color then return entry.tier.color end
+		if entry.rank then return Color3.fromHex(entry.rank.color or "#4AA3FF") end
+		return entry.iconColor or C.Blue
+	end
+	local function picture(parent, entry, x, y, s)
+		local art = IconArt.Item[boostOf(entry) or ""]
+		local props = { ImageTransparency = if entry.dim then 0.5 else 0 }
+		if art then return M.Icon(parent, art, x, y, s, props) end
+		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
+		if entry.image and entry.image ~= "" then return M.Icon(parent, entry.image, x, y, s, props) end
+		if entry.rank or string.sub(entry.key, 1, 5) == "rank:" then return M.Icon(parent, "trophy", x, y, s, props) end
+		return ctx.icon(entry, parent, { Name = "Icon", Position = UDim2.fromOffset(x + s * 0.1, y + s * 0.1), Size = UDim2.fromOffset(s * 0.8, s * 0.8) })
+	end
+	-- three facts, each one picture and one short word
+	local function facts(entry): { { any } }
+		local id = boostOf(entry)
+		local out = {}
+		if id then
+			return Items.Facts(ctx.boost(id) or {})
+		else
+			for _, row in ipairs(entry.tip and entry.tip.rows or {}) do
+				if #out < 3 then
+					local art = STAT[row.label] or (if string.find(row.label, "strength", 1, true) then "dumbbell" else "star_blue")
+					table.insert(out, { art, row.value })
+				end
+			end
+			if entry.sub and not entry.rank and #out < 3 then table.insert(out, { "barbell", entry.sub }) end
+		end
+		return out
+	end
+	local function list(): { any } return ctx.entries(ctx.tab()) end
+	local function chosen(entries)
+		local key = picked[ctx.tab()]
+		for _, entry in ipairs(entries) do if entry.key == key then return entry end end
+		if ctx.tab() ~= "Items" then for _, entry in ipairs(entries) do if entry.equipped then return entry end end end
+		return entries[1]
+	end
+	-- the one line worth reading: how long it still runs, its price, its number; without facts, what it does
+	local function note(entry, count: number): string
+		local tip = entry.tip or {}
+		if entry.rank then return "" end
+		for _, line in ipairs(tip.lines or {}) do
+			local left, price = string.match(line, "^Running: (.+) left"), string.match(line, "^([%d,%.]+) coins at")
+			if left then return "On for " .. left end
+			if price then return "Price: " .. price .. " coins" end
+		end
+		local number = string.match(tip.title or "", "#%d+$")
+		if number then return "Yours is " .. number end
+		if count > 0 then return "" end
+		for _, line in ipairs(tip.lines or {}) do if line ~= "" then return line end end
+		return ""
+	end
+	local at = Vector2.zero
+	local api
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", tabs = tabs, tab = ctx.tab, close = ctx.close,
+		pick = function(id)
+			if ctx.locked(id) then return end
+			at = Vector2.zero
+			ctx.pickTab(id)
+			api.refresh()
+		end,
+		key = function()
+			local out = { tostring(picked[ctx.tab()]) }
+			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
+			local now = chosen(list())
+			if now then table.insert(out, note(now, 1)) end
+			if ctx.tab() == "Ranks" then table.insert(out, (ctx.rank())) end
+			return table.concat(out, "|")
+		end,
+		draw = function(stage)
+			local entries = list()
+			if #entries == 0 then
+				M.Icon(stage, "gymbag", 342, 78, 160)
+				M.Text(stage, "Nothing here yet!", 34, 172, 244, 500)
+				M.Button(stage, "Main", "green", "Go to Coach Dex", 24, 282, 302, 280, 54, function()
+					api.click()
+					ctx.coach()
+				end)
+				return
+			end
+			local now = chosen(entries)
+			local cols, rows = 3, math.ceil(#entries / 3)
+			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, 332), ScrollBarThickness = if rows > 2 then 5 else 0,
+				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + 12) }, stage)
+			for i, entry in ipairs(entries) do
+				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
+					api.click()
+					picked[ctx.tab()] = entry.key
+					at = grid.CanvasPosition
+					api.refresh()
+				end)
+				picture(face, entry, 30, 6, 104)
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
+				if entry.count then M.Text(face, "x" .. entry.count, 22, 96, 8, 60, nil, Enum.TextXAlignment.Right)
+				elseif entry.equipped then M.Icon(face, "check", 122, 6, 36) end
+			end
+			grid.CanvasPosition = at
+			-- the one you tapped
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now))
+			picture(face, now, 76, -12, 124)
+			M.Text(face, Items.Name(now), 30, 16, 110, 244)
+			local f = facts(now)
+			local line = note(now, #f)
+			local x0 = 138 - #f * 42
+			for i, fact in ipairs(f) do
+				M.Icon(face, fact[1], x0 + (i - 1) * 84 + 21, 146, 42)
+				M.Text(face, fact[2], 17, x0 + (i - 1) * 84 + 1, 190, 82)
+			end
+			if #f == 0 and line ~= "" then M.Text(face, line, 17, 16, 160, 244, C.Quiet, nil, { TextWrapped = true, Size = UDim2.fromOffset(244, 62) })
+			elseif line ~= "" then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
+			if now.rank then
+				-- (your total, and how far the next rank is: the old page's head)
+				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
+				local total, share, nextWords = ctx.rank()
+				M.Text(face, "You: " .. total, 19, 16, 243, 244)
+				local _, set = require(script.Parent.Parent.Glow).Bar(face, C.Blue, { Name = "Bar", Position = UDim2.fromOffset(20, 268), Size = UDim2.fromOffset(236, 10) }, 10)
+				set(share)
+				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
+			end
+			local main, chip = now.main, now.chip
+			local wide = if main and chip then 142 else 248
+			if main then
+				local able = main.fn ~= nil and main.style ~= "Disabled"
+				local art = if not able then "off" elseif main.style == "Quiet" or main.style == "Red" then "glass" else "green"
+				M.Button(face, "Main", art, ACT[main.text] or main.text, if wide > 200 then 29 else 25, 14, 246, wide, 50, function()
+					api.click()
+					main.fn()
+				end)
+			end
+			if chip then
+				local word = if boostOf(now) then (if chip.text == "Equip" then "Carry" else "Put back") else ACT[chip.text] or chip.text
+				M.Button(face, "Chip", "glass", word, 19, 14 + wide + 10, 246, 96, 50, function()
+					api.click()
+					chip.fn()
+				end)
+			end
+		end })
+	return api
+end
+return Items
+]=] },
+	{ function() return S.UI.IconMenus end, "More", [=[
+-- IconMenus.More: the More screen (was the small MORE drawer and the row of tiles at the top right). A card does exactly what its old button did.
+-- ctx (UI/SideMenu): entries, footers, taps (LikeReward, Admin), look (Config/HudIcons Tiles), invitePercent(), pinned(entry) = it stands on the walking screen
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Shared = script.Parent.Parent.Parent
+local UI = script.Parent.Parent
+local M = require(script.Parent)
+local UIBus = require(UI.UIBus)
+local Kit = require(UI.Kit)
+local C = M.Color
+
+local More = {}
+-- pill = a tile of the top right row (TopBar), tile = a tile of the old drawer (SideMenu), foot = a row under it
+More.Cards = {
+	{ word = "Daily", art = "gifts", color = C.Red, pill = "Daily", also = "Quests" },
+	{ word = "Xmas", art = "calendar", color = C.Red, pill = "Advent", aside = true }, -- (only when its tile has no room on the walking screen)
+	{ word = "Pass", art = "starwings", color = C.Gold, pill = "XPass" },
+	{ word = "Top", art = "trophy", color = C.Orange, pill = "Players" },
+	{ word = "Trainers", art = "whistle", color = C.Red, tile = "Trainers", footDot = "RollReady" },
+	{ word = "Genes", art = "dna", color = C.Purple, tile = "Genetics" },
+	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
+	{ word = "Stats", art = "book", color = C.Purple, tile = "Stats" },
+	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
+	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home" }, -- (HOME: codes, what's new, offers)
+	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
+	{ word = "Settings", art = "gear", color = C.Blue, pill = "Settings" },
+	{ word = "Free 1K", art = "coins", color = C.Green, foot = "LikeReward", tap = "LikeReward" },
+	{ word = "Admin", art = "gear", color = C.Red, foot = "Admin", tap = "Admin" }, -- (only the owner's row shows)
+}
+
+function More.Start(ctx)
+	local modal = Kit.Modal({ name = "MoreMenu", title = "More", width = 600, height = 290, displayOrder = 26 })
+	table.insert(UIBus.CoverGuis, "MoreMenu")
+	UIBus.RegisterPanel("MoreMenu", function() if modal.isOpen() then modal.close() end end)
+	local Audio = require(Shared.Audio)
+	local lastOn, lastEffects = 1, 1
+
+	local function tileOf(id)
+		for _, entry in ipairs(ctx.entries) do if entry.id == id and not entry.placeholder then return entry end end
+		return nil
+	end
+	local function footOf(name)
+		for _, f in ipairs(ctx.footers) do if f.frame.Name == name then return f.frame end end
+		return nil
+	end
+	-- after the window has closed: the next one opens on a free screen
+	local function go(fn)
+		return function()
+			Audio.PlayUI("Click")
+			modal.close()
+			task.defer(fn)
+		end
+	end
+	-- the cards to show now: { word, art, color, dot, count, fn }
+	local function list()
+		local TopBar = require(UI.TopBar)
+		local pills = TopBar.Entries or {}
+		local out, used = {}, {}
+		for _, card in ipairs(More.Cards) do
+			local item = nil
+			if card.pill then
+				local entry = pills[card.pill]
+				local hidden = UIBus.HudHidden and UIBus.HudHidden[card.pill]
+				local away = entry and (entry.button:GetAttribute("SteppedAside") or (entry.button.Parent and entry.button.Parent.Name == "IconAway"))
+				if entry and not hidden and (away or not card.aside) and (entry.button.Visible or entry.button:GetAttribute("SteppedAside")) then
+					local other = card.also and tileOf(card.also)
+					local n = (entry.count or 0) + (other and other.count or 0)
+					item = { dot = entry.dot or n > 0, count = n, fn = go(TopBar.Taps[card.pill]) }
+				end
+			elseif card.tile then
+				local entry = tileOf(card.tile)
+				used[card.tile] = true
+				if entry and not entry.hidden and not entry.locked and not ctx.pinned(entry) then
+					local foot = card.footDot and footOf(card.footDot)
+					item = { dot = entry.dot or entry.isNew or (foot ~= nil and foot.Visible), count = entry.count or 0, fn = go(if foot and foot.Visible and ctx.taps[card.footDot] then ctx.taps[card.footDot] else entry.tap) }
+				end
+			elseif card.foot then
+				local frame = footOf(card.foot)
+				if frame and frame.Visible and ctx.taps[card.tap] then item = { dot = card.tap == "LikeReward", count = 0, fn = go(ctx.taps[card.tap]) } end
+			else
+				local music, effects = Audio.GetVolumes()
+				local on = music > 0 or effects > 0
+				item = { off = not on, fn = function()
+					if on then lastOn, lastEffects = music, effects end
+					local m, e = if on then 0 else lastOn, if on then 0 else lastEffects
+					Audio.SetVolumes(m, e)
+					ReplicatedStorage.Remotes.PlayerAction:FireServer("SetSettings", { music = m, effects = e })
+					Audio.PlayUI("Click")
+				end }
+			end
+			if item then
+				item.id = card.word
+				item.word, item.art, item.color = if item.off then "Muted" else card.word, card.art, card.color
+				table.insert(out, item)
+			end
+		end
+		-- anything else the old drawer had (a new tile nobody told this list about): never lost
+		for _, entry in ipairs(ctx.entries) do
+			if not entry.placeholder and not entry.hidden and not entry.locked and not ctx.pinned(entry) and not used[entry.id] and string.sub(entry.id, 1, 4) ~= "More" and entry.id ~= "Quests" then
+				table.insert(out, { id = entry.id, word = (ctx.look[entry.id] or {}).label or entry.id, art = (ctx.look[entry.id] or {}).image or "star_blue", color = C.Blue, dot = entry.dot or entry.isNew, count = entry.count or 0, fn = go(entry.tap) })
+			end
+		end
+		return out
+	end
+
+	local api
+	api = M.Window(modal, { name = "More", title = "More", art = "more",
+		key = function()
+			local out = {}
+			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
+			local invite = footOf("InviteFriends")
+			return table.concat(out, ",") .. tostring(invite ~= nil and invite.Visible)
+		end,
+		draw = function(stage)
+			local cards = list()
+			local cols = if #cards > 12 then 7 else 6
+			local w = if cols == 7 then 105 else 123
+			for i, item in ipairs(cards) do
+				local x, y = 28 + (i - 1) % cols * (w + 10), 80 + (i - 1) // cols * 122
+				local _, face = M.Tap(stage, "Card" .. item.id, x, y, w, 108, function()
+					item.fn()
+					api.refresh()
+				end)
+				M.Tint(face, item.color)
+				M.Icon(face, item.art, w / 2 - 42, -12, 84, { ImageTransparency = if item.off then 0.55 else 0 })
+				M.Text(face, item.word, if cols == 7 then 19 else 22, 4, 80, w - 8)
+				if item.dot then M.Dot(face, w - 17, -8, if (item.count or 0) > 0 then tostring(math.min(item.count, 99)) else nil) end
+			end
+			local invite = footOf("InviteFriends")
+			if invite and invite.Visible then
+				M.Button(stage, "Main", "green", "Invite a friend +" .. ctx.invitePercent() .. "%", 22, 262, 326, 320, 48, go(function() UIBus.InviteFriends:Fire() end))
+			end
+		end })
+	Players.LocalPlayer:GetAttributeChangedSignal("OnMachine"):Connect(function() if modal.isOpen() then modal.close() end end)
+	Audio.VolumesChanged.Event:Connect(api.refresh)
+	return { open = function()
+		Audio.PlayUI("Click")
+		UIBus.PanelOpened("MoreMenu")
+		modal.open()
+	end, close = function() if modal.isOpen() then modal.close() end end, modal = modal }
+end
+return More
+]=] },
+	{ function() return S.UI.IconMenus end, "Shop", [=[
+-- IconMenus.Shop: what Shared/UI/GlowStore draws differently with the bought icons (switch IconShop). Prices, products and the buying stay in StoreClient.
+local Shared = script.Parent.Parent.Parent
+local M = require(script.Parent)
+local IconArt = require(Shared.Config.IconArt)
+local C = M.Color
+local LEFT = Enum.TextXAlignment.Left
+local Shop = {}
+Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "chest_open" } }
+-- the fewest words: a big one, then a small one (the item's own page says it all)
+Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
+function Shop.Icon(entry): string? return if entry.isSkin or entry.isAura then nil else IconArt.Store[entry.item.key] or (if entry.item.coins then "coins" else nil) end
+-- the picture round (cx, cy); false = the pack has none, the Store's own picture stays
+function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: number): ImageLabel?
+	local art = Shop.Icon(entry)
+	if not art then return nil end
+	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head under the crown)
+		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.38, cy - box * 0.26, box * 0.76, { Name = "Picture" })
+		M.Icon(head, "crown", box * 0.16, -box * 0.27, box * 0.44, { Name = "Crown", Rotation = -6 })
+		return head
+	end
+	local image = M.Icon(parent, art, cx - box / 2, cy - box / 2, box, { Name = "Picture" })
+	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.56, box * 0.44, box * 0.52) end
+	return image
+end
+-- a small card, drawn 236 x 150 and grown to its place. draw(parent, x, y, w, h) puts the Buy button; picture(parent, cx, cy, box)
+function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number, h: number, owned: boolean, picture, buy)
+	local k = math.min(w / 236, h / 150)
+	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150) }, card)
+	require(script.Parent.Parent.Glow).New("UIScale", { Scale = k }, face)
+	local image = picture(face, 57, 51, 104)
+	if owned and image then image.ImageTransparency = 0.35 end
+	local words = Shop.Words[entry.item.key]
+	if words and words[3] then
+		M.Text(face, words[1], 46, 108, 8, 122)
+		M.Text(face, words[2], 24, 108, 60, 122, words[3])
+	else
+		local two = string.find(if words then words[1] else name, " ", 1, true) ~= nil and #(if words then words[1] else name) > 9
+		M.Text(face, if words then words[1] else name, 24, 110, if two then 8 else 20, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
+		M.Text(face, if words then words[2] else line, 16, 114, if two then 62 else 52, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
+	end
+	if owned then M.Text(face, "Yours!", 24, 12, 110, 212, C.Green) else buy(face, 12, 104, 212, 38) end
+end
+return Shop
+]=] },
+	{ function() return S.UI.IconMenus end, "Tilt", [=[
+-- Tilt idea from UI PACK (SLICE), free kit. The code is our own.
+-- IconMenus.Tilt: the real 3D tilt from the owner's recording. The open window hangs on an unseen plate in front of the camera and turns in true perspective.
+-- Mouse: the side under the mouse sinks back. Finger: it leans towards the last touch and goes flat again, never while scrolling. It pops open in 0.6 s.
+-- Own switch: Config/GlowUI Tilt3D. Off, Reduced Motion or a controller = the flat window, same layout. One loop, only for the open window.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Shared = script.Parent.Parent.Parent
+local GlowUI = require(Shared.Config.GlowUI)
+local Glow = require(script.Parent.Parent.Glow)
+local Kit = require(script.Parent.Parent.Kit)
+local Layout = require(script.Parent.Parent.Layout)
+
+local Tilt = {}
+Tilt.Max = { Mouse = Vector2.new(10, 7), Finger = Vector2.new(4, 3) } -- degrees: sideways, up and down
+Tilt.Away = 2 -- studs in front of the camera (near, so no wall stands between). It looks the same at any distance: the plate grows with it
+Tilt.Edge = 0.98 -- nothing passes this share of the half screen
+Tilt.Open, Tilt.Close, Tilt.From, Tilt.Lean = 0.6, 0.24, 0.3, 0.45 -- seconds, seconds, first size, seconds a finger's lean stays
+function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() end
+
+-- the size while it opens: a little past full, then back (Back easing)
+function Tilt.Pop(t: number): number
+	local u = math.clamp(t, 0, 1) - 1
+	return Tilt.From + (1 - Tilt.From) * (1 + 2.70158 * u ^ 3 + 1.70158 * u ^ 2)
+end
+-- a point of the plate (x, y = share of its half) after the turn (radians; + = the right / the lower side sinks), in half screens; ax, ay = half screen at 1 stud
+function Tilt.Point(x: number, y: number, yaw: number, pitch: number, ax: number, ay: number, push: number): (number, number)
+	local px, py = x * ax, y * ay
+	local qy, z = py * math.cos(pitch), py * math.sin(pitch)
+	local qx = px * math.cos(yaw) - z * math.sin(yaw)
+	z = px * math.sin(yaw) + z * math.cos(yaw)
+	local far = 1 + push + z
+	return qx / far / ax, qy / far / ay
+end
+-- share = how much of the half screen the window fills. How far the plate steps back so the corner that comes towards you stays on the screen (so the far side sinks, the near side never grows)
+function Tilt.Push(yaw: number, pitch: number, ax: number, ay: number, share: Vector2): number
+	local push = 0
+	for _, x in ipairs({ -share.X, share.X }) do
+		for _, y in ipairs({ -share.Y, share.Y }) do
+			local sx, sy = Tilt.Point(x, y, yaw, pitch, ax, ay, 0)
+			local far = 1 + x * ax * math.sin(yaw) + y * ay * math.sin(pitch) * math.cos(yaw)
+			push = math.max(push, (math.max(math.abs(sx), math.abs(sy)) / Tilt.Edge - 1) * far)
+		end
+	end
+	return push
+end
+
+local count = 0
+local open = 0 -- tilted windows open now (one can open while another closes)
+local function plate(size: Vector2, away: () -> ())
+	count += 1
+	local bind = "MenuPlate" .. count
+	local p = { size = size, share = Vector2.new(Tilt.Edge, Tilt.Edge) }
+	local function part(name: string, seen: number): Part
+		local item = Instance.new("Part")
+		item.Name, item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery, item.CastShadow, item.Transparency = name, true, false, false, false, false, seen
+		item.Color, item.Material = Color3.new(0, 0, 0), Enum.Material.SmoothPlastic
+		item.Parent = workspace.CurrentCamera
+		return item
+	end
+	local face, dim = part("MenuPlate", 1), part("MenuDim", 1) -- (the dim: a dark sheet behind the window, it works at graphics 1 too)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name, gui.Adornee, gui.Face, gui.AlwaysOnTop, gui.LightInfluence = "MenuPlate", face, Enum.NormalId.Front, true, 0
+	gui.ResetOnSpawn, gui.ZIndexBehavior, gui.SizingMode, gui.CanvasSize = false, Enum.ZIndexBehavior.Sibling, Enum.SurfaceGuiSizingMode.FixedSize, size
+	-- (a tap beside the window closes it and never reaches the world)
+	Glow.New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, gui).Activated:Connect(away)
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	p.gui = gui
+
+	-- the finger: where it went down, and when; a finger that moves is scrolling
+	local finger = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	local touch, touched, moved = nil, 0, false
+	local links = {}
+	if finger then
+		table.insert(links, UserInputService.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.Touch then return end
+			touch, touched, moved = Vector2.new(input.Position.X, input.Position.Y), os.clock(), false
+		end))
+		table.insert(links, UserInputService.InputChanged:Connect(function(input)
+			if touch and input.UserInputType == Enum.UserInputType.Touch and (Vector2.new(input.Position.X, input.Position.Y) - touch).Magnitude > 10 then moved = true end
+		end))
+	end
+	local now, began, ended, icon = Vector2.zero, os.clock(), nil, nil
+	local function step(dt: number)
+		local camera = workspace.CurrentCamera
+		if not camera then return end
+		local t = (os.clock() - began) / Tilt.Open
+		local out = if ended then (os.clock() - ended) / Tilt.Close else 0
+		if out >= 1 then p.destroy() return end
+		local view = camera.ViewportSize
+		local want, most = Vector2.zero, if finger then Tilt.Max.Finger else Tilt.Max.Mouse
+		if t >= 1 and not ended and not UserInputService:GetFocusedTextBox() and not Kit.UsingGamepad() then
+			local at = if not finger then UserInputService:GetMouseLocation() elseif touch and not moved and os.clock() - touched < Tilt.Lean then touch else nil
+			if at then want = Vector2.new(math.clamp(at.X / view.X * 2 - 1, -1, 1), math.clamp(at.Y / view.Y * 2 - 1, -1, 1)) end
+		end
+		now = now:Lerp(want, 1 - math.exp(-dt * 7))
+		-- (a finger has no mouse to follow, so there the window also swings in from the side)
+		local swing = if finger then 4 * (1 - math.clamp(t / 1.6, 0, 1)) ^ 2 else 0
+		local yaw, pitch = math.rad(now.X * most.X + swing), math.rad(now.Y * most.Y)
+		local size1 = Tilt.Pop(t) * (1 - out * out * 0.7)
+		local ay = math.tan(math.rad(camera.FieldOfView / 2))
+		local ax = ay * view.X / view.Y
+		local away = Tilt.Away * (1 + Tilt.Push(yaw, pitch, ax, ay, p.share * math.min(size1, 1)))
+		if face.Parent ~= camera then face.Parent, dim.Parent = camera, camera end
+		face.Size = Vector3.new(2 * Tilt.Away * ax * p.size.X / view.X * size1, 2 * Tilt.Away * ay * p.size.Y / view.Y * size1, 0.05)
+		-- (its front looks at the camera; 0.025 = half its thickness)
+		face.CFrame = camera.CFrame * CFrame.new(0, 0, -away) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * CFrame.Angles(0, math.pi, 0) * CFrame.new(0, 0, 0.025)
+		dim.Size = Vector3.new(8 * ax * Tilt.Away, 8 * ay * Tilt.Away, 0.05)
+		dim.CFrame = camera.CFrame * CFrame.new(0, 0, -Tilt.Away * 1.8)
+		dim.Transparency = 1 - 0.7 * math.clamp(t * 3, 0, 1) * (1 - out)
+		-- the title's picture floats a little
+		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end
+		if icon and t > 1 then icon.Rotation = math.sin((t - 1) * 1.1) * 5 end
+	end
+	function p.destroy()
+		RunService:UnbindFromRenderStep(bind)
+		for _, link in ipairs(links) do link:Disconnect() end
+		gui:Destroy()
+		face:Destroy()
+		dim:Destroy()
+	end
+	function p.close() ended = os.clock() end
+	step(0)
+	-- (after the camera has moved, or the window would shake behind it)
+	RunService:BindToRenderStep(bind, Enum.RenderPriority.Last.Value, step)
+	return p
+end
+
+function Tilt.Attach(modal, holder: Frame, shut: () -> ())
+	local api, p = {}, nil
+	local function backdrop(on: boolean)
+		local back = modal.gui:FindFirstChild("Backdrop")
+		if back then back.Visible = on end
+		-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
+		open += if on then -1 else 1
+		Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
+	end
+	function api.active(): boolean return p ~= nil end
+	-- how much of the screen the window fills (1 = to the edge): a small one can turn without stepping back
+	function api.fills(x: number, y: number)
+		if p then p.share = Vector2.new(math.min(x, Tilt.Edge), math.min(y, Tilt.Edge)) end
+	end
+	function api.start()
+		local size = Layout.Screen()
+		if not p then
+			if not Tilt.Wanted() then return end
+			local mine
+			mine = plate(size, function() if p == mine then shut() end end)
+			p = mine
+			holder.Parent = p.gui
+			backdrop(false)
+		end
+		p.size, p.gui.CanvasSize, holder.Size = size, size, UDim2.fromOffset(size.X, size.Y)
+	end
+	-- shrink = the window closes: its picture gets small and goes; else it is gone at once (an old window takes over)
+	function api.stop(shrink: boolean?)
+		local was = p
+		if not was then return end
+		p = nil
+		if shrink then
+			local ghost = Glow.New("Frame", { Name = "Closing", Size = holder.Size, ZIndex = 5 }, was.gui)
+			ghost.Interactable = false
+			for _, child in ipairs(holder:GetChildren()) do child.Parent = ghost end
+		end
+		holder.Size, holder.Parent = UDim2.fromScale(1, 1), modal.gui
+		backdrop(true)
+		if shrink then was.close() else was.destroy() end
+	end
+	return api
+end
+return Tilt
+]=] },
+	{ function() return S.UI.IconMenus end, "Walk", [=[
+-- IconMenus.Walk: the walking screen's tiles in the bought icons' look. The old scripts keep every rule (locks, dots, places); this paints.
+local Players = game:GetService("Players")
+local Shared = script.Parent.Parent.Parent
+local M = require(script.Parent)
+local IconArt = require(Shared.Config.IconArt)
+local Glow = require(script.Parent.Parent.Glow)
+local C = M.Color
+local Walk = {}
+Walk.Gap = 16 -- (SideMenu units, under a tile of 60)
+function Walk.Share(onScreen: number): number -- a tile is 68 px of the 844 px drawing on a phone, 92 of 1220 on a PC
+	local s = Glow.Screen()
+	return (if s.phone then 68 else 92) * s.unit / math.max(onScreen, 1)
+end
+local LOOK = { Store = { "bag", "Shop", C.Red }, Muscles = { "dumbbell", "Body", C.Purple }, Inventory = { "gymbag", "Items", C.Blue }, Menu = { "more", "More", C.Green },
+	TopAdvent = { "calendar", "Xmas", C.Red }, TopDaily = { "gifts", "Daily", C.Red } }
+function Walk.Has(id: string): boolean return LOOK[id] ~= nil end
+
+-- the same table SideMenu's own makeTile gives back
+function Walk.Tile(id: string, cfg, parent: Instance, size: number)
+	local Theme = require(script.Parent.Parent.Theme)
+	local UIBus = require(script.Parent.Parent.UIBus)
+	local look = LOOK[id]
+	local s = size
+	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
+	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
+	local ring = M.Tint(face, look[3], s / 92)
+	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
+	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
+	label:SetAttribute("AllowSmall", true)
+	local dot = M.Dot(face, s - 14, -8, "!", s * 0.33)
+	dot.Name, dot.Visible = "Badge", false
+	Glow.Press(button)
+	local entry = { id = id, order = if id == "Muscles" then 2.5 else (cfg.order or 50), button = button, label = label, count = 0, dot = false, active = false, hover = false,
+		face = face, border = ring, isNew = false, locked = false, inDrawer = false }
+	function entry.paint()
+		Theme.Tween(ring, { ImageColor3 = if entry.active and not entry.locked then C.White else look[3], ImageTransparency = if entry.hover or entry.active then 0 else 0.15 }, 0.15)
+	end
+	function entry.paintLock()
+		art.ImageTransparency = if entry.locked then 0.6 else 0
+		label.TextTransparency = if entry.locked then 0.5 else 0
+		entry.paint()
+	end
+	function entry.paintBadge()
+		dot.Visible = not entry.locked and (entry.isNew or entry.count > 0 or entry.dot) and not UIBus.InQuietStart()
+		dot:FindFirstChild("Text").Text = if entry.count > 0 then tostring(math.min(entry.count, 99)) else "!"
+	end
+	button.MouseEnter:Connect(function() entry.hover = true entry.paint() end)
+	button.MouseLeave:Connect(function() entry.hover = false entry.paint() end)
+	entry.paint()
+	return entry
+end
+-- the row at the top right: only Christmas (after Christmas: Daily) and the show's clock stay, the rest is in More
+function Walk.Row(row: Instance, entries)
+	if not M.On("More") then return end
+	local away = row:FindFirstChild("IconAway") or Glow.New("Folder", { Name = "IconAway" }, row)
+	local xmas = entries.Advent and (entries.Advent.button.Visible or entries.Advent.button:GetAttribute("SteppedAside"))
+	for id, entry in pairs(entries) do
+		local keep = id == "Show" or id == "Advent" or (id == "Daily" and not xmas)
+		local want = if keep then row else away
+		if entry.button.Parent ~= want then entry.button.Parent = want end
+	end
+end
+-- the growth card: your own face, Grow!, the number and the bar (it reads the words the old card writes)
+function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: TextLabel)
+	local away = Glow.New("Frame", { Name = "Away", Visible = false }, strip)
+	for _, child in ipairs(strip:GetChildren()) do
+		if child ~= away and child:IsA("GuiObject") then child.Parent = away elseif child:IsA("UIStroke") then child.Enabled = false end
+	end
+	strip:SetAttribute("GlowStrip", true)
+	strip:SetAttribute("IconStrip", true) -- (ProgressClient then stops painting the old card under this one)
+	local face = Glow.New("Frame", { Name = "IconCard", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, strip)
+	Glow.Glass(face, 0.8, C.Orange)
+	local view = Glow.New("ViewportFrame", { Name = "You", Position = UDim2.fromOffset(4, 6), Size = UDim2.new(0, 62, 1, -12) }, face)
+	local word = M.Text(face, "", 19, 72, 7, 90, nil, Enum.TextXAlignment.Left, { Name = "Word" })
+	local big = M.Text(face, "", 26, 0, 6, 66, C.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, 4) })
+	local todo = M.Text(face, "", 15.5, 72, 32, 162, C.Warm, Enum.TextXAlignment.Left, { Name = "Needs" }) -- (what to train: "Needs legs")
+	local track, set = Glow.Bar(face, C.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
+	local function words()
+		local text = title.Text
+		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
+		word.Text = if text == "TAP TO GROW" then "Grow now!" elseif text == "ALTER NOW" then "Change now!" elseif text == "HALL OF FAME" then "Hall of Fame"
+			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
+		big.Text = pct.Text
+		-- ("SHOULDERS FULL · TRAIN CHEST": only what to do now fits)
+		local say = string.match(needs.Text, "· (.+)$") or needs.Text
+		todo.Text = string.upper(string.sub(say, 1, 1)) .. (if string.upper(say) == say then string.lower(string.sub(say, 2)) else string.sub(say, 2))
+		set((tonumber((string.gsub(pct.Text, "%D", ""))) or 0) / 100)
+		word.TextColor3 = if ready then Color3.fromHex("#7DFFB0") else C.White
+	end
+	local _ = track
+	title:GetPropertyChangedSignal("Text"):Connect(words)
+	pct:GetPropertyChangedSignal("Text"):Connect(words)
+	needs:GetPropertyChangedSignal("Text"):Connect(words)
+	words()
+	local player, token, stop = Players.LocalPlayer, 0, nil
+	local function you()
+		token += 1
+		local mine = token
+		task.delay(1.5, function()
+			local character = player.Character
+			if mine ~= token or not character or not character:FindFirstChild("Head") then return end
+			if stop then stop() end
+			stop = Glow.Avatar(view, character, 1, "bust")
+		end)
+	end
+	player.CharacterAppearanceLoaded:Connect(you)
+	player:GetAttributeChangedSignal("BodyStage"):Connect(you)
+	you()
+end
+-- a slot of the item bar: its picture and a big xN
+function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
+	local art = IconArt.Item[boostId or ""]
+	local old = face:FindFirstChild("Icon")
+	if art and old then
+		old.Visible = false
+		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
+	end
+	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
+	count.FontFace = Glow.Black
+	count:SetAttribute("KeepFont", true)
+end
+return Walk
+]=] },
+	{ function() return S.UI.IconMenus end, "Xmas", [=[
+-- IconMenus.Xmas: the calendar's days. The other four tabs (Prizes, Climb, Present, Saturday) open the window they have now, with every price as it is.
+local M = require(script.Parent)
+local C = M.Color
+local LEFT = Enum.TextXAlignment.Left
+local Xmas = {}
+Xmas.Tabs = { { id = "Calendar", text = "Days", art = "calendar" }, { id = "Rewards", text = "Prizes", art = "gifts" }, { id = "Climb", text = "Climb", art = "trophy" },
+	{ id = "Present", text = "Present", art = "gift_red" }, { id = "Saturday", text = "Saturday", art = "clock" } }
+-- ctx: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
+function Xmas.Start(ctx)
+	local GIFT = { "gift_red", "gift_blue", "gift_green", "gift_purple" }
+	local api
+	local function ready(): number
+		local n = 0
+		for day = 1, ctx.days do if ctx.state(day) == "ready" then n += 1 end end
+		return n
+	end
+	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
+		old = function() return ctx.tab() ~= "Calendar" end,
+		pick = function(id)
+			ctx.openTab(id)
+			api.refresh()
+		end,
+		key = function()
+			local out = { tostring(ctx.canes()), ctx.left() }
+			for day = 1, ctx.days do table.insert(out, string.sub(ctx.state(day), 1, 1)) end
+			return table.concat(out)
+		end,
+		draw = function(stage)
+			M.Icon(stage, "cane", 684, 10, 38)
+			M.Text(stage, tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
+			local n = ready()
+			for day = 1, ctx.days - 1 do
+				local state = ctx.state(day)
+				local hot = state == "ready"
+				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
+				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, if hot then C.Green else C.Blue, hot, if state == "claimed" then nil else function()
+					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
+				end)
+				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
+				M.Text(face, tostring(day), 17, 7, 6, 40, nil, LEFT)
+				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
+				elseif state == "claimed" then M.Icon(face, "check", 38, 30, 38) end
+			end
+			if n >= 2 then
+				local b = M.Button(stage, "OpenAll", "green", "Open\nall " .. n, 19, 464, 304, 82, 62, function() api.once("all", ctx.openAll) end)
+				local word = b:FindFirstChild("Word", true)
+				word.Size = UDim2.new(1, -8, 0, 50)
+			end
+			local state = ctx.state(ctx.days)
+			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true)
+			M.Text(last, tostring(ctx.days), 46, 14, 10, 90, nil, LEFT)
+			M.Icon(last, "gifts", 58, 14, 150)
+			M.Text(last, ctx.prize, 29, 8, 166, 250, C.Sky)
+			M.Button(last, "How", "glass", "?", 20, 220, 10, 36, 34, function()
+				api.click()
+				ctx.how()
+			end)
+			if state == "ready" then M.Button(last, "Main", "green", "Open!", 30, 16, 202, 234, 50, function() api.once("last", function() ctx.open(ctx.days) end) end)
+			else M.Button(last, "Wait", "off", if state == "claimed" then "Opened!" else ctx.left(), 25, 16, 202, 234, 50) end
+			local _, word = M.Button(last, "Invite", "glass", "Invite  +" .. ctx.inviteCanes, 18, 16, 260, 234, 40, function()
+				api.click()
+				ctx.invite()
+			end)
+			M.Icon(word.Parent, "cane", 186, 4, 32)
+		end })
+	return api
+end
+return Xmas
+]=] },
+}
+local SWITCH = "GlowUI.Switch = {\n"
+local NEW = [[GlowUI.Switch = {
+	-- (after Christmas) the menus with the owner's bought icons: Shared/UI/IconMenus. One switch a screen, each works alone. Studio: workspace attribute TestIconMore = true ...
+	IconMore = false,
+	IconDaily = false,
+	IconItems = false,
+	IconShop = false,
+	IconXmas = false,
+	IconWalk = false, -- not together with Hud
+	Tilt3D = false, -- the windows above hang in 3D and turn towards the mouse
+]]
+local ON = "function GlowUI.On(screen: string): boolean\n	if GlowUI.Switch[screen] == true then return true end\n"
+local ON_NEW = ON .. "	if string.sub(screen, 1, 4) == \"Icon\" or screen == \"Tilt3D\" then return game:GetService(\"RunService\"):IsStudio() and workspace:GetAttribute(\"Test\" .. screen) == true end\n"
+local config = S.Config.GlowUI
+local src = config.Source
+if not string.find(src, "IconMore", 1, true) then
+	for _, p in ipairs({ { SWITCH, NEW }, { ON, ON_NEW } }) do
+		local a, b = string.find(src, p[1], 1, true)
+		if not a or string.find(src, p[1], b + 1, true) then return "NOTHING WRITTEN: GlowUI is not the one of v4828" end
+		src = string.sub(src, 1, a - 1) .. p[2] .. string.sub(src, b + 1)
+	end
+end
+for _, m in ipairs(MODULES) do
+	local ok, err = loadstring(m[3])
+	if not ok then return "NOTHING WRITTEN: " .. m[2] .. ": " .. tostring(err) end
+end
+for _, m in ipairs(MODULES) do
+	local parent = m[1]()
+	local item = parent:FindFirstChild(m[2]) or Instance.new("ModuleScript")
+	item.Name, item.Source, item.Parent = m[2], m[3], parent
+end
+config.Source = src
+return "wrote " .. #MODULES .. " modules, switches in, all off"

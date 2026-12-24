@@ -1,0 +1,34 @@
+-- WALKING (switch IconWalk): the left tiles, coins and EXP, the growth card, the item bar, the skate button. Last of all, after the other five.
+-- With IconMore also on, the top right row keeps only Christmas (later Daily) and the show's clock: the rest is in More.
+local WALK = "(if require(Shared.Config.GlowUI).On(\"IconWalk\") then require(Shared.UI.IconMenus.Walk) else nil)"
+local PATCH = {
+	{ S.UI.SideMenu, {
+		{ "local function screenScale(): number\n", "local iconWalk = if require(script.Parent.Parent.Config.GlowUI).On(\"IconWalk\") then require(script.Parent.IconMenus.Walk) else nil -- (after Christmas)\nif iconWalk then SideMenu.Gap = iconWalk.Gap end\nlocal function screenScale(): number\n" },
+		{ "	local onScreen = SideMenu.TileSize * screenScale()\n", "	local onScreen = SideMenu.TileSize * screenScale()\n	if iconWalk then return iconWalk.Share(onScreen) end\n" },
+		{ "	local cols = 1\n", "	local cols = if iconWalk and compact then 2 else 1\n" },
+		{ "	gridTop = topY\n", "	if iconWalk and compact then topY += size * 0.2 * s end -- (the icons stand out over their tile)\n	gridTop = topY\n" },
+		{ "local function makeTile(id, labelText, iconFactory, cfg, parent)\n", "local function makeTile(id, labelText, iconFactory, cfg, parent)\n	if iconWalk and iconWalk.Has(id) then return iconWalk.Tile(id, cfg, parent, cfg.size or SideMenu.TileSize) end\n" },
+	} },
+	{ S.UI.TopBar, {
+		{ "local function makeRoom()\n	if not (tileRow and tileGui and tileGui.Enabled and tileRow.Visible) then return end\n", "local iconWalk = if require(script.Parent.Parent.Config.GlowUI).On(\"IconWalk\") then require(script.Parent.IconMenus.Walk) else nil -- (after Christmas)\nlocal function makeRoom()\n	if not (tileRow and tileGui and tileGui.Enabled and tileRow.Visible) then return end\n	if iconWalk then iconWalk.Row(tileRow, TopBar.Entries or {}) end\n" },
+	} },
+	{ C.TopBarClient, {
+		{ "TopBar.NewIcon(\"Coins\", 1):setImage(UI.IconArt.coin)", "TopBar.NewIcon(\"Coins\", 1):setImage(if require(Shared.Config.GlowUI).On(\"IconWalk\") then require(Shared.Config.IconArt).Get(\"coins\") else UI.IconArt.coin)" },
+		{ "level:setImage(UI.Icon3D[\"biceps-flexed\"])", "level:setImage(if require(Shared.Config.GlowUI).On(\"IconWalk\") then require(Shared.Config.IconArt).Get(\"star_blue\") else UI.Icon3D[\"biceps-flexed\"])" },
+	} },
+	{ C.ProgressClient, {
+		{ "strip.Activated:Connect(function()\n", "local iconWalk = " .. WALK .. " -- (after Christmas)\nif iconWalk then iconWalk.Strip(strip, stripTitle, stripPct, stripNeeds) end\nstrip.Activated:Connect(function()\n" },
+		{ "	strip.Size = UDim2.fromOffset(268, if stripNeeds.Text ~= \"\" then 78 else 62)", "	strip.Size = UDim2.fromOffset(268, if iconWalk or stripNeeds.Text ~= \"\" then 78 else 62)" },
+		{ "	Theme.SetButtonStyle(strip, \"Quiet\")\n	stripOutline(stripColor, ready or hallReady)\n	setStripArt(stripTheme)", "	local oldCard = strip:GetAttribute(\"IconStrip\") ~= true -- (after Christmas: the new card paints itself)\n	if oldCard then Theme.SetButtonStyle(strip, \"Quiet\") end\n	if oldCard then stripOutline(stripColor, ready or hallReady) end\n	if oldCard then setStripArt(stripTheme) end" },
+	} },
+	{ C.HotbarClient, {
+		{ "local SLOT = 39 ", "local iconWalk = " .. WALK .. " -- (after Christmas)\nlocal SLOT = if iconWalk then 48 else 39 " },
+		{ "local GAP = if glow then 6 else 1\n", "local GAP = if glow or iconWalk then 6 else 1\n" },
+		{ "			slots[tool] = slot\n", "			if iconWalk then iconWalk.Slot(face, boostId, count) end\n			slots[tool] = slot\n" },
+	} },
+	{ C.SkateClient, {
+		{ "local button = Theme.New(\"ImageButton\", { Name = \"Skate\", Image = UIConfig.SkateButton,", "local newArt = if require(Shared.Config.GlowUI).On(\"IconWalk\") and require(Shared.Config.IconArt).Own.skate ~= \"\" then require(Shared.Config.IconArt).Get(\"skate\") else nil -- (after Christmas)\nlocal button = Theme.New(\"ImageButton\", { Name = \"Skate\", Image = newArt or UIConfig.SkateButton, ScaleType = if newArt then Enum.ScaleType.Fit else Enum.ScaleType.Stretch," },
+		{ "	ring.Enabled = on\n", "	ring.Enabled = on and not newArt\n" },
+		{ "do wheel.Visible = on end", "do wheel.Visible = on and not newArt end" },
+	} },
+}

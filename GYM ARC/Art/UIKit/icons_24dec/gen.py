@@ -91,7 +91,7 @@ def xmas():
     b+=btn(x,y+4,82,62,'<div style="text-align:center;line-height:1.05">Open<br>all 3</div>',19)
     b+=card(562,66,266,308,RED,hot=1)+T(576,76,90,'24',46,al='left')+btn(782,76,36,34,'?',20,'d')+pic('gifts',620,80,150)+T(562,232,266,'Frost Titan!',29,'#8fd0ff')+btn(578,268,234,50,'Open!',30)
     return b+btn(578,326,234,40,'Invite'+ic('cane',28)+'+25',18,'d')
-QU=(('dumbbell','50 arm reps',0,50,'2K','pump'),('sack','Clean 10 trash',0,10,'3K',''),('barbell','Train 4 muscles',1,4,'5K','gains'),('trophy','Win 3 arm wrestles',0,3,'4K','tub'))
+QU=(('dumbbell','50 arm reps',0,50,'2K','pump'),('trash','Clean 10 trash',0,10,'3K',''),('barbell','Train 4 muscles',1,4,'5K','gains'),('trophy','Win 3 arm wrestles',0,3,'4K','tub'))
 def work():
     b=top('gifts','Daily',(('coins','Gifts'),('dumbbell','Workout')),1,T(508,20,262,'New in 8h 45m',16,'#ffb35c'))
     for k,(i,t,a,z,q,e) in enumerate(QU):
