@@ -8,7 +8,7 @@ Three Plays on temporary data: phone (Galaxy A06), PC, phone again. Returning pl
 
 | What | Phone | PC |
 |---|---|---|
-| Poses: camera turns to your own character | 2 of 3 openings right, see fault 1 | PASS, 3 of 3 |
+| Poses: camera turns to your own character | wrong once, right every other time (fault 1) | PASS, 3 of 3 |
 | All eight poses, window stays open | PASS | PASS |
 | Dex's arrow on the first pose card | PASS | PASS |
 | Someone standing in front is hidden | PASS on the second opening | not in the way there |
@@ -23,7 +23,7 @@ Three Plays on temporary data: phone (Galaxy A06), PC, phone again. Returning pl
 | Gym Buddy card off Body | not seen: the card did not come up in 90 s | not seen |
 
 ## Faults
-1. **Poses, once in three phone openings (Play 1, first opening from More, with Dex's tour):** the camera stayed normal and Coach Dex filled the picture. It did not come back in Play 2 (same steps, camera log running) or on PC. Cause not known; the Studio tool also resets the camera, so it may not be the game. I open Poses first thing again on the last version.
+1. **Poses, once on the phone (Play 1, first opening from More, with Dex's tour):** the camera stayed normal and Coach Dex filled the picture. It did not come back in Play 2 (same steps, camera log running) or on PC. Cause not known; the Studio tool also resets the camera, so it may not be the game. I open Poses first thing again on the last version.
 2. **Small:** close Poses while a pose is held, then open the calendar: "FRONT DOUBLE BICEPS / MOVE OR JUMP TO STOP" stays on top and covers days 22 and 23 on the phone.
 3. **Small:** the card "BUY THE POWER BAR, 600 / 600 COINS" shows a bar that is only about 40% full.
 
