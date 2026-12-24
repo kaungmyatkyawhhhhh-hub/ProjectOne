@@ -639,11 +639,11 @@ class Vehicle:
             else:
                 hi = m
         v = (lo + hi) / 2
-        if axis == 0 and abs(val) < 1e-9:
-            return (0.0 if rising else self.cum[5], v)
         for r in self.y:  # (within 5 mm of a row: on the row, no sliver)
             if abs(r - v) < 0.005:
                 v = r
+        if axis == 0 and abs(val) < 1e-9:
+            return (0.0 if rising else self.cum[5], v)
         return self.uv(at_s(v), v)
 
     def fr(self, x, y):
@@ -676,9 +676,13 @@ class Vehicle:
         a, b, m = f(*p), f(*q), ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
         d = (b[0] - a[0], b[1] - a[1])
         n = math.hypot(*d)
+        for y in self.crease if deep == 0 else ():
+            if min(p[1], q[1]) + 0.006 < y < max(p[1], q[1]) - 0.006:
+                m = (p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y)
+                return self.run(f, p, m, tol, 1) + self.run(f, m, q, tol, 1)
         off = 0
         if n > 0.03:
-            for t in (0.2, 0.4, 0.6, 0.8):
+            for t in (0.12, 0.25, 0.4, 0.6, 0.75, 0.88):
                 c = f(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
                 off = max(off, abs((c[0] - a[0]) * d[1] - (c[1] - a[1]) * d[0]) / n)
         if off < tol or deep > 4:
@@ -969,7 +973,8 @@ class Vehicle:
             if which == "top":
                 w = max(p[0] for p, _ in ring)
                 for q in ((-0.74, -0.42, 0.42, 0.74) if self.crown > 0.05 else (-0.55, 0.55)):
-                    ln((q * w, z0 + 0.10), (q * w, z1 - 0.10))
+                    cut = [p[2] + (o[2] - p[2]) * (q * w - p[0]) / (o[0] - p[0]) for (p, _), (o, _) in zip(ring, ring[1:] + ring[:1]) if (p[0] - q * w) * (o[0] - q * w) < 0]
+                    ln((q * w, min(cut) + 0.10), (q * w, max(cut) - 0.10))
                 D = 0.42 if self.L > 3 else 0.3
                 k = max(2, int((z1 - z0 - 2 * D) / 0.75))
                 for zz in [z0 + D * q for q in (0.3, 0.62)] + [z0 + D + (z1 - z0 - 2 * D) * i / k for i in range(k + 1)] + [z1 - D * q for q in (0.62, 0.3)]:
@@ -1294,8 +1299,8 @@ def probox(uv):
     c.shape("fr", [(0, .580), (.385, .580), (.385, .728), (0, .728)], r=[0, .02, .02, 0], n=2, tile="grille_probox", depth=-.020)
     c.gap(["fr", "fr", "top", "top", "top"], [(0, .752), (.42, .752), (.655, L - .36), (.690, L - .66), (.700, L - 1.00)])
     # glass
-    c.shape("fr", [(0, 1.000), (.732, 1.000), (.612, 1.428), (0, 1.428)], r=[0, .045, .06, 0], tile="ws_probox", depth=-.017)
-    c.shape("fr", [(0, .966), (.700, .966), (.715, 1.030), (0, 1.030)], tile="trim")
+    c.shape("fr", [(0, 1.000), (.732, 1.000), (.612, 1.428), (0, 1.428)], r=[0, 0, .06, 0], tile="ws_probox", depth=-.017)
+    c.shape("fr", [(0, .966), (.7415, .966), (.7236, 1.030), (0, 1.030)], tile="trim")
     c.shape("sd", [(2.90, .965), (2.44, 1.392), (2.015, 1.405), (2.015, .965)], r=[.03, .06, .03, .03], tile="glass_front", depth=-.020)
     c.shape("sd", [(1.915, .965), (1.915, 1.405), (1.205, 1.402), (1.155, .965)], r=.03, tile="glass_rear", depth=-.020)
     c.shape("sd", [(1.065, .970), (1.115, 1.400), (.560, 1.385), (.455, 1.000), (.485, .970)], r=[.03, .03, .11, .03, .03], tile="glass_quarter", depth=-.020)
@@ -1371,8 +1376,8 @@ def hiace(uv):
     c.gap(["fr", "fr", "top", "top"], [(0, .828), (.50, .845), (.700, L - .235), (.745, L - .335)])
     c.gap(["fr", "sd"], [(0, .598), (L - .40, .598)], w=.012)
     # glass
-    c.shape("fr", [(0, 1.192), (.780, 1.192), (.690, 1.785), (0, 1.795)], r=[0, .05, .07, 0], tile="ws_hiace", depth=-.018)
-    c.shape("fr", [(0, 1.138), (.740, 1.138), (.762, 1.230), (0, 1.230)], tile="trim")
+    c.shape("fr", [(0, 1.192), (.780, 1.192), (.690, 1.785), (0, 1.795)], r=[0, 0, .07, 0], tile="ws_hiace", depth=-.018)
+    c.shape("fr", [(0, 1.138), (.7882, 1.138), (.7742, 1.230), (0, 1.230)], tile="trim")
     c.shape("sd", [(4.255, 1.245), (3.800, 1.745), (3.370, 1.755), (3.370, 1.245)], r=[.05, .09, .04, .04], tile="glass_front", depth=-.020)
     c.shape("sd", [(3.170, 1.765), (3.060, 1.265), (.390, 1.265), (.430, 1.765)], r=[.05, .09, .06, .09], tile="glass_van", depth=-.018)
     # doors
@@ -1439,15 +1444,15 @@ def carry(uv):
     c.gap(["fr", "sd"], [(0, .606), (3.116, .606)], w=.012)
     c.gap(["fr", "fr"], [(.555, .965), (.625, 1.030)], w=.012)
     # glass
-    c.shape("fr", [(0, 1.042), (.650, 1.042), (.560, 1.605), (0, 1.612)], r=[0, .04, .06, 0], tile="ws_carry", depth=-.016)
-    c.shape("fr", [(0, 1.018), (.620, 1.018), (.632, 1.070), (0, 1.070)], tile="trim")
+    c.shape("fr", [(0, 1.042), (.650, 1.042), (.560, 1.605), (0, 1.612)], r=[0, 0, .06, 0], tile="ws_carry", depth=-.016)
+    c.shape("fr", [(0, 1.018), (.6538, 1.018), (.6455, 1.070), (0, 1.070)], tile="trim")
     c.shape("sd", [(2.985, 1.085), (2.725, 1.585), (2.180, 1.595), (2.180, 1.085)], r=[.04, .07, .04, .04], tile="glass_front", depth=-.018)
     c.shape("re", [(0, 1.190), (.480, 1.190), (.480, 1.500), (0, 1.500)], r=[0, .07, .07, 0], tile="glass_tail", depth=-.017)
     # doors
     c.gap("sd", [(3.080, 1.035), (3.110, .90), (3.110, .60), (2.985, .475)])
     c.gap("sd", [(2.715, 1.640), (2.090, 1.640), (2.090, .345), (2.120, .300), (2.425, .300)])
     c.gap("sd", [(3.110, .860), (2.090, .860)], w=.010, col=(.55, .55, .55))
-    lim = {.360: [(0, 2)], .460: [(0, 2)], .575: [(0, 2)], .620: [(0, 2)], .760: [(0, 2)], .900: [(0, 2)], .990: [(0, 2)]}
+    lim = {.460: [(0, 2)], .575: [(0, 2)], .620: [(0, 2)], .760: [(0, 2)], .900: [(0, 2)], .990: [(0, 2)]}
     c.skin(cols=(2.5,), limits=lim)
     c.soft_box(.815, 1.215, 2.955, .125, .215, .085, .028, "handle")
     c.pair(.690, .780, 1.130, 1.165, 2.940, 2.975, "handle", skip="LR")
@@ -1606,7 +1611,7 @@ def ybs(uv):
     c.shape("re", [(0, .845), (.290, .845), (.290, 1.080), (0, 1.080)], r=[0, .02, .02, 0], n=1, col=(.86, .86, .86), depth=-.016, wall="paint")
     c.gap("re", [(.900, .845), (.900, 1.500), (0, 1.500)], w=.014)
     ends = [(0, 2), (3, 5)]
-    lim = {.500: ends, .660: ends, .795: ends, .832: ends, 1.100: ends, 1.360: ends, 1.420: ends}
+    lim = {.660: ends, .795: ends, .832: ends, 1.100: ends, 1.360: ends, 1.420: ends}
     c.skin(cols=(2.2, 2.4, 2.6, 2.8), limits=lim)
     # air-con on the roof, a hatch, mirrors on arms, wipers
     y = 2.955
@@ -1788,15 +1793,27 @@ def check():
             plate.append((q, round(y, 3), best and round(best[1], 2), best and best[2], bool(ok)))
             if ok and hit is None:
                 hit = (q, round(y, 3))
-        # open edges: every edge of Body + Detail welded by place should have a partner, or be hidden inside
+        # traffic meshes get box collision (TrafficLOD tidy): then the ray stops at the rearmost box, not at the panel
+        want = {"A_probox": .665, "C_hiace": .740, "H_carry": .592, "D_ybs": .9625}[key]  # the real plate's middle, metres
+        deep = None
+        for pn, m in parts.items():
+            for t in range(0, len(m["I"]), 3):
+                A, B, C = (m["P"][j] for j in m["I"][t:t + 3])
+                n3 = cross(sub(B, A), sub(C, A))
+                if n3[2] > 1e-9:
+                    z = A[2] - (n3[0] * (0 - A[0]) + n3[1] * (want - A[1])) / n3[2]
+                    pnt = (1e-5, want, z)
+                    if all(cross(sub(b, a), sub(pnt, a))[2] >= -1e-9 for a, b in ((A, B), (B, C), (C, A))) and (deep is None or z > deep):
+                        deep = z
+        spot = dict(box=[round(lo[1] + H * .3, 3), round(max(max(p[2] for p in q["P"]) for q in parts.values()) + .06 / k, 3)], PlateK=round((want - lo[1]) / H, 3), PlateIn=round((hi[2] - deep) / (hi[2] - lo[2]), 4), best=[want, round(deep + .06 / k, 3)])
         ol, oh = box_of(old[name])
         rep[key] = dict(tris=sum(tris.values()), parts=tris, budget=BUDGET[key], size=[round(hi[i] - lo[i], 3) for i in range(3)], low=[round(v, 3) for v in lo], old_size=[round(oh[i] - ol[i], 3) for i in range(3)],
-                        flicker_pairs=len(bad), flicker=worst, inside_out=wrong, plate_first=hit, plate_rays=plate, verts=sum(len(q["P"]) for q in parts.values()),
+                        flicker_pairs=len(bad), flicker=worst, inside_out=wrong, plate_first=hit, plate=spot, plate_rays=plate, verts=sum(len(q["P"]) for q in parts.values()),
                         hubs={w: [round(v, 3) for v in parts[w]["hub"]] for w in ("FL", "FR", "RL", "RR")})
         r = rep[key]
         print("\n%s  tris %d / %d  verts %d  %s" % (key, r["tris"], r["budget"], r["verts"], tris))
         print("  size", r["size"], "old", r["old_size"], " flicker pairs", len(bad), " faces against their normal", wrong)
-        print("  plate", hit, plate)
+        print("  plate", spot)
         for w in worst:
             print("   flicker", w)
         if where:
@@ -1914,6 +1931,19 @@ def render(views):
             for obs, _ in s.values():
                 for o in obs:
                     o.hide_render = True
+        for o in [o for o in bpy.data.objects if o.name.startswith("plate")]:
+            bpy.data.objects.remove(o)
+        if v.get("plate"):  # the plate as the game puts it on (1.07 x 0.49 studs)
+            kk, (py, pz) = v["plate"]
+            for nm, w, hh, dz, col in (("plate0", .535, .245, 0, (.8, .8, .8)), ("plate1", .50, .21, .004, (.02, .02, .02))):
+                pm = bpy.data.meshes.new(nm)
+                pm.from_pydata([(-w, -pz * kk - dz, py * kk - hh), (w, -pz * kk - dz, py * kk - hh), (w, -pz * kk - dz, py * kk + hh), (-w, -pz * kk - dz, py * kk + hh)], [], [(0, 1, 2, 3)])
+                mm = bpy.data.materials.new(nm)
+                mm.diffuse_color = (*col, 1)
+                mm.use_nodes = True
+                next(n for n in mm.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*col, 1)
+                pm.materials.append(mm)
+                sc.collection.objects.link(bpy.data.objects.new(nm, pm))
         for (st, key, x, y, yaw) in v["show"]:
             for o in sets[st][key][0]:
                 o.hide_render = False
@@ -1956,6 +1986,11 @@ def view_list(which=None):
         for n, a, b in (("closefront", (c * .55, L / 2 + c * .75, 3.6), (0.6, L / 2 - 1.4, 1.9)), ("closerear", (c * .55, -L / 2 - c * .75, 3.6), (0.6, -L / 2 + 1.4, 2.2)),
                         ("closeside", (c * 1.15, 0, 3.2), (0, 0, 2.4)), ("above", (5.5, L * .55, z * 2 + L * .42), (0, 0, z * 1.4))):
             V.append(dict(name=f"new_{key}_{n}", set="new", show=sh, cam=a, look=b, res=(1100, 760), fov=46))
+        rep = os.path.join(WORK, "report.json")
+        if os.path.exists(rep):
+            q = json.load(open(rep))[key]
+            for way in ("box", "best"):
+                V.append(dict(name=f"new_{key}_plate_{way}", set="new", show=sh, cam=(4.5, -L / 2 - 7, 3.9), look=(0, -L / 2, 2.2), res=(900, 640), fov=44, plate=(L / q["size"][2], q["plate"][way])))
         for dist in (15, 30, 60):  # driver's eye (3.9 studs up), the game camera's 70 degrees
             for st in ("old", "new"):
                 V.append(dict(name=f"{st}_{key}_drive{dist}", set=st, show=[(st, key, 0, 0, 0)], cam=(-6, -L / 2 - dist, 3.9), look=(0.5, 0, 2.6), res=(1280, 720), fov=70))

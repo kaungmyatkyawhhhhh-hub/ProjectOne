@@ -1660,9 +1660,11 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 			t.Color = if braking then TAIL_BRAKE elseif lightsOn then TAIL_DIM else Color3.fromRGB(60, 0, 4)
 		end
 	end
+	-- (24 Dec) by day a brake lamp lights itself, not the road and the next car (it painted a white car pink at noon)
+	local dark = 0.12 + 0.88 * CarLamps.night()
 	for _, g in rearGlow do
 		g.Enabled = lightsOn or braking
-		g.Brightness = if braking then 2.2 else 0.6
+		g.Brightness = (if braking then 2.2 else 0.6) * dark
 	end
 end
 local function setTails(s: State)
