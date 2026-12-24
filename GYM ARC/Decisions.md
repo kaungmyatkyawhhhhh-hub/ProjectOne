@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4896 (saved, not published): two small menu faults (gui-modern)
+- **Decision:** pose words hide while any window is open; a goal that costs coins shows the coins in its bar. The Poses camera change waits for the first update.
+- **Reason:** the words covered days 22 and 23 of the calendar; "600 / 600 coins" stood over a bar at 38%.
+- **Where:** `PoseClient` liftOverGoal(), `NextGoalClient` (powerBar, plates, g.fraction).
+- **Checked:** `Progress/2026-12-25 Calendar, Poses and Gym Buddy card v4890.md`, last part.
+- **Don't:** let a bar show another number than the words above it.
+
 ## 25 Dec 2026, v4890 (saved, not published): calendar, Poses, one picture for one thing (gui-modern)
 - **Decision (owner, "Yes, build it"):** calendar with pack presents on cards of another colour; Poses shows the player's real character beside eight colour cards.
 - **Decision (coordinator):** Stats = blue star, the book is only More; the open chest is only Items; Packs tab and Starter Pack = gift pile; Premium Pack = closed chest.

@@ -36,3 +36,12 @@ No errors from these scripts in the last two Plays. Old lines still there: Event
 - Not done: grey WRESTLE button in the arm ladder, boss card words of 9 to 10 px on the phone.
 
 Goal: calendar and Poses as the owner approved them ("Yes, build it"), one picture for one thing, Body button free on the phone | Check: `test/poses.luau` 8 faults on v4884, 0 now (PC); right-hand cards 4 of 4 and buttons + title bars pass again (both failed on v4881); Gym Buddy card lay on Body, now clear (phone picture) | Verified by: NOT YET, onboarding re-checks | Buffer: two lines | 3D gate: no 3D
+
+## Added in v4896 (saved, not published; on top of the auras session's v4894)
+From [[2026-12-25 Check of v4890 (menus)]]:
+- **Pose words over the calendar:** the pose name and "Move or jump to stop" hide while any window is open, and come back after it if the pose is still held (`PoseClient`, one line).
+- **Bar at 600 / 600 coins:** goals that cost coins (Power Bar, Silver plates) show the coins in the bar; other goals show the workout as before. The title counts the goals (`NextGoalClient`). The Silver plates goal was not seen in Play.
+- **Not changed: the Poses camera.** That fault came from the Studio tool. A real weak spot stays: if one of our own scenes gives the camera back while Poses is open, the window lets go of it. Fix and check, not tried in the game, are ready for the first update: `Patches/after Christmas/bought icon menus/later/`.
+- Console: no script errors. New in it: asset 124402305158630 does not load; it is in none of our scripts and on nothing in the running game, so I do not know where it comes from.
+
+Goal: no leftover words on other windows, and a bar that matches its words | Check: `test/small_faults.luau` 2 faults on v4894, 0 now (PC); looked at on the small phone | Verified by: NOT YET, onboarding re-checks | Buffer: one line | 3D gate: no 3D

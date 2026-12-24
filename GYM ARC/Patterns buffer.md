@@ -2,6 +2,7 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 25 Dec | gui-modern | a bar at 38% stood under "600 / 600 coins": the bar counted the day's goals, the words counted coins | one bar, one number: the one in the words above it
 - 25 Dec | gui-modern | Studio's execute_luau puts the camera back when it ends, so a window that turns the camera looked broken: open it with task.delay, after the call | rule out the test tool before you fix the game
 - 25 Dec | gui-modern | a pop-up card was placed while its screen was still hidden, so it used made-up sizes and lay 47 px off on a notch phone: turn the screen on first, place it again 0.1 s later | measure only what is drawn
 - 25 Dec | gui-modern | the right-hand cards grew to the bottom: automatic HEIGHT counted our plate, the same mistake as the button WIDTH fixed before; I fixed one side only. Second time, so now a check: `test/right_cards.luau` | fix the class, not the case
