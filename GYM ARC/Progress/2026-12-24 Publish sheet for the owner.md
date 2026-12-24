@@ -4,6 +4,10 @@ created: 2026-12-24
 ---
 # Publish sheet
 
+> **WAIT, 24 Dec, about 14:50 PC clock: do not press Publish now.** The owner wants the new menus and the 3D tilt in this update ("get it in the game, i dont want one at a time"). They are going into Studio now, so the open place is no longer v4828. Publish only when a new READY line with a new version number stands here. v4828 stays in the version history as the way back.
+>
+> **Checked 24 Dec, 23:35 PC clock: v4874 is NOT ready.** On a small phone the Christmas Pass runs off the screen, and two cards for new players have dark words on dark. Being fixed. Still wait.
+
 Do the steps from top to bottom. Only you do these; no session touches the website. Prices were read from Roblox on 24 Dec, 03:56 PC clock.
 
 ## 1. Steps
@@ -12,9 +16,11 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
-**Publish (only after a session says READY)**
+**Publish: WAIT for a new READY line here.** (v4828 was READY on 24 Dec 13:13; the open place is newer now.)
+   **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
 3. [ ] Studio: **File > Publish**. Write down the new version: ______
-4. [ ] **Phone, 5 minutes, right away:** join on a real phone. Walk with the stick, jump, do one set, open the Shop, open Christmas, leave and join again. Is your progress still there? *(A phone can only play a published version, so this can't come before step 3.)*
+   **Straight after publishing, before anything else:** Creator Hub > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" **on**. Old servers keep running the old game, and the old game can damage a save that has already been in the new one.
+4. [ ] **Phone, 5 minutes, right away:** join on a real phone. (No dark grey top and long black pants on your player? Then you're still on an old server: leave, wait a minute, join again.) Walk with the stick, jump, do one set, open the Shop, open Christmas, leave and join again. Use the same account: nothing may be lower or missing compared with what you wrote down. **Higher is fine:** the new version has 25 Growth Spurts instead of 6 and turns old boosts and cards into new ones and coins, so an old save can show a higher spurt and more coins. With a friend or a second account: do you both see each other, with clothes on? Put on a skin: do the clothes stay on until it shows? *(A phone can only play a published version, so this can't come before step 3.)*
 5. [ ] Something badly broken? Stop here and go to part 5.
 
 **Creator Hub (right after the phone check, in one go)**
