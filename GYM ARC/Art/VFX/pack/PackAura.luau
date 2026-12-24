@@ -82,7 +82,8 @@ function PackAura.Build(character: Model, look: string, main: Color3, hot: Color
 
 	local share = if others then 0.5 else 1
 	local okL, LowEnd = pcall(require, Shared.LowEnd)
-	if okL and LowEnd.IsLowEnd() then share *= 0.5 end
+	local low = okL and LowEnd.IsLowEnd()
+	if low then share *= 0.5 end
 	local behind = -(math.clamp(ext.Z, 1, 3 * s) + 0.7)
 	local self = setmetatable({ box = box, layers = {}, power = 0, lod = 0, share = share }, Handle)
 	for i, L in ipairs(layers) do
@@ -113,6 +114,7 @@ function PackAura.Build(character: Model, look: string, main: Color3, hot: Color
 			e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 		end
 		e.ZOffset = behind - i * 0.05
+		if low then e:SetAttribute("MobileRate", L[2]) end -- (already halved here: MobilePerfClient must not halve it again)
 		e.Parent = box
 		table.insert(self.layers, { e = e, full = L[2] })
 	end
