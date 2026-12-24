@@ -234,3 +234,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 24 Dec | tutorial-audit | thought the X was broken; Roblox's own notification window lay over the game, unseen in screenshots | when no click arrives at all, read CoreGui first
 - 25 Dec | tutorial-audit | opened every window and passed the walking screen, but never pressed the small ">" on its card; behind it was an empty panel as high as the screen | press every button on the walking screen too, not only the ones that open a window
 - 25 Dec | tutorial-audit | a tour said "tap a trainer" and listened to the frame, not to the button inside it | do what the helper says, word for word, and see that it moves on
+- 25 Dec | tutorial-audit | Open all looked dead for 3 taps: Roblox's own notification window, invisible in pictures, was eating every click | when a button seems dead, look for a Roblox window on top before calling it a fault
