@@ -52,10 +52,11 @@ SHAPES = {
 }
 class Geo:
     def __init__(self):
-        self.v, self.f, self.uv, self.n = [], [], [], []
+        self.v, self.f, self.uv, self.n, self.c = [], [], [], [], []
 
-    def add_v(self, p):
+    def add_v(self, p, c=1.0):
         self.v.append(Vector(p))
+        self.c.append(c)                                          # shade baked in the vertex colour (far trees only)
         return len(self.v) - 1
 
     def face(self, ids, uvs, nrm):
@@ -299,6 +300,9 @@ def build(name):
     return g, cards, len(cr.lobes)
 
 
+FAR_TOP, FAR_LOW = 0.74, 0.42                      # shade of a far tier, top and hem (matched to the near trees at 500 studs)
+
+
 def build_far(name):
     """the far tree, opaque (a far tree has no SurfaceAppearance: 27,000 of them, and Roblox cuts no holes without one):
     the same trunk and limbs, and one jagged leafy hat per lobe, so the outline is still this tree with sky under it"""
@@ -310,27 +314,42 @@ def build_far(name):
     tube(g, [base, fork], [s["r0"] * 1.05, s["r0"] * 0.8], 4, seed=s["seed"])
     for i, l in enumerate(limbs):
         tube(g, [l[0], l[12]], [s["r0"] * 0.55, s["r0"] * 0.2], 3, seed=i + 1)
-    for c, rad in cr.lobes:
-        names = s["top_s"] if c.z > s["rim"] else s["low_s"]
-        x0, y0, x1, y1 = ATL["sprites"][r.choice(names)]["rect"]
-        um, vm, su, sv = (x0 + x1) / 2, 1 - (y0 + y1) / 2 - (y1 - y0) * 0.02, (x1 - x0) * 0.33, (y1 - y0) * 0.34
-        top = g.add_v(c + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), rad * cr.flat)))
-        ring, n, a0 = [], 7, r.uniform(0, 6.28)
-        for k in range(n):
-            a = a0 + 2 * math.pi * k / n
-            w = rad * (r.uniform(1.0, 1.16) if k % 2 else r.uniform(0.80, 0.96))
-            p = c + Vector((math.cos(a) * w, math.sin(a) * w, rad * r.uniform(-0.30, 0.10)))
-            out = Vector((p.x - cr.c.x, p.y - cr.c.y, 0)).normalized()
-            ring.append((g.add_v(p), a, (out * 0.6 + Vector((math.cos(a), math.sin(a), 0)) * 0.5 + Vector((0, 0, 0.35))).normalized()))
+    for li, (c, rad) in enumerate(cr.lobes):
+        sp = r.choice(s["top_s"] if c.z > s["rim"] else s["low_s"])
+        x0, y0, x1, y1 = ATL["sprites"][sp]["rect"]
+        flame = sp.startswith("flame")                            # (flame sprays: the flowers are in the upper half)
+        um, vm = (x0 + x1) / 2, 1 - (y0 + y1) / 2 + (y1 - y0) * (0.12 if flame else -0.02)
+        su, sv = (x1 - x0) * 0.33, (y1 - y0) * (0.24 if flame else 0.34)
+        m = 4 if li < s["rings"][0][1] and li % 3 < 2 else 3      # fewer corners on the inner lobes
+        a0 = r.uniform(0, 6.28)
 
-        def uv(a, q):
-            return um + math.cos(a) * su * q, vm + math.sin(a) * sv * q
-        for k in range(n):
-            a, b = ring[k], ring[(k + 1) % n]
-            g.face([top, a[0], b[0]], [uv(0, 0), uv(a[1], 1), uv(b[1], 1)], [Vector((0, 0, 1)), a[2], b[2]])
-        for k in range(1, n - 1):                                 # the underside
-            t = [ring[0], ring[k + 1], ring[k]]
-            g.face([q[0] for q in t], [uv(q[1], 0.9) for q in t], [Vector((0, 0, -1))] * 3)
+        tint = r.uniform(0.88, 1.08)
+
+        def ring(n, w0, w1, z0, z1, lift, shade):
+            out = []
+            for k in range(n):
+                a = a0 + 2 * math.pi * k / n
+                w = rad * (w1 if k % 2 else w0) * r.uniform(0.94, 1.06)
+                p = c + Vector((math.cos(a) * w, math.sin(a) * w, rad * r.uniform(z0, z1)))
+                o = Vector((p.x - cr.c.x, p.y - cr.c.y, 0)).normalized()
+                q = w / rad / 1.12
+                out.append((g.add_v(p, shade * tint * r.uniform(0.9, 1.1)), (o * 0.5 + Vector((math.cos(a), math.sin(a), 0)) * 0.6 + Vector((0, 0, lift))).normalized(),
+                            (um + math.cos(a) * su * q, vm + math.sin(a) * sv * q)))
+            return out
+
+        def tri(*t):
+            g.face([q[0] for q in t], [q[2] for q in t], [q[1] for q in t])
+        up = ring(m, 0.52, 0.66, cr.flat * 0.78, cr.flat * 1.0, 1.3, FAR_TOP)       # a rounded leafy tier, no underside
+        low = ring(2 * m, 0.90, 1.12, -0.34, -0.02, 0.25, FAR_LOW)                       # (from the road a far tree is never seen from below)
+        tri(up[0], up[1], up[2])
+        if m == 4:
+            tri(up[0], up[2], up[3])
+        for k in range(m):
+            u, u2 = up[k], up[(k + 1) % m]
+            l0, l1, l2 = low[2 * k], low[2 * k + 1], low[(2 * k + 2) % (2 * m)]
+            tri(u, l0, l1)
+            tri(u, l1, u2)
+            tri(u2, l1, l2)
     return g
 
 
@@ -338,9 +357,9 @@ def build_far(name):
 _mat = {}
 
 
-def leaf_material(image):
-    if image in _mat:
-        return _mat[image]
+def leaf_material(image, solid=False):
+    if (image, solid) in _mat:
+        return _mat[image, solid]
     m = bpy.data.materials.new("TreeAtlas")
     m.use_nodes = True
     nt = m.node_tree
@@ -348,18 +367,19 @@ def leaf_material(image):
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = bpy.data.images.load(os.path.join(IMP, image), check_existing=True)
     nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
-    nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    if not solid:
+        nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
     b.inputs["Roughness"].default_value = 1.0
     b.inputs["Specular"].default_value = 0.0
     m.blend_method = "CLIP"
     m.shadow_method = "CLIP"
     m.alpha_threshold = 0.5
     m.use_backface_culling = True
-    _mat[image] = m
+    _mat[image, solid] = m
     return m
 
 
-def to_object(name, g, image="tree_atlas.png"):
+def to_object(name, g, solid=False):
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in g.v], [], g.f)
     uvl = me.uv_layers.new(name="UVMap")
@@ -371,7 +391,12 @@ def to_object(name, g, image="tree_atlas.png"):
     me.normals_split_custom_set([tuple(n) for f in g.n for n in f])
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    me.materials.append(leaf_material(image))
+    if solid:
+        col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+        for l in me.loops:
+            k = min(1.0, g.c[l.vertex_index])
+            col.data[l.index].color_srgb = (k, k, k, 1)
+    me.materials.append(leaf_material("tree_atlas.png", solid))
     return ob
 
 
@@ -431,7 +456,7 @@ def main():
         near[n] = to_object(n, g)
         info[n] = dict(tris=g.tris(), cards=cards, lobes=nc, **bbox_studs(near[n]))
         g = build_far(n)
-        far[n] = to_object(n + "_Far", g)
+        far[n] = to_object(n + "_Far", g, True)
         info[n + "_Far"] = dict(tris=g.tris(), cards=0, **bbox_studs(far[n]))
     for k, v in info.items():
         print("%-11s tris %5d cards %4d  size %s" % (k, v["tris"], v["cards"], [round(x, 1) for x in v["size"]]))
