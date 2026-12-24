@@ -28,7 +28,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = [a[5:].split(",") for a in ARGS if a.startswith("only=")]
 
 # rx, ry crown half widths (m); top / rim = height of the crown's top and of its lower edge; power = dome shape (higher =
-# flatter top); lobe = size of the leaf masses the crown is made of; rings = lobes per ring from the rim inwards
+# flatter top); flat = how flat the lobes are; lobe = size of the leaf masses the crown is made of; rings = lobes per ring from the rim inwards
 SHAPES = {
     # the wide rain tree umbrella
     "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
@@ -39,9 +39,9 @@ SHAPES = {
                   fork=2.3, limbs=4, r0=0.54, lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"),
                   edge_s=("tip", "rainB", "rainA"), size=(2.7, 3.7), step=1.08, tilt=0.16),
     # the slim dark roadside tree of Kabar Aye (mango / mahogany type): taller than wide
-    "Shade": dict(seed=7, rx=5.4, ry=5.1, top=13.6, rim=5.6, power=2.2, lobe=(2.2, 2.9), rings=((0.60, 6), (0.45, 5), (0.0, 1)),
-                  fork=3.6, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",),
-                  size=(2.2, 3.0), step=0.92, drop=(0, 2.6, 0)),
+    "Shade": dict(seed=7, rx=5.3, ry=5.0, top=12.9, rim=5.6, power=2.2, lobe=(2.3, 2.9), rings=((0.62, 6), (0.56, 5), (0.26, 3)),
+                  fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",),
+                  size=(2.2, 3.0), step=0.98, drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
                    fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB"),
@@ -50,9 +50,6 @@ SHAPES = {
                    fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"),
                    edge_s=("flameB", "flameA", "tip"), size=(2.3, 3.1), step=0.92, tilt=-0.14),
 }
-FLAT = 0.52                                  # lobes are wider than tall
-
-
 class Geo:
     def __init__(self):
         self.v, self.f, self.uv, self.n = [], [], [], []
@@ -117,6 +114,7 @@ class Crown:
         self.s = s
         self.c = Vector((s["lean"][0], s["lean"][1], s["rim"] - 0.4))
         self.lobes = []
+        self.flat = s.get("flat", 0.52)
         for i, (q, n) in enumerate(s["rings"]):
             a0 = r.uniform(0, 6.28)
             for k in range(n):
@@ -124,7 +122,7 @@ class Crown:
                 qq = q * r.uniform(0.88, 1.10)
                 x, y = self.c.x + math.cos(az) * s["rx"] * qq, self.c.y + math.sin(az) * s["ry"] * qq
                 rad = r.uniform(*s["lobe"])
-                z = self.z(x, y) - rad * FLAT - (s.get("drop", (0, 0, 0))[i]) + r.uniform(-0.55, 0.45)
+                z = self.z(x, y) - rad * self.flat - (s.get("drop", (0, 0, 0))[i]) + r.uniform(-0.55, 0.45)
                 self.lobes.append((Vector((x, y, z)), rad))
 
     def z(self, x, y):
@@ -142,10 +140,10 @@ def leaf_points(cr, r, step):
             az = r.uniform(0, 6.283)
             rr = math.sqrt(1 - zz * zz)
             u = Vector((rr * math.cos(az), rr * math.sin(az), zz))
-            p = c + Vector((u.x * rad, u.y * rad, u.z * rad * FLAT))
-            if any(lj != li and Vector((p.x - d.x, p.y - d.y, (p.z - d.z) / FLAT)).length < q * 0.86 for lj, (d, q) in enumerate(cr.lobes)):
+            p = c + Vector((u.x * rad, u.y * rad, u.z * rad * cr.flat))
+            if any(lj != li and Vector((p.x - d.x, p.y - d.y, (p.z - d.z) / cr.flat)).length < q * 0.86 for lj, (d, q) in enumerate(cr.lobes)):
                 continue
-            n = Vector((u.x / rad, u.y / rad, u.z / (rad * FLAT))).normalized()
+            n = Vector((u.x / rad, u.y / rad, u.z / (rad * cr.flat))).normalized()
             cand.append((p, n, li))
     r.shuffle(cand)
     keep = []
@@ -216,7 +214,7 @@ def limbs_of(s, r, cr):
             math.cos(math.atan2(cr.lobes[k][0].y - fork.y, cr.lobes[k][0].x - fork.x) - want) * 3
             + 0.25 * (cr.lobes[k][0] - fork).length))
         used.add(best)
-        end = cr.lobes[best][0] - Vector((0, 0, cr.lobes[best][1] * FLAT * 0.25))
+        end = cr.lobes[best][0] - Vector((0, 0, cr.lobes[best][1] * cr.flat * 0.25))
         az = math.atan2(end.y - fork.y, end.x - fork.x)
         start = fork + Vector((math.cos(az), math.sin(az), 0)) * s["r0"] * 0.25 + Vector((0, 0, r.uniform(-0.35, 0.05)))
         mid = start.lerp(end, r.uniform(0.40, 0.52)) + Vector((0, 0, r.uniform(0.1, 1.0)))
@@ -234,7 +232,7 @@ def limbs_of(s, r, cr):
                 d = (c - l[k]).length + max(0, l[k].z - c.z + 0.8) * 1.5
                 if best is None or d < best[0]:
                     best = (d, l[k])
-        twigs.append((best[1], c - Vector((0, 0, rad * FLAT * 0.3)), best[0]))
+        twigs.append((best[1], c - Vector((0, 0, rad * cr.flat * 0.3)), best[0]))
     return base, fork, limbs, twigs
 
 
@@ -255,7 +253,7 @@ def build(name, mid=False):
         tube(g, tr, [r0 * 1.2, r0 * 0.78, r0 * 0.7], 5, seed=s["seed"])
     for i, l in enumerate(limbs):
         k = [0, 3, 6, 9, 12] if not mid else [0, 6, 12]
-        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.74 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
+        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.88 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
     if not mid:
         for i, (a, p, d) in enumerate(twigs):
             m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
@@ -272,7 +270,7 @@ def build(name, mid=False):
             a = a0 + k * 2.1 + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(a), math.sin(a), 0))
             w = rad * r.uniform(0.95, 1.15) * (1.0 if not mid else 1.5)
-            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30 if not mid else 0) + Z * (rad * FLAT * r.uniform(-0.15, 0.30)),
+            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30 if not mid else 0) + Z * (rad * cr.flat * r.uniform(-0.15, 0.30)),
                       -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, look="under")
             cards += 1
     for p, n, li in pts:
@@ -297,7 +295,8 @@ def build(name, mid=False):
             look = "side"
         else:
             sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
-            up, face = Z + out * (r.uniform(0.15, 0.55) - 0.75 * max(0, n.z)), out + Z * 0.3
+            back = r.uniform(0.9, 2.2) if n.z > 0.55 and r.random() < 0.55 else 0.75      # part of the roof lies back: it
+            up, face = Z + out * (r.uniform(0.15, 0.55) - back * max(0, n.z)), out + Z * 0.3   # is seen from above too
         wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(0.38, 0.66), ncen, cr, r.random() < 0.5,
                   droop=r.uniform(0.0, 0.18), look=look, back=look == "side")
         cards += 1
@@ -420,8 +419,10 @@ def main():
         L = (len(names) - 1) * 20
         shoot(sc, cam, (L / 2, -46 if L else -30, 2.2), (L / 2, 0, 6.0), 32 if L else 34, os.path.join(OUTR, "r_row.png"))
         shoot(sc, cam, (-14, -16, 1.8), (0 if not L else 8, 0, 6.5), 60, os.path.join(OUTR, "r_street.png"))
+        shoot(sc, cam, (L / 2, -50, 38), (L / 2, 0, 6.0), 34, os.path.join(OUTR, "r_above.png"))
         shoot(sc, cam, (2.5, -7.0, 1.6), (0, 0, 7.5), 70, os.path.join(OUTR, "r_under.png"))
         shoot(sc, cam, (L / 2, 200 - 46, 2.2), (L / 2, 200, 6.0), 32, os.path.join(OUTR, "r_mid.png"))
 
 
-main()
+if __name__ == "__main__":
+    main()
