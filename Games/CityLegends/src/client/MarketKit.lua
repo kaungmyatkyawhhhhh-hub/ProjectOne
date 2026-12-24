@@ -272,6 +272,16 @@ local function sheetPicture(parent, name, x, y, w, h, color)
 	})
 end
 
+-- the dark shape of a car: nobody knows yet which one it is
+function MarketKit.darkCar(parent, x, y, w, h)
+	if CrateArt.sheet ~= "" then
+		return sheetPicture(parent, "Car", x, y, w, h, INK)
+	end
+	local box = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent })
+	UI.kit.icon("car", box, math.min(w, h * 1.9), INK)
+	return box
+end
+
 -- one chance: a dark car with a "?", the chance, the rarity's name
 function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 	local c = MarketKit.RARITY[rarity]
@@ -285,12 +295,7 @@ function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 		edge(c[1], 1.5),
 	})
 	local carH = v.sh * 1.3
-	if CrateArt.sheet ~= "" then
-		sheetPicture(f, "Car", w * 0.05, h * 0.05, w * 0.9, carH, INK)
-	else
-		local box = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(w / 2 - carH, h * 0.04), Size = UDim2.fromOffset(carH * 2, carH), Parent = f })
-		UI.kit.icon("car", box, carH * 1.9, INK)
-	end
+	MarketKit.darkCar(f, w * 0.05, h * 0.05, w * 0.9, carH)
 	text(f, "?", v.sh * 0.95, 0, h * 0.04, w, carH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
 	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.4, w - 4, h * 0.32, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center })
 	text(f, MarketKit.rarityName(rarity), v.ft * k, 2, h * 0.69, w - 4, h * 0.27, { TextColor3 = c[2], TextXAlignment = Enum.TextXAlignment.Center })
@@ -628,7 +633,8 @@ function MarketKit.window(o)
 		if under and under.Parent then
 			under.Enabled = true
 		end
-		UI.modalOpen = modalBefore
+		-- (the menu under it may be gone by now: then no screen is open any more)
+		UI.modalOpen = modalBefore and not (o.under and not o.under.Parent)
 		-- (a moment later: the key that closed this must not close the menu under it too)
 		task.delay(0.15, function()
 			if not openWindow then
@@ -638,6 +644,13 @@ function MarketKit.window(o)
 		if o.onClose then
 			o.onClose()
 		end
+	end
+	if o.under then
+		table.insert(win.conns, o.under.AncestryChanged:Connect(function()
+			if not o.under.Parent then
+				win.close()
+			end
+		end))
 	end
 	table.insert(win.conns, UserInputService.InputBegan:Connect(function(input)
 		local key = input.KeyCode

@@ -58,7 +58,7 @@ local function resultPage(win, page, list, best, done)
 	end
 	local buttonsY = H - v.bh - v.g * 0.5
 	-- the car
-	K.glow(page, colors[1], 0, H * 0.14, carW, H * 0.6)
+	K.glow(page, colors[1], -W, H * 0.14, W * 3, H * 0.6) -- (over the whole screen: no edges)
 	K.car(page, car.id, 0, v.fn * 2.6 + v.fs, carW, buttonsY - v.fn * 2.6 - v.fs * 3.2)
 	K.text(page, string.upper(K.rarityName(car.r)), v.fs * 1.3, 0, v.g * 0.5, carW, v.fs * 1.7, mid({ TextColor3 = colors[2], FontFace = K.HEAVY }))
 	K.text(page, Cars.get(car.id).Name, v.fn * 1.5, 0, v.g * 0.5 + v.fs * 1.7, carW, v.fn * 1.9, mid({ FontFace = K.HEAVY }))
@@ -165,10 +165,23 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	-- the scene
 	local cw, ch = H * 0.92, H * 0.62
 	local cx, cy = (W - cw) / 2, (H - ch) / 2
-	local halo = K.glow(page, colors[1], W * 0.5 - cw * 0.9, cy - ch * 0.2, cw * 1.8, ch * 1.4)
+	local halo = K.glow(page, colors[1], -W, cy - ch * 0.2, W * 3, ch * 1.4)
 	halo.Visible = false
 	local box, doors, inside = K.container(page, crate, cx, cy, cw, ch)
-	local light = new("Frame", { BackgroundColor3 = colors[1], BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = inside })
+	-- inside: light from the back wall, a floor, the dark shape of a car
+	local light = new("Frame", { BackgroundColor3 = K.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 2, Parent = inside }, {
+		new("UIGradient", {
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, colors[1]:Lerp(K.INK, 0.55)),
+				ColorSequenceKeypoint.new(0.28, colors[1]),
+				ColorSequenceKeypoint.new(0.5, colors[2]:Lerp(K.WHITE, 0.45)),
+				ColorSequenceKeypoint.new(0.72, colors[1]),
+				ColorSequenceKeypoint.new(1, colors[1]:Lerp(K.INK, 0.55)),
+			}),
+		}),
+	})
+	new("Frame", { BackgroundColor3 = K.INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Position = UDim2.fromScale(0, 0.8), Size = UDim2.fromScale(1, 0.2), Parent = light })
+	K.darkCar(light, cw * 0.14, ch * 0.36, cw * 0.66, ch * 0.48)
 	local seam = new("Frame", { BackgroundColor3 = colors[2], BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 3, 1, 0), ZIndex = 6, Parent = inside })
 	K.button(page, W - v.bw * 1.2, v.g * 0.5, v.bw * 1.2, v.bh, v, "plain", S.get("crate.skip"), "", result)
 	box.Position = UDim2.fromOffset(cx, cy - H * 0.5)
@@ -199,7 +212,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		-- the doors turn on their outer sides: they get narrow and dark
 		seam.Visible = false
 		halo.Visible = true
-		light.BackgroundTransparency = 0.1
+		light.Visible = true
 		Audio.whoosh(0.7, 0.8)
 		for _, door in ipairs(doors) do
 			tween(door, 0.6, { Size = UDim2.fromScale(0.06, 1), BackgroundColor3 = K.hex("#8a8f9c") }, Enum.EasingStyle.Quint)

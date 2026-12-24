@@ -2,6 +2,7 @@
 plain Lua (preview.lua), each screen as a page, photographed with headless Chrome.
 Usage: python tools/market/preview.py outfolder [name part]     (needs lua 5.4 and Chrome; 3D cars and part pictures are blank)"""
 import glob, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 import run
 
 out = os.path.abspath(sys.argv[1])
@@ -33,12 +34,16 @@ if(n<=7)t.style.background='#f0f8'}
 function k(e){let r=1;for(;e;e=e.parentElement){const m=getComputedStyle(e).transform.match(/matrix\\(([^,]+)/);if(m)r*=+m[1]}return r}
 function wide(s,p,t){return false}})</script>"""
 chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe"
-for f in sorted(glob.glob(out + "/*.html")):
+
+
+def shoot(f):
     name = os.path.basename(f)[:-5]
-    if only not in name:
-        continue
     body = open(f, encoding="utf-8").read()
     open(f, "w", encoding="utf-8").write(HEAD + body + TAIL)
     size = {"phone": "812,354", "small": "667,375", "pc": "1600,900"}[name.split("_")[0]]
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=" + size, "--force-device-scale-factor=" + ("1" if name[0] == "p" and name[1] == "c" else "2"), "--virtual-time-budget=1500", "--screenshot=" + out + "/" + name + ".png", "file:///" + f.replace("\\", "/")], capture_output=True)
+    subprocess.run([chrome, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=" + size, "--force-device-scale-factor=" + ("1" if name[0] == "p" and name[1] == "c" else "2"), "--virtual-time-budget=1500", "--screenshot=" + out + "/" + name + ".png", "file:///" + f.replace("\\", "/")], capture_output=True)
+
+
+with ThreadPoolExecutor(6) as pool:
+    list(pool.map(shoot, [f for f in sorted(glob.glob(out + "/*.html")) if only in os.path.basename(f)]))
 print("done")

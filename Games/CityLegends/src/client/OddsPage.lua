@@ -54,7 +54,7 @@ function OddsPage.show(win, crate, list, pity, back)
 		end
 	end
 	local gap = v.g * 0.6
-	local rowH = math.min((h - gap * (#rows - 1)) / #rows, v.bh * 1.25)
+	local rowH = math.min((h - gap * (#rows - 1)) / #rows, v.bh * 1.7)
 	for i, name in ipairs(rows) do
 		local c = K.RARITY[name]
 		local f = K.card(body, 0, top + (i - 1) * (rowH + gap), leftW, rowH, v)
