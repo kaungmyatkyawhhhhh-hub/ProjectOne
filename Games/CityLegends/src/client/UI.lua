@@ -214,7 +214,6 @@ local popupHolder: Frame
 local toast: TextLabel
 local levelLabel: TextLabel
 local xpFill: Frame
-local xpText: TextLabel
 local xpGain: TextLabel
 local camToggle: TextButton
 local musicToggle: TextButton
@@ -2544,8 +2543,8 @@ local pillFade = function(_moving: boolean) end -- (set with the pills, below)
 -- (27 Nov, owner: TorqX "look polished", ~15 HUD panels while driving) the calm driving screen: while the car moves
 -- only the speedometer, cash, minimap and messages you must act on stay; these HUD parts hide and come back exactly
 -- as they were when you stop (or leave the car). Other code may show / hide them meanwhile: that wish is kept for later.
-local CALM = { "GoalTracker", "RewardsPill", "DailyCard", "SideButtons" }
-local CALM_DEEP = { "Cash2xBadge", "CarStrip" } -- (found anywhere in the HUD)
+-- (24 Dec, the approved drawing: the four tiles, the money, the level, the goal's words, the map and the dial stay)
+local CALM = { "RewardsPill", "DailyCard", "KeysButton", "Cash2xBadge", "CarStrip" } -- (found anywhere in the HUD)
 local calmWant: { [GuiObject]: boolean } = {}
 local calmOwn = false
 local calmOn = false
@@ -2556,21 +2555,9 @@ local function calmParts(): { GuiObject }
 		return out
 	end
 	for _, n in CALM do
-		local g = hud:FindFirstChild(n)
-		if g and g:IsA("GuiObject") then
-			table.insert(out, g)
-		end
-	end
-	for _, n in CALM_DEEP do
 		local g = hud:FindFirstChild(n, true)
 		if g and g:IsA("GuiObject") then
 			table.insert(out, g)
-		end
-	end
-	-- the keys-list button next to the cash (unnamed TextButton right under the HUD)
-	for _, c in hud:GetChildren() do
-		if c:IsA("TextButton") and c.Name == "TextButton" then
-			table.insert(out, c)
 		end
 	end
 	return out
@@ -2619,7 +2606,7 @@ task.spawn(function()
 			setCalm(false)
 			local bars = hud and hud:FindFirstChild("TopBars")
 			if bars then
-				(bars :: Frame).Visible = not hudLevelOff and not UI.chaseOn
+				(bars :: Frame).Visible = not UI.chaseOn
 			end
 			pillFade(false)
 		end
@@ -2635,24 +2622,21 @@ function UI.setChase(on: boolean)
 	UI.chaseOn = on
 	local bars = hud and hud:FindFirstChild("TopBars")
 	if bars then
-		(bars :: Frame).Visible = not on and not touchMoving and not hudLevelOff
+		(bars :: Frame).Visible = not on and not touchMoving
 	end
 end
 
 function UI.setSpeed(mph: number, frac: number, gear: string, rpm: number, launch: boolean?, manual: boolean?)
 	HudSpeedo.update(mph, gear, rpm, speedKmh, if manual ~= nil then manual else manualBox, launch == true)
 	lastSpeedAt = os.clock()
-	if touchReadout then
-		touchReadout(if speedKmh then mph * 1.609 else mph, frac, gear)
-	end
-	-- (19 Nov phones, 27 Nov every device) the level and job bars go while you drive (back when you stop), the
-	-- GET OUT pill fades and the calm HUD hides the rest, so the road stays clear
+	-- (19 Nov phones, 27 Nov every device) the job bar goes while you drive (back when you stop), the
+	-- GET OUT button fades and the calm HUD hides the rest, so the road stays clear
 	local moving = math.abs(mph) > (if touchMoving then 4 else 8)
 	if moving ~= touchMoving then
 		touchMoving = moving
 		local bars = hud:FindFirstChild("TopBars")
 		if bars then
-			(bars :: Frame).Visible = not moving and not hudLevelOff and not UI.chaseOn
+			(bars :: Frame).Visible = not moving and not UI.chaseOn
 		end
 		pillFade(moving)
 		setCalm(moving)
@@ -2719,20 +2703,20 @@ end
 UI.hudGoalsOff = false -- (GoalsClient reads it)
 function UI.setHudPart(part: string, on: boolean)
 	if part == "level" then
-		hudLevelOff = not on
-		local bars = hud and hud:FindFirstChild("TopBars")
-		if bars then
-			(bars :: Frame).Visible = on and not touchMoving and not UI.chaseOn
+		local lvl = hud and hud:FindFirstChild("Level", true)
+		if lvl then
+			(lvl :: Frame).Visible = on
 		end
 	elseif part == "goals" then
 		UI.hudGoalsOff = not on
 	end
 end
 
--- (26 Nov) on a phone the level / job bars hide while you drive: the guide pill takes the top edge then
+-- (26 Nov) nothing at the top middle (the job bar hides while you drive): the guide pill takes the top edge then
 function UI.topBarsHidden(): boolean
 	local bars = hud and hud:FindFirstChild("TopBars")
-	return bars ~= nil and not (bars :: Frame).Visible
+	local job = bars and bars:FindFirstChild("JobBar")
+	return bars ~= nil and not ((bars :: Frame).Visible and job and (job :: any).Visible)
 end
 
 -- the car's own rev scale (CarStats.redline, x1000 rpm), when a car is attached
@@ -2800,17 +2784,13 @@ task.spawn(function()
 end)
 
 -- the fuel gauge: 0..1, nil hides it
+local fuelBattery: boolean? = nil
 function UI.setFuel(share: number?, electric: boolean?)
 	if not fuelBack then
 		return
 	end
-;
-	(fuelBack :: Frame).Visible = share ~= nil
-	if touchFuel then
-		touchFuel.Visible = share ~= nil
-		touchFuel.Size = UDim2.new(math.clamp(share or 0, 0, 1), -16 * math.clamp(share or 0, 0, 1), 0, 2)
-		touchFuel.BackgroundColor3 = if share and share <= Config.Fuel.Low then Theme.Warning else Color3.fromRGB(70, 230, 110)
-	end
+	local back = fuelBack :: Frame
+	back.Visible = share ~= nil
 	if not share then
 		if lowFuelLamp then
 			lowFuelLamp.Visible = false
@@ -2819,8 +2799,11 @@ function UI.setFuel(share: number?, electric: boolean?)
 	end
 	local low = share <= Config.Fuel.Low;
 	(fuelFill :: Frame).Size = UDim2.fromScale(math.clamp(share, 0, 1), 1);
-	(fuelFill :: Frame).BackgroundColor3 = if low then Theme.Warning else Color3.fromRGB(70, 230, 110);
-	(fuelText :: TextLabel).Text = if electric then "BATT" else "FUEL"
+	(fuelFill :: Frame).BackgroundColor3 = if low then Pack.RED elseif share <= 0.35 then Pack.GOLD else LAMP_GREEN
+	if electric ~= fuelBattery then
+		fuelBattery = electric
+		Pack.setIcon(fuelIcon, if electric then "bolt" else "fuel")
+	end
 	if lowFuelLamp then
 		lowFuelLamp.Visible = low
 		lowFuelLamp.Text = if electric then "LOW BATTERY" else "LOW FUEL"
@@ -2828,15 +2811,9 @@ function UI.setFuel(share: number?, electric: boolean?)
 end
 
 function UI.setLampMode(mode: string?)
-	if lampButton then
-		-- (19 Nov: a tile in the phone's car menu, always there; L's plain on / off without a mode)
-		if lampMark then
-			lampMark.Text = if mode == "auto" then "A" elseif mode == "low" then "L" elseif mode == "high" then "H" else ""
-		end
-		local stroke = lampButton:FindFirstChildWhichIsA("UIStroke")
-		if stroke then
-			stroke.Color = if mode == "high" then BEAM_BLUE elseif mode == "off" then Theme.Danger else Color3.fromRGB(70, 230, 110)
-		end
+	-- (phones: the lamp drawing itself is green / blue while they burn, see setIndicators; "A" = automatic)
+	if lampMark then
+		lampMark.Text = if mode == "auto" then "A" else ""
 	end
 end
 
@@ -2850,8 +2827,14 @@ function UI.setIndicators(t: { [string]: any })
 	tcLamp:SetAttribute("Off", t.tc == false)
 	tcLamp.Text = "TC OFF"
 	tcLamp.Visible = t.tc == false
-	lightsLamp.Visible = t.lights == true and t.ignition == true
-	lightsLamp.TextColor3 = if t.beam == "high" then BEAM_BLUE else Color3.fromRGB(70, 230, 110)
+	local lit = t.lights == true and t.ignition == true
+	local beam = if t.beam == "high" then BEAM_BLUE else LAMP_GREEN
+	if lampButton then
+		lampButton.Icon.ImageColor3 = if lit then beam else WHITE
+	else
+		lightsLamp.Visible = lit
+		lightsLamp.TextColor3 = beam
+	end
 	UI.setGearboxLabel(if t.manual then "Manual" else "Auto")
 end
 
@@ -2881,8 +2864,8 @@ local speedoOnFoot, speedoInterior = false, false
 local function speedoVisible()
 	local speedo = hud and hud:FindFirstChild("Speedometer")
 	if speedo and speedo:IsA("GuiObject") then
-		-- (19 Nov) phones: no dial over the road, the speed box over BRAKE shows the speed
-		speedo.Visible = not speedoOnFoot and not speedoInterior and not UI.isTouch
+		-- (24 Dec: phones have the dial too, left of BRAKE, and keep it in the cockpit: the car's own is too small there)
+		speedo.Visible = not speedoOnFoot and (UI.isTouch or not speedoInterior)
 	end
 end
 function UI.setOnFoot(onFoot: boolean)
@@ -2891,9 +2874,7 @@ function UI.setOnFoot(onFoot: boolean)
 	-- (2026-11-04) the pedals go too: on foot they sat on the walking thumb and Roblox's jump button
 	touchOnFoot = onFoot
 	touchVisible()
-	if UI.isTouch and dailyCardFrame and not dailyCardClosed then
-		dailyCardFrame.Visible = onFoot
-	end
+	refreshDaily(true)
 end
 
 -- the context action pill (bottom right): "[Y] GET OUT", "[Y] GET IN", "[E] ROB THE VAULT" ...
@@ -2905,77 +2886,57 @@ UI.onDoors = nil :: (() -> ())? -- (2026-11-08) the phone's DOORS button (client
 UI.onShift = nil :: ((number) -> ())? -- (2026-11-08) the phone's shift paddles (client/Driving): +1 up, -1 down
 UI.showShiftPaddles = function(_on: boolean) end -- (set when the touch controls are built)
 UI.showDoorsButton = nil :: ((boolean) -> ())?
-type Pill = { b: TextButton, key: TextLabel, text: TextLabel }
+-- (24 Dec) phones: a dark tile with gold words; PC: a gold key and outlined words (the whole line can be clicked)
+type Pill = { b: any, key: any, text: any }
 local actionPill: Pill? = nil
 pillFade = function(moving: boolean)
-	if actionPill then
-		actionPill.b.BackgroundTransparency = if moving then 0.6 else 0.15
-		actionPill.text.TextTransparency = if moving then 0.5 else 0
+	local p = actionPill
+	if p then
+		local k = if moving then 0.55 else 0;
+		(p.key or p.b).ImageTransparency = k
+		p.text.TextTransparency = k
+		if p.key then
+			p.key.Word.TextTransparency = k
+			p.text.UIStroke.Transparency = k
+		end
 	end
 end
 local towPill: Pill? = nil
-local function makePill(name: string, liftY: number, leftX: number, tap: () -> ()): Pill
-	do
-		local b: TextButton = new("TextButton", {
-			Name = name,
-			AutoButtonColor = false,
-			Text = "",
-			AnchorPoint = if UI.isTouch then Vector2.new(0.5, 1) else Vector2.new(1, 1),
-			-- (19 Nov) phones: bottom middle over CAM / LIGHTS / RADIO / ••• (buildTouchControls), the
-			-- trailer's pill above it
-			-- (owner, 2026-11-03: "move the Get out button, it's in the way") a slim pill on the right,
-			-- above the speedometer and its warning lights, under the minimap's cards; on phones above
-			-- the steering buttons on the right, clear of the speedometer in the middle. (2026-11-04) PC:
-			-- 28 higher, over the car strip (class badge + car level) that sits above the analogue dial
-			Position = if UI.isTouch then UDim2.new(0.5, 0, 0, 40 - liftY) else UDim2.new(1, -24, 1, -24 - 224 - 34 - 28 - liftY),
-			Size = UDim2.fromOffset(if UI.isTouch then 150 else 168, if UI.isTouch then 40 else 40),
-			BackgroundColor3 = Theme.Panel,
-			BackgroundTransparency = 0.15,
-			Visible = false,
-			ZIndex = 8,
-			Parent = if UI.isTouch and touchPillParent then touchPillParent else gui,
-		}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(Theme.Stroke, 1.2, 0.2) })
-		local kh = if UI.isTouch then 26 else 28
-		local keyLabel = label({
-			Text = "F",
-			TextSize = 16,
-			Font = Enum.Font.GothamBlack,
-			TextColor3 = Theme.Panel,
-			BackgroundColor3 = Theme.Accent,
-			BackgroundTransparency = 0,
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 6, 0.5, 0),
-			Size = UDim2.fromOffset(kh, kh),
-			ZIndex = 9,
-			Parent = b,
+local pcPills: any = nil
+local function makePill(name: string, line: number, tap: () -> ()): Pill
+	local b: any, key: any, words: any
+	if UI.isTouch and touchPillParent then
+		-- (19 Nov) bottom middle over camera / lights / radio / ••• (buildTouchControls), the trailer's above it
+		b, words = Pack.button("dark", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 46), Size = UDim2.fromOffset(150, 40), ZIndex = 8, Parent = touchPillParent })
+	else
+		-- (owner, 2026-11-03: "move the Get out button, it's in the way") on the right, over the dial, its lights and
+		-- the car strip, under what stands below the map
+		if not pcPills then
+			pcPills = Pack.scaled({ Name = "Pills", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -36, 1, -448), Size = UDim2.fromOffset(420, 110), Parent = gui })
+		end
+		b = new("TextButton", { Name = name, AutoButtonColor = false, Text = "", BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 1, -line * 56), Size = UDim2.fromOffset(0, 48), ZIndex = 8, Parent = pcPills }, {
+			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
 		})
-		corner(8).Parent = keyLabel
-		local textLabel = label({
-			Text = "",
-			TextSize = if UI.isTouch then 13 else 14,
-			Font = Enum.Font.GothamBlack,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(kh + 14, 0),
-			Size = UDim2.new(1, -(kh + 18), 1, 0),
-			ZIndex = 9,
-			Parent = b,
-		})
-		b.Activated:Connect(function()
-			Audio.click()
-			tap()
-		end)
-		return { b = b, key = keyLabel, text = textLabel }
+		key = Pack.piece("gold", 4, { Name = "Key", Size = UDim2.fromOffset(46, 46), ZIndex = 8, Parent = b })
+		Pack.text("F", 25, 0, { Name = "Word", TextColor3 = Pack.ON_GOLD, ZIndex = 9, Parent = key })
+		words = Pack.text("", 25, 7, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), ZIndex = 9, Parent = b })
 	end
+	b.Visible = false
+	b.Activated:Connect(function()
+		Audio.click()
+		tap()
+	end)
+	return { b = b, key = key, text = words }
 end
 
 local function showPill(pill: Pill, text: string?, key: string?)
-	if not text then
-		pill.b.Visible = false
-		return
+	pill.b.Visible = text ~= nil
+	if text then
+		pill.text.Text = text
+		if pill.key then
+			pill.key.Word.Text = key or "F"
+		end
 	end
-	pill.b.Visible = true
-	pill.text.Text = text
-	pill.key.Text = if UI.isTouch then "▶" else (key or "F")
 end
 
 function UI.setAction(text: string?, key: string?)
@@ -2983,7 +2944,7 @@ function UI.setAction(text: string?, key: string?)
 		return
 	end
 	if not actionPill then
-		actionPill = makePill("ActionPill", 0, 0, function()
+		actionPill = makePill("ActionPill", 0, function()
 			if UI.onAction then
 				UI.onAction()
 			end
@@ -2997,8 +2958,7 @@ function UI.setTowAction(text: string?, key: string?)
 		return
 	end
 	if not towPill then
-		-- (on a phone beside the other one: above it is the minimap)
-		towPill = makePill("TowPill", 46, 140, function()
+		towPill = makePill("TowPill", 1, function()
 			if UI.onTowAction then
 				UI.onTowAction()
 			end
@@ -3086,11 +3046,7 @@ function UI.toggleControls(show: boolean?)
 	if not panel then
 		return
 	end
-	local visible = if show == nil then not panel.Visible else show
-	panel.Visible = visible
-	if controlsArrow then
-		controlsArrow.Text = if visible then "▼" else "▲"
-	end
+	panel.Visible = if show == nil then not panel.Visible else show
 end
 
 -- Level + XP bar. `gained` (optional) flashes "+N XP" next to the bar.
@@ -3105,9 +3061,7 @@ function UI.setProgress(level: number, xp: number, need: number, gained: number?
 	progress.level = level
 	progress.xp = xp
 	progress.need = math.max(1, need)
-	levelLabel.Text = "LEVEL " .. level
-	levelBadge.Text = tostring(level)
-	xpText.Text = string.format("%d / %d XP", math.floor(xp), math.floor(progress.need))
+	levelLabel.Text = "Level " .. level
 	local frac = math.clamp(xp / progress.need, 0, 1)
 	xpToken += 1
 	local my = xpToken
@@ -3126,13 +3080,15 @@ function UI.setProgress(level: number, xp: number, need: number, gained: number?
 	end
 	if gained and gained > 0 then
 		xpGain.Text = "+" .. gained .. " XP"
+		local edge = (xpGain :: any).UIStroke
 		xpGain.TextTransparency = 0
-		xpGain.TextStrokeTransparency = 0.5
-		xpGain.Position = UDim2.new(1, 10, 0, 22)
-		tween(xpGain, 0.25, { Position = UDim2.new(1, 10, 0, 15) }, Enum.EasingStyle.Back)
+		edge.Transparency = 0
+		xpGain.Position = UDim2.new(1, 10, 0.5, 7)
+		tween(xpGain, 0.25, { Position = UDim2.new(1, 10, 0.5, 0) }, Enum.EasingStyle.Back)
 		task.delay(0.9, function()
 			if my == xpToken then
-				tween(xpGain, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+				tween(xpGain, 0.5, { TextTransparency = 1 })
+				tween(edge, 0.5, { Transparency = 1 })
 			end
 		end)
 	end
@@ -3222,8 +3178,9 @@ function UI.setCombo(combo: number)
 	comboFrame.Visible = true
 	comboLabel.Text = "x" .. combo .. " COMBO"
 	comboExpire = os.clock() + Config.Economy.ComboWindow
-	comboLabel.TextSize = 36
-	tween(comboLabel, 0.25, { TextSize = 28 }, Enum.EasingStyle.Back)
+	local size = Pack.textSize(if UI.isTouch then 26 else 48)
+	comboLabel.TextSize = math.floor(size * 1.25)
+	tween(comboLabel, 0.25, { TextSize = size }, Enum.EasingStyle.Back)
 end
 
 Frame.Connect(function()

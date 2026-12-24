@@ -168,6 +168,11 @@ function PackKit.piece(name: string, k: number?, props: { [string]: any }?, clas
 	return img
 end
 
+-- another drawing on an icon that is already there
+function PackKit.setIcon(img: any, kind: string)
+	img.ImageRectOffset = Vector2.new(ICON[kind][1], ICON[kind][2])
+end
+
 function PackKit.icon(kind: string, size: number, props: { [string]: any }?): any
 	local cell = ICON[kind]
 	local d = size * 27.4 / 24 -- (the picture has room for the outline round the 24-unit drawing)
