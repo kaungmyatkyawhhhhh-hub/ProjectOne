@@ -20,13 +20,13 @@ For any of our games. The file and its pictures lie in `files/VFX Pack TU/`, **o
 Drawn by us from the file's own numbers, one still moment each. Not a Studio picture: the beams of Developer and Magical are missing, and real motion looks fuller. My opinion from the drawings: Golden, Celestial, Rainbow, Solar and Diamond are the strongest. Void, Soccer, Magical and Rain are thin.
 
 ## How heavy (particles per second while on)
-Golden 571, Celestial 416, Developer 294 + 144 beams, Ruby 256, Diamond 240, Solar 231, Disco 230, Party 211, Cursed 166, Hacked 135, Rainbow 112, Void 112, Candy 82, Rain 62, Soccer 18, Magical 16. Golden on ten players is about 5,700 a second. For phones: about a third of the rate, less for other players, off when far away.
+Golden 571, Celestial 416, Developer 294 + 144 beams, Ruby 256, Diamond 240, Solar 231, Disco 230, Party 211, Cursed 166, Hacked 135, Rainbow 112, Void 112, Candy 82, Rain 62, Soccer 18, Magical 16. Developer is too heavy, never use it. Golden on ten players is about 5,700 a second. For phones: about a third of the rate, less for other players, off when far away.
 
 ## What for
 | Game | Use | Rules |
 |---|---|---|
-| GYM ARC, after the Christmas publish | Upgrade arrows when a stat goes up, Collect burst for rewards, MoneyCollect for coins, Rebirth burst for a Growth Spurt, ElectricShock for a PR. Golden, Diamond, Solar, Celestial as a base for new auras | Face, clothes and calm areas stay visible (Celestial and Cursed cover the body: thin them out). Rarer looks better. Every aura gives a perk. One picture and the owner's yes before an aura is built |
-| Myanmar City | Collect and MoneyCollect for pay, Upgrade for car parts, Smoke for exhaust, Speed for nitro | Same colours as its pack UI |
+| GYM ARC, after the Christmas publish | Upgrade arrows when a stat goes up, Collect burst for rewards, MoneyCollect for coins, Rebirth burst for a Growth Spurt, ElectricShock for a PR. Golden, Diamond, Solar, Celestial as a base for new auras | Face, clothes and calm areas stay visible (Celestial and Cursed cover the body: thin them out). Our own mesh auras stay the main thing. Rarer looks better. Every aura gives a perk. One picture and the owner's yes before an aura is built |
+| Myanmar City | Money landing (MoneyCollect), part fitted (Upgrade), crate opened (Collect) | **No auras on people**, the game is the realistic one |
 | Tower defense (LegendsTD) | Auras as looks for special towers, ElectricShock for hits, Upgrade for a tower level, Collect for chests | Many towers at once: low rates |
 
 ## How to use it

@@ -3,7 +3,7 @@
 Owner, 24 Dec 2026: "Not just that pack, we can use any packs like i sent so many files like 30+ and we can use for any games including gym arc and myanmar city". And the day's lesson: the tower defense game used a pack **as it is** "and it still outperforms the guis".
 
 **So, before drawing or coding any screen, icon or effect: look here first.** Use the pack as it is, change only what the game needs. It is faster and it looks better.
-Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM ARC/Art/Bought packs/New packs 24 Dec|the 18 new ones]], [[GYM ARC/Art/Bought packs/VFX Pack TU|the VFX pack]]. 23 packs are on record.
+Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM ARC/Art/Bought packs/New packs 24 Dec|the 18 new ones]]. 22 GUI and icon packs are on record, and since the evening of 24 Dec one effects pack: [[GYM ARC/Art/Bought packs/VFX Pack TU|VFX Pack - TU, with pictures of every effect]].
 
 ## Which pack for what
 | Need | Take | Notes |
@@ -16,19 +16,20 @@ Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM
 | Player card: level, time played | **Player Profile Card UI** | Its level is not saved; connect ours |
 | Update news | **Button and gui new** (Mr_Wyzoxx) | The layout only |
 | Pick a face, skin, hair, name | **CHARACTERCREATIONR6** | The idea only |
-| **Effects (VFX):** auras, collect, money, upgrade, rebirth, shock | **VFX Pack TU** (25 Dec) | 16 auras and 7 bursts, no scripts. Rebuild from its numbers in our own code, thinner for phones; which one for which game: its own page |
 | Icons, big choice | **Free Icon Pack v3.1**, then 2.0 | 129 kinds in many colours; commercial use allowed |
 | Icons, menus | **3D Ui Pack icons** (by number), Cartoon_Icon_Pack, FreeIconPackV14, Pack Random Icons (by number) | Gifts, keys, gems, cash, gears, baskets, arrows |
 | Ranks, leagues, police and job badges | **Rank icons** | 363 badges in 10 colours, free for everything |
 | "Press F" hints | **Keyboard keys** | 1,216 keys, free for everything |
 | Faces for reactions, moods, chat | **vector-emojis** | 112 |
 | Pets, hatching | **Eggs Icon Pack!** | 58 eggs |
+| Money lands, something is upgraded, a pick-up | **VFX Pack - TU** (bought 24 Dec): `MoneyCollect`, `Upgrade`, `Effect/Collect, Speed, Rebirth` | Short particle bursts (attributes `EmitCount`, `EmitDelay` on each emitter). Checked 24 Dec: 879 objects, 0 scripts, Defender clean. Build them from the numbers in our own code |
+| Auras on a character | **VFX Pack - TU**, folder `Auras` | 16: Celestial, Rainbow, Cursed, Diamond, Solar, Disco, Ruby, Party, Developer, Golden, Rain, Candy, Hacked, Void, Magical, Soccer. 8 to 28 emitters each: too heavy for weak phones as they are, take the 3-4 best layers. `Developer` = 144 beams, never |
 | Halloween | **Seasonal Icon Pack** | 10, nothing for Christmas |
 | Small extras | Donation (coffee, certificate), rpg tileset (bushes, trees, stones in 2D) | |
 
 ## For each game
-- **GYM ARC:** the approved steel look stays the surface. Window, motions, letters and icons from the packs. Rank icons for leagues, keys for "press F", emojis for NPC moods, CRATES GUI as layout for aura rolls. Uploads only after the Christmas publish, except what the steel menus need.
-- **Myanmar City:** Studspack everywhere (plan: `City Legends/2026-12-24 Whole UI in the bought pack - plan.md`). CRATES GUI for Import Crates and MERCHANT GUI for the Night Market as **layouts, in the Studspack's skin**. Rank icons for police and job ranks, keys for the PC hints.
+- **GYM ARC:** VFX Pack - TU's auras are ideas for the aura rolls (our own mesh auras stay the main thing). The approved steel look stays the surface. Window, motions, letters and icons from the packs. Rank icons for leagues, keys for "press F", emojis for NPC moods, CRATES GUI as layout for aura rolls. Uploads only after the Christmas publish, except what the steel menus need.
+- **Myanmar City:** the **3D Ui Pack** is the look of every window (owner, 24 Dec: "Pack GUI's beat yours"; no studs: "we are a jailbreak-type of game"): its exact colours, Montserrat letters, icons and the window that stands in 3D and turns. Layouts: **CRATES GUI** for the import crates, **MERCHANT GUI** for the Night Market. Icons: Free Icon Pack v3.1. Rank icons for police and job ranks, keys for the PC hints. **VFX Pack - TU**: money landing, part fitted, crate opened; no auras on people (the game is the realistic one). Plan: `City Legends/2026-12-24 Whole UI in the bought pack - plan.md`.
 - **Tower defense (LegendsTD):** already in the Studspack. Free: rank icons for the best list, emojis, CRATES GUI layout for chests.
 
 ## Rules
