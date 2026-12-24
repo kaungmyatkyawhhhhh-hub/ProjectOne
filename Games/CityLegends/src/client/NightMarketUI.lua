@@ -405,6 +405,12 @@ function NightMarketUI.open(under, still, bought, gone)
 	win.cash(state.cash)
 	build()
 	local mine = win
+	table.insert(mine.conns, UI.cashChanged.Event:Connect(function()
+		mine.cash(UI.getCash())
+		if not busy then
+			paintAll()
+		end
+	end))
 	task.spawn(function()
 		while mine.alive do
 			local left = state.ends - workspace:GetServerTimeNow()

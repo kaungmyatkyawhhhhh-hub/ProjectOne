@@ -571,9 +571,6 @@ local function act(what: string, arg: { [string]: any }, okText: string?): boole
 		return res.ok == true
 	end
 	if res.ok then
-		if type(res.cash) == "number" then
-			ui.cash = res.cash
-		end
 		if okText then
 			showMsg(okText)
 		end
@@ -709,7 +706,7 @@ local function buildUpgrade()
 		if not s.parts then
 			return
 		end
-		if (ui.cash or UI.getCash()) < s.cash then
+		if UI.getCash() < s.cash then
 			local g = groupOf(st.group)
 			if not ShortCash.ask({ kind = "Part", item = st.group, name = g.name, price = s.cash, icon = g.photo, leave = Workshop.close }) then
 				Audio.ui("Error")
@@ -786,7 +783,7 @@ local function refreshUpgrade()
 		Pack.fill(u.more, math.max(ka, kb))
 		u.more.BackgroundColor3 = if kb >= ka then WHITE else NO
 	end
-	local cash = ui.cash or UI.getCash()
+	local cash = UI.getCash()
 	local cp = CarUpgrades.get(st.carId).cp
 	if not s.parts then
 		restyle(ui.buy, ui.buyWord, "off", GREY)
@@ -936,7 +933,7 @@ local function refreshExtras()
 		t.pick(key == st.extra)
 	end
 	ui.exTitle.Text = pick.title or pick.name
-	local cash = ui.cash or UI.getCash()
+	local cash = UI.getCash()
 	local now = parts()
 	ui.list.Size = UDim2.new(1, -20, 1, -42)
 	if pick.key == "spares" then
@@ -987,7 +984,7 @@ local function refreshExtras()
 			end, "Off" } }
 		else
 			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "off", function()
-				if (ui.cash or UI.getCash()) < cost then
+				if UI.getCash() < cost then
 					if not ShortCash.ask({ kind = "Part", item = def.id, name = def.name, price = cost, icon = def.icon, leave = Workshop.close }) then
 						Audio.ui("Error")
 						showMsg("Not enough cash", NO)
@@ -1362,7 +1359,7 @@ refreshAll = function()
 	if not open or not st or not ui.root then
 		return
 	end
-	ui.cashText.Text = money(ui.cash or UI.getCash())
+	ui.cashText.Text = money(UI.getCash())
 	if st.tab == "UPGRADE" then
 		refreshUpgrade()
 	elseif st.tab == "EXTRAS" then
@@ -1531,10 +1528,17 @@ local function buildGui()
 		end
 	end))
 	-- (a gift, a sale on the market, a level up while it is open. A slider in the hand is left alone)
-	table.insert(conns, CarUpgrades.onChangeConn(function()
+	local function again()
 		if open and st and not st.busy and st.tab ~= "TUNE" then
 			refreshAll()
 		end
+	end
+	table.insert(conns, CarUpgrades.onChangeConn(again))
+	table.insert(conns, UI.cashChanged.Event:Connect(function()
+		if open and ui.cashText then
+			ui.cashText.Text = money(UI.getCash())
+		end
+		again()
 	end))
 end
 
@@ -1686,7 +1690,6 @@ function Workshop.open(carId: string)
 	buildGui()
 	yaw, pitch = 2.5, 0.2
 	wantYaw, wantPitch = yaw, pitch
-	ui.cash = UI.getCash()
 	setTab("UPGRADE")
 	pose("home")
 	dist, look, shiftX, shiftY = wantDist, wantLook, wantShift, wantShiftY

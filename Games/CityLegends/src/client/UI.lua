@@ -2174,6 +2174,10 @@ function UI.showHud(visible: boolean)
 	end
 end
 
+-- fires after the player's cash changed: a shop screen that is open paints its prices again
+-- (a Robux buy or a paycheck can come in while it stands there)
+UI.cashChanged = Instance.new("BindableEvent")
+
 function UI.getCash(): number
 	return targetCash
 end
@@ -2192,10 +2196,14 @@ function UI.setCash(amount: number, instant: boolean?)
 		UIStyle.pressedAt = -99 -- (once a press)
 		coinsFrom(UIStyle.pressed)
 	end
+	local moved = amount ~= targetCash
 	targetCash = amount
 	if instant then
 		displayedCash = amount
 		cashLabel.Text = formatCash(amount)
+	end
+	if moved then
+		UI.cashChanged:Fire()
 	end
 end
 

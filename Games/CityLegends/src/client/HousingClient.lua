@@ -609,6 +609,17 @@ function HousingClient.openCatalog(focus: string?)
 		end
 	end)
 	refresh()
+	-- (cash that comes in while the list is open: a paycheck, a cash pack)
+	local moved = UI.cashChanged.Event:Connect(function()
+		cash = UI.getCash()
+		cashText.Text = cashWords(cash)
+		if not confirming then
+			refresh()
+		end
+	end)
+	win.back.Destroying:Once(function()
+		moved:Disconnect()
+	end)
 end
 
 ---------------------------------------------------------------------

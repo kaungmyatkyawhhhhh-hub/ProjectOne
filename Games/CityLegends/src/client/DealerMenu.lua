@@ -1422,6 +1422,12 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 	end
 	build(root)
 	refreshAll()
+	table.insert(conns, UI.cashChanged.Event:Connect(function()
+		if st and refreshAll then
+			st.data.Cash = UI.getCash()
+			refreshAll()
+		end
+	end))
 
 	-- the camera circles the car; drag to turn, scroll or pinch to zoom
 	local dragging: InputObject? = nil
