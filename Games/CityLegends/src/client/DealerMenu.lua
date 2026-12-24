@@ -670,9 +670,14 @@ local function build(root: Frame)
 	end
 
 	-- messages: over the makes, under the car
-	local toast = Pack.piece("tile", nil, { Name = "Message", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -bottom + q(4, 2)), Size = UDim2.fromOffset(0, q(60, 34)), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 110, Parent = root })
-	new("UIPadding", { PaddingLeft = UDim.new(0, q(28, 14)), PaddingRight = UDim.new(0, q(28, 14)), Parent = toast })
-	local toastText = text("", q(26, 14), q(6, 3.6), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 0.94), ZIndex = 111, Parent = toast })
+	local toast = Pack.piece("tile", nil, { Name = "Message", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -bottom + q(4, 2)), Size = UDim2.fromOffset(q(400, 200), q(60, 34)), Visible = false, ZIndex = 110, Parent = root })
+	local toastRoom = q(1100, 560)
+	local toastText = text("", q(26, 14), q(6, 3.6), { TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, toastRoom, 0.94, 0), ZIndex = 111, Parent = toast })
+	-- (the plate as wide as its words; AutomaticSize under the screen's UIScale came out too wide)
+	local function toastWide()
+		toast.Size = UDim2.fromOffset(toastText.TextBounds.X / math.max(toastText.AbsoluteSize.X, 1) * toastRoom + q(56, 28), q(60, 34))
+	end
+	toastText:GetPropertyChangedSignal("TextBounds"):Connect(toastWide) -- (Burmese is set a moment later)
 	local toastId = 0
 	local function say(str: string, color: Color3?)
 		if color == RED then
@@ -683,6 +688,7 @@ local function build(root: Frame)
 		toastText.Text = str
 		toastText.TextColor3 = color or WHITE
 		toast.Visible = true
+		toastWide()
 		Pack.hop(toast)
 		task.delay(3, function()
 			if toastId == mine then

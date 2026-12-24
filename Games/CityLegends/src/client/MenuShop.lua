@@ -33,19 +33,19 @@ local PHONE = Pack.phone
 
 -- studio photos of our own cars and made-up notes, no background (tools/ui_pack/shop_photos.py, studio_car.py). "" = none yet
 MenuShop.ART = {
-	starter = "rbxassetid://98136058950820",
-	cash2x = "rbxassetid://138345826864954",
-	doublepay = "rbxassetid://76453657424653",
+	starter = "rbxassetid://97879083865362",
+	cash2x = "rbxassetid://80628354421422",
+	doublepay = "rbxassetid://72735410420262",
 	garage = "rbxassetid://85966217791168",
-	vip = "rbxassetid://101879633722450",
-	passes3 = "rbxassetid://74626207047091",
-	launch = "rbxassetid://95529594134313",
-	boost = "rbxassetid://82305908601184",
-	cash1 = "rbxassetid://89931872075155",
-	cash2 = "rbxassetid://93943026796754",
-	cash3 = "rbxassetid://111502941727326",
-	cash4 = "rbxassetid://116165563663938",
-	cash5 = "rbxassetid://99027041509975",
+	vip = "rbxassetid://75915960208577",
+	passes3 = "rbxassetid://96506090690324",
+	launch = "rbxassetid://108732740922449",
+	boost = "rbxassetid://82167642787350",
+	cash1 = "rbxassetid://131236569252263",
+	cash2 = "rbxassetid://82775838752335",
+	cash3 = "rbxassetid://94204191472669",
+	cash4 = "rbxassetid://104580980287920",
+	cash5 = "rbxassetid://95165009369861",
 } :: { [string]: string }
 
 local function q(pc: number, ph: number): number

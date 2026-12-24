@@ -1607,8 +1607,29 @@ function MainMenu.init(a: Api)
 
 	-- (18 Nov) a Starter Pack bought in the shop: its car pick opens right away
 	player:GetAttributeChangedSignal("StarterPick"):Connect(function()
-		if player:GetAttribute("StarterPick") == true and isOpen then
+		if player:GetAttribute("StarterPick") ~= true then
+			return
+		elseif isOpen then
 			openClaim()
+			return
+		elseif not (Driving.isDriving() or player.Character) then
+			return -- (still loading: the shop's card says PICK YOUR CAR)
+		end
+		-- (24 Dec) bought over another screen (the "to go" card at the dealer, the card while driving): that screen
+		-- goes and the pick opens; before, only a line of text said to pick a car
+		local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
+		local leave = ShortCash.leave
+		ShortCash.leave = nil
+		if leave then
+			leave()
+		end
+		task.wait(0.4)
+		while UI.modalOpen or Pack.isUp() do
+			task.wait(0.5)
+		end
+		if player:GetAttribute("StarterPick") == true then
+			MainMenu.open(false)
+			MainMenu.show("CLAIM")
 		end
 	end)
 end
