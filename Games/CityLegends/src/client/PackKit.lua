@@ -353,9 +353,7 @@ end
 -- the words get smaller instead of being cut: never bigger than `size` (Roblox size), nor smaller than `least`.
 -- (a UITextSizeConstraint counts screen px, whatever the UIScales over the label: 24 Dec, letters came out too small
 -- on every screen that is scaled up, so the limit follows the scale)
--- (24 Dec: TextScaled fits the whole Burmese line, marks included, into TextSize, so the same size draws Burmese a third
--- smaller than an ordinary label does: MY gives it back; the box still limits it)
-PackKit.MY = 1.5
+-- (Burmese needs nothing extra: measured 24 Dec, a scaled and an ordinary label draw it at the same height)
 function PackKit.scaledSize(t: any, size: number): number
 	local k, up = 1, t
 	while up and not up:IsA("LayerCollector") do
@@ -365,7 +363,7 @@ function PackKit.scaledSize(t: any, size: number): number
 		end
 		up = up.Parent
 	end
-	return size * k * (if string.find(t.Text, "\225[\128-\130]") then PackKit.MY else 1)
+	return size * k
 end
 function PackKit.fit(t: any, size: number, least: number?)
 	local low = least or 7

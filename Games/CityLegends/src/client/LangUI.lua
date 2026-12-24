@@ -100,8 +100,8 @@ local function fit(l: any)
 	l:SetAttribute("LangScaled", l.TextScaled)
 	local c = Instance.new("UITextSizeConstraint")
 	c.Name = FIT
-	-- (a small label in a button-sized box may grow a little; paragraphs keep the English size. 24 Dec: in screen px
-	-- and with PackKit.MY: Burmese paragraphs came out a third too small)
+	-- (a small label in a button-sized box may grow a little; paragraphs keep the English size. 24 Dec: in screen px,
+	-- or paragraphs came out a third too small on phones)
 	local size = l.TextSize * (if l.TextSize <= 12 then 1.15 else 1)
 	c.MinTextSize = 9
 	c.Parent = l

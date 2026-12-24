@@ -299,8 +299,8 @@ local function button(look: string, str: string, size: number, props: { [string]
 		local ink = if as == "off" then DIM else WHITE
 		big.TextColor3, low.TextColor3 = ink, ink
 		big.Text, low.Text = line, small or ""
-		big.Position = UDim2.new(0, 6, 0, 0) + (if small then UDim2.fromScale(0, 0.1) else UDim2.new())
-		big.Size = UDim2.new(1, -12, if small then 0.38 else 0.94, 0)
+		big.Position = UDim2.new(0, 6, if small then 0.1 else 0.07, 0)
+		big.Size = UDim2.new(1, -12, if small then 0.38 else 0.8, 0)
 	end
 	set(look, str, nil)
 	b.Activated:Connect(function()
@@ -417,16 +417,14 @@ local function build(root: Frame)
 
 	local night: any = nil
 	if NightRules.Enabled then
-		local w = math.min(q(330, 164), math.floor(L.w - xW - q(16, 7) - cashW - q(12, 4) - x))
-		local h = q(66, 45)
+		local w = math.min(q(262, 134), math.floor(L.w - xW - q(16, 7) - cashW - q(12, 4) - x))
+		local h = q(70, 45)
 		night = Pack.button("dark", "", q(24, 13), { Name = "NightMarket", Position = UDim2.fromOffset(x, math.floor((barH - h) / 2) - q(3, 1)), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = head })
-		local ix = if w > q(280, 150) then q(52, 29) else q(16, 8)
-		if ix > q(16, 8) then
-			Pack.icon("bag", q(32, 18), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(14, 8), 0.47, 0), ZIndex = 4, Parent = night })
-		end
-		local clockW = q(62, 32)
-		words(night, S.get("nm.title"), q(24, 13), ix, 0, w - ix - clockW - q(18, 9), math.floor(h * 0.94), { ZIndex = 5 })
-		local left = words(night, "", q(24, 13), w - clockW - q(14, 7), 0, clockW, math.floor(h * 0.94), { ZIndex = 5, TextXAlignment = RIGHT, TextColor3 = GREY })
+		local ix = q(58, 31)
+		Pack.icon("bag", q(34, 19), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(15, 8), 0.47, 0), ZIndex = 4, Parent = night })
+		words(night, S.get("nm.title"), q(23, 12.5), ix, q(9, 5), w - ix - q(12, 6), q(27, 17), { ZIndex = 5 })
+		Pack.icon("clock", q(18, 11), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(ix - 1, q(48, 31)), ImageColor3 = GREY, ZIndex = 5, Parent = night })
+		local left = words(night, "", q(21, 12), ix + q(24, 14), q(35, 22.5), w - ix - q(36, 20), q(26, 16), { ZIndex = 5, TextColor3 = GREY })
 		task.spawn(function()
 			while left.Parent do
 				left.Text = NightMarketUI.timeLeft()
@@ -441,7 +439,7 @@ local function build(root: Frame)
 	local edge = math.ceil(line * 1.6) -- (room for the outlines and the glow, which a scrolling frame cuts off)
 	local leftBox = new("Frame", { Name = "Left", BackgroundTransparency = 1, Position = UDim2.fromOffset(m - edge, top - edge), Size = UDim2.new(0, sideW + 2 * edge, 1, -top - bottom + 2 * edge), ZIndex = 2, Parent = root })
 	local backH = q(64, 38)
-	local back = Pack.button("dark", "", q(26, 14), { Name = "Back", Position = UDim2.fromOffset(edge, edge), Size = UDim2.fromOffset(sideW, backH), Visible = false, ZIndex = 2, Parent = leftBox })
+	local back = Pack.button("dark", "", q(26, 14), { Name = "Back", Position = UDim2.fromOffset(edge, edge), Size = UDim2.fromOffset(sideW - q(14, 8), backH), Visible = false, ZIndex = 2, Parent = leftBox })
 	Pack.icon("left", q(28, 15), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(14, 7), 0.47, 0), ZIndex = 3, Parent = back })
 	local backName = words(back, "", q(28, 15.5), q(54, 28), 0, UDim.new(1, -q(170, 92)), math.floor(backH * 0.94))
 	local backCount = words(back, "", q(21, 12), 0, 0, q(100, 54), math.floor(backH * 0.94), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 8), 0, 0), TextXAlignment = RIGHT, TextColor3 = GREY })
@@ -551,19 +549,19 @@ local function build(root: Frame)
 
 	-- the foot: TEST DRIVE or SELL, and the one to press
 	local smallW = math.floor(inner * 0.36)
-	local function foot(look: string, str: string, size: number, right: boolean, w: number, press: () -> ()): Btn
-		return button(look, str, size, { Name = str, AnchorPoint = Vector2.new(if right then 1 else 0, 1), Position = UDim2.new(if right then 1 else 0, if right then -pad else pad, 1, -pad), Size = UDim2.fromOffset(w, btnH), ZIndex = 4, Parent = card }, press)
+	local function foot(name: string, look: string, str: string, size: number, right: boolean, w: number, press: () -> ()): Btn
+		return button(look, str, size, { Name = name, AnchorPoint = Vector2.new(if right then 1 else 0, 1), Position = UDim2.new(if right then 1 else 0, if right then -pad else pad, 1, -pad), Size = UDim2.fromOffset(w, btnH), ZIndex = 4, Parent = card }, press)
 	end
 	local confirmSell: (string) -> ()
 	local pressMain: () -> ()
 	local pressTest: () -> ()
-	local sellBtn = foot("dark", "SELL", q(28, 15), false, smallW, function()
+	local sellBtn = foot("Sell", "dark", "SELL", q(28, 15), false, smallW, function()
 		confirmSell(s.id)
 	end)
-	local testBtn = foot("dark", "TEST DRIVE", q(28, 15), false, smallW, function()
+	local testBtn = foot("TestDrive", "dark", "TEST DRIVE", q(28, 15), false, smallW, function()
 		pressTest()
 	end)
-	local mainBtn = foot("go", "BUY", q(34, 18.5), true, inner - smallW - gap, function()
+	local mainBtn = foot("Main", "go", "BUY", q(34, 18.5), true, inner - smallW - gap, function()
 		pressMain()
 	end)
 	Pack.shine(mainBtn.b)
@@ -956,7 +954,7 @@ local function build(root: Frame)
 		confetti(over)
 		Audio.ui("LevelUp") -- (26 Nov: a new car is a big moment: the level-up stinger, the music steps back)
 		local w = math.min(q(1100, 560), L.w - 2 * m)
-		local nw = words(over, "NEW CAR", q(38, 20), 0, 0, w, q(50, 26), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top), TextXAlignment = CENTER, TextColor3 = GREEN })
+		local nw = words(over, "NEW CAR", q(38, 20), 0, 0, w, q(50, 26), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top), TextXAlignment = CENTER, TextColor3 = GREY })
 		local name = words(over, Cars.upper(Cars.get(id).Name), q(76, 38), 0, 0, w, q(96, 48), { Name = "Name", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top + q(48, 24)), TextXAlignment = CENTER })
 		Pack.hop(nw, 0.6)
 		Pack.hop(name, 0.6, 0.12)

@@ -540,14 +540,13 @@ function MenuPages.houses(M: any)
 			mineWords.Text = "You don't own a house yet. Pick one at Legends Realty, then claim a lot."
 			setMine("SEE THE HOUSES", "gold")
 		end
-		local names = {}
+		local n = 0
 		for _, id in owned do
-			local dd = (Config.Houses.ById :: any)[id]
-			if dd then
-				table.insert(names, dd.name)
+			if (Config.Houses.ById :: any)[id] then
+				n += 1
 			end
 		end
-		blueWords.Text = if #names == 0 then "None yet  ·  open the catalogue" else #names .. " owned: " .. table.concat(names, ", ")
+		blueWords.Text = if n == 0 then "None yet  ·  open the catalogue" else string.format("%d / %d owned", n, #Config.Houses.Designs)
 	end)
 	M.enterCards(win.page)
 end
