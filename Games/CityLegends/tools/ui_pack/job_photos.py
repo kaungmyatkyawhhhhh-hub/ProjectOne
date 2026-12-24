@@ -23,6 +23,8 @@ CARD_BG = (18, 24, 38)
 
 C.SRC['hiace'] = (HERE + '/imports/sync/traffic_cars/Traffic_C_hiace.glb', None)
 C.CARS['hiace'] = dict(paint='(?!)', front='+y', dark_lamps=True)
+# (the big lamps stood as hard white sheets in its flat windscreen)
+C.CARS['toyoka_chaser']['mat']['(?i)glass|window'] = {'Specular': 0.22, 'Roughness': 0.20}
 SP.LONG.update(hiace=4.84, toyoka_chaser=4.75, nisun_gtr=4.67)
 
 
@@ -201,11 +203,11 @@ def carton(m, w, d, h, seed=0, label=None, tape=(0.50, 0.30, 0.12), shade=1.0):
     return put(out, m)
 
 
-def taxi_lamp(M, y=0.12, w=0.70, d=0.20, h=0.175):
+def taxi_lamp(M, y=0.12, w=0.60, d=0.20, h=0.200):
     """the lit roof lamp: a black foot with two magnets, a milky plastic hood, TAXI on both long faces"""
     z = roof(M, -w / 2, w / 2, y - d / 2, y + d / 2)
     bk = plain('lampfoot', (0.012, 0.012, 0.014), 0.4)
-    inside = lit('taxiglow', (1.0, 0.78, 0.40), 1.05, (0.80, 0.74, 0.60))
+    inside = lit('taxiglow', (1.0, 0.70, 0.28), 0.95, (0.62, 0.50, 0.28))
     out = [box(w * 0.92, d * 0.92, 0.050, bk, 0.012, (0, 0, 0.020))]
     # the hood: a rounded box that gets narrower toward its top
     rings = []
@@ -216,7 +218,7 @@ def taxi_lamp(M, y=0.12, w=0.70, d=0.20, h=0.175):
     out.append(P.loft(rings, inside, smooth=50))
     lean = math.degrees(math.atan(d * 0.21 / h))
     for s in (0, 180):
-        out.append(words('TAXI', 0.205, R('Z', s) @ T(0, -(d / 2 - d * 0.21 * 0.48) - 0.001, 0.046 + h * 0.46) @ R('X', 90 - lean) , plain('taxiink', (0.006, 0.006, 0.007), 0.4)))
+        out.append(words('TAXI', 0.215, R('Z', s) @ T(0, -(d / 2 - d * 0.21 * 0.48) - 0.001, 0.046 + h * 0.46) @ R('X', 90 - lean) , plain('taxiink', (0.006, 0.006, 0.007), 0.4)))
     put(out, M @ T(0, y, z))
     bulb(M @ V((0, y - 0.35, z + 0.30)), 2.2, (1, 0.78, 0.40), 0.10)
     CARS[next(c for c in CARS if CARS[c][0] == M)][1].extend(out)
@@ -716,24 +718,24 @@ def job_delivery():
     carton(M @ T(0.31, 0.06, 0.3805) @ R('Z', 6), 0.44, 0.38, 0.30, 4, 'front', shade=1.05)
     carton(M @ T(0.02, -0.52, 0) @ R('Z', 17), 0.42, 0.32, 0.25, 5, 'front', (0.62, 0.46, 0.27), 1.05)
     carton(M @ T(-0.31, 0.05, 0.8010) @ R('Z', 12), 0.34, 0.27, 0.17, 6, None, shade=1.10)
-    car_studio([(-0.25, 0, -40)])
-    camera(*CAM)
+    car_studio([(-0.25, 0, -40)], top=430)
+    camera(CAM[0], CAM[1], 50 * 2000 / 2300, (2300, 1125))  # (the shop's camera with a wider picture)
 
 
 def job_taxi():
     car('toyoka_chaser', 0, 0, 40, (236, 186, 34), plate_png=ART + '/plate_job_taxi.png', plate_at=(0.40, 0.40, 0.19))
     livery('toyoka_chaser', [((12, 12, 14), {'z': (-1, 0.285)})])
     taxi_lamp(CARS['toyoka_chaser'][0])
-    car_studio([(0, 0, 40)], warm=0.6)
+    car_studio([(0, 0, 40)], top=330, rims=300, warm=0.6)
     camera(*CAM)
 
 
 def job_police():
     car('toyoka_chaser', 0, 0, -40, (244, 246, 250), plate_png=ART + '/plate_job_police.png', plate_at=(0.40, 0.42, 0.20))
-    blue = (28, 56, 138)
+    blue = (16, 42, 122)  # (28, 56, 138 under the lamps)
     livery('toyoka_chaser', [(blue, {'x': (0.60, 2), 'z': (0.50, 0.66)}), (blue, {'x': (-1, 0.24), 'y': (-3, -0.4), 'z': (0.62, 2)})])
     light_bar(CARS['toyoka_chaser'][0])
-    car_studio([(0, 0, -40)])
+    car_studio([(0, 0, -40)], top=330, rims=300)
     camera(*CAM)
 
 
@@ -759,13 +761,48 @@ def letters_off(o):
     print('NOTE letters off', o.name, len(bad))
 
 
+def weathered(name):
+    """a container that has crossed the sea: soft pressed edges, dust and a little rust near its foot, runs of dirt down the sheets"""
+    t = P.MATS[name].node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); link = t.links.new
+
+    def node(kind, **kw):
+        n = t.nodes.new(kind)
+        for k, v in kw.items():
+            setattr(n, k, v)
+        return n
+    co, s = node('ShaderNodeTexCoord'), node('ShaderNodeSeparateXYZ'); link(co.outputs['Object'], s.inputs[0])
+    mp = node('ShaderNodeMapping'); link(co.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.16)
+    n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.0; n.inputs['Detail'].default_value = 7; link(mp.outputs[0], n.inputs['Vector'])
+    f = node('ShaderNodeTexNoise'); f.inputs['Scale'].default_value = 1.7; f.inputs['Detail'].default_value = 9; link(co.outputs['Object'], f.inputs['Vector'])
+
+    def mask(src, a, z, k):
+        r = node('ShaderNodeMapRange'); link(src, r.inputs['Value']); r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = a, z; r.inputs['To Max'].default_value = k
+        return r.outputs[0]
+
+    def times(p, q):
+        m = node('ShaderNodeMath', operation='MULTIPLY'); link(p, m.inputs[0]); link(q, m.inputs[1])
+        return m.outputs[0]
+
+    def over(on, col):
+        m = node('ShaderNodeMixRGB'); link(on, m.inputs[0]); link(b.inputs['Base Color'].links[0].from_socket, m.inputs[1]); m.inputs[2].default_value = (*col, 1); link(m.outputs[0], b.inputs['Base Color'])
+    over(mask(n.outputs['Fac'], 0.50, 0.72, 0.35), (0.10, 0.10, 0.10))
+    low = mask(s.outputs[2], 2.6, 0.0, 1.0)
+    over(times(low, mask(f.outputs['Fac'], 0.40, 0.70, 0.55)), (0.16, 0.13, 0.10))
+    over(times(mask(s.outputs[2], 1.3, 0.0, 1.0), mask(f.outputs['Fac'], 0.56, 0.62, 0.9)), (0.15, 0.045, 0.014))
+    bv = node('ShaderNodeBevel', samples=6); bv.inputs['Radius'].default_value = 0.05
+    q = next((l.to_node for l in t.links if l.to_node.type == 'BUMP'), None)
+    link(bv.outputs[0], q.inputs['Normal'] if q else b.inputs['Normal'])
+
+
 def wheel_crate():
+    import bmesh
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=HERE + '/imports/market/crate_container.glb')
     new = [o for o in bpy.data.objects if o not in before]
     bpy.context.view_layer.update()
-    paint = surface('steelpaint', 'steel_painted', 0.11, (0.030, 0.085, 0.20), (0.30, 0.50), 0.35, 0.10, wear=((0.30, 0.30, 0.31), 0.5))
+    paint = surface('steelpaint', 'steel_painted', 0.11, (0.016, 0.052, 0.150), (0.32, 0.50), 0.25, 0.06)
     galv = surface('galv', None, 1, (0.42, 0.43, 0.45), (0.28, 0.45), metal=0.9)
+    weathered(paint); weathered(galv)
     for o in new:
         if o.type != 'MESH':
             continue
@@ -774,11 +811,16 @@ def wheel_crate():
             continue
         if o.name.startswith(('Door', 'Steel')):
             letters_off(o)
+        b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4); b.to_mesh(o.data); b.free()
+        if o.data.has_custom_normals:
+            with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+                bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.data.use_auto_smooth = True; o.data.auto_smooth_angle = math.radians(22)
         o.data.materials.clear(); o.data.materials.append(P.M(galv if o.name.startswith('Steel') else paint))
-    k = 0.215
+    k = 0.255
     for o in [o for o in new if o.parent is None]:
         o.matrix_world = R('Z', -14) @ S(k) @ o.matrix_world
-    cash_light((0, 0, 0.9)); cash_camera()
+    cash_light((0, 0, 0.9)); eye(33, 18, (0, 0, 0.95))
 
 
 # ---------------------------------------------------------------- plain Python
