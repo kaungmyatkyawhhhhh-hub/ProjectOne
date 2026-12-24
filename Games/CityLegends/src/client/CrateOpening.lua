@@ -60,6 +60,7 @@ local function resultPage(win, page, list, best, done)
 	local buttonsY = H - v.bh - v.g * 0.5
 	-- the car
 	K.glow(page, colors[1], -W, H * 0.14, W * 3, H * 0.6) -- (over the whole screen: no edges)
+	K.rays(page, colors[1], carW / 2, H * 0.52, W * 2.6)
 	K.car(page, car.id, 0, v.fn * 2.6 + v.fs, carW, buttonsY - v.fn * 2.6 - v.fs * 3.2)
 	K.text(page, string.upper(K.rarityName(car.r)), v.fs * 1.3, 0, v.g * 0.5, carW, v.fs * 1.7, mid({ TextColor3 = colors[2], FontFace = K.HEAVY }))
 	K.text(page, Cars.get(car.id).Name, v.fn * 1.5, 0, v.g * 0.5 + v.fs * 1.7, carW, v.fn * 1.9, mid({ FontFace = K.HEAVY }))

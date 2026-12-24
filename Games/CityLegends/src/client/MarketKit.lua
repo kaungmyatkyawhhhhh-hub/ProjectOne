@@ -178,6 +178,11 @@ function MarketKit.card(parent, x, y, w, h, v, best, look)
 	return f
 end
 
+-- rays round the point x, y (the opening's result page; a card has its own)
+function MarketKit.rays(parent, color, x, y, size)
+	return Pack.piece("rays", nil, { ImageColor3 = color, ImageTransparency = 0.72, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), Parent = parent })
+end
+
 -- soft light in a card: a band of colour that fades to both ends (no picture needed)
 function MarketKit.glow(parent, color, x, y, w, h, across)
 	local rotation = 90
@@ -321,7 +326,7 @@ function MarketKit.car(parent, id, x, y, w, h)
 		Size = UDim2.fromOffset(w, h),
 		Ambient = Color3.fromRGB(170, 170, 180),
 		LightColor = Color3.fromRGB(255, 250, 240),
-		LightDirection = Vector3.new(-0.5, -1, -0.4),
+		LightDirection = Vector3.new(-0.5, -1, 0.4),
 		Parent = parent,
 	})
 	task.spawn(function()
@@ -345,7 +350,7 @@ function MarketKit.car(parent, id, x, y, w, h)
 		-- far enough for the whole car in a wide or a narrow box
 		local cam = new("Camera", { FieldOfView = 30, Parent = vp })
 		local far = math.max(1, 1.75 / math.max(0.4, w / h))
-		cam.CFrame = CFrame.lookAt(Vector3.new(long * 0.98 * far, long * 0.4 * far, long * 1.06 * far), Vector3.new(0, tall * 0.42, 0))
+		cam.CFrame = CFrame.lookAt(Vector3.new(long * 0.98 * far, long * 0.4 * far, -long * 1.06 * far), Vector3.new(0, tall * 0.42, 0))
 		vp.CurrentCamera = cam
 	end)
 	return vp
