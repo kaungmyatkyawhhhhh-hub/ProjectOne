@@ -87,39 +87,42 @@ def metal(name, c, r, bev=0.006, brush=0, sun=0, m=1.0, coat=0, spec=0.5, bump=N
 
 
 def stone(name, tint, ior, fire=0.018):
-    """a clear stone: per colour its own refraction (fire); tint is what each pass or inner reflection leaves"""
+    """a clear stone. Going in, each of the three colours is bent by its own index (the fire); inside, one index, and tint is what each
+    pass or inner reflection leaves. (Three colours at every facet would throw away two of three paths each time: grey, noisy stones.)"""
     nt, node, link, b, out = nodes(name)
     nt.nodes.remove(b)
-    geo = node('ShaderNodeNewGeometry')
-    last = None
-    for ch in range(3):
-        n_ = ior + (ch - 1) * fire
-        one = [0, 0, 0, 1]
-        one[ch] = 1
-        t = [0, 0, 0, 1]
-        t[ch] = tint[ch]
-        fr = node('ShaderNodeFresnel')
-        fr.inputs['IOR'].default_value = n_
-        rf = node('ShaderNodeBsdfRefraction')
-        rf.inputs['Color'].default_value, rf.inputs['Roughness'].default_value, rf.inputs['IOR'].default_value = t, 0, n_
-        mx = node('ShaderNodeMixRGB')
-        mx.inputs[1].default_value, mx.inputs[2].default_value = one, t
-        link(geo.outputs['Backfacing'], mx.inputs[0])
-        gl = node('ShaderNodeBsdfGlossy')
-        gl.inputs['Roughness'].default_value = 0
-        link(mx.outputs[0], gl.inputs['Color'])
-        ms = node('ShaderNodeMixShader')
-        link(fr.outputs[0], ms.inputs[0])
-        link(rf.outputs[0], ms.inputs[1])
-        link(gl.outputs[0], ms.inputs[2])
-        if last:
-            ad = node('ShaderNodeAddShader')
-            link(last, ad.inputs[0])
-            link(ms.outputs[0], ad.inputs[1])
-            last = ad.outputs[0]
-        else:
-            last = ms.outputs[0]
-    link(last, out.inputs[0])
+
+    def fresnel():
+        n = node('ShaderNodeFresnel')
+        n.inputs['IOR'].default_value = ior
+        return n.outputs[0]
+
+    def bend(col, n_):
+        n = node('ShaderNodeBsdfRefraction')
+        n.inputs['Color'].default_value, n.inputs['Roughness'].default_value, n.inputs['IOR'].default_value = (*col, 1), 0, n_
+        return n.outputs[0]
+
+    def mirror(col):
+        n = node('ShaderNodeBsdfGlossy')
+        n.inputs['Color'].default_value, n.inputs['Roughness'].default_value = (*col, 1), 0
+        return n.outputs[0]
+
+    def mix(f, x, y):
+        n = node('ShaderNodeMixShader')
+        link(f, n.inputs[0])
+        link(x, n.inputs[1])
+        link(y, n.inputs[2])
+        return n.outputs[0]
+
+    def plus(x, y):
+        n = node('ShaderNodeAddShader')
+        link(x, n.inputs[0])
+        link(y, n.inputs[1])
+        return n.outputs[0]
+    t = tint
+    split = plus(plus(bend((t[0], 0, 0), ior - fire), bend((0, t[1], 0), ior)), bend((0, 0, t[2]), ior + fire))
+    outer, inner = mix(fresnel(), split, mirror((1, 1, 1))), mix(fresnel(), bend(t, ior), mirror(t))
+    link(mix(node('ShaderNodeNewGeometry').outputs['Backfacing'], outer, inner), out.inputs[0])
 
 
 def spark(name, tint, k, base=(0.02, 0.02, 0.022), floor=0.0):
@@ -234,11 +237,11 @@ def materials():
         metal(n, c, 0.10)
         metal(n + '_s', c, 0.30, brush=0.12)  # satin
         metal(n + '_d', [v * 0.45 for v in c], 0.32)  # the ground behind stones, in its own shadow
-    stone('diamond', (0.985, 0.985, 0.985), 2.418, 0.030)
+    stone('diamond', (0.985, 0.985, 0.985), 2.418, 0.045)
     stone('ruby', (0.93, 0.16, 0.22), 1.77)
     stone('emerald', (0.22, 0.90, 0.50), 1.58, 0.014)
     stone('sapphire', (0.22, 0.40, 0.95), 1.77)
-    stone('pink', (0.985, 0.70, 0.83), 2.418, 0.030)
+    stone('pink', (0.985, 0.70, 0.83), 2.418, 0.045)
     spark('ice', (1, 1, 1), 0.85)
     spark('black_dia', (0.9, 0.95, 1.1), 0.075, (0.004, 0.004, 0.005))
     crystal()
@@ -1320,7 +1323,7 @@ def gem_light(k=1.0, k_scale=3.6):
     for x, (p, v) in zip(e, ((0.0, 0.01), (0.33, 0.16), (0.50, 0.42), (0.76, 1.0))):
         x.position, x.color = p, (v * 0.97, v, v * 1.03, 1)
     link(rp.outputs[0], b2.inputs[0])
-    b2.inputs[1].default_value = 7 * k
+    b2.inputs[1].default_value = 3.5 * k
     lp, gt, mx = nt.nodes.new('ShaderNodeLightPath'), nt.nodes.new('ShaderNodeMath'), nt.nodes.new('ShaderNodeMixShader')
     gt.operation = 'GREATER_THAN'
     gt.inputs[1].default_value = 1.5
