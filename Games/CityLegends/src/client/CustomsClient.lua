@@ -516,6 +516,12 @@ local function open()
 	UI.modalOpen = true -- (2026-11-06: Y and F got you out of the car behind this screen)
 	local camera = workspace.CurrentCamera
 	local angle = 0.6
+	local away = 17
+	local camRay = RaycastParams.new()
+	camRay.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { car }
+	table.move(hidden, 1, #hidden, 2, skip)
+	camRay.FilterDescendantsInstances = skip
 	local dragging = false
 	local win: any = nil
 	local camConn = RunService.RenderStepped:Connect(function(dt)
@@ -529,11 +535,19 @@ local function open()
 		if not dragging then
 			angle += dt * 0.22
 		end
-		local c = root.Position + Vector3.new(0, 1.5, 0)
-		local pos = c + Vector3.new(math.sin(angle) * 17, 5.5, math.cos(angle) * 17)
-		-- (24 Dec) turned a little aside, so the car stands in the middle of what the window leaves free
+		-- (24 Dec) turned a little aside, so the car stands in the middle of what the window leaves free, and further off the
+		-- less room there is (a wall behind the camera brings it nearer)
 		local view = camera.ViewportSize
 		local free = if win then math.clamp(win.frame.AbsolutePosition.X / view.X, 0.3, 1) else 1
+		local c = root.Position + Vector3.new(0, 1.5 - 1.8 * (1 - free), 0)
+		local way = Vector3.new(math.sin(angle), 0.32, math.cos(angle))
+		local want = 17 + 9 * (1 - free)
+		local wall = workspace:Raycast(c + Vector3.new(0, 1.5, 0), way * (want + 1), camRay)
+		if wall then
+			want = math.clamp(wall.Distance / way.Magnitude - 1, 12, want)
+		end
+		away += (want - away) * math.min(1, dt * 5)
+		local pos = c + way * away
 		local aside = math.atan((1 - free) * math.tan(math.rad(27.5)) * view.X / view.Y)
 		camera.CFrame = CFrame.lookAt(pos, c) * CFrame.Angles(0, -aside, 0)
 		camera.FieldOfView = 55

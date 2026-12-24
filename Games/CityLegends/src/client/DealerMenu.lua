@@ -394,9 +394,8 @@ local function build(root: Frame)
 	-----------------------------------------------------------------
 	local head = new("Frame", { Name = "Head", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, barH), ZIndex = 6, Parent = root })
 	Pack.paint(Pack.piece("bar", nil, { Name = "Bar", Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), Parent = head }), "bar", nil, ACCENT)
-	local xW = math.floor(barH * 1.12)
-	local exitBtn = Pack.piece("red", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, xW, 1, 0), ZIndex = 3, Parent = head }, "ImageButton")
-	text("X", q(52, 27), q(11, 6), { ZIndex = 4, Size = UDim2.new(1, 0, 1, -math.floor(line * 0.8)), Parent = exitBtn }):SetAttribute("NoLang", true)
+	local xW = barH
+	local exitBtn = Pack.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, xW, 1, 0), ZIndex = 3, Parent = head }, "ImageButton")
 	-- (Roblox's own buttons lie over the corner: the title starts to the right of them)
 	local notch = if gui then math.max(0, (camera.ViewportSize.X - gui.AbsoluteSize.X) / 2) else 0
 	local x = math.max(m, math.floor((Pack.freeLeft() - notch) / L.k + q(14, 5)))
@@ -495,7 +494,7 @@ local function build(root: Frame)
 	local sw, sgap = q(32, 34), 8
 	local barStep = math.clamp((free - sw - q(14, 6)) / 3, q(44, 24), q(58, 30))
 	local bars: { { value: any, fill: any } } = {}
-	for i, name in { "TOP SPEED", "0-60 MPH", "HANDLING" } do
+	for i, name in { "TOP SPEED", UI.sprintName(), "HANDLING" } do
 		local cell = new("Frame", { Name = "Stat", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, y + math.floor((i - 1) * barStep)), Size = UDim2.fromOffset(inner, math.floor(barStep)), ZIndex = 4, Parent = card })
 		words(cell, name, q(21, 12), 0, 0, math.floor(inner * 0.56), q(28, 16), { TextColor3 = GREY })
 		local value = words(cell, "", q(24, 13), math.floor(inner * 0.56), 0, math.floor(inner * 0.44), q(28, 16), { TextXAlignment = RIGHT })
@@ -836,8 +835,8 @@ local function build(root: Frame)
 		end
 		for i, b in
 			{
-				{ math.floor(spec.TopSpeed + 0.5) .. " MPH", spec.TopSpeed / 290 },
-				{ string.format("%.1f s", spec.ZeroToSixty), (9 - spec.ZeroToSixty) / 7 },
+				{ UI.speedText(spec.TopSpeed), spec.TopSpeed / 290 },
+				{ UI.sprintText(spec.ZeroToSixty), (9 - spec.ZeroToSixty) / 7 },
 				{ tostring(math.floor(spec.Handling * 100 + 0.5)), spec.Handling },
 			} :: { { any } }
 		do

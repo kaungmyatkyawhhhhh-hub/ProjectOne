@@ -2378,6 +2378,17 @@ function UI.setUnits(units: string)
 	end
 end
 
+-- a car's top speed, its sprint time and what that sprint is called, in the units of Settings: every car screen uses these
+function UI.speedText(mph: number): string
+	return if speedKmh then string.format("%d KM/H", math.floor(mph * 1.609 + 0.5)) else string.format("%d MPH", math.floor(mph + 0.5))
+end
+function UI.sprintText(zeroToSixty: number): string
+	return string.format("%.1f s", if speedKmh then zeroToSixty * 1.06 else zeroToSixty) -- (0-100 km/h = 62 mph)
+end
+function UI.sprintName(): string
+	return if speedKmh then "0-100 KM/H" else "0-60 MPH"
+end
+
 function UI.setGearboxLabel(mode: string)
 	if gearboxToggle then
 		gearboxToggle.Text = if mode == "Manual" then "MANUAL" else "AUTO"

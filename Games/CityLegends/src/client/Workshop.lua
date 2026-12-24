@@ -184,7 +184,8 @@ local function box(name: string, props: { [string]: any }): (any, any)
 	Pack.piece("panel", K, { Name = "Body", Active = true, Position = UDim2.fromOffset(0, -8), Size = UDim2.new(1, 0, 1, 8), Parent = f })
 	-- (the glass, the weave and the glowing line on the foot's edge, as in PackKit.window)
 	local inside = { Position = UDim2.fromOffset(K, K - 8), Size = UDim2.new(1, -K * 2, 1, 8 - K * 2) }
-	new("ImageLabel", { Name = "Glass", BackgroundTransparency = 1, Image = Pack.IDS.glass, ImageTransparency = 0.12, ImageRectOffset = Vector2.zero, Position = inside.Position, Size = inside.Size, Parent = f })
+	local clip = new("Frame", { Name = "GlassBox", BackgroundTransparency = 1, ClipsDescendants = true, Position = inside.Position, Size = inside.Size, Parent = f })
+	new("ImageLabel", { Name = "Glass", BackgroundTransparency = 1, Image = Pack.IDS.glass, ImageTransparency = 0.12, Size = UDim2.fromScale(1, 1.1), Parent = clip })
 	Pack.material(f, 0.78, nil, inside)
 	Pack.piece("line", nil, { Name = "Foot", ImageColor3 = Color3.fromRGB(96, 226, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -K * 0.5), Size = UDim2.new(0.86, 0, 0, K * 7), ZIndex = 5, Parent = f })
 	local bar = Pack.piece("bar", K, { Name = "Bar", Position = UDim2.fromOffset(0, -8), Size = UDim2.new(1, 0, 0, HEAD), ZIndex = 2, Parent = f })
@@ -212,13 +213,14 @@ local function numbers(set: CarStats.Parts?): { [string]: any }
 	local spec = CarStats.tunedSpec(st.carId, set)
 	local hp = CarStats.powerOf(st.carId, set)
 	local letter, color, pi = CarStats.classOf(st.carId, set)
+	local kmh = Driving.units == "kmh"
 	return {
 		letter = letter,
 		color = color,
 		pi = pi,
 		hp = math.floor(hp + 0.5),
-		t100 = math.floor(spec.ZeroToSixty * 1.06 * 10 + 0.5) / 10,
-		kmh = math.floor(spec.TopSpeed * 1.609 + 0.5),
+		t100 = math.floor(spec.ZeroToSixty * (if kmh then 1.06 else 1) * 10 + 0.5) / 10,
+		speed = math.floor(spec.TopSpeed * (if kmh then 1.609 else 1) + 0.5),
 		grip = math.floor((DF.GripBase + DF.GripHandling * spec.Handling) * 100 + 0.5) / 100,
 	}
 end
@@ -672,8 +674,8 @@ end
 
 local STATS = {
 	{ key = "hp", name = "POWER", fmt = "%d hp", k = function(v) return v / 1200 end },
-	{ key = "t100", name = "0-100", fmt = "%.1f s", k = function(v) return (10.5 - v) / 8.5 end },
-	{ key = "kmh", name = "TOP SPEED", fmt = "%d km/h", k = function(v) return v / 480 end },
+	{ key = "t100", name = "0-60", fmt = "%.1f s", k = function(v) return (10.5 - v) / 8.5 end },
+	{ key = "speed", name = "TOP SPEED", fmt = "%d MPH", k = function(v) return v / (if Driving.units == "kmh" then 480 else 298) end },
 	{ key = "grip", name = "GRIP", fmt = "%.2f g", k = function(v) return (v - 0.8) / 0.45 end },
 }
 
@@ -688,6 +690,8 @@ local function buildUpgrade()
 	local _ = a
 	ui.setA, ui.setB, ui.classB, ui.classArrow = setA, setB, b, arrow
 	ui.stat = {}
+	STATS[2].name = UI.sprintName()
+	STATS[3].fmt = if Driving.units == "kmh" then "%d KM/H" else "%d MPH"
 	for n, s in STATS do
 		local y = 90 + (n - 1) * 31
 		word(s.name, 11, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(86, 16), ZIndex = 2, Parent = f })

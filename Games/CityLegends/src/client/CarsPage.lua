@@ -166,8 +166,8 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local col = (bigW - 2 * pad - 2 * gap) / 3
 		for i, s in
 			{
-				{ "TOP SPEED", math.floor(tuned.TopSpeed + 0.5) .. " MPH", tuned.TopSpeed / 290 },
-				{ "0-60 MPH", string.format("%.1f s", tuned.ZeroToSixty), (9 - tuned.ZeroToSixty) / 7 },
+				{ "TOP SPEED", UI.speedText(tuned.TopSpeed), tuned.TopSpeed / 290 },
+				{ UI.sprintName(), UI.sprintText(tuned.ZeroToSixty), (9 - tuned.ZeroToSixty) / 7 },
 				{ "HANDLING", tostring(math.floor(tuned.Handling * 100 + 0.5)), tuned.Handling },
 			} :: { { any } }
 		do

@@ -630,9 +630,6 @@ for _, c in Cars.List do
 	BEST_TOP = math.max(BEST_TOP, c.TopSpeed)
 	BEST_060 = math.min(BEST_060, c.ZeroToSixty)
 end
-local function speedText(mph: number): string
-	return if Driving.units == "kmh" then string.format("%d km/h", math.floor(mph * 1.609 + 0.5)) else string.format("%d mph", mph)
-end
 
 -- (24 Dec 2026) the free cars' pictures: renders of our own debadged cars (tools/ui_pack/render_shop_car.py)
 MenuPages.STARTER_ART = {
@@ -700,8 +697,8 @@ function MenuPages.claim(M: any)
 		line(b, feel, q(116, 58), q(23, 13))
 		local y = q(366, 169)
 		for _, s in {
-			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, speedText(spec.TopSpeed) },
-			{ "0-60 MPH", BEST_060 / spec.ZeroToSixty, string.format("%.1f s", spec.ZeroToSixty) },
+			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, UI.speedText(spec.TopSpeed) },
+			{ UI.sprintName(), BEST_060 / spec.ZeroToSixty, UI.sprintText(spec.ZeroToSixty) },
 			{ "HANDLING", spec.Handling, string.format("%d / 100", math.floor(spec.Handling * 100 + 0.5)) },
 		} do
 			line(b, s[1], y, q(20, 11.5))
