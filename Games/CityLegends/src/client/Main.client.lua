@@ -1271,6 +1271,12 @@ UI.onJobsButton = function()
 	end
 	MainMenu.show("JOBS")
 end
+UI.onLeaderboard = function()
+	if not MainMenu.isOpen() then
+		MainMenu.open(false)
+		MainMenu.show("LEADERBOARD")
+	end
+end
 
 showMenu = function()
 	UI.showHud(false)

@@ -54,6 +54,7 @@ UI.goalsReady = false -- the goals dot is showing (MainMenu's Goals card shows i
 UI.onJobsButton = nil :: (() -> ())? -- (19 Nov) the main menu's JOBS tab (Main.client)
 UI.onDealerButton = nil :: (() -> ())? -- (19 Nov) the dealer menu from anywhere (Main.client)
 UI.onShopButton = nil :: (() -> ())? -- (19 Nov) the main menu's STORE tab (Main.client)
+UI.onLeaderboard = nil :: (() -> ())? -- (24 Dec) the main menu's leaderboard (the J key; Main.client)
 UI.onPhotoButton = nil :: (() -> ())? -- photo mode (PhotoMode)
 UI.onPlatesButton = nil :: (() -> ())? -- (19 Nov) the NUMBER PLATES screen (PlateClient)
 UI.onMenuButton = nil :: (() -> ())? -- the main menu (MainMenu; the MENU button replaced SETTINGS, 2026-11-02)

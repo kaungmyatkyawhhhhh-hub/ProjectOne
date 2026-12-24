@@ -132,7 +132,7 @@ function PhotoMode.open()
 		BackgroundColor3 = Theme.Panel,
 		BackgroundTransparency = 0.1,
 		Parent = g,
-	}, { kit.corner(14), kit.stroke(Theme.Stroke, 1.5, 0.1), kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
+	}, { kit.corner(2), kit.stroke(Theme.Stroke, 1.5, 0.1), kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 	local sc = kit.new("UIScale", { Parent = b })
 	sc.Scale = math.min(1, (camera.ViewportSize.X - 20) / (if compact then 600 else 720))
 	local timeLabel: TextLabel

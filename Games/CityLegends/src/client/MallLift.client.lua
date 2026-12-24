@@ -8,6 +8,8 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Pack = require(script.Parent:WaitForChild("PackKit"))
+
 local player = Players.LocalPlayer
 local call = ReplicatedStorage:WaitForChild("MallLiftCall", 30)
 if not call then
@@ -21,28 +23,18 @@ gui.Enabled = false
 gui.DisplayOrder = 8
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local panel = Instance.new("Frame")
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- (24 Dec) the kit's tile and square buttons
+local panel = Pack.piece("tile")
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.new(0.5, 0, 1, -150)
 panel.AutomaticSize = Enum.AutomaticSize.X
 panel.Size = UDim2.fromOffset(0, 92)
-panel.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
-panel.BackgroundTransparency = 0.12
 panel.Parent = gui
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
-local stroke = Instance.new("UIStroke", panel)
-stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Transparency = 0.85
 local pad = Instance.new("UIPadding", panel)
 pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12), UDim.new(0, 8), UDim.new(0, 10)
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 16)
-title.BackgroundTransparency = 1
-title.Font = Enum.Font.GothamBold
-title.TextSize = 13
-title.TextColor3 = Color3.fromRGB(200, 204, 214)
-title.Text = "LIFT"
-title.Parent = panel
+Pack.text("LIFT", 13, 3, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0, 16), Parent = panel })
 local row = Instance.new("Frame")
 row.Position = UDim2.fromOffset(0, 20)
 row.AutomaticSize = Enum.AutomaticSize.X
@@ -54,15 +46,21 @@ list.FillDirection = Enum.FillDirection.Horizontal
 list.Padding = UDim.new(0, 8)
 list.SortOrder = Enum.SortOrder.LayoutOrder
 
-local GOLD = Color3.fromRGB(240, 196, 84)
 local current: Model? = nil
-local buttons: { [number]: TextButton } = {}
+local buttons: { [number]: any } = {}
+local words: { [number]: any } = {}
+local asked: number? = nil -- the floor tapped last, gold until the lift is there
+
+local function look(i: number, style: string)
+	Pack.paint(buttons[i], style)
+	words[i].TextColor3 = if style == "gold" then Pack.ON_GOLD else Pack.WHITE
+end
 
 local function build(lift: Model)
 	for _, b in buttons do
 		b:Destroy()
 	end
-	buttons = {}
+	buttons, asked = {}, nil
 	local stops = lift:FindFirstChild("Stops")
 	if not stops then
 		return
@@ -70,23 +68,14 @@ local function build(lift: Model)
 	for _, s in stops:GetChildren() do
 		local i = tonumber(s.Name:match("^Stop(%d+)$"))
 		if i then
-			local b = Instance.new("TextButton")
-			b.LayoutOrder = i
-			b.Size = UDim2.fromOffset(56, 56)
-			b.BackgroundColor3 = Color3.fromRGB(44, 48, 58)
-			b.Font = Enum.Font.GothamBlack
-			b.TextSize = 22
-			b.TextColor3 = Color3.fromRGB(240, 242, 246)
-			b.Text = s:GetAttribute("Label") or tostring(i)
-			b.AutoButtonColor = true
-			Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+			local b, word = Pack.button("dark", s:GetAttribute("Label") or tostring(i), 22, { LayoutOrder = i, Size = UDim2.fromOffset(56, 56), Parent = row })
+			buttons[i], words[i] = b, word
+			look(i, "dark")
 			b.Activated:Connect(function()
 				call:FireServer(lift, i)
-				b.BackgroundColor3 = GOLD
-				b.TextColor3 = Color3.fromRGB(24, 22, 16)
+				asked = i
+				look(i, "gold")
 			end)
-			b.Parent = row
-			buttons[i] = b
 		end
 	end
 end
@@ -107,12 +96,11 @@ end
 
 local function refresh(lift: Model)
 	local at = lift:GetAttribute("At")
-	for i, b in buttons do
-		local here = i == at
-		if here or b.BackgroundColor3 ~= GOLD then
-			b.BackgroundColor3 = here and Color3.fromRGB(70, 160, 110) or Color3.fromRGB(44, 48, 58)
-			b.TextColor3 = Color3.fromRGB(240, 242, 246)
-		end
+	if asked == at then
+		asked = nil
+	end
+	for i in buttons do
+		look(i, if i == at then "green" elseif i == asked then "gold" else "dark")
 	end
 end
 

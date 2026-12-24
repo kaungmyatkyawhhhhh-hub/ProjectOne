@@ -87,7 +87,7 @@ function PlateClient.open()
 		BackgroundTransparency = 0.06,
 		Active = true,
 	}, screen)
-	corner(panel, 14)
+	corner(panel, 2)
 	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5 }, panel)
 	new("TextLabel", {
 		BackgroundTransparency = 1,
@@ -129,7 +129,7 @@ function PlateClient.open()
 		TextColor3 = Theme.Text,
 		AutoButtonColor = true,
 	}, panel)
-	corner(closeBtn, 8)
+	corner(closeBtn, 2)
 	closeBtn.Activated:Connect(PlateClient.close)
 
 	local pick = 1 -- index into state.cars
@@ -180,7 +180,7 @@ function PlateClient.open()
 			AutoButtonColor = true,
 			LayoutOrder = nextOrder(),
 		}, parent or list)
-		corner(b, 8)
+		corner(b, 2)
 		return b
 	end
 	-- a drawn plate in a box of width w (real 2.2 : 1)
@@ -274,7 +274,7 @@ function PlateClient.open()
 				ClearTextOnFocus = false,
 				LayoutOrder = nextOrder(),
 			}, list)
-			corner(box, 8)
+			corner(box, 2)
 			local quote = line(S.get("plates.hint"), Theme.SubText)
 			local claimBtn = button(S.get("plates.check"), Theme.PanelLight, Theme.Text)
 			local want: string? = nil
@@ -320,7 +320,7 @@ function PlateClient.open()
 			new("UIGridLayout", { CellSize = UDim2.fromOffset(108, 70), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 			for k, t in Plates.ideas(Random.new(), 6) do
 				local cell = new("TextButton", { Text = "", BackgroundColor3 = Theme.PanelLight, AutoButtonColor = true, LayoutOrder = k }, grid)
-				corner(cell, 8)
+				corner(cell, 2)
 				local p = plateBox(cell, t, 92, 0)
 				p.Position = UDim2.fromOffset(8, 4)
 				new("TextLabel", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 1, -22), Size = UDim2.new(1, 0, 0, 20), Font = Enum.Font.GothamBold, Text = money(Plates.price(t) :: number), TextSize = 12, TextColor3 = Theme.Money }, cell)
@@ -342,7 +342,7 @@ function PlateClient.open()
 				continue
 			end
 			local row = new("Frame", { BackgroundColor3 = Theme.PanelLight, Size = UDim2.new(1, -6, 0, 64), LayoutOrder = nextOrder() }, list)
-			corner(row, 8)
+			corner(row, 2)
 			local p = plateBox(row, b.plate, 100, 0)
 			p.Position = UDim2.fromOffset(8, 9)
 			new("TextLabel", {

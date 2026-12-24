@@ -533,7 +533,7 @@ local function open()
 		BackgroundColor3 = Theme.Panel,
 		BackgroundTransparency = 0.06,
 	}, screen)
-	corner(panel, 14)
+	corner(panel, 2)
 	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5 }, panel)
 	new("TextLabel", {
 		BackgroundTransparency = 1,
@@ -590,7 +590,7 @@ local function open()
 			TextColor3 = textColor,
 			AutoButtonColor = true,
 		}, panel)
-		corner(b, 8)
+		corner(b, 2)
 		return b
 	end
 	local buyBtn = button("BUY $", 0, 0.3, Theme.Money, Theme.Background)
@@ -660,7 +660,7 @@ local function open()
 				TextColor3 = Theme.Text,
 				AutoButtonColor = true,
 			}, grid)
-			corner(b, 8)
+			corner(b, 2)
 			local st = new("UIStroke", { Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 			local function show()
 				local on = it.isOn()
@@ -740,7 +740,7 @@ local function open()
 		TextColor3 = Theme.Accent2,
 		AutoButtonColor = true,
 	}, list)
-	corner(partsBtn, 8)
+	corner(partsBtn, 2)
 	new("UIStroke", { Color = Theme.Accent2, Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, partsBtn)
 	partsBtn.Activated:Connect(function()
 		if UI.onUpgrade then
@@ -780,7 +780,7 @@ local function open()
 		corner(inner, 5)
 		new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.3 }, inner)
 		local swatch = new("Frame", { Position = UDim2.new(0, 144, 0, 18), Size = UDim2.new(1, -150, 0, 52), BackgroundColor3 = Theme.PanelLight }, row)
-		corner(swatch, 8)
+		corner(swatch, 2)
 		new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, swatch)
 		local code = new("TextLabel", {
 			BackgroundTransparency = 1,
@@ -943,7 +943,7 @@ local function open()
 		TextColor3 = Theme.Accent2,
 		AutoButtonColor = true,
 	}, list)
-	corner(plateBtn, 8)
+	corner(plateBtn, 2)
 	new("UIStroke", { Color = Theme.Accent2, Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, plateBtn)
 	plateBtn.Activated:Connect(function()
 		require(script.Parent:WaitForChild("PlateClient")).open()

@@ -641,7 +641,7 @@ local function showAsk(from: string, seconds: number)
 		BackgroundTransparency = 0.04,
 		ZIndex = 30,
 		Parent = gui,
-	}, { kit.corner(14), kit.stroke(Color3.fromRGB(255, 160, 40), 1.5, 0.1) })
+	}, { kit.corner(2), kit.stroke(Color3.fromRGB(255, 160, 40), 1.5, 0.1) })
 	askFrame = f
 	kit.label({ Text = "RACE CHALLENGE", TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 170, 60), Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 16), ZIndex = 31, Parent = f })
 	kit.label({ Text = string.upper(from) .. " WANTS TO RACE YOU", TextSize = 18, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(10, 28), Size = UDim2.new(1, -20, 0, 24), TextScaled = true, ZIndex = 31, Parent = f })

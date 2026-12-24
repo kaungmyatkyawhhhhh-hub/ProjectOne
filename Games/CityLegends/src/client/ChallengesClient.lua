@@ -24,6 +24,7 @@ local ChallengeData = require(Shared:WaitForChild("ChallengeData"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local K = Config.Challenges
 local Theme = Config.Theme
@@ -60,52 +61,21 @@ local driftFrame: Frame
 local driftScore: TextLabel
 local driftMult: TextLabel
 local driftTitle: TextLabel
-local popup: Frame
+local popup: any
 local popTitle: TextLabel
 local popSub: TextLabel
-local boardFrame: Frame
-local boardCols: { TextLabel } = {}
-local boardMine: TextLabel
 
 local function buildHud()
-	gui = new("ScreenGui", { Name = "Challenges", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 11 }, player:WaitForChild("PlayerGui"))
+	gui = new("ScreenGui", { Name = "Challenges", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 11, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	-- drift counter (top middle, under the police stars)
 	driftFrame = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 150), Size = UDim2.fromOffset(260, 86), BackgroundTransparency = 1, Visible = false }, gui)
 	driftTitle = new("TextLabel", { Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "DRIFT", TextSize = 18, TextColor3 = GOLD, TextStrokeTransparency = 0.5 }, driftFrame)
 	driftScore = new("TextLabel", { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "0", TextSize = 44, TextColor3 = Color3.fromRGB(255, 255, 255), TextStrokeTransparency = 0.35 }, driftFrame)
 	driftMult = new("TextLabel", { Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "x1.0", TextSize = 20, TextColor3 = Theme.Accent, TextStrokeTransparency = 0.5 }, driftFrame)
 	-- result pop-up (speed traps, jumps, banked drifts)
-	popup = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.26, 0), Size = UDim2.fromOffset(420, 78), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.15, Visible = false }, gui)
-	new("UICorner", { CornerRadius = UDim.new(0, 12) }, popup)
-	new("UIStroke", { Color = GOLD, Thickness = 2, Transparency = 0.2 }, popup)
+	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.26, 0), Size = UDim2.fromOffset(420, 78), Visible = false, Parent = gui })
 	popTitle = new("TextLabel", { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "", TextSize = 30, TextColor3 = GOLD }, popup)
 	popSub = new("TextLabel", { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = "", TextSize = 16, TextColor3 = Theme.Text }, popup)
-	-- leaderboard panel (J)
-	boardFrame = new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 0), Size = UDim2.fromOffset(420, 330), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.06, Visible = false }, gui)
-	new("UICorner", { CornerRadius = UDim.new(0, 14) }, boardFrame)
-	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5 }, boardFrame)
-	new("TextLabel", { Position = UDim2.fromOffset(18, 10), Size = UDim2.new(1, -36, 0, 28), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "LEADERBOARD", TextSize = 22, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = GOLD }, boardFrame)
-	new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 14), Size = UDim2.fromOffset(120, 20), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = K.BoardKey.Name .. " to close", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Theme.SubText }, boardFrame)
-	local boardClose = new("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = Theme.Panel, Font = Enum.Font.GothamBlack, Text = "X", TextSize = 14, TextColor3 = Color3.fromRGB(255, 120, 120), ZIndex = 3 }, boardFrame)
-	new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, boardClose)
-	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, boardClose)
-	boardClose.Activated:Connect(function()
-		boardFrame.Visible = false
-	end)
-	for k = 1, 2 do
-		boardCols[k] = new("TextLabel", {
-			Position = UDim2.new((k - 1) * 0.5, 18, 0, 48),
-			Size = UDim2.new(0.5, -24, 1, -110),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.GothamBold,
-			TextSize = 15,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextColor3 = Theme.Text,
-			Text = "",
-		}, boardFrame)
-	end
-	boardMine = new("TextLabel", { Position = UDim2.new(0, 18, 1, -56), Size = UDim2.new(1, -36, 0, 44), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Theme.Accent, Text = "" }, boardFrame)
 end
 
 local popToken = 0
@@ -121,46 +91,6 @@ local function showPopup(title: string, sub: string, color: Color3?)
 	task.delay(3.2, function()
 		if popToken == my then
 			popup.Visible = false
-		end
-	end)
-end
-
-local function rowsText(title: string, rows: any, unit: string): string
-	local lines = { title, "" }
-	if type(rows) == "table" then
-		for i, r in rows do
-			if type(r) == "table" then
-				table.insert(lines, string.format("%d. %s  %s%s", i, tostring(r.name), tostring(r.value), unit))
-			end
-		end
-	end
-	if #lines == 2 then
-		table.insert(lines, "no one yet")
-	end
-	return table.concat(lines, "\n")
-end
-
-local function openBoard()
-	boardFrame.Visible = not boardFrame.Visible
-	if not boardFrame.Visible then
-		return
-	end
-	local call = ReplicatedStorage:WaitForChild("Remotes"):FindFirstChild("ChallengeBoard") :: RemoteFunction?
-	if not call then
-		return
-	end
-	task.spawn(function()
-		local ok, res = pcall(function()
-			return (call :: RemoteFunction):InvokeServer()
-		end)
-		if not (ok and type(res) == "table") then
-			return
-		end
-		boardCols[1].Text = rowsText("TOP SPEED", res.speed, " mph")
-		boardCols[2].Text = rowsText("BEST DRIFT", res.drift, "")
-		local mine = res.mine
-		if type(mine) == "table" then
-			boardMine.Text = string.format("YOU  ·  top speed %d mph  ·  best drift %d  ·  longest jump %.1fs", tonumber(mine.speed) or 0, tonumber(mine.drift) or 0, tonumber(mine.air) or 0)
 		end
 	end)
 end
@@ -361,7 +291,9 @@ function ChallengesClient.init()
 	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == K.BoardKey then
-			openBoard()
+			if UI.onLeaderboard then -- (24 Dec: the menu's board; this module had an older copy of its own)
+				UI.onLeaderboard()
+			end
 		end
 	end)
 end
