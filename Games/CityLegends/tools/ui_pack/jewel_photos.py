@@ -584,7 +584,7 @@ def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
 def p_rope_silver():
     """a thick twisted silver rope chain with its lobster clasp behind the neck"""
     path = drape(0.24)
-    rope_chain(path, 'silver', closed=False)
+    rope_chain(path, 'silver', closed=False, k=1.12)
     a, b = V(path[-1]), V(path[-1]) - V(path[-12])
     for sg in (1, -1):  # end caps, each with its eye
         e, d = V((sg * a.x, a.y, a.z)), V((sg * b.x, b.y, b.z)).normalized()
@@ -597,7 +597,7 @@ def p_rope_silver():
     put(sweep(hook, lambda t: 0.034 * (1 - 0.35 * t), 'silver', seg=16, smooth=60), T(-0.03, y, z))
     put(sweep([(0.10, 0, 0.02), (0.05, 0, -0.045), (-0.01, 0, -0.045)], 0.020, 'silver', seg=12, smooth=60), T(-0.03, y, z))
     put(put(torus(0.040, 0.013, 'silver', 0, 40, 10), R('Y', 40)), T(0.115, y, z - 0.005) @ R('X', 90))
-    return dict(az=-8, el=5, floor=False, room=0.7)
+    return dict(az=-8, el=5, floor=False, room=1.0, exp=0.25)
 
 
 def box_clasp(mat, ice=None):
@@ -624,7 +624,7 @@ def p_cuban_iced():
     """the same chain in white gold, every link paved"""
     curb_chain(drape(0.30), 20, 'white', ice='ice_c', closed=False)
     box_clasp('white', 'ice_c')
-    return dict(az=-8, el=5, floor=False, room=0.7)
+    return dict(az=-8, el=5, floor=False, room=0.8, exp=0.15)
 
 
 def bail(z, d, mat, w=0.075, h=0.13):
@@ -637,7 +637,7 @@ def bail(z, d, mat, w=0.075, h=0.13):
 
 def p_pendant_legend():
     """a large brilliant in gold claws, a halo of small diamonds, on a gold curb chain"""
-    h, d = 0.66, 0.42
+    h, d = 0.56, 0.42
     curb_chain(neck(0.88, h, d, 0.62, 0.80), 58, 'gold')
     b = have()
     r = 0.40
@@ -649,7 +649,7 @@ def p_pendant_legend():
     put(gem('round', 'ice', 0.085), T(0, r * 1.62, -0.02))
     put(halo(0.10, 1, 0.01, 'gold', bead=False)[:1], T(0, r * 1.62, -0.02))
     put(torus(0.095, 0.020, 'gold'), T(0, r * 1.62, -0.04))
-    put(new(b), T(0, -d - 0.02, -h - r * 1.86) @ FRONT)
+    put(new(b), T(0, -d - 0.02, -h - r * 1.86 * 1.2) @ FRONT @ S(1.2))
     bail(-h + 0.01, -d, 'gold')
     return dict(az=-8, el=6, floor=False, room=0.9)
 
@@ -690,7 +690,7 @@ def step_outline(w, h, c, k=0.0):
 
 def p_pendant_emerald():
     """a step-cut emerald in a gold frame of beads, a small gold crown on it, on a gold rope chain"""
-    h, d = 0.64, 0.42
+    h, d = 0.54, 0.42
     rope_chain(neck(0.88, h, d, 0.62, 0.80), 'gold', k=0.50)
     b = have()
     r = 0.47
@@ -721,14 +721,14 @@ def p_pendant_emerald():
             g = R('Z', math.degrees(e)) @ T(0.258, 0, 0.049) @ R('Y', 82)
             gem('small', 'emerald' if q_ else 'ice', 0.030, g)
     put(new(k), T(0, r + 0.10, -0.04) @ R('X', -90 + 10) @ S(1.12))
-    put(new(b), T(0, -d - 0.03, -h - r - 0.52) @ FRONT)
+    put(new(b), T(0, -d - 0.03, -h - (r + 0.52) * 1.2) @ FRONT @ S(1.2))
     bail(-h + 0.0, -d, 'gold', 0.06, 0.12)
     return dict(az=-8, el=7, floor=False, room=0.9, gems=1.0, cells=5)
 
 
 def p_pendant_midnight():
     """a white gold star with folded arms, a round sapphire in its middle in a ring of diamonds"""
-    h, d = 0.62, 0.42
+    h, d = 0.54, 0.42
     cable_chain(neck(0.88, h, d, 0.62, 0.80), 74, 'white')
     b = have()
     Ro, Ri, z1, z0 = 0.66, 0.285, 0.17, 0.0
@@ -748,9 +748,9 @@ def p_pendant_midnight():
     halo(r * 1.32, 20, 0.078, 'white', z=0.175)
     put(basket(r, 4, 'white', pi / 4, 0.09, rails=()), T(0, 0, 0.20))
     put(torus(0.055, 0.016, 'white'), T(0, Ro + 0.03, -0.045))
-    put(new(b), T(0, -d - 0.02, -h - Ro - 0.17) @ FRONT)
+    put(new(b), T(0, -d - 0.02, -h - (Ro + 0.12) * 1.35 - 0.04) @ FRONT @ S(1.35))
     bail(-h + 0.01, -d, 'white', 0.05, 0.12)
-    return dict(az=-8, el=6, floor=False, room=0.9)
+    return dict(az=-8, el=6, floor=False, room=1.4, exp=0.1)
 
 
 # ---------------------------------------------------------------- watches (12 o'clock = y, the glass toward z, case radius 1)
@@ -1151,7 +1151,7 @@ def stud(mat, ice, n=4, ring=None):
 def studs(mat, ice, ring=None):
     put(stud(mat, ice, ring=ring), T(-0.34, -0.30, 0.10) @ R('Z', -14) @ R('X', 78))
     put(stud(mat, ice, ring=ring), T(0.62, 0.42, 0.55) @ R('Z', 48) @ R('X', 72))
-    return dict(az=0, el=12, floor=False)
+    return dict(az=0, el=12, floor=False, room=0.9, gems=0.8)
 
 
 def p_studs_diamond():
@@ -1216,7 +1216,7 @@ def shades(mat, lensmat, outline, wire=0.026, cx=0.62, brow=False):
     return outline
 
 
-AVIATOR = [(-0.44, 0.27), (-0.20, 0.375), (0.14, 0.385), (0.43, 0.31), (0.53, 0.09), (0.47, -0.20), (0.27, -0.43), (-0.01, -0.49), (-0.26, -0.35), (-0.41, -0.06)]
+AVIATOR = [(-0.44, 0.27), (-0.20, 0.375), (0.14, 0.385), (0.43, 0.31), (0.53, 0.08), (0.49, -0.24), (0.31, -0.53), (0.02, -0.62), (-0.24, -0.46), (-0.40, -0.10)]
 
 
 def p_shades_gold():
@@ -1226,7 +1226,7 @@ def p_shades_gold():
     sweep(top, 0.022, 'gold', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.16, 0), (-0.10, 0.215, 0.04), (0, 0.23, 0.05), (0.10, 0.215, 0.04), (0.20, 0.16, 0)], 10), 0.024, 'gold', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-30, el=14)
+    return dict(az=-22, el=12)
 
 
 def p_shades_iced():
@@ -1260,7 +1260,7 @@ def p_shades_iced():
     sweep(spline([(-0.22, 0.30, 0.0), (-0.10, 0.335, 0.02), (0, 0.34, 0.025), (0.10, 0.335, 0.02), (0.22, 0.30, 0.0)], 10), 0.030, 'white', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.14, 0), (-0.10, 0.195, 0.04), (0, 0.21, 0.05), (0.10, 0.195, 0.04), (0.20, 0.14, 0)], 10), 0.024, 'white', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-30, el=14)
+    return dict(az=-22, el=12)
 
 
 # ---------------------------------------------------------------- crowns
@@ -1284,7 +1284,7 @@ def puff(R0, z0, top, mat, folds=16, depth=0.07, sink=0.0):
 def on_wall(at, a, z, dr=0.0, lean_=8):
     """a place on the crown's wall whose z looks outward"""
     x, y, zz = at(a, z, dr)
-    return T(x, y, zz) @ R('Z', math.degrees(a)) @ R('Y', 90 - lean_)
+    return T(x, y, zz) @ R('Z', math.degrees(a)) @ R('Y', 90 + lean_)  # (a wall that flares looks down a little)
 
 
 def set_stone(kind, mat, metal_, r, m, sx=1.0, sy=1.0):
@@ -1313,8 +1313,8 @@ def p_crown_gold():
         x, y, z = at(a, 1.16, -0.02)
         ball(0.075, 'gold', (x, y, z + 0.060), 32)
         torus_ = put(torus(0.040, 0.014, 'gold', 0, 32, 10), T(x, y, z - 0.004))
-        set_stone('round', 'ruby', 'gold', 0.088, on_wall(at, a, 0.64, 0.004, 14), 1.0, 1.0)
-        set_stone('round', 'ruby', 'gold', 0.048, on_wall(at, a, 0.86, 0.004, 18))
+        set_stone('round', 'ruby', 'gold', 0.088, on_wall(at, a, 0.64, 0.004, 12))
+        set_stone('round', 'ruby', 'gold', 0.048, on_wall(at, a, 0.86, 0.004, 14))
         set_stone('emerald', 'ruby', 'gold', 0.115, on_wall(at, a, 0.23, 0.006) @ R('Z', 90))
         set_stone('round', 'ice', 'gold', 0.058, on_wall(at, a + pi / n, 0.23, 0.006))
         for q in (-1, 1):
