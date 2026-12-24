@@ -643,6 +643,7 @@ function UI.buildTouchControls()
 	lampMark = Pack.text("", 12, 3, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = lampButton })
 	small("radio", 92, key(Enum.KeyCode.R))
 	local moreBtn = small("dots", 138, noop)
+	local shutX = Pack.piece("x", nil, { Name = "Shut", Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 5, Parent = moreBtn }) -- (the windows' red cross, while the menu is open)
 
 	-- the ••• car menu: a panel over the middle, in the side panels' style; ••• (now X) closes it
 	-- (24 Dec: a dark tile with the title band; four columns, so it stands left of the dial and never under its warning
@@ -682,10 +683,20 @@ function UI.buildTouchControls()
 	local function tile(text: string, color: Color3, onDown: () -> ()): any
 		local b, word = touchButton(panel, text, UDim2.fromOffset(8, TOP + TH), UDim2.fromOffset(TW, TH), "tile", onDown, noop)
 		table.insert(tiles, b)
-		word.TextSize = 12.5
-		word.TextWrapped = true
 		word.TextColor3 = color
-		word.Position, word.Size = UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0)
+		word.Position, word.Size = UDim2.fromOffset(4, 0), UDim2.new(1, -8, 1, 0)
+		-- (one English word stays on one line and gets smaller: TRACTION broke into "TRACTIO / N". More words, and Burmese, wrap)
+		local function sit()
+			local one = not string.find(word.Text, "[ \128-\255]")
+			word.TextWrapped = not one
+			word.TextSize = 12.5
+			if one and word.AbsoluteSize.X > 2 and word.TextBounds.X > word.AbsoluteSize.X then
+				word.TextSize = 12.5 * word.AbsoluteSize.X / word.TextBounds.X
+			end
+		end
+		word:GetPropertyChangedSignal("Text"):Connect(sit)
+		word:GetPropertyChangedSignal("AbsoluteSize"):Connect(sit)
+		sit()
 		b.ZIndex = 21
 		return b
 	end
@@ -775,9 +786,7 @@ function UI.buildTouchControls()
 		speedoVisible()
 		panel.Visible = open
 		pills.Visible = not open
-		moreBtn.Word.Text = if open then "X" else ""
-		moreBtn.Word.TextSize = 26
-		moreBtn.Icon.Visible = not open
+		shutX.Visible = open
 	end
 	UI.closeCarMenu = function()
 		setOpen(false)

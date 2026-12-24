@@ -83,7 +83,7 @@ function K.pick(words, guiName, n)
 		if hit then table.insert(found, d) end
 	end
 	local b = found[n or 1]
-	if not b then return "not found: " .. words end
+	if not b then GS.SelectedObject = nil return "not found: " .. words end -- (a Return after this presses nothing)
 	b.Selectable = true
 	GS.SelectedObject = b
 	return b:GetFullName() .. " (" .. #found .. ")"

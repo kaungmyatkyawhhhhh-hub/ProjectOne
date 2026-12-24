@@ -395,7 +395,7 @@ local function build(root: Frame)
 	local head = new("Frame", { Name = "Head", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, barH), ZIndex = 6, Parent = root })
 	Pack.paint(Pack.piece("bar", nil, { Name = "Bar", Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), Parent = head }), "bar", nil, ACCENT)
 	local xW = barH
-	local exitBtn = Pack.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, xW, 1, 0), ZIndex = 3, Parent = head }, "ImageButton")
+	local exitBtn = Pack.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), Size = UDim2.new(0, xW - 4, 1, -4), ZIndex = 3, Parent = head }, "ImageButton")
 	-- (Roblox's own buttons lie over the corner: the title starts to the right of them)
 	local notch = if gui then math.max(0, (camera.ViewportSize.X - gui.AbsoluteSize.X) / 2) else 0
 	local x = math.max(m, math.floor((Pack.freeLeft() - notch) / L.k + q(14, 5)))
