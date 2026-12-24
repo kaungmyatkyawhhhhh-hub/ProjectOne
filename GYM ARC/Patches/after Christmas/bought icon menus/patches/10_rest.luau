@@ -54,9 +54,8 @@ local function makeBadge(label: string, x: number, y: number, w: number, shown: 
 	{ C.LeaderboardClient, {
 		{ "\nlocal popping = false", [[
 
--- (24 Dec, switch IconRest) the bright look: the dark window, an orange band with the trophy, a card for each player
+-- (24 Dec, switch IconRest) the steel look: the rubber window, an orange title bar with the trophy, a card for each player
 local bright = if ]] .. REST .. [[ then require(UIFolder.IconMenus) else nil
-local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 if bright then
 	for _, item in ipairs(panel:GetChildren()) do
 		if item:IsA("UIStroke") or item:IsA("UIGradient") then item:Destroy() elseif item:IsA("ImageLabel") or item:IsA("Folder") or item.Name == "Rule" then item:Destroy() end
@@ -64,12 +63,15 @@ if bright then
 	panel.BackgroundTransparency = 1
 	local Paint = require(UIFolder.IconMenus.Paint)
 	Paint.Window(bright.Under(panel, -2))
-	local band = new("Frame", { Name = "Band", BackgroundTransparency = 1, Position = UDim2.fromOffset(-6, -8), Size = UDim2.fromOffset(170, 46), ZIndex = -1, Parent = panel })
-	Paint.Band(band, bright.Color.Orange, true)
+	local band = new("Frame", { Name = "Band", BackgroundTransparency = 1, Position = UDim2.fromOffset(-4, -10), Size = UDim2.new(1, 8, 0, 44), ZIndex = -1, Parent = panel })
+	Paint.Band(band, bright.Color.Orange)
 	bright.Icon(panel, "trophy", -2, -10, 48)
-	title.Text, title.FontFace, title.TextSize, title.Position, title.ZIndex = "Top list", HEAVY, 22, UDim2.fromOffset(48, 0), 5
+	title.Text, title.TextSize, title.Position, title.ZIndex = "Top list", 26, UDim2.fromOffset(48, 0), 5
+	Paint.Write(title)
 	bright.Edge(title, 22)
-	count.FontFace, count.TextColor3 = HEAVY, Color3.fromHex("#DFE4EE")
+	count.TextColor3 = Color3.new(1, 1, 1)
+	Paint.Write(count)
+	bright.Edge(count, count.TextSize)
 end
 
 local popping = false]] },
@@ -81,7 +83,7 @@ local popping = false]] },
 			if item:IsA("TextLabel") then
 				local old = item:FindFirstChildOfClass("UIStroke")
 				if old then old:Destroy() end
-				item.FontFace = HEAVY
+				require(UIFolder.IconMenus.Paint).Write(item)
 				bright.Edge(item, item.TextSize)
 			end
 		end

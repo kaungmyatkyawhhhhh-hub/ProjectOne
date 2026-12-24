@@ -4,14 +4,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageColor
 src, out, icons = sys.argv[1], sys.argv[2], sys.argv[3:]
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, '../../../../Art/UIKit/gui_22dec/ironhouse/Montserrat-Black.ttf')
-fonts = {}
+FONT = os.path.join(HERE, '../../../../Art/UIKit/icons_24dec/own/lucky.ttf') # LuckiestGuy (Apache licence), the game's own letters
+fonts = {}; LINE = 1.0
 def font(px):
     px = max(4, round(px * 2) / 2)
     if px not in fonts: fonts[px] = ImageFont.truetype(FONT, px)
     return fonts[px]
-# Roblox's TextSize is the whole line: letters are TextSize / 1.219
-def width(t, size): return max((font(size / 1.219 * 4).getlength(l) / 4 for l in t.split('\n')), default=0)
+# Roblox's TextSize is the whole line: for LuckiestGuy as high as its letters are wide apart (LINE 1)
+def width(t, size): return max((font(size / LINE * 4).getlength(l) / 4 for l in t.split('\n')), default=0)
 def wraps(t, size, w):
     rows = []
     for part in t.split('\n'):
@@ -79,7 +79,9 @@ for f in sorted(glob.glob(src + '/*_*.json')):
             for t in words:
                 ox = min(t[1] + t[3], x + w - q) - max(t[1], x + q); oy = min(t[2] + t[4], y + h - q) - max(t[2], y + q)
                 if ox > 1.5 and oy > 1.5 and t[5] == it.get('clip'): note('covered word', name, f'"{t[0]}" by {it["path"].split("/")[-2]} {ox:.0f}x{oy:.0f}')
-        if it.get('back'): dr.rectangle(box, fill=col(it['back'], it['backClear']))
+        if it.get('back') and it.get('grad') and w > 0 and h > 0:
+            q = grad(Image.new('RGBA', (max(1, round(w)), max(1, round(h))), 'white'), it['grad'], it['back']); q.putalpha(q.getchannel('A').point(lambda v: round(v * (1 - it['backClear'])))); lay.paste(q, (round(x), round(y)))
+        elif it.get('back'): dr.rectangle(box, fill=col(it['back'], it['backClear']))
         shape = 'shape_' in (img or ''); round_ = it.get('round')
         if shape or (img and it.get('grad') and art == 'solid'):
             n = img.split('/')[-1]; W1, H1 = max(1, round(w)), max(1, round(h))
@@ -94,6 +96,7 @@ for f in sorted(glob.glob(src + '/*_*.json')):
                         q.paste(dot, (round(gx * s), round(gy * s)))
             else:
                 a, b, c1, d1 = it['rect']
+                if not c1: a, b, c1, d1 = 0, 0, p.width, p.height
                 if a < -.6 or b < -.6 or a + c1 > 1024.6 or b + d1 > 1024.6: note('outside its picture', name, f'{leaf} {it["rect"]}')
                 q = p.crop((round(a), round(b), round(a + c1), round(b + d1))).resize((W1, H1), Image.LANCZOS)
             q = grad(q, it.get('grad'), it['color'])
@@ -127,13 +130,13 @@ for f in sorted(glob.glob(src + '/*_*.json')):
                 s = min(w, h); q = p.resize((max(1, round(s)), max(1, round(s))), Image.LANCZOS)
                 if it['clear']: q.putalpha(q.getchannel('A').point(lambda v: round(v * (1 - it['clear']))))
                 lay.paste(q, (round(x + (w - s) / 2), round(y + (h - s) / 2)), q); solid.append((x + (w - s) / 2, y + (h - s) / 2, np.asarray(q.getchannel('A')) > 128, it['path'], c))
-        elif it.get('text'):
+        elif it.get('text') and leaf != 'Deep':
             t, size = it['text'], it['size']; rows = wraps(t, size, w) if it['wrap'] else t.split('\n'); real = size
             while real > 6 and (max(width(r, real) for r in rows) > w or len(rows) * real > h * 1.02 + 1.5):
                 real -= .5; rows = wraps(t, real, w) if it['wrap'] else t.split('\n')
             if c is None or (x + w > c[0] and x < c[0] + c[2] and y + h > c[1] and y < c[1] + c[3]):
-                if real < size * .8 and real / 1.219 < 13: note('shrunk', name, f'"{t}" {size/1.219:.1f} -> {real/1.219:.1f} px')
-                if real / 1.219 < 9.5: note('tiny', name, f'"{t}" {real/1.219:.1f} px')
+                if real < size * .8 and real / LINE < 13: note('shrunk', name, f'"{t}" {size/LINE:.1f} -> {real/LINE:.1f} px')
+                if real / LINE < 9.5: note('tiny', name, f'"{t}" {real/LINE:.1f} px')
             if (it['clear'] or 0) < .6: words.append((t, x if it['align'] == 'Left' else x + w - max(width(r, real) for r in rows) if it['align'] == 'Right' else x + (w - max(width(r, real) for r in rows)) / 2, y + (h - len(rows) * real) / 2 + real * .15, max(width(r, real) for r in rows), len(rows) * real - real * .3, c))
             near.append((*words[-1][:5], it['path'], c)) if words and words[-1][0] == t else None
             for i, r in enumerate(rows):
@@ -141,7 +144,7 @@ for f in sorted(glob.glob(src + '/*_*.json')):
                 ty = y + (h - len(rows) * real) / 2 + i * real + real * .5
                 # (drawn 4 x as big and made smaller: at its own size the letters' widths round up to whole pixels and a word looks wider than it is)
                 sw = real * it['edge'][1] if it.get('edge') else 0 if it['color'].lower() in ('12151c', '0f1115', '101216') or it.get('ink', ['', 0])[1] >= 1 else 1; tw_ = math.ceil(rw + 2 * sw + 8); th_ = math.ceil(real * 1.6)
-                q = Image.new('RGBA', (tw_ * 4, th_ * 4)); ImageDraw.Draw(q).text((((tx % 1) + sw + 2) * 4, (th_ / 2 + ty % 1) * 4), r, font=font(real / 1.219 * 4), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=round(sw * 4), stroke_fill=(11, 13, 18, 255) if it.get('edge') else (10, 12, 18, 200))
+                q = Image.new('RGBA', (tw_ * 4, th_ * 4)); ImageDraw.Draw(q).text((((tx % 1) + sw + 2) * 4, (th_ / 2 + ty % 1) * 4), r, font=font(real / LINE * 4), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=round(sw * 4), stroke_fill=(11, 13, 18, 255) if it.get('edge') else (10, 12, 18, 200))
                 q = q.resize((tw_, th_), Image.LANCZOS); X, Y = math.floor(tx) - round(sw + 2), math.floor(ty) - th_ // 2
                 lay.alpha_composite(q.crop((max(0, -X), max(0, -Y), tw_, th_)), (max(0, X), max(0, Y))) if X < W and Y < H and X + tw_ > 0 and Y + th_ > 0 else None
             if c is None and (x < -1 or x + w > W + 1 or y < -4 or y + h > H + 4): note('outside', name, f'word "{t}"')

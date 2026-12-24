@@ -108,7 +108,8 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
-	count.FontFace = Glow.Black
+	count.FontFace = if M.Skin() then require(script.Parent.Paint).Font else Glow.Black
+	if M.Skin() then count.TextSize, count.Position = 15, UDim2.new(1, -2, 1, 2) end
 	count:SetAttribute("KeepFont", true)
 end
 return Walk

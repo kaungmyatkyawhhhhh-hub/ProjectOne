@@ -1,14 +1,14 @@
--- IconMenus.Dress (24 Dec): the bright look on EVERY older window at once: dark window, coloured title band, white / slate tabs, red X, green
--- buttons, slate cards, straight white words in normal writing. Loadline, Theme and Kit call it at their very end, only with the switch IconRest.
+-- IconMenus.Dress (24 Dec): the steel look on EVERY older window at once: rubber window, a title bar in its colour over the whole width, white / black tabs, red X, green
+-- buttons, slate steel cards, chunky white words. Loadline, Theme and Kit call it at their very end, only with the switch IconRest.
 -- It wraps the shared look functions (like GlowSkin did for look E): a window script changes nothing: same names, same clicks, same prices.
--- It may require only Paint (Kit -> Theme -> Loadline would be a circle). Paint holds the look: colours and plates are changed there.
+-- It may require only Paint (Kit -> Theme -> Loadline would be a circle). Paint holds the look: its table LOOK has every colour, fill, corner, line and the font.
 local Paint = require(script.Parent:WaitForChild("Paint"))
 local Shared = script.Parent.Parent.Parent
 local IconArt = require(Shared:WaitForChild("Config"):WaitForChild("IconArt"))
-local New, box, hex = Paint.New, Paint.Box, Paint.Hex
+local New, hex = Paint.New, Paint.Hex
 local WHITE, INK, C = Color3.new(1, 1, 1), Paint.Ink, Paint.Color
-local FAMILY = "rbxasset://fonts/families/Montserrat.json"
-local HEAVY, BOLD = Font.new(FAMILY, Enum.FontWeight.Heavy), Font.new(FAMILY, Enum.FontWeight.Bold)
+local LOOK, LETTERS = Paint.Look, Paint.Font
+local CARD, WELL, WINDOW = hex(LOOK.Colors.Slate[2], LOOK.Colors.Slate[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
 local Dress = {}
 
 -- a window's band colour and picture: the same as its card in More (Config/IconArt names)
@@ -101,22 +101,16 @@ local function edge(label: TextLabel, size: number, clear: number?)
 end
 
 ------------------------------------------------------------------ buttons
--- plates of one button kind on `face`, h = its height
-local FACE = {
-	green = { "#6BFAA9", "#17B45C", "#0A6E35", 0.56 }, red = { "#FF8A7E", "#E0303F", "#8C1322", 0.56 }, slate = { "#66738F", "#3D475C", "#232A38", 0.35 },
-	off = { "#4A5163", "#333949", "#232836", 0.14 }, white = { "#FFFFFF", "#E3E8F2", "#B9C2D3", nil }, gold = { "#FFE27A", "#F5A81C", "#8A5200", 0.6 },
-}
+-- art = a name in LOOK.Buttons, "tabOn" or "tab"
 local KIND = {
 	primary = { art = "green", text = WHITE, stroke = INK }, danger = { art = "red", text = WHITE, stroke = INK }, close = { art = "red", text = WHITE, stroke = INK },
-	ember = { art = "gold", text = WHITE, stroke = INK }, tabOn = { art = "white", text = Paint.TabWord }, tab = { art = "slate", text = WHITE, stroke = INK },
-	secondary = { art = "slate", text = WHITE, stroke = INK }, disabled = { art = "off", text = Color3.fromHex("#C3CAD8"), stroke = INK },
+	ember = { art = "gold", text = WHITE, stroke = INK }, tabOn = { art = "tabOn", text = Paint.TabWord }, tab = { art = "tab", text = WHITE, stroke = INK },
+	secondary = { art = "glass", text = WHITE, stroke = INK }, disabled = { art = "off", text = Color3.fromHex("#C3CAD8"), stroke = INK },
 }
 Dress.Kinds = KIND
 local function paintButton(face: Instance, art: string, h: number)
 	face:ClearAllChildren()
-	local f = FACE[art]
-	local k = math.clamp(h / 44, 0.5, 1)
-	box(face, { r = math.min(h * 0.3, 12.4), line = 3.5 * k, fill = hex(f[1], f[2]), light = f[4], lip = if h >= 20 then { math.min(5, h * 0.12), Color3.fromHex(f[3]) } else nil, down = 3 * k, dim = 0.5 })
+	if art == "tabOn" or art == "tab" then Paint.Tab(face, art == "tabOn") else Paint.Plate(face, art, h) end
 end
 
 function Dress.Loadline(L)
@@ -125,12 +119,12 @@ function Dress.Loadline(L)
 		Green = "#3DDC97", Hover = "#465067", Selected = "#465067", Deep = "#0B0D12", Steel = "#465067", Steel2 = "#A9B3C6", Blue = "#4AA3FF", Violet = "#A878FF", Boss = "#FF5A4A",
 		EmberLight = "#FFB35C", EmberDeep = "#B4551A", EmberText = "#14161A" }) do LC[key] = Color3.fromHex(h) end
 	LC.Text, LC.Muted, LC.Dim, LC.Gold, LC.Red, LC.Track, LC.Edge = LC.Chalk, LC.Ash, Color3.fromHex("#A9B3C6"), LC.Brass, C.Red, LC.Carbon, LC.Seam
-	L.Fonts.Title, L.Fonts.Heading, L.Fonts.Value, L.Fonts.Label, L.Fonts.Body = HEAVY, HEAVY, HEAVY, BOLD, BOLD
+	L.Fonts.Title, L.Fonts.Heading, L.Fonts.Value, L.Fonts.Label, L.Fonts.Body = LETTERS, LETTERS, LETTERS, LETTERS, LETTERS
 
 	local oldText = L.Text
 	function L.Text(props, kind)
 		local label = oldText(props, kind)
-		if not (props and props.FontFace) then label.FontFace = if kind == "title" or kind == "heading" or kind == "value" then HEAVY else BOLD end
+		Paint.Write(label)
 		return label
 	end
 	-- a surface: window (dark), card (slate, dark edge), well (a dark dip)
@@ -142,10 +136,11 @@ function Dress.Loadline(L)
 		if frame:IsA("ImageLabel") or frame:IsA("ImageButton") then frame.Image = "" end
 		frame.BorderSizePixel, frame.BackgroundColor3, frame.BackgroundTransparency = 0, WHITE, 0
 		local well, major = tone == "well", tone == "window" or tone == "panel"
-		New("UIGradient", { Name = "LoadlineFace", Rotation = 90, Color = if well then hex("#10131B", "#181C26") elseif major then hex("#333A49", "#1D212B") else hex("#4A556B", "#2E3647") }, frame)
+		New("UIGradient", { Name = "LoadlineFace", Rotation = if major or well then 90 else LOOK.Turn, Color = if well then WELL elseif major then WINDOW else CARD }, frame)
 		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
-		New("UICorner", { Name = "LoadlineCorner", CornerRadius = UDim.new(0, if major then 15 elseif well then 9 else 12) }, frame)
+		New("UICorner", { Name = "LoadlineCorner", CornerRadius = UDim.new(0, LOOK.Corner) }, frame)
 		frame:SetAttribute("Loadline", tone)
+		if not well and not major then Dress.Steel(frame) end
 		return frame
 	end
 	-- the plate of a HUD card or a window
@@ -173,7 +168,7 @@ function Dress.Loadline(L)
 			face:ClearAllChildren()
 			if big then Paint.Window(face) else
 				local k = math.clamp(h / 60, 0.5, 1)
-				box(face, { r = 12 * k, line = 3.5 * k, fill = hex("#465067", "#282F3D"), light = 0.25, down = 4 * k })
+				Paint.Card(face, C.Slate, size.X, h, { k = k, foot = false })
 			end
 			if big and frame:GetAttribute("BandTop") then unpad(face, 0, 0, -frame:GetAttribute("BandTop"), 0) end
 		end
@@ -230,7 +225,7 @@ function Dress.Loadline(L)
 				if not st or st.kind == "disabled" or not st.face.Parent then return end
 				st.refit(if on then 1 else 0)
 				local dark = st.face:FindFirstChild("Down")
-				if on and not dark then dark = Paint.Plate1(st.face, "Down", 11, 0, 0, 0, 0, INK, 0.86) end
+				if on and not dark then dark = Paint.Plate1(st.face, "Down", LOOK.Corner, 0, 0, 0, 0, INK, 0.8) end
 				if dark then dark.Visible = on end
 			end
 			if button:IsA("GuiButton") then
@@ -240,7 +235,21 @@ function Dress.Loadline(L)
 				end)
 				button.InputEnded:Connect(function() press(false) end)
 			end
-			button.MouseLeave:Connect(function() press(false) end)
+			-- (under the mouse: a white edge, like in the new windows)
+			local function over(on: boolean)
+				local st = state[button]
+				if not st or st.kind == "disabled" or not st.face.Parent then return end
+				local light = st.face:FindFirstChild("Over")
+				if on and not light then
+					light = New("ImageLabel", { Name = "Over", Image = IconArt.Shape.rim, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.15, ImageTransparency = 0.25, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), ZIndex = 30000 }, st.face)
+				end
+				if light then light.Visible = on end
+			end
+			button.MouseEnter:Connect(function() over(game:GetService("UserInputService").MouseEnabled) end)
+			button.MouseLeave:Connect(function()
+				press(false)
+				over(false)
+			end)
 			button:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() local st = state[button] if st then st.refit(0) end end)
 			button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
 				if button.BackgroundTransparency < 1 then button.BackgroundTransparency = 1 end
@@ -252,7 +261,7 @@ function Dress.Loadline(L)
 	local oldWords = L.FinishWords
 	function L.FinishWords(label, spec)
 		oldWords(label, spec)
-		label.FontFace = HEAVY
+		Paint.Write(label)
 		if spec.stroke then edge(label, label.TextSize) else
 			local stroke = label:FindFirstChild("TextStroke")
 			if stroke then stroke.Enabled = false end
@@ -289,7 +298,6 @@ function Dress.Loadline(L)
 					local want = if on then Paint.TabWord else WHITE
 					if label.TextColor3 ~= want then label.TextColor3 = want end
 				end
-				label.TextSize = math.max(label.TextSize, 14)
 				button:GetPropertyChangedSignal("BackgroundColor3"):Connect(paint)
 				label:GetPropertyChangedSignal("TextColor3"):Connect(paint)
 				paint()
@@ -339,12 +347,22 @@ function Dress.Loadline(L)
 		return setActive
 	end
 end
--- a bar: a dark track with a dark edge, round ends
+-- tread plate and a line of light on an older card (its own frame keeps the colour)
+function Dress.Steel(frame: GuiObject)
+	local home = homeOf(frame)
+	if home:FindFirstChild("SteelFace") then return end
+	local face = room(home, frame, "SteelFace", 5)
+	local pad = frame:FindFirstChildOfClass("UIPadding")
+	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
+	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 1 - LOOK.Tread.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Tread.tile, LOOK.Tread.tile), Size = UDim2.fromScale(1, 1) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = Color3.fromHex(LOOK.Colors.Slate[1]), ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
+end
+-- a bar: a black track with a black edge, hard corners
 function Dress.Track(track: GuiObject)
-	track.BackgroundColor3, track.BackgroundTransparency = Color3.fromHex("#10131B"), 0
+	track.BackgroundColor3, track.BackgroundTransparency = Color3.fromHex(LOOK.Well[1]), 0
 	for _, item in ipairs({ track, track:FindFirstChild("Fill") }) do
 		local corner = item:FindFirstChildOfClass("UICorner") or New("UICorner", {}, item)
-		corner.CornerRadius = UDim.new(1, 0)
+		corner.CornerRadius = UDim.new(0, 3)
 	end
 	local stroke = track:FindFirstChildOfClass("UIStroke") or New("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, track)
 	stroke.Color, stroke.Transparency, stroke.Thickness = INK, 0, 2
@@ -354,11 +372,11 @@ function Dress.Cross(button: GuiObject)
 	if old then old:Destroy() end
 	local s = New("Frame", { Name = "GlowX", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(40, 40), ZIndex = button.ZIndex + 1 }, button)
 	s:SetAttribute("KeepLook", true)
-	New("UIScale", { Scale = 0.8 }, s)
+	New("UIScale", { Scale = 0.75 }, s)
 	Paint.Cross(s)
 end
 
------------------------------------------------------------------- a window: the dark window starts under the title, the title sits on its coloured band
+------------------------------------------------------------------ a window: the rubber window starts under the title, the title, the tabs and the X lie in its coloured bar
 local TOP = 24 -- (px of the header above the window's upper edge)
 function Dress.Window(modal)
 	local panel, title = modal.panel, modal.title
@@ -367,7 +385,6 @@ function Dress.Window(modal)
 	if not (row and row.Visible) or panel:GetAttribute("BandTop") then return end
 	panel:SetAttribute("BandTop", TOP)
 	local look = Dress.Look[modal.gui.Name] or { "Blue", nil }
-	local holder = title.Parent
 	local list = row:FindFirstChildOfClass("UIListLayout")
 	if list then list.Padding = UDim.new(0, 8) end
 	-- the picture: ours, bigger than the band
@@ -376,33 +393,14 @@ function Dress.Window(modal)
 		art = art or New("ImageLabel", { Name = "TitleArt", LayoutOrder = 1, ScaleType = Enum.ScaleType.Fit }, row)
 		art.Image, art.Size = IconArt.Get(look[2]) or "", UDim2.fromOffset(46, 46)
 	end
-	-- (room behind the band, before the first tab)
-	local gap = row:FindFirstChild("BandGap") or New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row)
-	title.FontFace, title.TextColor3 = HEAVY, WHITE
-	title:SetAttribute("KeepFont", true)
+	if not row:FindFirstChild("BandGap") then New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row) end -- (a little room before the first tab)
+	title.TextColor3 = WHITE
+	Paint.Write(title)
 	edge(title, 26)
-	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(12, 2), Size = UDim2.fromOffset(120, 52), ZIndex = 0 }, panel)
+	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 56), ZIndex = 0 }, panel)
 	band:SetAttribute("KeepLook", true)
-	Paint.Band(band, C[look[1]], true)
-	local function fit()
-		local k = ownSize(panel).X / math.max(panel.AbsoluteSize.X, 1)
-		if holder.AbsoluteSize.X <= 0 and holder.Visible then return end
-		local right = if holder.Visible then holder.AbsolutePosition.X + holder.AbsoluteSize.X elseif art then art.AbsolutePosition.X + art.AbsoluteSize.X else 0
-		band.Size = UDim2.fromOffset(math.max(56, (right - panel.AbsolutePosition.X) * k - 12 + (if holder.Visible then 12 else 4)), 52)
-	end
-	for _, item in ipairs({ holder, panel }) do
-		item:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-		item:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
-	end
-	holder:GetPropertyChangedSignal("Visible"):Connect(fit)
-	fit()
-	local _ = gap
-	-- (the dots of the new windows)
-	if Paint.Dots and IconArt.Shape.dots ~= "" then
-		local dots = New("ImageLabel", { Name = "Dots", Image = IconArt.Shape.dots, ImageTransparency = 0.92, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(15, 15), Position = UDim2.fromOffset(8, TOP + 10), Size = UDim2.new(1, -16, 1, -TOP - 20), ZIndex = 0 }, panel)
-		dots:SetAttribute("KeepLook", true)
-	end
-	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -10, 0, 6) end
+	Paint.Band(band, C[look[1]])
+	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -8, 0, 7) end
 end
 
 ------------------------------------------------------------------ THEME
@@ -416,15 +414,17 @@ function Dress.Theme(Theme)
 		local result = setPiece(gui, name)
 		local picked = name == "card_selected" or name == "card_gold"
 		for _, child in ipairs(gui:GetChildren()) do
-			if child:IsA("UICorner") and child.CornerRadius.Scale == 0 then child.CornerRadius = UDim.new(0, if name == "well" then 9 else 12)
+			if child:IsA("UICorner") and child.CornerRadius.Scale == 0 then child.CornerRadius = UDim.new(0, LOOK.Corner)
 			elseif child:IsA("UIStroke") and child.Name == "Border" then
 				child.Color, child.Transparency, child.Thickness = if picked then WHITE else INK, 0, if picked then 3.5 elseif name == "well" then 2 else 3
 				if BARE[name] then child.Enabled = false end
 			elseif child:IsA("UIGradient") and child.Name == "Sheen" and SURFACE[name] then
 				gui.BackgroundColor3 = WHITE
-				child.Enabled, child.Color = true, if name == "well" then hex("#10131B", "#181C26") else hex("#4A556B", "#2E3647")
+				child.Enabled, child.Color = true, if name == "well" then WELL else CARD
+				if name ~= "well" then child.Rotation = LOOK.Turn end
 			end
 		end
+		if SURFACE[name] and name ~= "well" then Dress.Steel(gui) end
 		if BARE[name] then gui.BackgroundTransparency = 1 end -- (a count or a coin number stands by itself)
 		return result
 	end
@@ -487,7 +487,8 @@ local function slabFace(slab: GuiObject, kind: string)
 	draw()
 	for _, item in ipairs(slab:GetDescendants()) do
 		if item:IsA("TextLabel") then
-			item.FontFace, item.TextColor3 = HEAVY, WHITE
+			Paint.Write(item)
+			item.TextColor3 = WHITE
 			edge(item, item.TextSize)
 		elseif item:IsA("ImageLabel") and item:GetAttribute("InkOf") then item.ImageColor3 = WHITE end
 	end
@@ -508,17 +509,15 @@ local function tidy(item: Instance)
 	if OLD_PARTS[item.Name] and item:IsA("GuiObject") then
 		item.Visible = false
 	elseif item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox") then
-		local face = item.FontFace
-		local strong = face.Weight.Value >= Enum.FontWeight.Bold.Value or item.TextSize >= 17
-		item.FontFace = if strong then HEAVY else BOLD
+		Paint.Write(item)
 		if item.TextTransparency > 0 and item.TextTransparency < 0.5 then item.TextTransparency = 0 end
-		if item:IsA("TextLabel") and item.TextSize >= 17 and item.TextColor3 ~= Paint.TabWord then edge(item, item.TextSize) end
+		if item:IsA("TextLabel") and item.TextSize >= 14 and item.TextColor3 ~= Paint.TabWord then edge(item, item.TextSize) end
 		write(item)
 	elseif item:IsA("UICorner") then
 		local r = item.CornerRadius
-		if r.Scale == 0 and r.Offset > 0 and r.Offset <= 8 then
+		if r.Scale == 0 and r.Offset > LOOK.Corner then
 			local p = item.Parent
-			if p and p:IsA("GuiObject") and p.AbsoluteSize.Y > 34 then item.CornerRadius = UDim.new(0, 11) end
+			if p and p:IsA("GuiObject") and not (p.AbsoluteSize.Y > 0 and math.abs(p.AbsoluteSize.X - p.AbsoluteSize.Y) < 2 and r.Offset * 2 >= p.AbsoluteSize.Y - 2) then item.CornerRadius = UDim.new(0, LOOK.Corner) end -- (round heads and dots stay round)
 		end
 	end
 end
@@ -564,7 +563,8 @@ function Dress.Kit(Kit, Theme)
 	end
 	-- candy stripes and rainbow rings are the old look: the title stays white
 	function Kit.FancyTitle(label)
-		label.FontFace, label.TextColor3 = HEAVY, WHITE
+		Paint.Write(label)
+		label.TextColor3 = WHITE
 		edge(label, label.TextSize)
 		return nil
 	end
@@ -577,7 +577,8 @@ function Dress.Kit(Kit, Theme)
 			if item:IsA("GuiObject") and not item:FindFirstAncestor("Content") and item.Name ~= "Content" then item.Visible = false end
 		end
 		for _, item in ipairs(tag:GetChildren()) do if item:IsA("UIStroke") or item:IsA("UIGradient") then item.Enabled = false end end
-		word.TextColor3, word.FontFace = color:Lerp(WHITE, 0.25), HEAVY
+		Paint.Write(word)
+		word.TextColor3 = color:Lerp(WHITE, 0.25)
 		edge(word, word.TextSize)
 		return tag, word
 	end
@@ -591,7 +592,7 @@ function Dress.Kit(Kit, Theme)
 	function Kit.IconTile(icon, color, size, props)
 		local tile = tileOf(icon, color, size, props)
 		local corner = tile and tile:FindFirstChildOfClass("UICorner")
-		if corner and corner.CornerRadius.Scale == 0 then corner.CornerRadius = UDim.new(0, 9) end
+		if corner and corner.CornerRadius.Scale == 0 then corner.CornerRadius = UDim.new(0, LOOK.Corner) end
 		return tile
 	end
 	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one

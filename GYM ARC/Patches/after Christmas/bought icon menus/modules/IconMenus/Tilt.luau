@@ -129,7 +129,7 @@ local function plate(size: Vector2, away: () -> ())
 		dim.Transparency = 1 - 0.5 * math.clamp(t * 3, 0, 1) * (1 - out)
 		-- the title's picture floats a little
 		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end
-		if icon and t > 1 then icon.Rotation = math.sin((t - 1) * 1.1) * 5 end
+		if icon and t > 1 then icon.Rotation = (icon:GetAttribute("Lean") or 0) + math.sin((t - 1) * 1.1) * 5 end
 	end
 	function p.destroy()
 		RunService:UnbindFromRenderStep(bind)

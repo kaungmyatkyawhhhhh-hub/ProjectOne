@@ -21,7 +21,7 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Hint(stage, "Miss 2 days = back to day 1!", api.tabsEnd)
+		M.Hint(stage, "Miss 2 days: back to day 1!", api.tabsEnd)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
