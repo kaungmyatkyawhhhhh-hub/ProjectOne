@@ -239,7 +239,11 @@ def in_blender(names, draft):
 
     # ------------------------------------------------------------ cars
     CARS, SPOTS = {}, []
-    STRIP = {'bentz_s680': [((-0.16, -2.5, 0.44), (0.16, -2.0, 0.625))]}  # the maker's cover plate in the grille
+    STRIP = {  # maker marks that are loose pieces: taken off the car (boxes in metres at 4.4 m length, nose to -y)
+        'bentz_s680': [((-0.142, -2.5, 0.37), (0.142, -2.0, 0.618)), ((-0.16, -2.5, 0.619), (0.16, -2.1, 0.634))],  # the cover plate in the grille, the name over it
+        'toyoka_ae86': [((-0.12, -2.19, 0.53), (0.12, -2.15, 0.58))],  # the name in the grille
+        'lambrini_svj': [((a, 0.45, 0.16), (b, 0.72, 0.22)) for a, b in ((0.85, 0.90), (-0.90, -0.85))] + [((a, 0.77, 0.51), (b, 0.95, 0.57)) for a, b in ((0.89, 0.93), (-0.93, -0.89))],  # sill plate, flag
+    }
 
     def seen(o, d, skip=(), n=30):
         """the first face that is in the photo, from o along d"""
@@ -301,6 +305,46 @@ def in_blender(names, draft):
                 bmesh.ops.delete(q, geom=[q.faces[i] for i in kill], context='FACES'); q.to_mesh(o.data); q.free()
                 print('NOTE strip', o.name, len(kill))
 
+    def grille_bars(mine):
+        """the S680's upright bars where the cover plate was: copies of the last whole bar at the plate's side"""
+        lo, hi = np.array((-0.165, -2.3, 0.37)), np.array((-0.140, -2.1, 0.63))
+        for o in mine:
+            if 'Chrome' not in o.name or 'phong7SG1' not in o.name:
+                continue
+            Q = G['world'](o); root = np.asarray(G['pieces'](o.data, Q)); ok = ((Q >= lo) & (Q <= hi)).all(1)
+            whole = [q for q in set(root[ok]) if ok[root == q].all() and np.ptp(Q[root == q][:, 2]) > 0.15]
+            if not whole:
+                continue
+            ids = np.nonzero(root == whole[0])[0]; at = {j: i for i, j in enumerate(ids)}; bar = Q[ids]
+            faces = [f for f in o.data.polygons if f.vertices[0] in at]
+            c, half, mid = bar[:, 0].mean(), 0.1435, -0.0085
+            for i in range(1, 10):
+                d = -half + 2 * half * i / 10; bow = 1 - (d / half) ** 2
+                q = bar.copy()
+                q[:, 0] = mid + d + (bar[:, 0] - c) * 0.85
+                q[:, 1] -= 0.007 * bow
+                q[:, 2] -= 0.015 * bow * (1 - (bar[:, 2] - 0.392) / 0.22)
+                m = bpy.data.meshes.new('bar'); m.from_pydata(q.tolist(), [], [[at[v] for v in f.vertices] for f in faces]); m.update()
+                m.materials.append(o.material_slots[faces[0].material_index].material)
+                for f in m.polygons:
+                    f.use_smooth = True
+                m.use_auto_smooth = True; m.auto_smooth_angle = 0.7
+                b = bpy.data.objects.new('bar', m); sc.collection.objects.link(b); b['own'] = 1
+            back = mesh([(-0.137, -2.160, 0.38), (0.120, -2.160, 0.38), (0.120, -2.134, 0.615), (-0.137, -2.134, 0.615)], [(0, 1, 2, 3)], plain('behind', (0.004, 0.004, 0.005), 0.7), weld=False)
+            back['own'] = 1
+            print('NOTE bars', len(faces))
+            return
+
+    def black_top():
+        """the S680's cream half in black too, a touch lighter than the lower half"""
+        for m in {s.material for o in CARS['bentz_s680'][1] for s in o.material_slots if s.material}:
+            if 'Mphong6SG1' in m.name:
+                b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+                for l in list(b.inputs['Base Color'].links):
+                    m.node_tree.links.remove(l)
+                b.inputs['Base Color'].default_value = (0.022, 0.023, 0.027, 1)
+                print('NOTE black', m.name)
+
     def car(cid, x=0, y=0, turn=-40, colour=None, real=False, tops=None, plate_png=None, plate_at=None):
         """a car of ours, debadged, on z = 0; turn: 0 = nose to the camera, -40 = three-quarter with the nose to the left"""
         src, root = C.SRC[cid]
@@ -327,9 +371,12 @@ def in_blender(names, draft):
         C.CARS.setdefault(cid, {}).setdefault('front', '-y')
         os.environ['PICK'] = '0,0'
         G['shot'](cid, src, top.name)
-        spots = marks_of(cid)
+        gone = lambda q: any(all(lo[i] - 0.03 <= sorted(p[i] for p in q)[len(q) // 2] <= hi[i] + 0.03 for i in range(3)) for lo, hi in STRIP.get(cid, []))
+        spots = [q for q in marks_of(cid) if not gone(q)]
         for b in STRIP.get(cid, []):
             strip([o for o in new if o.type == 'MESH' and not o.hide_render], b)
+        if cid == 'bentz_s680':
+            grille_bars([o for o in new if o.type == 'MESH' and not o.hide_render]); bpy.context.view_layer.update()
         for o in [o for o in bpy.data.objects if o.name.startswith('STU')]:
             bpy.data.objects.remove(o)
         for o, h in before.items():
@@ -357,8 +404,8 @@ def in_blender(names, draft):
     def number_plate(mine, png, up, w=0.36, h=0.172, lean=0.0, out=0.0):
         """on the car's nose (-y), its middle `up` metres over the ground, just in front of what is there"""
         front = 9.0
-        for dz in (-h * 0.45, 0, h * 0.45):
-            for dx in (-w * 0.45, 0, w * 0.45):
+        for dz in np.linspace(-h / 2, h / 2, 15):
+            for dx in np.linspace(-w / 2, w / 2, 37):
                 p = seen((dx, -6, up + dz), (0, 1, 0))
                 front = min(front, p.y if p else 9.0)
         printed('plate' + os.path.basename(png), png, 0.55, spec=0.12)
@@ -439,8 +486,8 @@ def in_blender(names, draft):
         a, b = V(a), V(b)
         L = [a.lerp(b, t) - V((0, 0, sag * (1 - (2 * t - 1) ** 2))) for t in np.linspace(0, 1, 60)]
         def velvet(node, link, bs):
-            bs.inputs['Base Color'].default_value = (0.24, 0.003, 0.008, 1); bs.inputs['Roughness'].default_value = 0.7
-            bs.inputs['Sheen'].default_value = 0.25; bs.inputs['Sheen Tint'].default_value = 1.0; bs.inputs['Specular'].default_value = 0.3
+            bs.inputs['Base Color'].default_value = (0.13, 0.001, 0.004, 1); bs.inputs['Roughness'].default_value = 0.85
+            bs.inputs['Specular'].default_value = 0.12
         sweep(L[3:-3], r, mat('velvet', velvet), seg=28)
         g = gold()
         for p in (L[:5], L[-5:]):
@@ -531,19 +578,19 @@ def in_blender(names, draft):
         k = wide
         lamp((-5.5 * k, -2.2, 2.1), (0, 0, 0.6), 0.55 * k, 5, 150 * k * fill)
         lamp((5.5 * k, -2.6, 1.8), (0, 0, 0.6), 0.45 * k, 4.5, 80 * k * fill)
-        lamp((-3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k * warm, (1, 0.86, 0.68))
+        lamp((-3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k * warm, (1, 0.86, 0.68) if warm > 0.4 else (1, 0.96, 0.92))
         lamp((3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (0.72, 0.86, 1))
         lamp((0, -7, 1.1), (0, 0, 0.6), 5, 0.5, 40 * fill)
         room(r)
 
     LAYERS = []
 
-    def layers(cars, at):
+    def layers(cars, at, warm=(1, 1, 1)):
         """a group: every car is lit and photographed alone (its own studio round it, as in the single photos; the others stay as the black
         shapes in front of it and as reflections), then the photos are laid together"""
-        for (cid,), (x, y, t) in zip(cars, at):
+        for (cid,), (x, y, t), w in zip(cars, at, warm):
             before = set(sc.objects)
-            car_studio([(0, 0, t)])
+            car_studio([(0, 0, t)], warm=w)
             mine = [o for o in sc.objects if o not in before]
             for o in mine:
                 o.location += V((x, y, 0))
@@ -624,7 +671,7 @@ def in_blender(names, draft):
         car('lambrini_svj', 0, 0, -40, ORANGE)
         for x, y in ((0.10, -2.30), (1.02, -2.10)):
             pile(2, 4, x, y, 0.38, 24)
-        car_studio([(0, 0, -40)])
+        car_studio([(0, 0, -40)], warm=0.6)
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def doublepay():
@@ -652,10 +699,10 @@ def in_blender(names, draft):
         CARS['probox'][1].append(x)
 
     def vip():
-        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.40, 0.46, 0.21))
+        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.40, 0.46, 0.21)); black_top()
         for a, b in (((-2.35, -0.55), (-1.75, 1.75)), ((2.45, 0.2), (2.2, 2.4))):
             post(*a); post(*b); rope((*a, 0.86), (*b, 0.86))
-        car_studio([(0, 0, -36)], rims=560)
+        car_studio([(0, 0, -36)], rims=560, warm=0.35)
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2100, 1110))
 
     def starter3():
@@ -668,11 +715,11 @@ def in_blender(names, draft):
     def passes3():
         car('lambrini_svj', 0.1, 0, -38, ORANGE, real=True)
         car('probox', -2.35, 3.9, -30, real=True, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,)); taxi_sign(CARS['probox'][0])
-        car('bentz_s680', 2.45, 4.1, 32, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19))
+        car('bentz_s680', 2.30, 4.1, 32, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19)); black_top()
         for x, y, d, n, h in ((0.55, -2.35, 24, 2, 3), (1.50, -2.10, 20, 2, 4)):
             pile(n, h, x, y, 0.42, d)
-        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.35, 3.9, -30), (2.45, 4.1, 32)])
-        camera((0, -9.5, 2.5), (0, 1.0, 0.75), 50, (2100, 1235))
+        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.35, 3.9, -30), (2.30, 4.1, 32)], warm=(0.45, 1, 0.35))
+        camera((0, -9.5, 2.5), (0, 1.0, 0.75), 43, (2300, 1350))
 
     def launch():
         car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.315, 0.42, 0.20))
@@ -692,7 +739,7 @@ def in_blender(names, draft):
         """metallic paint: deep purple from the front, blue-violet where it turns away"""
         t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
         lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35
-        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((56, 24, 88)), 1); mx.inputs[2].default_value = (*lin((66, 44, 150)), 1)
+        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((66, 24, 86)), 1); mx.inputs[2].default_value = (*lin((66, 42, 140)), 1)
         t.links.new(lw.outputs['Facing'], mx.inputs[0]); t.links.new(mx.outputs[0], b.inputs['Base Color'])
         b.inputs['Metallic'].default_value = 0.75; b.inputs['Roughness'].default_value = 0.30
 
@@ -768,7 +815,7 @@ def render(names, draft):
         print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
 
 
-MARKS = {}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
+MARKS = {'launch': [[1044, 668, 1058, 686]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
 CARD = dict(cash_4=110, cash_13=110, cash_38=110, cash_80=110, cash_180=180, cash2x=190, doublepay=150, vip=190, starter3=190, passes3=266, boost=110, launch=266)
 
 

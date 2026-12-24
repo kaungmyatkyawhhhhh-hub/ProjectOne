@@ -150,6 +150,9 @@ return function(R, page, PHONE)
 	st.Driving.camFx.speed = 1
 	R.services.Lighting.ClockTime = 17.3
 	R.price = function(id) return ({ [2094087139] = 399, [2094033148] = 299, [2094591074] = 249, [3733093451] = 149, [3733093637] = 99 })[id] end
+	R.remote("TrackPush", function() end)
+	R.remote("OfferCall", function() return true end)
+	R.remote("GiftCall", function() return { ok = true } end)
 	R.remote("ChallengeBoard", function()
 		local t = { speed = {}, drift = {}, mine = { speed = 187, drift = 3200, air = 2.4 } }
 		for i = 1, 10 do t.speed[i] = { name = "Player_" .. i * 317, value = 260 - i * 7 } t.drift[i] = { name = "DriftKing" .. i, value = 9000 - i * 420 } end

@@ -162,11 +162,14 @@ def envelope(out):
     """brown kraft, two ruled lines for a name"""
     rng = np.random.default_rng(9)
     W, H = 700, 1200
-    a = np.ones((H, W, 3), np.float32) * np.array((186, 136, 84), np.float32)
-    n = np.array(Image.fromarray((rng.random((H // 6, W // 60)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255 - 0.5
-    a *= (1 + 0.10 * n + 0.07 * (rng.random((H, W)) - 0.5))[..., None]
+    a = np.ones((H, W, 3), np.float32) * np.array((184, 138, 92), np.float32)
+    soft = lambda n: np.array(Image.fromarray((rng.random((H // n, W // n)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255 - 0.5
+    a *= (1 + 0.05 * soft(90) + 0.04 * soft(12) + 0.05 * (rng.random((H, W)) - 0.5))[..., None]
+    x, y = np.arange(W)[None, :], np.arange(H)[:, None]
+    line = lambda d, w: np.exp(-(d / w) ** 2)
+    a *= (1 - 0.30 * line(y - 1085, 5) + 0.10 * line(y - 1096, 6) - 0.22 * line(np.minimum(x, W - 1 - x), 22) - 0.10 * line(y - 300 - 0.10 * x, 5) + 0.06 * line(y - 309 - 0.10 * x, 5))[..., None]  # the folded foot, the side folds, one crease
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for _ in range(900):  # fibres
+    for _ in range(350):  # fibres
         x, y, t, L = rng.random() * W, rng.random() * H, rng.random() * 3.14, 4 + rng.random() * 14
         d.line((x, y, x + L * math.cos(t), y + L * math.sin(t)), fill=(150, 104, 60) if rng.random() < 0.6 else (212, 168, 116), width=1)
     ink = (74, 50, 30)
