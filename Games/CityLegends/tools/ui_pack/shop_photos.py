@@ -675,7 +675,7 @@ def in_blender(names, draft):
 
     def cash2x():
         """the same stack twice"""
-        for s in (-1.42, 1.42):
+        for s in (-1.18, 1.18):
             x, y = spot(s)
             rnd.seed(11)
             bricks(1, 1, 8, x, y)
@@ -692,11 +692,11 @@ def in_blender(names, draft):
     def sign(png, w, m):
         """a number plate standing at m on a low black foot, its face to -y"""
         h = w * 0.478
-        printed('plate' + os.path.basename(png), png, 0.45, spec=0.25)
+        printed('sign' + os.path.basename(png), png, 0.38, (1.0, 0.66, 0.20), spec=0.35)  # (gold letters)
         rim, foot = plain('platerim', (0.02, 0.02, 0.022), 0.35), plain('platefoot', (0.015, 0.016, 0.018), 0.30, 0.2, 0.5)
         up = m @ T(0, 0, 0.10) @ R('X', -9)
         put([plate([rrect(w, h, 0.07)], 0.05, rim, 0.012)], up @ T(0, 0, h / 2) @ R('X', 90))
-        put([mesh([(-w / 2 + .03, -h / 2 + .03, 0), (w / 2 - .03, -h / 2 + .03, 0), (w / 2 - .03, h / 2 - .03, 0), (-w / 2 + .03, h / 2 - .03, 0)], [(0, 1, 2, 3)], 'plate' + os.path.basename(png), [(0, 0), (1, 0), (1, 1), (0, 1)], weld=False)], up @ T(0, 0, h / 2) @ R('X', 90) @ T(0, 0, 0.054))
+        put([mesh([(-w / 2 + .03, -h / 2 + .03, 0), (w / 2 - .03, -h / 2 + .03, 0), (w / 2 - .03, h / 2 - .03, 0), (-w / 2 + .03, h / 2 - .03, 0)], [(0, 1, 2, 3)], 'sign' + os.path.basename(png), [(0, 0), (1, 0), (1, 1), (0, 1)], weld=False)], up @ T(0, 0, h / 2) @ R('X', 90) @ T(0, 0, 0.054))
         put([box(w * 0.62, 0.46, 0.13, foot, 0.03, (0, 0.02, 0.065))], m)
 
     def vip():
