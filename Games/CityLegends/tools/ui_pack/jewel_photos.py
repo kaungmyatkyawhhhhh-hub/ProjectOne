@@ -233,17 +233,18 @@ GOLD, WHITE, ROSE = (0.94, 0.59, 0.19), (0.66, 0.675, 0.71), (0.88, 0.43, 0.30)
 
 def materials():
     P.MATS.clear()
-    for n, c in (('gold', GOLD), ('white', WHITE), ('rose', ROSE), ('steel_', (0.47, 0.48, 0.505)), ('silver', (0.78, 0.78, 0.79))):
-        metal(n, c, 0.10)
+    for n, c in (('gold', GOLD), ('white', WHITE), ('rose', ROSE), ('steel_', (0.40, 0.41, 0.435)), ('silver', (0.78, 0.78, 0.79))):
+        metal(n, c, 0.15 if n == 'steel_' else 0.10)
         metal(n + '_s', c, 0.30, brush=0.12)  # satin
         metal(n + '_d', [v * 0.45 for v in c], 0.32)  # the ground behind stones, in its own shadow
     stone('diamond', (0.985, 0.985, 0.985), 2.418, 0.045)
-    stone('ruby', (0.93, 0.16, 0.22), 1.77)
-    stone('emerald', (0.22, 0.90, 0.50), 1.58, 0.014)
+    stone('ruby', (0.86, 0.055, 0.10), 1.77)
+    stone('emerald', (0.08, 0.74, 0.34), 1.58, 0.014)
     stone('sapphire', (0.22, 0.40, 0.95), 1.77)
     stone('pink', (0.985, 0.70, 0.83), 2.418, 0.045)
     spark('ice', (1, 1, 1), 0.85)
-    spark('black_dia', (0.9, 0.95, 1.1), 0.075, (0.004, 0.004, 0.005))
+    spark('ice_c', (1, 1, 1), 0.80, floor=0.16)
+    spark('black_dia', (0.9, 0.95, 1.1), 0.05, (0.004, 0.004, 0.005))
     crystal()
     metal('dial_black', (0.012, 0.013, 0.016), 0.36, sun=0.7, m=0.6, coat=0.6)
     metal('dial_blue', (0.010, 0.035, 0.16), 0.34, sun=0.8, m=0.8, coat=0.5)
@@ -255,8 +256,8 @@ def materials():
     metal('blued', (0.02, 0.06, 0.42), 0.14)
     metal('gear_', (0.80, 0.55, 0.24), 0.22)
     metal('red_hand', (0.60, 0.012, 0.012), 0.25, m=0.0, coat=0.6)
-    metal('velvet_red', (0.30, 0.004, 0.012), 0.9, m=0.0, spec=0.1, bump=(60, 0.25), sheen=1.0)
-    metal('velvet_blue', (0.012, 0.022, 0.20), 0.9, m=0.0, spec=0.1, bump=(60, 0.25), sheen=1.0)
+    metal('velvet_red', (0.22, 0.002, 0.008), 0.9, m=0.0, spec=0.05, bump=(60, 0.25), sheen=0.35)
+    metal('velvet_blue', (0.012, 0.022, 0.20), 0.9, m=0.0, spec=0.05, bump=(60, 0.25), sheen=0.4)
     metal('horn', (0.030, 0.014, 0.008), 0.18, m=0.0, coat=1.0)
     metal('black_', (0.012, 0.012, 0.014), 0.2, m=0.0, coat=0.8)
     metal('pad_', (0.55, 0.52, 0.47), 0.15, m=0.0, coat=0.8)
@@ -444,21 +445,21 @@ def even(pts, n, closed=True):
     return [V(x) for x in q], [V(x).normalized() for x in t], d[-1]
 
 
-def neck(w=0.90, h=1.0, d=0.42, top=0.78, vee=0.0, n=1440):
+def neck(w=0.90, h=1.0, d=0.42, top=0.60, vee=0.0, narrow=0.20, n=1440):
     """a chain as it hangs on a neck: a U in front (vee: pulled to a point by a pendant), closing behind the neck, narrower and further
     back; its lowest point comes first"""
     out = []
     for i in range(n):
         t = 2 * pi * i / n
         c = cos(t)
-        e = 0.90 + vee * max(0, c) ** 0.7
-        x = w * math.copysign(abs(sin(t)) ** e, sin(t)) * (1 + 0.42 * min(0, c))
+        e = 0.90 + vee * max(0, c) ** 2
+        x = w * math.copysign(abs(sin(t)) ** e, sin(t)) * (1 + narrow * min(0, c))
         out.append((x, -d * c, -h * c * (1 if c > 0 else top)))
     return out
 
 
 def chest(p):
-    return V((p.x * 0.42, -1, 0.10 + 0.25 * p.z))
+    return V((p.x * 0.42, -1, 0.34 + 0.10 * p.z))
 
 
 def curb_link(cut_=0.44, a=1.0, b=0.82, h=0.40, r_end=0.33, r_side=0.43, tn=0.40, nu=72, nv=28):
@@ -568,19 +569,19 @@ def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
 # ---------------------------------------------------------------- necklaces
 def p_rope_silver():
     """a thick twisted silver rope chain with its lobster clasp behind the neck"""
-    rope_chain(neck(0.84, 1.0), 'silver')
+    rope_chain(neck(0.82, 1.15), 'silver')
     return dict(az=-8, el=5, floor=False, room=0.7)
 
 
 def p_cuban_gold():
     """a heavy gold cuban link chain, filed flat"""
-    curb_chain(neck(0.82, 0.98), 27, 'gold')
+    curb_chain(neck(0.80, 1.13), 28, 'gold')
     return dict(az=-8, el=5, floor=False, room=0.9)
 
 
 def p_cuban_iced():
     """the same chain in white gold, every link paved"""
-    curb_chain(neck(0.80, 0.96), 21, 'white', ice='ice')
+    curb_chain(neck(0.78, 1.10), 21, 'white', ice='ice_c')
     return dict(az=-8, el=5, floor=False, room=0.7)
 
 
@@ -595,7 +596,7 @@ def bail(z, d, mat, w=0.075, h=0.13):
 def p_pendant_legend():
     """a large brilliant in gold claws, a halo of small diamonds, on a gold curb chain"""
     h, d = 0.66, 0.42
-    curb_chain(neck(0.88, h, d, 0.72, 0.5), 58, 'gold')
+    curb_chain(neck(0.88, h, d, 0.62, 0.55), 58, 'gold')
     b = have()
     r = 0.40
     gem('round', 'diamond', r)
@@ -648,7 +649,7 @@ def step_outline(w, h, c, k=0.0):
 def p_pendant_emerald():
     """a step-cut emerald in a gold frame of beads, a small gold crown on it, on a gold rope chain"""
     h, d = 0.64, 0.42
-    rope_chain(neck(0.88, h, d, 0.72, 0.5), 'gold', k=0.50)
+    rope_chain(neck(0.88, h, d, 0.62, 0.55), 'gold', k=0.50)
     b = have()
     r = 0.47
     w = 0.78 * r
@@ -680,13 +681,13 @@ def p_pendant_emerald():
     put(new(k), T(0, r + 0.10, -0.04) @ R('X', -90 + 10) @ S(1.12))
     put(new(b), T(0, -d - 0.03, -h - r - 0.52) @ FRONT)
     bail(-h + 0.0, -d, 'gold', 0.06, 0.12)
-    return dict(az=-8, el=7, floor=False, room=0.9, gems=1.3)
+    return dict(az=-8, el=7, floor=False, room=0.9, gems=1.5, cells=7)
 
 
 def p_pendant_midnight():
     """a white gold star with folded arms, a round sapphire in its middle in a ring of diamonds"""
     h, d = 0.62, 0.42
-    cable_chain(neck(0.88, h, d, 0.72, 0.5), 74, 'white')
+    cable_chain(neck(0.88, h, d, 0.62, 0.55), 74, 'white')
     b = have()
     Ro, Ri, z1, z0 = 0.66, 0.285, 0.17, 0.0
     o_ = [(Ro if i % 2 == 0 else Ri, pi / 2 + i * pi / 5) for i in range(10)]
@@ -791,7 +792,7 @@ def case(mat, satin=None):
 
 def wcrown(mat, guard=True, r=0.115):
     n = 26
-    g = P.gear(r, n, 0.12, mat, bore=0.02, depth=0.014)
+    g = P.gear(r, n, 0.12, mat, bore=0.02, depth=0.014, face=mat)
     put(flat([g, ball(0.02, mat, (0, 0, 0.06), 16), cyl(r * 0.84, 0.03, mat, z=0.055, ch=0.012, seg=48), cyl(0.05, 0.12, mat, z=-0.14, seg=32)]), T(1.10, 0, -0.06) @ R('Y', 90))
     if guard:
         for sg in (1, -1):
@@ -826,7 +827,7 @@ def p_watch_diver():
     bracelet('oyster', 'steel_')
     wcrown('steel_')
     # bezel: a fluted rim and the ceramic ring with its scale
-    g = P.gear(1.00, 60, 0.11, 'steel_', bore=0.80, depth=0.030)
+    g = P.gear(1.00, 60, 0.11, 'steel_', bore=0.80, depth=0.030, face='steel_')
     put(g, T(0, 0, 0.115))
     lathe([(0.775, 0.215), (0.80, 0.225), (0.945, 0.165), (0.965, 0.15), (0.965, 0.11), (0.775, 0.11)], 'insert', 160, closed=True)
     torus(0.772, 0.020, 'steel_', 0.215, 128, 12)
@@ -949,7 +950,7 @@ def p_watch_tourbillon():
     for m in range(60):
         round_dial(0.150, m * 6, 0.733, put(box(0.012 if m % 5 else 0.022, 0.034, 0.006, 'black_', 0), R('X', 60)))
     for x, y, r, t in ((-0.43, 0.02, 0.24, 40), (0.43, 0.02, 0.24, 40), (-0.44, -0.40, 0.15, 26), (0.44, -0.40, 0.15, 26)):
-        g = [P.gear(r, t, 0.03, 'gear_', bore=r * 0.72, depth=0.024)]
+        g = [P.gear(r, t, 0.03, 'gear_', bore=r * 0.72, depth=0.024, face='gear_')]
         g += [put(box(r * 1.6, 0.030, 0.022, 'gear_', 0.004), R('Z', q)) for q in (20, 80, 140)]
         g += [cyl(0.045, 0.05, 'rose', z=-0.01, seg=32, ch=0.006), gem('small', 'ruby', 0.032, T(0, 0, 0.042))]
         put(flat(g), T(x, y, 0.045))
@@ -967,7 +968,7 @@ def p_watch_tourbillon():
     cyl(0.335, 0.02, 'black_', z=-0.012, seg=96)
     torus(0.345, 0.026, 'rose', 0.095, 128, 12)
     lathe([(0.345, 0.09), (0.335, 0.0)], 'rose', 96)
-    put(P.gear(0.30, 60, 0.02, 'gear_', bore=0.255, depth=0.018), T(0, 0, 0.03))
+    put(P.gear(0.30, 60, 0.02, 'gear_', bore=0.255, depth=0.018, face='gear_'), T(0, 0, 0.03))
     torus(0.215, 0.018, 'gear_', 0.085, 96, 10, 1.3)
     ring_of(put(cyl(0.022, 0.034, 'rose', seg=20, ch=0.005), T(0.244, 0, 0.085) @ R('Y', 90)), 8)
     for q in (15, 105):
@@ -1010,43 +1011,23 @@ def lean(deg=30, turn=0):
 
 
 def p_ring_signet():
-    """a solid gold signet ring: an oval face with a polished rim round a satin field"""
-    a, b = 0.62, 0.72
-    band = shank('gold', 0.80, lambda q: 0.13 + 0.30 * q ** 6, lambda q: 0.20 + 0.40 * q ** 4)
-    prof = []
-    for z, k in ((0.84, 0.66), (0.94, 0.80), (1.04, 0.91), (1.14, 0.98), (1.24, 1.0), (1.32, 1.0)):
-        prof.append([(a * k * cos(2 * pi * i / 96), b * k * sin(2 * pi * i / 96), z) for i in range(96)])
-    top = loft(prof, 'gold')
-    # one body: melted together, smoothed, the face cut flat again
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in (band, top):
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = band
-    bpy.ops.object.join()
-    o = band
-    m = o.modifiers.new('r', 'REMESH')
-    m.mode, m.voxel_size = 'VOXEL', 0.011
-    s = o.modifiers.new('s', 'SMOOTH')
-    s.iterations, s.factor = 60, 0.5
-    bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    o.modifiers.clear()
-    o.data = me
+    """a solid gold signet ring: the band swells to an oval face that is cut flat, with a polished rim round a satin field"""
+    o = shank('gold', 0.80, lambda q: 0.13 + 0.42 * q ** 4.5, lambda q: 0.19 + 0.47 * q ** 5, n=400, m=96, round_=2.1)
     c = bmesh.new()
-    c.from_mesh(me)
-    r = bmesh.ops.bisect_plane(c, geom=c.verts[:] + c.edges[:] + c.faces[:], plane_co=(0, 0, 1.235), plane_no=(0, 0, 1), clear_outer=True)
+    c.from_mesh(o.data)
+    zc = 1.17
+    r = bmesh.ops.bisect_plane(c, geom=c.verts[:] + c.edges[:] + c.faces[:], plane_co=(0, 0, zc), plane_no=(0, 0, 1), clear_outer=True)
+    rim_ = sorted(((v.co.x, v.co.y) for v in r['geom_cut'] if isinstance(v, bmesh.types.BMVert)), key=lambda q: math.atan2(q[1], q[0]))
     bmesh.ops.edgeloop_fill(c, edges=[e for e in r['geom_cut'] if isinstance(e, bmesh.types.BMEdge)])
-    c.to_mesh(me)
+    c.to_mesh(o.data)
     c.free()
-    me.materials.clear()
-    me.materials.append(P.M('gold'))
-    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
-    me.use_auto_smooth, me.auto_smooth_angle = True, math.radians(30)
-    # on the face: a fine raised rim, a satin field, a sunburst cut into it
-    el = lambda k, n=120: [(a * k * cos(2 * pi * i / n), b * k * sin(2 * pi * i / n)) for i in range(n)]
-    plate([el(0.90), el(0.82)], 0.030, 'gold', 0.010, 1.238)
-    plate([el(0.82)], 0.004, 'gold_s', 0, 1.2365)
-    plate([el(0.70), el(0.675)], 0.010, 'gold', 0.003, 1.2385)
+    o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
+    o.data.auto_smooth_angle = math.radians(30)
+    q, _, _ = even([(x, y, 0) for x, y in rim_], 180)
+    el = lambda k: [(p.x * k, p.y * k) for p in q]
+    plate([el(0.985), el(0.86)], 0.030, 'gold', 0.013, zc + 0.006)
+    plate([el(0.87)], 0.004, 'gold_s', 0, zc + 0.001)
+    plate([el(0.76), el(0.735)], 0.012, 'gold', 0.004, zc + 0.003)
     lean(34, 24)
     return dict(az=0, el=22)
 
@@ -1077,7 +1058,7 @@ def p_ring_ruby():
             w, t = 0.18 + 0.20 * q ** 3, 0.13 + 0.17 * q ** 4
             put(sweep([(0, -w * 0.98, -0.03), (0, -w * 0.7, 0.012), (0, 0, 0.022), (0, w * 0.7, 0.012), (0, w * 0.98, -0.03)], 0.030, 'gold', seg=12, smooth=60), R('Y', a) @ T(0, 0, 0.80 + t))
     lean(38, 24)
-    return dict(az=0, el=22, gems=1.5, room=0.7)
+    return dict(az=0, el=22, gems=1.8, cells=6, room=0.7)
 
 
 def p_ring_black():
@@ -1386,8 +1367,8 @@ if __name__ == '__main__':
     cy.caustics_reflective = cy.caustics_refractive = False
     cy.sample_clamp_indirect = 8
     materials()
-    lens('lens_brown', (0.030, 0.011, 0.004), (0.42, 0.16, 0.035), -0.45, 0.30, (1.0, 0.86, 0.66))
-    lens('lens_grey', (0.006, 0.007, 0.010), (0.045, 0.060, 0.095), -0.40, 0.30, (0.82, 0.90, 1.0))
+    lens('lens_brown', (0.012, 0.004, 0.0015), (0.20, 0.070, 0.012), -0.45, 0.30, (1.0, 0.86, 0.66))
+    lens('lens_grey', (0.002, 0.0025, 0.004), (0.014, 0.022, 0.045), -0.40, 0.30, (0.82, 0.90, 1.0))
     import time
     for n in names:
         for o in list(bpy.data.objects):
