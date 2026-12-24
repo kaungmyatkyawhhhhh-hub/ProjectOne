@@ -40,6 +40,7 @@ local BEHIND = 260 -- lamps behind the camera count only this near
 local COUNT, COUNT_LOW = 64, 44 -- pools shown at once (normal, low-end)
 local SPARE = 10 -- more Beams, for the pools fading out
 local MAIN, SIDE = 0.25, 0.17 -- strength (1 - Transparency): white main roads, dim yellow side streets
+local SHARED = 0.6 -- of it, where a lamp on the other kerb lights the same road
 local REAL = 0.35 -- of it, where the lamp's real light is on
 local FADE_TIME = 0.8 -- s from nothing to MAIN
 local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: the darkest spot is then ~63 %)
@@ -59,6 +60,7 @@ type Lamp = {
 	shape: Shape | false | nil, -- nil = not measured yet, false = no road under it
 	base: any, -- what the lateral rays found (kept for a new length)
 	length: number,
+	share: number, -- 1, or SHARED
 	stale: boolean, -- a neighbour came: look at the length again
 	tries: number,
 	nextTry: number,
@@ -90,7 +92,7 @@ local function eachNear(p: Vector3, r: number, f: (Lamp) -> ())
 	end
 end
 local function newLamp(at: Vector3, u: Vector3, side: boolean): Lamp
-	return { at = at, u = u, side = side, light = nil, shape = nil, base = nil, length = 0, stale = true, tries = 0, nextTry = 0, score = 0, slot = nil, checkAt = 0, taken = false }
+	return { at = at, u = u, side = side, light = nil, shape = nil, base = nil, length = 0, share = 1, stale = true, tries = 0, nextTry = 0, score = 0, slot = nil, checkAt = 0, taken = false }
 end
 
 ---------------------------------------------------------------------
@@ -123,6 +125,9 @@ local function addLamp(halo: Instance)
 		eachNear(p, 220, function(other)
 			other.stale = true
 		end)
+	end
+	if lamp.shape == false then
+		lamp.shape, lamp.tries, lamp.nextTry = nil, 0, 0 -- (built again: its road may be there now)
 	end
 	lamp.light = light
 	lampOf[halo] = lamp
@@ -228,6 +233,8 @@ local function across(lamp: Lamp): any
 		line = lamp.at + n * line.off,
 		y = line.y,
 		deck = deck,
+		a = a, -- (its two edges, from the lamp)
+		b = b,
 		-- (the picture is soft at its edges: a little wider than the road; on a deck nothing may hang over its edge)
 		width = if deck then math.max(a - b, 24) else math.clamp((a - b) * 1.15, 34, 100),
 		lift = if top > 0.05 and top < 0.9 then top + 0.1 else LIFT,
@@ -286,21 +293,32 @@ local function lay(lamp: Lamp, base: any, length: number): Shape?
 	return nil
 end
 
--- the pool's length from the lamps before and after it in its row
+-- the pool's length from the lamps before and after it in its row; and whether a lamp across the road shares its road
 local function wantedLength(lamp: Lamp): number
 	local n = lamp.u:Cross(Vector3.yAxis)
 	local ahead, back = math.huge, math.huge
-	eachNear(lamp.at, 200, function(other)
+	local function neighbour(other: Lamp)
 		local d = other.at - lamp.at
 		local along = d:Dot(lamp.u)
-		if math.abs(d:Dot(n)) < 16 and math.abs(d.Y) < 25 and math.abs(other.u:Dot(lamp.u)) > 0.85 then
-			if along > 30 and along < ahead then
+		local side = d:Dot(n)
+		if math.abs(d.Y) < 25 and math.abs(other.u:Dot(lamp.u)) > 0.85 then
+			if math.abs(side) >= 16 then
+				if math.abs(along) < 60 and side < lamp.base.a and side > lamp.base.b then
+					lamp.share = SHARED
+				end
+			elseif along > 30 and along < ahead then
 				ahead = along
 			elseif along < -30 and -along < back then
 				back = -along
 			end
 		end
-	end)
+	end
+	eachNear(lamp.at, 200, neighbour)
+	if not lamp.light then
+		for _, other in planned do -- (a planned lamp's neighbours are planned too)
+			neighbour(other)
+		end
+	end
 	local gap = math.max(if ahead < 200 then ahead else 0, if back < 200 then back else 0)
 	return if gap == 0 then LEN_DEFAULT else math.clamp(gap * OVERLAP, LEN_MIN, LEN_MAX)
 end
@@ -312,7 +330,7 @@ local function measure(lamp: Lamp, now: number): boolean
 			return false
 		end
 		lamp.tries += 1
-		lamp.nextTry = now + 1.5
+		lamp.nextTry = now + 1.5 * lamp.tries -- (the road may still be streaming in)
 		local base = across(lamp)
 		if not base then
 			if lamp.tries >= 8 then
@@ -329,8 +347,12 @@ local function measure(lamp: Lamp, now: number): boolean
 	if lamp.shape and math.abs(length - lamp.length) < 8 then
 		return true
 	end
-	lamp.length = length
-	lamp.shape = lay(lamp, lamp.base, length) or false
+	local shape = lay(lamp, lamp.base, length)
+	if shape then
+		lamp.shape, lamp.length = shape, length
+	elseif lamp.shape == nil and lamp.tries >= 8 then
+		lamp.shape = false
+	end
 	return true
 end
 
@@ -541,7 +563,7 @@ function LampPools.start()
 							if not lamp then
 								local pole = p.poles[id]
 								-- (12 over the lane: under any flyover's deck)
-								lamp = newLamp(pole.pos - pole.right * 10.5 + Vector3.new(0, 12, 0), pole.dir, false)
+								lamp = newLamp(pole.pos - pole.right * 10.5 + Vector3.new(0, 12, 0), flat(pole.dir).Unit, false)
 								planned[id] = lamp
 							end
 							if lamp.shape ~= false then
@@ -610,7 +632,7 @@ function LampPools.start()
 					local want = 0
 					if wanted[lamp] then
 						local k = math.clamp((RANGE - flat(lamp.at - at).Magnitude) / (RANGE - FADE_FROM), 0, 1)
-						want = (if lamp.side then SIDE else MAIN) * night * k
+						want = (if lamp.side then SIDE else MAIN) * lamp.share * night * k
 						local light = lamp.light
 						if light and light.Enabled then
 							want *= REAL
