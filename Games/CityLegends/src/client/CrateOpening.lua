@@ -212,7 +212,7 @@ local function stage(origin, crate, tint, tier)
 	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#121317"), Enum.Material.Concrete)
 	local function wet()
 		if wetState == "ready" and ground.MaterialVariant ~= CrateArt.floor then
-			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, K.hex("#5b5e66"), CrateArt.floor
+			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, K.hex("#3e4046"), CrateArt.floor
 		end
 	end
 	wet()

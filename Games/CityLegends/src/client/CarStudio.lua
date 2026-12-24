@@ -1,13 +1,11 @@
 -- CarStudio (24 Dec): the dark photo studio one car stands in, high above the city, on this screen only (the dealer).
--- A closed black room with a glow along the horizon, our wet concrete on the ground, four lamps that go round with the
+-- A closed black room with a glow along the horizon, polished concrete (tools/market/container/WetFloor.luau) on the ground, four lamps that go round with the
 -- camera: from every side the light runs over the paint as if the car stood on a turntable.
 --   CarStudio.open(at)   at = the ground under the car's middle. Returns the folder: put the car in it
 --   CarStudio.step(yaw)  every frame, after the camera is set (yaw: the camera's, round the car, 0 = it looks to -Z)
 --   CarStudio.close()    everything as it was
 -- The light of the world is off in there (the same recipe as the crate opening: client/CrateOpening)
-local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
-local MaterialService = game:GetService("MaterialService")
 
 local CrateArt = require(script.Parent:WaitForChild("CrateArt"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
@@ -28,10 +26,10 @@ local LIGHT = {
 local HAZE = { Density = 0, Haze = 0, Glare = 0 }
 -- kind, where (seen from the camera: +X right, +Z towards it), what it looks at, range, angle, colour, how bright
 local LAMPS = {
-	{ "SpotLight", Vector3.new(-14, 19, 17), Vector3.new(0, 1.5, 0), 60, 62, Color3.fromRGB(255, 243, 224), 2.8, true },
-	{ "SpotLight", Vector3.new(17, 11, -12), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 2.4 },
-	{ "SpotLight", Vector3.new(-18, 9, -13), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 1.6 },
-	{ "PointLight", Vector3.new(11, 8, 22), nil, 46, nil, Color3.fromRGB(223, 232, 255), 0.6 },
+	{ "SpotLight", Vector3.new(-14, 19, 17), Vector3.new(0, 1.5, 0), 60, 62, Color3.fromRGB(255, 243, 224), 4.6, true },
+	{ "SpotLight", Vector3.new(17, 11, -12), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 3.2 },
+	{ "SpotLight", Vector3.new(-18, 9, -13), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 2.2 },
+	{ "PointLight", Vector3.new(11, 8, 22), nil, 46, nil, Color3.fromRGB(223, 232, 255), 1 },
 }
 
 local undo: { () -> () } = {}
@@ -39,8 +37,6 @@ local lamps: { { part: BasePart, at: Vector3, look: Vector3? } } = {}
 local light: { [string]: any }? = nil
 local atmosphere: Atmosphere? = nil
 local centre = Vector3.zero
-local ground: Part? = nil
-local loaded = false -- the wet concrete's pictures
 
 local function put(o: any, key: string, value: any)
 	local was = o[key]
@@ -48,13 +44,6 @@ local function put(o: any, key: string, value: any)
 		o[key] = was
 	end)
 	o[key] = value
-end
-
-local function wet()
-	local g = ground
-	if g and loaded and g.MaterialVariant ~= CrateArt.floor then
-		g.Color, g.MaterialVariant = Color3.fromRGB(84, 87, 95), CrateArt.floor
-	end
 end
 
 function CarStudio.open(at: Vector3): Folder
@@ -85,8 +74,8 @@ function CarStudio.open(at: Vector3): Folder
 		f.BackgroundColor3 = GLOW
 		f.BorderSizePixel = 0
 		f.AnchorPoint = Vector2.new(0, 1)
-		f.Position = UDim2.fromScale(0, 1)
-		f.Size = UDim2.fromScale(1, 0.75)
+		f.Position = UDim2.new(0, 4, 1, 0) -- (from corner to corner, no further: two glows over each other drew a line there)
+		f.Size = UDim2.new(1, -8, 0.75, 0)
 		f.Parent = face
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
@@ -95,9 +84,10 @@ function CarStudio.open(at: Vector3): Folder
 	end
 	-- (the ceiling also keeps the rain off: Weather looks for a roof over the camera)
 	block("Ceiling", Vector3.new(HALF * 2 + 2, 1, HALF * 2 + 2), CFrame.new(at + Vector3.new(0, TALL, 0)), BLACK, Enum.Material.Neon).CanQuery = true
-	-- the ground: dark concrete, wet as soon as its pictures are there; towards the walls it takes the glow's colour
-	local floor = block("Ground", Vector3.new(HALF * 2, 1, HALF * 2), CFrame.new(at - Vector3.new(0, 0.5, 0)), Color3.fromRGB(22, 23, 27), Enum.Material.Concrete)
-	ground = floor
+	-- the ground: polished dark concrete (its picture is light, the colour here makes it dark: so it is dark before the
+	-- picture has come, too); towards the walls it takes the glow's colour
+	local floor = block("Ground", Vector3.new(HALF * 2, 1, HALF * 2), CFrame.new(at - Vector3.new(0, 0.5, 0)), Color3.fromRGB(58, 60, 67), Enum.Material.Concrete)
+	floor.MaterialVariant = "StudioConcrete"
 	local fade = Instance.new("SurfaceGui")
 	fade.Name = "Fade"
 	fade.Face = Enum.NormalId.Top
@@ -118,19 +108,34 @@ function CarStudio.open(at: Vector3): Folder
 		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(0.65, 0.8), NumberSequenceKeypoint.new(1, 1) })
 		g.Parent = f
 	end
-	wet()
-	if not loaded then
-		task.spawn(function()
-			local m = MaterialService:FindFirstChild(CrateArt.floor)
-			if m then
-				pcall(function()
-					ContentProvider:PreloadAsync({ m })
-				end)
-				loaded = true
-				wet()
+	-- the soft dark under the car, where no lamp gets
+	local under = Instance.new("ImageLabel")
+	under.Name = "Under"
+	under.BackgroundTransparency = 1
+	under.Image = CrateArt.sheet
+	local g = CrateArt.at.Glow
+	under.ImageRectOffset, under.ImageRectSize = Vector2.new(g[1], g[2]), Vector2.new(g[3], g[4])
+	under.ImageColor3 = BLACK
+	under.AnchorPoint = Vector2.new(0.5, 0.5)
+	under.Position = UDim2.fromScale(0.5, 0.5)
+	under.Visible = false
+	under.Parent = fade
+	folder.ChildAdded:Connect(function(m)
+		if not m:IsA("Model") then
+			return
+		end
+		local w, l = (m:GetAttribute("Width") :: number?) or 6, (m:GetAttribute("Length") :: number?) or 14
+		local look = m:GetPivot().LookVector
+		under.Size = UDim2.fromOffset(w * 4 * 1.7, l * 4 * 1.35)
+		under.Rotation = math.deg(math.atan2(look.X, -look.Z))
+		under.Visible = true
+		-- (parked: its own lamps leave no red spot on the ground)
+		for _, d in m:GetDescendants() do
+			if d:IsA("Light") then
+				d.Enabled = false
 			end
-		end)
-	end
+		end
+	end)
 	-- the lamps
 	for i, t in LAMPS do
 		local p = block("Lamp" .. i, Vector3.new(0.2, 0.2, 0.2), CFrame.new(at + t[2]), BLACK, Enum.Material.SmoothPlastic)
@@ -216,7 +221,7 @@ function CarStudio.step(yaw: number)
 end
 
 function CarStudio.close()
-	light, atmosphere, ground = nil, nil, nil
+	light, atmosphere = nil, nil
 	table.clear(lamps)
 	while #undo > 0 do
 		pcall(table.remove(undo) :: any)
