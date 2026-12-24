@@ -1,7 +1,7 @@
 # Black and gold GUI: driving, main menu, shop (24 Dec 2026)
 
-Owner on the road sign look: "it look so bad now, it dont fit our game style". So these go back to the look he approved the same day for the [[2026-12-24 Crate shop and dealer - drawings|crate shop and dealer]].
-**Drawings only. Waiting for the owner's yes. Not in the game, nothing uploaded.**
+Owner on the road sign look: "it look so bad now, it dont fit our game style". So these go back to the look the owner approved the same day for the [[2026-12-24 Crate shop and dealer - drawings|crate shop and dealer]].
+**Replaced the same day by [[2026-12-24 Pack tricks GUI - drawings]]** (same colours, stronger building). Not in the game.
 
 ![[Black and gold GUI 24 Dec/Main menu.jpg]]
 ![[Black and gold GUI 24 Dec/Shop.jpg]]
