@@ -2872,7 +2872,7 @@ end)
 -- their turn
 -- (25 Dec) a delivery threw four GOAL DONE, DELIVERED and a new level at the player inside a second, each gone after 0.9 s:
 -- the same words that still wait are one popup with the sum, and each stays long enough to read
-local POPUP_GAP, POPUP_STAY = 1.1, 1.5
+local POPUP_GAP, POPUP_STAY = 1.6, 1.4 -- (the next one comes when this one has all but gone: at 1.1 they touched)
 local popupFree = 0
 local popupWaits: { [string]: number } = {} -- words -> cash, of those that wait
 local showPopup: (string, number, Color3) -> ()
@@ -2916,13 +2916,13 @@ showPopup = function(text: string, amount: number, color: Color3)
 	tween(holder, POPUP_STAY + 0.7, { Position = UDim2.fromScale(0.5, 0.24) }, Enum.EasingStyle.Quad)
 	task.delay(POPUP_STAY, function()
 		for _, t in { main, money } do
-			tween(t, 0.6, { TextTransparency = 1 })
+			tween(t, 0.3, { TextTransparency = 1 })
 		end
 		for _, s in { edge, moneyEdge } do
-			tween(s, 0.45, { Transparency = 1 })
+			tween(s, 0.22, { Transparency = 1 })
 		end
 	end)
-	task.delay(POPUP_STAY + 0.7, function()
+	task.delay(POPUP_STAY + 0.35, function()
 		holder:Destroy()
 	end)
 end
