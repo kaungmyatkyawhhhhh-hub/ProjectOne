@@ -1615,6 +1615,10 @@ end
 
 -- tail lamps: off with the lights, dim red with them on, bright red while braking
 local TAIL_DIM, TAIL_BRAKE = Color3.fromRGB(150, 0, 6), Color3.fromRGB(255, 22, 22)
+-- (owner, 2026-12-24: "the gtr lights and reverse lights and brake lights and signal lights are glitching") a half see-through
+-- glow in front of a see-through lens: Roblox draws the two in the order of their middles, so the lens covered the glow from
+-- one side and not from the other and it jumped as the camera moved. A lamp shell cut from the lens is opaque while lit
+local TAIL_DIM_SOLID = Color3.fromRGB(104, 0, 5)
 -- (owner, 2026-12-08: the lamps' glow looked bad) a soft red bloom just behind each glowing tail lamp, facing back, like
 -- the headlights' (CarLamps.makeHalos): faint with the lights on, strong when braking
 local tailHalo: { [BasePart]: ImageLabel } = setmetatable({}, { __mode = "k" }) :: any
@@ -1668,8 +1672,9 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 		if off then
 			-- a glowing copy over the model's own lamp: gone when the lights are off. (2026-12-08) dimmer with only the lights
 			-- on (it read as a flat red sticker), the bloom carries the glow
-			t.Color = if braking then TAIL_BRAKE else TAIL_DIM
-			t.Transparency = if not lightsOn and not braking then 1 elseif braking then off * 0.3 else math.max(off, 0.5)
+			local solid = t:GetAttribute("Solid") == true
+			t.Color = if braking then TAIL_BRAKE elseif solid then TAIL_DIM_SOLID else TAIL_DIM
+			t.Transparency = if not lightsOn and not braking then 1 elseif solid then 0 elseif braking then off * 0.3 else math.max(off, 0.5)
 			local lit = lightsOn or braking
 			local h = if lit or tailHalo[t] then haloFor(t) else nil
 			if h then

@@ -1304,14 +1304,13 @@ Config.Lamps = {
 	FlashTime = 0.4,
 	AutoOn = 0.3, -- Auto: low beam from this much night (DayCycle.night), off again under AutoOff
 	AutoOff = 0.15,
-	DrlCore = 0.35, -- how see-through the strips are in each state
 	DrlGlass = 0.72,
 	-- (owner, 2026-12-08: "the headlights looks so bad") lit: the cover nearly clear (it was 0.62: a flat white slab), the
 	-- inner lamp a little soft, and a bloom in front (HaloImage); a model with only a cover keeps it glowing (CoverOnlyGlass)
 	LowGlass = 0.9,
 	HighGlass = 0.94, -- (x the low beam number)
-	LowCore = 0.3,
-	HighCore = 0.15,
+	DrlCoreLit = 0.62, -- (24 Dec) how bright the opaque inner lamp is as a day light and on low beam (high = 1)
+	LowCoreLit = 0.86,
 	CoverOnlyGlass = 0.6,
 	HaloImage = "rbxassetid://83825952241880", -- the street lamps' glow picture (tools/yangon/city/lamp_glow.py)
 	HaloScale = 2.1, -- the bloom's size: the lamp's longest side x this, between HaloMin and HaloMax studs

@@ -1994,6 +1994,7 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 			if d.Name:sub(1, 7) == "LampFx_" then
 				if d.Name:sub(8, 11) == "Tail" then
 					tailShell(t.part, 1, 0.3)
+					t.part:SetAttribute("Solid", true) -- (24 Dec: lit = opaque, Driving.tailsLook)
 				else
 					t.part.Transparency = 1
 				end

@@ -321,8 +321,10 @@ local function waitForMap(status: string, jumped: boolean?, near: Vector3?)
 		last = arrived()
 		if added <= MAP_QUIET_PARTS and not player.GameplayPaused then
 			quiet += 0.25
-			-- (a quiet spot must also have its city in: 300 parts within 400 studs, MenuShots' own test)
-			if quiet >= need and (not near or #workspace:GetPartBoundsInRadius(near, 400) >= 300) then
+			-- (a quiet spot must also have its city in: 300 parts within 400 studs, MenuShots' own test; 24 Dec: the street
+			-- waits look round their own spot too, they waited 21-30 s for the whole 4,096-stud radius; a bridge or a park
+			-- may never have 300 parts, so away from the menu 8 s is enough)
+			if quiet >= need and (not near or (near ~= menuAt and os.clock() - t0 > 8) or #workspace:GetPartBoundsInRadius(near, 400) >= 300) then
 				tQuiet = tQuiet or os.clock() - t0
 				if os.clock() >= settleBy then
 					break
@@ -774,7 +776,7 @@ local function tryAttach(model: Instance)
 		end
 		-- (the streets round the car finish loading behind the loading screen, the car held)
 		Driving.loadHold = true
-		waitForMap("Loading the streets...", jumped)
+		waitForMap("Loading the streets...", jumped, model:GetPivot().Position)
 		Driving.loadHold = false
 		-- (the first car of a visit: you start on foot in the casino's garden)
 		if not arrivedYet then
@@ -1131,7 +1133,7 @@ local menuApi = {
 			Driving.teleport(cf)
 			Traffic.clearAround(cf.Position, 35)
 			Driving.loadHold = true
-			waitForMap("Loading the streets...", jumped)
+			waitForMap("Loading the streets...", jumped, cf.Position)
 			Driving.loadHold = false
 			UI.hideLoading()
 			UI.fade(false, 0.4)
@@ -1140,7 +1142,7 @@ local menuApi = {
 			if settle() and player.Character then
 				local jumped = isJump(cf.Position)
 				player.Character:PivotTo(cf + Vector3.new(0, 3, 0))
-				waitForMap("Loading the streets...", jumped)
+				waitForMap("Loading the streets...", jumped, cf.Position)
 				UI.hideLoading()
 			else
 				UI.toast("Can't put you there right now, try again", Config.Theme.Danger)

@@ -346,19 +346,24 @@ local function applyBeam(c: Car, beam: string)
 	c.beam = beam
 	local colour = colourNow(c)
 	-- (a model with no separate inner lamp: its cover is the lamp, so it glows more)
+	-- (owner, 2026-12-24: "lights are glitching") the inner lamp is opaque and only darker when dim, and a cover that has an
+	-- inner lamp behind it stays off: two see-through skins in front of each other swap order as the camera moves
 	local coverOnly = c.parts.HeadCoreL == nil
+	local function core(lit: number)
+		set(c, "HeadCore", 0, Color3.new(colour.R * lit, colour.G * lit, colour.B * lit))
+	end
 	if beam == "off" then
 		set(c, "HeadCore", 1)
 		set(c, "HeadGlass", 1)
 	elseif beam == "drl" then
-		set(c, "HeadCore", L.DrlCore, colour)
+		core(L.DrlCoreLit)
 		set(c, "HeadGlass", if coverOnly then L.DrlGlass else 1, colour)
 	elseif beam == "low" then
-		set(c, "HeadCore", L.LowCore, colour)
-		set(c, "HeadGlass", if coverOnly then L.CoverOnlyGlass else c.glass, colour)
+		core(L.LowCoreLit)
+		set(c, "HeadGlass", if coverOnly then L.CoverOnlyGlass else 1, colour)
 	else
-		set(c, "HeadCore", L.HighCore, colour)
-		set(c, "HeadGlass", (if coverOnly then L.CoverOnlyGlass else c.glass) * L.HighGlass, colour)
+		core(1)
+		set(c, "HeadGlass", if coverOnly then L.CoverOnlyGlass * L.HighGlass else 1, colour)
 	end
 	local lit = beam == "low" or beam == "high"
 	if lit and not c.halos then

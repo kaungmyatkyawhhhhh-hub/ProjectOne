@@ -371,7 +371,7 @@ function CS.run(model: Instance, write: boolean, opts: any?)
 					a += v[1]
 					b += v[2]
 				end
-				w = if a > b * 2.5 then -1 elseif b > a * 2.5 then 1 else 0
+				w = if a > b * 1.2 then -1 elseif b > a * 1.2 then 1 else 0
 				whole[comp] = w
 			end
 			if w ~= 0 then
@@ -537,7 +537,7 @@ function CS.run(model: Instance, write: boolean, opts: any?)
 	report.poke /= k * k
 	report.fight /= k * k
 	if write and report.poke + report.fight > (o.min or 0.0002) then
-		for _ = 2, (o.passes or 4) do
+		for _ = 2, (o.passes or 6) do
 			pass(true)
 		end
 		local p2, f2, by2 = pass(false)

@@ -155,26 +155,29 @@ def leaf_points(cr, r, step):
     return keep
 
 
-def wing_card(g, sprite, p, yaw, lean, width, fold, ncen, cr, mirror, droop=0.0, single=False):
-    """one spray on a two-winged card. p = the middle of its lower edge; yaw = the way it faces; lean = how far its top
-    leans back (rad); fold = how far each wing is swept back"""
+def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, dark=False):
+    """one spray on a two-winged card. p = the middle of the card; face = the way it looks; up = the way the spray grows
+    (its stalk end is the other one: keep that inside the crown); fold = how far each wing is swept FORWARD, towards face:
+    then the straight middle edge lies inside the crown and only ragged leaf tips make the outline"""
     sp = ATL["sprites"][sprite]
     x0, y0, x1, y1 = sp["rect"]
     height = width / sp["aspect"]
     o = sp["outline"]
-    fwd = Vector((math.cos(yaw), math.sin(yaw), 0))
-    up = Vector((0, 0, 1)) * math.cos(lean) - fwd * math.sin(lean)
-    side = Vector((-math.sin(yaw), math.cos(yaw), 0))
-    base = o["mid"][1]
+    up = up.normalized()
+    face = (face - up * face.dot(up)).normalized()
+    side = up.cross(face)
 
     def vert(hx, vy):                                             # hx -1..1 across, vy = cell row (down)
-        back = abs(hx) * width / 2 * math.sin(fold)
-        q = p + side * (hx * width / 2 * math.cos(fold)) - fwd * back + up * ((base - vy) * height)
+        sweep = abs(hx) * width / 2 * math.sin(fold)
+        q = p + side * (hx * width / 2 * math.cos(fold)) + face * (sweep - width * 0.22) + up * ((0.5 - vy) * height)
         q.z -= droop * abs(hx) ** 2 * width / 2
         cu = hx if not mirror else -hx
         return q, (x0 + (x1 - x0) * (cu * 0.5 + 0.5), 1 - (y0 + (y1 - y0) * vy))
 
     def nrm(q):
+        if dark:                                                  # the underside: turned from the sun
+            a = Vector((q.x - cr.c.x, q.y - cr.c.y, 0))
+            return (a.normalized() * 0.7 + Vector((0, 0, -0.55))).normalized() if a.length > 0.2 else Vector((0, 0, -1))
         a = q - ncen
         a = Vector((a.x, a.y, a.z * 1.5 + 0.5)).normalized()
         b = q - cr.c
@@ -276,29 +279,41 @@ def build(name, mid=False):
             for sgn in (-1, 1):
                 e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
                 tube(g, [m.lerp(p, 0.5), e], [0.06, 0.025], 3, seed=i)
-    for c, rad in cr.lobes:
-        tier(g, c + Vector((0, 0, rad * FLAT * 0.12)), rad * (0.55 if not mid else 0.6), r, cr, 6 if not mid else 5)
     cards = 0
+    Z = Vector((0, 0, 1))
+    for li, (c, rad) in enumerate(cr.lobes):                      # the shaded leaf layer inside every lobe, seen from below
+        a0 = r.uniform(0, 6.28)
+        for k in range(3 if not mid else 1):
+            a = a0 + k * 2.1 + r.uniform(-0.3, 0.3)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            w = rad * r.uniform(0.95, 1.15) * (1.0 if not mid else 1.5)
+            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30 if not mid else 0) + Z * (rad * FLAT * r.uniform(-0.15, 0.30)),
+                      -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, dark=True)
+            cards += 1
     for p, n, li in pts:
         c, rad = cr.lobes[li]
         ncen = c - Vector((0, 0, rad * 0.35))
-        out = math.atan2(p.y - cr.c.y, p.x - cr.c.x)
-        flat = math.hypot(n.x, n.y)
-        yaw = math.atan2(n.y, n.x) if flat > 0.25 else r.uniform(0, 6.28)
-        rim = n.z < 0.35 and math.cos(yaw - out) > 0.3
+        flat = Vector((n.x, n.y, 0))
+        flat = flat.normalized() if flat.length > 0.25 else Vector((math.cos(li * 2.4 + cards), math.sin(li * 2.4 + cards), 0))
+        tang = Vector((-flat.y, flat.x, 0)) * r.choice((-1, 1))
+        away = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
+        away = away.normalized() if away.length > 0.1 else flat
         k = r.uniform(*s["size"]) * (1.32 if mid else 1.0)
-        if n.z < -0.10:
-            sp, lean = r.choice(s["low_s"]), r.uniform(0.75, 1.15)      # the ceiling: lies outwards, seen from below
-        elif rim and r.random() < 0.45:
-            sp, lean = r.choice(s["edge_s"]), r.uniform(0.10, 0.40)
-            yaw += r.choice((-1, 1)) * r.uniform(0.9, 1.5)              # side on: the crown's outline stays leafy
+        turn = r.uniform(-0.7, 0.7)
+        dark = False
+        out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
+        if n.z < -0.10:                                           # the ceiling: lies outwards, seen from below
+            sp = r.choice(s["low_s"])
+            up, face = out + Z * r.uniform(-0.10, 0.25), -Z + out * 0.4
+            dark = True
+        elif n.z < 0.45 and r.random() < 0.40:                    # side on: the outline stays leafy from every side
+            sp = r.choice(s["edge_s"])
+            up, face = Z * 0.75 + away * r.uniform(0.35, 0.8), tang
         else:
-            sp, lean = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"]), 0.16 + 0.62 * max(0, n.z) + r.uniform(-0.12, 0.14)
-            yaw += r.uniform(-0.75, 0.75)
-        h = k / ATL["sprites"][sp]["aspect"]
-        q = p - n * r.uniform(0.05, 0.40)
-        up = Vector((-math.cos(yaw) * math.sin(lean), -math.sin(yaw) * math.sin(lean), math.cos(lean)))
-        wing_card(g, sp, q - up * h * 0.5, yaw, lean, k, r.uniform(0.42, 0.72), ncen, cr, r.random() < 0.5, droop=r.uniform(0.05, 0.22))
+            sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
+            up, face = Z + out * (r.uniform(0.15, 0.55) - 0.75 * max(0, n.z)), out + Z * 0.3
+        wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(0.38, 0.66), ncen, cr, r.random() < 0.5,
+                  droop=r.uniform(0.0, 0.18), dark=dark)
         cards += 1
     return g, cards, len(cr.lobes)
 
