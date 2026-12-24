@@ -13,9 +13,12 @@ return function(R, T)
 	-- (of the camera only where it is: the windows' glass hangs on it and sways)
 	local function cf(c) local o = {} for i = 1, 12 do o[i] = ("%.6g"):format(c[i]) end return table.concat(o, ",") end
 	local function picture() return R.json(T.layer()) .. R.json(glass()) .. R.json(stage()) .. cf(cam.CFrame) .. cam.FieldOfView end
+	-- the frame steps, without the ones of the warm-up (two crumbs of the floor and the steel behind the window, one step)
+	local function crumbs() local n = 0 for _, c in ipairs(cam:GetChildren()) do if c.Name == "Warm" then n = n + 1 end end return n end
+	local function steps() return R.frameConns() - crumbs() / 2 end
 	-- the world outside, in words
 	local function world()
-		local o = { "camera " .. cf(cam.CFrame) .. " " .. cf(cam.Focus) .. " " .. cam.CameraType.Name .. " " .. cam.FieldOfView, "hold " .. tostring(D.cameraHold) .. " " .. tostring(D.menuHold), "steps " .. R.frameConns(), "workspace" }
+		local o = { "camera " .. cf(cam.CFrame) .. " " .. cf(cam.Focus) .. " " .. cam.CameraType.Name .. " " .. cam.FieldOfView, "hold " .. tostring(D.cameraHold) .. " " .. tostring(D.menuHold), "steps " .. steps(), "workspace" }
 		for _, c in ipairs(workspace:GetChildren()) do o[#o + 1] = c.Name end
 		o[#o + 1] = "light"
 		for _, k in ipairs({ "Brightness", "Ambient", "OutdoorAmbient", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "ExposureCompensation" }) do local v = L[k] o[#o + 1] = k .. " " .. (type(v) == "table" and ("%.4f %.4f %.4f"):format(v.R, v.G, v.B) or tostring(v)) end
@@ -78,7 +81,7 @@ return function(R, T)
 	local function close(win) win.close() R.run(0.4) check(R.gui:FindFirstChild("Glass") == nil, "the glass stays") end
 	T.fresh() T.Open.preload() R.run(0.1)
 	local w = T.start("Common") close(w)
-	local base = R.frameConns()
+	local base = steps()
 	before = world()
 	for _, rarity in ipairs(T.order) do
 		for _, many in ipairs({ false, true }) do
@@ -90,7 +93,7 @@ return function(R, T)
 			local seen, closed = T.state()
 			check(seen == 1, tag .. ": shown() " .. seen .. " times")
 			check(closed == nil, tag .. ": closed by itself")
-			check(R.frameConns() == base + 2, tag .. ": not one step") -- (the glass has one, the scene one)
+			check(steps() == base + 2, tag .. ": not one step") -- (the glass has one, the scene one)
 			check(win.pack.back.Visible == false, tag .. ": the shop's window shows")
 			check(T.button("SKIP") == nil, tag .. ": SKIP stays")
 			T.button("OK").Activated:Fire()
@@ -368,5 +371,6 @@ return function(R, T)
 	R.repl:FindFirstChild("CrateKit"):Destroy()
 	win = T.start("Legendary") R.run(3) check(T.button("OK") ~= nil and shown() == "ghost", "no container: no still picture") close(win)
 	same("at the end")
+	R.run(13) check(crumbs() == 0, "the warm-up's crumbs stay") same("after the warm-up")
 	print(("%d checks, %d wrong"):format(n, bad))
 end
