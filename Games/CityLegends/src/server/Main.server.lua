@@ -392,6 +392,7 @@ local ctx = {
 	end,
 	-- something a goal counts happened (Goals: Legends Path, daily tasks)
 	note = Goals.note,
+	track = require(script.Parent:WaitForChild("Track")) :: any, -- (24 Dec) Analytics: the only door to it
 	-- (2026-11-06) maybe a free part, after the daily streak, a race gold or a bank job
 	dropPart = function(player: Player, source: string)
 		return CarLevels.rollDrop(player, source)
@@ -448,12 +449,15 @@ guard("Rewards", function() Rewards.init(ctx, { Goals = Goals, Towers = Towers, 
 guard("Store", function()
 	Store.init(ctx, { Rewards = Rewards, Houses = Houses, Cars = Cars, notify = function(player: Player, msg: string)
 		Towers.send(player, { kind = "toast", text = msg, color = "accent" })
+	end, sold = function(player: Player, id: number)
+		(require(script.Parent:WaitForChild("Offers")) :: any).bought(player, id)
 	end })
 end)
 -- (19 Nov) the Starter Pack card at a right moment, the STORE's "!", Seen / Prompted / Bought events
 guard("Offers", function() require(script.Parent:WaitForChild("Offers")).init(ctx) end)
 -- (24 Nov) the new-player guide: its step, save and onboarding funnel (client/Guide.lua shows it)
 guard("Guide", function() require(script.Parent:WaitForChild("Guide")).init(ctx) end)
+guard("Track", function() ctx.track.init(ctx) end)
 guard("GemShowcase", function() require(script.Parent:WaitForChild("GemShowcase")).init(ctx, Police, Luxe) end)
 
 local function despawn(player: Player)
@@ -673,7 +677,7 @@ BuyCar.OnServerInvoke = function(player: Player, carId: any, colour: any)
 		return { ok = false, message = "Not enough cash" }
 	end
 	buying[player] = true
-	PlayerData.addCash(player, -price)
+	PlayerData.addCash(player, -price, "Shop", "Car/" .. carId)
 	profile.Owned[carId] = true
 	ctx.care.onBought(player, carId)
 	local swatch = if type(colour) == "number" then Config.Customs.Palette[math.floor(colour)] else nil
@@ -984,6 +988,9 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	profile.Selected = carId
 	profile.Claimed = true
 	claiming[player] = nil
+	ctx.track.once(player, "Onboarding", 3)
+	ctx.track.once(player, "Levels", 1)
+	ctx.track.cash(player, Config.Economy.StartingCash, profile.Cash, "Onboarding", "Starting cash")
 	PlayerData.saveSoon(player)
 	return { ok = true, data = PlayerData.snapshot(player) }
 end
@@ -1137,7 +1144,7 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	hour.paid += amount
 	local xpBase = amount -- (XP from the cut itself: the passes multiply cash only)
 	amount = math.floor(amount * Store.earnMult(player, "cut")) -- (2x Cash, VIP, Premium)
-	PlayerData.addCash(player, amount)
+	PlayerData.addCash(player, amount, "Gameplay", "Cut-up")
 
 	local label = if thread then "THREAD THE NEEDLE" elseif oncoming then "ONCOMING CUT" elseif closeness > 0.75 then "INSANE CUT" elseif closeness > 0.4 then "CLOSE CUT" else "CUT UP"
 	Earned:FireClient(player, { amount = amount, combo = s.combo, kind = "cut", label = label })
@@ -1186,7 +1193,7 @@ RunService.Heartbeat:Connect(function(dt)
 				local whole = math.floor(s.incomeCarry)
 				if whole >= 1 then
 					s.incomeCarry -= whole
-					PlayerData.addCash(player, whole)
+					PlayerData.addCash(player, whole, "Gameplay", "Driving")
 				end
 				-- miles driven (Goals), a tenth of a mile at a time
 				s.milesCarry += mph * step / 3600
@@ -1236,7 +1243,7 @@ local function watchConsoleCash(player: Player)
 			if not profile then
 				return
 			end
-			PlayerData.addCash(player, if attr == "SetCash" then v - profile.Cash else v)
+			PlayerData.addCash(player, if attr == "SetCash" then v - profile.Cash else v, false)
 			PlayerData.saveSoon(player)
 			print(("[CityLegends] %s now has $%d"):format(player.Name, profile.Cash))
 		end)

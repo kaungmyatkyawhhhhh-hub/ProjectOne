@@ -568,6 +568,7 @@ handlers.jobStart = function(player, which)
 	local extra = if profile and (tonumber(profile.Level) or 1) < NEW_LEVEL then NEW_GRACE else 0
 	local limit = dist / Config.mphToSps(A.JobMph) + A.JobGrace + extra
 	runs[player] = { kind = "job", t0 = os.clock(), dest = dest, deadline = os.clock() + limit, dist = dist, cp = 0, extra = extra }
+	ctx.track.once(player, "Onboarding", 6)
 	return { ok = true, dest = dest, limit = limit }
 end
 
