@@ -154,7 +154,7 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 		-- (24 Dec) a studio photo on the empty half of the bar
 		local pic = BAR_PHOTO[name]
 		if pic then
-			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[pic], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(34, 18), 0.5, -q(3, 1.5)), Size = UDim2.fromOffset(w * 0.42, h * 1.12), ZIndex = 3, Parent = b })
+			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[pic], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(62, 34), 0.5, -q(3, 1.5)), Size = UDim2.fromOffset(w * 0.4, h * 1.12), ZIndex = 3, Parent = b })
 		end
 	end
 
@@ -496,8 +496,7 @@ function MenuPages.houses(M: any)
 		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
 		if name == "My House" and Items.ART.menu_house ~= "" then
 			b.Icon.Visible = false
-			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART.menu_house, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(8, 4), 0, q(12, 5)), Size = UDim2.fromOffset(q(300, 156), q(180, 90)), ZIndex = 3, Parent = b })
-			iconSize = q(290, 144)
+			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART.menu_house, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(62, 26)), Size = UDim2.new(1, -q(30, 12), 1, -q(330, 150)), ZIndex = 3, Parent = b })
 		end
 		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(84, 46)) })
 		M.focus(b, go)
@@ -528,7 +527,9 @@ function MenuPages.houses(M: any)
 			end
 		end)
 	end)
-	local mineWords = words(mine, q(200, 98), q(150, 100))
+	local mineWords = words(mine, 0, q(120, 60))
+	mineWords.AnchorPoint = Vector2.new(0, 1)
+	mineWords.Position = UDim2.new(0, mineWords.Position.X.Offset, 1, -q(112, 60))
 	local low = q(16, 8)
 	local _, setMine = plate(mine, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(1, -2 * low, 0, q(84, 46)) }, q(34, 18))
 
@@ -566,7 +567,7 @@ function MenuPages.houses(M: any)
 	end)
 	line(realty, "Buy a house, then claim a FOR SALE lot  ·  fast travel there", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
 	local _, setGo = plate(realty, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.fromOffset(q(360, 190), q(72, 40)) }, q(28, 15))
-	setGo("FAST TRAVEL", "gold")
+	setGo("FAST TRAVEL", "dark")
 
 	M.onRefresh(function()
 		local lot = player:GetAttribute("HouseLot")
