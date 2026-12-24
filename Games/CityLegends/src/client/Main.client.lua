@@ -139,19 +139,32 @@ UI.showLoading("Building the city...")
 -- (24 Dec, Play: 20 s after joining the buttons were bare words, people came as loose hands and feet and the own car as
 -- four wheels: the city's pictures and meshes stood ahead of them in the queue) what stands right in front of the player
 -- is asked for first; it has to load anyway
-local function loadFirst(things: { any })
+local function loadFirst(what: string, things: { any })
 	pcall(game:GetService("ContentProvider").PreloadAsync, game:GetService("ContentProvider"), things)
+	print(string.format("[CityLegends] loaded first: %s at %.1f s", what, time()))
 end
-task.spawn(function()
-	local first: { any } = {}
+-- (a preloaded picture still waits its turn to be drawn, 25 s behind the city; one that is on screen doesn't. So the
+-- HUD's sheets stand in a corner, 4 px and as good as invisible, until the HUD itself shows them)
+local warm: ScreenGui? = Instance.new("ScreenGui")
+do
+	local g = warm :: ScreenGui
+	g.Name = "HudWarm"
+	g.ResetOnSpawn = false
+	g.DisplayOrder = 1000
+	local n = 0
 	for _, id in require(script.Parent:WaitForChild("PackKit")).IDS do
 		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency = 1
+		i.ImageTransparency = 0.98
 		i.Image = id
-		table.insert(first, i)
+		i.Size = UDim2.fromOffset(4, 4)
+		i.Position = UDim2.fromOffset(n * 4, 0)
+		i.Parent = g
+		n += 1
 	end
-	loadFirst(first)
-	loadFirst({ ReplicatedStorage:FindFirstChild("PedKit") })
-end)
+	g.Parent = player:WaitForChild("PlayerGui")
+end
+task.spawn(loadFirst, "people", { ReplicatedStorage:FindFirstChild("PedKit") })
 
 local pendingAttach = false
 -- (27 Nov, owner: terrain "in like the roblox optimizing state" when lagging) the terrain's own MaterialVariants
@@ -253,7 +266,7 @@ task.spawn(function()
 	end
 	local name = require(Shared:WaitForChild("Cars")).modelOf(id)
 	local mine = ((Config :: any).Doors and (Config :: any).Doors[name] == true and models:FindFirstChild(name .. "@doors", true)) or models:FindFirstChild(name, true)
-	loadFirst({ mine })
+	loadFirst("own car", { mine })
 end)
 Driving.init()
 OnFoot.init()
@@ -791,7 +804,7 @@ local function tryAttach(model: Instance)
 		-- (24 Dec) the body's meshes load during the wait for the streets: no more car that is four wheels for 3 s
 		local bodyIn = false
 		task.spawn(function()
-			loadFirst({ model })
+			loadFirst("the car that came out", { model })
 			bodyIn = true
 		end)
 		stopOrbit()
@@ -824,6 +837,10 @@ local function tryAttach(model: Instance)
 		UI.hideLoading()
 		print(string.format("[CityLegends] car spawn: asked -> car %.2fs, car -> driving %.2fs", tArrived - driveAskedAt, os.clock() - tArrived))
 		UI.showHud(true)
+		if warm then
+			task.delay(5, warm.Destroy, warm)
+			warm = nil
+		end
 		attaching = false
 		UI.setCameraLabel(Driving.cameraMode)
 		UI.fade(false, 0.5)
