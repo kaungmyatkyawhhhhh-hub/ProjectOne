@@ -250,7 +250,7 @@ function B.far(only, most)
 			if n == 0 then
 				keep("Far"):SetAttribute("DoubleSided", q.DoubleSided)
 			end
-			local s = q.Size.Y / (B.OLD.farS.Y * B.OLD.F)
+			local s = q.Size / (B.OLD.farS * B.OLD.F) -- (a Vector3: about 1,900 records are stretched a little per axis)
 			local cf = q.CFrame * CFrame.new(-B.OLD.farC * B.OLD.F * s)
 			local e = kit[pick(cf.X, cf.Z).name]
 			q:ApplyMesh(e.q)
@@ -323,7 +323,7 @@ function B.undo()
 	for _, p in workspace.Yangon1to1.Green.Far:GetDescendants() do
 		local e = p.Name == "OKF_ot1far" and by[p.MeshId]
 		if e then
-			local s = p.Size.Y / e.S.Y
+			local s = p.Size / e.S
 			local cf = p.CFrame * CFrame.new(-e.C * s)
 			p:ApplyMesh(far)
 			p.Size, p.CFrame, p.TextureID = O.farS * F * s, cf * CFrame.new(O.farC * F * s), O.far

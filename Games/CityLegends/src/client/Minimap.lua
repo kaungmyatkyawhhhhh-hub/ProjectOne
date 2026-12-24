@@ -35,6 +35,7 @@ local Driving = require(script.Parent:WaitForChild("Driving"))
 local Police = require(script.Parent:WaitForChild("Police"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Minimap = {}
 
@@ -856,47 +857,36 @@ function Minimap.start()
 		rimImg.Image = Art.rim
 		rimImg.Size = UDim2.fromScale(1, 1)
 		rimImg.ZIndex = 39
+		-- (24 Dec) the approved look: a thick black ring with a white one inside it (our own picture)
+		if Pack.IDS.sheet ~= "" then
+			Pack.paint(rimImg, "rim")
+			rimImg.AnchorPoint = Vector2.new(0.5, 0.5)
+			rimImg.Position = UDim2.fromScale(0.5, 0.5)
+			rimImg.Size = UDim2.new(1, 4, 1, 4)
+		end
 		rimImg.Parent = holder
 	end
-	local north = Instance.new("TextLabel")
-	north.AnchorPoint = Vector2.new(0.5, 0.5)
-	north.Size = UDim2.fromOffset(18, 18)
-	north.BackgroundColor3 = Theme.Panel
-	north.Text = "N"
-	north.TextScaled = true
-	north.Font = Enum.Font.GothamBlack
-	north.TextColor3 = Color3.new(1, 1, 1)
-	north.ZIndex = 41
-	north.Parent = holder
-	local nk = Instance.new("UICorner")
-	nk.CornerRadius = UDim.new(0.5, 0)
-	nk.Parent = north
+	local north = Pack.text("N", if isTouch then 13 else 22, if isTouch then 3.6 else 6, { Name = "North", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(26, 26), ZIndex = 41, Parent = holder })
 
 	-- size and place: top right, under Roblox's top bar (owner, 2026-10-23). The gui's "Bottom"
 	-- attribute tells the cards that sit under it where the map ends.
-	local TOP = if isTouch then 48 else 64 -- (19 Nov: phones: under the cash pill, top right)
+	-- (24 Dec) the very corner now: the money left it. 96 px on a 390-high phone, 218 on a 900-high PC screen
+	local TOP, RIGHT = 14, 14
 	local function layout()
-		local cam = workspace.CurrentCamera
-		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") then
-			vp = Vector2.new(812, 375) -- (the phone preview, tools/mobile/phone_preview.luau)
-		end
-		local size, right
-		if isTouch then
-			-- (19 Nov, owner: "cant see anything while driving") a little smaller on phones
-			size = math.clamp(vp.Y * 0.24, 86, 130)
-			right = 14
-		else
-			size = math.clamp(vp.Y * 0.26, 130, 220)
-			right = 20
-		end
+		local k = Pack.scaleNow()
+		local size = (if isTouch then 96 else 218) * k
+		TOP = (if isTouch then 14 else 36) * k
+		RIGHT = TOP
 		holder.Size = UDim2.fromOffset(size, size)
-		-- (the menu's setting: any corner; the bottom ones sit above the HUD's bottom row)
+		-- (the menu's setting: any corner; the left ones stand clear of the tiles, the money and the arrows, the bottom
+		-- right one over the dial)
 		local left = corner == "TopLeft" or corner == "BottomLeft"
 		local bottom = corner == "BottomRight" or corner == "BottomLeft"
 		holder.AnchorPoint = Vector2.new(if left then 0 else 1, if bottom then 1 else 0)
-		local x = if left then UDim.new(0, right + (if corner == "TopLeft" then 0 else (if isTouch then 70 else 96))) else UDim.new(1, -right)
-		local y = if bottom then UDim.new(1, if isTouch then -170 else -200) else UDim.new(0, TOP)
+		local leftX = if isTouch then (if bottom then 14 else 268) else (if bottom then 36 else 152)
+		local upY = if isTouch then (if left then 104 else 214) else (if left then 200 else 508)
+		local x = if left then UDim.new(0, leftX * k) else UDim.new(1, -RIGHT)
+		local y = if bottom then UDim.new(1, -upY * k) else UDim.new(0, TOP)
 		holder.Position = UDim2.new(x, y)
 		gui:SetAttribute("Bottom", if bottom then TOP else TOP + size)
 		return size
@@ -945,17 +935,9 @@ function Minimap.start()
 	end
 	local CLOSE_RED = Color3.fromRGB(255, 120, 120)
 
-	-- its close button, and a small MAP pill in its place to bring it back
-	local closeBtn = roundButton(holder, "X", if isTouch then 26 else 24, CLOSE_RED, 42)
-	closeBtn.Position = UDim2.fromScale(0.86, 0.86)
-	closeBtn.Activated:Connect(function()
-		shown = false
-	end)
-	local pill = roundButton(gui, "MAP", 28, Color3.new(1, 1, 1), 2)
-	pill.AnchorPoint = Vector2.new(1, 0)
-	pill.Size = UDim2.fromOffset(64, 28)
-	pill.TextSize = 13
-	pill.Visible = false
+	-- hidden (N, or Settings > Minimap): a small MAP tile in its place brings it back
+	-- (24 Dec: the round X on the map itself is gone, the approved drawing has a clean map)
+	local pill = Pack.button("tile", "MAP", if isTouch then 14 else 22, { Name = "MapButton", AnchorPoint = Vector2.new(1, 0), Size = if isTouch then UDim2.fromOffset(66, 40) else UDim2.fromOffset(110, 54), Visible = false, Parent = gui })
 	pill.Activated:Connect(function()
 		shown = true
 	end)
@@ -1260,7 +1242,7 @@ function Minimap.start()
 		local on = shown and hud
 		holder.Visible = on
 		pill.Visible = hud and not shown
-		pill.Position = if corner == "TopRight" then UDim2.new(1, if isTouch then -14 else -20, 0, TOP) else holder.Position
+		pill.Position = holder.Position
 		pill.AnchorPoint = holder.AnchorPoint
 		if not on then
 			return

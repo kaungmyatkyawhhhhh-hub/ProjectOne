@@ -6,7 +6,7 @@
 	  * the Double Pay link: under a job paycheck for players without Double Pay, at most once
 	    every 10 minutes, gone after 6 s; a tap opens the pass's buy window. Never blocks driving.
 	  * the STORE tab's measuring: the tab seen (clears the HUD SHOP "!"), each buy window opened.
-	Same look as the job's "Still on shift?" card (UI.kit: panel, gold hairline, kit buttons).
+	Same look as the job's "Still on shift?" card (PackKit: outlined tile, gold button, red X).
 ]]
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -15,15 +15,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
 
 local OffersClient = {}
 
-local Theme = Config.Theme
-local kit = UI.kit
-local new, label, button, corner, stroke, tween = kit.new, kit.label, kit.button, kit.corner, kit.stroke, kit.tween
-local GOLD = Theme.Accent2
+local new, tween = UI.kit.new, UI.kit.tween
 local player = Players.LocalPlayer
 local PAYLINK_GAP = 600 -- seconds between two Double Pay links
 
@@ -46,18 +44,18 @@ local function item(key: string): any
 	return nil
 end
 
--- the top slot under the level bar; below the job's shift card when that is up
+-- the top slot under the job bar; below the job's shift card when that is up (drawing px, see PackKit.scaled)
 local function slotY(): number
-	local y = if UI.isTouch then 82 else 92
+	local y = if UI.isTouch then 48 else 84
 	local hud = UI.screen():FindFirstChild("HUD")
 	local ask = hud and hud:FindFirstChild("JobShiftCheck")
 	if ask and (ask :: Frame).Visible then
-		y += 52
+		y += if UI.isTouch then 60 else 100
 	end
 	return y
 end
 
-local function priceOf(it: any, into: TextButton, word: string)
+local function priceOf(it: any, into: TextLabel, word: string)
 	task.spawn(function()
 		local ok, info = pcall(function()
 			return MarketplaceService:GetProductInfo(it.id, if it.kind == "Pass" then Enum.InfoType.GamePass else Enum.InfoType.Product)
@@ -80,27 +78,29 @@ local function showStarter()
 	if link then
 		link:Destroy()
 	end
+	-- (24 Dec) the outlined tile, a gold price button and the red X, like the shop
 	local touch = UI.isTouch
-	local w, h = if touch then 330 else 380, if touch then 84 else 92
-	local c: Frame = new("Frame", {
+	local q = if touch then 1 else 1.75
+	local w, h = 344 * q, 96 * q
+	local c: Frame = Pack.scaled({
 		Name = "StarterOffer",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, slotY() - 12),
+		Position = UDim2.new(0.5, 0, 0, slotY()),
 		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 1,
 		ZIndex = 20,
 		Parent = hud,
-	}, { corner(12), stroke(GOLD, 1, 0.4) })
+	})
 	card = c
-	local art = h - 16
-	new("ImageLabel", { Image = MenuArt.store_starter, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(art, art), ZIndex = 21, Parent = c }, { corner(8) })
-	local tx = art + 18
-	label({ Text = "STARTER PACK", TextSize = if touch then 15 else 17, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8), Size = UDim2.new(1, -tx - 40, 0, 20), ZIndex = 21, Parent = c })
-	label({ Text = "$50,000 + a starter car you pick. Once per player", TextSize = if touch then 11 else 12, Font = Enum.Font.GothamMedium, TextColor3 = Theme.SubText, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28), Size = UDim2.new(1, -tx - 10, 0, 28), ZIndex = 21, Parent = c })
-	local buy = button("BUY", Theme.Money, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8), Size = UDim2.fromOffset(if touch then 120 else 130, if touch then 30 else 32), TextSize = 13, TextColor3 = Theme.Money, ZIndex = 21, Parent = c })
-	priceOf(it, buy, "BUY")
-	local close = button("X", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(if touch then 30 else 28, if touch then 30 else 28), TextSize = 13, TextColor3 = Theme.Danger, ZIndex = 21, Parent = c })
+	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
+	local art = h - 22 * q
+	new("ImageLabel", { Image = MenuArt.store_starter, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Position = UDim2.fromOffset(9 * q, 9 * q), Size = UDim2.fromOffset(art, art), ZIndex = 21, Parent = c })
+	local tx = art + 20 * q
+	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
+	Pack.text("$50,000 + a starter car you pick. Once per player", 11.5 * q, 0, { TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28 * q), Size = UDim2.new(1, -tx - 12 * q, 0, 28 * q), ZIndex = 21, Parent = c })
+	local buy, price = Pack.button("gold", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -9 * q), Size = UDim2.fromOffset(140 * q, 32 * q), ZIndex = 21, Parent = c })
+	priceOf(it, price, "BUY")
+	local close: any = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10 * q, 0, -10 * q), Size = UDim2.fromOffset(44 * q, 44 * q), ZIndex = 22, Parent = c })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
 	local function gone(closed: boolean)
 		if card ~= c then
 			return
@@ -109,7 +109,7 @@ local function showStarter()
 		if closed then
 			report("closed", "starter", "card")
 		end
-		tween(c, 0.2, { BackgroundTransparency = 1 })
+		tween(c, 0.18, { Position = UDim2.new(0.5, 0, 0, -h * Pack.scaleNow() - 20) })
 		task.delay(0.2, function()
 			c:Destroy()
 		end)
@@ -127,7 +127,9 @@ local function showStarter()
 			gone(false)
 		end
 	end)
-	tween(c, 0.25, { BackgroundTransparency = 0.08, Position = UDim2.new(0.5, 0, 0, slotY()) })
+	local at = c.Position -- (it drops in from the top edge)
+	c.Position = UDim2.new(0.5, 0, 0, -h * Pack.scaleNow() - 20)
+	tween(c, 0.25, { Position = at })
 	Audio.play("tick", 0.6, 1.1)
 	report("seen", "starter", "card")
 end
@@ -152,28 +154,28 @@ local function showPayLink()
 		return
 	end
 	lastLink = os.clock()
-	local b = button("2x with Double Pay  ›", GOLD, {
+	local touch = UI.isTouch
+	local f: Frame = Pack.scaled({
 		Name = "DoublePayLink",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, slotY()),
-		Size = UDim2.fromOffset(if UI.isTouch then 190 else 210, if UI.isTouch then 30 else 32),
-		TextSize = 13,
-		TextColor3 = GOLD,
-		BackgroundColor3 = Theme.Panel,
+		Size = if touch then UDim2.fromOffset(214, 42) else UDim2.fromOffset(380, 66),
 		ZIndex = 20,
 		Parent = hud,
 	})
+	local b, word = Pack.button("gold", "2x with Double Pay  ›", if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
 	b.Activated:Connect(function()
 		report("prompted", "doublepay", "paylink")
 		MarketplaceService:PromptGamePassPurchase(player, it.id)
-		b:Destroy()
+		f:Destroy()
 	end)
 	report("seen", "doublepay", "paylink")
 	task.delay(6, function()
-		if b.Parent then
-			tween(b, 0.3, { BackgroundTransparency = 1, TextTransparency = 1 })
+		if f.Parent then
+			tween(b, 0.3, { ImageTransparency = 1, BackgroundTransparency = 1 })
+			tween(word, 0.3, { TextTransparency = 1 })
 			task.delay(0.3, function()
-				b:Destroy()
+				f:Destroy()
 			end)
 		end
 	end)

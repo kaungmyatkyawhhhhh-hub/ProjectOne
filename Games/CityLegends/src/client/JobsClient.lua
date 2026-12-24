@@ -2,7 +2,7 @@
 	JobsClient (see server/Jobs.lua; owner approved 18 Nov 2026: jobs with ranks and paychecks)
 	  * (19 Nov) the job list is the main menu's JOBS tab (E at the kiosk, the job bar or the HUD's
 	    JOBS icon open it); this module gives it the state and the calls
-	  * the job bar under the level bar: job, rank title, progress to the next rank, the next
+	  * the job bar at the top middle: job, rank title, progress to the next rank, the next
 	    paycheck (it ticks only while you're on duty)
 	  * the target of an active job (bus stop, fare, patrol point) or your post: a ring on the
 	    ground, the minimap waypoint; stopping in the ring reports it (the server checks and pays)
@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local JobRules = require(Shared:WaitForChild("JobRules"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
@@ -28,7 +29,7 @@ local JobsClient = {}
 local J = Config.Jobs
 local Theme = Config.Theme
 local kit = UI.kit
-local new, label, button, corner, stroke, tween = kit.new, kit.label, kit.button, kit.corner, kit.stroke, kit.tween
+local new, tween = kit.new, kit.tween
 local GOLD = Theme.Accent2
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -36,7 +37,7 @@ local camera = workspace.CurrentCamera
 local call: RemoteFunction? = nil
 local state: { [string]: any } = {}
 local stateAt = 0
-local bar: TextButton? = nil
+local bar: Frame? = nil
 local barLeft: TextLabel? = nil
 local barRight: TextLabel? = nil
 local barFill: Frame? = nil
@@ -64,39 +65,34 @@ local function clock(s: number): string
 end
 
 ---------------------------------------------------------------------
--- The job bar (under the level bar: the same pill, gold fill)
+-- The job bar (24 Dec: top middle, outlined words over a thin gold bar; it hides while you drive)
 ---------------------------------------------------------------------
 local function buildBar()
 	local hud = UI.screen():FindFirstChild("HUD")
 	if not hud then
 		return
 	end
-	local w = if UI.isTouch then 250 else 360
-	local h = if UI.isTouch then 22 else 24
-	local b: TextButton = new("TextButton", {
+	local touch = UI.isTouch
+	local f = Pack.scaled({
 		Name = "JobBar",
-		AutoButtonColor = false,
-		Text = "",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, if UI.isTouch then 54 else 60),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.18,
-		ClipsDescendants = true,
+		Position = UDim2.new(0.5, 0, 0, if touch then 8 else 16),
+		Size = if touch then UDim2.fromOffset(336, 32) else UDim2.fromOffset(620, 54),
 		Visible = false,
-		Parent = hud:FindFirstChild("TopBars") or hud, -- (19 Nov: with the level bar, hidden on a phone while driving)
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(GOLD, 1, 0.55) })
-	local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BackgroundTransparency = 0.78, BorderSizePixel = 0, Parent = b })
-	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 214, 110), GOLD), Parent = fill })
+		Parent = hud:FindFirstChild("TopBars") or hud, -- (19 Nov: hidden while driving)
+	})
+	local size, line = if touch then 12 else 20, if touch then 4 else 6
+	local h = if touch then 20 else 32
+	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.56, -6, 0, h), Parent = f })
+	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.44, -6, 0, h), Parent = f })
+	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
 	barFill = fill
-	local size = if UI.isTouch then 10 else 12
-	barLeft = label({ Text = "", TextSize = size, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0.62, -12, 1, 0), Parent = b })
-	barRight = label({ Text = "", TextSize = size, Font = Enum.Font.GothamBold, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0.38, -4, 1, 0), Parent = b })
+	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 8 else 0), ZIndex = 3, Parent = f })
 	b.Activated:Connect(function()
 		Audio.click()
 		JobsClient.open()
 	end)
-	bar = b
+	bar = f
 end
 
 local function refreshBar()
@@ -115,11 +111,11 @@ local function refreshBar()
 	if not state.onDuty then
 		local why = if job.kind == "post" then (if state.asleep then "Off duty: keep working?" else "Go to your post") else "Off duty: drive the job"
 		r.Text = why
-		r.TextColor3 = Theme.SubText
+		r.TextColor3 = Pack.WHITE
 	else
 		local left = (state.payIn or 0) - (os.clock() - stateAt)
 		r.Text = "ON DUTY · " .. UI.formatCash(state.paycheck or 0) .. " in " .. clock(left)
-		r.TextColor3 = Theme.Money
+		r.TextColor3 = Pack.MONEY
 	end
 end
 
@@ -297,6 +293,7 @@ end
 local askCard: Frame? = nil
 refreshAsk = function()
 	local show = state.ask == true or state.asleep == true
+	UI.setBadge("Jobs", if show then 1 else 0)
 	if not show then
 		if askCard then
 			askCard.Visible = false
@@ -309,18 +306,19 @@ refreshAsk = function()
 		if not hud then
 			return
 		end
-		local c: Frame = new("Frame", {
+		local touch = UI.isTouch
+		local w, h, side = if touch then 356 else 620, if touch then 54 else 90, if touch then 136 else 236
+		local c: Frame = Pack.scaled({
 			Name = "JobShiftCheck",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, if UI.isTouch then 82 else 92),
-			Size = UDim2.fromOffset(if UI.isTouch then 250 else 300, 44),
-			BackgroundColor3 = Theme.Panel,
-			BackgroundTransparency = 0.08,
+			Position = UDim2.new(0.5, 0, 0, if touch then 48 else 84),
+			Size = UDim2.fromOffset(w, h),
 			ZIndex = 20,
 			Parent = hud,
-		}, { corner(12), stroke(GOLD, 1, 0.4) })
-		label({ Name = "Q", Text = "", TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -140, 1, 0), ZIndex = 21, Parent = c })
-		local b = button("KEEP WORKING", Theme.Money, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(124, 34), TextSize = 13, TextColor3 = Theme.Money, ZIndex = 21, Parent = c })
+		})
+		Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
+		Pack.text("", if touch then 13 else 22, 0, { Name = "Q", TextColor3 = Pack.GOLD, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(h * 0.26, 0), Size = UDim2.new(1, -side - h * 0.5, 1, 0), ZIndex = 21, Parent = c })
+		local b = Pack.button("green", "KEEP WORKING", if touch then 14 else 24, { Name = "Keep", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -h * 0.12, 0.5, 0), Size = UDim2.fromOffset(side, h * 0.76), ZIndex = 21, Parent = c })
 		b.Activated:Connect(function()
 			Audio.click()
 			JobsClient.call("keep")

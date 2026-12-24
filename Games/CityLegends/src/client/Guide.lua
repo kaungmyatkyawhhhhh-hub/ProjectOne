@@ -65,34 +65,30 @@ end
 
 -- the pill (built once)
 local function build()
-	local new, label, corner, stroke = kit.new, kit.label, kit.corner, kit.stroke
+	local new = kit.new
 	local touch = UI.isTouch
-	local h = if touch then 40 else 50
-	topSlot = UDim2.new(0.5, 0, 0, if touch then 134 else 150)
-	local f = new("Frame", {
+	local h = if touch then 44 else 74
+	local k = Pack.scaleNow()
+	topSlot = UDim2.new(0.5, 0, 0, (if touch then 48 else 84) * k)
+	local f = Pack.scaled({
 		Name = "GuideHint",
 		AnchorPoint = Vector2.new(0.5, 0),
 		-- (first test: in the StartPrompt's slot it hid the road, the dispatch sign and met the toasts)
-		Position = topSlot,
-		Size = UDim2.fromOffset(if touch then 420 else 560, h), -- (26 Nov: 470 touched the cash pill and its 2x chip at the top edge)
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
+		Position = UDim2.new(0.5, 0, 0, if touch then 48 else 84),
+		Size = UDim2.fromOffset(if touch then 400 else 720, h),
 		Visible = false,
 		Parent = UI.screen(),
-	}, { corner(12), stroke(Theme.Accent, 1.5, 0.15) })
-	badge = new("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.5, 0),
-		Size = UDim2.fromOffset(h - 14, h - 14),
-		BackgroundColor3 = Theme.Accent,
-		Parent = f,
-	}, { corner(8) })
+	})
+	-- (24 Dec) the outlined tile, a gold square with the arrow, the red X
+	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Parent = f })
+	local s = math.floor(h * 0.68)
+	badge = Pack.piece("gold", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
 	-- the arrow: a chevron in the kit icons' way (rounded bars), turned toward the target
-	arrow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = badge })
-	local s = h - 14
+	arrow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = badge })
 	for _, side in { -1, 1 } do
 		new("Frame", {
-			BackgroundColor3 = Theme.Panel,
+			ZIndex = 3,
+			BackgroundColor3 = Pack.INK,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, side * s * 0.167, 0.5, s * 0.07), -- (the two tops meet at the point)
