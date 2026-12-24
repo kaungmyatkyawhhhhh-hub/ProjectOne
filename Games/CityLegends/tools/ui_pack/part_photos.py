@@ -43,8 +43,9 @@ if bpy is None:
         p = np.dstack([np.array(c) for c in ch])
         al = np.clip(p[..., 3], 0, 1)
         rgb = np.where(al[..., None] > 0.004, p[..., :3] / np.maximum(al[..., None], 0.004), 0)
+        rgb = 0.5 + (rgb - 0.5) * 1.05  # round a fixed middle: PIL's own takes the mean, which the empty part of the square pulls down
         c = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8), 'RGB')
-        c = ImageEnhance.Color(ImageEnhance.Contrast(c).enhance(1.05)).enhance(1.12).filter(ImageFilter.UnsharpMask(0.8, 75, 1))
+        c = ImageEnhance.Color(c).enhance(1.12).filter(ImageFilter.UnsharpMask(0.8, 75, 1))
         Image.merge('RGBA', (*c.split(), Image.fromarray((al * 255).astype(np.uint8), 'L'))).save(out)
 
     def sheet(out, px, folder, names):

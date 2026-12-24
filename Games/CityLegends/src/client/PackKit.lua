@@ -48,7 +48,7 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
-	sheet = "rbxassetid://75238610961711", -- ui_glass.png
+	sheet = "rbxassetid://127292363492943", -- ui_glass.png
 	icons = "rbxassetid://90046753186834", -- ui_glyphs1.png
 	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
 	icons3 = "rbxassetid://108287473280261", -- ui_glyphs3.png
@@ -57,6 +57,10 @@ PackKit.IDS = {
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://83130333265476", -- ui_dial_face.png
+	-- the CRATES GUI's own pictures (bought pack): the window's glass with its light spots, the card's dots and rays
+	glass = "rbxassetid://135006543697918",
+	rays = "rbxassetid://135547426622548",
+	soft = "rbxassetid://83825952241880", -- a soft round light
 	dialGold = "rbxassetid://122113646139366", -- ui_dial_gold.png
 	dialRed = "rbxassetid://107283910601552", -- ui_dial_red.png
 }
@@ -129,8 +133,8 @@ PackKit.FONT = Font.new(FACE, Enum.FontWeight.Bold)
 PackKit.FONT_BOLD = Font.new(FACE, Enum.FontWeight.SemiBold)
 PackKit.FONT_WIDE = Font.new("rbxasset://fonts/families/BuilderExtended.json", Enum.FontWeight.Bold) -- (the dial's speed, plates)
 local TEXT = 1 -- Roblox TextSize for one px of the drawings (measured 24 Dec: Montserrat Heavy at 50 is as wide as Builder Sans at 60)
-local LINE = 0.07 -- the letters' dark line, of their size (only so they read over the street)
-local FAINT = 0.25 -- how see-through that line is
+local LINE = 0.085 -- the letters' dark line, of their size (only so they read over the street)
+local FAINT = 0.06 -- how see-through that line is
 
 -- the sheet: x, y, width, height, the part that stretches (printed by tools/ui_pack/glass_art.py)
 local SHEET_K = 8 -- the outline as drawn in the sheet
@@ -144,6 +148,8 @@ local PIECE: { [string]: { any } } = {
 	spark = { 298, 250, 64, 64 },
 	rim = { 758, 2, 256, 256 },
 	sheen = { 758, 262, 248, 248 }, -- (the light in the glass)
+	gloss = { 2, 384, 248, 120 }, -- (the light across a button)
+	line = { 254, 384, 380, 40 }, -- (a glowing line with a bright spot: takes any colour)
 	shadow = { 640, 262, 114, 114, Rect.new(50, 50, 64, 64) }, -- (white and soft: takes any colour)
 }
 for i, name in { "green", "red", "gold", "blue", "orange", "purple", "cyan", "grey", "pink", "tab", "off", "tile" } do
@@ -292,8 +298,11 @@ local new = PackKit.new
 -- shows piece `name` on an ImageLabel / ImageButton (also to change one, e.g. dark -> go). accent: the title bar's colour
 -- (owner, 24 Dec: "On these too, theres no textures": the windows' weave lies on every button and bar as well.) It fades with
 -- its piece, stays under what the piece holds, and leaves again when the piece lays its children out in a list
-local WEAVE: { [string]: number } = { b_tile = 0.42, b_tab = 0.3, b_off = 0.45, b_grey = 0.4 } -- (how see-through; the rest:)
-local WEAVE_BRIGHT, WEAVE_BAR = 0.45, 0.45
+-- (owner, the same evening: "in our gui, it looks super plain and looks nothing compared to the very great stud gui": so a light
+-- lies across every button as on the CRATES GUI's, and the title bar has the cards' dots and rays)
+local WEAVE: { [string]: number } = { b_tile = 0.5, b_tab = 0.5, b_off = 0.6 } -- (how see-through; the rest:)
+local GLOSS: { [string]: number } = { b_tile = 0.62, b_tab = 0.55, b_off = 0.86 }
+local WEAVE_BRIGHT, GLOSS_BRIGHT = 0.7, 0.12
 local function weave(img: any, name: string)
 	local kind = string.sub(name, 1, 2)
 	local mat = img:FindFirstChild("Mat")
@@ -304,13 +313,21 @@ local function weave(img: any, name: string)
 		return
 	end
 	local fresh = mat == nil
+	local bar = kind == "h_"
 	if fresh then
-		local e = if PackKit.phone then 1 else 2 -- (inside the outline)
+		local e = if PackKit.phone then 1.5 else 3 -- (inside the outline)
 		mat = PackKit.material(img, 0, nil, { Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e), ZIndex = 0 })
+		if bar then
+			mat.Image, mat.ScaleType, mat.ImageColor3 = PackKit.IDS.rays, Enum.ScaleType.Crop, rgb(96, 164, 255)
+		end
+		PackKit.piece("gloss", nil, { Name = "Gloss", Size = UDim2.fromScale(1, 1), Parent = mat })
 	end
-	mat:SetAttribute("See", WEAVE[name] or (if kind == "h_" then WEAVE_BAR else WEAVE_BRIGHT))
+	mat:SetAttribute("See", if bar then 0.5 else WEAVE[name] or WEAVE_BRIGHT)
+	mat:SetAttribute("Light", if bar then 0.6 else GLOSS[name] or GLOSS_BRIGHT)
 	local function fit()
-		mat.ImageTransparency = 1 - (1 - mat:GetAttribute("See")) * (1 - img.ImageTransparency)
+		local left = 1 - img.ImageTransparency
+		mat.ImageTransparency = 1 - (1 - mat:GetAttribute("See")) * left
+		mat.Gloss.ImageTransparency = 1 - (1 - mat:GetAttribute("Light")) * left
 	end
 	fit()
 	if not fresh then
@@ -321,6 +338,7 @@ local function weave(img: any, name: string)
 		local g = img:FindFirstAncestorWhichIsA("LayerCollector")
 		if g then
 			mat.ZIndex = if g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then 0 else img.ZIndex
+			mat.Gloss.ZIndex = mat.ZIndex
 		end
 	end
 	img.AncestryChanged:Connect(layer)
@@ -404,6 +422,20 @@ function PackKit.textSize(size: number): number
 	return math.max(1, math.floor(size * TEXT + 0.5))
 end
 
+-- the stud pack's letters: they get darker to the foot and throw a shadow (headings, buttons, numbers; not the small words)
+local LETTER_FADE = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 255, 255)), ColorSequenceKeypoint.new(0.45, rgb(250, 251, 253)), ColorSequenceKeypoint.new(1, rgb(176, 188, 206)) })
+function PackKit.raise(t: any, size: number)
+	new("UIGradient", { Name = "Fade", Rotation = 90, Color = LETTER_FADE, Parent = t })
+	pcall(function() -- (UIShadow is new in Roblox, end of 2026)
+		local sh = Instance.new("UIShadow" :: any) :: any
+		sh.Mode = (Enum :: any).ApplyShadowMode.Text
+		sh.Color, sh.Transparency = rgb(0, 0, 0), 0.1
+		sh.BlurRadius = UDim.new(0, 0)
+		sh.Offset = UDim2.fromOffset(0, math.max(1, size * 0.09))
+		sh.Parent = t
+	end)
+end
+
 -- every word has a thin soft line; outline = 0: small words and sentences (thinner letters, a thinner line)
 function PackKit.text(words: string, size: number, outline: number, props: { [string]: any }?): any
 	local t = new("TextLabel", {
@@ -415,6 +447,9 @@ function PackKit.text(words: string, size: number, outline: number, props: { [st
 		Size = UDim2.fromScale(1, 1),
 	})
 	new("UIStroke", { Color = PackKit.INK, Transparency = FAINT, Thickness = math.max(0.7, size * (if outline > 0 then LINE else 0.035)), LineJoinMode = Enum.LineJoinMode.Round, Parent = t })
+	if outline > 0 then
+		PackKit.raise(t, size)
+	end
 	for k, v in props or {} do
 		t[k] = v
 	end
@@ -650,12 +685,19 @@ local function fade(top: Color3, mid: Color3, foot: Color3): ColorSequence
 	return ColorSequence.new({ ColorSequenceKeypoint.new(0, top), ColorSequenceKeypoint.new(0.5, mid), ColorSequenceKeypoint.new(1, foot) })
 end
 
+-- (a bar's fill: a light upper half on a darker lower one, as in the stud pack; electric blue unless the screen asks for a colour)
 function PackKit.bar(props: { [string]: any }): (any, any)
 	local f = new("Frame", { BackgroundColor3 = PackKit.BAR, BorderSizePixel = 0 })
-	new("UIStroke", { Color = PackKit.WHITE, Transparency = 0.84, Thickness = if PackKit.phone then 1 else 1.5, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
+	new("UIStroke", { Color = PackKit.INK, Transparency = 0.1, Thickness = if PackKit.phone then 1.5 else 2.5, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
+	new("UIGradient", { Rotation = 90, Color = fade(rgb(120, 130, 150), rgb(220, 226, 240), PackKit.WHITE), Parent = f })
 	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = f })
-	local c = PackKit.ACCENTS[props.Accent or "grey"]
-	new("UIGradient", { Rotation = 90, Color = fade(c:Lerp(PackKit.WHITE, 0.2), c, c:Lerp(PackKit.INK, 0.14)), Parent = fill })
+	local c = if props.Accent == nil or props.Accent == "grey" then rgb(52, 148, 255) else PackKit.ACCENTS[props.Accent]
+	local light = c:Lerp(PackKit.WHITE, 0.42)
+	new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, light), ColorSequenceKeypoint.new(0.46, c:Lerp(light, 0.4)), ColorSequenceKeypoint.new(0.5, c), ColorSequenceKeypoint.new(1, c:Lerp(PackKit.INK, 0.28)) }),
+		Parent = fill,
+	})
 	for key, v in props do
 		if key ~= "Accent" then
 			f[key] = v
@@ -690,15 +732,15 @@ end
 -- the cards: dark glass, top and foot; the light at the foot (class, rarity, what it is about); 1 = no light; the middle
 function PackKit.look(light: Color3): { any }
 	local _, s = light:ToHSV()
-	local k = if s > 0.3 then 0.2 else 0.05 -- (a colour glows, plain grey stays dark)
-	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, k), light, if s > 0.3 then 0 else 0.5, rgb(42, 45, 51):Lerp(light, k * 0.3) }
+	local k = if s > 0.3 then 0.34 else 0.05 -- (a colour glows, plain grey stays dark)
+	return { rgb(30, 40, 60):Lerp(light, k * 0.4), rgb(13, 18, 29):Lerp(light, k), light, if s > 0.3 then 0 else 0.5, rgb(20, 27, 42):Lerp(light, k * 0.55) }
 end
 PackKit.LOOK = {
 	grey = PackKit.look(rgb(150, 158, 168)),
 	gold = PackKit.look(rgb(222, 182, 104)), -- the featured one
 	green = PackKit.look(rgb(110, 184, 118)), -- done, yours
 	cyan = PackKit.look(rgb(236, 240, 244)), -- the next one
-	dark = { rgb(48, 51, 57), rgb(30, 32, 36), rgb(255, 255, 255), 1, rgb(38, 41, 46) },
+	dark = { rgb(28, 36, 52), rgb(12, 16, 25), rgb(255, 255, 255), 1, rgb(19, 25, 37) },
 } :: { [string]: { any } }
 -- (one accent: the screens' other card colours are the same grey glass)
 for _, name in { "amber", "red", "blue", "violet", "pink" } do
@@ -725,7 +767,10 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 	-- (1 px inside the outline: on a window that stands turned, the colour peeped out past the black edge)
 	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = c })
 	new("UIGradient", { Rotation = 90, Color = if look[5] then fade(look[1], look[5], look[2]) else ColorSequence.new(look[1], look[2]), Parent = bg })
-	PackKit.material(bg, 0.42)
+	-- (the CRATES GUI's card: dots and rays in the card's own colour, a pane of light over them)
+	local _, much = look[3]:ToHSV()
+	local tone = if much > 0.3 then look[3]:Lerp(PackKit.WHITE, 0.12) else rgb(148, 184, 238)
+	new("ImageLabel", { Name = "Rays", BackgroundTransparency = 1, Image = PackKit.IDS.rays, ImageColor3 = tone, ImageTransparency = if much > 0.3 then 0.12 else 0.32, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), Parent = bg })
 	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.45, Size = UDim2.fromScale(1, 1), Parent = bg })
 	if look[4] < 1 then
 		local line = if PackKit.phone then 2 else 4
@@ -733,7 +778,7 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, if look[4] > 0 then 0.9 else 0.7), Parent = lit })
 		new("Frame", { Name = "Line", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, line), Parent = bg })
 	end
-	PackKit.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
+	PackKit.piece("edge", nil, { Name = "Edge", ImageColor3 = if much > 0.3 then look[3]:Lerp(PackKit.WHITE, 0.3) else rgb(150, 176, 214), Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
 	for key, v in props do
 		c[key] = v
 	end
@@ -1438,8 +1483,10 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	local drop = PackKit.piece("shadow", nil, { Name = "Drop", ImageColor3 = rgb(0, 0, 0), ImageTransparency = 0.25, Position = UDim2.fromOffset(-soft, -soft + line * 2.8), Size = UDim2.new(1, 2 * soft, 1, 2 * soft), ZIndex = 0, Parent = win })
 	drop.SliceScale = soft / 50
 	PackKit.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = win }) -- (a press on the window stays in it)
-	PackKit.material(win, 0.5, nil, { Position = UDim2.fromOffset(line * 0.6, line * 0.6), Size = UDim2.new(1, -line * 1.2, 1, -line * 1.2) })
-	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.3, Position = UDim2.fromOffset(line * 0.4, line * 0.4), Size = UDim2.new(1, -line * 0.8, 1, -line * 0.8), Parent = win })
+	-- (the CRATES GUI's glass: soft spots of light and a pane across; the glowing line with its bright spot on the foot's edge)
+	new("ImageLabel", { Name = "Glass", BackgroundTransparency = 1, Image = PackKit.IDS.glass, ImageTransparency = 0.12, ImageRectOffset = Vector2.zero, Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -line * 2, 1, -line * 2), Parent = win })
+	PackKit.material(win, 0.78, nil, { Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -line * 2, 1, -line * 2) })
+	PackKit.piece("line", nil, { Name = "Foot", ImageColor3 = rgb(96, 226, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -line * 0.5), Size = UDim2.new(0.86, 0, 0, line * 7), ZIndex = 5, Parent = win })
 	local bar = PackKit.piece("bar", nil, { Name = "Bar", Size = UDim2.new(1, 0, 0, WIN.bh), ZIndex = 2, Parent = win })
 	PackKit.paint(bar, "bar", nil, accent)
 	if not (calm() or weak()) then

@@ -100,14 +100,18 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 
 	local gap = q(16, 8)
 	local listW = math.floor(win.w * 0.38)
-	local rowH, rowGap = q(92, 50), q(12, 6)
+	-- two photo cards beside each other
+	local rowGap = q(14, 7)
+	local cardW = math.floor((listW - 2 * math.ceil(Pack.K) - q(16, 9) - rowGap) / 2)
+	local rowH = math.floor(cardW * q(0.66, 0.68))
+	local rows = math.ceil(#list / 2)
 	local edge = math.ceil(Pack.K) -- (room for the outlines, which a scrolling frame cuts off)
 	local scroll = new("ScrollingFrame", {
 		Name = "Cars",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Size = UDim2.new(0, listW, 1, 0),
-		CanvasSize = UDim2.fromOffset(0, #list * (rowH + rowGap) - rowGap + 2 * edge),
+		CanvasSize = UDim2.fromOffset(0, rows * (rowH + rowGap) - rowGap + 2 * edge),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = q(8, 4),
 		ScrollBarImageColor3 = Pack.SCROLL,
@@ -136,10 +140,12 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local btnH = q(88, 46)
 		local statY = bigH - pad - btnH - q(74, 42)
 
-		-- the car, behind the words
-		local top = q(70, 30)
+		-- the car, behind the words, with a light behind it
+		local top = q(58, 22)
 		local look = data.Customs and data.Customs[car.id]
 		local paint = look and look.paint
+		local mid = UDim2.fromOffset(bigW / 2, top + (statY - top) * 0.52)
+		new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = rare[1]:Lerp(Pack.WHITE, 0.35), ImageTransparency = 0.25, AnchorPoint = Vector2.new(0.5, 0.5), Position = mid, Size = UDim2.fromOffset(bigW * 1.05, (statY - top) * 1.5), ZIndex = 2, Parent = big })
 		local vp = MarketKit.carPicture(big, car.id, pad, top, bigW - 2 * pad, statY - top, paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
 		if shown then
 			Pack.hop(vp)
@@ -194,25 +200,32 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		end)
 	end
 
-	local rowLook = { Pack.LOOK.grey[1], Pack.LOOK.grey[2], Pack.WHITE, 1 } -- (no rays: a row is too flat for them)
+	-- a card per car: its photo in its paint, class and number, name (the photos load as their row comes into view)
 	local first = list[1]
+	local late: { { any } } = {}
 	for i, car in list do
-		local y = edge + (i - 1) * (rowH + rowGap)
-		local row = Pack.card(rowLook, { Name = car.id, Position = UDim2.fromOffset(edge, y), Size = UDim2.new(1, -2 * edge - q(16, 9), 0, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
-		local inset = math.ceil(Pack.K * 1.6)
-		local mark = new("Frame", { Name = "Picked", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.72, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), Visible = false, ZIndex = 5, Parent = row })
-		new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
+		local rare = MarketKit.RARITY[car.spec.Rarity or "Common"] or MarketKit.RARITY.Common
+		local x = edge + (i - 1) % 2 * (cardW + rowGap)
+		local y = edge + math.floor((i - 1) / 2) * (rowH + rowGap)
+		local card = Pack.card(MarketKit.look(rare[1]), { Name = car.id, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(cardW, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
+		local mark = new("ImageLabel", { Name = "Picked", Visible = false, BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = Pack.PICKED, ImageTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.05, 1.2), ZIndex = 2, Parent = card })
+		new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 1.1, LineJoinMode = Enum.LineJoinMode.Miter, Parent = new("Frame", { Name = "Line", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1 / 1.05, -2 * Pack.K, 1 / 1.2, -2 * Pack.K), ZIndex = 5, Parent = mark }) })
 		lit[car.id] = mark
-		local bh = q(32, 18)
-		local badge, setBadge = Pack.classBadge(bh, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(20, 11), 0.5, 0), ZIndex = 4, Parent = row })
+		local nameH = q(34, 17)
+		local _, setBadge = Pack.classBadge(q(26, 13), { Position = UDim2.fromOffset(q(12, 6), q(12, 6)), ZIndex = 4, Parent = card })
 		setBadge(car.letter, car.pi, Config.CarClasses.Colors[car.letter])
-		local px = q(20, 11)
-		local room = UDim2.new(1, -px * 2 - badge.Size.X.Offset - q(12, 6), 0, q(38, 20))
-		shrink(line(row, car.spec.Name, q(27, 14.5), px, if car.info then q(12, 6) else q(27, 15), { Size = room }))
 		if car.info then
-			line(row, "LV " .. car.info.level, q(20, 11.5), px, q(50, 27), { TextColor3 = Color3.fromRGB(196, 201, 207), Size = room })
+			line(card, "LV " .. car.info.level, q(20, 10.5), q(12, 6), q(10, 4), { TextXAlignment = RIGHT })
 		end
-		row.Activated:Connect(function()
+		local name = line(card, car.spec.Name, q(23, 11.5), q(10, 5), rowH - nameH - q(8, 4), { TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, -q(20, 10), 0, nameH) })
+		name.FontFace = Pack.FONT
+		shrink(name)
+		table.insert(late, { y, function()
+			local look = data.Customs and data.Customs[car.id]
+			local paint = look and look.paint
+			MarketKit.carPicture(card, car.id, q(8, 4), q(26, 13), cardW - q(16, 8), rowH - nameH - q(28, 14), paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
+		end })
+		card.Activated:Connect(function()
 			Audio.click()
 			show(car)
 		end)
@@ -221,6 +234,20 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 			scroll.CanvasPosition = Vector2.new(0, math.max(0, (y + rowH / 2) * win.scale.Scale - win.h * win.scale.Scale / 2))
 		end
 	end
+	local function load()
+		local k = math.max(0.1, win.scale.Scale)
+		local from = scroll.CanvasPosition.Y / k - rowH * 1.5
+		local to = from + win.h + rowH * 3
+		for i = #late, 1, -1 do
+			if late[i][1] > from and late[i][1] < to then
+				local draw = late[i][2]
+				table.remove(late, i)
+				draw()
+			end
+		end
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(load)
+	load()
 	show(first)
 	return page
 end

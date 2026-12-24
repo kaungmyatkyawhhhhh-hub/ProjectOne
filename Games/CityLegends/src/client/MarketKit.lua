@@ -296,14 +296,19 @@ MarketKit.HALO = "rbxassetid://83825952241880"
 
 --[[ a car's studio photo (tools/ui_pack/car_photos.py, ids in CarPhotos), whole inside `props`' box; nil for a car without
 	one. Two layers: the paint in light grey, tinted with `color` (nil: the car's own), and all the rest with the reflections ]]
+local function deep(v) -- (measured against real renders: the tinted layer comes out paler than the paint, this halves the difference)
+	return v * v * (3 - 2 * v)
+end
 function MarketKit.photo(id, color, props)
 	local shot = CarPhotos[Cars.modelOf(id)]
 	if not shot then
 		return nil
 	end
+	local c = color or Cars.get(id).Color
+	local tint = Color3.new(deep(c.R), deep(c.G), deep(c.B))
 	local f = new("Frame", { Name = "CarPhoto", BackgroundTransparency = 1, ZIndex = 3 })
 	for i = 1, 2 do
-		new("ImageLabel", { Name = "Layer" .. i, BackgroundTransparency = 1, Image = shot[i], ImageColor3 = if i == 1 then color or Cars.get(id).Color else WHITE, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1, 1), ZIndex = 2 + i, Parent = f })
+		new("ImageLabel", { Name = "Layer" .. i, BackgroundTransparency = 1, Image = shot[i], ImageColor3 = if i == 1 then tint else WHITE, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1, 1), ZIndex = 2 + i, Parent = f })
 	end
 	for key, value in pairs(props) do
 		f[key] = value
