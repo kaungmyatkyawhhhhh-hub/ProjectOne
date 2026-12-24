@@ -166,12 +166,16 @@ local function tears(m: any, normalOf: (number) -> Vector3)
 	local flat, step = math.cos(math.rad(CN.FLAT)), math.cos(math.rad(CN.STEP))
 	local torn = table.create(m.n, false)
 	for k, l in m.edge do
-		if #l == 2 then
-			local f, g = l[1], l[2]
-			if m.N[f]:Dot(m.N[g]) > flat then
-				local a, b = k // m.big, k % m.big
-				if normalOf(m.cornerOf(f, a)):Dot(normalOf(m.cornerOf(g, a))) < step or normalOf(m.cornerOf(f, b)):Dot(normalOf(m.cornerOf(g, b))) < step then
-					torn[f], torn[g] = true, true
+		if #l >= 2 then
+			local a, b = k // m.big, k % m.big
+			for i = 1, #l - 1 do
+				for j = i + 1, #l do
+					local f, g = l[i], l[j]
+					if m.N[f]:Dot(m.N[g]) > flat then
+						if normalOf(m.cornerOf(f, a)):Dot(normalOf(m.cornerOf(g, a))) < step or normalOf(m.cornerOf(f, b)):Dot(normalOf(m.cornerOf(g, b))) < step then
+							torn[f], torn[g] = true, true
+						end
+					end
 				end
 			end
 		end
@@ -186,8 +190,8 @@ local function tears(m: any, normalOf: (number) -> Vector3)
 	return bad / math.max(all, 1e-12)
 end
 
-local function offShare(m: any, o: { Vector3 })
-	local lim = math.cos(math.rad(20))
+local function offShare(m: any, o: { Vector3 }, deg: number)
+	local lim = math.cos(math.rad(deg))
 	local all, bad = 0, 0
 	for i = 1, m.n do
 		for s = 0, 2 do
@@ -211,11 +215,29 @@ function CN.measure(id: string, crease: number?)
 		tear = tears(m, function(c)
 			return o[c]
 		end),
-		off = offShare(m, o),
+		off = offShare(m, o, 20),
+		off10 = offShare(m, o, 10),
 		after = tears(m, function(c)
 			return m.clean[m.root(c)]
 		end),
 	}
+	local many, twin = 0, 0
+	local seen = {}
+	for _, l in m.edge do
+		if #l > 2 then
+			many += 1
+		end
+	end
+	for i = 1, m.n do
+		local a, b, c = m.A[i], m.B[i], m.C[i]
+		local x, z = math.min(a, b, c), math.max(a, b, c)
+		local k = string.format("%d,%d,%d", x, a + b + c - x - z, z)
+		if seen[k] then
+			twin += 1
+		end
+		seen[k] = true
+	end
+	r.many, r.twin = many, twin
 	em:Destroy()
 	return r
 end
