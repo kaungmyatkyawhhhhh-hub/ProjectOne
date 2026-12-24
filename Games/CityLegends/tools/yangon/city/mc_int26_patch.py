@@ -301,7 +301,8 @@ def write():
         m.tri(t[0], t[1], t[2], *(uv or LG.box_uv(t)), (255, 255, 255))
         if merged and len(m.P) > i:
             for k in range(3):
-                m.C[i + k] = tuple(int(max(0, min(255, round(cols[k][j] * a[k])))) for j in range(3))
+                sh = max(a[k], 0.74) if grp in TESS else a[k]              # a wall point hidden behind a picture must not smudge 5 studs of wall
+                m.C[i + k] = tuple(int(max(0, min(255, round(cols[k][j] * sh)))) for j in range(3))
     looks = {}
     for (cls, reg), parts in sorted(B.items()):
         for j, m in enumerate(parts):
