@@ -20,6 +20,7 @@
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -156,10 +157,10 @@ function CrateOpening.preload()
 			end
 		end)
 		-- (as instances: a script can't read a variant's pictures)
-		load(list, function(ok)
+		load(list, function()
 			wetState = "none"
-			if ok and #list == 2 then
-				wetState = "ready"
+			if #list == 2 then
+				wetState = "ready" -- (also after a miss: Roblox asks for them again when it draws them)
 			end
 		end)
 		load({ CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down }, function() end)
@@ -179,8 +180,8 @@ end
 ---------------------------------------------------------------------
 -- The stage: the room, the ground, the container, the lights
 ---------------------------------------------------------------------
--- origin: where its middle is in the world. Returns the folder, parts (name -> { p, home }; nil: no container) and
--- lights (name -> { l, how bright })
+-- origin: where its middle is in the world. Returns the folder, parts (name -> { p, home }; nil: no container),
+-- lights (name -> { l, how bright }) and wet(): the ground gets its pictures once they are loaded
 local function stage(origin, crate, tint, tier)
 	local folder = new("Folder", { Name = "CrateStage" })
 	local function block(name, size, cf, color, material)
@@ -536,11 +537,19 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 	end
 
-	-- the car, made behind the closed doors
+	-- the car, made behind the closed doors. loaded: all its pictures are there. ghost: its dark shape, in its place.
+	-- ready: one of the two can be shown
 	local model, tall, long, broad, carAt = nil, 4, 14, 6, nil
-	local ready = false
+	local loaded, ready = false, false
+	local ghost, halo = nil, nil
 	-- "away" (far under the room, till the container stands there), "inside" or "front"
 	local function placeCar(where)
+		if where == "front" and not loaded then
+			where = "away" -- (never half a car: the ghost stands there)
+		end
+		if model and not model.Parent and (not parts or kitState == "ready") then
+			model.Parent = folder -- (never before the container; what is in the picture loads first)
+		end
 		if carAt == where then
 			return
 		end
@@ -561,6 +570,15 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 		end
 	end
+	-- the car did not come in time: the shop's dark car, in front of a light in the rarity's colour
+	local function standIn()
+		if ready then
+			return
+		end
+		ready = true
+		halo = K.art("Glow", { Name = "GhostLight", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = tint, ImageTransparency = 0.35, Visible = false, ZIndex = 2, Parent = glass })
+		ghost = K.art("Car", { Name = "Ghost", ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 3, Parent = glass })
+	end
 	-- a light at k of its full strength
 	local function shine(name, much)
 		local l = lights[name]
@@ -569,21 +587,33 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			l.l.Enabled = much > 0.002
 		end
 	end
+	-- black over the picture: 1 = all black
+	local black = 1
+	local function veil(much)
+		black = math.clamp(much, 0, 1)
+		cover.Visible = black > 0
+		cover.BackgroundTransparency = 1 - black
+	end
 	-- the container never came: the last picture goes without it
 	local function dropBox()
 		for _, p in pairs(parts) do
 			p.p:Destroy()
 		end
 		parts = nil
+		still = true
 	end
 
 	local lastDoor = nil
+	local stir = 0 -- seconds of extra knocking, while the car loads
 	local function draw(t)
 		local size = glass.AbsoluteSize
 		local aspect = size.X / math.max(1, size.Y)
 		local high = size.Y
 		local after = t - at.reveal -- since the reveal
 		local shows = after >= 0
+		if shows or t >= at.dark then
+			wet() -- (when they came late: in the dark, or with the cut to the car)
+		end
 
 		-- the light: it goes out for the quiet moment
 		local dim = part(t, 0, tier.lead) * (1 - 0.94 * smooth(part(t, at.dark - 0.05, at.dark + 0.12)))
@@ -602,8 +632,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if LowEnd.on then
 			night.EnvironmentSpecularScale = 0 -- (the town's sky stays there: nothing may mirror it)
 		end
-		shine("Key", dim)
-		shine("Fill", dim)
+		local lands = 1 - part(t, at.dark - 0.05, at.dark + 0.12)
+		shine("Key", dim * mix(1, LAND.Key, lands))
+		shine("Fill", dim * mix(1, LAND.Fill, lands))
 		shine("Rim", dim)
 		local out0 = glow
 		if not parts then
@@ -655,9 +686,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 				up = 17 * (1 - fall * fall)
 			end
 			local rock = 0
-			for i = 1, tier.knocks do
-				local from = at.land + 0.08 + (i - 1) * KNOCK
-				local n = part(t, from, from + KNOCK * 0.8)
+			local function knock(i, now, from)
+				local n = part(now, from, from + KNOCK * 0.8)
 				if n > 0 and n < 1 then
 					local way = 1
 					if i % 2 == 0 then
@@ -665,6 +695,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					end
 					rock = way * math.sin(n * math.pi * 2) * 0.012 * (1 - n) * (1 + i * 0.35)
 				end
+			end
+			for i = 1, tier.knocks do
+				knock(i, t, at.land + 0.08 + (i - 1) * KNOCK)
+			end
+			if stir > 0 and not shows then
+				knock(1, stir % BEAT, 0.1)
+				knock(2, stir % BEAT, 0.1 + KNOCK)
 			end
 			local all = origin * CFrame.new(0, up, 0) * CFrame.Angles(0, 0, rock)
 			local ajar = 0
@@ -693,6 +730,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			parts.Light.p.Color = BLACK:Lerp(tint, glow * 0.6)
 			parts.TubeL.p.Color = BLACK:Lerp(tint:Lerp(K.WHITE, 0.6), glow)
 			parts.TubeR.p.Color = parts.TubeL.p.Color
+			-- (the lit back wall goes out behind the car: then one sees the steel box, darker and darker to the back)
+			parts.Light.p.Transparency = part(after, 0.05, 0.6)
 		end
 		if shows then
 			placeCar("front")
@@ -702,16 +741,19 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			placeCar("away")
 		end
 		shade.BackgroundTransparency = 1 - part(after, 0, 0.3)
-		if shows and not ready then
-			cover.Visible = true -- (black until the car is there)
-			cover.BackgroundTransparency = 0
+		if ghost then
+			local gx, gy, gu = seen(cf, aspect, 0, tall * 0.5, 3 + long / 2)
+			local wide = gu * high * 11.5
+			ghost.Visible, halo.Visible = shows, shows
+			ghost.Position, halo.Position = UDim2.fromScale(gx, gy), UDim2.fromScale(gx, gy)
+			ghost.Size, halo.Size = UDim2.fromOffset(wide, wide * 290 / 504), UDim2.fromOffset(wide * 1.5, wide * 0.95)
 		end
 
 		-- its headlights, in the dark, and on when it stands outside
 		local on = part(t, at.swing - 0.34, at.swing - 0.24)
 		shine("Head1", on)
 		shine("Head2", on)
-		if calm then
+		if bare then
 			return
 		end
 		-- light between the doors: at every knock, and when they start to open
@@ -723,6 +765,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			if n > 0 and n < 1 then
 				leak = math.sin(n * math.pi) * (0.35 + 0.2 * i)
 			end
+		end
+		if stir > 0 and not shows then
+			leak = 0.55 * math.sin(part(stir % BEAT, 0.1, 0.1 + KNOCK * 2) * math.pi)
 		end
 		local opens = part(t, at.swing, at.reveal)
 		if not tier.lamps then
@@ -855,8 +900,14 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			skip.b:Destroy()
 		end
 		safe(function()
-			calm = true -- (nothing moves any more)
+			-- (SKIP may come before the container, and before the car)
+			if parts and kitState ~= "ready" then
+				dropBox()
+			end
+			standIn()
+			bare = true -- (nothing moves any more)
 			draw(at.stop)
+			veil(0)
 			for _, group in ipairs({ dust, lamps, sparks, { seam, burst, flash } }) do
 				for _, o in pairs(group) do
 					o:Destroy()
@@ -872,13 +923,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 		end
 		local bw = v.bw * 1.9
-		local y = H - v.p * 1.5 - v.bh
-		local ok = K.button(page, W - v.p - bw, y, bw, v.bh, v, "gold", S.get("crate.ok"), "", function()
+		local y = H - edge - v.bh
+		local ok = K.button(page, W - edge - bw, y, bw, v.bh, v, "gold", S.get("crate.ok"), "", function()
 			done(false)
 		end)
 		Pack.hop(ok.b)
 		if anyWaits then
-			local map = K.button(page, W - v.p - bw * 2 - v.g, y, bw, v.bh, v, "dark", S.get("plates.waypoint"), "", function()
+			local map = K.button(page, W - edge - bw * 2 - v.g, y, bw, v.bh, v, "dark", S.get("plates.waypoint"), "", function()
 				done(true)
 			end)
 			Pack.hop(map.b)
@@ -920,76 +971,124 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			return
 		end
 		local m = K.carModel(car.id, true)
-		local loaded, late = m == nil, 0
-		if m then
-			for _, d in ipairs(m:GetDescendants()) do
-				if d:IsA("Light") then
-					d:Destroy() -- (the stage has its own)
-				end
+		if not m then
+			safe(standIn)
+			return
+		end
+		for _, d in ipairs(m:GetDescendants()) do
+			if d:IsA("Light") then
+				d:Destroy() -- (the stage has its own)
 			end
-			task.spawn(function()
-				pcall(function()
-					ContentProvider:PreloadAsync({ m })
-				end)
-				loaded = true
-			end)
 		end
-		-- the car comes when it is loaded, and never before the container
-		while open and not broken and ((not loaded and late < LATE) or (parts and kitState ~= "ready" and late < LOAD)) do
-			late = late + task.wait()
-		end
-		if not open or broken then
-			if m then
+		safe(function()
+			model, carAt = m, nil
+			tall, long, broad = m:GetAttribute("Height") or 4, m:GetAttribute("Length") or 14, m:GetAttribute("Width") or 6
+			placeCar("away")
+			table.insert(undo, function()
 				m:Destroy()
-			end
+			end)
+		end)
+		pcall(function()
+			ContentProvider:PreloadAsync({ m })
+		end)
+		task.wait(0.1) -- (a few frames to draw it the first time)
+		if not open or broken then
 			return
 		end
 		safe(function()
-			if parts and kitState ~= "ready" then
-				dropBox()
-				jump() -- (black, then the last picture)
-			end
-			if m then
-				model = m
-				tall, long, broad = m:GetAttribute("Height") or 4, m:GetAttribute("Length") or 14, m:GetAttribute("Width") or 6
-				placeCar("away")
-				m.Parent = folder
-			end
-			ready = true
-			if ended then
-				draw(at.stop) -- (it came after the end)
-			end
-			if cover.Visible then
-				tween(cover, 0.5, { BackgroundTransparency = 1 })
-				task.delay(0.55, function()
-					cover.Visible = false
+			loaded, ready = true, true
+			if ghost then
+				-- it came late: it takes the place of its shape
+				local old = { ghost, halo }
+				ghost, halo = nil, nil
+				for _, o in ipairs(old) do
+					tween(o, 0.3, { ImageTransparency = 1 })
+				end
+				task.delay(0.35, function()
+					for _, o in ipairs(old) do
+						o:Destroy()
+					end
 				end)
+			end
+			if ended then
+				draw(at.stop)
 			end
 		end)
 	end)
 
-	if calm then
-		Audio.ui(note)
-		finish() -- the last picture, out of the dark
-	else
-		skip = K.button(page, W - v.p - v.bw * 1.4, v.p, v.bw * 1.4, v.bh, v, "dark", S.get("crate.skip"), "", jump)
-		landWords(-1)
-		safe(draw, 0)
+	local sounded = 0 -- the knocks of the waiting that have sounded
+	local function knockOn(dt)
+		if not GuiService.ReducedMotionEnabled then
+			stir = stir + dt
+			local n = math.floor(stir / BEAT) * 2
+			if stir % BEAT >= 0.1 + KNOCK then
+				n = n + 2
+			elseif stir % BEAT >= 0.1 then
+				n = n + 1
+			end
+			if n > sounded then
+				sounded = n
+				Audio.play("ThudSoft", 0.55, 1 + 0.08 * (n % 2))
+			end
+		end
 	end
 
-	local t, waited, size = 0, 0, glass.AbsoluteSize
+	skip = K.button(page, W - edge - v.bw * 1.4, edge, v.bw * 1.4, v.bh, v, "dark", S.get("crate.skip"), "", jump)
+	landWords(-1)
+	safe(draw, 0)
+
+	local t, clock, size = 0, 0, glass.AbsoluteSize
+	-- the short version: black, the closed container while the car loads, black, the last picture, and then the words
+	local last = false
+	local function short(dt)
+		if last then
+			veil(black - dt / 0.4)
+			if black <= 0 then
+				Audio.ui(note)
+				finish()
+			end
+		elseif ready then
+			veil(black + dt / 0.15)
+			if black >= 1 then
+				last = true
+				draw(at.stop)
+			end
+		elseif parts and kitState == "ready" and clock > 0.3 then
+			veil(black - dt / 0.4)
+			knockOn(dt)
+			draw(at.land)
+		end
+	end
 	local function play(dt)
 		if ended then
 			return
 		end
+		clock = clock + dt
 		-- (a slow frame makes the scene slower, it never jumps over a moment)
 		dt = math.min(dt, 0.1)
-		if t == 0 and kitState ~= "ready" then
-			return -- black: the container is still loading (it comes, or the car's loader ends the scene)
+		if clock >= LATE then
+			standIn()
 		end
-		if not ready and t + dt >= at.swing and waited < WAIT then
-			waited = waited + dt -- the car is still loading: the dark lasts a little longer
+		if parts and kitState ~= "ready" then
+			if clock < LOAD or not ready then
+				return -- black: the container is still loading
+			end
+			dropBox()
+		end
+		if still then
+			short(dt)
 			return
+		end
+		if black > 0 then
+			veil(0)
+		end
+		if t + dt >= at.dark - 0.06 and (not ready or (stir > 0 and stir % BEAT < 0.1 + KNOCK * 2)) then
+			knockOn(dt) -- the car is still loading: it knocks on
+			draw(t)
+			return
+		end
+		if stir > 0 then
+			stir = 0
 		end
 		t = t + dt
 		while cues[1] and cues[1].t <= t do
