@@ -18,8 +18,8 @@
 	parts in PlayerData (PartData.migrate).
 	The car's parts ride on its model as the "Parts" and "Setup" attributes (CarStats.encodeParts,
 	encodeSetup): Driving drives the tuned numbers, every screen shows the tuned class.
-	Remotes: CarCall (RemoteFunction: "state", "buy", "install", "uninstall", "sell", "setup",
-	"saveBuild", "useBuild"), CarProgress (RemoteEvent, to the client: XP, level-ups, CP, parts, drops).
+	Remotes: CarCall (RemoteFunction: "state", "stage", "buy", "install", "uninstall", "sell", "sellAll",
+	"setup", "saveBuild", "useBuild"), CarProgress (RemoteEvent, to the client: XP, level-ups, CP, parts, drops).
 	The player's brand discounts are the "BrandOff" attribute (JSON).
 ]]
 
@@ -496,6 +496,68 @@ handlers.sell = function(player, arg)
 		local back = math.floor(Config.partCash(def.list, k, def.engine ~= nil) * Config.CarParts.SellShare / 100 + 0.5) * 100
 		PlayerData.addCash(player, back)
 		return { part = partId, back = back }
+	end)
+end
+
+-- (24 Dec) the next stage of a group: arg = { car = id, group = category key, stage = the stage it goes to, pay = "cash" |
+-- "cp" }. `stage` must be the next one, so a second tap that comes late buys nothing. The parts that come off are taken
+-- in trade (their half price is already off the price), a spare that is used leaves My Parts
+handlers.stage = function(player, arg)
+	local profile = PlayerData.get(player)
+	if not profile or type(arg) ~= "table" then
+		return { ok = false, message = "Try again" }
+	end
+	local carId, pay = arg.car, arg.pay
+	if not ownedCar(profile, carId) then
+		return { ok = false, message = "You don't own that car" }
+	end
+	if type(arg.group) ~= "string" or (pay ~= "cp" and pay ~= "cash") then
+		return { ok = false, message = "Try again" }
+	end
+	local _, _, cps, allParts = tables(profile)
+	local bag = bagOf(profile)
+	local nxt = CarStats.stage(carId, arg.group, allParts[carId] or {}, bag)
+	if not nxt.parts or arg.stage ~= nxt.stage + 1 then
+		return { ok = false, message = if nxt.parts then "One moment..." else "Already at the top stage" }
+	end
+	if pay == "cp" and (not nxt.cp or (cps[carId] or 0) < nxt.cp) then
+		return { ok = false, message = "Not enough CP: level this car up" }
+	end
+	if pay == "cash" and profile.Cash < nxt.cash then
+		return { ok = false, message = "Not enough cash" }
+	end
+	local res = transact(player, profile, carId, function()
+		if pay == "cp" then
+			cps[carId] = (cps[carId] or 0) - (nxt.cp :: number)
+		elseif nxt.cash > 0 then
+			PlayerData.addCash(player, -nxt.cash)
+		end
+		for _, partId in nxt.add do
+			takeSpare(bag, partId)
+		end
+		allParts[carId] = nxt.parts :: any
+		return { group = arg.group, stage = nxt.stage + 1 }
+	end)
+	if res.ok then
+		ctx.note(player, "customs", 1)
+	end
+	return res
+end
+
+-- every spare part sold at once (the EXTRAS page's one button)
+handlers.sellAll = function(player)
+	local profile = PlayerData.get(player)
+	if not profile then
+		return { ok = false, message = "Try again" }
+	end
+	local back, n = CarStats.bagWorth(bagOf(profile))
+	if n == 0 then
+		return { ok = false, message = "No spare parts" }
+	end
+	return transact(player, profile, nil, function()
+		profile.PartBag = {}
+		PlayerData.addCash(player, back)
+		return { back = back, sold = n }
 	end)
 end
 

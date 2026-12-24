@@ -452,6 +452,134 @@ function CarStats.partPrice(id: string, partId: string): (number, number?)
 	return cash, if cp and cp > 0 then cp else nil
 end
 
+-- (owner, 2026-12-24, on the old screen: "super complicated and Shop and upgrades are like overlapping same systems")
+-- the UPGRADE screen: 7 groups, each upgraded a STAGE at a time. A stage is a kit: the best part up to its rarity for every
+-- slot of the group. What is a taste, not a step up (engine swaps, nitro, sound maps, wings, drift steering, final drive)
+-- is not in a kit: the screen's EXTRAS
+CarStats.Extras = { swap = true, nitrous = true, ecumap = true, wing = true, steering = true, final = true }
+local TIERS = { "Uncommon", "Rare", "Epic", "Legendary" }
+
+local function worth(def: PartData.Part): number
+	return PartData.Rarity[def.rarity].order * 1e9 + def.list
+end
+
+-- the group's kits for this car: { { slot = part id } }, one for each stage. `parts`: what is fitted (it says whether the
+-- car has a turbo or a supercharger; a kit keeps the kind that is there)
+function CarStats.kits(id: string, group: string, parts: Parts?): { Parts }
+	local slots: { string } = {}
+	for _, cat in PartData.Cats do
+		if cat.key == group then
+			slots = cat.slots
+		end
+	end
+	local have = parts or {}
+	local forced = CarStats.forcedOf(have)
+	local out: { Parts } = {}
+	local last: Parts = {}
+	for _, tier in TIERS do
+		local top = PartData.Rarity[tier].order
+		local kit: Parts = {}
+		local with = table.clone(have)
+		local more = false
+		for _, slot in slots do -- (the turbo stands first in its group: the parts that need one fit after it)
+			if CarStats.Extras[slot] then
+				continue
+			end
+			local best: PartData.Part? = nil
+			for _, def in PartData.BySlot[slot] or {} do
+				if PartData.Rarity[def.rarity].order > top or (best and worth(def) <= worth(best)) then
+					continue
+				end
+				if slot == "induction" and (string.sub(def.id, 1, 3) == "sc_") ~= (forced == "super") then
+					continue
+				end
+				if CarStats.fits(id, def.id, with) then
+					best = def
+				end
+			end
+			if best then
+				kit[slot] = best.id
+				with[slot] = best.id
+				more = more or last[slot] ~= best.id
+			end
+		end
+		if more then
+			table.insert(out, kit)
+			last = kit
+		end
+	end
+	return out
+end
+
+-- where the group stands: stage (0 = stock), max (0 = nothing in it fits this car), and the next stage:
+-- parts = the car's parts after it, add = the new part ids, off = the ones that come off, cash, cp (nil = cash only).
+-- `bag`: the spare parts; one that fits is used, the difference is paid. Parts that come off are taken in trade
+export type Stage = { stage: number, max: number, parts: Parts?, add: { string }, off: { string }, cash: number, cp: number? }
+function CarStats.stage(id: string, group: string, parts: Parts?, bag: { [string]: { number } }?): Stage
+	local now = parts or {}
+	local kits = CarStats.kits(id, group, now)
+	local function better(slot: string, partId: string): boolean
+		local was = now[slot] and PartData.Parts[now[slot]]
+		return not was or PartData.Rarity[was.rarity].order < PartData.Rarity[PartData.Parts[partId].rarity].order
+	end
+	local out: Stage = { stage = #kits, max = #kits, parts = nil, add = {}, off = {}, cash = 0, cp = nil }
+	for n, kit in kits do
+		local miss = false
+		for slot, partId in kit do
+			miss = miss or better(slot, partId)
+		end
+		if miss then
+			out.stage = n - 1
+			local after = table.clone(now)
+			local carK = Config.partK(Cars.get(id).Price)
+			local cash, back = 0, 0
+			local cp: number? = 0
+			for _, slot in SLOT_ORDER do
+				local partId = kit[slot]
+				if not partId or not better(slot, partId) then
+					continue
+				end
+				local def = PartData.Parts[partId]
+				local full, points = CarStats.partPrice(id, partId)
+				local spare = 0
+				for _, k in (bag or {})[partId] or {} do
+					spare = math.max(spare, k)
+				end
+				if spare > 0 then
+					cash += math.max(0, full - Config.partCash(def.list, spare))
+				else
+					cash += full
+					cp = if cp and points then cp + points else nil
+				end
+				if now[slot] then
+					table.insert(out.off, now[slot])
+					back += Config.partCash(PartData.Parts[now[slot]].list, carK) * Config.CarParts.SellShare
+				end
+				table.insert(out.add, partId)
+				after[slot] = partId
+			end
+			out.parts = after
+			out.cash = math.max(0, math.floor((cash - back) / 100 + 0.5) * 100)
+			out.cp = if cp and cp > 0 then cp else nil
+			break
+		end
+	end
+	return out
+end
+
+-- what the spare parts sell for in all
+function CarStats.bagWorth(bag: { [string]: { number } }): (number, number)
+	local cash, n = 0, 0
+	for partId, list in bag do
+		local def = PartData.Parts[partId]
+		for _, k in if def then list else {} do
+			cash += math.floor(Config.partCash(def.list, k, def.engine ~= nil) * Config.CarParts.SellShare / 100 + 0.5) * 100
+			n += 1
+		end
+	end
+	return cash, n
+end
+
 -- only the parts this car can take (a part saved before a rule changed does nothing)
 function CarStats.cleanParts(id: string, parts: Parts?): Parts?
 	if not parts or next(parts) == nil then
