@@ -655,6 +655,9 @@ BuyCar.OnServerInvoke = function(player: Player, carId: any, colour: any)
 	if Cars.isImport(carId) then
 		return { ok = false, message = "Import only: from crates" }
 	end
+	if require(script.Parent:WaitForChild("Crates")).isWaiting(profile, carId) then
+		return { ok = false, message = "This car already waits for you at the airport" }
+	end
 	-- (19 Nov, owner: the HUD's DEALER button opens the dealer from anywhere) bought anywhere now;
 	-- the server still checks the car, the level, the price and the cash
 	-- (2026-11-03) cars cost money only; class X also needs a player level (CarStats.requiredLevel)

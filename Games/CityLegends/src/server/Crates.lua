@@ -183,6 +183,11 @@ function Crates.sellShare(profile, id, normal)
 	return normal
 end
 
+-- a car already won and waiting at the airport (the dealer must not sell it a second time: server/Main BuyCar)
+function Crates.isWaiting(profile, id)
+	return table.find(data(profile).Pending, id) ~= nil
+end
+
 function Crates.sold(profile, id)
 	data(profile).From[id] = nil
 end
