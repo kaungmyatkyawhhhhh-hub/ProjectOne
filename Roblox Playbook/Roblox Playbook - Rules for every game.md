@@ -8,6 +8,8 @@ Back to [[00 Roblox Playbook]]. Short, must-follow version of the three Playbook
 
 **Videos the owner sent for every game** (in `Research notes`): before any 3D model `2026-12-22 Watch study - lihfolk Opus 5.6 3D modeling guide.md`; before any icon or thumbnail `2026-12-23 Watch study - nebula.blx Opus 5.6 thumbnails (home page test).md`; before a cutscene or big effect `2026-12-22 Watch study - How people use Opus 5.6 for Roblox (4 TikToks).md`. How to work: "How we work" in `GYM ARC/CLAUDE.md`.
 
+**Bought and free packs, for every game** (owner, 24 Dec 2026: "we can use any packs ... for any games"): before drawing or coding any screen, icon or effect read [[Packs for every game]] and use what is there, as it is.
+
 ## 1. What Roblox rewards (since 15 Jun 2026)
 - Home ranks games over **28 days** using only players who found them on Home: play-through rate, players leaving in the first **60 s** and **61-180 s**, days played and playtime per player (day 1, days 2-7, days 8-28; playtime counts up to 60 min/day), playing with friends, spending days.
 - So: the first 3 minutes on a cheap phone must be impossible to bounce off, and there must be reasons to come back on day 2, day 7 and day 20. Clickbait thumbnails now HURT (the clicks become bounces).

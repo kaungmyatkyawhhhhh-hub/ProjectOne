@@ -4,6 +4,8 @@ created: 2026-12-24
 ---
 # Packs the owner got (24 Dec): 4 bought first (about 40 dollars), then 18 more, some paid and some free
 
+**Which pack for what, in every game:** [[Packs for every game]] (owner, 24 Dec evening: use any of them in any game).
+
 **The 18 new ones:** [[New packs 24 Dec]]
 
 The four pack files are in `files/`, **on the owner's PC only**: this vault is public online, and the files are other makers' paid work. `.gitignore` keeps them out; never force them in. The pictures show how each pack is supposed to look.

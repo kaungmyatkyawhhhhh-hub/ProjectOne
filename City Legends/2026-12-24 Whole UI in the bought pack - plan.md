@@ -7,6 +7,8 @@ Owner, 24 Dec, after the tower defense game's menus: "i think city legends need 
 ![[Pack UI kit 24 Dec/What it must look like.jpg]]
 Top left: the pack's own picture. The rest: the tower defense game, in Studio. The owner's favourite, the chest window: `Pack UI kit 24 Dec/Owner picture - chest window.webp`. Every window of the pack: `GYM ARC/Art/Bought packs/Studspack windows.png`.
 
+**All other packs are allowed too** (owner, same evening): [[Packs for every game]]. Here: the layouts of CRATES GUI (Import Crates) and MERCHANT GUI (Night Market) in this skin, rank icons for police and jobs, keyboard keys for the PC hints. The rank icons and keys lie in `Roblox Playbook/Free packs/`.
+
 ## What to take (folder `Pack UI kit 24 Dec`)
 - **`Studs.luau`: the look and the 3D window, ready to use.** Picture numbers for 12 colours and the title bars, letters (LuckiestGuy, black outline, black copy under it, shade), plates, windows, the plane that tilts. Copy it in as a module.
 - **`Motion pieces from the tower defense Hud.luau`:** the motions, to copy from.
