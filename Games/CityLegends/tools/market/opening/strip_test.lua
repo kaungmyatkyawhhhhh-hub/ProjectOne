@@ -269,6 +269,7 @@ return function(R, T)
 	Low.on = false T0.car, T0.carFails = 0, false
 	-- it comes after its shape: 7.5 s
 	T0.car = 7.5 win = T.start("Epic", true) R.run(7.3) check(shown() == "ghost" and wordsUp(), "car 7.5 s: no shape at 7.3 s: " .. tostring(shown())) R.run(1) check(shown() == "car" and glass():FindFirstChild("Ghost") == nil and glass():FindFirstChild("GhostLight") == nil, "car 7.5 s: the shape stays") close(win) same("car 7.5 s") T0.car = 0
+	local function plainFloor() local g = stage():FindFirstChild("Ground") return g.MaterialVariant ~= "CrateWetConcrete" and g.Color.R < 0.1 end
 	-- the floor's pictures load with the container's; until they are there the ground is plain and dark, and it never changes in the light
 	T0.asked = {} T0.wet, T0.kit = 1.6, 1.6
 	T.fresh().preload() R.run(0.05)
@@ -276,9 +277,9 @@ return function(R, T)
 	T0.wet = 0 R.run(2) win = T.start("Common") R.run(0.1) check(stage():FindFirstChild("Ground").MaterialVariant == "CrateWetConcrete", "the floor is loaded and not wet") close(win)
 	T0.wet, T0.kit = 1, 0
 	T.fresh() kitIn = true win = T.start("Legendary") R.run(at.dark - 0.1)
-	check(stage():FindFirstChild("Ground").Material.Name == "SmoothPlastic", "the floor before its pictures: " .. stage():FindFirstChild("Ground").Material.Name)
+	check(plainFloor(), "the floor before its pictures: " .. stage():FindFirstChild("Ground").Material.Name)
 	R.run(3) check(stage():FindFirstChild("Ground").MaterialVariant == "CrateWetConcrete", "the floor never gets its pictures") close(win)
-	T0.wet = 8 T.fresh() win = T.start("Common") R.run(6) check(stage():FindFirstChild("Ground").Material.Name == "SmoothPlastic", "a floor too early") R.run(3) check(stage():FindFirstChild("Ground").MaterialVariant == "CrateWetConcrete", "a late floor stays plain") close(win) T0.wet = 0
+	T0.wet = 8 T.fresh() win = T.start("Common") R.run(6) check(plainFloor(), "a floor too early") R.run(3) check(stage():FindFirstChild("Ground").MaterialVariant == "CrateWetConcrete", "a late floor stays plain") close(win) T0.wet = 0
 	-- every piece is turned back (Roblox's import turns each mesh half round)
 	T.fresh().preload() R.run(0.1) win = T.start("Rare") R.run(0.2)
 	for _, p in ipairs(stage():GetChildren()) do if p.ClassName == "MeshPart" then check(p.CFrame.LookVector.Z > 0.99, p.Name .. " stands as the import turned it") end end close(win)

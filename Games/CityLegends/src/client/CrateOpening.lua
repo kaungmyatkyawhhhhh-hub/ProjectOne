@@ -644,7 +644,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 		local lands = 1 - part(t, at.dark - 0.05, at.dark + 0.12)
 		if ground and ground.MaterialVariant == CrateArt.floor then
-			ground.Color = WET:Lerp(DRY, lands * 0.8)
+			ground.Color = WET:Lerp(DRY, lands * 0.5)
 		end
 		shine("Key", dim * mix(1, LAND.Key, lands))
 		shine("Fill", dim * mix(1, LAND.Fill, lands))

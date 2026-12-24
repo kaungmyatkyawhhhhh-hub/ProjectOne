@@ -293,14 +293,14 @@ local function button(look: string, str: string, size: number, props: { [string]
 	Pack.fit(big, big.TextSize)
 	local low = text("", size, size * 0.25, { Name = "Small", ZIndex = big.ZIndex, Parent = b })
 	Pack.fit(low, low.TextSize)
-	low.Position, low.Size = UDim2.new(0, 6, 0.48, 0), UDim2.new(1, -12, 0.38, 0)
+	low.Position, low.Size = UDim2.new(0, 4, 0.48, 0), UDim2.new(1, -8, 0.38, 0)
 	local function set(as: string, line: string, small: string?)
 		Pack.paint(b, if as == "off" then "dark" else as, nil, ACCENT)
 		local ink = if as == "off" then DIM else WHITE
 		big.TextColor3, low.TextColor3 = ink, ink
 		big.Text, low.Text = line, small or ""
-		big.Position = UDim2.new(0, 6, if small then 0.1 else 0.07, 0)
-		big.Size = UDim2.new(1, -12, if small then 0.38 else 0.8, 0)
+		big.Position = UDim2.new(0, 4, if small then 0.1 else 0.07, 0)
+		big.Size = UDim2.new(1, -8, if small then 0.38 else 0.8, 0)
 	end
 	set(look, str, nil)
 	b.Activated:Connect(function()
@@ -541,6 +541,16 @@ local function build(root: Frame)
 		b.Activated:Connect(function()
 			Audio.click()
 			press()
+			-- (half out of sight: it comes in)
+			local at, view, now = b.Position.X.Offset * L.k, paint.Size.X.Offset * L.k, paint.CanvasPosition.X
+			local to = math.clamp(now, at + (sw + edge) * L.k - view, at - edge * L.k)
+			if not all and to ~= now then
+				if GuiService.ReducedMotionEnabled then
+					paint.CanvasPosition = Vector2.new(to, 0)
+				else
+					kit.tween(paint, 0.2, { CanvasPosition = Vector2.new(to, 0) })
+				end
+			end
 		end)
 		swatches[i] = { b = b, mark = mark }
 	end
