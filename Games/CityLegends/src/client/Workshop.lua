@@ -357,17 +357,17 @@ local function buildRoom(): Folder
 		part(f, Vector3.new(RW * 2, 0.02, 0.12), c * CFrame.new(0, 0.01, k * 18), Color3.fromRGB(70, 72, 78))
 		part(f, Vector3.new(0.12, 0.02, RD * 2), c * CFrame.new(k * 22, 0.01, 0), Color3.fromRGB(70, 72, 78))
 	end
-	-- walls: concrete, a dark band low down and a red line, two roller doors, the ceiling
+	-- walls: concrete, a painted band low down and a red line, two roller doors, the ceiling
 	for _, w in { { 0, -RD, 0 }, { 0, RD, math.pi }, { -RW, 0, math.pi / 2 }, { RW, 0, -math.pi / 2 } } do
 		local wc = c * CFrame.new(w[1], 0, w[2]) * CFrame.Angles(0, w[3], 0)
 		local len = if w[1] == 0 then RW * 2 else RD * 2
 		part(f, Vector3.new(len, RH, 1), wc * CFrame.new(0, RH / 2, -0.5), wall, Enum.Material.Concrete, { CastShadow = true })
-		part(f, Vector3.new(len, 6, 0.2), wc * CFrame.new(0, 3, 0.1), Color3.fromRGB(62, 65, 74), Enum.Material.SmoothPlastic)
+		part(f, Vector3.new(len, 6, 0.2), wc * CFrame.new(0, 3, 0.1), Color3.fromRGB(132, 137, 150), Enum.Material.SmoothPlastic)
 		part(f, Vector3.new(len, 0.3, 0.24), wc * CFrame.new(0, 6.1, 0.12), Color3.fromRGB(196, 44, 48), Enum.Material.SmoothPlastic)
 		for _, sx in { -22, 22 } do -- (two lamps wash each wall)
 			local wash = Instance.new("PointLight")
 			wash.Color = Color3.fromRGB(255, 236, 210)
-			wash.Brightness = 1.1
+			wash.Brightness = 1.7
 			wash.Range = 30
 			wash.Parent = part(f, Vector3.one, wc * CFrame.new(sx, 17, 9), BLACK, nil, { Transparency = 1 })
 		end
