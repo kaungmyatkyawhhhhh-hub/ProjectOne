@@ -7,13 +7,17 @@ of the memory of the old meshes, where no triangle shared a corner.
 """
 import json, os, struct, sys
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'yangon', 'city'))
 from glb import code
 
+SNAP = 0.03
 MAX_TRIS = 17000
-FILE_BYTES = 4_000_000
+FILE_BYTES = 4_600_000
 FILE_MESHES = 100
 
 
@@ -29,7 +33,17 @@ def weld(T, C=None, U=None):
     box = np.stack([np.where(ax == 0, P[:, 2], P[:, 0]), np.where(ax == 1, P[:, 2], P[:, 1])], 1)   # 1 UV = 1 stud
     uv = box if U is None else U[ok].reshape(-1, 2)
     col = np.full((len(P), 3), 255.0) if C is None else np.asarray(C)[ok].reshape(-1, 3)
-    key = np.concatenate([np.round(P * 500), np.round(NN * 4), np.round(uv * 2000), np.round(col)], 1).astype(np.int64)
+    # corners within SNAP of each other become one place (the old slabs' corners miss each other by about 0.01)
+    Q, inv = np.unique(np.round(P * 1000).astype(np.int64), axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    pr = cKDTree(Q / 1000.0).query_pairs(SNAP, output_type='ndarray')
+    lab = connected_components(coo_matrix((np.ones(len(pr)), (pr[:, 0], pr[:, 1])), shape=(len(Q), len(Q))), directed=False)[1]
+    place = lab[inv]
+    cnt = np.bincount(place)
+    M = np.stack([np.bincount(place, P[:, k]) / cnt for k in range(3)], 1)[place]
+    far = np.abs(M - P).max(1) > 2 * SNAP   # a long chain of close corners: those stay where they are
+    M[far] = P[far]
+    key = np.concatenate([np.round(M * 1000), np.round(NN * 4), np.round(uv * (2 if U is None else 40)), np.round(col)], 1).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.reshape(-1)
     s = np.zeros((len(first), 3))
@@ -37,7 +51,10 @@ def weld(T, C=None, U=None):
     s /= np.maximum(np.linalg.norm(s, axis=1), 1e-9)[:, None]
     I = inv.reshape(-1, 3)
     good = (I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])
-    return P[first], s, uv[first], np.clip(np.round(col[first]), 0, 255).astype(np.uint8), I[good]
+    I = I[good]
+    used, I2 = np.unique(I, return_inverse=True)
+    first, s = first[used], s[used]
+    return M[first], s, uv[first], np.clip(np.round(col[first]), 0, 255).astype(np.uint8), I2.reshape(-1, 3)
 
 
 def write_glb(path, meshes):
