@@ -408,7 +408,7 @@ local function titleBand(parent, str, x, v, words)
 	local th, out = v.th, v.k * 1.4
 	local w = x + th * (0.5 + words + 0.55)
 	Pack.piece("slant_band", th / 16, { Name = "Title", Position = UDim2.fromOffset(-out, -out), Size = UDim2.fromOffset(w + out, th + out), Parent = parent })
-	return text(parent, str, th * 0.56, x + th * 0.42, -out * 0.5 + th * 0.1, th * words, th * 0.8, { FontFace = HEAVY, TextColor3 = DARK_TEXT, ZIndex = 3 }), w
+	return text(parent, str, th * 0.56, x + th * 0.42, -out * 0.5 + th * 0.1, th * words, th * 0.8, { FontFace = HEAVY, TextColor3 = DARK_TEXT, ZIndex = 3 }), w - x
 end
 
 local openWindow = nil

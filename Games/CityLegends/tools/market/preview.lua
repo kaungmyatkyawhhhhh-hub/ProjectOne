@@ -92,7 +92,7 @@ end
 -- instances
 ---------------------------------------------------------------------
 local PROPS = {}
-for k in ("Name Parent Active AnchorPoint AutoButtonColor AutomaticSize BackgroundColor3 BackgroundTransparency BorderSizePixel ClipsDescendants Position Size Rotation Visible ZIndex LayoutOrder Text TextColor3 TextSize TextScaled TextWrapped RichText FontFace TextXAlignment TextYAlignment TextTransparency TextTruncate Image ImageColor3 ImageTransparency ImageRectOffset ImageRectSize ScaleType Ambient LightColor LightDirection CurrentCamera CFrame FieldOfView CornerRadius Color Thickness ApplyStrokeMode Transparency Scale MaxTextSize MinTextSize FillDirection VerticalAlignment HorizontalAlignment Padding SortOrder DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea"):gmatch("%S+") do PROPS[k] = true end
+for k in ("Name Parent Active AnchorPoint AutoButtonColor AutomaticSize BackgroundColor3 BackgroundTransparency BorderSizePixel ClipsDescendants Position Size Rotation Visible ZIndex LayoutOrder Text TextColor3 TextSize TextScaled TextWrapped RichText FontFace TextXAlignment TextYAlignment TextTransparency TextTruncate Image ImageColor3 ImageTransparency ImageRectOffset ImageRectSize ScaleType Ambient LightColor LightDirection CurrentCamera CFrame FieldOfView CornerRadius Color Thickness ApplyStrokeMode Transparency Scale MaxTextSize MinTextSize FillDirection VerticalAlignment HorizontalAlignment Padding SortOrder DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea LineJoinMode"):gmatch("%S+") do PROPS[k] = true end
 local M = {}
 local mt = {}
 mt.__index = function(o, k)
@@ -219,8 +219,18 @@ end
 local PlayerData = { storeName = "X", get = function() return profile end, save = function() return true end, snapshot = function() return {} end }
 function PlayerData.addCash(_, n) profile.Cash = math.max(0, math.floor(profile.Cash + n)) end
 local soundless = setmetatable({}, { __index = function() return function() end end })
+-- (PackKit in short: flat pieces. Pictures of the real look: python tools/ui_pack/preview.py out market)
+local Pack = {}
+function Pack.paint(b, name) b.BackgroundColor3 = Color3.fromHex(name == "gold" and "#ffc12e" or "#1c202c") end
+function Pack.piece(name, _, props, class)
+	local i = UI.kit.new(class or "Frame", props)
+	i.BackgroundTransparency = (name == "edge" or name == "rays") and 1 or 0
+	Pack.paint(i, name)
+	return i
+end
+function Pack.bar(props) local f = UI.kit.new("Frame", props) return f, UI.kit.new("Frame", { Parent = f }) end
 local mods = {
-	UI = UI, Audio = soundless, LowEnd = { on = false }, PlayerData = PlayerData,
+	PackKit = Pack, UI = UI, Audio = soundless, LowEnd = { on = false }, PlayerData = PlayerData,
 	CarSkin = { apply = function() end }, CarBuilder = { build = function() return nil end },
 	Driving = { getModel = function() return nil end }, Minimap = { setWaypoint = function() print("   waypoint set") end, getWaypoint = function() return nil end },
 	PartArt = setmetatable({}, { __index = function() return "part" end }),
@@ -354,7 +364,7 @@ local function press(what)
 	local function look(o)
 		for _, c in ipairs(o.p._kids) do
 			if c.p.Visible ~= false then
-				if c.p.ClassName == "TextButton" then
+				if c.p.ClassName == "TextButton" or c.p.ClassName == "ImageButton" then
 					for _, l in ipairs(c.p._kids) do if l.p.Text and l.p.Text == what then hit = c end end
 				end
 				look(c)

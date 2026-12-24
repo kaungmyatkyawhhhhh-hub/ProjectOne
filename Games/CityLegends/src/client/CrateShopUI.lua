@@ -221,7 +221,7 @@ local function crateCard(body, crate, x, w, h)
 	K.crate(f, crate, v.p, picY, w - 2 * v.p, ty - picY - 2)
 
 	local bg = v.g * 0.55
-	local oddsW = math.max(v.bh, 44)
+	local oddsW = math.max(v.bh * 1.3, 44)
 	local rest = w - 2 * v.p - oddsW - 2 * bg
 	local w1 = rest * 1.35 / 2.45
 	if crate == SKY then
@@ -242,7 +242,7 @@ local function crateCard(body, crate, x, w, h)
 			open(crate, 5)
 		end)
 	end
-	K.button(f, w - v.p - oddsW, by, oddsW, v.bh, v, "plain", "%", S.get("odds.title"), function()
+	K.button(f, w - v.p - oddsW, by, oddsW, v.bh, v, "plain", "%", S.get("odds.button"), function()
 		win.back = function()
 			build()
 			return true

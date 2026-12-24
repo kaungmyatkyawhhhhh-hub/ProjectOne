@@ -1214,6 +1214,7 @@ local T: { [string]: { any } } = {
 	["crate.skyAsk"] = { "Buy 1 Skyfreight Crate for %d Robux?", "Skyfreight Crate 1 ခုကို %d Robux ဖြင့် ဝယ်မလား?", true },
 	["crate.skyAsk2"] = { "You get one car by chance. All chances are on the card", "ကားတစ်စီးကို ကံအတိုင်း ရမည်။ အခွင့်အလမ်းအားလုံး ကတ်ပေါ်မှာ ရှိသည်", true },
 	["crate.sellBack"] = { "Crate car: Rider Auto pays %s", "Crate က ကား: Rider Auto က %s ပေးမည်", true },
+	["odds.button"] = { "ODDS", "ရနိုင်ခြေ" },
 	["odds.title"] = { "ODDS", "အခွင့်အလမ်း", true },
 	["odds.back"] = { "BACK", "နောက်သို့", true },
 	["odds.cars"] = { "%d cars", "ကား %d စီး", true },
