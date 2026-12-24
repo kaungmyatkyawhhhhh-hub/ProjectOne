@@ -1,0 +1,86 @@
+"""preview.py: pictures of our screens without Studio: the real client modules run under plain Lua 5.4 (luau.py turns them
+into it, roblox.lua stands in for Roblox), view.js lays the result out like Roblox and headless Chrome photographs it.
+Usage: python tools/ui_pack/preview.py outfolder [screen name part] [phone|small|pc] [en|my]
+It is a drawing of what the code builds, not the game: fonts, strokes and slices are Roblox's own only in Studio."""
+import glob
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import luau
+
+SRC = os.path.join(HERE, "..", "..", "src")
+ART = os.path.join(HERE, "..", "..", "imports", "ui_pack")
+VAULT = os.path.join(HERE, "..", "..", "..", "..", "City Legends")
+CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
+out = os.path.abspath(sys.argv[1])
+only = sys.argv[2] if len(sys.argv) > 2 else ""
+sizes = {"phone": (812, 375, 58, 1), "small": (667, 375, 58, 1), "pc": (1600, 900, 58, 0), "hd": (1280, 720, 58, 0)}
+if len(sys.argv) > 3 and sys.argv[3]:
+    sizes = {k: v for k, v in sizes.items() if k in sys.argv[3].split(",")}
+langs = sys.argv[4].split(",") if len(sys.argv) > 4 else ["en", "my"]
+os.makedirs(out, exist_ok=True)
+for f in glob.glob(out + "/*.json") + glob.glob(out + "/*.html"):
+    os.remove(f)
+
+mods = tempfile.mkdtemp()
+for d in ("shared", "client", "client/Driving"):
+    for f in glob.glob(os.path.join(SRC, d, "*.lua")):
+        n = os.path.basename(f)[:-4]
+        if os.path.getsize(f) > 260000 or "." in n:
+            continue
+        try:
+            open(os.path.join(mods, n + ".lua"), "w", encoding="utf-8").write(luau.convert(open(f, encoding="utf-8").read(), n)[0])
+        except luau.Err as e:
+            print("SYNTAX", e)
+            sys.exit(1)
+
+jobs = []
+for tag, (w, h, inset, phone) in sizes.items():
+    for lang in langs:
+        env = dict(os.environ, W=str(w), H=str(h), INSET=str(inset), PHONE=str(phone), TAG=tag, GAMELANG=lang)
+        jobs.append(subprocess.Popen(["lua", os.path.join(HERE, "preview.lua"), mods, out, only], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+bad = 0
+for p in jobs:
+    t = p.communicate()[0].decode("utf-8", "replace")
+    print(t[-2500:])
+    bad |= p.returncode
+fonts = next(iter(glob.glob(os.path.expanduser("~/AppData/Local/Roblox/Versions/*/content/fonts"))), "").replace("\\", "/")
+face = "".join("@font-face{font-family:B;font-weight:%d;src:url('file:///%s/BuilderSans-%s.otf')}" % (w, fonts, n) for w, n in ((500, "Medium"), (700, "Bold"), (800, "ExtraBold")))
+face += "@font-face{font-family:X;src:url('file:///%s/BuilderExtended-Bold.otf')}@font-face{font-family:My;src:url('file:///%s/NotoSansMyanmarUI-Regular.ttf')}" % (fonts, fonts)
+url = lambda p: "file:///" + os.path.abspath(p).replace("\\", "/")
+pics = {os.path.basename(p)[:-4]: url(p) for p in glob.glob(ART + "/*.png")}
+logo = VAULT + "/Pack tricks GUI 24 Dec/Logo/"
+pics["rbxassetid://99124446834448"] = url(logo + "Myanmar City logo - words only.png")
+pics["rbxassetid://101645256596285"] = url(logo + "Myanmar City logo.png")
+back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
+
+
+def shoot(f):
+    name = os.path.basename(f)[:-5]
+    w, h, inset, phone = sizes[name.split("_")[0]]
+    html = out + "/" + name + ".html"
+    open(html, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>%s body{margin:0;width:%dpx;height:%dpx;overflow:hidden;background:#567 url('%s') center/cover}</style><body><script>SW=%d;SH=%d;INSET=%d;PHONE=%d;PICS=%s;TREE=%s</script><script src='%s'></script>" % (face, w, h, back, w, h, inset, phone, json.dumps(pics), open(f, encoding="utf-8").read(), url(HERE + "/view.js")))
+    args = [CHROME, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + ("2" if phone else "1"), "--virtual-time-budget=4000"]
+    dom = subprocess.run(args + ["--dump-dom", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+    subprocess.run(args + ["--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=90)
+    a = dom.find('id="checks"')
+    from PIL import Image
+    p = out + "/" + name + ".png"
+    im = Image.open(p).convert("RGB")
+    s = 2 if phone else 1
+    im.crop((0, 0, w * s, h * s)).save(p)
+    return name, dom[dom.find(">", a) + 1:dom.find("</pre>", a)].strip() if a > 0 else "PAGE FAILED"
+
+
+with ThreadPoolExecutor(6) as pool:
+    for name, c in pool.map(shoot, sorted(glob.glob(out + "/*.json"))):
+        print("==", name)
+        if c:
+            print("  " + c.replace("\n", "\n  "))
+sys.exit(1 if bad else 0)

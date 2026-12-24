@@ -1,0 +1,80 @@
+-- scenes.lua: the moments preview.lua draws
+return function(R, page, PHONE)
+	local me = R.player
+	me:SetAttribute("StoreUnseen", 2)
+	local answers = {
+		goals = { done = 12, total = 33, next = { text = "Get a medal at a speed trap", have = 0, need = 1, cash = 1200 }, path = {}, tasks = {}, streak = { day = 3, readyIn = 0, rewards = { 4000, 8000, 12000, 16000, 20000, 25000, "car" } } },
+		rewards = { ready = 2, gifts = { nextPlayIn = 200 }, daily = { day = 3, rewards = { "$1,000", "$2,000", "$3,000", "$4,000", "$5,000", "$6,000", "FREE CAR" }, readyIn = 0 } },
+	}
+	R.remote("GoalsCall", function() return answers.goals end)
+	R.remote("RewardsCall", function() return answers.rewards end)
+	R.remote("RewardCall", function() return answers.rewards end)
+	R.remote("JobCall", function() return { job = "taxi", rank = 2, title = "Driver", into = 40, span = 100, onDuty = true, payIn = 95, paycheck = 2400, jobs = {} } end)
+	R.remote("OfferCall", function() return {} end)
+	R.remote("GuideCall", function() return {} end)
+	for _, n in ipairs({ "GoalsPush", "RewardsPush", "RewardPush", "JobPush", "OfferPush", "GuidePush" }) do R.remote(n) end
+	local UI = require("UI")
+	-- (the map is drawn by Minimap.lua from the real city: here a plain disc at its place)
+	local Pack = require("PackKit")
+	local mm = Instance.new("ScreenGui")
+	mm.Name, mm.IgnoreGuiInset, mm.DisplayOrder = "Minimap", true, 9
+	mm.Parent = R.gui
+	UI.init()
+	local map = Pack.mapPlace and Pack.mapPlace() or { size = 96, right = 14, top = 14 }
+	mm:SetAttribute("Bottom", map.top + map.size)
+	local disc = Pack.new("Frame", { Name = "Disc", BackgroundColor3 = Color3.fromRGB(16, 20, 28), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -map.right, 0, map.top), Size = UDim2.fromOffset(map.size, map.size), Parent = mm })
+	Pack.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = disc })
+	Pack.piece("rim", nil, { Size = UDim2.fromScale(1, 1), Parent = disc })
+	UI.showHud(true)
+	UI.setCash(50011100, true)
+	UI.setProgress(61, 610, 1000)
+	UI.setStreak(3, "$12,000", 0)
+	UI.setOnFoot(false)
+	UI.setSpeedoCar(7.6, false)
+	UI.setIndicators({ ignition = true, engine = true, manual = false, park = false, tc = true, lights = true })
+	UI.setCameraLabel("Chase")
+	local ok, Goals = pcall(require, "GoalsClient")
+	if ok then Goals.init() else print("goals: " .. tostring(Goals)) end
+	local ok2, Rew = pcall(require, "RewardsClient")
+	if ok2 then Rew.init() else print("rewards: " .. tostring(Rew)) end
+	local ok3, Jobs = pcall(require, "JobsClient")
+	if ok3 then Jobs.init() else print("jobs: " .. tostring(Jobs)) end
+	UI.setFuel(0.7, false)
+	UI.setCarHud({ letter = "R", pi = 874, level = 7, xp = 30, need = 100 })
+	UI.setAction("GET OUT", "F")
+	local function speed(mph, gear, rpm, t) for _ = 1, math.floor(t / 0.1) do UI.setSpeed(mph, mph / 200, gear, rpm, false, false) R.run(0.1) end end
+	-- parked
+	R.driving = true
+	speed(0, "N", 0.1, 2)
+	page("parked")
+	-- the engine is off
+	UI.startPrompt(true)
+	speed(0, "N", 0, 1)
+	page("start")
+	UI.startPrompt(false)
+	speed(0, "N", 0.1, 1)
+	-- driving
+	speed(72, "4", 0.52 * 9 / 7.6, 2)
+	page("driving")
+	if UI.showNitroButton then UI.showNitroButton(true) end
+	if UI.showShiftPaddles then UI.showShiftPaddles(true) end
+	UI.setFuel(0.12, false)
+	UI.setCruise(60, false)
+	UI.setCheckEngine(1)
+	UI.setBlink(true, true)
+	UI.setCombo(4)
+	for _ = 1, 10 do UI.setSpeed(148, 0.7, "6", 1.02, false, true) R.run(0.1) end
+	page("busy")
+	UI.setFuel(0.7, false)
+	UI.setCruise(nil)
+	UI.setCheckEngine(0)
+	UI.setBlink(false, false)
+	UI.showShiftPaddles(false)
+	-- on foot
+	R.driving = false
+	UI.setOnFoot(true)
+	UI.setAction("GET IN", "F")
+	R.run(5)
+	page("foot")
+	if R.menuScenes then R.menuScenes(UI) end
+end

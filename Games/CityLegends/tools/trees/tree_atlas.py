@@ -28,11 +28,17 @@ WARM, BROAD = (1.17, 1.0, 0.72), (1.18, 1.0, 0.70)
 GRADE = {"rainA": WARM, "rainB": WARM, "rainC": tuple(0.92 * k for k in WARM), "broad": BROAD, "flameA": (1.10, 1.0, 0.76),
          "flameB": (1.13, 1.0, 0.74), "tip": WARM, "broadB": BROAD}
 
+LEAF = (0.84, 1.0, 1.05), (0.88, 1.0, 1.04)      # rain / flame leaves, broad leaves
+
 
 def load(name):
     im = np.asarray(Image.open(os.path.join(SRC, "spray_%s.png" % name)).convert("RGBA"), np.float32) / 255
     rgb, a = im[..., :3].copy(), im[..., 3].copy()
-    return np.clip(rgb * np.array(GRADE[name], np.float32), 0, 1), a
+    rgb = np.clip(rgb * np.array(GRADE[name], np.float32), 0, 1)
+    # leaf pixels only (not the red flowers): with the warm grade alone the picture was yellow (hue 63), which the blue noon sky
+    # hides, but a white street lamp at night does not (round 3)
+    leaf = np.clip((1.6 - rgb[..., 0] / np.maximum(rgb[..., 1], 1e-3)) / 0.4, 0, 1)[..., None]
+    return rgb * (1 + leaf * (np.array(LEAF[0 if name[:5] != "broad" else 1], np.float32) - 1)), a
 
 
 def resize_premul(rgb, a, w, h):

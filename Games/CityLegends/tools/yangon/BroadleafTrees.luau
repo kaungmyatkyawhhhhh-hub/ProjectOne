@@ -9,7 +9,9 @@
 	                 place, attribute W = how often)
 	  B.placed()     the hand-placed RainTree / FlameTree models + GreenEdgeKit.BANKTREE
 	  B.far()        Workspace.Yangon1to1.Green.Far: every OKF_ot1far gets the far mesh of the same shape
-	  B.undo()       all three back to the 27 Nov tree (its assets are still uploaded)
+	  B.undo()       all three back to the 27 Nov tree: the old templates and placed trees come out of
+	                 ServerStorage.TreeSwapUndo, the far layer is turned back (its mesh is still uploaded)
+	  B.done()       deletes ServerStorage.TreeSwapUndo when everything is checked (the place is near its size limit)
 	  B.count()      what is where
 	Scale: record scale 1 = a crown of 18.3 m (green_1to1.py). Origin of every mesh = the trunk's foot.
 ]]
@@ -23,10 +25,10 @@ B.ROUGH = "rbxassetid://129339459957618" -- plain white roughness (no sky sheen 
 -- f = how much the mesh is scaled for record scale 1; w = how often; tint = the shape's own leaf colour
 B.SHAPES = {
 	{ name = "RainA", w = 10, f = 0.89, tint = Color3.fromRGB(255, 255, 255) },
-	{ name = "RainB", w = 9, f = 0.95, tint = Color3.fromRGB(255, 248, 232) },
+	{ name = "RainB", w = 9, f = 0.95, tint = Color3.fromRGB(252, 253, 238) },
 	{ name = "Shade", w = 7, f = 1.05, tint = Color3.fromRGB(240, 250, 240) },
 	{ name = "FlameA", w = 1, f = 0.95, tint = Color3.fromRGB(255, 255, 255) },
-	{ name = "FlameB", w = 1, f = 1.0, tint = Color3.fromRGB(255, 250, 240) },
+	{ name = "FlameB", w = 1, f = 1.0, tint = Color3.fromRGB(253, 253, 244) },
 }
 -- the 27 Nov tree (RainTree.luau)
 B.OLD = {
@@ -85,6 +87,16 @@ local function farPart(sh)
 	return q
 end
 
+local function keep(name)
+	local u = SS:FindFirstChild("TreeSwapUndo") or Instance.new("Folder")
+	u.Name = "TreeSwapUndo"
+	u.Parent = SS
+	local f = u:FindFirstChild(name) or Instance.new("Folder")
+	f.Name = name
+	f.Parent = u
+	return f
+end
+
 -- YangonKitData's own pick, on a list built like KD.index builds it
 local KD
 local function pick(x, z, flame)
@@ -131,10 +143,15 @@ function B.stage()
 end
 
 function B.templates()
-	local T = RS.YgnKit.Templates
+	local T, old = RS.YgnKit.Templates, keep("Templates")
+	local first = #old:GetChildren() == 0
 	for _, q in T:GetChildren() do
 		if string.match(q.Name, "^OK[AF]_ot1") then
-			q:Destroy()
+			if first then
+				q.Parent = old
+			else
+				q:Destroy()
+			end
 		end
 	end
 	for i, sh in B.SHAPES do
@@ -188,7 +205,10 @@ function B.placed()
 			for _, t in o:GetTags() do
 				q:AddTag(t)
 			end
-			o:Destroy()
+			local e = Instance.new("ObjectValue")
+			e.Name, e.Value = "Of", m
+			e.Parent = o
+			o.Parent = keep("Placed")
 			q.Parent = m
 			q.CollisionFidelity = Enum.CollisionFidelity.Box
 			m.WorldPivot = cf
@@ -221,6 +241,9 @@ function B.far()
 	local n, k = 0, 0
 	for _, q in workspace.Yangon1to1.Green.Far:GetDescendants() do
 		if q.Name == "OKF_ot1far" and q:IsA("MeshPart") and not isNew[q.MeshId] then
+			if n == 0 then
+				keep("Far"):SetAttribute("DoubleSided", q.DoubleSided)
+			end
 			local s = q.Size.Y / (B.OLD.farS.Y * B.OLD.F)
 			local cf = q.CFrame * CFrame.new(-B.OLD.farC * B.OLD.F * s)
 			local e = kit[pick(cf.X, cf.Z).name]
@@ -264,39 +287,25 @@ end
 
 function B.undo()
 	local O, F = B.OLD, B.OLD.F
-	local T = RS.YgnKit.Templates
-	for _, q in T:GetChildren() do
-		if string.match(q.Name, "^OK[AF]_ot1") then
-			q:Destroy()
+	local T, kept = RS.YgnKit.Templates, keep("Templates"):GetChildren()
+	if #kept > 0 then
+		for _, q in T:GetChildren() do
+			if string.match(q.Name, "^OK[AF]_ot1") then
+				q:Destroy()
+			end
+		end
+		for _, q in kept do
+			q.Parent = T
 		end
 	end
-	local function old(tex)
-		local q = oldMesh("RainTree"):Clone()
-		quiet(q)
-		q.Material, q.CastShadow, q.DoubleSided = Enum.Material.Plastic, true, true
-		local sa = Instance.new("SurfaceAppearance")
-		sa.ColorMap, sa.RoughnessMap, sa.AlphaMode = tex, B.ROUGH, Enum.AlphaMode.Transparency
-		sa.Parent = q
-		return q
-	end
-	local q = old(O.atlas)
-	q.Name, q.Size = "OKA_ot1", O.nearS * F
-	q:SetAttribute("S", O.nearS * F)
-	q:SetAttribute("C", O.nearC * F)
-	q.Parent = T
-	for _, m in placedList() do
-		local t = m.Tree
-		local name = t:GetAttribute("Shape")
-		if name then
-			for _, sh in B.SHAPES do
-				if sh.name == name then
-					local s = t.Size.Y / box(sh).Y
-					local p = old(if m.Name == "FlameTree" then O.flame else O.atlas)
-					p.Name, p.Size, p.CFrame = "Tree", O.nearS * F * s, m.WorldPivot * CFrame.new(O.nearC * F * s)
-					t:Destroy()
-					p.Parent = m
-				end
+	for _, o in keep("Placed"):GetChildren() do
+		local m = o.Of.Value
+		if m then
+			if m:FindFirstChild("Tree") then
+				m.Tree:Destroy()
 			end
+			o.Of:Destroy()
+			o.Parent = m
 		end
 	end
 	local far, by = oldMesh("RainTreeFar"), {}
@@ -312,6 +321,7 @@ function B.undo()
 			local cf = p.CFrame * CFrame.new(-e.C * s)
 			p:ApplyMesh(far)
 			p.Size, p.CFrame, p.TextureID = O.farS * F * s, cf * CFrame.new(O.farC * F * s), O.far
+			p.DoubleSided = keep("Far"):GetAttribute("DoubleSided") == true
 		end
 		k += 1
 		if k % 150 == 0 then
@@ -319,6 +329,14 @@ function B.undo()
 		end
 	end
 	return "the 27 Nov tree is back"
+end
+
+function B.done()
+	local u = SS:FindFirstChild("TreeSwapUndo")
+	if u then
+		u:Destroy()
+	end
+	return "undo copies gone"
 end
 
 return B
