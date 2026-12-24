@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4927 (saved, not published): the North Star page (gui-modern + lifting)
+- **Decision:** you wearing it on the left, what it gives in the middle, three things to buy on the right. No Gift button. "Both" shows only while you own neither part.
+- **Reason:** owner: the old page is "so ugly", then "Yes, build it" on the drawing.
+- **Where:** `UI/IconMenus/Limited`, `UI/LimitedLive`, `UI/LimitedShop`, switch `IconLimited`.
+- **Checked:** `Progress/2026-12-25 North Star page v4927.md`.
+- **Don't:** type a perk, price or saving into the window (they come from the config and Roblox), or write "2x EXP".
+
 ## 25 Dec 2026, offline (not in the game): new shop pages BEST, BOOSTS, PACKS (gui-modern)
 - **Decision:** one result line per card, live prices only, Chances beside the DNA price, the server opens the Robux window through OfferLog.
 - **Reason:** owner: "Yes, build it" on the drawing; a kid must see what a buy gives; two buttons above each other shared finger room.

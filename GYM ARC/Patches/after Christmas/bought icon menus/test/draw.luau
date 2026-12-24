@@ -664,7 +664,7 @@ if SKIN then
 	local function tap(b) heard = {} signalOf(b, "Activated").fire() return table.concat(heard, ",") end
 	open("NorthStar")
 	is("Time", "Gone in 2d 9h") is("Left", "100 left") is("Title", "North Star")
-	is("Perk1", "+100% EXP|every rep") is("Perk2", "2x Coins|always") is("Perk3", "+30%|faster spurts") is("Perk4", "+50%|show prizes") is("Perk5", "+10% EXP|friends nearby")
+	is("Perk1", "+100% EXP|every rep") is("Perk2", "2x Coins|always") is("Perk3", "+30%|faster spurts") is("Perk4", "+50%|show prizes") is("Perk5", "+10% EXP|with friends")
 	is("NorthStar", "Dragon|Aura|799") is("Fists", "Fists|Gloves|799") is("Pack", "Both|Save 299|1,299")
 	say(shows[#shows] == "NorthStar" and liveNow == 1, "limited: wrong body " .. tostring(shows[#shows]))
 	shoot("limited_dragon", modal)
@@ -672,7 +672,7 @@ if SKIN then
 	local n = #shows st.price.Fists = 649 page.paint() is("Fists", "Fists|Gloves|649") is("Pack", "Both|Save 149|1,299") say(#shows == n, "limited: a new price puts the body on again")
 	st.price.Fists = nil page.paint() is("Fists", "Fists|Gloves|See price") is("Pack", "Both|Dragon + Fists|1,299") say(tap(find("Fists"):FindFirstChild("Buy", true)) == "buy Fists", "limited: cannot buy without a known price")
 	fresh() st.price = {} open("Fists") shoot("limited_noprice", modal)
-	fresh() open("Pack") say(shows[#shows] == "NorthStar+Fists", "limited: both are not on the body") is("Perk8", "+50% Boost time") say(find("Perk9") == nil, "limited: more than eight perks")
+	fresh() open("Pack") say(shows[#shows] == "NorthStar+Fists", "limited: both are not on the body") is("Perk8", "+50% Boosts") say(find("Perk9") == nil, "limited: more than eight perks")
 	shoot("limited_both", modal)
 	for key in art do open(key) say(tap(find(key):FindFirstChild("Buy", true)) == "buy " .. key, "limited: buying " .. key .. " gave " .. table.concat(heard, ",")) end
 	-- sold out, over, not told yet, owned

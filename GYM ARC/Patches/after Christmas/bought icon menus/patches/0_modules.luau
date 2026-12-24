@@ -2091,10 +2091,10 @@ function Limited.Perks(item): { any }
 		if p.all then add("star_blue", pct(p.all), "everything", pct(p.all) .. " Everything") end
 		if p.progress then add("dna", pct(p.progress), "faster spurts", pct(p.progress) .. " Spurts") end
 		if p.showPrize then add("trophy", pct(p.showPrize), "show prizes", pct(p.showPrize) .. " Prizes") end
-		if more and more.starlight then add("heart", pct(more.starlight.exp) .. " EXP", "friends nearby", pct(more.starlight.exp) .. " Friends") end
+		if more and more.starlight then add("heart", pct(more.starlight.exp) .. " EXP", "with friends", pct(more.starlight.exp) .. " Friends") end
 		if p.maxStamina then add("treadmill", pct(p.maxStamina), "more stamina", pct(p.maxStamina) .. " Stamina") end
 		if p.autoRep then add("auto", pct(p.autoRep), "faster Auto Rep", pct(p.autoRep) .. " Auto Rep") end
-		if p.boostTime then add("clock", pct(p.boostTime), "longer boosts", pct(p.boostTime) .. " Boost time") end
+		if p.boostTime then add("clock", pct(p.boostTime), "longer boosts", pct(p.boostTime) .. " Boosts") end
 	end
 	if #out == 0 and not looksOnly then
 		for _, line in ipairs(item.lines or {}) do if string.find(line[2], "%d") then add("star_blue", line[2], line[1], line[2] .. " " .. line[1]) end end
@@ -2235,7 +2235,7 @@ function Limited.Start(ctx)
 			else
 				local names = {}
 				for _, part in ipairs(if item.includes then Limiteds.PartsOf(item) else {}) do table.insert(names, nameOf(part)) end
-				M.Text(face, if mine then "Your number: " .. mine elseif #names > 0 then table.concat(names, " + ") else KIND[item.kind] or item.kind or "", 15, x, 33 + extra, w, nil, nil, { Name = "Line" })
+				M.Text(face, if mine and mine ~= 0 then "Your number: " .. mine elseif #names > 0 then table.concat(names, " + ") else KIND[item.kind] or item.kind or "", 15, x, 33 + extra, w, nil, nil, { Name = "Line" })
 			end
 			if mine then M.Text(face, "Yours!", 25, x, by + 6, w, GREEN, nil, { Name = "Owned" }) else buyButton(face, item, x, by, w, bh) end
 		end
@@ -2296,7 +2296,7 @@ function Limited.Start(ctx)
 		local small = from > 520
 		if small then from = math.max(x + 68 + 150, 520) end
 		local wide = 774 - from
-		M.Text(stage, first.dropName or first.name, if small then 28 else 36, x + 68, if small then 13 else 9, from - x - 72, nil, LEFT, { Name = "Title" })
+		M.Text(stage, first.dropName or first.name, if small then 28 else 36, x + 68, if small then 13 else 9, from - x - 78, nil, LEFT, { Name = "Title" })
 		local dark = Glow.New("Frame", { Name = "Dark", Position = UDim2.fromOffset(from, 8), Size = UDim2.fromOffset(wide, 39) }, stage)
 		M.Mini(dark)
 		local size = if small then 16.5 else 20
@@ -2325,6 +2325,7 @@ function Limited.Start(ctx)
 		picked = list[1]
 		for _, item in ipairs(list) do if item.key == key then picked = item end end
 		if modal.isOpen() then paint() else modal.open() end
+		if modal.isOpen() then api.open() end -- (does nothing when it is drawn; a title screen that switched this window's screen on by itself must not leave it empty)
 	end
 	return out
 end
