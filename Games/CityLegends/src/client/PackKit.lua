@@ -26,12 +26,12 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
-	sheet = "", -- ui_pack.png
-	icons = "", -- ui_icons.png
-	dots = "", -- ui_dots.png
-	dialFace = "", -- ui_dial_face.png
-	dialGold = "", -- ui_dial_gold.png
-	dialRed = "", -- ui_dial_red.png
+	sheet = "rbxassetid://139931021228033", -- ui_pack.png
+	icons = "rbxassetid://123121493652283", -- ui_icons.png
+	dots = "rbxassetid://132294085548434", -- ui_dots.png
+	dialFace = "rbxassetid://122780179582596", -- ui_dial_face.png
+	dialGold = "rbxassetid://119711986651521", -- ui_dial_gold.png
+	dialRed = "rbxassetid://107283910601552", -- ui_dial_red.png
 }
 
 -- (the same test as UI.isTouch: this module can't ask UI, UI asks it)
