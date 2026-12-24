@@ -178,14 +178,15 @@ function PlateClient.open()
 		local oddsH = if rollH > 0 then q(18) else 0
 		local side = q(52)
 		local foot = q(32) + rollH + oddsH
-		local plateW = math.floor(math.min(W - 2 * (side + q(10)), (H - q(24) - q(6) - foot) * 2.2))
+		local plateW = math.floor(math.min(W - 2 * (side + q(10)), (H - q(24) - q(6) - foot) * 2.2, q(222))) -- (wider, and its number stays behind: scaled letters end at 100 px)
 		local plateH = math.floor(plateW / 2.2)
-		line(page, car.name, q(16), 0, 0, W, q(20), { Name = "Car", FontFace = Pack.FONT })
-		local big = plateBox(page, car.plate or "- - -", (W - plateW) / 2, q(24), plateW) -- (no plate yet: it gets one on its first drive)
+		local y0 = math.max(0, math.floor((H - foot - q(24) - plateH) / 2)) -- (a PC has room to spare: in the middle of it)
+		line(page, car.name, q(16), 0, y0, W, q(20), { Name = "Car", FontFace = Pack.FONT })
+		local big = plateBox(page, car.plate or "- - -", (W - plateW) / 2, y0 + q(24), plateW) -- (no plate yet: it gets one on its first drive)
 		Pack.hop(big)
 		if #state.cars > 1 then
 			for _, way in { -1, 1 } do
-				local b = Pack.button("dark", "", q(15), { Name = if way < 0 then "Prev" else "Next", Position = UDim2.fromOffset(if way < 0 then 0 else W - side, q(24)), Size = UDim2.fromOffset(side, plateH), ZIndex = 3, Parent = page })
+				local b = Pack.button("dark", "", q(15), { Name = if way < 0 then "Prev" else "Next", Position = UDim2.fromOffset(if way < 0 then 0 else W - side, y0 + q(24)), Size = UDim2.fromOffset(side, plateH), ZIndex = 3, Parent = page })
 				Pack.icon(if way < 0 then "left" else "right", q(28), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 4, Parent = b })
 				b.Activated:Connect(function()
 					Audio.click()
