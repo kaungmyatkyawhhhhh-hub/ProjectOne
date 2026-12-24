@@ -13,6 +13,13 @@ Why each choice was made, so a later session never undoes it without knowing. Ne
 - **Checked:** `Progress/2026-12-25 New shop pages ready offline.md` (offline only).
 - **Don't:** type a price or a sum, put a second button above a Buy button, or call a Prompt...Purchase from a card.
 
+## 25 Dec 2026: the goal card can't be folded before Growth Spurt 1 (gui-modern)
+- **Decision:** at 0 Growth Spurts no "-" / "<" and a saved fold is ignored. When the first Growth Spurt is ready the green bottom button says TAP TO GROW!, on a machine too.
+- **Reason:** new-player test: one tap on "-" and a child had no goal on screen for 20 s, and nothing said where to tap at 100%.
+- **Where:** `Shared.UI.RightColumn` (beforeFirstSpurt), `ProgressClient` (growBar).
+- **Checked:** `Progress/2026-12-25 Goal card stays before Growth Spurt 1.md`.
+- **Don't:** clear the saved fold: it is the player's choice and counts again after Growth Spurt 1.
+
 ## 25 Dec 2026, v4912 (saved, not published): one colour style, dark steel + gold (gui-modern)
 - **Decision:** every menu uses four colours: steel (all cards), gold (title bars and the one best thing), green (buy, go, claim), red (close, alert). Brushed steel instead of tread plate. No flat icon on a 3D character.
 - **Reason:** owner: "our map isnt" colourful, "we need to have like a colorstyle", "Use A"; the VIP crown "looks bad".
