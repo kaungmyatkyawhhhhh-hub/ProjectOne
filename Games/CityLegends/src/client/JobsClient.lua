@@ -197,6 +197,7 @@ local function refreshTarget()
 		bb.LightInfluence = 0
 		bb.Parent = p
 		local t = Pack.text("", 17, 4, { TextColor3 = Pack.WHITE, Parent = bb })
+		t:AddTag("LangText")
 		ring, ringLabel = p, t
 	end
 	local job = JobRules.byId(J, state.job)

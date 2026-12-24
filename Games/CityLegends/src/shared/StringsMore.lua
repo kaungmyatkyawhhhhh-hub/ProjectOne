@@ -813,6 +813,7 @@ local T: { [string]: { any } } = {
 	["jobShort.taxi"] = { "Take people where they go", "ခရီးသည်များကို လိုက်ပို့ပါ", true },
 	["jobShort.police"] = { "Catch wanted players", "ဝရမ်းပြေး ကစားသမားများကို ဖမ်းပါ", true },
 	["jobShort.tea"] = { "Serve tea for tips", "လက်ဖက်ရည် ရောင်းပြီး tip ယူပါ", true },
+	["act.deliverySign"] = { "DELIVERY JOBS", "ပစ္စည်းပို့ အလုပ်", true },
 	-- (end of the 24 Dec words)
 }
 

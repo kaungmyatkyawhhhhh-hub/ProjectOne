@@ -820,6 +820,7 @@ local function buildDropoff(parent: Instance)
 	t.TextColor3 = Color3.fromRGB(61, 255, 143)
 	t.TextStrokeTransparency = 0.3
 	t.Text = "DROP-OFF"
+	t:AddTag("LangText")
 	t.Parent = bb
 	m:SetAttribute("Dropoff", true)
 	m.Parent = parent

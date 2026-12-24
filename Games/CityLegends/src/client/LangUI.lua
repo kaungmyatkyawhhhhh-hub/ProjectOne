@@ -11,6 +11,7 @@
 	on a phone the lines that name a keyboard key (Strings' ".touch" entries), in English too.
 ]]
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -257,6 +258,11 @@ function LangUI.init()
 		watchPlayer(p)
 	end
 	Players.PlayerAdded:Connect(watchPlayer)
+	-- (25 Dec) signs that float in the world (delivery, race, drop-off): their label wears the tag "LangText"
+	CollectionService:GetInstanceAddedSignal("LangText"):Connect(track)
+	for _, d in CollectionService:GetTagged("LangText") do
+		track(d)
+	end
 	ProximityPromptService.PromptShown:Connect(promptShown)
 	ProximityPromptService.PromptHidden:Connect(promptHidden)
 	-- Studio test hook: player attribute TestLang = "en" / "my" / "auto" switches live

@@ -115,8 +115,9 @@ local function billboard(adornee: BasePart, title: string, sub: string, color: C
 	bb.MaxDistance = 450
 	bb.LightInfluence = 0
 	bb.Parent = adornee
-	Pack.text(title, 19, 4, { TextColor3 = color, Size = UDim2.new(1, 0, 0, 30), Parent = bb })
+	Pack.text(title, 19, 4, { TextColor3 = color, Size = UDim2.new(1, 0, 0, 30), Parent = bb }):AddTag("LangText")
 	local s = Pack.text(sub, 12.5, 3, { Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 30), Parent = bb })
+	s:AddTag("LangText")
 	return s
 end
 

@@ -2911,7 +2911,7 @@ function UI.levelUp(level: number, reward: number)
 end
 
 showPopup = function(text: string, amount: number, color: Color3, quick: boolean?)
-	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if quick then 0.95 else 0.5), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
+	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if quick then 0.95 else 0.62), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
 	local stay = if quick then 0.9 else POPUP_STAY
 	if quick then
 		if cutUp then
@@ -2934,7 +2934,7 @@ showPopup = function(text: string, amount: number, color: Color3, quick: boolean
 	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50
 	tween(main, 0.25, { TextSize = 34 }, Enum.EasingStyle.Back)
-	tween(holder, stay + 0.7, { Position = UDim2.fromScale(0.5, if quick then 0.85 else 0.2) }, Enum.EasingStyle.Quad)
+	tween(holder, stay + 0.7, { Position = UDim2.fromScale(0.5, if quick then 0.87 else 0.52) }, Enum.EasingStyle.Quad) -- (it stops under the COMBO line)
 	task.delay(stay, function()
 		for _, t in { main, money } do
 			tween(t, 0.3, { TextTransparency = 1 })
