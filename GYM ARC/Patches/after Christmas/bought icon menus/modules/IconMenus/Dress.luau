@@ -847,7 +847,7 @@ function Dress.Kit(Kit, Theme)
 		return tile
 	end
 	-- screens that are no windows of Kit: the trainer you rolled, Coach Dex's box
-	local SCREENS = { TrainerRoll = true, RarePullBanner = true, Guide = true, Tutorial = true, Tour = true, GeneticsScreen = true }
+	local SCREENS = { TrainerRoll = true, RarePullBanner = true, Guide = true, Tutorial = true, Tour = true, GeneticsScreen = true, StoryCard = true, ArmResult = true }
 	-- everything else on the flat screen (tasks, prompts, chips, the lifting screen): the same letters and the same way of writing
 	local LEAVE = { TopbarStandard = true, TopbarCentered = true, TouchGui = true, Chat = true, BubbleChat = true, Freecam = true, MenuPlate = true, AdminPanel = true }
 	local function chip(stroke: UIStroke) -- a dark chip with a thin coloured line round it -> a slate steel card
@@ -889,8 +889,34 @@ function Dress.Kit(Kit, Theme)
 			if item:IsA("TextLabel") and not item.TextScaled and item.TextSize >= 12 and math.max(c.R, c.G, c.B) > 0.35 and not item:FindFirstChildOfClass("UIStroke") then edge(item, item.TextSize) end
 		elseif item:IsA("UIStroke") then chip(item) end
 	end
+	-- the boss's card and the card after arm wrestling: a rubber window, its title in a steel band
+	local function boxed(card: GuiObject, high: number, color: Color3)
+		if card:GetAttribute("Boxed") then return end
+		card:SetAttribute("Boxed", true)
+		for _, home in ipairs({ card, card:FindFirstChild("LoadlineLayers") or card }) do
+			for _, old in ipairs(home:GetChildren()) do
+				if old:IsA("UIStroke") then old.Enabled = false elseif old:IsA("UIGradient") then old.Enabled = false
+				elseif old:IsA("GuiObject") and (old.Name == "SteelFace" or old.Name == "LoadlineFill" or old.Name == "Overlay" or old.Name == "Lip") then old.Visible = false end
+			end
+		end
+		card.BackgroundTransparency = 1
+		card:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function() if card.BackgroundTransparency < 1 then card.BackgroundTransparency = 1 end end)
+		local back = room(homeOf(card), card, "SteelWindow", 5)
+		local pad = card:FindFirstChildOfClass("UIPadding")
+		if pad then unpad(back, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
+		local face = New("Frame", { Name = "Window", Size = UDim2.fromScale(1, 1), ZIndex = 1 }, back)
+		local band = New("Frame", { Name = "Band", Size = UDim2.new(1, 0, 0, high), ZIndex = 3 }, back)
+		Paint.Flat(function() Paint.Window(face) Paint.Band(band, color) end)
+	end
 	local function screen(item: Instance)
 		if mine(item) then return end
+		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, C.Red) end
+		if item.Name == "Card" and item:FindFirstAncestor("ArmResult") then
+			local title = item:FindFirstChild("Title")
+			boxed(item, 46, if title and string.find(title.Text, "lose") then C.Red elseif title and title.Text == "Draw" then C.Blue else C.Green)
+			tidy(item)
+			return
+		end
 		if item.Name == "Again" and item:IsA("GuiButton") and not item:GetAttribute("GlowKind") then
 			item:SetAttribute("GlowKind", "primary")
 			Theme.SetButtonStyle(item, "Red")
