@@ -418,7 +418,7 @@ def shade(cards, r, cr, s):
     cand = []
     for li, (c, rad) in enumerate(cr.lobes):
         for _ in range(90):
-            a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * 0.80
+            a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * 0.50        # (a spray is as wide as half a lobe: none past the rim)
             cand.append((c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (0.55 * math.sqrt(1 - q * q) - 0.12))), li))
     r.shuffle(cand)
     lo, hi = 0.8, 5.0
@@ -429,7 +429,7 @@ def shade(cards, r, cr, s):
         a, el = math.atan2(p.y - cr.c.y, p.x - cr.c.x) + r.uniform(-0.8, 0.8), math.radians(r.uniform(58, 80))
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
         b = r.uniform(0, 6.28)
-        cards.append([r.choice(s["top_s"]), p, face, Vector((math.cos(b), math.sin(b), 0)), 1.65, r.random() < 0.5, "top"])
+        cards.append([r.choice(s["top_s"]), p, face, Vector((math.cos(b), math.sin(b), 0)), 1.6, r.random() < 0.5, "top"])
 
 
 def limbs_of(s, r, cr):
@@ -471,7 +471,8 @@ def limbs_of(s, r, cr):
 
 MAX_TRIS = 2090
 GROW = 1.14
-SHADE_CARDS = 64
+LEAF_SEED = next((int(a[5:]) for a in ARGS if a.startswith("leaf=")), None)
+SHADE_CARDS = 46
 CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
@@ -507,7 +508,7 @@ def build(name):
             if hidden:
                 at = [k / 24 for k in range(24, -1, -1) if k / 24 >= least] or [least]
                 ok = hidden([along(l, u) for u in at])
-                t = next((u for u, h in zip(at, ok) if h > 0.93), at[-1] if sides == 5 else 0)
+                t = next((u for u, h in zip(at, ok) if h > 0.96), at[-1] if sides == 5 else 0)
                 if t == 0:                                          # a branch that shows bare all the way is left out
                     continue
             k = [0, 2, 4, 6, 9, 12] if sides == 5 else [0, 4, 8, 12]
@@ -520,7 +521,8 @@ def build(name):
             tube(g, line, [r1 + (r2 - r1) * j / 12 for j in k], sides, seed=sd)
         return g
     wood = grow()
-    seed = r.random()
+    leaf = LEAF_SEED if LEAF_SEED is not None else s.get("leaf", 0)      # (the best of eight tries each: fewest needles)
+    seed = r.random() + leaf
 
     def leaves(step):
         q, cards = random.Random(seed), []
@@ -536,7 +538,7 @@ def build(name):
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS + 330 else (mid, hi)
     cards = leaves(hi)
-    log, hidden = comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2)
+    log, hidden = comb(cr, cards, random.Random(5 + leaf), (MAX_TRIS - wood.tris()) // 2)
     print(name, "needles and ears per pass:", log)
     wood = grow(hidden)                                            # drawn first in the mesh: the solid parts hide leaf cards behind them
     g = Geo()
