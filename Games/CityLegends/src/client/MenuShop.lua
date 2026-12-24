@@ -27,7 +27,7 @@ local PHONE = Pack.phone
 -- - built" says which car, side and size). "" = not uploaded yet: a drawn icon stands there
 MenuShop.ART = {
 	starter = "", -- toyoka_ae86, white, front three-quarter facing right, 984 x 512
-	cash2x = "", -- lamborgini_svj's shape, orange, front three-quarter facing left, 910 x 438
+	cash2x = "", -- lambrini_svj, orange, front three-quarter facing left, 910 x 438
 	doublepay = "", -- the taxi, white, from behind, 668 x 440
 	garage = "", -- nisun_r34, blue, front three-quarter facing right, 910 x 438
 }
@@ -217,11 +217,8 @@ function MenuShop.open(M: any)
 			Parent = page,
 		}, "TextButton")
 		if c.w then
-			picture(b, c.key, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5 + c.x :: number, 1 - c.lift :: number), Size = UDim2.fromScale(c.w, 1.2) }, q(96, 46))
-			b.Car.SizeConstraint = Enum.SizeConstraint.RelativeXX
-			if MenuShop.ART[c.key] ~= "" then
-				b.Car.Size = UDim2.fromScale(c.w :: number, (c.w :: number) / (c.shape :: number))
-			end
+			local w, x, lift, shape = c.w :: number, c.x :: number, c.lift :: number, c.shape :: number
+			picture(b, c.key, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5 + x, 1 - lift), SizeConstraint = Enum.SizeConstraint.RelativeXX, Size = UDim2.fromScale(w, w / shape) }, q(96, 46))
 		else
 			-- the VIP number plate
 			local plate = Pack.piece("vip", nil, { Name = "Plate", Position = UDim2.new(0.14, 0, 0, -q(24, 10)), Size = UDim2.new(0.72, 0, 0, q(126, 56)), ZIndex = 3, Parent = b })

@@ -1,0 +1,702 @@
+--[[
+	MenuPages (client): the pages of the Myanmar City main menu in the approved look (owner, 24 Dec 2026, "Ok good"; vault
+	"City Legends/2026-12-24 Pack tricks GUI - drawings.md"). MainMenu opens and closes them and gives them `M` (its own
+	helpers); every page is built when it is opened and destroyed when it is closed, so a closed menu costs nothing.
+
+	  front        the logo, DRIVE / CARS / JOBS / HOUSES / SHOP, Map / Goals / Settings / More, money + level, your car
+	  more         what used to be small buttons on the driving screen: dealer, rewards, daily streak, chauffeur, leaderboard,
+	               photo mode, number plates, put the car away
+	  jobs         every job from anywhere (19 Nov, owner: "like in roblox southwest florida"): rank, pay, TAKE JOB / QUIT,
+	               its vehicle. The server decides (server/Jobs.lua); JobsClient gives the state and the calls
+	  houses       your house, the blueprints, the house settings, Legends Realty
+	  leaderboard  the J key's board
+	  claim        the pick of 3: a new player's first car, or the Starter Pack's car
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Cars = require(Shared:WaitForChild("Cars"))
+local CarStats = require(Shared:WaitForChild("CarStats"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
+local UI = require(script.Parent:WaitForChild("UI"))
+local Driving = require(script.Parent:WaitForChild("Driving"))
+
+local MenuPages = {}
+local player = Players.LocalPlayer
+local PHONE = Pack.phone
+local new, text = Pack.new, Pack.text
+local LEFT, RIGHT, TOP = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextYAlignment.Top
+
+local function q(pc: number, ph: number): number
+	return if PHONE then ph else pc
+end
+
+local function module(name: string): any
+	local ok, mod = pcall(function()
+		return require(script.Parent:WaitForChild(name, 2) :: any) :: any
+	end)
+	return if ok then mod else nil
+end
+
+-- the class letter, its number and colour of a car as you own it
+local function classOf(id: string): (string, number, Color3?)
+	local info = if UI.carInfo then UI.carInfo(id) else nil
+	local letter, _, pi = CarStats.classOf(id, info and info.parts)
+	return letter, pi, Config.CarClasses.Colors[letter]
+end
+
+-- a line of outlined words inside a card, from its top left
+local function line(parent: any, words: string, y: number, size: number, color: Color3?, props: { [string]: any }?): any
+	local t = text(words, size, size * (if size < 15 then 0.27 else 0.22), {
+		TextColor3 = color or Pack.WHITE,
+		TextXAlignment = LEFT,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.fromOffset(q(20, 10), y),
+		Size = UDim2.new(1, -q(40, 20), 0, math.floor(size * 1.3)),
+		ZIndex = 4,
+		Parent = parent,
+	})
+	for k, v in props or {} do
+		t[k] = v
+	end
+	return t
+end
+
+-- the button drawn on a card (a picture: the whole card is what you press). Returns it and set(words, style)
+local function plate(parent: any, props: { [string]: any }, size: number): (any, (string, string) -> ())
+	local b = Pack.piece("gold", nil, { Name = "Plate", ZIndex = 4 })
+	local word = text("", size, 0, { ZIndex = 5, Parent = b })
+	for k, v in props do
+		b[k] = v
+	end
+	b.Parent = parent
+	local shown = ""
+	return b,
+		function(words: string, style: string)
+			if words .. style == shown then
+				return
+			end
+			shown = words .. style
+			Pack.paint(b, style)
+			word.Text = words
+			word.TextColor3 = if style == "gold" then Pack.ON_GOLD elseif style == "dark" then Pack.GOLD else Pack.WHITE
+		end
+end
+
+-- cards in rows: the place of card i (1 ...)
+local function cell(i: number, cols: number, rows: number, gap: number): { [string]: any }
+	local c, r = (i - 1) % cols, (i - 1) // cols
+	return {
+		Position = UDim2.new(c / cols, c * gap / cols, r / rows, r * gap / rows),
+		Size = UDim2.new(1 / cols, -(cols - 1) * gap / cols, 1 / rows, -(rows - 1) * gap / rows),
+	}
+end
+
+---------------------------------------------------------------------
+-- The front page. Returns its frame and the first thing to select (DRIVE)
+---------------------------------------------------------------------
+function MenuPages.front(M: any, root: Instance): (any, any)
+	local front = new("Frame", { Name = "Front", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = root })
+	-- the city stays clear; only the side with the words is darker
+	local shade = new("Frame", { Name = "Shade", BackgroundColor3 = Color3.fromRGB(7, 8, 13), BorderSizePixel = 0, Size = UDim2.fromScale(0.5, 1), Parent = front })
+	new("UIGradient", { Transparency = NumberSequence.new(0.25, 1), Parent = shade })
+
+	local margin = q(80, 22)
+	local left = Pack.scaled({ Name = "Left", Size = UDim2.fromOffset(q(620, 420), q(900, 390)), Parent = front })
+	-- the logo: words only on a phone. There it moves right of Roblox's own buttons, which sit in that corner
+	local logoX, logoY, logoW, logoH = q(74, 18), q(14, 6), q(420, 206), q(326, 98.5)
+	if PHONE then
+		local ok, free = pcall(function()
+			return GuiService.TopbarInset.Min.X
+		end)
+		if ok and type(free) == "number" and free > 0 then
+			logoX = math.max(logoX, math.min(free / Pack.scaleNow() + 2, 160))
+		end
+	end
+	new("ImageLabel", { Name = "Logo", BackgroundTransparency = 1, Image = if PHONE then UI.LOGO_WORDS else UI.LOGO, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(logoX, logoY), Size = UDim2.fromOffset(logoW, logoH), Parent = left })
+
+	-- the slanted bars
+	local y = q(348, 109)
+	local first: any = nil
+	local badges: { [string]: (any) -> () } = {}
+	local driveWord: any = nil
+	for i, name in { "DRIVE", "CARS", "JOBS", "HOUSES", "SHOP" } do
+		local main = i == 1
+		local w, h = q(420, 218) * (if main then 1.14 else 1), q(74, 43) * (if main then 1.12 else 1)
+		local home = UDim2.fromOffset(margin, y)
+		local b, word = Pack.slant(if main then "gold" else "dark", name, h * 0.5, { Name = name, Position = home, Size = UDim2.fromOffset(math.floor(w), math.floor(h)), ZIndex = 2, Parent = left })
+		y += math.floor(h) + q(9, 5)
+		local f = M.focus(b, function()
+			if main then
+				M.play()
+			else
+				M.go(if name == "SHOP" then "STORE" else name)
+			end
+		end, function(on: boolean)
+			M.tween(b, 0.14, { Position = if on then home + UDim2.fromOffset(q(18, 9), 0) else home })
+		end)
+		if main then
+			first, driveWord = f, word
+		else
+			local _, set = Pack.badge(b, q(26, 14), { Position = UDim2.new(1, -q(46, 24), 0, q(6, 3)) })
+			badges[name] = set
+		end
+		M.enter(b, i, home)
+	end
+
+	-- the small words under them
+	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, Position = UDim2.fromOffset(margin - q(14, 9), y + q(6, 0)), Size = UDim2.fromOffset(q(600, 400), q(52, 34)), ZIndex = 2, Parent = left })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, q(8, 2)), Parent = foot })
+	for i, name in { "Map", "Goals", "Settings", "More" } do
+		local b = new("TextButton", {
+			Name = name,
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			FontFace = Pack.FONT,
+			Text = name,
+			TextSize = Pack.textSize(q(28, 15)),
+			TextColor3 = Pack.WHITE,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromScale(0, 1),
+			LayoutOrder = i,
+			ZIndex = 2,
+			Parent = foot,
+		})
+		new("UIStroke", { Color = Pack.INK, Thickness = q(3.5, 2), LineJoinMode = Enum.LineJoinMode.Round, Parent = b })
+		new("UIPadding", { PaddingLeft = UDim.new(0, q(14, 9)), PaddingRight = UDim.new(0, q(14, 9)), Parent = b })
+		M.focus(b, function()
+			if name == "Map" then
+				M.openMap()
+			elseif name == "Goals" then
+				M.out(M.openGoals)
+			elseif name == "Settings" then
+				M.openSettings()
+			else
+				MenuPages.more(M)
+			end
+		end, function(on: boolean)
+			b.TextColor3 = if on then Pack.GOLD else Pack.WHITE
+		end)
+		if name == "Goals" or name == "More" then
+			local _, set = Pack.badge(b, q(18, 11), { Position = UDim2.new(1, q(10, 6), 0, q(8, 5)) })
+			badges[name] = set
+		end
+	end
+
+	-- money and level
+	local wallet = Pack.scaled({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -margin, 0, q(46, 12)), Size = UDim2.fromOffset(q(520, 260), q(100, 50)), Parent = front })
+	local cash = text("", q(46, 23), q(9, 5), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, Size = UDim2.new(1, 0, 0, q(58, 29)), Parent = wallet })
+	local level = text("", q(27, 14), q(7, 4), { Name = "Level", TextXAlignment = RIGHT, Position = UDim2.fromOffset(0, q(60, 30)), Size = UDim2.new(1, 0, 0, q(34, 17)), Parent = wallet })
+
+	-- your car
+	local yours = Pack.scaled({ Name = "Car", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -margin, 1, -q(46, 16)), Size = UDim2.fromOffset(q(760, 380), q(100, 52)), Parent = front })
+	local carName = text("", q(38, 20), q(9, 5), { Name = "CarName", TextXAlignment = RIGHT, Size = UDim2.new(1, 0, 0, q(48, 25)), Parent = yours })
+	local badge, setClass = Pack.classBadge(q(38, 20), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(4, 2), 1, -q(4, 2)), Parent = yours })
+
+	M.onRefresh(function()
+		local claimed = M.claimed()
+		driveWord.Text = if claimed then "DRIVE" else "CLAIM CAR"
+		cash.Text = M.cashText()
+		level.Text = "Level " .. tostring((UI.getProgress()))
+		local model = Driving.getModel()
+		local id = (if model then model:GetAttribute("CarId") else nil) or M.data().Selected
+		local spec = if claimed then Cars.ById[id] else nil
+		yours.Visible = spec ~= nil
+		if spec then
+			carName.Text = spec.Name
+			local letter, pi, color = classOf(spec.Id)
+			setClass(letter, pi, color)
+		end
+		badges.JOBS(UI.badgeNow.Jobs or 0)
+		badges.SHOP(UI.badgeNow.Shop or 0)
+		badges.Goals(UI.ready.daily or 0)
+		badges.More(UI.ready.rewards or 0)
+	end)
+	local _ = badge
+	return front, first
+end
+
+---------------------------------------------------------------------
+-- MORE: the old side buttons of the driving screen
+---------------------------------------------------------------------
+function MenuPages.more(M: any)
+	local win = M.window("MORE")
+	-- your level in numbers, where the shop has your cash
+	local xpText = text("", q(27, 13), q(7, 3.6), { Name = "Xp", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 15)), Size = UDim2.fromOffset(q(640, 340), q(36, 18)), ZIndex = 3, Parent = win.frame })
+	M.onRefresh(function()
+		local level, xp, need = UI.getProgress()
+		xpText.Text = string.format("LV %d  ·  %s / %s XP", level, M.comma(xp), M.comma(need))
+	end)
+
+	local function hook(name: string): () -> ()
+		return function()
+			M.out(function()
+				local f = (UI :: any)[name]
+				if f then
+					f()
+				end
+			end)
+		end
+	end
+	local streakDay = UI.getStreak()
+	local items = {
+		{ icon = "cars", look = "amber", name = "Dealer", line = string.format("Cars %d / %d", M.ownedOnSale(), #Cars.List), go = hook("onDealerButton") },
+		{ icon = "gift", look = "red", name = "Rewards", line = "Free gifts and spins", ready = "rewards", go = function()
+			M.out(function()
+				local R = module("RewardsClient")
+				if R then
+					R.open()
+				end
+			end)
+		end },
+		{ icon = "day", look = "green", name = "Daily Streak", line = "Day " .. streakDay, ready = "daily", go = function()
+			M.out(function()
+				local G = module("GoalsClient")
+				if G then
+					G.open("streak")
+				end
+			end)
+		end },
+		{ icon = "phone", look = "blue", name = "Chauffeur", line = "Call your driver", go = hook("onChauffeurButton") },
+		{ icon = "trophy", look = "violet", name = "Leaderboard", line = "Speed and drift", go = function()
+			MenuPages.leaderboard(M, function()
+				MenuPages.more(M)
+			end)
+		end },
+		{ icon = "camera", look = "grey", name = "Photo mode", line = "Take a picture", go = function()
+			M.photo()
+		end },
+		{ icon = "plate", look = "grey", name = "Number plates", line = "Get a new plate", go = hook("onPlatesButton") },
+		{ icon = "garage", look = "grey", name = "Put car away", line = "Get it back in CARS", go = function()
+			if M.starting() then
+				UI.toast("Drive your car out first")
+			else
+				hook("onDespawnButton")()
+			end
+		end },
+	}
+	local gap = q(16, 8)
+	for i, it in items do
+		local b = Pack.card(Pack.LOOK[it.look], cell(i, 4, 2, gap), "TextButton")
+		b.Name = it.name
+		b.Parent = win.page
+		Pack.icon(it.icon, q(140, 58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -q(44, 20)), ZIndex = 3, Parent = b })
+		text(it.name, q(32, 17), q(9, 5), { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(46, 25)), Size = UDim2.new(1, 0, 0, q(40, 21)), ZIndex = 4, Parent = b })
+		text(it.line, q(20, 12), q(5, 3), { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(18, 9)), Size = UDim2.new(1, 0, 0, q(26, 15)), ZIndex = 4, Parent = b })
+		if it.ready then
+			local _, set = Pack.badge(b, q(26, 14), { Position = UDim2.new(1, -q(14, 8), 0, q(8, 5)), ZIndex = 5 })
+			M.onRefresh(function()
+				set(UI.ready[it.ready] or 0)
+			end)
+		end
+		M.focus(b, it.go)
+	end
+	M.enterCards(win.page)
+end
+
+---------------------------------------------------------------------
+-- JOBS
+---------------------------------------------------------------------
+local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag" }
+local JOB_LOOK = { delivery = "amber", taxi = "gold", bus = "blue", police = "violet", tea = "green", fuel = "red", dealer = "grey", mall = "violet" }
+
+function MenuPages.jobs(M: any)
+	local win = M.window("JOBS")
+	local JC = module("JobsClient")
+	local J = Config.Jobs
+	local JD = require(Shared:WaitForChild("JobsData")) :: any
+	local JobRules = require(Shared:WaitForChild("JobRules")) :: any
+	local gap = q(16, 8)
+	local paints: { () -> () } = {}
+	local function paintAll()
+		for _, p in paints do
+			p()
+		end
+	end
+	for k, job in J.List do
+		local look = JOB_LOOK[job.id] or "grey"
+		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, math.max(2, math.ceil(#J.List / 4)), gap), "TextButton")
+		b.Name = job.id
+		b.Parent = win.page
+		Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
+		line(b, job.name, q(16, 7), q(28, 15.5), nil, { Name = "Title", Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
+		local rankLine = line(b, "", q(54, 27), q(20, 12), Pack.GOLD, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
+		local payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
+		line(b, job.where, q(128, 60), q(19, 11.5))
+		line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5), nil, if PHONE then nil else { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -40, 0, 50) })
+		local low, h = q(14, 7), q(62, 34)
+		local btn, set = plate(b, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -low, 1, -low), Size = UDim2.new(1, -2 * low, 0, h) }, q(28, 15))
+		-- the job's vehicle (field jobs, on this job only): a button of its own, left of QUIT
+		local v = JD.Vehicles[job.id]
+		local vb: any = nil
+		if v then
+			vb = Pack.button("dark", "GET " .. v.label, q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
+			M.press(vb, function()
+				local res = JC and JC.call("vehicle")
+				if type(res) == "table" and res.ok then
+					UI.toast(v.label .. ": only you can drive it. It goes when you quit", Pack.GOLD)
+					M.close()
+				else
+					UI.toast((type(res) == "table" and res.message) or "Try again", Pack.RED)
+				end
+			end)
+		end
+		table.insert(paints, function()
+			local st = if JC then JC.getState() else {}
+			local mine = st.job == job.id
+			local r = (st.ranks and st.ranks[job.id]) or 1
+			rankLine.Text = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
+			payLine.Text = UI.formatCash(JobRules.paycheck(J, job, r, st.double)) .. " a paycheck" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + per task")
+			set(if mine then "QUIT" else "TAKE JOB", if mine then "red" else "gold")
+			if vb then
+				vb.Visible = mine
+				btn.Size = if mine then UDim2.new(0.44, -low - q(8, 4), 0, h) else UDim2.new(1, -2 * low, 0, h)
+			end
+		end)
+		M.focus(b, function()
+			if not JC then
+				return
+			end
+			local mine = JC.getState().job == job.id
+			local res = JC.call(if mine then "quit" else "take", job.id)
+			if type(res) == "table" and res.ok then
+				if mine then
+					UI.toast("You quit: " .. job.name)
+				elseif job.kind == "post" then
+					UI.toast(job.name .. ": follow the gold waypoint to " .. job.where .. ". You're paid while you stand at your post", Pack.GOLD)
+					M.close()
+				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
+					-- (24 Dec) already in the city: straight into the patrol car
+					task.wait(0.3)
+					local got = JC.call("vehicle")
+					if type(got) == "table" and got.ok then
+						UI.toast("Catch wanted players: red stars on the map", Pack.GOLD)
+						M.close()
+					else
+						UI.toast((type(got) == "table" and got.message) or "Try again", Pack.RED)
+					end
+				else
+					UI.toast(job.name .. ": you're on the job" .. (if v then ". Tap GET " .. v.label .. " for your vehicle" else ". Follow the gold ring"), Pack.GOLD)
+				end
+				if win.frame.Parent then
+					paintAll()
+				end
+			else
+				UI.toast((type(res) == "table" and res.message) or "Try again", Pack.RED)
+			end
+		end)
+	end
+	M.onRefresh(paintAll)
+	M.enterCards(win.page)
+end
+
+---------------------------------------------------------------------
+-- HOUSES (2026-11-04): the house standing in this server, your blueprints (the catalogue), the house settings (who can
+-- come in, roommates, change house, garage, remove: HousingClient's house menu) and Legends Realty (fast travel). Reads the
+-- player's "HouseLot" / "HouseDesign" / "Houses" attributes (server/Houses.lua)
+---------------------------------------------------------------------
+local TIER_WORD = { [0] = "Low", [1] = "Mid", [2] = "High" }
+
+local function houseCall(what: string, arg: any?): any
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	local call = remotes and remotes:FindFirstChild("HouseCall")
+	if not (call and call:IsA("RemoteFunction")) then
+		return { ok = false }
+	end
+	local ok, r = pcall(function()
+		return (call :: RemoteFunction):InvokeServer(what, arg)
+	end)
+	return if ok and type(r) == "table" then r else { ok = false }
+end
+
+local function ownedHouses(): { string }
+	local out = {}
+	local raw = player:GetAttribute("Houses")
+	if type(raw) == "string" then
+		for id in raw:gmatch("[^,]+") do
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+function MenuPages.houses(M: any)
+	local win = M.window("HOUSES")
+	local gap = q(16, 8)
+	local function card(name: string, look: string, icon: string, iconSize: number, pos: UDim2, size: UDim2, go: () -> ()): (any, any)
+		local b = Pack.card(Pack.LOOK[look], { Name = name, Position = pos, Size = size, Parent = win.page }, "TextButton")
+		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
+		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(42, 23)) })
+		M.focus(b, go)
+		return b, title
+	end
+	local function words(b: any, y: number, h: number): any
+		return line(b, "", y, q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(40, 20), 0, h) })
+	end
+
+	-- MY HOUSE (tall, left)
+	local mine, mineTitle = card("My House", "blue", "house", q(150, 74), UDim2.new(), UDim2.fromScale(0.4, 1), function()
+		local lot = player:GetAttribute("HouseLot")
+		M.out(function()
+			if type(lot) == "string" then
+				local r = houseCall("home")
+				if not r.ok then
+					UI.toast(r.message or "Couldn't get you home", Pack.RED)
+				end
+			else
+				local H = module("HousingClient")
+				if H then
+					if #ownedHouses() > 0 then
+						H.openMenu(nil)
+					else
+						H.openCatalog(nil)
+					end
+				end
+			end
+		end)
+	end)
+	local mineWords = words(mine, q(200, 98), q(150, 100))
+	local low = q(16, 8)
+	local _, setMine = plate(mine, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(1, -2 * low, 0, q(84, 46)) }, q(34, 18))
+
+	-- BLUEPRINTS and HOUSE SETTINGS (top right)
+	local x2 = UDim2.new(0.4, gap, 0, 0)
+	local half = UDim2.new(0.3, -gap, 0.5, -gap / 2)
+	local blue = card("Blueprints", "grey", "plan", q(96, 46), x2, half, function()
+		M.out(function()
+			local H = module("HousingClient")
+			if H then
+				H.openCatalog(nil)
+			end
+		end)
+	end)
+	local blueWords = words(blue, q(130, 62), q(140, 66))
+	local set = card("House Settings", "grey", "gear", q(96, 46), UDim2.new(0.7, gap, 0, 0), half, function()
+		local lot = player:GetAttribute("HouseLot")
+		M.out(function()
+			local H = module("HousingClient")
+			if H then
+				H.openMenu(if type(lot) == "string" then lot else nil)
+			end
+		end)
+	end)
+	words(set, q(130, 62), q(140, 66)).Text = "Who can come in, roommates, garage"
+
+	-- LEGENDS REALTY (bottom right, wide): fast travel to the agency
+	local realty = card("Legends Realty", "amber", "pin", q(110, 54), UDim2.new(0.4, gap, 0.5, gap / 2), UDim2.new(0.6, -gap, 0.5, -gap / 2), function()
+		local r = M.travel("realty")
+		if r and r.ok then
+			M.close()
+		else
+			UI.toast((r and r.message) or "Can't travel right now", Pack.RED)
+		end
+	end)
+	line(realty, "Buy a house, then claim a FOR SALE lot  ·  fast travel there", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
+	local _, setGo = plate(realty, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.fromOffset(q(360, 190), q(72, 40)) }, q(28, 15))
+	setGo("FAST TRAVEL", "gold")
+
+	M.onRefresh(function()
+		local lot = player:GetAttribute("HouseLot")
+		local design = player:GetAttribute("HouseDesign")
+		local owned = ownedHouses()
+		local d = if type(design) == "string" then (Config.Houses.ById :: any)[design] else nil
+		if type(lot) == "string" and d then
+			mineTitle.Text = d.name
+			mineWords.Text = string.format("%s tier  ·  %s\nLot %s", TIER_WORD[d.tier] or "", d.style or "", tostring(lot))
+			setMine("TELEPORT HOME", "gold")
+		elseif #owned > 0 then
+			mineTitle.Text = "My House"
+			mineWords.Text = "Nothing standing in this server yet. Put your house back, or claim a FOR SALE lot of its tier."
+			setMine("PLACE MY HOUSE", "gold")
+		else
+			mineTitle.Text = "My House"
+			mineWords.Text = "You don't own a house yet. Pick one at Legends Realty, then claim a lot."
+			setMine("SEE THE HOUSES", "gold")
+		end
+		local names = {}
+		for _, id in owned do
+			local dd = (Config.Houses.ById :: any)[id]
+			if dd then
+				table.insert(names, dd.name)
+			end
+		end
+		blueWords.Text = if #names == 0 then "None yet  ·  open the catalogue" else #names .. " owned: " .. table.concat(names, ", ")
+	end)
+	M.enterCards(win.page)
+end
+
+---------------------------------------------------------------------
+-- The leaderboard (2026-11-04): the J key's board, here for phones and gamepads too
+---------------------------------------------------------------------
+function MenuPages.leaderboard(M: any, back: (() -> ())?)
+	local win = M.window("LEADERBOARD", back)
+	local gap, foot = q(16, 8), q(64, 34)
+	local function board(i: number, title: string, look: string): any
+		local place = cell(i, 2, 1, gap)
+		place.Size += UDim2.fromOffset(0, -foot)
+		local c = Pack.card(Pack.LOOK[look], place)
+		c.Parent = win.page
+		line(c, title, q(14, 7), q(30, 16), Pack.GOLD)
+		local list = new("Frame", { Name = "List", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(20, 10), q(64, 32)), Size = UDim2.new(1, -q(40, 20), 1, -q(80, 40)), ZIndex = 3, Parent = c })
+		new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
+		return list
+	end
+	local speed, drift = board(1, "TOP SPEED", "blue"), board(2, "BEST DRIFT", "red")
+	local mine = text("", q(24, 13), q(6, 3.4), { Name = "Mine", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot - gap), ZIndex = 3, Parent = win.page })
+	local function note(list: any, words: string)
+		text(words, q(24, 13), q(6, 3.4), { TextXAlignment = LEFT, TextWrapped = true, TextYAlignment = TOP, Size = UDim2.new(1, 0, 0, q(60, 32)), Parent = list })
+	end
+	note(speed, "Loading...")
+	local function fill(list: any, rows: any, unit: string)
+		for _, c in list:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local n = 0
+		for i, r in (if type(rows) == "table" then rows else {}) :: { any } do
+			if type(r) == "table" and n < 10 then
+				n += 1
+				local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0.1, 0), LayoutOrder = i, Parent = list })
+				text(tostring(i), q(24, 12.5), q(6, 3.4), { TextColor3 = Pack.GOLD, TextXAlignment = LEFT, Parent = row })
+				text(tostring(r.name), q(24, 12.5), q(6, 3.4), { TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(q(44, 24), 0), Size = UDim2.new(0.66, -q(44, 24), 1, 0), Parent = row })
+				text(tostring(r.value) .. unit, q(24, 12.5), q(6, 3.4), { TextXAlignment = RIGHT, Parent = row })
+			end
+		end
+		if n == 0 then
+			note(list, "No one yet")
+		end
+	end
+	task.spawn(function()
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local call = remotes and remotes:FindFirstChild("ChallengeBoard")
+		local ok, res = false, nil
+		if call and call:IsA("RemoteFunction") then
+			ok, res = pcall(function()
+				return (call :: RemoteFunction):InvokeServer()
+			end)
+		end
+		if not win.frame.Parent then
+			return
+		end
+		if not (ok and type(res) == "table") then
+			fill(speed, nil, "")
+			mine.Text = "Couldn't load the board: try again"
+			return
+		end
+		fill(speed, res.speed, " mph")
+		fill(drift, res.drift, "")
+		if type(res.mine) == "table" then
+			mine.Text = string.format("YOU  ·  top speed %d mph  ·  best drift %d  ·  longest jump %.1fs", tonumber(res.mine.speed) or 0, tonumber(res.mine.drift) or 0, tonumber(res.mine.air) or 0)
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- The pick of 3: a new player's first car, or (18 Nov) the Robux Starter Pack's car, for a car not owned yet
+---------------------------------------------------------------------
+local BEST_TOP, BEST_060 = 1, 99
+for _, c in Cars.List do
+	BEST_TOP = math.max(BEST_TOP, c.TopSpeed)
+	BEST_060 = math.min(BEST_060, c.ZeroToSixty)
+end
+local function speedText(mph: number): string
+	return if Driving.units == "kmh" then string.format("%d km/h", math.floor(mph * 1.609 + 0.5)) else string.format("%d mph", mph)
+end
+
+function MenuPages.claim(M: any)
+	local pack = player:GetAttribute("StarterPick") == true
+	if M.claimed() and not pack then
+		return
+	end
+	local owned: { [string]: boolean } = {}
+	if pack then
+		for _, id in M.ownedList() do
+			owned[id] = true
+		end
+	end
+	local win = M.window(if pack then "STARTER PACK" else "YOUR CAR")
+	text(if pack then "One of these, yours for good." else "Pick your first car: it's free", q(27, 14), q(7, 3.8), { Name = "Hint", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 14)), Size = UDim2.fromOffset(q(640, 400), q(36, 19)), ZIndex = 3, Parent = win.frame })
+	local picked: string? = nil
+	local cards: { [string]: any } = {}
+	local gap, foot = q(16, 8), q(108, 58)
+	local confirm, setConfirm
+	for k, choice in Config.Menu.StarterChoices do
+		-- (a pick still waiting for its model shows its stand-in: Config.Menu.StarterChoices fallback)
+		local useFallback = choice.fallback ~= nil and not Cars.forSale(choice.id)
+		local carId = if useFallback then choice.fallback :: string else choice.id
+		local feel = if useFallback then choice.fallbackFeel or choice.feel else choice.feel
+		local spec = Cars.ById[carId]
+		if not spec then
+			continue
+		end
+		local have = owned[carId] == true
+		local place = cell(k, #Config.Menu.StarterChoices, 1, gap)
+		place.Size += UDim2.fromOffset(0, -foot)
+		local b = Pack.card(Pack.LOOK[if have then "grey" else "blue"], place, "TextButton")
+		b.Name = carId
+		b.Parent = win.page
+		cards[carId] = b
+		line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", Size = UDim2.new(1, -q(80, 42), 0, q(40, 22)) })
+		-- the colour it comes in
+		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
+		new("UIStroke", { Color = Pack.INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = paint })
+		local _, setClass = Pack.classBadge(q(34, 18), { Position = UDim2.fromOffset(q(24, 12), q(66, 33)), ZIndex = 3, Parent = b })
+		setClass(classOf(spec.Id))
+		line(b, if have then "OWNED" else string.upper(Cars.ClassLabels[spec.Class] or spec.Class), q(68, 34), q(20, 12), Pack.GOLD, { Position = UDim2.fromOffset(q(132, 70), q(68, 34)), Size = UDim2.new(1, -q(150, 80), 0, q(30, 16)) })
+		line(b, feel, q(116, 58), q(23, 13))
+		local y = q(172, 84)
+		for _, s in {
+			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, speedText(spec.TopSpeed) },
+			{ "0-60 MPH", BEST_060 / spec.ZeroToSixty, string.format("%.1f s", spec.ZeroToSixty) },
+			{ "HANDLING", spec.Handling, string.format("%d / 100", math.floor(spec.Handling * 100 + 0.5)) },
+		} do
+			line(b, s[1], y, q(20, 11.5))
+			line(b, s[3], y, q(20, 11.5), Pack.GOLD, { TextXAlignment = RIGHT })
+			local back, fill = Pack.bar({ Position = UDim2.fromOffset(q(24, 12), y + q(36, 18)), Size = UDim2.new(1, -q(48, 24), 0, q(14, 7)), ZIndex = 3, Parent = b }, q(4, 2))
+			local _ = back
+			fill.ZIndex = 3
+			fill.Size = UDim2.fromScale(math.clamp(s[2] :: number, 0.04, 1), 1)
+			y += q(82, 45)
+		end
+		local pick = new("UIStroke", { Name = "Pick", Color = Pack.GOLD, Thickness = q(6, 3), LineJoinMode = Enum.LineJoinMode.Miter, Enabled = false, Parent = b })
+		pick.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		M.focus(b, function()
+			if have then
+				UI.toast("You own the " .. spec.Name .. ": pick another")
+				return
+			end
+			picked = carId
+			for id, c in cards do
+				c.Pick.Enabled = id == picked
+			end
+			setConfirm("CLAIM THE " .. string.upper(spec.Name), "gold")
+		end)
+	end
+	confirm = Pack.new("TextButton", { Name = "Confirm", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot - gap), ZIndex = 3, Parent = win.page })
+	local _, set = plate(confirm, { Size = UDim2.fromScale(1, 1) }, q(38, 20))
+	setConfirm = set
+	setConfirm("PICK A CAR ABOVE", "dark")
+	M.focus(confirm, function()
+		if not picked then
+			return
+		end
+		setConfirm("ONE MOMENT...", "dark")
+		local result = M.claimCar(picked)
+		if result.ok then
+			UI.popup(if pack then "STARTER PACK CAR" else "YOUR FIRST CAR", 0, Pack.GOLD)
+			local id = picked
+			M.close()
+			M.drive(id)
+		elseif win.frame.Parent then
+			setConfirm(result.message or "Try again", "dark")
+		end
+	end)
+	M.enterCards(win.page)
+end
+
+return MenuPages
