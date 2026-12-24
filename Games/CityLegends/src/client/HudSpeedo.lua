@@ -28,7 +28,6 @@ local GREY = Color3.fromRGB(160, 168, 186)
 ---------------------------------------------------------------------
 -- State
 ---------------------------------------------------------------------
-local isTouch = false
 local holder: any
 local style = "Analogue"
 local redline = 7
@@ -186,26 +185,15 @@ local function layout()
 	holder.Size = if a then analogue.Size else digital.Size
 end
 
-local function place()
-	local k = Pack.scaleNow()
-	-- (phones: left of BRAKE, as drawn; a small phone moves it a little under the pedals' edge, never under the thumb)
-	holder.Position = if isTouch then UDim2.new(1, -198 * k, 1, -8 * k) else UDim2.new(1, -32 * k, 1, -28 * k)
-end
-
 function HudSpeedo.build(parent: Instance, touch: boolean): Frame
-	isTouch = touch
 	local D = if touch then 118 else 290
-	holder = Pack.scaled({ Name = "Speedometer", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(D, D), Parent = parent })
+	-- (phones: left of BRAKE, as drawn)
+	holder = Pack.scaled({ Name = "Speedometer", AnchorPoint = Vector2.new(1, 1), Position = if touch then UDim2.new(1, -198, 1, -8) else UDim2.new(1, -32, 1, -28), Size = UDim2.fromOffset(D, D), Parent = parent })
 	buildAnalogue(D)
 	buildDigital(if touch then 150 else 330, if touch then 66 else 124)
 	buildNumbers()
 	dRed.Size = UDim2.fromScale(1 - redline / dialMax, 1)
 	layout()
-	place()
-	local cam = workspace.CurrentCamera
-	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(place)
-	end
 	-- Studio test hook (Claude's screenshots): workspace attribute PreviewSpeedo switches the style
 	if game:GetService("RunService"):IsStudio() then
 		workspace:GetAttributeChangedSignal("PreviewSpeedo"):Connect(function()

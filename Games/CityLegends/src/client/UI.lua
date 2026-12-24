@@ -222,8 +222,9 @@ local unitsToggle: TextButton
 local gearboxToggle: TextButton
 local speedKmh = false
 -- warning lights under the speedometer
-local blinkL: TextLabel
-local blinkR: TextLabel
+local LAMP_GREEN = Color3.fromRGB(70, 230, 110)
+local blinkL: any
+local blinkR: any
 local engineLamp: TextLabel
 local parkLamp: TextLabel
 local tcLamp: TextLabel
@@ -234,10 +235,9 @@ local checkLamp: TextLabel? = nil
 local lowFuelLamp: TextLabel? = nil
 local fuelFill: Frame? = nil
 local fuelBack: Frame? = nil
-local fuelText: TextLabel? = nil
-local lampButton: TextButton? = nil
+local fuelIcon: any = nil
+local lampButton: any = nil
 local lampMark: TextLabel? = nil
-local hudLevelOff = false -- (26 Nov) Settings > Level bar: HIDE
 -- (26 Nov) declared here: the touch controls (built above its body) draw their small buttons with it
 local icon: (kind: string, parent: Instance, size: number, color: Color3?) -> Frame
 local BEAM_BLUE = Color3.fromRGB(80, 160, 255)
@@ -380,8 +380,6 @@ end
 local touchHolder: Frame? = nil
 local touchPillParent: Frame? = nil
 local touchOnFoot = true
-local touchReadout: ((number, number, string) -> ())? = nil -- speed, rev share, gear (the phone's speed box)
-local touchFuel: Frame? = nil
 UI.onCarKey = nil :: ((Enum.KeyCode) -> ())? -- a driving key from the phone's buttons (Driving sets it)
 UI.onNitroTouch = nil :: ((boolean) -> ())? -- the N2O button held / let go (Driving sets it)
 UI.showNitroButton = function(_on: boolean) end
@@ -417,13 +415,8 @@ function UI.buildTouchControls()
 	local left = cluster(holder, Vector2.new(0, 1), UDim2.new(0, 16, 1, -14), 172, 78)
 	local right = cluster(holder, Vector2.new(1, 1), UDim2.new(1, -16, 1, -14), 300, 204)
 	-- (the middle shows on foot too: the GET IN button lives there; it sits between the arrows and the dial)
-	local middle = cluster(sg, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 176, 92)
+	local middle = cluster(sg, Vector2.new(0.5, 1), UDim2.new(0.5, -64, 1, -8), 176, 92)
 	touchPillParent = middle
-	local function fit()
-		middle.Position = UDim2.new(0.5, -64 * Pack.scaleNow(), 1, -8)
-	end
-	sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	fit()
 	-- a held button: style = a PackKit tile ("tile", "dark", "red", "green"), nil = only what is drawn on it
 	local function touchButton(parent: Instance, text: string, pos: UDim2, size: UDim2, style: string?, onDown: () -> (), onUp: () -> ()): (any, any)
 		local b: any = Pack.piece(style or "tile", nil, { Name = text, AnchorPoint = Vector2.new(0, 1), Position = pos, Size = size, Parent = parent }, "ImageButton")
@@ -883,92 +876,82 @@ end
 local carStripSet: ((any) -> ())? = nil
 local function buildSpeedometer()
 	-- (owner, 2026-11-03) the speedometer is HudSpeedo: Analogue or Digital (Settings), both with
-	-- the big digital speed; the warning lights stay here, in a row under it
-	local gauge = HudSpeedo.build(hud, UI.isTouch)
-	local size = if UI.isTouch then 120 else 224
+	-- the big digital speed. (24 Dec) over it, right-aligned: the fuel, then the warning lights
+	local touch = UI.isTouch
+	local gauge = HudSpeedo.build(hud, touch)
+	local fuelH = if touch then 14 else 28
+	local lampH = if touch then 16 else 26
 	local lamps = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -4),
-		Size = UDim2.new(0, size * 1.3, 0, math.max(14, size * 0.075)),
+		Name = "Lamps",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, 0, 0, -fuelH - (if touch then 6 else 12)),
+		Size = UDim2.fromOffset(if touch then 300 else 620, lampH),
 		BackgroundTransparency = 1,
-		ZIndex = 3,
 		Parent = gauge,
 	}, {
 		new("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 8),
+			Padding = UDim.new(0, if touch then 8 else 14),
 		}),
 	})
-	local function lamp(text: string, color: Color3, order: number): TextLabel
-		return label({
-			Text = text,
-			TextSize = math.max(10, math.floor(size * 0.055)),
-			Font = Enum.Font.GothamBlack,
+	local function lamp(text: string, color: Color3, order: number): any
+		return Pack.text(text, if touch then 11.5 else 19, if touch then 3.4 else 5.5, {
 			TextColor3 = color,
-			TextStrokeTransparency = 0.6,
 			AutomaticSize = Enum.AutomaticSize.X,
 			Size = UDim2.fromScale(0, 1),
 			LayoutOrder = order,
 			Visible = false,
-			ZIndex = 3,
 			Parent = lamps,
 		})
 	end
-	local GREEN = Color3.fromRGB(70, 230, 110)
-	blinkL = lamp("◀", GREEN, 1)
+	local function blinker(kind: string, order: number): any
+		return Pack.icon(kind, if touch then 15 else 26, { ImageColor3 = LAMP_GREEN, LayoutOrder = order, Visible = false, Parent = lamps })
+	end
+	blinkL = blinker("left", 1)
 	engineLamp = lamp("ENGINE OFF", Theme.Danger, 2)
 	parkLamp = lamp("(P)", Theme.Danger, 3)
 	tcLamp = lamp("TC OFF", Theme.Warning, 4)
-	lightsLamp = lamp("LIGHTS", GREEN, 5)
+	lightsLamp = lamp("LIGHTS", LAMP_GREEN, 5)
 	towLamp = lamp("TOWING", Theme.Warning, 6)
-	cruiseLamp = lamp("CRUISE", GREEN, 7)
+	cruiseLamp = lamp("CRUISE", LAMP_GREEN, 7)
 	checkLamp = lamp("CHECK ENGINE", Theme.Warning, 8)
 	lowFuelLamp = lamp("LOW FUEL", Theme.Warning, 9)
-	blinkR = lamp("▶", GREEN, 10)
-	-- (2026-11-07) the fuel gauge: a thin bar under the speedometer's warning lights
-	do
-		local w = math.floor(size * 0.46)
-		local holder = new("Frame", { Name = "FuelGauge", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 2), Size = UDim2.fromOffset(w, 14), BackgroundTransparency = 1, Visible = false, ZIndex = 3, Parent = gauge })
-		fuelText = label({ Text = "FUEL", TextSize = 10, Font = Enum.Font.GothamBold, TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(38, 14), ZIndex = 3, Parent = holder })
-		local back = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 40, 0.5, 0), Size = UDim2.new(1, -40, 0, 5), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 3, Parent = holder }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-		fuelFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 3, Parent = back }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-		fuelBack = holder
-	end
-	-- (2026-11-03, car levels) the car's class badge, its car level and XP bar, above the lights
-	local h = if UI.isTouch then 18 else 22
+	blinkR = blinker("right", 10)
+	-- (2026-11-07) the fuel (or battery) gauge: the drawing of a pump and a bar
+	fuelBack = new("Frame", { Name = "FuelGauge", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(if touch then 84 else 190, fuelH), BackgroundTransparency = 1, Visible = false, Parent = gauge })
+	fuelIcon = Pack.icon("fuel", fuelH, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Parent = fuelBack })
+	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.new(1, -fuelH * 1.4, 0, if touch then 7 else 14), Parent = fuelBack })
+	fill.UIGradient:Destroy() -- (its colour says how full)
+	fuelFill = fill
+end
+
+-- (2026-11-03, car levels) the car's class badge, its car level and XP bar: PC over the dial's lights, a phone under
+-- your own level, only while parked in a car (calm HUD)
+local function buildCarStrip(wallet: any)
+	local touch = UI.isTouch
+	local h = if touch then 16 else 30
+	local gap = math.floor(h * 2.75) + (if touch then 8 else 14)
 	local strip = new("Frame", {
 		Name = "CarStrip",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -4 - math.max(14, size * 0.075) - 6),
-		Size = UDim2.fromOffset(math.floor(h * 2.9) + 8 + (if UI.isTouch then 96 else 120), h),
+		AnchorPoint = if touch then Vector2.zero else Vector2.new(1, 1),
+		Position = if touch then UDim2.fromOffset(2, 62) else UDim2.new(1, 0, 0, -80),
+		Size = UDim2.fromOffset(gap + (if touch then 84 else 170), h),
 		BackgroundTransparency = 1,
 		Visible = false,
-		ZIndex = 3,
-		Parent = gauge,
+		Parent = if touch then wallet else hud:FindFirstChild("Speedometer"),
 	})
-	local _, setBadge = classBadge({ Height = h, ZIndex = 3, Parent = strip })
-	local lvl = label({
-		Text = "",
-		TextSize = math.floor(h * 0.62),
-		Font = Enum.Font.GothamBlack,
-		TextStrokeTransparency = 0.55,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(math.floor(h * 2.9) + 8, 0),
-		Size = UDim2.new(1, -math.floor(h * 2.9) - 8, 0, math.floor(h * 0.62)),
-		ZIndex = 3,
-		Parent = strip,
-	})
-	local back = new("Frame", { Position = UDim2.new(0, math.floor(h * 2.9) + 8, 1, -5), Size = UDim2.new(1, -math.floor(h * 2.9) - 8, 0, 4), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 3, Parent = strip }, { corner(2) })
-	local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Accent2, BorderSizePixel = 0, ZIndex = 3, Parent = back }, { corner(2) })
+	local _, setBadge = Pack.classBadge(h, { Parent = strip })
+	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, 0), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
+	local _, fill = Pack.bar({ Position = UDim2.new(0, gap, 1, if touch then -4 else -8), Size = UDim2.new(1, -gap, 0, if touch then 4 else 8), Parent = strip }, if touch then 1.6 else 3)
 	carStripSet = function(info: { [string]: any }?)
 		strip.Visible = info ~= nil
 		if not info then
 			return
 		end
-		setBadge(info.letter, info.pi)
+		setBadge(info.letter, info.pi, Config.CarClasses.Colors[info.letter])
 		lvl.Text = if info.level >= Config.CarLevels.Max then "CAR LV MAX" else "CAR LV " .. info.level
 		fill.Size = UDim2.fromScale(if info.need > 0 then math.clamp(info.xp / info.need, 0, 1) else 1, 1)
 	end

@@ -13,7 +13,8 @@
 	PackKit.badge(parent, size, props)      the tilted red number: returns the frame and set(n)
 	PackKit.classBadge(height, props)       the car class letter + number: returns the frame and set(letter, number)
 	PackKit.bar(props, k)                   an outlined bar with a gold fill: returns the frame and the fill
-	PackKit.scaled(props)                   a frame whose content grows with the screen (drawn for 844 x 390 / 1600 x 900)
+	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
+	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
 	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X
 ]]
 
@@ -307,7 +308,7 @@ end
 ---------------------------------------------------------------------
 -- the size of the screen: phones are drawn at 390 high, PC at 900
 ---------------------------------------------------------------------
-local scales: { [UIScale]: number } = {}
+local scales: { [any]: { any } } = {} -- [UIScale] = { own scale, frame, Position in drawing px, real px on top of Y }
 function PackKit.scaleNow(): number
 	local cam = workspace.CurrentCamera
 	local h = if cam then cam.ViewportSize.Y else 720
@@ -322,21 +323,24 @@ end
 
 local function rescale()
 	local k = PackKit.scaleNow()
-	for s, own in scales do
+	for s, d in scales do
 		if s.Parent then
-			s.Scale = k * own
+			local p = d[3]
+			s.Scale = k * d[1]
+			d[2].Position = UDim2.new(p.X.Scale, p.X.Offset * k, p.Y.Scale, p.Y.Offset * k + d[4])
 		else
 			scales[s] = nil -- (its screen is gone)
 		end
 	end
 end
 
-function PackKit.scaled(props: { [string]: any }, own: number?): any
+function PackKit.scaled(props: { [string]: any }, own: number?, px: number?): any
 	local f = new("Frame", { BackgroundTransparency = 1 })
-	local s = new("UIScale", { Scale = PackKit.scaleNow() * (own or 1), Parent = f })
-	scales[s] = own or 1
-	for k, v in props do
-		f[k] = v
+	local k, p = PackKit.scaleNow(), props.Position or UDim2.new()
+	local s = new("UIScale", { Scale = k * (own or 1), Parent = f })
+	scales[s] = { own or 1, f, p, px or 0 }
+	for key, v in props do
+		f[key] = if key == "Position" then UDim2.new(p.X.Scale, p.X.Offset * k, p.Y.Scale, p.Y.Offset * k + (px or 0)) else v
 	end
 	return f
 end
