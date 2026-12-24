@@ -158,7 +158,7 @@ local function words(page, v, W, H, list, best)
 	K.text(hold, Cars.get(car.id).Name, v.fn * 1.7, 0, 0, wide, v.fn * 2.1, { FontFace = K.HEAVY })
 	local says, color = S.get("crate.waits"), K.GREEN
 	if many then
-		says, color = outcome(car)
+		says = "" -- (its card says it)
 	elseif not car.new then
 		says, color = S.get("crate.haveIt", K.money(car.back)), K.GOLD_TEXT
 	elseif not car.waits then
@@ -325,7 +325,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			local far = (pos - look).Magnitude * TAN * 2
 			local side = 0
 			if many then
-				side = far * aspect * 0.18
+				side = far * aspect * 0.075
 			end
 			cf = cf * CFrame.new(side, -far * 0.1, 0)
 		end
@@ -415,7 +415,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 			local opens = part(t, at.swing, at.reveal)
 			if not tier.lamps then
-				leak = math.max(leak, part(t, at.swing, at.swing + 0.08) * (1 - part(opens, 0.12, 0.5)))
+				leak = math.max(leak, part(t, at.swing, at.swing + 0.08) * (1 - part(opens, 0.05, 0.4)))
 			end
 			local gap = 2 * CrateArt.hinge[1] * (1 - math.cos(math.rad(OPEN) * out(opens)))
 			seam.Visible = leak > 0.01 and not shows
@@ -503,8 +503,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			Audio.boom(0.3 + 0.5 * tier.flash)
 		end)
 	end
+	-- the note of the name: a small one for a small find
+	local note = "Confirm"
+	if tier.sparks > 0 then
+		note = "LevelUp"
+	end
 	cue(at.reveal + 0.22, function()
-		Audio.ui("LevelUp")
+		Audio.ui(note)
 	end)
 	if many then
 		for i = 1, #list do
@@ -575,7 +580,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if not ended and open then
 			-- (the sounds that are left don't come: one, for the car)
 			cues = {}
-			Audio.ui("LevelUp")
+			Audio.ui(note)
 			finish()
 		end
 	end
@@ -626,7 +631,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 
 	if calm then
 		-- the last picture, out of the dark
-		Audio.ui("LevelUp")
+		Audio.ui(note)
 		finish()
 		local wash = new("Frame", { BackgroundColor3 = K.INK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = layer })
 		tween(wash, 0.5, { BackgroundTransparency = 1 })

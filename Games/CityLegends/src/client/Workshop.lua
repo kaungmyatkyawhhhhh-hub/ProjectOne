@@ -1354,6 +1354,9 @@ local function buildGui()
 
 	-- everything stands in `root`: the whole screen, drawn BASE high (on a phone inside the notch's safe room)
 	local function safe(): (number, number, number, number) -- x, y, w, h in screen px
+		if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true then
+			return 0, 0, 812, 375 -- (Studio's phone preview: play_kit.luau scales this box up)
+		end
 		local size = g.AbsoluteSize
 		if size.X < 10 then
 			size = camera.ViewportSize

@@ -264,7 +264,7 @@ function HousingClient.openCatalog(focus: string?)
 	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
 
 	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {

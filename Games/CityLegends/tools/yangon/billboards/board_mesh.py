@@ -81,12 +81,12 @@ def rungs(b, x0, d, side, y0, y1, step, w=.95, out=.55):
 def arm(b, ln, x, y, z0, s, reach, drop=.0):
     """a white-grey lattice arm from the top edge (z0) out to s * reach, a floodlight looking back down at the print"""
     f = V(0, 0, s); a0, a1 = V(x, y + .25, z0), V(x, y + 1.15, z0 + s * reach); c0, c1 = V(x, y + 1.15, z0), V(x, y + 1.45, z0 + s * reach)
-    b.beam(a0, a1, .16, .16, row="galv", caps=(0, 0)); b.beam(c0, c1, .16, .16, row="galv", caps=(0, 0)); b.beam(c0 + V(0, .1, 0), a0 - V(0, .5, 0), .2, .2, (0, 0, 1), row="galv", caps=(1, 0))
+    b.beam(a0, a1, .16, .16, patch="cable", caps=(0, 0)); b.beam(c0, c1, .16, .16, patch="cable", caps=(0, 0)); b.beam(c0 + V(0, .1, 0), a0 - V(0, .5, 0), .2, .2, (0, 0, 1), patch="cable", caps=(1, 0))
     n = 4
     for i in range(n):
         t0, t1 = i / n, (i + 1) / n; lo, hi = a0 + (a1 - a0) * t0, c0 + (c1 - c0) * t1
-        b.beam(lo, hi, .09, .09, (1, 0, 0), row="galv", caps=(0, 0))
-        if i < n - 1: b.beam(hi, a0 + (a1 - a0) * t1, .09, .09, (1, 0, 0), row="galv", caps=(0, 0))
+        b.beam(lo, hi, .09, .09, (1, 0, 0), patch="cable", caps=(0, 0))
+        if i < n - 1: b.beam(hi, a0 + (a1 - a0) * t1, .09, .09, (1, 0, 0), patch="cable", caps=(0, 0))
     look = unit(V(0, -.82, -s * .57)); hx = V(1, 0, 0); c = V(x, y + 1.05, z0 + s * (reach + .35)); up = np.cross(hx, look)
     b.beam(c - look * .3, c + look * .22, 1.7, 1.15, up, patch="dark", caps=(1, 1))
     q = c + look * .28; w, h = .72, .46
@@ -146,7 +146,7 @@ def make_S():
     b.beam((-W / 2 + .5, y0 - .55, zf + .1), (W / 2 - .5, y0 - .55, zf + .1), .16, 1.1, (0, 0, 1), row="grate", full="tb", faces="tbsn")
     for x in np.linspace(-W / 2 + 1.4, W / 2 - 1.4, 5): b.beam((x, y0 - .7, zf + .5), (x, y0 + .3, zf + .5), .16, .2, (0, 0, 1), row="green", caps=(1, 0))
     for x in (-6, 6): arm(b, ln, x, y0 + H, zb + .1, -1, 2.7)
-    return b.m, ln.m, dict(face=[W - .5, H - .5, .42], at=[0, y0 + H / 2, zf])
+    return b.m, ln.m, dict(face=[W - .5, H - .5, .2], at=[0, y0 + H / 2, zf - .11])
 def bake(m, face, n=128, reach=7.0, dark=.5):
     """soft contact shadows as corner colours: rays over the open half ball of each corner, against the model, print and ground"""
     P = np.array(m.P); N = np.array(m.N); T = np.array(m.T).reshape(-1, 3); tri = P[T]

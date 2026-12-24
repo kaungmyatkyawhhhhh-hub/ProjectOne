@@ -698,8 +698,8 @@ local function buildDuelPill()
 	local b: TextButton = kit.button("", Color3.fromRGB(255, 160, 40), {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -112),
-		Size = UDim2.fromOffset(if UI.isTouch then 210 else 250, 40),
-		TextSize = 14,
+		Size = if UI.isTouch then UDim2.fromOffset(210, 40) else UDim2.fromOffset(360, 48),
+		TextSize = if UI.isTouch then 14 else 20,
 		TextColor3 = Color3.fromRGB(255, 190, 90),
 		Visible = false,
 		ZIndex = 12,

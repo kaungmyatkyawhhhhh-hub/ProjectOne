@@ -129,10 +129,11 @@ local PIECE: { [string]: { any } } = {
 	green = { 544, 2, 48, 128, Rect.new(20, 20, 28, 108) },
 	paint = { 596, 2, 48, 128, Rect.new(20, 20, 28, 108) }, -- (white: takes any colour)
 	dark = { 648, 2, 48, 128, Rect.new(20, 20, 28, 108) },
-	-- (the middle stays off the piece's own edges: with 0 and 128 Roblox drew it 6 px too high, the bottom outline was gone)
-	slant_paint = { 2, 2, 420, 128, Rect.new(70, 14, 100, 114) },
-	slant_dark = { 2, 134, 420, 128, Rect.new(70, 14, 100, 114) },
-	slant_band = { 2, 266, 420, 128, Rect.new(70, 14, 100, 114) },
+	-- (seen in Play: with the middle from edge to edge Roblox lost the bottom outline, near the edge the slant broke in
+	--  two; a thin middle halfway up draws clean at every size)
+	slant_paint = { 2, 2, 420, 128, Rect.new(70, 62, 100, 66) },
+	slant_dark = { 2, 134, 420, 128, Rect.new(70, 62, 100, 66) },
+	slant_band = { 2, 266, 420, 128, Rect.new(70, 62, 100, 66) },
 	bar = { 2, 398, 420, 112, Rect.new(30, 20, 60, 92) },
 	panel = { 440, 390, 112, 118, Rect.new(30, 30, 82, 88) },
 	badge = { 440, 136, 48, 48, Rect.new(18, 18, 30, 30) },
@@ -557,12 +558,7 @@ function PackKit.slant(style: string, words: string, size: number, props: { [str
 	local b = PackKit.piece("slant_" .. style, nil, props, "ImageButton")
 	b.Name = if props and props.Name then props.Name else "Slant"
 	-- the slant and the outline keep their shape: the ends scale with the height
-	-- (measured on screen: a UIScale over it doesn't scale the slices, so the slant broke in two)
-	local function ends()
-		b.SliceScale = math.max(1, if b.AbsoluteSize.Y > 1 then b.AbsoluteSize.Y else b.Size.Y.Offset) / 128
-	end
-	ends()
-	b:GetPropertyChangedSignal("AbsoluteSize"):Connect(ends)
+	b.SliceScale = math.max(1, b.Size.Y.Offset) / 128
 	local pad = math.floor(b.Size.Y.Offset * (if style == "band" then 0.44 else 0.4))
 	local word = PackKit.text(words, size, size * 0.23, {
 		Name = "Word",

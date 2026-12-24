@@ -300,7 +300,7 @@ function GoalsClient.open(tab: string?)
 	local tw = math.min(q(190, 96), math.floor(free / #tabs) - gap)
 	local buttons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
-	local info = Pack.text("", q(26, 13), 0, { Name = "Info", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 11)), Size = UDim2.fromOffset(free - #tabs * (tw + gap) - q(10, 5), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local info = Pack.text("", q(26, 13), 0, { Name = "Info", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 11)), Size = UDim2.fromOffset(free - #tabs * (tw + gap) - q(28, 7), q(50, 24)), ZIndex = 3, Parent = win.frame })
 	Pack.fitLine(info, function()
 		return Pack.textSize(q(26, 13))
 	end, q(18, 9))

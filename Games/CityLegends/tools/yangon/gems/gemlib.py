@@ -126,3 +126,29 @@ def write(path, parts):
     js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     with open(path, 'wb') as f: f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf))
     return info
+
+
+def flicker(parts, gap=.049):
+    """the same test as kitlib's (faces looking the same way, closer than `gap`, covering each other), fast enough for the whole hall"""
+    import numpy as np
+    G = {}; bad = {}
+    for m in parts:
+        for t in m.T:
+            n = (t[0][1] - t[0][0]).cross(t[0][2] - t[0][0])
+            if n.length < 1e-7: continue
+            n.normalize(); G.setdefault(tuple(round(x * 40) / 40 + 0. for x in n), []).append((m.name, t[0]))
+    for n, L in G.items():
+        N = V(n).normalized(); u = N.orthogonal().normalized(); w = N.cross(u); P = np.array([[[p.dot(u), p.dot(w), p.dot(N)] for p in t] for _, t in L]); lo, hi = P.min(1), P.max(1); d = P[:, :, 2].mean(1)
+        for i in range(len(L) - 1):
+            j = i + 1 + np.nonzero((lo[i + 1:, 0] < hi[i, 0] - .01) & (hi[i + 1:, 0] > lo[i, 0] + .01) & (lo[i + 1:, 1] < hi[i, 1] - .01) & (hi[i + 1:, 1] > lo[i, 1] + .01) & (np.abs(d[i + 1:] - d[i]) < gap))[0]
+            for k in j:
+                A, B = P[i, :, :2], P[k, :, :2]; sep = False
+                for q in (A, B):
+                    for e in range(3):
+                        v = q[(e + 1) % 3] - q[e]; a = np.array((v[1], -v[0])); a = a / (np.hypot(*a) or 1); x, y = A @ a, B @ a
+                        if x.max() <= y.min() + .006 or y.max() <= x.min() + .006: sep = True; break
+                    if sep: break
+                if not sep:
+                    c = bad.setdefault((L[i][0], L[k][0], tuple(round(x, 1) for x in n), round(float(abs(d[k] - d[i])), 3)), [0, []]); c[0] += 1
+                    if len(c[1]) < 3: s = (L[i][1][0] + L[i][1][1] + L[i][1][2]) / 3; c[1].append(tuple(round(x, 2) for x in s))
+    return bad

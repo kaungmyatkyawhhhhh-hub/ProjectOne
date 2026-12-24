@@ -33,6 +33,6 @@ if 'noflicker' not in opt:
     for nme, S_ in (('kit', [[body, sa, side, tubes], [body, sb], [col], [mos], [sto], [sta], [tre]]), ('room', [[m for m in room if m.tex != 'glass'] + [moved(o, w) for o, w in scene[len(room):] if o in (col, mos, body, sta, tre)]])):
         for ps in S_:
             bad = flicker(ps); print('FLICKER', nme, ps[0].name, len(bad))
-            for k, v in sorted(bad.items(), key=lambda q: -q[1][0])[:14]: print('  ', [x if not isinstance(x, tuple) or x[0] != 'uv' else 'uv' for x in k], v)
+            for k, v in sorted(bad.items(), key=lambda q: -q[1][0])[:16]: print('  ', *k, v)
 print('built in %.0f s' % (time.time() - t0))
 pickle.dump(([(m.name, m.tex, [([tuple(p) for p in t[0]], [tuple(p) for p in t[1]], [tuple(c) for c in t[2]], t[3][2] if isinstance(t[3], tuple) else None) for t in m.T]) for m in room + kit], [(m.name, [list(r) for r in (w or Matrix.Identity(4))]) for m, w in scene]), open(os.path.join(os.environ.get('GEMS_TMP', D), 'scene.pkl'), 'wb'))

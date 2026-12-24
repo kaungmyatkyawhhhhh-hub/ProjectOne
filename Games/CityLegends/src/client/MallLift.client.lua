@@ -32,6 +32,7 @@ panel.Position = UDim2.new(0.5, 0, 1, -150)
 panel.AutomaticSize = Enum.AutomaticSize.X
 panel.Size = UDim2.fromOffset(0, 92)
 panel.Parent = gui
+Instance.new("UIScale", panel).Scale = if game:GetService("UserInputService").TouchEnabled then 1 else 1.25 -- (a PC screen is bigger)
 local pad = Instance.new("UIPadding", panel)
 pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12), UDim.new(0, 8), UDim.new(0, 10)
 Pack.text("LIFT", 13, 3, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0, 16), Parent = panel })

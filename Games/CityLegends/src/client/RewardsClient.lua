@@ -801,7 +801,7 @@ function RewardsClient.open(tab: string?)
 	screen = back
 	local tabW, tabGap, gap = q(236, 118), q(8, 4), q(24, 10)
 	bodyW, bodyH = win.w - tabW - gap, win.h
-	local goW, xRoom = q(220, 112), q(108, 56)
+	local goW, xRoom = q(220, 112), q(122, 56)
 	local go = press("dark", "WAYPOINT", q(26, 14), { Name = "Waypoint", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -xRoom, 0, q(16, 3)), Size = UDim2.fromOffset(goW, q(70, 38)), ZIndex = 3, Parent = win.frame })
 	go.Activated:Connect(goThere)
 	local info = line(win.frame, "", q(24, 12.5), nil, { Name = "Info", TextXAlignment = RIGHT, Position = UDim2.fromOffset(win.free + q(10, 5), q(26, 11)), Size = UDim2.new(1, -win.free - xRoom - goW - q(26, 13), 0, q(50, 24)) })

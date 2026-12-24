@@ -130,9 +130,10 @@ local function makeOverlay(title: string, hint: string, scope: boolean): ScreenG
 	end
 	-- (24 Dec) the kit's words and red button
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	Pack.text(title, 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -28), Size = UDim2.new(1, -40, 0, 24), ZIndex = 3, Parent = gui })
-	Pack.text(hint, 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -40, 0, 18), ZIndex = 3, Parent = gui })
-	Pack.button("red", "EXIT", 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 8), Size = UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
+	local pc = not UI.isTouch -- (a PC screen has room for bigger words)
+	Pack.text(title, if pc then 24 else 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if pc then -34 else -28), Size = UDim2.new(1, -40, 0, if pc then 32 else 24), ZIndex = 3, Parent = gui })
+	Pack.text(hint, if pc then 16 else 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -40, 0, if pc then 24 else 18), ZIndex = 3, Parent = gui })
+	Pack.button("red", "EXIT", if pc then 20 else 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 8), Size = if pc then UDim2.fromOffset(130, 46) else UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
 	gui.Parent = player:WaitForChild("PlayerGui")
 	return gui
 end
