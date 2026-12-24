@@ -1,7 +1,7 @@
 # City Legends GUI with the pack tricks (24 Dec 2026)
 
 Owner: "use tips from the GUI packs because theyre really good in GUIs". Same black and gold as the approved dealer, built the way the good packs are built: [[GUI tricks from the owner's packs]].
-**Drawings only. Waiting for the owner's yes. Not in the game, nothing uploaded, no pack pictures used.**
+**Drawings only. Owner said yes on 24 Dec ("Ok good"). Not in the game, nothing uploaded, no pack pictures used.**
 
 ![[Pack tricks GUI 24 Dec/Shop.jpg]]
 ![[Pack tricks GUI 24 Dec/Main menu.jpg]]
@@ -11,7 +11,7 @@ Owner: "use tips from the GUI packs because theyre really good in GUIs". Same bl
 
 ## Logo (new name: Myanmar City)
 ![[Pack tricks GUI 24 Dec/Logo/Myanmar City logo.png]]
-Owner on earlier ones: typed letters "looks bad ... the worst looking one"; hard two-tone gold "This gradient is bad. U should use the tiktok trick ... chooses the best one in 10 and it keeps on doing until it becomes the best". Name: [[2026-12-24 New name - Myanmar City]]. **Waiting for the owner's yes.**
+Owner on earlier ones: typed letters "looks bad ... the worst looking one"; hard two-tone gold "This gradient is bad. U should use the tiktok trick ... chooses the best one in 10 and it keeps on doing until it becomes the best". Name: [[2026-12-24 New name - Myanmar City]]. **Owner, 24 Dec, after seeing the logo and both menus: "Ok good".**
 
 **How it was picked:** 7 rounds, 66 entries (each round's winner stayed in), three fresh AI judges per round who did not know which was ours. Pictures in `Logo/rounds/`. The last winner beat every newer version (2 firsts, 1 second). Judges' score for it: about 6 out of 10 against the best Roblox logos. It stopped rising after round 3, so more rounds of this idea won't help. These are AI judges, not real players.
 
