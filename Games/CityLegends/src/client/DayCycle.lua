@@ -305,9 +305,12 @@ local function underRoof(cam: Camera): boolean
 	if Lighting.GlobalShadows then
 		return false
 	end
-	local char = Players.LocalPlayer.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not hum or (hum.SeatPart and hum.SeatPart.AssemblyLinearVelocity.Magnitude > 20) then
+	-- (a driver has no walking character: the car is found by its name)
+	local me = Players.LocalPlayer
+	local cars = workspace:FindFirstChild("PlayerCars")
+	local car = cars and cars:FindFirstChild(me.Name)
+	local root = car and (car :: Model).PrimaryPart
+	if not me.Character and root and root.AssemblyLinearVelocity.Magnitude > 20 then
 		return false
 	end
 	local at = cam.CFrame.Position
