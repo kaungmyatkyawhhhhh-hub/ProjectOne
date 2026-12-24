@@ -660,15 +660,17 @@ local function card(parent: Instance, y: number, o: any, name: string?, best: bo
 	local size = if plain then q(46, 24) elseif tight then q(26, 13) else q(30, 16)
 	local words = if plain then cashText(o.cash or 0) else name or (if isCar then "FREE CAR" elseif isPart then string.upper(tostring(o.part)) .. " PART" elseif o.flex then "JEWEL" else "+1 SPIN")
 	local color = if best then Pack.GOLD elseif plain then Pack.MONEY elseif rarity then rarity[2] else Pack.WHITE
-	local x = q(14, if tight then 5 else 8)
+	-- (SPIN's one reel is wide: the icon and its words stay together in the middle, like the money)
+	local box = math.min(w, q(330, 165))
+	local x = (w - box) / 2 + q(14, if tight then 5 else 8)
 	if plain then
 		text(c, words, size, color, { TextXAlignment = CENTER, TextWrapped = false }, size * 0.25)
 		return c
 	end
 	local d = if tight then q(44, 22) else q(62, 30)
-	local photo = if isCar and name then wonCar(name, { Position = UDim2.new(0, x * 0.5, 0, q(6, 3)), Size = UDim2.new(0.5, 0, 1, -q(12, 6)), Parent = c }) else nil
+	local photo = if isCar and name then wonCar(name, { Position = UDim2.new(0, x - q(7, 4), 0, q(6, 3)), Size = UDim2.new(0, box * 0.5, 1, -q(12, 6)), Parent = c }) else nil
 	if photo then
-		x += math.floor(w * 0.5)
+		x += math.floor(box * 0.5)
 	else
 		Pack.icon(if isCar then "cars" elseif isPart then "engine" elseif o.flex then "gem" else "ticket", d, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, x, 0.5, 0), ZIndex = 3, Parent = c })
 		x += math.floor(d * 1.14) + q(14, if tight then 4 else 8)

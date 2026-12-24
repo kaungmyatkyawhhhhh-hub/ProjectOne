@@ -161,11 +161,17 @@ function PlateClient.open()
 		end
 	end
 
+	local function nothing()
+		local y = math.floor((H - q(44 + 8 + 44)) / 2)
+		Pack.icon("plate", q(44), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(W / 2, y), ZIndex = 3, Parent = page })
+		para(page, "No plates yet: your car gets one on its first drive", q(14), q(20), y + q(52), W - q(40), q(44), Pack.WHITE)
+	end
+
 	-- THIS CAR: its name and its plate between < and >, what the plate is worth, a new one
 	local function carTab()
 		local car = state.cars[pick]
 		if not car then
-			para(page, "No plates yet: your car gets one on its first drive", q(14), q(20), 0, W - q(40), H, GREY)
+			nothing()
 			return
 		end
 		local rollH = if player:GetAttribute("CratesOff") ~= true then q(48) else 0 -- (where paid random items aren't allowed: no roll)
@@ -227,9 +233,11 @@ function PlateClient.open()
 		local rowH = q(48)
 		local fieldW = math.floor((W - gap) * 0.47)
 		local field = Pack.piece("tile", nil, { Name = "Field", Size = UDim2.fromOffset(fieldW, rowH), ZIndex = 2, Parent = page })
+		Pack.icon("plate", q(26), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(9), 0.5, 0), ImageColor3 = GREY, ZIndex = 3, Parent = field })
 		local box = new("TextBox", {
 			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
+			Position = UDim2.fromOffset(q(36), 0),
+			Size = UDim2.new(1, -q(42), 1, 0),
 			FontFace = Pack.FONT,
 			PlaceholderText = "9E-9999",
 			PlaceholderColor3 = Theme.SubText,
@@ -269,7 +277,7 @@ function PlateClient.open()
 				claimLook(S.get("plates.claim", money(r.price)), if (state.cash or 0) >= r.price then "gold" else "off")
 			else
 				want = nil
-				quote.Text = S.get("plates.taken") .. "  ·  " .. S.get("plates.quote", money(r.price), reasons(r.why))
+				quote.Text = S.get("plates.taken") .. (if #r.why > 0 then "  ·  " .. reasons(r.why) else "")
 				quote.TextColor3 = Theme.Danger
 				claimLook(S.get("plates.check"), "dark")
 			end
@@ -355,7 +363,7 @@ function PlateClient.open()
 		end
 		list.CanvasSize = UDim2.fromOffset(0, shown * (rowH + rowGap) - rowGap + 2 * edge)
 		if shown == 0 then
-			para(page, "No plates yet: your car gets one on its first drive", q(14), q(20), 0, W - q(40), H, GREY)
+			nothing()
 		end
 	end
 

@@ -169,6 +169,8 @@ def ring_of(o, n, start=0, skip=()):
 
 def lathe(prof, mat, seg=128, closed=False, arc=360, smooth=30, heat=None):
     """turns a profile [(r, z) ...] round Z; closed: the profile is a loop (a ring)"""
+    if heat:  # steps small enough for the burnt colours to fade
+        prof = [tuple(np.array(a) + (np.array(b) - np.array(a)) * i / k) for a, b in zip(prof, prof[1:]) for k in [max(1, int(math.dist(a, b) / 0.025))] for i in range(k)] + [prof[-1]]
     n = len(prof)
     full = abs(arc) >= 360
     cols = seg if full else seg + 1

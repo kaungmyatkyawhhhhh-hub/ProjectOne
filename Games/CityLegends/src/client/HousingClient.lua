@@ -619,7 +619,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	if #options == 0 then
 		local f, body = panel("LOT " .. lot.number .. "  ·  " .. TIER_NAME[tier] .. " TIER", "FOR SALE", 440, 214)
 		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one at Legends Realty, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 66) })
-		local open = bar(body, 76, 50, "go", "house", "SEE THE HOUSES")
+		local open = bar(body, 76, 50, "go", "plan", "SEE THE HOUSES")
 		open.Activated:Connect(function()
 			HousingClient.openCatalog(nil)
 		end)
@@ -807,7 +807,8 @@ function HousingClient.openMenu(lotId: string?)
 end
 
 function HousingClient.openRoommates(lotId: string, current: { { id: number, name: string } })
-	local f, body = panel("ROOMMATES", "THEY CAN USE YOUR HOUSE AND OPEN ITS GATES", 440, 420)
+	-- (as tall as its players need)
+	local f, body = panel("ROOMMATES", "THEY CAN USE YOUR HOUSE AND OPEN ITS GATES", 440, math.clamp(88 + 58 * #Players:GetPlayers(), 236, 420))
 	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -58), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 73, Parent = body }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})

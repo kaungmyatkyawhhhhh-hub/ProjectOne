@@ -374,6 +374,7 @@ local function build()
 	end
 	refs.newsTag:GetPropertyChangedSignal("TextBounds"):Connect(news)
 	refs.news = news
+	news()
 	y += h + q(8, 3)
 
 	-- the three tiles
