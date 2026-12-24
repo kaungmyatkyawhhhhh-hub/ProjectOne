@@ -499,7 +499,7 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 	local W, D, H = sd.hw or 70, sd.hd or 100, sd.hh or 22 -- hall width, depth, clear height
 	local FLOOR = 0.8
 	local zFront, zBack = -D / 2, D / 2
-	local CREAM = Color3.fromRGB(232, 226, 212)
+	local CREAM = Color3.fromRGB(204, 198, 186)
 	local WALLC = Color3.fromRGB(236, 234, 228)
 	local CEIL = Color3.fromRGB(246, 246, 244)
 	local BLUE = Color3.fromRGB(35, 78, 162)
@@ -544,8 +544,8 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 		local t = math.rad(-62 + 124 * (k + 0.5) / n)
 		local p = Vector3.new(math.sin(t) * R, 0, cz - math.cos(t) * R)
 		local face = at(p.X, FLOOR, p.Z) * CFrame.Angles(0, -t, 0) -- -z of this frame = towards the customers
-		mk(model, Vector3.new(6.4, 2.6, 2.8), face * CFrame.new(0, 1.3, 0), Color3.fromRGB(244, 244, 242), Enum.Material.SmoothPlastic, { name = "ServiceDesk" })
-		deco(model, Vector3.new(6.6, 0.2, 3.1), face * CFrame.new(0, 2.7, 0), Color3.fromRGB(250, 250, 250), Enum.Material.SmoothPlastic)
+		mk(model, Vector3.new(6.4, 2.6, 2.8), face * CFrame.new(0, 1.3, 0), Color3.fromRGB(214, 214, 212), Enum.Material.SmoothPlastic, { name = "ServiceDesk" })
+		deco(model, Vector3.new(6.6, 0.2, 3.1), face * CFrame.new(0, 2.7, 0), Color3.fromRGB(222, 222, 220), Enum.Material.SmoothPlastic)
 		-- the glass divider on its left edge and a monitor turned to the staff side
 		deco(model, Vector3.new(0.12, 2.4, 3), face * CFrame.new(-3.3, 4, 0), GLASSC, Enum.Material.Glass, { transparency = 0.6 })
 		deco(model, Vector3.new(2, 1.3, 0.15), face * CFrame.new(1, 3.6, 0.6) * CFrame.Angles(math.rad(8), math.pi, 0), Color3.fromRGB(26, 28, 32), Enum.Material.SmoothPlastic)
@@ -553,8 +553,8 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 		for _, c in { { -2.6, ORANGE, 0 }, { 2.9, Color3.fromRGB(44, 46, 52), math.pi } } do
 			local cf = face * CFrame.new(0, 0, c[1]) * CFrame.Angles(0, c[3], 0)
 			deco(model, Vector3.new(0.4, 1.4, 0.4), cf * CFrame.new(0, 0.7, 0), STEELC, Enum.Material.Metal)
-			mk(model, Vector3.new(2, 0.5, 2), cf * CFrame.new(0, 1.65, 0), c[2], Enum.Material.Fabric, { name = "Chair" })
-			deco(model, Vector3.new(2, 2.2, 0.4), cf * CFrame.new(0, 3, 0.9), c[2], Enum.Material.Fabric)
+			mk(model, Vector3.new(2, 0.5, 2), cf * CFrame.new(0, 1.65, 0), c[2], Enum.Material.SmoothPlastic, { name = "Chair" })
+			deco(model, Vector3.new(2, 2.2, 0.4), cf * CFrame.new(0, 3, 0.9), c[2], Enum.Material.SmoothPlastic)
 		end
 	end
 	deco(model, Vector3.new(0.12, 2.4, 3), at(math.sin(math.rad(62)) * R, FLOOR + 4, cz - math.cos(math.rad(62)) * R) * CFrame.Angles(0, -math.rad(62), 0) * CFrame.new(0, 0, 0), GLASSC, Enum.Material.Glass, { transparency = 0.6 })

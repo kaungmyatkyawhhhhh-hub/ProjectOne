@@ -374,6 +374,8 @@ function UI.toast(text: string, color: Color3?)
 	local my = toastToken
 	toast.Text = text
 	toast.TextColor3 = color or Theme.Text
+	-- (24 Dec) under the LOOT card while one is up
+	toast.Position = UDim2.fromOffset(0, if not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
 	toast.Visible = true
 	toast.TextTransparency = 0
 	local edge: any = toast:FindFirstChildOfClass("UIStroke")
@@ -1325,7 +1327,7 @@ function UI.rightStack(): any
 	rightStack = Pack.scaled({
 		Name = "RightStack",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = if touch then UDim2.new(1, -14, 0, 7) else UDim2.new(1, -36, 0, 16),
+		Position = if touch then UDim2.new(1, -14, 0, 11) else UDim2.new(1, -36, 0, 20),
 		Size = if touch then UDim2.fromOffset(200, 140) else UDim2.fromOffset(420, 300),
 		Parent = side,
 	})

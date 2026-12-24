@@ -84,8 +84,8 @@ local function buildBar()
 	})
 	local size, line = if touch then 12 else 20, if touch then 4 else 6
 	local h = if touch then 20 else 32
-	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.48, -4, 0, h), Parent = f })
-	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.52, -4, 0, h), Parent = f })
+	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.58, -4, 0, h), Parent = f })
+	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.42, -4, 0, h), Parent = f })
 	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
 	barFill = fill
 	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 14 else 0), ZIndex = 3, Parent = f })
@@ -106,16 +106,17 @@ local function refreshBar()
 	if not job then
 		return
 	end
-	l.Text = string.upper(job.name) .. " · " .. string.upper(state.title or "") .. "  R" .. tostring(state.rank or 1) .. "/5"
+	-- (24 Dec) the rank's name only: job and rank together never fitted ("DELIVERY · PARCEL RUNNER...")
+	l.Text = string.upper(state.title or job.name) .. "  R" .. tostring(state.rank or 1) .. "/5"
 	local k = if (state.span or 0) > 0 then math.clamp((state.into or 0) / state.span, 0, 1) else 1
 	tween(f, 0.3, { Size = UDim2.fromScale(k, 1) })
 	if not state.onDuty then
-		local why = if job.kind == "post" then (if state.asleep then "Off duty: keep working?" else "Go to your post") else "Off duty: drive the job"
+		local why = if job.kind == "post" then (if state.asleep then "Off duty: keep working?" else "Go to your post") else "Off duty"
 		r.Text = why
 		r.TextColor3 = Pack.WHITE
 	else
 		local left = (state.payIn or 0) - (os.clock() - stateAt)
-		r.Text = "ON DUTY · " .. UI.formatCash(state.paycheck or 0) .. " in " .. clock(left)
+		r.Text = "PAY " .. UI.formatCash(state.paycheck or 0) .. " in " .. clock(left)
 		r.TextColor3 = Pack.MONEY
 	end
 end
