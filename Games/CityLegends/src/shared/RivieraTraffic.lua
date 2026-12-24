@@ -24,8 +24,34 @@ local function bezier(p0: Vector3, p1: Vector3, p2: Vector3, t: number): Vector3
 	return p0 * (u * u) + p1 * (2 * u * t) + p2 * (t * t)
 end
 
-local function newSegment(list, p0: Vector3, p1: Vector3, p2: Vector3, kind: string): CityLayout.Segment
-	local samples = { 0 }
+-- (2026-12-24, low-end phones) the 1:1 lanes are ~176,000 pieces. Each piece used to be a table of 17-24 fields plus a
+-- 13-number arc table: about 1.4 KB, 297 MB of a phone's memory. The fields every piece of a lane shares now live once
+-- in the lane's `base` and are read through __index; a piece keeps only what is its own (id, points, length, next).
+-- Straight pieces have no arc table: CityLayout.sample never reads it for kind "lane". Read fields by name as before;
+-- don't loop over a piece's fields (pairs) or table.clone one: the shared ones would be missing.
+local NO_SAMPLES: { number } = table.freeze({}) :: any
+local TURN = { __index = table.freeze({ kind = "turn", i = 0, j = 0, axis = "X", dir = 2, lane = 1, turning = true, signal = false, speedK = 0.8, turnSpeed = 18, riviera = true }) }
+-- a lane change (way in and way out within 30 degrees): no slowing for it, and it weighs like going straight on
+-- (laneChange: Traffic gives way to cars in the lane it moves into)
+local LANE_CHANGE = { __index = table.freeze({ kind = "turn", i = 0, j = 0, axis = "X", dir = 1, lane = 1, turning = false, signal = false, speedK = 1, laneChange = true, riviera = true }) }
+
+local function newPiece(list, p0: Vector3, p2: Vector3, shared: any): CityLayout.Segment
+	local seg = setmetatable({
+		id = #list + 1,
+		p0 = p0,
+		p1 = (p0 + p2) / 2,
+		p2 = p2,
+		length = math.max((p2 - p0).Magnitude, 0.01),
+		next = {},
+	}, shared)
+	table.insert(list, seg)
+	return seg :: any
+end
+
+-- (`to`: the piece the turn joins; a turn onto a route counts as the route)
+local function newTurn(list, p0: Vector3, p1: Vector3, to: any, shared: any): CityLayout.Segment
+	local p2 = to.p0
+	local samples = table.create(SAMPLES + 1, 0)
 	local total = 0
 	local prev = p0
 	for k = 1, SAMPLES do
@@ -34,27 +60,23 @@ local function newSegment(list, p0: Vector3, p1: Vector3, p2: Vector3, kind: str
 		samples[k + 1] = total
 		prev = pt
 	end
-	local seg = {
+	local seg: any = setmetatable({
 		id = #list + 1,
 		p0 = p0,
 		p1 = p1,
 		p2 = p2,
 		length = math.max(total, 0.01),
-		kind = kind,
-		i = 0,
-		j = 0,
-		axis = "X",
-		dir = if kind == "turn" then 2 else 1,
-		lane = 1,
-		turning = kind == "turn",
-		signal = false,
-		speedK = 1,
-		next = {},
+		next = { to },
 		samples = samples,
-		riviera = true,
-	}
+	}, shared)
+	if to.route then
+		seg.route = true
+	end
+	if to.rivHighway then
+		seg.rivHighway = true
+	end
 	table.insert(list, seg)
-	return seg :: any
+	return seg
 end
 
 -- (owner, 2026-11-04: "Make the road 1+1 for the roads which isnt yellow. The yellow road will stay
@@ -352,22 +374,43 @@ function RivieraTraffic.build()
 		end
 		-- (the main routes run a little faster than the town streets, never highway pace)
 		local speedK = if l.kind == "route" then 1 else 0.85
+		-- what every piece of this lane shares (road: the server's start spots use it; route: the three long routes,
+		-- yellow on the map; rivHighway: the Riviera Highway, Traffic keeps few cars on it)
+		local base: any = {
+			kind = "lane",
+			i = 0,
+			j = 0,
+			axis = "X",
+			dir = 1,
+			lane = l.lane,
+			turning = false,
+			signal = false,
+			speedK = speedK,
+			riviera = true,
+			samples = NO_SAMPLES,
+			road = l.road,
+			route = l.kind == "route",
+			rivHighway = l.highway == true,
+		}
+		-- (Yangon v5, d9_lanes.py: `outer` / `median` = point ranges { from, to, ... } where this lane is a road's
+		-- outermost (the start spots) and where a raised median runs beside it (no lane splitting onto it), or true for
+		-- the whole lane)
+		if l.yangon then
+			base.outer = l.outer == true
+			base.median = l.median == true
+		end
+		local shared = { __index = base }
 		for k = 1, n - 1 do
 			local a = Vector3.new(pts[3 * k - 2], pts[3 * k - 1], pts[3 * k])
 			local b = Vector3.new(pts[3 * k + 1], pts[3 * k + 2], pts[3 * k + 3])
-			local seg = newSegment(all, a, (a + b) / 2, b, "lane")
-			seg.lane = l.lane
-			seg.road = l.road -- (the server's start spots use it)
-			seg.route = l.kind == "route" -- the three long routes (yellow on the map)
-			seg.rivHighway = l.highway == true -- the Riviera Highway (Traffic keeps few cars on it)
-			seg.speedK = speedK
+			local seg = newPiece(all, a, b, shared)
 			if l.yangon then
-				-- (Yangon v5, d9_lanes.py: `outer` / `median` = point ranges { from, to, ... } where this lane is a
-				-- road's outermost (the start spots) and where a raised median runs beside it (no lane
-				-- splitting onto it), or true for the whole lane)
-				local s = seg :: any
-				s.outer = inRanges(l.outer, k)
-				s.median = inRanges(l.median, k)
+				if not base.outer and inRanges(l.outer, k) then
+					(seg :: any).outer = true
+				end
+				if not base.median and inRanges(l.median, k) then
+					(seg :: any).median = true
+				end
 			end
 			row[k] = seg
 			if l.yangon and isCliff and isCliff(a, b) then
@@ -531,23 +574,10 @@ function RivieraTraffic.build()
 				made[b] = made[b] or {}
 				if not made[b][a] then
 					made[b][a] = true
-					local turn = newSegment(all, b.p2, p1 :: Vector3, a.p0, "turn")
-					turn.speedK = 0.8
-					turn.turnSpeed = 18
-					turn.next = { a }
-					turn.route = a.route -- (a turn onto a route counts as the route)
-					turn.rivHighway = a.rivHighway
-					-- a lane change (way in and way out within 30 degrees): no slowing for it, and it
-					-- weighs like going straight on
 					local dIn = (b.p2 - b.p0) * Vector3.new(1, 0, 1)
 					local dOut = (a.p2 - a.p0) * Vector3.new(1, 0, 1)
-					if dIn.Magnitude > 0.1 and dOut.Magnitude > 0.1 and dIn.Unit:Dot(dOut.Unit) > math.cos(math.rad(30)) then
-						turn.turning = false
-						turn.laneChange = true -- (Traffic: it gives way to cars in the lane it moves into)
-						turn.turnSpeed = nil
-						turn.speedK = 1
-						turn.dir = 1
-					end
+					local change = dIn.Magnitude > 0.1 and dOut.Magnitude > 0.1 and dIn.Unit:Dot(dOut.Unit) > math.cos(math.rad(30))
+					local turn = newTurn(all, b.p2, p1 :: Vector3, a, if change then LANE_CHANGE else TURN)
 					table.insert(b.next, turn)
 				end
 			end
@@ -579,12 +609,7 @@ function RivieraTraffic.build()
 				if #outs > 0 then
 					for _, a in outs do
 						local mid = (last.p2 + a.p0) / 2
-						local turn = newSegment(all, last.p2, mid, a.p0, "turn")
-						turn.speedK = 0.8
-						turn.turnSpeed = 18
-						turn.next = { a }
-						turn.route = a.route
-						turn.rivHighway = a.rivHighway
+						local turn = newTurn(all, last.p2, mid, a, TURN)
 						table.insert(last.next, turn)
 					end
 					break
@@ -872,7 +897,11 @@ function RivieraTraffic.build()
 	for i, seg in all do
 		seg.id = base + i
 	end
-	-- (rows, links and corner are for the Studio tools: TurnPicks)
+	-- (rows, links and corner are for the Studio tools, in Edit: TurnPicks; a running game drops them, 24 Dec)
+	if game and game:GetService("RunService"):IsRunning() then
+		cached = { lanes = live, all = all, lanesData = dataLanes, signals = signals }
+		return cached
+	end
 	cached = { lanes = live, all = all, dead = dead, rows = pieces, links = dataLinks, corner = corner, lanesData = dataLanes, endLinked = endLinked, signals = signals }
 	return cached
 end

@@ -1,0 +1,204 @@
+--[[
+	CrimeClient (24 Dec 2026; see server/Crime.lua): the lockup on your screen and the crime messages.
+	  * attribute Lockup (server time of release): the screen fades, you stand in the lockup, a card shows the time left,
+	    the lock you are picking (attribute Picks) and the bail button (attribute Bail)
+	  * CrimeEvent: free / spotted / atm (you), robbery (police players: where to go)
+	The catch bar, police lights and sirens are in client/Police.lua.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local CD = require(Shared:WaitForChild("CrimeData"))
+local UI = require(script.Parent:WaitForChild("UI"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
+local Driving = require(script.Parent:WaitForChild("Driving"))
+local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
+local Minimap = require(script.Parent:WaitForChild("Minimap"))
+
+local Theme = Config.Theme
+local kit = UI.kit
+local player = Players.LocalPlayer
+
+local CrimeClient = {}
+
+local call: RemoteFunction
+local card: Frame? = nil
+local timeText: TextLabel
+local pickText: TextLabel
+local bailButton: TextButton
+
+local function buildCard(): Frame
+	local c: Frame = kit.new("Frame", {
+		Name = "LockupCard",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 84),
+		Size = UDim2.fromOffset(360, 92),
+		BackgroundColor3 = Theme.Panel,
+		BackgroundTransparency = 0.1,
+		Visible = false,
+		ZIndex = 20,
+		Parent = UI.screen(),
+	}, { kit.corner(12), kit.stroke(Theme.Accent, 1.5, 0.2) })
+	local function line(text: string, y: number, h: number, size: number, color: Color3, heavy: boolean): TextLabel
+		return kit.label({
+			Text = text,
+			TextSize = size,
+			Font = if heavy then Enum.Font.GothamBlack else Enum.Font.GothamMedium,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(14, y),
+			Size = UDim2.new(1, -28, 0, h),
+			ZIndex = 21,
+			Parent = c,
+		})
+	end
+	timeText = line("", 8, 24, 20, Theme.Text, true)
+	line("Hold the back door while the lamp is green", 31, 16, 13, Theme.SubText, false)
+	pickText = line("", 56, 26, 16, Theme.Accent, true)
+	bailButton = kit.button("", Theme.Money, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -10, 1, -8),
+		Size = UDim2.fromOffset(180, 36),
+		TextSize = 15,
+		TextColor3 = Theme.Money,
+		ZIndex = 21,
+		Parent = c,
+	})
+	local asking = false
+	bailButton.Activated:Connect(function()
+		if asking then
+			return
+		end
+		asking = true
+		local ok, res = pcall(function()
+			return call:InvokeServer("bail")
+		end)
+		if ok and type(res) == "table" and res.ok then
+			Audio.ui("Confirm")
+		else
+			Audio.ui("Error")
+			UI.toast("Not enough cash", Theme.Warning)
+		end
+		task.wait(0.5)
+		asking = false
+	end)
+	return c
+end
+
+local function refresh()
+	local free = player:GetAttribute("Lockup")
+	local c = card
+	if type(free) ~= "number" then
+		if c then
+			c.Visible = false
+		end
+		return
+	end
+	if not c then
+		c = buildCard()
+		card = c
+	end
+	local left = math.max(0, math.ceil(free - workspace:GetServerTimeNow()))
+	timeText.Text = string.format("LOCKUP: OUT IN %d:%02d", left // 60, left % 60)
+	pickText.Text = string.format("LOCK %d/%d", (player:GetAttribute("Picks") :: number?) or 0, CD.Lockup.Picks)
+	bailButton.Text = "PAY BAIL " .. UI.formatCash((player:GetAttribute("Bail") :: number?) or 0);
+	(c :: Frame).Visible = true
+end
+
+-- arrested: the BUSTED banner over the street, then black, then on your feet in the lockup
+local entering = 0
+local function enter()
+	entering += 1
+	local my = entering
+	task.wait(1)
+	UI.fade(true, 0.35)
+	local deadline = os.clock() + 9
+	local there = false
+	while not there and os.clock() < deadline and player:GetAttribute("Lockup") do
+		task.wait(0.1)
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		there = root ~= nil and (root.Position - CD.Lockup.At.Position).Magnitude < CD.Lockup.Leash
+	end
+	if my ~= entering or not player:GetAttribute("Lockup") then
+		return
+	end
+	if Driving.isDriving() then
+		Driving.park()
+	end
+	OnFoot.footMode()
+	refresh()
+	UI.fade(false, 0.4)
+end
+
+local function onEvent(info: any)
+	if type(info) ~= "table" then
+		return
+	end
+	if info.kind == "free" then
+		entering += 1
+		refresh()
+		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)
+		UI.fade(true, 0.3)
+		if info.how == "bail" then
+			UI.toast("Bail paid: you're out", Theme.Money)
+		elseif info.how == "time" then
+			UI.toast("You're out: drive safe", Theme.Money)
+		end
+		task.delay(14, function()
+			if not player:GetAttribute("Lockup") then
+				UI.fade(false, 0.3)
+			end
+		end)
+	elseif info.kind == "spotted" then
+		Audio.ui("Error")
+		UI.toast("The guard saw you: start again", Theme.Danger)
+	elseif info.kind == "atm" then
+		UI.popup("ATM CASH", tonumber(info.amount) or 0, Theme.Money)
+		Audio.cutUp(2, "CASH")
+	elseif info.kind == "robbery" then
+		UI.toast("ROBBERY: " .. tostring(info.name), Theme.Danger)
+		Audio.play("CameraFlash", 0.4)
+		if typeof(info.pos) == "Vector3" then
+			Minimap.setWaypoint(info.pos, true)
+		end
+	end
+end
+
+function CrimeClient.init()
+	if Config.activeMap() ~= "Yangon" then
+		return
+	end
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	call = remotes:WaitForChild("CrimeCall", 20) :: RemoteFunction
+	local event = remotes:WaitForChild("CrimeEvent", 20) :: RemoteEvent
+	event.OnClientEvent:Connect(onEvent)
+	player:GetAttributeChangedSignal("Lockup"):Connect(function()
+		if player:GetAttribute("Lockup") then
+			enter()
+		else
+			refresh()
+		end
+	end)
+	player:GetAttributeChangedSignal("Picks"):Connect(function()
+		if ((player:GetAttribute("Picks") :: number?) or 0) > 0 then
+			Audio.ui("Confirm")
+		end
+		if card and card.Visible then
+			refresh()
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if card and card.Visible then
+				refresh()
+			end
+		end
+	end)
+end
+
+return CrimeClient

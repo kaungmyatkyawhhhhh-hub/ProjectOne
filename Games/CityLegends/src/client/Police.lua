@@ -1,13 +1,13 @@
 --[[
 	Police (client)
-	Police cars driven on this client (smooth, like traffic) and the wanted HUD.
-	  * Patrols drive the streets. Speed past one above the limit (120 km/h) and it calls you in.
-	  * Wanted (the server's "Wanted" attribute, 1-5 stars): 1 + half the stars units hunt you,
-	    sirens and light bars going. They stay on the roads like traffic, taking the turns that
-	    lead to you, and never drive into you (owner, 2026-10-24).
-	  * When one catches up (close and in sight), a red zone rings the spot you're at: get out of it
-	    within ZoneSeconds or you're BUSTED (a fine, stars cleared). Get out of sight and far enough
-	    away for long enough, or outlast the chase timer: ESCAPED (a bounty).
+	The chase as a wanted player sees it, the catch bar, and every police car's lights and siren.
+	  * Wanted (the server's "Wanted" attribute, 1-5 stars): 1-2 police cars hunt you. They are traffic cars
+	    (Traffic.setPolice, 24 Dec 2026): on the real lanes, red lights ignored, never into anyone. None while a
+	    police PLAYER is near you (attribute CopNear, server/Crime.lua)
+	  * When one catches up (close and in sight), a red zone rings the spot you're at: get out of it within ZoneSeconds
+	    or you're BUSTED (the lockup). Out of sight and far enough away for long enough, or past the chase timer:
+	    ESCAPED (a bounty)
+	  * A police player close to you fills your Catch attribute (decided by the server): the same bar, on both screens
 	  * Speed cameras flash (white screen, shutter) when they catch you; everyone sees the flash.
 ]]
 
@@ -18,12 +18,11 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
-local Cars = require(Shared:WaitForChild("Cars"))
-local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
-local CityLayout = require(Shared:WaitForChild("CityLayout"))
-local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local Traffic = require(script.Parent:WaitForChild("Traffic"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
+local UI = require(script.Parent:WaitForChild("UI"))
 
 local P = Config.Police
 local Theme = Config.Theme
@@ -31,49 +30,9 @@ local player = Players.LocalPlayer
 
 local Police = {}
 
-type Unit = {
-	model: Model,
-	root: BasePart,
-	pos: Vector3, -- ground point under the car's middle
-	fwd: Vector3,
-	speed: number,
-	seg: CityLayout.Segment?,
-	s: number,
-	nextSeg: CityLayout.Segment?,
-	direct: boolean, -- off the lane graph, driving straight at the target
-	chasing: boolean,
-	side: number, -- which side it tries to come alongside
-	halfLen: number,
-	height: number,
-	red: BasePart,
-	blue: BasePart,
-	redLight: PointLight,
-	blueLight: PointLight,
-	siren: Sound?,
-	los: boolean,
-	losT: number,
-	wheels: { Motor6D },
-	spin: number,
-}
-
-local units: { Unit } = {}
-local graph = CityLayout.buildGraph()
--- (owner, 2026-11-02: everything moved to Monaco) the Riviera's lanes too, when it is in the place,
--- so police patrol and chase there
-if workspace:FindFirstChild("Riviera") or Config.mapRoot() then
-	local ok, riv = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RivieraTraffic")).build()
-	end)
-	if ok and riv then
-		local merged = if Config.monacoOnly() then {} else table.clone(graph.lanes)
-		for _, seg in riv.lanes do
-			table.insert(merged, seg)
-		end
-		graph = { lanes = merged, all = graph.all }
-	end
-end
-local rng = Random.new()
-local folder: Folder
+-- the police cars after you (Traffic's cars), and whether each one sees you
+local units: { any } = {}
+local sees: { [any]: boolean } = {}
 local report: RemoteEvent
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -86,10 +45,10 @@ local zoneCooldown = 0
 local zoneModel: Model
 local zoneText: TextLabel
 local showZone: (at: Vector3?) -> ()
-local reported = false -- busted / escaped sent, waiting for the server
+local reportedAt = 0 -- busted / escaped sent then, waiting for the server (it may refuse: asked again after 3 s)
 local chaseT = 0 -- seconds since this chase started
 local chaseLabel: TextLabel
-local spotCooldown, losTimer = 0, 0
+local tick5 = 0
 
 ---------------------------------------------------------------------
 -- HUD: stars, the busted bar, banners, the camera flash
@@ -98,11 +57,13 @@ local gui: ScreenGui
 local stars: { TextLabel } = {}
 local bustBar: Frame
 local bustFill: Frame
+local bustText: TextLabel
 local banner: Frame
 local bannerTitle: TextLabel
 local bannerSub: TextLabel
 local flashFrame: Frame
 local edgeGlow: Frame
+local glow: UIStroke
 
 local function formatCash(n: number): string
 	local s = tostring(math.floor(n))
@@ -172,7 +133,7 @@ local function buildHud()
 	bustFill.BackgroundColor3 = Theme.Danger
 	bustFill.Parent = bustBar
 	Instance.new("UICorner").Parent = bustFill
-	local bustText = Instance.new("TextLabel")
+	bustText = Instance.new("TextLabel")
 	bustText.BackgroundTransparency = 1
 	bustText.Size = UDim2.fromScale(1, 1)
 	bustText.Font = Enum.Font.GothamBlack
@@ -236,6 +197,7 @@ local function buildHud()
 	st.Transparency = 1
 	st.Color = Color3.fromRGB(255, 30, 40)
 	st.Parent = edgeGlow
+	glow = st
 end
 
 local bannerToken = 0
@@ -267,7 +229,7 @@ local function setStars(level: number, blinking: boolean)
 end
 
 ---------------------------------------------------------------------
--- Units
+-- Helpers
 ---------------------------------------------------------------------
 local function target(): (Vector3?, Vector3, number, number)
 	-- the player's position, velocity, speed and half length (in a car or on foot)
@@ -289,243 +251,6 @@ local function target(): (Vector3?, Vector3, number, number)
 	return nil, Vector3.zero, 0, 0
 end
 
-local function lightBar(model: Model, root: BasePart, height: number, len: number): (BasePart, BasePart, PointLight, PointLight)
-	local function piece(size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
-		local p = Instance.new("Part")
-		p.Size = size
-		p.CFrame = root.CFrame * offset
-		p.Color = color
-		p.Material = material
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.Massless = true
-		p.CastShadow = false
-		p.Parent = model
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = root
-		w.Part1 = p
-		w.Parent = p
-		return p
-	end
-	local top = height * 0.42
-	piece(Vector3.new(3.2, 0.35, 0.9), CFrame.new(0, top, len * 0.02), Color3.fromRGB(20, 20, 24), Enum.Material.SmoothPlastic)
-	local red = piece(Vector3.new(1.4, 0.4, 0.7), CFrame.new(-0.8, top + 0.3, len * 0.02), Color3.fromRGB(90, 0, 0), Enum.Material.Glass)
-	local blue = piece(Vector3.new(1.4, 0.4, 0.7), CFrame.new(0.8, top + 0.3, len * 0.02), Color3.fromRGB(0, 10, 90), Enum.Material.Glass)
-	local rl = Instance.new("PointLight")
-	rl.Color = Color3.fromRGB(255, 30, 30)
-	rl.Range = 26
-	rl.Brightness = 0
-	rl.Parent = red
-	local bl = Instance.new("PointLight")
-	bl.Color = Color3.fromRGB(40, 80, 255)
-	bl.Range = 26
-	bl.Brightness = 0
-	bl.Parent = blue
-	-- "POLICE" on both doors
-	for _, sx in { -1, 1 } do
-		local panel = piece(Vector3.new(0.05, 0.9, len * 0.42), CFrame.new(sx * 3.05, -height * 0.05, 0), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
-		panel.Transparency = 1
-		local g = Instance.new("SurfaceGui")
-		g.Face = if sx < 0 then Enum.NormalId.Left else Enum.NormalId.Right
-		g.CanvasSize = Vector2.new(400, 80)
-		g.LightInfluence = 0.5
-		g.Parent = panel
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.fromScale(1, 1)
-		t.Font = Enum.Font.GothamBlack
-		t.TextScaled = true
-		t.Text = "POLICE"
-		t.TextColor3 = Color3.fromRGB(235, 240, 255)
-		t.Parent = g
-	end
-	return red, blue, rl, bl
-end
-
-local function placeOnLane(u: Unit, seg: CityLayout.Segment, s: number)
-	u.seg = seg
-	u.s = s
-	u.nextSeg = nil
-	u.direct = false
-	local pos, fwd = CityLayout.sample(seg, s)
-	u.pos = pos
-	u.fwd = fwd
-end
-
--- a lane spot between minD and maxD from `center`, out of the camera's view when possible
-local function laneSpot(center: Vector3, minD: number, maxD: number): (CityLayout.Segment?, number)
-	local cam = workspace.CurrentCamera
-	local best: CityLayout.Segment?, bestS = nil, 0
-	-- (the lanes within reach first: picking from all of them rarely lands near a far-off map)
-	local pool = {}
-	for _, seg in graph.lanes do
-		local mid = (seg.p0 + seg.p2) / 2
-		if math.abs(mid.X - center.X) < maxD + 40 and math.abs(mid.Z - center.Z) < maxD + 40 then
-			table.insert(pool, seg)
-		end
-	end
-	if #pool == 0 then
-		pool = graph.lanes
-	end
-	for _ = 1, 60 do
-		local seg = pool[rng:NextInteger(1, #pool)]
-		local s = rng:NextNumber(5, math.max(6, seg.length - 5))
-		local pos = CityLayout.sample(seg, s)
-		local d = Vector3.new(pos.X - center.X, 0, pos.Z - center.Z).Magnitude
-		if d >= minD and d <= maxD then
-			best, bestS = seg, s
-			if not cam or (pos - cam.CFrame.Position).Unit:Dot(cam.CFrame.LookVector) < 0.4 then
-				return seg, s
-			end
-		end
-	end
-	return best, bestS
-end
-
-local function spawnUnit(near: Vector3, minD: number, maxD: number): Unit?
-	if P.Cars == false then
-		return nil -- (switched off: Config.Police.Cars)
-	end
-	local seg, s = laneSpot(near, minD, maxD)
-	if not seg then
-		return nil
-	end
-	local spec = Cars.ById[P.CarId] or Cars.get(Cars.StarterId)
-	local model = CarBuilder.build(spec, { anchored = true, driver = true, simpleWheels = true, lite = true, color = Color3.fromRGB(16, 17, 22) })
-	CarSkin.apply(model, true, true)
-	model.Name = "PoliceCar"
-	local root = model.PrimaryPart :: BasePart
-	local len = (model:GetAttribute("Length") :: number?) or 15
-	local height = (model:GetAttribute("Height") :: number?) or 4.6
-	local red, blue, rl, bl = lightBar(model, root, height, len)
-	local wheels: { Motor6D } = {}
-	for _, j in root:GetChildren() do
-		if j:IsA("Motor6D") and j.Name:sub(1, 6) == "Wheel_" then
-			table.insert(wheels, j)
-		end
-	end
-	local u: Unit = {
-		model = model,
-		root = root,
-		pos = Vector3.zero,
-		fwd = Vector3.zAxis,
-		speed = Config.mphToSps(P.PatrolMph) * 0.8,
-		seg = nil,
-		s = 0,
-		nextSeg = nil,
-		direct = false,
-		chasing = false,
-		side = if #units % 2 == 0 then 1 else -1,
-		halfLen = len / 2,
-		height = height,
-		red = red,
-		blue = blue,
-		redLight = rl,
-		blueLight = bl,
-		siren = nil,
-		los = false,
-		losT = 0,
-		wheels = wheels,
-		spin = 0,
-	}
-	placeOnLane(u, seg, s)
-	model:PivotTo(CFrame.lookAt(u.pos, u.pos + u.fwd) + Vector3.new(0, height / 2, 0))
-	model.Parent = folder
-	table.insert(units, u)
-	return u
-end
-
-local function removeUnit(i: number)
-	local u = units[i]
-	u.model:Destroy()
-	table.remove(units, i)
-end
-
-local function setChasing(u: Unit, on: boolean)
-	if u.chasing == on then
-		return
-	end
-	u.chasing = on
-	if on then
-		local id = Audio.pickCustom("Siren")
-		if id then
-			local snd = Instance.new("Sound")
-			snd.SoundId = id
-			snd.Looped = true
-			snd.Volume = 0.55
-			snd.RollOffMinDistance = 30
-			snd.RollOffMaxDistance = 700
-			snd.Parent = u.root
-			snd:Play()
-			u.siren = snd
-		end
-	else
-		if u.siren then
-			u.siren:Destroy()
-			u.siren = nil
-		end
-		u.redLight.Brightness = 0
-		u.blueLight.Brightness = 0
-		u.red.Color = Color3.fromRGB(90, 0, 0)
-		u.blue.Color = Color3.fromRGB(0, 10, 90)
-		u.red.Material = Enum.Material.Glass
-		u.blue.Material = Enum.Material.Glass
-	end
-end
-
--- the closest lane spot to a point (to get back onto the roads after driving straight)
-local function nearestLane(pos: Vector3): (CityLayout.Segment?, number)
-	local best: CityLayout.Segment?, bestS, bestD = nil, 0, math.huge
-	for _, seg in graph.lanes do
-		local a, b = seg.p0, seg.p2
-		local mid = (a + b) / 2
-		local reach = seg.length / 2 + 60
-		if math.abs(mid.X - pos.X) < reach and math.abs(mid.Z - pos.Z) < reach then
-			for k = 0, 8 do
-				local s = seg.length * k / 8
-				local p = CityLayout.sample(seg, s)
-				local d = (Vector3.new(p.X - pos.X, 0, p.Z - pos.Z)).Magnitude
-				if d < bestD then
-					best, bestS, bestD = seg, s, d
-				end
-			end
-		end
-	end
-	return best, bestS
-end
-
-local function chooseNext(u: Unit, goal: Vector3?): CityLayout.Segment?
-	local seg = u.seg
-	if not seg or #seg.next == 0 then
-		return nil
-	end
-	if not goal then
-		-- patrol: mostly straight on
-		local options = seg.next
-		if rng:NextNumber() < 0.6 then
-			for _, o in options do
-				if o.dir == seg.dir then
-					return o
-				end
-			end
-		end
-		return options[rng:NextInteger(1, #options)]
-	end
-	-- hunting: the branch that ends closest to the target, looking one more step ahead
-	local best, bestD = nil, math.huge
-	for _, o in seg.next do
-		local d = (o.p2 - goal).Magnitude
-		for _, o2 in o.next do
-			d = math.min(d, (o2.p2 - goal).Magnitude + 1)
-		end
-		if d < bestD then
-			best, bestD = o, d
-		end
-	end
-	return best
-end
-
 local function groundY(pos: Vector3, fallback: number): number
 	local hit = workspace:Raycast(pos + Vector3.new(0, 18, 0), Vector3.new(0, -50, 0), rayParams)
 	return if hit then hit.Position.Y else fallback
@@ -537,85 +262,124 @@ local function lineOfSight(a: Vector3, b: Vector3): boolean
 	return workspace:Raycast(from, dir, rayParams) == nil
 end
 
-local function stepUnit(u: Unit, dt: number, tPos: Vector3?, tVel: Vector3, tSpeed: number)
-	local chasing = wanted > 0 and tPos ~= nil
-	setChasing(u, chasing)
-	local goal = if chasing and tPos then tPos + tVel * 0.5 else nil
-	local dist = if tPos then Vector3.new(tPos.X - u.pos.X, 0, tPos.Z - u.pos.Z).Magnitude else math.huge
+---------------------------------------------------------------------
+-- Light bars and sirens: the chasing cars' and every police player's patrol car
+---------------------------------------------------------------------
+local RED, RED_OFF = Color3.fromRGB(255, 30, 30), Color3.fromRGB(90, 0, 0)
+local BLUE, BLUE_OFF = Color3.fromRGB(40, 90, 255), Color3.fromRGB(0, 10, 90)
+type Bar = { red: BasePart, blue: BasePart, siren: Sound?, on: boolean }
+local bars: { [Model]: Bar } = {}
 
-	-- (owner, 2026-10-24: like traffic, never off the roads, never into you)
-	if u.direct then
-		local seg, s = nearestLane(u.pos)
-		if seg then
-			placeOnLane(u, seg, s)
+local function paint(b: Bar, red: boolean, blue: boolean)
+	b.red.Material = if red then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	b.blue.Material = if blue then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	b.red.Color = if red then RED else RED_OFF
+	b.blue.Color = if blue then BLUE else BLUE_OFF
+end
+
+local function setBar(model: Model, on: boolean)
+	local b = bars[model]
+	if not b then
+		local kit = model:FindFirstChild("LightBar")
+		local red = kit and kit:FindFirstChild("Red", true)
+		local blue = kit and kit:FindFirstChild("Blue", true)
+		if not (red and blue) then
+			return
 		end
-		u.direct = false
+		b = { red = red :: BasePart, blue = blue :: BasePart, siren = nil, on = true }
+		bars[model] = b
 	end
-	local top = Config.mphToSps(P.ChaseMph[math.clamp(wanted, 1, 5)])
-	local seg = u.seg
-	if not seg then
+	if b.on == on and (not on or b.siren) then
 		return
 	end
-	local want: number
-	if chasing then
-		-- catch up fast when far behind
-		want = if dist > 400 then top * 1.35 else top
-	else
-		want = Config.mphToSps(P.PatrolMph) * seg.speedK
-		-- stop on red like everyone else
-		if seg.signal and seg.kind == "lane" then
-			local state = CityLayout.lightState(seg.i, seg.j, seg.axis, workspace:GetServerTimeNow())
-			local remaining = seg.length - u.s
-			if state ~= "G" and remaining < 40 and remaining > -2 then
-				want = math.min(want, math.max(0, (remaining - 1) * 1.2))
+	b.on = on
+	paint(b, false, false)
+	local snd = b.siren
+	if on and not snd then
+		local id = Audio.pickCustom("Siren")
+		if id then
+			local new = Instance.new("Sound")
+			new.Name = "Siren"
+			new.SoundId = id
+			new.Looped = true
+			new.Volume = if model.Name == player.Name then 0.25 else 0.5
+			new.RollOffMinDistance = 30
+			new.RollOffMaxDistance = 600
+			new.Parent = b.red
+			snd, b.siren = new, new
+		end
+	end
+	if snd then
+		snd.Playing = on
+	end
+end
+
+-- a police player's patrol car: the light bar goes on its roof here (the body itself is put on by each client)
+local function dressPatrol(car: Model)
+	local root = car.PrimaryPart
+	local skin = car:FindFirstChild("Skin")
+	local kit = ReplicatedStorage:FindFirstChild("CrimeKit")
+	local template = kit and kit:FindFirstChild("LightBar")
+	if not (root and skin and template) then
+		return
+	end
+	-- the roof: the top of the big pieces that lie over the car's middle
+	local top = -math.huge
+	for _, d in skin:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local cf = root.CFrame:ToObjectSpace(d.CFrame)
+			local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+			local half = d.Size / 2
+			local hx = math.abs(r.X) * half.X + math.abs(u.X) * half.Y + math.abs(l.X) * half.Z
+			local hy = math.abs(r.Y) * half.X + math.abs(u.Y) * half.Y + math.abs(l.Y) * half.Z
+			local hz = math.abs(r.Z) * half.X + math.abs(u.Z) * half.Y + math.abs(l.Z) * half.Z
+			if hx > 1.2 and hz > 1 and math.abs(cf.X) < hx and math.abs(cf.Z) < hz then
+				top = math.max(top, cf.Y + hy)
 			end
 		end
 	end
-	-- never drive into the player: hold back behind you (closer and slower the nearer you are)
-	if tPos then
-		local rel = Vector3.new(tPos.X - u.pos.X, 0, tPos.Z - u.pos.Z)
-		local ahead = rel:Dot(u.fwd)
-		if ahead > 0 and ahead < 60 and math.abs(rel:Dot(u.fwd:Cross(Vector3.yAxis))) < 9 then
-			local gap = ahead - 22
-			want = math.min(want, math.max(0, math.min(tSpeed + gap * 0.8, gap * 2.5)))
+	if top == -math.huge then
+		return
+	end
+	local b = template:Clone() :: Model
+	b.Name = "LightBar"
+	b:PivotTo(root.CFrame * CFrame.new(0, top - 0.03, 0.4))
+	for _, d in b:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+			d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = false, false, false, false
+			d.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1 = root, d
+			w.Parent = d
 		end
 	end
-	local accel = if want > u.speed then (if chasing then 60 else 40) else 110
-	u.speed += math.clamp(want - u.speed, -accel * dt, accel * dt)
-	u.s += u.speed * dt
-	while u.seg and u.s >= (u.seg :: CityLayout.Segment).length do
-		local cur = u.seg :: CityLayout.Segment
-		u.s -= cur.length
-		local nxt = u.nextSeg or chooseNext(u, goal)
-		if not nxt then
-			u.s = cur.length
-			u.speed = 0
-			break
-		end
-		u.seg = nxt
-		u.nextSeg = nil
-	end
-	if u.seg and not u.nextSeg and goal == nil then
-		u.nextSeg = chooseNext(u, nil)
-	end
-	local pos, fwd = CityLayout.sample(u.seg :: CityLayout.Segment, u.s)
-	u.pos = Vector3.new(pos.X, pos.Y, pos.Z)
-	u.fwd = fwd
+	b.Parent = car
+end
 
-	-- light bar
-	if chasing then
-		local phase = (os.clock() * 4) % 1 < 0.5
-		u.redLight.Brightness = if phase then 6 else 0
-		u.blueLight.Brightness = if phase then 0 else 6
-		u.red.Material = if phase then Enum.Material.Neon else Enum.Material.Glass
-		u.blue.Material = if phase then Enum.Material.Glass else Enum.Material.Neon
-		u.red.Color = if phase then Color3.fromRGB(255, 30, 30) else Color3.fromRGB(90, 0, 0)
-		u.blue.Color = if phase then Color3.fromRGB(0, 10, 90) else Color3.fromRGB(40, 90, 255)
+-- 5 times a second
+local barPhase = false
+local function stepBars()
+	barPhase = not barPhase -- (2.5 flashes a second: under the limit of 3)
+	local phase = barPhase
+	local cars = workspace:FindFirstChild("PlayerCars")
+	for _, car in if cars then cars:GetChildren() else {} do
+		if car:IsA("Model") and car:GetAttribute("JobCar") == "police" then
+			if not car:FindFirstChild("LightBar") then
+				dressPatrol(car)
+			end
+			setBar(car, car:GetAttribute("Siren") == true)
+		end
 	end
-	u.spin = (u.spin - u.speed * dt / 1.1) % (math.pi * 2)
-	local spinCF = CFrame.Angles(u.spin, 0, 0)
-	for _, w in u.wheels do
-		w.Transform = spinCF
+	for _, u in units do
+		setBar(u.model, wanted > 0)
+	end
+	for model, b in bars do
+		if model.Parent == nil then
+			bars[model] = nil
+		elseif b.on then
+			paint(b, phase, not phase)
+		end
 	end
 end
 
@@ -683,113 +447,73 @@ end
 ---------------------------------------------------------------------
 -- Main loop
 ---------------------------------------------------------------------
+-- the wanted player a police player is closest to catching
+local function suspect(): (Player?, number)
+	local best, bestK = nil, 0
+	for _, p in Players:GetPlayers() do
+		local k = p:GetAttribute("Catch")
+		if p ~= player and type(k) == "number" and k > bestK then
+			best, bestK = p, k
+		end
+	end
+	return best, bestK
+end
+
+local seen, closest = false, math.huge
+local nearSees = false -- the closest police car sees you
+
 local function update(dt: number)
 	dt = math.min(dt, 0.1)
-	local tPos, tVel, tSpeed = target()
+	local tPos, tVel = target()
 	local level = wanted
-	local focus = tPos or (workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position) or Vector3.zero
+	local stars5 = math.clamp(level, 1, 5)
+	local copNear = player:GetAttribute("CopNear")
 
-	-- how many units, and get rid of far ones nobody needs
-	local want = if level > 0 then math.min(math.floor(1 + level * P.UnitsPerStar), P.MaxUnits) else P.Patrols
-	for i = #units, 1, -1 do
-		local u = units[i]
-		local d = Vector3.new(u.pos.X - focus.X, 0, u.pos.Z - focus.Z).Magnitude
-		if #units > want and d > 260 then
-			removeUnit(i)
-		elseif level == 0 and d > 900 then
-			-- recycle a patrol that drifted far away
-			local seg, s = laneSpot(focus, 300, 600)
-			if seg then
-				placeOnLane(u, seg, s)
+	tick5 += dt
+	if tick5 > 0.2 then
+		tick5 = 0
+		-- the police cars: only in a chase, none near a police player, gone when it ends
+		if P.Cars ~= false and (level > 0 or #units > 0) then
+			local want = 0
+			if level > 0 and tPos and not copNear then
+				want = math.min(math.floor(1 + level * P.UnitsPerStar), if LowEnd.on then 1 else P.MaxUnits)
 			end
+			units = Traffic.setPolice(want, if level > 0 then tPos else nil, tVel, Config.mphToSps(P.ChaseMph[stars5]))
 		end
-	end
-	if #units < want then
-		if level > 0 then
-			spawnUnit(focus, 280, 450)
-		else
-			spawnUnit(focus, 250, 600)
-		end
-	end
-
-	-- sight lines (5 times a second)
-	losTimer += dt
-	local checkLos = losTimer > 0.2
-	if checkLos then
-		losTimer = 0
-		local ignore: { Instance } = { folder }
-		local traffic = workspace:FindFirstChild("Traffic")
-		local cars = workspace:FindFirstChild("PlayerCars")
-		if traffic then
-			table.insert(ignore, traffic)
-		end
-		if cars then
-			table.insert(ignore, cars)
-		end
-		for _, p in Players:GetPlayers() do
-			if p.Character then
+		-- who sees you
+		seen, closest, nearSees = false, math.huge, false
+		if tPos and level > 0 and #units > 0 then
+			local ignore: { Instance } = {}
+			for _, n in { "Traffic", "PlayerCars" } do
+				table.insert(ignore, workspace:FindFirstChild(n))
+			end
+			for _, p in Players:GetPlayers() do
 				table.insert(ignore, p.Character)
 			end
-		end
-		rayParams.FilterDescendantsInstances = ignore
-	end
-
-	local seen, closest = false, math.huge
-	local closeNear: Unit? = nil
-	for _, u in units do
-		if tPos and checkLos then
-			local d = (u.pos - tPos).Magnitude
-			u.los = d < P.LoseRange and lineOfSight(u.pos, tPos)
-		end
-		if u.los then
-			u.losT = 0
-		else
-			u.losT += dt
-		end
-		stepUnit(u, dt, tPos, tVel, tSpeed)
-		if tPos then
-			local d = Vector3.new(tPos.X - u.pos.X, 0, tPos.Z - u.pos.Z).Magnitude
-			if d < closest then
-				closest = d
-				closeNear = u
-			end
-			if u.los and d < P.LoseRange then
-				seen = true
+			rayParams.FilterDescendantsInstances = ignore
+			for _, u in units do
+				local d = (u.pos - tPos).Magnitude
+				local los = d < P.LoseRange and lineOfSight(u.pos, tPos)
+				seen = seen or los
+				if d < closest then
+					closest, nearSees = d, los
+				end
 			end
 		end
+		stepBars()
 	end
-
-	-- move them all at once
-	local parts, cfs = {}, {}
-	for _, u in units do
-		local up = Vector3.new(0, u.height / 2, 0)
-		table.insert(parts, u.root)
-		table.insert(cfs, CFrame.lookAt(u.pos + up, u.pos + up + u.fwd))
-	end
-	if #parts > 0 then
-		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
-	end
-
-	spotCooldown = math.max(0, spotCooldown - dt)
-	local kmh = Config.spsToMph(tSpeed) * 1.609
 
 	if level == 0 then
-		loseT, reported = 0, false
-		chaseT = 0
+		loseT, chaseT = 0, 0
 		if zone then
 			zone = nil
 			showZone(nil)
 		end
-		-- speeding past a patrol that can see you
-		if tPos and Driving.isDriving() and kmh > P.SpeedLimitKmh + 5 and spotCooldown <= 0 and closeNear and closest < P.SpotRange and closeNear.los then
-			spotCooldown = 8
-			report:FireServer("spotted")
-		end
-	elseif tPos and not reported then
+	elseif tPos and os.clock() - reportedAt > 3 then
 		-- the police zone: a unit that catches up rings you in; out of it in time or busted
 		zoneCooldown = math.max(0, zoneCooldown - dt)
 		if not zone then
-			if zoneCooldown <= 0 and closeNear and closest < P.ZoneTrigger and closeNear.los then
+			if zoneCooldown <= 0 and closest < P.ZoneTrigger and nearSees then
 				zone = { center = tPos, left = P.ZoneSeconds }
 				showZone(tPos)
 				Audio.play("CameraFlash", 0.4)
@@ -807,43 +531,67 @@ local function update(dt: number)
 				if z.left <= 0 then
 					zone = nil
 					showZone(nil)
-					reported = true
+					reportedAt = os.clock()
 					report:FireServer("busted")
 				end
 			end
 		end
-		-- escaped: no unit sees you for long enough
-		if seen then
+		-- escaped: nobody sees you for long enough, or the chase runs out of time (owner: a timer when the police
+		-- stop chasing). A police player who could still see you (CopNear 2) stops both clocks
+		if copNear == 2 then
 			loseT = 0
 		else
-			loseT += dt
-		end
-		-- ...or the chase runs out of time (owner: a timer when the police stop chasing)
-		chaseT += dt
-		local limit = P.ChaseSeconds[math.clamp(level, 1, 5)]
-		if loseT >= P.LoseSeconds[math.clamp(level, 1, 5)] or chaseT >= limit then
-			reported = true
-			report:FireServer("escaped")
+			loseT = if seen then 0 else loseT + dt
+			chaseT += dt
+			if loseT >= P.LoseSeconds[stars5] or chaseT >= P.ChaseSeconds[stars5] then
+				reportedAt = os.clock()
+				report:FireServer("escaped")
+			end
 		end
 	end
 
-	-- HUD
+	-- HUD: one bar for the zone and for being caught (or catching)
 	setStars(level, level > 0 and loseT > 0.6)
-	if level > 0 then
-		local stars = math.clamp(level, 1, 5)
-		-- (2026-11-06) with the police cars off nobody can see you, so it ends at LoseSeconds
-		local ends = if P.Cars == false then P.LoseSeconds[stars] else P.ChaseSeconds[stars]
-		local left = math.max(0, math.ceil(ends - chaseT))
-		chaseLabel.Text = string.format("POLICE GIVE UP IN %d:%02d", left // 60, left % 60)
-		chaseLabel.Visible = true
-	else
-		chaseLabel.Visible = false
-	end
 	local z = zone
-	bustBar.Visible = z ~= nil
+	local caught = player:GetAttribute("Catch")
+	local fill, words, color = 0, "", Theme.Danger
+	if type(caught) == "number" and level > 0 then
+		fill, words = caught, "POLICE ARE CATCHING YOU"
+	elseif z then
+		fill, words = z.left / P.ZoneSeconds, "GET OUT OF THE ZONE"
+	elseif player:GetAttribute("Officer") then
+		local who, k = suspect()
+		if who then
+			-- (only the one you are close to: the bar is the server's, for every officer in range)
+			local mine, theirs = target(), who.Character and who.Character.PrimaryPart
+			local cars = workspace:FindFirstChild("PlayerCars")
+			local car = cars and cars:FindFirstChild(who.Name)
+			local at = if theirs then theirs.Position elseif car and car:IsA("Model") then car:GetPivot().Position else nil
+			if mine and at and (mine - at).Magnitude < 120 then
+				fill, words, color = k, "CATCHING " .. who.DisplayName .. ": STAY CLOSE", Theme.Accent
+			end
+		end
+	end
+	bustBar.Visible = words ~= ""
+	if words ~= "" then
+		bustFill.Size = UDim2.fromScale(math.clamp(fill, 0, 1), 1)
+		bustFill.BackgroundColor3 = color
+		if bustText:GetAttribute("Words") ~= words then
+			bustText:SetAttribute("Words", words)
+			bustText.Text = words
+		end
+	end
 	zoneText.Visible = z ~= nil
+	chaseLabel.Visible = level > 0 and z == nil
+	if chaseLabel.Visible then
+		if copNear == 2 then
+			chaseLabel.Text = "GET AWAY FROM THE POLICE"
+		else
+			local left = math.max(0, math.ceil(P.ChaseSeconds[stars5] - chaseT))
+			chaseLabel.Text = string.format("POLICE GIVE UP IN %d:%02d", left // 60, left % 60)
+		end
+	end
 	if z then
-		bustFill.Size = UDim2.fromScale(math.clamp(z.left / P.ZoneSeconds, 0, 1), 1)
 		zoneText.Text = string.format("POLICE ZONE  ·  %d", math.ceil(z.left))
 		local pulse = (os.clock() * 2) % 1 < 0.5
 		for _, p in zoneModel:GetChildren() do
@@ -852,12 +600,12 @@ local function update(dt: number)
 			end
 		end
 	end
-	local glow = edgeGlow:FindFirstChild("Glow") :: UIStroke
 	if level > 0 and closest < 140 then
-		local phase = (os.clock() * 4) % 1 < 0.5
+		-- (2 changes a second: under the flash limit)
+		local phase = (os.clock() * 1.5) % 1 < 0.5
 		glow.Color = if phase then Color3.fromRGB(255, 30, 40) else Color3.fromRGB(40, 90, 255)
 		glow.Transparency = 0.55 + 0.4 * (closest / 140)
-	else
+	elseif glow.Transparency < 1 then
 		glow.Transparency = 1
 	end
 end
@@ -870,8 +618,11 @@ local function onEvent(info: any)
 		local level = tonumber(info.level) or 0
 		local old = wanted
 		wanted = level
-		reported = false
+		reportedAt = 0
 		loseT = 0
+		if old == 0 then
+			chaseT = 0
+		end
 		if level == 0 and zone then
 			zone = nil
 			showZone(nil)
@@ -881,6 +632,8 @@ local function onEvent(info: any)
 				elseif info.reason == "spotted" then "SPOTTED SPEEDING"
 				elseif info.reason == "rammed" then "ASSAULT ON POLICE"
 				elseif info.reason == "bank" then "BANK ROBBERY"
+				elseif info.reason == "atm" then "ATM BROKEN OPEN"
+				elseif info.reason == "breakout" then "YOU BROKE OUT"
 				else "POLICE ARE COMING"
 			showBanner(string.rep("★", level), why, Color3.fromRGB(255, 214, 64), 2.5)
 		end
@@ -905,12 +658,16 @@ local function onEvent(info: any)
 		end
 	elseif info.kind == "busted" then
 		wanted = 0
-		showBanner("BUSTED", `Fine {formatCash(tonumber(info.fine) or 0)}`, Theme.Danger, 4)
+		local fine = tonumber(info.fine) or 0
+		showBanner("BUSTED", if fine > 0 then `Fine {formatCash(fine)}` elseif info.by then "Caught by " .. tostring(info.by) else "Off to the lockup", Theme.Danger, 3)
 		Audio.crash(0.4)
 	elseif info.kind == "escaped" then
 		wanted = 0
+		reportedAt = 0
 		showBanner("ESCAPED", `Bounty +{formatCash(tonumber(info.reward) or 0)}`, Theme.Money, 4)
 		Audio.cutUp(3, "ESCAPED")
+	elseif info.kind == "norob" then
+		UI.toast("Police can't rob: quit the job first", Theme.Warning)
 	end
 end
 
@@ -922,7 +679,7 @@ end
 function Police.getUnitPositions(): { Vector3 }
 	local out = {}
 	for _, u in units do
-		if u.model.Parent then
+		if u.model.Parent and wanted > 0 then
 			table.insert(out, u.pos)
 		end
 	end
@@ -933,9 +690,6 @@ function Police.init()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	report = remotes:WaitForChild("PoliceReport") :: RemoteEvent
 	local event = remotes:WaitForChild("PoliceEvent") :: RemoteEvent
-	folder = Instance.new("Folder")
-	folder.Name = "Police"
-	folder.Parent = workspace
 	buildHud()
 	buildZone()
 	wanted = (player:GetAttribute("Wanted") :: number?) or 0

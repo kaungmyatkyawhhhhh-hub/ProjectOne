@@ -616,6 +616,9 @@ startStep("Traffic", function()
 	end)
 end)
 startStep("Police", Police.init)
+startStep("Crime", function()
+	require(script.Parent:WaitForChild("CrimeClient")).init() -- (24 Dec) the lockup, ATMs, robbery calls
+end)
 startStep("Bank", BankClient.init)
 startStep("Activities", Activities.init)
 startStep("Pedestrians", function()
@@ -793,6 +796,10 @@ playerCars.ChildAdded:Connect(tryAttach)
 -- stealFrom: a parked car in a tower garage (Parking): the server swaps it for a drivable one
 local driveRequest = 0
 local function requestDrive(id: string, stealFrom: Model?)
+	if player:GetAttribute("Lockup") then
+		UI.toast("You're in the lockup", Config.Theme.Warning)
+		return
+	end
 	driveRequest += 1
 	local my = driveRequest
 	pendingAttach = true

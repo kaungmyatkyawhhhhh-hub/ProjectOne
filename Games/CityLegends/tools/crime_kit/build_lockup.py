@@ -8,7 +8,7 @@ W, ZB, ZF, ZC, H = 20., 13., -13., -18., 12.
 CREAM, GREEN, SKIRT = (230, 223, 206), (130, 168, 150), (126, 122, 112)
 FLOOR, JOINT, CEIL = (170, 165, 155), (122, 119, 112), (236, 233, 224)
 BAR, BARL, STEEL, STEELD = (108, 109, 109), (126, 127, 127), (150, 155, 156), (118, 123, 125)
-WOOD, WOODD, CLAY, WHITE, LOCK = (154, 108, 73), (126, 87, 59), (186, 106, 76), (226, 226, 220), (122, 82, 60)
+WOOD, WOODD, CLAY, WHITE, LOCK = (154, 108, 73), (126, 87, 59), (186, 106, 76), (226, 226, 220), (116, 82, 62)
 PAPER, RED = (236, 230, 212), (214, 44, 36)
 
 COLOR = dict(Lamp=(150, 26, 22), Tubes=(236, 244, 240))
@@ -48,12 +48,12 @@ def wall(M, o, u, w, holes=(), z0=.4):
         if inh(x, y, .5): continue
         q = [(x + r * R.uniform(.7, 1.6) * math.cos(t), y + r * R.uniform(.5, .95) * math.sin(t)) for t in [2 * math.pi * k / 5 for k in range(5)]]
         fl.append((q, up)); L.append(q + q[:1])
-    for i, y in enumerate((.08, .9, 2.3, 4.7, 6.6, 8.6, 10.1, 11.1)):
-        for x in [0, .5, 1.6] + [q + (1 if i % 2 else 0) for q in steps(3.4, w - 4.4, 3.3)] + [w - 1.6, w - .5, w]:
+    for i, y in enumerate((.08, .9, 2.3, 4.0, 5.0, 6.6, 8.6, 10.3, 11.1)):
+        for x in [0, .5, 1.6] + steps(3.4, w - 3.4, 3.4) + [w - 1.6, w - .5, w]:
             if not inh(x, y, .5): P.append((x, min(y, h)))
     for a, b, c, d in hs:                                          # rings round a hole, for its soft edge shadow
         for g in (.6, 1.5): P += [(x, y) for x in steps(a - g, c + g, 1.8) for y in steps(max(.1, b - g), d + g, 1.8) if 0 < x < w and 0 < y < h - .3 and not inh(x, y, g - .02)]
-    P += [(x, h) for x in steps(0, w, 3.3)]
+    P += [(x, h) for x in [.5, 1.6] + steps(3.4, w - 3.4, 3.4) + [w - 1.6, w - .5]]
     def ey(x):
         for (x0, y0), (x1, y1) in zip(edge, edge[1:]):
             if x0 <= x <= x1: return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -106,10 +106,10 @@ def shell():
     A.tag = 'reveal'; zo = 16.; c = mul(CREAM, .9); g = mul(GREEN, .92)
     for s in (-1, 1):
         f = lambda ya, yb: [(s * 2.5, ya, 13.15), (s * 2.5, ya, zo), (s * 2.5, yb, zo), (s * 2.5, yb, 13.15)]
-        for ya, yb, k in ((0, 4, g), (4, 8, c)): A.face(f(ya, yb)[::-1] if s < 0 else f(ya, yb), k)
+        for ya, yb, k in ((-.06, 4, g), (4, 8, c)): A.face(f(ya, yb)[::-1] if s < 0 else f(ya, yb), k)
     A.face([(-2.5, 8, 13.15), (2.5, 8, 13.15), (2.5, 8, zo), (-2.5, 8, zo)], c)
     roof = [(-2.5, 2.9), (-1.7, 2.9), (-1.7, 3.6), (-.9, 3.6), (-.9, 2.6), (.1, 2.6), (.1, 4.1), (1.2, 4.1), (1.2, 3.1), (2.5, 3.1)]
-    dusk = (92, 94, 110); S.panel((2.5, 0, zo), (-1, 0, 0), (0, 1, 0), (5, 8), lambda x, y: dusk if y < next((r[1] for r, q in zip(roof, roof[1:]) if r[0] <= 2.5 - x <= q[0]), 3) else (1, 1, 1),
+    dusk = (92, 94, 110); S.panel((2.5, -.06, zo), (-1, 0, 0), (0, 1, 0), (5, 8.06), lambda x, y: dusk if y < next((r[1] for r, q in zip(roof, roof[1:]) if r[0] <= 2.5 - x <= q[0]), 3) else (1, 1, 1),
             [[(2.5 - x, y) for x, y in roof], [(0, 1.2), (5, 1.2)]], [], 'outside')
     T = []
     for p, n, cc, tag in S.T:                                    # sky colours by height over the roofs
@@ -209,7 +209,7 @@ def door():
         for q, cc in zip(p, c):
             t = 0
             if tag in ('leaf', 'panel', 'kick'): t = .55 * max(0, 1 - q.y / 1.1) + .35 * max(0, 1 - math.hypot(abs(q.x) - 2.4, 0) / .35) * (.4 + .6 * abs(noise.noise(V((q.x, q.y * .8, 3))))) + .22 * max(0, noise.noise(V((q.x * 1.3, q.y * .35, 7))))
-            k.append(mix(cc, rust, min(.6, t)))
+            k.append(mix(cc, rust, min(.7, t * 1.25)))
         T.append((p, n, k, tag))
     M.T = T
     return M
@@ -229,7 +229,7 @@ def wood():
     M.box((18.66, .46, z0 + .33), (18.86, .62, z1 - .33), tint(WOODD), '-z+z')
     M.M = Matrix.Translation((19.42, sy + .1, 0)) @ Matrix.Rotation(math.radians(-7), 4, 'Z')
     for z in fr: M.box((-.06, -.1, z - .08), (.2, 2.13, z + .08), tint(WOODD), '-y')
-    M.plank((-.12, 1.86, z0), (.26, 2.2, z1), 2, '+y', tint(WOOD), .05, cuts=[-4, 0, 4]); M.box((0, .3, z0 + .2), (.14, .52, z1 - .2), tint(WOOD), '', [-4, 0, 4], 2)
+    M.plank((-.12, 1.86, z0), (.26, 2.2, z1), 2, '+y', tint(WOOD), .05, cuts=[-4, 0, 4]); M.box((0, .3, z0 + .25), (.14, .52, z1 - .25), tint(WOOD), '', [-4, 0, 4], 2)
     zs = [z0 + .55 + i * (z1 - z0 - 1.1) / 23 for i in range(24)]
     for z in zs:
         if min(abs(z - f) for f in fr) > .3: M.box((.02, .52, z - .15), (.1, 1.86, z + .15), tint(WOOD, .1), '-y+y')
@@ -262,10 +262,10 @@ def wood():
 
 # ---------------------------------------------------------------------------------------------- everything small
 def pot(M, x, y, z, s, seed):
-    c = [mul(CLAY, k) for k in (.72, .86, 1, 1.02, .95, .9, 1.12)]
-    P = [(0, 0), (.5, 0), (.92, .34), (1.13, .86), (1.0, 1.36), (.66, 1.66), (.6, 1.78), (.76, 1.9)]; M.tag = 'pot%d' % seed
-    M.lathe((x, y, z), [(a * s, b * s) for a, b in P], 12, c); M.tag = 'lid%d' % seed
-    M.lathe((x, y + 1.9 * s, z), [(a * s, b * s) for a, b in ((.76, 0), (.86, .01), (.84, .1), (.3, .27), (.1, .3), (.17, .42), (0, .5))], 12, [mul(CLAY, k) for k in (.8, 1.15, 1.06, .9, 1.1, 1.15)])
+    c = [mul(CLAY, k) for k in (.9, .97, 1, 1, 1, .98, .95, 1.1)]
+    P = [(0, 0), (.5, 0), (.88, .25), (1.09, .6), (1.13, .98), (.99, 1.36), (.68, 1.64), (.6, 1.76), (.76, 1.9)]; M.tag = 'pot%d' % seed
+    M.lathe((x, y, z), [(a * s, b * s) for a, b in P], 14, c); M.tag = 'lid%d' % seed
+    M.lathe((x, y + 1.9 * s, z), [(a * s, b * s) for a, b in ((.76, 0), (.86, .01), (.84, .1), (.3, .27), (.1, .3), (.17, .42), (0, .5))], 14, [mul(CLAY, k) for k in (.8, 1.15, 1.06, .9, 1.1, 1.15)])
 
 
 def props():
@@ -346,7 +346,7 @@ def post(part, tag, p, n, c, d):
 
 def simple(A, F, C):
     M = Mesh('simple')
-    for lo, hi in (((17.9, 1.35, -8), (19.7, 1.62, 8)), ((19.5, 2, -8), (19.75, 3.85, 8)), ((-19.7, 1.4, -5), (-17.6, 1.85, .8)), ((-19.6, .5, -4.9), (-17.7, .62, .7)),
+    for lo, hi in (((17.9, 1.35, -8), (19.7, 1.62, 8)), ((19.5, 1.9, -8), (19.75, 3.1, 8)), ((-19.7, 1.4, -5), (-17.6, 1.85, .8)), ((-19.6, .5, -4.9), (-17.7, .62, .7)),
                    ((-19.5, 1.85, -4.5), (-17.8, 4, -2.6)), ((-19.5, 1.85, -1.9), (-17.8, 3.9, -.2)), ((-13.4, .3, -17.5), (-6.9, 2.6, -15.2)), ((-11.6, 1.4, -15), (-10.3, 1.54, -13.8)),
                    ((-W, 0, ZF - .2), (-2.77, .22, ZF + .2)), ((2.77, 0, ZF - .2), (W, .22, ZF + .2)), ((-W, H - .3, ZF - .2), (W, H, ZF + .2)), ((-9.5, 11.7, -5), (-8.5, 12, 5)), ((8.5, 11.7, -5), (9.5, 12, 5))): M.box(lo, hi, WHITE)
     K = [Mesh('k')]; K[0].T = [t for m in (A, F, C) for t in m.T if t[3] in ('wall', 'floor', 'ceil')]

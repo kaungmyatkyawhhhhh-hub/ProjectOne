@@ -41,7 +41,7 @@ function BankClient.init()
 
 	local card = Instance.new("Frame")
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 132)
+	card.Position = UDim2.new(0.5, 0, 0, 148) -- (24 Dec: under the police bar, client/Police.lua)
 	card.Size = UDim2.fromOffset(260, 54)
 	card.BackgroundColor3 = Theme.Panel
 	card.BackgroundTransparency = 0.1

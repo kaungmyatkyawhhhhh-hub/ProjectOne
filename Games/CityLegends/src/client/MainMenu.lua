@@ -2251,6 +2251,16 @@ local function buildJobs(page: Frame)
 				elseif job.kind == "post" then
 					UI.toast(job.name .. ": follow the gold waypoint to " .. job.where .. ". You're paid while you stand at your post", GOLD)
 					closeMenu()
+				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
+					-- (24 Dec) already in the city: straight into the patrol car
+					task.wait(0.3)
+					local got = JC.call("vehicle")
+					if type(got) == "table" and got.ok then
+						UI.toast("Catch wanted players: red stars on the map", GOLD)
+						closeMenu()
+					else
+						UI.toast((type(got) == "table" and got.message) or "Try again", RED)
+					end
 				else
 					UI.toast(job.name .. ": you're on the job" .. (if v then ". Tap GET " .. v.label .. " for your vehicle" else ". Follow the gold ring"), GOLD)
 				end

@@ -705,6 +705,22 @@ function Minimap.start()
 			table.insert(fixed, { frame = makeBlip(layer, glyphs[pt.kind] or "•", Color3.fromRGB(255, 204, 60), 12, 21), pos = pt.pos, edge = false })
 		end
 	end
+	-- (24 Dec) what can be robbed: green when open, grey while closed (attribute Rob_<id>: server/Crime.lua). The bank
+	-- and the gems have their own marks above
+	local okCrime, CrimeData = pcall(function()
+		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrimeData")) :: any
+	end)
+	if okCrime and Config.activeMap() == "Yangon" then
+		for _, a in CrimeData.Atms do
+			local f = makeBlip(layer, "$", Color3.fromRGB(80, 230, 130), 11, 21)
+			table.insert(fixed, { frame = f, pos = a.pos, edge = false })
+			local function paint()
+				f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Color3.fromRGB(120, 124, 132) else Color3.fromRGB(80, 230, 130)
+			end
+			paint()
+			workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
+		end
+	end
 	-- the LEGENDS MEET car park behind Legends Motors
 	local meetAt = workspace:GetAttribute("MeetSpot")
 	if typeof(meetAt) == "Vector3" then

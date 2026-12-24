@@ -36,6 +36,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local ExhaustTips = require(Shared:WaitForChild("ExhaustTips"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
+local CrimeData = require(Shared:WaitForChild("CrimeData"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local CarPhysics = require(Shared:WaitForChild("CarPhysics"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
@@ -2940,6 +2941,12 @@ function Driving.attach(model: Model)
 		local parts = CarStats.decodeParts(model:GetAttribute("Parts"))
 		local setup = CarStats.decodeSetup(model:GetAttribute("Setup"))
 		local tuned = CarStats.tunedSpec(id, parts, setup)
+		-- (24 Dec) a patrol car keeps up with a wanted player: its own speed by police rank
+		if model:GetAttribute("JobCar") == "police" then
+			tuned = table.clone(tuned)
+			tuned.TopSpeed = CrimeData.pursuitMph((player:GetAttribute("Officer") :: number?) or 1)
+			tuned.ZeroToSixty = CrimeData.PursuitZeroToSixty
+		end
 		local clean = CarStats.cleanParts(id, parts)
 		local tune = CarStats.tuneOf(clean)
 		local DFeel = Config.DrivingFeel
