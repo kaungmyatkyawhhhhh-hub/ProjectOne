@@ -961,7 +961,7 @@ function Bank.init(ctx: any, Police: any)
 					end
 				end
 			end
-			-- cashing in at the drop-off: in a car or on foot, with the police lost
+			-- cashing in at the drop-off: in a car or on foot, no police player close by
 			local drop = dropoff
 			if drop then
 				for _, player in Players:GetPlayers() do
@@ -977,7 +977,7 @@ function Bank.init(ctx: any, Police: any)
 							pos = car.PrimaryPart.Position
 						end
 						if pos and Vector3.new(pos.X - drop.X, 0, pos.Z - drop.Z).Magnitude < B.DropoffRadius then
-							if Police.getWanted(player) > 0 then
+							if player:GetAttribute("CopNear") then
 								if not player:GetAttribute("DropWarned") then
 									player:SetAttribute("DropWarned", true)
 									BankEvent:FireClient(player, { kind = "losecops" })

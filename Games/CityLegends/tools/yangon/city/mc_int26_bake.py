@@ -51,7 +51,7 @@ def bake():
     cache, out = {}, []
     for grp, t, _c, uv in items:
         mat, rgb, tr = G[grp][0], G[grp][1], G[grp][2]
-        if tr > 0 or mat == "Neon" or uv is not None or grp in ("FLM", "CGR", "CGL"):
+        if tr > 0 or mat == "Neon" or uv is not None or grp in ("FLM", "CGR", "CGL", "FTP"):
             out.append([1.0, 1.0, 1.0])
             continue
         P = [Vector(p) for p in t]

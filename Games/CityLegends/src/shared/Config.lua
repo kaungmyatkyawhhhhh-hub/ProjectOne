@@ -535,35 +535,14 @@ Config.Police = {
 	CameraStars = 1,
 	CityCameraEvery = 7, -- one camera per this many long city lanes
 	LoopCameras = 6, -- pairs round the Legends Loop
-	-- owner (2026-10-23): "there is too many police cars", "add a timer when the police will stop
-	-- chasing and u get like a little bit of money"
-	Cars = true, -- police cars (24 Dec 2026, cops and robbers: only while someone is wanted; no patrols, owner 23 Oct: "too many police cars")
-	UnitsPerStar = 0.5, -- chasing units: 1 + half the stars, rounded down (max 3)
-	MaxUnits = 2, -- (low-end phones: 1)
-	ChaseSeconds = { 40, 50, 60, 70, 80 }, -- a chase gives up this long after it started (per star)
-	PatrolMph = 38,
-	ChaseMph = { 105, 125, 150, 175, 200 }, -- top chase speed per star
-	SpotRange = 90, -- a patrol sees you speeding this close
-	-- owner (2026-10-24): "make police cars like traffic and not crash into you. just show like a
-	-- text and there will be a zone near the player. if they dont get out of the zone in 10 seconds
-	-- then they get caught"
-	ZoneTrigger = 90, -- a chasing police car this close (and in sight) throws a zone round you
-	ZoneMph = 40, -- ...when you go slower than this
-	ZoneRadius = 70, -- the zone's size (studs from where you were)
-	ZoneSeconds = 10, -- out of it in time or you're caught
-	ZoneCooldown = 5, -- after you get out, this long before the next one
-	LoseRange = 300, -- out of sight and this far from every unit...
-	LoseSeconds = { 9, 11, 13, 15, 18 }, -- ...for this long per star: escaped
-	MinChaseSeconds = 8, -- (2026-11-04: under LoseSeconds[1], or the server refused the escape and the chase froze)
-	EscapeBounty = { 400, 800, 1500, 2500, 4000 }, -- a little money for getting away
+	-- (24 Dec 2026, owner: "In jailbreak, theres no AI police. AI police is annoying too") only police players chase
+	WantedSeconds = { 60, 80, 100, 120, 150 }, -- the stars run out after this long with no police player near
+	LoseRange = 300, -- a police player this close: the clock stands still, no cashing in
+	EscapeBounty = { 400, 800, 1500, 2500, 4000 }, -- for getting away from a police player
 	EscapeXp = 60,
 	BustedFineFrac = 0.1, -- owner (2026-10-22): caught = 10% of the cash you have, no cap
 	BustedFineMin = 0,
 	BustedFineMax = math.huge,
-	RamCooldown = 6,
-	EscalateSeconds = 75, -- a chase this long adds a star...
-	EscalateMax = 3, -- ...up to here
-	CarId = "toyoka_chaser", -- the police car's body
 }
 
 ---------------------------------------------------------------------

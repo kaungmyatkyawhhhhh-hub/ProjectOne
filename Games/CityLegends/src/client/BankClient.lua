@@ -148,8 +148,7 @@ function BankClient.init()
 		loot.Text = "LOOT  " .. formatCash(amount)
 		local here = camera.CFrame.Position
 		local dist = Vector3.new(drop.X - here.X, 0, drop.Z - here.Z).Magnitude
-		local wanted = (player:GetAttribute("Wanted") :: number?) or 0
-		hint.Text = (if wanted > 0 then "Lose the cops, then " else "") .. string.format("drop-off %d m", math.floor(dist / 3))
+		hint.Text = (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. string.format("drop-off %d m", math.floor(dist / 3))
 		-- the arrow: towards the drop-off, around the middle of the screen
 		local look = camera.CFrame.LookVector
 		local flatLook = Vector3.new(look.X, 0, look.Z).Unit

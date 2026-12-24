@@ -60,6 +60,7 @@ GROUPS26 = {
     "TKR": ("Wood", (194, 128, 68), 0.0, 0.0, True, O),              # round and square teak columns
     "FOK": ("Wood", (208, 152, 92), 0.0, 0.0, False, O),             # oak furniture
     "FTK": ("Wood", (222, 150, 82), 0.0, 0.0, False, O),              # the folding screens by the bar
+    "FTP": ("Wood", (212, 142, 77), 0.0, 0.0, False, O),              # their panels (even light: no corner shadow bleeding in)
     "MWV": ("Marble", (252, 251, 248), 0.0, 0.0, False, W_),         # white veined marble: walls, desks
     "MFC": ("Marble", (244, 234, 214), 0.0, 0.0, False, W_),         # the cream polished marble floor
     "SKS": ("SmoothPlastic", (104, 102, 98), 0.0, 0.0, False, None),  # grey stone skirting, stone faces of the round columns
@@ -183,7 +184,7 @@ def fine(grp, shape, z, step, down=False):
             y += step * 0.9
             j += 1
         tris = [t for t in shapely.delaunay_triangles(shapely.MultiPoint(pts)).geoms if G.contains(t.representative_point())]
-        if abs(sum(t.area for t in tris) - G.area) > 0.002 * G.area or any(t.difference(G).area > 0.02 for t in tris):
+        if abs(sum(t.area for t in tris) - G.area) > 0.002 * G.area or any(t.difference(G).area > 0.6 for t in tris):
             print("fine(): plain cap for", grp, round(z, 2), round(G.area), round(sum(t.area for t in tris)))
             M.g.capshape(grp, G, z, down=down)                            # an odd outline: the plain cap
             continue
@@ -313,9 +314,10 @@ def shop_band(k, u, pts, z0, z1, cx, cy):
                [(ua, v1), (ub, v1), (ub, v0), (ua, v0)], (n[0], n[1], 0.0))
 
 
-def rail(p, q, F, inside, post_step=4.2, ends=True):
+def rail(p, q, F, inside, post_step=4.2, ends=True, mitre=(0.0, 0.0)):
     """A balustrade stretch along p-q on floor height F: frosted lower glass, clear upper glass, twin flat steel posts,
-    the timber handrail. `inside`: unit plan vector toward the gallery (the glass stands RAIL_IN back from the edge)."""
+    the timber handrail. `inside`: unit plan vector toward the gallery (the glass stands RAIL_IN back from the edge).
+    `mitre`: tangent of the half angle to the next stretch at each end: the pieces run on so the corner closes."""
     a = (p[0] + inside[0] * RAIL_IN, p[1] + inside[1] * RAIL_IN)
     b = (q[0] + inside[0] * RAIL_IN, q[1] + inside[1] * RAIL_IN)
     L = math.dist(a, b)
@@ -324,9 +326,14 @@ def rail(p, q, F, inside, post_step=4.2, ends=True):
     e = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
     yaw = math.atan2(e[1], e[0])
     z0 = F + CURB
+    a = (a[0] - e[0] * RAIL_IN * mitre[0], a[1] - e[1] * RAIL_IN * mitre[0])
+    b = (b[0] + e[0] * RAIL_IN * mitre[1], b[1] + e[1] * RAIL_IN * mitre[1])
+    L = math.dist(a, b)
+    ha = (a[0] - e[0] * 0.2 * mitre[0], a[1] - e[1] * 0.2 * mitre[0])
+    hb = (b[0] + e[0] * 0.2 * mitre[1], b[1] + e[1] * 0.2 * mitre[1])
     two("GLF", (a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], F + LOW_H), (a[0], a[1], F + LOW_H))
     two("GLC", (a[0], a[1], F + LOW_H), (b[0], b[1], F + LOW_H), (b[0], b[1], F + GLASS_H), (a[0], a[1], F + GLASS_H))
-    M.g.tube("HRL", (a[0], a[1], F + RAIL_H - 0.2), (b[0], b[1], F + RAIL_H - 0.2), 0.42)
+    M.g.tube("HRL", (*ha, F + RAIL_H - 0.2), (*hb, F + RAIL_H - 0.2), 0.42)
     n = max(1, int(round(L / post_step)))
     for k in range(n):
         t = (k + 0.5) / n * L
@@ -355,13 +362,18 @@ def void_edge(k, F, hole, spans_w, cx, cy):
         quad("LGW", P(bp, F - FASCIA), P(bq, F - FASCIA), P(bq, zc), P(bp, zc), (-inn[0], -inn[1], 0))
         quad("LGW", P(p, F - FASCIA), P(q, F - FASCIA), P(bq, F - FASCIA), P(bp, F - FASCIA), (0, 0, -1))
         # the curb and the balustrade, open where an escalator's landing leaves the gallery
+        def half(j):                                                      # tangent of half the turn at corner j
+            u, v = hole[(j - 1) % n], hole[(j + 1) % n]
+            c = hole[j % n]
+            t = math.atan2(v[1] - c[1], v[0] - c[0]) - math.atan2(c[1] - u[1], c[0] - u[0])
+            return math.tan(abs((t + math.pi) % (2 * math.pi) - math.pi) / 2)
         for ta, tb in _keep_spans(spans_w[i]):
             L = lambda c, d, t: (c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t)
             pa, pb, ba, bb = L(p, q, ta), L(p, q, tb), L(bp, bq, ta), L(bp, bq, tb)
             quad("SPS", P(pa, F), P(pb, F), P(pb, F + CURB), P(pa, F + CURB), (inn[0], inn[1], 0))
             quad("SPS", P(ba, F), P(bb, F), P(bb, F + CURB), P(ba, F + CURB), (-inn[0], -inn[1], 0))
             quad("SPS", P(pa, F + CURB), P(pb, F + CURB), P(bb, F + CURB), P(ba, F + CURB), (0, 0, 1))
-            rail(pa, pb, F, (-inn[0], -inn[1]))
+            rail(pa, pb, F, (-inn[0], -inn[1]), mitre=(half(i) if ta < 1e-6 else 0.0, half(i + 1) if tb > 1 - 1e-6 else 0.0))
     # the thin yellow line on the floor inside the balustrade
     M.g.annulus("YLN", offset_poly(hole, 1.75), offset_poly(hole, 1.52), F + 0.07)
 
@@ -1319,7 +1331,7 @@ def lobby(base, fs):
         cur = (prev[0] + 1.75 * math.cos(a), prev[1] + 1.75 * math.sin(a))
         m = ((prev[0] + cur[0]) / 2, (prev[1] + cur[1]) / 2)
         h = 3.8 + (0.0, 0.32, 0.12, 0.42)[k % 4]
-        box("FTK", m[0], m[1], 0.25, 1.62, 0.14, h - 0.25, a)
+        box("FTP", m[0], m[1], 0.25, 1.62, 0.14, h - 0.25, a)
         nn2 = (-math.sin(a), math.cos(a))
         for sg in (-1, 1):                                                # the raised frame round each panel
             for s in (-1, 1):

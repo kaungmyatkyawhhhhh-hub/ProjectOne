@@ -26,7 +26,6 @@ return {
 	ArrestXp = 30, -- job XP per star
 	SameRobber = 180,
 	SirenRange = 450, -- a patrol car's lights and siren go on by themselves this close to a wanted player
-	OfficerNear = 600, -- a real officer this close: no computer police cars
 
 	-- the patrol car's top speed (mph) by police rank, and its 0-60
 	pursuitMph = function(rank: number): number

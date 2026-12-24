@@ -297,8 +297,8 @@ local function step()
 				end
 			end
 		end
-		-- 2 = an officer could still see you (no escape now), 1 = one is in the area (no computer police)
-		setIf(r.player, "CopNear", if closest < Config.Police.LoseRange then 2 elseif closest < CD.OfficerNear then 1 else nil)
+		-- an officer could still see you: the stars don't run out and the loot can't be cashed in
+		setIf(r.player, "CopNear", if closest < Config.Police.LoseRange then true else nil)
 		if closest < Config.Police.LoseRange then
 			Police.officerSaw(r.player)
 		end
