@@ -1,5 +1,7 @@
 # The $40 UI packs: what is in them (24 Dec 2026)
 
+> **Out of date for the LOOK (owner, 24 Dec evening):** the whole UI now goes into the bought pack, see [[2026-12-24 Whole UI in the bought pack - plan]]. What the screens hold still counts.
+
 Owner: "I bought these for 40 Dollars, We can use the good stuff that fits our game." The files were read as plain data, never run or opened in our Studio.
 
 | File | What it is | Safe? | Fits City Legends? |
